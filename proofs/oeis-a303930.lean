@@ -1,13 +1,5 @@
 import OMAStatements.S_oeis_a303930
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import Mathlib
 
 open Finset Matrix PowerSeries
 
@@ -15,14 +7,14 @@ namespace OpenMath.A303930
 
 open OMA.S_oeis_a303930
 
-private def entries : Matrix (Fin 4) (Fin 4) ℤ :=
+def entries : Matrix (Fin 4) (Fin 4) ℤ :=
   !![1,0,0,1; 0,1,1,1; 0,1,1,1; 1,1,1,2]
 
-private theorem entries_eq : entries = transfer := by decide +kernel
+theorem entries_eq : entries = transfer := by decide +kernel
 
-private theorem vector_step (n : ℕ) : v (n+1) = transfer *ᵥ v n := rfl
+theorem vector_step (n : ℕ) : v (n+1) = transfer *ᵥ v n := rfl
 
-private theorem vector_rec (k : ℕ) :
+theorem vector_rec (k : ℕ) :
     v (k+3) = (5 : ℤ) • v (k+2) - (5 : ℤ) • v (k+1) := by
   induction k with
   | zero =>
@@ -34,18 +26,18 @@ private theorem vector_rec (k : ℕ) :
     simp only [Matrix.mulVec_sub, Matrix.mulVec_smul, ← vector_step] at h
     simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
 
-private theorem unrestr_rec (k : ℕ) :
+theorem unrestr_rec (k : ℕ) :
     unrestricted (k+3) = 5 * unrestricted (k+2) - 5 * unrestricted (k+1) := by
   have h := congrFun (vector_rec k) (0 : Fin 4)
   simp only [Pi.sub_apply,Pi.smul_apply] at h
   simpa [unrestricted,zsmul_eq_mul] using h
 
-private theorem horiz_rec (k : ℕ) :
+theorem horiz_rec (k : ℕ) :
     horizontal (k+2) = 3 * horizontal (k+1) - horizontal k := by
   simp only [horizontal, symmetricState]
   omega
 
-private theorem refl_rec (k : ℕ) :
+theorem refl_rec (k : ℕ) :
     reflected (k+5) = 5 * reflected (k+3) - 5 * reflected (k+1) := by
   by_cases h : k = 0
   · subst k
@@ -71,7 +63,7 @@ private theorem refl_rec (k : ℕ) :
     · simp only [if_neg hp]
       omega
 
-private theorem unrestricted_residual (k : ℕ) :
+theorem unrestricted_residual (k : ℕ) :
     unrestricted (k+9) - 8 * unrestricted (k+8) + 16 * unrestricted (k+7) + 20 * unrestricted (k+6) - 95 * unrestricted (k+5) + 60 * unrestricted (k+4) + 80 * unrestricted (k+3) - 100 * unrestricted (k+2) + 25 * unrestricted (k+1) = 0 := by
   have h0 := unrestr_rec (k+6)
   have h1 := unrestr_rec (k+5)
@@ -82,7 +74,7 @@ private theorem unrestricted_residual (k : ℕ) :
   simp only [Nat.add_assoc,Nat.reduceAdd,Nat.add_zero] at h0 h1 h2 h3 h5 h6
   omega
 
-private theorem horizontal_residual (k : ℕ) :
+theorem horizontal_residual (k : ℕ) :
     horizontal (k+9) - 8 * horizontal (k+8) + 16 * horizontal (k+7) + 20 * horizontal (k+6) - 95 * horizontal (k+5) + 60 * horizontal (k+4) + 80 * horizontal (k+3) - 100 * horizontal (k+2) + 25 * horizontal (k+1) = 0 := by
   have h0 := horiz_rec (k+7)
   have h1 := horiz_rec (k+6)
@@ -93,7 +85,7 @@ private theorem horizontal_residual (k : ℕ) :
   simp only [Nat.add_assoc,Nat.reduceAdd] at h0 h1 h3 h4 h5 h6
   omega
 
-private theorem reflected_residual (k : ℕ) :
+theorem reflected_residual (k : ℕ) :
     reflected (k+9) - 8 * reflected (k+8) + 16 * reflected (k+7) + 20 * reflected (k+6) - 95 * reflected (k+5) + 60 * reflected (k+4) + 80 * reflected (k+3) - 100 * reflected (k+2) + 25 * reflected (k+1) = 0 := by
   have h0 := refl_rec (k+4)
   have h1 := refl_rec (k+3)
@@ -103,7 +95,7 @@ private theorem reflected_residual (k : ℕ) :
   simp only [Nat.add_assoc,Nat.reduceAdd,Nat.add_zero] at h0 h1 h2 h3 h4
   omega
 
-private theorem numerator_residual (k : ℕ) :
+theorem numerator_residual (k : ℕ) :
     numerator (k+9) - 8 * numerator (k+8) + 16 * numerator (k+7) + 20 * numerator (k+6) - 95 * numerator (k+5) + 60 * numerator (k+4) + 80 * numerator (k+3) - 100 * numerator (k+2) + 25 * numerator (k+1) = 0 := by
   have h0 := unrestricted_residual k
   have h1 := horizontal_residual k
