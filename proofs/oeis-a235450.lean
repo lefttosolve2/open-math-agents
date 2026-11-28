@@ -1,5 +1,12 @@
 import OMAStatements.S_oeis_a235450
 
+/-!
+Proof of the strong divisibility property stated for OEIS A235450.
+For n > 0 a natural number d divides a(n) exactly when d divides alpha^n - 1 in Z[sqrt 3], where
+alpha = 2 + 3 sqrt 3. In the quotient ring modulo d, alpha^n = 1 and alpha^m = 1 give
+alpha^gcd(n,m) = 1, which is the gcd law.
+-/
+
 namespace OMAx
 
 abbrev α : Zsqrtd 3 := ⟨2, 3⟩
