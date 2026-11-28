@@ -10,19 +10,14 @@ the common difference is less than 4^j, and by induction every term stays in tha
 progression then translates to one inside B j, which is excluded.
 -/
 
-namespace OMA.Helpers
-
-theorem pow4_cases (j j' : ℕ) : j = j' ∨ 4 * 4 ^ j ≤ 4 ^ j' ∨ 4 * 4 ^ j' ≤ 4 ^ j := by
+private theorem pc (j j' : ℕ) : j = j' ∨ 4 * 4 ^ j ≤ 4 ^ j' ∨ 4 * 4 ^ j' ≤ 4 ^ j := by
   have step {i k : ℕ} (h : i < k) : 4 * 4 ^ i ≤ 4 ^ k := by
     simpa only [pow_succ'] using ((show (4 : ℕ) ^ (i + 1) ≤ 4 ^ k from Nat.pow_le_pow_right (by decide) h))
   rcases lt_trichotomy j j' with h | h | h
-  · exact Or.inr (Or.inl (step h))
-  · exact Or.inl h
-  · exact Or.inr (Or.inr (step h))
+  · exact .inr (.inl (step h))
+  · exact .inl h
+  · exact .inr (.inr (step h))
 
-end OMA.Helpers
-
-open OMA.Helpers in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
   intro k hk B hB hfree ⟨a, d, hd, h⟩
   have bounds {j b : ℕ} (hb : b ∈ B j) := Finset.mem_Icc.mp (hB j hb)
@@ -34,9 +29,9 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
   have B2 := bounds hb2
   simp only [zero_mul, add_zero, one_mul] at e0 e1
   have j10 : j1 = j0 := by
-    rcases pow4_cases j0 j1 with h01 | h01 | h01
+    rcases pc j0 j1 with h01 | h01 | h01
     · exact h01.symm
-    · rcases pow4_cases j1 j2 with h12 | h12 | h12
+    · rcases pc j1 j2 with h12 | h12 | h12
       · subst h12; omega
       all_goals omega
     · omega
@@ -53,7 +48,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
       have Bi := bounds hb
       have Bs := bounds hb'
       rw [add_mul, one_mul] at e'
-      rcases pow4_cases j1 j with rfl | hj | hj
+      rcases pc j1 j with rfl | hj | hj
       · exact ⟨b', hb', by simpa [add_mul] using e'⟩
       all_goals exfalso; omega
   apply hfree j1
