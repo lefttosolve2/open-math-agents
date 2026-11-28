@@ -35,7 +35,7 @@ theorem closed (x : ℕ) :
     · simp
     · rw [show (2 * t - 1) / 2 = t - 1 by omega]
       obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-      rw [show s + 1 - 1 = s by omega]
+      simp only [Nat.reduceSubDiff]
       push_cast
       ring
   · rw [if_neg (by omega), show (2 * t + 1 - 1) / 2 = t by omega]
@@ -50,10 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a294139.main := by
   · rw [PA294139.closed, if_pos (Nat.even_iff.mp hn)]
   · rw [PA294139.closed, if_neg (by have := Nat.odd_iff.mp hn; omega)]
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-    rw [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega,
-      show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega,
-      show m + 7 - 7 = m by omega]
+    simp only [Nat.reduceSubDiff]
     have key : ((a (m + 7) : ℤ) : ℚ) =
         (((a (m + 6) : ℤ) + 3 * a (m + 5) -
           3 * a (m + 4) - 3 * a (m + 3) +
