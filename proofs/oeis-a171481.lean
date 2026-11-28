@@ -1,22 +1,18 @@
 import OMAStatements.S_oeis_a171481
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a171481.main := by
   intro a h0 h1 h2 hr
-  have h3 : a 3 = 1 := by
-    have := hr 3 (by norm_num)
-    simpa [h2, h1, h0] using this
-  have h4 : a 4 = 2 := by
-    have := hr 4 (by norm_num)
-    simpa [h3, h2, h1, h0] using this
+  have h3 : a 3 = 1 := by simpa [h2, h1, h0] using hr 3 (by norm_num)
+  have h4 : a 4 = 2 := by simpa [h3, h2, h1, h0] using hr 4 (by norm_num)
   have key : ∀ n, (1 ≤ n → (a n = a (n - 1) ∨ a n = a (n - 1) + 1)) ∧ (1 ≤ n → 1 ≤ a n) ∧
       (4 ≤ n → a n + 2 ≤ n) := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
-      rcases Nat.lt_or_ge n 5 with hn | hn
+      by_cases hn : n < 5
       · interval_cases n <;> simp [h0, h1, h2, h3, h4]
-      · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+      · rcases n with _ | m
+        · omega
         obtain ⟨s1, p1, b1⟩ := ih m (by omega)
         have s := s1 (by omega)
         have p := p1 (by omega)
