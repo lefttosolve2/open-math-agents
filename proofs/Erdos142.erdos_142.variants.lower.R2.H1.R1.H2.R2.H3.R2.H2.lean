@@ -6,9 +6,7 @@ so the terms are eventually at most `C / (L^2 j^2)`, which is summable. -/
 
 open Filter Real Topology
 
-namespace OMA.E142Summ
-
-theorem summ (C c e : ℝ) (hC : 0 < C) (hc : 0 < c) (he : 0 < e) :
+theorem zz (C c e : ℝ) (hC : 0 < C) (hc : 0 < c) (he : 0 < e) :
     Summable (fun j : ℕ ↦ C * Real.exp (-c * ((j : ℝ) * Real.log 4) ^ e)) := by
   set L := Real.log 4 with hLdef
   have hL : 0 < L := Real.log_pos (by norm_num)
@@ -35,7 +33,4 @@ theorem summ (C c e : ℝ) (hC : 0 < C) (hc : 0 < c) (he : 0 < e) :
         mul_le_mul_of_nonneg_left h1 hC.le
     _ = C * (1 / L ^ 2) * (1 / (j : ℝ) ^ 2) := by rw [mul_pow]; field_simp
 
-end OMA.E142Summ
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R2.H2 :=
-  fun C c e hC hc he => OMA.E142Summ.summ C c e hC hc he
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R2.H2 := zz
