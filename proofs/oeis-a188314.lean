@@ -54,12 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a188314.main := by
   have h2 := congrArg (coeff (k + 4)) hode
   simp (disch := omega) only [map_add, coeff_C_mul, coeff_C, coeff_X_pow_mul', coeff_X_pow,
     if_pos, if_neg] at h1 h2
-  simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
-    show k + 5 - 4 = k + 1 by omega, show k + 4 - 1 = k + 3 by omega,
-    show k + 4 - 2 = k + 2 by omega, show k + 4 - 4 = k by omega,
-    coeff_X_derivative] at h1 h2
-  simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega,
-    show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega,
-    show k + 5 - 5 = k by omega]
+  simp only [coeff_X_derivative, Nat.reduceSubDiff] at h1 h2
+  simp only [Nat.reduceSubDiff]
   push_cast at h1 h2 ⊢
   linear_combination h1 + 5 * h2
