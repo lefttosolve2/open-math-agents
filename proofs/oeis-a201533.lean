@@ -397,7 +397,7 @@ theorem good_iff (n : ℕ) (x : Fin (n + 1) → Row) :
   rw [hB]
   unfold NB at hC ⊢
   rw [hC]
-  tauto
+  exact ⟨fun ⟨a, b, c, d, e⟩ => ⟨⟨a, b, c⟩, d, e⟩, fun ⟨⟨a, b, c⟩, d, e⟩ => ⟨a, b, c, d, e⟩⟩
 
 /-! ## One more row -/
 
