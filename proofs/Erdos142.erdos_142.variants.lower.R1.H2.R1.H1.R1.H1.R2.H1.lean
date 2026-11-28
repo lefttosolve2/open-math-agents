@@ -1,15 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R2
-import Mathlib
+
+/-! The Parseval argument of PR #37819. Bound the fourth moment by the largest
+coefficient times the second moment, then apply the estimate to each derivative. -/
 
 namespace E142W
 open Finset
 
 variable {p : ℕ} [NeZero p]
-
-lemma e_eq (a : ZMod p) :
-    Complex.exp (2 * Real.pi * Complex.I * ((a.val : ℕ) : ℂ) / (p : ℂ)) =
-      (ZMod.stdAddChar a : ℂ) := by
-  rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
 
 lemma sq_norm_eq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * (starRingEnd ℂ) z := by
   rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
@@ -91,42 +88,44 @@ lemma key (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) : ∃ ξ0 : ZMod p, U2 
     rw [← sum_corr_sq, ← parseval]
     refine Finset.sum_congr rfl fun ξ _ => ?_
     rw [← sq_norm_G, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have h2 : ∑ ξ : ZMod p, ‖G g ξ‖ ^ 2 = p * ∑ x : ZMod p, g x ^ 2 := parseval g
   have hsq : ∑ x : ZMod p, g x ^ 2 ≤ p := by
-    calc ∑ x : ZMod p, g x ^ 2 ≤ ∑ x : ZMod p, (1 : ℝ) := Finset.sum_le_sum fun x _ => by
-          rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (hg x)
-      _ = p := by simp [ZMod.card]
-  have hp : (0 : ℝ) < p := by exact_mod_cast NeZero.pos p
-  have hM : 0 ≤ ‖G g ξ0‖ ^ 2 := by positivity
-  have hle : (p : ℝ) * U2 g ≤ p * (p * ‖G g ξ0‖ ^ 2) := by
-    rw [← h4]
-    calc ∑ ξ : ZMod p, (‖G g ξ‖ ^ 2) ^ 2 ≤ ∑ ξ : ZMod p, ‖G g ξ0‖ ^ 2 * ‖G g ξ‖ ^ 2 :=
-          Finset.sum_le_sum fun ξ _ => by
-            rw [sq (‖G g ξ‖ ^ 2)]
-            exact mul_le_mul_of_nonneg_right (hmax ξ (Finset.mem_univ _)) (by positivity)
-      _ = ‖G g ξ0‖ ^ 2 * (p * ∑ x : ZMod p, g x ^ 2) := by rw [← Finset.mul_sum, h2]
-      _ ≤ ‖G g ξ0‖ ^ 2 * (p * p) := by gcongr
-      _ = p * (p * ‖G g ξ0‖ ^ 2) := by ring
-  exact le_of_mul_le_mul_left hle hp
+    calc
+      _ ≤ ∑ _ : ZMod p, (1 : ℝ) := Finset.sum_le_sum fun x _ =>
+        (sq_abs (g x)) ▸ pow_le_one₀ (abs_nonneg _) (hg x)
+      _ = _ := by simp [ZMod.card]
+  apply le_of_mul_le_mul_left _ (by exact_mod_cast NeZero.pos p : (0 : ℝ) < p)
+  rw [← h4]
+  calc
+    _ ≤ ‖G g ξ0‖ ^ 2 * ∑ ξ : ZMod p, ‖G g ξ‖ ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun ξ _ => by
+        rw [sq (‖G g ξ‖ ^ 2)]
+        exact mul_le_mul_of_nonneg_right (hmax ξ (Finset.mem_univ _)) (by positivity)
+    _ = p * ((∑ x : ZMod p, g x ^ 2) * ‖G g ξ0‖ ^ 2) := by
+      simp only [G]
+      rw [parseval]
+      ring
+    _ ≤ _ := by gcongr
 
 end E142W
 
+open E142W in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R2.H1 := by
   intro p _ f hf
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  have hb : ∀ h x : ZMod p, |f x * f (x + h)| ≤ 1 := fun h x => by
-    rw [abs_mul]; exact mul_le_one₀ (hf x) (abs_nonneg _) (hf _)
-  choose ξ hξ using fun h => E142W.key (fun x => f x * f (x + h)) (hb h)
+  choose ξ hξ using fun h : ZMod p =>
+    key (fun x => f x * f (x + h)) (fun x => by
+      rw [abs_mul]; exact mul_le_one₀ (hf x) (abs_nonneg _) (hf _))
   refine ⟨ξ, ?_⟩
-  simp_rw [E142W.e_eq]
-  calc _ = ∑ h₃ : ZMod p, E142W.U2 (fun x => f x * f (x + h₃)) := by
-        simp only [E142W.U2]
+  simp_rw [← ZMod.toCircle_apply, ← ZMod.stdAddChar_apply]
+  calc _ = ∑ h₃ : ZMod p, U2 (fun x => f x * f (x + h₃)) := by
+        simp only [U2]
         refine (Finset.sum_congr rfl fun x _ =>
           (Finset.sum_congr rfl fun h1 _ => Finset.sum_comm).trans Finset.sum_comm).trans ?_
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun h3 _ => Finset.sum_congr rfl fun x _ =>
           Finset.sum_congr rfl fun h1 _ => Finset.sum_congr rfl fun h2 _ => ?_
         ring
-    _ ≤ ∑ h : ZMod p, (p : ℝ) * ‖E142W.G (fun x => f x * f (x + h)) (ξ h)‖ ^ 2 :=
+    _ ≤ ∑ h : ZMod p, (p : ℝ) * ‖G (fun x => f x * f (x + h)) (ξ h)‖ ^ 2 :=
         Finset.sum_le_sum fun h _ => hξ h
     _ = _ := by rw [← Finset.mul_sum]; rfl
