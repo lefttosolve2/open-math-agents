@@ -1,12 +1,5 @@
 import OMAStatements.S_oeis_a094187
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import Mathlib
 
 namespace OpenMath.A094187
 
@@ -14,7 +7,7 @@ open Finset
 
 open OMA.S_oeis_a094187 (moment integral oddprod a)
 
-private theorem moment_mul (k : ℕ) :
+theorem moment_mul (k : ℕ) :
     (1 - 2 * (k : ℚ)) * moment k = (9 / 8 : ℚ) * (64 / 81 : ℚ)^k - 1 := by
   have h : (1 - 2 * (k : ℚ)) ≠ 0 := by
     intro he
@@ -24,7 +17,7 @@ private theorem moment_mul (k : ℕ) :
       linarith
   rw [moment, mul_div, mul_comm (1 - 2 * (k : ℚ)), mul_div_cancel_right₀ _ h]
 
-private theorem integral_step (n : ℕ) :
+theorem integral_step (n : ℕ) :
     (2 * ((n : ℚ) + 1) - 1) * integral (n + 1) - 2 * ((n : ℚ) + 1) * integral n =
       -(9 / 8 : ℚ) * (17 / 81 : ℚ) ^ (n + 1) := by
   have hpad : integral n =
@@ -74,20 +67,20 @@ private theorem integral_step (n : ℕ) :
       rw [hsum]
       ring
 
-private def boundary (n : ℕ) : ℚ := 17^(n + 1) * oddprod n
+def b (n : ℕ) : ℚ := 17^(n + 1) * oddprod n
 
-private theorem oddprod_step (n : ℕ) : oddprod (n + 1) = oddprod n * (2 * (n : ℚ) + 1) := by
+theorem op (n : ℕ) : oddprod (n + 1) = oddprod n * (2 * (n : ℚ) + 1) := by
   rw [oddprod, prod_range_succ]
   rfl
 
-private theorem boundary_step (n : ℕ) :
-    boundary (n + 1) = 17 * (2 * (n : ℚ) + 1) * boundary n := by
-  unfold boundary
-  rw [oddprod_step, pow_succ (17 : ℚ) (n + 1)]
+theorem b_step (n : ℕ) :
+    b (n + 1) = 17 * (2 * (n : ℚ) + 1) * b n := by
+  unfold b
+  rw [op, pow_succ (17 : ℚ) (n + 1)]
   ring
 
-private theorem a_step (n : ℕ) :
-    a (n + 1) = 162 * ((n : ℚ) + 1) * a n - boundary n := by
+theorem a_step (n : ℕ) :
+    a (n + 1) = 162 * ((n : ℚ) + 1) * a n - b n := by
   have hpow : (81 : ℚ)^(n+1) * (17 / 81 : ℚ)^(n+1) = 17^(n+1) := by
     rw [← mul_pow]
     norm_num
@@ -100,8 +93,8 @@ private theorem a_step (n : ℕ) :
       _ = -((81 : ℚ)^(n+1) * (17 / 81 : ℚ)^(n+1)) * oddprod n := by ring
       _ = _ := by rw [hpow]
   rw [hs] at h
-  unfold a boundary
-  rw [oddprod_step]
+  unfold a b
+  rw [op]
   rw [pow_succ (81 : ℚ) n] at h ⊢
   linear_combination h
 
@@ -112,7 +105,7 @@ theorem main : ∀ n ≥ 3,
   obtain ⟨j, rfl⟩ : ∃ j : ℕ, n = j + 2 := ⟨n-2, by omega⟩
   rw [show j+2-1=j+1 by omega, show j+2-2=j by omega]
   push_cast
-  have ht := boundary_step j
+  have ht := b_step j
   have h0 := a_step j
   have h1 := a_step (j+1)
   simp only [Nat.cast_add, Nat.cast_one, Nat.add_assoc, Nat.reduceAdd] at h1
