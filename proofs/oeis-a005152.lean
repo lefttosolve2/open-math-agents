@@ -13,8 +13,8 @@ matching lower bound of Lionel Pournin, *The diameter of associahedra* (2014).
 An n-node tree is dual to a triangulation of an (n+2)-gon. The upper bound
 routes both trees to a common fan. The lower bound uses Pournin's explicit
 pair and boundary deletions. Three finite potentials certify the local
-flip counts in the two auxiliary branches. Six kernel-checked base cases
-start the induction.
+flip counts in the two auxiliary branches. The six starting bounds follow
+from boundary deletions, first rotations and short paths on small trees.
 -/
 
 section
@@ -28,25 +28,6 @@ deriving instance DecidableEq for BinTree
 def code : BinTree → ℕ
   | .leaf => 0
   | .node x y => Nat.pair (code x) (code y) + 1
-
-theorem code_injective : Function.Injective code := by
-  intro x
-  induction x with
-  | leaf => intro y; cases y <;> simp [code]
-  | node x y hx hy =>
-    intro t
-    cases t with
-    | leaf => simp [code]
-    | node a b =>
-      intro h
-      obtain ⟨ha, hb⟩ := Nat.pair_eq_pair.mp (Nat.add_right_cancel h)
-      rw [hx ha, hy hb]
-
-instance : Ord BinTree where compare := compareOn code
-instance : Std.TransOrd BinTree := inferInstanceAs (Std.TransCmp (compareOn code))
-instance : Std.LawfulEqOrd BinTree where
-  eq_of_compare h := code_injective (Std.LawfulEqOrd.eq_of_compare (α := ℕ) h)
-
 
 /-- Every rotation can be made at the root or strictly within one child. -/
 def neighbors : BinTree → List BinTree
@@ -66,69 +47,6 @@ theorem mem_neighbors {t u : BinTree} (h : RotStep t u) : u ∈ neighbors t := b
   | rotLeft a b c => simp [neighbors]
   | inLeft _ ih => simp [neighbors, ih]
   | inRight _ ih => simp [neighbors, ih]
-
-theorem step_symm {t u : BinTree} (h : RotStep t u) : RotStep u t := by
-  induction h with
-  | rotRight a b c => exact .rotLeft a b c
-  | rotLeft a b c => exact .rotRight a b c
-  | inLeft _ ih => exact .inLeft ih
-  | inRight _ ih => exact .inRight ih
-
-def ball (t : BinTree) : ℕ → Std.TreeSet BinTree
-  | 0 => Std.TreeSet.ofList [t]
-  | n + 1 =>
-    let prev := ball t n
-    prev.insertMany (prev.toList.flatMap neighbors)
-
-theorem ball_grow {s u : BinTree} {n : ℕ} (h : u ∈ ball s n) : u ∈ ball s (n+1) := by
-  exact Std.TreeSet.mem_insertMany_list.mpr (Or.inl h)
-
-theorem ball_neighbor {s u v : BinTree} {n : ℕ} (h : u ∈ ball s n) (e : RotStep u v) :
-    v ∈ ball s (n+1) := by
-  apply Std.TreeSet.mem_insertMany_list.mpr
-  right
-  exact List.contains_iff_mem.mpr (List.mem_flatMap.mpr ⟨u, Std.TreeSet.mem_toList.mpr h,
-    mem_neighbors e⟩)
-
-theorem ball_center (s : BinTree) : s ∈ ball s 0 := by simp [ball]
-
-theorem ball_mono {s t : BinTree} {j k : ℕ} (h : j ≤ k) (hm : t ∈ ball s j) :
-    t ∈ ball s k := by
-  induction h with
-  | refl => exact hm
-  | step _ ih => exact ball_grow ih
-
-def separated (s t : BinTree) (a b : ℕ) : Bool :=
-  let right := ball t b
-  (ball s a).toList.all (fun u => !right.contains u)
-
-theorem no_shared {s t : BinTree} {a b : ℕ} (hs : separated s t a b = true)
-    {u : BinTree} (hl : u ∈ ball s a) (hr : u ∈ ball t b) : False := by
-  have h := List.all_eq_true.mp hs u (Std.TreeSet.mem_toList.mpr hl)
-  simp [Std.TreeSet.contains_iff_mem.mpr hr] at h
-
-theorem reaches_left_ball {s t : BinTree} {k : ℕ} (h : RotSteps k s t) : s ∈ ball t k := by
-  induction h with
-  | refl x => exact ball_center x
-  | step e _ ih => exact ball_neighbor ih (step_symm e)
-
-/-- An intersection is forced at, or before, the first radius along any short path. -/
-theorem meet_of_path {s x t : BinTree} {i k a b : ℕ} (h : RotSteps k x t)
-    (hx : x ∈ ball s i) (hi : i ≤ a) (hl : i+k ≤ a+b) :
-    ∃ u, u ∈ ball s a ∧ u ∈ ball t b := by
-  induction h generalizing i with
-  | refl z => exact ⟨z, ball_mono hi hx, ball_mono (Nat.zero_le _) (ball_center z)⟩
-  | step e path ih =>
-    by_cases he : i = a
-    · subst a
-      exact ⟨_, hx, ball_mono (by omega) (reaches_left_ball (.step e path))⟩
-    · exact ih (ball_neighbor hx e) (by omega) (by omega)
-
-theorem path_lower_bound {s t : BinTree} {a b : ℕ} (hs : separated s t a b = true)
-    {k : ℕ} (h : RotSteps k s t) : a + b + 1 ≤ k := by
-  by_contra! hbad
-  obtain ⟨_, hl, hr⟩ := meet_of_path h (ball_center s) (Nat.zero_le a) (b := b) (by omega)
-  exact no_shared hs hl hr
 
 end A005152Finite
 
@@ -293,29 +211,50 @@ def eraseSecond := keepLeaves (fun i => decide (i ≠ 1))
 def eraseSecondThird := keepLeaves (fun i => decide (i ≠ 1 ∧ i ≠ 2))
 def keepFirstFour := keepLeaves (fun i => decide (i < 4))
 
-def val : List (BinTree × ℕ) → BinTree → ℕ
-  | [], _ => 0
-  | (s, d) :: rest, t => if t = s then d else val rest t
+/-- A sparse potential indexed by integer keys. A matching key yields its
+weight only after the associated tree has also been checked for equality. -/
+inductive Table where
+  | empty
+  | row (key : ℕ) (tree : BinTree) (weight : ℕ) (low high : Table)
 
-def valid (rows : List (BinTree × ℕ)) (cost : BinTree → BinTree → ℕ) : Bool :=
-  rows.all fun row => (neighbors row.1).all fun u =>
-    decide (row.2 ≤ cost row.1 u + val rows u)
+def Table.find (index : ℕ) (tree : BinTree) : Table → ℕ
+  | .empty => 0
+  | .row key t d low high =>
+    if index < key then low.find index tree
+    else if key < index then high.find index tree
+    else if tree = t then d else 0
 
-theorem val_step {rows : List (BinTree × ℕ)} {cost : BinTree → BinTree → ℕ}
+def val (rows : Table) (t : BinTree) : ℕ := rows.find (code t) t
+
+def validPart (rows : Table) (cost : BinTree → BinTree → ℕ) : Table → Bool
+  | .empty => true
+  | .row _ t d low high =>
+    ((neighbors t).all fun u => decide (d ≤ cost t u + val rows u)) &&
+      validPart rows cost low && validPart rows cost high
+
+def valid (rows : Table) (cost : BinTree → BinTree → ℕ) : Bool := validPart rows cost rows
+
+theorem val_step {rows : Table} {cost : BinTree → BinTree → ℕ}
     (h : valid rows cost = true) {t u : BinTree} (e : RotStep t u) :
     val rows t ≤ cost t u + val rows u := by
-  have h' (xs : List (BinTree × ℕ)) (hx : xs ⊆ rows) :
-      val xs t ≤ cost t u + val rows u := by
-    induction xs with
-    | nil => exact Nat.zero_le _
-    | cons entry tail ih =>
-      rcases entry with ⟨s,d⟩
-      by_cases he : t = s
-      · subst s
-        have cert := List.all_eq_true.mp h (t, d) (hx (by simp))
-        simpa [val] using of_decide_eq_true (List.all_eq_true.mp cert u (mem_neighbors e))
-      · simpa [val, he] using ih (List.Subset.trans (List.subset_cons_self ..) hx)
-  exact h' rows (fun _ ht => ht)
+  have walk (part : Table) (ok : validPart rows cost part = true) :
+      part.find (code t) t ≤ cost t u + val rows u := by
+    induction part with
+    | empty => exact Nat.zero_le _
+    | row key s d low high hl hh =>
+      simp only [validPart, Bool.and_eq_true] at ok
+      unfold Table.find
+      split
+      · exact hl ok.1.2
+      split
+      · exact hh ok.2
+      split
+      · rename_i he
+        subst s
+        exact of_decide_eq_true (List.all_eq_true.mp ok.1.1 u (mem_neighbors e))
+      · exact Nat.zero_le _
+  exact walk rows h
+
 
 def weightB (x y : BinTree) : ℕ := hit eraseSecondThird x y + 4 * hit eraseFirst x y
 def weightC (x y : BinTree) : ℕ := hit eraseSecond x y + 2 * hit eraseFirst x y
@@ -333,48 +272,58 @@ open OMA.S_oeis_a005152
 
 def startB : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf)))
 def goalB : BinTree := (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf))
-private def rowsB : List (BinTree × ℕ) :=
-  [ ((.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf))))), 2),
-    ((.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))), 1),
-    ((.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))), 2),
-    ((.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))), 1),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))), 3),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))), 3),
-    ((.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))), 1),
-    ((.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)), 1),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))), 2),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)), 2),
-    ((.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)), 1),
-    ((.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)), 2),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node .leaf .leaf)))), 7),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))), 7),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))), 6),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)), 7),
-    ((.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)), 6),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))), 8),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)), 8),
-    ((.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)), 5),
-    ((.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf), 5),
-    ((.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf), 4),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)), 6),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf), 6),
-    ((.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf), 5),
-    ((.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf), 6),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf))), 7),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)), 7),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)), 6),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf), 7),
-    ((.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf), 6),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)), 8),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf), 8),
-    ((.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf), 5),
-    ((.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf), 6),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf)), 7),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf), 7),
-    ((.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf), 6),
-    ((.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf), 8),
-    ((.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf), 7) ]
+private def rowsB : Table :=
+  (.row 197 (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))) 2
+    (.row 51 (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)) 7
+      (.row 22 (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)) 6
+        (.row 15 (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf))) 7
+          (.row 12 (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)) 8
+            (.row 9 (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))) 8 .empty .empty)
+            .empty)
+          (.row 18 (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))) 6
+            (.row 16 (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)) 7 .empty .empty)
+            .empty))
+        (.row 37 (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))) 3
+          (.row 32 (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)) 5
+            (.row 27 (.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node .leaf .leaf)))) 7 .empty .empty)
+            .empty)
+          (.row 43 (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf) 7 .empty .empty)))
+      (.row 112 (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)) 6
+        (.row 73 (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf) 8
+          (.row 65 (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))) 1
+            (.row 58 (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)) 8 .empty .empty)
+            .empty)
+          (.row 102 (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))) 7 .empty .empty))
+        (.row 171 (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)) 6
+          (.row 133 (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf) 6
+            (.row 122 (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))) 3 .empty .empty)
+            .empty)
+          (.row 184 (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf)) 7 .empty .empty))))
+    (.row 2551 (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf) 5
+      (.row 677 (.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf))))) 2
+        (.row 307 (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf) 6
+          (.row 290 (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))) 1
+            (.row 211 (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf) 7 .empty .empty)
+            .empty)
+          (.row 463 (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf) 6
+            (.row 442 (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)) 2 .empty .empty)
+            .empty))
+        (.row 993 (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf) 5
+          (.row 962 (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)) 1
+            (.row 703 (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf) 5 .empty .empty)
+            .empty)
+          (.row 2501 (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))) 2 .empty .empty)))
+      (.row 12433 (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf) 6
+        (.row 10202 (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))) 2
+          (.row 3307 (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf) 8
+            (.row 3250 (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)) 1 .empty .empty)
+            .empty)
+          (.row 10303 (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf) 4 .empty .empty))
+        (.row 33490 (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)) 2
+          (.row 29071 (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf) 6
+            (.row 28901 (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) 1 .empty .empty)
+            .empty)
+          (.row 33673 (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf) 7 .empty .empty)))))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 3000000 in
@@ -388,11 +337,12 @@ theorem potentialB : ∃ f : BinTree → ℕ,
 
 def startC : BinTree := (.node (.node (.node .leaf .leaf) .leaf) .leaf)
 def goalC : BinTree := (.node .leaf (.node (.node .leaf .leaf) .leaf))
-private def rowsC : List (BinTree × ℕ) :=
-  [ ((.node .leaf (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node .leaf .leaf) (.node .leaf .leaf)), 4),
-    ((.node (.node .leaf (.node .leaf .leaf)) .leaf), 2),
-    ((.node (.node (.node .leaf .leaf) .leaf) .leaf), 4) ]
+private def rowsC : Table :=
+  (.row 7 (.node (.node .leaf (.node .leaf .leaf)) .leaf) 2
+    (.row 5 (.node .leaf (.node .leaf (.node .leaf .leaf))) 1
+      (.row 4 (.node (.node .leaf .leaf) (.node .leaf .leaf)) 4 .empty .empty)
+      .empty)
+    (.row 13 (.node (.node (.node .leaf .leaf) .leaf) .leaf) 4 .empty .empty))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 3000000 in
@@ -406,134 +356,134 @@ theorem potentialC : ∃ f : BinTree → ℕ,
 
 def startEnd : BinTree := (.node (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf)) .leaf)
 def goalEnd : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf (.node .leaf .leaf))))
-private def rowsEnd : List (BinTree × ℕ) :=
-  [ ((.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))))), 1),
-    ((.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))))), 1),
-    ((.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))))), 1),
-    ((.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf))), 3),
-    ((.node .leaf (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf))), 3),
-    ((.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)))), 2),
-    ((.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf))), 3),
-    ((.node .leaf (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf))), 3),
-    ((.node .leaf (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf))), 3),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf)))), 1),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf)))), 1),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf))), 2),
-    ((.node .leaf (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf))), 2),
-    ((.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf)))), 1),
-    ((.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf))), 2),
-    ((.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf))), 2),
-    ((.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf)), 3),
-    ((.node .leaf (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf)), 3),
-    ((.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf))), 3),
-    ((.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf)), 4),
-    ((.node .leaf (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf)), 4),
-    ((.node .leaf (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf)), 4),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf)))), 1),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf))), 2),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf))), 2),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf))), 2),
-    ((.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf)), 4),
-    ((.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf))), 2),
-    ((.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf)), 3),
-    ((.node .leaf (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf)), 3),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))), 1),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))), 1),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))), 2),
-    ((.node (.node .leaf .leaf) (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))), 2),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))), 1),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))), 2),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))), 2),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)), 3),
-    ((.node (.node .leaf .leaf) (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf)), 3),
-    ((.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))), 2),
-    ((.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)), 3),
-    ((.node (.node .leaf .leaf) (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)), 3),
-    ((.node (.node .leaf .leaf) (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)), 3),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node (.node .leaf .leaf) .leaf))), 1),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) (.node .leaf .leaf))), 1),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node .leaf .leaf)) .leaf)), 2),
-    ((.node (.node .leaf (.node .leaf .leaf)) (.node (.node (.node .leaf .leaf) .leaf) .leaf)), 2),
-    ((.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node (.node .leaf .leaf) .leaf)), 2),
-    ((.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) (.node .leaf .leaf)), 2),
-    ((.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf))))) .leaf), 3),
-    ((.node (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))) .leaf), 3),
-    ((.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) (.node .leaf .leaf)), 3),
-    ((.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))) .leaf), 4),
-    ((.node (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))) .leaf), 4),
-    ((.node (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) .leaf), 4),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node (.node .leaf .leaf) .leaf)), 2),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) (.node .leaf .leaf)), 2),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))) .leaf), 3),
-    ((.node (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))) .leaf), 3),
-    ((.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) (.node .leaf .leaf)), 3),
-    ((.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))) .leaf), 4),
-    ((.node (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)) .leaf), 4),
-    ((.node (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf)) .leaf), 5),
-    ((.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) (.node .leaf .leaf)), 3),
-    ((.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))) .leaf), 4),
-    ((.node (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)) .leaf), 4),
-    ((.node (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)) .leaf), 4),
-    ((.node (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)) .leaf), 4),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))), 1),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))), 1),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)), 2),
-    ((.node (.node (.node .leaf .leaf) .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)), 2),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)), 2),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf), 3),
-    ((.node (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf), 3),
-    ((.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)), 3),
-    ((.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf), 4),
-    ((.node (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf), 4),
-    ((.node (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf), 4),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node (.node .leaf .leaf) .leaf)), 2),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))) .leaf), 3),
-    ((.node (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)) .leaf), 3),
-    ((.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)) .leaf), 3),
-    ((.node (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf) .leaf), 3),
-    ((.node (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf) .leaf), 4),
-    ((.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)) .leaf), 3),
-    ((.node (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf) .leaf), 3),
-    ((.node (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf) .leaf), 4),
-    ((.node (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf) .leaf), 4),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf (.node .leaf .leaf))), 1),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)), 2),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf))) .leaf), 3),
-    ((.node (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf), 3),
-    ((.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf), 3),
-    ((.node (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf), 4),
-    ((.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)) .leaf), 3),
-    ((.node (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) (.node .leaf .leaf)), 2),
-    ((.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf)) .leaf), 3),
-    ((.node (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf) .leaf), 3),
-    ((.node (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf), 3) ]
+private def rowsEnd : Table :=
+  (.row 5403 (.node (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf) .leaf) 3
+    (.row 241 (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf))) .leaf) 3
+      (.row 91 (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))) .leaf) 3
+        (.row 44 (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)) 2
+          (.row 24 (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)) 2
+            (.row 20 (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))) 1
+              (.row 19 (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) (.node .leaf .leaf))) 1 .empty .empty)
+              (.row 23 (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf))) 1 .empty .empty))
+            (.row 34 (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node (.node .leaf .leaf) .leaf)) 2
+              (.row 33 (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf (.node .leaf .leaf))) 1 .empty .empty)
+              (.row 38 (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))) 1 .empty .empty)))
+          (.row 60 (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node (.node .leaf .leaf) .leaf)) 2
+            (.row 53 (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)) 2
+              (.row 52 (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node .leaf .leaf)) .leaf)) 2 .empty .empty)
+              (.row 59 (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf (.node .leaf .leaf))) 1 .empty .empty))
+            (.row 74 (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) (.node .leaf .leaf)) 2
+              (.row 66 (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))) 2 .empty .empty)
+              (.row 82 (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf)))) 1 .empty .empty))))
+        (.row 157 (.node (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf)) .leaf) 3
+          (.row 114 (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node (.node .leaf .leaf) .leaf)) 2
+            (.row 104 (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))) 1
+              (.row 103 (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node (.node .leaf .leaf) .leaf))) 1 .empty .empty)
+              (.row 113 (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf (.node .leaf .leaf))) 1 .empty .empty))
+            (.row 134 (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)) 3
+              (.row 123 (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))) 2 .empty .empty)
+              (.row 145 (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf .leaf) .leaf))) 2 .empty .empty)))
+          (.row 186 (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)) 2
+            (.row 173 (.node (.node (.node .leaf .leaf) .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)) 2
+              (.row 172 (.node (.node .leaf (.node .leaf .leaf)) (.node (.node (.node .leaf .leaf) .leaf) .leaf)) 2 .empty .empty)
+              (.row 185 (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf (.node .leaf .leaf))) 1 .empty .empty))
+            (.row 212 (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)) 2
+              (.row 198 (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))) 2 .empty .empty)
+              (.row 226 (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf (.node .leaf .leaf)))) 1 .empty .empty)))))
+      (.row 1057 (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf)) .leaf) 3
+        (.row 464 (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)) 2
+          (.row 308 (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) (.node .leaf .leaf)) 2
+            (.row 273 (.node (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf) 3
+              (.row 257 (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node (.node .leaf .leaf) .leaf))) 2 .empty .empty)
+              (.row 291 (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))) 1 .empty .empty))
+            (.row 343 (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf) 4
+              (.row 325 (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) (.node .leaf .leaf)))) 1 .empty .empty)
+              (.row 443 (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)) 3 .empty .empty)))
+          (.row 757 (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf) 3
+            (.row 507 (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf) 3
+              (.row 485 (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) (.node .leaf .leaf))) 2 .empty .empty)
+              (.row 704 (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) (.node .leaf .leaf)) 2 .empty .empty))
+            (.row 994 (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) (.node .leaf .leaf)) 2
+              (.row 963 (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)) 3 .empty .empty)
+              (.row 1025 (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) (.node .leaf .leaf))) 2 .empty .empty))))
+        (.row 2653 (.node (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf) 4
+          (.row 1893 (.node (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf) .leaf) 3
+            (.row 1407 (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf)))) .leaf) 3
+              (.row 1370 (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))))) 1 .empty .empty)
+              (.row 1850 (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf (.node .leaf .leaf))) .leaf)) 3 .empty .empty))
+            (.row 2552 (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) (.node .leaf .leaf)) 3
+              (.row 2502 (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))) 2 .empty .empty)
+              (.row 2602 (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf (.node .leaf .leaf)) .leaf))) 2 .empty .empty)))
+          (.row 3423 (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf)) .leaf) 3
+            (.row 3308 (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) (.node .leaf .leaf)) 2
+              (.row 3251 (.node (.node .leaf .leaf) (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)) 3 .empty .empty)
+              (.row 3365 (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) (.node .leaf .leaf))) 2 .empty .empty))
+            (.row 4291 (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf))) .leaf) 4
+              (.row 4226 (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)))) 2 .empty .empty)
+              (.row 5330 (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf .leaf)) .leaf)) 3 .empty .empty))))))
+    (.row 214833 (.node (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf) .leaf) 3
+      (.row 29413 (.node (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf) 4
+        (.row 12657 (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf)) .leaf) 3
+          (.row 10507 (.node (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf) 3
+            (.row 10304 (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) (.node .leaf .leaf)) 3
+              (.row 10203 (.node (.node .leaf .leaf) (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))) 1 .empty .empty)
+              (.row 10405 (.node .leaf (.node (.node .leaf .leaf) (.node .leaf (.node (.node .leaf .leaf) .leaf)))) 1 .empty .empty))
+            (.row 12434 (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) (.node .leaf .leaf)) 2
+              (.row 12323 (.node (.node .leaf .leaf) (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf)) 3 .empty .empty)
+              (.row 12545 (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) (.node .leaf .leaf))) 3 .empty .empty)))
+          (.row 17823 (.node (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf) 4
+            (.row 15007 (.node (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf))) .leaf) 3
+              (.row 14885 (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)))) 2 .empty .empty)
+              (.row 17690 (.node .leaf (.node (.node (.node .leaf .leaf) (.node (.node .leaf .leaf) .leaf)) .leaf)) 3 .empty .empty))
+            (.row 29072 (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) (.node .leaf .leaf)) 3
+              (.row 28902 (.node (.node .leaf .leaf) (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) 2 .empty .empty)
+              (.row 29242 (.node .leaf (.node (.node .leaf .leaf) (.node (.node (.node .leaf .leaf) .leaf) .leaf))) 2 .empty .empty))))
+        (.row 44733 (.node (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf) .leaf) 3
+          (.row 34041 (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf)) .leaf) 3
+            (.row 33674 (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) (.node .leaf .leaf)) 2
+              (.row 33491 (.node (.node .leaf .leaf) (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)) 3 .empty .empty)
+              (.row 33857 (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) (.node .leaf .leaf))) 2 .empty .empty))
+            (.row 39007 (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf))) .leaf) 4
+              (.row 38810 (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)))) 2 .empty .empty)
+              (.row 44522 (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) (.node .leaf .leaf)) .leaf)) 3 .empty .empty)))
+          (.row 94557 (.node (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf) .leaf) 3
+            (.row 84391 (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf)))) .leaf) 4
+              (.row 84101 (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))))) 1 .empty .empty)
+              (.row 94250 (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) (.node .leaf .leaf))) .leaf)) 4 .empty .empty))
+            (.row 195807 (.node (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf)) .leaf) 4
+              (.row 195365 (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf))) 3 .empty .empty)
+              (.row 214370 (.node .leaf (.node (.node (.node (.node .leaf .leaf) (.node .leaf .leaf)) .leaf) .leaf)) 3 .empty .empty)))))
+      (.row 104080805 (.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))))) 1
+        (.row 6255002 (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)))) 2
+          (.row 925445 (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf))) 3
+            (.row 494210 (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf)) 3
+              (.row 459007 (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf))))) .leaf) 3 .empty .empty)
+              (.row 494913 (.node (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf) .leaf) 3 .empty .empty))
+            (.row 986050 (.node .leaf (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf)) 3
+              (.row 926407 (.node (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)) .leaf) 4 .empty .empty)
+              (.row 987043 (.node (.node (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf) .leaf) .leaf) 3 .empty .empty)))
+          (.row 10562501 (.node .leaf (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf))) 3
+            (.row 6507602 (.node .leaf (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf)) 4
+              (.row 6257503 (.node (.node .leaf (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf))) .leaf) 4 .empty .empty)
+              (.row 6510153 (.node (.node (.node .leaf (.node (.node .leaf (.node .leaf .leaf)) .leaf)) .leaf) .leaf) 4 .empty .empty))
+            (.row 10936250 (.node .leaf (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf)) 3
+              (.row 10565751 (.node (.node .leaf (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf)) .leaf) 4 .empty .empty)
+              (.row 10939557 (.node (.node (.node (.node (.node .leaf (.node .leaf .leaf)) .leaf) .leaf) .leaf) .leaf) 3 .empty .empty))))
+        (.row 835267802 (.node .leaf (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)))) 2
+          (.row 151831685 (.node .leaf (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf))) 3
+            (.row 106151810 (.node .leaf (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf)) 3
+              (.row 104091007 (.node (.node .leaf (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf)))) .leaf) 3 .empty .empty)
+              (.row 106162113 (.node (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf) .leaf) 4 .empty .empty))
+            (.row 154579490 (.node .leaf (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf)) 4
+              (.row 151844007 (.node (.node .leaf (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf)) .leaf) 5 .empty .empty)
+              (.row 154591923 (.node (.node (.node (.node .leaf (.node (.node .leaf .leaf) .leaf)) .leaf) .leaf) .leaf) 3 .empty .empty)))
+          (.row 1121580101 (.node .leaf (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf))) 3
+            (.row 845123042 (.node .leaf (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf)) 4
+              (.row 835296703 (.node (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) .leaf) 4 .empty .empty)
+              (.row 845152113 (.node (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf) .leaf) 4 .empty .empty))
+            (.row 1133870930 (.node .leaf (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf)) 3
+              (.row 1121613591 (.node (.node .leaf (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf)) .leaf) 4 .empty .empty)
+              (.row 1133904603 (.node (.node (.node (.node (.node (.node .leaf .leaf) .leaf) .leaf) .leaf) .leaf) .leaf) 3 .empty .empty)))))))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 3000000 in
@@ -2806,51 +2756,51 @@ theorem screen_b_minus : ∀ k, keepLeaves (screenB k) (bMinus (k+5)) = startB
       simp only [u, leaves_eq_size_succ, size_minusTail]
     change (restrict (screenB (s+8)) (BinTree.node (BinTree.node BinTree.leaf (BinTree.node BinTree.leaf BinTree.leaf)) (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node u BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf))) 0).getD .leaf = startB
     have v1 : restrict (screenB (s+8)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v2 : restrict (screenB (s+8)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v3 : restrict (screenB (s+8)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v4 := mergeScreen v2 v3 rfl
     have v5 := mergeScreen v1 v4 rfl
     have v6 : restrict (screenB (s+8)) .leaf 3 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v7 : restrict (screenB (s+8)) .leaf 4 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v8 : restrict (screenB (s+8)) .leaf 5 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v9 : restrict (screenB (s+8)) .leaf 6 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v10 : restrict (screenB (s+8)) .leaf 7 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v11 : restrict (screenB (s+8)) .leaf 8 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v12 : restrict (screenB (s+8)) u 9 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [screenB]; omega
     have v13 : restrict (screenB (s+8)) .leaf (s+13) = none := by
-      simp [restrict, screenB] <;> omega
-    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v14 := mergeScreen v12 v13 (by simp only [hu]; omega)
     have v15 := mergeScreen v11 v14 rfl
     have v16 : restrict (screenB (s+8)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
-    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu]; omega)
     have v18 := mergeScreen v10 v17 rfl
     have v19 : restrict (screenB (s+8)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
-    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu]; omega)
     have v21 := mergeScreen v9 v20 rfl
     have v22 : restrict (screenB (s+8)) .leaf (s+16) = none := by
-      simp [restrict, screenB] <;> omega
-    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu]; omega)
     have v24 := mergeScreen v8 v23 rfl
     have v25 : restrict (screenB (s+8)) .leaf (s+17) = none := by
-      simp [restrict, screenB] <;> omega
-    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu]; omega)
     have v27 := mergeScreen v7 v26 rfl
     have v28 : restrict (screenB (s+8)) .leaf (s+18) = none := by
-      simp [restrict, screenB] <;> omega
-    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu]; omega)
     have v30 := mergeScreen v6 v29 rfl
     have v31 := mergeScreen v5 v30 rfl
     rw [v31]
@@ -2871,51 +2821,51 @@ theorem screen_c_minus : ∀ k, keepLeaves (screenC k) (cMinus (k+5)) = startC
       simp only [u, leaves_eq_size_succ, size_minusTail]
     change (restrict (screenC (s+8)) (BinTree.node (BinTree.node (BinTree.node BinTree.leaf BinTree.leaf) BinTree.leaf) (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node u BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf))) 0).getD .leaf = startC
     have v1 : restrict (screenC (s+8)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v2 : restrict (screenC (s+8)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v3 := mergeScreen v1 v2 rfl
     have v4 : restrict (screenC (s+8)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v5 := mergeScreen v3 v4 rfl
     have v6 : restrict (screenC (s+8)) .leaf 3 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v7 : restrict (screenC (s+8)) .leaf 4 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v8 : restrict (screenC (s+8)) .leaf 5 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v9 : restrict (screenC (s+8)) .leaf 6 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v10 : restrict (screenC (s+8)) .leaf 7 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v11 : restrict (screenC (s+8)) .leaf 8 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v12 : restrict (screenC (s+8)) u 9 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [screenC]; omega
     have v13 : restrict (screenC (s+8)) .leaf (s+13) = none := by
-      simp [restrict, screenC] <;> omega
-    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v14 := mergeScreen v12 v13 (by simp only [hu]; omega)
     have v15 := mergeScreen v11 v14 rfl
     have v16 : restrict (screenC (s+8)) .leaf (s+14) = none := by
-      simp [restrict, screenC] <;> omega
-    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu]; omega)
     have v18 := mergeScreen v10 v17 rfl
     have v19 : restrict (screenC (s+8)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
-    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu]; omega)
     have v21 := mergeScreen v9 v20 rfl
     have v22 : restrict (screenC (s+8)) .leaf (s+16) = none := by
-      simp [restrict, screenC] <;> omega
-    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu]; omega)
     have v24 := mergeScreen v8 v23 rfl
     have v25 : restrict (screenC (s+8)) .leaf (s+17) = none := by
-      simp [restrict, screenC] <;> omega
-    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu]; omega)
     have v27 := mergeScreen v7 v26 rfl
     have v28 : restrict (screenC (s+8)) .leaf (s+18) = none := by
-      simp [restrict, screenC] <;> omega
-    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu]; omega)
     have v30 := mergeScreen v6 v29 rfl
     have v31 := mergeScreen v5 v30 rfl
     rw [v31]
@@ -2936,56 +2886,56 @@ theorem screen_b_plus : ∀ k, keepLeaves (screenB k) (bPlus (k+5)) = goalB
       simp only [u, leaves_eq_size_succ, size_mirror, size_minusTail]
     change (restrict (screenB (s+8)) (BinTree.node (BinTree.node (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf u) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf) BinTree.leaf) BinTree.leaf) 0).getD .leaf = goalB
     have v1 : restrict (screenB (s+8)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v2 : restrict (screenB (s+8)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v3 : restrict (screenB (s+8)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v4 : restrict (screenB (s+8)) .leaf 3 = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v5 : restrict (screenB (s+8)) .leaf 4 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v6 : restrict (screenB (s+8)) .leaf 5 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v7 : restrict (screenB (s+8)) .leaf 6 = none := by
-      simp [restrict, screenB] <;> omega
+      simp [restrict, screenB]
     have v8 : restrict (screenB (s+8)) u 7 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [screenB]; omega
     have v9 := mergeScreen v7 v8 rfl
     have v10 : restrict (screenB (s+8)) .leaf (s+10) = none := by
-      simp [restrict, screenB] <;> omega
-    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu]; omega)
     have v12 := mergeScreen v6 v11 rfl
     have v13 : restrict (screenB (s+8)) .leaf (s+11) = none := by
-      simp [restrict, screenB] <;> omega
-    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu]; omega)
     have v15 := mergeScreen v5 v14 rfl
     have v16 : restrict (screenB (s+8)) .leaf (s+12) = none := by
-      simp [restrict, screenB] <;> omega
-    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu]; omega)
     have v18 := mergeScreen v4 v17 rfl
     have v19 : restrict (screenB (s+8)) .leaf (s+13) = none := by
-      simp [restrict, screenB] <;> omega
-    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu]; omega)
     have v21 := mergeScreen v3 v20 rfl
     have v22 : restrict (screenB (s+8)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
-    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu]; omega)
     have v24 := mergeScreen v2 v23 rfl
     have v25 : restrict (screenB (s+8)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, screenB] <;> omega
-    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu]; omega)
     have v27 := mergeScreen v1 v26 rfl
     have v28 : restrict (screenB (s+8)) .leaf (s+16) = none := by
-      simp [restrict, screenB] <;> omega
-    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu]; omega)
     have v30 : restrict (screenB (s+8)) .leaf (s+17) = none := by
-      simp [restrict, screenB] <;> omega
-    have v31 := mergeScreen v29 v30 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v31 := mergeScreen v29 v30 (by simp only [leaves, hu]; omega)
     have v32 : restrict (screenB (s+8)) .leaf (s+18) = none := by
-      simp [restrict, screenB] <;> omega
-    have v33 := mergeScreen v31 v32 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenB]
+    have v33 := mergeScreen v31 v32 (by simp only [leaves, hu]; omega)
     rw [v33]
     rfl
 
@@ -3004,56 +2954,56 @@ theorem screen_c_plus : ∀ k, keepLeaves (screenC k) (bPlus (k+5)) = goalC
       simp only [u, leaves_eq_size_succ, size_mirror, size_minusTail]
     change (restrict (screenC (s+8)) (BinTree.node (BinTree.node (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf u) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf) BinTree.leaf) BinTree.leaf) 0).getD .leaf = goalC
     have v1 : restrict (screenC (s+8)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v2 : restrict (screenC (s+8)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v3 : restrict (screenC (s+8)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v4 : restrict (screenC (s+8)) .leaf 3 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v5 : restrict (screenC (s+8)) .leaf 4 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v6 : restrict (screenC (s+8)) .leaf 5 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v7 : restrict (screenC (s+8)) .leaf 6 = none := by
-      simp [restrict, screenC] <;> omega
+      simp [restrict, screenC]
     have v8 : restrict (screenC (s+8)) u 7 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [screenC]; omega
     have v9 := mergeScreen v7 v8 rfl
     have v10 : restrict (screenC (s+8)) .leaf (s+10) = none := by
-      simp [restrict, screenC] <;> omega
-    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu]; omega)
     have v12 := mergeScreen v6 v11 rfl
     have v13 : restrict (screenC (s+8)) .leaf (s+11) = none := by
-      simp [restrict, screenC] <;> omega
-    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu]; omega)
     have v15 := mergeScreen v5 v14 rfl
     have v16 : restrict (screenC (s+8)) .leaf (s+12) = none := by
-      simp [restrict, screenC] <;> omega
-    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu]; omega)
     have v18 := mergeScreen v4 v17 rfl
     have v19 : restrict (screenC (s+8)) .leaf (s+13) = none := by
-      simp [restrict, screenC] <;> omega
-    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v20 := mergeScreen v18 v19 (by simp only [leaves, hu]; omega)
     have v21 := mergeScreen v3 v20 rfl
     have v22 : restrict (screenC (s+8)) .leaf (s+14) = none := by
-      simp [restrict, screenC] <;> omega
-    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu]; omega)
     have v24 := mergeScreen v2 v23 rfl
     have v25 : restrict (screenC (s+8)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, screenC] <;> omega
-    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v26 := mergeScreen v24 v25 (by simp only [leaves, hu]; omega)
     have v27 := mergeScreen v1 v26 rfl
     have v28 : restrict (screenC (s+8)) .leaf (s+16) = none := by
-      simp [restrict, screenC] <;> omega
-    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v29 := mergeScreen v27 v28 (by simp only [leaves, hu]; omega)
     have v30 : restrict (screenC (s+8)) .leaf (s+17) = none := by
-      simp [restrict, screenC] <;> omega
-    have v31 := mergeScreen v29 v30 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v31 := mergeScreen v29 v30 (by simp only [leaves, hu]; omega)
     have v32 : restrict (screenC (s+8)) .leaf (s+18) = none := by
-      simp [restrict, screenC] <;> omega
-    have v33 := mergeScreen v31 v32 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, screenC]
+    have v33 := mergeScreen v31 v32 (by simp only [leaves, hu]; omega)
     rw [v33]
     rfl
 
@@ -3073,47 +3023,47 @@ theorem end_b_minus : ∀ k, keepLeaves (endB (k+10)) (reroot (keepLeaves maskB 
     rw [bMinus_stage_first]
     change (restrict (endB ((s+8)+10)) (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node u BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf) 0).getD .leaf = startEnd
     have v1 : restrict (endB ((s+8)+10)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v2 : restrict (endB ((s+8)+10)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v3 : restrict (endB ((s+8)+10)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v4 : restrict (endB ((s+8)+10)) .leaf 3 = none := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v5 : restrict (endB ((s+8)+10)) .leaf 4 = none := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v6 : restrict (endB ((s+8)+10)) .leaf 5 = none := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v7 : restrict (endB ((s+8)+10)) u 6 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [endB]; omega
     have v8 : restrict (endB ((s+8)+10)) .leaf (s+10) = none := by
-      simp [restrict, endB] <;> omega
-    have v9 := mergeScreen v7 v8 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v9 := mergeScreen v7 v8 (by simp only [hu]; omega)
     have v10 := mergeScreen v6 v9 rfl
     have v11 : restrict (endB ((s+8)+10)) .leaf (s+11) = none := by
-      simp [restrict, endB] <;> omega
-    have v12 := mergeScreen v10 v11 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v12 := mergeScreen v10 v11 (by simp only [leaves, hu]; omega)
     have v13 := mergeScreen v5 v12 rfl
     have v14 : restrict (endB ((s+8)+10)) .leaf (s+12) = none := by
-      simp [restrict, endB] <;> omega
-    have v15 := mergeScreen v13 v14 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v15 := mergeScreen v13 v14 (by simp only [leaves, hu]; omega)
     have v16 := mergeScreen v4 v15 rfl
     have v17 : restrict (endB ((s+8)+10)) .leaf (s+13) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
-    have v18 := mergeScreen v16 v17 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v18 := mergeScreen v16 v17 (by simp only [leaves, hu]; omega)
     have v19 := mergeScreen v3 v18 rfl
     have v20 : restrict (endB ((s+8)+10)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
-    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu]; omega)
     have v22 := mergeScreen v2 v21 rfl
     have v23 : restrict (endB ((s+8)+10)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
-    have v24 := mergeScreen v22 v23 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v24 := mergeScreen v22 v23 (by simp only [leaves, hu]; omega)
     have v25 := mergeScreen v1 v24 rfl
     have v26 : restrict (endB ((s+8)+10)) .leaf (s+16) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
-    have v27 := mergeScreen v25 v26 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v27 := mergeScreen v25 v26 (by simp only [leaves, hu]; omega)
     rw [v27]
     rfl
 
@@ -3133,49 +3083,49 @@ theorem end_c_minus : ∀ k, keepLeaves (endC (k+11)) (reroot (keepLeaves maskC 
     rw [cMinus_stage_first]
     change (restrict (endC ((s+8)+11)) (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node u BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) 0).getD .leaf = startEnd
     have v1 : restrict (endC ((s+8)+11)) .leaf 0 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v2 : restrict (endC ((s+8)+11)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v3 : restrict (endC ((s+8)+11)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v4 : restrict (endC ((s+8)+11)) .leaf 3 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v5 : restrict (endC ((s+8)+11)) .leaf 4 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v6 : restrict (endC ((s+8)+11)) .leaf 5 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v7 : restrict (endC ((s+8)+11)) .leaf 6 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v8 : restrict (endC ((s+8)+11)) u 7 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [endC]; omega
     have v9 : restrict (endC ((s+8)+11)) .leaf (s+11) = none := by
-      simp [restrict, endC] <;> omega
-    have v10 := mergeScreen v8 v9 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v10 := mergeScreen v8 v9 (by simp only [hu]; omega)
     have v11 := mergeScreen v7 v10 rfl
     have v12 : restrict (endC ((s+8)+11)) .leaf (s+12) = none := by
-      simp [restrict, endC] <;> omega
-    have v13 := mergeScreen v11 v12 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v13 := mergeScreen v11 v12 (by simp only [leaves, hu]; omega)
     have v14 := mergeScreen v6 v13 rfl
     have v15 : restrict (endC ((s+8)+11)) .leaf (s+13) = none := by
-      simp [restrict, endC] <;> omega
-    have v16 := mergeScreen v14 v15 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v16 := mergeScreen v14 v15 (by simp only [leaves, hu]; omega)
     have v17 := mergeScreen v5 v16 rfl
     have v18 : restrict (endC ((s+8)+11)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
-    have v19 := mergeScreen v17 v18 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v19 := mergeScreen v17 v18 (by simp only [leaves, hu]; omega)
     have v20 := mergeScreen v4 v19 rfl
     have v21 : restrict (endC ((s+8)+11)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
-    have v22 := mergeScreen v20 v21 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v22 := mergeScreen v20 v21 (by simp only [leaves, hu]; omega)
     have v23 := mergeScreen v3 v22 rfl
     have v24 : restrict (endC ((s+8)+11)) .leaf (s+16) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
-    have v25 := mergeScreen v23 v24 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v25 := mergeScreen v23 v24 (by simp only [leaves, hu]; omega)
     have v26 := mergeScreen v2 v25 rfl
     have v27 : restrict (endC ((s+8)+11)) .leaf (s+17) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
-    have v28 := mergeScreen v26 v27 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v28 := mergeScreen v26 v27 (by simp only [leaves, hu]; omega)
     have v29 := mergeScreen v1 v28 rfl
     rw [v29]
     rfl
@@ -3196,50 +3146,50 @@ theorem end_b_plus : ∀ k, keepLeaves (endB (k+10)) (reroot (keepLeaves maskB (
     rw [bPlus_stage_first]
     change (restrict (endB ((s+8)+10)) (BinTree.node (BinTree.node (BinTree.node (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf u) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf) BinTree.leaf) BinTree.leaf) (BinTree.node BinTree.leaf (BinTree.node BinTree.leaf (BinTree.node BinTree.leaf BinTree.leaf)))) 0).getD .leaf = goalEnd
     have v1 : restrict (endB ((s+8)+10)) .leaf 0 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v2 : restrict (endB ((s+8)+10)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v3 : restrict (endB ((s+8)+10)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v4 : restrict (endB ((s+8)+10)) .leaf 3 = none := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v5 : restrict (endB ((s+8)+10)) u 4 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [endB]; omega
     have v6 := mergeScreen v4 v5 rfl
     have v7 : restrict (endB ((s+8)+10)) .leaf (s+7) = none := by
-      simp [restrict, endB] <;> omega
-    have v8 := mergeScreen v6 v7 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v8 := mergeScreen v6 v7 (by simp only [leaves, hu]; omega)
     have v9 := mergeScreen v3 v8 rfl
     have v10 : restrict (endB ((s+8)+10)) .leaf (s+8) = none := by
-      simp [restrict, endB] <;> omega
-    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v11 := mergeScreen v9 v10 (by simp only [leaves, hu]; omega)
     have v12 := mergeScreen v2 v11 rfl
     have v13 : restrict (endB ((s+8)+10)) .leaf (s+9) = none := by
-      simp [restrict, endB] <;> omega
-    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v14 := mergeScreen v12 v13 (by simp only [leaves, hu]; omega)
     have v15 := mergeScreen v1 v14 rfl
     have v16 : restrict (endB ((s+8)+10)) .leaf (s+10) = none := by
-      simp [restrict, endB] <;> omega
-    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v17 := mergeScreen v15 v16 (by simp only [leaves, hu]; omega)
     have v18 : restrict (endB ((s+8)+10)) .leaf (s+11) = none := by
-      simp [restrict, endB] <;> omega
-    have v19 := mergeScreen v17 v18 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v19 := mergeScreen v17 v18 (by simp only [leaves, hu]; omega)
     have v20 : restrict (endB ((s+8)+10)) .leaf (s+12) = none := by
-      simp [restrict, endB] <;> omega
-    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endB]
+    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu]; omega)
     have v22 : restrict (endB ((s+8)+10)) .leaf (s+13) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v23 : restrict (endB ((s+8)+10)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v24 : restrict (endB ((s+8)+10)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v25 : restrict (endB ((s+8)+10)) .leaf (s+16) = some BinTree.leaf := by
-      simp [restrict, endB] <;> omega
+      simp [restrict, endB]
     have v26 := mergeScreen v24 v25 rfl
     have v27 := mergeScreen v23 v26 rfl
     have v28 := mergeScreen v22 v27 rfl
-    have v29 := mergeScreen v21 v28 (by simp only [leaves, hu] <;> omega)
+    have v29 := mergeScreen v21 v28 (by simp only [leaves, hu]; omega)
     rw [v29]
     rfl
 
@@ -3259,53 +3209,53 @@ theorem end_c_plus : ∀ k, keepLeaves (endC (k+11)) (reroot (keepLeaves maskC (
     rw [cPlus_stage_first]
     change (restrict (endC ((s+8)+11)) (BinTree.node (BinTree.node (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf (BinTree.node (BinTree.node BinTree.leaf u) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf)) BinTree.leaf) BinTree.leaf) (BinTree.node BinTree.leaf (BinTree.node BinTree.leaf (BinTree.node BinTree.leaf BinTree.leaf)))) 0).getD .leaf = goalEnd
     have v1 : restrict (endC ((s+8)+11)) .leaf 0 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v2 : restrict (endC ((s+8)+11)) .leaf 1 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v3 : restrict (endC ((s+8)+11)) .leaf 2 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v4 : restrict (endC ((s+8)+11)) .leaf 3 = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v5 : restrict (endC ((s+8)+11)) .leaf 4 = none := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v6 : restrict (endC ((s+8)+11)) u 5 = none := by
       apply restrict_none_local
       intro j hlo hhi; rw [hu] at hhi; simp [endC]; omega
     have v7 := mergeScreen v5 v6 rfl
     have v8 : restrict (endC ((s+8)+11)) .leaf (s+8) = none := by
-      simp [restrict, endC] <;> omega
-    have v9 := mergeScreen v7 v8 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v9 := mergeScreen v7 v8 (by simp only [leaves, hu]; omega)
     have v10 := mergeScreen v4 v9 rfl
     have v11 : restrict (endC ((s+8)+11)) .leaf (s+9) = none := by
-      simp [restrict, endC] <;> omega
-    have v12 := mergeScreen v10 v11 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v12 := mergeScreen v10 v11 (by simp only [leaves, hu]; omega)
     have v13 := mergeScreen v3 v12 rfl
     have v14 : restrict (endC ((s+8)+11)) .leaf (s+10) = none := by
-      simp [restrict, endC] <;> omega
-    have v15 := mergeScreen v13 v14 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v15 := mergeScreen v13 v14 (by simp only [leaves, hu]; omega)
     have v16 := mergeScreen v2 v15 rfl
     have v17 : restrict (endC ((s+8)+11)) .leaf (s+11) = none := by
-      simp [restrict, endC] <;> omega
-    have v18 := mergeScreen v16 v17 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v18 := mergeScreen v16 v17 (by simp only [leaves, hu]; omega)
     have v19 := mergeScreen v1 v18 rfl
     have v20 : restrict (endC ((s+8)+11)) .leaf (s+12) = none := by
-      simp [restrict, endC] <;> omega
-    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v21 := mergeScreen v19 v20 (by simp only [leaves, hu]; omega)
     have v22 : restrict (endC ((s+8)+11)) .leaf (s+13) = none := by
-      simp [restrict, endC] <;> omega
-    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu] <;> omega)
+      simp [restrict, endC]
+    have v23 := mergeScreen v21 v22 (by simp only [leaves, hu]; omega)
     have v24 : restrict (endC ((s+8)+11)) .leaf (s+14) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v25 : restrict (endC ((s+8)+11)) .leaf (s+15) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v26 : restrict (endC ((s+8)+11)) .leaf (s+16) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v27 : restrict (endC ((s+8)+11)) .leaf (s+17) = some BinTree.leaf := by
-      simp [restrict, endC] <;> omega
+      simp [restrict, endC]
     have v28 := mergeScreen v26 v27 rfl
     have v29 := mergeScreen v25 v28 rfl
     have v30 := mergeScreen v24 v29 rfl
-    have v31 := mergeScreen v23 v30 (by simp only [leaves, hu] <;> omega)
+    have v31 := mergeScreen v23 v30 (by simp only [leaves, hu]; omega)
     rw [v31]
     rfl
 
@@ -3418,171 +3368,228 @@ end
 
 section
 
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base7
-
-def minus : BinTree := (.node (.node .leaf (.node .leaf (.node (.node .leaf .leaf) .leaf))) .leaf)
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf .leaf)))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 2 2 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 5 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base7
-
-end
-
-section
-
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base8
-
-def minus : BinTree := (.node (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) .leaf)
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node .leaf (.node .leaf (.node .leaf .leaf))))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 3 3 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 7 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base8
-
-end
-
-section
-
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base9
-
-def minus : BinTree := (.node (.node .leaf (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf))) (.node .leaf .leaf))
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 3 4 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 8 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base9
-
-end
-
-section
-
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base10
-
-def minus : BinTree := (.node (.node .leaf (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf)) (.node .leaf .leaf))
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 4 5 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 10 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base10
-
-end
-
-section
-
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base11
-
-def minus : BinTree := (.node (.node .leaf (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf)) (.node (.node .leaf .leaf) .leaf))
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf .leaf))) .leaf)) .leaf))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 5 6 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 12 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base11
-
-end
-
-section
-
-open OMA.S_oeis_a005152 A005152Finite
-
-namespace A005152Base12
-
-def minus : BinTree := (.node (.node (.node .leaf (.node (.node .leaf (.node (.node (.node .leaf .leaf) .leaf) .leaf)) .leaf)) .leaf) (.node (.node .leaf .leaf) .leaf))
-def plus : BinTree := (.node (.node .leaf (.node .leaf .leaf)) (.node (.node .leaf (.node (.node .leaf (.node .leaf (.node .leaf (.node .leaf .leaf)))) .leaf)) .leaf))
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem base : separated minus plus 6 7 = true := by decide +kernel
-
-theorem lower {k : ℕ} (path : RotSteps k minus plus) : 14 ≤ k :=
-  path_lower_bound base path
-
-end A005152Base12
-
-end
-
-section
-
 namespace A005152Recurrence
 
-open OMA.S_oeis_a005152 PourninFamily.Edge
+open OMA.S_oeis_a005152 A005152Finite A005152Branch PourninFamily.Edge
 
-private theorem reroot_iterated (n : ℕ) {x y : BinTree} {m : ℕ} (p : RotSteps m x y) :
-    RotSteps m (reroot^[n] x) (reroot^[n] y) := by
-  induction n with
+/-- A finite path bound is certified by deleting a boundary leaf whose incident
+triangle changes, or by checking the possible first rotations. -/
+private inductive SeedCert
+  | direct
+  | peel (turns : ℕ) (child : SeedCert)
+  | fork (children : List SeedCert)
+
+private abbrev SeedBound (d : ℕ) (x y : BinTree) : Prop :=
+  ∀ {k}, RotSteps k x y → d ≤ k
+
+private theorem firstBound {d : ℕ} {x y : BinTree} (hne : x ≠ y)
+    (next : ∀ u ∈ neighbors x, SeedBound d u y) : SeedBound (d+1) x y := by
+  intro k p
+  cases p with
+  | refl => exact (hne rfl).elim
+  | step step tail => exact Nat.succ_le_succ (next _ (mem_neighbors step) tail)
+
+private theorem turnSteps (r : ℕ) {x y : BinTree} {k : ℕ} (p : RotSteps k x y) :
+    RotSteps k (reroot^[r] x) (reroot^[r] y) := by
+  induction r with
   | zero => exact p
-  | succ n ih =>
-    simpa only [Function.iterate_succ_apply'] using reroot_steps ih
+  | succ _ ih => simpa only [Function.iterate_succ_apply'] using reroot_steps ih
 
-/-- The six base constants are computed only once in the Base7 through Base12
-files. Rerooting carries any competing path to their registered finite checks. -/
+private theorem peelBound {d r : ℕ} {x y : BinTree}
+    (changed : rightLink (reroot^[r] x) ≠ rightLink (reroot^[r] y))
+    (next : SeedBound d (dropRight (reroot^[r] x)) (dropRight (reroot^[r] y))) :
+    SeedBound (d+1) x y := by
+  intro k p
+  obtain ⟨j, path, bound⟩ := projected_with_link (turnSteps r p)
+  rw [if_neg changed] at bound
+  exact (Nat.add_le_add_right (next path) 1).trans bound
+
+/-- The direct leaves of our certificates involve at most four internal nodes. -/
+private def shortWalk : ℕ → BinTree → BinTree → Bool
+  | 0, _, _ => true
+  | d+1, x, y =>
+    decide (x ≠ y) && (neighbors x).all (fun u => shortWalk d u y)
+
+private theorem shortWalk_sound (d : ℕ) {x y : BinTree}
+    (h : shortWalk d x y = true) : SeedBound d x y := by
+  induction d generalizing x with
+  | zero => exact fun _ => Nat.zero_le _
+  | succ d ih =>
+    obtain ⟨hne, hn⟩ := Bool.and_eq_true_iff.mp h
+    apply firstBound (of_decide_eq_true hne)
+    intro u hu
+    exact ih (List.all_eq_true.mp hn u hu)
+
+/-- Both lists must end together. Every possible first move gets its own child. -/
+private def checkChildren (test : BinTree → SeedCert → Bool) : List BinTree → List SeedCert → Bool
+  | [], [] => true
+  | t :: ts, c :: cs => test t c && checkChildren test ts cs
+  | _, _ => false
+
+private theorem childChecked (test : BinTree → SeedCert → Bool) {ts : List BinTree}
+    {cs : List SeedCert} (h : checkChildren test ts cs = true)
+    {u : BinTree} (hu : u ∈ ts) : ∃ c, test u c = true := by
+  induction ts generalizing cs with
+  | nil => cases hu
+  | cons t ts ih =>
+    cases cs with
+    | nil => contradiction
+    | cons c cs =>
+      obtain ⟨hc, hs⟩ := Bool.and_eq_true_iff.mp h
+      rcases List.mem_cons.mp hu with rfl | hu
+      · exact ⟨c, hc⟩
+      · exact ih hs hu
+
+private def checkSeed : ℕ → BinTree → BinTree → SeedCert → Bool
+  | 0, _, _, _ => true
+  | d+1, x, y, .direct => shortWalk (d+1) x y
+  | d+1, x, y, .peel r c =>
+    let a := reroot^[r] x
+    let b := reroot^[r] y
+    decide (rightLink a ≠ rightLink b) && checkSeed d (dropRight a) (dropRight b) c
+  | d+1, x, y, .fork cs =>
+    decide (x ≠ y) && checkChildren (fun u c => checkSeed d u y c) (neighbors x) cs
+
+private theorem checkSeed_sound (d : ℕ) (x y : BinTree) (c : SeedCert)
+    (h : checkSeed d x y c = true) : SeedBound d x y := by
+  induction d generalizing x y c with
+  | zero => exact fun _ => Nat.zero_le _
+  | succ d ih =>
+    cases c with
+    | direct => exact shortWalk_sound _ h
+    | peel r c =>
+      obtain ⟨hc, ht⟩ := Bool.and_eq_true_iff.mp h
+      exact peelBound (r := r) (of_decide_eq_true hc) (ih _ _ _ ht)
+    | fork cs =>
+      obtain ⟨hne, hc⟩ := Bool.and_eq_true_iff.mp h
+      apply firstBound (of_decide_eq_true hne)
+      intro u hu
+      obtain ⟨child, good⟩ := childChecked _ hc hu
+      exact ih _ _ child good
+
+private theorem seedDistance {d : ℕ} {x y : BinTree} (c : SeedCert) (sz : x.size = y.size)
+    (h : checkSeed d x y c = true) : d ≤ rotDist x y :=
+  checkSeed_sound _ _ _ _ h (A005152Bridge.rotDist_realized sz)
+
+private theorem seedA0 : 4 ≤ distanceA 0 :=
+  seedDistance (.peel 0 .direct) rfl (by decide +kernel)
+
+private theorem seedA1 : 6 ≤ distanceA 1 :=
+  seedDistance (.peel 0 (.peel 2 .direct)) rfl (by decide +kernel)
+
+private theorem seedA2 : 8 ≤ distanceA 2 :=
+  seedDistance (.peel 0 (.fork [
+    (.peel 0 (.peel 2 .direct)),
+    (.peel 0 (.peel 3 .direct)),
+    (.peel 0 (.peel 2 .direct)),
+    (.peel 0 (.peel 2 .direct)),
+    (.peel 2 (.peel 4 .direct))])) rfl (by decide +kernel)
+
+private theorem seedB2 : 7 ≤ rotDist (bMinus 2) (bPlus 2) :=
+  seedDistance (.peel 0 (.peel 2 (.peel 1 .direct))) rfl (by decide +kernel)
+
+private theorem seedC2 : 7 ≤ rotDist (cMinus 2) (bPlus 2) :=
+  seedDistance (.peel 0 (.peel 2 (.peel 1 .direct))) rfl (by decide +kernel)
+
+private theorem seedB3 : 9 ≤ rotDist (bMinus 3) (bPlus 3) :=
+  seedDistance (.peel 0 (.peel 3 (.fork [
+    (.peel 0 (.peel 4 .direct)),
+    (.peel 5 (.peel 1 .direct)),
+    (.peel 0 (.peel 0 .direct)),
+    (.peel 0 (.peel 5 .direct)),
+    (.peel 0 (.peel 4 .direct))]))) rfl (by decide +kernel)
+
+private theorem seedC3 : 9 ≤ rotDist (cMinus 3) (bPlus 3) :=
+  seedDistance (.peel 0 (.peel 0 (.fork [
+    (.peel 1 (.peel 2 .direct)),
+    (.peel 0 (.peel 3 .direct)),
+    (.peel 1 (.peel 2 .direct)),
+    (.peel 0 (.peel 5 .direct)),
+    (.peel 0 (.peel 5 .direct))]))) rfl (by decide +kernel)
+
+private def lastSeed : SeedCert :=
+  (.peel 0 (.peel 3 (.fork [
+    (.peel 0 (.fork [
+      (.peel 1 (.peel 4 .direct)),
+      (.peel 2 (.peel 3 .direct)),
+      (.peel 0 (.peel 1 .direct)),
+      (.peel 1 (.peel 5 .direct)),
+      (.peel 1 (.peel 4 .direct))])),
+    (.peel 1 (.fork [
+      (.peel 0 (.peel 4 .direct)),
+      (.peel 5 (.peel 1 .direct)),
+      (.peel 0 (.peel 0 .direct)),
+      (.peel 0 (.peel 5 .direct)),
+      (.peel 0 (.peel 4 .direct))])),
+    (.peel 2 (.fork [
+      (.peel 2 (.peel 3 .direct)),
+      (.peel 4 (.peel 1 .direct)),
+      (.peel 2 (.peel 2 .direct)),
+      (.peel 0 (.peel 2 .direct)),
+      (.peel 0 (.peel 2 .direct))])),
+    (.peel 0 (.fork [
+      (.peel 0 (.peel 1 .direct)),
+      (.peel 0 (.peel 1 .direct)),
+      (.peel 1 (.peel 4 .direct)),
+      (.peel 3 (.peel 2 .direct)),
+      (.peel 3 (.peel 2 .direct))])),
+    (.peel 6 (.fork [
+      (.peel 2 (.peel 4 .direct)),
+      (.peel 5 (.peel 1 .direct)),
+      (.peel 2 (.peel 3 .direct)),
+      (.peel 1 (.peel 5 .direct)),
+      (.peel 2 (.peel 2 .direct))])),
+    (.peel 1 (.fork [
+      (.peel 1 (.peel 2 .direct)),
+      (.peel 0 (.peel 4 .direct)),
+      (.peel 2 (.peel 1 .direct)),
+      (.peel 1 (.peel 1 .direct)),
+      (.peel 0 (.peel 4 .direct))]))])))
+
+private theorem seedB4 : 11 ≤ rotDist (bMinus 4) (bPlus 4) :=
+  seedDistance lastSeed rfl (by decide +kernel)
+
+private theorem seedC4 : 11 ≤ rotDist (cMinus 4) (bPlus 4) :=
+  seedDistance lastSeed rfl (by decide +kernel)
+
+/-- For the last three seeds the two deletion branches are already sharp.
+When both incidence counts are small, Pournin's three prescribed flips
+reduce the remaining bound to one of the finite B or C certificates. -/
+private theorem seedStep (k D : ℕ) (one : D ≤ distanceA (k+1) + 2)
+    (two : D ≤ distanceA k + 4)
+    (b : D ≤ rotDist (bMinus (k+1)) (bPlus (k+1)) + 3)
+    (c : D ≤ rotDist (cMinus (k+1)) (bPlus (k+1)) + 3) :
+    D ≤ distanceA (k+2) := by
+  by_cases r : Few dropRight 1 (minus (k+2)) (plus (k+2))
+  · by_cases l : Few dropLeft 2 (minus (k+2)) (plus (k+2))
+    · rcases three_flip_branch (k+1) r l with ⟨eq, _⟩ | ⟨eq, _⟩
+      · change D ≤ rotDist (minus (k+1+1)) (plus (k+1+1))
+        rw [eq]
+        exact b
+      · change D ≤ rotDist (minus (k+1+1)) (plus (k+1+1))
+        rw [eq]
+        exact c
+    · exact two.trans (many_left k l)
+  · exact one.trans (many_right (k+1) r)
+
 theorem smallCases : SmallCases := by
+  have h3 : 10 ≤ distanceA 3 :=
+    seedStep 1 10 (Nat.add_le_add_right seedA2 2) (Nat.add_le_add_right seedA1 4)
+      (Nat.add_le_add_right seedB2 3) (Nat.add_le_add_right seedC2 3)
+  have h4 : 12 ≤ distanceA 4 :=
+    seedStep 2 12 (Nat.add_le_add_right h3 2) (Nat.add_le_add_right seedA2 4)
+      (Nat.add_le_add_right seedB3 3) (Nat.add_le_add_right seedC3 3)
+  have h5 : 14 ≤ distanceA 5 :=
+    seedStep 3 14 (Nat.add_le_add_right h4 2) (Nat.add_le_add_right h3 4)
+      (Nat.add_le_add_right seedB4 3) (Nat.add_le_add_right seedC4 3)
   intro k hk
-  have full : RotSteps (distanceA k) (minus k) (plus k) := by
-    have h := Upper.toRight (minus k)
-    rw [(size_minus k).trans (size_plus k).symm] at h
-    exact Nat.sInf_mem (s := {j | RotSteps j (minus k) (plus k)})
-      ⟨_, Upper.appendSteps h (Upper.reverseSteps (Upper.toRight (plus k)))⟩
   interval_cases k
-  · have path : RotSteps (distanceA 0) A005152Base7.minus A005152Base7.plus :=
-      reroot_iterated 4 full
-    have lower := A005152Base7.lower path
-    omega
-  · have path : RotSteps (distanceA 1) A005152Base8.minus A005152Base8.plus :=
-      reroot_iterated 5 full
-    have lower := A005152Base8.lower path
-    omega
-  · have path : RotSteps (distanceA 2) A005152Base9.minus A005152Base9.plus :=
-      reroot_iterated 6 full
-    have lower := A005152Base9.lower path
-    omega
-  · have path : RotSteps (distanceA 3) A005152Base10.minus A005152Base10.plus :=
-      reroot_iterated 7 full
-    have lower := A005152Base10.lower path
-    omega
-  · have path : RotSteps (distanceA 4) A005152Base11.minus A005152Base11.plus :=
-      reroot_iterated 8 full
-    have lower := A005152Base11.lower path
-    omega
-  · have path : RotSteps (distanceA 5) A005152Base12.minus A005152Base12.plus :=
-      reroot_iterated 9 full
-    have lower := A005152Base12.lower path
-    omega
+  · exact seedA0
+  · exact seedA1
+  · exact seedA2
+  · exact h3
+  · exact h4
+  · exact h5
 
 end A005152Recurrence
 
