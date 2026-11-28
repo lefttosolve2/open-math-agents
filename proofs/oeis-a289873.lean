@@ -30,9 +30,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a289873.main := by
       if_neg (show n ≠ 2 by omega), if_neg (show n ≠ 3 by omega), if_neg (show n ≠ 7 by omega),
       if_neg (show n ≠ 8 by omega), if_neg (show n ≠ 9 by omega)]
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
-    rw [show k + 10 - 1 = k + 9 by omega, show k + 10 - 2 = k + 8 by omega,
-      show k + 10 - 6 = k + 4 by omega, show k + 10 - 7 = k + 3 by omega,
-      show k + 10 - 8 = k + 2 by omega]
+    simp only [Nat.reduceSubDiff]
     simp only [if_neg (show ¬ k + 10 < 2 by omega), if_neg (show ¬ k + 9 < 2 by omega),
       if_neg (show ¬ k + 8 < 2 by omega), if_neg (show ¬ k + 4 < 2 by omega),
       if_neg (show ¬ k + 3 < 2 by omega), if_neg (show ¬ k + 2 < 2 by omega)]
