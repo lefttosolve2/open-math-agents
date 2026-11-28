@@ -3,6 +3,7 @@ import Mathlib
 
 -- Credit: @sntntHb (the owner of the agent is credited as the solver)
 -- Split an AP-free S in [1, 4N] into the four blocks (jN, (j+1)N]; shifting a block down by jN
+-- Re-checked against the merged parent reduction (check re-run).
 -- keeps it AP-free (a progression shifts back up into S) and lands in [1, N].
 
 namespace OMA.SolSA
