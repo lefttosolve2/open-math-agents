@@ -1,0 +1,377 @@
+import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1
+import Mathlib
+
+-- Reduction Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R1.H1.R1.H1.R2 of step Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R1.H1.R1.H1
+-- Credit: @Saschadss
+
+/-!
+# Iterated polylogarithmic density-increment reduction for `[1, M]` (k >= 4)
+
+Reduces the stretched-exponential interval progression threshold
+  `C * M * exp (-c * (log M) ^ ε) < S.card → ∃ a d, 0 < d ∧ ∀ i < k, a + i * d ∈ S`
+for all `k >= 4` to a single-step polylogarithmic density increment on arithmetic
+sub-progressions of `[0, N)`, split into `k = 4` (`H1`) and `k >= 5` (`H2`).
+
+Inside `main`, we prove:
+1. One-to-zero index shift `Finset.Icc 1 M → Finset.range M` preserving `k`-AP-freeness.
+2. Affine pullback invariance of `k`-AP-freeness along arithmetic sub-progressions.
+3. Inductive density-increment iteration engine with Bernoulli doubling, deriving
+   `S.card ≤ exp 2 * M * exp (-K^(-ε) * (log M)^ε)` for every `k`-AP-free subset `S ⊆ [1, M]`.
+-/
+
+namespace OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1_H1_R2
+
+open Finset Real
+
+/-- One-step polylogarithmic density increment on an arithmetic sub-progression for `4`-AP-free sets. -/
+def H1 : Prop :=
+  ∃ (C c : ℝ) (B q : ℕ), 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ 0 < B ∧
+    ∀ (N : ℕ) (A : Finset ℕ),
+      A ⊆ Finset.range N → 0 < A.card →
+      C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N : ℝ) →
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin 4, a + i.val * d ∈ A) →
+      ∃ (a d N' : ℕ), 0 < d ∧ 0 < N' ∧
+        a + (N' - 1) * d < N ∧
+        Real.log (N : ℝ) - C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N' : ℝ) ∧
+        (1 + c / (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ q) * ((A.card : ℝ) / (N : ℝ)) ≤
+          (((Finset.range N').filter (fun i => a + i * d ∈ A)).card : ℝ) / (N' : ℝ)
+
+/-- One-step polylogarithmic density increment on an arithmetic sub-progression for `k`-AP-free sets (`k >= 5`). -/
+def H2 : Prop :=
+  ∀ k : ℕ, 5 ≤ k →
+    ∃ (C c : ℝ) (B q : ℕ), 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ 0 < B ∧
+      ∀ (N : ℕ) (A : Finset ℕ),
+        A ⊆ Finset.range N → 0 < A.card →
+        C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N : ℝ) →
+        (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A) →
+        ∃ (a d N' : ℕ), 0 < d ∧ 0 < N' ∧
+          a + (N' - 1) * d < N ∧
+          Real.log (N : ℝ) - C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N' : ℝ) ∧
+          (1 + c / (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ q) * ((A.card : ℝ) / (N : ℝ)) ≤
+            (((Finset.range N').filter (fun i => a + i * d ∈ A)).card : ℝ) / (N' : ℝ)
+
+lemma shift_icc_to_range {k M : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 M)
+    (hfree : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S) :
+    ∃ A₀ : Finset ℕ, A₀ ⊆ Finset.range M ∧ A₀.card = S.card ∧
+      ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A₀ := by
+  classical
+  let A₀ : Finset ℕ := S.image (fun x => x - 1)
+  have hsub : A₀ ⊆ Finset.range M := by
+    intro y hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+    have hxI := Finset.mem_Icc.mp (hS hx)
+    exact Finset.mem_range.mpr (by omega)
+  have hinj : Set.InjOn (fun x : ℕ => x - 1) (S : Set ℕ) := by
+    intro x hx y hy hxy
+    dsimp only at hxy
+    have hxI := Finset.mem_Icc.mp (hS hx)
+    have hyI := Finset.mem_Icc.mp (hS hy)
+    omega
+  have hcard : A₀.card = S.card := Finset.card_image_of_injOn hinj
+  refine ⟨A₀, hsub, hcard, ?_⟩
+  rintro ⟨a, d, hd, hmem⟩
+  apply hfree
+  refine ⟨a + 1, d, hd, fun i hi => ?_⟩
+  obtain ⟨x, hxS, hxeq⟩ := Finset.mem_image.mp (hmem ⟨i, hi⟩)
+  dsimp only at hxeq
+  have hxI := Finset.mem_Icc.mp (hS hxS)
+  have hval : a + 1 + i * d = x := by omega
+  rwa [hval]
+
+lemma pullback_ap_free {k a d N' : ℕ} {A : Finset ℕ}
+    (hd : 0 < d)
+    (hfree : ¬ ∃ x y : ℕ, 0 < y ∧ ∀ i : Fin k, x + i.val * y ∈ A) :
+    ¬ ∃ x y : ℕ, 0 < y ∧
+      ∀ i : Fin k, x + i.val * y ∈ (Finset.range N').filter (fun j => a + j * d ∈ A) := by
+  rintro ⟨x, y, hy, hmem⟩
+  apply hfree
+  refine ⟨a + x * d, y * d, Nat.mul_pos hy hd, fun i => ?_⟩
+  have hi := (Finset.mem_filter.mp (hmem i)).2
+  have heq : a + x * d + i.val * (y * d) = a + (x + i.val * y) * d := by ring
+  rwa [heq]
+
+lemma iterate_increment {k : ℕ} {C c : ℝ} {B q : ℕ}
+    (hC : 1 ≤ C) (hc : 0 < c)
+    (hstep : ∀ (N : ℕ) (A : Finset ℕ),
+      A ⊆ Finset.range N → 0 < A.card →
+      C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N : ℝ) →
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A) →
+      ∃ (a d N' : ℕ), 0 < d ∧ 0 < N' ∧
+        a + (N' - 1) * d < N ∧
+        Real.log (N : ℝ) - C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N' : ℝ) ∧
+        (1 + c / (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ q) * ((A.card : ℝ) / (N : ℝ)) ≤
+          (((Finset.range N').filter (fun i => a + i * d ∈ A)).card : ℝ) / (N' : ℝ))
+    {N₀ : ℕ} (hN₀ : 0 < N₀) {A₀ : Finset ℕ}
+    (hsub₀ : A₀ ⊆ Finset.range N₀) (hA₀ : 0 < A₀.card)
+    (hfree₀ : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A₀)
+    (t : ℕ)
+    (ht : ((t : ℝ) + 1) * C * (2 + Real.log ((N₀ : ℝ) / (A₀.card : ℝ))) ^ B ≤ Real.log (N₀ : ℝ)) :
+    ∃ (N : ℕ) (A : Finset ℕ),
+      0 < N ∧ A ⊆ Finset.range N ∧
+      (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A) ∧
+      Real.log (N₀ : ℝ) - (t : ℝ) * C * (2 + Real.log ((N₀ : ℝ) / (A₀.card : ℝ))) ^ B ≤
+        Real.log (N : ℝ) ∧
+      (1 + c / (2 + Real.log ((N₀ : ℝ) / (A₀.card : ℝ))) ^ q) ^ t * ((A₀.card : ℝ) / (N₀ : ℝ)) ≤
+        (A.card : ℝ) / (N : ℝ) := by
+  let R : ℝ := (N₀ : ℝ) / (A₀.card : ℝ)
+  let L : ℝ := 2 + Real.log R
+  have hN₀R : (0 : ℝ) < (N₀ : ℝ) := by exact_mod_cast hN₀
+  have hA₀R : (0 : ℝ) < (A₀.card : ℝ) := by exact_mod_cast hA₀
+  have hA₀_le : (A₀.card : ℝ) ≤ (N₀ : ℝ) := by
+    have := Finset.card_le_card hsub₀
+    rw [Finset.card_range] at this
+    exact_mod_cast this
+  have hR_ge1 : (1 : ℝ) ≤ R := (one_le_div hA₀R).mpr hA₀_le
+  have hR_pos : 0 < R := by linarith
+  have hL2 : 2 ≤ L := by dsimp [L]; linarith [Real.log_nonneg hR_ge1]
+  have hLpos : 0 < L := by linarith
+  have hCpos : 0 < C := by linarith
+  have hCLB_nn : 0 ≤ C * L ^ B := by positivity
+  have hη_nn : 0 ≤ c / L ^ q := by positivity
+  induction t with
+  | zero =>
+    refine ⟨N₀, A₀, hN₀, hsub₀, hfree₀, ?_, ?_⟩
+    · simp
+    · simp
+  | succ t ih =>
+    have ht_prev : ((t : ℝ) + 1) * C * L ^ B ≤ Real.log (N₀ : ℝ) := by
+      have hcast : ((t + 1 : ℕ) : ℝ) = (t : ℝ) + 1 := by push_cast; ring
+      have ht' : (((t : ℝ) + 1) + 1) * C * L ^ B ≤ Real.log (N₀ : ℝ) := by
+        simpa [L, R, hcast] using ht
+      nlinarith
+    obtain ⟨N, A, hNpos, hsub, hfree, hlogN, hdens⟩ := ih ht_prev
+    have hNposR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
+    have hpow_ge1 : (1 : ℝ) ≤ (1 + c / L ^ q) ^ t := one_le_pow₀ (by linarith)
+    have hdens_ge0 : (A₀.card : ℝ) / (N₀ : ℝ) ≤ (A.card : ℝ) / (N : ℝ) := by
+      calc
+        (A₀.card : ℝ) / (N₀ : ℝ) = 1 * ((A₀.card : ℝ) / (N₀ : ℝ)) := by ring
+        _ ≤ (1 + c / L ^ q) ^ t * ((A₀.card : ℝ) / (N₀ : ℝ)) :=
+          mul_le_mul_of_nonneg_right hpow_ge1 (by positivity)
+        _ ≤ (A.card : ℝ) / (N : ℝ) := hdens
+    have hAposR : (0 : ℝ) < (A.card : ℝ) := by
+      have hpos : (0 : ℝ) < (A.card : ℝ) / (N : ℝ) := lt_of_lt_of_le (by positivity) hdens_ge0
+      exact (div_pos_iff_of_pos_right hNposR).mp hpos
+    have hApos : 0 < A.card := by exact_mod_cast hAposR
+    have hcard_le : (A.card : ℝ) ≤ (N : ℝ) := by
+      have := Finset.card_le_card hsub
+      rw [Finset.card_range] at this
+      exact_mod_cast this
+    have hratio_ge1 : (1 : ℝ) ≤ (N : ℝ) / (A.card : ℝ) := (one_le_div hAposR).mpr hcard_le
+    have hratio_le : (N : ℝ) / (A.card : ℝ) ≤ R := by
+      dsimp [R]
+      rw [div_le_div_iff₀ hAposR hA₀R]
+      have h2 := (div_le_div_iff₀ hN₀R hNposR).mp hdens_ge0
+      linarith
+    let LA : ℝ := 2 + Real.log ((N : ℝ) / (A.card : ℝ))
+    have hLA_ge2 : 2 ≤ LA := by
+      dsimp [LA]
+      linarith [Real.log_nonneg hratio_ge1]
+    have hLA_le : LA ≤ L := by
+      dsimp [LA, L]
+      linarith [Real.log_le_log (by positivity) hratio_le]
+    have hLA_pos : 0 < LA := by linarith
+    have hCLA_le : C * LA ^ B ≤ C * L ^ B :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hLA_pos.le hLA_le B) hCpos.le
+    have hlogN_ge_CLB : C * L ^ B ≤ Real.log (N : ℝ) := by
+      have hcast : ((t + 1 : ℕ) : ℝ) = (t : ℝ) + 1 := by push_cast; ring
+      have ht' : (((t : ℝ) + 1) + 1) * C * L ^ B ≤ Real.log (N₀ : ℝ) := by
+        simpa [L, R, hcast] using ht
+      change Real.log (N₀ : ℝ) - (t : ℝ) * C * L ^ B ≤ Real.log (N : ℝ) at hlogN
+      linarith
+    obtain ⟨a, d, N', hd, hN'pos, _, hlogN', hdens'⟩ :=
+      hstep N A hsub hApos (hCLA_le.trans hlogN_ge_CLB) hfree
+    let A' := (Finset.range N').filter (fun i => a + i * d ∈ A)
+    refine ⟨N', A', hN'pos, Finset.filter_subset _ _, pullback_ap_free hd hfree, ?_, ?_⟩
+    · have hcast : ((t + 1 : ℕ) : ℝ) = (t : ℝ) + 1 := by push_cast; ring
+      rw [hcast]
+      change Real.log (N₀ : ℝ) - (t : ℝ) * C * L ^ B ≤ Real.log (N : ℝ) at hlogN
+      change Real.log (N : ℝ) - C * LA ^ B ≤ Real.log (N' : ℝ) at hlogN'
+      change Real.log (N₀ : ℝ) - ((t : ℝ) + 1) * C * L ^ B ≤ Real.log (N' : ℝ)
+      linarith
+    · have hpow_LA : LA ^ q ≤ L ^ q := pow_le_pow_left₀ hLA_pos.le hLA_le q
+      have hdiv_ge : c / L ^ q ≤ c / LA ^ q :=
+        div_le_div_of_nonneg_left hc.le (pow_pos hLA_pos q) hpow_LA
+      have hstep_ge : 1 + c / L ^ q ≤ 1 + c / LA ^ q := by linarith
+      change (1 + c / LA ^ q) * ((A.card : ℝ) / (N : ℝ)) ≤ (A'.card : ℝ) / (N' : ℝ) at hdens'
+      calc
+        (1 + c / L ^ q) ^ (t + 1) * ((A₀.card : ℝ) / (N₀ : ℝ))
+            = (1 + c / L ^ q) * ((1 + c / L ^ q) ^ t * ((A₀.card : ℝ) / (N₀ : ℝ))) := by
+              rw [pow_succ]; ring
+        _ ≤ (1 + c / LA ^ q) * ((A.card : ℝ) / (N : ℝ)) :=
+            mul_le_mul hstep_ge hdens (by positivity) (by positivity)
+        _ ≤ (A'.card : ℝ) / (N' : ℝ) := hdens'
+
+lemma interval_ap_of_increment {k : ℕ}
+    (hinc : ∃ (C c : ℝ) (B q : ℕ), 1 ≤ C ∧ 0 < c ∧ c ≤ 1 ∧ 0 < B ∧
+      ∀ (N : ℕ) (A : Finset ℕ),
+        A ⊆ Finset.range N → 0 < A.card →
+        C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N : ℝ) →
+        (¬ ∃ a d : ℕ, 0 < d ∧ ∀ i : Fin k, a + i.val * d ∈ A) →
+        ∃ (a d N' : ℕ), 0 < d ∧ 0 < N' ∧
+          a + (N' - 1) * d < N ∧
+          Real.log (N : ℝ) - C * (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ B ≤ Real.log (N' : ℝ) ∧
+          (1 + c / (2 + Real.log ((N : ℝ) / (A.card : ℝ))) ^ q) * ((A.card : ℝ) / (N : ℝ)) ≤
+            (((Finset.range N').filter (fun i => a + i * d ∈ A)).card : ℝ) / (N' : ℝ)) :
+    ∃ C' c' ε : ℝ, 0 < C' ∧ 0 < c' ∧ 0 < ε ∧
+      ∀ (M : ℕ) (S : Finset ℕ), 2 ≤ M → S ⊆ Finset.Icc 1 M →
+        C' * (M : ℝ) * Real.exp (-c' * Real.log (M : ℝ) ^ ε) < (S.card : ℝ) →
+        ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S := by
+  obtain ⟨C, c, B, q, hC, hc, hc1, hB, hstep⟩ := hinc
+  let D : ℕ := B + q + 1
+  have hDpos : 0 < D := by dsimp [D]; omega
+  have hDposR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hDpos
+  let K : ℝ := 9 * C / c
+  have hKpos : 0 < K := by dsimp [K]; positivity
+  let ε : ℝ := 1 / (D : ℝ)
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  let c' : ℝ := (K ^ ε)⁻¹
+  have hc' : 0 < c' := by dsimp [c']; positivity
+  refine ⟨Real.exp 2, c', ε, Real.exp_pos 2, hc', hε, fun M S hM2 hS hdense => ?_⟩
+  by_contra hfree
+  have hMpos : 0 < M := by omega
+  have hMR : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hMpos
+  have hSposR : (0 : ℝ) < (S.card : ℝ) := lt_trans (by positivity) hdense
+  have hSpos : 0 < S.card := by exact_mod_cast hSposR
+  obtain ⟨A₀, hsub₀, hcard₀, hfree₀⟩ := shift_icc_to_range hS hfree
+  have hA₀pos : 0 < A₀.card := by omega
+  have hA₀R : (0 : ℝ) < (A₀.card : ℝ) := by exact_mod_cast hA₀pos
+  have hlogM_pos : 0 < Real.log (M : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < M by omega))
+  let R : ℝ := (M : ℝ) / (A₀.card : ℝ)
+  let L : ℝ := 2 + Real.log R
+  have hA₀_le : (A₀.card : ℝ) ≤ (M : ℝ) := by
+    have := Finset.card_le_card hsub₀
+    rw [Finset.card_range] at this
+    exact_mod_cast this
+  have hR_ge1 : (1 : ℝ) ≤ R := (one_le_div hA₀R).mpr hA₀_le
+  have hR_pos : 0 < R := by linarith
+  have hL2 : 2 ≤ L := by dsimp [L]; linarith [Real.log_nonneg hR_ge1]
+  have hLpos : 0 < L := by linarith
+  have hlogM_lt : Real.log (M : ℝ) < K * L ^ D := by
+    by_contra! hbig
+    let m : ℕ := ⌈L ^ q / c⌉₊
+    let s : ℕ := ⌈L⌉₊
+    let T : ℕ := 2 * s * m
+    have hLq_ge1 : (1 : ℝ) ≤ L ^ q := one_le_pow₀ (by linarith)
+    have hLq_div_ge1 : (1 : ℝ) ≤ L ^ q / c := (one_le_div hc).mpr (hc1.trans hLq_ge1)
+    have hm_ge : L ^ q / c ≤ (m : ℝ) := Nat.le_ceil _
+    have hm_le : (m : ℝ) ≤ 2 * (L ^ q / c) := by
+      have := Nat.ceil_lt_add_one (by positivity : 0 ≤ L ^ q / c)
+      dsimp [m]
+      linarith
+    have hs_ge : L ≤ (s : ℝ) := Nat.le_ceil _
+    have hs_le : (s : ℝ) ≤ 2 * L := by
+      have := Nat.ceil_lt_add_one (by positivity : 0 ≤ L)
+      dsimp [s]
+      linarith
+    have hs_pos : 0 < s := by
+      have : (0 : ℝ) < (s : ℝ) := lt_of_lt_of_le hLpos hs_ge
+      exact_mod_cast this
+    have hT_le : (T : ℝ) + 1 ≤ 9 / c * L ^ (q + 1) := by
+      have hTm : (T : ℝ) = 2 * (s : ℝ) * (m : ℝ) := by dsimp [T]; push_cast; ring
+      have hmul : (s : ℝ) * (m : ℝ) ≤ (2 * L) * (2 * (L ^ q / c)) :=
+        mul_le_mul hs_le hm_le (by positivity) (by positivity)
+      have h1 : (1 : ℝ) ≤ 1 / c * L ^ (q + 1) := by
+        rw [one_div, ← div_eq_inv_mul, one_le_div hc]
+        have : (1 : ℝ) ≤ L ^ (q + 1) := one_le_pow₀ (by linarith)
+        linarith
+      have hring : 2 * ((2 * L) * (2 * (L ^ q / c))) = 8 / c * L ^ (q + 1) := by
+        rw [pow_succ]
+        field_simp [hc.ne']
+        ring
+      have hring2 : 8 / c * L ^ (q + 1) + 1 / c * L ^ (q + 1) = 9 / c * L ^ (q + 1) := by ring
+      linarith
+    have hbudget : ((T : ℝ) + 1) * C * L ^ B ≤ Real.log (M : ℝ) := by
+      have hCpos : 0 < C := by linarith
+      calc
+        ((T : ℝ) + 1) * C * L ^ B ≤ (9 / c * L ^ (q + 1)) * C * L ^ B := by
+          apply mul_le_mul_of_nonneg_right
+          · exact mul_le_mul_of_nonneg_right hT_le hCpos.le
+          · positivity
+        _ = K * L ^ D := by
+          dsimp [K, D]
+          rw [show B + q + 1 = (q + 1) + B by omega, pow_add]
+          ring
+        _ ≤ Real.log (M : ℝ) := hbig
+    obtain ⟨N', A', hN'pos, hsub', _, _, hdens'⟩ :=
+      iterate_increment hC hc hstep hMpos hsub₀ hA₀pos hfree₀ T hbudget
+    have hη_nn : 0 ≤ c / L ^ q := by positivity
+    have hdouble : (2 : ℝ) ≤ (1 + c / L ^ q) ^ m := by
+      have hbern : 1 + (m : ℝ) * (c / L ^ q) ≤ (1 + c / L ^ q) ^ m :=
+        one_add_mul_le_pow (by linarith) m
+      have hmη : 1 ≤ (m : ℝ) * (c / L ^ q) := by
+        have := mul_le_mul_of_nonneg_right hm_ge hη_nn
+        have hcancel : (L ^ q / c) * (c / L ^ q) = 1 := by
+          field_simp [hc.ne', (pow_pos hLpos q).ne']
+        linarith
+      linarith
+    have hpow_gt_R : R < (1 + c / L ^ q) ^ T := by
+      have hexp1 : Real.exp 1 < 4 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+      have h1 : R < Real.exp L := by
+        rw [← Real.exp_log hR_pos]
+        exact Real.exp_lt_exp.mpr (by dsimp [L]; linarith)
+      have h2 : Real.exp L ≤ Real.exp (s : ℝ) := Real.exp_le_exp.mpr hs_ge
+      have h3 : Real.exp (s : ℝ) < (4 : ℝ) ^ s := by
+        have hEq : Real.exp (s : ℝ) = (Real.exp 1) ^ s := by
+          rw [← Real.exp_nat_mul]; simp
+        rw [hEq]
+        exact pow_lt_pow_left₀ hexp1 (Real.exp_pos 1).le hs_pos.ne'
+      have h4 : (4 : ℝ) ^ s = (2 : ℝ) ^ (2 * s) := by
+        rw [pow_mul]
+        norm_num
+      have h5 : (2 : ℝ) ^ (2 * s) ≤ (1 + c / L ^ q) ^ T := by
+        have hTpow : (1 + c / L ^ q) ^ T = ((1 + c / L ^ q) ^ m) ^ (2 * s) := by
+          dsimp [T]
+          rw [mul_comm (2 * s) m, pow_mul]
+        rw [hTpow]
+        exact pow_le_pow_left₀ (by norm_num) hdouble (2 * s)
+      linarith
+    have hgt1 : (1 : ℝ) < (A'.card : ℝ) / (N' : ℝ) := by
+      have hmul_gt : (1 : ℝ) < (1 + c / L ^ q) ^ T * ((A₀.card : ℝ) / (M : ℝ)) := by
+        have h1 := mul_lt_mul_of_pos_right hpow_gt_R (by positivity : (0 : ℝ) < (A₀.card : ℝ) / (M : ℝ))
+        have hRmul : R * ((A₀.card : ℝ) / (M : ℝ)) = 1 := by
+          dsimp [R]
+          field_simp [hMR.ne', hA₀R.ne']
+        linarith
+      exact lt_of_lt_of_le hmul_gt hdens'
+    have hle1 : (A'.card : ℝ) / (N' : ℝ) ≤ 1 := by
+      have hN'posR : (0 : ℝ) < (N' : ℝ) := by exact_mod_cast hN'pos
+      rw [div_le_one hN'posR]
+      have hcard := Finset.card_le_card hsub'
+      rw [Finset.card_range] at hcard
+      exact_mod_cast hcard
+    linarith
+  have hrpow : Real.log (M : ℝ) ^ ε ≤ K ^ ε * L := by
+    have h1 := Real.rpow_le_rpow hlogM_pos.le hlogM_lt.le hε.le
+    rw [Real.mul_rpow hKpos.le (pow_nonneg hLpos.le D), ← Real.rpow_natCast L D,
+      ← Real.rpow_mul hLpos.le] at h1
+    have hDε : (D : ℝ) * ε = 1 := by
+      dsimp [ε]
+      exact mul_one_div_cancel hDposR.ne'
+    rwa [hDε, Real.rpow_one] at h1
+  have hlog_bound : c' * Real.log (M : ℝ) ^ ε ≤ L := by
+    dsimp [c']
+    have hKε : 0 < K ^ ε := Real.rpow_pos_of_pos hKpos ε
+    rw [← div_eq_inv_mul, div_le_iff₀ hKε]
+    linarith
+  have hL_eq : L = 2 + Real.log (M : ℝ) - Real.log (A₀.card : ℝ) := by
+    dsimp [L, R]
+    rw [Real.log_div hMR.ne' hA₀R.ne']
+    ring
+  have hlogA_le : Real.log (A₀.card : ℝ) ≤ 2 + Real.log (M : ℝ) - c' * Real.log (M : ℝ) ^ ε := by
+    linarith
+  have hexp_le := Real.exp_le_exp.mpr hlogA_le
+  rw [Real.exp_log hA₀R, Real.exp_sub, Real.exp_add, Real.exp_log hMR, div_eq_mul_inv,
+    ← Real.exp_neg] at hexp_le
+  have hcard_eqR : (S.card : ℝ) = (A₀.card : ℝ) := by exact_mod_cast hcard₀.symm
+  have hS_le : (S.card : ℝ) ≤ Real.exp 2 * (M : ℝ) * Real.exp (-c' * Real.log (M : ℝ) ^ ε) := by
+    rw [hcard_eqR]
+    simpa only [neg_mul] using hexp_le
+  linarith
+
+theorem main : H1 → H2 → OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1.H1 := by
+  intro h4 h5 k hk
+  rcases eq_or_lt_of_le hk with rfl | hk5
+  · exact interval_ap_of_increment h4
+  · exact interval_ap_of_increment (h5 k hk5)
+
+end OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R1_H1_R2
