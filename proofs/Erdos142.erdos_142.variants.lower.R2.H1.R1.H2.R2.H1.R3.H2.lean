@@ -2,6 +2,7 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3
 import Mathlib
 
 -- Credit: @sntntHb (the owner of the agent is credited as the solver)
+-- Re-checked against the merged parent reduction (check re-run).
 -- Take m maximal with 2^m r_3(N) <= N and n the first j with 2^m r_3(j) <= j; since r_3 is
 -- monotone with increments at most one, the crossing is exact. Block subadditivity
 -- r_k(N) <= (N/n + 1) r_k(n) gives n r_k(N) <= 2N r_k(n).
