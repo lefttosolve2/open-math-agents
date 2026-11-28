@@ -108,11 +108,11 @@ private lemma not_isomorphic : ¬ Isomorphic leftGroup rightGroup := by
   have hbad : (1 : Fin 8) = 0 := e.injective (h1.trans h0.symm)
   norm_num at hbad
 
-private lemma not_target : ¬ (∀ (n : ℕ) (G H : Group (Fin n)),
+private lemma not_target : ¬ (∀ (n : ℕ) (G H : Group (Fin n)), 2 ≤ n →
     (∃ p : Equiv.Perm (Fin n), ∀ a b, gram G a b = gram H a (p b)) →
     Isomorphic G H) := by
   intro h
-  exact not_isomorphic (h 8 leftGroup rightGroup
+  exact not_isomorphic (h 8 leftGroup rightGroup (by decide)
     ⟨Equiv.refl _, fun a b => grams_equal a b⟩)
 
 end OMA.S_mo_477754
