@@ -313,7 +313,7 @@ theorem condN_iff (E S0 S1 : Bool) (PE P0 P1 : Prop) (hE : E = true ↔ PE) (h0 
       lexLE u c ∧ (PE → c 0 ≤ c 1) ∧ (P0 ∨ u 0 = c 0) ∧ (P1 ∨ u 1 = c 1) := by
   rw [← hE, ← h0, ← h1, lexLE_row]
   cases E <;> cases S0 <;> cases S1 <;>
-    simp [condN, lexN, Fin.lt_iff_val_lt_val, Fin.le_iff_val_le_val, Fin.ext_iff]
+    simp [condN, lexN] <;> omega
 
 /-! ## The array conditions, prefix by prefix -/
 
@@ -394,8 +394,9 @@ theorem good_iff (n : ℕ) (x : Fin (n + 1) → Row) :
         · exact h2
         · exact h3
   unfold good Pre
-  rw [hB, ← hC]
-  unfold NB
+  rw [hB]
+  unfold NB at hC ⊢
+  rw [hC]
   tauto
 
 /-! ## One more row -/
@@ -437,7 +438,7 @@ theorem nb_cs (i0 : Fin (n + 1)) (c : Fin 2) :
         simp only [Fin.coe_castSucc, Fin.val_last]
         omega
   rw [hV]
-  tauto
+  exact or_assoc.symm
 
 theorem nb_last (c : Fin 2) :
     NB x (Fin.last (n + 1)) c ↔ x (Fin.last (n + 1)) 0 = x (Fin.last (n + 1)) 1 ∨
@@ -457,8 +458,8 @@ theorem nb_last (c : Fin 2) :
   · intro h
     refine ⟨(Fin.last n).castSucc, ?_, h⟩
     unfold adj
-    simp only [Fin.coe_castSucc, Fin.val_last]
-    omega
+    right
+    simp
 
 theorem eqc_step : EqC x ↔ EqC (fun i : Fin (n + 1) => x i.castSucc) ∧
     x (Fin.last (n + 1)) 0 = x (Fin.last (n + 1)) 1 := by
