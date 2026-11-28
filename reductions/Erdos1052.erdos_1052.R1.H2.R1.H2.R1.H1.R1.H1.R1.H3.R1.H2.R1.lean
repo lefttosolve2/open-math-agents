@@ -147,8 +147,9 @@ theorem all_ge_3151 {S : Finset ℕ}
       (f := fun w : ℕ => ((w : ℚ) + 1) / ((w : ℚ) - 2 - (S.card : ℚ)))
       (Finset.singleton_subset_iff.mpr hz)
       (fun w hw => by
-        have hw1 : (128 : ℚ) ≤ w := by exact_mod_cast (hadm1 w hw).1
-        have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hw).2
+        have hwS : w ∈ S := (Finset.mem_singleton.mp hw) ▸ hz
+        have hw1 : (128 : ℚ) ≤ w := by exact_mod_cast (hadm1 w hwS).1
+        have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hwS).2
         exact div_nonneg (by linarith) (by linarith))
       (fun w hw _ => by
         have hwk : (S.card : ℚ) + 3 ≤ w := by exact_mod_cast (hadm1 w hw).2
@@ -297,14 +298,17 @@ lemma dvd_pow_add_one_of_eq {q b k : ℕ} (hq : 1 ≤ q)
     (h : (b : ZMod q) ^ k = ((q - 1 : ℕ) : ZMod q)) : q ∣ b ^ k + 1 := by
   rw [← ZMod.natCast_eq_zero_iff]
   push_cast
-  rw [h, ← Nat.cast_one, ← Nat.cast_add, Nat.sub_add_cancel hq, ZMod.natCast_self]
+  rw [h]
+  have e : (((q - 1 : ℕ) : ZMod q) + 1) = (((q - 1 + 1 : ℕ) : ZMod q)) := by push_cast; rfl
+  rw [e, Nat.sub_add_cancel hq, ZMod.natCast_self]
 
 lemma dvd_pow_add_one_mod {q b r k : ℕ} (hq : 1 ≤ q) (hr : b % q = r)
     (h : (r : ZMod q) ^ k = ((q - 1 : ℕ) : ZMod q)) : q ∣ b ^ k + 1 := by
   rw [← ZMod.natCast_eq_zero_iff]
   push_cast
-  rw [← ZMod.natCast_mod b q, hr, h, ← Nat.cast_one, ← Nat.cast_add, Nat.sub_add_cancel hq,
-    ZMod.natCast_self]
+  rw [← ZMod.natCast_mod b q, hr, h]
+  have e : (((q - 1 : ℕ) : ZMod q) + 1) = (((q - 1 + 1 : ℕ) : ZMod q)) := by push_cast; rfl
+  rw [e, Nat.sub_add_cancel hq, ZMod.natCast_self]
 
 lemma natCast_ne_one_zmod {P R : ℕ} (hR1 : 1 < R) (hRP : R < P) :
     ((R : ℕ) : ZMod P) ≠ 1 := by
