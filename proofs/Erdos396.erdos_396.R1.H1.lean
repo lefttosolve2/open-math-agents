@@ -2,11 +2,7 @@ import OMAReductions.R_Erdos396_erdos_396_R1
 
 theorem descFactorial_dvd_of_le {n k l : ℕ} (h : k ≤ l) :
     n.descFactorial k ∣ n.descFactorial l := by
-  induction l, h using Nat.le_induction with
-  | base => exact dvd_rfl
-  | succ l _ ih =>
-    rw [Nat.descFactorial_succ]
-    exact ih.trans (dvd_mul_left _ _)
+  exact ⟨_, by rw [mul_comm]; exact (Nat.descFactorial_mul_descFactorial h).symm⟩
 
 set_option maxRecDepth 4000 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1.H1 := by
