@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3
 import Mathlib
 
+-- Adapts Mapika's first-crossing and partition argument in upstream PR #37548.
+
 namespace E142W2
 
 open Erdos142
@@ -69,21 +71,13 @@ open Erdos142
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3.H2 := by
   intro k N hN
-  classical
-  have hrN := E142W2.one_le_r3 hN
-  -- choice of m
-  let P : ℕ → Prop := fun m => 2 ^ m * r 3 N ≤ N
-  let m := Nat.findGreatest P N
-  have hm : P m := Nat.findGreatest_spec (P := P) (Nat.zero_le N) (by simp [P]; exact E142W2.r3_le N)
-  have hm' : N < 2 ^ (m + 1) * r 3 N := by
-    by_contra hc
-    replace hc := Nat.le_of_not_lt hc
-    have hle : m + 1 ≤ N := by
-      have h1 : m + 1 < 2 ^ (m + 1) := Nat.lt_two_pow_self
-      have h2 : 2 ^ (m + 1) ≤ 2 ^ (m + 1) * r 3 N := Nat.le_mul_of_pos_right _ hrN
-      omega
-    have := Nat.findGreatest_is_greatest (P := P) (Nat.lt_succ_self m) hle
-    exact this hc
+  have hp : 0 < r 3 N := E142W2.one_le_r3 hN
+  let m := Nat.log 2 (N / r 3 N)
+  have hdiv : 0 < N / r 3 N := Nat.div_pos (E142W2.r3_le N) hp
+  have hm : 2 ^ m * r 3 N ≤ N :=
+    (Nat.le_div_iff_mul_le hp).mp (Nat.pow_log_le_self 2 hdiv.ne')
+  have hm' : N < 2 ^ (m + 1) * r 3 N :=
+    (Nat.div_lt_iff_lt_mul hp).mp (Nat.lt_pow_succ_log_self (by decide) _)
   -- choice of n
   have hex : ∃ n, 0 < n ∧ 2 ^ m * r 3 n ≤ n := ⟨N, hN, hm⟩
   let n := Nat.find hex
