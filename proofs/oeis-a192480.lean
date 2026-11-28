@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a192480
+open OMA.S_oeis_a192480
 
 namespace CatalanLinearShift
 
