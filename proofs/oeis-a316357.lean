@@ -64,7 +64,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a316357.main := by
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
     have h := P316357.rec m
     simp (disch := omega) only [if_pos, if_neg]
-    rw [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
-      show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega,
-      show m + 7 - 5 = m + 2 by omega, show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m by omega]
+    simp only [Nat.reduceSubDiff]
     linarith
