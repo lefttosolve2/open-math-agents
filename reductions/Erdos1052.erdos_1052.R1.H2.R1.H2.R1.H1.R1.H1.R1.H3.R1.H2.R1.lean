@@ -192,9 +192,9 @@ theorem partner_bound {S : Finset ℕ} {w M : ℕ}
     exact one_div_le_one_div_of_le (by positivity) hzg
   rw [Finset.sum_const, nsmul_eq_mul] at hle
   have hTcardq : (T.card : ℚ) ≤ 18 := by exact_mod_cast hTcard
-  have hmul : (T.card : ℚ) * (1 / ((M + 1 : ℕ) : ℚ)) ≤ 18 / ((M + 1 : ℕ) : ℚ) := by
-    rw [div_eq_mul_inv, one_div]
-    exact mul_le_mul_of_nonneg_right hTcardq (by positivity)
+  have hmul : (T.card : ℚ) * (1 / ((M + 1 : ℕ) : ℚ)) ≤ 18 * (1 / ((M + 1 : ℕ) : ℚ)) :=
+    mul_le_mul_of_nonneg_right hTcardq (by positivity)
+  have h18 : (18 : ℚ) * (1 / ((M + 1 : ℕ) : ℚ)) = 18 / ((M + 1 : ℕ) : ℚ) := by ring
   linarith
 
 -- Unitary-perfect divisor forcing helpers.
