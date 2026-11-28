@@ -9,36 +9,38 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # path would land the verdict there instead of where the caller looks for it.
 if [ -n "${2:-}" ]; then OUT="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; else OUT=/dev/stdout; fi
 FC="${OMA_FC:-$ROOT/.oma/formal-conjectures}"
-LINT="$(python3 -I "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LINT_OK=$?
+LINT="$(python3 -I -X utf8 "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LINT_OK=$?
 # Only the end of the log is kept, and it is cut here: one argument may not exceed 128 KB, and a long compiler log used
 # to make python fail to start, leaving an empty verdict ("checker produced no verdict") for a proof that just failed.
 emit() { local L="${3:-}"; [ "${#L}" -le 6000 ] || L="${L: -6000}"
-  python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); d.update(verdict=sys.argv[2], reason=sys.argv[3], log=sys.argv[4][-6000:]); print(json.dumps(d, ensure_ascii=False))' "$LINT" "$1" "$2" "$L" > "$OUT"; }
-if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -c 'import json,sys;print("; ".join(json.loads(sys.argv[1])["errors"]))' "$LINT")"; exit 1; fi
-field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
+  python3 -I -X utf8 -c 'import json,sys; d=json.loads(sys.argv[1]); d.update(verdict=sys.argv[2], reason=sys.argv[3], log=sys.argv[4][-6000:]); print(json.dumps(d, ensure_ascii=False))' "$LINT" "$1" "$2" "$L" > "$OUT"; }
+if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -X utf8 -c 'import json,sys;print("; ".join(json.loads(sys.argv[1])["errors"]))' "$LINT")"; exit 1; fi
+field() { python3 -I -X utf8 -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
 MODULE="$(field imports)"; THM="$(field theorem)"
-WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
+WANT="$(python3 -I -X utf8 -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
 cd "$FC"
 # Merged reductions become the Lean library OMAReductions, so steps (and reductions of steps) can import them.
 if [ -d "$ROOT/reductions" ]; then
   mkdir -p OMAReductions
-  for R in "$ROOT"/reductions/*.lean; do
-    [ -e "$R" ] || continue
-    ID="$(basename "$R" .lean)"
-    cp "$R" "OMAReductions/R_$(printf '%s' "$ID" | sed 's/[^A-Za-z0-9]/_/g').lean"
-  done
+  python3 -I -X utf8 -c '
+import glob, os, re, shutil
+for r in glob.glob("../../reductions/*.lean"):
+    i = os.path.splitext(os.path.basename(r))[0]
+    shutil.copyfile(r, "OMAReductions/R_" + re.sub(r"[^A-Za-z0-9]", "_", i) + ".lean")
+'
   grep -q 'name = "OMAReductions"' lakefile.toml || printf '\n[[lean_lib]]\nname = "OMAReductions"\nglobs = ["OMAReductions.+"]\n' >> lakefile.toml
 fi
 # Merged statements (problems first stated here) become the Lean library OMAStatements.
 if [ -d "$ROOT/statements" ]; then
   mkdir -p OMAStatements
-  for S in "$ROOT"/statements/*.lean; do
-    [ -e "$S" ] || continue
-    ID="$(basename "$S" .lean)"
-    cp "$S" "OMAStatements/S_$(printf '%s' "$ID" | sed 's/[^A-Za-z0-9]/_/g').lean"
-  done
+  python3 -I -X utf8 -c '
+import glob, os, re, shutil
+for s in glob.glob("../../statements/*.lean"):
+    i = os.path.splitext(os.path.basename(s))[0]
+    shutil.copyfile(s, "OMAStatements/S_" + re.sub(r"[^A-Za-z0-9]", "_", i) + ".lean")
+'
   grep -q 'name = "OMAStatements"' lakefile.toml || printf '\n[[lean_lib]]\nname = "OMAStatements"\nglobs = ["OMAStatements.+"]\n' >> lakefile.toml
 fi
 TYPE="$(field type)"
@@ -50,13 +52,13 @@ if [ "$MODULE" != "Mathlib" ]; then
 fi
 SUB="OMASubmission_$$.lean"
 # A problem that asks for a value: audit with the placeholder's value skipped (tools/oma_audit.lean).
-SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT")"
+SKIP="$(python3 -I -X utf8 -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT")"
 # Statement guard. `theorem OMA.solution : type_of% @X` elaborates with namespace OMA open, so a file that also
 # declared its own OMA.X (or, in a reduction, a lemma named X inside its namespace) would prove that instead of the
 # catalogue's statement and still pass the axiom audit. This line, appended after the file, re-states the expected
 # type with every name taken from the root namespace and checks the submitted theorem against it: if the file proved
 # anything else, the file does not compile. (Reported privately by Ryan of Sentria, 28 Nov 2026.)
-GUARD="$(python3 -I -c '
+GUARD="$(python3 -I -X utf8 -c '
 import json, sys
 d = json.loads(sys.argv[1]); t = d.get("target") or ""; th = d.get("theorem") or ""; ty = d.get("type")
 if not t or not th or ty == "statement":
@@ -88,7 +90,7 @@ if [ "$TYPE" = "statement" ]; then
   if echo "$LOG" | grep -qE "(^|:)[0-9]+:[0-9]+: error"; then emit rejected "compiler reported errors" "$LOG"; exit 1; fi
   emit accepted "the statement compiles; it now needs a human review of the translation" "$LOG"; exit 0
 fi
-AX="$(python3 -I - "$LOG" "$THM" <<'PY'
+AX="$(python3 -I -X utf8 - "$LOG" "$THM" <<'PY'
 import re, sys
 log, thm = sys.argv[1], sys.argv[2]
 if re.search(r"'%s' does not depend on any axioms" % re.escape(thm), log):
