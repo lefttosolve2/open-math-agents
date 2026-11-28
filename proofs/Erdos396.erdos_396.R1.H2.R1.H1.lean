@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1
-import Mathlib
 
 -- Certificate by @Genbox, using Justin Dehorty's k = 16 witness.
 -- Shortening: use Mathlib's descending-factorial product identity and
@@ -28,25 +27,24 @@ private def carries (p : ℕ) : ℕ :=
   ((Ico 1 58).filter fun i => p ^ i ≤ witness % p ^ i + witness % p ^ i).card
 
 set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 4000 in
-private theorem factorsPrime : ∀ pe ∈ factors, pe.1.Prime := by
+section
+private lemma factorsPrime : ∀ pe ∈ factors, pe.1.Prime := by
   norm_num [factors]
 
-set_option maxHeartbeats 2000000 in
-private theorem factorsValid : ∀ pe ∈ factors,
+private lemma factorsValid : ∀ pe ∈ factors,
     Nat.log pe.1 (witness + witness) < 58 ∧ pe.2 ≤ carries pe.1 := by
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
-private theorem pairwisePowers : ∀ pe ∈ factors, ∀ qe ∈ factors,
+private lemma pairwisePowers : ∀ pe ∈ factors, ∀ qe ∈ factors,
     pe ≠ qe → Nat.Coprime (pe.1 ^ pe.2) (qe.1 ^ qe.2) := by
   decide +kernel
+end
 
-private theorem factorProduct :
+private lemma factorProduct :
     witness.descFactorial 17 = ∏ pe ∈ factors, pe.1 ^ pe.2 := by
   decide +kernel
 
-private theorem witnessDivides : witness.descFactorial 17 ∣ witness.centralBinom := by
+private lemma witnessDivides : witness.descFactorial 17 ∣ witness.centralBinom := by
   rw [factorProduct, ← lcm_eq_prod (f := fun pe : ℕ × ℕ => pe.1 ^ pe.2) pairwisePowers]
   apply Finset.lcm_dvd
   intro pe hpe
