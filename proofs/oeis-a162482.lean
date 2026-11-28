@@ -64,6 +64,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a162482.main := by
     rw [← map_ofNat C 4, coeff_C, if_neg (by omega)]
   simp (disch := omega) only [map_add, map_sub, map_neg, neg_mul, coeff_C_mul, coeff_shift,
     coeff_X_derivative, coeff_X_pow, if_neg, h4] at hc
-  simp only [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega, show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega, show k + 6 - 5 = k + 1 by omega, show k + 6 - 6 = k by omega, Nat.sub_zero] at hc ⊢
+  simp only [Nat.sub_zero, Nat.reduceSubDiff] at hc ⊢
   push_cast at hc ⊢
   linear_combination (1 / 2 : ℚ) * hc
