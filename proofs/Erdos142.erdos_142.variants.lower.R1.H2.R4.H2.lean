@@ -14,11 +14,11 @@ namespace OMA.Helpers
 
 theorem pow4_cases (j j' : ℕ) : j = j' ∨ 4 * 4 ^ j ≤ 4 ^ j' ∨ 4 * 4 ^ j' ≤ 4 ^ j := by
   have step {i k : ℕ} (h : i < k) : 4 * 4 ^ i ≤ 4 ^ k := by
-    simpa only [pow_succ'] using ((show (4 : ℕ) ^ (i + 1) ≤ 4 ^ k from Nat.pow_le_pow_right (by decide) h))
+    simpa [pow_succ'] using Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt h)
   rcases lt_trichotomy j j' with h | h | h
-  · exact Or.inr (Or.inl (step h))
-  · exact Or.inl h
-  · exact Or.inr (Or.inr (step h))
+  · exact .inr (.inl (step h))
+  · exact .inl h
+  · exact .inr (.inr (step h))
 
 end OMA.Helpers
 
@@ -29,10 +29,10 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
   obtain ⟨j0, b0, hb0, e0⟩ := h 0 (by omega)
   obtain ⟨j1, b1, hb1, e1⟩ := h 1 (by omega)
   obtain ⟨j2, b2, hb2, e2⟩ := h 2 (by omega)
-  have B0 := bounds hb0
-  have B1 := bounds hb1
-  have B2 := bounds hb2
-  simp only [zero_mul, add_zero, one_mul] at e0 e1
+  have := bounds hb0
+  have := bounds hb1
+  have := bounds hb2
+  simp at e0 e1
   have j10 : j1 = j0 := by
     rcases pow4_cases j0 j1 with h01 | h01 | h01
     · exact h01.symm
@@ -41,7 +41,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
       all_goals omega
     · omega
   subst j10
-  have hdP : d < 4 ^ j1 := by omega
+  have : d < 4 ^ j1 := by omega
   have all : ∀ i, i < k → ∃ b ∈ B j1, a + i * d = 4 * 4 ^ j1 + b := by
     intro i
     induction i with
@@ -50,8 +50,8 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R4.H2 := by
       intro hi
       obtain ⟨b, hb, e⟩ := ih (by omega)
       obtain ⟨j, b', hb', e'⟩ := h (i + 1) hi
-      have Bi := bounds hb
-      have Bs := bounds hb'
+      have := bounds hb
+      have := bounds hb'
       rw [add_mul, one_mul] at e'
       rcases pow4_cases j1 j with rfl | hj | hj
       · exact ⟨b', hb', by simpa [add_mul] using e'⟩
