@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1
 
+/-! A shorter proof of the coprime-s complement case. -/
+
 open Finset
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R1.H2 := by
