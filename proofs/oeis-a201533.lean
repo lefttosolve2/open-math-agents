@@ -517,7 +517,8 @@ theorem pre_step : Pre x ↔ Pre (fun i : Fin (n + 1) => x i.castSucc) ∧
           rw [Fin.lt_iff_val_lt_val] at hj ⊢; simpa using hj))
       · have e : i = Fin.last (n + 1) := Fin.ext (by simp; omega)
         subst e
-        exact h2 (fun j => hi j.castSucc (by rw [Fin.lt_iff_val_lt_val]; simp))
+        exact h2 (fun j => hi j.castSucc (by
+          rw [Fin.lt_iff_val_lt_val]; simp only [Fin.coe_castSucc, Fin.val_last]; omega))
   have hC : (∀ i : Fin (n + 2), i.val + 1 < n + 2 → ∀ c : Fin 2, NB x i c) ↔
       (∀ i : Fin (n + 1), i.val + 1 < n + 1 → ∀ c : Fin 2, NB x0 i c) ∧
         ∀ c : Fin 2, NB x0 (Fin.last n) c ∨ x (Fin.last (n + 1)) c = x (Fin.last n).castSucc c := by
@@ -573,8 +574,7 @@ theorem nb_one (x : Fin 1 → Row) (c : Fin 2) : NB x 0 c ↔ x 0 0 = x 0 1 := b
     · exfalso
       have := i'.isLt
       unfold adj at ha
-      simp at ha
-      omega
+      simp at ha <;> omega
   · exact Or.inl
 
 theorem eqc_one (x : Fin 1 → Row) : EqC x ↔ x 0 0 = x 0 1 := by
@@ -601,9 +601,8 @@ theorem bridge (n : ℕ) (x : Fin (n + 1) → Row) :
   | zero =>
     have hrun : TMLib.run δR 0 (List.ofFn x) = δR 0 (x 0) := by
       rw [List.ofFn_succ, List.ofFn_zero]; rfl
-    rw [hrun, δR_zero, pre_one, eqc_one, nb_one, nb_one]
     have hl : Fin.last 0 = (0 : Fin 1) := rfl
-    rw [hl]
+    rw [hrun, δR_zero, hl, pre_one, eqc_one, nb_one, nb_one]
     by_cases h : (x 0 0 : ℕ) ≤ x 0 1
     · rw [if_pos h]
       obtain ⟨d1, d2, d3, d4, d5, d6, d7⟩ := dec_ok (x 0 0).isLt (x 0 1).isLt
@@ -655,9 +654,9 @@ theorem bridge (n : ℕ) (x : Fin (n + 1) → Row) :
       refine ⟨t1, t2, t3, t4, ?_, ?_, ?_⟩
       · rw [t5, eqc_step, ← hx0, ← hc, Bool.and_eq_true, fE, beq_fin]
       · rw [t6, nb_last, ← hc, Bool.or_eq_true, beq_fin, beq_fin]
-        exact or_congr Iff.rfl eq_comm
+        try exact or_congr Iff.rfl eq_comm
       · rw [t7, nb_last, ← hc, Bool.or_eq_true, beq_fin, beq_fin]
-        exact or_congr Iff.rfl eq_comm
+        try exact or_congr Iff.rfl eq_comm
     · have hq73 : q = 73 := ih1.2 hP0
       rw [hq73, δR_dead]
       have hnP : ¬ Pre x := fun h => hP0 (hpre.1 h).1
