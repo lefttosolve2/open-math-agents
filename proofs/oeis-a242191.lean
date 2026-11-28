@@ -16,9 +16,7 @@ theorem OMA_hi (n : ℕ) (f : Fin n → Fin 6) :
   have hle : highest f ≤ 6 := by
     unfold highest
     apply Finset.sup_le
-    intro i _
-    have := (f i).2
-    omega
+    exact fun i _ => (f i).2
   have : (Finset.range 6).filter (fun k => ¬ ∀ i, (f i : ℕ) < k) =
       (Finset.range 6).filter (fun k => k < highest f) := by
     apply Finset.filter_congr
@@ -50,21 +48,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a242191.main := by
   have h2 : ∀ k ∈ Finset.range 6,
       (Finset.univ.filter (fun f : Fin n → Fin 6 => ¬ ∀ i, (f i : ℕ) < k)).card = 6 ^ n - k ^ n := by
     intro k hk
-    have hk' : k ≤ 6 := by simp at hk; omega
-    rw [Finset.filter_not, Finset.card_sdiff_of_subset (Finset.filter_subset _ _), OMA_cnt n k hk']
+    rw [Finset.filter_not, Finset.card_sdiff_of_subset (Finset.filter_subset _ _), OMA_cnt n k (by simp at hk; omega)]
     simp
   rw [h1, Finset.sum_congr rfl h2]
-  have hp : ∀ k ∈ Finset.range 6, k ^ n ≤ 6 ^ n := by
-    intro k hk
-    exact Nat.pow_le_pow_left (by simp at hk; omega) n
-  have h0 : (0:ℕ) ^ n = 0 := zero_pow (by omega)
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  have a2 : 2 ^ n ≤ 6 ^ n := hp 2 (by simp)
-  have a3 : 3 ^ n ≤ 6 ^ n := hp 3 (by simp)
-  have a4 : 4 ^ n ≤ 6 ^ n := hp 4 (by simp)
-  have a5 : 5 ^ n ≤ 6 ^ n := hp 5 (by simp)
-  have a1 : 1 ≤ 6 ^ n := Nat.one_le_pow _ _ (by norm_num)
-  rw [pow_succ]
-  simp only [h0, one_pow, Nat.sub_zero]
-  push_cast [Nat.cast_sub, a1, a2, a3, a4, a5]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_pow (by omega : n ≠ 0), one_pow, Nat.sub_zero]
+  push_cast [Nat.cast_sub, Nat.one_le_pow _ _ (by norm_num : 0 < 6), Nat.pow_le_pow_left (by norm_num : 2 ≤ 6),
+    Nat.pow_le_pow_left (by norm_num : 3 ≤ 6), Nat.pow_le_pow_left (by norm_num : 4 ≤ 6),
+    Nat.pow_le_pow_left (by norm_num : 5 ≤ 6)]
   ring
