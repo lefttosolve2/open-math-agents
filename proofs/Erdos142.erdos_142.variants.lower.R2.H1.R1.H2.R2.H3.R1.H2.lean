@@ -4,13 +4,11 @@ import Mathlib
 /-! With y = log (m log 2), y (c y^eta - 2) tends to infinity, so exp (-c y^(1+eta)) is eventually at most
 (log 2)^2 / exp(y)^2 = 1 / m^2, which is summable. -/
 
-open Filter Real Topology
+open Filter Real
 
-namespace OMA.E142Summ2
-
-theorem summ (c η : ℝ) (hc : 0 < c) (hη : 0 < η) :
+theorem zz (c η : ℝ) (hc : 0 < c) (hη : 0 < η) :
     Summable (fun m : ℕ ↦ Real.exp (-c * Real.log (Real.log ((2 : ℝ) ^ m)) ^ (1 + η))) := by
-  set L := Real.log 2 with hLdef
+  set L := Real.log 2
   have hL : 0 < L := Real.log_pos (by norm_num)
   have hy : Tendsto (fun m : ℕ => Real.log ((m : ℝ) * L)) atTop atTop :=
     tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.atTop_mul_const hL)
@@ -36,7 +34,4 @@ theorem summ (c η : ℝ) (hc : 0 < c) (hη : 0 < η) :
           Real.exp_log (by positivity), show 2 * y = (2 : ℕ) * y by norm_num, Real.exp_nat_mul]
     _ = 1 / (m : ℝ) ^ 2 := by rw [hexpy]; field_simp
 
-end OMA.E142Summ2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1.H2 :=
-  fun c η hc hη => OMA.E142Summ2.summ c η hc hη
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H3_R1.H2 := zz
