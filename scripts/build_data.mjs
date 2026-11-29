@@ -136,7 +136,11 @@ const all = [...core, ...mo].flatMap((p) => {
   if (!settledElsewhere(p.id) || (p.kind !== "open" && p.kind !== "unformalized")) return [p];
   if (p.kind === "unformalized") { dropped++; return []; }
   relabelled++;
-  return [{ ...p, kind: "known", category: "already solved elsewhere", settledElsewhere: ELSEWHERE[p.id] ?? null }];
+  // The D1 detail builder reads the same record from core.
+  p.kind = "known";
+  p.category = "already solved elsewhere";
+  p.settledElsewhere = ELSEWHERE[p.id] ?? null;
+  return [p];
 });
 console.log(`solved elsewhere: ${relabelled} open problems relabelled known results, ${dropped} unformalized ones no longer listed`);
 
