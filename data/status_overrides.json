@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-quantum-squashed-entanglement-faithfulness",
+      "status": "claimed",
+      "title": "Dimension dependence in squashed-entanglement faithfulness",
+      "summary": "Dimension dependence in squashed-entanglement faithfulness. The Lean proof gives the trace-distance faithfulness bound with dimension exponent one and explicit coefficient 1/(6 ln 2), with related prior analytical estimates cited in the deposit. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618305",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/16"
+      ]
     }
   ]
 }
