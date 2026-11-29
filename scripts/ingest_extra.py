@@ -125,8 +125,8 @@ def first_link(s):
     return text, url
 
 
-# These unlinked questions already have statements, leases or history under IDs
-# derived from a citation. Identify them by the question even if the citation changes.
+# Keep the IDs used by published statements and editorial exclusions when a
+# question's only link was inside its bibliography.
 UNLINKED_QUESTIONS = {
     "Guralnick–Thompson conjecture on the composition factors of groups in genus-0 systems": (
         "wp-journal-of-algebra", "Guralnick–Thompson conjecture", "https://annals.math.princeton.edu/articles/11017"),
@@ -273,8 +273,9 @@ for line in items.splitlines():
         if len(pre) < 90 and title.lower() in pre.lower():
             title = pre.removeprefix("The ").strip()
         pid = "wp-" + slug(title)
-    elif first_link(body)[0]:
-        # The only link is bibliographic. Use the question and its list section.
+    elif first_link(body)[0] or pre == "Closed curve problem":
+        # Keep the closed-curve question if its citation later uses only a DOI.
+        # For a bibliographic link, use the question and its list section.
         title = pre
         pid = "wp-" + slug(title)
         heading = sub or section or "Unsolved problems"
@@ -389,12 +390,32 @@ for e in entries.values():
     if e["statement"] and norm(e["statement"]) == norm(e["title"]):
         e["statement"] = ""
 
+# Preserve the reviewed Wikipedia edits after source matching and before counting rows.
+# An absent ID stays absent, so curation can never introduce a row into a new import.
+with open(os.path.join(HERE, "..", "data", "sources", "wikipedia_curation.json"), encoding="utf-8") as f:
+    wiki_curation = json.load(f)
+for problem_id in wiki_curation["removed"]:
+    entries.pop(problem_id, None)
+for problem_id, fields in wiki_curation["overrides"].items():
+    if problem_id in entries:
+        entries[problem_id].update(fields)
+
 problems = sorted(entries.values(), key=lambda e: (-e["difficulty"], e["id"]))
 counts = {}
 for e in problems:
     counts[e["source"]] = counts.get(e["source"], 0) + 1
 meta = {"counts": counts, "total": len(problems), "dropped": dropped,
         "note": "Open problems without a Lean statement yet. Status follows each source at the time of import; some may have been solved since."}
+# Authored additions follow the imported rows. Import statistics above describe
+# only the three external sources, as in the published catalogue.
+manual_path = os.path.join(HERE, "..", "data", "sources", "extra_manual.json")
+with open(manual_path, encoding="utf-8") as source:
+    for row in json.load(source):
+        if row["id"] in entries:
+            raise ValueError(f"Authored catalogue ID also imported: {row['id']}")
+        entries[row["id"]] = row
+        problems.append(row)
+
 json.dump({"meta": meta, "problems": problems}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(json.dumps(meta, ensure_ascii=False, indent=1))
 if os.environ.get("SHOW_PREFIX_DROPS"):
