@@ -1,6 +1,6 @@
 # Eighteen-runner research progress (2026-11-29)
 
-Research by Mohit Dutta (@tapandutta46779-bit), with extensive ChatGPT GPT-6.2 assistance. This is a research archive, not a completed proof or a competition submission. No claim of priority or independent novelty is made. The Lonely Runner Conjecture for 18 total runners (17 moving relative speeds) remains open in this work.
+Original research and manuscripts: Mohit Dutta (@tapandutta46779-bit). This archive builds on his previously supplied eighteen-runner manuscript. ChatGPT (GPT-6.2) assisted in this subsequent collaboration with Lean formalization, computational verification, and additional mathematical reductions and extensions. This disclosure concerns the work in this archive, not the preparation of the earlier manuscripts. This is a research archive, not a completed proof or a competition submission. No claim of priority or independent novelty is made. The Lonely Runner Conjecture for 18 total runners (17 moving relative speeds) remains open in this work.
 
 ## Verification record
 
