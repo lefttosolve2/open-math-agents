@@ -1,33 +1,24 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R2
-import Mathlib
 
-namespace OMA.Fable
-
-theorem term_eq (q n : ℕ) (hq : 0 < q) :
-    (2 * n) / q - 2 * (n / q) = (2 * (n % q)) / q := by
-  have h0 := Nat.div_add_mod n q
-  have h1 : q * (2 * (n / q)) = 2 * (q * (n / q)) := by ring
-  have h : 2 * n = q * (2 * (n / q)) + 2 * (n % q) := by omega
-  have h2 : (2 * n) / q = 2 * (n / q) + (2 * (n % q)) / q := by
-    rw [h, Nat.mul_add_div hq]
-  rw [h2, Nat.add_sub_cancel_left]
-
-theorem sum_le (s : Finset ℕ) (p n : ℕ) (hp : 0 < p)
-    [DecidablePred fun j => p ^ j ≤ 2 * (n % p ^ j)] :
-    ∑ j ∈ s, ((2 * n) / p ^ j - 2 * (n / p ^ j)) ≤
-      (s.filter (fun j => p ^ j ≤ 2 * (n % p ^ j))).card := by
-  rw [Finset.card_filter]
-  refine Finset.sum_le_sum (fun j _ => ?_)
-  have hq : 0 < p ^ j := Nat.pow_pos hp
-  rw [term_eq (p ^ j) n hq]
-  have hr : n % p ^ j < p ^ j := Nat.mod_lt n hq
-  split_ifs with hle
-  · have h3 : (2 * (n % p ^ j)) / p ^ j < 2 := (Nat.div_lt_iff_lt_mul hq).mpr (by omega)
-    omega
-  · exact Nat.le_of_eq (Nat.div_eq_of_lt (by omega))
-
-end OMA.Fable
+-- Step Erdos396.erdos_396.R3.H2.R1.H2.R2.H2: hypothesis H2 of reduction Erdos396.erdos_396.R3.H2.R1.H2.R2
+-- Credit: @heftystepon123-bit
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R2.H2 := by
   intro p n hp
-  exact OMA.Fable.sum_le _ p n hp.pos
+  rw [Finset.card_filter]
+  refine Finset.sum_le_sum fun j _ => ?_
+  set q := p ^ j
+  have hq : 0 < q := pow_pos hp.pos j
+  have hdiv : q * (n / q) + n % q = n := Nat.div_add_mod n q
+  have hmod : n % q < q := Nat.mod_lt n hq
+  split_ifs with h
+  · have hlt : 2 * n < q * (2 * (n / q) + 2) := by
+      have : q * (2 * (n / q) + 2) = 2 * (q * (n / q)) + 2 * q := by ring
+      omega
+    have hqlt : (2 * n) / q < 2 * (n / q) + 2 := Nat.div_lt_of_lt_mul hlt
+    omega
+  · have hlt : 2 * n < q * (2 * (n / q) + 1) := by
+      have : q * (2 * (n / q) + 1) = 2 * (q * (n / q)) + q := by ring
+      omega
+    have hqlt : (2 * n) / q < 2 * (n / q) + 1 := Nat.div_lt_of_lt_mul hlt
+    omega
