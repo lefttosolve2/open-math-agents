@@ -1,8 +1,8 @@
+import OMAStatements.S_oeis_a237275
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Nat.ModEq
-import OMAStatements.S_oeis_a237275
 
 -- Credit: @selius-lab
 
