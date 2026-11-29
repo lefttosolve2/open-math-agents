@@ -1,316 +1,319 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1
 import Mathlib
--- Credit: @DPS0340 (adapted from proofs/Erdos142.erdos_142.variants.lower.R1.H2.R1.H2.lean, Boris Alexeev / plby/lean-proofs, Apache-2.0)
 /-!
-Erdos 142, step lower.R1.H1: r_3(N) <= N / (log N)^2 for all large N (Kelley-Meka bound).
-Mathematics: Z. Kelley and R. Meka (2023). Formal proof bundled from a port of the
-Kelley-Meka formalization in plby/lean-proofs (src/latest/ErdosProblems/Erdos140, commit
-8822f7dd; formal authors credited there), built on YaelDillies/LeanAPAP and AddCombi
-(Apache-2.0). The bridge to the formal-conjectures definitions is new. Names are shortened
-and whitespace minified to fit the 512 KiB limit.
+Erdős 142, step lower.R2.H1.R1.H2.R2.H1.R3.H1.R1.H1: for every η > 0 the quantity (1 + log n) (r_3(n) / n)^η is bounded
+for n ≥ 2.
+Proof: Kelley–Meka gives r_3(N) ≤ K0 N / (log N)^(1/η) for large N (lemma ay.FI with C = 1/η).
+For n beyond that threshold and n ≥ 3 we have log n ≥ 1 and (r_3(n)/n)^η ≤ K0^η / log n, so the
+quantity is at most 2 K0^η. For the finitely many smaller n use r_3(n) ≤ n.
+The Kelley–Meka part below is the formal bound already merged in
+proofs/Erdos142.erdos_142.variants.lower.R3.H1.lean (a port of the Kelley–Meka formalization in
+plby/lean-proofs, src/latest/ErdosProblems/Erdos140, commit 8822f7dd, formal authors credited
+there, built on YaelDillies/LeanAPAP and AddCombi, Apache-2.0); only the final estimate is new.
+Names are shortened to fit the 512 KiB limit.
 -/
 open Real (log exp pi)
 open Set (indicator)
 open Fintype (piFinset)
 open Function (Injective)
-alias Io := Finset.sum_congr
-alias Q0 := AddChar.norm_apply
-alias Q1 := Real.exp_pos
-alias Q2 := smul_eq_mul
-alias Q3 := mul_one
-alias Q4 := Nat.le_mul_of_pos_right
-alias Q5 := Nat.cast_nonneg
-alias Q6 := mul_left_comm
-alias Q7 := mul_mul_mul_comm
-alias Q8 := abs_nonneg
-alias Q9 := div_le_one
-alias QA := congrArg
-alias QB := Real.log_pow
-alias QC := abs_of_nonneg
-alias QD := Finset.sum_comm
-alias QE := Finset.sum_filter
-alias QF := div_le_iff₀
-alias QG := Real.log_le_log
-alias QH := pow_nonneg
-alias QI := Finset.sum_le_sum
-alias QJ := Finset.sum_sub_distrib
-alias QK := Real.norm_eq_abs
-alias QL := mul_pow
-alias QM := mul_pos
-alias QN := mul_right_comm
-alias QO := norm_mul
-alias QP := Nat.mul_pos
-alias QQ := Nat.mul_le_mul_right
-alias QR := Nat.pow_le_pow_right
-alias QS := nsmul_eq_mul
-alias QT := one_mul
-alias QU := pow_mul
-alias QV := lt_of_not_ge
-alias QW := mul_le_mul
-alias QX := Real.log_le_sub_one_of_pos
-alias QY := AddCircle.homeomorphCircle_apply
-alias QZ := translate_apply
-alias Qi := mul_le_mul_of_nonneg_right
-alias Qj := Finset.mul_sum
-alias Qk := Fintype.sum_equiv
-alias Ql := Real.log_mul
-alias Qm := Set.indicator_apply
-alias Qn := mul_nonneg
-alias Qo := mul_assoc
-alias Qp := pow_le_pow_left₀
-alias Qr := Nat.mul_le_mul_left
-alias Qs := le_div_iff₀
-alias Qt := Finset.sum_mul
-alias Qu := Finset.card_le_card
-alias Qv := Real.log_nonneg
-alias Qw := div_eq_mul_inv
-alias Qx := mul_comm
-alias Qy := sub_eq_add_neg
-alias Qz := div_le_div_of_nonneg_right
-alias R0 := pow_sub_one_mul
-alias R1 := Fintype.card_le_of_injective
-alias R2 := ENNReal.some_eq_coe
-alias R3 := RCLike.conj_to_real
-alias R4 := Nat.pow_le_pow_left
-alias R5 := two_mul
-alias R6 := one_div
-alias R7 := Real.exp_add
-alias R8 := Nat.mul_comm
-alias R9 := div_le_div_iff_of_pos_right
-alias RA := Real.norm_of_nonneg
-alias RB := pow_succ
-alias RD := Pi.smul_apply
-alias RF := pow_pos
-alias RG := NNReal.smul_def
-alias RH := one_le_pow₀
-alias RI := Subtype.ext
-alias RJ := inv_le_inv₀
-alias RK := map_sum
-alias RL := pow_add
-alias RM := Pi.add_apply
-alias RN := Real.rpow_natCast
-alias RO := AddChar.sub_apply
-alias RP := if_pos
-alias RQ := mul_le_of_le_one_left
-alias RR := nonempty_fintype
-alias RS := div_nonneg
-alias RT := abs_of_pos
-alias RU := map_mul
-alias RV := add_comm
-alias RW := Fintype.expect_equiv
-alias RX := Fintype.mem_piFinset
-alias RY := Nat.lt_floor_add_one
-alias RZ := Nat.add_le_add_right
-alias Ra := Nat.mul_le_mul
-alias Rb := div_le_div_of_nonneg_left
-alias Rc := starRingEnd_apply
-alias Rd := not_lt_of_ge
-alias Re := norm_nonneg
-alias Rf := Complex.norm_real
-alias Rg := pow_ne_zero
-alias Rh := Function.comp_apply
-alias Ri := div_eq_inv_mul
-alias Rj := Fintype.expect_eq_sum_div_card
-alias Rk := Fintype.exists_lt_card_fiber_of_mul_lt_card
-alias Rl := mul_ne_zero
-alias Rm := Nat.cast_mul
-alias Rn := div_pos
-alias Ro := Finset.sum_subset
-alias Rp := Finset.mem_insert
-alias Rq := norm_sum_le
-alias Rr := Nat.le_ceil
-alias Rs := sub_add_cancel
-alias Rt := Pi.one_apply
-alias Ru := Nat.cast_ne_zero
-alias Rv := Nat.cast_pow
-alias Rw := Pi.sub_apply
-alias Rx := Fintype.card_coe
-alias Ry := Finset.sum_le_sum_of_subset_of_nonneg
-alias Rz := AddChar.inv_apply_eq_conj
-alias S0 := Real.rpow_mul
-alias S2 := NNReal.HolderConjugate.conjExponent
-alias S3 := Nat.ceil_mono
-alias S4 := Real.rpow_inv_rpow
-alias S5 := mul_div_right_comm
-alias S6 := DFunLike.congr_fun
-alias S7 := Finset.subset_univ
-alias S8 := sub_left_injective
-alias S9 := NNReal.coe_natCast
-alias SA := Finite.bddAbove_range
-alias SB := Fintype.piFinset_univ
-alias SC := le_antisymm
-alias SD := two_ne_zero
-alias SE := NNReal.coe_inv
-alias SF := le_rfl
-alias SG := le_abs_self
-alias SH := mul_div_cancel_left₀
-alias SI := lt_of_lt_of_le
-alias SJ := pow_le_pow_of_le_one
-alias SK := NNReal.coe_mul
-alias SL := Fintype.card_subtype
-alias SM := lt_of_le_of_ne
-alias SN := Fintype.card_ne_zero
-alias SO := Finset.sum_erase_add
-alias SP := lt_div_iff₀
-alias SQ := Real.rpow_pos_of_pos
-alias SR := congr_fun
-alias SS := boole_mul
-alias SU := abs_mul
-alias SV := RCLike.inner_apply'
-alias SW := Real.log_le_log_iff
-alias SX := Equiv.subLeft_apply
-alias SY := sq_pos_of_pos
-alias SZ := Nat.mul_assoc
-alias Sa := tendsto_natCast_atTop_atTop
-alias Sb := RCLike.inner_apply
-alias Sc := Real.pow_rpow_inv_natCast
-alias Sd := Finset.inter_subset_right
-alias Se := pow_le_pow_right₀
-alias Sf := Real.rpow_le_rpow
-alias Sg := RCLike.wInner_one_eq_sum
-alias Sh := Finset.inter_subset_left
-alias Si := Finset.sum_apply
-alias Sj := le_trans
-alias Sk := mul_lt_mul_of_pos_right
-alias Sl := Nat.mod_eq_of_lt
-alias Sm := Finset.mem_of_mem_erase
-alias Sn := max_le_max_right
-alias So := Nat.cast_two
-alias Sp := Nat.cast_pos
-alias Sq := mul_le_of_le_one_right
-alias Sr := add_le_add
-alias Ss := le_add_of_nonneg_right
-alias St := AddChar.map_add_eq_mul
-alias Su := abs_sub_comm
-alias Sv := Real.log_pos
-alias Sw := Finset.ne_of_mem_erase
-alias Sx := ENNReal.HolderConjugate.eq_top_iff_eq_one
-alias Sy := div_le_div_iff₀
-alias Sz := Finset.mem_univ
-alias T0 := starRingEnd_self_apply
-alias T2 := even_two_mul
-alias T3 := Nat.cast_add
-alias T4 := tsub_le_self
-alias T6 := mul_lt_mul_of_pos_left
-alias T7 := Finset.sum_add_distrib
-alias T8 := Real.closedBall_eq_Icc
-alias T9 := Nat.le_mul_of_pos_left
-alias TA := inv_mul_le_iff₀
-alias TB := ZMod.natCast_eq_natCast_iff'
-alias TC := Fintype.card_pi
-alias TD := AddCircle.injective_toCircle
-alias TE := abs_div
-alias TF := pow_sum_div_card_le_sum_pow
-alias TG := Fintype.card_piFinset_const
-alias TH := AddChar.expect_apply_eq_ite
-alias TI := pow_two
-alias TJ := smul_mul_assoc
-alias TK := inv_mul_eq_div
-alias TL := add_sub_cancel
-alias TM := true_and
-alias TN := NNReal.coe_one
-alias TO := neg_le_neg
-alias TP := Finset.sum_div
-alias TQ := Finset.abs_sum_le_sum_abs
-alias TR := Pi.conj_apply
-alias TS := Real.rpow_neg
+alias Io:= Finset.sum_congr
+alias Q0:= AddChar.norm_apply
+alias Q1:= Real.exp_pos
+alias Q2:= smul_eq_mul
+alias Q3:= mul_one
+alias Q4:= Nat.le_mul_of_pos_right
+alias Q5:= Nat.cast_nonneg
+alias Q6:= mul_left_comm
+alias Q7:= mul_mul_mul_comm
+alias Q8:= abs_nonneg
+alias Q9:= div_le_one
+alias QA:= congrArg
+alias QB:= Real.log_pow
+alias QC:= abs_of_nonneg
+alias QD:= Finset.sum_comm
+alias QE:= Finset.sum_filter
+alias QF:= div_le_iff₀
+alias QG:= Real.log_le_log
+alias QH:= pow_nonneg
+alias QI:= Finset.sum_le_sum
+alias QJ:= Finset.sum_sub_distrib
+alias QK:= Real.norm_eq_abs
+alias QL:= mul_pow
+alias QM:= mul_pos
+alias QN:= mul_right_comm
+alias QO:= norm_mul
+alias QP:= Nat.mul_pos
+alias QQ:= Nat.mul_le_mul_right
+alias QR:= Nat.pow_le_pow_right
+alias QS:= nsmul_eq_mul
+alias QT:= one_mul
+alias QU:= pow_mul
+alias QV:= lt_of_not_ge
+alias QW:= mul_le_mul
+alias QX:= Real.log_le_sub_one_of_pos
+alias QY:= AddCircle.homeomorphCircle_apply
+alias QZ:= translate_apply
+alias Qi:= mul_le_mul_of_nonneg_right
+alias Qj:= Finset.mul_sum
+alias Qk:= Fintype.sum_equiv
+alias Ql:= Real.log_mul
+alias Qm:= Set.indicator_apply
+alias Qn:= mul_nonneg
+alias Qo:= mul_assoc
+alias Qp:= pow_le_pow_left₀
+alias Qr:= Nat.mul_le_mul_left
+alias Qs:= le_div_iff₀
+alias Qt:= Finset.sum_mul
+alias Qu:= Finset.card_le_card
+alias Qv:= Real.log_nonneg
+alias Qw:= div_eq_mul_inv
+alias Qx:= mul_comm
+alias Qy:= sub_eq_add_neg
+alias Qz:= div_le_div_of_nonneg_right
+alias R0:= pow_sub_one_mul
+alias R1:= Fintype.card_le_of_injective
+alias R2:= ENNReal.some_eq_coe
+alias R3:= RCLike.conj_to_real
+alias R4:= Nat.pow_le_pow_left
+alias R5:= two_mul
+alias R6:= one_div
+alias R7:= Real.exp_add
+alias R8:= Nat.mul_comm
+alias R9:= div_le_div_iff_of_pos_right
+alias RA:= Real.norm_of_nonneg
+alias RB:= pow_succ
+alias RD:= Pi.smul_apply
+alias RF:= pow_pos
+alias RG:= NNReal.smul_def
+alias RH:= one_le_pow₀
+alias RI:= Subtype.ext
+alias RJ:= inv_le_inv₀
+alias RK:= map_sum
+alias RL:= pow_add
+alias RM:= Pi.add_apply
+alias RN:= Real.rpow_natCast
+alias RO:= AddChar.sub_apply
+alias RP:= if_pos
+alias RQ:= mul_le_of_le_one_left
+alias RR:= nonempty_fintype
+alias RS:= div_nonneg
+alias RT:= abs_of_pos
+alias RU:= map_mul
+alias RV:= add_comm
+alias RW:= Fintype.expect_equiv
+alias RX:= Fintype.mem_piFinset
+alias RY:= Nat.lt_floor_add_one
+alias RZ:= Nat.add_le_add_right
+alias Ra:= Nat.mul_le_mul
+alias Rb:= div_le_div_of_nonneg_left
+alias Rc:= starRingEnd_apply
+alias Rd:= not_lt_of_ge
+alias Re:= norm_nonneg
+alias Rf:= Complex.norm_real
+alias Rg:= pow_ne_zero
+alias Rh:= Function.comp_apply
+alias Ri:= div_eq_inv_mul
+alias Rj:= Fintype.expect_eq_sum_div_card
+alias Rk:= Fintype.exists_lt_card_fiber_of_mul_lt_card
+alias Rl:= mul_ne_zero
+alias Rm:= Nat.cast_mul
+alias Rn:= div_pos
+alias Ro:= Finset.sum_subset
+alias Rp:= Finset.mem_insert
+alias Rq:= norm_sum_le
+alias Rr:= Nat.le_ceil
+alias Rs:= sub_add_cancel
+alias Rt:= Pi.one_apply
+alias Ru:= Nat.cast_ne_zero
+alias Rv:= Nat.cast_pow
+alias Rw:= Pi.sub_apply
+alias Rx:= Fintype.card_coe
+alias Ry:= Finset.sum_le_sum_of_subset_of_nonneg
+alias Rz:= AddChar.inv_apply_eq_conj
+alias S0:= Real.rpow_mul
+alias S2:= NNReal.HolderConjugate.conjExponent
+alias S3:= Nat.ceil_mono
+alias S4:= Real.rpow_inv_rpow
+alias S5:= mul_div_right_comm
+alias S6:= DFunLike.congr_fun
+alias S7:= Finset.subset_univ
+alias S8:= sub_left_injective
+alias S9:= NNReal.coe_natCast
+alias SA:= Finite.bddAbove_range
+alias SB:= Fintype.piFinset_univ
+alias SC:= le_antisymm
+alias SD:= two_ne_zero
+alias SE:= NNReal.coe_inv
+alias SF:= le_rfl
+alias SG:= le_abs_self
+alias SH:= mul_div_cancel_left₀
+alias SI:= lt_of_lt_of_le
+alias SJ:= pow_le_pow_of_le_one
+alias SK:= NNReal.coe_mul
+alias SL:= Fintype.card_subtype
+alias SM:= lt_of_le_of_ne
+alias SN:= Fintype.card_ne_zero
+alias SO:= Finset.sum_erase_add
+alias SP:= lt_div_iff₀
+alias SQ:= Real.rpow_pos_of_pos
+alias SR:= congr_fun
+alias SS:= boole_mul
+alias SU:= abs_mul
+alias SV:= RCLike.inner_apply'
+alias SW:= Real.log_le_log_iff
+alias SX:= Equiv.subLeft_apply
+alias SY:= sq_pos_of_pos
+alias SZ:= Nat.mul_assoc
+alias Sa:= tendsto_natCast_atTop_atTop
+alias Sb:= RCLike.inner_apply
+alias Sc:= Real.pow_rpow_inv_natCast
+alias Sd:= Finset.inter_subset_right
+alias Se:= pow_le_pow_right₀
+alias Sf:= Real.rpow_le_rpow
+alias Sg:= RCLike.wInner_one_eq_sum
+alias Sh:= Finset.inter_subset_left
+alias Si:= Finset.sum_apply
+alias Sj:= le_trans
+alias Sk:= mul_lt_mul_of_pos_right
+alias Sl:= Nat.mod_eq_of_lt
+alias Sm:= Finset.mem_of_mem_erase
+alias Sn:= max_le_max_right
+alias So:= Nat.cast_two
+alias Sp:= Nat.cast_pos
+alias Sq:= mul_le_of_le_one_right
+alias Sr:= add_le_add
+alias Ss:= le_add_of_nonneg_right
+alias St:= AddChar.map_add_eq_mul
+alias Su:= abs_sub_comm
+alias Sv:= Real.log_pos
+alias Sw:= Finset.ne_of_mem_erase
+alias Sx:= ENNReal.HolderConjugate.eq_top_iff_eq_one
+alias Sy:= div_le_div_iff₀
+alias Sz:= Finset.mem_univ
+alias T0:= starRingEnd_self_apply
+alias T2:= even_two_mul
+alias T3:= Nat.cast_add
+alias T4:= tsub_le_self
+alias T6:= mul_lt_mul_of_pos_left
+alias T7:= Finset.sum_add_distrib
+alias T8:= Real.closedBall_eq_Icc
+alias T9:= Nat.le_mul_of_pos_left
+alias TA:= inv_mul_le_iff₀
+alias TB:= ZMod.natCast_eq_natCast_iff'
+alias TC:= Fintype.card_pi
+alias TD:= AddCircle.injective_toCircle
+alias TE:= abs_div
+alias TF:= pow_sum_div_card_le_sum_pow
+alias TG:= Fintype.card_piFinset_const
+alias TH:= AddChar.expect_apply_eq_ite
+alias TI:= pow_two
+alias TJ:= smul_mul_assoc
+alias TK:= inv_mul_eq_div
+alias TL:= add_sub_cancel
+alias TM:= true_and
+alias TN:= NNReal.coe_one
+alias TO:= neg_le_neg
+alias TP:= Finset.sum_div
+alias TQ:= Finset.abs_sum_le_sum_abs
+alias TR:= Pi.conj_apply
+alias TS:= Real.rpow_neg
 
-alias TU := apply_ite
-alias TV := AddChar.map_neg_eq_conj
-alias TW := Finset.prod_mul_distrib
-alias TX := Finset.exists_max_image
-alias TY := div_pow
-alias TZ := le_of_mul_le_mul_right
-alias Ta := Real.mul_self_sqrt
-alias Tb := Set.mem_vadd_set_iff_neg_vadd_mem
-alias Tc := mul_add
-alias Td := mul_ite
-alias Te := inv_pow
-alias Tf := eq_or_ne
-alias Tg := Real.coe_toNNReal
-alias Th := Real.rpow_le_rpow_of_exponent_ge
-alias Ti := Nat.floor_le
-alias Tj := Finset.sum_le_univ_sum_of_nonneg
-alias Tk := ENNReal.HolderConjugate.ne_zero
-alias Tl := RCLike.conj_conj
-alias Tm := and_assoc
-alias Tn := Real.rpow_nonneg
-alias To := not_nonempty_iff
-alias Tp := Finset.sum_sub_sum_mem_addSpan
-alias Tq := Finset.sum_const
-alias Tr := Nat.lt_succ_self
-alias Ts := AddCircle.norm_coe_eq_abs_iff
-alias Tt := Finset.sum_lt_sum_of_nonempty
-alias Tu := le_max_left
-alias Tv := div_lt_iff₀
-alias Tw := mul_inv_cancel₀
-alias Tx := pos_iff_ne_zero
-alias Ty := Nat.succ_le_iff
-alias Tz := div_mul_cancel₀
-alias U0 := NNReal.coe_le_coe
-alias U1 := one_pos
-alias U2 := AddChar.neg_apply
-alias U3 := AddChar.add_apply
-alias U4 := Real.sqrt_eq_rpow
-alias U5 := Nat.zero_lt_of_lt
-alias U6 := Nat.mul_left_comm
-alias UA := Complex.norm_natCast
-alias UB := Fintype.sum_mul_sum
-alias UC := isEmpty_or_nonempty
-alias UD := ENNReal.none_eq_top
-alias UE := translate_sub_right
-alias UF := Finset.mem_symmDiff
-alias UG := addRothNumber_spec
-alias UH := CharP.cast_eq_zero
-alias UI := algebraMap.coe_pow
-alias UJ := ENNReal.toReal_pos
-alias UK := ENNReal.toReal_mul
-alias UL := Fintype.sum_ite_eq
-alias UM := one_add_mul_le_pow
-alias UN := Finset.sum_eq_zero
-alias UO := Finset.prod_le_one
-alias UP := abs_add_le
-alias UQ := not_ne_iff
-alias UR := tendsto_rpow_atTop
-alias US := add_mul
-alias UT := sub_div
-alias UU := Finset.mem_filter
-alias UW := div_le_one_of_le₀
-alias UX := Complex.conj_mul'
-alias UY := mul_sub
-alias UZ := Finset.sum_nonneg
-alias Ua := Finset.mem_union_right
-alias Ub := AddCircle.toCircle_add
-alias Uc := Nat.floor_lt
-alias Ud := AddChar.map_neg_eq_inv
-alias Ue := ENNReal.toReal_natCast
-alias Uf := Real.sq_sqrt
-alias Ug := Finset.mem_vadd_finset
-alias Uh := Real.exp_neg
-alias Ui := Real.log_div
-alias Uj := le_of_mul_le_mul_left
-alias Uk := Complex.normSq_nonneg
-alias Ul := Fintype.sum_prod_type
-alias Um := Finset.mem_union_left
-alias Un := Complex.re_ofReal_mul
-alias Uo := Classical.choose_spec
-alias Up := norm_inv
-alias Uq := ne_of_gt
-alias Ur := Function.mem_support
-alias Us := zero_le_one
-alias Ut := Equiv.subRight_apply
-alias Uu := congrFun
-alias Uv := min_le_left
-alias Uw := one_le_inv₀
-alias Ux := Finset.card_powerset
-alias Uy := pow_le_one₀
-alias Uz := vadd_eq_add
-alias iO := mul_le_mul_of_nonneg_left
+alias TU:= apply_ite
+alias TV:= AddChar.map_neg_eq_conj
+alias TW:= Finset.prod_mul_distrib
+alias TX:= Finset.exists_max_image
+alias TY:= div_pow
+alias TZ:= le_of_mul_le_mul_right
+alias Ta:= Real.mul_self_sqrt
+alias Tb:= Set.mem_vadd_set_iff_neg_vadd_mem
+alias Tc:= mul_add
+alias Td:= mul_ite
+alias Te:= inv_pow
+alias Tf:= eq_or_ne
+alias Tg:= Real.coe_toNNReal
+alias Th:= Real.rpow_le_rpow_of_exponent_ge
+alias Ti:= Nat.floor_le
+alias Tj:= Finset.sum_le_univ_sum_of_nonneg
+alias Tk:= ENNReal.HolderConjugate.ne_zero
+alias Tl:= RCLike.conj_conj
+alias Tm:= and_assoc
+alias Tn:= Real.rpow_nonneg
+alias To:= not_nonempty_iff
+alias Tp:= Finset.sum_sub_sum_mem_addSpan
+alias Tq:= Finset.sum_const
+alias Tr:= Nat.lt_succ_self
+alias Ts:= AddCircle.norm_coe_eq_abs_iff
+alias Tt:= Finset.sum_lt_sum_of_nonempty
+alias Tu:= le_max_left
+alias Tv:= div_lt_iff₀
+alias Tw:= mul_inv_cancel₀
+alias Tx:= pos_iff_ne_zero
+alias Ty:= Nat.succ_le_iff
+alias Tz:= div_mul_cancel₀
+alias U0:= NNReal.coe_le_coe
+alias U1:= one_pos
+alias U2:= AddChar.neg_apply
+alias U3:= AddChar.add_apply
+alias U4:= Real.sqrt_eq_rpow
+alias U5:= Nat.zero_lt_of_lt
+alias U6:= Nat.mul_left_comm
+alias UA:= Complex.norm_natCast
+alias UB:= Fintype.sum_mul_sum
+alias UC:= isEmpty_or_nonempty
+alias UD:= ENNReal.none_eq_top
+alias UE:= translate_sub_right
+alias UF:= Finset.mem_symmDiff
+alias UG:= addRothNumber_spec
+alias UH:= CharP.cast_eq_zero
+alias UI:= algebraMap.coe_pow
+alias UJ:= ENNReal.toReal_pos
+alias UK:= ENNReal.toReal_mul
+alias UL:= Fintype.sum_ite_eq
+alias UM:= one_add_mul_le_pow
+alias UN:= Finset.sum_eq_zero
+alias UO:= Finset.prod_le_one
+alias UP:= abs_add_le
+alias UQ:= not_ne_iff
+alias UR:= tendsto_rpow_atTop
+alias US:= add_mul
+alias UT:= sub_div
+alias UU:= Finset.mem_filter
+alias UW:= div_le_one_of_le₀
+alias UX:= Complex.conj_mul'
+alias UY:= mul_sub
+alias UZ:= Finset.sum_nonneg
+alias Ua:= Finset.mem_union_right
+alias Ub:= AddCircle.toCircle_add
+alias Uc:= Nat.floor_lt
+alias Ud:= AddChar.map_neg_eq_inv
+alias Ue:= ENNReal.toReal_natCast
+alias Uf:= Real.sq_sqrt
+alias Ug:= Finset.mem_vadd_finset
+alias Uh:= Real.exp_neg
+alias Ui:= Real.log_div
+alias Uj:= le_of_mul_le_mul_left
+alias Uk:= Complex.normSq_nonneg
+alias Ul:= Fintype.sum_prod_type
+alias Um:= Finset.mem_union_left
+alias Un:= Complex.re_ofReal_mul
+alias Uo:= Classical.choose_spec
+alias Up:= norm_inv
+alias Uq:= ne_of_gt
+alias Ur:= Function.mem_support
+alias Us:= zero_le_one
+alias Ut:= Equiv.subRight_apply
+alias Uu:= congrFun
+alias Uv:= min_le_left
+alias Uw:= one_le_inv₀
+alias Ux:= Finset.card_powerset
+alias Uy:= pow_le_one₀
+alias Uz:= vadd_eq_add
+alias iO:= mul_le_mul_of_nonneg_left
 open MeasureTheory
 section
 namespace w1
 open Erdos142 Finset
-def yG (k N:ℕ):Set ℕ :=
+def yG (k N:ℕ):Set ℕ:=
  {Finset.card S | (S) (_:S⊆Finset.Icc 1 N) (_:(S:Set ℕ).IsAPOfLengthFree k)}
 lemma qi {k N x:ℕ}:x∈yG k N ↔
   ∃ S:Finset ℕ,S⊆Finset.Icc 1 N∧(S:Set ℕ).IsAPOfLengthFree k∧S.card=x:=by
@@ -330,13 +333,13 @@ lemma w2 (k N:ℕ):BddAbove (yG k N):=by
  intro x hx
  obtain ⟨S,hS, -,rfl⟩:=qi.1 hx
  simpa using card_le_card hS
-lemma xi (k N:ℕ):(yG k N).Nonempty :=
+lemma xi (k N:ℕ):(yG k N).Nonempty:=
  ⟨0,qi.2 ⟨∅,by simp,by simpa using Cx k,by simp⟩⟩
 lemma M0 {k N:ℕ} (S:Finset ℕ) (hS:S⊆Finset.Icc 1 N)
-  (hf:(S:Set ℕ).IsAPOfLengthFree k):S.card≤r k N :=
+  (hf:(S:Set ℕ).IsAPOfLengthFree k):S.card≤r k N:=
  le_csSup (w2 k N) (qi.2 ⟨S,hS,hf,rfl⟩)
 lemma FL (k N:ℕ): ∃ S:Finset ℕ,S⊆Finset.Icc 1 N ∧
-  (S:Set ℕ).IsAPOfLengthFree k∧S.card=r k N :=
+  (S:Set ℕ).IsAPOfLengthFree k∧S.card=r k N:=
  qi.1 (Nat.sSup_mem (xi k N) (w2 k N))
 lemma FM {k:ℕ} (hk:2≤k) (S:Set ℕ) :
   S.IsAPOfLengthFree k↔ ∀ a d:ℕ,0<d→ ¬ (∀ i<k,a+i*d∈S):=by
@@ -524,10 +527,10 @@ lemma tn [DistribSMul H R] [IsScalarTower H R R] (c:H) (f g:G→R) :
   (aC (c•f) g)=c•((aC f g)):=by ext a; simp[f7,smul_sum,TJ]
 lemma Bv [DistribSMul H R] [SMulCommClass H R R] (c:H) (f g:G→R) :
   (aC f (c•g))=c•((aC f g)):=by ext a; simp[f7,smul_sum,mul_smul_comm]
-@[simp] lemma FN (a:G) (f g:G→R):(aC (τ a f) g)=τ a ((aC f g)) :=
+@[simp] lemma FN (a:G) (f g:G→R):(aC (τ a f) g)=τ a ((aC f g)):=
  funext fun b↦sum_equiv ((Equiv.subRight a).prodCongr<| Equiv.refl _)
   (by simp[sub_add_eq_add_sub]) (by simp)
-lemma fA (f g:G→R):(aC f g)=(aC g f) :=
+lemma fA (f g:G→R):(aC f g)=(aC g f):=
  funext fun a↦sum_equiv (Equiv.prodComm _ _) (by simp[RV])<| by simp[Qx]
 lemma uL [Monoid H] [DistribMulAction H R] [IsScalarTower H R R]
   [SMulCommClass H R R] (c d:H) (f g:G→R):(c*d)•((aC f g))=(aC (c•f) (d•g)):=by
@@ -547,7 +550,7 @@ lemma rk (f g:G→R) (a:G):((aC f g)) a= ∑ t,f (a-t)*g t:=by
  rw[f7]; apply sum_nbij' Prod.snd (fun b↦(a-b,b))<;>aesop
 lemma cR (f g:G→R) (a:G):((aC f g)) a= ∑ t,f t*g (a-t):=by
  rw[fA,rk]; simp_rw[Qx]
-lemma r5 (f g:G→R) (a b:G):((aC f g)) (a+b)= ∑ t,f (a+t)*g (b-t) :=
+lemma r5 (f g:G→R) (a b:G):((aC f g)) (a+b)= ∑ t,f (a+t)*g (b-t):=
  (rk _ _ _).trans<| Qk (Equiv.subLeft b) _ _ fun t↦by
   simp[add_sub_assoc]
 lemma tS (f g h:G→R): ∑ a,((aC f g)) a*h a= ∑ a, ∑ b,f a*g b*h (a+b):=by
@@ -576,10 +579,10 @@ lemma oB [DistribSMul H R] [IsScalarTower H R R] (c:H) (f g:G→R) :
 lemma oC [Star H] [DistribSMul H R] [SMulCommClass H R R] [StarModule H R] (c:H)
   (f g:G→R):(al f (c•g))=star c•((al f g)):=by
  ext; simp[en,smul_sum,mul_smul_comm,Rc,star_smul]
-@[simp] lemma rl (a:G) (f g:G→R):(al (τ a f) g)=τ a ((al f g)) :=
+@[simp] lemma rl (a:G) (f g:G→R):(al (τ a f) g)=τ a ((al f g)):=
  funext fun b↦sum_equiv ((Equiv.subRight a).prodCongr<| Equiv.refl _)
   (by simp[sub_right_comm _ a]) (by simp)
-@[simp] lemma iM (f g:G→R):(aC f (conjneg g))=(al f g) :=
+@[simp] lemma iM (f g:G→R):(aC f (conjneg g))=(al f g):=
  funext fun a↦sum_equiv ((Equiv.refl _).prodCongr<| Equiv.neg _) (by simp) (by simp)
 @[simp] lemma FK (f g:G→R) (a:G):conj (((aC f g)) a)=((aC (conj f) (conj g))) a:=by
  simp only[TR,f7,RK,RU]
@@ -621,7 +624,7 @@ lemma BB (f g h:G→R):(al ((f-g)) h)=(al f h)-(al g h):=by
 end CommRing
 namespace RCLike
 variable {𝕜:Type} [RCLike 𝕜] (f g:G→ℝ) (a:G)
-@[simp] lemma rx:(↑(((aC f g)) a):𝕜)=((aC ((↑) ∘ f) ((↑) ∘ g))) a :=
+@[simp] lemma rx:(↑(((aC f g)) a):𝕜)=((aC ((↑) ∘ f) ((↑) ∘ g))) a:=
  xT (algebraMap ℝ 𝕜) _ _ _
 @[simp] lemma lg:(↑(((al f g)) a):𝕜)=((al ((↑) ∘ f) ((↑) ∘ g))) a:=by simp[en]
 @[simp] lemma oD:((↑):ℝ→𝕜) ∘ ((aC f g))=(aC ((↑) ∘ f) ((↑) ∘ g)):=funext<| rx _ _
@@ -631,18 +634,18 @@ namespace Complex
 variable (f g:G→ℝ) (n:ℕ) (a:G)
 @[simp] lemma zI:(↑(((aC f g)) a):ℂ)=((aC ((↑) ∘ f) ((↑) ∘ g))) a:=RCLike.rx _ _ _
 @[simp] lemma yJ:(↑(((al f g)) a):ℂ)=((al ((↑) ∘ f) ((↑) ∘ g))) a:=RCLike.lg _ _ _
-@[simp] lemma qo:((↑):ℝ→ℂ) ∘ ((aC f g))=(aC ((↑) ∘ f) ((↑) ∘ g)) :=
+@[simp] lemma qo:((↑):ℝ→ℂ) ∘ ((aC f g))=(aC ((↑) ∘ f) ((↑) ∘ g)):=
  funext<| zI _ _
-@[simp] lemma pB:((↑):ℝ→ℂ) ∘ ((al f g))=(al ((↑) ∘ f) ((↑) ∘ g)) :=
+@[simp] lemma pB:((↑):ℝ→ℂ) ∘ ((al f g))=(al ((↑) ∘ f) ((↑) ∘ g)):=
  funext<| yJ _ _
 end Complex
 namespace NNReal
 variable (f g:G→ℝ≥0) (a:G)
 @[simp] lemma rx:(↑(((aC f g)) a):ℝ)=((aC ((↑) ∘ f) ((↑) ∘ g))) a:=xT NNReal.toRealHom _ _ _
 @[simp] lemma lg:(↑(((al f g)) a):ℝ)=((al ((↑) ∘ f) ((↑) ∘ g))) a:=by simp[en,coe_sum]
-@[simp] lemma oD:((↑):_→ℝ) ∘ ((aC f g))=(aC ((↑) ∘ f) ((↑) ∘ g)) :=
+@[simp] lemma oD:((↑):_→ℝ) ∘ ((aC f g))=(aC ((↑) ∘ f) ((↑) ∘ g)):=
  funext<| rx _ _
-@[simp] lemma gF:((↑):_→ℝ) ∘ ((al f g))=(al ((↑) ∘ f) ((↑) ∘ g)) :=
+@[simp] lemma gF:((↑):_→ℝ) ∘ ((al f g))=(al ((↑) ∘ f) ((↑) ∘ g)):=
  funext<| lg _ _
 end NNReal
 section CommSemiring
@@ -697,7 +700,7 @@ lemma l5 [CharZero K] (s:Finset α): #s•(@mu K _ _) s=(indicator s fun _↦(1:
  ·have:s.Nonempty:=⟨_,h⟩
   simp[this.ne_empty]
  ·simp
-lemma qr [CharZero K] (s:Finset α) (x:α): #s•(@mu K _ _) s x=(indicator s fun _↦(1:_)) x :=
+lemma qr [CharZero K] (s:Finset α) (x:α): #s•(@mu K _ _) s x=(indicator s fun _↦(1:_)) x:=
  SR (l5 K _) _
 @[simp] lemma kW [CharZero K] [Fintype α] (hs:s.Nonempty): ∑ x,(@mu K _ _) s x=1:=by
  classical
@@ -801,11 +804,11 @@ variable [Finite α]
 omit [Finite α]
 variable [DiscreteMeasurableSpace α] [Fintype α]
 lemma mR (iu:p≠0) (hp:p≠∞) (f:α→E) :
-  (c2 p f)=(𝔼 i, ‖f i‖ ^p.toReal)^p.toReal⁻¹ :=by
+  (c2 p f)=(𝔼 i, ‖f i‖ ^p.toReal)^p.toReal⁻¹:=by
  simp[c2,uniformOn,lpNorm_eq_integral_norm_rpow_toReal iu hp .of_discrete,
   integral_fintype,cond_apply,expect_eq_sum_div_card,Ri, ←mul_sum,Measure.real]
 lemma tp {p:ℝ≥0} (hp:p≠0) (f:α→E) :
-  (c2 p f)=(𝔼 i, ‖f i‖ ^(p:ℝ))^(p⁻¹ :ℝ) :=
+  (c2 p f)=(𝔼 i, ‖f i‖ ^(p:ℝ))^(p⁻¹ :ℝ):=
  mR (by simpa using hp) (by simp) _
 lemma qs {p:ℝ≥0} (hp:p≠0) (f:α→E) :
   (c2 p f)^(p:ℝ)=𝔼 i, ‖f i‖ ^(p:ℝ):=by
@@ -815,11 +818,11 @@ lemma qW {p:ℕ} (hp:p≠0) (f:α→E) :
  simpa using qs (Nat.cast_ne_zero.2 hp) f
 lemma ry (f:α→E):(c2 2 f)^2=𝔼 i, ‖f i‖ ^2:=by
  simpa using qW SD _
-lemma tq (f:α→E):(c2 1 f)=𝔼 i, ‖f i‖ :=by
+lemma tq (f:α→E):(c2 1 f)=𝔼 i, ‖f i‖:=by
  simp[mR]
 omit [Fintype α]
 variable [Finite α]
-lemma oE (f:α→E):(c2 (∞) f)= ⨆ i, ‖f i‖ :=by
+lemma oE (f:α→E):(c2 (∞) f)= ⨆ i, ‖f i‖:=by
  cases UC α<;>simp[c2,lpNorm_exponent_top_eq_essSup]
 omit [Finite α]
 end NormedAddCommGroup
@@ -840,7 +843,7 @@ noncomputable def aJ (p:ℝ≥0∞) (f:α→E):ℝ:=lpNorm f p .count
 @[simp] lemma Ac (p:ℝ≥0∞):(aJ p ((0:α→E)))=0:=by simp[aJ]
 lemma r6 (f g:α→E) (p:ℝ≥0∞):(aJ p (f-g))=(aJ p (g-f)):=by
  simp[aJ,lpNorm_sub_comm]
-@[simp] lemma Ad (hf:StronglyMeasurable f) (p:ℝ≥0∞):(aJ p (fun i↦ ‖f i‖))=(aJ p f) :=
+@[simp] lemma Ad (hf:StronglyMeasurable f) (p:ℝ≥0∞):(aJ p (fun i↦ ‖f i‖))=(aJ p f):=
  lpNorm_norm hf.aestronglyMeasurable _
 section NormedField
 variable [NormedField 𝕜] {p:ℝ≥0∞} {f g:α→𝕜}
@@ -856,25 +859,25 @@ variable {p:ℝ≥0∞}
 end RCLike
 section DiscreteMeasurableSpace
 variable [DiscreteMeasurableSpace α] [Finite α]
-lemma yN (hp:1≤p):(aJ p (f+g))≤(aJ p f)+(aJ p g) :=
+lemma yN (hp:1≤p):(aJ p (f+g))≤(aJ p f)+(aJ p g):=
  lpNorm_add_le .of_discrete hp
-lemma yO (hp:1≤p):(aJ p (f-g))≤(aJ p f)+(aJ p g) :=
+lemma yO (hp:1≤p):(aJ p (f-g))≤(aJ p f)+(aJ p g):=
  lpNorm_sub_le .of_discrete hp
 lemma wU [Module ℚ≥0 E] [NormedSpace ℝ E] {ι:Type*} {s:Finset ι} {f:ι→α→E}
-  (hp:1≤p):(aJ p (𝔼 i∈s,f i))≤𝔼 i∈s,(aJ p (f i)) :=
+  (hp:1≤p):(aJ p (𝔼 i∈s,f i))≤𝔼 i∈s,(aJ p (f i)):=
  lpNorm_expect_le (fun _ _↦ .of_discrete) hp
 lemma er (hp:1≤p) :
-  (aJ p (f-h))≤(aJ p (f-g))+(aJ p (g-h)) :=
+  (aJ p (f-h))≤(aJ p (f-g))+(aJ p (g-h)):=
  lpNorm_sub_le_lpNorm_sub_add_lpNorm_sub .of_discrete .of_discrete hp
 end DiscreteMeasurableSpace
 variable [Fintype α]
 
 variable [DiscreteMeasurableSpace α]
 lemma iv (iu:p≠0) (hp:p≠∞) (f:α→E) :
-  (aJ p f)=(∑ i, ‖f i‖ ^p.toReal)^p.toReal⁻¹ :=by
+  (aJ p f)=(∑ i, ‖f i‖ ^p.toReal)^p.toReal⁻¹:=by
  simp[aJ,lpNorm_eq_integral_norm_rpow_toReal iu hp .of_discrete,integral_fintype]
 lemma ln {p:ℝ≥0} (hp:p≠0) (f:α→E) :
-  (aJ p f)=(∑ i, ‖f i‖ ^(p:ℝ))^(p⁻¹ :ℝ) :=
+  (aJ p f)=(∑ i, ‖f i‖ ^(p:ℝ))^(p⁻¹ :ℝ):=
  iv (by simpa using hp) (by simp) _
 lemma iT {p:ℝ≥0} (hp:p≠0) (f:α→E) :
   (aJ p f)^(p:ℝ)= ∑ i, ‖f i‖ ^(p:ℝ):=by
@@ -883,10 +886,10 @@ lemma gz {p:ℕ} (hp:p≠0) (f:α→E):(aJ p f)^p= ∑ i, ‖f i‖ ^p:=by
  simpa using iT (Nat.cast_ne_zero.2 hp) f
 lemma ts (f:α→E):(aJ 2 f)^2= ∑ i, ‖f i‖ ^2:=by
  simpa using gz SD _
-lemma ek (f:α→E):(aJ 1 f)= ∑ i, ‖f i‖ :=by simp[iv]
+lemma ek (f:α→E):(aJ 1 f)= ∑ i, ‖f i‖:=by simp[iv]
 omit [Fintype α]
 variable [Finite α]
-lemma dw (f:α→E):(aJ (∞) f)= ⨆ i, ‖f i‖ :=by
+lemma dw (f:α→E):(aJ (∞) f)= ⨆ i, ‖f i‖:=by
  cases UC α<;>simp[aJ,lpNorm_exponent_top_eq_essSup]
 lemma vw {i:α}: ‖f i‖ ≤(aJ (∞) f):=by
  rw[dw]; exact le_ciSup (f:=fun i↦ ‖f i‖) (SA _) i
@@ -934,7 +937,7 @@ lemma zK (hp:1≤p):(aJ p ((@mu R _ _) s))≤ #s^(p⁻¹ -1:ℝ):=by
  simpa using rB SF hs
 lemma rn:(aJ 1 ((@mu R _ _) s))≤1:=by simpa using zK SF
 @[simp] lemma CD (hs:s.Nonempty):(aJ 2 ((@mu R _ _) s))= #s^(-2⁻¹ :ℝ):=by
- have:(2⁻¹ -1:ℝ)= -2⁻¹ :=by norm_num
+ have:(2⁻¹ -1:ℝ)= -2⁻¹:=by norm_num
  simpa[sqrt_eq_rpow,this] using rB one_le_two (R:=R) hs
 end Indicator
 section aJ
@@ -1013,7 +1016,7 @@ lemma wW {p:ℝ≥0} (hp:1≤p) (f g:G→𝕜) :
  obtain rfl | hp:=hp.eq_or_lt
  ·simp_rw[ENNReal.coe_one,ek,sum_mul_sum,cR]
   calc
-   _ ≤ ∑ x, ∑ y, ‖f y*g (x-y)‖ :=
+   _ ≤ ∑ x, ∑ y, ‖f y*g (x-y)‖:=
     sum_le_sum fun x _↦Rq _ _
    _=_:= ?_
   rw[sum_comm]
@@ -1027,14 +1030,14 @@ lemma wW {p:ℝ≥0} (hp:1≤p) (f g:G→𝕜) :
  any_goals positivity
  dsimp
  simp_rw[iT iu.ne',cR]
- have I4:(p:ℝ).HolderConjugate (1-(p:ℝ)⁻¹)⁻¹ :=
+ have I4:(p:ℝ).HolderConjugate (1-(p:ℝ)⁻¹)⁻¹:=
   ⟨by simp,mod_cast iu,by bound⟩
  have (x:G): ‖∑ y,f y*g (x-y)‖ ^(p:ℝ) ≤
    (∑ y, ‖f y‖ ^(p:ℝ)* ‖g (x-y)‖)*(∑ y, ‖g (x-y)‖)^(p-1:ℝ):=by
   rw[←le_rpow_inv_iff_of_pos,mul_rpow, ←rpow_mul,sub_one_mul,Tw]
   any_goals positivity
   calc
-   _≤ ∑ y, ‖f y*g (x-y)‖ :=Rq _ _
+   _≤ ∑ y, ‖f y*g (x-y)‖:=Rq _ _
    _= ∑ y, ‖f y‖ * ‖g (x-y)‖ ^(p:ℝ)⁻¹ * ‖g (x-y)‖ ^(1-(p:ℝ)⁻¹):= ?_
    _≤_:=inner_le_Lp_mul_Lq _ _ _ I4
    _=_:= ?_
@@ -1045,7 +1048,7 @@ lemma wW {p:ℝ≥0} (hp:1≤p) (f g:G→𝕜) :
    simp[mul_rpow,rpow_nonneg,iu.ne',this,abs_rpow_of_nonneg]
  calc
   _ ≤
-    ∑ x,(∑ y, ‖f y‖ ^(p:ℝ)* ‖g (x-y)‖)*(∑ y, ‖g (x-y)‖)^(p-1:ℝ) :=
+    ∑ x,(∑ y, ‖f y‖ ^(p:ℝ)* ‖g (x-y)‖)*(∑ y, ‖g (x-y)‖)^(p-1:ℝ):=
    sum_le_sum fun i _↦this _
   _=_:= ?_
  have hg: ∀ x, ∑ y, ‖g (x-y)‖ =(aJ 1 g):=by
@@ -1093,7 +1096,7 @@ lemma ng (p q:ℝ≥0∞) [p.HolderConjugate q] :
  have xY := Tk p q
  have xZ := Tk q p
  have yQ:⟪f,g⟫_[ℝ]= ∑ i,f i*g i:=by simp[wInner_one_eq_sum,Qx]
- have N5 i:f i*g i≤ ‖f i‖ * ‖g i‖ :=
+ have N5 i:f i*g i≤ ‖f i‖ * ‖g i‖:=
   (SG _).trans_eq (by rw[SU]; simp[QK])
  obtain rfl | Af:=Tf p ∞
  ·obtain rfl:q=1:=(Sx ∞ q).mp rfl
@@ -1118,7 +1121,7 @@ variable {α:Type*} {w3:MeasurableSpace α} [DiscreteMeasurableSpace α] [Fintyp
 lemma vM (f g:α→𝕜): ‖⟪f,g⟫_[𝕜]‖ ≤⟪fun a↦ ‖f a‖,fun a↦ ‖g a‖⟫_[ℝ]:=by
  grw[wInner_one_eq_sum,Rq]; simp[wInner_one_eq_sum]
 lemma lq (p q:ℝ≥0∞) [p.HolderConjugate q] :
-  ‖⟪f,g⟫_[𝕜]‖ ≤(aJ p f)*(aJ q g) :=
+  ‖⟪f,g⟫_[𝕜]‖ ≤(aJ p f)*(aJ q g):=
  calc
   _≤⟪fun a↦ ‖f a‖,fun a↦ ‖g a‖⟫_[ℝ]:=vM _ _
   _≤(aJ p (fun a↦ ‖f a‖))*(aJ q (fun a↦ ‖g a‖)):=ng _ _
@@ -1204,7 +1207,7 @@ lemma FT (f:ι→ℝ) :
  let B:=(piFinset fun _:Fin n↦A)
  have: ∀ ε∈(piFinset fun _:Fin n↦(({-1,1}:Finset ℝ))),
   ∑ a∈B, ∑ b∈B,(∑ i,ε i*(f (a i)-f (b i)))^(2*m) =
-   ∑ a∈B, ∑ b∈B,(∑ i,(f (a i)-f (b i)))^(2*m) :=
+   ∑ a∈B, ∑ b∈B,(∑ i,(f (a i)-f (b i)))^(2*m):=
   fun ε hε↦Ag A f _ hε fun z:Fin n→ℝ↦univ.sum z^(2*m)
  rw[Io rfl this,sum_const,card_piFinset_const,card_pair,QS,
   Rv,So,Te,inv_mul_cancel_left₀]
@@ -1258,15 +1261,15 @@ lemma CI {f:ι→ℝ} {a b:Fin n→ι} :
 lemma FV {f : ι → ℝ} (hm : 1 ≤ m) (hA : A.Nonempty) :
     (∑ a ∈ (piFinset fun _ : Fin n ↦ A), ∑ b ∈ (piFinset fun _ : Fin n ↦ A), ∑ k ∈ piAntidiag univ m,
       ↑(multinomial univ fun i ↦ 2 * k i) * ∏ t, (f (a t) - f (b t)) ^ (2 * k t)) / #A ^ n
-        ≤ (4 * m) ^ m * ∑ a ∈ (piFinset fun _ : Fin n ↦ A), (∑ i, f (a i) ^ 2) ^ m := by
-  let B := (piFinset fun _ : Fin n ↦ A)
+        ≤ (4 * m) ^ m * ∑ a ∈ (piFinset fun _ : Fin n ↦ A), (∑ i, f (a i) ^ 2) ^ m:= by
+  let B:= (piFinset fun _ : Fin n ↦ A)
   calc
     _
 
       ≤ (∑ a ∈ B, ∑ b ∈ B, m ^ m * 2 ^ (m + (m - 1)) *
-          ((∑ i, f (a i) ^ 2) ^ m + (∑ i, f (b i) ^ 2) ^ m) : ℝ) / #A ^ n := by
+          ((∑ i, f (a i) ^ 2) ^ m + (∑ i, f (b i) ^ 2) ^ m) : ℝ) / #A ^ n:= by
       gcongr; exact FU.trans <| CF.trans CI
-    _ = _ := by
+    _ = _:= by
       simp only [mul_add, sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum]
       rw [← mul_add, ← two_mul, ← mul_assoc 2, ← mul_assoc 2, mul_right_comm 2, ← _root_.pow_succ',
         add_assoc, Nat.sub_add_cancel hm, pow_add, ← mul_pow, ← mul_pow, card_piFinset, prod_const,
@@ -1315,7 +1318,7 @@ lemma g8 (hm:m≠0) (f:ι→ℝ) (hf: ∀ i, ∑ a∈(piFinset fun _:Fin n↦A),
  ·simp
  calc
   ∑ a∈(piFinset fun _:Fin n↦A),(∑ i,f (a i))^(2*(m+1))
-   ≤ (4* ↑(m+1))^(m+1)* ∑ a∈(piFinset fun _:Fin n↦A),(∑ i,f (a i)^2)^(m+1) :=
+   ≤ (4* ↑(m+1))^(m+1)* ∑ a∈(piFinset fun _:Fin n↦A),(∑ i,f (a i)^2)^(m+1):=
    tu _ f hf
   _≤(4* ↑(m+1))^(m+1)*(∑ a∈(piFinset fun _:Fin n↦A),n^m* ∑ i,f (a i)^(2*(m+1))):= ?_
   _≤(4* ↑(m+1))^(m+1)*n^m* ∑ a∈(piFinset fun _:Fin n↦A), ∑ i,f (a i)^(2*(m+1)):=by
@@ -1373,7 +1376,7 @@ lemma D8 (hc:0<c) (hg: ∀ a∈A,0≤g a) (h: ∑ a∈A,g a≤ε*c* #A) :
  classical
  have:=h.trans'
   (sum_le_sum_of_subset_of_nonneg (filter_subset (¬g ·≤c) A) fun i hi _↦hg _ hi)
- have :=
+ have:=
   (card_nsmul_le_sum _ _ c (by simp+contextual [le_of_lt])).trans this
  rw[QS,QN] at this
  have:=TZ this hc
@@ -1438,10 +1441,10 @@ lemma xk (hm:1≤ m) (x:G) :
  simp only[sum_sub_distrib,RD,sum_const,card_fin,f']
 variable [MeasurableSpace G]
 namespace gl
-def CJ (k m:ℕ) (ε:ℝ) (f:G→ℂ) (A:Finset G) (a:Fin k→G):Prop :=
+def CJ (k m:ℕ) (ε:ℝ) (f:G→ℂ) (A:Finset G) (a:Fin k→G):Prop:=
  (aJ (2*m) (fun x:G↦ ∑ i,f (x-a i)-(k•((aC (mu A) f))) x))≤k*ε*(aJ (2*m) f)
 noncomputable instance:DecidablePred (CJ k m ε f A):=Classical.decPred _
-noncomputable def l (k m:ℕ) (ε:ℝ) (f:G→ℂ) (A:Finset G):Finset (Fin k→G) :=
+noncomputable def l (k m:ℕ) (ε:ℝ) (f:G→ℂ) (A:Finset G):Finset (Fin k→G):=
  {x∈(piFinset fun _:Fin k↦A) | CJ k m ε f A x}
 lemma yT (hε:0<ε) (hm:1≤ m)
   (h: ∑ a∈(piFinset fun _:Fin k↦A),
@@ -1498,7 +1501,7 @@ lemma Ho (hε:0<ε) (hm:1≤ m) (hk:(64:ℝ)*m/ε^2≤k) :
  have: ∀ x:G, ∑ a∈(piFinset fun _:Fin k↦A),
    ‖∑ i,f (x-a i)-(k•((aC (mu A) f))) x‖ ^(2*m) ≤
   (8*m)^m*k^(m-1) *
-   ∑ a∈(piFinset fun _:Fin k↦A), ∑ i, ‖f (x-a i)-((aC (mu A) f)) x‖ ^(2*m) :=
+   ∑ a∈(piFinset fun _:Fin k↦A), ∑ i, ‖f (x-a i)-((aC (mu A) f)) x‖ ^(2*m):=
   xk hm
  refine(sum_le_sum fun x _↦this x).trans ?_
  rw[←mul_sum]
@@ -1510,7 +1513,7 @@ lemma Ho (hε:0<ε) (hm:1≤ m) (hk:(64:ℝ)*m/ε^2≤k) :
  simp only[this]
  have :
   (8*m)^m*k^(m-1)* ∑ a∈(piFinset fun _:Fin k↦A), ∑ i,(aJ (2*m) (τ (a i) f-(aC (mu A) f)))^(2*m) ≤
-   (8*m)^m*k^(m-1)* ∑ a∈(piFinset fun _:Fin k↦A), ∑ i,(2*(aJ (2*m) f))^(2*m) :=
+   (8*m)^m*k^(m-1)* ∑ a∈(piFinset fun _:Fin k↦A), ∑ i,(2*(aJ (2*m) f))^(2*m):=
   xl hm hA
  refine Sj (mod_cast this) ?_
  simpa[Qo] using BC hε hm hk
@@ -1547,7 +1550,7 @@ lemma pN {t:G} {a:Fin k→G} (ha:a∈l k m ε f A)
   Qo]
  calc
   _
-   ≤ (aJ (2*m) (τ (-t) (k•((aC (mu A) f)))-f₁))+(aJ (2*m) (f₁-k•((aC (mu A) f)))) :=
+   ≤ (aJ (2*m) (τ (-t) (k•((aC (mu A) f)))-f₁))+(aJ (2*m) (f₁-k•((aC (mu A) f)))):=
    er (mod_cast hp)
   _≤k*ε*(aJ (2*m) f)+k*ε*(aJ (2*m) f):=by gcongr
 end gl
@@ -1559,14 +1562,14 @@ open scoped ComplexConjugate NNReal Pointwise
 variable {G R:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
 section lr
 variable [CommSemiring R] [PartialOrder R] [IsOrderedRing R] {f g:G→R}
-lemma zL (hf:0≤f) (hg:0≤g):0≤(aC f g) :=
+lemma zL (hf:0≤f) (hg:0≤g):0≤(aC f g):=
  fun _a↦sum_nonneg fun _x _↦Qn (hf _) (hg _)
-lemma pC (hf:0≤f) (hg:0≤g) (a:G):0≤((aC f g)) a :=
+lemma pC (hf:0≤f) (hg:0≤g) (a:G):0≤((aC f g)) a:=
  zL hf hg _
 variable [StarRing R] [StarOrderedRing R]
-lemma iN (hf:0≤f) (hg:0≤g):0≤(al f g) :=
+lemma iN (hf:0≤f) (hg:0≤g):0≤(al f g):=
  fun _a↦sum_nonneg fun _x _↦Qn (hf _)<| star_nonneg_iff.2<| hg _
-lemma dM (hf:0≤f) (hg:0≤g) (a:G):0≤((al f g)) a :=
+lemma dM (hf:0≤f) (hg:0≤g) (a:G):0≤((al f g)) a:=
  iN hf hg _
 end lr
 section iw
@@ -1592,7 +1595,7 @@ open scoped ComplexConjugate ENNReal NNReal translate
 variable {α 𝕜 E:Type*} [MeasurableSpace α]
 section NormedAddCommGroup
 variable [NormedAddCommGroup E] {p q:ℝ≥0∞} {w:α→ℝ≥0} {f g h:α→E}
-noncomputable def b0 (p:ℝ≥0∞) (w:α→ℝ≥0) (f:α→E):ℝ :=
+noncomputable def b0 (p:ℝ≥0∞) (w:α→ℝ≥0) (f:α→E):ℝ:=
  lpNorm f p<| .sum fun i↦w i• .dirac i
 @[simp] lemma tX:0≤(b0 p w f):=by simp[b0]
 @[simp] lemma I5 (w:α→ℝ≥0):(b0 p w ((0:α→E)))=0:=by simp[b0]
@@ -1606,7 +1609,7 @@ lemma zM [NormedSpace ℝ E] (n:ℕ) (f:α→E) (p:ℝ≥0∞) (w:α→ℝ≥0) 
 variable [Finite α]
 variable [Fintype α] [DiscreteMeasurableSpace α]
 lemma lu (iu:p≠0) (hp:p≠∞) (w:α→ℝ≥0) (f:α→E) :
-  (b0 p w f)=(∑ i,w i• ‖f i‖ ^p.toReal)^p.toReal⁻¹ :=by
+  (b0 p w f)=(∑ i,w i• ‖f i‖ ^p.toReal)^p.toReal⁻¹:=by
  simp[b0,lpNorm_eq_integral_norm_rpow_toReal iu hp .of_discrete,RG,
   integral_finsetSum_measure]
 lemma r8 {p:ℝ≥0} (hp:p≠0) (w:α→ℝ≥0) (f:α→E) :
@@ -1635,7 +1638,7 @@ namespace Finset
 variable {α R:Type*} [Fintype α] [Semiring R]
 @[simp] lemma rp (s:Finset α): ∑ x,(indicator ((s:Set α)) fun _↦(1:R)) x= #s:=by
  classical simp[Qm]
-lemma lN (s:Finset α): #s= ∑ x,(indicator ((s:Set α)) fun _↦(1:_)) x :=
+lemma lN (s:Finset α): #s= ∑ x,(indicator ((s:Set α)) fun _↦(1:_)) x:=
  (rp _).symm
 end Finset
 end
@@ -1646,7 +1649,7 @@ namespace Set
 variable {α M:Type*} [Zero M] [One M]
 section Preorder
 variable [Preorder M] [ZeroLEOneClass M] {s:Set α}
-@[simp] lemma cY:0≤ s.indicator (fun _↦(1:M)) :=
+@[simp] lemma cY:0≤ s.indicator (fun _↦(1:M)):=
  indicator_nonneg (by simp)
 end Preorder
 
@@ -1684,14 +1687,14 @@ private lemma x1 (p:ℕ) (B A:Finset G) :
   ∑ s,(#(B∩c p A s):ℝ)= #A^p* #B:=by
  rw[←Nat.cast_sum,K3]; norm_cast
 variable [MeasurableSpace G]
-noncomputable def s (p:ℝ≥0) (ε:ℝ) (aL a0 A:Finset G):Finset G :=
+noncomputable def s (p:ℝ≥0) (ε:ℝ) (aL a0 A:Finset G):Finset G:=
  {x | (1-ε)*(b0 p ((al (mu aL) (mu a0))) ((al ((indicator ((A:Set G)) fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))<((al ((indicator A fun _↦(1:_))) ((indicator A fun _↦(1:_))))) x}
 @[simp] lemma K4 {p:ℝ≥0} {ε:ℝ} {aL a0 A:Finset G} {x:G} :
   x∈s p ε aL a0 A ↔
    (1-ε)*(b0 p ((al (mu aL) (mu a0))) ((al ((indicator ((A:Set G)) fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))<((al ((indicator A fun _↦(1:_))) ((indicator A fun _↦(1:_))))) x:=by simp[s]
 lemma I6 {p : ℝ≥0} {ε : ℝ} {aL a0 A : Finset G} {x : G} :
-    x ∈ s p ε aL a0 A ↔ (1 - ε) * (_root_.b0 p ((_root_.al (_root_.mu aL) (_root_.mu a0))) ((_root_.al ((@_root_.mu (ℝ) _ _) A) (_root_.mu A)))) < ((_root_.al (_root_.mu A) (_root_.mu A))) x := by
-  obtain rfl | hA := A.eq_empty_or_nonempty
+    x ∈ s p ε aL a0 A ↔ (1 - ε) * (_root_.b0 p ((_root_.al (_root_.mu aL) (_root_.mu a0))) ((_root_.al ((@_root_.mu (ℝ) _ _) A) (_root_.mu A)))) < ((_root_.al (_root_.mu A) (_root_.mu A))) x:= by
+  obtain rfl | hA:= A.eq_empty_or_nonempty
   · simp
   · simp [← l5, -nsmul_eq_mul, oB, oC, zM, hA.card_pos]
 variable [DiscreteMeasurableSpace G]
@@ -1717,12 +1720,12 @@ lemma N9 (hp₂:2≤p) (f:G→ℝ≥0) (hf: ∃ x,x∈aL-a0∧x∈A-A∧x∈f.su
  have:=hB.mono inter_subset_right
  have iu:p≠0:=by positivity
  have:=jq iu hB hA
- set M:ℝ :=
+ set M:ℝ:=
   2 ⁻¹ *(b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))^p*(sqrt #aL*sqrt #a0)/ #A^p
    with Ai
  have hM:0<M:=by rw[Ai]; positivity
  replace hf:0< ∑ x,((al ((@mu (ℝ) _ _) aL) (mu a0))) x*((al ((indicator A fun _↦(1:_))) ((indicator A fun _↦(1:_))))) x^p*f x:=by
-  have:0≤(al ((@mu (ℝ) _ _) aL) (mu a0))*((al ((indicator A fun _↦(1:_))) ((indicator A fun _↦(1:_)))))^p*(↑) ∘ f :=
+  have:0≤(al ((@mu (ℝ) _ _) aL) (mu a0))*((al ((indicator A fun _↦(1:_))) ((indicator A fun _↦(1:_)))))^p*(↑) ∘ f:=
    Qn (Qn (iN cC cC)<| QH
     (iN Set.cY Set.cY) _) fun _↦by simp
   refine Fintype.sum_pos<| this.lt_iff_ne'.2<| support_nonempty_iff.1 ?_
@@ -1735,7 +1738,7 @@ lemma N9 (hp₂:2≤p) (f:G→ℝ≥0) (hf: ∃ x,x∈aL-a0∧x∈A-A∧x∈f.su
  set g:(Fin p→G)→ℝ:=fun s↦ #(aX s)* #(a3 s) with D9
  have hg: ∀ s,0≤g s:=fun s↦by rw[D9]; dsimp; positivity
  have Aj: ∑ s,g s= #aL* #a0*(b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))^p:=by
-  have Ea:0≤(al ((indicator ((A:Set G)) fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_)))) :=
+  have Ea:0≤(al ((indicator ((A:Set G)) fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_)))):=
    iN Set.cY Set.cY
   simpa only[jd iu,norm_of_nonneg (Ea _),RG,
    NNReal.lg,NNReal.iF,wInner_one_eq_sum,Rt,inner_apply',
@@ -1750,7 +1753,7 @@ lemma N9 (hp₂:2≤p) (f:G→ℝ≥0) (hf: ∃ x,x∈aL-a0∧x∈A-A∧x∈f.su
   split_ifs at hs with h; swap
   ·simp only[zero_mul,wInner_one_eq_sum,Rh,SV,
     R3] at hs
-   have:0≤(al ((indicator ((aX s:Set G)) fun _↦(1:(ℝ)))) ((indicator (a3 s) fun _↦(1:_)))) :=
+   have:0≤(al ((indicator ((aX s:Set G)) fun _↦(1:(ℝ)))) ((indicator (a3 s) fun _↦(1:_)))):=
     iN Set.cY Set.cY
    cases hs.not_ge<|
     Qn (sum_nonneg fun x _↦Qn (this _)<| by positivity)<| by positivity
@@ -1786,12 +1789,12 @@ lemma N9 (hp₂:2≤p) (f:G→ℝ≥0) (hf: ∃ x,x∈aL-a0∧x∈A-A∧x∈f.su
  rw[←lt_div_iff₀' (zero_lt_two' ℝ),Ri]
  calc
   ∑ s with g s<M^2,g s= ∑ s with g s<M^2∧g s≠0,Real.sqrt (g s)*Real.sqrt (g s)
-     := by simp_rw[mul_self_sqrt (hg _), ←filter_filter,sum_filter_ne_zero]
+    := by simp_rw[mul_self_sqrt (hg _), ←filter_filter,sum_filter_ne_zero]
   _< ∑ s with g s<M^2∧g s≠0,M*Real.sqrt (g s)
-    := sum_lt_sum_of_nonempty ⟨s,mem_filter.2 ⟨mem_univ _,hs.symm⟩⟩ ?_
+   := sum_lt_sum_of_nonempty ⟨s,mem_filter.2 ⟨mem_univ _,hs.symm⟩⟩ ?_
   _≤ ∑ s,M*Real.sqrt (g s):=sum_le_univ_sum_of_nonneg fun s↦by positivity
   _=M*(∑ s,Real.sqrt #(aX s)*Real.sqrt #(a3 s))
-    := by simp_rw[mul_sum,g,sqrt_mul<| Q5 _]
+   := by simp_rw[mul_sum,g,sqrt_mul<| Q5 _]
   _≤M*(Real.sqrt (∑ s, #(aX s))*Real.sqrt (∑ s, #(a3 s))):=by
    gcongr; exact sum_sqrt_mul_sqrt_le _ fun i↦by positivity fun i↦by positivity
   _=_:= ?_
@@ -1810,7 +1813,7 @@ lemma Hq (aL a0:Finset G) (hε:0<ε) (Ak:ε≤1) (Cc:0<δ) (hp:Even p)
       #aX/ #aL ∧
      (4:ℝ)⁻¹ *(b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))^(2*p)/ #A^(2*p) ≤
       #a3/ #a0:=by
- obtain ⟨aX,I7,a3,I8,h,r9,sa⟩ :=
+ obtain ⟨aX,I7,a3,I8,h,r9,sa⟩:=
   N9 hp₂ (indicator ((s p ε aL a0 A)ᶜ) fun _↦(1:_))
    (by simpa only[Set.j0,coe_compl,Set.mem_compl_iff,mem_coe]) hB hA
  refine ⟨aX,I7,a3,I8, ?_,r9,sa⟩
@@ -1853,8 +1856,8 @@ lemma Hq (aL a0:Finset G) (hε:0<ε) (Ak:ε≤1) (Cc:0<δ) (hp:Even p)
     exact Qn (dM cC cC _)<| hp.pow_nonneg _
    ·exact subset_univ _
   _=(aJ 1 ((@mu (ℝ) _ _) aL))*(aJ 1 ((@mu (ℝ) _ _) a0))*((1-ε)^p*(b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))^p)
-    := ?_
-  _≤_ :=
+   := ?_
+  _≤_:=
    RQ (Qn (hp.pow_nonneg _)<| hp.pow_nonneg _)<|
     mul_le_one₀ rn d8 rn
   _≤_:=Qi ?_<| hp.pow_nonneg _
@@ -1864,7 +1867,7 @@ lemma Hq (aL a0:Finset G) (hε:0<ε) (Ak:ε≤1) (Cc:0<δ) (hp:Even p)
  calc
   (1-ε)^p≤exp (-ε)^p:=by gcongr; exact one_sub_le_exp_neg _
   _=exp (-(ε*p)):=by rw[←neg_mul,exp_mul,rpow_natCast]
-  _≤exp (-log (2/δ)) :=
+  _≤exp (-log (2/δ)):=
    (exp_monotone<| TO<| (TA<| by positivity).1 FW)
   _=δ/2:=by rw[exp_neg,exp_log,inv_div]; positivity
 end
@@ -1934,10 +1937,10 @@ lemma yV (p q:ℝ≥0∞) (_hr₀:r≠0) [PS:ENNReal.HolderTriple p q r] :
  have M4:MemLp (f*g) r μ:=MemLp.of_discrete
  have FX:MemLp f p μ:=MemLp.of_discrete
  have FY:MemLp g q μ:=MemLp.of_discrete
- have Od: ∀ᵐ x ∂μ, ‖f x*g x‖₊≤(1:NNReal)* ‖f x‖₊* ‖g x‖₊ :=
+ have Od: ∀ᵐ x ∂μ, ‖f x*g x‖₊≤(1:NNReal)* ‖f x‖₊* ‖g x‖₊:=
   .of_forall fun x↦by rw[QT]; exact nnnorm_mul_le _ _
  have key:eLpNorm (fun x↦f x*g x) r μ
-   ≤ ((1:NNReal):ℝ≥0∞)*eLpNorm f p μ*eLpNorm g q μ :=
+   ≤ ((1:NNReal):ℝ≥0∞)*eLpNorm f p μ*eLpNorm g q μ:=
   eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (p:=p) (q:=q) (r:=r)
    FX.aestronglyMeasurable FY.aestronglyMeasurable (·*·) 1 Od
  change lpNorm _ _ μ≤lpNorm _ _ μ*lpNorm _ _ μ
@@ -2047,7 +2050,7 @@ lemma se [Fintype G] (B:aj G):0∈B.carrier:=by
  rw[mem_carrier]
  intro γ oa
  simp
-lemma aE [Fintype G] (B:aj G):B.carrier.Nonempty :=
+lemma aE [Fintype G] (B:aj G):B.carrier.Nonempty:=
  ⟨0,B.se⟩
 lemma ec [Fintype G] {B:aj G} {x:G} :
   -x∈B.carrier↔x∈B.carrier:=by
@@ -2071,8 +2074,8 @@ lemma e8 [Fintype G] {B:aj G} {s t:NNReal} {x y:G}
  intro γ oa
  rw[map_add]
  calc
-  _ ≤ ‖γ x‖ + ‖γ y‖ :=norm_add_le _ _
-  _≤(s:ℝ)*(B.width γ:ℝ)+(t:ℝ)*(B.width γ:ℝ) :=
+  _ ≤ ‖γ x‖ + ‖γ y‖:=norm_add_le _ _
+  _≤(s:ℝ)*(B.width γ:ℝ)+(t:ℝ)*(B.width γ:ℝ):=
    Sr (hx γ oa) (hy γ oa)
   _=((s+t:NNReal):ℝ)*(B.width γ:ℝ):=by
    push_cast
@@ -2142,13 +2145,13 @@ private lemma sf (B:aj G) (e:G ≃+ H)
  intro x
  exact(oH B e x).symm
 noncomputable def eK (N:ℕ) (hN:Odd N):ZMod N ≃+ ZMod N:=by
-  let f:ZMod N→+ ZMod N :=
+  let f:ZMod N→+ ZMod N:=
     { toFun:=fun x↦x+x
       map_zero':=by simp
       map_add':=by
         intro x y
         abel }
-  have K5:IsUnit (2:ZMod N) :=
+  have K5:IsUnit (2:ZMod N):=
     (ZMod.isUnit_iff_coprime 2 N).2 (Nat.coprime_two_left.mpr hN)
   have Hs :=
     IsUnit.isUnit_iff_mulLeft_bijective.mp K5
@@ -2160,7 +2163,7 @@ noncomputable def eK (N:ℕ) (hN:Odd N):ZMod N ≃+ ZMod N:=by
   simp[eK]
 @[simp] lemma tZ (N:ℕ) [NeZero N] (hN:Odd N)
   (B:aj (ZMod N)) :
-  (B.map (eK N hN)).carrier.card=B.carrier.card :=
+  (B.map (eK N hN)).carrier.card=B.carrier.card:=
  kA B (eK N hN)
 end aj
 end ay
@@ -2183,13 +2186,13 @@ structure aY (G:Type*) [AddCommGroup G] [Fintype G]
  nonempty:set.Nonempty
  mw:set⊆(ba.ai outer).carrier
 namespace aY
-def e9 (s:aY G):Finset G :=
+def e9 (s:aY G):Finset G:=
  (s.ba.ai s.outer).carrier
-def density (s:aY G):ℝ :=
+def density (s:aY G):ℝ:=
  (s.set.card:ℝ)/s.e9.card
 def rank (s:aY G):ℕ:=s.ba.rank
 def card (s:aY G):ℕ:=s.e9.card
-lemma sg (s:aY G):s.e9.Nonempty :=
+lemma sg (s:aY G):s.e9.Nonempty:=
  (s.ba.ai s.outer).aE
 lemma dI (s:aY G):0<s.density:=
        Rn (by exact_mod_cast s.nonempty.card_pos)
@@ -2199,7 +2202,7 @@ lemma density_le_one (s:aY G):s.density≤1:=by
  exact_mod_cast Qu s.mw
 end aY
 def dk (q:ℝ) (aq:ℕ) (aU:ℝ)
-  (s t:aY G):Prop :=
+  (s t:aY G):Prop:=
  q*s.density≤t.density ∧
   t.rank≤ s.rank+aq ∧
   exp (-aU)*(s.card:ℝ)≤(t.card:ℝ)
@@ -2223,7 +2226,7 @@ lemma qZ {q:ℝ} {aq:ℕ} {aU:ℝ}
     _ =q^n*(q*s.density):=by
      rw[RB]
      ring
-    _≤q^n*t.density :=
+    _≤q^n*t.density:=
      iO pE.1 uP
     _≤u.density:=ih
 lemma card_bound {q:ℝ} {aq:ℕ} {aU:ℝ}
@@ -2233,7 +2236,7 @@ lemma card_bound {q:ℝ} {aq:ℕ} {aU:ℝ}
  induction h with
  | nil s=>simp
  | @cons n s t u pE x3 ih =>
-   have BD:0≤exp (-(n:ℝ)*aU) :=
+   have BD:0≤exp (-(n:ℝ)*aU):=
     (Q1 _).le
    calc
     _ =
@@ -2245,11 +2248,11 @@ lemma card_bound {q:ℝ} {aq:ℕ} {aU:ℝ}
       ring,
       R7]
      ring
-    _≤exp (-(n:ℝ)*aU)*(t.card:ℝ) :=
+    _≤exp (-(n:ℝ)*aU)*(t.card:ℝ):=
      iO pE.2.2 BD
     _≤(u.card:ℝ):=ih
 end eu
-def nK (L:ℕ) (density:ℝ):Prop :=
+def nK (L:ℕ) (density:ℝ):Prop:=
  1/(2:ℝ)^L≤density
 end
 end ay.br
@@ -2260,17 +2263,17 @@ open scoped BigOperators NNReal
 namespace ay
 section Moments
 variable {X:Type*} [Fintype X] [DecidableEq X]
-def iP (ν f:X→ℝ) (k:ℕ):ℝ :=
+def iP (ν f:X→ℝ) (k:ℕ):ℝ:=
  ∑ x:X,ν x*f x^k
-def aK (ν f:X→ℝ) (k:ℕ):ℝ :=
+def aK (ν f:X→ℝ) (k:ℕ):ℝ:=
  ∑ x:X,ν x* |f x| ^k
 omit [DecidableEq X] in
 lemma dx {ν f:X→ℝ} (f9: ∀ x,0≤ν x) (k:ℕ) :
   0≤aK ν f k:=
        sum_nonneg fun x _↦Qn (f9 x) (QH (Q8 _) _)
-noncomputable def cP (ε:ℝ):ℕ :=
+noncomputable def cP (ε:ℝ):ℕ:=
  Nat.ceil (60/ε^2)
-noncomputable def dJ (ε:ℝ) (p:ℕ):ℕ :=
+noncomputable def dJ (ε:ℝ) (p:ℕ):ℕ:=
  2*p*cP ε
 lemma ix {ε:ℝ} (hε:0<ε) :
   0<cP ε:=by
@@ -2319,7 +2322,7 @@ lemma mV
     rw[←QC (FZ.pow_nonneg (f i)),abs_pow,
      R0 xY]
    _≤ iP ν f p +
-     ∑ i:X,ν i*((f^(p-1)) i* |f i|) :=
+     ∑ i:X,ν i*((f^(p-1)) i* |f i|):=
     le_add_of_nonneg_left (Ao p)
    _= ∑ i:X,ν i*((f^(p-1)) i*(f i+ |f i|)):=by
     simp[iP,Tc,sum_add_distrib,R0 xY]
@@ -2352,18 +2355,18 @@ lemma mV
     simp[QL]
     ring
    _≤(4:ℝ)⁻¹ *ε^p* ∑ i:X,ν i:=by
-    have hpow:(3/4:ℝ)^p≤(4:ℝ)⁻¹ :=by
+    have hpow:(3/4:ℝ)^p≤(4:ℝ)⁻¹:=by
      calc
       (3/4:ℝ)^p≤(3/4:ℝ)^5:=by
        exact SJ (by norm_num) (by norm_num) hp
-      _≤(4:ℝ)⁻¹ :=by norm_num
+      _≤(4:ℝ)⁻¹:=by norm_num
     calc
      (3/4)^p*ε^p* ∑ i∈P \ T,ν i ≤
-       (4:ℝ)⁻¹ *ε^p* ∑ i∈P \ T,ν i :=
+       (4:ℝ)⁻¹ *ε^p* ∑ i∈P \ T,ν i:=
       Qi
        (Qi hpow (QH qu.le p))
        (sum_nonneg fun i _↦f9 i)
-     _≤(4:ℝ)⁻¹ *ε^p* ∑ i:X,ν i :=
+     _≤(4:ℝ)⁻¹ *ε^p* ∑ i:X,ν i:=
       iO
        (sum_le_univ_sum_of_nonneg fun i↦f9 i)
        (Qn (by norm_num) (QH qu.le p))
@@ -2378,7 +2381,7 @@ lemma mV
    _= ∑ i∈T,ν i*(f^p) i:=by
     rw[sum_sdiff_eq_sub Oe]
     ring
- have G6:0≤ ∑ i∈T,ν i*(f^p) i :=
+ have G6:0≤ ∑ i∈T,ν i*(f^p) i:=
   (Qn (by norm_num) (QH qu.le p)).trans Aq
  have Of :
    (∑ i∈T,ν i*(f^p) i)^2 ≤
@@ -2397,7 +2400,7 @@ lemma mV
    ((4:ℝ)⁻¹ *ε^p)^2 ≤
     (∑ i∈T,ν i)*aK ν f (2*p):=by
   calc
-   _≤(∑ i∈T,ν i*(f^p) i)^2 :=
+   _≤(∑ i∈T,ν i*(f^p) i)^2:=
     Qp (Qn (by norm_num) (QH qu.le p)) Aq 2
    _≤(∑ i∈T,ν i)* ∑ i∈T,ν i*(f^(2*p)) i:= Of
    _≤(∑ i∈T,ν i)*aK ν f (2*p):=by
@@ -2438,10 +2441,10 @@ lemma mV
         |f i| ^q≤(|f i+1| +1)^q:=by
          apply Qp (Q8 _) _ q
          calc
-          |f i| = |(f i+1)-1| :=by ring_nf
-          _≤ |f i+1| + |(1:ℝ)| :=abs_sub _ _
+          |f i| = |(f i+1)-1|:=by ring_nf
+          _≤ |f i+1| + |(1:ℝ)|:=abs_sub _ _
           _= |f i+1| +1:=by norm_num
-        _≤(2:ℝ)^(q-1)*(|f i+1| ^q+1^q) :=
+        _≤(2:ℝ)^(q-1)*(|f i+1| ^q+1^q):=
          oI (Q8 _) (by norm_num) hq
       _=(2:ℝ)^(q-1) *
         (∑ x:X,ν x* |(f+1) x| ^q+1):=by
@@ -2479,7 +2482,7 @@ lemma mV
     convert Og using 1; simp[q]; omega
    have M7 :
      ((4:ℝ)⁻¹ *ε^p)^2 ≤
-      (∑ i∈T,ν i)*(2:ℝ)^(4*p) :=
+      (∑ i∈T,ν i)*(2:ℝ)^(4*p):=
     I9.trans (iO M6 (sum_nonneg fun i _↦f9 i))
    have si:(16:ℝ)*(2:ℝ)^(4*p)≤(8:ℝ)^(2*p):=by
     have Oh:(16:ℝ)≤4^p:=by
@@ -2489,7 +2492,7 @@ lemma mV
     rw[show(2:ℝ)^(4*p)=16^p by rw[QU]; norm_num,
      show(8:ℝ)^(2*p)=64^p by rw[QU]; norm_num]
     calc
-     (16:ℝ)*16^p≤4^p*16^p :=
+     (16:ℝ)*16^p≤4^p*16^p:=
       Qi Oh (QH (by norm_num) p)
      _=64^p:=by rw[←QL]; norm_num
    rw[TY]
@@ -2501,7 +2504,7 @@ lemma mV
      ring
     _≤16*((∑ i∈T,ν i)*(2:ℝ)^(4*p)):=pO
     _=(∑ i∈T,ν i)*(16*(2:ℝ)^(4*p)):=by ring
-    _≤(∑ i∈T,ν i)*(8:ℝ)^(2*p) :=
+    _≤(∑ i∈T,ν i)*(8:ℝ)^(2*p):=
      iO si (sum_nonneg fun i _↦f9 i)
   let m:ℕ:=cP ε
   have G7:0< m:=ix qu
@@ -2519,7 +2522,7 @@ lemma mV
      field_simp at this ⊢
      nlinarith[SY qu]
     _≤(1+ε/6)^m:=UM (by linarith) m
-    _≤((1+3*ε/4)/(1+ε/2))^m :=
+    _≤((1+3*ε/4)/(1+ε/2))^m:=
      Qp (by positivity) eO m
   have CM :
     (1+ε/2)^m≤(ε/8)*(1+3*ε/4)^m:=by
@@ -2529,7 +2532,7 @@ lemma mV
    calc
     (1+ε/2)^m =
       (ε/8)*((8/ε)*(1+ε/2)^m):=by field_simp
-    _≤(ε/8)*(1+3*ε/4)^m :=
+    _≤(ε/8)*(1+3*ε/4)^m:=
      iO Jb (by positivity)
   have Ar :
     (1+ε/2)^(2*p*m) ≤
@@ -2537,7 +2540,7 @@ lemma mV
    calc
     (1+ε/2)^(2*p*m)=((1+ε/2)^m)^(2*p):=by
      rw[←QU,R8 m (2*p)]
-    _≤((ε/8)*(1+3*ε/4)^m)^(2*p) :=
+    _≤((ε/8)*(1+3*ε/4)^m)^(2*p):=
      Qp (by positivity) CM (2*p)
     _=(ε/8)^(2*p)*(1+3*ε/4)^(2*p*m):=by
      rw[QL, ←QU,R8 m (2*p)]
@@ -2548,7 +2551,7 @@ lemma mV
   ·calc
     (1+ε/2)^(2*p*m) ≤
       (ε/8)^(2*p)*(1+3*ε/4)^(2*p*m):=Ar
-    _≤(∑ i∈T,ν i)*(1+3*ε/4)^(2*p*m) :=
+    _≤(∑ i∈T,ν i)*(1+3*ε/4)^(2*p*m):=
      Qi Ja (QH (by positivity) _)
     _= ∑ i∈T,ν i*(1+3*ε/4)^(2*p*m):=by
      rw[←sum_mul]
@@ -2578,7 +2581,7 @@ variable {G:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
 omit [DiscreteMeasurableSpace G] [MeasurableSpace G] in
 lemma rC {ν:G→ℝ≥0} {f:G→ℝ} {g h:G→ℂ}
   (hf:(al g g)=(↑) ∘ f) (f9:(al h h)=(↑) ∘ ν) (k:ℕ) :
-  (0:ℝ)≤⟪(↑) ∘ ν,f^k⟫_[ℝ] :=
+  (0:ℝ)≤⟪(↑) ∘ ν,f^k⟫_[ℝ]:=
  xm hf f9 k
 end vy
 end ay
@@ -2592,7 +2595,7 @@ variable {X:Type*} [Fintype X] [DecidableEq X]
 structure cw (ν:X→ℝ):Prop where
  nonneg: ∀ x,0≤ν x
  sum_eq_one: ∑ x,ν x=1
-noncomputable def aM (ν f:X→ℝ) (p:ℕ):ℝ :=
+noncomputable def aM (ν f:X→ℝ) (p:ℕ):ℝ:=
  if p=0 then 0 else
   (aK ν f p)^(1/(p:ℝ))
 omit [DecidableEq X] in
@@ -2639,9 +2642,9 @@ lemma gG
  have M8:(p:ℝ)≤q:=by exact_mod_cast hpq
  have eO:(1:ℝ)≤(q:ℝ)/(p:ℝ):=by
   exact(Qs Ec).2 (by simpa using M8)
- have As:0≤aK ν f p :=
+ have As:0≤aK ν f p:=
   dx f9.nonneg p
- have M9:0≤aK ν f q :=
+ have M9:0≤aK ν f q:=
   dx f9.nonneg q
  have Hv :
    (aK ν f p)^((q:ℝ)/(p:ℝ)) ≤
@@ -2653,7 +2656,7 @@ lemma gG
   simpa only[aK,mem_univ,xo hp] using h
  rw[dG _ _ hp,dG _ _ hq]
  have kB :
-   0≤(aK ν f p)^((q:ℝ)/(p:ℝ)) :=
+   0≤(aK ν f p)^((q:ℝ)/(p:ℝ)):=
   Tn As _
  have wJ:=Sf kB Hv
   (RS Us Jd.le)
@@ -2677,14 +2680,14 @@ lemma lv
  have K6:(1/(p:ℝ))≤1:=by
   rw[Q9 Ec]
   exact_mod_cast hp
- have Ed:0≤aK μ f p :=
+ have Ed:0≤aK μ f p:=
   dx Je.nonneg p
- have zj:0≤aK ν g p :=
+ have zj:0≤aK ν g p:=
   dx f9.nonneg p
  rw[dG _ _ hp,dG _ _ hp]
  calc
   (aK μ f p)^(1/(p:ℝ)) ≤
-    (2*aK ν g p)^(1/(p:ℝ)) :=
+    (2*aK ν g p)^(1/(p:ℝ)):=
    Sf Ed yW ha
   _=(2:ℝ)^(1/(p:ℝ)) *
     (aK ν g p)^(1/(p:ℝ)):=by
@@ -2699,7 +2702,7 @@ lemma t3 {p:ℕ} (hp:0<p) :
   p≤bS p:=by
  simp only[bS]
  omega
-def cF (p:ℕ):ℕ :=
+def cF (p:ℕ):ℕ:=
  2*bS p+3
 lemma pP (p:ℕ) :
   Odd (cF p):=by
@@ -2721,7 +2724,7 @@ lemma js
  apply gG f9
  ·exact QP (by norm_num) hp
  ·exact je p
-noncomputable def cz (ε:ℝ) (p:ℕ):ℕ :=
+noncomputable def cz (ε:ℝ) (p:ℕ):ℕ:=
  dJ (ε/2) (cF p)
 lemma t4 (ε:ℝ) (p:ℕ) :
   Even (cz ε p):=
@@ -2758,7 +2761,7 @@ lemma pQ
   ∃ r:ℕ,0<r∧Even r∧r≤dJ η p ∧
    (1+η/2)*bo≤aM ν fB r:=by
  classical
- obtain ⟨r,hr,At,yX,tv⟩ :=
+ obtain ⟨r,hr,At,yX,tv⟩:=
   mV f9.nonneg f9.sum_eq_one Ao
    Jf Jg hp CL iU
  refine ⟨r,hr,At,yX, ?_⟩
@@ -2807,7 +2810,7 @@ lemma nP
  have K7:ε*bo<aM μ balanced p:=QV hbound
  have xp :
    aM μ balanced p ≤
-    aM μ balanced (bS p) :=
+    aM μ balanced (bS p):=
   gG Je hp (t3 hp)
  have CO :
    ε*bo/2<aM ν gH (bS p):=by
@@ -2816,7 +2819,7 @@ lemma nP
  obtain ⟨r,hr,Jh,tv⟩:=CN CO
  have xq :
    aM ν fB r ≤
-    aM ν fB (cz ε p) :=
+    aM ν fB (cz ε p):=
   gG f9 hr Jh
  exact(Rd (tv.trans xq)) qv
 end an
@@ -2827,7 +2830,7 @@ open Finset Function
 namespace ay
 section Av
 variable {α:Type*} [AddCommMonoid α] [DecidableEq α]
-def dL (A:Finset α):ℕ :=
+def dL (A:Finset α):ℕ:=
  #(((A ×ˢ A) ×ˢ A).filter fun x↦x.1.1+x.2=x.1.2+x.1.2)
 variable [IsCancelAdd α]
 lemma uR {A:Finset α} (hA:ThreeAPFree (A:Set α)) :
@@ -2873,7 +2876,7 @@ lemma gA (N:ℕ) :
  have K9:b<aD N:=by
   change b<2*N+1
   omega
- have yY :=
+ have yY:=
   (TB a b (aD N)).mp hab
  rwa[Sl K8,Sl K9] at yY
 lemma iV {N a b c d:ℕ}
@@ -2892,13 +2895,13 @@ lemma iV {N a b c d:ℕ}
   have Jj:b+d<aD N:=by
    change b+d<2*N+1
    omega
-  have yY :=
+  have yY:=
    (TB (a+c) (b+d) (aD N)).mp hcast
   rwa[Sl Ji,Sl Jj] at yY
  ·intro h
   simpa only[T3] using
    QA (fun n:ℕ↦(n:ZMod (aD N))) h
-def cZ (N:ℕ) (A:Finset ℕ):Finset (ZMod (aD N)) :=
+def cZ (N:ℕ) (A:Finset ℕ):Finset (ZMod (aD N)):=
  A.image (cn N)
 @[simp] lemma fi {N:ℕ} {A:Finset ℕ} {x:ZMod (aD N)} :
   x∈cZ N A↔ ∃ a∈A,cn N a=x:=by
@@ -2914,10 +2917,10 @@ lemma q1 {N:ℕ} {A:Finset ℕ}
  let f:((ℕ × ℕ) × ℕ)→((ZMod (aD N) × ZMod (aD N)) ×
    ZMod (aD N)):=fun x ↦
   ((cn N x.1.1,cn N x.1.2),cn N x.2)
- let T:Finset ((ℕ × ℕ) × ℕ) :=
+ let T:Finset ((ℕ × ℕ) × ℕ):=
   ((A ×ˢ A) ×ˢ A).filter fun x↦x.1.1+x.2=x.1.2+x.1.2
  let U:Finset ((ZMod (aD N) × ZMod (aD N)) ×
-   ZMod (aD N)) :=
+   ZMod (aD N)):=
   (((cZ N A ×ˢ cZ N A) ×ˢ cZ N A).filter fun x ↦
    x.1.1+x.2=x.1.2+x.1.2)
  have Ol:U=T.image f:=by
@@ -2934,7 +2937,7 @@ lemma q1 {N:ℕ} {A:Finset ℕ}
    obtain ⟨b,hb,rfl⟩:=fi.mp hy
    obtain ⟨c,hc,rfl⟩:=fi.mp hz
    refine mem_image.mpr ⟨((a,b),c), ?_,rfl⟩
-   have pK:a+c=b+b :=
+   have pK:a+c=b+b:=
     (iV (hA a ha) (hA b hb) (hA c hc) (hA b hb)).1 uS
    simp[T,ha,hb,hc,pK]
   ·intro F1
@@ -2942,14 +2945,14 @@ lemma q1 {N:ℕ} {A:Finset ℕ}
    have CQ:a∈A∧b∈A∧c∈A∧a+c=b+b:=by
     simpa[T,Tm] using xr
    rcases CQ with ⟨ha,hb,hc,pK⟩
-   have hx:cn N a∈cZ N A :=
+   have hx:cn N a∈cZ N A:=
     fi.mpr ⟨a,ha,rfl⟩
-   have hy:cn N b∈cZ N A :=
+   have hy:cn N b∈cZ N A:=
     fi.mpr ⟨b,hb,rfl⟩
-   have hz:cn N c∈cZ N A :=
+   have hz:cn N c∈cZ N A:=
     fi.mpr ⟨c,hc,rfl⟩
    have uS:cn N a+cn N c =
-     cn N b+cn N b :=
+     cn N b+cn N b:=
     (iV (hA a ha) (hA b hb) (hA c hc) (hA b hb)).2 pK
    rw[←Hx]
    simp[U,f,hx,hy,hz,uS]
@@ -2980,17 +2983,17 @@ namespace ay
 noncomputable section
 section BE
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def af (A:Finset G) (x:G):ℝ :=
+def af (A:Finset G) (x:G):ℝ:=
  if x∈A then (#A:ℝ)⁻¹ else 0
-def ao (f g:G→ℝ) (x:G):ℝ :=
+def ao (f g:G→ℝ) (x:G):ℝ:=
  ∑ y:G,f y*g (x-y)
-def aZ (f g:G→ℝ) (x:G):ℝ :=
+def aZ (f g:G→ℝ) (x:G):ℝ:=
  ∑ y:G,f y*g (y-x)
-def qj (f g:G→ℝ):ℝ :=
+def qj (f g:G→ℝ):ℝ:=
  ∑ x:G,f x*g x
 omit [AddCommGroup G] [Fintype G] in
 @[simp] lemma dj {A:Finset G} {x:G} (hx:x∈A) :
-  af A x=(#A:ℝ)⁻¹ :=by
+  af A x=(#A:ℝ)⁻¹:=by
  simp[af,hx]
 omit [AddCommGroup G] [Fintype G] in
 @[simp] lemma dO {A:Finset G} {x:G} (hx:x∉A) :
@@ -3038,7 +3041,7 @@ lemma gB {f g:G→ℝ}
        sum_nonneg fun x _↦Qn (hf x) (hg (x-z))
 lemma kC (A B:Finset G) (x:G) :
   ao (af A) (af B) x =
-   (#(A.filter fun y↦x-y∈B):ℝ)*(#A:ℝ)⁻¹ *(#B:ℝ)⁻¹ :=by
+   (#(A.filter fun y↦x-y∈B):ℝ)*(#A:ℝ)⁻¹ *(#B:ℝ)⁻¹:=by
  have eI:(univ.filter fun y:G↦x-y∈B)∩A =
    A.filter fun y↦x-y∈B:=by
   ext y
@@ -3077,7 +3080,7 @@ lemma lT (A B:Finset G) (x:G) :
   simp[Ef]
 lemma iy (A B:Finset G) (x:G) :
   ao (af A) (af B) x =
-   (A.addConvolution B x:ℝ)*(#A:ℝ)⁻¹ *(#B:ℝ)⁻¹ :=by
+   (A.addConvolution B x:ℝ)*(#A:ℝ)⁻¹ *(#B:ℝ)⁻¹:=by
  rw[kC,lT]
 end BE
 section Algebra
@@ -3113,7 +3116,7 @@ lemma ho (f g:G→ℝ) :
 end Algebra
 section CR
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def df (A C:Finset G):ℕ :=
+def df (A C:Finset G):ℕ:=
  #(((A ×ˢ A) ×ˢ C).filter fun x↦x.1.1+x.1.2=x.2+x.2)
 omit [Fintype G] in
 lemma kZ (A C:Finset G) :
@@ -3132,14 +3135,14 @@ lemma jK {A C:Finset G}
   (eU:Injective (fun x:G↦x+x)) :
   qj (ao (af A) (af A))
     (af (C.image fun x↦x+x)) =
-   (df A C:ℝ)*(#A:ℝ)⁻¹ ^2*(#C:ℝ)⁻¹ :=by
+   (df A C:ℝ)*(#A:ℝ)⁻¹ ^2*(#C:ℝ)⁻¹:=by
  let D := C.image fun x↦x+x
  have Jk: #D= #C:=by
   dsimp[D]
   exact card_image_of_injective _ eU
  have vS (F:G→ℝ) :
    (∑ z:G,F z*af D z) =
-    ∑ z∈D,F z*(#D:ℝ)⁻¹ :=by
+    ∑ z∈D,F z*(#D:ℝ)⁻¹:=by
   change(∑ z:G,F z*(if z∈D then (#D:ℝ)⁻¹ else 0))=_
   simp only[Td,mul_zero]
   rw[←QE]
@@ -3215,17 +3218,17 @@ open scoped BigOperators NNReal symmDiff
 namespace ay
 namespace aj
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def vT (B:aj G) (a8 eta:ℝ≥0):Prop :=
+def vT (B:aj G) (a8 eta:ℝ≥0):Prop:=
  0<eta ∧
   ∀ aF:ℝ≥0,aF≤eta →
    (B.ai (a8-aF)).carrier=(B.ai a8).carrier ∧
    (B.ai (a8+aF)).carrier=(B.ai a8).carrier
-def pG (B:aj G) (a8 eta:ℝ≥0):Prop :=
+def pG (B:aj G) (a8 eta:ℝ≥0):Prop:=
  0<eta∧eta≤a8 ∧
   (B.ai (a8+eta)).carrier.card ≤
    2*(B.ai (a8-eta)).carrier.card
-def a1 (B:aj G):Prop :=
- let d := max B.rank 1
+def a1 (B:aj G):Prop:=
+ let d:ℕ:=max B.rank 1
  ∀ aF:ℝ≥0,
   aF≤1/(100*(d:ℝ≥0)) →
    (1-100*(d:ℝ)*(aF:ℝ))*(B.carrier.card:ℝ) ≤
@@ -3245,7 +3248,7 @@ lemma sj (B:aj G) (a8:ℝ≥0) :
        (1+100*(d:ℝ)*(aF:ℝ)) *
         ((B.ai a8).carrier.card:ℝ):=by
  simp[a1,Qx]
-noncomputable def fp (A:Finset G) (t:G):Finset G :=
+noncomputable def fp (A:Finset G) (t:G):Finset G:=
  A.map (Equiv.addRight t).toEmbedding
 omit [DecidableEq G] [Fintype G] in
 @[simp] lemma lx {A:Finset G} {t x:G} :
@@ -3286,16 +3289,16 @@ lemma kD
     (B.ai (a8-eta)).carrier.card:=by
  have sm :
    (B.ai (a8-eta)).carrier ⊆
-    (B.ai (a8+eta)).carrier :=
+    (B.ai (a8+eta)).carrier:=
   b5 ((T4).trans (Ss (by positivity)))
  calc
   ((fp (B.ai a8).carrier t) ∆
     (B.ai a8).carrier).card ≤
     ((B.ai (a8+eta)).carrier \
-     (B.ai (a8-eta)).carrier).card :=
+     (B.ai (a8-eta)).carrier).card:=
    Qu (k0 fC ht)
   _=(B.ai (a8+eta)).carrier.card -
-    (B.ai (a8-eta)).carrier.card :=
+    (B.ai (a8-eta)).carrier.card:=
    Finset.card_sdiff_of_subset sm
 lemma gY
   (A:Finset G) (t:G) :
@@ -3340,7 +3343,7 @@ lemma cN
   rw[Q9]
   ·exact_mod_cast(show 1≤100*d by omega)
   ·positivity
- have Eg :=
+ have Eg:=
   jf
    (B:=B) (a8:=(1:ℝ≥0)) (eta:=aF) oK ht
  simp only[oG] at Eg
@@ -3348,7 +3351,7 @@ lemma cN
  have jt:=dF aF (by simpa[d] using Ce)
  have sm :
    (B.ai (1-aF)).carrier.card ≤
-    (B.ai (1+aF)).carrier.card :=
+    (B.ai (1+aF)).carrier.card:=
   Qu
    (b5
     (tsub_le_self.trans (Ss (show 0≤aF by exact bot_le))))
@@ -3381,7 +3384,7 @@ lemma g7
    |ao (af B.carrier) ν x -
      (∑ t:G,ν t)*af B.carrier x| ≤
     ∑ t:G,ν t *
-     |af B.carrier (x-t)-af B.carrier x| :=by
+     |af B.carrier (x-t)-af B.carrier x|:=by
   rw[fG]
   simp only[ao]
   rw[Qt, ←QJ]
@@ -3390,10 +3393,10 @@ lemma g7
    _
                                           ≤
      ∑ t:G, |ν t *
-      (af B.carrier (x-t)-af B.carrier x)| :=
+      (af B.carrier (x-t)-af B.carrier x)|:=
     abs_sum_le_sum_abs _ _
    _= ∑ t:G,ν t *
-     |af B.carrier (x-t)-af B.carrier x| :=by
+     |af B.carrier (x-t)-af B.carrier x|:=by
     apply Io rfl
     intro t _
     rw[SU,QC (ks t)]
@@ -3402,10 +3405,10 @@ lemma g7
 
                                  ≤
     ∑ x:G, ∑ t:G,ν t *
-     |af B.carrier (x-t)-af B.carrier x| :=
-         QI fun x _↦gX x
+     |af B.carrier (x-t)-af B.carrier x|:=by
+   exact QI fun x _↦gX x
   _= ∑ t:G,ν t* ∑ x:G,
-     |af B.carrier (x-t)-af B.carrier x| :=by
+     |af B.carrier (x-t)-af B.carrier x|:=by
    rw[QD]
    apply Io rfl
    intro t _
@@ -3446,12 +3449,12 @@ lemma f4
   exact_mod_cast(B.ai (a8+eta)).aE.card_pos
  have x7 (hx:x∈K) :
    ao (af my) ν x =
-    (my.card:ℝ)⁻¹ :=by
+    (my.card:ℝ)⁻¹:=by
   rw[fG]
   simp only[ao]
   calc
    _ =
-     ∑ t:G,ν t*(my.card:ℝ)⁻¹ :=by
+     ∑ t:G,ν t*(my.card:ℝ)⁻¹:=by
     apply Io rfl
     intro t _
     by_cases ht:ν t=0
@@ -3459,9 +3462,9 @@ lemma f4
     ·have Aw :=
       aj.j2 hx (pR t ht)
      rw[dj Aw]
-   _=(∑ t:G,ν t)*(my.card:ℝ)⁻¹ :=by
+   _=(∑ t:G,ν t)*(my.card:ℝ)⁻¹:=by
     rw[Qt]
-   _=(my.card:ℝ)⁻¹ :=by rw[ob,QT]
+   _=(my.card:ℝ)⁻¹:=by rw[ob,QT]
  by_cases hx:x∈K
  ·rw[show(B.ai a8).carrier=K by rfl,
    dj hx,x7 hx]
@@ -3471,7 +3474,7 @@ lemma f4
     rw[Sy x6 Eh]
     simpa only[QT] using(show(my.card:ℝ)≤2*K.card by
      exact_mod_cast ch)
-   _=2*(my.card:ℝ)⁻¹ :=by rw[Qw]
+   _=2*(my.card:ℝ)⁻¹:=by rw[Qw]
  ·rw[show(B.ai a8).carrier=K by rfl,
    dO hx]
   exact Qn (by norm_num)
@@ -3520,14 +3523,14 @@ lemma gC
  simpa only[aj.oG] using
   f4
    Hy ν ks ob pR x
-def bs (A:Finset G) (x:G):ℝ :=
+def bs (A:Finset G) (x:G):ℝ:=
  if x∈A then 1 else 0
 omit [AddCommGroup G] [Fintype G] in
 @[simp] lemma rD {A:Finset G} {x:G} (hx:x∈A) :
   bs A x=1:=by simp[bs,hx]
-def cp (A K:Finset G):ℝ :=
+def cp (A K:Finset G):ℝ:=
  (A.card:ℝ)/K.card
-def a9 (A C:Finset G) (x:G):ℝ :=
+def a9 (A C:Finset G) (x:G):ℝ:=
  ao (bs A) (af C) x
 omit [AddCommGroup G] in
 lemma jV
@@ -3543,7 +3546,7 @@ lemma jV
  rw[←hsum]
  calc
   ∑ x∈A,bs A x*af K x =
-    ∑ _x∈A,(K.card:ℝ)⁻¹ :=by
+    ∑ _x∈A,(K.card:ℝ)⁻¹:=by
    apply Io rfl
    intro x hx
    rw[rD hx,
@@ -3601,10 +3604,10 @@ lemma dP
                       ≤
     ∑ y:G, |bs A y *
      (ao (af B.carrier) ν y -
-      af B.carrier y)| :=abs_sum_le_sum_abs _ _
+      af B.carrier y)|:=abs_sum_le_sum_abs _ _
   _≤ ∑ y:G,
     |ao (af B.carrier) ν y -
-     af B.carrier y| :=by
+     af B.carrier y|:=by
    apply QI
    intro y _
    by_cases hy:y∈A<;>simp[bs,hy]
@@ -3727,12 +3730,12 @@ open scoped BigOperators ComplexConjugate
 namespace ay
 namespace c5
 variable {G:Type*} [Fintype G] [AddCommGroup G]
-noncomputable def c6 (A:Finset G) (psi:AddChar G ℂ):ℂ :=
+noncomputable def c6 (A:Finset G) (psi:AddChar G ℂ):ℂ:=
  ∑ x∈A,psi x
-noncomputable def cj (A:Finset G) (eta:ℝ):Finset (AddChar G ℂ) :=
+noncomputable def cj (A:Finset G) (eta:ℝ):Finset (AddChar G ℂ):=
  Finset.univ.filter fun psi↦eta*A.card≤ ‖c6 A psi‖
 @[simp] lemma gm {A:Finset G} {eta:ℝ} {psi:AddChar G ℂ} :
-  psi∈cj A eta↔eta*A.card≤ ‖c6 A psi‖ :=by
+  psi∈cj A eta↔eta*A.card≤ ‖c6 A psi‖:=by
  simp[cj]
 end c5
 end ay
@@ -3784,19 +3787,19 @@ lemma jL
    intro x hx
    rw[j4,ao] at hx
    obtain ⟨y, -,hy⟩:=Finset.exists_ne_zero_of_sum_ne_zero hx
-   have Lh:dd (af (B.ai σ).carrier) n y≠0 :=
+   have Lh:dd (af (B.ai σ).carrier) n y≠0:=
     (mul_ne_zero_iff.mp hy).1
-   have HB:af (B.ai σ).carrier (x-y)≠0 :=
+   have HB:af (B.ai σ).carrier (x-y)≠0:=
     (mul_ne_zero_iff.mp hy).2
    have Jq:=Az y Lh
-   have F3:x-y∈(B.ai σ).carrier :=
+   have F3:x-y∈(B.ai σ).carrier:=
     (d6
      (B.ai σ).aE (x-y)).mp HB
    have xt:=aj.e8 Jq F3
    have Li:y+(x-y)=x:=by simp
    rw[Li] at xt
    simpa[T3,Nat.cast_one,US] using xt
-def cG (w:G→ℝ) (ψ:AddChar G ℂ):ℂ :=
+def cG (w:G→ℝ) (ψ:AddChar G ℂ):ℂ:=
  ∑ x:G,(w x:ℂ)*ψ x
 lemma jU (A:Finset G) (ψ:AddChar G ℂ) :
   cG (af A) ψ =
@@ -3826,11 +3829,11 @@ lemma fy
   exact Jr (c5.gm.mpr h)
  calc
   _ =
-    (C.carrier.card:ℝ)⁻¹ * ‖c5.c6 C.carrier ψ‖ :=by
+    (C.carrier.card:ℝ)⁻¹ * ‖c5.c6 C.carrier ψ‖:=by
    rw[jU,QO]
    simp[Up]
   _<(C.carrier.card:ℝ)⁻¹ *
-    ((1/2:ℝ)*C.carrier.card) :=
+    ((1/2:ℝ)*C.carrier.card):=
    T6 El (inv_pos.mpr ch)
   _=1/2:=by field_simp
 omit [DecidableEq G] in
@@ -3844,7 +3847,7 @@ lemma jb (f g:G→ℝ) (ψ:AddChar G ℂ) :
    apply Io rfl
    intro x hx
    rw[Qt]
-  _= ∑ y:G, ∑ x:G,(f y:ℂ)*(g (x-y):ℂ)*ψ x :=
+  _= ∑ y:G, ∑ x:G,(f y:ℂ)*(g (x-y):ℂ)*ψ x:=
    QD
   _ =
     ∑ y:G,((f y:ℂ)*ψ y) *
@@ -3884,12 +3887,12 @@ lemma t5 {w:G→ℝ} (hw: ∀ x,0≤w x)
  unfold cG
  calc
   _ ≤
-    ∑ x:G, ‖(w x:ℂ)*ψ x‖ :=Rq _ _
+    ∑ x:G, ‖(w x:ℂ)*ψ x‖:=Rq _ _
   _= ∑ x:G,w x:=by
    apply Io rfl
    intro x hx
    simp[hw x]
-def ed (B:aj G) (σ:ℝ≥0) (n:ℕ):G→ℝ :=
+def ed (B:aj G) (σ:ℝ≥0) (n:ℕ):G→ℝ:=
  ao
   (af (B.ai (1+(n:ℝ≥0)*σ)).carrier)
   (dd (af (B.ai σ).carrier) n)
@@ -3990,7 +3993,7 @@ namespace ay
 noncomputable section
 namespace aj
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def cx (z:AddCircle (1:ℝ)):ℝ :=
+def cx (z:AddCircle (1:ℝ)):ℝ:=
  (QuotientAddGroup.equivIcoMod (p:=(1:ℝ)) (by norm_num) (-1/2) z).1
 lemma k1 (z:AddCircle (1:ℝ)) :
   cx z∈Set.Ico (-1/2:ℝ) (1/2):=by
@@ -4012,14 +4015,14 @@ lemma t6 (z:AddCircle (1:ℝ)): |cx z| ≤1/2:=by
  rw[Set.mem_Ico] at hz
  rw[abs_le]
  constructor<;>linarith
-lemma hH (z:AddCircle (1:ℝ)): ‖z‖ = |cx z| :=by
+lemma hH (z:AddCircle (1:ℝ)): ‖z‖ = |cx z|:=by
  calc
-  _ = ‖((cx z:ℝ):AddCircle (1:ℝ))‖ :=by rw[zO]
-  _= |cx z| :=
+  ‖z‖ = ‖((cx z:ℝ):AddCircle (1:ℝ))‖:=by rw[zO]
+  _= |cx z|:=
    (Ts (1:ℝ) (by norm_num)).2
     (by simpa using t6 z)
 lemma gu (z w:AddCircle (1:ℝ)) :
-  ‖z-w‖ ≤ |cx z-cx w| :=by
+  ‖z-w‖ ≤ |cx z-cx w|:=by
  have tw :
    (((cx z-cx w:ℝ):ℝ):AddCircle (1:ℝ))=z-w:=by
   simp
@@ -4029,7 +4032,7 @@ lemma gu (z w:AddCircle (1:ℝ)) :
    (S:=AddSubgroup.zmultiples (1:ℝ)) :
     ‖((cx z-cx w:ℝ):AddCircle (1:ℝ))‖ ≤
      ‖cx z-cx w‖)
-def uT (w r:ℝ):Fin 4 :=
+def uT (w r:ℝ):Fin 4:=
  if r< -(w/2) then 0
  else if r<0 then 1
  else if r<w/2 then 2
@@ -4044,7 +4047,7 @@ lemma oN {w r s:ℝ}
  all_goals try { omega }
  all_goals constructor<;>linarith
 def gr (B:aj G) (x:↥(B.ai 1).carrier) :
-  B.eX→Fin 4 :=
+  B.eX→Fin 4:=
  fun γ↦uT (B.width γ.1:ℝ) (cx (γ.1 x.1))
 omit [DecidableEq G] in
 private lemma nQ (B:aj G)
@@ -4063,9 +4066,9 @@ private lemma nQ (B:aj G)
   rwa[←hH]
  have vU:=Uu ni ⟨γ,oa⟩
  calc
-  _ ≤ |cx (γ x.1)-cx (γ y.1)| :=
+  _ ≤ |cx (γ x.1)-cx (γ y.1)|:=
    gu _ _
-  _≤(B.width γ:ℝ)/2 :=
+  _≤(B.width γ:ℝ)/2:=
    oN (by positivity) CW CX vU
   _=((1/2:NNReal):ℝ)*(B.width γ:ℝ):=by
    norm_num
@@ -4081,7 +4084,7 @@ private lemma qA (B:aj G)
  ·let x₀ :=
    Classical.choice jv
   let f:{x:↥(B.ai 1).carrier// B.gr x=a} →
-    ↥(B.ai (1/2)).carrier :=
+    ↥(B.ai (1/2)).carrier:=
    fun x↦⟨x.1.1-x₀.1.1,nQ B
     (x.2.trans x₀.2.symm)⟩
   have hf:Injective f:=by
@@ -4093,7 +4096,7 @@ private lemma qA (B:aj G)
    exact S8 q4
   calc
    _ ≤
-     Fintype.card ↥(B.ai (1/2)).carrier :=
+     Fintype.card ↥(B.ai (1/2)).carrier:=
     R1 f hf
    _=(B.ai (1/2)).carrier.card:=Rx _
  ·simp only[To] at jv
@@ -4151,7 +4154,7 @@ private lemma nR
   (rW:f (5/4)-f (1/4)<5) :
   ∃ x∈Set.Icc (1/2:ℝ) 1,
    ∀ y∈Set.Icc (1/4:ℝ) (5/4),
-    |f y-f x| ≤60* |y-x| :=by
+    |f y-f x| ≤60* |y-x|:=by
  classical
  by_contra! xv
  let zk:Set (ℝ × ℝ):={p |
@@ -4167,7 +4170,7 @@ private lemma nR
   dsimp[zk] at hp
   dsimp[radius]
   linarith
- obtain ⟨u,x8,CZ,HC⟩ :=
+ obtain ⟨u,x8,CZ,HC⟩:=
   Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
    zk center radius (1/2) CY 5 (by norm_num)
  have zP:Set.Icc (1/2:ℝ) 1 ⊆
@@ -4181,7 +4184,7 @@ private lemma nR
     constructor<;>linarith[hx.1,hx.2]
    rcases le_total x y with hle | hle
    ·simp only[min_eq_left hle,max_eq_right hle]
-    have xw: |f y-f x| =f y-f x :=
+    have xw: |f y-f x| =f y-f x:=
      QC (sub_nonneg.mpr (hf hle))
     have C2: |y-x| =y-x:=QC (sub_nonneg.mpr hle)
     rw[xw,C2] at ni
@@ -4224,7 +4227,7 @@ private lemma nR
  have NU:(1/2:ℝ)≤6* ∑ b∈v,(b.1.2-b.1.1):=by
   have hm:MeasureTheory.volume (Set.Icc (1/2:ℝ) 1) ≤
     MeasureTheory.volume (⋃ b∈v,
-     Metric.ball (center b.1) (6*radius b.1)) :=
+     Metric.ball (center b.1) (6*radius b.1)):=
    MeasureTheory.measure_mono Ci
   have oO:0≤6* ∑ b∈v,(b.1.2-b.1.1):=by
    apply Qn (by norm_num)
@@ -4244,7 +4247,7 @@ private lemma nR
      MeasureTheory.volume (⋃ b∈v,
       Metric.ball (center b.1) (6*radius b.1)):=hm
    _≤ ∑ b∈v,MeasureTheory.volume
-     (Metric.ball (center b.1) (6*radius b.1)) :=
+     (Metric.ball (center b.1) (6*radius b.1)):=
     MeasureTheory.measure_biUnion_finset_le v _
    _=ENNReal.ofReal (6* ∑ b∈v,(b.1.2-b.1.1)):=by
     simp only[Real.volume_ball]
@@ -4321,12 +4324,12 @@ private lemma nS (B:aj G) :
  have ch:(B.ai (5/4)).carrier.card ≤
    4^(3*B.rank)*(B.ai (1/4)).carrier.card:=by
   calc
-   _ ≤(B.ai 2).carrier.card :=
+   _ ≤(B.ai 2).carrier.card:=
     Qu (b5
      (show(5/4:NNReal)≤2 by
       rw[QF (by norm_num:(0:NNReal)<4)]
       norm_num))
-   _≤4^(3*B.rank)*(B.ai (1/4)).carrier.card :=
+   _≤4^(3*B.rank)*(B.ai (1/4)).carrier.card:=
     iW B
  have C3:(0:ℝ)<(B.ai (1/4)).carrier.card:=by
   exact_mod_cast(B.ai (1/4)).aE.card_pos
@@ -4354,7 +4357,7 @@ private lemma nS (B:aj G) :
    _=5*d:=by ring
  dsimp[d] at fF ⊢
  linarith
-private noncomputable def fj (B:aj G) (s:ℝ):ℝ :=
+private noncomputable def fj (B:aj G) (s:ℝ):ℝ:=
  log ((B.ai s.toNNReal).carrier.card:ℝ) /
   (max B.rank 1:ℕ)
 omit [DecidableEq G] in
@@ -4442,7 +4445,7 @@ lemma eP (B:aj G) :
      exact QW F4 ta.1 (by norm_num)
       (sub_nonneg.mpr (by exact_mod_cast oK))
   ·calc
-    (1-(aF:ℝ))*(a8:ℝ)≤1*a8 :=
+    (1-(aF:ℝ))*(a8:ℝ)≤1*a8:=
      Qi (sub_le_self 1 (by positivity)) (by positivity)
     _≤1*1:=iO ta.2 (by norm_num)
     _≤5/4:=by norm_num
@@ -4485,7 +4488,7 @@ lemma eP (B:aj G) :
   have xw:=(QF z2).mp tb
   calc
    _≤ |log ((B.ai j5).carrier.card:ℝ) -
-     log ((B.ai a8).carrier.card:ℝ)| :=by
+     log ((B.ai a8).carrier.card:ℝ)|:=by
     rw[Su]
     exact SG _
    _≤60* |(j5:ℝ)-r| *d:=xw
@@ -4498,7 +4501,7 @@ lemma eP (B:aj G) :
   have xw:=(QF z2).mp uU
   calc
    _≤ |log ((B.ai mz).carrier.card:ℝ) -
-     log ((B.ai a8).carrier.card:ℝ)| :=SG _
+     log ((B.ai a8).carrier.card:ℝ)|:=SG _
    _≤60* |(mz:ℝ)-r| *d:=xw
    _≤60*(aF:ℝ)*d:=by gcongr
    _=60*d*(aF:ℝ):=by ring
@@ -4563,9 +4566,9 @@ lemma inversion (f:G→ℂ) (a:G) :
   ←Rz,TK, ←map_sub_eq_div,
   AddChar.sum_apply_eq_ite,sub_eq_zero,ite_mul,zero_mul,Fintype.expect_ite_eq]
  simp[NNRat.smul_def (K:=ℂ),SN]
-def convolution (f g:G→ℂ) (x:G):ℂ :=
+def convolution (f g:G→ℂ) (x:G):ℂ:=
  𝔼 y:G,f y*g (x-y)
-def a2 (f g:G→ℂ) (x:G):ℂ :=
+def a2 (f g:G→ℂ) (x:G):ℂ:=
  𝔼 y:G,f (x+y)*conj (g y)
 lemma mW (f g:G→ℂ) (χ:AddChar G ℂ) :
   coeff (convolution f g) χ=coeff f χ*coeff g χ:=by
@@ -4606,11 +4609,11 @@ namespace ay.jw
 open dT
 variable {G:Type*} [AddCommGroup G] [Fintype G]
 
-def aK (nu:G→ℝ) (f:G→ℂ) (p:ℕ):ℝ :=
+def aK (nu:G→ℝ) (f:G→ℂ) (p:ℕ):ℝ:=
  𝔼 x:G,nu x* ‖f x‖ ^p
-def ds (nu:G→ℝ) (fJ:AddChar G ℂ):ℂ :=
+def ds (nu:G→ℝ) (fJ:AddChar G ℂ):ℂ:=
  𝔼 x:G,(nu x:ℂ)*fJ x
-def fO (nu:G→ℝ):Prop :=
+def fO (nu:G→ℝ):Prop:=
  ∀ fJ:AddChar G ℂ,
   0≤(ds nu fJ).re∧(ds nu fJ).im=0
 lemma k2 (a b:G→ℝ) (x:G) :
@@ -4759,7 +4762,7 @@ lemma gw
    aK nu (a2 f f) p:=by
  obtain ⟨k,rfl⟩:=mx.two_dvd
  simp only[ne_eq,mul_eq_zero,OfNat.ofNat_ne_zero,false_or] at hp
- let term:(Fin k→ AddChar G ℂ) × (Fin k→ AddChar G ℂ)→ℂ :=
+ let term:(Fin k→ AddChar G ℂ) × (Fin k→ AddChar G ℂ)→ℂ:=
   fun psi ↦
    conj (∏ i,coeff f (psi.1 i)^2) *
     (∏ i,coeff f (psi.2 i)^2) *
@@ -4807,7 +4810,7 @@ lemma gw
      ds nu (∑ i,phi i- ∑ i,psi i):=by
    simp[ds,map_neg_eq_conj,Qx,
     RO]
-  let a:ℂ :=
+  let a:ℂ:=
    (∏ i,(‖coeff f (psi i)‖ ^2:ℂ)) *
     ∏ i,(‖coeff f (phi i)‖ ^2:ℂ)
   let c :=
@@ -4871,7 +4874,7 @@ namespace hJ
 noncomputable section
 open dT
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def c4 (C D:Finset G):G→ℝ :=
+def c4 (C D:Finset G):G→ℝ:=
  ao
   (aZ (af C) (af C))
   (aZ (af D) (af D))
@@ -4906,7 +4909,7 @@ lemma hO
  have OC:y∈C:=(d6 hC y).mp hy
  by_cases Es:af C (y-x)=0
  ·simp[Es]
- have Nd:y-x∈C :=
+ have Nd:y-x∈C:=
   (d6 hC (y-x)).mp Es
  have AF:=aj.j2 (fN OC) (fN Nd)
  have heq:y-(y-x)=x:=by abel
@@ -4970,7 +4973,7 @@ lemma lU
      apply Io rfl
      intro x _
      rw[Qt]
-    _= ∑ t:G, ∑ x:G,(outer t*nu (x-t))*h x :=
+    _= ∑ t:G, ∑ x:G,(outer t*nu (x-t))*h x:=
      QD
     _= ∑ t:G,outer t* ∑ x:G,nu (x-t)*h x:=by
      apply Io rfl
@@ -5045,7 +5048,7 @@ section
 namespace ay
 open Finset
 open scoped BigOperators Pointwise translate ENNReal NNReal
-noncomputable def cQ (q:ℕ) (ε:ℝ):ℕ :=
+noncomputable def cQ (q:ℕ) (ε:ℝ):ℕ:=
  ⌈(64:ℝ)*q/(ε/2)^2⌉₊
 lemma vz
   {G:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
@@ -5071,7 +5074,7 @@ lemma vz
   rw[← @Nat.cast_pos ℝ]
   exact Cj.trans_lt'
    (Rn (QM (by norm_num) (by positivity)) (RF (half_pos hε) 2))
- have Jz:(#A:ℝ)^k/2≤ #L :=
+ have Jz:(#A:ℝ)^k/2≤ #L:=
   gl.Ho (half_pos hε) hq Cj
  have Nf:L.Nonempty:=by
   rw[←card_pos, ← @Nat.cast_pos ℝ]
@@ -5109,7 +5112,7 @@ lemma vz
   rintro ⟨JC,s₁⟩ Lo ⟨JE,s₂⟩ Lq hs
   have JF:(JC,s₁)∈Q:=Lo
   have JG:(JE,s₂)∈Q:=Lq
-  have OD:JC+(fun _↦s₁)=JE+fun _↦s₂ :=
+  have OD:JC+(fun _↦s₁)=JE+fun _↦s₂:=
    (mem_filter.1 JF).2.trans (mem_filter.1 JG).2.symm
   cases hs
   apply Prod.ext
@@ -5118,7 +5121,7 @@ lemma vz
   ·rfl
  have nk: #T= #Q:=card_image_iff.mpr HK
  have Lr:(0:ℝ)< #Q:=by
-  have Ev:0<((#L:ℝ)* #S)/ #X :=
+  have Ev:0<((#L:ℝ)* #S)/ #X:=
    Rn (QM (by exact_mod_cast Nf.card_pos) (by exact_mod_cast hS.card_pos))
     (by exact_mod_cast pT.card_pos)
   exact Ev.trans_le (by simpa[Eu] using hx)
@@ -5167,21 +5170,21 @@ private lemma ua
   dsimp[r]
   exact lt_min U1 (Rn (by exact_mod_cast hC.card_pos) (by exact_mod_cast hB.card_pos))
  have xA:r≤1:=Uv _ _
- have si:0<1+log r⁻¹ :=by
-  have Ck:0≤log r⁻¹ :=
+ have si:0<1+log r⁻¹:=by
+  have Ck:0≤log r⁻¹:=
    Qv ((Uw tc).2 xA)
   linarith
  have x9:1≤q:=by
   rw[hq,Nat.one_le_ceil_iff]
-  have Ck:0≤log r⁻¹ :=
+  have Ck:0≤log r⁻¹:=
    Qv ((Uw tc).2 xA)
   dsimp[r] at Ck ⊢
   linarith
  calc
   ((#C:ℝ)/ #B)^(-((2*q:ℕ):ℝ)⁻¹)
-    ≤ r^(-((2*q:ℕ):ℝ)⁻¹) :=
+    ≤ r^(-((2*q:ℕ):ℝ)⁻¹):=
    Real.rpow_le_rpow_of_nonpos (by positivity) inf_le_right<| neg_nonpos.2<| by positivity
-  _≤r^(-(1+log r⁻¹)⁻¹) :=
+  _≤r^(-(1+log r⁻¹)⁻¹):=
    Th (by positivity) xA<| TO<| inv_anti₀
     si<| (Rr _).trans<| by
      rw[←hq]
@@ -5189,10 +5192,10 @@ private lemma ua
   _≤r^(-(0+log r⁻¹)⁻¹):=by
    obtain hr | hr:r=1∨r<1:=xA.eq_or_lt
    ·simp[hr]
-   have:0<log r⁻¹ :=Sv<| (one_lt_inv₀ tc).2 hr
+   have:0<log r⁻¹:=Sv<| (one_lt_inv₀ tc).2 hr
    exact Th (by positivity) xA
     (by gcongr; exact Us)
-  _=r^(log r)⁻¹ :=by simp[inv_neg]
+  _=r^(log r)⁻¹:=by simp[inv_neg]
   _≤exp 1:=Real.rpow_inv_log_le_exp_one
 private lemma sZ
   {G:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
@@ -5220,12 +5223,12 @@ private lemma sZ
  calc
   ‖(τ u ((aC (((aC (mu A) ((indicator B fun _↦(1:_)))))) (mu C))) -
     (aC (((aC (mu A) ((indicator B fun _↦(1:_)))))) (mu C)):G→ℂ) x‖
-    = ‖∑ y,F y*mu (x+ᵥ -C) y‖ :=by rw[x7,hsum]
-  _≤ ∑ y, ‖F y*mu (x+ᵥ -C) y‖ :=Rq _ _
+    = ‖∑ y,F y*mu (x+ᵥ -C) y‖:=by rw[x7,hsum]
+  _≤ ∑ y, ‖F y*mu (x+ᵥ -C) y‖:=Rq _ _
   _=(aJ 1 (F*mu (x+ᵥ -C))):=by
    rw[ek]
    rfl
-  _≤(aJ M F)*(aJ (NNReal.conjExponent M) ((@mu (ℂ) _ _) (x+ᵥ -C))) :=
+  _≤(aJ M F)*(aJ (NNReal.conjExponent M) ((@mu (ℂ) _ _) (x+ᵥ -C))):=
    yR _ _
   _=_:=by simp[F,M]
 private lemma vA
@@ -5260,7 +5263,7 @@ private lemma vA
      (aJ M (τ u ((aC (mu A) (((indicator B fun _↦(1:_)):G→ℂ))))-(aC (mu A) ((indicator B fun _↦(1:_)))))) ≤
       ε/exp 1*(aJ M (((indicator B fun _↦(1:_)):G→ℂ))):=by
     simpa only[M,Rm,Nat.cast_ofNat] using C7
-   have F7:(aJ M (((indicator B fun _↦(1:_)):G→ℂ)))=(#B:ℝ)^(M:ℝ)⁻¹ :=by
+   have F7:(aJ M (((indicator B fun _↦(1:_)):G→ℂ)))=(#B:ℝ)^(M:ℝ)⁻¹:=by
     rw[show(M:ℝ≥0∞)=((M:ℝ≥0):ℝ≥0∞) by norm_num,
      n8 Lu]
     norm_num
@@ -5310,10 +5313,10 @@ lemma q7
   exact lt_min U1 (Rn (by exact_mod_cast hC.card_pos) (by exact_mod_cast hB.card_pos))
  have xA:r≤1:=Uv _ _
  have PE:0< m:=by
-  have:0≤log r⁻¹ :=Qv ((Uw tc).2 xA)
+  have:0≤log r⁻¹:=Qv ((Uw tc).2 xA)
   positivity
  have Hf:1≤⌈m⌉₊:=Nat.one_le_iff_ne_zero.2 (by positivity)
- obtain ⟨T,Ew,uW,ch,hT⟩ :=
+ obtain ⟨T,Ew,uW,ch,hT⟩:=
   vz hA hS ⌈m⌉₊ Hf (ε/exp 1) (by positivity)
    ((indicator B fun _↦(1:_)):G→ℂ)
  refine ⟨T,Ew,uW, ?_, ?_⟩
@@ -5338,7 +5341,7 @@ lemma mX
     (aC (((aC (mu A) ((indicator B fun _↦(1:_)))))) (mu C)):G→ℂ)))≤ε:=by
  have G7:(0:ℝ)< m:=by exact_mod_cast(Nat.pos_iff_ne_zero.2 hm)
  have Cc := Rn hε G7
- obtain ⟨T,Ew,uW,ch,jl⟩ :=
+ obtain ⟨T,Ew,uW,ch,jl⟩:=
   q7 hA hS (ε/(m:ℝ)) Cc B C hB hC
  obtain ⟨z,hz⟩:=uW
  let X := -z+ᵥ T
@@ -5370,13 +5373,13 @@ lemma mX
    _
      = (aJ (∞) (𝔼 a∈(piFinset fun _:Fin m↦X),(τ (∑ i,a i) F-F))):=by
       rw[vJ,expect_sub_distrib,expect_const pT.piFinset_const]
-   _≤𝔼 a∈(piFinset fun _:Fin m↦X),(aJ (∞) (τ (∑ i,a i) F-F)) :=
+   _≤𝔼 a∈(piFinset fun _:Fin m↦X),(aJ (∞) (τ (∑ i,a i) F-F)):=
     wU le_top
    _≤𝔼 _a∈(piFinset fun _:Fin m↦X),ε:=by
     refine expect_le_expect fun a ha↦ ?_
     calc
      _
-       ≤ ∑ i,(aJ (∞) (τ (a i) F-F)) :=
+       ≤ ∑ i,(aJ (∞) (τ (a i) F-F)):=
         pM le_top _ _ _
      _≤ ∑ _i,ε/(m:ℝ):=by
       gcongr
@@ -5453,14 +5456,14 @@ lemma l8
   dsimp[F]
   rw[ub,QO]
   simp[Ri]
- have iU:eta≤ ‖F‖ :=by
+ have iU:eta≤ ‖F‖:=by
   rw[JL,Qs ch]
   exact c5.gm.mp cT
  have l7 :
    ‖1-psi t‖ * ‖F‖ ≤
     ∑ x:G,
      |af C.carrier (x-t) -
-      af C.carrier x| :=by
+      af C.carrier x|:=by
   rw[←QO,pU C.carrier psi t]
   calc
    _
@@ -5468,28 +5471,28 @@ lemma l8
                                        ≤
      ∑ x:G,
       ‖((af C.carrier x -
-        af C.carrier (x-t):ℝ):ℂ)*psi x‖ :=
+        af C.carrier (x-t):ℝ):ℂ)*psi x‖:=
     Rq _ _
    _= ∑ x:G,
      |af C.carrier (x-t) -
-      af C.carrier x| :=by
+      af C.carrier x|:=by
     apply Io rfl
     intro x _
     rw[QO]
     rw[Rf,QK,Su]
     simp
- have AI :=
+ have AI:=
   aj.cN
    dF iX ht
  have hmul :
    ‖1-psi t‖ *eta ≤
     200*((max C.rank 1:ℕ):ℝ)*(sigma:ℝ):=by
   calc
-   _ ≤ ‖1-psi t‖ * ‖F‖ :=
+   _ ≤ ‖1-psi t‖ * ‖F‖:=
     iO iU (Re _)
    _≤ ∑ x:G,
      |af C.carrier (x-t) -
-      af C.carrier x| :=l7
+      af C.carrier x|:=l7
    _≤200*((max C.rank 1:ℕ):ℝ)*(sigma:ℝ):=AI
  exact(Qs fC).2 hmul
 omit [DecidableEq G] in
@@ -5514,13 +5517,13 @@ open scoped BigOperators ComplexConjugate NNReal
 namespace ay.aI
 variable {G:Type*} [Fintype G] [AddCommGroup G]
 def eV (mu:G→ℝ) (K:ℝ)
-  (Delta:Finset (AddChar G ℂ)):Prop :=
+  (Delta:Finset (AddChar G ℂ)):Prop:=
  ∀ u:AddChar G ℂ→ℂ,
   (∀ psi∈Delta, ‖u psi‖ ≤1) →
    ∑ x:G,mu x *
     ∏ psi∈Delta,(1+(u psi*psi x).re)≤exp K
 def fP (mu f:G→ℝ) (eta:ℝ) :
-  Finset (AddChar G ℂ) :=
+  Finset (AddChar G ℂ):=
   Finset.univ.filter fun psi ↦
   eta*(∑ x:G,f x*mu x) ≤
    ‖∑ x:G,(f x*mu x:ℝ)*psi x‖
@@ -5528,7 +5531,7 @@ def fP (mu f:G→ℝ) (eta:ℝ) :
   {psi:AddChar G ℂ} :
   psi∈fP mu f eta ↔
    eta*(∑ x:G,f x*mu x) ≤
-    ‖∑ x:G,(f x*mu x:ℝ)*psi x‖ :=by
+    ‖∑ x:G,(f x*mu x:ℝ)*psi x‖:=by
  simp[fP]
 end ay.aI
 end
@@ -5539,7 +5542,7 @@ open Finset Real
 open scoped BigOperators ComplexConjugate
 namespace ay.aI
 variable {G:Type*} [Fintype G] [AddCommGroup G]
-def cy (S Delta:Finset (AddChar G ℂ)):Prop :=
+def cy (S Delta:Finset (AddChar G ℂ)):Prop:=
  ∀ t u:Finset (AddChar G ℂ),t⊆Delta→u⊆Delta →
   Disjoint t u→(t∪u).Nonempty →
    (∑ psi∈t,psi)- ∑ psi∈u,psi∉S
@@ -5642,10 +5645,10 @@ lemma nT [Finite G]
    dsimp[z,s]
    rw[←SO _ _ Ey]
    abel
-private def fq (t u:Finset (AddChar G ℂ)):AddChar G ℂ :=
+private def fq (t u:Finset (AddChar G ℂ)):AddChar G ℂ:=
  (∑ psi∈u,psi)- ∑ psi∈t \ u,psi
 private def el (v:AddChar G ℂ→ℂ)
-  (t u:Finset (AddChar G ℂ)):ℂ :=
+  (t u:Finset (AddChar G ℂ)):ℂ:=
  ((∏ psi∈u,v psi)* ∏ psi∈t \ u,conj (v psi)) /
   (2:ℂ)^t.card
 omit [Fintype G] in
@@ -5722,7 +5725,7 @@ omit [Fintype G] in
 private lemma rF
   {v:AddChar G ℂ→ℂ} {t u:Finset (AddChar G ℂ)}
   (hu:u⊆t) (hv: ∀ psi∈t, ‖v psi‖ ≤1) :
-  ‖el v t u‖ ≤((2:ℝ)^t.card)⁻¹ :=by
+  ‖el v t u‖ ≤((2:ℝ)^t.card)⁻¹:=by
  have OM: ‖∏ psi∈u,v psi‖ ≤1:=by
   rw[norm_prod]
   exact UO (fun psi cT↦Re _)
@@ -5741,9 +5744,9 @@ private lemma rF
    _=1:=by norm_num
  rw[el,norm_div]
  calc
-  _≤1/ ‖(2:ℂ)^t.card‖ :=
+  _≤1/ ‖(2:ℂ)^t.card‖:=
    Qz kG (Re _)
-  _=((2:ℝ)^t.card)⁻¹ :=by
+  _=((2:ℝ)^t.card)⁻¹:=by
    rw[norm_pow]
    norm_num
 lemma cy.oj
@@ -5778,8 +5781,8 @@ lemma cy.oj
   calc
    _ ≤ ∑ u∈t.powerset,
      ‖el v t u *
-      ay.cG w (fq t u)‖ :=
-          Rq _ _
+      ay.cG w (fq t u)‖:=by
+    exact Rq _ _
    _≤ ∑ _u∈t.powerset,((2:ℝ)^t.card)⁻¹ *q:=by
     apply QI
     intro u hu
@@ -5796,7 +5799,7 @@ lemma cy.oj
     simp[QS]
  have JO: ‖E‖ ≤q*(2:ℝ)^Delta.card:=by
   calc
-   _ ≤ ∑ t∈Delta.powerset.erase ∅, ‖F t‖ :=Rq _ _
+   _ ≤ ∑ t∈Delta.powerset.erase ∅, ‖F t‖:=Rq _ _
    _≤ ∑ _t∈Delta.powerset.erase ∅,q:=
           QI fun t ht↦oJ t ht
    _≤ ∑ _t∈Delta.powerset,q:=
@@ -5821,7 +5824,7 @@ lemma cy.oj
  change R≤1+q*(2:ℝ)^Delta.card
  calc
   R=1+E.re:=JP
-  _≤1+ ‖E‖ :=Sr (le_refl 1) (Complex.re_le_norm E)
+  _≤1+ ‖E‖:=Sr (le_refl 1) (Complex.re_le_norm E)
   _≤1+q*(2:ℝ)^Delta.card:=Sr (le_refl 1) JO
 lemma cy.uc
   {S Delta:Finset (AddChar G ℂ)} {w:G→ℝ} {q:ℝ} {k:ℕ}
@@ -5832,15 +5835,15 @@ lemma cy.uc
   (ch:Delta.card≤k) (ON:q*(2:ℝ)^k≤1) :
   eV w 1 Delta:=by
  intro v hv
- have HP:2^Delta.card≤2^k :=
+ have HP:2^Delta.card≤2^k:=
   QR (by norm_num) ch
  have hpow:(2:ℝ)^Delta.card≤(2:ℝ)^k:=by
   exact_mod_cast HP
- have uX:q*(2:ℝ)^Delta.card≤1 :=
+ have uX:q*(2:ℝ)^Delta.card≤1:=
   (iO hpow xZ).trans ON
  calc
   ∑ x:G,w x* ∏ psi∈Delta,(1+(v psi*psi x).re) ≤
-    1+q*(2:ℝ)^Delta.card :=
+    1+q*(2:ℝ)^Delta.card:=
    dQ.oj vq AJ xZ hq v hv
   _≤2:=by linarith
   _≤exp 1:=Real.exp_one_gt_two.le
@@ -5854,7 +5857,7 @@ lemma cy.k4
   eV w 1 Delta:=by
  apply dQ.uc vq AJ xZ hq ch
  calc
-  _ ≤(1/4:ℝ)^k*(2:ℝ)^k :=
+  _ ≤(1/4:ℝ)^k*(2:ℝ)^k:=
    Qi Dd (QH (by norm_num) _)
   _=(1/2:ℝ)^k:=by rw[←QL]; congr 1; norm_num
   _≤1:=Uy (by norm_num) (by norm_num)
@@ -5934,15 +5937,15 @@ lemma km
  constructor
  ·intro h
   have hh:c*(eta*(X.card:ℝ)) ≤
-    c* ‖c5.c6 X psi‖ :=by
+    c* ‖c5.c6 X psi‖:=by
    calc
     _ =eta*(c*(X.card:ℝ)):=by ring
-    _≤c* ‖c5.c6 X psi‖ :=h
+    _≤c* ‖c5.c6 X psi‖:=h
   nlinarith
  ·intro h
   calc
    _ =c*(eta*(X.card:ℝ)):=by ring
-   _≤c* ‖c5.c6 X psi‖ :=
+   _≤c* ‖c5.c6 X psi‖:=
     iO h hc.le
 end ay.jO
 end
@@ -5969,7 +5972,7 @@ lemma s4
   ∑ x:G,mu x*exp ((∑ psi∈Delta,c psi*psi x).re) ≤
    exp (K+(∑ psi∈Delta, ‖c psi‖ ^2)/2):=by
  have l9 (z:ℂ) :
-   exp z.re≤cosh ‖z‖ +(z/ ‖z‖).re*sinh ‖z‖ :=by
+   exp z.re≤cosh ‖z‖ +(z/ ‖z‖).re*sinh ‖z‖:=by
   calc
    _=exp ((z/ ‖z‖).re* ‖z‖):=by
     obtain rfl | hz:=Tf z 0<;>simp[*]
@@ -6118,7 +6121,7 @@ lemma iQ
     rw[Qj]
  have JR :
    ∑ x:G,f x*mu x*P x =
-    eta* ∑ psi∈Delta, ‖spec psi‖ :=by
+    eta* ∑ psi∈Delta, ‖spec psi‖:=by
   have JP:=QA Complex.re Ga
   calc
    _ =
@@ -6127,7 +6130,7 @@ lemma iQ
     simp[P,Complex.re_sum,Complex.mul_re]
    _=((eta:ℂ) *
      ∑ psi∈Delta,(‖spec psi‖ :ℂ)).re:=JP
-   _=eta* ∑ psi∈Delta, ‖spec psi‖ :=by simp
+   _=eta* ∑ psi∈Delta, ‖spec psi‖:=by simp
  have BN :
    eta^2*a*Delta.card≤ ∑ x:G,f x*mu x*P x:=by
   rw[JR]
@@ -6136,11 +6139,11 @@ lemma iQ
      ∑ psi∈Delta,eta*(eta*a):=by
     simp
     ring
-   _≤ ∑ psi∈Delta,eta* ‖spec psi‖ :=by
+   _≤ ∑ psi∈Delta,eta* ‖spec psi‖:=by
     gcongr with psi cT
     have hs:=lQ.mp (l4 cT)
     simpa[a,spec] using hs
-   _=eta* ∑ psi∈Delta, ‖spec psi‖ :=by
+   _=eta* ∑ psi∈Delta, ‖spec psi‖:=by
     rw[Qj]
  let w:G→ℝ:=fun x↦f x*mu x/a
  have vq: ∀ x,0≤w x:=by
@@ -6266,24 +6269,24 @@ lemma om [Finite G]
     ∀ psi∈T, ∃ z∈Delta.addSpan, ∃ s∈S,psi=z+s:=by
  let:=Fintype.ofFinite G
  classical
- obtain ⟨Delta,uf,zn,j7⟩ :=
+ obtain ⟨Delta,uf,zn,j7⟩:=
   nT S T hzero eY
  have fH:Delta.card≤k:=by
   by_contra hnot
   have HU := Nat.le_of_not_ge hnot
-  obtain ⟨Gamma,w6,rG⟩ :=
+  obtain ⟨Gamma,w6,rG⟩:=
    Finset.exists_subset_card_eq HU
   have zo:= oQ Gamma (w6.trans uf)
    (zn.mono w6) (by simp[rG])
   rw[rG] at zo
   exact(not_le_of_gt JT) zo
  exact ⟨Delta,uf,oQ Delta uf zn fH,j7⟩
-def bf (B:aj G) (X:Finset G) (eta:ℝ):ℝ :=
+def bf (B:aj G) (X:Finset G) (eta:ℝ):ℝ:=
  2*(1+log (2*(B.carrier.card:ℝ)/X.card))/eta^2
-def dg (B:aj G) (X:Finset G) (eta:ℝ):ℕ :=
+def dg (B:aj G) (X:Finset G) (eta:ℝ):ℕ:=
  ⌈bf B X eta⌉₊+1
 def cJ (B:aj G) (X:Finset G)
-  (eta:ℝ):NNReal :=
+  (eta:ℝ):NNReal:=
  (100*((max B.rank 1:ℕ):NNReal) *
   (((2*dg B X eta+1:ℕ):NNReal)))⁻¹
 lemma mY
@@ -6305,7 +6308,7 @@ lemma mY
  let k := dg B X eta
  let d := max B.rank 1
  let a := cJ B X eta
- obtain ⟨a8,gJ,lj,xv⟩ :=
+ obtain ⟨a8,gJ,lj,xv⟩:=
   (B.ai a).eP
  let tau := a8*a
  let C := B.ai tau
@@ -6314,7 +6317,7 @@ lemma mY
  have hd:0<d:=by simp[d]
  have hk:0<k:=by simp[k,dg]
  have ha:a =
-   (100*(d:NNReal)*(((2*k+1:ℕ):NNReal)))⁻¹ :=by
+   (100*(d:NNReal)*(((2*k+1:ℕ):NNReal)))⁻¹:=by
   simp[a,cJ,d,k]
  have dV:(((2*k:ℕ):NNReal)*tau) ≤
    1/(100*(d:NNReal)):=by
@@ -6335,7 +6338,7 @@ lemma mY
  let S :=
   c5.cj C.carrier (1/2)
  let w := ay.ed B tau (2*k)
- let outer:Finset G :=
+ let outer:Finset G:=
   (B.ai (1+(((2*k:ℕ):NNReal)*tau))).carrier
  let c:ℝ:=(outer.card:ℝ)⁻¹
  let R:ℝ:=2*(B.carrier.card:ℝ)/X.card
@@ -6367,7 +6370,7 @@ lemma mY
    _ =(outer.card:ℝ)/X.card:=by
     dsimp[c]
     field_simp
-   _≤(2*B.carrier.card:ℝ)/X.card :=
+   _≤(2*B.carrier.card:ℝ)/X.card:=
     (R9 OQ).2 Nj
    _=R:=by simp[R]
  have hzero :=
@@ -6406,7 +6409,7 @@ lemma mY
    B.carrier X ud hX w c R eta vq HV hc hR fC Gamma
     qy (by simpa[T] using HW)
   simpa[D,bf,R] using ch
- obtain ⟨Delta,uf,fH,j7⟩ :=
+ obtain ⟨Delta,uf,fH,j7⟩:=
   om S T hzero eY D k JT oQ
  refine ⟨a8,C,Delta,gJ,lj, ?_,td, ?_, ?_, ?_⟩
  ·simp[C,tau,a]
@@ -6516,7 +6519,7 @@ lemma iC
  rw[←HX,EB]
  calc
   ‖∑ gamma∈Delta,(epsilon gamma•aP gamma) x‖ ≤
-    ∑ gamma∈Delta, ‖(epsilon gamma•aP gamma) x‖ :=
+    ∑ gamma∈Delta, ‖(epsilon gamma•aP gamma) x‖:=
    Rq _ _
   _≤ ∑ _gamma∈Delta,(r:ℝ):=by
    apply sum_le_sum
@@ -6560,7 +6563,7 @@ lemma fD (B:aj G)
   rw[aj.mem_carrier] at hx ⊢
   intro gamma k5
   have y5:gamma∈B.eX:=by simpa using k5
-  have AO:gamma∈B.eX∪Delta.image aP :=
+  have AO:gamma∈B.eX∪Delta.image aP:=
     Um _ y5
   have hbound:=hx gamma (by simpa[cD] using AO)
   by_cases AQ:gamma∈Delta.image aP
@@ -6589,9 +6592,9 @@ lemma gd (B:aj G)
  intro gamma k5
  rw[pH]
  obtain ⟨psi,cT,rfl⟩:=Finset.mem_image.mp k5
- have AQ:aP psi∈Delta.image aP :=
+ have AQ:aP psi∈Delta.image aP:=
   Finset.mem_image.mpr ⟨psi,cT,rfl⟩
- have AO:aP psi∈B.eX∪Delta.image aP :=
+ have AO:aP psi∈B.eX∪Delta.image aP:=
   Ua _ AQ
  have hbound:=hx (aP psi) (by simpa[cD] using AO)
  by_cases hold:aP psi∈B.eX
@@ -6618,34 +6621,34 @@ lemma gZ
   {psi:AddChar G ℂ} {x:G}
   (hx:x∈(cD B Delta aF r).carrier)
   (cT:psi∈Delta.addSpan) :
-  ‖aP psi x‖ ≤(Delta.card:ℝ)*(r:ℝ) :=
+  ‖aP psi x‖ ≤(Delta.card:ℝ)*(r:ℝ):=
  iC
   (gd B Delta aF r hx) cT
 omit [DecidableEq G] in
 lemma lV
   (psi:AddChar G ℂ) (x:G)
   (JV: ‖aP psi x‖ ≤(2*pi)⁻¹) :
-  ‖1-psi x‖ ≤4*pi* ‖aP psi x‖ :=by
+  ‖1-psi x‖ ≤4*pi* ‖aP psi x‖:=by
  classical
  let a:ℝ:=AddCircle.equivIoc (1:ℝ) (-1/2) (aP psi x)
- have EC:a∈Set.Ioc (-1/2) (-1/2+1) :=
+ have EC:a∈Set.Ioc (-1/2) (-1/2+1):=
   (AddCircle.equivIoc (1:ℝ) (-1/2) (aP psi x)).property
  have JW: |a| ≤1/2:=by
   rw[abs_le]
   constructor<;>linarith[EC.1,EC.2]
  have tw:(a:AddCircle (1:ℝ))=aP psi x:=by
   exact AddCircle.coe_equivIoc
- have Cn: ‖aP psi x‖ = |a| :=by
+ have Cn: ‖aP psi x‖ = |a|:=by
   rw[←tw]
   exact(Ts (1:ℝ) (by norm_num)).2 (by simpa using JW)
- have vV: ‖(2*pi*a:ℂ)‖ =2*pi* |a| :=by
+ have vV: ‖(2*pi*a:ℂ)‖ =2*pi* |a|:=by
   simp[QK,QC Real.pi_nonneg]
  have uY: ‖(2*pi*a:ℂ)*Complex.I‖ ≤1:=by
   rw[QO,Complex.norm_I,Q3,vV, ←Cn]
   have Af:0<2*pi:=by positivity
   calc
    2*pi* ‖aP psi x‖ ≤
-     2*pi*(2*pi)⁻¹ :=
+     2*pi*(2*pi)⁻¹:=
     iO JV Af.le
    _=1:=by field_simp
  have l9:=Complex.norm_exp_sub_one_le uY
@@ -6658,8 +6661,8 @@ lemma lV
  rw[heval,norm_sub_rev]
  calc
   ‖Complex.exp ((2*pi*a:ℂ)*Complex.I)-1‖
-    ≤ 2* ‖(2*pi*a:ℂ)*Complex.I‖ :=l9
-  _=4*pi* ‖aP psi x‖ :=by
+    ≤ 2* ‖(2*pi*a:ℂ)*Complex.I‖:=l9
+  _=4*pi* ‖aP psi x‖:=by
    rw[QO,Complex.norm_I,Q3,vV,Cn]
    ring
 omit [DecidableEq G] in
@@ -6674,9 +6677,9 @@ lemma jP
  have JX:=gZ
   B hx cT
  calc
-  _ ≤4*pi* ‖aP psi x‖ :=
+  _ ≤4*pi* ‖aP psi x‖:=
    lV psi x (JX.trans dV)
-  _≤4*pi*((Delta.card:ℝ)*(r:ℝ)) :=
+  _≤4*pi*((Delta.card:ℝ)*(r:ℝ)):=
    iO JX (by positivity)
 omit [DecidableEq G] in
 lemma jh
@@ -6695,14 +6698,14 @@ lemma jh
 
   jP B dV hx hz
  calc
-  _ = ‖(1-z x)+z x*(1-s x)‖ :=by
+  _ = ‖(1-z x)+z x*(1-s x)‖:=by
    rw[U3]
    congr 1
    ring
-  _≤ ‖1-z x‖ + ‖z x*(1-s x)‖ :=norm_add_le _ _
-  _= ‖1-z x‖ + ‖1-s x‖ :=by
+  _≤ ‖1-z x‖ + ‖z x*(1-s x)‖:=norm_add_le _ _
+  _= ‖1-z x‖ + ‖1-s x‖:=by
    rw[QO,Q0,QT]
-  _≤4*pi*((Delta.card:ℝ)*(r:ℝ))+beta :=
+  _≤4*pi*((Delta.card:ℝ)*(r:ℝ))+beta:=
    Sr HY (ED s hs)
 omit [DecidableEq G] in
 lemma iY
@@ -6776,16 +6779,16 @@ lemma nV
    dsimp[uz,uw] at uZ u0 AR AS
    rw[vW] at uZ u0
    nlinarith
-  have hdiv:(-1:ℝ)/(m:ℝ)<rz-rw :=
+  have hdiv:(-1:ℝ)/(m:ℝ)<rz-rw:=
    (Tv qD).2 hmul
   simpa only[neg_div,R6] using hdiv
- have BO:rz-rw<1/(m:ℝ) :=
+ have BO:rz-rw<1/(m:ℝ):=
   (SP qD).2 Df
  calc
-  _ ≤ |rz-rw| :=gu z w
+  _ ≤ |rz-rw|:=gu z w
   _≤1/(m:ℝ):=(abs_lt.2 ⟨Dg,BO⟩).le
 def signature (Delta:Finset (AddChar G ℂ))
-  (m:ℕ) (hm:0< m) (x:G):Delta→Fin m :=
+  (m:ℕ) (hm:0< m) (x:G):Delta→Fin m:=
  fun psi↦rI m hm (aP psi.1 x)
 omit [DecidableEq G] in
 lemma qE
@@ -6857,7 +6860,7 @@ private lemma s5
  by_cases jv:Nonempty {x:↥S// signature Delta m hm x.1=a}
  ·let x₀ := Classical.choice jv
   let f:{x:↥S// signature Delta m hm x.1=a} →
-    ↥(cD B Delta (aF+aF) (m:NNReal)⁻¹).carrier :=
+    ↥(cD B Delta (aF+aF) (m:NNReal)⁻¹).carrier:=
    fun x↦⟨x.1.1-x₀.1.1,mB
     B Delta aF hm S hS (x.2.trans x₀.2.symm)⟩
   have hf:Injective f:=by
@@ -6931,17 +6934,17 @@ namespace ay.ag
 variable {G:Type*} [Fintype G] [AddCommGroup G] [DecidableEq G]
 omit [DecidableEq G] [Fintype G] in
 lemma q8 [Finite G] (psi:AddChar G ℂ) (t:G) :
-  ‖psi (-t)-1‖ = ‖1-psi t‖ :=by
+  ‖psi (-t)-1‖ = ‖1-psi t‖:=by
  rw[psi.map_neg_eq_inv]
  have vH:psi t≠0:=by
   intro h
   have:=Q0 psi t
   simp[h] at this
  calc
-  _ = ‖(psi t)⁻¹ *(1-psi t)‖ :=by
+  _ = ‖(psi t)⁻¹ *(1-psi t)‖:=by
    congr 1
    field_simp
-  _= ‖1-psi t‖ :=by
+  _= ‖1-psi t‖:=by
    rw[QO,Up,Q0,inv_one,QT]
 lemma oR
   [MeasurableSpace G] [DiscreteMeasurableSpace G]
@@ -6970,21 +6973,21 @@ lemma oR
   ‖𝔼 psi:AddChar G ℂ,
     dft P psi*(psi (x-t)-psi x)‖
     ≤ 𝔼 psi:AddChar G ℂ,
-      ‖dft P psi*(psi (x-t)-psi x)‖ :=
+      ‖dft P psi*(psi (x-t)-psi x)‖:=
      RCLike.norm_expect_le (K:=ℝ)
   _≤𝔼 psi:AddChar G ℂ,
-     (theta+2*eta^m)* ‖dft F psi‖ :=by
+     (theta+2*eta^m)* ‖dft F psi‖:=by
    refine expect_le_expect fun psi _↦ ?_
    rw[QO]
    have oc :
-     ‖psi (x-t)-psi x‖ = ‖1-psi t‖ :=by
+     ‖psi (x-t)-psi x‖ = ‖1-psi t‖:=by
     have AG:psi (x-t)=psi x*psi (-t):=by
      rw[Qy,psi.map_add_eq_mul]
     rw[AG]
     calc
-     ‖psi x*psi (-t)-psi x‖ = ‖psi x*(psi (-t)-1)‖ :=by ring_nf
-     _= ‖psi (-t)-1‖ :=by rw[QO,Q0,QT]
-     _= ‖1-psi t‖ :=q8 psi t
+     ‖psi x*psi (-t)-psi x‖ = ‖psi x*(psi (-t)-1)‖:=by ring_nf
+     _= ‖psi (-t)-1‖:=by rw[QO,Q0,QT]
+     _= ‖1-psi t‖:=q8 psi t
    rw[oc]
    simp only[P,sb,vP,QO,norm_pow]
    have AL: ‖dft ((@mu (ℂ) _ _) X) psi‖ ≤1:=by
@@ -6992,28 +6995,28 @@ lemma oR
      ‖dft ((@mu (ℂ) _ _) X) psi‖ ≤(aJ 1 (((@mu (ℂ) _ _) X))):=pD _ _
      _=1:=uN hX
    by_cases iU:eta≤ ‖dft ((@mu (ℂ) _ _) X) psi‖
-   ·have hpow: ‖dft ((@mu (ℂ) _ _) X) psi‖ ^m≤1 :=
+   ·have hpow: ‖dft ((@mu (ℂ) _ _) X) psi‖ ^m≤1:=
      Uy (Re _) AL
     have hp:=l7 psi iU
     calc
      ‖dft ((@mu (ℂ) _ _) X) psi‖ ^m* ‖dft F psi‖ * ‖1-psi t‖ ≤
        1* ‖dft F psi‖ *theta:=by gcongr
-     _≤(theta+2*eta^m)* ‖dft F psi‖ :=by
+     _≤(theta+2*eta^m)* ‖dft F psi‖:=by
       have LG:0≤eta^m:=QH fC m
-      have hF:0≤ ‖dft F psi‖ :=Re _
+      have hF:0≤ ‖dft F psi‖:=Re _
       nlinarith
    ·have uX: ‖dft ((@mu (ℂ) _ _) X) psi‖ ^m≤eta^m:=by
      exact Qp (Re _) (le_of_not_ge iU) m
     have OU: ‖1-psi t‖ ≤2:=by
      calc
-      ‖1-psi t‖ ≤ ‖(1:ℂ)‖ + ‖psi t‖ :=norm_sub_le _ _
+      ‖1-psi t‖ ≤ ‖(1:ℂ)‖ + ‖psi t‖:=norm_sub_le _ _
       _=2:=by norm_num
     calc
      ‖dft ((@mu (ℂ) _ _) X) psi‖ ^m* ‖dft F psi‖ * ‖1-psi t‖ ≤
        eta^m* ‖dft F psi‖ *2:=by gcongr
-     _≤(theta+2*eta^m)* ‖dft F psi‖ :=by
+     _≤(theta+2*eta^m)* ‖dft F psi‖:=by
       have LG:0≤eta^m:=QH fC m
-      have hF:0≤ ‖dft F psi‖ :=Re _
+      have hF:0≤ ‖dft F psi‖:=Re _
       nlinarith
   _=(theta+2*eta^m)*(c2 1 (dft F)):=by
    rw[tq,Finset.mul_expect]
@@ -7042,7 +7045,7 @@ lemma sv
       ·exact yM
       exact(qY _).trans_eq (uN hA)
     _=_:=Q3 _
-  _≤(c2 2 (dft ((indicator B fun _↦(1:_)):G→ℂ)))*(c2 2 (dft ((@mu (ℂ) _ _) C))) :=
+  _≤(c2 2 (dft ((indicator B fun _↦(1:_)):G→ℂ)))*(c2 2 (dft ((@mu (ℂ) _ _) C))):=
    tY 2 2
   _=Real.sqrt (B.card:ℝ)*(C.card:ℝ)^(-2⁻¹ :ℝ):=by
    rw[w5,tU,w5,CD hC]
@@ -7069,7 +7072,7 @@ lemma s6 (X:Finset G) (psi:AddChar G ℂ) :
  ·simp[hx,Q2]
 omit [DecidableEq G] in
 lemma vY (f:G→ℂ) (a:G) (psi:AddChar G ℂ) :
-  ‖dft (τ a f) psi‖ = ‖dft f psi‖ :=by
+  ‖dft (τ a f) psi‖ = ‖dft f psi‖:=by
  rw[dft_apply,dft_apply,wInner_one_eq_sum,wInner_one_eq_sum]
  simp only[inner_apply',QZ]
  have hsum :
@@ -7090,7 +7093,7 @@ lemma vY (f:G→ℂ) (a:G) (psi:AddChar G ℂ) :
  rw[hsum,QO]
  simp
 lemma tA (T:Finset G) (a:G) (psi:AddChar G ℂ) :
-  ‖dft ((@mu (ℂ) _ _) (a+ᵥ T)) psi‖ = ‖dft ((@mu (ℂ) _ _) T) psi‖ :=by
+  ‖dft ((@mu (ℂ) _ _) (a+ᵥ T)) psi‖ = ‖dft ((@mu (ℂ) _ _) T) psi‖:=by
  rw[←vI (K:=ℂ)]
  exact vY ((@mu (ℂ) _ _) T) a psi
 omit [DecidableEq G] in
@@ -7125,13 +7128,13 @@ lemma ib
  apply kH T hT psi
  rw[←tA T a psi]
  exact cT
-noncomputable def a6 (D:ℝ):ℕ :=
+noncomputable def a6 (D:ℝ):ℕ:=
  ⌈2*pi*max D 0⌉₊+1
 lemma gf (D:ℝ):0<a6 D:=by
  simp[a6]
 lemma jc (D:ℝ) :
   D*((((a6 D:ℕ):ℝ≥0)⁻¹ :ℝ)) ≤
-   (2*pi)⁻¹ :=by
+   (2*pi)⁻¹:=by
  let n:=a6 D
  have LH:0<n:=gf D
  have hn:(0:ℝ)<n:=by exact_mod_cast LH
@@ -7147,12 +7150,12 @@ lemma jc (D:ℝ) :
    _≤(n:ℝ):=by
     dsimp[n,a6]
     exact_mod_cast Nat.le_succ _
- have tw:((((n:ℕ):ℝ≥0)⁻¹ :ℝ))=(n:ℝ)⁻¹ :=by
+ have tw:((((n:ℕ):ℝ≥0)⁻¹ :ℝ))=(n:ℝ)⁻¹:=by
   norm_cast
  rw[tw]
  rw[←Qw,QF hn]
  calc
-  D≤(n:ℝ)/(2*pi) :=
+  D≤(n:ℝ)/(2*pi):=
    (Qs Af).2 (by nlinarith[fF])
   _=(2*pi)⁻¹ *(n:ℝ):=by
    field_simp
@@ -7165,19 +7168,19 @@ lemma sw (D:ℝ) (d q:ℕ)
  have Qa:(0:ℝ)<a6 D:=by exact_mod_cast hs
  have Jd:(0:ℝ)<q:=by exact_mod_cast hq
  have dc:D*((a6 D:ℝ)⁻¹) ≤
-   (2*pi)⁻¹ :=by
+   (2*pi)⁻¹:=by
   have h:=jc D
   have tw:((((a6 D:ℕ):ℝ≥0)⁻¹ :ℝ)) =
-    (a6 D:ℝ)⁻¹ :=by norm_cast
+    (a6 D:ℝ)⁻¹:=by norm_cast
   simpa[tw] using h
  have NX:(d:ℝ)*((a6 D:ℝ)⁻¹) ≤
-   (2*pi)⁻¹ :=by
+   (2*pi)⁻¹:=by
   calc
    _ ≤
      D*((a6 D:ℝ)⁻¹):=by gcongr
    _≤_:=dc
  have tw:(((((q*a6 D:ℕ):ℝ≥0)⁻¹ :ℝ))) =
-   ((q:ℝ)*(a6 D:ℝ))⁻¹ :=by
+   ((q:ℝ)*(a6 D:ℝ))⁻¹:=by
   norm_cast
  rw[tw,mul_inv]
  calc
@@ -7197,10 +7200,10 @@ lemma pW [Finite G]
   (jl:(aJ (∞) (τ t P-P))≤E) :
   (aJ (∞) (τ t F-F))≤2*delta+E:=by
  have jx :
-   (aJ (∞) (τ t F-F))≤(aJ (∞) (τ t F-τ t P))+(aJ (∞) (τ t P-F)) :=
+   (aJ (∞) (τ t F-F))≤(aJ (∞) (τ t F-τ t P))+(aJ (∞) (τ t P-F)):=
   er le_top
  have uh :
-   (aJ (∞) (τ t P-F))≤(aJ (∞) (τ t P-P))+(aJ (∞) (P-F)) :=
+   (aJ (∞) (τ t P-F))≤(aJ (∞) (τ t P-P))+(aJ (∞) (P-F)):=
   er le_top
  calc
   (aJ (∞) (τ t F-F))≤(aJ (∞) (τ t F-τ t P))+(aJ (∞) (τ t P-F)):=jx
@@ -7256,12 +7259,12 @@ lemma kv (D:ay.aj G) :
    (ay.aj.b5 (B:=D) lj)
  ·have dc:=ay.aj.de D
   have iB:(D.ai (1/2)).carrier.card ≤
-    (D.ai a8).carrier.card :=
+    (D.ai a8).carrier.card:=
    Qu (ay.aj.b5 gJ)
   calc
    D.carrier.card=(D.ai 1).carrier.card:=by simp
    _≤4^D.rank*(D.ai (1/2)).carrier.card:=dc
-   _≤4^D.rank*(D.ai a8).carrier.card :=
+   _≤4^D.rank*(D.ai a8).carrier.card:=
     Qr _ iB
 omit [DecidableEq G] in
 lemma gK
@@ -7292,10 +7295,10 @@ lemma gK
  refine ⟨R,qk,oT.le.trans hD.1,Hg.trans hD.2.1, ?_, ?_⟩
  ·calc
    X.card≤ m^Delta.card*D.carrier.card:=hD.2.2.1
-   _≤ m^Delta.card*(4^D.rank*R.carrier.card) :=
+   _≤ m^Delta.card*(4^D.rank*R.carrier.card):=
     Qr _ ya
    _≤ m^Delta.card*(4^(C.rank+Delta.card)*R.carrier.card):=by
-    have hpow:4^D.rank≤4^(C.rank+Delta.card) :=
+    have hpow:4^D.rank≤4^(C.rank+Delta.card):=
      QR (by omega) hD.1
     exact Qr _ (QQ _ hpow)
  ·intro t ht psi cT
@@ -7332,7 +7335,7 @@ lemma iD
          (aF+aF:ℝ≥0):=by
  classical
  obtain ⟨a8,C,Delta,gJ,lj,hC,td,
-   fH,u1,j7⟩ :=
+   fH,u1,j7⟩:=
   ay.aI.mY
    B rH X hX ud eta fC
  have yb:C.rank=B.rank:=by simp[hC]
@@ -7342,9 +7345,9 @@ lemma iD
  have hinv:0≤(((m:ℝ≥0)⁻¹ :ℝ)):=by positivity
  have BP :
    (Delta.card:ℝ)*(((m:ℝ≥0)⁻¹ :ℝ)) ≤
-    (2*pi)⁻¹ :=
+    (2*pi)⁻¹:=
   (Qi fH hinv).trans dV
- obtain ⟨R,qk,oT,yc,vZ,l7⟩ :=
+ obtain ⟨R,qk,oT,yc,vZ,l7⟩:=
   gK
    C td (ay.c5.cj X eta) Delta aF m hm
     (C.ai aF).carrier (fun _ hx↦hx) HZ BP j7
@@ -7404,7 +7407,7 @@ lemma fk
  let q:=⌈1+log (min 1 ((L.card:ℝ)/M.card))⁻¹⌉₊
  let wK:=ay.cQ q
   ((delta/m)/exp 1)
- obtain ⟨T,z,ui,ML,pT,_hXdiff,nk,j8⟩ :=
+ obtain ⟨T,z,ui,ML,pT,_hXdiff,nk,j8⟩:=
   ay.mX
    hA bl.aE delta cu m hm M L hM hL
  let X := -z+ᵥ T
@@ -7412,7 +7415,7 @@ lemma fk
  let dim:=ay.aI.bf bl T (1/2)
  let n:=dh*a6 dim
  have hn := QP pX (gf dim)
- have dV:dim*(((n:ℝ≥0)⁻¹ :ℝ))≤(2*pi)⁻¹ :=by
+ have dV:dim*(((n:ℝ≥0)⁻¹ :ℝ))≤(2*pi)⁻¹:=by
   have oQ:0≤dim:=by
    have nk:(0:ℝ)<T.card:=by exact_mod_cast uW.card_pos
    have ch:(T.card:ℝ)≤bl.carrier.card:=by
@@ -7441,13 +7444,13 @@ lemma fk
    exact_mod_cast(RJ J1 EG).2 BQ
   exact(iO hinv oQ).trans dc
  obtain ⟨a8,fl,Delta,R,gJ,lj,oU,AT,
-   fH,u1,qk,oT,yc,vZ,l7⟩ :=
+   fH,u1,qk,oT,yc,vZ,l7⟩:=
   iD
    bl sx T uW ui (1/2) (by norm_num)
     aF n hn dy (by simpa[dim] using dV)
  let F:G→ℂ:=(aC (((aC (mu A) ((indicator M fun _↦(1:_)))))) (mu L))
  let P:G→ℂ:=(aC ((ep (mu X) m)) F)
- let phase:ℝ :=
+ let phase:ℝ:=
   4*pi*(Delta.card:ℝ)*(((n:ℝ≥0)⁻¹ :ℝ)) +
    400*((max bl.rank 1:ℕ):ℝ)*(aF+aF:ℝ≥0)
  have H3:0≤phase:=by
@@ -7487,18 +7490,18 @@ lemma fk
  ·simpa[n,dim] using vZ
  ·intro t ht
   simpa[F,phase,n,dim,Qo] using jl t ht
-noncomputable def aS (A:Finset G) (x:G):ℝ :=
+noncomputable def aS (A:Finset G) (x:G):ℝ:=
  if x∈A then (A.card:ℝ)⁻¹ else 0
-noncomputable def d9 (f g:G→ℝ) (x:G):ℝ :=
+noncomputable def d9 (f g:G→ℝ) (x:G):ℝ:=
  ∑ y:G,f y*g (x-y)
-noncomputable def a2 (f g:G→ℝ) (x:G):ℝ :=
+noncomputable def a2 (f g:G→ℝ) (x:G):ℝ:=
  ∑ y:G,f y*g (y-x)
-noncomputable def bC (f g:G→ℝ):ℝ :=
+noncomputable def bC (f g:G→ℝ):ℝ:=
  ∑ x:G,f x*g x
-noncomputable def bJ (A:Finset G) (x:G):ℝ :=
+noncomputable def bJ (A:Finset G) (x:G):ℝ:=
  if x∈A then 1 else 0
 noncomputable def bW
-  (aX a3 S:Finset G) (t:G):ℝ :=
+  (aX a3 S:Finset G) (t:G):ℝ:=
  ∑ a₁:G, ∑ a₂:G,
   bJ aX a₁*bJ a3 a₂*bJ S (t+a₁-a₂)
 lemma d7
@@ -7588,7 +7591,7 @@ lemma mZ
  calc
   |∑ t∈D,(bC (fun x↦f (x-t)) h-bC f h)|
     ≤ ∑ t∈D,
-      |bC (fun x↦f (x-t)) h-bC f h| :=
+      |bC (fun x↦f (x-t)) h-bC f h|:=
      abs_sum_le_sum_abs (fun t ↦
       bC (fun x↦f (x-t)) h-bC f h) D
   _≤ ∑ _t∈D,eps:=sum_le_sum fun t ht↦jl t ht
@@ -7615,7 +7618,7 @@ lemma ji
  simp only[sub_zero] at hzero
  rw[d7 fY g9,hzero]
  rw[←UT,TE]
- have ch:(0:ℝ)<(aX.card:ℝ)*a3.card :=
+ have ch:(0:ℝ)<(aX.card:ℝ)*a3.card:=
   QM (by exact_mod_cast fY.card_pos) (by exact_mod_cast g9.card_pos)
  rw[RT ch]
  apply(QF ch).2
@@ -7630,9 +7633,9 @@ namespace aN
 noncomputable section
 variable {G:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
  [MeasurableSpace G] [DiscreteMeasurableSpace G]
-def dU (D E:Finset G):G→ℝ≥0 :=
+def dU (D E:Finset G):G→ℝ≥0:=
  (aC ((@mu (ℝ≥0) _ _) D) (mu E))
-def bh (D E:Finset G):G→ℝ≥0 :=
+def bh (D E:Finset G):G→ℝ≥0:=
  (al (dU D E) (dU D E))
 omit [DiscreteMeasurableSpace G] [MeasurableSpace G] in
 lemma wY {D E:Finset G} (hD:D.Nonempty) (hE:E.Nonempty) :
@@ -7756,17 +7759,17 @@ lemma eZ
  have hB := B.aE
  have dc :
    ∑ x:G,(@mu (ℝ) _ _) A x*mu B.carrier x =
-    (B.carrier.card:ℝ)⁻¹ :=by
+    (B.carrier.card:ℝ)⁻¹:=by
   calc
    _ =
-     ∑ x:G,(@mu (ℝ) _ _) A x*(B.carrier.card:ℝ)⁻¹ :=by
+     ∑ x:G,(@mu (ℝ) _ _) A x*(B.carrier.card:ℝ)⁻¹:=by
     apply Io rfl
     intro x _
     by_cases hx:x∈A
     ·rw[mu_apply,mu_apply]
      simp[hx,zq hx]
     ·simp[mu_apply,hx]
-   _=(B.carrier.card:ℝ)⁻¹ :=by
+   _=(B.carrier.card:ℝ)⁻¹:=by
     rw[←Qt,kW ℝ hA,QT]
  have kE :
    ∑ x:G, |(@mu (ℝ) _ _) B.carrier (x-t)-mu B.carrier x| ≤
@@ -7790,10 +7793,10 @@ lemma eZ
   _
                                          ≤
     ∑ x:G, |(@mu (ℝ) _ _) A x *
-     (mu B.carrier (x-t)-mu B.carrier x)| :=
+     (mu B.carrier (x-t)-mu B.carrier x)|:=
    TQ _ _
   _= ∑ x:G,(@mu (ℝ) _ _) A x *
-     |mu B.carrier (x-t)-mu B.carrier x| :=by
+     |mu B.carrier (x-t)-mu B.carrier x|:=by
    apply Io rfl
    intro x _
    have LI:0≤(@mu (ℝ) _ _) A x:=by
@@ -7801,17 +7804,17 @@ lemma eZ
     positivity
    rw[SU,QC LI]
   _≤ ∑ x:G,(A.card:ℝ)⁻¹ *
-     |(@mu (ℝ) _ _) B.carrier (x-t)-mu B.carrier x| :=by
+     |(@mu (ℝ) _ _) B.carrier (x-t)-mu B.carrier x|:=by
    apply QI
    intro x _
    apply Qi _ (Q8 _)
    rw[mu_apply]
    split_ifs<;>simp
   _=(A.card:ℝ)⁻¹ *
-     ∑ x:G, |(@mu (ℝ) _ _) B.carrier (x-t)-mu B.carrier x| :=by
+     ∑ x:G, |(@mu (ℝ) _ _) B.carrier (x-t)-mu B.carrier x|:=by
    rw[Qj]
   _≤(A.card:ℝ)⁻¹ *
-     (200*((max B.rank 1:ℕ):ℝ)*(aF:ℝ)) :=
+     (200*((max B.rank 1:ℕ):ℝ)*(aF:ℝ)):=
    iO kE (by positivity)
 omit [DiscreteMeasurableSpace G] [MeasurableSpace G] in
 lemma ko
@@ -7855,7 +7858,7 @@ lemma ko
                                                  ≤
      |((al ((@mu (ℝ) _ _) A) (mu B.carrier))) t-m| +
      |((al (mu B.carrier) (mu A))) t-m| +
-     |((al (mu B.carrier) (mu B.carrier))) t-m| :=by
+     |((al (mu B.carrier) (mu B.carrier))) t-m|:=by
       have l4:=abs_sub
        ((((al ((@mu (ℝ) _ _) A) (mu B.carrier))) t-m) +
         (((al (mu B.carrier) (mu A))) t-m))
@@ -7931,7 +7934,7 @@ lemma uk
  have yd:(0:ℝ)<K.card:=by exact_mod_cast hK.card_pos
  have fF:0< main:=by simp[main,yd]
  have ft := i7 hD hE
- have wL:an.cw ((↑) ∘ nu) :=
+ have wL:an.cw ((↑) ∘ nu):=
   ⟨fun x↦by exact_mod_cast(show 0≤nu x by exact gS D E x),
    by simpa using QA (fun z:ℝ≥0↦(z:ℝ)) ft⟩
  have LJ :
@@ -7971,15 +7974,15 @@ lemma uk
    aK ((↑) ∘ nu) f sA:=by
   calc
    _ ≤
-     an.aM ((↑) ∘ nu) f sA^sA :=
+     an.aM ((↑) ∘ nu) f sA^sA:=
     Qp (by positivity) EH.le sA
-   _=aK ((↑) ∘ nu) f sA :=
+   _=aK ((↑) ∘ nu) f sA:=
     an.jr wL LK
  have c3: ∀ x,g0 x=main*(1+f x):=by
   intro x
   simp[g0,Q2,RV]
   ring
- obtain ⟨r,hr,At,yX,Dl⟩ :=
+ obtain ⟨r,hr,At,yX,Dl⟩:=
   an.pQ wL
    (f:=f) (fB:=g0) (η:=epsilon/2)
    (bo:=main) (by positivity) (by linarith) fF
@@ -8021,7 +8024,7 @@ namespace ay
 namespace cA
 variable {G:Type*} [Fintype G] [AddCommGroup G] [DecidableEq G]
 noncomputable section
-def cS (A B:Finset G) {p:ℕ} (s:Fin p→G):Finset G :=
+def cS (A B:Finset G) {p:ℕ} (s:Fin p→G):Finset G:=
  B.filter fun b↦ ∀ i,b-s i∈A
 omit [Fintype G] in
 lemma kJ (A B:Finset G) {p:ℕ} (s:Fin p→G) :
@@ -8032,9 +8035,9 @@ omit [Fintype G] in
 @[simp] lemma jn {A B:Finset G} {p:ℕ} {s:Fin p→G} {b:G} :
   b∈cS A B s↔b∈B∧ ∀ i,b-s i∈A:=by
  simp[cS]
-def wM (aX a3:Finset G) (F:G→ℝ):ℝ :=
+def wM (aX a3:Finset G) (F:G→ℝ):ℝ:=
  ∑ a₁∈aX, ∑ a₂∈a3,F (a₁-a₂)
-def ef (A:Finset G) (x:G):ℕ :=
+def ef (A:Finset G) (x:G):ℕ:=
  #(Finset.univ.filter fun t:G↦x-t∈A∧ -t∈A)
 private lemma sB (A:Finset G) (ey b₂:G) :
   (∑ s:G,if ey-s∈A∧b₂-s∈A then (1:ℝ) else 0) =
@@ -8145,13 +8148,13 @@ structure aA (original:Finset G) where
  eR :
   ∀ x∈restriction.set,x-shift∈original
 namespace aA
-def e9 {original:Finset G} (s:aA original):Finset G :=
+def e9 {original:Finset G} (s:aA original):Finset G:=
  s.restriction.e9
-def density {original:Finset G} (s:aA original):ℝ :=
+def density {original:Finset G} (s:aA original):ℝ:=
  s.restriction.density
-def rank {original:Finset G} (s:aA original):ℕ :=
+def rank {original:Finset G} (s:aA original):ℕ:=
  s.restriction.rank
-def card {original:Finset G} (s:aA original):ℕ :=
+def card {original:Finset G} (s:aA original):ℕ:=
  s.restriction.card
 lemma dI {original:Finset G} (s:aA original) :
   0<s.density:=s.restriction.dI
@@ -8180,15 +8183,15 @@ lemma qZ {original:Finset G} {q:ℝ} {aq:ℕ}
   {aU:ℝ} (hq:0≤q) {n:ℕ}
   {s t:aA original}
   (h:cU q aq aU n s t) :
-  q^n*s.density≤t.density :=
+  q^n*s.density≤t.density:=
  h.forget.qZ hq
 lemma card_bound {original:Finset G} {q:ℝ} {aq:ℕ}
   {aU:ℝ} {n:ℕ} {s t:aA original}
   (h:cU q aq aU n s t) :
-  exp (-(n:ℝ)*aU)*(s.card:ℝ)≤(t.card:ℝ) :=
+  exp (-(n:ℝ)*aU)*(s.card:ℝ)≤(t.card:ℝ):=
  h.forget.card_bound
 end cU
-def dn (A C:Finset G) (x:G):Finset G :=
+def dn (A C:Finset G) (x:G):Finset G:=
  (C.filter fun c=>x-c∈A).image fun c=>-c
 omit [Fintype G] in
 @[simp] lemma e4 {A C:Finset G} {x z:G} :
@@ -8356,7 +8359,7 @@ lemma nn
       (ag.aS aX)
       (ag.aS a3)))
     (ag.bJ S):=by
- have Nn :=
+ have Nn:=
   ag.ji
    fY g9 uj
  have dc :
@@ -8371,7 +8374,7 @@ lemma nn
  linarith
 section zS
 variable [MeasurableSpace G] [DiscreteMeasurableSpace G]
-def bj (A aL a0:Finset G) (p:ℕ):ℝ :=
+def bj (A aL a0:Finset G) (p:ℕ):ℝ:=
  (4:ℝ)⁻¹ *
    (b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))^(2*p) /
   (A.card:ℝ)^(2*p)
@@ -8474,11 +8477,11 @@ lemma gQ
 omit [DiscreteMeasurableSpace G] [MeasurableSpace G] in
 theorem qH (A B : Finset G) (p : ℕ) :
     (∑ u : Fin p → G, ((cA.cS A B u).card : ℝ)) =
-      (A.card : ℝ) ^ p * B.card := by
+      (A.card : ℝ) ^ p * B.card:= by
   classical
   have sC :
       ∑ u : Fin p → G, (cA.cS A B u).card =
-        A.card ^ p * B.card := by
+        A.card ^ p * B.card:= by
     simp only [lN, cA.cS,
       Set.indicator_apply, mem_coe, mem_filter,
       mul_sum, sum_mul, @sum_comm G, Fintype.piFinset_univ,
@@ -8542,7 +8545,7 @@ lemma pZ
   rcases mul_pos_iff.mp rY with gy | eY
   ·exact gy.2
   ·exact(Rd jt.le eY.1).elim
- let M:ℝ :=
+ let M:ℝ:=
   2⁻¹ *N^p*(Real.sqrt aL.card*Real.sqrt a0.card) /
    (A.card:ℝ)^p
  have hM:0<M:=by
@@ -8585,7 +8588,7 @@ lemma pZ
        have No:=(Finset.mem_filter.mp hu).2.2
        exact Sk ((Real.sqrt_lt' hM).2 OZ)
         (Real.sqrt_pos.2 ((hg u).lt_of_ne' No))
-     _≤ ∑ u,M*Real.sqrt (g u) :=
+     _≤ ∑ u,M*Real.sqrt (g u):=
       Tj fun u↦by positivity
      _=M*(∑ u,Real.sqrt ((aX u).card) *
         Real.sqrt ((a3 u).card)):=by
@@ -8665,12 +8668,12 @@ structure aW (A aL a0:Finset G)
   (a3.card:ℝ)/a0.card
 namespace aW
 def bg
-  (A aL a0:Finset G) (p:ℕ) (epsilon:ℝ):Finset G :=
+  (A aL a0:Finset G) (p:ℕ) (epsilon:ℝ):Finset G:=
  s p epsilon aL a0 A∩(aL-a0)
 omit [DiscreteMeasurableSpace G] in
 lemma oX
   (A aL a0:Finset G) (p:ℕ) (epsilon:ℝ) :
-  bg A aL a0 p epsilon⊆aL-a0 :=
+  bg A aL a0 p epsilon⊆aL-a0:=
  Sd
 omit [DiscreteMeasurableSpace G] in
 lemma lR
@@ -8753,7 +8756,7 @@ lemma q9
   (oP: ∃ x,x∈aL-a0∧x∈A-A ∧
    x∉s p epsilon aL a0 A) :
   Nonempty (aW A aL a0 p epsilon delta):=by
- obtain ⟨aX,fY,a3,g9,ft,y6,y7⟩ :=
+ obtain ⟨aX,fY,a3,g9,ft,y6,y7⟩:=
   cA.v7 aL a0 eM tE cu hp u3
    wb hB hA oP
  refine ⟨{
@@ -8775,7 +8778,7 @@ lemma ma
    x∈s p epsilon aL a0 A) :
   Nonempty (aW A aL a0 p epsilon delta):=by
  classical
- obtain ⟨u,fY,g9,y6,y7⟩ :=
+ obtain ⟨u,fY,g9,y6,y7⟩:=
   pZ A aL a0 p u3 hB hA
  let aX:=cA.cS A aL u
  let a3:=cA.cS A a0 u
@@ -8881,7 +8884,7 @@ def cb.mono
   calc
    _
 
-     ≤ bm*(data.aX.card:ℝ)*data.a3.card :=
+     ≤ bm*(data.aX.card:ℝ)*data.a3.card:=
     P.oY t ht
    _≤lA*(data.aX.card:ℝ)*data.a3.card:=by
     gcongr
@@ -8944,7 +8947,7 @@ lemma lW
  calc
   _ ≤
     threshold* ∑ x∈S,
-     ((aC ((@mu ℝ _ _) D) (((al (mu aX) (mu a3)))))) x :=
+     ((aC ((@mu ℝ _ _) D) (((al (mu aX) (mu a3)))))) x:=
    iO ft oZ
   _= ∑ x∈S,
     threshold*((aC ((@mu ℝ _ _) D) (((al (mu aX) (mu a3)))))) x:=by
@@ -8966,7 +8969,7 @@ lemma mD
   (ic:lower≤ ∑ x:G,w x*f x) :
   ∃ x:G,lower≤f x:=by
  classical
- obtain ⟨x,_hx,Dp⟩ :=
+ obtain ⟨x,_hx,Dp⟩:=
   TX Finset.univ f (Finset.univ_nonempty :
    (Finset.univ:Finset G).Nonempty)
  refine ⟨x,ic.trans ?_⟩
@@ -9059,7 +9062,7 @@ lemma lD
  have Gg:lower≤ ∑ z:G,w z*F z:=by
   rw[←kp]
   exact ic
- obtain ⟨z,hz,y8⟩ :=
+ obtain ⟨z,hz,y8⟩:=
   lB O3 hw wc u6 Gg
  obtain ⟨d,hd,e,he,O5⟩:=Finset.mem_sub.mp hz
  refine ⟨z,hz, ?_, ?_⟩
@@ -9102,12 +9105,12 @@ lemma lE
   calc
    lower^p ≤
      an.aM
-       ((↑) ∘ nu:G→ℝ) ((al ((@mu ℝ _ _) A) (mu A))) p^p :=
+       ((↑) ∘ nu:G→ℝ) ((al ((@mu ℝ _ _) A) (mu A))) p^p:=
     Qp AV ic p
    _=aK ((↑) ∘ nu:G→ℝ)
-     ((al ((@mu ℝ _ _) A) (mu A))) p :=
+     ((al ((@mu ℝ _ _) A) (mu A))) p:=
     an.jr rq hp
- obtain ⟨z,hz,um,EN⟩ :=
+ obtain ⟨z,hz,um,EN⟩:=
   lD hD hE
    ((al ((@mu ℝ _ _) A) (mu A))) p (by simpa[nu] using yW)
  let u7:G→NNReal:=(al ((@mu NNReal _ _) (z+ᵥ E)) (mu D))
@@ -9137,7 +9140,7 @@ lemma lE
   exact Dq
  have AW:0 ≤
    an.aM
-    ((↑) ∘ u7:G→ℝ) ((al ((@mu ℝ _ _) A) (mu A))) p :=
+    ((↑) ∘ u7:G→ℝ) ((al ((@mu ℝ _ _) A) (mu A))) p:=
   an.j3 Hj _ _
  have yh:lower ≤
    an.aM
@@ -9170,8 +9173,8 @@ lemma m0
     calc
      _ =
        (D.card:ℝ)⁻¹ *((A.card:ℝ)*(A.card:ℝ)⁻¹):=by ring
-     _=(D.card:ℝ)⁻¹ :=by rw[Tw sF,Q3]
-     _=1*(D.card:ℝ)⁻¹ :=by rw[QT]
+     _=(D.card:ℝ)⁻¹:=by rw[Tw sF,Q3]
+     _=1*(D.card:ℝ)⁻¹:=by rw[QT]
    ·simp[J9,Ka]
   ·simp[J9]
  ·intro y
@@ -9187,11 +9190,11 @@ lemma p0
  simp_rw[←iM,pL,conjneg_conjneg]
  calc
   _ =
-    (aC (((aC a (conjneg a₁)))) (((aC (conjneg a) a₂)))) :=
+    (aC (((aC a (conjneg a₁)))) (((aC (conjneg a) a₂)))):=
    ir _ _ _ _
   _=(aC (((aC (conjneg a₁) a))) (((aC a₂ (conjneg a))))):=by
    rw[fA a,fA (conjneg a) a₂]
-  _=(aC (((aC (conjneg a₁) a₂))) (((aC a (conjneg a))))) :=
+  _=(aC (((aC (conjneg a₁) a₂))) (((aC a (conjneg a))))):=
    ir _ _ _ _
   _=(aC (((aC (((aC a₂ (conjneg a₁)))) a))) (conjneg a)):=by
    rw[fA (conjneg a₁) a₂]
@@ -9236,7 +9239,7 @@ lemma jy
   calc
    _ ≤threshold*mass:=ic
    _≤ ∑ x:G,
-     ((aC ((@mu ℝ _ _) D) (((al (mu aX) (mu a3)))))) x*((al (mu A) (mu A))) x :=
+     ((aC ((@mu ℝ _ _) D) (((al (mu aX) (mu a3)))))) x*((al (mu A) (mu A))) x:=
     EP
    _= ∑ x:G,w x*f x:=by
     rw[xD]
@@ -9267,10 +9270,10 @@ structure bt where
   (ba.ai (outer+inner)).carrier.card ≤
    2*(ba.ai (outer-inner)).carrier.card
 namespace bt
-def carrier (c:bt (G:=G)):Finset G :=
+def carrier (c:bt (G:=G)):Finset G:=
  (c.ba.ai c.outer).carrier
 omit [DecidableEq G] in
-lemma aE (c:bt (G:=G)):c.carrier.Nonempty :=
+lemma aE (c:bt (G:=G)):c.carrier.Nonempty:=
  (c.ba.ai c.outer).aE
 def eo (c:bt (G:=G))
   (A:Finset G) (hA:A.Nonempty) (ER:A⊆c.carrier) :
@@ -9321,7 +9324,7 @@ lemma od (B:aj G) (dF:B.a1) :
       (B.ai (1+aF)).carrier.card ≤
         2*(B.ai (1-aF)).carrier.card:=by
     exact_mod_cast EU
-  let c:bt (G:=G) :=
+  let c:bt (G:=G):=
     { ba:=B
       outer:=1
       inner:=aF
@@ -9387,7 +9390,7 @@ lemma nq
      ag.bW aX a3 S 0| ≤
     error*(aX.card:ℝ)*a3.card:=by
  classical
- let F:G→ ℂ :=
+ let F:G→ ℂ:=
   (aC (((aC ((@mu ℂ _ _) (-aX)) (((indicator S fun _↦(1:_)):G→ ℂ))))) (mu a3))
  have hF (u:G) :
    F u=Complex.ofReal
@@ -9403,7 +9406,7 @@ lemma nq
  have gX :
    ‖(τ (-t) F-F) 0‖ ≤error:=by
   calc
-   ‖(τ (-t) F-F) 0‖ ≤(aJ (∞) (τ (-t) F-F)) :=
+   ‖(τ (-t) F-F) 0‖ ≤(aJ (∞) (τ (-t) F-F)):=
     vw
    _≤error:=by simpa only[F] using jl (-t) eY
  have Hk :
@@ -9414,7 +9417,7 @@ lemma nq
    hF t,hF 0, ←Complex.ofReal_sub,Rf,QK,
    ←UT] at gX
   exact gX
- have ch:(0:ℝ)<(aX.card:ℝ)*a3.card :=
+ have ch:(0:ℝ)<(aX.card:ℝ)*a3.card:=
   QM (by exact_mod_cast fY.card_pos) (by exact_mod_cast g9.card_pos)
  rw[TE,RT ch] at Hk
  have pO:=(QF ch).mp Hk
@@ -9467,10 +9470,10 @@ lemma h4
  rw[hU aX a3 S (-t),
   hU aX a3 S 0] at h
  simpa[Qx,Q6,Qo] using h
-noncomputable def mb (M L:Finset G):ℕ :=
+noncomputable def mb (M L:Finset G):ℕ:=
  ⌈1+log (min 1 ((L.card:ℝ)/M.card))⁻¹⌉₊
 noncomputable def cm
-  (M L:Finset G) (dv:ℝ) (m:ℕ):ℕ :=
+  (M L:Finset G) (dv:ℝ) (m:ℕ):ℕ:=
  cQ (mb M L)
   ((dv/m)/exp 1)
 lemma ej
@@ -9535,7 +9538,7 @@ lemma ej
   obtain ⟨T,X,z,a8,fl,Delta,R,ui,_hzT,_hX,
       pT,nk,gJ,lj,oU,AT,
       fH,_hDeltaSpec,qk,oT,yc,vZ,
-      jl⟩ :=
+      jl⟩:=
     ag.fk
       (A:=-data.a3) Gi dv sH m hm
       (-S) data.aX LX gN.1 bl sx aF dy
@@ -9543,7 +9546,7 @@ lemma ej
   let n :=
     dh*ag.a6
       (aI.bf bl T (1/2))
-  let p3:ℝ :=
+  let p3:ℝ:=
     2*dv +
       (4*pi*(Delta.card:ℝ) *
           ((((n:ℕ):NNReal)⁻¹ :ℝ)) +
@@ -9596,7 +9599,7 @@ lemma ej
         gcongr
 end sG
 def bV {original:Finset G} (s:aA original)
-  (ak aB:bt (G:=G)) (epsilon:ℝ):Prop :=
+  (ak aB:bt (G:=G)) (epsilon:ℝ):Prop:=
  ∃ x∈s.e9,
   (1-epsilon)*s.density ≤
    a9 s.restriction.set ak.carrier x ∧
@@ -9660,7 +9663,7 @@ private lemma pr
  simp only[Rf,QO,UA] at h
  have h': |ao a a x| =
    (Fintype.card G:ℝ) *
-    ‖dT.convolution ((↑) ∘ a) ((↑) ∘ a) x‖ :=by
+    ‖dT.convolution ((↑) ∘ a) ((↑) ∘ a) x‖:=by
   simpa only[QK] using h
  rw[h',QL]
 omit [DecidableEq G] in
@@ -9674,7 +9677,7 @@ private lemma k8
  simp only[Rf,QO,UA] at h
  have h': |aZ a a x| =
    (Fintype.card G:ℝ) *
-    ‖dT.a2 ((↑) ∘ a) ((↑) ∘ a) x‖ :=by
+    ‖dT.a2 ((↑) ∘ a) ((↑) ∘ a) x‖:=by
   simpa only[QK] using h
  rw[h',QL]
 omit [DecidableEq G] in
@@ -9742,11 +9745,11 @@ lemma tG
     ((↑) ∘ aN.bh D E)
     (aZ a a) p:=by
  have ju:an.cw
-   (af B.carrier) :=
+   (af B.carrier):=
   ⟨bO B.carrier,
    cf B.aE⟩
  have rq:an.cw
-   ((↑) ∘ aN.bh D E) :=
+   ((↑) ∘ aN.bh D E):=
   ⟨fun x↦by
    exact_mod_cast(show 0≤aN.bh D E x by
     exact aN.gS D E x),
@@ -9789,11 +9792,11 @@ lemma nr
      ((al ((@mu (ℝ) _ _) A) (mu A))) (an.cz epsilon p) <
     (1+epsilon/8)*(B.carrier.card:ℝ)⁻¹) :
   an.aM tH pI p ≤
-   epsilon*(B.carrier.card:ℝ)⁻¹ :=by
+   epsilon*(B.carrier.card:ℝ)⁻¹:=by
  let nu:=aN.bh D E
  have ft :=
   aN.i7 hD hE
- have rq:an.cw ((↑) ∘ nu) :=
+ have rq:an.cw ((↑) ∘ nu):=
   ⟨fun x↦by
    exact_mod_cast(show 0≤nu x by
     exact aN.gS D E x),
@@ -9805,7 +9808,7 @@ lemma nr
    ju rq eM fF hp (by simpa[nu] using lh) _
    (by simpa[nu] using qv)
  intro iU
- obtain ⟨r,hr,_hreven,Jh,Ib⟩ :=
+ obtain ⟨r,hr,_hreven,Jh,Ib⟩:=
   aN.uk dF hA zq hD hE dy
    kI eM oV d5 hp (by simpa[nu] using iU)
  exact ⟨r,hr,Jh,by simpa[nu] using Ib⟩
@@ -9819,7 +9822,7 @@ namespace ay
 noncomputable section
 namespace aj
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def rO (m:ℕ) (w r:ℝ):Fin (2*m+1) :=
+def rO (m:ℕ) (w r:ℝ):Fin (2*m+1):=
  ⟨min ⌊((r+w)*(m:ℝ))/w⌋₊ (2*m),
   Nat.lt_succ_iff.mpr (Nat.min_le_right _ _)⟩
 lemma ou
@@ -9901,14 +9904,14 @@ lemma ou
  have Ds: -w<(r-s)*(m:ℝ):=by
   have h:=(SP z7).mp BV
   simpa only[neg_one_mul] using h
- have Kf:r-s<w/(m:ℝ) :=
+ have Kf:r-s<w/(m:ℝ):=
   (SP qD).2 Dr
  have ic: -(w/(m:ℝ))<r-s:=by
   have h:=(Tv qD).2 Ds
   simpa only[neg_div] using h
  exact(abs_lt.2 ⟨ic,Kf⟩).le
 def fv (B:aj G) (a8:NNReal) (m:ℕ)
-  (x:↥(B.ai a8).carrier):B.eX→Fin (2*m+1) :=
+  (x:↥(B.ai a8).carrier):B.eX→Fin (2*m+1):=
  fun γ ↦
   rO m ((a8:ℝ)*(B.width γ.1:ℝ))
    (cx (γ.1 x.1))
@@ -9935,7 +9938,7 @@ private lemma kP
   (Qn (by positivity) (by positivity)) CW CX vU
  calc
   _ ≤
-    |cx (γ x.1)-cx (γ y.1)| :=
+    |cx (γ x.1)-cx (γ y.1)|:=
    gu _ _
   _≤((a8:ℝ)*(B.width γ:ℝ))/(m:ℝ):=hdiv
   _=((a8/(m:NNReal):NNReal):ℝ) *
@@ -9957,7 +9960,7 @@ private lemma ps
    Classical.choice jv
   let f :
     {x:↥(B.ai a8).carrier// B.fv a8 m x=a} →
-     ↥(B.ai (a8/(m:NNReal))).carrier :=
+     ↥(B.ai (a8/(m:NNReal))).carrier:=
    fun x ↦
     ⟨x.1.1-x₀.1.1,
      kP B a8 hm
@@ -9972,9 +9975,9 @@ private lemma ps
   calc
    _
                                             ≤
-     Fintype.card ↥(B.ai (a8/(m:NNReal))).carrier :=
+     Fintype.card ↥(B.ai (a8/(m:NNReal))).carrier:=
     R1 f hf
-   _=(B.ai (a8/(m:NNReal))).carrier.card :=
+   _=(B.ai (a8/(m:NNReal))).carrier.card:=
     Rx _
  ·simp only[To] at jv
   simp
@@ -10001,7 +10004,7 @@ lemma h6
  have xS :
    Fintype.card S*(B.ai (a8/(m:NNReal))).carrier.card <
     Fintype.card ↥(B.ai a8).carrier:=by omega
- obtain ⟨a,ha⟩ :=
+ obtain ⟨a,ha⟩:=
   Rk (f:=q) xS
  have Em: #{x | q x=a} ≤
    (B.ai (a8/(m:NNReal))).carrier.card:=by
@@ -10018,7 +10021,7 @@ lemma cM
  calc
   _ ≤
     (2*m+1)^B.rank *
-     (B.ai (a8/(m:NNReal))).carrier.card :=
+     (B.ai (a8/(m:NNReal))).carrier.card:=
    h6 B a8 hm
   _≤(3*m)^B.rank *
      (B.ai (a8/(m:NNReal))).carrier.card:=by
@@ -10067,7 +10070,7 @@ lemma fQ
   (ch:beta*(B.carrier.card:ℝ)≤(X.card:ℝ)) :
   aI.bf B X (1/2) ≤
    8*(1+log (2/beta)):=by
- have h :=
+ have h:=
   lX B X hV
    (by norm_num:(0:ℝ)<1/2) hX ch
  convert h using 1
@@ -10085,18 +10088,18 @@ open Finset
 open scoped NNReal
 namespace ay.ar
 noncomputable section
-def ax (d aq:ℕ):ℕ :=
+def ax (d aq:ℕ):ℕ:=
  1024*(d+1)*aq
-def bn (d aq:ℕ):ℕ :=
+def bn (d aq:ℕ):ℕ:=
  819200*ax d aq*2^d
-def bd (d aq:ℕ):ℕ :=
+def bd (d aq:ℕ):ℕ:=
  76800*ax d aq*2^(d+1)
 lemma iH {d aq:ℕ} (cE:0<aq) :
   0<ax d aq:=by
  unfold ax
  positivity
 lemma y9 {d aq:ℕ} (cE:0<aq) :
-  1≤ax d aq :=
+  1≤ax d aq:=
  Nat.one_le_iff_ne_zero.mpr (iH cE).ne'
 lemma i8 {d aq r:ℕ}
   (cE:0<aq)
@@ -10122,14 +10125,14 @@ lemma p6 {d aq r:ℕ}
  have lF:=i8 cE cK
  unfold bn
  calc
-  _ ≤100*ax d aq :=
+  _ ≤100*ax d aq:=
    Qr 100 lF
   _≤819200*ax d aq*2^d:=by
    have qI:100≤819200:=by omega
    calc
-    _ ≤819200*ax d aq :=
+    _ ≤819200*ax d aq:=
      QQ _ qI
-    _≤819200*ax d aq*2^d :=
+    _≤819200*ax d aq*2^d:=
      Q4 _ (RF (by norm_num) _)
 lemma tI {d aq r:ℕ}
   (cE:0<aq)
@@ -10170,12 +10173,12 @@ lemma wd {d aq r:ℕ}
   positivity
  have hinv :
    (bn d aq:ℝ)⁻¹ ≤
-    ((819200:ℝ)*(max r 1:ℕ)*(2:ℝ)^d)⁻¹ :=
+    ((819200:ℝ)*(max r 1:ℕ)*(2:ℝ)^d)⁻¹:=
   (RJ Hl xE).2 hbound
  calc
   _ ≤
     400*((max r 1:ℕ):ℝ) *
-     ((819200:ℝ)*(max r 1:ℕ)*(2:ℝ)^d)⁻¹ :=by
+     ((819200:ℝ)*(max r 1:ℕ)*(2:ℝ)^d)⁻¹:=by
    gcongr
   _=(1/2048:ℝ)*(1/(2:ℝ)^d):=by
    have tc:(0:ℝ)<(max r 1:ℕ):=by positivity
@@ -10192,14 +10195,14 @@ lemma nZ {d aq r:ℕ}
  have lF:=i8 cE cK
  unfold bd
  calc
-  _ ≤200*ax d aq :=
+  _ ≤200*ax d aq:=
    Qr 200 lF
   _≤76800*ax d aq*2^(d+1):=by
    have qI:200≤76800:=by omega
    calc
-    _ ≤76800*ax d aq :=
+    _ ≤76800*ax d aq:=
      QQ _ qI
-    _≤76800*ax d aq*2^(d+1) :=
+    _≤76800*ax d aq*2^(d+1):=
      Q4 _ (RF (by norm_num) _)
 lemma rb {d aq r:ℕ}
   (cE:0<aq)
@@ -10213,13 +10216,13 @@ lemma rb {d aq r:ℕ}
   positivity
  have hinv :
    (bd d aq:NNReal)⁻¹ ≤
-    (200*(max r 1:ℕ):NNReal)⁻¹ :=by
+    (200*(max r 1:ℕ):NNReal)⁻¹:=by
   apply(RJ kB oO).2
   exact_mod_cast si
  calc
   _ ≤
     (200*(max r 1:ℕ):NNReal)⁻¹ +
-     (200*(max r 1:ℕ):NNReal)⁻¹ :=
+     (200*(max r 1:ℕ):NNReal)⁻¹:=
    Sr hinv hinv
   _=1/(100*(max r 1:ℕ):NNReal):=by
    have tc:(0:NNReal)<(max r 1:ℕ):=by positivity
@@ -10232,7 +10235,7 @@ section
 open Filter Finset
 open scoped Topology
 namespace ay
-noncomputable def r3 (N:ℕ):ℕ :=
+noncomputable def r3 (N:ℕ):ℕ:=
  addRothNumber (Finset.Icc 1 N)
 lemma vC (N:ℕ):r3 N=rothNumberNat N:=by
  rw[r3, ←Finset.Ico_add_one_right_eq_Icc,addRothNumber_Ico]
@@ -10244,15 +10247,15 @@ lemma nt
     (log (N:ℝ))^C *
      exp (-c*(log (N:ℝ))^beta))
    atTop (nhds 0):=by
- have ei:Tendsto (fun N:ℕ=>log (N:ℝ)) atTop atTop :=
+ have ei:Tendsto (fun N:ℕ=>log (N:ℝ)) atTop atTop:=
   Real.tendsto_log_atTop.comp Sa
- have hpow:Tendsto (fun N:ℕ=>(log (N:ℝ))^beta) atTop atTop :=
+ have hpow:Tendsto (fun N:ℕ=>(log (N:ℝ))^beta) atTop atTop:=
   (UR hV).comp ei
- have h :=
+ have h:=
   (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (C/beta) c hc).comp hpow
  refine h.congr' ?_
  filter_upwards[eventually_gt_atTop 1] with N hN
- have ql:0≤log (N:ℝ) :=
+ have ql:0≤log (N:ℝ):=
   Qv (by exact_mod_cast hN.le)
  change
   ((log (N:ℝ))^beta)^(C/beta) *
@@ -10271,18 +10274,18 @@ lemma m1
   (C:ℝ) :
   (fun N:ℕ=>(r3 N:ℝ))=O[atTop]
    (fun N:ℕ=>(N:ℝ)/(log (N:ℝ))^C):=by
- have we :=
+ have we:=
   nt hc hV C
  have dV: ∀ᶠ N:ℕ in atTop,
    (log (N:ℝ))^C *
-     exp (-c*(log (N:ℝ))^beta)≤1 :=
+     exp (-c*(log (N:ℝ))^beta)≤1:=
   we.eventually (Iic_mem_nhds (by norm_num:(0:ℝ)<1))
  refine Asymptotics.IsBigO.of_bound K ?_
  filter_upwards[AX,dV,eventually_gt_atTop 1] with N hbound Ig hN
  have zv:0≤(N:ℝ):=by positivity
- have Gj:0<log (N:ℝ) :=
+ have Gj:0<log (N:ℝ):=
   Sv (by exact_mod_cast hN)
- have w7:0<(log (N:ℝ))^C :=
+ have w7:0<(log (N:ℝ))^C:=
   SQ Gj C
  rw[RA (Q5 (r3 N))]
  rw[RA (RS zv w7.le)]
@@ -10294,7 +10297,7 @@ lemma m1
   simpa[Qx] using Ig
  calc
   K*(N:ℝ)*exp (-c*(log (N:ℝ))^beta) ≤
-    K*(N:ℝ)*(1/(log (N:ℝ))^C) :=
+    K*(N:ℝ)*(1/(log (N:ℝ))^C):=
    iO Ih (Qn hK zv)
   _=K*((N:ℝ)/(log (N:ℝ))^C):=by ring
 end ay
@@ -10305,20 +10308,20 @@ open Finset
 namespace ay
 namespace aw
 variable {G:Type*} [Fintype G] [AddCommGroup G]
-noncomputable def uo (f:G→ℝ):ℝ :=
+noncomputable def uo (f:G→ℝ):ℝ:=
  (∑ x,f x)/Fintype.card G
-noncomputable def indicator (C:Finset G) (x:G):ℝ :=
+noncomputable def indicator (C:Finset G) (x:G):ℝ:=
  open scoped Classical in
  if x∈C then 1 else 0
-noncomputable def af (C:Finset G) (x:G):ℝ :=
+noncomputable def af (C:Finset G) (x:G):ℝ:=
  (Fintype.card G:ℝ)/C.card*indicator C x
-noncomputable def aT (B:Finset G) (f:G→ℝ):ℝ :=
+noncomputable def aT (B:Finset G) (f:G→ℝ):ℝ:=
  (∑ x∈B,f x)/B.card
-noncomputable def bL (C B:Finset G):ℝ :=
+noncomputable def bL (C B:Finset G):ℝ:=
  C.card/B.card
-noncomputable def cO (B:Finset G) (p:ℕ) (f:G→ℝ):ℝ :=
+noncomputable def cO (B:Finset G) (p:ℕ) (f:G→ℝ):ℝ:=
  aT B fun x↦ |f x| ^p
-noncomputable def pairing (f:G→ℝ) (C:Finset G):ℝ :=
+noncomputable def pairing (f:G→ℝ) (C:Finset G):ℝ:=
  uo fun x↦f x*af C x
 lemma mU {C:Finset G} (hC:C.Nonempty) (f:G→ℝ) :
   pairing f C=aT C f:=by
@@ -10338,7 +10341,7 @@ lemma mU {C:Finset G} (hC:C.Nonempty) (f:G→ℝ) :
  field_simp
 omit [AddCommGroup G] [Fintype G] in
 lemma g1 {C:Finset G} (f:G→ℝ) :
-  |aT C f| ≤aT C fun x↦ |f x| :=by
+  |aT C f| ≤aT C fun x↦ |f x|:=by
  unfold aT
  calc
   _ =
@@ -10346,7 +10349,7 @@ lemma g1 {C:Finset G} (f:G→ℝ) :
    rw[TE]
    congr 1
    exact QC (Q5 C.card)
-  _≤(∑ x∈C, |f x|)/(C.card:ℝ) :=
+  _≤(∑ x∈C, |f x|)/(C.card:ℝ):=
    Qz (TQ f C) (by positivity)
 omit [AddCommGroup G] [Fintype G] in
 lemma mH {C:Finset G} (hC:C.Nonempty)
@@ -10358,7 +10361,7 @@ lemma mH {C:Finset G} (hC:C.Nonempty)
   exact inv_nonneg.mpr (by positivity)
  have Pb: ∑ x∈C,w x=1:=by
   simp[w,hC.card_ne_zero]
- have hz: ∀ x∈C,0≤ |f x| :=by
+ have hz: ∀ x∈C,0≤ |f x|:=by
   intro x hx
   positivity
  have h:=Real.pow_arith_mean_le_arith_mean_pow C w (fun x↦ |f x|)
@@ -10372,7 +10375,7 @@ lemma s7 {B C:Finset G} (hC:C.Nonempty)
   rw[mU hC]
   calc
    _
-     ≤ (aT C fun x↦ |f x|)^p :=
+     ≤ (aT C fun x↦ |f x|)^p:=
       Qp (Q8 _) (g1 f) p
    _≤cO C p f:=mH hC p f
  have uS:0≤bL C B:=by
@@ -10399,12 +10402,12 @@ lemma rd {B C:Finset G} (hC:C.Nonempty)
  ·exact Or.inl rE
  right
  have JK: |dK-bo| ≤
-   |(dK-bo)-pairing f C| + |pairing f C| :=by
+   |(dK-bo)-pairing f C| + |pairing f C|:=by
   calc
    _ =
-     |((dK-bo)-pairing f C)+pairing f C| :=by ring_nf
-   _≤ |(dK-bo)-pairing f C| + |pairing f C| :=UP _ _
- have nN:3*(ε*bo)/4< |pairing f C| :=by
+     |((dK-bo)-pairing f C)+pairing f C|:=by ring_nf
+   _≤ |(dK-bo)-pairing f C| + |pairing f C|:=UP _ _
+ have nN:3*(ε*bo)/4< |pairing f C|:=by
   have iU := QV rE
   nlinarith
  have uS:0≤bL C B:=by
@@ -10468,7 +10471,7 @@ namespace ay
 namespace aO
 noncomputable section
 variable {G:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-def a4 (S:Finset G):Finset G :=
+def a4 (S:Finset G):Finset G:=
  S.image fun x↦x+x
 omit [Fintype G] in
 @[simp] lemma m2 {S:Finset G} {x:G} :
@@ -10511,7 +10514,7 @@ lemma sI
   have AG:=(aj.oH B e (e.symm x)).1
   exact AG (by simpa using hx)
 def hY (M:ℕ) (hM:Odd M) (B:aj (ZMod M)) :
-  aj (ZMod M) :=
+  aj (ZMod M):=
  B.map (aj.eK M hM)
 lemma jQ
   {M:ℕ} [NeZero M] (hM:Odd M) (B:aj (ZMod M)) :
@@ -10528,7 +10531,7 @@ lemma jQ
   (M:ℕ) [NeZero M] (hM:Odd M) (B:aj (ZMod M)) :
   (hY M hM B).carrier.card=B.carrier.card:=
        aj.tZ M hM B
-def bb (A' b4:Finset G):ℝ :=
+def bb (A' b4:Finset G):ℝ:=
  (Fintype.card G:ℝ) *
   qj
    (ao (af A') (af A'))
@@ -10538,7 +10541,7 @@ lemma pw
   (A' b4:Finset G) :
   bb A' b4 =
    (Fintype.card G:ℝ)*(df A' b4:ℝ) *
-    (#A':ℝ)⁻¹ ^2*(#b4:ℝ)⁻¹ :=by
+    (#A':ℝ)⁻¹ ^2*(#b4:ℝ)⁻¹:=by
  rw[bb,
   a4,
   jK eU]
@@ -10569,7 +10572,7 @@ lemma kb
   (∑ x∈D,(Fintype.card G:ℝ)*F x)/(#D:ℝ)
  have vS :
    (∑ x:G,F x*af D x) =
-    (∑ x∈D,F x)*(#D:ℝ)⁻¹ :=by
+    (∑ x∈D,F x)*(#D:ℝ)⁻¹:=by
   change(∑ x:G,F x*(if x∈D then (#D:ℝ)⁻¹ else 0))=_
   simp only[Td,mul_zero]
   rw[←QE]
@@ -10645,25 +10648,25 @@ structure eh (original:Finset G) where
 noncomputable def cr {original:Finset G}
   {s:ah.aA original}
   {ak aB:ah.bt (G:=G)} {epsilon:ℝ}
-  (h:ah.bV s ak aB epsilon):G :=
+  (h:ah.bV s ak aB epsilon):G:=
  Classical.choose h
 lemma c0 {original:Finset G}
   {s:ah.aA original}
   {ak aB:ah.bt (G:=G)} {epsilon:ℝ}
   (h:ah.bV s ak aB epsilon) :
   (1-epsilon)*s.density ≤
-   a9 s.restriction.set ak.carrier (cr h) :=
+   a9 s.restriction.set ak.carrier (cr h):=
  (Uo h).2.1
 lemma ea {original:Finset G}
   {s:ah.aA original}
   {ak aB:ah.bt (G:=G)} {epsilon:ℝ}
   (h:ah.bV s ak aB epsilon) :
   (1-epsilon)*s.density ≤
-   a9 s.restriction.set aB.carrier (cr h) :=
+   a9 s.restriction.set aB.carrier (cr h):=
  (Uo h).2.2
 
 def a5 {original:Finset G}
-  (s:ah.aA original) (epsilon:ℝ):ℝ :=
+  (s:ah.aA original) (epsilon:ℝ):ℝ:=
  (1-epsilon)*s.density
 
 lemma lY
@@ -10681,7 +10684,7 @@ lemma lY
  rw[nw eU qL gO] at iB
  have hmul :
    bo/2*((#A':ℝ)^2*(#b4:ℝ)) ≤
-    (Fintype.card G:ℝ)*(df A' b4:ℝ) :=
+    (Fintype.card G:ℝ)*(df A' b4:ℝ):=
   (Qs Kh).mp iB
  rw[QF (QM (by norm_num) hG)]
  nlinarith
@@ -10711,7 +10714,7 @@ lemma m3
 
   aw.nv hC w8 p hp f
    (bb A' b4) bo fF EZ ew ee
- have Ki :=
+ have Ki:=
   lY eU qL gO iB
  have E0 :=
   iA t gP fR
@@ -10835,7 +10838,7 @@ section
 open Filter Finset
 open scoped Topology
 namespace ay
-def dX (K:ℝ) (nO:ℕ):Prop :=
+def dX (K:ℝ) (nO:ℕ):Prop:=
  0<K ∧
   ∀ (N:ℕ),nO≤N →
    ∀ (A:Finset ℕ),A⊆Finset.Icc 1 N→ A.Nonempty →
@@ -10852,14 +10855,14 @@ lemma jA
      (-(log 2/(2*K^(1/12:ℝ))) *
       (log (N:ℝ))^(1/12:ℝ)):=by
  have hK:0<K:=AX.1
- have ei:Tendsto (fun N:ℕ=>log (N:ℝ)) atTop atTop :=
+ have ei:Tendsto (fun N:ℕ=>log (N:ℝ)) atTop atTop:=
   Real.tendsto_log_atTop.comp Sa
- have Gl:Tendsto (fun N:ℕ=>log (N:ℝ)/K) atTop atTop :=
+ have Gl:Tendsto (fun N:ℕ=>log (N:ℝ)/K) atTop atTop:=
   Tendsto.atTop_div_const hK ei
  have wJ :
    Tendsto
     (fun N:ℕ=>(log (N:ℝ)/K)^(1/12:ℝ))
-    atTop atTop :=
+    atTop atTop:=
   (UR (by norm_num:(0:ℝ)<1/12)).comp Gl
  filter_upwards[eventually_ge_atTop nO,eventually_gt_atTop 3,
    wJ.eventually_ge_atTop 2] with N Kk hN KV
@@ -10884,7 +10887,7 @@ lemma jA
  have Dv:(1:ℝ)≤(N:ℝ)/(r3 N:ℝ):=by
   rw[one_le_div o3]
   exact w9
- have Dw:(0:ℝ)<(N:ℝ)/(r3 N:ℝ) :=
+ have Dw:(0:ℝ)<(N:ℝ)/(r3 N:ℝ):=
   Rn yo o3
  let q:ℝ:=log ((N:ℝ)/(r3 N:ℝ))/log 2
  let d:ℕ:=Nat.ceil q
@@ -10922,7 +10925,7 @@ lemma jA
  have qG:=AX.2 N Kk A z8 u4 d Eo A0
  rw[uR E1,wO] at qG
  have Ik :
-   exp (-K*(d:ℝ)^12)*(N:ℝ)^2≤(N:ℝ) :=
+   exp (-K*(d:ℝ)^12)*(N:ℝ)^2≤(N:ℝ):=
   qG.trans w9
  have A1 :
    exp (-K*(d:ℝ)^12)*(N:ℝ)≤1:=by
@@ -10932,16 +10935,16 @@ lemma jA
    simpa[TI,Qo] using Ik
   exact(TZ pO yo)
  have Dy:log (N:ℝ)≤K*(d:ℝ)^12:=by
-  have Fa :=
+  have Fa:=
    QG
     (QM (Q1 _) yo)
     A1
   rw[Ql (Real.exp_ne_zero _) yo.ne',Real.log_exp,
    Real.log_one] at Fa
   linarith
- have ql:0≤log (N:ℝ) :=
+ have ql:0≤log (N:ℝ):=
   Qv (by exact_mod_cast(show 1≤N by omega))
- have BW:0≤log (N:ℝ)/K :=
+ have BW:0≤log (N:ℝ)/K:=
   RS ql hK.le
  have BX:log (N:ℝ)/K≤(d:ℝ)^12:=by
   rw[QF hK]
@@ -10950,7 +10953,7 @@ lemma jA
    (log (N:ℝ)/K)^(1/12:ℝ)≤(d:ℝ):=by
   calc
    (log (N:ℝ)/K)^(1/12:ℝ) ≤
-     ((d:ℝ)^12)^(1/12:ℝ) :=
+     ((d:ℝ)^12)^(1/12:ℝ):=
     Sf BW BX (by norm_num)
    _=(d:ℝ):=by
     convert Sc (show(0:ℝ)≤d by positivity)
@@ -10969,11 +10972,11 @@ lemma jA
    (log 2/2) *
      (log (N:ℝ)/K)^(1/12:ℝ) =
      ((log (N:ℝ)/K)^(1/12:ℝ)/2)*log 2:=by ring
-   _≤q*log 2 :=
+   _≤q*log 2:=
     Qi yp sJ.le
    _=log ((N:ℝ)/(r3 N:ℝ)):=by
     simp[q,sJ.ne']
- have Dz:0<K^(1/12:ℝ) :=
+ have Dz:0<K^(1/12:ℝ):=
   SQ hK _
  have A2 :
    (log 2/(2*K^(1/12:ℝ))) *
@@ -11003,7 +11006,7 @@ lemma jA
     (N:ℝ) /
      exp
       ((log 2/(2*K^(1/12:ℝ))) *
-       (log (N:ℝ))^(1/12:ℝ)) :=
+       (log (N:ℝ))^(1/12:ℝ)):=
    (Qs (Q1 _)).2 BY
   _=(N:ℝ) *
     exp
@@ -11033,7 +11036,7 @@ section
 open Finset
 open scoped NNReal
 namespace ay
-def f1 (K:ℝ):Prop :=
+def f1 (K:ℝ):Prop:=
  0<K ∧
   ∀ (N:ℕ),1≤N →
    ∀ (A:Finset (ZMod (aD N))),A.Nonempty →
@@ -11125,7 +11128,7 @@ lemma mf
  have hpow:(2:ℝ)^(d+1) ≤
    (1025/1024:ℝ)^(1024*(d+1)):=by
   calc
-   _ ≤((1025/1024:ℝ)^1024)^(d+1) :=
+   _ ≤((1025/1024:ℝ)^1024)^(d+1):=
     Qp (by positivity) dc (d+1)
    _=(1025/1024:ℝ)^(1024*(d+1)):=by rw[←QU]
  change 1/(2:ℝ)^d≤ s.density at c3
@@ -11199,13 +11202,13 @@ lemma p9
    exp (-1)^m:=by
   rw[show-(8:ℝ)*(d:ℝ)^12=(m:ℝ)*(-1) by
    simp[m],Real.exp_nat_mul]
- have iB:exp (-1)^m≤(1/2:ℝ)^m :=
+ have iB:exp (-1)^m≤(1/2:ℝ)^m:=
   Qp (Q1 _).le vD m
  have PJ:d≤d^12:=Nat.le_pow (by norm_num)
  have hm:3*d+3≤ m:=by
   dsimp[m]
   omega
- have we:(1/2:ℝ)^m≤(1/2:ℝ)^(3*d+3) :=
+ have we:(1/2:ℝ)^m≤(1/2:ℝ)^(3*d+3):=
   SJ (by norm_num) (by norm_num) hm
  have qI:(1/2:ℝ)^(3*d+3) ≤
    ((3/4:ℝ)*(1/(2:ℝ)^d))^3/2:=by
@@ -11289,9 +11292,9 @@ lemma lZ
     R7]
    ring
   _≤exp (-n2*(d:ℝ)^12) *
-     ((#B:ℝ)*(#B':ℝ)) :=
+     ((#B:ℝ)*(#B':ℝ)):=
    iO DB (Q1 _).le
-  _≤(alpha^3/2)*((#B:ℝ)*(#B':ℝ)) :=
+  _≤(alpha^3/2)*((#B:ℝ)*(#B':ℝ)):=
    Qi c8 Gm
   _=alpha^3*(#B:ℝ)*(#B':ℝ)/2:=by ring
 lemma BZ {N:ℕ} {A:Finset (ZMod (aD N))}
@@ -11307,7 +11310,7 @@ lemma BZ {N:ℕ} {A:Finset (ZMod (aD N))}
   c.jS c.p_pos c.f c.gg c.e7
   c.gh c.rr
 end dm
-def eT (K:ℝ):Prop :=
+def eT (K:ℝ):Prop:=
  0<K ∧
   ∀ (N:ℕ),1≤N →
    ∀ (A:Finset (ZMod (aD N))),A.Nonempty →
@@ -11329,7 +11332,7 @@ private lemma uu {d:ℕ} (hd:1≤d) :
   push_cast
   linarith
  calc
-  _ ≤(2*(d:ℝ))^12 :=
+  _ ≤(2*(d:ℝ))^12:=
    Qp (by positivity) dc 12
   _=(2:ℝ)^12*(d:ℝ)^12:=by rw[QL]
 namespace dm
@@ -11355,7 +11358,7 @@ lemma iJ
    1025*K*((d+1:ℕ):ℝ)^12:=by
   calc
    _ ≤
-     (1025*((d+1:ℕ):ℝ))*step :=
+     (1025*((d+1:ℕ):ℝ))*step:=
     Qi Ko yq
    _=1025*K*((d+1:ℕ):ℝ)^12:=by
     simp only[step]
@@ -11366,7 +11369,7 @@ lemma iJ
   calc
    _ ≤
      1025*K*((d+1:ℕ):ℝ)^12:=Gn
-   _≤1025*K*((2:ℝ)^12*(d:ℝ)^12) :=
+   _≤1025*K*((2:ℝ)^12*(d:ℝ)^12):=
     iO hpow (Qn (by norm_num) hK)
    _=(1025*(2:ℝ)^12*K)*(d:ℝ)^12:=by ring
  have Fb:exp (-((n:ℝ)+1)*step) *
@@ -11378,7 +11381,7 @@ lemma iJ
     rw[show-((n:ℝ)+1)*step =
       -step+(-(n:ℝ)*step) by ring,R7]
     ring
-   _≤exp (-step)*(mg:ℝ) :=
+   _≤exp (-step)*(mg:ℝ):=
     iO (by simpa[step] using ue)
      (Q1 _).le
    _≤(#B:ℝ):=by simpa[step] using A5
@@ -11405,15 +11408,15 @@ noncomputable def tL
    (8+2050*(2:ℝ)^12*K) d:=by
  letI:NeZero (aD N):=⟨by simp[aD]⟩
  let c:=terminal.ll
- have B0:0≤(bQ N A hA).density :=
+ have B0:0≤(bQ N A hA).density:=
   (bQ N A hA).dI.le
- have uP:(1:ℝ)≤(1025/1024:ℝ)^n :=
+ have uP:(1:ℝ)≤(1025/1024:ℝ)^n:=
   RH (by norm_num)
  have Go:(bQ N A hA).density≤t.density:=by
   calc
    (bQ N A hA).density =
      1*(bQ N A hA).density:=by ring
-   _≤(1025/1024:ℝ)^n*(bQ N A hA).density :=
+   _≤(1025/1024:ℝ)^n*(bQ N A hA).density:=
     Qi uP B0
    _≤t.density:=c8
  have c3:(1/(2:ℝ)^d) ≤
@@ -11421,9 +11424,9 @@ noncomputable def tL
  have b8:(3/4:ℝ)*(1/(2:ℝ)^d)≤c.alpha:=by
   calc
    (3/4:ℝ)*(1/(2:ℝ)^d) ≤
-     (3/4:ℝ)*(bQ N A hA).density :=
+     (3/4:ℝ)*(bQ N A hA).density:=
     iO c3 (by norm_num)
-   _≤(3/4:ℝ)*t.density :=
+   _≤(3/4:ℝ)*t.density:=
     iO Go (by norm_num)
    _≤c.alpha:=terminal.tK
  have A6:exp (-(8:ℝ)*(d:ℝ)^12) ≤
@@ -11465,12 +11468,12 @@ private lemma ow
     4*((N:ℝ)/(#A:ℝ)):=by
   calc
    _ ≤
-     (4*(N:ℝ))/(#A:ℝ) :=
+     (4*(N:ℝ))/(#A:ℝ):=
     Qz (n3 hN) Fc.le
    _=4*((N:ℝ)/(#A:ℝ)):=by ring
  calc
   _ ≤
-    log (4*((N:ℝ)/(#A:ℝ))) :=
+    log (4*((N:ℝ)/(#A:ℝ))):=
    QG (by positivity) wh
   _=2*log 2+log ((N:ℝ)/(#A:ℝ)):=by
    rw[Ql (by norm_num:(4:ℝ)≠0) Il.ne',
@@ -11488,7 +11491,7 @@ private lemma ux {d:ℕ} (hd:1≤d) :
   push_cast
   linarith
  calc
-  _ ≤(3*(d:ℝ))^12 :=
+  _ ≤(3*(d:ℝ))^12:=
    Qp (by positivity) dc 12
   _=(3:ℝ)^12*(d:ℝ)^12:=by rw[QL]
 lemma tM
@@ -11526,7 +11529,7 @@ lemma tM
  calc
   _ ≤
     exp (-K*((d+2:ℕ):ℝ)^12) *
-     (((aD N:ℕ):ℝ))^2 :=
+     (((aD N:ℕ):ℝ))^2:=
    QW l9 Ks (sq_nonneg _) (Q1 _).le
   _≤(dL (cZ N A):ℝ):=Kr
   _=(dL A:ℝ):=by rw[q1 Kq]
@@ -11550,7 +11553,7 @@ namespace ay.bu
 noncomputable section
 variable {G:Type*} [Fintype G] [DecidableEq G] [AddCommGroup G]
  [MeasurableSpace G] [DiscreteMeasurableSpace G]
-def et (K:aj G) (A:Finset G):G→ℝ :=
+def et (K:aj G) (A:Finset G):G→ℝ:=
  (Fintype.card G:ℝ) •
   ao ((@mu (ℝ) _ _) A-mu K.carrier) (mu A-mu K.carrier)
 lemma l0
@@ -11583,11 +11586,11 @@ lemma l0
   an.aM (af W.carrier)
     (ao
      ((@mu (ℝ) _ _) A-mu K.carrier) (mu A-mu K.carrier)) p ≤
-   epsilon*(K.carrier.card:ℝ)⁻¹ :=by
+   epsilon*(K.carrier.card:ℝ)⁻¹:=by
  let a:G→ℝ:=(@mu (ℝ) _ _) A-mu K.carrier
- have hq:0<an.bS p :=
+ have hq:0<an.bS p:=
   QP (by norm_num) hp
- have lh :=
+ have lh:=
   fu.tG u9 fC mA
    hD hE gn lk hq
    (an.sX p) a
@@ -11720,13 +11723,13 @@ lemma m5
 def a7
   {original:Finset G} {s:ah.aA original}
   {ak aB:ah.bt (G:=G)} {epsilon:ℝ}
-  (h:ah.bV s ak aB epsilon):Finset G :=
+  (h:ah.bV s ak aB epsilon):Finset G:=
  ah.dn s.restriction.set ak.carrier
   (aO.cr h)
 def d3
   {original:Finset G} {s:ah.aA original}
   {ak aB:ah.bt (G:=G)} {epsilon:ℝ}
-  (h:ah.bV s ak aB epsilon):Finset G :=
+  (h:ah.bV s ak aB epsilon):Finset G:=
  ah.dn s.restriction.set aB.carrier
   (aO.cr h)
 noncomputable def mi
@@ -11775,14 +11778,14 @@ noncomputable def mi
       (x:=x) (fun _ hz↦hz)
   have gP: ∀ z∈A',z-(s.shift-x)∈original:=by
     intro z hz
-    have i1:x+z∈s.restriction.set :=
+    have i1:x+z∈s.restriction.set:=
       (ah.e4.mp hz).2
     have hs:=s.eR (x+z) i1
     have heq:z-(s.shift-x)=(x+z)-s.shift:=by abel
     rwa[heq]
   have fR: ∀ z∈b4,z-(s.shift-x)∈original:=by
     intro z hz
-    have i1:x+z∈s.restriction.set :=
+    have i1:x+z∈s.restriction.set:=
       (ah.e4.mp hz).2
     have hs:=s.eR (x+z) i1
     have heq:z-(s.shift-x)=(x+z)-s.shift:=by abel
@@ -11912,7 +11915,7 @@ noncomputable def ox
     (et Q.base (a7 aQ))
     Q.vr Q.e7 (by
       let w:G→ℝ≥0:=mu Q.weight.carrier
-      have c3 :=
+      have c3:=
         aN.gx w
           (ao
             ((@mu (ℝ) _ _) (a7 aQ)-mu Q.base.carrier)
@@ -11997,7 +12000,7 @@ lemma l1
        ((↑) ∘ aN.bh Q.D Q.E)
        ((al ((@mu (ℝ) _ _) (a7 nN)) (mu (a7 nN))))
        (an.cz (1/8:ℝ) p) <
-      (1+(1/8:ℝ)/8)*(Q.base.carrier.card:ℝ)⁻¹ :=
+      (1+(1/8:ℝ)/8)*(Q.base.carrier.card:ℝ)⁻¹:=
     QV mC
    have nX:=l0 Q.wj
     Q.uy Q.rt Q.th Q.uB
@@ -12089,14 +12092,14 @@ lemma jB
    ·have L6:initial.density≤t.density:=by
      calc
       initial.density=1*initial.density:=by ring
-      _≤q*initial.density :=
+      _≤q*initial.density:=
        Qi hq initial.density_nonneg
       _≤t.density:=pE.1
     have uD:lower≤t.density:=c3.trans L6
     have A7:t.rank≤(used+1)*aq:=by
      calc
       t.rank≤ initial.rank+aq:=pE.2.1
-      _≤used*aq+aq :=
+      _≤used*aq+aq:=
        RZ cK aq
       _=(used+1)*aq:=by
        rw[Nat.add_mul]
@@ -12109,9 +12112,9 @@ lemma jB
       _=q^remaining*(q*initial.density):=by
        rw[RB]
        ring
-      _≤q^remaining*t.density :=
+      _≤q^remaining*t.density:=
        iO pE.1 uP
-    obtain ⟨n,hn,u,ue,hu⟩ :=
+    obtain ⟨n,hn,u,ue,hu⟩:=
      ih xG t uD A7 Gp
     exact ⟨n+1,by omega,u,
      c1.cons pE ue,hu⟩
@@ -12133,7 +12136,7 @@ lemma lH
     log ((2:ℝ)^d):=by
   simpa[QB] using ei
  have wh :
-   (((aD N:ℕ):ℝ)/(#A:ℝ))≤(2:ℝ)^d :=
+   (((aD N:ℕ):ℝ)/(#A:ℝ))≤(2:ℝ)^d:=
   (SW eO hpow).mp L7
  have hmul:(((aD N:ℕ):ℝ)) ≤
    (2:ℝ)^d*(#A:ℝ):=(QF ch).mp wh
@@ -12141,7 +12144,7 @@ lemma lH
  simp only[la]
  apply(Sy hpow yY).2
  simpa[Qx] using hmul
-def jZ (K:ℝ):Prop :=
+def jZ (K:ℝ):Prop:=
  ∀ (N:ℕ),
   ∀ (A:Finset (ZMod (aD N))),A.Nonempty →
    ∀ d:ℕ,1≤d →
@@ -12164,7 +12167,7 @@ lemma lb
  obtain ⟨aq,p,hp,yh⟩:=Iq N A hA d hd
  let fuel:ℕ:=1024*(d+1)
  let initial:=eF N A hA
- let Terminal:aG A→Prop :=
+ let Terminal:aG A→Prop:=
   fun s=>Nonempty (dr s.aV K d)
  have yq: ∀ n<fuel, ∀ s:aG A,
    (1/(2:ℝ)^d)≤ s.density →
@@ -12186,7 +12189,7 @@ lemma lb
   simpa[fuel,initial] using
    mf
     (bQ N A hA) uv
- obtain ⟨n,hn,t,ue,wq⟩ :=
+ obtain ⟨n,hn,t,ue,wq⟩:=
   jB
    (Terminal:=Terminal) (q:=(1025/1024:ℝ))
    (lower:=1/(2:ℝ)^d)
@@ -12196,7 +12199,7 @@ lemma lb
    zU (by simp[initial]) rW
  let data:=Classical.choice wq
  have Cr:=ue.forget
- have zw :=
+ have zw:=
   Cr.qZ (by norm_num)
  change(1025/1024:ℝ)^n *
    (bQ N A hA).density≤t.aV.density at zw
@@ -12245,7 +12248,7 @@ lemma ie
   cf hA
  have dc :
    ∑ x:G,af A x*(K.carrier.card:ℝ)⁻¹ =
-    (K.carrier.card:ℝ)⁻¹ :=by
+    (K.carrier.card:ℝ)⁻¹:=by
   rw[←Qt,L8,QT]
  have Gq :
    ∑ x:G,
@@ -12253,7 +12256,7 @@ lemma ie
       af K.carrier (-x)| ≤E:=by
   have eY :=
    aj.ec.mpr ht
-  have kE :=
+  have kE:=
    aj.cN
     dF qx eY
   calc
@@ -12262,7 +12265,7 @@ lemma ie
                          =
      ∑ x:G,
       |af K.carrier (x- -t) -
-       af K.carrier x| :=by
+       af K.carrier x|:=by
     refine Qk (Equiv.neg G) _ _ ?_
     intro x
     simp only[Equiv.neg_apply]
@@ -12279,7 +12282,7 @@ lemma ie
                          =
      (A.card:ℝ)⁻¹ * ∑ x∈A,
       |af K.carrier (t-x) -
-       af K.carrier (-x)| :=by
+       af K.carrier (-x)|:=by
     change(∑ x:G,(if x∈A then (A.card:ℝ)⁻¹ else 0) *
       |af K.carrier (t-x) -
        af K.carrier (-x)|)=_
@@ -12291,12 +12294,12 @@ lemma ie
     rw[eI,Qj]
    _≤(A.card:ℝ)⁻¹ * ∑ x:G,
       |af K.carrier (t-x) -
-       af K.carrier (-x)| :=by
+       af K.carrier (-x)|:=by
     apply iO
     ·exact Ry (S7 A)
       (fun _ _ _↦Q8 _)
     ·positivity
-   _≤(A.card:ℝ)⁻¹ *E :=
+   _≤(A.card:ℝ)⁻¹ *E:=
     iO Gq (by positivity)
  rw[ao, ←dc, ←QJ]
  simp_rw[←UY]
@@ -12306,7 +12309,7 @@ lemma ie
                             =
     |∑ x:G,af A x *
      (af K.carrier (t-x) -
-      af K.carrier (-x))| :=by
+      af K.carrier (-x))|:=by
    apply QA abs
    apply Io rfl
    intro x _
@@ -12316,11 +12319,11 @@ lemma ie
    ·simp[dO hx]
   _≤ ∑ x:G, |af A x *
      (af K.carrier (t-x) -
-      af K.carrier (-x))| :=
+      af K.carrier (-x))|:=
    abs_sum_le_sum_abs _ _
   _= ∑ x:G,af A x *
      |af K.carrier (t-x) -
-      af K.carrier (-x)| :=by
+      af K.carrier (-x)|:=by
    apply Io rfl
    intro x _
    rw[SU,QC (bO A x)]
@@ -12360,7 +12363,7 @@ lemma dY
                                              ≤
    aw.aT C (fun x ↦
     |ao (af A)
-     (af K.carrier) x-(K.carrier.card:ℝ)⁻¹|) :=
+     (af K.carrier) x-(K.carrier.card:ℝ)⁻¹|):=
    aw.g1 _
   _≤aw.aT C (fun _↦M):=by
    unfold aw.aT
@@ -12457,18 +12460,18 @@ lemma gT
                       ≤
     |aw.aT C qO-eC| +
      |aw.aT C rv-eC| +
-     |aw.aT C sM-eC| :=by
+     |aw.aT C sM-eC|:=by
     calc
      _ ≤ |(aw.aT C qO-eC) +
        (aw.aT C rv-eC)| +
-       |aw.aT C sM-eC| :=by
+       |aw.aT C sM-eC|:=by
       simpa[Su] using(abs_sub_le
        ((aw.aT C qO-eC) +
         (aw.aT C rv-eC))
        (0:ℝ) (aw.aT C sM-eC))
      _≤(|aw.aT C qO-eC| +
        |aw.aT C rv-eC|) +
-       |aw.aT C sM-eC| :=by
+       |aw.aT C sM-eC|:=by
       gcongr
       exact UP _ _
    _≤2*((A.card:ℝ)⁻¹ *E)+eC*E:=by
@@ -12516,7 +12519,7 @@ lemma gT
    (Fintype.card G:ℝ) *
     |(aw.aT C qO-eC) +
      (aw.aT C rv-eC) -
-     (aw.aT C sM-eC)| :=by
+     (aw.aT C sM-eC)|:=by
    have heq :
      (Fintype.card G:ℝ)*aw.aT C yw -
        (Fintype.card G:ℝ)*eC -
@@ -12529,7 +12532,7 @@ lemma gT
         (aw.aT C sM-eC)):=by ring
    rw[heq,SU,QC yj]
   _≤(Fintype.card G:ℝ) *
-    (2*((A.card:ℝ)⁻¹ *E)+eC*E) :=
+    (2*((A.card:ℝ)⁻¹ *E)+eC*E):=
    iO hsum yj
   _≤(Fintype.card G:ℝ)*(eC/8):=by
    apply iO
@@ -12559,7 +12562,7 @@ lemma e5
        (mu A-mu K.carrier))
      (aO.a4 b4)| ≤
    ((Fintype.card G:ℝ)/(#K.carrier:ℝ))/8:=by
- have Ma:0≤(K.carrier.card:ℝ)⁻¹ :=by positivity
+ have Ma:0≤(K.carrier.card:ℝ)⁻¹:=by positivity
  have Cs :
    2*((A.card:ℝ)⁻¹ *
      (200*((max K.rank 1:ℕ):ℝ)*(κ:ℝ))) +
@@ -12586,35 +12589,35 @@ noncomputable section
 def cH:ℝ:=1/8192
 def dh (alpha:ℝ):ℕ:=⌈8192/alpha⌉₊
 def dq (alpha:ℝ):ℕ:=Nat.clog 2 (dh alpha)
-def g4 (alpha:ℝ):ℕ :=
+def g4 (alpha:ℝ):ℕ:=
  ⌈1+log (2/alpha)⌉₊
-def fE (alpha:ℝ):ℕ :=
+def fE (alpha:ℝ):ℕ:=
  ay.cQ (g4 alpha)
   ((cH/dq alpha)/exp 1)
-def gs (alpha:ℝ) (k:ℕ):ℝ :=
+def gs (alpha:ℝ) (k:ℕ):ℝ:=
  (alpha/2)^k/2
-def rg (alpha:ℝ) (k:ℕ):ℕ :=
+def rg (alpha:ℝ) (k:ℕ):ℕ:=
  ⌈8*(1+log (2/gs alpha k))⌉₊
 def dt (d:ℕ):ℕ:=4*(d+1)
-def bH (d:ℕ):ℕ :=
+def bH (d:ℕ):ℕ:=
  an.cz (1/8:ℝ) (dt d)
-def av (d:ℕ):ℕ :=
+def av (d:ℕ):ℕ:=
  2+2*d*bH d
-def aR (d:ℕ):ℝ :=
+def aR (d:ℕ):ℝ:=
  1/(2:ℝ)^av d
-def au (d:ℕ):ℕ :=
+def au (d:ℕ):ℕ:=
  max 1 (rg (aR d)
   (fE (aR d)))
 def bE (d:ℕ):ℕ:=dh (aR d)
-def b1 (d:ℕ):ℕ :=
+def b1 (d:ℕ):ℕ:=
  dq (aR d)
-def dC (d:ℕ):ℕ :=
+def dC (d:ℕ):ℕ:=
  fE (aR d)
-def nD (d:ℕ):ℕ :=
+def nD (d:ℕ):ℕ:=
  2^38*(av d+13)^3
-def o6 (d:ℕ):ℕ :=
+def o6 (d:ℕ):ℕ:=
  2^42*(av d+13)^4
-def aH:ℕ :=
+def aH:ℕ:=
  2^42*1720335^4
 lemma nE:0<cH:=by
  norm_num[cH]
@@ -12629,7 +12632,7 @@ lemma nF (d:ℕ):Even (bH d):=by
  exact an.t4 _ _
 lemma va (d:ℕ) :
   bH d≤860160*(d+1):=by
- have h :=
+ have h:=
   an.po
    (ε:=(1/8:ℝ)) (p:=dt d) (ml d)
  norm_num[bH,dt,cP] at h ⊢
@@ -12648,7 +12651,7 @@ lemma dZ (d:ℕ):aR d≤1:=by
   exact RH (by norm_num)
  exact(QF (by positivity)).2
   (by simpa only[av,QT] using hpow)
-lemma i3 (d:ℕ):aR d≤2 :=
+lemma i3 (d:ℕ):aR d≤2:=
  (dZ d).trans (by norm_num)
 lemma bX (d:ℕ):0<au d:=by
  unfold au
@@ -12746,7 +12749,7 @@ lemma s8 {alpha ratio:ℝ}
  have Gs:alpha/2≤(1:ℝ):=by linarith
  have Ky := le_min Gs eO
  have Ir := yy.trans_le Ky
- have hinv:(min 1 ratio)⁻¹ ≤(alpha/2)⁻¹ :=
+ have hinv:(min 1 ratio)⁻¹ ≤(alpha/2)⁻¹:=
   (RJ Ir yy).2 Ky
  have ei:log (min 1 ratio)⁻¹ ≤log (2/alpha):=by
   have sy:(alpha/2)⁻¹ =2/alpha:=by
@@ -12807,11 +12810,11 @@ lemma qP {alpha:ℝ} (b8:0<alpha) :
   m6 b8
  calc
   _ =
-    ((2:ℝ)^dq alpha)⁻¹ :=by
+    ((2:ℝ)^dq alpha)⁻¹:=by
      rw[R6,Te]
-  _≤(dh alpha:ℝ)⁻¹ :=
+  _≤(dh alpha:ℝ)⁻¹:=
    (RJ hpow hq).2 uP
-  _≤(8192/alpha)⁻¹ :=by
+  _≤(8192/alpha)⁻¹:=by
    have dc:(0:ℝ)<8192/alpha:=by positivity
    exact(RJ hq dc).2 rJ
   _=alpha/8192:=by
@@ -12974,7 +12977,7 @@ lemma jC (d:ℕ) :
   nlinarith
  calc
   au d ≤
-    2^42*(av d+13)^4 :=
+    2^42*(av d+13)^4:=
    ke d
   _≤2^42*(1720335*(d+1)^2)^4:=by
    gcongr
@@ -12994,7 +12997,7 @@ lemma ff (d:ℕ) :
   _=(1024*aH)*(d+1)^9:=by
    ring
 lemma fh:log (2:ℝ)≤1:=by
- have h :=
+ have h:=
   QX (show(0:ℝ)<2 by norm_num)
  norm_num at h ⊢
  exact h
@@ -13024,7 +13027,7 @@ lemma o9 (d:ℕ) :
   nlinarith
  calc
   log (bE d:ℝ) ≤
-    (av d+13:ℝ) :=
+    (av d+13:ℝ):=
    qb d
   _≤1720335*((d+1:ℕ):ℝ)^2:=by
    exact_mod_cast Gr
@@ -13076,7 +13079,7 @@ lemma fM (d:ℕ) :
   nlinarith
  calc
   log (au d:ℝ) ≤
-    42+4*(av d+13:ℝ) :=
+    42+4*(av d+13:ℝ):=
    pa d
   _≤6881382*((d+1:ℕ):ℝ)^2:=by
    exact_mod_cast Iv
@@ -13091,7 +13094,7 @@ lemma qc
  have kT:(0:ℝ)<R:=by exact_mod_cast hR
  have ei :
    log ((8*R+1:ℕ):ℝ) ≤
-    log ((9*R:ℕ):ℝ) :=
+    log ((9*R:ℕ):ℝ):=
   QG zf (by exact_mod_cast sC)
  have te :
    log ((9*R:ℕ):ℝ) =
@@ -13099,7 +13102,7 @@ lemma qc
   push_cast
   rw[Ql (by norm_num) kT.ne']
  rw[te] at ei
- have h9:log (9:ℝ)≤9 :=
+ have h9:log (9:ℝ)≤9:=
   cV (by norm_num)
  nlinarith
 lemma m7 (d:ℕ) :
@@ -13158,7 +13161,7 @@ lemma qd (d:ℕ) :
     (ar.bn d (au d):ℝ) ≤
    7700594*((d+1:ℕ):ℝ)^2:=by
  have hR:=eG d
- have hconst:log (819200:ℝ)≤819200 :=
+ have hconst:log (819200:ℝ)≤819200:=
   cV (by norm_num)
  have hpow:(d:ℝ)*log 2≤d:=by
   nlinarith[iO fh
@@ -13171,7 +13174,7 @@ lemma qd (d:ℕ) :
   have hd:(d:ℝ)≤d+1:=by norm_num
   push_cast at pb ⊢
   nlinarith
- have kT:0<ar.ax d (au d) :=
+ have kT:0<ar.ax d (au d):=
   ar.iH (bX d)
  have wv:(0:ℝ) <
    ar.ax d (au d):=by
@@ -13188,7 +13191,7 @@ lemma qe (d:ℕ) :
     (ar.bd d (au d):ℝ) ≤
    6958194*((d+1:ℕ):ℝ)^2:=by
  have hR:=eG d
- have hconst:log (76800:ℝ)≤76800 :=
+ have hconst:log (76800:ℝ)≤76800:=
   cV (by norm_num)
  have hpow:((d+1:ℕ):ℝ)*log 2≤d+1:=by
   have hmul:=iO fh
@@ -13204,7 +13207,7 @@ lemma qe (d:ℕ) :
   have tj:(1:ℝ)≤(d+1:ℕ):=by
    exact_mod_cast(show 1≤d+1 by omega)
   nlinarith
- have kT:0<ar.ax d (au d) :=
+ have kT:0<ar.ax d (au d):=
   ar.iH (bX d)
  have wv:(0:ℝ) <
    ar.ax d (au d):=by
@@ -13255,26 +13258,26 @@ lemma pA (d:ℕ) :
  unfold b1
  exact s9
   (bP d) (dZ d)
-def dH (rank delta n:ℕ):ℕ :=
+def dH (rank delta n:ℕ):ℕ:=
  n^delta*4^(rank+delta)
-def cL (d:ℕ):ℕ :=
+def cL (d:ℕ):ℕ:=
  dH
   (ar.ax d (au d))
   (au d)
   (bE d*(8*au d+1))
-def eW:ℕ :=
+def eW:ℕ:=
  aH*8601726 +
   2*(1024*aH +
    aH)
-def bG (rank m:ℕ):ℕ :=
+def bG (rank m:ℕ):ℕ:=
  (3*m)^rank*4^rank
-def bT (rank bn bd:ℕ):ℕ :=
+def bT (rank bn bd:ℕ):ℕ:=
  bG rank bn*bG rank bd
-def bR (rank:ℕ):ℕ :=
+def bR (rank:ℕ):ℕ:=
  bG rank (1600*max rank 1) *
   bG rank (200*max rank 1) *
    bG rank (200*max rank 1)
-def cd (d ax:ℕ):ℕ :=
+def cd (d ax:ℕ):ℕ:=
  8388608*max ax 1*2^av d
 lemma vE
   {rank delta n R D N:ℕ}
@@ -13297,7 +13300,7 @@ lemma pc (R:ℕ) :
   push_cast
   ring]
  rw[Nat.ceil_natCast]
-def bA (rank d4 m:ℕ):ℕ :=
+def bA (rank d4 m:ℕ):ℕ:=
  200*max rank 1*(2*d4+1)*m
 lemma kg {rank d4 m:ℕ} (hm:0< m) :
   0<bA rank d4 m:=by
@@ -13321,7 +13324,7 @@ lemma m9
   log (bA rank d4 m:ℝ) ≤
    200+LR+LC+LM:=by
  rw[uF hm]
- have DH:log (200:ℝ)≤200 :=
+ have DH:log (200:ℝ)≤200:=
   cV (by norm_num)
  nlinarith
 lemma ky
@@ -13343,7 +13346,7 @@ lemma kh
  have kT:(0:ℝ)<R:=by exact_mod_cast hR
  have ei :
    log ((2*d4+1:ℕ):ℝ) ≤
-    log ((17*R:ℕ):ℝ) :=
+    log ((17*R:ℕ):ℝ):=
   QG zf (by exact_mod_cast sC)
  have te :
    log ((17*R:ℕ):ℝ) =
@@ -13351,7 +13354,7 @@ lemma kh
   push_cast
   rw[Ql (by norm_num) kT.ne']
  rw[te] at ei
- have Qc:log (17:ℝ)≤17 :=
+ have Qc:log (17:ℝ)≤17:=
   cV (by norm_num)
  nlinarith
 lemma iR
@@ -13377,13 +13380,13 @@ lemma iR
    6881393*((d+1:ℕ):ℝ)^2:=by
   simpa[R] using eG d
  have Gz:log ((max rank 1:ℕ):ℝ) ≤
-   6881393*((d+1:ℕ):ℝ)^2 :=
+   6881393*((d+1:ℕ):ℝ)^2:=
   (ky kT (by simpa[R] using cK)).trans wR
  have Iw:log ((2*d4+1:ℕ):ℝ) ≤
    17+6881382*((d+1:ℕ):ℝ)^2:=by
   calc
    _ ≤
-     17+log (au d:ℝ) :=
+     17+log (au d:ℝ):=
     kh
      (bX d) pd
    _≤17+6881382*((d+1:ℕ):ℝ)^2:=by
@@ -13434,7 +13437,7 @@ lemma jT
  have Pl:log ((3*P:ℕ):ℝ) ≤
    3+22364730*((d+1:ℕ):ℝ)^2:=by
   have Pm:(0:ℝ)<P:=by exact_mod_cast hP
-  have h3:log (3:ℝ)≤3 :=
+  have h3:log (3:ℝ)≤3:=
    cV (by norm_num)
   rw[show((3*P:ℕ):ℝ)=(3:ℝ)*(P:ℝ) by norm_num]
   rw[Ql (by norm_num) Pm.ne']
@@ -13473,7 +13476,7 @@ lemma i4
   ((bA B.rank
     (aI.dg B T eta) m:NNReal)⁻¹) ≤
    a8*aI.cJ B T eta *
-    (m:NNReal)⁻¹ :=by
+    (m:NNReal)⁻¹:=by
  classical
  unfold bA aI.cJ
  have cK:(0:NNReal)< max B.rank 1:=by positivity
@@ -13499,18 +13502,18 @@ lemma f5
   B.carrier.card ≤
    (3*P)^B.rank*(B.ai a8).carrier.card:=by
  classical
- have dc :=
+ have dc:=
   aj.cM B 1 hP
  have ym :
    (B.ai ((P:NNReal)⁻¹)).carrier.card ≤
-    (B.ai a8).carrier.card :=
+    (B.ai a8).carrier.card:=
   Qu (aj.b5 jM)
  calc
   B.carrier.card=(B.ai 1).carrier.card:=by simp
   _≤(3*P)^B.rank *
     (B.ai ((P:NNReal)⁻¹)).carrier.card:=by
      simpa[Qw] using dc
-  _≤(3*P)^B.rank*(B.ai a8).carrier.card :=
+  _≤(3*P)^B.rank*(B.ai a8).carrier.card:=
    Qr _ ym
 lemma wx
   {rank delta n:ℕ} (hn:0<n) :
@@ -13587,7 +13590,7 @@ lemma fI
   (ei:log (m:ℝ)≤L) :
   log ((3*m:ℕ):ℝ)≤3+L:=by
  have qD:(0:ℝ)< m:=by exact_mod_cast hm
- have h3:log (3:ℝ)≤3 :=
+ have h3:log (3:ℝ)≤3:=
   cV (by norm_num)
  push_cast
  rw[Ql (by norm_num) qD.ne']
@@ -13676,7 +13679,7 @@ lemma gD
    6881393*((d+1:ℕ):ℝ)^2:=by
   simpa[R] using eG d
  have N2:log ((max rank 1:ℕ):ℝ) ≤
-   6881393*((d+1:ℕ):ℝ)^2 :=
+   6881393*((d+1:ℕ):ℝ)^2:=
   (ky kT (by simpa[R] using cK)).trans wR
  have wS:0< max rank 1:=by positivity
  have A9:(0:ℝ)< max rank 1:=by exact_mod_cast wS
@@ -13690,7 +13693,7 @@ lemma gD
   rw[show((1600*max rank 1:ℕ):ℝ) =
     (1600:ℝ)*((max rank 1:ℕ):ℝ) by norm_num]
   rw[Ql (by norm_num) A9.ne']
-  have DI:log (1600:ℝ)≤1600 :=
+  have DI:log (1600:ℝ)≤1600:=
    cV (by norm_num)
   nlinarith
  have Fj :
@@ -13699,7 +13702,7 @@ lemma gD
   rw[show((200*max rank 1:ℕ):ℝ) =
     (200:ℝ)*((max rank 1:ℕ):ℝ) by norm_num]
   rw[Ql (by norm_num) A9.ne']
-  have DH:log (200:ℝ)≤200 :=
+  have DH:log (200:ℝ)≤200:=
    cV (by norm_num)
   nlinarith
  have Iy:0<1600*max rank 1:=by positivity
@@ -13741,7 +13744,7 @@ lemma gD
  have DM:=QW sP Ba wy (by positivity)
  push_cast at GG DM ⊢
  nlinarith
-def cv (d rank d4:ℕ):ℕ :=
+def cv (d rank d4:ℕ):ℕ:=
  bT rank
    (ar.bn d (au d))
    (ar.bd d (au d)) *
@@ -13750,7 +13753,7 @@ def cv (d rank d4:ℕ):ℕ :=
     (cd d
      (ar.ax d (au d))))^rank *
     cL d
-def cW:ℕ :=
+def cW:ℕ:=
  1024*aH*57669725 +
   eW
 lemma lI (d:ℕ) :
@@ -13787,10 +13790,10 @@ lemma lI (d:ℕ) :
  have hx:(1:ℝ)≤((d+1:ℕ):ℝ):=by
   exact_mod_cast(show 1≤d+1 by omega)
  have PO:((d+1:ℕ):ℝ)^8 ≤
-   ((d+1:ℕ):ℝ)^10 :=
+   ((d+1:ℕ):ℝ)^10:=
   Se hx (by omega)
  have PQ:((d+1:ℕ):ℝ)^9 ≤
-   ((d+1:ℕ):ℝ)^10 :=
+   ((d+1:ℕ):ℝ)^10:=
   Se hx (by omega)
  have jx :
    (delta:ℝ)*log (n:ℝ) ≤
@@ -13800,7 +13803,7 @@ lemma lI (d:ℕ) :
    (delta:ℝ)*log (n:ℝ) ≤
      ((aH:ℝ) *
       ((d+1:ℕ):ℝ)^8) *
-      (8601726*((d+1:ℕ):ℝ)^2) :=
+      (8601726*((d+1:ℕ):ℝ)^2):=
     QW cu Mg B1 (by positivity)
    _=((aH:ℝ)*8601726) *
      ((d+1:ℕ):ℝ)^10:=by ring
@@ -13830,7 +13833,7 @@ lemma lI (d:ℕ) :
    (show(0:ℝ)≤2 by norm_num)
   norm_num at hmul ⊢
   exact hmul
- have zg:0≤log (4:ℝ) :=
+ have zg:0≤log (4:ℝ):=
   Qv (by norm_num)
  have uh :
    (R+delta:ℝ)*log 4 ≤
@@ -13842,7 +13845,7 @@ lemma lI (d:ℕ) :
    (R+delta:ℝ)*log 4 ≤
      ((1024*aH +
       aH:ℕ):ℝ) *
-      ((d+1:ℕ):ℝ)^10*2 :=
+      ((d+1:ℕ):ℝ)^10*2:=
     QW KB A8 zg (by positivity)
    _=(2:ℝ) *
      (1024*aH +
@@ -13868,7 +13871,7 @@ lemma jX
   (ar.bn d (au d))
   (ar.bd d (au d))
  let smooth:=bR rank
- let source :=
+ let source:=
   (3*bA rank d4
    (cd d
     (ar.ax d (au d))))^rank
@@ -13895,11 +13898,11 @@ lemma jX
  have hx:(1:ℝ)≤((d+1:ℕ):ℝ):=by
   exact_mod_cast(show 1≤d+1 by omega)
  have KC:((d+1:ℕ):ℝ)^10 ≤
-   ((d+1:ℕ):ℝ)^11 :=
+   ((d+1:ℕ):ℝ)^11:=
   Se hx (by omega)
  have Iz:log (cell:ℝ) ≤
    (eW:ℝ) *
-    ((d+1:ℕ):ℝ)^11 :=
+    ((d+1:ℕ):ℝ)^11:=
   lP.trans (iO KC (by positivity))
  have uG:(0:ℝ)<two:=by
   have eH:=ar.mc (d:=d)
@@ -13980,9 +13983,9 @@ lemma fW
     ((3*m)^B.rank*4^B.rank)*c.carrier.card:=by
  classical
  let D:=B.ai ((m:NNReal)⁻¹)
- obtain ⟨R,qk,oT,Hg,ya⟩ :=
+ obtain ⟨R,qk,oT,Hg,ya⟩:=
   ag.kv D
- obtain ⟨c,Bb,_hcouter,wz⟩ :=
+ obtain ⟨c,Bb,_hcouter,wz⟩:=
   ah.bt.od R qk
  refine ⟨c, ?_, ?_, ?_, ?_, ?_, ?_⟩
  ·simpa[Bb] using qk
@@ -13990,7 +13993,7 @@ lemma fW
  ·exact _hcouter
  ·simpa[Bb] using wz
  ·simpa[wz,D] using Hg
- ·have c3 :=
+ ·have c3:=
    aj.cM
     B 1 hm
   have uD :
@@ -14007,9 +14010,9 @@ lemma fW
    _=((3*m)^B.rank*4^B.rank)*c.carrier.card:=by
     rw[wz]
     ring
-def b9 (B:aj G) (m:ℕ):ℕ :=
+def b9 (B:aj G) (m:ℕ):ℕ:=
  (3*m)^B.rank*4^B.rank
-def bI (B:aj G) (bn bd:ℕ):ℕ :=
+def bI (B:aj G) (bn bd:ℕ):ℕ:=
  b9 B bn*b9 B bd
 structure c7 (B:aj G) (bn bd:ℕ) where
  ak:ah.bt (G:=G)
@@ -14041,9 +14044,9 @@ lemma rR (B:aj G)
   (bn bd:ℕ) (eH:0<bn) (fw:0<bd)
   (xL:((bd:NNReal)⁻¹)≤1) :
   Nonempty (c7 B bn bd):=by
- obtain ⟨Bd,IA,xM,Fl,tP,zy,ve⟩ :=
+ obtain ⟨Bd,IA,xM,Fl,tP,zy,ve⟩:=
   fW B bn eH
- obtain ⟨xN,IB,Fm,Fn,B2,r2,B3⟩ :=
+ obtain ⟨xN,IB,Fm,Fn,B2,r2,B3⟩:=
   fW Bd.ba bd fw
  have Fo:xN.carrier ⊆
    (B.ai ((bn:NNReal)⁻¹)).carrier:=by
@@ -14064,11 +14067,11 @@ lemma rR (B:aj G)
     bI B bn bd*xN.carrier.card:=by
   calc
    _ ≤
-     b9 B bn*Bd.carrier.card :=
+     b9 B bn*Bd.carrier.card:=
     ve
    _≤b9 B bn *
      (b9 Bd.ba bd *
-      xN.carrier.card) :=
+      xN.carrier.card):=
     Qr _
      (by simpa[tP,b9] using B3)
    _=bI B bn bd*xN.carrier.card:=by
@@ -14137,12 +14140,12 @@ lemma jk
   exp (-aU)*(s.card:ℝ) ≤
    (g5:ℝ)⁻¹ *(s.restriction.ba.carrier.card:ℝ):=by
  have l9 :
-   exp (-aU)≤(g5:ℝ)⁻¹ :=by
+   exp (-aU)≤(g5:ℝ)⁻¹:=by
   have eY := TO ei
   have h:=Real.exp_le_exp.mpr eY
   calc
    _ ≤exp (-log (g5:ℝ)):=h
-   _=(g5:ℝ)⁻¹ :=by
+   _=(g5:ℝ)⁻¹:=by
     rw[Uh,Real.exp_log mK]
  have ch :
    (s.card:ℝ)=(s.restriction.ba.carrier.card:ℝ):=by
@@ -14155,12 +14158,12 @@ lemma oy
   {g5:ℕ} {aU:ℝ} (mK:0<g5)
   (ei:log (g5:ℝ)≤aU) :
   exp (-aU)*(g5:ℝ)≤1:=by
- have l9:exp (-aU)≤(g5:ℝ)⁻¹ :=by
+ have l9:exp (-aU)≤(g5:ℝ)⁻¹:=by
   have eY := TO ei
   calc
-   _ ≤exp (-log (g5:ℝ)) :=
+   _ ≤exp (-log (g5:ℝ)):=
     Real.exp_le_exp.mpr eY
-   _=(g5:ℝ)⁻¹ :=by
+   _=(g5:ℝ)⁻¹:=by
     rw[Uh,Real.exp_log (by exact_mod_cast mK)]
  calc
   _ ≤(g5:ℝ)⁻¹ *g5:=by gcongr
@@ -14220,7 +14223,7 @@ lemma ij
  have ch :
    ((B.ai (1+a8)).carrier.card:ℝ) ≤
     (1+100*((max B.rank 1:ℕ):ℝ)*(a8:ℝ)) *
-     (B.carrier.card:ℝ) :=
+     (B.carrier.card:ℝ):=
   (rH a8 jM).2
  have qI :
    1+100*((max B.rank 1:ℕ):ℝ)*(a8:ℝ)≤2:=by
@@ -14259,7 +14262,7 @@ lemma pe
   (jM :
    a8≤1/(100*(max B.rank 1:ℕ):NNReal)) :
   (B.carrier-S).card≤2*B.carrier.card:=by
- have h :=
+ have h:=
   ij B rH B.carrier S
    (fun _ hx↦hx) hS jM
  have eY :
@@ -14353,7 +14356,7 @@ lemma rS (W:aj G) :
   have hd:(0:NNReal)<(max W.rank 1:ℕ):=by positivity
   field_simp
   norm_num
- obtain ⟨vf,Fr,Bg,Mh⟩ :=
+ obtain ⟨vf,Fr,Bg,Mh⟩:=
   (W.ai eta).eP
  let b6:aj G:=(W.ai eta).ai vf
  let dD := max b6.rank 1
@@ -14368,7 +14371,7 @@ lemma rS (W:aj G) :
   have hd:(0:NNReal)<(max b6.rank 1:ℕ):=by positivity
   field_simp
   norm_num
- obtain ⟨vg,Ft,Bh,Mi⟩ :=
+ obtain ⟨vg,Ft,Bh,Mi⟩:=
   (b6.ai theta).eP
  let bx:aj G:=(b6.ai theta).ai vg
  let dE := max bx.rank 1
@@ -14383,7 +14386,7 @@ lemma rS (W:aj G) :
   have hd:(0:NNReal)<(max bx.rank 1:ℕ):=by positivity
   field_simp
   norm_num
- obtain ⟨pg,B4,yC,sx⟩ :=
+ obtain ⟨pg,B4,yC,sx⟩:=
   (bx.ai phi).eP
  let bl:aj G:=(bx.ai phi).ai pg
  have gn:b6.carrier⊆(W.ai eta).carrier:=by
@@ -14401,7 +14404,7 @@ lemma rS (W:aj G) :
      ((b6.ai theta).ai 1).carrier)
  have Fu:theta≤1:=by
   calc
-   _ ≤1/(100*(max b6.rank 1:ℕ):NNReal) :=
+   _ ≤1/(100*(max b6.rank 1:ℕ):NNReal):=
     xf
    _≤1:=by
     rw[Q9]
@@ -14420,7 +14423,7 @@ lemma rS (W:aj G) :
      ((bx.ai phi).ai 1).carrier)
  have IH:phi≤1:=by
   calc
-   _ ≤1/(100*(max bx.rank 1:ℕ):NNReal) :=
+   _ ≤1/(100*(max bx.rank 1:ℕ):NNReal):=
     zE
    _≤1:=by
     rw[Q9]
@@ -14473,12 +14476,12 @@ lemma d0
  classical
  have iB:=B.de
  have ym :
-   (B.ai (1/2)).carrier.card≤(B.ai a8).carrier.card :=
+   (B.ai (1/2)).carrier.card≤(B.ai a8).carrier.card:=
   Qu (aj.b5 jM)
  calc
-  B.carrier.card≤4^B.rank*(B.ai (1/2)).carrier.card :=
+  B.carrier.card≤4^B.rank*(B.ai (1/2)).carrier.card:=
    by simpa using iB
-  _≤4^B.rank*(B.ai a8).carrier.card :=
+  _≤4^B.rank*(B.ai a8).carrier.card:=
    Qr _ ym
 omit [DecidableEq G] in
 lemma mn (W:aj G) (H:bU W) :
@@ -14496,7 +14499,7 @@ lemma mn (W:aj G) (H:bU W) :
  constructor
  ·exact hE
  ·exact hB
-def b7 (W:aj G):ℕ :=
+def b7 (W:aj G):ℕ:=
  ((3*(1600*max W.rank 1))^W.rank*4^W.rank) *
   ((3*(200*max W.rank 1))^W.rank*4^W.rank) *
   ((3*(200*max W.rank 1))^W.rank*4^W.rank)
@@ -14513,7 +14516,7 @@ lemma qg
  have Mk :
    W.carrier.card≤(3*qh)^W.rank *
     (W.ai H.eta).carrier.card:=by
-  have c3 :=
+  have c3:=
    aj.cM W 1 Mj
   rw[H.Fp]
   simpa[qh,Qw] using c3
@@ -14526,7 +14529,7 @@ lemma qg
  have IJ :
    H.b6.carrier.card≤(3*jD)^W.rank *
     (H.b6.ai H.theta).carrier.card:=by
-  have c3 :=
+  have c3:=
    aj.cM H.b6 1 Cw
   rw[H.Bf]
   simpa[jD,uI.1,Qw] using c3
@@ -14540,7 +14543,7 @@ lemma qg
  have IK :
    H.bx.carrier.card≤(3*jD)^W.rank *
     (H.bx.ai H.phi).carrier.card:=by
-  have c3 :=
+  have c3:=
    aj.cM H.bx 1 Cw
   rw[H.Fq]
   simpa[jD,uI.2.1,Qw] using c3
@@ -14555,7 +14558,7 @@ lemma qg
  calc
   _ ≤(3*qh)^W.rank *
     (W.ai H.eta).carrier.card:=Mk
-  _≤(3*qh)^W.rank*(4^W.rank*H.b6.carrier.card) :=
+  _≤(3*qh)^W.rank*(4^W.rank*H.b6.carrier.card):=
    Qr _ Ml
   _≤((3*qh)^W.rank*4^W.rank) *
     ((3*jD)^W.rank *
@@ -14607,14 +14610,14 @@ lemma ki
  obtain ⟨d₁,Mm,KF,Mn,rfl⟩:=Finset.mem_add.mp hu
  obtain ⟨d₂,Mo,KG,Mp,rfl⟩:=Finset.mem_add.mp hv
  have Pq :
-   d₁+KF∈(W.ai (eta+eta)).carrier :=
+   d₁+KF∈(W.ai (eta+eta)).carrier:=
   aj.e8 (hD Mm) (hE Mn)
  have Pr :
-   d₂+KG∈(W.ai (eta+eta)).carrier :=
+   d₂+KG∈(W.ai (eta+eta)).carrier:=
   aj.e8 (hD Mo) (hE Mp)
  have l4 :
    (d₁+KF)-(d₂+KG) ∈
-    (W.ai ((eta+eta)+(eta+eta))).carrier :=
+    (W.ai ((eta+eta)+(eta+eta))).carrier:=
   aj.j2 Pq Pr
  simpa[show(eta+eta)+(eta+eta)=4*eta by ring] using l4
 lemma ld
@@ -14645,15 +14648,15 @@ lemma ld
  rw[kz] at MY
  exact C.kV MY
 def gk
-  (W:aj G) (H:bU W) (a3:Finset G):Finset G :=
+  (W:aj G) (H:bU W) (a3:Finset G):Finset G:=
  (-a3)+H.bl.carrier
 def cI
-  (W:aj G) (H:bU W) (a3:Finset G):ℝ :=
+  (W:aj G) (H:bU W) (a3:Finset G):ℝ:=
  (gk W H a3).card
 def cq
-  (W:aj G) (H:bU W):ℝ :=
+  (W:aj G) (H:bU W):ℝ:=
  H.bl.carrier.card
-def du (a3:Finset G):ℝ :=
+def du (a3:Finset G):ℝ:=
  (-a3).card
 section wC
 variable [MeasurableSpace G] [DiscreteMeasurableSpace G]
@@ -14661,7 +14664,7 @@ def b3
   {A aL:Finset G} {p:ℕ} {sigma delta:ℝ}
   (W:aj G) (H:bU W)
   (_data:ah.aW A aL H.bx.carrier p sigma delta)
-  (k:ℕ):ℝ :=
+  (k:ℕ):ℝ:=
  ((ah.bj A aL H.bx.carrier p/2)^k)/2
 omit [DiscreteMeasurableSpace G] in
 lemma mo
@@ -14742,13 +14745,13 @@ lemma i5
    aI.bf H.bl T (1/2) ≤
     8*(1+log (2 /
      b3 (A:=A) (aL:=aL) (p:=p) (sigma:=sigma)
-      (delta:=delta) W H data k)) :=
+      (delta:=delta) W H data k)):=
   fQ H.bl T hV
    (by
     have gy:(0:ℝ) <
       b3 (A:=A) (aL:=aL) (p:=p) (sigma:=sigma)
        (delta:=delta) W H data k *
-      (H.bl.carrier.card:ℝ) :=
+      (H.bl.carrier.card:ℝ):=
      QM hV (by exact_mod_cast H.bl.aE.card_pos)
     have DR:(0:ℝ)<T.card:=gy.trans_le wD
     exact Finset.card_pos.mp (by exact_mod_cast DR))
@@ -14782,7 +14785,7 @@ lemma oz
  ·have gy:(0:ℝ) <
     b3 (A:=A) (aL:=aL) (p:=p) (sigma:=sigma)
       (delta:=delta) W H data k *
-     (H.bl.carrier.card:ℝ) :=
+     (H.bl.carrier.card:ℝ):=
    QM hV (by exact_mod_cast H.bl.aE.card_pos)
   have DR:(0:ℝ)<T.card:=gy.trans_le wD
   exact Finset.card_pos.mp (by exact_mod_cast DR)
@@ -14800,7 +14803,7 @@ lemma n6
   calc
    _ =
      ((2/3:ℝ)^4)^(d+1):=by rw[QU]
-   _≤(1/2:ℝ)^(d+1) :=
+   _≤(1/2:ℝ)^(d+1):=
     Qp (by positivity) dc (d+1)
  have we :
    (1/2:ℝ)^(d+1) ≤
@@ -14809,14 +14812,14 @@ lemma n6
   rw[RB]
   calc
    _ ≤
-     (1/2:ℝ)^d*(511/512) :=
+     (1/2:ℝ)^d*(511/512):=
     iO (by norm_num) DS
    _=(511/512:ℝ)*(1/(2:ℝ)^d):=by
     simp[R6,Te,Qx]
  calc
   _ ≤(1/2:ℝ)^(d+1):=hpow
   _≤(511/512:ℝ)*(1/(2:ℝ)^d):=we
-  _≤(511/512:ℝ)*s.density :=
+  _≤(511/512:ℝ)*s.density:=
    iO c3 (by norm_num)
   _=(1-(1/512:ℝ))*s.density:=by ring
 noncomputable def bF
@@ -14887,17 +14890,17 @@ noncomputable def bF
 def cX {original:Finset G}
   (s:ah.aA original)
   (ak aB:ah.bt (G:=G)) {epsilon:ℝ}
-  (aQ:ah.bV s ak aB epsilon):Finset G :=
+  (aQ:ah.bV s ak aB epsilon):Finset G:=
  ah.dn s.restriction.set ak.carrier
   (aO.cr aQ)
 def jE {original:Finset G}
   (s:ah.aA original)
   (ak aB:ah.bt (G:=G)) {epsilon:ℝ}
-  (aQ:ah.bV s ak aB epsilon):Finset G :=
+  (aQ:ah.bV s ak aB epsilon):Finset G:=
  ah.dn s.restriction.set aB.carrier
   (aO.cr aQ)
 def a5 {original:Finset G}
-  (s:ah.aA original) (epsilon:ℝ):ℝ :=
+  (s:ah.aA original) (epsilon:ℝ):ℝ:=
  (1-epsilon)*s.density
 lemma ph
   {original:Finset G} (s:ah.aA original)
@@ -14963,9 +14966,9 @@ lemma na
  have A5:C.ak.carrier.card≤ s.restriction.ba.carrier.card:=by
   calc
    _ ≤
-     (s.restriction.ba.ai ((bn:NNReal)⁻¹)).carrier.card :=
+     (s.restriction.ba.ai ((bn:NNReal)⁻¹)).carrier.card:=
     Qu C.nY
-   _≤(s.restriction.ba.ai 1).carrier.card :=
+   _≤(s.restriction.ba.ai 1).carrier.card:=
     Qu (aj.b5 GU)
    _=s.restriction.ba.carrier.card:=by simp
  calc
@@ -15014,7 +15017,7 @@ lemma mq
      s.card:=mj
    _≤bI s.restriction.ba bn bd*W.carrier.card:=KI
    _≤bI s.restriction.ba bn bd *
-     (b7 W*H.bl.carrier.card) :=
+     (b7 W*H.bl.carrier.card):=
     Qr _ Mr
    _=(bI s.restriction.ba bn bd *
      b7 W)*H.bl.carrier.card:=by ring
@@ -15037,7 +15040,7 @@ lemma mM
   funext x
   simp[RD,Q2,TI]
   ring
- have c3 :=
+ have c3:=
   aN.gx w
    ((al ((@mu (ℝ) _ _) A) (mu A))) ((A.card:ℝ)^2) (by positivity) hp
  have oS :
@@ -15066,7 +15069,7 @@ lemma mN
  have rK := hB.mono Sh
  have u2 := hB.mono Sd
  let N:ℝ:=(b0 p ((al (mu aL) (mu a0))) ((al ((indicator A fun _↦(1:(ℝ)))) ((indicator A fun _↦(1:_))))))
- have KJ :=
+ have KJ:=
   ah.gQ A aL a0 p xY rK u2
  obtain ⟨b,hb⟩:=hB
  obtain ⟨a,ha⟩:=hA
@@ -15154,7 +15157,7 @@ lemma ik
           Qu
      (ah.aW.oX
       A (z+ᵥ H.b6.carrier) H.bx.carrier p sigma)
-   _≤2*H.b6.carrier.card :=
+   _≤2*H.b6.carrier.card:=
     mL H.b6 H.zA
      H.bx.carrier H.xe H.xc z
  have EY:(S.card:ℝ)≤2*(H.b6.carrier.card:ℝ):=by
@@ -15174,7 +15177,7 @@ lemma oA
   Real.sqrt ((S.card:ℝ)/aX.card)≤Real.sqrt (2/alpha):=by
  have xB:(0:ℝ)<aX.card:=by exact_mod_cast fY.card_pos
  have DT:(0:ℝ)<S.card:=by exact_mod_cast hS.card_pos
- have hmul:alpha/2*(S.card:ℝ)≤(aX.card:ℝ) :=
+ have hmul:alpha/2*(S.card:ℝ)≤(aX.card:ℝ):=
   (Qs DT).mp eO
  have hdiv:(S.card:ℝ)/aX.card≤2/alpha:=by
   apply(Sy xB b8).2
@@ -15239,10 +15242,10 @@ lemma tQ
    _≤1/2048:=aa.pA d
  unfold aa.cH
  nlinarith
-def bD (d ax:ℕ):ℕ :=
+def bD (d ax:ℕ):ℕ:=
  8388608*max ax 1 *
   2^(2+2*d*aa.bH d)
-def ct (d ax:ℕ):NNReal :=
+def ct (d ax:ℕ):NNReal:=
  ((bD d ax:ℕ):NNReal)⁻¹
 lemma jF (d ax:ℕ) :
   0<bD d ax:=by
@@ -15323,7 +15326,7 @@ lemma lK
   dsimp[P,bD,e]
   positivity
  have tc:(0:ℝ)<100*(max rank 1:ℕ):=by positivity
- have lF:max rank 1≤ max ax 1 :=
+ have lF:max rank 1≤ max ax 1:=
   Sn 1 cK
  have sC:2*(100*max rank 1)≤P:=by
   dsimp[P,bD]
@@ -15334,9 +15337,9 @@ lemma lK
    _≤8388608*max ax 1*2^e:=by
     have qI:200≤8388608:=by norm_num
     calc
-     200*max ax 1≤8388608*max ax 1 :=
+     200*max ax 1≤8388608*max ax 1:=
       QQ _ qI
-     _≤8388608*max ax 1*2^e :=
+     _≤8388608*max ax 1*2^e:=
       Q4 _ (by positivity)
  have uO :
    (2:ℝ)*(P:ℝ)⁻¹ ≤
@@ -15397,7 +15400,7 @@ lemma e6
  have NK:0<b3 W H data k:=by
   unfold b3
   positivity
- have Fx:0<aa.gs alpha K :=
+ have Fx:0<aa.gs alpha K:=
   aa.zV fX
  have hdiv :
    2/b3 W H data k ≤
@@ -15405,7 +15408,7 @@ lemma e6
   exact Rb (by norm_num) Fx DV
  have ei :
    log (2/b3 W H data k) ≤
-    log (2/aa.gs alpha K) :=
+    log (2/aa.gs alpha K):=
   QG (by positivity) hdiv
  have y2 :
    8*(1+log (2/b3 W H data k)) ≤
@@ -15433,7 +15436,7 @@ lemma gR
   aI.bf H.bl T (1/2) ≤
    aa.au d:=by
  have xQ :
-   0<ah.bj A aL H.bx.carrier p :=
+   0<ah.bj A aL H.bx.carrier p:=
   (aa.bP d).trans_le dS
  have hV:0<b3 W H data k:=by
   unfold b3
@@ -15441,7 +15444,7 @@ lemma gR
  have oQ:= oz W H data cu k T hV hT
  have rJ :
    8*(1+log (2/b3 W H data k)) ≤
-    (⌈8*(1+log (2/b3 W H data k))⌉₊:ℝ) :=
+    (⌈8*(1+log (2/b3 W H data k))⌉₊:ℝ):=
   Rr _
  have cK:=e6 W H data d k dS hk
  have Fy :
@@ -15486,7 +15489,7 @@ lemma nb
   unfold ag.a6
   apply RZ
   apply S3
-  have lF:max dim 0≤(aa.au d:ℝ) :=
+  have lF:max dim 0≤(aa.au d:ℝ):=
    max_le oQ (by positivity)
   have Af:2*pi≤(8:ℝ):=by
    nlinarith[Real.pi_lt_four]
@@ -15505,16 +15508,16 @@ lemma nb
   positivity
  have hn :
    0<aa.bE d *
-    ag.a6 dim :=
+    ag.a6 dim:=
   QP hq GX
  have Hn :
    aa.bE d *
      ag.a6 dim ≤
     aa.bE d *
-     (⌈8*(aa.au d:ℝ)⌉₊+1) :=
+     (⌈8*(aa.au d:ℝ)⌉₊+1):=
   Qr _ Fz
  have xQ :
-   0<ah.bj A aL H.bx.carrier p :=
+   0<ah.bj A aL H.bx.carrier p:=
   (aa.bP d).trans_le dS
  have hV:0<b3 W H data k:=by
   unfold b3
@@ -15559,7 +15562,7 @@ lemma i6
    _≤(A.card:ℝ) *
      an.aM
       (fun x:G=>(((al ((@mu (ℝ≥0) _ _) aL) (mu a0))) x:ℝ))
-      ((al ((@mu (ℝ) _ _) A) (mu A))) r :=
+      ((al ((@mu (ℝ) _ _) A) (mu A))) r:=
     iO (by simpa[r] using oS) Bj
  have sy :
    aa.aR d =
@@ -15727,9 +15730,9 @@ lemma nd
   (lO:alpha*i9≤vj)
   (d5:width≤alpha/384) (wH:0≤width) :
   2*(vj⁻¹ *width)+i9⁻¹ *width ≤
-   (1/64:ℝ)*i9⁻¹ :=by
+   (1/64:ℝ)*i9⁻¹:=by
  have IP := QM b8 yd
- have PR:vj⁻¹ ≤(alpha*i9)⁻¹ :=
+ have PR:vj⁻¹ ≤(alpha*i9)⁻¹:=
   (RJ sF IP).2 lO
  have jx:vj⁻¹ *width≤ i9⁻¹ /384:=by
   calc
@@ -15747,8 +15750,8 @@ lemma nd
  calc
   _ ≤
     2*(i9⁻¹ /384)+i9⁻¹ /384:=by gcongr
-  _≤(1/64:ℝ)*i9⁻¹ :=by
-   have Ma:0≤ i9⁻¹ :=by positivity
+  _≤(1/64:ℝ)*i9⁻¹:=by
+   have Ma:0≤ i9⁻¹:=by positivity
    nlinarith
 omit [DiscreteMeasurableSpace G] [MeasurableSpace G] in
 lemma uJ
@@ -15768,13 +15771,13 @@ lemma uJ
     (200*((max C.ak.ba.rank 1:ℕ):ℝ) *
      (((ar.bd (d+1) aq:NNReal)⁻¹ +
       (ar.bd (d+1) aq:NNReal)⁻¹ :NNReal):ℝ)) ≤
-   (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹ :=by
+   (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹:=by
  let alpha:ℝ:=(1-(1/512:ℝ))*(1/(2:ℝ)^d)
- let width:ℝ :=
+ let width:ℝ:=
   200*((max C.ak.ba.rank 1:ℕ):ℝ) *
    (((ar.bd (d+1) aq:NNReal)⁻¹ +
     (ar.bd (d+1) aq:NNReal)⁻¹ :NNReal):ℝ)
- have u4:(cX s C.ak C.aB aQ).Nonempty :=
+ have u4:(cX s C.ak C.aB aQ).Nonempty:=
   ph s C.ak C.aB aQ (by norm_num)
  have Mz:(0:ℝ)<(cX s C.ak C.aB aQ).card:=by
   exact_mod_cast u4.card_pos
@@ -15923,12 +15926,12 @@ lemma lL
     P.child.rank≤ s.rank+aq ∧
     exp (-aU)*(s.card:ℝ)≤P.child.carrier.card:=by
  obtain ⟨T,X,a8,fl,Delta,nk,ui,pT,dQ,
-   gJ,lj,oU,GY⟩ :=
+   gJ,lj,oU,GY⟩:=
   ej
    data cu dv sH m hm H.bl H.wA
    aF dy dh pX bm dV
  obtain ⟨GY⟩:=GY
- let vu:ℕ :=
+ let vu:ℕ:=
   (dh*ag.a6
     (aI.bf H.bl T (1/2))) ^
     Delta.card *
@@ -16162,7 +16165,7 @@ lemma mO
   calc
    mr≤d2*(B.carrier.card:ℝ):=dc
    _≤d2 *
-     ((((3*P)^B.rank:ℕ):ℝ)*(source.card:ℝ)) :=
+     ((((3*P)^B.rank:ℕ):ℝ)*(source.card:ℝ)):=
     iO G1 nI
    _=d2*(((3*P)^B.rank:ℕ):ℝ) *
      (source.card:ℝ):=by ring
@@ -16175,7 +16178,7 @@ lemma mO
   _=(exp (-aU)*d2 *
      (((3*P)^B.rank:ℕ):ℝ)*(bq:ℝ)) *
      (source.card:ℝ):=by ring
-  _≤1*(source.card:ℝ) :=
+  _≤1*(source.card:ℝ):=
    Qi oe (by positivity)
   _=(source.card:ℝ):=by ring
 omit [DecidableEq G] [DiscreteMeasurableSpace G] [MeasurableSpace G] in
@@ -16207,7 +16210,7 @@ lemma mP
  have c3 :
    ((P:NNReal)⁻¹) ≤
     a8*aI.cJ H.bl T (1/2) *
-     (m:NNReal)⁻¹ :=by
+     (m:NNReal)⁻¹:=by
   simpa[P] using
    aa.i4
     H.bl T (1/2) m hm a8 jM
@@ -16228,13 +16231,13 @@ lemma mP
  ·exact dc
  ·exact G3
  ·simpa[P,m] using oe
-def jH (d:ℕ):ℕ :=
+def jH (d:ℕ):ℕ:=
  aa.bE d *
   (⌈8*(aa.au d:ℝ)⌉₊+1)
-def cB (d ax:ℕ):ℕ :=
+def cB (d ax:ℕ):ℕ:=
  aa.dH ax
   (aa.au d) (jH d)
-def bY (d ax:ℕ):ℕ :=
+def bY (d ax:ℕ):ℕ:=
  aa.bA ax
   (aa.au d+1)
   (bD d ax)
@@ -16414,24 +16417,24 @@ theorem gW
               exp (-aU) * (s.card : ℝ) ≤ P.child.carrier.card) :
     ∃ t : bu.aG original,
       br.dk (1 + epsilon / 32) aq aU
-        s.restriction t.aV.restriction := by
-  obtain ⟨z, hz, um, rV⟩ :=
+        s.restriction t.aV.restriction:= by
+  obtain ⟨z, hz, um, rV⟩:=
     ah.lE hD hE
       s.restriction.nonempty hr rU mC
   let aL  :=  z +ᵥ E
   let a0  :=  D
-  have hB : (aL ∩ a0).Nonempty := by
+  have hB : (aL ∩ a0).Nonempty:= by
     simpa [aL, a0] using um
-  obtain ⟨data⟩ :=
+  obtain ⟨data⟩:=
     ah.kM
-      (A := s.restriction.set) (p := r) (epsilon := sigma) (delta := delta)
+      (A:= s.restriction.set) (p:= r) (epsilon:= sigma) (delta:= delta)
       aL a0 iX qU cu Bm DY Bn hB
       s.restriction.nonempty
-  obtain ⟨parent, dR, source, bq, P, Bk, Bl⟩ :=
+  obtain ⟨parent, dR, source, bq, P, Bk, Bl⟩:=
     pl z hz (by simpa [aL, a0] using um)
       (by simpa [aL, a0] using rV)
       (by simpa [aL, a0] using data)
-  have gN := data.lR wI
+  have gN:= data.lR wI
   let S  :=
     ah.aW.bg
       s.restriction.set aL a0 r sigma
@@ -16446,40 +16449,40 @@ theorem gW
     mul_nonneg (sub_nonneg.mpr qU) rU
   have sE : ∀ x ∈ S,
       (1 - sigma) * fx ≤
-        ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x := by
+        ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x:= by
     intro x hx
-    have xC : x ∈ _root_.s r sigma aL a0 s.restriction.set := by
-      have FD := hx
+    have xC : x ∈ _root_.s r sigma aL a0 s.restriction.set:= by
+      have FD:= hx
       change x ∈ _root_.s r sigma aL a0 s.restriction.set ∩ (aL - a0) at FD
       exact (Finset.mem_inter.mp FD).1
     have FE :
         (1 - sigma) *
             (_root_.b0 r ((_root_.al (_root_.mu aL) (_root_.mu a0))) ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set)))) <
-          ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x :=
+          ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x:=
       (I6.mp xC)
     exact (mul_le_mul_of_nonneg_left rV
       (sub_nonneg.mpr qU)).trans FE.le
   have rL : ∀ x, 0 ≤
-      ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x := by
+      ((_root_.al ((@_root_.mu (ℝ) _ _) s.restriction.set) (_root_.mu s.restriction.set))) x:= by
     intro x
     exact dM cC cC x
-  obtain ⟨x, hx⟩ :=
+  obtain ⟨x, hx⟩:=
     ah.jy
       P.child.aE gN.1 gN.2 s.restriction.nonempty
       oZ rL sE ft
       (show ((1 - sigma) * fx) * (1 - delta - bm) ≤
           ((1 - sigma) * fx) * (1 - delta - bm) from le_rfl)
-  obtain ⟨child, yD, B8, vv⟩ :=
+  obtain ⟨child, yD, B8, vv⟩:=
     ah.bt.od P.child P.k6
   have FD :
       (1 + epsilon / 32) * s.density ≤
-        a9 s.restriction.set child.carrier x := by
+        a9 s.restriction.set child.carrier x:= by
     rw [vv]
     exact DZ.trans hx
-  have gy : 0 < a9 s.restriction.set child.carrier x :=
+  have gy : 0 < a9 s.restriction.set child.carrier x:=
     (mul_pos (by nlinarith [eM]) s.dI).trans_le FD
-  let t := ah.di s child x gy
-  refine ⟨{ aV := t, fS := ?_, iK := ?_ }, ?_⟩
+  let t:= ah.di s child x gy
+  refine ⟨{ aV:= t, fS:= ?_, iK:= ?_ }, ?_⟩
   · simpa [t, ah.di, ah.bt.eo]
       using B8
   · simpa [t, ah.di, ah.bt.eo,
@@ -16545,7 +16548,7 @@ lemma gq
    exp (-(eb+c9))*(s.card:ℝ) ≤
     (t.card:ℝ):=by
  let u:=bB s C.ak C.aB aQ bZ
- obtain ⟨t,ht⟩ :=
+ obtain ⟨t,ht⟩:=
   gW u hD hE eM
    iX qU cu wI hr Bm DY Bn rU
    (by simpa[u] using mC) (by simpa[u] using DZ)
@@ -16578,12 +16581,12 @@ lemma gq
     rw[show-(eb+c9) =
       -c9+ -eb by ring,R7]
     ring
-   _≤exp (-c9)*(u.card:ℝ) :=
+   _≤exp (-c9)*(u.card:ℝ):=
     iO IS (Q1 _).le
    _≤(t.card:ℝ):=ht.2.2
 end xP
 section IT
-def et (K:aj G) (A:Finset G):G→ℝ :=
+def et (K:aj G) (A:Finset G):G→ℝ:=
  (Fintype.card G:ℝ) •
   ao ((@mu (ℝ) _ _) A-mu K.carrier) (mu A-mu K.carrier)
 lemma nf
@@ -16654,9 +16657,9 @@ lemma nf
    aO.a4
      (jE s C.ak C.aB aQ) ⊆
     (C.ak.ba.ai
-     ((bd:NNReal)⁻¹ +(bd:NNReal)⁻¹)).carrier :=
+     ((bd:NNReal)⁻¹ +(bd:NNReal)⁻¹)).carrier:=
   (aO.qJ r2).trans C.kV
- have h :=
+ have h:=
   pJ.e5
    C.ez dy hA lO gO dV d5
  simpa[et,C.eD] using h
@@ -16752,7 +16755,7 @@ lemma kj
           (C.ak.ba.carrier.card:ℝ)⁻¹ *
             (200*((max C.ak.ba.rank 1:ℕ):ℝ) *
               (((bd:NNReal)⁻¹ +(bd:NNReal)⁻¹ :NNReal):ℝ)) ≤
-          (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹ :=by
+          (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹:=by
       simpa[Bp] using d5
     simpa[bu.a7,
       bu.d3,cX,jE,
@@ -16912,7 +16915,7 @@ lemma iE
     (ld s.aV C W H kz)
     d5 (l2 s.aV c3)
   intro mC
-  obtain ⟨t,zG,KM,KN⟩ :=
+  obtain ⟨t,zG,KM,KN⟩:=
     gq
       s.aV C aQ (by norm_num) H.bx.aE
       H.b6.aE (epsilon:=(1/8:ℝ))
@@ -16942,7 +16945,7 @@ lemma iE
   exact ⟨t,by norm_num at zG ⊢; exact zG,KM,by
     simpa[bu.aG.card,
       RV,add_left_comm,add_assoc] using KN⟩
-def fo:ℝ :=
+def fo:ℝ:=
  4096*(aa.cW:ℝ)
 lemma iL
   (d rank d4:ℕ)
@@ -16961,7 +16964,7 @@ lemma iL
    (2:ℝ)^11*((d+1:ℕ):ℝ)^11:=by
   calc
    _ ≤
-     (2*((d+1:ℕ):ℝ))^11 :=
+     (2*((d+1:ℕ):ℝ))^11:=
     Qp (by positivity) dc 11
    _=(2:ℝ)^11*((d+1:ℕ):ℝ)^11:=by rw[QL]
  calc
@@ -17082,7 +17085,7 @@ lemma sT :
       let ax:ℕ:=ar.ax e aq
       let bn:ℕ:=ar.bn e aq
       let bd:ℕ:=ar.bd e aq
-      let eN:ℝ :=
+      let eN:ℝ:=
         2048*(aa.cW:ℝ) *
           ((d+1:ℕ):ℝ)^11
       have cE:0<aq:=by
@@ -17146,7 +17149,7 @@ lemma sT :
       have xL:((bd:NNReal)⁻¹)≤1:=by
         apply(inv_le_one₀ (by exact_mod_cast fw)).2
         exact_mod_cast(show 1≤bd by omega)
-      let C:c7 s.aV.restriction.ba bn bd :=
+      let C:c7 s.aV.restriction.ba bn bd:=
         Classical.choice (rR s.aV.restriction.ba
           bn bd eH fw xL)
       have yr :
@@ -17161,7 +17164,7 @@ lemma sT :
         exact kG
       rw[←yr]
       let P:bu.dB s (1/512:ℝ)
-          (eN+eN) aq :=
+          (eN+eN) aq:=
         bF
           (aq:=aq) s eH fw C Bs
       refine ⟨P, ?_⟩
@@ -17199,7 +17202,7 @@ lemma sT :
       let:NeZero (aD N):=⟨by simp[aD]⟩
       have A4:Odd (aD N):=by
         exact ⟨N,by simp[aD,R5]⟩
-      let W:aj (ZMod (aD N)) :=
+      let W:aj (ZMod (aD N)):=
         aO.hY (aD N) A4 C.aB.ba
       have u9:W.a1:=by
         dsimp[W]
@@ -17220,7 +17223,7 @@ lemma sT :
         dsimp[W]
         rw[aO.u8,C.p5]
         rfl
-      let H:bU W :=
+      let H:bU W:=
         Classical.choice (rS W)
       have dy :
           (bd:NNReal)⁻¹ +(bd:NNReal)⁻¹ ≤
@@ -17238,7 +17241,7 @@ lemma sT :
             (C.ak.ba.carrier.card:ℝ)⁻¹ *
               (200*((max C.ak.ba.rank 1:ℕ):ℝ) *
                 (((bd:NNReal)⁻¹ +(bd:NNReal)⁻¹ :NNReal):ℝ)) ≤
-            (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹ :=by
+            (1/8:ℝ)/8*(C.ak.ba.carrier.card:ℝ)⁻¹:=by
         simpa[bd,e,aq] using
           (uJ s.aV C aQ c3 jI cE)
       let d4:ℕ:=aq+1
@@ -17249,10 +17252,10 @@ lemma sT :
       have FF :
           0<aa.cv e ax d4:=by
         have KP:0<ar.bn e
-            (aa.au e) :=
+            (aa.au e):=
           ar.mc (aa.bX e)
         have KQ:0<ar.bd e
-            (aa.au e) :=
+            (aa.au e):=
           ar.md (aa.bX e)
         have hq:0<aa.bE e:=by
           unfold aa.bE
@@ -17314,7 +17317,7 @@ lemma sT :
               aa.bT ax bn bd:=by
           unfold bI aa.bT
           exact Ra (xh eH) (xh fw)
-        have lF:max s.rank 1≤ max ax 1 :=
+        have lF:max s.rank 1≤ max ax 1:=
           Sn 1 jI
         have ri (c:ℕ) (hc:0<c) :
             (3*(c*max s.rank 1))^s.rank*4^s.rank ≤
@@ -17330,9 +17333,9 @@ lemma sT :
                 (3*(c*max ax 1))^ax:=by
             calc
               (3*(c*max s.rank 1))^s.rank ≤
-                  (3*(c*max ax 1))^s.rank :=
+                  (3*(c*max ax 1))^s.rank:=
                 R4 dc _
-              _≤(3*(c*max ax 1))^ax :=
+              _≤(3*(c*max ax 1))^ax:=
                 QR xE jI
           exact Ra jx
             (QR (by norm_num) jI)
@@ -17404,7 +17407,7 @@ lemma sT :
                             (3*bY e ax:ℝ)^ax *
                               cB e ax):=by ring
                     _≤exp (-eN) *
-                        (aa.cv e ax d4:ℝ) :=
+                        (aa.cv e ax d4:ℝ):=
                       iO yF (Q1 _).le
           _≤1:=Bu
       simpa[p,e] using
@@ -17425,7 +17428,7 @@ lemma lf
   (C:ℝ) :
   (fun N:ℕ=>(r3 N:ℝ))=O[atTop]
    (fun N:ℕ=>(N:ℝ)/(log (N:ℝ))^C):=by
- obtain ⟨K',nO,qG⟩ :=
+ obtain ⟨K',nO,qG⟩:=
   i2
    ⟨8+2050*(2:ℝ)^12*K,
     bu.lb hK nX⟩
@@ -17446,156 +17449,64 @@ end ay
 end
 section
 open Filter Real Asymptotics
-namespace Erdos142Proof41871H1
+namespace Erdos142KM
+lemma z0 (N:ℕ):Erdos142.r 3 N=ay.r3 N:=
+ w1.r4 N
+end Erdos142KM
 
-lemma r3_le_ay_r3 (n : ℕ) : Erdos142.r 3 n ≤ ay.r3 n := by
-  let M : Set ℕ :=
-    {Finset.card S | (S : Finset ℕ) (_ : S ⊆ Finset.Icc 1 n) (_ : (S : Set ℕ).IsAPOfLengthFree 3)}
-  have hne : M.Nonempty := by
-    refine ⟨0, ∅, Finset.empty_subset _, ?_, Finset.card_empty⟩
-    intro t ht hAP
-    have hte : t = ∅ := Set.subset_empty_iff.mp (by simpa using ht)
-    subst hte
-    exact (Set.not_isAPOfLength_empty (by decide : (0 : ℕ∞) < 3) hAP).elim
-  have hbdd : BddAbove M := by
-    refine ⟨n, ?_⟩
-    rintro _ ⟨S, hS, -, rfl⟩
-    exact (Finset.card_le_card hS).trans_eq (by simp [Nat.card_Icc])
-  obtain ⟨S, hSsub, hSfree, hScard⟩ := Nat.sSup_mem hne hbdd
-  have hr_eq : Erdos142.r 3 n = sSup M := rfl
-  rw [hr_eq, ← hScard]
-  have hS3 : ThreeAPFree (S : Set ℕ) := by
-    intro a ha b hb c hc habc
-    by_contra hab
-    rcases lt_or_gt_of_ne hab with hlt | hgt
-    · set d : ℕ := b - a
-      have hd : 0 < d := by omega
-      have hsubT : (({a, a + d, a + 2 * d} : Finset ℕ) : Set ℕ) ⊆ (S : Set ℕ) := by
-        intro x hx
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-        rcases hx with rfl | rfl | rfl
-        · exact ha
-        · convert hb using 1; omega
-        · convert hc using 1; omega
-      have hcardT : ENat.card (({a, a + d, a + 2 * d} : Finset ℕ) : Set ℕ) = 3 := by
-        rw [ENat.card_coe_set_eq, Set.encard_coe_eq_coe_finsetCard,
-          Finset.card_eq_three.mpr ⟨a, a + d, a + 2 * d, by omega, by omega, by omega, rfl⟩]
-        rfl
-      have heqT : (({a, a + d, a + 2 * d} : Finset ℕ) : Set ℕ) =
-          {a + i • d | (i : ℕ) (_ : i < (3 : ℕ∞))} := by
-        ext x
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
-          Set.mem_ofPred_eq, smul_eq_mul]
-        constructor
-        · rintro (rfl | rfl | rfl)
-          · exact ⟨0, by decide, by simp⟩
-          · exact ⟨1, by decide, by simp⟩
-          · exact ⟨2, by decide, by ring⟩
-        · rintro ⟨i, hi, rfl⟩
-          have hi3 : i < 3 := by exact_mod_cast hi
-          interval_cases i <;> simp
-      have hle : (3 : ℕ∞) ≤ 1 := hSfree _ hsubT ⟨a, d, hcardT, heqT⟩
-      exact absurd hle (by decide)
-    · set d : ℕ := a - b
-      have hd : 0 < d := by omega
-      have hsubT : (({c, c + d, c + 2 * d} : Finset ℕ) : Set ℕ) ⊆ (S : Set ℕ) := by
-        intro x hx
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-        rcases hx with rfl | rfl | rfl
-        · exact hc
-        · convert hb using 1; omega
-        · convert ha using 1; omega
-      have hcardT : ENat.card (({c, c + d, c + 2 * d} : Finset ℕ) : Set ℕ) = 3 := by
-        rw [ENat.card_coe_set_eq, Set.encard_coe_eq_coe_finsetCard,
-          Finset.card_eq_three.mpr ⟨c, c + d, c + 2 * d, by omega, by omega, by omega, rfl⟩]
-        rfl
-      have heqT : (({c, c + d, c + 2 * d} : Finset ℕ) : Set ℕ) =
-          {c + i • d | (i : ℕ) (_ : i < (3 : ℕ∞))} := by
-        ext x
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
-          Set.mem_ofPred_eq, smul_eq_mul]
-        constructor
-        · rintro (rfl | rfl | rfl)
-          · exact ⟨0, by decide, by simp⟩
-          · exact ⟨1, by decide, by simp⟩
-          · exact ⟨2, by decide, by ring⟩
-        · rintro ⟨i, hi, rfl⟩
-          have hi3 : i < 3 := by exact_mod_cast hi
-          interval_cases i <;> simp
-      have hle : (3 : ℕ∞) ≤ 1 := hSfree _ hsubT ⟨c, d, hcardT, heqT⟩
-      exact absurd hle (by decide)
-  exact hS3.le_addRothNumber hSsub
+open Erdos142 Filter Real
 
-theorem quantitative_roth_eta :
-    ∀ η : ℝ, 0 < η → ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, 2 ≤ n →
-      (1 + Real.log (n : ℝ)) * ((Erdos142.r 3 n : ℝ) / (n : ℝ)) ^ η ≤ K := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1.H1 := by
   intro η hη
-  obtain ⟨M, hM⟩ := (ay.FI (1 / η) (by positivity)).bound
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hM
-  let M₁ : ℝ := max M 1
-  have hM₁_pos : 0 < M₁ := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  let N₁ : ℕ := max N₀ 3
-  let K : ℝ := max (3 * M₁ ^ η) (1 + Real.log (N₁ : ℝ))
-  have hK_pos : 0 < K := lt_of_lt_of_le (by positivity) (le_max_left _ _)
-  refine ⟨K, hK_pos, fun n hn => ?_⟩
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
-  have hlogn_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
-  by_cases hlt : n < N₁
-  · have hr_le_n : (Erdos142.r 3 n : ℝ) ≤ (n : ℝ) := by
-      have hle : Erdos142.r 3 n ≤ n := by
-        apply csSup_le
-        · refine ⟨0, ∅, Finset.empty_subset _, ?_, Finset.card_empty⟩
-          intro t ht hAP
-          have hte : t = ∅ := Set.subset_empty_iff.mp (by simpa using ht)
-          subst hte
-          exact (Set.not_isAPOfLength_empty (by decide : (0 : ℕ∞) < 3) hAP).elim
-        · rintro _ ⟨S, hS, -, rfl⟩
-          exact (Finset.card_le_card hS).trans_eq (by simp [Nat.card_Icc])
-      exact_mod_cast hle
-    have hdiv_le : (Erdos142.r 3 n : ℝ) / (n : ℝ) ≤ 1 := (div_le_one hn_pos).mpr hr_le_n
-    have hpow_le : ((Erdos142.r 3 n : ℝ) / (n : ℝ)) ^ η ≤ 1 :=
-      Real.rpow_le_one (by positivity) hdiv_le hη.le
-    have hlog_le : Real.log (n : ℝ) ≤ Real.log (N₁ : ℝ) :=
-      Real.log_le_log hn_pos (by exact_mod_cast hlt.le)
-    calc
-      (1 + Real.log (n : ℝ)) * ((Erdos142.r 3 n : ℝ) / (n : ℝ)) ^ η
-          ≤ (1 + Real.log (n : ℝ)) * 1 := mul_le_mul_of_nonneg_left hpow_le (by linarith)
-      _ = 1 + Real.log (n : ℝ) := mul_one _
-      _ ≤ 1 + Real.log (N₁ : ℝ) := by linarith
-      _ ≤ K := le_max_right _ _
-  · have hnN₁ : N₁ ≤ n := not_lt.mp hlt
-    have hnN₀ : N₀ ≤ n := le_trans (le_max_left _ _) hnN₁
-    have hn3 : 3 ≤ n := le_trans (le_max_right _ _) hnN₁
-    have hbd := hN₀ n hnN₀
-    have hq_nonneg : 0 ≤ (n : ℝ) / Real.log (n : ℝ) ^ (1 / η) := by positivity
-    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hq_nonneg] at hbd
-    have hr3_le : (Erdos142.r 3 n : ℝ) ≤ M₁ * ((n : ℝ) / Real.log (n : ℝ) ^ (1 / η)) := by
-      have h1 : (Erdos142.r 3 n : ℝ) ≤ (ay.r3 n : ℝ) := by exact_mod_cast r3_le_ay_r3 n
-      have h2 : M * ((n : ℝ) / Real.log (n : ℝ) ^ (1 / η)) ≤ M₁ * ((n : ℝ) / Real.log (n : ℝ) ^ (1 / η)) :=
-        mul_le_mul_of_nonneg_right (le_max_left _ _) hq_nonneg
+  obtain ⟨K0, hK0, hK⟩ := Asymptotics.isBigO_iff'.mp (ay.FI (1 / η) (by positivity))
+  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp hK
+  have hrle : ∀ n : ℕ, (r 3 n : ℝ) ≤ n := fun n => by
+    have h : r 3 n ≤ n := by
+      unfold r Set.IsAPOfLengthFree.maxCard
+      apply csSup_le'
+      rintro _ ⟨S, hS, _, rfl⟩
+      simpa using Finset.card_le_card hS
+    exact_mod_cast h
+  have hKη : 0 < K0 ^ η := Real.rpow_pos_of_pos hK0 _
+  refine ⟨max (2 * K0 ^ η) (1 + log ((max N0 3 : ℕ) : ℝ)),
+    lt_max_of_lt_left (by positivity), fun n hn => ?_⟩
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  rcases lt_or_ge n (max N0 3) with hlt | hge
+  · have hx1 : ((r 3 n : ℝ) / n) ^ η ≤ 1 :=
+      Real.rpow_le_one (div_nonneg (Nat.cast_nonneg _) hnpos.le)
+        (div_le_one_of_le₀ (hrle n) hnpos.le) hη.le
+    have hlog : log (n : ℝ) ≤ log ((max N0 3 : ℕ) : ℝ) :=
+      Real.log_le_log hnpos (by exact_mod_cast hlt.le)
+    have hl0 : 0 ≤ log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ n))
+    calc (1 + log (n : ℝ)) * ((r 3 n : ℝ) / n) ^ η ≤ (1 + log (n : ℝ)) * 1 :=
+          mul_le_mul_of_nonneg_left hx1 (by linarith)
+      _ ≤ 1 + log ((max N0 3 : ℕ) : ℝ) := by linarith
+      _ ≤ _ := le_max_right _ _
+  · have hN : N0 ≤ n := le_trans (le_max_left _ _) hge
+    have h3 : 3 ≤ n := le_trans (le_max_right _ _) hge
+    have hl1 : 1 ≤ log (n : ℝ) := by
+      rw [Real.le_log_iff_exp_le hnpos]
+      have h1 := Real.exp_one_lt_d9
+      have h2 : (3 : ℝ) ≤ n := by exact_mod_cast h3
       linarith
-    have hdiv_le : (Erdos142.r 3 n : ℝ) / (n : ℝ) ≤ M₁ / Real.log (n : ℝ) ^ (1 / η) := by
-      rw [div_le_iff₀ hn_pos]
-      calc (Erdos142.r 3 n : ℝ) ≤ M₁ * ((n : ℝ) / Real.log (n : ℝ) ^ (1 / η)) := hr3_le
-        _ = M₁ / Real.log (n : ℝ) ^ (1 / η) * (n : ℝ) := by ring
-    have hpow_le : ((Erdos142.r 3 n : ℝ) / (n : ℝ)) ^ η ≤ M₁ ^ η / Real.log (n : ℝ) := by
-      have h1 := Real.rpow_le_rpow (by positivity) hdiv_le hη.le
-      rw [Real.div_rpow hM₁_pos.le (Real.rpow_nonneg hlogn_pos.le _),
-        ← Real.rpow_mul hlogn_pos.le, one_div_mul_cancel hη.ne', Real.rpow_one] at h1
-      exact h1
-    have hlog3 : 1 < Real.log (n : ℝ) := by
-      have he3 : Real.exp 1 < (n : ℝ) := lt_of_lt_of_le Real.exp_one_lt_d9 (by
-        have : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn3
-        linarith)
-      simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 1) he3
-    calc
-      (1 + Real.log (n : ℝ)) * ((Erdos142.r 3 n : ℝ) / (n : ℝ)) ^ η
-          ≤ (3 * Real.log (n : ℝ)) * (M₁ ^ η / Real.log (n : ℝ)) :=
-            mul_le_mul (by linarith) hpow_le (by positivity) (by positivity)
-      _ = 3 * M₁ ^ η := by field_simp [hlogn_pos.ne']
-      _ ≤ K := le_max_left _ _
-
-end Erdos142Proof41871H1
-end
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R3_H1_R1.H1 := Erdos142Proof41871H1.quantitative_roth_eta
+    have hlp : 0 < log (n : ℝ) ^ (1 / η) := Real.rpow_pos_of_pos (by linarith) _
+    have hb := hN0 n hN
+    rw [← Erdos142KM.z0, Real.norm_of_nonneg (Nat.cast_nonneg _),
+      Real.norm_of_nonneg (div_nonneg hnpos.le hlp.le)] at hb
+    have hx : (r 3 n : ℝ) / n ≤ K0 / log (n : ℝ) ^ (1 / η) := by
+      rw [div_le_iff₀ hnpos]
+      calc (r 3 n : ℝ) ≤ K0 * ((n : ℝ) / log (n : ℝ) ^ (1 / η)) := hb
+        _ = K0 / log (n : ℝ) ^ (1 / η) * n := by field_simp
+    have hxη : ((r 3 n : ℝ) / n) ^ η ≤ K0 ^ η / log (n : ℝ) := by
+      calc ((r 3 n : ℝ) / n) ^ η ≤ (K0 / log (n : ℝ) ^ (1 / η)) ^ η :=
+            Real.rpow_le_rpow (div_nonneg (Nat.cast_nonneg _) hnpos.le) hx hη.le
+        _ = K0 ^ η / log (n : ℝ) := by
+            rw [Real.div_rpow hK0.le hlp.le, ← Real.rpow_mul (by linarith),
+              one_div_mul_cancel hη.ne', Real.rpow_one]
+    calc (1 + log (n : ℝ)) * ((r 3 n : ℝ) / n) ^ η
+        ≤ (1 + log (n : ℝ)) * (K0 ^ η / log (n : ℝ)) :=
+          mul_le_mul_of_nonneg_left hxη (by linarith)
+      _ ≤ 2 * K0 ^ η := by
+          rw [← mul_div_assoc, div_le_iff₀ (by linarith)]
+          nlinarith
+      _ ≤ _ := le_max_left _ _
