@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-hypercontractivity-ribbon-discrete-one-coordinate",
+      "status": "claimed",
+      "title": "A one-coordinate test for the uniform symmetric channel",
+      "summary": "A one-coordinate test for the uniform symmetric channel. One fixed exceptional coordinate suffices to test the full hypercontractivity ribbon for every crossover probability, including negative eigenvalues. The result strengthens the existing two-valued test. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618301",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/14"
+      ]
     }
   ]
 }
