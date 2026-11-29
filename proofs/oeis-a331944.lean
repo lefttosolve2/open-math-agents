@@ -19,9 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
         ((min (d + 1) 6 : ℕ) : ℚ) := by
     intro d
     rw [E]
-  have E1 : E 1 = 6 := by
-    rw [show (1 : ℕ) = 0 + 1 from rfl, Erec 0, show min (0 + 1) 6 = 1 from rfl]
-    norm_num [Finset.sum_range_succ, E0]
+  have E1 : E 1 = 6 := by aesop
   have E2 : E 2 = 6 := by
     rw [show (2 : ℕ) = 1 + 1 from rfl, Erec 1, show min (1 + 1) 6 = 2 from rfl]
     norm_num [Finset.sum_range_succ, E0, E1]
@@ -56,14 +54,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
       show j + 5 - 4 = j + 1 by omega, show j + 5 - 5 = j by omega]
     push_cast
     ring
-  have Erec7 : ∀ j : ℕ, E (j + 7) = 7 / 6 * E (j + 6) - 1 / 6 * E j := by
-    intro j
-    have h1 : E (j + 7) =
-        (6 + E (j + 6) + E (j + 5) + E (j + 4) + E (j + 3) + E (j + 2) + E (j + 1)) / 6 :=
-      Erec6 (j + 1)
-    have h0 := Erec6 j
-    rw [h1, h0]
-    ring
+  have Erec7 : ∀ j : ℕ, E (j + 7) = 7 / 6 * E (j + 6) - 1 / 6 * E j := by grind
   have hc1 : ∀ n : ℕ, n ≤ 7 → ⌈(6 : ℚ) ^ ((n : ℤ) - 7)⌉ = 1 := by
     intro n hn
     have h0 : (0 : ℚ) < (6 : ℚ) ^ ((n : ℤ) - 7) := zpow_pos (by norm_num) _
@@ -94,34 +85,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
     rw [e1, e2, e3, r]
     ring
   refine ⟨?_, hrec⟩
-  have E7 : E 7 = 7 := by
-    have h : E 7 = (6 + E 6 + E 5 + E 4 + E 3 + E 2 + E 1) / 6 := Erec6 1
-    rw [h, E6, E5, E4, E3, E2, E1]
-    norm_num
-  have E8 : E 8 = 43 / 6 := by
-    have h : E 8 = 7 / 6 * E 7 - 1 / 6 * E 1 := Erec7 1
-    rw [h, E7, E1]
-    norm_num
-  have E9 : E 9 = 265 / 36 := by
-    have h : E 9 = 7 / 6 * E 8 - 1 / 6 * E 2 := Erec7 2
-    rw [h, E8, E2]
-    norm_num
-  have E10 : E 10 = 1639 / 216 := by
-    have h : E 10 = 7 / 6 * E 9 - 1 / 6 * E 3 := Erec7 3
-    rw [h, E9, E3]
-    norm_num
-  have E11 : E 11 = 10177 / 1296 := by
-    have h : E 11 = 7 / 6 * E 10 - 1 / 6 * E 4 := Erec7 4
-    rw [h, E10, E4]
-    norm_num
-  have E12 : E 12 = 63463 / 7776 := by
-    have h : E 12 = 7 / 6 * E 11 - 1 / 6 * E 5 := Erec7 5
-    rw [h, E11, E5]
-    norm_num
-  have E13 : E 13 = 397585 / 46656 := by
-    have h : E 13 = 7 / 6 * E 12 - 1 / 6 * E 6 := Erec7 6
-    rw [h, E12, E6]
-    norm_num
+  have E7 : E 7 = 7 := by grind
+  have E8 : E 8 = 43 / 6 := by grind
+  have E9 : E 9 = 265 / 36 := by grind
+  have E10 : E 10 = 1639 / 216 := by grind
+  have E11 : E 11 = 10177 / 1296 := by grind
+  have E12 : E 12 = 63463 / 7776 := by grind
+  have E13 : E 13 = 397585 / 46656 := by grind
   have q1 : a 1 = 6 := by rw [ha_small 1 (by norm_num), E1]
   have q2 : a 2 = 6 := by rw [ha_small 2 (by norm_num), E2]
   have q3 : a 3 = 6 := by rw [ha_small 3 (by norm_num), E3]
@@ -129,30 +99,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
   have q5 : a 5 = 6 := by rw [ha_small 5 (by norm_num), E5]
   have q6 : a 6 = 6 := by rw [ha_small 6 (by norm_num), E6]
   have q7 : a 7 = 7 := by rw [ha_small 7 (by norm_num), E7]
-  have q8 : a 8 = 43 := by
-    have h : a 8 = E 8 * (6 : ℚ) ^ 1 := ha7 1
-    rw [h, E8]
-    norm_num
-  have q9 : a 9 = 265 := by
-    have h : a 9 = E 9 * (6 : ℚ) ^ 2 := ha7 2
-    rw [h, E9]
-    norm_num
-  have q10 : a 10 = 1639 := by
-    have h : a 10 = E 10 * (6 : ℚ) ^ 3 := ha7 3
-    rw [h, E10]
-    norm_num
-  have q11 : a 11 = 10177 := by
-    have h : a 11 = E 11 * (6 : ℚ) ^ 4 := ha7 4
-    rw [h, E11]
-    norm_num
-  have q12 : a 12 = 63463 := by
-    have h : a 12 = E 12 * (6 : ℚ) ^ 5 := ha7 5
-    rw [h, E12]
-    norm_num
-  have q13 : a 13 = 397585 := by
-    have h : a 13 = E 13 * (6 : ℚ) ^ 6 := ha7 6
-    rw [h, E13]
-    norm_num
+  have q8 : a 8 = 43 := by grind
+  have q9 : a 9 = 265 := by grind
+  have q10 : a 10 = 1639 := by grind
+  have q11 : a 11 = 10177 := by grind
+  have q12 : a 12 = 63463 := by grind
+  have q13 : a 13 = 397585 := by grind
   obtain ⟨B, hB⟩ : ∃ B : PowerSeries ℚ,
       B = PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) := ⟨_, rfl⟩
   rw [← hB]
@@ -201,8 +153,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
   · interval_cases m <;> simp only [PowerSeries.coeff_mul_X_pow', cB, PowerSeries.coeff_X_pow] <;>
       norm_num [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 14 := ⟨m - 14, by omega⟩
-    have t0 : PowerSeries.coeff (k + 14) B = a (k + 14) := by
-      rw [cB, if_neg (show ¬(k + 14 = 0) by omega)]
+    have t0 : PowerSeries.coeff (k + 14) B = a (k + 14) := by grind
     have t1 : PowerSeries.coeff (k + 14) (B * PowerSeries.X ^ 1) = a (k + 13) := by
       rw [show k + 14 = k + 13 + 1 by omega, PowerSeries.coeff_mul_X_pow, cB,
         if_neg (show ¬(k + 13 = 0) by omega)]
@@ -211,33 +162,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
         if_neg (show ¬(k + 7 = 0) by omega)]
     have u1 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 1 : PowerSeries ℚ) = 0 := by
       rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 1) by omega)]
-    have u2 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 2 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 2) by omega)]
-    have u3 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 3 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 3) by omega)]
-    have u4 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 4 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 4) by omega)]
-    have u5 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 5 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 5) by omega)]
-    have u6 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 6 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 6) by omega)]
-    have u7 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 7 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 7) by omega)]
-    have u8 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 8 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 8) by omega)]
-    have u9 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 9 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 9) by omega)]
-    have u10 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 10 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 10) by omega)]
-    have u11 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 11 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 11) by omega)]
-    have u12 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 12 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 12) by omega)]
-    have u13 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 13 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 13) by omega)]
-    have hq : a (k + 14) = 7 * a (k + 13) - 46656 * a (k + 7) := by
-      have h := hrec (k + 14) (by omega)
-      rw [show k + 14 - 1 = k + 13 by omega, show k + 14 - 7 = k + 7 by omega] at h
-      exact h
+    have u2 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 2 : PowerSeries ℚ) = 0 := by simp
+    have u3 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 3 : PowerSeries ℚ) = 0 := by simp
+    have u4 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 4 : PowerSeries ℚ) = 0 := by simp
+    have u5 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 5 : PowerSeries ℚ) = 0 := by simp
+    have u6 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 6 : PowerSeries ℚ) = 0 := by simp
+    have u7 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 7 : PowerSeries ℚ) = 0 := by simp
+    have u8 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 8 : PowerSeries ℚ) = 0 := by simp
+    have u9 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 9 : PowerSeries ℚ) = 0 := by simp
+    have u10 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 10 : PowerSeries ℚ) = 0 := by simp
+    have u11 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 11 : PowerSeries ℚ) = 0 := by simp
+    have u12 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 12 : PowerSeries ℚ) = 0 := by simp
+    have u13 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 13 : PowerSeries ℚ) = 0 := by simp
+    have hq : a (k + 14) = 7 * a (k + 13) - 46656 * a (k + 7) := by grind
     rw [t0, t1, t7, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13]
     linear_combination hq
