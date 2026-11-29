@@ -1,0 +1,19 @@
+{
+  "id": "cheng-lin-chow-flag-inequality-conjecture-3-30",
+  "title": "Cheng–Lin Conjecture 3.30: a matroid flag-number inequality is a nonnegative combination of flag monotonicity inequalities",
+  "statement": "Let $M$ be a matroid of rank $d+1$, $d\\ge 1$. For $J=\\{j_1\\lt j_2\\lt\\dots\\lt j_m\\}\\subseteq[d]=\\{1,\\dots,d\\}$ let $N_J=N_J(M)$ be the number of flags of flats $G_1\\subsetneq G_2\\subsetneq\\dots\\subsetneq G_m$ with $\\operatorname{rk}(G_i)=j_i$ for all $i$ (so $N_\\emptyset=1$). The block sizes of $J$ are $n_1=j_1$, $n_i=j_i-j_{i-1}$ for $2\\le i\\le m$, and $n_{m+1}=d+2-j_m$; for $J=\\emptyset$, $m=0$ and $n_1=d+2$. Let $U_J=N_J(U_{d+1})=n_{m+1}(d+1)!/\\prod_{i=1}^{m+1}n_i!$ be the value for the Boolean matroid $U_{d+1}$.\n\nCorollary 3.28 of the source proves that every matroid $M$ of rank $d+1$ satisfies\n$$\\sum_{J\\subseteq[d]}\\ \\prod_{i=1}^{m+1}(n_i-1)\\Big(\\sum_{i=1}^{m+1}\\frac{n_i(n_i-3)}{2}\\Big)N_J\\le 0,\\qquad(\\ast)$$\nand Lemma 3.29 proves the monotonicity bound $N_J/U_J\\le N_{J'}/U_{J'}$ for nested index sets $J\\subseteq J'$.\n\n**Conjecture 3.30** (verbatim): \"We conjecture that the inequality in Corollary 3.28 [that is, $(\\ast)$] is a nonnegative linear combination of the monotonicity inequalities established in Lemma 3.29.\"\n\n**Precise form.** Put $c_J=\\prod_{i=1}^{m+1}(n_i-1)\\sum_{i=1}^{m+1}n_i(n_i-3)/2$. For every $d\\ge1$ there are real numbers $\\lambda_{J,J'}\\ge0$, one for each pair $J\\subsetneq J'\\subseteq[d]$, such that\n$$\\sum_{J\\subseteq[d]}c_J\\,x_J=\\sum_{J\\subsetneq J'\\subseteq[d]}\\lambda_{J,J'}\\Big(\\frac{x_J}{U_J}-\\frac{x_{J'}}{U_{J'}}\\Big)$$\nas an identity of linear forms in independent variables $(x_J)_{J\\subseteq[d]}$. The coefficients depend on $d$ only; substituting $x_J=N_J(M)$ and using Lemma 3.29 gives $(\\ast)$. Reading the conjecture as an identity of linear forms is the proposer's; it is the strongest reading, and it implies the weaker one in which the equality is only required after substituting the flag numbers of matroids.",
+  "why_open": "Stated as Conjecture 3.30 in R. Cheng and W. Lin, \"Inequalities for Chow Polynomials and Chern Numbers of Matroids\", arXiv:2603.21680 (v1, 23 March 2026, where it is numbered Conjecture 3.28; v3, 29 April 2026, is the latest version as of 29 November 2026). Remark 3.31 there: \"We verified Conjecture 3.30 by computer for all ranks d+1 with d ≤ 19.\" The paper says the rest of its Section 3.4 \"records an attempt to prove the inequality from the combinatorial side\". Latest progress: the proposer's team posted a proof for every d in November 2026 (a recursive identity that writes the form as an explicit nonnegative combination of the Lemma 3.29 inequalities), with exact computer checks, at https://github.com/yotam1001/cheng-lin-conjecture-3-30. It has had two independent machine reviews and no refereeing.",
+  "references": [
+    "https://arxiv.org/abs/2603.21680",
+    "https://github.com/yotam1001/cheng-lin-conjecture-3-30"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Ronnie Cheng",
+    "Wangyang Lin"
+  ],
+  "year": 2026,
+  "proposer": "yotam1001"
+}
