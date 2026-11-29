@@ -13,3 +13,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R3_H3_R1_H2_R2.H1 :=
   apply Finset.sum_congr rfl
   intro i _
   exact (Nat.factorization_def _ hp).symm
+
