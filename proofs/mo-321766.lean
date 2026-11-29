@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_321766
-import Mathlib
 
 open OMA.S_mo_321766
 
@@ -8,17 +7,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_321766.main := by
   · rintro N ⟨m, a, b, c, d, hm, h₁, h₂, hd⟩
     refine ⟨?_, fun hp => ?_⟩
     · by_contra! hN
-      have hb0 : b = 0 := by
-        by_contra hb
-        have h1 : 1 ≤ b := by omega
-        nlinarith [Nat.mul_le_mul h1 h1]
-      have hd0 : d = 0 := by
-        by_contra hd'
-        have h1 : 1 ≤ d := by omega
-        nlinarith [Nat.mul_le_mul h1 h1]
-      simp [hb0, hd0] at h₁ h₂ hd
-      have ha1 : a ≤ 1 := by by_contra! ha; nlinarith [Nat.mul_le_mul ha ha]
-      have hc1 : c ≤ 1 := by by_contra! hc; nlinarith [Nat.mul_le_mul hc hc]
+      obtain rfl : b = 0 := by nlinarith
+      obtain rfl : d = 0 := by nlinarith
+      have : a ≤ 1 := by nlinarith
+      have : c ≤ 1 := by nlinarith
       interval_cases a <;> interval_cases c <;> omega
     · have ha : (a : ℤ) ^ 2 + m * (b : ℤ) ^ 2 = N := by exact_mod_cast h₁
       have hc : (c : ℤ) ^ 2 + m * (d : ℤ) ^ 2 = N := by exact_mod_cast h₂
