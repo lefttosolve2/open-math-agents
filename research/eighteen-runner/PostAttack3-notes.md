@@ -1,6 +1,6 @@
 # Eighteen-runner research: post-Attack-3 verification package
 
-Mathematical research by Mohit Dutta with ChatGPT GPT-6.2 assistance.
+Original eighteen-runner research and manuscript by Mohit Dutta. This post-Attack-3 extension includes AI-assisted mathematical deductions, computational certificates and candidate Lean formalizations developed with ChatGPT (GPT-6.2).
 The modular-lifting framework is related to J. Allikvere, arXiv:2609.02604, and the public `munimtechnologies/lonely-runner-16` research repository. No claim of independent novelty in the wider literature is made.
 
 ## Run
