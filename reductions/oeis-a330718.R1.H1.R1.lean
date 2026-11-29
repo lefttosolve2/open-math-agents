@@ -21,11 +21,17 @@ whether `p` divides the numerator of `B_{p-3}`:
 * `H1`: `p ∤ num B_{p-3}`. Numerically `S(p^2)/p ≡ S(p^3) ≡ B_{p-3}/12 (mod p)` for every prime
   `5 ≤ p ≤ 53`, so here `v_p(S(p^2)) = 1` and `v_p(S(p^3)) = 0`. This is a Glaisher-type
   congruence mod `p^3`.
-* `H2`: `p ∣ num B_{p-3}`, the Wolstenholme primes (only 16843 and 2124679 are known). For
-  `p = 16843`, `v_p(S(p^2)) = 2 < 4` (exact computation mod `p^6`, `wol.c` on the research branch);
-  the `S(p^3)` part is out of numeric reach.
-Each hypothesis is a statement about the two base levels of one prime, not about all powers, so
-by `descent` each is strictly easier than the target.
+* `H2`: `p ∣ num B_{p-3}` (Wolstenholme primes): only `S(p^2) ≠ 0` and `v_p(S(p^2)) < 4`.
+  True at both known Wolstenholme primes: `v_p(S(p^2)) = 2` at `p = 16843` and at `p = 2124679`
+  (`fastS.py` on the research branch: an O(p) formula for `S(p^2) mod p^5`, checked against the
+  direct sum for `p ≤ 37` and against the direct `wol.c` value at 16843). It concerns one level of one
+  prime, not all powers, so it is strictly easier than the target restricted to these primes.
+  (An earlier version also asked for `v_p(S(p^3)) ≤ 0`; that is false at 16843, because
+  `p S(p^3) ≡ S(p^2) (mod p^2)` holds for every `p ≥ 5`.)
+* `H3`: for every prime `p ≥ 5` and `K ≥ 2`, `p S(p^(K+1)) ≡ S(p^K) (mod p^4)`: a congruence between
+  consecutive levels that holds for all primes, not a divisibility statement. Tested exactly for
+  `p = 5, 7, 11, 13`, `K = 2, 3` (`dk.py`); the valuation is `2K + 3` in every case. With `H2` it gives
+  `v_p(S(p^k)) = v_p(S(p^2)) - (k - 2) < 2k` (`wl_iter`).
 -/
 
 namespace OMA.R_oeis_a330718_R1_H1_R1
@@ -269,16 +275,67 @@ def H1 : Prop :=
     ∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
     padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k) ≤ 0
 
-/-- `H2`: the same base level for Wolstenholme primes (`p ∣ num B_{p-3}`). -/
+/-- `H2`: level 2 for Wolstenholme primes (`p ∣ num B_{p-3}`): `v_p(S(p^2)) < 4`. -/
 def H2 : Prop :=
   ∀ p : ℕ, p.Prime → 5 ≤ p → (p : ℤ) ∣ (bernoulli (p - 3)).num →
     ∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
-    padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k) < 4 ∧
-    ∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
-    padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k) ≤ 0
+    padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k) < 4
 
-theorem main : H1 → H2 → OMA.R_oeis_a330718_R1.H1 := by
-  intro h1 h2 p k hp hp2 hk
+/-- `H3`: consecutive levels agree mod `p^4`: `p S(p^(K+1)) ≡ S(p^K) (mod p^4)` for `K ≥ 2`. -/
+def H3 : Prop :=
+  ∀ p K : ℕ, p.Prime → 5 ≤ p → 2 ≤ K →
+    (p : ℚ) * (∑ k ∈ Finset.Icc 1 (p ^ (K + 1)), ((2 : ℚ) ^ k - 2) / k)
+      - (∑ k ∈ Finset.Icc 1 (p ^ K), ((2 : ℚ) ^ k - 2) / k) = 0 ∨
+    4 ≤ padicValRat p ((p : ℚ) * (∑ k ∈ Finset.Icc 1 (p ^ (K + 1)), ((2 : ℚ) ^ k - 2) / k)
+      - (∑ k ∈ Finset.Icc 1 (p ^ K), ((2 : ℚ) ^ k - 2) / k))
+
+theorem wl_val {p : ℕ} [Fact p.Prime] {x y : ℚ} (h : x - y = 0 ∨ 4 ≤ padicValRat p (x - y))
+    (hy : y ≠ 0) (hv : padicValRat p y ≤ 3) : x ≠ 0 ∧ padicValRat p x = padicValRat p y := by
+  rcases h with h | h
+  · have : x = y := by linarith
+    subst this; exact ⟨hy, rfl⟩
+  have hx : x ≠ 0 := by
+    intro hx; subst hx
+    have : padicValRat p (0 - y) = padicValRat p y := by rw [zero_sub, padicValRat.neg]
+    omega
+  refine ⟨hx, le_antisymm ?_ ?_⟩
+  · by_contra hc
+    push Not at hc
+    have e : y = x + -(x - y) := by ring
+    have := padicValRat.min_le_padicValRat_add (p := p) (q := x) (r := -(x - y)) (by rw [← e]; exact hy)
+    rw [← e, padicValRat.neg] at this
+    have : min (padicValRat p x) (padicValRat p (x - y)) > padicValRat p y := lt_min hc (by omega)
+    omega
+  · have e : x = y + (x - y) := by ring
+    have := padicValRat.min_le_padicValRat_add (p := p) (q := y) (r := (x - y)) (by rw [← e]; exact hx)
+    rw [← e] at this
+    have : min (padicValRat p y) (padicValRat p (x - y)) = padicValRat p y := min_eq_left (by omega)
+    omega
+
+/-- From level 2 with `v_p(S(p^2)) ≤ 3`, `H3` drops the valuation by one per level. -/
+theorem wl_iter (h3 : H3) (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
+    (hne : ∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k ≠ 0)
+    (hv : padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k) < 4) (j : ℕ) :
+    ∑ k ∈ Finset.Icc 1 (p ^ (2 + j)), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
+    padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ (2 + j)), ((2 : ℚ) ^ k - 2) / k) =
+      padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k) - j := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  induction j with
+  | zero => exact ⟨hne, by simp⟩
+  | succ j ih =>
+    obtain ⟨i1, i2⟩ := ih
+    have hD := h3 p (2 + j) hp hp5 (by omega)
+    obtain ⟨n1, n2⟩ := wl_val hD i1 (by rw [i2]; omega)
+    have hS : ∑ k ∈ Finset.Icc 1 (p ^ (2 + j + 1)), ((2 : ℚ) ^ k - 2) / k ≠ 0 := by
+      intro h; apply n1; rw [h, mul_zero]
+    rw [show 2 + (j + 1) = 2 + j + 1 by omega]
+    refine ⟨hS, ?_⟩
+    rw [padicValRat.mul hp0 hS, padicValRat.self hp.one_lt, i2] at n2
+    push_cast; linarith
+
+theorem main : H1 → H2 → H3 → OMA.R_oeis_a330718_R1.H1 := by
+  intro h1 h2 hH3 p k hp hp2 hk
   rw [← pow_mul]
   have he : 1 ≤ k * 2 := by omega
   by_cases h3 : p = 3
@@ -294,14 +351,13 @@ theorem main : H1 → H2 → OMA.R_oeis_a330718_R1.H1 := by
       rcases Nat.lt_or_ge p 5 with h | h
       · interval_cases p <;> simp_all <;> exact absurd hp (by decide)
       · exact h
-    have hb : ∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
-        padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 2), ((2 : ℚ) ^ k - 2) / k) < 4 ∧
-        ∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k ≠ 0 ∧
-        padicValRat p (∑ k ∈ Finset.Icc 1 (p ^ 3), ((2 : ℚ) ^ k - 2) / k) ≤ 0 := by
-      by_cases hw : (p : ℤ) ∣ (bernoulli (p - 3)).num
-      · exact h2 p hp hp5 hw
-      · exact h1 p hp hp5 hw
-    obtain ⟨c1, c2, c3, c4⟩ := hb
+    by_cases hw : (p : ℤ) ∣ (bernoulli (p - 3)).num
+    · obtain ⟨c1, c2⟩ := h2 p hp hp5 hw
+      obtain ⟨j, rfl⟩ : ∃ j, k = 2 + j := ⟨k - 2, by omega⟩
+      obtain ⟨i1, i2⟩ := wl_iter hH3 p hp hp5 c1 c2 j
+      refine bridge p _ _ hp he i1 ?_
+      rw [i2]; push_cast; linarith
+    obtain ⟨c1, c2, c3, c4⟩ := h1 p hp hp5 hw
     rcases Nat.lt_or_ge k 3 with hk3 | hk3
     · have : k = 2 := by omega
       subst this
