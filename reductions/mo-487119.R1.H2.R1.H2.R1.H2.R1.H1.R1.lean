@@ -18,7 +18,12 @@ Engine (proved here, def-free, on the parent module's orbit):
 * self_hit (TR24): a hit of a prime r | n at step j with r | 2j + 3 fails the next test.
 
 * H1: p = 7 (proved separately by TR24, PR #115594).
-* H2: p ≥ 13 ⟹ one of the three explicit witnesses exists (phase0, stretch, self_hit). It does
+* all_mover_closed (namespace MO487119NL, no orbit hypothesis): an odd prime r with r ∣ q - p,
+  r ∤ p - 1 and 2(2(p r (2r - 1) + r) + 1 + 6p + q) < p² forces a failure: the offset class moves by
+  the same nonzero amount at every hit, so it meets the target class within r hits, at most 2(r - 1)
+  phases are shorter than r steps, and the first p·r(2r - 1) steps stay below pq. This removes about
+  half of all pairs with p ≥ 4000 (176765 of 352078 pairs with 4000 ≤ p ≤ 6000, q < 14p).
+* H2: p ≥ 13 and no such r ⟹ one of the three explicit witnesses exists (phase0, stretch, self_hit). It does
   not mention finalB. Checked for every pair below 10^10 (220877509 pairs, res_stretch.c on the
   research branch oma/mo-487119.R1.H2.R1.H2-research, witness primes r < 20000): no exception.
 Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
@@ -605,6 +610,1404 @@ theorem self_hit_it (n r j : ℕ) (hr : r.Prime) (hrn : r ∣ n)
 
 end MO487119W
 
+namespace MO487119NL
+open OMA.S_mo_487119
+open Classical
+
+theorem dseq_ex : ∃ d : ℕ → ℕ → ℕ, ∀ n, d n 0 = 1 ∧ ∀ j, d n (j + 1) = d n j + 1 + Nat.gcd (d n j) n :=
+  ⟨fun n i => (fun d => d + 1 + Nat.gcd d n)^[i] 1,
+   fun n => ⟨rfl, fun j => by simp only [Function.iterate_succ_apply']⟩⟩
+
+theorem dseq_zero (n : ℕ) : Classical.choose dseq_ex n 0 = 1 := (Classical.choose_spec dseq_ex n).1
+
+theorem dseq_succ (n j : ℕ) : Classical.choose dseq_ex n (j + 1) =
+    Classical.choose dseq_ex n j + 1 + Nat.gcd (Classical.choose dseq_ex n j) n :=
+  (Classical.choose_spec dseq_ex n).2 j
+
+theorem f_ex : ∃ f : ℕ → ℕ × ℕ → ℕ → ℕ × ℕ, ∀ n, f n = fun s j =>
+    let i := j + 1
+    (s.1 + Nat.gcd (s.1 + s.2) (s.1 - n + i), s.2 + Nat.gcd (s.1 + n - i) (s.2 + i - 1)) :=
+  ⟨_, fun _ => rfl⟩
+
+theorem f_def (n : ℕ) (s : ℕ × ℕ) (j : ℕ) : Classical.choose f_ex n s j =
+    (s.1 + Nat.gcd (s.1 + s.2) (s.1 - n + (j + 1)),
+     s.2 + Nat.gcd (s.1 + n - (j + 1)) (s.2 + (j + 1) - 1)) := by
+  rw [Classical.choose_spec f_ex n]
+
+theorem fold_ex : ∃ g : ℕ → ℕ → ℕ × ℕ, ∀ n j,
+    g n j = (List.range j).foldl (Classical.choose f_ex n) (n, 1) := ⟨_, fun _ _ => rfl⟩
+
+theorem fold_def (n j : ℕ) : Classical.choose fold_ex n j =
+    (List.range j).foldl (Classical.choose f_ex n) (n, 1) := Classical.choose_spec fold_ex n j
+
+theorem finalB_eq (n : ℕ) : finalB n = (Classical.choose fold_ex n (n - 1)).2 := by
+  rw [fold_def, Classical.choose_spec f_ex n]; rfl
+
+theorem vcount_ex : ∃ v : ℕ → ℕ → ℕ → ℕ, ∀ n m D,
+    v n m D = ((Finset.range D).filter (fun x => m ∣ x ∧ ∃ i, Classical.choose dseq_ex n i = x)).card :=
+  ⟨_, fun _ _ _ => rfl⟩
+
+theorem vcount_def (n m D : ℕ) : Classical.choose vcount_ex n m D =
+    ((Finset.range D).filter (fun x => m ∣ x ∧ ∃ i, Classical.choose dseq_ex n i = x)).card :=
+  Classical.choose_spec vcount_ex n m D
+
+theorem kap_ex : ∃ k : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, ∀ n p q α β j,
+    k n p q α β j = α * Classical.choose vcount_ex n p (Classical.choose dseq_ex n j)
+      + β * Classical.choose vcount_ex n q (Classical.choose dseq_ex n j) :=
+  ⟨_, fun _ _ _ _ _ _ => rfl⟩
+
+theorem kap_def (n p q α β j : ℕ) : Classical.choose kap_ex n p q α β j =
+    α * Classical.choose vcount_ex n p (Classical.choose dseq_ex n j)
+      + β * Classical.choose vcount_ex n q (Classical.choose dseq_ex n j) :=
+  Classical.choose_spec kap_ex n p q α β j
+
+theorem cl_first_ex : ∃ c : ℕ → ℕ → ℕ → ℕ, ∀ n r j,
+    (∃ i, i + 2 ≤ r ∧ Nat.gcd (Classical.choose dseq_ex n (j + i)) n ≠ 1) →
+    c n r j + 2 ≤ r ∧ Nat.gcd (Classical.choose dseq_ex n (j + c n r j)) n ≠ 1 ∧
+      ∀ k, k < c n r j → Nat.gcd (Classical.choose dseq_ex n (j + k)) n = 1 := by
+  refine ⟨fun n r j => if h : ∃ i, i + 2 ≤ r ∧ Nat.gcd (Classical.choose dseq_ex n (j + i)) n ≠ 1
+    then Nat.find h else 0, fun n r j h => ?_⟩
+  simp only [dif_pos h]
+  refine ⟨(Nat.find_spec h).1, (Nat.find_spec h).2, fun k hk => ?_⟩
+  have hmin := Nat.find_min h hk
+  by_contra hc
+  exact hmin ⟨by have := (Nat.find_spec h).1; omega, hc⟩
+
+theorem cl_first_spec (n r j : ℕ)
+    (h : ∃ i, i + 2 ≤ r ∧ Nat.gcd (Classical.choose dseq_ex n (j + i)) n ≠ 1) :
+    Classical.choose cl_first_ex n r j + 2 ≤ r ∧
+      Nat.gcd (Classical.choose dseq_ex n (j + Classical.choose cl_first_ex n r j)) n ≠ 1 ∧
+      ∀ k, k < Classical.choose cl_first_ex n r j →
+        Nat.gcd (Classical.choose dseq_ex n (j + k)) n = 1 :=
+  Classical.choose_spec cl_first_ex n r j h
+
+theorem fold_succ (n j : ℕ) : (Classical.choose fold_ex) n (j + 1) = (Classical.choose f_ex) n ((Classical.choose fold_ex) n j) j := by
+  simp [fold_def, List.range_succ, List.foldl_append]
+
+theorem snd_ge (n : ℕ) (hn : 1 ≤ n) : ∀ j ≤ n - 1, j + 1 ≤ ((Classical.choose fold_ex) n j).2 := by
+  intro j hj
+  induction j with
+  | zero =>
+    simp [fold_def]
+  | succ j ih =>
+    rw [fold_succ]
+    have ihv := ih (by omega)
+    have hpos : 0 < Nat.gcd (((Classical.choose fold_ex) n j).1 + n - (j + 1)) (((Classical.choose fold_ex) n j).2 + (j + 1) - 1) :=
+      Nat.gcd_pos_of_pos_right _ (by
+        have : 1 ≤ ((Classical.choose fold_ex) n j).2 := by omega
+        omega)
+    have he : ((Classical.choose f_ex) n ((Classical.choose fold_ex) n j) j).2 =
+        ((Classical.choose fold_ex) n j).2 + Nat.gcd (((Classical.choose fold_ex) n j).1 + n - (j + 1)) (((Classical.choose fold_ex) n j).2 + (j + 1) - 1) := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+    omega
+
+theorem snd_eq (n : ℕ) (hn : 1 ≤ n) (hend : ((Classical.choose fold_ex) n (n - 1)).2 = n) :
+    ∀ j ≤ n - 1, ((Classical.choose fold_ex) n j).2 = j + 1 := by
+  have hge := snd_ge n hn
+  have key : ∀ t ≤ n - 1, ((Classical.choose fold_ex) n ((n - 1) - t)).2 = (n - 1) - t + 1 := by
+    intro t ht
+    induction t with
+    | zero =>
+      simp only [Nat.sub_zero]
+      omega
+    | succ t ih =>
+      set m := (n - 1) - (t + 1)
+      have hm : m + 1 = (n - 1) - t := by omega
+      have ihv := ih (by omega)
+      rw [← hm] at ihv
+      rw [fold_succ] at ihv
+      have hpos : 0 < Nat.gcd (((Classical.choose fold_ex) n m).1 + n - (m + 1)) (((Classical.choose fold_ex) n m).2 + (m + 1) - 1) :=
+        Nat.gcd_pos_of_pos_right _ (by
+          have : 1 ≤ ((Classical.choose fold_ex) n m).2 := by
+            have := hge m (by omega)
+            omega
+          omega)
+      have he : ((Classical.choose f_ex) n ((Classical.choose fold_ex) n m) m).2 =
+          ((Classical.choose fold_ex) n m).2 +
+            Nat.gcd (((Classical.choose fold_ex) n m).1 + n - (m + 1)) (((Classical.choose fold_ex) n m).2 + (m + 1) - 1) := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+      have hgm := hge m (by omega)
+      have hgoal : ((Classical.choose fold_ex) n m).2 = m + 1 := by omega
+      exact hgoal
+  intro j hj
+  have ht : (n - 1) - ((n - 1) - j) = j := by omega
+  have hv := key ((n - 1) - j) (by omega)
+  rw [ht] at hv
+  exact hv
+
+theorem inc_one (n : ℕ) (hn : 1 ≤ n) (hend : ((Classical.choose fold_ex) n (n - 1)).2 = n) :
+    ∀ j < n - 1,
+      Nat.gcd (((Classical.choose fold_ex) n j).1 + n - (j + 1)) (((Classical.choose fold_ex) n j).2 + (j + 1) - 1) = 1 := by
+  intro j hj
+  have h0 := snd_eq n hn hend j (by omega)
+  have h1 := snd_eq n hn hend (j + 1) (by omega)
+  rw [fold_succ] at h1
+  have he : ((Classical.choose f_ex) n ((Classical.choose fold_ex) n j) j).2 =
+      ((Classical.choose fold_ex) n j).2 + Nat.gcd (((Classical.choose fold_ex) n j).1 + n - (j + 1)) (((Classical.choose fold_ex) n j).2 + (j + 1) - 1) := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+  omega
+
+theorem dseq_ge (n : ℕ) : ∀ j, 2 * j + 1 ≤ (Classical.choose dseq_ex) n j := by
+  intro j
+  induction j with
+  | zero => simp [dseq_zero, dseq_succ]
+  | succ j ih =>
+    have hpos : 0 < Nat.gcd ((Classical.choose dseq_ex) n j) n := Nat.gcd_pos_of_pos_left _ (by omega)
+    have he : (Classical.choose dseq_ex) n (j + 1) = (Classical.choose dseq_ex) n j + 1 + Nat.gcd ((Classical.choose dseq_ex) n j) n := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+    omega
+
+theorem fst_inv (n : ℕ) (hn : 1 ≤ n) (hend : ((Classical.choose fold_ex) n (n - 1)).2 = n) :
+    ∀ j ≤ n - 1, ((Classical.choose fold_ex) n j).1 + (j + 1) = n + (Classical.choose dseq_ex) n j := by
+  intro j hj
+  induction j with
+  | zero => simp [fold_def, dseq_zero, dseq_succ]
+  | succ j ih =>
+    have ihv := ih (by omega)
+    have hB := snd_eq n hn hend j (by omega)
+    have hd := dseq_ge n j
+    rw [fold_succ]
+    have he : ((Classical.choose f_ex) n ((Classical.choose fold_ex) n j) j).1 =
+        ((Classical.choose fold_ex) n j).1 + Nat.gcd (((Classical.choose fold_ex) n j).1 + ((Classical.choose fold_ex) n j).2) (((Classical.choose fold_ex) n j).1 - n + (j + 1)) := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+    have h1 : ((Classical.choose fold_ex) n j).1 + ((Classical.choose fold_ex) n j).2 = n + (Classical.choose dseq_ex) n j := by omega
+    have h2 : ((Classical.choose fold_ex) n j).1 - n + (j + 1) = (Classical.choose dseq_ex) n j := by omega
+    rw [h1, h2] at he
+    have hg : Nat.gcd (n + (Classical.choose dseq_ex) n j) ((Classical.choose dseq_ex) n j) = Nat.gcd ((Classical.choose dseq_ex) n j) n := by
+      rw [Nat.gcd_comm, Nat.gcd_add_self_right, Nat.gcd_comm]
+    have hds : (Classical.choose dseq_ex) n (j + 1) = (Classical.choose dseq_ex) n j + 1 + Nat.gcd ((Classical.choose dseq_ex) n j) n := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+    rw [hg] at he
+    omega
+
+theorem reform (n : ℕ) (hn : 1 ≤ n) (h : finalB n = n) :
+    ∀ j < n - 1, Nat.gcd (2 * n + (Classical.choose dseq_ex) n j - 1) (2 * j + 1) = 1 := by
+  intro j hj
+  have hend : ((Classical.choose fold_ex) n (n - 1)).2 = n := by rw [← finalB_eq]; exact h
+  have hg := inc_one n hn hend j hj
+  have hB := snd_eq n hn hend j (by omega)
+  have hA := fst_inv n hn hend j (by omega)
+  have hd := dseq_ge n j
+  rw [hB] at hg
+  have e1 : ((Classical.choose fold_ex) n j).1 + n - (j + 1) = 2 * n + (Classical.choose dseq_ex) n j - 2 * (j + 1) := by omega
+  have e2 : j + 1 + (j + 1) - 1 = 2 * j + 1 := by omega
+  rw [e1, e2] at hg
+  have e3 : 2 * n + (Classical.choose dseq_ex) n j - 1 = (2 * n + (Classical.choose dseq_ex) n j - 2 * (j + 1)) + (2 * j + 1) := by omega
+  rw [e3, Nat.gcd_add_self_left]
+  exact hg
+
+theorem run_fail_mod (n r j0 e : ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2) (h : finalB n = n)
+    (hj : j0 + r ≤ n - 1)
+    (hrun : ∀ i, i < r → (Classical.choose dseq_ex) n (j0 + i) % r = (2 * (j0 + i) + 1 + e) % r)
+    (hdiv : r ∣ 2 * n - 1 + e) : False := by
+  obtain ⟨c, hc⟩ : ∃ c, r = 2 * c + 1 := by
+    rcases hr.eq_two_or_odd' with h' | ⟨k, hk⟩
+    · exact absurd h' hr2
+    · exact ⟨k, hk⟩
+  have hr0 : 0 < r := hr.pos
+  obtain ⟨i, hi, hdi⟩ : ∃ i, i < r ∧ r ∣ 2 * (j0 + i) + 1 := by
+    obtain ⟨a, ha⟩ : ∃ a, a = j0 / r := ⟨_, rfl⟩
+    obtain ⟨b, hb⟩ : ∃ b, b = j0 % r := ⟨_, rfl⟩
+    have hjab : j0 = r * a + b := by rw [ha, hb]; exact (Nat.div_add_mod j0 r).symm
+    have hbr : b < r := by rw [hb]; exact Nat.mod_lt j0 hr0
+    obtain ⟨ra, hra⟩ : ∃ ra, ra = r * a := ⟨_, rfl⟩
+    rw [← hra] at hjab
+    clear ha hb
+    rcases Nat.lt_or_ge c b with hcb | hcb
+    · refine ⟨r + c - b, by omega, ⟨2 * a + 3, ?_⟩⟩
+      rw [show r * (2 * a + 3) = 2 * (r * a) + 3 * r by ring, ← hra]
+      omega
+    · refine ⟨c - b, by omega, ⟨2 * a + 1, ?_⟩⟩
+      rw [show r * (2 * a + 1) = 2 * (r * a) + r by ring, ← hra]
+      omega
+  have hjlt : j0 + i < n - 1 := by omega
+  have hg := reform n hn h (j0 + i) hjlt
+  have hmod : (2 * n - 1 + (Classical.choose dseq_ex) n (j0 + i)) % r
+      = ((2 * n - 1 + e) + (2 * (j0 + i) + 1)) % r := by
+    have := Nat.ModEq.add_left (2 * n - 1) (hrun i hi)
+    rw [show (2 * n - 1 + e) + (2 * (j0 + i) + 1) = 2 * n - 1 + (2 * (j0 + i) + 1 + e) by omega]
+    exact this
+  have hz : ((2 * n - 1 + e) + (2 * (j0 + i) + 1)) % r = 0 :=
+    Nat.mod_eq_zero_of_dvd (Nat.dvd_add hdiv hdi)
+  have hd1 : r ∣ 2 * n - 1 + (Classical.choose dseq_ex) n (j0 + i) := Nat.dvd_of_mod_eq_zero (hmod.trans hz)
+  have hd0 := dseq_ge n (j0 + i)
+  rw [show 2 * n + (Classical.choose dseq_ex) n (j0 + i) - 1 = 2 * n - 1 + (Classical.choose dseq_ex) n (j0 + i) by omega] at hg
+  have hd := Nat.dvd_gcd hd1 hdi
+  rw [hg] at hd
+  exact hr.ne_one (Nat.dvd_one.mp hd)
+
+theorem ap_fail (n r w e0 : ℕ) (js : ℕ → ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hw : ¬ r ∣ w) (h : finalB n = n) (hj : ∀ m, m < r → js m + r ≤ n - 1)
+    (hrun : ∀ m, m < r → ∀ i, i < r →
+      (Classical.choose dseq_ex) n (js m + i) % r = (2 * (js m + i) + 1 + (e0 + m * w)) % r) : False := by
+  obtain ⟨m, hm, hmd⟩ : ∃ m, m < r ∧ r ∣ 2 * n - 1 + e0 + m * w := by
+    have := Fact.mk hr
+    have hP : ((w : ℕ) : ZMod r) ≠ 0 := by
+      rw [Ne, ZMod.natCast_eq_zero_iff]; exact hw
+    set x : ZMod r := -((2 * n - 1 + e0 : ℕ) : ZMod r) * ((w : ℕ) : ZMod r)⁻¹ with hx
+    refine ⟨x.val, ZMod.val_lt x, ?_⟩
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add (2 * n - 1 + e0), Nat.cast_mul,
+      ZMod.natCast_zmod_val, hx, mul_assoc, inv_mul_cancel₀ hP]
+    ring
+  exact run_fail_mod n r (js m) (e0 + m * w) hn hr hr2 h (hj m hm) (hrun m hm)
+    (by rw [← add_assoc]; exact hmd)
+
+theorem kappa_bridge (n r s : ℕ) (κ : ℕ → ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hs : ¬ r ∣ s) (h : finalB n = n) :
+    ∃ t, t < r ∧ ∀ j, j + r ≤ n - 1 →
+      (∀ i, i < r → (Classical.choose dseq_ex) n (j + i) % r = (2 * (j + i) + 1 + s * κ j) % r) → κ j % r ≠ t := by
+  have := Fact.mk hr
+  have hP : ((s : ℕ) : ZMod r) ≠ 0 := by
+    rw [Ne, ZMod.natCast_eq_zero_iff]; exact hs
+  set x : ZMod r := -((2 * n - 1 : ℕ) : ZMod r) * ((s : ℕ) : ZMod r)⁻¹ with hx
+  refine ⟨x.val, ZMod.val_lt x, ?_⟩
+  intro j hj hrun hk
+  have hc : ((κ j : ℕ) : ZMod r) = x := by
+    have h1 : ((κ j % r : ℕ) : ZMod r) = x := by rw [hk]; exact ZMod.natCast_zmod_val x
+    rwa [ZMod.natCast_mod] at h1
+  have hdiv : r ∣ 2 * n - 1 + s * κ j := by
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_mul, hc, hx,
+      mul_comm ((s : ℕ) : ZMod r), mul_assoc, inv_mul_cancel₀ hP]
+    ring
+  exact run_fail_mod n r j (s * κ j) hn hr hr2 h hj hrun hdiv
+
+lemma count_window (r t a : ℕ) :
+    ∀ d, d < r →
+      Nat.count (fun c => c % r = t) (a + 1 + d) ≤ Nat.count (fun c => c % r = t) (a + 1) + 1 ∧
+      (Nat.count (fun c => c % r = t) (a + 1 + d) = Nat.count (fun c => c % r = t) (a + 1) + 1 →
+        ∃ c, a < c ∧ c < a + 1 + d ∧ c % r = t) := by
+  intro d
+  induction d with
+  | zero =>
+    intro _
+    rw [add_zero]
+    exact ⟨by omega, fun h => by omega⟩
+  | succ d ih =>
+    intro hd
+    obtain ⟨h1, h2⟩ := ih (by omega)
+    have e : a + 1 + (d + 1) = (a + 1 + d) + 1 := by omega
+    rw [e, Nat.count_succ]
+    by_cases hP : (a + 1 + d) % r = t
+    · simp only [hP, if_true]
+      have hno : Nat.count (fun c => c % r = t) (a + 1 + d)
+          ≠ Nat.count (fun c => c % r = t) (a + 1) + 1 := by
+        intro heq
+        obtain ⟨c, hc1, hc2, hc3⟩ := h2 heq
+        have hmod : (a + 1 + d) % r = c % r := by rw [hP, hc3]
+        have hdvd : r ∣ (a + 1 + d) - c := (Nat.modEq_iff_dvd' (by omega)).1 hmod.symm
+        have := Nat.le_of_dvd (by omega) hdvd
+        omega
+      refine ⟨by omega, fun _ => ⟨a + 1 + d, by omega, by omega, hP⟩⟩
+    · simp only [hP, if_false, add_zero]
+      refine ⟨h1, fun heq => ?_⟩
+      obtain ⟨c, hc1, hc2, hc3⟩ := h2 heq
+      exact ⟨c, hc1, by omega, hc3⟩
+
+theorem targets_le (r t : ℕ) (κ : ℕ → ℕ) (S : ℕ → Prop) [DecidablePred S] (h0 : κ 0 = 0)
+    (hstep : ∀ i, κ i ≤ κ (i + 1) ∧ κ (i + 1) < κ i + r)
+    (M : ℕ) (hS : ∀ i, i ≤ M → κ i % r = t → (i = 0 ∨ κ (i - 1) < κ i) → S i) :
+    ∀ m, m ≤ M → Nat.count (fun c => c % r = t) (κ m + 1)
+      ≤ Nat.count S (m + 1) + Nat.count (fun i => κ i + 2 ≤ κ (i + 1)) m := by
+  intro m
+  induction m with
+  | zero =>
+    intro _
+    rw [h0, Nat.count_succ, Nat.count_succ, Nat.count_zero, Nat.count_zero, Nat.count_zero]
+    by_cases hP : 0 % r = t
+    · have hS0 : S 0 := hS 0 (Nat.zero_le _) (by rw [h0]; exact hP) (Or.inl rfl)
+      have hP' : (0 : ℕ) = t := by simpa using hP
+      subst hP'
+      simp [hS0]
+    · have hP' : ¬ ((0 : ℕ) = t) := by simpa using hP
+      simp [hP']
+  | succ m ih' =>
+    intro hmM
+    have ih := ih' (by omega)
+    obtain ⟨hle, hlt⟩ := hstep m
+    rw [Nat.count_succ S (m + 1), Nat.count_succ (fun i => κ i + 2 ≤ κ (i + 1)) m]
+    obtain ⟨d, hd⟩ : ∃ d, κ (m + 1) = κ m + d := ⟨κ (m + 1) - κ m, by omega⟩
+    have hdr : d < r := by omega
+    obtain ⟨hw1, hw2⟩ := count_window r t (κ m) d hdr
+    have e : κ (m + 1) + 1 = κ m + 1 + d := by omega
+    rw [e]
+    by_cases hj : κ m + 2 ≤ κ (m + 1)
+    · simp only [hj, if_true]
+      omega
+    · simp only [hj, if_false, add_zero]
+      by_cases hd0 : d = 0
+      · subst hd0
+        simp only [add_zero] at *
+        omega
+      · have hd1 : d = 1 := by omega
+        subst hd1
+        by_cases hP : κ (m + 1) % r = t
+        · have hSm : S (m + 1) := hS (m + 1) hmM hP (Or.inr (by simp; omega))
+          simp only [hSm, if_true]
+          omega
+        · have hne : Nat.count (fun c => c % r = t) (κ m + 1 + 1)
+              ≠ Nat.count (fun c => c % r = t) (κ m + 1) + 1 := by
+            intro heq
+            obtain ⟨c, hc1, hc2, hc3⟩ := hw2 heq
+            have : c = κ (m + 1) := by omega
+            rw [this] at hc3
+            exact hP hc3
+          omega
+
+theorem mean_abstract (n r s J : ℕ) (κ : ℕ → ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hs : ¬ r ∣ s) (h : finalB n = n) (h0 : κ 0 = 0)
+    (hstep : ∀ i, κ i ≤ κ (i + 1) ∧ κ (i + 1) < κ i + r)
+    (hmod : ∀ j, j ≤ J + r → (Classical.choose dseq_ex) n j % r = (2 * j + 1 + s * κ j) % r)
+    (hJ : J + r ≤ n - 1) :
+    ∃ t, t < r ∧ Nat.count (fun c => c % r = t) (κ J + 1)
+      ≤ Nat.count (fun j => ∃ i, i < r ∧ κ (j + i) ≠ κ j) (J + 1)
+        + Nat.count (fun i => κ i + 2 ≤ κ (i + 1)) J := by
+  obtain ⟨t, ht, hforb⟩ := kappa_bridge n r s κ hn hr hr2 hs h
+  refine ⟨t, ht, ?_⟩
+  refine targets_le r t κ (fun j => ∃ i, i < r ∧ κ (j + i) ≠ κ j) h0 hstep J ?_ J le_rfl
+  intro j hj hjt _
+  by_contra hcon
+  push_neg at hcon
+  refine hforb j (by omega) (fun i hi => ?_) hjt
+  rw [hmod (j + i) (by omega), hcon i hi]
+
+lemma dseq_lt (n j : ℕ) : (Classical.choose dseq_ex) n j < (Classical.choose dseq_ex) n (j + 1) := by
+  rw [dseq_succ]; omega
+
+lemma dseq_strictMono (n : ℕ) : StrictMono ((Classical.choose dseq_ex) n) :=
+  strictMono_nat_of_lt_succ (dseq_lt n)
+
+lemma not_visited (n j D : ℕ) (h1 : (Classical.choose dseq_ex) n j < D) (h2 : D < (Classical.choose dseq_ex) n (j + 1)) (i : ℕ) :
+    (Classical.choose dseq_ex) n i ≠ D := by
+  intro hi; subst hi
+  have a := (dseq_strictMono n).lt_iff_lt.mp h1
+  have b := (dseq_strictMono n).lt_iff_lt.mp h2
+  omega
+
+lemma dvd_pq {p q g : ℕ} (hp : p.Prime) (hq : q.Prime) (h : g ∣ p * q) :
+    g = 1 ∨ g = p ∨ g = q ∨ g = p * q := by
+  obtain ⟨y, z, hy, hz, rfl⟩ := Nat.dvd_mul.mp h
+  rcases (Nat.dvd_prime hp).mp hy with rfl | rfl <;>
+    rcases (Nat.dvd_prime hq).mp hz with rfl | rfl <;> simp
+
+lemma vcount_zero (n m : ℕ) : (Classical.choose vcount_ex) n m 0 = 0 := by
+  simp [vcount_def]
+
+lemma vcount_step (n m k : ℕ) :
+    (Classical.choose vcount_ex) n m (k + 1) = (Classical.choose vcount_ex) n m k + (if (m ∣ k ∧ ∃ i, (Classical.choose dseq_ex) n i = k) then 1 else 0) := by
+  classical
+  simp only [vcount_def]
+  rw [Finset.range_add_one, Finset.filter_insert]
+  split_ifs with h
+  · rw [Finset.card_insert_of_notMem (by simp)]
+  · simp
+
+lemma vcount_gap (n m j t : ℕ) (ht : (Classical.choose dseq_ex) n j + 1 + t ≤ (Classical.choose dseq_ex) n (j + 1)) :
+    (Classical.choose vcount_ex) n m ((Classical.choose dseq_ex) n j + 1 + t) = (Classical.choose vcount_ex) n m ((Classical.choose dseq_ex) n j + 1) := by
+  induction t with
+  | zero => first | rfl | rw [dseq_zero]
+  | succ t ih =>
+    rw [show (Classical.choose dseq_ex) n j + 1 + (t + 1) = ((Classical.choose dseq_ex) n j + 1 + t) + 1 by omega, vcount_step,
+      ih (by omega), if_neg, Nat.add_zero]
+    rintro ⟨_, i, hi⟩
+    exact not_visited n j _ (by omega) (by omega) i hi
+
+lemma vcount_succ (n m j : ℕ) :
+    (Classical.choose vcount_ex) n m ((Classical.choose dseq_ex) n (j + 1)) = (Classical.choose vcount_ex) n m ((Classical.choose dseq_ex) n j) + (if m ∣ (Classical.choose dseq_ex) n j then 1 else 0) := by
+  have h := dseq_lt n j
+  have e : (Classical.choose dseq_ex) n (j + 1) = (Classical.choose dseq_ex) n j + 1 + ((Classical.choose dseq_ex) n (j + 1) - (Classical.choose dseq_ex) n j - 1) := by omega
+  rw [e, vcount_gap n m j _ (by omega), vcount_step]
+  by_cases hm : m ∣ (Classical.choose dseq_ex) n j
+  · rw [if_pos ⟨hm, j, rfl⟩, if_pos hm]
+  · rw [if_neg (fun h => hm h.1), if_neg hm]
+
+theorem e_decomp (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q) (j : ℕ)
+    (hle : (Classical.choose dseq_ex) (p * q) j ≤ p * q) :
+    (Classical.choose dseq_ex) (p * q) j = 2 * j + 1 + (p - 1) * (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) j)
+      + (q - 1) * (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) j) := by
+  have hne : p ≠ q := by omega
+  induction j with
+  | zero =>
+    rw [dseq_zero, vcount_step, vcount_step, vcount_zero, vcount_zero]
+    have h0 : ¬ ∃ i, (Classical.choose dseq_ex) (p * q) i = 0 := by
+      rintro ⟨i, hi⟩; have := dseq_ge (p * q) i; omega
+    rw [if_neg (fun h => h0 h.2), if_neg (fun h => h0 h.2)]
+    simp
+  | succ j ih =>
+    have hlt := dseq_lt (p * q) j
+    have ih' := ih (by omega)
+    clear ih
+    rw [vcount_succ, vcount_succ]
+    generalize hA : (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) j) = a at ih' ⊢
+    generalize hB : (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) j) = b at ih' ⊢
+    rw [dseq_succ]
+    have hg := Nat.gcd_dvd_right ((Classical.choose dseq_ex) (p * q) j) (p * q)
+    have hgd := Nat.gcd_dvd_left ((Classical.choose dseq_ex) (p * q) j) (p * q)
+    obtain ⟨P, rfl⟩ : ∃ P, p = P + 1 := ⟨p - 1, by have := hp.two_le; omega⟩
+    obtain ⟨Q, rfl⟩ : ∃ Q, q = Q + 1 := ⟨q - 1, by have := hq.two_le; omega⟩
+    simp only [Nat.add_sub_cancel] at ih' ⊢
+    rcases dvd_pq hp hq hg with h | h | h | h
+    · have hpd : ¬ (P + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by
+        intro hd
+        have := Nat.dvd_gcd hd (dvd_mul_right (P + 1) (Q + 1))
+        rw [h] at this; have := Nat.le_of_dvd one_pos this; have := hp.two_le; omega
+      have hqd : ¬ (Q + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by
+        intro hd
+        have := Nat.dvd_gcd hd (dvd_mul_left (Q + 1) (P + 1))
+        rw [h] at this; have := Nat.le_of_dvd one_pos this; have := hq.two_le; omega
+      rw [h, if_neg hpd, if_neg hqd]; simp only [Nat.add_zero]; omega
+    · have hpd : (P + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by rw [h] at hgd; exact hgd
+      have hqd : ¬ (Q + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by
+        intro hd
+        have := Nat.dvd_gcd hd (dvd_mul_left (Q + 1) (P + 1))
+        rw [h] at this; exact hne ((Nat.prime_dvd_prime_iff_eq hq hp).mp this).symm
+      rw [h, if_pos hpd, if_neg hqd]; simp only [Nat.add_zero]
+      have : P * (a + 1) = P * a + P := by ring
+      omega
+    · have hqd : (Q + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by rw [h] at hgd; exact hgd
+      have hpd : ¬ (P + 1) ∣ (Classical.choose dseq_ex) ((P + 1) * (Q + 1)) j := by
+        intro hd
+        have := Nat.dvd_gcd hd (dvd_mul_right (P + 1) (Q + 1))
+        rw [h] at this; exact hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp this)
+      rw [h, if_neg hpd, if_pos hqd]; simp only [Nat.add_zero]
+      have : Q * (b + 1) = Q * b + Q := by ring
+      omega
+    · rw [h] at hgd
+      have := Nat.le_of_dvd (by have := dseq_ge ((P + 1) * (Q + 1)) j; omega) hgd
+      omega
+
+lemma count_ge (r t N : ℕ) (hr : 0 < r) (ht : t < r) :
+    (N + 1) / r ≤ Nat.count (fun c => c % r = t) (N + 1) := by
+  have h := Nat.count_modEq_card (N + 1) hr t
+  calc (N + 1) / r ≤ Nat.count (· ≡ t [MOD r]) (N + 1) := by rw [h]; omega
+    _ ≤ Nat.count (fun c => c % r = t) (N + 1) :=
+      Nat.count_mono_left (fun k _ hk => by
+        have h2 : k % r = t % r := hk
+        rwa [Nat.mod_eq_of_lt ht] at h2)
+
+theorem targets_le' (r t : ℕ) (κ : ℕ → ℕ) (S : ℕ → Prop) [DecidablePred S] (h0 : κ 0 = 0)
+    (M : ℕ) (hstep : ∀ i, i < M → κ i ≤ κ (i + 1) ∧ κ (i + 1) < κ i + r)
+    (hS : ∀ i, i ≤ M → κ i % r = t → (i = 0 ∨ κ (i - 1) < κ i) → S i) :
+    ∀ m, m ≤ M → Nat.count (fun c => c % r = t) (κ m + 1)
+      ≤ Nat.count S (m + 1) + Nat.count (fun i => κ i + 2 ≤ κ (i + 1)) m := by
+  intro m
+  induction m with
+  | zero =>
+    intro _
+    rw [h0, Nat.count_succ, Nat.count_succ, Nat.count_zero, Nat.count_zero, Nat.count_zero]
+    by_cases hP : 0 % r = t
+    · have hS0 : S 0 := hS 0 (Nat.zero_le _) (by rw [h0]; exact hP) (Or.inl rfl)
+      have hP' : (0 : ℕ) = t := by simpa using hP
+      subst hP'
+      simp [hS0]
+    · have hP' : ¬ ((0 : ℕ) = t) := by simpa using hP
+      simp [hP']
+  | succ m ih' =>
+    intro hmM
+    have ih := ih' (by omega)
+    obtain ⟨hle, hlt⟩ := hstep m (by omega)
+    rw [Nat.count_succ S (m + 1), Nat.count_succ (fun i => κ i + 2 ≤ κ (i + 1)) m]
+    obtain ⟨d, hd⟩ : ∃ d, κ (m + 1) = κ m + d := ⟨κ (m + 1) - κ m, by omega⟩
+    have hdr : d < r := by omega
+    obtain ⟨hw1, hw2⟩ := count_window r t (κ m) d hdr
+    have e : κ (m + 1) + 1 = κ m + 1 + d := by omega
+    rw [e]
+    by_cases hj : κ m + 2 ≤ κ (m + 1)
+    · simp only [hj, if_true]
+      omega
+    · simp only [hj, if_false, add_zero]
+      by_cases hd0 : d = 0
+      · subst hd0
+        simp only [add_zero] at *
+        omega
+      · have hd1 : d = 1 := by omega
+        subst hd1
+        by_cases hP : κ (m + 1) % r = t
+        · have hSm : S (m + 1) := hS (m + 1) hmM hP (Or.inr (by simp; omega))
+          simp only [hSm, if_true]
+          omega
+        · have hne : Nat.count (fun c => c % r = t) (κ m + 1 + 1)
+              ≠ Nat.count (fun c => c % r = t) (κ m + 1) + 1 := by
+            intro heq
+            obtain ⟨c, hc1, hc2, hc3⟩ := hw2 heq
+            have : c = κ (m + 1) := by omega
+            rw [this] at hc3
+            exact hP hc3
+          omega
+
+lemma vcount_start (n m : ℕ) : (Classical.choose vcount_ex) n m ((Classical.choose dseq_ex) n 0) = 0 := by
+  rw [dseq_zero, vcount_step, vcount_zero]
+  have h0 : ¬ ∃ i, (Classical.choose dseq_ex) n i = 0 := by
+    rintro ⟨i, hi⟩; have := dseq_ge n i; omega
+  rw [if_neg (fun h => h0 h.2)]
+
+lemma kap_zero (n p q α β : ℕ) : (Classical.choose kap_ex) n p q α β 0 = 0 := by
+  simp [kap_def, vcount_start]
+
+lemma kap_succ (n p q α β j : ℕ) : (Classical.choose kap_ex) n p q α β (j + 1) = (Classical.choose kap_ex) n p q α β j
+    + (if p ∣ (Classical.choose dseq_ex) n j then α else 0) + (if q ∣ (Classical.choose dseq_ex) n j then β else 0) := by
+  simp only [kap_def]
+  rw [vcount_succ, vcount_succ]
+  split_ifs <;> ring
+
+lemma not_both (p q d : ℕ) (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) (hd0 : 0 < d)
+    (hd : d < p * q) : ¬ (p ∣ d ∧ q ∣ d) := by
+  rintro ⟨h1, h2⟩
+  have hc : Nat.Coprime p q := (Nat.coprime_primes hp hq).2 hne
+  have := Nat.le_of_dvd hd0 (hc.mul_dvd_of_dvd_of_dvd h1 h2)
+  omega
+
+lemma gcd_ne_one_iff (p q d : ℕ) (hp : p.Prime) (hq : q.Prime) :
+    Nat.gcd d (p * q) ≠ 1 ↔ p ∣ d ∨ q ∣ d := by
+  constructor
+  · intro h
+    have h3 := Nat.gcd_dvd_left d (p * q)
+    rcases dvd_pq hp hq (Nat.gcd_dvd_right d (p * q)) with h1 | h1 | h1 | h1
+    · exact absurd h1 h
+    · left; rw [h1] at h3; exact h3
+    · right; rw [h1] at h3; exact h3
+    · left; rw [h1] at h3; exact (dvd_mul_right p q).trans h3
+  · rintro (h | h) heq
+    · have := Nat.dvd_gcd h (dvd_mul_right p q)
+      rw [heq] at this; exact hp.one_lt.ne' (Nat.dvd_one.mp this)
+    · have := Nat.dvd_gcd h (dvd_mul_left q p)
+      rw [heq] at this; exact hq.one_lt.ne' (Nat.dvd_one.mp this)
+
+lemma kap_eq_of_gcd (p q α β j : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hg : Nat.gcd ((Classical.choose dseq_ex) (p * q) j) (p * q) = 1) :
+    (Classical.choose kap_ex) (p * q) p q α β (j + 1) = (Classical.choose kap_ex) (p * q) p q α β j := by
+  have h1 : ¬ (p ∣ (Classical.choose dseq_ex) (p * q) j) := fun h => (gcd_ne_one_iff p q _ hp hq).2 (Or.inl h) hg
+  have h2 : ¬ (q ∣ (Classical.choose dseq_ex) (p * q) j) := fun h => (gcd_ne_one_iff p q _ hp hq).2 (Or.inr h) hg
+  rw [kap_succ, if_neg h1, if_neg h2]
+  simp
+
+lemma kap_step (p q r α β j : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
+    (hαr : α < r) (hβr : β < r) (hd : (Classical.choose dseq_ex) (p * q) j < p * q) :
+    (Classical.choose kap_ex) (p * q) p q α β j ≤ (Classical.choose kap_ex) (p * q) p q α β (j + 1) ∧
+      (Classical.choose kap_ex) (p * q) p q α β (j + 1) < (Classical.choose kap_ex) (p * q) p q α β j + r := by
+  have hnb := not_both p q _ hp hq (by omega) (by have := dseq_ge (p * q) j; omega) hd
+  rw [kap_succ]
+  by_cases h1 : p ∣ (Classical.choose dseq_ex) (p * q) j
+  · have h2 : ¬ q ∣ (Classical.choose dseq_ex) (p * q) j := fun h2 => hnb ⟨h1, h2⟩
+    rw [if_pos h1, if_neg h2]; omega
+  · rw [if_neg h1]
+    split_ifs <;> omega
+
+lemma kap_mod (p q r s α β j : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hα : (s * α) % r = (p - 1) % r) (hβ : (s * β) % r = (q - 1) % r)
+    (hle : (Classical.choose dseq_ex) (p * q) j ≤ p * q) :
+    (Classical.choose dseq_ex) (p * q) j % r = (2 * j + 1 + s * (Classical.choose kap_ex) (p * q) p q α β j) % r := by
+  have h := e_decomp p q hp hq hp2 hpq j hle
+  simp only [kap_def]
+  generalize (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) j) = P at h ⊢
+  generalize (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) j) = Q at h ⊢
+  have hα' : p - 1 ≡ s * α [MOD r] := hα.symm
+  have hβ' : q - 1 ≡ s * β [MOD r] := hβ.symm
+  have h3 : 2 * j + 1 + (p - 1) * P + (q - 1) * Q ≡ 2 * j + 1 + s * α * P + s * β * Q [MOD r] :=
+    Nat.ModEq.add (Nat.ModEq.add_left _ (hα'.mul_right P)) (hβ'.mul_right Q)
+  have e : 2 * j + 1 + s * α * P + s * β * Q = 2 * j + 1 + s * (α * P + β * Q) := by ring
+  rw [e] at h3
+  rw [h]
+  exact h3
+
+lemma dseq_small (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) :
+    ∀ k, 2 * k + 1 < p → (Classical.choose dseq_ex) (p * q) k = 2 * k + 1 ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) k) (p * q) = 1 := by
+  have cop : ∀ k, 2 * k + 1 < p → Nat.gcd (2 * k + 1) (p * q) = 1 := by
+    intro k hk
+    apply Nat.Coprime.mul_right
+    · exact Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp).2
+        (fun h => by have := Nat.le_of_dvd (by omega) h; omega))
+    · exact Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hq).2
+        (fun h => by have := Nat.le_of_dvd (by omega) h; omega))
+  intro k
+  induction k with
+  | zero => intro _; exact ⟨by rw [dseq_zero], by rw [dseq_zero]; exact Nat.gcd_one_left _⟩
+  | succ k ih =>
+    intro hk
+    obtain ⟨h1, _⟩ := ih (by omega)
+    have e : (Classical.choose dseq_ex) (p * q) (k + 1) = 2 * (k + 1) + 1 := by
+      rw [dseq_succ, h1, cop k (by omega)]; ring
+    exact ⟨e, by rw [e]; exact cop (k + 1) hk⟩
+
+lemma jumps_le (p q α β J : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
+    (hJ : ∀ j, j < J → (Classical.choose dseq_ex) (p * q) j < p * q) :
+    ∀ m, m ≤ J → Nat.count (fun i => (Classical.choose kap_ex) (p * q) p q α β i + 2 ≤ (Classical.choose kap_ex) (p * q) p q α β (i + 1)) m
+      ≤ (if 2 ≤ α then (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) m) else 0)
+        + (if 2 ≤ β then (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) m) else 0) := by
+  intro m
+  induction m with
+  | zero => intro _; simp [vcount_start]
+  | succ m ih =>
+    intro hm
+    have ih' := ih (by omega)
+    have hnb := not_both p q _ hp hq (by omega) (by have := dseq_ge (p * q) m; omega)
+      (hJ m (by omega))
+    rw [Nat.count_succ, kap_succ (p * q) p q α β m, vcount_succ (p * q) p m,
+      vcount_succ (p * q) q m]
+    by_cases h1 : p ∣ (Classical.choose dseq_ex) (p * q) m
+    · have h2 : ¬ q ∣ (Classical.choose dseq_ex) (p * q) m := fun h2 => hnb ⟨h1, h2⟩
+      simp only [if_pos h1, if_neg h2]
+      split_ifs at ih' ⊢ <;> omega
+    · simp only [if_neg h1]
+      split_ifs at ih' ⊢ <;> omega
+
+theorem mean_bound_gen (p q r s α β J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hr2 : r ≠ 2) (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hs : ¬ r ∣ s)
+    (hα : (s * α) % r = (p - 1) % r) (hβ : (s * β) % r = (q - 1) % r)
+    (hαr : α < r) (hβr : β < r)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q)
+    (hclose : Nat.count ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) (J + 1) ≤ 2 * (r - 1))
+    (hcnt : 2 * (r - 1)
+        + (if 2 ≤ α then (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) else 0)
+        + (if 2 ≤ β then (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) else 0)
+      < (α * (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + β * (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) + 1) / r) :
+    finalB (p * q) ≠ p * q := by
+  intro h
+  have hn1 : 1 ≤ p * q := Nat.mul_pos hp.pos hq.pos
+  have hr0 : 0 < r := hr.pos
+  have hmono : ∀ j, j ≤ J + r → (Classical.choose dseq_ex) (p * q) j < p * q := fun j hj =>
+    lt_of_le_of_lt ((dseq_strictMono _).monotone hj) hJ
+  have hge := dseq_ge (p * q) (J + r)
+  obtain ⟨t, ht, hforb⟩ := kappa_bridge (p * q) r s ((Classical.choose kap_ex) (p * q) p q α β) hn1 hr hr2 hs h
+  have hS : ∀ i, i ≤ J → (Classical.choose kap_ex) (p * q) p q α β i % r = t →
+      (i = 0 ∨ (Classical.choose kap_ex) (p * q) p q α β (i - 1) < (Classical.choose kap_ex) (p * q) p q α β i) → (fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1) i := by
+    intro i hi hit hprev
+    have hhit : ∃ k, k + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (i + k)) (p * q) ≠ 1 := by
+      by_contra hno
+      push_neg at hno
+      have hconst : ∀ k, k < r → (Classical.choose kap_ex) (p * q) p q α β (i + k) = (Classical.choose kap_ex) (p * q) p q α β i := by
+        intro k
+        induction k with
+        | zero => intro _; rfl
+        | succ k ih =>
+          intro hk
+          rw [← add_assoc, kap_eq_of_gcd p q α β (i + k) hp hq (hno k (by omega)), ih (by omega)]
+      refine hforb i (by omega) (fun k hk => ?_) hit
+      rw [kap_mod p q r s α β (i + k) hp hq hp2 hpq hα hβ (le_of_lt (hmono (i + k) (by omega))),
+        hconst k hk]
+    obtain ⟨k, hk, hg⟩ := hhit
+    rcases hprev with h0 | hlt
+    · subst h0
+      have := (dseq_small p q hp hq hpq k (by omega)).2
+      rw [Nat.zero_add] at hg
+      exact absurd this hg
+    · have hi1 : 1 ≤ i := by
+        rcases Nat.eq_zero_or_pos i with h0 | h0
+        · subst h0; simp at hlt
+        · exact h0
+      refine ⟨hi1, ?_, k, hk, hg⟩
+      intro hg1
+      have := kap_eq_of_gcd p q α β (i - 1) hp hq hg1
+      rw [show i - 1 + 1 = i by omega] at this
+      omega
+  have h5 := targets_le' r t ((Classical.choose kap_ex) (p * q) p q α β) ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) (kap_zero _ _ _ _ _) J
+    (fun i hi => kap_step p q r α β i hp hq hpq hαr hβr (hmono i (by omega))) hS J le_rfl
+  have h6 := jumps_le p q α β J hp hq hpq (fun j hj => hmono j (by omega)) J le_rfl
+  have h7 := count_ge r t ((Classical.choose kap_ex) (p * q) p q α β J) hr0 ht
+  have hκJ : (Classical.choose kap_ex) (p * q) p q α β J
+      = α * (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + β * (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+  rw [hκJ] at h7 h5
+  have h8 := le_trans h7 (le_trans h5 (Nat.add_le_add hclose h6))
+  rw [← add_assoc] at h8
+  exact absurd hcnt (not_lt.mpr h8)
+
+lemma coprime_of_lt {p b : ℕ} (hp : p.Prime) (hb0 : 0 < b) (hbp : b < p) : Nat.Coprime b p :=
+  ((Nat.Prime.coprime_iff_not_dvd hp).2 (Nat.not_dvd_of_pos_of_lt hb0 hbp)).symm
+
+lemma gcd_plain {p q D : ℕ} (hp : p.Prime) (hq : q.Prime) (h1 : ¬ p ∣ D) (h2 : ¬ q ∣ D) :
+    Nat.gcd D (p * q) = 1 := by
+  have c1 : Nat.Coprime D p := ((Nat.Prime.coprime_iff_not_dvd hp).2 h1).symm
+  have c2 : Nat.Coprime D q := ((Nat.Prime.coprime_iff_not_dvd hq).2 h2).symm
+  exact Nat.Coprime.mul_right c1 c2
+
+theorem after_q_walk (p q b j : ℕ) (hp : p.Prime) (hq : q.Prime) (hb0 : 0 < b) (hbp : b < p)
+    (hj : (Classical.choose dseq_ex) (p * q) j = b * q) :
+    ∀ i, 2 * i ≤ q → (∀ k, k < i → ¬ p ∣ b * q + q + 1 + 2 * k) →
+      (Classical.choose dseq_ex) (p * q) (j + 1 + i) = b * q + q + 1 + 2 * i := by
+  intro i
+  induction i with
+  | zero =>
+    intro _ _
+    have hg : Nat.gcd (b * q) (p * q) = q := by
+      rw [Nat.gcd_mul_right, (coprime_of_lt hp hb0 hbp), one_mul]
+    rw [add_zero, dseq_succ, hj, hg]
+    omega
+  | succ i ih =>
+    intro hlt hno
+    have hprev := ih (by omega) (fun k hk => hno k (by omega))
+    have hnp : ¬ p ∣ b * q + q + 1 + 2 * i := hno i (by omega)
+    have hnq : ¬ q ∣ b * q + q + 1 + 2 * i := by
+      intro hd
+      have e : b * q + q + 1 + 2 * i = (b + 1) * q + (1 + 2 * i) := by ring
+      rw [e] at hd
+      have h2 : q ∣ 1 + 2 * i := (Nat.dvd_add_right (Dvd.intro_left (b + 1) rfl)).1 hd
+      have := Nat.le_of_dvd (by omega) h2
+      omega
+    have e2 : j + 1 + (i + 1) = (j + 1 + i) + 1 := by omega
+    rw [e2, dseq_succ, hprev, gcd_plain hp hq hnp hnq]
+    omega
+
+theorem after_p_walk (p q a j : ℕ) (hp : p.Prime) (hq : q.Prime) (ha0 : 0 < a) (haq : a < q)
+    (hj : (Classical.choose dseq_ex) (p * q) j = a * p) :
+    ∀ i, 2 * i ≤ p → (∀ k, k < i → ¬ q ∣ a * p + p + 1 + 2 * k) →
+      (Classical.choose dseq_ex) (p * q) (j + 1 + i) = a * p + p + 1 + 2 * i := by
+  intro i
+  induction i with
+  | zero =>
+    intro _ _
+    have hg : Nat.gcd (a * p) (p * q) = p := by
+      rw [mul_comm p q, mul_comm a p, mul_comm q p, Nat.gcd_mul_left,
+        (coprime_of_lt hq ha0 haq), mul_one]
+    rw [add_zero, dseq_succ, hj, hg]
+    omega
+  | succ i ih =>
+    intro hlt hno
+    have hprev := ih (by omega) (fun k hk => hno k (by omega))
+    have hnq : ¬ q ∣ a * p + p + 1 + 2 * i := hno i (by omega)
+    have hnp : ¬ p ∣ a * p + p + 1 + 2 * i := by
+      intro hd
+      have e : a * p + p + 1 + 2 * i = (a + 1) * p + (1 + 2 * i) := by ring
+      rw [e] at hd
+      have h2 : p ∣ 1 + 2 * i := (Nat.dvd_add_right (Dvd.intro_left (a + 1) rfl)).1 hd
+      have := Nat.le_of_dvd (by omega) h2
+      omega
+    have e2 : j + 1 + (i + 1) = (j + 1 + i) + 1 := by omega
+    rw [e2, dseq_succ, hprev, gcd_plain hp hq hnp hnq]
+    omega
+
+lemma cl_n_odd {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q) :
+    (p * q) % 2 = 1 := by
+  have h1 : Odd p := hp.odd_of_ne_two hp2
+  have h2 : Odd q := hq.odd_of_ne_two (by have := hp.two_le; omega)
+  exact Nat.odd_iff.1 (h1.mul h2)
+
+lemma cl_dseq_odd (n : ℕ) (hn : n % 2 = 1) : ∀ j, (Classical.choose dseq_ex) n j % 2 = 1 := by
+  intro j
+  induction j with
+  | zero => first | rfl | rw [dseq_zero]
+  | succ j ih =>
+    rw [dseq_succ]
+    have hg : Nat.gcd ((Classical.choose dseq_ex) n j) n % 2 = 1 := by
+      by_contra hc
+      have h2 : 2 ∣ Nat.gcd ((Classical.choose dseq_ex) n j) n := by omega
+      have h3 : 2 ∣ (Classical.choose dseq_ex) n j := dvd_trans h2 (Nat.gcd_dvd_left _ _)
+      omega
+    omega
+
+lemma cl_lt_succ (n j : ℕ) : (Classical.choose dseq_ex) n j < (Classical.choose dseq_ex) n (j + 1) := by
+  rw [dseq_succ]; omega
+
+lemma cl_strictMono (n : ℕ) : StrictMono ((Classical.choose dseq_ex) n) := strictMono_nat_of_lt_succ (cl_lt_succ n)
+
+lemma cl_hit {p q D : ℕ} (hp : p.Prime) (hq : q.Prime) (h : Nat.gcd D (p * q) ≠ 1) :
+    p ∣ D ∨ q ∣ D := by
+  by_contra hc
+  push_neg at hc
+  exact h (gcd_plain hp hq hc.1 hc.2)
+
+lemma cl_res_inj_aux (p q b1 b2 : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hle : b1 ≤ b2) (hb2 : b2 < p) (hm : (q * b1) % (2 * p) = (q * b2) % (2 * p)) : b1 = b2 := by
+  obtain ⟨d, rfl⟩ : ∃ d, b2 = b1 + d := ⟨b2 - b1, by omega⟩
+  have h : 2 * p ∣ q * (b1 + d) - q * b1 :=
+    (Nat.modEq_iff_dvd' (Nat.mul_le_mul_left q hle)).1 hm
+  rw [mul_add, Nat.add_sub_cancel_left] at h
+  have hpd : p ∣ q * d := dvd_trans (Dvd.intro_left 2 rfl) h
+  have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).2 hpq
+  have hpd' : p ∣ d := (Nat.Coprime.dvd_mul_left hcop).1 hpd
+  have := Nat.eq_zero_of_dvd_of_lt hpd' (by omega)
+  omega
+
+lemma cl_res_inj (p q B1 B2 : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (h1 : q ∣ B1) (h2 : q ∣ B2) (l1 : B1 < p * q) (l2 : B2 < p * q) (o1 : B1 % 2 = 1)
+    (o2 : B2 % 2 = 1) (hm : B1 % (2 * p) = B2 % (2 * p)) : B1 = B2 := by
+  obtain ⟨b1, rfl⟩ := h1
+  obtain ⟨b2, rfl⟩ := h2
+  have hb1 : b1 < p := by
+    by_contra h; push_neg at h
+    have := Nat.mul_le_mul_left q h
+    rw [mul_comm q p] at this; omega
+  have hb2 : b2 < p := by
+    by_contra h; push_neg at h
+    have := Nat.mul_le_mul_left q h
+    rw [mul_comm q p] at this; omega
+  have hne : p ≠ q := by omega
+  rcases le_total b1 b2 with h | h
+  · rw [cl_res_inj_aux p q b1 b2 hp hq hne h hb2 hm]
+  · rw [cl_res_inj_aux p q b2 b1 hp hq hne h hb1 hm.symm]
+
+lemma cl_noq_walk (p q a j1 i0 : ℕ) (hp : p.Prime) (hq : q.Prime) (ha0 : 0 < a) (haq : a < q)
+    (hj : (Classical.choose dseq_ex) (p * q) j1 = a * p) (hi0 : 2 * i0 ≤ p)
+    (hno : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + k)) (p * q) = 1) :
+    ∀ i, i ≤ i0 → ∀ k, k < i → ¬ q ∣ a * p + p + 1 + 2 * k := by
+  intro i
+  induction i with
+  | zero => intro _ k hk; omega
+  | succ i ih =>
+    intro hi k hk
+    rcases Nat.lt_or_ge k i with h | h
+    · exact ih (by omega) k h
+    · have hk' : k = i := by omega
+      subst hk'
+      have hw := after_p_walk p q a j1 hp hq ha0 haq hj k (by omega) (ih (by omega))
+      intro hd
+      have hg := hno k (by omega)
+      rw [hw] at hg
+      have h3 : q ∣ Nat.gcd (a * p + p + 1 + 2 * k) (p * q) :=
+        Nat.dvd_gcd hd (Dvd.intro_left p rfl)
+      rw [hg] at h3
+      have := Nat.le_of_dvd one_pos h3
+      have := hq.two_le
+      omega
+
+lemma cl_nop_walk (p q b j1 i0 : ℕ) (hp : p.Prime) (hq : q.Prime) (hb0 : 0 < b) (hbp : b < p)
+    (hj : (Classical.choose dseq_ex) (p * q) j1 = b * q) (hi0 : 2 * i0 ≤ q)
+    (hno : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + k)) (p * q) = 1) :
+    ∀ i, i ≤ i0 → ∀ k, k < i → ¬ p ∣ b * q + q + 1 + 2 * k := by
+  intro i
+  induction i with
+  | zero => intro _ k hk; omega
+  | succ i ih =>
+    intro hi k hk
+    rcases Nat.lt_or_ge k i with h | h
+    · exact ih (by omega) k h
+    · have hk' : k = i := by omega
+      subst hk'
+      have hw := after_q_walk p q b j1 hp hq hb0 hbp hj k (by omega) (ih (by omega))
+      intro hd
+      have hg := hno k (by omega)
+      rw [hw] at hg
+      have h3 : p ∣ Nat.gcd (b * q + q + 1 + 2 * k) (p * q) :=
+        Nat.dvd_gcd hd (dvd_mul_right p q)
+      rw [hg] at h3
+      have := Nat.le_of_dvd one_pos h3
+      have := hp.two_le
+      omega
+
+lemma cl_caseA (p q a j1 i0 : ℕ) (hp : p.Prime) (hq : q.Prime) (ha0 : 0 < a) (haq : a < q)
+    (hj : (Classical.choose dseq_ex) (p * q) j1 = a * p) (hodd : (a * p) % 2 = 1) (h1 : 1 + 2 * i0 < p)
+    (hno : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + k)) (p * q) = 1)
+    (hhit : Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + i0)) (p * q) ≠ 1) :
+    q ∣ (Classical.choose dseq_ex) (p * q) (j1 + 1 + i0) ∧
+      (Classical.choose dseq_ex) (p * q) (j1 + 1 + i0) % (2 * p) = (1 + 2 * i0) % (2 * p) := by
+  have hw := after_p_walk p q a j1 hp hq ha0 haq hj i0 (by omega)
+    (cl_noq_walk p q a j1 i0 hp hq ha0 haq hj (by omega) hno i0 le_rfl)
+  have hnp : ¬ p ∣ (Classical.choose dseq_ex) (p * q) (j1 + 1 + i0) := by
+    rw [hw]
+    intro hd
+    have e : a * p + p + 1 + 2 * i0 = (a + 1) * p + (1 + 2 * i0) := by ring
+    rw [e] at hd
+    have h2 : p ∣ 1 + 2 * i0 := (Nat.dvd_add_right (Dvd.intro_left (a + 1) rfl)).1 hd
+    have := Nat.le_of_dvd (by omega) h2
+    omega
+  refine ⟨(cl_hit hp hq hhit).resolve_left hnp, ?_⟩
+  rw [hw]
+  have ha : Odd a := (Nat.odd_mul.1 (Nat.odd_iff.2 hodd)).1
+  obtain ⟨m, rfl⟩ := ha
+  have e : (2 * m + 1) * p + p + 1 + 2 * i0 = (1 + 2 * i0) + (2 * p) * (m + 1) := by ring
+  rw [e, Nat.add_mul_mod_self_left]
+
+lemma cl_caseB (p q b j1 i0 : ℕ) (hp : p.Prime) (hq : q.Prime) (hb0 : 0 < b) (hbp : b < p)
+    (hj : (Classical.choose dseq_ex) (p * q) j1 = b * q) (h1 : 1 + 2 * i0 < q)
+    (hno : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + k)) (p * q) = 1)
+    (hhit : Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + i0)) (p * q) ≠ 1)
+    (hodd : (Classical.choose dseq_ex) (p * q) (j1 + 1 + i0) % 2 = 1) :
+    (b * q + (q + 1 + 2 * i0)) % (2 * p) = p % (2 * p) := by
+  have hw := after_q_walk p q b j1 hp hq hb0 hbp hj i0 (by omega)
+    (cl_nop_walk p q b j1 i0 hp hq hb0 hbp hj (by omega) hno i0 le_rfl)
+  have hnq : ¬ q ∣ (Classical.choose dseq_ex) (p * q) (j1 + 1 + i0) := by
+    rw [hw]
+    intro hd
+    have e : b * q + q + 1 + 2 * i0 = (b + 1) * q + (1 + 2 * i0) := by ring
+    rw [e] at hd
+    have h2 : q ∣ 1 + 2 * i0 := (Nat.dvd_add_right (Dvd.intro_left (b + 1) rfl)).1 hd
+    have := Nat.le_of_dvd (by omega) h2
+    omega
+  have hpd := (cl_hit hp hq hhit).resolve_right hnq
+  rw [hw] at hpd hodd
+  obtain ⟨t, ht⟩ := hpd
+  rw [ht] at hodd
+  have htodd : Odd t := (Nat.odd_mul.1 (Nat.odd_iff.2 hodd)).2
+  obtain ⟨s, rfl⟩ := htodd
+  have e : b * q + (q + 1 + 2 * i0) = p + (2 * p) * s := by
+    rw [show b * q + (q + 1 + 2 * i0) = b * q + q + 1 + 2 * i0 by ring, ht]; ring
+  rw [e, Nat.add_mul_mod_self_left]
+
+lemma cl_struct (p q r j i0 : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (h2r : 2 * r ≤ p + 1) (hj1 : 1 ≤ j) (hlt : (Classical.choose dseq_ex) (p * q) (j + i0) < p * q)
+    (hhit0 : Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1) (hi0 : i0 + 2 ≤ r)
+    (hhit : Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i0)) (p * q) ≠ 1)
+    (hno : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + k)) (p * q) = 1) :
+    (p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) → q ∣ (Classical.choose dseq_ex) (p * q) (j + i0) ∧
+        (Classical.choose dseq_ex) (p * q) (j + i0) % (2 * p) = (1 + 2 * i0) % (2 * p)) ∧
+    (¬ p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) → q ∣ (Classical.choose dseq_ex) (p * q) (j - 1) ∧
+        ((Classical.choose dseq_ex) (p * q) (j - 1) + (q + 1 + 2 * i0)) % (2 * p) = p % (2 * p)) := by
+  obtain ⟨j1, rfl⟩ : ∃ j1, j = j1 + 1 := ⟨j - 1, by omega⟩
+  simp only [Nat.add_sub_cancel] at hhit0 ⊢
+  have hodd := cl_dseq_odd (p * q) (cl_n_odd hp hq hp2 hpq)
+  have hlt0 : (Classical.choose dseq_ex) (p * q) j1 < p * q :=
+    lt_of_lt_of_le (cl_strictMono (p * q) (by omega : j1 < j1 + 1 + i0)) (le_of_lt hlt)
+  have hno' : ∀ k, k < i0 → Nat.gcd ((Classical.choose dseq_ex) (p * q) (j1 + 1 + k)) (p * q) = 1 := hno
+  have hp3 := hp.two_le
+  refine ⟨fun hA => ?_, fun hB => ?_⟩
+  · obtain ⟨a, ha⟩ := hA
+    have ha0 : 0 < a := by
+      rcases Nat.eq_zero_or_pos a with h | h
+      · have := hodd j1; rw [ha, h] at this; simp at this
+      · exact h
+    have haq : a < q := by
+      rw [ha] at hlt0; exact Nat.lt_of_mul_lt_mul_left hlt0
+    have hj : (Classical.choose dseq_ex) (p * q) j1 = a * p := by rw [ha, mul_comm]
+    have := hodd j1
+    rw [hj] at this
+    exact cl_caseA p q a j1 i0 hp hq ha0 haq hj this (by omega) hno' hhit
+  · have hqd := (cl_hit hp hq hhit0).resolve_left hB
+    refine ⟨hqd, ?_⟩
+    obtain ⟨b, hb⟩ := hqd
+    have hb0 : 0 < b := by
+      rcases Nat.eq_zero_or_pos b with h | h
+      · have := hodd j1; rw [hb, h] at this; simp at this
+      · exact h
+    have hbp : b < p := by
+      rw [hb, mul_comm p q] at hlt0; exact Nat.lt_of_mul_lt_mul_left hlt0
+    have hj : (Classical.choose dseq_ex) (p * q) j1 = b * q := by rw [hb, mul_comm]
+    rw [hj]
+    exact cl_caseB p q b j1 i0 hp hq hb0 hbp hj (by omega) hno' hhit (hodd _)
+
+theorem close_count (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hr3 : 3 ≤ r) (h2r : 2 * r ≤ p + 1) (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q) :
+    Nat.count ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) (J + 1) ≤ 2 * (r - 1) := by
+  rw [Nat.count_eq_card_filter_range]
+  have hodd := cl_dseq_odd (p * q) (cl_n_odd hp hq hp2 hpq)
+  have hbd : ∀ k, k < J + r → (Classical.choose dseq_ex) (p * q) k < p * q := fun k hk =>
+    lt_trans (cl_strictMono (p * q) hk) hJ
+  
+  have key : ∀ j, j ∈ (Finset.range (J + 1)).filter ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) →
+      1 ≤ j ∧ (Classical.choose cl_first_ex) (p * q) r j + 2 ≤ r ∧
+      (Classical.choose dseq_ex) (p * q) (j + (Classical.choose cl_first_ex) (p * q) r j) < p * q ∧ (Classical.choose dseq_ex) (p * q) (j - 1) < p * q ∧
+      (p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) → q ∣ (Classical.choose dseq_ex) (p * q) (j + (Classical.choose cl_first_ex) (p * q) r j) ∧
+        (Classical.choose dseq_ex) (p * q) (j + (Classical.choose cl_first_ex) (p * q) r j) % (2 * p) =
+          (1 + 2 * (Classical.choose cl_first_ex) (p * q) r j) % (2 * p)) ∧
+      (¬ p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) → q ∣ (Classical.choose dseq_ex) (p * q) (j - 1) ∧
+        ((Classical.choose dseq_ex) (p * q) (j - 1) + (q + 1 + 2 * (Classical.choose cl_first_ex) (p * q) r j)) % (2 * p) =
+          p % (2 * p)) := by
+    intro j hj
+    rw [Finset.mem_filter, Finset.mem_range] at hj
+    obtain ⟨hjJ, hj1, hh0, hex⟩ := hj
+    obtain ⟨s1, s2, s3⟩ := cl_first_spec (p * q) r j hex
+    have hlt := hbd (j + (Classical.choose cl_first_ex) (p * q) r j) (by omega)
+    refine ⟨hj1, s1, hlt, hbd _ (by omega), ?_⟩
+    exact cl_struct p q r j _ hp hq hp2 hpq h2r hj1 hlt hh0 s1 s2 s3
+  let f : ℕ → ℕ × ℕ := fun j =>
+    (if p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) then 0 else 1, (Classical.choose cl_first_ex) (p * q) r j)
+  have hcard : ((Finset.range 2) ×ˢ (Finset.range (r - 1))).card = 2 * (r - 1) := by
+    rw [Finset.card_product, Finset.card_range, Finset.card_range]
+  rw [← hcard]
+  apply Finset.card_le_card_of_injOn f
+  · intro j hj
+    have hj' : j ∈ (Finset.range (J + 1)).filter ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) := hj
+    obtain ⟨_, s1, _⟩ := key j hj'
+    rw [Finset.mem_coe, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    refine ⟨?_, by show (Classical.choose cl_first_ex) (p * q) r j < r - 1; omega⟩
+    show (if p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) then 0 else 1) < 2
+    split_ifs <;> omega
+  · intro j hj j' hj' hf
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := key j hj
+    obtain ⟨b1, b2, b3, b4, b5, b6⟩ := key j' hj'
+    have hc : (if p ∣ (Classical.choose dseq_ex) (p * q) (j - 1) then 0 else 1) =
+        (if p ∣ (Classical.choose dseq_ex) (p * q) (j' - 1) then 0 else 1) := congrArg Prod.fst hf
+    have hi : (Classical.choose cl_first_ex) (p * q) r j = (Classical.choose cl_first_ex) (p * q) r j' := congrArg Prod.snd hf
+    rw [← hi] at b3 b5 b6
+    by_cases hA : p ∣ (Classical.choose dseq_ex) (p * q) (j - 1)
+    · have hA' : p ∣ (Classical.choose dseq_ex) (p * q) (j' - 1) := by
+        by_contra hA'
+        rw [if_pos hA, if_neg hA'] at hc
+        exact absurd hc (by decide)
+      obtain ⟨x1, x2⟩ := a5 hA
+      obtain ⟨y1, y2⟩ := b5 hA'
+      have he := cl_res_inj p q _ _ hp hq hp2 hpq x1 y1 a3 b3 (hodd _) (hodd _)
+        (x2.trans y2.symm)
+      have := (cl_strictMono (p * q)).injective he
+      omega
+    · have hA' : ¬ p ∣ (Classical.choose dseq_ex) (p * q) (j' - 1) := by
+        intro hA'
+        rw [if_neg hA, if_pos hA'] at hc
+        exact absurd hc (by decide)
+      obtain ⟨x1, x2⟩ := a6 hA
+      obtain ⟨y1, y2⟩ := b6 hA'
+      have hm : (Classical.choose dseq_ex) (p * q) (j - 1) % (2 * p) = (Classical.choose dseq_ex) (p * q) (j' - 1) % (2 * p) :=
+        Nat.ModEq.add_right_cancel' _ (x2.trans y2.symm)
+      have he := cl_res_inj p q _ _ hp hq hp2 hpq x1 y1 a4 b4 (hodd _) (hodd _) hm
+      have := (cl_strictMono (p * q)).injective he
+      omega
+
+theorem mean_bound_pq (p q r s α β J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hr2 : r ≠ 2) (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hs : ¬ r ∣ s)
+    (hα : (s * α) % r = (p - 1) % r) (hβ : (s * β) % r = (q - 1) % r)
+    (hαr : α < r) (hβr : β < r)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q)
+    (hcnt : 2 * (r - 1)
+        + (if 2 ≤ α then (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) else 0)
+        + (if 2 ≤ β then (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) else 0)
+      < (α * (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + β * (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) + 1) / r) :
+    finalB (p * q) ≠ p * q := by
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  exact mean_bound_gen p q r s α β J hp hq hr hr2 hp2 hpq h2r hs hα hβ hαr hβr hJ
+    (close_count p q r J hp hq hp2 hpq hr3 h2r hJ) hcnt
+
+lemma walk_two (n j : ℕ) : ∀ k, (∀ i, i < k → Nat.gcd ((Classical.choose dseq_ex) n (j + i)) n = 1) →
+    (Classical.choose dseq_ex) n (j + k) = (Classical.choose dseq_ex) n j + 2 * k := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ k ih =>
+    intro h
+    have e := ih (fun i hi => h i (by omega))
+    rw [show j + (k + 1) = (j + k) + 1 by omega, dseq_succ, h k (by omega), e]
+    ring
+
+lemma exists_res (p d : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : ∃ i, i < p ∧ p ∣ d + 2 * i := by
+  have := Fact.mk hp
+  have h2 : (2 : ZMod p) ≠ 0 := by
+    intro h
+    have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
+    rw [ZMod.natCast_eq_zero_iff] at this
+    have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this
+    exact hp2 this
+  refine ⟨(-(d : ZMod p) / 2).val, ZMod.val_lt _, ?_⟩
+  rw [← ZMod.natCast_eq_zero_iff]
+  push_cast
+  rw [ZMod.natCast_zmod_val]
+  field_simp
+  ring
+
+theorem hit_within (p q j : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) :
+    ∃ i, i < p ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1 := by
+  by_contra hcon
+  push_neg at hcon
+  obtain ⟨i, hi, hdvd⟩ := exists_res p ((Classical.choose dseq_ex) (p * q) j) hp hp2
+  have e := walk_two (p * q) j i (fun k hk => hcon k (by omega))
+  have := hcon i hi
+  rw [e] at this
+  exact (gcd_ne_one_iff p q _ hp hq).2 (Or.inl hdvd) this
+
+lemma kap_mono (n p q α β : ℕ) : Monotone ((Classical.choose kap_ex) n p q α β) := by
+  apply monotone_nat_of_le_succ
+  intro j
+  rw [kap_succ]
+  omega
+
+lemma kap_hit (p q j : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (h : Nat.gcd ((Classical.choose dseq_ex) (p * q) j) (p * q) ≠ 1) :
+    (Classical.choose kap_ex) (p * q) p q 1 1 j + 1 ≤ (Classical.choose kap_ex) (p * q) p q 1 1 (j + 1) := by
+  rw [kap_succ]
+  rcases (gcd_ne_one_iff p q _ hp hq).1 h with h1 | h1
+  · rw [if_pos h1]; split_ifs <;> omega
+  · rw [if_pos h1]; split_ifs <;> omega
+
+lemma kap_blocks (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) :
+    ∀ b, b ≤ (Classical.choose kap_ex) (p * q) p q 1 1 (b * p) := by
+  intro b
+  induction b with
+  | zero => simp
+  | succ b ih =>
+    obtain ⟨i, hi, hhit⟩ := hit_within p q (b * p) hp hq hp2
+    have h1 := kap_hit p q _ hp hq hhit
+    have h2 := kap_mono (p * q) p q 1 1 (show b * p ≤ b * p + i by omega)
+    have h3 := kap_mono (p * q) p q 1 1 (show b * p + i + 1 ≤ (b + 1) * p by rw [Nat.succ_mul]; omega)
+    omega
+
+theorem hits_ge (p q J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hJ : (Classical.choose dseq_ex) (p * q) J ≤ p * q) :
+    J / p ≤ (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) := by
+  have h1 := kap_blocks p q hp hq hp2 (J / p)
+  have h2 := kap_mono (p * q) p q 1 1 (Nat.div_mul_le_self J p)
+  simp only [kap_def] at h1 h2
+  omega
+
+theorem all_mover_J (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrp : ¬ r ∣ p - 1) (hrq : r ∣ q - p)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q) (hJ2 : p * (r * (2 * r - 1)) ≤ J) :
+    finalB (p * q) ≠ p * q := by
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  have hp1 := hp.two_le
+  obtain ⟨c, hc⟩ := hrq
+  have hβ : ((p - 1) * 1) % r = (q - 1) % r := by
+    rw [show q - 1 = (p - 1) + r * c by omega, Nat.add_mul_mod_self_left, Nat.mul_one]
+  have hle : (Classical.choose dseq_ex) (p * q) J ≤ p * q := by
+    have := (dseq_strictMono (p * q)).monotone (show J ≤ J + r by omega)
+    omega
+  have hH := hits_ge p q J hp hq hp2 hpq hle
+  have hdiv : r * (2 * r - 1) ≤ J / p :=
+    (Nat.le_div_iff_mul_le (by omega)).2 (by rw [Nat.mul_comm]; exact hJ2)
+  refine mean_bound_pq p q r (p - 1) 1 1 J hp hq hr hr2 hp2 hpq h2r hrp (by simp) hβ
+    (by omega) (by omega) hJ ?_
+  simp only [show ¬ (2 ≤ 1) by omega, if_false, Nat.one_mul, Nat.add_zero]
+  generalize (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) = P at hH ⊢
+  generalize (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) = Q at hH ⊢
+  have h3 : 2 * r - 1 ≤ (P + Q + 1) / r := by
+    rw [Nat.le_div_iff_mul_le (by omega), Nat.mul_comm]
+    omega
+  omega
+
+lemma rd_card_div (k D : ℕ) (hk : 0 < k) (S : Finset ℕ) (hS : ∀ x ∈ S, x < D)
+    (hinj : Set.InjOn (fun x => x / k) S) : k * S.card ≤ D + k := by
+  have h1 : S.card ≤ (Finset.range (D / k + 1)).card := by
+    apply Finset.card_le_card_of_injOn (fun x => x / k) _ hinj
+    intro x hx
+    simp only [Finset.coe_range, Set.mem_Iio, Finset.mem_coe, Finset.mem_range]
+    have := Nat.div_le_div_right (c := k) (hS x hx).le
+    omega
+  rw [Finset.card_range] at h1
+  have h2 := Nat.mul_div_le D k
+  calc k * S.card ≤ k * (D / k + 1) := Nat.mul_le_mul_left _ h1
+    _ = k * (D / k) + k := by ring
+    _ ≤ D + k := by omega
+
+lemma rd_odd_div (m t : ℕ) (hm : 0 < m) : (m * (2 * t + 1)) / (2 * m) = t := by
+  rw [mul_comm 2 m, Nat.mul_div_mul_left _ 2 hm]; omega
+
+lemma rd_odd_form (m x : ℕ) (hx : m ∣ x) (hxo : x % 2 = 1) : ∃ t, x = m * (2 * t + 1) := by
+  obtain ⟨a, rfl⟩ := hx
+  have ha := (Nat.odd_mul.mp (Nat.odd_iff.mpr hxo)).2
+  rw [Nat.odd_iff] at ha
+  exact ⟨a / 2, by congr 1; omega⟩
+
+lemma rd_eq_odd (m x y : ℕ) (hm : 0 < m) (hx : m ∣ x) (hy : m ∣ y) (hxo : x % 2 = 1)
+    (hyo : y % 2 = 1) (h : x / (2 * m) = y / (2 * m)) : x = y := by
+  obtain ⟨a, rfl⟩ := rd_odd_form m x hx hxo
+  obtain ⟨b, rfl⟩ := rd_odd_form m y hy hyo
+  rw [rd_odd_div m a hm, rd_odd_div m b hm] at h
+  rw [h]
+
+lemma rd_far (k x y : ℕ) (hk : 0 < k) (h : x + k ≤ y) : x / k < y / k := by
+  have := Nat.div_le_div_right (c := k) h
+  rw [Nat.add_div_right x hk] at this
+  omega
+
+lemma rd_eq_q (p q x y : ℕ) (hp : 0 < p) (hpq : p < q) (hx : q ∣ x) (hy : q ∣ y)
+    (hxo : x % 2 = 1) (hyo : y % 2 = 1) (h : x / (2 * p) = y / (2 * p)) : x = y := by
+  obtain ⟨a, rfl⟩ := rd_odd_form q x hx hxo
+  obtain ⟨b, rfl⟩ := rd_odd_form q y hy hyo
+  rcases lt_trichotomy a b with hab | hab | hab
+  · have : q * (2 * a + 1) + 2 * p ≤ q * (2 * b + 1) := by
+      have := Nat.mul_le_mul_left q (show 2 * a + 1 + 2 ≤ 2 * b + 1 by omega)
+      nlinarith
+    have := rd_far (2 * p) _ _ (by omega) this
+    omega
+  · rw [hab]
+  · have : q * (2 * b + 1) + 2 * p ≤ q * (2 * a + 1) := by
+      have := Nat.mul_le_mul_left q (show 2 * b + 1 + 2 ≤ 2 * a + 1 by omega)
+      nlinarith
+    have := rd_far (2 * p) _ _ (by omega) this
+    omega
+
+lemma rd_notboth (p q x : ℕ) (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) (hx0 : 0 < x)
+    (hxn : x < p * q) (h1 : p ∣ x) (h2 : q ∣ x) : False := by
+  have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hne
+  have := Nat.le_of_dvd hx0 (Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop h1 h2)
+  omega
+
+lemma rd_gcd_p (p q x : ℕ) (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (h1 : p ∣ x) (h2 : ¬ q ∣ x) : Nat.gcd x (p * q) = p := by
+  have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hne
+  rw [Nat.Coprime.gcd_mul x hcop, Nat.gcd_eq_right h1,
+    Nat.Coprime.gcd_eq_one ((hq.coprime_iff_not_dvd.mpr h2).symm), mul_one]
+
+lemma rd_gcd_q (p q x : ℕ) (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (h1 : ¬ p ∣ x) (h2 : q ∣ x) : Nat.gcd x (p * q) = q := by
+  have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hne
+  rw [Nat.Coprime.gcd_mul x hcop, Nat.gcd_eq_right h2,
+    Nat.Coprime.gcd_eq_one ((hp.coprime_iff_not_dvd.mpr h1).symm), one_mul]
+
+lemma rd_mixed (p q i k : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hpx : p ∣ (Classical.choose dseq_ex) (p * q) i) (hqy : q ∣ (Classical.choose dseq_ex) (p * q) k)
+    (hx : (Classical.choose dseq_ex) (p * q) i < p * q) (hy : (Classical.choose dseq_ex) (p * q) k < p * q)
+    (hdiv : (Classical.choose dseq_ex) (p * q) i / (2 * p) = (Classical.choose dseq_ex) (p * q) k / (2 * p)) : False := by
+  have hne : p ≠ q := by omega
+  have hodd := cl_dseq_odd (p * q) (cl_n_odd hp hq hp2 hpq)
+  have hx0 := dseq_ge (p * q) i
+  have hy0 := dseq_ge (p * q) k
+  have hqx : ¬ q ∣ (Classical.choose dseq_ex) (p * q) i := fun h => rd_notboth p q _ hp hq hne (by omega) hx hpx h
+  have hpy : ¬ p ∣ (Classical.choose dseq_ex) (p * q) k := fun h => rd_notboth p q _ hp hq hne (by omega) hy h hqy
+  have hsx : (Classical.choose dseq_ex) (p * q) (i + 1) = (Classical.choose dseq_ex) (p * q) i + 1 + p := by
+    rw [dseq_succ, rd_gcd_p p q _ hp hq hne hpx hqx]
+  have hsy : (Classical.choose dseq_ex) (p * q) (k + 1) = (Classical.choose dseq_ex) (p * q) k + 1 + q := by
+    rw [dseq_succ, rd_gcd_q p q _ hp hq hne hpy hqy]
+  obtain ⟨t, ht⟩ := rd_odd_form p _ hpx (hodd i)
+  have hxt : (Classical.choose dseq_ex) (p * q) i / (2 * p) = t := by rw [ht]; exact rd_odd_div p t hp.pos
+  have h1 := Nat.div_add_mod ((Classical.choose dseq_ex) (p * q) k) (2 * p)
+  have h2 := Nat.mod_lt ((Classical.choose dseq_ex) (p * q) k) (show 0 < 2 * p by have := hp.pos; omega)
+  rw [← hdiv, hxt] at h1
+  have hx' : (Classical.choose dseq_ex) (p * q) i = 2 * p * t + p := by rw [ht]; ring
+  generalize 2 * p * t = M at h1 hx'
+  rcases lt_trichotomy ((Classical.choose dseq_ex) (p * q) i) ((Classical.choose dseq_ex) (p * q) k) with hlt | heq | hgt
+  · exact not_visited (p * q) i ((Classical.choose dseq_ex) (p * q) k) hlt (by omega) k rfl
+  · exact hqx (heq ▸ hqy)
+  · exact not_visited (p * q) k ((Classical.choose dseq_ex) (p * q) i) hgt (by omega) i rfl
+
+theorem hits_le (p q J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hJ : (Classical.choose dseq_ex) (p * q) J ≤ p * q) :
+    2 * p * ((Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J))
+      ≤ (Classical.choose dseq_ex) (p * q) J + 2 * p := by
+  have hne : p ≠ q := by omega
+  have hodd := cl_dseq_odd (p * q) (cl_n_odd hp hq hp2 hpq)
+  simp only [vcount_def]
+  set D := (Classical.choose dseq_ex) (p * q) J with hD
+  set A := (Finset.range D).filter (fun x => p ∣ x ∧ ∃ i, (Classical.choose dseq_ex) (p * q) i = x) with hA
+  set B := (Finset.range D).filter (fun x => q ∣ x ∧ ∃ i, (Classical.choose dseq_ex) (p * q) i = x) with hB
+  have hinter : (A ∩ B).card = 0 := by
+    rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro x hx
+    simp only [hA, hB, Finset.mem_inter, Finset.mem_filter, Finset.mem_range] at hx
+    obtain ⟨⟨hxD, hpx, i, rfl⟩, ⟨_, hqx, _⟩⟩ := hx
+    exact rd_notboth p q _ hp hq hne (by have := dseq_ge (p * q) i; omega) (by omega) hpx hqx
+  have hu := Finset.card_union_add_card_inter A B
+  rw [hinter, Nat.add_zero] at hu
+  rw [← hu]
+  apply rd_card_div (2 * p) D (by have := hp.pos; omega)
+  · intro x hx
+    simp only [hA, hB, Finset.mem_union, Finset.mem_filter, Finset.mem_range] at hx
+    rcases hx with h | h <;> exact h.1
+  · intro x hx y hy hxy
+    simp only [hA, hB, Finset.coe_union, Finset.coe_filter, Set.mem_union, Set.mem_setOf_eq,
+      Finset.mem_range] at hx hy
+    simp only at hxy
+    rcases hx with ⟨hxD, hpx, i, rfl⟩ | ⟨hxD, hqx, i, rfl⟩ <;>
+      rcases hy with ⟨hyD, hpy, k, rfl⟩ | ⟨hyD, hqy, k, rfl⟩
+    · exact rd_eq_odd p _ _ hp.pos hpx hpy (hodd i) (hodd k) hxy
+    · exact (rd_mixed p q i k hp hq hp2 hpq hpx hqy (by omega) (by omega) hxy).elim
+    · exact (rd_mixed p q k i hp hq hp2 hpq hpy hqx (by omega) (by omega) hxy.symm).elim
+    · exact rd_eq_q p q _ _ hp.pos hpq hqx hqy (hodd i) (hodd k) hxy
+
+lemma qhits_le (p q J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q) :
+    2 * q * (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) ≤ (Classical.choose dseq_ex) (p * q) J + 2 * q := by
+  have hodd := cl_dseq_odd (p * q) (cl_n_odd hp hq hp2 hpq)
+  simp only [vcount_def]
+  apply rd_card_div (2 * q) _ (by have := hq.pos; omega)
+  · intro x hx
+    simp only [Finset.mem_filter, Finset.mem_range] at hx
+    exact hx.1
+  · intro x hx y hy hxy
+    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_range] at hx hy
+    obtain ⟨_, hqx, i, rfl⟩ := hx
+    obtain ⟨_, hqy, k, rfl⟩ := hy
+    exact rd_eq_odd q _ _ hq.pos hqx hqy (hodd i) (hodd k) hxy
+
+theorem dseq_upper (p q J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (hJ : (Classical.choose dseq_ex) (p * q) J ≤ p * q) :
+    p * (Classical.choose dseq_ex) (p * q) J ≤ 2 * q * (2 * J + 1 + 6 * p + q) := by
+  have he := e_decomp p q hp hq hp2 hpq J hJ
+  have h1 := hits_le p q J hp hq hp2 hpq hJ
+  have h2 := qhits_le p q J hp hq hp2 hpq
+  generalize (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) = P at he h1 h2
+  generalize (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) = Q at he h1 h2
+  generalize (Classical.choose dseq_ex) (p * q) J = D at he h1 h2 ⊢
+  obtain ⟨a, rfl⟩ : ∃ a, p = a + 1 := ⟨p - 1, by have := hp.two_le; omega⟩
+  obtain ⟨c, rfl⟩ : ∃ c, q = a + 1 + c := ⟨q - (a + 1), by omega⟩
+  have e1 : a + 1 - 1 = a := by omega
+  have e2 : a + 1 + c - 1 = a + c := by omega
+  rw [e1, e2] at he
+  have k1 := Nat.mul_le_mul_left ((a + 1 + c) * a) h1
+  have k2 := Nat.mul_le_mul_left ((a + 1) * c) h2
+  have k0 : 2 * (a + 1) * (a + 1 + c) * D
+      = 2 * (a + 1) * (a + 1 + c) * (2 * J + 1 + a * P + (a + c) * Q) :=
+    congrArg _ he
+  have k3 : (a + 1 + c + (a + 1) ^ 2) * D
+      ≤ (a + 1) * (2 * (a + 1 + c) * (2 * J + (a + 1 + c))) := by
+    nlinarith [k0, k1, k2]
+  have k4 : (a + 1 + c + (a + 1) ^ 2) * ((a + 1) * D)
+      ≤ (a + 1 + c + (a + 1) ^ 2) * (2 * (a + 1 + c) * (2 * J + (a + 1 + c))) := by
+    have m1 := Nat.mul_le_mul_left (a + 1) k3
+    have m2 : (a + 1) * ((a + 1) * (2 * (a + 1 + c) * (2 * J + (a + 1 + c))))
+        ≤ (a + 1 + c + (a + 1) ^ 2) * (2 * (a + 1 + c) * (2 * J + (a + 1 + c))) := by
+      rw [← mul_assoc, ← pow_two]
+      exact Nat.mul_le_mul_right _ (by omega)
+    calc (a + 1 + c + (a + 1) ^ 2) * ((a + 1) * D)
+        = (a + 1) * ((a + 1 + c + (a + 1) ^ 2) * D) := by ring
+      _ ≤ _ := m1.trans m2
+  have k5 := Nat.le_of_mul_le_mul_left k4 (by positivity)
+  have k6 : 2 * (a + 1 + c) * (2 * J + (a + 1 + c))
+      ≤ 2 * (a + 1 + c) * (2 * J + 1 + 6 * (a + 1) + (a + 1 + c)) :=
+    Nat.mul_le_mul_left _ (by omega)
+  omega
+
+theorem rd_step_le (n : ℕ) (hodd : n % 2 = 1) (j : ℕ) (hlt : (Classical.choose dseq_ex) n j < n) :
+    (Classical.choose dseq_ex) n (j + 1) ≤ n := by
+  have he : (Classical.choose dseq_ex) n (j + 1) = (Classical.choose dseq_ex) n j + 1 + Nat.gcd ((Classical.choose dseq_ex) n j) n := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+  have hd := cl_dseq_odd n hodd j
+  obtain ⟨g, hg⟩ : ∃ g, g = Nat.gcd ((Classical.choose dseq_ex) n j) n := ⟨_, rfl⟩
+  rw [← hg] at he
+  have hgo : g % 2 = 1 := by
+    obtain ⟨c, hc⟩ : g ∣ n := by rw [hg]; exact Nat.gcd_dvd_right _ _
+    rcases Nat.even_or_odd g with ⟨a, ha⟩ | ⟨a, ha⟩
+    · exfalso
+      rw [ha] at hc
+      have : n = 2 * (a * c) := by rw [hc]; ring
+      omega
+    · omega
+  have hgd : g ∣ n - (Classical.choose dseq_ex) n j := by
+    rw [hg]; exact Nat.dvd_sub (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _)
+  have h2d : 2 ∣ n - (Classical.choose dseq_ex) n j := by omega
+  have hcop : Nat.Coprime 2 g := by
+    rw [Nat.coprime_comm, Nat.Coprime, Nat.gcd_comm]
+    rw [Nat.gcd_rec]
+    have : g % 2 = 1 := hgo
+    rw [this]; simp
+  have h2g : 2 * g ∣ n - (Classical.choose dseq_ex) n j := Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop h2d hgd
+  have := Nat.le_of_dvd (by omega) h2g
+  omega
+
+theorem rd_visits_n (n : ℕ) (hodd : n % 2 = 1) : ∃ J0, (Classical.choose dseq_ex) n J0 = n := by
+  by_contra hne
+  push_neg at hne
+  have key : ∀ j, (Classical.choose dseq_ex) n j < n := by
+    intro j
+    induction j with
+    | zero =>
+      have h0 : (Classical.choose dseq_ex) n 0 = 1 := by first | rfl | exact dseq_zero _ | exact dseq_succ _ _ | exact kap_def _ _ _ _ _ _ | rw [f_def] | simp only [f_def]
+      have := hne 0
+      omega
+    | succ j ih =>
+      have := rd_step_le n hodd j ih
+      have := hne (j + 1)
+      omega
+  have h1 := key n
+  have h2 := dseq_ge n n
+  omega
+
+theorem below_n (p q J : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hpq : p < q)
+    (h : 2 * (2 * J + 1 + 6 * p + q) < p * p) : (Classical.choose dseq_ex) (p * q) J < p * q := by
+  by_contra hcon
+  push_neg at hcon
+  obtain ⟨J0, hJ0⟩ := rd_visits_n (p * q) (cl_n_odd hp hq hp2 hpq)
+  have hle : J0 ≤ J := by
+    by_contra hc
+    have := dseq_strictMono (p * q) (show J < J0 by omega)
+    omega
+  have hu := dseq_upper p q J0 hp hq hp2 hpq (by omega)
+  rw [hJ0] at hu
+  have h3 : 2 * q * (2 * J0 + 1 + 6 * p + q) ≤ 2 * q * (2 * J + 1 + 6 * p + q) :=
+    Nat.mul_le_mul_left _ (by omega)
+  have h4 : q * (2 * (2 * J + 1 + 6 * p + q)) < q * (p * p) :=
+    Nat.mul_lt_mul_of_pos_left h hq.pos
+  have e1 : p * (p * q) = q * (p * p) := by ring
+  have e2 : 2 * q * (2 * J + 1 + 6 * p + q) = q * (2 * (2 * J + 1 + 6 * p + q)) := by ring
+  omega
+
+theorem all_mover_closed (p q r : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (hrp : ¬ r ∣ p - 1) (hrq : r ∣ q - p)
+    (h : 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) :
+    finalB (p * q) ≠ p * q := by
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  have hm : 5 ≤ 2 * r - 1 := by omega
+  have h5 : r * 5 ≤ r * (2 * r - 1) := Nat.mul_le_mul_left r hm
+  have h6 : p * (r * 5) ≤ p * (r * (2 * r - 1)) := Nat.mul_le_mul_left p h5
+  have h7 : p * (r * 5) = 5 * (p * r) := by ring
+  have h8 : 20 * (p * r) < p * p := by omega
+  have h2r : 2 * r ≤ p + 1 := by
+    by_contra hc
+    have h9 : p ≤ 20 * r := by omega
+    have h10 : p * p ≤ p * (20 * r) := Nat.mul_le_mul_left p h9
+    have h11 : p * (20 * r) = 20 * (p * r) := by ring
+    omega
+  exact all_mover_J p q r (p * (r * (2 * r - 1))) hp hq hr hr2 hp2 hpq h2r hrp hrq
+    (below_n p q _ hp hq hp2 hpq h) le_rfl
+
+end MO487119NL
+
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
 open OMA.S_mo_487119
 open Classical
@@ -615,8 +2018,11 @@ def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q)
 /-- p ≥ 13: the walk of pq has an explicit witness, namely an odd prime r ≤ p dividing 2pq - 1
 (phase 0), or a hit v (a visited q-multiple or p-multiple, by the hit rules) followed by r values
 coprime to pq with r ∣ 2pq - 1 + offset (the offset counts the visited multiples below v), or a
-hit of a prime of pq at a step j with that prime dividing 2j + 3. -/
+hit of a prime of pq at a step j with that prime dividing 2j + 3. Pairs with an all-mover prime
+(r ∣ q - p, r ∤ p - 1, p large against r) are excluded: they are proved in MO487119NL. -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
+  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧
+    2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) →
   (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) ∨
   (∃ r v g : ℕ, r.Prime ∧ r ≠ 2 ∧
     ((∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ v = b * q ∧ g = q) ∨
@@ -640,7 +2046,10 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
   intro h1 h2 p q hp hq hpq hp3 hq3 _ _ _ _ _
   rcases p_cases p hp hp3 with rfl | h13
   · exact h1 q hq hpq hq3
-  rcases h2 p q hp hq hpq h13 hp3 hq3 with hF | hT | hS
+  by_cases hA : (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p)
+  · obtain ⟨r, hr, hr2, hrp, hrq, hb⟩ := hA
+    exact MO487119NL.all_mover_closed p q r hp hq hr hr2 (by omega) hpq hrp hrq hb
+  rcases h2 p q hp hq hpq h13 hp3 hq3 hA with hF | hT | hS
   · obtain ⟨r, hr, hr2, hrp, hdv⟩ := hF
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
   · obtain ⟨r, v, g, hr, hr2, hv, hcop, hdv⟩ := hT
