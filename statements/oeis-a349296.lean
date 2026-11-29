@@ -9,7 +9,9 @@ Credit: @max-otc
 
 Conjecture: a(n) / A097125(n) tends to 24 as n tends to infinity, where a(n) is A349296(n), the number of ordered 6-tuples of edge lengths in {1..n} with some entry equal to n that are the edge lengths of a nondegenerate tetrahedron, and A097125(n) is the number of noncongruent integer-sided tetrahedra with largest side n.
 Conventions: an edge-length assignment is a function on Sym2 (Fin 4) that is 0 on diagonal pairs.
-A tetrahedron exists iff the Cayley-Menger determinant is positive.
+For positive off-diagonal lengths, a nondegenerate tetrahedron exists iff the strict face
+triangle inequalities hold and the Cayley-Menger determinant is positive (Wirth and Dreiding,
+Theorem 3.1, https://doi.org/10.4171/EM/129).
 The count does not depend on how positions are matched to edges.
 A097125(n) is the number of orbits of such assignments under vertex permutations (S4). Offset 1.
 Not stated here: the numerical remark that the ratio is 23.9936919 at n = 254.
@@ -26,8 +28,13 @@ def cm (f : Sym2 (Fin 4) → ℕ) : Matrix (Option (Fin 4)) (Option (Fin 4)) ℤ
     | some _, none => 1
     | some i, some j => ((f s(i, j) : ℕ) : ℤ) ^ 2
 
-/-- A nondegenerate tetrahedron with these edge lengths exists (positive Cayley-Menger determinant). -/
-def IsTetra (f : Sym2 (Fin 4) → ℕ) : Prop := 0 < (cm f).det
+/-- Every triple of distinct vertices satisfies the strict triangle inequality. -/
+def FacesOK (f : Sym2 (Fin 4) → ℕ) : Prop :=
+  ∀ i j k : Fin 4, i ≠ j → j ≠ k → i ≠ k →
+    f s(i, k) < f s(i, j) + f s(j, k)
+
+/-- The edge lengths determine a nondegenerate Euclidean tetrahedron. -/
+def IsTetra (f : Sym2 (Fin 4) → ℕ) : Prop := FacesOK f ∧ 0 < (cm f).det
 
 /-- Edge assignments with lengths in 1..n, max equal to n, forming a tetrahedron; zero on diagonal. -/
 def Tn (n : ℕ) : Set (Sym2 (Fin 4) → ℕ) :=
