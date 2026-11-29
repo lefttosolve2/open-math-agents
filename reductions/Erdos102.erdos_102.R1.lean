@@ -13,7 +13,7 @@ open EuclideanGeometry
 open Filter
 
 -- The genuinely open geometric density statement.
-def H1 : Prop := ∀ c : ℝ, ∀ M : ℕ, ∀ᶠ n in atTop,
+def H1 : Prop := ∀ c > 0, ∀ M : ℕ, ∀ᶠ n in atTop,
     ∀ P : Finset ℝ², P.card = n → c * (n : ℝ) ^ 2 ≤ richLineCount P →
       ∃ L, IsLine L ∧ M ≤ pointsOn P L
 
@@ -26,6 +26,6 @@ def H2 : Prop := ∀ c : ℝ,
 
 theorem main : H1 → H2 → type_of% @Erdos102.erdos_102 := by
   intro h1 h2 c hc M
-  exact h2 c (h1 c) M
+  exact h2 c (h1 c hc) M
 
 end OMA.R_Erdos102_erdos_102_R1
