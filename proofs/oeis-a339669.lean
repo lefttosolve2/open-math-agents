@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a339669
-import Mathlib
 
 -- Problem: OEIS A339669, conjectures of Lagneau: the number a(n) of Fibonacci divisors of
 -- Lucas(n)^2 + 1 satisfies a(6n+3) = 1 and a(6n+1) = a(6n+5) = 2.
@@ -26,8 +25,7 @@ open Finset Matrix OMA.S_oeis_a339669
 /-- The Lucas number L(m), for m ≥ 1, in terms of Fibonacci numbers. -/
 def luc (m : ℕ) : ℕ := Nat.fib (m + 1) + Nat.fib (m - 1)
 
-lemma lucas_succ_succ (n : ℕ) : lucas (n + 2) = lucas (n + 1) + lucas n := by
-  rw [lucas]
+lemma lucas_succ_succ (n : ℕ) : lucas (n + 2) = lucas (n + 1) + lucas n := by tauto
 
 lemma lucas_eq_aux : ∀ n : ℕ, lucas (n + 1) = Nat.fib (n + 2) + Nat.fib n ∧
     lucas (n + 2) = Nat.fib (n + 3) + Nat.fib (n + 1) := by
@@ -94,10 +92,10 @@ lemma sq_of_trace_det {R : Type*} [CommRing R] (X : Matrix (Fin 2) (Fin 2) R)
     (ht : X 0 0 + X 1 1 = 1) (hd : X 0 0 * X 1 1 - X 0 1 * X 1 0 = 1) : X * X = X - 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination (X 0 0) * ht - hd
-  · linear_combination (X 0 1) * ht
-  · linear_combination (X 1 0) * ht
-  · linear_combination (X 1 1) * ht - hd
+  · grind
+  · grind
+  · grind
+  · grind
 
 lemma fib6 (R : Type*) [CommRing R] (n : ℕ) (hn : 1 ≤ n) (hL : (luc (2 * n) : R) = 1) :
     (Nat.fib (6 * n) : R) = 0 := by
@@ -135,28 +133,16 @@ lemma fib_div (n k : ℕ) (hodd : Odd n) (hk : Nat.fib k ∣ lucas n ^ 2 + 1) :
   have hC := cassini n hodd
   have hrec : Nat.fib (n + 1) = Nat.fib n + Nat.fib (n - 1) := by
     have h : Nat.fib (n - 1 + 2) = Nat.fib (n - 1) + Nat.fib (n - 1 + 1) := Nat.fib_add_two
-    have e1 : n - 1 + 2 = n + 1 := by omega
-    have e2 : n - 1 + 1 = n := by omega
-    rw [e1, e2] at h
-    omega
+    grind
   have h2n : Nat.fib (2 * n) = Nat.fib n * lucas n := by
     rw [Nat.fib_two_mul, hL]
-    congr 1
-    omega
+    grind
   have hluc : luc (2 * n) = lucas n ^ 2 + 2 := by
     unfold luc
     have h1 := Nat.fib_two_mul_add_one n
     have h2 := Nat.fib_two_mul_add_one (n - 1)
-    have e1 : 2 * (n - 1) + 1 = 2 * n - 1 := by omega
-    have e2 : n - 1 + 1 = n := by omega
-    rw [e1, e2] at h2
-    rw [h1, h2, hL, hrec]
-    rw [hrec] at hC
-    nlinarith [hC]
-  have h5 : lucas n ^ 2 + 1 + 3 = 5 * Nat.fib n ^ 2 := by
-    rw [hL, hrec]
-    rw [hrec] at hC
-    nlinarith [hC]
+    grind
+  have h5 : lucas n ^ 2 + 1 + 3 = 5 * Nat.fib n ^ 2 := by grind
   generalize hN : lucas n ^ 2 + 1 = N at hk h5
   generalize hF : Nat.fib n = F at h5 h2n
   generalize hLl : lucas n = L at hN h2n hluc
@@ -190,8 +176,7 @@ lemma fib_div (n k : ℕ) (hodd : Odd n) (hk : Nat.fib k ∣ lucas n ^ 2 + 1) :
     · exact one_dvd 2
     · exact dvd_refl 2
     · exact absurd g3 (by decide)
-    · obtain ⟨t, ht⟩ := hodd
-      omega
+    · grind
   have g6 : Nat.fib k ∣ Nat.fib (6 * n) := by
     have hcast : (luc (2 * n) : ZMod N) = 1 := by
       rw [hluc]
@@ -202,9 +187,7 @@ lemma fib_div (n k : ℕ) (hodd : Odd n) (hk : Nat.fib k ∣ lucas n ^ 2 + 1) :
   have hNpos : 0 < N := by omega
   by_cases hk3 : k < 3
   · interval_cases k
-    · rw [Nat.fib_zero] at hk
-      have := Nat.eq_zero_of_zero_dvd hk
-      omega
+    · aesop
     · left; decide
     · left; decide
   · have hk6 : k ∣ 6 * n := by
@@ -217,9 +200,7 @@ lemma fib_div (n k : ℕ) (hodd : Odd n) (hk : Nat.fib k ∣ lucas n ^ 2 + 1) :
         have hlt : Nat.gcd k (6 * n) ≤ k - 1 := by omega
         have h1 : Nat.fib (Nat.gcd k (6 * n)) ≤ Nat.fib (k - 1) := Nat.fib_mono hlt
         have h2 : Nat.fib (k - 1) < Nat.fib (k - 1 + 1) := Nat.fib_lt_fib_succ (by omega)
-        have e : k - 1 + 1 = k := by omega
-        rw [e] at h2
-        omega
+        grind
       rw [← hjeq]; exact Nat.gcd_dvd_right _ _
     have hk6' : k ∣ 6 := by
       have e : 6 * n = 3 * (2 * n) := by ring
@@ -263,7 +244,7 @@ lemma count_one (n : ℕ) (hodd : Odd n) (hev : lucas n % 2 = 0) : a n = 1 := by
         have h2 : (lucas n ^ 2 + 1) % 2 = 1 := by
           have : (lucas n ^ 2 + 1) % 2 = ((lucas n % 2) ^ 2 + 1) % 2 := by
             simp [Nat.add_mod, Nat.pow_mod]
-          rw [this, hev]; norm_num
+          grind
         omega
     · rintro rfl
       exact ⟨one_dvd _, 1, by decide⟩
@@ -283,22 +264,16 @@ lemma count_two (n : ℕ) (hodd : Odd n) (hod : lucas n % 2 = 1) : a n = 2 := by
         have h2 : (lucas n ^ 2 + 1) % 2 = 0 := by
           have : (lucas n ^ 2 + 1) % 2 = ((lucas n % 2) ^ 2 + 1) % 2 := by
             simp [Nat.add_mod, Nat.pow_mod]
-          rw [this, hod]; norm_num
+          grind
         exact Nat.dvd_of_mod_eq_zero h2
   rw [hS, Set.ncard_pair (by norm_num)]
 
 theorem main' (n : ℕ) : a (6 * n + 3) = 1 ∧ a (6 * n + 1) = 2 ∧ a (6 * n + 5) = 2 := by
   have p1 := lucas_par (2 * n + 1)
   have p0 := lucas_par (2 * n)
-  have q3 : lucas (6 * n + 3) % 2 = 0 := by
-    have h := p1.1
-    rwa [show 3 * (2 * n + 1) = 6 * n + 3 by ring] at h
-  have q5 : lucas (6 * n + 5) % 2 = 1 := by
-    have h := p1.2.2
-    rwa [show 3 * (2 * n + 1) + 2 = 6 * n + 5 by ring] at h
-  have q1 : lucas (6 * n + 1) % 2 = 1 := by
-    have h := p0.2.1
-    rwa [show 3 * (2 * n) + 1 = 6 * n + 1 by ring] at h
+  have q3 : lucas (6 * n + 3) % 2 = 0 := by grind
+  have q5 : lucas (6 * n + 5) % 2 = 1 := by grind
+  have q1 : lucas (6 * n + 1) % 2 = 1 := by grind
   exact ⟨count_one _ ⟨3 * n + 1, by ring⟩ q3, count_two _ ⟨3 * n, by ring⟩ q1,
     count_two _ ⟨3 * n + 2, by ring⟩ q5⟩
 
