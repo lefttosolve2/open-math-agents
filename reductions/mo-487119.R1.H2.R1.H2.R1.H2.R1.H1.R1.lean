@@ -48,10 +48,10 @@ Engine (proved here, def-free, on the parent module's orbit):
   class (2, 3): MO487119SA.first_run / S_A, MO487119SB.S_B1 (Theorem S: 4p/3 < q < 2p),
   MO487119R1I.R1_I (2p < q < 8p/3: the witness is the phase after the hits p, q and 5p or 7p).
   MO487119IE.L8 (resonance 3q ~ 8p from above), L6g, MO487119IID.L7, MO487119IF.L9: with them the class
-  (2, 3) is proved for 4p/3 < q < 10p/3.
+  (2, 3) is proved for 4p/3 < q < 10p/3; MO487119IG.I_fr: q < 6p/5 (7q /= 8p + 5), by first_run.
   MO487119TS.T_star: 5 does not divide p - 1, 3q >= 11p + 9, q /= 6p + 1 (p, q = 1 mod 3) fails, from
   exists_invisible (q mod 2p /= 1 gives an invisible odd c in [3, p - 2]) and gap_run.
-  Open for (2, 3): q < 4p/3 and 10p/3 < q < (11p + 9)/3 (there gap_run applies whenever its gap exists).
+  Open for (2, 3): 6p/5 < q < 4p/3 and 10p/3 < q < (11p + 9)/3 (gap_run applies whenever its gap exists).
 Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
 -/
 
@@ -4044,6 +4044,36 @@ theorem L9 (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (h5 : ¬ 5
 
 end MO487119IF
 
+namespace MO487119IG
+open OMA.S_mo_487119
+
+/-- Class (2, 3), q < 6p/5, 7q ≠ 8p + 5: no q-multiple is visible below 8p + 10 (first_run). -/
+theorem I_fr (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (hpq : p < q) (h1 : 5 * q < 6 * p)
+    (hne : 7 * q ≠ 8 * p + 5) (hres : p % 5 = 2 ∧ q % 5 = 3) : finalB (p * q) ≠ p * q := by
+  obtain ⟨ha, hb5⟩ := hres
+  have hpo : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
+  have hqo : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by omega)
+  apply MO487119SA.first_run p q hp hq hpq (by omega) (by omega)
+  intro b hb hbp hv
+  by_contra hlt
+  rcases Nat.lt_or_ge b 9 with h9 | h9
+  · interval_cases b
+    · omega
+    · exact MO487119IF.inv p _ 0 (by omega) (by omega) (by omega) hv
+    · omega
+    · exact MO487119IF.inv p _ 1 (by omega) (by omega) (by omega) hv
+    · omega
+    · exact MO487119IF.inv p _ 2 (by omega) (by omega) (by omega) hv
+    · omega
+    · rcases Nat.lt_or_ge (7 * q) (8 * p) with h8 | h8
+      · exact MO487119IF.inv p _ 3 (by omega) (by omega) (by omega) hv
+      · omega
+    · omega
+  · have := Nat.mul_le_mul_right q h9
+    omega
+
+end MO487119IG
+
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
 open OMA.S_mo_487119
 open Classical
@@ -4067,7 +4097,7 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2*(2*(p*(r*(2*r - 1)) + r) + 1 + 6*p + q) < p*p) →
  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2*r ≤ p + 1 ∧ W^[J + r] 1 < p*q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r*(2*r - 1) ≤ c p J + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r*(2*r - 1) ≤ c q J + 1) ∨ (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ c q J + r*(2*r - 1) ≤ c p J))) →
  ¬ (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ W^[J0] 1 = p*q ∧ (∀ k, k + 2 < r → 2*(J0 + 1) + js k + r ≤ p*q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → W^[js k + i] 1 % r = (2*(js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2*(p*q) - 2*(J0 + 1)) →
- ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ 4*p < 3*q ∧ 3*q < 10*p) →
+ ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ (5*q < 6*p ∧ 7*q ≠ 8*p + 5 ∨ 4*p < 3*q ∧ 3*q < 10*p)) →
  ¬ (p % 5 = 3 ∧ q % 5 = 2) →
  ¬ (¬ 5 ∣ p - 1 ∧ ∃ b d, d ≤ p ∧ b*q + q + 11*p + 9 ≤ d*q ∧ ∀ c, c % 2 = 1 → b < c → c < d → p ≤ c*q % (2*p)) →
  ¬ (¬ 5 ∣ p - 1 ∧ 11*p + 9 ≤ 3*q ∧ q ≠ 6*p + 1) →
@@ -4107,8 +4137,14 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
   by_cases hP : (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J0] 1 = p * q ∧ (∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ p * q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → (fun d => d + 1 + Nat.gcd d (p * q))^[js k + i] 1 % r = (2 * (js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2 * (p * q) - 2 * (J0 + 1))
   · obtain ⟨r, J0, js, es, hr, hr2, hJ, hfit, hrun, hdist, hE'⟩ := hP
     exact MO487119NL.period_it (p * q) r J0 js es (Nat.mul_pos hp.pos hq.pos) hr hr2 hJ hfit hrun hdist hE'
-  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ 4 * p < 3 * q ∧ 3 * q < 10 * p)
-  · obtain ⟨ha, hb, h1, h10⟩ := hI
+  by_cases hI0 : (p % 5 = 2 ∧ q % 5 = 3 ∧ 5 * q < 6 * p ∧ 7 * q ≠ 8 * p + 5)
+  · exact MO487119IG.I_fr p q hp hq h13 hpq hI0.2.2.1 hI0.2.2.2 ⟨hI0.1, hI0.2.1⟩
+  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ (5 * q < 6 * p ∧ 7 * q ≠ 8 * p + 5 ∨ 4 * p < 3 * q ∧ 3 * q < 10 * p))
+  · obtain ⟨ha, hb, hor⟩ := hI
+    obtain ⟨h1, h10⟩ : 4 * p < 3 * q ∧ 3 * q < 10 * p := by
+      rcases hor with h | h
+      · exact absurd ⟨ha, hb, h⟩ hI0
+      · exact h
     have h28 : 28 ≤ p := by
       by_contra hlt
       have h22 : p = 22 := by omega
