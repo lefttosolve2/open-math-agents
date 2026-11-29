@@ -43,14 +43,6 @@ theorem cornerAngle_sum (T : Tri) :
       EuclideanGeometry.angle_comm (V := Plane) (T.pts 2) (T.pts 1) (T.pts 0),
       EuclideanGeometry.angle_comm (V := Plane) (T.pts 0) (T.pts 2) (T.pts 1)]
   linarith [key]
-def HasAngleSums {N : ℕ} (D : Dissection N) (angleAt : Plane → Fin N → ℝ) : Prop :=
-  (∀ v ∈ interior D.target.carrier, ∑ i, angleAt v i = 2 * Real.pi) ∧
-  (∀ v ∈ frontier D.target.carrier, v ∉ Set.range D.target.pts →
-    ∑ i, angleAt v i = Real.pi) ∧
-  (∀ k : Fin 3, ∑ i, angleAt (D.target.pts k) i
-    = cornerAngle (D.target.pts (k + 1)) (D.target.pts k) (D.target.pts (k + 2)))
-noncomputable def Tri.det (T : Tri) : ℝ :=
-  (T.pts 1 - T.pts 0) 0 * (T.pts 2 - T.pts 0) 1 - (T.pts 1 - T.pts 0) 1 * (T.pts 2 - T.pts 0) 0
 def cross (u v : Plane) : ℝ := u 0 * v 1 - u 1 * v 0
 @[simp] theorem cross_neg_left (u v : Plane) : cross (-u) v = - cross u v := by
   simp only [cross]; simp; ring
@@ -99,32 +91,12 @@ section
 namespace Erdos634.Geometry
 open MeasureTheory Set Metric InnerProductGeometry
 open scoped RealInnerProductSpace Pointwise
-theorem cross_swap (u v : Plane) : cross u v = - cross v u := by
-  simp only [cross]; ring
 noncomputable def rot90 (u : Plane) : Plane :=
   EuclideanSpace.single 0 (-(u 1)) + EuclideanSpace.single 1 (u 0)
 @[simp] theorem rot90_apply0 (u : Plane) : rot90 u 0 = -(u 1) := by
   simp [rot90]
 @[simp] theorem rot90_apply1 (u : Plane) : rot90 u 1 = u 0 := by
   simp [rot90]
-def vertexCone (u v : Plane) : Set Plane :=
-  {y | 0 ≤ cross u y * cross u v ∧ 0 ≤ cross y v * cross u v}
-theorem vertexCone_swap (u v : Plane) : vertexCone v u = vertexCone u v := by
-  ext y
-  simp only [vertexCone, Set.mem_setOf_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    constructor
-    · calc (0:ℝ) ≤ cross y u * cross v u := h2
-        _ = cross u y * cross u v := by rw [cross_swap y u, cross_swap v u]; ring
-    · calc (0:ℝ) ≤ cross v y * cross v u := h1
-        _ = cross y v * cross u v := by rw [cross_swap v y, cross_swap v u]; ring
-  · rintro ⟨h1, h2⟩
-    constructor
-    · calc (0:ℝ) ≤ cross y v * cross u v := h2
-        _ = cross v y * cross v u := by rw [cross_swap v y, cross_swap v u]; ring
-    · calc (0:ℝ) ≤ cross u y * cross u v := h1
-        _ = cross y u * cross v u := by rw [cross_swap y u, cross_swap v u]; ring
 end Erdos634.Geometry
 end
 
@@ -501,7 +473,6 @@ theorem exists_primitive_na (D : CongruentDissection N) (h : CommAngles D.model)
 end Erdos634.Draft.LaczFormal
 end
 
-
 /-! ## Bridge: cut data (Mathlib triangles) to a Bonfioli congruent dissection -/
 
 namespace OMA.E634S
@@ -578,26 +549,9 @@ theorem model_angleAt {p : ℕ} (T : Tr) (Ts : Fin p → Tr)
 
 end OMA.E634S
 
-
 namespace OMA.E634H
 
-theorem comp_vec {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h0 : f (σ 0) = x)
-    (h1 : f (σ 1) = y) (h2 : f (σ 2) = z) : f ∘ σ = ![x, y, z] := by
-  funext k; fin_cases k <;> simp [h0, h1, h2]
-
-theorem vec_comp {f : Fin 3 → ℝ} {σ : Equiv.Perm (Fin 3)} {x y z : ℝ} (h : f ∘ σ = ![x, y, z]) :
-    f (σ 0) = x ∧ f (σ 1) = y ∧ f (σ 2) = z :=
-  ⟨by simpa using congrFun h 0, by simpa using congrFun h 1, by simpa using congrFun h 2⟩
-
-theorem eq_vec {f : Fin 3 → ℝ} {x y z : ℝ} (h0 : f 0 = x) (h1 : f 1 = y) (h2 : f 2 = z) :
-    f = ![x, y, z] := by
-  funext k; fin_cases k <;> simp [h0, h1, h2]
-
-theorem vec_eq {f : Fin 3 → ℝ} {x y z : ℝ} (h : f = ![x, y, z]) : f 0 = x ∧ f 1 = y ∧ f 2 = z :=
-  ⟨by simp [h], by simp [h], by simp [h]⟩
-
 end OMA.E634H
-
 
 /-- The angles of a tile whose angles are rational multiples of pi are a k * pi / n, primitive. -/
 theorem OMA.solution : OMA.R_erdos_634_R1_H2_R1_H2_R1.H1 := by
