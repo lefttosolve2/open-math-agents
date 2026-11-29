@@ -69,21 +69,15 @@ private def longMoves : List Entry :=
   [((2,3),8), ((2,4),30), ((2,5),18), ((2,6),28), ((2,7),10), ((2,8),14), ((2,9),2), ((2,10),2), ((3,3),38), ((3,4),122), ((3,5),154), ((3,6),106), ((3,7),92), ((3,8),34), ((3,9),20), ((4,4),122), ((4,5),200), ((4,6),200), ((4,7),94), ((4,8),82), ((4,9),26), ((4,10),12), ((5,5),121), ((5,6),112), ((5,7),132), ((5,8),34), ((5,9),40), ((6,6),71), ((6,7),34), ((6,8),60), ((6,9),10), ((6,10),12), ((7,7),29), ((7,8),8), ((7,9),20), ((8,8),9), ((8,9),2), ((8,10),4), ((9,9),4), ((10,10),1)]
 
 set_option maxRecDepth 30000 in
-private theorem cert0 : tally (shapes 4 (-1,-1) [(-1,-1),0]) = shortMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert1 : tally (shapes 4 (-1,1) [(-1,1),0]) = shortMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert2 : tally (shapes 4 (1,-1) [(1,-1),0]) = shortMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert3 : tally (shapes 4 (1,1) [(1,1),0]) = shortMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert4 : tally (shapes 4 (-2,-2) [(-2,-2),0]) = longMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert5 : tally (shapes 4 (-2,2) [(-2,2),0]) = longMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert6 : tally (shapes 4 (2,-2) [(2,-2),0]) = longMoves := by decide +kernel
-set_option maxRecDepth 30000 in
-private theorem cert7 : tally (shapes 4 (2,2) [(2,2),0]) = longMoves := by decide +kernel
+private theorem certs :
+    tally (shapes 4 (-1,-1) [(-1,-1),0]) = shortMoves ∧
+    tally (shapes 4 (-1,1) [(-1,1),0]) = shortMoves ∧
+    tally (shapes 4 (1,-1) [(1,-1),0]) = shortMoves ∧
+    tally (shapes 4 (1,1) [(1,1),0]) = shortMoves ∧
+    tally (shapes 4 (-2,-2) [(-2,-2),0]) = longMoves ∧
+    tally (shapes 4 (-2,2) [(-2,2),0]) = longMoves ∧
+    tally (shapes 4 (2,-2) [(2,-2),0]) = longMoves ∧
+    tally (shapes 4 (2,2) [(2,2),0]) = longMoves := by decide +kernel
 
 
 private theorem first_layer (f : Point → List Point → List Span) :
@@ -111,16 +105,17 @@ private theorem split_shapes : shapes 5 0 [0] =
 
 private theorem count (n : ℕ) :
     term n = 4*(value (placements n) shortMoves + value (placements n) longMoves) := by
+  obtain ⟨c0,c1,c2,c3,c4,c5,c6,c7⟩ := certs
   rw [term,split_shapes]
   simp only [List.map_append,List.sum_append,List.map_nil,List.sum_nil,add_zero]
-  rw [tally_value _ (shapes 4 (-1,-1) [(-1,-1),0]),cert0]
-  rw [tally_value _ (shapes 4 (-1,1) [(-1,1),0]),cert1]
-  rw [tally_value _ (shapes 4 (1,-1) [(1,-1),0]),cert2]
-  rw [tally_value _ (shapes 4 (1,1) [(1,1),0]),cert3]
-  rw [tally_value _ (shapes 4 (-2,-2) [(-2,-2),0]),cert4]
-  rw [tally_value _ (shapes 4 (-2,2) [(-2,2),0]),cert5]
-  rw [tally_value _ (shapes 4 (2,-2) [(2,-2),0]),cert6]
-  rw [tally_value _ (shapes 4 (2,2) [(2,2),0]),cert7]
+  rw [tally_value _ (shapes 4 (-1,-1) [(-1,-1),0]),c0]
+  rw [tally_value _ (shapes 4 (-1,1) [(-1,1),0]),c1]
+  rw [tally_value _ (shapes 4 (1,-1) [(1,-1),0]),c2]
+  rw [tally_value _ (shapes 4 (1,1) [(1,1),0]),c3]
+  rw [tally_value _ (shapes 4 (-2,-2) [(-2,-2),0]),c4]
+  rw [tally_value _ (shapes 4 (-2,2) [(-2,2),0]),c5]
+  rw [tally_value _ (shapes 4 (2,-2) [(2,-2),0]),c6]
+  rw [tally_value _ (shapes 4 (2,2) [(2,2),0]),c7]
   ring
 
 private theorem quadratic (n : ℕ) (hn : 10 ≤ n) :
