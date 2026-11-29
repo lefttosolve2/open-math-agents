@@ -1,43 +1,43 @@
 import FormalConjectures.Arxiv.«2208.14736».ZariskiCancellation
 
-/-!
-# Two-dimensional Zariski cancellation over an arbitrary field
 
-For every field `k` (any characteristic, possibly finite or imperfect) and every finitely
-generated `k`-algebra `B` with `k[x, y][X] ≃ₐ[k] B[X]` we prove `k[x, y] ≃ₐ[k] B`. This is the
-statement `Arxiv.«2208.14736».zariski_cancellation_problem.variants.dim_two`.
 
-## Outline
 
-* **Rulings give planes** (`plane_of_ruling`). For any nontrivial exponential map (a
-  `G_a`-action) on the coefficient algebra, the file constructs a local slice in every
-  characteristic and identifies its fixed ring with a polynomial ring in one variable. If,
-  in the quotient by each prime of the fixed ring, every element algebraic over the residue
-  field is a scalar (`HasRuling`), then `B` is a polynomial ring in one variable over the
-  fixed ring.
-* **Homogenization** (`ExpMap.exists_homogenization`). Some coordinate translation of the
-  cylinder `B[X] ≃ k[x, y, z]` has an invariant of positive cylinder degree. Give the cylinder
-  variable weight `Q` and the parameter of the action weight `-P`, where `P / Q` is the largest
-  slope of the action on a finite generating set. The part of top weight is again a nontrivial
-  exponential map. It fixes the leading term of every old invariant, hence the cylinder
-  variable, and its coefficients on constants are monomials in the cylinder variable.
-  Restricting to the fiber `X = 1` then gives a nontrivial exponential map on `B` over every
-  field, including the finite ones (`exists_action`).
-* **Fibers** (`prime_linear_of_action`, `fiber_condition_of_prime_linear`). Let `S ≃ k[t]` be
-  the fixed ring and `K` an algebraic closure of `k`. By flatness the fixed ring of the base
-  change is `K ⊗ S = K[t]`, and it is factorially closed in the factorial domain `K ⊗ B`.
-  So `t - α` is prime in `K ⊗ B` for every `α : K`. For a prime `p` of `S` with residue field
-  `L` and a root `α` of `p` in `K`, this says that `K ⊗[L] (B ⧸ p) = (K ⊗ B) ⧸ (t - α)` is a
-  domain: every fiber is geometrically integral over its residue field, also when the residue
-  field is inseparable over `k`. An `L`-linear retraction of `K` onto `L` descends scalars,
-  which is the fiber condition of `HasRuling` for every nontrivial exponential map.
 
-`cylinderHasRuling` combines the last two parts and `cancellation_of_ruling` concludes.
 
-The homogenization follows Derksen–Hadas–Makar-Limanov and Crachiola–Makar-Limanov. The
-theorem over arbitrary fields is due to Bhatwadekar–Gupta (2015),
-https://doi.org/10.1142/S0219498815400071; see also Gupta, §2, https://arxiv.org/pdf/2208.14736.
--/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 open Polynomial
 open scoped TensorProduct
@@ -74,18 +74,18 @@ theorem geometricallyIntegral (e : (Plane k)[X] ≃ₐ[k] B[X])
     (K : Type w) [Field K] [Algebra k K] : IsDomain (K ⊗[k] B) :=
   isDomain (baseChange K e)
 
-/-- In the affine three-space model all units are nonzero scalars. -/
-theorem isUnit_iff_scalar (e : (Plane k)[X] ≃ₐ[k] B[X]) (b : B) :
-    IsUnit b ↔ ∃ c : k, c ≠ 0 ∧ algebraMap k B c = b := by
-  constructor
-  · intro hb
-    let f := (threeVariables e).symm
-    obtain ⟨c, hc, hfc⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.mp
-      ((hb.map (C : B →+* B[X])).map f.toRingHom)
-    refine ⟨c, hc.ne_zero, C_injective (f.injective ?_)⟩
-    exact (f.commutes c).trans hfc.symm
-  · rintro ⟨c, hc, rfl⟩
-    exact (isUnit_iff_ne_zero.mpr hc).map (algebraMap k B)
+
+
+
+
+
+
+
+
+
+
+
+
 
 private theorem irreducible_constant {R : Type*} [CommRing R] [IsDomain R] {r : R}
     (hr : Irreducible r) : Irreducible (C r) := by
@@ -115,29 +115,29 @@ theorem geometricallyFactorial [Algebra.FiniteType k B] (e : (Plane k)[X] ≃ₐ
     (K : Type w) [Field K] [Algebra k K] : UniqueFactorizationMonoid (K ⊗[k] B) :=
   factorial (baseChange K e)
 
-theorem krullDim [Algebra.FiniteType k B] (e : (Plane k)[X] ≃ₐ[k] B[X]) :
-    ringKrullDim B = 2 := by
-  let := Algebra.FiniteType.isNoetherianRing k B
-  have hdim := ringKrullDim_eq_of_ringEquiv (threeVariables e).toRingEquiv
-  rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-    Polynomial.ringKrullDim_of_isNoetherianRing] at hdim
-  apply ENat.WithBot.add_one_cancel.mp
-  convert hdim.symm using 1
-  norm_num
 
-/-- The lift of a square-zero extension for the polynomial algebra restricts
-along the constant inclusion and zero evaluation to give a lift for `B`. -/
-theorem smooth [Algebra.FiniteType k B] (e : (Plane k)[X] ≃ₐ[k] B[X]) :
-    Algebra.Smooth k B := by
-  let : Algebra.FormallySmooth k B[X] := Algebra.FormallySmooth.of_equiv (threeVariables e)
-  refine ⟨Algebra.FormallySmooth.of_comp_surjective ?_,
-    Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
-  intro D _ _ I hI f
-  let ev := (Polynomial.aeval (R := B) (0 : B)).restrictScalars k
-  obtain ⟨g, hg⟩ := Algebra.FormallySmooth.comp_surjective k B[X] I hI (f.comp ev)
-  refine ⟨g.comp (Polynomial.CAlgHom : B →ₐ[k] B[X]), ?_⟩
-  ext b
-  simpa [ev] using DFunLike.congr_fun hg (C b)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /-- A cylinder isomorphism forces the coordinate algebra to have transcendence degree two. -/
 theorem trdeg (e : (Plane k)[X] ≃ₐ[k] B[X]) : Algebra.trdeg k B = 2 := by
@@ -150,14 +150,14 @@ theorem trdeg (e : (Plane k)[X] ≃ₐ[k] B[X]) : Algebra.trdeg k B = 2 := by
     Algebra.trdeg k B + 1 = Algebra.trdeg k B[X] := by simpa using (trdeg_add_eq k B (A := B[X]))
     _ = 2 + 1 := by simpa only [show (2 + 1 : Cardinal.{v}) = 3 by norm_num] using h₃
 
-/-- The same dimension computation for the rational function field. -/
-theorem fractionRing_trdeg [IsDomain B] (e : (Plane k)[X] ≃ₐ[k] B[X]) :
-    Algebra.trdeg k (FractionRing B) = 2 := by
-  let := IsLocalization.isAlgebraic (FractionRing B) (nonZeroDivisors B)
-  rw [← trdeg_add_eq k B, trdeg_eq_zero (R := B) (A := FractionRing B), add_zero, trdeg e]
 
-/-- Finding any two algebra generators suffices: the stable isomorphism forces
-algebraic independence of those generators. -/
+
+
+
+
+
+
+
 noncomputable def equivOfGenerators (e : (Plane k)[X] ≃ₐ[k] B[X])
     (x : Fin 2 → B) (hx : Algebra.adjoin k (Set.range x) = ⊤) : Plane k ≃ₐ[k] B := by
   let := isDomain e
@@ -170,14 +170,14 @@ noncomputable def equivOfGenerators (e : (Plane k)[X] ≃ₐ[k] B[X])
     ⟨algebraicIndependent_iff_injective_aeval.mp htb.1, ?_⟩
   rwa [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_aeval]
 
-/-- The easy cancellation case: the extra variable is still affine-linear with
-unit slope in the cylinder presentation. Evaluation at its root recovers `B`. -/
-noncomputable def equivOfLinearCoordinate (e : (Plane k)[X] ≃ₐ[k] B[X])
-    (u : Bˣ) (b : B) (hX : e X = C (u : B) * (X - C b)) : Plane k ≃ₐ[k] B := by
-  let left := (Polynomial.quotientSpanXSubCAlgEquiv (0 : Plane k)).restrictScalars k
-  let right := (Polynomial.quotientSpanXSubCAlgEquiv b).restrictScalars k
-  refine left.symm.trans ((Ideal.quotientEquivAlg _ _ e ?_).trans right)
-  simp [Ideal.map_span, hX, Ideal.span_singleton_mul_left_unit (u.isUnit.map C)]
+
+
+
+
+
+
+
+
 
 end OMA.ZariskiDimTwo
 
@@ -186,9 +186,9 @@ namespace OMA.ZariskiDimTwo
 universe u v w
 variable {k : Type u} [Field k]
 
-/-- Every nonconstant multivariate polynomial stays nonconstant on some polynomial
-curve over its ground field. Multiples of `X` in `k[X]` provide infinitely many
-choices with zero constant term, including when `k` is finite. -/
+
+
+
 theorem exists_nonconstant_specialization {ι : Type*} {p : MvPolynomial ι k}
     (hp : p ∉ Set.range MvPolynomial.C) :
     ∃ x : ι → k[X], 0 < (MvPolynomial.aeval x p).natDegree := by
@@ -700,61 +700,61 @@ private theorem scalar_of_algClosed_algebraic {F D : Type*} [Field F] [IsAlgClos
     ← map_neg] at he
   exact ⟨_, he.symm⟩
 
-/-- An element algebraic over the ground field in a geometrically integral
-algebra is a scalar, even if the ground field is imperfect. -/
-theorem scalar_of_geometrically_integral {F D : Type*} [Field F] [CommRing D] [Algebra F D]
-    [IsDomain (AlgebraicClosure F ⊗[F] D)] {a : D} (h : IsAlgebraic F a) :
-    ∃ c : F, algebraMap F D c = a := by
-  let L := AlgebraicClosure F
-  let T := L ⊗[F] D
-  let j : D →ₐ[F] T := Algebra.TensorProduct.includeRight
-  have hint : IsIntegral L (j a) := ((h.algHom j).tower_top L).isIntegral
-  obtain ⟨c, he⟩ := scalar_of_algClosed_algebraic hint.isAlgebraic
-  obtain ⟨ℓ, hℓ⟩ := Module.Projective.exists_dual_eq_one F (one_ne_zero : (1 : L) ≠ 0)
-  have hTensor : (1 : L) ⊗ₜ[F] a = c ⊗ₜ[F] (1 : D) := he.symm
-  refine ⟨ℓ c, ?_⟩
-  have hscalar := congrArg (fun t ↦ TensorProduct.lid F D ((ℓ.rTensor D) t)) hTensor
-  simpa [hℓ, Algebra.algebraMap_eq_smul_one] using hscalar.symm
 
-private theorem fiber_condition_of_relatively_closed
-    {R A F D : Type*} [CommRing R] [CommRing A] [Algebra R A]
-    [Field F] [CommRing D] [Algebra F D]
-    (hscalar : ∀ {a : D}, IsAlgebraic F a → ∃ c : F, algebraMap F D c = a)
-    (p : R) (g : R →+* F) (f : A →+* D) (hg : Function.Surjective g)
-    (hcomm : f.comp (algebraMap R A) = (algebraMap F D).comp g)
-    (hg₀ : ∀ r : R, g r = 0 ↔ p ∣ r)
-    (hf₀ : ∀ a : A, f a = 0 ↔ algebraMap R A p ∣ a)
-    (z : A) (P : R[X]) (hz : algebraMap R A p ∣ Polynomial.aeval z P) :
-    C p ∣ P ∨ ∃ r : R, algebraMap R A p ∣ z - algebraMap R A r := by
-  by_cases hP : P.map g = 0
-  · left
-    exact (Polynomial.C_dvd_iff_dvd_coeff _ _).mpr fun i ↦
-      (hg₀ _).mp (by simpa using congrArg (fun q : F[X] ↦ q.coeff i) hP)
-  · right
-    have halg : IsAlgebraic F (f z) := by
-      refine ⟨P.map g, hP, ?_⟩
-      rw [Polynomial.aeval_def, Polynomial.eval₂_map, ← hcomm, ← Polynomial.hom_eval₂]
-      exact (hf₀ _).mpr hz
-    obtain ⟨c, hc⟩ := hscalar halg
-    obtain ⟨r, rfl⟩ := hg c
-    refine ⟨r, (hf₀ _).mp ?_⟩
-    rw [map_sub, sub_eq_zero, ← hc]
-    exact (DFunLike.congr_fun hcomm r).symm
 
-/-- Suppose the residue field and the fiber are obtained via compatible maps
-whose kernels are the principal ideals cut out by `p`. A geometric domain fiber
-supplies precisely the scalar-residue alternative used in local-slice improvement. -/
-theorem fiber_condition_of_geometrically_integral
-    {R A F D : Type*} [CommRing R] [CommRing A] [Algebra R A]
-    [Field F] [CommRing D] [Algebra F D] [IsDomain (AlgebraicClosure F ⊗[F] D)]
-    (p : R) (g : R →+* F) (f : A →+* D) (hg : Function.Surjective g)
-    (hcomm : f.comp (algebraMap R A) = (algebraMap F D).comp g)
-    (hg₀ : ∀ r : R, g r = 0 ↔ p ∣ r)
-    (hf₀ : ∀ a : A, f a = 0 ↔ algebraMap R A p ∣ a)
-    (z : A) (P : R[X]) (hz : algebraMap R A p ∣ Polynomial.aeval z P) :
-    C p ∣ P ∨ ∃ r : R, algebraMap R A p ∣ z - algebraMap R A r :=
-  fiber_condition_of_relatively_closed (fun h ↦ scalar_of_geometrically_integral h)
-    p g f hg hcomm hg₀ hf₀ z P hz
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 section FixedRing
 
@@ -890,9 +890,9 @@ noncomputable def equivOfRulingGenerator {B : Type v} [CommRing B] [Algebra k B]
   rw [Algebra.adjoin_range_eq_range_aeval, ← MvPolynomial.aeval_unique, AlgHom.range_eq_top]
   exact hsurj.comp coord.surjective
 
-/- The coefficient identities and the positive-characteristic binomial argument are
-adapted from the Open Math Agents dimension-three positive-characteristic proof.
-Here the local slice works uniformly, with the degree-one argument in characteristic zero. -/
+
+
+
 noncomputable section
 
 /-- An exponential map (`G_a`-action) on a `K`-algebra `D`. -/
@@ -1467,48 +1467,48 @@ theorem ExpMap.isNontrivial_compAlgEquiv {A B : Type*} [CommRing A] [CommRing B]
 
 /-- A nontrivial action fixing the cylinder variable restricts to a nontrivial
 action on some scalar fiber when the field is infinite. -/
-theorem action_of_fixed_cylinder_variable [Infinite k]
-    {B : Type v} [CommRing B] [Algebra k B] [IsDomain B]
-    (φ : ExpMap k B[X]) (hφ : φ.IsNontrivial) (hX : X ∈ φ.invSubalg) :
-    ∃ ψ : ExpMap k B, ψ.IsNontrivial := by
-  classical
-  have hmoved : ∃ b : B, φ (C b) ≠ C (C b) := by
-    by_contra! h
-    have hid : φ.toAlgHom = Polynomial.CAlgHom :=
-      Polynomial.algHom_ext' (AlgHom.ext h) hX
-    obtain ⟨p, hp⟩ := hφ
-    exact hp (DFunLike.congr_fun hid p)
-  obtain ⟨b, hb⟩ := hmoved
-  let diff := φ (C b) - C (C b)
-  have hd : diff ≠ 0 := sub_ne_zero.mpr hb
-  obtain ⟨i, hi⟩ : ∃ i, diff.coeff i ≠ 0 := by
-    by_contra! h
-    exact hd (Polynomial.ext (by simpa using h))
-  have hev : ∃ c : k, (diff.coeff i).eval (algebraMap k B c) ≠ 0 := by
-    by_contra! h
-    apply hi
-    apply Polynomial.eq_zero_of_infinite_isRoot
-    apply (Set.infinite_range_of_injective (RingHom.injective (algebraMap k B))).mono
-    rintro _ ⟨c, rfl⟩
-    exact h c
-  obtain ⟨c, hc⟩ := hev
-  let r := algebraMap k B c
-  let q : B[X] := X - C r
-  have hq : q ∈ φ.invSubalg :=
-    φ.invSubalg.sub_mem hX (φ.invSubalg.algebraMap_mem c)
-  let I := Ideal.span {q}
-  let mk := Ideal.Quotient.mk I
-  let ψ := φ.quotient q hq
-  have hψ : ψ.IsNontrivial := by
-    refine ⟨mk (C b), fun he ↦ hc ?_⟩
-    change (φ (C b)).map mk = C (mk (C b)) at he
-    have hmap : diff.map mk = 0 := by simpa [diff] using sub_eq_zero.mpr he
-    have hcoeff : mk (diff.coeff i) = 0 := by
-      simpa using congrArg (fun P ↦ Polynomial.coeff P i) hmap
-    have hdiv := Ideal.mem_span_singleton.mp ((Ideal.Quotient.eq_zero_iff_mem).mp hcoeff)
-    exact Polynomial.dvd_iff_isRoot.mp hdiv
-  let e := (Polynomial.quotientSpanXSubCAlgEquiv r).restrictScalars k
-  exact ⟨ψ.compAlgEquiv e, ExpMap.isNontrivial_compAlgEquiv hψ e⟩
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 theorem ExpMap.exists_genericGenerator {B : Type v} [CommRing B] [Algebra k B] [IsDomain B]
     (ψ : ExpMap k B) (hψ : ψ.IsNontrivial) :
@@ -1586,66 +1586,66 @@ theorem plane_of_ruling {B : Type v} [CommRing B] [Algebra k B] [Algebra.FiniteT
 /-- Over an algebraically closed field, nontriviality of the action alone supplies
 the fiber condition. The quotient by a prime of the fixed ring remains a domain
 and the residue field of the fixed ring is the ground field. -/
-theorem plane_of_action_of_isAlgClosed [IsAlgClosed k]
-    {B : Type v} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
-    (e : (Plane k)[X] ≃ₐ[k] B[X]) (ψ : ExpMap k B) (hψ : ψ.IsNontrivial) :
-    Nonempty (Plane k ≃ₐ[k] B) := by
-  let := isDomain e
-  have : UniqueFactorizationMonoid B := factorial e
-  let S := ψ.invSubalg
-  obtain ⟨u⟩ := ψ.fixedRing_isPolynomial_of_nontrivial e hψ
-  have hS := fixedRing_factoriallyClosed ψ.toAlgHom ψ.eval_zero
-  apply plane_of_ruling e
-  refine ⟨ψ, hψ, fun p hp z P hz ↦ ?_⟩
-  have hq : Irreducible (u.symm p) := (MulEquiv.irreducible_iff u.symm).mpr hp.irreducible
-  obtain ⟨a, ha⟩ := IsAlgClosed.exists_root _ (Polynomial.degree_pos_of_irreducible hq).ne'
-  have assoc := (Polynomial.irreducible_X_sub_C a).associated_of_dvd hq
-    (Polynomial.dvd_iff_isRoot.mpr ha)
-  let g : S →ₐ[k] k := (Polynomial.aeval a).comp u.symm.toAlgHom
-  have hg₀ (r : S) : g r = 0 ↔ p ∣ r := by
-    change (u.symm r).IsRoot a ↔ _
-    rw [← Polynomial.dvd_iff_isRoot, assoc.dvd_iff_dvd_left]
-    exact ⟨fun h ↦ by simpa using map_dvd u h, map_dvd u.symm⟩
-  let J := Ideal.span {(p : B)}
-  have : J.IsPrime := Ideal.isPrime_span_singleton_of_prime
-    (hS.irreducible_val hp.irreducible).prime
-  let f := Ideal.Quotient.mkₐ k J
-  have hf₀ (b : B) : f b = 0 ↔ (p : B) ∣ b := by
-    change Ideal.Quotient.mk J b = 0 ↔ _
-    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
-  have hcomm : f.toRingHom.comp (algebraMap S B) = (algebraMap k (B ⧸ J)).comp g.toRingHom := by
-    ext r
-    have hdvd : p ∣ r - algebraMap k S (g r) := (hg₀ _).mp (by simp)
-    have h0 := (hf₀ ((r : B) - algebraMap k B (g r))).mpr (map_dvd S.val hdvd)
-    exact sub_eq_zero.mp (by simpa using h0)
-  exact fiber_condition_of_relatively_closed (fun h ↦ scalar_of_algClosed_algebraic h)
-    p g.toRingHom f.toRingHom (fun c ↦ ⟨algebraMap k S c, g.commutes c⟩)
-    hcomm hg₀ hf₀ z P hz
 
-/-- For the algebraically closed case, it is enough to homogenize a single
-cylinder action while preserving the leading term of its chosen invariant.
-Factorial closure then fixes `X`, so a scalar fiber has a nontrivial action. -/
-theorem plane_of_homogenization_of_isAlgClosed [IsAlgClosed k]
-    {B : Type v} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
-    (e : (Plane k)[X] ≃ₐ[k] B[X])
-    (homogenize : ∀ φ : ExpMap k B[X], φ.IsNontrivial → ∀ f ∈ φ.invSubalg, 0 < f.natDegree →
-      ∃ ψ : ExpMap k B[X], ψ.IsNontrivial ∧ C f.leadingCoeff * X ^ f.natDegree ∈ ψ.invSubalg) :
-    Nonempty (Plane k ≃ₐ[k] B) := by
-  let := isDomain e
-  obtain ⟨φ, hφ, f, hf, hdeg⟩ := cylinder_action_with_nonconstant_invariant e
-  obtain ⟨ψ, hψ, hlead⟩ := homogenize φ hφ f hf hdeg
-  have hfac := fixedRing_factoriallyClosed ψ.toAlgHom ψ.eval_zero
-  have hfn : f ≠ 0 := by intro h; simp [h] at hdeg
-  have hcn : C f.leadingCoeff ≠ 0 := by simpa using Polynomial.leadingCoeff_ne_zero.mpr hfn
-  have hpow := (hfac _ _ (mul_ne_zero hcn (pow_ne_zero _ X_ne_zero)) hlead).2
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hdeg.ne'
-  rw [hm, pow_succ] at hpow
-  have hX := (hfac _ _ (mul_ne_zero (pow_ne_zero m X_ne_zero) X_ne_zero) hpow).2
-  obtain ⟨τ, hτ⟩ := action_of_fixed_cylinder_variable ψ hψ hX
-  exact plane_of_action_of_isAlgClosed e τ hτ
 
-/-- The assertion for the cylinder, with independent universes for the field
-and the affine algebra. It is proved as `cylinderHasRuling` below. -/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 def CylinderHasRuling : Prop :=
   ∀ {k : Type u} [Field k] {B : Type v} [CommRing B] [Algebra k B] [Algebra.FiniteType k B],
     ((Plane k)[X] ≃ₐ[k] B[X]) → HasRuling k B
@@ -1656,12 +1656,12 @@ theorem cancellation_of_ruling (h : CylinderHasRuling.{u,v}) :
   intro k _ B _ _ _ ⟨e⟩
   exact plane_of_ruling e (h e)
 
-/-- Only the conclusion of this conditional bridge is the FC100 target. -/
+
 example (h : CylinderHasRuling.{u,v}) :
     type_of% @Arxiv.«2208.14736».zariski_cancellation_problem.variants.dim_two.{u,v} :=
   @cancellation_of_ruling.{u,v} h
 
-/- ### Weighted parts of one- and two-variable polynomials -/
+
 
 noncomputable section Weighted
 
@@ -2018,7 +2018,7 @@ lemma coassoc_of_coeff_coeff {K D : Type*} [CommRing K] [CommRing D] [Algebra K 
       have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
       rw [if_neg]; rintro ⟨rfl, hsub⟩; exact hnir (by omega)
 
-/- ### Homogenization of an exponential map on a cylinder with respect to the cylinder degree -/
+
 
 noncomputable section Homogenize
 
@@ -2101,11 +2101,11 @@ lemma homogHom_monomial (hB : ∀ b : B, WLe Q P 0 (φ (C b))) (hX : WLe Q P Q (
   rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, map_mul, map_pow, homogHom_C, homogHom_X,
     ← (wle_X_pow hX n).2, ← wtop_mul Q P (hB b) (wle_X_pow hX n).1, zero_add]
 
-lemma wle_of_wbound (hB : ∀ b : B, WLe Q P 0 (φ (C b))) (hX : WLe Q P Q (φ X))
-    {μ : ℤ} {g : B[X]} (hg : WBound Q μ g) : WLe Q P μ (φ g) := by
-  rw [g.as_sum_support, map_sum]
-  refine WLe.sum Q P _ _ fun n hn => ?_
-  exact (wle_monomial hB hX n _).mono (hg n (mem_support_iff.mp hn))
+
+
+
+
+
 
 /-- Taking the top weighted part commutes with the action. -/
 lemma wtop_eq_homogHom (hB : ∀ b : B, WLe Q P 0 (φ (C b))) (hX : WLe Q P Q (φ X))
@@ -2366,7 +2366,7 @@ theorem exists_action [Algebra.FiniteType k B] (e : (Plane k)[X] ≃ₐ[k] B[X])
 
 end Weights
 
-/- ### Base change of the fixed ring and the fibers of the quotient map -/
+
 
 noncomputable section BaseChange
 
@@ -2621,7 +2621,7 @@ theorem fiber_condition_of_prime_linear [IsDomain B]
 
 end FiberCondition
 
-/- ### The cancellation theorem -/
+
 
 /-- Every nontrivial exponential map on the coefficient algebra of a cylinder over the plane
 is a ruling: the fiber condition holds over every field, perfect or not. -/
