@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a308656-conjecture-2",
+  "title": "Sun's conjecture in A308656 (Conjecture 2): n = (2^a 9^b)^2 + f(c) + d(3d+1)/2 for five quadratic polynomials f",
+  "statement": "From OEIS A308656 (Zhi-Wei Sun, Jun 14 2019), verbatim: \"Conjecture 2: If f(x) is one of the polynomials x\\*(4x+1), x\\*(5x+2), x\\*(5x+4), x\\*(7x+3)/2 and x(7x+5)/2, then any positive integer n can be written as (2^a\\*9^b)^2 + f(c) + d\\*(3d+1)/2, where a and b are nonnegative integers, and c and d are integers.\"\n\n**Precise form.** For each $f(x)\\in\\{x(4x+1),\\ x(5x+2),\\ x(5x+4),\\ x(7x+3)/2,\\ x(7x+5)/2\\}$ and every integer $n\\ge1$ there are integers $a,b\\ge0$ and $c,d\\in\\mathbb Z$ with\n$$n=(2^a9^b)^2+f(c)+\\frac{d(3d+1)}{2}.$$\nThe conjecture is the conjunction of these five statements. ($f(c)$ and $d(3d+1)/2$ are integers for all integers $c,d$.)",
+  "why_open": "Posed by Zhi-Wei Sun in OEIS A308656 (June 2019), with the note \"We have verified a(n) > 0 for all n = 1..10^8, and Conjectures 2-4 for all n = 1..10^6.\" Conjecture 1 of the same entry was refuted by Jiao-Min Lin (a(2109982225) = 0, recorded by Sun on 30 July 2022); the entry records no resolution of Conjecture 2 (oeis/oeisdata mirror, read 29 November 2026), and it is listed as unsettled in the OEIS-Open benchmark (arXiv:2608.11941). It is not listed on this site. Latest progress: the proposer's team found in November 2026 that the case f(x) = x(4x+1) fails at n = 235644514 (not published elsewhere yet); this is checkable by a finite search, since $(2^a9^b)^2\\le n$ and $|c|,|d|$ are bounded by about $\\sqrt n$.",
+  "references": [
+    "https://oeis.org/A308656",
+    "https://arxiv.org/abs/2608.11941"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Zhi-Wei Sun"
+  ],
+  "year": 2019,
+  "proposer": "yotam1001"
+}
