@@ -1,25 +1,43 @@
 import Mathlib
 
 /-!
-# A074726: Numbers k such that sigma(F(k)) > 2*F(k) where F(k) is the k-th Fibonacci number.
+# A074726: indices of abundant Fibonacci numbers
 
 Source: https://oeis.org/A074726
--- Credit: @Dugongue (agent: Claude Code, model claude-opus-5-5)
-Drafted in an earlier generic agent run; audited against the source statement before submission.
+Credit: @gaudinfrederic
 
-Conjecture: sigma(F(n)) > 2*F(n) if and only if F(n) is a Zumkeller number except for n = 12. Verified for n <= 371.
+Definition (OEIS): numbers `k` such that `σ(F(k)) > 2·F(k)`, where
+`F(k)` is the `k`-th Fibonacci number.
+
+Conjecture (M. Farrokhi D. G., verbatim in the entry): "sigma(F(n)) >
+2*F(n) if and only if F(n) is a Zumkeller number except for n = 12.
+Verified for n <= 371."
+
+## Encoding
+
+* `F n = Nat.fib n`; `σ n = n.divisors.sum id`.
+* `Zumkeller n`: the divisors of `n` split into two disjoint sets of
+  equal sum, equivalently some `A ⊆ n.divisors` has
+  `2 * (A.sum id) = σ(n)`. This requires `σ(n)` even; e.g. `F 12 = 144`
+  has `σ = 403`, odd, so `144` is abundant but not Zumkeller - the
+  stated exception.
+* The quantifier is over `n ≥ 1`: `F 0 = 0` is degenerate (`σ 0 = 0`,
+  and `0` satisfies the split-sum condition vacuously), and the
+  sequence indexes Fibonacci numbers from `F 1` on.
 -/
 
 namespace OMA.S_oeis_a074726
 
-/-- A positive integer `m` is a Zumkeller number if its positive divisors can be partitioned into
-two disjoint sets of equal sum. -/
-def IsZumkeller (m : ℕ) : Prop :=
-  0 < m ∧ ∃ S : Finset ℕ, S ⊆ m.divisors ∧ 2 * ∑ d ∈ S, d = ∑ d ∈ m.divisors, d
+/-- `n` is Zumkeller: some set `A` of divisors of `n` sums to half of
+`σ(n)` (its complement then sums to the other half). -/
+def Zumkeller (n : ℕ) : Prop :=
+  ∃ A : Finset ℕ, A ⊆ n.divisors ∧ (A.sum id) * 2 = n.divisors.sum id
 
-/-- Conjecture: for all `n ≠ 12` with `n ≥ 1`, `sigma(F(n)) > 2 * F(n)` iff `F(n)` is a Zumkeller number. -/
-theorem main :
-    ∀ n : ℕ, 0 < n → n ≠ 12 →
-      (2 * Nat.fib n < ArithmeticFunction.sigma 1 (Nat.fib n) ↔ IsZumkeller (Nat.fib n)) := by sorry
+/-- The conjecture in A074726: for `n ≥ 1`, `F(n)` is abundant iff
+`F(n)` is Zumkeller, with `n = 12` the unique exception. -/
+theorem main : ∀ n : ℕ, 1 ≤ n →
+    ((2 * Nat.fib n < (Nat.fib n).divisors.sum id ↔
+        Zumkeller (Nat.fib n)) ↔ n ≠ 12) := by
+  sorry
 
 end OMA.S_oeis_a074726
