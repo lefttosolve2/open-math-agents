@@ -44,7 +44,8 @@ Engine (proved here, def-free, on the parent module's orbit):
   MO487119II.II_all: THE WHOLE CLASS (p, q) = (3, 2) mod 5 fails (p >= 13, p, q = 1 mod 3). Pieces:
   II_PP (q < 2p or q > 3p: witness after the hits p, 3p); for 2p < q < 3p, by c = q - 2p: II_5q, L1,
   L2, L3, L4 (the resonance 3q ~ 7p), L5, II_9p, II_11p, II_17p, L6, L7.
-  Class (2, 3) mod 5: proved for q < 6p/5 (7q /= 8p + 5; MO487119IG.I_fr) and 4p/3 < q < 10p/3
+  Class (2, 3) mod 5: proved for q < 9p/7 (7q /= 8p + 5; MO487119IG.I_fr below 6p/5, MO487119I9.I_9q
+  to 11p/9: witness after 9q, MO487119I13.I_13p to 9p/7: witness after 13p) and 4p/3 < q < 10p/3
   (Theorem S: MO487119SA.S_A, MO487119SB.S_B1; MO487119R1I.R1_I; MO487119IE.L8, the resonance 3q ~ 8p,
   L6g; MO487119IID.L7; MO487119IF.L9).
 * WHY H2 IS STRICTLY EASIER than the step it replaces. The step is: every pq (p >= 13, both 1 mod 3)
@@ -4240,6 +4241,251 @@ theorem T_star_r (p q r : ℕ) (hp : p.Prime) (hq : q.Prime) (h11 : 11 ≤ p) (h
 
 end MO487119GR
 
+namespace MO487119I9
+open OMA.S_mo_487119
+open Classical
+
+lemma resk (p x k : ℕ) (h1 : 2 * p * k ≤ x) (h2 : x < 2 * p * k + 2 * p) :
+    x % (2 * p) = x - 2 * p * k := by
+  have e : x = (x - 2 * p * k) + 2 * p * k := by omega
+  rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  omega
+
+lemma hdiv9 (p q : ℕ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hres : p % 5 = 2 ∧ q % 5 = 3) :
+    5 ∣ 2 * (p * q) - 1 + ((p - 1) * 3 + (q - 1) * 2 + (q - 1)) := by
+  have hn : (p * q) % 5 = 1 := by rw [Nat.mul_mod, hres.1, hres.2]
+  have hn1 : 1 ≤ p * q := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  apply Nat.dvd_of_mod_eq_zero
+  generalize p * q = n at hn hn1
+  omega
+
+lemma c9p (p q : ℕ) (hpo : p % 2 = 1) (h13 : 13 ≤ p) (h1 : 6 * p < 5 * q) (h2 : 9 * q < 11 * p)
+    (hpq : p < q) (hq1 : q % (2 * p) = q) (hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p)
+    (hr5 : (5 * q) % (2 * p) = 5 * q - 6 * p) (hr7 : (7 * q) % (2 * p) = 7 * q - 8 * p) :
+    ((Finset.range (9 * q)).filter (fun x => x % 2 = 1 ∧
+      p ∣ x ∧ ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q)).card
+      = 3 := by
+  have e : (Finset.range (9 * q)).filter (fun x => x % 2 = 1 ∧
+      p ∣ x ∧ ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q)
+      = {p, 3 * p, 5 * p} := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hxl, hxo, ⟨m, rfl⟩, hnw⟩
+      have hmo : m % 2 = 1 := by rw [Nat.mul_mod, hpo] at hxo; omega
+      have hm : m < 11 := by
+        by_contra h
+        have := Nat.mul_le_mul_left p (show 11 ≤ m by omega)
+        omega
+      have : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 7 ∨ m = 9 := by omega
+      clear hxl hxo hm hmo
+      rcases this with rfl | rfl | rfl | rfl | rfl
+      · omega
+      · omega
+      · omega
+      · exact absurd ⟨5, by norm_num, by omega, by rw [hr5]; omega, by omega, by omega⟩ hnw
+      · exact absurd ⟨7, by norm_num, by omega, by rw [hr7]; omega, by omega, by omega⟩ hnw
+    · intro hx
+      refine ⟨by omega, by omega, ?_, ?_⟩
+      · rcases hx with h | h | h <;> rw [h]
+        all_goals exact dvd_mul_left p _
+      · rintro ⟨b, hb, -, hbv, hbq, hbq2⟩
+        have : b = 1 ∨ b = 3 ∨ 5 ≤ b := by omega
+        rcases this with rfl | rfl | h
+        · rw [one_mul, hq1] at hbv
+          omega
+        · rw [hr3] at hbv
+          omega
+        · have := Nat.mul_le_mul_right q h
+          omega
+  rw [e]
+  repeat rw [Finset.card_insert_of_notMem (by
+    simp only [Finset.mem_insert, Finset.mem_singleton]; omega)]
+  rw [Finset.card_singleton]
+
+lemma d9q (p q : ℕ) (hqo : q % 2 = 1) (h13 : 13 ≤ p) (h1 : 6 * p < 5 * q) (h2 : 9 * q < 11 * p)
+    (hpq : p < q) (hq1 : q % (2 * p) = q) (hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p)
+    (hr5 : (5 * q) % (2 * p) = 5 * q - 6 * p) (hr7 : (7 * q) % (2 * p) = 7 * q - 8 * p) :
+    ((Finset.range (9 * q)).filter
+      (fun x => x % 2 = 1 ∧ q ∣ x ∧ x % (2 * p) < p)).card = 2 := by
+  have e : (Finset.range (9 * q)).filter
+      (fun x => x % 2 = 1 ∧ q ∣ x ∧ x % (2 * p) < p) = {5 * q, 7 * q} := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hxl, hxo, ⟨m, rfl⟩, hxr⟩
+      have hmo : m % 2 = 1 := by rw [Nat.mul_mod, hqo] at hxo; omega
+      have hm : m < 9 := by
+        by_contra h
+        have := Nat.mul_le_mul_left q (show 9 ≤ m by omega)
+        omega
+      have : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 7 := by omega
+      rcases this with rfl | rfl | rfl | rfl
+      · rw [mul_one, hq1] at hxr
+        omega
+      · rw [Nat.mul_comm, hr3] at hxr
+        omega
+      · omega
+      · omega
+    · rintro (h | h) <;> rw [h]
+      · exact ⟨by omega, by omega, dvd_mul_left q 5, by rw [hr5]; omega⟩
+      · exact ⟨by omega, by omega, dvd_mul_left q 7, by rw [hr7]; omega⟩
+  rw [e, Finset.card_pair (by omega)]
+
+theorem I_9q (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (h1 : 6 * p < 5 * q)
+    (h2 : 9 * q < 11 * p) (hres : p % 5 = 2 ∧ q % 5 = 3) : finalB (p * q) ≠ p * q := by
+  have hp2 : p ≠ 2 := by omega
+  have hpo : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
+  have hqo : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by omega)
+  have hpq : p < q := by omega
+  have hq1 : q % (2 * p) = q := Nat.mod_eq_of_lt (by omega)
+  have hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p := by
+    have := resk p (3 * q) 1 (by omega) (by omega); rw [this]; omega
+  have hr5 : (5 * q) % (2 * p) = 5 * q - 6 * p := by
+    have := resk p (5 * q) 3 (by omega) (by omega); rw [this]; omega
+  have hr7 : (7 * q) % (2 * p) = 7 * q - 8 * p := by
+    have := resk p (7 * q) 4 (by omega) (by omega); rw [this]; omega
+  have hr9 : (9 * q) % (2 * p) = 9 * q - 10 * p := by
+    have := resk p (9 * q) 5 (by omega) (by omega); rw [this]; omega
+  refine MO487119ST.stretch p q 5 (9 * q) q hp hp2 hq hpq (by norm_num) (by norm_num)
+    (Or.inl ⟨9, by norm_num, by omega, by rw [hr9]; omega, rfl, rfl⟩) ?_ ?_
+  · intro i hi
+    exact MO487119IIB.cop p q _ 12 hp hq (by omega) (by omega) 10 (by omega) (by omega)
+  · rw [c9p p q hpo h13 h1 h2 hpq hq1 hr3 hr5 hr7, d9q p q hqo h13 h1 h2 hpq hq1 hr3 hr5 hr7]
+    exact hdiv9 p q (by omega) (by omega) hres
+
+end MO487119I9
+
+namespace MO487119I13
+open OMA.S_mo_487119
+open Classical
+
+lemma rmod (q p k : ℕ) (h1 : 2 * p * k ≤ q) (h2 : q < 2 * p * k + 2 * p) :
+    q % (2 * p) = q - 2 * p * k := by
+  have e : q = (q - 2 * p * k) + 2 * p * k := by omega
+  rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  omega
+
+lemma nw13 (p q : ℕ) (h1 : 11 * p < 9 * q) (h2 : 7 * q < 9 * p)
+    (hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p * 1) (x : ℕ)
+    (hx : x = p ∨ x = 3 * p ∨ x = 5 * p ∨ x = 11 * p ∨ x = 13 * p) :
+    ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q := by
+  rintro ⟨b, hb, -, hbv, hbq, hbq2⟩
+  have : b = 1 ∨ b = 3 ∨ b = 9 ∨ (5 ≤ b ∧ b ≤ 7) ∨ 11 ≤ b := by omega
+  rcases this with rfl | rfl | rfl | ⟨h, h'⟩ | h
+  · omega
+  · rw [hr3] at hbv
+    omega
+  · omega
+  · have := Nat.mul_le_mul_right q h
+    have := Nat.mul_le_mul_right q h'
+    omega
+  · have := Nat.mul_le_mul_right q h
+    omega
+
+lemma c13p (p q : ℕ) (hpo : p % 2 = 1) (h13 : 13 ≤ p) (h1 : 11 * p < 9 * q) (h2 : 7 * q < 9 * p)
+    (hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p * 1)
+    (hr5 : (5 * q) % (2 * p) = 5 * q - 2 * p * 3)
+    (hr7 : (7 * q) % (2 * p) = 7 * q - 2 * p * 4) :
+    ((Finset.range (13 * p)).filter (fun x => x % 2 = 1 ∧
+      p ∣ x ∧ ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q)).card
+      = 4 := by
+  have e : (Finset.range (13 * p)).filter (fun x => x % 2 = 1 ∧
+      p ∣ x ∧ ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q)
+      = {p, 3 * p, 5 * p, 11 * p} := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hxl, hxo, ⟨m, rfl⟩, hnw⟩
+      have hmo : m % 2 = 1 := by rw [Nat.mul_mod, hpo] at hxo; omega
+      have hm : m < 13 := by
+        by_contra h
+        have := Nat.mul_le_mul_left p (show 13 ≤ m by omega)
+        omega
+      have : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 7 ∨ m = 9 ∨ m = 11 := by omega
+      clear hxl hxo hm hmo
+      rcases this with rfl | rfl | rfl | rfl | rfl | rfl
+      · omega
+      · omega
+      · omega
+      · exact absurd ⟨5, by norm_num, by omega, by rw [hr5]; omega, by omega, by omega⟩ hnw
+      · exact absurd ⟨7, by norm_num, by omega, by rw [hr7]; omega, by omega, by omega⟩ hnw
+      · omega
+    · intro hx
+      refine ⟨by omega, by omega, ?_, nw13 p q h1 h2 hr3 x (by omega)⟩
+      rcases hx with h | h | h | h <;> rw [h]
+      all_goals exact dvd_mul_left p _
+  rw [e]
+  repeat rw [Finset.card_insert_of_notMem (by
+    simp only [Finset.mem_insert, Finset.mem_singleton]; omega)]
+  rw [Finset.card_singleton]
+
+lemma d13q (p q : ℕ) (hqo : q % 2 = 1) (h13 : 13 ≤ p) (h1 : 11 * p < 9 * q) (h2 : 7 * q < 9 * p)
+    (hqr : q % (2 * p) = q - 2 * p * 0)
+    (hr3 : (3 * q) % (2 * p) = 3 * q - 2 * p * 1)
+    (hr5 : (5 * q) % (2 * p) = 5 * q - 2 * p * 3)
+    (hr7 : (7 * q) % (2 * p) = 7 * q - 2 * p * 4)
+    (hr9 : (9 * q) % (2 * p) = 9 * q - 2 * p * 5) :
+    ((Finset.range (13 * p)).filter
+      (fun x => x % 2 = 1 ∧ q ∣ x ∧ x % (2 * p) < p)).card = 2 := by
+  have e : (Finset.range (13 * p)).filter
+      (fun x => x % 2 = 1 ∧ q ∣ x ∧ x % (2 * p) < p) = {5 * q, 7 * q} := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hxl, hxo, ⟨m, rfl⟩, hxr⟩
+      have hmo : m % 2 = 1 := by rw [Nat.mul_mod, hqo] at hxo; omega
+      have hm : m < 11 := by
+        by_contra h
+        have := Nat.mul_le_mul_left q (show 11 ≤ m by omega)
+        omega
+      have : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 7 ∨ m = 9 := by omega
+      rcases this with rfl | rfl | rfl | rfl | rfl
+      · rw [Nat.mul_one, hqr] at hxr
+        omega
+      · rw [Nat.mul_comm, hr3] at hxr
+        omega
+      · omega
+      · omega
+      · rw [Nat.mul_comm, hr9] at hxr
+        omega
+    · rintro (h | h) <;> rw [h]
+      · exact ⟨by omega, by omega, dvd_mul_left q 5, by rw [hr5]; omega⟩
+      · exact ⟨by omega, by omega, dvd_mul_left q 7, by rw [hr7]; omega⟩
+  rw [e, Finset.card_pair (by omega)]
+
+lemma hdiv13 (p q : ℕ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hres : p % 5 = 2 ∧ q % 5 = 3) :
+    5 ∣ 2 * (p * q) - 1 + ((p - 1) * 4 + (q - 1) * 2 + (p - 1)) := by
+  have hn : (p * q) % 5 = 1 := by rw [Nat.mul_mod, hres.1, hres.2]
+  have hn1 : 1 ≤ p * q := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  apply Nat.dvd_of_mod_eq_zero
+  generalize p * q = n at hn hn1
+  omega
+
+theorem I_13p (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (hp3 : p % 3 = 1)
+    (hq3 : q % 3 = 1) (h1 : 11 * p < 9 * q) (h2 : 7 * q < 9 * p)
+    (hres : p % 5 = 2 ∧ q % 5 = 3) : finalB (p * q) ≠ p * q := by
+  have hp2 : p ≠ 2 := by omega
+  have hpo : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
+  have hqo : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by omega)
+  have hqr := rmod q p 0 (by omega) (by omega)
+  have hr3 := rmod (3 * q) p 1 (by omega) (by omega)
+  have hr5 := rmod (5 * q) p 3 (by omega) (by omega)
+  have hr7 := rmod (7 * q) p 4 (by omega) (by omega)
+  have hr9 := rmod (9 * q) p 5 (by omega) (by omega)
+  have h37 : 37 ≤ p := by omega
+  refine MO487119ST.stretch p q 5 (13 * p) p hp hp2 hq (by omega) (by norm_num) (by norm_num)
+    (Or.inr ⟨13, by norm_num, by omega, rfl, rfl, nw13 p q h1 h2 hr3 _ (by omega)⟩) ?_ ?_
+  · intro i hi
+    have hne : 13 * p + p + 1 + 2 * i ≠ 11 * q := by omega
+    rcases Nat.lt_or_ge (13 * p + p + 1 + 2 * i) (11 * q) with h | h
+    · exact MO487119IIB.cop p q _ 14 hp hq (by omega) (by omega) 10 (by omega) (by omega)
+    · exact MO487119IIB.cop p q _ 14 hp hq (by omega) (by omega) 11 (by omega) (by omega)
+  · rw [c13p p q hpo h13 h1 h2 hr3 hr5 hr7, d13q p q hqo h13 h1 h2 hqr hr3 hr5 hr7 hr9]
+    exact hdiv13 p q (by omega) (by omega) hres
+
+end MO487119I13
+
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
 open OMA.S_mo_487119
 open Classical
@@ -4263,7 +4509,7 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2*(2*(p*(r*(2*r - 1)) + r) + 1 + 6*p + q) < p*p) →
  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2*r ≤ p + 1 ∧ W^[J + r] 1 < p*q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r*(2*r - 1) ≤ c p J + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r*(2*r - 1) ≤ c q J + 1) ∨ (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ c q J + r*(2*r - 1) ≤ c p J))) →
  ¬ (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ W^[J0] 1 = p*q ∧ (∀ k, k + 2 < r → 2*(J0 + 1) + js k + r ≤ p*q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → W^[js k + i] 1 % r = (2*(js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2*(p*q) - 2*(J0 + 1)) →
- ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ (5*q < 6*p ∧ 7*q ≠ 8*p + 5 ∨ 4*p < 3*q ∧ 3*q < 10*p)) →
+ ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ (7*q < 9*p ∧ 7*q ≠ 8*p + 5 ∨ 4*p < 3*q ∧ 3*q < 10*p)) →
  ¬ (p % 5 = 3 ∧ q % 5 = 2) →
  ¬ (∃ r b d, Nat.Prime r ∧ r ≠ 2 ∧ 2*r + 1 ≤ p ∧ ¬ r ∣ p - 1 ∧ d ≤ p ∧ b*q + q + (2*r + 1)*p + 2*r - 1 ≤ d*q ∧ ∀ c, c % 2 = 1 → b < c → c < d → p ≤ c*q % (2*p)) →
  (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2*(p*q) - 1) ∨
@@ -4304,11 +4550,19 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
     exact MO487119NL.period_it (p * q) r J0 js es (Nat.mul_pos hp.pos hq.pos) hr hr2 hJ hfit hrun hdist hE'
   by_cases hI0 : (p % 5 = 2 ∧ q % 5 = 3 ∧ 5 * q < 6 * p ∧ 7 * q ≠ 8 * p + 5)
   · exact MO487119IG.I_fr p q hp hq h13 hpq hI0.2.2.1 hI0.2.2.2 ⟨hI0.1, hI0.2.1⟩
-  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ (5 * q < 6 * p ∧ 7 * q ≠ 8 * p + 5 ∨ 4 * p < 3 * q ∧ 3 * q < 10 * p))
+  by_cases hI9 : (p % 5 = 2 ∧ q % 5 = 3 ∧ 6 * p < 5 * q ∧ 9 * q < 11 * p)
+  · exact MO487119I9.I_9q p q hp hq h13 hI9.2.2.1 hI9.2.2.2 ⟨hI9.1, hI9.2.1⟩
+  by_cases hI13 : (p % 5 = 2 ∧ q % 5 = 3 ∧ 11 * p < 9 * q ∧ 7 * q < 9 * p)
+  · exact MO487119I13.I_13p p q hp hq h13 hp3 hq3 hI13.2.2.1 hI13.2.2.2 ⟨hI13.1, hI13.2.1⟩
+  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ (7 * q < 9 * p ∧ 7 * q ≠ 8 * p + 5 ∨ 4 * p < 3 * q ∧ 3 * q < 10 * p))
   · obtain ⟨ha, hb, hor⟩ := hI
     obtain ⟨h1, h10⟩ : 4 * p < 3 * q ∧ 3 * q < 10 * p := by
       rcases hor with h | h
-      · exact absurd ⟨ha, hb, h⟩ hI0
+      · exfalso
+        have e1 : ¬ (5 * q < 6 * p) := fun h' => hI0 ⟨ha, hb, h', h.2⟩
+        have e2 : ¬ (6 * p < 5 * q ∧ 9 * q < 11 * p) := fun h' => hI9 ⟨ha, hb, h'⟩
+        have e3 : ¬ (11 * p < 9 * q ∧ 7 * q < 9 * p) := fun h' => hI13 ⟨ha, hb, h'⟩
+        omega
       · exact h
     have h28 : 28 ≤ p := by
       by_contra hlt
