@@ -39,3 +39,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1_H1_R1_H2_R1.H2 
   have hlt2 : ¬ 2 ≤ (1 + p ^ e).factorization 2 :=
     fun h2 => hndvd4 ((Nat.prime_two.pow_dvd_iff_le_factorization hne0).mpr h2)
   omega
+
