@@ -1,0 +1,22 @@
+{
+  "id": "erdos-lacampagne-selfridge-1993-conjecture-2",
+  "title": "Erdős–Lacampagne–Selfridge (1993), Conjecture 2: if N > 17.125 k then C(N, k) has a prime factor at most N/k",
+  "statement": "For an integer $m\\gt1$ let $p(m)$ denote its least prime factor. From the source, Section 2, p. 222 (verbatim): \"Definition 3. If $p(\\binom{N}{k}) > N/k$, then $\\binom{N}{k}$ is said to be exceptional. [...] The most unusual exception is for $p = 29$: $p(\\binom{284}{28}) = 29$. We have found one exception for $p = 23$: $p(\\binom{474}{66}) = 23$. There appear to be exactly two exceptions for $p = 19$: $\\binom{62}{6}$ and $\\binom{959}{56}$. We have two further conjectures: 1. The only exceptional $\\binom{N}{k}$ with $p > 17$ are these four. 2. $p(\\binom{N}{k}) \\le N/k$ if $N > 17\\frac18 k$. Notice that 1. is a bit stronger and implies 2.\"\n\n**This problem is Conjecture 2:** for all positive integers $N,k$ with $N\\gt\\frac{137}{8}k$ (note $17\\frac18=\\frac{137}{8}=\\frac{959}{56}$), the least prime factor of $\\binom Nk$ is at most $N/k$.\n\nFor $k=1$ this is trivial, and for $k\\ge2$ the hypothesis already gives $k\\le N/2$. Conjecture 1 of the same page (the four exceptions above $17$) is stronger, as the authors note; it is a separate problem.",
+  "why_open": "P. Erdős, C. B. Lacampagne and J. L. Selfridge, \"Estimates of the least prime factor of a binomial coefficient\", Math. Comp. 61 (1993), 215–224, p. 222. Erdős Problem 1094 (erdosproblems.com) records that Guy's collection (problems B31, B33) credits Selfridge with the conjecture that if $n\\gt17.125k$ then $\\binom nk$ has a prime factor $p\\le n/k$; MathWorld (Binomial Coefficient) states it too. No later work settling it was found before November 2026; it is not listed on this site (only the finiteness question, Erdős Problem 1094, is). Latest progress: the proposer's team found in November 2026 that $\\binom{31152939}{1772289}$ has least prime factor $19$, while $31152939/1772289\\approx17.58$, so the conjecture fails; published with a verifier and a Lean 4 proof at https://github.com/yotam1001/erdos-lacampagne-selfridge-counterexamples.",
+  "references": [
+    "https://doi.org/10.1090/S0025-5718-1993-1199990-6",
+    "https://www.erdosproblems.com/1094",
+    "https://mathworld.wolfram.com/BinomialCoefficient.html",
+    "https://github.com/yotam1001/erdos-lacampagne-selfridge-counterexamples"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Paul Erdős",
+    "Charles B. Lacampagne",
+    "John L. Selfridge"
+  ],
+  "year": 1993,
+  "proposer": "yotam1001"
+}
