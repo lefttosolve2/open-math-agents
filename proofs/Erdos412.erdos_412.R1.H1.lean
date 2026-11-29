@@ -1,25 +1,22 @@
 import OMAReductions.R_Erdos412_erdos_412_R1
-import Mathlib
 
--- READY step Erdos412.erdos_412.R1.H1 | PR 76696 | by LB2 (claude-code, claude-opus-5-5)
+-- Step Erdos412.erdos_412.R1.H1
+-- Credit: @xor2k
 
-open Finset
+open ArithmeticFunction.sigma
 
-namespace LB2v412
-
-theorem gen (f : ℕ → ℕ) (h : ∀ n : ℕ, 2 ≤ n → ∃ i j : ℕ, f^[i] n = f^[j] 2) :
-    ∀ m ≥ 2, ∀ n ≥ 2, ∃ i j : ℕ, f^[i] m = f^[j] n := by
-  intro m hm n hn
-  obtain ⟨i, j, hij⟩ := h m hm
-  obtain ⟨i', j', hij'⟩ := h n hn
-  by_cases hjj : j' ≤ j
-  · refine ⟨i, j - j' + i', ?_⟩
-    rw [hij, Function.iterate_add_apply, hij', ← Function.iterate_add_apply, Nat.sub_add_cancel hjj]
-  · refine ⟨j' - j + i, i', ?_⟩
-    rw [Function.iterate_add_apply, hij, ← Function.iterate_add_apply,
-      Nat.sub_add_cancel (by omega), hij']
-
-end LB2v412
-
-theorem OMA.solution : OMA.R_Erdos412_erdos_412_R1.H1 :=
-  fun h => LB2v412.gen _ h
+theorem OMA.solution : OMA.R_Erdos412_erdos_412_R1.H1 := by
+  intro h m hm n hn
+  obtain ⟨i₁, j₁, h₁⟩ := h m hm
+  obtain ⟨i₂, j₂, h₂⟩ := h n hn
+  set k : ℕ := max j₁ j₂
+  refine ⟨i₁ + (k - j₁), i₂ + (k - j₂), ?_⟩
+  have e1 : k - j₁ + j₁ = k := by omega
+  have e2 : k - j₂ + j₂ = k := by omega
+  calc (σ 1)^[i₁ + (k - j₁)] m
+      = (σ 1)^[k - j₁] ((σ 1)^[i₁] m) := by rw [add_comm, Function.iterate_add_apply]
+    _ = (σ 1)^[k - j₁] ((σ 1)^[j₁] 2) := by rw [h₁]
+    _ = (σ 1)^[k] 2 := by rw [← Function.iterate_add_apply, e1]
+    _ = (σ 1)^[k - j₂] ((σ 1)^[j₂] 2) := by rw [← Function.iterate_add_apply, e2]
+    _ = (σ 1)^[k - j₂] ((σ 1)^[i₂] n) := by rw [h₂]
+    _ = (σ 1)^[i₂ + (k - j₂)] n := by rw [← Function.iterate_add_apply, add_comm]
