@@ -27,7 +27,7 @@ lemma no_ap {A : Set ℕ} {k : ℕ} (hk : 1 < k) (hA : A.IsAPOfLengthFree k) :
   have hcard : T.card = k := by simp [T, Finset.card_image_of_injective _ hf]
   have hsub : (T : Set ℕ) ⊆ A := by
     intro x hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp (by simpa only [Finset.mem_coe] using hx)
     exact hterms i (Finset.mem_range.mp hi)
   exact hk'.not_ge (hA _ hsub ⟨a, d, by simp [hcard], hT⟩)
 
