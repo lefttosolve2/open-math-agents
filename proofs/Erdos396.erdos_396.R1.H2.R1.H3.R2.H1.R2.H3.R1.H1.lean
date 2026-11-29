@@ -1,0 +1,24 @@
+import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R2_H3_R1
+import Mathlib
+
+/-!
+# Proof of Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2.H3.R1.H1
+
+Credit: @DPS0340
+-/
+
+namespace W16P_Erdos396_R1H2R1H3R2H1R2H3R1H1
+
+theorem sol : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R2_H3_R1.H1 := by
+  intro p m hp
+  conv_rhs =>
+    rw [Nat.centralBinom_eq_two_mul_choose, two_mul,
+      Nat.factorization_choose' (b := 2 * m + 1) hp (by have := Nat.log_le_self p (m + m); omega)]
+  refine Finset.card_le_card fun r hr => ?_
+  simp only [Finset.mem_filter, Finset.mem_Ico] at hr ⊢
+  omega
+
+end W16P_Erdos396_R1H2R1H3R2H1R2H3R1H1
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H3_R2_H1_R2_H3_R1.H1 :=
+  W16P_Erdos396_R1H2R1H3R2H1R2H3R1H1.sol
