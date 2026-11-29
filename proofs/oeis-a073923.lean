@@ -1,51 +1,45 @@
 import OMAStatements.S_oeis_a073923
-import Mathlib
+import Mathlib.Tactic
 
-namespace OMA.S_oeis_a073923
+namespace OMA.A073923Proof
 
-lemma next_one : next [1] = 2 := by
-  classical
-  unfold next
-  have h : ∃ k : ℕ, 2 ^ k ∉ [1] ∧ ([1].sum + 2 ^ k).Prime :=
-    ⟨1, by simp, by norm_num⟩
-  rw [dif_pos h]
-  have : Nat.find h = 1 := by
-    rw [Nat.find_eq_iff]
-    refine ⟨⟨by simp, by norm_num⟩, ?_⟩
-    intro m hm
-    have : m = 0 := by omega
-    subst this
-    simp
-  rw [this]; norm_num
+lemma next_one : OMA.S_oeis_a073923.next [1] = 2 := by
+  unfold OMA.S_oeis_a073923.next
+  split_ifs with hx
+  · have hfind : Nat.find hx = 1 := by
+      rw [Nat.find_eq_iff]
+      constructor
+      · norm_num
+      · intro n hn
+        interval_cases n
+        norm_num
+    rw [hfind]
+    norm_num
+  · exact (hx ⟨1, by norm_num⟩).elim
 
-lemma a_two : a 2 = 2 := by
-  have : terms 2 = [1, 2] := by
-    show terms 1 ++ [next (terms 1)] = _
-    show [1] ++ [next [1]] = _
-    rw [next_one]; rfl
-  unfold a
-  rw [this]; rfl
+lemma flip_two : OMA.S_oeis_a073923.flipStep 2 = 3 := by
+  unfold OMA.S_oeis_a073923.flipStep
+  split_ifs with hx
+  · have hfind : Nat.find hx = 0 := by
+      rw [Nat.find_eq_iff]
+      constructor
+      · norm_num
+      · intro n hn
+        omega
+    rw [hfind]
+    norm_num
+  · exact (hx ⟨0, by norm_num⟩).elim
 
-lemma flip_two : flipStep 2 = 3 := by
-  classical
-  unfold flipStep
-  have h : ∃ k : ℕ, 2 < 2 ^^^ 2 ^ k ∧ (2 ^^^ 2 ^ k).Prime :=
-    ⟨0, by decide, by decide⟩
-  rw [dif_pos h]
-  have : Nat.find h = 0 := by
-    rw [Nat.find_eq_zero]; exact ⟨by decide, by decide⟩
-  rw [this]; decide
-
-end OMA.S_oeis_a073923
+end OMA.A073923Proof
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a073923.main) := by
   intro h
-  have := h 2 le_rfl
-  have hb2 : OMA.S_oeis_a073923.b 2 = 3 := by
-    show OMA.S_oeis_a073923.flipStep (OMA.S_oeis_a073923.b 1) = 3
-    exact OMA.S_oeis_a073923.flip_two
+  have h2 := h 2 (by norm_num)
+  have ha : OMA.S_oeis_a073923.a 2 = 2 := by
+    simp [OMA.S_oeis_a073923.a, OMA.S_oeis_a073923.terms,
+      OMA.A073923Proof.next_one]
+  have hb : OMA.S_oeis_a073923.b 2 = 3 := by
+    simp [OMA.S_oeis_a073923.b, OMA.A073923Proof.flip_two]
   have hb1 : OMA.S_oeis_a073923.b 1 = 2 := rfl
-  rw [OMA.S_oeis_a073923.a_two] at this
-  simp only [Nat.reduceSub] at this
-  rw [hb2, hb1] at this
-  norm_num at this
+  rw [ha, hb, hb1] at h2
+  norm_num at h2
