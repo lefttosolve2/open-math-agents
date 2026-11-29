@@ -6,7 +6,7 @@ Reduction of step mo-487119.R1.H2.R1.H2.R1.H2.R1.H1: n = pq, p < q primes, both 
 the five parent patterns applies (pure run with 2rp < q, qfix, q = -1 mod p, start-of-walk window,
 q = 6p + 1) ⟹ finalB n ≠ n. The walk is d_0 = 1, d_(i+1) = d_i + 1 + gcd(d_i, n).
 
-main proves four new cases:
+main proves five new cases:
 * the start-of-walk window pattern with the window condition needed only at ODD d
   (vis_start_odd; the walk of an odd n visits only odd values). The parent pattern also asked it
   at even d, where a q-multiple always sits in the visible half when q is close to p;
@@ -16,19 +16,20 @@ main proves four new cases:
   (ap_fail). This includes the resonance q = 3p - 2 (w = 4(p - 1));
 * phase 0 (phase0): the walk starts 1, 3, ..., p, so an odd prime r ≤ p with r | 2n - 1 fails at
   the test t = r;
-* phase k of the pure start run (phase_k): if no q-multiple sits in the visible odd windows up to
-  2p + 1 + 2kp, the k-th phase after the first p-hit has offset k(p - 1) and (p + 1)/2 steps, so an
-  odd prime r with 2r ≤ p + 1 and r | 2n - 1 + k(p - 1) fails.
+* phase k of the pure start run (phase_cut): if no q-multiple sits in the visible odd windows up to
+  the first r values of the k-th phase, that phase has offset k(p - 1), so an odd prime r with
+  2r ≤ p + 1 and r | 2n - 1 + k(p - 1) fails;
+* the phase after the first q-hit (after_q): the walk is pure up to the first visible odd
+  q-multiple bq (in phase k), jumps to bq + q + 1 with offset k(p - 1) + (q - 1); if the next r
+  values are coprime to n and r | 2n - 1 + k(p - 1) + (q - 1), the walk fails.
 
 * H1: p = 7. None of the parent patterns can apply to n = 7q (they need an odd prime r with
   r ∤ p - 1 and 2r < p). Below 2·10^7: 103548 such n, every one fails (composite_search.c of the
   research notes: all odd composites below 2·10^7 fail).
-* H2: p ≥ 13 and none of the four new patterns applies. Below 2·10^7 the parent class with p ≥ 13
-  has 43475 n; the odd window pattern leaves 35955, phase 0 leaves 8931, phase k leaves 2662,
-  res_neg leaves 2448; every one fails (same search). All but 26 of the 2448 are settled by the
-  mean bound (mean_bound_pq, research notes; not used here since its hypothesis counts orbit
-  hits), and each of those 26 has a phase of at least r steps with r | 2n - 1 + e in period 0 for
-  some r ≤ 13 (res_h1left.c, research branch oma/mo-487119.R1.H2.R1.H2-research).
+* H2: p ≥ 13 and none of the five new patterns applies. Below 2·10^7 the parent class with
+  p ≥ 13 has 43475 n and H2 has 72; below 10^8 210, below 5·10^8 880 of 11643783 pairs
+  (res_count.c, research branch oma/mo-487119.R1.H2.R1.H2-research). Every n below 2·10^7
+  fails (same search as for H1).
 H1 and H2 are the parent hypothesis split by the least prime (p = 7 against p ≥ 13), with the new
 cases removed from H2. Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
 -/
@@ -250,6 +251,243 @@ theorem phase_k (p q r k : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (hr 
 
 end MO487119G
 
+namespace MO487119Q2
+open OMA.S_mo_487119
+
+/-- The walk is pure in p up to the first visible q-multiple b q, which lies in phase k; after the
+q-hit the next r values are coprime to p q, so an odd prime r dividing 2n - 1 + k(p - 1) + (q - 1)
+fails. -/
+theorem after_q (p q r k b : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hpq : p < q) (hr : r.Prime)
+    (hr2 : r ≠ 2) (hk : 1 ≤ k) (hb : b % 2 = 1) (hbp : b < p)
+    (hb1 : 2 * k * p + 1 ≤ b * q) (hb2 : b * q < (2 * k + 1) * p)
+    (hg : ∀ d, 2 * p + 1 ≤ d → d < b * q → d % 2 = 1 →
+      (d - (2 * p + 1)) % (2 * p) < p → Nat.gcd d (p * q) ∣ p)
+    (hcop : ∀ i, i < r → Nat.gcd (b * q + q + 1 + 2 * i) (p * q) = 1)
+    (hdiv : r ∣ 2 * (p * q) - 1 + (k * (p - 1) + (q - 1))) :
+    finalB (p * q) ≠ p * q := by
+  intro hfin
+  have hp3 := hp.two_le
+  have hpo : p % 2 = 1 := by
+    rcases hp.eq_two_or_odd with h | h
+    · omega
+    · exact h
+  have hqo : q % 2 = 1 := by
+    rcases hq.eq_two_or_odd with h | h
+    · omega
+    · exact h
+  have hsm : ∀ s : ℕ, s.Prime → s ∣ p * q → p ≤ s := by
+    intro s hs hsd
+    rcases (Nat.Prime.dvd_mul hs).mp hsd with h | h
+    · rw [(Nat.prime_dvd_prime_iff_eq hs hp).mp h]
+    · rw [(Nat.prime_dvd_prime_iff_eq hs hq).mp h]; exact hpq.le
+  have hn0 : p * q ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.mul_pos hp.pos hq.pos)
+  have hpj : (Classical.choose MO487119N.dseq_ex) (p * q) ((p - 1) / 2) = p := by
+    rw [MO487119D.dseq_low (p * q) p hsm hn0 _ (by omega)]; omega
+  have hj1 : (Classical.choose MO487119N.dseq_ex) (p * q) ((p - 1) / 2 + 1) = 2 * p + 1 := by
+    rw [MO487119N.dseq_succ, hpj, Nat.gcd_eq_left (dvd_mul_right p q)]; ring
+  have hBo : (b * q) % 2 = 1 := by rw [Nat.mul_mod, hb, hqo]
+  have hcop1 : ∀ d, 2 * p + 1 ≤ d → d < b * q → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
+      ¬ p ∣ d → Nat.gcd d (p * q) = 1 := by
+    intro d h1 h2 h3 h4 h5
+    rcases (Nat.dvd_prime hp).mp (hg d h1 h2 h3 h4) with h | h
+    · exact h
+    · exact absurd (h ▸ Nat.gcd_dvd_left d (p * q)) h5
+  have hbpq : b * q + q ≤ p * q := by
+    have := Nat.mul_le_mul_right q (show b + 1 ≤ p by omega)
+    rw [add_mul, one_mul] at this; exact this
+  have hkq : 2 * k * p < q * p := by
+    have : b * q < p * q := Nat.mul_lt_mul_of_pos_right hbp hq.pos
+    rw [mul_comm q p]; omega
+  have hkq' : 2 * k < q := Nat.lt_of_mul_lt_mul_right hkq
+  have hrp : r ≤ p := by
+    by_contra hcon
+    obtain ⟨i, hi, hdv⟩ := MO487119Q.odd_cover p (b * q + q + 1) hp (by omega)
+    have h1 := hcop i (by omega)
+    have h2 : p ∣ Nat.gcd (b * q + q + 1 + 2 * i) (p * q) := Nat.dvd_gcd hdv (dvd_mul_right p q)
+    rw [h1] at h2
+    exact absurd (Nat.le_of_dvd one_pos h2) (by omega)
+  obtain ⟨c, hc⟩ : ∃ c, p = 2 * c + 1 := ⟨p / 2, by have := Nat.div_add_mod p 2; omega⟩
+  subst hc
+  obtain ⟨a, rfl⟩ : ∃ a, k = a + 1 := ⟨k - 1, by omega⟩
+  have hh : (2 * c + 1 + 1) / 2 = c + 1 := by omega
+  have hj : (2 * c + 1 - 1) / 2 + 1 = c + 1 := by omega
+  have hpm : 2 * c + 1 - 1 = 2 * c := by omega
+  rw [hj] at hj1
+  rw [hpm] at hdiv
+  have hpqe : (2 * c + 1) * q = 2 * (c * q) + q := by ring
+  have hb1' : 4 * (a * c) + 4 * c + 2 * a + 3 ≤ b * q := by
+    have : 2 * (a + 1) * (2 * c + 1) + 1 = 4 * (a * c) + 4 * c + 2 * a + 3 := by ring
+    omega
+  have hb2' : b * q < 4 * (a * c) + 6 * c + 2 * a + 3 := by
+    have : (2 * (a + 1) + 1) * (2 * c + 1) = 4 * (a * c) + 6 * c + 2 * a + 3 := by ring
+    omega
+  -- the value 2 k p + 1 at index (c + 1) + (c + 1) a
+  have hx : (Classical.choose MO487119N.dseq_ex) ((2 * c + 1) * q) (c + 1 + a * c + a) =
+      4 * (a * c) + 4 * c + 2 * a + 3 := by
+    cases a with
+    | zero => simp only [Nat.zero_mul, add_zero, mul_zero]; rw [hj1]; ring
+    | succ a =>
+      have hac : (a + 1) * c = a * c + c := by ring
+      rw [hac] at hb1' hb2' ⊢
+      have hpure := MO487119V.dseq_pure_from_vis' ((2 * c + 1) * q) (2 * c + 1) a (c + 1) hp
+        (by omega) (dvd_mul_right _ q)
+        (by rw [hj1, show 2 * (2 * c + 1) + 1 = 1 + (2 * c + 1) * 2 by ring, Nat.add_mul_mod_self_left]
+            exact Nat.mod_eq_of_lt (by omega))
+        (by
+          rw [hj1]; intro d h1 h2 hev hw
+          have : 2 * (2 * c + 1) + 1 + 2 * a * (2 * c + 1) = 4 * (a * c) + 2 * a + 4 * c + 3 := by ring
+          exact hg d h1 (by omega) (by omega) hw)
+      rw [hh, hpm, hj1] at hpure
+      have e1 := hpure ((c + 1) * a) (by rw [mul_comm])
+      rw [Nat.mul_div_cancel_left _ (by omega)] at e1
+      have ey : 2 * (2 * c + 1) + 1 + 2 * ((c + 1) * a) + 2 * c * a = 4 * (a * c) + 2 * a + 4 * c + 3 := by ring
+      have ej : c + 1 + (c + 1) * a = c + 1 + a * c + a := by ring
+      rw [ey, ej] at e1
+      -- walk c steps to (2 k - 1) p, then hit it
+      have hw := MO487119S.walk ((2 * c + 1) * q) (c + 1 + a * c + a) _ (2 * (a * c) + 2 * c) e1
+        (by ring) c (by
+          intro i hi
+          apply hcop1
+          · omega
+          · omega
+          · omega
+          · have : 4 * (a * c) + 2 * a + 4 * c + 3 + 2 * i - (2 * (2 * c + 1) + 1) = 2 * i + (2 * (2 * c + 1)) * a := by
+              have : (2 * (2 * c + 1)) * a = 4 * (a * c) + 2 * a := by ring
+              omega
+            rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]; omega
+          · exact MO487119S.ndvd _ (2 * c + 1) (2 * a + 2) (2 * i + 1) (by ring) (by omega) (by omega))
+      have hgp := MO487119S.gcd_p (2 * a + 3) (2 * c + 1) q hq (by omega) (by omega)
+      have e3 : 4 * (a * c) + 2 * a + 4 * c + 3 + 2 * c = (2 * a + 3) * (2 * c + 1) := by ring
+      rw [← e3, show 2 * c + 1 = 2 * c + 1 by rfl] at hgp
+      have hht := MO487119S.hit ((2 * c + 1) * q) _ _ _ (2 * c) hw.1 hw.2 hgp
+      have ej2 : c + 1 + a * c + a + c + 1 = c + 1 + (a * c + c) + (a + 1) := by ring
+      rw [ej2] at hht
+      rw [hht.1]; ring
+  -- walk from 2 k p + 1 to B = b q, all values coprime to p q
+  have hq3 : 3 ≤ q := by omega
+  obtain ⟨L, hL⟩ : ∃ L, b * q = 4 * (a * c) + 4 * c + 2 * a + 3 + 2 * L :=
+    ⟨(b * q - (4 * (a * c) + 4 * c + 2 * a + 3)) / 2, by omega⟩
+  have hw := MO487119S.walk ((2 * c + 1) * q) (c + 1 + a * c + a) _ (2 * (a * c) + 2 * c) hx
+    (by ring) L (by
+      intro i hi
+      apply hcop1
+      · omega
+      · omega
+      · omega
+      · have : 4 * (a * c) + 4 * c + 2 * a + 3 + 2 * i - (2 * (2 * c + 1) + 1) = 2 * i + (2 * (2 * c + 1)) * a := by
+          have : (2 * (2 * c + 1)) * a = 4 * (a * c) + 2 * a := by ring
+          omega
+        rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]; omega
+      · exact MO487119S.ndvd _ (2 * c + 1) (2 * a + 2) (2 * i + 1) (by ring) (by omega) (by omega))
+  have hgq : Nat.gcd (4 * (a * c) + 4 * c + 2 * a + 3 + 2 * L) ((2 * c + 1) * q) = (q - 1) + 1 := by
+    rw [← hL, MO487119S.gcd_q b (2 * c + 1) q hp (by omega) hbp]; omega
+  have hht := MO487119S.hit ((2 * c + 1) * q) _ _ _ (q - 1) hw.1 hw.2 hgq
+  have hE : (a + 1) * (2 * c) = 2 * (a * c) + 2 * c := by ring
+  rw [hE] at hdiv
+  have hcq : c * 3 ≤ c * q := Nat.mul_le_mul_left c hq3
+  refine MO487119N.run_fail_mod ((2 * c + 1) * q) r (c + 1 + a * c + a + L + 1)
+    (2 * (a * c) + 2 * c + (q - 1)) (by omega) hr hr2 hfin ?_ ?_ hdiv
+  · have := hht.2
+    omega
+  · intro i hi
+    have hw2 := MO487119S.walk ((2 * c + 1) * q) _ _ _ hht.1 hht.2 i (by
+      intro i' hi'
+      have := hcop i' (by omega)
+      rw [show 4 * (a * c) + 4 * c + 2 * a + 3 + 2 * L + 1 + (q - 1 + 1) + 2 * i' = b * q + q + 1 + 2 * i' by omega]
+      exact this)
+    rw [hw2.1]
+    have := hw2.2
+    congr 1
+    omega
+
+end MO487119Q2
+
+
+namespace MO487119C
+open OMA.S_mo_487119
+
+/-- Phase k cut to its first r values: only 2kp+1, ..., 2kp+2r-1 of phase k must be q-free. -/
+theorem phase_cut (p q r k : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (hr : r.Prime)
+    (hr2 : r ≠ 2) (h2r : 2 * r ≤ p + 1) (hk : 1 ≤ k) (hkq : 2 * k + 1 < q)
+    (hdiv : r ∣ 2 * (p * q) - 1 + k * (p - 1))
+    (hg : ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * k * p + 2 * r - 1 → d % 2 = 1 →
+      (d - (2 * p + 1)) % (2 * p) < p → Nat.gcd d (p * q) ∣ p) :
+    finalB (p * q) ≠ p * q := by
+  intro hfin
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  have hpo : p % 2 = 1 := by
+    rcases hp.eq_two_or_odd with h | h
+    · omega
+    · exact h
+  have hsm : ∀ s : ℕ, s.Prime → s ∣ p * q → p ≤ s := by
+    intro s hs hsd
+    rcases (Nat.Prime.dvd_mul hs).mp hsd with h | h
+    · rw [(Nat.prime_dvd_prime_iff_eq hs hp).mp h]
+    · rw [(Nat.prime_dvd_prime_iff_eq hs hq).mp h]; exact hpq.le
+  have hp2 := hp.two_le
+  have hqk : p * (2 * k + 2) ≤ p * q := Nat.mul_le_mul_left p (by omega)
+  have hn0 : p * q ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.mul_pos hp.pos hq.pos)
+  have hpj : (Classical.choose MO487119N.dseq_ex) (p * q) ((p - 1) / 2) = p := by
+    rw [MO487119D.dseq_low (p * q) p hsm hn0 _ (by omega)]; omega
+  have hj1 : (Classical.choose MO487119N.dseq_ex) (p * q) ((p - 1) / 2 + 1) = 2 * p + 1 := by
+    rw [MO487119N.dseq_succ, hpj, Nat.gcd_eq_left (dvd_mul_right p q)]; ring
+  have hkp : 2 * p + 1 + 2 * (k - 1) * p = 2 * k * p + 1 := by
+    obtain ⟨a, rfl⟩ : ∃ a, k = a + 1 := ⟨k - 1, by omega⟩
+    rw [Nat.add_sub_cancel]; ring
+  have hpure := MO487119V.dseq_pure_from_vis' (p * q) p (k - 1) ((p - 1) / 2 + 1) hp (by omega)
+    (dvd_mul_right p q)
+    (by rw [hj1, show 2 * p + 1 = 1 + p * 2 by ring, Nat.add_mul_mod_self_left]
+        exact Nat.mod_eq_of_lt hp.one_lt)
+    (by rw [hj1]; intro d h1 h2 hev hw; exact hg d h1 (by omega) (by omega) hw)
+  rw [hj1] at hpure
+  obtain ⟨c, hc⟩ : ∃ c, p = 2 * c + 1 := ⟨p / 2, by have := Nat.div_add_mod p 2; omega⟩
+  subst hc
+  obtain ⟨a, rfl⟩ : ∃ a, k = a + 1 := ⟨k - 1, by omega⟩
+  have hh : (2 * c + 1 + 1) / 2 = c + 1 := by omega
+  have hj : (2 * c + 1 - 1) / 2 + 1 = c + 1 := by omega
+  have hpm : 2 * c + 1 - 1 = 2 * c := by omega
+  have ha1 : a + 1 - 1 = a := by omega
+  rw [hh, hj, hpm, ha1] at hpure
+  rw [hpm] at hdiv
+  -- the start of phase k
+  have e1 := hpure ((c + 1) * a) (le_of_eq (mul_comm _ _))
+  have e2 : ((c + 1) * a) / (c + 1) = a := by
+    rw [Nat.mul_div_cancel_left _ (by omega)]
+  rw [e2] at e1
+  obtain ⟨M, hM⟩ : ∃ M, M = 2 * (a + 1) * (2 * c + 1) := ⟨_, rfl⟩
+  have hx : 2 * (2 * c + 1) + 1 + 2 * ((c + 1) * a) + 2 * c * a = M + 1 := by rw [hM]; ring
+  rw [hx] at e1
+  have he : 2 * ((c + 1) + (c + 1) * a) + (a + 1) * (2 * c) + 1 = M + 1 := by rw [hM]; ring
+  have hM1 : 2 * (2 * c + 1) + 2 * a * (2 * c + 1) = M := by rw [hM]; ring
+  have hM2 : 2 * (a + 1) * (2 * c + 1) = M := hM.symm
+  have hMe : M = 2 * ((a + 1) * (2 * c + 1)) := by rw [hM]; ring
+  have hcop : ∀ i, i < r - 1 → Nat.gcd (M + 1 + 2 * i) ((2 * c + 1) * q) = 1 := by
+    intro i hi
+    have hvis : (M + 1 + 2 * i - (2 * (2 * c + 1) + 1)) % (2 * (2 * c + 1)) < 2 * c + 1 := by
+      rw [show M + 1 + 2 * i - (2 * (2 * c + 1) + 1) = 2 * i + (2 * (2 * c + 1)) * a by
+        have : (2 * (2 * c + 1)) * a = 2 * a * (2 * c + 1) := by ring
+        omega, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+      omega
+    have hK := hg (M + 1 + 2 * i) (by omega) (by omega) (by omega) hvis
+    have hnd : ¬ (2 * c + 1) ∣ M + 1 + 2 * i :=
+      MO487119S.ndvd _ (2 * c + 1) (2 * (a + 1)) (2 * i + 1) (by rw [← hM2]; ring) (by omega) (by omega)
+    rcases (Nat.dvd_prime hp).mp hK with h | h
+    · exact h
+    · exact absurd (h ▸ Nat.gcd_dvd_left _ _) hnd
+  refine MO487119N.run_fail_mod ((2 * c + 1) * q) r ((c + 1) + (c + 1) * a) ((a + 1) * (2 * c))
+    (by omega) hr hr2 hfin ?_ ?_ hdiv
+  · have : (c + 1) + (c + 1) * a + r ≤ (c + 1) * (a + 2) := by nlinarith
+    have h5 : (c + 1) * (a + 2) + 1 ≤ (2 * c + 1) * (2 * (a + 1) + 2) := by nlinarith
+    omega
+  · intro i hi
+    obtain ⟨w1, w2⟩ := MO487119S.walk ((2 * c + 1) * q) ((c + 1) + (c + 1) * a) (M + 1)
+      ((a + 1) * (2 * c)) e1 he i (fun i' hi' => hcop i' (by omega))
+    rw [w1, ← w2]
+    congr 1
+    omega
+
+end MO487119C
+
 
 namespace MO487119RN
 open OMA.S_mo_487119
@@ -468,7 +706,7 @@ open OMA.S_mo_487119
 def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q) ≠ 7 * q
 
 /-- p ≥ 13: the parent class minus the odd-window start pattern, the q = (2m+1)p - c blocks,
-phase 0 and phase k of the pure start run. -/
+phase 0, phase k of the pure start run (first r values), and the phase after the first q-hit. -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r < p ∧ 2 * p < q ∧ r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧
@@ -483,8 +721,14 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) →
   (¬ ∃ r k : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ 1 ≤ k ∧ 2 * k + 1 < q ∧
       r ∣ 2 * (p * q) - 1 + k * (p - 1) ∧
-      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * p + 1 + 2 * k * p → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
+      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * k * p + 2 * r - 1 → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
         Nat.gcd d (p * q) ∣ p) →
+  (¬ ∃ r k b : ℕ, r.Prime ∧ r ≠ 2 ∧ 1 ≤ k ∧ b % 2 = 1 ∧ b < p ∧ 2 * k * p + 1 ≤ b * q ∧
+      b * q < (2 * k + 1) * p ∧
+      (∀ d, 2 * p + 1 ≤ d → d < b * q → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
+        Nat.gcd d (p * q) ∣ p) ∧
+      (∀ i, i < r → Nat.gcd (b * q + q + 1 + 2 * i) (p * q) = 1) ∧
+      r ∣ 2 * (p * q) - 1 + (k * (p - 1) + (q - 1))) →
   finalB (p * q) ≠ p * q
 
 theorem p_cases (p : ℕ) (hp : p.Prime) (hp3 : p % 3 = 1) : p = 7 ∨ 13 ≤ p := by
@@ -525,10 +769,18 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
   by_cases hG : ∃ r k : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ 1 ≤ k ∧ 2 * k + 1 < q ∧
       r ∣ 2 * (p * q) - 1 + k * (p - 1) ∧
-      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * p + 1 + 2 * k * p → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
+      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * k * p + 2 * r - 1 → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
         Nat.gcd d (p * q) ∣ p
   · obtain ⟨r, k, hr, hr2, h2r, hk, hkq, hdv, hg⟩ := hG
-    exact MO487119G.phase_k p q r k hp hq hpq hr hr2 h2r hk hkq hdv hg
-  exact h2 p q hp hq hpq h13 hp3 hq3 hA hB (fun h => hC ⟨h13, h⟩) hD' hE hR hF hG
+    exact MO487119C.phase_cut p q r k hp hq hpq hr hr2 h2r hk hkq hdv hg
+  by_cases hQ : ∃ r k b : ℕ, r.Prime ∧ r ≠ 2 ∧ 1 ≤ k ∧ b % 2 = 1 ∧ b < p ∧ 2 * k * p + 1 ≤ b * q ∧
+      b * q < (2 * k + 1) * p ∧
+      (∀ d, 2 * p + 1 ≤ d → d < b * q → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
+        Nat.gcd d (p * q) ∣ p) ∧
+      (∀ i, i < r → Nat.gcd (b * q + q + 1 + 2 * i) (p * q) = 1) ∧
+      r ∣ 2 * (p * q) - 1 + (k * (p - 1) + (q - 1))
+  · obtain ⟨r, k, b, hr, hr2, hk, hb, hbp, hb1, hb2, hg, hcop, hdv⟩ := hQ
+    exact MO487119Q2.after_q p q r k b hp (by omega) hq hpq hr hr2 hk hb hbp hb1 hb2 hg hcop hdv
+  exact h2 p q hp hq hpq h13 hp3 hq3 hA hB (fun h => hC ⟨h13, h⟩) hD' hE hR hF hG hQ
 
 end OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
