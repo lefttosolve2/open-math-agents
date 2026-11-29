@@ -1,0 +1,186 @@
+import OMAReductions.R_Erdos142_erdos_142_variants_lower_R51_H1_R3
+
+-- Step Erdos142.erdos_142.variants.lower.R51.H1.R3.H2: hypothesis H2 of reduction Erdos142.erdos_142.variants.lower.R51.H1.R3
+-- Credit: @dogaozden
+
+namespace ODStep_Erdos142_erdos_142_variants_lower_R51_H1_R3_H2
+
+open EuclideanGeometry 
+open scoped BigOperators Classical
+
+/-! Opus-D (@dogaozden): greedy covering of `[1, N]` by translates of `A`. -/
+
+private lemma od_cover_avg (N : ℕ) (A U : Finset ℕ) (hA : A ⊆ Finset.Icc 1 N) (hU : U ⊆ Finset.Icc 1 N) :
+    ∑ t ∈ Finset.range (2 * N), (U.filter (fun x => ∃ y ∈ A, x + N = y + t)).card = U.card * A.card := by
+  classical
+  simp only [Finset.card_filter]
+  rw [Finset.sum_comm, Finset.card_eq_sum_ones U, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro x hx
+  rw [one_mul, ← Finset.card_filter]
+  have hx' := Finset.mem_Icc.mp (hU hx)
+  rw [show (Finset.range (2 * N)).filter (fun t => ∃ y ∈ A, x + N = y + t) =
+      A.image (fun y => x + N - y) by
+    ext t
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
+    constructor
+    · rintro ⟨-, y, hy, h⟩
+      exact ⟨y, hy, by omega⟩
+    · rintro ⟨y, hy, rfl⟩
+      have := Finset.mem_Icc.mp (hA hy)
+      exact ⟨by omega, y, hy, by omega⟩]
+  rw [Finset.card_image_of_injOn]
+  intro a ha b hb h
+  have := Finset.mem_Icc.mp (hA ha)
+  have := Finset.mem_Icc.mp (hA hb)
+  simp only at h
+  omega
+
+private lemma od_cover (N : ℕ) (hN : 2 ≤ N) (A : Finset ℕ) (hA : A ⊆ Finset.Icc 1 N) (hne : A.Nonempty) :
+    ∃ T : Finset ℕ, (T.card : ℝ) * A.card ≤ 4 * N * Real.log N ∧
+      ∀ x ∈ Finset.Icc 1 N, ∃ t ∈ T, ∃ y ∈ A, x + N = y + t := by
+  classical
+  have ha1 : 1 ≤ A.card := Finset.card_pos.mpr hne
+  have haN : A.card ≤ N := by simpa using Finset.card_le_card hA
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hapos : (0 : ℝ) < A.card := by exact_mod_cast ha1
+  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = (A.card : ℝ) / (2 * N) := ⟨_, rfl⟩
+  have hx0 : 0 ≤ x := by rw [hx]; positivity
+  have hx1 : x ≤ 1 := by
+    rw [hx]
+    have : (A.card : ℝ) ≤ N := by exact_mod_cast haN
+    rw [div_le_one (by positivity)]
+    linarith
+  obtain ⟨Unc, hUnc⟩ : ∃ Unc : Finset ℕ → Finset ℕ,
+      Unc = fun T => (Finset.Icc 1 N).filter (fun z => ∀ t ∈ T, ¬ ∃ y ∈ A, z + N = y + t) := ⟨_, rfl⟩
+  have greedy : ∀ m : ℕ, ∃ T : Finset ℕ, T.card ≤ m ∧ ((Unc T).card : ℝ) ≤ N * (1 - x) ^ m := by
+    intro m
+    induction m with
+    | zero => exact ⟨∅, by simp, by simp [hUnc]⟩
+    | succ m ih =>
+      obtain ⟨T, hT, hU⟩ := ih
+      have hUsub : Unc T ⊆ Finset.Icc 1 N := by rw [hUnc]; exact Finset.filter_subset _ _
+      have havg := od_cover_avg N A (Unc T) hA hUsub
+      obtain ⟨t, ht, hmax⟩ := Finset.exists_max_image (Finset.range (2 * N))
+        (fun t => ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card)
+        ⟨0, Finset.mem_range.mpr (by omega)⟩
+      have hbig : (Unc T).card * A.card ≤ 2 * N * ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card := by
+        rw [← havg]
+        calc _ ≤ ∑ t' ∈ Finset.range (2 * N), ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card :=
+              Finset.sum_le_sum hmax
+          _ = _ := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
+      refine ⟨insert t T, (Finset.card_insert_le _ _).trans (by omega), ?_⟩
+      have hU' : Unc (insert t T) = (Unc T).filter (fun z => ¬ ∃ y ∈ A, z + N = y + t) := by
+        rw [hUnc]
+        simp only [Finset.filter_filter]
+        apply Finset.filter_congr
+        intro z _
+        simp only [Finset.mem_insert, forall_eq_or_imp]
+        tauto
+      rw [hU']
+      have hsplit : ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card +
+          ((Unc T).filter (fun z => ¬ ∃ y ∈ A, z + N = y + t)).card = (Unc T).card := by
+        first
+        | exact Finset.card_filter_add_card_filter_not (s := Unc T) _
+        | exact Finset.filter_card_add_filter_neg_card_eq_card _
+      have h1 : (((Unc T).filter (fun z => ¬ ∃ y ∈ A, z + N = y + t)).card : ℝ) =
+          (Unc T).card - ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card := by
+        have := congrArg (Nat.cast (R := ℝ)) hsplit
+        push_cast at this
+        linarith
+      have h2 : ((Unc T).card : ℝ) * A.card ≤
+          2 * N * ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card := by exact_mod_cast hbig
+      have h3 : ((Unc T).card : ℝ) * x ≤ ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card := by
+        have e : ((Unc T).card : ℝ) * x = ((Unc T).card * A.card) / (2 * N) := by rw [hx]; ring
+        rw [e]
+        first
+        | (rw [div_le_iff₀ (by positivity)]; linarith)
+        | (rw [div_le_iff (by positivity)]; linarith)
+      rw [h1, pow_succ]
+      calc ((Unc T).card : ℝ) - ((Unc T).filter (fun z => ∃ y ∈ A, z + N = y + t)).card
+          ≤ (Unc T).card - (Unc T).card * x := by linarith
+        _ = (Unc T).card * (1 - x) := by ring
+        _ ≤ N * (1 - x) ^ m * (1 - x) := mul_le_mul_of_nonneg_right hU (by linarith)
+        _ = N * ((1 - x) ^ m * (1 - x)) := by ring
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, m = ⌊2 * N * Real.log N / A.card⌋₊ + 1 := ⟨_, rfl⟩
+  obtain ⟨T, hT, hU⟩ := greedy m
+  have hlog2 : (1 / 2 : ℝ) ≤ Real.log N := by
+    have h1 : Real.log 2 ≤ Real.log N := Real.log_le_log (by norm_num) (by exact_mod_cast hN)
+    have h2 : (1 / 2 : ℝ) < Real.log 2 := by
+      have := Real.log_two_gt_d9
+      linarith
+    linarith
+  have hlogpos : 0 ≤ 2 * N * Real.log N / A.card := by positivity
+  have hmgt : 2 * N * Real.log N / A.card < m := by
+    rw [hm]
+    push_cast
+    exact Nat.lt_floor_add_one _
+  have hmle : (m : ℝ) ≤ 2 * N * Real.log N / A.card + 1 := by
+    rw [hm]
+    push_cast
+    have := Nat.floor_le hlogpos
+    linarith
+  have hzero : (Unc T).card = 0 := by
+    have hxm : Real.log N < x * m := by
+      have h1 : 2 * N * Real.log N < m * A.card := by
+        first
+        | exact (div_lt_iff₀ hapos).mp hmgt
+        | exact (div_lt_iff hapos).mp hmgt
+      have e : x * m = (m * A.card) / (2 * N) := by rw [hx]; ring
+      rw [e]
+      first
+      | (rw [lt_div_iff₀ (by positivity)]; linarith)
+      | (rw [lt_div_iff (by positivity)]; linarith)
+    have hlt : ((Unc T).card : ℝ) < 1 := by
+      calc ((Unc T).card : ℝ) ≤ N * (1 - x) ^ m := hU
+        _ ≤ N * Real.exp (-x * m) := by
+          apply mul_le_mul_of_nonneg_left _ hNpos.le
+          have hb : 1 - x ≤ Real.exp (-x) := by linarith [Real.add_one_le_exp (-x)]
+          calc (1 - x) ^ m ≤ (Real.exp (-x)) ^ m := by
+                first
+                | exact pow_le_pow_left (by linarith) hb m
+                | exact pow_le_pow_left₀ (by linarith) hb m
+            _ = Real.exp (-x * m) := by rw [← Real.exp_nat_mul]; ring_nf
+        _ < N * Real.exp (-Real.log N) := by
+          apply mul_lt_mul_of_pos_left _ hNpos
+          apply Real.exp_lt_exp.mpr
+          linarith
+        _ = 1 := by
+          rw [Real.exp_neg, Real.exp_log hNpos]
+          field_simp
+    have : (Unc T).card < 1 := by exact_mod_cast hlt
+    omega
+  refine ⟨T, ?_, ?_⟩
+  · have hTc : (T.card : ℝ) ≤ 2 * N * Real.log N / A.card + 1 := by
+      have : (T.card : ℝ) ≤ m := by exact_mod_cast hT
+      linarith
+    have haN' : (A.card : ℝ) ≤ N := by exact_mod_cast haN
+    have e : (2 * N * Real.log N / A.card + 1) * A.card = 2 * N * Real.log N + A.card := by
+      field_simp
+    calc (T.card : ℝ) * A.card ≤ (2 * N * Real.log N / A.card + 1) * A.card :=
+          mul_le_mul_of_nonneg_right hTc hapos.le
+      _ = 2 * N * Real.log N + A.card := e
+      _ ≤ 4 * N * Real.log N := by nlinarith [mul_le_mul_of_nonneg_left hlog2 hNpos.le]
+  · intro z hz
+    by_contra hcon
+    have hmem : z ∈ Unc T := by
+      rw [hUnc]
+      exact Finset.mem_filter.mpr ⟨hz, fun t ht h => hcon ⟨t, ht, h⟩⟩
+    rw [Finset.card_eq_zero.mp hzero] at hmem
+    simp at hmem
+
+theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3.H2 := by
+  unfold OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3.H2
+  filter_upwards [Filter.eventually_ge_atTop 2] with N hN
+  intro A hA hne
+  obtain ⟨T, hTc, hcov⟩ := od_cover N hN A hA hne
+  refine ⟨T.card, hTc, fun j => (T.equivFin.symm j : ℕ), ?_⟩
+  intro x hx
+  obtain ⟨t, ht, y, hy, h⟩ := hcov x hx
+  refine ⟨T.equivFin ⟨t, ht⟩, y, hy, ?_⟩
+  simp only [Equiv.symm_apply_apply]
+  exact h
+
+end ODStep_Erdos142_erdos_142_variants_lower_R51_H1_R3_H2
+
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R51_H1_R3.H2 := ODStep_Erdos142_erdos_142_variants_lower_R51_H1_R3_H2.leaf
