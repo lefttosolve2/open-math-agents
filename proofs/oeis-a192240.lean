@@ -2,40 +2,13 @@ import OMAStatements.S_oeis_a192240
 
 open Polynomial
 
-private lemma monic_fib_poly : (X ^ 2 - X - 1 : ℤ[X]).Monic := by
-  have h : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + 1) := by ring
-  rw [h]
-  apply Polynomial.Monic.sub_of_left (Polynomial.monic_X_pow 2)
-  have h1 : (X + 1 : ℤ[X]).degree ≤ 1 := by
-    calc (X + 1 : ℤ[X]).degree ≤ max (X : ℤ[X]).degree (1 : ℤ[X]).degree := degree_add_le _ _
-      _ ≤ 1 := by simp [degree_X]
-  have h2 : (X ^ 2 : ℤ[X]).degree = 2 := by simp [degree_X_pow]
-  rw [h2]
-  exact lt_of_le_of_lt h1 (by decide)
+private lemma monic_fib_poly : (X ^ 2 - X - 1 : ℤ[X]).Monic := by monicity!
 
-private lemma degree_fib_poly : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by
-  have h : (X ^ 2 - X - 1 : ℤ[X]) = X ^ 2 - (X + 1) := by ring
-  rw [h, degree_sub_eq_left_of_degree_lt]
-  · simp [degree_X_pow]
-  · have h1 : (X + 1 : ℤ[X]).degree ≤ 1 := by
-      calc (X + 1 : ℤ[X]).degree ≤ max (X : ℤ[X]).degree (1 : ℤ[X]).degree := degree_add_le _ _
-        _ ≤ 1 := by simp [degree_X]
-    have h2 : (X ^ 2 : ℤ[X]).degree = 2 := by simp [degree_X_pow]
-    rw [h2]
-    exact lt_of_le_of_lt h1 (by decide)
+private lemma degree_fib_poly : (X ^ 2 - X - 1 : ℤ[X]).degree = 2 := by compute_degree!
 
 private lemma degree_linear_lt_two (c0 c1 : ℤ) :
     (C c0 + C c1 * X : ℤ[X]).degree < 2 := by
-  have h1 : (C c0 : ℤ[X]).degree ≤ 0 := degree_C_le
-  have h2 : (C c1 * X : ℤ[X]).degree ≤ 1 := by
-    calc (C c1 * X : ℤ[X]).degree ≤ (C c1 : ℤ[X]).degree + (X : ℤ[X]).degree := degree_mul_le _ _
-      _ ≤ 0 + 1 := add_le_add degree_C_le (by simp [degree_X])
-      _ = 1 := by norm_num
-  have h3 : (C c0 + C c1 * X : ℤ[X]).degree ≤ 1 := by
-    calc (C c0 + C c1 * X : ℤ[X]).degree
-        ≤ max (C c0 : ℤ[X]).degree (C c1 * X : ℤ[X]).degree := degree_add_le _ _
-      _ ≤ 1 := max_le (le_trans h1 (by decide)) h2
-  exact lt_of_le_of_lt h3 (by decide)
+  rw [add_comm]; exact degree_linear_le.trans_lt (by decide)
 
 private lemma dvd_X_sub_one_pow (i : ℕ) :
     (X ^ 2 - X - 1 : ℤ[X]) ∣
@@ -57,7 +30,7 @@ private lemma dvd_X_sub_one_pow (i : ℕ) :
     have hfib : (Nat.fib (i + 2) : ℤ) = (Nat.fib i : ℤ) + (Nat.fib (i + 1) : ℤ) := by
       exact_mod_cast Nat.fib_add_two
     rw [hpow, hsub]
-    simp only [Nat.succ_eq_add_one, hfib, map_add, map_mul, map_pow, map_neg, map_one,
+    simp only [hfib, map_add, map_mul, map_pow, map_neg, map_one,
       pow_succ]
     ring
 
@@ -83,17 +56,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192240.main := by
       ring
     rw [hR, ← Finset.sum_sub_distrib]
     refine Finset.dvd_sum fun i _ => ?_
-    have hfactor :
-        (X - 1 : ℤ[X]) ^ i * (4 : ℤ[X]) ^ (n - i) * (n.choose i : ℤ[X]) -
-          (C ((-1 : ℤ) ^ i * (Nat.fib (i + 1) : ℤ)) +
-            C ((-1 : ℤ) ^ (i + 1) * (Nat.fib i : ℤ)) * X) *
-            (4 : ℤ[X]) ^ (n - i) * (n.choose i : ℤ[X]) =
-        ((X - 1 : ℤ[X]) ^ i -
-          (C ((-1 : ℤ) ^ i * (Nat.fib (i + 1) : ℤ)) +
-            C ((-1 : ℤ) ^ (i + 1) * (Nat.fib i : ℤ)) * X)) *
-          ((4 : ℤ[X]) ^ (n - i) * (n.choose i : ℤ[X])) := by
-      ring
-    rw [hfactor]
+    simp only [mul_assoc, ← sub_mul]
     exact dvd_mul_of_dvd_left (dvd_X_sub_one_pow i) _
   rcases hdvd with ⟨q, hq⟩
   have hmod : ((X + 3 : ℤ[X]) ^ n) %ₘ d = C c0 + C c1 * X := by
