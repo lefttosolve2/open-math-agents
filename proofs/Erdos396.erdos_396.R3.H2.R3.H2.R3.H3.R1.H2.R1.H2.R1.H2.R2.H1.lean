@@ -1,0 +1,6 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R1_H2_R1_H2_R2
+import Mathlib
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R1_H2_R1_H2_R2.H1 := by
+  intro a b ha hb h
+  exact (Nat.factorization_prime_le_iff_dvd ha.ne' hb.ne').mp h
