@@ -1,6 +1,6 @@
 import OMAReductions.R_OeisA303656_conjecture_R1
 
--- Shorter verification of the finite range originally proved by @dogaozden.
+/-! The representations in the finite range are verified by explicit witnesses. -/
 namespace OMA.A303656Finite
 
 -- Each array index n >= 2 stores (x, y, k, m) for n = x^2 + y^2 + 3^k + 5^m.
