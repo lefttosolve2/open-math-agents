@@ -1,78 +1,49 @@
 import OMAReductions.R_Erdos101_erdos_101_R5_H2_R4
-import Mathlib
 
--- Step Erdos101.erdos_101.R5.H2.R4.H1: hypothesis H1 of reduction Erdos101.erdos_101.R5.H2.R4
--- Credit: @futurum-dev
--- Uses bary_exists_unique and bary_ne_zero_of_not_mem_sides from the reduction file.
+/-! Count the seven Boolean sign triples by removing the all-negative triple. -/
 
-/-! Every point of W has barycentric coordinates (b1, b2, b3) with respect to the triangle, all nonzero because the
-point is off the three side lines, and not all negative because they sum to 1. So W is covered by the seven sign
-chambers, and one of them contains at least |W| / 7 >= (eta / 7) |V| points. -/
-
-namespace OMA101Bary
-
-lemma seven {α : Type*} [DecidableEq α] (W : Finset α) (F : Fin 7 → Finset α)
-    (hcov : W ⊆ Finset.univ.biUnion F) (x : ℝ) (hx : 7 * x ≤ W.card) :
-    ∃ i, x ≤ ((F i).card : ℝ) := by
-  by_contra h
-  have h' : ∀ i, ((F i).card : ℝ) < x := fun i => not_le.mp fun hle => h ⟨i, hle⟩
-  have h1 : (W.card : ℝ) ≤ ∑ i, ((F i).card : ℝ) := by
-    exact_mod_cast (Finset.card_le_card hcov).trans Finset.card_biUnion_le
-  have h2 : ∑ i : Fin 7, ((F i).card : ℝ) < ∑ _i : Fin 7, x :=
-    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun i _ => h' i)
-  simp at h2
-  linarith
-
-end OMA101Bary
-
-open EuclideanGeometry OMA101Bary in
-open scoped Classical in
+open Finset EuclideanGeometry OMA.R_Erdos101_erdos_101_R5_H2_R4 in
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R5_H2_R4.H1 := by
-  intro η hη V W hWV q1 q2 q3 hnc hW hsize
-  choose b1 b2 b3 hsum hrec huniq using
-    fun p => OMA.R_Erdos101_erdos_101_R5_H2_R4.bary_exists_unique hnc p
-  let s1 : Fin 7 → ℝ := ![1, 1, 1, 1, -1, -1, -1]
-  let s2 : Fin 7 → ℝ := ![1, 1, -1, -1, 1, 1, -1]
-  let s3 : Fin 7 → ℝ := ![1, -1, 1, -1, 1, -1, 1]
-  let F : Fin 7 → Finset ℝ² := fun i =>
-    W.filter (fun p => 0 < s1 i * b1 p ∧ 0 < s2 i * b2 p ∧ 0 < s3 i * b3 p)
-  have hcov : W ⊆ Finset.univ.biUnion F := by
-    intro p hp
-    obtain ⟨h12, h23, h31⟩ := hW p hp
-    obtain ⟨n1, n2, n3⟩ := OMA.R_Erdos101_erdos_101_R5_H2_R4.bary_ne_zero_of_not_mem_sides
-      (hsum p) (hrec p) h12 h23 h31
-    have mk : ∀ i : Fin 7, (0 < s1 i * b1 p ∧ 0 < s2 i * b2 p ∧ 0 < s3 i * b3 p) →
-        p ∈ Finset.univ.biUnion F := fun i h =>
-      Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hp, h⟩⟩
-    have hs := hsum p
-    rcases lt_trichotomy (b1 p) 0 with a | a | a
-    · rcases lt_trichotomy (b2 p) 0 with b | b | b
-      · rcases lt_trichotomy (b3 p) 0 with c | c | c
-        · exfalso
-          linarith
-        · exact absurd c n3
-        · exact mk 6 (by simp [s1, s2, s3, a, b, c])
-      · exact absurd b n2
-      · rcases lt_trichotomy (b3 p) 0 with c | c | c
-        · exact mk 5 (by simp [s1, s2, s3, a, b, c])
-        · exact absurd c n3
-        · exact mk 4 (by simp [s1, s2, s3, a, b, c])
-    · exact absurd a n1
-    · rcases lt_trichotomy (b2 p) 0 with b | b | b
-      · rcases lt_trichotomy (b3 p) 0 with c | c | c
-        · exact mk 3 (by simp [s1, s2, s3, a, b, c])
-        · exact absurd c n3
-        · exact mk 2 (by simp [s1, s2, s3, a, b, c])
-      · exact absurd b n2
-      · rcases lt_trichotomy (b3 p) 0 with c | c | c
-        · exact mk 1 (by simp [s1, s2, s3, a, b, c])
-        · exact absurd c n3
-        · exact mk 0 (by simp [s1, s2, s3, a, b, c])
-  obtain ⟨i, hi⟩ := seven W F hcov ((η / 7) * (V.card : ℝ)) (by linarith)
-  refine ⟨s1 i, s2 i, s3 i, ?_, ?_, ?_, ?_, F i, Finset.filter_subset _ _, hi, ?_⟩
-  · fin_cases i <;> simp [s1]
-  · fin_cases i <;> simp [s2]
-  · fin_cases i <;> simp [s3]
-  · fin_cases i <;> norm_num [s1, s2, s3]
+  classical
+  intro η _ V W _ q1 q2 q3 nc off density
+  choose x y z sum rec unique using fun p => bary_exists_unique nc p
+  let sign (b : Bool) : ℝ := if b then 1 else -1
+  let codes := (univ : Finset (Bool × Bool × Bool)).erase (false,false,false)
+  let code (p : ℝ²) := (decide (0 < x p), decide (0 < y p), decide (0 < z p))
+  let F i := W.filter fun p => code p = i
+  have belongs (p : ℝ²) : code p ∈ codes := by
+    refine mem_erase.mpr ⟨?_, mem_univ _⟩
+    intro h
+    have a := of_decide_eq_false (congrArg Prod.fst h)
+    have b := of_decide_eq_false (congrArg (fun j => j.2.1) h)
+    have c := of_decide_eq_false (congrArg (fun j => j.2.2) h)
+    linarith only [sum p, le_of_not_gt a, le_of_not_gt b, le_of_not_gt c]
+  have cover : W ⊆ codes.biUnion F := fun p hp =>
+    mem_biUnion.mpr ⟨code p, belongs p, mem_filter.mpr ⟨hp,rfl⟩⟩
+  have ncodes : codes.Nonempty := ⟨(true,false,false), by simp [codes]⟩
+  have num : codes.card = 7 := by simp [codes, card_erase_of_mem, Fintype.card_prod]
+  obtain ⟨i, hi, large⟩ : ∃ i ∈ codes, η / 7 * (V.card : ℝ) ≤ (F i).card := by
+    by_contra! small
+    have upper := sum_lt_sum_of_nonempty ncodes (fun j hj => small j hj)
+    rw [sum_const, nsmul_eq_mul, num] at upper
+    have lower : (W.card : ℝ) ≤ ∑ j ∈ codes, ((F j).card : ℝ) := by
+      exact_mod_cast (card_le_card cover).trans card_biUnion_le
+    linarith
+  have sides (b : Bool) : sign b = 1 ∨ sign b = -1 := by cases b <;> simp [sign]
+  have neg (b : Bool) : sign b = -1 ↔ b = false := by cases b <;> norm_num [sign]
+  have positive (t : ℝ) (ht : t ≠ 0) : 0 < sign (decide (0 < t)) * t := by
+    by_cases h : 0 < t
+    · simp [sign, h]
+    · have : t < 0 := lt_of_le_of_ne (le_of_not_gt h) ht
+      simp [sign, h, this]
+  refine ⟨sign i.1, sign i.2.1, sign i.2.2, sides _, sides _, sides _, ?_,
+    F i, filter_subset _ _, large, ?_⟩
+  · rintro ⟨a,b,c⟩
+    exact (mem_erase.mp hi).1 (Prod.ext ((neg _).mp a)
+      (Prod.ext ((neg _).mp b) ((neg _).mp c)))
   · intro p hp
-    exact ⟨b1 p, b2 p, b3 p, hsum p, hrec p, (Finset.mem_filter.mp hp).2⟩
+    obtain ⟨hw, e⟩ := mem_filter.mp hp
+    obtain ⟨ab,bc,ca⟩ := off p hw
+    obtain ⟨a,b,c⟩ := bary_ne_zero_of_not_mem_sides (sum p) (rec p) ab bc ca
+    rw [← e]
+    exact ⟨x p, y p, z p, sum p, rec p, positive _ a, positive _ b, positive _ c⟩
