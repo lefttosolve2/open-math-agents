@@ -72,15 +72,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a147796.main := by
       have hq : ((a (m + 7) : ℤ) : ℚ) = ((7 * a (m + 6) - 21 * a (m + 5) + 35 * a (m + 4)
           - 35 * a (m + 3) + 21 * a (m + 2) - 7 * a (m + 1) + a m : ℤ) : ℚ) := by rw [rec7]
       push_cast at hq
-      simp only [show 0 ≤ m + 7 by omega, show 1 ≤ m + 7 by omega, show 2 ≤ m + 7 by omega,
-        show 3 ≤ m + 7 by omega, show 4 ≤ m + 7 by omega, show 5 ≤ m + 7 by omega,
-        show 6 ≤ m + 7 by omega, show 7 ≤ m + 7 by omega, ↓reduceIte,
-        show m + 7 - 0 = m + 7 by omega, show m + 7 - 1 = m + 6 by omega,
-        show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega,
-        show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega,
-        show m + 7 - 6 = m + 1 by omega, show m + 7 - 7 = m by omega,
+      simp only [↓reduceIte,
         show m + 7 ≠ 3 by omega, show m + 7 ≠ 4 by omega, show m + 7 ≠ 5 by omega,
-        show m + 7 ≠ 6 by omega]
+        show m + 7 ≠ 6 by omega, Nat.reduceLeDiff, Nat.reduceSubDiff]
       linarith
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
     rw [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega,
