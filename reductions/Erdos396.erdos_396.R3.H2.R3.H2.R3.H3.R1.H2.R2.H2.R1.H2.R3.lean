@@ -17,7 +17,7 @@ triage notes `#332929` and `#336592`):
    `B * (k + 1) * π(A * T)` exceptions.
 4. Bridge cofactor base-`p` carries `p ^ j ≤ 2 * (((n - i) / p) % p ^ j)` (`j ≥ 1`) to the
    logarithmic Kummer-carry filter at `j + 1` (`cofactor_carry_to_log_filter`), eliminating
-   `Nat.log p (2 * n)` and `Ico` cardinality from the open core.
+   `Nat.«log» p (2 * n)` and `Ico` cardinality from the open core.
 5. Split into medium-prime cofactor-carry density (`H1`) and the unconditional sublinear
    prime-counting bound `m * π(X) ≤ X` for large `X` (`H2`).
 -/
@@ -52,7 +52,7 @@ private lemma pow_dvd_prod_pow {s : Finset ℕ} {p m : ℕ} (hp : p ∈ s) :
   | empty => simp at hp
   | @insert a s ha ih =>
     rw [prod_insert ha]
-    rcases mem_insert.mp hp with rfl | hps
+    rcases mem_insert.«mp» hp with rfl | hps
     · exact dvd_mul_right _ _
     · exact dvd_mul_of_dvd_right (ih hps) _
 
@@ -61,12 +61,12 @@ private lemma prime_dvd_prod_pow {s : Finset ℕ} {p m : ℕ} (hp : p.Prime)
   induction s using Finset.induction_on with
   | empty =>
     rw [prod_empty] at hd
-    have hle := Nat.le_of_dvd (by omega) hd
+    have hle := Nat.«le_of_dvd» (by omega) hd
     have hp2 := hp.two_le
     omega
   | @insert a s ha ih =>
     rw [prod_insert ha] at hd
-    rcases hp.dvd_mul.mp hd with hpa | hps
+    rcases hp.dvd_mul.«mp» hd with hpa | hps
     · exact ⟨a, mem_insert_self a s, hp.dvd_of_dvd_pow hpa⟩
     · obtain ⟨q, hqs, hpq⟩ := ih hps
       exact ⟨q, mem_insert_of_mem hqs, hpq⟩
@@ -77,20 +77,20 @@ private lemma primorial_pow_props {k B : ℕ} (hk : 8 ≤ k) (hB : k + 1 ≤ B) 
     (∀ p : ℕ, p.Prime → (p ∣ A ↔ p ≤ B)) ∧
     (∀ p : ℕ, p.Prime → p ≤ k + 1 → p ^ (k + 1) ∣ A) := by
   intro A
-  have hA_pos : 0 < A := prod_pow_pos (fun p hp => (mem_filter.mp hp).2.pos)
+  have hA_pos : 0 < A := prod_pow_pos (fun p hp => (mem_filter.«mp» hp).2.pos)
   have h2_mem : 2 ∈ (range (B + 1)).filter Nat.Prime :=
-    mem_filter.mpr ⟨mem_range.mpr (by omega), [invalid URL]_two⟩
+    mem_filter.mpr ⟨mem_range.mpr (by omega), Nat.«prime_two»⟩
   have h2_dvd : 2 ^ (k + 1) ∣ A := pow_dvd_prod_pow h2_mem
-  have h2_le : 2 ^ (k + 1) ≤ A := Nat.le_of_dvd hA_pos h2_dvd
+  have h2_le : 2 ^ (k + 1) ≤ A := Nat.«le_of_dvd» hA_pos h2_dvd
   have hk2 : k + 1 < 2 ^ (k + 1) := lt_two_pow_self_aux (k + 1)
   refine ⟨by omega, ?_, ?_⟩
   · intro p hp
     constructor
     · intro hdvd
       obtain ⟨q, hq_mem, hpq⟩ := prime_dvd_prod_pow hp hdvd
-      have hq_lt : q < B + 1 := mem_range.mp (mem_filter.mp hq_mem).1
-      have hq_pr : q.Prime := (mem_filter.mp hq_mem).2
-      have heq : p = q := ([invalid URL]_dvd_prime_iff_eq hp hq_pr).mp hpq
+      have hq_lt : q < B + 1 := mem_range.«mp» (mem_filter.«mp» hq_mem).1
+      have hq_pr : q.Prime := (mem_filter.«mp» hq_mem).2
+      have heq : p = q := (Nat.«prime_dvd_prime_iff_eq» hp hq_pr).«mp» hpq
       omega
     · intro hpB
       have hp_mem : p ∈ (range (B + 1)).filter Nat.Prime :=
@@ -106,11 +106,11 @@ private lemma sqrt_add_one_le_div {A B T : ℕ} (hB : 1 ≤ B) (hT1 : 4 * A * B 
   have h2B_pos : 0 < 2 * B := by omega
   have h1 : 1 ≤ T / (2 * B) := Nat.div_pos hT2 h2B_pos
   have hsq : Nat.sqrt (A * T) ≤ T / (2 * B) := by
-    apply Nat.le_of_lt_succ
+    apply Nat.«le_of_lt_succ»
     rw [Nat.sqrt_lt']
     have hmod : T < 2 * B * (T / (2 * B) + 1) := by
       have := Nat.div_add_mod T (2 * B)
-      have := Nat.mod_lt T h2B_pos
+      have := Nat.«mod_lt» T h2B_pos
       nlinarith
     have hmul : 4 * B ^ 2 * (A * T) ≤ T * T := by nlinarith
     have hsq2 : T * T < (2 * B * (T / (2 * B) + 1)) * (2 * B * (T / (2 * B) + 1)) :=
@@ -120,9 +120,9 @@ private lemma sqrt_add_one_le_div {A B T : ℕ} (hB : 1 ≤ B) (hT1 : 4 * A * B 
     rw [hrew] at hsq2
     have hlt : 4 * B ^ 2 * (A * T) < 4 * B ^ 2 * ((T / (2 * B) + 1) ^ 2) :=
       lt_of_le_of_lt hmul hsq2
-    exact (Nat.mul_lt_mul_left (by positivity)).mp hlt
+    exact (Nat.mul_lt_mul_left (by positivity)).«mp» hlt
   have h2 : 2 * (T / (2 * B)) ≤ T / B := by
-    rw [Nat.le_div_iff_mul_le (by omega)]
+    rw [Nat.«le_div_iff_mul_le» (by omega)]
     have hdiv := Nat.div_mul_le_self T (2 * B)
     linarith
   omega
@@ -134,7 +134,7 @@ private lemma bad_large_prime_card_le {k A B T : ℕ} (hA : k + 2 ≤ A) :
   let Bad := (range T).filter (fun u =>
     ∃ i ≤ k, ∃ p : ℕ, p.Prime ∧ A * T < B * p ∧ p ∣ A * (u + 1) - 1 - i)
   let Pr := (range (A * T)).filter Nat.Prime
-  have hsub : Bad ⊆ Pr.biUnion (fun p => (Icc 1 B).biUnion
+  have hsub : Bad ⊆ Pr.«biUnion» (fun p => (Icc 1 B).«biUnion»
       (fun q => (range (k + 1)).image (fun i => (p * q + 1 + i) / A - 1))) := by
     intro u hu
     simp only [Bad, mem_filter, mem_range] at hu
@@ -142,7 +142,7 @@ private lemma bad_large_prime_card_le {k A B T : ℕ} (hA : k + 2 ≤ A) :
     obtain ⟨q, hq⟩ := hpdvd
     have hApos : 0 < A := by omega
     have hAT_ge : A * (u + 1) ≤ A * T := Nat.mul_le_mul_left A (by omega)
-    have hAu1 : k + 2 ≤ A * (u + 1) := le_trans hA (Nat.le_mul_of_pos_right A (by omega))
+    have hAu1 : k + 2 ≤ A * (u + 1) := le_trans hA (Nat.«le_mul_of_pos_right» A (by omega))
     have hpos : 0 < A * (u + 1) - 1 - i := by omega
     have hq1 : 1 ≤ q := by
       by_contra h0
@@ -152,10 +152,10 @@ private lemma bad_large_prime_card_le {k A B T : ℕ} (hA : k + 2 ≤ A) :
     have hqB : q ≤ B := by
       have hlt : p * q < B * p := by omega
       have : p * q < p * B := by rwa [Nat.mul_comm B p] at hlt
-      have := (Nat.mul_lt_mul_left hp.pos).mp this
+      have := (Nat.mul_lt_mul_left hp.pos).«mp» this
       omega
     have hpAT : p < A * T := by
-      have : p ≤ p * q := Nat.le_mul_of_pos_right p (by omega)
+      have : p ≤ p * q := Nat.«le_mul_of_pos_right» p (by omega)
       omega
     have heq_u : (p * q + 1 + i) / A - 1 = u := by
       have heq : p * q + 1 + i = A * (u + 1) := by omega
@@ -168,16 +168,16 @@ private lemma bad_large_prime_card_le {k A B T : ℕ} (hA : k + 2 ≤ A) :
     rw [mem_image]
     exact ⟨i, mem_range.mpr (by omega), heq_u⟩
   calc Bad.card
-      ≤ (Pr.biUnion (fun p => (Icc 1 B).biUnion
+      ≤ (Pr.«biUnion» (fun p => (Icc 1 B).«biUnion»
           (fun q => (range (k + 1)).image (fun i => (p * q + 1 + i) / A - 1)))).card :=
         card_le_card hsub
-    _ ≤ ∑ p ∈ Pr, ((Icc 1 B).biUnion
+    _ ≤ ∑ p ∈ Pr, ((Icc 1 B).«biUnion»
           (fun q => (range (k + 1)).image (fun i => (p * q + 1 + i) / A - 1))).card :=
         card_biUnion_le
     _ ≤ ∑ _p ∈ Pr, B * (k + 1) := by
         apply sum_le_sum
         intro p _
-        calc ((Icc 1 B).biUnion
+        calc ((Icc 1 B).«biUnion»
               (fun q => (range (k + 1)).image (fun i => (p * q + 1 + i) / A - 1))).card
             ≤ ∑ q ∈ Icc 1 B, ((range (k + 1)).image (fun i => (p * q + 1 + i) / A - 1)).card :=
               card_biUnion_le
@@ -191,14 +191,14 @@ private lemma bad_large_prime_card_le {k A B T : ℕ} (hA : k + 2 ≤ A) :
 private lemma cofactor_carry_to_log_filter {n p i j : ℕ} (hp : p.Prime)
     (hip : i < p) (hni : i ≤ n) (hdvd : p ∣ n - i) (hj : 1 ≤ j)
     (hcarry : p ^ j ≤ 2 * (((n - i) / p) % p ^ j)) :
-    1 ≤ ((Ico 1 (Nat.log p (2 * n) + 1)).filter
+    1 ≤ ((Ico 1 (Nat.«log» p (2 * n) + 1)).filter
       fun m => p ^ m ≤ 2 * (n % p ^ m)).card := by
   let q := (n - i) / p
   have hnq : n = p * q + i := by
     have hmul : p * q = n - i := Nat.mul_div_cancel' hdvd
     omega
   have hpj_pos : 0 < p ^ j := pow_pos hp.pos j
-  have hq_mod_lt : q % p ^ j < p ^ j := Nat.mod_lt q hpj_pos
+  have hq_mod_lt : q % p ^ j < p ^ j := Nat.«mod_lt» q hpj_pos
   have hq_div : p ^ j * (q / p ^ j) + q % p ^ j = q := Nat.div_add_mod q (p ^ j)
   have hn_decomp : n = (p * (q % p ^ j) + i) + p ^ (j + 1) * (q / p ^ j) := by
     calc n = p * q + i := hnq
@@ -213,19 +213,19 @@ private lemma cofactor_carry_to_log_filter {n p i j : ℕ} (hp : p.Prime)
       _ ≤ p * p ^ j := Nat.mul_le_mul_left p hle
       _ = p ^ (j + 1) := (pow_succ' p j).symm
   have hn_mod : n % p ^ (j + 1) = p * (q % p ^ j) + i := by
-    rw [hn_decomp, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hrem_lt]
+    rw [hn_decomp, Nat.add_mul_mod_self_left, Nat.«mod_eq_of_lt» hrem_lt]
   have hcarry_next : p ^ (j + 1) ≤ 2 * (n % p ^ (j + 1)) := by
     rw [hn_mod, pow_succ']
     have hmul : p * p ^ j ≤ p * (2 * (q % p ^ j)) := Nat.mul_le_mul_left p hcarry
     linarith
   have h2n_ge : p ^ (j + 1) ≤ 2 * n := by
-    have hmod_le : n % p ^ (j + 1) ≤ n := Nat.mod_le n (p ^ (j + 1))
+    have hmod_le : n % p ^ (j + 1) ≤ n := Nat.«mod_le» n (p ^ (j + 1))
     omega
   have h2n_ne : 2 * n ≠ 0 := by
     have hpj1_pos : 0 < p ^ (j + 1) := pow_pos hp.pos (j + 1)
     omega
-  have hlog : j + 1 ≤ Nat.log p (2 * n) :=
-    (Nat.le_log_iff_pow_le [invalid URL]_lt h2n_ne).mpr h2n_ge
+  have hlog : j + 1 ≤ Nat.«log» p (2 * n) :=
+    (Nat.«le_log_iff_pow_le» hp.«one_lt» h2n_ne).mpr h2n_ge
   apply Finset.card_pos.mpr
   exact ⟨j + 1, mem_filter.mpr ⟨mem_Ico.mpr ⟨by omega, by omega⟩, hcarry_next⟩⟩
 
@@ -272,7 +272,7 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2
     nlinarith
   have hU_bound : A * T < (U + 1) ^ (0 + 2) := by
     have hlt_sq : A * T < (Nat.sqrt (A * T) + 1) ^ 2 :=
-      Nat.sqrt_lt'.mp ([invalid URL]_succ_self (Nat.sqrt (A * T)))
+      Nat.sqrt_lt'.mp (Nat.«lt_succ_self» (Nat.sqrt (A * T)))
     have hle_U : Nat.sqrt (A * T) + 1 ≤ U + 1 :=
       Nat.add_le_add_right (le_max_right B (Nat.sqrt (A * T))) 1
     exact lt_of_lt_of_le hlt_sq (Nat.pow_le_pow_left hle_U 2)
@@ -285,7 +285,7 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2
             Nat.mul_le_mul_left A (Nat.mul_le_mul_left (2 * C) hb1)
         _ = 2 * C * B * (k + 1) * A * ((range (A * T)).filter Nat.Prime).card := by ring
         _ ≤ A * T := hb2
-    exact Nat.le_of_mul_le_mul_left hmul (by omega : 0 < A)
+    exact Nat.«le_of_mul_le_mul_left» hmul (by omega : 0 < A)
   have hS_split : S.card ≤ G.card + Bad.card := by
     have hu : S ⊆ G ∪ Bad := by
       intro x hx
@@ -323,7 +323,7 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2
       have hrhs : 2 * (k + 1) * T < 2 * (k + 1) * (2 * C * G.card) :=
         Nat.mul_lt_mul_of_pos_left hG_lin (by omega)
       omega
-    have hlt := (Nat.mul_lt_mul_left (by omega : 0 < B)).mp hstep2
+    have hlt := (Nat.mul_lt_mul_left (by omega : 0 < B)).«mp» hstep2
     omega
   refine ⟨B, A, 0, T, U, hkB, hA_ge, hA_rad, hA_pow, hU_bound,
     G, Subset.trans sdiff_subset hST, hG_card, ?_⟩
@@ -331,7 +331,7 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2
   dsimp only
   intro p hp hpB hpn e he hmod
   have he1 : e = 1 := by
-    have he_bounds := mem_Icc.mp he
+    have he_bounds := mem_Icc.«mp» he
     omega
   subst he1
   rw [pow_one] at hmod
@@ -340,7 +340,7 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R3_H2_R3_H2_R3_H3_R1_H2_R2
   let n := A * (u + 1) - 1
   let i := n % p
   have hik : i ≤ k := hmod
-  have hAu1 : k + 2 ≤ A * (u + 1) := le_trans hA_ge (Nat.le_mul_of_pos_right A (by omega))
+  have hAu1 : k + 2 ≤ A * (u + 1) := le_trans hA_ge (Nat.«le_mul_of_pos_right» A (by omega))
   have hni : i ≤ n := by dsimp [n]; omega
   have hip : i < p := by omega
   have hpdvd : p ∣ n - i := by
