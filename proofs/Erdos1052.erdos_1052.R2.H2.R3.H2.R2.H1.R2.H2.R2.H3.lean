@@ -10,3 +10,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H1_R2_H2_R2.H3 
   refine ⟨Nat.factorization_eq_zero_of_not_dvd ?_, hodd⟩
   rw [add_comm]
   exact hodd.not_two_dvd_nat
+
