@@ -57,31 +57,31 @@ theorem central_order_eq_iff_derivative_window {Λ : ℂ → ℂ} {r : ℕ}
     have hEq : n = r := by omega
     exact ⟨hBelow, hEq ▸ hNZ⟩
 
-/-- On the exact weak BSD statement used by the project, a nonvanishing
-analytic completion factor preserves the order of the continuation at 1.
-If the completed functional equation has the parity of the Mordell–Weil rank,
-the indicated derivative window is equivalent to weak BSD for this curve. -/
+/-- Removing an analytic nonzero factor leaves the central order unchanged.
+Here the ordinary continuation is the product of the completed L-function
+and the reciprocal completion factor. -/
 theorem weakBSD_iff_central_derivative_window
-    (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] {L C : ℂ → ℂ}
-    (hL : HasseWeil.HasAnalyticContinuation E L)
-    (hC : AnalyticAt ℂ C 1) (hC1 : C 1 ≠ 0)
-    (hReflection : ∀ s, (C * L) (2 - s) = (-1 : ℂ) ^ Module.finrank ℤ E.Point * (C * L) s) :
+    (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] {Λ U : ℂ → ℂ}
+    (hL : HasseWeil.HasAnalyticContinuation E (U * Λ))
+    (hU : AnalyticAt ℂ U 1) (hU1 : U 1 ≠ 0) (hΛ : AnalyticAt ℂ Λ 1)
+    (hReflection : ∀ s, Λ (2 - s) = (-1 : ℂ) ^ Module.finrank ℤ E.Point * Λ s) :
     WeierstrassCurve.Affine.NumberField.WeakBSD E ↔
       (∀ n < Module.finrank ℤ E.Point, (-1 : ℂ) ^ n = (-1 : ℂ) ^ Module.finrank ℤ E.Point →
-        iteratedDeriv n (C * L) 1 = 0) ∧
-        ∃ n ≤ Module.finrank ℤ E.Point + 1, iteratedDeriv n (C * L) 1 ≠ 0 := by
+        iteratedDeriv n Λ 1 = 0) ∧
+        ∃ n ≤ Module.finrank ℤ E.Point + 1, iteratedDeriv n Λ 1 ≠ 0 := by
   let r := Module.finrank ℤ E.Point
   have hLmer := hL.hasMeromorphicContinuation
-  have hWeak : WeierstrassCurve.Affine.NumberField.WeakBSD E ↔ meromorphicOrderAt L 1 = r := by
-    refine ⟨?_, fun h ↦ ⟨L, hLmer, h⟩⟩
+  have hWeak : WeierstrassCurve.Affine.NumberField.WeakBSD E ↔
+      meromorphicOrderAt (U * Λ) 1 = r := by
+    refine ⟨?_, fun h ↦ ⟨U * Λ, hLmer, h⟩⟩
     rintro ⟨L', hL', hOrder⟩
     rwa [meromorphicOrderAt_congr (hLmer.unique hL' 1)]
-  have hOrder : analyticOrderAt (C * L) 1 = analyticOrderAt L 1 := by
-    rw [analyticOrderAt_mul hC (hL.1 1), hC.analyticOrderAt_eq_zero.mpr hC1, zero_add]
-  rw [hWeak, (hL.1 1).meromorphicOrderAt_eq, ← hOrder]
-  change (analyticOrderAt (C * L) 1).map (Nat.cast : ℕ → ℤ) = ((r : ℤ) : WithTop ℤ) ↔ _
+  have hOrder : analyticOrderAt (U * Λ) 1 = analyticOrderAt Λ 1 := by
+    rw [analyticOrderAt_mul hU hΛ, hU.analyticOrderAt_eq_zero.mpr hU1, zero_add]
+  rw [hWeak, (hL.1 1).meromorphicOrderAt_eq, hOrder]
+  change (analyticOrderAt Λ 1).map (Nat.cast : ℕ → ℤ) = ((r : ℤ) : WithTop ℤ) ↔ _
   rw [← ENat.map_natCast (Nat.cast : ℕ → ℤ) r, ENat.map_natCast_inj]
-  exact central_order_eq_iff_derivative_window (hC.mul (hL.1 1)) hReflection
+  exact central_order_eq_iff_derivative_window hΛ hReflection
 
 open Asymptotics Filter MeasureTheory Set
 open scoped Topology BigOperators
@@ -237,22 +237,52 @@ theorem exists_nonzero_central_derivative_of_tail_moment
 
 open MeasureTheory Set
 
-theorem ellipticCompletionFactor_analyticAt_one (N : ℕ) :
-    AnalyticAt ℂ (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) * (Complex.Gammaℂ s / 2)) 1 := by
-  have hExp : Differentiable ℂ (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2))) := by
-    fun_prop
-  have hGamma : AnalyticAt ℂ Complex.Gammaℂ 1 := by
-    have h := (Complex.differentiable_Gammaℂ_inv.analyticAt 1).inv
-      (by simp [Real.pi_ne_zero])
-    change AnalyticAt ℂ (fun s : ℂ ↦ ((Complex.Gammaℂ s)⁻¹)⁻¹) 1 at h
-    simpa only [inv_inv] using h
-  exact (hExp.analyticAt 1).mul (hGamma.div analyticAt_const (by norm_num))
+/-- The reciprocal completion factor is entire, including the nonpositive
+integers where Mathlib's totalized Gamma function takes the value zero. -/
+theorem reciprocalCompletionFactor_differentiable (N : ℕ) :
+    Differentiable ℂ (fun s : ℂ ↦
+      (Complex.exp (Complex.log (N : ℂ) * (s / 2)) * (Complex.Gammaℂ s / 2))⁻¹) := by
+  have hExp : Differentiable ℂ (fun s : ℂ ↦ (Complex.exp (Complex.log (N : ℂ) * (s / 2)))⁻¹) := by
+    have h : Differentiable ℂ (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2))) := by
+      fun_prop
+    exact fun s ↦ (h s).inv (Complex.exp_ne_zero _)
+  have hGamma : Differentiable ℂ (fun s : ℂ ↦ (Complex.Gammaℂ s / 2)⁻¹) := by
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+    exact Complex.differentiable_Gammaℂ_inv.const_mul (2 : ℂ)
+  have hFactor :
+      (fun s : ℂ ↦ (Complex.exp (Complex.log (N : ℂ) * (s / 2)) * (Complex.Gammaℂ s / 2))⁻¹) =
+        (fun s : ℂ ↦ (Complex.exp (Complex.log (N : ℂ) * (s / 2)))⁻¹ *
+          (Complex.Gammaℂ s / 2)⁻¹) := by
+    funext s
+    rw [mul_inv_rev, mul_comm]
+  rw [hFactor]
+  exact hExp.mul hGamma
 
-theorem ellipticCompletionFactor_one_ne_zero (N : ℕ) :
-    Complex.exp (Complex.log (N : ℂ) * (1 / 2)) * (Complex.Gammaℂ 1 / 2) ≠ 0 := by
+theorem completionFactor_ne_zero_of_re_pos (N : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    Complex.exp (Complex.log (N : ℂ) * (s / 2)) * (Complex.Gammaℂ s / 2) ≠ 0 := by
   refine mul_ne_zero (Complex.exp_ne_zero _) (div_ne_zero ?_ (by norm_num))
-  rw [Complex.Gammaℂ_one]
-  exact one_div_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+  have hπ : (2 * (Real.pi : ℂ)) ≠ 0 :=
+    mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+  rw [Complex.Gammaℂ_def]
+  exact mul_ne_zero (mul_ne_zero two_ne_zero ((Complex.cpow_ne_zero_iff).mpr (Or.inl hπ)))
+    (Complex.Gamma_ne_zero_of_re_pos hs)
+
+/-- A product identity on the convergence half-plane is enough to construct
+the ordinary entire continuation by multiplying by reciprocal Gamma. -/
+theorem analyticContinuation_of_completed_agreement
+    (E : WeierstrassCurve.Affine ℚ) (N : ℕ) {P : WeakFEPair ℂ}
+    (hP : IsStrongFEPair P)
+    (hMatch : ∀ s : ℂ, 3 / 2 < s.re →
+      P.Λ s = (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+        (Complex.Gammaℂ s / 2)) * E.LSeries s) :
+    HasseWeil.HasAnalyticContinuation E
+      ((fun s : ℂ ↦ (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+        (Complex.Gammaℂ s / 2))⁻¹) * P.Λ) := by
+  refine ⟨fun s ↦ ((reciprocalCompletionFactor_differentiable N).mul hP.differentiable_Λ).analyticAt s, ?_⟩
+  intro s hs
+  change (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+    (Complex.Gammaℂ s / 2))⁻¹ * P.Λ s = E.LSeries s
+  rw [hMatch s hs, ← mul_assoc, inv_mul_cancel₀ (completionFactor_ne_zero_of_re_pos N (by linarith)), one_mul]
 
 private theorem completed_reflection {P : WeakFEPair ℂ} (hP : IsStrongFEPair P)
     (hk : P.k = 2) (hSelf : P.g = P.f) (s : ℂ) :
@@ -265,7 +295,9 @@ private theorem completed_reflection {P : WeakFEPair ℂ} (hP : IsStrongFEPair P
 
 /-
 H1 identifies a real self-dual weight-two Mellin kernel for the elliptic
-L-series. This is the classical modularity and continuation input.
+L-series on its convergence half-plane. The reciprocal completion factor
+then constructs the ordinary continuation. The convergence-domain
+comparison corrects the Gamma-pole obstruction reported by @SystAgProject.
 
 H2 supplies arithmetic root-number parity from the Mordell–Weil rank
 for use with the functional equation.
@@ -279,32 +311,33 @@ signed integral estimates. A pointwise positivity requirement would be too
 strong in general, as the rank-zero newform for 203a1 changes sign on the tail.
 -/
 
-/-- Classical analytic continuation and a real self-dual Mellin model. -/
+/-- A real self-dual Mellin model that matches the elliptic L-series on
+the convergence half-plane. The reciprocal factor supplies the continuation. -/
 def H1 : Prop :=
   ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic],
-    ∃ (N : ℕ) (L : ℂ → ℂ) (P : WeakFEPair ℂ),
-      0 < N ∧ HasseWeil.HasAnalyticContinuation E L ∧ IsStrongFEPair P ∧
-      P.k = 2 ∧ P.g = P.f ∧
-      P.Λ = (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
-        (Complex.Gammaℂ s / 2)) * L ∧
+    ∃ (N : ℕ) (P : WeakFEPair ℂ),
+      0 < N ∧ IsStrongFEPair P ∧ P.k = 2 ∧ P.g = P.f ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        P.Λ s = (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+          (Complex.Gammaℂ s / 2)) * E.LSeries s) ∧
       ∀ t : ℝ, 0 < t → (P.f t).im = 0
 
 /-- Arithmetic root-number parity. -/
 def H2 : Prop :=
-  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ) (L : ℂ → ℂ)
-    (P : WeakFEPair ℂ), 0 < N → HasseWeil.HasAnalyticContinuation E L →
-    IsStrongFEPair P → P.k = 2 → P.g = P.f →
-    P.Λ = (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
-      (Complex.Gammaℂ s / 2)) * L →
+  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ)
+    (P : WeakFEPair ℂ), 0 < N → IsStrongFEPair P → P.k = 2 → P.g = P.f →
+    (∀ s : ℂ, 3 / 2 < s.re →
+      P.Λ s = (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+        (Complex.Gammaℂ s / 2)) * E.LSeries s) →
     P.ε = (-1 : ℂ) ^ Module.finrank ℤ E.Point
 
 /-- The lower bound via orthogonality on the normalized Mellin tail. -/
 def H3 : Prop :=
-  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ) (L : ℂ → ℂ)
-    (P : WeakFEPair ℂ), 0 < N → HasseWeil.HasAnalyticContinuation E L →
-    IsStrongFEPair P → P.k = 2 → P.g = P.f →
-    P.Λ = (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
-      (Complex.Gammaℂ s / 2)) * L →
+  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ)
+    (P : WeakFEPair ℂ), 0 < N → IsStrongFEPair P → P.k = 2 → P.g = P.f →
+    (∀ s : ℂ, 3 / 2 < s.re →
+      P.Λ s = (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+        (Complex.Gammaℂ s / 2)) * E.LSeries s) →
     P.ε = (-1 : ℂ) ^ Module.finrank ℤ E.Point →
     ∀ n < Module.finrank ℤ E.Point,
       (-1 : ℂ) ^ n = (-1 : ℂ) ^ Module.finrank ℤ E.Point →
@@ -312,11 +345,11 @@ def H3 : Prop :=
 
 /-- The upper bound via one nonzero, parity-compatible weighted tail moment. -/
 def H4 : Prop :=
-  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ) (L : ℂ → ℂ)
-    (P : WeakFEPair ℂ), 0 < N → HasseWeil.HasAnalyticContinuation E L →
-    IsStrongFEPair P → P.k = 2 → P.g = P.f →
-    P.Λ = (fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
-      (Complex.Gammaℂ s / 2)) * L →
+  ∀ (E : WeierstrassCurve.Affine ℚ) [E.IsElliptic] (N : ℕ)
+    (P : WeakFEPair ℂ), 0 < N → IsStrongFEPair P → P.k = 2 → P.g = P.f →
+    (∀ s : ℂ, 3 / 2 < s.re →
+      P.Λ s = (Complex.exp (Complex.log (N : ℂ) * (s / 2)) *
+        (Complex.Gammaℂ s / 2)) * E.LSeries s) →
     (∀ t : ℝ, 0 < t → (P.f t).im = 0) →
     P.ε = (-1 : ℂ) ^ Module.finrank ℤ E.Point →
     ∃ (m : ℕ) (n : Fin m → ℕ) (c : Fin m → ℝ),
@@ -326,23 +359,22 @@ def H4 : Prop :=
 
 theorem main : H1 → H2 → H3 → H4 → type_of% @WeierstrassCurve.Affine.Rat.weakBSD := by
   intro hModel hParity hLower hUpper E hE
-  obtain ⟨N, L, P, hN, hL, hP, hk, hSelf, hComplete, hReal⟩ := hModel E
-  have hε := hParity E N L P hN hL hP hk hSelf hComplete
-  let C := fun s : ℂ ↦ Complex.exp (Complex.log (N : ℂ) * (s / 2)) * (Complex.Gammaℂ s / 2)
-  have hReflect s : (C * L) (2 - s) = (-1 : ℂ) ^ Module.finrank ℤ E.Point * (C * L) s := by
-    rw [show C * L = P.Λ from hComplete.symm, ← hε]
+  obtain ⟨N, P, hN, hP, hk, hSelf, hMatch, hReal⟩ := hModel E
+  have hε := hParity E N P hN hP hk hSelf hMatch
+  have hReflect s : P.Λ (2 - s) = (-1 : ℂ) ^ Module.finrank ℤ E.Point * P.Λ s := by
+    rw [← hε]
     exact completed_reflection hP hk hSelf s
-  apply (weakBSD_iff_central_derivative_window E hL
-    (ellipticCompletionFactor_analyticAt_one N) (ellipticCompletionFactor_one_ne_zero N) hReflect).2
-  change (∀ j < Module.finrank ℤ E.Point,
-    (-1 : ℂ) ^ j = (-1 : ℂ) ^ Module.finrank ℤ E.Point → iteratedDeriv j (C * L) 1 = 0) ∧
-    ∃ j ≤ Module.finrank ℤ E.Point + 1, iteratedDeriv j (C * L) 1 ≠ 0
-  rw [show C * L = P.Λ from hComplete.symm]
+  have hRe : 0 < (1 : ℂ).re := by norm_num
+  apply (weakBSD_iff_central_derivative_window E
+    (analyticContinuation_of_completed_agreement E N hP hMatch)
+    ((reciprocalCompletionFactor_differentiable N).analyticAt 1)
+    (inv_ne_zero (completionFactor_ne_zero_of_re_pos N hRe))
+    (hP.differentiable_Λ.analyticAt 1) hReflect).2
   refine ⟨?_, ?_⟩
   · intro j hj hjp
     rw [central_derivative_eq_tail_logMoment hP hk hSelf,
-      hLower E N L P hN hL hP hk hSelf hComplete hε j hj hjp, mul_zero]
-  · obtain ⟨m, n, c, hn, hnp, hMoment⟩ := hUpper E N L P hN hL hP hk hSelf hComplete hReal hε
+      hLower E N P hN hP hk hSelf hMatch hε j hj hjp, mul_zero]
+  · obtain ⟨m, n, c, hn, hnp, hMoment⟩ := hUpper E N P hN hP hk hSelf hMatch hReal hε
     have hCompat (i : Fin m) : P.ε * (-1 : ℂ) ^ n i = 1 := by
       rw [hε, hnp, ← mul_pow]
       norm_num
