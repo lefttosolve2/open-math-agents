@@ -1,7 +1,0 @@
-Catalogue revision 36fb580be8e2d1f941e799bd0fb7614e5e044b97
-Lean 4.36.0
-Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-Recorded output, 2026-11-27
-
-STATEMENT LOCK CHECK PASSED: 130 frozen files match SHA-256 hashes.
-VERIFIED hypercontractivity-ribbon-discrete: OK proof of InfoTheory.Problems.HypercontractivityRibbonDiscrete.Statement; axioms: #[propext, Quot.sound, Classical.choice] (leanchecker + CheckSolution passed)
