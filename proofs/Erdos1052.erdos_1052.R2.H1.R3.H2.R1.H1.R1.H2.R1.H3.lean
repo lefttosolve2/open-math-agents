@@ -11,3 +11,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1_H1_R1_H2_R1.H3 
   have hodd : Odd (p ^ e) := (hp.odd_of_ne_two hp2).pow
   obtain ⟨k, hk⟩ := hodd
   exact ⟨k + 1, by omega⟩
+
