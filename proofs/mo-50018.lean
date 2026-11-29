@@ -2,155 +2,85 @@ import OMAStatements.S_mo_50018
 
 open Pointwise
 
-namespace OMA.X_mo_50018
+private lemma half50018 {G : Type} [Group G] (A B C : Subgroup G) (y : G)
+    (hy : ∀ g ∈ A, g ∈ B ∨ g * y ∈ C) (nB : ¬ A ≤ B) :
+    A ⊓ B ≤ C ∧ ∃ u ∈ A, u ∉ B ∧ ∀ b ∈ A, b ∈ C ∨ b * u⁻¹ ∈ C := by
+  obtain ⟨u, hu, huB⟩ := Set.not_subset.mp nB
+  have huy : u * y ∈ C := (hy u hu).resolve_left huB
+  have h1 : A ⊓ B ≤ C := fun b hb => by
+    have hbuB : b * u ∉ B := fun h => huB (by simpa using B.mul_mem (B.inv_mem hb.2) h)
+    simpa [mul_assoc] using C.mul_mem ((hy _ (A.mul_mem hb.1 hu)).resolve_left hbuB) (C.inv_mem huy)
+  refine ⟨h1, u, hu, huB, fun b hb => ?_⟩
+  by_cases h : b ∈ B
+  · exact Or.inl (h1 ⟨hb, h⟩)
+  · exact Or.inr (by simpa [mul_assoc] using C.mul_mem ((hy b hb).resolve_left h) (C.inv_mem huy))
 
-variable {G : Type} [Group G]
-
-theorem mem_cos (H : Subgroup G) (x z : G) : z ∈ (H : Set G) * {x} ↔ z * x⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    rw [Set.mem_singleton_iff] at hb
-    subst hb
-    simpa using ha
-  · intro h
-    exact ⟨z * x⁻¹, h, x, rfl, by group⟩
-
-theorem K1 (Gi Gj Gk : Subgroup G) (y : G) (hj : ∀ g ∈ Gi, g ∈ Gj ∨ g * y ∈ Gk)
-    (nj : ¬ Gi ≤ Gj) :
-    Gi ⊓ Gj ≤ Gk ∧ ∃ u ∈ Gi, u ∉ Gj ∧ ∀ b ∈ Gi, b ∈ Gk ∨ b * u⁻¹ ∈ Gk := by
-  obtain ⟨u, hu, huj⟩ := Set.not_subset.mp nj
-  have huy : u * y ∈ Gk := (hj u hu).resolve_left huj
-  have h1 : Gi ⊓ Gj ≤ Gk := by
-    intro b hb
-    have hbu : b * u ∈ Gi := Gi.mul_mem hb.1 hu
-    have hbu' : b * u ∉ Gj := by
-      intro h
-      apply huj
-      have := Gj.mul_mem (Gj.inv_mem hb.2) h
-      simpa using this
-    have := Gk.mul_mem ((hj _ hbu).resolve_left hbu') (Gk.inv_mem huy)
-    simpa [mul_assoc] using this
-  refine ⟨h1, u, hu, huj, fun b hb => ?_⟩
-  by_cases hbj : b ∈ Gj
-  · exact Or.inl (h1 ⟨hb, hbj⟩)
-  · right
-    have := Gk.mul_mem ((hj b hb).resolve_left hbj) (Gk.inv_mem huy)
-    simpa [mul_assoc] using this
-
-theorem F (Gi Gj Gk : Subgroup G) (y y' : G) (hj : ∀ g ∈ Gi, g ∈ Gj ∨ g * y ∈ Gk)
-    (hk : ∀ g ∈ Gi, g ∈ Gk ∨ g * y' ∈ Gj) (nj : ¬ Gi ≤ Gj) (nk : ¬ Gi ≤ Gk) :
-    Gi ⊓ Gj = Gi ⊓ Gk ∧ 2 * Gi.index = (Gi ⊓ Gj).index := by
-  obtain ⟨h1, u, hu, huj, hb⟩ := K1 Gi Gj Gk y hj nj
-  obtain ⟨h2, -⟩ := K1 Gi Gk Gj y' hk nk
-  have heq : Gi ⊓ Gj = Gi ⊓ Gk :=
-    le_antisymm (le_inf inf_le_left h1) (le_inf inf_le_left h2)
-  refine ⟨heq, ?_⟩
-  have huk : u ∉ Gk := fun h => huj (h2 ⟨hu, h⟩)
-  have h2i : Gk.relIndex Gi = 2 := by
-    rw [Subgroup.relIndex_eq_two_iff]
-    refine ⟨u⁻¹, Gi.inv_mem hu, fun b hbi => ?_⟩
-    rcases hb b hbi with h | h
-    · refine Or.inr ⟨h, fun h' => huk ?_⟩
-      have := Gk.mul_mem (Gk.inv_mem h') h
-      simpa using this
-    · refine Or.inl ⟨h, fun h' => huk ?_⟩
-      have := Gk.mul_mem (Gk.inv_mem h) h'
-      simpa using this
-  rw [heq, ← Subgroup.relIndex_mul_index (inf_le_left : Gi ⊓ Gk ≤ Gi),
-    Subgroup.inf_relIndex_left, h2i]
-
-theorem caseA (Gi Gj Gk : Subgroup G)
-    (Fi : ¬ Gi ≤ Gj → ¬ Gi ≤ Gk → Gi ⊓ Gj = Gi ⊓ Gk ∧ 2 * Gi.index = (Gi ⊓ Gj).index)
-    (Fj : ¬ Gj ≤ Gi → ¬ Gj ≤ Gk → Gj ⊓ Gi = Gj ⊓ Gk ∧ 2 * Gj.index = (Gj ⊓ Gi).index)
-    (Fk : ¬ Gk ≤ Gi → ¬ Gk ≤ Gj → Gk ⊓ Gi = Gk ⊓ Gj ∧ 2 * Gk.index = (Gk ⊓ Gi).index)
+private lemma free50018 {G : Type} [Group G] (Gi Gj Gk : Subgroup G) (xj xk : G)
+    (heq : (Gi : Set G) * ((Gj : Set G) * {xj}) ∪ (Gi : Set G) * ((Gk : Set G) * {xk}) =
+      (Gj : Set G) * {xj} ∪ (Gk : Set G) * {xk})
     (nj : ¬ Gi ≤ Gj) (nk : ¬ Gi ≤ Gk) :
-    Gi.index = Gj.index ∨ Gi.index = Gk.index ∨ Gj.index = Gk.index := by
-  obtain ⟨hD, hi⟩ := Fi nj nk
-  by_cases hj : Gj ≤ Gi
-  · by_cases hk : Gk ≤ Gi
-    · right; right
-      have e1 : Gi ⊓ Gj = Gj := inf_eq_right.mpr hj
-      have e2 : Gi ⊓ Gk = Gk := inf_eq_right.mpr hk
-      rw [← e1, ← e2, hD]
-    · have hkj : ¬ Gk ≤ Gj := fun h => hk (h.trans hj)
-      obtain ⟨hE, hk2⟩ := Fk hk hkj
-      have e1 : Gi ⊓ Gj = Gj := inf_eq_right.mpr hj
-      right; left
-      rw [inf_comm, ← hD, e1] at hk2
-      rw [e1] at hi
-      omega
-  · by_cases hk : Gk ≤ Gi
-    · have hjk : ¬ Gj ≤ Gk := fun h => hj (h.trans hk)
-      obtain ⟨hE, hj2⟩ := Fj hj hjk
-      left
-      rw [inf_comm] at hj2
-      omega
-    · by_cases hjk : Gj ≤ Gk
-      · by_cases hkj : Gk ≤ Gj
-        · right; right; rw [le_antisymm hjk hkj]
-        · exfalso
-          obtain ⟨hE, -⟩ := Fk hk hkj
-          apply hj
-          have e : Gk ⊓ Gj = Gj := inf_eq_right.mpr hjk
-          rw [e, inf_comm, ← hD, inf_comm] at hE
-          rw [← hE]
-          exact inf_le_right
-      · obtain ⟨hE, hj2⟩ := Fj hj hjk
-        left
-        rw [inf_comm] at hj2
-        omega
+    Gi ⊓ Gj = Gi ⊓ Gk ∧ 2 * Gi.index = (Gi ⊓ Gj ⊓ Gk).index := by
+  have cov : ∀ (A B : Subgroup G) (xa xb : G),
+      (Gi : Set G) * ((A : Set G) * {xa}) ∪ (Gi : Set G) * ((B : Set G) * {xb}) =
+        (A : Set G) * {xa} ∪ (B : Set G) * {xb} →
+      ∀ g ∈ Gi, g ∈ A ∨ g * (xa * xb⁻¹) ∈ B := by
+    intro A B xa xb h g hg
+    have hm : g * xa ∈ (A : Set G) * {xa} ∪ (B : Set G) * {xb} :=
+      h ▸ Or.inl ⟨g, hg, xa, ⟨1, A.one_mem, xa, rfl, one_mul xa⟩, rfl⟩
+    rcases hm with ⟨a, ha, _, rfl, e⟩ | ⟨b, hb, _, rfl, e⟩
+    · exact Or.inl (by have := mul_right_cancel e; rwa [← this])
+    · exact Or.inr (by have : g * (xa * xb⁻¹) = b := by rw [← mul_assoc, ← e, mul_inv_cancel_right]; rwa [this])
+  obtain ⟨h1, u, hu, huGj, hb⟩ := half50018 Gi Gj Gk _ (cov Gj Gk xj xk heq) nj
+  obtain ⟨h2, -⟩ := half50018 Gi Gk Gj _ (cov Gk Gj xk xj (by rw [Set.union_comm, heq, Set.union_comm])) nk
+  have hinf : Gi ⊓ Gj = Gi ⊓ Gk := le_antisymm (le_inf inf_le_left h1) (le_inf inf_le_left h2)
+  have huGk : u ∉ Gk := fun h => huGj (h2 ⟨hu, h⟩)
+  have h2i : Gk.relIndex Gi = 2 := Subgroup.relIndex_eq_two_iff.mpr
+    ⟨u⁻¹, Gi.inv_mem hu, fun b hbi => (hb b hbi).elim
+      (fun h => Or.inr ⟨h, fun h' => huGk (by simpa using Gk.mul_mem (Gk.inv_mem h') h)⟩)
+      (fun h => Or.inl ⟨h, fun h' => huGk (by simpa using Gk.mul_mem (Gk.inv_mem h) h')⟩)⟩
+  refine ⟨hinf, ?_⟩
+  rw [show Gi ⊓ Gj ⊓ Gk = Gi ⊓ Gk by rw [hinf, inf_assoc, inf_idem],
+    ← Subgroup.relIndex_mul_index (inf_le_left : Gi ⊓ Gk ≤ Gi), Subgroup.inf_relIndex_left, h2i]
 
-end OMA.X_mo_50018
+private lemma one_free50018 {G : Type} [Group G] {A B C : Subgroup G}
+    (hinf : A ⊓ B = A ⊓ C) (hB : B ≤ A ∨ B ≤ C) (hC : C ≤ A ∨ C ≤ B) : B = C := by
+  have eq_of (hba : B ≤ A) (hca : C ≤ A) : B = C := by
+    rw [← inf_eq_right.mpr hba, hinf, inf_eq_right.mpr hca]
+  rcases hB with b | b <;> rcases hC with c | c
+  · exact eq_of b c
+  · exact eq_of b (c.trans b)
+  · exact eq_of (b.trans c) c
+  · exact le_antisymm b c
 
-open OMA.X_mo_50018 in
 theorem OMA.solution : type_of% @OMA.S_mo_50018.main := by
   intro G _ G₁ G₂ G₃ _ _ _ x₁ x₂ x₃ _ _ _ h1 h2 h3
-
-  have key : ∀ (Gi Gj Gk : Subgroup G) (xj xk : G),
-      (Gi : Set G) * ((Gj : Set G) * {xj}) ∪ (Gi : Set G) * ((Gk : Set G) * {xk}) =
-        (Gj : Set G) * {xj} ∪ (Gk : Set G) * {xk} →
-      ∀ g ∈ Gi, g ∈ Gj ∨ g * (xj * xk⁻¹) ∈ Gk := by
-    intro Gi Gj Gk xj xk h g hg
-    have hm : g * xj ∈ (Gj : Set G) * {xj} ∪ (Gk : Set G) * {xk} := by
-      rw [← h]
-      exact Or.inl ⟨g, hg, xj, (mem_cos Gj xj xj).mpr (by simp), rfl⟩
-    rcases hm with hm | hm
-    · left; simpa using (mem_cos Gj xj _).mp hm
-    · right; simpa [mul_assoc] using (mem_cos Gk xk _).mp hm
-  have h1' : (G₁ : Set G) * ((G₃ : Set G) * {x₃}) ∪ (G₁ : Set G) * ((G₂ : Set G) * {x₂}) =
-      (G₃ : Set G) * {x₃} ∪ (G₂ : Set G) * {x₂} := by
-    rw [Set.union_comm, h1, Set.union_comm]
-  have h2' : (G₂ : Set G) * ((G₃ : Set G) * {x₃}) ∪ (G₂ : Set G) * ((G₁ : Set G) * {x₁}) =
-      (G₃ : Set G) * {x₃} ∪ (G₁ : Set G) * {x₁} := by
-    rw [Set.union_comm, h2, Set.union_comm]
-  have h3' : (G₃ : Set G) * ((G₂ : Set G) * {x₂}) ∪ (G₃ : Set G) * ((G₁ : Set G) * {x₁}) =
-      (G₂ : Set G) * {x₂} ∪ (G₁ : Set G) * {x₁} := by
-    rw [Set.union_comm, h3, Set.union_comm]
-  have F1 := F G₁ G₂ G₃ _ _ (key _ _ _ _ _ h1) (key _ _ _ _ _ h1')
-  have F1' := F G₁ G₃ G₂ _ _ (key _ _ _ _ _ h1') (key _ _ _ _ _ h1)
-  have F2 := F G₂ G₁ G₃ _ _ (key _ _ _ _ _ h2) (key _ _ _ _ _ h2')
-  have F2' := F G₂ G₃ G₁ _ _ (key _ _ _ _ _ h2') (key _ _ _ _ _ h2)
-  have F3 := F G₃ G₁ G₂ _ _ (key _ _ _ _ _ h3) (key _ _ _ _ _ h3')
-  have F3' := F G₃ G₂ G₁ _ _ (key _ _ _ _ _ h3') (key _ _ _ _ _ h3)
-  by_cases A1 : ¬ G₁ ≤ G₂ ∧ ¬ G₁ ≤ G₃
-  · rcases caseA G₁ G₂ G₃ F1 F2 F3 A1.1 A1.2 with h | h | h <;> omega
-  by_cases A2 : ¬ G₂ ≤ G₁ ∧ ¬ G₂ ≤ G₃
-  · rcases caseA G₂ G₁ G₃ F2 F1 F3' A2.1 A2.2 with h | h | h <;> omega
-  by_cases A3 : ¬ G₃ ≤ G₁ ∧ ¬ G₃ ≤ G₂
-  · rcases caseA G₃ G₁ G₂ F3 F1' F2' A3.1 A3.2 with h | h | h <;> omega
-  have B1 : G₁ ≤ G₂ ∨ G₁ ≤ G₃ := by
-    by_contra h; exact A1 ⟨fun x => h (Or.inl x), fun x => h (Or.inr x)⟩
-  have B2 : G₂ ≤ G₁ ∨ G₂ ≤ G₃ := by
-    by_contra h; exact A2 ⟨fun x => h (Or.inl x), fun x => h (Or.inr x)⟩
-  have B3 : G₃ ≤ G₁ ∨ G₃ ≤ G₂ := by
-    by_contra h; exact A3 ⟨fun x => h (Or.inl x), fun x => h (Or.inr x)⟩
-  have E12 : G₁ ≤ G₂ → G₂ ≤ G₁ → G₁.index = G₂.index := fun a b => by rw [le_antisymm a b]
-  have E13 : G₁ ≤ G₃ → G₃ ≤ G₁ → G₁.index = G₃.index := fun a b => by rw [le_antisymm a b]
-  have E23 : G₂ ≤ G₃ → G₃ ≤ G₂ → G₂.index = G₃.index := fun a b => by rw [le_antisymm a b]
-  rcases B1 with a | a <;> rcases B2 with b | b <;> rcases B3 with c | c
+  by_cases a1 : ¬ G₁ ≤ G₂ ∧ ¬ G₁ ≤ G₃
+  · obtain ⟨e1, i1⟩ := free50018 G₁ G₂ G₃ x₂ x₃ h1 a1.1 a1.2
+    by_cases a2 : ¬ G₂ ≤ G₁ ∧ ¬ G₂ ≤ G₃
+    · obtain ⟨-, i2⟩ := free50018 G₂ G₁ G₃ x₁ x₃ h2 a2.1 a2.2
+      rw [inf_comm G₂ G₁] at i2; left; omega
+    by_cases a3 : ¬ G₃ ≤ G₁ ∧ ¬ G₃ ≤ G₂
+    · obtain ⟨-, i3⟩ := free50018 G₃ G₁ G₂ x₁ x₂ h3 a3.1 a3.2
+      rw [show G₃ ⊓ G₁ ⊓ G₂ = G₁ ⊓ G₂ ⊓ G₃ by ac_rfl] at i3; right; right; omega
+    right; left
+    exact congrArg Subgroup.index (one_free50018 e1 (by tauto) (by tauto))
+  by_cases a2 : ¬ G₂ ≤ G₁ ∧ ¬ G₂ ≤ G₃
+  · obtain ⟨e2, i2⟩ := free50018 G₂ G₁ G₃ x₁ x₃ h2 a2.1 a2.2
+    by_cases a3 : ¬ G₃ ≤ G₁ ∧ ¬ G₃ ≤ G₂
+    · obtain ⟨-, i3⟩ := free50018 G₃ G₁ G₂ x₁ x₂ h3 a3.1 a3.2
+      rw [show G₃ ⊓ G₁ ⊓ G₂ = G₂ ⊓ G₁ ⊓ G₃ by ac_rfl] at i3; right; left; omega
+    right; right
+    exact congrArg Subgroup.index (one_free50018 e2 (by tauto) (by tauto))
+  by_cases a3 : ¬ G₃ ≤ G₁ ∧ ¬ G₃ ≤ G₂
+  · obtain ⟨e3, -⟩ := free50018 G₃ G₁ G₂ x₁ x₂ h3 a3.1 a3.2
+    left; exact congrArg Subgroup.index (one_free50018 e3 (by tauto) (by tauto))
+  have b1 : G₁ ≤ G₂ ∨ G₁ ≤ G₃ := by tauto
+  have b2 : G₂ ≤ G₁ ∨ G₂ ≤ G₃ := by tauto
+  have b3 : G₃ ≤ G₁ ∨ G₃ ≤ G₂ := by tauto
+  rcases b1 with p | p <;> rcases b2 with q | q <;> rcases b3 with r | r
   all_goals first
-    | exact Or.inl (E12 a b)
-    | exact Or.inl (E12 a (b.trans c))
-    | exact Or.inr (Or.inl (E23 b c))
-    | exact Or.inr (Or.inr (E13 a c))
-    | exact Or.inr (Or.inr (E13 a (c.trans b)))
+    | exact Or.inl (congrArg Subgroup.index (le_antisymm p q))
+    | exact Or.inl (congrArg Subgroup.index (le_antisymm p (q.trans r)))
+    | exact Or.inr (Or.inl (congrArg Subgroup.index (le_antisymm q r)))
+    | exact Or.inr (Or.inr (congrArg Subgroup.index (le_antisymm p r)))
+    | exact Or.inr (Or.inr (congrArg Subgroup.index (le_antisymm p (r.trans q))))
