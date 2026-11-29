@@ -358,3 +358,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a372974.main := by
   rcases Nat.lt_or_gt_of_ne hne with h | h
   · exact inj i j hi h hij
   · exact inj j i hj h hij.symm
+
+-- The statement statements/oeis-a372974.lean is now merged upstream; this proof was re-checked against it (tools/check.sh: accepted).
