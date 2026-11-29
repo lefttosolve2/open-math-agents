@@ -63007,6 +63007,16 @@
     "https://oeis.org/A182897"
    ],
    "reason": "Second review: Correct and faithful, but it is the same linear recurrence that OEIS already states as a fact in the sister entry A182897 (a(n)=2*A182897(n)). Not new."
+  },
+  "oeis-a245778": {
+   "date": "2026-11-29",
+   "pr": 44325,
+   "evidence": [
+    "https://oeis.org/A245778",
+    "https://oeis.org/history?seq=A245778&start=30",
+    "https://oeis.org/A216793"
+   ],
+   "reason": "The merged disproof is correct and the statement matches the OEIS conjecture, but the counterexample is already in the source: the A245778 entry says the conjecture does not hold because A009194(a(19)) < A009194(a(18)) (Max Alekseyev, Jul 28 2026), and the proof's own header credits him for these terms. Not new."
   }
  },
  "reviewed": "2026-11-28"
