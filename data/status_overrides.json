@@ -1503,6 +1503,83 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-finite-state-channel-capacity",
+      "status": "claimed",
+      "title": "Finite-order Markov inputs for a two-state channel",
+      "summary": "Finite-order Markov inputs for a two-state channel. An explicit unconstrained indecomposable two-state channel has a strictly positive capacity loss for every finite-order Markov input. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618290",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/10"
+      ]
+    },
+    {
+      "id": "itp-mrs-gerber-general-prime-three",
+      "status": "claimed",
+      "title": "Failure of ternary sum-entropy convexity",
+      "summary": "Failure of ternary sum-entropy convexity. A finite witness on the cyclic group of order three violates convexity with either exact input entropies or entropy lower bounds. The result settles the smallest odd prime. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618281",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/11"
+      ]
+    },
+    {
+      "id": "itp-two-way-channel-capacity",
+      "status": "claimed",
+      "title": "Finite-horizon nonattainment for a two-way channel",
+      "summary": "Finite-horizon nonattainment for a two-way channel. One achievable rate pair lies outside every finite strategy region for an explicit discrete memoryless two-way channel, with a sum-rate gap of at least a fixed positive constant divided by the horizon. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618292",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/12"
+      ]
+    },
+    {
+      "id": "itp-poisson-channel-discrete-capacity-original-square-root",
+      "status": "claimed",
+      "title": "Disproof of the original square-root Poisson support bound",
+      "summary": "Disproof of the original square-root Poisson support bound. At zero dark current and square peaks, the support required for exact capacity attainment divided by the square root of peak intensity tends to infinity. This disproves the original statement. It gives a lower bound for the revised sublinear-exponent question, which remains open. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618297",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/13"
+      ]
+    },
+    {
+      "id": "itp-hypercontractivity-ribbon-discrete-one-coordinate",
+      "status": "claimed",
+      "title": "A one-coordinate test for the uniform symmetric channel",
+      "summary": "A one-coordinate test for the uniform symmetric channel. One fixed exceptional coordinate suffices to test the full hypercontractivity ribbon for every crossover probability, including negative eigenvalues. The result strengthens the existing two-valued test. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618301",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/14"
+      ]
+    },
+    {
+      "id": "itp-zero-error-feedback-variable-length",
+      "status": "claimed",
+      "title": "Constant overhead in variable-length zero-error feedback codes",
+      "summary": "Constant overhead in variable-length zero-error feedback codes. A channel with a disprover and full causal feedback admits deterministic zero-error codes with expected length within a channel-dependent additive constant of log₂(M)/C. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618303",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/15"
+      ]
+    },
+    {
+      "id": "itp-quantum-squashed-entanglement-faithfulness",
+      "status": "claimed",
+      "title": "Dimension dependence in squashed-entanglement faithfulness",
+      "summary": "Dimension dependence in squashed-entanglement faithfulness. The Lean proof gives the trace-distance faithfulness bound with dimension exponent one and explicit coefficient 1/(6 ln 2), with related prior analytical estimates cited in the deposit. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618305",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/16"
+      ]
     }
   ]
 }
