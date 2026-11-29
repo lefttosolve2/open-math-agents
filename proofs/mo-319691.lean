@@ -2,28 +2,7 @@ import OMAStatements.S_mo_319691
 
 open OMA.S_mo_319691
 
-/- For x = A/B, the fraction (AB+1)/B² is reduced and differs from x by
-exactly 1/B². This replaces the earlier dyadic approximation (@AkiRA-COM-FP). -/
-theorem OMA.solution : type_of% @OMA.S_mo_319691.main := by
-  refine ⟨1/4, 1, 1, 6, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro n k hn _
-  let A := k+n^2
-  let B := n^3+n^2
-  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
-  have hb : 0 < B := by dsimp [B]; positivity
-  have hc : (A*B+1).Coprime B := by simp [Nat.coprime_comm]
-  have h2 : (n:ℝ)^2 ≤ n^3 := pow_le_pow_right₀ hn1 (by decide : 2 ≤ 3)
-  have hl : (n:ℝ)^3 ≤ (B:ℝ)^2 := by
-    simp only [B,Nat.cast_add,Nat.cast_pow]
-    nlinarith [one_le_pow₀ hn1 (n := 3), sq_nonneg ((n:ℝ)^3+n^2-1)]
-  have hu : (B:ℝ)^2 ≤ 4*(n:ℝ)^6 := by
-    calc
-      _ ≤ (2*(n:ℝ)^3)^2 := by gcongr; simp [B]; linarith
-      _ = _ := by ring
-  refine ⟨A*B+1, B^2, pow_pos hb _, hc.pow_right _, ?_, ?_, ?_⟩ <;> push_cast
-  · rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith
-  · exact one_div_le_one_div_of_le (by positivity) hl
-  · have hx : inputFraction n k = (A:ℝ)/B := by simp [inputFraction,A,B]
-    rw [hx, show (A:ℝ)/B - (A*B+1)/B^2 = -(1/(B:ℝ)^2) by field_simp; ring,
-      abs_neg, abs_of_pos (by positivity)]
-    exact one_div_le_one_div_of_le (by positivity) hl
+-- Same idea: p/q = (AB+1)/(B*B) with x = A/B, so |x - p/q| = 1/(B*B); all bounds reduce to 1/X ≤ 1/Y.
+theorem OMA.solution : type_of% @OMA.S_mo_319691.main :=
+  ⟨1/4, 1, 1, 6, by norm_num, one_pos, one_pos, fun n k hn _ => by
+    refine ⟨(k+n^2)*(n^3+n^2)+1, (n^3+n^2)*(n^3+n^2), by positivity, .mul_right (by simp) (by simp), ?_, ?_, ?_⟩ <;> push_cast [div_div] <;> (try rw [add_div, mul_div_mul_right _ _ (by positivity), inputFraction, sub_add_cancel_left, abs_neg, abs_of_pos (by positivity)]) <;> gcongr 1/?_ <;> norm_cast <;> nlinarith [Nat.pow_le_pow_right hn (by omega : 2 ≤ 3)]⟩
