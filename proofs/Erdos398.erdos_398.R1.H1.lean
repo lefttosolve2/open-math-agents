@@ -1,3 +1,4 @@
+-- shortest-proof record: kernel-checked, condensed from the merged file
 import OMAReductions.R_Erdos398_erdos_398_R1
 
 theorem OMA.solution : OMA.R_Erdos398_erdos_398_R1.H1 := fun n hn => by
