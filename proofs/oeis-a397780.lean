@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a397780
+-- oeis-a397780: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-! # Decimal support certificates for OEIS A397780
 
@@ -129,14 +131,6 @@ theorem term_count_ge (rows : List (ℕ×ℕ)) (hv : rows.all rowOK=true)
     (hn : (rows.map Prod.fst).Nodup) :
     rows.length ≤ {n | isTerm n}.ncard := by
   simpa using table_bound rows (fun _ => True) hv hn (fun _ _ => trivial)
-
-theorem term_count_ge_size (rows : List (ℕ×ℕ)) (k : ℕ) (hv : rows.all rowOK=true)
-    (hn : (rows.map Prod.fst).Nodup) (hs : rows.all (rowHasSize k)=true) :
-    rows.length ≤ {n | isTerm n ∧ (support n).card=k}.ncard := by
-  apply table_bound rows _ hv hn
-  intro r hr
-  have he := (first_spec (row_sound (List.all_eq_true.mp hv _ hr)).2).2
-  exact (congrArg Finset.card he).trans (size_sound (List.all_eq_true.mp hs _ hr))
 
 end DigitSupports
 
@@ -936,10 +930,6 @@ theorem certifiedRows_distinct : (certifiedRows.map Prod.fst).Nodup :=
 set_option maxRecDepth 100000 in
 theorem certifiedRows_length : certifiedRows.length = 666 := by decide +kernel
 
-theorem at_least_666 : 666 ≤ {n | isTerm n}.ncard := by
-  simpa only [certifiedRows_length] using
-    term_count_ge certifiedRows certifiedRows_valid certifiedRows_distinct
-
 end DigitSupports
 
 namespace DigitSupports
@@ -965,24 +955,6 @@ theorem at_least_667 : 667 ≤ {n | isTerm n}.ncard := by
     term_count_ge extended extended_valid extended_distinct
 
 private def fiveRows := extended.filter (rowHasSize 5)
-
-private theorem fiveRows_valid : fiveRows.all rowOK = true := by
-  apply List.all_eq_true.mpr
-  intro r hr
-  exact List.all_eq_true.mp extended_valid r (List.mem_filter.mp hr).1
-
-private theorem fiveRows_distinct : (fiveRows.map Prod.fst).Nodup :=
-  List.Nodup.sublist ((List.filter_sublist (l := extended) (p := rowHasSize 5)).map _) extended_distinct
-
-private theorem fiveRows_size : fiveRows.all (rowHasSize 5) = true :=
-  List.all_eq_true.mpr (fun _ hr => (List.mem_filter.mp hr).2)
-
-set_option maxRecDepth 100000 in
-private theorem fiveRows_length : fiveRows.length = 244 := by decide +kernel
-
-theorem at_least_244_five : 244 ≤ {n | isTerm n ∧ (support n).card = 5}.ncard := by
-  simpa only [fiveRows_length] using
-    term_count_ge_size fiveRows 5 fiveRows_valid fiveRows_distinct fiveRows_size
 
 end DigitSupports
 
@@ -1022,34 +994,10 @@ def fourRows : List (ℕ × ℕ) :=
    (792, 943394898438),
    (960, 99889877798998667)]
 
-set_option maxRecDepth 100000 in
-theorem fourRows_valid : fourRows.all rowOK = true := by decide +kernel
-
-set_option maxRecDepth 100000 in
-theorem fourRows_four_digits : fourRows.all (rowHasSize 4) = true := by decide +kernel
-
-theorem fourRows_distinct : (fourRows.map Prod.fst).Nodup := by decide +kernel
-
-theorem fourRows_length : fourRows.length = 32 := by decide
-
 end DigitSupports
 
 namespace DigitSupports
 open OMA.S_oeis_a397780
-
-theorem at_least_32_four_kinds : 32 ≤ {n | isTerm n ∧ (support n).card=4}.ncard := by
-  simpa only [fourRows_length] using
-    term_count_ge_size fourRows 4 fourRows_valid fourRows_distinct fourRows_four_digits
-
-theorem distribution_ne :
-    (List.range 10).map (fun j => {n : ℕ | isTerm n ∧ (support n).card=j+1}.ncard) ≠
-    [2,1,2,31,243,210,120,45,10,1] := by
-  intro h
-  have h4 := congrArg (fun ns : List ℕ => ns[3]?) h
-  change some ({n | isTerm n ∧ (support n).card=4}.ncard) = some 31 at h4
-  have he := Option.some.inj h4
-  have := at_least_32_four_kinds
-  omega
 
 end DigitSupports
 
@@ -1059,10 +1007,6 @@ open OMA.S_oeis_a397780
 
 theorem total_ne_665 : {n | isTerm n}.ncard ≠ 665 := by
   have := at_least_667
-  omega
-
-theorem five_count_ne_243 : {n | isTerm n ∧ (support n).card = 5}.ncard ≠ 243 := by
-  have := at_least_244_five
   omega
 
 theorem disproof :
@@ -1081,83 +1025,14 @@ open DigitSupports OMA.S_oeis_a397780
 def row0126 : ℕ × ℕ := (71, 101001020100101)
 def row0129 : ℕ × ℕ := (519, 101090009991101)
 
-private theorem extra_valid :
-    rowOK row0126 = true ∧ rowOK row0129 = true ∧ rowOK furtherRow = true := by
-  decide +kernel
-
 private def allRows := row0126 :: row0129 :: furtherRow :: certifiedRows
 
-private theorem all_valid : allRows.all rowOK = true := by
-  simp only [allRows, List.all_cons, extra_valid.1, extra_valid.2.1, extra_valid.2.2,
-    certifiedRows_valid, Bool.true_and]
-
-set_option maxRecDepth 100000 in
-private theorem extra_disjoint :
-    row0126.1 ∉ (row0129 :: furtherRow :: certifiedRows).map Prod.fst ∧
-    row0129.1 ∉ (furtherRow :: certifiedRows).map Prod.fst ∧
-    furtherRow.1 ∉ certifiedRows.map Prod.fst := by decide +kernel
-
-private theorem all_distinct : (allRows.map Prod.fst).Nodup :=
-  List.nodup_cons.mpr ⟨extra_disjoint.1, List.nodup_cons.mpr ⟨extra_disjoint.2.1,
-    List.nodup_cons.mpr ⟨extra_disjoint.2.2, certifiedRows_distinct⟩⟩⟩
-
-theorem at_least_669 : 669 ≤ {n | isTerm n}.ncard := by
-  simpa only [allRows, List.length_cons, certifiedRows_length] using
-    term_count_ge allRows all_valid all_distinct
-
 private def rows4 := row0126 :: row0129 :: fourRows
-
-private theorem four_valid : rows4.all rowOK = true := by
-  simp only [rows4, List.all_cons, extra_valid.1, extra_valid.2.1, fourRows_valid, Bool.true_and]
-
-private theorem four_size : rows4.all (rowHasSize 4) = true := by
-  have he : rowHasSize 4 row0126 = true ∧ rowHasSize 4 row0129 = true := by decide +kernel
-  simp only [rows4, List.all_cons, he.1, he.2, fourRows_four_digits, Bool.true_and]
-
-private theorem four_distinct : (rows4.map Prod.fst).Nodup := by
-  have he : row0126.1 ∉ (row0129 :: fourRows).map Prod.fst ∧
-      row0129.1 ∉ fourRows.map Prod.fst := by decide +kernel
-  exact List.nodup_cons.mpr ⟨he.1, List.nodup_cons.mpr ⟨he.2, fourRows_distinct⟩⟩
-
-theorem at_least_34_four : 34 ≤ {n | isTerm n ∧ (support n).card = 4}.ncard := by
-  simpa only [rows4, List.length_cons, fourRows_length] using
-    term_count_ge_size rows4 4 four_valid four_distinct four_size
 
 end SupportBounds
 
 namespace SupportBounds
 open OMA.S_oeis_a397780
-
-private theorem decimal_bound {n d : ℕ} (h : d ∈ decimalDigits n) : d < 10 := by
-  by_cases hz : n = 0
-  · simp [decimalDigits, hz] at h
-    omega
-  · exact Nat.digits_lt_base (by decide : 1 < 10) (by simpa [decimalDigits, hz] using h)
-
-private theorem support_subset (n : ℕ) : support n ⊆ Finset.range 10 := by
-  intro d hd
-  apply Finset.mem_range.mpr
-  rcases List.mem_append.mp (List.mem_toFinset.mp hd) with h | h <;> exact decimal_bound h
-
-/-- An excluded family of k-digit supports can be subtracted from the binomial bound. -/
-theorem ncard_le_excluding (k : ℕ) (excluded : Finset (Finset ℕ))
-    (hsub : excluded ⊆ (Finset.range 10).powersetCard k)
-    (hmiss : ∀ {n}, eligible n → support n ∉ excluded) :
-    {n | isTerm n ∧ (support n).card = k}.ncard ≤ Nat.choose 10 k - excluded.card := by
-  let S : Set ℕ := {n | isTerm n ∧ (support n).card = k}
-  let remaining := (Finset.range 10).powersetCard k \ excluded
-  have hmap (n : ℕ) (hn : n ∈ S) : support n ∈ remaining :=
-    Finset.mem_sdiff.mpr ⟨Finset.mem_powersetCard.mpr ⟨support_subset n, hn.2⟩, hmiss hn.1.1⟩
-  have hj : Set.InjOn support S := by
-    intro a ha b hb he
-    rcases lt_trichotomy a b with hab | hab | hab
-    · exact False.elim (hb.1.2 a hab ha.1.1 he)
-    · exact hab
-    · exact False.elim (ha.1.2 b hab hb.1.1 he.symm)
-  have hb := Set.ncard_le_ncard_of_injOn (s := S) (t := (↑remaining : Set (Finset ℕ))) support hmap hj
-    remaining.finite_toSet
-  simpa only [S, Set.ncard_coe_finset, remaining, Finset.card_sdiff_of_subset hsub,
-    Finset.card_powersetCard, Finset.card_range] using hb
 
 end SupportBounds
 
@@ -1175,149 +1050,12 @@ namespace SupportBounds
 
 open OMA.S_oeis_a397780
 
-/-- Strip all trailing zeros, preserving every positive digit in both supports. -/
-theorem core_exists {n : ℕ} (hn : n≠0) :
-    ∃ m : ℕ, 0 < m ∧ m % 10 ≠ 0 ∧ support n ⊆ insert 0 (support m) ∧
-      (∀ d ∈ Nat.digits 10 m, d ∈ support n) ∧
-      (∀ d ∈ Nat.digits 10 (m*m), d ∈ support n) := by
-  obtain ⟨k,m,hnd,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 10 (by decide)
-  have hm : 0 < m := by
-    by_contra! h
-    simp [show m=0 by omega] at he
-    exact hn he
-  have hp : 0 < m*m := Nat.mul_pos hm hm
-  have hsq : n*n=10^(k+k)*(m*m) := by rw [he,pow_add]; ring
-  have hword : combined n = (List.replicate k 0 ++ Nat.digits 10 m) ++
-      (List.replicate (k+k) 0 ++ Nat.digits 10 (m*m)) := by
-    simp only [combined,decimalDigits,if_neg hn,if_neg (Nat.mul_ne_zero hn hn)]
-    rw [hsq,he,Nat.digits_base_pow_mul (by decide) hm,Nat.digits_base_pow_mul (by decide) hp]
-  refine ⟨m,hm,fun h => hnd (Nat.dvd_iff_mod_eq_zero.mpr h),?_,?_,?_⟩
-  · intro d hd
-    simp only [support,List.mem_toFinset,hword,List.mem_append,List.mem_replicate] at hd
-    simp only [Finset.mem_insert,support,List.mem_toFinset,combined,decimalDigits,
-      if_neg hm.ne',if_neg hp.ne',List.mem_append]
-    aesop
-  · intro d hd
-    simp [support,hword,hd]
-  · intro d hd
-    simp [support,hword,hd]
-
-theorem real_low_two {D : Finset ℕ} {m : ℕ} (hm : 10 ≤ m)
-    (h : ∀ d ∈ Nat.digits 10 m, d ∈ D) : m%10 ∈ D ∧ m/10%10 ∈ D := by
-  have h1 : m≠0 := by omega
-  have h2 : m/10≠0 := by omega
-  rw [Nat.digits_eq_cons_digits_div (by decide) h1,
-      Nat.digits_eq_cons_digits_div (by decide) h2] at h
-  exact ⟨h _ (by simp),h _ (by simp)⟩
-
 end SupportBounds
 
 namespace SupportBounds
 
 /-- The digit at position k, with zeros above the written decimal expansion. -/
 def digit (n k : ℕ) : ℕ := n / 10^k % 10
-
-theorem digit_mem {D : Finset ℕ} {n : ℕ} (h : ∀ d ∈ Nat.digits 10 n, d ∈ D)
-    (hz : 0 ∈ D) (k : ℕ) : digit n k ∈ D := by
-  unfold digit
-  rw [← Nat.getD_digits _ _ (by decide : 2 ≤ 10),List.getD_eq_getElem?_getD]
-  by_cases hk : k < (Nat.digits 10 n).length
-  · rw [List.getElem?_eq_getElem hk]
-    exact h _ (List.getElem_mem hk)
-  · simpa [List.getElem?_eq_none (by omega : (Nat.digits 10 n).length ≤ k)] using hz
-
-private theorem square_digit (m P : ℕ) (hp : 0<P) (hpd : 10 ∣ P) :
-    (m*m/P)%10 = ((m%P)*(m%P)/P+2*(m%P)*(m/P%10))%10 := by
-  let r := m%P
-  let q := m/P
-  have he : m*m = r*r+P*(2*r*q+P*q*q) := calc
-    m*m = (r+P*q)*(r+P*q) := by rw [show r+P*q=m by exact Nat.mod_add_div _ _]
-    _ = _ := by ring
-  change (m*m/P)%10 = (r*r/P+2*r*(q%10))%10
-  rw [he,Nat.add_mul_div_left _ _ hp]
-  have hx : P*q*q ≡ 0 [MOD 10] := Nat.modEq_zero_iff_dvd.mpr
-    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hpd _) _)
-  have hq := (Nat.mod_modEq q 10).symm.mul_left (2*r)
-  simpa only [Nat.ModEq,add_zero] using (hq.add hx).add_left (r*r/P)
-
-private theorem stationary_parameters (k : ℕ) :
-    10 ≤ 10^(k+1) ∧ 10 ∣ 10^(k+1) := by
-  rw [pow_succ]
-  refine ⟨?_,dvd_mul_left _ _⟩
-  have h : 0 < 10^k := by positivity
-  omega
-
-theorem stationary_positive {D : Finset ℕ} {m a : ℕ}
-    (hm : ∀ k, digit m k ∈ D) (hs : ∀ k, digit (m*m) k ∈ D)
-    (ha : a*a<10) (hu : m%10=a)
-    (hforce : ∀ d : Fin 10, d.val ∈ D → (2*a*d.val)%10 ∈ D → d.val=0) :
-    m=a := by
-  have hall (k : ℕ) : m%(10^(k+1))=a := by
-    induction k with
-    | zero => simpa using hu
-    | succ k ih =>
-      let P := 10^(k+1)
-      obtain ⟨hpl,hpd⟩ := stationary_parameters k
-      have hp : 0<P := by dsimp [P]; omega
-      have hm' := hm (k+1)
-      have hs' := hs (k+1)
-      change m/P%10 ∈ D at hm'
-      change m*m/P%10 ∈ D at hs'
-      rw [square_digit _ P hp hpd,show m%P=a from ih,
-          Nat.div_eq_of_lt (by dsimp [P]; omega),zero_add] at hs'
-      have h0 := hforce ⟨m/P%10,Nat.mod_lt _ (by decide)⟩ hm' hs'
-      change m/P%10=0 at h0
-      change m%(P*10)=a
-      rw [Nat.mod_mul,h0,mul_zero,add_zero]
-      exact ih
-  have hlarge : m<10^(m+1) := by
-    have h := Nat.lt_pow_self (n:=m+1) (by decide : 1<10)
-    omega
-  simpa [Nat.mod_eq_of_lt hlarge] using hall m
-
-theorem stationary_negative {D : Finset ℕ} {m a : ℕ}
-    (hm : ∀ k, digit m k ∈ D) (hs : ∀ k, digit (m*m) k ∈ D)
-    (ha0 : 0<a) (ha : a*a<10) (hat : 2*a<10) (hu : m%10+a=10)
-    (hforce : ∀ d : Fin 10, d.val ∈ D → ((10-2*a)+2*(10-a)*d.val)%10 ∈ D → d.val=9) :
-    False := by
-  have hall (k : ℕ) : m%(10^(k+1))+a=10^(k+1) := by
-    induction k with
-    | zero => simpa using hu
-    | succ k ih =>
-      let P := 10^(k+1)
-      obtain ⟨hpl,hpd⟩ := stationary_parameters k
-      change 10≤P at hpl
-      change 10∣P at hpd
-      have hp : 0<P := by omega
-      have hp0 : P%10=0 := Nat.mod_eq_zero_of_dvd hpd
-      change m%P+a=P at ih
-      have hr : m%P=P-a := by omega
-      have htw : 2*a≤P := by omega
-      obtain ⟨u,hu'⟩ := Nat.exists_eq_add_of_le htw
-      have hid : (P-a)*(P-a) = a*a+P*(P-2*a) := by
-        have h1 : P-a=a+u := by omega
-        have h2 : P-2*a=u := by omega
-        rw [h1,h2,hu']
-        ring
-      have divsq : (P-a)*(P-a)/P=P-2*a := by
-        rw [hid,Nat.add_mul_div_left _ _ hp,Nat.div_eq_of_lt (by omega),zero_add]
-      have hm' := hm (k+1)
-      have hs' := hs (k+1)
-      change m/P%10 ∈ D at hm'
-      change m*m/P%10 ∈ D at hs'
-      rw [square_digit _ P hp hpd,hr,divsq] at hs'
-      have eq1 : P-a ≡ 10-a [MOD 10] := by unfold Nat.ModEq; omega
-      have eq2 : P-2*a ≡ 10-2*a [MOD 10] := by unfold Nat.ModEq; omega
-      have eq3 := eq2.add ((eq1.mul_left 2).mul_right (m/P%10))
-      have hd := hforce ⟨m/P%10,Nat.mod_lt _ (by decide)⟩ hm' (eq3 ▸ hs')
-      change m/P%10=9 at hd
-      change m%(P*10)+a=P*10
-      rw [Nat.mod_mul,hd]
-      omega
-  have hlarge := Nat.lt_pow_self (n:=m+a+1) (by decide : 1<10)
-  have hcontra := hall (m+a)
-  rw [Nat.mod_eq_of_lt (by omega)] at hcontra
-  omega
 
 end SupportBounds
 
@@ -1336,67 +1074,10 @@ private def negativeCase (D : Finset ℕ) (r : ℕ) : Prop :=
 private instance (D : Finset ℕ) (r : ℕ) : Decidable (positiveCase D r) := by unfold positiveCase; infer_instance
 private instance (D : Finset ℕ) (r : ℕ) : Decidable (negativeCase D r) := by unfold negativeCase; infer_instance
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3000000 in
-private theorem classify : ∀ D ∈ forbiddenFive, ∀ r : Fin 100,
-    r.val%10≠0 → r.val%10 ∈ D → r.val/10 ∈ D →
-    (r.val*r.val)%10 ∈ D → (r.val*r.val)%100/10 ∈ D →
-    0 ∈ D ∧ (positiveCase D r.val ∨ negativeCase D r.val) := by
-  decide +kernel
-
-private theorem small : ∀ D ∈ forbiddenFive, ∀ a : Fin 10, ¬D ⊆ insert 0 (support a.val) := by
-  decide +kernel
-
-/-- None of the eight impossible five-digit sets is even the support of a
-decimal integer and its square, independently of the multiplicity condition. -/
-theorem five_exclusions_unconditional (n : ℕ) : support n ∉ forbiddenFive := by
-  intro h
-  by_cases hz : n=0
-  · subst n
-    exact (by decide +kernel : support 0 ∉ forbiddenFive) h
-  obtain ⟨m,hm,hu,hsub,hd,hs⟩ := core_exists hz
-  by_cases hsmall : m<10
-  · exact small _ h ⟨m,hsmall⟩ hsub
-  have hl := real_low_two (by omega : 10 ≤ m) hd
-  have hls := real_low_two (by nlinarith : 10 ≤ m*m) hs
-  let r : Fin 100 := ⟨m%100,Nat.mod_lt _ (by decide)⟩
-  have hrem : m ≡ r.val [MOD 100] := (Nat.mod_modEq m 100).symm
-  have hs100 : (m*m)%100 = (r.val*r.val)%100 := hrem.mul hrem
-  have hs10 : (m*m)%10 = (r.val*r.val)%10 := (hrem.mul hrem).of_dvd (by decide : 10∣100)
-  have hu10 : r.val%10=m%10 := hrem.symm.of_dvd (by decide : 10∣100)
-  have hrten : r.val/10=m/10%10 := Nat.mod_mul_right_div_self m 10 10
-  have hsten : (r.val*r.val)%100/10=m*m/10%10 := by
-    rw [←hs100]
-    exact Nat.mod_mul_right_div_self _ 10 10
-  have hv := classify _ h r (by simpa only [hu10] using hu) (hu10.symm ▸ hl.1)
-      (hrten.symm ▸ hl.2) (hs10 ▸ hls.1) (hsten.symm ▸ hls.2)
-  obtain ⟨h0,hpos|hneg⟩ := hv
-  · obtain ⟨a,ha,he,force⟩ := hpos
-    have me := stationary_positive (digit_mem hd h0) (digit_mem hs h0) ha (hu10 ▸ he) force
-    exact small _ h ⟨m,by have := a.isLt; omega⟩ hsub
-  · obtain ⟨a,ha0,ha,ht,he,force⟩ := hneg
-    exact stationary_negative (digit_mem hd h0) (digit_mem hs h0) ha0 ha ht (hu10 ▸ he) force
-
-theorem five_exclusions {n : ℕ} (_ : eligible n) : support n ∉ forbiddenFive :=
-  five_exclusions_unconditional n
-
 end SupportBounds
 
 namespace SupportBounds
 open OMA.S_oeis_a397780
-
-private theorem five_subset : forbiddenFive ⊆ (Finset.range 10).powersetCard 5 := by
-  decide +kernel
-
-private theorem five_card : forbiddenFive.card = 8 := by decide +kernel
-
-theorem at_most_244_five : {n | isTerm n ∧ (support n).card = 5}.ncard ≤ 244 := by
-  have hc : Nat.choose 10 5 - 8 = 244 := by decide +kernel
-  simpa only [five_card, hc] using ncard_le_excluding 5 forbiddenFive five_subset @five_exclusions
-
-/-- Exactly 244 least eligible integers have a five-digit support. -/
-theorem exactly_244_five : {n | isTerm n ∧ (support n).card = 5}.ncard = 244 :=
-  Nat.le_antisymm at_most_244_five DigitSupports.at_least_244_five
 
 end SupportBounds
 
@@ -1955,15 +1636,6 @@ theorem at_least_671 : 671 ≤ {n | isTerm n}.ncard := by
       exact ⟨good.1,good.2,trivial⟩
   have hl : every.length=671 := by simp [every,added,certifiedRows_length]
   simpa [hl] using semantic_bound every _ hv every_distinct
-
-theorem at_least_36_four : 36 ≤ {n | isTerm n ∧ (support n).card=4}.ncard := by
-  have hv (r) (hr : r∈four) : validFor (fun s => s.card=4) r := by
-    rcases List.mem_append.mp hr with h|h
-    · exact added_good r h
-    · exact smaller (List.all_eq_true.mp fourRows_valid r h)
-        (List.all_eq_true.mp fourRows_four_digits r h)
-  have hl : four.length=36 := by simp [four,added,fourRows_length]
-  simpa only [hl] using semantic_bound four _ hv four_distinct
 
 end SupportBounds.Symmetric
 
