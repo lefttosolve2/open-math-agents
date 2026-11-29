@@ -1,41 +1,26 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3
-import Mathlib
 
-/-!
-# Anchor-Meeting Four-Point Line Cardinality Bound (`H1` of `Erdos101.R3.H2.R2.H2.R3`)
--/
+-- Step Erdos101.erdos_101.R1.H1.R3.H2.R1.H2.R3.H1: hypothesis H1 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R3
+-- Credit: @heftystepon123-bit
 
--- Credit: @DPS0340 (adapted from reductions/Erdos101.erdos_101.R3.H2.R3.lean, @Masselorc / @barislabs)
-
-namespace Scratch101AnchorPencil
-
-open EuclideanGeometry Finset
-open scoped Classical
-
-theorem h1_anchor_pencil :
-    ∀ (T B : Finset ℝ²) (L4 : Finset (AffineSubspace ℝ ℝ²)),
-      (∀ L ∈ L4, L ∈ linesWithPointsFor 4 (T : Set ℝ²)) →
-      (L4.filter (fun L => ∃ b ∈ B, b ∈ L)).card ≤ B.card * T.card := by
+open scoped Classical in
+open EuclideanGeometry Finset in
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3.H1 := by
   intro T B L4 hL4
-  let candidates := (B ×ˢ T).image (fun e => line[ℝ, e.1, e.2])
-  have incl : L4.filter (fun L => ∃ a ∈ B, a ∈ L) ⊆ candidates := by
+  have hsub : L4.filter (fun L => ∃ b ∈ B, b ∈ L) ⊆ (B ×ˢ T).image (fun p => line[ℝ, p.1, p.2]) := by
     intro L hL
-    obtain ⟨hL_mem, a, ha, onL⟩ := Finset.mem_filter.mp hL
-    have hL' := hL4 L hL_mem
-    dsimp only [linesWithPointsFor] at hL'
-    rcases hL'.1 with ⟨p, hp, q, hq, pq, rfl⟩
-    obtain ⟨x, hx, ne, hline⟩ : ∃ x ∈ T, a ≠ x ∧ x ∈ line[ℝ, p, q] := by
-      by_cases ap : a = p
-      · exact ⟨q, hq, ap ▸ pq, right_mem_affineSpan_pair ..⟩
-      · exact ⟨p, hp, ap, left_mem_affineSpan_pair ..⟩
-    exact Finset.mem_image.mpr
-      ⟨(a, x), Finset.mem_product.mpr ⟨ha, hx⟩,
-        affineSpan_pair_eq_of_mem_of_mem_of_ne onL hline ne⟩
-  calc (L4.filter (fun L => ∃ a ∈ B, a ∈ L)).card
-      ≤ candidates.card := Finset.card_le_card incl
-    _ ≤ (B ×ˢ T).card := Finset.card_image_le
-    _ = B.card * T.card := Finset.card_product ..
-
-end Scratch101AnchorPencil
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3.H1 := Scratch101AnchorPencil.h1_anchor_pencil
+    obtain ⟨hLA, b, hbB, hbL⟩ := mem_filter.mp hL
+    have hset : ((T.filter (· ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ (T : Set ℝ²) := by
+      ext x; simp [and_comm]
+    have h4 : (T.filter (· ∈ L)).card = 4 := by
+      have h := (hL4 L hLA).2; rwa [← hset, Set.ncard_coe_finset] at h
+    have hlt : 1 < (T.filter (· ∈ L)).card := by omega
+    obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp hlt
+    obtain ⟨t, htL, htb⟩ : ∃ t ∈ T.filter (· ∈ L), t ≠ b :=
+      if hxb : x = b then ⟨y, hy, hxb ▸ hxy.symm⟩ else ⟨x, hx, hxb⟩
+    obtain ⟨htT, htmem⟩ := mem_filter.mp htL
+    obtain ⟨a, _, c, _, _, e⟩ := (hL4 L hLA).1
+    subst e
+    exact mem_image.mpr ⟨(b, t), mem_product.mpr ⟨hbB, htT⟩,
+      affineSpan_pair_eq_of_mem_of_mem_of_ne hbL htmem htb.symm⟩
+  exact (card_le_card hsub).trans (card_image_le.trans (by rw [card_product]))
