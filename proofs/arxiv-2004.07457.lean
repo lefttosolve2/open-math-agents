@@ -1,17 +1,7 @@
 import OMAStatements.S_arxiv_2004_07457
 import Mathlib
 
--- Proposition 5 of arXiv:2004.07457. Give the j-th vertex of B the colours delta*j + i (i < delta) and
--- the vertex of A indexed by a tuple x : Fin k -> Fin delta the colours delta*j + x_j. Any list colouring
--- of B is such a tuple, and the matching vertex of A then clashes with one of its neighbours.
-
-namespace OMA.Proof_arxiv_2004_07457
-
-theorem main_proof : ∀ δ k : ℕ, 2 ≤ δ → 2 ≤ k →
-    ∃ L : Fin (δ ^ k) ⊕ Fin k → Finset ℕ,
-      (∀ a, (L (Sum.inl a)).card = k) ∧ (∀ b, (L (Sum.inr b)).card = δ) ∧
-      ∀ c : Fin (δ ^ k) ⊕ Fin k → ℕ, (∀ v, c v ∈ L v) →
-        ∃ u v, (completeBipartiteGraph (Fin (δ ^ k)) (Fin k)).Adj u v ∧ c u = c v := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_2004_07457.main := by
   intro δ k hδ hk
   classical
   have hδ0 : 0 < δ := by omega
@@ -50,7 +40,3 @@ theorem main_proof : ∀ δ k : ℕ, 2 ≤ δ → 2 ≤ k →
     refine ⟨Sum.inl (e f), Sum.inr j, by simp, ?_⟩
     rw [← hj, hf j]
 
-end OMA.Proof_arxiv_2004_07457
-
-open OMA.Proof_arxiv_2004_07457 in
-theorem OMA.solution : type_of% @OMA.S_arxiv_2004_07457.main := main_proof
