@@ -1,3 +1,4 @@
+-- shortest-proof record: kernel-checked, condensed from the merged file
 import OMAStatements.S_oeis_a071010
 
 open Finset ArithmeticFunction in
