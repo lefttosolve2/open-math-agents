@@ -1,53 +1,66 @@
 import OMAStatements.S_oeis_a075362
 import Mathlib
 
-namespace OMA.A075362proof
+/-!
+OEIS A075362 / A023855: the antidiagonal sums of the triangle n * k.
+
+The antidiagonal sum for m = n + 1 is the sum of (m - k) k over 0 ≤ k ≤ m / 2. For s ≤ m,
+  6 * sum_{k ≤ s} (m - k) k + s (s + 1) (2 s + 1) = 3 m s (s + 1)
+by induction on s. Taking s = m / 2 and separating the parities of n gives the two closed forms.
+-/
+
+namespace OMA.A075362
 
 open OMA.S_oeis_a075362
 
-lemma antidiag_eq (m : ℕ) (hm : 1 ≤ m) :
-    (antidiag m : ℤ) = ∑ k ∈ Finset.range (m / 2 + 1), ((m : ℤ) - k) * k := by
+lemma sum_formula (m : ℕ) : ∀ s : ℕ, s ≤ m →
+    6 * (∑ k ∈ Finset.range (s + 1), (m - k) * k) + s * (s + 1) * (2 * s + 1) =
+      3 * m * s * (s + 1) := by
+  intro s
+  induction s with
+  | zero =>
+    intro _
+    simp
+  | succ s ih =>
+    intro hs
+    rw [Finset.sum_range_succ]
+    have h := ih (by omega)
+    obtain ⟨d, rfl⟩ : ∃ d, m = s + 1 + d := ⟨m - (s + 1), by omega⟩
+    have e : s + 1 + d - (s + 1) = d := by omega
+    rw [e]
+    linear_combination h
+
+lemma antidiag_eq (m : ℕ) (hm : 2 ≤ m) :
+    antidiag m = ∑ k ∈ Finset.range (m / 2 + 1), (m - k) * k := by
   unfold antidiag tri
   rw [← Finset.sum_filter]
-  have hf : (Finset.range m).filter (fun k => 2 * k ≤ m) = Finset.range (m / 2 + 1) := by
-    ext k; simp only [Finset.mem_filter, Finset.mem_range]; omega
-  rw [hf]; push_cast
-  refine Finset.sum_congr rfl fun k hk => ?_
-  rw [Finset.mem_range] at hk
-  rw [Nat.cast_sub (by omega)]
+  congr 1
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_range]
+  omega
 
-lemma sum_eq (m : ℤ) (q : ℕ) :
-    6 * ∑ k ∈ Finset.range (q + 1), (m - k) * k =
-      3 * m * q * (q + 1) - q * (q + 1) * (2 * q + 1) := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-    rw [Finset.sum_range_succ, mul_add, ih]; push_cast; ring
+end OMA.A075362
 
-theorem a075362 : type_of% @OMA.S_oeis_a075362.main := by
+open OMA.S_oeis_a075362 OMA.A075362 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a075362.main := by
   intro n hn
+  rw [antidiag_eq (n + 1) (by omega)]
+  have hf := sum_formula (n + 1) ((n + 1) / 2) (by omega)
   unfold a023855
-  obtain ⟨t, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [if_neg (by omega)]
-    have h := antidiag_eq (2 * t + 1) (by omega)
-    rw [show (2 * t + 1) / 2 = t by omega] at h
-    have hs := sum_eq ((2 * t + 1 : ℕ) : ℤ) t
-    rw [← h] at hs
-    symm; apply Nat.div_eq_of_eq_mul_left (by norm_num)
-    have : ((2 * t * (2 * t + 1) * (2 * t + 2) : ℕ) : ℤ) = ((antidiag (2 * t + 1) * 12 : ℕ) : ℤ) := by
-      push_cast at hs ⊢; linear_combination (-2) * hs
-    exact_mod_cast this
-  · rw [if_pos (by omega)]
-    have h := antidiag_eq (2 * t + 1 + 1) (by omega)
-    rw [show (2 * t + 1 + 1) / 2 = t + 1 by omega] at h
-    have hs := sum_eq ((2 * t + 1 + 1 : ℕ) : ℤ) (t + 1)
-    rw [← h] at hs
-    symm; apply Nat.div_eq_of_eq_mul_left (by norm_num)
-    have : (((2 * t + 1 + 1) * (2 * t + 1 + 3) * (2 * (2 * t + 1) + 1) : ℕ) : ℤ) =
-        ((antidiag (2 * t + 1 + 1) * 24 : ℕ) : ℤ) := by
-      push_cast at hs ⊢; linear_combination (-4) * hs
-    exact_mod_cast this
-
-end OMA.A075362proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a075362.main := OMA.A075362proof.a075362
+  rcases Nat.even_or_odd' n with ⟨t, rfl | rfl⟩
+  · have e : (2 * t + 1) / 2 = t := by omega
+    rw [e] at hf ⊢
+    rw [if_neg (by omega)]
+    have h12 : 12 * (∑ k ∈ Finset.range (t + 1), (2 * t + 1 - k) * k) =
+        2 * t * (2 * t + 1) * (2 * t + 2) := by
+      linear_combination 2 * hf
+    rw [← h12]
+    exact (Nat.mul_div_cancel_left _ (by norm_num)).symm
+  · have e : (2 * t + 1 + 1) / 2 = t + 1 := by omega
+    rw [e] at hf ⊢
+    rw [if_pos (by omega)]
+    have h24 : 24 * (∑ k ∈ Finset.range (t + 1 + 1), (2 * t + 1 + 1 - k) * k) =
+        (2 * t + 1 + 1) * (2 * t + 1 + 3) * (2 * (2 * t + 1) + 1) := by
+      linear_combination 4 * hf
+    rw [← h24]
+    exact (Nat.mul_div_cancel_left _ (by norm_num)).symm
