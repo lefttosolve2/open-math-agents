@@ -335,7 +335,6 @@ theorem nf_split [Fact p.Prime] (d : PCData p n G) {k : ℕ} (hk : k < n) (e : F
     nf d e = d.a k ^ (e ⟨k, hk⟩ : ℕ) * nf d (Function.update e ⟨k, hk⟩ 0) :=
   nf_split' d hk e he
 
-
 /-- Coordinates: the inverse of `nf`. -/
 noncomputable def coord [Fact p.Prime] [Finite G] (d : PCData p n G) : G → (Fin n → Fin p) :=
   (Equiv.ofBijective _ (nf_bijective d)).symm
@@ -356,7 +355,6 @@ def T (p n : ℕ) [Fact p.Prime] : Set (Code p n) :=
        (∀ i j t : Fin n, (¬ i < j ∨ t.val ≤ j.val) → c.2 i j t = 0)}
 
 /-! ## M3: rigidity -/
-
 
 section RigidHelpers
 
@@ -414,7 +412,6 @@ theorem decomp [Fact p.Prime] [Finite G] (d : PCData p n G) {k : ℕ} (hk : k < 
     exact hz i (by omega)
   · rw [← nf_update d hk _ hz _ (coord d x ⟨k, hk⟩).isLt, Function.update_idem]
     simp [nf_coord]
-
 
 theorem conj_mem' (d : PCData p n G) (m : ℕ) {x : G} (hx : x ∈ d.S m) (g : G) :
     g⁻¹ * x * g ∈ d.S m := by
@@ -567,7 +564,6 @@ theorem rigid [Fact p.Prime] [Finite G] [Finite H] (dG : PCData p n G) (dH : PCD
   have hbij : Function.Bijective (phi dG dH) :=
     (nf_bijective dH).comp (Equiv.ofBijective _ (nf_bijective dG)).symm.bijective
   exact ⟨MulEquiv.ofBijective (⟨phi dG dH, hmul⟩ : G →ₙ* H) hbij⟩
-
 
 /-! ## M4: counting -/
 
@@ -1353,122 +1349,7 @@ theorem higman (m : ℕ) (hm : 3 ≤ m) :
 
 /-! ## N2 -/
 
-lemma h1_two (b : ℕ) : Erdos1160.g (2 ^ b) ^ 2166 ≤ 2 ^ (361 * b ^ 3) := by
-  calc Erdos1160.g (2 ^ b) ^ 2166 = (Erdos1160.g (2 ^ b) ^ 6) ^ 361 := by rw [← pow_mul]
-    _ ≤ (2 ^ (b ^ 3)) ^ 361 := Nat.pow_le_pow_left (g_pow_six_le 2 b Nat.prime_two) 361
-    _ = 2 ^ (361 * b ^ 3) := by rw [← pow_mul, mul_comm]
-
-lemma h1_odd (p a c : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hlt : p ^ a < 2 ^ c) :
-    Erdos1160.g (p ^ a) ^ 2166 ≤ (p ^ a) ^ (144 * c ^ 2) := by
-  have hsq : 361 * a ^ 2 ≤ 144 * c ^ 2 := by
-    have hp3 : 3 ≤ p := by have := hp.two_le; omega
-    have h1 : 2 ^ (19 * a) < 2 ^ (12 * c) := by
-      calc 2 ^ (19 * a) = (2 ^ 19) ^ a := by rw [pow_mul]
-        _ ≤ (3 ^ 12) ^ a := Nat.pow_le_pow_left (by norm_num) a
-        _ = (3 ^ a) ^ 12 := by rw [← pow_mul, ← pow_mul, mul_comm]
-        _ ≤ (p ^ a) ^ 12 := Nat.pow_le_pow_left (Nat.pow_le_pow_left hp3 a) 12
-        _ < (2 ^ c) ^ 12 := Nat.pow_lt_pow_left hlt (by norm_num)
-        _ = 2 ^ (12 * c) := by rw [← pow_mul, mul_comm]
-    have h3 : 19 * a < 12 * c := (Nat.pow_lt_pow_iff_right (by norm_num)).1 h1
-    nlinarith
-  have hp1 : 1 ≤ p := hp.one_lt.le
-  calc Erdos1160.g (p ^ a) ^ 2166 = (Erdos1160.g (p ^ a) ^ 6) ^ 361 := by rw [← pow_mul]
-    _ ≤ (p ^ (a ^ 3)) ^ 361 := Nat.pow_le_pow_left (g_pow_six_le p a hp) 361
-    _ = p ^ (a * (361 * a ^ 2)) := by rw [← pow_mul]; ring_nf
-    _ ≤ p ^ (a * (144 * c ^ 2)) := Nat.pow_le_pow_right hp1 (Nat.mul_le_mul_left a hsq)
-    _ = (p ^ a) ^ (144 * c ^ 2) := by rw [pow_mul]
-
-lemma h1_cubic (b c : ℕ) (h : b ≤ 3 * c) :
-    64 * (361 * b ^ 3 + c * (144 * c ^ 2)) ≤ 9891 * (b + c) ^ 3 := by
-  nlinarith [Nat.mul_le_mul_right (13213 * b ^ 2 + 9966 * b * c + 225 * c ^ 2) h]
-
-lemma h1_arith (K X : ℕ) (hK : 1000 ≤ K) (hX : 64 * X ≤ 9891 * (K + 2) ^ 3) :
-    X * 27 + 12 * K ^ 2 * 2166 ≤ 2 * K ^ 3 * 2166 := by
-  have h1 : 1000 * K ≤ K ^ 2 := by nlinarith
-  have h2 : 1000 * K ^ 2 ≤ K ^ 3 := by nlinarith
-  nlinarith
-
-theorem target2 : ∀ᶠ m : ℕ in Filter.atTop, ∀ n ∈ Finset.Ico 1 (2 ^ m),
-    (¬ ∃ k : ℕ, n = 2 ^ k) → 7 * m < 11 * n.factorization 2 → 4 * n.factorization 2 ≤ 3 * m →
-    (nilClasses n).ncard ≤ 2 ^ (m - 2) * Erdos1160.g (2 ^ (m - 2)) := by
-  filter_upwards [Filter.eventually_ge_atTop 1002] with m hm n hn _hpow h7 h4
-  rw [Finset.mem_Ico] at hn
-  have hn0 : n ≠ 0 := by omega
-  obtain ⟨b, hb⟩ : ∃ b, n.factorization 2 = b := ⟨_, rfl⟩
-  rw [hb] at h7 h4
-  obtain ⟨c, hc⟩ : ∃ c, m = b + c := ⟨m - b, by omega⟩
-  have h2mem : 2 ∈ n.primeFactors := by
-    rw [Nat.mem_primeFactors]
-    refine ⟨Nat.prime_two, ?_, hn0⟩
-    exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hn0).2 (by omega)
-  have hfac := Nat.prod_factorization_pow_eq_self hn0
-  rw [Finsupp.prod, Nat.support_factorization] at hfac
-  obtain ⟨q, hq⟩ : ∃ q, ∏ p ∈ n.primeFactors.erase 2, p ^ n.factorization p = q := ⟨_, rfl⟩
-  have hnq : 2 ^ b * q = n := by
-    rw [← hfac, ← hq, ← hb]
-    exact Finset.mul_prod_erase n.primeFactors (fun p => p ^ n.factorization p) h2mem
-  have hq0 : 0 < q := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · rw [h] at hnq; omega
-    · exact h
-  have hqc : q < 2 ^ c := by
-    have : 2 ^ b * q < 2 ^ b * 2 ^ c := by rw [hnq, ← pow_add, ← hc]; exact hn.2
-    exact Nat.lt_of_mul_lt_mul_left this
-  set N := (nilClasses n).ncard
-  have hN : N ^ 2166 ≤ 2 ^ (361 * b ^ 3 + c * (144 * c ^ 2)) := by
-    calc N ^ 2166 ≤ (∏ p ∈ n.primeFactors, Erdos1160.g (p ^ n.factorization p)) ^ 2166 :=
-          Nat.pow_le_pow_left (nil_le_prod n (by omega)) _
-      _ = ∏ p ∈ n.primeFactors, Erdos1160.g (p ^ n.factorization p) ^ 2166 :=
-          (Finset.prod_pow _ _ _).symm
-      _ = Erdos1160.g (2 ^ n.factorization 2) ^ 2166 *
-            ∏ p ∈ n.primeFactors.erase 2, Erdos1160.g (p ^ n.factorization p) ^ 2166 :=
-          (Finset.mul_prod_erase n.primeFactors
-            (fun p => Erdos1160.g (p ^ n.factorization p) ^ 2166) h2mem).symm
-      _ ≤ 2 ^ (361 * b ^ 3) *
-            ∏ p ∈ n.primeFactors.erase 2, (p ^ n.factorization p) ^ (144 * c ^ 2) := by
-          apply Nat.mul_le_mul
-          · rw [hb]; exact h1_two b
-          · apply Finset.prod_le_prod'
-            intro p hp
-            have hp2 := Finset.ne_of_mem_erase hp
-            have hpp := Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
-            apply h1_odd p _ c hpp hp2
-            have hdvd : p ^ n.factorization p ∣ q := by
-              rw [← hq]
-              exact Finset.dvd_prod_of_mem (fun p => p ^ n.factorization p) hp
-            exact lt_of_le_of_lt (Nat.le_of_dvd hq0 hdvd) hqc
-      _ = 2 ^ (361 * b ^ 3) * q ^ (144 * c ^ 2) := by rw [Finset.prod_pow, hq]
-      _ ≤ 2 ^ (361 * b ^ 3) * (2 ^ c) ^ (144 * c ^ 2) :=
-          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hqc.le _)
-      _ = 2 ^ (361 * b ^ 3 + c * (144 * c ^ 2)) := by rw [← pow_mul, ← pow_add]
-  obtain ⟨K, hK⟩ : ∃ K, m = K + 2 := ⟨m - 2, by omega⟩
-  have hK2 : m - 2 = K := by omega
-  rw [hK2]
-  set G := Erdos1160.g (2 ^ K)
-  have hX := h1_cubic b c (by omega)
-  have hbc : b + c = K + 2 := by omega
-  rw [hbc] at hX
-  have hA := h1_arith K _ (by omega) hX
-  have hH := higman K (by omega)
-  have hH' : 2 ^ (2 * K ^ 3 * 2166) ≤ G ^ 58482 * 2 ^ (12 * K ^ 2 * 2166) := by
-    calc 2 ^ (2 * K ^ 3 * 2166) = (2 ^ (2 * K ^ 3)) ^ 2166 := by rw [pow_mul]
-      _ ≤ (G ^ 27 * 2 ^ (12 * K ^ 2)) ^ 2166 := Nat.pow_le_pow_left hH _
-      _ = G ^ (27 * 2166) * 2 ^ (12 * K ^ 2 * 2166) := by rw [mul_pow, ← pow_mul, ← pow_mul]
-  have hC : N ^ 58482 * 2 ^ (12 * K ^ 2 * 2166) ≤ G ^ 58482 * 2 ^ (12 * K ^ 2 * 2166) := by
-    calc N ^ 58482 * 2 ^ (12 * K ^ 2 * 2166)
-          = (N ^ 2166) ^ 27 * 2 ^ (12 * K ^ 2 * 2166) := by rw [← pow_mul]
-      _ ≤ (2 ^ (361 * b ^ 3 + c * (144 * c ^ 2))) ^ 27 * 2 ^ (12 * K ^ 2 * 2166) :=
-          Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hN _)
-      _ = 2 ^ ((361 * b ^ 3 + c * (144 * c ^ 2)) * 27 + 12 * K ^ 2 * 2166) := by
-          rw [← pow_mul, ← pow_add]
-      _ ≤ 2 ^ (2 * K ^ 3 * 2166) := Nat.pow_le_pow_right (by norm_num) hA
-      _ ≤ _ := hH'
-  have hD := Nat.le_of_mul_le_mul_right hC (by positivity)
-  have hNG : N ≤ G := (Nat.pow_le_pow_iff_left (by norm_num)).1 hD
-  exact le_trans hNG (Nat.le_mul_of_pos_left _ (by positivity))
-
 end OMA.Nil
-
 
 namespace OMA.Low
 
