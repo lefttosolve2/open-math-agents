@@ -6,19 +6,13 @@ namespace TotientProductSquares
 
 open Finset
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private def tot (n : ℕ) : ℕ :=
   ∏ p ∈ n.primeFactors, p ^ (n.primeFactorsList.count p - 1) * (p - 1)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem tot_eq {n : ℕ} (hn : n ≠ 0) : tot n = n.totient := by
   rw [Nat.totient_eq_prod_factorization hn]
   simp [tot, Finsupp.prod]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private def word : ℕ → ℕ
   | 0 => 0x5800c01600400480080120010088030022005007801402e01c007801802200e007801001e00300e80c400e0020038004022007008801c01a00c00c8078026009003800800e0010038004012004004800c0160030088028022005005801802e0090058010016003007802000e004003800c00a002002800400e006008803c00e004003800c00a002002800400e006005801800e004003800c00a0020028004012003008805000e004003800c00a002002800400a00200280040160080088034026007003800800e0010058010016003009804c00e006004801800e004003800c00a002002800400e004003800c00a0020028004012008003801800e008003801000e003002800800a001002800c012003003801000e003002800800a001002800c00e003002800800a001004802800a0060038014006002001800400a004002800c00a00a0028018006002001800400a003002801400600200180040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   | 1 => 0xf806002a00c00f803002a00a00f80280160020058004012002004800401a001005800402200a012803803200500f804002200c008801401e00600b801c01e004007800c02200c005800801600100e804801e004007800c02200c005800801600100880180220080088010012002004800402600300c801c03a016006800801a001009801803e009009801000e002003800408e01d00b8020062019009802402e005006800801a00100f8044012002004800401a004006800c02200800f805403e009008801403e007009801c0160060088018016004005800c022003008801401e00c005800801600100e802c00e002003800406201900780140120020048004016001006800c03200500b803002601200b802800e00200380040320090048008012001004800403e00b008801c032005009801c01600600f804000e002003800401600100e8034012004004800c04200f006801001a003007801001e003008801c00e0020038004016001008802000e00200380040220050088024012006008801c012004004800c022014006801000e0020038004016006009801c016004
@@ -62,12 +56,8 @@ private def word : ℕ → ℕ
   | 39 => 0xc200c0af81900c200a02c80180c200802c80100b2003030801447e158
   | _ => 0
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private def row (q r : ℕ) : ℕ := (word q >>> (26*r)) % 2^26
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private def flag (n w : ℕ) : Bool :=
   if 20 < n ∧ n ≤ 5000 then
     let k := w % 8192
@@ -76,208 +66,126 @@ private def flag (n w : ℕ) : Bool :=
   else true
 
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert0 : (List.range 128).all (fun r => flag (0*128+r) (row 0 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert1 : (List.range 128).all (fun r => flag (1*128+r) (row 1 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert2 : (List.range 128).all (fun r => flag (2*128+r) (row 2 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert3 : (List.range 128).all (fun r => flag (3*128+r) (row 3 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert4 : (List.range 128).all (fun r => flag (4*128+r) (row 4 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert5 : (List.range 128).all (fun r => flag (5*128+r) (row 5 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert6 : (List.range 128).all (fun r => flag (6*128+r) (row 6 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert7 : (List.range 128).all (fun r => flag (7*128+r) (row 7 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert8 : (List.range 128).all (fun r => flag (8*128+r) (row 8 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert9 : (List.range 128).all (fun r => flag (9*128+r) (row 9 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert10 : (List.range 128).all (fun r => flag (10*128+r) (row 10 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert11 : (List.range 128).all (fun r => flag (11*128+r) (row 11 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert12 : (List.range 128).all (fun r => flag (12*128+r) (row 12 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert13 : (List.range 128).all (fun r => flag (13*128+r) (row 13 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert14 : (List.range 128).all (fun r => flag (14*128+r) (row 14 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert15 : (List.range 128).all (fun r => flag (15*128+r) (row 15 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert16 : (List.range 128).all (fun r => flag (16*128+r) (row 16 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert17 : (List.range 128).all (fun r => flag (17*128+r) (row 17 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert18 : (List.range 128).all (fun r => flag (18*128+r) (row 18 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert19 : (List.range 128).all (fun r => flag (19*128+r) (row 19 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert20 : (List.range 128).all (fun r => flag (20*128+r) (row 20 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert21 : (List.range 128).all (fun r => flag (21*128+r) (row 21 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert22 : (List.range 128).all (fun r => flag (22*128+r) (row 22 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert23 : (List.range 128).all (fun r => flag (23*128+r) (row 23 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert24 : (List.range 128).all (fun r => flag (24*128+r) (row 24 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert25 : (List.range 128).all (fun r => flag (25*128+r) (row 25 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert26 : (List.range 128).all (fun r => flag (26*128+r) (row 26 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert27 : (List.range 128).all (fun r => flag (27*128+r) (row 27 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert28 : (List.range 128).all (fun r => flag (28*128+r) (row 28 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert29 : (List.range 128).all (fun r => flag (29*128+r) (row 29 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert30 : (List.range 128).all (fun r => flag (30*128+r) (row 30 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert31 : (List.range 128).all (fun r => flag (31*128+r) (row 31 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert32 : (List.range 128).all (fun r => flag (32*128+r) (row 32 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert33 : (List.range 128).all (fun r => flag (33*128+r) (row 33 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert34 : (List.range 128).all (fun r => flag (34*128+r) (row 34 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert35 : (List.range 128).all (fun r => flag (35*128+r) (row 35 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert36 : (List.range 128).all (fun r => flag (36*128+r) (row 36 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert37 : (List.range 128).all (fun r => flag (37*128+r) (row 37 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert38 : (List.range 128).all (fun r => flag (38*128+r) (row 38 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem cert39 : (List.range 128).all (fun r => flag (39*128+r) (row 39 r)) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 private theorem allCert (q : ℕ) (hq : q < 40) :
     (List.range 128).all (fun r => flag (q*128+r) (row q r)) = true := by
   interval_cases q
@@ -322,8 +230,6 @@ private theorem allCert (q : ℕ) (hq : q < 40) :
   · exact cert38
   · exact cert39
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 theorem bounded : ∀ n : ℕ, 20 < n → n ≤ 5000 →
     ∃ k : ℕ, 0 < k ∧ 2*k < n ∧ IsSquare (k.totient * (n-k).totient + 1) := by
   intro n hn hN
@@ -344,6 +250,4 @@ theorem bounded : ∀ n : ℕ, 20 < n → n ≤ 5000 →
 
 end TotientProductSquares
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 400000000 in
 theorem OMA.solution : OMA.R_OeisA236998_conjecture_2_R1.H1 := TotientProductSquares.bounded
