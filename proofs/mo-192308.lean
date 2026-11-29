@@ -31,8 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_192308.main := by
     simp [hk, hpos.ne', sub_eq_zero]
   · have : Finset.univ.image (fun x : ZMod p => (x - s) ^ ((p - 1) / 2)) = {0, 1, -1} := by
       ext v
-      simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
+      simp [true_and]
       constructor
       · rintro ⟨x, rfl⟩
         by_cases hx : x - s = 0
