@@ -1,125 +1,134 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H2_R2_H1_R1
 import Mathlib
 
-/-!
-# Bohr sets contain long progressions through zero (step `H3`)
+namespace E142P51284H3
 
-For `Λ ⊆ ZMod p` and `(4M)^|Λ| < p` there is `q ≠ 0` with `cos (2π (j q γ).val / p) ≥ 0` for all `j ≤ M`,
-`γ ∈ Λ`.
+variable {p : ℕ} [NeZero p]
 
-Proof. Cut `[0, p)` into `4M` boxes `{a : ⌊4M a / p⌋ = t}`. By pigeonhole two residues `d₁ ≠ d₂` have every
-`γ d₁`, `γ d₂` (`γ ∈ Λ`) in the same box, so `q = d₁ - d₂ ≠ 0` has `γ q = ± r` with `4M r < p` (`dirichlet`).
-Then `j q γ = ± j r` with `4 j r < p`, and the cosine of an angle in `[0, π/2]` (or `2π` minus it) is
-nonnegative.
--/
+lemma e_eq (a : ZMod p) :
+    Complex.exp (2 * Real.pi * Complex.I * ((a.val : ℕ) : ℂ) / (p : ℂ)) =
+      (ZMod.stdAddChar a : ℂ) := by
+  rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
 
-namespace E142BohrAP
+lemma stdAddChar_eq_exp (a : ZMod p) :
+    (ZMod.stdAddChar a : ℂ) =
+      Complex.exp ((((2 * Real.pi * ((a.val : ℕ) : ℝ) / (p : ℝ)) : ℝ) : ℂ) * Complex.I) := by
+  rw [← e_eq]
+  congr 1
+  push_cast
+  ring
 
-variable {p : ℕ} [Fact p.Prime]
+lemma re_stdAddChar (a : ZMod p) :
+    (ZMod.stdAddChar a : ℂ).re = Real.cos (2 * Real.pi * ((a.val : ℕ) : ℝ) / (p : ℝ)) := by
+  rw [stdAddChar_eq_exp, Complex.exp_ofReal_mul_I_re]
 
-lemma box_close (a b L n : ℕ) (hn : 0 < n) (_hab : b ≤ a) (h : a * L / n = b * L / n) :
-    (a - b) * L < n := by
-  have h1 : a * L < n * (a * L / n) + n := by
-    have h0 := Nat.lt_mul_div_succ (a * L) hn
-    rwa [mul_add, mul_one] at h0
-  have h2 : n * (b * L / n) ≤ b * L := Nat.mul_div_le _ _
-  rw [h] at h1
-  rw [Nat.sub_mul]
-  omega
+lemma stdAddChar_sub (u v : ZMod p) :
+    (ZMod.stdAddChar (u - v) : ℂ) =
+      Complex.exp ((((2 * Real.pi * (((u.val : ℕ) : ℝ) - ((v.val : ℕ) : ℝ)) / (p : ℝ)) : ℝ) : ℂ) *
+        Complex.I) := by
+  rw [sub_eq_add_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj,
+    stdAddChar_eq_exp u, stdAddChar_eq_exp v, ← Complex.exp_conj]
+  have hc : (starRingEnd ℂ)
+      ((((2 * Real.pi * ((v.val : ℕ) : ℝ) / (p : ℝ)) : ℝ) : ℂ) * Complex.I) =
+      -((((2 * Real.pi * ((v.val : ℕ) : ℝ) / (p : ℝ)) : ℝ) : ℂ) * Complex.I) := by
+    rw [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+  rw [hc, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
 
-/-- Simultaneous approximation by pigeonhole. -/
-lemma dirichlet (m L : ℕ) (ξ : Fin m → ZMod p) (hL : 0 < L) (hp : L ^ m < p) :
-    ∃ d : ZMod p, d ≠ 0 ∧ ∀ i, ∃ r : ℕ, r * L < p ∧
-      (ξ i * d = (r : ZMod p) ∨ ξ i * d = -(r : ZMod p)) := by
-  have hp0 : 0 < p := (Fact.out : p.Prime).pos
-  have hlt : ∀ (d : ZMod p) (i : Fin m), (ξ i * d).val * L / p < L := by
-    intro d i
-    rw [Nat.div_lt_iff_lt_mul hp0]
-    have hv := ZMod.val_lt (ξ i * d)
-    nlinarith
-  obtain ⟨φ, hφ⟩ : ∃ φ : ZMod p → (Fin m → Fin L),
-      ∀ d i, ((φ d i : Fin L) : ℕ) = (ξ i * d).val * L / p :=
-    ⟨fun d i => ⟨(ξ i * d).val * L / p, hlt d i⟩, fun _ _ => rfl⟩
-  have hcard : Fintype.card (Fin m → Fin L) < Fintype.card (ZMod p) := by
-    simpa [ZMod.card] using hp
-  obtain ⟨d₁, d₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt φ hcard
-  have hcoord : ∀ i, (ξ i * d₁).val * L / p = (ξ i * d₂).val * L / p := by
-    intro i
-    rw [← hφ d₁ i, ← hφ d₂ i, heq]
-  have key : ∀ (u v : ZMod p), u.val * L / p = v.val * L / p → v.val ≤ u.val →
-      ∃ r : ℕ, r * L < p ∧ u - v = (r : ZMod p) := by
-    intro u v h hle
-    refine ⟨u.val - v.val, box_close _ _ L p hp0 hle h, ?_⟩
-    rw [Nat.cast_sub hle, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-  refine ⟨d₁ - d₂, sub_ne_zero.mpr hne, fun i => ?_⟩
-  rw [mul_sub]
-  rcases le_total (ξ i * d₂).val (ξ i * d₁).val with hle | hle
-  · obtain ⟨r, hr, he⟩ := key _ _ (hcoord i) hle
-    exact ⟨r, hr, Or.inl he⟩
-  · obtain ⟨r, hr, he⟩ := key _ _ (hcoord i).symm hle
-    refine ⟨r, hr, Or.inr ?_⟩
-    rw [← he, neg_sub]
-
-/-- The cosine at a residue `± s` with `4 s < p` is nonnegative. -/
-lemma cos_nonneg_of_small (z : ZMod p) (s : ℕ) (hs : 4 * s < p)
-    (hz : z = (s : ZMod p) ∨ z = -(s : ZMod p)) :
-    0 ≤ Real.cos (2 * Real.pi * ((z.val : ℕ) : ℝ) / (p : ℝ)) := by
-  have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hsp : s < p := by omega
-  have hval : ((s : ZMod p)).val = s := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt hsp]
-  have hcos : 0 ≤ Real.cos (2 * Real.pi * (s : ℝ) / (p : ℝ)) := by
-    apply Real.cos_nonneg_of_mem_Icc
-    constructor
-    · have h0 : 0 ≤ 2 * Real.pi * (s : ℝ) / (p : ℝ) := by positivity
-      linarith [Real.pi_pos]
-    · rw [div_le_iff₀ hp0]
-      have h4 : (4 * s : ℝ) ≤ p := by exact_mod_cast hs.le
-      nlinarith [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr h4)]
-  rcases hz with rfl | rfl
-  · rw [hval]
-    exact hcos
-  · by_cases h0 : s = 0
-    · subst h0
-      simp
-    · have hneg : (-(s : ZMod p)).val = p - s := by
-        rw [ZMod.neg_val', hval, Nat.mod_eq_of_lt (by omega)]
-      rw [hneg, Nat.cast_sub hsp.le]
-      have harg : 2 * Real.pi * ((p : ℝ) - (s : ℝ)) / (p : ℝ) =
-          2 * Real.pi - 2 * Real.pi * (s : ℝ) / (p : ℝ) := by
-        field_simp
-      rw [harg, Real.cos_two_pi_sub]
-      exact hcos
-
-theorem h3_main : ∀ (p : ℕ) [Fact p.Prime] (Λ : Finset (ZMod p)) (M : ℕ),
-    1 ≤ M → ((4 * M : ℕ) : ℝ) ^ Λ.card < (p : ℝ) →
-    ∃ q : ZMod p, q ≠ 0 ∧
-      ∀ j : ℕ, j ≤ M → ∀ γ ∈ Λ,
-        0 ≤ Real.cos (2 * Real.pi * ((((j : ZMod p) * q * γ).val : ℕ) : ℝ) / (p : ℝ)) := by
-  intro p _ Λ M hM hlt
-  have hlt' : (4 * M) ^ Λ.card < p := by exact_mod_cast hlt
-  obtain ⟨d, hd, hall⟩ := dirichlet Λ.card (4 * M)
-    (fun i => ((Λ.equivFin.symm i : Λ) : ZMod p)) (by omega) hlt'
-  refine ⟨d, hd, fun j hj γ hγ => ?_⟩
-  obtain ⟨r, hr, hrd⟩ := hall (Λ.equivFin ⟨γ, hγ⟩)
-  simp only [Equiv.symm_apply_apply] at hrd
-  have hsmall : 4 * (j * r) < p := by
-    calc 4 * (j * r) ≤ 4 * (M * r) := Nat.mul_le_mul_left 4 (Nat.mul_le_mul_right r hj)
-      _ = r * (4 * M) := by ring
-      _ < p := hr
-  have hre : (j : ZMod p) * d * γ = (j : ZMod p) * (γ * d) := by ring
-  refine cos_nonneg_of_small _ (j * r) hsmall ?_
-  rcases hrd with h | h
-  · left
-    rw [hre, h]
-    push_cast
-    ring
-  · right
-    rw [hre, h]
+lemma stdAddChar_nsmul_sub (j : ℕ) (u v : ZMod p) :
+    (ZMod.stdAddChar (j • (u - v)) : ℂ) =
+      Complex.exp ((((j : ℝ) * (2 * Real.pi * (((u.val : ℕ) : ℝ) - ((v.val : ℕ) : ℝ)) / (p : ℝ)) : ℝ) : ℂ) *
+        Complex.I) := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [succ_nsmul, AddChar.map_add_eq_mul, ih, stdAddChar_sub, ← Complex.exp_add]
+    congr 1
     push_cast
     ring
 
-end E142BohrAP
+end E142P51284H3
 
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H2_R2_H1_R1.H3 :=
-  E142BohrAP.h3_main
+theorem OMA.solution :
+    OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H2_R2_H1_R1.H3 := by
+  classical
+  intro p _ Λ M hM1 hlt_real
+  have hp_pos : 0 < p := (Fact.out : p.Prime).pos
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  have hlt_nat : (4 * M) ^ Λ.card < p := by exact_mod_cast hlt_real
+  let φ : ZMod p → (Λ → Fin (4 * M)) := fun x γ =>
+    ⟨((x * γ.1).val * (4 * M)) / p, by
+      rw [Nat.div_lt_iff_lt_mul hp_pos, Nat.mul_comm (4 * M) p]
+      exact Nat.mul_lt_mul_of_pos_right (ZMod.val_lt _) (by omega)⟩
+  have hcard : Fintype.card (Λ → Fin (4 * M)) < Fintype.card (ZMod p) := by
+    simpa [Fintype.card_coe, ZMod.card] using hlt_nat
+  obtain ⟨x, y, hxy, hφ⟩ := Fintype.exists_ne_map_eq_of_card_lt φ hcard
+  refine ⟨x - y, sub_ne_zero.mpr hxy, ?_⟩
+  intro j hjM γ hγ
+  have hdiv_eq : ((x * γ).val * (4 * M)) / p = ((y * γ).val * (4 * M)) / p := by
+    have := congr_arg (fun g => (g ⟨γ, hγ⟩).val) hφ
+    simpa [φ] using this
+  let k := ((x * γ).val * (4 * M)) / p
+  have hx_div : p * k + ((x * γ).val * (4 * M)) % p = (x * γ).val * (4 * M) :=
+    Nat.div_add_mod ((x * γ).val * (4 * M)) p
+  have hx_mod : ((x * γ).val * (4 * M)) % p < p := Nat.mod_lt _ hp_pos
+  have hy_div : p * k + ((y * γ).val * (4 * M)) % p = (y * γ).val * (4 * M) := by
+    dsimp only [k]
+    rw [hdiv_eq]
+    exact Nat.div_add_mod ((y * γ).val * (4 * M)) p
+  have hy_mod : ((y * γ).val * (4 * M)) % p < p := Nat.mod_lt _ hp_pos
+  have hpk1 : p * (k + 1) = p * k + p := by ring
+  have hx1 : p * k ≤ (x * γ).val * (4 * M) := Nat.le.intro hx_div
+  have hx2 : (x * γ).val * (4 * M) < p * (k + 1) := by linarith
+  have hy1 : p * k ≤ (y * γ).val * (4 * M) := Nat.le.intro hy_div
+  have hy2 : (y * γ).val * (4 * M) < p * (k + 1) := by linarith
+  have hx1R : (p : ℝ) * (k : ℝ) ≤ (((x * γ).val : ℕ) : ℝ) * (4 * (M : ℝ)) := by exact_mod_cast hx1
+  have hx2R : (((x * γ).val : ℕ) : ℝ) * (4 * (M : ℝ)) < (p : ℝ) * ((k : ℝ) + 1) := by exact_mod_cast hx2
+  have hy1R : (p : ℝ) * (k : ℝ) ≤ (((y * γ).val : ℕ) : ℝ) * (4 * (M : ℝ)) := by exact_mod_cast hy1
+  have hy2R : (((y * γ).val : ℕ) : ℝ) * (4 * (M : ℝ)) < (p : ℝ) * ((k : ℝ) + 1) := by exact_mod_cast hy2
+  have hdiff_hi : ((((x * γ).val : ℕ) : ℝ) - (((y * γ).val : ℕ) : ℝ)) * (4 * (M : ℝ)) < (p : ℝ) := by
+    linarith
+  have hdiff_lo : -(p : ℝ) < ((((x * γ).val : ℕ) : ℝ) - (((y * γ).val : ℕ) : ℝ)) * (4 * (M : ℝ)) := by
+    linarith
+  have harg_eq : (j : ZMod p) * (x - y) * γ = j • (x * γ - y * γ) := by
+    simp [nsmul_eq_mul]
+    ring
+  rw [← E142P51284H3.re_stdAddChar, harg_eq, E142P51284H3.stdAddChar_nsmul_sub,
+    Complex.exp_ofReal_mul_I_re]
+  apply Real.cos_nonneg_of_mem_Icc
+  have hpR : (0 : ℝ) < p := Nat.cast_pos.mpr hp_pos
+  have hMR : (1 : ℝ) ≤ M := by exact_mod_cast hM1
+  have hjR : (j : ℝ) ≤ M := by exact_mod_cast hjM
+  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+  have hpi : 0 < Real.pi := Real.pi_pos
+  let d := (((x * γ).val : ℕ) : ℝ) - (((y * γ).val : ℕ) : ℝ)
+  let α := (j : ℝ) * (2 * Real.pi * d / (p : ℝ))
+  have hden_pos : 0 < 2 * (p : ℝ) * (M : ℝ) := by positivity
+  have hpij_nn : 0 ≤ Real.pi * (j : ℝ) := by positivity
+  have hpij_le : Real.pi * (j : ℝ) ≤ Real.pi * (M : ℝ) :=
+    mul_le_mul_of_nonneg_left hjR hpi.le
+  have hα_mul : α * (2 * (p : ℝ) * (M : ℝ)) = (Real.pi * (j : ℝ)) * (d * (4 * (M : ℝ))) := by
+    dsimp [α]
+    field_simp
+    ring
+  constructor
+  · have hmul : -(Real.pi / 2) * (2 * (p : ℝ) * (M : ℝ)) ≤ α * (2 * (p : ℝ) * (M : ℝ)) := by
+      rw [hα_mul]
+      have h1 : (Real.pi * (j : ℝ)) * (-(p : ℝ)) ≤ (Real.pi * (j : ℝ)) * (d * (4 * (M : ℝ))) :=
+        mul_le_mul_of_nonneg_left hdiff_lo.le hpij_nn
+      have h2 : -(Real.pi / 2) * (2 * (p : ℝ) * (M : ℝ)) ≤ (Real.pi * (j : ℝ)) * (-(p : ℝ)) := by
+        have h3 := mul_le_mul_of_nonneg_right hpij_le hpR.le
+        linarith
+      exact h2.trans h1
+    exact le_of_mul_le_mul_right hmul hden_pos
+  · have hmul : α * (2 * (p : ℝ) * (M : ℝ)) ≤ (Real.pi / 2) * (2 * (p : ℝ) * (M : ℝ)) := by
+      rw [hα_mul]
+      have h1 : (Real.pi * (j : ℝ)) * (d * (4 * (M : ℝ))) ≤ (Real.pi * (j : ℝ)) * (p : ℝ) :=
+        mul_le_mul_of_nonneg_left hdiff_hi.le hpij_nn
+      have h2 : (Real.pi * (j : ℝ)) * (p : ℝ) ≤ (Real.pi / 2) * (2 * (p : ℝ) * (M : ℝ)) := by
+        have h3 := mul_le_mul_of_nonneg_right hpij_le hpR.le
+        linarith
+      exact h1.trans h2
+    exact le_of_mul_le_mul_right hmul hden_pos
