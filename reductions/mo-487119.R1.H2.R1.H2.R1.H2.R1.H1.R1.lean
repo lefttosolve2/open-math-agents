@@ -25,7 +25,7 @@ Engine (proved here, def-free, on the parent module's orbit):
   shorter than r steps (close_count), so enough hits force a failure. all_mover_closed needs no
   orbit data (2(2(p r (2r - 1) + r) + 1 + 6p + q) < p²); the other classes are stated with the
   number of visited multiples of p and of q below the J-th orbit value (count forms).
-* H2: p ≥ 13, none of the parent patterns pure / q ≡ -1 mod p / q = 6p + 1 (kept from the parent
+* H2: p ≥ 13, none of the parent patterns pure / q ≡ -1 mod p (kept from the parent
   hypothesis), no all-mover prime and no count-form prime ⟹ one of the three explicit witnesses
   exists (phase0, stretch, self_hit). Counts of the remaining class: see the research branch
   (h2_class_count_out.txt). It does
@@ -2074,6 +2074,171 @@ theorem pfix_it (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr
   · rw [dseq_iter]; exact hJ
   · rw [vcount_def]; simp only [dseq_iter]; exact hcnt
 
+theorem amax_ex : ∃ A : ℕ → ℕ → ℕ → ℕ → ℕ, ∀ n p q, A n p q 0 = 0 ∧ ∀ i, A n p q (i + 1) =
+    max (A n p q i) (Classical.choose vcount_ex n p (Classical.choose dseq_ex n (i + 1))
+                      - Classical.choose vcount_ex n q (Classical.choose dseq_ex n (i + 1))) :=
+  ⟨fun n p q i => Nat.rec 0 (fun i a => max a (Classical.choose vcount_ex n p (Classical.choose dseq_ex n (i + 1))
+      - Classical.choose vcount_ex n q (Classical.choose dseq_ex n (i + 1)))) i,
+    fun _ _ _ => ⟨rfl, fun _ => rfl⟩⟩
+
+lemma amax_zero (n p q : ℕ) : Classical.choose amax_ex n p q 0 = 0 :=
+  (Classical.choose_spec amax_ex n p q).1
+
+lemma amax_succ (n p q i : ℕ) : Classical.choose amax_ex n p q (i + 1) =
+    max (Classical.choose amax_ex n p q i) (Classical.choose vcount_ex n p (Classical.choose dseq_ex n (i + 1))
+      - Classical.choose vcount_ex n q (Classical.choose dseq_ex n (i + 1))) :=
+  (Classical.choose_spec amax_ex n p q).2 i
+
+lemma amax_ge (n p q i : ℕ) :
+    (Classical.choose vcount_ex) n p ((Classical.choose dseq_ex) n i) - (Classical.choose vcount_ex) n q ((Classical.choose dseq_ex) n i) ≤ (Classical.choose amax_ex) n p q i := by
+  cases i with
+  | zero => simp [vcount_start, amax_zero]
+  | succ i => rw [amax_succ]; exact le_max_right _ _
+
+lemma amax_step (n p q i : ℕ) :
+    (Classical.choose amax_ex) n p q i ≤ (Classical.choose amax_ex) n p q (i + 1) ∧ (Classical.choose amax_ex) n p q (i + 1) ≤ (Classical.choose amax_ex) n p q i + 1 := by
+  have h1 := amax_ge n p q i
+  have hp := vcount_succ n p i
+  have hq := vcount_succ n q i
+  rw [amax_succ, max_def]
+  split_ifs at hp hq ⊢ <;> omega
+
+lemma amax_eq_of_gcd (p q i : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hg : Nat.gcd ((Classical.choose dseq_ex) (p * q) i) (p * q) = 1) :
+    (Classical.choose amax_ex) (p * q) p q (i + 1) = (Classical.choose amax_ex) (p * q) p q i := by
+  have h1 : ¬ (p ∣ (Classical.choose dseq_ex) (p * q) i) := fun h => (gcd_ne_one_iff p q _ hp hq).2 (Or.inl h) hg
+  have h2 : ¬ (q ∣ (Classical.choose dseq_ex) (p * q) i) := fun h => (gcd_ne_one_iff p q _ hp hq).2 (Or.inr h) hg
+  have h3 := amax_ge (p * q) p q i
+  rw [amax_succ, vcount_succ, vcount_succ, if_neg h1, if_neg h2, max_def]
+  split_ifs <;> omega
+
+lemma amax_new (n p q i : ℕ) (h : i = 0 ∨ (Classical.choose amax_ex) n p q (i - 1) < (Classical.choose amax_ex) n p q i) :
+    (Classical.choose vcount_ex) n q ((Classical.choose dseq_ex) n i) ≤ (Classical.choose vcount_ex) n p ((Classical.choose dseq_ex) n i) ∧
+      (Classical.choose amax_ex) n p q i = (Classical.choose vcount_ex) n p ((Classical.choose dseq_ex) n i) - (Classical.choose vcount_ex) n q ((Classical.choose dseq_ex) n i) := by
+  cases i with
+  | zero => simp [vcount_start, amax_zero]
+  | succ k =>
+    rcases h with h | h
+    · omega
+    · simp only [Nat.add_sub_cancel] at h
+      rw [amax_succ, max_def] at h ⊢
+      split_ifs at h ⊢ with hc <;> omega
+
+
+theorem anti_mover_J (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrp : ¬ r ∣ p - 1) (hrs : r ∣ p + q - 2)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q)
+    (hcnt : (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) + r * (2 * r - 1)
+              ≤ (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J)) :
+    finalB (p * q) ≠ p * q := by
+  intro h
+  have hn1 : 1 ≤ p * q := Nat.mul_pos hp.pos hq.pos
+  have hr0 : 0 < r := hr.pos
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  have hp1 : 1 ≤ p := hp.one_lt.le
+  have hq1 : 1 ≤ q := hq.one_lt.le
+  have hmono : ∀ j, j ≤ J + r → (Classical.choose dseq_ex) (p * q) j < p * q := fun j hj =>
+    lt_of_le_of_lt ((dseq_strictMono _).monotone hj) hJ
+  have hge := dseq_ge (p * q) (J + r)
+  have hα : ((p - 1) * 1) % r = (p - 1) % r := by rw [mul_one]
+  have hβ : ((p - 1) * (r - 1)) % r = (q - 1) % r := by
+    have e1 : (p - 1) * (r - 1) = (p - 1) * r - (p - 1) := Nat.mul_sub_one _ _
+    have e2 : p - 1 ≤ (p - 1) * r := Nat.le_mul_of_pos_right _ hr0
+    have h1 : (p - 1) * (r - 1) + (p - 1) ≡ 0 [MOD r] :=
+      Nat.modEq_zero_iff_dvd.2 ⟨p - 1, by rw [e1, Nat.sub_add_cancel e2, mul_comm]⟩
+    have h2 : (q - 1) + (p - 1) ≡ 0 [MOD r] :=
+      Nat.modEq_zero_iff_dvd.2 (by rw [show q - 1 + (p - 1) = p + q - 2 by omega]; exact hrs)
+    exact Nat.ModEq.add_right_cancel' (p - 1) (h1.trans h2.symm)
+  obtain ⟨t, ht, hforb⟩ :=
+    kappa_bridge (p * q) r (p - 1) ((Classical.choose kap_ex) (p * q) p q 1 (r - 1)) hn1 hr hr2 hrp h
+  have hkapA : ∀ i, (i = 0 ∨ (Classical.choose amax_ex) (p * q) p q (i - 1) < (Classical.choose amax_ex) (p * q) p q i) →
+      (Classical.choose kap_ex) (p * q) p q 1 (r - 1) i % r = (Classical.choose amax_ex) (p * q) p q i % r := by
+    intro i hi
+    obtain ⟨hQP, hA⟩ := amax_new (p * q) p q i hi
+    simp only [kap_def]
+    generalize (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) i) = P at hQP hA ⊢
+    generalize (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) i) = Q at hQP hA ⊢
+    have e1 : (r - 1) * Q = r * Q - Q := Nat.sub_one_mul _ _
+    have e2 : Q ≤ r * Q := Nat.le_mul_of_pos_left _ hr0
+    have e3 : 1 * P + (r - 1) * Q = (Classical.choose amax_ex) (p * q) p q i + r * Q := by omega
+    rw [e3, Nat.add_mul_mod_self_left]
+  have hS : ∀ i, i ≤ J → (Classical.choose amax_ex) (p * q) p q i % r = t →
+      (i = 0 ∨ (Classical.choose amax_ex) (p * q) p q (i - 1) < (Classical.choose amax_ex) (p * q) p q i) → (fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1) i := by
+    intro i hi hit hprev
+    have hit' := (hkapA i hprev).trans hit
+    have hhit : ∃ k, k + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (i + k)) (p * q) ≠ 1 := by
+      by_contra hno
+      push_neg at hno
+      have hconst : ∀ k, k < r →
+          (Classical.choose kap_ex) (p * q) p q 1 (r - 1) (i + k) = (Classical.choose kap_ex) (p * q) p q 1 (r - 1) i := by
+        intro k
+        induction k with
+        | zero => intro _; rfl
+        | succ k ih =>
+          intro hk
+          rw [← add_assoc, kap_eq_of_gcd p q 1 (r - 1) (i + k) hp hq (hno k (by omega)),
+            ih (by omega)]
+      refine hforb i (by omega) (fun k hk => ?_) hit'
+      rw [kap_mod p q r (p - 1) 1 (r - 1) (i + k) hp hq hp2 hpq hα hβ
+        (le_of_lt (hmono (i + k) (by omega))), hconst k hk]
+    obtain ⟨k, hk, hg⟩ := hhit
+    rcases hprev with h0 | hlt
+    · subst h0
+      have := (dseq_small p q hp hq hpq k (by omega)).2
+      rw [Nat.zero_add] at hg
+      exact absurd this hg
+    · have hi1 : 1 ≤ i := by
+        rcases Nat.eq_zero_or_pos i with h0 | h0
+        · subst h0; simp at hlt
+        · exact h0
+      refine ⟨hi1, ?_, k, hk, hg⟩
+      intro hg1
+      have := amax_eq_of_gcd p q (i - 1) hp hq hg1
+      rw [show i - 1 + 1 = i by omega] at this
+      omega
+  have hstep : ∀ i, i < J → (Classical.choose amax_ex) (p * q) p q i ≤ (Classical.choose amax_ex) (p * q) p q (i + 1) ∧
+      (Classical.choose amax_ex) (p * q) p q (i + 1) < (Classical.choose amax_ex) (p * q) p q i + r := by
+    intro i _
+    have := amax_step (p * q) p q i
+    omega
+  have h5 := targets_le' r t ((Classical.choose amax_ex) (p * q) p q) ((fun j => 1 ≤ j ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j - 1)) (p * q) ≠ 1 ∧ ∃ i, i + 2 ≤ r ∧ Nat.gcd ((Classical.choose dseq_ex) (p * q) (j + i)) (p * q) ≠ 1)) (amax_zero _ _ _) J
+    hstep hS J le_rfl
+  have hjump : ∀ m, Nat.count (fun i => (Classical.choose amax_ex) (p * q) p q i + 2 ≤ (Classical.choose amax_ex) (p * q) p q (i + 1)) m
+      = 0 := by
+    intro m
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      rw [Nat.count_succ, ih]
+      have := amax_step (p * q) p q m
+      rw [if_neg (by omega)]
+  rw [hjump J] at h5
+  have h7 := count_ge r t ((Classical.choose amax_ex) (p * q) p q J) hr0 ht
+  have hclose := close_count p q r J hp hq hp2 hpq hr3 h2r hJ
+  have hAJ := amax_ge (p * q) p q J
+  have hdiv : 2 * r - 1 ≤ ((Classical.choose amax_ex) (p * q) p q J + 1) / r := by
+    rw [Nat.le_div_iff_mul_le hr0, mul_comm]
+    omega
+  omega
+
+lemma anti_dseq_iter (n i : ℕ) :
+    Classical.choose dseq_ex n i = (fun d => d + 1 + Nat.gcd d n)^[i] 1 := by
+  induction i with
+  | zero => rw [dseq_zero]; rfl
+  | succ i ih => rw [dseq_succ, ih, Function.iterate_succ_apply']
+
+theorem anti_it (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrp : ¬ r ∣ p - 1) (hrs : r ∣ p + q - 2)
+    (hJ : (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q)
+    (hcnt : ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+          (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + r * (2 * r - 1)
+        ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+          (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card) :
+    finalB (p * q) ≠ p * q := by
+  refine anti_mover_J p q r J hp hq hr hr2 hp2 hpq h2r hrp hrs (by rw [anti_dseq_iter]; exact hJ) ?_
+  simp only [vcount_def, anti_dseq_iter]
+  convert hcnt
+
 end MO487119NL
 
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
@@ -2087,19 +2252,17 @@ def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q)
 (phase 0), or a hit v (a visited q-multiple or p-multiple, by the hit rules) followed by r values
 coprime to pq with r ∣ 2pq - 1 + offset (the offset counts the visited multiples below v), or a
 hit of a prime of pq at a step j with that prime dividing 2j + 3. Excluded: the parent patterns
-pure, q ≡ -1 mod p and q = 6p + 1, and the no-leap classes proved in MO487119NL (all-mover in closed
+pure and q ≡ -1 mod p, and the no-leap classes proved in MO487119NL (all-mover in closed
 form; the count forms with the visited multiples of p, of q below the J-th orbit value). -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
   ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
   ¬ (q % p = p - 1) →
-  ¬ (q = 6 * p + 1 ∧ ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ ¬ r ∣ 3 * p - 1 ∧ 4 * r + 3 ≤ p) →
   ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧
     2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) →
   ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧
-    ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
-        (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
-     (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
-        (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1))) →
+    ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
+     (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
+     (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card))) →
   (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) ∨
   (∃ r v g : ℕ, r.Prime ∧ r ≠ 2 ∧
     ((∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ v = b * q ∧ g = q) ∨
@@ -2127,12 +2290,13 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
   by_cases hM : (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p)
   · obtain ⟨r, hr, hr2, hrp, hrq, hb⟩ := hM
     exact MO487119NL.all_mover_closed p q r hp hq hr hr2 hp2 hpq hrp hrq hb
-  by_cases hK : (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1)))
+  by_cases hK : (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨ (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card)))
   · obtain ⟨r, J, hr, hr2, h2r, hJ, hd⟩ := hK
-    rcases hd with ⟨hrq, hrp, hc⟩ | ⟨hrp, hrq, hc⟩
+    rcases hd with ⟨hrq, hrp, hc⟩ | ⟨hrp, hrq, hc⟩ | ⟨hrs, hrp, hc⟩
     · exact MO487119NL.qfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrp hrq hJ hc
     · exact MO487119NL.pfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrq hrp hJ hc
-  rcases h2 p q hp hq hpq h13 hp3 hq3 hA (fun h => hC ⟨h13, h⟩) hE hM hK with hF | hT | hS
+    · exact MO487119NL.anti_it p q r J hp hq hr hr2 hp2 hpq h2r hrp hrs hJ hc
+  rcases h2 p q hp hq hpq h13 hp3 hq3 hA (fun h => hC ⟨h13, h⟩) hM hK with hF | hT | hS
   · obtain ⟨r, hr, hr2, hrp, hdv⟩ := hF
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
   · obtain ⟨r, v, g, hr, hr2, hv, hcop, hdv⟩ := hT
