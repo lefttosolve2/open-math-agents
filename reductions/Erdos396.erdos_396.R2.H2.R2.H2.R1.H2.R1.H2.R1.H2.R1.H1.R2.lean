@@ -9,7 +9,7 @@ modular base-`p` cofactor-carry sieve for unbounded-depth small and medium prime
 2. Eliminate all primes `p ≤ M` above `16 * (k + 1) * C₀` unconditionally for large `T`
    (`fixed_primes_bad_card_le`) via exponential decay `(2 / 3) ^ R₁`.
 3. Truncate `t ≤ T / (4 * C₀)` and prove (`log_band_of_carry_fail`) that any remaining failure at
-   cofactor `q = (M * (t + 1) - 1 - i) / p` with `p ^ (R + 2) ≤ M * T` localizes `r = Nat.log p q`
+   cofactor `q = (M * (t + 1) - 1 - i) / p` with `p ^ (R + 2) ≤ M * T` localizes `r = Nat.«log» p q`
    to `R ≤ r ≤ M * T` and `p ^ (r + 1) < M * T < p ^ (r + 3)` (automatically discharging
    `p ^ (r + 1) = M * T` via a carry at `j = r + 1`).
 4. Sum the modular carry-failure bound over all power bands `r ≥ R` (`medium_tail_bad_card_le`),
@@ -43,7 +43,7 @@ private lemma geom_two_three_sum (R : ℕ) :
     ∀ d : ℕ, (∑ s ∈ range (d + 1), 3 ^ (d - s) * 2 ^ (R + s)) + 2 ^ (R + d + 1) =
       3 ^ (d + 1) * 2 ^ R
   | 0 => by
-    simp only [zero_add, range_one, sum_singleton, Nat.sub_zero, pow_zero, one_mul, pow_one]
+    simp only [zero_add, range_one, sum_singleton, Nat.«sub_zero», pow_zero, one_mul, pow_one]
     rw [pow_succ]
     ring
   | d + 1 => by
@@ -54,11 +54,11 @@ private lemma geom_two_three_sum (R : ℕ) :
       rw [Finset.mul_sum]
       apply sum_congr rfl
       intro s hs
-      have hsd : s ≤ d := by have := mem_range.mp hs; omega
+      have hsd : s ≤ d := by have := mem_range.«mp» hs; omega
       have hexp : d + 1 - s = (d - s) + 1 := by omega
       rw [hexp, pow_succ]
       ring
-    rw [hsum, Nat.sub_self, pow_zero, one_mul]
+    rw [hsum, Nat.«sub_self», pow_zero, one_mul]
     have hpow : 2 ^ (R + (d + 1) + 1) = 2 * 2 ^ (R + d + 1) := by
       have : R + (d + 1) + 1 = (R + d + 1) + 1 := by omega
       rw [this, pow_succ]
@@ -84,8 +84,8 @@ private lemma three_pow_mul_half_pow_le {p : ℕ} (hp3 : 3 ≤ p) (m : ℕ) :
 private lemma digit_mul_pow_le_mod (u p s : ℕ) (hp : 0 < p) :
     ((u / p ^ s) % p) * p ^ s ≤ u % p ^ (s + 1) := by
   have hps : 0 < p ^ s := pow_pos hp s
-  have hmod1 : u % p ^ s < p ^ s := Nat.mod_lt u hps
-  have hmod2 : (u / p ^ s) % p < p := Nat.mod_lt (u / p ^ s) hp
+  have hmod1 : u % p ^ s < p ^ s := Nat.«mod_lt» u hps
+  have hmod2 : (u / p ^ s) % p < p := Nat.«mod_lt» (u / p ^ s) hp
   have hlt : ((u / p ^ s) % p) * p ^ s + u % p ^ s < p ^ (s + 1) := by
     have hle : ((u / p ^ s) % p + 1) * p ^ s ≤ p * p ^ s :=
       Nat.mul_le_mul_right (p ^ s) (by omega)
@@ -102,9 +102,9 @@ private lemma digit_mul_pow_le_mod (u p s : ℕ) (hp : 0 < p) :
         rw [pow_succ]; ring
   have hmod_eq : u % p ^ (s + 1) = ((u / p ^ s) % p) * p ^ s + u % p ^ s := by
     conv_lhs => rw [hu]
-    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hlt]
+    rw [Nat.mul_add_mod, Nat.«mod_eq_of_lt» hlt]
   rw [hmod_eq]
-  exact Nat.le_add_right _ _
+  exact Nat.«le_add_right» _ _
 
 private lemma low_digits_card_le {p : ℕ} (hp2 : 2 ≤ p) :
     ∀ m : ℕ, ((range (p ^ m)).filter (fun u => ∀ s < m, 2 * ((u / p ^ s) % p) < p)).card ≤
@@ -119,8 +119,8 @@ private lemma low_digits_card_le {p : ℕ} (hp2 : 2 ≤ p) :
           (prev ×ˢ range ((p + 1) / 2)).card := by
       apply card_le_card_of_injOn (fun u : ℕ => (u / p, u % p))
       · intro u hu
-        obtain ⟨hr, hdig⟩ := mem_filter.mp hu
-        have hult : u < p ^ (m + 1) := mem_range.mp hr
+        obtain ⟨hr, hdig⟩ := mem_filter.«mp» hu
+        have hult : u < p ^ (m + 1) := mem_range.«mp» hr
         refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_range.mpr ?_, ?_⟩, mem_range.mpr ?_⟩
         · apply (Nat.div_lt_iff_lt_mul (by omega : 0 < p)).mpr
           simpa only [pow_succ] using hult
@@ -134,9 +134,9 @@ private lemma low_digits_card_le {p : ℕ} (hp2 : 2 ≤ p) :
           change u % p < (p + 1) / 2
           omega
       · intro a _ b _ hab
-        have hdiv : a / p = b / p := congrArg Prod.fst hab
+        have hdiv : a / p = b / p := congrArg Prod.«fst» hab
         have hmod : a % p = b % p := congrArg Prod.snd hab
-        rw [← Nat.mod_add_div a p, hdiv, hmod, Nat.mod_add_div]
+        rw [← Nat.«mod_add_div» a p, hdiv, hmod, Nat.«mod_add_div»]
     rw [card_product, card_range] at hbound
     exact hbound.trans (by
       simpa only [pow_succ] using Nat.mul_le_mul_right ((p + 1) / 2) (low_digits_card_le hp2 m))
@@ -146,14 +146,14 @@ private lemma coprime_congruence_card_le (M a d T : ℕ) (hd : d.Coprime M) :
   rw [← card_range (T / d + 1)]
   apply card_le_card_of_injOn (fun t => t / d)
   · intro t ht
-    have htT := mem_range.mp (mem_filter.mp ht).1
-    exact mem_range.mpr ([invalid URL]_succ_of_le (Nat.div_le_div_right (by omega)))
+    have htT := mem_range.«mp» (mem_filter.«mp» ht).1
+    exact mem_range.mpr (Nat.«lt_succ_of_le» (Nat.div_le_div_right (by omega)))
   · intro t ht u hu heq
-    have h := ((mem_filter.mp ht).2.trans (mem_filter.mp hu).2.symm).cancel_left_of_coprime hd
+    have h := ((mem_filter.«mp» ht).2.trans (mem_filter.«mp» hu).2.symm).cancel_left_of_coprime hd
     have hmod : t % d = u % d := Nat.ModEq.add_right_cancel' 1 h
-    have hsum := Nat.mod_add_div t d
+    have hsum := Nat.«mod_add_div» t d
     change t / d = u / d at heq
-    simpa only [heq, hmod, Nat.mod_add_div] using hsum.symm
+    simpa only [heq, hmod, Nat.«mod_add_div»] using hsum.symm
 
 private lemma carry_fail_mod_card_le {k M i p m T : ℕ}
     (hM : k + 1 < M) (hik : i ≤ k) (hp : p.Prime) (hcop : p.Coprime M) :
@@ -166,20 +166,20 @@ private lemma carry_fail_mod_card_le {k M i p m T : ℕ}
   have hsub : ((range T).filter (fun t =>
       p ∣ M * (t + 1) - 1 - i ∧
       ∀ j : ℕ, 1 ≤ j → j ≤ m → 2 * (((M * (t + 1) - 1 - i) / p) % p ^ j) < p ^ j)) ⊆
-      Low.biUnion Hit := by
+      Low.«biUnion» Hit := by
     intro t ht
-    obtain ⟨htT, hpdvd, hlow⟩ := mem_filter.mp ht
+    obtain ⟨htT, hpdvd, hlow⟩ := mem_filter.«mp» ht
     let X := M * (t + 1) - 1 - i
     let q := X / p
     let u := q % p ^ m
     have hpm_pos : 0 < p ^ m := pow_pos hp.pos m
-    have hu_lt : u < p ^ m := Nat.mod_lt q hpm_pos
+    have hu_lt : u < p ^ m := Nat.«mod_lt» q hpm_pos
     have hu_low : u ∈ Low := by
       refine mem_filter.mpr ⟨mem_range.mpr hu_lt, ?_⟩
       intro s hs
       have hj : 2 * (q % p ^ (s + 1)) < p ^ (s + 1) := hlow (s + 1) (by omega) (by omega)
       have humod : u % p ^ (s + 1) = q % p ^ (s + 1) :=
-        Nat.mod_mod_of_dvd q (pow_dvd_pow p (by omega : s + 1 ≤ m))
+        Nat.«mod_mod_of_dvd» q (pow_dvd_pow p (by omega : s + 1 ≤ m))
       have hdig := digit_mul_pow_le_mod u p s hp.pos
       rw [humod] at hdig
       have hmul : (2 * ((u / p ^ s) % p)) * p ^ s < p * p ^ s := by
@@ -188,9 +188,9 @@ private lemma carry_fail_mod_card_le {k M i p m T : ℕ}
           _ ≤ 2 * (q % p ^ (s + 1)) := Nat.mul_le_mul_left 2 hdig
           _ < p ^ (s + 1) := hj
           _ = p * p ^ s := by rw [pow_succ]; ring
-      exact [invalid URL]_of_mul_lt_mul_right hmul
+      exact Nat.«lt_of_mul_lt_mul_right» hmul
     have hMt_ge : 1 + i < M * (t + 1) := by
-      have : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (by omega)
+      have : M ≤ M * (t + 1) := Nat.«le_mul_of_pos_right» M (by omega)
       omega
     have hpq : p * q = X := Nat.mul_div_cancel' hpdvd
     have hMt_eq : M * (t + 1) = p ^ (m + 1) * (q / p ^ m) + (p * u + 1 + i) := by
@@ -203,7 +203,7 @@ private lemma carry_fail_mod_card_le {k M i p m T : ℕ}
       change (M * (t + 1)) % p ^ (m + 1) = (p * u + 1 + i) % p ^ (m + 1)
       rw [hMt_eq, Nat.mul_add_mod]
     exact mem_biUnion.mpr ⟨u, hu_low, mem_filter.mpr ⟨htT, hcong⟩⟩
-  calc _ ≤ (Low.biUnion Hit).card := card_le_card hsub
+  calc _ ≤ (Low.«biUnion» Hit).card := card_le_card hsub
     _ ≤ ∑ u ∈ Low, (Hit u).card := card_biUnion_le
     _ ≤ ∑ _u ∈ Low, (T / p ^ (m + 1) + 1) :=
         sum_le_sum (fun u _ => coprime_congruence_card_le M (p * u + 1 + i) (p ^ (m + 1)) T
@@ -230,9 +230,9 @@ private lemma fixed_primes_bad_card_le {k C₀ M T : ℕ} (hC₀ : 2 ≤ C₀) (
       p ∣ M * (t + 1) - 1 - i ∧
       ¬ ∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (((M * (t + 1) - 1 - i) / p) % p ^ j))
   change 8 * C₀ * FixedBad.card ≤ T
-  have hsub : FixedBad ⊆ (range (k + 1)).biUnion (fun i => Pr.biUnion (FailMod i)) := by
+  have hsub : FixedBad ⊆ (range (k + 1)).«biUnion» (fun i => Pr.«biUnion» (FailMod i)) := by
     intro t ht
-    obtain ⟨htT, i, hik, p, hp, hBp, hpM, hpdvd, hno⟩ := mem_filter.mp ht
+    obtain ⟨htT, i, hik, p, hp, hBp, hpM, hpdvd, hno⟩ := mem_filter.«mp» ht
     refine mem_biUnion.mpr ⟨i, mem_range.mpr (by omega), ?_⟩
     refine mem_biUnion.mpr ⟨p, mem_filter.mpr ⟨mem_range.mpr (by omega), hp, hBp⟩, ?_⟩
     refine mem_filter.mpr ⟨htT, hpdvd, ?_⟩
@@ -242,9 +242,9 @@ private lemma fixed_primes_bad_card_le {k C₀ M T : ℕ} (hC₀ : 2 ≤ C₀) (
   have hp_bound : ∀ i ∈ range (k + 1), ∀ p ∈ Pr,
       3 ^ R₁ * (FailMod i p).card ≤ 2 ^ R₁ * T + (2 * (M + 1)) ^ R₁ := by
     intro i hi p hpPr
-    have hik : i ≤ k := by have := mem_range.mp hi; omega
-    obtain ⟨hpM1, hp, hBp⟩ := mem_filter.mp hpPr
-    have hp_le_M1 : p ≤ M + 1 := Nat.le_of_lt (mem_range.mp hpM1)
+    have hik : i ≤ k := by have := mem_range.«mp» hi; omega
+    obtain ⟨hpM1, hp, hBp⟩ := mem_filter.«mp» hpPr
+    have hp_le_M1 : p ≤ M + 1 := Nat.«le_of_lt» (mem_range.«mp» hpM1)
     have hcop : p.Coprime M := by
       rw [hp.coprime_iff_not_dvd]
       intro hdvd
@@ -272,12 +272,12 @@ private lemma fixed_primes_bad_card_le {k C₀ M T : ℕ} (hC₀ : 2 ≤ C₀) (
       _ ≤ 2 ^ R₁ * T + (2 * (M + 1)) ^ R₁ :=
           Nat.add_le_add (Nat.mul_le_mul_left (2 ^ R₁) hdiv) hpowM
   have hrow : ∀ i ∈ range (k + 1),
-      3 ^ R₁ * (Pr.biUnion (FailMod i)).card ≤
+      3 ^ R₁ * (Pr.«biUnion» (FailMod i)).card ≤
         (M + 1) * (2 ^ R₁ * T + (2 * (M + 1)) ^ R₁) := by
     intro i hi
     have hPr_card : Pr.card ≤ M + 1 := by
       simpa only [card_range] using card_filter_le (range (M + 1)) (fun p => p.Prime ∧ B < p)
-    calc 3 ^ R₁ * (Pr.biUnion (FailMod i)).card
+    calc 3 ^ R₁ * (Pr.«biUnion» (FailMod i)).card
         ≤ 3 ^ R₁ * ∑ p ∈ Pr, (FailMod i p).card := Nat.mul_le_mul_left _ card_biUnion_le
       _ = ∑ p ∈ Pr, 3 ^ R₁ * (FailMod i p).card := Finset.mul_sum _ _ _
       _ ≤ ∑ _p ∈ Pr, (2 ^ R₁ * T + (2 * (M + 1)) ^ R₁) :=
@@ -287,11 +287,11 @@ private lemma fixed_primes_bad_card_le {k C₀ M T : ℕ} (hC₀ : 2 ≤ C₀) (
   have htot : 3 ^ R₁ * FixedBad.card ≤
       (k + 1) * (M + 1) * (2 ^ R₁ * T + (2 * (M + 1)) ^ R₁) := by
     calc 3 ^ R₁ * FixedBad.card
-        ≤ 3 ^ R₁ * ((range (k + 1)).biUnion (fun i => Pr.biUnion (FailMod i))).card :=
+        ≤ 3 ^ R₁ * ((range (k + 1)).«biUnion» (fun i => Pr.«biUnion» (FailMod i))).card :=
           Nat.mul_le_mul_left _ (card_le_card hsub)
-      _ ≤ 3 ^ R₁ * ∑ i ∈ range (k + 1), (Pr.biUnion (FailMod i)).card :=
+      _ ≤ 3 ^ R₁ * ∑ i ∈ range (k + 1), (Pr.«biUnion» (FailMod i)).card :=
           Nat.mul_le_mul_left _ card_biUnion_le
-      _ = ∑ i ∈ range (k + 1), 3 ^ R₁ * (Pr.biUnion (FailMod i)).card := Finset.mul_sum _ _ _
+      _ = ∑ i ∈ range (k + 1), 3 ^ R₁ * (Pr.«biUnion» (FailMod i)).card := Finset.mul_sum _ _ _
       _ ≤ ∑ _i ∈ range (k + 1), (M + 1) * (2 ^ R₁ * T + (2 * (M + 1)) ^ R₁) :=
           sum_le_sum hrow
       _ = (k + 1) * (M + 1) * (2 ^ R₁ * T + (2 * (M + 1)) ^ R₁) := by simp [Nat.mul_assoc]
@@ -313,7 +313,7 @@ private lemma fixed_primes_bad_card_le {k C₀ M T : ℕ} (hC₀ : 2 ≤ C₀) (
         _ = 1 * T := (one_mul T).symm
         _ ≤ 3 ^ R₁ * T := Nat.mul_le_mul_right T h1_3pow
     nlinarith
-  exact Nat.le_of_mul_le_mul_left h2mul (by positivity)
+  exact Nat.«le_of_mul_le_mul_left» h2mul (by positivity)
 
 private lemma log_band_of_carry_fail {k C₀ M T t i p R : ℕ}
     (hC₀ : 2 ≤ C₀) (hM : k + 1 < M) (hik : i ≤ k)
@@ -323,13 +323,13 @@ private lemma log_band_of_carry_fail {k C₀ M T t i p R : ℕ}
     (hfail : ¬ (((M * (t + 1) - 1 - i) / p < p ∧ p ≤ 2 * ((M * (t + 1) - 1 - i) / p)) ∨
       ∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (((M * (t + 1) - 1 - i) / p) % p ^ j))) :
     let q := (M * (t + 1) - 1 - i) / p
-    let r := Nat.log p q
+    let r := Nat.«log» p q
     R ≤ r ∧ r ≤ M * T ∧ p ^ (r + 1) < M * T ∧ M * T < p ^ (r + 3) ∧
       ∀ j : ℕ, 1 ≤ j → j ≤ r - 1 → 2 * (q % p ^ j) < p ^ j := by
   intro q r
   let X := M * (t + 1) - 1 - i
   have hMt_pos : k + 2 ≤ M * (t + 1) := by
-    have : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (by omega)
+    have : M ≤ M * (t + 1) := Nat.«le_mul_of_pos_right» M (by omega)
     omega
   have hXpos : 0 < X := by dsimp [X]; omega
   have hpq : p * q = X := Nat.mul_div_cancel' hpdvd
@@ -338,7 +338,7 @@ private lemma log_band_of_carry_fail {k C₀ M T t i p R : ℕ}
     rw [hq0, mul_zero] at hpq
     omega
   have hpr_le : p ^ r ≤ q := Nat.pow_log_le_self p hq_ne
-  have hq_lt : q < p ^ (r + 1) := [invalid URL]_pow_succ_log_self [invalid URL]_lt q
+  have hq_lt : q < p ^ (r + 1) := Nat.«lt_pow_succ_log_self» hp.«one_lt» q
   have hX_lt_MT : X < M * T := by
     have hMt_le : M * (t + 1) ≤ M * T := Nat.mul_le_mul_left M (by omega)
     dsimp [X]; omega
@@ -353,12 +353,12 @@ private lemma log_band_of_carry_fail {k C₀ M T t i p R : ℕ}
     right
     refine ⟨r + 1, by omega, ?_⟩
     change p ^ (r + 1) ≤ 2 * (q % p ^ (r + 1))
-    rw [Nat.mod_eq_of_lt hq_lt]
+    rw [Nat.«mod_eq_of_lt» hq_lt]
     omega
   have hMT_lt_4CX : M * T < 4 * C₀ * X := by
     have h4C_pos : 0 < 4 * C₀ := by omega
     have hdiv := Nat.div_add_mod T (4 * C₀)
-    have hrem := Nat.mod_lt T h4C_pos
+    have hrem := Nat.«mod_lt» T h4C_pos
     have hT_lt : T < 4 * C₀ * t := by nlinarith
     have hMT_le : M * (T + 1) ≤ M * (4 * C₀ * t) := Nat.mul_le_mul_left M (by omega)
     have hX_ge : M * t + 1 ≤ X := by
@@ -387,12 +387,12 @@ private lemma log_band_of_carry_fail {k C₀ M T t i p R : ℕ}
     have hpow := Nat.pow_le_pow_right hp.pos hle
     omega
   have hr_le_MT : r ≤ M * T := by
-    have hlt_pow : r + 1 < p ^ (r + 1) := [invalid URL]_pow_self [invalid URL]_lt
+    have hlt_pow : r + 1 < p ^ (r + 1) := Nat.«lt_pow_self» hp.«one_lt»
     omega
   refine ⟨hR_le_r, hr_le_MT, hpr1_lt, hMT_lt_pr3, ?_⟩
   intro j hj1 _
   by_contra hge
-  exact hfail (Or.inr ⟨j, hj1, Nat.le_of_not_lt hge⟩)
+  exact hfail (Or.inr ⟨j, hj1, Nat.«le_of_not_lt» hge⟩)
 
 private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
     (hC₀ : 2 ≤ C₀) (hK1 : 1 ≤ K) (hM : k + 1 < M)
@@ -425,13 +425,13 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
   · have hemp : TailBad = ∅ := by
       rw [eq_empty_iff_forall_notMem]
       intro t ht
-      obtain ⟨htr, ht_lo, i, hik, p, hp, hBp, _, hRpow, hpdvd, hfail⟩ := mem_filter.mp ht
-      have ht_hi := mem_range.mp htr
+      obtain ⟨htr, ht_lo, i, hik, p, hp, hBp, _, hRpow, hpdvd, hfail⟩ := mem_filter.«mp» ht
+      have ht_hi := mem_range.«mp» htr
       have hloc := log_band_of_carry_fail hC₀ hM hik ht_lo ht_hi hp hBp hRpow hpdvd hfail
       omega
     rw [hemp, card_empty, mul_zero]
-    exact [invalid URL]_le T
-  · have hR_le_MT : R ≤ M * T := Nat.le_of_not_lt hRMT
+    exact Nat.«zero_le» T
+  · have hR_le_MT : R ≤ M * T := Nat.«le_of_not_lt» hRMT
     let d := M * T - R
     let Band (r : ℕ) := (range (M * T)).filter
       (fun p => p.Prime ∧ p ^ (r + 1) < M * T ∧ M * T < p ^ (r + 3))
@@ -441,12 +441,12 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
           p ∣ M * (t + 1) - 1 - i ∧
           ∀ j : ℕ, 1 ≤ j → j ≤ r - 1 → 2 * (((M * (t + 1) - 1 - i) / p) % p ^ j) < p ^ j)
       else ∅
-    have hsub : TailBad ⊆ (range (k + 1)).biUnion (fun i =>
-        (range (d + 1)).biUnion (fun s => (Band (R + s)).biUnion (FailMod i (R + s)))) := by
+    have hsub : TailBad ⊆ (range (k + 1)).«biUnion» (fun i =>
+        (range (d + 1)).«biUnion» (fun s => (Band (R + s)).«biUnion» (FailMod i (R + s)))) := by
       intro t ht
-      obtain ⟨htr, ht_lo, i, hik, p, hp, hBp, hMp, hRpow, hpdvd, hfail⟩ := mem_filter.mp ht
-      have ht_hi := mem_range.mp htr
-      let r := Nat.log p ((M * (t + 1) - 1 - i) / p)
+      obtain ⟨htr, ht_lo, i, hik, p, hp, hBp, hMp, hRpow, hpdvd, hfail⟩ := mem_filter.«mp» ht
+      have ht_hi := mem_range.«mp» htr
+      let r := Nat.«log» p ((M * (t + 1) - 1 - i) / p)
       have hloc := log_band_of_carry_fail hC₀ hM hik ht_lo ht_hi hp hBp hRpow hpdvd hfail
       have hR_le_r : R ≤ r := hloc.1
       have hr_le_MT : r ≤ M * T := hloc.2.1
@@ -457,7 +457,7 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
       have hs_lt : r - R < d + 1 := by dsimp [d]; omega
       have hrs : R + (r - R) = r := by omega
       have hp_lt_MT : p < M * T := by
-        have hp_le_pow : p ≤ p ^ (r + 1) := Nat.le_self_pow (by omega) p
+        have hp_le_pow : p ≤ p ^ (r + 1) := Nat.«le_self_pow» (by omega) p
         omega
       refine mem_biUnion.mpr ⟨i, mem_range.mpr (by omega), ?_⟩
       refine mem_biUnion.mpr ⟨r - R, mem_range.mpr hs_lt, ?_⟩
@@ -469,11 +469,11 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
     have hp_hit : ∀ i ∈ range (k + 1), ∀ r : ℕ, R ≤ r → ∀ p ∈ Band r,
         3 ^ (r - 1) * (FailMod i r p).card ≤ 2 ^ r * (T / p) := by
       intro i hi r hrR p hpBand
-      have hik : i ≤ k := by have := mem_range.mp hi; omega
+      have hik : i ≤ k := by have := mem_range.«mp» hi; omega
       simp only [FailMod]
       split_ifs with hcond
       · rcases hcond with ⟨hBp, hMp⟩
-        obtain ⟨_, hp, hpr1_lt, _⟩ := mem_filter.mp hpBand
+        obtain ⟨_, hp, hpr1_lt, _⟩ := mem_filter.«mp» hpBand
         have hcop : p.Coprime M := by
           rw [hp.coprime_iff_not_dvd]
           intro hdvd
@@ -497,13 +497,13 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
             calc p * p ^ r = p ^ (r + 1) := by rw [pow_succ]; ring
               _ < M * T := hpr1_lt
               _ < p * T := Nat.mul_lt_mul_of_pos_right hMp hTpos
-          exact (Nat.mul_lt_mul_left hp.pos).mp h1
+          exact (Nat.mul_lt_mul_left hp.pos).«mp» h1
         have hdiv1 : 1 ≤ T / p ^ r := Nat.div_pos (by omega) (pow_pos hp.pos r)
         have hB_ge : 32 ≤ B := by dsimp [B]; nlinarith
         have hp3 : 3 ≤ p := by omega
         have h3pow := three_pow_mul_half_pow_le hp3 (r - 1)
         have hdiv_p : p ^ (r - 1) * (T / p ^ r) ≤ T / p := by
-          rw [Nat.le_div_iff_mul_le hp.pos]
+          rw [Nat.«le_div_iff_mul_le» hp.pos]
           calc p ^ (r - 1) * (T / p ^ r) * p
               = (T / p ^ r) * (p ^ (r - 1) * p) := by ring
             _ = (T / p ^ r) * p ^ r := by rw [← pow_succ, hr1]
@@ -521,9 +521,9 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
           _ ≤ 2 ^ r * (T / p) := Nat.mul_le_mul_left (2 ^ r) hdiv_p
       · simp
     have hband_sum : ∀ i ∈ range (k + 1), ∀ r : ℕ, R ≤ r →
-        3 ^ (r - 1) * ((Band r).biUnion (FailMod i r)).card ≤ 2 ^ r * (K * T) := by
+        3 ^ (r - 1) * ((Band r).«biUnion» (FailMod i r)).card ≤ 2 ^ r * (K * T) := by
       intro i hi r hrR
-      calc 3 ^ (r - 1) * ((Band r).biUnion (FailMod i r)).card
+      calc 3 ^ (r - 1) * ((Band r).«biUnion» (FailMod i r)).card
           ≤ 3 ^ (r - 1) * ∑ p ∈ Band r, (FailMod i r p).card :=
             Nat.mul_le_mul_left _ card_biUnion_le
         _ = ∑ p ∈ Band r, 3 ^ (r - 1) * (FailMod i r p).card := Finset.mul_sum _ _ _
@@ -532,11 +532,11 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
         _ = 2 ^ r * ∑ p ∈ Band r, (T / p) := (Finset.mul_sum _ _ _).symm
         _ ≤ 2 ^ r * (K * T) := Nat.mul_le_mul_left (2 ^ r) (hK (M * T) T r (by omega))
     have hi_sum : ∀ i ∈ range (k + 1),
-        3 ^ (R - 1) * ((range (d + 1)).biUnion
-          (fun s => (Band (R + s)).biUnion (FailMod i (R + s)))).card ≤
+        3 ^ (R - 1) * ((range (d + 1)).«biUnion»
+          (fun s => (Band (R + s)).«biUnion» (FailMod i (R + s)))).card ≤
           6 * 2 ^ (R - 1) * K * T := by
       intro i hi
-      let Row (s : ℕ) := ((Band (R + s)).biUnion (FailMod i (R + s))).card
+      let Row (s : ℕ) := ((Band (R + s)).«biUnion» (FailMod i (R + s))).card
       have hscaled : 3 ^ d * (3 ^ (R - 1) * ∑ s ∈ range (d + 1), Row s) ≤
           3 ^ d * (6 * 2 ^ (R - 1) * K * T) := by
         calc 3 ^ d * (3 ^ (R - 1) * ∑ s ∈ range (d + 1), Row s)
@@ -545,7 +545,7 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
           _ = ∑ s ∈ range (d + 1), 3 ^ (d - s) * (3 ^ (R + s - 1) * Row s) := by
               apply sum_congr rfl
               intro s hs
-              have hsd : s ≤ d := by have := mem_range.mp hs; omega
+              have hsd : s ≤ d := by have := mem_range.«mp» hs; omega
               have hexp : d + (R - 1) = (d - s) + (R + s - 1) := by omega
               rw [← pow_add, hexp, pow_add, Nat.mul_assoc]
           _ ≤ ∑ s ∈ range (d + 1), 3 ^ (d - s) * (2 ^ (R + s) * (K * T)) :=
@@ -556,27 +556,27 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
               intro s _
               ring
           _ ≤ (3 ^ (d + 1) * 2 ^ R) * (K * T) :=
-              Nat.mul_le_mul_right _ ((Nat.le_add_right _ _).trans (geom_two_three_sum R d).le)
+              Nat.mul_le_mul_right _ ((Nat.«le_add_right» _ _).trans (geom_two_three_sum R d).«le»)
           _ = 3 ^ d * (6 * 2 ^ (R - 1) * K * T) := by
               have hR1 : R = (R - 1) + 1 := by omega
               conv_lhs => rw [pow_succ, hR1, pow_succ]
               ring
-      have hsum_le := Nat.le_of_mul_le_mul_left hscaled (pow_pos (by omega : 0 < 3) d)
+      have hsum_le := Nat.«le_of_mul_le_mul_left» hscaled (pow_pos (by omega : 0 < 3) d)
       exact (Nat.mul_le_mul_left (3 ^ (R - 1)) card_biUnion_le).trans hsum_le
     have htot : 3 ^ (R - 1) * (8 * C₀ * TailBad.card) ≤ 3 ^ (R - 1) * T := by
       have hbi : 3 ^ (R - 1) * TailBad.card ≤ (k + 1) * (6 * 2 ^ (R - 1) * K * T) := by
         calc 3 ^ (R - 1) * TailBad.card
-            ≤ 3 ^ (R - 1) * ((range (k + 1)).biUnion (fun i =>
-                (range (d + 1)).biUnion (fun s =>
-                  (Band (R + s)).biUnion (FailMod i (R + s))))).card :=
+            ≤ 3 ^ (R - 1) * ((range (k + 1)).«biUnion» (fun i =>
+                (range (d + 1)).«biUnion» (fun s =>
+                  (Band (R + s)).«biUnion» (FailMod i (R + s))))).card :=
               Nat.mul_le_mul_left _ (card_le_card hsub)
           _ ≤ 3 ^ (R - 1) * ∑ i ∈ range (k + 1),
-                ((range (d + 1)).biUnion (fun s =>
-                  (Band (R + s)).biUnion (FailMod i (R + s)))).card :=
+                ((range (d + 1)).«biUnion» (fun s =>
+                  (Band (R + s)).«biUnion» (FailMod i (R + s)))).card :=
               Nat.mul_le_mul_left _ card_biUnion_le
           _ = ∑ i ∈ range (k + 1), 3 ^ (R - 1) *
-                ((range (d + 1)).biUnion (fun s =>
-                  (Band (R + s)).biUnion (FailMod i (R + s)))).card := Finset.mul_sum _ _ _
+                ((range (d + 1)).«biUnion» (fun s =>
+                  (Band (R + s)).«biUnion» (FailMod i (R + s)))).card := Finset.mul_sum _ _ _
           _ ≤ ∑ _i ∈ range (k + 1), 6 * 2 ^ (R - 1) * K * T := sum_le_sum hi_sum
           _ = (k + 1) * (6 * 2 ^ (R - 1) * K * T) := by simp
       have hmul := Nat.mul_le_mul_left (8 * C₀) hbi
@@ -589,7 +589,7 @@ private lemma medium_tail_bad_card_le {k C₀ K M T : ℕ}
         ring
       rw [hrew1, hrew2] at hmul
       exact hmul.trans (Nat.mul_le_mul_right T (exp_dominates (R - 1)))
-    exact Nat.le_of_mul_le_mul_left htot (pow_pos (by omega : 0 < 3) (R - 1))
+    exact Nat.«le_of_mul_le_mul_left» htot (pow_pos (by omega : 0 < 3) (R - 1))
 
 def H1 : Prop :=
   ∀ k : ℕ, ∃ C₀ : ℕ, 2 ≤ C₀ ∧
@@ -680,12 +680,12 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R1_H2_R1
     omega
   refine ⟨T, hT_T0, S, hS_sub, hS_card, ?_⟩
   intro t htS p hp hBp h4p i hik hpdvd
-  have ht1 : t ∈ (S₁ \ Low) \ FixedBad := (mem_sdiff.mp htS).1
-  have ht_not_tail : t ∉ TailBad := (mem_sdiff.mp htS).2
-  have ht2 : t ∈ S₁ \ Low := (mem_sdiff.mp ht1).1
-  have ht_not_fixed : t ∉ FixedBad := (mem_sdiff.mp ht1).2
-  have htS₁ : t ∈ S₁ := (mem_sdiff.mp ht2).1
-  have ht_not_low : t ∉ Low := (mem_sdiff.mp ht2).2
+  have ht1 : t ∈ (S₁ \ Low) \ FixedBad := (mem_sdiff.«mp» htS).1
+  have ht_not_tail : t ∉ TailBad := (mem_sdiff.«mp» htS).2
+  have ht2 : t ∈ S₁ \ Low := (mem_sdiff.«mp» ht1).1
+  have ht_not_fixed : t ∉ FixedBad := (mem_sdiff.«mp» ht1).2
+  have htS₁ : t ∈ S₁ := (mem_sdiff.«mp» ht2).1
+  have ht_not_low : t ∉ Low := (mem_sdiff.«mp» ht2).2
   have ht_lo : T / (4 * C₀) + 1 ≤ t := by
     by_contra hlt
     exact ht_not_low (mem_range.mpr (by omega))
@@ -701,10 +701,10 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R1_H2_R1
       let q := (M * (t + 1) - 1 - i) / p
       have hpq : p * q = M * (t + 1) - 1 - i := Nat.mul_div_cancel' hpdvd
       have hX_lt_MT : M * (t + 1) - 1 - i < M * T := by
-        have ht_lt : t < T := mem_range.mp ht_range
+        have ht_lt : t < T := mem_range.«mp» ht_range
         have hMt_le : M * (t + 1) ≤ M * T := Nat.mul_le_mul_left M (by omega)
         have hMt_pos : k + 2 ≤ M * (t + 1) := by
-          have : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (by omega)
+          have : M ≤ M * (t + 1) := Nat.«le_mul_of_pos_right» M (by omega)
           omega
         omega
       have hq_lt_p : q < p := by
@@ -713,18 +713,18 @@ theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R1_H2_R1
             _ < M * T := hX_lt_MT
             _ < p ^ 2 := hp2
             _ = p * p := sq p
-        exact (Nat.mul_lt_mul_left hp.pos).mp hlt
+        exact (Nat.mul_lt_mul_left hp.pos).«mp» hlt
       have hp_le_2q : p ≤ 2 * q := by
         have hle : p * p ≤ p * (2 * q) := by
           calc p * p = p ^ 2 := (sq p).symm
             _ ≤ 2 * (M * (t + 1) - 1 - i) := hp2X
             _ = 2 * (p * q) := by rw [hpq]
             _ = p * (2 * q) := by ring
-        exact Nat.le_of_mul_le_mul_left hle hp.pos
+        exact Nat.«le_of_mul_le_mul_left» hle hp.pos
       exact ⟨hq_lt_p, hp_le_2q⟩
     · right
       obtain ⟨j, hjIcc, hjc⟩ := hmed (by omega)
-      exact ⟨j, (mem_Icc.mp hjIcc).1, hjc⟩
+      exact ⟨j, (mem_Icc.«mp» hjIcc).1, hjc⟩
   · by_cases hpM : p ≤ M
     · right
       by_contra hno
