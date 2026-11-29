@@ -1,0 +1,3 @@
+import OMAReductions.R_Erdos820_erdos_820_variants_erdos_lower_R2
+
+theorem OMA.solution : OMA.R_Erdos820_erdos_820_variants_erdos_lower_R2.H2 := OMA.R_Erdos820_erdos_820_variants_erdos_lower_R2.repeatedPrimeFactors
