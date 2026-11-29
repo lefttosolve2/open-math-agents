@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a303932-conjecture-2",
+  "title": "Sun's conjecture in A303932 (Conjecture 2): 2n = p + 2^k + 3^m with 11 a quadratic nonresidue modulo the prime p",
+  "statement": "From OEIS A303932 (Zhi-Wei Sun, May 02 2018), verbatim: \"Conjecture 2. For any integer n > 2, we can write 2\\*n as p + 2^k + 3^m, where p is a prime with 11 a quadratic nonresidue modulo p, and k and m are nonnegative integers.\"\n\n**Precise form.** For every integer $n\\gt2$ there are integers $k,m\\ge0$ and a prime $p$ such that $2n=p+2^k+3^m$ and $11$ is a quadratic nonresidue modulo $p$, i.e. there is no integer $x$ with $x^2\\equiv11\\pmod p$. (This excludes $p=2$ and $p=11$, for which $11$ is congruent to a square.)\n\nConjecture 1 of the same entry (the version with $11$ a quadratic residue) is the problem oeis-a303932 on this site; this proposal is the separate Conjecture 2, which has no page of its own.",
+  "why_open": "Posed by Zhi-Wei Sun in OEIS A303932 (May 2018): \"We have verified Conjectures 1 and 2 for n up to 5\\*10^8.\" The entry records no resolution (oeis/oeisdata mirror, read 29 November 2026). On this site the page oeis-a303932 states only Conjecture 1 in Lean; the proposer refuted that one there (pull request 44106, November 2026). Latest progress on Conjecture 2: the proposer's team found in November 2026 that it fails for 2n = 68211369278 (not published elsewhere yet): each of the 20 primes of the form 2n − 2^k − 3^m has 11 as a quadratic residue.",
+  "references": [
+    "https://oeis.org/A303932",
+    "https://lefttosolve.com/p/oeis-a303932"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Zhi-Wei Sun"
+  ],
+  "year": 2018,
+  "proposer": "yotam1001"
+}
