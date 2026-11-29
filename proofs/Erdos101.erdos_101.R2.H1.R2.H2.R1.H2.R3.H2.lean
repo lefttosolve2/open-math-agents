@@ -1,64 +1,50 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R2_H2_R1_H2_R3
-import Mathlib
 
-open EuclideanGeometry
-
-namespace OMA.Fable
-
-theorem subst_natDegree (F : MvPolynomial (Fin 2) ℝ) (u : Fin 2 → Polynomial ℝ)
-    (hu : ∀ i, (u i).natDegree ≤ 1) :
-    (MvPolynomial.eval₂ Polynomial.C u F).natDegree ≤ F.totalDegree := by
-  rw [MvPolynomial.eval₂_eq]
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun m hm => ?_)
-  refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
-  refine (Polynomial.natDegree_prod_le _ _).trans ?_
-  refine le_trans (Finset.sum_le_sum (fun i _ => ?_)) (MvPolynomial.le_totalDegree hm)
-  exact Polynomial.natDegree_pow_le.trans (by simpa using Nat.mul_le_mul_left (m i) (hu i))
-
-theorem line_eval (F : MvPolynomial (Fin 2) ℝ) (p₀ v : ℝ²) (t : ℝ) :
-    Polynomial.eval t (MvPolynomial.eval₂ Polynomial.C
-      (fun i => Polynomial.C (p₀ i) + Polynomial.X * Polynomial.C (v i)) F) =
-    MvPolynomial.eval (fun i => p₀ i + t * v i) F := by
-  have he : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℝ := by
-    ext x
-    simp
-  rw [MvPolynomial.polynomial_eval_eval₂, he, MvPolynomial.eval₂_id]
-  refine congrArg (fun f => MvPolynomial.eval f F) ?_
-  funext i
-  simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X]
-
-theorem line_roots (d : ℕ) (F : MvPolynomial (Fin 2) ℝ) (hF : F.totalDegree ≤ d)
-    (p₀ v : ℝ²) (t₀ : ℝ) (h0 : MvPolynomial.eval (fun i => p₀ i + t₀ * v i) F ≠ 0)
-    (R : Finset ℝ)
-    [DecidablePred fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0] :
-    (R.filter (fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0)).card ≤ d := by
-  have hG : MvPolynomial.eval₂ Polynomial.C
-      (fun i => Polynomial.C (p₀ i) + Polynomial.X * Polynomial.C (v i)) F ≠ 0 := by
-    intro hz
-    apply h0
-    rw [← line_eval, hz, Polynomial.eval_zero]
-  have hu : ∀ i : Fin 2,
-      (Polynomial.C (p₀ i) + Polynomial.X * Polynomial.C (v i) : Polynomial ℝ).natDegree ≤ 1 := by
-    intro i
-    refine (Polynomial.natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · rw [Polynomial.natDegree_C]
-      exact Nat.zero_le 1
-    · refine Polynomial.natDegree_mul_le.trans ?_
-      rw [Polynomial.natDegree_C]
-      exact Polynomial.natDegree_X_le
-  have hdeg := subst_natDegree F
-    (fun i => Polynomial.C (p₀ i) + Polynomial.X * Polynomial.C (v i)) hu
-  have hsub : (R.filter (fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0)).val ⊆
-      (MvPolynomial.eval₂ Polynomial.C
-        (fun i => Polynomial.C (p₀ i) + Polynomial.X * Polynomial.C (v i)) F).roots := by
-    intro t ht
-    rw [Finset.mem_val, Finset.mem_filter] at ht
-    rw [Polynomial.mem_roots hG, Polynomial.IsRoot.def, line_eval]
-    exact ht.2
-  exact (Polynomial.card_le_degree_of_subset_roots hsub).trans (hdeg.trans hF)
-
-end OMA.Fable
+-- Step Erdos101.erdos_101.R2.H1.R2.H2.R1.H2.R3.H2: hypothesis H2 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R1.H2.R3
+-- Credit: @heftystepon123-bit
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R1_H2_R3.H2 := by
-  intro d F hF p₀ v t₀ h0 R
-  exact OMA.Fable.line_roots d F hF p₀ v t₀ h0 R
+  intro d F hd p₀ v t₀ ht₀ R
+  let L : Fin 2 → Polynomial ℝ := fun i => Polynomial.C (p₀ i) + Polynomial.C (v i) * Polynomial.X
+  let g : Polynomial ℝ := MvPolynomial.aeval L F
+  have hgeval : ∀ t : ℝ, g.eval t = MvPolynomial.eval (fun i => p₀ i + t * v i) F := by
+    intro t
+    refine MvPolynomial.induction_on
+      (motive := fun P => (MvPolynomial.aeval L P).eval t = MvPolynomial.eval (fun i => p₀ i + t * v i) P)
+      F ?_ ?_ ?_
+    · intro a; simp
+    · intro p q hp hq; simp [hp, hq]
+    · intro p i hp
+      rw [map_mul, Polynomial.eval_mul, map_mul, hp]
+      simp only [L, MvPolynomial.aeval_X, MvPolynomial.eval_X,
+        Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
+      ring
+  have hg0 : g ≠ 0 := fun h0 => ht₀ (by rw [← hgeval t₀, h0, Polynomial.eval_zero])
+  have hLdeg : ∀ i : Fin 2, (L i).natDegree ≤ 1 := fun i =>
+    (Polynomial.natDegree_add_le _ _).trans (max_le (by simp)
+      (Polynomial.natDegree_mul_le.trans (by simp)))
+  have hdeg : g.natDegree ≤ F.totalDegree := by
+    have hge : g = ∑ s ∈ F.support, Polynomial.C (F.coeff s) * ∏ i : Fin 2, (L i) ^ (s i) := by
+      simp [g, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', Polynomial.algebraMap_eq]
+    rw [hge]
+    refine Polynomial.natDegree_sum_le_of_forall_le F.support _ fun s hs => ?_
+    calc (Polynomial.C (F.coeff s) * ∏ i : Fin 2, (L i) ^ (s i)).natDegree
+        ≤ (Polynomial.C (F.coeff s)).natDegree + (∏ i : Fin 2, (L i) ^ (s i)).natDegree :=
+          Polynomial.natDegree_mul_le
+      _ = (∏ i : Fin 2, (L i) ^ (s i)).natDegree := by simp
+      _ ≤ ∑ i : Fin 2, ((L i) ^ (s i)).natDegree := Polynomial.natDegree_prod_le _ _
+      _ ≤ ∑ i : Fin 2, s i * (L i).natDegree := Finset.sum_le_sum fun i _ => Polynomial.natDegree_pow_le
+      _ ≤ ∑ i : Fin 2, s i * 1 := Finset.sum_le_sum fun i _ => Nat.mul_le_mul_left _ (hLdeg i)
+      _ = s.sum (fun _ k => k) := by rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]; simp
+      _ ≤ F.totalDegree := Finset.le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum (fun _ e => e)) hs
+  have hsub : R.filter (fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0) ⊆
+      g.roots.toFinset := fun t ht => by
+    rw [Finset.mem_filter] at ht
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hg0, Polynomial.IsRoot.def, hgeval]
+    exact ht.2
+  calc (R.filter (fun t : ℝ => MvPolynomial.eval (fun i => p₀ i + t * v i) F = 0)).card
+      ≤ g.roots.toFinset.card := Finset.card_le_card hsub
+    _ ≤ g.roots.card := Multiset.toFinset_card_le g.roots
+    _ ≤ g.natDegree := Polynomial.card_roots' g
+    _ ≤ F.totalDegree := hdeg
+    _ ≤ d := hd
