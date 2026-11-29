@@ -6,9 +6,11 @@
   "references": [
     "https://www.reddit.com/r/googology/comments/1qv0w4l/comment/o3fi05l/",
     "https://arxiv.org/abs/2307.04606",
-    "https://github.com/EgoFakeFantasy/BMS-Well-Ordering-Lean/blob/c0db059b6f182ccad1426da5fb27d57bc47ef7b5/ConstructibleBridge/BMSConstructibleBridge/FinalAssembly.lean#L57-L61",
+    "https://github.com/EgoFakeFantasy/BMS-Well-Ordering-Lean/blob/c0db059b6f182ccad1426da5fb27d57bc47ef7b5/ConstructibleBridge/BMSConstructibleBridge/FinalAssembly.lean#L57-L64",
     "https://arxiv.org/pdf/2311.12459v4#page=2",
-    "https://math.berkeley.edu/~antonio/papers/Delta4Det.pdf#page=4"
+    "https://math.berkeley.edu/~antonio/papers/Delta4Det.pdf#page=4",
+    "https://github.com/Infinilux/BMS-Well-Ordering-Lean-and-PTO-Z_2-/blob/94003844d22d35cedb64f624e0041699e86936e7/docs/bm4-z2/conjecture.md",
+    "https://mathoverflow.net/questions/518288/is-the-order-type-of-the-bashicu-matrix-system-the-proof-theoretic-ordinal-of-z"
   ],
   "fields": [
     "Logic & Foundations"
