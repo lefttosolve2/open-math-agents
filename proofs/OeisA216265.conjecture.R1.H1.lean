@@ -1,0 +1,108 @@
+import OMAReductions.R_OeisA216265_conjecture_R1
+
+-- Step OeisA216265.conjecture.R1.H1: hypothesis H1 of reduction OeisA216265.conjecture.R1
+-- Credit: @dogaozden
+
+theorem OMA.A216265.key (n p : ℕ) (h1 : n ^ 3 - n < p) (h2 : p ≤ n ^ 3) (hp : p.Prime) :
+    0 < OeisA216265.a n := by
+  unfold OeisA216265.a
+  have hp2 := hp.two_le
+  have hs : Nat.primeCounting p = Nat.primeCounting (p - 1) + 1 := by
+    obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
+    rw [show k + 1 - 1 = k by omega, ← Nat.primesLE_card_eq_primeCounting,
+      ← Nat.primesLE_card_eq_primeCounting, Nat.primesLE_succ, if_pos hp,
+      Finset.card_insert_of_notMem (Nat.notMem_primesLE k)]
+  have m1 := Nat.monotone_primeCounting h2
+  have m2 := Nat.monotone_primeCounting (show n ^ 3 - n ≤ p - 1 by omega)
+  omega
+
+theorem OMA.solution : OMA.R_OeisA216265_conjecture_R1.H1 := by
+  intro n hy0 hN
+  interval_cases n
+  · exact OMA.A216265.key 14 2741 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 15 3373 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 16 4093 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 17 4909 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 18 5827 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 19 6857 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 20 7993 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 21 9257 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 22 10639 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 23 12163 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 24 13807 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 25 15619 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 26 17573 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 27 19681 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 28 21943 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 29 24379 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 30 26993 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 31 29789 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 32 32749 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 33 35933 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 34 39301 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 35 42863 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 36 46649 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 37 50651 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 38 54869 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 39 59281 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 40 63997 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 41 68917 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 42 74077 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 43 79493 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 44 85159 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 45 91121 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 46 97327 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 47 103813 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 48 110587 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 49 117643 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 50 124991 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 51 132647 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 52 140603 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 53 148873 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 54 157457 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 55 166363 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 56 175601 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 57 185189 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 58 195103 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 59 205357 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 60 215983 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 61 226943 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 62 238321 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 63 250043 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 64 262139 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 65 274609 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 66 287491 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 67 300761 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 68 314423 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 69 328481 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 70 342989 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 71 357883 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 72 373231 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 73 389003 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 74 405221 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 75 421847 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 76 438967 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 77 456529 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 78 474547 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 79 493027 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 80 511997 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 81 531383 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 82 551363 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 83 571783 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 84 592693 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 85 614113 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 86 636043 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 87 658487 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 88 681451 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 89 704947 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 90 728993 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 91 753569 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 92 778681 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 93 804341 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 94 830579 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 95 857369 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 96 884717 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 97 912649 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 98 941179 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 99 970297 (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.A216265.key 100 999983 (by norm_num) (by norm_num) (by norm_num)
