@@ -1,8 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R6
--- Adapts the merged Apache-2.0 Kelley-Meka proof in proofs/Erdos142.erdos_142.variants.lower.R1.H1.lean
--- (plby/lean-proofs, YaelDillies/LeanAPAP & AddCombi, @TomsBack) to R6.H1.
+
+
 import Mathlib
-/- Port of Kelley-Meka (plby/lean-proofs, YaelDillies/LeanAPAP & AddCombi, Apache-2.0) + bridge (@TomsBack), golfed. -/
+
 open MeasureTheory
 open scoped NNReal ENNReal
 abbrev Α:=DiscreteMeasurableSpace
