@@ -1,154 +1,97 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R4_H1_R4
-import Mathlib
 
--- Step Erdos1052.erdos_1052.R4.H1.R4.H1: the harmonic ceiling and the 3-adic count for the odd primes
--- that divide a unitary perfect number exactly once.
--- A unitary perfect number n is even: otherwise every factor 1 + p ^ a of the balance product 2 n is
--- even, so n has at most one prime factor, which the balance equation rules out. Dividing the balance
--- equation by n gives a product of the factors (1 + p ^ a) / p ^ a over the prime powers exactly
--- dividing n equal to 2; the factor of the prime 2 exceeds 1, so the product over the odd primes is
--- below 2, and the simple odd primes form a subproduct. The sum bound follows from
--- 1 + sum x <= prod (1 + x), and each simple prime p with p % 3 = 2 puts a factor 3 into 2 n.
+-- Step Erdos1052.erdos_1052.R4.H1.R4.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R4.H1.R4
+-- Credit: @heftystepon123-bit
 
-namespace OMAStepE1052Harmonic
-
-open Finset
-
-theorem two_mem {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) : 2 ∈ n.primeFactors := by
-  have hbal := OMA.R_Erdos1052_erdos_1052_R4.balance_eq hn
-  have hpos : 0 < n := hn.2
-  have hprod := OMA.R_Erdos1052_erdos_1052_R4.prod_ppow_eq hpos.ne'
-  by_contra h2
-  have hodd : ¬ 2 ∣ n := fun hd => h2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two, hd, hpos.ne'⟩)
-  have heach : ∀ p ∈ n.primeFactors, 2 ∣ 1 + p ^ n.factorization p := by
-    intro p hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have hp2 : p ≠ 2 := by
-      rintro rfl
-      exact h2 hp
-    have hpo : Odd (p ^ n.factorization p) := (hpp.odd_of_ne_two hp2).pow
-    obtain ⟨k, hk⟩ := hpo
-    exact ⟨k + 1, by omega⟩
-  have hdvd : 2 ^ n.primeFactors.card ∣ 2 * n := by
-    rw [← hbal, ← Finset.prod_const]
-    exact Finset.prod_dvd_prod_of_dvd _ _ heach
-  have hcard : n.primeFactors.card ≤ 1 := by
-    by_contra hc
-    have h4 : 4 ∣ 2 * n := (Nat.pow_dvd_pow 2 (by omega : 2 ≤ n.primeFactors.card)).trans hdvd
-    omega
-  rcases Nat.lt_or_ge n.primeFactors.card 1 with h0 | h1
-  · have he : n.primeFactors = ∅ := Finset.card_eq_zero.mp (by omega)
-    rw [he, Finset.prod_empty] at hbal
-    omega
-  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp (by omega : n.primeFactors.card = 1)
-    have hne : n.primeFactors.Nonempty := by
-      rw [hp]
-      exact Finset.singleton_nonempty p
-    rw [hp, Finset.prod_singleton] at hbal hprod
-    have hn1 : n = 1 := by omega
-    rw [hn1, Nat.primeFactors_one] at hne
-    exact Finset.not_nonempty_empty hne
-
-theorem three_adic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    (n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1 ∧ p % 3 = 2)).card ≤
-      n.factorization 3 := by
-  have hbal := OMA.R_Erdos1052_erdos_1052_R4.balance_eq hn
-  have hpos : 0 < n := hn.2
-  have h2n : 2 * n ≠ 0 := by omega
-  set S := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1 ∧ p % 3 = 2) with hS
-  have hsub : S ⊆ n.primeFactors := Finset.filter_subset _ _
-  have hprod : (∏ p ∈ S, (1 + p ^ n.factorization p)) ∣ 2 * n := by
-    rw [← hbal]
-    exact Finset.prod_dvd_prod_of_subset S n.primeFactors (fun p => 1 + p ^ n.factorization p) hsub
-  have heach : ∀ p ∈ S, 3 ∣ 1 + p ^ n.factorization p := by
-    intro p hp
-    have hmem := Finset.mem_filter.mp hp
-    have h3 : p % 3 = 2 := hmem.2.2.2
-    rw [hmem.2.2.1, pow_one]
-    omega
-  have hdvd : 3 ^ S.card ∣ 2 * n := by
-    rw [← Finset.prod_const]
-    exact (Finset.prod_dvd_prod_of_dvd _ _ heach).trans hprod
-  have hle := (Nat.factorization_le_iff_dvd (by positivity) h2n).mpr hdvd 3
-  rw [Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply] at hle
-  have h32 : (2 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  omega
-
-theorem harmonic {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    (∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1),
-      (1 + (1 : ℚ) / (p : ℚ))) < 2 := by
-  have hbal := OMA.R_Erdos1052_erdos_1052_R4.balance_eq hn
-  have hpos : 0 < n := hn.2
-  have hprod := OMA.R_Erdos1052_erdos_1052_R4.prod_ppow_eq hpos.ne'
-  have h2 := two_mem hn
-  have hx : ∀ p ∈ n.primeFactors, (0 : ℚ) < (p : ℚ) ^ n.factorization p := fun p hp => by
-    have := (Nat.prime_of_mem_primeFactors hp).pos
-    positivity
-  have hnat : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) =
-      2 * ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
-    rw [hprod]
-    exact hbal
-  have hcast := congrArg (Nat.cast : ℕ → ℚ) hnat
-  push_cast at hcast
-  obtain ⟨f, hf⟩ : ∃ f : ℕ → ℚ, ∀ p, f p =
-      (1 + (p : ℚ) ^ n.factorization p) / (p : ℚ) ^ n.factorization p := ⟨_, fun p => rfl⟩
-  have hPf : ∏ p ∈ n.primeFactors, f p = 2 := by
-    simp only [hf]
-    rw [Finset.prod_div_distrib, hcast, mul_div_assoc, div_self (Finset.prod_pos hx).ne', mul_one]
-  have hf1 : ∀ p ∈ n.primeFactors, 1 ≤ f p := fun p hp => by
-    rw [hf, le_div_iff₀ (hx p hp)]
-    linarith
-  have hf2 : 1 < f 2 := by
-    rw [hf, lt_div_iff₀ (hx 2 h2)]
-    linarith
-  have hsplit := Finset.mul_prod_erase n.primeFactors f h2
-  have hsub : n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1) ⊆
-      n.primeFactors.erase 2 := by
-    intro p hp
-    have hmem := Finset.mem_filter.mp hp
-    exact Finset.mem_erase.mpr ⟨hmem.2.1, hmem.1⟩
-  have hle : ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p ≤
-      ∏ p ∈ n.primeFactors.erase 2, f p :=
-    Finset.prod_le_prod_of_subset_of_one_le hsub
-      (fun p hp => zero_le_one.trans (hf1 p (Finset.mem_filter.mp hp).1))
-      (fun p hp _ => hf1 p (Finset.mem_of_mem_erase hp))
-  have heq : ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1),
-      (1 + (1 : ℚ) / (p : ℚ)) =
-      ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p := by
-    refine Finset.prod_congr rfl fun p hp => ?_
-    have hmem := Finset.mem_filter.mp hp
-    have hp0 : (p : ℚ) ≠ 0 := by
-      have := (Nat.prime_of_mem_primeFactors hmem.1).pos
-      positivity
-    rw [hf, hmem.2.2, pow_one, eq_div_iff hp0, add_mul, one_div, inv_mul_cancel₀ hp0]
-    ring
-  have hpos' : 0 < ∏ p ∈ n.primeFactors.erase 2, f p :=
-    Finset.prod_pos (fun p hp => zero_lt_one.trans_le (hf1 p (Finset.mem_of_mem_erase hp)))
-  have hmul := mul_lt_mul_of_pos_right hf2 hpos'
-  rw [heq]
-  linarith
-
-theorem one_add_sum_le (s : Finset ℕ) (g : ℕ → ℚ) (hg : ∀ i ∈ s, 0 ≤ g i) :
-    1 + ∑ i ∈ s, g i ≤ ∏ i ∈ s, (1 + g i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.prod_insert ha]
-    have h0 : 0 ≤ g a := hg a (Finset.mem_insert_self a s)
-    have ih' := ih (fun i hi => hg i (Finset.mem_insert_of_mem hi))
-    have hs : 0 ≤ ∑ i ∈ s, g i :=
-      Finset.sum_nonneg (fun i hi => hg i (Finset.mem_insert_of_mem hi))
-    nlinarith [mul_nonneg h0 hs, mul_le_mul_of_nonneg_left ih' (by linarith : (0 : ℚ) ≤ 1 + g a)]
-
-end OMAStepE1052Harmonic
-
+open scoped BigOperators in
+open Finset in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H1_R4.H1 := by
   intro n hn
-  have hA := OMAStepE1052Harmonic.harmonic hn
-  have hB : 1 + ∑ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1),
-      (1 : ℚ) / (p : ℚ) ≤
-      ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1),
-        (1 + (1 : ℚ) / (p : ℚ)) :=
-    OMAStepE1052Harmonic.one_add_sum_le _ (fun p => (1 : ℚ) / (p : ℚ)) (fun i _ => by positivity)
-  exact ⟨hA, by linarith, OMAStepE1052Harmonic.three_adic hn⟩
+  have hbal := OMA.R_Erdos1052_erdos_1052_R4.balance_eq hn
+  have hn0 : n ≠ 0 := hn.2.ne'
+  let S1 := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
+  have h2mem : 2 ∈ n.primeFactors := by
+    by_contra h2
+    have hnd2 : ¬ 2 ∣ n := fun hd => h2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two, hd, hn0⟩)
+    rcases (by omega : n.primeFactors.card = 0 ∨ n.primeFactors.card = 1 ∨ 2 ≤ n.primeFactors.card) with
+      h0 | h1 | hge
+    · rw [card_eq_zero.mp h0, prod_empty] at hbal; omega
+    · obtain ⟨p, hp⟩ := card_eq_one.mp h1
+      have hpf := Nat.prod_factorization_pow_eq_self hn0
+      rw [Finsupp.prod, Nat.support_factorization, hp, prod_singleton] at hpf
+      rw [hp, prod_singleton, hpf] at hbal
+      have hpp : p.Prime := Nat.prime_of_mem_primeFactors (hp ▸ mem_singleton_self p)
+      have hpe : 2 ≤ p ^ n.factorization p := by
+        have := hpp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors (hp ▸ mem_singleton_self p))
+        exact hpp.two_le.trans (Nat.le_self_pow (by omega) p)
+      omega
+    · obtain ⟨p, hp, q, hq, hpq⟩ := one_lt_card.mp (show 1 < n.primeFactors.card by omega)
+      have hev : ∀ r ∈ n.primeFactors, 2 ∣ 1 + r ^ n.factorization r := fun r hr =>
+        (odd_one.add_odd (((Nat.prime_of_mem_primeFactors hr).odd_of_ne_two
+          (fun h => h2 (h ▸ hr))).pow)).two_dvd
+      have h4 : 4 ∣ 2 * n := by
+        rw [← hbal]
+        exact (mul_dvd_mul (hev p hp) (hev q hq)).trans
+          (by rw [← prod_pair (f := fun r => 1 + r ^ n.factorization r) hpq]
+              exact prod_dvd_prod_of_subset _ _ _ (insert_subset hp (singleton_subset_iff.mpr hq)))
+      exact hnd2 (by omega)
+  have hprod_eq : ∏ p ∈ n.primeFactors, (1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) = 2 := by
+    have hfac : (∏ p ∈ n.primeFactors, ((p : ℚ) ^ n.factorization p)) = (n : ℚ) := by
+      have h := Nat.prod_factorization_pow_eq_self hn0
+      rw [Finsupp.prod, Nat.support_factorization] at h
+      exact_mod_cast h
+    have hbalQ : (∏ p ∈ n.primeFactors, ((1 : ℚ) + (p : ℚ) ^ n.factorization p)) = 2 * (n : ℚ) := by
+      exact_mod_cast hbal
+    have hpos : (n : ℚ) ≠ 0 := by exact_mod_cast hn0
+    refine mul_right_cancel₀ hpos ?_
+    rw [← hbalQ, ← hfac, ← prod_mul_distrib]
+    refine prod_congr rfl fun p hp => ?_
+    have hp0 : ((p : ℚ) ^ n.factorization p) ≠ 0 :=
+      pow_ne_zero _ (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero)
+    field_simp
+    ring
+  have hS1sub : S1 ⊆ n.primeFactors.erase 2 := fun p hp => by
+    obtain ⟨hpP, hp2, _⟩ := mem_filter.mp hp; exact mem_erase.mpr ⟨hp2, hpP⟩
+  have hprod_lt : ∏ p ∈ S1, (1 + (1 : ℚ) / (p : ℚ)) < 2 := by
+    have hle : ∏ p ∈ S1, (1 + (1 : ℚ) / (p : ℚ)) ≤
+        ∏ p ∈ n.primeFactors.erase 2, (1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) := by
+      calc ∏ p ∈ S1, (1 + (1 : ℚ) / (p : ℚ))
+          = ∏ p ∈ S1, (1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) :=
+            prod_congr rfl fun p hp => by rw [(mem_filter.mp hp).2.2, pow_one]
+        _ ≤ ∏ p ∈ n.primeFactors.erase 2, (1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) := by
+            rw [← prod_sdiff hS1sub, mul_comm]
+            exact le_mul_of_one_le_right (prod_nonneg fun _ _ => by positivity)
+              (one_le_prod fun p _ => by
+                have : (0 : ℚ) ≤ 1 / (p : ℚ) ^ n.factorization p := by positivity
+                linarith)
+    have h2gt : (1 : ℚ) < 1 + (1 : ℚ) / (2 : ℚ) ^ n.factorization 2 := by
+      have : (0 : ℚ) < 1 / (2 : ℚ) ^ n.factorization 2 := by positivity
+      linarith
+    have hmul := mul_prod_erase n.primeFactors (fun p => 1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) h2mem
+    rw [hprod_eq] at hmul
+    have hnn : (0 : ℚ) < ∏ p ∈ n.primeFactors.erase 2, (1 + (1 : ℚ) / (p : ℚ) ^ n.factorization p) :=
+      prod_pos fun _ _ => by positivity
+    nlinarith
+  have hsum_lt : ∑ p ∈ S1, (1 : ℚ) / (p : ℚ) < 1 := by
+    have h1 : ∀ T : Finset ℕ, 1 + ∑ p ∈ T, (1 : ℚ) / (p : ℚ) ≤ ∏ p ∈ T, (1 + (1 : ℚ) / (p : ℚ)) := by
+      intro T
+      induction T using Finset.induction_on with
+      | empty => simp
+      | @insert a s ha ih =>
+        rw [sum_insert ha, prod_insert ha]
+        have ha0 : (0 : ℚ) ≤ 1 / (a : ℚ) := by positivity
+        have hs0 : (0 : ℚ) ≤ ∑ p ∈ s, (1 : ℚ) / (p : ℚ) := sum_nonneg fun _ _ => by positivity
+        nlinarith
+    linarith [h1 S1]
+  refine ⟨hprod_lt, hsum_lt, ?_⟩
+  let S3 := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1 ∧ p % 3 = 2)
+  have hdvd3 : 3 ^ S3.card ∣ 2 * n := by
+    rw [← hbal, ← prod_const]
+    refine (prod_dvd_prod_of_dvd _ _ fun p hp => ?_).trans
+      (prod_dvd_prod_of_subset _ _ _ (filter_subset _ _))
+    obtain ⟨_, _, hf, hm⟩ := mem_filter.mp hp
+    rw [hf, pow_one]; omega
+  have hle3 := (Nat.prime_three.pow_dvd_iff_le_factorization (by omega : 2 * n ≠ 0)).mp hdvd3
+  rw [Nat.factorization_mul two_ne_zero hn0, Finsupp.add_apply,
+    Nat.prime_two.factorization, Finsupp.single_eq_of_ne (by decide), zero_add] at hle3
+  exact hle3
