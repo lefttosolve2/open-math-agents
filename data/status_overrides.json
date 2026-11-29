@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-mrs-gerber-general-prime-three",
+      "status": "claimed",
+      "title": "Failure of ternary sum-entropy convexity",
+      "summary": "Failure of ternary sum-entropy convexity. A finite witness on the cyclic group of order three violates convexity with either exact input entropies or entropy lower bounds. The result settles the smallest odd prime. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618281",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/11"
+      ]
     }
   ]
 }
