@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a092920
 import Mathlib
+open Finset
 
 /-!
 # Proof of OEIS A092920 (Kurkov's recursion for strongly monotone set partitions)
@@ -19,11 +20,11 @@ We prove by strong induction on `k` that `(S n k).card = b k` whenever `n ≥ 1`
      `S n (2 * q + 1) ≃ S (n - 1) q`, so `(S n k).card = b q = b k`.
    - If `m ≥ 1`, let `I = {y : Fin n | x < y.val ∧ y.val < n - 1}` (`I.card = m - 1`).
      Classifying `P ∈ S n k` by the subset `U = I \ B_last ⊆ I` (of size `j = U.card < m`) and
-     order-isomorphically reindexing `Finset.univ \ B_last = {y | y < x} ∪ U` to `Fin (x + j)`
+     order-isomorphically reindexing `univ \ B_last = {y | y < x} ∪ U` to `Fin (x + j)`
      gives a bijection between `{P ∈ S n k | I \ B_last = U}` and `S (x + j) (2 ^ j * q)`.
      Summing over all `U ⊆ I` yields `(S n k).card = ∑ j ∈ range m, (m - 1).choose j * b (2 ^ j * q) = b k`.
 
-Summing `(S n k).card = b k` over `k ∈ Finset.range (2 ^ (n - 1))` proves `a n = ∑_{k < 2^(n-1)} b k`.
+Summing `(S n k).card = b k` over `k ∈ range (2 ^ (n - 1))` proves `a n = ∑_{k < 2^(n-1)} b k`.
 -/
 
 open OMA.S_oeis_a092920
@@ -36,20 +37,20 @@ open Classical
 /-! ### Part 1: Binary mask utilities -/
 
 private lemma sum_bits_lt (f : ℕ → Bool) (r : ℕ) :
-    (∑ t ∈ Finset.range r, if f t then 2 ^ t else 0) < 2 ^ r := by
+    (∑ t ∈ range r, if f t then 2 ^ t else 0) < 2 ^ r := by
   induction r with
   | zero => simp
   | succ r ih =>
-    rw [Finset.sum_range_succ, pow_succ']
+    rw [sum_range_succ, pow_succ']
     split_ifs <;> omega
 
 private lemma testBit_sum_bits (f : ℕ → Bool) (r t : ℕ) :
-    (∑ s ∈ Finset.range r, if f s then 2 ^ s else 0).testBit t = (decide (t < r) && f t) := by
+    (∑ s ∈ range r, if f s then 2 ^ s else 0).testBit t = (decide (t < r) && f t) := by
   induction r with
   | zero => simp
   | succ r ih =>
-    rw [Finset.sum_range_succ]
-    set S := ∑ s ∈ Finset.range r, if f s then 2 ^ s else 0
+    rw [sum_range_succ]
+    set S := ∑ s ∈ range r, if f s then 2 ^ s else 0
     have hSlt : S < 2 ^ r := sum_bits_lt f r
     by_cases hfr : f r = true
     · simp only [hfr, ↓reduceIte]
@@ -126,114 +127,114 @@ private lemma testBit_two_pow_mul (j q t : ℕ) :
 
 /-! ### Part 2: Block minima and bitmask of a Finpartition -/
 
-private def isMin {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n))) (x : Fin n) : Prop :=
+private def isMin {n : ℕ} (P : Finpartition (univ : Finset (Fin n))) (x : Fin n) : Prop :=
   ∃ B ∈ P.parts, B.min = (x : WithTop (Fin n))
 
-private def mask (n : ℕ) (P : Finpartition (Finset.univ : Finset (Fin n))) : ℕ :=
-  ∑ t ∈ Finset.range (n - 1),
+private def mask (n : ℕ) (P : Finpartition (univ : Finset (Fin n))) : ℕ :=
+  ∑ t ∈ range (n - 1),
     if h : t < n - 1 then (if isMin P ⟨n - 1 - t, by omega⟩ then 2 ^ t else 0) else 0
 
-private lemma mask_lt {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n))) :
+private lemma mask_lt {n : ℕ} (P : Finpartition (univ : Finset (Fin n))) :
     mask n P < 2 ^ (n - 1) := by
   unfold mask
   have := sum_bits_lt (fun t =>
     if h : t < n - 1 then decide (isMin P ⟨n - 1 - t, by omega⟩) else false) (n - 1)
   refine lt_of_eq_of_lt ?_ this
-  refine Finset.sum_congr rfl fun t ht => ?_
-  have htl : t < n - 1 := Finset.mem_range.mp ht
+  refine sum_congr rfl fun t ht => ?_
+  have htl : t < n - 1 := mem_range.mp ht
   simp [htl]
 
-private lemma testBit_mask {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
+private lemma testBit_mask {n : ℕ} (P : Finpartition (univ : Finset (Fin n)))
     {t : ℕ} (ht : t < n - 1) :
     (mask n P).testBit t = decide (isMin P ⟨n - 1 - t, by omega⟩) := by
   unfold mask
   let f : ℕ → Bool := fun s =>
     if h : s < n - 1 then decide (isMin P ⟨n - 1 - s, by omega⟩) else false
   have heq :
-      (∑ s ∈ Finset.range (n - 1),
+      (∑ s ∈ range (n - 1),
         if h : s < n - 1 then (if isMin P ⟨n - 1 - s, by omega⟩ then 2 ^ s else 0) else 0) =
-        ∑ s ∈ Finset.range (n - 1), if f s then 2 ^ s else 0 := by
-    refine Finset.sum_congr rfl fun s hs => ?_
-    have hsl : s < n - 1 := Finset.mem_range.mp hs
+        ∑ s ∈ range (n - 1), if f s then 2 ^ s else 0 := by
+    refine sum_congr rfl fun s hs => ?_
+    have hsl : s < n - 1 := mem_range.mp hs
     simp [f, hsl]
   rw [heq, testBit_sum_bits]
   simp [f, ht]
 
-private def S (n k : ℕ) : Finset (Finpartition (Finset.univ : Finset (Fin n))) :=
-  Finset.univ.filter fun P => StronglyMonotone P ∧ mask n P = k
+private def S (n k : ℕ) : Finset (Finpartition (univ : Finset (Fin n))) :=
+  univ.filter fun P => StronglyMonotone P ∧ mask n P = k
 
 private lemma a_eq_sum_S (n : ℕ) :
-    a n = ∑ k ∈ Finset.range (2 ^ (n - 1)), (S n k).card := by
+    a n = ∑ k ∈ range (2 ^ (n - 1)), (S n k).card := by
   unfold a S
-  rw [Finset.card_eq_sum_card_fiberwise
-    (f := mask n) (t := Finset.range (2 ^ (n - 1)))
-    (fun P _ => Finset.mem_range.mpr (mask_lt P))]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [card_eq_sum_card_fiberwise
+    (f := mask n) (t := range (2 ^ (n - 1)))
+    (fun P _ => mem_range.mpr (mask_lt P))]
+  refine sum_congr rfl fun k _ => ?_
   congr 1
   ext P
   simp
 
 /-! ### Part 3: Helper lemmas on Finpartitions and order-preserving maps -/
 
-private lemma exists_mem_part {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
+private lemma exists_mem_part {n : ℕ} (P : Finpartition (univ : Finset (Fin n)))
     (x : Fin n) : ∃ B ∈ P.parts, x ∈ B := by
   have hx : x ∈ P.parts.biUnion id := by
-    have : P.parts.biUnion id = Finset.univ := by
-      simpa [Finset.sup_eq_biUnion] using P.sup_parts
-    rw [this]; exact Finset.mem_univ x
-  simpa using Finset.mem_biUnion.mp hx
+    have : P.parts.biUnion id = univ := by
+      simpa [sup_eq_biUnion] using P.sup_parts
+    rw [this]; exact mem_univ x
+  simpa using mem_biUnion.mp hx
 
-private lemma eq_of_mem_parts {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
+private lemma eq_of_mem_parts {n : ℕ} (P : Finpartition (univ : Finset (Fin n)))
     {B C : Finset (Fin n)} (hB : B ∈ P.parts) (hC : C ∈ P.parts) {x : Fin n}
     (hxB : x ∈ B) (hxC : x ∈ C) : B = C := by
   by_contra hne
   have hdisj := P.supIndep.pairwiseDisjoint hB hC hne
-  exact Finset.disjoint_left.mp hdisj hxB hxC
+  exact disjoint_left.mp hdisj hxB hxC
 
-private lemma part_nonempty {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n)))
+private lemma part_nonempty {n : ℕ} (P : Finpartition (univ : Finset (Fin n)))
     {B : Finset (Fin n)} (hB : B ∈ P.parts) : B.Nonempty :=
-  Finset.nonempty_iff_ne_empty.mpr (P.ne_bot hB)
+  nonempty_iff_ne_empty.mpr (P.ne_bot hB)
 
 private lemma min_eq_some_min' {α : Type*} [LinearOrder α] {B : Finset α} (hB : B.Nonempty) :
     B.min = (B.min' hB : WithTop α) :=
-  le_antisymm (Finset.min_le (Finset.min'_mem B hB))
+  le_antisymm (min_le (min'_mem B hB))
     (Finset.le_min fun y hy => WithTop.coe_le_coe.mpr (Finset.min'_le B y hy))
 
 private lemma max_eq_some_max' {α : Type*} [LinearOrder α] {B : Finset α} (hB : B.Nonempty) :
     B.max = (B.max' hB : WithBot α) :=
   le_antisymm (Finset.max_le fun y hy => WithBot.coe_le_coe.mpr (Finset.le_max' B y hy))
-    (Finset.le_max (Finset.max'_mem B hB))
+    (le_max (max'_mem B hB))
 
 private lemma map_min_orderEmb {r n : ℕ} (f : Fin r ↪o Fin n) (B : Finset (Fin r))
     (hB : B.Nonempty) :
     (B.map f.toEmbedding).min' (hB.map) = f (B.min' hB) := by
   apply le_antisymm
-  · exact Finset.min'_le _ _ (Finset.mem_map.mpr ⟨B.min' hB, Finset.min'_mem B hB, rfl⟩)
-  · rw [Finset.le_min'_iff]
+  · exact min'_le _ _ (mem_map.mpr ⟨B.min' hB, min'_mem B hB, rfl⟩)
+  · rw [le_min'_iff]
     intro y hy
-    rcases Finset.mem_map.mp hy with ⟨x, hx, rfl⟩
-    exact f.monotone (Finset.min'_le B x hx)
+    rcases mem_map.mp hy with ⟨x, hx, rfl⟩
+    exact f.monotone (min'_le B x hx)
 
 private lemma map_max_orderEmb {r n : ℕ} (f : Fin r ↪o Fin n) (B : Finset (Fin r))
     (hB : B.Nonempty) :
     (B.map f.toEmbedding).max' (hB.map) = f (B.max' hB) := by
   apply le_antisymm
-  · rw [Finset.max'_le_iff]
+  · rw [max'_le_iff]
     intro y hy
-    rcases Finset.mem_map.mp hy with ⟨x, hx, rfl⟩
-    exact f.monotone (Finset.le_max' B x hx)
-  · exact Finset.le_max' _ _ (Finset.mem_map.mpr ⟨B.max' hB, Finset.max'_mem B hB, rfl⟩)
+    rcases mem_map.mp hy with ⟨x, hx, rfl⟩
+    exact f.monotone (le_max' B x hx)
+  · exact le_max' _ _ (mem_map.mpr ⟨B.max' hB, max'_mem B hB, rfl⟩)
 
 private lemma card_S_zero {n : ℕ} (hn : 1 ≤ n) : (S n 0).card = 1 := by
-  have huniv_ne : (Finset.univ : Finset (Fin n)) ≠ ⊥ := by
-    rw [Finset.bot_eq_empty, ← Finset.nonempty_iff_ne_empty]
-    exact ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-  let P0 : Finpartition (Finset.univ : Finset (Fin n)) := Finpartition.indiscrete huniv_ne
+  have huniv_ne : (univ : Finset (Fin n)) ≠ ⊥ := by
+    rw [bot_eq_empty, ← nonempty_iff_ne_empty]
+    exact ⟨⟨0, by omega⟩, mem_univ _⟩
+  let P0 : Finpartition (univ : Finset (Fin n)) := Finpartition.indiscrete huniv_ne
   have hP0_mem : P0 ∈ S n 0 := by
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [S, mem_filter, mem_univ, true_and]
     refine ⟨?_, ?_⟩
     · intro B hB C hC hlt
-      simp only [P0, Finpartition.indiscrete, Finset.mem_singleton] at hB hC
+      simp only [P0, Finpartition.indiscrete, mem_singleton] at hB hC
       subst hB; subst hC
       exact absurd hlt (lt_irrefl _)
     · apply Nat.eq_of_testBit_eq
@@ -241,13 +242,13 @@ private lemma card_S_zero {n : ℕ} (hn : 1 ≤ n) : (S n 0).card = 1 := by
       by_cases ht : t < n - 1
       · rw [testBit_mask P0 ht, Nat.zero_testBit, decide_eq_false_iff_not]
         rintro ⟨B, hB, hmin⟩
-        simp only [P0, Finpartition.indiscrete, Finset.mem_singleton] at hB
+        simp only [P0, Finpartition.indiscrete, mem_singleton] at hB
         subst hB
-        have h0 : (Finset.univ : Finset (Fin n)).min = ((⟨0, by omega⟩ : Fin n) : WithTop (Fin n)) := by
-          rw [min_eq_some_min' ⟨⟨0, by omega⟩, Finset.mem_univ _⟩]
+        have h0 : (univ : Finset (Fin n)).min = ((⟨0, by omega⟩ : Fin n) : WithTop (Fin n)) := by
+          rw [min_eq_some_min' ⟨⟨0, by omega⟩, mem_univ _⟩]
           congr 1
           apply le_antisymm
-          · exact Finset.min'_le _ _ (Finset.mem_univ _)
+          · exact min'_le _ _ (mem_univ _)
           · exact Fin.le_iff_val_le_val.mpr (Nat.zero_le _)
         rw [h0] at hmin
         have hval := congrArg Fin.val (WithTop.coe_injective hmin)
@@ -258,10 +259,10 @@ private lemma card_S_zero {n : ℕ} (hn : 1 ≤ n) : (S n 0).card = 1 := by
           (Nat.pow_le_pow_right (by norm_num) (by omega)))
   have huniq : S n 0 = {P0} := by
     ext P
-    simp only [Finset.mem_singleton]
+    simp only [mem_singleton]
     constructor
     · intro hP
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hP
+      simp only [S, mem_filter, mem_univ, true_and] at hP
       have hall_zero : ∀ B ∈ P.parts, B.min = ((⟨0, by omega⟩ : Fin n) : WithTop (Fin n)) := by
         intro B hB
         have hne := part_nonempty P hB
@@ -281,28 +282,28 @@ private lemma card_S_zero {n : ℕ} (hn : 1 ≤ n) : (S n 0).card = 1 := by
       obtain ⟨B0, hB0, h0B0⟩ := exists_mem_part P ⟨0, by omega⟩
       have hparts_eq : P.parts = {B0} := by
         ext B
-        simp only [Finset.mem_singleton]
+        simp only [mem_singleton]
         constructor
         · intro hB
           have h0B : (⟨0, by omega⟩ : Fin n) ∈ B :=
-            Finset.mem_of_min (hall_zero B hB)
+            mem_of_min (hall_zero B hB)
           exact eq_of_mem_parts P hB hB0 h0B h0B0
         · rintro rfl; exact hB0
-      have hB0_univ : B0 = Finset.univ := by
-        have hsup : P.parts.biUnion id = Finset.univ := by
-          simpa [Finset.sup_eq_biUnion] using P.sup_parts
-        rw [hparts_eq, Finset.singleton_biUnion, id_eq] at hsup
+      have hB0_univ : B0 = univ := by
+        have hsup : P.parts.biUnion id = univ := by
+          simpa [sup_eq_biUnion] using P.sup_parts
+        rw [hparts_eq, singleton_biUnion, id_eq] at hsup
         exact hsup
       ext B
       simp [P0, hparts_eq, hB0_univ]
     · rintro rfl; exact hP0_mem
-  rw [huniq, Finset.card_singleton]
+  rw [huniq, card_singleton]
 
 /-! ### Part 4: Decomposition of `S n (2 ^ m * (2 * q + 1))` -/
 
 private lemma last_block_spec {n m q : ℕ} (hn : 1 ≤ n)
     (hklt : 2 ^ m * (2 * q + 1) < 2 ^ (n - 1))
-    {P : Finpartition (Finset.univ : Finset (Fin n))} (hP : P ∈ S n (2 ^ m * (2 * q + 1))) :
+    {P : Finpartition (univ : Finset (Fin n))} (hP : P ∈ S n (2 ^ m * (2 * q + 1))) :
     ∃ B_last ∈ P.parts,
       B_last.min = ((⟨n - 1 - m, by
         have _hm_lt : m < n - 1 := by
@@ -317,7 +318,7 @@ private lemma last_block_spec {n m q : ℕ} (hn : 1 ≤ n)
     have h1 : 2 ^ (n - 1) ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h2 : 2 ^ m ≤ 2 ^ m * (2 * q + 1) := Nat.le_mul_of_pos_right _ (by omega)
     omega
-  simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hP
+  simp only [S, mem_filter, mem_univ, true_and] at hP
   have hbit_m := testBit_mask P hm_lt
   rw [hP.2, testBit_two_pow_mul_odd] at hbit_m
   simp only [lt_self_iff_false, ↓reduceIte, true_eq_decide_iff] at hbit_m
@@ -333,8 +334,8 @@ private lemma last_block_spec {n m q : ℕ} (hn : 1 ≤ n)
     have hne_min : B_max.min' hBM_ne ≠ ⟨n - 1 - m, by omega⟩ := by
       intro heq
       have h1 : B_max.min = B_last.min := by rw [min_eq_some_min' hBM_ne, heq, hBL_min]
-      have hxBM : (⟨n - 1 - m, by omega⟩ : Fin n) ∈ B_max := Finset.mem_of_min (h1.trans hBL_min)
-      have hxBL : (⟨n - 1 - m, by omega⟩ : Fin n) ∈ B_last := Finset.mem_of_min hBL_min
+      have hxBM : (⟨n - 1 - m, by omega⟩ : Fin n) ∈ B_max := mem_of_min (h1.trans hBL_min)
+      have hxBL : (⟨n - 1 - m, by omega⟩ : Fin n) ∈ B_last := mem_of_min hBL_min
       exact hne (eq_of_mem_parts P hBM_mem hBL_mem hxBM hxBL)
     have hle_min : (B_max.min' hBM_ne).val ≤ n - 1 - m := by
       by_contra hgt
@@ -355,7 +356,7 @@ private lemma last_block_spec {n m q : ℕ} (hn : 1 ≤ n)
   have hmax_lt := hP.1 B_max hBM_mem B_last hBL_mem hBM_min_lt
   rw [max_eq_some_max' hBM_ne, max_eq_some_max' hBL_ne] at hmax_lt
   have hlt_fin : B_max.max' hBM_ne < B_last.max' hBL_ne := WithBot.coe_lt_coe.mp hmax_lt
-  have hBM_ge : (⟨n - 1, by omega⟩ : Fin n) ≤ B_max.max' hBM_ne := Finset.le_max' B_max _ hmax_in
+  have hBM_ge : (⟨n - 1, by omega⟩ : Fin n) ≤ B_max.max' hBM_ne := le_max' B_max _ hmax_in
   have h1 : n - 1 ≤ (B_max.max' hBM_ne).val := Fin.le_iff_val_le_val.mp hBM_ge
   have h2 := Fin.lt_def.mp hlt_fin
   have h3 := (B_last.max' hBL_ne).isLt
@@ -366,65 +367,65 @@ have `x < y.val`. -/
 private def buildEmb {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     (hU : ∀ y ∈ U, x < y.val) :
     Fin (x + U.card) ↪o Fin n :=
-  let V : Finset (Fin n) := (Finset.univ.filter fun y : Fin n => y.val < x) ∪ U
-  have hdisj : Disjoint (Finset.univ.filter fun y : Fin n => y.val < x) U := by
-    rw [Finset.disjoint_left]
+  let V : Finset (Fin n) := (univ.filter fun y : Fin n => y.val < x) ∪ U
+  have hdisj : Disjoint (univ.filter fun y : Fin n => y.val < x) U := by
+    rw [disjoint_left]
     intro y hy1 hy2
-    have h1 : y.val < x := (Finset.mem_filter.mp hy1).2
+    have h1 : y.val < x := (mem_filter.mp hy1).2
     have h2 : x < y.val := hU y hy2
     omega
-  have hcard_lt : (Finset.univ.filter fun y : Fin n => y.val < x).card = x := by
-    let e : { y : Fin n // y ∈ Finset.univ.filter fun y : Fin n => y.val < x } ≃ Fin x :=
-      { toFun := fun ⟨y, hy⟩ => ⟨y.val, (Finset.mem_filter.mp hy).2⟩
-        invFun := fun i => ⟨⟨i.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt⟩⟩
+  have hcard_lt : (univ.filter fun y : Fin n => y.val < x).card = x := by
+    let e : { y : Fin n // y ∈ univ.filter fun y : Fin n => y.val < x } ≃ Fin x :=
+      { toFun := fun ⟨y, hy⟩ => ⟨y.val, (mem_filter.mp hy).2⟩
+        invFun := fun i => ⟨⟨i.val, by omega⟩, mem_filter.mpr ⟨mem_univ _, i.isLt⟩⟩
         left_inv := fun ⟨y, _⟩ => by apply Subtype.ext; ext; rfl
         right_inv := fun i => by ext; rfl }
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hVcard : V.card = x + U.card := by
-    rw [Finset.card_union_of_disjoint hdisj, hcard_lt]
+    rw [card_union_of_disjoint hdisj, hcard_lt]
   (V.orderIsoOfFin hVcard).toOrderEmbedding.trans (OrderEmbedding.subtype _)
 
 private lemma buildEmb_card {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     (hU : ∀ y ∈ U, x < y.val) :
-    ((Finset.univ.filter fun y : Fin n => y.val < x) ∪ U).card = x + U.card := by
-  have hdisj : Disjoint (Finset.univ.filter fun y : Fin n => y.val < x) U := by
-    rw [Finset.disjoint_left]
+    ((univ.filter fun y : Fin n => y.val < x) ∪ U).card = x + U.card := by
+  have hdisj : Disjoint (univ.filter fun y : Fin n => y.val < x) U := by
+    rw [disjoint_left]
     intro y hy1 hy2
-    have h1 : y.val < x := (Finset.mem_filter.mp hy1).2
+    have h1 : y.val < x := (mem_filter.mp hy1).2
     have h2 : x < y.val := hU y hy2
     omega
-  have hcard_lt : (Finset.univ.filter fun y : Fin n => y.val < x).card = x := by
-    let e : { y : Fin n // y ∈ Finset.univ.filter fun y : Fin n => y.val < x } ≃ Fin x :=
-      { toFun := fun ⟨y, hy⟩ => ⟨y.val, (Finset.mem_filter.mp hy).2⟩
-        invFun := fun i => ⟨⟨i.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.isLt⟩⟩
+  have hcard_lt : (univ.filter fun y : Fin n => y.val < x).card = x := by
+    let e : { y : Fin n // y ∈ univ.filter fun y : Fin n => y.val < x } ≃ Fin x :=
+      { toFun := fun ⟨y, hy⟩ => ⟨y.val, (mem_filter.mp hy).2⟩
+        invFun := fun i => ⟨⟨i.val, by omega⟩, mem_filter.mpr ⟨mem_univ _, i.isLt⟩⟩
         left_inv := fun ⟨y, _⟩ => by apply Subtype.ext; ext; rfl
         right_inv := fun i => by ext; rfl }
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
-  rw [Finset.card_union_of_disjoint hdisj, hcard_lt]
+  rw [card_union_of_disjoint hdisj, hcard_lt]
 
 private lemma buildEmb_range {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     (hU : ∀ y ∈ U, x < y.val) :
-    Finset.univ.map (buildEmb hx U hU).toEmbedding =
-      (Finset.univ.filter fun y : Fin n => y.val < x) ∪ U := by
+    univ.map (buildEmb hx U hU).toEmbedding =
+      (univ.filter fun y : Fin n => y.val < x) ∪ U := by
   have hVcard := buildEmb_card hx U hU
   ext y
-  simp only [Finset.mem_map, Finset.mem_univ, true_and, buildEmb, RelEmbedding.coe_toEmbedding]
+  simp only [mem_map, mem_univ, true_and, buildEmb, RelEmbedding.coe_toEmbedding]
   constructor
   · rintro ⟨i, rfl⟩
-    exact ((Finset.univ.filter (fun y : Fin n => y.val < x) ∪ U).orderIsoOfFin hVcard i).2
+    exact ((univ.filter (fun y : Fin n => y.val < x) ∪ U).orderIsoOfFin hVcard i).2
   · intro hy
-    refine ⟨((Finset.univ.filter (fun y : Fin n => y.val < x) ∪ U).orderIsoOfFin hVcard).symm ⟨y, hy⟩, ?_⟩
+    refine ⟨((univ.filter (fun y : Fin n => y.val < x) ∪ U).orderIsoOfFin hVcard).symm ⟨y, hy⟩, ?_⟩
     simp
 
 private lemma buildEmb_lt_x {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     (hU : ∀ y ∈ U, x < y.val) (i : Fin (x + U.card)) (hi : i.val < x) :
     (buildEmb hx U hU i).val = i.val := by
   set f := buildEmb hx U hU
-  have hmem : ∀ j : Fin (x + U.card), f j ∈ (Finset.univ.filter fun y : Fin n => y.val < x) ∪ U := by
+  have hmem : ∀ j : Fin (x + U.card), f j ∈ (univ.filter fun y : Fin n => y.val < x) ∪ U := by
     intro j
     have := buildEmb_range hx U hU
     rw [← this]
-    exact Finset.mem_map.mpr ⟨j, Finset.mem_univ j, rfl⟩
+    exact mem_map.mpr ⟨j, mem_univ j, rfl⟩
   -- Every y < x is in the image of f, and since f is strictly monotone, f j = j for j < x!
   have hge : ∀ j : Fin (x + U.card), j.val ≤ (f j).val := by
     intro j
@@ -443,52 +444,52 @@ private lemma buildEmb_lt_x {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     -- contradicting that {0, ..., j.val} (size j.val + 1) are all in image(f)!
     have himg : ∀ v : Fin n, v.val ≤ j.val → ∃ t : Fin (x + U.card), f t = v := by
       intro v hv
-      have hv_in : v ∈ Finset.univ.map f.toEmbedding := by
+      have hv_in : v ∈ univ.map f.toEmbedding := by
         rw [buildEmb_range hx U hU]
-        exact Finset.mem_union_left U (Finset.mem_filter.mpr ⟨Finset.mem_univ v, by omega⟩)
-      rcases Finset.mem_map.mp hv_in with ⟨t, _, ht⟩
+        exact mem_union_left U (mem_filter.mpr ⟨mem_univ v, by omega⟩)
+      rcases mem_map.mp hv_in with ⟨t, _, ht⟩
       exact ⟨t, ht⟩
     have hsub :
-        (Finset.univ.filter fun v : Fin n => v.val ≤ j.val) ⊆
-          (Finset.univ.filter fun t : Fin (x + U.card) => t.val < j.val).image f := by
+        (univ.filter fun v : Fin n => v.val ≤ j.val) ⊆
+          (univ.filter fun t : Fin (x + U.card) => t.val < j.val).image f := by
       intro v hv
-      have hvle : v.val ≤ j.val := (Finset.mem_filter.mp hv).2
+      have hvle : v.val ≤ j.val := (mem_filter.mp hv).2
       obtain ⟨t, rfl⟩ := himg v hvle
-      refine Finset.mem_image.mpr ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ t, ?_⟩, rfl⟩
+      refine mem_image.mpr ⟨t, mem_filter.mpr ⟨mem_univ t, ?_⟩, rfl⟩
       by_contra hge_t
       have hle_ft : f j ≤ f t := f.monotone (Fin.le_iff_val_le_val.mpr (by omega))
       have := Fin.le_iff_val_le_val.mp hle_ft
       omega
-    have hcard_lhs : (Finset.univ.filter fun v : Fin n => v.val ≤ j.val).card = j.val + 1 := by
-      let e1 : { v : Fin n // v ∈ Finset.univ.filter fun v : Fin n => v.val ≤ j.val } ≃
+    have hcard_lhs : (univ.filter fun v : Fin n => v.val ≤ j.val).card = j.val + 1 := by
+      let e1 : { v : Fin n // v ∈ univ.filter fun v : Fin n => v.val ≤ j.val } ≃
           Fin (j.val + 1) :=
-        { toFun := fun ⟨v, hv⟩ => ⟨v.val, by have := (Finset.mem_filter.mp hv).2; omega⟩
-          invFun := fun r => ⟨⟨r.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩⟩
+        { toFun := fun ⟨v, hv⟩ => ⟨v.val, by have := (mem_filter.mp hv).2; omega⟩
+          invFun := fun r => ⟨⟨r.val, by omega⟩, mem_filter.mpr ⟨mem_univ _, by dsimp; omega⟩⟩
           left_inv := fun ⟨v, _⟩ => by apply Subtype.ext; ext; rfl
           right_inv := fun r => by ext; rfl }
       rw [← Fintype.card_coe, Fintype.card_congr e1, Fintype.card_fin]
-    have hcard_rhs : (Finset.univ.filter fun t : Fin (x + U.card) => t.val < j.val).card = j.val := by
+    have hcard_rhs : (univ.filter fun t : Fin (x + U.card) => t.val < j.val).card = j.val := by
       let e2 : { t : Fin (x + U.card) //
-          t ∈ Finset.univ.filter fun t : Fin (x + U.card) => t.val < j.val } ≃ Fin j.val :=
-        { toFun := fun ⟨t, ht⟩ => ⟨t.val, (Finset.mem_filter.mp ht).2⟩
-          invFun := fun r => ⟨⟨r.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩⟩
+          t ∈ univ.filter fun t : Fin (x + U.card) => t.val < j.val } ≃ Fin j.val :=
+        { toFun := fun ⟨t, ht⟩ => ⟨t.val, (mem_filter.mp ht).2⟩
+          invFun := fun r => ⟨⟨r.val, by omega⟩, mem_filter.mpr ⟨mem_univ _, r.isLt⟩⟩
           left_inv := fun ⟨t, _⟩ => by apply Subtype.ext; ext; rfl
           right_inv := fun r => by ext; rfl }
       rw [← Fintype.card_coe, Fintype.card_congr e2, Fintype.card_fin]
-    have h1 := Finset.card_le_card hsub
-    have h2 := Finset.card_image_le (f := f) (s := Finset.univ.filter fun t : Fin (x + U.card) => t.val < j.val)
+    have h1 := card_le_card hsub
+    have h2 := card_image_le (f := f) (s := univ.filter fun t : Fin (x + U.card) => t.val < j.val)
     omega
   exact le_antisymm (hle i hi) (hge i)
 
 private lemma buildEmb_ge_x {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
     (hU : ∀ y ∈ U, x < y.val) (i : Fin (x + U.card)) (hi : x ≤ i.val) :
     x < (buildEmb hx U hU i).val := by
-  have hmem : buildEmb hx U hU i ∈ (Finset.univ.filter fun y : Fin n => y.val < x) ∪ U := by
+  have hmem : buildEmb hx U hU i ∈ (univ.filter fun y : Fin n => y.val < x) ∪ U := by
     rw [← buildEmb_range hx U hU]
-    exact Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩
-  rcases Finset.mem_union.mp hmem with hlt | hUmem
+    exact mem_map.mpr ⟨i, mem_univ i, rfl⟩
+  rcases mem_union.mp hmem with hlt | hUmem
   · exfalso
-    have hv : (buildEmb hx U hU i).val < x := (Finset.mem_filter.mp hlt).2
+    have hv : (buildEmb hx U hU i).val < x := (mem_filter.mp hlt).2
     let j : Fin (x + U.card) := ⟨(buildEmb hx U hU i).val, by omega⟩
     have hj : (buildEmb hx U hU j).val = j.val := buildEmb_lt_x hx U hU j hv
     have heq : buildEmb hx U hU j = buildEmb hx U hU i := Fin.ext hj
@@ -501,9 +502,9 @@ private lemma buildEmb_ge_x {n x : ℕ} (hx : x < n) (U : Finset (Fin n))
 private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
     (hklt : 2 ^ m * (2 * q + 1) < 2 ^ (n - 1))
     (U : Finset (Fin n))
-    (hU_sub : U ⊆ Finset.univ.filter fun y : Fin n => n - 1 - m < y.val ∧ y.val < n - 1) :
+    (hU_sub : U ⊆ univ.filter fun y : Fin n => n - 1 - m < y.val ∧ y.val < n - 1) :
     let x := n - 1 - m
-    let I := Finset.univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
+    let I := univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
     let Blast : Finset (Fin n) :=
       ({⟨x, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n)) ∪ (I \ U)
     ((S n (2 ^ m * (2 * q + 1))).filter fun P => Blast ∈ P.parts).card =
@@ -516,26 +517,26 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
   set x := n - 1 - m
   have hx_pos : 1 ≤ x := by omega
   have hx_lt : x < n := by omega
-  set I : Finset (Fin n) := Finset.univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
+  set I : Finset (Fin n) := univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
   set Blast : Finset (Fin n) := ({⟨x, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n)) ∪ (I \ U)
-  have hU_gt : ∀ y ∈ U, x < y.val := fun y hy => (Finset.mem_filter.mp (hU_sub hy)).2.1
-  have hU_lt : ∀ y ∈ U, y.val < n - 1 := fun y hy => (Finset.mem_filter.mp (hU_sub hy)).2.2
+  have hU_gt : ∀ y ∈ U, x < y.val := fun y hy => (mem_filter.mp (hU_sub hy)).2.1
+  have hU_lt : ∀ y ∈ U, y.val < n - 1 := fun y hy => (mem_filter.mp (hU_sub hy)).2.2
   have hU_card_lt : U.card ≤ m := by
     have hIcard : I.card ≤ m := by
-      have hsub : I ⊆ Finset.univ.filter fun y : Fin n => x < y.val :=
-        fun y hy => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hy).2.1⟩
-      have hc : (Finset.univ.filter fun y : Fin n => x < y.val).card = m := by
-        let eI : { y : Fin n // y ∈ Finset.univ.filter fun y : Fin n => x < y.val } ≃ Fin m :=
-          { toFun := fun ⟨y, hy⟩ => ⟨y.val - (x + 1), by have := (Finset.mem_filter.mp hy).2; omega⟩
+      have hsub : I ⊆ univ.filter fun y : Fin n => x < y.val :=
+        fun y hy => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hy).2.1⟩
+      have hc : (univ.filter fun y : Fin n => x < y.val).card = m := by
+        let eI : { y : Fin n // y ∈ univ.filter fun y : Fin n => x < y.val } ≃ Fin m :=
+          { toFun := fun ⟨y, hy⟩ => ⟨y.val - (x + 1), by have := (mem_filter.mp hy).2; omega⟩
             invFun := fun i => ⟨⟨x + 1 + i.val, by omega⟩,
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩⟩
+              mem_filter.mpr ⟨mem_univ _, by dsimp; omega⟩⟩
             left_inv := fun ⟨y, hy⟩ => by
               apply Subtype.ext; apply Fin.ext; dsimp
-              have := (Finset.mem_filter.mp hy).2; omega
+              have := (mem_filter.mp hy).2; omega
             right_inv := fun i => by ext; dsimp; omega }
         rw [← Fintype.card_coe, Fintype.card_congr eI, Fintype.card_fin]
-      exact (Finset.card_le_card hsub).trans (le_of_eq hc)
-    exact (Finset.card_le_card hU_sub).trans hIcard
+      exact (card_le_card hsub).trans (le_of_eq hc)
+    exact (card_le_card hU_sub).trans hIcard
   have hq_lt : q < 2 ^ (x - 1) := by
     have h1 : 2 ^ m * (2 * q + 1) < 2 ^ m * 2 ^ x := by
       rwa [← pow_add, show m + x = n - 1 by omega]
@@ -545,11 +546,11 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
       conv_lhs => rw [this, pow_succ']
     omega
   let f : Fin (x + U.card) ↪o Fin n := buildEmb hx_lt U hU_gt
-  have hV_comp : ∀ y : Fin n, y ∈ Finset.univ.map f.toEmbedding ↔ y ∉ Blast := by
+  have hV_comp : ∀ y : Fin n, y ∈ univ.map f.toEmbedding ↔ y ∉ Blast := by
     intro y
     rw [buildEmb_range hx_lt U hU_gt]
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, Blast,
-      Finset.mem_insert, Finset.mem_singleton, Finset.mem_sdiff, I, Fin.ext_iff]
+    simp only [mem_union, mem_filter, mem_univ, true_and, Blast,
+      mem_insert, mem_singleton, mem_sdiff, I, Fin.ext_iff]
     constructor
     · rintro (hylt | hyU)
       · rintro ((hyx | hyn) | ⟨⟨h1, _⟩, _⟩) <;> omega
@@ -573,75 +574,75 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
   have hBlast_ne : Blast.Nonempty := ⟨⟨x, by omega⟩, by simp [Blast]⟩
   have hBlast_min : Blast.min' hBlast_ne = ⟨x, by omega⟩ := by
     apply le_antisymm
-    · exact Finset.min'_le _ _ (by simp [Blast])
-    · rw [Finset.le_min'_iff]
+    · exact min'_le _ _ (by simp [Blast])
+    · rw [le_min'_iff]
       intro y hy
-      simp only [Blast, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-        Finset.mem_sdiff, I, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+      simp only [Blast, mem_union, mem_insert, mem_singleton,
+        mem_sdiff, I, mem_filter, mem_univ, true_and] at hy
       rcases hy with (rfl | rfl) | ⟨⟨hgt, _⟩, _⟩
       · exact le_rfl
       · exact Fin.le_iff_val_le_val.mpr (by dsimp; omega)
       · exact Fin.le_iff_val_le_val.mpr (by dsimp; omega)
   have hBlast_max : Blast.max' hBlast_ne = ⟨n - 1, by omega⟩ := by
     apply le_antisymm
-    · rw [Finset.max'_le_iff]
+    · rw [max'_le_iff]
       intro y _; exact Fin.le_iff_val_le_val.mpr (by dsimp; omega)
-    · exact Finset.le_max' _ _ (by simp [Blast])
+    · exact le_max' _ _ (by simp [Blast])
   -- Bijection from S (x + U.card) (2^U.card * q) to {P ∈ S n k | Blast ∈ P.parts}
-  let pushPart (Q : Finpartition (Finset.univ : Finset (Fin (x + U.card)))) :
-      Finpartition (Finset.univ : Finset (Fin n)) :=
+  let pushPart (Q : Finpartition (univ : Finset (Fin (x + U.card)))) :
+      Finpartition (univ : Finset (Fin n)) :=
     { parts := insert Blast (Q.parts.image fun B => B.map f.toEmbedding)
       supIndep := by
-        rw [Finset.supIndep_iff_pairwiseDisjoint]
+        rw [supIndep_iff_pairwiseDisjoint]
         intro A hA B hB hne
-        simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_image] at hA hB
+        simp only [mem_coe, mem_insert, mem_image] at hA hB
         rcases hA with rfl | ⟨A', hA', rfl⟩ <;> rcases hB with rfl | ⟨B', hB', rfl⟩
         · exact absurd rfl hne
         · change Disjoint Blast (B'.map f.toEmbedding)
-          rw [Finset.disjoint_left]
+          rw [disjoint_left]
           intro y hyA hyB
-          rcases Finset.mem_map.mp hyB with ⟨i, _, rfl⟩
-          exact (hV_comp (f i)).mp (Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) hyA
+          rcases mem_map.mp hyB with ⟨i, _, rfl⟩
+          exact (hV_comp (f i)).mp (mem_map.mpr ⟨i, mem_univ i, rfl⟩) hyA
         · change Disjoint (A'.map f.toEmbedding) Blast
-          rw [Finset.disjoint_right]
+          rw [disjoint_right]
           intro y hyB hyA
-          rcases Finset.mem_map.mp hyA with ⟨i, _, rfl⟩
-          exact (hV_comp (f i)).mp (Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) hyB
+          rcases mem_map.mp hyA with ⟨i, _, rfl⟩
+          exact (hV_comp (f i)).mp (mem_map.mpr ⟨i, mem_univ i, rfl⟩) hyB
         · have hne' : A' ≠ B' := fun h => hne (by subst h; rfl)
           have hdisj : Disjoint A' B' := Q.supIndep.pairwiseDisjoint hA' hB' hne'
           change Disjoint (A'.map f.toEmbedding) (B'.map f.toEmbedding)
-          rw [Finset.disjoint_left] at hdisj ⊢
+          rw [disjoint_left] at hdisj ⊢
           intro y hyA hyB
-          rcases Finset.mem_map.mp hyA with ⟨i, hi, rfl⟩
-          rcases Finset.mem_map.mp hyB with ⟨j, hj, hij⟩
+          rcases mem_map.mp hyA with ⟨i, hi, rfl⟩
+          rcases mem_map.mp hyB with ⟨j, hj, hij⟩
           have hEq : i = j := f.injective hij.symm
           subst hEq
           exact hdisj hi hj
       sup_parts := by
-        rw [Finset.sup_eq_biUnion]
+        rw [sup_eq_biUnion]
         ext y
-        simp only [Finset.mem_biUnion, Finset.mem_insert, Finset.mem_image, id_eq,
-          Finset.mem_univ, iff_true]
+        simp only [mem_biUnion, mem_insert, mem_image, id_eq,
+          mem_univ, iff_true]
         by_cases hyB : y ∈ Blast
         · exact ⟨Blast, Or.inl rfl, hyB⟩
         · have hyV := (hV_comp y).mpr hyB
-          rcases Finset.mem_map.mp hyV with ⟨i, _, rfl⟩
+          rcases mem_map.mp hyV with ⟨i, _, rfl⟩
           obtain ⟨B', hB', hiB'⟩ := exists_mem_part Q i
-          exact ⟨B'.map f.toEmbedding, Or.inr ⟨B', hB', rfl⟩, Finset.mem_map.mpr ⟨i, hiB', rfl⟩⟩
+          exact ⟨B'.map f.toEmbedding, Or.inr ⟨B', hB', rfl⟩, mem_map.mpr ⟨i, hiB', rfl⟩⟩
       bot_notMem := by
-        simp only [Finset.bot_eq_empty, Finset.mem_insert, Finset.mem_image, not_or, not_exists,
+        simp only [bot_eq_empty, mem_insert, mem_image, not_or, not_exists,
           not_and]
-        refine ⟨(Finset.nonempty_iff_ne_empty.mp hBlast_ne).symm, fun B' hB' hmap => ?_⟩
+        refine ⟨(nonempty_iff_ne_empty.mp hBlast_ne).symm, fun B' hB' hmap => ?_⟩
         have hne' := part_nonempty Q hB'
-        exact (Finset.nonempty_iff_ne_empty.mp (hne'.map)) hmap }
-  refine Finset.card_bij (fun Q _ => pushPart Q) ?_ ?_ ?_ |>.symm
+        exact (nonempty_iff_ne_empty.mp (hne'.map)) hmap }
+  refine card_bij (fun Q _ => pushPart Q) ?_ ?_ ?_ |>.symm
   · -- Maps into target
     intro Q hQ
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hQ ⊢
-    refine ⟨⟨?_, ?_⟩, Finset.mem_insert_self Blast _⟩
+    simp only [S, mem_filter, mem_univ, true_and] at hQ ⊢
+    refine ⟨⟨?_, ?_⟩, mem_insert_self Blast _⟩
     · -- StronglyMonotone (pushPart Q)
       intro A hA B hB hmin_lt
-      simp only [pushPart, Finset.mem_insert, Finset.mem_image] at hA hB
+      simp only [pushPart, mem_insert, mem_image] at hA hB
       rcases hA with rfl | ⟨A', hA', rfl⟩ <;> rcases hB with rfl | ⟨B', hB', rfl⟩
       · exact absurd hmin_lt (lt_irrefl _)
       · -- Blast.min < (B'.map f).min is IMPOSSIBLE because every min of Q is < x!
@@ -671,7 +672,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
           max_eq_some_max' hBlast_ne, hBlast_max]
         apply WithBot.coe_lt_coe.mpr
         have hnotB : f (A'.max' hA'_ne) ∉ Blast :=
-          (hV_comp _).mp (Finset.mem_map.mpr ⟨_, Finset.mem_univ _, rfl⟩)
+          (hV_comp _).mp (mem_map.mpr ⟨_, mem_univ _, rfl⟩)
         have hne_last : f (A'.max' hA'_ne) ≠ ⟨n - 1, by omega⟩ := fun heq =>
           hnotB (heq ▸ (by simp [Blast]))
         have hlt_n := (f (A'.max' hA'_ne)).isLt
@@ -699,7 +700,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
         · -- t < m: element y = n - 1 - t > x is NOT a min of pushPart Q
           rw [decide_eq_false_iff_not]
           rintro ⟨B, hB, hBmin⟩
-          simp only [pushPart, Finset.mem_insert, Finset.mem_image] at hB
+          simp only [pushPart, mem_insert, mem_image] at hB
           rcases hB with rfl | ⟨B', hB', rfl⟩
           · rw [min_eq_some_min' hBlast_ne, hBlast_min] at hBmin
             have hval := congrArg Fin.val (WithTop.coe_injective hBmin)
@@ -725,7 +726,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
         · -- t = m: element n - 1 - m = x IS a min (of Blast)
           subst h2
           rw [decide_eq_true_eq]
-          refine ⟨Blast, Finset.mem_insert_self Blast _, ?_⟩
+          refine ⟨Blast, mem_insert_self Blast _, ?_⟩
           rw [min_eq_some_min' hBlast_ne, hBlast_min]
         · -- t > m: element y = n - 1 - t < x matches bit (t - (m + 1)) of q
           set s := t - (m + 1)
@@ -738,7 +739,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
           congr 1
           refine propext ⟨?_, ?_⟩
           · rintro ⟨B, hB, hBmin⟩
-            simp only [pushPart, Finset.mem_insert, Finset.mem_image] at hB
+            simp only [pushPart, mem_insert, mem_image] at hB
             rcases hB with rfl | ⟨B', hB', rfl⟩
             · rw [min_eq_some_min' hBlast_ne, hBlast_min] at hBmin
               have hval := congrArg Fin.val (WithTop.coe_injective hBmin)
@@ -756,7 +757,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
               rw [min_eq_some_min' hB'_ne]
               congr 1; ext; dsimp [s]; dsimp at hfeq_val; omega
           · rintro ⟨B', hB', hB'min⟩
-            refine ⟨B'.map f.toEmbedding, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB'), ?_⟩
+            refine ⟨B'.map f.toEmbedding, mem_insert_of_mem (mem_image_of_mem _ hB'), ?_⟩
             have hB'_ne := part_nonempty Q hB'
             rw [min_eq_some_min' hB'_ne] at hB'min
             have hmin_eq : B'.min' hB'_ne = ⟨x + U.card - 1 - (U.card + s), by omega⟩ :=
@@ -775,104 +776,104 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
     ext B'
     constructor <;> intro hB'
     · have hmem : B'.map f.toEmbedding ∈ (pushPart Q1).parts :=
-        Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB')
+        mem_insert_of_mem (mem_image_of_mem _ hB')
       rw [hparts] at hmem
-      simp only [pushPart, Finset.mem_insert, Finset.mem_image] at hmem
+      simp only [pushPart, mem_insert, mem_image] at hmem
       rcases hmem with hBl | ⟨C', hC', hCeq⟩
       · exfalso
         have hne' := part_nonempty Q1 hB'
         obtain ⟨i, hi⟩ := hne'
-        have h1 : f i ∈ Blast := hBl ▸ Finset.mem_map.mpr ⟨i, hi, rfl⟩
-        exact (hV_comp (f i)).mp (Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) h1
-      · have hEq : C' = B' := Finset.map_injective f.toEmbedding hCeq
+        have h1 : f i ∈ Blast := hBl ▸ mem_map.mpr ⟨i, hi, rfl⟩
+        exact (hV_comp (f i)).mp (mem_map.mpr ⟨i, mem_univ i, rfl⟩) h1
+      · have hEq : C' = B' := map_injective f.toEmbedding hCeq
         rwa [← hEq]
     · have hmem : B'.map f.toEmbedding ∈ (pushPart Q2).parts :=
-        Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB')
+        mem_insert_of_mem (mem_image_of_mem _ hB')
       rw [← hparts] at hmem
-      simp only [pushPart, Finset.mem_insert, Finset.mem_image] at hmem
+      simp only [pushPart, mem_insert, mem_image] at hmem
       rcases hmem with hBl | ⟨C', hC', hCeq⟩
       · exfalso
         have hne' := part_nonempty Q2 hB'
         obtain ⟨i, hi⟩ := hne'
-        have h1 : f i ∈ Blast := hBl ▸ Finset.mem_map.mpr ⟨i, hi, rfl⟩
-        exact (hV_comp (f i)).mp (Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) h1
-      · have hEq : C' = B' := Finset.map_injective f.toEmbedding hCeq
+        have h1 : f i ∈ Blast := hBl ▸ mem_map.mpr ⟨i, hi, rfl⟩
+        exact (hV_comp (f i)).mp (mem_map.mpr ⟨i, mem_univ i, rfl⟩) h1
+      · have hEq : C' = B' := map_injective f.toEmbedding hCeq
         rwa [← hEq]
   · -- Surjective
     intro P hP
-    simp only [Finset.mem_filter, S, Finset.mem_univ, true_and] at hP
+    simp only [mem_filter, S, mem_univ, true_and] at hP
     rcases hP with ⟨⟨hP_mono, hP_mask⟩, hBlast_in⟩
     let pull (B : Finset (Fin n)) : Finset (Fin (x + U.card)) :=
-      Finset.univ.filter fun i => f i ∈ B
+      univ.filter fun i => f i ∈ B
     have hmap_pull : ∀ B ∈ P.parts.erase Blast, (pull B).map f.toEmbedding = B := by
       intro B hB
-      have hB_mem : B ∈ P.parts := (Finset.mem_erase.mp hB).2
-      have hB_ne : B ≠ Blast := (Finset.mem_erase.mp hB).1
+      have hB_mem : B ∈ P.parts := (mem_erase.mp hB).2
+      have hB_ne : B ≠ Blast := (mem_erase.mp hB).1
       have hdisj := P.supIndep.pairwiseDisjoint hB_mem hBlast_in hB_ne
       ext y
-      simp only [Finset.mem_map, pull, Finset.mem_filter, Finset.mem_univ, true_and,
+      simp only [mem_map, pull, mem_filter, mem_univ, true_and,
         RelEmbedding.coe_toEmbedding]
       constructor
       · rintro ⟨i, hi, rfl⟩; exact hi
       · intro hy
-        have hy_not : y ∉ Blast := Finset.disjoint_left.mp hdisj hy
-        rcases Finset.mem_map.mp ((hV_comp y).mpr hy_not) with ⟨i, _, rfl⟩
+        have hy_not : y ∉ Blast := disjoint_left.mp hdisj hy
+        rcases mem_map.mp ((hV_comp y).mpr hy_not) with ⟨i, _, rfl⟩
         exact ⟨i, hy, rfl⟩
-    let Q : Finpartition (Finset.univ : Finset (Fin (x + U.card))) :=
+    let Q : Finpartition (univ : Finset (Fin (x + U.card))) :=
       { parts := (P.parts.erase Blast).image pull
         supIndep := by
-          rw [Finset.supIndep_iff_pairwiseDisjoint]
+          rw [supIndep_iff_pairwiseDisjoint]
           intro A' hA' B' hB' hne'
-          simp only [Finset.mem_coe] at hA' hB'
-          rcases Finset.mem_image.mp hA' with ⟨A, hA, rfl⟩
-          rcases Finset.mem_image.mp hB' with ⟨B, hB, rfl⟩
+          simp only [mem_coe] at hA' hB'
+          rcases mem_image.mp hA' with ⟨A, hA, rfl⟩
+          rcases mem_image.mp hB' with ⟨B, hB, rfl⟩
           have hAB : A ≠ B := fun h => hne' (by subst h; rfl)
           have hdisj : Disjoint A B := P.supIndep.pairwiseDisjoint
-            (Finset.mem_erase.mp hA).2 (Finset.mem_erase.mp hB).2 hAB
+            (mem_erase.mp hA).2 (mem_erase.mp hB).2 hAB
           change Disjoint (pull A) (pull B)
-          rw [Finset.disjoint_left] at hdisj ⊢
+          rw [disjoint_left] at hdisj ⊢
           intro i hiA hiB
-          exact hdisj (Finset.mem_filter.mp hiA).2 (Finset.mem_filter.mp hiB).2
+          exact hdisj (mem_filter.mp hiA).2 (mem_filter.mp hiB).2
         sup_parts := by
-          rw [Finset.sup_eq_biUnion]
+          rw [sup_eq_biUnion]
           ext i
-          simp only [Finset.mem_biUnion, Finset.mem_image, id_eq, Finset.mem_univ, iff_true]
+          simp only [mem_biUnion, mem_image, id_eq, mem_univ, iff_true]
           obtain ⟨B, hB, hfiB⟩ := exists_mem_part P (f i)
           have hB_ne : B ≠ Blast := fun h =>
-            (hV_comp (f i)).mp (Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) (h ▸ hfiB)
-          exact ⟨pull B, ⟨B, Finset.mem_erase.mpr ⟨hB_ne, hB⟩, rfl⟩,
-            Finset.mem_filter.mpr ⟨Finset.mem_univ i, hfiB⟩⟩
+            (hV_comp (f i)).mp (mem_map.mpr ⟨i, mem_univ i, rfl⟩) (h ▸ hfiB)
+          exact ⟨pull B, ⟨B, mem_erase.mpr ⟨hB_ne, hB⟩, rfl⟩,
+            mem_filter.mpr ⟨mem_univ i, hfiB⟩⟩
         bot_notMem := by
-          simp only [Finset.bot_eq_empty, Finset.mem_image, not_exists, not_and]
+          simp only [bot_eq_empty, mem_image, not_exists, not_and]
           intro B hB hpull
-          have hne := part_nonempty P (Finset.mem_erase.mp hB).2
+          have hne := part_nonempty P (mem_erase.mp hB).2
           have hmp := hmap_pull B hB
-          rw [hpull, Finset.map_empty] at hmp
-          exact (Finset.nonempty_iff_ne_empty.mp hne) hmp.symm }
+          rw [hpull, map_empty] at hmp
+          exact (nonempty_iff_ne_empty.mp hne) hmp.symm }
     have hpushQ : pushPart Q = P := by
       ext B
-      simp only [pushPart, Q, Finset.mem_insert, Finset.mem_image]
+      simp only [pushPart, Q, mem_insert, mem_image]
       constructor
       · rintro (rfl | ⟨B', ⟨A, hA, rfl⟩, rfl⟩)
         · exact hBlast_in
-        · rw [hmap_pull A hA]; exact (Finset.mem_erase.mp hA).2
+        · rw [hmap_pull A hA]; exact (mem_erase.mp hA).2
       · intro hB
         by_cases hBl : B = Blast
         · exact Or.inl hBl
         · right
-          refine ⟨pull B, ⟨B, Finset.mem_erase.mpr ⟨hBl, hB⟩, rfl⟩,
-            hmap_pull B (Finset.mem_erase.mpr ⟨hBl, hB⟩)⟩
+          refine ⟨pull B, ⟨B, mem_erase.mpr ⟨hBl, hB⟩, rfl⟩,
+            hmap_pull B (mem_erase.mpr ⟨hBl, hB⟩)⟩
     refine ⟨Q, ?_, hpushQ⟩
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [S, mem_filter, mem_univ, true_and]
     refine ⟨?_, ?_⟩
     · -- StronglyMonotone Q
       intro A' hA' B' hB' hmin'
       have hA'_ne := part_nonempty Q hA'
       have hB'_ne := part_nonempty Q hB'
       have hA_in : A'.map f.toEmbedding ∈ P.parts := by
-        rw [← hpushQ]; exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hA')
+        rw [← hpushQ]; exact mem_insert_of_mem (mem_image_of_mem _ hA')
       have hB_in : B'.map f.toEmbedding ∈ P.parts := by
-        rw [← hpushQ]; exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB')
+        rw [← hpushQ]; exact mem_insert_of_mem (mem_image_of_mem _ hB')
       rw [min_eq_some_min' hA'_ne, min_eq_some_min' hB'_ne] at hmin'
       have hmin_map : (A'.map f.toEmbedding).min < (B'.map f.toEmbedding).min := by
         rw [min_eq_some_min' (hA'_ne.map), min_eq_some_min' (hB'_ne.map),
@@ -899,7 +900,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
           have hfi_gt : x < (f (B'.min' hB'_ne)).val :=
             buildEmb_ge_x hx_lt U hU_gt _ (by rw [hi_eq]; dsimp; omega)
           have hB_in : B'.map f.toEmbedding ∈ P.parts := by
-            rw [← hpushQ]; exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB')
+            rw [← hpushQ]; exact mem_insert_of_mem (mem_image_of_mem _ hB')
           set s := n - 1 - (f (B'.min' hB'_ne)).val
           have hs_lt_m : s < m := by omega
           have hs_lt : s < n - 1 := by omega
@@ -927,7 +928,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
             have hi_eq : B'.min' hB'_ne = ⟨x + U.card - 1 - t, by omega⟩ :=
               WithTop.coe_injective hB'min
             have hB_in : B'.map f.toEmbedding ∈ P.parts := by
-              rw [← hpushQ]; exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hB')
+              rw [← hpushQ]; exact mem_insert_of_mem (mem_image_of_mem _ hB')
             refine ⟨B'.map f.toEmbedding, hB_in, ?_⟩
             rw [min_eq_some_min' (hB'_ne.map), map_min_orderEmb f B' hB'_ne, hi_eq]
             congr 1; apply Fin.ext
@@ -939,8 +940,8 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
               rw [min_eq_some_min' hBlast_ne, hBlast_min] at hBmin
               have hval := congrArg Fin.val (WithTop.coe_injective hBmin)
               dsimp at hval; omega
-            have hBer : B ∈ P.parts.erase Blast := Finset.mem_erase.mpr ⟨hB_ne, hB⟩
-            have hQmem : pull B ∈ Q.parts := Finset.mem_image_of_mem _ hBer
+            have hBer : B ∈ P.parts.erase Blast := mem_erase.mpr ⟨hB_ne, hB⟩
+            have hQmem : pull B ∈ Q.parts := mem_image_of_mem _ hBer
             refine ⟨pull B, hQmem, ?_⟩
             have hp_ne := part_nonempty Q hQmem
             have hmp := hmap_pull B hBer
@@ -970,7 +971,7 @@ private lemma fiber_card_eq {n m q : ℕ} (hn : 1 ≤ n)
 
 private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
     (hbrec : ∀ m n : ℕ, b (2 ^ m * (2 * n + 1)) =
-      ∑ k ∈ Finset.range (if 0 < m then m else 1), (m - 1).choose k * b (2 ^ k * n)) :
+      ∑ k ∈ range (if 0 < m then m else 1), (m - 1).choose k * b (2 ^ k * n)) :
     ∀ k : ℕ, ∀ n : ℕ, 1 ≤ n → k < 2 ^ (n - 1) → (S n k).card = b k := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -994,50 +995,50 @@ private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
           have : x = (x - 1) + 1 := by omega
           conv_lhs => rw [this, pow_succ']
         omega
-      set I : Finset (Fin n) := Finset.univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
+      set I : Finset (Fin n) := univ.filter fun y : Fin n => x < y.val ∧ y.val < n - 1
       have hIcard : I.card = m - 1 := by
         rcases eq_or_lt_of_le (Nat.zero_le m) with rfl | hmpos
         · have hIempty : I = ∅ := by
-            ext y; simp only [I, Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+            ext y; simp only [I, mem_filter, mem_univ, true_and, notMem_empty,
               iff_false, not_and, not_lt]; intro h; omega
           simp [hIempty]
         · let eI : { y : Fin n // y ∈ I } ≃ Fin (m - 1) :=
             { toFun := fun ⟨y, hy⟩ =>
-                ⟨y.val - (x + 1), by have := (Finset.mem_filter.mp hy).2; omega⟩
+                ⟨y.val - (x + 1), by have := (mem_filter.mp hy).2; omega⟩
               invFun := fun i =>
                 ⟨⟨x + 1 + i.val, by omega⟩,
-                  Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega, by dsimp; omega⟩⟩
+                  mem_filter.mpr ⟨mem_univ _, by dsimp; omega, by dsimp; omega⟩⟩
               left_inv := fun ⟨y, hy⟩ => by
                 apply Subtype.ext; apply Fin.ext; dsimp
-                have := (Finset.mem_filter.mp hy).2; omega
+                have := (mem_filter.mp hy).2; omega
               right_inv := fun i => by ext; dsimp; omega }
           rw [← Fintype.card_coe, Fintype.card_congr eI, Fintype.card_fin]
       -- Partition S n (2^m*(2*q+1)) by U = I \ B_last ∈ I.powerset
       let BlastOf (U : Finset (Fin n)) : Finset (Fin n) :=
         ({⟨x, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n)) ∪ (I \ U)
-      let getU (P : Finpartition (Finset.univ : Finset (Fin n))) : Finset (Fin n) :=
+      let getU (P : Finpartition (univ : Finset (Fin n))) : Finset (Fin n) :=
         I \ (if h : ∃ B ∈ P.parts, (⟨x, by omega⟩ : Fin n) ∈ B then Classical.choose h else ∅)
       have hgetU_mem : ∀ P ∈ S n (2 ^ m * (2 * q + 1)), getU P ∈ I.powerset := fun P _ =>
-        Finset.mem_powerset.mpr Finset.sdiff_subset
+        mem_powerset.mpr sdiff_subset
       have hfiber_eq : ∀ U ∈ I.powerset,
           ((S n (2 ^ m * (2 * q + 1))).filter fun P => getU P = U) =
             ((S n (2 ^ m * (2 * q + 1))).filter fun P => BlastOf U ∈ P.parts) := by
         intro U hU
-        have hUsub : U ⊆ I := Finset.mem_powerset.mp hU
+        have hUsub : U ⊆ I := mem_powerset.mp hU
         ext P
-        simp only [Finset.mem_filter]
+        simp only [mem_filter]
         constructor
         · rintro ⟨hP, rfl⟩
           refine ⟨hP, ?_⟩
           obtain ⟨BL, hBL_mem, hBL_min, hBL_last⟩ := last_block_spec hn hklt hP
-          have hxBL : (⟨x, by omega⟩ : Fin n) ∈ BL := Finset.mem_of_min hBL_min
+          have hxBL : (⟨x, by omega⟩ : Fin n) ∈ BL := mem_of_min hBL_min
           have hex : ∃ B ∈ P.parts, (⟨x, by omega⟩ : Fin n) ∈ B := ⟨BL, hBL_mem, hxBL⟩
           have hch : Classical.choose hex = BL :=
             eq_of_mem_parts P (Classical.choose_spec hex).1 hBL_mem (Classical.choose_spec hex).2 hxBL
           have hBL_eq : BlastOf (getU P) = BL := by
             ext y
-            simp only [BlastOf, getU, hex, ↓reduceDIte, hch, Finset.mem_union, Finset.mem_insert,
-              Finset.mem_singleton, Finset.mem_sdiff, I, Finset.mem_filter, Finset.mem_univ, true_and]
+            simp only [BlastOf, getU, hex, ↓reduceDIte, hch, mem_union, mem_insert,
+              mem_singleton, mem_sdiff, I, mem_filter, mem_univ, true_and]
             constructor
             · rintro ((rfl | rfl) | ⟨_, hnot⟩)
               · exact hxBL
@@ -1047,7 +1048,7 @@ private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
             · intro hyBL
               have hge_x : x ≤ y.val := by
                 have hne := part_nonempty P hBL_mem
-                have hle := Finset.min'_le BL y hyBL
+                have hle := min'_le BL y hyBL
                 rw [min_eq_some_min' hne] at hBL_min
                 have heq : BL.min' hne = ⟨x, by omega⟩ := WithTop.coe_injective hBL_min
                 rw [heq] at hle
@@ -1065,15 +1066,15 @@ private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
           have hch : Classical.choose hex = BlastOf U :=
             eq_of_mem_parts P (Classical.choose_spec hex).1 hBU_mem (Classical.choose_spec hex).2 hxBU
           ext y
-          simp only [getU, hex, ↓reduceDIte, hch, BlastOf, Finset.mem_sdiff, Finset.mem_union,
-            Finset.mem_insert, Finset.mem_singleton]
+          simp only [getU, hex, ↓reduceDIte, hch, BlastOf, mem_sdiff, mem_union,
+            mem_insert, mem_singleton]
           constructor
           · rintro ⟨hyI, hnot⟩
             by_contra hyU
             exact hnot (Or.inr ⟨hyI, hyU⟩)
           · intro hyU
             have hyI := hUsub hyU
-            have hy_prop := (Finset.mem_filter.mp hyI).2
+            have hy_prop := (mem_filter.mp hyI).2
             refine ⟨hyI, ?_⟩
             rintro ((rfl | rfl) | ⟨_, hnotU⟩)
             · dsimp at hy_prop; omega
@@ -1082,13 +1083,13 @@ private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
       have hpart_sum :
           (S n (2 ^ m * (2 * q + 1))).card =
             ∑ U ∈ I.powerset, b (2 ^ U.card * q) := by
-        rw [Finset.card_eq_sum_card_fiberwise hgetU_mem]
-        refine Finset.sum_congr rfl fun U hU => ?_
+        rw [card_eq_sum_card_fiberwise hgetU_mem]
+        refine sum_congr rfl fun U hU => ?_
         rw [hfiber_eq U hU]
-        have hUsub : U ⊆ I := Finset.mem_powerset.mp hU
+        have hUsub : U ⊆ I := mem_powerset.mp hU
         rw [fiber_card_eq hn hklt U hUsub]
         have hUcard : U.card ≤ m - 1 := by
-          rw [← hIcard]; exact Finset.card_le_card hUsub
+          rw [← hIcard]; exact card_le_card hUsub
         have hlt_k : 2 ^ U.card * q < 2 ^ m * (2 * q + 1) := by
           have hpow : 2 ^ U.card ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
           have hq2 : q < 2 * q + 1 := by omega
@@ -1104,17 +1105,17 @@ private lemma card_S_eq_b (b : ℕ → ℕ) (hb0 : b 0 = 1)
       -- Group sum over U ∈ I.powerset by j = U.card ∈ range (I.card + 1)
       have hgroup :
           ∑ U ∈ I.powerset, b (2 ^ U.card * q) =
-            ∑ j ∈ Finset.range (I.card + 1), I.card.choose j * b (2 ^ j * q) := by
-        rw [← Finset.sum_fiberwise_of_maps_to (g := Finset.card) (t := Finset.range (I.card + 1))
-          (fun U hU => Finset.mem_range.mpr
-            (Nat.lt_succ_of_le (Finset.card_le_card (Finset.mem_powerset.mp hU))))]
-        refine Finset.sum_congr rfl fun j _ => ?_
+            ∑ j ∈ range (I.card + 1), I.card.choose j * b (2 ^ j * q) := by
+        rw [← sum_fiberwise_of_maps_to (g := card) (t := range (I.card + 1))
+          (fun U hU => mem_range.mpr
+            (Nat.lt_succ_of_le (card_le_card (mem_powerset.mp hU))))]
+        refine sum_congr rfl fun j _ => ?_
         have hconst :
             ∑ U ∈ I.powerset.filter (fun U => U.card = j), b (2 ^ U.card * q) =
               ∑ _U ∈ I.powerset.filter (fun U => U.card = j), b (2 ^ j * q) :=
-          Finset.sum_congr rfl fun U hU => by rw [(Finset.mem_filter.mp hU).2]
-        rw [hconst, Finset.sum_const, smul_eq_mul, ← Finset.powersetCard_eq_filter,
-          Finset.card_powersetCard]
+          sum_congr rfl fun U hU => by rw [(mem_filter.mp hU).2]
+        rw [hconst, sum_const, smul_eq_mul, ← powersetCard_eq_filter,
+          card_powersetCard]
       rw [hgroup, hIcard]
       have hrange_eq : m - 1 + 1 = if 0 < m then m else 1 := by
         split_ifs <;> omega
@@ -1127,5 +1128,5 @@ end OMA.Proof_oeis_a092920
 theorem OMA.solution : type_of% @OMA.S_oeis_a092920.main := by
   intro b hb0 hbrec n hn
   rw [OMA.Proof_oeis_a092920.a_eq_sum_S n]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  exact OMA.Proof_oeis_a092920.card_S_eq_b b hb0 hbrec k n hn (Finset.mem_range.mp hk)
+  refine sum_congr rfl fun k hk => ?_
+  exact OMA.Proof_oeis_a092920.card_S_eq_b b hb0 hbrec k n hn (mem_range.mp hk)
