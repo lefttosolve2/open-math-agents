@@ -12,8 +12,8 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R3_H2_R2_H3_R2.H2 := by
     · have hsq : p ^ 2 % 4 = 1 := by
         have : p % 4 = 1 ∨ p % 4 = 3 := by omega
         rcases this with h | h <;> rw [Nat.pow_mod, h]
-      rw [← two_mul, pow_mul, Nat.pow_mod, hsq, one_pow]
-    · rw [Nat.pow_mod, h1, one_pow]
+      rw [← two_mul, pow_mul, Nat.pow_mod, hsq, one_pow] <;> norm_num
+    · rw [Nat.pow_mod, h1, one_pow] <;> norm_num
   set x := 1 + p ^ e with hx
   have hx2 : x = 2 * (x / 2) := by omega
   have hodd2 : ¬ 2 ∣ x / 2 := by omega
