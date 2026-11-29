@@ -1,13 +1,7 @@
 import OMAStatements.S_mo_387526
 
-namespace OMA.P_mo_387526
-
-open OMA.S_mo_387526
-
-theorem main :
-    ∀ (X : Type) [TopologicalSpace X] [CompactSpace X] [T0Space X],
-      (∀ x : X, IsPathConnected (connectedComponent x)) ↔
-        TotallyDisconnectedSpace (ZerothHomotopy X) := by
+open OMA.S_mo_387526 in
+theorem OMA.solution : type_of% @OMA.S_mo_387526.main := by
   intro X _ _ _
   let q := ZerothHomotopy.mk (X := X)
   have fiber (x : X) : q ⁻¹' {q x} = pathComponent x := by
@@ -36,7 +30,3 @@ theorem main :
     rw [connectedComponent_eq_singleton, fiber] at e
     rw [← e]
     exact isPathConnected_pathComponent
-
-end OMA.P_mo_387526
-
-theorem OMA.solution : type_of% @OMA.S_mo_387526.main := OMA.P_mo_387526.main
