@@ -29,12 +29,12 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def modulatedIndicator (H : Finset G) (φ : G → AddChar G ℂ)
+noncomputable def zz255 (H : Finset G) (φ : G → AddChar G ℂ)
     (u x : G) : ℂ := by
   classical
   exact if x ∈ H then φ x u else 0
 
-noncomputable def graphQuadEnergy (H : Finset G) (φ : G → AddChar G ℂ) : ℝ := by
+noncomputable def zz307 (H : Finset G) (φ : G → AddChar G ℂ) : ℝ := by
   classical
   exact 𝔼 p : G × G × G,
     if p.2.1 ∈ H ∧ p.2.1 + p.1 ∈ H ∧ p.2.2 ∈ H ∧ p.2.2 + p.1 ∈ H ∧
@@ -51,7 +51,7 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma character_quadruple_average (φ : G → AddChar G ℂ) (a b d : G) :
+lemma zz72 (φ : G → AddChar G ℂ) (a b d : G) :
     (𝔼 u : G, (φ b u * conj (φ (b + a) u) * conj (φ d u) * φ (d + a) u).re) =
       if φ (b + a) - φ b = φ (d + a) - φ d then 1 else 0 := by
   classical
@@ -74,11 +74,11 @@ lemma character_quadruple_average (φ : G → AddChar G ℂ) (a b d : G) :
       exact congrArg Complex.re hc
     _ = if χ = ψ then (1 : ℝ) else 0 := by split_ifs <;> rfl
 
-lemma modulated_quadruple_average [DecidableEq G]
+lemma zz73 [DecidableEq G]
     (H : Finset G) (φ : G → AddChar G ℂ) (a b d : G) :
     (𝔼 u : G,
-      (modulatedIndicator H φ u b * conj (modulatedIndicator H φ u (b + a)) *
-        conj (modulatedIndicator H φ u d) * modulatedIndicator H φ u (d + a)).re) =
+      (zz255 H φ u b * conj (zz255 H φ u (b + a)) *
+        conj (zz255 H φ u d) * zz255 H φ u (d + a)).re) =
       if b ∈ H ∧ b + a ∈ H ∧ d ∈ H ∧ d + a ∈ H ∧
         φ (b + a) - φ b = φ (d + a) - φ d then 1 else 0 := by
   classical
@@ -86,12 +86,12 @@ lemma modulated_quadruple_average [DecidableEq G]
   · by_cases hba : b + a ∈ H
     · by_cases hd : d ∈ H
       · by_cases hda : d + a ∈ H
-        · simpa only [modulatedIndicator, hb, hba, hd, hda, if_true,
-            true_and] using character_quadruple_average φ a b d
-        · simp [modulatedIndicator, hda]
-      · simp [modulatedIndicator, hd]
-    · simp [modulatedIndicator, hba]
-  · simp [modulatedIndicator, hb]
+        · simpa only [zz255, hb, hba, hd, hda, if_true,
+            true_and] using zz72 φ a b d
+        · simp [zz255, hda]
+      · simp [zz255, hd]
+    · simp [zz255, hba]
+  · simp [zz255, hb]
 
 end OMA.AP4Counting
 end assembled_AP4_GraphOrthogonality
@@ -104,32 +104,32 @@ namespace OMA.AP4Counting
 
 variable {G I : Type*} [AddCommGroup G] [Fintype G] [Fintype I]
 
-noncomputable def fourierCoeff (f : G → ℂ) (χ : AddChar G ℂ) : ℂ :=
+noncomputable def zz338 (f : G → ℂ) (χ : AddChar G ℂ) : ℂ :=
   𝔼 x : G, conj (χ x) * f x
 
-lemma fourierCoeff_eq_inner (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff f χ = ⟪(χ : G → ℂ), f⟫ₙ_[ℂ] := by
-  simp only [fourierCoeff, RCLike.wInner_cWeight_eq_expect, RCLike.inner_apply, mul_comm]
+lemma zz207 (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 f χ = ⟪(χ : G → ℂ), f⟫ₙ_[ℂ] := by
+  simp only [zz338, RCLike.wInner_cWeight_eq_expect, RCLike.inner_apply, mul_comm]
 
-lemma fourierCoeff_char (χ ψ : AddChar G ℂ) :
-    fourierCoeff (fun x => ψ x) χ = if χ = ψ then 1 else 0 := by
-  rw [fourierCoeff_eq_inner]
+lemma zz273 (χ ψ : AddChar G ℂ) :
+    zz338 (fun x => ψ x) χ = if χ = ψ then 1 else 0 := by
+  rw [zz207]
   exact AddChar.wInner_cWeight_eq_boole χ ψ
 
-lemma fourierCoeff_mul (c : ℂ) (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (fun x => c * f x) χ = c * fourierCoeff f χ := by
-  unfold fourierCoeff
+lemma zz291 (c : ℂ) (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (fun x => c * f x) χ = c * zz338 f χ := by
+  unfold zz338
   rw [Finset.mul_expect]
   apply Finset.expect_congr rfl
   intro x _
   ring
 
-lemma fourierCoeff_sum (f : I → G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (fun x => ∑ i : I, f i x) χ = ∑ i : I, fourierCoeff (f i) χ := by
-  simp only [fourierCoeff, Finset.mul_sum, Finset.expect_sum_comm]
+lemma zz292 (f : I → G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (fun x => ∑ i : I, f i x) χ = ∑ i : I, zz338 (f i) χ := by
+  simp only [zz338, Finset.mul_sum, Finset.expect_sum_comm]
 
-lemma fourierCoeff_eq_repr (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff f χ = (AddChar.complexBasis G).repr f χ := by
+lemma zz225 (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 f χ = (AddChar.complexBasis G).repr f χ := by
   classical
   let b := AddChar.complexBasis G
   have hsum : (fun x => ∑ ψ : AddChar G ℂ, b.repr f ψ * ψ x) = f := by
@@ -137,42 +137,42 @@ lemma fourierCoeff_eq_repr (f : G → ℂ) (χ : AddChar G ℂ) :
     simpa only [b, Fintype.sum_apply, Pi.smul_apply, smul_eq_mul,
       AddChar.complexBasis_apply] using congrFun (b.sum_repr f) x
   calc
-    fourierCoeff f χ =
-        fourierCoeff (fun x => ∑ ψ : AddChar G ℂ, b.repr f ψ * ψ x) χ :=
-      congrArg (fun g => fourierCoeff g χ) hsum.symm
+    zz338 f χ =
+        zz338 (fun x => ∑ ψ : AddChar G ℂ, b.repr f ψ * ψ x) χ :=
+      congrArg (fun g => zz338 g χ) hsum.symm
     _ = ∑ ψ : AddChar G ℂ, b.repr f ψ * (if χ = ψ then 1 else 0) := by
-      rw [fourierCoeff_sum]
-      simp only [fourierCoeff_mul, fourierCoeff_char]
+      rw [zz292]
+      simp only [zz291, zz273]
     _ = b.repr f χ := by simp
 
-lemma fourier_expansion (f : G → ℂ) (x : G) :
-    (∑ χ : AddChar G ℂ, fourierCoeff f χ * χ x) = f x := by
+lemma zz274 (f : G → ℂ) (x : G) :
+    (∑ χ : AddChar G ℂ, zz338 f χ * χ x) = f x := by
   classical
-  simpa only [fourierCoeff_eq_repr, Fintype.sum_apply, Pi.smul_apply,
+  simpa only [zz225, Fintype.sum_apply, Pi.smul_apply,
     smul_eq_mul, AddChar.complexBasis_apply] using
     congrFun ((AddChar.complexBasis G).sum_repr f) x
 
-lemma compactInner_sum_right (f : G → ℂ) (g : I → G → ℂ) :
+lemma zz181 (f : G → ℂ) (g : I → G → ℂ) :
     ⟪f, (∑ i : I, g i)⟫ₙ_[ℂ] = ∑ i : I, ⟪f, g i⟫ₙ_[ℂ] := by
   simp only [RCLike.wInner_cWeight_eq_expect, RCLike.inner_apply,
     Fintype.sum_apply, Finset.sum_mul, Finset.expect_sum_comm]
 
-lemma fourier_parseval_complex (f : G → ℂ) :
+lemma zz133 (f : G → ℂ) :
     ⟪f, f⟫ₙ_[ℂ] =
-      ∑ χ : AddChar G ℂ, conj (fourierCoeff f χ) * fourierCoeff f χ := by
+      ∑ χ : AddChar G ℂ, conj (zz338 f χ) * zz338 f χ := by
   classical
   have hs := congrArg (fun g : G → ℂ => ⟪f, g⟫ₙ_[ℂ])
     ((AddChar.complexBasis G).sum_repr f)
-  rw [compactInner_sum_right] at hs
+  rw [zz181] at hs
   simp only [RCLike.wInner_smul_right, smul_eq_mul,
-    AddChar.complexBasis_apply, ← fourierCoeff_eq_repr] at hs
+    AddChar.complexBasis_apply, ← zz225] at hs
   calc
-    ⟪f, f⟫ₙ_[ℂ] = ∑ χ : AddChar G ℂ, fourierCoeff f χ * ⟪f, χ⟫ₙ_[ℂ] := hs.symm
-    _ = ∑ χ : AddChar G ℂ, conj (fourierCoeff f χ) * fourierCoeff f χ := by
+    ⟪f, f⟫ₙ_[ℂ] = ∑ χ : AddChar G ℂ, zz338 f χ * ⟪f, χ⟫ₙ_[ℂ] := hs.symm
+    _ = ∑ χ : AddChar G ℂ, conj (zz338 f χ) * zz338 f χ := by
       apply Finset.sum_congr rfl
       intro χ _
-      have hc : ⟪f, (χ : G → ℂ)⟫ₙ_[ℂ] = conj (fourierCoeff f χ) := by
-        rw [fourierCoeff_eq_inner, RCLike.conj_wInner_symm]
+      have hc : ⟪f, (χ : G → ℂ)⟫ₙ_[ℂ] = conj (zz338 f χ) := by
+        rw [zz207, RCLike.conj_wInner_symm]
       rw [hc]
       ring
 
@@ -187,24 +187,24 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma fourier_parseval (f : G → ℂ) :
-    (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ)) =
+lemma zz293 (f : G → ℂ) :
+    (∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ)) =
       𝔼 x : G, Complex.normSq (f x) := by
-  have h := congrArg Complex.re (fourier_parseval_complex f)
+  have h := congrArg Complex.re (zz133 f)
   simpa only [RCLike.wInner_cWeight_eq_expect, RCLike.inner_apply,
     Complex.mul_conj, ← Complex.normSq_eq_conj_mul_self,
     Complex.re_expect, Complex.re_sum, Complex.ofReal_re] using h.symm
 
-lemma fourier_mass_le_one (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
-    (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ)) ≤ 1 := by
-  rw [fourier_parseval]
+lemma zz240 (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
+    (∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ)) ≤ 1 := by
+  rw [zz293]
   have hb (x : G) : Complex.normSq (f x) ≤ 1 := by
     simpa only [Complex.normSq_eq_norm_sq, one_pow] using
       pow_le_pow_left₀ (norm_nonneg (f x)) (hf x) 2
   simpa only [Fintype.expect_const] using
     Finset.expect_le_expect (s := Finset.univ) (fun x _ => hb x)
 
-lemma complex_conj_expect (f : G → ℂ) :
+lemma zz241 (f : G → ℂ) :
     conj (𝔼 x : G, f x) = 𝔼 x : G, conj (f x) := by
   exact map_expect (starRingEnd ℂ) f Finset.univ
 
@@ -219,13 +219,13 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma character_mul_conj (χ : AddChar G ℂ) (x : G) :
+lemma zz256 (χ : AddChar G ℂ) (x : G) :
     χ x * conj (χ x) = 1 := by
   simp only [Complex.mul_conj, Complex.normSq_eq_norm_sq, χ.norm_apply,
     one_pow, Complex.ofReal_one]
 
-lemma fourierCoeff_shift (f : G → ℂ) (a : G) (χ : AddChar G ℂ) :
-    fourierCoeff (fun x => f (x + a)) χ = χ a * fourierCoeff f χ := by
+lemma zz257 (f : G → ℂ) (a : G) (χ : AddChar G ℂ) :
+    zz338 (fun x => f (x + a)) χ = χ a * zz338 f χ := by
   have hp (x : G) : conj (χ x) * f (x + a) =
       χ a * (conj (χ (x + a)) * f (x + a)) := by
     symm
@@ -234,27 +234,27 @@ lemma fourierCoeff_shift (f : G → ℂ) (a : G) (χ : AddChar G ℂ) :
           (χ a * conj (χ a)) * (conj (χ x) * f (x + a)) := by
         rw [AddChar.map_add_eq_mul, map_mul]
         ring
-      _ = conj (χ x) * f (x + a) := by rw [character_mul_conj, one_mul]
+      _ = conj (χ x) * f (x + a) := by rw [zz256, one_mul]
   calc
-    fourierCoeff (fun x => f (x + a)) χ =
+    zz338 (fun x => f (x + a)) χ =
         𝔼 x : G, χ a * (conj (χ (x + a)) * f (x + a)) :=
       Finset.expect_congr rfl (fun x _ => hp x)
     _ = χ a * (𝔼 x : G, conj (χ (x + a)) * f (x + a)) :=
       (Finset.mul_expect _ _ _).symm
-    _ = χ a * fourierCoeff f χ := by
+    _ = χ a * zz338 f χ := by
       apply congrArg (fun z : ℂ => χ a * z)
       exact Fintype.expect_equiv (Equiv.addRight a) _ _ (fun x => rfl)
 
-noncomputable def complexCorrelation (f : G → ℂ) (h : G) : ℂ :=
+noncomputable def zz258 (f : G → ℂ) (h : G) : ℂ :=
   𝔼 x : G, conj (f x) * f (x + h)
 
-lemma fourierCoeff_correlation (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (complexCorrelation f) χ =
-      conj (fourierCoeff f χ) * fourierCoeff f χ := by
+lemma zz134 (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (zz258 f) χ =
+      conj (zz338 f χ) * zz338 f χ := by
   calc
-    fourierCoeff (complexCorrelation f) χ =
+    zz338 (zz258 f) χ =
         𝔼 h : G, 𝔼 x : G, conj (χ h) * conj (f x) * f (x + h) := by
-      simp only [fourierCoeff, complexCorrelation, Finset.mul_expect, mul_assoc]
+      simp only [zz338, zz258, Finset.mul_expect, mul_assoc]
     _ = 𝔼 x : G, 𝔼 h : G, conj (f x) * (conj (χ h) * f (h + x)) := by
       rw [Finset.expect_comm]
       apply Finset.expect_congr rfl
@@ -263,33 +263,33 @@ lemma fourierCoeff_correlation (f : G → ℂ) (χ : AddChar G ℂ) :
       intro h _
       rw [add_comm h x]
       ring
-    _ = 𝔼 x : G, conj (f x) * fourierCoeff (fun h => f (h + x)) χ := by
-      simp only [fourierCoeff, Finset.mul_expect]
-    _ = 𝔼 x : G, conj (f x) * (χ x * fourierCoeff f χ) := by
-      simp_rw [fourierCoeff_shift]
-    _ = (𝔼 x : G, conj (f x) * χ x) * fourierCoeff f χ := by
+    _ = 𝔼 x : G, conj (f x) * zz338 (fun h => f (h + x)) χ := by
+      simp only [zz338, Finset.mul_expect]
+    _ = 𝔼 x : G, conj (f x) * (χ x * zz338 f χ) := by
+      simp_rw [zz257]
+    _ = (𝔼 x : G, conj (f x) * χ x) * zz338 f χ := by
       rw [Finset.expect_mul]
       apply Finset.expect_congr rfl
       intro x _
       ring
-    _ = conj (fourierCoeff f χ) * fourierCoeff f χ := by
-      apply congrArg (fun z : ℂ => z * fourierCoeff f χ)
-      rw [fourierCoeff, complex_conj_expect]
+    _ = conj (zz338 f χ) * zz338 f χ := by
+      apply congrArg (fun z : ℂ => z * zz338 f χ)
+      rw [zz338, zz241]
       apply Finset.expect_congr rfl
       intro x _
       simp [mul_comm]
 
-lemma fourierCoeff_correlation_normSq (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (complexCorrelation f) χ = (Complex.normSq (fourierCoeff f χ) : ℂ) := by
-  rw [fourierCoeff_correlation, Complex.normSq_eq_conj_mul_self]
+lemma zz26 (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (zz258 f) χ = (Complex.normSq (zz338 f χ) : ℂ) := by
+  rw [zz134, Complex.normSq_eq_conj_mul_self]
 
-lemma correlation_fourth_moment (f : G → ℂ) :
-    (𝔼 h : G, Complex.normSq (complexCorrelation f h)) =
-      ∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ) ^ 2 := by
-  rw [← fourier_parseval]
+lemma zz114 (f : G → ℂ) :
+    (𝔼 h : G, Complex.normSq (zz258 f h)) =
+      ∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ) ^ 2 := by
+  rw [← zz293]
   apply Finset.sum_congr rfl
   intro χ _
-  rw [fourierCoeff_correlation_normSq, Complex.normSq_ofReal, pow_two]
+  rw [zz26, Complex.normSq_ofReal, pow_two]
 
 end OMA.AP4Counting
 end assembled_AP4_Autocorrelation
@@ -302,23 +302,23 @@ namespace OMA.AP4Counting
 
 variable {I : Type*} [Fintype I]
 
-lemma real_expect_pair {J : Type*} [Fintype J] (f : I → J → ℝ) :
+lemma zz294 {J : Type*} [Fintype J] (f : I → J → ℝ) :
     (𝔼 p : I × J, f p.1 p.2) = 𝔼 i : I, 𝔼 j : J, f i j := by
   simpa only [Finset.univ_product_univ] using
     Finset.expect_product (Finset.univ : Finset I) (Finset.univ : Finset J)
       (fun p : I × J => f p.1 p.2)
 
-lemma complex_norm_expect_le (f : I → ℂ) :
+lemma zz182 (f : I → ℂ) :
     ‖𝔼 i : I, f i‖ ≤ 𝔼 i : I, ‖f i‖ := by
   have hn : ‖(Fintype.card I : ℂ)‖ = (Fintype.card I : ℝ) := by simp
   rw [Fintype.expect_eq_sum_div_card, Fintype.expect_eq_sum_div_card, norm_div, hn]
   exact div_le_div_of_nonneg_right (norm_sum_le _ _) (Nat.cast_nonneg _)
 
-lemma complex_strip_weight [Nonempty I] (w g : I → ℂ) (hw : ∀ i, ‖w i‖ ≤ 1) :
+lemma zz226 [Nonempty I] (w g : I → ℂ) (hw : ∀ i, ‖w i‖ ≤ 1) :
     ‖𝔼 i : I, w i * g i‖ ^ 2 ≤ 𝔼 i : I, ‖g i‖ ^ 2 := by
   have hb : ‖𝔼 i : I, w i * g i‖ ≤ 𝔼 i : I, ‖g i‖ := by
     calc
-      _ ≤ 𝔼 i : I, ‖w i * g i‖ := complex_norm_expect_le _
+      _ ≤ 𝔼 i : I, ‖w i * g i‖ := zz182 _
       _ ≤ 𝔼 i : I, ‖g i‖ := by
         apply Finset.expect_le_expect
         intro i _
@@ -331,12 +331,12 @@ lemma complex_strip_weight [Nonempty I] (w g : I → ℂ) (hw : ∀ i, ‖w i‖
         (fun i => ‖g i‖)
   exact (pow_le_pow_left₀ (norm_nonneg _) hb 2).trans hcs
 
-lemma real_expect_square [Nonempty I] (f : I → ℝ) :
+lemma zz259 [Nonempty I] (f : I → ℝ) :
     (𝔼 i : I, f i) ^ 2 ≤ 𝔼 i : I, f i ^ 2 := by
   simpa only [one_mul, one_pow, Fintype.expect_const] using
     Finset.expect_mul_sq_le_sq_mul_sq Finset.univ (fun _ : I => (1 : ℝ)) f
 
-lemma complex_normSq_expect (f : I → ℂ) :
+lemma zz208 (f : I → ℂ) :
     Complex.normSq (𝔼 i : I, f i) =
       𝔼 i : I, 𝔼 j : I, (conj (f i) * f j).re := by
   have h : (Complex.normSq (𝔼 i : I, f i) : ℂ) =
@@ -358,12 +358,12 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma complex_fourth_moment_expansion (g : G → ℂ) :
-    (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff g χ) ^ 2) =
+lemma zz27 (g : G → ℂ) :
+    (∑ χ : AddChar G ℂ, Complex.normSq (zz338 g χ) ^ 2) =
       𝔼 a : G, 𝔼 b : G, 𝔼 d : G, (g b * conj (g (b + a)) * conj (g d) * g (d + a)).re := by
-  rw [← correlation_fourth_moment]
-  unfold complexCorrelation
-  simp_rw [complex_normSq_expect]
+  rw [← zz114]
+  unfold zz258
+  simp_rw [zz208]
   apply Finset.expect_congr rfl
   intro a _
   apply Finset.expect_congr rfl
@@ -383,27 +383,27 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-theorem graph_spectral_identity (H : Finset G) (φ : G → AddChar G ℂ) :
+theorem zz156 (H : Finset G) (φ : G → AddChar G ℂ) :
     (𝔼 u : G,
-      ∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff (modulatedIndicator H φ u) χ) ^ 2) =
-      graphQuadEnergy H φ := by
+      ∑ χ : AddChar G ℂ, Complex.normSq (zz338 (zz255 H φ u) χ) ^ 2) =
+      zz307 H φ := by
   classical
-  simp_rw [complex_fourth_moment_expansion]
+  simp_rw [zz27]
   rw [Finset.expect_comm]
   have he : ∀ a : G,
       (𝔼 u : G, 𝔼 b : G, 𝔼 d : G,
-        (modulatedIndicator H φ u b * conj (modulatedIndicator H φ u (b + a)) *
-          conj (modulatedIndicator H φ u d) * modulatedIndicator H φ u (d + a)).re) =
+        (zz255 H φ u b * conj (zz255 H φ u (b + a)) *
+          conj (zz255 H φ u d) * zz255 H φ u (d + a)).re) =
       𝔼 b : G, 𝔼 d : G, 𝔼 u : G,
-        (modulatedIndicator H φ u b * conj (modulatedIndicator H φ u (b + a)) *
-          conj (modulatedIndicator H φ u d) * modulatedIndicator H φ u (d + a)).re := by
+        (zz255 H φ u b * conj (zz255 H φ u (b + a)) *
+          conj (zz255 H φ u d) * zz255 H φ u (d + a)).re := by
     intro a
     rw [Finset.expect_comm]
     apply Finset.expect_congr rfl
     intro b _
     exact Finset.expect_comm _ _ _
-  simp_rw [he, modulated_quadruple_average]
-  unfold graphQuadEnergy
+  simp_rw [he, zz73]
+  unfold zz307
   simp only [← Finset.univ_product_univ, Finset.expect_product]
 
 end OMA.AP4Counting
@@ -417,16 +417,16 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def complexCrossCorrelation (f g : G → ℂ) (h : G) : ℂ :=
+noncomputable def zz157 (f g : G → ℂ) (h : G) : ℂ :=
   𝔼 x : G, conj (f x) * g (x + h)
 
-lemma fourierCoeff_crossCorrelation (f g : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (complexCrossCorrelation f g) χ =
-      conj (fourierCoeff f χ) * fourierCoeff g χ := by
+lemma zz46 (f g : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (zz157 f g) χ =
+      conj (zz338 f χ) * zz338 g χ := by
   calc
-    fourierCoeff (complexCrossCorrelation f g) χ =
+    zz338 (zz157 f g) χ =
         𝔼 h : G, 𝔼 x : G, conj (χ h) * conj (f x) * g (x + h) := by
-      simp only [fourierCoeff, complexCrossCorrelation, Finset.mul_expect, mul_assoc]
+      simp only [zz338, zz157, Finset.mul_expect, mul_assoc]
     _ = 𝔼 x : G, 𝔼 h : G, conj (f x) * (conj (χ h) * g (h + x)) := by
       rw [Finset.expect_comm]
       apply Finset.expect_congr rfl
@@ -435,39 +435,39 @@ lemma fourierCoeff_crossCorrelation (f g : G → ℂ) (χ : AddChar G ℂ) :
       intro h _
       rw [add_comm h x]
       ring
-    _ = 𝔼 x : G, conj (f x) * fourierCoeff (fun h => g (h + x)) χ := by
-      simp only [fourierCoeff, Finset.mul_expect]
-    _ = 𝔼 x : G, conj (f x) * (χ x * fourierCoeff g χ) := by
-      simp_rw [fourierCoeff_shift]
-    _ = (𝔼 x : G, conj (f x) * χ x) * fourierCoeff g χ := by
+    _ = 𝔼 x : G, conj (f x) * zz338 (fun h => g (h + x)) χ := by
+      simp only [zz338, Finset.mul_expect]
+    _ = 𝔼 x : G, conj (f x) * (χ x * zz338 g χ) := by
+      simp_rw [zz257]
+    _ = (𝔼 x : G, conj (f x) * χ x) * zz338 g χ := by
       rw [Finset.expect_mul]
       apply Finset.expect_congr rfl
       intro x _
       ring
-    _ = conj (fourierCoeff f χ) * fourierCoeff g χ := by
-      apply congrArg (fun z : ℂ => z * fourierCoeff g χ)
-      rw [fourierCoeff, complex_conj_expect]
+    _ = conj (zz338 f χ) * zz338 g χ := by
+      apply congrArg (fun z : ℂ => z * zz338 g χ)
+      rw [zz338, zz241]
       apply Finset.expect_congr rfl
       intro x _
       simp [mul_comm]
 
-lemma crossCorrelation_fourier_moment (f g : G → ℂ) :
-    (𝔼 h : G, Complex.normSq (complexCrossCorrelation f g h)) =
+lemma zz28 (f g : G → ℂ) :
+    (𝔼 h : G, Complex.normSq (zz157 f g h)) =
       ∑ χ : AddChar G ℂ,
-        Complex.normSq (fourierCoeff f χ) * Complex.normSq (fourierCoeff g χ) := by
-  rw [← fourier_parseval]
+        Complex.normSq (zz338 f χ) * Complex.normSq (zz338 g χ) := by
+  rw [← zz293]
   apply Finset.sum_congr rfl
   intro χ _
-  rw [fourierCoeff_crossCorrelation, Complex.normSq_mul, Complex.normSq_conj]
+  rw [zz46, Complex.normSq_mul, Complex.normSq_conj]
 
-lemma fourier_fourth_mass_le_one (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
-    (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ) ^ 2) ≤ 1 := by
-  have hmass := fourier_mass_le_one f hf
-  have hsingle (χ : AddChar G ℂ) : Complex.normSq (fourierCoeff f χ) ≤ 1 := by
-    exact (Finset.single_le_sum (fun ψ _ => Complex.normSq_nonneg (fourierCoeff f ψ))
+lemma zz95 (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
+    (∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ) ^ 2) ≤ 1 := by
+  have hmass := zz240 f hf
+  have hsingle (χ : AddChar G ℂ) : Complex.normSq (zz338 f χ) ≤ 1 := by
+    exact (Finset.single_le_sum (fun ψ _ => Complex.normSq_nonneg (zz338 f ψ))
       (Finset.mem_univ χ)).trans hmass
   calc
-    _ ≤ ∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ) := by
+    _ ≤ ∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ) := by
       apply Finset.sum_le_sum
       intro χ _
       rw [pow_two]
@@ -475,20 +475,20 @@ lemma fourier_fourth_mass_le_one (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
         mul_le_mul_of_nonneg_right (hsingle χ) (Complex.normSq_nonneg _)
     _ ≤ 1 := hmass
 
-theorem crossCorrelation_fourth_bound (f g : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
-    (𝔼 h : G, Complex.normSq (complexCrossCorrelation f g h)) ^ 2 ≤
-      ∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff g χ) ^ 2 := by
-  rw [crossCorrelation_fourier_moment]
+theorem zz47 (f g : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
+    (𝔼 h : G, Complex.normSq (zz157 f g h)) ^ 2 ≤
+      ∑ χ : AddChar G ℂ, Complex.normSq (zz338 g χ) ^ 2 := by
+  rw [zz28]
   have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-    (fun χ : AddChar G ℂ => Complex.normSq (fourierCoeff f χ))
-    (fun χ : AddChar G ℂ => Complex.normSq (fourierCoeff g χ))
-  have hn : 0 ≤ ∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff g χ) ^ 2 :=
+    (fun χ : AddChar G ℂ => Complex.normSq (zz338 f χ))
+    (fun χ : AddChar G ℂ => Complex.normSq (zz338 g χ))
+  have hn : 0 ≤ ∑ χ : AddChar G ℂ, Complex.normSq (zz338 g χ) ^ 2 :=
     Finset.sum_nonneg (fun _ _ => sq_nonneg _)
   calc
-    _ ≤ (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff f χ) ^ 2) *
-        (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff g χ) ^ 2) := hcs
-    _ ≤ 1 * (∑ χ : AddChar G ℂ, Complex.normSq (fourierCoeff g χ) ^ 2) :=
-      mul_le_mul_of_nonneg_right (fourier_fourth_mass_le_one f hf) hn
+    _ ≤ (∑ χ : AddChar G ℂ, Complex.normSq (zz338 f χ) ^ 2) *
+        (∑ χ : AddChar G ℂ, Complex.normSq (zz338 g χ) ^ 2) := hcs
+    _ ≤ 1 * (∑ χ : AddChar G ℂ, Complex.normSq (zz338 g χ) ^ 2) :=
+      mul_le_mul_of_nonneg_right (zz95 f hf) hn
     _ = _ := one_mul _
 
 end OMA.AP4Counting
@@ -502,42 +502,42 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def realDifference (f : K → ℝ) (u x : K) : ℂ :=
+noncomputable def zz318 (f : K → ℝ) (u x : K) : ℂ :=
   ((f x * f (x - u) : ℝ) : ℂ)
 
-lemma realDifference_conj (f : K → ℝ) (u x : K) :
-    conj (realDifference f u x) = realDifference f u x := by
-  simp only [realDifference, Complex.conj_ofReal]
+lemma zz242 (f : K → ℝ) (u x : K) :
+    conj (zz318 f u x) = zz318 f u x := by
+  simp only [zz318, Complex.conj_ofReal]
 
-lemma realDifference_bounded (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (u x : K) :
-    ‖realDifference f u x‖ ≤ 1 := by
-  rw [realDifference, Complex.norm_real, Real.norm_eq_abs, abs_mul]
+lemma zz183 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (u x : K) :
+    ‖zz318 f u x‖ ≤ 1 := by
+  rw [zz318, Complex.norm_real, Real.norm_eq_abs, abs_mul]
   simpa only [one_mul] using
     mul_le_mul (hf x) (hf (x - u)) (abs_nonneg _) (zero_le_one : (0 : ℝ) ≤ 1)
 
-noncomputable def derivativeSignal (f : K → ℝ) (H : Finset K)
+noncomputable def zz295 (f : K → ℝ) (H : Finset K)
     (φ : K → AddChar K ℂ) : ℝ := by
   classical
   exact 𝔼 h : K,
     if h ∈ H then Complex.normSq
-      (fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) (φ h)) else 0
+      (zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) (φ h)) else 0
 
-lemma derivativeSignal_nonneg (f : K → ℝ) (H : Finset K) (φ : K → AddChar K ℂ) :
-    0 ≤ derivativeSignal f H φ := by
+lemma zz158 (f : K → ℝ) (H : Finset K) (φ : K → AddChar K ℂ) :
+    0 ≤ zz295 f H φ := by
   classical
-  unfold derivativeSignal
+  unfold zz295
   apply Finset.expect_nonneg
   intro h _
   split_ifs
   · exact Complex.normSq_nonneg _
   · exact le_rfl
 
-lemma derivative_coefficient_expansion (f : K → ℝ) (h : K) (χ : AddChar K ℂ) :
-    Complex.normSq (fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ) =
+lemma zz22 (f : K → ℝ) (h : K) (χ : AddChar K ℂ) :
+    Complex.normSq (zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ) =
       𝔼 x : K, 𝔼 y : K,
         (((f x : ℂ) * f (x + h) * f y * f (y + h)) * χ (x - y)).re := by
-  unfold fourierCoeff
-  rw [complex_normSq_expect]
+  unfold zz338
+  rw [zz208]
   apply Finset.expect_congr rfl
   intro x _
   apply Finset.expect_congr rfl
@@ -546,20 +546,20 @@ lemma derivative_coefficient_expansion (f : K → ℝ) (h : K) (χ : AddChar K �
   rw [AddChar.map_sub_eq_div, div_eq_mul_inv, AddChar.inv_apply_eq_conj]
   simp [map_mul] <;> ring
 
-lemma derivativeSignal_expansion (f : K → ℝ) (H : Finset K) (φ : K → AddChar K ℂ) :
-    derivativeSignal f H φ =
-      (𝔼 u : K, 𝔼 s : K, realDifference f u s *
-        (𝔼 h : K, realDifference f u (s + h) * modulatedIndicator H φ u h)).re := by
+lemma zz96 (f : K → ℝ) (H : Finset K) (φ : K → AddChar K ℂ) :
+    zz295 f H φ =
+      (𝔼 u : K, 𝔼 s : K, zz318 f u s *
+        (𝔼 h : K, zz318 f u (s + h) * zz255 H φ u h)).re := by
   classical
   let F : K → K → K → ℂ := fun h x y =>
     if h ∈ H then ((f x : ℂ) * f (x + h) * f y * f (y + h)) * φ h (x - y) else 0
-  have hfirst : derivativeSignal f H φ = (𝔼 h : K, 𝔼 x : K, 𝔼 y : K, F h x y).re := by
+  have hfirst : zz295 f H φ = (𝔼 h : K, 𝔼 x : K, 𝔼 y : K, F h x y).re := by
     simp_rw [Complex.re_expect]
-    unfold derivativeSignal
+    unfold zz295
     apply Finset.expect_congr rfl
     intro h _
     by_cases hh : h ∈ H
-    · simpa only [F, if_pos hh] using derivative_coefficient_expansion f h (φ h)
+    · simpa only [F, if_pos hh] using zz22 f h (φ h)
     · simp [F, hh]
   let e : K × K × K ≃ K × K × K :=
     { toFun := fun p => (p.2.1 - p.2.2, p.2.1, p.1)
@@ -579,98 +579,98 @@ lemma derivativeSignal_expansion (f : K → ℝ) (H : Finset K) (φ : K → AddC
           ring
         · rfl }
   have hp : (𝔼 p : K × K × K, F p.1 p.2.1 p.2.2) =
-      𝔼 p : K × K × K, realDifference f p.1 p.2.1 *
-        (realDifference f p.1 (p.2.1 + p.2.2) * modulatedIndicator H φ p.1 p.2.2) := by
+      𝔼 p : K × K × K, zz318 f p.1 p.2.1 *
+        (zz318 f p.1 (p.2.1 + p.2.2) * zz255 H φ p.1 p.2.2) := by
     refine Fintype.expect_equiv e _ _ ?_
     rintro ⟨h, x, y⟩
     dsimp [e]
     by_cases hh : h ∈ H
-    · simp only [F, modulatedIndicator, if_pos hh, realDifference,
+    · simp only [F, zz255, if_pos hh, zz318,
         show x - (x - y) = y by ring, show x + h - (x - y) = y + h by ring,
         Complex.ofReal_mul]
       ring
-    · simp [F, modulatedIndicator, hh]
+    · simp [F, zz255, hh]
   have hchange : (𝔼 h : K, 𝔼 x : K, 𝔼 y : K, F h x y) =
-      𝔼 u : K, 𝔼 s : K, 𝔼 h : K, realDifference f u s *
-        (realDifference f u (s + h) * modulatedIndicator H φ u h) := by
+      𝔼 u : K, 𝔼 s : K, 𝔼 h : K, zz318 f u s *
+        (zz318 f u (s + h) * zz255 H φ u h) := by
     simpa only [← Finset.univ_product_univ, Finset.expect_product] using hp
   calc
-    derivativeSignal f H φ = (𝔼 h : K, 𝔼 x : K, 𝔼 y : K, F h x y).re := hfirst
-    _ = (𝔼 u : K, 𝔼 s : K, 𝔼 h : K, realDifference f u s *
-        (realDifference f u (s + h) * modulatedIndicator H φ u h)).re :=
+    zz295 f H φ = (𝔼 h : K, 𝔼 x : K, 𝔼 y : K, F h x y).re := hfirst
+    _ = (𝔼 u : K, 𝔼 s : K, 𝔼 h : K, zz318 f u s *
+        (zz318 f u (s + h) * zz255 H φ u h)).re :=
       congrArg Complex.re hchange
     _ = _ := by simp only [Finset.mul_expect]
 
-lemma realDifference_crossCorrelation (f : K → ℝ) (u s : K) (g : K → ℂ) :
-    (𝔼 h : K, realDifference f u (s + h) * g h) =
-      complexCrossCorrelation (realDifference f u) g (-s) := by
-  unfold complexCrossCorrelation
+lemma zz29 (f : K → ℝ) (u s : K) (g : K → ℂ) :
+    (𝔼 h : K, zz318 f u (s + h) * g h) =
+      zz157 (zz318 f u) g (-s) := by
+  unfold zz157
   refine Fintype.expect_equiv (Equiv.addLeft s) _ _ ?_
   intro h
-  change realDifference f u (s + h) * g h =
-    conj (realDifference f u (s + h)) * g (s + h + -s)
-  rw [realDifference_conj, show s + h + -s = h by ring]
+  change zz318 f u (s + h) * g h =
+    conj (zz318 f u (s + h)) * g (s + h + -s)
+  rw [zz242, show s + h + -s = h by ring]
 
-lemma derivativeSignal_energy_bound (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+lemma zz48 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (H : Finset K) (φ : K → AddChar K ℂ) :
-    derivativeSignal f H φ ^ 2 ≤
+    zz295 f H φ ^ 2 ≤
       𝔼 u : K, 𝔼 s : K,
-        Complex.normSq (complexCrossCorrelation (realDifference f u)
-          (modulatedIndicator H φ u) s) := by
-  let W : K × K → ℂ := fun p => realDifference f p.1 p.2
+        Complex.normSq (zz157 (zz318 f u)
+          (zz255 H φ u) s) := by
+  let W : K × K → ℂ := fun p => zz318 f p.1 p.2
   let Q : K × K → ℂ := fun p =>
-    𝔼 h : K, realDifference f p.1 (p.2 + h) * modulatedIndicator H φ p.1 h
-  have he : derivativeSignal f H φ = (𝔼 p : K × K, W p * Q p).re := by
+    𝔼 h : K, zz318 f p.1 (p.2 + h) * zz255 H φ p.1 h
+  have he : zz295 f H φ = (𝔼 p : K × K, W p * Q p).re := by
     simpa only [← Finset.univ_product_univ, Finset.expect_product, W, Q]
-      using derivativeSignal_expansion f H φ
-  have hn : derivativeSignal f H φ ≤ ‖𝔼 p : K × K, W p * Q p‖ := by
+      using zz96 f H φ
+  have hn : zz295 f H φ ≤ ‖𝔼 p : K × K, W p * Q p‖ := by
     rw [he]
     exact Complex.re_le_norm _
   calc
-    derivativeSignal f H φ ^ 2 ≤ ‖𝔼 p : K × K, W p * Q p‖ ^ 2 :=
-      pow_le_pow_left₀ (derivativeSignal_nonneg f H φ) hn 2
+    zz295 f H φ ^ 2 ≤ ‖𝔼 p : K × K, W p * Q p‖ ^ 2 :=
+      pow_le_pow_left₀ (zz158 f H φ) hn 2
     _ ≤ 𝔼 p : K × K, ‖Q p‖ ^ 2 :=
-      complex_strip_weight W Q (fun p => realDifference_bounded f hf p.1 p.2)
+      zz226 W Q (fun p => zz183 f hf p.1 p.2)
     _ = 𝔼 u : K, 𝔼 s : K,
-        Complex.normSq (complexCrossCorrelation (realDifference f u)
-          (modulatedIndicator H φ u) (-s)) := by
+        Complex.normSq (zz157 (zz318 f u)
+          (zz255 H φ u) (-s)) := by
       simp only [← Finset.univ_product_univ, Finset.expect_product]
       apply Finset.expect_congr rfl
       intro u _
       apply Finset.expect_congr rfl
       intro s _
-      change ‖𝔼 h : K, realDifference f u (s + h) * modulatedIndicator H φ u h‖ ^ 2 = _
-      rw [realDifference_crossCorrelation, Complex.normSq_eq_norm_sq]
+      change ‖𝔼 h : K, zz318 f u (s + h) * zz255 H φ u h‖ ^ 2 = _
+      rw [zz29, Complex.normSq_eq_norm_sq]
     _ = _ := by
       apply Finset.expect_congr rfl
       intro u _
       exact Fintype.expect_equiv (Equiv.neg K) _ _ (fun s => rfl)
 
-theorem derivativeSignal_fourth_le_graphEnergy (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+theorem zz3 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (H : Finset K) (φ : K → AddChar K ℂ) :
-    derivativeSignal f H φ ^ 4 ≤ graphQuadEnergy H φ := by
+    zz295 f H φ ^ 4 ≤ zz307 H φ := by
   let Q : K → ℝ := fun u =>
-    𝔼 s : K, Complex.normSq (complexCrossCorrelation (realDifference f u)
-      (modulatedIndicator H φ u) s)
-  have hb : derivativeSignal f H φ ^ 2 ≤ 𝔼 u : K, Q u :=
-    derivativeSignal_energy_bound f hf H φ
+    𝔼 s : K, Complex.normSq (zz157 (zz318 f u)
+      (zz255 H φ u) s)
+  have hb : zz295 f H φ ^ 2 ≤ 𝔼 u : K, Q u :=
+    zz48 f hf H φ
   calc
-    derivativeSignal f H φ ^ 4 = (derivativeSignal f H φ ^ 2) ^ 2 := by ring
+    zz295 f H φ ^ 4 = (zz295 f H φ ^ 2) ^ 2 := by ring
     _ ≤ (𝔼 u : K, Q u) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) hb 2
-    _ ≤ 𝔼 u : K, Q u ^ 2 := real_expect_square Q
+    _ ≤ 𝔼 u : K, Q u ^ 2 := zz259 Q
     _ ≤ 𝔼 u : K,
-        ∑ χ : AddChar K ℂ, Complex.normSq (fourierCoeff (modulatedIndicator H φ u) χ) ^ 2 := by
+        ∑ χ : AddChar K ℂ, Complex.normSq (zz338 (zz255 H φ u) χ) ^ 2 := by
       apply Finset.expect_le_expect
       intro u _
-      exact crossCorrelation_fourth_bound (realDifference f u) (modulatedIndicator H φ u)
-        (fun x => realDifference_bounded f hf u x)
-    _ = graphQuadEnergy H φ := graph_spectral_identity H φ
+      exact zz47 (zz318 f u) (zz255 H φ u)
+        (fun x => zz183 f hf u x)
+    _ = zz307 H φ := zz156 H φ
 
-theorem derivativeSignal_graph_lower (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+theorem zz60 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (H : Finset K) (φ : K → AddChar K ℂ) (α : ℝ) (hα : 0 ≤ α)
-    (hs : α ≤ derivativeSignal f H φ) :
-    α ^ 4 ≤ graphQuadEnergy H φ :=
-  (pow_le_pow_left₀ hα hs 4).trans (derivativeSignal_fourth_le_graphEnergy f hf H φ)
+    (hs : α ≤ zz295 f H φ) :
+    α ^ 4 ≤ zz307 H φ :=
+  (pow_le_pow_left₀ hα hs 4).trans (zz3 f hf H φ)
 
 end OMA.AP4Counting
 end assembled_AP4_Signal
@@ -690,18 +690,18 @@ namespace OMA.AP4Counting
 
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 
-lemma expect_pair (f : X → Y → ℝ) :
+lemma zz345 (f : X → Y → ℝ) :
     (𝔼 p : X × Y, f p.1 p.2) = 𝔼 x : X, 𝔼 y : Y, f x y := by
   simpa only [Finset.univ_product_univ] using
     Finset.expect_product (Finset.univ : Finset X) (Finset.univ : Finset Y)
       (fun p : X × Y => f p.1 p.2)
 
-lemma mean_square (f : X → ℝ) :
+lemma zz346 (f : X → ℝ) :
     (𝔼 x : X, f x) ^ 2 = 𝔼 p : X × X, f p.1 * f p.2 := by
   calc
     (𝔼 x : X, f x) ^ 2 = 𝔼 x : X, 𝔼 y : X, f x * f y := by
       rw [pow_two, Fintype.expect_mul_expect]
-    _ = 𝔼 p : X × X, f p.1 * f p.2 := (expect_pair (fun x y => f x * f y)).symm
+    _ = 𝔼 p : X × X, f p.1 * f p.2 := (zz345 (fun x y => f x * f y)).symm
 
 end OMA.AP4Counting
 end assembled_AP4_Counting
@@ -714,12 +714,12 @@ namespace OMA.AP4Counting
 
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 
-noncomputable def cubeSquare (d : X → Y → Z → ℝ) : ℝ :=
+noncomputable def zz355 (d : X → Y → Z → ℝ) : ℝ :=
   𝔼 t : (X × X) × (Y × Y),
     (𝔼 z : Z, d t.1.1 t.2.1 z * d t.1.2 t.2.1 z *
       d t.1.1 t.2.2 z * d t.1.2 t.2.2 z) ^ 2
 
-lemma mul_bounded {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
+lemma zz347 {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
   rw [abs_mul]
   simpa using mul_le_mul ha hb (abs_nonneg b) (by norm_num : (0 : ℝ) ≤ 1)
 
@@ -748,8 +748,8 @@ variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 variable {K : Type*} [Field K] [Fintype K]
 
                                                                                    
-noncomputable def cubicEnergy (f : K → ℝ) : ℝ :=
-  cubeSquare (fun x y z => f (x + y + z))
+noncomputable def zz348 (f : K → ℝ) : ℝ :=
+  zz355 (fun x y z => f (x + y + z))
 
 end OMA.AP4Counting
 end assembled_AP4_Invariance
@@ -775,14 +775,14 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def standardCubic (f : K → ℝ) : ℝ :=
+noncomputable def zz329 (f : K → ℝ) : ℝ :=
   𝔼 p : K × K × K × K,
     f p.1 * f (p.1 + p.2.1) * f (p.1 + p.2.2.1) *
       f (p.1 + p.2.1 + p.2.2.1) * f (p.1 + p.2.2.2) *
       f (p.1 + p.2.1 + p.2.2.2) * f (p.1 + p.2.2.1 + p.2.2.2) *
       f (p.1 + p.2.1 + p.2.2.1 + p.2.2.2)
 
-lemma cubicEnergy_eq_standardCubic (f : K → ℝ) : cubicEnergy f = standardCubic f := by
+lemma zz61 (f : K → ℝ) : zz348 f = zz329 f := by
   let e : ((K × K) × (K × K)) × (K × K) ≃ (K × K) × (K × K × K × K) :=
     { toFun := fun p =>
         ((p.1.1.1, p.1.2.1),
@@ -809,11 +809,11 @@ lemma cubicEnergy_eq_standardCubic (f : K → ℝ) : cubicEnergy f = standardCub
             · dsimp
               ring
             · apply Prod.ext <;> dsimp <;> ring }
-  have hm : (𝔼 _p : K × K, standardCubic f) = standardCubic f := Fintype.expect_const _
+  have hm : (𝔼 _p : K × K, zz329 f) = zz329 f := Fintype.expect_const _
   rw [← hm]
-  unfold cubicEnergy cubeSquare standardCubic
-  simp_rw [mean_square]
-  rw [← expect_pair, ← expect_pair]
+  unfold zz348 zz355 zz329
+  simp_rw [zz346]
+  rw [← zz345, ← zz345]
   refine Fintype.expect_equiv e _ _ ?_
   rintro ⟨⟨⟨x, x'⟩, ⟨y, y'⟩⟩, ⟨z, z'⟩⟩
   dsimp [e]
@@ -850,23 +850,23 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def indicator (S : Finset K) (x : K) : ℝ := by
+noncomputable def zz363 (S : Finset K) (x : K) : ℝ := by
   classical
   exact if x ∈ S then 1 else 0
 
-noncomputable def density (S : Finset K) : ℝ := 𝔼 x : K, indicator S x
+noncomputable def zz365 (S : Finset K) : ℝ := 𝔼 x : K, zz363 S x
 
-lemma indicator_bounds (S : Finset K) (x : K) :
-    0 ≤ indicator S x ∧ indicator S x ≤ 1 := by
+lemma zz296 (S : Finset K) (x : K) :
+    0 ≤ zz363 S x ∧ zz363 S x ≤ 1 := by
   classical
-  by_cases hx : x ∈ S <;> simp [indicator, hx]
+  by_cases hx : x ∈ S <;> simp [zz363, hx]
 
-lemma density_bounds (S : Finset K) : 0 ≤ density S ∧ density S ≤ 1 := by
-  unfold density
+lemma zz319 (S : Finset K) : 0 ≤ zz365 S ∧ zz365 S ≤ 1 := by
+  unfold zz365
   constructor
-  · exact Finset.expect_nonneg (fun x _ => (indicator_bounds S x).1)
+  · exact Finset.expect_nonneg (fun x _ => (zz296 S x).1)
   · simpa only [Fintype.expect_const] using
-      Finset.expect_le_expect (s := Finset.univ) (fun x _ => (indicator_bounds S x).2)
+      Finset.expect_le_expect (s := Finset.univ) (fun x _ => (zz296 S x).2)
 
 end OMA.AP4Counting
 end assembled_AP4_Indicator
@@ -890,14 +890,14 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def derivative (f : K → ℝ) (h x : K) : ℝ := f x * f (x + h)
+noncomputable def zz356 (f : K → ℝ) (h x : K) : ℝ := f x * f (x + h)
 
-noncomputable def quadraticEnergy (f : K → ℝ) : ℝ :=
+noncomputable def zz308 (f : K → ℝ) : ℝ :=
   𝔼 p : K × K × K,
     f p.1 * f (p.1 + p.2.1) * f (p.1 + p.2.2) * f (p.1 + p.2.1 + p.2.2)
 
-lemma quadraticEnergy_eq_mean_square (f : K → ℝ) :
-    quadraticEnergy f = 𝔼 h : K, (𝔼 x : K, f x * f (x + h)) ^ 2 := by
+lemma zz40 (f : K → ℝ) :
+    zz308 f = 𝔼 h : K, (𝔼 x : K, f x * f (x + h)) ^ 2 := by
   let e : K × K × K ≃ K × (K × K) :=
     { toFun := fun p => (p.2.1, (p.1, p.1 + p.2.2))
       invFun := fun p => (p.2.1, p.1, p.2.2 - p.2.1)
@@ -917,38 +917,38 @@ lemma quadraticEnergy_eq_mean_square (f : K → ℝ) :
           · rfl
           · dsimp
             ring }
-  unfold quadraticEnergy
-  simp_rw [mean_square]
-  rw [← expect_pair]
+  unfold zz308
+  simp_rw [zz346]
+  rw [← zz345]
   refine Fintype.expect_equiv e _ _ ?_
   rintro ⟨x, a, b⟩
   dsimp [e]
   rw [show x + b + a = x + a + b by ring]
   ring
 
-lemma derivative_bounded (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (h : K) :
-    ∀ x, |derivative f h x| ≤ 1 := fun x => mul_bounded (hf x) (hf (x + h))
+lemma zz260 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (h : K) :
+    ∀ x, |zz356 f h x| ≤ 1 := fun x => zz347 (hf x) (hf (x + h))
 
-lemma quadraticEnergy_le_one (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) :
-    quadraticEnergy f ≤ 1 := by
-  unfold quadraticEnergy
+lemma zz184 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) :
+    zz308 f ≤ 1 := by
+  unfold zz308
   have hp (p : K × K × K) :
       f p.1 * f (p.1 + p.2.1) * f (p.1 + p.2.2) * f (p.1 + p.2.1 + p.2.2) ≤ 1 :=
     (le_abs_self _).trans
-      (mul_bounded (mul_bounded (mul_bounded (hf _) (hf _)) (hf _)) (hf _))
+      (zz347 (zz347 (zz347 (hf _) (hf _)) (hf _)) (hf _))
   simpa only [Fintype.expect_const] using
     Finset.expect_le_expect (s := Finset.univ) (fun p _ => hp p)
 
-lemma cubicEnergy_eq_derivative (f : K → ℝ) :
-    cubicEnergy f = 𝔼 h : K, quadraticEnergy (derivative f h) := by
+lemma zz115 (f : K → ℝ) :
+    zz348 f = 𝔼 h : K, zz308 (zz356 f h) := by
   let e : K × K × K × K ≃ K × (K × K × K) :=
     { toFun := fun p => (p.2.2.2, (p.1, p.2.1, p.2.2.1))
       invFun := fun p => (p.2.1, p.2.2.1, p.2.2.2, p.1)
       left_inv := by rintro ⟨x, a, b, h⟩; rfl
       right_inv := by rintro ⟨h, ⟨x, a, b⟩⟩; rfl }
-  rw [cubicEnergy_eq_standardCubic]
-  unfold standardCubic quadraticEnergy derivative
-  rw [← expect_pair]
+  rw [zz61]
+  unfold zz329 zz308 zz356
+  rw [← zz345]
   refine Fintype.expect_equiv e _ _ ?_
   rintro ⟨x, a, b, h⟩
   dsimp [e]
@@ -965,21 +965,21 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma density_eq_card (S : Finset K) : density S = (S.card : ℝ) / (Fintype.card K : ℝ) := by
+lemma zz309 (S : Finset K) : zz365 S = (S.card : ℝ) / (Fintype.card K : ℝ) := by
   classical
-  have hsum : (∑ x : K, indicator S x) = (S.card : ℝ) := by
+  have hsum : (∑ x : K, zz363 S x) = (S.card : ℝ) := by
     calc
-      (∑ x : K, indicator S x) = ∑ x ∈ S, indicator S x := by
+      (∑ x : K, zz363 S x) = ∑ x ∈ S, zz363 S x := by
         symm
         apply Finset.sum_subset (Finset.subset_univ S)
         intro x _ hx
-        simp [indicator, hx]
+        simp [zz363, hx]
       _ = ∑ _x ∈ S, (1 : ℝ) := by
         apply Finset.sum_congr rfl
         intro x hx
-        simp [indicator, hx]
+        simp [zz363, hx]
       _ = (S.card : ℝ) := by simp
-  rw [density, Fintype.expect_eq_sum_div_card, hsum]
+  rw [zz365, Fintype.expect_eq_sum_div_card, hsum]
 
 end OMA.AP4Counting
 end assembled_AP4_Density
@@ -992,34 +992,34 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def largeDerivativeSet (f : K → ℝ) (α : ℝ) : Finset K := by
+noncomputable def zz261 (f : K → ℝ) (α : ℝ) : Finset K := by
   classical
-  exact Finset.univ.filter (fun h => α / 2 ≤ quadraticEnergy (derivative f h))
+  exact Finset.univ.filter (fun h => α / 2 ≤ zz308 (zz356 f h))
 
-lemma mem_largeDerivativeSet (f : K → ℝ) (α : ℝ) (h : K) :
-    h ∈ largeDerivativeSet f α ↔ α / 2 ≤ quadraticEnergy (derivative f h) := by
+lemma zz185 (f : K → ℝ) (α : ℝ) (h : K) :
+    h ∈ zz261 f α ↔ α / 2 ≤ zz308 (zz356 f h) := by
   classical
-  simp [largeDerivativeSet]
+  simp [zz261]
 
-theorem many_large_derivatives (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ cubicEnergy f) :
-    α / 2 ≤ density (largeDerivativeSet f α) := by
+theorem zz186 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ zz348 f) :
+    α / 2 ≤ zz365 (zz261 f α) := by
   classical
-  have hp (h : K) : quadraticEnergy (derivative f h) ≤
-      α / 2 + indicator (largeDerivativeSet f α) h := by
-    by_cases hh : α / 2 ≤ quadraticEnergy (derivative f h)
-    · have hm := (mem_largeDerivativeSet f α h).2 hh
-      simp only [indicator, if_pos hm]
-      have hb := quadraticEnergy_le_one (derivative f h) (derivative_bounded f hf h)
+  have hp (h : K) : zz308 (zz356 f h) ≤
+      α / 2 + zz363 (zz261 f α) h := by
+    by_cases hh : α / 2 ≤ zz308 (zz356 f h)
+    · have hm := (zz185 f α h).2 hh
+      simp only [zz363, if_pos hm]
+      have hb := zz184 (zz356 f h) (zz260 f hf h)
       linarith
-    · have hm : h ∉ largeDerivativeSet f α := by
-        simpa only [mem_largeDerivativeSet] using hh
-      simp only [indicator, if_neg hm, add_zero]
+    · have hm : h ∉ zz261 f α := by
+        simpa only [zz185] using hh
+      simp only [zz363, if_neg hm, add_zero]
       exact (lt_of_not_ge hh).le
   have hav := Finset.expect_le_expect (s := Finset.univ) (fun h _ => hp h)
   rw [Finset.expect_add_distrib, Fintype.expect_const,
-    ← cubicEnergy_eq_derivative] at hav
-  change cubicEnergy f ≤ α / 2 + density (largeDerivativeSet f α) at hav
+    ← zz115] at hav
+  change zz348 f ≤ α / 2 + zz365 (zz261 f α) at hav
   linarith
 
 end OMA.AP4Counting
@@ -1033,35 +1033,35 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-theorem exists_large_fourierCoeff (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) (α : ℝ)
-    (hE : α ≤ 𝔼 h : G, Complex.normSq (complexCorrelation f h)) :
-    ∃ χ : AddChar G ℂ, α ≤ Complex.normSq (fourierCoeff f χ) := by
+theorem zz116 (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) (α : ℝ)
+    (hE : α ≤ 𝔼 h : G, Complex.normSq (zz258 f h)) :
+    ∃ χ : AddChar G ℂ, α ≤ Complex.normSq (zz338 f χ) := by
   classical
   obtain ⟨χ, _, hmax⟩ := Finset.exists_max_image Finset.univ
-    (fun ψ : AddChar G ℂ => Complex.normSq (fourierCoeff f ψ)) Finset.univ_nonempty
-  have hmass := fourier_mass_le_one f hf
-  have hb : (∑ ψ : AddChar G ℂ, Complex.normSq (fourierCoeff f ψ) ^ 2) ≤
-      Complex.normSq (fourierCoeff f χ) := by
+    (fun ψ : AddChar G ℂ => Complex.normSq (zz338 f ψ)) Finset.univ_nonempty
+  have hmass := zz240 f hf
+  have hb : (∑ ψ : AddChar G ℂ, Complex.normSq (zz338 f ψ) ^ 2) ≤
+      Complex.normSq (zz338 f χ) := by
     calc
       _ ≤ ∑ ψ : AddChar G ℂ,
-          Complex.normSq (fourierCoeff f χ) * Complex.normSq (fourierCoeff f ψ) := by
+          Complex.normSq (zz338 f χ) * Complex.normSq (zz338 f ψ) := by
         apply Finset.sum_le_sum
         intro ψ hψ
         rw [pow_two]
         exact mul_le_mul_of_nonneg_right (hmax ψ hψ) (Complex.normSq_nonneg _)
-      _ = Complex.normSq (fourierCoeff f χ) *
-          (∑ ψ : AddChar G ℂ, Complex.normSq (fourierCoeff f ψ)) :=
+      _ = Complex.normSq (zz338 f χ) *
+          (∑ ψ : AddChar G ℂ, Complex.normSq (zz338 f ψ)) :=
         (Finset.mul_sum _ _ _).symm
-      _ ≤ Complex.normSq (fourierCoeff f χ) * 1 :=
+      _ ≤ Complex.normSq (zz338 f χ) * 1 :=
         mul_le_mul_of_nonneg_left hmass (Complex.normSq_nonneg _)
       _ = _ := mul_one _
-  rw [correlation_fourth_moment] at hE
+  rw [zz114] at hE
   exact ⟨χ, hE.trans hb⟩
 
-lemma complexCorrelation_ofReal (f : G → ℝ) (h : G) :
-    complexCorrelation (fun x => (f x : ℂ)) h =
+lemma zz117 (f : G → ℝ) (h : G) :
+    zz258 (fun x => (f x : ℂ)) h =
       ((𝔼 x : G, f x * f (x + h)) : ℝ) := by
-  unfold complexCorrelation
+  unfold zz258
   rw [Complex.ofReal_expect]
   apply Finset.expect_congr rfl
   intro x _
@@ -1069,37 +1069,37 @@ lemma complexCorrelation_ofReal (f : G → ℝ) (h : G) :
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma quadraticEnergy_eq_fourier (f : K → ℝ) :
-    quadraticEnergy f =
-      ∑ χ : AddChar K ℂ, Complex.normSq (fourierCoeff (fun x => (f x : ℂ)) χ) ^ 2 := by
+lemma zz97 (f : K → ℝ) :
+    zz308 f =
+      ∑ χ : AddChar K ℂ, Complex.normSq (zz338 (fun x => (f x : ℂ)) χ) ^ 2 := by
   calc
-    quadraticEnergy f = 𝔼 h : K, (𝔼 x : K, f x * f (x + h)) ^ 2 :=
-      quadraticEnergy_eq_mean_square f
-    _ = 𝔼 h : K, Complex.normSq (complexCorrelation (fun x => (f x : ℂ)) h) := by
+    zz308 f = 𝔼 h : K, (𝔼 x : K, f x * f (x + h)) ^ 2 :=
+      zz40 f
+    _ = 𝔼 h : K, Complex.normSq (zz258 (fun x => (f x : ℂ)) h) := by
       apply Finset.expect_congr rfl
       intro h _
-      rw [complexCorrelation_ofReal, Complex.normSq_ofReal, pow_two]
-    _ = _ := correlation_fourth_moment _
+      rw [zz117, Complex.normSq_ofReal, pow_two]
+    _ = _ := zz114 _
 
-theorem quadratic_inverse (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (α : ℝ)
-    (hE : α ≤ quadraticEnergy f) :
-    ∃ χ : AddChar K ℂ, α ≤ Complex.normSq (fourierCoeff (fun x => (f x : ℂ)) χ) := by
+theorem zz275 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1) (α : ℝ)
+    (hE : α ≤ zz308 f) :
+    ∃ χ : AddChar K ℂ, α ≤ Complex.normSq (zz338 (fun x => (f x : ℂ)) χ) := by
   have hc : ∀ x : K, ‖(f x : ℂ)‖ ≤ 1 := by
     intro x
     simpa only [Complex.norm_real, Real.norm_eq_abs] using hf x
-  apply exists_large_fourierCoeff _ hc α
-  rw [correlation_fourth_moment, ← quadraticEnergy_eq_fourier]
+  apply zz116 _ hc α
+  rw [zz114, ← zz97]
   exact hE
 
-theorem many_derivative_fourier (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ cubicEnergy f) :
-    ∃ H : Finset K, α / 2 ≤ density H ∧
+theorem zz159 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ zz348 f) :
+    ∃ H : Finset K, α / 2 ≤ zz365 H ∧
       ∀ h ∈ H, ∃ χ : AddChar K ℂ,
-        α / 2 ≤ Complex.normSq (fourierCoeff (fun x => (derivative f h x : ℂ)) χ) := by
-  refine ⟨largeDerivativeSet f α, many_large_derivatives f hf α hα hE, ?_⟩
+        α / 2 ≤ Complex.normSq (zz338 (fun x => (zz356 f h x : ℂ)) χ) := by
+  refine ⟨zz261 f α, zz186 f hf α hα hE, ?_⟩
   intro h hh
-  exact quadratic_inverse (derivative f h) (derivative_bounded f hf h) (α / 2)
-    ((mem_largeDerivativeSet f α h).1 hh)
+  exact zz275 (zz356 f h) (zz260 f hf h) (α / 2)
+    ((zz185 f α h).1 hh)
 
 end OMA.AP4Counting
 end assembled_AP4_SpectralInverse
@@ -1112,40 +1112,40 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-theorem cubicEnergy_frequency_graph (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ cubicEnergy f) :
-    ∃ (H : Finset K) (φ : K → AddChar K ℂ), α / 2 ≤ density H ∧
+theorem zz74 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (α : ℝ) (hα : 0 ≤ α) (hE : α ≤ zz348 f) :
+    ∃ (H : Finset K) (φ : K → AddChar K ℂ), α / 2 ≤ zz365 H ∧
       (∀ h ∈ H, α / 2 ≤ Complex.normSq
-        (fourierCoeff (fun x => (derivative f h x : ℂ)) (φ h))) ∧
-      (α / 2) ^ 8 ≤ graphQuadEnergy H φ := by
+        (zz338 (fun x => (zz356 f h x : ℂ)) (φ h))) ∧
+      (α / 2) ^ 8 ≤ zz307 H φ := by
   classical
-  obtain ⟨H, hH, hc⟩ := many_derivative_fourier f hf α hα hE
+  obtain ⟨H, hH, hc⟩ := zz159 f hf α hα hE
   have hex (h : K) : ∃ χ : AddChar K ℂ,
       h ∈ H → α / 2 ≤ Complex.normSq
-        (fourierCoeff (fun x => (derivative f h x : ℂ)) χ) := by
+        (zz338 (fun x => (zz356 f h x : ℂ)) χ) := by
     by_cases hh : h ∈ H
     · obtain ⟨χ, hχ⟩ := hc h hh
       exact ⟨χ, fun _ => hχ⟩
     · exact ⟨0, fun hmem => False.elim (hh hmem)⟩
   choose φ hφ using hex
-  have hs : (α / 2) * density H ≤ derivativeSignal f H φ := by
-    unfold density derivativeSignal
+  have hs : (α / 2) * zz365 H ≤ zz295 f H φ := by
+    unfold zz365 zz295
     rw [Finset.mul_expect]
     apply Finset.expect_le_expect
     intro h _
     by_cases hh : h ∈ H
-    · simpa only [indicator, if_pos hh, mul_one, derivative] using hφ h hh
-    · simp [indicator, hh]
-  have hsquare : (α / 2) ^ 2 ≤ derivativeSignal f H φ := by
+    · simpa only [zz363, if_pos hh, mul_one, zz356] using hφ h hh
+    · simp [zz363, hh]
+  have hsquare : (α / 2) ^ 2 ≤ zz295 f H φ := by
     calc
       (α / 2) ^ 2 = (α / 2) * (α / 2) := pow_two _
-      _ ≤ (α / 2) * density H := mul_le_mul_of_nonneg_left hH (by positivity)
-      _ ≤ derivativeSignal f H φ := hs
-  have hg : (α / 2) ^ 8 ≤ graphQuadEnergy H φ := by
+      _ ≤ (α / 2) * zz365 H := mul_le_mul_of_nonneg_left hH (by positivity)
+      _ ≤ zz295 f H φ := hs
+  have hg : (α / 2) ^ 8 ≤ zz307 H φ := by
     calc
       (α / 2) ^ 8 = ((α / 2) ^ 2) ^ 4 := by ring
-      _ ≤ graphQuadEnergy H φ :=
-        derivativeSignal_graph_lower f hf H φ ((α / 2) ^ 2) (sq_nonneg _) hsquare
+      _ ≤ zz307 H φ :=
+        zz60 f hf H φ ((α / 2) ^ 2) (sq_nonneg _) hsquare
   exact ⟨H, φ, hH, hφ, hg⟩
 
 end OMA.AP4Counting
@@ -1160,37 +1160,37 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def frequencyGraph (H : Finset G) (φ : G → AddChar G ℂ) :
+noncomputable def zz320 (H : Finset G) (φ : G → AddChar G ℂ) :
     Finset (G × AddChar G ℂ) := by
   classical
   exact H.image (fun x => (x, φ x))
 
-lemma frequencyGraph_card (H : Finset G) (φ : G → AddChar G ℂ) :
-    (frequencyGraph H φ).card = H.card := by
+lemma zz243 (H : Finset G) (φ : G → AddChar G ℂ) :
+    (zz320 H φ).card = H.card := by
   classical
   exact Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h)
 
-noncomputable def graphQuadruples (H : Finset G) (φ : G → AddChar G ℂ) :
+noncomputable def zz310 (H : Finset G) (φ : G → AddChar G ℂ) :
     Finset (G × G × G) := by
   classical
   exact Finset.univ.filter (fun p =>
     p.2.1 ∈ H ∧ p.2.1 + p.1 ∈ H ∧ p.2.2 ∈ H ∧ p.2.2 + p.1 ∈ H ∧
       φ (p.2.1 + p.1) - φ p.2.1 = φ (p.2.2 + p.1) - φ p.2.2)
 
-lemma graphQuadEnergy_eq_count (H : Finset G) (φ : G → AddChar G ℂ) :
-    graphQuadEnergy H φ =
-      ((graphQuadruples H φ).card : ℝ) / (Fintype.card G : ℝ) ^ 3 := by
+lemma zz135 (H : Finset G) (φ : G → AddChar G ℂ) :
+    zz307 H φ =
+      ((zz310 H φ).card : ℝ) / (Fintype.card G : ℝ) ^ 3 := by
   classical
-  unfold graphQuadEnergy graphQuadruples
+  unfold zz307 zz310
   rw [Fintype.expect_eq_sum_div_card, Finset.sum_boole]
   congr 1
   simp only [Fintype.card_prod, Nat.cast_mul]
   ring
 
-lemma graphQuadruples_card_eq_addEnergy
+lemma zz15
     (H : Finset G) (φ : G → AddChar G ℂ) :
-    (graphQuadruples H φ).card =
-      Finset.addEnergy (frequencyGraph H φ) (frequencyGraph H φ) := by
+    (zz310 H φ).card =
+      Finset.addEnergy (zz320 H φ) (zz320 H φ) := by
   classical
   unfold Finset.addEnergy
   refine Finset.card_bij
@@ -1198,7 +1198,7 @@ lemma graphQuadruples_card_eq_addEnergy
       (((p.2.1, φ p.2.1), (p.2.2, φ p.2.2)),
         ((p.2.2 + p.1, φ (p.2.2 + p.1)), (p.2.1 + p.1, φ (p.2.1 + p.1))))) ?_ ?_ ?_
   · rintro ⟨a, b, d⟩ hp
-    simp only [graphQuadruples, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    simp only [zz310, Finset.mem_filter, Finset.mem_univ, true_and] at hp
     obtain ⟨hb, hba, hd, hda, hφ⟩ := hp
     apply Finset.mem_filter.mpr
     constructor
@@ -1252,12 +1252,12 @@ lemma graphQuadruples_card_eq_addEnergy
     · change (((b, φ b), (d, φ d)), ((d + a, φ (d + a)), (b + a, φ (b + a)))) = _
       rw [hba, hda]
 
-theorem graphQuadEnergy_eq_addEnergy
+theorem zz62
     (H : Finset G) (φ : G → AddChar G ℂ) :
-    graphQuadEnergy H φ =
-      (Finset.addEnergy (frequencyGraph H φ) (frequencyGraph H φ) : ℝ) /
+    zz307 H φ =
+      (Finset.addEnergy (zz320 H φ) (zz320 H φ) : ℝ) /
         (Fintype.card G : ℝ) ^ 3 := by
-  rw [graphQuadEnergy_eq_count, graphQuadruples_card_eq_addEnergy]
+  rw [zz135, zz15]
 
 end OMA.AP4Counting
 end assembled_AP4_GraphCount
@@ -1270,13 +1270,13 @@ namespace OMA.AP4Counting
 
 variable {I : Type*} [Fintype I] [Nonempty I]
 
-lemma neighborhood_score_selection (s b : I → ℝ) (d : ℝ) (hd : 0 ≤ d)
+lemma zz63 (s b : I → ℝ) (d : ℝ) (hd : 0 ≤ d)
     (hs : ∀ i, 0 ≤ s i) (hb : ∀ i, 0 ≤ b i)
     (hav : d ≤ 𝔼 i : I, s i) (hbad : (𝔼 i : I, b i) ≤ d ^ 2 / 16) :
     ∃ i : I, d / 2 ≤ s i ∧ 8 * b i ≤ s i ^ 2 ∧
       d ^ 2 / 2 ≤ s i ^ 2 - 8 * b i := by
   have hmean : d ^ 2 ≤ 𝔼 i : I, s i ^ 2 :=
-    (pow_le_pow_left₀ hd hav 2).trans (real_expect_square s)
+    (pow_le_pow_left₀ hd hav 2).trans (zz259 s)
   have hscore : d ^ 2 / 2 ≤ 𝔼 i : I, (s i ^ 2 - 8 * b i) := by
     rw [Finset.expect_sub_distrib, ← Finset.mul_expect]
     linarith
@@ -1301,32 +1301,32 @@ namespace OMA.AP4Counting
 
 variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
 
-noncomputable def rowDensity (R : I → J → Prop) (i : I) : ℝ := by
+noncomputable def zz357 (R : I → J → Prop) (i : I) : ℝ := by
   classical
   exact 𝔼 j : J, if R i j then 1 else 0
 
-noncomputable def relationDensity (R : I → J → Prop) : ℝ := 𝔼 i : I, rowDensity R i
+noncomputable def zz311 (R : I → J → Prop) : ℝ := 𝔼 i : I, zz357 R i
 
-noncomputable def commonDensity (R : I → J → Prop) (j k : J) : ℝ := by
+noncomputable def zz330 (R : I → J → Prop) (j k : J) : ℝ := by
   classical
   exact 𝔼 i : I, if R i j ∧ R i k then 1 else 0
 
-noncomputable def badPairDensity (R : I → J → Prop) (t : ℝ) (i : I) : ℝ := by
+noncomputable def zz321 (R : I → J → Prop) (t : ℝ) (i : I) : ℝ := by
   classical
   exact 𝔼 j : J, 𝔼 k : J,
-    if R i j ∧ R i k ∧ commonDensity R j k < t then 1 else 0
+    if R i j ∧ R i k ∧ zz330 R j k < t then 1 else 0
 
-lemma rowDensity_nonneg (R : I → J → Prop) (i : I) : 0 ≤ rowDensity R i := by
+lemma zz276 (R : I → J → Prop) (i : I) : 0 ≤ zz357 R i := by
   classical
   apply Finset.expect_nonneg
   intro j _
   split_ifs <;> norm_num
 
-lemma relationDensity_nonneg (R : I → J → Prop) : 0 ≤ relationDensity R := by
-  exact Finset.expect_nonneg (fun i _ => rowDensity_nonneg R i)
+lemma zz187 (R : I → J → Prop) : 0 ≤ zz311 R := by
+  exact Finset.expect_nonneg (fun i _ => zz276 R i)
 
-lemma badPairDensity_nonneg (R : I → J → Prop) (t : ℝ) (i : I) :
-    0 ≤ badPairDensity R t i := by
+lemma zz209 (R : I → J → Prop) (t : ℝ) (i : I) :
+    0 ≤ zz321 R t i := by
   classical
   apply Finset.expect_nonneg
   intro j _
@@ -1334,15 +1334,15 @@ lemma badPairDensity_nonneg (R : I → J → Prop) (t : ℝ) (i : I) :
   intro k _
   split_ifs <;> norm_num
 
-lemma mean_badPairDensity_le (R : I → J → Prop) (t : ℝ) (ht : 0 ≤ t) :
-    (𝔼 i : I, badPairDensity R t i) ≤ t := by
+lemma zz188 (R : I → J → Prop) (t : ℝ) (ht : 0 ≤ t) :
+    (𝔼 i : I, zz321 R t i) ≤ t := by
   classical
-  unfold badPairDensity
+  unfold zz321
   have hchange :
       (𝔼 i : I, 𝔼 j : J, 𝔼 k : J,
-        if R i j ∧ R i k ∧ commonDensity R j k < t then (1 : ℝ) else 0) =
+        if R i j ∧ R i k ∧ zz330 R j k < t then (1 : ℝ) else 0) =
       𝔼 j : J, 𝔼 k : J, 𝔼 i : I,
-        if R i j ∧ R i k ∧ commonDensity R j k < t then (1 : ℝ) else 0 := by
+        if R i j ∧ R i k ∧ zz330 R j k < t then (1 : ℝ) else 0 := by
     rw [Finset.expect_comm]
     apply Finset.expect_congr rfl
     intro j _
@@ -1354,9 +1354,9 @@ lemma mean_badPairDensity_le (R : I → J → Prop) (t : ℝ) (ht : 0 ≤ t) :
       intro j _
       apply Finset.expect_le_expect
       intro k _
-      by_cases hc : commonDensity R j k < t
+      by_cases hc : zz330 R j k < t
       · calc
-          _ = commonDensity R j k := by
+          _ = zz330 R j k := by
             simp only [hc, and_true, if_true]
             rfl
           _ ≤ t := hc.le
@@ -1364,15 +1364,15 @@ lemma mean_badPairDensity_le (R : I → J → Prop) (t : ℝ) (ht : 0 ≤ t) :
     _ = t := by simp
 
                                                                                 
-theorem exists_good_neighborhood (R : I → J → Prop) :
-    ∃ i : I, relationDensity R / 2 ≤ rowDensity R i ∧
-      8 * badPairDensity R (relationDensity R ^ 2 / 16) i ≤ rowDensity R i ^ 2 := by
+theorem zz136 (R : I → J → Prop) :
+    ∃ i : I, zz311 R / 2 ≤ zz357 R i ∧
+      8 * zz321 R (zz311 R ^ 2 / 16) i ≤ zz357 R i ^ 2 := by
   obtain ⟨i, hlarge, hbad, _hscore⟩ :=
-    neighborhood_score_selection (rowDensity R)
-      (badPairDensity R (relationDensity R ^ 2 / 16)) (relationDensity R)
-      (relationDensity_nonneg R) (rowDensity_nonneg R)
-      (badPairDensity_nonneg R _) le_rfl
-      (mean_badPairDensity_le R _ (div_nonneg (sq_nonneg _) (by norm_num)))
+    zz63 (zz357 R)
+      (zz321 R (zz311 R ^ 2 / 16)) (zz311 R)
+      (zz187 R) (zz276 R)
+      (zz209 R _) le_rfl
+      (zz188 R _ (div_nonneg (sq_nonneg _) (by norm_num)))
   exact ⟨i, hlarge, hbad⟩
 
 end OMA.AP4Counting
@@ -1386,40 +1386,40 @@ namespace OMA.AP4Counting
 
 variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
 
-noncomputable def neighborSet (R : I → J → Prop) (i : I) : Finset J := by
+noncomputable def zz349 (R : I → J → Prop) (i : I) : Finset J := by
   classical
   exact Finset.univ.filter (R i)
 
-noncomputable def commonNeighborSet (R : I → J → Prop) (j k : J) : Finset I := by
+noncomputable def zz277 (R : I → J → Prop) (j k : J) : Finset I := by
   classical
   exact Finset.univ.filter (fun i => R i j ∧ R i k)
 
-noncomputable def badPairSet (R : I → J → Prop) (t : ℝ) (i : I) : Finset (J × J) := by
+noncomputable def zz358 (R : I → J → Prop) (t : ℝ) (i : I) : Finset (J × J) := by
   classical
-  exact Finset.univ.filter (fun p => R i p.1 ∧ R i p.2 ∧ commonDensity R p.1 p.2 < t)
+  exact Finset.univ.filter (fun p => R i p.1 ∧ R i p.2 ∧ zz330 R p.1 p.2 < t)
 
-lemma rowDensity_eq_card (R : I → J → Prop) (i : I) :
-    rowDensity R i = ((neighborSet R i).card : ℝ) / (Fintype.card J : ℝ) := by
+lemma zz262 (R : I → J → Prop) (i : I) :
+    zz357 R i = ((zz349 R i).card : ℝ) / (Fintype.card J : ℝ) := by
   classical
-  unfold rowDensity neighborSet
+  unfold zz357 zz349
   rw [Fintype.expect_eq_sum_div_card, Finset.sum_boole]
 
-lemma commonDensity_eq_card (R : I → J → Prop) (j k : J) :
-    commonDensity R j k = ((commonNeighborSet R j k).card : ℝ) / (Fintype.card I : ℝ) := by
+lemma zz210 (R : I → J → Prop) (j k : J) :
+    zz330 R j k = ((zz277 R j k).card : ℝ) / (Fintype.card I : ℝ) := by
   classical
-  unfold commonDensity commonNeighborSet
+  unfold zz330 zz277
   rw [Fintype.expect_eq_sum_div_card, Finset.sum_boole]
 
-lemma badPairDensity_eq_card (R : I → J → Prop) (t : ℝ) (i : I) :
-    badPairDensity R t i = ((badPairSet R t i).card : ℝ) / (Fintype.card J : ℝ) ^ 2 := by
+lemma zz189 (R : I → J → Prop) (t : ℝ) (i : I) :
+    zz321 R t i = ((zz358 R t i).card : ℝ) / (Fintype.card J : ℝ) ^ 2 := by
   classical
-  unfold badPairDensity badPairSet
-  have hp := real_expect_pair (fun j k : J =>
-    if R i j ∧ R i k ∧ commonDensity R j k < t then (1 : ℝ) else 0)
+  unfold zz321 zz358
+  have hp := zz294 (fun j k : J =>
+    if R i j ∧ R i k ∧ zz330 R j k < t then (1 : ℝ) else 0)
   rw [← hp, Fintype.expect_eq_sum_div_card, Finset.sum_boole]
   simp only [Fintype.card_prod, Nat.cast_mul, pow_two]
 
-lemma pair_count_eq_sum (B : Finset J) (Bad : J → J → Prop) [DecidableRel Bad] :
+lemma zz278 (B : Finset J) (Bad : J → J → Prop) [DecidableRel Bad] :
     ((B ×ˢ B).filter (fun p => Bad p.1 p.2)).card =
       ∑ u ∈ B, (B.filter (Bad u)).card := by
   classical
@@ -1437,18 +1437,18 @@ namespace OMA.AP4Counting
 variable {I : Type*} [Fintype I]
 
                                                               
-noncomputable def popularFibers (r : I → ℝ) (n ε : ℝ) : Finset I := by
+noncomputable def zz331 (r : I → ℝ) (n ε : ℝ) : Finset I := by
   classical
   exact Finset.univ.filter (fun i => ε * n / 2 ≤ r i)
 
-lemma popularFibers_mass (r : I → ℝ) (n ε : ℝ) (hn : 0 < n) (hε : 0 ≤ ε)
+lemma zz263 (r : I → ℝ) (n ε : ℝ) (hn : 0 < n) (hε : 0 ≤ ε)
     (hr : ∀ i, 0 ≤ r i) (hupper : ∀ i, r i ≤ n)
     (htotal : (∑ i : I, r i) = n ^ 2)
     (henergy : ε * n ^ 3 ≤ ∑ i : I, r i ^ 2) :
-    ε * n ^ 2 / 2 ≤ ∑ i ∈ popularFibers r n ε, r i := by
+    ε * n ^ 2 / 2 ≤ ∑ i ∈ zz331 r n ε, r i := by
   classical
   have hbound : (∑ i : I, r i ^ 2) ≤
-      n * (∑ i ∈ popularFibers r n ε, r i) + ε * n / 2 * (∑ i : I, r i) := by
+      n * (∑ i ∈ zz331 r n ε, r i) + ε * n / 2 * (∑ i : I, r i) := by
     calc
       _ ≤ ∑ i : I, ((if ε * n / 2 ≤ r i then n * r i else 0) +
           ε * n / 2 * r i) := by
@@ -1462,32 +1462,32 @@ lemma popularFibers_mass (r : I → ℝ) (n ε : ℝ) (hn : 0 < n) (hε : 0 ≤ 
         · have hprod := mul_le_mul_of_nonneg_right (le_of_not_ge hi) (hr i)
           nlinarith
       _ = _ := by
-        simp only [popularFibers, Finset.sum_filter, Finset.sum_add_distrib,
+        simp only [zz331, Finset.sum_filter, Finset.sum_add_distrib,
           Finset.mul_sum, mul_ite, mul_zero]
   rw [htotal] at hbound
   have hcancel : n * (ε * n ^ 2 / 2) ≤
-      n * (∑ i ∈ popularFibers r n ε, r i) := by
+      n * (∑ i ∈ zz331 r n ε, r i) := by
     nlinarith [henergy]
   exact (mul_le_mul_iff_right₀ hn).mp hcancel
 
-lemma popularFibers_card (r : I → ℝ) (n ε : ℝ) (hn : 0 < n) (hε : 0 < ε)
+lemma zz264 (r : I → ℝ) (n ε : ℝ) (hn : 0 < n) (hε : 0 < ε)
     (hr : ∀ i, 0 ≤ r i) (htotal : (∑ i : I, r i) = n ^ 2) :
-    (popularFibers r n ε).card ≤ 2 * n / ε := by
+    (zz331 r n ε).card ≤ 2 * n / ε := by
   classical
-  have hlow : ((popularFibers r n ε).card : ℝ) * (ε * n / 2) ≤
-      ∑ i ∈ popularFibers r n ε, r i := by
+  have hlow : ((zz331 r n ε).card : ℝ) * (ε * n / 2) ≤
+      ∑ i ∈ zz331 r n ε, r i := by
     calc
-      _ = ∑ i ∈ popularFibers r n ε, ε * n / 2 := by simp
+      _ = ∑ i ∈ zz331 r n ε, ε * n / 2 := by simp
       _ ≤ _ := by
         apply Finset.sum_le_sum
         intro i hi
         exact (Finset.mem_filter.mp hi).2
-  have hmass : (∑ i ∈ popularFibers r n ε, r i) ≤ n ^ 2 := by
+  have hmass : (∑ i ∈ zz331 r n ε, r i) ≤ n ^ 2 := by
     rw [← htotal]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
       (fun i _ _ => hr i)
   apply (le_div_iff₀ hε).mpr
-  have hcancel : n * (((popularFibers r n ε).card : ℝ) * ε) ≤ n * (2 * n) := by
+  have hcancel : n * (((zz331 r n ε).card : ℝ) * ε) ≤ n * (2 * n) := by
     nlinarith
   exact (mul_le_mul_iff_right₀ hn).mp hcancel
 
@@ -1502,21 +1502,21 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
-noncomputable def sumRepCount (A : Finset G) (z : G) : ℕ := by
+noncomputable def zz350 (A : Finset G) (z : G) : ℕ := by
   classical
   exact ((A ×ˢ A).filter (fun p => p.1 + p.2 = z)).card
 
-lemma sumRepCount_total (A : Finset G) :
-    (∑ z : G, sumRepCount A z) = A.card ^ 2 := by
+lemma zz279 (A : Finset G) :
+    (∑ z : G, zz350 A z) = A.card ^ 2 := by
   classical
-  simpa only [sumRepCount, Finset.mem_univ, Finset.filter_true, Finset.card_product,
+  simpa only [zz350, Finset.mem_univ, Finset.filter_true, Finset.card_product,
     pow_two] using
     Finset.sum_card_fiberwise_eq_card_filter (A ×ˢ A) Finset.univ
       (fun p : G × G => p.1 + p.2)
 
-lemma sumRepCount_le (A : Finset G) (z : G) : sumRepCount A z ≤ A.card := by
+lemma zz322 (A : Finset G) (z : G) : zz350 A z ≤ A.card := by
   classical
-  unfold sumRepCount
+  unfold zz350
   apply Finset.card_le_card_of_injOn Prod.fst
   · intro p hp
     exact (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1
@@ -1527,13 +1527,13 @@ lemma sumRepCount_le (A : Finset G) (z : G) : sumRepCount A z ≤ A.card := by
     rw [he] at hpz
     exact add_left_cancel (hpz.trans hqz.symm)
 
-lemma addEnergy_sumRepCount (A : Finset G) :
-    Finset.addEnergy A A = ∑ z : G, sumRepCount A z ^ 2 := by
+lemma zz211 (A : Finset G) :
+    Finset.addEnergy A A = ∑ z : G, zz350 A z ^ 2 := by
   classical
-  simpa only [sumRepCount] using Finset.addEnergy_eq_sum_sq A A
+  simpa only [zz350] using Finset.addEnergy_eq_sum_sq A A
 
                                                                    
-theorem exists_popular_sums (A : Finset G) (ε : ℝ) (hε : 0 < ε)
+theorem zz244 (A : Finset G) (ε : ℝ) (hε : 0 < ε)
     (henergy : ε * (A.card : ℝ) ^ 3 ≤ (Finset.addEnergy A A : ℝ)) :
     ∃ D : Finset G, (D.card : ℝ) ≤ 2 * (A.card : ℝ) / ε ∧
       ε * (A.card : ℝ) ^ 2 / 2 ≤
@@ -1542,33 +1542,33 @@ theorem exists_popular_sums (A : Finset G) (ε : ℝ) (hε : 0 < ε)
   rcases A.eq_empty_or_nonempty with rfl | hA
   · exact ⟨∅, by simp, by simp⟩
   let n : ℝ := A.card
-  let r : G → ℝ := fun z => sumRepCount A z
-  let D := popularFibers r n ε
+  let r : G → ℝ := fun z => zz350 A z
+  let D := zz331 r n ε
   have hn : 0 < n := by
     dsimp [n]
     exact_mod_cast hA.card_pos
   have hr (z : G) : 0 ≤ r z := Nat.cast_nonneg _
   have hu (z : G) : r z ≤ n := by
     dsimp [r, n]
-    exact_mod_cast sumRepCount_le A z
+    exact_mod_cast zz322 A z
   have ht : (∑ z : G, r z) = n ^ 2 := by
     dsimp [r, n]
-    exact_mod_cast sumRepCount_total A
+    exact_mod_cast zz279 A
   have he : ε * n ^ 3 ≤ ∑ z : G, r z ^ 2 := by
     calc
       _ ≤ (Finset.addEnergy A A : ℝ) := henergy
       _ = _ := by
         dsimp [r]
-        exact_mod_cast addEnergy_sumRepCount A
+        exact_mod_cast zz211 A
   have hcount :
       (((A ×ˢ A).filter (fun p => p.1 + p.2 ∈ D)).card : ℝ) = ∑ z ∈ D, r z := by
     dsimp [r]
     exact_mod_cast
       (Finset.sum_card_fiberwise_eq_card_filter (A ×ˢ A) D
         (fun p : G × G => p.1 + p.2)).symm
-  refine ⟨D, popularFibers_card r n ε hn hε hr ht, ?_⟩
+  refine ⟨D, zz264 r n ε hn hε hr ht, ?_⟩
   rw [hcount]
-  exact popularFibers_mass r n ε hn hε.le hr hu ht he
+  exact zz263 r n ε hn hε.le hr hu ht he
 
 end OMA.AP4Counting
 end assembled_AP4_PopularSums
@@ -1581,15 +1581,15 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
-lemma relationDensity_sumGraph (A D : Finset G) [Nonempty ↥A] :
-    relationDensity (fun a b : ↥A => (a : G) + (b : G) ∈ D) =
+lemma zz137 (A D : Finset G) [Nonempty ↥A] :
+    zz311 (fun a b : ↥A => (a : G) + (b : G) ∈ D) =
       (((A ×ˢ A).filter (fun p => p.1 + p.2 ∈ D)).card : ℝ) / (A.card : ℝ) ^ 2 := by
   classical
-  have hp := real_expect_pair (fun a b : ↥A =>
+  have hp := zz294 (fun a b : ↥A =>
     if (a : G) + (b : G) ∈ D then (1 : ℝ) else 0)
-  have hnorm : relationDensity (fun a b : ↥A => (a : G) + (b : G) ∈ D) =
+  have hnorm : zz311 (fun a b : ↥A => (a : G) + (b : G) ∈ D) =
       𝔼 a : ↥A, 𝔼 b : ↥A, if (a : G) + (b : G) ∈ D then (1 : ℝ) else 0 := by
-    unfold relationDensity rowDensity
+    unfold zz311 zz357
     apply Finset.expect_congr rfl
     intro a _
     apply Finset.expect_congr rfl
@@ -1623,43 +1623,43 @@ namespace OMA.AP4Counting
 
 variable {J : Type*}
 
-noncomputable def badNeighbors (B : Finset J) (Bad : J → J → Prop) (u : J) : Finset J := by
+noncomputable def zz339 (B : Finset J) (Bad : J → J → Prop) (u : J) : Finset J := by
   classical
   exact B.filter (Bad u)
 
-noncomputable def prunedVertices (B : Finset J) (Bad : J → J → Prop) : Finset J := by
+noncomputable def zz323 (B : Finset J) (Bad : J → J → Prop) : Finset J := by
   classical
-  exact B.filter (fun u => 4 * (badNeighbors B Bad u).card ≤ B.card)
+  exact B.filter (fun u => 4 * (zz339 B Bad u).card ≤ B.card)
 
-lemma prunedVertices_subset (B : Finset J) (Bad : J → J → Prop) :
-    prunedVertices B Bad ⊆ B := by
+lemma zz212 (B : Finset J) (Bad : J → J → Prop) :
+    zz323 B Bad ⊆ B := by
   classical
   exact Finset.filter_subset _ _
 
-lemma prunedVertices_card (B : Finset J) (Bad : J → J → Prop)
-    (hbad : 8 * (∑ u ∈ B, (badNeighbors B Bad u).card) ≤ B.card ^ 2) :
-    B.card ≤ 2 * (prunedVertices B Bad).card := by
+lemma zz245 (B : Finset J) (Bad : J → J → Prop)
+    (hbad : 8 * (∑ u ∈ B, (zz339 B Bad u).card) ≤ B.card ^ 2) :
+    B.card ≤ 2 * (zz323 B Bad).card := by
   classical
-  let C := prunedVertices B Bad
+  let C := zz323 B Bad
   let U := B \ C
-  have hsub : C ⊆ B := prunedVertices_subset B Bad
+  have hsub : C ⊆ B := zz212 B Bad
   have hcard : U.card + C.card = B.card :=
     Finset.card_sdiff_add_card_eq_card hsub
-  have hlow (u : J) (hu : u ∈ U) : B.card ≤ 4 * (badNeighbors B Bad u).card := by
+  have hlow (u : J) (hu : u ∈ U) : B.card ≤ 4 * (zz339 B Bad u).card := by
     obtain ⟨huB, huC⟩ := Finset.mem_sdiff.mp hu
-    have hn : ¬ 4 * (badNeighbors B Bad u).card ≤ B.card := by
+    have hn : ¬ 4 * (zz339 B Bad u).card ≤ B.card := by
       intro h
       exact huC (Finset.mem_filter.mpr ⟨huB, h⟩)
     exact (lt_of_not_ge hn).le
-  have hsum : (∑ u ∈ U, (badNeighbors B Bad u).card) ≤
-      ∑ u ∈ B, (badNeighbors B Bad u).card :=
+  have hsum : (∑ u ∈ U, (zz339 B Bad u).card) ≤
+      ∑ u ∈ B, (zz339 B Bad u).card :=
     Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
       (fun _ _ _ => Nat.zero_le _)
-  have hprod : B.card * U.card ≤ 4 * ∑ u ∈ B, (badNeighbors B Bad u).card := by
+  have hprod : B.card * U.card ≤ 4 * ∑ u ∈ B, (zz339 B Bad u).card := by
     calc
       _ = ∑ _u ∈ U, B.card := by simp [Nat.mul_comm]
-      _ ≤ ∑ u ∈ U, 4 * (badNeighbors B Bad u).card := Finset.sum_le_sum hlow
-      _ = 4 * ∑ u ∈ U, (badNeighbors B Bad u).card := by rw [Finset.mul_sum]
+      _ ≤ ∑ u ∈ U, 4 * (zz339 B Bad u).card := Finset.sum_le_sum hlow
+      _ = 4 * ∑ u ∈ U, (zz339 B Bad u).card := by rw [Finset.mul_sum]
       _ ≤ _ := Nat.mul_le_mul_left 4 hsum
   by_cases hn : B.card = 0
   · simp [hn]
@@ -1672,19 +1672,19 @@ lemma prunedVertices_card (B : Finset J) (Bad : J → J → Prop)
     change B.card ≤ 2 * C.card
     omega
 
-noncomputable def goodIntermediates (B : Finset J) (Bad : J → J → Prop)
+noncomputable def zz280 (B : Finset J) (Bad : J → J → Prop)
     (u v : J) : Finset J := by
   classical
   exact B.filter (fun w => ¬ Bad u w ∧ ¬ Bad v w)
 
-lemma goodIntermediates_card (B : Finset J) (Bad : J → J → Prop) (u v : J)
-    (hu : u ∈ prunedVertices B Bad) (hv : v ∈ prunedVertices B Bad) :
-    B.card ≤ 2 * (goodIntermediates B Bad u v).card := by
+lemma zz190 (B : Finset J) (Bad : J → J → Prop) (u v : J)
+    (hu : u ∈ zz323 B Bad) (hv : v ∈ zz323 B Bad) :
+    B.card ≤ 2 * (zz280 B Bad u v).card := by
   classical
-  have hub : 4 * (badNeighbors B Bad u).card ≤ B.card := (Finset.mem_filter.mp hu).2
-  have hvb : 4 * (badNeighbors B Bad v).card ≤ B.card := (Finset.mem_filter.mp hv).2
-  have hcover : B ⊆ (goodIntermediates B Bad u v ∪ badNeighbors B Bad u) ∪
-      badNeighbors B Bad v := by
+  have hub : 4 * (zz339 B Bad u).card ≤ B.card := (Finset.mem_filter.mp hu).2
+  have hvb : 4 * (zz339 B Bad v).card ≤ B.card := (Finset.mem_filter.mp hv).2
+  have hcover : B ⊆ (zz280 B Bad u v ∪ zz339 B Bad u) ∪
+      zz339 B Bad v := by
     intro w hw
     by_cases huw : Bad u w
     · exact Finset.mem_union_left _ (Finset.mem_union_right _
@@ -1693,13 +1693,13 @@ lemma goodIntermediates_card (B : Finset J) (Bad : J → J → Prop) (u v : J)
       · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hw, hvw⟩)
       · exact Finset.mem_union_left _ (Finset.mem_union_left _
           (Finset.mem_filter.mpr ⟨hw, huw, hvw⟩))
-  have hcard : B.card ≤ (goodIntermediates B Bad u v).card +
-      (badNeighbors B Bad u).card + (badNeighbors B Bad v).card := by
+  have hcard : B.card ≤ (zz280 B Bad u v).card +
+      (zz339 B Bad u).card + (zz339 B Bad v).card := by
     calc
-      _ ≤ ((goodIntermediates B Bad u v ∪ badNeighbors B Bad u) ∪
-          badNeighbors B Bad v).card := Finset.card_le_card hcover
-      _ ≤ (goodIntermediates B Bad u v ∪ badNeighbors B Bad u).card +
-          (badNeighbors B Bad v).card := Finset.card_union_le _ _
+      _ ≤ ((zz280 B Bad u v ∪ zz339 B Bad u) ∪
+          zz339 B Bad v).card := Finset.card_le_card hcover
+      _ ≤ (zz280 B Bad u v ∪ zz339 B Bad u).card +
+          (zz339 B Bad v).card := Finset.card_union_le _ _
       _ ≤ _ := Nat.add_le_add_right (Finset.card_union_le _ _) _
   omega
 
@@ -1715,61 +1715,61 @@ namespace OMA.AP4Counting
 variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
 
                                                                                      
-theorem exists_dense_relation_subsets (R : I → J → Prop) :
-    let δ := relationDensity R
-    let Bad := fun u v : J => commonDensity R u v < δ ^ 2 / 16
+theorem zz49 (R : I → J → Prop) :
+    let δ := zz311 R
+    let Bad := fun u v : J => zz330 R u v < δ ^ 2 / 16
     ∃ B C : Finset J, C ⊆ B ∧ δ * (Fintype.card J : ℝ) ≤ 4 * C.card ∧
       ∀ u ∈ C, ∀ v ∈ C,
-        δ * (Fintype.card J : ℝ) ≤ 4 * (goodIntermediates B Bad u v).card ∧
-        ∀ w ∈ goodIntermediates B Bad u v,
-          δ ^ 2 * (Fintype.card I : ℝ) ≤ 16 * (commonNeighborSet R u w).card ∧
-          δ ^ 2 * (Fintype.card I : ℝ) ≤ 16 * (commonNeighborSet R v w).card := by
+        δ * (Fintype.card J : ℝ) ≤ 4 * (zz280 B Bad u v).card ∧
+        ∀ w ∈ zz280 B Bad u v,
+          δ ^ 2 * (Fintype.card I : ℝ) ≤ 16 * (zz277 R u w).card ∧
+          δ ^ 2 * (Fintype.card I : ℝ) ≤ 16 * (zz277 R v w).card := by
   classical
-  let δ := relationDensity R
-  let Bad := fun u v : J => commonDensity R u v < δ ^ 2 / 16
+  let δ := zz311 R
+  let Bad := fun u v : J => zz330 R u v < δ ^ 2 / 16
   let m : ℝ := Fintype.card J
   let n : ℝ := Fintype.card I
   have hm : 0 < m := by dsimp [m]; exact_mod_cast Fintype.card_pos (α := J)
   have hn : 0 < n := by dsimp [n]; exact_mod_cast Fintype.card_pos (α := I)
-  obtain ⟨i, hs, hq⟩ := exists_good_neighborhood R
-  let B := neighborSet R i
-  let C := prunedVertices B Bad
+  obtain ⟨i, hs, hq⟩ := zz136 R
+  let B := zz349 R i
+  let C := zz323 B Bad
   have hBmass : δ * m ≤ 2 * (B.card : ℝ) := by
-    rw [rowDensity_eq_card] at hs
+    rw [zz262] at hs
     change δ / 2 ≤ (B.card : ℝ) / m at hs
     have hmul := (le_div_iff₀ hm).mp hs
     nlinarith [hmul]
-  have hqclear : 8 * ((badPairSet R (δ ^ 2 / 16) i).card : ℝ) ≤ (B.card : ℝ) ^ 2 := by
-    rw [badPairDensity_eq_card, rowDensity_eq_card] at hq
-    have hdiv : (8 * ((badPairSet R (δ ^ 2 / 16) i).card : ℝ)) / m ^ 2 ≤
+  have hqclear : 8 * ((zz358 R (δ ^ 2 / 16) i).card : ℝ) ≤ (B.card : ℝ) ^ 2 := by
+    rw [zz189, zz262] at hq
+    have hdiv : (8 * ((zz358 R (δ ^ 2 / 16) i).card : ℝ)) / m ^ 2 ≤
         (B.card : ℝ) ^ 2 / m ^ 2 := by
       simpa only [div_pow, mul_div_assoc] using hq
     exact (div_le_div_iff_of_pos_right (sq_pos_of_pos hm)).mp hdiv
-  have hqsum : (∑ u ∈ B, (badNeighbors B Bad u).card) =
-      (badPairSet R (δ ^ 2 / 16) i).card := by
-    have he : (B ×ˢ B).filter (fun p => Bad p.1 p.2) = badPairSet R (δ ^ 2 / 16) i := by
+  have hqsum : (∑ u ∈ B, (zz339 B Bad u).card) =
+      (zz358 R (δ ^ 2 / 16) i).card := by
+    have he : (B ×ˢ B).filter (fun p => Bad p.1 p.2) = zz358 R (δ ^ 2 / 16) i := by
       ext p
-      simp [B, Bad, neighborSet, badPairSet, and_assoc]
+      simp [B, Bad, zz349, zz358, and_assoc]
     rw [← he]
-    simpa only [badNeighbors] using (pair_count_eq_sum B Bad).symm
-  have hbad : 8 * (∑ u ∈ B, (badNeighbors B Bad u).card) ≤ B.card ^ 2 := by
+    simpa only [zz339] using (zz278 B Bad).symm
+  have hbad : 8 * (∑ u ∈ B, (zz339 B Bad u).card) ≤ B.card ^ 2 := by
     rw [hqsum]
     exact_mod_cast hqclear
   have hCsize : (B.card : ℝ) ≤ 2 * (C.card : ℝ) := by
-    exact_mod_cast prunedVertices_card B Bad hbad
+    exact_mod_cast zz245 B Bad hbad
   have hcommon (u w : J) (huw : ¬ Bad u w) :
-      δ ^ 2 * n ≤ 16 * ((commonNeighborSet R u w).card : ℝ) := by
-    have hnormal : δ ^ 2 / 16 ≤ commonDensity R u w := le_of_not_gt huw
-    rw [commonDensity_eq_card] at hnormal
-    change δ ^ 2 / 16 ≤ ((commonNeighborSet R u w).card : ℝ) / n at hnormal
+      δ ^ 2 * n ≤ 16 * ((zz277 R u w).card : ℝ) := by
+    have hnormal : δ ^ 2 / 16 ≤ zz330 R u w := le_of_not_gt huw
+    rw [zz210] at hnormal
+    change δ ^ 2 / 16 ≤ ((zz277 R u w).card : ℝ) / n at hnormal
     have hmul := (le_div_iff₀ hn).mp hnormal
     nlinarith [hmul]
-  refine ⟨B, C, prunedVertices_subset B Bad, ?_, ?_⟩
+  refine ⟨B, C, zz212 B Bad, ?_, ?_⟩
   · linarith only [hBmass, hCsize]
   · intro u hu v hv
     refine ⟨?_, ?_⟩
-    · have hWsize : (B.card : ℝ) ≤ 2 * ((goodIntermediates B Bad u v).card : ℝ) := by
-        exact_mod_cast goodIntermediates_card B Bad u v hu hv
+    · have hWsize : (B.card : ℝ) ≤ 2 * ((zz280 B Bad u v).card : ℝ) := by
+        exact_mod_cast zz190 B Bad u v hu hv
       linarith only [hBmass, hWsize]
     · intro w hw
       obtain ⟨huw, hvw⟩ := (Finset.mem_filter.mp hw).2
@@ -1786,30 +1786,30 @@ namespace OMA.AP4Counting
 
 variable {I J G : Type*} [AddCommGroup G]
 
-noncomputable def fourSumPaths (A : Finset I) (W : Finset J) (D : Finset G)
+noncomputable def zz340 (A : Finset I) (W : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (b c : J) : Finset (J × I × I) := by
   classical
   exact (W ×ˢ A ×ˢ A).filter (fun p =>
     φ p.2.1 + ψ b ∈ D ∧ φ p.2.1 + ψ p.1 ∈ D ∧
       φ p.2.2 + ψ p.1 ∈ D ∧ φ p.2.2 + ψ c ∈ D)
 
-noncomputable def fourSumLabels (D : Finset G) : Finset ((G × G) × (G × G)) := by
+noncomputable def zz332 (D : Finset G) : Finset ((G × G) × (G × G)) := by
   classical
   exact (D ×ˢ D) ×ˢ (D ×ˢ D)
 
-def sumLabelValue (q : (G × G) × (G × G)) : G :=
+def zz333 (q : (G × G) × (G × G)) : G :=
   q.1.1 - q.1.2 + q.2.1 - q.2.2
 
-noncomputable def sumLabelFiber (D : Finset G) (z : G) : Finset ((G × G) × (G × G)) := by
+noncomputable def zz334 (D : Finset G) (z : G) : Finset ((G × G) × (G × G)) := by
   classical
-  exact (fourSumLabels D).filter (fun q => sumLabelValue q = z)
+  exact (zz332 D).filter (fun q => zz333 q = z)
 
-lemma fourSumPaths_card_le_fiber (A : Finset I) (W : Finset J) (D : Finset G)
+lemma zz98 (A : Finset I) (W : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (hφ : Function.Injective φ) (hψ : Function.Injective ψ)
     (b c : J) :
-    (fourSumPaths A W D φ ψ b c).card ≤ (sumLabelFiber D (ψ b - ψ c)).card := by
+    (zz340 A W D φ ψ b c).card ≤ (zz334 D (ψ b - ψ c)).card := by
   classical
-  unfold fourSumPaths sumLabelFiber fourSumLabels
+  unfold zz340 zz334 zz332
   apply Finset.card_le_card_of_injOn
     (fun p : J × I × I =>
       ((φ p.2.1 + ψ b, φ p.2.1 + ψ p.1), (φ p.2.2 + ψ p.1, φ p.2.2 + ψ c)))
@@ -1828,37 +1828,37 @@ lemma fourSumPaths_card_le_fiber (A : Finset I) (W : Finset J) (D : Finset G)
     rw [ha] at hw
     exact Prod.ext (hψ (add_left_cancel hw)) (Prod.ext ha ha')
 
-lemma sumLabelFiber_sum_le (D Z : Finset G) :
-    (∑ z ∈ Z, (sumLabelFiber D z).card) ≤ D.card ^ 4 := by
+lemma zz227 (D Z : Finset G) :
+    (∑ z ∈ Z, (zz334 D z).card) ≤ D.card ^ 4 := by
   classical
   calc
-    _ = ((fourSumLabels D).filter (fun q => sumLabelValue q ∈ Z)).card := by
-      simpa only [sumLabelFiber] using
-        Finset.sum_card_fiberwise_eq_card_filter (fourSumLabels D) Z sumLabelValue
-    _ ≤ (fourSumLabels D).card := Finset.card_filter_le _ _
+    _ = ((zz332 D).filter (fun q => zz333 q ∈ Z)).card := by
+      simpa only [zz334] using
+        Finset.sum_card_fiberwise_eq_card_filter (zz332 D) Z zz333
+    _ ≤ (zz332 D).card := Finset.card_filter_le _ _
     _ = D.card ^ 4 := by
-      simp only [fourSumLabels, Finset.card_product]
+      simp only [zz332, Finset.card_product]
       ring
 
                                                                     
-theorem difference_bound_of_paths [DecidableEq G]
+theorem zz118 [DecidableEq G]
     (A : Finset I) (W C : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (hφ : Function.Injective φ) (hψ : Function.Injective ψ) (L : ℝ)
-    (hpaths : ∀ b ∈ C, ∀ c ∈ C, L ≤ ((fourSumPaths A W D φ ψ b c).card : ℝ)) :
+    (hpaths : ∀ b ∈ C, ∀ c ∈ C, L ≤ ((zz340 A W D φ ψ b c).card : ℝ)) :
     ((C.image ψ - C.image ψ).card : ℝ) * L ≤ (D.card : ℝ) ^ 4 := by
   classical
   calc
     _ = ∑ _z ∈ C.image ψ - C.image ψ, L := by simp [mul_comm]
-    _ ≤ ∑ z ∈ C.image ψ - C.image ψ, ((sumLabelFiber D z).card : ℝ) := by
+    _ ≤ ∑ z ∈ C.image ψ - C.image ψ, ((zz334 D z).card : ℝ) := by
       apply Finset.sum_le_sum
       intro z hz
       obtain ⟨b', hb', c', hc', rfl⟩ := Finset.mem_sub.mp hz
       obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hb'
       obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hc'
       exact (hpaths b hb c hc).trans
-        (by exact_mod_cast fourSumPaths_card_le_fiber A W D φ ψ hφ hψ b c)
+        (by exact_mod_cast zz98 A W D φ ψ hφ hψ b c)
     _ ≤ (D.card : ℝ) ^ 4 := by
-      exact_mod_cast sumLabelFiber_sum_le D (C.image ψ - C.image ψ)
+      exact_mod_cast zz227 D (C.image ψ - C.image ψ)
 
 end OMA.AP4Counting
 end assembled_AP4_Labels
@@ -1871,18 +1871,18 @@ namespace OMA.AP4Counting
 
 variable {I J G : Type*} [AddCommGroup G]
 
-noncomputable def sumCommonNeighbors (A : Finset I) (D : Finset G)
+noncomputable def zz265 (A : Finset I) (D : Finset G)
     (φ : I → G) (ψ : J → G) (b w : J) : Finset I := by
   classical
   exact A.filter (fun a => φ a + ψ b ∈ D ∧ φ a + ψ w ∈ D)
 
-lemma fourSumPaths_card_eq_sum (A : Finset I) (W : Finset J) (D : Finset G)
+lemma zz138 (A : Finset I) (W : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (b c : J) :
-    (fourSumPaths A W D φ ψ b c).card =
-      ∑ w ∈ W, (sumCommonNeighbors A D φ ψ b w).card *
-        (sumCommonNeighbors A D φ ψ c w).card := by
+    (zz340 A W D φ ψ b c).card =
+      ∑ w ∈ W, (zz265 A D φ ψ b w).card *
+        (zz265 A D φ ψ c w).card := by
   classical
-  simp only [fourSumPaths, sumCommonNeighbors, Finset.card_eq_sum_ones,
+  simp only [zz340, zz265, Finset.card_eq_sum_ones,
     Finset.sum_filter, Finset.sum_product]
   simp_rw [Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -1895,23 +1895,23 @@ lemma fourSumPaths_card_eq_sum (A : Finset I) (W : Finset J) (D : Finset G)
     by_cases ha'w : φ a' + ψ w ∈ D <;> by_cases ha'c : φ a' + ψ c ∈ D <;>
     simp [hab, haw, ha'w, ha'c]
 
-lemma fourSumPaths_card_lower (A : Finset I) (W : Finset J) (D : Finset G)
+lemma zz160 (A : Finset I) (W : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (b c : J) (t : ℝ) (ht : 0 ≤ t)
-    (hb : ∀ w ∈ W, t ≤ ((sumCommonNeighbors A D φ ψ b w).card : ℝ))
-    (hc : ∀ w ∈ W, t ≤ ((sumCommonNeighbors A D φ ψ c w).card : ℝ)) :
-    (W.card : ℝ) * t ^ 2 ≤ ((fourSumPaths A W D φ ψ b c).card : ℝ) := by
+    (hb : ∀ w ∈ W, t ≤ ((zz265 A D φ ψ b w).card : ℝ))
+    (hc : ∀ w ∈ W, t ≤ ((zz265 A D φ ψ c w).card : ℝ)) :
+    (W.card : ℝ) * t ^ 2 ≤ ((zz340 A W D φ ψ b c).card : ℝ) := by
   classical
-  rw [fourSumPaths_card_eq_sum]
+  rw [zz138]
   calc
     _ = ∑ _w ∈ W, t * t := by simp [pow_two]
-    _ ≤ ∑ w ∈ W, ((sumCommonNeighbors A D φ ψ b w).card : ℝ) *
-        ((sumCommonNeighbors A D φ ψ c w).card : ℝ) := by
+    _ ≤ ∑ w ∈ W, ((zz265 A D φ ψ b w).card : ℝ) *
+        ((zz265 A D φ ψ c w).card : ℝ) := by
       exact Finset.sum_le_sum (fun w hw => mul_le_mul (hb w hw) (hc w hw) ht (Nat.cast_nonneg _))
     _ = _ := by simp only [Nat.cast_sum, Nat.cast_mul]
 
-lemma fourSumPaths_mono_intermediates (A : Finset I) (W V : Finset J) (D : Finset G)
+lemma zz30 (A : Finset I) (W V : Finset J) (D : Finset G)
     (φ : I → G) (ψ : J → G) (b c : J) (hWV : W ⊆ V) :
-    fourSumPaths A W D φ ψ b c ⊆ fourSumPaths A V D φ ψ b c := by
+    zz340 A W D φ ψ b c ⊆ zz340 A V D φ ψ b c := by
   classical
   intro p hp
   obtain ⟨hprod, hedges⟩ := Finset.mem_filter.mp hp
@@ -1931,56 +1931,56 @@ variable {I J G : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
   [AddCommGroup G]
 
                                                                                                    
-theorem dense_restricted_sum_paths (D : Finset G) (φ : I → G) (ψ : J → G) :
+theorem zz99 (D : Finset G) (φ : I → G) (ψ : J → G) :
     let R := fun a b => φ a + ψ b ∈ D
-    let δ := relationDensity R
+    let δ := zz311 R
     ∃ B C : Finset J, C ⊆ B ∧ δ * (Fintype.card J : ℝ) ≤ 4 * C.card ∧
       ∀ b ∈ C, ∀ c ∈ C,
         δ ^ 5 * (Fintype.card J : ℝ) * (Fintype.card I : ℝ) ^ 2 / 1024 ≤
-          ((fourSumPaths Finset.univ B D φ ψ b c).card : ℝ) := by
+          ((zz340 Finset.univ B D φ ψ b c).card : ℝ) := by
   classical
   let R := fun a b => φ a + ψ b ∈ D
-  let δ := relationDensity R
-  let Bad := fun u v : J => commonDensity R u v < δ ^ 2 / 16
+  let δ := zz311 R
+  let Bad := fun u v : J => zz330 R u v < δ ^ 2 / 16
   let m : ℝ := Fintype.card J
   let n : ℝ := Fintype.card I
   have hcommon (u v : J) :
-      commonNeighborSet R u v = sumCommonNeighbors Finset.univ D φ ψ u v := by
+      zz277 R u v = zz265 Finset.univ D φ ψ u v := by
     ext i
-    simp only [commonNeighborSet, sumCommonNeighbors, Finset.mem_filter,
+    simp only [zz277, zz265, Finset.mem_filter,
       Finset.mem_univ, true_and, R]
-  obtain ⟨B, C, hCB, hC, hpair⟩ := exists_dense_relation_subsets R
+  obtain ⟨B, C, hCB, hC, hpair⟩ := zz49 R
   refine ⟨B, C, hCB, hC, ?_⟩
   intro b hb c hc
-  let W := goodIntermediates B Bad b c
+  let W := zz280 B Bad b c
   have hdata := hpair b hb c hc
   have hW : δ * m / 4 ≤ (W.card : ℝ) := by
     have h := hdata.1
     change δ * m ≤ 4 * (W.card : ℝ) at h
     linarith
   have hleft (w : J) (hw : w ∈ W) :
-      δ ^ 2 * n / 16 ≤ ((sumCommonNeighbors Finset.univ D φ ψ b w).card : ℝ) := by
+      δ ^ 2 * n / 16 ≤ ((zz265 Finset.univ D φ ψ b w).card : ℝ) := by
     have h := (hdata.2 w hw).1
     rw [hcommon] at h
-    change δ ^ 2 * n ≤ 16 * ((sumCommonNeighbors Finset.univ D φ ψ b w).card : ℝ) at h
+    change δ ^ 2 * n ≤ 16 * ((zz265 Finset.univ D φ ψ b w).card : ℝ) at h
     linarith
   have hright (w : J) (hw : w ∈ W) :
-      δ ^ 2 * n / 16 ≤ ((sumCommonNeighbors Finset.univ D φ ψ c w).card : ℝ) := by
+      δ ^ 2 * n / 16 ≤ ((zz265 Finset.univ D φ ψ c w).card : ℝ) := by
     have h := (hdata.2 w hw).2
     rw [hcommon] at h
-    change δ ^ 2 * n ≤ 16 * ((sumCommonNeighbors Finset.univ D φ ψ c w).card : ℝ) at h
+    change δ ^ 2 * n ≤ 16 * ((zz265 Finset.univ D φ ψ c w).card : ℝ) at h
     linarith
   have hWB : W ⊆ B := Finset.filter_subset _ _
   calc
     _ = (δ * m / 4) * (δ ^ 2 * n / 16) ^ 2 := by ring
     _ ≤ (W.card : ℝ) * (δ ^ 2 * n / 16) ^ 2 :=
       mul_le_mul_of_nonneg_right hW (sq_nonneg _)
-    _ ≤ ((fourSumPaths Finset.univ W D φ ψ b c).card : ℝ) :=
-      fourSumPaths_card_lower Finset.univ W D φ ψ b c _
+    _ ≤ ((zz340 Finset.univ W D φ ψ b c).card : ℝ) :=
+      zz160 Finset.univ W D φ ψ b c _
         (div_nonneg (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) (by norm_num)) hleft hright
-    _ ≤ ((fourSumPaths Finset.univ B D φ ψ b c).card : ℝ) := by
+    _ ≤ ((zz340 Finset.univ B D φ ψ b c).card : ℝ) := by
       exact_mod_cast Finset.card_le_card
-        (fourSumPaths_mono_intermediates Finset.univ W B D φ ψ b c hWB)
+        (zz30 Finset.univ W B D φ ψ b c hWB)
 
 end OMA.AP4Counting
 end assembled_AP4_DensePaths
@@ -2000,7 +2000,7 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
-theorem finite_balog_szemeredi_gowers (A : Finset G) (ε : ℝ) (hε : 0 < ε)
+theorem zz50 (A : Finset G) (ε : ℝ) (hε : 0 < ε)
     (henergy : ε * (A.card : ℝ) ^ 3 ≤ (Finset.addEnergy A A : ℝ)) :
     ∃ C : Finset G, C ⊆ A ∧ ε * (A.card : ℝ) ≤ 8 * C.card ∧
       ε ^ 9 * ((C - C).card : ℝ) ≤ 524288 * (A.card : ℝ) := by
@@ -2015,16 +2015,16 @@ theorem finite_balog_szemeredi_gowers (A : Finset G) (ε : ℝ) (hε : 0 < ε)
   have hn : 0 < n := by
     dsimp [n]
     exact_mod_cast (Finset.card_pos.mpr ⟨a, ha⟩)
-  obtain ⟨D, hD, hE⟩ := exists_popular_sums A ε hε henergy
+  obtain ⟨D, hD, hE⟩ := zz244 A ε hε henergy
   let R := fun x y : ↥A => φ x + φ y ∈ D
-  let δ := relationDensity R
+  let δ := zz311 R
   have hd : ε / 2 ≤ δ := by
-    change ε / 2 ≤ relationDensity (fun x y : ↥A => (x : G) + (y : G) ∈ D)
-    rw [relationDensity_sumGraph]
+    change ε / 2 ≤ zz311 (fun x y : ↥A => (x : G) + (y : G) ∈ D)
+    rw [zz137]
     apply (le_div_iff₀ (sq_pos_of_pos hn)).mpr
     nlinarith only [hE]
   have heps : ε ≤ 2 * δ := by linarith only [hd]
-  obtain ⟨B, C₀, _hCB, hC₀, hpaths⟩ := dense_restricted_sum_paths D φ φ
+  obtain ⟨B, C₀, _hCB, hC₀, hpaths⟩ := zz99 D φ φ
   let C := C₀.image φ
   have hCcard : C.card = C₀.card := Finset.card_image_of_injective _ hφ
   have hCsub : C ⊆ A := by
@@ -2038,7 +2038,7 @@ theorem finite_balog_szemeredi_gowers (A : Finset G) (ε : ℝ) (hε : 0 < ε)
     have hmul := mul_le_mul_of_nonneg_right heps hn.le
     nlinarith only [hdense, hmul]
   have hlabels : ((C - C).card : ℝ) * (δ ^ 5 * n ^ 3 / 1024) ≤ (D.card : ℝ) ^ 4 := by
-    have h := difference_bound_of_paths Finset.univ B C₀ D φ φ hφ hφ
+    have h := zz118 Finset.univ B C₀ D φ φ hφ hφ
       (δ ^ 5 * n ^ 3 / 1024) (by
         intro b hb c hc
         have hbc := hpaths b hb c hc
@@ -2084,33 +2084,33 @@ namespace OMA.AP4Counting
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
                                                                           
-theorem frequency_graph_small_difference (H : Finset G) (φ : G → AddChar G ℂ)
+theorem zz23 (H : Finset G) (φ : G → AddChar G ℂ)
     (η : ℝ) (hη : 0 < η)
     (hH : η * (Fintype.card G : ℝ) ≤ H.card)
-    (hE : η ^ 8 ≤ graphQuadEnergy H φ) :
-    ∃ C : Finset (G × AddChar G ℂ), C ⊆ frequencyGraph H φ ∧
+    (hE : η ^ 8 ≤ zz307 H φ) :
+    ∃ C : Finset (G × AddChar G ℂ), C ⊆ zz320 H φ ∧
       η ^ 9 * (Fintype.card G : ℝ) ≤ 8 * C.card ∧
       η ^ 72 * ((C - C).card : ℝ) ≤ 524288 * (Fintype.card G : ℝ) := by
   have hq : (0 : ℝ) < Fintype.card G := by
     exact_mod_cast Fintype.card_pos
   have hcard : (H.card : ℝ) ≤ Fintype.card G := by
     exact_mod_cast Finset.card_le_univ H
-  have henergy : η ^ 8 * ((frequencyGraph H φ).card : ℝ) ^ 3 ≤
-      (Finset.addEnergy (frequencyGraph H φ) (frequencyGraph H φ) : ℝ) := by
-    rw [graphQuadEnergy_eq_addEnergy] at hE
+  have henergy : η ^ 8 * ((zz320 H φ).card : ℝ) ^ 3 ≤
+      (Finset.addEnergy (zz320 H φ) (zz320 H φ) : ℝ) := by
+    rw [zz62] at hE
     have he := (le_div_iff₀ (pow_pos hq 3)).mp hE
-    rw [frequencyGraph_card]
+    rw [zz243]
     exact (mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (Nat.cast_nonneg _) hcard 3) (by positivity)).trans he
-  obtain ⟨C, hsub, hsize, hdiff⟩ := finite_balog_szemeredi_gowers
-    (frequencyGraph H φ) (η ^ 8) (pow_pos hη 8) henergy
+  obtain ⟨C, hsub, hsize, hdiff⟩ := zz50
+    (zz320 H φ) (η ^ 8) (pow_pos hη 8) henergy
   refine ⟨C, hsub, ?_, ?_⟩
   · calc
       η ^ 9 * (Fintype.card G : ℝ) = η ^ 8 * (η * Fintype.card G) := by ring
       _ ≤ η ^ 8 * H.card := mul_le_mul_of_nonneg_left hH (by positivity)
-      _ ≤ 8 * C.card := by simpa only [frequencyGraph_card] using hsize
+      _ ≤ 8 * C.card := by simpa only [zz243] using hsize
   · have hp : (η ^ 8) ^ 9 = η ^ 72 := by ring
-    rw [hp, frequencyGraph_card] at hdiff
+    rw [hp, zz243] at hdiff
     exact hdiff.trans (mul_le_mul_of_nonneg_left hcard (by norm_num))
 
 variable {K : Type*} [Field K] [Fintype K]
@@ -2118,21 +2118,21 @@ variable {K : Type*} [Field K] [Fintype K]
                                                                           
                                                                             
                                                               
-theorem cubicEnergy_structured_frequencies (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (α : ℝ) (hα : 0 < α) (hE : α ≤ cubicEnergy f) :
+theorem zz12 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (α : ℝ) (hα : 0 < α) (hE : α ≤ zz348 f) :
     ∃ (H : Finset K) (φ : K → AddChar K ℂ) (C : Finset (K × AddChar K ℂ)),
-      C ⊆ frequencyGraph H φ ∧
+      C ⊆ zz320 H φ ∧
       (∀ h ∈ H, α / 2 ≤ Complex.normSq
-        (fourierCoeff (fun x => (derivative f h x : ℂ)) (φ h))) ∧
+        (zz338 (fun x => (zz356 f h x : ℂ)) (φ h))) ∧
       (α / 2) ^ 9 * (Fintype.card K : ℝ) ≤ 8 * C.card ∧
       (α / 2) ^ 72 * ((C - C).card : ℝ) ≤ 524288 * (Fintype.card K : ℝ) := by
-  obtain ⟨H, φ, hH, hcoeff, hgraph⟩ := cubicEnergy_frequency_graph f hf α hα.le hE
+  obtain ⟨H, φ, hH, hcoeff, hgraph⟩ := zz74 f hf α hα.le hE
   have hq : (0 : ℝ) < Fintype.card K := by exact_mod_cast Fintype.card_pos
   have hmass : (α / 2) * (Fintype.card K : ℝ) ≤ H.card := by
-    rw [density_eq_card] at hH
+    rw [zz309] at hH
     exact (le_div_iff₀ hq).mp hH
   obtain ⟨C, hC, hsize, hdiff⟩ :=
-    frequency_graph_small_difference H φ (α / 2) (by positivity) hmass hgraph
+    zz23 H φ (α / 2) (by positivity) hmass hgraph
   exact ⟨H, φ, C, hC, hcoeff, hsize, hdiff⟩
 
 end OMA.AP4Counting
@@ -2147,11 +2147,11 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-noncomputable def horizontalFiber (F : Finset (G × H)) (x : G) : Finset H :=
+noncomputable def zz312 (F : Finset (G × H)) (x : G) : Finset H :=
   (F.filter (fun p => p.1 = x)).image Prod.snd
 
-lemma mem_horizontalFiber (F : Finset (G × H)) (x : G) (y : H) :
-    y ∈ horizontalFiber F x ↔ (x, y) ∈ F := by
+lemma zz246 (F : Finset (G × H)) (x : G) (y : H) :
+    y ∈ zz312 F x ↔ (x, y) ∈ F := by
   constructor
   · intro h
     obtain ⟨⟨a, b⟩, hab, hy⟩ := Finset.mem_image.mp h
@@ -2162,7 +2162,7 @@ lemma mem_horizontalFiber (F : Finset (G × H)) (x : G) (y : H) :
     exact Finset.mem_image.mpr ⟨(x, y), Finset.mem_filter.mpr ⟨h, rfl⟩, rfl⟩
 
                                                                             
-lemma graph_mul_vertical_card (B F : Finset (G × H)) (V : Finset H)
+lemma zz161 (B F : Finset (G × H)) (V : Finset H)
     (hB : Set.InjOn Prod.fst (B : Set (G × H)))
     (hV : ∀ y ∈ V, (0, y) ∈ F) :
     B.card * V.card ≤ (B + F).card := by
@@ -2184,10 +2184,10 @@ lemma graph_mul_vertical_card (B F : Finset (G × H)) (V : Finset H)
     have hyz : y = z := add_left_cancel hcomponents.2
     exact Prod.ext rfl hyz
 
-lemma graph_mul_verticalFiber_card (B F : Finset (G × H))
+lemma zz64 (B F : Finset (G × H))
     (hB : Set.InjOn Prod.fst (B : Set (G × H))) :
-    B.card * (horizontalFiber F 0).card ≤ (B + F).card :=
-  graph_mul_vertical_card B F _ hB (fun y hy => (mem_horizontalFiber _ _ _).mp hy)
+    B.card * (zz312 F 0).card ≤ (B + F).card :=
+  zz161 B F _ hB (fun y hy => (zz246 _ _ _).mp hy)
 
                                                                                  
 end OMA.AP4Counting
@@ -2202,28 +2202,28 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-noncomputable def finiteGraph (A : Finset G) (φ : G → H) : Finset (G × H) :=
+noncomputable def zz351 (A : Finset G) (φ : G → H) : Finset (G × H) :=
   A.image (fun x => (x, φ x))
 
-lemma mem_finiteGraph (A : Finset G) (φ : G → H) (x : G) (y : H) :
-    (x, y) ∈ finiteGraph A φ ↔ x ∈ A ∧ φ x = y := by
-  simp only [finiteGraph, Finset.mem_image, Prod.mk.injEq]
+lemma zz313 (A : Finset G) (φ : G → H) (x : G) (y : H) :
+    (x, y) ∈ zz351 A φ ↔ x ∈ A ∧ φ x = y := by
+  simp only [zz351, Finset.mem_image, Prod.mk.injEq]
   constructor
   · rintro ⟨a, ha, rfl, hy⟩
     exact ⟨ha, hy⟩
   · rintro ⟨hx, hy⟩
     exact ⟨x, hx, rfl, hy⟩
 
-lemma finiteGraph_fst_inj (A : Finset G) (φ : G → H) :
-    Set.InjOn Prod.fst (finiteGraph A φ : Set (G × H)) := by
+lemma zz247 (A : Finset G) (φ : G → H) :
+    Set.InjOn Prod.fst (zz351 A φ : Set (G × H)) := by
   rintro ⟨x, y⟩ hp ⟨z, w⟩ hq he
-  obtain ⟨_hx, hy⟩ := (mem_finiteGraph A φ x y).mp hp
-  obtain ⟨_hz, hw⟩ := (mem_finiteGraph A φ z w).mp hq
+  obtain ⟨_hx, hy⟩ := (zz313 A φ x y).mp hp
+  obtain ⟨_hz, hw⟩ := (zz313 A φ z w).mp hq
   change x = z at he
   subst z
   exact Prod.ext rfl (hy.symm.trans hw)
 
-lemma multiset_sum_mem_nsmul [DecidableEq G] (A : Finset G) (s : Multiset G)
+lemma zz191 [DecidableEq G] (A : Finset G) (s : Multiset G)
     (hs : ∀ x ∈ s, x ∈ A) : s.sum ∈ s.card • A := by
   revert hs
   induction s using Multiset.induction_on with
@@ -2234,7 +2234,7 @@ lemma multiset_sum_mem_nsmul [DecidableEq G] (A : Finset G) (s : Multiset G)
     exact Finset.add_mem_add (hs a (by simp))
       (ih (fun x hx => hs x (by simp only [Multiset.mem_cons, hx, or_true])))
 
-lemma multiset_paired_sum (s : Multiset G) (φ : G → H) :
+lemma zz248 (s : Multiset G) (φ : G → H) :
     (s.map (fun x => (x, φ x))).sum = (s.sum, (s.map φ).sum) := by
   induction s using Multiset.induction_on with
   | empty => rfl
@@ -2242,7 +2242,7 @@ lemma multiset_paired_sum (s : Multiset G) (φ : G → H) :
     simp only [Multiset.map_cons, Multiset.sum_cons, ih]
     rfl
 
-lemma multiset_sum_sub_const (s : Multiset G) (φ : G → H) (a : H) :
+lemma zz192 (s : Multiset G) (φ : G → H) (a : H) :
     (s.map (fun x => φ x - a)).sum = (s.map φ).sum - s.card • a := by
   induction s using Multiset.induction_on with
   | empty => simp
@@ -2252,29 +2252,29 @@ lemma multiset_sum_sub_const (s : Multiset G) (φ : G → H) (a : H) :
 
                                                                          
                                                               
-theorem freiman_of_vertical_separation (A A₀ : Finset G) (hA : A ⊆ A₀)
+theorem zz41 (A A₀ : Finset G) (hA : A ⊆ A₀)
     (φ : G → H) (k : ℕ) (Q : Finset H) (a : H)
     (hrange : ∀ x ∈ A, φ x - a ∈ Q)
-    (hsep : ∀ y ∈ horizontalFiber (k • finiteGraph A₀ φ - k • finiteGraph A₀ φ) 0,
+    (hsep : ∀ y ∈ zz312 (k • zz351 A₀ φ - k • zz351 A₀ φ) 0,
       y ∈ k • Q - k • Q → y = 0) :
     IsAddFreimanHom k (A : Set G) Set.univ φ := by
   refine ⟨fun _ _ => Set.mem_univ _, ?_⟩
   intro s t hsA htA hs ht heq
-  have hsm : ∀ z ∈ s.map (fun x => (x, φ x)), z ∈ finiteGraph A₀ φ := by
+  have hsm : ∀ z ∈ s.map (fun x => (x, φ x)), z ∈ zz351 A₀ φ := by
     intro z hz
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hz
-    exact (mem_finiteGraph _ _ _ _).mpr ⟨hA (hsA hx), rfl⟩
-  have htm : ∀ z ∈ t.map (fun x => (x, φ x)), z ∈ finiteGraph A₀ φ := by
+    exact (zz313 _ _ _ _).mpr ⟨hA (hsA hx), rfl⟩
+  have htm : ∀ z ∈ t.map (fun x => (x, φ x)), z ∈ zz351 A₀ φ := by
     intro z hz
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hz
-    exact (mem_finiteGraph _ _ _ _).mpr ⟨hA (htA hx), rfl⟩
-  have hsg := multiset_sum_mem_nsmul _ _ hsm
-  have htg := multiset_sum_mem_nsmul _ _ htm
-  rw [Multiset.card_map, hs, multiset_paired_sum] at hsg
-  rw [Multiset.card_map, ht, multiset_paired_sum] at htg
+    exact (zz313 _ _ _ _).mpr ⟨hA (htA hx), rfl⟩
+  have hsg := zz191 _ _ hsm
+  have htg := zz191 _ _ htm
+  rw [Multiset.card_map, hs, zz248] at hsg
+  rw [Multiset.card_map, ht, zz248] at htg
   have hv : (s.map φ).sum - (t.map φ).sum ∈
-      horizontalFiber (k • finiteGraph A₀ φ - k • finiteGraph A₀ φ) 0 := by
-    apply (mem_horizontalFiber _ _ _).mpr
+      zz312 (k • zz351 A₀ φ - k • zz351 A₀ φ) 0 := by
+    apply (zz246 _ _ _).mpr
     have hp : (s.sum, (s.map φ).sum) - (t.sum, (t.map φ).sum) =
         (0, (s.map φ).sum - (t.map φ).sum) := by
       apply Prod.ext
@@ -2291,10 +2291,10 @@ theorem freiman_of_vertical_separation (A A₀ : Finset G) (hA : A ⊆ A₀)
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
     exact hrange x (htA hx)
-  have hsu := multiset_sum_mem_nsmul _ _ hsq
-  have htu := multiset_sum_mem_nsmul _ _ htq
-  simp only [Multiset.card_map, multiset_sum_sub_const, hs] at hsu
-  simp only [Multiset.card_map, multiset_sum_sub_const, ht] at htu
+  have hsu := zz191 _ _ hsq
+  have htu := zz191 _ _ htq
+  simp only [Multiset.card_map, zz192, hs] at hsu
+  simp only [Multiset.card_map, zz192, ht] at htu
   have hq : (s.map φ).sum - (t.map φ).sum ∈ k • Q - k • Q := by
     exact Finset.mem_sub.mpr
       ⟨(s.map φ).sum - k • a, hsu, (t.map φ).sum - k • a, htu, by abel⟩
@@ -2315,7 +2315,7 @@ variable {G H : Type*} [AddCommGroup G] [Fintype G]
 
                                                                    
                                                        
-lemma scalar_preimage_card (D : Finset G) (d : ℕ)
+lemma zz228 (D : Finset G) (d : ℕ)
     (h : Function.Bijective (fun x : G => d • x)) :
     (univ.filter (fun w : G => d • w ∈ D)).card = D.card := by
   let e : G ≃ G := Equiv.ofBijective (fun x : G => d • x) h
@@ -2325,7 +2325,7 @@ lemma scalar_preimage_card (D : Finset G) (d : ℕ)
       Equiv.sum_comp e (fun w => if w ∈ D then (1 : ℕ) else 0)
     _ = _ := by simp
 
-lemma exists_direction_avoiding (D : Finset G) (M : ℕ)
+lemma zz119 (D : Finset G) (M : ℕ)
     (hbij : ∀ d : ℕ, 1 ≤ d → d ≤ M → Function.Bijective (fun x : G => d • x))
     (hbudget : M * D.card < Fintype.card G) :
     ∃ w : G, ∀ d ∈ Icc 1 M, d • w ∉ D := by
@@ -2336,7 +2336,7 @@ lemma exists_direction_avoiding (D : Finset G) (M : ℕ)
       _ = ∑ _d ∈ Icc 1 M, D.card := by
         apply sum_congr rfl
         intro d hd
-        exact scalar_preimage_card D d (hbij d (mem_Icc.mp hd).1 (mem_Icc.mp hd).2)
+        exact zz228 D d (hbij d (mem_Icc.mp hd).1 (mem_Icc.mp hd).2)
       _ = _ := by simp
   by_contra! h
   have hall : (univ : Finset G) ⊆ B := by
@@ -2350,7 +2350,7 @@ lemma exists_direction_avoiding (D : Finset G) (M : ℕ)
 variable [AddCommGroup H] [Fintype H]
 
                                                                               
-lemma sum_translated_slices (B : Finset (G × H)) (Q : Finset H) :
+lemma zz213 (B : Finset (G × H)) (Q : Finset H) :
     (∑ a : H, (B.filter (fun p => p.2 - a ∈ Q)).card) = B.card * Q.card := by
   have hcount (y : H) : (∑ a : H, if y - a ∈ Q then (1 : ℕ) else 0) = Q.card := by
     calc
@@ -2361,7 +2361,7 @@ lemma sum_translated_slices (B : Finset (G × H)) (Q : Finset H) :
   rw [sum_comm]
   simp only [hcount, sum_const, smul_eq_mul]
 
-theorem exists_large_translated_slice (B : Finset (G × H)) (Q : Finset H) :
+theorem zz51 (B : Finset (G × H)) (Q : Finset H) :
     ∃ a : H, B.card * Q.card ≤
       Fintype.card H * (B.filter (fun p => p.2 - a ∈ Q)).card := by
   obtain ⟨a, _ha, hmax⟩ := exists_max_image (univ : Finset H)
@@ -2369,7 +2369,7 @@ theorem exists_large_translated_slice (B : Finset (G × H)) (Q : Finset H) :
   refine ⟨a, ?_⟩
   calc
     _ = ∑ b : H, (B.filter (fun p => p.2 - b ∈ Q)).card :=
-      (sum_translated_slices B Q).symm
+      (zz213 B Q).symm
     _ ≤ ∑ _b : H, (B.filter (fun p => p.2 - a ∈ Q)).card :=
       sum_le_sum (fun b hb => hmax b hb)
     _ = _ := by simp
@@ -2387,15 +2387,15 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G]
 
-noncomputable def shortMultiples (w : G) (L : ℕ) : Finset G :=
+noncomputable def zz324 (w : G) (L : ℕ) : Finset G :=
   (range L).image (fun j => j • w)
 
-lemma mem_shortMultiples (w : G) (L : ℕ) (x : G) :
-    x ∈ shortMultiples w L ↔ ∃ j < L, j • w = x := by
-  simp only [shortMultiples, mem_image, mem_range]
+lemma zz266 (w : G) (L : ℕ) (x : G) :
+    x ∈ zz324 w L ↔ ∃ j < L, j • w = x := by
+  simp only [zz324, mem_image, mem_range]
 
-lemma shortMultiples_sum_bound (w : G) (L k : ℕ) (y : G)
-    (hy : y ∈ k • shortMultiples w L) :
+lemma zz139 (w : G) (L k : ℕ) (y : G)
+    (hy : y ∈ k • zz324 w L) :
     ∃ n : ℕ, n ≤ k * (L - 1) ∧ y = n • w := by
   induction k generalizing y with
   | zero =>
@@ -2404,7 +2404,7 @@ lemma shortMultiples_sum_bound (w : G) (L k : ℕ) (y : G)
   | succ k ih =>
     rw [succ_nsmul'] at hy
     obtain ⟨u, hu, v, hv, rfl⟩ := mem_add.mp hy
-    obtain ⟨j, hj, rfl⟩ := (mem_shortMultiples w L u).mp hu
+    obtain ⟨j, hj, rfl⟩ := (zz266 w L u).mp hu
     obtain ⟨n, hn, rfl⟩ := ih v hv
     refine ⟨j + n, ?_, ?_⟩
     · calc
@@ -2415,15 +2415,15 @@ lemma shortMultiples_sum_bound (w : G) (L k : ℕ) (y : G)
 
                                                                          
                                                         
-lemma shortMultiples_separation (D : Finset G) (w : G) (M k L : ℕ)
+lemma zz120 (D : Finset G) (w : G) (M k L : ℕ)
     (hneg : ∀ y ∈ D, -y ∈ D)
     (hbound : k * (L - 1) ≤ M)
     (havoid : ∀ d ∈ Icc 1 M, d • w ∉ D)
-    (y : G) (hyD : y ∈ D) (hy : y ∈ k • shortMultiples w L - k • shortMultiples w L) :
+    (y : G) (hyD : y ∈ D) (hy : y ∈ k • zz324 w L - k • zz324 w L) :
     y = 0 := by
   obtain ⟨u, hu, v, hv, rfl⟩ := mem_sub.mp hy
-  obtain ⟨m, hm, rfl⟩ := shortMultiples_sum_bound w L k u hu
-  obtain ⟨n, hn, rfl⟩ := shortMultiples_sum_bound w L k v hv
+  obtain ⟨m, hm, rfl⟩ := zz139 w L k u hu
+  obtain ⟨n, hn, rfl⟩ := zz139 w L k v hv
   have hmM := hm.trans hbound
   have hnM := hn.trans hbound
   rcases le_total m n with hmn | hnm
@@ -2453,7 +2453,7 @@ variable {p : ℕ} [Fact p.Prime]
 
 noncomputable local instance assembled_AP4_CyclicSlices : DecidableEq (ZMod p) := Classical.decEq _
 
-lemma prime_small_nsmul_bijective (M : ℕ) (hMp : M < p) (d : ℕ)
+lemma zz75 (M : ℕ) (hMp : M < p) (d : ℕ)
     (hd : 1 ≤ d) (hdM : d ≤ M) :
     Function.Bijective (fun x : ZMod p => d • x) := by
   have hnd : ¬ p ∣ d := Nat.not_dvd_of_pos_of_lt hd (hdM.trans_lt hMp)
@@ -2462,9 +2462,9 @@ lemma prime_small_nsmul_bijective (M : ℕ) (hMp : M < p) (d : ℕ)
   simpa only [Nat.cast_smul_eq_nsmul] using
     (IsUnit.smul_bijective (β := ZMod p) hu)
 
-lemma shortMultiples_card (w : ZMod p) (hw : w ≠ 0) (L : ℕ) (hL : L ≤ p) :
-    (shortMultiples w L).card = L := by
-  unfold shortMultiples
+lemma zz249 (w : ZMod p) (hw : w ≠ 0) (L : ℕ) (hL : L ≤ p) :
+    (zz324 w L).card = L := by
+  unfold zz324
   have hinj : Set.InjOn (fun j : ℕ => j • w) (range L : Set ℕ) := by
     intro i hi j hj he
     have hi' : i < p := (mem_range.mp hi).trans_le hL
@@ -2476,24 +2476,24 @@ lemma shortMultiples_card (w : ZMod p) (hw : w ≠ 0) (L : ℕ) (hL : L ≤ p) :
     simpa only [ZMod.val_natCast_of_lt hi', ZMod.val_natCast_of_lt hj'] using hv
   exact (card_image_of_injOn hinj).trans (card_range L)
 
-theorem exists_separated_shortMultiples (D : Finset (ZMod p))
+theorem zz31 (D : Finset (ZMod p))
     (h0 : 0 ∈ D) (hneg : ∀ y ∈ D, -y ∈ D)
     (M k L : ℕ) (hM : 1 ≤ M) (hbudget : M * D.card < p)
     (hL : L ≤ p) (hbound : k * (L - 1) ≤ M) :
-    ∃ w : ZMod p, w ≠ 0 ∧ (shortMultiples w L).card = L ∧
-      ∀ y ∈ D, y ∈ k • shortMultiples w L - k • shortMultiples w L → y = 0 := by
+    ∃ w : ZMod p, w ≠ 0 ∧ (zz324 w L).card = L ∧
+      ∀ y ∈ D, y ∈ k • zz324 w L - k • zz324 w L → y = 0 := by
   have hD : 1 ≤ D.card := card_pos.mpr ⟨0, h0⟩
   have hMp : M < p :=
     (calc M = M * 1 := by omega
           _ ≤ M * D.card := Nat.mul_le_mul_left M hD).trans_lt hbudget
-  obtain ⟨w, hw⟩ := exists_direction_avoiding D M
-    (prime_small_nsmul_bijective M hMp) (by simpa only [ZMod.card] using hbudget)
+  obtain ⟨w, hw⟩ := zz119 D M
+    (zz75 M hMp) (by simpa only [ZMod.card] using hbudget)
   have hne : w ≠ 0 := by
     intro he
     have h := hw 1 (mem_Icc.mpr ⟨le_rfl, hM⟩)
     exact h (by simpa only [one_nsmul, he] using h0)
-  exact ⟨w, hne, shortMultiples_card w hne L hL,
-    fun y hy hyQ => shortMultiples_separation D w M k L hneg hbound hw y hy hyQ⟩
+  exact ⟨w, hne, zz249 w hne L hL,
+    fun y hy hyQ => zz120 D w M k L hneg hbound hw y hy hyQ⟩
 
 end OMA.AP4Counting
 end assembled_AP4_CyclicSlices
@@ -2509,10 +2509,10 @@ variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
                                                                      
                                           
-theorem graph_vertical_growth_bound (B : Finset (G × H))
+theorem zz76 (B : Finset (G × H))
     (hB : Set.InjOn Prod.fst (B : Set (G × H))) (hne : B.Nonempty)
     (K : ℚ≥0) (hsmall : ((B - B).card : ℚ≥0) ≤ K * B.card) (m : ℕ) :
-    ((horizontalFiber (m • B - m • B) 0).card : ℚ≥0) ≤ K ^ (m + m + 1) := by
+    ((zz312 (m • B - m • B) 0).card : ℚ≥0) ≤ K ^ (m + m + 1) := by
   have hb : (0 : ℚ≥0) < B.card := by exact_mod_cast hne.card_pos
   have hr : ((B - B).card : ℚ≥0) / B.card ≤ K := (div_le_iff₀ hb).mpr hsmall
   have hpr := Finset.pluennecke_ruzsa_inequality_nsmul_sub_nsmul_sub hne B (m + 1) m
@@ -2524,9 +2524,9 @@ theorem graph_vertical_growth_bound (B : Finset (G × H))
     rw [hs]
     exact hpr.trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_left₀ (by positivity) hr _) (by positivity))
-  have hv : (B.card : ℚ≥0) * (horizontalFiber (m • B - m • B) 0).card ≤
+  have hv : (B.card : ℚ≥0) * (zz312 (m • B - m • B) 0).card ≤
       ((B + (m • B - m • B)).card : ℚ≥0) := by
-    exact_mod_cast graph_mul_verticalFiber_card B (m • B - m • B) hB
+    exact_mod_cast zz64 B (m • B - m • B) hB
   apply (mul_le_mul_iff_right₀ hb).mp
   simpa only [mul_comm (K ^ (m + m + 1)) (B.card : ℚ≥0)] using hv.trans hg
 
@@ -2543,15 +2543,15 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-lemma finiteGraph_card (A : Finset G) (φ : G → H) :
-    (finiteGraph A φ).card = A.card :=
+lemma zz297 (A : Finset G) (φ : G → H) :
+    (zz351 A φ).card = A.card :=
   card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h)
 
-lemma verticalFiber_sub_neg (F : Finset (G × H)) (y : H)
-    (hy : y ∈ horizontalFiber (F - F) 0) :
-    -y ∈ horizontalFiber (F - F) 0 := by
-  apply (mem_horizontalFiber _ _ _).mpr
-  have hmem := (mem_horizontalFiber (F - F) 0 y).mp hy
+lemma zz214 (F : Finset (G × H)) (y : H)
+    (hy : y ∈ zz312 (F - F) 0) :
+    -y ∈ zz312 (F - F) 0 := by
+  apply (zz246 _ _ _).mpr
+  have hmem := (zz246 (F - F) 0 y).mp hy
   obtain ⟨a, ha, b, hb, he⟩ := mem_sub.mp hmem
   have h := sub_mem_sub hb ha
   have he' : b - a = (0, -y) := by
@@ -2567,73 +2567,73 @@ noncomputable local instance assembled_AP4_FreimanSlice : DecidableEq (ZMod p) :
 
                                                                       
                                                                          
-theorem exists_large_freiman_slice (A : Finset G) (hA : A.Nonempty)
+theorem zz100 (A : Finset G) (hA : A.Nonempty)
     (φ : G → ZMod p) (k M L : ℕ)
-    (hbudget : M * (horizontalFiber
-      (k • finiteGraph A φ - k • finiteGraph A φ) 0).card < p)
+    (hbudget : M * (zz312
+      (k • zz351 A φ - k • zz351 A φ) 0).card < p)
     (hL : L ≤ p) (hbound : k * (L - 1) ≤ M) :
     ∃ C ⊆ A, IsAddFreimanHom k (C : Set G) Set.univ φ ∧
       A.card * L ≤ p * C.card := by
-  let B := finiteGraph A φ
-  let D := horizontalFiber (k • B - k • B) 0
+  let B := zz351 A φ
+  let D := zz312 (k • B - k • B) 0
   have hB : B.Nonempty := hA.image _
   have h0 : (0 : ZMod p) ∈ D := by
-    apply (mem_horizontalFiber _ _ _).mpr
+    apply (zz246 _ _ _).mpr
     obtain ⟨z, hz⟩ := (show (k • B).Nonempty from hB.nsmul)
     exact mem_sub.mpr ⟨z, hz, z, hz, by ext <;> simp⟩
   have hneg : ∀ y ∈ D, -y ∈ D :=
-    fun y hy => verticalFiber_sub_neg (k • B) y hy
-  have hex : ∃ w : ZMod p, (shortMultiples w L).card = L ∧
-      ∀ y ∈ D, y ∈ k • shortMultiples w L - k • shortMultiples w L → y = 0 := by
+    fun y hy => zz214 (k • B) y hy
+  have hex : ∃ w : ZMod p, (zz324 w L).card = L ∧
+      ∀ y ∈ D, y ∈ k • zz324 w L - k • zz324 w L → y = 0 := by
     by_cases hM : M = 0
-    · refine ⟨1, shortMultiples_card 1 one_ne_zero L hL, ?_⟩
+    · refine ⟨1, zz249 1 one_ne_zero L hL, ?_⟩
       intro y hy hyQ
-      apply shortMultiples_separation D 1 M k L hneg hbound ?_ y hy hyQ
+      apply zz120 D 1 M k L hneg hbound ?_ y hy hyQ
       intro d hd
       have hds := mem_Icc.mp hd
       omega
-    · obtain ⟨w, _hw, hcard, hsep⟩ := exists_separated_shortMultiples D h0 hneg
+    · obtain ⟨w, _hw, hcard, hsep⟩ := zz31 D h0 hneg
         M k L (by omega) hbudget hL hbound
       exact ⟨w, hcard, hsep⟩
   obtain ⟨w, hQcard, hsep⟩ := hex
-  let Q := shortMultiples w L
-  obtain ⟨a, ha⟩ := exists_large_translated_slice B Q
+  let Q := zz324 w L
+  obtain ⟨a, ha⟩ := zz51 B Q
   let C := A.filter (fun x => φ x - a ∈ Q)
   have hCA : C ⊆ A := filter_subset _ _
-  have hslice : (B.filter (fun v => v.2 - a ∈ Q)) = finiteGraph C φ := by
+  have hslice : (B.filter (fun v => v.2 - a ∈ Q)) = zz351 C φ := by
     dsimp [B]
     ext ⟨x, y⟩
-    simp only [mem_filter, mem_finiteGraph, C]
+    simp only [mem_filter, zz313, C]
     constructor
     · rintro ⟨⟨hx, hxy⟩, hyQ⟩
       exact ⟨⟨hx, by simpa only [hxy] using hyQ⟩, hxy⟩
     · rintro ⟨⟨hx, hxQ⟩, hxy⟩
       exact ⟨⟨hx, hxy⟩, by simpa only [← hxy] using hxQ⟩
   have hFreiman : IsAddFreimanHom k (C : Set G) Set.univ φ := by
-    apply freiman_of_vertical_separation C A hCA φ k Q a
+    apply zz41 C A hCA φ k Q a
     · intro x hx
       exact (mem_filter.mp hx).2
     · intro y hy hyQ
       exact hsep y hy hyQ
   refine ⟨C, hCA, hFreiman, ?_⟩
-  have hcardB : B.card = A.card := finiteGraph_card A φ
+  have hcardB : B.card = A.card := zz297 A φ
   have hcardQ : Q.card = L := hQcard
   have hcardC : (B.filter (fun v => v.2 - a ∈ Q)).card = C.card := by
-    rw [hslice, finiteGraph_card]
+    rw [hslice, zz297]
   simpa only [hcardB, hcardQ, hcardC, ZMod.card] using ha
 
                                                                         
                                                             
-theorem freiman_restriction_vertical_bound (A : Finset G) (hA : A.Nonempty)
+theorem zz13 (A : Finset G) (hA : A.Nonempty)
     (φ : G → ZMod p) (k : ℕ) (hk : 1 ≤ k) :
     ∃ C ⊆ A, IsAddFreimanHom k (C : Set G) Set.univ φ ∧
-      A.card ≤ k * (horizontalFiber
-        (k • finiteGraph A φ - k • finiteGraph A φ) 0).card * C.card := by
-  let B := finiteGraph A φ
-  let D := horizontalFiber (k • B - k • B) 0
+      A.card ≤ k * (zz312
+        (k • zz351 A φ - k • zz351 A φ) 0).card * C.card := by
+  let B := zz351 A φ
+  let D := zz312 (k • B - k • B) 0
   have hB : B.Nonempty := hA.image _
   have h0 : (0 : ZMod p) ∈ D := by
-    apply (mem_horizontalFiber _ _ _).mpr
+    apply (zz246 _ _ _).mpr
     obtain ⟨z, hz⟩ := (show (k • B).Nonempty from hB.nsmul)
     exact mem_sub.mpr ⟨z, hz, z, hz, by ext <;> simp⟩
   let d := D.card
@@ -2670,7 +2670,7 @@ theorem freiman_restriction_vertical_bound (A : Finset G) (hA : A.Nonempty)
       _ ≤ d * (k * L) := Nat.mul_le_mul_left d hkcover
       _ = k * d * L := by ring
   obtain ⟨C, hCA, hFreiman, hmass⟩ :=
-    exists_large_freiman_slice A hA φ k M L hbudget hL hbound
+    zz100 A hA φ k M L hbudget hL hbound
   refine ⟨C, hCA, hFreiman, ?_⟩
   have hmass' : A.card * L ≤ (k * d * C.card) * L := by
     calc
@@ -2682,17 +2682,17 @@ theorem freiman_restriction_vertical_bound (A : Finset G) (hA : A.Nonempty)
 
                                                                     
                                                                     
-theorem freiman_restriction_small_difference (A : Finset G) (hA : A.Nonempty)
+theorem zz6 (A : Finset G) (hA : A.Nonempty)
     (φ : G → ZMod p) (k : ℕ) (hk : 1 ≤ k) (K : ℚ≥0)
-    (hsmall : ((finiteGraph A φ - finiteGraph A φ).card : ℚ≥0) ≤
-      K * (finiteGraph A φ).card) :
+    (hsmall : ((zz351 A φ - zz351 A φ).card : ℚ≥0) ≤
+      K * (zz351 A φ).card) :
     ∃ C ⊆ A, IsAddFreimanHom k (C : Set G) Set.univ φ ∧
       (A.card : ℚ≥0) ≤ (k : ℚ≥0) * K ^ (k + k + 1) * C.card := by
-  obtain ⟨C, hCA, hFreiman, hmass⟩ := freiman_restriction_vertical_bound A hA φ k hk
-  have hvertical := graph_vertical_growth_bound (finiteGraph A φ)
-    (finiteGraph_fst_inj A φ) (hA.image _) K hsmall k
+  obtain ⟨C, hCA, hFreiman, hmass⟩ := zz13 A hA φ k hk
+  have hvertical := zz76 (zz351 A φ)
+    (zz247 A φ) (hA.image _) K hsmall k
   have hm : (A.card : ℚ≥0) ≤ (k : ℚ≥0) *
-      (horizontalFiber (k • finiteGraph A φ - k • finiteGraph A φ) 0).card * C.card := by
+      (zz312 (k • zz351 A φ - k • zz351 A φ) 0).card * C.card := by
     exact_mod_cast hmass
   refine ⟨C, hCA, hFreiman, hm.trans ?_⟩
   exact mul_le_mul_of_nonneg_right
@@ -2712,7 +2712,7 @@ namespace OMA.AP4Counting
 variable {G H J : Type*} [AddCommGroup G] [AddCommGroup H] [AddCommGroup J]
 variable [DecidableEq G] [DecidableEq H] [DecidableEq J]
 
-lemma image_sub_addEquiv (e : G ≃+ H) (A B : Finset G) :
+lemma zz267 (e : G ≃+ H) (A B : Finset G) :
     (A - B).image e = A.image e - B.image e := by
   ext y
   constructor
@@ -2727,35 +2727,35 @@ lemma image_sub_addEquiv (e : G ≃+ H) (A B : Finset G) :
     obtain ⟨b, hb, rfl⟩ := mem_image.mp hv
     exact mem_image.mpr ⟨a - b, sub_mem_sub ha hb, map_sub e a b⟩
 
-lemma image_sub_card_addEquiv (e : G ≃+ H) (A B : Finset G) :
+lemma zz162 (e : G ≃+ H) (A B : Finset G) :
     (A.image e - B.image e).card = (A - B).card := by
-  rw [← image_sub_addEquiv]
+  rw [← zz267]
   exact card_image_of_injective _ e.injective
 
-lemma graph_subset_eq_finiteGraph (A : Finset G) (φ : G → H) (B : Finset (G × H))
-    (hB : B ⊆ finiteGraph A φ) : B = finiteGraph (B.image Prod.fst) φ := by
+lemma zz77 (A : Finset G) (φ : G → H) (B : Finset (G × H))
+    (hB : B ⊆ zz351 A φ) : B = zz351 (B.image Prod.fst) φ := by
   ext ⟨x, y⟩
   constructor
   · intro hp
-    have hφ := ((mem_finiteGraph A φ x y).mp (hB hp)).2
-    exact (mem_finiteGraph _ φ x y).mpr ⟨mem_image.mpr ⟨(x, y), hp, rfl⟩, hφ⟩
+    have hφ := ((zz313 A φ x y).mp (hB hp)).2
+    exact (zz313 _ φ x y).mpr ⟨mem_image.mpr ⟨(x, y), hp, rfl⟩, hφ⟩
   · intro hp
-    obtain ⟨hx, hφ⟩ := (mem_finiteGraph _ φ x y).mp hp
+    obtain ⟨hx, hφ⟩ := (zz313 _ φ x y).mp hp
     obtain ⟨⟨a, b⟩, hab, he⟩ := mem_image.mp hx
     change a = x at he
     subst a
-    have hb := ((mem_finiteGraph A φ x b).mp (hB hab)).2
+    have hb := ((zz313 A φ x b).mp (hB hab)).2
     have heq : b = y := hb.symm.trans hφ
     simpa only [heq] using hab
 
-lemma graph_subset_projection_card (A : Finset G) (φ : G → H) (B : Finset (G × H))
-    (hB : B ⊆ finiteGraph A φ) : B.card = (B.image Prod.fst).card := by
-  have h := congrArg Finset.card (graph_subset_eq_finiteGraph A φ B hB)
-  simpa only [finiteGraph_card] using h
+lemma zz65 (A : Finset G) (φ : G → H) (B : Finset (G × H))
+    (hB : B ⊆ zz351 A φ) : B.card = (B.image Prod.fst).card := by
+  have h := congrArg Finset.card (zz77 A φ B hB)
+  simpa only [zz297] using h
 
-lemma finiteGraph_equiv_image (e : H ≃+ J) (A : Finset G) (φ : G → H) :
-    (finiteGraph A φ).image (AddEquiv.prodCongr (AddEquiv.refl G) e) =
-      finiteGraph A (fun x => e (φ x)) := by
+lemma zz163 (e : H ≃+ J) (A : Finset G) (φ : G → H) :
+    (zz351 A φ).image (AddEquiv.prodCongr (AddEquiv.refl G) e) =
+      zz351 A (fun x => e (φ x)) := by
   ext ⟨x, y⟩
   constructor
   · intro hp
@@ -2764,11 +2764,11 @@ lemma finiteGraph_equiv_image (e : H ≃+ J) (A : Finset G) (φ : G → H) :
     have hx : u = x := congrArg Prod.fst he
     have hy : e v = y := congrArg Prod.snd he
     subst u
-    obtain ⟨hu, hv⟩ := (mem_finiteGraph A φ x v).mp huv
-    exact (mem_finiteGraph A (fun x => e (φ x)) x y).mpr ⟨hu, (congrArg e hv).trans hy⟩
+    obtain ⟨hu, hv⟩ := (zz313 A φ x v).mp huv
+    exact (zz313 A (fun x => e (φ x)) x y).mpr ⟨hu, (congrArg e hv).trans hy⟩
   · intro hp
-    obtain ⟨hx, hy⟩ := (mem_finiteGraph A (fun x => e (φ x)) x y).mp hp
-    refine mem_image.mpr ⟨(x, φ x), (mem_finiteGraph A φ x (φ x)).mpr ⟨hx, rfl⟩, ?_⟩
+    obtain ⟨hx, hy⟩ := (zz313 A (fun x => e (φ x)) x y).mp hp
+    refine mem_image.mpr ⟨(x, φ x), (zz313 A φ x (φ x)).mpr ⟨hx, rfl⟩, ?_⟩
     exact Prod.ext rfl hy
 
 end OMA.AP4Counting
@@ -2779,7 +2779,7 @@ section assembled_AP4_FreimanSize
 namespace OMA.AP4Counting
 
                                                                      
-lemma freiman_restriction_mass_bound (p a d c K η : ℝ)
+lemma zz42 (p a d c K η : ℝ)
     (ha : 0 < a) (hc : 0 ≤ c) (hK : 0 ≤ K) (hη : 0 ≤ η)
     (hsize : η ^ 9 * p ≤ 8 * a)
     (hdiff : η ^ 72 * d ≤ 524288 * p) (hquot : K * a = d)
@@ -2810,7 +2810,7 @@ lemma freiman_restriction_mass_bound (p a d c K η : ℝ)
       rw [show (290 : ℕ) = 286 + 4 by rfl, pow_add, show (2 : ℝ) ^ 4 = 16 by norm_num]
       ring
 
-lemma freiman_density_from_cubic_mass (δ p c : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+lemma zz32 (δ p c : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hp : 0 < p) (hc : 0 ≤ c)
     (hmass : (δ ^ 8 / 2) ^ 1062 * p ≤ 3 * (2 : ℝ) ^ 290 * c) :
     (δ / 2) ^ 10000 ≤ c / p := by
@@ -2859,7 +2859,7 @@ namespace OMA.AP4Counting
 
 variable {p : ℕ} [NeZero p]
 
-lemma zmod_character_eq_standard (ξ x : ZMod p) :
+lemma zz101 (ξ x : ZMod p) :
     (AddChar.zmodAddEquiv ξ) x = ZMod.stdAddChar (ξ * x) := by
   rfl
 
@@ -2871,12 +2871,12 @@ section assembled_AP4_NNRatCast
 namespace OMA.AP4Counting
 
                                                                                
-lemma nnrat_freiman_mass_to_real (a c : ℕ) (K : ℚ≥0)
+lemma zz102 (a c : ℕ) (K : ℚ≥0)
     (h : (a : ℚ≥0) ≤ 6 * K ^ 13 * c) :
     (a : ℝ) ≤ 6 * (K : ℝ) ^ 13 * c := by
   exact_mod_cast h
 
-lemma nnrat_card_product_to_real (a d : ℕ) (K : ℚ≥0)
+lemma zz103 (a d : ℕ) (K : ℚ≥0)
     (h : K * (a : ℚ≥0) = (d : ℚ≥0)) :
     (K : ℝ) * (a : ℝ) = (d : ℝ) := by
   exact_mod_cast h
@@ -2899,22 +2899,22 @@ noncomputable local instance inverseFreimanDecidableEq : DecidableEq (ZMod p) :=
                                                                          
                                                                    
 set_option maxHeartbeats 400000 in
-theorem cubicEnergy_freiman_frequencies (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hE : δ ^ 8 ≤ cubicEnergy f) :
+theorem zz33 (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hE : δ ^ 8 ≤ zz348 f) :
     ∃ (ξ : ZMod p → ZMod p) (D : Finset (ZMod p)), D.Nonempty ∧
-      (δ / 2) ^ 10000 ≤ density D ∧
+      (δ / 2) ^ 10000 ≤ zz365 D ∧
       IsAddFreimanHom 6 (D : Set (ZMod p)) Set.univ ξ ∧
       ∀ h ∈ D, δ ^ 8 / 2 ≤ Complex.normSq
-        (fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) (AddChar.zmodAddEquiv (ξ h))) := by
+        (zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) (AddChar.zmodAddEquiv (ξ h))) := by
   obtain ⟨H, φ, C, hCH, hcoeff, hsize, hdiff⟩ :=
-    cubicEnergy_structured_frequencies f hf (δ ^ 8) (pow_pos hδ 8) hE
+    zz12 f hf (δ ^ 8) (pow_pos hδ 8) hE
   simp only [ZMod.card] at hsize hdiff
   let η : ℝ := δ ^ 8 / 2
   have hη : 0 < η := by dsimp [η]; positivity
   have hp : 0 < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hCgraph : C ⊆ finiteGraph H φ := hCH
+  have hCgraph : C ⊆ zz351 H φ := hCH
   let A : Finset (ZMod p) := C.image Prod.fst
-  have hcard : C.card = A.card := graph_subset_projection_card H φ C hCgraph
+  have hcard : C.card = A.card := zz65 H φ C hCgraph
   have hCr : 0 < (C.card : ℝ) := by
     have hpos : 0 < (δ ^ 8 / 2) ^ 9 * (p : ℝ) := by positivity
     linarith only [hsize, hpos]
@@ -2926,49 +2926,49 @@ theorem cubicEnergy_freiman_frequencies (f : ZMod p → ℝ) (hf : ∀ x, |f x| 
   let E : (ZMod p × AddChar (ZMod p) ℂ) ≃+ (ZMod p × ZMod p) :=
     AddEquiv.prodCongr (AddEquiv.refl (ZMod p)) e
   let ξ : ZMod p → ZMod p := fun h => e (φ h)
-  have himage : C.image E = finiteGraph A ξ := by
-    rw [graph_subset_eq_finiteGraph H φ C hCgraph]
-    exact finiteGraph_equiv_image e A φ
-  have hdc : (finiteGraph A ξ - finiteGraph A ξ).card = (C - C).card := by
+  have himage : C.image E = zz351 A ξ := by
+    rw [zz77 H φ C hCgraph]
+    exact zz163 e A φ
+  have hdc : (zz351 A ξ - zz351 A ξ).card = (C - C).card := by
     rw [← himage]
-    exact image_sub_card_addEquiv E C C
-  let K : ℚ≥0 := ((finiteGraph A ξ - finiteGraph A ξ).card : ℚ≥0) / (A.card : ℚ≥0)
-  have hsmall : ((finiteGraph A ξ - finiteGraph A ξ).card : ℚ≥0) ≤
-      K * (finiteGraph A ξ).card := by
-    rw [finiteGraph_card]
+    exact zz162 E C C
+  let K : ℚ≥0 := ((zz351 A ξ - zz351 A ξ).card : ℚ≥0) / (A.card : ℚ≥0)
+  have hsmall : ((zz351 A ξ - zz351 A ξ).card : ℚ≥0) ≤
+      K * (zz351 A ξ).card := by
+    rw [zz297]
     exact le_of_eq (div_mul_cancel₀ _ (ne_of_gt hAn)).symm
   obtain ⟨D, hDA, hFreiman, hmass⟩ :=
-    freiman_restriction_small_difference A hA ξ 6 (by decide) K hsmall
+    zz6 A hA ξ 6 (by decide) K hsmall
   change (A.card : ℚ≥0) ≤ 6 * K ^ 13 * D.card at hmass
   have hmassR : (A.card : ℝ) ≤ 6 * (K : ℝ) ^ 13 * (D.card : ℝ) :=
-    nnrat_freiman_mass_to_real A.card D.card K hmass
+    zz102 A.card D.card K hmass
   have hquotN : K * (A.card : ℚ≥0) = ((C - C).card : ℚ≥0) := by
     dsimp [K]
     rw [div_mul_cancel₀ _ (ne_of_gt hAn), hdc]
   have hquot : (K : ℝ) * (A.card : ℝ) = ((C - C).card : ℝ) :=
-    nnrat_card_product_to_real A.card (C - C).card K hquotN
+    zz103 A.card (C - C).card K hquotN
   have hraw : (δ ^ 8 / 2) ^ 1062 * (p : ℝ) ≤ 3 * (2 : ℝ) ^ 290 * (D.card : ℝ) :=
-    freiman_restriction_mass_bound (p : ℝ) (A.card : ℝ) ((C - C).card : ℝ) (D.card : ℝ)
+    zz42 (p : ℝ) (A.card : ℝ) ((C - C).card : ℝ) (D.card : ℝ)
       (K : ℝ) (δ ^ 8 / 2) hAr (Nat.cast_nonneg _) (by positivity) hη.le
       (by simpa only [hcard, ZMod.card] using hsize)
       (by simpa only [ZMod.card] using hdiff) hquot hmassR
-  have hden := freiman_density_from_cubic_mass δ (p : ℝ) (D.card : ℝ) hδ hδ1 hp
+  have hden := zz32 δ (p : ℝ) (D.card : ℝ) hδ hδ1 hp
     (Nat.cast_nonneg _) hraw
   have hDr : 0 < (D.card : ℝ) := lt_of_lt_of_le
     (mul_pos (pow_pos (div_pos hδ (by norm_num)) 10000) hp) ((le_div_iff₀ hp).mp hden)
   have hD : D.Nonempty := card_pos.mp (by exact_mod_cast hDr)
-  refine ⟨ξ, D, hD, by simpa only [density_eq_card, ZMod.card] using hden, hFreiman, ?_⟩
+  refine ⟨ξ, D, hD, by simpa only [zz309, ZMod.card] using hden, hFreiman, ?_⟩
   intro h hh
   have hAH : A ⊆ H := by
     intro a ha
     obtain ⟨⟨x, y⟩, hxy, he⟩ := mem_image.mp ha
-    have hx := ((mem_finiteGraph H φ x y).mp (hCgraph hxy)).1
+    have hx := ((zz313 H φ x y).mp (hCgraph hxy)).1
     change x = a at he
     simpa only [he] using hx
   have he : (AddChar.zmodAddEquiv (ξ h) : AddChar (ZMod p) ℂ) = φ h := by
     exact (AddChar.zmodAddEquiv : ZMod p ≃+ AddChar (ZMod p) ℂ).apply_symm_apply _
   rw [he]
-  simpa only [derivative] using hcoeff h (hAH (hDA hh))
+  simpa only [zz356] using hcoeff h (hAH (hDA hh))
 
 end OMA.AP4Counting
 end assembled_AP4_InverseFreimanStructure
@@ -2982,7 +2982,7 @@ namespace OMA.AP4Counting
 
 variable {I : Type*} [Fintype I] [Nonempty I]
 
-noncomputable def sampleTotal (g : I → ℝ) (m : ℕ) (s : Fin m → I) : ℝ :=
+noncomputable def zz352 (g : I → ℝ) (m : ℕ) (s : Fin m → I) : ℝ :=
   ∑ i : Fin m, g (s i)
 
 end OMA.AP4Counting
@@ -2997,26 +2997,26 @@ namespace OMA.AP4Counting
 
 variable {I : Type*} [Fintype I] [Nonempty I]
 
-lemma finite_centered_mean (g : I → ℝ) :
+lemma zz229 (g : I → ℝ) :
     (𝔼 a : I, (g a - (𝔼 b : I, g b))) = 0 := by
   rw [Finset.expect_sub_distrib, Fintype.expect_const, sub_self]
 
-lemma sampleTotal_centered (g : I → ℝ) (m : ℕ) (s : Fin m → I) :
-    sampleTotal (fun a => g a - (𝔼 b : I, g b)) m s =
-      sampleTotal g m s - (m : ℝ) * (𝔼 b : I, g b) := by
-  simp only [sampleTotal, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+lemma zz230 (g : I → ℝ) (m : ℕ) (s : Fin m → I) :
+    zz352 (fun a => g a - (𝔼 b : I, g b)) m s =
+      zz352 g m s - (m : ℝ) * (𝔼 b : I, g b) := by
+  simp only [zz352, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
 
-noncomputable def sampleMean (g : I → ℝ) (m : ℕ) (s : Fin m → I) : ℝ :=
+noncomputable def zz359 (g : I → ℝ) (m : ℕ) (s : Fin m → I) : ℝ :=
   𝔼 i : Fin m, g (s i)
 
-lemma sampleMean_centered (g : I → ℝ) (m : ℕ) (hm : 0 < m) (s : Fin m → I) :
-    sampleMean g m s - (𝔼 b : I, g b) =
-      sampleTotal (fun a => g a - (𝔼 b : I, g b)) m s / (m : ℝ) := by
+lemma zz250 (g : I → ℝ) (m : ℕ) (hm : 0 < m) (s : Fin m → I) :
+    zz359 g m s - (𝔼 b : I, g b) =
+      zz352 (fun a => g a - (𝔼 b : I, g b)) m s / (m : ℝ) := by
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hm
-  rw [sampleTotal_centered, sampleMean, Fintype.expect_eq_sum_div_card]
+  rw [zz230, zz359, Fintype.expect_eq_sum_div_card]
   simp only [Fintype.card_fin]
-  change sampleTotal g m s / (m : ℝ) - _ = _
+  change zz352 g m s / (m : ℝ) - _ = _
   field_simp
   <;> ring
 
@@ -3034,7 +3034,7 @@ namespace OMA.AP4Counting
 
                                                                       
                                                        
-lemma half_samples_below_twice_bound {I : Type*} [Fintype I]
+lemma zz43 {I : Type*} [Fintype I]
     (f : I → ℝ) (M : ℝ) (hM0 : 0 ≤ M) (hf : ∀ i, 0 ≤ f i)
     (hmean : (𝔼 i : I, f i) ≤ M) :
     Fintype.card I ≤ 2 * (univ.filter (fun i => f i ≤ 2 * M)).card := by
@@ -3096,12 +3096,12 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def translateAverage (A : Finset G) (g : G → ℝ) (x : G) : ℝ :=
+noncomputable def zz298 (A : Finset G) (g : G → ℝ) (x : G) : ℝ :=
   𝔼 a : ↥A, g (x - a.val)
 
-noncomputable def empiricalTranslate (A : Finset G) (g : G → ℝ)
+noncomputable def zz268 (A : Finset G) (g : G → ℝ)
     (m : ℕ) (s : Fin m → ↥A) (x : G) : ℝ :=
-  sampleMean (fun a : ↥A => g (x - a.val)) m s
+  zz359 (fun a : ↥A => g (x - a.val)) m s
 
 end OMA.AP4Counting
 end assembled_AP4_SamplingConvolution
@@ -3114,7 +3114,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma large_fiber_over_target {I J : Type*} [DecidableEq J]
+lemma zz164 {I J : Type*} [DecidableEq J]
     (D : Finset I) (Y : Finset J) (hY : Y.Nonempty) (f : I → J)
     (hf : ∀ x ∈ D, f x ∈ Y) :
     ∃ y ∈ Y, D.card ≤ Y.card * (D.filter (fun x => f x = y)).card := by
@@ -3128,7 +3128,7 @@ lemma large_fiber_over_target {I J : Type*} [DecidableEq J]
 
                                                                             
                                         
-theorem many_translates_of_good_tuples {G : Type*} [AddCommGroup G] [DecidableEq G]
+theorem zz44 {G : Type*} [AddCommGroup G] [DecidableEq G]
     (A S : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
     (m : ℕ) (F : Finset (Fin m → ↥A)) :
     ∃ (u : Fin m → G) (T : Finset G), T ⊆ S ∧
@@ -3146,7 +3146,7 @@ theorem many_translates_of_good_tuples {G : Type*} [AddCommGroup G] [DecidableEq
     apply Fintype.mem_piFinset.mpr
     intro i
     exact add_mem_add (mem_product.mp hp).1 (p.2 i).property
-  obtain ⟨u, _huY, hcount⟩ := large_fiber_over_target D Y hY shiftTuple hmap
+  obtain ⟨u, _huY, hcount⟩ := zz164 D Y hY shiftTuple hmap
   let K := D.filter (fun p => shiftTuple p = u)
   let T := K.image Prod.fst
   have hTS : T ⊆ S := by
@@ -3192,7 +3192,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma sub_even_power_le (u v : ℝ) (r : ℕ) :
+lemma zz281 (u v : ℝ) (r : ℕ) :
     (u - v) ^ (2 * r) ≤ (2 : ℝ) ^ (2 * r) * (u ^ (2 * r) + v ^ (2 * r)) := by
   have hnonneg (z : ℝ) : 0 ≤ z ^ (2 * r) := by
     rw [pow_mul]
@@ -3215,71 +3215,71 @@ lemma sub_even_power_le (u v : ℝ) (r : ℕ) :
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def empiricalTuple (g : G → ℝ) {m : ℕ} (u : Fin m → G) (x : G) : ℝ :=
+noncomputable def zz325 (g : G → ℝ) {m : ℕ} (u : Fin m → G) (x : G) : ℝ :=
   𝔼 i : Fin m, g (x - u i)
 
-lemma empiricalTuple_translate (A : Finset G) (g : G → ℝ) (m : ℕ)
+lemma zz140 (A : Finset G) (g : G → ℝ) (m : ℕ)
     (s : Fin m → ↥A) (u : Fin m → G) (t : G)
     (hu : ∀ i, u i = t + (s i).val) (x : G) :
-    empiricalTuple g u (x + t) = empiricalTranslate A g m s x := by
-  unfold empiricalTuple empiricalTranslate sampleMean
+    zz325 g u (x + t) = zz268 A g m s x := by
+  unfold zz325 zz268 zz359
   apply expect_congr rfl
   intro i _
   congr 1
   rw [hu i]
   abel
 
-lemma empiricalTuple_shift_error (A : Finset G) (g : G → ℝ) (m n : ℕ)
+lemma zz104 (A : Finset G) (g : G → ℝ) (m n : ℕ)
     (s : Fin m → ↥A) (u : Fin m → G) (t : G)
     (hu : ∀ i, u i = t + (s i).val) :
-    (𝔼 x : G, (empiricalTuple g u x - translateAverage A g (x - t)) ^ n) =
-      𝔼 x : G, (empiricalTranslate A g m s x - translateAverage A g x) ^ n := by
+    (𝔼 x : G, (zz325 g u x - zz298 A g (x - t)) ^ n) =
+      𝔼 x : G, (zz268 A g m s x - zz298 A g x) ^ n := by
   calc
-    _ = 𝔼 x : G, (empiricalTuple g u (x + t) - translateAverage A g ((x + t) - t)) ^ n :=
+    _ = 𝔼 x : G, (zz325 g u (x + t) - zz298 A g ((x + t) - t)) ^ n :=
       (Fintype.expect_equiv (Equiv.addRight t)
-        (fun x : G => (empiricalTuple g u (x + t) - translateAverage A g ((x + t) - t)) ^ n)
-        (fun x : G => (empiricalTuple g u x - translateAverage A g (x - t)) ^ n)
+        (fun x : G => (zz325 g u (x + t) - zz298 A g ((x + t) - t)) ^ n)
+        (fun x : G => (zz325 g u x - zz298 A g (x - t)) ^ n)
         (fun _ => rfl)).symm
     _ = _ := by
       apply expect_congr rfl
       intro x _
-      rw [empiricalTuple_translate A g m s u t hu]
+      rw [zz140 A g m s u t hu]
       simp
 
 variable [DecidableEq G]
 
                                                                                   
-theorem croot_transport_even (A S : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
+theorem zz231 (A S : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
     (g : G → ℝ) (m r : ℕ) (F : Finset (Fin m → ↥A)) (B : ℝ)
     (hF : ∀ s ∈ F,
-      (𝔼 x : G, (empiricalTranslate A g m s x - translateAverage A g x) ^ (2 * r)) ≤ B) :
+      (𝔼 x : G, (zz268 A g m s x - zz298 A g x) ^ (2 * r)) ≤ B) :
     ∃ T ⊆ S, S.card * F.card ≤ (S + A).card ^ m * T.card ∧
       ∀ d ∈ T - T,
-        (𝔼 x : G, (translateAverage A g (x + d) - translateAverage A g x) ^ (2 * r)) ≤
+        (𝔼 x : G, (zz298 A g (x + d) - zz298 A g x) ^ (2 * r)) ≤
           (2 : ℝ) ^ (2 * r + 1) * B := by
-  obtain ⟨u, T, hTS, hcard, hwitness⟩ := many_translates_of_good_tuples A S hA hS m F
+  obtain ⟨u, T, hTS, hcard, hwitness⟩ := zz44 A S hA hS m F
   have herror (t : G) (ht : t ∈ T) :
-      (𝔼 x : G, (empiricalTuple g u x - translateAverage A g (x - t)) ^ (2 * r)) ≤ B := by
+      (𝔼 x : G, (zz325 g u x - zz298 A g (x - t)) ^ (2 * r)) ≤ B := by
     obtain ⟨s, hs, hu⟩ := hwitness t ht
-    rw [empiricalTuple_shift_error A g m (2 * r) s u t hu]
+    rw [zz104 A g m (2 * r) s u t hu]
     exact hF s hs
   have hpair (t t' : G) (ht : t ∈ T) (ht' : t' ∈ T) :
-      (𝔼 x : G, (translateAverage A g (x - t') - translateAverage A g (x - t)) ^ (2 * r)) ≤
+      (𝔼 x : G, (zz298 A g (x - t') - zz298 A g (x - t)) ^ (2 * r)) ≤
         (2 : ℝ) ^ (2 * r + 1) * B := by
     calc
       _ ≤ 𝔼 x : G, (2 : ℝ) ^ (2 * r) *
-          ((empiricalTuple g u x - translateAverage A g (x - t)) ^ (2 * r) +
-            (empiricalTuple g u x - translateAverage A g (x - t')) ^ (2 * r)) := by
+          ((zz325 g u x - zz298 A g (x - t)) ^ (2 * r) +
+            (zz325 g u x - zz298 A g (x - t')) ^ (2 * r)) := by
         apply expect_le_expect
         intro x _
-        have he : translateAverage A g (x - t') - translateAverage A g (x - t) =
-            (empiricalTuple g u x - translateAverage A g (x - t)) -
-              (empiricalTuple g u x - translateAverage A g (x - t')) := by ring
+        have he : zz298 A g (x - t') - zz298 A g (x - t) =
+            (zz325 g u x - zz298 A g (x - t)) -
+              (zz325 g u x - zz298 A g (x - t')) := by ring
         rw [he]
-        exact sub_even_power_le _ _ r
+        exact zz281 _ _ r
       _ = (2 : ℝ) ^ (2 * r) *
-          ((𝔼 x : G, (empiricalTuple g u x - translateAverage A g (x - t)) ^ (2 * r)) +
-            (𝔼 x : G, (empiricalTuple g u x - translateAverage A g (x - t')) ^ (2 * r))) := by
+          ((𝔼 x : G, (zz325 g u x - zz298 A g (x - t)) ^ (2 * r)) +
+            (𝔼 x : G, (zz325 g u x - zz298 A g (x - t')) ^ (2 * r))) := by
         rw [← mul_expect, expect_add_distrib]
       _ ≤ (2 : ℝ) ^ (2 * r) * (B + B) :=
         mul_le_mul_of_nonneg_left (add_le_add (herror t ht) (herror t' ht'))
@@ -3289,12 +3289,12 @@ theorem croot_transport_even (A S : Finset G) (hA : A.Nonempty) (hS : S.Nonempty
   intro d hd
   obtain ⟨t, ht, t', ht', rfl⟩ := mem_sub.mp hd
   have he :
-      (𝔼 x : G, (translateAverage A g (x + (t - t')) - translateAverage A g x) ^ (2 * r)) =
-        𝔼 x : G, (translateAverage A g (x - t') - translateAverage A g (x - t)) ^ (2 * r) := by
+      (𝔼 x : G, (zz298 A g (x + (t - t')) - zz298 A g x) ^ (2 * r)) =
+        𝔼 x : G, (zz298 A g (x - t') - zz298 A g (x - t)) ^ (2 * r) := by
     apply Fintype.expect_equiv (Equiv.addRight t)
     intro x
-    change (translateAverage A g (x + (t - t')) - translateAverage A g x) ^ (2 * r) =
-      (translateAverage A g ((x + t) - t') - translateAverage A g ((x + t) - t)) ^ (2 * r)
+    change (zz298 A g (x + (t - t')) - zz298 A g x) ^ (2 * r) =
+      (zz298 A g ((x + t) - t') - zz298 A g ((x + t) - t)) ^ (2 * r)
     have hx : (x + t) - t' = x + (t - t') := by abel
     rw [hx]
     simp
@@ -3314,7 +3314,7 @@ namespace OMA.AP4Counting
 
 variable {I J : Type*} [DecidableEq J]
 
-def swapSampleCoordinate (j : J) : ((J → I) × I) ≃ ((J → I) × I) where
+def zz232 (j : J) : ((J → I) × I) ≃ ((J → I) × I) where
   toFun p := (Function.update p.1 j p.2, p.1 j)
   invFun p := (Function.update p.1 j p.2, p.1 j)
   left_inv p := by
@@ -3338,23 +3338,23 @@ def swapSampleCoordinate (j : J) : ((J → I) × I) ≃ ((J → I) × I) where
 
 variable [Fintype I] [Nonempty I] [Fintype J]
 
-lemma expect_resample_coordinate (j : J) (F : (J → I) → ℝ) :
+lemma zz105 (j : J) (F : (J → I) → ℝ) :
     (𝔼 s : J → I, F s) = 𝔼 s : J → I, 𝔼 a : I, F (Function.update s j a) := by
-  have he := Fintype.expect_equiv (swapSampleCoordinate (I := I) j)
+  have he := Fintype.expect_equiv (zz232 (I := I) j)
     (fun p : (J → I) × I => F (Function.update p.1 j p.2))
     (fun p : (J → I) × I => F p.1) (fun _ => rfl)
   calc
     _ = 𝔼 p : (J → I) × I, F p.1 := by
-      have hp := real_expect_pair (fun (s : J → I) (_a : I) => F s)
+      have hp := zz294 (fun (s : J → I) (_a : I) => F s)
       simpa only [Fintype.expect_const] using hp.symm
     _ = 𝔼 p : (J → I) × I, F (Function.update p.1 j p.2) := he.symm
-    _ = _ := real_expect_pair (fun s a => F (Function.update s j a))
+    _ = _ := zz294 (fun s a => F (Function.update s j a))
 
-lemma expect_centered_coordinate_mul (j : J) (g : I → ℝ)
+lemma zz45 (j : J) (g : I → ℝ)
     (hg : (𝔼 a : I, g a) = 0) (F : (J → I) → ℝ)
     (hF : ∀ s a, F (Function.update s j a) = F s) :
     (𝔼 s : J → I, g (s j) * F s) = 0 := by
-  rw [expect_resample_coordinate j]
+  rw [zz105 j]
   calc
     _ = 𝔼 s : J → I, 𝔼 a : I, g a * F s := by
       apply expect_congr rfl
@@ -3369,7 +3369,7 @@ lemma expect_centered_coordinate_mul (j : J) (g : I → ℝ)
     _ = 0 := by simp [hg]
 
                                                                                   
-lemma expect_monomial_zero_of_singleton {T : Type*} [Fintype T] [DecidableEq T]
+lemma zz16 {T : Type*} [Fintype T] [DecidableEq T]
     (η : T → J) (t : T) (hsingle : ∀ u, η u = η t → u = t)
     (g : I → ℝ) (hg : (𝔼 a : I, g a) = 0) :
     (𝔼 s : J → I, ∏ u : T, g (s (η u))) = 0 := by
@@ -3386,7 +3386,7 @@ lemma expect_monomial_zero_of_singleton {T : Type*} [Fintype T] [DecidableEq T]
       apply expect_congr rfl
       intro s _
       exact hfactor s
-    _ = 0 := expect_centered_coordinate_mul (η t) g hg F hF
+    _ = 0 := zz45 (η t) g hg F hF
 
 end OMA.AP4Counting
 end assembled_AP4_FiniteResampling
@@ -3399,11 +3399,11 @@ open Classical
 
 namespace OMA.AP4Counting
 
-def NoSingletonPattern {T J : Type*} (η : T → J) : Prop :=
+def zz269 {T J : Type*} (η : T → J) : Prop :=
   ¬ ∃ t, ∀ u, η u = η t → u = t
 
-lemma noSingleton_support_card (m r : ℕ) (η : Fin (2 * r) → Fin m)
-    (hη : NoSingletonPattern η) : (univ.image η).card ≤ r := by
+lemma zz141 (m r : ℕ) (η : Fin (2 * r) → Fin m)
+    (hη : zz269 η) : (univ.image η).card ≤ r := by
   let R := (univ : Finset (Fin (2 * r))).image η
   have hother (t : Fin (2 * r)) : ∃ u, η u = η t ∧ u ≠ t := by
     by_contra h
@@ -3440,7 +3440,7 @@ lemma noSingleton_support_card (m r : ℕ) (η : Fin (2 * r) → Fin m)
   change R.card ≤ r
   omega
 
-lemma factor_through_fin_of_image_card {T J : Type*} [Fintype T] [Nonempty T]
+lemma zz24 {T J : Type*} [Fintype T] [Nonempty T]
     [DecidableEq J] (η : T → J) (r : ℕ) (hcard : (univ.image η).card ≤ r) :
     ∃ (ξ : Fin r → J) (κ : T → Fin r), ∀ t, ξ (κ t) = η t := by
   let R := (univ : Finset T).image η
@@ -3457,19 +3457,19 @@ lemma factor_through_fin_of_image_card {T J : Type*} [Fintype T] [Nonempty T]
   exact congrArg Subtype.val hi
 
                                                                                          
-theorem noSingletonPatterns_card_le (m r : ℕ) (hr : 0 < r) :
-    (univ.filter (fun η : Fin (2 * r) → Fin m => NoSingletonPattern η)).card ≤
+theorem zz78 (m r : ℕ) (hr : 0 < r) :
+    (univ.filter (fun η : Fin (2 * r) → Fin m => zz269 η)).card ≤
       m ^ r * r ^ (2 * r) := by
   letI : Nonempty (Fin (2 * r)) := ⟨⟨0, by omega⟩⟩
-  let P := univ.filter (fun η : Fin (2 * r) → Fin m => NoSingletonPattern η)
+  let P := univ.filter (fun η : Fin (2 * r) → Fin m => zz269 η)
   let V := (univ : Finset ((Fin r → Fin m) × (Fin (2 * r) → Fin r)))
   let compose : ((Fin r → Fin m) × (Fin (2 * r) → Fin r)) → (Fin (2 * r) → Fin m) :=
     fun p => p.1 ∘ p.2
   have hsub : P ⊆ V.image compose := by
     intro η hη
-    have hs : NoSingletonPattern η := (mem_filter.mp hη).2
-    obtain ⟨ξ, κ, hfac⟩ := factor_through_fin_of_image_card η r
-      (noSingleton_support_card m r η hs)
+    have hs : zz269 η := (mem_filter.mp hη).2
+    obtain ⟨ξ, κ, hfac⟩ := zz24 η r
+      (zz141 m r η hs)
     exact mem_image.mpr ⟨(ξ, κ), mem_univ _, funext hfac⟩
   calc
     P.card ≤ (V.image compose).card := card_le_card hsub
@@ -3490,11 +3490,11 @@ namespace OMA.AP4Counting
 
 variable {I : Type*} [Fintype I] [Nonempty I]
 
-lemma expected_monomial_bound {T J : Type*} [Fintype T] [DecidableEq T]
+lemma zz165 {T J : Type*} [Fintype T] [DecidableEq T]
     [Fintype J] [DecidableEq J] (η : T → J) (g : I → ℝ)
     (hg0 : (𝔼 a : I, g a) = 0) (hg : ∀ a, |g a| ≤ 1) :
-    (𝔼 s : J → I, ∏ u : T, g (s (η u))) ≤ if NoSingletonPattern η then 1 else 0 := by
-  by_cases hs : NoSingletonPattern η
+    (𝔼 s : J → I, ∏ u : T, g (s (η u))) ≤ if zz269 η then 1 else 0 := by
+  by_cases hs : zz269 η
   · rw [if_pos hs]
     apply expect_le univ_nonempty
     intro s _
@@ -3503,30 +3503,30 @@ lemma expected_monomial_bound {T J : Type*} [Fintype T] [DecidableEq T]
       _ = ∏ u : T, |g (s (η u))| := abs_prod _ _
       _ ≤ 1 := prod_le_one (fun _ _ => abs_nonneg _) (fun u _ => hg (s (η u)))
   · have hex : ∃ t, ∀ u, η u = η t → u = t := by
-      simpa only [NoSingletonPattern, not_not] using hs
+      simpa only [zz269, not_not] using hs
     obtain ⟨t, ht⟩ := hex
     rw [if_neg hs]
-    exact le_of_eq (expect_monomial_zero_of_singleton η t ht g hg0)
+    exact le_of_eq (zz16 η t ht g hg0)
 
                                                                                           
-theorem sampleTotal_even_moment_le (g : I → ℝ)
+theorem zz106 (g : I → ℝ)
     (hg0 : (𝔼 a : I, g a) = 0) (hg : ∀ a, |g a| ≤ 1)
     (m r : ℕ) (hr : 0 < r) :
-    (𝔼 s : Fin m → I, sampleTotal g m s ^ (2 * r)) ≤
+    (𝔼 s : Fin m → I, zz352 g m s ^ (2 * r)) ≤
       (m : ℝ) ^ r * (r : ℝ) ^ (2 * r) := by
-  simp_rw [sampleTotal, Fintype.sum_pow]
+  simp_rw [zz352, Fintype.sum_pow]
   rw [expect_sum_comm]
   calc
-    _ ≤ ∑ η : Fin (2 * r) → Fin m, if NoSingletonPattern η then (1 : ℝ) else 0 := by
+    _ ≤ ∑ η : Fin (2 * r) → Fin m, if zz269 η then (1 : ℝ) else 0 := by
       apply sum_le_sum
       intro η _
-      exact expected_monomial_bound η g hg0 hg
-    _ = ((univ.filter (fun η : Fin (2 * r) → Fin m => NoSingletonPattern η)).card : ℝ) :=
+      exact zz165 η g hg0 hg
+    _ = ((univ.filter (fun η : Fin (2 * r) → Fin m => zz269 η)).card : ℝ) :=
       sum_boole _ _
     _ ≤ (m : ℝ) ^ r * (r : ℝ) ^ (2 * r) := by
-      exact_mod_cast noSingletonPatterns_card_le m r hr
+      exact_mod_cast zz78 m r hr
 
-lemma centered_unit_interval_bound (g : I → ℝ) (hg : ∀ a, 0 ≤ g a ∧ g a ≤ 1) :
+lemma zz66 (g : I → ℝ) (hg : ∀ a, 0 ≤ g a ∧ g a ≤ 1) :
     ∀ a, |g a - (𝔼 b : I, g b)| ≤ 1 := by
   have h0 : 0 ≤ 𝔼 a : I, g a := expect_nonneg (fun a _ => (hg a).1)
   have h1 : (𝔼 a : I, g a) ≤ 1 := expect_le univ_nonempty (fun a _ => (hg a).2)
@@ -3536,18 +3536,18 @@ lemma centered_unit_interval_bound (g : I → ℝ) (hg : ∀ a, 0 ≤ g a ∧ g 
 
                                                                             
                                                                              
-theorem sampleMean_even_error_le (g : I → ℝ) (hg : ∀ a, 0 ≤ g a ∧ g a ≤ 1)
+theorem zz142 (g : I → ℝ) (hg : ∀ a, 0 ≤ g a ∧ g a ≤ 1)
     (m r : ℕ) (hm : 0 < m) (hr : 0 < r) :
-    (𝔼 s : Fin m → I, (sampleMean g m s - (𝔼 a : I, g a)) ^ (2 * r)) ≤
+    (𝔼 s : Fin m → I, (zz359 g m s - (𝔼 a : I, g a)) ^ (2 * r)) ≤
       ((r : ℝ) ^ 2 / (m : ℝ)) ^ r := by
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hm
-  simp_rw [sampleMean_centered g m hm, div_pow]
+  simp_rw [zz250 g m hm, div_pow]
   rw [← expect_div]
   calc
     _ ≤ ((m : ℝ) ^ r * (r : ℝ) ^ (2 * r)) / (m : ℝ) ^ (2 * r) :=
       div_le_div_of_nonneg_right
-        (sampleTotal_even_moment_le (fun a => g a - (𝔼 b : I, g b))
-          (finite_centered_mean g) (centered_unit_interval_bound g hg) m r hr)
+        (zz106 (fun a => g a - (𝔼 b : I, g b))
+          (zz229 g) (zz66 g hg) m r hr)
         (pow_nonneg (Nat.cast_nonneg m) _)
     _ = _ := by
       simp only [div_pow, ← pow_mul, two_mul, pow_add]
@@ -3567,42 +3567,42 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def samplingEvenError (A : Finset G) (g : G → ℝ)
+noncomputable def zz282 (A : Finset G) (g : G → ℝ)
     (m r : ℕ) (s : Fin m → ↥A) : ℝ :=
-  𝔼 x : G, (empiricalTranslate A g m s x - translateAverage A g x) ^ (2 * r)
+  𝔼 x : G, (zz268 A g m s x - zz298 A g x) ^ (2 * r)
 
-lemma samplingEvenError_nonneg (A : Finset G) (g : G → ℝ)
-    (m r : ℕ) (s : Fin m → ↥A) : 0 ≤ samplingEvenError A g m r s := by
+lemma zz143 (A : Finset G) (g : G → ℝ)
+    (m r : ℕ) (s : Fin m → ↥A) : 0 ≤ zz282 A g m r s := by
   apply expect_nonneg
   intro x _
   rw [pow_mul]
   exact pow_nonneg (sq_nonneg _) r
 
-theorem samplingEvenError_mean_le (A : Finset G) (hA : A.Nonempty) (g : G → ℝ)
+theorem zz121 (A : Finset G) (hA : A.Nonempty) (g : G → ℝ)
     (hg : ∀ x, 0 ≤ g x ∧ g x ≤ 1) (m r : ℕ) (hm : 0 < m) (hr : 0 < r) :
-    (𝔼 s : Fin m → ↥A, samplingEvenError A g m r s) ≤
+    (𝔼 s : Fin m → ↥A, zz282 A g m r s) ≤
       ((r : ℝ) ^ 2 / (m : ℝ)) ^ r := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  unfold samplingEvenError empiricalTranslate translateAverage
+  unfold zz282 zz268 zz298
   rw [expect_comm]
   apply expect_le univ_nonempty
   intro x _
-  exact sampleMean_even_error_le (fun a : ↥A => g (x - a.val))
+  exact zz142 (fun a : ↥A => g (x - a.val))
     (fun a => hg (x - a.val)) m r hm hr
 
-noncomputable def goodEvenSamplingTuples (A : Finset G) (g : G → ℝ) (m r : ℕ) :
+noncomputable def zz193 (A : Finset G) (g : G → ℝ) (m r : ℕ) :
     Finset (Fin m → ↥A) :=
-  univ.filter (fun s => samplingEvenError A g m r s ≤ 2 * ((r : ℝ) ^ 2 / (m : ℝ)) ^ r)
+  univ.filter (fun s => zz282 A g m r s ≤ 2 * ((r : ℝ) ^ 2 / (m : ℝ)) ^ r)
 
-theorem goodEvenSamplingTuples_card (A : Finset G) (hA : A.Nonempty) (g : G → ℝ)
+theorem zz79 (A : Finset G) (hA : A.Nonempty) (g : G → ℝ)
     (hg : ∀ x, 0 ≤ g x ∧ g x ≤ 1) (m r : ℕ) (hm : 0 < m) (hr : 0 < r) :
-    A.card ^ m ≤ 2 * (goodEvenSamplingTuples A g m r).card := by
+    A.card ^ m ≤ 2 * (zz193 A g m r).card := by
   have hM0 : 0 ≤ ((r : ℝ) ^ 2 / (m : ℝ)) ^ r :=
     pow_nonneg (div_nonneg (sq_nonneg _) (Nat.cast_nonneg m)) r
-  have h := half_samples_below_twice_bound (samplingEvenError A g m r)
-    (((r : ℝ) ^ 2 / (m : ℝ)) ^ r) hM0 (samplingEvenError_nonneg A g m r)
-    (samplingEvenError_mean_le A hA g hg m r hm hr)
-  simpa only [goodEvenSamplingTuples, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin] using h
+  have h := zz43 (zz282 A g m r)
+    (((r : ℝ) ^ 2 / (m : ℝ)) ^ r) hM0 (zz143 A g m r)
+    (zz121 A hA g hg m r hm hr)
+  simpa only [zz193, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin] using h
 
 end OMA.AP4Counting
 end assembled_AP4_SamplingEvenConvolution
@@ -3620,22 +3620,22 @@ variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
                                                                        
                                                                              
                                               
-theorem croot_sisask_even_unit_interval (A S : Finset G)
+theorem zz34 (A S : Finset G)
     (hA : A.Nonempty) (hS : S.Nonempty) (g : G → ℝ)
     (hg : ∀ x, 0 ≤ g x ∧ g x ≤ 1) (m r : ℕ) (hm : 0 < m) (hr : 0 < r) :
     ∃ T ⊆ S, T.Nonempty ∧
       S.card * A.card ^ m ≤ 2 * (S + A).card ^ m * T.card ∧
       ∀ d ∈ T - T,
-        (𝔼 x : G, (translateAverage A g (x + d) - translateAverage A g x) ^ (2 * r)) ≤
+        (𝔼 x : G, (zz298 A g (x + d) - zz298 A g x) ^ (2 * r)) ≤
           (2 : ℝ) ^ (2 * r + 2) * ((r : ℝ) ^ 2 / (m : ℝ)) ^ r := by
-  let F := goodEvenSamplingTuples A g m r
+  let F := zz193 A g m r
   let D : ℝ := ((r : ℝ) ^ 2 / (m : ℝ)) ^ r
   have hF : ∀ s ∈ F,
-      (𝔼 x : G, (empiricalTranslate A g m s x - translateAverage A g x) ^ (2 * r)) ≤ 2 * D := by
+      (𝔼 x : G, (zz268 A g m s x - zz298 A g x) ^ (2 * r)) ≤ 2 * D := by
     intro s hs
     exact (mem_filter.mp hs).2
-  obtain ⟨T, hTS, hcard, hperiod⟩ := croot_transport_even A S hA hS g m r F (2 * D) hF
-  have hgood : A.card ^ m ≤ 2 * F.card := goodEvenSamplingTuples_card A hA g hg m r hm hr
+  obtain ⟨T, hTS, hcard, hperiod⟩ := zz231 A S hA hS g m r F (2 * D) hF
+  have hgood : A.card ^ m ≤ 2 * F.card := zz79 A hA g hg m r hm hr
   have hmass : S.card * A.card ^ m ≤ 2 * (S + A).card ^ m * T.card := by
     calc
       _ ≤ S.card * (2 * F.card) := Nat.mul_le_mul_left S.card hgood
@@ -3673,27 +3673,27 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma density_pos_of_nonempty (A : Finset K) (hA : A.Nonempty) : 0 < density A := by
-  rw [density_eq_card]
+lemma zz166 (A : Finset K) (hA : A.Nonempty) : 0 < zz365 A := by
+  rw [zz309]
   exact div_pos (by exact_mod_cast card_pos.mpr hA) (by exact_mod_cast Fintype.card_pos)
 
-lemma croot_density_of_card (A T : Finset K) (m : ℕ)
+lemma zz215 (A T : Finset K) (m : ℕ)
     (hm : Fintype.card K * A.card ^ m ≤ 2 * (Fintype.card K) ^ m * T.card) :
-    density A ^ m ≤ 2 * density T := by
+    zz365 A ^ m ≤ 2 * zz365 T := by
   have hq : 0 < (Fintype.card K : ℝ) := by exact_mod_cast Fintype.card_pos
   have hreal : (Fintype.card K : ℝ) * (A.card : ℝ) ^ m ≤
       2 * (Fintype.card K : ℝ) ^ m * (T.card : ℝ) := by exact_mod_cast hm
   have hqn : (Fintype.card K : ℝ) ^ m ≠ 0 := pow_ne_zero m (ne_of_gt hq)
-  have hleft : ((Fintype.card K : ℝ) * (Fintype.card K : ℝ) ^ m) * density A ^ m =
+  have hleft : ((Fintype.card K : ℝ) * (Fintype.card K : ℝ) ^ m) * zz365 A ^ m =
       (Fintype.card K : ℝ) * (A.card : ℝ) ^ m := by
-    rw [density_eq_card, div_pow]
+    rw [zz309, div_pow]
     calc
       _ = (Fintype.card K : ℝ) *
           (((A.card : ℝ) ^ m / (Fintype.card K : ℝ) ^ m) * (Fintype.card K : ℝ) ^ m) := by ring
       _ = _ := by rw [div_mul_cancel₀ _ hqn]
-  have hright : ((Fintype.card K : ℝ) * (Fintype.card K : ℝ) ^ m) * (2 * density T) =
+  have hright : ((Fintype.card K : ℝ) * (Fintype.card K : ℝ) ^ m) * (2 * zz365 T) =
       2 * (Fintype.card K : ℝ) ^ m * (T.card : ℝ) := by
-    rw [density_eq_card]
+    rw [zz309]
     calc
       _ = 2 * (Fintype.card K : ℝ) ^ m *
           (((T.card : ℝ) / (Fintype.card K : ℝ)) * (Fintype.card K : ℝ)) := by ring
@@ -3703,14 +3703,14 @@ lemma croot_density_of_card (A T : Finset K) (m : ℕ)
   exact hreal
 
                                                                      
-theorem croot_sisask_even_dense (A : Finset K) (hA : A.Nonempty)
+theorem zz167 (A : Finset K) (hA : A.Nonempty)
     (g : K → ℝ) (hg : ∀ x, 0 ≤ g x ∧ g x ≤ 1)
     (m r : ℕ) (hm : 0 < m) (hr : 0 < r) :
-    ∃ T : Finset K, T.Nonempty ∧ density A ^ m ≤ 2 * density T ∧
+    ∃ T : Finset K, T.Nonempty ∧ zz365 A ^ m ≤ 2 * zz365 T ∧
       ∀ d ∈ T - T,
-        (𝔼 x : K, (translateAverage A g (x + d) - translateAverage A g x) ^ (2 * r)) ≤
+        (𝔼 x : K, (zz298 A g (x + d) - zz298 A g x) ^ (2 * r)) ≤
           (2 : ℝ) ^ (2 * r + 2) * ((r : ℝ) ^ 2 / (m : ℝ)) ^ r := by
-  obtain ⟨T, _hTS, hT, hcard, hperiod⟩ := croot_sisask_even_unit_interval
+  obtain ⟨T, _hTS, hT, hcard, hperiod⟩ := zz34
     A univ hA univ_nonempty g hg m r hm hr
   have hsum : (univ : Finset K) + A = univ := by
     ext x
@@ -3720,7 +3720,7 @@ theorem croot_sisask_even_dense (A : Finset K) (hA : A.Nonempty)
       obtain ⟨a, ha⟩ := hA
       exact mem_add.mpr ⟨x - a, mem_univ _, a, ha, sub_add_cancel x a⟩
   simp only [hsum, card_univ] at hcard
-  exact ⟨T, hT, croot_density_of_card A T m hcard, hperiod⟩
+  exact ⟨T, hT, zz215 A T m hcard, hperiod⟩
 
 end OMA.AP4Counting
 end assembled_AP4_CrootDensity
@@ -3735,68 +3735,68 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def meanCharacter (A : Finset G) (χ : AddChar G ℂ) : ℂ :=
+noncomputable def zz335 (A : Finset G) (χ : AddChar G ℂ) : ℂ :=
   𝔼 a : ↥A, χ a.val
 
-noncomputable def rieszCoeff (A : Finset G) (Λ : Finset (AddChar G ℂ)) (c : ℝ)
+noncomputable def zz360 (A : Finset G) (Λ : Finset (AddChar G ℂ)) (c : ℝ)
     (χ : AddChar G ℂ) : ℂ :=
-  if χ ∈ Λ then (c : ℂ) * conj (meanCharacter A χ) else 0
+  if χ ∈ Λ then (c : ℂ) * conj (zz335 A χ) else 0
 
-noncomputable def rieszProduct (A : Finset G) (Λ : Finset (AddChar G ℂ)) (c : ℝ) (x : G) : ℝ :=
-  ∏ χ : AddChar G ℂ, (1 + (rieszCoeff A Λ c χ * χ x).re)
+noncomputable def zz341 (A : Finset G) (Λ : Finset (AddChar G ℂ)) (c : ℝ) (x : G) : ℝ :=
+  ∏ χ : AddChar G ℂ, (1 + (zz360 A Λ c χ * χ x).re)
 
-lemma meanCharacter_norm_le_one (A : Finset G) (hA : A.Nonempty) (χ : AddChar G ℂ) :
-    ‖meanCharacter A χ‖ ≤ 1 := by
+lemma zz122 (A : Finset G) (hA : A.Nonempty) (χ : AddChar G ℂ) :
+    ‖zz335 A χ‖ ≤ 1 := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
   calc
-    _ ≤ 𝔼 a : ↥A, ‖χ a.val‖ := complex_norm_expect_le _
+    _ ≤ 𝔼 a : ↥A, ‖χ a.val‖ := zz182 _
     _ = 1 := by simp only [χ.norm_apply, Fintype.expect_const]
 
-lemma rieszCoeff_norm_le (A : Finset G) (hA : A.Nonempty)
+lemma zz270 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ)) (c : ℝ) (hc : 0 ≤ c) (χ : AddChar G ℂ) :
-    ‖rieszCoeff A Λ c χ‖ ≤ c := by
+    ‖zz360 A Λ c χ‖ ≤ c := by
   by_cases hχ : χ ∈ Λ
-  · rw [rieszCoeff, if_pos hχ, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+  · rw [zz360, if_pos hχ, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg hc, Complex.norm_conj]
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left (meanCharacter_norm_le_one A hA χ) hc
-  · simpa only [rieszCoeff, if_neg hχ, norm_zero] using hc
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left (zz122 A hA χ) hc
+  · simpa only [zz360, if_neg hχ, norm_zero] using hc
 
-lemma rieszTerm_abs_le (A : Finset G) (hA : A.Nonempty)
+lemma zz299 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ)) (c : ℝ) (hc : 0 ≤ c) (χ : AddChar G ℂ) (x : G) :
-    |(rieszCoeff A Λ c χ * χ x).re| ≤ c := by
+    |(zz360 A Λ c χ * χ x).re| ≤ c := by
   calc
-    _ ≤ ‖rieszCoeff A Λ c χ * χ x‖ := Complex.abs_re_le_norm _
-    _ = ‖rieszCoeff A Λ c χ‖ := by rw [norm_mul, χ.norm_apply, mul_one]
-    _ ≤ c := rieszCoeff_norm_le A hA Λ c hc χ
+    _ ≤ ‖zz360 A Λ c χ * χ x‖ := Complex.abs_re_le_norm _
+    _ = ‖zz360 A Λ c χ‖ := by rw [norm_mul, χ.norm_apply, mul_one]
+    _ ≤ c := zz270 A hA Λ c hc χ
 
-lemma rieszProduct_pos (A : Finset G) (hA : A.Nonempty)
+lemma zz300 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ)) (c : ℝ) (hc : 0 ≤ c) (hc1 : c < 1) (x : G) :
-    0 < rieszProduct A Λ c x := by
+    0 < zz341 A Λ c x := by
   apply prod_pos
   intro χ _
-  have h := (abs_le.mp (rieszTerm_abs_le A hA Λ c hc χ x)).1
+  have h := (abs_le.mp (zz299 A hA Λ c hc χ x)).1
   linarith only [h, hc1]
 
-lemma rieszProduct_mean (A : Finset G) (Λ : Finset (AddChar G ℂ))
+lemma zz283 (A : Finset G) (Λ : Finset (AddChar G ℂ))
     (hΛ : AddDissociated (Λ : Set (AddChar G ℂ))) (c : ℝ) :
-    (𝔼 x : G, rieszProduct A Λ c x) = 1 := by
-  have hsupport : {χ | rieszCoeff A Λ c χ ≠ 0} ⊆ (Λ : Set (AddChar G ℂ)) := by
+    (𝔼 x : G, zz341 A Λ c x) = 1 := by
+  have hsupport : {χ | zz360 A Λ c χ ≠ 0} ⊆ (Λ : Set (AddChar G ℂ)) := by
     intro χ hχ
     by_contra hn
     change χ ∉ Λ at hn
-    change rieszCoeff A Λ c χ ≠ 0 at hχ
-    exact hχ (by simp only [rieszCoeff, if_neg hn])
+    change zz360 A Λ c χ ≠ 0 at hχ
+    exact hχ (by simp only [zz360, if_neg hn])
   have hd := AddDissociated.subset hsupport hΛ
   have h := AddDissociated.randomisation (fun _ : AddChar G ℂ => (1 : ℝ))
-    (rieszCoeff A Λ c) hd
-  simpa only [rieszProduct, prod_const_one] using h
+    (zz360 A Λ c) hd
+  simpa only [zz341, prod_const_one] using h
 
-lemma rieszTerm_mean (A : Finset G) (Λ : Finset (AddChar G ℂ))
+lemma zz326 (A : Finset G) (Λ : Finset (AddChar G ℂ))
     (c : ℝ) (χ : AddChar G ℂ) (hχ : χ ∈ Λ) :
-    (𝔼 a : ↥A, (rieszCoeff A Λ c χ * χ a.val).re) = c * Complex.normSq (meanCharacter A χ) := by
+    (𝔼 a : ↥A, (zz360 A Λ c χ * χ a.val).re) = c * Complex.normSq (zz335 A χ) := by
   rw [← Complex.re_expect, ← mul_expect]
-  change (rieszCoeff A Λ c χ * meanCharacter A χ).re = _
-  rw [rieszCoeff, if_pos hχ, mul_assoc, ← Complex.normSq_eq_conj_mul_self]
+  change (zz360 A Λ c χ * zz335 A χ).re = _
+  rw [zz360, if_pos hχ, mul_assoc, ← Complex.normSq_eq_conj_mul_self]
   simp
 
 end OMA.AP4Counting
@@ -3810,7 +3810,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma expect_log_le_log_expect {I : Type*} [Fintype I] [Nonempty I]
+lemma zz144 {I : Type*} [Fintype I] [Nonempty I]
     (f : I → ℝ) (hf : ∀ i, 0 < f i) :
     (𝔼 i : I, Real.log (f i)) ≤ Real.log (𝔼 i : I, f i) := by
   have hM : 0 < 𝔼 i : I, f i := expect_pos (fun i _ => hf i) univ_nonempty
@@ -3823,7 +3823,7 @@ lemma expect_log_le_log_expect {I : Type*} [Fintype I] [Nonempty I]
     div_self (ne_of_gt hM), sub_self] at hav
   exact sub_nonpos.mp hav
 
-lemma log_one_add_lower_quadratic (z : ℝ) (hz : -(1 / 2 : ℝ) ≤ z) :
+lemma zz80 (z : ℝ) (hz : -(1 / 2 : ℝ) ≤ z) :
     z - 2 * z ^ 2 ≤ Real.log (1 + z) := by
   have hpos : 0 < 1 + z := by linarith only [hz]
   have hmul : 0 ≤ z ^ 2 * (1 + 2 * z) :=
@@ -3836,7 +3836,7 @@ lemma log_one_add_lower_quadratic (z : ℝ) (hz : -(1 / 2 : ℝ) ≤ z) :
     _ = 1 - (1 + z)⁻¹ := by field_simp; ring
     _ ≤ _ := Real.one_sub_inv_le_log_of_pos hpos
 
-lemma subtype_expect_le_card_ratio {U : Type*} [Fintype U]
+lemma zz67 {U : Type*} [Fintype U]
     (A : Finset U) (hA : A.Nonempty) (f : U → ℝ)
     (hf : ∀ x, 0 ≤ f x) (hmean : (𝔼 x : U, f x) ≤ 1) :
     (𝔼 a : ↥A, f a.val) ≤ (Fintype.card U : ℝ) / (A.card : ℝ) := by
@@ -3857,14 +3857,14 @@ lemma subtype_expect_le_card_ratio {U : Type*} [Fintype U]
     _ = ∑ a : ↥A, f a.val := he
     _ ≤ _ := hsum
 
-lemma subtype_expect_log_le_ratio {U : Type*} [Fintype U]
+lemma zz81 {U : Type*} [Fintype U]
     (A : Finset U) (hA : A.Nonempty) (f : U → ℝ)
     (hf : ∀ x, 0 < f x) (hmean : (𝔼 x : U, f x) ≤ 1) :
     (𝔼 a : ↥A, Real.log (f a.val)) ≤ Real.log ((Fintype.card U : ℝ) / (A.card : ℝ)) := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
   have hpos : 0 < 𝔼 a : ↥A, f a.val := expect_pos (fun a _ => hf a.val) univ_nonempty
-  exact (expect_log_le_log_expect (fun a : ↥A => f a.val) (fun a => hf a.val)).trans
-    (Real.log_le_log hpos (subtype_expect_le_card_ratio A hA f (fun x => (hf x).le) hmean))
+  exact (zz144 (fun a : ↥A => f a.val) (fun a => hf a.val)).trans
+    (Real.log_le_log hpos (zz67 A hA f (fun x => (hf x).le) hmean))
 
 end OMA.AP4Counting
 end assembled_AP4_MeanLogs
@@ -3879,43 +3879,43 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma riesz_logTerm_mean_lower (A : Finset G) (hA : A.Nonempty)
+lemma zz145 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ)) (χ : AddChar G ℂ) (hχ : χ ∈ Λ)
-    (hlarge : (1 / 4 : ℝ) ≤ Complex.normSq (meanCharacter A χ)) :
+    (hlarge : (1 / 4 : ℝ) ≤ Complex.normSq (zz335 A χ)) :
     (1 / 128 : ℝ) ≤ 𝔼 a : ↥A,
-      Real.log (1 + (rieszCoeff A Λ (1 / 16) χ * χ a.val).re) := by
+      Real.log (1 + (zz360 A Λ (1 / 16) χ * χ a.val).re) := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  let z : ↥A → ℝ := fun a => (rieszCoeff A Λ (1 / 16) χ * χ a.val).re
+  let z : ↥A → ℝ := fun a => (zz360 A Λ (1 / 16) χ * χ a.val).re
   have habs (a : ↥A) : |z a| ≤ (1 / 16 : ℝ) :=
-    rieszTerm_abs_le A hA Λ (1 / 16) (by norm_num) χ a.val
+    zz299 A hA Λ (1 / 16) (by norm_num) χ a.val
   have hpoint (a : ↥A) : z a - 2 * (1 / 16 : ℝ) ^ 2 ≤ Real.log (1 + z a) := by
     have hz : -(1 / 2 : ℝ) ≤ z a := by linarith only [(abs_le.mp (habs a)).1]
     have hs : z a ^ 2 ≤ (1 / 16 : ℝ) ^ 2 := by
       have h := pow_le_pow_left₀ (abs_nonneg (z a)) (habs a) 2
       simpa only [sq_abs] using h
-    have hl := log_one_add_lower_quadratic (z a) hz
+    have hl := zz80 (z a) hz
     nlinarith only [hs, hl]
   have hav : (𝔼 a : ↥A, z a) - 2 * (1 / 16 : ℝ) ^ 2 ≤
       𝔼 a : ↥A, Real.log (1 + z a) := by
     have h := expect_le_expect (s := univ) (fun a _ => hpoint a)
     simpa only [expect_sub_distrib, Fintype.expect_const] using h
-  have hm : (𝔼 a : ↥A, z a) = (1 / 16 : ℝ) * Complex.normSq (meanCharacter A χ) :=
-    rieszTerm_mean A Λ (1 / 16) χ hχ
+  have hm : (𝔼 a : ↥A, z a) = (1 / 16 : ℝ) * Complex.normSq (zz335 A χ) :=
+    zz326 A Λ (1 / 16) χ hχ
   rw [hm] at hav
-  have hlo : (1 / 128 : ℝ) ≤ (1 / 16 : ℝ) * Complex.normSq (meanCharacter A χ) -
+  have hlo : (1 / 128 : ℝ) ≤ (1 / 16 : ℝ) * Complex.normSq (zz335 A χ) -
       2 * (1 / 16 : ℝ) ^ 2 := by nlinarith only [hlarge]
   exact hlo.trans hav
 
-lemma riesz_logProduct_mean_lower (A : Finset G) (hA : A.Nonempty)
+lemma zz82 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ))
-    (hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (meanCharacter A χ)) :
-    (Λ.card : ℝ) / 128 ≤ 𝔼 a : ↥A, Real.log (rieszProduct A Λ (1 / 16) a.val) := by
+    (hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (zz335 A χ)) :
+    (Λ.card : ℝ) / 128 ≤ 𝔼 a : ↥A, Real.log (zz341 A Λ (1 / 16) a.val) := by
   have hfactor (χ : AddChar G ℂ) (x : G) :
-      0 < 1 + (rieszCoeff A Λ (1 / 16) χ * χ x).re := by
-    have h := (abs_le.mp (rieszTerm_abs_le A hA Λ (1 / 16) (by norm_num) χ x)).1
+      0 < 1 + (zz360 A Λ (1 / 16) χ * χ x).re := by
+    have h := (abs_le.mp (zz299 A hA Λ (1 / 16) (by norm_num) χ x)).1
     linarith only [h]
-  have hlog (x : G) : Real.log (rieszProduct A Λ (1 / 16) x) =
-      ∑ χ : AddChar G ℂ, Real.log (1 + (rieszCoeff A Λ (1 / 16) χ * χ x).re) :=
+  have hlog (x : G) : Real.log (zz341 A Λ (1 / 16) x) =
+      ∑ χ : AddChar G ℂ, Real.log (1 + (zz360 A Λ (1 / 16) χ * χ x).re) :=
     Real.log_prod (fun χ _ => ne_of_gt (hfactor χ x))
   have hconst : (Λ.card : ℝ) / 128 =
       ∑ χ : AddChar G ℂ, if χ ∈ Λ then (1 / 128 : ℝ) else 0 := by
@@ -3923,14 +3923,14 @@ lemma riesz_logProduct_mean_lower (A : Finset G) (hA : A.Nonempty)
   calc
     _ = ∑ χ : AddChar G ℂ, if χ ∈ Λ then (1 / 128 : ℝ) else 0 := hconst
     _ ≤ ∑ χ : AddChar G ℂ, 𝔼 a : ↥A,
-        Real.log (1 + (rieszCoeff A Λ (1 / 16) χ * χ a.val).re) := by
+        Real.log (1 + (zz360 A Λ (1 / 16) χ * χ a.val).re) := by
       apply sum_le_sum
       intro χ _
       by_cases hχ : χ ∈ Λ
       · rw [if_pos hχ]
-        exact riesz_logTerm_mean_lower A hA Λ χ hχ (hlarge χ hχ)
+        exact zz145 A hA Λ χ hχ (hlarge χ hχ)
       · rw [if_neg hχ]
-        simp only [rieszCoeff, if_neg hχ, zero_mul, Complex.zero_re, add_zero,
+        simp only [zz360, if_neg hχ, zero_mul, Complex.zero_re, add_zero,
           Real.log_one, expect_const_zero]
         exact le_rfl
     _ = _ := by
@@ -3938,29 +3938,29 @@ lemma riesz_logProduct_mean_lower (A : Finset G) (hA : A.Nonempty)
       rw [expect_sum_comm]
 
                                                                                           
-theorem dissociated_largeMean_card (A : Finset G) (hA : A.Nonempty)
+theorem zz107 (A : Finset G) (hA : A.Nonempty)
     (Λ : Finset (AddChar G ℂ)) (hΛ : AddDissociated (Λ : Set (AddChar G ℂ)))
-    (hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (meanCharacter A χ)) :
+    (hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (zz335 A χ)) :
     (Λ.card : ℝ) ≤ 128 * Real.log ((Fintype.card G : ℝ) / (A.card : ℝ)) := by
-  have hl := riesz_logProduct_mean_lower A hA Λ hlarge
-  have hu := subtype_expect_log_le_ratio A hA (rieszProduct A Λ (1 / 16))
-    (fun x => rieszProduct_pos A hA Λ (1 / 16) (by norm_num) (by norm_num) x)
-    (le_of_eq (rieszProduct_mean A Λ hΛ (1 / 16)))
+  have hl := zz82 A hA Λ hlarge
+  have hu := zz81 A hA (zz341 A Λ (1 / 16))
+    (fun x => zz300 A hA Λ (1 / 16) (by norm_num) (by norm_num) x)
+    (le_of_eq (zz283 A Λ hΛ (1 / 16)))
   linarith only [hl, hu]
 
-noncomputable def largeMeanSpectrum (A : Finset G) : Finset (AddChar G ℂ) :=
-  univ.filter (fun χ => (1 / 4 : ℝ) ≤ Complex.normSq (meanCharacter A χ))
+noncomputable def zz284 (A : Finset G) : Finset (AddChar G ℂ) :=
+  univ.filter (fun χ => (1 / 4 : ℝ) ≤ Complex.normSq (zz335 A χ))
 
-theorem largeMeanSpectrum_small_span (A : Finset G) (hA : A.Nonempty) :
-    ∃ Λ ⊆ largeMeanSpectrum A,
+theorem zz68 (A : Finset G) (hA : A.Nonempty) :
+    ∃ Λ ⊆ zz284 A,
       Λ.card ≤ ⌈128 * Real.log ((Fintype.card G : ℝ) / (A.card : ℝ))⌉₊ ∧
-      largeMeanSpectrum A ⊆ addSpan Λ := by
+      zz284 A ⊆ addSpan Λ := by
   apply exists_subset_addSpan_card_le_of_forall_addDissociated
   intro Λ hsub hdis
-  have hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (meanCharacter A χ) := by
+  have hlarge : ∀ χ ∈ Λ, (1 / 4 : ℝ) ≤ Complex.normSq (zz335 A χ) := by
     intro χ hχ
     exact (mem_filter.mp (hsub hχ)).2
-  have hreal := dissociated_largeMean_card A hA Λ hdis hlarge
+  have hreal := zz107 A hA Λ hdis hlarge
   have hceil : 128 * Real.log ((Fintype.card G : ℝ) / (A.card : ℝ)) ≤
       (⌈128 * Real.log ((Fintype.card G : ℝ) / (A.card : ℝ))⌉₊ : ℝ) := Nat.le_ceil _
   exact_mod_cast hreal.trans hceil
@@ -3977,17 +3977,17 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def indicatorSpectrum (A : Finset K) (χ : AddChar K ℂ) : ℝ :=
-  Complex.normSq (fourierCoeff (fun x => (indicator A x : ℂ)) χ)
+noncomputable def zz285 (A : Finset K) (χ : AddChar K ℂ) : ℝ :=
+  Complex.normSq (zz338 (fun x => (zz363 A x : ℂ)) χ)
 
-lemma indicator_fourier_mass (A : Finset K) :
-    (∑ χ : AddChar K ℂ, indicatorSpectrum A χ) = density A := by
-  unfold indicatorSpectrum
-  rw [fourier_parseval]
-  unfold density
+lemma zz194 (A : Finset K) :
+    (∑ χ : AddChar K ℂ, zz285 A χ) = zz365 A := by
+  unfold zz285
+  rw [zz293]
+  unfold zz365
   apply Finset.expect_congr rfl
   intro x _
-  by_cases hx : x ∈ A <;> simp [indicator, hx]
+  by_cases hx : x ∈ A <;> simp [zz363, hx]
 
 end OMA.AP4Counting
 end assembled_AP4_BogolyubovSpectrum
@@ -4002,39 +4002,39 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma fourierCoeff_indicator_mean (A : Finset K) (χ : AddChar K ℂ) :
-    fourierCoeff (fun x => (indicator A x : ℂ)) χ =
-      (density A : ℂ) * conj (meanCharacter A χ) := by
-  have hsum : (∑ x : K, (indicator A x : ℂ) * conj (χ x)) =
-      (A.card : ℂ) * conj (meanCharacter A χ) := by
+lemma zz83 (A : Finset K) (χ : AddChar K ℂ) :
+    zz338 (fun x => (zz363 A x : ℂ)) χ =
+      (zz365 A : ℂ) * conj (zz335 A χ) := by
+  have hsum : (∑ x : K, (zz363 A x : ℂ) * conj (χ x)) =
+      (A.card : ℂ) * conj (zz335 A χ) := by
     calc
-      _ = ∑ x ∈ A, (indicator A x : ℂ) * conj (χ x) :=
-        (sum_subset (subset_univ A) (fun x _ hx => by simp [indicator, hx])).symm
+      _ = ∑ x ∈ A, (zz363 A x : ℂ) * conj (χ x) :=
+        (sum_subset (subset_univ A) (fun x _ hx => by simp [zz363, hx])).symm
       _ = ∑ x ∈ A, conj (χ x) := by
         apply sum_congr rfl
         intro x hx
-        simp [indicator, hx]
+        simp [zz363, hx]
       _ = ∑ a : ↥A, conj (χ a.val) := (sum_coe_sort _ _).symm
       _ = (A.card : ℂ) * (𝔼 a : ↥A, conj (χ a.val)) := by
         simpa only [Fintype.card_coe] using
           (Fintype.card_mul_expect (fun a : ↥A => conj (χ a.val))).symm
       _ = _ := by
-        have hc : (𝔼 a : ↥A, conj (χ a.val)) = conj (meanCharacter A χ) :=
+        have hc : (𝔼 a : ↥A, conj (χ a.val)) = conj (zz335 A χ) :=
           (map_expect (starRingEnd ℂ) (fun a : ↥A => χ a.val) univ).symm
         rw [hc]
-  have hsum' : (∑ x : K, conj (χ x) * (indicator A x : ℂ)) =
-      (A.card : ℂ) * conj (meanCharacter A χ) := by
+  have hsum' : (∑ x : K, conj (χ x) * (zz363 A x : ℂ)) =
+      (A.card : ℂ) * conj (zz335 A χ) := by
     calc
-      _ = ∑ x : K, (indicator A x : ℂ) * conj (χ x) :=
+      _ = ∑ x : K, (zz363 A x : ℂ) * conj (χ x) :=
         sum_congr rfl (fun x _ => mul_comm _ _)
       _ = _ := hsum
-  rw [fourierCoeff, Fintype.expect_eq_sum_div_card, hsum', density_eq_card]
+  rw [zz338, Fintype.expect_eq_sum_div_card, hsum', zz309]
   push_cast
   ring
 
-lemma indicatorSpectrum_eq_mean (A : Finset K) (χ : AddChar K ℂ) :
-    indicatorSpectrum A χ = density A ^ 2 * Complex.normSq (meanCharacter A χ) := by
-  rw [indicatorSpectrum, fourierCoeff_indicator_mean, Complex.normSq_mul,
+lemma zz123 (A : Finset K) (χ : AddChar K ℂ) :
+    zz285 A χ = zz365 A ^ 2 * Complex.normSq (zz335 A χ) := by
+  rw [zz285, zz83, Complex.normSq_mul,
     Complex.normSq_conj, Complex.normSq_ofReal]
   ring
 
@@ -4051,50 +4051,50 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma fourierCoeff_expect {I : Type*} [Fintype I] (f : I → G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (fun x => 𝔼 i : I, f i x) χ = 𝔼 i : I, fourierCoeff (f i) χ := by
-  simp only [fourierCoeff, mul_expect]
+lemma zz251 {I : Type*} [Fintype I] (f : I → G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (fun x => 𝔼 i : I, f i x) χ = 𝔼 i : I, zz338 (f i) χ := by
+  simp only [zz338, mul_expect]
   rw [expect_comm]
 
-noncomputable def complexTranslateAverage (A : Finset G) (f : G → ℂ) (x : G) : ℂ :=
+noncomputable def zz168 (A : Finset G) (f : G → ℂ) (x : G) : ℂ :=
   𝔼 a : ↥A, f (x - a.val)
 
-lemma fourierCoeff_complexTranslate (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (complexTranslateAverage A f) χ =
-      conj (meanCharacter A χ) * fourierCoeff f χ := by
-  change fourierCoeff (fun x => 𝔼 a : ↥A, f (x - a.val)) χ = _
-  rw [fourierCoeff_expect]
-  have hshift (a : ↥A) : fourierCoeff (fun x => f (x - a.val)) χ =
-      conj (χ a.val) * fourierCoeff f χ := by
-    simpa only [sub_eq_add_neg, AddChar.map_neg_eq_conj] using fourierCoeff_shift f (-a.val) χ
+lemma zz52 (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (zz168 A f) χ =
+      conj (zz335 A χ) * zz338 f χ := by
+  change zz338 (fun x => 𝔼 a : ↥A, f (x - a.val)) χ = _
+  rw [zz251]
+  have hshift (a : ↥A) : zz338 (fun x => f (x - a.val)) χ =
+      conj (χ a.val) * zz338 f χ := by
+    simpa only [sub_eq_add_neg, AddChar.map_neg_eq_conj] using zz257 f (-a.val) χ
   simp_rw [hshift]
   rw [← expect_mul]
-  have hc : (𝔼 a : ↥A, conj (χ a.val)) = conj (meanCharacter A χ) :=
+  have hc : (𝔼 a : ↥A, conj (χ a.val)) = conj (zz335 A χ) :=
     (map_expect (starRingEnd ℂ) (fun a : ↥A => χ a.val) univ).symm
   rw [hc]
 
-lemma fourierCoeff_average_shift (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (fun x => 𝔼 a : ↥A, f (x + a.val)) χ =
-      meanCharacter A χ * fourierCoeff f χ := by
-  rw [fourierCoeff_expect]
-  simp_rw [fourierCoeff_shift]
+lemma zz108 (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (fun x => 𝔼 a : ↥A, f (x + a.val)) χ =
+      zz335 A χ * zz338 f χ := by
+  rw [zz251]
+  simp_rw [zz257]
   rw [← expect_mul]
   rfl
 
-noncomputable def lopezRossAverage (A : Finset G) (f : G → ℂ) (x : G) : ℂ :=
-  𝔼 a : ↥A, complexTranslateAverage A f (x + a.val)
+noncomputable def zz301 (A : Finset G) (f : G → ℂ) (x : G) : ℂ :=
+  𝔼 a : ↥A, zz168 A f (x + a.val)
 
-lemma fourierCoeff_lopezRoss (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff (lopezRossAverage A f) χ =
-      (Complex.normSq (meanCharacter A χ) : ℂ) * fourierCoeff f χ := by
-  change fourierCoeff (fun x => 𝔼 a : ↥A, complexTranslateAverage A f (x + a.val)) χ = _
-  rw [fourierCoeff_average_shift, fourierCoeff_complexTranslate, ← mul_assoc, Complex.mul_conj]
+lemma zz195 (A : Finset G) (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 (zz301 A f) χ =
+      (Complex.normSq (zz335 A χ) : ℂ) * zz338 f χ := by
+  change zz338 (fun x => 𝔼 a : ↥A, zz168 A f (x + a.val)) χ = _
+  rw [zz108, zz52, ← mul_assoc, Complex.mul_conj]
 
-lemma fourierCoeff_norm_le_one (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) (χ : AddChar G ℂ) :
-    ‖fourierCoeff f χ‖ ≤ 1 := by
-  unfold fourierCoeff
+lemma zz146 (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) (χ : AddChar G ℂ) :
+    ‖zz338 f χ‖ ≤ 1 := by
+  unfold zz338
   calc
-    _ ≤ 𝔼 x : G, ‖conj (χ x) * f x‖ := complex_norm_expect_le _
+    _ ≤ 𝔼 x : G, ‖conj (χ x) * f x‖ := zz182 _
     _ ≤ 𝔼 _x : G, (1 : ℝ) := by
       apply expect_le_expect
       intro x _
@@ -4112,7 +4112,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma even_power_expect_le {I : Type*} [Fintype I] [Nonempty I]
+lemma zz233 {I : Type*} [Fintype I] [Nonempty I]
     (f : I → ℝ) (r : ℕ) :
     (𝔼 i : I, f i) ^ (2 * r) ≤ 𝔼 i : I, f i ^ (2 * r) := by
   have hc : (Fintype.card I : ℝ) ≠ 0 := by
@@ -4127,7 +4127,7 @@ lemma even_power_expect_le {I : Type*} [Fintype I] [Nonempty I]
     ring
   simpa only [hs] using h
 
-lemma subtype_expect_le_full {U : Type*} [Fintype U]
+lemma zz196 {U : Type*} [Fintype U]
     (A : Finset U) (hA : A.Nonempty) (e : U ≃ U) (f : U → ℝ)
     (hf : ∀ x, 0 ≤ f x) :
     (𝔼 a : ↥A, f (e a.val)) ≤
@@ -4147,13 +4147,13 @@ lemma subtype_expect_le_full {U : Type*} [Fintype U]
       rw [← Fintype.card_mul_expect f]
       ring
 
-lemma conditional_even_mean_le {U : Type*} [Fintype U]
+lemma zz147 {U : Type*} [Fintype U]
     (A : Finset U) (hA : A.Nonempty) (e : U ≃ U) (f : U → ℝ) (r : ℕ) :
     (𝔼 a : ↥A, f (e a.val)) ^ (2 * r) ≤
       ((Fintype.card U : ℝ) / (A.card : ℝ)) * (𝔼 x : U, f x ^ (2 * r)) := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  exact (even_power_expect_le (fun a : ↥A => f (e a.val)) r).trans
-    (subtype_expect_le_full A hA e (fun x => f x ^ (2 * r))
+  exact (zz233 (fun a : ↥A => f (e a.val)) r).trans
+    (zz196 A hA e (fun x => f x ^ (2 * r))
       (fun x => Even.pow_nonneg ⟨r, by omega⟩ _))
 
 end OMA.AP4Counting
@@ -4169,32 +4169,32 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def realLopezRossAverage (A : Finset G) (f : G → ℝ) (h : G) : ℝ :=
+noncomputable def zz234 (A : Finset G) (f : G → ℝ) (h : G) : ℝ :=
   𝔼 a : ↥A, f (h + a.val)
 
-lemma realLopezRoss_difference (A : Finset G) (f : G → ℝ) (h d : G) :
-    realLopezRossAverage A f (h + d) - realLopezRossAverage A f h =
+lemma zz148 (A : Finset G) (f : G → ℝ) (h d : G) :
+    zz234 A f (h + d) - zz234 A f h =
       𝔼 a : ↥A, (f ((h + a.val) + d) - f (h + a.val)) := by
-  rw [realLopezRossAverage, realLopezRossAverage, ← expect_sub_distrib]
+  rw [zz234, zz234, ← expect_sub_distrib]
   apply expect_congr rfl
   intro a _
   rw [add_right_comm h d a.val]
 
-lemma realLopezRoss_even_difference (A : Finset G) (hA : A.Nonempty)
+lemma zz53 (A : Finset G) (hA : A.Nonempty)
     (f : G → ℝ) (h d : G) (r : ℕ) :
-    (realLopezRossAverage A f (h + d) - realLopezRossAverage A f h) ^ (2 * r) ≤
+    (zz234 A f (h + d) - zz234 A f h) ^ (2 * r) ≤
       ((Fintype.card G : ℝ) / (A.card : ℝ)) *
         (𝔼 x : G, (f (x + d) - f x) ^ (2 * r)) := by
-  rw [realLopezRoss_difference]
-  exact conditional_even_mean_le A hA (Equiv.addLeft h)
+  rw [zz148]
+  exact zz147 A hA (Equiv.addLeft h)
     (fun x => f (x + d) - f x) r
 
-lemma realLopezRoss_even_period (A : Finset G) (hA : A.Nonempty)
+lemma zz124 (A : Finset G) (hA : A.Nonempty)
     (f : G → ℝ) (d : G) (r : ℕ) (B : ℝ)
     (hB : (𝔼 x : G, (f (x + d) - f x) ^ (2 * r)) ≤ B) (h : G) :
-    (realLopezRossAverage A f (h + d) - realLopezRossAverage A f h) ^ (2 * r) ≤
+    (zz234 A f (h + d) - zz234 A f h) ^ (2 * r) ≤
       ((Fintype.card G : ℝ) / (A.card : ℝ)) * B := by
-  exact (realLopezRoss_even_difference A hA f h d r).trans
+  exact (zz53 A hA f h d r).trans
     (mul_le_mul_of_nonneg_left hB (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
 
 end OMA.AP4Counting
@@ -4210,42 +4210,42 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma meanCharacter_parseval (A : Finset K) (hA : 0 < density A) :
-    (∑ χ : AddChar K ℂ, Complex.normSq (meanCharacter A χ)) = 1 / density A := by
-  have hm := indicator_fourier_mass A
-  simp_rw [indicatorSpectrum_eq_mean] at hm
+lemma zz197 (A : Finset K) (hA : 0 < zz365 A) :
+    (∑ χ : AddChar K ℂ, Complex.normSq (zz335 A χ)) = 1 / zz365 A := by
+  have hm := zz194 A
+  simp_rw [zz123] at hm
   rw [← mul_sum] at hm
-  have hp : density A *
-      (density A * (∑ χ : AddChar K ℂ, Complex.normSq (meanCharacter A χ)) - 1) = 0 := by
+  have hp : zz365 A *
+      (zz365 A * (∑ χ : AddChar K ℂ, Complex.normSq (zz335 A χ)) - 1) = 0 := by
     nlinarith only [hm]
-  have he : density A * (∑ χ : AddChar K ℂ, Complex.normSq (meanCharacter A χ)) = 1 := by
+  have he : zz365 A * (∑ χ : AddChar K ℂ, Complex.normSq (zz335 A χ)) = 1 := by
     have := (mul_eq_zero.mp hp).resolve_left (ne_of_gt hA)
     exact sub_eq_zero.mp this
   apply (eq_div_iff (ne_of_gt hA)).mpr
   simpa only [mul_comm] using he
 
-lemma lopezRoss_spectrum_l1 (A : Finset K) (hA : 0 < density A)
+lemma zz216 (A : Finset K) (hA : 0 < zz365 A)
     (f : K → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
-    (∑ χ : AddChar K ℂ, ‖fourierCoeff (lopezRossAverage A f) χ‖) ≤ 1 / density A := by
+    (∑ χ : AddChar K ℂ, ‖zz338 (zz301 A f) χ‖) ≤ 1 / zz365 A := by
   calc
     _ = ∑ χ : AddChar K ℂ,
-        Complex.normSq (meanCharacter A χ) * ‖fourierCoeff f χ‖ := by
+        Complex.normSq (zz335 A χ) * ‖zz338 f χ‖ := by
       apply sum_congr rfl
       intro χ _
-      rw [fourierCoeff_lopezRoss, norm_mul, Complex.norm_real,
+      rw [zz195, norm_mul, Complex.norm_real,
         Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _)]
-    _ ≤ ∑ χ : AddChar K ℂ, Complex.normSq (meanCharacter A χ) := by
+    _ ≤ ∑ χ : AddChar K ℂ, Complex.normSq (zz335 A χ) := by
       apply sum_le_sum
       intro χ _
       simpa only [mul_one] using mul_le_mul_of_nonneg_left
-        (fourierCoeff_norm_le_one f hf χ) (Complex.normSq_nonneg _)
-    _ = _ := meanCharacter_parseval A hA
+        (zz146 f hf χ) (Complex.normSq_nonneg _)
+    _ = _ := zz197 A hA
 
-lemma lopezRoss_real_cast (A : Finset K) (g : K → ℝ) (x : K) :
-    lopezRossAverage A (fun y => (g y : ℂ)) x =
-      (realLopezRossAverage A (translateAverage A g) x : ℂ) := by
-  simp only [lopezRossAverage, complexTranslateAverage, realLopezRossAverage,
-    translateAverage, Complex.ofReal_expect]
+lemma zz252 (A : Finset K) (g : K → ℝ) (x : K) :
+    zz301 A (fun y => (g y : ℂ)) x =
+      (zz234 A (zz298 A g) x : ℂ) := by
+  simp only [zz301, zz168, zz234,
+    zz298, Complex.ofReal_expect]
 
 end OMA.AP4Counting
 end assembled_AP4_LopezRossSpectrum
@@ -4260,32 +4260,32 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def lopezRossDifference (A : Finset K) : K → ℂ :=
-  lopezRossAverage A (fun x => (indicator (A - A) x : ℂ))
+noncomputable def zz253 (A : Finset K) : K → ℂ :=
+  zz301 A (fun x => (zz363 (A - A) x : ℂ))
 
-lemma lopezRossDifference_at_zero (A : Finset K) (hA : A.Nonempty) :
-    lopezRossDifference A 0 = 1 := by
+lemma zz84 (A : Finset K) (hA : A.Nonempty) :
+    zz253 A 0 = 1 := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  have he (a b : ↥A) : (indicator (A - A) (a.val - b.val) : ℂ) = 1 := by
-    simp only [indicator, if_pos (sub_mem_sub a.property b.property), Complex.ofReal_one]
-  simp only [lopezRossDifference, lopezRossAverage, complexTranslateAverage, zero_add, he,
+  have he (a b : ↥A) : (zz363 (A - A) (a.val - b.val) : ℂ) = 1 := by
+    simp only [zz363, if_pos (sub_mem_sub a.property b.property), Complex.ofReal_one]
+  simp only [zz253, zz301, zz168, zero_add, he,
     Fintype.expect_const]
 
-lemma lopezRossDifference_zero_of_not_mem (A : Finset K) (x : K)
-    (hx : x ∉ (A - A) - (A - A)) : lopezRossDifference A x = 0 := by
+lemma zz8 (A : Finset K) (x : K)
+    (hx : x ∉ (A - A) - (A - A)) : zz253 A x = 0 := by
   have hn (a b : ↥A) : x + a.val - b.val ∉ A - A := by
     intro hm
     have hh := sub_mem_sub hm (sub_mem_sub a.property b.property)
     have he : (x + a.val - b.val) - (a.val - b.val) = x := by abel
     rw [he] at hh
     exact hx hh
-  simp only [lopezRossDifference, lopezRossAverage, complexTranslateAverage,
-    indicator, if_neg (hn _ _), Complex.ofReal_zero, expect_const_zero]
+  simp only [zz253, zz301, zz168,
+    zz363, if_neg (hn _ _), Complex.ofReal_zero, expect_const_zero]
 
-lemma indicator_difference_complex_norm_le_one (A : Finset K) (x : K) :
-    ‖(indicator (A - A) x : ℂ)‖ ≤ 1 := by
-  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (indicator_bounds _ _).1]
-  exact (indicator_bounds _ _).2
+lemma zz1 (A : Finset K) (x : K) :
+    ‖(zz363 (A - A) x : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (zz296 _ _).1]
+  exact (zz296 _ _).2
 
 end OMA.AP4Counting
 end assembled_AP4_LopezRossDifference
@@ -4302,26 +4302,26 @@ variable {K : Type*} [Field K] [Fintype K]
 
                                                                           
                                            
-theorem croot_lopez_uniform_periods (A : Finset K) (hA : A.Nonempty)
+theorem zz85 (A : Finset K) (hA : A.Nonempty)
     (m r : ℕ) (hm : 0 < m) (hr : 0 < r) (ε : ℝ) (hε : 0 ≤ ε)
-    (hbudget : (1 / density A) * ((2 : ℝ) ^ (2 * r + 2) *
+    (hbudget : (1 / zz365 A) * ((2 : ℝ) ^ (2 * r + 2) *
       ((r : ℝ) ^ 2 / (m : ℝ)) ^ r) ≤ ε ^ (2 * r)) :
-    ∃ T : Finset K, T.Nonempty ∧ density A ^ m ≤ 2 * density T ∧
+    ∃ T : Finset K, T.Nonempty ∧ zz365 A ^ m ≤ 2 * zz365 T ∧
       ∀ d ∈ T - T, ∀ x,
-        ‖lopezRossDifference A (x + d) - lopezRossDifference A x‖ ≤ ε := by
-  let g : K → ℝ := indicator (A - A)
-  obtain ⟨T, hT, hcard, hperiod⟩ := croot_sisask_even_dense
-    A hA g (fun x => indicator_bounds _ x) m r hm hr
+        ‖zz253 A (x + d) - zz253 A x‖ ≤ ε := by
+  let g : K → ℝ := zz363 (A - A)
+  obtain ⟨T, hT, hcard, hperiod⟩ := zz167
+    A hA g (fun x => zz296 _ x) m r hm hr
   refine ⟨T, hT, hcard, ?_⟩
   intro d hd x
-  have hratio : (Fintype.card K : ℝ) / (A.card : ℝ) = 1 / density A := by
-    simp only [density_eq_card, one_div, inv_div]
-  have he := realLopezRoss_even_period A hA (translateAverage A g) d r
+  have hratio : (Fintype.card K : ℝ) / (A.card : ℝ) = 1 / zz365 A := by
+    simp only [zz309, one_div, inv_div]
+  have he := zz124 A hA (zz298 A g) d r
     ((2 : ℝ) ^ (2 * r + 2) * ((r : ℝ) ^ 2 / (m : ℝ)) ^ r) (hperiod d hd) x
   rw [hratio] at he
-  change ‖lopezRossAverage A (fun y => (g y : ℂ)) (x + d) -
-    lopezRossAverage A (fun y => (g y : ℂ)) x‖ ≤ ε
-  rw [lopezRoss_real_cast, lopezRoss_real_cast, ← Complex.ofReal_sub,
+  change ‖zz301 A (fun y => (g y : ℂ)) (x + d) -
+    zz301 A (fun y => (g y : ℂ)) x‖ ≤ ε
+  rw [zz252, zz252, ← Complex.ofReal_sub,
     Complex.norm_real, Real.norm_eq_abs]
   apply le_of_pow_le_pow_left₀ (show 2 * r ≠ 0 by omega) hε
   simpa only [pow_mul, sq_abs] using he.trans hbudget
@@ -4339,62 +4339,62 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma meanCharacter_normSq_le_one (A : Finset K) (hA : A.Nonempty)
-    (χ : AddChar K ℂ) : Complex.normSq (meanCharacter A χ) ≤ 1 := by
+lemma zz86 (A : Finset K) (hA : A.Nonempty)
+    (χ : AddChar K ℂ) : Complex.normSq (zz335 A χ) ≤ 1 := by
   simpa only [Complex.normSq_eq_norm_sq, one_pow] using
-    pow_le_pow_left₀ (norm_nonneg _) (meanCharacter_norm_le_one A hA χ) 2
+    pow_le_pow_left₀ (norm_nonneg _) (zz122 A hA χ) 2
 
-noncomputable def fourierSmooth (A : Finset K) (f : K → ℂ) : ℕ → K → ℂ
+noncomputable def zz336 (A : Finset K) (f : K → ℂ) : ℕ → K → ℂ
   | 0 => f
-  | k + 1 => lopezRossAverage A (fourierSmooth A f k)
+  | k + 1 => zz301 A (zz336 A f k)
 
-lemma fourierCoeff_smooth (A : Finset K) (f : K → ℂ) (k : ℕ) (χ : AddChar K ℂ) :
-    fourierCoeff (fourierSmooth A f k) χ =
-      ((Complex.normSq (meanCharacter A χ) ^ k : ℝ) : ℂ) * fourierCoeff f χ := by
+lemma zz254 (A : Finset K) (f : K → ℂ) (k : ℕ) (χ : AddChar K ℂ) :
+    zz338 (zz336 A f k) χ =
+      ((Complex.normSq (zz335 A χ) ^ k : ℝ) : ℂ) * zz338 f χ := by
   induction k with
-  | zero => simp only [fourierSmooth, pow_zero, Complex.ofReal_one, one_mul]
+  | zero => simp only [zz336, pow_zero, Complex.ofReal_one, one_mul]
   | succ k ih =>
-    rw [fourierSmooth, fourierCoeff_lopezRoss, ih, pow_succ, Complex.ofReal_mul]
+    rw [zz336, zz195, ih, pow_succ, Complex.ofReal_mul]
     ring
 
-lemma fourierCoeff_smooth_norm (A : Finset K) (f : K → ℂ) (k : ℕ) (χ : AddChar K ℂ) :
-    ‖fourierCoeff (fourierSmooth A f k) χ‖ =
-      Complex.normSq (meanCharacter A χ) ^ k * ‖fourierCoeff f χ‖ := by
-  rw [fourierCoeff_smooth, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+lemma zz149 (A : Finset K) (f : K → ℂ) (k : ℕ) (χ : AddChar K ℂ) :
+    ‖zz338 (zz336 A f k) χ‖ =
+      Complex.normSq (zz335 A χ) ^ k * ‖zz338 f χ‖ := by
+  rw [zz254, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (pow_nonneg (Complex.normSq_nonneg _) _)]
 
-lemma fourierCoeff_smooth_norm_le (A : Finset K) (hA : A.Nonempty)
+lemma zz87 (A : Finset K) (hA : A.Nonempty)
     (f : K → ℂ) (k : ℕ) (χ : AddChar K ℂ) :
-    ‖fourierCoeff (fourierSmooth A f k) χ‖ ≤ ‖fourierCoeff f χ‖ := by
-  rw [fourierCoeff_smooth_norm]
-  have hp : Complex.normSq (meanCharacter A χ) ^ k ≤ (1 : ℝ) ^ k :=
-    pow_le_pow_left₀ (Complex.normSq_nonneg _) (meanCharacter_normSq_le_one A hA χ) k
+    ‖zz338 (zz336 A f k) χ‖ ≤ ‖zz338 f χ‖ := by
+  rw [zz149]
+  have hp : Complex.normSq (zz335 A χ) ^ k ≤ (1 : ℝ) ^ k :=
+    pow_le_pow_left₀ (Complex.normSq_nonneg _) (zz86 A hA χ) k
   simpa only [one_pow, one_mul] using mul_le_mul_of_nonneg_right hp (norm_nonneg _)
 
-lemma fourierCoeff_smooth_tail (A : Finset K) (f : K → ℂ) (k : ℕ)
-    (χ : AddChar K ℂ) (hχ : χ ∉ largeMeanSpectrum A) :
-    ‖fourierCoeff (fourierSmooth A f k) χ‖ ≤
-      (1 / 4 : ℝ) ^ k * ‖fourierCoeff f χ‖ := by
-  have hw : Complex.normSq (meanCharacter A χ) ≤ 1 / 4 := by
+lemma zz150 (A : Finset K) (f : K → ℂ) (k : ℕ)
+    (χ : AddChar K ℂ) (hχ : χ ∉ zz284 A) :
+    ‖zz338 (zz336 A f k) χ‖ ≤
+      (1 / 4 : ℝ) ^ k * ‖zz338 f χ‖ := by
+  have hw : Complex.normSq (zz335 A χ) ≤ 1 / 4 := by
     by_contra! hw
     exact hχ (mem_filter.mpr ⟨mem_univ _, hw.le⟩)
-  rw [fourierCoeff_smooth_norm]
+  rw [zz149]
   exact mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (Complex.normSq_nonneg _) hw k) (norm_nonneg _)
 
-lemma fourier_shift_variation (f : K → ℂ) (x d : K) :
+lemma zz169 (f : K → ℂ) (x d : K) :
     ‖f (x + d) - f x‖ ≤
-      ∑ χ : AddChar K ℂ, ‖fourierCoeff f χ‖ * ‖χ d - 1‖ := by
+      ∑ χ : AddChar K ℂ, ‖zz338 f χ‖ * ‖χ d - 1‖ := by
   have he : f (x + d) - f x =
-      ∑ χ : AddChar K ℂ, (fourierCoeff f χ * χ x) * (χ d - 1) := by
-    rw [← fourier_expansion f (x + d), ← fourier_expansion f x, ← sum_sub_distrib]
+      ∑ χ : AddChar K ℂ, (zz338 f χ * χ x) * (χ d - 1) := by
+    rw [← zz274 f (x + d), ← zz274 f x, ← sum_sub_distrib]
     apply sum_congr rfl
     intro χ _
     rw [AddChar.map_add_eq_mul]
     ring
   rw [he]
   calc
-    _ ≤ ∑ χ : AddChar K ℂ, ‖(fourierCoeff f χ * χ x) * (χ d - 1)‖ := norm_sum_le _ _
+    _ ≤ ∑ χ : AddChar K ℂ, ‖(zz338 f χ * χ x) * (χ d - 1)‖ := norm_sum_le _ _
     _ = _ := by
       apply sum_congr rfl
       intro χ _
@@ -4413,37 +4413,37 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma character_distance_le_two (χ : AddChar K ℂ) (d : K) : ‖χ d - 1‖ ≤ 2 := by
+lemma zz125 (χ : AddChar K ℂ) (d : K) : ‖χ d - 1‖ ≤ 2 := by
   calc
     _ ≤ ‖χ d‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
     _ = _ := by rw [χ.norm_apply, norm_one]; norm_num
 
                                                                                     
-theorem fourierSmooth_variation (A : Finset K) (hA : A.Nonempty)
+theorem zz170 (A : Finset K) (hA : A.Nonempty)
     (f : K → ℂ) (k : ℕ) (x d : K) (ρ : ℝ) (hρ : 0 ≤ ρ)
-    (hd : ∀ χ ∈ largeMeanSpectrum A, ‖χ d - 1‖ ≤ ρ) :
-    ‖fourierSmooth A f k (x + d) - fourierSmooth A f k x‖ ≤
-      (ρ + 2 * (1 / 4 : ℝ) ^ k) * (∑ χ : AddChar K ℂ, ‖fourierCoeff f χ‖) := by
+    (hd : ∀ χ ∈ zz284 A, ‖χ d - 1‖ ≤ ρ) :
+    ‖zz336 A f k (x + d) - zz336 A f k x‖ ≤
+      (ρ + 2 * (1 / 4 : ℝ) ^ k) * (∑ χ : AddChar K ℂ, ‖zz338 f χ‖) := by
   have hq : 0 ≤ (1 / 4 : ℝ) ^ k := pow_nonneg (by norm_num) _
   have hterm (χ : AddChar K ℂ) :
-      ‖fourierCoeff (fourierSmooth A f k) χ‖ * ‖χ d - 1‖ ≤
-        (ρ + 2 * (1 / 4 : ℝ) ^ k) * ‖fourierCoeff f χ‖ := by
-    by_cases hχ : χ ∈ largeMeanSpectrum A
-    · have h := mul_le_mul (fourierCoeff_smooth_norm_le A hA f k χ)
+      ‖zz338 (zz336 A f k) χ‖ * ‖χ d - 1‖ ≤
+        (ρ + 2 * (1 / 4 : ℝ) ^ k) * ‖zz338 f χ‖ := by
+    by_cases hχ : χ ∈ zz284 A
+    · have h := mul_le_mul (zz87 A hA f k χ)
         (hd χ hχ) (norm_nonneg _) (norm_nonneg _)
-      have he := mul_nonneg hq (norm_nonneg (fourierCoeff f χ))
+      have he := mul_nonneg hq (norm_nonneg (zz338 f χ))
       nlinarith only [h, he]
-    · have h := mul_le_mul (fourierCoeff_smooth_tail A f k χ hχ)
-        (character_distance_le_two χ d) (norm_nonneg _)
+    · have h := mul_le_mul (zz150 A f k χ hχ)
+        (zz125 χ d) (norm_nonneg _)
         (mul_nonneg hq (norm_nonneg _))
-      have he := mul_nonneg hρ (norm_nonneg (fourierCoeff f χ))
+      have he := mul_nonneg hρ (norm_nonneg (zz338 f χ))
       nlinarith only [h, he]
   calc
     _ ≤ ∑ χ : AddChar K ℂ,
-        ‖fourierCoeff (fourierSmooth A f k) χ‖ * ‖χ d - 1‖ :=
-      fourier_shift_variation (fourierSmooth A f k) x d
+        ‖zz338 (zz336 A f k) χ‖ * ‖χ d - 1‖ :=
+      zz169 (zz336 A f k) x d
     _ ≤ ∑ χ : AddChar K ℂ,
-        (ρ + 2 * (1 / 4 : ℝ) ^ k) * ‖fourierCoeff f χ‖ :=
+        (ρ + 2 * (1 / 4 : ℝ) ^ k) * ‖zz338 f χ‖ :=
       sum_le_sum (fun χ _ => hterm χ)
     _ = _ := (mul_sum _ _ _).symm
 
@@ -4460,66 +4460,66 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma lopezRoss_uniform_contraction (A : Finset K) (hA : A.Nonempty)
+lemma zz54 (A : Finset K) (hA : A.Nonempty)
     (f g : K → ℂ) (ε : ℝ) (hε : ∀ x, ‖f x - g x‖ ≤ ε) (x : K) :
-    ‖lopezRossAverage A f x - lopezRossAverage A g x‖ ≤ ε := by
+    ‖zz301 A f x - zz301 A g x‖ ≤ ε := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  unfold lopezRossAverage complexTranslateAverage
+  unfold zz301 zz168
   rw [← expect_sub_distrib]
   calc
     _ ≤ 𝔼 a : ↥A, ‖(𝔼 b : ↥A, f (x + a.val - b.val)) -
-        (𝔼 b : ↥A, g (x + a.val - b.val))‖ := complex_norm_expect_le _
+        (𝔼 b : ↥A, g (x + a.val - b.val))‖ := zz182 _
     _ ≤ 𝔼 _a : ↥A, ε := by
       apply expect_le_expect
       intro a _
       rw [← expect_sub_distrib]
       calc
         _ ≤ 𝔼 b : ↥A, ‖f (x + a.val - b.val) - g (x + a.val - b.val)‖ :=
-          complex_norm_expect_le _
+          zz182 _
         _ ≤ 𝔼 _b : ↥A, ε := expect_le_expect (fun b _ => hε _)
         _ = ε := Fintype.expect_const _
     _ = ε := Fintype.expect_const _
 
-lemma lopezRoss_close_of_periods (A : Finset K) (hA : A.Nonempty)
+lemma zz109 (A : Finset K) (hA : A.Nonempty)
     (f : K → ℂ) (ε : ℝ)
     (hperiod : ∀ d ∈ A - A, ∀ x, ‖f (x + d) - f x‖ ≤ ε) (x : K) :
-    ‖lopezRossAverage A f x - f x‖ ≤ ε := by
+    ‖zz301 A f x - f x‖ ≤ ε := by
   letI : Nonempty ↥A := ⟨⟨hA.choose, hA.choose_spec⟩⟩
-  have he : lopezRossAverage A f x - f x =
+  have he : zz301 A f x - f x =
       𝔼 a : ↥A, 𝔼 b : ↥A, (f (x + (a.val - b.val)) - f x) := by
-    simp only [lopezRossAverage, complexTranslateAverage, expect_sub_distrib,
+    simp only [zz301, zz168, expect_sub_distrib,
       Fintype.expect_const, add_sub_assoc]
   rw [he]
   calc
     _ ≤ 𝔼 a : ↥A, ‖𝔼 b : ↥A, (f (x + (a.val - b.val)) - f x)‖ :=
-      complex_norm_expect_le _
+      zz182 _
     _ ≤ 𝔼 _a : ↥A, ε := by
       apply expect_le_expect
       intro a _
       calc
-        _ ≤ 𝔼 b : ↥A, ‖f (x + (a.val - b.val)) - f x‖ := complex_norm_expect_le _
+        _ ≤ 𝔼 b : ↥A, ‖f (x + (a.val - b.val)) - f x‖ := zz182 _
         _ ≤ 𝔼 _b : ↥A, ε := expect_le_expect
           (fun b _ => hperiod _ (sub_mem_sub a.property b.property) x)
         _ = ε := Fintype.expect_const _
     _ = ε := Fintype.expect_const _
 
-lemma fourierSmooth_uniform_close (A : Finset K) (hA : A.Nonempty)
+lemma zz88 (A : Finset K) (hA : A.Nonempty)
     (f : K → ℂ) (ε : ℝ)
     (hperiod : ∀ d ∈ A - A, ∀ x, ‖f (x + d) - f x‖ ≤ ε) (k : ℕ) :
-    ∀ x, ‖fourierSmooth A f k x - f x‖ ≤ (k : ℝ) * ε := by
+    ∀ x, ‖zz336 A f k x - f x‖ ≤ (k : ℝ) * ε := by
   induction k with
-  | zero => intro x; simp only [fourierSmooth, sub_self, norm_zero, Nat.cast_zero, zero_mul, le_refl]
+  | zero => intro x; simp only [zz336, sub_self, norm_zero, Nat.cast_zero, zero_mul, le_refl]
   | succ k ih =>
     intro x
-    change ‖lopezRossAverage A (fourierSmooth A f k) x - f x‖ ≤ _
+    change ‖zz301 A (zz336 A f k) x - f x‖ ≤ _
     calc
-      _ = ‖(lopezRossAverage A (fourierSmooth A f k) x - lopezRossAverage A f x) +
-          (lopezRossAverage A f x - f x)‖ := by congr 1; ring
-      _ ≤ ‖lopezRossAverage A (fourierSmooth A f k) x - lopezRossAverage A f x‖ +
-          ‖lopezRossAverage A f x - f x‖ := norm_add_le _ _
+      _ = ‖(zz301 A (zz336 A f k) x - zz301 A f x) +
+          (zz301 A f x - f x)‖ := by congr 1; ring
+      _ ≤ ‖zz301 A (zz336 A f k) x - zz301 A f x‖ +
+          ‖zz301 A f x - f x‖ := norm_add_le _ _
       _ ≤ (k : ℝ) * ε + ε := add_le_add
-        (lopezRoss_uniform_contraction A hA (fourierSmooth A f k) f _ ih x)
-        (lopezRoss_close_of_periods A hA f ε hperiod x)
+        (zz54 A hA (zz336 A f k) f _ ih x)
+        (zz109 A hA f ε hperiod x)
       _ = ((k + 1 : ℕ) : ℝ) * ε := by push_cast; ring
 
 end OMA.AP4Counting
@@ -4546,7 +4546,7 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def complexBohr (S : Finset (AddChar K ℂ)) (ρ : ℝ) : Finset K :=
+noncomputable def zz353 (S : Finset (AddChar K ℂ)) (ρ : ℝ) : Finset K :=
   Finset.univ.filter (fun h => ∀ χ ∈ S, ‖χ h - 1‖ ≤ ρ)
 
                                                                       
@@ -4559,7 +4559,7 @@ section assembled_AP4_PhaseBins
 namespace OMA.AP4Counting
 
                                                                            
-noncomputable def phaseIndex (m : ℕ) (r : ℝ) (hr : -1 ≤ r ∧ r ≤ 1) : Fin (m + 1) :=
+noncomputable def zz361 (m : ℕ) (r : ℝ) (hr : -1 ≤ r ∧ r ≤ 1) : Fin (m + 1) :=
   ⟨⌊(m : ℝ) * (r + 1) / 2⌋₊, by
     apply Nat.lt_succ_of_le
     apply Nat.floor_le_of_le
@@ -4567,9 +4567,9 @@ noncomputable def phaseIndex (m : ℕ) (r : ℝ) (hr : -1 ≤ r ∧ r ≤ 1) : F
       (show r + 1 ≤ (2 : ℝ) by linarith only [hr.2]) (Nat.cast_nonneg m : (0 : ℝ) ≤ m)
     linarith only [hp]⟩
 
-lemma phaseIndex_close (m : ℕ) (hm : 0 < m) (r s : ℝ)
+lemma zz302 (m : ℕ) (hm : 0 < m) (r s : ℝ)
     (hr : -1 ≤ r ∧ r ≤ 1) (hs : -1 ≤ s ∧ s ≤ 1)
-    (he : phaseIndex m r hr = phaseIndex m s hs) : |r - s| < 2 / (m : ℝ) := by
+    (he : zz361 m r hr = zz361 m s hs) : |r - s| < 2 / (m : ℝ) := by
   have heq := congrArg Fin.val he
   change ⌊(m : ℝ) * (r + 1) / 2⌋₊ = ⌊(m : ℝ) * (s + 1) / 2⌋₊ at heq
   have heqR := congrArg (fun n : ℕ => (n : ℝ)) heq
@@ -4602,48 +4602,48 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma character_real_bounds (χ : AddChar K ℂ) (x : K) :
+lemma zz217 (χ : AddChar K ℂ) (x : K) :
     -1 ≤ (χ x).re ∧ (χ x).re ≤ 1 := by
   apply abs_le.mp
   simpa only [χ.norm_apply] using Complex.abs_re_le_norm (χ x)
 
-lemma character_imag_bounds (χ : AddChar K ℂ) (x : K) :
+lemma zz218 (χ : AddChar K ℂ) (x : K) :
     -1 ≤ (χ x).im ∧ (χ x).im ≤ 1 := by
   apply abs_le.mp
   simpa only [χ.norm_apply] using Complex.abs_im_le_norm (χ x)
 
-abbrev PhaseColorSpace (S : Finset (AddChar K ℂ)) (m : ℕ) :=
+abbrev zz314 (S : Finset (AddChar K ℂ)) (m : ℕ) :=
   ↥S → Fin (m + 1) × Fin (m + 1)
 
-noncomputable def phaseColor (S : Finset (AddChar K ℂ)) (m : ℕ) (x : K) :
-    PhaseColorSpace S m := fun χ =>
-  (phaseIndex m (χ.val x).re (character_real_bounds χ.val x),
-    phaseIndex m (χ.val x).im (character_imag_bounds χ.val x))
+noncomputable def zz362 (S : Finset (AddChar K ℂ)) (m : ℕ) (x : K) :
+    zz314 S m := fun χ =>
+  (zz361 m (χ.val x).re (zz217 χ.val x),
+    zz361 m (χ.val x).im (zz218 χ.val x))
 
-lemma phaseColorSpace_card (S : Finset (AddChar K ℂ)) (m : ℕ) :
-    Fintype.card (PhaseColorSpace S m) = (m + 1) ^ (2 * S.card) := by
-  simp only [PhaseColorSpace, Fintype.card_fun, Fintype.card_prod, Fintype.card_fin,
+lemma zz235 (S : Finset (AddChar K ℂ)) (m : ℕ) :
+    Fintype.card (zz314 S m) = (m + 1) ^ (2 * S.card) := by
+  simp only [zz314, Fintype.card_fun, Fintype.card_prod, Fintype.card_fin,
     Fintype.card_coe]
   rw [← pow_two, ← pow_mul]
 
-lemma character_sub_norm (χ : AddChar K ℂ) (x y : K) :
+lemma zz271 (χ : AddChar K ℂ) (x y : K) :
     ‖χ (x - y) - 1‖ = ‖χ x - χ y‖ := by
   have he : χ (x - y) - 1 = (χ x - χ y) * conj (χ y) := by
     rw [AddChar.map_sub_eq_div, div_eq_mul_inv, AddChar.inv_apply_eq_conj,
-      sub_mul, character_mul_conj]
+      sub_mul, zz256]
   rw [he, norm_mul, Complex.norm_conj, χ.norm_apply, mul_one]
 
-lemma same_phaseColor_bohr (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m)
-    (x y : K) (he : phaseColor S m x = phaseColor S m y) :
+lemma zz236 (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m)
+    (x y : K) (he : zz362 S m x = zz362 S m y) :
     ∀ χ ∈ S, ‖χ (x - y) - 1‖ < 4 / (m : ℝ) := by
   intro χ hχ
   have hc := congrFun he (⟨χ, hχ⟩ : ↥S)
   have hparts := Prod.mk.inj hc
-  have hr := phaseIndex_close m hm (χ x).re (χ y).re
-    (character_real_bounds χ x) (character_real_bounds χ y) hparts.1
-  have hi := phaseIndex_close m hm (χ x).im (χ y).im
-    (character_imag_bounds χ x) (character_imag_bounds χ y) hparts.2
-  rw [character_sub_norm]
+  have hr := zz302 m hm (χ x).re (χ y).re
+    (zz217 χ x) (zz217 χ y) hparts.1
+  have hi := zz302 m hm (χ x).im (χ y).im
+    (zz218 χ x) (zz218 χ y) hparts.2
+  rw [zz271]
   calc
     _ ≤ |(χ x).re - (χ y).re| + |(χ x).im - (χ y).im| := by
       simpa only [Complex.sub_re, Complex.sub_im] using
@@ -4652,7 +4652,7 @@ lemma same_phaseColor_bohr (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m)
     _ = 4 / (m : ℝ) := by ring
 
                                                               
-lemma large_color_fiber {ι C : Type*} [DecidableEq ι] [Fintype C] [DecidableEq C]
+lemma zz286 {ι C : Type*} [DecidableEq ι] [Fintype C] [DecidableEq C]
     [Nonempty C] (V : Finset ι) (color : ι → C) :
     ∃ c : C, V.card ≤ Fintype.card C * (V.filter (fun x => color x = c)).card := by
   obtain ⟨c, _hc, hmax⟩ := exists_max_image (univ : Finset C)
@@ -4666,11 +4666,11 @@ lemma large_color_fiber {ι C : Type*} [DecidableEq ι] [Fintype C] [DecidableEq
     _ = _ := by simp
 
                                                                                
-theorem complexBohr_card_bound (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m) :
-    Fintype.card K ≤ (m + 1) ^ (2 * S.card) * (complexBohr S (4 / (m : ℝ))).card := by
-  obtain ⟨c, hmass⟩ := large_color_fiber (univ : Finset K) (phaseColor S m)
-  let B := univ.filter (fun x : K => phaseColor S m x = c)
-  change Fintype.card K ≤ Fintype.card (PhaseColorSpace S m) * B.card at hmass
+theorem zz198 (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m) :
+    Fintype.card K ≤ (m + 1) ^ (2 * S.card) * (zz353 S (4 / (m : ℝ))).card := by
+  obtain ⟨c, hmass⟩ := zz286 (univ : Finset K) (zz362 S m)
+  let B := univ.filter (fun x : K => zz362 S m x = c)
+  change Fintype.card K ≤ Fintype.card (zz314 S m) * B.card at hmass
   have hq : 0 < Fintype.card K := Fintype.card_pos
   have hBpos : 0 < B.card := by
     by_contra! h
@@ -4678,31 +4678,31 @@ theorem complexBohr_card_bound (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < 
     rw [hz, mul_zero] at hmass
     exact (Nat.not_le_of_gt hq) hmass
   obtain ⟨x₀, hx₀⟩ := card_pos.mp hBpos
-  have hBcard : B.card ≤ (complexBohr S (4 / (m : ℝ))).card := by
+  have hBcard : B.card ≤ (zz353 S (4 / (m : ℝ))).card := by
     apply card_le_card_of_injOn (fun x : K => x - x₀)
     · intro x hx
       apply mem_filter.mpr
       refine ⟨mem_univ _, ?_⟩
-      have hc : phaseColor S m x = phaseColor S m x₀ :=
+      have hc : zz362 S m x = zz362 S m x₀ :=
         (mem_filter.mp hx).2.trans (mem_filter.mp hx₀).2.symm
       intro χ hχ
-      exact (same_phaseColor_bohr S m hm x x₀ hc χ hχ).le
+      exact (zz236 S m hm x x₀ hc χ hχ).le
     · intro x _ y _ he
       have h := congrArg (fun z : K => z + x₀) he
       simpa only [sub_add_cancel] using h
-  rw [phaseColorSpace_card] at hmass
+  rw [zz235] at hmass
   exact hmass.trans (Nat.mul_le_mul_left _ hBcard)
 
-theorem exists_nonzero_complexBohr (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m)
+theorem zz110 (S : Finset (AddChar K ℂ)) (m : ℕ) (hm : 0 < m)
     (hsize : (m + 1) ^ (2 * S.card) < Fintype.card K) :
-    ∃ h ∈ complexBohr S (4 / (m : ℝ)), h ≠ 0 := by
+    ∃ h ∈ zz353 S (4 / (m : ℝ)), h ≠ 0 := by
   by_contra! hh
-  have hsub : complexBohr S (4 / (m : ℝ)) ⊆ ({0} : Finset K) := by
+  have hsub : zz353 S (4 / (m : ℝ)) ⊆ ({0} : Finset K) := by
     intro h hhB
     exact mem_singleton.mpr (hh h hhB)
-  have hc : (complexBohr S (4 / (m : ℝ))).card ≤ 1 := by
+  have hc : (zz353 S (4 / (m : ℝ))).card ≤ 1 := by
     simpa only [card_singleton] using card_le_card hsub
-  have hb := complexBohr_card_bound S m hm
+  have hb := zz198 S m hm
   have hmul := Nat.mul_le_mul_left ((m + 1) ^ (2 * S.card)) hc
   rw [mul_one] at hmul
   exact (Nat.not_lt_of_ge (hb.trans hmul)) hsize
@@ -4720,7 +4720,7 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma character_nsmul_distance (χ : AddChar K ℂ) (h : K) (n : ℕ) :
+lemma zz151 (χ : AddChar K ℂ) (h : K) (n : ℕ) :
     ‖χ (n • h) - 1‖ ≤ (n : ℝ) * ‖χ h - 1‖ := by
   induction n with
   | zero => simp
@@ -4736,19 +4736,19 @@ lemma character_nsmul_distance (χ : AddChar K ℂ) (h : K) (n : ℕ) :
       _ ≤ ‖χ h - 1‖ + (n : ℝ) * ‖χ h - 1‖ := add_le_add le_rfl ih
       _ = ((n + 1 : ℕ) : ℝ) * ‖χ h - 1‖ := by push_cast; ring
 
-lemma shortMultiples_subset_complexBohr (S : Finset (AddChar K ℂ))
-    (ε ρ : ℝ) (hε : 0 ≤ ε) (h : K) (hh : h ∈ complexBohr S ε)
+lemma zz17 (S : Finset (AddChar K ℂ))
+    (ε ρ : ℝ) (hε : 0 ≤ ε) (h : K) (hh : h ∈ zz353 S ε)
     (L : ℕ) (hscale : (L : ℝ) * ε ≤ ρ) :
-    shortMultiples h L ⊆ complexBohr S ρ := by
+    zz324 h L ⊆ zz353 S ρ := by
   intro x hx
-  obtain ⟨j, hj, rfl⟩ := (mem_shortMultiples h L x).mp hx
+  obtain ⟨j, hj, rfl⟩ := (zz266 h L x).mp hx
   apply mem_filter.mpr
   refine ⟨mem_univ _, ?_⟩
   intro χ hχ
   have hbase : ‖χ h - 1‖ ≤ ε := (mem_filter.mp hh).2 χ hχ
   have hjL : (j : ℝ) ≤ (L : ℝ) := by exact_mod_cast (Nat.le_of_lt hj)
   calc
-    _ ≤ (j : ℝ) * ‖χ h - 1‖ := character_nsmul_distance χ h j
+    _ ≤ (j : ℝ) * ‖χ h - 1‖ := zz151 χ h j
     _ ≤ (j : ℝ) * ε := mul_le_mul_of_nonneg_left hbase (Nat.cast_nonneg j)
     _ ≤ (L : ℝ) * ε := mul_le_mul_of_nonneg_right hjL hε
     _ ≤ ρ := hscale
@@ -4767,7 +4767,7 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-lemma locally_additive_nsmul (B : Set G) (ψ : G → H) (hzero : ψ 0 = 0)
+lemma zz199 (B : Set G) (ψ : G → H) (hzero : ψ 0 = 0)
     (hadd : ∀ x ∈ B, ∀ y ∈ B, x + y ∈ B → ψ (x + y) = ψ x + ψ y)
     (h : G) (L : ℕ) (hline : ∀ j < L, j • h ∈ B) :
     ∀ j < L, ψ (j • h) = j • ψ h := by
@@ -4800,54 +4800,54 @@ namespace OMA.AP4Counting
 
 variable {K H : Type*} [Field K] [Fintype K] [AddCommGroup H]
 
-lemma complexBohr_mono_radius (S : Finset (AddChar K ℂ)) {ε ρ : ℝ} (hle : ε ≤ ρ) :
-    complexBohr S ε ⊆ complexBohr S ρ := by
+lemma zz171 (S : Finset (AddChar K ℂ)) {ε ρ : ℝ} (hle : ε ≤ ρ) :
+    zz353 S ε ⊆ zz353 S ρ := by
   intro x hx
   exact mem_filter.mpr ⟨mem_univ _, fun χ hχ => ((mem_filter.mp hx).2 χ hχ).trans hle⟩
 
-lemma complexBohr_sub (S : Finset (AddChar K ℂ)) (ε σ : ℝ)
-    (x y : K) (hx : x ∈ complexBohr S ε) (hy : y ∈ complexBohr S σ) :
-    x - y ∈ complexBohr S (ε + σ) := by
+lemma zz315 (S : Finset (AddChar K ℂ)) (ε σ : ℝ)
+    (x y : K) (hx : x ∈ zz353 S ε) (hy : y ∈ zz353 S σ) :
+    x - y ∈ zz353 S (ε + σ) := by
   apply mem_filter.mpr
   refine ⟨mem_univ _, ?_⟩
   intro χ hχ
   have he : χ x - χ y = (χ x - 1) - (χ y - 1) := by ring
   calc
-    ‖χ (x - y) - 1‖ = ‖χ x - χ y‖ := character_sub_norm χ x y
+    ‖χ (x - y) - 1‖ = ‖χ x - χ y‖ := zz271 χ x y
     _ = ‖(χ x - 1) - (χ y - 1)‖ := congrArg norm he
     _ ≤ ‖χ x - 1‖ + ‖χ y - 1‖ := norm_sub_le _ _
     _ ≤ ε + σ := add_le_add ((mem_filter.mp hx).2 χ hχ) ((mem_filter.mp hy).2 χ hχ)
 
-lemma shortMultiples_sub_subset_complexBohr (S : Finset (AddChar K ℂ))
-    (ε ρ : ℝ) (hε : 0 ≤ ε) (h : K) (hh : h ∈ complexBohr S ε)
+lemma zz5 (S : Finset (AddChar K ℂ))
+    (ε ρ : ℝ) (hε : 0 ≤ ε) (h : K) (hh : h ∈ zz353 S ε)
     (L : ℕ) (hscale : 2 * (L : ℝ) * ε ≤ ρ) :
-    shortMultiples h L - shortMultiples h L ⊆ complexBohr S ρ := by
-  have hline := shortMultiples_subset_complexBohr S ε ((L : ℝ) * ε) hε h hh L le_rfl
+    zz324 h L - zz324 h L ⊆ zz353 S ρ := by
+  have hline := zz17 S ε ((L : ℝ) * ε) hε h hh L le_rfl
   intro x hx
   obtain ⟨u, hu, v, hv, rfl⟩ := mem_sub.mp hx
-  apply complexBohr_mono_radius S (show (L : ℝ) * ε + (L : ℝ) * ε ≤ ρ by
+  apply zz171 S (show (L : ℝ) * ε + (L : ℝ) * ε ≤ ρ by
     nlinarith only [hscale])
-  exact complexBohr_sub S _ _ u v (hline hu) (hline hv)
+  exact zz315 S _ _ u v (hline hu) (hline hv)
 
-lemma locally_additive_differences_on_progression (S : Finset (AddChar K ℂ))
+lemma zz0 (S : Finset (AddChar K ℂ))
     (ε ρ : ℝ) (hε : 0 ≤ ε) (ψ : K → H) (hzero : ψ 0 = 0)
-    (hadd : ∀ x ∈ complexBohr S ρ, ∀ y ∈ complexBohr S ρ,
-      x + y ∈ complexBohr S ρ → ψ (x + y) = ψ x + ψ y)
-    (h : K) (hh : h ∈ complexBohr S ε) (L : ℕ)
+    (hadd : ∀ x ∈ zz353 S ρ, ∀ y ∈ zz353 S ρ,
+      x + y ∈ zz353 S ρ → ψ (x + y) = ψ x + ψ y)
+    (h : K) (hh : h ∈ zz353 S ε) (L : ℕ)
     (hscale : 2 * (L : ℝ) * ε ≤ ρ) :
     ∀ j < L, ∀ k < L, ψ (j • h - k • h) = j • ψ h - k • ψ h := by
   have hnonneg : 0 ≤ (L : ℝ) * ε := mul_nonneg (Nat.cast_nonneg L) hε
   have hscale' : (L : ℝ) * ε ≤ ρ := by nlinarith only [hnonneg, hscale]
-  have hsub := shortMultiples_subset_complexBohr S ε ρ hε h hh L hscale'
-  have hdiff := shortMultiples_sub_subset_complexBohr S ε ρ hε h hh L hscale
-  have hline : ∀ j < L, j • h ∈ (complexBohr S ρ : Set K) := by
+  have hsub := zz17 S ε ρ hε h hh L hscale'
+  have hdiff := zz5 S ε ρ hε h hh L hscale
+  have hline : ∀ j < L, j • h ∈ (zz353 S ρ : Set K) := by
     intro j hj
-    exact hsub ((mem_shortMultiples h L (j • h)).mpr ⟨j, hj, rfl⟩)
-  have hlinear := locally_additive_nsmul (complexBohr S ρ : Set K) ψ hzero hadd h L hline
+    exact hsub ((zz266 h L (j • h)).mpr ⟨j, hj, rfl⟩)
+  have hlinear := zz199 (zz353 S ρ : Set K) ψ hzero hadd h L hline
   intro j hj k hk
-  have hjP := (mem_shortMultiples h L (j • h)).mpr ⟨j, hj, rfl⟩
-  have hkP := (mem_shortMultiples h L (k • h)).mpr ⟨k, hk, rfl⟩
-  have hd : j • h - k • h ∈ complexBohr S ρ := hdiff (sub_mem_sub hjP hkP)
+  have hjP := (zz266 h L (j • h)).mpr ⟨j, hj, rfl⟩
+  have hkP := (zz266 h L (k • h)).mpr ⟨k, hk, rfl⟩
+  have hd : j • h - k • h ∈ zz353 S ρ := hdiff (sub_mem_sub hjP hkP)
   have he := hadd (j • h - k • h) hd (k • h) (hline k hk)
     (by simpa only [sub_add_cancel] using hsub hjP)
   rw [sub_add_cancel, hlinear j hj, hlinear k hk] at he
@@ -4864,7 +4864,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma character_sum_distance {G I : Type*} [AddCommGroup G] [Fintype G]
+lemma zz200 {G I : Type*} [AddCommGroup G] [Fintype G]
     (s : Finset I) (ψ : I → AddChar G ℂ) (x : G) :
     ‖(∑ i ∈ s, ψ i) x - 1‖ ≤ ∑ i ∈ s, ‖ψ i x - 1‖ := by
   induction s using Finset.induction_on with
@@ -4880,16 +4880,16 @@ lemma character_sum_distance {G I : Type*} [AddCommGroup G] [Fintype G]
         rw [norm_mul, (ψ a).norm_apply, one_mul]
       _ ≤ _ := add_le_add le_rfl ih
 
-lemma character_neg_distance {G : Type*} [AddCommGroup G] [Fintype G]
+lemma zz201 {G : Type*} [AddCommGroup G] [Fintype G]
     (χ : AddChar G ℂ) (x : G) : ‖(-χ) x - 1‖ = ‖χ x - 1‖ := by
   rw [AddChar.neg_apply, AddChar.map_neg_eq_conj]
   have he : conj (χ x) - 1 = conj (χ x - 1) := by simp
   rw [he, Complex.norm_conj]
 
                                                                             
-theorem complexBohr_span_subset {K : Type*} [Field K] [Fintype K]
+theorem zz172 {K : Type*} [Field K] [Fintype K]
     (Λ : Finset (AddChar K ℂ)) (ρ : ℝ) (hρ : 0 ≤ ρ) :
-    complexBohr Λ ρ ⊆ complexBohr (addSpan Λ) ((Λ.card : ℝ) * ρ) := by
+    zz353 Λ ρ ⊆ zz353 (addSpan Λ) ((Λ.card : ℝ) * ρ) := by
   intro x hx
   apply mem_filter.mpr
   refine ⟨mem_univ _, ?_⟩
@@ -4897,13 +4897,13 @@ theorem complexBohr_span_subset {K : Type*} [Field K] [Fintype K]
   obtain ⟨ε, hε, he⟩ := mem_addSpan.mp hχ
   rw [← he]
   calc
-    _ ≤ ∑ ψ ∈ Λ, ‖(ε ψ • ψ) x - 1‖ := character_sum_distance Λ (fun ψ => ε ψ • ψ) x
+    _ ≤ ∑ ψ ∈ Λ, ‖(ε ψ • ψ) x - 1‖ := zz200 Λ (fun ψ => ε ψ • ψ) x
     _ ≤ ∑ _ψ ∈ Λ, ρ := by
       apply sum_le_sum
       intro ψ hψ
       have hb : ‖ψ x - 1‖ ≤ ρ := (mem_filter.mp hx).2 ψ hψ
       rcases hε ψ with hm | hz | ho
-      · rw [hm, neg_one_zsmul, character_neg_distance]
+      · rw [hm, neg_one_zsmul, zz201]
         exact hb
       · simpa only [hz, zero_zsmul, AddChar.zero_apply, sub_self, norm_zero] using hρ
       · simpa only [ho, one_zsmul] using hb
@@ -4922,58 +4922,58 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-lemma lopezRossDifference_spectrum_l1 (A : Finset K) (hA : A.Nonempty) :
-    (∑ χ : AddChar K ℂ, ‖fourierCoeff (lopezRossDifference A) χ‖) ≤ 1 / density A :=
-  lopezRoss_spectrum_l1 A (density_pos_of_nonempty A hA)
-    (fun x => (indicator (A - A) x : ℂ)) (indicator_difference_complex_norm_le_one A)
+lemma zz35 (A : Finset K) (hA : A.Nonempty) :
+    (∑ χ : AddChar K ℂ, ‖zz338 (zz253 A) χ‖) ≤ 1 / zz365 A :=
+  zz216 A (zz166 A hA)
+    (fun x => (zz363 (A - A) x : ℂ)) (zz1 A)
 
-lemma lopezRoss_periods_bohr (A T : Finset K) (hA : A.Nonempty) (hT : T.Nonempty)
+lemma zz202 (A T : Finset K) (hA : A.Nonempty) (hT : T.Nonempty)
     (ε ρ : ℝ) (hρ : 0 ≤ ρ) (k : ℕ)
     (hperiod : ∀ d ∈ T - T, ∀ x,
-      ‖lopezRossDifference A (x + d) - lopezRossDifference A x‖ ≤ ε)
+      ‖zz253 A (x + d) - zz253 A x‖ ≤ ε)
     (hbudget : 2 * (k : ℝ) * ε +
-      (ρ + 2 * (1 / 4 : ℝ) ^ k) / density A < 1)
-    (d : K) (hd : ∀ χ ∈ largeMeanSpectrum T, ‖χ d - 1‖ ≤ ρ) :
+      (ρ + 2 * (1 / 4 : ℝ) ^ k) / zz365 A < 1)
+    (d : K) (hd : ∀ χ ∈ zz284 T, ‖χ d - 1‖ ≤ ρ) :
     d ∈ (A - A) - (A - A) := by
-  let F := lopezRossDifference A
-  have hclose := fourierSmooth_uniform_close T hT F ε hperiod k
-  have hvar := fourierSmooth_variation T hT F k 0 d ρ hρ hd
+  let F := zz253 A
+  have hclose := zz88 T hT F ε hperiod k
+  have hvar := zz170 T hT F k 0 d ρ hρ hd
   simp only [zero_add] at hvar
-  have hvar' : ‖fourierSmooth T F k d - fourierSmooth T F k 0‖ ≤
-      (ρ + 2 * (1 / 4 : ℝ) ^ k) / density A := by
+  have hvar' : ‖zz336 T F k d - zz336 T F k 0‖ ≤
+      (ρ + 2 * (1 / 4 : ℝ) ^ k) / zz365 A := by
     calc
       _ ≤ (ρ + 2 * (1 / 4 : ℝ) ^ k) *
-          (∑ χ : AddChar K ℂ, ‖fourierCoeff F χ‖) := hvar
-      _ ≤ (ρ + 2 * (1 / 4 : ℝ) ^ k) * (1 / density A) :=
-        mul_le_mul_of_nonneg_left (lopezRossDifference_spectrum_l1 A hA) (by positivity)
+          (∑ χ : AddChar K ℂ, ‖zz338 F χ‖) := hvar
+      _ ≤ (ρ + 2 * (1 / 4 : ℝ) ^ k) * (1 / zz365 A) :=
+        mul_le_mul_of_nonneg_left (zz35 A hA) (by positivity)
       _ = _ := by ring
   have hdiff : ‖F d - F 0‖ ≤ 2 * (k : ℝ) * ε +
-      (ρ + 2 * (1 / 4 : ℝ) ^ k) / density A := by
+      (ρ + 2 * (1 / 4 : ℝ) ^ k) / zz365 A := by
     calc
-      _ = ‖((F d - fourierSmooth T F k d) +
-          (fourierSmooth T F k d - fourierSmooth T F k 0)) +
-          (fourierSmooth T F k 0 - F 0)‖ := by congr 1; ring
-      _ ≤ (‖F d - fourierSmooth T F k d‖ +
-          ‖fourierSmooth T F k d - fourierSmooth T F k 0‖) +
-          ‖fourierSmooth T F k 0 - F 0‖ :=
+      _ = ‖((F d - zz336 T F k d) +
+          (zz336 T F k d - zz336 T F k 0)) +
+          (zz336 T F k 0 - F 0)‖ := by congr 1; ring
+      _ ≤ (‖F d - zz336 T F k d‖ +
+          ‖zz336 T F k d - zz336 T F k 0‖) +
+          ‖zz336 T F k 0 - F 0‖ :=
         (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-      _ ≤ ((k : ℝ) * ε + (ρ + 2 * (1 / 4 : ℝ) ^ k) / density A) + (k : ℝ) * ε :=
+      _ ≤ ((k : ℝ) * ε + (ρ + 2 * (1 / 4 : ℝ) ^ k) / zz365 A) + (k : ℝ) * ε :=
         add_le_add (add_le_add (by simpa only [norm_sub_rev] using hclose d) hvar') (hclose 0)
       _ = _ := by ring
   by_contra hn
-  have hz : F d = 0 := lopezRossDifference_zero_of_not_mem A d hn
-  have ho : F 0 = 1 := lopezRossDifference_at_zero A hA
+  have hz : F d = 0 := zz8 A d hn
+  have ho : F 0 = 1 := zz84 A hA
   rw [hz, ho] at hdiff
   norm_num at hdiff
   linarith only [hdiff, hbudget]
 
-lemma bohr_generators_control_spectrum (Λ S : Finset (AddChar K ℂ))
+lemma zz25 (Λ S : Finset (AddChar K ℂ))
     (hS : S ⊆ addSpan Λ) (ρ : ℝ) (hρ : 0 ≤ ρ) (d : K)
-    (hd : d ∈ complexBohr Λ (ρ / max 1 (Λ.card : ℝ))) :
+    (hd : d ∈ zz353 Λ (ρ / max 1 (Λ.card : ℝ))) :
     ∀ χ ∈ S, ‖χ d - 1‖ ≤ ρ := by
   have hden : 0 < max (1 : ℝ) (Λ.card : ℝ) := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
   have hrad : 0 ≤ ρ / max 1 (Λ.card : ℝ) := div_nonneg hρ hden.le
-  have hs := complexBohr_span_subset Λ _ hrad hd
+  have hs := zz172 Λ _ hrad hd
   have hfac : (Λ.card : ℝ) * (ρ / max 1 (Λ.card : ℝ)) ≤ ρ := by
     calc
       _ = ((Λ.card : ℝ) / max 1 (Λ.card : ℝ)) * ρ := by ring
@@ -4990,12 +4990,12 @@ end assembled_AP4_DenseBogolyubovCore
 section assembled_AP4_DyadicParameters
 namespace OMA.AP4Counting
 
-lemma dyadic_inverse_density (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
+lemma zz203 (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
     (hr : 1 ≤ δ * (4 : ℝ) ^ r) : 1 / δ ≤ (4 : ℝ) ^ r := by
   apply (div_le_iff₀ hδ).mpr
   simpa only [mul_comm] using hr
 
-lemma dyadic_smoothing_tail (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
+lemma zz219 (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
     (hr : 1 ≤ δ * (4 : ℝ) ^ r) : (1 / 4 : ℝ) ^ (r + 2) / δ ≤ 1 / 16 := by
   have hp : (1 / 4 : ℝ) ^ r * (4 : ℝ) ^ r = 1 := by
     rw [← mul_pow]
@@ -5013,7 +5013,7 @@ lemma dyadic_smoothing_tail (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
     _ ≤ (1 / 16 : ℝ) * 1 := mul_le_mul_of_nonneg_left hd (by norm_num)
     _ = _ := mul_one _
 
-lemma dyadic_sampling_error (δ : ℝ) (hδ : 0 < δ) (r k : ℕ)
+lemma zz220 (δ : ℝ) (hδ : 0 < δ) (r k : ℕ)
     (hr : 1 ≤ r) (hk : 0 < k) (hd : 1 ≤ δ * (4 : ℝ) ^ r) :
     (1 / δ) * ((2 : ℝ) ^ (2 * r + 2) *
       ((r : ℝ) ^ 2 / (4096 * (r : ℝ) ^ 2 * (k : ℝ) ^ 2)) ^ r) ≤
@@ -5042,7 +5042,7 @@ lemma dyadic_sampling_error (δ : ℝ) (hδ : 0 < δ) (r k : ℕ)
   calc
     _ ≤ (4 : ℝ) ^ r * ((2 : ℝ) ^ (2 * r + 2) *
         ((r : ℝ) ^ 2 / (4096 * (r : ℝ) ^ 2 * (k : ℝ) ^ 2)) ^ r) :=
-      mul_le_mul_of_nonneg_right (dyadic_inverse_density δ hδ r hd) (by positivity)
+      mul_le_mul_of_nonneg_right (zz203 δ hδ r hd) (by positivity)
     _ = 4 * (1 / (256 * (k : ℝ) ^ 2)) ^ r := he
     _ ≤ (4 : ℝ) ^ r * (1 / (256 * (k : ℝ) ^ 2)) ^ r :=
       mul_le_mul_of_nonneg_right h4 (by positivity)
@@ -5064,7 +5064,7 @@ end assembled_AP4_DyadicParameters
 section assembled_AP4_DyadicBudget
 namespace OMA.AP4Counting
 
-lemma dyadic_bogolyubov_budget (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
+lemma zz152 (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
     (hr : 1 ≤ δ * (4 : ℝ) ^ r) :
     2 * ((r + 2 : ℕ) : ℝ) * (1 / (8 * ((r + 2 : ℕ) : ℝ))) +
       (δ / 8 + 2 * (1 / 4 : ℝ) ^ (r + 2)) / δ < 1 := by
@@ -5075,10 +5075,10 @@ lemma dyadic_bogolyubov_budget (δ : ℝ) (hδ : 0 < δ) (r : ℕ)
       1 / 8 + 2 * ((1 / 4 : ℝ) ^ (r + 2) / δ) := by
     field_simp <;> ring
   rw [he, hs]
-  have htail := dyadic_smoothing_tail δ hδ r hr
+  have htail := zz219 δ hδ r hr
   linarith only [htail]
 
-lemma log_inverse_of_power_density (δ τ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ)
+lemma zz69 (δ τ : ℝ) (hδ : 0 < δ) (hτ : 0 < τ)
     (m : ℕ) (hm : δ ^ m ≤ 2 * τ) :
     Real.log (1 / τ) ≤ Real.log 2 + (m : ℝ) * Real.log (1 / δ) := by
   have hp : 0 < δ ^ m := pow_pos hδ m
@@ -5105,39 +5105,39 @@ variable {K : Type*} [Field K] [Fintype K]
 
                                                                              
                                                                          
-theorem dense_bogolyubov_dyadic (A : Finset K) (hA : A.Nonempty)
-    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ density A * (4 : ℝ) ^ r) :
+theorem zz173 (A : Finset K) (hA : A.Nonempty)
+    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ zz365 A * (4 : ℝ) ^ r) :
     ∃ Λ : Finset (AddChar K ℂ),
       Λ.card ≤ ⌈128 * (Real.log 2 +
-        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / density A))⌉₊ ∧
-      complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))) ⊆ (A - A) - (A - A) := by
+        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / zz365 A))⌉₊ ∧
+      zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))) ⊆ (A - A) - (A - A) := by
   let k : ℕ := r + 2
   let m : ℕ := 4096 * r ^ 2 * k ^ 2
   let ε : ℝ := 1 / (8 * (k : ℝ))
   have hk : 0 < k := by dsimp [k]; omega
   have hm : 0 < m := by dsimp [m]; positivity
-  have hδ : 0 < density A := density_pos_of_nonempty A hA
+  have hδ : 0 < zz365 A := zz166 A hA
   have hε : 0 ≤ ε := by dsimp [ε]; positivity
-  have hsample : (1 / density A) * ((2 : ℝ) ^ (2 * r + 2) *
+  have hsample : (1 / zz365 A) * ((2 : ℝ) ^ (2 * r + 2) *
       ((r : ℝ) ^ 2 / (m : ℝ)) ^ r) ≤ ε ^ (2 * r) := by
-    have h := dyadic_sampling_error (density A) hδ r k hr hk hdyadic
+    have h := zz220 (zz365 A) hδ r k hr hk hdyadic
     simpa only [m, ε, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using h
-  obtain ⟨T, hT, hmass, hperiod⟩ := croot_lopez_uniform_periods A hA m r hm
+  obtain ⟨T, hT, hmass, hperiod⟩ := zz85 A hA m r hm
     (by omega) ε hε hsample
-  obtain ⟨Λ, _hΛS, hcard, hspan⟩ := largeMeanSpectrum_small_span T hT
-  have hratio : (Fintype.card K : ℝ) / (T.card : ℝ) = 1 / density T := by
-    simp only [density_eq_card, one_div, inv_div]
+  obtain ⟨Λ, _hΛS, hcard, hspan⟩ := zz68 T hT
+  have hratio : (Fintype.card K : ℝ) / (T.card : ℝ) = 1 / zz365 T := by
+    simp only [zz309, one_div, inv_div]
   rw [hratio] at hcard
-  have hlog := log_inverse_of_power_density (density A) (density T) hδ
-    (density_pos_of_nonempty T hT) m hmass
+  have hlog := zz69 (zz365 A) (zz365 T) hδ
+    (zz166 T hT) m hmass
   change ∃ Λ : Finset (AddChar K ℂ),
-    Λ.card ≤ ⌈128 * (Real.log 2 + (m : ℝ) * Real.log (1 / density A))⌉₊ ∧
-    complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))) ⊆ (A - A) - (A - A)
+    Λ.card ≤ ⌈128 * (Real.log 2 + (m : ℝ) * Real.log (1 / zz365 A))⌉₊ ∧
+    zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))) ⊆ (A - A) - (A - A)
   refine ⟨Λ, hcard.trans (Nat.ceil_le_ceil (mul_le_mul_of_nonneg_left hlog (by norm_num))), ?_⟩
   intro d hd
-  apply lopezRoss_periods_bohr A T hA hT ε (density A / 8) (by positivity) k hperiod
-    (by simpa only [k, ε] using dyadic_bogolyubov_budget (density A) hδ r hdyadic) d
-  exact bohr_generators_control_spectrum Λ (largeMeanSpectrum T) hspan (density A / 8)
+  apply zz202 A T hA hT ε (zz365 A / 8) (by positivity) k hperiod
+    (by simpa only [k, ε] using zz152 (zz365 A) hδ r hdyadic) d
+  exact zz25 Λ (zz284 T) hspan (zz365 A / 8)
     (by positivity) d (by simpa only [div_div] using hd)
 
 end OMA.AP4Counting
@@ -5151,7 +5151,7 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
-lemma freiman_four_sum (A : Set G) (φ : G → H)
+lemma zz303 (A : Set G) (φ : G → H)
     (hf : IsAddFreimanHom 4 A Set.univ φ)
     (a b c d a' b' c' d' : G)
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hd : d ∈ A)
@@ -5181,7 +5181,7 @@ lemma freiman_four_sum (A : Set G) (φ : G → H)
   simpa only [Multiset.map_cons, Multiset.map_zero, Multiset.sum_cons,
     Multiset.sum_zero, add_zero, add_assoc] using h
 
-lemma freiman_six_sum (A : Set G) (φ : G → H)
+lemma zz316 (A : Set G) (φ : G → H)
     (hf : IsAddFreimanHom 6 A Set.univ φ)
     (a b c d e f a' b' c' d' e' f' : G)
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hd : d ∈ A) (he : e ∈ A) (hf' : f ∈ A)
@@ -5218,7 +5218,7 @@ lemma freiman_six_sum (A : Set G) (φ : G → H)
   simpa only [Multiset.map_cons, Multiset.map_zero, Multiset.sum_cons,
     Multiset.sum_zero, add_zero, add_assoc] using h
 
-lemma freiman_difference_well_defined (A : Set G) (φ : G → H)
+lemma zz36 (A : Set G) (φ : G → H)
     (hf : IsAddFreimanHom 4 A Set.univ φ)
     (a b c d a' b' c' d' : G)
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hd : d ∈ A)
@@ -5226,7 +5226,7 @@ lemma freiman_difference_well_defined (A : Set G) (φ : G → H)
     (he : a + b - (c + d) = a' + b' - (c' + d')) :
     φ a + φ b - (φ c + φ d) = φ a' + φ b' - (φ c' + φ d') := by
   apply sub_eq_sub_iff_add_eq_add.mpr
-  exact freiman_four_sum A φ hf a b c' d' a' b' c d
+  exact zz303 A φ hf a b c' d' a' b' c d
     ha hb hc' hd' ha' hb' hc hd (sub_eq_sub_iff_add_eq_add.mp he)
 
 end OMA.AP4Counting
@@ -5242,7 +5242,7 @@ namespace OMA.AP4Counting
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H] [DecidableEq G]
 
-noncomputable def secondDifference (A : Finset G) : Finset G := 2 • A - 2 • A
+noncomputable def zz304 (A : Finset G) : Finset G := 2 • A - 2 • A
 
 structure DifferenceWitness (A : Finset G) (x : G) where
   a : G
@@ -5255,12 +5255,12 @@ structure DifferenceWitness (A : Finset G) (x : G) where
   hd : d ∈ A
   equation : x = a + b - (c + d)
 
-lemma mem_secondDifference (A : Finset G) (x : G) :
-    x ∈ secondDifference A ↔ Nonempty (DifferenceWitness A x) := by
+lemma zz237 (A : Finset G) (x : G) :
+    x ∈ zz304 A ↔ Nonempty (DifferenceWitness A x) := by
   constructor
   · intro hx
     have hx' : x ∈ (A + A) - (A + A) := by
-      simpa only [secondDifference, two_nsmul] using hx
+      simpa only [zz304, two_nsmul] using hx
     obtain ⟨u, hu, v, hv, he⟩ := mem_sub.mp hx'
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.mp hu
     obtain ⟨c, hc, d, hd, rfl⟩ := mem_add.mp hv
@@ -5269,40 +5269,40 @@ lemma mem_secondDifference (A : Finset G) (x : G) :
     have hx : x ∈ (A + A) - (A + A) := mem_sub.mpr
       ⟨w.a + w.b, add_mem_add w.ha w.hb, w.c + w.d,
         add_mem_add w.hc w.hd, w.equation.symm⟩
-    simpa only [secondDifference, two_nsmul] using hx
+    simpa only [zz304, two_nsmul] using hx
 
-noncomputable def chooseDifferenceWitness (A : Finset G) (x : G)
-    (hx : x ∈ secondDifference A) : DifferenceWitness A x :=
-  Classical.choice ((mem_secondDifference A x).mp hx)
+noncomputable def zz174 (A : Finset G) (x : G)
+    (hx : x ∈ zz304 A) : DifferenceWitness A x :=
+  Classical.choice ((zz237 A x).mp hx)
 
-noncomputable def freimanLocalExtension (A : Finset G) (φ : G → H) (x : G) : H :=
-  if hx : x ∈ secondDifference A then
-    let w := chooseDifferenceWitness A x hx
+noncomputable def zz221 (A : Finset G) (φ : G → H) (x : G) : H :=
+  if hx : x ∈ zz304 A then
+    let w := zz174 A x hx
     φ w.a + φ w.b - (φ w.c + φ w.d)
   else 0
 
-lemma freimanLocalExtension_eq (A : Finset G) (φ : G → H)
+lemma zz153 (A : Finset G) (φ : G → H)
     (hf : IsAddFreimanHom 4 (A : Set G) Set.univ φ)
     (x : G) (w : DifferenceWitness A x) :
-    freimanLocalExtension A φ x = φ w.a + φ w.b - (φ w.c + φ w.d) := by
-  have hx : x ∈ secondDifference A := (mem_secondDifference A x).mpr ⟨w⟩
-  rw [freimanLocalExtension, dif_pos hx]
-  let v := chooseDifferenceWitness A x hx
+    zz221 A φ x = φ w.a + φ w.b - (φ w.c + φ w.d) := by
+  have hx : x ∈ zz304 A := (zz237 A x).mpr ⟨w⟩
+  rw [zz221, dif_pos hx]
+  let v := zz174 A x hx
   change φ v.a + φ v.b - (φ v.c + φ v.d) = _
-  exact freiman_difference_well_defined (A : Set G) φ hf
+  exact zz36 (A : Set G) φ hf
     v.a v.b v.c v.d w.a w.b w.c w.d
     v.ha v.hb v.hc v.hd w.ha w.hb w.hc w.hd
     (v.equation.symm.trans w.equation)
 
-lemma freimanLocalExtension_add (A : Finset G) (φ : G → H)
+lemma zz126 (A : Finset G) (φ : G → H)
     (hf : IsAddFreimanHom 6 (A : Set G) Set.univ φ)
-    (x y : G) (hx : x ∈ secondDifference A) (hy : y ∈ secondDifference A)
-    (hxy : x + y ∈ secondDifference A) :
-    freimanLocalExtension A φ x + freimanLocalExtension A φ y =
-      freimanLocalExtension A φ (x + y) := by
-  let u := chooseDifferenceWitness A x hx
-  let v := chooseDifferenceWitness A y hy
-  let w := chooseDifferenceWitness A (x + y) hxy
+    (x y : G) (hx : x ∈ zz304 A) (hy : y ∈ zz304 A)
+    (hxy : x + y ∈ zz304 A) :
+    zz221 A φ x + zz221 A φ y =
+      zz221 A φ (x + y) := by
+  let u := zz174 A x hx
+  let v := zz174 A y hy
+  let w := zz174 A (x + y) hxy
   have he : (u.a + u.b - (u.c + u.d)) + (v.a + v.b - (v.c + v.d)) =
       w.a + w.b - (w.c + w.d) := by
     rw [← u.equation, ← v.equation, ← w.equation]
@@ -5310,46 +5310,46 @@ lemma freimanLocalExtension_add (A : Finset G) (φ : G → H)
       w.a + w.b + (u.c + u.d) + (v.c + v.d) := by
     have he' := congrArg (fun z : G => z + (u.c + u.d) + (v.c + v.d) + (w.c + w.d)) he
     convert he' using 1 <;> abel
-  have hm := freiman_six_sum (A : Set G) φ hf
+  have hm := zz316 (A : Set G) φ hf
     u.a u.b v.a v.b w.c w.d w.a w.b u.c u.d v.c v.d
     u.ha u.hb v.ha v.hb w.hc w.hd w.ha w.hb u.hc u.hd v.hc v.hd hs
   have h4 := IsAddFreimanHom.mono (by decide : 4 ≤ 6) hf
-  rw [freimanLocalExtension_eq A φ h4 x u, freimanLocalExtension_eq A φ h4 y v,
-    freimanLocalExtension_eq A φ h4 (x + y) w]
+  rw [zz153 A φ h4 x u, zz153 A φ h4 y v,
+    zz153 A φ h4 (x + y) w]
   have hm' := congrArg (fun z : H => z - (φ u.c + φ u.d) -
     (φ v.c + φ v.d) - (φ w.c + φ w.d)) hm
   convert hm' using 1 <;> abel
 
-lemma freimanLocalExtension_sub (A : Finset G) (φ : G → H)
+lemma zz127 (A : Finset G) (φ : G → H)
     (hf : IsAddFreimanHom 4 (A : Set G) Set.univ φ)
     (a b q : G) (ha : a ∈ A) (hb : b ∈ A) (hq : q ∈ A) :
-    freimanLocalExtension A φ (a - b) = φ a - φ b := by
+    zz221 A φ (a - b) = φ a - φ b := by
   let w : DifferenceWitness A (a - b) :=
     ⟨a, q, b, q, ha, hq, hb, hq, by abel⟩
   calc
-    _ = φ a + φ q - (φ b + φ q) := freimanLocalExtension_eq A φ hf (a - b) w
+    _ = φ a + φ q - (φ b + φ q) := zz153 A φ hf (a - b) w
     _ = _ := by abel
 
-lemma freimanLocalExtension_zero (A : Finset G) (hA : A.Nonempty) (φ : G → H)
+lemma zz111 (A : Finset G) (hA : A.Nonempty) (φ : G → H)
     (hf : IsAddFreimanHom 4 (A : Set G) Set.univ φ) :
-    freimanLocalExtension A φ 0 = 0 := by
+    zz221 A φ 0 = 0 := by
   obtain ⟨a, ha⟩ := hA
-  simpa only [sub_self] using freimanLocalExtension_sub A φ hf a a a ha ha ha
+  simpa only [sub_self] using zz127 A φ hf a a a ha ha ha
 
                                                                          
-theorem freiman_local_extension (A : Finset G) (hA : A.Nonempty) (φ : G → H)
+theorem zz175 (A : Finset G) (hA : A.Nonempty) (φ : G → H)
     (hf : IsAddFreimanHom 6 (A : Set G) Set.univ φ) :
     ∃ ψ : G → H, ψ 0 = 0 ∧
-      (∀ x ∈ secondDifference A, ∀ y ∈ secondDifference A,
-        x + y ∈ secondDifference A → ψ (x + y) = ψ x + ψ y) ∧
+      (∀ x ∈ zz304 A, ∀ y ∈ zz304 A,
+        x + y ∈ zz304 A → ψ (x + y) = ψ x + ψ y) ∧
       ∀ a ∈ A, ∀ b ∈ A, ψ (a - b) = φ a - φ b := by
   have h4 := IsAddFreimanHom.mono (by decide : 4 ≤ 6) hf
-  refine ⟨freimanLocalExtension A φ, freimanLocalExtension_zero A hA φ h4, ?_, ?_⟩
+  refine ⟨zz221 A φ, zz111 A hA φ h4, ?_, ?_⟩
   · intro x hx y hy hxy
-    exact (freimanLocalExtension_add A φ hf x y hx hy hxy).symm
+    exact (zz126 A φ hf x y hx hy hxy).symm
   · obtain ⟨q, hq⟩ := hA
     intro a ha b hb
-    exact freimanLocalExtension_sub A φ h4 a b q ha hb hq
+    exact zz127 A φ h4 a b q ha hb hq
 
 end OMA.AP4Counting
 end assembled_AP4_FreimanExtension
@@ -5362,12 +5362,12 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma secondDifference_eq_sub_sub {G : Type*} [AddCommGroup G] [DecidableEq G]
-    (A : Finset G) : secondDifference A = (A - A) - (A - A) := by
+lemma zz89 {G : Type*} [AddCommGroup G] [DecidableEq G]
+    (A : Finset G) : zz304 A = (A - A) - (A - A) := by
   ext x
   constructor
   · intro hx
-    obtain ⟨w⟩ := (mem_secondDifference A x).mp hx
+    obtain ⟨w⟩ := (zz237 A x).mp hx
     refine mem_sub.mpr ⟨w.a - w.c, sub_mem_sub w.ha w.hc,
       w.d - w.b, sub_mem_sub w.hd w.hb, ?_⟩
     calc
@@ -5377,7 +5377,7 @@ lemma secondDifference_eq_sub_sub {G : Type*} [AddCommGroup G] [DecidableEq G]
     obtain ⟨u, hu, v, hv, he⟩ := mem_sub.mp hx
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_sub.mp hu
     obtain ⟨c, hc, d, hd, rfl⟩ := mem_sub.mp hv
-    apply (mem_secondDifference A x).mpr
+    apply (zz237 A x).mpr
     refine ⟨⟨a, d, b, c, ha, hd, hb, hc, ?_⟩⟩
     rw [← he]
     abel
@@ -5401,7 +5401,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma affine_on_translated_intersection {G H : Type*} [AddCommGroup G] [AddCommGroup H]
+lemma zz18 {G H : Type*} [AddCommGroup G] [AddCommGroup H]
     (A : Set G) (φ ψ : G → H)
     (hψ : ∀ a ∈ A, ∀ b ∈ A, ψ (a - b) = φ a - φ b)
     (h : G) (L : ℕ)
@@ -5424,7 +5424,7 @@ lemma affine_on_translated_intersection {G H : Type*} [AddCommGroup G] [AddCommG
     intro j hj haj
     exact (hex ⟨j, hj, haj⟩).elim
 
-lemma sum_translated_progression_card {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+lemma zz37 {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
     (A : Finset G) (h : G) (L : ℕ) :
     (∑ a : G, ((range L).filter (fun j => a + j • h ∈ A)).card) = L * A.card := by
   have hcount (j : ℕ) : (∑ a : G, if a + j • h ∈ A then (1 : ℕ) else 0) = A.card := by
@@ -5436,7 +5436,7 @@ lemma sum_translated_progression_card {G : Type*} [AddCommGroup G] [Fintype G] [
   rw [sum_comm]
   simp only [hcount, sum_const, card_range, smul_eq_mul]
 
-theorem exists_large_translated_progression {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+theorem zz9 {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
     (A : Finset G) (h : G) (L : ℕ) :
     ∃ a : G, L * A.card ≤
       Fintype.card G * ((range L).filter (fun j => a + j • h ∈ A)).card := by
@@ -5445,7 +5445,7 @@ theorem exists_large_translated_progression {G : Type*} [AddCommGroup G] [Fintyp
   refine ⟨a, ?_⟩
   calc
     L * A.card = ∑ b : G, ((range L).filter (fun j => b + j • h ∈ A)).card :=
-      (sum_translated_progression_card A h L).symm
+      (zz37 A h L).symm
     _ ≤ ∑ _b : G, ((range L).filter (fun j => a + j • h ∈ A)).card :=
       sum_le_sum fun b hb => hmax b hb
     _ = _ := by simp
@@ -5467,22 +5467,22 @@ variable {K H : Type*} [Field K] [Fintype K] [AddCommGroup H]
 
 noncomputable local instance denseFreimanBohrDecidableEq : DecidableEq K := Classical.decEq _
 
-theorem freiman_dyadic_bohr_extension (A : Finset K) (hA : A.Nonempty) (φ : K → H)
+theorem zz55 (A : Finset K) (hA : A.Nonempty) (φ : K → H)
     (hf : IsAddFreimanHom 6 (A : Set K) Set.univ φ)
-    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ density A * (4 : ℝ) ^ r) :
+    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ zz365 A * (4 : ℝ) ^ r) :
     ∃ (Λ : Finset (AddChar K ℂ)) (ψ : K → H),
       Λ.card ≤ ⌈128 * (Real.log 2 +
-        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / density A))⌉₊ ∧
+        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / zz365 A))⌉₊ ∧
       ψ 0 = 0 ∧
-      (∀ x ∈ complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))),
-        ∀ y ∈ complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))),
-        x + y ∈ complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))) →
+      (∀ x ∈ zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))),
+        ∀ y ∈ zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))),
+        x + y ∈ zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))) →
           ψ (x + y) = ψ x + ψ y) ∧
       ∀ a ∈ A, ∀ b ∈ A, ψ (a - b) = φ a - φ b := by
-  obtain ⟨Λ, hcard, hbohr⟩ := dense_bogolyubov_dyadic A hA r hr hdyadic
-  obtain ⟨ψ, hzero, hadd, hdiff⟩ := freiman_local_extension A hA φ hf
-  have hsub : complexBohr Λ (density A / (8 * max 1 (Λ.card : ℝ))) ⊆ secondDifference A := by
-    rw [secondDifference_eq_sub_sub]
+  obtain ⟨Λ, hcard, hbohr⟩ := zz173 A hA r hr hdyadic
+  obtain ⟨ψ, hzero, hadd, hdiff⟩ := zz175 A hA φ hf
+  have hsub : zz353 Λ (zz365 A / (8 * max 1 (Λ.card : ℝ))) ⊆ zz304 A := by
+    rw [zz89]
     exact hbohr
   refine ⟨Λ, ψ, hcard, hzero, ?_, hdiff⟩
   intro x hx y hy hxy
@@ -5490,29 +5490,29 @@ theorem freiman_dyadic_bohr_extension (A : Finset K) (hA : A.Nonempty) (φ : K �
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem freiman_dyadic_affine_slice (A : Finset (ZMod p)) (hA : A.Nonempty)
+theorem zz90 (A : Finset (ZMod p)) (hA : A.Nonempty)
     (φ : ZMod p → H) (hf : IsAddFreimanHom 6 (A : Set (ZMod p)) Set.univ φ)
-    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ density A * (4 : ℝ) ^ r) :
+    (r : ℕ) (hr : 1 ≤ r) (hdyadic : 1 ≤ zz365 A * (4 : ℝ) ^ r) :
     ∃ Λ : Finset (AddChar (ZMod p) ℂ),
       Λ.card ≤ ⌈128 * (Real.log 2 +
-        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / density A))⌉₊ ∧
+        ((4096 * r ^ 2 * (r + 2) ^ 2 : ℕ) : ℝ) * Real.log (1 / zz365 A))⌉₊ ∧
       ∀ (m L : ℕ), 0 < m → L ≤ p → (m + 1) ^ (2 * Λ.card) < p →
-        2 * (L : ℝ) * (4 / (m : ℝ)) ≤ density A / (8 * max 1 (Λ.card : ℝ)) →
+        2 * (L : ℝ) * (4 / (m : ℝ)) ≤ zz365 A / (8 * max 1 (Λ.card : ℝ)) →
         ∃ (h a : ZMod p) (slope intercept : H), h ≠ 0 ∧
-          (shortMultiples h L).card = L ∧
+          (zz324 h L).card = L ∧
           L * A.card ≤ p * ((range L).filter (fun j => a + j • h ∈ A)).card ∧
           ∀ j < L, a + j • h ∈ A → φ (a + j • h) = intercept + j • slope := by
-  obtain ⟨Λ, ψ, hcard, hzero, hadd, hdiff⟩ := freiman_dyadic_bohr_extension A hA φ hf r hr hdyadic
+  obtain ⟨Λ, ψ, hcard, hzero, hadd, hdiff⟩ := zz55 A hA φ hf r hr hdyadic
   refine ⟨Λ, hcard, ?_⟩
   intro m L hm hL hsize hscale
-  obtain ⟨h, hh, hn⟩ := exists_nonzero_complexBohr Λ m hm
+  obtain ⟨h, hh, hn⟩ := zz110 Λ m hm
     (by simpa only [ZMod.card] using hsize)
-  have hlinear := locally_additive_differences_on_progression Λ (4 / (m : ℝ))
-    (density A / (8 * max 1 (Λ.card : ℝ))) (by positivity) ψ hzero hadd h hh L hscale
-  obtain ⟨a, hcount⟩ := exists_large_translated_progression A h L
-  obtain ⟨intercept, hint⟩ := affine_on_translated_intersection
+  have hlinear := zz0 Λ (4 / (m : ℝ))
+    (zz365 A / (8 * max 1 (Λ.card : ℝ))) (by positivity) ψ hzero hadd h hh L hscale
+  obtain ⟨a, hcount⟩ := zz9 A h L
+  obtain ⟨intercept, hint⟩ := zz18
     (A : Set (ZMod p)) φ ψ hdiff h L hlinear a
-  refine ⟨h, a, ψ h, intercept, hn, shortMultiples_card h hn L hL, ?_, hint⟩
+  refine ⟨h, a, ψ h, intercept, hn, zz249 h hn L hL, ?_, hint⟩
   simpa only [ZMod.card] using hcount
 
 end OMA.AP4Counting
@@ -5522,7 +5522,7 @@ end assembled_AP4_DenseFreimanBohr
 section assembled_AP4_RankBudgets
 namespace OMA.AP4Counting
 
-lemma dyadic_rank_polynomial (t r s u R : ℝ) (ht : 1 / 2 ≤ t)
+lemma zz204 (t r s u R : ℝ) (ht : 1 / 2 ≤ t)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) (hu0 : 0 ≤ u)
     (hr : r ≤ 16384 * t) (hs : s ≤ 16384 * t) (hu : u ≤ 16384 * t)
     (hR : R ≤ 2 + 128 * (1 + 4096 * r ^ 2 * s ^ 2 * u)) :
@@ -5556,7 +5556,7 @@ lemma dyadic_rank_polynomial (t r s u R : ℝ) (ht : 1 / 2 ≤ t)
     _ = (8192 + (2 : ℝ) ^ 89) * t ^ 5 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (by norm_num) (pow_nonneg ht0 _)
 
-lemma inverse_parameter_budgets (t R : ℝ) (ht : 1 / 2 ≤ t) (hR1 : 1 ≤ R)
+lemma zz128 (t R : ℝ) (ht : 1 / 2 ≤ t) (hR1 : 1 ≤ R)
     (hR : R ≤ (2 : ℝ) ^ 100 * t ^ 5) :
     16 * R * (16384 * t + 8 * R + 6) ≤ (2 : ℝ) ^ 220 * t ^ 12 ∧
       16 * R ≤ (2 : ℝ) ^ 220 * t ^ 12 ∧
@@ -5618,7 +5618,7 @@ end assembled_AP4_RankBudgets
 section assembled_AP4_InverseLogParameters
 namespace OMA.AP4Counting
 
-lemma log_three_div_ge_half (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+lemma zz222 (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     1 / 2 ≤ Real.log (3 / δ) := by
   have h3 : (1 / 2 : ℝ) ≤ Real.log 3 := by
     have h := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 3)
@@ -5627,7 +5627,7 @@ lemma log_three_div_ge_half (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
   have hr : (3 : ℝ) ≤ 3 / δ := (le_div_iff₀ hδ).mpr (by linarith only [hδ1])
   exact h3.trans (Real.log_le_log (by norm_num) hr)
 
-lemma inverse_density_log_bound (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+lemma zz129 (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hd : 0 < d) (hmass : (δ / 2) ^ 10000 ≤ d) :
     Real.log (1 / d) ≤ 10000 * Real.log (3 / δ) := by
   have hl := Real.log_le_log (pow_pos (div_pos hδ (by norm_num)) 10000) hmass
@@ -5638,7 +5638,7 @@ lemma inverse_density_log_bound (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
   nlinarith only [hl, h23]
 
                                                                               
-theorem inverse_dyadic_parameters (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+theorem zz130 (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hd : 0 < d) (hd1 : d ≤ 1) (hmass : (δ / 2) ^ 10000 ≤ d) :
     ∃ r : ℕ, 1 ≤ r ∧
       (r : ℝ) ≤ 16384 * Real.log (3 / δ) ∧
@@ -5646,7 +5646,7 @@ theorem inverse_dyadic_parameters (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
       Real.log (1 / d) ≤ 16384 * Real.log (3 / δ) ∧
       1 ≤ d * (4 : ℝ) ^ r := by
   let t : ℝ := Real.log (3 / δ)
-  have ht : 1 / 2 ≤ t := log_three_div_ge_half δ hδ hδ1
+  have ht : 1 / 2 ≤ t := zz222 δ hδ hδ1
   have ht0 : 0 ≤ t := by linarith only [ht]
   let r : ℕ := ⌈10000 * t⌉₊
   have hrlo : 10000 * t ≤ (r : ℝ) := Nat.le_ceil _
@@ -5654,7 +5654,7 @@ theorem inverse_dyadic_parameters (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
   have hr1 : 1 ≤ r := by
     have h : (1 : ℝ) ≤ (r : ℝ) := by linarith only [hrlo, ht]
     exact_mod_cast h
-  have hlogd : Real.log (1 / d) ≤ 10000 * t := inverse_density_log_bound δ d hδ hδ1 hd hmass
+  have hlogd : Real.log (1 / d) ≤ 10000 * t := zz129 δ d hδ hδ1 hd hmass
   have hlog4 : (1 : ℝ) ≤ Real.log 4 := by
     have h := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
@@ -5684,7 +5684,7 @@ end assembled_AP4_InverseLogParameters
 section assembled_AP4_InverseRank
 namespace OMA.AP4Counting
 
-lemma dyadic_rank_from_ceiling (t u : ℝ) (r d : ℕ) (ht : 1 / 2 ≤ t) (hu : 0 ≤ u)
+lemma zz154 (t u : ℝ) (r d : ℕ) (ht : 1 / 2 ≤ t) (hu : 0 ≤ u)
     (hr : (r : ℝ) ≤ 16384 * t) (hs : ((r + 2 : ℕ) : ℝ) ≤ 16384 * t)
     (hU : u ≤ 16384 * t)
     (hd : d ≤ ⌈128 * (Real.log 2 +
@@ -5712,10 +5712,10 @@ lemma dyadic_rank_from_ceiling (t u : ℝ) (r d : ℕ) (ht : 1 / 2 ≤ t) (hu : 
     · nlinarith only [hprod]
     · dsimp [Q] at hc
       nlinarith only [hc, hlog2]
-  exact dyadic_rank_polynomial t (r : ℝ) ((r + 2 : ℕ) : ℝ) u (max 1 (d : ℝ)) ht
+  exact zz204 t (r : ℝ) ((r + 2 : ℕ) : ℝ) u (max 1 (d : ℝ)) ht
     (Nat.cast_nonneg _) (Nat.cast_nonneg _) hu hr hs hU hpre
 
-lemma inverse_bohr_budgets (t d R : ℝ) (ht : 1 / 2 ≤ t) (hd : 0 < d) (hd1 : d ≤ 1)
+lemma zz238 (t d R : ℝ) (ht : 1 / 2 ≤ t) (hd : 0 < d) (hd1 : d ≤ 1)
     (hu : Real.log (1 / d) ≤ 16384 * t) (hR1 : 1 ≤ R)
     (hR : R ≤ (2 : ℝ) ^ 100 * t ^ 5) :
     0 < d / (8 * R) ∧ d / (8 * R) ≤ 1 ∧
@@ -5746,7 +5746,7 @@ lemma inverse_bohr_budgets (t d R : ℝ) (ht : 1 / 2 ≤ t) (hd : 0 < d) (hd1 : 
   have hupper : Real.log (64 / (d / (8 * R))) ≤ 16384 * t + 8 * R + 6 := by
     rw [hlog]
     linarith only [hlog64, hlog8, hu]
-  obtain ⟨hbudget, hlength, hcorrelation⟩ := inverse_parameter_budgets t R ht hR1 hR
+  obtain ⟨hbudget, hlength, hcorrelation⟩ := zz128 t R ht hR1 hR
   exact ⟨hρ, hρ1, (mul_le_mul_of_nonneg_left hupper (by positivity)).trans hbudget,
     hlength, hcorrelation⟩
 
@@ -5759,7 +5759,7 @@ namespace OMA.AP4Counting
 
                                                                            
                                        
-theorem exists_quantitative_bohr_parameters (P R ρ : ℝ) (d : ℕ)
+theorem zz10 (P R ρ : ℝ) (d : ℕ)
     (hP : 1 < P) (hR : 1 ≤ R) (hd : (d : ℝ) ≤ R)
     (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
     (hbudget : 16 * R * Real.log (64 / ρ) ≤ Real.log P) :
@@ -5876,7 +5876,7 @@ end assembled_AP4_BohrParameters
 section assembled_AP4_InverseErrorBudget
 namespace OMA.AP4Counting
 
-lemma inverse_correlation_error_bound (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+lemma zz38 (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hd : 0 ≤ d) (hmass : (δ / 2) ^ 10000 ≤ d) :
     Real.exp (-20010 * Real.log (3 / δ)) ≤ (δ ^ 8 / 2) * d / 2 := by
   have ht : Real.log (δ / 3) = -Real.log (3 / δ) := by
@@ -5904,12 +5904,12 @@ lemma inverse_correlation_error_bound (δ d : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤
     _ ≤ (δ ^ 8 / 4) * d := mul_le_mul height hmass (by positivity) (by positivity)
     _ = _ := by ring
 
-lemma inverse_exponential_correlation_budget (δ d B : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+lemma zz4 (δ d B : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hd : 0 ≤ d) (hmass : (δ / 2) ^ 10000 ≤ d)
     (hB : 20010 * Real.log (3 / δ) ≤ B) :
     Real.exp (-B) ≤ (δ ^ 8 / 2) * d / 2 :=
   (Real.exp_le_exp.mpr (neg_le_neg hB)).trans
-    (by simpa only [neg_mul] using inverse_correlation_error_bound δ d hδ hδ1 hd hmass)
+    (by simpa only [neg_mul] using zz38 δ d hδ hδ1 hd hmass)
 
 end OMA.AP4Counting
 end assembled_AP4_InverseErrorBudget
@@ -5924,13 +5924,13 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [CommRing K] [Fintype K]
 
-noncomputable def quadraticTwist (f : K → ℝ) (χ : AddChar K ℂ) (κ : K) (x : K) : ℂ :=
+noncomputable def zz327 (f : K → ℝ) (χ : AddChar K ℂ) (κ : K) (x : K) : ℂ :=
   (f x : ℂ) * conj (χ (κ * x ^ 2))
 
-noncomputable def quadraticPartner (f : K → ℝ) (χ : AddChar K ℂ) (κ c : K) (x : K) : ℂ :=
+noncomputable def zz305 (f : K → ℝ) (χ : AddChar K ℂ) (κ c : K) (x : K) : ℂ :=
   (f x : ℂ) * χ (κ * x ^ 2 - c * x)
 
-lemma quadratic_character_factor (χ : AddChar K ℂ) (κ c h x : K) :
+lemma zz112 (χ : AddChar K ℂ) (κ c h x : K) :
     χ (κ * h ^ 2) * conj (χ (κ * (x + h) ^ 2)) * χ (κ * x ^ 2 - c * x) =
       conj (χ ((2 * κ * h + c) * x)) := by
   calc
@@ -5940,36 +5940,36 @@ lemma quadratic_character_factor (χ : AddChar K ℂ) (κ c h x : K) :
     _ = χ (-((2 * κ * h + c) * x)) := by congr 1; ring
     _ = _ := AddChar.map_neg_eq_conj χ _
 
-lemma quadratic_derivative_factor (f : K → ℝ) (χ : AddChar K ℂ) (κ c h x : K) :
+lemma zz91 (f : K → ℝ) (χ : AddChar K ℂ) (κ c h x : K) :
     (f x : ℂ) * (f (x + h) : ℂ) * conj (χ ((2 * κ * h + c) * x)) =
-      χ (κ * h ^ 2) * (quadraticTwist f χ κ (x + h) * quadraticPartner f χ κ c x) := by
-  rw [← quadratic_character_factor χ κ c h x]
-  unfold quadraticTwist quadraticPartner
+      χ (κ * h ^ 2) * (zz327 f χ κ (x + h) * zz305 f χ κ c x) := by
+  rw [← zz112 χ κ c h x]
+  unfold zz327 zz305
   ring
 
-lemma quadratic_correlation_factor (f : K → ℝ) (χ : AddChar K ℂ) (κ c h : K) :
+lemma zz70 (f : K → ℝ) (χ : AddChar K ℂ) (κ c h : K) :
     (𝔼 x : K, (f x : ℂ) * (f (x + h) : ℂ) * conj (χ ((2 * κ * h + c) * x))) =
-      χ (κ * h ^ 2) * (𝔼 x : K, quadraticTwist f χ κ (x + h) * quadraticPartner f χ κ c x) := by
-  simp_rw [quadratic_derivative_factor]
+      χ (κ * h ^ 2) * (𝔼 x : K, zz327 f χ κ (x + h) * zz305 f χ κ c x) := by
+  simp_rw [zz91]
   exact (mul_expect _ _ _).symm
 
-lemma quadratic_derivative_fourier_norm (f : K → ℝ) (χ ψ : AddChar K ℂ) (κ c h : K)
+lemma zz19 (f : K → ℝ) (χ ψ : AddChar K ℂ) (κ c h : K)
     (hψ : ∀ x, ψ x = χ ((2 * κ * h + c) * x)) :
-    ‖fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) ψ‖ =
-      ‖𝔼 x : K, quadraticTwist f χ κ (x + h) * quadraticPartner f χ κ c x‖ := by
-  have he : fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) ψ =
+    ‖zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) ψ‖ =
+      ‖𝔼 x : K, zz327 f χ κ (x + h) * zz305 f χ κ c x‖ := by
+  have he : zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) ψ =
       𝔼 x : K, (f x : ℂ) * (f (x + h) : ℂ) * conj (χ ((2 * κ * h + c) * x)) := by
-    unfold fourierCoeff
+    unfold zz338
     apply expect_congr rfl
     intro x _
     change conj (ψ x) * ((f x * f (x + h) : ℝ) : ℂ) = _
     rw [hψ, Complex.ofReal_mul]
     ring
-  rw [he, quadratic_correlation_factor, norm_mul, χ.norm_apply, one_mul]
+  rw [he, zz70, norm_mul, χ.norm_apply, one_mul]
 
-lemma quadraticPartner_bounded (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
-    (χ : AddChar K ℂ) (κ c : K) (x : K) : ‖quadraticPartner f χ κ c x‖ ≤ 1 := by
-  rw [quadraticPartner, norm_mul, χ.norm_apply, mul_one, Complex.norm_real, Real.norm_eq_abs]
+lemma zz155 (f : K → ℝ) (hf : ∀ x, |f x| ≤ 1)
+    (χ : AddChar K ℂ) (κ c : K) (x : K) : ‖zz305 f χ κ c x‖ ≤ 1 := by
+  rw [zz305, norm_mul, χ.norm_apply, mul_one, Complex.norm_real, Real.norm_eq_abs]
   exact hf x
 
 end OMA.AP4Counting
@@ -5983,7 +5983,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma exists_quadratic_affine_parameters {K : Type*} [Field K]
+lemma zz14 {K : Type*} [Field K]
     (a q slope intercept : K) (hq : q ≠ 0) (h2 : (2 : K) ≠ 0) :
     ∃ κ c : K, ∀ j : ℕ,
       2 * κ * (a + j • q) + c = intercept + j • slope := by
@@ -6003,7 +6003,7 @@ lemma exists_quadratic_affine_parameters {K : Type*} [Field K]
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma translated_cross_correlation (F Gf : G → ℂ) (a h : G) :
+lemma zz71 (F Gf : G → ℂ) (a h : G) :
     (𝔼 x : G, F (x + (a + h)) * Gf x) =
       𝔼 y : G, F (y + h) * Gf (y - a) := by
   calc
@@ -6024,54 +6024,54 @@ namespace OMA.AP4Counting
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma fourierCoeff_neg_positive (f : G → ℂ) (χ : AddChar G ℂ) :
-    fourierCoeff f (-χ) = 𝔼 x : G, χ x * f x := by
-  unfold fourierCoeff
+lemma zz131 (f : G → ℂ) (χ : AddChar G ℂ) :
+    zz338 f (-χ) = 𝔼 x : G, χ x * f x := by
+  unfold zz338
   apply expect_congr rfl
   intro x _
   rw [AddChar.neg_apply, AddChar.map_neg_eq_conj, Complex.conj_conj]
 
-noncomputable def trilinearMean (f g w : G → ℂ) : ℂ :=
+noncomputable def zz337 (f g w : G → ℂ) : ℂ :=
   𝔼 x : G, 𝔼 y : G, f (x + y) * g x * w y
 
-lemma trilinearMean_fourier (f g w : G → ℂ) :
-    trilinearMean f g w = ∑ χ : AddChar G ℂ,
-      fourierCoeff f χ * fourierCoeff g (-χ) * fourierCoeff w (-χ) := by
+lemma zz223 (f g w : G → ℂ) :
+    zz337 f g w = ∑ χ : AddChar G ℂ,
+      zz338 f χ * zz338 g (-χ) * zz338 w (-χ) := by
   have hpoint (x y : G) : f (x + y) * g x * w y =
       ∑ χ : AddChar G ℂ,
-        (fourierCoeff f χ * (χ x * g x)) * (χ y * w y) := by
-    rw [← fourier_expansion f (x + y), sum_mul, sum_mul]
+        (zz338 f χ * (χ x * g x)) * (χ y * w y) := by
+    rw [← zz274 f (x + y), sum_mul, sum_mul]
     apply sum_congr rfl
     intro χ _
     rw [AddChar.map_add_eq_mul]
     ring
-  unfold trilinearMean
+  unfold zz337
   simp_rw [hpoint, expect_sum_comm]
   apply sum_congr rfl
   intro χ _
   rw [← Fintype.expect_mul_expect, ← mul_expect,
-    ← fourierCoeff_neg_positive, ← fourierCoeff_neg_positive]
+    ← zz131, ← zz131]
 
-lemma fourier_neg_mass (f : G → ℂ) :
-    (∑ χ : AddChar G ℂ, ‖fourierCoeff f (-χ)‖ ^ 2) = 𝔼 x : G, ‖f x‖ ^ 2 := by
+lemma zz306 (f : G → ℂ) :
+    (∑ χ : AddChar G ℂ, ‖zz338 f (-χ)‖ ^ 2) = 𝔼 x : G, ‖f x‖ ^ 2 := by
   calc
-    _ = ∑ χ : AddChar G ℂ, ‖fourierCoeff f χ‖ ^ 2 :=
-      Equiv.sum_comp (Equiv.neg (AddChar G ℂ)) (fun χ => ‖fourierCoeff f χ‖ ^ 2)
-    _ = _ := by simpa only [Complex.normSq_eq_norm_sq] using fourier_parseval f
+    _ = ∑ χ : AddChar G ℂ, ‖zz338 f χ‖ ^ 2 :=
+      Equiv.sum_comp (Equiv.neg (AddChar G ℂ)) (fun χ => ‖zz338 f χ‖ ^ 2)
+    _ = _ := by simpa only [Complex.normSq_eq_norm_sq] using zz293 f
 
                                                                        
-theorem trilinearMean_fourier_bound (f g w : G → ℂ) (M : ℝ)
-    (hM : ∀ χ, ‖fourierCoeff f χ‖ ≤ M) :
-    ‖trilinearMean f g w‖ ^ 2 ≤
+theorem zz92 (f g w : G → ℂ) (M : ℝ)
+    (hM : ∀ χ, ‖zz338 f χ‖ ≤ M) :
+    ‖zz337 f g w‖ ^ 2 ≤
       M ^ 2 * (𝔼 x : G, ‖g x‖ ^ 2) * (𝔼 x : G, ‖w x‖ ^ 2) := by
-  have hs : ‖trilinearMean f g w‖ ≤
-      M * (∑ χ : AddChar G ℂ, ‖fourierCoeff g (-χ)‖ * ‖fourierCoeff w (-χ)‖) := by
-    rw [trilinearMean_fourier]
+  have hs : ‖zz337 f g w‖ ≤
+      M * (∑ χ : AddChar G ℂ, ‖zz338 g (-χ)‖ * ‖zz338 w (-χ)‖) := by
+    rw [zz223]
     calc
       _ ≤ ∑ χ : AddChar G ℂ,
-          ‖fourierCoeff f χ * fourierCoeff g (-χ) * fourierCoeff w (-χ)‖ := norm_sum_le _ _
+          ‖zz338 f χ * zz338 g (-χ) * zz338 w (-χ)‖ := norm_sum_le _ _
       _ ≤ ∑ χ : AddChar G ℂ,
-          M * (‖fourierCoeff g (-χ)‖ * ‖fourierCoeff w (-χ)‖) := by
+          M * (‖zz338 g (-χ)‖ * ‖zz338 w (-χ)‖) := by
         apply sum_le_sum
         intro χ _
         rw [norm_mul, norm_mul, mul_assoc]
@@ -6080,23 +6080,23 @@ theorem trilinearMean_fourier_bound (f g w : G → ℂ) (M : ℝ)
   have hsq := pow_le_pow_left₀ (norm_nonneg _) hs 2
   rw [mul_pow] at hsq
   have hcs := sum_mul_sq_le_sq_mul_sq (univ : Finset (AddChar G ℂ))
-    (fun χ => ‖fourierCoeff g (-χ)‖) (fun χ => ‖fourierCoeff w (-χ)‖)
+    (fun χ => ‖zz338 g (-χ)‖) (fun χ => ‖zz338 w (-χ)‖)
   calc
     _ ≤ M ^ 2 * (∑ χ : AddChar G ℂ,
-        ‖fourierCoeff g (-χ)‖ * ‖fourierCoeff w (-χ)‖) ^ 2 := hsq
-    _ ≤ M ^ 2 * ((∑ χ : AddChar G ℂ, ‖fourierCoeff g (-χ)‖ ^ 2) *
-        (∑ χ : AddChar G ℂ, ‖fourierCoeff w (-χ)‖ ^ 2)) :=
+        ‖zz338 g (-χ)‖ * ‖zz338 w (-χ)‖) ^ 2 := hsq
+    _ ≤ M ^ 2 * ((∑ χ : AddChar G ℂ, ‖zz338 g (-χ)‖ ^ 2) *
+        (∑ χ : AddChar G ℂ, ‖zz338 w (-χ)‖ ^ 2)) :=
       mul_le_mul_of_nonneg_left hcs (sq_nonneg M)
-    _ = _ := by rw [fourier_neg_mass, fourier_neg_mass]; ring
+    _ = _ := by rw [zz306, zz306]; ring
 
-theorem exists_trilinear_fourier_coefficient (f g w : G → ℂ) :
-    ∃ χ : AddChar G ℂ, ‖trilinearMean f g w‖ ^ 2 ≤
-      ‖fourierCoeff f χ‖ ^ 2 * (𝔼 x : G, ‖g x‖ ^ 2) * (𝔼 x : G, ‖w x‖ ^ 2) := by
+theorem zz7 (f g w : G → ℂ) :
+    ∃ χ : AddChar G ℂ, ‖zz337 f g w‖ ^ 2 ≤
+      ‖zz338 f χ‖ ^ 2 * (𝔼 x : G, ‖g x‖ ^ 2) * (𝔼 x : G, ‖w x‖ ^ 2) := by
   obtain ⟨χ, _hχ, hmax⟩ := exists_max_image (univ : Finset (AddChar G ℂ))
-    (fun χ => ‖fourierCoeff f χ‖) univ_nonempty
-  exact ⟨χ, trilinearMean_fourier_bound f g w _ (fun ψ => hmax ψ (mem_univ _))⟩
+    (fun χ => ‖zz338 f χ‖) univ_nonempty
+  exact ⟨χ, zz92 f g w _ (fun ψ => hmax ψ (mem_univ _))⟩
 
-theorem exists_sparse_trilinear_coefficient (f g w : G → ℂ) (L : ℝ) (hL : 0 ≤ L)
+theorem zz11 (f g w : G → ℂ) (L : ℝ) (hL : 0 ≤ L)
     (hg : (∑ x : G, ‖g x‖ ^ 2) ≤ L) (hw : (∑ x : G, ‖w x‖ ^ 2) ≤ L) :
     ∃ χ : AddChar G ℂ,
       ‖∑ x : G, ∑ y : G, f (x + y) * g x * w y‖ ≤
@@ -6107,43 +6107,43 @@ theorem exists_sparse_trilinear_coefficient (f g w : G → ℂ) (L : ℝ) (hL : 
       (𝔼 x : G, ‖v x‖ ^ 2) ≤ L / n := by
     rw [Fintype.expect_eq_sum_div_card]
     exact div_le_div_of_nonneg_right hv hn.le
-  obtain ⟨χ, hχ⟩ := exists_trilinear_fourier_coefficient f g w
+  obtain ⟨χ, hχ⟩ := zz7 f g w
   have hprod : (𝔼 x : G, ‖g x‖ ^ 2) * (𝔼 x : G, ‖w x‖ ^ 2) ≤ (L / n) ^ 2 := by
     simpa only [pow_two] using mul_le_mul (hmean g hg) (hmean w hw)
       (expect_nonneg (fun _ _ => sq_nonneg _)) (div_nonneg hL hn.le)
-  have hs : ‖trilinearMean f g w‖ ≤ (L / n) * ‖fourierCoeff f χ‖ := by
+  have hs : ‖zz337 f g w‖ ≤ (L / n) * ‖zz338 f χ‖ := by
     apply le_of_pow_le_pow_left₀ two_ne_zero (mul_nonneg (div_nonneg hL hn.le) (norm_nonneg _))
     calc
-      _ ≤ ‖fourierCoeff f χ‖ ^ 2 *
+      _ ≤ ‖zz338 f χ‖ ^ 2 *
           ((𝔼 x : G, ‖g x‖ ^ 2) * (𝔼 x : G, ‖w x‖ ^ 2)) := by simpa only [mul_assoc] using hχ
-      _ ≤ ‖fourierCoeff f χ‖ ^ 2 * (L / n) ^ 2 := mul_le_mul_of_nonneg_left hprod (sq_nonneg _)
+      _ ≤ ‖zz338 f χ‖ ^ 2 * (L / n) ^ 2 := mul_le_mul_of_nonneg_left hprod (sq_nonneg _)
       _ = _ := by ring
   have htri : (∑ x : G, ∑ y : G, f (x + y) * g x * w y) =
-      (Fintype.card G : ℂ) ^ 2 * trilinearMean f g w := by
+      (Fintype.card G : ℂ) ^ 2 * zz337 f g w := by
     have hinner (x : G) : (∑ y : G, f (x + y) * g x * w y) =
         (Fintype.card G : ℂ) * (𝔼 y : G, f (x + y) * g x * w y) :=
       (Fintype.card_mul_expect _).symm
     have houter : (∑ x : G, 𝔼 y : G, f (x + y) * g x * w y) =
-        (Fintype.card G : ℂ) * trilinearMean f g w :=
+        (Fintype.card G : ℂ) * zz337 f g w :=
       (Fintype.card_mul_expect _).symm
     calc
       _ = ∑ x : G, (Fintype.card G : ℂ) * (𝔼 y : G, f (x + y) * g x * w y) :=
         sum_congr rfl (fun x _ => hinner x)
       _ = (Fintype.card G : ℂ) * (∑ x : G, 𝔼 y : G, f (x + y) * g x * w y) :=
         (mul_sum _ _ _).symm
-      _ = (Fintype.card G : ℂ) * ((Fintype.card G : ℂ) * trilinearMean f g w) :=
+      _ = (Fintype.card G : ℂ) * ((Fintype.card G : ℂ) * zz337 f g w) :=
         congrArg (fun z : ℂ => (Fintype.card G : ℂ) * z) houter
       _ = _ := by ring
   have hfour : (∑ x : G, conj (χ x) * f x) =
-      (Fintype.card G : ℂ) * fourierCoeff f χ := by
-    rw [fourierCoeff]
+      (Fintype.card G : ℂ) * zz338 f χ := by
+    rw [zz338]
     exact (Fintype.card_mul_expect _).symm
   refine ⟨χ, ?_⟩
   rw [htri, hfour, norm_mul, norm_mul, norm_pow]
   have hnorm : ‖(Fintype.card G : ℂ)‖ = n := by simp [n]
   rw [hnorm]
   have hscaled := mul_le_mul_of_nonneg_left hs (sq_nonneg n)
-  have he : n ^ 2 * ((L / n) * ‖fourierCoeff f χ‖) = L * (n * ‖fourierCoeff f χ‖) := by
+  have he : n ^ 2 * ((L / n) * ‖zz338 f χ‖) = L * (n * ‖zz338 f χ‖) := by
     field_simp <;> ring
   rwa [he] at hscaled
 
@@ -6158,7 +6158,7 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma sum_zmod_initialSegment {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M]
+lemma zz176 {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M]
     (L : ℕ) (hL : L ≤ n) (F : ZMod n → M) :
     (∑ x : ZMod n, if x.val < L then F x else 0) =
       ∑ j ∈ range L, F (j : ZMod n) := by
@@ -6179,13 +6179,13 @@ lemma sum_zmod_initialSegment {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M]
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-noncomputable def intervalTrilinear (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G)
+noncomputable def zz287 (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G)
     (L : ℕ) (a : G) : ℂ :=
   ∑ i ∈ range L, ∑ j ∈ range L,
     F (a + (i + j) • q) * Gf (a + i • q) * w j
 
-lemma sum_intervalTrilinear (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G) (L : ℕ) :
-    (∑ a : G, intervalTrilinear F Gf w q L a) =
+lemma zz224 (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G) (L : ℕ) :
+    (∑ a : G, zz287 F Gf w q L a) =
       (L : ℂ) * (∑ x : G, ∑ j ∈ range L, F (x + j • q) * Gf x * w j) := by
   have hshift (i : ℕ) :
       (∑ a : G, ∑ j ∈ range L,
@@ -6197,50 +6197,50 @@ lemma sum_intervalTrilinear (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G) (L : �
         simp only [add_nsmul, add_assoc]
       _ = _ := Equiv.sum_comp (Equiv.addRight (i • q))
         (fun x => ∑ j ∈ range L, F (x + j • q) * Gf x * w j)
-  unfold intervalTrilinear
+  unfold zz287
   rw [sum_comm]
   simp only [hshift, sum_const, card_range, nsmul_eq_mul]
 
-noncomputable def cyclicWindow (F : G → ℂ) (a q : G) (n : ℕ) (x : ZMod n) : ℂ :=
+noncomputable def zz342 (F : G → ℂ) (a q : G) (n : ℕ) (x : ZMod n) : ℂ :=
   F (a + x.val • q)
 
-noncomputable def cyclicShortWindow (F : G → ℂ) (a q : G)
+noncomputable def zz288 (F : G → ℂ) (a q : G)
     (n L : ℕ) (x : ZMod n) : ℂ :=
   if x.val < L then F (a + x.val • q) else 0
 
-noncomputable def cyclicShortKernel (w : ℕ → ℂ) (n L : ℕ) (x : ZMod n) : ℂ :=
+noncomputable def zz289 (w : ℕ → ℂ) (n L : ℕ) (x : ZMod n) : ℂ :=
   if x.val < L then w x.val else 0
 
-lemma cyclicWindow_trilinear (F Gf : G → ℂ) (w : ℕ → ℂ) (a q : G)
+lemma zz205 (F Gf : G → ℂ) (w : ℕ → ℂ) (a q : G)
     (L : ℕ) [NeZero (2 * L)] (hL : 0 < L) :
     (∑ u : ZMod (2 * L), ∑ v : ZMod (2 * L),
-      cyclicWindow F a q (2 * L) (u + v) * cyclicShortWindow Gf a q (2 * L) L u *
-        cyclicShortKernel w (2 * L) L v) = intervalTrilinear F Gf w q L a := by
+      zz342 F a q (2 * L) (u + v) * zz288 Gf a q (2 * L) L u *
+        zz289 w (2 * L) L v) = zz287 F Gf w q L a := by
   have hn : L ≤ 2 * L := by omega
   have he (u : ZMod (2 * L)) :
       (∑ v : ZMod (2 * L),
-        cyclicWindow F a q (2 * L) (u + v) * cyclicShortWindow Gf a q (2 * L) L u *
-          cyclicShortKernel w (2 * L) L v) =
+        zz342 F a q (2 * L) (u + v) * zz288 Gf a q (2 * L) L u *
+          zz289 w (2 * L) L v) =
       if u.val < L then
-        ∑ j ∈ range L, cyclicWindow F a q (2 * L) (u + (j : ZMod (2 * L))) *
+        ∑ j ∈ range L, zz342 F a q (2 * L) (u + (j : ZMod (2 * L))) *
           Gf (a + u.val • q) * w j else 0 := by
     by_cases hu : u.val < L
     · rw [if_pos hu]
       calc
         _ = ∑ v : ZMod (2 * L), if v.val < L then
-            cyclicWindow F a q (2 * L) (u + v) * Gf (a + u.val • q) * w v.val else 0 := by
+            zz342 F a q (2 * L) (u + v) * Gf (a + u.val • q) * w v.val else 0 := by
           apply sum_congr rfl
           intro v _
-          by_cases hv : v.val < L <;> simp [cyclicShortWindow, cyclicShortKernel, hu, hv]
+          by_cases hv : v.val < L <;> simp [zz288, zz289, hu, hv]
         _ = _ := by
-          rw [sum_zmod_initialSegment L hn]
+          rw [zz176 L hn]
           apply sum_congr rfl
           intro j hj
           rw [ZMod.val_natCast_of_lt (show j < 2 * L from lt_of_lt_of_le (mem_range.mp hj) hn)]
-    · simp only [cyclicShortWindow, if_neg hu, mul_zero, zero_mul, sum_const_zero]
+    · simp only [zz288, if_neg hu, mul_zero, zero_mul, sum_const_zero]
   simp_rw [he]
-  rw [sum_zmod_initialSegment L hn]
-  unfold intervalTrilinear
+  rw [zz176 L hn]
+  unfold zz287
   apply sum_congr rfl
   intro i hi
   apply sum_congr rfl
@@ -6250,7 +6250,7 @@ lemma cyclicWindow_trilinear (F Gf : G → ℂ) (w : ℕ → ℂ) (a q : G)
   have hiv : (i : ZMod (2 * L)).val = i := ZMod.val_natCast_of_lt (by omega)
   have hs : ((i : ZMod (2 * L)) + (j : ZMod (2 * L))).val = i + j := by
     rw [← Nat.cast_add, ZMod.val_natCast_of_lt (by omega)]
-  simp only [cyclicWindow, hiv, hs]
+  simp only [zz342, hiv, hs]
 
 end OMA.AP4Counting
 end assembled_AP4_FiniteWindows
@@ -6263,37 +6263,37 @@ open Classical
 
 namespace OMA.AP4Counting
 
-noncomputable def unitDual (z : ℂ) : ℂ := conj z / (‖z‖ : ℂ)
+noncomputable def zz364 (z : ℂ) : ℂ := conj z / (‖z‖ : ℂ)
 
-lemma unitDual_mul (z : ℂ) : unitDual z * z = (‖z‖ : ℂ) := by
+lemma zz343 (z : ℂ) : zz364 z * z = (‖z‖ : ℂ) := by
   by_cases hz : z = 0
-  · simp [unitDual, hz]
+  · simp [zz364, hz]
   · have hn : (‖z‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hz
     have hs : conj z * z = (‖z‖ : ℂ) * (‖z‖ : ℂ) := by
       rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
         Complex.ofReal_pow, pow_two]
     calc
       _ = ((‖z‖ : ℂ) * (‖z‖ : ℂ)) / (‖z‖ : ℂ) := by
-        rw [unitDual, div_mul_eq_mul_div, hs]
+        rw [zz364, div_mul_eq_mul_div, hs]
       _ = (‖z‖ : ℂ) * ((‖z‖ : ℂ) / (‖z‖ : ℂ)) := by ring
       _ = _ := by rw [div_self hn, mul_one]
 
-lemma unitDual_norm_le_one (z : ℂ) : ‖unitDual z‖ ≤ 1 := by
+lemma zz239 (z : ℂ) : ‖zz364 z‖ ≤ 1 := by
   by_cases hz : z = 0
-  · simp [unitDual, hz]
-  · rw [unitDual, norm_div, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
+  · simp [zz364, hz]
+  · rw [zz364, norm_div, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (norm_nonneg _), div_self (norm_ne_zero_iff.mpr hz)]
 
-lemma norm_sum_unitDual {I : Type*} (S : Finset I) (a : I → ℂ) :
-    ‖∑ i ∈ S, unitDual (a i) * a i‖ = ∑ i ∈ S, ‖a i‖ := by
-  simp_rw [unitDual_mul]
+lemma zz290 {I : Type*} (S : Finset I) (a : I → ℂ) :
+    ‖∑ i ∈ S, zz364 (a i) * a i‖ = ∑ i ∈ S, ‖a i‖ := by
+  simp_rw [zz343]
   rw [← Complex.ofReal_sum, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (sum_nonneg (fun i _ => norm_nonneg (a i)))]
 
-lemma unitDual_sum_lower {I : Type*} (S T : Finset I) (hST : S ⊆ T)
+lemma zz272 {I : Type*} (S T : Finset I) (hST : S ⊆ T)
     (a : I → ℂ) (β : ℝ) (hβ : ∀ i ∈ S, β ≤ ‖a i‖) :
-    β * (S.card : ℝ) ≤ ‖∑ i ∈ T, unitDual (a i) * a i‖ := by
-  rw [norm_sum_unitDual]
+    β * (S.card : ℝ) ≤ ‖∑ i ∈ T, zz364 (a i) * a i‖ := by
+  rw [zz290]
   calc
     _ = ∑ _i ∈ S, β := by simp [mul_comm]
     _ ≤ ∑ i ∈ S, ‖a i‖ := sum_le_sum (fun i hi => hβ i hi)
@@ -6310,14 +6310,14 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma short_cyclic_square_sum {n : ℕ} [NeZero n] (L : ℕ) (hL : L ≤ n)
+lemma zz177 {n : ℕ} [NeZero n] (L : ℕ) (hL : L ≤ n)
     (f : ℕ → ℂ) (hf : ∀ j, ‖f j‖ ≤ 1) :
     (∑ u : ZMod n, ‖if u.val < L then f u.val else 0‖ ^ 2) ≤ (L : ℝ) := by
   have he (u : ZMod n) : ‖if u.val < L then f u.val else 0‖ ^ 2 =
       if u.val < L then ‖f u.val‖ ^ 2 else 0 := by
     by_cases hu : u.val < L <;> simp [hu]
   simp_rw [he]
-  rw [sum_zmod_initialSegment L hL]
+  rw [zz176 L hL]
   calc
     _ = ∑ j ∈ range L, ‖f j‖ ^ 2 := by
       apply sum_congr rfl
@@ -6331,56 +6331,56 @@ lemma short_cyclic_square_sum {n : ℕ} [NeZero n] (L : ℕ) (hL : L ≤ n)
 
 variable {G : Type*} [AddCommGroup G] [Fintype G]
 
-lemma exists_window_fourier_coefficient (F Gf : G → ℂ) (w : ℕ → ℂ)
+lemma zz20 (F Gf : G → ℂ) (w : ℕ → ℂ)
     (q a : G) (L : ℕ) [NeZero (2 * L)] (hL : 0 < L)
     (hG : ∀ x, ‖Gf x‖ ≤ 1) (hw : ∀ j, ‖w j‖ ≤ 1) :
     ∃ χ : AddChar (ZMod (2 * L)) ℂ,
-      ‖intervalTrilinear F Gf w q L a‖ ≤
-        (L : ℝ) * ‖∑ u : ZMod (2 * L), conj (χ u) * cyclicWindow F a q (2 * L) u‖ := by
+      ‖zz287 F Gf w q L a‖ ≤
+        (L : ℝ) * ‖∑ u : ZMod (2 * L), conj (χ u) * zz342 F a q (2 * L) u‖ := by
   have hLn : L ≤ 2 * L := by omega
-  have hgs : (∑ u : ZMod (2 * L), ‖cyclicShortWindow Gf a q (2 * L) L u‖ ^ 2) ≤ (L : ℝ) := by
-    simpa only [cyclicShortWindow] using
-      short_cyclic_square_sum L hLn (fun j => Gf (a + j • q)) (fun j => hG _)
-  have hws : (∑ u : ZMod (2 * L), ‖cyclicShortKernel w (2 * L) L u‖ ^ 2) ≤ (L : ℝ) := by
-    simpa only [cyclicShortKernel] using short_cyclic_square_sum L hLn w hw
-  obtain ⟨χ, hχ⟩ := exists_sparse_trilinear_coefficient (cyclicWindow F a q (2 * L))
-    (cyclicShortWindow Gf a q (2 * L) L) (cyclicShortKernel w (2 * L) L)
+  have hgs : (∑ u : ZMod (2 * L), ‖zz288 Gf a q (2 * L) L u‖ ^ 2) ≤ (L : ℝ) := by
+    simpa only [zz288] using
+      zz177 L hLn (fun j => Gf (a + j • q)) (fun j => hG _)
+  have hws : (∑ u : ZMod (2 * L), ‖zz289 w (2 * L) L u‖ ^ 2) ≤ (L : ℝ) := by
+    simpa only [zz289] using zz177 L hLn w hw
+  obtain ⟨χ, hχ⟩ := zz11 (zz342 F a q (2 * L))
+    (zz288 Gf a q (2 * L) L) (zz289 w (2 * L) L)
     (L : ℝ) (Nat.cast_nonneg _) hgs hws
-  rw [cyclicWindow_trilinear F Gf w a q L hL] at hχ
+  rw [zz205 F Gf w a q L hL] at hχ
   exact ⟨χ, hχ⟩
 
                                                                            
-theorem interval_fourier_extraction (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G)
+theorem zz93 (F Gf : G → ℂ) (w : ℕ → ℂ) (q : G)
     (L : ℕ) [NeZero (2 * L)] (hL : 0 < L)
     (hG : ∀ x, ‖Gf x‖ ≤ 1) (hw : ∀ j, ‖w j‖ ≤ 1) :
     ∃ χ : G → AddChar (ZMod (2 * L)) ℂ,
       ‖∑ x : G, ∑ j ∈ range L, F (x + j • q) * Gf x * w j‖ ≤
-        ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * cyclicWindow F a q (2 * L) u‖ := by
-  choose χ hχ using fun a => exists_window_fourier_coefficient F Gf w q a L hL hG hw
+        ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * zz342 F a q (2 * L) u‖ := by
+  choose χ hχ using fun a => zz20 F Gf w q a L hL hG hw
   let S : ℂ := ∑ x : G, ∑ j ∈ range L, F (x + j • q) * Gf x * w j
-  have he : (∑ a : G, intervalTrilinear F Gf w q L a) = (L : ℂ) * S :=
-    sum_intervalTrilinear F Gf w q L
+  have he : (∑ a : G, zz287 F Gf w q L a) = (L : ℂ) * S :=
+    zz224 F Gf w q L
   have hbound : (L : ℝ) * ‖S‖ ≤
-      (L : ℝ) * ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * cyclicWindow F a q (2 * L) u‖ := by
+      (L : ℝ) * ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * zz342 F a q (2 * L) u‖ := by
     calc
       _ = ‖(L : ℂ) * S‖ := by simp [norm_mul]
-      _ = ‖∑ a : G, intervalTrilinear F Gf w q L a‖ := congrArg norm he.symm
-      _ ≤ ∑ a : G, ‖intervalTrilinear F Gf w q L a‖ := norm_sum_le _ _
+      _ = ‖∑ a : G, zz287 F Gf w q L a‖ := congrArg norm he.symm
+      _ ≤ ∑ a : G, ‖zz287 F Gf w q L a‖ := norm_sum_le _ _
       _ ≤ ∑ a : G, (L : ℝ) *
-          ‖∑ u : ZMod (2 * L), conj (χ a u) * cyclicWindow F a q (2 * L) u‖ :=
+          ‖∑ u : ZMod (2 * L), conj (χ a u) * zz342 F a q (2 * L) u‖ :=
         sum_le_sum (fun a _ => hχ a)
       _ = _ := (mul_sum _ _ _).symm
   exact ⟨χ, (mul_le_mul_iff_right₀ (show (0 : ℝ) < L by exact_mod_cast hL)).mp hbound⟩
 
-theorem interval_correlation_extraction (F Gf : G → ℂ) (q : G)
+theorem zz39 (F Gf : G → ℂ) (q : G)
     (L : ℕ) [NeZero (2 * L)] (hL : 0 < L) (hG : ∀ x, ‖Gf x‖ ≤ 1)
     (J : Finset ℕ) (hJ : J ⊆ range L) (β : ℝ)
     (hβ : ∀ j ∈ J, β ≤ ‖𝔼 x : G, F (x + j • q) * Gf x‖) :
     ∃ χ : G → AddChar (ZMod (2 * L)) ℂ,
       β * (J.card : ℝ) * (Fintype.card G : ℝ) ≤
-        ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * cyclicWindow F a q (2 * L) u‖ := by
+        ∑ a : G, ‖∑ u : ZMod (2 * L), conj (χ a u) * zz342 F a q (2 * L) u‖ := by
   let A : ℕ → ℂ := fun j => 𝔼 x : G, F (x + j • q) * Gf x
-  let w : ℕ → ℂ := fun j => unitDual (A j)
+  let w : ℕ → ℂ := fun j => zz364 (A j)
   let S : ℂ := ∑ x : G, ∑ j ∈ range L, F (x + j • q) * Gf x * w j
   have hsum (j : ℕ) : (∑ x : G, F (x + j • q) * Gf x) =
       (Fintype.card G : ℂ) * A j := (Fintype.card_mul_expect _).symm
@@ -6392,13 +6392,13 @@ theorem interval_correlation_extraction (F Gf : G → ℂ) (q : G)
     apply sum_congr rfl
     intro j _
     ring
-  obtain ⟨χ, hχ⟩ := interval_fourier_extraction F Gf w q L hL hG
-    (fun j => unitDual_norm_le_one (A j))
+  obtain ⟨χ, hχ⟩ := zz93 F Gf w q L hL hG
+    (fun j => zz239 (A j))
   refine ⟨χ, ?_⟩
   calc
     _ = (Fintype.card G : ℝ) * (β * (J.card : ℝ)) := by ring
     _ ≤ (Fintype.card G : ℝ) * ‖∑ j ∈ range L, w j * A j‖ :=
-      mul_le_mul_of_nonneg_left (unitDual_sum_lower J (range L) hJ A β hβ) (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left (zz272 J (range L) hJ A β hβ) (Nat.cast_nonneg _)
     _ = ‖S‖ := by rw [he, norm_mul]; simp
     _ ≤ _ := hχ
 
@@ -6411,66 +6411,66 @@ open scoped ComplexConjugate
 
 namespace OMA.AP4Counting
 
-noncomputable def residuePhase {n : ℕ} (b : ZMod n) : ℝ := (b.val : ℝ) / (n : ℝ)
+noncomputable def zz344 {n : ℕ} (b : ZMod n) : ℝ := (b.val : ℝ) / (n : ℝ)
 
 variable {n : ℕ} [NeZero n]
 
-lemma std_character_exp_phase (b : ZMod n) :
-    ZMod.stdAddChar b = Complex.exp (2 * Real.pi * Complex.I * (residuePhase b : ℂ)) := by
+lemma zz178 (b : ZMod n) :
+    ZMod.stdAddChar b = Complex.exp (2 * Real.pi * Complex.I * (zz344 b : ℂ)) := by
   rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
-  unfold residuePhase
+  unfold zz344
   push_cast
   congr 1
   ring
 
-lemma std_character_pow_phase (b : ZMod n) (j : ℕ) :
+lemma zz179 (b : ZMod n) (j : ℕ) :
     ZMod.stdAddChar b ^ j =
-      Complex.exp (2 * Real.pi * Complex.I * ((residuePhase b * (j : ℝ) : ℝ) : ℂ)) := by
-  rw [std_character_exp_phase, ← Complex.exp_nat_mul]
+      Complex.exp (2 * Real.pi * Complex.I * ((zz344 b * (j : ℝ) : ℝ) : ℂ)) := by
+  rw [zz178, ← Complex.exp_nat_mul]
   congr 1
   push_cast
   ring
 
-lemma conjugate_character_nat_phase (χ : AddChar (ZMod n) ℂ) (j : ℕ) :
+lemma zz56 (χ : AddChar (ZMod n) ℂ) (j : ℕ) :
     conj (χ (j : ZMod n)) = Complex.exp (2 * Real.pi * Complex.I *
-      ((residuePhase (-(AddChar.zmodAddEquiv.symm χ)) * (j : ℝ) : ℝ) : ℂ)) := by
+      ((zz344 (-(AddChar.zmodAddEquiv.symm χ)) * (j : ℝ) : ℝ) : ℂ)) := by
   let ξ : ZMod n := AddChar.zmodAddEquiv.symm χ
   have hχ : χ = AddChar.zmodAddEquiv ξ :=
     ((AddChar.zmodAddEquiv : ZMod n ≃+ AddChar (ZMod n) ℂ).apply_symm_apply χ).symm
   calc
     _ = ZMod.stdAddChar (j • (-ξ)) := by
-      rw [hχ, zmod_character_eq_standard, ← AddChar.map_neg_eq_conj]
+      rw [hχ, zz101, ← AddChar.map_neg_eq_conj]
       congr 1
       simp only [nsmul_eq_mul]
       ring
     _ = ZMod.stdAddChar (-ξ) ^ j := AddChar.map_nsmul_eq_pow _ _ _
-    _ = _ := std_character_pow_phase (-ξ) j
+    _ = _ := zz179 (-ξ) j
 
-noncomputable def quadraticPhase (θ φ : ℝ) (j : ℕ) : ℂ :=
+noncomputable def zz328 (θ φ : ℝ) (j : ℕ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * ((θ * (j : ℝ) ^ 2 + φ * (j : ℝ) : ℝ) : ℂ))
 
-lemma quadratic_character_nat_phase (k a q : ZMod n) (j : ℕ) :
+lemma zz57 (k a q : ZMod n) (j : ℕ) :
     ZMod.stdAddChar (k * (a + j • q) ^ 2) =
       ZMod.stdAddChar (k * a ^ 2) *
-        quadraticPhase (residuePhase (k * q ^ 2)) (residuePhase (2 * k * a * q)) j := by
+        zz328 (zz344 (k * q ^ 2)) (zz344 (2 * k * a * q)) j := by
   have he : k * (a + j • q) ^ 2 =
       k * a ^ 2 + j • (2 * k * a * q) + (j ^ 2) • (k * q ^ 2) := by
     simp only [nsmul_eq_mul, Nat.cast_pow]
     ring
   rw [he, AddChar.map_add_eq_mul, AddChar.map_add_eq_mul,
     AddChar.map_nsmul_eq_pow, AddChar.map_nsmul_eq_pow,
-    std_character_pow_phase, std_character_pow_phase]
-  unfold quadraticPhase
+    zz179, zz179]
+  unfold zz328
   rw [mul_assoc, ← Complex.exp_add]
   congr 2
   push_cast
   ring
 
-lemma quadraticPhase_mul_linear (θ φ ψ : ℝ) (j : ℕ) :
-    quadraticPhase θ φ j *
+lemma zz132 (θ φ ψ : ℝ) (j : ℕ) :
+    zz328 θ φ j *
       Complex.exp (2 * Real.pi * Complex.I * ((ψ * (j : ℝ) : ℝ) : ℂ)) =
-        quadraticPhase θ (φ + ψ) j := by
-  unfold quadraticPhase
+        zz328 θ (φ + ψ) j := by
+  unfold zz328
   rw [← Complex.exp_add]
   congr 1
   push_cast
@@ -6487,54 +6487,54 @@ open Classical
 
 namespace OMA.AP4Counting
 
-lemma sum_zmod_values {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M]
+lemma zz317 {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M]
     (F : ZMod n → M) : (∑ u : ZMod n, F u) = ∑ j ∈ range n, F (j : ZMod n) := by
   calc
     _ = ∑ u : ZMod n, if u.val < n then F u else 0 := by
       simp only [ZMod.val_lt, if_true]
-    _ = _ := sum_zmod_initialSegment n le_rfl F
+    _ = _ := zz176 n le_rfl F
 
 variable {p n : ℕ} [NeZero p] [NeZero n]
 
-lemma quadratic_window_pointwise (f : ZMod p → ℝ) (κ a q : ZMod p)
+lemma zz113 (f : ZMod p → ℝ) (κ a q : ZMod p)
     (χ : AddChar (ZMod n) ℂ) (j : ℕ) :
-    conj (χ (j : ZMod n)) * quadraticTwist f ZMod.stdAddChar κ (a + j • q) =
+    conj (χ (j : ZMod n)) * zz327 f ZMod.stdAddChar κ (a + j • q) =
       ZMod.stdAddChar ((-κ) * a ^ 2) * ((f (a + j • q) : ℂ) *
-        quadraticPhase (residuePhase ((-κ) * q ^ 2))
-          (residuePhase (2 * (-κ) * a * q) +
-            residuePhase (-(AddChar.zmodAddEquiv.symm χ))) j) := by
+        zz328 (zz344 ((-κ) * q ^ 2))
+          (zz344 (2 * (-κ) * a * q) +
+            zz344 (-(AddChar.zmodAddEquiv.symm χ))) j) := by
   have hconj : conj (ZMod.stdAddChar (κ * (a + j • q) ^ 2)) =
       ZMod.stdAddChar ((-κ) * (a + j • q) ^ 2) := by
     rw [← AddChar.map_neg_eq_conj]
     congr 1
     ring
-  unfold quadraticTwist
-  rw [hconj, quadratic_character_nat_phase, conjugate_character_nat_phase]
-  have hm := quadraticPhase_mul_linear
-    (residuePhase ((-κ) * q ^ 2)) (residuePhase (2 * (-κ) * a * q))
-    (residuePhase (-(AddChar.zmodAddEquiv.symm χ))) j
+  unfold zz327
+  rw [hconj, zz57, zz56]
+  have hm := zz132
+    (zz344 ((-κ) * q ^ 2)) (zz344 (2 * (-κ) * a * q))
+    (zz344 (-(AddChar.zmodAddEquiv.symm χ))) j
   rw [← hm]
   ring
 
-lemma quadratic_window_fourier_norm (f : ZMod p → ℝ) (κ a q : ZMod p)
+lemma zz58 (f : ZMod p → ℝ) (κ a q : ZMod p)
     (χ : AddChar (ZMod n) ℂ) :
-    ‖∑ u : ZMod n, conj (χ u) * cyclicWindow (quadraticTwist f ZMod.stdAddChar κ) a q n u‖ =
+    ‖∑ u : ZMod n, conj (χ u) * zz342 (zz327 f ZMod.stdAddChar κ) a q n u‖ =
       ‖∑ j ∈ range n, (f (a + j • q) : ℂ) *
-        quadraticPhase (residuePhase ((-κ) * q ^ 2))
-          (residuePhase (2 * (-κ) * a * q) +
-            residuePhase (-(AddChar.zmodAddEquiv.symm χ))) j‖ := by
+        zz328 (zz344 ((-κ) * q ^ 2))
+          (zz344 (2 * (-κ) * a * q) +
+            zz344 (-(AddChar.zmodAddEquiv.symm χ))) j‖ := by
   have he : (∑ u : ZMod n, conj (χ u) *
-      cyclicWindow (quadraticTwist f ZMod.stdAddChar κ) a q n u) =
+      zz342 (zz327 f ZMod.stdAddChar κ) a q n u) =
       ZMod.stdAddChar ((-κ) * a ^ 2) *
         (∑ j ∈ range n, (f (a + j • q) : ℂ) *
-          quadraticPhase (residuePhase ((-κ) * q ^ 2))
-            (residuePhase (2 * (-κ) * a * q) +
-              residuePhase (-(AddChar.zmodAddEquiv.symm χ))) j) := by
-    rw [sum_zmod_values, mul_sum]
+          zz328 (zz344 ((-κ) * q ^ 2))
+            (zz344 (2 * (-κ) * a * q) +
+              zz344 (-(AddChar.zmodAddEquiv.symm χ))) j) := by
+    rw [zz317, mul_sum]
     apply sum_congr rfl
     intro j hj
-    rw [cyclicWindow, ZMod.val_natCast_of_lt (mem_range.mp hj)]
-    exact quadratic_window_pointwise f κ a q χ j
+    rw [zz342, ZMod.val_natCast_of_lt (mem_range.mp hj)]
+    exact zz113 f κ a q χ j
   rw [he, norm_mul, AddChar.norm_apply, one_mul]
 
 end OMA.AP4Counting
@@ -6550,35 +6550,35 @@ namespace OMA.AP4Counting
 
 variable {p : ℕ} [Fact p.Prime]
 
-lemma derivative_fourier_normSq_le_norm (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
+lemma zz21 (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (h : ZMod p) (χ : AddChar (ZMod p) ℂ) :
-    Complex.normSq (fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ) ≤
-      ‖fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ‖ := by
+    Complex.normSq (zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ) ≤
+      ‖zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ‖ := by
   have hb : ∀ x : ZMod p, ‖((f x * f (x + h) : ℝ) : ℂ)‖ ≤ 1 := by
     intro x
-    simpa only [Complex.norm_real, Real.norm_eq_abs, derivative] using derivative_bounded f hf h x
-  have hn := fourierCoeff_norm_le_one _ hb χ
+    simpa only [Complex.norm_real, Real.norm_eq_abs, zz356] using zz260 f hf h x
+  have hn := zz146 _ hb χ
   rw [Complex.normSq_eq_norm_sq]
-  nlinarith only [hn, norm_nonneg (fourierCoeff (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ)]
+  nlinarith only [hn, norm_nonneg (zz338 (fun x => ((f x * f (x + h) : ℝ) : ℂ)) χ)]
 
                                                                         
                                                               
-theorem affine_frequencies_quadratic_correlation (f : ZMod p → ℝ)
+theorem zz2 (f : ZMod p → ℝ)
     (hf : ∀ x, |f x| ≤ 1) (ξ : ZMod p → ZMod p)
     (a₀ q slope intercept : ZMod p) (hq : q ≠ 0) (h2 : (2 : ZMod p) ≠ 0)
     (L : ℕ) [NeZero (2 * L)] (hL : 0 < L) (J : Finset ℕ) (hJ : J ⊆ range L)
     (β : ℝ)
     (hfreq : ∀ j ∈ J, ξ (a₀ + j • q) = intercept + j • slope)
     (hcoeff : ∀ j ∈ J, β ≤ Complex.normSq
-      (fourierCoeff (fun x => ((f x * f (x + (a₀ + j • q)) : ℝ) : ℂ))
+      (zz338 (fun x => ((f x * f (x + (a₀ + j • q)) : ℝ) : ℂ))
         (AddChar.zmodAddEquiv (ξ (a₀ + j • q))))) :
     ∃ θ φ : ZMod p → ℝ,
       β * (J.card : ℝ) * (p : ℝ) ≤
-        ∑ a : ZMod p, ‖∑ j ∈ range (2 * L), (f (a + j • q) : ℂ) * quadraticPhase (θ a) (φ a) j‖ := by
-  obtain ⟨κ, c, hκ⟩ := exists_quadratic_affine_parameters a₀ q slope intercept hq h2
-  let F : ZMod p → ℂ := quadraticTwist f ZMod.stdAddChar κ
-  let Gf : ZMod p → ℂ := fun x => quadraticPartner f ZMod.stdAddChar κ c (x - a₀)
-  have hG : ∀ x, ‖Gf x‖ ≤ 1 := fun x => quadraticPartner_bounded f hf _ κ c _
+        ∑ a : ZMod p, ‖∑ j ∈ range (2 * L), (f (a + j • q) : ℂ) * zz328 (θ a) (φ a) j‖ := by
+  obtain ⟨κ, c, hκ⟩ := zz14 a₀ q slope intercept hq h2
+  let F : ZMod p → ℂ := zz327 f ZMod.stdAddChar κ
+  let Gf : ZMod p → ℂ := fun x => zz305 f ZMod.stdAddChar κ c (x - a₀)
+  have hG : ∀ x, ‖Gf x‖ ≤ 1 := fun x => zz155 f hf _ κ c _
   have hmean : ∀ j ∈ J, β ≤ ‖𝔼 x : ZMod p, F (x + j • q) * Gf x‖ := by
     intro j hj
     have he : ξ (a₀ + j • q) = 2 * κ * (a₀ + j • q) + c :=
@@ -6586,25 +6586,25 @@ theorem affine_frequencies_quadratic_correlation (f : ZMod p → ℝ)
     have hχ (x : ZMod p) :
         (AddChar.zmodAddEquiv (ξ (a₀ + j • q))) x =
           ZMod.stdAddChar ((2 * κ * (a₀ + j • q) + c) * x) := by
-      rw [zmod_character_eq_standard, he]
-    have hn := quadratic_derivative_fourier_norm f ZMod.stdAddChar
+      rw [zz101, he]
+    have hn := zz19 f ZMod.stdAddChar
       (AddChar.zmodAddEquiv (ξ (a₀ + j • q))) κ c (a₀ + j • q) hχ
-    have ht := translated_cross_correlation F (quadraticPartner f ZMod.stdAddChar κ c) a₀ (j • q)
+    have ht := zz71 F (zz305 f ZMod.stdAddChar κ c) a₀ (j • q)
     calc
-      _ ≤ ‖fourierCoeff (fun x => ((f x * f (x + (a₀ + j • q)) : ℝ) : ℂ))
+      _ ≤ ‖zz338 (fun x => ((f x * f (x + (a₀ + j • q)) : ℝ) : ℂ))
           (AddChar.zmodAddEquiv (ξ (a₀ + j • q)))‖ :=
-        (hcoeff j hj).trans (derivative_fourier_normSq_le_norm f hf _ _)
-      _ = ‖𝔼 x : ZMod p, F (x + (a₀ + j • q)) * quadraticPartner f ZMod.stdAddChar κ c x‖ := hn
+        (hcoeff j hj).trans (zz21 f hf _ _)
+      _ = ‖𝔼 x : ZMod p, F (x + (a₀ + j • q)) * zz305 f ZMod.stdAddChar κ c x‖ := hn
       _ = _ := congrArg norm ht
-  obtain ⟨χ, hχ⟩ := interval_correlation_extraction F Gf q L hL hG J hJ β hmean
+  obtain ⟨χ, hχ⟩ := zz39 F Gf q L hL hG J hJ β hmean
   simp only [ZMod.card] at hχ
-  let θ : ZMod p → ℝ := fun _ => residuePhase ((-κ) * q ^ 2)
-  let φ : ZMod p → ℝ := fun a => residuePhase (2 * (-κ) * a * q) +
-    residuePhase (-(AddChar.zmodAddEquiv.symm (χ a)))
+  let θ : ZMod p → ℝ := fun _ => zz344 ((-κ) * q ^ 2)
+  let φ : ZMod p → ℝ := fun a => zz344 (2 * (-κ) * a * q) +
+    zz344 (-(AddChar.zmodAddEquiv.symm (χ a)))
   refine ⟨θ, φ, hχ.trans_eq ?_⟩
   apply sum_congr rfl
   intro a _
-  exact quadratic_window_fourier_norm f κ a q (χ a)
+  exact zz58 f κ a q (χ a)
 
 end OMA.AP4Counting
 end assembled_AP4_InverseCorrelation
@@ -6618,26 +6618,26 @@ namespace OMA.AP4Counting
 
 variable {K : Type*} [Field K] [Fintype K]
 
-noncomputable def rawCubicSum (f : K → ℝ) : ℝ :=
+noncomputable def zz354 (f : K → ℝ) : ℝ :=
   ∑ x : K, ∑ h₁ : K, ∑ h₂ : K, ∑ h₃ : K,
     f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
       f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)
 
-lemma rawCubicSum_eq_card_mul (f : K → ℝ) :
-    rawCubicSum f = (Fintype.card K : ℝ) ^ 4 * cubicEnergy f := by
-  rw [cubicEnergy_eq_standardCubic]
+lemma zz180 (f : K → ℝ) :
+    zz354 f = (Fintype.card K : ℝ) ^ 4 * zz348 f := by
+  rw [zz61]
   have h := Fintype.card_mul_expect (fun p : K × K × K × K =>
     f p.1 * f (p.1 + p.2.1) * f (p.1 + p.2.2.1) *
       f (p.1 + p.2.1 + p.2.2.1) * f (p.1 + p.2.2.2) *
       f (p.1 + p.2.1 + p.2.2.2) * f (p.1 + p.2.2.1 + p.2.2.2) *
       f (p.1 + p.2.1 + p.2.2.1 + p.2.2.2))
   simp only [Fintype.card_prod, Nat.cast_mul, Fintype.sum_prod_type] at h
-  unfold rawCubicSum standardCubic
+  unfold zz354 zz329
   convert h.symm using 1 <;> ring
 
-lemma cubicEnergy_of_raw_sum (f : K → ℝ) (α : ℝ)
-    (hraw : (Fintype.card K : ℝ) ^ 4 * α ≤ rawCubicSum f) : α ≤ cubicEnergy f := by
-  rw [rawCubicSum_eq_card_mul] at hraw
+lemma zz206 (f : K → ℝ) (α : ℝ)
+    (hraw : (Fintype.card K : ℝ) ^ 4 * α ≤ zz354 f) : α ≤ zz348 f := by
+  rw [zz180] at hraw
   have hn : 0 < (Fintype.card K : ℝ) := by exact_mod_cast Fintype.card_pos
   exact (mul_le_mul_iff_right₀ (pow_pos hn 4)).mp hraw
 
@@ -6655,36 +6655,36 @@ namespace OMA.AP4Counting
 variable {p : ℕ} [Fact p.Prime]
 
                                                                 
-theorem quasipolynomial_local_inverse (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
+theorem zz59 (f : ZMod p → ℝ) (hf : ∀ x, |f x| ≤ 1)
     (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hsize : (2 : ℝ) ^ 220 * Real.log (3 / δ) ^ 12 ≤ Real.log (p : ℝ))
-    (hE : δ ^ 8 ≤ cubicEnergy f) :
+    (hE : δ ^ 8 ≤ zz348 f) :
     ∃ (N : ℕ) (q : ZMod p) (θ φ : ZMod p → ℝ), q ≠ 0 ∧
       Real.exp (Real.log (p : ℝ) / ((2 : ℝ) ^ 220 * Real.log (3 / δ) ^ 12)) ≤ (N : ℝ) ∧
       N ≤ p ∧ (p : ℝ) * (N : ℝ) * Real.exp (-((2 : ℝ) ^ 220 * Real.log (3 / δ) ^ 12)) ≤
-        ∑ a : ZMod p, ‖∑ j ∈ range N, (f (a + j • q) : ℂ) * quadraticPhase (θ a) (φ a) j‖ := by
+        ∑ a : ZMod p, ‖∑ j ∈ range N, (f (a + j • q) : ℂ) * zz328 (θ a) (φ a) j‖ := by
   let t : ℝ := Real.log (3 / δ)
   let B : ℝ := (2 : ℝ) ^ 220 * t ^ 12
-  have ht : 1 / 2 ≤ t := log_three_div_ge_half δ hδ hδ1
+  have ht : 1 / 2 ≤ t := zz222 δ hδ hδ1
   have hp : 0 < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
   have hp1 : 1 < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos hp1
-  obtain ⟨ξ, D, hD, hden, hFreiman, hcoeff⟩ := cubicEnergy_freiman_frequencies f hf δ hδ hδ1 hE
-  have hd : 0 < density D := density_pos_of_nonempty D hD
-  have hd1 : density D ≤ 1 := (density_bounds D).2
-  obtain ⟨r, hr, hrr, hrs, hu, hdyadic⟩ := inverse_dyadic_parameters δ (density D) hδ hδ1 hd hd1 hden
-  obtain ⟨Λ, hcard, hslice⟩ := freiman_dyadic_affine_slice D hD ξ hFreiman r hr hdyadic
+  obtain ⟨ξ, D, hD, hden, hFreiman, hcoeff⟩ := zz33 f hf δ hδ hδ1 hE
+  have hd : 0 < zz365 D := zz166 D hD
+  have hd1 : zz365 D ≤ 1 := (zz319 D).2
+  obtain ⟨r, hr, hrr, hrs, hu, hdyadic⟩ := zz130 δ (zz365 D) hδ hδ1 hd hd1 hden
+  obtain ⟨Λ, hcard, hslice⟩ := zz90 D hD ξ hFreiman r hr hdyadic
   let R : ℝ := max 1 (Λ.card : ℝ)
   have hR1 : 1 ≤ R := le_max_left _ _
   have hR0 : 0 < R := lt_of_lt_of_le (by norm_num) hR1
-  have hu0 : 0 ≤ Real.log (1 / density D) :=
+  have hu0 : 0 ≤ Real.log (1 / zz365 D) :=
     Real.log_nonneg ((le_div_iff₀ hd).mpr (by simpa only [one_mul] using hd1))
   have hR : R ≤ (2 : ℝ) ^ 100 * t ^ 5 :=
-    dyadic_rank_from_ceiling t (Real.log (1 / density D)) r Λ.card ht hu0 hrr hrs hu hcard
+    zz154 t (Real.log (1 / zz365 D)) r Λ.card ht hu0 hrr hrs hu hcard
   obtain ⟨hρ, hρ1, hbudget, hlengthBudget, herrorBudget⟩ :=
-    inverse_bohr_budgets t (density D) R ht hd hd1 hu hR1 hR
+    zz238 t (zz365 D) R ht hd hd1 hu hR1 hR
   obtain ⟨m, L, hm, hL, hgrid, htwolen, hscale, hlength⟩ :=
-    exists_quantitative_bohr_parameters (p : ℝ) R (density D / (8 * R)) Λ.card
+    zz10 (p : ℝ) R (zz365 D / (8 * R)) Λ.card
       hp1 hR1 (le_max_right _ _) hρ hρ1 (hbudget.trans hsize)
   have hLr : 0 ≤ (L : ℝ) := Nat.cast_nonneg L
   have hLp : L ≤ p := by
@@ -6712,26 +6712,26 @@ theorem quasipolynomial_local_inverse (f : ZMod p → ℝ) (hf : ∀ x, |f x| �
   let J : Finset ℕ := (range L).filter (fun j => a₀ + j • q ∈ D)
   have hJ : J ⊆ range L := filter_subset _ _
   letI : NeZero (2 * L) := ⟨by omega⟩
-  obtain ⟨θ, φ, hcorr⟩ := affine_frequencies_quadratic_correlation f hf ξ a₀ q slope intercept hq h2
+  obtain ⟨θ, φ, hcorr⟩ := zz2 f hf ξ a₀ q slope intercept hq h2
     L hL J hJ (δ ^ 8 / 2)
     (fun j hj => hfreq j (mem_range.mp (hJ hj)) (mem_filter.mp hj).2)
     (fun j hj => hcoeff _ (mem_filter.mp hj).2)
   have hcountR : (L : ℝ) * (D.card : ℝ) ≤ (p : ℝ) * (J.card : ℝ) := by exact_mod_cast hcount
-  have hid : (p : ℝ) * density D = (D.card : ℝ) := by
-    rw [density_eq_card, ZMod.card, mul_comm]
+  have hid : (p : ℝ) * zz365 D = (D.card : ℝ) := by
+    rw [zz309, ZMod.card, mul_comm]
     exact div_mul_cancel₀ _ (ne_of_gt hp)
-  have hmassJ : density D * (L : ℝ) ≤ (J.card : ℝ) := by
+  have hmassJ : zz365 D * (L : ℝ) ≤ (J.card : ℝ) := by
     apply (mul_le_mul_iff_right₀ hp).mp
     calc
-      _ = (L : ℝ) * ((p : ℝ) * density D) := by ring
+      _ = (L : ℝ) * ((p : ℝ) * zz365 D) := by ring
       _ = (L : ℝ) * (D.card : ℝ) := by rw [hid]
       _ ≤ _ := hcountR
   have hB : 0 < B := lt_of_lt_of_le (by positivity : 0 < 16 * R) hlengthBudget
   have harg : Real.log (p : ℝ) / B ≤ Real.log (p : ℝ) / (16 * R) := by
     apply (div_le_div_iff₀ hB (by positivity : 0 < 16 * R)).mpr
     exact mul_le_mul_of_nonneg_left hlengthBudget hlogp.le
-  have hexp : Real.exp (-B) ≤ (δ ^ 8 / 2) * density D / 2 :=
-    inverse_exponential_correlation_budget δ (density D) B hδ hδ1 hd.le hden herrorBudget
+  have hexp : Real.exp (-B) ≤ (δ ^ 8 / 2) * zz365 D / 2 :=
+    zz4 δ (zz365 D) B hδ hδ1 hd.le hden herrorBudget
   refine ⟨2 * L, q, θ, φ, hq, ?_, ?_, ?_⟩
   · calc
       _ ≤ Real.exp (Real.log (p : ℝ) / (16 * R)) := Real.exp_le_exp.mpr harg
@@ -6739,9 +6739,9 @@ theorem quasipolynomial_local_inverse (f : ZMod p → ℝ) (hf : ∀ x, |f x| �
       _ ≤ _ := by push_cast; linarith only [hLr]
   · exact_mod_cast htwolen
   · calc
-      _ ≤ (p : ℝ) * ((2 * L : ℕ) : ℝ) * ((δ ^ 8 / 2) * density D / 2) :=
+      _ ≤ (p : ℝ) * ((2 * L : ℕ) : ℝ) * ((δ ^ 8 / 2) * zz365 D / 2) :=
         mul_le_mul_of_nonneg_left hexp (by positivity)
-      _ = (δ ^ 8 / 2) * (p : ℝ) * (density D * (L : ℝ)) := by push_cast; ring
+      _ = (δ ^ 8 / 2) * (p : ℝ) * (zz365 D * (L : ℝ)) := by push_cast; ring
       _ ≤ (δ ^ 8 / 2) * (p : ℝ) * (J.card : ℝ) :=
         mul_le_mul_of_nonneg_left hmassJ (by positivity)
       _ = (δ ^ 8 / 2) * (J.card : ℝ) * (p : ℝ) := by ring
@@ -6758,26 +6758,26 @@ open scoped BigOperators
 namespace OMA.AP4Counting
 
                                                                              
-theorem raw_quasipolynomial_inverse :
+theorem zz94 :
     ∃ (C₁ : ℝ) (K : ℕ), 2 ≤ C₁ ∧ 1 ≤ K ∧
       ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ), (∀ x, |f x| ≤ 1) →
         ∀ δ : ℝ, 0 < δ → δ ≤ 1 →
           C₁ * Real.log (3 / δ) ^ K ≤ Real.log (p : ℝ) →
-          (p : ℝ) ^ 4 * δ ^ 8 ≤ rawCubicSum f →
+          (p : ℝ) ^ 4 * δ ^ 8 ≤ zz354 f →
           ∃ (L : ℕ) (q : ZMod p) (θ φ : ZMod p → ℝ), q ≠ 0 ∧
             Real.exp (Real.log (p : ℝ) / (C₁ * Real.log (3 / δ) ^ K)) ≤ (L : ℝ) ∧ L ≤ p ∧
             (p : ℝ) * (L : ℝ) * Real.exp (-C₁ * Real.log (3 / δ) ^ K) ≤
-              ∑ a : ZMod p, ‖∑ j ∈ range L, (f (a + j • q) : ℂ) * quadraticPhase (θ a) (φ a) j‖ := by
+              ∑ a : ZMod p, ‖∑ j ∈ range L, (f (a + j • q) : ℂ) * zz328 (θ a) (φ a) j‖ := by
   refine ⟨(2 : ℝ) ^ 220, 12, by norm_num, by decide, ?_⟩
   intro p inst f hf δ hδ hδ1 hsize hraw
-  have hE : δ ^ 8 ≤ cubicEnergy f :=
-    cubicEnergy_of_raw_sum f (δ ^ 8) (by simpa only [ZMod.card] using hraw)
-  simpa only [neg_mul] using quasipolynomial_local_inverse f hf δ hδ hδ1 hsize hE
+  have hE : δ ^ 8 ≤ zz348 f :=
+    zz206 f (δ ^ 8) (by simpa only [ZMod.card] using hraw)
+  simpa only [neg_mul] using zz59 f hf δ hδ hδ1 hsize hE
 
 end OMA.AP4Counting
 end assembled_AP4_RawInverseTarget
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H1_R2.H1 := by
   unfold OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H1_R2.H1
-  simpa only [OMA.AP4Counting.rawCubicSum, OMA.AP4Counting.quadraticPhase, nsmul_eq_mul]
-    using OMA.AP4Counting.raw_quasipolynomial_inverse
+  simpa only [OMA.AP4Counting.zz354, OMA.AP4Counting.zz328, nsmul_eq_mul]
+    using OMA.AP4Counting.zz94
