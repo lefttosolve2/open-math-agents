@@ -831,7 +831,7 @@ theorem root_pos (L : ℕ) (labels : List ℕ) (large : 3≤L) : 0<rootLower L l
   split
   · decide
   generalize shortDivs L labels=ds
-  have base : 0<max (2^34+1) (6*L-1) := lt_of_lt_of_le (by decide : 0<2^34+1) (le_max_left ..)
+  have base : 0 < max (2^34+1) (6*L-1) := lt_of_lt_of_le (by decide : 0<2^34+1) (le_max_left ..)
   generalize max (2^34+1) (6*L-1)=v at *
   induction ds generalizing v with
   | nil => exact base
