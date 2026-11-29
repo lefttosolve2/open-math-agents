@@ -1,6 +1,8 @@
 import FormalConjectures.Wikipedia.LocalUniformization
 import Mathlib
 
+universe u v
+
 /-!
 Reduction for Local Uniformization in Transcendence Degree at Most Three
 
