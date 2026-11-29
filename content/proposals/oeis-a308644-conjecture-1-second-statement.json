@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a308644-conjecture-1-second-statement",
+  "title": "Sun's conjecture in A308644 (Conjecture 1, second statement): n = (3^a 5^b)^2 + c(3c+1)/2 + d(7d+3)/2",
+  "statement": "From OEIS A308644 (Zhi-Wei Sun, Jun 13 2019), verbatim: \"Conjecture 1: a(n) > 0 for all n > 0. Also, any positive integer n can be written as (3^a\\*5^b)^2 + c\\*(3c+1)/2 + d\\*(7d+3)/2, where a and b are nonnegative integers, and c and d are integers.\"\n\n**This problem is the second statement** (the one after \"Also\"): every integer $n\\ge1$ can be written as\n$$n=(3^a5^b)^2+\\frac{c(3c+1)}{2}+\\frac{d(7d+3)}{2}$$\nwith integers $a,b\\ge0$ and $c,d\\in\\mathbb Z$. (Both fractions are integers for all integers $c,d$.)\n\nThe first statement, $a(n)\\gt0$, where $a(n)$ counts representations with $d(7d+1)/2$ in place of $d(7d+3)/2$, is the problem oeis-a308644 on this site; its Lean statement does not include the second one.",
+  "why_open": "Posed by Zhi-Wei Sun in OEIS A308644 (June 2019): \"We have verified Conjectures 1-2 for all n = 1..10^6.\" The entry records no resolution (oeis/oeisdata mirror, read 29 November 2026). On this site the page oeis-a308644 formalizes only the first statement of Conjecture 1. Latest progress: the proposer's team found in November 2026 that the second statement fails at n = 108011768 (not published elsewhere yet); this is checkable by a finite search, since $(3^a5^b)^2\\le n$ and $|c|,|d|$ are bounded by about $\\sqrt n$.",
+  "references": [
+    "https://oeis.org/A308644",
+    "https://lefttosolve.com/p/oeis-a308644"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Zhi-Wei Sun"
+  ],
+  "year": 2019,
+  "proposer": "yotam1001"
+}
