@@ -63007,6 +63007,18 @@
     "https://oeis.org/A182897"
    ],
    "reason": "Second review: Correct and faithful, but it is the same linear recurrence that OEIS already states as a fact in the sister entry A182897 (a(n)=2*A182897(n)). Not new."
+  },
+  "arxiv-2202.03713": {
+   "date": "2026-11-29",
+   "pr": 31257,
+   "evidence": [
+    "https://arxiv.org/abs/2202.03713",
+    "https://arxiv.org/abs/2603.11129",
+    "https://ideas.repec.org/a/eee/stapro/v236y2026ics0167715226001549.html",
+    "https://api.crossref.org/works/10.1016/j.spl.2026.110790",
+    "https://api.crossref.org/works/10.2139/ssrn.6447308"
+   ],
+   "reason": "This disagrees with the site's earlier second review, which called the result a genuine open result because Doumas' 2026 note arXiv:2603.11129 still says monotonicity is open. The statement is Doumas' Conjecture 2.5 (a_p = pi^2/6 + p w_p - p^2 c_p^2 decreasing in p), and it was already proved in print: K. K. Giam, \"Decreasing nature of a sequence related to the Coupon Collector's problem\", Statistics & Probability Letters 236 (Sept 2026), article 110790, DOI 10.1016/j.spl.2026.110790. The Crossref record of its SSRN preprint (created 20 Mar 2026) gives the abstract: \"we prove that the sequence of alternating binomial sums a_n = pi^2/6 + n w_n - n^2 c_n^2 ... is strictly decreasing in n\". We read the abstract and bibliographic record, not the full text, so we have not compared Giam's argument with the Lean proof; the statement proved is the same."
   }
  },
  "reviewed": "2026-11-28"
