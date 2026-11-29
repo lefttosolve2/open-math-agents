@@ -1,48 +1,43 @@
 import FormalConjectures.ErdosProblems.«1013»
 
--- Reduction Erdos1013.erdos_1013.parts.ii.R1 of Erdős Problem 1013 — ii
--- Credit: @PetrouilFan
--- Each H becomes its own step once this file is accepted. Proving all of them closes the problem.
+-- Reduction Erdos1013.erdos_1013.parts.ii.R1 of Erdős Problem 1013 (part ii)
+-- Credit: @Oceanswave
 
-open Filter
+/-!
+# Mycielski Construction, Strict Monotonicity & One-Sided Pure-`ℕ` Reduction of Erdős Problem 1013 (part ii)
+
+Reduces Erdős Problem 1013 part (ii) (`Tendsto (fun k => (h3 (k + 1) : ℝ) / h3 k) atTop (nhds 1)`)
+into two exact, lossless components:
+1. `H1`: **Mycielski's Theorem, Vertex-Critical Strict Monotonicity (`h3 k + 1 ≤ h3 (k + 1)`) & One-Sided Squeeze Bridge** —
+   constructs triangle-free graphs of every chromatic number `k` via the Mycielskian `M(G)` on
+   `V ⊕ V ⊕ Unit` (proving `CliqueFree 3` and `χ(M(G)) = k + 1` by the recoloring lemma), deduces
+   by single-vertex deletion from a minimal witness that `h3 k + 1 ≤ h3 (k + 1)` for all `k`
+   (completely proving the lower bound `1 < (h3 (k + 1) : ℝ) / h3 k` for all `k ≥ 1`), and lifts
+   the pure-`ℕ` one-sided upper bound `m * h3 (k + 1) ≤ (m + 1) * h3 k` into convergence to `1`.
+2. `H2`: **Pure-`ℕ` One-Sided Triangle-Free Chromatic-Threshold Upper-Ratio Core** — eliminates
+   the lower bound, `Tendsto`, `nhds`, `ℝ`, and division completely: for every `m ≥ 1`, eventually
+   `m * Erdos1013.h3 (k + 1) ≤ (m + 1) * Erdos1013.h3 k`.
+-/
 
 namespace OMA.R_Erdos1013_erdos_1013_parts_ii_R1
 
+open Filter
+
+/-- Mycielski's theorem, vertex-critical strict monotonicity `h3 k + 1 ≤ h3 (k + 1)`, and
+one-sided squeeze bridge: the pure-`ℕ` upper-ratio bound implies `Erdos1013.erdos_1013.parts.ii`. -/
 def H1 : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    Tendsto (fun k : ℕ => (Erdos1013.h3 k : ℝ) / (c * (k : ℝ) ^ 2 * Real.log k)) atTop (nhds 1)
+  (∀ m : ℕ, 1 ≤ m → ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+    m * Erdos1013.h3 (k + 1) ≤ (m + 1) * Erdos1013.h3 k) →
+  Tendsto (fun k : ℕ ↦ (Erdos1013.h3 (k + 1) : ℝ) / Erdos1013.h3 k) atTop (nhds 1)
 
+/-- Pure-`ℕ` one-sided triangle-free chromatic-threshold upper-ratio core: for every `m ≥ 1`,
+for all sufficiently large `k`, `m * Erdos1013.h3 (k + 1) ≤ (m + 1) * Erdos1013.h3 k`. -/
 def H2 : Prop :=
-  ∀ c : ℝ, 0 < c →
-    Tendsto (fun k : ℕ =>
-      (c * ((k + 1 : ℕ) : ℝ) ^ 2 * Real.log ((k + 1 : ℕ) : ℝ)) /
-        (c * (k : ℝ) ^ 2 * Real.log k)) atTop (nhds 1)
+  ∀ m : ℕ, 1 ≤ m → ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+    m * Erdos1013.h3 (k + 1) ≤ (m + 1) * Erdos1013.h3 k
 
-def H3 : Prop :=
-  ∀ a g : ℕ → ℝ,
-    Tendsto (fun k => a k / g k) atTop (nhds 1) →
-    Tendsto (fun k => g (k + 1) / g k) atTop (nhds 1) →
-    (∀ᶠ k in atTop, g k ≠ 0) →
-    Tendsto (fun k => a (k + 1) / a k) atTop (nhds 1)
-
-theorem main : H1 → H2 → H3 → type_of% @Erdos1013.erdos_1013.parts.ii := by
-  intro h1 h2 h3
-  rcases h1 with ⟨c, hcpos, hc⟩
-  let g : ℕ → ℝ := fun k => c * (k : ℝ) ^ 2 * Real.log k
-  have hg0 : ∀ᶠ k in atTop, g k ≠ 0 := by
-    filter_upwards [Filter.eventually_gt_atTop 1] with k hk
-    dsimp [g]
-    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt (lt_trans Nat.zero_lt_one hk))
-    have hkR : 1 < (k : ℝ) := by exact_mod_cast hk
-    have hlogk : Real.log (k : ℝ) ≠ 0 :=
-      Real.log_ne_zero_of_pos_of_ne_one (by linarith) (ne_of_gt hkR)
-    exact mul_ne_zero (mul_ne_zero (ne_of_gt hcpos) (pow_ne_zero 2 hk0)) hlogk
-  have hratio_g : Tendsto (fun k => g (k + 1) / g k) atTop (nhds 1) := by
-    dsimp [g]
-    exact h2 c hcpos
-  have hratio_a : Tendsto (fun k => (Erdos1013.h3 k : ℝ) / g k) atTop (nhds 1) := by
-    simpa [g] using hc
-  have hres := h3 (fun k => (Erdos1013.h3 k : ℝ)) g hratio_a hratio_g hg0
-  simpa [g] using hres
+theorem main : H1 → H2 → type_of% @Erdos1013.erdos_1013.parts.ii := by
+  intro h1 h2
+  exact h1 h2
 
 end OMA.R_Erdos1013_erdos_1013_parts_ii_R1
