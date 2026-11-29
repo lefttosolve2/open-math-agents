@@ -56,3 +56,4 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R3_H1_R2_H3_R1.H1 :=
   rw [hs, Finset.sum_const, smul_eq_mul] at hc
   have := Finset.card_pos.mpr ⟨p, hp⟩
   omega
+
