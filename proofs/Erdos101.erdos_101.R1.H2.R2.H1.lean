@@ -1,210 +1,126 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R2
-import Mathlib
 
--- A nonzero real polynomial of total degree at most d vanishes on at most d lines:
--- restrict it to a line through a non-zero of it with a generic slope; distinct lines
--- give distinct roots of a nonzero univariate polynomial of degree at most d.
+-- Step Erdos101.erdos_101.R1.H2.R2.H1: hypothesis H1 of reduction Erdos101.erdos_101.R1.H2.R2
+-- Credit: @heftystepon123-bit
 
-namespace OMA.Helpers
-
-open EuclideanGeometry MvPolynomial
-open scoped Classical Polynomial
-
-theorem curve101_mem_line_iff (x y p : EuclideanSpace ℝ (Fin 2)) (hxy : x ≠ y) :
-    p ∈ line[ℝ, x, y] ↔
-      (y 1 - x 1) * (p 0 - x 0) - (y 0 - x 0) * (p 1 - x 1) = 0 := by
-  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
-  constructor
-  · rintro ⟨r, rfl⟩
-    simp [AffineMap.lineMap_apply]
-    ring
-  · intro h
-    by_cases hu : y 0 - x 0 = 0
-    · have hw : y 1 - x 1 ≠ 0 := by
-        intro hw
-        apply hxy
-        ext i
-        fin_cases i
-        · simp; linarith
-        · simp; linarith
-      refine ⟨(p 1 - x 1) / (y 1 - x 1), ?_⟩
-      ext i
-      fin_cases i
-      · simp [AffineMap.lineMap_apply]
-        rw [hu] at h
-        have : p 0 - x 0 = 0 := by
-          rcases mul_eq_zero.mp (by linarith : (y 1 - x 1) * (p 0 - x 0) = 0) with h1 | h1
-          · exact absurd h1 hw
-          · exact h1
-        rw [hu]; simp; linarith
-      · simp [AffineMap.lineMap_apply]
-        field_simp
-        ring
-    · refine ⟨(p 0 - x 0) / (y 0 - x 0), ?_⟩
-      ext i
-      fin_cases i
-      · simp [AffineMap.lineMap_apply]
-        field_simp
-        ring
-      · simp [AffineMap.lineMap_apply]
-        field_simp
-        linear_combination h
-
-theorem curve101_eval_restrict (F : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → ℝ[X]) (t : ℝ) :
-    (aeval g F).eval t = eval (fun i => (g i).eval t) F := by
-  induction F using MvPolynomial.induction_on with
-  | C a => simp
-  | add p q hp hq => simp [hp, hq]
-  | mul_X p i hp => simp [hp]
-
-
-theorem curve101_forms_eq (a0 a1 u w b0 b1 u' w' P0 P1 l l' : ℝ)
-    (hl : l = w * (P0 - a0) - u * (P1 - a1)) (hl' : l' = w' * (P0 - b0) - u' * (P1 - b1))
-    (h1 : l * u' = l' * u) (h2 : l * w' = l' * w) (p0 p1 : ℝ) :
-    l * (w' * (p0 - b0) - u' * (p1 - b1)) = l' * (w * (p0 - a0) - u * (p1 - a1)) := by
-  have e : l' * (w * (a0 - b0) - u * (a1 - b1)) = 0 := by
-    linear_combination -(P0 - b0) * h2 + (P1 - b1) * h1 - l * hl' + l' * hl
-  linear_combination (p0 - b0) * h2 - (p1 - b1) * h1 + e
-
-
-theorem curve101_line_eq (x y x' y' : EuclideanSpace ℝ (Fin 2)) (hxy : x ≠ y) (hxy' : x' ≠ y')
-    (P : Fin 2 → ℝ)
-    (hl0 : (y 1 - x 1) * (P 0 - x 0) - (y 0 - x 0) * (P 1 - x 1) ≠ 0)
-    (hl0' : (y' 1 - x' 1) * (P 0 - x' 0) - (y' 0 - x' 0) * (P 1 - x' 1) ≠ 0)
-    (h1 : ((y 1 - x 1) * (P 0 - x 0) - (y 0 - x 0) * (P 1 - x 1)) * (y' 0 - x' 0) =
-      ((y' 1 - x' 1) * (P 0 - x' 0) - (y' 0 - x' 0) * (P 1 - x' 1)) * (y 0 - x 0))
-    (h2 : ((y 1 - x 1) * (P 0 - x 0) - (y 0 - x 0) * (P 1 - x 1)) * (y' 1 - x' 1) =
-      ((y' 1 - x' 1) * (P 0 - x' 0) - (y' 0 - x' 0) * (P 1 - x' 1)) * (y 1 - x 1)) :
-    line[ℝ, x, y] = line[ℝ, x', y'] := by
-  ext p
-  rw [curve101_mem_line_iff x y p hxy, curve101_mem_line_iff x' y' p hxy']
-  have key := curve101_forms_eq (x 0) (x 1) (y 0 - x 0) (y 1 - x 1) (x' 0) (x' 1)
-    (y' 0 - x' 0) (y' 1 - x' 1) (P 0) (P 1) _ _ rfl rfl h1 h2 (p 0) (p 1)
-  constructor
-  · intro h
-    rw [h, mul_zero] at key
-    exact (mul_eq_zero.mp key).resolve_left hl0
-  · intro h
-    rw [h, mul_zero] at key
-    exact (mul_eq_zero.mp key.symm).resolve_left hl0'
-
-theorem curve101_subsingleton_slope (u w : ℝ) (h : ¬ (u = 0 ∧ w = 0)) :
-    ({m : ℝ | m * u = w} : Set ℝ).Subsingleton := by
-  intro m1 hm1 m2 hm2
-  simp only [Set.mem_setOf_eq] at hm1 hm2
-  by_cases hu : u = 0
-  · exact absurd ⟨hu, by rw [← hm1, hu, mul_zero]⟩ h
-  · have : (m1 - m2) * u = 0 := by linear_combination hm1 - hm2
-    have := (mul_eq_zero.mp this).resolve_right hu
-    linarith
-
-end OMA.Helpers
-
-open EuclideanGeometry MvPolynomial OMA.Helpers
-open scoped Classical Polynomial
-
+open scoped Classical BigOperators in
+open EuclideanGeometry Finset in
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2.H1 := by
-  intro d F hF hdeg A hA
-  choose! X Y hXY hLeq using fun L hL => (hA L hL).1
-  have hvan : ∀ L ∈ A, ∀ p : EuclideanSpace ℝ (Fin 2), p ∈ L → eval (fun i => p i) F = 0 :=
-    fun L hL => (hA L hL).2
-  obtain ⟨P, hP⟩ : ∃ P : Fin 2 → ℝ, eval P F ≠ 0 := by
-    by_contra hcon
-    push_neg at hcon
-    exact hF (MvPolynomial.funext fun x => by simpa using hcon x)
-  set u : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) → ℝ := fun L => Y L 0 - X L 0 with hu
-  set w : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) → ℝ := fun L => Y L 1 - X L 1 with hw
-  set ℓ : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) → ℝ :=
-    fun L => w L * (P 0 - X L 0) - u L * (P 1 - X L 1) with hℓ
-  have huw : ∀ L ∈ A, ¬ (u L = 0 ∧ w L = 0) := by
-    rintro L hL ⟨h0, h1⟩
-    apply hXY L hL
-    ext i
-    fin_cases i
-    · simp only [hu] at h0; simp; linarith
-    · simp only [hw] at h1; simp; linarith
-  have hℓ0 : ∀ L ∈ A, ℓ L ≠ 0 := by
-    intro L hL h0
-    have hmem : WithLp.toLp 2 P ∈ L := by
-      rw [hLeq L hL, curve101_mem_line_iff _ _ _ (hXY L hL)]
-      simpa [hℓ, hu, hw] using h0
-    exact hP (by simpa using hvan L hL _ hmem)
-  -- the bad slopes
-  set B : Set ℝ := (⋃ L ∈ A, {m : ℝ | m * u L = w L}) ∪
-    ⋃ L ∈ A, ⋃ L' ∈ A, {m : ℝ | L ≠ L' ∧ ℓ L * (w L' - u L' * m) = ℓ L' * (w L - u L * m)}
-    with hB
-  have hBfin : B.Finite := by
-    refine Set.Finite.union ?_ ?_
-    · exact Set.Finite.biUnion A.finite_toSet fun L hL =>
-        (curve101_subsingleton_slope (u L) (w L) (huw L hL)).finite
-    · refine Set.Finite.biUnion A.finite_toSet fun L hL => ?_
-      refine Set.Finite.biUnion A.finite_toSet fun L' hL' => ?_
-      refine Set.Subsingleton.finite ?_
-      rintro m1 ⟨hne, hm1⟩ m2 ⟨-, hm2⟩
-      by_contra hm
-      have hα : ℓ L' * u L - ℓ L * u L' = 0 := by
-        have : (m1 - m2) * (ℓ L' * u L - ℓ L * u L') = 0 := by
-          linear_combination hm1 - hm2
-        exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hm)
-      have hβ : ℓ L * w L' = ℓ L' * w L := by linear_combination hm1 - m1 * hα
-      apply hne
-      rw [hLeq L hL, hLeq L' hL']
-      exact curve101_line_eq _ _ _ _ (hXY L hL) (hXY L' hL') P (hℓ0 L hL) (hℓ0 L' hL')
-        (by linear_combination -hα) hβ
-  obtain ⟨m, hm⟩ := Infinite.exists_notMem_finset hBfin.toFinset
-  rw [Set.Finite.mem_toFinset] at hm
-  have hc : ∀ L ∈ A, w L - u L * m ≠ 0 := by
-    intro L hL h0
-    apply hm
-    left
-    exact Set.mem_biUnion hL (by simp only [Set.mem_setOf_eq]; linarith)
-  set v : Fin 2 → ℝ := ![1, m] with hv
-  set g : Fin 2 → ℝ[X] := fun i => Polynomial.C (v i) * Polynomial.X + Polynomial.C (P i) with hg
-  set G : ℝ[X] := aeval g F with hG
-  have hGeval : ∀ t, G.eval t = eval (fun i => P i + v i * t) F := by
-    intro t
-    rw [hG, curve101_eval_restrict]
-    have hfun : (fun i => (g i).eval t) = fun i => P i + v i * t := by
-      funext i
-      simp [hg]
-      ring
-    rw [hfun]
-  have hG0 : G ≠ 0 := by
-    intro h0
-    apply hP
-    have := hGeval 0
-    rw [h0] at this
-    simpa using this.symm
-  have hGdeg : G.natDegree ≤ d := by
-    have := aeval_natDegree_le F hdeg g (fun i => Polynomial.natDegree_linear_le)
-    simpa using this
-  set t : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) → ℝ := fun L => -ℓ L / (w L - u L * m)
-    with ht
-  have hroot : ∀ L ∈ A, t L ∈ G.roots.toFinset := by
+  intro d F hF hd A hA
+  have hp0 : ∃ p₀ : ℝ², MvPolynomial.eval (fun i => p₀ i) F ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hF (MvPolynomial.funext fun x => by simpa using h (WithLp.toLp 2 x))
+  obtain ⟨p₀, hp₀⟩ := hp0
+  let xL : AffineSubspace ℝ ℝ² → ℝ² := fun L => if h : L ∈ A then Classical.choose (hA L h).1 else 0
+  let yL : AffineSubspace ℝ ℝ² → ℝ² := fun L =>
+    if h : L ∈ A then Classical.choose (Classical.choose_spec (hA L h).1) else 0
+  have hxy : ∀ L ∈ A, xL L ≠ yL L ∧ L = line[ℝ, xL L, yL L] := fun L hL => by
+    simp only [xL, yL, dif_pos hL]
+    exact Classical.choose_spec (Classical.choose_spec (hA L hL).1)
+  let pairs := (A ×ˢ A).filter fun p => p.1 ≠ p.2 ∧ ∃ q : ℝ², q ∈ p.1 ∧ q ∈ p.2
+  let qP : AffineSubspace ℝ ℝ² × AffineSubspace ℝ ℝ² → ℝ² := fun p =>
+    if h : ∃ q : ℝ², q ∈ p.1 ∧ q ∈ p.2 then Classical.choose h else 0
+  let badVec : Finset ℝ² := A.image (fun L => yL L - xL L) ∪ pairs.image (fun p => qP p - p₀)
+  obtain ⟨s, hs⟩ := Infinite.exists_notMem_finset (badVec.image fun w : ℝ² => w 1 / w 0)
+  have hdet : ∀ w ∈ badVec, w ≠ 0 → w 1 - s * w 0 ≠ 0 := by
+    intro w hw hw0 heq
+    by_cases h0 : w 0 = 0
+    · apply hw0; ext i; fin_cases i
+      · exact h0
+      · simpa [h0] using heq
+    · apply hs
+      exact mem_image.mpr ⟨w, hw, by rw [div_eq_iff h0]; linarith⟩
+  let v : ℝ² := WithLp.toLp 2 ![1, s]
+  let tL : AffineSubspace ℝ ℝ² → ℝ := fun L =>
+    ((xL L 0 - p₀ 0) * (yL L - xL L) 1 - (xL L 1 - p₀ 1) * (yL L - xL L) 0) /
+      ((yL L - xL L) 1 - s * (yL L - xL L) 0)
+  have hmemL : ∀ L ∈ A, p₀ + tL L • v ∈ L := by
     intro L hL
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hG0, Polynomial.IsRoot, hGeval]
-    have hmem : WithLp.toLp 2 (fun i => P i + v i * t L) ∈ line[ℝ, X L, Y L] := by
-      rw [curve101_mem_line_iff _ _ _ (hXY L hL)]
-      have hcL := hc L hL
-      simp only [hv, ht, Matrix.cons_val_zero, Matrix.cons_val_one]
-      simp only [hℓ, hu, hw] at hcL ⊢
-      field_simp
-      ring
-    rw [← hLeq L hL] at hmem
-    simpa using hvan L hL _ hmem
-  have hinj : Set.InjOn t A := by
-    intro L hL L' hL' heq
+    obtain ⟨hne, hLeq⟩ := hxy L hL
+    set x0 := xL L; set y0 := yL L; set dL := y0 - x0
+    have hdL0 : dL ≠ 0 := sub_ne_zero.mpr hne.symm
+    have hdetL : dL 1 - s * dL 0 ≠ 0 :=
+      hdet dL (mem_union_left _ (mem_image.mpr ⟨L, hL, rfl⟩)) hdL0
+    let u := ((x0 0 - p₀ 0) * s - (x0 1 - p₀ 1)) / (dL 1 - s * dL 0)
+    have hpt : p₀ + tL L • v = AffineMap.lineMap x0 y0 u := by
+      have hy : y0 = x0 + dL := by simp [dL]
+      rw [AffineMap.lineMap_apply_module, hy]
+      ext i; fin_cases i
+      · change p₀ 0 + (((x0 0 - p₀ 0) * dL 1 - (x0 1 - p₀ 1) * dL 0) / (dL 1 - s * dL 0)) * 1 =
+          (1 - ((x0 0 - p₀ 0) * s - (x0 1 - p₀ 1)) / (dL 1 - s * dL 0)) * x0 0 +
+          (((x0 0 - p₀ 0) * s - (x0 1 - p₀ 1)) / (dL 1 - s * dL 0)) * (x0 0 + dL 0)
+        refine mul_right_cancel₀ hdetL ?_
+        simp only [add_mul, sub_mul, one_mul, mul_one, mul_right_comm _ _ (dL 1 - s * dL 0),
+          div_mul_cancel₀ _ hdetL]; ring
+      · change p₀ 1 + (((x0 0 - p₀ 0) * dL 1 - (x0 1 - p₀ 1) * dL 0) / (dL 1 - s * dL 0)) * s =
+          (1 - ((x0 0 - p₀ 0) * s - (x0 1 - p₀ 1)) / (dL 1 - s * dL 0)) * x0 1 +
+          (((x0 0 - p₀ 0) * s - (x0 1 - p₀ 1)) / (dL 1 - s * dL 0)) * (x0 1 + dL 1)
+        refine mul_right_cancel₀ hdetL ?_
+        simp only [add_mul, sub_mul, one_mul, mul_right_comm _ _ (dL 1 - s * dL 0),
+          div_mul_cancel₀ _ hdetL]; ring
+    rw [hpt, hLeq]
+    exact AffineMap.lineMap_mem_affineSpan_pair u x0 y0
+  have hinj : Set.InjOn tL A := by
+    intro L₁ hL₁ L₂ hL₂ heq
     by_contra hne
-    apply hm
-    right
-    refine Set.mem_biUnion hL (Set.mem_biUnion hL' ⟨hne, ?_⟩)
-    have hcL := hc L hL
-    have hcL' := hc L' hL'
-    simp only [ht] at heq
-    rw [div_eq_div_iff hcL hcL'] at heq
-    linear_combination -heq
-  calc A.card ≤ G.roots.toFinset.card := Finset.card_le_card_of_injOn t hroot hinj
-    _ ≤ G.roots.card := Multiset.toFinset_card_le _
-    _ ≤ G.natDegree := Polynomial.card_roots' G
-    _ ≤ d := hGdeg
--- Re-run after the statement or reduction merged upstream.
+    set q := p₀ + tL L₁ • v
+    have hq1 : q ∈ L₁ := hmemL L₁ hL₁
+    have hq2 : q ∈ L₂ := by dsimp only [q]; rw [heq]; exact hmemL L₂ hL₂
+    have hp_mem : (L₁, L₂) ∈ pairs := mem_filter.mpr ⟨mem_product.mpr ⟨hL₁, hL₂⟩, hne, q, hq1, hq2⟩
+    set q₀ := qP (L₁, L₂)
+    have hqP : q₀ ∈ L₁ ∧ q₀ ∈ L₂ := by
+      dsimp only [q₀, qP]
+      rw [dif_pos (⟨q, hq1, hq2⟩ : ∃ q', q' ∈ L₁ ∧ q' ∈ L₂)]
+      exact Classical.choose_spec (⟨q, hq1, hq2⟩ : ∃ q', q' ∈ L₁ ∧ q' ∈ L₂)
+    have hqq : q = q₀ := by
+      by_contra hqq'
+      obtain ⟨_, e₁⟩ := hxy L₁ hL₁; obtain ⟨_, e₂⟩ := hxy L₂ hL₂
+      rw [e₁] at hq1 hqP; rw [e₂] at hq2 hqP
+      exact hne (e₁.trans ((affineSpan_pair_eq_of_mem_of_mem_of_ne hq1 hqP.1 hqq').symm.trans
+        ((affineSpan_pair_eq_of_mem_of_mem_of_ne hq2 hqP.2 hqq').trans e₂.symm)))
+    have hq0 : q - p₀ ≠ 0 := fun h => hp₀ ((sub_eq_zero.mp h) ▸ (hA L₁ hL₁).2 q hq1)
+    have hbad : q - p₀ ∈ badVec := mem_union_right _ (mem_image.mpr ⟨(L₁, L₂), hp_mem, by change q₀ - p₀ = q - p₀; rw [hqq]⟩)
+    apply hdet (q - p₀) hbad hq0
+    simp [q, v]; ring
+  let g : Polynomial ℝ := MvPolynomial.aeval (fun i : Fin 2 => Polynomial.C (p₀ i) + Polynomial.C (v i) * Polynomial.X) F
+  have hgeval : ∀ t : ℝ, g.eval t = MvPolynomial.eval (fun i => p₀ i + t * v i) F := fun t => by
+    refine MvPolynomial.induction_on
+      (motive := fun P => (MvPolynomial.aeval (fun i : Fin 2 => Polynomial.C (p₀ i) + Polynomial.C (v i) * Polynomial.X) P).eval t =
+        MvPolynomial.eval (fun i => p₀ i + t * v i) P) F ?_ ?_ ?_
+    · intro a; simp
+    · intro p q hp hq; simp [hp, hq]
+    · intro p i hp
+      rw [map_mul, Polynomial.eval_mul, map_mul, hp]
+      simp only [MvPolynomial.aeval_X, MvPolynomial.eval_X, Polynomial.eval_add, Polynomial.eval_mul,
+        Polynomial.eval_C, Polynomial.eval_X]
+      ring
+  have hg0 : g ≠ 0 := fun h0 => hp₀ (by
+    have := hgeval 0; rw [h0, Polynomial.eval_zero] at this
+    simpa using this.symm)
+  have hdeg : g.natDegree ≤ F.totalDegree := by
+    let Lp : Fin 2 → Polynomial ℝ := fun i => Polynomial.C (p₀ i) + Polynomial.C (v i) * Polynomial.X
+    have hLdeg : ∀ i : Fin 2, (Lp i).natDegree ≤ 1 := fun i =>
+      (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) (Polynomial.natDegree_mul_le.trans (by simp)))
+    have hge : g = ∑ s ∈ F.support, Polynomial.C (F.coeff s) * ∏ i : Fin 2, (Lp i) ^ (s i) := by
+      simp [g, Lp, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', Polynomial.algebraMap_eq]
+    rw [hge]
+    refine Polynomial.natDegree_sum_le_of_forall_le F.support _ fun s hs => ?_
+    calc (Polynomial.C (F.coeff s) * ∏ i : Fin 2, (Lp i) ^ (s i)).natDegree
+        ≤ (Polynomial.C (F.coeff s)).natDegree + (∏ i : Fin 2, (Lp i) ^ (s i)).natDegree := Polynomial.natDegree_mul_le
+      _ = (∏ i : Fin 2, (Lp i) ^ (s i)).natDegree := by simp
+      _ ≤ ∑ i : Fin 2, ((Lp i) ^ (s i)).natDegree := Polynomial.natDegree_prod_le _ _
+      _ ≤ ∑ i : Fin 2, s i * (Lp i).natDegree := sum_le_sum fun i _ => Polynomial.natDegree_pow_le
+      _ ≤ ∑ i : Fin 2, s i * 1 := sum_le_sum fun i _ => Nat.mul_le_mul_left _ (hLdeg i)
+      _ = s.sum (fun _ k => k) := by rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]; simp
+      _ ≤ F.totalDegree := le_sup (f := fun s : Fin 2 →₀ ℕ => s.sum (fun _ e => e)) hs
+  have hsub : A.image tL ⊆ g.roots.toFinset := fun t ht => by
+    obtain ⟨L, hLA, rfl⟩ := mem_image.mp ht
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hg0, Polynomial.IsRoot.def, hgeval]
+    simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] using (hA L hLA).2 (p₀ + tL L • v) (hmemL L hLA)
+  calc A.card = (A.image tL).card := (card_image_of_injOn hinj).symm
+    _ ≤ g.roots.toFinset.card := card_le_card hsub
+    _ ≤ g.roots.card := Multiset.toFinset_card_le g.roots
+    _ ≤ g.natDegree := Polynomial.card_roots' g
+    _ ≤ F.totalDegree := hdeg
+    _ ≤ d := hd
