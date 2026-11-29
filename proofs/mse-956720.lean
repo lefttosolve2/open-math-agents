@@ -1,5 +1,4 @@
 import OMAStatements.S_mse_956720
-import Mathlib
 
 -- Problem: mse-956720, the decimal digit sum of 2^m tends to infinity.
 -- Credit: @ivillar
@@ -54,29 +53,20 @@ lemma window (N a b : ℕ) (hab : a ≤ b) (h : 10 ^ a ≤ N % 10 ^ b) :
   have : 1 ≤ g (N % 10 ^ b / 10 ^ a) := g_pos _ (Nat.div_pos h (by positivity))
   omega
 
-lemma low (m b : ℕ) (hb : 1 ≤ b) (hmb : b ≤ m) : 2 ^ b ≤ 2 ^ m % 10 ^ b := by
-  have hdvd : 2 ^ b ∣ 2 ^ m % 10 ^ b := by
-    have h1 : 2 ^ b ∣ 2 ^ m := pow_dvd_pow 2 hmb
-    have h2 : 2 ^ b ∣ 10 ^ b := pow_dvd_pow_of_dvd (by norm_num) b
-    exact (Nat.dvd_mod_iff h2).mpr h1
-  have hne : 2 ^ m % 10 ^ b ≠ 0 := by
-    intro h0
-    have h5 : 5 ∣ 2 ^ m := by
-      have : 10 ^ b ∣ 2 ^ m := Nat.dvd_of_mod_eq_zero h0
-      exact dvd_trans (dvd_pow (by norm_num : 5 ∣ 10) (by omega)) this
-    have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 5) h5
-    norm_num at this
-  exact Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd
+lemma low (m b : ℕ) (hb : 1 ≤ b) (hmb : b ≤ m) : 2 ^ b ≤ 2 ^ m % 10 ^ b :=
+  Nat.le_of_dvd (Nat.pos_of_ne_zero fun h0 => by
+      have := (Nat.prime_five.dvd_of_dvd_pow
+        ((dvd_pow (by norm_num : 5 ∣ 10) (by omega)).trans (Nat.dvd_of_mod_eq_zero h0)))
+      norm_num at this)
+    ((Nat.dvd_mod_iff (pow_dvd_pow_of_dvd (by norm_num) b)).2 (pow_dvd_pow 2 hmb))
 
 lemma chain (m : ℕ) : ∀ r, 4 ^ r ≤ m → r + 1 ≤ g (2 ^ m % 10 ^ (4 ^ r)) := by
   intro r
   induction r with
   | zero =>
     intro h
-    have hm : 1 ≤ m := by simpa using h
-    have := low m 1 le_rfl hm
-    have := g_pos (2 ^ m % 10 ^ (4 ^ 0)) (by simp only [pow_zero, pow_one] at this ⊢; omega)
-    omega
+    have := low m 1 le_rfl (by simpa using h)
+    exact g_pos _ (by simp only [pow_zero, pow_one] at this ⊢; omega)
   | succ r ih =>
     intro h
     have hle : 4 ^ r ≤ 4 ^ (r + 1) := Nat.pow_le_pow_right (by norm_num) (Nat.le_succ r)
