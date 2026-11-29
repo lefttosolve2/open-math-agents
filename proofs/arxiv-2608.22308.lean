@@ -1,1159 +1,1328 @@
 import OMAStatements.S_arxiv_2608_22308
 import Mathlib
 
+-- Credit: @xor2k
+-- Proof of Theorem 5.1 (spanning tree of optimal hyperassignments), arXiv:2608.22308.
+
 open scoped BigOperators
-
-namespace OMA.S_arxiv_2608_22308_Proof
-
 open OMA.S_arxiv_2608_22308
 
-section BasicCapacities
+namespace OMA.P_arxiv_2608_22308
 
-lemma card_leftAfter {n : ℕ} (r : Fin (n + 1)) :
-    Fintype.card (LeftAfter r) = n := by
-  classical
-  simp [LeftAfter]
+abbrev Bipartite (n m : ℕ) := Fin (n + 1) ⊕ Fin m
 
-lemma hasCapacities_iff_card_filter {n m : ℕ} {r : Fin (n + 1)}
-    (β : Fin m → ℕ) (f : LeftAfter r → Fin m) :
-    HasCapacities β f ↔
-      ∀ b : Fin m, (Finset.univ.filter (fun a : LeftAfter r => f a = b)).card = β b := by
-  classical
-  constructor
-  · intro hf b
-    have h1 := hf b
-    rw [Set.ncard_eq_toFinset_card'] at h1
-    convert h1 using 2
-    ext a
-    simp
-  · intro hf b
-    rw [Set.ncard_eq_toFinset_card']
-    convert hf b using 2
-    ext a
-    simp
-
-lemma exists_hasCapacities {n m : ℕ} (β : Fin m → ℕ)
-    (hsum : ∑ b : Fin m, β b = n) (r : Fin (n + 1)) :
-    ∃ f : LeftAfter r → Fin m, HasCapacities β f := by
-  classical
-  have hcard : Fintype.card (LeftAfter r) = Fintype.card (Σ b : Fin m, Fin (β b)) := by
-    rw [card_leftAfter, Fintype.card_sigma]
-    simp [hsum]
-  let e : LeftAfter r ≃ (Σ b : Fin m, Fin (β b)) := Fintype.equivOfCardEq hcard
-  refine ⟨fun a => (e a).1, ?_⟩
-  rw [hasCapacities_iff_card_filter]
-  intro b
-  symm
-  have hbij : (Finset.univ : Finset (Fin (β b))).card =
-      (Finset.univ.filter (fun a : LeftAfter r => (e a).1 = b)).card := by
-    refine Finset.card_bij (fun i _ => e.symm ⟨b, i⟩) ?_ ?_ ?_
-    · intro i _
-      simp
-    · intro i₁ _ i₂ _ heq
-      have h := e.symm.injective heq
-      exact eq_of_heq (Sigma.mk.inj_iff.mp h).2
-    · intro a ha
-      have hab : (e a).1 = b := (Finset.mem_filter.mp ha).2
-      refine ⟨⟨(e a).2.val, hab ▸ (e a).2.isLt⟩, Finset.mem_univ _, ?_⟩
-      apply e.injective
-      simp only [Equiv.apply_symm_apply]
-      refine Sigma.ext hab.symm ?_
-      subst hab
-      rfl
-  simpa using hbij
-
-lemma exists_isOptimal {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
-    (β : Fin m → ℕ) (hsum : ∑ b : Fin m, β b = n) (r : Fin (n + 1)) :
-    ∃ f : LeftAfter r → Fin m, IsOptimal W β f := by
-  classical
-  let S : Finset (LeftAfter r → Fin m) := Finset.univ.filter (HasCapacities β)
-  obtain ⟨f₁, hf₁⟩ := exists_hasCapacities β hsum r
-  have hS : S.Nonempty := ⟨f₁, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf₁⟩⟩
-  obtain ⟨f₀, hf₀S, hf₀min⟩ := Finset.exists_min_image S (AssignmentCost W) hS
-  refine ⟨f₀, (Finset.mem_filter.mp hf₀S).2, ?_⟩
-  intro g hg
-  exact hf₀min g (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hg⟩)
-
-lemma hasCapacities_comp_equiv {n m : ℕ} {r : Fin (n + 1)}
-    {β : Fin m → ℕ} {f : LeftAfter r → Fin m}
-    (hf : HasCapacities β f) (σ : Equiv.Perm (LeftAfter r)) :
-    HasCapacities β (f ∘ σ) := by
-  classical
-  rw [hasCapacities_iff_card_filter] at hf ⊢
-  intro b
-  rw [← hf b]
-  refine Finset.card_bij (fun a _ => σ a) ?_ ?_ ?_
-  · intro a ha
-    simpa using ha
-  · intro a₁ _ a₂ _ h
-    exact σ.injective h
-  · intro a ha
-    refine ⟨σ.symm a, ?_, by simp⟩
-    simpa using ha
-
-end BasicCapacities
-
-section ResidualWalks
-
-variable {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
-variable {r₀ : Fin (n + 1)} (f₀ : LeftAfter r₀ → Fin m)
-
-noncomputable def stepCost (x : Fin (n + 1)) (y : LeftAfter r₀) : ℝ :=
-  W x (f₀ y) - W y.val (f₀ y)
-
-lemma stepCost_self (y : LeftAfter r₀) : stepCost W f₀ y.val y = 0 := by
-  simp [stepCost]
-
-noncomputable def walkWeightFrom (x : Fin (n + 1)) : List (LeftAfter r₀) → ℝ
-  | [] => 0
-  | y :: ys => stepCost W f₀ x y + walkWeightFrom y.val ys
-
-lemma walkWeightFrom_append (x : Fin (n + 1))
-    (L₁ : List (LeftAfter r₀)) (y : LeftAfter r₀) (L₂ : List (LeftAfter r₀)) :
-    walkWeightFrom W f₀ x (L₁ ++ y :: L₂) =
-      walkWeightFrom W f₀ x (L₁ ++ [y]) + walkWeightFrom W f₀ y.val L₂ := by
-  induction L₁ generalizing x with
-  | nil => simp [walkWeightFrom]
-  | cons z zs ih =>
-    simp only [List.cons_append, walkWeightFrom]
-    rw [ih z.val]
-    ring
-
-lemma walkWeightFrom_dup (x : Fin (n + 1)) (L₁ : List (LeftAfter r₀)) (z : LeftAfter r₀)
-    (L₂ L₃ : List (LeftAfter r₀)) :
-    walkWeightFrom W f₀ x (L₁ ++ z :: L₂ ++ z :: L₃) =
-      walkWeightFrom W f₀ x (L₁ ++ z :: L₃) + walkWeightFrom W f₀ z.val (L₂ ++ [z]) := by
-  have h1 : L₁ ++ z :: L₂ ++ z :: L₃ = L₁ ++ z :: (L₂ ++ z :: L₃) := by simp
-  rw [h1, walkWeightFrom_append W f₀ x L₁ z (L₂ ++ z :: L₃),
-    walkWeightFrom_append W f₀ z.val L₂ z L₃,
-    walkWeightFrom_append W f₀ x L₁ z L₃]
-  ring
-
-lemma exists_dup_split {α : Type*} {L : List α} (h : ¬ L.Nodup) :
-    ∃ L₁ z L₂ L₃, L = L₁ ++ z :: L₂ ++ z :: L₃ := by
-  induction L with
-  | nil => exact absurd List.nodup_nil h
-  | cons a L' ih =>
-    rw [List.nodup_cons] at h
-    push Not at h
-    by_cases ha : a ∈ L'
-    · obtain ⟨L₂, L₃, rfl⟩ := List.append_of_mem ha
-      exact ⟨[], a, L₂, L₃, by simp⟩
-    · obtain ⟨L₁, z, L₂, L₃, rfl⟩ := ih (h ha)
-      exact ⟨a :: L₁, z, L₂, L₃, by simp⟩
-
-lemma walkWeightFrom_eq_fin_sum (x : LeftAfter r₀) (xs : List (LeftAfter r₀))
-    (target : LeftAfter r₀) :
-    walkWeightFrom W f₀ x.val (xs ++ [target]) =
-      ∑ i : Fin (x :: xs).length,
-        stepCost W f₀ (x :: xs)[i].val
-          (if h : i.val + 1 < (x :: xs).length then (x :: xs)[i.val + 1] else target) := by
-  induction xs generalizing x with
-  | nil =>
-    simp [walkWeightFrom]
-  | cons z zs ih =>
-    simp only [List.cons_append, walkWeightFrom]
-    rw [ih z]
-    have hrhs :
-        (∑ i : Fin ((z :: zs).length + 1),
-          stepCost W f₀ (x :: z :: zs)[i.val].val
-            (if h : i.val + 1 < (z :: zs).length + 1 then (x :: z :: zs)[i.val + 1] else target)) =
-        stepCost W f₀ x.val z +
-          ∑ i : Fin (z :: zs).length,
-            stepCost W f₀ (z :: zs)[i].val
-              (if h : i.val + 1 < (z :: zs).length then (z :: zs)[i.val + 1] else target) := by
-      rw [Fin.sum_univ_succ]
-      simp only [Fin.val_zero, Nat.zero_add, Nat.lt_add_left_iff_pos,
-        List.getElem_cons_zero, List.getElem_cons_succ, Fin.val_succ]
-      have h0 : 0 < (z :: zs).length := List.length_pos_of_ne_nil (List.cons_ne_nil z zs)
-      simp only [h0, ↓reduceDIte]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases h : i.val + 1 < (z :: zs).length
-      · have h' : i.val + 1 + 1 < (z :: zs).length + 1 := by omega
-        simp only [h, h', ↓reduceDIte]
-        rfl
-      · have h' : ¬ (i.val + 1 + 1 < (z :: zs).length + 1) := by omega
-        simp only [h, h', ↓reduceDIte]
-        rfl
-    exact hrhs.symm
-
-lemma walkWeightFrom_cycle_eq_sum_formPerm [DecidableEq (LeftAfter r₀)]
-    (y : LeftAfter r₀) (M : List (LeftAfter r₀)) (hnd : (y :: M).Nodup) :
-    walkWeightFrom W f₀ y.val (M ++ [y]) =
-      ∑ a : LeftAfter r₀, stepCost W f₀ a.val ((y :: M).formPerm a) := by
-  let L := y :: M
-  have h1 : ∑ a : LeftAfter r₀, stepCost W f₀ a.val (L.formPerm a) =
-      ∑ a ∈ L.toFinset, stepCost W f₀ a.val (L.formPerm a) := by
-    symm
-    refine Finset.sum_subset (Finset.subset_univ _) fun a _ ha => ?_
-    have hnot : a ∉ L := by simpa using ha
-    rw [List.formPerm_apply_of_notMem hnot, stepCost_self]
-  rw [h1, List.sum_toFinset _ hnd]
-  rw [← Fin.sum_univ_getElem (l := L.map (fun a => stepCost W f₀ a.val (L.formPerm a)))]
-  rw [walkWeightFrom_eq_fin_sum W f₀ y M y]
-  have hlen : (L.map (fun a => stepCost W f₀ a.val (L.formPerm a))).length = L.length :=
-    List.length_map _
-  refine (Finset.sum_equiv (finCongr hlen) (fun _ => by simp) ?_).symm
-  intro i _
-  have hi : i.val < L.length := by simpa [hlen] using i.isLt
-  simp only [List.getElem_map, finCongr_apply, Fin.val_cast]
-  rw [List.formPerm_apply_getElem L hnd i.val hi]
-  by_cases hlt : i.val + 1 < L.length
-  · simp only [Nat.mod_eq_of_lt hlt, L]
-    simp only [show i.val + 1 < (y :: M).length from hlt, ↓reduceDIte]
-    rfl
-  · have heq : i.val + 1 = L.length := by omega
-    simp [L, heq]
-
-lemma nonneg_nodup_cycle {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀)
-    (y : LeftAfter r₀) (M : List (LeftAfter r₀)) (hnd : (y :: M).Nodup) :
-    0 ≤ walkWeightFrom W f₀ y.val (M ++ [y]) := by
-  classical
-  let σ : Equiv.Perm (LeftAfter r₀) := (y :: M).formPerm
-  have hcap : HasCapacities β (f₀ ∘ σ) := hasCapacities_comp_equiv hf₀.1 σ
-  have hle : AssignmentCost W f₀ ≤ AssignmentCost W (f₀ ∘ σ) := hf₀.2 (f₀ ∘ σ) hcap
-  have hdiff : walkWeightFrom W f₀ y.val (M ++ [y]) =
-      AssignmentCost W (f₀ ∘ σ) - AssignmentCost W f₀ := by
-    rw [walkWeightFrom_cycle_eq_sum_formPerm W f₀ y M hnd]
-    unfold AssignmentCost stepCost
-    simp only [Function.comp_apply]
-    rw [Finset.sum_sub_distrib]
-    congr 1
-    exact Equiv.sum_comp σ (fun a : LeftAfter r₀ => W a.val (f₀ a))
-  linarith
-
-lemma nonneg_closed_walk {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀) :
-    ∀ (k : ℕ) (y : LeftAfter r₀) (M : List (LeftAfter r₀)),
-      M.length ≤ k → 0 ≤ walkWeightFrom W f₀ y.val (M ++ [y]) := by
-  intro k
-  induction k with
-  | zero =>
-    intro y M hM
-    cases M with
-    | nil => simp [walkWeightFrom, stepCost_self]
-    | cons _ _ => simp at hM
-  | succ k ih =>
-    intro y M hM
-    by_cases hnd : (y :: M).Nodup
-    · exact nonneg_nodup_cycle W f₀ hf₀ y M hnd
-    · rw [List.nodup_cons] at hnd
-      push Not at hnd
-      by_cases hy : y ∈ M
-      · obtain ⟨M₁, M₂, rfl⟩ := List.append_of_mem hy
-        have h1 : M₁.length ≤ k := by simp at hM; omega
-        have h2 : M₂.length ≤ k := by simp at hM; omega
-        have hsplit : (M₁ ++ y :: M₂) ++ [y] = M₁ ++ y :: (M₂ ++ [y]) := by simp
-        rw [hsplit, walkWeightFrom_append W f₀ y.val M₁ y (M₂ ++ [y])]
-        exact add_nonneg (ih y M₁ h1) (ih y M₂ h2)
-      · obtain ⟨L₁, z, L₂, L₃, rfl⟩ := exists_dup_split (hnd hy)
-        have h1 : (L₁ ++ z :: L₃).length ≤ k := by simp at hM ⊢; omega
-        have h2 : L₂.length ≤ k := by simp at hM; omega
-        have hsplit : (L₁ ++ z :: L₂ ++ z :: L₃) ++ [y] =
-            L₁ ++ z :: L₂ ++ z :: (L₃ ++ [y]) := by simp
-        have hsplit2 : L₁ ++ z :: (L₃ ++ [y]) = (L₁ ++ z :: L₃) ++ [y] := by simp
-        rw [hsplit, walkWeightFrom_dup W f₀ y.val L₁ z L₂ (L₃ ++ [y]), hsplit2]
-        exact add_nonneg (ih y (L₁ ++ z :: L₃) h1) (ih z L₂ h2)
-
-lemma shorten_walk {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀) :
-    ∀ (k : ℕ) (L : List (LeftAfter r₀)) (y : LeftAfter r₀),
-      L.length ≤ k →
-      ∃ L' : List (LeftAfter r₀),
-        (L' ++ [y]).Nodup ∧
-        walkWeightFrom W f₀ r₀ (L' ++ [y]) ≤ walkWeightFrom W f₀ r₀ (L ++ [y]) := by
-  intro k
-  induction k with
-  | zero =>
-    intro L y hL
-    cases L with
-    | nil => exact ⟨[], by simp, le_rfl⟩
-    | cons _ _ => simp at hL
-  | succ k ih =>
-    intro L y hL
-    by_cases hnd : (L ++ [y]).Nodup
-    · exact ⟨L, hnd, le_rfl⟩
-    · by_cases hy : y ∈ L
-      · obtain ⟨L₁, L₂, rfl⟩ := List.append_of_mem hy
-        have h1 : L₁.length ≤ k := by simp at hL; omega
-        obtain ⟨L', hL'nd, hL'le⟩ := ih L₁ y h1
-        refine ⟨L', hL'nd, ?_⟩
-        have hsplit : (L₁ ++ y :: L₂) ++ [y] = L₁ ++ y :: (L₂ ++ [y]) := by simp
-        rw [hsplit, walkWeightFrom_append W f₀ r₀ L₁ y (L₂ ++ [y])]
-        have hcyc := nonneg_closed_walk W f₀ hf₀ L₂.length y L₂ le_rfl
-        linarith
-      · have hnotL : ¬ L.Nodup := by
-          intro hLnd
-          apply hnd
-          rw [List.nodup_append]
-          refine ⟨hLnd, List.nodup_singleton y, ?_⟩
-          intro a ha b hb
-          simp only [List.mem_singleton] at hb
-          subst hb
-          intro heq
-          subst heq
-          exact hy ha
-        obtain ⟨L₁, z, L₂, L₃, rfl⟩ := exists_dup_split hnotL
-        have h1 : (L₁ ++ z :: L₃).length ≤ k := by simp at hL ⊢; omega
-        obtain ⟨L', hL'nd, hL'le⟩ := ih (L₁ ++ z :: L₃) y h1
-        refine ⟨L', hL'nd, ?_⟩
-        have hsplit : (L₁ ++ z :: L₂ ++ z :: L₃) ++ [y] =
-            L₁ ++ z :: L₂ ++ z :: (L₃ ++ [y]) := by simp
-        have hsplit2 : L₁ ++ z :: (L₃ ++ [y]) = (L₁ ++ z :: L₃) ++ [y] := by simp
-        rw [hsplit, walkWeightFrom_dup W f₀ r₀ L₁ z L₂ (L₃ ++ [y]), hsplit2]
-        have hcyc := nonneg_closed_walk W f₀ hf₀ L₂.length z L₂ le_rfl
-        linarith
-
-end ResidualWalks
-
-section BellmanFordAndDuals
-
-variable {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
-variable {r₀ : Fin (n + 1)} (f₀ : LeftAfter r₀ → Fin m)
-
-noncomputable def dp : ℕ → Fin (n + 1) → ℝ
-  | 0, a => if h : a = r₀ then 0 else stepCost W f₀ r₀ ⟨a, h⟩
-  | k + 1, a => if h : a = r₀ then 0 else
-      Finset.univ.inf' Finset.univ_nonempty
-        (fun x : Fin (n + 1) => dp k x + stepCost W f₀ x ⟨a, h⟩)
-
-lemma dp_root (k : ℕ) : dp W f₀ k r₀ = 0 := by
-  cases k <;> simp [dp]
-
-lemma dp_le_walkWeightFrom :
-    ∀ (k : ℕ) (y : LeftAfter r₀) (L : List (LeftAfter r₀)),
-      L.length ≤ k →
-      dp W f₀ k y.val ≤ walkWeightFrom W f₀ r₀ (L ++ [y]) := by
-  intro k
-  induction k with
-  | zero =>
-    intro y L hL
-    cases L with
-    | nil =>
-      simp [dp, y.property, walkWeightFrom]
-    | cons _ _ => simp at hL
-  | succ k ih =>
-    intro y L hL
-    simp only [dp, y.property, ↓reduceDIte]
-    cases hLnil : L.reverse with
-    | nil =>
-      have hL0 : L = [] := List.reverse_eq_nil_iff.mp hLnil
-      subst hL0
-      have hle := Finset.inf'_le (fun x : Fin (n + 1) => dp W f₀ k x + stepCost W f₀ x y)
-        (Finset.mem_univ r₀)
-      rw [dp_root, zero_add] at hle
-      simpa only [List.nil_append, walkWeightFrom, add_zero] using hle
-    | cons z zs =>
-      have hLrev : L = zs.reverse ++ [z] := by
-        have h := congrArg List.reverse hLnil
-        simpa using h
-      subst hLrev
-      have hlen : zs.reverse.length ≤ k := by simp at hL ⊢; omega
-      have hle1 := Finset.inf'_le (fun x : Fin (n + 1) => dp W f₀ k x + stepCost W f₀ x y)
-        (Finset.mem_univ z.val)
-      have hle2 := ih z zs.reverse hlen
-      have hsplit : (zs.reverse ++ [z]) ++ [y] = zs.reverse ++ z :: [y] := by simp
-      rw [hsplit, walkWeightFrom_append]
-      simp only [walkWeightFrom, add_zero]
-      linarith
-
-lemma exists_walk_eq_dp :
-    ∀ (k : ℕ) (y : LeftAfter r₀),
-      ∃ L : List (LeftAfter r₀), dp W f₀ k y.val = walkWeightFrom W f₀ r₀ (L ++ [y]) := by
-  intro k
-  induction k with
-  | zero =>
-    intro y
-    exact ⟨[], by simp [dp, y.property, walkWeightFrom]⟩
-  | succ k ih =>
-    intro y
-    simp only [dp, y.property, ↓reduceDIte]
-    obtain ⟨x, _, hx⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-      (fun x : Fin (n + 1) => dp W f₀ k x + stepCost W f₀ x y)
-    rw [hx]
-    by_cases hxr : x = r₀
-    · subst hxr
-      exact ⟨[], by simp [dp_root, walkWeightFrom]⟩
-    · obtain ⟨L, hL⟩ := ih ⟨x, hxr⟩
-      refine ⟨L ++ [⟨x, hxr⟩], ?_⟩
-      have hsplit : (L ++ [⟨x, hxr⟩]) ++ [y] = L ++ ⟨x, hxr⟩ :: [y] := by simp
-      rw [hsplit, walkWeightFrom_append]
-      simp only [walkWeightFrom, add_zero]
-      linarith
-
-noncomputable def distPot (a : Fin (n + 1)) : ℝ := dp W f₀ n a
-
-lemma distPot_root : distPot W f₀ r₀ = 0 := dp_root W f₀ n
-
-lemma distPot_triangle {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀)
-    (x : Fin (n + 1)) (y : LeftAfter r₀) :
-    distPot W f₀ y.val ≤ distPot W f₀ x + stepCost W f₀ x y := by
-  unfold distPot
-  by_cases hxr : x = r₀
-  · subst hxr
-    rw [dp_root, zero_add]
-    have h := dp_le_walkWeightFrom W f₀ n y [] (Nat.zero_le n)
-    simpa [walkWeightFrom] using h
-  · obtain ⟨L, hL⟩ := exists_walk_eq_dp W f₀ n ⟨x, hxr⟩
-    let x' : LeftAfter r₀ := ⟨x, hxr⟩
-    obtain ⟨L', hL'nd, hL'le⟩ := shorten_walk W f₀ hf₀ (L ++ [x']).length
-      (L ++ [x']) y le_rfl
-    have hcard : (L' ++ [y]).length ≤ n := by
-      have h1 : (L' ++ [y]).length ≤ Fintype.card (LeftAfter r₀) :=
-        hL'nd.length_le_card
-      simpa [card_leftAfter] using h1
-    have hlen : L'.length ≤ n := by simp at hcard; omega
-    have hdp := dp_le_walkWeightFrom W f₀ n y L' hlen
-    have hsplit : (L ++ [x']) ++ [y] = L ++ x' :: [y] := by simp
-    rw [hsplit, walkWeightFrom_append W f₀ r₀ L x' [y]] at hL'le
-    simp only [walkWeightFrom, add_zero] at hL'le
-    linarith
-
-noncomputable def uPot (a : Fin (n + 1)) : ℝ := - distPot W f₀ a
-
-noncomputable def vPot (b : Fin m) : ℝ :=
-  Finset.univ.inf' Finset.univ_nonempty (fun a : Fin (n + 1) => distPot W f₀ a + W a b)
-
-def tightRel (a : Fin (n + 1)) (b : Fin m) : Prop :=
-  uPot W f₀ a + vPot W f₀ b = W a b
-
-lemma uPot_add_vPot_le (a : Fin (n + 1)) (b : Fin m) :
-    uPot W f₀ a + vPot W f₀ b ≤ W a b := by
-  unfold uPot vPot
-  have h := Finset.inf'_le (fun x : Fin (n + 1) => distPot W f₀ x + W x b) (Finset.mem_univ a)
-  linarith
-
-lemma tightRel_of_f₀ {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀) (y : LeftAfter r₀) :
-    tightRel W f₀ y.val (f₀ y) := by
-  unfold tightRel
-  apply le_antisymm (uPot_add_vPot_le W f₀ y.val (f₀ y))
-  unfold uPot vPot
-  have hle : distPot W f₀ y.val + W y.val (f₀ y) ≤
-      Finset.univ.inf' Finset.univ_nonempty
-        (fun x : Fin (n + 1) => distPot W f₀ x + W x (f₀ y)) := by
-    refine Finset.le_inf' Finset.univ_nonempty _ fun x _ => ?_
-    have htri := distPot_triangle W f₀ hf₀ x y
-    unfold stepCost at htri
-    linarith
-  linarith
-
-lemma tightRel_of_step_eq {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀)
-    (x : Fin (n + 1)) (y : LeftAfter r₀)
-    (hstep : distPot W f₀ y.val = distPot W f₀ x + stepCost W f₀ x y) :
-    tightRel W f₀ x (f₀ y) := by
-  have hty := tightRel_of_f₀ W f₀ hf₀ y
-  unfold tightRel uPot at hty ⊢
-  unfold stepCost at hstep
-  linarith
-
-end BellmanFordAndDuals
-
-section TightGraphTree
-
-variable {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
-variable {r₀ : Fin (n + 1)} (f₀ : LeftAfter r₀ → Fin m)
-
-def tightGraph : SimpleGraph (Fin (n + 1) ⊕ Fin m) :=
-  SimpleGraph.fromRel fun x y =>
-    match x, y with
-    | Sum.inl a, Sum.inr b => tightRel W f₀ a b
+private def bipGraph {n m : ℕ} (E : Fin (n + 1) → Fin m → Prop) : SimpleGraph (Bipartite n m) where
+  Adj u v := match u, v with
+    | Sum.inl a, Sum.inr b => E a b
+    | Sum.inr b, Sum.inl a => E a b
     | _, _ => False
+  symm := ⟨fun u v h => by cases u <;> cases v <;> simpa using h⟩
+  loopless := ⟨fun u h => by cases u <;> exact h⟩
 
-lemma tightGraph_adj_inl_inr (a : Fin (n + 1)) (b : Fin m) :
-    (tightGraph W f₀).Adj (Sum.inl a) (Sum.inr b) ↔ tightRel W f₀ a b := by
-  simp [tightGraph, SimpleGraph.fromRel_adj]
+private def side {n m : ℕ} : Bipartite n m → Bool
+  | Sum.inl _ => false
+  | Sum.inr _ => true
 
-lemma tightGraph_adj_inr_inl (b : Fin m) (a : Fin (n + 1)) :
-    (tightGraph W f₀).Adj (Sum.inr b) (Sum.inl a) ↔ tightRel W f₀ a b := by
-  simp [tightGraph, SimpleGraph.fromRel_adj]
+private lemma bipGraph_adj_side {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    {u v : Bipartite n m} (h : (bipGraph E).Adj u v) : side u ≠ side v := by
+  cases u <;> cases v <;> simp [side, bipGraph] at h ⊢
 
-lemma not_tightGraph_adj_inl_inl (a₁ a₂ : Fin (n + 1)) :
-    ¬ (tightGraph W f₀).Adj (Sum.inl a₁) (Sum.inl a₂) := by
-  simp [tightGraph, SimpleGraph.fromRel_adj]
+private lemma walk_length_parity {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    {u v : Bipartite n m} (p : (bipGraph E).Walk u v) :
+    (side u = side v ↔ Even p.length) := by
+  induction p with
+  | nil => simp
+  | @cons x y z h p ih =>
+    have hs := bipGraph_adj_side h
+    simp only [SimpleGraph.Walk.length_cons, Nat.even_add_one]
+    cases hx : side x <;> cases hy : side y <;> cases hz : side z <;>
+      simp_all
 
-lemma not_tightGraph_adj_inr_inr (b₁ b₂ : Fin m) :
-    ¬ (tightGraph W f₀).Adj (Sum.inr b₁) (Sum.inr b₂) := by
-  simp [tightGraph, SimpleGraph.fromRel_adj]
-
-lemma cyclicSuccessor_bijective {k : ℕ} : Function.Bijective (@cyclicSuccessor k) := by
-  rw [← Finite.injective_iff_bijective]
-  intro i j hij
-  have hval : (i.val + 1) % k = (j.val + 1) % k := congrArg Fin.val hij
-  apply Fin.ext
-  have hi := i.isLt
-  have hj := j.isLt
-  by_cases hi' : i.val + 1 < k <;> by_cases hj' : j.val + 1 < k
-  · rw [Nat.mod_eq_of_lt hi', Nat.mod_eq_of_lt hj'] at hval
-    omega
-  · have hje : j.val + 1 = k := by omega
-    rw [Nat.mod_eq_of_lt hi', hje, Nat.mod_self] at hval
-    omega
-  · have hie : i.val + 1 = k := by omega
-    rw [hie, Nat.mod_self, Nat.mod_eq_of_lt hj'] at hval
-    omega
-  · omega
-
-lemma tightGraph_walk_parity {a₀ : Fin (n + 1)} {w : Fin (n + 1) ⊕ Fin m}
-    (p : (tightGraph W f₀).Walk (Sum.inl a₀) w) :
-    ∀ j ≤ p.length,
-      (Even j → ∃ a, p.getVert j = Sum.inl a) ∧
-      (Odd j → ∃ b, p.getVert j = Sum.inr b) := by
-  intro j
-  induction j with
+private lemma walk_getVert_side {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    {u v : Bipartite n m} (p : (bipGraph E).Walk u v) :
+    ∀ t : ℕ, t ≤ p.length →
+      (Even t → side (p.getVert t) = side u) ∧
+      (Odd t → side (p.getVert t) = !(side u)) := by
+  intro t
+  induction t with
   | zero =>
     intro _
-    exact ⟨fun _ => ⟨a₀, by simp⟩, fun h => absurd h (by simp)⟩
-  | succ j ih =>
-    intro hj
-    have hjlt : j < p.length := by omega
-    have hadj := p.adj_getVert_succ hjlt
-    obtain ⟨heven, hodd⟩ := ih (by omega)
+    exact ⟨fun _ => by simp, fun h => absurd h (by decide)⟩
+  | succ t ih =>
+    intro ht
+    have hprev := ih (by omega)
+    have hadj : (bipGraph E).Adj (p.getVert t) (p.getVert (t + 1)) :=
+      p.adj_getVert_succ (by omega)
+    have hne := bipGraph_adj_side hadj
     constructor
-    · intro hje
-      have hjodd : Odd j := Nat.not_even_iff_odd.mp (Nat.even_add_one.mp hje)
-      obtain ⟨b, hb⟩ := hodd hjodd
-      rw [hb] at hadj
-      cases hnext : p.getVert (j + 1) with
-      | inl a => exact ⟨a, rfl⟩
-      | inr b' =>
-        rw [hnext] at hadj
-        exact absurd hadj (not_tightGraph_adj_inr_inr W f₀ b b')
-    · intro hjodd
-      have hjeven : Even j := Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp hjodd)
-      obtain ⟨a, ha⟩ := heven hjeven
-      rw [ha] at hadj
-      cases hnext : p.getVert (j + 1) with
-      | inr b => exact ⟨b, rfl⟩
-      | inl a' =>
-        rw [hnext] at hadj
-        exact absurd hadj (not_tightGraph_adj_inl_inl W f₀ a a')
+    · intro hev
+      have hodd : Odd t := by
+        rcases hev with ⟨r, hr⟩
+        exact ⟨r - 1, by omega⟩
+      have hs := hprev.2 hodd
+      cases h1 : side (p.getVert (t + 1)) <;> cases h2 : side u <;> simp_all
+    · intro hodd
+      have hev : Even t := by
+        rcases hodd with ⟨r, hr⟩
+        exact ⟨r, by omega⟩
+      have hs := hprev.1 hev
+      cases h1 : side (p.getVert (t + 1)) <;> cases h2 : side u <;> simp_all
 
-lemma tightGraph_isAcyclic (hW : GenericWeights W) :
-    (tightGraph W f₀).IsAcyclic := by
+private def edgeWeight {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ) :
+    Bipartite n m → Bipartite n m → ℝ
+  | Sum.inl a, Sum.inr b => W a b
+  | Sum.inr b, Sum.inl a => W a b
+  | _, _ => 0
+
+private lemma edgeWeight_symm {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
+    (u v : Bipartite n m) : edgeWeight W u v = edgeWeight W v u := by
+  cases u <;> cases v <;> rfl
+
+private def altSum {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    (W : Matrix (Fin (n + 1)) (Fin m) ℝ) :
+    ∀ {u v : Bipartite n m}, (bipGraph E).Walk u v → ℝ
+  | _, _, SimpleGraph.Walk.nil => 0
+  | u, _, SimpleGraph.Walk.cons (v := w) _ p => edgeWeight W u w - altSum W p
+
+private def TransPoly {n m : ℕ} (β : Fin m → ℕ) : Set (Fin (n + 1) → Fin m → ℝ) :=
+  {x | (∀ a b, 0 ≤ x a b) ∧ (∀ a, (∑ b : Fin m, x a b) = 1) ∧
+    (∀ b, (∑ a : Fin (n + 1), x a b) = (β b : ℝ) + 1 / (m : ℝ))}
+
+private def transCost {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
+    (x : Fin (n + 1) → Fin m → ℝ) : ℝ :=
+  ∑ a : Fin (n + 1), ∑ b : Fin m, W a b * x a b
+
+private lemma transPoly_nonempty {n m : ℕ} (hm : 0 < m) (β : Fin m → ℕ)
+    (hsum : (∑ b : Fin m, β b) = n) : (TransPoly (n := n) β).Nonempty := by
+  let x₀ : Fin (n + 1) → Fin m → ℝ :=
+    fun _ b => ((β b : ℝ) + 1 / (m : ℝ)) / ((n : ℝ) + 1)
+  refine ⟨x₀, ?_, ?_, ?_⟩
+  · intro a b
+    have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+    positivity
+  · intro a
+    simp only [x₀, ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hsumR : (∑ b : Fin m, (β b : ℝ)) = (n : ℝ) := by exact_mod_cast hsum
+    have hmne : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+    have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
+    rw [hsumR]
+    field_simp
+  · intro b
+    simp only [x₀, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
+    have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; rfl
+    rw [hcast, mul_div_cancel₀ _ hn1]
+
+private lemma transPoly_compact {n m : ℕ} (β : Fin m → ℕ) :
+    IsCompact (TransPoly (n := n) β) := by
+  let box : Set (Fin (n + 1) → Fin m → ℝ) :=
+    Set.pi Set.univ fun _ => Set.pi Set.univ fun _ => Set.Icc (0 : ℝ) 1
+  have hbox : IsCompact box :=
+    isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
+  have hsub : TransPoly (n := n) β ⊆ box := by
+    intro x hx a _ b _
+    refine ⟨hx.1 a b, ?_⟩
+    have hle : x a b ≤ ∑ b' : Fin m, x a b' :=
+      Finset.single_le_sum (fun b' _ => hx.1 a b') (Finset.mem_univ b)
+    linarith [hx.2.1 a]
+  have hclosed : IsClosed (TransPoly (n := n) β) := by
+    have h1 : IsClosed {x : Fin (n + 1) → Fin m → ℝ | ∀ a b, 0 ≤ x a b} := by
+      have : {x : Fin (n + 1) → Fin m → ℝ | ∀ a b, 0 ≤ x a b} =
+          ⋂ a, ⋂ b, {x | 0 ≤ x a b} := by ext x; simp
+      rw [this]
+      exact isClosed_iInter fun a => isClosed_iInter fun b =>
+        isClosed_le continuous_const ((continuous_apply b).comp (continuous_apply a))
+    have h2 : IsClosed {x : Fin (n + 1) → Fin m → ℝ | ∀ a, (∑ b : Fin m, x a b) = 1} := by
+      have : {x : Fin (n + 1) → Fin m → ℝ | ∀ a, (∑ b : Fin m, x a b) = 1} =
+          ⋂ a, {x | (∑ b : Fin m, x a b) = 1} := by ext x; simp
+      rw [this]
+      exact isClosed_iInter fun a =>
+        isClosed_eq (continuous_finset_sum _ fun b _ => (continuous_apply b).comp (continuous_apply a))
+          continuous_const
+    have h3 : IsClosed {x : Fin (n + 1) → Fin m → ℝ |
+        ∀ b, (∑ a : Fin (n + 1), x a b) = (β b : ℝ) + 1 / (m : ℝ)} := by
+      have : {x : Fin (n + 1) → Fin m → ℝ |
+          ∀ b, (∑ a : Fin (n + 1), x a b) = (β b : ℝ) + 1 / (m : ℝ)} =
+          ⋂ b, {x | (∑ a : Fin (n + 1), x a b) = (β b : ℝ) + 1 / (m : ℝ)} := by ext x; simp
+      rw [this]
+      exact isClosed_iInter fun b =>
+        isClosed_eq (continuous_finset_sum _ fun a _ => (continuous_apply b).comp (continuous_apply a))
+          continuous_const
+    exact h1.inter (h2.inter h3)
+  exact hbox.of_isClosed_subset hclosed hsub
+
+private lemma transCost_continuous {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ) :
+    Continuous (transCost W) := by
+  unfold transCost
+  exact continuous_finset_sum _ fun a _ =>
+    continuous_finset_sum _ fun b _ =>
+      continuous_const.mul ((continuous_apply b).comp (continuous_apply a))
+
+private lemma cycle_ineq {n m : ℕ} {W : Matrix (Fin (n + 1)) (Fin m) ℝ} {β : Fin m → ℕ}
+    {x : Fin (n + 1) → Fin m → ℝ}
+    (hxP : x ∈ TransPoly (n := n) β) (hmin : IsMinOn (transCost W) (TransPoly (n := n) β) x)
+    (hgen : GenericWeights W)
+    {k : ℕ} (hk : 2 ≤ k) (a : Fin k ↪ Fin (n + 1)) (b : Fin k ↪ Fin m)
+    (hpos : ∀ i : Fin k, 0 < x (a (cyclicSuccessor i)) (b i)) :
+    (∑ i : Fin k, W (a (cyclicSuccessor i)) (b i)) < ∑ i : Fin k, W (a i) (b i) := by
   classical
-  intro v c hc
-  have hcyc_inl : ∃ (a₀ : Fin (n + 1)) (c' : (tightGraph W f₀).Walk (Sum.inl a₀) (Sum.inl a₀)),
-      c'.IsCycle := by
-    cases v with
-    | inl a₀ => exact ⟨a₀, c, hc⟩
-    | inr b₀ =>
-      cases c with
-      | nil => exact absurd rfl hc.isCircuit.ne_nil
-      | @cons _ y _ hadj rest =>
-        cases y with
-        | inr b₁ => exact absurd hadj (not_tightGraph_adj_inr_inr W f₀ b₀ b₁)
-        | inl a₀ =>
-          have hmem : Sum.inl a₀ ∈ (SimpleGraph.Walk.cons hadj rest).support := by simp
-          exact ⟨a₀, (SimpleGraph.Walk.cons hadj rest).rotate (Sum.inl a₀) hmem,
-            hc.rotate hmem⟩
-  obtain ⟨a₀, c', hc'⟩ := hcyc_inl
-  have heven_len : Even c'.length := by
-    by_contra hnot
-    have hodd : Odd c'.length := Nat.not_even_iff_odd.mp hnot
-    obtain ⟨b, hb⟩ := (tightGraph_walk_parity W f₀ c' c'.length le_rfl).2 hodd
-    rw [SimpleGraph.Walk.getVert_length] at hb
-    exact Sum.inl_ne_inr hb
-  obtain ⟨k, hk_len⟩ := heven_len
-  have hlen_eq : c'.length = 2 * k := by omega
-  have hk2 : 2 ≤ k := by
-    by_contra hlt
-    have hk_le : k ≤ 1 := by omega
-    interval_cases k
-    · have h0 : c'.length = 0 := by omega
-      cases c' with
-      | nil => exact hc'.isCircuit.ne_nil rfl
-      | cons _ _ => simp at h0
-    · have h2 : c'.length = 2 := by omega
-      cases c' with
-      | nil => simp at h2
-      | cons h₁ p₁ =>
-        cases p₁ with
-        | nil => simp at h2
-        | cons h₂ p₂ =>
-          cases p₂ with
-          | nil =>
-            have hnd := hc'.edges_nodup
-            simp only [SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_nil,
-              List.nodup_cons, List.mem_singleton] at hnd
-            exact hnd.1 Sym2.eq_swap
-          | cons _ _ => simp at h2
-  have ha_ex : ∀ i : Fin k, ∃ a : Fin (n + 1), c'.getVert (2 * i.val) = Sum.inl a := by
-    intro i
-    exact (tightGraph_walk_parity W f₀ c' (2 * i.val) (by omega)).1 (even_two_mul i.val)
-  have hb_ex : ∀ i : Fin k, ∃ b : Fin m, c'.getVert (2 * i.val + 1) = Sum.inr b := by
-    intro i
-    exact (tightGraph_walk_parity W f₀ c' (2 * i.val + 1) (by omega)).2 ⟨i.val, rfl⟩
-  choose a ha using ha_ex
-  choose b hb using hb_ex
-  have ha_succ : ∀ i : Fin k, c'.getVert (2 * i.val + 2) = Sum.inl (a (cyclicSuccessor i)) := by
-    intro i
-    by_cases hlt : i.val + 1 < k
-    · have hcs : (cyclicSuccessor i).val = i.val + 1 := Nat.mod_eq_of_lt hlt
-      have h2 : 2 * i.val + 2 = 2 * (cyclicSuccessor i).val := by omega
-      rw [h2, ha]
-    · have heq : i.val + 1 = k := by omega
-      have hcs : (cyclicSuccessor i).val = 0 := by
-        simp [cyclicSuccessor, heq]
-      have h2 : 2 * i.val + 2 = c'.length := by omega
-      rw [h2, SimpleGraph.Walk.getVert_length]
-      have h0 := ha (cyclicSuccessor i)
-      rw [hcs] at h0
-      simpa using h0
-  have htail_len : c'.support.tail.length = 2 * k := by
-    rw [List.length_tail, SimpleGraph.Walk.length_support, hlen_eq]
-    omega
-  have htail_get : ∀ t (ht : t < 2 * k),
-      c'.support.tail[t]'(by omega) = c'.getVert (t + 1) := by
-    intro t ht
-    rw [List.getElem_tail]
-    exact (SimpleGraph.Walk.getVert_eq_support_getElem c' (by omega)).symm
-  have hb_inj : Function.Injective b := by
-    intro i j hij
-    have hi : 2 * i.val < c'.support.tail.length := by omega
-    have hj : 2 * j.val < c'.support.tail.length := by omega
-    have heq : c'.support.tail[2 * i.val]'hi = c'.support.tail[2 * j.val]'hj := by
-      rw [htail_get (2 * i.val) (by omega), htail_get (2 * j.val) (by omega), hb i, hb j, hij]
-    have hidx := (List.Nodup.getElem_inj_iff hc'.support_nodup).mp heq
-    exact Fin.ext (by omega)
-  have ha_comp_inj : Function.Injective (a ∘ cyclicSuccessor) := by
-    intro i j hij
-    have hi : 2 * i.val + 1 < c'.support.tail.length := by omega
-    have hj : 2 * j.val + 1 < c'.support.tail.length := by omega
-    have heq : c'.support.tail[2 * i.val + 1]'hi = c'.support.tail[2 * j.val + 1]'hj := by
-      rw [htail_get (2 * i.val + 1) (by omega), htail_get (2 * j.val + 1) (by omega)]
-      simpa [ha_succ] using hij
-    have hidx := (List.Nodup.getElem_inj_iff hc'.support_nodup).mp heq
-    exact Fin.ext (by omega)
-  have ha_inj : Function.Injective a := by
-    intro i j hij
-    obtain ⟨i', rfl⟩ := cyclicSuccessor_bijective.2 i
-    obtain ⟨j', rfl⟩ := cyclicSuccessor_bijective.2 j
-    exact congrArg cyclicSuccessor (ha_comp_inj hij)
-  have htight1 : ∀ i : Fin k, uPot W f₀ (a i) + vPot W f₀ (b i) = W (a i) (b i) := by
-    intro i
-    have hadj := c'.adj_getVert_succ (i := 2 * i.val) (by omega)
-    rw [ha i, hb i, tightGraph_adj_inl_inr] at hadj
-    exact hadj
-  have htight2 : ∀ i : Fin k,
-      uPot W f₀ (a (cyclicSuccessor i)) + vPot W f₀ (b i) = W (a (cyclicSuccessor i)) (b i) := by
-    intro i
-    have hadj := c'.adj_getVert_succ (i := 2 * i.val + 1) (by omega)
-    rw [hb i, ha_succ i, tightGraph_adj_inr_inl] at hadj
-    exact hadj
-  have hsum_eq : (∑ i : Fin k, W (a i) (b i)) =
-      ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i) := by
-    have h1 : (∑ i : Fin k, W (a i) (b i)) =
-        (∑ i : Fin k, uPot W f₀ (a i)) + ∑ i : Fin k, vPot W f₀ (b i) := by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun i _ => (htight1 i).symm
-    have h2 : (∑ i : Fin k, W (a (cyclicSuccessor i)) (b i)) =
-        (∑ i : Fin k, uPot W f₀ (a (cyclicSuccessor i))) + ∑ i : Fin k, vPot W f₀ (b i) := by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun i _ => (htight2 i).symm
-    have hperm : (∑ i : Fin k, uPot W f₀ (a (cyclicSuccessor i))) =
-        ∑ i : Fin k, uPot W f₀ (a i) :=
-      Equiv.sum_comp (Equiv.ofBijective cyclicSuccessor cyclicSuccessor_bijective)
-        (fun i => uPot W f₀ (a i))
-    rw [h1, h2, hperm]
-  exact hW k hk2 ⟨a, ha_inj⟩ ⟨b, hb_inj⟩ hsum_eq
-
-def walkEnd (x : Fin (n + 1)) : List (LeftAfter r₀) → Fin (n + 1)
-  | [] => x
-  | y :: ys => walkEnd y.val ys
-
-lemma walkEnd_append_singleton (x : Fin (n + 1)) (L : List (LeftAfter r₀)) (y : LeftAfter r₀) :
-    walkEnd x (L ++ [y]) = y.val := by
-  induction L generalizing x with
-  | nil => rfl
-  | cons z zs ih => exact ih z.val
-
-lemma distPot_walkEnd_le {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀)
-    (x : Fin (n + 1)) (M : List (LeftAfter r₀)) :
-    distPot W f₀ (walkEnd x M) ≤ distPot W f₀ x + walkWeightFrom W f₀ x M := by
-  induction M generalizing x with
-  | nil => simp [walkEnd, walkWeightFrom]
-  | cons q M' ih =>
-    simp only [walkEnd, walkWeightFrom]
-    have h1 := distPot_triangle W f₀ hf₀ x q
-    have h2 := ih q.val
-    linarith
-
-lemma tight_walk_props {β : Fin m → ℕ} (hf₀ : IsOptimal W β f₀)
-    (x : Fin (n + 1)) (M : List (LeftAfter r₀))
-    (heq : distPot W f₀ (walkEnd x M) = distPot W f₀ x + walkWeightFrom W f₀ x M) :
-    (tightGraph W f₀).Reachable (Sum.inl x) (Sum.inl (walkEnd x M)) ∧
-    ∀ P : Fin (n + 1) → Prop, ¬ P x → P (walkEnd x M) →
-      ∃ (p : Fin (n + 1)) (q : LeftAfter r₀), ¬ P p ∧ P q.val ∧ tightRel W f₀ p (f₀ q) := by
-  induction M generalizing x with
-  | nil =>
-    simp only [walkEnd]
-    exact ⟨SimpleGraph.Reachable.refl _, fun _ hnx hx => absurd hx hnx⟩
-  | cons q M' ih =>
-    simp only [walkEnd, walkWeightFrom] at heq ⊢
-    have htri := distPot_triangle W f₀ hf₀ x q
-    have hrest_le := distPot_walkEnd_le W f₀ hf₀ q.val M'
-    have hstep : distPot W f₀ q.val = distPot W f₀ x + stepCost W f₀ x q := by linarith
-    have hrest : distPot W f₀ (walkEnd q.val M') =
-        distPot W f₀ q.val + walkWeightFrom W f₀ q.val M' := by linarith
-    have htight_xq : tightRel W f₀ x (f₀ q) := tightRel_of_step_eq W f₀ hf₀ x q hstep
-    have htight_qq : tightRel W f₀ q.val (f₀ q) := tightRel_of_f₀ W f₀ hf₀ q
-    obtain ⟨hreach', hpred'⟩ := ih q.val hrest
-    constructor
-    · have h1 : (tightGraph W f₀).Adj (Sum.inl x) (Sum.inr (f₀ q)) :=
-        (tightGraph_adj_inl_inr W f₀ x (f₀ q)).mpr htight_xq
-      have h2 : (tightGraph W f₀).Adj (Sum.inr (f₀ q)) (Sum.inl q.val) :=
-        (tightGraph_adj_inr_inl W f₀ (f₀ q) q.val).mpr htight_qq
-      exact (h1.reachable.trans h2.reachable).trans hreach'
-    · intro P hnx hPend
-      by_cases hPq : P q.val
-      · exact ⟨x, q, hnx, hPq, htight_xq⟩
-      · exact hpred' P hPq hPend
-
-lemma tightGraph_connected {β : Fin m → ℕ} (hβ : ∀ b : Fin m, 0 < β b)
-    (hf₀ : IsOptimal W β f₀) :
-    (tightGraph W f₀).Connected := by
-  have hreach_inl : ∀ a : Fin (n + 1), (tightGraph W f₀).Reachable (Sum.inl r₀) (Sum.inl a) := by
-    intro a
-    by_cases har : a = r₀
-    · subst har; exact SimpleGraph.Reachable.refl _
-    · obtain ⟨L, hL⟩ := exists_walk_eq_dp W f₀ n ⟨a, har⟩
-      have heq : distPot W f₀ (walkEnd r₀ (L ++ [⟨a, har⟩])) =
-          distPot W f₀ r₀ + walkWeightFrom W f₀ r₀ (L ++ [⟨a, har⟩]) := by
-        rw [walkEnd_append_singleton, distPot_root, zero_add]
-        exact hL
-      have hr := (tight_walk_props W f₀ hf₀ r₀ (L ++ [⟨a, har⟩]) heq).1
-      rwa [walkEnd_append_singleton] at hr
-  have hreach_all : ∀ v : Fin (n + 1) ⊕ Fin m, (tightGraph W f₀).Reachable (Sum.inl r₀) v := by
-    intro v
-    cases v with
-    | inl a => exact hreach_inl a
-    | inr b =>
-      have hne : ({a : LeftAfter r₀ | f₀ a = b} : Set (LeftAfter r₀)).Nonempty := by
-        have hpos : 0 < ({a : LeftAfter r₀ | f₀ a = b} : Set (LeftAfter r₀)).ncard := by
-          rw [hf₀.1 b]
-          exact hβ b
-        exact Set.nonempty_of_ncard_ne_zero (Nat.ne_of_gt hpos)
-      obtain ⟨y, hy⟩ := hne
-      have hadj : (tightGraph W f₀).Adj (Sum.inl y.val) (Sum.inr b) := by
-        rw [tightGraph_adj_inl_inr, ← hy]
-        exact tightRel_of_f₀ W f₀ hf₀ y
-      exact (hreach_inl y.val).trans hadj.reachable
-  refine ⟨fun u v => (hreach_all u).symm.trans (hreach_all v)⟩
-
-lemma tightGraph_isTree {β : Fin m → ℕ} (hβ : ∀ b : Fin m, 0 < β b)
-    (hW : GenericWeights W) (hf₀ : IsOptimal W β f₀) :
-    (tightGraph W f₀).IsTree :=
-  ⟨tightGraph_connected W f₀ hβ hf₀, tightGraph_isAcyclic W f₀ hW⟩
-
-lemma degree_inr_ge {β : Fin m → ℕ} (hβ : ∀ b : Fin m, 0 < β b)
-    (hf₀ : IsOptimal W β f₀) (b : Fin m) :
-    β b + 1 ≤ ((tightGraph W f₀).neighborSet (Sum.inr b)).ncard := by
-  classical
-  let P : Fin (n + 1) → Prop := fun a => ∃ h : a ≠ r₀, f₀ ⟨a, h⟩ = b
-  have hne : ({a : LeftAfter r₀ | f₀ a = b} : Set (LeftAfter r₀)).Nonempty := by
-    have hpos : 0 < ({a : LeftAfter r₀ | f₀ a = b} : Set (LeftAfter r₀)).ncard := by
-      rw [hf₀.1 b]
-      exact hβ b
-    exact Set.nonempty_of_ncard_ne_zero (Nat.ne_of_gt hpos)
-  obtain ⟨y, hy⟩ := hne
-  obtain ⟨L, hL⟩ := exists_walk_eq_dp W f₀ n y
-  have heq : distPot W f₀ (walkEnd r₀ (L ++ [y])) =
-      distPot W f₀ r₀ + walkWeightFrom W f₀ r₀ (L ++ [y]) := by
-    rw [walkEnd_append_singleton, distPot_root, zero_add]
-    exact hL
-  have hnPr₀ : ¬ P r₀ := fun ⟨h, _⟩ => h rfl
-  have hPy : P (walkEnd r₀ (L ++ [y])) := by
-    rw [walkEnd_append_singleton]
-    exact ⟨y.property, hy⟩
-  obtain ⟨p, q, hnPp, hPq, htight_pq⟩ :=
-    (tight_walk_props W f₀ hf₀ r₀ (L ++ [y]) heq).2 P hnPr₀ hPy
-  have hfq : f₀ q = b := by
-    obtain ⟨hq, hfq⟩ := hPq
-    exact hfq
-  rw [hfq] at htight_pq
-  let S : Finset (Fin (n + 1) ⊕ Fin m) :=
-    (Finset.univ.filter (fun a : LeftAfter r₀ => f₀ a = b)).image (fun a => Sum.inl a.val)
-  have hScard : S.card = β b := by
-    rw [Finset.card_image_of_injective _ (fun a₁ a₂ h => Subtype.ext (Sum.inl.inj h))]
-    exact (hasCapacities_iff_card_filter β f₀).mp hf₀.1 b
-  have hp_not_mem : Sum.inl p ∉ S := by
-    intro hmem
-    simp only [S, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    obtain ⟨a, hab, hpa⟩ := hmem
-    have hpa' : a.val = p := Sum.inl.inj hpa
-    have ha_eq : (⟨p, hpa' ▸ a.property⟩ : LeftAfter r₀) = a := Subtype.ext hpa'.symm
-    exact hnPp ⟨hpa' ▸ a.property, by rw [ha_eq]; exact hab⟩
-  have hsub : insert (Sum.inl p) S ⊆ (tightGraph W f₀).neighborFinset (Sum.inr b) := by
-    intro v hv
-    rw [SimpleGraph.mem_neighborFinset]
-    rcases Finset.mem_insert.mp hv with rfl | hvS
-    · exact (tightGraph_adj_inr_inl W f₀ b p).mpr htight_pq
-    · simp only [S, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and] at hvS
-      obtain ⟨a, hab, rfl⟩ := hvS
-      rw [tightGraph_adj_inr_inl, ← hab]
-      exact tightRel_of_f₀ W f₀ hf₀ a
-  have hle := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem hp_not_mem, hScard] at hle
-  rw [Set.ncard_eq_toFinset_card']
-  simpa [SimpleGraph.neighborFinset] using hle
-
-lemma card_edgeFinset_eq_sum_degree_inr [DecidableRel (tightGraph W f₀).Adj] :
-    (tightGraph W f₀).edgeFinset.card =
-      ∑ b : Fin m, ((tightGraph W f₀).neighborFinset (Sum.inr b)).card := by
-  classical
-  rw [← Finset.card_sigma]
-  symm
-  refine Finset.card_bij
-    (fun (p : Σ _ : Fin m, Fin (n + 1) ⊕ Fin m) _ => s(p.2, Sum.inr p.1)) ?_ ?_ ?_
-  · intro p hp
-    simp only [Finset.mem_sigma, Finset.mem_univ, SimpleGraph.mem_neighborFinset, true_and] at hp
-    rw [SimpleGraph.mem_edgeFinset]
-    exact hp.symm
-  · intro p₁ hp₁ p₂ hp₂ heq
-    simp only [Finset.mem_sigma, Finset.mem_univ, SimpleGraph.mem_neighborFinset, true_and]
-      at hp₁ hp₂
-    cases hv1 : p₁.2 with
-    | inr b₁' =>
-      rw [hv1] at hp₁
-      exact absurd hp₁ (not_tightGraph_adj_inr_inr W f₀ p₁.1 b₁')
-    | inl a₁ =>
-      cases hv2 : p₂.2 with
-      | inr b₂' =>
-        rw [hv2] at hp₂
-        exact absurd hp₂ (not_tightGraph_adj_inr_inr W f₀ p₂.1 b₂')
-      | inl a₂ =>
-        rw [hv1, hv2] at heq
-        rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨h1, _⟩
-        · have hb' : p₁.1 = p₂.1 := Sum.inr.inj hb
-          cases p₁; cases p₂
-          simp only at hb' hv1 hv2 ha
-          subst hb'
-          congr
-          rw [hv1, hv2, ha]
-        · exact absurd h1 Sum.inl_ne_inr
-  · intro e he
-    rw [SimpleGraph.mem_edgeFinset] at he
-    induction e using Sym2.ind with
-    | _ x y =>
-      have hadj : (tightGraph W f₀).Adj x y := he
-      cases x with
-      | inl a =>
-        cases y with
-        | inl a' => exact absurd hadj (not_tightGraph_adj_inl_inl W f₀ a a')
-        | inr b =>
-          refine ⟨⟨b, Sum.inl a⟩, ?_, rfl⟩
-          simp [SimpleGraph.mem_neighborFinset, hadj.symm]
-      | inr b =>
-        cases y with
-        | inr b' => exact absurd hadj (not_tightGraph_adj_inr_inr W f₀ b b')
-        | inl a =>
-          refine ⟨⟨b, Sum.inl a⟩, ?_, Sym2.eq_swap⟩
-          simp [SimpleGraph.mem_neighborFinset, hadj]
-
-lemma degree_inr_eq {β : Fin m → ℕ} (hβ : ∀ b : Fin m, 0 < β b)
-    (hsum : ∑ b : Fin m, β b = n) (hW : GenericWeights W) (hf₀ : IsOptimal W β f₀) :
-    ∀ b : Fin m, ((tightGraph W f₀).neighborSet (Sum.inr b)).ncard = β b + 1 := by
-  classical
-  have htree := tightGraph_isTree W f₀ hβ hW hf₀
-  have hedge := htree.card_edgeFinset
-  have hVcard : Fintype.card (Fin (n + 1) ⊕ Fin m) = n + 1 + m := by
-    simp [Fintype.card_sum]
-  have hedge_card : (tightGraph W f₀).edgeFinset.card = n + m := by omega
-  have hsum_deg : ∑ b : Fin m, ((tightGraph W f₀).neighborFinset (Sum.inr b)).card =
-      ∑ b : Fin m, (β b + 1) := by
-    rw [← card_edgeFinset_eq_sum_degree_inr W f₀, hedge_card, Finset.sum_add_distrib, hsum]
-    simp
-  have hle : ∀ b ∈ (Finset.univ : Finset (Fin m)),
-      β b + 1 ≤ ((tightGraph W f₀).neighborFinset (Sum.inr b)).card := by
-    intro b _
-    have h := degree_inr_ge W f₀ hβ hf₀ b
-    rw [Set.ncard_eq_toFinset_card'] at h
-    simpa [SimpleGraph.neighborFinset] using h
-  have heq := (Finset.sum_eq_sum_iff_of_le hle).mp hsum_deg.symm
-  intro b
-  rw [Set.ncard_eq_toFinset_card']
-  have hb := heq b (Finset.mem_univ b)
-  simpa [SimpleGraph.neighborFinset] using hb.symm
-
-end TightGraphTree
-
-section TreeOrientationAndUnion
-
-variable {n m : ℕ} (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
-variable {r₀ : Fin (n + 1)} (f₀ : LeftAfter r₀ → Fin m)
-
-def IsParent (r : Fin (n + 1)) (x y : Fin (n + 1) ⊕ Fin m) : Prop :=
-  (tightGraph W f₀).Adj x y ∧
-    ∃ p : (tightGraph W f₀).Walk y (Sum.inl r), p.IsPath ∧ x ∉ p.support
-
-lemma existsUnique_isParent (htree : (tightGraph W f₀).IsTree)
-    (r : Fin (n + 1)) {x : Fin (n + 1) ⊕ Fin m} (hx : x ≠ Sum.inl r) :
-    ∃! y, IsParent W f₀ r x y := by
-  obtain ⟨p, hp, huniq⟩ := htree.existsUnique_path x (Sum.inl r)
-  cases p with
-  | nil => exact absurd rfl hx
-  | @cons _ y _ hadj rest =>
-    have hrest : rest.IsPath := hp.of_cons
-    have hxnot : x ∉ rest.support := by
-      have hnd := hp.support_nodup
-      simp only [SimpleGraph.Walk.support_cons, List.nodup_cons] at hnd
-      exact hnd.1
-    refine ⟨y, ⟨hadj, rest, hrest, hxnot⟩, ?_⟩
-    intro y' ⟨hadj', rest', hrest', hxnot'⟩
-    have hp' : (SimpleGraph.Walk.cons hadj' rest').IsPath := hrest'.cons hxnot'
-    have h1 := huniq (SimpleGraph.Walk.cons hadj' rest') hp'
-    cases h1
-    rfl
-
-lemma not_isParent_root (htree : (tightGraph W f₀).IsTree)
-    (r : Fin (n + 1)) (y : Fin (n + 1) ⊕ Fin m) :
-    ¬ IsParent W f₀ r (Sum.inl r) y := by
-  intro ⟨hadj, rest, hrest, hnot⟩
-  obtain ⟨_, _, huniq⟩ := htree.existsUnique_path (Sum.inl r) (Sum.inl r)
-  have h1 := huniq (SimpleGraph.Walk.cons hadj rest) (hrest.cons hnot)
-  have h2 := huniq SimpleGraph.Walk.nil SimpleGraph.Walk.IsPath.nil
-  have heq := h1.trans h2.symm
-  cases heq
-
-lemma isParent_asymm (htree : (tightGraph W f₀).IsTree)
-    (r : Fin (n + 1)) {x y : Fin (n + 1) ⊕ Fin m}
-    (hxy : IsParent W f₀ r x y) : ¬ IsParent W f₀ r y x := by
-  intro hyx
-  obtain ⟨_, p, hp, hxnot⟩ := hxy
-  obtain ⟨hadj', q, hq, hynot⟩ := hyx
-  obtain ⟨_, _, huniq⟩ := htree.existsUnique_path y (Sum.inl r)
-  have h1 := huniq p hp
-  have h2 := huniq (SimpleGraph.Walk.cons hadj' q) (hq.cons hynot)
-  have heq : p = SimpleGraph.Walk.cons hadj' q := h1.trans h2.symm
-  have hxmem : x ∈ (SimpleGraph.Walk.cons hadj' q).support := by
-    simp
-  rw [← heq] at hxmem
-  exact hxnot hxmem
-
-lemma isParent_or_symm (htree : (tightGraph W f₀).IsTree)
-    (r : Fin (n + 1)) {x y : Fin (n + 1) ⊕ Fin m}
-    (hadj : (tightGraph W f₀).Adj x y) :
-    IsParent W f₀ r x y ∨ IsParent W f₀ r y x := by
-  classical
-  obtain ⟨p, hp, _⟩ := htree.existsUnique_path y (Sum.inl r)
-  by_cases hx : x ∈ p.support
-  · right
-    refine ⟨hadj.symm, p.dropUntil x hx, hp.dropUntil hx, ?_⟩
-    cases p with
-    | nil =>
-      simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hx
-      exact absurd hx hadj.ne
-    | @cons _ z _ hadj' rest =>
-      have hne : x ≠ y := hadj.ne
-      have hx' : x ∈ rest.support := by
-        simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hx
-        exact hx.resolve_left hne
-      have hnd := hp.support_nodup
-      simp only [SimpleGraph.Walk.support_cons, List.nodup_cons] at hnd
-      have hdrop : (SimpleGraph.Walk.cons hadj' rest).dropUntil x hx = rest.dropUntil x hx' := by
-        simp [SimpleGraph.Walk.dropUntil, hne.symm]
-      rw [hdrop]
-      intro hmem
-      exact hnd.1 (SimpleGraph.Walk.support_dropUntil_subset_support rest hx' hmem)
-  · left
-    exact ⟨hadj, p, hp, hx⟩
-
-lemma exists_treeAssign (htree : (tightGraph W f₀).IsTree) (r : Fin (n + 1)) :
-    ∃ f : LeftAfter r → Fin m, ∀ a : LeftAfter r, IsParent W f₀ r (Sum.inl a.val) (Sum.inr (f a)) := by
-  have h1 : ∀ a : LeftAfter r, ∃ b : Fin m, IsParent W f₀ r (Sum.inl a.val) (Sum.inr b) := by
-    intro a
-    have hne : (Sum.inl a.val : Fin (n + 1) ⊕ Fin m) ≠ Sum.inl r :=
-      fun h => a.property (Sum.inl.inj h)
-    obtain ⟨y, hy, _⟩ := existsUnique_isParent W f₀ htree r hne
-    cases y with
-    | inl a' => exact absurd hy.1 (not_tightGraph_adj_inl_inl W f₀ a.val a')
-    | inr b => exact ⟨b, hy⟩
-  exact Classical.axiomOfChoice h1
-
-lemma hasCapacities_of_isParent (htree : (tightGraph W f₀).IsTree)
-    {β : Fin m → ℕ}
-    (hdeg : ∀ b : Fin m, ((tightGraph W f₀).neighborSet (Sum.inr b)).ncard = β b + 1)
-    (r : Fin (n + 1)) (f : LeftAfter r → Fin m)
-    (hf : ∀ a : LeftAfter r, IsParent W f₀ r (Sum.inl a.val) (Sum.inr (f a))) :
-    HasCapacities β f := by
-  classical
-  intro b
-  obtain ⟨z, hz, hz_uniq⟩ := existsUnique_isParent W f₀ htree r (Sum.inr_ne_inl (a := r) (b := b))
-  have hz_mem : z ∈ (tightGraph W f₀).neighborSet (Sum.inr b) := hz.1
-  have hcard_diff : ((tightGraph W f₀).neighborSet (Sum.inr b) \ {z}).ncard = β b := by
-    rw [Set.ncard_sdiff_singleton_of_mem hz_mem, hdeg b]
-    omega
-  rw [← hcard_diff]
-  rw [Set.ncard_eq_toFinset_card', Set.ncard_eq_toFinset_card']
-  refine Finset.card_bij (fun a _ => Sum.inl a.val) ?_ ?_ ?_
-  · intro a ha
-    have hab : f a = b := by simpa using ha
-    have hpar : IsParent W f₀ r (Sum.inl a.val) (Sum.inr b) := hab ▸ hf a
-    simp only [Set.mem_toFinset, Set.mem_sdiff, SimpleGraph.mem_neighborSet, Set.mem_singleton_iff]
-    refine ⟨hpar.1.symm, ?_⟩
-    intro heq
-    subst heq
-    exact isParent_asymm W f₀ htree r hpar hz
-  · intro a₁ _ a₂ _ h
-    exact Subtype.ext (Sum.inl.inj h)
-  · intro v hv
-    simp only [Set.mem_toFinset, Set.mem_sdiff, SimpleGraph.mem_neighborSet, Set.mem_singleton_iff]
-      at hv
-    obtain ⟨hadj, hvz⟩ := hv
-    cases v with
-    | inr b' => exact absurd hadj (not_tightGraph_adj_inr_inr W f₀ b b')
-    | inl a =>
-      have har : a ≠ r := by
-        intro heq
-        subst a
-        have hpar_r : IsParent W f₀ r (Sum.inr b) (Sum.inl r) :=
-          ⟨hadj, SimpleGraph.Walk.nil, SimpleGraph.Walk.IsPath.nil, by simp⟩
-        exact hvz (hz_uniq (Sum.inl r) hpar_r)
-      have hnot_par : ¬ IsParent W f₀ r (Sum.inr b) (Sum.inl a) :=
-        fun h => hvz (hz_uniq (Sum.inl a) h)
-      have hpar_ab : IsParent W f₀ r (Sum.inl a) (Sum.inr b) :=
-        (isParent_or_symm W f₀ htree r hadj.symm).resolve_right hnot_par
-      have hfa : f ⟨a, har⟩ = b := by
-        have hne : (Sum.inl a : Fin (n + 1) ⊕ Fin m) ≠ Sum.inl r :=
-          fun h => har (Sum.inl.inj h)
-        obtain ⟨_, _, huniq⟩ := existsUnique_isParent W f₀ htree r hne
-        have heq := (huniq (Sum.inr (f ⟨a, har⟩)) (hf ⟨a, har⟩)).trans
-          (huniq (Sum.inr b) hpar_ab).symm
-        exact Sum.inr.inj heq
-      exact ⟨⟨a, har⟩, by simpa using hfa, rfl⟩
-
-noncomputable def dualConst (β : Fin m → ℕ) : ℝ :=
-  (∑ a : Fin (n + 1), uPot W f₀ a) + ∑ b : Fin m, (β b : ℝ) * vPot W f₀ b
-
-lemma sum_uPot_add_vPot {β : Fin m → ℕ} {r : Fin (n + 1)}
-    (g : LeftAfter r → Fin m) (hg : HasCapacities β g) :
-    (∑ a : LeftAfter r, (uPot W f₀ a.val + vPot W f₀ (g a))) =
-      dualConst W f₀ β - uPot W f₀ r := by
-  classical
-  rw [Finset.sum_add_distrib]
-  have hu : (∑ a : LeftAfter r, uPot W f₀ a.val) + uPot W f₀ r =
-      ∑ a : Fin (n + 1), uPot W f₀ a := by
-    have h1 : (∑ a : LeftAfter r, uPot W f₀ a.val) =
-        ∑ a ∈ Finset.univ.filter (fun a : Fin (n + 1) => a ≠ r), uPot W f₀ a := by
-      refine Finset.sum_bij (fun a _ => a.val) ?_ ?_ ?_ ?_
-      · intro a _; simp [a.property]
-      · intro a₁ _ a₂ _ h; exact Subtype.ext h
-      · intro a ha; exact ⟨⟨a, (Finset.mem_filter.mp ha).2⟩, Finset.mem_univ _, rfl⟩
-      · intro a _; rfl
+  have hk0 : 0 < k := by omega
+  haveI : Nonempty (Fin k) := ⟨⟨0, hk0⟩⟩
+  have hsucc_inj : Function.Injective (cyclicSuccessor (k := k)) := by
+    intro i j heq
+    have hval := congr_arg Fin.val heq
+    simp only [cyclicSuccessor] at hval
+    by_cases hi : i.val + 1 < k <;> by_cases hj : j.val + 1 < k
+    · rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hval
+      ext; omega
+    · have hj' : j.val + 1 = k := by omega
+      rw [Nat.mod_eq_of_lt hi, hj', Nat.mod_self] at hval
+      omega
+    · have hi' : i.val + 1 = k := by omega
+      rw [hi', Nat.mod_self, Nat.mod_eq_of_lt hj] at hval
+      omega
+    · ext; omega
+  have hsucc_bij : Function.Bijective (cyclicSuccessor (k := k)) :=
+    (Finite.injective_iff_bijective).mp hsucc_inj
+  let vals : Finset ℝ := Finset.univ.image fun i : Fin k => x (a (cyclicSuccessor i)) (b i)
+  have hvals_ne : vals.Nonempty := Finset.univ_nonempty.image _
+  let δ : ℝ := vals.min' hvals_ne
+  have hδ_pos : 0 < δ := by
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (Finset.min'_mem vals hvals_ne)
+    change 0 < vals.min' hvals_ne
+    rw [← hi]
+    exact hpos i
+  have hδ_le : ∀ i : Fin k, δ ≤ x (a (cyclicSuccessor i)) (b i) := fun i =>
+    Finset.min'_le vals _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
+  let Δ : Fin (n + 1) → Fin m → ℝ := fun r c =>
+    (∑ i : Fin k, if r = a i ∧ c = b i then δ else 0) -
+    (∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0)
+  let x' : Fin (n + 1) → Fin m → ℝ := fun r c => x r c + Δ r c
+  have hx'P : x' ∈ TransPoly (n := n) β := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro r c
+      have hplus : 0 ≤ ∑ i : Fin k, if r = a i ∧ c = b i then δ else 0 :=
+        Finset.sum_nonneg fun i _ => by split_ifs <;> linarith
+      by_cases hex : ∃ i : Fin k, r = a (cyclicSuccessor i) ∧ c = b i
+      · rcases hex with ⟨i₀, hr, hc⟩
+        have hminus : (∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) = δ := by
+          rw [Finset.sum_eq_single i₀]
+          · simp [hr, hc]
+          · intro i _ hine
+            have : ¬ (r = a (cyclicSuccessor i) ∧ c = b i) := by
+              rintro ⟨_, hc'⟩
+              exact hine (b.injective (hc'.symm.trans hc))
+            simp [this]
+          · intro h; exact absurd (Finset.mem_univ i₀) h
+        have hle := hδ_le i₀
+        rw [← hr, ← hc] at hle
+        change 0 ≤ x r c + ((∑ i : Fin k, if r = a i ∧ c = b i then δ else 0) -
+          (∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0))
+        linarith
+      · have hminus : (∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) = 0 := by
+          refine Finset.sum_eq_zero fun i _ => ?_
+          have : ¬ (r = a (cyclicSuccessor i) ∧ c = b i) := fun h => hex ⟨i, h⟩
+          simp [this]
+        have hx0 := hxP.1 r c
+        change 0 ≤ x r c + ((∑ i : Fin k, if r = a i ∧ c = b i then δ else 0) -
+          (∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0))
+        linarith
+    · intro r
+      have hΔr : (∑ c : Fin m, Δ r c) = 0 := by
+        simp only [Δ, Finset.sum_sub_distrib]
+        have hS1 : (∑ c : Fin m, ∑ i : Fin k, if r = a i ∧ c = b i then δ else 0) =
+            ∑ i : Fin k, ∑ c : Fin m, if r = a i ∧ c = b i then δ else 0 := Finset.sum_comm
+        have hS2 : (∑ c : Fin m, ∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) =
+            ∑ i : Fin k, ∑ c : Fin m, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0 := Finset.sum_comm
+        rw [hS1, hS2]
+        have h1 : ∀ i : Fin k, (∑ c : Fin m, if r = a i ∧ c = b i then δ else 0) =
+            if r = a i then δ else 0 := by
+          intro i
+          rw [Finset.sum_eq_single (b i)]
+          · simp
+          · intro c _ hc; simp [hc]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        have h2 : ∀ i : Fin k, (∑ c : Fin m, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) =
+            if r = a (cyclicSuccessor i) then δ else 0 := by
+          intro i
+          rw [Finset.sum_eq_single (b i)]
+          · simp
+          · intro c _ hc; simp [hc]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        simp_rw [h1, h2]
+        have heq := Equiv.sum_comp (Equiv.ofBijective _ hsucc_bij) (fun j : Fin k => if r = a j then δ else 0)
+        simp only [Equiv.ofBijective_apply] at heq
+        linarith
+      simp only [x', Finset.sum_add_distrib, hΔr, add_zero, hxP.2.1 r]
+    · intro c
+      have hΔc : (∑ r : Fin (n + 1), Δ r c) = 0 := by
+        simp only [Δ, Finset.sum_sub_distrib]
+        have hS1 : (∑ r : Fin (n + 1), ∑ i : Fin k, if r = a i ∧ c = b i then δ else 0) =
+            ∑ i : Fin k, ∑ r : Fin (n + 1), if r = a i ∧ c = b i then δ else 0 := Finset.sum_comm
+        have hS2 : (∑ r : Fin (n + 1), ∑ i : Fin k, if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) =
+            ∑ i : Fin k, ∑ r : Fin (n + 1), if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0 := Finset.sum_comm
+        rw [hS1, hS2]
+        have h1 : ∀ i : Fin k, (∑ r : Fin (n + 1), if r = a i ∧ c = b i then δ else 0) =
+            if c = b i then δ else 0 := by
+          intro i
+          rw [Finset.sum_eq_single (a i)]
+          · simp
+          · intro r _ hr; simp [hr]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        have h2 : ∀ i : Fin k, (∑ r : Fin (n + 1), if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0) =
+            if c = b i then δ else 0 := by
+          intro i
+          rw [Finset.sum_eq_single (a (cyclicSuccessor i))]
+          · simp
+          · intro r _ hr; simp [hr]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        simp_rw [h1, h2]
+        ring
+      simp only [x', Finset.sum_add_distrib, hΔc, add_zero, hxP.2.2 c]
+  have hcost_le : transCost W x ≤ transCost W x' := hmin hx'P
+  have hdiff : transCost W x' - transCost W x =
+      δ * ((∑ i : Fin k, W (a i) (b i)) - ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i)) := by
+    have h1 : transCost W x' - transCost W x = ∑ r : Fin (n + 1), ∑ c : Fin m, W r c * Δ r c := by
+      simp only [transCost, x', mul_add, Finset.sum_add_distrib]
+      ring
     rw [h1]
-    have h2 : Finset.univ.filter (fun a : Fin (n + 1) => a ≠ r) = Finset.univ.erase r := by
-      ext a; simp [and_comm]
-    rw [h2, Finset.sum_erase_add _ _ (Finset.mem_univ r)]
-  have hv : (∑ a : LeftAfter r, vPot W f₀ (g a)) =
-      ∑ b : Fin m, (β b : ℝ) * vPot W f₀ b := by
-    rw [← Finset.sum_fiberwise_of_maps_to (t := Finset.univ) (g := g) (fun _ _ => Finset.mem_univ _)]
+    have h2 : ∑ r : Fin (n + 1), ∑ c : Fin m, W r c * Δ r c =
+        (∑ r : Fin (n + 1), ∑ c : Fin m, ∑ i : Fin k,
+          W r c * (if r = a i ∧ c = b i then δ else 0)) -
+        (∑ r : Fin (n + 1), ∑ c : Fin m, ∑ i : Fin k,
+          W r c * (if r = a (cyclicSuccessor i) ∧ c = b i then δ else 0)) := by
+      simp only [Δ, mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
+    rw [h2]
+    have hsum_single : ∀ (f : Fin k → Fin (n + 1)),
+        (∑ r : Fin (n + 1), ∑ c : Fin m, ∑ i : Fin k,
+          W r c * (if r = f i ∧ c = b i then δ else 0)) =
+        δ * ∑ i : Fin k, W (f i) (b i) := by
+      intro f
+      calc ∑ r : Fin (n + 1), ∑ c : Fin m, ∑ i : Fin k,
+              W r c * (if r = f i ∧ c = b i then δ else 0)
+          = ∑ r : Fin (n + 1), ∑ i : Fin k, ∑ c : Fin m,
+              W r c * (if r = f i ∧ c = b i then δ else 0) := by
+                refine Finset.sum_congr rfl fun r _ => Finset.sum_comm
+        _ = ∑ i : Fin k, ∑ r : Fin (n + 1), ∑ c : Fin m,
+              W r c * (if r = f i ∧ c = b i then δ else 0) := Finset.sum_comm
+        _ = ∑ i : Fin k, δ * W (f i) (b i) := by
+              refine Finset.sum_congr rfl fun i _ => ?_
+              rw [Finset.sum_eq_single (f i)]
+              · rw [Finset.sum_eq_single (b i)]
+                · simp [mul_comm]
+                · intro c _ hc; simp [hc]
+                · intro h; exact absurd (Finset.mem_univ _) h
+              · intro r _ hr
+                refine Finset.sum_eq_zero fun c _ => ?_
+                simp [hr]
+              · intro h; exact absurd (Finset.mem_univ _) h
+        _ = δ * ∑ i : Fin k, W (f i) (b i) := by rw [Finset.mul_sum]
+    rw [hsum_single a, hsum_single (fun i => a (cyclicSuccessor i))]
+    ring
+  have hle : ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i) ≤ ∑ i : Fin k, W (a i) (b i) := by
+    have hprod : 0 ≤ δ * ((∑ i : Fin k, W (a i) (b i)) - ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i)) := by
+      linarith
+    have hnonneg : 0 ≤ (∑ i : Fin k, W (a i) (b i)) - ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i) :=
+      nonneg_of_mul_nonneg_right hprod hδ_pos
+    linarith
+  have hne := hgen k hk a b
+  exact lt_of_le_of_ne hle (Ne.symm hne)
+
+private lemma cycle_getVert_inj {V : Type*} {G : SimpleGraph V} {u : V}
+    {p : G.Walk u u} (hp : p.IsCycle) {s t : ℕ} (hs1 : 1 ≤ s) (hs2 : s ≤ p.length)
+    (ht1 : 1 ≤ t) (ht2 : t ≤ p.length) (heq : p.getVert s = p.getVert t) : s = t := by
+  have hnodup : p.support.tail.Nodup := hp.support_nodup
+  have hlen : p.support.tail.length = p.length := by
+    simp [SimpleGraph.Walk.length_support]
+  have hget : ∀ (r : ℕ) (hr1 : 1 ≤ r) (hr2 : r ≤ p.length),
+      p.support.tail[r - 1]'(by rw [hlen]; omega) = p.getVert r := by
+    intro r hr1 hr2
+    rw [List.getElem_tail, ← SimpleGraph.Walk.getVert_eq_support_getElem p (by omega)]
+    congr 1
+    omega
+  have h1 := hget s hs1 hs2
+  have h2 := hget t ht1 ht2
+  have hinj := (List.nodup_iff_injective_getElem.mp hnodup)
+    (a₁ := ⟨s - 1, by omega⟩) (a₂ := ⟨t - 1, by omega⟩) (by simpa [h1, h2] using heq)
+  have hval := congr_arg Fin.val hinj
+  dsimp at hval
+  omega
+
+private lemma bip_cycle_extract {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    {u : Bipartite n m} {p : (bipGraph E).Walk u u} (hp : p.IsCycle) :
+    ∃ (k : ℕ), 2 ≤ k ∧ ∃ (a : Fin k ↪ Fin (n + 1)) (b : Fin k ↪ Fin m),
+      (∀ i : Fin k, E (a i) (b i)) ∧ (∀ i : Fin k, E (a (cyclicSuccessor i)) (b i)) := by
+  classical
+  have hlen3 : 3 ≤ p.length := hp.three_le_length
+  have heven : Even p.length := (walk_length_parity p).mp rfl
+  rcases heven with ⟨k, hk_eq⟩
+  have hklen : p.length = 2 * k := by omega
+  have hk2 : 2 ≤ k := by omega
+  cases hu : u with
+  | inl a₀ =>
+    subst hu
+    have hside_ev : ∀ i : Fin k, ∃ x : Fin (n + 1), p.getVert (2 * i.val) = Sum.inl x := by
+      intro i
+      have hs := (walk_getVert_side p (2 * i.val) (by omega)).1 ⟨i.val, by omega⟩
+      cases hv : p.getVert (2 * i.val) with
+      | inl x => exact ⟨x, rfl⟩
+      | inr y => simp [hv, side] at hs
+    have hside_odd : ∀ i : Fin k, ∃ y : Fin m, p.getVert (2 * i.val + 1) = Sum.inr y := by
+      intro i
+      have hs := (walk_getVert_side p (2 * i.val + 1) (by omega)).2 ⟨i.val, rfl⟩
+      cases hv : p.getVert (2 * i.val + 1) with
+      | inl x => simp [hv, side] at hs
+      | inr y => exact ⟨y, rfl⟩
+    let aFun : Fin k → Fin (n + 1) := fun i => Classical.choose (hside_ev i)
+    let bFun : Fin k → Fin m := fun i => Classical.choose (hside_odd i)
+    have ha_eq : ∀ i : Fin k, p.getVert (2 * i.val) = Sum.inl (aFun i) :=
+      fun i => Classical.choose_spec (hside_ev i)
+    have hb_eq : ∀ i : Fin k, p.getVert (2 * i.val + 1) = Sum.inr (bFun i) :=
+      fun i => Classical.choose_spec (hside_odd i)
+    have ha_inj : Function.Injective aFun := by
+      intro i j hij
+      let si : ℕ := if i.val = 0 then 2 * k else 2 * i.val
+      let sj : ℕ := if j.val = 0 then 2 * k else 2 * j.val
+      have hgi : p.getVert si = Sum.inl (aFun i) := by
+        by_cases hi0 : i.val = 0
+        · simp only [si, hi0, ↓reduceIte, ← hklen, SimpleGraph.Walk.getVert_length]
+          have := ha_eq i
+          simp only [hi0, mul_zero, SimpleGraph.Walk.getVert_zero] at this
+          exact this
+        · simp only [si, hi0, ↓reduceIte]; exact ha_eq i
+      have hgj : p.getVert sj = Sum.inl (aFun j) := by
+        by_cases hj0 : j.val = 0
+        · simp only [sj, hj0, ↓reduceIte, ← hklen, SimpleGraph.Walk.getVert_length]
+          have := ha_eq j
+          simp only [hj0, mul_zero, SimpleGraph.Walk.getVert_zero] at this
+          exact this
+        · simp only [sj, hj0, ↓reduceIte]; exact ha_eq j
+      have hseq := cycle_getVert_inj hp (s := si) (t := sj) (by simp only [si]; split_ifs <;> omega)
+        (by simp only [si]; split_ifs <;> omega) (by simp only [sj]; split_ifs <;> omega)
+        (by simp only [sj]; split_ifs <;> omega) (by rw [hgi, hgj, hij])
+      simp only [si, sj] at hseq
+      split_ifs at hseq with hi0 hj0 hj0
+      · ext; omega
+      · omega
+      · omega
+      · ext; omega
+    have hb_inj : Function.Injective bFun := by
+      intro i j hij
+      have hseq := cycle_getVert_inj hp (s := 2 * i.val + 1) (t := 2 * j.val + 1)
+        (by omega) (by omega) (by omega) (by omega) (by rw [hb_eq i, hb_eq j, hij])
+      ext; omega
+    refine ⟨k, hk2, ⟨aFun, ha_inj⟩, ⟨bFun, hb_inj⟩, ?_, ?_⟩
+    · intro i
+      have hadj := p.adj_getVert_succ (i := 2 * i.val) (by omega)
+      rw [ha_eq i, hb_eq i] at hadj
+      exact hadj
+    · intro i
+      have hadj := p.adj_getVert_succ (i := 2 * i.val + 1) (by omega)
+      rw [hb_eq i] at hadj
+      have hnext : p.getVert (2 * i.val + 1 + 1) = Sum.inl (aFun (cyclicSuccessor i)) := by
+        by_cases hlt : i.val + 1 < k
+        · have hcs : (cyclicSuccessor i).val = i.val + 1 := by
+            simp [cyclicSuccessor, Nat.mod_eq_of_lt hlt]
+          have hidx : 2 * i.val + 1 + 1 = 2 * (cyclicSuccessor i).val := by omega
+          rw [hidx, ha_eq]
+        · have hik : i.val + 1 = k := by omega
+          have hcs : (cyclicSuccessor i).val = 0 := by
+            simp [cyclicSuccessor, hik]
+          have hidx : 2 * i.val + 1 + 1 = p.length := by omega
+          rw [hidx, SimpleGraph.Walk.getVert_length]
+          have h0 := ha_eq (cyclicSuccessor i)
+          simp only [hcs, mul_zero, SimpleGraph.Walk.getVert_zero] at h0
+          exact h0
+      rw [hnext] at hadj
+      exact hadj
+  | inr b₀ =>
+    subst hu
+    have hside_ev : ∀ i : Fin k, ∃ y : Fin m, p.getVert (2 * i.val) = Sum.inr y := by
+      intro i
+      have hs := (walk_getVert_side p (2 * i.val) (by omega)).1 ⟨i.val, by omega⟩
+      cases hv : p.getVert (2 * i.val) with
+      | inr y => exact ⟨y, rfl⟩
+      | inl x => simp [hv, side] at hs
+    have hside_odd : ∀ i : Fin k, ∃ x : Fin (n + 1), p.getVert (2 * i.val + 1) = Sum.inl x := by
+      intro i
+      have hs := (walk_getVert_side p (2 * i.val + 1) (by omega)).2 ⟨i.val, rfl⟩
+      cases hv : p.getVert (2 * i.val + 1) with
+      | inl x => exact ⟨x, rfl⟩
+      | inr y => simp [hv, side] at hs
+    let bFun : Fin k → Fin m := fun i => Classical.choose (hside_ev i)
+    let aFun : Fin k → Fin (n + 1) := fun i => Classical.choose (hside_odd i)
+    have hb_eq : ∀ i : Fin k, p.getVert (2 * i.val) = Sum.inr (bFun i) :=
+      fun i => Classical.choose_spec (hside_ev i)
+    have ha_eq : ∀ i : Fin k, p.getVert (2 * i.val + 1) = Sum.inl (aFun i) :=
+      fun i => Classical.choose_spec (hside_odd i)
+    have hb_inj : Function.Injective bFun := by
+      intro i j hij
+      let si : ℕ := if i.val = 0 then 2 * k else 2 * i.val
+      let sj : ℕ := if j.val = 0 then 2 * k else 2 * j.val
+      have hgi : p.getVert si = Sum.inr (bFun i) := by
+        by_cases hi0 : i.val = 0
+        · simp only [si, hi0, ↓reduceIte, ← hklen, SimpleGraph.Walk.getVert_length]
+          have := hb_eq i
+          simp only [hi0, mul_zero, SimpleGraph.Walk.getVert_zero] at this
+          exact this
+        · simp only [si, hi0, ↓reduceIte]; exact hb_eq i
+      have hgj : p.getVert sj = Sum.inr (bFun j) := by
+        by_cases hj0 : j.val = 0
+        · simp only [sj, hj0, ↓reduceIte, ← hklen, SimpleGraph.Walk.getVert_length]
+          have := hb_eq j
+          simp only [hj0, mul_zero, SimpleGraph.Walk.getVert_zero] at this
+          exact this
+        · simp only [sj, hj0, ↓reduceIte]; exact hb_eq j
+      have hseq := cycle_getVert_inj hp (s := si) (t := sj) (by simp only [si]; split_ifs <;> omega)
+        (by simp only [si]; split_ifs <;> omega) (by simp only [sj]; split_ifs <;> omega)
+        (by simp only [sj]; split_ifs <;> omega) (by rw [hgi, hgj, hij])
+      simp only [si, sj] at hseq
+      split_ifs at hseq with hi0 hj0 hj0
+      · ext; omega
+      · omega
+      · omega
+      · ext; omega
+    have ha_inj : Function.Injective aFun := by
+      intro i j hij
+      have hseq := cycle_getVert_inj hp (s := 2 * i.val + 1) (t := 2 * j.val + 1)
+        (by omega) (by omega) (by omega) (by omega) (by rw [ha_eq i, ha_eq j, hij])
+      ext; omega
+    -- Here bFun i -- aFun i -- bFun (succ i), so shift aFun by cyclicSuccessor?
+    -- Better: E (aFun i) (bFun i) and E (aFun i) (bFun (succ i))!
+    -- Reverse index i -> (k - 1 - i) to get E (a' i) (b' i) and E (a' (succ i)) (b' i)!
+    let rev : Fin k ≃ Fin k := Fin.revPerm
+    let a' : Fin k ↪ Fin (n + 1) := rev.toEmbedding.trans ⟨aFun, ha_inj⟩
+    let b' : Fin k ↪ Fin m := (rev.toEmbedding.trans ⟨bFun, hb_inj⟩)
+    -- Wait: E (aFun j) (bFun j) and E (aFun j) (bFun (succ j))!
+    -- Set b''(i) := bFun(succ i) and a''(i) := aFun(i)? Then E (a'' i) (b'' i) = E (aFun i) (bFun (succ i))
+    -- and E (a'' (succ i)) (b'' i) = E (aFun (succ i)) (bFun (succ i))! BOTH HOLD!!
+    have hsucc_inj : Function.Injective (cyclicSuccessor (k := k)) := by
+      intro i j heq
+      have hval := congr_arg Fin.val heq
+      simp only [cyclicSuccessor] at hval
+      by_cases hi : i.val + 1 < k <;> by_cases hj : j.val + 1 < k
+      · rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hval; ext; omega
+      · have hj' : j.val + 1 = k := by omega
+        rw [Nat.mod_eq_of_lt hi, hj', Nat.mod_self] at hval; omega
+      · have hi' : i.val + 1 = k := by omega
+        rw [hi', Nat.mod_self, Nat.mod_eq_of_lt hj] at hval; omega
+      · ext; omega
+    let bShift : Fin k ↪ Fin m := ⟨fun i => bFun (cyclicSuccessor i), hb_inj.comp hsucc_inj⟩
+    refine ⟨k, hk2, ⟨aFun, ha_inj⟩, bShift, ?_, ?_⟩
+    · intro i
+      have hadj := p.adj_getVert_succ (i := 2 * i.val + 1) (by omega)
+      rw [ha_eq i] at hadj
+      have hnext : p.getVert (2 * i.val + 1 + 1) = Sum.inr (bFun (cyclicSuccessor i)) := by
+        by_cases hlt : i.val + 1 < k
+        · have hcs : (cyclicSuccessor i).val = i.val + 1 := by
+            simp [cyclicSuccessor, Nat.mod_eq_of_lt hlt]
+          have hidx : 2 * i.val + 1 + 1 = 2 * (cyclicSuccessor i).val := by omega
+          rw [hidx, hb_eq]
+        · have hik : i.val + 1 = k := by omega
+          have hcs : (cyclicSuccessor i).val = 0 := by
+            simp [cyclicSuccessor, hik]
+          have hidx : 2 * i.val + 1 + 1 = p.length := by omega
+          rw [hidx, SimpleGraph.Walk.getVert_length]
+          have h0 := hb_eq (cyclicSuccessor i)
+          simp only [hcs, mul_zero, SimpleGraph.Walk.getVert_zero] at h0
+          exact h0
+      rw [hnext] at hadj
+      exact hadj
+    · intro i
+      have hadj := p.adj_getVert_succ (i := 2 * (cyclicSuccessor i).val) (by omega)
+      rw [hb_eq (cyclicSuccessor i), ha_eq (cyclicSuccessor i)] at hadj
+      exact hadj
+
+private lemma bip_path_extract {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    {a₀ : Fin (n + 1)} {b₀ : Fin m}
+    {p : (bipGraph E).Walk (Sum.inl a₀) (Sum.inr b₀)} (hp : p.IsPath)
+    (hne : ¬ E a₀ b₀) :
+    ∃ (k : ℕ) (hk : 2 ≤ k) (a : Fin k ↪ Fin (n + 1)) (b : Fin k ↪ Fin m),
+      a ⟨0, by omega⟩ = a₀ ∧ b ⟨k - 1, by omega⟩ = b₀ ∧
+      (∀ i : Fin k, E (a i) (b i)) ∧
+      (∀ i : Fin k, i.val + 1 < k → E (a (cyclicSuccessor i)) (b i)) := by
+  classical
+  have hodd : Odd p.length := by
+    by_contra hne_odd
+    have hev : Even p.length := Nat.not_odd_iff_even.mp hne_odd
+    have hs := (walk_length_parity p).mpr hev
+    simp [side] at hs
+  rcases hodd with ⟨r, hr⟩
+  have hr1 : 1 ≤ r := by
+    by_contra hr0
+    have hr_eq : r = 0 := by omega
+    have hlen1 : p.length = 1 := by omega
+    have hadj := p.adj_getVert_succ (i := 0) (by omega)
+    have h0 : p.getVert 0 = Sum.inl a₀ := SimpleGraph.Walk.getVert_zero p
+    have h1 : p.getVert 1 = Sum.inr b₀ :=
+      (congr_arg p.getVert hlen1.symm).trans (SimpleGraph.Walk.getVert_length p)
+    rw [h0, h1] at hadj
+    exact hne hadj
+  let k : ℕ := r + 1
+  have hk2 : 2 ≤ k := by omega
+  have hlen : p.length = 2 * k - 1 := by omega
+  have hside_ev : ∀ i : Fin k, ∃ x : Fin (n + 1), p.getVert (2 * i.val) = Sum.inl x := by
+    intro i
+    have hs := (walk_getVert_side p (2 * i.val) (by omega)).1 ⟨i.val, by omega⟩
+    cases hv : p.getVert (2 * i.val) with
+    | inl x => exact ⟨x, rfl⟩
+    | inr y => simp [hv, side] at hs
+  have hside_odd : ∀ i : Fin k, ∃ y : Fin m, p.getVert (2 * i.val + 1) = Sum.inr y := by
+    intro i
+    have hs := (walk_getVert_side p (2 * i.val + 1) (by omega)).2 ⟨i.val, rfl⟩
+    cases hv : p.getVert (2 * i.val + 1) with
+    | inr y => exact ⟨y, rfl⟩
+    | inl x => simp [hv, side] at hs
+  let aFun : Fin k → Fin (n + 1) := fun i => Classical.choose (hside_ev i)
+  let bFun : Fin k → Fin m := fun i => Classical.choose (hside_odd i)
+  have ha_eq : ∀ i : Fin k, p.getVert (2 * i.val) = Sum.inl (aFun i) :=
+    fun i => Classical.choose_spec (hside_ev i)
+  have hb_eq : ∀ i : Fin k, p.getVert (2 * i.val + 1) = Sum.inr (bFun i) :=
+    fun i => Classical.choose_spec (hside_odd i)
+  have hget_inj : ∀ s t : ℕ, s ≤ p.length → t ≤ p.length →
+      p.getVert s = p.getVert t → s = t := by
+    intro s t hs ht heq
+    have hnodup : p.support.Nodup := hp.support_nodup
+    have hs' : s < p.support.length := by rw [SimpleGraph.Walk.length_support]; omega
+    have ht' : t < p.support.length := by rw [SimpleGraph.Walk.length_support]; omega
+    have hinj := (List.nodup_iff_injective_getElem.mp hnodup)
+      (a₁ := ⟨s, hs'⟩) (a₂ := ⟨t, ht'⟩)
+      (by simpa [SimpleGraph.Walk.getVert_eq_support_getElem p hs,
+        SimpleGraph.Walk.getVert_eq_support_getElem p ht] using heq)
+    exact congr_arg Fin.val hinj
+  have ha_inj : Function.Injective aFun := by
+    intro i j hij
+    have := hget_inj (2 * i.val) (2 * j.val) (by omega) (by omega) (by rw [ha_eq i, ha_eq j, hij])
+    ext; omega
+  have hb_inj : Function.Injective bFun := by
+    intro i j hij
+    have := hget_inj (2 * i.val + 1) (2 * j.val + 1) (by omega) (by omega) (by rw [hb_eq i, hb_eq j, hij])
+    ext; omega
+  refine ⟨k, hk2, ⟨aFun, ha_inj⟩, ⟨bFun, hb_inj⟩, ?_, ?_, ?_, ?_⟩
+  · have h0 := ha_eq ⟨0, by omega⟩
+    simp only [mul_zero, SimpleGraph.Walk.getVert_zero] at h0
+    exact Sum.inl.inj h0.symm
+  · have h1 := hb_eq ⟨k - 1, by omega⟩
+    have hidx : 2 * (k - 1) + 1 = p.length := by omega
+    rw [hidx, SimpleGraph.Walk.getVert_length] at h1
+    exact Sum.inr.inj h1.symm
+  · intro i
+    have hadj := p.adj_getVert_succ (i := 2 * i.val) (by omega)
+    rw [ha_eq i, hb_eq i] at hadj
+    exact hadj
+  · intro i hi
+    have hadj := p.adj_getVert_succ (i := 2 * i.val + 1) (by omega)
+    have hcs : (cyclicSuccessor i).val = i.val + 1 := by
+      simp [cyclicSuccessor, Nat.mod_eq_of_lt hi]
+    have hidx : 2 * i.val + 1 + 1 = 2 * (cyclicSuccessor i).val := by omega
+    rw [hb_eq i, hidx, ha_eq] at hadj
+    exact hadj
+
+private lemma tree_potentials {n m : ℕ} {E : Fin (n + 1) → Fin m → Prop}
+    (W : Matrix (Fin (n + 1)) (Fin m) ℝ)
+    (hT : (bipGraph E).IsTree) :
+    ∃ (u : Fin (n + 1) → ℝ) (v : Fin m → ℝ),
+      ∀ a b, E a b → u a + v b = W a b := by
+  classical
+  let T := bipGraph E
+  let r₀ : Bipartite n m := Sum.inl 0
+  let pathTo : (z : Bipartite n m) → T.Walk z r₀ := fun z =>
+    Classical.choose (hT.existsUnique_path z r₀)
+  have hpathTo : ∀ z, (pathTo z).IsPath := fun z =>
+    (Classical.choose_spec (hT.existsUnique_path z r₀)).1
+  have hpathTo_uniq : ∀ z (q : T.Walk z r₀), q.IsPath → q = pathTo z := fun z q hq =>
+    (Classical.choose_spec (hT.existsUnique_path z r₀)).2 q hq
+  let pot : Bipartite n m → ℝ := fun z => altSum W (pathTo z)
+  refine ⟨fun a => pot (Sum.inl a), fun b => pot (Sum.inr b), ?_⟩
+  intro a b hab
+  have hadj : T.Adj (Sum.inl a) (Sum.inr b) := hab
+  by_cases hmem : Sum.inl a ∈ (pathTo (Sum.inr b)).support
+  · -- Then cons hadj.symm (pathTo (Sum.inl a)) is a path from inr b to r₀,
+    -- wait: if inl a ∈ (pathTo (inr b)).support, then pathTo (inr b) starts with inr b -> inl a!
+    -- Even simpler: if inr b ∉ (pathTo (inl a)).support, then cons hadj.symm (pathTo (inl a)) is a path!
+    have hnot : Sum.inr b ∉ (pathTo (Sum.inl a)).support := by
+      intro hmem2
+      -- Both inl a ∈ pathTo (inr b) and inr b ∈ pathTo (inl a) is impossible by length!
+      let h1 := (pathTo (Sum.inr b)).takeUntil (Sum.inl a) hmem
+      let h2 := (pathTo (Sum.inl a)).takeUntil (Sum.inr b) hmem2
+      let hdrop1 := (pathTo (Sum.inr b)).dropUntil (Sum.inl a) hmem
+      let hdrop2 := (pathTo (Sum.inl a)).dropUntil (Sum.inr b) hmem2
+      have heq1 : hdrop1 = pathTo (Sum.inl a) :=
+        hpathTo_uniq _ _ ((hpathTo _).dropUntil hmem)
+      have heq2 : hdrop2 = pathTo (Sum.inr b) :=
+        hpathTo_uniq _ _ ((hpathTo _).dropUntil hmem2)
+      have hl1 : h1.length + (pathTo (Sum.inl a)).length = (pathTo (Sum.inr b)).length := by
+        rw [← heq1, ← SimpleGraph.Walk.length_append]
+        exact congr_arg SimpleGraph.Walk.length (SimpleGraph.Walk.take_spec (pathTo (Sum.inr b)) hmem)
+      have hl2 : h2.length + (pathTo (Sum.inr b)).length = (pathTo (Sum.inl a)).length := by
+        rw [← heq2, ← SimpleGraph.Walk.length_append]
+        exact congr_arg SimpleGraph.Walk.length (SimpleGraph.Walk.take_spec (pathTo (Sum.inl a)) hmem2)
+      have h1pos : 0 < h1.length := by
+        by_contra h0
+        have hlen0 : h1.length = 0 := by omega
+        have heq_end := SimpleGraph.Walk.eq_of_length_eq_zero hlen0
+        exact Sum.inr_ne_inl heq_end
+      omega
+    have hp_b : (SimpleGraph.Walk.cons hadj.symm (pathTo (Sum.inl a))).IsPath :=
+      SimpleGraph.Walk.IsPath.cons (hpathTo (Sum.inl a)) hnot
+    have heq_b : pathTo (Sum.inr b) = SimpleGraph.Walk.cons hadj.symm (pathTo (Sum.inl a)) :=
+      (hpathTo_uniq _ _ hp_b).symm
+    change altSum W (pathTo (Sum.inl a)) + altSum W (pathTo (Sum.inr b)) = W a b
+    rw [heq_b]
+    simp [altSum, edgeWeight]
+  · have hp_a : (SimpleGraph.Walk.cons hadj (pathTo (Sum.inr b))).IsPath :=
+      SimpleGraph.Walk.IsPath.cons (hpathTo (Sum.inr b)) hmem
+    have heq_a : pathTo (Sum.inl a) = SimpleGraph.Walk.cons hadj (pathTo (Sum.inr b)) :=
+      (hpathTo_uniq _ _ hp_a).symm
+    change altSum W (pathTo (Sum.inl a)) + altSum W (pathTo (Sum.inr b)) = W a b
+    rw [heq_a]
+    simp [altSum, edgeWeight]
+
+private lemma bip_edge_card_eq_sum_deg {n m : ℕ} (E : Fin (n + 1) → Fin m → Prop)
+    [DecidableRel (bipGraph E).Adj] :
+    (bipGraph E).edgeFinset.card = ∑ b : Fin m, ((bipGraph E).neighborFinset (Sum.inr b)).card := by
+  classical
+  let T := bipGraph E
+  let pairs : Finset (Fin (n + 1) × Fin m) := Finset.univ.filter fun p => E p.1 p.2
+  have h1 : T.edgeFinset.card = pairs.card := by
+    refine Finset.card_bij (fun (p : Fin (n + 1) × Fin m) _ => s(Sum.inl p.1, Sum.inr p.2)) ?_ ?_ ?_ |>.symm
+    · intro p hp
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+      exact (Finset.mem_filter.mp hp).2
+    · intro p₁ _ p₂ _ heq
+      rw [Sym2.eq_iff] at heq
+      rcases heq with ⟨h1, h2⟩ | ⟨h1, _⟩
+      · exact Prod.ext (Sum.inl.inj h1) (Sum.inr.inj h2)
+      · exact absurd h1 Sum.inl_ne_inr
+    · intro e he
+      rw [SimpleGraph.mem_edgeFinset] at he
+      induction e using Sym2.ind with
+      | _ u v =>
+        rw [SimpleGraph.mem_edgeSet] at he
+        cases u with
+        | inl a =>
+          cases v with
+          | inl a' => exact absurd he id
+          | inr b => exact ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩, rfl⟩
+        | inr b =>
+          cases v with
+          | inl a => exact ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩, Sym2.eq_swap⟩
+          | inr b' => exact absurd he id
+  have h2 : pairs.card = ∑ b : Fin m, (T.neighborFinset (Sum.inr b)).card := by
+    have hpart2 : pairs.card = ∑ b : Fin m, (Finset.univ.filter fun a : Fin (n + 1) => E a b).card := by
+      simp only [pairs, Finset.card_filter]
+      rw [Fintype.sum_prod_type_right]
+    rw [hpart2]
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hcard : (Finset.univ.filter (fun a : LeftAfter r => g a = b)).card = β b :=
-      (hasCapacities_iff_card_filter β g).mp hg b
-    calc
-      ∑ a ∈ Finset.univ.filter (fun a : LeftAfter r => g a = b), vPot W f₀ (g a)
-          = ∑ _a ∈ Finset.univ.filter (fun a : LeftAfter r => g a = b), vPot W f₀ b := by
+    refine Finset.card_bij (fun (a : Fin (n + 1)) _ => Sum.inl a) ?_ ?_ ?_
+    · intro a ha
+      rw [SimpleGraph.mem_neighborFinset]
+      exact (Finset.mem_filter.mp ha).2
+    · intro a₁ _ a₂ _ h; exact Sum.inl.inj h
+    · intro u hu
+      rw [SimpleGraph.mem_neighborFinset] at hu
+      cases u with
+      | inl a => exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩, rfl⟩
+      | inr b' => exact absurd hu id
+  exact h1.trans h2
+
+theorem spanning_tree_hyperassignments : type_of% @OMA.S_arxiv_2608_22308.main := by
+  classical
+  intro n m W β hβpos hβsum hgen
+  by_cases hm0 : m = 0
+  · subst hm0
+    have hn0 : n = 0 := by simpa using hβsum.symm
+    subst hn0
+    have htree : (AssignmentUnion W β).IsTree := by
+      refine ⟨?_, ?_⟩
+      · refine ⟨fun u v => ?_⟩
+        cases u with
+        | inl a =>
+          cases v with
+          | inl a' =>
+            have : a = a' := Fin.ext (by omega)
+            subst this; exact SimpleGraph.Reachable.refl _
+          | inr b => exact Fin.elim0 b
+        | inr b => exact Fin.elim0 b
+      · intro u p hp
+        have hlen := hp.three_le_length
+        cases p with
+        | nil => exact absurd rfl hp.ne_nil
+        | @cons _ w _ hadj _ =>
+          cases u with
+          | inl a =>
+            cases w with
+            | inl a' =>
+              simp [AssignmentUnion, SimpleGraph.fromRel] at hadj
+            | inr b => exact Fin.elim0 b
+          | inr b => exact Fin.elim0 b
+    exact ⟨htree, fun b => Fin.elim0 b⟩
+  have hm : 0 < m := Nat.pos_of_ne_zero hm0
+  obtain ⟨x, hxP, hxmin⟩ :=
+    (transPoly_compact (n := n) β).exists_isMinOn
+      (transPoly_nonempty hm β hβsum) (transCost_continuous W).continuousOn
+  let E : Fin (n + 1) → Fin m → Prop := fun a b => 0 < x a b
+  let T : SimpleGraph (Bipartite n m) := bipGraph E
+  -- Step 1: T is acyclic
+  have hT_acyc : T.IsAcyclic := by
+    intro u p hp
+    obtain ⟨k, hk2, a, b, h1, h2⟩ := bip_cycle_extract hp
+    have hlt1 := cycle_ineq hxP hxmin hgen hk2 a b h2
+    -- Reverse the cycle: a'(i) = a (k - 1 - i), b'(i) = b (k - 1 - i)?
+    -- Check: cyclicSuccessor (k - 1 - i) = k - i (mod k), so we want a'(succ i), b'(i) to be (a j, b j)!
+    -- Let rev(i) = k - 1 - i. For i: a''(i) = a(succ(rev i)), b''(i) = b(rev i)!
+    -- Then a''(succ i) = a(succ(rev(succ i))) = a(rev i)!!
+    -- CHECK: rev(succ i) + 1 ≡ rev i (mod k)!
+    -- If i < k - 1: succ i = i + 1, rev(i+1) = k - 2 - i, +1 = k - 1 - i = rev i!
+    -- If i = k - 1: succ i = 0, rev 0 = k - 1, +1 = 0 = rev(k - 1)!
+    -- YES!!
+    have hsucc_inj : Function.Injective (cyclicSuccessor (k := k)) := by
+      intro i j heq
+      have hval := congr_arg Fin.val heq
+      simp only [cyclicSuccessor] at hval
+      by_cases hi : i.val + 1 < k <;> by_cases hj : j.val + 1 < k
+      · rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hval; ext; omega
+      · have hj' : j.val + 1 = k := by omega
+        rw [Nat.mod_eq_of_lt hi, hj', Nat.mod_self] at hval; omega
+      · have hi' : i.val + 1 = k := by omega
+        rw [hi', Nat.mod_self, Nat.mod_eq_of_lt hj] at hval; omega
+      · ext; omega
+    let rev : Fin k ≃ Fin k := Fin.revPerm
+    have hrev_succ : ∀ i : Fin k, cyclicSuccessor (rev (cyclicSuccessor i)) = rev i := by
+      intro i
+      ext
+      simp only [rev, Fin.revPerm_apply, Fin.val_rev, cyclicSuccessor]
+      by_cases hi : i.val + 1 < k
+      · rw [Nat.mod_eq_of_lt hi]
+        have hlt : k - (i.val + 1 + 1) + 1 < k := by omega
+        rw [Nat.mod_eq_of_lt hlt]; omega
+      · have hik : i.val + 1 = k := by omega
+        rw [hik, Nat.mod_self]
+        have h1 : k - (0 + 1) + 1 = k := by omega
+        rw [h1, Nat.mod_self]; omega
+    let a' : Fin k ↪ Fin (n + 1) :=
+      ⟨fun i => a (cyclicSuccessor (rev i)), a.injective.comp (hsucc_inj.comp rev.injective)⟩
+    let b' : Fin k ↪ Fin m := ⟨fun i => b (rev i), b.injective.comp rev.injective⟩
+    have hpos' : ∀ i : Fin k, 0 < x (a' (cyclicSuccessor i)) (b' i) := by
+      intro i
+      change 0 < x (a (cyclicSuccessor (rev (cyclicSuccessor i)))) (b (rev i))
+      rw [hrev_succ i]
+      exact h1 (rev i)
+    have hlt2 := cycle_ineq hxP hxmin hgen hk2 a' b' hpos'
+    have hsum1 : (∑ i : Fin k, W (a' (cyclicSuccessor i)) (b' i)) = ∑ i : Fin k, W (a i) (b i) := by
+      have : ∀ i : Fin k, W (a' (cyclicSuccessor i)) (b' i) = W (a (rev i)) (b (rev i)) := by
+        intro i
+        change W (a (cyclicSuccessor (rev (cyclicSuccessor i)))) (b (rev i)) = _
+        rw [hrev_succ i]
+      simp_rw [this]
+      exact Equiv.sum_comp rev (fun j : Fin k => W (a j) (b j))
+    have hsum2 : (∑ i : Fin k, W (a' i) (b' i)) = ∑ i : Fin k, W (a (cyclicSuccessor i)) (b i) := by
+      exact Equiv.sum_comp rev (fun j : Fin k => W (a (cyclicSuccessor j)) (b j))
+    linarith
+  -- Step 2: T is connected
+  have hT_conn : T.Connected := by
+    refine ⟨fun u v => ?_⟩
+    -- Prove every vertex is reachable from Sum.inl 0
+    suffices hall : ∀ w : Bipartite n m, T.Reachable (Sum.inl 0) w from
+      (hall u).symm.trans (hall v)
+    let A : Finset (Fin (n + 1)) := Finset.univ.filter fun a => T.Reachable (Sum.inl 0) (Sum.inl a)
+    let B : Finset (Fin m) := Finset.univ.filter fun b => T.Reachable (Sum.inl 0) (Sum.inr b)
+    have h0A : (0 : Fin (n + 1)) ∈ A := Finset.mem_filter.mpr ⟨Finset.mem_univ _, SimpleGraph.Reachable.refl _⟩
+    have hA_ne : A.Nonempty := ⟨0, h0A⟩
+    have hzero_out : ∀ a ∈ A, ∀ b, b ∉ B → x a b = 0 := by
+      intro a ha b hb
+      by_contra hne
+      have hpos : 0 < x a b := lt_of_le_of_ne (hxP.1 a b) (Ne.symm hne)
+      apply hb
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      exact (Finset.mem_filter.mp ha).2.trans (SimpleGraph.Adj.reachable hpos)
+    have hzero_in : ∀ a, a ∉ A → ∀ b ∈ B, x a b = 0 := by
+      intro a ha b hb
+      by_contra hne
+      have hpos : 0 < x a b := lt_of_le_of_ne (hxP.1 a b) (Ne.symm hne)
+      apply ha
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      exact (Finset.mem_filter.mp hb).2.trans (SimpleGraph.Adj.reachable (by exact hpos))
+    have hsumA : (A.card : ℝ) = ∑ a ∈ A, ∑ b ∈ B, x a b := by
+      calc (A.card : ℝ) = ∑ a ∈ A, (1 : ℝ) := by simp
+        _ = ∑ a ∈ A, ∑ b : Fin m, x a b := Finset.sum_congr rfl fun a _ => (hxP.2.1 a).symm
+        _ = ∑ a ∈ A, ∑ b ∈ B, x a b := by
             refine Finset.sum_congr rfl fun a ha => ?_
-            rw [(Finset.mem_filter.mp ha).2]
-      _ = ((Finset.univ.filter (fun a : LeftAfter r => g a = b)).card : ℝ) * vPot W f₀ b := by
-            simp
-      _ = (β b : ℝ) * vPot W f₀ b := by rw [hcard]
-  unfold dualConst
-  linarith
-
-lemma dual_lower_bound {β : Fin m → ℕ} {r : Fin (n + 1)}
-    (g : LeftAfter r → Fin m) (hg : HasCapacities β g) :
-    dualConst W f₀ β - uPot W f₀ r ≤ AssignmentCost W g := by
-  classical
-  rw [← sum_uPot_add_vPot W f₀ g hg]
-  unfold AssignmentCost
-  exact Finset.sum_le_sum fun a _ => uPot_add_vPot_le W f₀ a.val (g a)
-
-lemma dual_eq_iff_tight {β : Fin m → ℕ} {r : Fin (n + 1)}
-    (g : LeftAfter r → Fin m) (hg : HasCapacities β g) :
-    AssignmentCost W g = dualConst W f₀ β - uPot W f₀ r ↔
-      ∀ a : LeftAfter r, tightRel W f₀ a.val (g a) := by
-  classical
-  rw [← sum_uPot_add_vPot W f₀ g hg]
-  unfold AssignmentCost tightRel
-  rw [eq_comm, Finset.sum_eq_sum_iff_of_le (fun a _ => uPot_add_vPot_le W f₀ a.val (g a))]
-  simp
-
-lemma assignmentUnion_eq_tightGraph {β : Fin m → ℕ} (hβ : ∀ b : Fin m, 0 < β b)
-    (hsum : ∑ b : Fin m, β b = n) (hW : GenericWeights W) (hf₀ : IsOptimal W β f₀) :
-    AssignmentUnion W β = tightGraph W f₀ := by
-  have htree := tightGraph_isTree W f₀ hβ hW hf₀
-  have hdeg := degree_inr_eq W f₀ hβ hsum hW hf₀
-  have hopt_tree : ∀ r : Fin (n + 1),
-      ∃ f : LeftAfter r → Fin m,
-        IsOptimal W β f ∧ ∀ a : LeftAfter r, IsParent W f₀ r (Sum.inl a.val) (Sum.inr (f a)) := by
+            exact (Finset.sum_subset (Finset.subset_univ B) fun b _ hb => hzero_out a ha b hb).symm
+    have hsumB : (∑ b ∈ B, (β b : ℝ)) + (B.card : ℝ) / (m : ℝ) = ∑ a ∈ A, ∑ b ∈ B, x a b := by
+      calc (∑ b ∈ B, (β b : ℝ)) + (B.card : ℝ) / (m : ℝ)
+          = ∑ b ∈ B, ((β b : ℝ) + 1 / (m : ℝ)) := by
+              rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one_div]
+        _ = ∑ b ∈ B, ∑ a : Fin (n + 1), x a b := Finset.sum_congr rfl fun b _ => (hxP.2.2 b).symm
+        _ = ∑ b ∈ B, ∑ a ∈ A, x a b := by
+            refine Finset.sum_congr rfl fun b hb => ?_
+            exact (Finset.sum_subset (Finset.subset_univ A) fun a _ ha => hzero_in a ha b hb).symm
+        _ = ∑ a ∈ A, ∑ b ∈ B, x a b := Finset.sum_comm
+    have hEqR : (A.card : ℝ) = (∑ b ∈ B, (β b : ℝ)) + (B.card : ℝ) / (m : ℝ) := by linarith
+    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+    have hEqNat : A.card * m = (∑ b ∈ B, β b) * m + B.card := by
+      have hmul : (A.card : ℝ) * (m : ℝ) = (∑ b ∈ B, (β b : ℝ)) * (m : ℝ) + (B.card : ℝ) := by
+        have := congr_arg (· * (m : ℝ)) hEqR
+        rw [add_mul, div_mul_cancel₀ _ hm_pos.ne'] at this
+        exact this
+      exact_mod_cast hmul
+    have hB_le : B.card ≤ m := by
+      calc B.card ≤ (Finset.univ : Finset (Fin m)).card := Finset.card_le_univ B
+        _ = m := Fintype.card_fin m
+    have hB_mod : m ∣ B.card := by
+      have hge : ∑ b ∈ B, β b ≤ A.card := by
+        by_contra hlt
+        have h1 : (A.card + 1) * m ≤ (∑ b ∈ B, β b) * m := Nat.mul_le_mul_right m (by omega)
+        nlinarith
+      refine ⟨A.card - ∑ b ∈ B, β b, ?_⟩
+      have hsub : (A.card - ∑ b ∈ B, β b) * m = A.card * m - (∑ b ∈ B, β b) * m := Nat.sub_mul _ _ _
+      rw [mul_comm, hsub]
+      omega
+    have hB_eq_m : B.card = m := by
+      by_cases hB0 : B.card = 0
+      · exfalso
+        have hBempty : B = ∅ := Finset.card_eq_zero.mp hB0
+        rw [hB0, hBempty, Finset.sum_empty, zero_mul, add_zero] at hEqNat
+        have hA0 : A.card = 0 := by nlinarith
+        exact hA_ne.ne_empty (Finset.card_eq_zero.mp hA0)
+      · have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hB0) hB_mod
+        omega
+    have hB_univ : B = Finset.univ := Finset.eq_univ_of_card B (by rw [hB_eq_m, Fintype.card_fin])
+    have hA_eq : A.card = n + 1 := by
+      rw [hB_eq_m, hB_univ, hβsum] at hEqNat
+      nlinarith
+    have hA_univ : A = Finset.univ := Finset.eq_univ_of_card A (by rw [hA_eq, Fintype.card_fin])
+    intro w
+    cases w with
+    | inl a =>
+      have : a ∈ A := by rw [hA_univ]; exact Finset.mem_univ a
+      exact (Finset.mem_filter.mp this).2
+    | inr b =>
+      have : b ∈ B := by rw [hB_univ]; exact Finset.mem_univ b
+      exact (Finset.mem_filter.mp this).2
+  have hT_tree : T.IsTree := ⟨hT_conn, hT_acyc⟩
+  -- Step 3: deg_T(inr b) = β b + 1 for every b
+  have hdeg_ge : ∀ b : Fin m, β b + 1 ≤ (T.neighborFinset (Sum.inr b)).card := by
+    intro b
+    have hsum_nb : ∑ a ∈ Finset.univ.filter (fun a : Fin (n + 1) => E a b), x a b =
+        (β b : ℝ) + 1 / (m : ℝ) := by
+      rw [← hxP.2.2 b]
+      refine Finset.sum_subset (Finset.subset_univ _) fun a _ ha => ?_
+      have hnot : ¬ (0 < x a b) := by simpa [E] using ha
+      linarith [hxP.1 a b]
+    have hle1 : ∀ a : Fin (n + 1), x a b ≤ 1 := fun a => by
+      have := Finset.single_le_sum (fun b' _ => hxP.1 a b') (Finset.mem_univ b)
+      linarith [hxP.2.1 a]
+    have hsum_le : (β b : ℝ) + 1 / (m : ℝ) ≤
+        ((Finset.univ.filter fun a : Fin (n + 1) => E a b).card : ℝ) := by
+      rw [← hsum_nb]
+      calc ∑ a ∈ Finset.univ.filter (fun a : Fin (n + 1) => E a b), x a b
+          ≤ ∑ a ∈ Finset.univ.filter (fun a : Fin (n + 1) => E a b), (1 : ℝ) :=
+            Finset.sum_le_sum fun a _ => hle1 a
+        _ = _ := by simp
+    have hcard_eq : (Finset.univ.filter fun a : Fin (n + 1) => E a b).card =
+        (T.neighborFinset (Sum.inr b)).card := by
+      refine Finset.card_bij (fun (a : Fin (n + 1)) _ => Sum.inl a) ?_ ?_ ?_
+      · intro a ha; rw [SimpleGraph.mem_neighborFinset]; exact (Finset.mem_filter.mp ha).2
+      · intro a₁ _ a₂ _ h; exact Sum.inl.inj h
+      · intro u hu
+        rw [SimpleGraph.mem_neighborFinset] at hu
+        cases u with
+        | inl a => exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩, rfl⟩
+        | inr b' => exact absurd hu id
+    rw [hcard_eq] at hsum_le
+    have hlt : (β b : ℝ) < ((T.neighborFinset (Sum.inr b)).card : ℝ) := by
+      have hmR : (0 : ℝ) < 1 / (m : ℝ) := by positivity
+      linarith
+    have hltN : β b < (T.neighborFinset (Sum.inr b)).card := by exact_mod_cast hlt
+    omega
+  have hcard_edges : T.edgeFinset.card = n + m := by
+    have h := hT_tree.card_edgeFinset
+    have hV : Fintype.card (Bipartite n m) = n + 1 + m := by
+      simp [Bipartite]
+    omega
+  have hsum_deg : ∑ b : Fin m, (T.neighborFinset (Sum.inr b)).card = ∑ b : Fin m, (β b + 1) := by
+    have h1 : T.edgeFinset.card = ∑ b : Fin m, (T.neighborFinset (Sum.inr b)).card :=
+      bip_edge_card_eq_sum_deg E
+    rw [Finset.sum_add_distrib, hβsum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
+    omega
+  have hdeg_eq : ∀ b : Fin m, (T.neighborFinset (Sum.inr b)).card = β b + 1 := by
+    intro b
+    by_contra hne
+    have hgt : β b + 1 < (T.neighborFinset (Sum.inr b)).card := lt_of_le_of_ne (hdeg_ge b) (Ne.symm hne)
+    have hsum_lt : ∑ b' : Fin m, (β b' + 1) < ∑ b' : Fin m, (T.neighborFinset (Sum.inr b')).card :=
+      Finset.sum_lt_sum (fun b' _ => hdeg_ge b') ⟨b, Finset.mem_univ b, hgt⟩
+    omega
+  -- Step 4: Potentials u, v on T with u a + v b = W a b on T and u a + v b < W a b off T
+  obtain ⟨u, v, huv_eq⟩ := tree_potentials W hT_tree
+  have huv_lt : ∀ a b, ¬ E a b → u a + v b < W a b := by
+    intro a₀ b₀ hne
+    obtain ⟨p, hp⟩ := hT_conn.exists_isPath (Sum.inl a₀) (Sum.inr b₀)
+    obtain ⟨k, hk2, a, b, ha0, hb0, h1, h2⟩ := bip_path_extract hp hne
+    -- We want cycle_ineq with (a', b') where all (a' (succ i), b' i) are in E!
+    -- Currently: E (a i) (b i) for all i, and E (a (succ i)) (b i) for i < k - 1;
+    -- only (a 0, b (k - 1)) = (a₀, b₀) is NOT in E!
+    -- Reverse to put (a₀, b₀) in the PLUS side (a' i, b' i) and all E-edges in the MINUS side (a' (succ i), b' i)!
+    -- Actually, check directly:
+    -- Set a'(i) = a (k - 1 - i) and b'(i) = b (k - 1 - i)?
+    -- No! Let's check:
+    -- If a'(i) = a (rev i), b'(i) = b (rev i):
+    --   plus edges: (a (rev i), b (rev i)) -> ALL in E! Wait we want (a₀, b₀) on the PLUS side!
+    -- Check (a (succ (rev i)), b (rev i)) for rev i = k - 1 (i.e. i = 0):
+    --   succ (k - 1) = 0, so (a 0, b (k - 1)) = (a₀, b₀)!!
+    --   And for rev i < k - 1 (i.e. i > 0): (a (rev i + 1), b (rev i)) is in E!
+    --   And (a' (succ i), b' i) = (a (rev i), b (rev i)) which is ALWAYS in E!!
+    have hsucc_inj : Function.Injective (cyclicSuccessor (k := k)) := by
+      intro i j heq
+      have hval := congr_arg Fin.val heq
+      simp only [cyclicSuccessor] at hval
+      by_cases hi : i.val + 1 < k <;> by_cases hj : j.val + 1 < k
+      · rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hval; ext; omega
+      · have hj' : j.val + 1 = k := by omega
+        rw [Nat.mod_eq_of_lt hi, hj', Nat.mod_self] at hval; omega
+      · have hi' : i.val + 1 = k := by omega
+        rw [hi', Nat.mod_self, Nat.mod_eq_of_lt hj] at hval; omega
+      · ext; omega
+    let rev : Fin k ≃ Fin k := Fin.revPerm
+    have hrev_succ : ∀ i : Fin k, cyclicSuccessor (rev (cyclicSuccessor i)) = rev i := by
+      intro i
+      ext
+      simp only [rev, Fin.revPerm_apply, Fin.val_rev, cyclicSuccessor]
+      by_cases hi : i.val + 1 < k
+      · rw [Nat.mod_eq_of_lt hi]
+        have hlt : k - (i.val + 1 + 1) + 1 < k := by omega
+        rw [Nat.mod_eq_of_lt hlt]; omega
+      · have hik : i.val + 1 = k := by omega
+        rw [hik, Nat.mod_self]
+        have h1 : k - (0 + 1) + 1 = k := by omega
+        rw [h1, Nat.mod_self]; omega
+    let a' : Fin k ↪ Fin (n + 1) :=
+      ⟨fun i => a (cyclicSuccessor (rev i)), a.injective.comp (hsucc_inj.comp rev.injective)⟩
+    let b' : Fin k ↪ Fin m := ⟨fun i => b (rev i), b.injective.comp rev.injective⟩
+    have hpos' : ∀ i : Fin k, 0 < x (a' (cyclicSuccessor i)) (b' i) := by
+      intro i
+      change 0 < x (a (cyclicSuccessor (rev (cyclicSuccessor i)))) (b (rev i))
+      rw [hrev_succ i]
+      exact h1 (rev i)
+    have hlt := cycle_ineq hxP hxmin hgen hk2 a' b' hpos'
+    have hsumL : (∑ i : Fin k, W (a' (cyclicSuccessor i)) (b' i)) =
+        ∑ i : Fin k, (u (a i) + v (b i)) := by
+      have hstep : ∀ i : Fin k, W (a' (cyclicSuccessor i)) (b' i) = W (a (rev i)) (b (rev i)) := by
+        intro i
+        change W (a (cyclicSuccessor (rev (cyclicSuccessor i)))) (b (rev i)) = _
+        rw [hrev_succ i]
+      simp_rw [hstep]
+      rw [Equiv.sum_comp rev (fun j : Fin k => W (a j) (b j))]
+      refine Finset.sum_congr rfl fun j _ => (huv_eq _ _ (h1 j)).symm
+    have hsumR : (∑ i : Fin k, W (a' i) (b' i)) =
+        W a₀ b₀ - (u a₀ + v b₀) + ∑ i : Fin k, (u (a i) + v (b i)) := by
+      have hre : (∑ i : Fin k, W (a' i) (b' i)) =
+          ∑ j : Fin k, W (a (cyclicSuccessor j)) (b j) :=
+        Equiv.sum_comp rev (fun j : Fin k => W (a (cyclicSuccessor j)) (b j))
+      rw [hre]
+      let jLast : Fin k := ⟨k - 1, by omega⟩
+      have hsucc_last : cyclicSuccessor jLast = ⟨0, by omega⟩ := by
+        ext
+        have hk1 : k - 1 + 1 = k := by omega
+        simp [cyclicSuccessor, jLast, hk1]
+      have hsplit : ∑ j : Fin k, W (a (cyclicSuccessor j)) (b j) =
+          W (a (cyclicSuccessor jLast)) (b jLast) +
+          ∑ j ∈ Finset.univ.erase jLast, W (a (cyclicSuccessor j)) (b j) :=
+        (Finset.add_sum_erase _ _ (Finset.mem_univ jLast)).symm
+      rw [hsplit, hsucc_last, ha0, hb0]
+      have herase : ∑ j ∈ Finset.univ.erase jLast, W (a (cyclicSuccessor j)) (b j) =
+          ∑ j ∈ Finset.univ.erase jLast, (u (a (cyclicSuccessor j)) + v (b j)) := by
+        refine Finset.sum_congr rfl fun j hj => ?_
+        have hjlt : j.val + 1 < k := by
+          have hne_last : j ≠ jLast := (Finset.mem_erase.mp hj).1
+          have : j.val ≠ k - 1 := fun h => hne_last (Fin.ext h)
+          omega
+        exact (huv_eq _ _ (h2 j hjlt)).symm
+      rw [herase]
+      have hfull : (u a₀ + v b₀) + ∑ j ∈ Finset.univ.erase jLast, (u (a (cyclicSuccessor j)) + v (b j)) =
+          ∑ j : Fin k, (u (a (cyclicSuccessor j)) + v (b j)) := by
+        have := Finset.add_sum_erase Finset.univ
+          (fun j : Fin k => u (a (cyclicSuccessor j)) + v (b j)) (Finset.mem_univ jLast)
+        rw [hsucc_last, ha0, hb0] at this
+        exact this
+      have hperm : ∑ j : Fin k, (u (a (cyclicSuccessor j)) + v (b j)) =
+          ∑ j : Fin k, (u (a j) + v (b j)) := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+        congr 1
+        have hbij : Function.Bijective (cyclicSuccessor (k := k)) :=
+          (Finite.injective_iff_bijective).mp hsucc_inj
+        exact Equiv.sum_comp (Equiv.ofBijective _ hbij) (fun j : Fin k => u (a j))
+      linarith
+    linarith
+  -- Step 5: For every r, orient T toward inl r to get an optimal assignment f_r using only edges of T
+  have hex_opt_on_T : ∀ r : Fin (n + 1), ∃ f : LeftAfter r → Fin m,
+      HasCapacities β f ∧ (∀ a : LeftAfter r, E a.val (f a)) ∧
+      (∀ (a : Fin (n + 1)) (h : a ≠ r) (b : Fin m),
+        E a b → E r b → f ⟨a, h⟩ = b) := by
     intro r
-    obtain ⟨f, hf⟩ := exists_treeAssign W f₀ htree r
-    have hcap := hasCapacities_of_isParent W f₀ htree hdeg r f hf
-    have hcost : AssignmentCost W f = dualConst W f₀ β - uPot W f₀ r := by
-      rw [dual_eq_iff_tight W f₀ f hcap]
+    let pathR : (z : Bipartite n m) → T.Walk z (Sum.inl r) := fun z =>
+      Classical.choose (hT_tree.existsUnique_path z (Sum.inl r))
+    have hpathR : ∀ z, (pathR z).IsPath := fun z =>
+      (Classical.choose_spec (hT_tree.existsUnique_path z (Sum.inl r))).1
+    have hpathR_uniq : ∀ z (q : T.Walk z (Sum.inl r)), q.IsPath → q = pathR z := fun z q hq =>
+      (Classical.choose_spec (hT_tree.existsUnique_path z (Sum.inl r))).2 q hq
+    have hwalk_cons : ∀ {u v : Bipartite n m} (p : T.Walk u v), u ≠ v →
+        ∃ (w : Bipartite n m) (hadj : T.Adj u w) (rest : T.Walk w v),
+          p = SimpleGraph.Walk.cons hadj rest := by
+      intro u v p hne
+      cases p with
+      | nil => exact absurd rfl hne
+      | cons hadj rest => exact ⟨_, hadj, rest, rfl⟩
+    -- For every a ≠ r, pathR (Sum.inl a) is non-nil, so its first step goes to some inr b
+    have hfirst_a : ∀ a : LeftAfter r, ∃ b : Fin m, ∃ (hadj : T.Adj (Sum.inl a.val) (Sum.inr b))
+        (rest : T.Walk (Sum.inr b) (Sum.inl r)),
+        pathR (Sum.inl a.val) = SimpleGraph.Walk.cons hadj rest := by
       intro a
-      exact (tightGraph_adj_inl_inr W f₀ a.val (f a)).mp (hf a).1
-    refine ⟨f, ⟨hcap, fun g hg => ?_⟩, hf⟩
-    rw [hcost]
-    exact dual_lower_bound W f₀ g hg
-  have hiff : ∀ (a : Fin (n + 1)) (b : Fin m), UsesEdge W β a b ↔ tightRel W f₀ a b := by
+      obtain ⟨w, hadj, rest, hp⟩ := hwalk_cons (pathR (Sum.inl a.val)) (fun h => a.property (Sum.inl.inj h))
+      cases w with
+      | inl a' => exact absurd hadj id
+      | inr b => exact ⟨b, hadj, rest, hp⟩
+    let f : LeftAfter r → Fin m := fun a => Classical.choose (hfirst_a a)
+    have hf_spec : ∀ a : LeftAfter r, ∃ (hadj : T.Adj (Sum.inl a.val) (Sum.inr (f a)))
+        (rest : T.Walk (Sum.inr (f a)) (Sum.inl r)),
+        pathR (Sum.inl a.val) = SimpleGraph.Walk.cons hadj rest :=
+      fun a => Classical.choose_spec (hfirst_a a)
+    have hf_edge : ∀ a : LeftAfter r, E a.val (f a) := fun a => (hf_spec a).choose
+    -- For every b : Fin m, pathR (Sum.inr b) starts with some unique parent a_b : Fin (n + 1)
+    have hfirst_b : ∀ b : Fin m, ∃ a : Fin (n + 1), ∃ (hadj : T.Adj (Sum.inr b) (Sum.inl a))
+        (rest : T.Walk (Sum.inl a) (Sum.inl r)),
+        pathR (Sum.inr b) = SimpleGraph.Walk.cons hadj rest := by
+      intro b
+      obtain ⟨w, hadj, rest, hp⟩ := hwalk_cons (pathR (Sum.inr b)) Sum.inr_ne_inl
+      cases w with
+      | inr b' => exact absurd hadj id
+      | inl a => exact ⟨a, hadj, rest, hp⟩
+    let par : Fin m → Fin (n + 1) := fun b => Classical.choose (hfirst_b b)
+    have hpar_spec : ∀ b : Fin m, ∃ (hadj : T.Adj (Sum.inr b) (Sum.inl (par b)))
+        (rest : T.Walk (Sum.inl (par b)) (Sum.inl r)),
+        pathR (Sum.inr b) = SimpleGraph.Walk.cons hadj rest :=
+      fun b => Classical.choose_spec (hfirst_b b)
+    have hpar_edge : ∀ b : Fin m, E (par b) b := fun b => (hpar_spec b).choose
+    -- Characterize {a : LeftAfter r | f a = b}: it is exactly {a ≠ r | E a b ∧ a ≠ par b}
+    have hchar : ∀ (a : LeftAfter r) (b : Fin m), f a = b ↔ (E a.val b ∧ a.val ≠ par b) := by
+      intro a b
+      constructor
+      · intro hfab
+        subst hfab
+        refine ⟨hf_edge a, ?_⟩
+        intro heq
+        rcases hf_spec a with ⟨hadj1, rest1, h1⟩
+        rcases hpar_spec (f a) with ⟨hadj2, rest2, h2⟩
+        have hlen1 : (pathR (Sum.inl a.val)).length = rest1.length + 1 := by
+          rw [h1, SimpleGraph.Walk.length_cons]
+        have hlen2 : (pathR (Sum.inr (f a))).length = rest2.length + 1 := by
+          rw [h2, SimpleGraph.Walk.length_cons]
+        have hrest1_eq : rest1 = pathR (Sum.inr (f a)) :=
+          hpathR_uniq _ _ (by
+            have := hpathR (Sum.inl a.val)
+            rw [h1] at this
+            exact this.of_cons)
+        have hrest2_eq : rest2 = pathR (Sum.inl (par (f a))) :=
+          hpathR_uniq _ _ (by
+            have := hpathR (Sum.inr (f a))
+            rw [h2] at this
+            exact this.of_cons)
+        rw [hrest1_eq] at hlen1
+        rw [hrest2_eq, ← heq] at hlen2
+        omega
+      · rintro ⟨hab, hne_par⟩
+        have hnot_mem : Sum.inl a.val ∉ (pathR (Sum.inr b)).support := by
+          intro hmem
+          rcases hpar_spec b with ⟨hadj2, rest2, h2⟩
+          have hmem_rest : Sum.inl a.val ∈ rest2.support := by
+            rw [h2] at hmem
+            rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hmem
+            exact hmem.resolve_left Sum.inl_ne_inr
+          have hrest2_path : rest2.IsPath := by
+            have := hpathR (Sum.inr b)
+            rw [h2] at this
+            exact this.of_cons
+          have hnot_b : Sum.inr b ∉ rest2.support := by
+            have := hpathR (Sum.inr b)
+            rw [h2] at this
+            exact (SimpleGraph.Walk.cons_isPath_iff _ _).mp this |>.2
+          let sub : T.Walk (Sum.inl (par b)) (Sum.inl a.val) := rest2.takeUntil (Sum.inl a.val) hmem_rest
+          have hsub_path : sub.IsPath := hrest2_path.takeUntil hmem_rest
+          have hsub_not_b : Sum.inr b ∉ sub.support := fun h =>
+            hnot_b (SimpleGraph.Walk.support_takeUntil_subset_support rest2 hmem_rest h)
+          let w1 : T.Walk (Sum.inr b) (Sum.inl a.val) := SimpleGraph.Walk.cons hadj2 sub
+          have hw1_path : w1.IsPath := SimpleGraph.Walk.IsPath.cons hsub_path hsub_not_b
+          let cyc : T.Walk (Sum.inr b) (Sum.inr b) :=
+            SimpleGraph.Walk.cons (show T.Adj (Sum.inr b) (Sum.inl a.val) from hab) w1.reverse
+          have hcyc : cyc.IsCycle := by
+            rw [SimpleGraph.Walk.cons_isCycle_iff]
+            refine ⟨hw1_path.reverse, ?_⟩
+            intro he
+            have hmem_e : s(Sum.inr b, Sum.inl a.val) ∈ w1.edges := by
+              simpa [SimpleGraph.Walk.edges_reverse] using he
+            simp only [w1, SimpleGraph.Walk.edges_cons, List.mem_cons] at hmem_e
+            rcases hmem_e with he1 | he2
+            · rw [Sym2.eq_iff] at he1
+              rcases he1 with ⟨_, h⟩ | ⟨h, _⟩
+              · exact hne_par (Sum.inl.inj h)
+              · exact absurd h Sum.inr_ne_inl
+            · have hb_in := SimpleGraph.Walk.fst_mem_support_of_mem_edges sub he2
+              exact hsub_not_b hb_in
+          exact hT_acyc cyc hcyc
+        have hp_a : (SimpleGraph.Walk.cons (show T.Adj (Sum.inl a.val) (Sum.inr b) from hab)
+            (pathR (Sum.inr b))).IsPath :=
+          SimpleGraph.Walk.IsPath.cons (hpathR (Sum.inr b)) hnot_mem
+        have heq_a : pathR (Sum.inl a.val) =
+            SimpleGraph.Walk.cons (show T.Adj (Sum.inl a.val) (Sum.inr b) from hab)
+              (pathR (Sum.inr b)) :=
+          (hpathR_uniq _ _ hp_a).symm
+        rcases hf_spec a with ⟨hadj1, rest1, h1⟩
+        rw [h1] at heq_a
+        have hv1 := congr_arg (fun q => q.getVert 1) heq_a
+        simp only [SimpleGraph.Walk.getVert_cons_succ, SimpleGraph.Walk.getVert_zero] at hv1
+        exact Sum.inr.inj hv1
+    have hcap : HasCapacities β f := by
+      intro b
+      have hr_par : E r b → par b = r := by
+        intro hrb
+        have hp1 : (SimpleGraph.Walk.cons (show T.Adj (Sum.inr b) (Sum.inl r) from hrb)
+            SimpleGraph.Walk.nil).IsPath := by
+          refine SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil ?_
+          simp
+        have heq1 := (hpathR_uniq _ _ hp1).symm
+        rcases hpar_spec b with ⟨_, _, h2⟩
+        rw [h2] at heq1
+        have hv1 := congr_arg (fun q => q.getVert 1) heq1
+        simp only [SimpleGraph.Walk.getVert_cons_succ, SimpleGraph.Walk.getVert_zero] at hv1
+        exact Sum.inl.inj hv1
+      have hset_card : ({a : LeftAfter r | f a = b} : Set (LeftAfter r)).ncard =
+          ((T.neighborFinset (Sum.inr b)).erase (Sum.inl (par b))).card := by
+        rw [Set.ncard_eq_toFinset_card']
+        refine Finset.card_bij (fun (a : LeftAfter r) _ => Sum.inl a.val) ?_ ?_ ?_
+        · intro a ha
+          have hfab : f a = b := by simpa using ha
+          have ⟨hab, hne⟩ := (hchar a b).mp hfab
+          exact Finset.mem_erase.mpr ⟨fun h => hne (Sum.inl.inj h),
+            (SimpleGraph.mem_neighborFinset T _ _).mpr hab⟩
+        · intro a₁ _ a₂ _ h
+          exact Subtype.ext (Sum.inl.inj h)
+        · intro u hu
+          rcases Finset.mem_erase.mp hu with ⟨hne, hnb⟩
+          rw [SimpleGraph.mem_neighborFinset] at hnb
+          cases u with
+          | inr b' => exact absurd hnb id
+          | inl a =>
+            have har : a ≠ r := by
+              intro hEq
+              subst hEq
+              exact hne (congr_arg Sum.inl (hr_par hnb).symm)
+            refine ⟨⟨a, har⟩, ?_, rfl⟩
+            have hfab : f ⟨a, har⟩ = b := (hchar ⟨a, har⟩ b).mpr ⟨hnb, fun h => hne (congr_arg Sum.inl h)⟩
+            simpa using hfab
+      have hpar_mem : Sum.inl (par b) ∈ T.neighborFinset (Sum.inr b) :=
+        (SimpleGraph.mem_neighborFinset T _ _).mpr (show T.Adj (Sum.inr b) (Sum.inl (par b)) from hpar_edge b)
+      rw [hset_card, Finset.card_erase_of_mem hpar_mem, hdeg_eq b]
+      omega
+    refine ⟨f, hcap, hf_edge, ?_⟩
+    intro a har b hab hrb
+    have hpar_eq : par b = r := by
+      have hp1 : (SimpleGraph.Walk.cons (show T.Adj (Sum.inr b) (Sum.inl r) from hrb)
+          SimpleGraph.Walk.nil).IsPath := by
+        refine SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil ?_
+        simp
+      have heq1 := (hpathR_uniq _ _ hp1).symm
+      rcases hpar_spec b with ⟨_, _, h2⟩
+      rw [h2] at heq1
+      have hv1 := congr_arg (fun q => q.getVert 1) heq1
+      simp only [SimpleGraph.Walk.getVert_cons_succ, SimpleGraph.Walk.getVert_zero] at hv1
+      exact Sum.inl.inj hv1
+    exact (hchar ⟨a, har⟩ b).mpr ⟨hab, by rw [hpar_eq]; exact har⟩
+  -- Step 6: Prove AssignmentUnion W β = T!
+  have hcost_lb : ∀ (r : Fin (n + 1)) (g : LeftAfter r → Fin m), HasCapacities β g →
+      (∑ a : LeftAfter r, u a.val) + ∑ b : Fin m, (β b : ℝ) * v b ≤ AssignmentCost W g ∧
+      ((∀ a : LeftAfter r, E a.val (g a)) →
+        AssignmentCost W g = (∑ a : LeftAfter r, u a.val) + ∑ b : Fin m, (β b : ℝ) * v b) ∧
+      ((∃ a : LeftAfter r, ¬ E a.val (g a)) →
+        (∑ a : LeftAfter r, u a.val) + ∑ b : Fin m, (β b : ℝ) * v b < AssignmentCost W g) := by
+    intro r g hg
+    have hsum_v : ∑ a : LeftAfter r, v (g a) = ∑ b : Fin m, (β b : ℝ) * v b := by
+      calc ∑ a : LeftAfter r, v (g a)
+          = ∑ b : Fin m, ∑ a ∈ Finset.univ.filter (fun a : LeftAfter r => g a = b), v (g a) := by
+              rw [← Finset.sum_fiberwise_of_maps_to (g := g) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+        _ = ∑ b : Fin m, ((Finset.univ.filter (fun a : LeftAfter r => g a = b)).card : ℝ) * v b := by
+              refine Finset.sum_congr rfl fun b _ => ?_
+              have h1 : ∑ a ∈ Finset.univ.filter (fun a : LeftAfter r => g a = b), v (g a) =
+                  ∑ _a ∈ Finset.univ.filter (fun a : LeftAfter r => g a = b), v b :=
+                Finset.sum_congr rfl fun a ha => by rw [(Finset.mem_filter.mp ha).2]
+              rw [h1, Finset.sum_const, nsmul_eq_mul]
+        _ = ∑ b : Fin m, (β b : ℝ) * v b := by
+              refine Finset.sum_congr rfl fun b _ => ?_
+              have hc : (Finset.univ.filter (fun a : LeftAfter r => g a = b)).card = β b := by
+                have := hg b
+                rwa [Set.ncard_eq_toFinset_card', Set.toFinset_setOf] at this
+              rw [hc]
+    have hle_pt : ∀ a : LeftAfter r, u a.val + v (g a) ≤ W a.val (g a) := fun a => by
+      by_cases hE : E a.val (g a)
+      · exact le_of_eq (huv_eq _ _ hE)
+      · exact le_of_lt (huv_lt _ _ hE)
+    refine ⟨?_, ?_, ?_⟩
+    · unfold AssignmentCost
+      rw [← hsum_v, ← Finset.sum_add_distrib]
+      exact Finset.sum_le_sum fun a _ => hle_pt a
+    · intro hall
+      unfold AssignmentCost
+      rw [← hsum_v, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun a _ => (huv_eq _ _ (hall a)).symm
+    · rintro ⟨a₀, ha₀⟩
+      unfold AssignmentCost
+      rw [← hsum_v, ← Finset.sum_add_distrib]
+      exact Finset.sum_lt_sum (fun a _ => hle_pt a) ⟨a₀, Finset.mem_univ a₀, huv_lt _ _ ha₀⟩
+  have huses_iff : ∀ a b, UsesEdge W β a b ↔ E a b := by
     intro a b
     constructor
-    · rintro ⟨r, har, f, hfopt, hfab⟩
-      obtain ⟨fr, hfr_opt, hfr_par⟩ := hopt_tree r
-      have hfr_cost : AssignmentCost W fr = dualConst W f₀ β - uPot W f₀ r := by
-        rw [dual_eq_iff_tight W f₀ fr hfr_opt.1]
-        intro x
-        exact (tightGraph_adj_inl_inr W f₀ x.val (fr x)).mp (hfr_par x).1
-      have h1 : dualConst W f₀ β - uPot W f₀ r ≤ AssignmentCost W f :=
-        dual_lower_bound W f₀ f hfopt.1
-      have h2 : AssignmentCost W f ≤ AssignmentCost W fr := hfopt.2 fr hfr_opt.1
-      have hcost : AssignmentCost W f = dualConst W f₀ β - uPot W f₀ r := by linarith
-      have htight := (dual_eq_iff_tight W f₀ f hfopt.1).mp hcost ⟨a, har⟩
-      simpa [hfab] using htight
-    · intro htight
-      have hmem : Sum.inl a ∈ (tightGraph W f₀).neighborSet (Sum.inr b) :=
-        (tightGraph_adj_inr_inl W f₀ b a).mpr htight
-      have hcard_pos : 0 < ((tightGraph W f₀).neighborSet (Sum.inr b) \ {Sum.inl a}).ncard := by
-        rw [Set.ncard_sdiff_singleton_of_mem hmem, hdeg b]
-        have := hβ b
+    · rintro ⟨r, har, g, ⟨hgcap, hgmin⟩, hgab⟩
+      by_contra hnotE
+      obtain ⟨f, hfcap, hfE, _⟩ := hex_opt_on_T r
+      have hf_eq := (hcost_lb r f hfcap).2.1 hfE
+      have hg_gt := (hcost_lb r g hgcap).2.2 ⟨⟨a, har⟩, by rw [hgab]; exact hnotE⟩
+      have hle := hgmin f hfcap
+      linarith
+    · intro hab
+      -- Pick r ∈ neighborFinset (Sum.inr b) with r ≠ a (exists since card = β b + 1 ≥ 2)
+      have hcard2 : 2 ≤ (T.neighborFinset (Sum.inr b)).card := by
+        have := hβpos b
+        have := hdeg_eq b
         omega
-      obtain ⟨w, hw⟩ := Set.nonempty_of_ncard_ne_zero (Nat.ne_of_gt hcard_pos)
-      simp only [Set.mem_sdiff, SimpleGraph.mem_neighborSet, Set.mem_singleton_iff] at hw
-      obtain ⟨hadj_bw, hwa⟩ := hw
-      cases w with
-      | inr b' => exact absurd hadj_bw (not_tightGraph_adj_inr_inr W f₀ b b')
+      have hex_other : ∃ u ∈ T.neighborFinset (Sum.inr b), u ≠ Sum.inl a := by
+        have ha_mem : Sum.inl a ∈ T.neighborFinset (Sum.inr b) :=
+          (SimpleGraph.mem_neighborFinset T _ _).mpr (show T.Adj (Sum.inr b) (Sum.inl a) from hab)
+        have hpos_er : 0 < ((T.neighborFinset (Sum.inr b)).erase (Sum.inl a)).card := by
+          rw [Finset.card_erase_of_mem ha_mem]
+          omega
+        obtain ⟨u, hu⟩ := Finset.card_pos.mp hpos_er
+        exact ⟨u, (Finset.mem_erase.mp hu).2, (Finset.mem_erase.mp hu).1⟩
+      rcases hex_other with ⟨u, hu_nb, hu_ne⟩
+      rw [SimpleGraph.mem_neighborFinset] at hu_nb
+      cases u with
+      | inr b' => exact absurd hu_nb id
       | inl r =>
-        have har : a ≠ r := fun h => hwa (by rw [h])
-        obtain ⟨fr, hfr_opt, hfr_par⟩ := hopt_tree r
-        have hpar_ab : IsParent W f₀ r (Sum.inl a) (Sum.inr b) := by
-          refine ⟨(tightGraph_adj_inl_inr W f₀ a b).mpr htight,
-            SimpleGraph.Walk.cons hadj_bw SimpleGraph.Walk.nil, ?_, ?_⟩
-          · exact SimpleGraph.Walk.IsPath.nil.cons (by simp)
-          · simp [har]
-        have hfr_ab : fr ⟨a, har⟩ = b := by
-          have hne : (Sum.inl a : Fin (n + 1) ⊕ Fin m) ≠ Sum.inl r :=
-            fun h => har (Sum.inl.inj h)
-          obtain ⟨_, _, huniq⟩ := existsUnique_isParent W f₀ htree r hne
-          have heq := (huniq (Sum.inr (fr ⟨a, har⟩)) (hfr_par ⟨a, har⟩)).trans
-            (huniq (Sum.inr b) hpar_ab).symm
-          exact Sum.inr.inj heq
-        exact ⟨r, har, fr, hfr_opt, hfr_ab⟩
-  unfold AssignmentUnion tightGraph
+        have har : a ≠ r := fun h => hu_ne (congr_arg Sum.inl h.symm)
+        obtain ⟨f, hfcap, hfE, hfab⟩ := hex_opt_on_T r
+        have hf_opt : IsOptimal W β f := by
+          refine ⟨hfcap, fun g hgcap => ?_⟩
+          rw [(hcost_lb r f hfcap).2.1 hfE]
+          exact (hcost_lb r g hgcap).1
+        exact ⟨r, har, f, hf_opt, hfab a har b hab hu_nb⟩
+  have hG_eq_T : AssignmentUnion W β = T := by
+    ext u v
+    cases u <;> cases v <;> simp [AssignmentUnion, SimpleGraph.fromRel, T, bipGraph, huses_iff]
+  rw [hG_eq_T]
+  refine ⟨hT_tree, fun b => ?_⟩
+  rw [← hdeg_eq b, Set.ncard_eq_toFinset_card']
   congr 1
-  funext u v
-  cases u <;> cases v <;> simp [hiff]
 
-end TreeOrientationAndUnion
+end OMA.P_arxiv_2608_22308
 
-end OMA.S_arxiv_2608_22308_Proof
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2608_22308.main := by
-  intro n m W β hβ hsum hW
-  let r₀ : Fin (n + 1) := 0
-  obtain ⟨f₀, hf₀⟩ := OMA.S_arxiv_2608_22308_Proof.exists_isOptimal W β hsum r₀
-  have heq := OMA.S_arxiv_2608_22308_Proof.assignmentUnion_eq_tightGraph W f₀ hβ hsum hW hf₀
-  dsimp only
-  rw [heq]
-  exact ⟨OMA.S_arxiv_2608_22308_Proof.tightGraph_isTree W f₀ hβ hW hf₀,
-    OMA.S_arxiv_2608_22308_Proof.degree_inr_eq W f₀ hβ hsum hW hf₀⟩
+theorem OMA.solution : type_of% @OMA.S_arxiv_2608_22308.main :=
+  OMA.P_arxiv_2608_22308.spanning_tree_hyperassignments
