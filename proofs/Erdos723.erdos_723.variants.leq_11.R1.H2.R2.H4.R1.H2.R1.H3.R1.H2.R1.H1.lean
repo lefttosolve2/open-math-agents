@@ -2,451 +2,501 @@ import OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.List.Basic
 
-/-! Construct explicit representatives by relabeling rows and columns. -/
+/-! Normalize nineteen-column weight-19 support patterns containing a four-element support and no triples. -/
 
-namespace WeightNineteenSupportRelabel
+namespace Erdos723Weight19FourSupport
 
 open Finset
-open scoped BigOperators
 
-abbrev Columns := Fin 19 → Finset (Fin 6)
+private def mapFinset {α : Type*} (e : α ≃ α) : Finset α ≃ Finset α where
+  toFun s := s.map e.toEmbedding
+  invFun s := s.map e.symm.toEmbedding
+  left_inv s := by ext x; simp
+  right_inv s := by ext x; simp
 
-def shared (C : Columns) : Finset (Fin 19) :=
-  Finset.univ.filter fun p => 2 ≤ (C p).card
-
-def layout (C : Columns) : Finset (Finset (Fin 6)) :=
-  (shared C).image C
-
-def fiber (C : Columns) (s : Finset (Fin 6)) : Finset (Fin 19) :=
-  Finset.univ.filter fun p => C p = s
-
-lemma mem_fiber (C : Columns) (s : Finset (Fin 6)) (p : Fin 19) :
-    p ∈ fiber C s ↔ C p = s := by simp [fiber]
-
-lemma injective_shared (C : Columns)
-    (overlap : ∀ p q, p ≠ q → (C p ∩ C q).card ≤ 1) :
-    (shared C : Set (Fin 19)).InjOn C := by
-  intro p hp q hq same
-  by_contra different
-  have small := overlap p q different
-  rw [same,Finset.inter_self] at small
-  have many := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2
-  omega
-
-lemma high_fiber (C : Columns)
-    (overlap : ∀ p q, p ≠ q → (C p ∩ C q).card ≤ 1)
-    (s : Finset (Fin 6)) (many : 2 ≤ s.card) :
-    (fiber C s).card = if s ∈ layout C then 1 else 0 := by
-  by_cases yes : s ∈ layout C
-  · rw [if_pos yes]
-    obtain ⟨p,hp,eq⟩ := Finset.mem_image.mp yes
-    apply Finset.card_eq_one.mpr
-    refine ⟨p,?_⟩
-    ext q
-    rw [mem_fiber,Finset.mem_singleton]
-    constructor
-    · intro hs
-      have hq : q ∈ shared C := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hs.symm ▸ many⟩
-      exact injective_shared C overlap hq hp (hs.trans eq.symm)
-    · rintro rfl
-      exact eq
-  · rw [if_neg yes]
-    apply Finset.card_eq_zero.mpr
-    apply Finset.eq_empty_of_forall_notMem
-    intro p hp
-    have hs := (mem_fiber C s p).mp hp
-    have here : p ∈ shared C := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hs.symm ▸ many⟩
-    exact yes (hs ▸ Finset.mem_image_of_mem C here)
-
-lemma single_fiber (C : Columns)
-    (overlap : ∀ p q, p ≠ q → (C p ∩ C q).card ≤ 1)
-    (a : Fin 6) :
-    (fiber C {a}).card + ((layout C).filter fun s => a ∈ s).card =
-      (Finset.univ.filter fun p => a ∈ C p).card := by
-  let high := (shared C).filter fun p => a ∈ C p
-  have image_high : high.image C = (layout C).filter fun s => a ∈ s := by
-    ext s
-    constructor
-    · rintro hs
-      obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hs
-      obtain ⟨sharedp,one⟩ := Finset.mem_filter.mp hp
-      exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ sharedp,one⟩
-    · rintro hs
-      obtain ⟨in_layout,one⟩ := Finset.mem_filter.mp hs
-      obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp in_layout
-      exact Finset.mem_image.mpr ⟨p,Finset.mem_filter.mpr ⟨hp,one⟩,rfl⟩
-  have inj : (high : Set (Fin 19)).InjOn C := by
-    intro p hp q hq same
-    exact injective_shared C overlap (Finset.filter_subset _ _ hp) (Finset.filter_subset _ _ hq) same
-  have high_count := Finset.card_image_of_injOn inj
-  rw [image_high] at high_count
-  have apart : Disjoint (fiber C {a}) high := by
-    rw [Finset.disjoint_left]
-    intro p hf hp
-    have hs := (mem_fiber C {a} p).mp hf
-    have many := (Finset.mem_filter.mp ((Finset.mem_filter.mp hp).1)).2
-    rw [hs,Finset.card_singleton] at many
-    omega
-  have cover : fiber C {a} ∪ high = Finset.univ.filter fun p => a ∈ C p := by
-    ext p
-    rw [Finset.mem_union, mem_fiber]
-    have hit : p ∈ (Finset.univ.filter fun p => a ∈ C p) ↔ a ∈ C p := by simp
-    rw [hit]
-    constructor
-    · rintro (one | above)
-      · rw [one]
-        simp
-      · exact (Finset.mem_filter.mp above).2
-    · intro on_a
-      by_cases many : 2 ≤ (C p).card
-      · exact Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ p,many⟩,on_a⟩)
-      · apply Or.inl
-        symm
-        apply Finset.eq_of_subset_of_card_le ((Finset.singleton_subset_iff).mpr on_a)
-        rw [Finset.card_singleton]
-        omega
-  rw [high_count,← Finset.card_union_of_disjoint apart,cover]
-
-lemma sum_fibers (C : Columns) : (∑ s : Finset (Fin 6), (fiber C s).card) = 19 := by
-  calc
-    _ = ∑ s : Finset (Fin 6), ∑ p : Fin 19, if C p = s then (1 : Nat) else 0 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      rw [← Finset.sum_filter]
-      simp [fiber]
-    _ = ∑ p : Fin 19, ∑ s : Finset (Fin 6), if C p = s then (1 : Nat) else 0 := Finset.sum_comm
-    _ = 19 := by simp [eq_comm]
-
-theorem relabel_columns (C D : Columns)
-    (c_overlap : ∀ p q, p ≠ q → (C p ∩ C q).card ≤ 1)
-    (d_overlap : ∀ p q, p ≠ q → (D p ∩ D q).card ≤ 1)
-    (c_row : ∀ a, (Finset.univ.filter fun p => a ∈ C p).card = 5)
-    (d_row : ∀ a, (Finset.univ.filter fun p => a ∈ D p).card = 5)
-    (same : layout C = layout D) :
-    ∃ e : Equiv.Perm (Fin 19), ∀ p, D (e p) = C p := by
+private lemma exists_perm_map_eq {α : Type*} [Fintype α] [DecidableEq α]
+    (A B : Finset α) (hcard : A.card = B.card) :
+    ∃ e : Equiv.Perm α, A.map e.toEmbedding = B := by
   classical
-  have counts_ne (s : Finset (Fin 6)) (nonzero : s ≠ ∅) : (fiber C s).card = (fiber D s).card := by
-    by_cases large : 2 ≤ s.card
-    · rw [high_fiber C c_overlap s large,high_fiber D d_overlap s large,same]
-    · have pos : 0 < s.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr nonzero)
-      obtain ⟨a,rfl⟩ := Finset.card_eq_one.mp (by omega : s.card = 1)
-      have left := single_fiber C c_overlap a
-      have right := single_fiber D d_overlap a
-      rw [same,c_row] at left
-      rw [d_row] at right
-      omega
-  have all_counts (s : Finset (Fin 6)) : (fiber C s).card = (fiber D s).card := by
-    by_cases zero : s = ∅
-    · subst s
-      let nonempty := (Finset.univ : Finset (Finset (Fin 6))).erase ∅
-      have agree : (∑ s ∈ nonempty, (fiber C s).card) = ∑ s ∈ nonempty, (fiber D s).card := by
-        apply Finset.sum_congr rfl
-        intro s hs
-        exact counts_ne s (Finset.ne_of_mem_erase hs)
-      have hc := Finset.sum_erase_add Finset.univ (fun s => (fiber C s).card) (Finset.mem_univ ∅)
-      have hd := Finset.sum_erase_add Finset.univ (fun s => (fiber D s).card) (Finset.mem_univ ∅)
-      rw [sum_fibers] at hc hd
-      change (∑ s ∈ nonempty, (fiber C s).card) + (fiber C ∅).card = 19 at hc
-      change (∑ s ∈ nonempty, (fiber D s).card) + (fiber D ∅).card = 19 at hd
-      omega
-    · exact counts_ne s zero
-  let match_card (s : Finset (Fin 6)) : Fintype.card ↥(fiber C s) = Fintype.card ↥(fiber D s) := by
-    rw [Fintype.card_coe,Fintype.card_coe,all_counts]
-  let fibers (s : Finset (Fin 6)) : ↥(fiber C s) ≃ ↥(fiber D s) :=
-    (Fintype.equivOfCardEq (match_card s))
-  let as_fiber (W : Columns) (s : Finset (Fin 6)) : {p // W p = s} ≃ ↥(fiber W s) :=
-    Equiv.subtypeEquivProp (funext fun p => propext (mem_fiber W s p).symm)
-  let mapped (s : Finset (Fin 6)) : {p // C p = s} ≃ {p // D p = s} :=
-    ((as_fiber C s).trans (fibers s)).trans (as_fiber D s).symm
-  let e : Equiv.Perm (Fin 19) :=
-    (Equiv.sigmaFiberEquiv C).symm.trans
-      ((Equiv.sigmaCongrRight mapped).trans (Equiv.sigmaFiberEquiv D))
-  exact ⟨e,fun p => (mapped (C p) ⟨p,rfl⟩).property⟩
-
-end WeightNineteenSupportRelabel
-
-
-namespace WeightNineteenTwoFourLayouts
-
-open Finset
-
-theorem available_pair_patterns (U : Finset (Fin 6)) (P : Finset (Finset (Fin 6)))
-    (four : U.card = 4)
-    (inside : P ⊆ (Finset.univ : Finset (Fin 6)).powersetCard 2 \ U.powersetCard 2)
-    (atMostOne : (((Finset.univ : Finset (Fin 6)).powersetCard 2 \ U.powersetCard 2) \ P).card ≤ 1)
-    (no_complement_if_eight : P.card ≠ 8 ∨ (Finset.univ \ U) ∉ P) :
-    let E := (Finset.univ : Finset (Fin 6)).powersetCard 2 \ U.powersetCard 2
-    P = E ∨ P = E.erase (Finset.univ \ U) := by
-  let D := Finset.univ \ U
-  let E := (Finset.univ : Finset (Fin 6)).powersetCard 2 \ U.powersetCard 2
-  have sizeD : D.card = 2 := by
-    change (Finset.univ \ U).card = 2
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ U),Finset.card_univ,Fintype.card_fin,four]
-  have sizeE : E.card = 9 := by
-    change ((Finset.univ : Finset (Fin 6)).powersetCard 2 \ U.powersetCard 2).card = 9
-    rw [Finset.card_sdiff_of_subset (Finset.powersetCard_mono (Finset.subset_univ U)),
-      Finset.card_powersetCard,Finset.card_powersetCard,Finset.card_univ,Fintype.card_fin,four]
-    decide
-  have D_in_E : D ∈ E := by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _,sizeD⟩,?_⟩
-    intro hD
-    obtain ⟨contained,_⟩ := Finset.mem_powersetCard.mp hD
-    obtain ⟨a,ha⟩ := Finset.card_pos.mp (by omega : 0 < D.card)
-    exact (Finset.mem_sdiff.mp ha).2 (contained ha)
-  by_cases no_gap : (E \ P).card = 0
-  · apply Or.inl
-    apply Finset.eq_of_subset_of_card_le inside
-    have diff := Finset.card_sdiff_of_subset inside
-    change (E \ P).card = E.card - P.card at diff
-    exact Nat.sub_eq_zero_iff_le.mp (diff.symm.trans no_gap)
-  · have gap : (E \ P).card = 1 := by
-      have bound : (E \ P).card ≤ 1 := atMostOne
-      omega
-    have eight : P.card = 8 := by
-      have diff := Finset.card_sdiff_of_subset inside
-      have upper := Finset.card_le_card inside
-      change (E \ P).card = E.card - P.card at diff
-      change P.card ≤ E.card at upper
-      omega
-    have noD : D ∉ P := no_complement_if_eight.resolve_left (not_not_intro eight)
-    have subset : P ⊆ E.erase D := by
-      intro C hC
-      exact Finset.mem_erase.mpr ⟨fun eq => noD (eq ▸ hC),inside hC⟩
-    have size : (E.erase D).card = 8 := by rw [Finset.card_erase_of_mem D_in_E,sizeE]
-    exact Or.inr (Finset.eq_of_subset_of_card_le subset (size ▸ eight.ge))
-
-end WeightNineteenTwoFourLayouts
-
-
-namespace WeightNineteenFourRelabel
-
-open Finset
-
-theorem relabel_four (s : Finset (Fin 6)) (card_four : s.card = 4) (x : Fin 6) (hx : x ∈ s) :
-    ∃ e : Equiv.Perm (Fin 6), e x = 0 ∧ ∀ y, y ∈ s ↔ (e y).val < 4 := by
-  classical
-  let t := Finset.univ \ s
-  have card_two : t.card = 2 := by
-    change (Finset.univ \ s).card = 2
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ s),Finset.card_univ,Fintype.card_fin,card_four]
-  let left0 : Fin 4 ≃ ↥s := (Fintype.equivFinOfCardEq (by rwa [Fintype.card_coe])).symm
-  let left := (Equiv.swap 0 (left0.symm ⟨x,hx⟩)).trans left0
-  let right : Fin 2 ≃ ↥t := (Fintype.equivFinOfCardEq (by rwa [Fintype.card_coe])).symm
-  let asComplement : ↥t ≃ {i // i ∉ s} :=
-    Equiv.subtypeEquivProp (funext fun i => propext (by simp [t]))
-  let pack := (Equiv.sumCongr left (right.trans asComplement)).trans (Equiv.sumCompl (· ∈ s))
-  let fromSum : Fin 4 ⊕ Fin 2 ≃ Fin 6 := finSumFinEquiv
-  let e : Equiv.Perm (Fin 6) := pack.symm.trans fromSum
-  refine ⟨e,?_,?_⟩
-  · have on_zero : pack (.inl 0) = x := by
-      change (left 0).val = x
-      simp [left]
-    have there : pack.symm x = .inl 0 := by
-      rw [← on_zero,Equiv.symm_apply_apply]
-    change fromSum (pack.symm x) = 0
-    rw [there]
-    rfl
-  · intro y
-    let z := pack.symm y
-    have yz : pack z = y := pack.apply_symm_apply _
-    change y ∈ s ↔ (fromSum z).val < 4
-    cases found : z with
-    | inl a =>
-      have ya : y = (left a).val := yz.symm.trans (by
-        rw [found]; rfl)
-      constructor
-      · intro _
-        exact a.isLt
-      · intro _
-        exact ya.symm ▸ (left a).property
-    | inr a =>
-      have ya : y = (right a).val := yz.symm.trans (by
-        rw [found]; rfl)
-      have absent : y ∉ s := fun present => (Finset.mem_sdiff.mp (right a).property).2 (ya ▸ present)
-      have large : ¬ (fromSum (.inr a)).val < 4 := by
-        change ¬ (4 + a.val) < 4
-        omega
-      exact ⟨fun hs => (absent hs).elim, fun ht => (large ht).elim⟩
-
-end WeightNineteenFourRelabel
-
-namespace WeightNineteenFourRelabel
-
-open Finset
-
-def firstFour : Finset (Fin 6) := {0,1,2,3}
-
-def outerPair : Finset (Fin 6) := Finset.univ \ firstFour
-
-def available (S : Finset (Fin 6)) : Finset (Finset (Fin 6)) :=
-  (Finset.univ : Finset (Fin 6)).powersetCard 2 \ S.powersetCard 2
-
-def transform (e : Equiv.Perm (Fin 6)) : Finset (Fin 6) ↪ Finset (Fin 6) :=
-  (Finset.mapEmbedding e.toEmbedding).toEmbedding
-
-lemma first_four_char : ∀ a : Fin 6, a ∈ firstFour ↔ a.val < 4 := by decide +kernel
-
-lemma moves_four (S : Finset (Fin 6)) (e : Equiv.Perm (Fin 6))
-    (form : ∀ y, y ∈ S ↔ (e y).val < 4) :
-    S.map e.toEmbedding = firstFour := by
+  have e1 : ↥A ≃ ↥B := Fintype.equivOfCardEq (by simp [hcard])
+  have e2 : ↥Aᶜ ≃ ↥Bᶜ := Fintype.equivOfCardEq (by simp [hcard])
+  let toFun (x : α) : α :=
+    if h : x ∈ A then (e1 ⟨x, h⟩).val else (e2 ⟨x, Finset.mem_compl.mpr h⟩).val
+  let invFun (y : α) : α :=
+    if h : y ∈ B then (e1.symm ⟨y, h⟩).val else (e2.symm ⟨y, Finset.mem_compl.mpr h⟩).val
+  have hleft : Function.LeftInverse invFun toFun := by
+    intro x
+    by_cases hx : x ∈ A
+    · have hmem : (e1 ⟨x, hx⟩).val ∈ B := (e1 ⟨x, hx⟩).property
+      simp [toFun, invFun, hx, hmem]
+    · have hnot : (e2 ⟨x, Finset.mem_compl.mpr hx⟩).val ∉ B :=
+        Finset.mem_compl.mp (e2 ⟨x, Finset.mem_compl.mpr hx⟩).property
+      simp [toFun, invFun, hx, hnot]
+  have hright : Function.RightInverse invFun toFun := by
+    intro y
+    by_cases hy : y ∈ B
+    · have hmem : (e1.symm ⟨y, hy⟩).val ∈ A := (e1.symm ⟨y, hy⟩).property
+      simp [toFun, invFun, hy, hmem]
+    · have hnot : (e2.symm ⟨y, Finset.mem_compl.mpr hy⟩).val ∉ A :=
+        Finset.mem_compl.mp (e2.symm ⟨y, Finset.mem_compl.mpr hy⟩).property
+      simp [toFun, invFun, hy, hnot]
+  refine ⟨⟨toFun, invFun, hleft, hright⟩, ?_⟩
   ext y
-  rw [Finset.mem_map_equiv,form,(e.apply_symm_apply y),first_four_char]
+  simp only [Equiv.coe_fn_mk, Finset.mem_map, Equiv.toEmbedding_apply]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    simp only [toFun, dif_pos hx]
+    exact (e1 ⟨x, hx⟩).property
+  · intro hy
+    refine ⟨(e1.symm ⟨y, hy⟩).val, (e1.symm ⟨y, hy⟩).property, ?_⟩
+    simp [toFun, (e1.symm ⟨y, hy⟩).property]
 
-lemma move_available (S : Finset (Fin 6)) (e : Equiv.Perm (Fin 6)) :
-    (available S).map (transform e) = available (S.map e.toEmbedding) := by
-  unfold available transform
-  rw [Finset.map_sdiff,← Finset.powersetCard_map,← Finset.powersetCard_map,Finset.map_univ_equiv]
-
-theorem normal_four_pairs (S : Finset (Fin 6)) (F : Finset (Finset (Fin 6)))
-    (four : S.card = 4)
-    (all : F = insert S (available S) ∨ F = insert S ((available S).erase (Finset.univ \ S))) :
-    ∃ e : Equiv.Perm (Fin 6),
-      F.map (transform e) = insert firstFour (available firstFour) ∨
-      F.map (transform e) = insert firstFour ((available firstFour).erase outerPair) := by
-  obtain ⟨x,hx⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
-  obtain ⟨e,_,chosen⟩ := relabel_four S four x hx
-  have moved := moves_four S e chosen
-  have outside : (Finset.univ \ S).map e.toEmbedding = outerPair := by
-    rw [Finset.map_sdiff,Finset.map_univ_equiv,moved]
+private lemma exists_perm_of_count_eq {α : Type*} [DecidableEq α] {n : ℕ}
+    (f g : Fin n → α)
+    (hcount : ∀ x : α,
+      (Finset.univ.filter fun p => f p = x).card = (Finset.univ.filter fun p => g p = x).card) :
+    ∃ π : Equiv.Perm (Fin n), ∀ p, f (π p) = g p := by
+  classical
+  let ef (x : α) : {p : Fin n // g p = x} ≃ {p : Fin n // f p = x} :=
+    Fintype.equivOfCardEq (by
+      simp only [Fintype.card_subtype]
+      exact (hcount x).symm)
+  let toFun (p : Fin n) : Fin n := (ef (g p) ⟨p, rfl⟩).val
+  let invFun (q : Fin n) : Fin n := ((ef (f q)).symm ⟨q, rfl⟩).val
+  have hfg (p : Fin n) : f (toFun p) = g p := (ef (g p) ⟨p, rfl⟩).property
+  have hgf (q : Fin n) : g (invFun q) = f q := ((ef (f q)).symm ⟨q, rfl⟩).property
+  have hsymm_cast : ∀ {x y : α} (h : x = y) (a : {q : Fin n // f q = x}),
+      ((ef x).symm a).val = ((ef y).symm ⟨a.val, h ▸ a.property⟩).val := by
+    rintro x _ rfl a
     rfl
-  refine ⟨e,?_⟩
-  rcases all with yes | no
-  · apply Or.inl
-    rw [yes,Finset.map_insert,move_available]
-    change insert (S.map e.toEmbedding) (available (S.map e.toEmbedding)) = _
-    rw [moved]
-  · apply Or.inr
-    rw [no,Finset.map_insert,Finset.map_erase,move_available]
-    change insert (S.map e.toEmbedding) ((available (S.map e.toEmbedding)).erase
-      ((Finset.univ \ S).map e.toEmbedding)) = _
-    rw [moved,outside]
+  have hto_cast : ∀ {x y : α} (h : x = y) (a : {p : Fin n // g p = x}),
+      (ef x a).val = (ef y ⟨a.val, h ▸ a.property⟩).val := by
+    rintro x _ rfl a
+    rfl
+  have hleft : Function.LeftInverse invFun toFun := by
+    intro p
+    change ((ef (f (toFun p))).symm ⟨toFun p, rfl⟩).val = p
+    rw [hsymm_cast (hfg p)]
+    have heq : (⟨toFun p, hfg p⟩ : {q : Fin n // f q = g p}) = ef (g p) ⟨p, rfl⟩ :=
+      Subtype.ext rfl
+    rw [heq, Equiv.symm_apply_apply]
+  have hright : Function.RightInverse invFun toFun := by
+    intro q
+    change (ef (g (invFun q)) ⟨invFun q, rfl⟩).val = q
+    rw [hto_cast (hgf q)]
+    have heq : (⟨invFun q, hgf q⟩ : {p : Fin n // g p = f q}) = (ef (f q)).symm ⟨q, rfl⟩ :=
+      Subtype.ext rfl
+    rw [heq, Equiv.apply_symm_apply]
+  exact ⟨⟨toFun, invFun, hleft, hright⟩, hfg⟩
 
-end WeightNineteenFourRelabel
+private def U0 : Finset (Fin 6) := {0, 1, 2, 3}
 
-namespace WeightNineteenFourNormalize
+private def E0 : Finset (Finset (Fin 6)) :=
+  (Finset.univ : Finset (Fin 6)).powersetCard 2 \ U0.powersetCard 2
 
-open Finset WeightNineteenSupportRelabel WeightNineteenFourRelabel WeightNineteenTwoFourLayouts
+private def F0 : Finset (Finset (Fin 6)) := insert U0 E0
 
-def relabel (C : Columns) (e : Equiv.Perm (Fin 6)) : Columns :=
-  fun p => (C p).map e.toEmbedding
+private def F1 : Finset (Finset (Fin 6)) := insert U0 (E0.erase (Finset.univ \ U0))
 
-lemma layout_relabel (C : Columns) (e : Equiv.Perm (Fin 6)) :
-    layout (relabel C e) = (layout C).map (transform e) := by
-  have same : shared (relabel C e) = shared C := by
-    ext p
-    simp only [shared,Finset.mem_filter,relabel,Finset.card_map]
-  unfold layout
-  rw [same,Finset.map_eq_image,Finset.image_image]
-  rfl
+private def D (i : Fin 2) (p : Fin 19) : Finset (Fin 6) :=
+  ((([[[0, 1, 2, 3], [0, 4], [0, 5], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5],
+       [0], [0], [1], [1], [2], [2], [3], [3], []],
+      [[0, 1, 2, 3], [0, 4], [0, 5], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5],
+       [0], [0], [1], [1], [2], [2], [3], [3], [4], [5]]] : List (List (List (Fin 6))))[i.val]!)[p.val]!).toFinset
 
-theorem use_canonical_columns (C D : Columns) (e : Equiv.Perm (Fin 6))
-    (overlap : ∀ p q, p ≠ q → (C p ∩ C q).card ≤ 1)
-    (rows : ∀ a, (Finset.univ.filter fun p => a ∈ C p).card = 5)
-    (targetOverlap : ∀ p q, p ≠ q → (D p ∩ D q).card ≤ 1)
-    (targetRows : ∀ a, (Finset.univ.filter fun p => a ∈ D p).card = 5)
-    (matched : (layout C).map (transform e) = layout D) :
-    ∃ π : Equiv.Perm (Fin 19), ∀ p, relabel C e (π p) = D p := by
-  have movedOverlap (p q : Fin 19) (different : p ≠ q) :
-      (relabel C e p ∩ relabel C e q).card ≤ 1 := by
-    have same : relabel C e p ∩ relabel C e q = (C p ∩ C q).map e.toEmbedding := by
-      ext a
-      simp only [relabel,Finset.mem_inter,Finset.mem_map_equiv]
-    rw [same,Finset.card_map]
-    exact overlap p q different
-  have movedRows (a : Fin 6) : (Finset.univ.filter fun p => a ∈ relabel C e p).card = 5 := by
-    have same : (Finset.univ.filter fun p => a ∈ relabel C e p) =
-        Finset.univ.filter fun p => e.symm a ∈ C p := by
-      ext p
-      simp only [relabel,Finset.mem_filter,Finset.mem_map_equiv]
-    rw [same,rows]
-  obtain ⟨π,form⟩ := relabel_columns (relabel C e) D movedOverlap targetOverlap movedRows targetRows
-    ((layout_relabel C e).trans matched)
-  exact ⟨π.symm,fun p => by simpa only [Equiv.apply_symm_apply] using (form (π.symm p)).symm⟩
+private lemma card_U0 : U0.card = 4 := by decide
 
-lemma normal_pair_family (F : Finset (Finset (Fin 6))) (U : Finset (Fin 6))
-    (hu : U ∈ F) (four : U.card = 4)
-    (sizes : ∀ T ∈ F, 2 ≤ T.card ∧ T.card ≤ 4)
-    (overlap : ∀ T ∈ F, ∀ V ∈ F, T ≠ V → (T ∩ V).card ≤ 1)
-    (none : ∀ T ∈ F, T.card ≠ 3)
-    (missing : (available U \ (F.filter fun T => T.card = 2)).card ≤ 1)
-    (complement : (F.filter fun T => T.card = 2).card ≠ 8 ∨
-      (Finset.univ \ U) ∉ (F.filter fun T => T.card = 2)) :
-    F = insert U (available U) ∨ F = insert U ((available U).erase (Finset.univ \ U)) := by
-  let P := F.filter fun T => T.card = 2
-  have subset : P ⊆ available U := by
-    intro T ht
-    obtain ⟨mem,two⟩ := Finset.mem_filter.mp ht
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _,two⟩,?_⟩
-    intro onU
-    have diff : T ≠ U := fun eq => by rw [eq] at two; omega
-    have small := overlap T mem U hu diff
-    rw [Finset.inter_eq_left.mpr (Finset.mem_powersetCard.mp onU).1] at small
+private lemma card_E0 : E0.card = 9 := by decide
+
+private lemma compl_U0_mem_E0 : (Finset.univ \ U0) ∈ E0 := by decide
+
+private lemma count_D0 (S : Finset (Fin 6)) :
+    (Finset.univ.filter fun p : Fin 19 => D 0 p = S).card =
+      if 2 ≤ S.card then (if S ∈ F0 then 1 else 0)
+      else if S.card = 1 then 5 - (F0.filter fun T => S ⊆ T).card
+      else 19 - F0.card - ∑ a : Fin 6, (5 - (F0.filter fun T => a ∈ T).card) := by
+  revert S
+  decide +kernel
+
+private lemma count_D1 (S : Finset (Fin 6)) :
+    (Finset.univ.filter fun p : Fin 19 => D 1 p = S).card =
+      if 2 ≤ S.card then (if S ∈ F1 then 1 else 0)
+      else if S.card = 1 then 5 - (F1.filter fun T => S ⊆ T).card
+      else 19 - F1.card - ∑ a : Fin 6, (5 - (F1.filter fun T => a ∈ T).card) := by
+  revert S
+  decide +kernel
+
+private lemma count_formula (C' : Fin 19 → Finset (Fin 6))
+    (hinter : ∀ p q, p ≠ q → (C' p ∩ C' q).card ≤ 1)
+    (hdeg : ∀ a : Fin 6, (Finset.univ.filter fun p => a ∈ C' p).card = 5)
+    (F' : Finset (Finset (Fin 6)))
+    (hF' : F' = (Finset.univ.filter fun p => 2 ≤ (C' p).card).image C')
+    (S : Finset (Fin 6)) :
+    (Finset.univ.filter fun p : Fin 19 => C' p = S).card =
+      if 2 ≤ S.card then (if S ∈ F' then 1 else 0)
+      else if S.card = 1 then 5 - (F'.filter fun T => S ⊆ T).card
+      else 19 - F'.card - ∑ a : Fin 6, (5 - (F'.filter fun T => a ∈ T).card) := by
+  have hge2_inj : ∀ p q : Fin 19, 2 ≤ (C' p).card → C' p = C' q → p = q := by
+    intro p q hp heq
+    by_contra hne
+    have hle := hinter p q hne
+    rw [heq, Finset.inter_self] at hle
+    rw [heq] at hp
     omega
-  have covered : F = insert U P := by
-    ext T
-    rw [Finset.mem_insert,Finset.mem_filter]
-    constructor
-    · intro ht
-      by_cases isTwo : T.card = 2
-      · exact Or.inr ⟨ht,isTwo⟩
-      · left
-        by_contra diff
-        have bound := sizes T ht
-        have n3 := none T ht
-        have small := overlap T ht U hu diff
-        have all := Finset.card_union_add_card_inter T U
-        have cap := (Finset.card_le_card (Finset.subset_univ (T ∪ U))).trans_eq (Fintype.card_fin 6)
+  have hge2_count : ∀ T : Finset (Fin 6), 2 ≤ T.card →
+      (Finset.univ.filter fun p : Fin 19 => C' p = T).card = if T ∈ F' then 1 else 0 := by
+    intro T hT
+    by_cases hmem : T ∈ F'
+    · rw [if_pos hmem, hF'] at *
+      obtain ⟨p0, hp0, hCp0⟩ := Finset.mem_image.mp hmem
+      have hset : (Finset.univ.filter fun p : Fin 19 => C' p = T) = {p0} := by
+        ext p
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+        constructor
+        · intro hCp
+          exact hge2_inj p p0 (by rw [hCp]; exact hT) (hCp.trans hCp0.symm)
+        · rintro rfl
+          exact hCp0
+      rw [hset, Finset.card_singleton]
+    · rw [if_neg hmem]
+      apply Finset.card_eq_zero.mpr
+      ext p
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+      intro hCp
+      apply hmem
+      rw [hF']
+      exact Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_univ p, by rw [hCp]; exact hT⟩, hCp⟩
+  have hsing_count : ∀ a : Fin 6,
+      (Finset.univ.filter fun p : Fin 19 => C' p = {a}).card =
+        5 - (F'.filter fun T => a ∈ T).card := by
+    intro a
+    let A := Finset.univ.filter fun p : Fin 19 => a ∈ C' p
+    let A1 := A.filter fun p => (C' p).card = 1
+    let A2 := A.filter fun p => 2 ≤ (C' p).card
+    have hdisj : Disjoint A1 A2 := by
+      rw [Finset.disjoint_left]
+      intro p hp1 hp2
+      have h1 := (Finset.mem_filter.mp hp1).2
+      have h2 := (Finset.mem_filter.mp hp2).2
+      omega
+    have hunion : A1 ∪ A2 = A := by
+      ext p
+      simp only [A1, A2, A, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> exact h
+      · intro ha
+        have hpos : 0 < (C' p).card := Finset.card_pos.mpr ⟨a, ha⟩
+        by_cases h1 : (C' p).card = 1
+        · exact Or.inl ⟨ha, h1⟩
+        · exact Or.inr ⟨ha, by omega⟩
+    have hA1 : A1 = Finset.univ.filter fun p : Fin 19 => C' p = {a} := by
+      ext p
+      simp only [A1, A, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨ha, h1⟩
+        obtain ⟨b, hb⟩ := Finset.card_eq_one.mp h1
+        rw [hb] at ha ⊢
+        simp only [Finset.mem_singleton] at ha
+        rw [ha]
+      · intro h
+        rw [h]
+        simp
+    have hA2_img : A2.image C' = F'.filter fun T => a ∈ T := by
+      ext T
+      simp only [A2, A, hF', Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨p, ⟨ha, h2⟩, rfl⟩
+        exact ⟨⟨p, h2, rfl⟩, ha⟩
+      · rintro ⟨⟨p, h2, rfl⟩, ha⟩
+        exact ⟨p, ⟨ha, h2⟩, rfl⟩
+    have hA2_card : A2.card = (F'.filter fun T => a ∈ T).card := by
+      rw [← hA2_img]
+      refine (Finset.card_image_of_injOn ?_).symm
+      intro p hp q hq heq
+      exact hge2_inj p q (Finset.mem_filter.mp hp).2 heq
+    have hsum : A1.card + A2.card = 5 := by
+      rw [← Finset.card_union_of_disjoint hdisj, hunion]
+      exact hdeg a
+    rw [← hA1, ← hA2_card]
+    omega
+  by_cases h2 : 2 ≤ S.card
+  · rw [if_pos h2]
+    exact hge2_count S h2
+  · rw [if_neg h2]
+    by_cases h1 : S.card = 1
+    · rw [if_pos h1]
+      obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h1
+      simpa only [Finset.singleton_subset_iff] using hsing_count a
+    · rw [if_neg h1]
+      have hS0 : S = ∅ := Finset.card_eq_zero.mp (by omega)
+      subst hS0
+      let B0 := Finset.univ.filter fun p : Fin 19 => (C' p).card = 0
+      let B1 := Finset.univ.filter fun p : Fin 19 => (C' p).card = 1
+      let B2 := Finset.univ.filter fun p : Fin 19 => 2 ≤ (C' p).card
+      have hB0 : B0 = Finset.univ.filter fun p : Fin 19 => C' p = ∅ := by
+        ext p
+        simp [B0, Finset.card_eq_zero]
+      have hB2_card : B2.card = F'.card := by
+        rw [hF']
+        refine (Finset.card_image_of_injOn ?_).symm
+        intro p hp q hq heq
+        exact hge2_inj p q (Finset.mem_filter.mp hp).2 heq
+      have hB1_card : B1.card = ∑ a : Fin 6, (Finset.univ.filter fun p : Fin 19 => C' p = {a}).card := by
+        have hbiU : B1 = Finset.univ.biUnion (fun a : Fin 6 => Finset.univ.filter fun p : Fin 19 => C' p = {a}) := by
+          ext p
+          simp only [B1, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion]
+          constructor
+          · intro hc
+            obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hc
+            exact ⟨a, ha⟩
+          · rintro ⟨a, ha⟩
+            rw [ha, Finset.card_singleton]
+        rw [hbiU, Finset.card_biUnion]
+        intro a _ b _ hab
+        simp only [Function.onFun]
+        rw [Finset.disjoint_left]
+        intro p hpa hpb
+        have ha : C' p = {a} := (Finset.mem_filter.mp hpa).2
+        have hb : C' p = {b} := (Finset.mem_filter.mp hpb).2
+        exact hab (Finset.singleton_injective (ha.symm.trans hb))
+      have hd01 : Disjoint B0 B1 := by
+        rw [Finset.disjoint_left]; intro p h0 h1
+        have := (Finset.mem_filter.mp h0).2
+        have := (Finset.mem_filter.mp h1).2
         omega
-    · rintro (rfl | ⟨ht,_⟩)
-      · exact hu
-      · exact ht
-  rcases available_pair_patterns U P four subset missing complement with h | h
-  · exact Or.inl (covered.trans (congrArg (insert U) h))
-  · exact Or.inr (covered.trans (congrArg (insert U) h))
+      have hd01_2 : Disjoint (B0 ∪ B1) B2 := by
+        rw [Finset.disjoint_left]; intro p h01 h2'
+        have h2v := (Finset.mem_filter.mp h2').2
+        rcases Finset.mem_union.mp h01 with h0 | h1
+        · have := (Finset.mem_filter.mp h0).2; omega
+        · have := (Finset.mem_filter.mp h1).2; omega
+      have hall : (B0 ∪ B1) ∪ B2 = (Finset.univ : Finset (Fin 19)) := by
+        ext p
+        simp only [B0, B1, B2, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+        omega
+      have htot : B0.card + B1.card + B2.card = 19 := by
+        calc B0.card + B1.card + B2.card
+            = ((B0 ∪ B1) ∪ B2).card := by
+              rw [Finset.card_union_of_disjoint hd01_2, Finset.card_union_of_disjoint hd01]
+          _ = (Finset.univ : Finset (Fin 19)).card := congrArg Finset.card hall
+          _ = 19 := by decide
+      rw [← hB0]
+      have hsum_eq : ∑ a : Fin 6, (5 - (F'.filter fun T => a ∈ T).card) = B1.card := by
+        rw [hB1_card]
+        refine Finset.sum_congr rfl fun a _ => (hsing_count a).symm
+      rw [hsum_eq, ← hB2_card]
+      omega
 
-end WeightNineteenFourNormalize
+end Erdos723Weight19FourSupport
 
-
-open Finset WeightNineteenSupportRelabel WeightNineteenFourRelabel WeightNineteenFourNormalize
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
-theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H3_R1_H2_R1.H1 := by
-  unfold OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H3_R1_H2_R1.H1
-  dsimp only
-  intro C overlap rows maxSize U hU four none missing complement
-
-  let F := layout C
-  have sizes (V : Finset (Fin 6)) (hv : V ∈ F) : 2 ≤ V.card ∧ V.card ≤ 4 := by
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hv
-    exact ⟨(Finset.mem_filter.mp hp).2,maxSize p⟩
-  have separated (V : Finset (Fin 6)) (hv : V ∈ F) (W : Finset (Fin 6)) (hw : W ∈ F)
-      (different : V ≠ W) : (V ∩ W).card ≤ 1 := by
-    obtain ⟨p,_,rfl⟩ := Finset.mem_image.mp hv
-    obtain ⟨q,_,rfl⟩ := Finset.mem_image.mp hw
-    exact overlap p q (fun eq => different (congrArg C eq))
-
-  have h := normal_pair_family F U hU four sizes separated none missing complement
-  obtain ⟨e,cases⟩ := normal_four_pairs U F four h
-  let D (i : Fin 2) (q : Fin 19) := ((([[[0, 1, 2, 3], [0, 4], [0, 5], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5], [0], [0], [1], [1], [2], [2], [3], [3], []], [[0, 1, 2, 3], [0, 4], [0, 5], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5], [0], [0], [1], [1], [2], [2], [3], [3], [4], [5]]] : List (List (List (Fin 6))))[i.val]!)[q.val]!).toFinset
-  have targetOverlap : ∀ i : Fin 2, ∀ p q : Fin 19, p ≠ q → (D i p ∩ D i q).card ≤ 1 := by
-    decide +kernel
-  have targetRows : ∀ i : Fin 2, ∀ a : Fin 6, (Finset.univ.filter fun p => a ∈ D i p).card = 5 := by
-    decide +kernel
-  have left : layout (D 0) = insert firstFour (available firstFour) := by decide +kernel
-  have right : layout (D 1) = insert firstFour ((available firstFour).erase outerPair) := by decide +kernel
-  rcases cases with h | h
-  · obtain ⟨π,matched⟩ := use_canonical_columns C (D 0) e overlap rows (targetOverlap 0) (targetRows 0) (h.trans left.symm)
-    exact ⟨0,e,π,matched⟩
-  · obtain ⟨π,matched⟩ := use_canonical_columns C (D 1) e overlap rows (targetOverlap 1) (targetRows 1) (h.trans right.symm)
-    exact ⟨1,e,π,matched⟩
-
+theorem OMA.solution :
+    OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R1_H2_R1_H3_R1_H2_R1.H1 := by
+  classical
+  intro C hinter hdeg hle4 F P U hUF hUcard E hno3 hdiff hnot8
+  obtain ⟨e, heU⟩ := Erdos723Weight19FourSupport.exists_perm_map_eq
+    U Erdos723Weight19FourSupport.U0 (hUcard.trans Erdos723Weight19FourSupport.card_U0.symm)
+  let C' (p : Fin 19) : Finset (Fin 6) := (C p).map e.toEmbedding
+  let f1 := Erdos723Weight19FourSupport.mapFinset e
+  have hinter' : ∀ p q, p ≠ q → (C' p ∩ C' q).card ≤ 1 := by
+    intro p q hne
+    have hmap : C' p ∩ C' q = (C p ∩ C q).map e.toEmbedding := by
+      ext y
+      simp only [C', Finset.mem_inter, Finset.mem_map, Equiv.toEmbedding_apply]
+      constructor
+      · rintro ⟨⟨x1, hx1, rfl⟩, ⟨x2, hx2, hx2eq⟩⟩
+        have hx : x2 = x1 := e.injective hx2eq
+        exact ⟨x1, ⟨hx1, hx ▸ hx2⟩, rfl⟩
+      · rintro ⟨x, ⟨hx1, hx2⟩, rfl⟩
+        exact ⟨⟨x, hx1, rfl⟩, ⟨x, hx2, rfl⟩⟩
+    rw [hmap, Finset.card_map]
+    exact hinter p q hne
+  have hdeg' : ∀ a : Fin 6, (Finset.univ.filter fun p => a ∈ C' p).card = 5 := by
+    intro a
+    have hfilt : (Finset.univ.filter fun p => a ∈ C' p) =
+        (Finset.univ.filter fun p => e.symm a ∈ C p) := by
+      ext p
+      simp only [C', Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map_equiv]
+    rw [hfilt]
+    exact hdeg (e.symm a)
+  have hle4' : ∀ p, (C' p).card ≤ 4 := by
+    intro p
+    simpa [C'] using hle4 p
+  let F' := (Finset.univ.filter fun p => 2 ≤ (C' p).card).image C'
+  let P' := F'.filter fun T => T.card = 2
+  have hF'_eq : F' = F.map f1.toEmbedding := by
+    ext T
+    simp only [F', F, C', f1, Erdos723Weight19FourSupport.mapFinset, Finset.mem_image,
+      Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Equiv.toEmbedding_apply,
+      Equiv.coe_fn_mk, Finset.card_map]
+    constructor
+    · rintro ⟨p, hp, rfl⟩
+      exact ⟨C p, ⟨p, hp, rfl⟩, rfl⟩
+    · rintro ⟨S, ⟨p, hp, rfl⟩, rfl⟩
+      exact ⟨p, hp, rfl⟩
+  have hP'_eq : P' = P.map f1.toEmbedding := by
+    ext T
+    simp only [P', P, hF'_eq, f1, Erdos723Weight19FourSupport.mapFinset, Finset.mem_filter,
+      Finset.mem_map, Equiv.toEmbedding_apply, Equiv.coe_fn_mk]
+    constructor
+    · rintro ⟨⟨S, hSF, rfl⟩, hcard⟩
+      exact ⟨S, ⟨hSF, by simpa using hcard⟩, rfl⟩
+    · rintro ⟨S, ⟨hSF, hcard⟩, rfl⟩
+      exact ⟨⟨S, hSF, rfl⟩, by simpa using hcard⟩
+  have hE0_eq : Erdos723Weight19FourSupport.E0 = E.map f1.toEmbedding := by
+    ext T
+    simp only [Erdos723Weight19FourSupport.E0, E, f1, Erdos723Weight19FourSupport.mapFinset,
+      Finset.mem_sdiff, Finset.mem_powersetCard, Finset.subset_univ, true_and,
+      Finset.mem_map, Equiv.toEmbedding_apply, Equiv.coe_fn_mk]
+    constructor
+    · rintro ⟨hT2, hnotU0⟩
+      refine ⟨T.map e.symm.toEmbedding, ⟨by simp [hT2], ?_⟩, by ext x; simp⟩
+      rintro ⟨hsub, _⟩
+      apply hnotU0
+      refine ⟨?_, hT2⟩
+      intro y hy
+      rw [← heU]
+      exact Finset.mem_map.mpr ⟨e.symm y, hsub (Finset.mem_map_equiv.mpr (by simpa using hy)), by simp⟩
+    · rintro ⟨S, ⟨hS2, hnotU⟩, rfl⟩
+      refine ⟨by simp [hS2], ?_⟩
+      rintro ⟨hsub, _⟩
+      apply hnotU
+      refine ⟨?_, hS2⟩
+      intro x hx
+      have h1 : e x ∈ U.map e.toEmbedding := heU ▸ hsub (Finset.mem_map.mpr ⟨x, hx, rfl⟩)
+      obtain ⟨x', hx', hx'eq⟩ := Finset.mem_map.mp h1
+      exact (e.injective hx'eq) ▸ hx'
+  have hU0_mem : Erdos723Weight19FourSupport.U0 ∈ F' := by
+    rw [hF'_eq]
+    exact Finset.mem_map.mpr ⟨U, hUF, heU⟩
+  have hno3' : ∀ T ∈ F', T.card ≠ 3 := by
+    intro T hT
+    rw [hF'_eq] at hT
+    obtain ⟨S, hSF, rfl⟩ := Finset.mem_map.mp hT
+    simpa [f1, Erdos723Weight19FourSupport.mapFinset] using hno3 S hSF
+  have hdiff' : (Erdos723Weight19FourSupport.E0 \ P').card ≤ 1 := by
+    have hsdiff : Erdos723Weight19FourSupport.E0 \ P' = (E \ P).map f1.toEmbedding := by
+      ext T
+      rw [hE0_eq, hP'_eq]
+      simp only [Finset.mem_sdiff, Finset.mem_map, Equiv.toEmbedding_apply]
+      constructor
+      · rintro ⟨⟨S, hSE, rfl⟩, hnotP⟩
+        exact ⟨S, ⟨hSE, fun hSP => hnotP ⟨S, hSP, rfl⟩⟩, rfl⟩
+      · rintro ⟨S, ⟨hSE, hnotP⟩, rfl⟩
+        exact ⟨⟨S, hSE, rfl⟩, fun ⟨S', hS'P, hEq⟩ => hnotP ((f1.injective hEq) ▸ hS'P)⟩
+    rw [hsdiff, Finset.card_map]
+    exact hdiff
+  have hnot8' : P'.card ≠ 8 ∨ (Finset.univ \ Erdos723Weight19FourSupport.U0) ∉ P' := by
+    rcases hnot8 with h | h
+    · left
+      rw [hP'_eq, Finset.card_map]
+      exact h
+    · right
+      rw [hP'_eq]
+      intro hmem
+      obtain ⟨S, hSP, hSe⟩ := Finset.mem_map.mp hmem
+      apply h
+      have hSeq : S = Finset.univ \ U := by
+        ext x
+        simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
+        have h1 : e x ∈ S.map e.toEmbedding ↔ e x ∈ Finset.univ \ Erdos723Weight19FourSupport.U0 := by
+          rw [show S.map e.toEmbedding = Finset.univ \ Erdos723Weight19FourSupport.U0 from hSe]
+        simp only [Finset.mem_map, Equiv.toEmbedding_apply, Finset.mem_sdiff, Finset.mem_univ, true_and] at h1
+        constructor
+        · intro hx hxU
+          exact (h1.mp ⟨x, hx, rfl⟩) (heU ▸ Finset.mem_map.mpr ⟨x, hxU, rfl⟩)
+        · intro hnotU
+          have henot : e x ∉ Erdos723Weight19FourSupport.U0 := by
+            rw [← heU]
+            intro hmemU
+            obtain ⟨x', hx', hx'eq⟩ := Finset.mem_map.mp hmemU
+            exact hnotU ((e.injective hx'eq) ▸ hx')
+          obtain ⟨x', hx', hx'eq⟩ := h1.mpr henot
+          exact (e.injective hx'eq) ▸ hx'
+      exact hSeq ▸ hSP
+  have hP'_sub_E0 : P' ⊆ Erdos723Weight19FourSupport.E0 := by
+    intro T hT
+    have hTF : T ∈ F' := (Finset.mem_filter.mp hT).1
+    have hT2 : T.card = 2 := (Finset.mem_filter.mp hT).2
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hT2⟩, ?_⟩
+    intro hTU0
+    have hsub : T ⊆ Erdos723Weight19FourSupport.U0 := (Finset.mem_powersetCard.mp hTU0).1
+    obtain ⟨p, _, hCp⟩ := Finset.mem_image.mp hTF
+    obtain ⟨q, _, hCq⟩ := Finset.mem_image.mp hU0_mem
+    have hpq : p ≠ q := by
+      intro heq
+      have hcardEq : T.card = Erdos723Weight19FourSupport.U0.card := by rw [← hCp, heq, hCq]
+      rw [hT2, Erdos723Weight19FourSupport.card_U0] at hcardEq
+      omega
+    have hinter_le := hinter' p q hpq
+    rw [hCp, hCq, Finset.inter_eq_left.mpr hsub, hT2] at hinter_le
+    omega
+  have hF'_split : F' = insert Erdos723Weight19FourSupport.U0 P' := by
+    ext T
+    simp only [Finset.mem_insert]
+    constructor
+    · intro hTF
+      by_cases hTU : T = Erdos723Weight19FourSupport.U0
+      · exact Or.inl hTU
+      · right
+        obtain ⟨p, hp, hCp⟩ := Finset.mem_image.mp hTF
+        have hge2 : 2 ≤ T.card := hCp ▸ (Finset.mem_filter.mp hp).2
+        have hle4T : T.card ≤ 4 := hCp ▸ hle4' p
+        have hne3 : T.card ≠ 3 := hno3' T hTF
+        have hne4 : T.card ≠ 4 := by
+          intro hT4
+          obtain ⟨q, _, hCq⟩ := Finset.mem_image.mp hU0_mem
+          have hpq : p ≠ q := fun heq => hTU (hCp.symm.trans (heq ▸ hCq))
+          have hle1 := hinter' p q hpq
+          rw [hCp, hCq] at hle1
+          have hun : (T ∪ Erdos723Weight19FourSupport.U0).card ≤ 6 := by
+            simpa using Finset.card_le_univ (T ∪ Erdos723Weight19FourSupport.U0)
+          have hiu := Finset.card_union_add_card_inter T Erdos723Weight19FourSupport.U0
+          rw [hT4, Erdos723Weight19FourSupport.card_U0] at hiu
+          omega
+        exact Finset.mem_filter.mpr ⟨hTF, by omega⟩
+    · rintro (rfl | hTP)
+      · exact hU0_mem
+      · exact (Finset.mem_filter.mp hTP).1
+  have hsum_E0 : (Erdos723Weight19FourSupport.E0 \ P').card + P'.card = 9 := by
+    have h := Finset.card_sdiff_add_card_eq_card hP'_sub_E0
+    rw [Erdos723Weight19FourSupport.card_E0] at h
+    exact h
+  by_cases h0 : (Erdos723Weight19FourSupport.E0 \ P').card = 0
+  · have hPE0 : P' = Erdos723Weight19FourSupport.E0 := by
+      have hemp : Erdos723Weight19FourSupport.E0 \ P' = ∅ := Finset.card_eq_zero.mp h0
+      exact Finset.Subset.antisymm hP'_sub_E0 (Finset.sdiff_eq_empty_iff_subset.mp hemp)
+    have hF'0 : F' = Erdos723Weight19FourSupport.F0 := by
+      rw [hF'_split, hPE0, Erdos723Weight19FourSupport.F0]
+    have hcounts : ∀ S : Finset (Fin 6),
+        (Finset.univ.filter fun p : Fin 19 => C' p = S).card =
+          (Finset.univ.filter fun p : Fin 19 => Erdos723Weight19FourSupport.D 0 p = S).card := by
+      intro S
+      rw [Erdos723Weight19FourSupport.count_formula C' hinter' hdeg' F' rfl S,
+        hF'0, Erdos723Weight19FourSupport.count_D0 S]
+    obtain ⟨π, hπ⟩ := Erdos723Weight19FourSupport.exists_perm_of_count_eq C'
+      (Erdos723Weight19FourSupport.D 0) hcounts
+    exact ⟨0, e, π, hπ⟩
+  · have hP8 : P'.card = 8 := by omega
+    have hnotC : (Finset.univ \ Erdos723Weight19FourSupport.U0) ∉ P' := by
+      rcases hnot8' with h | h
+      · exact False.elim (h hP8)
+      · exact h
+    have hP'_sub_er : P' ⊆ Erdos723Weight19FourSupport.E0.erase (Finset.univ \ Erdos723Weight19FourSupport.U0) :=
+      Finset.subset_erase.mpr ⟨hP'_sub_E0, hnotC⟩
+    have her_card : (Erdos723Weight19FourSupport.E0.erase (Finset.univ \ Erdos723Weight19FourSupport.U0)).card = 8 := by
+      rw [Finset.card_erase_of_mem Erdos723Weight19FourSupport.compl_U0_mem_E0,
+        Erdos723Weight19FourSupport.card_E0]
+    have hPE1 : P' = Erdos723Weight19FourSupport.E0.erase (Finset.univ \ Erdos723Weight19FourSupport.U0) :=
+      Finset.eq_of_subset_of_card_le hP'_sub_er (by omega)
+    have hF'1 : F' = Erdos723Weight19FourSupport.F1 := by
+      rw [hF'_split, hPE1, Erdos723Weight19FourSupport.F1]
+    have hcounts : ∀ S : Finset (Fin 6),
+        (Finset.univ.filter fun p : Fin 19 => C' p = S).card =
+          (Finset.univ.filter fun p : Fin 19 => Erdos723Weight19FourSupport.D 1 p = S).card := by
+      intro S
+      rw [Erdos723Weight19FourSupport.count_formula C' hinter' hdeg' F' rfl S,
+        hF'1, Erdos723Weight19FourSupport.count_D1 S]
+    obtain ⟨π, hπ⟩ := Erdos723Weight19FourSupport.exists_perm_of_count_eq C'
+      (Erdos723Weight19FourSupport.D 1) hcounts
+    exact ⟨1, e, π, hπ⟩
