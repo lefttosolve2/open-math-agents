@@ -1,0 +1,20 @@
+{
+  "id": "sun-sumsets-with-adjacent-summands-distinct",
+  "title": "Sun's conjecture on sumsets with adjacent summands distinct (Wang–Sun, Conjecture 1, inequality (1))",
+  "statement": "Let $G$ be an additive group with $|G|\\gt1$, and let $p(G)$ be the minimum of the orders of the nonzero elements of $G$ ($p(G)=+\\infty$ if every nonzero element of $G$ has infinite order). For finite subsets $A_1,\\dots,A_n$ of $G$ let\n$$L(A_1,\\dots,A_n)=\\{a_1+\\dots+a_n:\\ a_i\\in A_i\\ \\text{for } i=1,\\dots,n,\\ \\text{and } a_i\\ne a_{i+1}\\ \\text{for all } 0\\lt i\\lt n\\},$$\nand let $\\{n\\}_2\\in\\{0,1\\}$ be the least nonnegative residue of $n$ modulo $2$.\n\n**Conjecture 1 (Sun), inequality (1)**, as stated by Wang and Sun: \"Let $G$ be an additive group with $|G| > 1$, and let $A_1,\\dots,A_n$ ($n > 1$) be finite subsets of $G$ with $|A_i| > 1$ for all $i=1,\\dots,n$. Then\n$$|L(A_1,\\dots,A_n)|\\ge\\min\\{p(G),\\ |A_1|+\\dots+|A_n|-2n+1+\\{n\\}_2\\}.\"$$\n\nThe same statement is Conjecture 2(ii) of OEIS A357130 (Sun, 2022), where the set is called $D$. The companion inequality (2) of Conjecture 1, for the circular version in which also $a_n\\ne a_1$, is not part of this problem.",
+  "why_open": "Posed by Zhi-Wei Sun in 2022 (OEIS A357130, 13 September 2022, as Conjecture 2(ii)). Stated as Conjecture 1.1 in H. Wang and Z.-W. Sun, \"On two new kinds of restricted sumsets\", arXiv:2210.12044 (21 October 2022), and as Conjecture 1 (Sun) in the published version, Electron. J. Combin. 33(2) (2026), #P2.64 (published 19 June 2026). The paper proves special cases (for example over fields when all $|A_i|$ are equal, under a condition on the characteristic, and in torsion-free groups when $A_1=\\dots=A_n$) and leaves the general statement as a conjecture. Latest progress: the proposer's team found counterexamples in November 2026, not published elsewhere: in $G=\\mathbb Z$, $A_1=A_3=\\{0,1,2\\}$ and $A_2=\\{0,2\\}$ give $L(A_1,A_2,A_3)=\\{2,3,4\\}$, of size $3$, below the bound $\\min\\{\\infty,4\\}=4$.",
+  "references": [
+    "https://doi.org/10.37236/13831",
+    "https://arxiv.org/abs/2210.12044",
+    "https://oeis.org/A357130"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "authors": [
+    "Zhi-Wei Sun"
+  ],
+  "year": 2022,
+  "proposer": "yotam1001"
+}
