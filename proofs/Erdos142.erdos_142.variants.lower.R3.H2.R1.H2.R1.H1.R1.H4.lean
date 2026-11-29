@@ -1,10 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1
 import Mathlib
 open Real
-/-! Tower bookkeeping. With j = floor(t log p), t = 1 / (4 log E), one has E^j <= p^(1/4). The doubling sequence
-satisfies (kappa H)^(2^i) <= kappa G_i and G_i <= H^(2^i); the tower satisfies
-log(2 + x_i) + log 2 <= E^i (log(2 + x_0) + log 2). Hence log U <= 2 (C + 2) p^(1/4) log(2 + p), which is at most
-p^(7/8) <= p^beta once p^(1/8) >= 32 (C + 2), and G_j^2 <= exp(2 p^(1/4) log H) <= exp p once p^(1/8) >= 2 log H. -/
 namespace OMA142Tower
 lemma G_facts (H κ : ℝ) (hH : 1 < H) (h0 : 0 < κ) (h1 : κ < 1) (hk : 1 ≤ κ ^ 2 * H) (G : ℕ → ℝ)
     (hG0 : G 0 = H) (hGs : ∀ i, G (i + 1) = κ * G i ^ 2) :
