@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-poisson-channel-discrete-capacity-original-square-root",
+      "status": "claimed",
+      "title": "Disproof of the original square-root Poisson support bound",
+      "summary": "Disproof of the original square-root Poisson support bound. At zero dark current and square peaks, the support required for exact capacity attainment divided by the square root of peak intensity tends to infinity. This disproves the original statement. It gives a lower bound for the revised sublinear-exponent question, which remains open. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618297",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/13"
+      ]
     }
   ]
 }
