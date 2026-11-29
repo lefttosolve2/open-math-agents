@@ -1,18 +1,12 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1_H1_R3_H2_R1_H2_R1
-
 namespace OMA.Erdos138GvN
-
 open Finset
-
 lemma ea {G : Type*} [AddGroup G] (a x : G) :
     Equiv.addRight a x = x + a := rfl
-
 lemma eb {G : Type*} [AddGroup G] (a x : G) :
     Equiv.addLeft a x = a + x := rfl
-
 lemma ec {F : Type*} [GroupWithZero F] (a : F) (ha : a ≠ 0) (x : F) :
     Equiv.mulLeft₀ a ha x = a * x := rfl
-
 lemma ad {ι : Type*} [Fintype ι] (qc : 0 < (Fintype.card ι : ℝ))
     (a : ι → ℝ) :
     ((Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, a i) ^ 2 ≤
@@ -34,7 +28,6 @@ lemma ad {ι : Type*} [Fintype ι] (qc : 0 < (Fintype.card ι : ℝ))
   calc
     μ ^ 2 = N⁻¹ * (N * μ ^ 2) := by rw [← mul_assoc, inv_mul_cancel₀ hN, one_mul]
     _ ≤ N⁻¹ * ∑ i : ι, (a i) ^ 2 := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr qc.le)
-
 lemma ae {ι : Type*} [Fintype ι] (qc : 0 < (Fintype.card ι : ℝ)) :
     ∀ (n : ℕ) (a : ι → ℝ), (∀ i, 0 ≤ a i) →
       ((Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, a i) ^ (2 ^ n) ≤
@@ -47,7 +40,6 @@ lemma ae {ι : Type*} [Fintype ι] (qc : 0 < (Fintype.card ι : ℝ)) :
     have hstep := pow_le_pow_left₀ (pow_nonneg qu _) ih 2
     have hfin := hstep.trans (ad qc (fun i => (a i) ^ (2 ^ n)))
     simpa only [pow_succ, pow_mul] using hfin
-
 def pf {m : ℕ} (α : Type*) :
     (Fin (m + 1) → α) ≃ (Fin m → α) × α where
   toFun f := (fun i => f i.castSucc, f (Fin.last m))
@@ -60,7 +52,6 @@ def pf {m : ℕ} (α : Type*) :
     apply Prod.ext
     · ext i; simp
     · simp
-
 lemma gs {P : ℕ} [NeZero P] {m : ℕ} (u : ZMod P → ℝ) :
     ∑ h' : Fin (m + 1) → ZMod P, ∑ x : ZMod P,
         ∏ ω' : Fin (m + 1) → Bool,
@@ -94,7 +85,6 @@ lemma gs {P : ℕ} [NeZero P] {m : ℕ} (u : ZMod P → ℝ) :
   simp only [Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last, Fintype.prod_bool,
     if_true, Bool.false_eq_true, if_false, add_zero]
   rw [mul_comm, ← add_assoc]
-
 theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
     ∀ (n : ℕ) (u : ZMod P → ℝ)
       (g : Fin (n + 1) → ZMod P → ℝ), (∀ i z, |g i z| ≤ 1) →
@@ -304,12 +294,8 @@ theorem gg {P : ℕ} [NeZero P] [Fact P.Prime] :
               u ((x + ∑ i : Fin (n + 1), if ω i then h i else 0) + qd))
         (fun _ => by simp only [ec])]
     rw [← gs u, sum_comm]
-
 end OMA.Erdos138GvN
-
-
 open Finset
-
 def vh : Prop :=
   ∀ (s p : ℕ) [Fact p.Prime], 1 ≤ s →
     ∀ (c : Fin (s + 1) → ZMod p), Function.Injective c →
@@ -320,7 +306,6 @@ def vh : Prop :=
         ∑ x : ZMod p, ∑ h : Fin s → ZMod p,
           ∏ ω : Fin s → Bool,
             f (Fin.last s) (x + ∑ j : Fin s, if ω j then h j else 0)
-
 theorem gv : vh := by
   classical
   intro s p _ hs c hc f hf
@@ -372,8 +357,6 @@ theorem gv : vh := by
     _ = (p:ℝ)^(2^(n+1+1)-(n+1)-1) * U := by
       rw [hn, ql]
       field_simp
-
--- The telescoping AP count follows reduction #37840.
 lemma ps : ∀ (k : ℕ) (u v : Fin k → ℝ),
     (∏ i : Fin k, u i) - (∏ i : Fin k, v i) =
     ∑ m : Fin k, ∏ i : Fin k,
@@ -407,7 +390,6 @@ lemma ps : ∀ (k : ℕ) (u v : Fin k → ℝ),
       apply prod_congr rfl
       intro i _
       simp [Fin.castSucc_lt_last i]
-
 lemma ap {k p : ℕ} [Fact p.Prime] (hk : 1 ≤ k) (S : Finset (ZMod p))
     (qi : ∀ a d : ZMod p, (∀ i : Fin k, a + (i.val : ZMod p) * d ∈ S) → d = 0) :
     (∑ x : ZMod p, ∑ d : ZMod p, ∏ i : Fin k,
@@ -430,7 +412,6 @@ lemma ap {k p : ℕ} [Fact p.Prime] (hk : 1 ≤ k) (S : Finset (ZMod p))
     · intro h; exact (h (mem_univ 0)).elim
   simp_rw [qj]
   simp
-
 lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     (hvn : vh) (S : Finset (ZMod p))
     (qi : ∀ a d : ZMod p, (∀ i : Fin k, a + (i.val : ZMod p) * d ∈ S) → d = 0)
@@ -565,16 +546,12 @@ lemma lu {k p : ℕ} [Fact p.Prime] (hk : 5 ≤ k) (hkp : k ≤ p)
     rw [mul_div_assoc, mul_pow, ← pow_mul, ← mul_assoc, ← pow_add, qt]
   rw [qx] at qo
   exact le_of_mul_le_mul_left qo (pow_pos qh _)
-
-
 noncomputable def qb {p : ℕ} [NeZero p] (s : ℕ) (u : ZMod p → ℝ) :=
   ∑ x : ZMod p, ∑ h : Fin s → ZMod p, ∏ ω : Fin s → Bool,
     u (x + ∑ i, if ω i then h i else 0)
-
 noncomputable def qe {p : ℕ} [NeZero p] : ℕ → (ZMod p → ℝ) → ℝ
   | 0, u => ∑ x, u x
   | n+1, u => ∑ t, qe n (fun x => u x * u (x+t))
-
 lemma ci {p : ℕ} [NeZero p] (n : ℕ) (u : ZMod p → ℝ) :
     qb n u = qe n u := by
   induction n generalizing u with
@@ -586,12 +563,10 @@ lemma ci {p : ℕ} [NeZero p] (n : ℕ) (u : ZMod p → ℝ) :
         rw [sum_comm]
         exact OMA.Erdos138GvN.gs u
       _ = _ := sum_congr rfl (fun t _ => ih _)
-
 lemma en (p b : ℕ) (hp : 2 ≤ p) (hb : b < p)
     (hd : 2 ≤ ((b : ℝ) / p) ^ 5 * p) : 6 ≤ p := by
   by_contra! h
   interval_cases p <;> interval_cases b <;> norm_num at hd
-
 set_option maxHeartbeats 1500000 in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1_H1_R3_H2_R1_H2_R1.H1 := by
   classical
