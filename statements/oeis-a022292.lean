@@ -30,6 +30,7 @@ def runStart (K : ℕ → ℕ) : ℕ → ℕ
 
 /-- `K` is the Kolakoski sequence. -/
 def IsKolakoski (K : ℕ → ℕ) : Prop :=
+  (∀ n, K n = 1 ∨ K n = 2) ∧
   ∀ i j, runStart K i ≤ j → j < runStart K (i + 1) → K j = if i % 2 = 0 then 1 else 2
 
 /-- Exactly half of the first `m` terms of `K` are `1`. -/
