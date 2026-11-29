@@ -21,3 +21,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H1_R3_H2_R3.H2 
     exact Nat.prime_three.factorization_pos_of_dvd (by positivity) (Nat.dvd_of_mod_eq_zero (by omega))
   rw [Finset.card_eq_sum_ones]
   exact (Finset.sum_le_sum one_le).trans (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _))
+
