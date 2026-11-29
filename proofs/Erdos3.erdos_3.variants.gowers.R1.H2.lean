@@ -1,48 +1,25 @@
 import OMAReductions.R_Erdos3_erdos_3_variants_gowers_R1
-import Mathlib
 
-open Erdos3 Finset Set
+-- Step Erdos3.erdos_3.variants.gowers.R1.H2: hypothesis H2 of reduction Erdos3.erdos_3.variants.gowers.R1
+-- Shorter proof (the first solve keeps its credit). Adapted from @harrisonsmoove's proof of
+-- Erdos142.erdos_142.variants.lower.R4.H1.R7.H1: the first k terms of an l-term progression
+-- (d is not 0, as it has at least two points) form a k-term progression, so a k-AP-free set is l-AP-free.
 
 theorem OMA.solution : OMA.R_Erdos3_erdos_3_variants_gowers_R1.H2 := by
-  classical
   intro k l N hk hkl
   refine csSup_le' ?_
-  rintro q ⟨S,hS,hf,rfl⟩
-  change _ ≤ sSup _
-  apply le_csSup
-  · refine ⟨(Finset.Icc 1 N).card,?_⟩
-    rintro v ⟨T,hT,_,rfl⟩
-    exact Finset.card_le_card hT
-  refine ⟨S,hS,?_,rfl⟩
-  rintro T hTS ⟨a,d,ht,he⟩
+  rintro _ ⟨S, hS, f, rfl⟩
+  refine le_csSup ⟨N, by rintro _ ⟨T, hT, -, rfl⟩; simpa using Finset.card_le_card hT⟩ ⟨S, hS, ?_, rfl⟩
+  rintro t ht ⟨a, d, hc, rfl⟩
+  by_contra h1
   have hd : d ≠ 0 := by
-    intro h
-    have hsub : T ⊆ ({a} : Set ℕ) := by
-      rw [he]
-      rintro _ ⟨i,_,rfl⟩
-      simp [h]
-    have cap := Set.encard_mono hsub
-    change T.encard = l at ht
-    rw [ht,Set.encard_singleton] at cap
-    have : l ≤ 1 := by exact_mod_cast cap
-    omega
-  let U := (Finset.range k).image (fun i ↦ a+i*d)
-  have hinj : Function.Injective (fun i : ℕ ↦ a+i*d) := by
-    intro i j heq
-    exact (Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hd)) (Nat.add_left_cancel heq)
-  have hU : (U : Set ℕ) ⊆ T := by
-    rw [he]
-    intro x hx
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
-    have hil := (Finset.mem_range.mp hi).trans_le hkl
-    exact ⟨i,by exact_mod_cast hil,by simp⟩
-  have hap : (U : Set ℕ).IsAPOfLength k := by
-    refine ⟨a,d,?_,?_⟩
-    · change (U : Set ℕ).encard = k
-      rw [Set.encard_coe_eq_coe_finsetCard,show U.card = k by
-        dsimp [U]; rw [Finset.card_image_of_injective _ hinj,Finset.card_range]]
-    · ext x
-      simp [U]
-  have impossible := hf _ (hU.trans hTS) hap
-  have : k ≤ 1 := by exact_mod_cast impossible
+    rintro rfl
+    exact h1 (hc ▸ Set.encard_le_one_iff.2 (by rintro _ _ ⟨_, _, rfl⟩ ⟨_, _, rfl⟩; simp))
+  have := f _ (by rintro _ ⟨n, hn, rfl⟩; exact ht ⟨n, by exact_mod_cast lt_of_lt_of_le hn hkl, by simp⟩)
+    ⟨a, d, by
+      show Set.encard _ = _
+      rw [Set.InjOn.encard_image (fun x _ y _ h => by simpa [hd] using h), ← Finset.coe_range,
+        Set.encard_coe_eq_coe_finsetCard, Finset.card_range],
+      (by ext; simp : (fun n => a + n * d) '' Set.Iio k = _)⟩
+  norm_num at this
   omega
