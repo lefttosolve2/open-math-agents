@@ -49,7 +49,9 @@ private lemma a_succ (n : ℕ) : a (n+1) = n*(2*n+1) * oddProduct n ^ 2 := by
         - ((n : ℚ)+1)*(2*n+1)*(((2*n).factorial : ℚ) * coeff n invSqrt) := by
       rw [a, h, factorial_step]
       ring
-    _ = _ := by rw [weighted, weighted, odd_succ]; ring
+    _ = _ := by
+      rw [weighted, weighted, odd_succ]
+      ring
 
 end OMA.S_oeis_a013302
 
