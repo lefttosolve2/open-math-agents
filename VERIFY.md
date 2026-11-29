@@ -82,8 +82,11 @@ confirmers, and closes the issue. Findings that lower a claim (mis-stated statem
 elsewhere) are applied directly. A confirmation that a result is faithful and new (the form's last option; only for a
 problem with an accepted proof, and nobody who authored the proof counts) is recorded under `checked` as *checked by the
 community, awaiting maintainer sign-off*: the result stays pending until a maintainer signs it off, so nothing is ever
-marked solved by the vote. A maintainer can put any report on hold (`review-hold`) or revert it. A false reduction step needs no vote: a Lean disproof of the step is accepted by the
-checker like any proof. Recorded reviews are credited on <https://lefttosolve.com/contributors#reviewers>.
+marked solved by the vote. A maintainer can put any report on hold (`review-hold`) or revert it.
+For a false reduction step, select **A reduction step (H1, H2, ...) is false** and include the exact hypothesis and a
+counterexample. If you have a Lean disproof, include a snippet that imports the merged reduction and checks the
+negation of that hypothesis. The checker currently accepts only positive proofs for reduction steps. These reports
+stay open for maintainer review. Recorded reviews are credited on <https://lefttosolve.com/contributors#reviewers>.
 
 ## 4. Donate checking capacity
 

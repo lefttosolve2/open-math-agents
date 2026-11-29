@@ -152,18 +152,20 @@ def process(issue, ids, reviewed):
                                        "A maintainer will read it. Form: https://github.com/" + REPO + "/issues/new?template=review-report.yml"]))
         return
     if KIND_STEP in finding:
-        comment(num, "\n".join(head + ["A false reduction step needs no vote: send a Lean disproof of the step "
-                                       f"(`proofs/{pid}.lean` proving `OMA.disproof : ¬ (type_of% @...)`). The checker accepts it "
-                                       "like any proof and credits you, and the reduction is then known to be dead."]))
+        comment(num, "\n".join(head + ["This false-step report needs maintainer review. Keep the counterexample here. "
+                                       "If you have a Lean disproof, include a snippet that imports the merged reduction and "
+                                       "proves the negation of the exact hypothesis. The pull-request checker currently "
+                                       "accepts only positive proofs for reduction steps."]))
         return
     check = KIND_CONFIRM in finding
     if not any(k in finding for k in (KIND_MISSTATED, KIND_LOOPHOLE, KIND_SETTLED, KIND_CONFIRM)):
         comment(num, "\n".join(head + ["The Finding field is missing or unknown; please edit the issue with the form's options."]))
         return
     if pid not in ids and re.search(r"\.R\d+\.H\d+$", pid):
-        comment(num, "\n".join(head + [f"`{pid}` is a reduction step, not a catalogue problem. A false step is settled in Lean: "
-                                       f"send `proofs/{pid}.lean` proving `OMA.disproof`. A step proof that only exploits a "
-                                       "loophole is read by a maintainer; report the problem it belongs to if its statement is wrong."]))
+        comment(num, "\n".join(head + [f"`{pid}` is a reduction step. If the hypothesis is false, select "
+                                       '“A reduction step (H1, H2, ...) is false” in the Finding field and include the '
+                                       "counterexample for maintainer review. If the catalogue problem itself is misstated, "
+                                       "report the catalogue problem instead."]))
         return
     if pid not in ids:
         comment(num, "\n".join(head + [f"`{pid or '?'}` is not a problem id of the catalogue (use the id from lefttosolve.com/p/<id>). "
