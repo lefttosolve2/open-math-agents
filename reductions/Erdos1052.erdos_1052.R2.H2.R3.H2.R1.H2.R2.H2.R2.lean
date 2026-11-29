@@ -1536,7 +1536,7 @@ private theorem alloc {m t v K : ℕ} (vle : v≤1)
       norm_num at ex
       omega
 
-private theorem lower_pure_false {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {Q : Finset ℕ}
+theorem lower_pure_false {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {Q : Finset ℕ}
     (prime : ∀q∈Q,q.Prime) (eq : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈Q,(q+1))=2^m*(∏q∈Q,q)) : False := by
   have small := (OMA.ElevenComponent.gaussian_margins idx large).1
   have pos : 0<(2:ℕ)^m := by positivity
@@ -2668,7 +2668,7 @@ private theorem alloc {m t v K : ℕ} (vle : v≤2)
       norm_num at ex
       omega
 
-private theorem lower_pure_false {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {Q : Finset ℕ}
+theorem lower_pure_false {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {Q : Finset ℕ}
     (prime : ∀q∈Q,q.Prime) (eq : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈Q,(q+1))=2^m*(∏q∈Q,q)) : False := by
   have small := (OMA.ElevenComponent.gaussian_margins idx large).1
   have pos : 0<(2:ℕ)^m := by positivity
@@ -3157,6 +3157,3109 @@ theorem discarded_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
 
 end Erdos1052.EvenRay
 
+/-! The prefix tail splits the forest along ordinary primes. The path estimate is
+due to futurum-dev (PR 65946), and the geometric estimate for Mersenne
+leaves to VestigeClub (PR 46557). -/
+namespace OMA.FrozenForest
+open Finset OMA.LayerBudget
+
+private theorem  beta_one {x : ℕ} (x2 : 2≤x) : 1≤(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) x := by
+  have h : (2:ℚ)≤x := by exact_mod_cast x2
+  apply (le_div_iff₀ (by linarith : (0:ℚ)<x-1)).mpr
+  linarith
+
+/-- External terminals are charged only once to each allowed external
+child. Each charge uses its own lower bound for the parent. -/
+theorem tail_factors {X A : Finset ℕ} {b : ℕ} (odd : Odd b) (b3 : 3≤b) (h : ℕ→ℕ)
+    (pr : ∀q∈X,q.Prime ∧ q≠2)
+    (closed : ∀q∈X,∀r,r.Prime → r≠2 → r∣q+1 → r∈X ∨ r∈A)
+    (unique : ∀r∈X∪A,∀q∈X,∀s∈X,r∣q+1 → r∣s+1 → q=s)
+    (floor : ∀r∈A,2≤h r) (cut : ∀q∈X,∀r∈A,r∣q+1 → h r≤q)
+    (large : ∀q∈X,(∃e,q+1=2^e) → 2^b<q) :
+    (∏q∈X,(1+1/(q:ℚ)))≤(∏r∈A,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) (h r))*((4:ℚ)*2^b/(4*2^b-3)) := by
+  classical
+  obtain ⟨g,hg⟩ := exists_child (∅ : Finset ℕ)
+  let L := X.filter (fun q=>g q∉X)
+  let N := L.filter (fun q=>g q≠1)
+  have lx : L⊆X := filter_subset ..
+  have nl : N⊆L := filter_subset ..
+  have path : (∏q∈X,(1+1/(q:ℚ)))≤∏q∈L,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) q := path_bound g (fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) _ X rfl
+    (fun p hp=>(pr p hp).1.pos)
+    (fun p hp hc=>by
+      have ge := two_mul_le (pr _ hc).1 (pr _ hc).2 (pr p hp).1 (pr p hp).2 (hg p).1
+      have := (pr _ hc).1.two_le
+      omega)
+    (fun p hp q hq hc he=>unique _ (mem_union_left _ hc) p hp q hq (hg p).1 (he ▸ (hg q).1))
+    (fun p hp=>one_add_le_B (pr p hp).1.two_le)
+    (fun p hp hc=>B_step (pr _ hc).1.two_le
+      (two_mul_le (pr _ hc).1 (pr _ hc).2 (pr p hp).1 (pr p hp).2 (hg p).1))
+  have leaf := leaf_bound odd b3 (L\N) (by
+    intro q hq
+    obtain ⟨ql,nq⟩ := mem_sdiff.mp hq
+    have qx := lx ql
+    have one : g q=1 := by
+      by_contra ne
+      exact nq (mem_filter.mpr ⟨ql,ne⟩)
+    have power := two_pow_of_no_odd_prime (M:=q+1) (fun r rp n2 dv=>
+      Finset.notMem_empty r ((hg q).2.1 one r rp n2 dv))
+    exact ⟨(pr q qx).1,large q qx power,power⟩)
+  have child (q : ℕ) (qn : q∈N) : g q∈A := by
+    obtain ⟨ql,ne⟩ := mem_filter.mp qn
+    obtain ⟨px,n2,_⟩ := (hg q).2.2.1 ne
+    exact (closed q (lx ql) (g q) px n2 (hg q).1).resolve_left (mem_filter.mp ql).2
+  have inj : Set.InjOn g N := by
+    intro q hq s hs eq
+    exact unique _ (mem_union_right _ (child q hq)) q (lx (nl hq)) s (lx (nl hs)) (hg q).1 (eq ▸ (hg s).1)
+  have sub : N.image g⊆A := by
+    intro r h
+    obtain ⟨q,qn,rfl⟩ := mem_image.mp h
+    exact child q qn
+  have extra : (∏q∈N,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) q)≤∏r∈A,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) (h r) := calc
+    _ ≤ ∏q∈N,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) (h (g q)) := prod_le_prod
+      (fun q hq=>(zero_le_one.trans (beta_one (pr q (lx (nl hq))).1.two_le)))
+      (fun q hq=>B_anti (floor _ (child q hq)) (cut q (lx (nl hq)) _ (child q hq) (hg q).1))
+    _ = ∏r∈N.image g,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) (h r) := (prod_image (f:=fun r=>(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) (h r)) inj).symm
+    _ ≤ _ := prod_le_prod_of_subset_of_one_le sub (fun r hr=>zero_le_one.trans (beta_one (floor r (sub hr)))) (fun r hr _=>beta_one (floor r hr))
+  apply path.trans
+  rw [←prod_sdiff nl (f:=(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1))),mul_comm (∏_∈L\N,_)]
+  exact mul_le_mul extra leaf (prod_nonneg (fun q hq=>zero_le_one.trans
+    (beta_one (pr q (lx (mem_sdiff.mp hq).1)).1.two_le)))
+    (prod_nonneg (fun r hr=>zero_le_one.trans (beta_one (floor r hr))))
+
+/-- For an initial segment of a divisor-closed pure forest, a large
+vertex crossing the cut can use only a small prime without a small parent. -/
+theorem pure_prefix_tail {Q : Finset ℕ} (pr : ∀q∈Q,q.Prime ∧ q≠2)
+    (closed : ∀p∈Q,∀q,q.Prime → q≠2 → q∣p+1 → q∈Q)
+    (unique : ∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r)
+    {b B : ℕ} (odd : Odd b) (b3 : 3≤b) (size : 2^b≤B) :
+    let R:=Q.filter (fun q=>q≤B)
+    let L:=R.filter (fun r=>∀q∈R,¬r∣q+1)
+    (∏q∈Q,(1+1/(q:ℚ)))≤(∏q∈R,(1+1/(q:ℚ)))*
+      ((fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) B^L.card*((4:ℚ)*2^b/(4*2^b-3))) := by
+  classical
+  intro R L
+  let X := Q\R
+  have sub : R⊆Q := filter_subset ..
+  have xs : X⊆Q := sdiff_subset
+  have ls : L⊆R := filter_subset ..
+  have wide : 2≤B := (Nat.pow_le_pow_right (by decide : 0<2) (by omega : 1≤b)).trans size
+  have above (q : ℕ) (h : q∈X) : B<q := by
+    obtain ⟨hq,no⟩ := mem_sdiff.mp h
+    by_contra! le
+    exact no (mem_filter.mpr ⟨hq,le⟩)
+  have closure (q : ℕ) (hq : q∈X) (r : ℕ) (rr : r.Prime) (n2 : r≠2) (dv : r∣q+1) : r∈X∨r∈L := by
+    have rq := closed q (xs hq) r rr n2 dv
+    by_cases low : r∈R
+    · right; apply mem_filter.mpr; refine ⟨low,?_⟩
+      intro s hs hd
+      have eq := unique r rq q (xs hq) s (sub hs) dv hd
+      exact (mem_sdiff.mp hq).2 (eq ▸ hs)
+    · exact Or.inl (mem_sdiff.mpr ⟨rq,low⟩)
+  have result := tail_factors odd b3 (fun _=>B) (fun q h=>pr q (xs h)) closure
+    (fun r h q hq s hs=>unique r (by rcases mem_union.mp h with hx|hl; exact xs hx; exact sub (ls hl)) q (xs hq) s (xs hs))
+    (fun _ _=>wide) (fun q hq _ _ _=>(above q hq).le) (fun q hq _=>size.trans_lt (above q hq))
+  have fixed : (∏_∈L,(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) B)=(fun x : ℕ => ((x:ℚ)+1)/((x:ℚ)-1)) B^L.card := prod_const _
+  rw [fixed] at result
+  rw [←prod_sdiff sub (f:=fun q : ℕ=>(1+1/(q:ℚ))),mul_comm]
+  exact mul_le_mul_of_nonneg_left result (prod_nonneg (fun _ _=>by positivity))
+
+end OMA.FrozenForest
+
+namespace OMA.PureGap
+open Finset
+
+private theorem grow {P Q : Finset ℕ} (sub : P⊆Q) : (∏q∈P,(1+1/(q:ℚ)))≤(∏q∈Q,(1+1/(q:ℚ))) := by
+  apply Finset.prod_le_prod_of_subset_of_one_le sub
+  · intro q _; positivity
+  · intro q _ _; exact le_add_of_nonneg_right (by positivity)
+
+theorem exceed {Q P : Finset ℕ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ))) {b : ℕ} (pref : (Q.filter (fun r=>r≤b))=P) (gt : (118920712/100000000 : ℚ)<(∏q∈P,(1+1/(q:ℚ)))) : False := by
+  have sub : P ⊆ Q := pref ▸ Finset.filter_subset _ _
+  exact (not_lt_of_ge (le_trans (grow sub) mod.2.2.2.2.2)) gt
+
+/-- Recursive search only needs to generate a new prime from subsets of the
+currently unused roots, whose odd multiplicities in its shift are all one. -/
+private theorem next_form {Q P : Finset ℕ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ))) {b q : ℕ} (pref : (Q.filter (fun r=>r≤b))=P)
+    (qm : q∈Q) (qb : b<q) (first : ∀y∈Q,b<y → q≤y) :
+    ∃ I∈((P.filter (fun r=>∀q∈P,¬r∣q+1))).powerset, ∃j, j≤Nat.log 2 (q+1) ∧ q+1=2^j*(∏r∈I,r) := by
+  classical
+  have pos : q+1≠0 := by omega
+  let I := (q+1).primeFactors.erase 2
+  have inc : I⊆(P.filter (fun r=>∀q∈P,¬r∣q+1)) := by
+    intro r h
+    obtain ⟨not2,rm⟩ := Finset.mem_erase.mp h
+    obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp rm
+    have inQ := mod.2.1 q qm r rp not2 rd
+    have lt := OMA.LayerBudget.two_mul_le rp not2 (mod.1 q qm).1 (mod.1 q qm).2 rd
+    have rlt : r<q := by have := rp.two_le; omega
+    have bound : r≤b := by by_contra! bg; have := first r inQ bg; omega
+    refine Finset.mem_filter.mpr ⟨pref ▸ Finset.mem_filter.mpr ⟨inQ,bound⟩,?_⟩
+    intro t ht dv
+    have htq := Finset.mem_filter.mp (pref.symm ▸ ht : t∈(Q.filter (fun r=>r≤b)))
+    have eq := mod.2.2.1 r inQ q qm t htq.1 rd dv
+    omega
+  have p2 := (mod.1 q qm).1.odd_of_ne_two (mod.1 q qm).2
+  have two : 2∈(q+1).primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,by have := Nat.odd_iff.mp p2; omega,pos⟩
+  let j := (q+1).factorization 2
+  have jlo : 2^j∣q+1 := (Nat.prime_two.pow_dvd_iff_le_factorization pos).mpr le_rfl
+  have prod : (∏r∈(q+1).primeFactors,r^(q+1).factorization r)=q+1 := Nat.prod_factorization_pow_eq_self pos
+  rw [←Finset.mul_prod_erase _ (fun r=>r^(q+1).factorization r) two] at prod
+  refine ⟨I,Finset.mem_powerset.mpr inc,j,Nat.le_log_of_pow_le (by decide) (Nat.le_of_dvd (by omega) jlo),?_⟩
+  rw [←prod]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro r h
+  obtain ⟨not2,rm⟩ := Finset.mem_erase.mp h
+  obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp rm
+  have vl := rp.factorization_pos_of_dvd pos rd
+  have lim : ¬2≤(q+1).factorization r := fun big => (mod.2.2.2.1 q qm r rp not2) (by simpa only [pow_two] using (rp.pow_dvd_iff_le_factorization pos).mpr big)
+  rw [show (q+1).factorization r=1 by omega,pow_one]
+
+/-- Proper divisors certify all rejected candidates in a finite window. -/
+theorem checked_factors {A R D : Finset ℕ} {b B J : ℕ}
+    (h : (∀ I∈A.powerset, ∀ j∈Finset.range (J+1), let q := 2^j*(∏r∈I,r)-1
+    b<q → q≤B → q∉R → ∃ r∈D, 1<r ∧ r<q ∧ q%r=0)) : (∀ I∈A.powerset, ∀ j∈Finset.range (J+1), let q := 2^j*(∏r∈I,r)-1
+    b<q → q≤B → q∉R → ¬q.Prime) := by
+  intro I hi j hj q bq qB qr
+  obtain ⟨r,_,r1,rq,rd⟩ := h I hi j hj bq qB qr
+  exact Nat.not_prime_of_dvd_of_lt (Nat.dvd_of_mod_eq_zero rd) r1 rq
+
+theorem branch {Q P A R : Finset ℕ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ))) {b B J n : ℕ} (pref : (Q.filter (fun r=>r≤b))=P)
+    (aEq : (P.filter (fun r=>∀q∈P,¬r∣q+1))=A) (rise : b≤B) (on : Odd n) (nmin : 3≤n) (cut : 2^n≤B)
+    (jcap : Nat.log 2 (B+1)≤J) (small : (∏q∈P,(1+1/(q:ℚ)))*((((B:ℚ)+1)/((B:ℚ)-1))^A.card * (4*(2:ℚ)^n/(4*(2:ℚ)^n-3))) < (118920711/100000000 : ℚ))
+    (checked : (∀ I∈A.powerset, ∀ j∈Finset.range (J+1), let q := 2^j*(∏r∈I,r)-1
+    b<q → q≤B → q∉R → ¬q.Prime)) : ∃q∈R, (Q.filter (fun r=>r≤q))=insert q P := by
+  classical
+  have non : (Q.filter (fun q => b<q ∧ q≤B)).Nonempty := by
+    by_contra! none
+    have same : (Q.filter (fun r=>r≤B))=P := by
+      rw [←pref]; ext q
+      simp only [Finset.mem_filter]
+      constructor
+      · intro h; refine ⟨h.1,?_⟩; by_contra! bq
+        have hh : q∈Q.filter (fun q => b<q ∧ q≤B) := Finset.mem_filter.mpr ⟨h.1,bq,h.2⟩
+        rw [none] at hh; simp at hh
+      · exact fun h => ⟨h.1,h.2.trans rise⟩
+    have h := OMA.FrozenForest.pure_prefix_tail mod.1 mod.2.1 mod.2.2.1 (B:=B) on nmin cut
+    dsimp only at h
+    rw [same,aEq] at h
+    exact (not_lt_of_ge (mod.2.2.2.2.1.trans h)) small
+  let q := (Q.filter (fun q => b<q ∧ q≤B)).min' non
+  obtain ⟨inQ,bq,qB⟩ := Finset.mem_filter.mp (Finset.min'_mem _ non)
+  change q∈Q at inQ; change b<q at bq; change q≤B at qB
+  have first (y : ℕ) (hy : y∈Q) (byy : b<y) : q≤y := by
+    by_cases yB : y≤B
+    · exact Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨hy,byy,yB⟩)
+    · omega
+  obtain ⟨I,im,j,jl,shape⟩ := next_form mod pref inQ bq first
+  have mem : q∈R := by
+    by_contra nmem
+    rw [aEq] at im
+    have jl' := jl.trans ((Nat.log_mono_right (b:=2) (Nat.succ_le_succ qB)).trans jcap)
+    have s : 2^j*(∏r∈I,r)-1=q := by omega
+    have checked' := checked I im j (Finset.mem_range.mpr (by omega))
+    dsimp only at checked'; rw [s] at checked'
+    exact checked' bq qB nmem (mod.1 q inQ).1
+  refine ⟨q,mem,?_⟩
+  rw [←pref]; ext y
+  simp only [Finset.mem_filter,Finset.mem_insert]
+  constructor
+  · intro h
+    by_cases yl : y≤b
+    · exact Or.inr ⟨h.1,yl⟩
+    · exact Or.inl (le_antisymm h.2 (first _ h.1 (by omega)))
+  · rintro (rfl|h)
+    · exact ⟨inQ,le_rfl⟩
+    · exact ⟨h.1,by omega⟩
+
+theorem initial {Q : Finset ℕ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ))) : (Q.filter (fun r=>r≤6))=∅ := by
+  have off3 : 3∉Q := by
+    intro h
+    have sub : ({3}:Finset ℕ)⊆Q := Finset.singleton_subset_iff.mpr h
+    have hi := (grow sub).trans mod.2.2.2.2.2
+    norm_num at hi
+  have off5 : 5∉Q := fun h => off3 (mod.2.1 5 h 3 (by decide) (by decide) (by decide))
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro q h
+  obtain ⟨mem,bound⟩ := Finset.mem_filter.mp h
+  obtain ⟨pr,odd⟩ := mod.1 q mem
+  change q≤6 at bound
+  interval_cases q <;> contradiction
+
+end OMA.PureGap
+
+namespace OMA.PureGap
+open Finset
+
+section Certificate
+variable {Q : Finset ℕ}
+variable (model : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ)))
+include model
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case131 (pref : (Q.filter (fun r=>r≤433))=({433,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({433} : Finset ℕ)) (B:=512) (J:=9) (n:=9) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case130 (pref : (Q.filter (fun r=>r≤1783))=({1783,223,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,1783} : Finset ℕ)) (B:=2048) (J:=11) (n:=11) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,23} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case129 (pref : (Q.filter (fun r=>r≤1783))=({1783,991,223,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({991,1783} : Finset ℕ)) (B:=2505) (J:=11) (n:=11) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({7,23} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case128 (pref : (Q.filter (fun r=>r≤991))=({991,223,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({223,991} : Finset ℕ)) (B:=2048) (J:=11) (n:=11) (R:=({1783} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,23} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case129 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case127 (pref : (Q.filter (fun r=>r≤223))=({223,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,223} : Finset ℕ)) (B:=1936) (J:=10) (n:=9) (R:=({991,1783} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,13} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case128 model added
+  · exact case130 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case126 (pref : (Q.filter (fun r=>r≤28447))=({28447,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447} : Finset ℕ)) (B:=37922) (J:=15) (n:=15) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case125 (pref : (Q.filter (fun r=>r≤220471))=({220471,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,220471} : Finset ℕ)) (B:=220471) (J:=17) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (by intro I h j hj; dsimp only; omega)
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case124 (pref : (Q.filter (fun r=>r≤262111))=({262111,131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,31,127,131071,262111} : Finset ℕ)) (B:=411894) (J:=18) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case123 (pref : (Q.filter (fun r=>r≤455167))=({455167,262111,253951,131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({131071,253951,262111,455167} : Finset ℕ)) (B:=455167) (J:=18) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (by intro I h j hj; dsimp only; omega)
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case122 (pref : (Q.filter (fun r=>r≤262111))=({262111,253951,131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,131071,253951,262111} : Finset ℕ)) (B:=491634) (J:=18) (n:=17) (R:=({455167} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case123 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case121 (pref : (Q.filter (fun r=>r≤253951))=({253951,131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,8191,131071,253951} : Finset ℕ)) (B:=413984) (J:=18) (n:=17) (R:=({262111} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case122 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case120 (pref : (Q.filter (fun r=>r≤220471))=({220471,131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,131071,220471} : Finset ℕ)) (B:=254696) (J:=17) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case119 (pref : (Q.filter (fun r=>r≤131071))=({131071,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,31,127,8191,131071} : Finset ℕ)) (B:=355957) (J:=18) (n:=17) (R:=({220471,253951,262111} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case120 model added
+  · exact case121 model added
+  · exact case124 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case118 (pref : (Q.filter (fun r=>r≤262111))=({262111,131071,111103,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,111103,131071,262111} : Finset ℕ)) (B:=523646) (J:=18) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case117 (pref : (Q.filter (fun r=>r≤131071))=({131071,111103,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,8191,111103,131071} : Finset ℕ)) (B:=419010) (J:=18) (n:=17) (R:=({262111} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case118 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case116 (pref : (Q.filter (fun r=>r≤111103))=({111103,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,8191,111103} : Finset ℕ)) (B:=224534) (J:=17) (n:=17) (R:=({131071} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case117 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case115 (pref : (Q.filter (fun r=>r≤455167))=({455167,262111,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,262111,455167} : Finset ℕ)) (B:=455167) (J:=18) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (by intro I h j hj; dsimp only; omega)
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case114 (pref : (Q.filter (fun r=>r≤262111))=({262111,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,262111} : Finset ℕ)) (B:=495160) (J:=18) (n:=17) (R:=({455167} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case115 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case113 (pref : (Q.filter (fun r=>r≤524287))=({524287,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,8191,63487,131071,524287} : Finset ℕ)) (B:=814866) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case112 (pref : (Q.filter (fun r=>r≤524287))=({524287,455167,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,63487,131071,455167,524287} : Finset ℕ)) (B:=798126) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case111 (pref : (Q.filter (fun r=>r≤455167))=({455167,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,63487,131071,455167} : Finset ℕ)) (B:=554143) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case112 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case110 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,262111,1048573} : Finset ℕ)) (B:=1205122) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case109 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,917503,524287,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,63487,131071,262111,917503,1048573} : Finset ℕ)) (B:=1353243) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case108 (pref : (Q.filter (fun r=>r≤917503))=({917503,524287,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,63487,131071,262111,524287,917503} : Finset ℕ)) (B:=1221839) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case109 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case107 (pref : (Q.filter (fun r=>r≤524287))=({524287,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,262111,524287} : Finset ℕ)) (B:=1099790) (J:=20) (n:=19) (R:=({917503,1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,13,17,47} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case108 model added
+  · exact case110 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case106 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,524221,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,524221,1048573} : Finset ℕ)) (B:=1490700) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case105 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,917503,524287,524221,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,63487,131071,524221,917503,1048573} : Finset ℕ)) (B:=1724139) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case104 (pref : (Q.filter (fun r=>r≤917503))=({917503,524287,524221,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,63487,131071,524221,524287,917503} : Finset ℕ)) (B:=1516363) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case105 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case103 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,524221,524287} : Finset ℕ)) (B:=1332802) (J:=20) (n:=19) (R:=({917503,1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,13,17,47} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case104 model added
+  · exact case106 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case102 (pref : (Q.filter (fun r=>r≤524221))=({524221,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,524221} : Finset ℕ)) (B:=916512) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,47} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case103 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case101 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,262111,455167,1048573} : Finset ℕ)) (B:=1288576) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case100 (pref : (Q.filter (fun r=>r≤524287))=({524287,455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,262111,455167,524287} : Finset ℕ)) (B:=1147554) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case101 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case99 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,524221,455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,455167,524221,1048573} : Finset ℕ)) (B:=1708549) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case98 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,455167,524221,524287} : Finset ℕ)) (B:=1469164) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case99 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case97 (pref : (Q.filter (fun r=>r≤524221))=({524221,455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,455167,524221} : Finset ℕ)) (B:=918069) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case98 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case96 (pref : (Q.filter (fun r=>r≤455167))=({455167,262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({63487,131071,262111,455167} : Finset ℕ)) (B:=753187) (J:=19) (n:=19) (R:=({524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case97 model added
+  · exact case100 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case95 (pref : (Q.filter (fun r=>r≤262111))=({262111,131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,63487,131071,262111} : Finset ℕ)) (B:=780121) (J:=19) (n:=19) (R:=({455167,524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case96 model added
+  · exact case102 model added
+  · exact case107 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case94 (pref : (Q.filter (fun r=>r≤131071))=({131071,63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,8191,63487,131071} : Finset ℕ)) (B:=601190) (J:=19) (n:=19) (R:=({262111,455167,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case95 model added
+  · exact case111 model added
+  · exact case113 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case93 (pref : (Q.filter (fun r=>r≤63487))=({63487,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,127,8191,63487} : Finset ℕ)) (B:=400570) (J:=18) (n:=17) (R:=({131071,262111} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,13,19} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case94 model added
+  · exact case114 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case92 (pref : (Q.filter (fun r=>r≤524287))=({524287,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,55117,131071,524287} : Finset ℕ)) (B:=648592) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case91 (pref : (Q.filter (fun r=>r≤524287))=({524287,262111,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({55117,131071,262111,524287} : Finset ℕ)) (B:=939050) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case90 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,524221,262111,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({55117,131071,524221,1048573} : Finset ℕ)) (B:=1413931) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case89 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,262111,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({55117,131071,524221,524287} : Finset ℕ)) (B:=1209983) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case90 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case88 (pref : (Q.filter (fun r=>r≤524221))=({524221,262111,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({55117,131071,524221} : Finset ℕ)) (B:=704307) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case89 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case87 (pref : (Q.filter (fun r=>r≤262111))=({262111,131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({55117,131071,262111} : Finset ℕ)) (B:=575451) (J:=19) (n:=19) (R:=({524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case88 model added
+  · exact case91 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case86 (pref : (Q.filter (fun r=>r≤131071))=({131071,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,55117,131071} : Finset ℕ)) (B:=524288) (J:=19) (n:=19) (R:=({262111,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case87 model added
+  · exact case92 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case85 (pref : (Q.filter (fun r=>r≤524287))=({524287,262111,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,262111,524287} : Finset ℕ)) (B:=847814) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case84 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,524221,262111,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,524221,1048573} : Finset ℕ)) (B:=1423232) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case83 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,262111,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,524221,524287} : Finset ℕ)) (B:=1160669) (J:=20) (n:=19) (R:=({1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,17,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case84 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case82 (pref : (Q.filter (fun r=>r≤524221))=({524221,262111,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,524221} : Finset ℕ)) (B:=565229) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case83 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case81 (pref : (Q.filter (fun r=>r≤262111))=({262111,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,262111} : Finset ℕ)) (B:=524288) (J:=19) (n:=19) (R:=({524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case82 model added
+  · exact case85 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case80 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,1048447} : Finset ℕ)) (B:=1423038) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,13} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case79 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,110233,131071,1048573} : Finset ℕ)) (B:=2365478) (J:=21) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case78 (pref : (Q.filter (fun r=>r≤2096893))=({2096893,1048447,524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,524287,2096893} : Finset ℕ)) (B:=2753902) (J:=21) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case77 (pref : (Q.filter (fun r=>r≤2096893))=({2096893,1048573,1048447,524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,1048573,2096893} : Finset ℕ)) (B:=4099846) (J:=21) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case76 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,1048447,524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,1048447,1048573} : Finset ℕ)) (B:=3294637) (J:=21) (n:=21) (R:=({2096893} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case77 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case75 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,524287,1048447} : Finset ℕ)) (B:=2365559) (J:=21) (n:=21) (R:=({1048573,2096893} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,13} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case76 model added
+  · exact case78 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case74 (pref : (Q.filter (fun r=>r≤524287))=({524287,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,110233,131071,524287} : Finset ℕ)) (B:=2097152) (J:=21) (n:=21) (R:=({1048447,1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,13,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case75 model added
+  · exact case79 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case73 (pref : (Q.filter (fun r=>r≤4194271))=({4194271,524287,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,262111,524287,4194271} : Finset ℕ)) (B:=14537864) (J:=23) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,47,137} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case72 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case71 (pref : (Q.filter (fun r=>r≤524287))=({524287,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,262111,524287} : Finset ℕ)) (B:=10143176) (J:=23) (n:=23) (R:=({1048573,4194271} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,13,47,137,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case72 model added
+  · exact case73 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case70 (pref : (Q.filter (fun r=>r≤4194271))=({4194271,524221,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,524221,4194271} : Finset ℕ)) (B:=10908158) (J:=23) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,47} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case69 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case68 (pref : (Q.filter (fun r=>r≤524221))=({524221,262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,524221} : Finset ℕ)) (B:=8388608) (J:=23) (n:=23) (R:=({524287,4194271} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,13,17,41,47,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case69 model added
+  · exact case70 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case67 (pref : (Q.filter (fun r=>r≤262111))=({262111,131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110233,131071,262111} : Finset ℕ)) (B:=2471336) (J:=21) (n:=21) (R:=({524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,11,13,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case68 model added
+  · exact case71 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case66 (pref : (Q.filter (fun r=>r≤131071))=({131071,110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,110233,131071} : Finset ℕ)) (B:=1160515) (J:=20) (n:=19) (R:=({262111,524287,1048447} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11,13,389} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case67 model added
+  · exact case74 model added
+  · exact case80 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case65 (pref : (Q.filter (fun r=>r≤110233))=({110233,55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,110233} : Finset ℕ)) (B:=470146) (J:=18) (n:=17) (R:=({131071,262111} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case66 model added
+  · exact case81 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case64 (pref : (Q.filter (fun r=>r≤55117))=({55117,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,55117} : Finset ℕ)) (B:=227536) (J:=17) (n:=17) (R:=({110233,131071} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case65 model added
+  · exact case86 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case63 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,1048447} : Finset ℕ)) (B:=1535316) (J:=20) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case62 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,8191,28447,1048573} : Finset ℕ)) (B:=2602777) (J:=21) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,13} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case61 (pref : (Q.filter (fun r=>r≤2096893))=({2096893,1048447,524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,524287,2096893} : Finset ℕ)) (B:=3080917) (J:=21) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case60 (pref : (Q.filter (fun r=>r≤2096893))=({2096893,1048573,1048447,524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,1048573,2096893} : Finset ℕ)) (B:=4869280) (J:=22) (n:=21) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,1567} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case59 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,1048447,524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,1048447,1048573} : Finset ℕ)) (B:=3773854) (J:=21) (n:=21) (R:=({2096893} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case60 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case58 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,524287,1048447} : Finset ℕ)) (B:=2602874) (J:=21) (n:=21) (R:=({1048573,2096893} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case59 model added
+  · exact case61 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case57 (pref : (Q.filter (fun r=>r≤524287))=({524287,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,8191,28447,524287} : Finset ℕ)) (B:=2097152) (J:=21) (n:=21) (R:=({1048447,1048573} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,7,13,61} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case58 model added
+  · exact case62 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case56 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,14564863,524287,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,262111,14564863,16777183} : Finset ℕ)) (B:=22720514) (J:=24) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case55 (pref : (Q.filter (fun r=>r≤14564863))=({14564863,524287,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,262111,524287,14564863} : Finset ℕ)) (B:=19431178) (J:=24) (n:=23) (R:=({16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,23,37} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case56 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case54 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case53 (pref : (Q.filter (fun r=>r≤524287))=({524287,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,262111,524287} : Finset ℕ)) (B:=16653904) (J:=23) (n:=23) (R:=({1048573,14564863} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,13,23,37,47,61,137,1567} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case54 model added
+  · exact case55 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case52 (pref : (Q.filter (fun r=>r≤524287))=({524287,524221,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case51 (pref : (Q.filter (fun r=>r≤524221))=({524221,262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,524221} : Finset ℕ)) (B:=12496675) (J:=23) (n:=23) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,13,17,41,47,61,1567} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case52 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case50 (pref : (Q.filter (fun r=>r≤262111))=({262111,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,28447,262111} : Finset ℕ)) (B:=2830860) (J:=21) (n:=21) (R:=({524221,524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,7,13,61} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case51 model added
+  · exact case53 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case49 (pref : (Q.filter (fun r=>r≤8126431))=({8126431,2096893,1048447,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({28447,2096893,8126431} : Finset ℕ)) (B:=8434235) (J:=23) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,47} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case48 (pref : (Q.filter (fun r=>r≤2096893))=({2096893,1048447,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({28447,253951,2096893} : Finset ℕ)) (B:=8388608) (J:=23) (n:=23) (R:=({8126431} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,47} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case49 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case47 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({28447,253951,1048447} : Finset ℕ)) (B:=5751994) (J:=22) (n:=21) (R:=({2096893} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,587} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case48 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case46 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,253951,16777183} : Finset ℕ)) (B:=26830009) (J:=24) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case45 (pref : (Q.filter (fun r=>r≤32505727))=({32505727,16777183,14564863,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,14564863,16777183,32505727} : Finset ℕ)) (B:=33554432) (J:=25) (n:=25) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case44 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,14564863,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,253951,14564863,16777183} : Finset ℕ)) (B:=33554432) (J:=25) (n:=25) (R:=({32505727} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case45 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case43 (pref : (Q.filter (fun r=>r≤14564863))=({14564863,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,253951,524287,14564863} : Finset ℕ)) (B:=27670175) (J:=24) (n:=23) (R:=({16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case44 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case42 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,8126431,16777183} : Finset ℕ)) (B:=33554432) (J:=25) (n:=25) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case41 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,16252861,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,16252861,16777183} : Finset ℕ)) (B:=44285522) (J:=25) (n:=25) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31,37} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case40 (pref : (Q.filter (fun r=>r≤16252861))=({16252861,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,524287,16252861} : Finset ℕ)) (B:=33554432) (J:=25) (n:=25) (R:=({16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,31,37,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case41 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case39 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,14564863,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,8126431,14564863,16777183} : Finset ℕ)) (B:=46105474) (J:=25) (n:=25) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case38 (pref : (Q.filter (fun r=>r≤16777183))=({16777183,16252861,14564863,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,14564863,16252861,16777183} : Finset ℕ)) (B:=71436504) (J:=26) (n:=25) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11,31,37} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case37 (pref : (Q.filter (fun r=>r≤16252861))=({16252861,14564863,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,524287,14564863,16252861} : Finset ℕ)) (B:=46622133) (J:=25) (n:=25) (R:=({16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31,37,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case38 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case36 (pref : (Q.filter (fun r=>r≤14564863))=({14564863,8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,524287,8126431,14564863} : Finset ℕ)) (B:=34317098) (J:=25) (n:=25) (R:=({16252861,16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,31,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case37 model added
+  · exact case39 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case35 (pref : (Q.filter (fun r=>r≤8126431))=({8126431,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,524287,8126431} : Finset ℕ)) (B:=33554432) (J:=25) (n:=25) (R:=({14564863,16252861,16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,31,47,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case36 model added
+  · exact case40 model added
+  · exact case42 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case34 (pref : (Q.filter (fun r=>r≤1048573))=({1048573,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case33 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case32 (pref : (Q.filter (fun r=>r≤524287))=({524287,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,253951,524287} : Finset ℕ)) (B:=22360213) (J:=24) (n:=23) (R:=({1048447,1048573,8126431,14564863,16777183} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,47,61,587,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl
+  · exact case33 model added
+  · exact case34 model added
+  · exact case35 model added
+  · exact case43 model added
+  · exact case46 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case31 (pref : (Q.filter (fun r=>r≤14564863))=({14564863,507901,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,507901,14564863} : Finset ℕ)) (B:=26363809) (J:=24) (n:=23) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,1531} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case30 (pref : (Q.filter (fun r=>r≤1048447))=({1048447,507901,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case29 (pref : (Q.filter (fun r=>r≤524287))=({524287,507901,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case28 (pref : (Q.filter (fun r=>r≤507901))=({507901,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,507901} : Finset ℕ)) (B:=20253637) (J:=24) (n:=23) (R:=({524287,1048447,14564863} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,17,19,47,61,1531} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact case29 model added
+  · exact case30 model added
+  · exact case31 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case27 (pref : (Q.filter (fun r=>r≤262111))=({262111,253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case26 (pref : (Q.filter (fun r=>r≤253951))=({253951,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({8191,28447,253951} : Finset ℕ)) (B:=3004646) (J:=21) (n:=21) (R:=({262111,507901,524287,1048447} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7,61,587} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl
+  · exact case27 model added
+  · exact case28 model added
+  · exact case32 model added
+  · exact case47 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case25 (pref : (Q.filter (fun r=>r≤131071))=({131071,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case24 (pref : (Q.filter (fun r=>r≤63487))=({63487,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case23 (pref : (Q.filter (fun r=>r≤56893))=({56893,28447,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case22 (pref : (Q.filter (fun r=>r≤28447))=({28447,8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({31,8191,28447} : Finset ℕ)) (B:=1234116) (J:=20) (n:=19) (R:=({56893,63487,131071,253951,262111,524287,1048447} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,13,17,61} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact case23 model added
+  · exact case24 model added
+  · exact case25 model added
+  · exact case26 model added
+  · exact case50 model added
+  · exact case57 model added
+  · exact case63 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case21 (pref : (Q.filter (fun r=>r≤16381))=({16381,8191,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case20 (pref : (Q.filter (fun r=>r≤8191))=({8191,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,31,127,8191} : Finset ℕ)) (B:=223948) (J:=17) (n:=17) (R:=({16381,28447,55117,63487,111103,131071,220471} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,11,13,19,59} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact case21 model added
+  · exact case22 model added
+  · exact case64 model added
+  · exact case93 model added
+  · exact case116 model added
+  · exact case119 model added
+  · exact case125 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case19 (pref : (Q.filter (fun r=>r≤131071))=({131071,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,7873,131071} : Finset ℕ)) (B:=259037) (J:=17) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case18 (pref : (Q.filter (fun r=>r≤131071))=({131071,110221,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110221,131071} : Finset ℕ)) (B:=283888) (J:=18) (n:=17) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11,13} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case17 (pref : (Q.filter (fun r=>r≤110221))=({110221,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({110221} : Finset ℕ)) (B:=131072) (J:=17) (n:=17) (R:=({131071} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case18 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case16 (pref : (Q.filter (fun r=>r≤524287))=({524287,131071,62983,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,62983,131071,524287} : Finset ℕ)) (B:=827323) (J:=19) (n:=19) (R:=(∅ : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case15 (pref : (Q.filter (fun r=>r≤131071))=({131071,62983,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,62983,131071} : Finset ℕ)) (B:=524288) (J:=19) (n:=19) (R:=({524287} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,11,17} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case16 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case14 (pref : (Q.filter (fun r=>r≤62983))=({62983,7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,62983} : Finset ℕ)) (B:=268187) (J:=18) (n:=17) (R:=({131071} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case15 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case13 (pref : (Q.filter (fun r=>r≤8191))=({8191,7873,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case12 (pref : (Q.filter (fun r=>r≤7873))=({7873,127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,7873} : Finset ℕ)) (B:=131072) (J:=17) (n:=17) (R:=({8191,62983,110221,131071} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl
+  · exact case13 model added
+  · exact case14 model added
+  · exact case17 model added
+  · exact case19 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case11 (pref : (Q.filter (fun r=>r≤3967))=({3967,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case10 (pref : (Q.filter (fun r=>r≤3583))=({3583,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case9 (pref : (Q.filter (fun r=>r≤1777))=({1777,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case8 (pref : (Q.filter (fun r=>r≤991))=({991,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case7 (pref : (Q.filter (fun r=>r≤433))=({433,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case6 (pref : (Q.filter (fun r=>r≤223))=({223,127,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case5 (pref : (Q.filter (fun r=>r≤127))=({127,31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,31,127} : Finset ℕ)) (B:=42664) (J:=15) (n:=15) (R:=({223,433,991,1777,3583,3967,7873,8191,28447} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,11,13,17,23,53,59} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact case6 model added
+  · exact case7 model added
+  · exact case8 model added
+  · exact case9 model added
+  · exact case10 model added
+  · exact case11 model added
+  · exact case12 model added
+  · exact case20 model added
+  · exact case126 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case4 (pref : (Q.filter (fun r=>r≤61))=({61,31,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case3 (pref : (Q.filter (fun r=>r≤31))=({31,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,31} : Finset ℕ)) (B:=612) (J:=9) (n:=9) (R:=({61,127,223,433} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,13} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl
+  · exact case4 model added
+  · exact case5 model added
+  · exact case127 model added
+  · exact case131 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case2 (pref : (Q.filter (fun r=>r≤13))=({13,7} : Finset ℕ)) : False := by
+  exact exceed model pref (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case1 (pref : (Q.filter (fun r=>r≤7))=({7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7} : Finset ℕ)) (B:=125) (J:=6) (n:=5) (R:=({13,31} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact case2 model added
+  · exact case3 model added
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 400000 in
+private theorem case0 (pref : (Q.filter (fun r=>r≤6))=(∅ : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=(∅ : Finset ℕ)) (B:=8) (J:=3) (n:=3) (R:=({7} : Finset ℕ)) model pref
+    (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact case1 model added
+
+end Certificate
+
+theorem no_model {Q : Finset ℕ} (model : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ))) : False := case0 model (initial model)
+
+end OMA.PureGap
+
+namespace OMA.PureGap
+open Finset OMA.LayerBudget
+
+theorem model_of_balance {C t : ℕ} {Q : Finset ℕ}
+    (prime : ∀q∈Q,q.Prime ∧ q≠2) (flat : C*(∏q∈Q,(q+1))=2^t*(∏q∈Q,q))
+    (lo : (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ)))) (hi : (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ)) :
+    ((∀q∈Q,q.Prime ∧ q≠2) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → r∣q+1 → r∈Q) ∧
+      (∀r∈Q, ∀q∈Q, ∀y∈Q, r∣q+1 → r∣y+1 → q=y) ∧
+      (∀q∈Q, ∀r, r.Prime → r≠2 → ¬r*r∣q+1) ∧
+      (118920711/100000000 : ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(118920712/100000000 : ℚ)) := by
+  have eq : C*1*(∏q∈Q,(q+1))=2^t*1*(∏q∈Q,q) := by simpa using flat
+  have kernel r (rp : Nat.Prime r) (dv : r∣1) : r∈(∅ : Finset ℕ) := (rp.not_dvd_one dv).elim
+  obtain ⟨step,_,unique,_,_,simple,_,_⟩ := Generic.facts prime kernel eq
+  have closed (q) (h : q∈Q) (r) (rr : r.Prime) (nr : r≠2) := step r rr nr (by simp) q h
+  have uniq (r) (h : r∈Q) := unique r (prime r h).1 (prime r h).2 (by simp)
+  exact ⟨prime,closed,uniq,fun q h r rr nr => simple r rr nr (by simp) q h,lo,hi⟩
+
+end OMA.PureGap
+
+namespace OMA.PureGap
+
+/-- In the fifth-power corner the pure fixed component converges uniformly
+to the fourth root of two. Above the stated threshold its abundance lies
+in the interval certified by the finite forest calculation. -/
+theorem quintic_corner {p A : ℕ} (large : 1000000000≤p)
+    (lower : 8*A^4≤p^4) (upper : p^5+1≤8*A^4*(p+1)) :
+    (118920711/100000000 : ℚ) ≤ (2*(A:ℚ))/(p+1) ∧ (2*(A:ℚ))/(p+1) ≤ (118920712/100000000 : ℚ) := by
+  have lq : (8:ℚ)*A^4≤p^4 := by exact_mod_cast lower
+  have uq : (p:ℚ)^5+1≤8*A^4*(p+1) := by exact_mod_cast upper
+  have pq : (1000000000:ℚ)≤p := by exact_mod_cast large
+  have pos : 0<(p:ℚ)+1 := by positivity
+  have wide : (p:ℚ)+1≤(1000000001/1000000000)*(p:ℚ) := by linarith
+  have p5 := pow_le_pow_left₀ (by positivity) wide 5
+  have safe : (118920711/100000000 : ℚ)^4*(1000000001/1000000000)^5≤2 := by decide +kernel
+  have high4 : (2:ℚ)≤(118920712/100000000 : ℚ)^4 := by decide +kernel
+  constructor
+  · apply (le_div_iff₀ pos).mpr
+    apply le_of_pow_le_pow_left₀ (by decide : (4:ℕ)≠0) (by positivity)
+    have comp : (118920711/100000000 : ℚ)^4*((p:ℚ)+1)^5≤2*(p:ℚ)^5 := calc
+      _ ≤ (118920711/100000000 : ℚ)^4*((1000000001/1000000000)*(p:ℚ))^5 := mul_le_mul_of_nonneg_left p5 (by positivity)
+      _ = ((118920711/100000000 : ℚ)^4*(1000000001/1000000000)^5)*(p:ℚ)^5 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right safe (by positivity)
+    apply le_of_mul_le_mul_right (a:=((p:ℚ)+1)) _ pos
+    rw [mul_pow]
+    nlinarith only [comp,uq]
+  · apply (div_le_iff₀ pos).mpr
+    apply le_of_pow_le_pow_left₀ (by decide : (4:ℕ)≠0) (by positivity)
+    have pt := pow_le_pow_left₀ (by positivity : 0≤(p:ℚ)) (show (p:ℚ)≤p+1 by linarith) 4
+    rw [mul_pow,mul_pow]
+    nlinarith only [lq,pt,mul_le_mul_of_nonneg_right high4 (show 0≤((p:ℚ)+1)^4 by positivity)]
+
+end OMA.PureGap
+
+namespace OMA.PureGap
+open Finset
+
+theorem excluded {C t : ℕ} {Q : Finset ℕ} (prime : ∀q∈Q,q.Prime ∧ q≠2)
+    (flat : C*(∏q∈Q,(q+1))=2^t*(∏q∈Q,q)) : (∏q∈Q,(1+1/(q:ℚ)))<(118920711/100000000 : ℚ) ∨ (118920712/100000000 : ℚ)<(∏q∈Q,(1+1/(q:ℚ))) := by
+  by_contra! both
+  exact no_model (model_of_balance prime flat both.1 both.2)
+
+theorem pure_corner_impossible {p A t : ℕ} {T : Finset ℕ} (large : 1000000000≤p)
+    (lower : 8*A^4≤p^4) (upper : p^5+1≤8*A^4*(p+1)) (prime : ∀q∈T,q.Prime ∧ q≠2)
+    (dyadic : 2^t=2*A) (flat : (p+1)*(∏q∈T,(q+1))=2^t*(∏q∈T,q)) : False := by
+  have pr (q) (h : q∈T) := (prime q h).1
+  have pos : (0:ℚ)<(∏q∈T,q : ℕ) := by exact_mod_cast Finset.prod_pos (fun q h => (pr q h).pos)
+  have rhs : (∏q∈T,(1+1/(q:ℚ)))=2*(A:ℚ)/(p+1) := by
+    rw [OMA.LayerBudget.abundance pr, div_eq_div_iff pos.ne' (show (p:ℚ)+1≠0 by positivity)]
+    rw [dyadic] at flat
+    exact_mod_cast (by nlinarith only [flat] : (∏q∈T,(q+1))*(p+1)=2*A*(∏q∈T,q))
+  have gap := excluded prime flat
+  rw [rhs] at gap
+  obtain ⟨lo,hi⟩ := quintic_corner large lower upper
+  rcases gap with h | h <;> linarith
+
+/-- Dyadic form used for the fifth-power exceptional component. -/
+theorem pure_quintic_gap {p k : ℕ} {T : Finset ℕ} (large : 1000000000≤p)
+    (lower : 8*(2^k)^4≤p^4) (upper : p^5+1≤8*(2^k)^4*(p+1))
+    (prime : ∀q∈T,q.Prime ∧ q≠2)
+    (flat : (p+1)*(∏q∈T,(q+1))=(2*2^k)*(∏q∈T,q)) : False := by
+  have eq : (2:ℕ)^(k+1)=2*2^k := by rw [pow_succ,mul_comm]
+  exact pure_corner_impossible large lower upper prime eq (by rwa [eq])
+
+end OMA.PureGap
+
+/- Remove the entire pure subtree generated by p+1. -/
+namespace OMA.CubicCore
+open Finset Erdos1052.AurifeuilleTower
+
+/-- An odd exponent of an odd core prime forces p+1 to have a pure
+component. Its available abundance is at most five quarters. -/
+theorem detach {p m e V : ℕ} (factor : p^e+1=(p+1)*V) (om : Odd m) (mi : 2 ≤ m)
+    (pp : p.Prime) (p7 : 7≤p) {S : Finset ℕ} (pr : ∀q∈S,q.Prime)
+    (off2 : ∀q∈S,q≠2) (offp : p∉S)
+    (flat : (4^m+1)*(p^e+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q)) :
+    4*2^(Nat.clog 2 p)≤5*(p+1) ∧ (∃ T ⊆ S, (p+1)*(∏q∈T,(q+1))=2^(Nat.clog 2 p)*(∏q∈T,q)) ∧ ∃ Q ⊆ S, (∀q∈Q,q.Prime ∧ q≠2 ∧ q≠p) ∧
+      (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(2^(Nat.clog 2 p)*V)*(∏q∈Q,(q+1))=2^(2*m-2)*p^e*(∏q∈Q,q) := by
+  classical
+  obtain ⟨P,ps,ord,red⟩ := forced_pair om mi pp (by omega) (by omega) pr off2 offp flat
+  have pcap : (p+1)*(V*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)))*(∏q∈P,(q+1)) = 2^(2*m-2)*p^e*(∏q∈P,q) := by
+    rw [factor] at red; simpa only [Nat.mul_assoc] using red
+  obtain ⟨T,sub,t,v,_,eq,lo,hi⟩ := OMA.ElevenComponent.component_divisor pp ord pcap
+  obtain ⟨l,idx⟩ := om
+  have magnitude := OMA.GeneralComponent.residual_abundance (by omega : m=2*l+1)
+    (by simpa only [Nat.mul_comm (p^e+1)] using red)
+  have whole : 4*(∏q∈P,(q+1)) ≤ 5*(∏q∈P,q) := by
+    apply Nat.le_of_mul_le_mul_left _ (pow_pos pp.pos e)
+    nlinarith only [magnitude,Nat.zero_le (∏q∈P,(q+1))]
+  have pos := Finset.prod_pos (s:=P) (fun q h=>(ord q h).1.pos)
+  have cap : 4*(2^t*p^v)≤5*(p+1) := by
+    apply Nat.le_of_mul_le_mul_right _ pos
+    calc _ = 4*(2^t*p^v*(∏q∈P,q)) := by ring
+         _ ≤ 4*((p+1)*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ hi
+         _ = (p+1)*(4*(∏q∈P,(q+1))) := by ring
+         _ ≤ (p+1)*(5*(∏q∈P,q)) := Nat.mul_le_mul_left _ whole
+         _ = _ := by ring
+  have v0 : v=0 := by
+    by_contra ne
+    obtain ⟨d,de⟩ := (dvd_pow_self p ne).mul_left (2^t)
+    change 2^t*p^v=p*d at de
+    have d2 : 2≤d := by
+      by_contra! h
+      interval_cases d <;> simp_all
+    have up := Nat.mul_le_mul_left p d2
+    omega
+  rw [v0,pow_zero,mul_one] at lo cap
+  have cl := Nat.clog_le_of_le_pow ((by omega : p≤p+1).trans lo)
+  refine ⟨(Nat.mul_le_mul_left 4 (Nat.pow_le_pow_right (by decide : 0<2) cl)).trans cap,?_⟩
+  have pt : p≤2^(Nat.clog 2 p) := Nat.le_pow_clog (by decide) p
+  have et : t=Nat.clog 2 p := by
+    by_contra! ne
+    have lge := Nat.pow_le_pow_right (by decide : 0<2) (by omega : Nat.clog 2 p+1≤t)
+    rw [pow_succ] at lge
+    omega
+  rw [v0,pow_zero,mul_one,et] at eq
+  refine ⟨⟨T,sub.trans ps,eq⟩,P\T,Finset.sdiff_subset.trans ps,(fun q h=>ord q (Finset.sdiff_subset h)),?_⟩
+  rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q),factor] at red
+  apply Nat.eq_of_mul_eq_mul_left (Finset.prod_pos (s:=T) (fun q h=>(ord q (sub h)).1.pos))
+  calc _ = ((p+1)*(∏q∈T,(q+1)))*(((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*V)*(∏q∈P\T,(q+1))) := by rw [eq]; ring
+       _ = _ := by linear_combination red
+
+end OMA.CubicCore
+
+/- The two nontrivial exceptional allocations for a quintic core have a unique
+shape near the dyadic boundary of the fourth power. -/
+namespace OMA.QuinticAllocation
+
+private theorem power_group (k j h : ℕ) : (2:ℕ)^(j*k+h)=(2^k)^j*2^h := by
+  rw [pow_add,Nat.mul_comm j k,pow_mul]
+
+private theorem log_cap {k p v J : ℕ} (up : 10*p ≤ 17*2^k)
+    (test : 17^v < 10^v*2^(J+1)) : Nat.log 2 (p^v) ≤ v*k+J := by
+  have sc := Nat.pow_le_pow_left up v
+  rw [Nat.mul_pow,Nat.mul_pow] at sc
+  have mul := Nat.mul_lt_mul_of_pos_right test (pow_pos (Nat.two_pow_pos k) v)
+  have bound : p^v<2^(v*k+(J+1)) := by
+    apply Nat.lt_of_mul_lt_mul_left (a:=10^v)
+    rw [power_group]
+    nlinarith only [mul,sc]
+  by_contra! bad
+  have h := Nat.pow_le_pow_right (by decide : 0<2) (by omega : v*k+(J+1) ≤ Nat.log 2 (p^v))
+  by_cases z : p^v=0
+  · simp [z] at bad
+  have b := Nat.pow_log_le_self 2 z
+  omega
+
+private theorem log_floor_impossible {p k w J : ℕ} (_pp : 0<p)
+    (lo : 159*2^k ≤ 100*p) (close : 10000*(p+1) ≤ 10001*p)
+    (allocation : 8*2^k*p^(w+1)<5*(p+1)*2^(Nat.log 2 (p^(w+1))))
+    (floor : Nat.log 2 (p^(w+1)) ≤ (w+1)*k+J)
+    (test : 5*10001*2^J*100^w ≤ 8*10000*159^w) : False := by
+  let A := 2^k
+  have aP : 0<A := Nat.two_pow_pos _
+  let L := p^w
+  let D := A^w
+  have pw := Nat.pow_le_pow_right (by decide : 0<2) floor
+  rw [power_group] at pw
+  have use := Nat.lt_of_lt_of_le allocation (Nat.mul_le_mul_left (5*(p+1)) pw)
+  change 8*A*p^(w+1)<5*(p+1)*(A^(w+1)*2^J) at use
+  have natural : 8*p*L < 5*(p+1)*D*2^J := by
+    apply Nat.lt_of_mul_lt_mul_left (a:=A)
+    simpa only [pow_succ,Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using use
+  have m1 := Nat.mul_lt_mul_of_pos_left natural (by decide : 0<10000)
+  have m2 := Nat.mul_le_mul_right (5*D*2^J) close
+  have simple : 8*10000*L<5*10001*D*2^J := by
+    apply Nat.lt_of_mul_lt_mul_left (a:=p)
+    nlinarith only [m1,m2]
+  have sc := Nat.pow_le_pow_left lo w
+  rw [Nat.mul_pow,Nat.mul_pow] at sc
+  change 159^w*D ≤ 100^w*L at sc
+  have a := Nat.mul_lt_mul_of_pos_right simple (pow_pos (by decide : 0<100) w)
+  have b := Nat.mul_le_mul_right (8*10000) sc
+  have d := Nat.mul_le_mul_right D test
+  nlinarith only [a,b,d]
+
+/-- All positive allocations to the non-five component of a quintic core
+collapse to four copies of p, and the fixed output is a definite power of two. -/
+theorem unique_shape {p k V j s v : ℕ} (large : 10000 ≤ p) (_lower : 2^k ≤ p) (_upper : p<2*2^k)
+    (shift : 8*2^k ≤ 5*(p+1)) (source : p^5+1=(p+1)*V) (smallV : V ≤ 8*(2^k)^4)
+    (js : j ≤ 5) (outlo : 2*2^k*V ≤ 2^s*p^j) (outhi : 4*(2^s*p^j) ≤ 5*p^5)
+    (vp : 1 ≤ v) (vs : v ≤ 5-j)
+    (incoming : 4*2^s*p^v ≤ 5*p^(5-j)*2^Nat.log 2 (p^v)) :
+    j=0 ∧ v=4 ∧ s=5*k+4 ∧ Nat.log 2 (p^4)=4*k+3 ∧ 8*(2^k)^4 ≤ p^4 := by
+  let A := 2^k
+  have ap : 0<A := Nat.two_pow_pos _
+  have pp : 0<p := by omega
+  have Vp : 0<V := by by_contra! h; rw [show V=0 by omega,mul_zero] at source; omega
+  have rlo : 159*A ≤ 100*p := by dsimp [A]; omega
+  have prox : 10000*(p+1) ≤ 10001*p := by omega
+  change V ≤ 8*A^4 at smallV
+  have mp := Nat.mul_le_mul_left (p+1) smallV
+  have pm : 10000*p^4 ≤ 80008*A^4 := by
+    have c := Nat.mul_le_mul_right (8*A^4) prox
+    have d := Nat.mul_le_mul_left 10000 mp
+    apply Nat.le_of_mul_le_mul_left _ pp
+    nlinarith only [c,d,source,congrArg (fun n : ℕ => 10000*n) source]
+  have rup : 10*p ≤ 17*A := by
+    by_contra! out
+    have h := Nat.pow_lt_pow_left out (by decide : 4≠0)
+    rw [Nat.mul_pow,Nat.mul_pow] at h
+    change 83521*A^4<10000*p^4 at h
+    omega
+  have out := Nat.mul_le_mul_right (p^j) incoming
+  have pj : p^(5-j)*p^j=p^5 := by rw [←pow_add]; congr 1; omega
+  have cmp := Nat.mul_le_mul_right (4*p^v) outlo
+  have h : 8*A*V*p^v ≤ 5*p^5*2^Nat.log 2 (p^v) := by
+    dsimp [A]
+    nlinarith only [out,cmp,congrArg (fun z : ℕ => 5*z*2^Nat.log 2 (p^v)) pj]
+  have allo : 8*A*p^v<5*(p+1)*2^Nat.log 2 (p^v) := by
+    have tight := Nat.mul_lt_mul_of_pos_right (show 5*p^5<5*((p+1)*V) by omega) (Nat.two_pow_pos (Nat.log 2 (p^v)))
+    apply Nat.lt_of_mul_lt_mul_right (a:=V)
+    nlinarith only [h,tight]
+  have v5 : v ≤ 5 := by omega
+  have q : v=4 ∧ Nat.log 2 (p^v)=4*k+3 := by
+    interval_cases v
+    · exact (log_floor_impossible (w:=0) (J:=0) pp rlo prox allo (log_cap rup (by decide)) (by decide)).elim
+    · exact (log_floor_impossible (w:=1) (J:=1) pp rlo prox allo (log_cap rup (by decide)) (by decide)).elim
+    · exact (log_floor_impossible (w:=2) (J:=2) pp rlo prox allo (log_cap rup (by decide)) (by decide)).elim
+    · have u := log_cap (v:=4) (J:=3) rup (by decide)
+      have l : ¬Nat.log 2 (p^4) ≤ 4*k+2 := fun x => log_floor_impossible (w:=3) (J:=2) pp rlo prox allo x (by decide)
+      exact ⟨rfl,by omega⟩
+    · exact (log_floor_impossible (w:=4) (J:=3) pp rlo prox allo (log_cap rup (by decide)) (by decide)).elim
+  obtain ⟨rfl,lg⟩ := q
+  have p4 := Nat.pow_log_le_self 2 (ne_of_gt (pow_pos pp 4))
+  rw [lg,power_group] at p4
+  have floor4 : 8*A^4 ≤ p^4 := by dsimp [A]; omega
+  have j0 : j=0 := by
+    by_contra ne
+    have je : j=1 := by omega
+    subst j
+    rw [lg,power_group] at incoming
+    have eight : 8*A^4 < 2^s := by
+      by_contra! hh
+      have low := Nat.mul_le_mul_right p hh
+      have vu : V ≤ 4*A^3*p := by
+        apply Nat.le_of_mul_le_mul_left _ (Nat.mul_pos (by decide : 0<2) ap)
+        simp only [pow_one] at outlo
+        change 2*A*V ≤ 2^s*p at outlo
+        nlinarith only [outlo,low]
+      have increase := Nat.mul_le_mul_left (p+1) vu
+      have plow := Nat.pow_le_pow_left rlo 3
+      rw [Nat.mul_pow,Nat.mul_pow] at plow
+      have big : 4*A^3*(p+1)<p^4 := by
+        have si := Nat.mul_le_mul_right (4*A^3) prox
+        have mu := Nat.mul_le_mul_right p plow
+        nlinarith only [si,mu,Nat.mul_pos (pow_pos ap 3) pp]
+      nlinarith only [Nat.mul_lt_mul_of_pos_right big pp,increase,source]
+    have cap : 2^s ≤ 10*A^4 := by
+      change 4*2^s*p^4 ≤ 5*p^4*(A^4*2^3) at incoming
+      apply Nat.le_of_mul_le_mul_right _ (pow_pos pp 4)
+      nlinarith only [incoming]
+    have sig : 4*k+3<s := by
+      by_contra! ss
+      have lo := Nat.pow_le_pow_right (by decide : 0<2) ss
+      rw [power_group] at lo
+      dsimp [A] at eight
+      omega
+    have lifted := Nat.pow_le_pow_right (by decide : 0<2) (show 4*k+4 ≤ s by omega)
+    rw [power_group] at lifted
+    dsimp [A] at cap
+    omega
+  subst j
+  have h5 : 8*A^5 < 2^s := by
+    simp only [pow_zero,mul_one] at outlo
+    change 2*A*V ≤ 2^s at outlo
+    have vp : 4*A^4<V := by
+      by_contra! neg
+      have b := Nat.mul_le_mul_left (p+1) neg
+      have ppow := Nat.mul_le_mul_right p floor4
+      have apow := pow_pos ap 4
+      nlinarith only [b,source,ppow,Nat.mul_le_mul_left (A^4) (show 2 ≤ p by omega),apow]
+    nlinarith only [outlo,Nat.mul_lt_mul_of_pos_left vp (Nat.mul_pos (by decide : 0<2) ap)]
+  have h6 : 2^s < 32*A^5 := by
+    simp only [pow_zero,mul_one] at outhi
+    have b := Nat.pow_le_pow_left rup 5
+    rw [Nat.mul_pow,Nat.mul_pow] at b
+    nlinarith only [outhi,b,pow_pos ap 5]
+  have lowE : 5*k+3<s := by
+    by_contra! ss
+    have lo := Nat.pow_le_pow_right (by decide : 0<2) ss
+    rw [power_group] at lo
+    dsimp [A] at h5
+    omega
+  have highE : s<5*k+5 := by
+    by_contra! ss
+    have lo := Nat.pow_le_pow_right (by decide : 0<2) ss
+    rw [power_group] at lo
+    dsimp [A] at h6
+    omega
+  exact ⟨rfl,rfl,by omega,lg,floor4⟩
+
+end OMA.QuinticAllocation
+
+/- Exact finite check of the residual fifth-power allocations below 10,000. -/
+namespace OMA.QuinticFinite
+open Finset OMA.LayerBudget
+
+set_option maxRecDepth 50000 in
+set_option maxHeartbeats 4000000 in
+private theorem certificate : (List.range 10000).all (fun (p : ℕ) => Id.run do
+    if p<7 || p%2==0 || p==13 || p==27 then return true
+    let A := 2^(Nat.log 2 p)
+    if 5*(p+1)<8*A then return true
+    let V := (p^5+1)/(p+1)
+    if 8*A^4<V then return true
+    return (List.range 6).all fun j =>
+      let x := p^j
+      let t := Nat.clog 2 ((2*A*V+x-1)/x)
+      5*p^5 < 4*2^t*x || (List.range (6-j)).all fun v =>
+        v==0 || 5*p^(5-j)*2^(Nat.log 2 (p^v)) < 4*2^t*p^v) = true := by decide +kernel
+
+/-- The only prime below the threshold surviving both allocation tests is 13. -/
+theorem singleton {p k V j s v : ℕ} (small : p<10000) (p7 : 7≤p) (pp : p.Prime)
+    (kdef : k=Nat.log 2 p) (ratio : 8*2^k≤5*(p+1)) (factor : p^5+1=(p+1)*V)
+    (light : V≤8*(2^k)^4) (j5 : j≤5) (js : 2*2^k*V≤2^s*p^j)
+    (limit : 4*(2^s*p^j)≤5*p^5) (vp : 1≤v) (vv : v≤5-j)
+    (fail : 4*2^s*p^v≤5*p^(5-j)*2^(Nat.log 2 (p^v))) : p=13 := by
+  by_contra ne
+  have goodp := List.all_eq_true.mp certificate p (List.mem_range.mpr small)
+  have odd : p%2≠0 := by obtain ⟨d,hd⟩ := pp.odd_of_ne_two (by omega); omega
+  have n27 : p≠27 := by rintro rfl; exact (by decide : ¬Nat.Prime 27) pp
+  have Vdef : (p^5+1)/(p+1)=V := by rw [factor,Nat.mul_div_cancel_left _ (by omega)]
+  have jb : j∈List.range 6 := List.mem_range.mpr (by omega)
+  have vb : v∈List.range (6-j) := List.mem_range.mpr (by omega)
+  subst k
+  simp only [Id.run,p7.not_gt,decide_false,Bool.false_or,
+    beq_eq_false_iff_ne.mpr odd,beq_eq_false_iff_ne.mpr ne,beq_eq_false_iff_ne.mpr n27,
+    ↓reduceIte,ratio.not_gt,Vdef,light.not_gt] at goodp
+  have h := List.all_eq_true.mp goodp j jb
+  let t := Nat.clog 2 ((2*2^(Nat.log 2 p)*V+p^j-1)/p^j)
+  have den : 0<p^j := pow_pos pp.pos _
+  have ceil : (2*2^(Nat.log 2 p)*V+p^j-1)/p^j ≤ 2^s := by
+    apply (Nat.div_le_iff_le_mul den).mpr
+    have pos : 0<2^s := by positivity
+    omega
+  have power := Nat.pow_le_pow_right (by decide : 0<2) (Nat.clog_le_of_le_pow ceil)
+  change 2^t≤2^s at power
+  have c1 : ¬5*p^5<4*2^t*p^j := by
+    have m := Nat.mul_le_mul_right (p^j) (Nat.mul_le_mul_left 4 power)
+    nlinarith only [m,limit]
+  have c2 : ¬5*p^(5-j)*2^(Nat.log 2 (p^v)) < 4*2^t*p^v := by
+    have m := Nat.mul_le_mul_right (p^v) (Nat.mul_le_mul_left 4 power)
+    omega
+  change (decide (5*p^5<4*2^t*p^j) || _) = true at h
+  simp only [c1,decide_false,Bool.false_or] at h
+  have hv := List.all_eq_true.mp h v vb
+  change ((v==0) || decide (_<4*2^t*p^v)) = true at hv
+  simp [show v≠0 by omega,c2] at hv
+
+/-- The surviving prime has both 5 and 11 supplying the simple prime 3. -/
+theorem thirteen {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(13^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*13^5*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣13^5) : q∈({13}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq (by decide : Nat.Prime 13)).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,seed,uni,_,_,_,fix,_⟩ := Generic.facts pr ker flat
+  have f := seed 5 (by decide) (by decide) (by decide) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have e := fix 11 (by decide) (by decide) (by decide) (by decide)
+  have eq := uni 3 (by decide) (by decide) (by decide) 5 f 11 e (by decide) (by decide)
+  omega
+
+end OMA.QuinticFinite
+
+/- Exact fourth-root intervals for the intermediate prime range. -/
+namespace OMA.QuinticMiddle
+open Finset OMA.LayerBudget
+
+theorem factor {p : ℕ} (pos : 0<p) : p^5+1=(p+1)*(p^3*(p-1)+p*(p-1)+1) := by
+  have h := Nat.sub_add_cancel (by omega : 1≤p)
+  nlinarith only [congrArg (fun x : ℕ=>p^4*x) h,congrArg (fun x : ℕ=>p^3*x) h,
+    congrArg (fun x : ℕ=>p^2*x) h,congrArg (fun x : ℕ=>p*x) h]
+
+theorem v_mono : Monotone (fun p : ℕ => (p^3*(p-1)+p*(p-1)+1)) := by
+  intro i j h
+  dsimp only
+  gcongr
+
+private theorem bracket {p k L U : ℕ} (low : 8*(2^k)^4≤p^4) (high : (p^3*(p-1)+p*(p-1)+1)≤8*(2^k)^4)
+    (left : L^4<8*(2^k)^4) (right : 8*(2^k)^4<((U+1)^3*((U+1)-1)+(U+1)*((U+1)-1)+1)) : L<p ∧ p≤U := by
+  constructor
+  · by_contra! h
+    have le := Nat.pow_le_pow_left h 4
+    omega
+  · by_contra! h
+    have le := v_mono (by omega : U+1≤p)
+    dsimp only at le
+    omega
+
+theorem small_corner {p k : ℕ} (large : 10000≤p) (upper : p<1000000000) (kdef : k=Nat.log 2 p)
+    (low : 8*(2^k)^4≤p^4) (high : (p^3*(p-1)+p*(p-1)+1)≤8*(2^k)^4) : p%2=0 ∨ p%3=2 := by
+  have l : 13≤k := by
+    rw [kdef]
+    apply Nat.le_log_of_pow_le (by decide)
+    omega
+  have u : k≤29 := by
+    have below := Nat.pow_log_le_self 2 (by omega : p≠0)
+    by_contra! h
+    have hi := Nat.pow_le_pow_right (by decide : 0<2) (by omega : 30≤k)
+    rw [←kdef] at below
+    omega
+  interval_cases k
+  · have ⟨hl,hh⟩ := bracket (L:=13777) (U:=13777) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=27554) (U:=27554) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=55108) (U:=55109) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=110217) (U:=110218) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=220435) (U:=220436) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=440871) (U:=440872) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=881743) (U:=881744) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=1763487) (U:=1763487) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=3526975) (U:=3526975) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=7053950) (U:=7053950) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=14107900) (U:=14107901) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=28215801) (U:=28215801) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=56431603) (U:=56431603) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=112863206) (U:=112863206) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=225726412) (U:=225726412) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=451452825) (U:=451452825) low high (by decide) (by decide)
+    omega
+  · have ⟨hl,hh⟩ := bracket (L:=902905650) (U:=902905650) low high (by decide) (by decide)
+    omega
+
+theorem three_forbidden {m p : ℕ} (p7 : 7≤p) (pp : p.Prime) (om : Odd m) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime ∧ q≠2) (mod : p%3=2)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^5) : q∈({p}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,seed,_,_,_,_,_,fixed⟩ := Generic.facts pr ker flat
+  have f := seed 5 (by decide) (by decide) (by simp; omega) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have d : p+1∣p^5+1 := by simpa using (show Odd 5 by decide).nat_add_dvd_pow_add_pow p 1
+  exact fixed 3 (by decide) (by decide) (by simp; omega) ((by omega : 3∣p+1).trans d) 5 f (by decide)
+
+end OMA.QuinticMiddle
+
+/- Uniform fifth-power core bound from two consecutive component allocations. -/
+namespace OMA.QuinticFinish
+open Finset Erdos1052.AurifeuilleTower OMA.GaussianWeight OMA.GeneralComponent
+
+/-- The only large-exponent possibility is the thin fourth-power corner
+of a pure fixed component. All intermediate and small prime cases are removed. -/
+theorem large_bound
+    (gap : ∀{p k : ℕ} {T : Finset ℕ}, 1000000000≤p → 8*(2^k)^4≤p^4 → p^5+1≤8*(2^k)^4*(p+1) →
+       (∀q∈T,q.Prime ∧ q≠2) → (p+1)*(∏q∈T,(q+1))=(2*2^k)*(∏q∈T,q) → False)
+    {p m l : ℕ} (idx : m=2*l+1) (pp : p.Prime) (p7 : 7≤p) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime) (odd : ∀q∈S,q≠2) (off : p∉S)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) :
+    l < max 6 (Nat.clog 2 (16*(p^5)^2)) := by
+  classical
+  by_contra! huge
+  have lg := (le_max_left ..).trans huge
+  have span := (Nat.le_pow_clog (by decide : 1<2) (16*(p^5)^2)).trans
+      (Nat.pow_le_pow_right (by decide : 0<2) ((le_max_right ..).trans huge))
+  have om : Odd m := ⟨l,by omega⟩
+  let k := Nat.log 2 p
+  let V := (p^3*(p-1)+p*(p-1)+1)
+  have fac : p^5+1=(p+1)*V := OMA.QuinticMiddle.factor pp.pos
+  have pmin : 2^k≤p := Nat.pow_log_le_self 2 pp.ne_zero
+  have pmax : p<2*2^k := by
+    have h := Nat.lt_pow_succ_log_self (by decide : 1<2) p
+    simpa only [pow_succ,Nat.mul_comm 2] using h
+  have pstrict : 2^k<p := by
+    by_contra! h
+    have eq : p=2^k := by omega
+    have kp : k≠0 := by rintro eqk; simp [eqk] at eq; omega
+    have d : 2∣p := eq ▸ dvd_pow_self 2 kp
+    have ex := (Nat.prime_dvd_prime_iff_eq Nat.prime_two pp).mp d
+    omega
+  have ce : Nat.clog 2 p=k+1 := by
+    have low := (Nat.lt_clog_iff_pow_lt (by decide : 1<2)).mpr pstrict
+    have hi := Nat.clog_le_of_le_pow (by rw [pow_succ]; omega : p≤2^(k+1))
+    omega
+  obtain ⟨shift,⟨T,ts,pure⟩,P,ps,ord,red⟩ := OMA.CubicCore.detach fac om (by omega) pp p7 pr odd off flat
+  rw [ce,pow_succ,Nat.mul_comm (2^k) 2] at shift pure red
+  have shift' : 8*2^k≤5*(p+1) := by omega
+  by_cases heavy : ((p^4).primeFactorsList.map (Nat.clog 2)).sum≤(V.primeFactorsList.map (Nat.clog 2)).sum
+  · let Q := insert p S
+    have prime (q : ℕ) (h : q∈Q) : q.Prime := by
+      rcases Finset.mem_insert.mp h with rfl|h
+      · exact pp
+      · exact pr q h
+    have covered (q : ℕ) (pq : q.Prime) (dv : q∣p^4) : q∈Q :=
+      ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow dv)).symm ▸ Finset.mem_insert_self _ _
+    have re : (2^(2*m)+1)*V*(∏q∈Q,(1+q))=2^(2*m+1)*p^4*(∏q∈Q,q) := by
+      dsimp only [Q]
+      rw [Finset.prod_insert off,Finset.prod_insert off,show (2:ℕ)^(2*m)=4^m by rw [pow_mul]; rfl]
+      simp only [Nat.add_comm 1]
+      rw [fac] at flat
+      linear_combination flat
+    have hV : 0<V := by
+      by_contra! hf
+      rw [show V=0 by omega,Nat.mul_zero] at fac
+      omega
+    have ha : (2*m)%4=2 := by obtain ⟨l,hl⟩:=om; omega
+    have cut := OMA.ReinsertedCore.short ha (pow_pos pp.pos _) hV prime covered re heavy
+    omega
+  have light : V≤8*(2^k)^4 := by
+    have vn : V≠0 := by rintro h; rw [h,Nat.mul_zero] at fac; omega
+    have wp : ∀n, ((p^n).primeFactorsList.map (Nat.clog 2)).sum=n*Nat.clog 2 p := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ n ih =>
+        rw [pow_succ,weight_mul (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (pow_ne_zero _ pp.ne_zero) pp.ne_zero,
+          ih,weight_prime (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) pp]; ring
+    rw [wp,ce] at heavy
+    have bound := Nat.pow_le_pow_right (by decide : 0<2) (by omega : (V.primeFactorsList.map (Nat.clog 2)).sum≤4*k+3)
+    have eq : (2:ℕ)^(4*k+3)=8*(2^k)^4 := by rw [pow_add,pow_mul']; ring
+    rw [eq] at bound
+    exact (le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) vn).trans bound
+  have Ulo : p^5≤(2*2^k)*V := by
+    have d := Nat.mul_le_mul_right V (show p+1≤2*2^k by omega)
+    omega
+  have clean q (h : q∈P) : q.Prime ∧ q≠2 ∧ ¬q∣p^5 :=
+    ⟨(ord q h).1,(ord q h).2.1,fun d => (ord q h).2.2
+        ((Nat.prime_dvd_prime_iff_eq (ord q h).1 pp).mp ((ord q h).1.dvd_of_dvd_pow d))⟩
+  obtain ⟨e,ed,s,sl,sh,cd,Q,qs,qe⟩ := detach_fixed idx (pow_pos pp.pos 5) Ulo clean red
+  obtain ⟨j,j5,rfl⟩ := (Nat.dvd_prime_pow pp).mp ed
+  have pj : p^(5-j)*p^j=p^5 := by rw [←pow_add]; congr 1; omega
+  have dj : p^5/p^j=p^(5-j) := by rw [←pj,Nat.mul_div_cancel _ (pow_pos pp.pos _)]
+  rw [dj] at cd qe
+  have sc : 16*(p^(5-j))^2≤2^l := by
+    have h := Nat.pow_le_pow_right pp.pos (show 5-j≤5 by omega)
+    exact (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left h 2)).trans span
+  have failed : ∃d, d∣p^(5-j) ∧ 1<d ∧ 4*2^s*d ≤ 5*p^(5-j)*2^(Nat.log 2 d) := by
+    by_contra! avoid
+    apply residual_impossible idx lg (pow_pos pp.pos _) cd sc avoid _ qe
+    intro q h
+    have entry := ord q (qs h)
+    exact ⟨entry.1,entry.2.1,fun d=>entry.2.2
+      ((Nat.prime_dvd_prime_iff_eq entry.1 pp).mp (entry.1.dvd_of_dvd_pow d))⟩
+  obtain ⟨d,dd,d2,fail⟩ := failed
+  obtain ⟨v,vj,rfl⟩ := (Nat.dvd_prime_pow pp).mp dd
+  have vp : 1≤v := by by_contra! h; rw [show v=0 by omega,pow_zero] at d2; omega
+  by_cases small : p<10000
+  · have equal := OMA.QuinticFinite.singleton small p7 pp (rfl : k=Nat.log 2 p) shift' fac light j5 sl sh vp vj fail
+    subst p
+    exact OMA.QuinticFinite.thirteen om (fun q h=>⟨pr q h,odd q h⟩) flat
+  obtain ⟨_,_,_,_,cross⟩ := OMA.QuinticAllocation.unique_shape (by omega) pmin pmax shift' fac light j5 sl sh vp vj fail
+  by_cases early : p<1000000000
+  · rcases OMA.QuinticMiddle.small_corner (by omega) early (rfl : k=Nat.log 2 p) cross light with even|mod
+    · obtain ⟨d,hd⟩ := pp.odd_of_ne_two (by omega)
+      omega
+    · exact OMA.QuinticMiddle.three_forbidden p7 pp om (fun q h=>⟨pr q h,odd q h⟩) mod flat
+  have upper : p^5+1≤8*(2^k)^4*(p+1) := by
+    have n := Nat.mul_le_mul_left (p+1) light
+    rw [←fac,Nat.mul_comm (p+1)] at n
+    exact n
+  exact gap (by omega) cross upper (fun q h=>⟨pr q (ts h),odd q (ts h)⟩) pure
+
+end OMA.QuinticFinish
+
+/- The charged forest argument extends the prefix search of OMA.PureGap.
+The path estimate is due to futurum-dev (PR 65946), and the Mersenne-leaf
+estimate to VestigeClub (PR 46557). Each charged terminal uses one of the
+available factors of three. Forty-two finite prefixes certify the gaps. -/
+namespace OMA.ThreeCharged
+open Finset OMA.LayerBudget
+
+
+
+theorem tail {Q : Finset ℕ} {b B J : ℕ} (odd : Odd b) (b3 : 3≤b) (size : 2^b≤B)
+    (pr : ∀q∈Q,q.Prime ∧ q≠2) (closed : ∀p∈Q,∀q,q.Prime → q≠2 → q≠3 → q∣p+1 → q∈Q)
+    (unique : ∀q∈Q,∀p∈Q,∀r∈Q,q∣p+1 → q∣r+1 → p=r) (budget : (∑q∈Q,(q+1).factorization 3)≤J) :
+    let R:=(Q.filter (fun r=>r≤B))
+    (∏q∈Q,(1+1/(q:ℚ)))≤(∏q∈R,(1+1/(q:ℚ)))*(fun k : ℕ=>(((B:ℚ)+1)/((B:ℚ)-1))^k*(4*(2:ℚ)^b/(4*(2:ℚ)^b-3))) (((R.filter (fun r=>∀q∈R,¬r∣q+1))).card+(J-(∑q∈R,(q+1).factorization 3))) := by
+  classical
+  intro R
+  let X := Q\R
+  have sub : R⊆Q := filter_subset ..
+  have xs : X⊆Q := sdiff_subset
+  have above (q : ℕ) (h : q∈X) : B<q := by
+    obtain ⟨qs,no⟩ := mem_sdiff.mp h
+    by_contra! le; exact no (mem_filter.mpr ⟨qs,le⟩)
+  obtain ⟨g,hg⟩ := exists_child (∅ : Finset ℕ)
+  let L := X.filter (fun q=>g q∉X)
+  let N := L.filter (fun q=>g q≠1)
+  let D := N.filter (fun q=>g q=3)
+  have lx : L⊆X := filter_subset ..
+  have nl : N⊆L := filter_subset ..
+  have dn : D⊆N := filter_subset ..
+  have path : (∏q∈X,(1+1/(q:ℚ)))≤∏q∈L,(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) q := path_bound g (fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) _ X rfl
+    (fun p hp=>(pr p (xs hp)).1.pos)
+    (fun p hp hc=>by
+      have le := two_mul_le (pr _ (xs hc)).1 (pr _ (xs hc)).2 (pr p (xs hp)).1 (pr p (xs hp)).2 (hg p).1
+      have := (pr _ (xs hc)).1.two_le; omega)
+    (fun p hp q hq hc he=>unique _ (xs hc) p (xs hp) q (xs hq) (hg p).1 (he ▸ (hg q).1))
+    (fun p hp=>one_add_le_B (pr p (xs hp)).1.two_le)
+    (fun p hp hc=>B_step (pr _ (xs hc)).1.two_le
+      (two_mul_le (pr _ (xs hc)).1 (pr _ (xs hc)).2 (pr p (xs hp)).1 (pr p (xs hp)).2 (hg p).1))
+  have leaf := leaf_bound odd b3 (L\N) (by
+    intro q hq
+    obtain ⟨ql,nq⟩ := mem_sdiff.mp hq
+    have one : g q=1 := by by_contra ne; exact nq (mem_filter.mpr ⟨ql,ne⟩)
+    exact ⟨(pr q (xs (lx ql))).1,size.trans_lt (above q (lx ql)),
+      two_pow_of_no_odd_prime (fun r rp n2 dv=>Finset.notMem_empty r ((hg q).2.1 one r rp n2 dv))⟩)
+  have child (q : ℕ) (hq : q∈N\D) : g q∈(R.filter (fun r=>∀q∈R,¬r∣q+1)) := by
+    obtain ⟨qn,nd⟩ := mem_sdiff.mp hq
+    have ne3 : g q≠3 := fun eq=>nd (mem_filter.mpr ⟨qn,eq⟩)
+    obtain ⟨ql,ne1⟩ := mem_filter.mp qn
+    obtain ⟨px,n2,_⟩ := (hg q).2.2.1 ne1
+    have inQ := closed q (xs (lx ql)) (g q) px n2 ne3 (hg q).1
+    have small : g q∈R := by
+      by_contra no
+      exact (mem_filter.mp ql).2 (mem_sdiff.mpr ⟨inQ,no⟩)
+    refine mem_filter.mpr ⟨small,?_⟩
+    intro s hs dv
+    have eq := unique _ inQ q (xs (lx ql)) s (sub hs) (hg q).1 dv
+    exact (mem_sdiff.mp (lx ql)).2 (eq ▸ hs)
+  have cross : (N\D).card≤((R.filter (fun r=>∀q∈R,¬r∣q+1))).card := Finset.card_le_card_of_injOn g child (by
+    intro q hq s hs he
+    exact unique _ (sub (mem_filter.mp (child q hq)).1) q (xs (lx (nl (mem_sdiff.mp hq).1))) s
+      (xs (lx (nl (mem_sdiff.mp hs).1))) (hg q).1 (he ▸ (hg s).1))
+  have paid : D.card≤ (∑q∈X,(q+1).factorization 3) := calc
+    _ = ∑ _q∈D,1 := by simp
+    _ ≤ ∑q∈D,(q+1).factorization 3 := sum_le_sum (fun q h=>by
+      obtain ⟨_,g3⟩ := mem_filter.mp h
+      exact Nat.prime_three.factorization_pos_of_dvd (by omega) (g3 ▸ (hg q).1))
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (dn.trans (nl.trans lx)) (fun _ _ _=>Nat.zero_le _)
+  have total : (∑q∈X,(q+1).factorization 3)+(∑q∈R,(q+1).factorization 3)=(∑q∈Q,(q+1).factorization 3) := Finset.sum_sdiff sub
+  have cards := Finset.card_sdiff_add_card_eq_card dn
+  have count : N.card≤((R.filter (fun r=>∀q∈R,¬r∣q+1))).card+(J-(∑q∈R,(q+1).factorization 3)) := by omega
+  have b2 : 2≤B := (Nat.pow_le_pow_right (by decide : 0<2) (by omega : 1≤b)).trans size
+  have base : 1≤(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) B := by
+    have k : (2:ℚ)≤B := by exact_mod_cast b2
+    apply (le_div_iff₀ (by linarith : (0:ℚ)<B-1)).mpr; linarith
+  have pos (q : ℕ) (hq : q∈X) : 0≤(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) q := by
+    have k : (1:ℚ)<q := by exact_mod_cast (pr q (xs hq)).1.one_lt
+    exact div_nonneg (by positivity) (by linarith)
+  have top : (∏q∈N,(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) q)≤(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) B^(((R.filter (fun r=>∀q∈R,¬r∣q+1))).card+(J-(∑q∈R,(q+1).factorization 3))) := calc
+    _ ≤ ∏_q∈N,(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) B := prod_le_prod (fun q h=>pos q (lx (nl h)))
+      (fun q h=>B_anti b2 (above q (lx (nl h))).le)
+    _ = (fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1)) B^N.card := prod_const _
+    _ ≤ _ := pow_le_pow_right₀ base count
+  have all : (∏q∈X,(1+1/(q:ℚ)))≤(fun k : ℕ=>(((B:ℚ)+1)/((B:ℚ)-1))^k*(4*(2:ℚ)^b/(4*(2:ℚ)^b-3))) (((R.filter (fun r=>∀q∈R,¬r∣q+1))).card+(J-(∑q∈R,(q+1).factorization 3))) := by
+    apply path.trans
+    rw [←prod_sdiff nl (f:=(fun x : ℕ=>((x:ℚ)+1)/((x:ℚ)-1))),mul_comm (∏_∈L\N,_)]
+    exact mul_le_mul top leaf (prod_nonneg (fun q h=>pos q (lx (mem_sdiff.mp h).1)))
+      (pow_nonneg (zero_le_one.trans base) _)
+  rw [←prod_sdiff sub (f:=fun q : ℕ=>1+1/(q:ℚ)),mul_comm]
+  exact mul_le_mul_of_nonneg_left all (prod_nonneg (fun _ _=>by positivity))
+
+end OMA.ThreeCharged
+
+namespace OMA.ThreeCharged
+open Finset
+
+private theorem grow {P Q : Finset ℕ} (sub : P⊆Q) : (∏q∈P,(1+1/(q:ℚ)))≤(∏q∈Q,(1+1/(q:ℚ))) := by
+  apply Finset.prod_le_prod_of_subset_of_one_le sub
+  · intro q _; positivity
+  · intro q _ _; exact le_add_of_nonneg_right (by positivity)
+
+theorem exceed {Q P : Finset ℕ} {J : ℕ} {lo hi : ℚ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤J ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi)) {b : ℕ} (pref : (Q.filter (fun r=>r≤b))=P) (gt : hi<(∏q∈P,(1+1/(q:ℚ)))) : False := by
+  have sub : P ⊆ Q := pref ▸ Finset.filter_subset _ _
+  exact (not_lt_of_ge (le_trans (grow sub) mod.2.2.2.2.2.2.2)) gt
+
+private theorem next_form {Q P : Finset ℕ} {J : ℕ} {lo hi : ℚ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤J ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi)) {b q : ℕ} (pref : (Q.filter (fun r=>r≤b))=P)
+    (qm : q∈Q) (qb : b<q) (first : ∀y∈Q,b<y → q≤y) :
+    ∃ I∈((P.filter (fun r=>∀q∈P,¬r∣q+1))).powerset, ∃i≤J-(∑q∈P,(q+1).factorization 3), ∃j, j≤Nat.log 2 (q+1) ∧ q+1=2^j*3^i*(∏r∈I,r) := by
+  classical
+  have pos : q+1≠0 := by omega
+  let T := (q+1).primeFactors.erase 2
+  let I := T.erase 3
+  have inc : I⊆(P.filter (fun r=>∀q∈P,¬r∣q+1)) := by
+    intro r h
+    obtain ⟨not3,hT⟩ := Finset.mem_erase.mp h
+    obtain ⟨not2,rm⟩ := Finset.mem_erase.mp hT
+    obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp rm
+    have inQ := mod.2.2.1 q qm r rp not2 not3 rd
+    have lt := OMA.LayerBudget.two_mul_le rp not2 (mod.1 q qm).1 (mod.1 q qm).2 rd
+    have rlt : r<q := by have := rp.two_le; omega
+    have bound : r≤b := by by_contra! bg; have := first r inQ bg; omega
+    refine Finset.mem_filter.mpr ⟨pref ▸ Finset.mem_filter.mpr ⟨inQ,bound⟩,?_⟩
+    intro t ht dv
+    have htq := Finset.mem_filter.mp (pref.symm ▸ ht : t∈(Q.filter (fun r=>r≤b)))
+    have eq := mod.2.2.2.1 r inQ q qm t htq.1 rd dv
+    omega
+  have p2 := (mod.1 q qm).1.odd_of_ne_two (mod.1 q qm).2
+  have two : 2∈(q+1).primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,by have := Nat.odd_iff.mp p2; omega,pos⟩
+  let j := (q+1).factorization 2
+  have jlo : 2^j∣q+1 := (Nat.prime_two.pow_dvd_iff_le_factorization pos).mpr le_rfl
+  have prod : (∏r∈(q+1).primeFactors,r^(q+1).factorization r)=q+1 := Nat.prod_factorization_pow_eq_self pos
+  rw [←Finset.mul_prod_erase _ (fun r=>r^(q+1).factorization r) two] at prod
+  let i := (q+1).factorization 3
+  have pc : P⊆Q := pref ▸ filter_subset _ _
+  have fresh : q∉P := fun h=>by have z := (mem_filter.mp (pref.symm ▸ h : q∈(Q.filter (fun r=>r≤b)))).2; omega
+  have budget : i≤J-(∑q∈P,(q+1).factorization 3) := by
+    have inc := Finset.sum_le_sum_of_subset_of_nonneg (Finset.insert_subset qm pc)
+      (f:=fun x : ℕ=>(x+1).factorization 3) (fun _ _ _=>Nat.zero_le _)
+    rw [Finset.sum_insert fresh] at inc
+    change i+(∑q∈P,(q+1).factorization 3)≤ (∑q∈Q,(q+1).factorization 3) at inc
+    have bs := mod.2.2.2.2.2.1; omega
+  have three : (∏r∈T,r^(q+1).factorization r)=3^i*(∏r∈I,r^(q+1).factorization r) := by
+    by_cases ot : 3∈T
+    · exact (Finset.mul_prod_erase T (fun r=>r^(q+1).factorization r) ot).symm
+    · have off : ¬3∣q+1 := fun dv=>ot (mem_erase.mpr ⟨by decide,Nat.mem_primeFactors.mpr ⟨Nat.prime_three,dv,pos⟩⟩)
+      dsimp [i,I]
+      rw [Nat.factorization_eq_zero_of_not_dvd off,erase_eq_of_notMem ot,pow_zero,one_mul]
+  change 2^j*(∏r∈T,r^(q+1).factorization r)=q+1 at prod
+  rw [three,←mul_assoc] at prod
+  refine ⟨I,Finset.mem_powerset.mpr inc,i,budget,j,Nat.le_log_of_pow_le (by decide) (Nat.le_of_dvd (by omega) jlo),?_⟩
+  rw [←prod]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro r h
+  obtain ⟨not3,hT⟩ := Finset.mem_erase.mp h
+  obtain ⟨not2,rm⟩ := Finset.mem_erase.mp hT
+  obtain ⟨rp,rd,_⟩ := Nat.mem_primeFactors.mp rm
+  have vl := rp.factorization_pos_of_dvd pos rd
+  have lim : ¬2≤(q+1).factorization r := fun big => (mod.2.2.2.2.1 q qm r rp not2 not3) (by simpa only [pow_two] using (rp.pow_dvd_iff_le_factorization pos).mpr big)
+  rw [show (q+1).factorization r=1 by omega,pow_one]
+
+theorem checked_factors {A R D : Finset ℕ} {b B J rem : ℕ}
+    (h : (∀ I∈A.powerset, ∀ i∈Finset.range (rem+1), ∀ j∈Finset.range (J+1), let q := 2^j*3^i*(∏r∈I,r)-1
+    b<q → q≤B → q∉({3,5,31,61}:Finset ℕ) → q∉R → ∃ r∈D, 1<r ∧ r<q ∧ q%r=0)) : (∀ I∈A.powerset, ∀ i∈Finset.range (rem+1), ∀ j∈Finset.range (J+1), let q := 2^j*3^i*(∏r∈I,r)-1
+    b<q → q≤B → q∉({3,5,31,61}:Finset ℕ) → q∉R → ¬q.Prime) := by
+  intro I hi i ii j hj q bq qB off qr
+  obtain ⟨r,_,r1,rq,rd⟩ := h I hi i ii j hj bq qB off qr
+  exact Nat.not_prime_of_dvd_of_lt (Nat.dvd_of_mod_eq_zero rd) r1 rq
+
+theorem branch {Q P A R : Finset ℕ} {K : ℕ} {lo hi : ℚ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤K ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi)) {b B J n rem : ℕ} (pref : (Q.filter (fun r=>r≤b))=P)
+    (aEq : (P.filter (fun r=>∀q∈P,¬r∣q+1))=A) (left : K-(∑q∈P,(q+1).factorization 3)=rem) (rise : b≤B) (on : Odd n) (nmin : 3≤n) (cut : 2^n≤B)
+    (jcap : Nat.log 2 (B+1)≤J) (small : (∏q∈P,(1+1/(q:ℚ)))*((((B:ℚ)+1)/((B:ℚ)-1))^(A.card+rem)*(4*(2:ℚ)^n/(4*(2:ℚ)^n-3))) < lo)
+    (checked : (∀ I∈A.powerset, ∀ i∈Finset.range (rem+1), ∀ j∈Finset.range (J+1), let q := 2^j*3^i*(∏r∈I,r)-1
+    b<q → q≤B → q∉({3,5,31,61}:Finset ℕ) → q∉R → ¬q.Prime)) : ∃q∈R, (Q.filter (fun r=>r≤q))=insert q P := by
+  classical
+  have non : (Q.filter (fun q => b<q ∧ q≤B)).Nonempty := by
+    by_contra! none
+    have same : (Q.filter (fun r=>r≤B))=P := by
+      rw [←pref]; ext q
+      simp only [Finset.mem_filter]
+      constructor
+      · intro h; refine ⟨h.1,?_⟩; by_contra! bq
+        have hh : q∈Q.filter (fun q => b<q ∧ q≤B) := Finset.mem_filter.mpr ⟨h.1,bq,h.2⟩
+        rw [none] at hh; simp at hh
+      · exact fun h => ⟨h.1,h.2.trans rise⟩
+    have h := tail on nmin cut mod.1 mod.2.2.1 mod.2.2.2.1 mod.2.2.2.2.2.1
+    dsimp only at h
+    rw [same,aEq,left] at h
+    exact (not_lt_of_ge (mod.2.2.2.2.2.2.1.trans h)) small
+  let q := (Q.filter (fun q => b<q ∧ q≤B)).min' non
+  obtain ⟨inQ,bq,qB⟩ := Finset.mem_filter.mp (Finset.min'_mem _ non)
+  change q∈Q at inQ; change b<q at bq; change q≤B at qB
+  have first (y : ℕ) (hy : y∈Q) (byy : b<y) : q≤y := by
+    by_cases yB : y≤B
+    · exact Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨hy,byy,yB⟩)
+    · omega
+  obtain ⟨I,im,i,il,j,jl,shape⟩ := next_form mod pref inQ bq first
+  have mem : q∈R := by
+    by_contra nmem
+    rw [aEq] at im
+    have jl' := jl.trans ((Nat.log_mono_right (b:=2) (Nat.succ_le_succ qB)).trans jcap)
+    have s : 2^j*3^i*(∏r∈I,r)-1=q := by omega
+    have checked' := checked I im i (Finset.mem_range.mpr (by omega)) j (Finset.mem_range.mpr (by omega))
+    dsimp only at checked'; rw [s] at checked'
+    exact checked' bq qB (mod.2.1 q inQ) nmem (mod.1 q inQ).1
+  refine ⟨q,mem,?_⟩
+  rw [←pref]; ext y
+  simp only [Finset.mem_filter,Finset.mem_insert]
+  constructor
+  · intro h
+    by_cases yl : y≤b
+    · exact Or.inr ⟨h.1,yl⟩
+    · exact Or.inl (le_antisymm h.2 (first _ h.1 (by omega)))
+  · rintro (rfl|h)
+    · exact ⟨inQ,le_rfl⟩
+    · exact ⟨h.1,by omega⟩
+
+theorem initial {Q : Finset ℕ} {J : ℕ} {lo hi : ℚ} (mod : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤J ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi)) : (Q.filter (fun r=>r≤5))=∅ := by
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro q h
+  obtain ⟨mem,bound⟩ := Finset.mem_filter.mp h
+  obtain ⟨pr,n2⟩ := mod.1 q mem
+  have off := mod.2.1 q mem
+  change q≤5 at bound
+  interval_cases q <;> contradiction
+
+end OMA.ThreeCharged
+
+namespace OMA.ThreeCharged
+open Finset
+section
+variable {Q : Finset ℕ}
+variable (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤1 ∧ (1499999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1500001/1000000:ℚ)))
+include m
+private theorem threehalves7 (pref : (Q.filter (fun r=>r≤23))=({23,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,23} : Finset ℕ)) (B:=31) (J:=5) (n:=3) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem threehalves6 (pref : (Q.filter (fun r=>r≤23))=({23,13,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({13,23} : Finset ℕ)) (B:=32) (J:=5) (n:=5) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({5} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem threehalves5 (pref : (Q.filter (fun r=>r≤13))=({13,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({13} : Finset ℕ)) (B:=32) (J:=5) (n:=5) (R:=({23} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact threehalves6 m added
+
+private theorem threehalves4 (pref : (Q.filter (fun r=>r≤43))=({43,13,11,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({13,43} : Finset ℕ)) (B:=63) (J:=6) (n:=5) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem threehalves3 (pref : (Q.filter (fun r=>r≤13))=({13,11,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,13} : Finset ℕ)) (B:=46) (J:=5) (n:=5) (R:=({43} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact threehalves4 m added
+
+private theorem threehalves2 (pref : (Q.filter (fun r=>r≤11))=({11,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7,11} : Finset ℕ)) (B:=32) (J:=5) (n:=5) (R:=({13} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact threehalves3 m added
+
+private theorem threehalves1 (pref : (Q.filter (fun r=>r≤7))=({7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7} : Finset ℕ)) (B:=24) (J:=4) (n:=3) (R:=({11,13,23} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact threehalves2 m added
+  · exact threehalves5 m added
+  · exact threehalves7 m added
+
+private theorem threehalves0 (pref : (Q.filter (fun r=>r≤5))=(∅ : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=(∅ : Finset ℕ)) (B:=8) (J:=3) (n:=3) (R:=({7} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact threehalves1 m added
+
+end
+
+theorem threehalves {Q : Finset ℕ} (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤1 ∧ (1499999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1500001/1000000:ℚ))) : False := threehalves0 m (initial m)
+section
+variable {Q : Finset ℕ}
+variable (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤2 ∧ (1124999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1125001/1000000:ℚ)))
+include m
+private theorem nineeighths27 (pref : (Q.filter (fun r=>r≤127))=({127,47,23} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({23,47,127} : Finset ℕ)) (B:=149) (J:=7) (n:=7) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths26 (pref : (Q.filter (fun r=>r≤47))=({47,23} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({23,47} : Finset ℕ)) (B:=128) (J:=7) (n:=7) (R:=({127} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths27 m added
+
+private theorem nineeighths25 (pref : (Q.filter (fun r=>r≤23))=({23} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({23} : Finset ℕ)) (B:=78) (J:=6) (n:=5) (R:=({47} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths26 m added
+
+private theorem nineeighths24 (pref : (Q.filter (fun r=>r≤17))=({17} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({17} : Finset ℕ)) (B:=55) (J:=5) (n:=5) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths23 (pref : (Q.filter (fun r=>r≤131))=({131,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({131} : Finset ℕ)) (B:=131) (J:=7) (n:=7) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths22 (pref : (Q.filter (fun r=>r≤263))=({263,127,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,263} : Finset ℕ)) (B:=302) (J:=8) (n:=7) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths21 (pref : (Q.filter (fun r=>r≤191))=({191,127,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,191} : Finset ℕ)) (B:=508) (J:=8) (n:=7) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths20 (pref : (Q.filter (fun r=>r≤131))=({131,127,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,131} : Finset ℕ)) (B:=424) (J:=8) (n:=7) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,11} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths19 (pref : (Q.filter (fun r=>r≤127))=({127,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127} : Finset ℕ)) (B:=352) (J:=8) (n:=7) (R:=({131,191,263} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl
+  · exact nineeighths20 m added
+  · exact nineeighths21 m added
+  · exact nineeighths22 m added
+
+private theorem nineeighths18 (pref : (Q.filter (fun r=>r≤1033))=({1033,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({127,1033} : Finset ℕ)) (B:=7404) (J:=12) (n:=11) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,17,23} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths17 (pref : (Q.filter (fun r=>r≤16381))=({16381,8191,751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,751,16381} : Finset ℕ)) (B:=29759) (J:=14) (n:=13) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths16 (pref : (Q.filter (fun r=>r≤8191))=({8191,751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,751,8191} : Finset ℕ)) (B:=24252) (J:=14) (n:=13) (R:=({16381} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths17 m added
+
+private theorem nineeighths15 (pref : (Q.filter (fun r=>r≤16381))=({16381,8191,6007,751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,6007,16381} : Finset ℕ)) (B:=46773) (J:=15) (n:=15) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,181} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths14 (pref : (Q.filter (fun r=>r≤8191))=({8191,6007,751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,6007,8191} : Finset ℕ)) (B:=34470) (J:=15) (n:=15) (R:=({16381} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,41} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths15 m added
+
+private theorem nineeighths13 (pref : (Q.filter (fun r=>r≤6007))=({6007,751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,6007} : Finset ℕ)) (B:=21017) (J:=14) (n:=13) (R:=({8191} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,41} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths14 m added
+
+private theorem nineeighths12 (pref : (Q.filter (fun r=>r≤751))=({751,127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,127,751} : Finset ℕ)) (B:=13276) (J:=13) (n:=13) (R:=({6007,8191} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,17,19,23,37} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact nineeighths13 m added
+  · exact nineeighths16 m added
+
+private theorem nineeighths11 (pref : (Q.filter (fun r=>r≤127))=({127,47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,47,127} : Finset ℕ)) (B:=3980) (J:=11) (n:=11) (R:=({751,1033} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7,11,19,23,31} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact nineeighths12 m added
+  · exact nineeighths18 m added
+
+private theorem nineeighths10 (pref : (Q.filter (fun r=>r≤47))=({47,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11,47} : Finset ℕ)) (B:=512) (J:=9) (n:=9) (R:=({127} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,11} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact nineeighths11 m added
+
+private theorem nineeighths9 (pref : (Q.filter (fun r=>r≤383))=({383,43,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({43,383} : Finset ℕ)) (B:=1079) (J:=10) (n:=9) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths8 (pref : (Q.filter (fun r=>r≤257))=({257,43,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({257} : Finset ℕ)) (B:=823) (J:=9) (n:=9) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,7} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths7 (pref : (Q.filter (fun r=>r≤191))=({191,43,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({43,191} : Finset ℕ)) (B:=2048) (J:=11) (n:=11) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,23} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem nineeighths6 (pref : (Q.filter (fun r=>r≤127))=({127,43,11} : Finset ℕ)) : False := by
+  exact exceed m pref (by decide +kernel)
+private theorem nineeighths5 (pref : (Q.filter (fun r=>r≤47))=({47,43,11} : Finset ℕ)) : False := by
+  exact exceed m pref (by decide +kernel)
+private theorem nineeighths4 (pref : (Q.filter (fun r=>r≤43))=({43,11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({43} : Finset ℕ)) (B:=634) (J:=9) (n:=9) (R:=({47,127,191,257,383} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl
+  · exact nineeighths5 m added
+  · exact nineeighths6 m added
+  · exact nineeighths7 m added
+  · exact nineeighths8 m added
+  · exact nineeighths9 m added
+
+private theorem nineeighths3 (pref : (Q.filter (fun r=>r≤23))=({23,11} : Finset ℕ)) : False := by
+  exact exceed m pref (by decide +kernel)
+private theorem nineeighths2 (pref : (Q.filter (fun r=>r≤11))=({11} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({11} : Finset ℕ)) (B:=161) (J:=7) (n:=7) (R:=({23,43,47,127,131} : Finset ℕ)) (rem:=1) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl|rfl
+  · exact nineeighths3 m added
+  · exact nineeighths4 m added
+  · exact nineeighths10 m added
+  · exact nineeighths19 m added
+  · exact nineeighths23 m added
+
+private theorem nineeighths1 (pref : (Q.filter (fun r=>r≤7))=({7} : Finset ℕ)) : False := by
+  exact exceed m pref (by decide +kernel)
+private theorem nineeighths0 (pref : (Q.filter (fun r=>r≤5))=(∅ : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=(∅ : Finset ℕ)) (B:=43) (J:=5) (n:=5) (R:=({7,11,17,23} : Finset ℕ)) (rem:=2) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({2,3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl|rfl|rfl
+  · exact nineeighths1 m added
+  · exact nineeighths2 m added
+  · exact nineeighths24 m added
+  · exact nineeighths25 m added
+
+end
+
+theorem nineeighths {Q : Finset ℕ} (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤2 ∧ (1124999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1125001/1000000:ℚ))) : False := nineeighths0 m (initial m)
+section
+variable {Q : Finset ℕ}
+variable (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤0 ∧ (1249999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1250001/1000000:ℚ)))
+include m
+private theorem fivefourths5 (pref : (Q.filter (fun r=>r≤127))=({127,13,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({13,127} : Finset ℕ)) (B:=646) (J:=9) (n:=9) (R:=(∅ : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7,11} : Finset ℕ)) (by decide +kernel))
+  simp at mem
+
+private theorem fivefourths4 (pref : (Q.filter (fun r=>r≤127))=({127,103,13,7} : Finset ℕ)) : False := by
+  exact exceed m pref (by decide +kernel)
+private theorem fivefourths3 (pref : (Q.filter (fun r=>r≤103))=({103,13,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({103} : Finset ℕ)) (B:=512) (J:=9) (n:=9) (R:=({127} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5,7} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact fivefourths4 m added
+
+private theorem fivefourths2 (pref : (Q.filter (fun r=>r≤13))=({13,7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({13} : Finset ℕ)) (B:=208) (J:=7) (n:=7) (R:=({103,127} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3,5} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl|rfl
+  · exact fivefourths3 m added
+  · exact fivefourths5 m added
+
+private theorem fivefourths1 (pref : (Q.filter (fun r=>r≤7))=({7} : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=({7} : Finset ℕ)) (B:=32) (J:=5) (n:=5) (R:=({13} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=({3} : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact fivefourths2 m added
+
+private theorem fivefourths0 (pref : (Q.filter (fun r=>r≤5))=(∅ : Finset ℕ)) : False := by
+  obtain ⟨q,mem,added⟩ := branch (A:=(∅ : Finset ℕ)) (B:=8) (J:=3) (n:=3) (R:=({7} : Finset ℕ)) (rem:=0) m pref
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (checked_factors (D:=(∅ : Finset ℕ)) (by decide +kernel))
+  simp only [Finset.mem_singleton] at mem
+  subst q
+  exact fivefourths1 m added
+
+end
+
+theorem fivefourths {Q : Finset ℕ} (m : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤0 ∧ (1249999/1000000:ℚ)≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤(1250001/1000000:ℚ))) : False := fivefourths0 m (initial m)
+end OMA.ThreeCharged
+
+namespace OMA.ThreeQuinticGaps
+open Finset OMA.ThreeCharged
+
+private theorem used_bound {C t j : ℕ} {Q : Finset ℕ}
+    (pr : ∀q∈Q,q.Prime ∧ q≠3) (flat : C*(∏q∈Q,(q+1))=2^t*3^j*(∏q∈Q,q)) :
+    (∑q∈Q,(q+1).factorization 3)≤j := by
+  have qp : (∏q∈Q,q)≠0 := prod_ne_zero_iff.mpr (fun q h=>(pr q h).1.ne_zero)
+  have qsp : (∏q∈Q,(q+1))≠0 := prod_ne_zero_iff.mpr (fun q _=>by omega)
+  have cp : C≠0 := by
+    intro he; rw [he,zero_mul] at flat
+    exact (Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) (by positivity)) qp) flat.symm
+  have right : ¬3∣(∏q∈Q,q) := by
+    intro d
+    obtain ⟨q,qs,dv⟩ := (Nat.prime_three.prime.dvd_finsetProd_iff _).mp d
+    exact (pr q qs).2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three (pr q qs).1).mp dv).symm
+  have n2 : ¬3∣2^t := fun d=>(by decide : ¬3∣2) (Nat.prime_three.dvd_of_dvd_pow d)
+  have v := congrArg (fun n : ℕ=>n.factorization 3) flat
+  simp only [Nat.factorization_mul cp qsp,Nat.factorization_mul (by positivity : 2^t*3^j≠0) qp,
+    Nat.factorization_mul (by positivity : 2^t≠0) (by positivity : 3^j≠0),Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd right,Nat.factorization_eq_zero_of_not_dvd n2,
+    Nat.factorization_pow_self Nat.prime_three,zero_add,add_zero,
+    Nat.factorization_prod (fun q (_ : q∈Q)=>show q+1≠0 by omega),Finsupp.finsetSum_apply] at v
+  omega
+
+private theorem model {C t j J : ℕ} {Q : Finset ℕ} {lo hi : ℚ}
+    (pr : ∀q∈Q,q.Prime ∧ q≠2 ∧ q≠3) (no5 : 5∉Q) (no31 : 31∉Q) (no61 : 61∉Q)
+    (flat : C*(∏q∈Q,(q+1))=2^t*3^j*(∏q∈Q,q)) (jj : j≤J)
+    (low : lo≤(∏q∈Q,(1+1/(q:ℚ)))) (high : (∏q∈Q,(1+1/(q:ℚ)))≤hi) : ((∀q∈Q,q.Prime ∧ q≠2) ∧
+    (∀q∈Q,q∉({3,5,31,61}:Finset ℕ)) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → r∣q+1 → r∈Q) ∧
+    (∀r∈Q,∀q∈Q,∀s∈Q,r∣q+1 → r∣s+1 → q=s) ∧
+    (∀q∈Q,∀r,r.Prime → r≠2 → r≠3 → ¬r*r∣q+1) ∧
+    (∑q∈Q,(q+1).factorization 3)≤J ∧ lo≤(∏q∈Q,(1+1/(q:ℚ))) ∧ (∏q∈Q,(1+1/(q:ℚ)))≤hi) := by
+  have pair q (h : q∈Q) := And.intro (pr q h).1 (pr q h).2.1
+  have eq : C*1*(∏q∈Q,(q+1))=2^t*3^j*(∏q∈Q,q) := by simpa using flat
+  have ker (r : ℕ) (rr : r.Prime) (dv : r∣3^j) : r∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq rr Nat.prime_three).mp (rr.dvd_of_dvd_pow dv))
+  obtain ⟨cl,_,un,_,_,simple,_,_⟩ := OMA.LayerBudget.Generic.facts pair ker eq
+  refine ⟨pair,?_,(fun q qs r rr n2 n3=>cl r rr n2 (by simpa using n3) q qs),
+    (fun r rs=>un r (pr r rs).1 (pr r rs).2.1 (by simpa using (pr r rs).2.2)),
+    (fun q qs r rr n2 n3=>simple r rr n2 (by simpa using n3) q qs),
+    (used_bound (fun q h=>⟨(pr q h).1,(pr q h).2.2⟩) flat).trans jj,low,high⟩
+  intro q qs h
+  simp only [mem_insert,mem_singleton] at h
+  rcases h with rfl|rfl|rfl|rfl
+  · exact (pr 3 qs).2.2 rfl
+  · exact no5 qs
+  · exact no31 qs
+  · exact no61 qs
+
+/-- An absolute radius of one millionth is excluded at each of the
+three rational limits, with the indicated bound on the charge to three. -/
+theorem gaps {C t j : ℕ} {Q : Finset ℕ} (pr : ∀q∈Q,q.Prime ∧ q≠2 ∧ q≠3)
+    (no5 : 5∉Q) (no31 : 31∉Q) (no61 : 61∉Q)
+    (flat : C*(∏q∈Q,(q+1))=2^t*3^j*(∏q∈Q,q)) :
+    (j≤1 → |(∏q∈Q,(1+1/(q:ℚ)))-3/2|≤1/1000000 → False) ∧
+    (j≤2 → |(∏q∈Q,(1+1/(q:ℚ)))-9/8|≤1/1000000 → False) ∧
+    (j=0 → |(∏q∈Q,(1+1/(q:ℚ)))-5/4|≤1/1000000 → False) := by
+  constructor
+  · intro j1 close
+    obtain ⟨l,u⟩ := abs_le.mp close
+    exact threehalves (model pr no5 no31 no61 flat j1 (by linarith) (by linarith))
+  constructor
+  · intro j2 close
+    obtain ⟨l,u⟩ := abs_le.mp close
+    exact nineeighths (model pr no5 no31 no61 flat j2 (by linarith) (by linarith))
+  · intro j0 close
+    obtain ⟨l,u⟩ := abs_le.mp close
+    exact fivefourths (model pr no5 no31 no61 flat j0.le (by linarith) (by linarith))
+
+end OMA.ThreeQuinticGaps
+
+/- The fifth-power cores 3⁵ and 5⁵ in the two-modulo-four binary class. -/
+namespace OMA.ThreeQuintic
+open Finset Erdos1052.AurifeuilleTower OMA.LayerBudget
+open OMA.GaussianWeight (le_weight_power)
+
+private theorem reduced {m l : ℕ} (idx : m=2*l+1) (large : 30≤l) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*244*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) :
+    ∃ P, (∀q∈P,q.Prime ∧ q≠2 ∧ q≠3) ∧ 5∉P ∧ 31∉P ∧ 61∉P ∧
+      (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(∏q∈P,(q+1))=2^(2*m-8)*3^4*(∏q∈P,q) := by
+  classical
+  have om : Odd m := ⟨l,by omega⟩
+  have five : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have h := other_factor_dvd 1 m om
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at h
+    simpa only [one_mul] using h
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^5) : q∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨step,seed,_,_,_,_,fixed,_⟩ := Generic.facts pr ker flat
+  have h5 := seed 5 (by decide) (by decide) (by decide) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have h61 := fixed 61 (by decide) (by decide) (by decide) (by decide)
+  have h31 := step 31 (by decide) (by decide) (by decide) 61 h61 (by decide)
+  let B : Finset ℕ := {5,31,61}
+  have sub : B⊆S := by
+    intro q h
+    simp only [B,mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl <;> assumption
+  refine ⟨S\B,fun q h=>⟨(pr q (sdiff_subset h)).1,(pr q (sdiff_subset h)).2,
+    fun eq=>off (eq ▸ sdiff_subset h)⟩,by simp [B],by simp [B],by simp [B],?_⟩
+  rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at flat
+  have pb : ∏q∈B,(q+1)=11904 := by decide
+  have ps : ∏q∈B,q=9455 := by decide
+  have eg : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5) := (Nat.mul_div_cancel' five).symm
+  have ep : 2^(2*m+1)=2^(2*m-8)*512 := by
+    rw [show 2*m+1=(2*m-8)+9 by omega,pow_add]; rfl
+  rw [pb,ps,←factor_pair om,eg,ep] at flat
+  nlinarith only [flat]
+
+private theorem alloc {m t j C : ℕ} (jl : j≤4) (lo : 99*2^m≤100*C) (hi : 100*C≤101*2^m)
+    (lower : C ≤ 2^t*3^j) (upper : 256*(2^t*3^j) ≤ 405*C) :
+    (j=0 ∧ t=m) ∨ (j=1 ∧ m=t+1) ∨ (j=2 ∧ m=t+3) ∨ (j=4 ∧ m=t+6) := by
+  have pos : 0<(2:ℕ)^m := by positivity
+  interval_cases j <;> norm_num at lower upper
+  · left
+    refine ⟨rfl,?_⟩
+    by_contra ne
+    by_cases h : t+1≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (show m+1≤t by omega)
+      rw [pow_succ] at ex
+      omega
+  · right; left
+    refine ⟨rfl,?_⟩
+    by_contra ne
+    by_cases h : t+2≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (show m≤t+0 by omega)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+  · right; right; left
+    refine ⟨rfl,?_⟩
+    by_contra ne
+    by_cases h : t+4≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (show m≤t+2 by omega)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+  · by_cases h : t+5≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (show m≤t+4 by omega)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+  · right; right; right
+    refine ⟨rfl,?_⟩
+    by_contra ne
+    by_cases h : t+7≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (show m≤t+5 by omega)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+theorem five {m : ℕ} {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(5^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*5^5*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣5^5) : q∈({5}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq (by decide : Nat.Prime 5)).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,_,_,_,_,_,fixed,_⟩ := Generic.facts pr ker flat
+  have s := fixed 521 (by norm_num1) (by decide) (by decide) (by decide)
+  apply Generic.S_sq pr ker flat Nat.prime_three (by decide) (by decide)
+  exact (((by decide : 3*3∣521+1).trans (Finset.dvd_prod_of_mem (fun q : ℕ=>q+1) s)).mul_left _)
+
+
+
+/-- The two conjugates differ from 2^m by at most 2^(l+1)+1. -/
+private theorem margins {m l : ℕ} (idx : m=2*l+1) (big : 30≤l) :
+    (9999999*2^m≤10000000*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs) ∧ 10000000*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)≤10000001*2^m) ∧
+    (9999999*2^m≤10000000*(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) ∧ 10000000*(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)≤10000001*2^m) := by
+  have size := Nat.pow_le_pow_right (by decide : 0<2) big
+  have split : (2:ℕ)^m=2^(l+1)*2^l := by rw [←pow_add]; congr 1; omega
+  have grow := Nat.mul_le_mul_left (2^(l+1)) size
+  rw [←split] at grow
+  norm_num at grow
+  have pos := Nat.one_le_pow (l+1) 2 (by decide)
+  rcases opposite_deviations idx with ⟨f,g⟩|⟨g,f⟩ <;> omega
+
+private theorem window {C X k b : ℕ} {S : Finset ℕ} (pr : ∀p∈S,p.Prime)
+    (hc : 0<C) (hk : 0<k) (small : b≤2*k)
+    (lower : 9999999*X≤10000000*C) (upper : 10000000*C≤10000001*X)
+    (eq : k*C*(∏q∈S,(q+1))=b*X*(∏q∈S,q)) :
+    |(∏q∈S,(1+1/(q:ℚ)))-(b:ℚ)/k|≤1/1000000 := by
+  have c : (0:ℚ)<C := by exact_mod_cast hc
+  have k0 : (0:ℚ)<k := by exact_mod_cast hk
+  have Z : (0:ℚ)<(∏q∈S,q : ℕ) := by exact_mod_cast Finset.prod_pos (fun q h=>(pr q h).pos)
+  have l : 9999999*(X:ℚ)≤10000000*C := by exact_mod_cast lower
+  have u : 10000000*(C:ℚ)≤10000001*X := by exact_mod_cast upper
+  have s : (b:ℚ)≤2*k := by exact_mod_cast small
+  have h : (k:ℚ)*C*(∏q∈S,(q+1) : ℕ)=b*X*((∏q∈S,q : ℕ):ℚ) := by exact_mod_cast eq
+  rw [OMA.LayerBudget.abundance pr]
+  have ratio : ((∏q∈S,(q+1) : ℕ):ℚ)/(∏q∈S,q : ℕ)=((b:ℚ)*X)/(k*C) := by
+    rw [div_eq_div_iff Z.ne' (mul_pos k0 c).ne']; linear_combination h
+  rw [ratio,abs_le]
+  have ll := mul_nonneg (show 0≤(b:ℚ) by positivity) (sub_nonneg.mpr l)
+  have uu := mul_nonneg (show 0≤(b:ℚ) by positivity) (sub_nonneg.mpr u)
+  have ss := mul_nonneg (sub_nonneg.mpr s) c.le
+  constructor <;> field_simp <;> nlinarith only [ll,uu,ss,c,k0,mul_pos k0 c]
+
+/-- The large 3⁵ case reduces to three short rational gaps, with at most
+two outstanding copies of the exceptional prime three in the tested component. -/
+theorem bound_with_gaps
+    (gap : ∀{C t j : ℕ} {Q : Finset ℕ}, (∀q∈Q,q.Prime ∧ q≠2 ∧ q≠3) →
+      5∉Q → 31∉Q → 61∉Q → C*(∏q∈Q,(q+1))=2^t*3^j*(∏q∈Q,q) →
+      ((j≤1 ∧ |(∏q∈Q,(1+1/(q:ℚ)))-3/2|≤1/1000000) ∨
+       (j≤2 ∧ |(∏q∈Q,(1+1/(q:ℚ)))-9/8|≤1/1000000) ∨
+       (j=0 ∧ |(∏q∈Q,(1+1/(q:ℚ)))-5/4|≤1/1000000)) → False)
+    {m l : ℕ} (idx : m=2*l+1) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*244*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : l<30 := by
+  classical
+  by_contra! lg
+  obtain ⟨P,ord,o5,o31,o61,red⟩ := reduced idx lg pr off flat
+  have om : Odd m := ⟨l,by omega⟩
+  have dvs := other_factor_dvd (n:=1) (k:=m) om
+  change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at dvs
+  rw [one_mul] at dvs
+  let K := (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5
+  have gs : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*K := (Nat.mul_div_cancel' dvs).symm
+  have pair := factor_pair om
+  rw [gs,show (4:ℕ)^m=2^(2*m) by rw [pow_mul]; norm_num] at pair
+  have expo : 2^(2*m-8)*256=(2:ℕ)^(2*m) := by
+    change 2^(2*m-8)*2^8=(2:ℕ)^(2*m); rw [←pow_add]; congr 1; omega
+  have pos : 0<(2:ℕ)^m := by positivity
+  have ppos := Finset.prod_pos (s:=P) (fun q h=>(ord q h).1.pos)
+  have MM : 2^(2*m)≤5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*K) := by nlinarith only [pair]
+  have whole : 256*(∏q∈P,(q+1))≤405*(∏q∈P,q) := by
+    apply Nat.le_of_mul_le_mul_left _ (show 0<(2:ℕ)^(2*m) by positivity)
+    calc _ ≤ (5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*K))*(256*(∏q∈P,(q+1))) := Nat.mul_le_mul_right _ MM
+         _ = 5*256*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(∏q∈P,(q+1))) := by dsimp [K]; ring
+         _ = _ := by rw [red,←expo]; ring
+  obtain ⟨T,ts,t,j,j4,eq,lb,ub⟩ := OMA.ElevenComponent.component_divisor Nat.prime_three ord red
+  have cap : 256*(2^t*3^j)≤405*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs) := by
+    apply Nat.le_of_mul_le_mul_right _ ppos
+    calc _ = 256*(2^t*3^j*(∏q∈P,q)) := by ring
+         _ ≤ 256*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ ub
+         _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(256*(∏q∈P,(q+1))) := by ring
+         _ ≤ (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(405*(∏q∈P,q)) := Nat.mul_le_mul_left _ whole
+         _ = _ := by ring
+  obtain ⟨⟨fl,fu⟩,⟨gl,gu⟩⟩ := margins idx lg
+  have tp := Finset.prod_pos (s:=T) (fun q h=>(ord q (ts h)).1.pos)
+  have fg : 0<(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs) := by omega
+  have tpr q (h : q∈T) := (ord q (ts h)).1
+  have tgap := gap (fun q h=>ord q (ts h)) (fun h=>o5 (ts h)) (fun h=>o31 (ts h)) (fun h=>o61 (ts h)) eq
+  obtain ⟨rfl,et⟩ | ⟨rfl,et⟩ | ⟨rfl,et⟩ | ⟨rfl,et⟩ :=
+    alloc (m:=m) j4 (by omega) (by omega) lb cap
+  · exact OMA.CubicSmall.lower_pure_false idx (by omega) tpr (by simpa only [et,pow_zero,mul_one] using eq)
+  · apply tgap; left; refine ⟨by decide,?_⟩
+    apply window (C:=(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)) (X:=2^m) (k:=2) (b:=3) tpr fg (by decide) (by decide) fl fu
+    rw [show (2:ℕ)^m=2^t*2 by rw [et,pow_succ]]; linear_combination 2*eq
+  · apply tgap; right; left; refine ⟨by decide,?_⟩
+    apply window (C:=(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)) (X:=2^m) (k:=8) (b:=9) tpr fg (by decide) (by decide) fl fu
+    rw [show (2:ℕ)^m=2^t*8 by rw [et,pow_add]; rfl]; linear_combination 8*eq
+  · let R := P\T
+    have rs : R⊆P := Finset.sdiff_subset
+    have rp q (h : q∈R) := (ord q (rs h)).1
+    have h : 2^(2*m-8)=(2:ℕ)^t*2^(m-2) := by rw [←pow_add]; congr 1; omega
+    rw [←Finset.prod_sdiff ts (f:=fun q : ℕ=>q+1),←Finset.prod_sdiff ts (f:=fun q : ℕ=>q),h] at red
+    have comp : K*(∏q∈R,(q+1))=2^(m-2)*(∏q∈R,q) := by
+      apply Nat.eq_of_mul_eq_mul_left (show 0<(2:ℕ)^t*3^4*(∏q∈T,q) by positivity)
+      calc _ = ((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈T,(q+1)))*(K*(∏q∈R,(q+1))) := by rw [eq]
+           _ = _ := by dsimp only [R,K]; linear_combination red
+    apply gap (C:=K) (t:=m-2) (j:=0) (fun q h=>ord q (rs h))
+      (fun h=>o5 (rs h)) (fun h=>o31 (rs h)) (fun h=>o61 (rs h)) (by simpa only [pow_zero,mul_one] using comp)
+    right; right; refine ⟨rfl,?_⟩
+    apply window (C:=(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)) (X:=2^m) (k:=4) (b:=5) rp (by omega) (by decide) (by decide) gl gu
+    have hh : (2:ℕ)^m=4*2^(m-2) := by
+      change (2:ℕ)^m=2^2*2^(m-2); rw [←pow_add]; congr 1; omega
+    rw [gs,hh]; linear_combination 20*comp
+
+/-- For c=3⁵ every two-modulo-four balance has a=4l+2 with l<30. -/
+theorem cut {m l : ℕ} (idx : m=2*l+1) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*244*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : l<30 := by
+  apply bound_with_gaps _ idx pr off flat
+  intro C t j Q ord h5 h31 h61 eq h
+  obtain ⟨one,two,zero⟩ := OMA.ThreeQuinticGaps.gaps ord h5 h31 h61 eq
+  rcases h with ⟨jl,win⟩ | ⟨jl,win⟩ | ⟨jl,win⟩
+  · exact one jl win
+  · exact two jl win
+  · exact zero jl win
+
+end OMA.ThreeQuintic
+
+/- Small fixed fifth-power cores in the binary residue class two modulo four. -/
+namespace OMA.QuinticExamples
+open Finset OMA.LayerBudget
+
+/-- The fixed factor 11 and the binary factor 5 both require 3. -/
+theorem seven {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(7^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*7^5*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣7^5) : q∈({7}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq (by decide : Nat.Prime 7)).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,seed,uni,_,_,_,fix,_⟩ := Generic.facts pr ker flat
+  have f := seed 5 (by decide) (by decide) (by decide) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have e := fix 11 (by decide) (by decide) (by decide) (by decide)
+  have eq := uni 3 (by decide) (by decide) (by decide) 5 f 11 e (by decide) (by decide)
+  omega
+
+/-- The three smallest fifth-power cores above 5 are all impossible. -/
+theorem seven_eleven_thirteen {p m : ℕ} (sel : p=7 ∨ p=11 ∨ p=13) (om : Odd m)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
+  rcases sel with rfl|rfl|rfl
+  · exact seven om pr flat
+  · exact OMA.QuinticMiddle.three_forbidden (by decide) (by decide) om pr (by decide) flat
+  · exact OMA.QuinticFinite.thirteen om pr flat
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 4000000 in
+/-- Each odd index from five to fifty-nine either repeats the prime five
+in the binary seed or has a divisor whose shifts also require five.
+This obstruction is uniform in both the exponent of three and the fixed source. -/
+theorem binary_collision {m l U e : ℕ} (idx : m=2*l+1) (lo : 2≤l) (hi : l<30)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*3^e*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^e) : q∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨step,seed,_,sep,sq,_,_,_⟩ := Generic.facts pr ker flat
+  have odd : Odd m := ⟨l,by omega⟩
+  have five : 5∣4^m+1 := by simpa using odd.nat_add_dvd_pow_add_pow 4 1
+  have root {q : ℕ} (pq : q.Prime) (big : 5≤q) (dv : q∣4^m+1) : q∈S :=
+    seed q pq (by omega) (by simp;omega) dv
+  have edge {q r : ℕ} (qr : r.Prime) (big : 5≤r) (hq : q∈S) (dv : r∣q+1) : r∈S :=
+    step r qr (by omega) (by simp;omega) q hq dv
+  have endpath {q : ℕ} (hq : q∈S) (d : 5∣q+1) : False := sep 5 (by decide) (by decide) (by decide) five q hq d
+  let roots : List ℕ := [29,37,397,157,26317,229,277,107367629,5581,149,10169,173,3761,409,15358129,157649]
+  have cert : (List.range 30).all (fun l=>decide (l<2) || decide (25∣4^(2*l+1)+1) ||
+       roots.any (fun q=>decide (q∣4^(2*l+1)+1)))=true := by decide +kernel
+  have result := List.all_eq_true.mp cert l (List.mem_range.mpr hi)
+  rw [←idx] at result
+  simp only [show ¬l<2 by omega,decide_false,Bool.false_or,Bool.or_eq_true,decide_eq_true_eq,List.any_eq_true] at result
+  rcases result with sq5|⟨q,hq,dv⟩
+  · exact sq 5 (by decide) (by decide) (by decide) sq5
+  simp only [roots,List.mem_cons,List.not_mem_nil,or_false] at hq
+  rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact endpath (root (q:=29) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (edge (r:=19) (by norm_num1) (by decide) (root (q:=37) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (edge (r:=199) (by norm_num1) (by decide) (root (q:=397) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (edge (r:=79) (by norm_num1) (by decide) (root (q:=157) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (edge (r:=13159) (by norm_num1) (by decide) (root (q:=26317) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (root (q:=229) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (edge (r:=139) (by norm_num1) (by decide) (root (q:=277) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (root (q:=107367629) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (edge (r:=349) (by norm_num1) (by decide) (edge (r:=2791) (by norm_num1) (by decide) (root (q:=5581) (by norm_num1) (by decide) dv) (by decide)) (by decide)) (by decide)
+  · exact endpath (root (q:=149) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (root (q:=10169) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (edge (r:=29) (by norm_num1) (by decide) (root (q:=173) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (edge (r:=19) (by norm_num1) (by decide) (root (q:=3761) (by norm_num1) (by decide) dv) (by decide)) (by decide)
+  · exact endpath (root (q:=409) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (root (q:=15358129) (by norm_num1) (by decide) dv) (by decide)
+  · exact endpath (root (q:=157649) (by norm_num1) (by decide) dv) (by decide)
+
+/-- For the two remaining indices the shifts 61 to 31 already demand eight twos. -/
+theorem three_small {m l : ℕ} (idx : m=2*l+1) (hi : l<30)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*244*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : False := by
+  by_cases large : 2≤l
+  · exact binary_collision idx large hi pr flat
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^5) : q∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨step,_,_,_,_,_,fixed,_⟩ := Generic.facts pr ker flat
+  have s := fixed 61 (by decide) (by decide) (by decide) (by decide)
+  have t := step 31 (by decide) (by decide) (by decide) 61 s (by decide)
+  let A : Finset ℕ := {31,61}
+  have sub : A⊆S := by
+    intro q h
+    simp only [A, mem_insert, mem_singleton] at h
+    rcases h with rfl|rfl <;> assumption
+  have db : 256∣244*(∏q∈A,(q+1)) := by decide
+  have dvd := db.trans (Nat.mul_dvd_mul_left 244 (prod_dvd_prod_of_subset A S (fun q : ℕ=>q+1) sub))
+  have full : 256∣(4^m+1)*244*(∏q∈S,(q+1)) := by rw [Nat.mul_assoc]; exact dvd.mul_left _
+  rw [flat,Nat.mul_assoc] at full
+  have co : Nat.Coprime (2^8) (3^5*(∏q∈S,q)) := by
+    apply Nat.Coprime.pow_left
+    exact Nat.Coprime.mul_right (by decide) (Nat.Coprime.prod_right (fun q h=>
+      (Nat.coprime_primes Nat.prime_two (pr q h).1).mpr (pr q h).2.symm))
+  have dv := co.dvd_of_dvd_mul_right full
+  have upper := Nat.le_of_dvd (Nat.two_pow_pos (2*m+1)) dv
+  exact (Nat.not_lt_of_ge upper) (Nat.pow_lt_pow_right (by decide : 1<2) (by omega))
+
+/-- No balance with fifth-power core 3 exists in this binary residue class. -/
+theorem three {m : ℕ} (om : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*(3^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*3^5*(∏q∈S,q)) : False := by
+  obtain ⟨l,eq⟩ := om
+  have idx : m=2*l+1 := by omega
+  exact three_small idx (OMA.ThreeQuintic.cut idx pr off flat) pr flat
+
+/-- Every odd prime at most thirteen is excluded as a fifth-power core. -/
+theorem through_thirteen {m p : ℕ} (om : Odd m) (pp : p.Prime) (np : p≠2) (cap : p≤13)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : p∉S)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
+  rcases (show p=3 ∨ p=5 ∨ p=7 ∨ p=11 ∨ p=13 by
+    interval_cases p <;> norm_num at *) with rfl|rfl|h
+  · exact three om pr off flat
+  · exact OMA.ThreeQuintic.five pr flat
+  · exact seven_eleven_thirteen h om pr flat
+
+end OMA.QuinticExamples
+
+/- Fixed divisors exclude fifth-power cores at primes below two hundred. -/
+namespace OMA.QuinticExamples
+open Finset OMA.LayerBudget
+
+/-- The fixed source at every prime from seven through two hundred consumes either
+three or five a second time, possibly after one further shifted prime. -/
+theorem fixed_below_200 {m p : ℕ} (om : Odd m) (pp : p.Prime) (big : 7≤p) (cap : p<200)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^5) : q∈({p}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨step,binary,uniq,sep,_,_,fixed,apart⟩ := Generic.facts pr ker flat
+  have b5 : 5∣4^m+1 := by simpa using om.nat_add_dvd_pow_add_pow 4 1
+  have h5 := binary 5 (by decide) (by decide) (by simp;omega) b5
+  have root {q : ℕ} (qp : q.Prime) (q2 : q≠2) (neq : q≠p) (d : q∣p^5+1) : q∈S :=
+    fixed q qp q2 (by simpa using neq) d
+  have child {q r : ℕ} (rp : r.Prime) (r2 : r≠2) (neq : r≠p) (hq : q∈S) (d : r∣q+1) : r∈S :=
+    step r rp r2 (by simpa using neq) q hq d
+  have no3 {q : ℕ} (n5 : q≠5) (hq : q∈S) (dv : 3∣q+1) : False :=
+    n5 (uniq 3 (by decide) (by decide) (by simp;omega) q hq 5 h5 dv (by decide))
+  have no5 {q : ℕ} (hq : q∈S) (dv : 5∣q+1) : False :=
+    sep 5 (by decide) (by decide) (by simp;omega) b5 q hq dv
+  let paths : List (ℕ×ℕ) := [(11,11),(41,41),(19,19),(17,17),(3931,983),(1171,293),(79,79),(331,83)]
+  have cert : (List.range 200).all (fun n=>decide (n<7) || !decide n.Prime ||
+    decide (3∣n^5+1) || decide (5∣n^5+1) ||
+    paths.any (fun x=>decide (x.1≠n ∧ x.2≠n ∧ x.1∣n^5+1)))=true := by decide +kernel
+  have h := List.all_eq_true.mp cert p (List.mem_range.mpr cap)
+  simp only [show ¬p<7 by omega,decide_false,Bool.false_or,pp,decide_true,Bool.not_true,
+    Bool.or_eq_true,decide_eq_true_eq,List.any_eq_true] at h
+  rcases h with (d|d)|⟨x,mx,np,nr,dv⟩
+  · exact apart 3 (by decide) (by decide) (by simp;omega) d 5 h5 (by decide)
+  · have sq := Generic.S_sq pr ker flat (by decide : Nat.Prime 5) (by decide) (by simp;omega)
+    exact sq ((Nat.mul_dvd_mul b5 d).mul_right _)
+  simp only [paths,List.mem_cons,List.not_mem_nil,or_false] at mx
+  rcases mx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact no3 (by decide) (root (q:=11) (by norm_num1) (by decide) np dv) (by decide)
+  · exact no3 (by decide) (root (q:=41) (by norm_num1) (by decide) np dv) (by decide)
+  · exact no5 (root (q:=19) (by norm_num1) (by decide) np dv) (by decide)
+  · exact no3 (by decide) (root (q:=17) (by norm_num1) (by decide) np dv) (by decide)
+  · exact no3 (by decide) (child (r:=983) (by norm_num1) (by decide) nr (root (q:=3931) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
+  · exact no3 (by decide) (child (r:=293) (by norm_num1) (by decide) nr (root (q:=1171) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
+  · exact no5 (root (q:=79) (by norm_num1) (by decide) np dv) (by decide)
+  · exact no3 (by decide) (child (r:=83) (by norm_num1) (by decide) nr (root (q:=331) (by norm_num1) (by decide) np dv) (by decide)) (by decide)
+
+/-- No prime below two hundred supports a fifth-power core in this class. -/
+theorem below_200 {m p : ℕ} (om : Odd m) (pp : p.Prime) (np : p≠2) (cap : p<200)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : p∉S)
+    (flat : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q)) : False := by
+  by_cases big : 7≤p
+  · exact fixed_below_200 om pp big cap pr flat
+  · exact through_thirteen om pp np (by omega) pr off flat
+
+end OMA.QuinticExamples
+
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2
 
 open scoped Classical BigOperators
@@ -3178,7 +6281,7 @@ def H1 : Prop :=
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
       ((∏ p ∈ c.primeFactors,(1+p^c.factorization p)).primeFactorsList.map (Nat.clog 2)).sum <
         (c.primeFactorsList.map (Nat.clog 2)).sum →
-      (∀ p : ℕ, p.Prime → c ≠ p^2 ∧ c ≠ p^3) →
+      (∀ p : ℕ, p.Prime → c ≠ p^2 ∧ c ≠ p^3 ∧ c ≠ p^5) →
       (¬ (c.Coprime 15 ∧ ∀ e,e∣c → ∀ s : ℕ,(∏ p∈c.primeFactors,(1+p^c.factorization p))≤2^s*e →
         4*(2^s*e)≤5*c → ∀ d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d<4*2^s*d)) →
       (T.filter (fun q => a % 4 = 2 ∧ q % 5 = 2 ∧ 2 * q - 1 ∈ S ∧ (2 * q - 1) ∣ 2 ^ a + 1 ∧
@@ -3637,6 +6740,28 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
         rw [unit,ec] at raw
         exact (OMA.CubicConclusion.impossible pp pt om (fun x h => (hS x h).1)
           (fun x h => by have := (hS x h).2; omega) pnc (by simpa only [pow,me,Nat.add_comm 1] using raw)).elim
+      by_cases fifth : ∃p : ℕ, p.Prime ∧ c=p^5
+      · obtain ⟨p,pp,ec⟩ := fifth
+        have pd : p∣c := ec ▸ dvd_pow_self p (by decide)
+        have off : p∉S := fun h=>(hprime _ h).2 (dvd_mul_of_dvd_right pd _)
+        have unit : U=1+p^5 := by
+          dsimp [U]; rw [ec,Nat.primeFactors_prime_pow (by decide : 5≠0) pp,Finset.prod_singleton,Nat.factorization_pow_self pp]
+        let l := a/4
+        let m := 2*l+1
+        have eq : 2*m=a := by dsimp [l,m]; omega
+        have pow : 4^m=2^a := by rw [←eq,pow_mul]; rfl
+        have op q (h : q∈S) : q.Prime ∧ q≠2 := ⟨(hS q h).1,by have := (hS q h).2; omega⟩
+        have raw : (4^m+1)*(p^5+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^5*(∏q∈S,q) := by
+          rw [unit,ec] at flat; simpa only [eq,pow,Nat.add_comm 1] using flat
+        have cnt := (Finset.card_le_card proj).trans (direct_count_le_exponent ha4 (pr:=fun q h=>(op q h).1))
+        by_cases p7 : 7≤p
+        · have lim := OMA.QuinticFinish.large_bound OMA.PureGap.pure_quintic_gap (m:=m) (l:=l) rfl pp p7
+            (fun q h=>(op q h).1) (fun q h=>(op q h).2) off raw
+          rw [←ec] at lim; dsimp only [m] at eq; dsimp only [A]; omega
+        have odd := hc.of_dvd_nat pd
+        have np : p≠2 := by have := Nat.odd_iff.mp odd; omega
+        have om : Odd m := ⟨l,rfl⟩
+        exact (OMA.QuinticExamples.below_200 om pp np (by omega) op off raw).elim
       by_cases passes : c.Coprime 15 ∧ ∀ e,e∣c → ∀s : ℕ,U≤2^s*e → 4*(2^s*e)≤5*c →
           ∀d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d<4*2^s*d
       · have cap := OMA.GeneralDirectCap.cap ha4 hc.pos (OMA.GeneralDirectCap.unitary_ge hc.pos) passes.1 passes.2
@@ -3644,7 +6769,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
           fun d => (hprime x h).2 (dvd_mul_of_dvd_right d _)⟩) flat
         have n := (Finset.card_le_card proj).trans (direct_count_le_exponent ha4 (pr:=fun x h => (hS x h).1))
         dsimp only [A]; omega
-      have uncharged := hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp => ⟨fun e => square ⟨p,pp,e⟩,fun e => cube ⟨p,pp,e⟩⟩) passes
+      have uncharged := hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp => ⟨fun e => square ⟨p,pp,e⟩,fun e => cube ⟨p,pp,e⟩,fun e => fifth ⟨p,pp,e⟩⟩) passes
       let clean := fun q : ℕ => (∀ x∈S, Relation.ReflTransGen (fun y z : ℕ => y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) →
         x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c)
       let marked := S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ¬clean q)
