@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-zero-error-feedback-variable-length",
+      "status": "claimed",
+      "title": "Constant overhead in variable-length zero-error feedback codes",
+      "summary": "Constant overhead in variable-length zero-error feedback codes. A channel with a disprover and full causal feedback admits deterministic zero-error codes with expected length within a channel-dependent additive constant of log₂(M)/C. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618303",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/15"
+      ]
     }
   ]
 }
