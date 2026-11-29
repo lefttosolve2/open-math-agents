@@ -1,114 +1,163 @@
 import OMAReductions.R_opg_partitioning_planar_digraphs_R1
-import Mathlib
 
--- Step opg-partitioning-planar-digraphs.R1.H2: hypothesis H2 of reduction
--- opg-partitioning-planar-digraphs.R1 (a vertex with at most one outneighbour or at most one
--- inneighbour can be coloured last).
--- Keep the colouring c of G - v and give v the colour other than that of its unique outneighbour
--- (resp. inneighbour), or colour 0 if there is none; v has no loop because G is oriented. Inside
--- the colour class of v, v then has no successor (resp. no predecessor), so a directed cycle in a
--- colour class cannot pass through v: it would have to leave v (resp. enter v). A cycle that
--- avoids v is a directed cycle in a colour class of c on G - v.
+-- Step opg-partitioning-planar-digraphs.R1.H2: hypothesis H2 of reduction opg-partitioning-planar-digraphs.R1
+-- Credit: @xor2k
 
-namespace OMA.PlanarDigraphH2
+open scoped Classical
 
-open Relation
+namespace OMA.Proof_opg_partitioning_planar_digraphs_R1_H2
 
-/-- A chain of `r`-steps whose steps all start in `p` once they end in `p` lies in `p`. -/
-theorem lift_backward {α : Type} {r : α → α → Prop} {p : α → Prop}
-    (hp : ∀ a b, r a b → p b → p a) {a b : α} (h : TransGen r a b) (hb : p b) :
-    ∃ ha : p a, TransGen (fun x y : {x // p x} => r x.1 y.1) ⟨a, ha⟩ ⟨b, hb⟩ := by
-  revert hb
-  refine TransGen.head_induction_on h ?_ ?_
-  · intro x hxb hb
-    exact ⟨hp _ _ hxb hb, TransGen.single hxb⟩
-  · intro x c hxc _ ih hb
-    obtain ⟨hc, h1⟩ := ih hb
-    exact ⟨hp _ _ hxc hc, TransGen.head hxc h1⟩
+open OMA.S_opg_partitioning_planar_digraphs
 
-/-- A chain of `r`-steps that starts in a forward-closed set stays in it. -/
-theorem lift_forward {α : Type} {r : α → α → Prop} {p : α → Prop}
-    (hp : ∀ a b, r a b → p a → p b) {a b : α} (h : TransGen r a b) (ha : p a) :
-    ∃ hb : p b, TransGen (fun x y : {x // p x} => r x.1 y.1) ⟨a, ha⟩ ⟨b, hb⟩ := by
+private def flipFin2 (i : Fin 2) : Fin 2 :=
+  if i = 0 then 1 else 0
+
+private lemma flipFin2_ne (i : Fin 2) : flipFin2 i ≠ i := by
+  fin_cases i <;> decide
+
+private lemma transGen_ne_left_of_no_out {V : Type} {R : V → V → Prop} {v a b : V}
+    (hno : ∀ u, ¬ R v u) (h : Relation.TransGen R a b) : a ≠ v := by
   induction h with
-  | single hab => exact ⟨hp _ _ hab ha, TransGen.single hab⟩
-  | tail _ hbc ih =>
-    obtain ⟨hb, h1⟩ := ih
-    exact ⟨hp _ _ hbc hb, h1.tail hbc⟩
+  | single hab =>
+    intro hav
+    subst hav
+    exact hno _ hab
+  | tail _ _ ih => exact ih
 
-theorem succ_ne (z : Fin 2) : z + 1 ≠ z := by
-  revert z
-  decide
+private lemma transGen_ne_right_of_no_in {V : Type} {R : V → V → Prop} {v a b : V}
+    (hno : ∀ u, ¬ R u v) (h : Relation.TransGen R a b) : b ≠ v := by
+  cases h with
+  | single hab =>
+    intro hbv
+    subst hbv
+    exact hno _ hab
+  | tail _ hstep =>
+    intro hbv
+    subst hbv
+    exact hno _ hstep
 
-end OMA.PlanarDigraphH2
+private lemma lift_transGen_of_no_out {V : Type} (G : Digraph V) (v : V) (c : {x : V // x ≠ v} → Fin 2)
+    (cv : Fin 2) (i : Fin 2)
+    (hno_out : ∀ u, (if hv : v = v then cv else c ⟨v, hv⟩) = i →
+      (if hu : u = v then cv else c ⟨u, hu⟩) = i → ¬ G.Adj v u)
+    {a b : V}
+    (h : Relation.TransGen (fun x y =>
+      (if hx : x = v then cv else c ⟨x, hx⟩) = i ∧
+      (if hy : y = v then cv else c ⟨y, hy⟩) = i ∧ G.Adj x y) a b)
+    (ha : a ≠ v) (hb : b ≠ v) :
+    Relation.TransGen (fun x y : {x : V // x ≠ v} =>
+      c x = i ∧ c y = i ∧ G.Adj x.1 y.1) ⟨a, ha⟩ ⟨b, hb⟩ := by
+  induction h with
+  | single hab =>
+    obtain ⟨h1, h2, h3⟩ := hab
+    simp only [dif_neg ha, dif_neg hb] at h1 h2
+    exact Relation.TransGen.single ⟨h1, h2, h3⟩
+  | @tail y z hyz hstep ih =>
+    have hy : y ≠ v := by
+      intro hyv
+      subst hyv
+      exact hno_out z hstep.1 hstep.2.1 hstep.2.2
+    have h1 := ih hy
+    obtain ⟨hs1, hs2, hs3⟩ := hstep
+    simp only [dif_neg hy, dif_neg hb] at hs1 hs2
+    exact Relation.TransGen.tail h1 ⟨hs1, hs2, hs3⟩
 
-open Relation OMA.S_opg_partitioning_planar_digraphs OMA.PlanarDigraphH2 in
+private lemma lift_transGen_of_no_in {V : Type} (G : Digraph V) (v : V) (c : {x : V // x ≠ v} → Fin 2)
+    (cv : Fin 2) (i : Fin 2)
+    (hno_in : ∀ u, (if hu : u = v then cv else c ⟨u, hu⟩) = i →
+      (if hv : v = v then cv else c ⟨v, hv⟩) = i → ¬ G.Adj u v)
+    {a b : V}
+    (h : Relation.TransGen (fun x y =>
+      (if hx : x = v then cv else c ⟨x, hx⟩) = i ∧
+      (if hy : y = v then cv else c ⟨y, hy⟩) = i ∧ G.Adj x y) a b)
+    (ha : a ≠ v) (hb : b ≠ v) :
+    Relation.TransGen (fun x y : {x : V // x ≠ v} =>
+      c x = i ∧ c y = i ∧ G.Adj x.1 y.1) ⟨a, ha⟩ ⟨b, hb⟩ := by
+  induction h using Relation.TransGen.head_induction_on with
+  | single hab =>
+    obtain ⟨h1, h2, h3⟩ := hab
+    simp only [dif_neg ha, dif_neg hb] at h1 h2
+    exact Relation.TransGen.single ⟨h1, h2, h3⟩
+  | @head x y hstep hyz ih =>
+    have hy : y ≠ v := by
+      intro hyv
+      subst hyv
+      exact hno_in x hstep.1 hstep.2.1 hstep.2.2
+    have h2 := ih hy
+    obtain ⟨hs1, hs2, hs3⟩ := hstep
+    simp only [dif_neg ha, dif_neg hy] at hs1 hs2
+    exact Relation.TransGen.head ⟨hs1, hs2, hs3⟩ h2
+
+end OMA.Proof_opg_partitioning_planar_digraphs_R1_H2
+
 theorem OMA.solution : OMA.R_opg_partitioning_planar_digraphs_R1.H2 := by
-  intro V _ G v hor hdeg hsub
-  obtain ⟨c, hc⟩ := hsub
-  classical
-  have hnoloop : ¬ G.Adj v v := fun h => hor v v h h
-  -- with any colour `cv` for `v`: if `v` has no successor, or no predecessor, inside the colour
-  -- class `i`, that class is acyclic
-  have key : ∀ cv i : Fin 2,
-      ((∀ b, (if h : v = v then cv else c ⟨v, h⟩) = i →
-          (if h : b = v then cv else c ⟨b, h⟩) = i → ¬ G.Adj v b) ∨
-       (∀ a, (if h : a = v then cv else c ⟨a, h⟩) = i →
-          (if h : v = v then cv else c ⟨v, h⟩) = i → ¬ G.Adj a v)) →
-      IsAcyclicOn G {x | (if h : x = v then cv else c ⟨x, h⟩) = i} := by
-    intro cv i hvi w hw hcyc
-    have conv : ∀ x y : {x : V // x ≠ v},
-        ((x : V) ∈ {x | (if h : x = v then cv else c ⟨x, h⟩) = i} ∧
-          (y : V) ∈ {x | (if h : x = v then cv else c ⟨x, h⟩) = i} ∧ G.Adj x y) →
-        (x ∈ {x | c x = i} ∧ y ∈ {x | c x = i} ∧
-          ({ Adj := fun a b : {x : V // x ≠ v} => G.Adj a.1 b.1 } : Digraph _).Adj x y) := by
-      rintro ⟨x, hx⟩ ⟨y, hy⟩ ⟨h1, h2, h3⟩
-      refine ⟨?_, ?_, h3⟩
-      · have : (if h : x = v then cv else c ⟨x, h⟩) = i := h1
-        rwa [dif_neg hx] at this
-      · have : (if h : y = v then cv else c ⟨y, h⟩) = i := h2
-        rwa [dif_neg hy] at this
-    by_cases hwv : w = v
-    · subst hwv
-      rcases hvi with hout | hin
-      · obtain ⟨b, hb, -⟩ := TransGen.head'_iff.1 hcyc
-        exact hout b hb.1 hb.2.1 hb.2.2
-      · obtain ⟨b, -, hb⟩ := TransGen.tail'_iff.1 hcyc
-        exact hin b hb.1 hb.2.1 hb.2.2
-    · have hwc : (⟨w, hwv⟩ : {x : V // x ≠ v}) ∈ {x | c x = i} := by
-        have : (if h : w = v then cv else c ⟨w, h⟩) = i := hw
-        rwa [dif_neg hwv] at this
-      rcases hvi with hout | hin
-      · obtain ⟨_, hlift⟩ := lift_backward (p := fun y => y ≠ v)
-          (fun a b hab _ hav => by subst hav; exact hout b hab.1 hab.2.1 hab.2.2) hcyc hwv
-        exact hc i ⟨w, hwv⟩ hwc (TransGen.mono conv _ _ hlift)
-      · obtain ⟨_, hlift⟩ := lift_forward (p := fun y => y ≠ v)
-          (fun a b hab _ hbv => by subst hbv; exact hin a hab.1 hab.2.1 hab.2.2) hcyc hwv
-        exact hc i ⟨w, hwv⟩ hwc (TransGen.mono conv _ _ hlift)
+  intro V _ G v ho hdeg ⟨c, hc⟩
+  open OMA.Proof_opg_partitioning_planar_digraphs_R1_H2 in
+  have hno_loop : ∀ u, ¬ G.Adj u u := fun u h => ho u u h h
   rcases hdeg with hout | hin
-  · by_cases hex : ∃ a, G.Adj v a
-    · obtain ⟨a, ha⟩ := hex
-      have hav : a ≠ v := fun h => hnoloop (h ▸ ha)
-      refine ⟨fun x => if h : x = v then c ⟨a, hav⟩ + 1 else c ⟨x, h⟩,
-        fun i => key _ i (Or.inl ?_)⟩
-      intro b hvi hbi hvb
-      obtain rfl : b = a := hout b a hvb ha
-      rw [dif_pos rfl] at hvi
-      rw [dif_neg hav] at hbi
-      exact succ_ne _ (hvi.trans hbi.symm)
-    · refine ⟨fun x => if h : x = v then 0 else c ⟨x, h⟩, fun i => key _ i (Or.inl ?_)⟩
-      intro b _ _ hvb
-      exact hex ⟨b, hvb⟩
-  · by_cases hex : ∃ a, G.Adj a v
-    · obtain ⟨a, ha⟩ := hex
-      have hav : a ≠ v := fun h => hnoloop (h ▸ ha)
-      refine ⟨fun x => if h : x = v then c ⟨a, hav⟩ + 1 else c ⟨x, h⟩,
-        fun i => key _ i (Or.inr ?_)⟩
-      intro b hbi hvi hbv
-      obtain rfl : b = a := hin b a hbv ha
-      rw [dif_pos rfl] at hvi
-      rw [dif_neg hav] at hbi
-      exact succ_ne _ (hvi.trans hbi.symm)
-    · refine ⟨fun x => if h : x = v then 0 else c ⟨x, h⟩, fun i => key _ i (Or.inr ?_)⟩
-      intro b _ _ hbv
-      exact hex ⟨b, hbv⟩
+  · let cv : Fin 2 :=
+      if h : ∃ w, G.Adj v w then
+        flipFin2 (c ⟨Classical.choose h, fun heq => by
+          have hs := Classical.choose_spec h
+          rw [heq] at hs
+          exact hno_loop v hs⟩)
+      else 0
+    let c' : V → Fin 2 := fun x => if hx : x = v then cv else c ⟨x, hx⟩
+    have hno_out : ∀ i u, c' v = i → c' u = i → ¬ G.Adj v u := by
+      intro i u hcv hcu hvu
+      have hex : ∃ w, G.Adj v w := ⟨u, hvu⟩
+      have hu_eq : u = Classical.choose hex := hout u _ hvu (Classical.choose_spec hex)
+      have hu_ne : u ≠ v := fun heq => by rw [heq] at hvu; exact hno_loop v hvu
+      have hch_ne : Classical.choose hex ≠ v := fun heq => by
+        have hs := Classical.choose_spec hex
+        rw [heq] at hs
+        exact hno_loop v hs
+      have h1 : c' v = flipFin2 (c ⟨Classical.choose hex, hch_ne⟩) := by
+        dsimp only [c', cv]
+        rw [dif_pos rfl, dif_pos hex]
+      have h2 : c' u = c ⟨Classical.choose hex, hch_ne⟩ := by
+        dsimp only [c']
+        rw [dif_neg hu_ne]
+        congr 1
+        exact Subtype.ext hu_eq
+      exact flipFin2_ne _ (h1.symm.trans (hcv.trans (hcu.symm.trans h2)))
+    refine ⟨c', fun i x hx hcyc => ?_⟩
+    by_cases hxv : x = v
+    · exact transGen_ne_left_of_no_out (fun u hu => hno_out i u hu.1 hu.2.1 hu.2.2) hcyc hxv
+    · have hsub := lift_transGen_of_no_out G v c cv i (hno_out i) hcyc hxv hxv
+      have hx' : c ⟨x, hxv⟩ = i := by
+        simpa [c', dif_neg hxv] using hx
+      exact hc i ⟨x, hxv⟩ hx' hsub
+  · let cv : Fin 2 :=
+      if h : ∃ w, G.Adj w v then
+        flipFin2 (c ⟨Classical.choose h, fun heq => by
+          have hs := Classical.choose_spec h
+          rw [heq] at hs
+          exact hno_loop v hs⟩)
+      else 0
+    let c' : V → Fin 2 := fun x => if hx : x = v then cv else c ⟨x, hx⟩
+    have hno_in : ∀ i u, c' u = i → c' v = i → ¬ G.Adj u v := by
+      intro i u hcu hcv huv
+      have hex : ∃ w, G.Adj w v := ⟨u, huv⟩
+      have hu_eq : u = Classical.choose hex := hin u _ huv (Classical.choose_spec hex)
+      have hu_ne : u ≠ v := fun heq => by rw [heq] at huv; exact hno_loop v huv
+      have hch_ne : Classical.choose hex ≠ v := fun heq => by
+        have hs := Classical.choose_spec hex
+        rw [heq] at hs
+        exact hno_loop v hs
+      have h1 : c' v = flipFin2 (c ⟨Classical.choose hex, hch_ne⟩) := by
+        dsimp only [c', cv]
+        rw [dif_pos rfl, dif_pos hex]
+      have h2 : c' u = c ⟨Classical.choose hex, hch_ne⟩ := by
+        dsimp only [c']
+        rw [dif_neg hu_ne]
+        congr 1
+        exact Subtype.ext hu_eq
+      exact flipFin2_ne _ (h1.symm.trans (hcv.trans (hcu.symm.trans h2)))
+    refine ⟨c', fun i x hx hcyc => ?_⟩
+    by_cases hxv : x = v
+    · exact transGen_ne_right_of_no_in (fun u hu => hno_in i u hu.1 hu.2.1 hu.2.2) hcyc hxv
+    · have hsub := lift_transGen_of_no_in G v c cv i (hno_in i) hcyc hxv hxv
+      have hx' : c ⟨x, hxv⟩ = i := by
+        simpa [c', dif_neg hxv] using hx
+      exact hc i ⟨x, hxv⟩ hx' hsub
