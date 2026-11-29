@@ -28,3 +28,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R3_H2_R1_H3_R2.H2 := by
           obtain ⟨-, h1, h2⟩ := mem_filter.mp hp
           exact hodd p (e p) h1 h2)
     _ ∣ ∏ p ∈ P, (1 + p ^ e p) := prod_dvd_prod_of_subset _ _ _ (filter_subset _ _)
+
