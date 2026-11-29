@@ -1,0 +1,29 @@
+import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R2
+import Mathlib
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R2.H2 := by
+  intro p n hp hlt
+  by_contra hndvd
+  have : Fact p.Prime := ⟨hp⟩
+  have hfac : (2 * n).choose n * (n.factorial * n.factorial) = (2 * n).factorial := by
+    simpa [two_mul, mul_assoc] using Nat.add_choose_mul_factorial_mul_factorial n n
+  have hval : padicValNat p (2 * n).factorial =
+      padicValNat p ((2 * n).choose n) + 2 * padicValNat p n.factorial := by
+    rw [← hfac,
+      padicValNat.mul (Nat.choose_pos (by omega)).ne'
+        (mul_ne_zero (Nat.factorial_ne_zero n) (Nat.factorial_ne_zero n)),
+      padicValNat.mul (Nat.factorial_ne_zero n) (Nat.factorial_ne_zero n)]
+    ring
+  have hleg1 := sub_one_mul_padicValNat_factorial (p := p) n
+  have hleg2 := sub_one_mul_padicValNat_factorial (p := p) (2 * n)
+  have hd1 : (Nat.digits p n).sum ≤ n := Nat.digit_sum_le p n
+  have hd2 : (Nat.digits p (2 * n)).sum ≤ 2 * n := Nat.digit_sum_le p (2 * n)
+  have hmul : (p - 1) * padicValNat p (2 * n).factorial =
+      (p - 1) * padicValNat p ((2 * n).choose n) + 2 * ((p - 1) * padicValNat p n.factorial) := by
+    rw [hval]
+    ring
+  have hv0 : padicValNat p ((2 * n).choose n) = 0 := by
+    rw [← Nat.centralBinom_eq_two_mul_choose]
+    exact padicValNat.eq_zero_of_not_dvd hndvd
+  rw [hv0, mul_zero, zero_add] at hmul
+  omega
