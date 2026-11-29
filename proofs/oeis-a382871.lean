@@ -12,236 +12,47 @@ private theorem extend {s : Finset ℕ} {l u p : ℕ} (h : Covers s l u) (hp : p
     refine ⟨insert p t, Finset.insert_subset_insert _ ht, ?_⟩
     rw [Finset.sum_insert (fun hh => hp (ht hh)), e]; omega
 private def seed0 : Finset ℕ := {2,5,11,17,23,31,41,47,59}
+private def W0 : ℕ :=
+  0x5d5f7c7cff1b3cf97be76bf9caf3d5df5d77572d2ed9fd6dbf5a6f4f6b2ddac371d33b5fb6d7cda9caf4fed73f35a6a7d6ab3da8ce5c9ed9b1f66478f2778e9da39293a9be369f8d278db194e97d385e35c54bb142e1a4ce3f2d8f8b4651e964ae582b18c7655279509c391b9346c4c
+private def r0 : ℕ → ℕ
+  | 2 => 0
+  | 5 => 1
+  | 11 => 2
+  | 17 => 3
+  | 23 => 4
+  | 31 => 5
+  | 41 => 6
+  | 47 => 7
+  | 59 => 8
+  | _ => 9
+private def t0 (n : ℕ) : Finset ℕ :=
+  seed0.filter (fun v => (W0 >>> (9 * (n - 69)) &&& 511).testBit (r0 v) = true)
+
+set_option maxHeartbeats 8000000 in
 private theorem seed0OK : Covers seed0 69 167 := by
   intro n hn hu
-  interval_cases n
-  · exact ⟨{11,17,41}, by decide, by decide⟩
-  · exact ⟨{5,11,23,31}, by decide, by decide⟩
-  · exact ⟨{2,11,17,41}, by decide, by decide⟩
-  · exact ⟨{2,5,11,23,31}, by decide, by decide⟩
-  · exact ⟨{2,17,23,31}, by decide, by decide⟩
-  · exact ⟨{5,11,17,41}, by decide, by decide⟩
-  · exact ⟨{11,23,41}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,41}, by decide, by decide⟩
-  · exact ⟨{2,11,23,41}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,31}, by decide, by decide⟩
-  · exact ⟨{2,5,31,41}, by decide, by decide⟩
-  · exact ⟨{5,11,23,41}, by decide, by decide⟩
-  · exact ⟨{17,23,41}, by decide, by decide⟩
-  · exact ⟨{2,5,11,23,41}, by decide, by decide⟩
-  · exact ⟨{2,17,23,41}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,31}, by decide, by decide⟩
-  · exact ⟨{2,11,31,41}, by decide, by decide⟩
-  · exact ⟨{5,17,23,41}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,31}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,41}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,31}, by decide, by decide⟩
-  · exact ⟨{2,5,11,31,41}, by decide, by decide⟩
-  · exact ⟨{2,17,31,41}, by decide, by decide⟩
-  · exact ⟨{11,17,23,41}, by decide, by decide⟩
-  · exact ⟨{11,23,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,41}, by decide, by decide⟩
-  · exact ⟨{2,11,23,59}, by decide, by decide⟩
-  · exact ⟨{2,5,17,31,41}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,41}, by decide, by decide⟩
-  · exact ⟨{11,17,23,47}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,41}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,47}, by decide, by decide⟩
-  · exact ⟨{2,17,23,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,31,41}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,47}, by decide, by decide⟩
-  · exact ⟨{5,17,23,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,47}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,31,41}, by decide, by decide⟩
-  · exact ⟨{2,11,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,17,31,59}, by decide, by decide⟩
-  · exact ⟨{11,17,23,59}, by decide, by decide⟩
-  · exact ⟨{5,11,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,17,23,31,41}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,59}, by decide, by decide⟩
-  · exact ⟨{11,17,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,17,23,31,47}, by decide, by decide⟩
-  · exact ⟨{5,11,17,41,47}, by decide, by decide⟩
-  · exact ⟨{11,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,41,47}, by decide, by decide⟩
-  · exact ⟨{2,11,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,11,23,31,59}, by decide, by decide⟩
-  · exact ⟨{5,11,23,41,47}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,5,11,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,31,41}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,31,47}, by decide, by decide⟩
-  · exact ⟨{2,17,23,31,59}, by decide, by decide⟩
-  · exact ⟨{5,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,31,47}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,31,47}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,31,59}, by decide, by decide⟩
-  · exact ⟨{2,17,31,41,47}, by decide, by decide⟩
-  · exact ⟨{11,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,31,59}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{5,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,41,47}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,31,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,31,41,47}, by decide, by decide⟩
-  · exact ⟨{2,17,31,41,59}, by decide, by decide⟩
-  · exact ⟨{11,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{5,11,17,31,41,47}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,31,41,47}, by decide, by decide⟩
-  · exact ⟨{2,11,23,31,41,47}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{11,17,23,47,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,41,59}, by decide, by decide⟩
-  · exact ⟨{2,11,17,23,47,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,23,31,41,47}, by decide, by decide⟩
-  · exact ⟨{2,17,23,31,41,47}, by decide, by decide⟩
-  · exact ⟨{5,11,17,23,47,59}, by decide, by decide⟩
-  · exact ⟨{5,11,41,47,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,17,23,47,59}, by decide, by decide⟩
-  · exact ⟨{2,5,11,41,47,59}, by decide, by decide⟩
-  · exact ⟨{2,5,17,23,31,41,47}, by decide, by decide⟩
-  · exact ⟨{2,11,23,31,41,59}, by decide, by decide⟩
+  interval_cases n <;> exact ⟨t0 n, by decide +kernel, by decide +kernel⟩
 private def seed1 : Finset ℕ := {3,7,13,19,29,37,43,53,61}
+private def W1 : ℕ :=
+  0x7e5def2fbbb5e1f5b2babddf36f7b3e2ddc97adcadaefd3db1dda6b5cfddadf9f3b1bd969eafdbb3c5f37276e95ece9d07f9bce4fd36a7ae8fb4e5b9f25eb63dcba987a994b4ee79961d8f12b591d53f4837a7a526e93274e46d2fa9cd85e531ac7e5d350f8b8674b0f4cc681e288ca3b2c9907458318dc72621b13e0e6127418c02f26c145c4c820c85a1f
+private def r1 : ℕ → ℕ
+  | 3 => 0
+  | 7 => 1
+  | 13 => 2
+  | 19 => 3
+  | 29 => 4
+  | 37 => 5
+  | 43 => 6
+  | 53 => 7
+  | 61 => 8
+  | _ => 9
+private def t1 (n : ℕ) : Finset ℕ :=
+  seed1.filter (fun v => (W1 >>> (9 * (n - 71)) &&& 511).testBit (r1 v) = true)
+
+set_option maxHeartbeats 8000000 in
 private theorem seed1OK : Covers seed1 71 194 := by
   intro n hn hu
-  interval_cases n
-  · exact ⟨{3,7,13,19,29}, by decide, by decide⟩
-  · exact ⟨{3,13,19,37}, by decide, by decide⟩
-  · exact ⟨{7,29,37}, by decide, by decide⟩
-  · exact ⟨{13,61}, by decide, by decide⟩
-  · exact ⟨{13,19,43}, by decide, by decide⟩
-  · exact ⟨{7,13,19,37}, by decide, by decide⟩
-  · exact ⟨{3,13,61}, by decide, by decide⟩
-  · exact ⟨{3,13,19,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,37}, by decide, by decide⟩
-  · exact ⟨{37,43}, by decide, by decide⟩
-  · exact ⟨{7,13,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,43}, by decide, by decide⟩
-  · exact ⟨{3,37,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,43}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37}, by decide, by decide⟩
-  · exact ⟨{7,37,43}, by decide, by decide⟩
-  · exact ⟨{3,19,29,37}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37}, by decide, by decide⟩
-  · exact ⟨{3,7,37,43}, by decide, by decide⟩
-  · exact ⟨{19,29,43}, by decide, by decide⟩
-  · exact ⟨{7,19,29,37}, by decide, by decide⟩
-  · exact ⟨{13,37,43}, by decide, by decide⟩
-  · exact ⟨{3,19,29,43}, by decide, by decide⟩
-  · exact ⟨{3,7,19,29,37}, by decide, by decide⟩
-  · exact ⟨{3,13,37,43}, by decide, by decide⟩
-  · exact ⟨{7,37,53}, by decide, by decide⟩
-  · exact ⟨{13,19,29,37}, by decide, by decide⟩
-  · exact ⟨{19,37,43}, by decide, by decide⟩
-  · exact ⟨{7,13,37,43}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,37}, by decide, by decide⟩
-  · exact ⟨{7,13,29,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,37,43}, by decide, by decide⟩
-  · exact ⟨{13,19,29,43}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,37}, by decide, by decide⟩
-  · exact ⟨{7,19,37,43}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,37}, by decide, by decide⟩
-  · exact ⟨{3,7,19,37,43}, by decide, by decide⟩
-  · exact ⟨{7,13,37,53}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,43}, by decide, by decide⟩
-  · exact ⟨{13,19,37,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,37,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,43}, by decide, by decide⟩
-  · exact ⟨{3,13,19,37,43}, by decide, by decide⟩
-  · exact ⟨{7,29,37,43}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,53}, by decide, by decide⟩
-  · exact ⟨{7,13,37,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,37,43}, by decide, by decide⟩
-  · exact ⟨{3,19,37,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,37,43}, by decide, by decide⟩
-  · exact ⟨{19,43,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,53}, by decide, by decide⟩
-  · exact ⟨{3,13,29,37,43}, by decide, by decide⟩
-  · exact ⟨{7,29,37,53}, by decide, by decide⟩
-  · exact ⟨{3,7,19,37,61}, by decide, by decide⟩
-  · exact ⟨{19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37,43}, by decide, by decide⟩
-  · exact ⟨{13,19,37,61}, by decide, by decide⟩
-  · exact ⟨{3,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37,43}, by decide, by decide⟩
-  · exact ⟨{3,13,19,37,61}, by decide, by decide⟩
-  · exact ⟨{7,29,37,61}, by decide, by decide⟩
-  · exact ⟨{7,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{13,19,43,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,37,61}, by decide, by decide⟩
-  · exact ⟨{3,7,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,37,61}, by decide, by decide⟩
-  · exact ⟨{13,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37,53}, by decide, by decide⟩
-  · exact ⟨{7,13,19,43,61}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{7,19,29,37,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,43,61}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{3,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,37,43}, by decide, by decide⟩
-  · exact ⟨{19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{7,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,37,53}, by decide, by decide⟩
-  · exact ⟨{3,19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,7,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{13,19,29,43,53}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,37,53}, by decide, by decide⟩
-  · exact ⟨{13,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,43,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,37,53}, by decide, by decide⟩
-  · exact ⟨{3,13,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{7,13,29,53,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,43,53}, by decide, by decide⟩
-  · exact ⟨{13,19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{7,13,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,43,53}, by decide, by decide⟩
-  · exact ⟨{3,13,19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,29,37,61}, by decide, by decide⟩
-  · exact ⟨{3,7,19,37,43,61}, by decide, by decide⟩
-  · exact ⟨{7,13,37,53,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{13,19,37,43,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,37,53,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,13,19,37,43,61}, by decide, by decide⟩
-  · exact ⟨{7,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{3,13,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,19,43,53,61}, by decide, by decide⟩
-  · exact ⟨{7,13,19,37,43,61}, by decide, by decide⟩
-  · exact ⟨{19,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,19,37,43,61}, by decide, by decide⟩
-  · exact ⟨{3,19,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,13,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{7,29,37,53,61}, by decide, by decide⟩
-  · exact ⟨{7,19,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{19,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{7,13,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{3,7,19,29,37,43,53}, by decide, by decide⟩
-  · exact ⟨{3,19,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{3,7,13,29,37,43,61}, by decide, by decide⟩
-  · exact ⟨{13,19,29,37,43,53}, by decide, by decide⟩
+  interval_cases n <;> exact ⟨t1 n, by decide +kernel, by decide +kernel⟩
 private theorem small (n : ℕ) (hl : 28 ≤ n) (hu : n ≤ 70) : ∃ S T : Finset ℕ, Disjoint S T ∧ (∀ p ∈ S, p.Prime) ∧ (∀ p ∈ T, p.Prime) ∧ ∑ p ∈ S, p = n ∧ ∑ p ∈ T, p = n := by
   interval_cases n
   · exact ⟨{3,5,7,13}, {11,17}, by decide, by decide, by decide, by decide, by decide⟩
