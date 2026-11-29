@@ -48,32 +48,19 @@ lemma val_ne {x y : V.{u}} (h : x ≠ y) : x.down.val ≠ y.down.val := by
   apply h
   cases x
   cases y
-  simp only [ULift.up.injEq]
-  exact Fin.ext h'
+  grind
 
-lemma L_le (x : V.{u}) : L x ≤ 4 := by
-  unfold L lay
-  split_ifs <;> omega
+lemma L_le (x : V.{u}) : L x ≤ 4 := by grind [L, lay]
 
-lemma L_eq0 (x : V.{u}) : L x = 0 ↔ x.down.val < 7 := by
-  unfold L lay
-  split_ifs <;> constructor <;> intro h <;> first | omega | exact h.elim
+lemma L_eq0 (x : V.{u}) : L x = 0 ↔ x.down.val < 7 := by grind [= L, = lay]
 
-lemma L_eq1 (x : V.{u}) : L x = 1 ↔ (x.down.val = 7 ∨ x.down.val = 8) := by
-  unfold L lay
-  split_ifs <;> constructor <;> intro h <;> first | omega | exact h.elim
+lemma L_eq1 (x : V.{u}) : L x = 1 ↔ (x.down.val = 7 ∨ x.down.val = 8) := by grind [= L, = lay]
 
-lemma L_eq2 (x : V.{u}) : L x = 2 ↔ x.down.val = 9 := by
-  unfold L lay
-  split_ifs <;> constructor <;> intro h <;> first | omega | exact h.elim
+lemma L_eq2 (x : V.{u}) : L x = 2 ↔ x.down.val = 9 := by grind [= L, = lay]
 
-lemma L_eq3 (x : V.{u}) : L x = 3 ↔ (x.down.val = 10 ∨ x.down.val = 11) := by
-  unfold L lay
-  split_ifs <;> constructor <;> intro h <;> first | omega | exact h.elim
+lemma L_eq3 (x : V.{u}) : L x = 3 ↔ (x.down.val = 10 ∨ x.down.val = 11) := by grind [= L, = lay]
 
-lemma L_eq4 (x : V.{u}) : L x = 4 ↔ 12 ≤ x.down.val := by
-  unfold L lay
-  split_ifs <;> constructor <;> intro h <;> first | omega | exact h.elim
+lemma L_eq4 (x : V.{u}) : L x = 4 ↔ 12 ≤ x.down.val := by grind [= L, = lay]
 
 lemma eq_c {x : V.{u}} (h : L x = 2) : x = c := by
   have h9 := (L_eq2 x).1 h
@@ -82,13 +69,9 @@ lemma eq_c {x : V.{u}} (h : L x = 2) : x = c := by
     simp only [c, ULift.up.injEq]
     exact Fin.ext h9
 
-lemma L_c : L (c : V.{u}) = 2 := by
-  rw [L_eq2]
-  rfl
+lemma L_c : L (c : V.{u}) = 2 := by tauto
 
-lemma ne_of_L {x y : V.{u}} (h : L x ≠ L y) : x ≠ y := by
-  intro hxy
-  exact h (by rw [hxy])
+lemma ne_of_L {x y : V.{u}} (h : L x ≠ L y) : x ≠ y := by grind
 
 lemma adj_lay {x y : V.{u}} (h : G.Adj x y) : L y ≤ L x + 1 ∧ L x ≤ L y + 1 := by
   rcases h.2 with h | h | ⟨h, _⟩ <;> omega
@@ -110,8 +93,8 @@ lemma adj_four {x y : V.{u}} (hne : x ≠ y) (hx : L x = 4) (hy : L y = 4) : G.A
 lemma reach_c (x : V.{u}) : G.Reachable c x := by
   have hx := L_le x
   have hc : L (c : V.{u}) = 2 := L_c
-  have h7 : L (ULift.up 7 : V.{u}) = 1 := by rw [L_eq1]; left; rfl
-  have h10 : L (ULift.up 10 : V.{u}) = 3 := by rw [L_eq3]; left; rfl
+  have h7 : L (ULift.up 7 : V.{u}) = 1 := by tauto
+  have h10 : L (ULift.up 10 : V.{u}) = 3 := by tauto
   have hx' : L x = 0 ∨ L x = 1 ∨ L x = 2 ∨ L x = 3 ∨ L x = 4 := by omega
   rcases hx' with h | h | h | h | h
   · exact ((adj_down (x := c) (y := ULift.up 7) (by omega)).reachable).trans
@@ -140,7 +123,7 @@ lemma walk_lay {x y : V.{u}} (p : G.Walk x y) :
 lemma eccent_ne_top (x : V.{u}) : G.eccent x ≠ ⊤ := by
   obtain ⟨v, hv⟩ := (G : SimpleGraph V.{u}).exists_edist_eq_eccent_of_finite x
   rw [← hv, ← (connected.preconnected x v).coe_dist_eq_edist]
-  exact ENat.natCast_ne_top _
+  simp
 
 lemma dist_le_eccent (x y : V.{u}) : G.dist x y ≤ (G.eccent x).toNat := by
   have h2 : (G.dist x y : ℕ∞) ≤ G.eccent x := by
@@ -164,9 +147,7 @@ lemma eccent_ge (x : V.{u}) : max (L x) (4 - L x) ≤ (G.eccent x).toNat := by
   have b' := dist_le_eccent x (ULift.up 18)
   omega
 
-lemma sum_bound : ∑ x : V.{u}, max (L x) (4 - L x) = 70 := by
-  rw [← Equiv.sum_comp Equiv.ulift.symm]
-  decide
+lemma sum_bound : ∑ x : V.{u}, max (L x) (4 - L x) = 70 := by tauto
 
 lemma avg_ge : (70 : ℝ) / 19 ≤ (G : SimpleGraph V.{u}).averageEccentricity := by
   unfold averageEccentricity
@@ -176,9 +157,7 @@ lemma avg_ge : (70 : ℝ) / 19 ≤ (G : SimpleGraph V.{u}).averageEccentricity :
     rw [← sum_bound]
     exact Finset.sum_le_sum (fun x _ => eccent_ge x)
   have hsum' : (70 : ℝ) ≤ ((∑ x : V.{u}, (G.eccent x).toNat : ℕ) : ℝ) := by exact_mod_cast hsum
-  have h19 : (0 : ℝ) < 19 := by norm_num
-  have := div_le_div_of_nonneg_right hsum' h19.le
-  simpa using this
+  grind
 
 /- ### Local independence of the middle vertex -/
 
@@ -227,10 +206,8 @@ lemma four_le_maxL (hne : (Finset.univ.image
 
 lemma acyc_no_triangle {W : Type u} {H : SimpleGraph W} (h : H.IsAcyclic) {x y z : W}
     (hxy : H.Adj x y) (hyz : H.Adj y z) (hxz : H.Adj x z) : False := by
-  have hp : (Walk.cons hxy (Walk.cons hyz Walk.nil)).IsPath := by
-    simp [Walk.cons_isPath_iff, hxy.ne, hyz.ne, hxz.ne]
-  have hq : (Walk.cons hxz Walk.nil).IsPath := by
-    simp [Walk.cons_isPath_iff, hxz.ne]
+  have hp : (Walk.cons hxy (Walk.cons hyz Walk.nil)).IsPath := by aesop
+  have hq : (Walk.cons hxz Walk.nil).IsPath := by aesop
   have := (h.subsingleton_path x z).elim ⟨_, hp⟩ ⟨_, hq⟩
   have h2 := congrArg (fun P : H.Path x z => P.1.length) this
   simp at h2
@@ -238,10 +215,8 @@ lemma acyc_no_triangle {W : Type u} {H : SimpleGraph W} (h : H.IsAcyclic) {x y z
 lemma acyc_no_square {W : Type u} {H : SimpleGraph W} (h : H.IsAcyclic) {x y z w : W}
     (hxy : H.Adj x y) (hyz : H.Adj y z) (hxw : H.Adj x w) (hwz : H.Adj w z)
     (hxz : x ≠ z) (hyw : y ≠ w) : False := by
-  have hp : (Walk.cons hxy (Walk.cons hyz Walk.nil)).IsPath := by
-    simp [Walk.cons_isPath_iff, hxy.ne, hyz.ne, hxz]
-  have hq : (Walk.cons hxw (Walk.cons hwz Walk.nil)).IsPath := by
-    simp [Walk.cons_isPath_iff, hxw.ne, hwz.ne, hxz]
+  have hp : (Walk.cons hxy (Walk.cons hyz Walk.nil)).IsPath := by aesop
+  have hq : (Walk.cons hxw (Walk.cons hwz Walk.nil)).IsPath := by aesop
   have := (h.subsingleton_path x z).elim ⟨_, hp⟩ ⟨_, hq⟩
   have h2 := congrArg (fun P : H.Path x z => P.1.support) this
   simp at h2
@@ -269,7 +244,7 @@ lemma tree_card_le (s : Finset V.{u})
     simp only [Set.mem_ofPred_eq, not_le] at hd1 hd2
     have h2 : L d.snd.1 = 2 := by omega
     have h3 : d.snd.1 = c := eq_c h2
-    exact hc (h3 ▸ d.snd.2)
+    grind
   -- layer counts
   set N : ℕ → ℕ := fun i => (s.filter (fun v => L v = i)).card with hN
   have hcard : s.card = N 0 + N 1 + N 2 + N 3 + N 4 := by
@@ -280,12 +255,11 @@ lemma tree_card_le (s : Finset V.{u})
   have ex1 : ∀ i, 1 ≤ N i → ∃ x ∈ s, L x = i := by
     intro i hi
     obtain ⟨x, hx⟩ := Finset.card_pos.1 hi
-    exact ⟨x, (Finset.mem_filter.1 hx).1, (Finset.mem_filter.1 hx).2⟩
+    grind
   have ex2 : ∀ i, 2 ≤ N i → ∃ x ∈ s, ∃ y ∈ s, x ≠ y ∧ L x = i ∧ L y = i := by
     intro i hi
     obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.1 hi
-    exact ⟨x, (Finset.mem_filter.1 hx).1, y, (Finset.mem_filter.1 hy).1, hxy,
-      (Finset.mem_filter.1 hx).2, (Finset.mem_filter.1 hy).2⟩
+    grind
   have ex3 : ∀ i, 3 ≤ N i → ∃ x ∈ s, ∃ y ∈ s, ∃ z ∈ s,
       x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ L x = i ∧ L y = i ∧ L z = i := by
     intro i hi
@@ -364,15 +338,9 @@ lemma tree_card_le (s : Finset V.{u})
         exact ⟨x, hx, by omega⟩
       · obtain ⟨x, hx, lx⟩ := ex1 4 (by omega)
         exact ⟨x, hx, by omega⟩
-    obtain ⟨x, hx, lx⟩ := hl'
-    obtain ⟨y, hy, ly⟩ := hr'
-    exact cut hc x hx y hy lx ly
-  have t01' : N 0 ≤ 1 ∨ N 1 = 0 := by
-    by_contra hh
-    exact t01 (by omega) (by omega)
-  have t34' : N 4 ≤ 1 ∨ N 3 = 0 := by
-    by_contra hh
-    exact t34 (by omega) (by omega)
+    grind
+  have t01' : N 0 ≤ 1 ∨ N 1 = 0 := by grind
+  have t34' : N 4 ≤ 1 ∨ N 3 = 0 := by grind
   by_cases hc : c ∈ s
   · have s01' : N 0 = 0 ∨ N 1 ≤ 1 := by
       by_contra hh
@@ -384,7 +352,7 @@ lemma tree_card_le (s : Finset V.{u})
   · have h2 := b2' hc
     have cut'' : N 0 + N 1 = 0 ∨ N 3 + N 4 = 0 := by
       by_contra hh
-      exact cut' hc (by omega) (by omega)
+      grind
     omega
 
 lemma tree_le : (G : SimpleGraph V.{u}).largestInducedTreeSize ≤ 5 := by
@@ -392,8 +360,7 @@ lemma tree_le : (G : SimpleGraph V.{u}).largestInducedTreeSize ≤ 5 := by
   rcases Set.eq_empty_or_nonempty
     {n | ∃ s : Finset V.{u}, s.card = n ∧ ((G : SimpleGraph V.{u}).induce (s : Set V.{u})).IsTree}
     with h | h
-  · rw [h]
-    simp
+  · aesop
   · apply csSup_le h
     rintro n ⟨s, rfl, hs⟩
     exact tree_card_le s hs
