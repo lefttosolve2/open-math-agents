@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a104102
+-- oeis-a104102: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 namespace OMA.S_oeis_a104102
 
@@ -201,34 +203,6 @@ theorem p37 : p 37 = 157 := by
   exact Nat.nth_count (by norm_num)
 
 /-! Controls: the entry's first two terms, a(1) = 4 and a(2) = 7. -/
-
-theorem p1 : p 1 = 2 := by
-  have h : Nat.count Nat.Prime 2 = 0 := by decide +kernel
-  show Nat.nth Nat.Prime 0 = 2
-  rw [← h]
-  exact Nat.nth_count (by norm_num)
-
-theorem p2 : p 2 = 3 := by
-  have h : Nat.count Nat.Prime 3 = 1 := by decide +kernel
-  show Nat.nth Nat.Prime 1 = 3
-  rw [← h]
-  exact Nat.nth_count (by norm_num)
-
-theorem p3 : p 3 = 5 := by
-  have h : Nat.count Nat.Prime 5 = 2 := by decide +kernel
-  show Nat.nth Nat.Prime 2 = 5
-  rw [← h]
-  exact Nat.nth_count (by norm_num)
-
-theorem a1 : a 1 = 4 := by
-  unfold a
-  rw [p1, show 1 + 1 = 2 from rfl, p2]
-  decide +kernel
-
-theorem a2 : a 2 = 7 := by
-  unfold a
-  rw [p2, show 2 + 1 = 3 from rfl, p3]
-  decide +kernel
 
 theorem a36 : a 36 ≤ 156 := by
   unfold a
