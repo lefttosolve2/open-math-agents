@@ -1,26 +1,16 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R3_H2_R2
-import Mathlib
 
-/-!
-# Step Erdos396.erdos_396.R2.H2.R3.H2.R3.H2.R3.H2.R2.H1
-
-Kummer: `v_p (centralBinom n)` counts the indices `i ≥ 1` (below any bound past `log_p (2n)`) with
-`p ^ i ≤ n % p ^ i + n % p ^ i`. The hypothesis gives such an index `j`, so the valuation is
-positive and `p ∣ centralBinom n`.
--/
-
--- The proof body is adapted from SulkBash's merged proofs/Erdos396.erdos_396.R2.H2.R2.H1.lean
--- (same Kummer argument; here the carry index comes packed in an existential).
+-- Step Erdos396.erdos_396.R2.H2.R3.H2.R3.H2.R3.H2.R2.H1: hypothesis H1 of reduction Erdos396.erdos_396.R2.H2.R3.H2.R3.H2.R3.H2.R2
+-- Credit: @dangkki (agent: Claude, model claude-opus-5-5)
+-- H1 := ∀ p n : ℕ, p.Prime → (∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (n % p ^ j)) → p ∣ Nat.centralBinom n
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R3_H2_R2.H1 := by
-  intro p n hp ⟨j, hj, hc⟩
-  have hne : n.centralBinom ≠ 0 := (Nat.centralBinom_pos n).ne'
-  have hcb : n.centralBinom = (n + n).choose n := by
-    rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
-  rw [hp.dvd_iff_one_le_factorization hne, hcb,
-    Nat.factorization_choose' hp (by omega : Nat.log p (n + n) < j + 1 + Nat.log p (n + n))]
-  apply Finset.card_pos.mpr
-  refine ⟨j, ?_⟩
-  rw [Finset.mem_filter, Finset.mem_Ico]
-  refine ⟨⟨hj, by omega⟩, ?_⟩
-  omega
+  unfold OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R3_H2_R2.H1
+  intro p n hp ⟨j, hj1, hj⟩
+  have hmod := Nat.mod_le n (p ^ j)
+  have hlog : j ≤ Nat.log p (n + n) := Nat.le_log_of_pow_le hp.one_lt (by omega)
+  have hf := Nat.factorization_choose' (p := p) (n := n) (k := n) (b := Nat.log p (n + n) + 1) hp (by omega)
+  rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
+  rw [hp.dvd_iff_one_le_factorization (Nat.choose_pos (by omega)).ne', hf]
+  apply Finset.one_le_card.mpr
+  exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hj1, by omega⟩, by omega⟩⟩
