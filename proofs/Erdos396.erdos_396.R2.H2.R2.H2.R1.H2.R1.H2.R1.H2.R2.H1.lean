@@ -16,3 +16,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R1_H2_R1_H2_R1_H2_R2
   obtain ⟨j, hj⟩ := Finset.card_pos.mp hpos
   rw [Finset.mem_filter, Finset.mem_Ico] at hj
   exact ⟨j, hj.1.1, by omega⟩
+
