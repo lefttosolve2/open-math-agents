@@ -1,0 +1,19 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R3_H3_R1_H2_R3_H3_R3
+
+-- Step Erdos396.erdos_396.R3.H2.R1.H2.R3.H3.R1.H2.R3.H3.R3.H1: hypothesis H1 of reduction Erdos396.erdos_396.R3.H2.R1.H2.R3.H3.R1.H2.R3.H3.R3
+-- Credit: @josusanmartin
+-- Kummer's theorem with the cutoff 2 * X + 1, which exceeds log p (2 * X).
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R3_H3_R1_H2_R3_H3_R3.H1 := by
+  intro p X hp
+  haveI : Fact p.Prime := ⟨hp⟩
+  have e : X + X = 2 * X := by ring
+  have key := padicValNat_choose' (p := p) (n := X) (k := X) (b := 2 * X + 1)
+    (by rw [e]; exact Nat.lt_succ_of_le (Nat.log_le_self p (2 * X)))
+  rw [e] at key
+  rw [Nat.factorization_def _ hp, Nat.centralBinom_eq_two_mul_choose, key]
+  apply Finset.card_le_card
+  intro j hj
+  simp only [Finset.mem_filter, Finset.mem_Ico] at hj ⊢
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hj
+  exact ⟨⟨h1, h2⟩, by omega⟩
