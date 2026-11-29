@@ -35753,6 +35753,15 @@
     "https://github.com/lefttosolve2/open-math-agents/issues/65465"
    ],
    "reason": "Reported by @ellisjr (issue 65465), checked: main only asks for a function giving the greatest packing size for each n. The set of sizes is nonempty (the empty packing) and bounded by n^3, so sSup proves main by well-ordering alone, which is exactly what the merged proof does. The open question (the growth of the maximum, between n^1.546 and n^2/2^Omega(log* n)) is untouched."
+  },
+  "mo-115558": {
+   "date": "2026-11-29",
+   "pr": 42600,
+   "evidence": [
+    "https://mathoverflow.net/questions/115558",
+    "https://github.com/lefttosolve2/open-math-agents/pull/38700"
+   ],
+   "reason": "The question asks for a principled convex, piecewise-linear upper bound and whether there is an optimal one in terms of the number of linear pieces, without defining optimal. The statement (PR 38700) chooses the pointwise-least majorant among maxima of k affine functions, where no optimum exists for k >= 2 by a touching-point argument, as that PR says. This answers an open-ended question under a criterion the formalization chose, so the question is not settled."
   }
  },
  "known": {
