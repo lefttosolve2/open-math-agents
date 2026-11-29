@@ -6,32 +6,28 @@ Reduction of step mo-487119.R1.H2.R1.H2.R1.H2.R1.H1: n = pq, p < q primes, both 
 the five parent patterns applies (pure run with 2rp < q, qfix, q = -1 mod p, start-of-walk window,
 q = 6p + 1) ⟹ finalB n ≠ n. The walk is d_0 = 1, d_(i+1) = d_i + 1 + gcd(d_i, n).
 
-main proves seven new cases:
-* the start-of-walk window pattern with the window condition needed only at ODD d
-  (vis_start_odd; the walk of an odd n visits only odd values). The parent pattern also asked it
-  at even d, where a q-multiple always sits in the visible half when q is close to p;
-* q = (2m + 1)p - c with m ≥ 1, c ≥ 2 even (res_neg): the hit word is (Q P^m)^k while
-  (2k + 1)c < p, each block adds w = (q - 1) + m(p - 1) to the offset; for an odd prime r with
-  r ∤ w, (2r - 1)c + 1 ≤ p and 2r + 1 ≤ p, r blocks cover every class mod r and one test fails
-  (ap_fail). This includes the resonance q = 3p - 2 (w = 4(p - 1));
+main proves five new cases (each a single phase of the walk with a known offset e, in which an
+odd prime r with r | 2n - 1 + e meets r consecutive tests, or a hit that fails the next test):
 * phase 0 (phase0): the walk starts 1, 3, ..., p, so an odd prime r ≤ p with r | 2n - 1 fails at
   the test t = r;
 * phase k of the pure start run (phase_cut): if no q-multiple sits in the visible odd windows up to
   the first r values of the k-th phase, that phase has offset k(p - 1), so an odd prime r with
-  2r ≤ p + 1 and r | 2n - 1 + k(p - 1) fails;
+  2r ≤ p + 1 and r | 2n - 1 + k(p - 1) fails. (The window condition is only needed at ODD d.)
 * the phase after the first q-hit (after_q): the walk is pure up to the first visible odd
   q-multiple bq (in phase k), jumps to bq + q + 1 with offset k(p - 1) + (q - 1); if the next r
   values are coprime to n and r | 2n - 1 + k(p - 1) + (q - 1), the walk fails;
-* self_hit (from TR24, P13Witness.lean): a hit of a prime r | n at step j with r | 2j + 3 makes
-  the next test fail (d_(j+1) = 1 mod r). This case is an orbit condition, not an explicit one;
 * the pure stretch after the first q-hit (second): after bq the walk reaches the next odd
   p-multiple ap, then pure p-phases follow; phase j has offset k(p-1) + (q-1) + (j+1)(p-1), and
-  an odd prime r with 2r ≤ p + 1 dividing 2n - 1 plus that offset fails, as in phase_cut.
+  an odd prime r with 2r ≤ p + 1 dividing 2n - 1 plus that offset fails, as in phase_cut;
+* self_hit (from TR24, P13Witness.lean): a hit of a prime r | n at step j with r | 2j + 3 makes
+  the next test fail (d_(j+1) = 1 mod r). This case is an orbit condition, not an explicit one.
+Of the parent's five patterns H2 keeps only the qfix exclusion: the other four are subsumed by the
+cases above on every pair below 10^8 (dropping them changes no count below).
 
 * H1: p = 7. None of the parent patterns can apply to n = 7q (they need an odd prime r with
   r ∤ p - 1 and 2r < p). Below 2·10^7: 103548 such n, every one fails (composite_search.c of the
   research notes: all odd composites below 2·10^7 fail).
-* H2: p ≥ 13 and none of the seven new patterns applies. Below 2·10^7 the parent class with
+* H2: p ≥ 13, qfix absent, and none of the five new patterns applies. Below 2·10^7 the parent class with
   p ≥ 13 has 43475 n and H2 has none; below 10^8 2 and below 5·10^8 10 of 11643783 pairs
   (res_count.c, res_second.py, res_selfhit.c, research branch oma/mo-487119.R1.H2.R1.H2-research).
 H1 and H2 are the parent hypothesis split by the least prime (p = 7 against p ≥ 13), with the new
@@ -604,182 +600,6 @@ theorem phase_cut (p q r k : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (h
 end MO487119C
 
 
-namespace MO487119RN
-open OMA.S_mo_487119
-
-theorem nd (y p a : ℕ) (h1 : a * p < y) (h2 : y < (a + 1) * p) : ¬ p ∣ y := by
-  rintro ⟨t, rfl⟩
-  have ha : a < t := by
-    by_contra hc
-    replace hc := not_lt.mp hc
-    have := Nat.mul_le_mul_left p hc
-    nlinarith
-  have hb : t < a + 1 := by
-    by_contra hc
-    replace hc := not_lt.mp hc
-    have := Nat.mul_le_mul_left p hc
-    nlinarith
-  omega
-
-theorem cop2 (y p q a b : ℕ) (hp : p.Prime) (hq : q.Prime) (h1 : a * p < y) (h2 : y < (a + 1) * p)
-    (h3 : b * q < y) (h4 : y < (b + 1) * q) : Nat.gcd y (p * q) = 1 :=
-  Nat.Coprime.mul_right ((hp.coprime_iff_not_dvd.mpr (nd y p a h1 h2)).symm)
-    ((hq.coprime_iff_not_dvd.mpr (nd y q b h3 h4)).symm)
-
-theorem cop1 (p q m c2 k l : ℕ) (hp : p.Prime) (hq : q.Prime) (hqd : q + 2 * c2 = (2 * m + 1) * p)
-    (h1 : 2 * k * (2 * c2) < p) (h2 : 1 + 2 * l < p + 2 * k * (2 * c2)) (h3 : 1 + 2 * l < q) :
-    Nat.gcd (2 * k * q + 1 + 2 * l) (p * q) = 1 := by
-  refine Nat.Coprime.mul_right ((hp.coprime_iff_not_dvd.mpr ?_).symm)
-    ((hq.coprime_iff_not_dvd.mpr (nd _ q (2 * k) (by linarith) (by linarith))).symm)
-  rintro ⟨t, ht⟩
-  have hA : 2 * k * (2 * m + 1) * p = 2 * k * q + 2 * k * (2 * c2) := by
-    rw [mul_assoc, ← hqd]; ring
-  have ha : 2 * k * (2 * m + 1) < t + 1 := by
-    by_contra hc
-    replace hc := not_lt.mp hc
-    have := Nat.mul_le_mul_left p hc
-    nlinarith
-  have hb : t < 2 * k * (2 * m + 1) + 1 := by
-    by_contra hc
-    replace hc := not_lt.mp hc
-    have := Nat.mul_le_mul_left p hc
-    nlinarith
-  have ht2 : t = 2 * k * (2 * m + 1) := by omega
-  rw [ht2] at ht
-  have e : 2 * k * (2 * c2) = 2 * (2 * (k * c2)) := by ring
-  have : 1 + 2 * l = 2 * (2 * (k * c2)) := by nlinarith
-  omega
-
-theorem prun (p q a b j E : ℕ) (hp : p.Prime) (hq : q.Prime) (hpo : p % 2 = 1)
-    (hj : (Classical.choose MO487119N.dseq_ex) (p * q) j = a * p + 1) (he : 2 * j + E + 1 = a * p + 1)
-    (hb : b * q ≤ a * p) :
-    ∀ i, (a + 2 * i) * p < (b + 1) * q + p → a + 2 * i < q →
-      ∃ j', (Classical.choose MO487119N.dseq_ex) (p * q) j' = (a + 2 * i) * p + 1 ∧
-        2 * j' + (E + i * (p - 1)) + 1 = (a + 2 * i) * p + 1 := by
-  obtain ⟨h, rfl⟩ : ∃ h, p = 2 * h + 1 := ⟨p / 2, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  intro i
-  induction i with
-  | zero => intro _ _; exact ⟨j, by simpa using hj, by simpa using he⟩
-  | succ i ih =>
-    intro h1 h2
-    obtain ⟨j1, w1, e1⟩ := ih (by nlinarith) (by omega)
-    obtain ⟨w2, e2⟩ := MO487119S.walk _ j1 _ _ w1 e1 h (fun l hl => cop2 _ (2 * h + 1) q (a + 2 * i) b
-      hp hq (by linarith) (by nlinarith) (by nlinarith) (by nlinarith))
-    have v2 : (a + 2 * i) * (2 * h + 1) + 1 + 2 * h = (a + 2 * i + 1) * (2 * h + 1) := by ring
-    rw [v2] at w2 e2
-    obtain ⟨w3, e3⟩ := MO487119S.hit _ _ _ _ (2 * h) w2 e2
-      (MO487119S.gcd_p (a + 2 * i + 1) (2 * h + 1) q hq (by omega) (by omega))
-    have v3 : (a + 2 * i + 1) * (2 * h + 1) + 1 + (2 * h + 1) = (a + 2 * (i + 1)) * (2 * h + 1) + 1 := by
-      ring
-    rw [v3] at w3 e3
-    exact ⟨_, w3, by linarith⟩
-
-theorem block (p q m c k j E : ℕ) (hp : p.Prime) (hq : q.Prime) (hm : 1 ≤ m) (hpo : p % 2 = 1)
-    (hc : 2 ≤ c) (hce : c % 2 = 0) (hqd : q + c = (2 * m + 1) * p) (hck : (2 * k + 1) * c + 1 ≤ p)
-    (hj : (Classical.choose MO487119N.dseq_ex) (p * q) j = 2 * k * q + 1)
-    (he : 2 * j + E + 1 = 2 * k * q + 1) :
-    ∃ j', (Classical.choose MO487119N.dseq_ex) (p * q) j' = 2 * (k + 1) * q + 1 ∧
-      2 * j' + (E + ((q - 1) + m * (p - 1))) + 1 = 2 * (k + 1) * q + 1 := by
-  obtain ⟨h, rfl⟩ : ∃ h, p = 2 * h + 1 := ⟨p / 2, by omega⟩
-  obtain ⟨c2, rfl⟩ : ∃ c2, c = 2 * c2 := ⟨c / 2, by omega⟩
-  obtain ⟨m1, rfl⟩ : ∃ m1, m = m1 + 1 := ⟨m - 1, by omega⟩
-  obtain ⟨q1, rfl⟩ : ∃ q1, q = q1 + 1 := ⟨q - 1, by have := hq.one_lt; omega⟩
-  simp only [Nat.add_sub_cancel]
-  obtain ⟨A, hA0⟩ : ∃ A, A = 2 * k * (2 * (m1 + 1) + 1) := ⟨_, rfl⟩
-  have hAp : A * (2 * h + 1) = 2 * k * (q1 + 1) + 2 * k * (2 * c2) := by
-    rw [hA0, mul_assoc, ← hqd]; ring
-  have hc2 : 1 ≤ c2 := by omega
-  have hk1 : 4 * (k * c2) + 2 * c2 ≤ 2 * h := by linarith
-  have hkc : k ≤ k * c2 := Nat.le_mul_of_pos_right k hc2
-  have hB : (2 * k + 1) * (q1 + 1) + (2 * k + 1) * (2 * c2) = (A + 2 * m1 + 3) * (2 * h + 1) := by
-    rw [hA0, ← mul_add, hqd]; ring
-  have hAq : A + 2 * m1 + 2 < q1 + 1 := by
-    have h1 : 2 * k + 2 * c2 ≤ 2 * h := by linarith
-    have h2 := Nat.mul_le_mul_left (2 * m1 + 3) h1
-    linarith [Nat.zero_le (m1 * c2)]
-  obtain ⟨w1, e1⟩ := MO487119S.walk ((2 * h + 1) * (q1 + 1)) j _ E hj he (h + k * (2 * c2))
-    (fun i hi => cop1 (2 * h + 1) (q1 + 1) (m1 + 1) c2 k i hp hq hqd (by linarith) (by linarith)
-      (by linarith [Nat.zero_le (m1 * h)]))
-  have v1 : 2 * k * (q1 + 1) + 1 + 2 * (h + k * (2 * c2)) = (A + 1) * (2 * h + 1) := by linarith
-  rw [v1] at w1 e1
-  obtain ⟨w2, e2⟩ := MO487119S.hit _ _ _ _ (2 * h) w1 e1
-    (MO487119S.gcd_p (A + 1) (2 * h + 1) (q1 + 1) hq (by omega) (by omega))
-  have v2 : (A + 1) * (2 * h + 1) + 1 + (2 * h + 1) = (A + 2) * (2 * h + 1) + 1 := by ring
-  rw [v2] at w2 e2
-  obtain ⟨j3, w3, e3⟩ := prun (2 * h + 1) (q1 + 1) (A + 2) (2 * k) _ _ hp hq (by omega) w2 e2
-    (by linarith) m1 (by linarith) (by omega)
-  simp only [Nat.add_sub_cancel] at e3
-  have hL : (2 * k + 1) * c2 ≤ h := by linarith
-  obtain ⟨L2, hL2⟩ : ∃ L2, L2 + (2 * k + 1) * c2 = h := ⟨h - (2 * k + 1) * c2, by omega⟩
-  obtain ⟨w4, e4⟩ := MO487119S.walk _ j3 _ _ w3 e3 L2 (fun i hi => cop2 _ (2 * h + 1) (q1 + 1)
-    (A + 2 + 2 * m1) (2 * k) hp hq (by linarith) (by linarith) (by linarith [Nat.zero_le (m1 * h)]) (by linarith))
-  have v4 : (A + 2 + 2 * m1) * (2 * h + 1) + 1 + 2 * L2 = (2 * k + 1) * (q1 + 1) := by linarith
-  rw [v4] at w4 e4
-  obtain ⟨w5, e5⟩ := MO487119S.hit _ _ _ _ q1 w4 e4
-    (MO487119S.gcd_q (2 * k + 1) (2 * h + 1) (q1 + 1) hp (by omega) (by linarith))
-  have v5 : (2 * k + 1) * (q1 + 1) + 1 + (q1 + 1) = 2 * (k + 1) * (q1 + 1) + 1 := by ring
-  rw [v5] at w5 e5
-  exact ⟨_, w5, by linarith⟩
-
-theorem blocks (p q m c : ℕ) (hp : p.Prime) (hq : q.Prime) (hm : 1 ≤ m) (hpo : p % 2 = 1)
-    (hc : 2 ≤ c) (hce : c % 2 = 0) (hqd : q + c = (2 * m + 1) * p) :
-    ∀ k, 2 * k * c + 1 ≤ p + c → ∃ j, (Classical.choose MO487119N.dseq_ex) (p * q) j = 2 * k * q + 1 ∧
-      2 * j + k * ((q - 1) + m * (p - 1)) + 1 = 2 * k * q + 1 := by
-  intro k
-  induction k with
-  | zero => intro _; exact ⟨0, by simpa using MO487119N.dseq_zero (p * q), by simp⟩
-  | succ k ih =>
-    intro hk
-    obtain ⟨j, hj, he⟩ := ih (by nlinarith)
-    obtain ⟨j', hj', he'⟩ := block p q m c k j _ hp hq hm hpo hc hce hqd (by nlinarith) hj he
-    exact ⟨j', hj', by nlinarith⟩
-
-theorem res_neg (p q m c r : ℕ) (hp : p.Prime) (hq : q.Prime) (hm : 1 ≤ m) (hc : 2 ≤ c)
-    (hce : c % 2 = 0) (hqd : q + c = (2 * m + 1) * p) (hr : r.Prime) (hr2 : r ≠ 2)
-    (hrw : ¬ r ∣ (q - 1) + m * (p - 1)) (hcp : (2 * r - 1) * c + 1 ≤ p) (hrp : 2 * r + 1 ≤ p) :
-    finalB (p * q) ≠ p * q := by
-  intro hfin
-  have hr3 : 3 ≤ r := by have := hr.two_le; omega
-  have hpo : p % 2 = 1 := by
-    rcases hp.eq_two_or_odd with h | h
-    · omega
-    · exact h
-  have hcp' : 2 * r * c + 1 ≤ p + c := by
-    have e : (2 * r - 1) * c + c = 2 * r * c := by
-      rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)]
-    omega
-  have hcl : c ≤ (2 * r - 1) * c := Nat.le_mul_of_pos_left c (by omega)
-  have h3p : 3 * p ≤ (2 * m + 1) * p := Nat.mul_le_mul_right p (by omega)
-  have hqp : p < q := by omega
-  have hS : ∀ k, k < r → ∃ j, (Classical.choose MO487119N.dseq_ex) (p * q) j = 2 * k * q + 1 ∧
-      2 * j + k * ((q - 1) + m * (p - 1)) + 1 = 2 * k * q + 1 := fun k hk =>
-    blocks p q m c hp hq hm hpo hc hce hqd k
-      (by have := Nat.mul_le_mul_right c (show 2 * k + 2 ≤ 2 * r by omega); nlinarith)
-  choose! js hjs hje using hS
-  obtain ⟨c2, rfl⟩ : ∃ c2, c = 2 * c2 := ⟨c / 2, by omega⟩
-  refine MO487119N.ap_fail (p * q) r ((q - 1) + m * (p - 1)) 0 js (Nat.mul_pos hp.pos hq.pos) hr hr2
-    hrw hfin ?_ ?_
-  · intro k hk
-    have h1 := hje k hk
-    have a1 : js k ≤ k * q := by nlinarith [Nat.zero_le (k * ((q - 1) + m * (p - 1)))]
-    have a2 : k * q ≤ r * q := Nat.mul_le_mul_right q hk.le
-    have a3 : (2 * r + 1) * q ≤ p * q := Nat.mul_le_mul_right q hrp
-    have a4 : r + 1 ≤ (r + 1) * q := Nat.le_mul_of_pos_right _ hq.pos
-    have : js k + r + 1 ≤ p * q := by nlinarith
-    omega
-  · intro k hk i hi
-    have hkc := Nat.mul_le_mul_right (2 * c2) (show 2 * k + 2 ≤ 2 * r by omega)
-    obtain ⟨w, -⟩ := MO487119S.walk (p * q) (js k) _ _ (hjs k hk) (hje k hk) i
-      (fun l hl => cop1 p q m c2 k l hp hq hqd (by nlinarith) (by nlinarith) (by omega))
-    rw [w]
-    congr 1
-    have := hje k hk
-    omega
-
-end MO487119RN
-
-
 namespace MO487119Z
 open OMA.S_mo_487119
 
@@ -863,16 +683,8 @@ phase 0, phase k of the pure start run (first r values), the phase after the fir
 hit by a prime r of n at step j with r ∣ 2j + 3 (self_hit, an orbit condition), and the pure
 stretch after the first q-hit (second). -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
-  (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r < p ∧ 2 * p < q ∧ r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧
       ∀ i, 1 ≤ i → i + 2 ≤ r → ¬ p ∣ q + 2 * i) →
-  ¬ (q % p = p - 1) →
-  (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧
-      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * p + 1 + 2 * r * p → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
-        Nat.gcd d (p * q) ∣ p) →
-  ¬ (q = 6 * p + 1 ∧ ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ ¬ r ∣ 3 * p - 1 ∧ 4 * r + 3 ≤ p) →
-  (¬ ∃ m c r : ℕ, 1 ≤ m ∧ 2 ≤ c ∧ c % 2 = 0 ∧ q + c = (2 * m + 1) * p ∧ r.Prime ∧ r ≠ 2 ∧
-      ¬ r ∣ (q - 1) + m * (p - 1) ∧ (2 * r - 1) * c + 1 ≤ p ∧ 2 * r + 1 ≤ p) →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) →
   (¬ ∃ r k : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ 1 ≤ k ∧ 2 * k + 1 < q ∧
       r ∣ 2 * (p * q) - 1 + k * (p - 1) ∧
@@ -916,21 +728,6 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
     rcases hq.eq_two_or_odd with h | h
     · omega
     · exact h
-  by_cases hD' : ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧
-      ∀ d, 2 * p + 1 ≤ d → d ≤ 2 * p + 1 + 2 * r * p → d % 2 = 1 → (d - (2 * p + 1)) % (2 * p) < p →
-        Nat.gcd d (p * q) ∣ p
-  · obtain ⟨r, hr, hr2, hrp, h2r, hg⟩ := hD'
-    refine MO487119V.vis_start_odd (p * q) p r ?_ hp (dvd_mul_right p q) ?_ ?_ hr hr2 hrp h2r hg
-    · rw [Nat.mul_mod, hpo, hqo]
-    · intro s hs hsd
-      rcases (Nat.Prime.dvd_mul hs).mp hsd with h | h
-      · rw [(Nat.prime_dvd_prime_iff_eq hs hp).mp h]
-      · rw [(Nat.prime_dvd_prime_iff_eq hs hq).mp h]; exact hpq.le
-    · rw [sq]; exact Nat.mul_le_mul_left p hpq.le
-  by_cases hR : ∃ m c r : ℕ, 1 ≤ m ∧ 2 ≤ c ∧ c % 2 = 0 ∧ q + c = (2 * m + 1) * p ∧ r.Prime ∧ r ≠ 2 ∧
-      ¬ r ∣ (q - 1) + m * (p - 1) ∧ (2 * r - 1) * c + 1 ≤ p ∧ 2 * r + 1 ≤ p
-  · obtain ⟨m, c, r, hm, hc, hce, hqd, hr, hr2, hrw, hcp, hrp⟩ := hR
-    exact MO487119RN.res_neg p q m c r hp hq hm hc hce hqd hr hr2 hrw hcp hrp
   by_cases hF : ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1
   · obtain ⟨r, hr, hr2, hrp, hdv⟩ := hF
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
@@ -966,6 +763,6 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
       hrange, hdv⟩ := hT
     exact MO487119SS.second p q r k b a j hp (by omega) hq hpq hr hr2 h2r hk hb hbp hb1 hb2 hg
       ha haq hA1 hcop1 hg2 hrange hdv
-  exact h2 p q hp hq hpq h13 hp3 hq3 hA hB (fun h => hC ⟨h13, h⟩) hD' hE hR hF hG hQ hS hT
+  exact h2 p q hp hq hpq h13 hp3 hq3 hB hF hG hQ hS hT
 
 end OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
