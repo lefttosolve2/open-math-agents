@@ -22,24 +22,9 @@ theorem recurrence (n : ℕ) (hn : 3 < n) :
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
     rw [show k + 4 - 1 = k + 3 by omega, show k + 4 - 3 = k + 1 by omega,
       show k + 4 - 4 = k by omega, a_eq, a_eq, a_eq, a_eq]
-    rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
-    · simp only [show (2 * j + 4) / 2 = j + 2 by omega, show (2 * j + 4 + 1) / 2 = j + 2 by omega,
-        show (2 * j + 3) / 2 = j + 1 by omega,
-        show (2 * j + 1) / 2 = j by omega, show (2 * j + 1 + 1) / 2 = j + 1 by omega,
-        show 2 * j / 2 = j by omega]
-      ring
-    · simp only [show (2 * j + 1 + 4) / 2 = j + 2 by omega,
-        show (2 * j + 1 + 4 + 1) / 2 = j + 3 by omega,
-        show (2 * j + 1 + 3) / 2 = j + 2 by omega,
-        show (2 * j + 1 + 1) / 2 = j + 1 by omega, show (2 * j + 1 + 1 + 1) / 2 = j + 1 by omega,
-        show (2 * j + 1) / 2 = j by omega]
-      ring
+    rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩ <;>
+    simp only [show ∀ x, (2 * x + 4) / 2 = x + 2 by omega, show ∀ x, (2 * x + 1 + 4) / 2 = x + 2 by omega, show ∀ x, (2 * x + 1 + 4 + 1) / 2 = x + 3 by omega, show ∀ x, (2 * x + 1 + 1) / 2 = x + 1 by omega, show ∀ x, (2 * x + 1 + 1 + 1) / 2 = x + 1 by omega, show ∀ x, (2 * x + 1) / 2 = x by omega, show ∀ x, 2 * x / 2 = x by omega] <;> ring
   exact_mod_cast key
-
-theorem a0 : (a 0 : ℚ) = 1 := by rw [a_eq]; norm_num
-theorem a1 : (a 1 : ℚ) = 3 := by rw [a_eq]; norm_num
-theorem a2 : (a 2 : ℚ) = 9 := by rw [a_eq]; norm_num
-theorem a3 : (a 3 : ℚ) = 30 := by rw [a_eq]; norm_num
 
 theorem gf_mul : A * ((1 - 2 * X) * (1 - 4 * X) * (1 - 8 * X ^ 2)) =
     1 - 3 * X - 9 * X ^ 2 + 24 * X ^ 3 := by
@@ -55,19 +40,11 @@ theorem gf_mul : A * ((1 - 2 * X) * (1 - 4 * X) * (1 - 8 * X ^ 2)) =
   ext m
   simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', A, coeff_mk]
   rcases Nat.lt_or_ge m 4 with hm | hm
-  · interval_cases m <;> norm_num [a0, a1, a2, a3]
-  · have hr := recurrence m (by omega)
-    have hq : (a m : ℚ) = 6 * a (m - 1) - 48 * a (m - 3) + 64 * a (m - 4) := by
-      exact_mod_cast hr
-    have h1 : 1 ≤ m := by omega
-    have h2 : 2 ≤ m := by omega
-    have h3 : 3 ≤ m := by omega
-    have h4 : 4 ≤ m := by omega
-    have k0 : m - 0 ≠ 0 := by omega
-    have k1 : m - 1 ≠ 0 := by omega
-    have k2 : m - 2 ≠ 0 := by omega
-    have k3 : m - 3 ≠ 0 := by omega
-    simp only [h1, h2, h3, h4, Nat.zero_le, k0, k1, k2, k3, coeff_C, if_true, if_false, hq]
+  · interval_cases m <;> norm_num [a_eq]
+  · have hq : (a m : ℚ) = 6 * a (m - 1) - 48 * a (m - 3) + 64 * a (m - 4) := by
+      exact_mod_cast recurrence m (by omega)
+    simp [coeff_C, hq, show 1 ≤ m by omega, show 3 ≤ m by omega, show 4 ≤ m by omega, show m ≠ 0 by omega,
+      show m - 1 ≠ 0 by omega, show m - 2 ≠ 0 by omega, show m - 3 ≠ 0 by omega, show 2 ≤ m by omega]
     ring
 
 end OMA.S_oeis_a096222
