@@ -3,6 +3,7 @@ import OMAReductions.R_Erdos473_erdos_473_variants_finite_R1_H1_R1
 -- Step Erdos473.erdos_473.variants.finite.R1.H1.R1.H1: finite certificates for
 -- the two-reflection criterion.  Every even m in [10, 5000] gets an explicit pair
 -- (u, v); inequalities and coprimality by decide, primality by norm_num.
+-- retrigger: check did not start on the previous push.
 
 theorem OMA.solution : OMA.R_Erdos473_erdos_473_variants_finite_R1_H1_R1.H1 := by
   intro m h10 h5000 he
