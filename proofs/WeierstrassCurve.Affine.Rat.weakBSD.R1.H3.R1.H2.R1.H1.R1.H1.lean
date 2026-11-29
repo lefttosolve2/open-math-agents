@@ -7732,3 +7732,4 @@ Codebase is not intended for use to train, fine-tune, distill, evaluate, or othe
    See the License for the specific language governing permissions and
    limitations under the License.
 -/
+-- refresh: local kernel check passed against upstream main 03b4279c0f (2026-11-30), axioms propext/Classical.choice/Quot.sound
