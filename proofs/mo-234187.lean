@@ -1,0 +1,8 @@
+import OMAStatements.S_mo_234187
+import Mathlib
+
+open OMA.S_mo_234187
+
+theorem OMA.solution : type_of% @OMA.S_mo_234187.main := by
+  refine ⟨fun a b c d h => ?_, by norm_num⟩
+  nlinarith [sq_nonneg (a - d), sq_nonneg (b + c)]
