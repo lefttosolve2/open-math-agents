@@ -1,0 +1,489 @@
+import OMAStatements.S_oeis_a397594
+import Mathlib
+
+/-!
+The parity argument adapts the even-parameter proof for A397592 by
+@Squee451 in open-math-agents PR #52479. Here the integer coefficient
+series is given, so the proof starts by clearing the rescaling factors.
+The forcing term for row n vanishes modulo 2. The even and odd row
+equations then identify the reduced series as `(1 + X^2) * T`, where
+`T = 1 + X * T^2`. The support of this last series gives the conclusion.
+-/
+
+open OMA.S_oeis_a397594
+
+namespace OMA.A397594Proof
+
+open PowerSeries
+open scoped Classical
+
+instance series_char_two : CharP (PowerSeries (ZMod 2)) 2 := by
+  apply CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero
+  rw [← (one_add_one_eq_two : (1 : PowerSeries (ZMod 2)) + 1 = 2)]
+  ext n
+  simp only [map_add, map_zero]
+  exact CharTwo.add_self_eq_zero _
+
+@[simp] lemma cast_apply {R : Type*} [Ring R] (z : ℤ) : Int.castRingHom R z = (z : R) := rfl
+
+abbrev Defines (A : PowerSeries ℚ) : Prop :=
+  ∀ n : ℕ, 1 ≤ n →
+    ∑ k ∈ Finset.range n, coeff k ((rescale (1 / (n : ℚ)) A) ^ n) = 4 ^ (n - 1)
+
+lemma constant_one (A : PowerSeries ℚ) (h : Defines A) : constantCoeff A = 1 := by
+  simpa using h 1 (by omega)
+
+lemma cleared (A : PowerSeries ℚ) (h : Defines A) (m : ℕ) :
+    ∑ k ∈ Finset.range (m + 1), coeff k (A ^ (m + 1)) * (m + 1 : ℚ) ^ (m - k) =
+      (4 * (m + 1 : ℚ)) ^ m := by
+  have hn : (m + 1 : ℚ) ≠ 0 := by positivity
+  have hh := congrArg (fun q : ℚ => q * (m + 1 : ℚ) ^ m) (h (m + 1) (by omega))
+  simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, ← map_pow,
+    coeff_rescale, Finset.sum_mul] at hh
+  rw [mul_pow]
+  refine (Finset.sum_congr rfl fun k hk => ?_).trans hh
+  have hk' : k ≤ m := by simpa using Finset.mem_range.mp hk
+  have hp : (m + 1 : ℚ) ^ m = (m + 1 : ℚ) ^ k * (m + 1 : ℚ) ^ (m - k) := by
+    rw [← pow_add, Nat.add_sub_of_le hk']
+  rw [hp]
+  have hi : (1 / (m + 1 : ℚ)) ^ k * (m + 1 : ℚ) ^ k = 1 := by
+    rw [← mul_pow, one_div, inv_mul_cancel₀ hn, one_pow]
+  calc
+    _ = coeff k (A ^ (m + 1)) * (m + 1 : ℚ) ^ (m - k) *
+        ((1 / (m + 1 : ℚ)) ^ k * (m + 1 : ℚ) ^ k) := by rw [hi, mul_one]
+    _ = _ := by ring
+
+lemma coeff_mul_range {R : Type*} [Semiring R] (f g : PowerSeries R) (m : ℕ) :
+    coeff m (f * g) = ∑ i ∈ Finset.range (m + 1), coeff i f * coeff (m - i) g := by
+  rw [coeff_mul]
+  exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i f * coeff j g) m
+
+lemma coeff_mul_leading {R : Type*} [Semiring R] (f g : PowerSeries R) (m : ℕ)
+    (h : ∀ i < m, coeff i f = 0) : coeff m (f * g) = coeff m f * constantCoeff g := by
+  rw [coeff_mul_range, Finset.sum_eq_single m]
+  · simp
+  · intro i hi him
+    rw [h i (by have := Finset.mem_range.mp hi; omega), zero_mul]
+  · simp
+
+lemma triangular {R : Type*} [Semiring R] (C V : PowerSeries R)
+    (hV : constantCoeff V = 1) (h : ∀ r, coeff r (C * V ^ r) = 0) : C = 0 := by
+  ext r
+  simp only [map_zero]
+  induction r using Nat.strong_induction_on with
+  | h r ih =>
+    have hh := h r
+    rw [coeff_mul_leading C (V ^ r) r ih, map_pow, hV, one_pow, mul_one] at hh
+    exact hh
+
+lemma derivative_coeff_pow {R : Type*} [CommSemiring R] (f : PowerSeries R) (m n : ℕ) :
+    coeff (m + 1) (f ^ n) * (m + 1 : R) =
+      (n : R) * coeff m (f ^ (n - 1) * derivative R f) := by
+  rw [← coeff_derivative, derivative_pow]
+  rw [show (n : PowerSeries R) = C (n : R) by simp, mul_assoc, coeff_C_mul]
+
+lemma integer_cleared (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H)) (m : ℕ) :
+    ∑ k ∈ Finset.range (m + 1), coeff k (H ^ (m + 1)) * (m + 1 : ℤ) ^ (m - k) =
+      (4 * (m + 1 : ℤ)) ^ m := by
+  have hh := cleared _ h m
+  simp only [← map_pow, coeff_map, cast_apply] at hh
+  exact_mod_cast hh
+
+lemma coeff_X_succ {R : Type*} [Semiring R] (f : PowerSeries R) (n : ℕ) :
+    coeff (n + 1) (X * f) = coeff n f := by
+  simpa only [pow_one] using coeff_X_pow_mul f 1 n
+
+lemma square_expand (f : PowerSeries (ZMod 2)) : f ^ 2 = expand 2 (by decide) f := by
+  have hh := MvPowerSeries.map_frobenius_expand (R := ZMod 2) 2 (by decide) (f := f)
+  have hf : frobenius (ZMod 2) 2 = RingHom.id _ := by
+    ext x
+    exact ZMod.pow_card x
+  rw [hf, MvPowerSeries.map_id] at hh
+  exact hh.symm
+
+lemma square_even (f : PowerSeries (ZMod 2)) (r : ℕ) :
+    coeff (2 * r) (f ^ 2) = coeff r f := by
+  rw [square_expand, coeff_expand_mul]
+
+lemma square_odd (f : PowerSeries (ZMod 2)) (r : ℕ) :
+    coeff (2 * r + 1) (f ^ 2) = 0 := by
+  rw [square_expand, coeff_expand_of_not_dvd]
+  omega
+
+lemma even_X_square (f : PowerSeries (ZMod 2)) (r : ℕ) :
+    coeff (2 * r) (X * f ^ 2) = 0 := by
+  cases r with
+  | zero => simp
+  | succ r =>
+    rw [show 2 * (r + 1) = (2 * r + 1) + 1 by omega, coeff_X_succ, square_odd]
+
+lemma split_even (E O W : PowerSeries (ZMod 2)) (r : ℕ) :
+    coeff (2 * r) ((E ^ 2 + X * O ^ 2) * W ^ 2) = coeff r (E * W) := by
+  rw [add_mul, mul_assoc, ← mul_pow, ← mul_pow, map_add, square_even, even_X_square, add_zero]
+
+lemma split_odd (E O W : PowerSeries (ZMod 2)) (r : ℕ) :
+    coeff (2 * r + 1) ((E ^ 2 + X * O ^ 2) * W ^ 2) = coeff r (O * W) := by
+  rw [add_mul, mul_assoc, ← mul_pow, ← mul_pow, map_add, square_odd, coeff_X_succ,
+    square_even, zero_add]
+
+lemma splitting (B : PowerSeries (ZMod 2)) :
+    ∃ E O : PowerSeries (ZMod 2),
+      B = E ^ 2 + X * O ^ 2 ∧ derivative (ZMod 2) B = O ^ 2 ∧
+      constantCoeff E = constantCoeff B := by
+  let E : PowerSeries (ZMod 2) := PowerSeries.mk (fun n => coeff (2 * n) B)
+  let O : PowerSeries (ZMod 2) := PowerSeries.mk (fun n => coeff (2 * n + 1) B)
+  refine ⟨E, O, ?_, ?_, ?_⟩
+  · ext n
+    rcases Nat.mod_two_eq_zero_or_one n with hn | hn
+    · have he : n = 2 * (n / 2) := by omega
+      rw [he, map_add, square_even, even_X_square, add_zero]
+      simp [E]
+    · have he : n = 2 * (n / 2) + 1 := by omega
+      rw [he, map_add, square_odd, coeff_X_succ, square_even, zero_add]
+      simp [O]
+  · ext n
+    rcases Nat.mod_two_eq_zero_or_one n with hn | hn
+    · have he : n = 2 * (n / 2) := by omega
+      rw [he, coeff_derivative, square_even]
+      simp [O, CharTwo.two_eq_zero]
+    · have he : n = 2 * (n / 2) + 1 := by omega
+      rw [he, coeff_derivative, square_odd]
+      simp [CharTwo.two_eq_zero, CharTwo.add_self_eq_zero]
+  · simp [E, ← coeff_zero_eq_constantCoeff]
+
+lemma integer_divided (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H)) (m : ℕ) (hm : 0 < m) :
+    coeff (m - 1) (H ^ m * derivative ℤ H) +
+      (m : ℤ) * ∑ k ∈ Finset.range m,
+        coeff k (H ^ (m + 1)) * (m + 1 : ℤ) ^ (m - 1 - k) =
+      (m : ℤ) * 4 ^ m * (m + 1 : ℤ) ^ (m - 1) := by
+  have hc := integer_cleared H h m
+  rw [Finset.sum_range_succ] at hc
+  simp only [Nat.sub_self, pow_zero, mul_one] at hc
+  have hs : ∑ k ∈ Finset.range m, coeff k (H ^ (m + 1)) * (m + 1 : ℤ) ^ (m - k) =
+      (m + 1 : ℤ) * ∑ k ∈ Finset.range m,
+        coeff k (H ^ (m + 1)) * (m + 1 : ℤ) ^ (m - 1 - k) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hk' : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
+    rw [hk', pow_succ]
+    ring
+  rw [hs] at hc
+  have hcast : ((m - 1 : ℕ) : ℤ) + 1 = (m : ℤ) := by omega
+  have hd : coeff m (H ^ (m + 1)) * (m : ℤ) =
+      (m + 1 : ℤ) * coeff (m - 1) (H ^ m * derivative ℤ H) := by
+    simpa [Nat.sub_add_cancel hm, hcast] using derivative_coeff_pow H (m - 1) (m + 1)
+  have hp : (m + 1 : ℤ) ^ m = (m + 1 : ℤ) * (m + 1 : ℤ) ^ (m - 1) := by
+    rw [← pow_succ', Nat.sub_add_cancel hm]
+  apply mul_left_cancel₀ (show (m + 1 : ℤ) ≠ 0 by omega)
+  calc
+    _ = (m : ℤ) * ((m + 1 : ℤ) * ∑ k ∈ Finset.range m,
+        coeff k (H ^ (m + 1)) * (m + 1 : ℤ) ^ (m - 1 - k) +
+        coeff m (H ^ (m + 1))) := by nlinarith [hd]
+    _ = (m : ℤ) * (4 * (m + 1 : ℤ)) ^ m := by rw [hc]
+    _ = _ := by rw [mul_pow, hp]; ring
+
+lemma derivative_map {R S : Type*} [CommSemiring R] [CommSemiring S]
+    (f : R →+* S) (H : PowerSeries R) :
+    derivative S (PowerSeries.map f H) = PowerSeries.map f (derivative R H) := by
+  ext n
+  simp [coeff_derivative]
+
+lemma sum_zero_pow {R : Type*} [Semiring R] (f : ℕ → R) (m : ℕ) :
+    ∑ k ∈ Finset.range (m + 1), f k * (0 : R) ^ (m - k) = f m := by
+  rw [Finset.sum_eq_single m]
+  · simp
+  · intro k hk hkm
+    have hp : m - k ≠ 0 := by have := Finset.mem_range.mp hk; omega
+    simp [hp]
+  · simp
+
+lemma odd_equations (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H))
+    (B : PowerSeries (ZMod 2)) (hB : B = PowerSeries.map (Int.castRingHom (ZMod 2)) H)
+    (r : ℕ) : coeff (2 * r) ((derivative (ZMod 2) B + B) * B ^ (2 * r + 1)) = 0 := by
+  have hh := integer_divided H h (2 * r + 1) (by omega)
+  have hc := congrArg (fun z : ℤ => (z : ZMod 2)) hh
+  have h4 : (4 : ZMod 2) = 0 := by decide
+  push_cast at hc
+  have hc' : ((coeff (2 * r) (H ^ (2 * r + 1) * derivative ℤ H) : ℤ) : ZMod 2) +
+      ((coeff (2 * r) (H ^ (2 * r + 1 + 1)) : ℤ) : ZMod 2) = 0 := by
+    simpa [sum_zero_pow, h4, CharTwo.two_eq_zero, CharTwo.add_self_eq_zero,
+      zero_pow (by omega : 2 * r + 1 ≠ 0)] using hc
+  simp only [hB, derivative_map, ← map_pow, ← map_add, ← map_mul, coeff_map,
+    cast_apply]
+  simpa [add_mul, mul_add, mul_comm, pow_succ, map_add] using hc'
+
+lemma diagonal (H : PowerSeries ℤ) (r : ℕ) :
+    coeff (r + 1) (H ^ (r + 1)) = coeff r (H ^ r * derivative ℤ H) := by
+  have hh := derivative_coeff_pow H r (r + 1)
+  simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hh
+  have hn : (r + 1 : ℤ) ≠ 0 := by omega
+  apply mul_left_cancel₀ hn
+  simpa [mul_comm] using hh
+
+lemma diagonal_mod (H : PowerSeries ℤ) (r : ℕ) :
+    let B := PowerSeries.map (Int.castRingHom (ZMod 2)) H
+    coeff (r + 1) (B ^ (r + 1)) = coeff r (B ^ r * derivative (ZMod 2) B) := by
+  dsimp
+  rw [derivative_map, ← map_pow, ← map_pow, ← map_mul]
+  simpa only [coeff_map, cast_apply] using
+    congrArg (fun z : ℤ => (z : ZMod 2)) (diagonal H r)
+
+lemma geometric (F : PowerSeries (ZMod 2)) (hF : ∀ n, coeff n F = 1) :
+    (1 + X) * F = 1 := by
+  ext n
+  rw [add_mul, one_mul, map_add]
+  cases n with
+  | zero => simp [hF]
+  | succ n => rw [coeff_X_succ, hF, hF, CharTwo.add_self_eq_zero]; simp
+
+lemma even_equations (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H))
+    (B F : PowerSeries (ZMod 2)) (hB : B = PowerSeries.map (Int.castRingHom (ZMod 2)) H)
+    (hF : ∀ n, coeff n F = 1) (r : ℕ) (hr : 0 < r) :
+    coeff (2 * r) (B ^ (2 * r + 1) * F) = 0 := by
+  have hh := integer_cleared H h (2 * r)
+  have hc := congrArg (fun z : ℤ => (z : ZMod 2)) hh
+  have h4 : (4 : ZMod 2) = 0 := by decide
+  push_cast at hc
+  simpa [hB, coeff_mul_range, hF, ← map_pow, coeff_map,
+    h4, CharTwo.two_eq_zero, zero_pow (by omega : 2 * r ≠ 0)] using hc
+
+lemma odd_power (B : PowerSeries (ZMod 2)) (r : ℕ) :
+    B ^ (2 * r + 1) = B * (B ^ r) ^ 2 := by
+  rw [Nat.mul_comm 2 r, pow_succ, pow_mul]
+  ring
+
+lemma mod_constant (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H)) :
+    constantCoeff (PowerSeries.map (Int.castRingHom (ZMod 2)) H) = 1 := by
+  have hc := constant_one _ h
+  have hi : constantCoeff H = 1 := by
+    have hh : ((constantCoeff H : ℤ) : ℚ) = 1 := hc
+    exact_mod_cast hh
+  change ((constantCoeff H : ℤ) : ZMod 2) = 1
+  rw [hi, Int.cast_one]
+
+lemma characterization (H : PowerSeries ℤ)
+    (h : Defines (PowerSeries.map (Int.castRingHom ℚ) H)) :
+    ∃ T : PowerSeries (ZMod 2), T = 1 + X * T ^ 2 ∧
+      PowerSeries.map (Int.castRingHom (ZMod 2)) H = (1 + X ^ 2) * T := by
+  let B := PowerSeries.map (Int.castRingHom (ZMod 2)) H
+  have hBc : constantCoeff B = 1 := mod_constant H h
+  obtain ⟨E, O, hBE, hder, hEc⟩ := splitting B
+  rw [hBc] at hEc
+  let C := E ^ 2 + E * O + X * O ^ 2
+  have hid : (derivative (ZMod 2) B + B) * B = C ^ 2 + X * (O ^ 2) ^ 2 := by
+    dsimp [C]
+    rw [hder, hBE]
+    simp only [CharTwo.add_sq, mul_pow]
+    ring_nf
+    simp [CharTwo.two_eq_zero]
+  have hC : C = 0 := by
+    apply triangular C B hBc
+    intro r
+    have ho := odd_equations H h B rfl r
+    rw [odd_power, ← mul_assoc, hid, split_even] at ho
+    exact ho
+  have hEO : B = E * O := by
+    have hh : B + E * O = 0 := by
+      rw [hBE]
+      calc
+        _ = C := by dsimp [C]; ring
+        _ = 0 := hC
+    simpa [CharTwo.neg_eq] using eq_neg_of_add_eq_zero_left hh
+  let F : PowerSeries (ZMod 2) := PowerSeries.mk (fun _ => 1)
+  have hF : ∀ n, coeff n F = 1 := fun n => coeff_mk n _
+  have hFg := geometric F hF
+  have hFs : F = (1 + X) * F ^ 2 := by
+    calc
+      F = ((1 + X) * F) * F := by rw [hFg, one_mul]
+      _ = _ := by ring
+  let D := (E + X * O) * F
+  have hBF : B * F = D ^ 2 + X * ((E + O) * F) ^ 2 := by
+    calc
+      B * F = B * ((1 + X) * F ^ 2) := by rw [← hFs]
+      _ = _ := by dsimp [D]; rw [hBE]; simp only [CharTwo.add_sq, mul_pow]; ring
+  have hDc : constantCoeff D = 1 := by simp [D, hEc, F]
+  have hD (r : ℕ) (hr : 0 < r) : coeff r (D * B ^ r) = 0 := by
+    have he := even_equations H h B F rfl hF r hr
+    have hp : B ^ (2 * r + 1) * F = (B * F) * (B ^ r) ^ 2 := by
+      rw [odd_power]; ring
+    rw [hp, hBF, split_even] at he
+    exact he
+  have hBi : B * B⁻¹ = 1 := PowerSeries.mul_inv_cancel B (by rw [hBc]; exact one_ne_zero)
+  let J := 1 - X * derivative (ZMod 2) B * B⁻¹
+  have hJc : constantCoeff J = 1 := by simp [J]
+  have hJB : J * B = B - X * derivative (ZMod 2) B := by
+    calc
+      _ = B - X * derivative (ZMod 2) B * (B * B⁻¹) := by dsimp [J]; ring
+      _ = _ := by rw [hBi, mul_one]
+  have hJ (r : ℕ) (hr : 0 < r) : coeff r (J * B ^ r) = 0 := by
+    obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hr)
+    have hp : J * B ^ (s + 1) = B ^ (s + 1) - X * (B ^ s * derivative (ZMod 2) B) := by
+      calc
+        _ = (J * B) * B ^ s := by rw [pow_succ]; ring
+        _ = _ := by rw [hJB, pow_succ]; ring
+    rw [hp, map_sub, coeff_X_succ, diagonal_mod H s, sub_self]
+  have hDJ : D = J := by
+    apply sub_eq_zero.mp
+    apply triangular (D - J) B hBc
+    intro r
+    by_cases hr : r = 0
+    · subst r
+      simp [hDc, hJc]
+    · rw [sub_mul, map_sub, hD r (Nat.pos_of_ne_zero hr),
+        hJ r (Nat.pos_of_ne_zero hr), sub_self]
+  have hDB : D * B = E ^ 2 := by
+    rw [hDJ, hJB, hder, hBE, CharTwo.sub_eq_add]
+    simp [add_assoc, CharTwo.add_self_eq_zero]
+  have hDO : D * (1 + X) = E + X * O := by
+    calc
+      _ = (E + X * O) * ((1 + X) * F) := by dsimp [D]; ring
+      _ = _ := by rw [hFg, mul_one]
+  have hEOO : (E + X * O) * O = E ^ 2 := by
+    have hh : E ^ 2 + ((E + X * O) * O) = 0 := by
+      calc
+        _ = C := by dsimp [C]; ring
+        _ = 0 := hC
+    simpa [CharTwo.neg_eq] using (eq_neg_of_add_eq_zero_right hh)
+  have hEe : E = 1 + X := by
+    have hEn : E ≠ 0 := by intro he; simp [he] at hEc
+    apply mul_left_cancel₀ (pow_ne_zero 2 hEn)
+    calc
+      E ^ 2 * E = (E + X * O) * (E * O) := by rw [← hEOO]; ring
+      _ = (D * (1 + X)) * B := by rw [hDO, hEO]
+      _ = (D * B) * (1 + X) := by ring
+      _ = _ := by rw [hDB]
+  have hEi : E * E⁻¹ = 1 := PowerSeries.mul_inv_cancel E (by rw [hEc]; exact one_ne_zero)
+  let T := O * E⁻¹
+  have hOT : O = E * T := by
+    calc
+      O = O * (E * E⁻¹) := by rw [hEi, mul_one]
+      _ = _ := by dsimp [T]; ring
+  have hTe : T = 1 + X * T ^ 2 := by
+    have hEn : E ≠ 0 := by intro he; simp [he] at hEc
+    have ht : E ^ 2 * (T + (1 + X * T ^ 2)) = 0 := by
+      calc
+        _ = C := by dsimp [C]; rw [hOT]; ring
+        _ = 0 := hC
+    have ht' := (mul_eq_zero.mp ht).resolve_left (pow_ne_zero 2 hEn)
+    simpa [CharTwo.neg_eq] using eq_neg_of_add_eq_zero_left ht'
+  refine ⟨T, hTe, ?_⟩
+  change B = _
+  rw [hEO, hOT, hEe]
+  calc
+    _ = (1 + X) ^ 2 * T := by ring
+    _ = _ := by rw [CharTwo.add_sq, one_pow]
+
+lemma coeff_T (T : PowerSeries (ZMod 2)) (hT : T = 1 + X * T ^ 2) (n : ℕ) :
+    coeff n T = if ∃ k : ℕ, n + 1 = 2 ^ k then 1 else 0 := by
+  classical
+  have hs (m : ℕ) : coeff (m + 1) T = coeff m (T ^ 2) := by
+    conv_lhs => rw [hT]
+    rw [map_add, coeff_X_succ]
+    simp
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    cases n with
+    | zero =>
+      have hc := congrArg constantCoeff hT
+      simp only [map_add, map_one, map_mul, constantCoeff_X, zero_mul, add_zero] at hc
+      have he : ∃ k : ℕ, 0 + 1 = 2 ^ k := ⟨0, rfl⟩
+      simpa [he] using hc
+    | succ n =>
+      rw [hs]
+      rcases Nat.mod_two_eq_zero_or_one n with hn | hn
+      · let r := n / 2
+        have he : n = 2 * r := by dsimp [r]; omega
+        rw [he, square_even, ih r (by omega)]
+        have hp : (∃ k : ℕ, 2 * r + 1 + 1 = 2 ^ k) ↔ ∃ k : ℕ, r + 1 = 2 ^ k := by
+          constructor
+          · rintro ⟨k, hk⟩
+            cases k with
+            | zero => norm_num at hk
+            | succ k =>
+              refine ⟨k, ?_⟩
+              rw [pow_succ] at hk
+              omega
+          · rintro ⟨k, hk⟩
+            refine ⟨k + 1, ?_⟩
+            rw [pow_succ]
+            omega
+        simp only [hp]
+      · let r := n / 2
+        have he : n = 2 * r + 1 := by dsimp [r]; omega
+        rw [he, square_odd]
+        have hp : ¬ ∃ k : ℕ, (2 * r + 1) + 1 + 1 = 2 ^ k := by
+          rintro ⟨k, hk⟩
+          cases k with
+          | zero => norm_num at hk
+          | succ k => rw [pow_succ] at hk; omega
+        simp only [hp, if_false]
+
+lemma exponent_large {n k : ℕ} (hn : 3 < n)
+    (h : n + 1 = 2 ^ k ∨ n - 1 = 2 ^ k) : 1 < k := by
+  by_contra hk
+  have hk' : k = 0 ∨ k = 1 := by omega
+  rcases hk' with rfl | rfl <;> norm_num at h <;> omega
+
+lemma four_dvd_power (k : ℕ) (hk : 1 < k) : 4 ∣ 2 ^ k := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ k by omega)
+  rw [pow_add]
+  exact ⟨2 ^ j, rfl⟩
+
+lemma support_disjoint (n : ℕ) (hn : 3 < n) :
+    ¬ ((∃ k : ℕ, n + 1 = 2 ^ k) ∧ ∃ k : ℕ, n - 1 = 2 ^ k) := by
+  rintro ⟨⟨k, hk⟩, ⟨j, hj⟩⟩
+  have hk4 := four_dvd_power k (exponent_large hn (Or.inl hk))
+  have hj4 := four_dvd_power j (exponent_large hn (Or.inr hj))
+  rw [← hk] at hk4
+  rw [← hj] at hj4
+  omega
+
+lemma support_pattern (n : ℕ) (hn : 3 < n) :
+    ((∃ k : ℕ, n + 1 = 2 ^ k) ∨ ∃ k : ℕ, n - 1 = 2 ^ k) ↔
+      ∃ k : ℕ, 1 < k ∧ (n = 2 ^ k - 1 ∨ n = 2 ^ k + 1) := by
+  constructor
+  · rintro (⟨k, hk⟩ | ⟨k, hk⟩)
+    · exact ⟨k, exponent_large hn (Or.inl hk), Or.inl (by omega)⟩
+    · exact ⟨k, exponent_large hn (Or.inr hk), Or.inr (by omega)⟩
+  · rintro ⟨k, hk, he | he⟩
+    · exact Or.inl ⟨k, by have := Nat.two_pow_pos k; omega⟩
+    · exact Or.inr ⟨k, by omega⟩
+
+lemma support_coeff (T : PowerSeries (ZMod 2)) (hT : T = 1 + X * T ^ 2)
+    (n : ℕ) (hn : 3 < n) :
+    coeff n ((1 + X ^ 2) * T) = 1 ↔
+      ∃ k : ℕ, 1 < k ∧ (n = 2 ^ k - 1 ∨ n = 2 ^ k + 1) := by
+  classical
+  rw [add_mul, one_mul, map_add, coeff_X_pow_mul', if_pos (by omega : 2 ≤ n),
+    coeff_T T hT n, coeff_T T hT (n - 2)]
+  rw [show n - 2 + 1 = n - 1 by omega]
+  rw [← support_pattern n hn]
+  have hd := support_disjoint n hn
+  by_cases hp : ∃ k : ℕ, n + 1 = 2 ^ k <;>
+    by_cases hq : ∃ k : ℕ, n - 1 = 2 ^ k <;> simp_all
+
+end OMA.A397594Proof
+
+open OMA.A397594Proof PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a397594.main := by
+  intro a h n hn
+  let H : PowerSeries ℤ := PowerSeries.mk a
+  have hH : Defines (PowerSeries.map (Int.castRingHom ℚ) H) := by
+    intro m hm
+    have e : rescale (1 / (m : ℚ)) (PowerSeries.map (Int.castRingHom ℚ) H) = scaledSeries a m := by
+      ext j
+      simp only [coeff_rescale,coeff_map,cast_apply,H,coeff_mk,scaledSeries,
+        div_eq_mul_inv]
+      ring
+    rw [e]
+    exact h m (by omega)
+  obtain ⟨T,hT,hB⟩ := characterization H hH
+  have eq := support_coeff T hT n hn
+  simp only [←hB,coeff_map,cast_apply,H,coeff_mk,ZMod.intCast_eq_one_iff_odd] at eq
+  exact eq
