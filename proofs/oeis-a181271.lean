@@ -86,13 +86,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a181271.main := by
     have hz : numerator (k + 10) = 0 := by
       unfold numerator
       split_ifs <;> first | omega | rfl
-    simp only [lag, show 0 ≤ k + 10 by omega, show 1 ≤ k + 10 by omega, show 2 ≤ k + 10 by omega,
-      show 3 ≤ k + 10 by omega, show 4 ≤ k + 10 by omega, show 5 ≤ k + 10 by omega,
-      show 6 ≤ k + 10 by omega, show 7 ≤ k + 10 by omega, if_true, Nat.sub_zero,
-      show k + 10 - 1 = k + 9 by omega, show k + 10 - 2 = k + 8 by omega,
-      show k + 10 - 3 = k + 7 by omega, show k + 10 - 4 = k + 6 by omega,
-      show k + 10 - 5 = k + 5 by omega, show k + 10 - 6 = k + 4 by omega,
-      show k + 10 - 7 = k + 3 by omega]
+    simp only [lag, if_true, Nat.sub_zero, Nat.reduceLeDiff, Nat.reduceSubDiff]
     rw [hz]
     simp only [OMA.S_oeis_a181271.sequence]
     linarith
