@@ -23,11 +23,6 @@ lemma mem_rng (r : ℕ) (x : ℤ) (h1 : -(r : ℤ) - 1 ≤ x) (h2 : x ≤ r + 1)
   · have h : (((x + (r + 1)).toNat : ℕ) : ℤ) = x + (r + 1) := Int.toNat_of_nonneg (by omega)
     omega
 
-lemma inBox_mono (r t : ℤ) (h : r ≤ t) (L : List (ℤ × ℤ)) (hL : inBox r L) : inBox t L := by
-  intro p hp
-  have := hL p hp
-  omega
-
 lemma st_far (b : Bool) (r : ℤ) (L : List (ℤ × ℤ)) (hL : inBox r L) (u v : ℤ)
     (h : ¬(-r ≤ u ∧ u ≤ r ∧ -r ≤ v ∧ v ≤ r)) : st b L u v = b := by
   unfold st
@@ -127,24 +122,6 @@ lemma count_fin (t : ℕ) (L : List (ℤ × ℤ)) (hnd : L.Nodup) (hbox : inBox 
     push_cast
     ring
 
-lemma count_st (t : ℕ) (b : Bool) (L : List (ℤ × ℤ)) (hnd : L.Nodup) (hbox : inBox t L) :
-    (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-      ((st b L ((i : ℤ) - t) ((j : ℤ) - t)).toNat : ℤ)) =
-      if b then (2 * (t : ℤ) + 1) ^ 2 - (L.length : ℤ) else (L.length : ℤ) := by
-  have hc := count_fin t L hnd hbox
-  have key : ∀ i j : ℕ, ((st b L ((i : ℤ) - t) ((j : ℤ) - t)).toNat : ℤ) =
-      if b then 1 - (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then (1 : ℤ) else 0)
-      else (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then (1 : ℤ) else 0) := by
-    intro i j
-    unfold st
-    by_cases h : (((i : ℤ) - t, (j : ℤ) - t) ∈ L) <;> cases b <;> simp [h]
-  simp only [key]
-  cases b
-  · simpa using hc
-  · simp only [if_true, Finset.sum_sub_distrib, hc]
-    simp
-    ring
-
 open OMA.S_oeis_a283356 in
 lemma state_zero (code : ℕ) : state code 0 = st false [(0, 0)] := by
   funext x y
@@ -152,7 +129,6 @@ lemma state_zero (code : ℕ) : state code 0 = st false [(0, 0)] := by
 
 open OMA.S_oeis_a283356 in
 lemma state_succ (code t : ℕ) : state code (t + 1) = stp code (state code t) := rfl
-
 
 open OMA.S_oeis_a283356 in
 lemma s0 : state 621 0 = st false [(0, 0)] := state_zero 621
