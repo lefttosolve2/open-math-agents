@@ -27,8 +27,7 @@ lemma sd {m : ℕ} (g : Fin m → ℕ) (hg : StrictMono g) :
   intro i j hij hj
   induction j generalizing i with
   | zero =>
-    have : i = 0 := by omega
-    subst this
+    obtain rfl : i = 0 := by omega
     simp
   | succ j ih =>
     by_cases hij' : i = j + 1
@@ -48,9 +47,8 @@ lemma OMA.hp {m : ℕ} (g : Fin (m + m) → ℕ) (hg : StrictMono g) (ce : ℝ) 
     have h := sd g hg i.val (m + i.val) (by omega)
       (Nat.add_lt_add_left i.isLt m)
     rw [show m + i.val - i.val = m by omega] at h
-    have ga : g (Fin.castAdd m i) + m ≤ g (Fin.natAdd m i) := h
     have gr : (g (Fin.castAdd m i) : ℝ) + m ≤ (g (Fin.natAdd m i) : ℝ) := by
-      exact_mod_cast ga
+      exact_mod_cast (h : g (Fin.castAdd m i) + m ≤ g (Fin.natAdd m i))
     have df : (m : ℝ) ≤ (g (Fin.natAdd m i) : ℝ) - (g (Fin.castAdd m i) : ℝ) := by
       linarith
     have gs := (sq_le_sq₀ (Nat.cast_nonneg m) ((Nat.cast_nonneg m).trans df)).2 df
@@ -73,21 +71,12 @@ lemma OMA.sb (N : ℕ) (A : Finset ℕ) (hA : Erdos1.IsSumDistinctSet A N) :
   by_cases hn : n = 0
   · simp [hn]
   let m : ℕ := 2 ^ (n - 1)
-  have h2 : 2 * m = 2 ^ n := by
-    change 2 * 2 ^ (n - 1) = 2 ^ n
-    rw [← pow_succ']
-    congr 1
-    omega
+  have h2 : 2 * m = 2 ^ n := by rw [show n = n - 1 + 1 by omega, pow_succ']
   have hr : (2 : ℝ) ^ n = 2 * (m : ℝ) := by exact_mod_cast h2.symm
   let T : Finset ℕ := A.powerset.image (fun S => S.sum id)
-  have hi : Set.InjOn (fun S : Finset ℕ => S.sum id) (A.powerset : Set (Finset ℕ)) := by
-    intro S hS T' hT' hST
-    have := @hj ⟨S, mem_coe.mp hS⟩ ⟨T', mem_coe.mp hT'⟩ hST
-    exact congrArg Subtype.val this
-  have hT : T.card = m + m := by
-    calc
-      T.card = 2 ^ n := by rw [card_image_of_injOn hi, card_powerset]
-      _ = m + m := h2.symm.trans (two_mul m)
+  have hi : Set.InjOn (fun S : Finset ℕ => S.sum id) (A.powerset : Set (Finset ℕ)) :=
+    fun S hS T' hT' hST => congrArg Subtype.val (@hj ⟨S, mem_coe.mp hS⟩ ⟨T', mem_coe.mp hT'⟩ hST)
+  have hT : T.card = m + m := by rw [card_image_of_injOn hi, card_powerset, ← h2, two_mul]
   let e := T.orderIsoOfFin hT
   let g : Fin (m + m) → ℕ := fun i => (e i : ℕ)
   have hg : StrictMono g := fun i j hij => e.strictMono hij
@@ -115,22 +104,13 @@ lemma OMA.sb (N : ℕ) (A : Finset ℕ) (hA : Erdos1.IsSumDistinctSet A N) :
   have hp : 0 < m := by dsimp [m]; positivity
   have hP : (0 : ℝ) < 2 * (m : ℝ) := mul_pos (by norm_num) (by exact_mod_cast hp)
   rw [hr] at hm
-  have hc : (2 * (m : ℝ)) * (m : ℝ) ^ 2 ≤
-      (2 * (m : ℝ)) * (∑ a ∈ A, (a : ℝ) ^ 2) := by
-    calc
-      _ = 2 * (m : ℝ) ^ 3 := by ring
-      _ ≤ _ := hm
-  have hq := (le_of_mul_le_mul_left hc hP).trans hu
+  have hq : (m : ℝ) ^ 2 ≤ n * N ^ 2 := by nlinarith [mul_le_mul_of_nonneg_left hu hP.le, hP]
   have hR : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
   rw [div_le_iff₀ (Real.sqrt_pos.2 hR), hr,
     show (1 / 2 : ℝ) * (2 * (m : ℝ)) = m by ring]
-  have hz : 0 ≤ (N : ℝ) * Real.sqrt (n : ℝ) := by positivity
-  apply (sq_le_sq₀ (Nat.cast_nonneg m) hz).mp
-  calc
-    (m : ℝ) ^ 2 ≤ (n : ℝ) * (N : ℝ) ^ 2 := hq
-    _ = ((N : ℝ) * Real.sqrt (n : ℝ)) ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hR.le]
-      ring
+  refine (sq_le_sq₀ (Nat.cast_nonneg m) (by positivity)).1 (hq.trans_eq ?_)
+  rw [mul_pow, Real.sq_sqrt hR.le]
+  ring
 
 theorem OMA.solution : type_of% @Erdos1.erdos_1.variants.lb := by
   refine ⟨fun _ => (0 : ℝ), by simp, ?_⟩
