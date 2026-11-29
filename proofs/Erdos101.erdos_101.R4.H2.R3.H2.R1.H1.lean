@@ -2,18 +2,21 @@ import OMAReductions.R_Erdos101_erdos_101_R4_H2_R3_H2_R1
 import Mathlib
 
 /-!
-# Three cuts for ordered quadruples
+# A quartic lower bound for three cuts in ordered quadruples
 
-Rank the vertices by label, keeping ties together. Each adjacent pair occurs in at
-most one tuple, so few tuples repeat a rank block. Pigeonhole the remaining
-ordered block patterns and cut strictly between their ranges.
+Following the partition approach proposed in reduction #65507, group vertices
+by their label ranks. For any right endpoint, its block has few
+vertices with smaller labels, even when its own label is repeated many times.
+Charge the three kinds of repeated-block transitions to the adjacent pair
+projections. A surviving quadruple is determined for cut selection by its first
+three blocks. Its fourth endpoint can be anywhere after the third block.
 -/
 
 open Finset
 open scoped Classical
 
-/-- For each label, at most one rank block contains it. Within a block there are at most
-  |V|/k vertices strictly below any of its labels, even when one label occurs many times. -/
+namespace OMA.ThreeCuts
+
 private lemma quantile_blocks {α : Type} (X : Finset α) (f : α → ℝ) {k : ℕ} (hk : 0 < k) :
     ∃ g : α → ℕ, (∀ p ∈ X, g p < k) ∧ (∀ p q, f p ≤ f q → g p ≤ g q) ∧
       ∀ p ∈ X, (X.filter fun q => f q < f p ∧ g q = g p).card ≤ X.card / k := by
@@ -83,17 +86,50 @@ private lemma gap_between {α : Type} (u : α → ℝ) (s t : Finset α)
   obtain ⟨x, hpx, hxq⟩ := exists_between (hgap p hp q hq)
   exact ⟨x, fun p' hp' => (hmax p' hp').trans_lt hpx, fun q' hq' => hxq.trans_le (hmin q' hq')⟩
 
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R3_H2_R1.H1 := by
+private lemma increasing_triples {a b c d e f : ℕ}
+    (hab : a < b) (hbc : b < c) (hde : d < e) (hef : e < f)
+    (h : ({a,b,c} : Finset ℕ) = {d,e,f}) :
+    a = d ∧ b = e ∧ c = f := by
+  have ha : a ∈ ({d,e,f} : Finset ℕ) := h ▸ (by simp : a ∈ ({a,b,c} : Finset ℕ))
+  have hb : b ∈ ({d,e,f} : Finset ℕ) := h ▸ (by simp : b ∈ ({a,b,c} : Finset ℕ))
+  have hd : d ∈ ({a,b,c} : Finset ℕ) := h.symm ▸ (by simp : d ∈ ({d,e,f} : Finset ℕ))
+  have he : e ∈ ({a,b,c} : Finset ℕ) := h.symm ▸ (by simp : e ∈ ({d,e,f} : Finset ℕ))
+  have hc : c ∈ ({d,e,f} : Finset ℕ) := h ▸ (by simp : c ∈ ({a,b,c} : Finset ℕ))
+  have hf : f ∈ ({a,b,c} : Finset ℕ) := h.symm ▸ (by simp : f ∈ ({d,e,f} : Finset ℕ))
+  simp only [mem_insert,mem_singleton] at ha hb hc hd he hf
+  omega
+
+/-- Three common cuts retain at least `(3 c^4 / 128) |V|^2` quadruples when
+the input has cardinality at least `c |V|^2`. Labels may repeat arbitrarily.
+Only the three adjacent pair projections have to be injective. -/
+theorem three_cuts :
+  ∀ c : ℝ, 0 < c →
+    ∀ (α : Type) (x : α → ℝ) (V : Finset α) (Q : Finset (α × α × α × α)),
+      1 ≤ V.card → c * (V.card : ℝ) ^ 2 ≤ Q.card →
+      (∀ q ∈ Q, q.1 ∈ V ∧ q.2.1 ∈ V ∧ q.2.2.1 ∈ V ∧ q.2.2.2 ∈ V ∧
+        x q.1 < x q.2.1 ∧ x q.2.1 < x q.2.2.1 ∧ x q.2.2.1 < x q.2.2.2) →
+      Set.InjOn (fun q : α × α × α × α => (q.1, q.2.1)) (Q : Set _) →
+      Set.InjOn (fun q : α × α × α × α => (q.2.1, q.2.2.1)) (Q : Set _) →
+      Set.InjOn (fun q : α × α × α × α => (q.2.2.1, q.2.2.2)) (Q : Set _) →
+      ∃ s t u : ℝ, s < t ∧ t < u ∧
+        (3*c^4 / 128) * (V.card : ℝ)^2 ≤ (Q.filter (fun q =>
+          x q.1 < s ∧ s < x q.2.1 ∧ x q.2.1 < t ∧ t < x q.2.2.1 ∧
+          x q.2.2.1 < u ∧ u < x q.2.2.2)).card := by
   classical
   intro c hc
-  obtain ⟨k,hk⟩ := exists_nat_ge (6 / c)
+  let k : ℕ := ⌈4 / c⌉₊
+  have hk : 4 / c ≤ (k : ℝ) := Nat.le_ceil _
   have hkR : 0 < (k : ℝ) := lt_of_lt_of_le (by positivity) hk
   have hkN : 0 < k := by exact_mod_cast hkR
-  have hfrac : 3 / (k : ℝ) ≤ c / 2 := by
+  have hfrac : 3 / (k : ℝ) ≤ 3*c / 4 := by
     apply (div_le_div_iff₀ hkR (by norm_num)).mpr
     have := (div_le_iff₀ hc).mp hk
     linarith
-  refine ⟨(c/2) / (k : ℝ)^4, by positivity, 1, ?_⟩
+  have hbinsize : ((k - 1 : ℕ) : ℝ) ≤ 4/c := by
+    have hlt : (k : ℝ) < 4/c + 1 := Nat.ceil_lt_add_one (by positivity)
+    rw [Nat.cast_sub hkN]
+    simp only [Nat.cast_one]
+    linarith
   intro α x V Q hn hQ hmem hi₀ hi₁ hi₂
   obtain ⟨g,hg,hm,hbin⟩ := quantile_blocks V x hkN
   let u₀ (q : α × α × α × α) := q.1
@@ -127,40 +163,50 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R3_H2_R1.H1 := by
     rw [Nat.mul_assoc,sq]
     exact Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
   have hbR : (b : ℝ) ≤ (V.card : ℝ)^2 / k := (le_div_iff₀ hkR).mpr (by exact_mod_cast hb)
-  have hsmall : 3*(b : ℝ) ≤ (c/2)*(V.card : ℝ)^2 := calc
+  have hsmall : 3*(b : ℝ) ≤ (3*c/4)*(V.card : ℝ)^2 := calc
     _ ≤ 3 * ((V.card : ℝ)^2 / k) := by linarith
     _ = (3/(k : ℝ))*(V.card : ℝ)^2 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hfrac (sq_nonneg _)
-  have hgood : (c/2) * (V.card : ℝ)^2 ≤ good.card := by
+  have hgood : (c/4) * (V.card : ℝ)^2 ≤ good.card := by
     have hbadR : (Q.card : ℝ) ≤ good.card + 3*(b : ℝ) := by exact_mod_cast hbad
     linarith
-  let pat (q : α × α × α × α) := ((g (u₀ q),g (u₁ q)),(g (u₂ q),g (u₃ q)))
-  let bins := (range k ×ˢ range k) ×ˢ (range k ×ˢ range k)
-  let fiber (p : (ℕ × ℕ) × (ℕ × ℕ)) := good.filter fun q => pat q = p
-  have hbins : bins.Nonempty := by
-    refine ⟨((0,0),(0,0)),?_⟩
-    simpa [bins] using hkN
-  obtain ⟨P,hP,hmax⟩ := bins.exists_max_image (fun p => (fiber p).card) hbins
-  have hcount : good.card ≤ k^4 * (fiber P).card := calc
-    _ = ∑ p ∈ bins, (fiber p).card := by
-      apply card_eq_sum_card_fiberwise
-      intro q hq
-      obtain ⟨ha,hb,hc,hd,_⟩ := hmem q (mem_filter.mp hq).1
-      exact mem_product.mpr ⟨mem_product.mpr ⟨mem_range.mpr (hg _ ha),mem_range.mpr (hg _ hb)⟩,
-        mem_product.mpr ⟨mem_range.mpr (hg _ hc),mem_range.mpr (hg _ hd)⟩⟩
-    _ ≤ ∑ p ∈ bins, (fiber P).card := sum_le_sum hmax
-    _ = _ := by
-      rw [sum_const,smul_eq_mul]
-      congr 1
-      simp only [bins,card_product,card_range]
-      ring
-  have hsize : ((c/2)/(k : ℝ)^4)*(V.card : ℝ)^2 ≤ (fiber P).card := by
-    have hcountR : (good.card : ℝ) ≤ (k : ℝ)^4 * (fiber P).card := by exact_mod_cast hcount
-    calc
-      _ = ((c/2)*(V.card : ℝ)^2) / (k : ℝ)^4 := by ring
-      _ ≤ _ := (div_le_iff₀ (by positivity)).mpr (by linarith)
+  -- The fourth bin lies after the third, so the first three form a subset of range (k−1).
+  let pat (q : α × α × α × α) : Finset ℕ := {g (u₀ q),g (u₁ q),g (u₂ q)}
+  let bins := (range (k-1)).powersetCard 3
+  let fiber (p : Finset ℕ) := good.filter fun q => pat q = p
+  have in_bins (q : α × α × α × α) (hq : q ∈ good) : pat q ∈ bins := by
+    obtain ⟨hqQ,hab,hbc,hcd⟩ := mem_filter.mp hq
+    have hlt := hg (u₃ q) (hmem q hqQ).2.2.2.1
+    apply mem_powersetCard.mpr
+    refine ⟨?_,?_⟩
+    · intro i hi
+      simp only [pat,mem_insert,mem_singleton] at hi
+      apply mem_range.mpr
+      omega
+    · simp [pat,hab.ne,hbc.ne,(hab.trans hbc).ne]
   have hnR : (0 : ℝ) < V.card := by exact_mod_cast hn
-  have hpos : 0 < ((c/2)/(k : ℝ)^4)*(V.card : ℝ)^2 := by positivity
+  have hgpos : 0 < (c/4) * (V.card : ℝ)^2 := by positivity
+  obtain ⟨q,hq⟩ := card_pos.mp (show 0 < good.card by exact_mod_cast hgpos.trans_le hgood)
+  obtain ⟨P,hP,hmax⟩ := bins.exists_max_image (fun p => (fiber p).card) ⟨pat q,in_bins q hq⟩
+  have hcount : good.card ≤ (k-1).choose 3 * (fiber P).card := calc
+    _ = ∑ p ∈ bins, (fiber p).card := card_eq_sum_card_fiberwise in_bins
+    _ ≤ ∑ p ∈ bins, (fiber P).card := sum_le_sum hmax
+    _ = _ := by simp [bins]
+  -- There are at most (k−1)³/6 signatures, and k−1 < 4/c.
+  have hpatterns : (((k-1).choose 3 : ℕ) : ℝ) ≤ (4/c)^3/6 := calc
+    _ ≤ ((k-1 : ℕ) : ℝ)^3/6 := by
+      simpa [Nat.factorial] using (Nat.choose_le_pow_div 3 (k-1) :
+        (((k-1).choose 3 : ℕ) : ℝ) ≤ ((k-1 : ℕ) : ℝ)^3 / (Nat.factorial 3 : ℕ))
+    _ ≤ _ := by gcongr
+  have hcountR : (good.card : ℝ) ≤ ((k-1).choose 3 : ℝ) * (fiber P).card := by
+    exact_mod_cast hcount
+  have hmass := hgood.trans (hcountR.trans
+    (mul_le_mul_of_nonneg_right hpatterns (Nat.cast_nonneg (fiber P).card)))
+  have hsize : (3*c^4/128)*(V.card : ℝ)^2 ≤ (fiber P).card := calc
+    _ = (3*c^3/32)*((c/4)*(V.card : ℝ)^2) := by ring
+    _ ≤ (3*c^3/32)*((4/c)^3/6*(fiber P).card) := mul_le_mul_of_nonneg_left hmass (by positivity)
+    _ = _ := by field_simp; ring
+  have hpos : 0 < (3*c^4/128)*(V.card : ℝ)^2 := by positivity
   obtain ⟨q0,hq0⟩ := card_pos.mp (show 0 < (fiber P).card by exact_mod_cast hpos.trans_le hsize)
   obtain ⟨hqg,heq⟩ := mem_filter.mp hq0
   obtain ⟨hqQ,h₀,h₁,h₂⟩ := mem_filter.mp hqg
@@ -173,18 +219,29 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R3_H2_R1.H1 := by
         ((mem_filter.mp hq).2 ▸ (mem_filter.mp hp).2 ▸ hm q p h))
   obtain ⟨s,hs₀,hs₁⟩ := hcut hp₀ hp₁ h₀
   obtain ⟨t,ht₁,ht₂⟩ := hcut hp₁ hp₂ h₁
-  obtain ⟨u,hu₂,hu₃⟩ := hcut hp₂ hp₃ h₂
+  let later := V.filter fun z => g (u₂ q0) < g z
+  have hlater : later.Nonempty := ⟨u₃ q0,mem_filter.mpr ⟨hp₃,h₂⟩⟩
+  obtain ⟨u,hu₂,hu₃⟩ := gap_between x (block (u₂ q0)) later ⟨u₂ q0,hself hp₂⟩ hlater
+    (fun p hp q hq => lt_of_not_ge fun hx =>
+      (mem_filter.mp hq).2.not_ge ((mem_filter.mp hp).2 ▸ hm q p hx))
   refine ⟨s,t,u,(hs₁ _ (hself hp₁)).trans (ht₁ _ (hself hp₁)),
-    (ht₂ _ (hself hp₂)).trans (hu₂ _ (hself hp₂)),hsize.trans ?_⟩
+    (ht₂ _ (hself hp₂)).trans (hu₂ _ (hself hp₂)),
+    hsize.trans ?_⟩
   exact_mod_cast (show (fiber P).card ≤ _ from card_le_card (by
     intro q hq
     obtain ⟨hgq,hpat⟩ := mem_filter.mp hq
     have hQq := (mem_filter.mp hgq).1
     obtain ⟨ha,hb,hc,hd,_⟩ := hmem q hQq
     have hpat' : pat q = pat q0 := hpat.trans heq.symm
-    have hparts := Prod.mk.inj hpat'
-    obtain ⟨h0,h1⟩ := Prod.mk.inj hparts.1
-    obtain ⟨h2,h3⟩ := Prod.mk.inj hparts.2
+    obtain ⟨hab,hbc,hcd⟩ := (mem_filter.mp hgq).2
+    obtain ⟨h0,h1,h2⟩ := increasing_triples hab hbc h₀ h₁ hpat'
+    have h3 : g (u₂ q0) < g (u₃ q) := h2 ▸ hcd
     exact mem_filter.mpr ⟨hQq,hs₀ _ (mem_filter.mpr ⟨ha,h0⟩),hs₁ _ (mem_filter.mpr ⟨hb,h1⟩),
       ht₁ _ (mem_filter.mpr ⟨hb,h1⟩),ht₂ _ (mem_filter.mpr ⟨hc,h2⟩),
       hu₂ _ (mem_filter.mpr ⟨hc,h2⟩),hu₃ _ (mem_filter.mpr ⟨hd,h3⟩)⟩))
+
+end OMA.ThreeCuts
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R4_H2_R3_H2_R1.H1 := by
+  intro c hc
+  exact ⟨3*c^4/128, by positivity, 1, OMA.ThreeCuts.three_cuts c hc⟩
