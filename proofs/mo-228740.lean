@@ -1,15 +1,7 @@
 import OMAStatements.S_mo_228740
 import Mathlib
 
-namespace Mo228740Proof
-
-theorem main :
-    ∀ T : Bool → Bool → ℝ, (∀ i j, 0 ≤ T i j) →
-      ∃ e : Equiv.Perm Bool,
-        let F : Bool × Bool → ℝ := fun x => T x.1 (e x.2)
-        (∀ x y : Bool × Bool, F (x ⊓ y) + F (x ⊔ y) ≤ F x + F y) ∧
-        (∀ x : Bool × Bool,
-          (∀ y, F x ≤ F y) ↔ ∀ y : Bool × Bool, T x.1 (e x.2) ≤ T y.1 y.2) := by
+theorem OMA.solution : type_of% @OMA.S_mo_228740.main := by
   intro T _
   have submodular (F : Bool × Bool → ℝ)
       (h : F (false, false) + F (true, true) ≤ F (false, true) + F (true, false)) :
@@ -38,6 +30,3 @@ theorem main :
   · intro hx y
     exact hx (y.1, e y.2)
 
-end Mo228740Proof
-
-theorem OMA.solution : type_of% @OMA.S_mo_228740.main := Mo228740Proof.main
