@@ -27,6 +27,13 @@ p^w exactly dividing n(n+1).
   The hypothesis also carries what main proves in that case: a < nb, and every odd prime power
   q^w of n(n+1) with q not second-order irregular has q^((b-2)w) | c(c-1) (odd_a_part). So if M is
   the part of n(n+1) at the irregular primes, (T/M)^(b-2) ≤ c(c-1) < n^2 b^4, hence n + 1 < 32 M.
+  Product form, also carried (odd_a_prod): for G odd, G | n(n+1), no prime of G second-order
+  irregular: G^(b-2) | c(c-1), and G ≥ 15 with G^3 ≥ 625 n^2 forces b = 4.
+  Tested for this hypothesis (numeric, premises only, exact inequality mod 2^61 - 1 and 2^89 - 1):
+  one bad prime p with p || n(n+1): no solution for every prime 5 ≤ p < 3000 (13,674 n, 252
+  candidate c, 43 valid shapes, 0 equal); two bad irregular primes < 300: 5,773 n, 769 valid shapes,
+  0 equal, none with both primes second-order irregular; n = 262 = the only n there with odd part
+  131 * 263 all irregular: no candidate for b ≤ 400.
 * H3: finite check: a odd, b in {4,5}, n ≤ 30, a < nb.
 
 Tested: the finite box was checked exhaustively in exact integers (5 ≤ n ≤ 30, b in {4,5},
@@ -2094,9 +2101,78 @@ theorem odd_a_part (a b c n : ℕ) (hn : 5 ≤ n) (hao : Odd a) (ha3 : 3 ≤ a) 
         fun h4 => hbad ⟨five_le q hq hq2 hq3, Or.inr ⟨ho, hr, h2, Or.inr h4⟩⟩⟩)
   exact (pow_dvd_pow q (Nat.mul_le_mul_left (b - 2) hwV)).trans hpc
 
+theorem pr_pow (d : ℕ) : (d + 5) ^ 4 ≤ 625 * 15 ^ d := by
+  induction d with
+  | zero => norm_num
+  | succ d ih =>
+    have h1 : (5 * (d + 1 + 5)) ^ 4 ≤ (6 * (d + 5)) ^ 4 :=
+      Nat.pow_le_pow_left (by omega) 4
+    have h2 : 625 * (d + 1 + 5) ^ 4 ≤ 1296 * (d + 5) ^ 4 := by
+      rw [mul_pow, mul_pow] at h1
+      norm_num at h1
+      linarith
+    rw [pow_succ 15 d]
+    have h3 : 0 ≤ 15 ^ d := Nat.zero_le _
+    linarith
+
+theorem pr_fin (n b c G : ℕ) (hb : 5 ≤ b) (hcn : c + 2 ≤ n * b ^ 2) (hG : 15 ≤ G)
+    (hG3 : 625 * n ^ 2 ≤ G ^ 3) (hle : G ^ (b - 2) ≤ c * (c - 1)) : False := by
+  obtain ⟨d, rfl⟩ : ∃ d, b = d + 5 := ⟨b - 5, by omega⟩
+  have he : d + 5 - 2 = 3 + d := by omega
+  rw [he, pow_add] at hle
+  have h15 : 15 ^ d ≤ G ^ d := Nat.pow_le_pow_left hG d
+  have hp := pr_pow d
+  have hA : n ^ 2 * (d + 5) ^ 4 ≤ G ^ 3 * G ^ d := by
+    calc n ^ 2 * (d + 5) ^ 4 ≤ n ^ 2 * (625 * 15 ^ d) := Nat.mul_le_mul_left _ hp
+      _ = (625 * n ^ 2) * 15 ^ d := by ring
+      _ ≤ G ^ 3 * G ^ d := Nat.mul_le_mul hG3 h15
+  have hcc : c * (c - 1) < (n * (d + 5) ^ 2) * (n * (d + 5) ^ 2) := by
+    have h1 : c - 1 < n * (d + 5) ^ 2 := by omega
+    have h2 : c < n * (d + 5) ^ 2 := by omega
+    exact Nat.mul_lt_mul'' h2 h1
+  have hsq : (n * (d + 5) ^ 2) * (n * (d + 5) ^ 2) = n ^ 2 * (d + 5) ^ 4 := by ring
+  omega
+
+/-- Product form: for G odd, G | n(n+1), no prime of G second-order irregular for c:
+G^(b-2) | c(c-1); and if G ≥ 15 and G^3 ≥ 625 n^2 then b = 4. -/
+theorem odd_a_prod (a b c n : ℕ) (hn : 5 ≤ n) (hao : Odd a) (ha3 : 3 ≤ a) (hb : 4 ≤ b)
+    (hc : a * b < c) (hcb : c + 2 ≤ a * b + b)
+    (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c) :
+    (∀ G : ℕ, Odd G → G ∣ n * (n + 1) → (∀ q : ℕ, q.Prime → q ∣ G → ¬ (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c))))) → G ^ (b - 2) ∣ c * (c - 1) ∧ (15 ≤ G → 625 * n ^ 2 ≤ G ^ 3 → b = 4)) := by
+  obtain ⟨han, hgood⟩ := odd_a_part a b c n hn hao ha3 hb hc heq
+  intro G hGo hGn hGbad
+  have h12 : 12 ≤ a * b := by nlinarith
+  have hcc : c * (c - 1) ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
+  have hG0 : G ≠ 0 := by
+    rintro rfl
+    exact (Nat.not_odd_zero) hGo
+  have hdvd : G ^ (b - 2) ∣ c * (c - 1) := by
+    rw [← Nat.factorization_prime_le_iff_dvd (pow_ne_zero _ hG0) hcc]
+    intro q hq
+    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    set w := G.factorization q with hw
+    rcases Nat.eq_zero_or_pos w with hw0 | hw0
+    · rw [hw0, Nat.mul_zero]
+      exact Nat.zero_le _
+    have hqG : q ^ w ∣ G := Nat.ordProj_dvd G q
+    have hqd : q ∣ G := (dvd_pow_self q hw0.ne').trans hqG
+    have hq2 : q ≠ 2 := by
+      rintro rfl
+      exact (Nat.not_even_iff_odd.mpr hGo) (even_iff_two_dvd.mpr hqd)
+    rcases hgood q hq hq2 w (hqG.trans hGn) with hbad | hpow
+    · exact absurd hbad (hGbad q hq hqd)
+    · exact (hq.pow_dvd_iff_le_factorization hcc).mp hpow
+  refine ⟨hdvd, fun hG15 hG3 => ?_⟩
+  by_contra hb4
+  have hb5 : 5 ≤ b := by omega
+  have hab : (a + 1) * b ≤ n * b * b := Nat.mul_le_mul_right b (by omega)
+  have hcn : c + 2 ≤ n * b ^ 2 := by nlinarith
+  exact pr_fin n b c G hb5 hcn hG15 hG3 (Nat.le_of_dvd (Nat.pos_of_ne_zero hcc) hdvd)
+
+
 def H1 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
-def H2 : Prop := ∀ a b c n s q : ℕ, 3 ≤ a → Odd a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → a < n * b → (∀ q : ℕ, q.Prime → q ≠ 2 → ∀ w : ℕ, q ^ w ∣ n * (n + 1) → (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c)))) ∨ q ^ ((b - 2) * w) ∣ c * (c - 1)) → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
+def H2 : Prop := ∀ a b c n s q : ℕ, 3 ≤ a → Odd a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → a < n * b → (∀ q : ℕ, q.Prime → q ≠ 2 → ∀ w : ℕ, q ^ w ∣ n * (n + 1) → (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c)))) ∨ q ^ ((b - 2) * w) ∣ c * (c - 1)) → (∀ G : ℕ, Odd G → G ∣ n * (n + 1) → (∀ q : ℕ, q.Prime → q ∣ G → ¬ (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c))))) → G ^ (b - 2) ∣ c * (c - 1) ∧ (15 ≤ G → 625 * n ^ 2 ≤ G ^ 3 → b = 4)) → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
 def H3 : Prop := ∀ a b c n : ℕ, 3 ≤ a → Odd a → 4 ≤ b → b ≤ 5 → n ≤ 30 → n % 8 = 5 → a < n * b → a * b < c → c + 2 ≤ a * b + b → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
@@ -2110,7 +2186,8 @@ theorem main : H1 → H2 → H3 → OMA.R_mo_144208_R1_H4_R1_H2_R1.H2 := by
   by_cases hirr : (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c))))
   · intro heq
     obtain ⟨han, hgood⟩ := odd_a_part a b c n (by omega) hao ha3 hb hc heq
-    exact h2 a b c n s q ha3 hao hq hbq hb hc hcb hn h2adic han hgood hirr heq
+    exact h2 a b c n s q ha3 hao hq hbq hb hc hcb hn h2adic han hgood
+      (odd_a_prod a b c n (by omega) hao ha3 hb hc hcb heq) hirr heq
   intro heq
   obtain ⟨hb5, hn30, han⟩ := odd_a_core a b c n (by omega) (by omega) hao ha3 hb hc hcb heq hirr
   exact h3 a b c n ha3 hao hb hb5 hn30 hn han hc hcb heq
