@@ -31,8 +31,8 @@ prime with p^w exactly dividing N, N = n or n + 1.
 * H3 (irregular, second order): some prime p ≥ 5 of n(n+1) is irregular for c and passes the second-order
   test: p^3 | Q_c(p) (c even), or p^3 | Q_(c-1)(p) or p^(b-3) | c (c odd). Same wording as the odd-a
   leftover of the parent (its cap_even_sec, cap_odd_sec; here via ea_irr_core).
-* H4 (deep power, exact exponents): some prime p ≥ 5 with p^w exactly dividing n(n+1), p^u exactly
-  dividing a and (p-1) not dividing a has p^((b-1)w + bu) | c (c even), or p^(b(w+u) - 2w + 1) | c
+* H4 (deep power, exact exponents, at every prime): some prime p ≥ 5 of n(n+1) has (p-1) not dividing a,
+  and EVERY such p, with p^w exactly dividing n(n+1) and p^u exactly dividing a, has p^((b-1)w + bu) | c (c even), or p^(b(w+u) - 2w + 1) | c
   (c odd, (p-1) | c-1), or p^(b(w+u) - 2w) | c(c-1) (c odd otherwise). New Kummer lower bound
   (ea_kl: p^u | t, (p-1) not dividing t gives p^(u+1) | Q_t(p)) lifted by level_deep: p^(w+u) | S_a,
   so the left side is b(w+u); ea_deep_core compares it with the caps above, using the sharper
@@ -42,7 +42,8 @@ Tested: for fixed (n, b, c - ab) at most two a can solve the equation (the size 
 n ≤ 400 with n ≡ 1, 2 (mod 4), 4 ≤ b ≤ 40 there are 132,417 crossing triples with even a; main closes
 130,616 of them outright and all 751 of the square class by the exact tests now inside H2; the
 classes hold 27 (H1, b odd only), 0 (H2), at most 988 (H3), 0 (H4; 6 under the older p^(b-1), p^(b-2)
-wording), none a solution. Wider scan (n ≤ 1000, 4 ≤ b ≤ 60, 774,892 crossing triples): H4 holds 3 (n = 573, 574, 581, c = 441), none a solution. Whole step:
+wording), none a solution. Wider scan (n ≤ 1000, 4 ≤ b ≤ 60, 774,892 crossing triples): H4 holds 0
+(3 if the condition is asked at one prime only: n = 573, 574, 581, c = 441, closed at p = 41). Whole step:
 exact search modulo 2^61 - 1 as for the parent (n ≤ 600, a ≤ 80, b ≤ 50 and n ≤ 250, a ≤ 200, b ≤ 100),
 no solutions. Base lemmas (base .. odd_a_core) are copied from the same owner's parent reduction;
 ea_* and even_a_core are new.
@@ -2756,7 +2757,7 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
             p ^ 3 ∣ ∑ k ∈ range p, k ^ c) ∨
          (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ ((c - 1) % (p - 1)) ∧
             (p ^ 3 ∣ ∑ k ∈ range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) ∨
-    (∃ p w u : ℕ, p.Prime ∧ 5 ≤ p ∧ 1 ≤ w ∧ p ^ w ∣ n * (n + 1) ∧ ¬ p ^ (w + 1) ∣ n * (n + 1) ∧ p ^ u ∣ a ∧ ¬ p ^ (u + 1) ∣ a ∧ ¬ (p - 1) ∣ a ∧ ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) := by
+    ((∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ¬ (p - 1) ∣ a) ∧ ∀ p w u : ℕ, p.Prime → 5 ≤ p → 1 ≤ w → p ^ w ∣ n * (n + 1) → ¬ p ^ (w + 1) ∣ n * (n + 1) → p ^ u ∣ a → ¬ p ^ (u + 1) ∣ a → ¬ (p - 1) ∣ a → ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) := by
   by_cases hR : ∀ p : ℕ, p.Prime → 5 ≤ p → p ∣ n * (n + 1) → (p - 1) ∣ a
   · have hall : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) → (p - 1) ∣ a := by
       intro p hp hp2 hpn
@@ -2814,25 +2815,35 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
   · push Not at hR
     obtain ⟨p, hp, hp5, hpn, hna⟩ := hR
     right; right
-    obtain ⟨N, V, m, hN, hNm, hm, _⟩ := c2_split p 1 n (by omega) hp (by omega)
-      (by simpa using hpn)
-    have hI := ea_irr_core p n a b c N V m hp hp5 (by omega) hna hb hc hN hNm hm heq
-    by_cases hirr : (Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ (c % (p - 1)) ∧
-          p ^ 3 ∣ ∑ k ∈ range p, k ^ c) ∨
-        (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ ((c - 1) % (p - 1)) ∧
-          (p ^ 3 ∣ ∑ k ∈ range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c))
-    · left; exact ⟨p, hp, hp5, hpn, hirr⟩
+    by_cases h3 : ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧
+        ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ (c % (p - 1)) ∧
+            p ^ 3 ∣ ∑ k ∈ range p, k ^ c) ∨
+         (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ ((c - 1) % (p - 1)) ∧
+            (p ^ 3 ∣ ∑ k ∈ range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))
+    · left; exact h3
     · right
-      obtain ⟨u, hu, hu'⟩ := c2_exact p a hp (by omega)
-      obtain ⟨hw1, hw2⟩ := ea_exact_w p n N V m hp hN hNm hm
-      refine ⟨p, V + 1, u, hp, hp5, by omega, hw1, hw2, hu, hu', hna, ?_⟩
-      have h := ea_deep_core p n a b c N V m hp hp5 (by omega) hna hb hc hN hNm hm heq
-        (fun he hr hd => hirr (Or.inl ⟨he, hr, hd, hI.1 he hr hd⟩))
-        (fun ho hr hd => hirr (Or.inr ⟨ho, hr, hd, hI.2 ho hr hd⟩)) hae ha2 u hu
+      refine ⟨⟨p, hp, hp5, hpn, hna⟩, ?_⟩
+      intro q w u hq hq5 hw hqw hnqw hu _ hqa
+      obtain ⟨N, V, m, hN, hNm, hm, _⟩ := c2_split q w n (by omega) hq (by omega) hqw
+      have hVw : V + 1 = w := by
+        by_contra hne
+        apply hnqw
+        have h1 : q ^ (w + 1) ∣ N := by
+          rw [hNm]
+          exact Dvd.dvd.mul_right (pow_dvd_pow q (by omega)) m
+        rcases hN with h | h
+        · rw [← h]; exact Dvd.dvd.mul_right h1 _
+        · rw [← h]; exact Dvd.dvd.mul_left h1 _
+      have hqn : q ∣ n * (n + 1) := (dvd_pow_self q (by omega)).trans hqw
+      have hI := ea_irr_core q n a b c N V m hq hq5 (by omega) hqa hb hc hN hNm hm heq
+      have h := ea_deep_core q n a b c N V m hq hq5 (by omega) hqa hb hc hN hNm hm heq
+        (fun he hr hd => h3 ⟨q, hq, hq5, hqn, Or.inl ⟨he, hr, hd, hI.1 he hr hd⟩⟩)
+        (fun ho hr hd => h3 ⟨q, hq, hq5, hqn, Or.inr ⟨ho, hr, hd, hI.2 ho hr hd⟩⟩) hae ha2 u hu
+      subst hVw
       rcases Nat.even_or_odd c with hce | hco
       · left
         exact ⟨hce, h.1 hce⟩
-      · by_cases hd : (p - 1) ∣ (c - 1)
+      · by_cases hd : (q - 1) ∣ (c - 1)
         · right; left
           exact ⟨hco, hd, h.2.1 hco hd⟩
         · right; right
@@ -2844,7 +2855,7 @@ def H2 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^
 
 def H3 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
-def H4 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → (∃ p w u : ℕ, p.Prime ∧ 5 ≤ p ∧ 1 ≤ w ∧ p ^ w ∣ n * (n + 1) ∧ ¬ p ^ (w + 1) ∣ n * (n + 1) ∧ p ^ u ∣ a ∧ ¬ p ^ (u + 1) ∣ a ∧ ¬ (p - 1) ∣ a ∧ ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
+def H4 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 5 → ¬ 2 ^ (a + s + 2) ∣ n + 3 → ((∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ¬ (p - 1) ∣ a) ∧ ∀ p w u : ℕ, p.Prime → 5 ≤ p → 1 ≤ w → p ^ w ∣ n * (n + 1) → ¬ p ^ (w + 1) ∣ n * (n + 1) → p ^ u ∣ a → ¬ p ^ (u + 1) ∣ a → ¬ (p - 1) ∣ a → ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
 theorem main : H1 → H2 → H3 → H4 → OMA.R_mo_144208_R1_H4_R1_H2_R1_H2_R1.H1 := by
   intro h1 h2 h3 h4 a b c n s q ha hae hq hbq hb hc hcb hn h2adic
