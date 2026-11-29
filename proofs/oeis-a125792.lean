@@ -1,11 +1,15 @@
 import OMAStatements.S_oeis_a125792
-open OMA.S_oeis_a125792
 
--- N n (x + 1) = T (n + 1) x, by recursion: both sides satisfy the same recurrence in x.
-theorem L : ∀ n x, N n (x + 1) = T (n + 1) x
-  | 0, 0 => by rw [T]; rfl
-  | 0, x + 1 => by rw [T, ← L 0 x, T]; rfl
-  | n + 1, 0 => by simp [N, T, L n 0]
-  | n + 1, x + 1 => by rw [N, Finset.sum_Icc_succ_top (by simp), T, ← L _ x, ← L n]; rfl
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a125792.main := fun n _ => (L n 2).symm
+open OMA.S_oeis_a125792 Finset in
+theorem OMA.solution : type_of% @OMA.S_oeis_a125792.main := fun n _ => by
+  have S n k : T (n + 1) k = ∑ j ∈ range (k + 1), T n (2 * j) := by
+    induction k with
+    | zero => cases n <;> simp [T]
+    | succ k ih => rw [sum_range_succ, T, ih]
+  have H n k : T (n + 1) (2 * k) = N n (2 * k + 1) := by
+    induction n generalizing k with
+    | zero => simp [S, T, N]
+    | succ n ih =>
+      rw [S, N, ← Ico_succ_right_eq_Icc, sum_Ico_eq_sum_range]
+      exact sum_congr (by simp) fun j _ => by rw [ih]; congr 1; omega
+  exact H n 1
