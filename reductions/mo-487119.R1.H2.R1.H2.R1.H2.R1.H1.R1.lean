@@ -47,9 +47,11 @@ Engine (proved here, def-free, on the parent module's orbit):
   (c > 7p/9: gap (p / e, 2p / e + 1), e = 3p - q);
   class (2, 3): MO487119SA.first_run / S_A, MO487119SB.S_B1 (Theorem S: 4p/3 < q < 2p),
   MO487119R1I.R1_I (2p < q < 8p/3: the witness is the phase after the hits p, q and 5p or 7p).
+  MO487119IE.L8 (resonance 3q ~ 8p from above), L6g, MO487119IID.L7, MO487119IF.L9: with them the class
+  (2, 3) is proved for 4p/3 < q < 10p/3.
   MO487119TS.T_star: 5 does not divide p - 1, 3q >= 11p + 9, q /= 6p + 1 (p, q = 1 mod 3) fails, from
   exists_invisible (q mod 2p /= 1 gives an invisible odd c in [3, p - 2]) and gap_run.
-  Open for (2, 3): q < 4p/3 and 8p/3 < q < (11p + 9)/3 (there gap_run applies whenever its gap exists).
+  Open for (2, 3): q < 4p/3 and 10p/3 < q < (11p + 9)/3 (there gap_run applies whenever its gap exists).
 Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
 -/
 
@@ -3942,6 +3944,106 @@ theorem T_star (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (hp3 :
 
 end MO487119TS
 
+namespace MO487119IE
+open OMA.S_mo_487119
+
+theorem inv_gen (x s p k w : ℕ) (h : x + s = 2 * p * k + w) (h1 : p + s ≤ w) (h2 : w < 2 * p + s) :
+    ¬ x % (2 * p) < p := by
+  generalize hK : 2 * p * k = K at h
+  have hx : x = (w - s) + 2 * p * k := by omega
+  rw [hx, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  omega
+
+theorem inv (p x k : ℕ) (hp : 0 < p) (h1 : 2 * p * k + p ≤ x) (h2 : x < 2 * p * k + 2 * p) :
+    ¬ x % (2 * p) < p := by
+  have hd : x / (2 * p) = k := by
+    apply Nat.div_eq_of_lt_le
+    · have : k * (2 * p) = 2 * p * k := Nat.mul_comm _ _
+      omega
+    · have : (k + 1) * (2 * p) = 2 * p * k + 2 * p := by ring
+      omega
+  rw [Nat.mod_eq_sub_mul_div, hd]
+  generalize 2 * p * k = A at *
+  omega
+
+theorem L6g (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (h5 : ¬ 5 ∣ p - 1)
+    (h1 : 19 * p < 7 * q) (h2 : 9 * q < 25 * p) : finalB (p * q) ≠ p * q := by
+  apply MO487119GAP.gap_run p q 3 9 hp hq (by omega) (by omega) h5 (by omega) (by omega)
+  · intro c hc hbc hcb
+    have : c = 5 ∨ c = 7 := by omega
+    rcases this with rfl | rfl
+    · exact inv p _ 6 (by omega) (by omega) (by omega)
+    · exact inv p _ 9 (by omega) (by omega) (by omega)
+  · omega
+
+theorem L8 (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (h5 : ¬ 5 ∣ p - 1)
+    (h1 : 8 * p + 3 ≤ 3 * q) (h2 : 4 * q < 11 * p) : finalB (p * q) ≠ p * q := by
+  have hpo : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
+  have hqo : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by omega)
+  obtain ⟨c, hqc⟩ : ∃ c, q = 2 * p + c := ⟨q - 2 * p, by omega⟩
+  obtain ⟨d, hkey⟩ : ∃ d, 3 * c = 2 * p + d := ⟨3 * c - 2 * p, by omega⟩
+  obtain ⟨m, hm⟩ : ∃ m, 2 * c = p + m := ⟨2 * c - p, by omega⟩
+  have hd3 : 3 ≤ d := by omega
+  have h4c : 4 * c < 3 * p := by omega
+  have hmd : d < m := by omega
+  have hdiv := Nat.div_add_mod (m + d - 1) (2 * d)
+  have hmod := Nat.mod_lt (m + d - 1) (show 0 < 2 * d by omega)
+  generalize hrr : (m + d - 1) % (2 * d) = rr at hdiv hmod
+  generalize hj : (m + d - 1) / (2 * d) = j at hdiv
+  have hjd : 2 * d * j = 2 * (j * d) := by ring
+  generalize ht : j * d = t at hjd
+  have hA : m ≤ 2 * t + d := by omega
+  have hB : 2 * t < m + d := by omega
+  have hj1 : 1 ≤ j := by
+    by_contra h0
+    have : j = 0 := by omega
+    subst this
+    omega
+  obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+  have h6t : 3 * (i + 1) ≤ t := by rw [← ht]; nlinarith
+  have hmul : (i + 1) * (3 * c) = (i + 1) * (2 * p + d) := by rw [hkey]
+  have h5q : 11 * p + 9 ≤ 5 * q := by omega
+  refine MO487119GAP.gap_run p q (6 * i + 3) (6 * i + 9) hp hq (by omega) (by omega) h5
+    (by omega) (by omega) ?_ (by nlinarith)
+  intro n hn hlo hhi
+  have hn' : n = 6 * i + 5 ∨ n = 6 * i + 7 := by omega
+  rcases hn' with rfl | rfl
+  · apply inv_gen _ c p (8 * i + 6) (2 * p + 2 * t) _ (by omega) (by omega)
+    rw [← ht, hqc]; linarith [hmul, hm, hkey]
+  · apply inv_gen _ m p (8 * i + 9) (p + 2 * t + d) _ (by omega) (by omega)
+    rw [← ht, hqc]; linarith [hmul, hm, hkey]
+
+end MO487119IE
+
+namespace MO487119IF
+open OMA.S_mo_487119
+
+theorem inv (p x k : ℕ) (hp : 0 < p) (h1 : 2 * p * k + p ≤ x) (h2 : x < 2 * p * k + 2 * p) :
+    ¬ x % (2 * p) < p := by
+  have hd : x / (2 * p) = k := by
+    apply Nat.div_eq_of_lt_le
+    · have : k * (2 * p) = 2 * p * k := Nat.mul_comm _ _
+      omega
+    · have : (k + 1) * (2 * p) = 2 * p * k + 2 * p := by ring
+      omega
+  rw [Nat.mod_eq_sub_mul_div, hd]
+  generalize 2 * p * k = A at *
+  omega
+
+/-- 3p < q < 10p/3: no q-multiple is visible below 5q (q, 3q have residues p + f, p + 3f mod 2p,
+f = q - 3p < p/3), so the gap (0, 5) has length 4q ≥ 11p + 9. -/
+theorem L9 (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h13 : 13 ≤ p) (h5 : ¬ 5 ∣ p - 1)
+    (h1 : 3 * p < q) (h2 : 3 * q < 10 * p) : finalB (p * q) ≠ p * q := by
+  apply MO487119GAP.gap_run p q 0 5 hp hq (by omega) (by omega) h5 (by omega) (by omega)
+  · intro c hc hbc hcb
+    have : c = 1 ∨ c = 3 := by omega
+    rcases this with rfl | rfl
+    · exact inv p _ 1 (by omega) (by omega) (by omega)
+    · exact inv p _ 4 (by omega) (by omega) (by omega)
+  · omega
+
+end MO487119IF
+
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
 open OMA.S_mo_487119
 open Classical
@@ -3965,7 +4067,7 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2*(2*(p*(r*(2*r - 1)) + r) + 1 + 6*p + q) < p*p) →
  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2*r ≤ p + 1 ∧ W^[J + r] 1 < p*q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r*(2*r - 1) ≤ c p J + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r*(2*r - 1) ≤ c q J + 1) ∨ (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ c q J + r*(2*r - 1) ≤ c p J))) →
  ¬ (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ W^[J0] 1 = p*q ∧ (∀ k, k + 2 < r → 2*(J0 + 1) + js k + r ≤ p*q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → W^[js k + i] 1 % r = (2*(js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2*(p*q) - 2*(J0 + 1)) →
- ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ 4*p < 3*q ∧ 3*q < 8*p) →
+ ¬ (p % 5 = 2 ∧ q % 5 = 3 ∧ 4*p < 3*q ∧ 3*q < 10*p) →
  ¬ (p % 5 = 3 ∧ q % 5 = 2) →
  ¬ (¬ 5 ∣ p - 1 ∧ ∃ b d, d ≤ p ∧ b*q + q + 11*p + 9 ≤ d*q ∧ ∀ c, c % 2 = 1 → b < c → c < d → p ≤ c*q % (2*p)) →
  ¬ (¬ 5 ∣ p - 1 ∧ 11*p + 9 ≤ 3*q ∧ q ≠ 6*p + 1) →
@@ -4005,19 +4107,28 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
   by_cases hP : (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J0] 1 = p * q ∧ (∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ p * q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → (fun d => d + 1 + Nat.gcd d (p * q))^[js k + i] 1 % r = (2 * (js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2 * (p * q) - 2 * (J0 + 1))
   · obtain ⟨r, J0, js, es, hr, hr2, hJ, hfit, hrun, hdist, hE'⟩ := hP
     exact MO487119NL.period_it (p * q) r J0 js es (Nat.mul_pos hp.pos hq.pos) hr hr2 hJ hfit hrun hdist hE'
-  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ 4 * p < 3 * q ∧ 3 * q < 8 * p)
-  · obtain ⟨ha, hb, h1, h2'⟩ := hI
+  by_cases hI : (p % 5 = 2 ∧ q % 5 = 3 ∧ 4 * p < 3 * q ∧ 3 * q < 10 * p)
+  · obtain ⟨ha, hb, h1, h10⟩ := hI
     have h28 : 28 ≤ p := by
       by_contra hlt
       have h22 : p = 22 := by omega
       rw [h22] at hp
       exact absurd hp (by norm_num)
-    rcases Nat.lt_or_ge (2 * p) q with hq2 | hq2
-    · exact MO487119R1I.R1_I p q hp hq h13 hq2 h2' ⟨ha, hb⟩
-    · have hq2' : q < 2 * p := by omega
-      rcases Nat.lt_or_ge (5 * p) (3 * q) with h5 | h5
-      · exact MO487119SA.S_A p q hp hq (by omega) h5 hq2' (by omega)
-      · exact MO487119SB.S_B1 p q hp hq h28 h1 (by omega) ⟨ha, hb⟩
+    have h5 : ¬ 5 ∣ p - 1 := by omega
+    rcases Nat.lt_or_ge (3 * q) (8 * p) with h2' | h8
+    · rcases Nat.lt_or_ge (2 * p) q with hq2 | hq2
+      · exact MO487119R1I.R1_I p q hp hq h13 hq2 h2' ⟨ha, hb⟩
+      · have hq2' : q < 2 * p := by omega
+        rcases Nat.lt_or_ge (5 * p) (3 * q) with h5' | h5'
+        · exact MO487119SA.S_A p q hp hq (by omega) h5' hq2' h5
+        · exact MO487119SB.S_B1 p q hp hq h28 h1 (by omega) ⟨ha, hb⟩
+    · rcases Nat.lt_or_ge (4 * q) (11 * p) with h11 | h11
+      · exact MO487119IE.L8 p q hp hq h13 h5 (by omega) h11
+      · rcases Nat.lt_or_ge (9 * q) (25 * p) with h25 | h25
+        · exact MO487119IE.L6g p q hp hq h13 h5 (by omega) h25
+        · rcases Nat.lt_or_ge q (3 * p) with h3 | h3
+          · exact MO487119IID.L7 p q hp hq h13 h5 (by omega) h3
+          · exact MO487119IF.L9 p q hp hq h13 h5 (by omega) h10
   by_cases hII : (p % 5 = 3 ∧ q % 5 = 2)
   · exact MO487119II.II_all p q hp hq h13 hpq hp3 hq3 hII
   by_cases hG : (¬ 5 ∣ p - 1 ∧ ∃ b d, d ≤ p ∧ b * q + q + 11 * p + 9 ≤ d * q ∧ ∀ c, c % 2 = 1 → b < c → c < d → p ≤ c * q % (2 * p))
