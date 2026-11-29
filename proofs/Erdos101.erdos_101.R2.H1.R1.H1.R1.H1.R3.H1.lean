@@ -1,78 +1,45 @@
 import OMAReductions.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3
-import Mathlib
 
-namespace E101W47485H1
-open EuclideanGeometry Finset
-open scoped Classical
+-- Step Erdos101.erdos_101.R2.H1.R1.H1.R1.H1.R3.H1: hypothesis H1 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R1.H2.R2
+-- Credit: @heftystepon123-bit
 
-lemma line_eq_of_mem_lwp4 {S : Set (EuclideanSpace ℝ (Fin 2))}
-    {L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2))}
-    (hL : L ∈ linesWithPointsFor 4 S)
-    {a b : EuclideanSpace ℝ (Fin 2)} (ha : a ∈ L) (hb : b ∈ L) (hab : a ≠ b) :
-    line[ℝ, a, b] = L := by
-  obtain ⟨⟨p, _, q, _, hpq, rfl⟩, _⟩ := hL
-  have hfinL : Module.finrank ℝ (line[ℝ, p, q]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hpq)
-  have hfinab : Module.finrank ℝ (line[ℝ, a, b]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.mpr hab)
-  apply (AffineSubspace.eq_iff_direction_eq_of_mem (left_mem_affineSpan_pair ℝ a b) ha).mpr
-  apply Submodule.eq_of_le_of_finrank_eq
-  · exact AffineSubspace.direction_le (affineSpan_pair_le_of_mem_of_mem ha hb)
-  · exact hfinab.trans hfinL.symm
-
-lemma card_offDiag_pairs (T : Finset (EuclideanSpace ℝ (Fin 2))) :
-    ((T ×ˢ T).filter (fun pq => pq.1 ≠ pq.2)).card = T.card * T.card - T.card := by
-  have hdiag : ((T ×ˢ T).filter (fun pq => pq.1 = pq.2)) = T.image (fun p => (p, p)) := by
-    ext ⟨p, q⟩
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_image]
-    constructor
-    · rintro ⟨⟨hp, _⟩, rfl⟩; exact ⟨p, hp, rfl⟩
-    · rintro ⟨r, hr, h⟩; cases h; exact ⟨⟨hr, hr⟩, rfl⟩
-  have hdiag_card : ((T ×ˢ T).filter (fun pq => pq.1 = pq.2)).card = T.card := by
-    rw [hdiag, Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1)]
-  have hsplit := Finset.card_filter_add_card_filter_not (s := T ×ˢ T) (fun pq => pq.1 = pq.2)
-  rw [hdiag_card, Finset.card_product] at hsplit
-  have hle : T.card ≤ T.card * T.card := Nat.le_mul_self T.card
-  change T.card + ((T ×ˢ T).filter (fun pq => pq.1 ≠ pq.2)).card = T.card * T.card at hsplit
-  omega
-
-end E101W47485H1
-
+open scoped Classical in
+open EuclideanGeometry Finset in
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R1_H1_R1_H1_R3.H1 := by
-  classical
   intro S A hA
-  let P : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) →
-      Finset (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :=
-    fun L => ((S.filter (fun p => p ∈ L)) ×ˢ (S.filter (fun p => p ∈ L))).filter
-      (fun pq => pq.1 ≠ pq.2)
-  have hSL_card : ∀ L ∈ A, (S.filter (fun p => p ∈ L)).card = 4 := by
-    intro L hL
-    have hnc := (hA L hL).2
-    have hset : ((S.filter (fun p => p ∈ L) : Finset (EuclideanSpace ℝ (Fin 2))) :
-        Set (EuclideanSpace ℝ (Fin 2))) = (L : Set _) ∩ (S : Set _) := by
+  have h4 : ∀ L ∈ A, (S.filter (· ∈ L)).card = 4 := fun L hL => by
+    have hset : ((S.filter (· ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ (S : Set ℝ²) := by
       ext x; simp [and_comm]
-    rw [← Set.ncard_coe_finset, hset]
-    exact hnc
-  have hPL_card : ∀ L ∈ A, (P L).card = 12 := by
-    intro L hL
-    dsimp [P]
-    rw [E101W47485H1.card_offDiag_pairs, hSL_card L hL]
-  have hbi : (A.biUnion P).card = 12 * A.card := by
-    rw [Finset.card_biUnion]
-    · rw [Finset.sum_congr rfl hPL_card, Finset.sum_const, smul_eq_mul, mul_comm]
-    · intro L1 hL1 L2 hL2 hne
-      change Disjoint _ _
-      rw [Finset.disjoint_left]
-      intro ⟨p, q⟩ hpq1 hpq2
-      simp only [P, Finset.mem_coe, Finset.mem_filter, Finset.mem_product] at hpq1 hpq2 hL1 hL2
-      have e1 := E101W47485H1.line_eq_of_mem_lwp4 (hA L1 hL1) hpq1.1.1.2 hpq1.1.2.2 hpq1.2
-      have e2 := E101W47485H1.line_eq_of_mem_lwp4 (hA L2 hL2) hpq2.1.1.2 hpq2.1.2.2 hpq2.2
-      exact hne (e1.symm.trans e2)
-  have hsub : A.biUnion P ⊆ (S ×ˢ S).filter (fun pq => pq.1 ≠ pq.2) := by
-    refine Finset.biUnion_subset.mpr fun L _ ⟨p, q⟩ hpq => ?_
-    simp only [P, Finset.mem_filter, Finset.mem_product] at hpq ⊢
-    exact ⟨⟨hpq.1.1.1, hpq.1.2.1⟩, hpq.2⟩
-  rw [← hbi, ← E101W47485H1.card_offDiag_pairs S]
-  exact Finset.card_le_card hsub
+    have h := (hA L hL).2; rwa [← hset, Set.ncard_coe_finset] at h
+  have hsum : ∑ p ∈ S, (A.filter (p ∈ ·)).card = 4 * A.card := by
+    calc ∑ p ∈ S, (A.filter (p ∈ ·)).card
+        = ∑ L ∈ A, (S.filter (· ∈ L)).card := by simp only [card_filter]; exact sum_comm
+      _ = ∑ _ ∈ A, 4 := sum_congr rfl h4
+      _ = 4 * A.card := by rw [sum_const, smul_eq_mul, mul_comm]
+  have hdeg : ∀ p ∈ S, 3 * (A.filter (p ∈ ·)).card ≤ S.card - 1 := fun p hpS => by
+    let Ap := A.filter (p ∈ ·)
+    let F : AffineSubspace ℝ ℝ² → Finset ℝ² := fun L => (S.filter (· ∈ L)).erase p
+    have hFdisj : (Ap : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint F := by
+      intro L₁ hL₁ L₂ hL₂ hne
+      dsimp only [Function.onFun]; rw [disjoint_left]
+      intro q hq₁ hq₂
+      obtain ⟨hL₁A, hp₁⟩ := mem_filter.mp hL₁; obtain ⟨hL₂A, hp₂⟩ := mem_filter.mp hL₂
+      obtain ⟨hqp, hq₁'⟩ := mem_erase.mp hq₁; obtain ⟨_, hq₂'⟩ := mem_erase.mp hq₂
+      obtain ⟨a₁, _, b₁, _, _, e₁⟩ := (hA L₁ hL₁A).1; obtain ⟨a₂, _, b₂, _, _, e₂⟩ := (hA L₂ hL₂A).1
+      subst e₁; subst e₂
+      exact hne ((affineSpan_pair_eq_of_mem_of_mem_of_ne hp₁ (mem_filter.mp hq₁').2 hqp.symm).symm.trans
+        (affineSpan_pair_eq_of_mem_of_mem_of_ne hp₂ (mem_filter.mp hq₂').2 hqp.symm))
+    have hle := card_le_card (show Ap.biUnion F ⊆ S.erase p from fun q hq => by
+      obtain ⟨_, _, hqL⟩ := mem_biUnion.mp hq; obtain ⟨hqp, hqS⟩ := mem_erase.mp hqL
+      exact mem_erase.mpr ⟨hqp, (mem_filter.mp hqS).1⟩)
+    rw [card_biUnion hFdisj, sum_congr rfl (fun L hL => by
+      obtain ⟨hLA, hpL⟩ := mem_filter.mp hL
+      rw [card_erase_of_mem (mem_filter.mpr ⟨hpS, hpL⟩), h4 L hLA]),
+      sum_const, smul_eq_mul, mul_comm, card_erase_of_mem hpS] at hle
+    exact hle
+  have h12 : 12 * A.card ≤ S.card * (S.card - 1) := by
+    calc 12 * A.card = 3 * ∑ p ∈ S, (A.filter (p ∈ ·)).card := by rw [hsum]; ring
+      _ = ∑ p ∈ S, 3 * (A.filter (p ∈ ·)).card := mul_sum _ _ _
+      _ ≤ ∑ _ ∈ S, (S.card - 1) := sum_le_sum hdeg
+      _ = S.card * (S.card - 1) := by rw [sum_const, smul_eq_mul]
+  rwa [Nat.mul_sub_left_distrib, mul_one] at h12
