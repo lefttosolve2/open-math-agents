@@ -24,6 +24,9 @@ p^w exactly dividing n(n+1).
 * H2: a odd and some prime p ≥ 5 of n(n+1) is second-order irregular for c: p^2 | Q_e(p) and
   p^3 | Q_c(p) (c even), or p^3 | Q_(c-1)(p) or p^(b-3) | c (c odd). For each irregular pair this is
   two residue classes of the exponent mod p(p-1) (computed for all 15 pairs with p < 300).
+  The hypothesis also carries what main proves in that case: a < nb, and every odd prime power
+  q^w of n(n+1) with q not second-order irregular has q^((b-2)w) | c(c-1) (odd_a_part). So if M is
+  the part of n(n+1) at the irregular primes, (T/M)^(b-2) ≤ c(c-1) < n^2 b^4, hence n + 1 < 32 M.
 * H3: finite check: a odd, b in {4,5}, n ≤ 30, a < nb.
 
 Tested: the finite box was checked exhaustively in exact integers (5 ≤ n ≤ 30, b in {4,5},
@@ -2059,9 +2062,41 @@ theorem odd_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hn4 : n % 4 = 1 ∨ n % 4 = 2
   obtain ⟨h5, h30⟩ := ga_box a b c n hb hn han hcb (by omega) (Nat.le_of_dvd hpos hd)
   exact ⟨h5, h30, han⟩
 
+/-- Odd a ≥ 3: the equation forces a < nb, and every odd prime power q^w of n(n+1) either has q
+second-order irregular for c or satisfies q^((b-2)w) | c(c-1). -/
+theorem odd_a_part (a b c n : ℕ) (hn : 5 ≤ n) (hao : Odd a) (ha3 : 3 ≤ a) (hb : 4 ≤ b)
+    (hc : a * b < c)
+    (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c) :
+    a < n * b ∧ (∀ q : ℕ, q.Prime → q ≠ 2 → ∀ w : ℕ, q ^ w ∣ n * (n + 1) → (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c)))) ∨ q ^ ((b - 2) * w) ∣ c * (c - 1)) := by
+  refine ⟨?_, ?_⟩
+  · by_contra hcon
+    exact (ga_size a b c n hb hn (by omega) hc).ne heq
+  intro q hq hq2 w hw
+  by_cases hbad : (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c))))
+  · exact Or.inl hbad
+  right
+  rcases Nat.eq_zero_or_pos w with rfl | hw0
+  · simp
+  obtain ⟨N, V, m, hN, hNm, hm, hwV⟩ := c2_split q w n (by omega) hq hw0 hw
+  have hpc := prime_core q n a b c N V m hq hq2 hao ha3 hb hc hN hNm hm heq
+    (fun he hr h2 h3 => by
+      have hq3 : q ≠ 3 := by
+        rintro rfl
+        obtain ⟨j, hj⟩ := he
+        omega
+      exact hbad ⟨five_le q hq hq2 hq3, Or.inl ⟨he, hr, h2, h3⟩⟩)
+    (fun ho hr h2 => by
+      have hq3 : q ≠ 3 := by
+        rintro rfl
+        obtain ⟨j, hj⟩ := ho
+        omega
+      exact ⟨fun h3 => hbad ⟨five_le q hq hq2 hq3, Or.inr ⟨ho, hr, h2, Or.inl h3⟩⟩,
+        fun h4 => hbad ⟨five_le q hq hq2 hq3, Or.inr ⟨ho, hr, h2, Or.inr h4⟩⟩⟩)
+  exact (pow_dvd_pow q (Nat.mul_le_mul_left (b - 2) hwV)).trans hpc
+
 def H1 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
-def H2 : Prop := ∀ a b c n s q : ℕ, 3 ≤ a → Odd a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
+def H2 : Prop := ∀ a b c n s q : ℕ, 3 ≤ a → Odd a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → a < n * b → (∀ q : ℕ, q.Prime → q ≠ 2 → ∀ w : ℕ, q ^ w ∣ n * (n + 1) → (5 ≤ q ∧ ((Even c ∧ c % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ (c % (q - 1)) ∧ q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ c) ∨ (Odd c ∧ (c - 1) % (q - 1) ≠ 0 ∧ q ^ 2 ∣ ∑ k ∈ Finset.range q, k ^ ((c - 1) % (q - 1)) ∧ (q ^ 3 ∣ ∑ k ∈ Finset.range q, k ^ (c - 1) ∨ q ^ (b - 3) ∣ c)))) ∨ q ^ ((b - 2) * w) ∣ c * (c - 1)) → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
 def H3 : Prop := ∀ a b c n : ℕ, 3 ≤ a → Odd a → 4 ≤ b → b ≤ 5 → 5 ≤ n → n ≤ 30 → n % 8 = 2 → a < n * b → a * b < c → c + 2 ≤ a * b + b → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
@@ -2073,7 +2108,9 @@ theorem main : H1 → H2 → H3 → OMA.R_mo_144208_R1_H4_R1_H3_R1.H3 := by
     obtain ⟨j, hj⟩ := hao
     omega
   by_cases hirr : (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c))))
-  · exact h2 a b c n s q ha3 hao hq hbq hb hc hcb hn hn5 h2adic hirr
+  · intro heq
+    obtain ⟨han, hgood⟩ := odd_a_part a b c n hn5 hao ha3 hb hc heq
+    exact h2 a b c n s q ha3 hao hq hbq hb hc hcb hn hn5 h2adic han hgood hirr heq
   intro heq
   obtain ⟨hb5, hn30, han⟩ := odd_a_core a b c n hn5 (by omega) hao ha3 hb hc hcb heq hirr
   exact h3 a b c n ha3 hao hb hb5 hn5 hn30 hn han hc hcb heq
