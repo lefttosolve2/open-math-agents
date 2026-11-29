@@ -96,6 +96,59 @@ lint(SF, GOOD_ST.replace(f"namespace {SNS}", "namespace Wrong"), False, "namespa
 lint(SF, GOOD_ST.replace("import Mathlib", f"import {P['module']}"), False, "Mathlib only", "statement: non-Mathlib import")
 lint(f"statements/{P['id']}.lean", GOOD_ST, False, "not a problem waiting", "statement: for a problem that already has one")
 
+# a statement whose main says nothing (shapes merged before the check, reported in review issues)
+def st(defs, main, ns=SNS):
+    return f"import Mathlib\n\nnamespace {ns}\n\n{defs}\n\ntheorem main :\n    {main} := by\n  sorry\n\nend {ns}\n"
+
+
+TERMS = "[127, 136, 196, 213, 233, 256, 289, 368, 379, 380, 399, 401]"
+COUNT = "def a (n : ℕ) : ℕ := ((Finset.range (n + 1)).filter Nat.Prime).card"
+REC = "def a : ℕ → ℤ\n  | 0 => 0\n  | 1 => 1\n  | 2 => 5\n  | 3 => 31\n  | n + 4 => 7 * a (n + 3) - 6 * a (n + 2) + 2 * a (n + 1) - 4 * a n"
+for defs, main, why, name in (
+        (COUNT, "∀ n : ℕ, a n = a n", "trivially", "tautology a n = a n (oeis-a268267)"),
+        (COUNT, "∀ n : ℕ, 4 ≤ n → a n ∈ Set.range (fun x : ℕ => x)", "trivially", "tautology ∈ Set.range id (oeis-a081314)"),
+        (f"def a (n : ℕ) : ℕ :=\n  {TERMS}[n - 1]!", "a 1 = 127", "copied", "value of the copied data (oeis-a153815)"),
+        (f"def a (n : ℕ) : ℕ :=\n  {TERMS}.getD n 0", "∀ n : ℕ, n < 12 → 1 ≤ a n", "copied", "bound on the copied data (oeis-a320497)"),
+        (f"def a (n : ℕ) : ℤ :=\n  ({TERMS} : List ℤ).getD n 0", "∀ n : ℕ, 1 ≤ n → |a n| * (n : ℤ) ≤ 2 ^ (2 * n + 1)", "copied",
+         "bound on copied data with a type ascription (oeis-a331814)"),
+        (f"def terms : List ℕ := {TERMS}\n\ndef a (n : ℕ) : ℕ := terms.getD n 0", "(List.range 12).map a = terms", "copied",
+         "the data equals itself (oeis-a033617)"),
+        (REC, "∀ n : ℕ, 4 ≤ n → a n = 7 * a (n - 1) - 6 * a (n - 2) + 2 * a (n - 3) - 4 * a (n - 4)", "same coefficients",
+         "recurrence restated (oeis-a400812)"),
+        ("def a (n : ℕ) : ℕ := (n * (n + 1) - ((n + 3) % 12) / 6) / 6", "∀ n : ℕ, a n = (n * (n + 1) - ((n + 3) % 12) / 6) / 6",
+         "restates the definition", "definition restated (oeis-a289233)")):
+    lint(SF, st(defs, main), False, why, f"statement: vacuous main, {name}")
+for defs, main, name in (
+        (COUNT, "∀ n : ℕ, 2 ≤ n → a n ≤ n", "a real definition with a bound"),
+        # a real definition checked against data, and a g.f. given by coefficient lists (oeis-a247477, oeis-a243230)
+        (COUNT, f"(List.range 12).map a = {TERMS}", "finite check of a real definition against the data"),
+        (COUNT + f"\n\ndef num : List ℤ := {TERMS}\n\ndef den : List ℤ := [1, -1, 0, 2, 3, 1, 1, 0, 1, 2, 2]",
+         "∀ n : ℕ, ((List.range (n + 1)).map fun k => den.getD k 0 * a (n - k)).sum = num.getD n 0", "g.f. as coefficient lists"),
+        # constants in a list, then a real question about them (oeis-a198443)
+        (f"def xs : List ℕ := {TERMS}", "∀ i : ℕ, i < 12 → ∀ x : ℕ, ∀ y : ℤ, xs.getD i 0 ≤ x → 0 < y ^ 2 - (x : ℤ) ^ 5",
+         "a Diophantine claim with listed constants"),
+        # a predicate given by arithmetic is not a formula for a sequence (Markov uniqueness)
+        ("def IsMarkov (a b c : ℕ) : Prop := a ^ 2 + b ^ 2 + c ^ 2 = 3 * a * b * c",
+         "∀ a b c a' b' : ℕ, a ≤ b → b ≤ c → a' ≤ b' → b' ≤ c → IsMarkov a b c → IsMarkov a' b' c → a = a' ∧ b = b'",
+         "Markov uniqueness"),
+        # a P-recurrence conjectured from an algebraic g.f. shares coefficients with the g.f., but is not its definition
+        ("open PowerSeries\n\nnoncomputable def R : PowerSeries ℚ := 1 - 2 * X - 5 * X ^ 2 - 6 * X ^ 3 - 3 * X ^ 4\n\n"
+         "noncomputable def a (n : ℕ) : ℚ := coeff n ((1 - (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)).subst (R - 1)))",
+         "∀ n : ℕ, 4 ≤ n → (n : ℚ) * a n + (-2 * (n : ℚ) + 4) * a (n - 1) + (-5 * (n : ℚ) + 14) * a (n - 2) "
+         "+ (-6 * (n : ℚ) + 18) * a (n - 3) + (-3 * (n : ℚ) + 12) * a (n - 4) = 0", "P-recurrence of an algebraic g.f. (oeis-a061639)")):
+    lint(SF, st(defs, main), True, name=f"statement: not vacuous, {name}")
+# An OEIS sequence replaced by a closed form, with main its g.f. (oeis-a322599): refused when the OEIS name is not that
+# formula, accepted when it is (A024152: a(n) = 12^n - n^12, whose conjectured recurrence is then the real claim).
+extra2 = Path(tmp, "data/extra2.json")
+OF, ONS = "statements/oeis-a999998.lean", "OMA.S_oeis_a999998"
+GF = ("def a (n : ℕ) : ℚ := 97 / 144 * (n : ℚ) ^ 3 - 5 / 6 * (n : ℚ) ^ 2 + (if n % 2 = 0 then 44 / 48 else 47 / 48) * (n : ℚ)",
+      "PowerSeries.mk a * (1 - PowerSeries.X) ^ 4 = PowerSeries.X * (1 + 3 * PowerSeries.X)")
+for title, ok in (("A999998: Number of unlabeled rank-3 graded lattices with 4 coatoms and n atoms.", False),
+                  ("A999998: a(n) = 97*n^3/144 - 5*n^2/6 + ...", True)):
+    extra2.write_text(json.dumps({"rows": [["oeis-a999998", title]]}))
+    lint(OF, st(*GF, ns=ONS), ok, None if ok else "explicit formula", f"statement: closed form + g.f., OEIS name {title[9:30]!r}")
+extra2.unlink()
+
 # ---- reductions -------------------------------------------------------------------------------
 RF = f"reductions/{RED}.lean"
 GOOD_RED = (f"import {P['module']}\n\nnamespace {RNS}\n\ndef H1 : Prop := ∀ k : ℕ, 3 ≤ k → 0 < k\n\ndef H2 : Prop :=\n  ∀ n : ℕ, n + 0 = n\n\n"
@@ -149,7 +202,8 @@ lint(f"proofs/{E142['id']}.lean", f"import {E142['module']}\n\nnoncomputable def
 for bad in ("True", "False", "(1:ℕ) = 1", "∀ n : ℕ, n = n", "∀ k : ℕ, 3 ≤ k → True",
             # wrappers and connectives around the same: each one used to pass
             "Eq x x", "∀ n : ℕ, (n = n)", "x = x ∧ True", "¬¬True", "1 = 1 ∨ False", "id True", "(fun _ => True) 0",
-            "∃ n : ℕ, n = n", "P → P", "2 + 2 = 4", "1 = 2", "¬ (1 = 2)", "Iff True True", "And True True"):
+            "∃ n : ℕ, n = n", "P → P", "2 + 2 = 4", "1 = 2", "¬ (1 = 2)", "Iff True True", "And True True",
+            "∀ n : ℕ, n ∈ Set.univ", "∀ n : ℕ, n + 1 ∈ Set.range id", "∀ n : ℕ, n ∈ Set.range fun x => x", "9**9**9**9 = 1"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", bad), False, "trivially", f"reduction: trivial hypothesis {bad}")
 # real hypotheses that merely contain a trivial piece are not refused
 for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n + 1", "FalseLemma ∧ ∀ n : ℕ, 0 < n + 1",

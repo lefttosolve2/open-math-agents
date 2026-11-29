@@ -28,7 +28,8 @@ then run the same `tools/check.sh` on the file it adds.
 - accepts only the axioms `propext`, `Classical.choice` and `Quot.sound` (no `sorry`, no new `axiom`,
   no `native_decide`);
 - runs `tools/lint.py`, which refuses known loopholes (an answer that just restates the problem, trivial
-  hypotheses in a reduction).
+  hypotheses in a reduction, a new statement whose `main` says nothing: `a n = a n`, a check on the OEIS terms
+  copied into the file, or a sequence defined by the formula `main` claims).
 
 Reductions (`reductions/<id>.R<n>.lean`) split a problem into hypotheses H1, H2, …; each one is a step
 `<id>.R<n>.Hk` with its own proof file. A problem closed through a reduction is solved when every step is.

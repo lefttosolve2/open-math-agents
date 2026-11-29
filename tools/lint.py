@@ -53,6 +53,16 @@ def secondary_ids():
                 yield row[0]
 
 
+def secondary_title(problem):
+    """The name of a long-tail problem (an OEIS entry's: `A000045: Fibonacci numbers ...`), or None."""
+    if _extra2.exists():
+        with _extra2.open(encoding="utf-8") as source:
+            for row in json.load(source)["rows"]:
+                if row[0] == problem and len(row) > 1 and isinstance(row[1], str):
+                    return row[1]
+    return None
+
+
 def mathoverflow_ids():
     if _extra3.exists():
         with gzip.open(_extra3, "rt", encoding="utf-8") as source:
@@ -342,6 +352,329 @@ if target.get("decl"):
     if re.search(r"(?<![\w.])" + d + r"(?![\w.])", re.sub(r"type_of%\s*@" + d, "", code)):
         errors.append(f"the file must not use the upstream declaration {target['decl']} itself")
 
+# ---- trivial propositions (a reduction's hypotheses, a statement's main) --------------------------
+_OPEN, _CLOSE = "([{⟨⦃", ")]}⟩⦄"
+
+
+def _close_of(t, i):
+    """Index of the bracket that closes t[i], or -1."""
+    d = 0
+    for j in range(i, len(t)):
+        if t[j] in _OPEN: d += 1
+        elif t[j] in _CLOSE:
+            d -= 1
+            if d == 0: return j
+    return -1
+
+
+def _binder_at(t, i):
+    if t[i] in "∀∃λΠ": return True
+    if i > 0 and (t[i - 1].isalnum() or t[i - 1] in "_.'"): return False
+    return any(t.startswith(w, i) and (i + len(w) == len(t) or not (t[i + len(w)].isalnum() or t[i + len(w)] in "_.'"))
+               for w in ("fun", "let", "have", "show"))
+
+
+def _split(t, ops):
+    """t split at its top-level occurrences of ops: outside brackets and before any binder (whose body runs to the end)."""
+    parts, d, last, i = [], 0, 0, 0
+    while i < len(t):
+        c = t[i]
+        if c in _OPEN: d += 1
+        elif c in _CLOSE: d -= 1
+        elif d == 0:
+            if _binder_at(t, i): break
+            op = next((o for o in ops if t.startswith(o, i)), None)
+            if op and not (op == "=" and (t[i + 1:i + 2] in (">", "=") or t[i - 1:i] in (":", "=", "<", ">", "!"))) \
+                    and not (op in ("<", ">") and (t[i + 1:i + 2] == "=" or t[i - 1:i] in ("=", "-", "<"))):
+                parts.append((t[last:i].strip(), op)); last = i + len(op); i = last; continue
+        i += 1
+    parts.append((t[last:].strip(), None))
+    return parts
+
+
+def _norm(t):
+    t = " ".join(t.split())
+    for a, b in (("<->", "↔"), ("->", "→"), ("/\\", "∧"), ("\\/", "∨"), ("!=", "≠")):
+        t = t.replace(a, b)
+    t = re.sub(r"\(\s*(\d+)\s*:\s*[^()]*\)", r"\1", t)  # (1 : ℕ) -> 1
+    while t[:1] == "(" and _close_of(t, 0) == len(t) - 1:
+        t = t[1:-1].strip()
+    return t
+
+
+def _args(t):
+    """Top-level space-separated words of an application `f a b`."""
+    out, d, cur = [], 0, ""
+    for c in t:
+        if c in _OPEN: d += 1
+        elif c in _CLOSE: d -= 1
+        if c == " " and d == 0:
+            if cur: out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    return out + ([cur] if cur else [])
+
+
+def _triv(t, depth=0):
+    """'T' plainly true, 'F' plainly false, '?' trivially decidable either way, None: not obviously trivial."""
+    if depth > 60: return None
+    t = _norm(t)
+    rec = lambda s: _triv(s, depth + 1)
+    if t in ("True", "⊤"): return "T"
+    if t in ("False", "⊥"): return "F"
+    # a leading ∀/∃ x, body: as trivial as its body (for a nonempty domain)
+    m = re.match(r"^(∀|∃!|∃|Π)", t)
+    if m:
+        j, d = m.end(), 0
+        while j < len(t) and not (t[j] == "," and d == 0):
+            d += t[j] in _OPEN; d -= t[j] in _CLOSE; j += 1
+        if j >= len(t): return None
+        r = rec(t[j + 1:])
+        return None if m.group(1) == "∃!" and r != "F" else r
+    # (fun x => body) a: as trivial as the body, whatever x is
+    if t[:1] == "(":
+        j = _close_of(t, 0)
+        inner = _norm(t[1:j]) if j > 0 else ""
+        fm = re.match(r"^(fun|λ)\s[^=↦]*(=>|↦)\s*(.*)$", inner)
+        if fm and t[j + 1:].strip(): return rec(fm.group(3))
+    for ops in (("↔",), ("→",), ("∨",), ("∧",)):
+        parts = [p for p, _ in _split(t, ops)]
+        if len(parts) < 2: continue
+        rs = [rec(p) for p in parts]
+        if ops[0] == "↔":
+            if len(parts) != 2: return None
+            if _norm(parts[0]) == _norm(parts[1]): return "T"
+            if rs[0] in ("T", "F") and rs[1] in ("T", "F"): return "T" if rs[0] == rs[1] else "F"
+            return "?" if None not in rs else None
+        if ops[0] == "→":
+            *prem, concl = parts
+            if rs[-1] == "T" or "F" in rs[:-1] or _norm(concl) in [_norm(p) for p in prem]: return "T"
+            if all(r == "T" for r in rs[:-1]): return rs[-1]
+            return "?" if None not in rs else None
+        if ops[0] == "∨":
+            if "T" in rs: return "T"
+            if all(r == "F" for r in rs): return "F"
+            return "?" if None not in rs else None
+        if "F" in rs: return "F"
+        if all(r == "T" for r in rs): return "T"
+        return "?" if None not in rs else None
+    if t[:1] == "¬":
+        r = rec(t[1:])
+        return {"T": "F", "F": "T"}.get(r, r)
+    a = _args(t)
+    if len(a) == 2 and a[0] in ("id", "Id", "Not"):
+        r = rec(a[1])
+        return {"T": "F", "F": "T"}.get(r, r) if a[0] == "Not" else r
+    if len(a) == 3 and a[0] in ("Eq", "HEq", "Iff", "And", "Or"):
+        if a[0] in ("Eq", "HEq"): return "T" if _norm(a[1]) == _norm(a[2]) else None
+        return rec(f"({a[1]}) {dict(Iff='↔', And='∧', Or='∨')[a[0]]} ({a[2]})")
+    # x ∈ Set.univ, x ∈ Set.range id, x ∈ Set.range (fun y => y)
+    mem = _split(t, ("∈",))
+    if len(mem) == 2 and re.fullmatch(r"\(?\s*Set\.(univ|range\s+(id|\(?\s*(fun|λ)\s+(\w+)\s*(:[^=↦]*)?(=>|↦)\s*\4\s*\)?))\s*(:[^()]*)?\)?",
+                                      _norm(mem[1][0])):
+        return "T"
+    rel = _split(t, ("==", "≠", "≤", "≥", "<=", ">=", "=", "<", ">"))
+    if len(rel) == 2:
+        (lhs, op), (rhs, _) = rel
+        lhs, rhs = _norm(lhs), _norm(rhs)
+        if lhs and lhs == rhs: return "F" if op in ("≠", "<", ">") else "T"
+        closed = r"[\d\s+*()]+"
+        if lhs and rhs and re.fullmatch(closed, lhs) and re.fullmatch(closed, rhs) and "**" not in lhs + rhs:  # no 9**9**9
+            try:
+                x, y = eval(lhs, {"__builtins__": {}}), eval(rhs, {"__builtins__": {}})
+            except Exception:
+                return "?"
+            v = {"==": x == y, "=": x == y, "≠": x != y, "≤": x <= y, "<=": x <= y, "≥": x >= y, ">=": x >= y, "<": x < y, ">": x > y}[op]
+            return "T" if v else "F"
+        if lhs and rhs and re.fullmatch(r"[\d\s+*()\-/%^]+", lhs) and re.fullmatch(r"[\d\s+*()\-/%^]+", rhs): return "?"
+    return None
+
+
+def trivial_hypothesis(txt):
+    """A hypothesis that is plainly true or false says nothing: its step would earn points for `rfl` (or never close).
+    Text-level check of the obvious shapes (True/False combined with ∧ ∨ → ↔ ¬, x = x, Eq x x, closed numerals,
+    id/fun wrappers, under ∀/∃); it cannot catch everything (`∀ n, n + 0 = n`), so a person still reviews
+    reductions of famous problems."""
+    return _triv(txt) is not None
+
+
+# ---- vacuous statements ------------------------------------------------------------------------
+# A statement is merged after a person reviewed it, but a `main` that says nothing about the problem still uses up a
+# review and, once proved, counts as a solved open problem. Shapes merged before this check existed (review issues
+# lefttosolve2/open-math-agents#116499, #116501, #116504, #116698, #116703, #116759, #116763, #114249, ...):
+#   - main is plainly true or false: `∀ n, a n = a n`, `a n ∈ Set.range (fun x => x)` (the test used for hypotheses);
+#   - main only reads numbers copied into the file: the sequence is a lookup into a list of 10 or more numbers (the
+#     known terms), `[...].getD n 0` or `[...][n - 1]!`, so main checks the copy, not the sequence;
+#   - main restates the definition: the sequence is computed by the recurrence main claims (same coefficients), or
+#     main is `a n = <the body of a>`;
+#   - for an OEIS entry whose name is not a formula: the sequence is replaced by an explicit formula of n and main is
+#     an identity about that formula (its generating function, a recurrence), which is algebra, not the conjecture.
+# Text-level and conservative: a definition that counts, recurses, quantifies or calls Mathlib is never taken for data
+# or for a formula, and the review still decides everything else.
+_DECL_RE = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|scoped)\s+)*"
+                      r"(def|abbrev|instance|inductive|structure|class|theorem|lemma|example|mutual|end|namespace|open|section|"
+                      r"variable|universe|set_option)\b[ \t]*([^\s:({\[⦃]*)", re.M)
+_IDENT_RE = re.compile(r"[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
+_NUMLIST_RE = re.compile(r"\[\s*-?\d+(?:\s*,\s*-?\d+)*\s*\]")
+_TYPES = {"ℕ", "ℤ", "ℚ", "ℝ", "Nat", "Int", "Rat", "Real", "Bool"}
+_KEYWORDS = _TYPES | {"fun", "λ", "if", "then", "else", "let", "in", "match", "with", "true", "false"}
+_LIST_OPS = {"List", "Array", "Option", "some", "none", "getD", "get", "get!", "get?", "getI", "getLast", "getLastD", "getLast!",
+             "getLast?", "head", "headD", "head!", "head?", "tail", "take", "drop", "reverse", "length", "toList", "toArray"}
+_ARITH = {"Nat.cast", "Int.cast", "Rat.cast", "Int.toNat", "Int.natAbs", "natAbs", "toNat"}
+_IDENTITY = {"PowerSeries", "PowerSeries.mk", "mk", "X", "PowerSeries.X", "PowerSeries.coeff", "coeff", "PowerSeries.C", "C",
+             "Finset.range", "range", "Finset.sum", "List.range", "List.sum", "sum", "map"}
+
+
+def _short_var(tok):
+    return re.fullmatch(r"[^\W\d_][\d₀-₉_']*", tok) is not None
+
+
+def local_defs(code):
+    """name -> (signature, body) of each top-level def/abbrev, in order (the body is empty when it cannot be read)."""
+    found = {}
+    ms = list(_DECL_RE.finditer(code))
+    for m, nxt in zip(ms, ms[1:] + [None]):
+        if m.group(1) in ("def", "abbrev") and m.group(2):
+            text = code[m.end():nxt.start() if nxt else len(code)]
+            body = re.search(r":=|\n\s*\||\bwhere\b", text)  # `… := …`, `def a : ℕ → ℕ | 0 => …`, `… where`
+            found[m.group(2)] = (text[:body.start()], text[body.end() if body.group() == ":=" else body.start():]) if body else (text, "")
+    return found
+
+
+def _refs(text, names):
+    """Local definitions that text mentions."""
+    return {n for tok in _IDENT_RE.findall(text) for n in names if tok == n or tok.startswith(n + ".")}
+
+
+def _only(text, allowed, sig, kinds, local):
+    """Every identifier of text is a keyword, a word of `allowed`, a variable, a word of the signature, or a local
+    definition of one of the kinds `local` (followed only by list access)."""
+    sig_words = set(_IDENT_RE.findall(sig))
+    for tok in _IDENT_RE.findall(text):
+        head, _, rest = tok.partition(".")
+        if head in kinds:
+            if kinds[head] not in local or any(p not in _LIST_OPS for p in rest.split(".") if rest):
+                return False
+        elif not (tok in _KEYWORDS or tok in sig_words or _short_var(tok) or all(p in allowed for p in tok.split("."))):
+            return False
+    return True
+
+
+def classify_defs(defs):
+    """name -> 'data' (a literal list of numbers), 'table' (a lookup into such lists), 'explicit' (a ℕ-indexed number
+    given by arithmetic on n), 'recursive', 'real'; and name -> how many numbers the lists it reads hold."""
+    kinds, size = {}, {}
+    for name, (sig, body) in defs.items():
+        lists = _NUMLIST_RE.findall(body)
+        size[name] = max([sum(len(re.findall(r"\d+", l)) for l in lists)] + [size[n] for n in _refs(body, kinds)])
+        seq = re.fullmatch(r"\s*\(\s*[^\W\d][\w']*\s*:\s*ℕ\s*\)\s*:\s*(ℕ|ℤ|ℚ|ℝ)\s*|\s*:\s*ℕ\s*→\s*(ℕ|ℤ|ℚ|ℝ)\s*", sig)
+        if not body.strip():
+            kinds[name] = "real"
+        elif lists and not (set(_IDENT_RE.findall(body)) - _TYPES - {"List", "Array"}) and \
+                re.fullmatch(r"[\s()\[\],:#]*", _IDENT_RE.sub(" ", _NUMLIST_RE.sub(" ", body))):
+            kinds[name] = "data"
+        elif name in _refs(body, {name}):
+            kinds[name] = "recursive"
+        elif (lists or any(kinds[n] in ("data", "table") for n in _refs(body, kinds))) and \
+                _only(body, _LIST_OPS, sig, kinds, ("data", "table")):
+            kinds[name] = "table"
+        elif seq and _only(body, _ARITH, sig, kinds, ("data", "table", "explicit")):
+            kinds[name] = "explicit"
+        else:
+            kinds[name] = "real"
+    return kinds, size
+
+
+def _shape(t, depth=0):
+    """(premises, atoms) of a statement built from ∀ binders, → and ∧ only; None for any other shape (∃, ¬, ∨, ↔, …)."""
+    t = _norm(t)
+    if depth > 30 or re.search(r"[∃¬≠∣∨↔∉⊂⊆⊃⊇]|\bNot\b|\bExists\b", t):
+        return None
+    if t[:1] == "∀":
+        j, d = 1, 0
+        while j < len(t) and not (t[j] == "," and d == 0):
+            d += t[j] in _OPEN; d -= t[j] in _CLOSE; j += 1
+        return _shape(t[j + 1:], depth + 1) if j < len(t) else None
+    for op in ("∧", "→"):
+        parts = [p for p, _ in _split(t, (op,))]
+        if len(parts) > 1:
+            res = [_shape(p, depth + 1) for p in (parts if op == "∧" else parts[-1:])]
+            if None in res:
+                return None
+            return [p for r in res for p in r[0]] + ([] if op == "∧" else parts[:-1]), [a for r in res for a in r[1]]
+    return [], [t]
+
+
+def _equation(atom):
+    """(lhs, rhs) if atom is one equation, else None."""
+    parts = _split(atom, ("≤", "≥", "=", "<", ">"))
+    return (_norm(parts[0][0]), _norm(parts[1][0])) if [op for _, op in parts] == ["=", None] else None
+
+
+def _coefficients(text, words=None):
+    """Numeric coefficients `c * …` in order; with words, only those multiplying one of them."""
+    return [c for c, w in re.findall(r"(?<![\w.])(\d+)\s*\*\s*[(↑]*\s*([^\W\d][\w'.]*)?", text)
+            if words is None or w.split(".")[0] in words]
+
+
+def vacuous_main(code, stmt, title=None):
+    """Why `theorem main : stmt` says nothing about the problem, or None. title: the OEIS name, for an OEIS entry."""
+    if _triv(stmt) in ("T", "F"):
+        return "the statement of main is trivially true or false (x = x, x ∈ Set.range id, True, …): state the actual problem"
+    defs = local_defs(code)
+    kinds, size = classify_defs(defs)
+    used = _refs(stmt, kinds)
+    if used and all(kinds[n] in ("data", "table") for n in used) and any(kinds[n] == "table" for n in used) \
+            and max(size[n] for n in used) >= 10:
+        return (f"main only uses {', '.join(sorted(used))}, a lookup into numbers copied into the file (the known terms), so it "
+                "checks the copy, not the sequence: define the sequence itself (what it counts or computes) and state the "
+                "open question about it")
+    shape = _shape(stmt)
+    eqs = [_equation(a) for a in shape[1]] if shape else [None]
+    if None in eqs:
+        return None
+    # the definition, restated: a n = <body of a>
+    for lhs, rhs in eqs:
+        for side, other in ((lhs, rhs), (rhs, lhs)):
+            app = _args(side)
+            if app and app[0] in defs and kinds[app[0]] != "data":
+                params = [p for group in re.findall(r"\(\s*([^():]+?)\s*:", defs[app[0]][0]) for p in group.split()]
+                body = defs[app[0]][1]
+                if len(params) == len(app) - 1 and all(_short_var(x) for x in app[1:]):
+                    for p, x in zip(params, app[1:]):
+                        body = re.sub(r"(?<![\w.'])" + re.escape(p) + r"(?![\w'])", x, body)
+                    if body.strip() and re.sub(r"[\s()]", "", body) == re.sub(r"[\s()]", "", other):
+                        return f"main restates the definition of {app[0]}: state the open question about it"
+    # the recurrence the sequence is computed with, restated (same coefficients, in the same order)
+    seen, todo = set(), list(used)
+    while todo:
+        n = todo.pop()
+        if n not in seen:
+            seen.add(n)
+            todo += _refs(defs[n][1], kinds)
+    recursive = {n for n in seen if kinds[n] == "recursive"}
+    engines = recursive | {m for n in recursive for m in _refs(defs[n][1], kinds)} | {n for n in seen if kinds[n] == "explicit"}
+    claimed = _coefficients(stmt)
+    if len(claimed) >= 4:
+        for n in sorted(engines):
+            have = _coefficients(defs[n][1], set(kinds) | set(_IDENT_RE.findall(defs[n][0])))
+            if any(have[i:i + len(claimed)] == claimed for i in range(len(have) - len(claimed) + 1)):
+                return (f"main claims the formula that {n} is computed with (same coefficients): define the sequence itself "
+                        "(what it counts or computes), not by the formula to be proved")
+    # an OEIS sequence replaced by an explicit formula of n, and main an identity about that formula
+    formula = {n for n in used if kinds[n] == "explicit"}
+    if (title is not None and not re.search(r"=|^\s*A\d+\s*:\s*(Expansion|Period|Decimal|Continued|Coefficient)", title)
+            and formula and all(kinds[n] in ("data", "table", "explicit") for n in used)
+            and all(_refs(lhs + " " + rhs, formula) for lhs, rhs in eqs)
+            and all(_only(p, set(), "", {}, ()) for p in shape[0])
+            and _only(stmt, _IDENTITY | _ARITH | _LIST_OPS, "", kinds, ("data", "table", "explicit"))):
+        return (f"the file defines {', '.join(sorted(formula))} by an explicit formula of n, not as the OEIS entry does "
+                f"({title.strip()[:80]}), and main is an identity about that formula, which is algebra: define the sequence "
+                "itself and state the conjectured formula as the claim")
+    return None
+
+
 # ---- per kind ----------------------------------------------------------------------------------
 polarity, theorem = "proof", None
 # Problems that ask for a value: the statement depends on a placeholder defined as `sorry` upstream
@@ -410,6 +743,8 @@ elif ftype == "statement":
         errors.append("must contain exactly one `theorem main : <the statement> := by sorry`")
     elif re.fullmatch(r"\s*(sorry|True|False)\s*", mains[0][0]):
         errors.append("the statement of main is a placeholder: state the actual problem")
+    elif why := vacuous_main(code, mains[0][0], secondary_title(pid) if pid.startswith("oeis-") else None):
+        errors.append(why)
     if len(re.findall(r"\bsorry\b", code)) != 1:
         errors.append("exactly one sorry is allowed: the body of main (definitions must be complete)")
     if re.search(r"\b(theorem|lemma)\s+(?!main\b)\S+", code):
@@ -417,138 +752,6 @@ elif ftype == "statement":
     theorem = f"{ns}.main"
     out["module"] = f"OMAStatements.{ssan(pid)}"
 else:  # reduction
-    _OPEN, _CLOSE = "([{⟨⦃", ")]}⟩⦄"
-
-    def _close_of(t, i):
-        """Index of the bracket that closes t[i], or -1."""
-        d = 0
-        for j in range(i, len(t)):
-            if t[j] in _OPEN: d += 1
-            elif t[j] in _CLOSE:
-                d -= 1
-                if d == 0: return j
-        return -1
-
-    def _binder_at(t, i):
-        if t[i] in "∀∃λΠ": return True
-        if i > 0 and (t[i - 1].isalnum() or t[i - 1] in "_.'"): return False
-        return any(t.startswith(w, i) and (i + len(w) == len(t) or not (t[i + len(w)].isalnum() or t[i + len(w)] in "_.'"))
-                   for w in ("fun", "let", "have", "show"))
-
-    def _split(t, ops):
-        """t split at its top-level occurrences of ops: outside brackets and before any binder (whose body runs to the end)."""
-        parts, d, last, i = [], 0, 0, 0
-        while i < len(t):
-            c = t[i]
-            if c in _OPEN: d += 1
-            elif c in _CLOSE: d -= 1
-            elif d == 0:
-                if _binder_at(t, i): break
-                op = next((o for o in ops if t.startswith(o, i)), None)
-                if op and not (op == "=" and (t[i + 1:i + 2] in (">", "=") or t[i - 1:i] in (":", "=", "<", ">", "!"))) \
-                        and not (op in ("<", ">") and (t[i + 1:i + 2] == "=" or t[i - 1:i] in ("=", "-", "<"))):
-                    parts.append((t[last:i].strip(), op)); last = i + len(op); i = last; continue
-            i += 1
-        parts.append((t[last:].strip(), None))
-        return parts
-
-    def _norm(t):
-        t = " ".join(t.split())
-        for a, b in (("<->", "↔"), ("->", "→"), ("/\\", "∧"), ("\\/", "∨"), ("!=", "≠")):
-            t = t.replace(a, b)
-        t = re.sub(r"\(\s*(\d+)\s*:\s*[^()]*\)", r"\1", t)  # (1 : ℕ) -> 1
-        while t[:1] == "(" and _close_of(t, 0) == len(t) - 1:
-            t = t[1:-1].strip()
-        return t
-
-    def _args(t):
-        """Top-level space-separated words of an application `f a b`."""
-        out, d, cur = [], 0, ""
-        for c in t:
-            if c in _OPEN: d += 1
-            elif c in _CLOSE: d -= 1
-            if c == " " and d == 0:
-                if cur: out.append(cur)
-                cur = ""
-            else:
-                cur += c
-        return out + ([cur] if cur else [])
-
-    def _triv(t, depth=0):
-        """'T' plainly true, 'F' plainly false, '?' trivially decidable either way, None: not obviously trivial."""
-        if depth > 60: return None
-        t = _norm(t)
-        rec = lambda s: _triv(s, depth + 1)
-        if t in ("True", "⊤"): return "T"
-        if t in ("False", "⊥"): return "F"
-        # a leading ∀/∃ x, body: as trivial as its body (for a nonempty domain)
-        m = re.match(r"^(∀|∃!|∃|Π)", t)
-        if m:
-            j, d = m.end(), 0
-            while j < len(t) and not (t[j] == "," and d == 0):
-                d += t[j] in _OPEN; d -= t[j] in _CLOSE; j += 1
-            if j >= len(t): return None
-            r = rec(t[j + 1:])
-            return None if m.group(1) == "∃!" and r != "F" else r
-        # (fun x => body) a: as trivial as the body, whatever x is
-        if t[:1] == "(":
-            j = _close_of(t, 0)
-            inner = _norm(t[1:j]) if j > 0 else ""
-            fm = re.match(r"^(fun|λ)\s[^=↦]*(=>|↦)\s*(.*)$", inner)
-            if fm and t[j + 1:].strip(): return rec(fm.group(3))
-        for ops in (("↔",), ("→",), ("∨",), ("∧",)):
-            parts = [p for p, _ in _split(t, ops)]
-            if len(parts) < 2: continue
-            rs = [rec(p) for p in parts]
-            if ops[0] == "↔":
-                if len(parts) != 2: return None
-                if _norm(parts[0]) == _norm(parts[1]): return "T"
-                if rs[0] in ("T", "F") and rs[1] in ("T", "F"): return "T" if rs[0] == rs[1] else "F"
-                return "?" if None not in rs else None
-            if ops[0] == "→":
-                *prem, concl = parts
-                if rs[-1] == "T" or "F" in rs[:-1] or _norm(concl) in [_norm(p) for p in prem]: return "T"
-                if all(r == "T" for r in rs[:-1]): return rs[-1]
-                return "?" if None not in rs else None
-            if ops[0] == "∨":
-                if "T" in rs: return "T"
-                if all(r == "F" for r in rs): return "F"
-                return "?" if None not in rs else None
-            if "F" in rs: return "F"
-            if all(r == "T" for r in rs): return "T"
-            return "?" if None not in rs else None
-        if t[:1] == "¬":
-            r = rec(t[1:])
-            return {"T": "F", "F": "T"}.get(r, r)
-        a = _args(t)
-        if len(a) == 2 and a[0] in ("id", "Id", "Not"):
-            r = rec(a[1])
-            return {"T": "F", "F": "T"}.get(r, r) if a[0] == "Not" else r
-        if len(a) == 3 and a[0] in ("Eq", "HEq", "Iff", "And", "Or"):
-            if a[0] in ("Eq", "HEq"): return "T" if _norm(a[1]) == _norm(a[2]) else None
-            return rec(f"({a[1]}) {dict(Iff='↔', And='∧', Or='∨')[a[0]]} ({a[2]})")
-        rel = _split(t, ("==", "≠", "≤", "≥", "<=", ">=", "=", "<", ">"))
-        if len(rel) == 2:
-            (lhs, op), (rhs, _) = rel
-            lhs, rhs = _norm(lhs), _norm(rhs)
-            if lhs and lhs == rhs: return "F" if op in ("≠", "<", ">") else "T"
-            closed = r"[\d\s+*()]+"
-            if lhs and rhs and re.fullmatch(closed, lhs) and re.fullmatch(closed, rhs):
-                try:
-                    x, y = eval(lhs, {"__builtins__": {}}), eval(rhs, {"__builtins__": {}})
-                except Exception:
-                    return "?"
-                v = {"==": x == y, "=": x == y, "≠": x != y, "≤": x <= y, "<=": x <= y, "≥": x >= y, ">=": x >= y, "<": x < y, ">": x > y}[op]
-                return "T" if v else "F"
-            if lhs and rhs and re.fullmatch(r"[\d\s+*()\-/%^]+", lhs) and re.fullmatch(r"[\d\s+*()\-/%^]+", rhs): return "?"
-        return None
-
-    def trivial_hypothesis(txt):
-        """A hypothesis that is plainly true or false says nothing: its step would earn points for `rfl` (or never close).
-        Text-level check of the obvious shapes (True/False combined with ∧ ∨ → ↔ ¬, x = x, Eq x x, closed numerals,
-        id/fun wrappers, under ∀/∃); it cannot catch everything (`∀ n, n + 0 = n`), so a person still reviews
-        reductions of famous problems."""
-        return _triv(txt) is not None
     ns = ns_of(pid)
     if not re.search(r"^namespace\s+" + re.escape(ns) + r"\s*$", code, re.M) or not re.search(r"^end\s+" + re.escape(ns) + r"\s*$", code, re.M):
         errors.append(f"the file must open `namespace {ns}` and close it with `end {ns}`")
