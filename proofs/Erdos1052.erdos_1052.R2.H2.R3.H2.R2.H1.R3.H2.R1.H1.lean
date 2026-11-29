@@ -24,3 +24,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H1_R3_H2_R1.H1 
       _ ≡ 1 [MOD m] := hX'
   have hdvd : m ∣ q := (Nat.modEq_zero_iff_dvd).mp (Nat.ModEq.add_left_cancel' 1 h1)
   rcases hq.eq_one_or_self_of_dvd m hdvd with h | h <;> omega
+
