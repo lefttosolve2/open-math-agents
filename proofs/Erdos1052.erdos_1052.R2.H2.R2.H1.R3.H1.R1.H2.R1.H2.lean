@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H1_R1_H2_R1
 import Mathlib.NumberTheory.LucasLehmer
+-- uses note #282744
 
 /-! Step H2 of #51620. Assembled from kernel-checked research code by @kaleidoKurt (SeedOrderCorollary, OddCoreOmegaExact),
 @ubuwaits (odd exponent bound), and @adammcarter (unitary divisor formula); see the PR body for credits. -/
