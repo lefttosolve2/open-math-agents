@@ -59,8 +59,7 @@ theorem closed (n : ℕ) : (a n : ℤ) = 18 * (-5 + 3 * 2 ^ (1 + n) - 2 * n) := 
 theorem recur (n : ℕ) (hn : 3 ≤ n) :
     (a n : ℤ) = 4 * a (n - 1) - 5 * a (n - 2) + 2 * a (n - 3) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  simp only [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega,
-    show m + 3 - 3 = m by omega, closed]
+  simp only [closed, Nat.reduceSubDiff]
   push_cast
   ring
 
@@ -86,9 +85,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a059138.main := by
   · norm_num [P059138.qa]
   · norm_num [P059138.qa]
   · norm_num [P059138.qa]
-  · simp only [show ¬ (n + 3 = 0) by omega, show ¬ (n + 3 = 1) by omega, show ¬ (n + 3 ≤ 0) by omega, show ¬ (n + 3 ≤ 1) by omega, if_true, if_false,
-      show 2 ≤ n + 3 by omega, show 3 ≤ n + 3 by omega, show 1 ≤ n + 3 by omega, show 0 ≤ n + 3 by omega,
-      show n + 3 - 0 = n + 3 by omega, show n + 3 - 1 = n + 2 by omega,
-      show n + 3 - 2 = n + 1 by omega, show n + 3 - 3 = n by omega, P059138.qa]
+  · simp only [show ¬ (n + 3 = 0) by omega, show ¬ (n + 3 = 1) by omega, show ¬ (n + 3 ≤ 0) by omega, show ¬ (n + 3 ≤ 1) by omega, if_true, if_false, P059138.qa, Nat.reduceLeDiff, Nat.reduceSubDiff]
     push_cast
     ring
