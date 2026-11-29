@@ -1947,6 +1947,976 @@ theorem exponent_bound {m p : ℕ} (om : Odd m) (pp : p.Prime) (op : Odd p) {S :
 
 end OMA.SquareCore
 
+/- Tight core balance when all odd prime divisors of the nominal fixed core
+already occur in the support of the shifts. -/
+namespace OMA.ReinsertedCore
+open Finset OMA.GaussianWeight
+
+-- Rounding bounds for the multiplicative seed, in the form of the merged PR 59230.
+private theorem no_slack {a c U : ℕ} {S : Finset ℕ} (hc : 0<c) (hU : 0<U)
+    (prime : ∀ p∈S, p.Prime) (flat : (2^a+1)*U*(∏p∈S,(1+p))=2^(a+1)*c*(∏p∈S,p))
+    (tight : (c.primeFactorsList.map (Nat.clog 2)).sum ≤ (U.primeFactorsList.map (Nat.clog 2)).sum) : ((2^a+1).primeFactorsList.map (Nat.clog 2)).sum ≤ a+1 ∧ ∀ p∈S, ((1+p).primeFactorsList.map (Nat.clog 2)).sum=Nat.clog 2 p := by
+  classical
+  have budget := OMA.GaussianWeight.weight_balance (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) hc.ne' hU.ne' prime flat
+  have seed : a+1 ≤ ((2^a+1).primeFactorsList.map (Nat.clog 2)).sum := by
+    have h := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) (show 2^a+1≠0 by positivity)
+    by_contra! hh
+    have := Nat.pow_le_pow_right (by decide : 0<2) (show ((2^a+1).primeFactorsList.map (Nat.clog 2)).sum≤a by omega)
+    omega
+  have cost : (∑p∈S,(((1+p).primeFactorsList.map (Nat.clog 2)).sum-Nat.clog 2 p))+(∑p∈S,Nat.clog 2 p)=∑p∈S,((1+p).primeFactorsList.map (Nat.clog 2)).sum := by
+    rw [←Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun p _ => Nat.sub_add_cancel (shift_bound (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) p)
+  refine ⟨by omega,fun p h => ?_⟩
+  have one := Finset.single_le_sum (fun q (_ : q∈S) => Nat.zero_le (((1+q).primeFactorsList.map (Nat.clog 2)).sum-Nat.clog 2 q)) h
+  have lower := shift_bound (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) p
+  omega
+
+/-- All represented core factors permit the lower-prime chain to continue;
+the only binary exponents left are two and six. -/
+theorem short {a c V : ℕ} (ha : a%4=2) (hc : 0<c) (hV : 0<V) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime) (covered : ∀q,q.Prime → q∣c → q∈S)
+    (flat : (2^a+1)*V*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) (tight : (c.primeFactorsList.map (Nat.clog 2)).sum≤(V.primeFactorsList.map (Nat.clog 2)).sum) :
+    a=2 ∨ a=6 := by
+  classical
+  let l := a/4
+  have rep : a=4*l+2 := by dsimp [l]; omega
+  by_contra! hsmall
+  have hl : 2≤l := by omega
+  let R := fun u : ℕ => 2^u*(2^l-1)+1
+  obtain ⟨seedcap,shift⟩ := no_slack hc hV pr flat tight
+  rw [rep] at flat seedcap
+  have xl : 4 ≤ (2:ℕ)^l := Nat.pow_le_pow_right (by decide : 0<2) hl
+  have start (u : ℕ) : 1 < R u := by
+    dsimp [R]; nlinarith only [xl,Nat.one_le_pow u 2 (by decide),Nat.sub_add_cancel (by omega : 1≤2^l)]
+  have pair : R (l+1)*(2^(2*l+1)+2^(l+1)+1)=2^(4*l+2)+1 := by
+    have A : 2^(2*l+1) = 2*(2^l)^2 := by rw [pow_succ,pow_mul']; ring
+    have B : 2^(4*l+2) = 4*(2^l)^4 := by rw [pow_add,pow_mul']; ring
+    dsimp [R]
+    rw [A,B,pow_succ 2 l]
+    obtain ⟨y,hy⟩ : ∃ y : ℕ, 2^l=y+1 := ⟨2^l-1,by omega⟩
+    rw [hy]
+    simp only [Nat.add_sub_cancel]
+    ring
+  have cap : ((R (l+1)).primeFactorsList.map (Nat.clog 2)).sum ≤ 2*l+1 := by
+    let G := 2^(2*l+1)+2^(l+1)+1
+    have gt : 2^(2*l+1)<G := by dsimp [G]; omega
+    have upper := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) (show G≠0 by omega)
+    have bound : 2*l+2≤(G.primeFactorsList.map (Nat.clog 2)).sum := by
+      by_contra! h
+      have pw := Nat.pow_le_pow_right (by decide : 0<2) (show (G.primeFactorsList.map (Nat.clog 2)).sum≤2*l+1 by omega)
+      omega
+    have h := weight_mul (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) (show R (l+1)≠0 by have := start (l+1); omega) (show G≠0 by omega)
+    change ((R (l+1)*(2^(2*l+1)+2^(l+1)+1)).primeFactorsList.map (Nat.clog 2)).sum = ((R (l+1)).primeFactorsList.map (Nat.clog 2)).sum+(G.primeFactorsList.map (Nat.clog 2)).sum at h
+    rw [pair] at h
+    omega
+  have rr : R (l+1)∣(2^(4*l+2)+1)*V := dvd_mul_of_dvd_left (Dvd.intro _ pair) _
+  have entry {z : ℕ} (pz : z.Prime) (oz : Odd z) (dvd : z∣R (l+1)*(∏q∈S,(1+q))) :
+      z∣1 ∨ z∈S := by
+    right
+    have all := dvd.trans (Nat.mul_dvd_mul rr (dvd_refl (∏q∈S,(1+q))))
+    rw [flat] at all
+    rcases pz.dvd_mul.mp all with first|ps
+    · rcases pz.dvd_mul.mp first with pw|dv
+      · have two := (Nat.prime_dvd_prime_iff_eq pz Nat.prime_two).mp (pz.dvd_of_dvd_pow pw)
+        exact ((Nat.not_even_iff_odd.mpr oz) (two ▸ (by decide))).elim
+      · exact covered z pz dv
+    · obtain ⟨q,hq,d⟩ := (pz.prime.dvd_finsetProd_iff _).mp ps
+      exact ((Nat.prime_dvd_prime_iff_eq pz (pr q hq)).mp d).symm ▸ hq
+  obtain ⟨q,hq,_⟩ := OMA.LocalChainDescent.local_witness hl (by decide : 0<1)
+    entry cap (fun _ _ _ h => shift _ h)
+  simp at hq
+
+end OMA.ReinsertedCore
+
+/- Allocation of an arbitrary fixed odd factor. The reachability construction
+is adapted from futurum-dev's component theorem (upstream PR 65946). -/
+namespace OMA.GeneralComponent
+open Finset OMA.LayerBudget OMA.GaussianWeight Erdos1052.AurifeuilleTower
+
+/-- The part of the exceptional core contained in any component divides c. -/
+theorem component_divisor {C D k c : ℕ} {P : Finset ℕ}
+    (hc : 0<c) (ordinary : ∀q∈P,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (balance : C*D*(∏q∈P,(q+1))=2^k*c*(∏q∈P,q)) :
+    ∃ T ⊆ P, ∃ t d : ℕ, d ∣ c ∧
+      C*(∏q∈T,(q+1))=2^t*d*(∏q∈T,q) ∧
+      C≤2^t*d ∧ 2^t*d*(∏q∈P,q)≤C*(∏q∈P,(q+1)) := by
+  classical
+  have pair q (h : q∈P) := And.intro (ordinary q h).1 (ordinary q h).2.1
+  have kernel (q : ℕ) (pr : q.Prime) (dvd : q∣c) : q∈c.primeFactors := Nat.mem_primeFactors.mpr ⟨pr,dvd,hc.ne'⟩
+  obtain ⟨_,_,uni,sep,_,_,_,_⟩ := Generic.facts pair kernel balance
+  have off (q : ℕ) (h : q∈P) : q∉c.primeFactors := fun pm => (ordinary q h).2.2 (Nat.dvd_of_mem_primeFactors pm)
+  obtain ⟨T,sub,roots,edge,_,inc⟩ := component_set (P:=P) (C:=C) (S:=C) (D:=1) dvd_rfl
+    (fun q h => uni q (pair q h).1 (pair q h).2 (off q h))
+    (fun q h => sep q (pair q h).1 (pair q h).2 (off q h))
+    (fun q h d => False.elim ((pair q h).1.not_dvd_one d))
+    (fun q h d => False.elim ((pair q h).1.not_dvd_one d))
+  let X := C*(∏q∈T,(q+1))
+  have occurs (q : ℕ) (hq : q∈P) : q∣X ↔ q∈T := by
+    constructor
+    · intro hd
+      rcases (pair q hq).1.dvd_mul.mp hd with root|above
+      · exact (roots q hq root).mpr root
+      · obtain ⟨r,hr,d⟩ := ((pair q hq).1.prime.dvd_finsetProd_iff _).mp above
+        exact (edge q hq r (sub hr) d).mpr hr
+    · intro hq
+      rcases inc q hq with root|⟨r,hr,d⟩
+      · exact root.mul_right _
+      · exact (d.trans (dvd_prod_of_mem (fun r : ℕ => r+1) hr)).mul_left _
+  obtain ⟨H,output⟩ := Finset.prod_primes_dvd X (fun q h => (pair q (sub h)).1.prime)
+    (fun q h => (occurs q (sub h)).mpr h)
+  have posT : 0<∏q∈T,q := Finset.prod_pos (fun q h => (pair q (sub h)).1.pos)
+  have right : (∏q∈T,q)*(H*(D*(∏q∈P\T,(q+1)))) =
+      (∏q∈T,q)*(2^k*c*(∏q∈P\T,q)) := by
+    rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at balance
+    change C*D*((∏q∈P\T,(q+1))*(∏q∈T,(q+1)))=
+      2^k*c*((∏q∈P\T,q)*(∏q∈T,q)) at balance
+    change C*(∏q∈T,(q+1))=(∏q∈T,q)*H at output
+    calc _ = (C*(∏q∈T,(q+1)))*(D*(∏q∈P\T,(q+1))) := by rw [output]; ring
+         _ = _ := by linear_combination balance
+  have hdiv : H∣2^k*c*(∏q∈P\T,q) := ⟨_,(Nat.eq_of_mul_eq_mul_left posT right).symm⟩
+  have cop : H.Coprime (∏q∈P\T,q) := Nat.Coprime.prod_right (fun q h => by
+    obtain ⟨hp,nt⟩ := Finset.mem_sdiff.mp h
+    exact ((pair q hp).1.coprime_iff_not_dvd.mpr fun d =>
+      nt ((occurs q hp).mp (output ▸ d.mul_left _))).symm)
+  obtain ⟨u,d,du,dd,eq⟩ := exists_dvd_and_dvd_of_dvd_mul (cop.dvd_of_dvd_mul_right hdiv)
+  obtain ⟨t,_,rt⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp du
+  rw [rt] at eq
+  subst H
+  have lower (A : Finset ℕ) : (∏q∈A,q) ≤ ∏q∈A,(q+1) :=
+    Finset.prod_le_prod' (fun _ _ => Nat.le_succ _)
+  have coeq : C*(∏q∈T,(q+1))=2^t*d*(∏q∈T,q) := by simpa only [Nat.mul_comm (∏q∈T,q)] using output
+  refine ⟨T,sub,t,d,dd,coeq,?_,?_⟩
+  · exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left C (lower T)).trans coeq.le) posT
+  · rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)]
+    change 2^t*d*((∏q∈P\T,q)*(∏q∈T,q))≤C*((∏q∈P\T,(q+1))*(∏q∈T,(q+1)))
+    calc _ = (∏q∈P\T,q)*(C*(∏q∈T,(q+1))) := by rw [coeq]; ring
+         _ ≤ (∏q∈P\T,(q+1))*(C*(∏q∈T,(q+1))) := Nat.mul_le_mul_right _ (lower _)
+         _ = _ := by ring
+
+/-- A lower Gaussian margin prevents the allocation from rounding down to
+a smaller dyadic multiple of d. -/
+theorem no_lower {m l H t N d : ℕ} (idx : m=2*l+1) (dl : d≤l)
+    (gap : 2^m+1≤H+2^(l+1)) (lo : H≤2^t*N) (small : N<2^d) : m<t+d := by
+  by_contra! h
+  let A := 2^(m-d)
+  have prod : A*2^d=2^m := by dsimp [A]; rw [←pow_add]; congr 1; omega
+  have shift : 2^(l+1)≤A := Nat.pow_le_pow_right (by decide) (by omega)
+  have raised := Nat.mul_le_mul_left A (show N+1≤2^d by omega)
+  rw [Nat.mul_add,Nat.mul_one,prod] at raised
+  have lower := Nat.mul_le_mul_right N (Nat.pow_le_pow_right (by decide : 0<2) (by omega : t ≤ m-d))
+  change 2^t*N ≤ A*N at lower
+  omega
+
+theorem allocation_at {m l H t d c U : ℕ} (idx : m=2*l+1) (lg : 6≤l) (hc : 0<c) (cu : c≤U)
+    (span : 16*c^2≤2^l) (div : d∣c)
+    (avoid : 1<d → 5*c*2^(Nat.log 2 d)<4*U*d)
+    (low : 2^m+1 ≤ H+2^(l+1)) (high : H≤2^m+2^(l+1)+1)
+    (lo : H≤2^t*d) (hi : 4*U*(2^t*d)≤5*c*H) : d=1 ∧ t=m := by
+  have dn : d≠0 := fun e => by simp [e] at div; omega
+  have dc := Nat.le_of_dvd hc div
+  let k := Nat.log 2 d
+  have ph : 2^k≤d := Nat.pow_log_le_self 2 dn
+  have strict : d<2^(k+1) := Nat.lt_pow_succ_log_self (by decide) _
+  have size : 2^(k+1) ≤ 2^l := by
+    rw [pow_succ]
+    have cc := Nat.mul_le_mul_left c (show 1≤c by omega)
+    nlinarith only [ph,dc,span,cc]
+  have kl : k+1≤l := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp size
+  have tt := no_lower idx kl low lo strict
+  have compare := Nat.pow_le_pow_right (by decide : 0<2) (by omega : m≤t+k)
+  rw [pow_add] at compare
+  have frac : 2^m ≤ 2^t*c := compare.trans (Nat.mul_le_mul_left _ (ph.trans dc))
+  have split : 2^m=2^l*2^(l+1) := by rw [←pow_add]; congr 1; omega
+  have tp := Nat.two_pow_pos (l+1)
+  have comp : 5*c*(2^(l+1)+1)<2^t := by
+    by_contra! neg
+    rw [split] at frac
+    have h := Nat.mul_le_mul_right c neg
+    have z := Nat.mul_le_mul_right (2^(l+1)) span
+    have cb : c^2≤c^2*2^(l+1) := Nat.le_mul_of_pos_right _ tp
+    have cp : 0<c^2 := by positivity
+    nlinarith only [frac,h,z,cb,cp]
+  have one : d=1 := by
+    by_contra ne
+    have raw := avoid (by omega)
+    change 5*c*2^k<4*U*d at raw
+    have lower := Nat.mul_le_mul_left (2^t) (show 5*c*2^k+1≤4*U*d by omega)
+    have weight := Nat.mul_le_mul_left (5*c) compare
+    have top := Nat.mul_le_mul_left (5*c) high
+    nlinarith only [lower,weight,top,hi,comp]
+  subst d
+  simp only [mul_one] at lo hi
+  have mt := no_lower (d:=1) idx (by omega) low (by simpa using lo : H≤2^t*1) (by decide)
+  refine ⟨rfl,le_antisymm ?_ (by omega)⟩
+  by_contra! gt
+  have twice := Nat.pow_le_pow_right (by decide : 0<2) (by omega : m+1≤t)
+  rw [pow_succ] at twice
+  have fixed := Nat.mul_le_mul_right (4*2^t) cu
+  have scaled := Nat.mul_le_mul_left (4*c) twice
+  have top := Nat.mul_le_mul_left (5*c) high
+  have lp : 64≤2^l := Nat.pow_le_pow_right (by decide : 0<2) lg
+  have x := Nat.mul_le_mul_right (2^(l+1)) lp
+  rw [←split] at x
+  have wide := Nat.mul_le_mul_left c x
+  have cp := Nat.le_mul_of_pos_right c tp
+  nlinarith only [fixed,scaled,top,hi,wide,cp,hc]
+
+theorem allocation {m l H t d c U : ℕ} (idx : m=2*l+1) (lg : 6≤l) (hc : 0<c) (cu : c≤U)
+    (span : 16*c^2≤2^l) (div : d∣c)
+    (avoid : ∀ x, x∣c → 1<x → 5*c*2^(Nat.log 2 x)<4*U*x)
+    (low : 2^m+1 ≤ H+2^(l+1)) (high : H≤2^m+2^(l+1)+1)
+    (lo : H≤2^t*d) (hi : 4*U*(2^t*d)≤5*c*H) : d=1 ∧ t=m :=
+  allocation_at idx lg hc cu span div (avoid d div) low high lo hi
+
+/-- The remaining product of simple abundances admits a fixed rational bound. -/
+theorem residual_abundance {m l c U : ℕ} (idx : m=2*l+1) {P : Finset ℕ}
+    (balance : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q)) :
+    4*U*(∏q∈P,(q+1))≤5*c*(∏q∈P,q) := by
+  have odd : Odd m := ⟨l,by omega⟩
+  have g5 : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have d := other_factor_dvd (n:=1) (k:=m) odd
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at d; simpa only [one_mul] using d
+  have pair := factor_pair odd
+  rw [show (4:ℕ)^m=2^(2*m) by rw [pow_mul]; norm_num] at pair
+  have cmp : 2^(2*m)≤5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)) := by
+    have e : 5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))=(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+      calc _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*5) := by ring
+           _ = _ := by rw [Nat.div_mul_cancel g5]
+    omega
+  have cut : 2^(2*m-2)*4=2^(2*m) := by
+    change 2^(2*m-2)*2^2=_
+    rw [←pow_add]; congr 1; omega
+  have whole : 4*U*(∏q∈P,(q+1))≤5*c*(∏q∈P,q) := by
+    apply Nat.le_of_mul_le_mul_left _ (show 0<(2:ℕ)^(2*m) by positivity)
+    calc _ ≤ (5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)))*(4*U*(∏q∈P,(q+1))) := Nat.mul_le_mul_right _ cmp
+         _ = 20*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*(∏q∈P,(q+1))) := by ring
+         _ = _ := by rw [balance,←cut]; ring
+  exact whole
+
+/-- A Gaussian component whose only output is exactly 2^m is impossible. -/
+theorem F_pure_impossible {m l : ℕ} (idx : m=2*l+1) (lg : 6≤l) {T : Finset ℕ}
+    (tp : ∀q∈T,q.Prime) (eq : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈T,(q+1))=2^m*(∏q∈T,q)) : False := by
+  have lower := (OMA.ElevenComponent.gaussian_margins idx lg).1
+  have pos_l := Nat.two_pow_pos l
+  have zpos : 0<(2:ℕ)^m := by positivity
+  obtain ⟨w,shift,_⟩ := OMA.ElevenComponent.tight_pure_component tp (by omega : 2^m<2*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)) eq
+  have major := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _ => rfl) (by omega : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)≠0)
+  rw [w] at major
+  have sel : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)+2^(l+1)=2^m+1 := by rcases opposite_deviations idx with ⟨h,_⟩|⟨_,h⟩ <;> omega
+  have split : (2:ℕ)^m=2^(l+1)*2^l := by rw [←pow_add]; congr 1; omega
+  have hmul := congrArg (fun x : ℕ => 2^(l+1)*x) (Nat.sub_add_cancel (Nat.one_le_pow l 2 (by decide)))
+  simp only [Nat.mul_add,Nat.mul_one] at hmul
+  have shape : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)=2^(l+1)*(2^l-1)+1 := by omega
+  rw [shape,idx] at eq w
+  exact OMA.LocalChainDescent.pure_impossible (by omega) tp (by simpa only [Nat.add_comm 1] using eq) w.le shift
+
+/-- The normalized divisor condition excludes every sufficiently large odd
+index in the balance after the compulsory primes 3 and 5 have been removed. -/
+theorem residual_impossible {m l c U : ℕ} (idx : m=2*l+1) (lg : 6≤l) (hc : 0<c) (cu : c≤U)
+    (span : 16*c^2≤2^l) (avoid : ∀d, d∣c → 1<d → 5*c*2^(Nat.log 2 d)<4*U*d)
+    {P : Finset ℕ} (ordinary : ∀q∈P,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (balance : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q)) : False := by
+  have whole := residual_abundance idx balance
+  have perm : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U)*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q) := by rw [←balance]; ring
+  obtain ⟨T,ts,t,d,div,eq,lo,hi⟩ := component_divisor hc ordinary perm
+  have rem : 4*U*(2^t*d)≤5*c*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs) := by
+    have positive : 0<∏q∈P,q := Finset.prod_pos (fun q h => (ordinary q h).1.pos)
+    apply Nat.le_of_mul_le_mul_right _ positive
+    calc _ = 4*U*(2^t*d*(∏q∈P,q)) := by ring
+         _ ≤ 4*U*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ hi
+         _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(4*U*(∏q∈P,(q+1))) := by ring
+         _ ≤ (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(5*c*(∏q∈P,q)) := Nat.mul_le_mul_left _ whole
+         _ = _ := by ring
+  have positive_l := Nat.two_pow_pos l
+  have low : 2^m+1≤(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)+2^(l+1) := by rcases opposite_deviations idx with ⟨h,_⟩|⟨_,h⟩ <;> omega
+  have high : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)≤2^m+2^(l+1)+1 := by rcases opposite_deviations idx with ⟨h,_⟩|⟨_,h⟩ <;> omega
+  obtain ⟨rfl,rfl⟩ := allocation idx lg hc cu span div avoid low high lo rem
+  rw [mul_one] at eq
+  exact F_pure_impossible idx lg (fun q h => (ordinary q (ts h)).1) eq
+
+/-- Extract the compulsory simple prime 5 and its successor 3. -/
+theorem strip {m l c U : ℕ} (idx : m=2*l+1) (cop : c.Coprime 15) {S : Finset ℕ}
+    (ordinary : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    ∃P⊆S, (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q) := by
+  classical
+  have odd : Odd m := ⟨l,by omega⟩
+  have g5 : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have d := other_factor_dvd (n:=1) (k:=m) odd
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at d; simpa only [one_mul] using d
+  have pair := factor_pair odd
+  have force {q : ℕ} (pq : q.Prime) (two : q≠2) (clean : ¬q∣c)
+      (hd : q∣(4^m+1)*U*(∏q∈S,(q+1))) : q∈S := by
+    rw [flat] at hd
+    rcases pq.dvd_mul.mp hd with f | g
+    · rcases pq.dvd_mul.mp f with h | h
+      · exact (two ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_two).mp (pq.dvd_of_dvd_pow h))).elim
+      · exact (clean h).elim
+    · obtain ⟨r,hr,dd⟩ := (pq.prime.dvd_finsetProd_iff _).mp g
+      rwa [(Nat.prime_dvd_prime_iff_eq pq (ordinary r hr).1).mp dd]
+  have off3 : ¬3∣c := fun h => by have := Nat.dvd_gcd h (by decide : 3∣15); rw [cop.gcd_eq_one] at this; omega
+  have off5 : ¬5∣c := fun h => by have := Nat.dvd_gcd h (by decide : 5∣15); rw [cop.gcd_eq_one] at this; omega
+  have s5 := force (q:=5) (by decide) (by decide) off5 (((pair ▸ g5.mul_left ((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs))).mul_right _).mul_right _)
+  have s3 := force (q:=3) (by decide) (by decide) off3
+    (((by decide : 3∣5+1).trans (Finset.dvd_prod_of_mem (fun q : ℕ => q+1) s5)).mul_left _)
+  let B : Finset ℕ := {3,5}
+  have sub : B ⊆ S := by
+    intro x h; simp only [B,Finset.mem_insert,Finset.mem_singleton] at h
+    rcases h with rfl | rfl <;> assumption
+  refine ⟨S\B,Finset.sdiff_subset,?_⟩
+  rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at flat
+  change (4^m+1)*U*((∏q∈S\B,(q+1))*(∏q∈B,(q+1)))=2^(2*m+1)*c*((∏q∈S\B,q)*(∏q∈B,q)) at flat
+  have pb : (∏q∈B,(q+1))=24 := by decide
+  have ps : (∏q∈B,q)=15 := by decide
+  have eg : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5) := (Nat.mul_div_cancel' g5).symm
+  have ep : 2^(2*m+1)=2^(2*m-2)*8 := by rw [show 2*m+1=(2*m-2)+3 by omega,pow_add]; rfl
+  rw [pb,ps,←pair,eg,ep] at flat
+  nlinarith only [flat]
+
+/-- A uniform exponent bound for any fixed core satisfying the normalized
+divisor condition. The shifts at 3 and 5 are extracted from the full balance. -/
+theorem flat_bound {m l c U : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U) (cop : c.Coprime 15)
+    (avoid : ∀d, d∣c → 1<d → 5*c*2^(Nat.log 2 d)<4*U*d) {S : Finset ℕ}
+    (ordinary : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    l < max 6 (Nat.clog 2 (16*c^2)) := by
+  classical
+  by_contra! capFail
+  have lg : 6≤l := le_trans (le_max_left ..) capFail
+  have span := (Nat.le_pow_clog (by decide : 1<2) (16*c^2)).trans
+    (Nat.pow_le_pow_right (by decide : 0<2) ((le_max_right ..).trans capFail))
+  obtain ⟨P,sub,eq⟩ := strip idx cop ordinary flat
+  exact residual_impossible idx lg hc cu span avoid (fun q h => ordinary q (sub h)) eq
+
+end OMA.GeneralComponent
+
+/- Test fixed-source allocations before the variable Gaussian component. -/
+namespace OMA.GeneralComponent
+open Finset Erdos1052.AurifeuilleTower
+
+/-- Detaching the component rooted at U gives a smaller exceptional divisor
+and a dyadic fixed source. Both outputs satisfy fixed finite bounds. -/
+theorem detach_fixed {m l c U : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U) {P : Finset ℕ}
+    (ordinary : ∀q∈P,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (balance : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q)) :
+    ∃e, e∣c ∧ ∃s, U≤2^s*e ∧ 4*(2^s*e)≤5*c ∧ c/e≤2^s ∧ ∃Q⊆P,
+      (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*2^s*(∏q∈Q,(q+1))=2^(2*m-2)*(c/e)*(∏q∈Q,q) := by
+  classical
+  have perm : U*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))*(∏q∈P,(q+1))=2^(2*m-2)*c*(∏q∈P,q) := by rw [←balance]; ring
+  obtain ⟨T,ts,s,e,ed,eq,lo,hi⟩ := component_divisor hc ordinary perm
+  have whole := residual_abundance idx balance
+  have ppos : 0<∏q∈P,q := Finset.prod_pos fun q h => (ordinary q h).1.pos
+  have tpos : 0<∏q∈T,q := Finset.prod_pos fun q h => (ordinary q (ts h)).1.pos
+  have ep := Nat.pos_of_dvd_of_pos ed hc
+  have up : 0<U := hc.trans_le cu
+  have upper : 4*(2^s*e)≤5*c := by
+    apply Nat.le_of_mul_le_mul_right _ ppos
+    calc _ = 4*(2^s*e*(∏q∈P,q)) := by ring
+         _ ≤ 4*(U*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ hi
+         _ = 4*U*(∏q∈P,(q+1)) := by ring
+         _ ≤ _ := whole
+  have ce : c/e*e=c := Nat.div_mul_cancel ed
+  have small : c/e≤2^s := Nat.le_of_mul_le_mul_right (by rw [ce]; exact cu.trans lo : c/e*e ≤ 2^s*e) ep
+  refine ⟨e,ed,s,lo,upper,small,P\T,Finset.sdiff_subset,?_⟩
+  rw [←Finset.prod_sdiff ts (f:=fun q : ℕ => q+1),←Finset.prod_sdiff ts (f:=fun q : ℕ => q)] at balance
+  apply Nat.eq_of_mul_eq_mul_left (show 0<e*(∏q∈T,q) from Nat.mul_pos ep tpos)
+  calc
+    _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(2^s*e*(∏q∈T,q))*(∏q∈P\T,(q+1)) := by ring
+    _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*U*((∏q∈P\T,(q+1))*(∏q∈T,(q+1))) := by rw [←eq]; ring
+    _ = 2^(2*m-2)*c*((∏q∈P\T,q)*(∏q∈T,q)) := balance
+    _ = _ := by nth_rw 1 [←ce]; ring
+
+/-- Two successive component tests give an exponent cutoff. The finite test
+ranges only over reachable fixed-output sizes and divisors of what remains. -/
+theorem two_component_bound {m l c U : ℕ} (idx : m=2*l+1) (hc : 0<c) (cu : c≤U) (cop : c.Coprime 15)
+    (avoid : ∀e, e∣c → ∀s : ℕ, U≤2^s*e → 4*(2^s*e)≤5*c →
+      ∀d, d∣c/e → 1<d → 5*(c/e)*2^(Nat.log 2 d)<4*2^s*d)
+    {S : Finset ℕ} (ordinary : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (4^m+1)*U*(∏q∈S,(q+1))=2^(2*m+1)*c*(∏q∈S,q)) :
+    l < max 6 (Nat.clog 2 (16*c^2)) := by
+  by_contra! large
+  have lg : 6≤l := le_trans (le_max_left ..) large
+  have span := (Nat.le_pow_clog (by decide : 1<2) (16*c^2)).trans
+    (Nat.pow_le_pow_right (by decide : 0<2) ((le_max_right ..).trans large))
+  obtain ⟨P,ps,red⟩ := strip idx cop ordinary flat
+  have op q (h : q∈P) := ordinary q (ps h)
+  obtain ⟨e,ed,s,lo,hi,small,Q,qp,eq⟩ := detach_fixed idx hc cu op red
+  have ep := Nat.pos_of_dvd_of_pos ed hc
+  have hce : 0<c/e := Nat.div_pos (Nat.le_of_dvd hc ed) ep
+  have size : 16*(c/e)^2 ≤ 2^l := by
+    apply le_trans _ span
+    gcongr; exact Nat.div_le_self ..
+  have dvc : c/e ∣ c := ⟨e,(Nat.div_mul_cancel ed).symm⟩
+  exact residual_impossible idx lg hce small size (avoid e ed s lo hi)
+    (fun q h => ⟨(op q (qp h)).1,(op q (qp h)).2.1,fun d => (op q (qp h)).2.2 (d.trans dvc)⟩) eq
+
+end OMA.GeneralComponent
+
+/- Moving one copy of each repeated odd prime into the shifted support.
+This eliminates the entire large-exponent class when the remaining factors
+satisfy the dyadic weight inequality. -/
+namespace OMA.CoreTransfer
+open Finset OMA.GaussianWeight
+
+theorem short_of_transfer {a c U : ℕ} (ha : a%4=2) (hc : 0<c) (hU : 0<U) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ ¬q∣c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (attach : (∏p∈c.primeFactors,(1+p))∣U)
+    (tight : ((c/(∏p∈c.primeFactors,p)).primeFactorsList.map (Nat.clog 2)).sum ≤ ((U/(∏p∈c.primeFactors,(1+p))).primeFactorsList.map (Nat.clog 2)).sum) :
+    a=2 ∨ a=6 := by
+  classical
+  let P := c.primeFactors
+  let R := ∏p∈P,p
+  let V := ∏p∈P,(1+p)
+  have RD : R∣c := Nat.prod_primeFactors_dvd c
+  have rpos : 0<c/R := Nat.div_pos (Nat.le_of_dvd hc RD) (Nat.pos_of_dvd_of_pos RD hc)
+  have vpos : 0<U/V := Nat.div_pos (Nat.le_of_dvd hU attach) (Nat.pos_of_dvd_of_pos attach hU)
+  have dis : Disjoint S P := Finset.disjoint_left.mpr (fun q hS hP => (ord q hS).2 (Nat.dvd_of_mem_primeFactors hP))
+  have joined (q : ℕ) (hq : q∈S∪P) : q.Prime := by
+    rcases Finset.mem_union.mp hq with h|h
+    · exact (ord q h).1
+    · exact Nat.prime_of_mem_primeFactors h
+  have cover (q : ℕ) (pq : q.Prime) (d : q∣c/R) : q∈S∪P := by
+    exact Finset.mem_union_right _ (Nat.mem_primeFactors.mpr ⟨pq,d.trans (Nat.div_dvd_of_dvd RD),hc.ne'⟩)
+  apply OMA.ReinsertedCore.short ha rpos vpos joined cover _ tight
+  rw [Finset.prod_union dis,Finset.prod_union dis]
+  change (2^a+1)*(U/V)*((∏q∈S,(1+q))*V)=2^(a+1)*(c/R)*((∏q∈S,q)*R)
+  calc _ = (2^a+1)*((U/V)*V)*(∏q∈S,(1+q)) := by ring
+       _ = 2^(a+1)*c*(∏q∈S,q) := by rwa [Nat.div_mul_cancel attach]
+       _ = _ := by nth_rw 1 [←Nat.div_mul_cancel RD]; ring
+
+/-- Odd local multiplicities guarantee that all the shifts can be transferred. -/
+theorem odd_multiplicities {a c : ℕ} (ha : a%4=2) (hc : 0<c) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ ¬q∣c)
+    (oddExp : ∀p∈c.primeFactors, Odd (c.factorization p))
+    (flat : (2^a+1)*(∏p∈c.primeFactors,(1+p^c.factorization p))*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (tight : ((c/(∏p∈c.primeFactors,p)).primeFactorsList.map (Nat.clog 2)).sum ≤
+      (((∏p∈c.primeFactors,(1+p^c.factorization p))/(∏p∈c.primeFactors,(1+p))).primeFactorsList.map (Nat.clog 2)).sum) :
+    a=2 ∨ a=6 := by
+  have div : (∏p∈c.primeFactors,(1+p)) ∣ ∏p∈c.primeFactors,(1+p^c.factorization p) := by
+    apply Finset.prod_dvd_prod_of_dvd
+    intro p hp
+    simpa only [one_pow,Nat.add_comm 1] using (oddExp p hp).nat_add_dvd_pow_add_pow p 1
+  exact short_of_transfer ha hc (Finset.prod_pos fun _ _ => by omega) ord flat div tight
+
+end OMA.CoreTransfer
+
+/- For an odd prime-power core the shift p+1 forces the prime toward the top
+of its dyadic interval. In degree three this exhausts the rounding budget.
+The compulsory 5 and 3 cancellation extends the square-core argument. -/
+
+namespace OMA.CubicCore
+open Finset Erdos1052.AurifeuilleTower OMA.GaussianWeight
+
+theorem forced_pair {p m e : ℕ} (om : Odd m) (mi : 2 ≤ m) (pp : p.Prime) (p3 : p≠3) (p5 : p≠5)
+    {S : Finset ℕ} (pr : ∀q∈S,q.Prime) (off2 : ∀q∈S,q≠2) (offp : p∉S)
+    (flat : (4^m+1)*(p^e+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q)) :
+    ∃ P⊆S, (∀q∈P,q.Prime ∧ q≠2 ∧ q≠p) ∧
+      (p^e+1)*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))*(∏q∈P,(q+1))=2^(2*m-2)*p^e*(∏q∈P,q) := by
+  classical
+  have five : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have d := other_factor_dvd (n:=1) (k:=m) om
+    have g1 : (((⟨1,1⟩ : GaussianInt)^1+1).norm.natAbs)=5 := by decide
+    simpa only [g1,one_mul] using d
+  have pair := factor_pair om
+  have force (q : ℕ) (pq : q.Prime) (n2 : q≠2) (diff : q≠p)
+      (hd : q∣(4^m+1)*(p^e+1)*(∏x∈S,(x+1))) : q∈S := by
+    rw [flat] at hd
+    rcases pq.dvd_mul.mp hd with h | h
+    · rcases pq.dvd_mul.mp h with h | h
+      · exact (n2 ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_two).mp (pq.dvd_of_dvd_pow h))).elim
+      · exact (diff ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow h))).elim
+    · obtain ⟨t,ht,d⟩ := (pq.prime.dvd_finsetProd_iff _).mp h
+      rwa [(Nat.prime_dvd_prime_iff_eq pq (pr t ht)).mp d]
+  have h5 : 5∈S := force 5 (by decide) (by decide) (Ne.symm p5)
+    (((pair ▸ five.mul_left ((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs))).mul_right _).mul_right _)
+  have h3 : 3∈S := force 3 (by decide) (by decide) (Ne.symm p3)
+    (((by decide : 3∣5+1).trans (Finset.dvd_prod_of_mem (fun q : ℕ => q+1) h5)).mul_left _)
+  let B : Finset ℕ := {3,5}
+  have sub : B⊆S := by
+    intro x h
+    simp only [B, Finset.mem_insert, Finset.mem_singleton] at h
+    rcases h with rfl|rfl <;> assumption
+  refine ⟨S\B,Finset.sdiff_subset,fun q h => ⟨pr q (Finset.sdiff_subset h),
+    off2 q (Finset.sdiff_subset h),fun e => offp (e ▸ Finset.sdiff_subset h)⟩,?_⟩
+  rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at flat
+  have pb : ∏q∈B,(q+1)=24 := by decide
+  have ps : ∏q∈B,q=15 := by decide
+  have eg : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5) := (Nat.mul_div_cancel' five).symm
+  have ep : 2^(2*m+1)=2^(2*m-2)*8 := by
+    rw [show 2*m+1=(2*m-2)+3 by omega,pow_add]; rfl
+  rw [pb,ps,←pair,eg,ep] at flat
+  nlinarith only [flat]
+
+
+/-- An odd exponent of an odd core prime forces p+1 to have a pure
+component. Its available abundance is at most five quarters. -/
+theorem shifted_core_cap {p m e : ℕ} (oe : Odd e) (om : Odd m) (mi : 2 ≤ m)
+    (pp : p.Prime) (p7 : 7≤p) {S : Finset ℕ} (pr : ∀q∈S,q.Prime)
+    (off2 : ∀q∈S,q≠2) (offp : p∉S)
+    (flat : (4^m+1)*(p^e+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^e*(∏q∈S,q)) :
+    4*2^(Nat.clog 2 p)≤5*(p+1) := by
+  classical
+  obtain ⟨P,_,ord,red⟩ := forced_pair om mi pp (by omega) (by omega) pr off2 offp flat
+  have share : p+1 ∣ p^e+1 := by simpa using oe.nat_add_dvd_pow_add_pow p 1
+  obtain ⟨K,hK⟩ := share
+  have pcap : (p+1)*(K*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)))*(∏q∈P,(q+1)) = 2^(2*m-2)*p^e*(∏q∈P,q) := by
+    rw [hK] at red; simpa only [Nat.mul_assoc] using red
+  obtain ⟨T,sub,t,v,vl,_,lo,hi⟩ := OMA.ElevenComponent.component_divisor pp ord pcap
+  have odd5 : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have h := other_factor_dvd 1 m om
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at h
+    simpa only [one_mul] using h
+  have full : 5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))=2^(2*m)+1 := by
+    have fp := factor_pair om
+    rw [show (4:ℕ)^m=2^(2*m) by rw [pow_mul]; norm_num] at fp
+    calc _ = (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(5*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)) := by ring
+         _ = _ := by rw [Nat.mul_div_cancel' odd5,fp]
+  have split : (2:ℕ)^(2*m-2)*4=2^(2*m) := by
+    change (2:ℕ)^(2*m-2)*2^2=_
+    rw [←pow_add]; congr 1; omega
+  have nz : 0<(2:ℕ)^(2*m)*p^e := by positivity
+  have whole : 4*(∏q∈P,(q+1))≤5*(∏q∈P,q) := by
+    apply Nat.le_of_mul_le_mul_left _ nz
+    have margin : 2^(2*m)*p^e ≤ (p^e+1)*(5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))) := by
+      rw [full,Nat.mul_comm (2^(2*m))]
+      exact Nat.mul_le_mul (Nat.le_succ _) (Nat.le_succ _)
+    calc _ ≤ ((p^e+1)*(5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))))*(4*(∏q∈P,(q+1))) := Nat.mul_le_mul_right _ margin
+         _ = 5*4*((p^e+1)*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5))*(∏q∈P,(q+1))) := by ring
+         _ = _ := by rw [red,←split]; ring
+  have pos := Finset.prod_pos (s:=P) (fun q h=>(ord q h).1.pos)
+  have cap : 4*(2^t*p^v)≤5*(p+1) := by
+    apply Nat.le_of_mul_le_mul_right _ pos
+    calc _ = 4*(2^t*p^v*(∏q∈P,q)) := by ring
+         _ ≤ 4*((p+1)*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ hi
+         _ = (p+1)*(4*(∏q∈P,(q+1))) := by ring
+         _ ≤ (p+1)*(5*(∏q∈P,q)) := Nat.mul_le_mul_left _ whole
+         _ = _ := by ring
+  have v0 : v=0 := by
+    by_contra ne
+    obtain ⟨d,de⟩ := (dvd_pow_self p ne).mul_left (2^t)
+    change 2^t*p^v=p*d at de
+    have d2 : 2≤d := by
+      by_contra! h
+      interval_cases d <;> simp_all
+    have up := Nat.mul_le_mul_left p d2
+    omega
+  rw [v0,pow_zero,mul_one] at lo cap
+  have cl := Nat.clog_le_of_le_pow ((by omega : p≤p+1).trans lo)
+  exact (Nat.mul_le_mul_left 4 (Nat.pow_le_pow_right (by decide : 0<2) cl)).trans cap
+
+/-- In degree three the dyadic bound for p+1 forces the two factors of
+1+p³ together to have at least the weight of p³. -/
+theorem cubic_quadratic_tight {p : ℕ} (pp : p.Prime) (p7 : 7≤p)
+    (bound : 4*2^(Nat.clog 2 p)≤5*(p+1)) : ((p^2).primeFactorsList.map (Nat.clog 2)).sum≤((p*(p-1)+1).primeFactorsList.map (Nat.clog 2)).sum := by
+  classical
+  by_cases little : p≤11
+  · interval_cases p <;> first | exact (by decide +kernel) | exact absurd pp (by decide)
+  have large : 12≤p := by omega
+  let k := Nat.clog 2 p
+  have kp : 0<k := (Nat.lt_clog_iff_pow_lt (by decide : 1<2)).mpr (by simpa using pp.one_lt)
+  let b := k-1
+  have bk : k=b+1 := by dsimp [b]; omega
+  let A := (2:ℕ)^b
+  have Ab : 2^k=2*A := by rw [bk,pow_succ]; dsimp [A]; ring
+  change 4*2^k≤5*(p+1) at bound
+  rw [Ab] at bound
+  let V := p*(p-1)+1
+  have hv : V+p=p^2+1 := by
+    have h := congrArg (fun z : ℕ => p*z) (Nat.sub_add_cancel (by omega : 1≤p))
+    dsimp [V]
+    simp only [Nat.mul_add,Nat.mul_one] at h
+    nlinarith only [h]
+  have vlarge : 2*A^2<V := by
+    have sq := Nat.pow_le_pow_left bound 2
+    have maj := Nat.mul_le_mul_left (7*p) large
+    nlinarith only [sq,hv,maj,large]
+  have U2 : 2*b+2≤(V.primeFactorsList.map (Nat.clog 2)).sum := by
+    have w := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (by omega : V≠0)
+    by_contra! neg
+    have small := Nat.pow_le_pow_right (by decide : 0<2) (by omega : (V.primeFactorsList.map (Nat.clog 2)).sum≤2*b+1)
+    have hpow : (2:ℕ)^(2*b+1)=2*A^2 := by rw [pow_succ,pow_mul']; dsimp [A]; ring
+    omega
+  have wp : ((p^2).primeFactorsList.map (Nat.clog 2)).sum=2*k := by
+    rw [pow_two,weight_mul (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) pp.ne_zero pp.ne_zero,weight_prime (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) pp]
+    dsimp [k]; omega
+  change ((p^2).primeFactorsList.map (Nat.clog 2)).sum≤(V.primeFactorsList.map (Nat.clog 2)).sum
+  omega
+
+theorem cubic_factor {p : ℕ} (pos : 0<p) : p^3+1=(p+1)*(p*(p-1)+1) := by
+  have h := congrArg (fun z : ℕ=>p*z) (Nat.sub_add_cancel (by omega : 1≤p))
+  have hh := congrArg (fun z : ℕ=>p*z) h
+  nlinarith only [h,hh]
+
+theorem cubic_tight {p : ℕ} (pp : p.Prime) (p7 : 7≤p)
+    (bound : 4*2^(Nat.clog 2 p)≤5*(p+1)) : ((p^3).primeFactorsList.map (Nat.clog 2)).sum≤((p^3+1).primeFactorsList.map (Nat.clog 2)).sum := by
+  have quad := cubic_quadratic_tight pp p7 bound
+  have up := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (by omega : p+1≠0)
+  have first := Nat.clog_le_of_le_pow ((by omega : p≤p+1).trans up)
+  rw [cubic_factor pp.pos,weight_mul (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (by omega) (by positivity),
+    pow_succ,weight_mul (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (pow_ne_zero 2 pp.ne_zero) pp.ne_zero,
+    weight_prime (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) pp]
+  omega
+
+theorem short {m p : ℕ} (om : Odd m) (pp : p.Prime) (p7 : 7≤p) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime) (off2 : ∀q∈S,q≠2) (offp : p∉S)
+    (flat : (4^m+1)*(p^3+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^3*(∏q∈S,q)) :
+    m=1 ∨ m=3 := by
+  classical
+  by_cases mi : 2 ≤ m
+  · have cap := shifted_core_cap (by decide : Odd 3) om mi pp p7 pr off2 offp flat
+    have tight := cubic_quadratic_tight pp p7 cap
+    let Q := insert p S
+    have prime (q : ℕ) (h : q∈Q) : q.Prime := by
+      rcases Finset.mem_insert.mp h with rfl|h
+      · exact pp
+      · exact pr q h
+    have covered (q : ℕ) (pq : q.Prime) (dv : q∣p^2) : q∈Q :=
+      ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow dv)).symm ▸ Finset.mem_insert_self _ _
+    have conv : 2^(2*m)=4^m := by rw [pow_mul]; rfl
+    have re : (2^(2*m)+1)*(p*(p-1)+1)*(∏q∈Q,(1+q))=2^(2*m+1)*p^2*(∏q∈Q,q) := by
+      dsimp only [Q]
+      rw [Finset.prod_insert offp,Finset.prod_insert offp,conv]
+      simp only [Nat.add_comm 1]
+      rw [cubic_factor pp.pos] at flat
+      linear_combination flat
+    obtain ⟨l,eq⟩ := om
+    have small := OMA.ReinsertedCore.short (by omega : (2*m)%4=2) (by positivity) (by positivity)
+      prime covered re tight
+    omega
+  · obtain ⟨l,eq⟩ := om
+    omega
+
+end OMA.CubicCore
+
+/- The exceptional cubic cores three and five in binary exponent class two modulo four. -/
+
+namespace OMA.CubicSmall
+open Finset Erdos1052.AurifeuilleTower OMA.LayerBudget
+open OMA.GaussianWeight (le_weight_power)
+
+private theorem reduced {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*28*(∏q∈S,(q+1))=2^(2*m+1)*3^3*(∏q∈S,q)) :
+    ∃ P, (∀q∈P,q.Prime ∧ q≠2 ∧ q≠3) ∧ 7∉P ∧
+      (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(∏q∈P,(q+1))=2^(2*m-5)*3^2*(∏q∈P,q) := by
+  classical
+  have om : Odd m := ⟨l,by omega⟩
+  have five : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have h := other_factor_dvd 1 m om
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at h
+    simpa only [one_mul] using h
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^3) : q∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,seed,_,_,_,_,fixed,_⟩ := Generic.facts pr ker flat
+  have h5 := seed 5 (by decide) (by decide) (by decide) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have h7 := fixed 7 (by decide) (by decide) (by decide) (by decide)
+  let B : Finset ℕ := {5,7}
+  have sub : B⊆S := by
+    intro q h
+    simp only [B,mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl <;> assumption
+  refine ⟨S\B,fun q h=>⟨(pr q (sdiff_subset h)).1,(pr q (sdiff_subset h)).2,
+    fun eq=>off (eq ▸ sdiff_subset h)⟩,by simp [B],?_⟩
+  rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at flat
+  have pb : ∏q∈B,(q+1)=48 := by decide
+  have ps : ∏q∈B,q=35 := by decide
+  have eg : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5) := (Nat.mul_div_cancel' five).symm
+  have ep : 2^(2*m+1)=2^(2*m-5)*64 := by
+    rw [show 2*m+1=(2*m-5)+6 by omega,pow_add]; rfl
+  rw [pb,ps,←factor_pair om,eg,ep] at flat
+  nlinarith only [flat]
+
+private theorem alloc {m t v K : ℕ} (vle : v≤2)
+    (low : 31*2^m≤160*K) (high : 160*K≤33*2^m) (lo : K≤2^t*3^v) (hi : 32*(2^t*3^v)≤45*K) :
+    (v=0 ∧ m=t+2) ∨ (v=2 ∧ m=t+5) := by
+  have pos : 0<(2:ℕ)^m := by positivity
+  interval_cases v
+  · left
+    refine ⟨rfl,?_⟩
+    norm_num at lo hi
+    by_contra ne
+    rcases lt_or_gt_of_ne ne with small|big
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (by omega : m ≤ t+1)
+      rw [pow_succ] at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (by omega : t+3 ≤ m)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+  · norm_num at lo hi
+    by_cases h : t+4 ≤ m
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) h
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (by omega : m ≤ t+3)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+  · right
+    refine ⟨rfl,?_⟩
+    norm_num at lo hi
+    by_contra ne
+    rcases lt_or_gt_of_ne ne with small|big
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (by omega : m ≤ t+4)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+    · have ex := Nat.pow_le_pow_right (by decide : 0<2) (by omega : t+6 ≤ m)
+      rw [pow_add] at ex
+      norm_num at ex
+      omega
+
+private theorem lower_pure_false {m l : ℕ} (idx : m=2*l+1) (large : 6≤l) {Q : Finset ℕ}
+    (prime : ∀q∈Q,q.Prime) (eq : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈Q,(q+1))=2^m*(∏q∈Q,q)) : False := by
+  have small := (OMA.ElevenComponent.gaussian_margins idx large).1
+  have pos : 0<(2:ℕ)^m := by positivity
+  obtain ⟨w,shift,_⟩ := OMA.ElevenComponent.tight_pure_component prime (by omega : 2^m<2*(((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)) eq
+  have amt := le_weight_power (w:=(fun n : ℕ => (n.primeFactorsList.map (Nat.clog 2)).sum)) (fun _=>rfl) (by omega : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)≠0)
+  rw [w] at amt
+  have sel : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)+2^(l+1)=2^m+1 := by
+    rcases opposite_deviations idx with ⟨h,_⟩|⟨_,h⟩
+    · exact h
+    · have positive : 0<(2:ℕ)^(l+1) := by positivity
+      omega
+  have split : (2:ℕ)^m=2^(l+1)*2^l := by rw [←pow_add]; congr 1; omega
+  have hmul := congrArg (fun x : ℕ => 2^(l+1)*x) (Nat.sub_add_cancel (Nat.one_le_pow l 2 (by decide)))
+  simp only [Nat.mul_add,Nat.mul_one] at hmul
+  have shape : (((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)=2^(l+1)*(2^l-1)+1 := by omega
+  rw [shape,idx] at eq w
+  apply OMA.LocalChainDescent.pure_impossible (by omega : 2≤l) prime _ w.le shift
+  simpa only [Nat.add_comm 1] using eq
+
+theorem bound {m : ℕ} (oddm : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*28*(∏q∈S,(q+1))=2^(2*m+1)*3^3*(∏q∈S,q)) : m≤11 := by
+  classical
+  obtain ⟨l,rep⟩ := oddm
+  have idx : m=2*l+1 := by omega
+  by_contra! big
+  have large : 6≤l := by omega
+  obtain ⟨P,ord,off7,red⟩ := reduced idx large pr off flat
+  let K := (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5
+  have Gfive : 5∣(((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs) := by
+    have h := other_factor_dvd 1 m (show Odd m from ⟨l,by omega⟩)
+    change 5∣(((⟨1,1⟩ : GaussianInt)^(1*m)+1).norm.natAbs) at h
+    simpa only [one_mul] using h
+  have shape : (((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)=5*K := (Nat.mul_div_cancel' Gfive).symm
+  have two : 2^(2*m-5)*32=2^(2*m) := by
+    change (2:ℕ)^(2*m-5)*2^5=_
+    rw [←pow_add]; congr 1; omega
+  have MM : 2^(2*m)≤5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*K) := by
+    have h := factor_pair (show Odd m from ⟨l,by omega⟩)
+    rw [shape,show (4:ℕ)^m=2^(2*m) by rw [pow_mul]; norm_num] at h
+    nlinarith only [h]
+  have ppos := Finset.prod_pos (s:=P) (fun q h=>(ord q h).1.pos)
+  have tot : 32*(∏q∈P,(q+1))≤45*(∏q∈P,q) := by
+    apply Nat.le_of_mul_le_mul_left _ (show 0<(2:ℕ)^(2*m) by positivity)
+    calc _ ≤ (5*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*K))*(32*(∏q∈P,(q+1))) := Nat.mul_le_mul_right _ MM
+         _ = 5*32*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*((((⟨1,1⟩ : GaussianInt)^m+1).norm.natAbs)/5)*(∏q∈P,(q+1))) := by dsimp [K]; ring
+         _ = _ := by rw [red,←two]; ring
+  have flipped : K*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs))*(∏q∈P,(q+1))=2^(2*m-5)*3^2*(∏q∈P,q) := by
+    rw [Nat.mul_comm K]; exact red
+  obtain ⟨T,sub,t,v,vl,eq,lo,hi⟩ := OMA.ElevenComponent.component_divisor Nat.prime_three ord flipped
+  have cap : 32*(2^t*3^v)≤45*K := by
+    apply Nat.le_of_mul_le_mul_right _ ppos
+    calc _ = 32*(2^t*3^v*(∏q∈P,q)) := by ring
+         _ ≤ 32*(K*(∏q∈P,(q+1))) := Nat.mul_le_mul_left _ hi
+         _ = K*(32*(∏q∈P,(q+1))) := by ring
+         _ ≤ K*(45*(∏q∈P,q)) := Nat.mul_le_mul_left _ tot
+         _ = _ := by ring
+  have split : (2:ℕ)^m=2^(l+1)*2^l := by rw [←pow_add]; congr 1; omega
+  have up := Nat.mul_le_mul_left (2^(l+1)) (Nat.pow_le_pow_right (by decide : 0<2) large)
+  change 2^(l+1)*64≤2^(l+1)*2^l at up
+  rw [←split] at up
+  have pos := Nat.one_le_pow (l+1) 2 (by decide)
+  have gm : 31*2^m≤160*K ∧ 160*K≤33*2^m := by
+    rcases opposite_deviations idx with ⟨_,h⟩|⟨h,_⟩ <;> omega
+  obtain ⟨rfl,et⟩ | ⟨rfl,et⟩ := alloc vl gm.1 gm.2 lo cap
+  · simp only [pow_zero,mul_one] at eq
+    have offT : 7∉T := fun h=>off7 (sub h)
+    have gap := OMA.FiveSquare.pure_gap (fun q h=>⟨(ord q (sub h)).1,(ord q (sub h)).2.1⟩) offT eq
+    have tp := Finset.prod_pos (s:=T) (fun q h=>(ord q (sub h)).1.pos)
+    have rel : (2:ℕ)^m=4*2^t := by rw [et,pow_add]; ring
+    have lb := gm.1
+    have ub := gm.2
+    rw [rel] at lb ub
+    rcases gap with small|big
+    · have h : 29*2^t≤32*K := by
+        apply Nat.le_of_mul_le_mul_right _ tp
+        calc _ = K*(29*(∏q∈T,(q+1))) := by rw [Nat.mul_assoc,←eq]; ring
+             _ ≤ K*(32*(∏q∈T,q)) := Nat.mul_le_mul_left _ small
+             _ = _ := by ring
+      omega
+    · have h : 4*K≤3*2^t := by
+        apply Nat.le_of_mul_le_mul_right _ tp
+        calc _ = K*(4*(∏q∈T,q)) := by ring
+             _ ≤ K*(3*(∏q∈T,(q+1))) := Nat.mul_le_mul_left _ big
+             _ = _ := by rw [Nat.mul_assoc,←eq]; ring
+      omega
+  · have ex : (2:ℕ)^(2*m-5)=2^t*2^m := by rw [←pow_add]; congr 1; omega
+    rw [←Finset.prod_sdiff sub (f:=fun q : ℕ => q+1),←Finset.prod_sdiff sub (f:=fun q : ℕ => q)] at flipped
+    rw [ex] at flipped
+    have tp : 0<(2^t*3^2)*(∏q∈T,q) := Nat.mul_pos (by positivity) (Finset.prod_pos (fun q h=>(ord q (sub h)).1.pos))
+    apply lower_pure_false idx large (fun q h => (ord q (Finset.sdiff_subset (t:=T) h)).1)
+    apply Nat.eq_of_mul_eq_mul_left tp
+    calc _ = (K*(∏q∈T,(q+1)))*((((⟨1,1⟩ : GaussianInt)^m-1).norm.natAbs)*(∏q∈P\T,(q+1))) := by rw [eq]
+         _ = _ := by linear_combination flipped
+
+end OMA.CubicSmall
+
+namespace OMA.CubicSmall
+open Finset OMA.LayerBudget
+
+/-- No normalized cubic core 27 occurs in the two-mod-four residue class. -/
+theorem three_impossible {m : ℕ} (oddm : Odd m) {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2) (off : 3∉S)
+    (flat : (4^m+1)*28*(∏q∈S,(q+1))=2^(2*m+1)*3^3*(∏q∈S,q)) : False := by
+  classical
+  have cap := bound oddm pr off flat
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣3^3) : q∈({3}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq Nat.prime_three).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨_,seed,_,noshift,sq,_,fixed,noshift'⟩ := Generic.facts pr ker flat
+  have seven := fixed 7 (by decide) (by decide) (by decide) (by decide)
+  have n7 := noshift' 7 (by decide) (by decide) (by decide) (by decide)
+  have n5 := noshift 5 (by decide) (by decide) (by decide) (by simpa using oddm.nat_add_dvd_pow_add_pow 4 1)
+  obtain ⟨l,rep⟩ := oddm
+  have hl : l≤5 := by omega
+  interval_cases l <;> subst m
+  · have dvd : 16 ∣ (4^(2*0+1)+1)*28*(∏q∈S,(q+1)) := Nat.mul_dvd_mul
+      (by decide : 2∣(4^(2*0+1)+1)*28) (Finset.dvd_prod_of_mem (fun q : ℕ=>q+1) seven)
+    rw [flat,Nat.mul_assoc] at dvd
+    have cop : Nat.Coprime 16 (3^3*(∏q∈S,q)) := by
+      refine Nat.Coprime.mul_right (by decide) (Nat.Coprime.prod_right fun q h => ?_)
+      exact ((Nat.coprime_primes Nat.prime_two (pr q h).1).mpr (Ne.symm (pr q h).2)).pow_left 4
+    exact (by decide : ¬16∣8) (cop.dvd_of_dvd_mul_right dvd)
+  · exact n7 13 (seed 13 (by decide) (by decide) (by decide) (by decide)) (by decide)
+  · exact sq 5 (by decide) (by decide) (by decide) (by decide)
+  · exact n5 29 (seed 29 (by decide) (by decide) (by decide) (by decide)) (by decide)
+  · exact n7 13 (seed 13 (by decide) (by decide) (by decide) (by decide)) (by decide)
+  · exact n7 2113 (seed 2113 (by norm_num1) (by decide) (by decide) (by decide)) (by decide)
+
+/-- The cubic core 125 is impossible at every binary exponent: its shift 126
+already contains two copies of the ordinary prime three. -/
+theorem five_impossible {a : ℕ} {S : Finset ℕ} (pr : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (2^a+1)*126*(∏q∈S,(q+1))=2^(a+1)*5^3*(∏q∈S,q)) : False := by
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣5^3) : q∈({5}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq (by decide : Nat.Prime 5)).mp (pq.dvd_of_dvd_pow d))
+  apply Generic.S_sq pr ker flat Nat.prime_three (by decide) (by decide)
+  exact ((by decide : 3*3∣126).mul_left _).mul_right _
+
+end OMA.CubicSmall
+
+/- Exhaust the two binary exponents left by the reinserted cubic core. -/
+namespace OMA.CubicConclusion
+open Finset OMA.LayerBudget
+
+private theorem too_even {m p t V : ℕ} {S A : Finset ℕ} (pp : p.Prime) (np : p≠2)
+    (ord : ∀q∈S,q.Prime ∧ q≠2) (sub : A⊆S) (power : 2^t∣V*(∏q∈A,(q+1))) (size : 2*m+1<t)
+    (flat : (4^m+1)*V*(∏q∈S,(q+1))=2^(2*m+1)*p^3*(∏q∈S,q)) : False := by
+  have bigger := power.trans (Nat.mul_dvd_mul_left V (Finset.prod_dvd_prod_of_subset A S (fun q : ℕ=>q+1) sub))
+  have full : 2^t∣(4^m+1)*V*(∏q∈S,(q+1)) := by rw [Nat.mul_assoc]; exact bigger.mul_left _
+  rw [flat,Nat.mul_assoc] at full
+  have cop : Nat.Coprime (2^t) (p^3*(∏q∈S,q)) := by
+    apply Nat.Coprime.pow_left
+    refine Nat.Coprime.mul_right (((Nat.coprime_primes Nat.prime_two pp).mpr np.symm).pow_right 3) ?_
+    exact Nat.Coprime.prod_right (fun q h => (Nat.coprime_primes Nat.prime_two (ord q h).1).mpr (ord q h).2.symm)
+  have hd := cop.dvd_of_dvd_mul_right full
+  have le := Nat.le_of_dvd (show 0<(2:ℕ)^(2*m+1) by positivity) hd
+  exact (Nat.not_lt_of_ge le) (Nat.pow_lt_pow_right (by decide : 1<2) size)
+
+/-- The fixed shifted prime factors use more twos than the balance allows
+at binary exponents two or six. -/
+theorem small {m p : ℕ} (allow : m=1 ∨ m=3) (pp : p.Prime) (p7 : 7≤p) {S : Finset ℕ}
+    (ord : ∀q∈S,q.Prime ∧ q≠2)
+    (flat : (4^m+1)*(p^3+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^3*(∏q∈S,q)) : False := by
+  classical
+  have ker (q : ℕ) (pq : q.Prime) (d : q∣p^3) : q∈({p}:Finset ℕ) :=
+    mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq pq pp).mp (pq.dvd_of_dvd_pow d))
+  obtain ⟨child,root,_,_,_,_,fixed,_⟩ := Generic.facts ord ker flat
+  have om : Odd m := by rcases allow with rfl|rfl <;> decide
+  have five := root 5 (by decide) (by decide) (by simp; omega) (by simpa using om.nat_add_dvd_pow_add_pow 4 1)
+  have three := child 3 (by decide) (by decide) (by simp; omega) 5 five (by decide)
+  have two : 2∣p^3+1 := even_iff_two_dvd.mp (Odd.add_odd ((pp.odd_of_ne_two (by omega)).pow : Odd (p^3)) (by decide))
+  rcases allow with rfl|rfl
+  · let A : Finset ℕ := {3,5}
+    have sub : A⊆S := by
+      intro q h
+      simp only [A,mem_insert,mem_singleton] at h
+      rcases h with rfl|rfl <;> assumption
+    have d := Nat.mul_dvd_mul two (by decide : 8∣∏q∈A,(q+1))
+    exact too_even (t:=4) pp (by omega) ord sub d (by decide) flat
+  by_cases se : p=7
+  · subst p
+    have fort := fixed 43 (by decide) (by decide) (by decide) (by decide)
+    let A : Finset ℕ := {3,5,43}
+    have sub : A⊆S := by
+      intro q h
+      simp only [A,mem_insert,mem_singleton] at h
+      rcases h with rfl|rfl|rfl <;> assumption
+    exact too_even pp (by decide) ord sub (by decide : 2^8∣(7^3+1)*(∏q∈A,(q+1))) (by decide) flat
+  by_cases th : p=13
+  · subst p
+    have sev := fixed 7 (by decide) (by decide) (by decide) (by decide)
+    have other := fixed 157 (by norm_num1) (by decide) (by decide) (by decide)
+    let A : Finset ℕ := {3,5,7,157}
+    have sub : A⊆S := by
+      intro q h
+      simp only [A,mem_insert,mem_singleton] at h
+      rcases h with rfl|rfl|rfl|rfl <;> assumption
+    exact too_even pp (by decide) ord sub (by decide : 2^8∣(13^3+1)*(∏q∈A,(q+1))) (by decide) flat
+  have thirteen := root 13 (by decide) (by decide) (by simp; omega) (by decide)
+  have seven := child 7 (by decide) (by decide) (by simp; omega) 13 thirteen (by decide)
+  let A : Finset ℕ := {3,5,7,13}
+  have sub : A⊆S := by
+    intro q h
+    simp only [A,mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl|rfl <;> assumption
+  have d := Nat.mul_dvd_mul two (by decide : 128∣∏q∈A,(q+1))
+  exact too_even (t:=8) pp (by omega) ord sub d (by decide) flat
+
+/-- No odd prime cube can be the sole repeated odd core of a balance with
+binary exponent two modulo four. -/
+theorem impossible {p m : ℕ} (pp : p.Prime) (oddp : p≠2) (om : Odd m) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime) (odd : ∀q∈S,q≠2) (off : p∉S)
+    (flat : (4^m+1)*(p^3+1)*(∏q∈S,(q+1))=2^(2*m+1)*p^3*(∏q∈S,q)) : False := by
+  have ord q (h : q∈S) := And.intro (pr q h) (odd q h)
+  by_cases big : 7≤p
+  · exact small (OMA.CubicCore.short om pp big pr odd off flat) pp big ord flat
+  have small : p=3 ∨ p=5 := by
+    interval_cases p <;> first | exact absurd pp (by decide) | omega
+  rcases small with rfl|rfl
+  · exact OMA.CubicSmall.three_impossible om ord off flat
+  · apply OMA.CubicSmall.five_impossible (a:=2*m) ord
+    rw [show (2:ℕ)^(2*m)=4^m by rw [pow_mul]; rfl]
+    exact flat
+
+end OMA.CubicConclusion
+
+/- An effective divisor test for the complete direct count, for cores of
+arbitrary multiplicity and with arbitrary dyadic weight surplus. -/
+namespace OMA.GeneralDirectCap
+open Finset
+theorem unitary_ge {c : ℕ} (hc : 0<c) : c≤∏p∈c.primeFactors,(1+p^c.factorization p) := by
+  calc c = ∏p∈c.primeFactors,p^c.factorization p := (Nat.prod_factorization_pow_eq_self hc.ne').symm
+       _ ≤ _ := Finset.prod_le_prod' fun p _ => by omega
+
+theorem cap {a c U : ℕ} (ha : a%4=2) (hc : 0<c) (cu : c≤U) (cop : c.Coprime 15)
+    (passes : ∀e,e∣c → ∀s : ℕ,U≤2^s*e → 4*(2^s*e)≤5*c →
+      ∀d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d < 4*2^s*d)
+    {S : Finset ℕ} (ord : ∀q∈S,q.Prime ∧ q≠2 ∧ ¬q∣c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    a ≤ 4*max 6 (Nat.clog 2 (16*c^2))+2 := by
+  let l := a/4
+  let m := 2*l+1
+  have idx : a=2*m := by dsimp [m,l]; omega
+  have four : 4^m=2^a := by rw [idx,pow_mul]; rfl
+  have h := OMA.GeneralComponent.two_component_bound (m:=m) (l:=l) rfl hc cu cop passes ord
+    (by simpa only [four,←idx,Nat.add_comm 1] using flat)
+  dsimp [m] at idx
+  omega
+
+end OMA.GeneralDirectCap
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2
 
 open scoped Classical BigOperators
@@ -1968,7 +2938,9 @@ def H1 : Prop :=
       u * (∏ p ∈ S, (1 + p)) = (2 * b) * (∏ p ∈ S, p) →
       ((∏ p ∈ c.primeFactors,(1+p^c.factorization p)).primeFactorsList.map (Nat.clog 2)).sum <
         (c.primeFactorsList.map (Nat.clog 2)).sum →
-      (∀ p : ℕ, p.Prime → c ≠ p^2) →
+      (∀ p : ℕ, p.Prime → c ≠ p^2 ∧ c ≠ p^3) →
+      (¬ (c.Coprime 15 ∧ ∀ e,e∣c → ∀ s : ℕ,(∏ p∈c.primeFactors,(1+p^c.factorization p))≤2^s*e →
+        4*(2^s*e)≤5*c → ∀ d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d<4*2^s*d)) →
       (T.filter (fun q => a % 4 = 2 ∧ q % 5 = 2 ∧ 2 * q - 1 ∈ S ∧ (2 * q - 1) ∣ 2 ^ a + 1)).card ≤ K
 
 /-- Count the primes on the variable side with a first non-dyadic edge. -/
@@ -2309,18 +3281,9 @@ lemma first_mixed_edge {S : Finset ℕ} {q t : ℕ} :
       · exact Or.inr ⟨u, v, pref.head dyadic, mixed, hm, suff⟩
     · exact Or.inr ⟨x, y, .refl, step, powers, tail⟩
 
-/-- The complete direct count for a prime-square core. This theorem also
-applies to prime q outside the high-jump filter of H1. -/
-theorem prime_square_direct {p a : ℕ} (pp : p.Prime) (op : Odd p) (ha : a%4=2) {S : Finset ℕ}
-    (pr : ∀q∈S,q.Prime) (off2 : ∀q∈S,q≠2) (offp : p∉S)
-    (flat : (2^a+1)*(1+p^2)*(∏q∈S,(1+q))=2^(a+1)*p^2*(∏q∈S,q)) :
-    (S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1)).card ≤ 8*Nat.clog 2 p+2 := by
+theorem direct_count_le_exponent {a : ℕ} {S : Finset ℕ} (ha : a%4=2) (pr : ∀q∈S,q.Prime) :
+    (S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1)).card ≤ a := by
   classical
-  let m := a/2
-  have me : 2*m=a := by dsimp [m]; omega
-  have om : Odd m := Nat.odd_iff.mpr (by dsimp [m]; omega)
-  have pow : 4^m=2^a := by rw [←me,pow_mul]; rfl
-  have cap := OMA.SquareCore.exponent_bound om pp op pr off2 offp (by simpa only [pow,me,Nat.add_comm 1] using flat)
   let T := S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1)
   have inc : Set.MapsTo (fun q : ℕ => 2*q-1) (T : Set ℕ) (2^a+1).primeFactors := by
     intro q h
@@ -2342,7 +3305,21 @@ theorem prime_square_direct {p a : ℕ} (pp : p.Prime) (op : Odd p) (ha : a%4=2)
     have h := Nat.pow_le_pow_right (by decide : 0<2) (by omega : a+1≤(2^a+1).primeFactors.card)
     rw [pow_succ] at h
     omega
-  exact count.trans (cnt.trans (me ▸ cap))
+  exact count.trans cnt
+
+/-- The complete direct count for a prime-square core. This theorem also
+applies to prime q outside the high-jump filter of H1. -/
+theorem prime_square_direct {p a : ℕ} (pp : p.Prime) (op : Odd p) (ha : a%4=2) {S : Finset ℕ}
+    (pr : ∀q∈S,q.Prime) (off2 : ∀q∈S,q≠2) (offp : p∉S)
+    (flat : (2^a+1)*(1+p^2)*(∏q∈S,(1+q))=2^(a+1)*p^2*(∏q∈S,q)) :
+    (S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1)).card ≤ 8*Nat.clog 2 p+2 := by
+  classical
+  let m := a/2
+  have me : 2*m=a := by dsimp [m]; omega
+  have om : Odd m := Nat.odd_iff.mpr (by dsimp [m]; omega)
+  have pow : 4^m=2^a := by rw [←me,pow_mul]; rfl
+  have cap := OMA.SquareCore.exponent_bound om pp op pr off2 offp (by simpa only [pow,me,Nat.add_comm 1] using flat)
+  exact (direct_count_le_exponent ha pr).trans (me ▸ cap)
 
 theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 := by
   classical
@@ -2350,7 +3327,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
   obtain ⟨K1, hK1⟩ := direct c hc hcPow
   obtain ⟨K2, hK2⟩ := mixed c hc hcPow
   let U := ∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)
-  let A := 8*Nat.clog 2 (c+1)+6
+  let A := 8*Nat.clog 2 (c+1)+6+4*max 6 (Nat.clog 2 (16*c^2))+2
   refine ⟨Nat.log 127 U + (K1+A) + K2, ?_⟩
   intro a S b u ha hsize hsub hprime hbal
   let B := 2 ^ a + 1
@@ -2402,7 +3379,30 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
         have le : p ≤ c+1 := by rw [ec]; have := Nat.le_self_pow (by decide : 2≠0) p; omega
         have log := Nat.clog_mono_right 2 le
         exact (Finset.card_le_card proj).trans (val.trans (by dsimp [A]; omega))
-      exact (hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp e => square ⟨p,pp,e⟩)).trans (by omega)
+      by_cases cube : ∃ p : ℕ,p.Prime ∧ c=p^3
+      · obtain ⟨p,pp,ec⟩ := cube
+        have pd : p∣c := ec ▸ dvd_pow_self p (by decide)
+        have op := hc.of_dvd_nat pd
+        have pt : p≠2 := by have := Nat.odd_iff.mp op; omega
+        have pnc : p∉S := fun h => (hprime _ h).2 (dvd_mul_of_dvd_right pd _)
+        have unit : U=1+p^3 := by
+          dsimp [U]; rw [ec,Nat.primeFactors_prime_pow (by decide : 3≠0) pp,Finset.prod_singleton,Nat.factorization_pow_self pp]
+        let m := a/2
+        have me : 2*m=a := by dsimp [m]; omega
+        have pow : 4^m=2^a := by rw [←me,pow_mul]; rfl
+        have om : Odd m := Nat.odd_iff.mpr (by dsimp [m]; omega)
+        have raw := flat
+        rw [unit,ec] at raw
+        exact (OMA.CubicConclusion.impossible pp pt om (fun x h => (hS x h).1)
+          (fun x h => by have := (hS x h).2; omega) pnc (by simpa only [pow,me,Nat.add_comm 1] using raw)).elim
+      by_cases passes : c.Coprime 15 ∧ ∀ e,e∣c → ∀s : ℕ,U≤2^s*e → 4*(2^s*e)≤5*c →
+          ∀d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d<4*2^s*d
+      · have cap := OMA.GeneralDirectCap.cap ha4 hc.pos (OMA.GeneralDirectCap.unitary_ge hc.pos) passes.1 passes.2
+          (S:=S) (fun x h => ⟨(hS x h).1,by have := (hS x h).2; omega,
+          fun d => (hprime x h).2 (dvd_mul_of_dvd_right d _)⟩) flat
+        have n := (Finset.card_le_card proj).trans (direct_count_le_exponent ha4 (pr:=fun x h => (hS x h).1))
+        dsimp only [A]; omega
+      exact (hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp => ⟨fun e => square ⟨p,pp,e⟩,fun e => cube ⟨p,pp,e⟩⟩) passes).trans (by omega)
     · simp only [Finset.not_nonempty_iff_eq_empty.mp ne,Finset.card_empty,Nat.zero_le]
   have hM : M.card ≤ K2 := hK2 a S ha hsize hsub hprime hbal
   have balance : (B * U) * (∏ s ∈ S, (1 + s)) = (2 * b) * ∏ s ∈ S, s := by
