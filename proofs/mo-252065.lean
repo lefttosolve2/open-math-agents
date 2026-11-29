@@ -1,3 +1,4 @@
+-- shortest-proof record: kernel-checked, condensed from the merged file
 import OMAStatements.S_mo_252065
 import Mathlib
 
