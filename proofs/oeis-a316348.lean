@@ -8,8 +8,10 @@ import Mathlib
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-!
-Proof. Only gcd(k, 2^k - 2) = 1 is used (minimality is not needed). It makes k odd, and
-gcd(k, 2^(k-1) - 1) = 1.
+Proof. The set defining a(n) is not empty: take primes p > n + 4 with p = 2 (mod 3) and q > p
+with q = 3 (mod p - 1) (Dirichlet) and k = p q; then m^k - m is m^3 - m modulo p and is not
+divisible by q either, for 2 <= m <= n. So a(n) is in the set, and of its defining property only
+gcd(k, 2^k - 2) = 1 is used. It makes k odd, and gcd(k, 2^(k-1) - 1) = 1.
 
 1. Pairing j with k - j: for odd k, j^k + (k - j)^k = k^2 j^(k-1) - C(k,2) k^2 j^(k-2) + k^3 c,
    and C(k,2) k^2 = k^3 (k-1)/2, so j^k + (k - j)^k = k^2 j^(k-1) modulo k^3. Summing over
@@ -181,9 +183,91 @@ theorem main_aux (k : ℕ) (hk1 : 1 < k) (h : Nat.gcd k (2 ^ k - 2) = 1) :
   rw [hm]
   exact main_odd m hcop
 
+/-- Modulo `p`: `m ^ (p q) = m ^ q = m ^ 3`, and `m ^ 3 = m` forces `m = 0, 1, -1`. -/
+theorem not_dvd_p (p q m t : ℕ) (hp : p.Prime) (hq : q = 3 + (p - 1) * t) (hm2 : 2 ≤ m)
+    (hmp : m + 1 < p) : ¬ p ∣ m ^ (p * q) - m := by
+  intro hd
+  have : Fact p.Prime := ⟨hp⟩
+  have hle : m ≤ m ^ (p * q) := Nat.le_self_pow (Nat.mul_ne_zero hp.ne_zero (by omega)) m
+  have h1 : ((m ^ (p * q) - m : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hd
+  rw [Nat.cast_sub hle, Nat.cast_pow, sub_eq_zero] at h1
+  have hx : (m : ZMod p) ≠ 0 := by
+    intro h0
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h0)
+    omega
+  rw [pow_mul, ZMod.pow_card, hq, pow_add, pow_mul, ZMod.pow_card_sub_one_eq_one hx, one_pow,
+    mul_one] at h1
+  have h3 : (m : ZMod p) * (((m : ZMod p) - 1) * ((m : ZMod p) + 1)) = 0 := by
+    linear_combination h1
+  rcases mul_eq_zero.1 ((mul_eq_zero.1 h3).resolve_left hx) with h | h
+  · have h' : ((m - 1 : ℕ) : ZMod p) = 0 := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+      exact h
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h')
+    omega
+  · have h' : ((m + 1 : ℕ) : ZMod p) = 0 := by
+      push_cast
+      exact h
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h')
+    omega
+
+/-- Modulo `q`: `m ^ (p q) = m ^ p`, and `m ^ p = m` gives `m ^ (p - 1) = 1`, hence `m ^ 2 = 1`. -/
+theorem not_dvd_q (p q m t : ℕ) (hp : p.Prime) (hqp : q.Prime) (hq : q = 3 + (p - 1) * t)
+    (hm2 : 2 ≤ m) (hmq : m + 1 < q) : ¬ q ∣ m ^ (p * q) - m := by
+  intro hd
+  have : Fact q.Prime := ⟨hqp⟩
+  have hle : m ≤ m ^ (p * q) := Nat.le_self_pow (Nat.mul_ne_zero hp.ne_zero hqp.ne_zero) m
+  have h1 : ((m ^ (p * q) - m : ℕ) : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hd
+  rw [Nat.cast_sub hle, Nat.cast_pow, sub_eq_zero, mul_comm, pow_mul, ZMod.pow_card] at h1
+  have hy : (m : ZMod q) ≠ 0 := by
+    intro h0
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h0)
+    omega
+  have hp1 : (m : ZMod q) ^ (p - 1) = 1 := by
+    have h2 : (m : ZMod q) ^ (p - 1) * (m : ZMod q) = 1 * (m : ZMod q) := by
+      rw [← pow_succ, Nat.sub_add_cancel hp.pos, h1, one_mul]
+    exact mul_right_cancel₀ hy h2
+  have hf := ZMod.pow_card_sub_one_eq_one hy
+  have hq1 : q - 1 = 2 + (p - 1) * t := by omega
+  rw [hq1, pow_add, pow_mul, hp1, one_pow, mul_one] at hf
+  have h3 : ((m : ZMod q) - 1) * ((m : ZMod q) + 1) = 0 := by linear_combination hf
+  rcases mul_eq_zero.1 h3 with h | h
+  · have h' : ((m - 1 : ℕ) : ZMod q) = 0 := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+      exact h
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h')
+    omega
+  · have h' : ((m + 1 : ℕ) : ZMod q) = 0 := by
+      push_cast
+      exact h
+    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 h')
+    omega
+
+/-- The set defining A316348(n) is not empty: `k = p q` with primes `p > n + 4`, `p ≡ 2 (mod 3)`
+and `q > p`, `q ≡ 3 (mod p - 1)` (Dirichlet). -/
+theorem exists_k (n : ℕ) :
+    ∃ k : ℕ, 1 < k ∧ ∀ m : ℕ, 2 ≤ m → m ≤ n → Nat.gcd k (m ^ k - m) = 1 := by
+  obtain ⟨p, hpn, hp, hp3⟩ :=
+    Nat.forall_exists_prime_gt_and_modEq (n + 4) (q := 3) (a := 2) (by norm_num) (by norm_num)
+  have hp3' : p % 3 = 2 := hp3
+  have hcop : Nat.Coprime 3 (p - 1) := by
+    rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
+    omega
+  obtain ⟨q, hqp, hq, hq3⟩ :=
+    Nat.forall_exists_prime_gt_and_modEq p (q := p - 1) (a := 3) (by omega) hcop
+  obtain ⟨t, ht⟩ : p - 1 ∣ q - 3 := (Nat.modEq_iff_dvd' (by omega)).1 hq3.symm
+  have hqt : q = 3 + (p - 1) * t := by omega
+  refine ⟨p * q, by nlinarith [hp.two_le, hq.two_le], ?_⟩
+  intro m hm2 hmn
+  have h1 := not_dvd_p p q m t hp hqt hm2 (by omega)
+  have h2 := not_dvd_q p q m t hp hq hqt hm2 (by omega)
+  exact Nat.Coprime.mul_left ((Nat.Prime.coprime_iff_not_dvd hp).2 h1)
+    ((Nat.Prime.coprime_iff_not_dvd hq).2 h2)
+
 end PowerSumProof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a316348.main := by
-  intro n k hn hk
-  obtain ⟨hk1, hgcd⟩ := hk.1
-  exact PowerSumProof.main_aux k hk1 (hgcd 2 (Finset.mem_Icc.2 ⟨le_rfl, hn⟩))
+  intro n hn
+  have hmem := Nat.sInf_mem (PowerSumProof.exists_k n)
+  obtain ⟨h1, h2⟩ := hmem
+  exact ⟨h1, PowerSumProof.main_aux _ h1 (h2 2 le_rfl hn)⟩
