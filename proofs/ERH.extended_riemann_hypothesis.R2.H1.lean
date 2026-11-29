@@ -39,14 +39,6 @@ lemma idealNormMultiplicity_zero : idealNormMultiplicity L 0 = 0 := by
   rw [Nat.card_eq_zero]
   exact Or.inl ⟨fun ⟨⟨I, hI⟩, hnorm⟩ ↦ hI (Ideal.absNorm_eq_zero_iff.mp hnorm)⟩
 
-lemma idealNormMultiplicity_one : idealNormMultiplicity L 1 = 1 := by
-  unfold idealNormMultiplicity
-  have : Unique {I : NonzeroIdeal L // Ideal.absNorm I.1 = 1} :=
-    { default := ⟨⟨⊤, by simp⟩, Ideal.absNorm_top⟩
-      uniq := fun ⟨⟨I, hI⟩, hnorm⟩ ↦
-        Subtype.ext (Subtype.ext (Ideal.absNorm_eq_one_iff.mp hnorm)) }
-  exact Nat.card_unique
-
 lemma dedekindZeta_eq_tsum_idealNormMultiplicity {s : ℂ} (hs : 1 < s.re) :
     NumberField.dedekindZeta L s =
       ∑' n : ℕ, (idealNormMultiplicity L n : ℂ) * (n : ℂ) ^ (-s) := by
@@ -229,27 +221,6 @@ lemma norm_absNorm_cpow_neg_lt_one {s : ℂ} (hs : 1 < s.re)
   have h2 : 2 ≤ Ideal.absNorm 𝔭.1 := by lia
   rw [Complex.norm_natCast_cpow_of_pos (by lia), Complex.neg_re]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast h2.trans_lt' one_lt_two) (by linarith)
-
-theorem prod_eulerFactor_eq_tsum_exponentVector {s : ℂ} (hs : 1 < s.re)
-    (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) :
-    (∏ 𝔭 ∈ S, (1 - (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s))⁻¹) =
-      ∑' e : S →₀ ℕ, ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := by
-  classical
-  have hg : ∀ 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥},
-      ‖(Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)‖ < 1 := norm_absNorm_cpow_neg_lt_one L hs
-  have hHS := (finsetGeometricProd_summable_and_hasSum
-    (fun 𝔭 : {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} ↦ (Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)) hg S).2
-  have hrw : ∀ e : S → ℕ,
-      (∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭) =
-        ∏ 𝔭 ∈ S.attach, (Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-(e 𝔭 : ℂ) * s) := fun e ↦
-    Finset.prod_congr rfl fun 𝔭 _ ↦ by
-      rw [← Complex.cpow_nat_mul]
-      ring_nf
-  rw [← hHS.tsum_eq, ← (Finsupp.equivFunOnFinite (α := S) (M := ℕ)).tsum_eq
-    (fun e : S → ℕ ↦ ∏ 𝔭 ∈ S.attach, ((Ideal.absNorm 𝔭.1.1 : ℂ) ^ (-s)) ^ e 𝔭)]
-  refine tsum_congr fun e ↦ ?_
-  simp only [Finsupp.equivFunOnFinite_apply]
-  rw [hrw]
 
 theorem absNorm_prod_pow_of_primeIdeal
     (S : Finset {𝔭 : Ideal (𝓞 L) // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) (e : S → ℕ) :
@@ -573,13 +544,6 @@ namespace OMA.AbelianERH
 open Complex Filter Set NumberField
 open scoped Topology NumberField
 
-/-- The statement of `LFunction_eq_zero_re_of_isPrimitive` in the verified Dirichlet GRH
-library (`src/Statements.lean` and `src/Main.lean` at d27f71347abceb76cd37dc8a5fccbe556ec2be90).
-The pinned Formal Conjectures dependency supplies the definitions. -/
-def PrimitiveStripGRH : Prop :=
-  ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
-    ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2
-
 /-- The extra Euler factors of an induced character have no zeros on the open right half-plane. -/
 theorem changeLevelFactor_ne_zero {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     {p : ℕ} (hp : p.Prime) {s : ℂ} (hs : 0 < s.re) :
@@ -606,17 +570,6 @@ theorem lFunction_zero_iff_primitive_zero {q : ℕ} [NeZero q] (χ : DirichletCh
   exact or_iff_left (Finset.prod_ne_zero_iff.mpr fun p hp =>
     changeLevelFactor_ne_zero χ.primitiveCharacter (Nat.prime_of_mem_primeFactors hp) hpos)
 
-theorem PrimitiveStripGRH.dirichlet {q : ℕ} [NeZero q] (h : PrimitiveStripGRH)
-    (χ : DirichletCharacter ℂ q) {s : ℂ} (hpos : 0 < s.re) (hlt : s.re < 1)
-    (hz : χ.LFunction s = 0) : s.re = 1 / 2 := by
-  let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-  exact h _ _ χ.primitiveCharacter_isPrimitive s hpos hlt
-    ((lFunction_zero_iff_primitive_zero χ hpos (fun e => by simp [e] at hlt)).mp hz)
-
-theorem PrimitiveStripGRH.riemann (h : PrimitiveStripGRH) {s : ℂ} (hpos : 0 < s.re)
-    (hlt : s.re < 1) (hz : riemannZeta s = 0) : s.re = 1 / 2 :=
-  h 1 1 DirichletCharacter.isPrimitive_one_level_one s hpos hlt (by simpa using hz)
-
 /-- Agreement on the half-plane of convergence determines both functions off the pole. -/
 theorem eqOffOne_of_halfPlane {Z W : ℂ → ℂ}
     (hZ : DifferentiableOn ℂ Z ({1}ᶜ : Set ℂ)) (hW : DifferentiableOn ℂ W ({1}ᶜ : Set ℂ))
@@ -636,57 +589,9 @@ theorem continuation_unique {K : Type*} [Field K] [NumberField K] {Z W : ℂ →
     EqOn Z W ({1}ᶜ : Set ℂ) :=
   eqOffOne_of_halfPlane hZ.1 hW.1 fun z hz => (hZ.2 z hz).trans (hW.2 z hz).symm
 
-/-- A half-plane product supplies the analytic continuation itself. The characters may
-have different moduli. -/
-theorem isDedekindZeta_of_halfPlaneProduct {K : Type*} [Field K] [NumberField K]
-    {ι : Type*} (S : Finset ι) {q : ι → ℕ} [∀ i, NeZero (q i)]
-    (χ : (i : ι) → DirichletCharacter ℂ (q i))
-    (hprod : ∀ s : ℂ, 1 < s.re →
-      dedekindZeta K s = riemannZeta s * ∏ i ∈ S, (χ i).LFunction s) :
-    ERH.IsDedekindZeta K (fun s => riemannZeta s * ∏ i ∈ S, (χ i).LFunction s) := by
-  refine ⟨analyticOn_riemannZeta.differentiableOn.mul <| DifferentiableOn.fun_finsetProd
-    (fun i _ s hs => ((χ i).differentiableAt_LFunction s (Or.inl hs)).differentiableWithinAt),
-    fun s hs => (hprod s hs).symm⟩
-
-theorem erh_of_halfPlaneProduct {K : Type*} [Field K] [NumberField K]
-    {ι : Type*} (S : Finset ι) {q : ι → ℕ} [∀ i, NeZero (q i)]
-    (χ : (i : ι) → DirichletCharacter ℂ (q i))
-    (hprod : ∀ s : ℂ, 1 < s.re →
-      dedekindZeta K s = riemannZeta s * ∏ i ∈ S, (χ i).LFunction s)
-    (h : PrimitiveStripGRH) : ERH.ExtendedRiemannHypothesis K := by
-  intro Z hZ s hpos hlt hz
-  have hs : s ≠ 1 := fun e => by simp [e] at hlt
-  rw [continuation_unique hZ (isDedekindZeta_of_halfPlaneProduct S χ hprod) hs] at hz
-  rcases mul_eq_zero.mp hz with hz | hz
-  · exact h.riemann hpos hlt hz
-  · obtain ⟨i, _, hi⟩ := Finset.prod_eq_zero_iff.mp hz
-    exact h.dirichlet (χ i) hpos hlt hi
-
 end OMA.AbelianERH
 
 namespace OMA.AbelianERH
-
-/-- The catalogue's nontrivial-zero formulation of primitive Dirichlet GRH suffices for
-the positive-strip formulation used here. This is an implication between statements. -/
-theorem primitiveStripGRH_of_nontrivial_zeros
-    (h : ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive →
-      ∀ s : ℂ, χ.LFunction s = 0 → s ∉ Int.cast '' GRH.trivialZeros χ → s.re = 1 / 2) :
-    PrimitiveStripGRH := by
-  intro q _ χ hχ s hs _ hz
-  apply h q χ hχ s hz
-  rintro ⟨n, hn, rfl⟩
-  have hn' : n ≤ 0 := by
-    unfold GRH.trivialZeros at hn
-    split at hn
-    · obtain ⟨k, rfl⟩ := hn
-      omega
-    · split at hn
-      · obtain ⟨k, rfl⟩ := hn
-        omega
-      · obtain ⟨k, rfl⟩ := hn
-        omega
-  have hcast : (n : ℝ) ≤ 0 := by exact_mod_cast hn'
-  exact (not_lt_of_ge hcast) (by simpa using hs)
 
 end OMA.AbelianERH
 
@@ -796,19 +701,6 @@ theorem localPolynomial_of_uniform_inertia {K : Type*} [Field K] [NumberField K]
   rw [← Ideal.pow_inertiaDeg p.val P, hf P, Nat.cast_pow,
     ← Complex.natCast_cpow_natCast_mul, Complex.cpow_nat_mul]
 
-/-- For a quadratic field the splitting law can be supplied prime by prime.
-Matching these polynomials proves the factorization on the full half-plane of convergence. -/
-theorem quadratic_factorization_of_local_factors {K : Type*} [Field K] [NumberField K]
-    {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hlocal : ∀ (p : Nat.Primes) (s : ℂ), 1 < s.re →
-      localPolynomial K p s = (1 - (p.val : ℂ) ^ (-s)) * (1 - χ p.val * (p.val : ℂ) ^ (-s)))
-    {s : ℂ} (hs : 1 < s.re) : dedekindZeta K s = riemannZeta s * χ.LFunction s := by
-  rw [χ.LFunction_eq_LSeries hs]
-  apply (dedekindZeta_hasProd_rationalPrimes K hs).unique
-  apply ((riemannZeta_eulerProduct_hasProd hs).mul (χ.LSeries_eulerProduct_hasProd hs)).congr_fun
-  intro p
-  simp only [hlocal p s hs, mul_inv_rev, mul_comm]
-
 end OMA.AbelianERH
 
 /- Splitting of rational primes in cyclotomic fields, including the ramified prime of ℚ(i). -/
@@ -845,87 +737,6 @@ theorem cyclotomic_unramified_polynomial (n : ℕ) [NeZero n] (K : Type*) [Field
   let : Fact p.val.Prime := ⟨p.property⟩
   exact localPolynomial_of_uniform_inertia p
     (fun P _ _ => IsCyclotomicExtension.Rat.inertiaDeg_eq_of_not_dvd p.val K P hp) s
-
-/-- The complex primitive character of discriminant −4. -/
-abbrev gaussianChar : DirichletCharacter ℂ 4 := ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
-
-theorem gaussianChar_isPrimitive : gaussianChar.IsPrimitive := by
-  rw [DirichletCharacter.isPrimitive_def]
-  have hd := gaussianChar.conductor_dvd_level
-  have hodd : gaussianChar (-1) = -1 := by
-    change ((ZMod.χ₄ (-1) : ℤ) : ℂ) = -1
-    rw [show ZMod.χ₄ (-1) = -1 by decide]
-    norm_num
-  by_contra hn
-  have hd2 : gaussianChar.conductor ∣ 2 := by
-    have : gaussianChar.conductor ∈ (4 : ℕ).divisors := Nat.mem_divisors.mpr ⟨hd, by decide⟩
-    have hset : (4 : ℕ).divisors = {1, 2, 4} := by decide
-    rw [hset] at this
-    simp only [Finset.mem_insert, Finset.mem_singleton] at this
-    rcases this with h | h | h <;> simp_all
-  have hc : IsCoprime (-1 : ℤ) (4 : ℕ) := ⟨-1, 0, by norm_num⟩
-  have he := gaussianChar.primitiveCharacter_apply_of_isCoprime hc
-  have hcast : (-1 : ZMod gaussianChar.conductor) = 1 := by
-    have h2 : (2 : ZMod gaussianChar.conductor) = 0 := by
-      simpa using (ZMod.natCast_eq_zero_iff 2 gaussianChar.conductor).mpr hd2
-    linear_combination -h2
-  simp only [Int.cast_neg, Int.cast_one, hcast, map_one, hodd] at he
-  norm_num at he
-
-/-- The three local splitting types of rational primes in the fourth cyclotomic field give
-the classical Euler factor (1 − x)(1 − χ₄(p)x), including p = 2. -/
-theorem gaussian_localPolynomial (K : Type*) [Field K] [NumberField K]
-    [IsCyclotomicExtension {4} ℚ K] (p : Nat.Primes) (s : ℂ) :
-    localPolynomial K p s =
-      (1 - (p.val : ℂ) ^ (-s)) * (1 - gaussianChar p.val * (p.val : ℂ) ^ (-s)) := by
-  let : Fact p.val.Prime := ⟨p.property⟩
-  by_cases h₂ : p.val = 2
-  · have hp : p = ⟨2, Nat.prime_two⟩ := Subtype.ext h₂
-    subst p
-    let : IsCyclotomicExtension {2 ^ (1 + 1)} ℚ K := inferInstanceAs
-      (IsCyclotomicExtension {4} ℚ K)
-    have hc := (card_primeIdealsAbove K ⟨2, Nat.prime_two⟩).trans
-      (IsCyclotomicExtension.Rat.ncard_primesOver_of_prime_pow 2 1 K)
-    rw [localPolynomial_of_uniform_inertia (K := K) (⟨2, Nat.prime_two⟩ : Nat.Primes) (f := 1)
-      (fun P _ _ => IsCyclotomicExtension.Rat.inertiaDeg_eq_of_prime_pow 2 1 K P) s, hc]
-    have hχ : gaussianChar (2 : ℕ) = 0 := by
-      change ((ZMod.χ₄ (2 : ZMod 4) : ℤ) : ℂ) = 0
-      norm_num [show ZMod.χ₄ 2 = 0 from rfl]
-    simp only [pow_one, hχ, zero_mul, sub_zero, mul_one]
-  · have hnd : ¬ p.val ∣ 4 := by
-      intro h
-      have := p.property.dvd_of_dvd_pow (show p.val ∣ 2 ^ 2 from h)
-      exact h₂ ((Nat.prime_dvd_prime_iff_eq p.property Nat.prime_two).mp this)
-    have hodd := p.property.eq_two_or_odd.resolve_left h₂
-    have hc := cyclotomic_unramified_count 4 K p hnd
-    rw [cyclotomic_unramified_polynomial 4 K p hnd]
-    have hφ : Nat.totient 4 = 2 := by decide
-    rw [hφ] at hc
-    rcases (show p.val % 4 = 1 ∨ p.val % 4 = 3 by omega) with h1 | h3
-    · have hmod : (p.val : ZMod 4) = 1 := by
-        simpa using (ZMod.natCast_eq_natCast_iff' p.val 1 4).mpr h1
-      have hχ : gaussianChar p.val = 1 := by
-        change ((ZMod.χ₄ p.val : ℤ) : ℂ) = 1
-        rw [ZMod.χ₄_nat_one_mod_four h1, Int.cast_one]
-      rw [hmod, orderOf_one, mul_one] at hc
-      rw [hc, hχ, hmod, orderOf_one, pow_one, one_mul, sq]
-    · have hmod : (p.val : ZMod 4) = 3 := by
-        simpa using (ZMod.natCast_eq_natCast_iff' p.val 3 4).mpr h3
-      have horder : orderOf (3 : ZMod 4) = 2 :=
-        orderOf_eq_prime (by decide) (by decide)
-      have hχ : gaussianChar p.val = -1 := by
-        change ((ZMod.χ₄ p.val : ℤ) : ℂ) = -1
-        rw [ZMod.χ₄_nat_three_mod_four h3]
-        norm_num
-      rw [hmod, horder] at hc
-      have hcount : (primeIdealsAbove K p).card = 1 := by omega
-      rw [hχ, hmod, horder, hcount, pow_one]
-      ring
-
-theorem gaussian_factorization (K : Type*) [Field K] [NumberField K]
-    [IsCyclotomicExtension {4} ℚ K] {s : ℂ} (hs : 1 < s.re) :
-    dedekindZeta K s = riemannZeta s * gaussianChar.LFunction s :=
-  quadratic_factorization_of_local_factors gaussianChar (fun p s _ => gaussian_localPolynomial K p s) hs
 
 end OMA.AbelianERH
 
@@ -1125,13 +936,6 @@ theorem cyclotomic_zero_iff (n : ℕ) [NeZero n] (K : Type*) [Field K] [NumberFi
   let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
   exact lFunction_zero_iff_primitive_zero χ hpos hs
 
-theorem cyclotomic_erh (n : ℕ) [NeZero n] (K : Type*) [Field K] [NumberField K]
-    [IsCyclotomicExtension {n} ℚ K] (h : PrimitiveStripGRH) : ERH.ExtendedRiemannHypothesis K := by
-  intro Z hZ s hpos hlt hz
-  obtain ⟨χ, hχ⟩ := (cyclotomic_zero_iff n K hZ hpos (fun e => by simp [e] at hlt)).mp hz
-  let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-  exact h _ _ χ.primitiveCharacter_isPrimitive s hpos hlt hχ
-
 end OMA.AbelianERH
 
 /- Exact Gaussian and rational factorizations. The ideal count over ℚ and invariance under
@@ -1153,7 +957,6 @@ theorem dedekindZeta_eq_of_ringEquiv {K L : Type*} [Field K] [Field L] [NumberFi
     Nat.card_congr (i.subtypeEquiv fun I => by rw [hnorm I])
   funext z
   simp only [dedekindZeta, hcard]
-
 
 theorem int_ideal_of_norm (I : Ideal ℤ) : I = Ideal.span {(Ideal.absNorm I : ℤ)} := by
   obtain ⟨a, rfl⟩ := (inferInstance : I.IsPrincipal).principal
@@ -1189,38 +992,6 @@ theorem degree_one_factorization (K : Type*) [Field K] [NumberField K]
   let e : ℚ ≃+* K := RingEquiv.ofBijective (algebraMap ℚ K)
     (Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hd)
   exact (congrFun (dedekindZeta_eq_of_ringEquiv e) s).symm.trans (zeta_eq_in_half_plane hs)
-
-theorem degree_one_erh_of_rh {K : Type*} [Field K] [NumberField K] (hd : Module.finrank ℚ K = 1)
-    (h : RiemannHypothesis) : ERH.ExtendedRiemannHypothesis K := by
-  intro Z hZ s hpos hlt hz
-  have hs : s ≠ 1 := fun e => by simp [e] at hlt
-  have hR : ERH.IsDedekindZeta K riemannZeta :=
-    ⟨analyticOn_riemannZeta.differentiableOn, fun w hw => (degree_one_factorization K hd hw).symm⟩
-  rw [continuation_unique hZ hR hs] at hz
-  apply h s hz _ hs
-  rintro ⟨n, rfl⟩
-  simp at hpos
-  linarith [Nat.cast_nonneg (α := ℝ) n]
-
-/-- A quadratic zeta-times-L factorization on the half-plane identifies every continuation
-away from 1, and supplies one unconditionally whenever the factorization is known. -/
-theorem isDedekindZeta_quadratic_product {K : Type*} [Field K] [NumberField K]
-    {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hf : ∀ w : ℂ, 1 < w.re → dedekindZeta K w = riemannZeta w * χ.LFunction w) :
-    ERH.IsDedekindZeta K (fun w => riemannZeta w * χ.LFunction w) :=
-  ⟨analyticOn_riemannZeta.differentiableOn.mul
-      (fun s hs => (χ.differentiableAt_LFunction s (Or.inl hs)).differentiableWithinAt),
-    fun w hw => (hf w hw).symm⟩
-
-theorem gaussian_continuation (K : Type*) [Field K] [NumberField K]
-    [IsCyclotomicExtension {4} ℚ K] :
-    ERH.IsDedekindZeta K (fun s => riemannZeta s * gaussianChar.LFunction s) :=
-  isDedekindZeta_quadratic_product gaussianChar (fun _ => gaussian_factorization K)
-
-theorem gaussian_zero_iff (K : Type*) [Field K] [NumberField K]
-    [IsCyclotomicExtension {4} ℚ K] {Z : ℂ → ℂ} (hZ : ERH.IsDedekindZeta K Z)
-    {s : ℂ} (hs : s ≠ 1) : Z s = 0 ↔ riemannZeta s = 0 ∨ gaussianChar.LFunction s = 0 := by
-  rw [continuation_unique hZ (gaussian_continuation K) hs, mul_eq_zero]
 
 end OMA.AbelianERH
 
@@ -1645,19 +1416,6 @@ theorem quadratic_good_local_factors (K : Type*) [Field K] [NumberField K]
     primitive_ne_one_of_good_factors χ.primitiveCharacter χ.primitiveCharacter_isPrimitive B hgood,
     B, hgood⟩
 
-/-- Every quadratic field factors as a zeta-times-primitive-L product after deleting finitely
-many Euler factors. Both deleted products are explicitly displayed. -/
-theorem quadratic_factorization_up_to_finite (K : Type*) [Field K] [NumberField K]
-    (hd : Module.finrank ℚ K = 2) :
-    ∃ (q : ℕ) (_ : NeZero q) (χ : DirichletCharacter ℂ q), χ.IsPrimitive ∧ χ.IsQuadratic ∧ χ ≠ 1 ∧
-      ∃ B : Finset Nat.Primes, ∀ s : ℂ, 1 < s.re →
-        dedekindZeta K s * (∏ p ∈ B, localPolynomial K p s) =
-          (riemannZeta s * χ.LFunction s) * ∏ p ∈ B,
-            ((1 - (p.val : ℂ) ^ (-s)) * (1 - χ p.val * (p.val : ℂ) ^ (-s))) := by
-  obtain ⟨q, hq, χ, hχ, hquad, hnon, B, hgood⟩ := quadratic_good_local_factors K hd
-  exact ⟨q, hq, χ, hχ, hquad, hnon, B, fun _ hs =>
-    quadratic_product_halfPlane_away_from_finite χ B (fun p hp s _ => hgood p hp s) hs⟩
-
 /-- Every quadratic number field has one primitive quadratic character whose zeros, together
 with the Riemann zeros, are precisely the Dedekind zeros in the positive half-plane off 1. -/
 theorem quadratic_primitive_zero_criterion (K : Type*) [Field K] [NumberField K]
@@ -1668,71 +1426,6 @@ theorem quadratic_primitive_zero_criterion (K : Type*) [Field K] [NumberField K]
   obtain ⟨q, hq, χ, hχ, hquad, hnon, B, hgood⟩ := quadratic_good_local_factors K hd
   exact ⟨q, hq, χ, hχ, hquad, hnon, fun _ hZ _ hpos hs =>
     quadratic_zero_iff_of_good_primes χ B (fun p hp s _ => hgood p hp s) hZ hpos hs⟩
-
-theorem quadratic_erh (K : Type*) [Field K] [NumberField K]
-    (hd : Module.finrank ℚ K = 2) (h : PrimitiveStripGRH) : ERH.ExtendedRiemannHypothesis K := by
-  obtain ⟨q, hq, χ, hχ, _, _, hcrit⟩ := quadratic_primitive_zero_criterion K hd
-  intro Z hZ s hpos hlt hz
-  rcases (hcrit Z hZ s hpos (fun e => by simp [e] at hlt)).mp hz with hζ | hL
-  · exact h.riemann hpos hlt hζ
-  · exact h q χ hχ s hpos hlt hL
-
-/-- Clearing entire factors which are nonzero in the positive half-plane constructs a
-holomorphic continuation there, even without a previously supplied Dedekind continuation. -/
-theorem rightHalfPlane_continuation_of_cleared (K : Type*) [Field K] [NumberField K]
-    (F P Q : ℂ → ℂ) (hF : DifferentiableOn ℂ F ({1}ᶜ : Set ℂ))
-    (hP : Differentiable ℂ P) (hQ : Differentiable ℂ Q)
-    (hP₀ : ∀ s : ℂ, 0 < s.re → P s ≠ 0) (hQ₀ : ∀ s : ℂ, 0 < s.re → Q s ≠ 0)
-    (he : ∀ s : ℂ, 1 < s.re → dedekindZeta K s * P s = F s * Q s) :
-    ∃ W : ℂ → ℂ, DifferentiableOn ℂ W {s | 0 < s.re ∧ s ≠ 1} ∧
-      (∀ s : ℂ, 1 < s.re → W s = dedekindZeta K s) ∧
-      ∀ s : ℂ, 0 < s.re → s ≠ 1 → (W s = 0 ↔ F s = 0) := by
-  refine ⟨fun s => F s * Q s / P s, ?_, ?_, ?_⟩
-  · exact ((hF.mono fun s hs => hs.2).mul hQ.differentiableOn).div hP.differentiableOn
-      (fun s hs => hP₀ s hs.1)
-  · intro s hs
-    exact (div_eq_iff (hP₀ s (lt_trans zero_lt_one hs))).mpr (he s hs).symm
-  · intro s hs _
-    simp [div_eq_zero_iff, hP₀ s hs, hQ₀ s hs]
-
-/-- Every quadratic field has a Dedekind continuation throughout the positive half-plane off
-the pole. Its zeros there are precisely the Riemann zeros and those of the constructed
-nontrivial primitive quadratic character. -/
-theorem quadratic_rightHalfPlane_continuation (K : Type*) [Field K] [NumberField K]
-    (hd : Module.finrank ℚ K = 2) :
-    ∃ (q : ℕ) (_ : NeZero q) (χ : DirichletCharacter ℂ q), χ.IsPrimitive ∧ χ.IsQuadratic ∧ χ ≠ 1 ∧
-      ∃ W : ℂ → ℂ, DifferentiableOn ℂ W {s | 0 < s.re ∧ s ≠ 1} ∧
-        (∀ s : ℂ, 1 < s.re → W s = dedekindZeta K s) ∧
-        ∀ s : ℂ, 0 < s.re → s ≠ 1 → (W s = 0 ↔ riemannZeta s = 0 ∨ χ.LFunction s = 0) := by
-  obtain ⟨q, hq, χ, hχ, hquad, hnon, B, hgood⟩ := quadratic_good_local_factors K hd
-  have hF := analyticOn_riemannZeta.differentiableOn.mul (fun w (hw : w ∈ ({1}ᶜ : Set ℂ)) =>
-    (χ.differentiableAt_LFunction w (Or.inl hw)).differentiableWithinAt)
-  obtain ⟨W, hW, he, hz⟩ := rightHalfPlane_continuation_of_cleared K
-    (fun s => riemannZeta s * χ.LFunction s)
-    (fun s => ∏ p ∈ B, localPolynomial K p s) (fun s => ∏ p ∈ B, quadraticEulerFactor χ p s) hF
-    (Differentiable.fun_finsetProd fun p _ => localPolynomial_differentiable K p)
-    (Differentiable.fun_finsetProd fun p _ => quadraticEulerFactor_differentiable χ p)
-    (fun _ h => Finset.prod_ne_zero_iff.mpr fun p _ => localPolynomial_ne_zero K p h)
-    (fun _ h => Finset.prod_ne_zero_iff.mpr fun p _ => quadraticEulerFactor_ne_zero χ p h)
-    (fun _ hs => quadratic_product_halfPlane_away_from_finite χ B (fun p hp s _ => hgood p hp s) hs)
-  exact ⟨q, hq, χ, hχ, hquad, hnon, W, hW, he, fun s hp hs => (hz s hp hs).trans mul_eq_zero⟩
-
-/-- Every full cyclotomic field has a continuation throughout the positive half-plane off the
-pole with exactly the zeros of the product of the Dirichlet L-functions of its level. -/
-theorem cyclotomic_rightHalfPlane_continuation (n : ℕ) [NeZero n] (K : Type*) [Field K]
-    [NumberField K] [IsCyclotomicExtension {n} ℚ K] :
-    ∃ W : ℂ → ℂ, DifferentiableOn ℂ W {s | 0 < s.re ∧ s ≠ 1} ∧
-      (∀ s : ℂ, 1 < s.re → W s = dedekindZeta K s) ∧
-      ∀ s : ℂ, 0 < s.re → s ≠ 1 → (W s = 0 ↔ (∏ χ : DirichletCharacter ℂ n, χ.LFunction s) = 0) := by
-  apply rightHalfPlane_continuation_of_cleared K _ (ramifiedFactors n K) (fun _ => 1)
-  · exact DifferentiableOn.fun_finsetProd fun χ _ w hw =>
-      (χ.differentiableAt_LFunction w (Or.inl hw)).differentiableWithinAt
-  · exact ramifiedFactors_differentiable n K
-  · exact differentiable_const _
-  · exact fun _ hs => ramifiedFactors_ne_zero n K hs
-  · exact fun _ _ => one_ne_zero
-  · intro s hs
-    simpa only [mul_one] using (cyclotomic_LProduct n K hs).symm
 
 end OMA.AbelianERH
 
