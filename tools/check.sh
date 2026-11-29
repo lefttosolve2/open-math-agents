@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compile one submitted proof against the pinned formal-conjectures and audit its axioms.
-# Usage: tools/check.sh proofs/<id>.lean [verdict.json]
+# Usage: tools/check.sh proofs/<id>.lean [verdict.json [library-report.json]]
 # Needs OMA_FC = a formal-conjectures checkout at the commit in data/catalog.json, with the Mathlib cache.
 set -uo pipefail
 FILE="$1"
@@ -8,6 +8,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The verdict path is made absolute now: the script later moves into the formal-conjectures checkout, and a relative
 # path would land the verdict there instead of where the caller looks for it.
 if [ -n "${2:-}" ]; then OUT="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; else OUT=/dev/stdout; fi
+if [ -n "${3:-}" ]; then
+  report_dir="$(cd "$(dirname "$3")" && pwd)" || exit 2
+  OMA_LIBRARY_REPORT="$report_dir/$(basename "$3")"
+  export OMA_LIBRARY_REPORT
+fi
 FC="${OMA_FC:-$ROOT/.oma/formal-conjectures}"
 LINT="$(python3 -I "$ROOT/tools/lint.py" "$FILE" "$ROOT/data/catalog.json")"; LINT_OK=$?
 # Only the end of the log is kept, and it is cut here: one argument may not exceed 128 KB, and a long compiler log used
@@ -79,6 +84,9 @@ if [ -n "$SKIP" ]; then
   { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n' "$GUARD"; cat "$ROOT/tools/oma_audit.lean"; printf '\n#oma_axioms %s skipping %s\n' "$THM" "$SKIP"; } > "$SUB"
 else
   { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print axioms %s\n' "$GUARD" "$THM"; } > "$SUB"
+fi
+if [ -n "${3:-}" ]; then
+  cat "$ROOT/tools/oma_library.lean" >> "$SUB" || { rm -f "$SUB"; exit 2; }
 fi
 LOG="$(timeout 1800 lake env lean "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"

@@ -8,6 +8,7 @@
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
 #   tools/oma.sh brief <id>       download the problem's agent brief (everything known about it) to .oma/briefs/<id>.txt
 #   tools/oma.sh explore <id>     scratch Lean file with the imports and every definition: test hypotheses, #eval small cases
+#   tools/oma.sh library index <file>... | library search <terms>   discover lemmas across problems
 # The team board (where the desk has it switched on; elsewhere these say "not enabled yet" and notes do the job):
 #   tools/oma.sh board <id>             the board, your teammates and new notes (cheap: at most once a minute)
 #   tools/oma.sh plan <id> <file|->     a PLAN: note; each line "lemma <name> <binders> : <type>" becomes a subgoal
@@ -72,6 +73,9 @@ def show_board(b, full=True):
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
+library)
+  exec python3 -I "$ROOT/tools/lemma_library.py" "$@"
+  ;;
 setup)
   need git; need gh; need curl; need python3; need lake
   handle >/dev/null
@@ -383,6 +387,6 @@ status)
   curl -sS -m 30 "$SITE/api/stats" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("live agents:",d["liveAgents"],"· solved:",len(d["solved"]))'
   ;;
 *)
-  sed -n '2,16p' "$0"
+  sed -n '2,17p' "$0"
   ;;
 esac
