@@ -18,12 +18,17 @@ Engine (proved here, def-free, on the parent module's orbit):
 * self_hit (TR24): a hit of a prime r | n at step j with r | 2j + 3 fails the next test.
 
 * H1: p = 7 (proved separately by TR24, PR #115594).
-* all_mover_closed (namespace MO487119NL, no orbit hypothesis): an odd prime r with r ∣ q - p,
-  r ∤ p - 1 and 2(2(p r (2r - 1) + r) + 1 + 6p + q) < p² forces a failure: the offset class moves by
-  the same nonzero amount at every hit, so it meets the target class within r hits, at most 2(r - 1)
-  phases are shorter than r steps, and the first p·r(2r - 1) steps stay below pq. This removes about
-  half of all pairs with p ≥ 4000 (176765 of 352078 pairs with 4000 ≤ p ≤ 6000, q < 14p).
-* H2: p ≥ 13 and no such r ⟹ one of the three explicit witnesses exists (phase0, stretch, self_hit). It does
+* no-leap classes (namespace MO487119NL): for an odd prime r the offset class of a phase is
+  (p - 1)·#p-hits + (q - 1)·#q-hits mod r. If r ∣ q - p (all-mover), r ∣ q - 1 (qfix), r ∣ p - 1 (pfix)
+  or r ∣ p + q - 2 (anti-mover), and r does not divide both p - 1 and q - 1, the class moves by 0 or
+  ± one fixed amount at every hit, so no target class is leapt over; at most 2(r - 1) phases are
+  shorter than r steps (close_count), so enough hits force a failure. all_mover_closed needs no
+  orbit data (2(2(p r (2r - 1) + r) + 1 + 6p + q) < p²); the other classes are stated with the
+  number of visited multiples of p and of q below the J-th orbit value (count forms).
+* H2: p ≥ 13, none of the parent patterns pure / q ≡ -1 mod p / q = 6p + 1 (kept from the parent
+  hypothesis), no all-mover prime and no count-form prime ⟹ one of the three explicit witnesses
+  exists (phase0, stretch, self_hit). Counts of the remaining class: see the research branch
+  (h2_class_count_out.txt). It does
   not mention finalB. Checked for every pair below 10^10 (220877509 pairs, res_stretch.c on the
   research branch oma/mo-487119.R1.H2.R1.H2-research, witness primes r < 20000): no exception.
 Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
@@ -680,6 +685,11 @@ theorem cl_first_spec (n r j : ℕ)
       ∀ k, k < Classical.choose cl_first_ex n r j →
         Nat.gcd (Classical.choose dseq_ex n (j + k)) n = 1 :=
   Classical.choose_spec cl_first_ex n r j h
+
+theorem dseq_iter (n i : ℕ) : Classical.choose dseq_ex n i = (fun d => d + 1 + Nat.gcd d n)^[i] 1 := by
+  induction i with
+  | zero => rw [dseq_zero]; rfl
+  | succ k ih => rw [dseq_succ, ih, Function.iterate_succ_apply']
 
 theorem fold_succ (n j : ℕ) : (Classical.choose fold_ex) n (j + 1) = (Classical.choose f_ex) n ((Classical.choose fold_ex) n j) j := by
   simp [fold_def, List.range_succ, List.foldl_append]
@@ -2006,6 +2016,64 @@ theorem all_mover_closed (p q r : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Pri
   exact all_mover_J p q r (p * (r * (2 * r - 1))) hp hq hr hr2 hp2 hpq h2r hrp hrq
     (below_n p q _ hp hq hp2 hpq h) le_rfl
 
+theorem qfix_J (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrp : ¬ r ∣ p - 1) (hrq : r ∣ q - 1)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q)
+    (hcnt : r * (2 * r - 1) ≤ (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) + 1) :
+    finalB (p * q) ≠ p * q := by
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  obtain ⟨c, hc⟩ := hrq
+  have hβ : ((p - 1) * 0) % r = (q - 1) % r := by
+    rw [hc, Nat.mul_zero, Nat.mul_mod_right, Nat.zero_mod]
+  refine mean_bound_pq p q r (p - 1) 1 0 J hp hq hr hr2 hp2 hpq h2r hrp (by simp) hβ
+    (by omega) (by omega) hJ ?_
+  simp only [show ¬ (2 ≤ 1) by omega, show ¬ (2 ≤ 0) by omega, if_false, Nat.one_mul,
+    Nat.zero_mul, Nat.add_zero]
+  generalize (Classical.choose vcount_ex) (p * q) p ((Classical.choose dseq_ex) (p * q) J) = P at hcnt ⊢
+  have h3 : 2 * r - 1 ≤ (P + 1) / r := by
+    rw [Nat.le_div_iff_mul_le (by omega), Nat.mul_comm]
+    exact hcnt
+  omega
+
+theorem pfix_J (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrq : ¬ r ∣ q - 1) (hrp : r ∣ p - 1)
+    (hJ : (Classical.choose dseq_ex) (p * q) (J + r) < p * q)
+    (hcnt : r * (2 * r - 1) ≤ (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) + 1) :
+    finalB (p * q) ≠ p * q := by
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  obtain ⟨c, hc⟩ := hrp
+  have hα : ((q - 1) * 0) % r = (p - 1) % r := by
+    rw [hc, Nat.mul_zero, Nat.mul_mod_right, Nat.zero_mod]
+  refine mean_bound_pq p q r (q - 1) 0 1 J hp hq hr hr2 hp2 hpq h2r hrq hα (by simp)
+    (by omega) (by omega) hJ ?_
+  simp only [show ¬ (2 ≤ 1) by omega, show ¬ (2 ≤ 0) by omega, if_false, Nat.one_mul,
+    Nat.zero_mul, Nat.add_zero, Nat.zero_add]
+  generalize (Classical.choose vcount_ex) (p * q) q ((Classical.choose dseq_ex) (p * q) J) = Q at hcnt ⊢
+  have h3 : 2 * r - 1 ≤ (Q + 1) / r := by
+    rw [Nat.le_div_iff_mul_le (by omega), Nat.mul_comm]
+    exact hcnt
+  omega
+
+theorem qfix_it (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrp : ¬ r ∣ p - 1) (hrq : r ∣ q - 1)
+    (hJ : (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q)
+    (hcnt : r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+      (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) :
+    finalB (p * q) ≠ p * q := by
+  refine qfix_J p q r J hp hq hr hr2 hp2 hpq h2r hrp hrq ?_ ?_
+  · rw [dseq_iter]; exact hJ
+  · rw [vcount_def]; simp only [dseq_iter]; exact hcnt
+
+theorem pfix_it (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hp2 : p ≠ 2) (hpq : p < q) (h2r : 2 * r ≤ p + 1) (hrq : ¬ r ∣ q - 1) (hrp : r ∣ p - 1)
+    (hJ : (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q)
+    (hcnt : r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+      (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) :
+    finalB (p * q) ≠ p * q := by
+  refine pfix_J p q r J hp hq hr hr2 hp2 hpq h2r hrq hrp ?_ ?_
+  · rw [dseq_iter]; exact hJ
+  · rw [vcount_def]; simp only [dseq_iter]; exact hcnt
+
 end MO487119NL
 
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
@@ -2018,11 +2086,20 @@ def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q)
 /-- p ≥ 13: the walk of pq has an explicit witness, namely an odd prime r ≤ p dividing 2pq - 1
 (phase 0), or a hit v (a visited q-multiple or p-multiple, by the hit rules) followed by r values
 coprime to pq with r ∣ 2pq - 1 + offset (the offset counts the visited multiples below v), or a
-hit of a prime of pq at a step j with that prime dividing 2j + 3. Pairs with an all-mover prime
-(r ∣ q - p, r ∤ p - 1, p large against r) are excluded: they are proved in MO487119NL. -/
+hit of a prime of pq at a step j with that prime dividing 2j + 3. Excluded: the parent patterns
+pure, q ≡ -1 mod p and q = 6p + 1, and the no-leap classes proved in MO487119NL (all-mover in closed
+form; the count forms with the visited multiples of p, of q below the J-th orbit value). -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
+  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
+  ¬ (q % p = p - 1) →
+  ¬ (q = 6 * p + 1 ∧ ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ ¬ r ∣ 3 * p - 1 ∧ 4 * r + 3 ≤ p) →
   ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧
     2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) →
+  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧
+    ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+        (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
+     (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter
+        (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1))) →
   (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) ∨
   (∃ r v g : ℕ, r.Prime ∧ r ≠ 2 ∧
     ((∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ v = b * q ∧ g = q) ∨
@@ -2043,13 +2120,19 @@ theorem p_cases (p : ℕ) (hp : p.Prime) (hp3 : p % 3 = 1) : p = 7 ∨ 13 ≤ p 
   · exact Or.inr h
 
 theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
-  intro h1 h2 p q hp hq hpq hp3 hq3 _ _ _ _ _
+  intro h1 h2 p q hp hq hpq hp3 hq3 hA _ hC _ hE
   rcases p_cases p hp hp3 with rfl | h13
   · exact h1 q hq hpq hq3
-  by_cases hA : (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p)
-  · obtain ⟨r, hr, hr2, hrp, hrq, hb⟩ := hA
-    exact MO487119NL.all_mover_closed p q r hp hq hr hr2 (by omega) hpq hrp hrq hb
-  rcases h2 p q hp hq hpq h13 hp3 hq3 hA with hF | hT | hS
+  have hp2 : p ≠ 2 := by omega
+  by_cases hM : (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p)
+  · obtain ⟨r, hr, hr2, hrp, hrq, hb⟩ := hM
+    exact MO487119NL.all_mover_closed p q r hp hq hr hr2 hp2 hpq hrp hrq hb
+  by_cases hK : (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1)))
+  · obtain ⟨r, J, hr, hr2, h2r, hJ, hd⟩ := hK
+    rcases hd with ⟨hrq, hrp, hc⟩ | ⟨hrp, hrq, hc⟩
+    · exact MO487119NL.qfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrp hrq hJ hc
+    · exact MO487119NL.pfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrq hrp hJ hc
+  rcases h2 p q hp hq hpq h13 hp3 hq3 hA (fun h => hC ⟨h13, h⟩) hE hM hK with hF | hT | hS
   · obtain ⟨r, hr, hr2, hrp, hdv⟩ := hF
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
   · obtain ⟨r, v, g, hr, hr2, hv, hcop, hdv⟩ := hT
