@@ -87,17 +87,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a147817.main := by
           - 126 * a (m + 5) + 126 * a (m + 4) - 84 * a (m + 3) + 36 * a (m + 2) - 9 * a (m + 1)
           + a m : ℤ) : ℚ) := by rw [rec9]
       push_cast at hq
-      simp only [show 0 ≤ m + 9 by omega, show 1 ≤ m + 9 by omega, show 2 ≤ m + 9 by omega,
-        show 3 ≤ m + 9 by omega, show 4 ≤ m + 9 by omega, show 5 ≤ m + 9 by omega,
-        show 6 ≤ m + 9 by omega, show 7 ≤ m + 9 by omega, show 8 ≤ m + 9 by omega,
-        show 9 ≤ m + 9 by omega, ↓reduceIte,
-        show m + 9 - 0 = m + 9 by omega, show m + 9 - 1 = m + 8 by omega,
-        show m + 9 - 2 = m + 7 by omega, show m + 9 - 3 = m + 6 by omega,
-        show m + 9 - 4 = m + 5 by omega, show m + 9 - 5 = m + 4 by omega,
-        show m + 9 - 6 = m + 3 by omega, show m + 9 - 7 = m + 2 by omega,
-        show m + 9 - 8 = m + 1 by omega, show m + 9 - 9 = m by omega,
+      simp only [↓reduceIte,
         show m + 9 ≠ 4 by omega, show m + 9 ≠ 5 by omega, show m + 9 ≠ 6 by omega,
-        show m + 9 ≠ 7 by omega, show m + 9 ≠ 8 by omega]
+        show m + 9 ≠ 7 by omega, show m + 9 ≠ 8 by omega, Nat.reduceLeDiff, Nat.reduceSubDiff]
       linarith
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 9 := ⟨n - 9, by omega⟩
     rw [show m + 9 - 1 = m + 8 by omega, show m + 9 - 2 = m + 7 by omega,
