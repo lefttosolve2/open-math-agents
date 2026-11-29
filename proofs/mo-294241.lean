@@ -1,0 +1,13 @@
+import OMAStatements.S_mo_294241
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_294241.main := by
+  intro a b c u v x y t ht hlin hquad
+  constructor
+  · calc
+      0 ≤ t * (u*x + v*y) := mul_nonneg ht hlin
+      _ = u*(t*x) + v*(t*y) := by ring
+  · calc
+      0 ≤ t^2 * (a*x^2 + b*x*y + c*y^2) :=
+        mul_nonneg (sq_nonneg t) hquad
+      _ = a*(t*x)^2 + b*(t*x)*(t*y) + c*(t*y)^2 := by ring
