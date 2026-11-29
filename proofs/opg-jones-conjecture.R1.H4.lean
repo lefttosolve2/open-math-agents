@@ -1,227 +1,254 @@
 import OMAReductions.R_opg_jones_conjecture_R1
-import Mathlib
 
--- READY step opg-jones-conjecture.R1.H4 | PR 76648 | by LD (claude-code, claude-opus-5-5)
+-- Step opg-jones-conjecture.R1.H4: hypothesis H4 of reduction opg-jones-conjecture.R1
+-- Credit: @xor2k
 
-namespace LDJ4
+open scoped Classical
+
+namespace OMA.Proof_opg_jones_conjecture_R1_H4
 
 open SimpleGraph OMA.S_opg_jones_conjecture
 
-/-! ### Cycle packing -/
+private lemma feedback_set_nonempty {V : Type} [Fintype V] (G : SimpleGraph V) :
+    {k | ∃ X : Finset V, X.card = k ∧ (G.induce ((X : Set V)ᶜ)).IsAcyclic}.Nonempty := by
+  refine ⟨Finset.univ.card, Finset.univ, rfl, fun {v} _ _ => ?_⟩
+  exact v.2 (Finset.mem_univ v.1)
 
-theorem pack_bound {V : Type} [Fintype V] {G : SimpleGraph V} {k : ℕ}
-    (h : HasCyclePacking G k) : k ≤ Fintype.card V := by
-  obtain ⟨c, hc, hd⟩ := h
-  have inj : Function.Injective (fun i : Fin k => (c i).1) := by
+private lemma cyclePacking_nonempty {V : Type} (G : SimpleGraph V) :
+    {k | HasCyclePacking G k}.Nonempty :=
+  ⟨0, Fin.elim0, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
+
+private lemma cyclePacking_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
+    BddAbove {k | HasCyclePacking G k} := by
+  refine ⟨Fintype.card V, fun k hk => ?_⟩
+  obtain ⟨c, _, hdisj⟩ := hk
+  have hinj : Function.Injective (fun i : Fin k => (c i).1) := by
     intro i j hij
     by_contra hne
-    apply hd i j hne (c i).1 (c i).2.start_mem_support
-    have h2 : (c i).1 ∈ (c j).2.support := by
-      have hij' : (c i).1 = (c j).1 := hij
-      rw [hij']
-      exact (c j).2.start_mem_support
-    exact h2
-  have := Fintype.card_le_of_injective _ inj
-  simpa using this
+    have hmem : (c i).1 ∈ (c i).2.support := SimpleGraph.Walk.start_mem_support _
+    have hmem' : (c i).1 ∈ (c j).2.support := by
+      have h1 : (c i).1 = (c j).1 := hij
+      rw [h1]
+      exact SimpleGraph.Walk.start_mem_support _
+    exact hdisj i j hne (c i).1 hmem hmem'
+  simpa using Fintype.card_le_of_injective _ hinj
 
-theorem pack_bdd {V : Type} [Fintype V] (G : SimpleGraph V) :
-    BddAbove {k | HasCyclePacking G k} :=
-  ⟨Fintype.card V, fun _ hk => pack_bound hk⟩
-
-theorem pack_zero {V : Type} (G : SimpleGraph V) : HasCyclePacking G 0 :=
-  ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
-
-theorem pack_exists {V : Type} [Fintype V] (G : SimpleGraph V) :
-    HasCyclePacking G (cyclePackingNumber G) :=
-  Nat.sSup_mem ⟨0, pack_zero G⟩ (pack_bdd G)
-
-theorem pack_le {V : Type} [Fintype V] (G : SimpleGraph V) {k : ℕ}
-    (h : HasCyclePacking G k) : k ≤ cyclePackingNumber G :=
-  le_csSup (pack_bdd G) h
-
-theorem mem_support_map_induce {V : Type} {G : SimpleGraph V} (T : Set V) {a : ↥T}
-    (w : (G.induce T).Walk a a) (x : V) :
-    x ∈ (w.map (Embedding.induce (G := G) T).toHom).support ↔ ∃ y ∈ w.support, y.1 = x := by
-  rw [Walk.support_map]
-  simp
-
-theorem pack_lift {V : Type} (G : SimpleGraph V) (T : Set V) {k : ℕ}
-    (h : HasCyclePacking (G.induce T) k) :
-    ∃ c : Fin k → Σ v : V, G.Walk v v, (∀ i, (c i).2.IsCycle) ∧
-      (∀ i, ∀ x ∈ (c i).2.support, x ∈ T) ∧
-      ∀ i j, i ≠ j → ∀ v, v ∈ (c i).2.support → v ∉ (c j).2.support := by
-  obtain ⟨c, hc, hd⟩ := h
-  refine ⟨fun i => ⟨(c i).1.1, (c i).2.map (Embedding.induce (G := G) T).toHom⟩, ?_, ?_, ?_⟩
-  · intro i
-    exact (Walk.isCycle_map_iff_of_injective (Embedding.induce (G := G) T).injective).mpr (hc i)
-  · intro i x hx
-    obtain ⟨y, _, hyx⟩ := (mem_support_map_induce T (c i).2 x).mp hx
-    subst hyx
-    exact y.2
-  · intro i j hij v hv hv'
-    beta_reduce at hv hv'
-    obtain ⟨a, ha, hav⟩ := (mem_support_map_induce T (c i).2 v).mp hv
-    obtain ⟨b, hb, hbv⟩ := (mem_support_map_induce T (c j).2 v).mp hv'
-    have hba : b = a := Subtype.ext (hbv.trans hav.symm)
-    subst hba
-    exact hd i j hij b ha hb
-
-theorem pack_comb {V : Type} (G : SimpleGraph V) (T : Set V) {k l : ℕ}
-    (c1 : Fin k → Σ v : V, G.Walk v v) (c2 : Fin l → Σ v : V, G.Walk v v)
-    (hc1 : ∀ i, (c1 i).2.IsCycle) (hc2 : ∀ i, (c2 i).2.IsCycle)
-    (hT1 : ∀ i, ∀ x ∈ (c1 i).2.support, x ∈ T)
-    (hT2 : ∀ i, ∀ x ∈ (c2 i).2.support, x ∉ T)
-    (hd1 : ∀ i j, i ≠ j → ∀ v, v ∈ (c1 i).2.support → v ∉ (c1 j).2.support)
-    (hd2 : ∀ i j, i ≠ j → ∀ v, v ∈ (c2 i).2.support → v ∉ (c2 j).2.support) :
-    HasCyclePacking G (k + l) := by
-  have hL : ∀ i : Fin k, Fin.addCases c1 c2 (Fin.castAdd l i) = c1 i := fun i => Fin.addCases_left i
-  have hR : ∀ j : Fin l, Fin.addCases c1 c2 (Fin.natAdd k j) = c2 j := fun j => Fin.addCases_right j
-  refine ⟨fun i => Fin.addCases c1 c2 i, ?_, ?_⟩
-  · intro i
-    induction i using Fin.addCases with
-    | left i => beta_reduce; rw [hL]; exact hc1 i
-    | right j => beta_reduce; rw [hR]; exact hc2 j
-  · intro i j hij v hv hv'
-    beta_reduce at hv hv'
-    induction i using Fin.addCases with
-    | left i =>
-      induction j using Fin.addCases with
-      | left j =>
-        have hij' : i ≠ j := fun h => hij (by rw [h])
-        rw [hL] at hv hv'
-        exact hd1 i j hij' v hv hv'
-      | right j =>
-        rw [hL] at hv
-        rw [hR] at hv'
-        exact hT2 j v hv' (hT1 i v hv)
-    | right i =>
-      induction j using Fin.addCases with
-      | left j =>
-        rw [hR] at hv
-        rw [hL] at hv'
-        exact hT2 i v hv (hT1 j v hv')
-      | right j =>
-        have hij' : i ≠ j := fun h => hij (by rw [h])
-        rw [hR] at hv hv'
-        exact hd2 i j hij' v hv hv'
-
-theorem packing_part {V : Type} [Fintype V] (G : SimpleGraph V) (S : Set V) :
-    cyclePackingNumber (G.induce S) + cyclePackingNumber (G.induce Sᶜ) ≤
-      cyclePackingNumber G := by
-  classical
-  haveI : Fintype ↥S := Fintype.ofFinite _
-  haveI : Fintype ↥Sᶜ := Fintype.ofFinite _
-  obtain ⟨c1, hc1, hT1, hd1⟩ := pack_lift G S (pack_exists (G.induce S))
-  obtain ⟨c2, hc2, hT2, hd2⟩ := pack_lift G Sᶜ (pack_exists (G.induce Sᶜ))
-  exact pack_le G (pack_comb G S c1 c2 hc1 hc2 hT1 (fun i x hx => hT2 i x hx) hd1 hd2)
-
-/-! ### Feedback vertex sets -/
-
-theorem induce_cycle {V : Type} {G : SimpleGraph V} (s : Set V) {u : V} (w : G.Walk u u)
-    (hw : ∀ x ∈ w.support, x ∈ s) (hc : w.IsCycle) : (w.induce s hw).IsCycle := by
-  apply Walk.IsCycle.of_map (f := (Embedding.induce (G := G) s).toHom)
-  rw [Walk.map_induce]
-  exact hc
-
-theorem support_induce_map {V : Type} {G : SimpleGraph V} (s : Set V) {u : V} (w : G.Walk u u)
-    (hw : ∀ x ∈ w.support, x ∈ s) :
-    (w.induce s hw).support.map Subtype.val = w.support := by
-  have := congrArg Walk.support (Walk.map_induce w hw)
-  rw [Walk.support_map] at this
-  exact this
-
-theorem acyc_of_support {V : Type} (G : SimpleGraph V) (T : Set V)
-    (h : ∀ u (c : G.Walk u u), c.IsCycle → ∃ x ∈ c.support, x ∉ T) :
-    (G.induce T).IsAcyclic := by
-  intro u c hc
-  have hc' : (c.map (Embedding.induce (G := G) T).toHom).IsCycle :=
-    (Walk.isCycle_map_iff_of_injective (Embedding.induce (G := G) T).injective).mpr hc
-  obtain ⟨x, hx, hxT⟩ := h _ _ hc'
-  obtain ⟨y, _, hyx⟩ := (mem_support_map_induce T _ x).mp hx
-  subst hyx
-  exact hxT y.2
-
-theorem lift_cycle {V : Type} (G : SimpleGraph V) (T : Set V) (X : Finset ↥T)
-    (hX : ((G.induce T).induce ((X : Set ↥T)ᶜ)).IsAcyclic) {u : V} (c : G.Walk u u)
-    (hc : c.IsCycle) (hT : ∀ x ∈ c.support, x ∈ T) :
-    ∃ x ∈ c.support, ∃ y ∈ X, y.1 = x := by
-  have hc' := induce_cycle T c hT hc
-  have hsup := support_induce_map T c hT
-  by_contra hcon
-  push_neg at hcon
-  have hw : ∀ x ∈ (c.induce T hT).support, x ∈ ((X : Set ↥T)ᶜ) := by
-    intro x hx hxX
-    exact hcon x.1 (by rw [← hsup]; exact List.mem_map.mpr ⟨x, hx, rfl⟩) x
-      (Finset.mem_coe.mp hxX) rfl
-  exact hX _ (induce_cycle _ _ hw hc')
-
-theorem walk_side {V : Type} {G : SimpleGraph V} (P : V → Prop)
-    (hP : ∀ a b, G.Adj a b → P a → P b) {u v : V} (w : G.Walk u v) (hu : P u) :
-    ∀ x ∈ w.support, P x := by
-  induction w with
-  | nil => intro x hx; simpa using (show x = _ from by simpa using hx) ▸ hu
-  | cons h w ih =>
-    intro x hx
-    rw [Walk.support_cons, List.mem_cons] at hx
-    rcases hx with rfl | hx
+private lemma walk_stays_in_component {V : Type} (G : SimpleGraph V) (T : Set V)
+    (hsep : ∀ u ∈ T, ∀ v ∈ Tᶜ, ¬ G.Adj u v)
+    (X : Finset V) {u v : ((X : Set V)ᶜ : Set V)}
+    (p : (G.induce ((X : Set V)ᶜ)).Walk u v) (hu : u.1 ∈ T) :
+    ∀ w ∈ p.support, w.1 ∈ T := by
+  induction p with
+  | nil =>
+    intro w hw
+    simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hw
+    exact hw ▸ hu
+  | @cons a b c hab p ih =>
+    intro w hw
+    have hb : b.1 ∈ T := by
+      by_contra hbn
+      exact hsep a.1 hu b.1 hbn hab
+    simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hw
+    rcases hw with rfl | hwp
     · exact hu
-    · exact ih (hP _ _ h hu) x hx
+    · exact ih hb w hwp
 
-theorem feedback_exists {V : Type} (G : SimpleGraph V) [Finite V] :
-    ∃ X : Finset V, X.card = feedbackVertexNumber G ∧ (G.induce ((X : Set V)ᶜ)).IsAcyclic := by
-  classical
-  haveI : Fintype V := Fintype.ofFinite V
-  have hne : {k | ∃ X : Finset V, X.card = k ∧ (G.induce ((X : Set V)ᶜ)).IsAcyclic}.Nonempty := by
-    refine ⟨(Finset.univ : Finset V).card, Finset.univ, rfl, ?_⟩
-    intro v c _
-    exact absurd v.2 (by simp)
-  exact Nat.sInf_mem hne
+private def liftWalk {V : Type} (G : SimpleGraph V) (T : Set V) (X : Finset V)
+    (XT : Finset T)
+    (hsub : ∀ (x : T), x ∈ XT → x.1 ∈ X) :
+    ∀ {u v : ((X : Set V)ᶜ : Set V)}
+      (p : (G.induce ((X : Set V)ᶜ)).Walk u v)
+      (hmem : ∀ w ∈ p.support, w.1 ∈ T),
+      ((G.induce T).induce ((XT : Set T)ᶜ)).Walk
+        ⟨⟨u.1, hmem u (SimpleGraph.Walk.start_mem_support p)⟩, fun h => u.2 (hsub _ h)⟩
+        ⟨⟨v.1, hmem v (SimpleGraph.Walk.end_mem_support p)⟩, fun h => v.2 (hsub _ h)⟩
+  | _, _, .nil, _ => .nil
+  | u, _, .cons (v := b) hab q, hmem =>
+    let u' : ((XT : Set T)ᶜ : Set T) :=
+      ⟨⟨u.1, hmem u (SimpleGraph.Walk.start_mem_support (.cons hab q))⟩, fun h => u.2 (hsub _ h)⟩
+    let b' : ((XT : Set T)ᶜ : Set T) :=
+      ⟨⟨b.1, hmem b (by simp)⟩, fun h => b.2 (hsub _ h)⟩
+    .cons (show ((G.induce T).induce ((XT : Set T)ᶜ)).Adj u' b' from hab)
+      (liftWalk G T X XT hsub q (fun w hw => hmem w (by simp [hw])))
 
-theorem feedback_part {V : Type} [Fintype V] (G : SimpleGraph V) (S : Set V)
-    (hS : ∀ u ∈ S, ∀ v ∈ Sᶜ, ¬ G.Adj u v) :
+private lemma liftWalk_map_eq {V : Type} (G : SimpleGraph V) (T : Set V) (X : Finset V)
+    (XT : Finset T)
+    (hsub : ∀ (x : T), x ∈ XT → x.1 ∈ X)
+    (hX_sub : ∀ (x : T), x.1 ∈ X → x ∈ XT)
+    {u v : ((X : Set V)ᶜ : Set V)}
+    (p : (G.induce ((X : Set V)ᶜ)).Walk u v)
+    (hmem : ∀ w ∈ p.support, w.1 ∈ T) :
+    (liftWalk G T X XT hsub p hmem).map
+      ({ toFun := fun x => ⟨x.1.1, fun hx => x.2 (hX_sub x.1 hx)⟩
+         map_rel' := fun h => h } :
+        ((G.induce T).induce ((XT : Set T)ᶜ)) →g (G.induce ((X : Set V)ᶜ))) = p := by
+  induction p with
+  | nil => rfl
+  | @cons a b c hab q ih =>
+    simp only [liftWalk, SimpleGraph.Walk.map_cons]
+    congr 1
+    exact ih (fun w hw => hmem w (by simp [hw]))
+
+private lemma isCycle_of_map_inj {V W : Type} {H₁ : SimpleGraph V} {H₂ : SimpleGraph W}
+    (f : H₁ →g H₂) {u : V} {q : H₁.Walk u u}
+    (hc : (q.map f).IsCycle) : q.IsCycle := by
+  refine ⟨⟨⟨?_⟩, ?_⟩, ?_⟩
+  · have hnd : (q.map f).edges.Nodup := hc.edges_nodup
+    rw [SimpleGraph.Walk.edges_map] at hnd
+    exact List.Nodup.of_map _ hnd
+  · intro hnil
+    exact hc.ne_nil (by simp [hnil])
+  · have hnd : (q.map f).support.tail.Nodup := hc.support_nodup
+    rw [SimpleGraph.Walk.support_map, ← List.map_tail] at hnd
+    exact List.Nodup.of_map _ hnd
+
+private lemma feedback_union_le {V : Type} [Fintype V] (G : SimpleGraph V) (S : Set V)
+    (hsep : ∀ u ∈ S, ∀ v ∈ Sᶜ, ¬ G.Adj u v) :
     feedbackVertexNumber G ≤
       feedbackVertexNumber (G.induce S) + feedbackVertexNumber (G.induce Sᶜ) := by
-  classical
-  haveI : Finite ↥S := inferInstance
-  haveI : Finite ↥Sᶜ := inferInstance
-  obtain ⟨XA, hXA, hAa⟩ := feedback_exists (G.induce S)
-  obtain ⟨XB, hXB, hBa⟩ := feedback_exists (G.induce Sᶜ)
-  set X : Finset V := XA.map (Function.Embedding.subtype _) ∪ XB.map (Function.Embedding.subtype _)
-    with hX
-  have hacyc : (G.induce ((X : Set V)ᶜ)).IsAcyclic := by
-    apply acyc_of_support
-    intro u c hc
-    by_contra hcon
-    push_neg at hcon
-    have hall : ∀ x ∈ c.support, x ∈ (X : Set V)ᶜ := fun x hx => hcon x hx
-    have hXmem : ∀ x ∈ c.support, x ∉ X := fun x hx => hall x hx
-    by_cases hu : u ∈ S
-    · have hSall : ∀ x ∈ c.support, x ∈ S :=
-        walk_side (fun x => x ∈ S) (fun a b hab ha => by
-          by_contra hb
-          exact hS a ha b hb hab) c hu
-      obtain ⟨x, hx, y, hy, rfl⟩ := lift_cycle G S XA hAa c hc hSall
-      apply hXmem y.1 hx
-      rw [hX]
-      exact Finset.mem_union_left _ (Finset.mem_map.mpr ⟨y, hy, rfl⟩)
-    · have hSall : ∀ x ∈ c.support, x ∈ Sᶜ :=
-        walk_side (fun x => x ∈ Sᶜ) (fun a b hab ha => by
-          by_contra hb
-          have hb' : b ∈ S := by simpa using hb
-          exact hS b hb' a ha hab.symm) c hu
-      obtain ⟨x, hx, y, hy, rfl⟩ := lift_cycle G Sᶜ XB hBa c hc hSall
-      apply hXmem y.1 hx
-      rw [hX]
-      exact Finset.mem_union_right _ (Finset.mem_map.mpr ⟨y, hy, rfl⟩)
-  calc feedbackVertexNumber G ≤ X.card := Nat.sInf_le ⟨X, rfl, hacyc⟩
-    _ ≤ (XA.map (Function.Embedding.subtype _)).card + (XB.map (Function.Embedding.subtype _)).card :=
-        Finset.card_union_le _ _
-    _ = _ := by rw [Finset.card_map, Finset.card_map, hXA, hXB]
+  obtain ⟨X₁, hX₁_card, hX₁_acyc⟩ := Nat.sInf_mem (feedback_set_nonempty (G.induce S))
+  obtain ⟨X₂, hX₂_card, hX₂_acyc⟩ := Nat.sInf_mem (feedback_set_nonempty (G.induce Sᶜ))
+  let emb₁ : S ↪ V := ⟨Subtype.val, Subtype.val_injective⟩
+  let emb₂ : (Sᶜ : Set V) ↪ V := ⟨Subtype.val, Subtype.val_injective⟩
+  let X : Finset V := X₁.map emb₁ ∪ X₂.map emb₂
+  have hX_card : X.card ≤ X₁.card + X₂.card := by
+    calc X.card ≤ (X₁.map emb₁).card + (X₂.map emb₂).card := Finset.card_union_le _ _
+      _ = X₁.card + X₂.card := by simp
+  have hX_acyc : (G.induce ((X : Set V)ᶜ)).IsAcyclic := by
+    intro v p hp
+    by_cases hv : v.1 ∈ S
+    · have hmem : ∀ w ∈ p.support, w.1 ∈ S := walk_stays_in_component G S hsep X p hv
+      have hsub : ∀ x : S, x ∈ X₁ → x.1 ∈ X := fun x hx =>
+        Finset.mem_union_left _ (Finset.mem_map.mpr ⟨x, hx, rfl⟩)
+      have hX_sub : ∀ x : S, x.1 ∈ X → x ∈ X₁ := by
+        intro x hx
+        rcases Finset.mem_union.mp hx with h1 | h2
+        · obtain ⟨y, hy, hyx⟩ := Finset.mem_map.mp h1
+          exact Subtype.ext hyx ▸ hy
+        · obtain ⟨y, _, hyx⟩ := Finset.mem_map.mp h2
+          have hyS : y.1 ∈ S := by
+            change y.1 = x.1 at hyx
+            rw [hyx]
+            exact x.2
+          exact (y.2 hyS).elim
+      let incl : ((G.induce S).induce ((X₁ : Set S)ᶜ)) →g (G.induce ((X : Set V)ᶜ)) :=
+        { toFun := fun x => ⟨x.1.1, fun hx => x.2 (hX_sub x.1 hx)⟩
+          map_rel' := fun h => h }
+      let q := liftWalk G S X X₁ hsub p hmem
+      have hmap : q.map incl = p := liftWalk_map_eq G S X X₁ hsub hX_sub p hmem
+      have hq : q.IsCycle := isCycle_of_map_inj incl (hmap.symm ▸ hp)
+      exact hX₁_acyc q hq
+    · have hsep' : ∀ u ∈ (Sᶜ : Set V), ∀ w ∈ ((Sᶜ : Set V)ᶜ : Set V), ¬ G.Adj u w := by
+        intro u hu w hw huv
+        rw [compl_compl] at hw
+        exact hsep w hw u hu huv.symm
+      have hmem : ∀ w ∈ p.support, w.1 ∈ (Sᶜ : Set V) := walk_stays_in_component G Sᶜ hsep' X p hv
+      have hsub : ∀ x : (Sᶜ : Set V), x ∈ X₂ → x.1 ∈ X := fun x hx =>
+        Finset.mem_union_right _ (Finset.mem_map.mpr ⟨x, hx, rfl⟩)
+      have hX_sub : ∀ x : (Sᶜ : Set V), x.1 ∈ X → x ∈ X₂ := by
+        intro x hx
+        rcases Finset.mem_union.mp hx with h1 | h2
+        · obtain ⟨y, _, hyx⟩ := Finset.mem_map.mp h1
+          have hxS : x.1 ∈ S := by
+            change y.1 = x.1 at hyx
+            rw [← hyx]
+            exact y.2
+          exact (x.2 hxS).elim
+        · obtain ⟨y, hy, hyx⟩ := Finset.mem_map.mp h2
+          exact Subtype.ext hyx ▸ hy
+      let incl : ((G.induce Sᶜ).induce ((X₂ : Set (Sᶜ : Set V))ᶜ)) →g (G.induce ((X : Set V)ᶜ)) :=
+        { toFun := fun x => ⟨x.1.1, fun hx => x.2 (hX_sub x.1 hx)⟩
+          map_rel' := fun h => h }
+      let q := liftWalk G Sᶜ X X₂ hsub p hmem
+      have hmap : q.map incl = p := liftWalk_map_eq G Sᶜ X X₂ hsub hX_sub p hmem
+      have hq : q.IsCycle := isCycle_of_map_inj incl (hmap.symm ▸ hp)
+      exact hX₂_acyc q hq
+  have hle : feedbackVertexNumber G ≤ X.card :=
+    Nat.sInf_le ⟨X, rfl, hX_acyc⟩
+  calc feedbackVertexNumber G ≤ X.card := hle
+    _ ≤ X₁.card + X₂.card := hX_card
+    _ = feedbackVertexNumber (G.induce S) + feedbackVertexNumber (G.induce Sᶜ) := by
+      rw [hX₁_card, hX₂_card]
+      rfl
 
-theorem solution : OMA.R_opg_jones_conjecture_R1.H4 := by
-  intro V _ G S hS
-  exact ⟨feedback_part G S hS, packing_part G S⟩
+private lemma cyclePacking_union_ge {V : Type} [Fintype V] (G : SimpleGraph V) (S : Set V) :
+    cyclePackingNumber (G.induce S) + cyclePackingNumber (G.induce Sᶜ) ≤
+      cyclePackingNumber G := by
+  set k₁ := cyclePackingNumber (G.induce S)
+  set k₂ := cyclePackingNumber (G.induce Sᶜ)
+  have hk₁ : HasCyclePacking (G.induce S) k₁ :=
+    Nat.sSup_mem (cyclePacking_nonempty _) (cyclePacking_bddAbove _)
+  have hk₂ : HasCyclePacking (G.induce Sᶜ) k₂ :=
+    Nat.sSup_mem (cyclePacking_nonempty _) (cyclePacking_bddAbove _)
+  obtain ⟨c₁, hc₁_cyc, hc₁_disj⟩ := hk₁
+  obtain ⟨c₂, hc₂_cyc, hc₂_disj⟩ := hk₂
+  let emb₁ : G.induce S ↪g G := SimpleGraph.Embedding.induce S
+  let emb₂ : G.induce Sᶜ ↪g G := SimpleGraph.Embedding.induce Sᶜ
+  let c : Fin (k₁ + k₂) → Σ v : V, G.Walk v v := fun idx =>
+    if h : idx.1 < k₁ then
+      ⟨(c₁ ⟨idx.1, h⟩).1.1, (c₁ ⟨idx.1, h⟩).2.map emb₁.toHom⟩
+    else
+      ⟨(c₂ ⟨idx.1 - k₁, by omega⟩).1.1, (c₂ ⟨idx.1 - k₁, by omega⟩).2.map emb₂.toHom⟩
+  have hc_lt : ∀ (idx : Fin (k₁ + k₂)) (h : idx.1 < k₁),
+      c idx = ⟨(c₁ ⟨idx.1, h⟩).1.1, (c₁ ⟨idx.1, h⟩).2.map emb₁.toHom⟩ := fun idx h => dif_pos h
+  have hc_ge : ∀ (idx : Fin (k₁ + k₂)) (h : ¬ idx.1 < k₁),
+      c idx = ⟨(c₂ ⟨idx.1 - k₁, by omega⟩).1.1, (c₂ ⟨idx.1 - k₁, by omega⟩).2.map emb₂.toHom⟩ :=
+    fun idx h => dif_neg h
+  have hsupp_lt : ∀ (idx : Fin (k₁ + k₂)) (h : idx.1 < k₁),
+      (c idx).2.support = ((c₁ ⟨idx.1, h⟩).2.map emb₁.toHom).support := by
+    intro idx h; rw [hc_lt idx h]
+    rfl
+  have hsupp_ge : ∀ (idx : Fin (k₁ + k₂)) (h : ¬ idx.1 < k₁),
+      (c idx).2.support = ((c₂ ⟨idx.1 - k₁, by omega⟩).2.map emb₂.toHom).support := by
+    intro idx h; rw [hc_ge idx h]
+    rfl
+  have hpack : HasCyclePacking G (k₁ + k₂) := by
+    refine ⟨c, ?_, ?_⟩
+    · intro idx
+      by_cases h : idx.1 < k₁
+      · rw [hc_lt idx h]
+        exact (hc₁_cyc ⟨idx.1, h⟩).map (f := emb₁.toHom) emb₁.injective
+      · rw [hc_ge idx h]
+        exact (hc₂_cyc ⟨idx.1 - k₁, by omega⟩).map (f := emb₂.toHom) emb₂.injective
+    · intro idx₁ idx₂ hne v hv₁ hv₂
+      by_cases h₁ : idx₁.1 < k₁ <;> by_cases h₂ : idx₂.1 < k₁
+      · rw [hsupp_lt idx₁ h₁, SimpleGraph.Walk.support_map, List.mem_map] at hv₁
+        rw [hsupp_lt idx₂ h₂, SimpleGraph.Walk.support_map, List.mem_map] at hv₂
+        obtain ⟨u₁, hu₁, rfl⟩ := hv₁
+        obtain ⟨u₂, hu₂, heq⟩ := hv₂
+        have hi : (⟨idx₁.1, h₁⟩ : Fin k₁) ≠ ⟨idx₂.1, h₂⟩ := by
+          intro h
+          apply hne
+          apply Fin.ext
+          exact congrArg (fun x : Fin k₁ => x.1) h
+        exact hc₁_disj _ _ hi u₁ hu₁ (Subtype.ext heq.symm ▸ hu₂)
+      · rw [hsupp_lt idx₁ h₁, SimpleGraph.Walk.support_map, List.mem_map] at hv₁
+        rw [hsupp_ge idx₂ h₂, SimpleGraph.Walk.support_map, List.mem_map] at hv₂
+        obtain ⟨u₁, _, rfl⟩ := hv₁
+        obtain ⟨u₂, _, heq⟩ := hv₂
+        exact u₂.2 (by change u₂.1 = u₁.1 at heq; rw [heq]; exact u₁.2)
+      · rw [hsupp_ge idx₁ h₁, SimpleGraph.Walk.support_map, List.mem_map] at hv₁
+        rw [hsupp_lt idx₂ h₂, SimpleGraph.Walk.support_map, List.mem_map] at hv₂
+        obtain ⟨u₁, _, rfl⟩ := hv₁
+        obtain ⟨u₂, _, heq⟩ := hv₂
+        exact u₁.2 (by change u₂.1 = u₁.1 at heq; rw [← heq]; exact u₂.2)
+      · rw [hsupp_ge idx₁ h₁, SimpleGraph.Walk.support_map, List.mem_map] at hv₁
+        rw [hsupp_ge idx₂ h₂, SimpleGraph.Walk.support_map, List.mem_map] at hv₂
+        obtain ⟨u₁, hu₁, rfl⟩ := hv₁
+        obtain ⟨u₂, hu₂, heq⟩ := hv₂
+        have hj : (⟨idx₁.1 - k₁, by omega⟩ : Fin k₂) ≠ ⟨idx₂.1 - k₁, by omega⟩ := by
+          intro h
+          apply hne
+          apply Fin.ext
+          have := congrArg Fin.val h
+          dsimp at this
+          omega
+        exact hc₂_disj _ _ hj u₁ hu₁ (Subtype.ext heq.symm ▸ hu₂)
+  exact le_csSup (cyclePacking_bddAbove G) hpack
 
-end LDJ4
+end OMA.Proof_opg_jones_conjecture_R1_H4
 
-theorem OMA.solution : OMA.R_opg_jones_conjecture_R1.H4 := LDJ4.solution
+theorem OMA.solution : OMA.R_opg_jones_conjecture_R1.H4 := by
+  intro V _ G S hsep
+  exact ⟨OMA.Proof_opg_jones_conjecture_R1_H4.feedback_union_le G S hsep,
+    OMA.Proof_opg_jones_conjecture_R1_H4.cyclePacking_union_ge G S⟩
