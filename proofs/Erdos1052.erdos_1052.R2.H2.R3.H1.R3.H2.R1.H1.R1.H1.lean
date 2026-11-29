@@ -10,3 +10,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R3_H2_R1_H1_R1.H1 
   intro p hp
   obtain ⟨hpS, hpn⟩ := Finset.mem_filter.mp hp
   exact Nat.mem_primeFactors.mpr ⟨hS p hpS, hpn, hn.ne'⟩
+
