@@ -16,8 +16,8 @@ degree-variance regimes, while proving unconditionally inside `main`:
    (eliminating nearly 40% of the high-variance range `[79/1000, 13/100)`).
 
 Splits the remaining open range into two independent single-graph hypotheses:
-- `H1`: low degree-variance regime (`V < (ε / 2) * n^2 * 2^n`, `0 < ε < 13 / 100`)
-- `H2`: high degree-variance regime (`(ε / 2) * n^2 * 2^n ≤ V`, `0 < ε < 79 / 1000`)
+- `H1`: low degree-variance regime (`V < (ε / 2) * n^2 * 2^n`, `0 < ε < 43 / 400`)
+- `H2`: high degree-variance regime (`(ε / 2) * n^2 * 2^n ≤ V`, `0 < ε < 3 / 50`)
 both equipped with the proved `Q_3` 3-star bound and `Q_3` mixed degree-star inequality.
 -/
 
@@ -150,6 +150,17 @@ private lemma sum_degree_eq_twice_ncard {n : ℕ} (H : SimpleGraph (Fin n → Bo
   rw [SimpleGraph.sum_degrees_eq_twice_card_edges, SimpleGraph.edgeFinset_card,
     Set.ncard_eq_toFinset_card']
   simp
+
+private lemma card_distinct_pairs {n : ℕ} (s : Finset (Fin n)) :
+    ((s ×ˢ s).filter fun p => p.1 ≠ p.2).card = s.card * (s.card - 1) := by
+  rw [Finset.card_filter, Finset.sum_product]
+  have h1 : ∀ i ∈ s, (∑ j ∈ s, if i ≠ j then (1 : ℕ) else 0) = s.card - 1 := by
+    intro i hi
+    rw [← Finset.card_filter]
+    have hf : s.filter (fun j => i ≠ j) = s.erase i := by
+      ext j; simp [Finset.mem_erase, eq_comm, and_comm]
+    rw [hf, Finset.card_erase_of_mem hi]
+  rw [Finset.sum_congr rfl h1, Finset.sum_const, smul_eq_mul]
 
 private lemma card_distinct_triples {n : ℕ} (s : Finset (Fin n)) :
     ((s ×ˢ (s ×ˢ s)).filter fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2).card =
@@ -966,182 +977,1038 @@ private lemma skew_ge_neg_dbar_var {n : ℕ} (H : SimpleGraph (Fin n → Bool)) 
     intro v _; ring
   linarith
 
-private lemma c4_of_density_ge_62999 {n : ℕ} (hn : 100000 ≤ n) (H : SimpleGraph (Fin n → Bool))
-    (hH : H ≤ hypercube n)
-    (he : (62999 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ)) :
+/- ### Q_3 Flag-Algebra Sum-of-Squares Engine (BHLL 2012 + High-Variance) -/
+
+private def flagIdx (a b c : Bool) : ℕ :=
+  (if a then 1 else 0) + (if b then 2 else 0) + (if c then 4 else 0)
+
+private def swapIdx (f : ℕ) : ℕ :=
+  match f with
+  | 0 => 0 | 1 => 2 | 2 => 1 | 3 => 3
+  | 4 => 4 | 5 => 6 | 6 => 5 | 7 => 7
+  | x => x
+
+private lemma flagIdx_lt_eight (a b c : Bool) : flagIdx a b c < 8 := by
+  cases a <;> cases b <;> cases c <;> decide
+
+private lemma flagIdx_swap (a b c : Bool) : flagIdx b a c = swapIdx (flagIdx a b c) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+private lemma and4_false (a b c d : Bool)
+    (h : ¬(a = true ∧ b = true ∧ c = true ∧ d = true)) : (a && b && c && d) = false := by
+  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+
+private lemma or6_false (a b c d e f : Bool)
+    (ha : a = false) (hb : b = false) (hc : c = false)
+    (hd : d = false) (he : e = false) (hf : f = false) :
+    (a || b || c || d || e || f) = false := by
+  rw [ha, hb, hc, hd, he, hf]; rfl
+
+private def edgeTerm (M0 M1 : ℕ → ℕ → ℤ) (e a1 b1 c1 a2 b2 c2 : Bool) : ℤ :=
+  let f1 := flagIdx a1 b1 c1
+  let f2 := flagIdx a2 b2 c2
+  if e then M1 f1 f2 else M0 f1 f2
+
+private def s2Vert (a b c : Bool) : ℤ :=
+  let d : ℤ := (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0)
+  d * (d - 1)
+
+private lemma s2Vert_eq (a b c : Bool) :
+    (if a = true ∧ b = true then (1 : ℤ) else 0) +
+    (if a = true ∧ c = true then 1 else 0) +
+    (if b = true ∧ a = true then 1 else 0) +
+    (if b = true ∧ c = true then 1 else 0) +
+    (if c = true ∧ a = true then 1 else 0) +
+    (if c = true ∧ b = true then 1 else 0) = s2Vert a b c := by
+  cases a <;> cases b <;> cases c <;> decide
+
+private noncomputable def q2Flag {n : ℕ} (H : SimpleGraph (Fin n → Bool))
+    (v : Fin n → Bool) (i j : Fin n) : ℕ :=
+  let flip (u : Fin n → Bool) (r : Fin n) := Function.update u r (!u r)
+  flagIdx (decide (H.Adj v (flip v j)))
+          (decide (H.Adj (flip v i) (flip (flip v i) j)))
+          (decide (H.Adj (flip v j) (flip (flip v j) i)))
+
+private lemma q2Flag_lt_eight {n : ℕ} (H : SimpleGraph (Fin n → Bool))
+    (v : Fin n → Bool) (i j : Fin n) : q2Flag H v i j < 8 :=
+  flagIdx_lt_eight _ _ _
+
+private lemma q2Flag_flip {n : ℕ} (H : SimpleGraph (Fin n → Bool))
+    (v : Fin n → Bool) {i j : Fin n} (hij : i ≠ j) :
+    q2Flag H (Function.update v i (!v i)) i j = swapIdx (q2Flag H v i j) := by
+  unfold q2Flag
+  dsimp only
+  have h1 : Function.update (Function.update v i (!v i)) i (!Function.update v i (!v i) i) = v :=
+    flip_invol v i
+  have h2 : Function.update (Function.update v i (!v i)) j (!Function.update v i (!v i) j) =
+      Function.update (Function.update v j (!v j)) i (!Function.update v j (!v j) i) :=
+    flip_comm v hij
+  have h3 : H.Adj (Function.update (Function.update v j (!v j)) i (!Function.update v j (!v j) i))
+      (Function.update (Function.update (Function.update v j (!v j)) i (!Function.update v j (!v j) i)) i
+        (!Function.update (Function.update v j (!v j)) i (!Function.update v j (!v j) i) i)) ↔
+      H.Adj (Function.update v j (!v j))
+        (Function.update (Function.update v j (!v j)) i (!Function.update v j (!v j) i)) := by
+    rw [flip_invol (Function.update v j (!v j)) i]
+    exact SimpleGraph.adj_comm H _ _
+  simp only [h1, h2, h3]
+  exact flagIdx_swap _ _ _
+
+private noncomputable def eTerm {n : ℕ} (H : SimpleGraph (Fin n → Bool)) (M0 M1 : ℕ → ℕ → ℤ)
+    (v : Fin n → Bool) (i j k : Fin n) : ℤ :=
+  if H.Adj v (Function.update v i (!v i))
+  then M1 (q2Flag H v i j) (q2Flag H v i k)
+  else M0 (q2Flag H v i j) (q2Flag H v i k)
+
+private lemma eTerm_comm {n : ℕ} (H : SimpleGraph (Fin n → Bool)) (M0 M1 : ℕ → ℕ → ℤ)
+    (hM0_sym : ∀ a b, a < 8 → b < 8 → M0 a b = M0 b a)
+    (hM1_sym : ∀ a b, a < 8 → b < 8 → M1 a b = M1 b a)
+    (v : Fin n → Bool) (i j k : Fin n) :
+    eTerm H M0 M1 v i k j = eTerm H M0 M1 v i j k := by
+  unfold eTerm
+  split_ifs
+  · exact hM1_sym _ _ (q2Flag_lt_eight H v i k) (q2Flag_lt_eight H v i j)
+  · exact hM0_sym _ _ (q2Flag_lt_eight H v i k) (q2Flag_lt_eight H v i j)
+
+private lemma eTerm_flip {n : ℕ} (H : SimpleGraph (Fin n → Bool)) (M0 M1 : ℕ → ℕ → ℤ)
+    (hM0_swap : ∀ a b, a < 8 → b < 8 → M0 (swapIdx a) (swapIdx b) = M0 a b)
+    (hM1_swap : ∀ a b, a < 8 → b < 8 → M1 (swapIdx a) (swapIdx b) = M1 a b)
+    (v : Fin n → Bool) {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) :
+    eTerm H M0 M1 (Function.update v i (!v i)) i j k = eTerm H M0 M1 v i j k := by
+  unfold eTerm
+  have hadj : H.Adj (Function.update v i (!v i))
+      (Function.update (Function.update v i (!v i)) i (!Function.update v i (!v i) i)) ↔
+      H.Adj v (Function.update v i (!v i)) := by
+    rw [flip_invol v i]
+    exact SimpleGraph.adj_comm H _ _
+  rw [q2Flag_flip H v hij, q2Flag_flip H v hik]
+  simp only [hadj]
+  split_ifs
+  · exact hM1_swap _ _ (q2Flag_lt_eight H v i j) (q2Flag_lt_eight H v i k)
+  · exact hM0_swap _ _ (q2Flag_lt_eight H v i j) (q2Flag_lt_eight H v i k)
+
+private lemma q3_sos_lower_bound {n : ℕ} (H : SimpleGraph (Fin n → Bool))
+    (M0 M1 : ℕ → ℕ → ℤ) (V0 V1 : List (ℕ → ℤ)) (D : ℤ)
+    (hM0 : ∀ a b, a < 8 → b < 8 → M0 a b = (V0.map fun w => w a * w b).sum)
+    (hM1 : ∀ a b, a < 8 → b < 8 → M1 a b = (V1.map fun w => w a * w b).sum)
+    (hD : ∀ a, a < 8 → M0 a a ≤ D ∧ M1 a a ≤ D) :
+    -(D * (n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) ≤
+      ∑ t ∈ (univ ×ˢ (univ ×ˢ univ) : Finset (Fin n × Fin n × Fin n)).filter
+          (fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2),
+        ∑ v : Fin n → Bool, eTerm H M0 M1 v t.1 t.2.1 t.2.2 := by
+  let T : Finset (Fin n × Fin n × Fin n) :=
+    (univ ×ˢ (univ ×ˢ univ)).filter fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2
+  have hpoint : ∀ (v : Fin n → Bool) (i : Fin n),
+      -(D * ((n - 1 : ℕ) : ℤ)) ≤
+        ∑ j ∈ univ.erase i, ∑ k ∈ (univ.erase i).erase j, eTerm H M0 M1 v i j k := by
+    intro v i
+    let s : Finset (Fin n) := univ.erase i
+    have hscard : s.card = n - 1 := by
+      simp [s]
+    have hinner : ∀ (V : List (ℕ → ℤ)) (M : ℕ → ℕ → ℤ),
+        (∀ a b, a < 8 → b < 8 → M a b = (V.map fun w => w a * w b).sum) →
+        (∀ a, a < 8 → M a a ≤ D) →
+        -(D * ((n - 1 : ℕ) : ℤ)) ≤
+          ∑ j ∈ s, ∑ k ∈ s.erase j, M (q2Flag H v i j) (q2Flag H v i k) := by
+      intro V M hM hMD
+      have hsq : (0 : ℤ) ≤ (V.map fun w => (∑ j ∈ s, w (q2Flag H v i j)) ^ 2).sum := by
+        apply List.sum_nonneg
+        intro x hx
+        rcases List.mem_map.mp hx with ⟨w, _, rfl⟩
+        exact sq_nonneg _
+      have hexp : (V.map fun w => (∑ j ∈ s, w (q2Flag H v i j)) ^ 2).sum =
+          ∑ j ∈ s, ∑ k ∈ s, M (q2Flag H v i j) (q2Flag H v i k) := by
+        have h1 : ∀ w : ℕ → ℤ,
+            (∑ j ∈ s, w (q2Flag H v i j)) ^ 2 =
+              ∑ j ∈ s, ∑ k ∈ s, w (q2Flag H v i j) * w (q2Flag H v i k) := by
+          intro w
+          rw [sq, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [Finset.mul_sum]
+        simp_rw [h1]
+        have hlist_sum : ∀ (L : List (ℕ → ℤ)),
+            (L.map fun w => ∑ j ∈ s, ∑ k ∈ s, w (q2Flag H v i j) * w (q2Flag H v i k)).sum =
+              ∑ j ∈ s, ∑ k ∈ s, (L.map fun w => w (q2Flag H v i j) * w (q2Flag H v i k)).sum := by
+          intro L
+          induction L with
+          | nil => simp
+          | cons w ws ih =>
+            simp only [List.map_cons, List.sum_cons, ih]
+            simp_rw [← Finset.sum_add_distrib]
+        rw [hlist_sum V]
+        refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+        exact (hM _ _ (q2Flag_lt_eight H v i j) (q2Flag_lt_eight H v i k)).symm
+      have hsplit : ∑ j ∈ s, ∑ k ∈ s, M (q2Flag H v i j) (q2Flag H v i k) =
+          (∑ j ∈ s, M (q2Flag H v i j) (q2Flag H v i j)) +
+          (∑ j ∈ s, ∑ k ∈ s.erase j, M (q2Flag H v i j) (q2Flag H v i k)) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun j hj => ?_
+        exact (Finset.add_sum_erase s (fun k => M (q2Flag H v i j) (q2Flag H v i k)) hj).symm
+      have hdiag : ∑ j ∈ s, M (q2Flag H v i j) (q2Flag H v i j) ≤ D * ((n - 1 : ℕ) : ℤ) := by
+        calc ∑ j ∈ s, M (q2Flag H v i j) (q2Flag H v i j)
+            ≤ ∑ _j ∈ s, D := Finset.sum_le_sum fun j _ => hMD _ (q2Flag_lt_eight H v i j)
+          _ = D * ((n - 1 : ℕ) : ℤ) := by rw [Finset.sum_const, hscard, nsmul_eq_mul, mul_comm]
+      linarith
+    by_cases hadj : H.Adj v (Function.update v i (!v i))
+    · simpa only [eTerm, hadj, ite_true] using hinner V1 M1 hM1 (fun a ha => (hD a ha).2)
+    · simpa only [eTerm, hadj, ite_false] using hinner V0 M0 hM0 (fun a ha => (hD a ha).1)
+  have hsum_all : -(D * (n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) ≤
+      ∑ v : Fin n → Bool, ∑ i : Fin n, ∑ j ∈ univ.erase i, ∑ k ∈ (univ.erase i).erase j,
+        eTerm H M0 M1 v i j k := by
+    calc -(D * (n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n)
+        = ∑ _v : Fin n → Bool, ∑ _i : Fin n, -(D * ((n - 1 : ℕ) : ℤ)) := by
+          simp [Fintype.card_pi, Fintype.card_bool]; ring
+      _ ≤ ∑ v : Fin n → Bool, ∑ i : Fin n, ∑ j ∈ univ.erase i, ∑ k ∈ (univ.erase i).erase j,
+            eTerm H M0 M1 v i j k := by
+          refine Finset.sum_le_sum fun v _ => Finset.sum_le_sum fun i _ => hpoint v i
+  have hrew : (∑ v : Fin n → Bool, ∑ i : Fin n, ∑ j ∈ univ.erase i, ∑ k ∈ (univ.erase i).erase j,
+        eTerm H M0 M1 v i j k) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, eTerm H M0 M1 v t.1 t.2.1 t.2.2 := by
+    rw [Finset.sum_comm (s := T)]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    symm
+    have hT : T = univ.biUnion (fun i : Fin n => (univ.erase i).biUnion (fun j : Fin n =>
+        ((univ.erase i).erase j).image (fun k => (i, j, k)))) := by
+      ext ⟨i, j, k⟩
+      simp only [T, mem_filter, mem_product, mem_univ, true_and, and_true, mem_biUnion, mem_erase,
+        mem_image, Prod.mk.injEq]
+      constructor
+      · intro ⟨hij, hjk, hik⟩
+        exact ⟨i, j, hij.symm, k, ⟨hjk.symm, hik.symm⟩, rfl, rfl, rfl⟩
+      · rintro ⟨i', j', hj'i', k', ⟨hk'j', hk'i'⟩, rfl, rfl, rfl⟩
+        exact ⟨hj'i'.symm, hk'j'.symm, hk'i'.symm⟩
+    rw [hT, Finset.sum_biUnion]
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_biUnion]
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Finset.sum_image]
+        intro a _ b _ hab; exact (Prod.mk.inj (Prod.mk.inj hab).2).2
+      · intro j1 _ j2 _ hne
+        dsimp only [Function.onFun]; rw [Finset.disjoint_left]
+        intro x hx1 hx2
+        rcases mem_image.mp hx1 with ⟨k1, _, rfl⟩
+        rcases mem_image.mp hx2 with ⟨k2, _, h2⟩
+        exact hne (Prod.mk.inj (Prod.mk.inj h2).2).1.symm
+    · intro i1 _ i2 _ hne
+      dsimp only [Function.onFun]; rw [Finset.disjoint_left]
+      intro x hx1 hx2
+      rcases mem_biUnion.mp hx1 with ⟨j1, _, hj1⟩
+      rcases mem_image.mp hj1 with ⟨k1, _, rfl⟩
+      rcases mem_biUnion.mp hx2 with ⟨j2, _, hj2⟩
+      rcases mem_image.mp hj2 with ⟨k2, _, h2⟩
+      exact hne (Prod.mk.inj h2).1.symm
+  linarith
+
+private lemma q3_flag_upper_bound {n : ℕ} (H : SimpleGraph (Fin n → Bool))
+    (hH : H ≤ hypercube n) (hfree : ¬ cycleGraph 4 ⊑ H)
+    (M0 M1 : ℕ → ℕ → ℤ) (aS2 aE aSos B : ℤ)
+    (hM0_sym : ∀ a b, a < 8 → b < 8 → M0 a b = M0 b a)
+    (hM1_sym : ∀ a b, a < 8 → b < 8 → M1 a b = M1 b a)
+    (hM0_swap : ∀ a b, a < 8 → b < 8 → M0 (swapIdx a) (swapIdx b) = M0 a b)
+    (hM1_swap : ∀ a b, a < 8 → b < 8 → M1 (swapIdx a) (swapIdx b) = M1 a b)
+    (hbool : ∀ i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool,
+      ¬(i00 = true ∧ i10 = true ∧ j00 = true ∧ j10 = true) →
+      ¬(i01 = true ∧ i11 = true ∧ j01 = true ∧ j11 = true) →
+      ¬(i00 = true ∧ i01 = true ∧ k00 = true ∧ k10 = true) →
+      ¬(i10 = true ∧ i11 = true ∧ k01 = true ∧ k11 = true) →
+      ¬(j00 = true ∧ j01 = true ∧ k00 = true ∧ k01 = true) →
+      ¬(j10 = true ∧ j11 = true ∧ k10 = true ∧ k11 = true) →
+      aS2 * (s2Vert i00 j00 k00 + s2Vert i01 j01 k00 + s2Vert i10 j00 k01 + s2Vert i11 j01 k01 +
+             s2Vert i00 j10 k10 + s2Vert i01 j11 k10 + s2Vert i10 j10 k11 + s2Vert i11 j11 k11) +
+      4 * aE * ((if i00 then (1 : ℤ) else 0) + (if i01 then 1 else 0) + (if i10 then 1 else 0) +
+                (if i11 then 1 else 0) + (if j00 then 1 else 0) + (if j01 then 1 else 0) +
+                (if j10 then 1 else 0) + (if j11 then 1 else 0) + (if k00 then 1 else 0) +
+                (if k01 then 1 else 0) + (if k10 then 1 else 0) + (if k11 then 1 else 0)) +
+      4 * aSos * (edgeTerm M0 M1 i00 j00 j10 i10 k00 k10 i01 +
+                  edgeTerm M0 M1 i01 j01 j11 i11 k00 k10 i00 +
+                  edgeTerm M0 M1 i10 j00 j10 i00 k01 k11 i11 +
+                  edgeTerm M0 M1 i11 j01 j11 i01 k01 k11 i10 +
+                  edgeTerm M0 M1 j00 i00 i10 j10 k00 k01 j01 +
+                  edgeTerm M0 M1 j01 i01 i11 j11 k00 k01 j00 +
+                  edgeTerm M0 M1 j10 i00 i10 j00 k10 k11 j11 +
+                  edgeTerm M0 M1 j11 i01 i11 j01 k10 k11 j10 +
+                  edgeTerm M0 M1 k00 i00 i01 k10 j00 j01 k01 +
+                  edgeTerm M0 M1 k01 i10 i11 k11 j00 j01 k00 +
+                  edgeTerm M0 M1 k10 i00 i01 k00 j10 j11 k11 +
+                  edgeTerm M0 M1 k11 i10 i11 k01 j10 j11 k10) ≤ B) :
+    48 * (aS2 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1))) +
+          aE * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) +
+          aSos * ∑ t ∈ (univ ×ˢ (univ ×ˢ univ) : Finset (Fin n × Fin n × Fin n)).filter
+              (fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2),
+            ∑ v : Fin n → Bool, eTerm H M0 M1 v t.1 t.2.1 t.2.2) ≤
+      B * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+  let T : Finset (Fin n × Fin n × Fin n) :=
+    (univ ×ˢ (univ ×ˢ univ)).filter fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2
+  let flip : (Fin n → Bool) → Fin n → (Fin n → Bool) := fun v r => Function.update v r (!v r)
+  let g : (Fin n → Bool) → Fin n → Fin n → Fin n → ℤ := fun v a b c =>
+    aS2 * (if H.Adj v (flip v a) ∧ H.Adj v (flip v b) then (1 : ℤ) else 0) +
+    aE * (if H.Adj v (flip v a) then (1 : ℤ) else 0) +
+    aSos * eTerm H M0 M1 v a b c
+  have hTcard : T.card = n * (n - 1) * (n - 2) := by
+    simpa [T] using card_distinct_triples (univ : Finset (Fin n))
+  have horbit_triple : ∀ {i j k : Fin n}, i ≠ j → j ≠ k → i ≠ k →
+      8 * ∑ v : Fin n → Bool,
+        (g v i j k + g v i k j + g v j i k + g v j k i + g v k i j + g v k j i) ≤
+        B * (2 : ℤ) ^ n := by
+    intro i j k hij hjk hik
+    let act : Bool → Bool → Bool → (Fin n → Bool) → (Fin n → Bool) := fun a b c v =>
+      let v1 := if a then flip v i else v
+      let v2 := if b then flip v1 j else v1
+      if c then flip v2 k else v2
+    have hsum_act : ∀ (f : (Fin n → Bool) → ℤ) (a b c : Bool),
+        ∑ v : Fin n → Bool, f (act a b c v) = ∑ v : Fin n → Bool, f v := by
+      intro f a b c
+      dsimp only [act]
+      have h1 : ∀ (h : (Fin n → Bool) → ℤ),
+          ∑ v : Fin n → Bool, h (if c then flip v k else v) = ∑ v : Fin n → Bool, h v := by
+        intro h; cases c
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+        · simp only [↓reduceIte]; exact sum_flip k h
+      have h2 : ∀ (h : (Fin n → Bool) → ℤ),
+          ∑ v : Fin n → Bool, h (if b then flip v j else v) = ∑ v : Fin n → Bool, h v := by
+        intro h; cases b
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+        · simp only [↓reduceIte]; exact sum_flip j h
+      have h3 : ∀ (h : (Fin n → Bool) → ℤ),
+          ∑ v : Fin n → Bool, h (if a then flip v i else v) = ∑ v : Fin n → Bool, h v := by
+        intro h; cases a
+        · simp only [Bool.false_eq_true, ↓reduceIte]
+        · simp only [↓reduceIte]; exact sum_flip i h
+      calc ∑ v, f (if c then flip (if b then flip (if a then flip v i else v) j else if a then flip v i else v) k
+              else if b then flip (if a then flip v i else v) j else if a then flip v i else v)
+          = ∑ v, f (if c then flip (if b then flip v j else v) k else if b then flip v j else v) :=
+              h3 (fun u => f (if c then flip (if b then flip u j else u) k else if b then flip u j else u))
+        _ = ∑ v, f (if c then flip v k else v) :=
+              h2 (fun u => f (if c then flip u k else u))
+        _ = ∑ v, f v := h1 f
+    let G6 : (Fin n → Bool) → ℤ := fun u =>
+      g u i j k + g u i k j + g u j i k + g u j k i + g u k i j + g u k j i
+    have hL : 8 * (∑ v : Fin n → Bool, G6 v) =
+        ∑ v : Fin n → Bool,
+          (G6 (act false false false v) + G6 (act false false true v) +
+           G6 (act false true false v) + G6 (act false true true v) +
+           G6 (act true false false v) + G6 (act true false true v) +
+           G6 (act true true false v) + G6 (act true true true v)) := by
+      simp only [Finset.sum_add_distrib, hsum_act G6]; ring
+    rw [hL]
+    calc _ ≤ ∑ _v : Fin n → Bool, B := Finset.sum_le_sum fun v _ => by
+          have hact_i : ∀ b c : Bool, act true b c v = flip (act false b c v) i := by
+            intro b c; cases b <;> cases c
+            · rfl
+            · exact flip_comm v hik
+            · exact flip_comm v hij
+            · change flip (flip (flip v i) j) k = flip (flip (flip v j) k) i
+              dsimp only [flip]
+              rw [flip_comm v hij, flip_comm (Function.update v j (!v j)) hik]
+          have hact_j : ∀ a c : Bool, act a true c v = flip (act a false c v) j := by
+            intro a c; cases a <;> cases c
+            · rfl
+            · exact flip_comm v hjk
+            · rfl
+            · exact flip_comm (flip v i) hjk
+          have hact_k : ∀ a b : Bool, act a b true v = flip (act a b false v) k := by
+            intro a b; cases a <;> cases b <;> rfl
+          have hadj_sym : ∀ u r, H.Adj (flip u r) (flip (flip u r) r) ↔ H.Adj u (flip u r) := by
+            intro u r; dsimp only [flip]; rw [flip_invol u r]; exact SimpleGraph.adj_comm H _ _
+          let ei : Bool → Bool → Bool := fun b c => decide (H.Adj (act false b c v) (flip (act false b c v) i))
+          let ej : Bool → Bool → Bool := fun a c => decide (H.Adj (act a false c v) (flip (act a false c v) j))
+          let ek : Bool → Bool → Bool := fun a b => decide (H.Adj (act a b false v) (flip (act a b false v) k))
+          have hi : ∀ a b c : Bool,
+              H.Adj (act a b c v) (flip (act a b c v) i) ↔ ei b c = true := by
+            intro a b c; dsimp only [ei]; rw [decide_eq_true_eq]
+            cases a
+            · rfl
+            · rw [hact_i b c]; exact hadj_sym (act false b c v) i
+          have hj : ∀ a b c : Bool,
+              H.Adj (act a b c v) (flip (act a b c v) j) ↔ ej a c = true := by
+            intro a b c; dsimp only [ej]; rw [decide_eq_true_eq]
+            cases b
+            · rfl
+            · rw [hact_j a c]; exact hadj_sym (act a false c v) j
+          have hk : ∀ a b c : Bool,
+              H.Adj (act a b c v) (flip (act a b c v) k) ↔ ek a b = true := by
+            intro a b c; dsimp only [ek]; rw [decide_eq_true_eq]
+            cases c
+            · rfl
+            · rw [hact_k a b]; exact hadj_sym (act a b false v) k
+          have hc4_ij : ∀ c : Bool, ¬ (ei false c = true ∧ ei true c = true ∧ ej false c = true ∧ ej true c = true) := by
+            intro c ⟨h1, h2, h3, h4⟩
+            simp only [ei, ej, decide_eq_true_eq] at h1 h2 h3 h4
+            have h2' : H.Adj (flip (act false false c v) j) (flip (flip (act false false c v) j) i) := by
+              simpa only [hact_j false c] using h2
+            have h4' : H.Adj (flip (act false false c v) i) (flip (flip (act false false c v) i) j) := by
+              simpa only [hact_i false c] using h4
+            dsimp only [flip] at h1 h2' h3 h4'
+            rw [← flip_comm (act false false c v) hij] at h2'
+            exact no_square_of_c4_free H hfree (act false false c v) hij ⟨h1, h4', h2'.symm, h3.symm⟩
+          have hc4_ik : ∀ b : Bool, ¬ (ei b false = true ∧ ei b true = true ∧ ek false b = true ∧ ek true b = true) := by
+            intro b ⟨h1, h2, h3, h4⟩
+            simp only [ei, ek, decide_eq_true_eq] at h1 h2 h3 h4
+            have h2' : H.Adj (flip (act false b false v) k) (flip (flip (act false b false v) k) i) := by
+              simpa only [hact_k false b] using h2
+            have h4' : H.Adj (flip (act false b false v) i) (flip (flip (act false b false v) i) k) := by
+              simpa only [hact_i b false] using h4
+            dsimp only [flip] at h1 h2' h3 h4'
+            rw [← flip_comm (act false b false v) hik] at h2'
+            exact no_square_of_c4_free H hfree (act false b false v) hik ⟨h1, h4', h2'.symm, h3.symm⟩
+          have hc4_jk : ∀ a : Bool, ¬ (ej a false = true ∧ ej a true = true ∧ ek a false = true ∧ ek a true = true) := by
+            intro a ⟨h1, h2, h3, h4⟩
+            simp only [ej, ek, decide_eq_true_eq] at h1 h2 h3 h4
+            have h2' : H.Adj (flip (act a false false v) k) (flip (flip (act a false false v) k) j) := by
+              simpa only [hact_k a false] using h2
+            have h4' : H.Adj (flip (act a false false v) j) (flip (flip (act a false false v) j) k) := by
+              simpa only [hact_j a false] using h4
+            dsimp only [flip] at h1 h2' h3 h4'
+            rw [← flip_comm (act a false false v) hjk] at h2'
+            exact no_square_of_c4_free H hfree (act a false false v) hjk ⟨h1, h4', h2'.symm, h3.symm⟩
+          -- Relate q2Flag on act a b c v to ei, ej, ek
+          have hfi : ∀ a b c : Bool, flip (act a b c v) i = act (!a) b c v := by
+            intro a b c; cases a
+            · exact (hact_i b c).symm
+            · rw [hact_i b c]; exact flip_invol (act false b c v) i
+          have hfj : ∀ a b c : Bool, flip (act a b c v) j = act a (!b) c v := by
+            intro a b c; cases b
+            · exact (hact_j a c).symm
+            · rw [hact_j a c]; exact flip_invol (act a false c v) j
+          have hfk : ∀ a b c : Bool, flip (act a b c v) k = act a b (!c) v := by
+            intro a b c; cases c
+            · exact (hact_k a b).symm
+            · rw [hact_k a b]; exact flip_invol (act a b false v) k
+          have hfl_ij : ∀ a b c : Bool,
+              q2Flag H (act a b c v) i j = flagIdx (ej a c) (ej (!a) c) (ei (!b) c) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) j)) = ej a c
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hj a b c
+            · change decide (H.Adj (flip (act a b c v) i) (flip (flip (act a b c v) i) j)) = ej (!a) c
+              rw [hfi, Bool.eq_iff_iff, decide_eq_true_eq]; exact hj (!a) b c
+            · change decide (H.Adj (flip (act a b c v) j) (flip (flip (act a b c v) j) i)) = ei (!b) c
+              rw [hfj, Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a (!b) c
+          have hfl_ik : ∀ a b c : Bool,
+              q2Flag H (act a b c v) i k = flagIdx (ek a b) (ek (!a) b) (ei b (!c)) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) k)) = ek a b
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hk a b c
+            · change decide (H.Adj (flip (act a b c v) i) (flip (flip (act a b c v) i) k)) = ek (!a) b
+              rw [hfi, Bool.eq_iff_iff, decide_eq_true_eq]; exact hk (!a) b c
+            · change decide (H.Adj (flip (act a b c v) k) (flip (flip (act a b c v) k) i)) = ei b (!c)
+              rw [hfk, Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a b (!c)
+          have hfl_ji : ∀ a b c : Bool,
+              q2Flag H (act a b c v) j i = flagIdx (ei b c) (ei (!b) c) (ej (!a) c) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) i)) = ei b c
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a b c
+            · change decide (H.Adj (flip (act a b c v) j) (flip (flip (act a b c v) j) i)) = ei (!b) c
+              rw [hfj, Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a (!b) c
+            · change decide (H.Adj (flip (act a b c v) i) (flip (flip (act a b c v) i) j)) = ej (!a) c
+              rw [hfi, Bool.eq_iff_iff, decide_eq_true_eq]; exact hj (!a) b c
+          have hfl_jk : ∀ a b c : Bool,
+              q2Flag H (act a b c v) j k = flagIdx (ek a b) (ek a (!b)) (ej a (!c)) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) k)) = ek a b
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hk a b c
+            · change decide (H.Adj (flip (act a b c v) j) (flip (flip (act a b c v) j) k)) = ek a (!b)
+              rw [hfj, Bool.eq_iff_iff, decide_eq_true_eq]; exact hk a (!b) c
+            · change decide (H.Adj (flip (act a b c v) k) (flip (flip (act a b c v) k) j)) = ej a (!c)
+              rw [hfk, Bool.eq_iff_iff, decide_eq_true_eq]; exact hj a b (!c)
+          have hfl_ki : ∀ a b c : Bool,
+              q2Flag H (act a b c v) k i = flagIdx (ei b c) (ei b (!c)) (ek (!a) b) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) i)) = ei b c
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a b c
+            · change decide (H.Adj (flip (act a b c v) k) (flip (flip (act a b c v) k) i)) = ei b (!c)
+              rw [hfk, Bool.eq_iff_iff, decide_eq_true_eq]; exact hi a b (!c)
+            · change decide (H.Adj (flip (act a b c v) i) (flip (flip (act a b c v) i) k)) = ek (!a) b
+              rw [hfi, Bool.eq_iff_iff, decide_eq_true_eq]; exact hk (!a) b c
+          have hfl_kj : ∀ a b c : Bool,
+              q2Flag H (act a b c v) k j = flagIdx (ej a c) (ej a (!c)) (ek a (!b)) := by
+            intro a b c; unfold q2Flag; dsimp only
+            congr 1
+            · change decide (H.Adj (act a b c v) (flip (act a b c v) j)) = ej a c
+              rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact hj a b c
+            · change decide (H.Adj (flip (act a b c v) k) (flip (flip (act a b c v) k) j)) = ej a (!c)
+              rw [hfk, Bool.eq_iff_iff, decide_eq_true_eq]; exact hj a b (!c)
+            · change decide (H.Adj (flip (act a b c v) j) (flip (flip (act a b c v) j) k)) = ek a (!b)
+              rw [hfj, Bool.eq_iff_iff, decide_eq_true_eq]; exact hk a (!b) c
+          -- Evaluate G6 at each of the 8 vertices
+          have hG6_eq : ∀ a b c : Bool,
+              G6 (act a b c v) =
+                aS2 * s2Vert (ei b c) (ej a c) (ek a b) +
+                2 * aE * ((if ei b c then (1 : ℤ) else 0) + (if ej a c then 1 else 0) + (if ek a b then 1 else 0)) +
+                2 * aSos * (edgeTerm M0 M1 (ei b c) (ej a c) (ej (!a) c) (ei (!b) c) (ek a b) (ek (!a) b) (ei b (!c)) +
+                            edgeTerm M0 M1 (ej a c) (ei b c) (ei (!b) c) (ej (!a) c) (ek a b) (ek a (!b)) (ej a (!c)) +
+                            edgeTerm M0 M1 (ek a b) (ei b c) (ei b (!c)) (ek (!a) b) (ej a c) (ej a (!c)) (ek a (!b))) := by
+            intro a b c
+            dsimp only [G6, g]
+            rw [eTerm_comm H M0 M1 hM0_sym hM1_sym (act a b c v) i j k,
+                eTerm_comm H M0 M1 hM0_sym hM1_sym (act a b c v) j i k,
+                eTerm_comm H M0 M1 hM0_sym hM1_sym (act a b c v) k i j]
+            have he1 : eTerm H M0 M1 (act a b c v) i j k =
+                edgeTerm M0 M1 (ei b c) (ej a c) (ej (!a) c) (ei (!b) c) (ek a b) (ek (!a) b) (ei b (!c)) := by
+              unfold eTerm edgeTerm; dsimp only; rw [hfl_ij, hfl_ik]
+              change (if H.Adj (act a b c v) (flip (act a b c v) i) then _ else _) = _
+              simp only [hi]
+            have he2 : eTerm H M0 M1 (act a b c v) j i k =
+                edgeTerm M0 M1 (ej a c) (ei b c) (ei (!b) c) (ej (!a) c) (ek a b) (ek a (!b)) (ej a (!c)) := by
+              unfold eTerm edgeTerm; dsimp only; rw [hfl_ji, hfl_jk]
+              change (if H.Adj (act a b c v) (flip (act a b c v) j) then _ else _) = _
+              simp only [hj]
+            have he3 : eTerm H M0 M1 (act a b c v) k i j =
+                edgeTerm M0 M1 (ek a b) (ei b c) (ei b (!c)) (ek (!a) b) (ej a c) (ej a (!c)) (ek a (!b)) := by
+              unfold eTerm edgeTerm; dsimp only; rw [hfl_ki, hfl_kj]
+              change (if H.Adj (act a b c v) (flip (act a b c v) k) then _ else _) = _
+              simp only [hk]
+            rw [he1, he2, he3]
+            simp only [hi, hj, hk]
+            have hs2 := s2Vert_eq (ei b c) (ej a c) (ek a b)
+            rw [← hs2]; ring
+          have hedge_swap : ∀ e a1 b1 c1 a2 b2 c2 : Bool,
+              edgeTerm M0 M1 e b1 a1 c1 b2 a2 c2 = edgeTerm M0 M1 e a1 b1 c1 a2 b2 c2 := by
+            intro e a1 b1 c1 a2 b2 c2
+            unfold edgeTerm; dsimp only
+            rw [flagIdx_swap a1 b1 c1, flagIdx_swap a2 b2 c2]
+            split_ifs
+            · exact hM1_swap _ _ (flagIdx_lt_eight _ _ _) (flagIdx_lt_eight _ _ _)
+            · exact hM0_swap _ _ (flagIdx_lt_eight _ _ _) (flagIdx_lt_eight _ _ _)
+          have hbound := hbool
+            (ei false false) (ei false true) (ei true false) (ei true true)
+            (ej false false) (ej false true) (ej true false) (ej true true)
+            (ek false false) (ek false true) (ek true false) (ek true true)
+            (hc4_ij false) (hc4_ij true) (hc4_ik false) (hc4_ik true) (hc4_jk false) (hc4_jk true)
+          rw [hG6_eq false false false, hG6_eq false false true,
+              hG6_eq false true false, hG6_eq false true true,
+              hG6_eq true false false, hG6_eq true false true,
+              hG6_eq true true false, hG6_eq true true true]
+          simp only [Bool.not_false, Bool.not_true]
+          rw [hedge_swap (ei false false) (ej false false) (ej true false) (ei true false) (ek false false) (ek true false) (ei false true),
+              hedge_swap (ei false true) (ej false true) (ej true true) (ei true true) (ek false false) (ek true false) (ei false false),
+              hedge_swap (ei true false) (ej false false) (ej true false) (ei false false) (ek false true) (ek true true) (ei true true),
+              hedge_swap (ei true true) (ej false true) (ej true true) (ei false true) (ek false true) (ek true true) (ei true false),
+              hedge_swap (ej false false) (ei false false) (ei true false) (ej true false) (ek false false) (ek false true) (ej false true),
+              hedge_swap (ej false true) (ei false true) (ei true true) (ej true true) (ek false false) (ek false true) (ej false false),
+              hedge_swap (ej true false) (ei false false) (ei true false) (ej false false) (ek true false) (ek true true) (ej true true),
+              hedge_swap (ej true true) (ei false true) (ei true true) (ej false true) (ek true false) (ek true true) (ej true false),
+              hedge_swap (ek false false) (ei false false) (ei false true) (ek true false) (ej false false) (ej false true) (ek false true),
+              hedge_swap (ek false true) (ei true false) (ei true true) (ek true true) (ej false false) (ej false true) (ek false false),
+              hedge_swap (ek true false) (ei false false) (ei false true) (ek false false) (ej true false) (ej true true) (ek true true),
+              hedge_swap (ek true true) (ei true false) (ei true true) (ek false true) (ej true false) (ej true true) (ek true false)]
+          linarith
+      _ = B * (2 : ℤ) ^ n := by simp [Fintype.card_pi, Fintype.card_bool, mul_comm]
+  -- Sum over all (i, j, k) ∈ T
+  have hsumT : 8 * ∑ t ∈ T, ∑ v : Fin n → Bool,
+      (g v t.1 t.2.1 t.2.2 + g v t.1 t.2.2 t.2.1 + g v t.2.1 t.1 t.2.2 +
+       g v t.2.1 t.2.2 t.1 + g v t.2.2 t.1 t.2.1 + g v t.2.2 t.2.1 t.1) ≤
+      B * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+    rw [Finset.mul_sum]
+    calc ∑ t ∈ T, 8 * ∑ v : Fin n → Bool,
+          (g v t.1 t.2.1 t.2.2 + g v t.1 t.2.2 t.2.1 + g v t.2.1 t.1 t.2.2 +
+           g v t.2.1 t.2.2 t.1 + g v t.2.2 t.1 t.2.1 + g v t.2.2 t.2.1 t.1)
+        ≤ ∑ _t ∈ T, B * (2 : ℤ) ^ n := Finset.sum_le_sum fun t ht => by
+          obtain ⟨hij, hjk, hik⟩ := (mem_filter.mp ht).2
+          exact horbit_triple hij hjk hik
+      _ = B * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+          rw [Finset.sum_const, nsmul_eq_mul, hTcard]; push_cast; ring
+  have hperm_eq : ∀ (σ : (Fin n × Fin n × Fin n) → (Fin n × Fin n × Fin n))
+      (σinv : (Fin n × Fin n × Fin n) → (Fin n × Fin n × Fin n)),
+      (∀ t ∈ T, σ t ∈ T) → (∀ t ∈ T, σinv t ∈ T) →
+      (∀ t ∈ T, σinv (σ t) = t) → (∀ t ∈ T, σ (σinv t) = t) →
+      (∑ t ∈ T, ∑ v : Fin n → Bool, g v (σ t).1 (σ t).2.1 (σ t).2.2) =
+        ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 := by
+    intro σ σinv h1 h2 h3 h4
+    exact Finset.sum_bij (fun t _ => σ t) h1 (fun a ha b hb hab => by
+      have := congrArg σinv hab; rwa [h3 a ha, h3 b hb] at this)
+      (fun b hb => ⟨σinv b, h2 b hb, h4 b hb⟩) (fun _ _ => rfl)
+  have hp1 : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.2 t.2.1) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 :=
+    hperm_eq (fun t => (t.1, t.2.2, t.2.1)) (fun t => (t.1, t.2.2, t.2.1))
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun _ _ => rfl) (fun _ _ => rfl)
+  have hp2 : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.2.1 t.1 t.2.2) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 :=
+    hperm_eq (fun t => (t.2.1, t.1, t.2.2)) (fun t => (t.2.1, t.1, t.2.2))
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun _ _ => rfl) (fun _ _ => rfl)
+  have hp3 : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.2.1 t.2.2 t.1) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 :=
+    hperm_eq (fun t => (t.2.1, t.2.2, t.1)) (fun t => (t.2.2, t.1, t.2.1))
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun _ _ => rfl) (fun _ _ => rfl)
+  have hp4 : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.2.2 t.1 t.2.1) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 :=
+    hperm_eq (fun t => (t.2.2, t.1, t.2.1)) (fun t => (t.2.1, t.2.2, t.1))
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun _ _ => rfl) (fun _ _ => rfl)
+  have hp5 : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.2.2 t.2.1 t.1) =
+      ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 :=
+    hperm_eq (fun t => (t.2.2, t.2.1, t.1)) (fun t => (t.2.2, t.2.1, t.1))
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun t ht => by simp only [T, mem_filter, mem_product, mem_univ, true_and] at ht ⊢; tauto)
+      (fun _ _ => rfl) (fun _ _ => rfl)
+  have h48 : 48 * (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2) ≤
+      B * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+    have h6 : ∑ t ∈ T, ∑ v : Fin n → Bool,
+        (g v t.1 t.2.1 t.2.2 + g v t.1 t.2.2 t.2.1 + g v t.2.1 t.1 t.2.2 +
+         g v t.2.1 t.2.2 t.1 + g v t.2.2 t.1 t.2.1 + g v t.2.2 t.2.1 t.1) =
+        6 * ∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2 := by
+      simp only [Finset.sum_add_distrib, hp1, hp2, hp3, hp4, hp5]; ring
+    rw [h6] at hsumT; linarith
+  -- Expand ∑ t ∈ T, ∑ v, g v t.1 t.2.1 t.2.2 into S2, E, and eTerm
+  have hsum_s2 : (∑ t ∈ T, ∑ v : Fin n → Bool,
+        if H.Adj v (flip v t.1) ∧ H.Adj v (flip v t.2.1) then (1 : ℤ) else 0) =
+      ((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1)) := by
+    rw [Finset.sum_comm, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    have hnat : (∑ t ∈ T, if H.Adj v (flip v t.1) ∧ H.Adj v (flip v t.2.1) then (1 : ℕ) else 0) =
+        (n - 2) * (H.degree v * (H.degree v - 1)) := by
+      let P : Finset (Fin n × Fin n) := (univ ×ˢ univ).filter fun p => p.1 ≠ p.2
+      have hcard_erase2 : ∀ (i j : Fin n), i ≠ j → ((univ.erase i).erase j).card = n - 2 := by
+        intro i j hij
+        rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hij.symm, mem_univ _⟩),
+            Finset.card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
+        omega
+      have hT_eq : T = P.biUnion (fun p => ((univ.erase p.1).erase p.2).image fun k => (p.1, p.2, k)) := by
+        ext ⟨i, j, k⟩
+        simp only [T, P, mem_filter, mem_product, mem_univ, true_and, and_true, mem_biUnion, mem_image,
+          mem_erase, Prod.mk.injEq]
+        constructor
+        · intro ⟨hij, hjk, hik⟩; exact ⟨(i, j), hij, k, ⟨hjk.symm, hik.symm⟩, rfl, rfl, rfl⟩
+        · rintro ⟨⟨i', j'⟩, hij', k', ⟨hk'j', hk'i'⟩, rfl, rfl, rfl⟩; exact ⟨hij', hk'j'.symm, hk'i'.symm⟩
+      rw [hT_eq, Finset.sum_biUnion]
+      · have hstep : ∀ p ∈ P,
+            (∑ x ∈ ((univ.erase p.1).erase p.2).image (fun k => (p.1, p.2, k)),
+              if H.Adj v (flip v x.1) ∧ H.Adj v (flip v x.2.1) then (1 : ℕ) else 0) =
+            (n - 2) * (if H.Adj v (flip v p.1) ∧ H.Adj v (flip v p.2) then 1 else 0) := by
+          intro p hp
+          rw [Finset.sum_image (fun a _ b _ hab => (Prod.mk.inj (Prod.mk.inj hab).2).2)]
+          exact (Finset.sum_const_nat (m := if H.Adj v (flip v p.1) ∧ H.Adj v (flip v p.2) then 1 else 0)
+            (fun _ _ => rfl)).trans (by rw [hcard_erase2 p.1 p.2 (mem_filter.mp hp).2])
+        rw [Finset.sum_congr rfl hstep, ← Finset.mul_sum]
+        congr 1
+        let s : Finset (Fin n) := univ.filter fun i => H.Adj v (flip v i)
+        rw [degree_eq_card_flip H hH v]
+        change _ = s.card * (s.card - 1)
+        rw [← card_distinct_pairs s, ← Finset.card_filter]
+        congr 1; ext ⟨i, j⟩
+        simp only [P, s, mem_filter, mem_product, mem_univ, true_and]; tauto
+      · intro p1 _ p2 _ hne
+        dsimp only [Function.onFun]; rw [Finset.disjoint_left]; intro x hx1 hx2
+        rcases mem_image.mp hx1 with ⟨k1, _, rfl⟩
+        rcases mem_image.mp hx2 with ⟨k2, _, h2⟩
+        exact hne (Prod.ext (Prod.mk.inj h2).1.symm (Prod.mk.inj (Prod.mk.inj h2).2).1.symm)
+    have hcast : ((∑ t ∈ T, if H.Adj v (flip v t.1) ∧ H.Adj v (flip v t.2.1) then (1 : ℕ) else 0 : ℕ) : ℤ) =
+        ((n - 2 : ℕ) : ℤ) * ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1)) := by
+      rw [hnat]; push_cast
+      cases hdv : H.degree v with
+      | zero => simp
+      | succ d => push_cast; ring
+    simpa only [Nat.cast_sum, apply_ite Nat.cast, Nat.cast_one, Nat.cast_zero] using hcast
+  have hsum_e : (∑ t ∈ T, ∑ v : Fin n → Bool, if H.Adj v (flip v t.1) then (1 : ℤ) else 0) =
+      ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ)) := by
+    have hnat : (∑ t ∈ T, ∑ v : Fin n → Bool, if H.Adj v (flip v t.1) then (1 : ℕ) else 0) =
+        (n - 1) * (n - 2) * (2 * H.edgeSet.ncard) := by
+      rw [← sum_degree_eq_twice_ncard H, Finset.sum_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun v _ => ?_
+      have hcard_p : ∀ i : Fin n,
+          (((univ.erase i) ×ˢ (univ.erase i)).filter fun p : Fin n × Fin n => p.1 ≠ p.2).card =
+            (n - 1) * (n - 2) := by
+        intro i
+        rw [card_distinct_pairs, Finset.card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin, Nat.sub_sub]
+      have hT_eq : T = univ.biUnion (fun i : Fin n =>
+          (((univ.erase i) ×ˢ (univ.erase i)).filter fun p : Fin n × Fin n => p.1 ≠ p.2).image
+            fun p => (i, p.1, p.2)) := by
+        ext ⟨i, j, k⟩
+        simp only [T, mem_filter, mem_product, mem_univ, true_and, and_true, mem_biUnion, mem_image,
+          mem_erase, Prod.mk.injEq]
+        constructor
+        · intro ⟨hij, hjk, hik⟩; exact ⟨i, (j, k), ⟨⟨hij.symm, hik.symm⟩, hjk⟩, rfl, rfl, rfl⟩
+        · rintro ⟨i', ⟨j', k'⟩, ⟨⟨hj'i', hk'i'⟩, hj'k'⟩, rfl, rfl, rfl⟩
+          exact ⟨hj'i'.symm, hj'k', hk'i'.symm⟩
+      rw [hT_eq, Finset.sum_biUnion]
+      · have hstep : ∀ i : Fin n,
+            (∑ x ∈ (((univ.erase i) ×ˢ (univ.erase i)).filter fun p : Fin n × Fin n => p.1 ≠ p.2).image
+                (fun p => (i, p.1, p.2)), if H.Adj v (flip v x.1) then (1 : ℕ) else 0) =
+            (n - 1) * (n - 2) * (if H.Adj v (flip v i) then 1 else 0) := by
+          intro i
+          rw [Finset.sum_image (fun a _ b _ hab => Prod.ext (Prod.mk.inj (Prod.mk.inj hab).2).1
+              (Prod.mk.inj (Prod.mk.inj hab).2).2)]
+          exact (Finset.sum_const_nat (m := if H.Adj v (flip v i) then 1 else 0)
+            (fun _ _ => rfl)).trans (by rw [hcard_p i])
+        rw [Finset.sum_congr rfl (fun i _ => hstep i), ← Finset.mul_sum,
+            degree_eq_card_flip H hH v, ← Finset.card_filter]
+      · intro i1 _ i2 _ hne
+        dsimp only [Function.onFun]; rw [Finset.disjoint_left]; intro x hx1 hx2
+        rcases mem_image.mp hx1 with ⟨p1, _, rfl⟩
+        rcases mem_image.mp hx2 with ⟨p2, _, h2⟩
+        exact hne (Prod.mk.inj h2).1.symm
+    have hcast : ((∑ t ∈ T, ∑ v : Fin n → Bool, if H.Adj v (flip v t.1) then (1 : ℕ) else 0 : ℕ) : ℤ) =
+        ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ)) := by
+      rw [hnat]; push_cast; ring
+    simpa only [Nat.cast_sum, apply_ite Nat.cast, Nat.cast_one, Nat.cast_zero] using hcast
+  have hexp_g : (∑ t ∈ T, ∑ v : Fin n → Bool, g v t.1 t.2.1 t.2.2) =
+      aS2 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1))) +
+      aE * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) +
+      aSos * ∑ t ∈ T, ∑ v : Fin n → Bool, eTerm H M0 M1 v t.1 t.2.1 t.2.2 := by
+    dsimp only [g]
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hsum_s2, hsum_e]
+  rw [← hexp_g]
+  exact h48
+
+/- #### Certificate 1: Balogh-Hu-Lidicky-Liu (2012) Q_3 flag algebra (`pi_Q(C_4) <= 0.607274`) -/
+
+private def V0_h1 : List (ℕ → ℤ) := [
+  (fun x => match x with | 0 => (185 : ℤ) | 1 => (150 : ℤ) | 2 => (150 : ℤ) | 3 => (-71 : ℤ) | 4 => (251 : ℤ) | 5 => (101 : ℤ) | 6 => (101 : ℤ) | 7 => (-217 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-757 : ℤ) | 1 => (625 : ℤ) | 2 => (625 : ℤ) | 3 => (817 : ℤ) | 4 => (-330 : ℤ) | 5 => (311 : ℤ) | 6 => (311 : ℤ) | 7 => (-143 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (227 : ℤ) | 2 => (-227 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-344 : ℤ) | 6 => (344 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-1224 : ℤ) | 2 => (1224 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-805 : ℤ) | 6 => (805 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+]
+
+private def V1_h1 : List (ℕ → ℤ) := [
+  (fun x => match x with | 0 => (-19 : ℤ) | 1 => (-6 : ℤ) | 2 => (-6 : ℤ) | 3 => (-23 : ℤ) | 4 => (-483 : ℤ) | 5 => (24 : ℤ) | 6 => (24 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-1296 : ℤ) | 1 => (-220 : ℤ) | 2 => (-220 : ℤ) | 3 => (937 : ℤ) | 4 => (-19 : ℤ) | 5 => (-303 : ℤ) | 6 => (-303 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (72 : ℤ) | 2 => (-72 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-179 : ℤ) | 6 => (179 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-905 : ℤ) | 2 => (905 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-362 : ℤ) | 6 => (362 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+]
+
+private def M0_h1 (a b : ℕ) : ℤ :=
+  match a, b with
+  | 0, 0 => 607274 | 0, 1 => -445375 | 0, 2 => -445375 | 0, 3 => -631604 | 0, 4 => 296245 | 0, 5 => -216742 | 0, 6 => -216742 | 0, 7 => 68106
+  | 1, 0 => -445375 | 1, 1 => 1962830 | 1, 2 => -1136580 | 1, 3 => 499975 | 1, 4 => -168600 | 1, 5 => 1116757 | 1, 6 => -697707 | 1, 7 => -121925
+  | 2, 0 => -445375 | 2, 1 => -1136580 | 2, 2 => 1962830 | 2, 3 => 499975 | 2, 4 => -168600 | 2, 5 => -697707 | 2, 6 => 1116757 | 2, 7 => -121925
+  | 3, 0 => -631604 | 3, 1 => 499975 | 3, 2 => 499975 | 3, 3 => 672530 | 3, 4 => -287431 | 3, 5 => 246916 | 3, 6 => 246916 | 3, 7 => -101424
+  | 4, 0 => 296245 | 4, 1 => -168600 | 4, 2 => -168600 | 4, 3 => -287431 | 4, 4 => 171901 | 4, 5 => -77279 | 4, 6 => -77279 | 4, 7 => -7277
+  | 5, 0 => -216742 | 5, 1 => 1116757 | 5, 2 => -697707 | 5, 3 => 246916 | 5, 4 => -77279 | 5, 5 => 873283 | 5, 6 => -659439 | 5, 7 => -66390
+  | 6, 0 => -216742 | 6, 1 => -697707 | 6, 2 => 1116757 | 6, 3 => 246916 | 6, 4 => -77279 | 6, 5 => -659439 | 6, 6 => 873283 | 6, 7 => -66390
+  | 7, 0 => 68106 | 7, 1 => -121925 | 7, 2 => -121925 | 7, 3 => -101424 | 7, 4 => -7277 | 7, 5 => -66390 | 7, 6 => -66390 | 7, 7 => 67538
+  | _, _ => 0
+
+private def M1_h1 (a b : ℕ) : ℤ :=
+  match a, b with
+  | 0, 0 => 1679977 | 0, 1 => 285234 | 0, 2 => 285234 | 0, 3 => -1213915 | 0, 4 => 33801 | 0, 5 => 392232 | 0, 6 => 392232 | 0, 7 => 0
+  | 1, 0 => 285234 | 1, 1 => 872645 | 1, 2 => -775773 | 1, 3 => -206002 | 1, 4 => 7078 | 1, 5 => 381238 | 1, 6 => -248206 | 1, 7 => 0
+  | 2, 0 => 285234 | 2, 1 => -775773 | 2, 2 => 872645 | 2, 3 => -206002 | 2, 4 => 7078 | 2, 5 => -248206 | 2, 6 => 381238 | 2, 7 => 0
+  | 3, 0 => -1213915 | 3, 1 => -206002 | 3, 2 => -206002 | 3, 3 => 878498 | 3, 4 => -6694 | 3, 5 => -284463 | 3, 6 => -284463 | 3, 7 => 0
+  | 4, 0 => 33801 | 4, 1 => 7078 | 4, 2 => 7078 | 4, 3 => -6694 | 4, 4 => 233650 | 4, 5 => -5835 | 4, 6 => -5835 | 4, 7 => 0
+  | 5, 0 => 392232 | 5, 1 => 381238 | 5, 2 => -248206 | 5, 3 => -284463 | 5, 4 => -5835 | 5, 5 => 255470 | 5, 6 => -70700 | 5, 7 => 0
+  | 6, 0 => 392232 | 6, 1 => -248206 | 6, 2 => 381238 | 6, 3 => -284463 | 6, 4 => -5835 | 6, 5 => -70700 | 6, 6 => 255470 | 6, 7 => 0
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => 0 | 7, 4 => 0 | 7, 5 => 0 | 7, 6 => 0 | 7, 7 => 0
+  | _, _ => 0
+
+private lemma M0_h1_eq : ∀ a b : Fin 8, M0_h1 a.val b.val = (V0_h1.map fun w => w a.val * w b.val).sum := by
+  decide
+
+private lemma M1_h1_eq : ∀ a b : Fin 8, M1_h1 a.val b.val = (V1_h1.map fun w => w a.val * w b.val).sum := by
+  decide
+
+private lemma M0_h1_sym : ∀ a b : Fin 8, M0_h1 a.val b.val = M0_h1 b.val a.val := by decide
+private lemma M1_h1_sym : ∀ a b : Fin 8, M1_h1 a.val b.val = M1_h1 b.val a.val := by decide
+private lemma M0_h1_swap : ∀ a b : Fin 8, M0_h1 (swapIdx a.val) (swapIdx b.val) = M0_h1 a.val b.val := by decide
+private lemma M1_h1_swap : ∀ a b : Fin 8, M1_h1 (swapIdx a.val) (swapIdx b.val) = M1_h1 a.val b.val := by decide
+private lemma M_h1_diag : ∀ a : Fin 8, M0_h1 a.val a.val ≤ 1962830 ∧ M1_h1 a.val a.val ≤ 1962830 := by decide
+
+private def q3EvalH1 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : Bool :=
+  if (i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
+     (i00 && i01 && k00 && k10) || (i10 && i11 && k01 && k11) ||
+     (j00 && j01 && k00 && k01) || (j10 && j11 && k10 && k11) then true
+  else
+    let eCnt : ℤ :=
+      (if i00 then 1 else 0) + (if i01 then 1 else 0) + (if i10 then 1 else 0) + (if i11 then 1 else 0) +
+      (if j00 then 1 else 0) + (if j01 then 1 else 0) + (if j10 then 1 else 0) + (if j11 then 1 else 0) +
+      (if k00 then 1 else 0) + (if k01 then 1 else 0) + (if k10 then 1 else 0) + (if k11 then 1 else 0)
+    let sos : ℤ :=
+      edgeTerm M0_h1 M1_h1 i00 j00 j10 i10 k00 k10 i01 +
+      edgeTerm M0_h1 M1_h1 i01 j01 j11 i11 k00 k10 i00 +
+      edgeTerm M0_h1 M1_h1 i10 j00 j10 i00 k01 k11 i11 +
+      edgeTerm M0_h1 M1_h1 i11 j01 j11 i01 k01 k11 i10 +
+      edgeTerm M0_h1 M1_h1 j00 i00 i10 j10 k00 k01 j01 +
+      edgeTerm M0_h1 M1_h1 j01 i01 i11 j11 k00 k01 j00 +
+      edgeTerm M0_h1 M1_h1 j10 i00 i10 j00 k10 k11 j11 +
+      edgeTerm M0_h1 M1_h1 j11 i01 i11 j01 k10 k11 j10 +
+      edgeTerm M0_h1 M1_h1 k00 i00 i01 k10 j00 j01 k01 +
+      edgeTerm M0_h1 M1_h1 k01 i10 i11 k11 j00 j01 k00 +
+      edgeTerm M0_h1 M1_h1 k10 i00 i01 k00 j10 j11 k11 +
+      edgeTerm M0_h1 M1_h1 k11 i10 i11 k01 j10 j11 k10
+    decide (1000000 * eCnt + sos ≤ 7287288)
+
+private lemma q3_bool_h1 :
+    ∀ i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool,
+      q3EvalH1 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 = true := by
+  decide
+
+lemma c4_of_density_ge_60749 {n : ℕ} (hn : 100000 ≤ n)
+    (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
+    (he : (60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ)) :
     cycleGraph 4 ⊑ H := by
   by_contra hfree
-  have hnat := (q3_degree_bounds H hH hfree).1
-  have hcast3 : ∀ v : Fin n → Bool,
-      ((H.degree v * (H.degree v - 1) * (H.degree v - 2) : ℕ) : ℝ) =
-        (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) * ((H.degree v : ℝ) - 2) := by
-    intro v
-    by_cases h0 : H.degree v = 0
-    · simp [h0]
-    · by_cases h1 : H.degree v = 1
-      · simp [h1]
-      · have h2 : 2 ≤ H.degree v := by omega
-        push_cast [Nat.cast_sub (by omega : 1 ≤ H.degree v), Nat.cast_sub h2]; ring
-  have hR : ((4 * (∑ v : Fin n → Bool, H.degree v * (H.degree v - 1) * (H.degree v - 2)) : ℕ) : ℝ) ≤
-      ((n * (n - 1) * (n - 2) * 2 ^ n : ℕ) : ℝ) := by exact_mod_cast hnat
-  push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n)] at hR
-  have hS3 : (∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v - 1 : ℕ) : ℝ) * ((H.degree v - 2 : ℕ) : ℝ))) =
-      ∑ v : Fin n → Bool, (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) * ((H.degree v : ℝ) - 2) :=
-    Finset.sum_congr rfl fun v _ => by simpa [Nat.cast_mul] using hcast3 v
-  rw [hS3, sum_deg_cube_skew_identity H] at hR
-  have hskew := skew_ge_neg_dbar_var H
-  set dbar : ℝ := 2 * (H.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
-  set V : ℝ := ∑ v : Fin n → Bool, ((H.degree v : ℝ) - dbar) ^ 2
-  set S : ℝ := ∑ v : Fin n → Bool, ((H.degree v : ℝ) - dbar) ^ 3
-  have h2pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
-  have hnR : (100000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hup := q3_flag_upper_bound H hH hfree M0_h1 M1_h1 0 1000000 1 (4 * 7287288)
+    (fun a b ha hb => M0_h1_sym ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h1_sym ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M0_h1_swap ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h1_swap ⟨a, ha⟩ ⟨b, hb⟩)
+    (by
+      intro i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 h1 h2 h3 h4 h5 h6
+      have hq := q3_bool_h1 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11
+      unfold q3EvalH1 at hq
+      have hcond : ((i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
+          (i00 && i01 && k00 && k10) || (i10 && i11 && k01 && k11) ||
+          (j00 && j01 && k00 && k01) || (j10 && j11 && k10 && k11)) = false :=
+        or6_false _ _ _ _ _ _ (and4_false _ _ _ _ h1) (and4_false _ _ _ _ h2)
+          (and4_false _ _ _ _ h3) (and4_false _ _ _ _ h4)
+          (and4_false _ _ _ _ h5) (and4_false _ _ _ _ h6)
+      rw [hcond] at hq
+      simp only [Bool.false_eq_true, ↓reduceIte, decide_eq_true_eq] at hq
+      linarith)
+  have hlo := q3_sos_lower_bound H M0_h1 M1_h1 V0_h1 V1_h1 1962830
+    (fun a b ha hb => M0_h1_eq ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h1_eq ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a ha => M_h1_diag ⟨a, ha⟩)
+  have hcomb : 12000000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) ≤
+      7287288 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+      12 * 1962830 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+    linarith
+  have hcombR : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
+      7287288 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      23553960 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+    have h1 := Int.cast_le (R := ℝ).mpr hcomb
+    have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+      simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 1 ≤ 100000) hn))
+    have hn2 : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+      simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 2 ≤ 100000) hn))
+    push_cast at h1
+    rw [hn1, hn2] at h1
+    linarith
   have h2pow : 2 * (2 : ℝ) ^ (n - 1 : ℕ) = (2 : ℝ) ^ n := by
-    rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ n)]
-  have hdbar : (62999 / 100000 : ℝ) * (n : ℝ) ≤ dbar := by
-    have h2 : (62999 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n ≤ 2 * (H.edgeSet.ncard : ℝ) := by
-      nlinarith only [he, h2pow]
-    dsimp only [dbar]
-    exact (le_div_iff₀ h2pos).mpr h2
-  have hVnonneg : 0 ≤ V := Finset.sum_nonneg fun v _ => sq_nonneg _
-  have h2d3 : 0 ≤ 2 * dbar - 3 := by linarith
-  have hcub : 4 * (dbar * (dbar - 1) * (dbar - 2)) ≤ (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) := by
-    have h1 : 4 * ((2 : ℝ) ^ n * dbar * (dbar - 1) * (dbar - 2)) ≤
-        (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n := by
-      nlinarith only [hR, hskew, hVnonneg, h2d3]
-    nlinarith only [h1, h2pos]
-  set a : ℝ := (62999 / 100000 : ℝ) * (n : ℝ)
-  set t : ℝ := dbar - a
-  have ht : 0 ≤ t := by linarith
-  have hdbar_eq : dbar = a + t := by ring
-  rw [hdbar_eq] at hcub
-  have h0 : (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) < 4 * (a * (a - 1) * (a - 2)) := by
-    dsimp only [a]
-    have hn2 : (100000 : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := by nlinarith
-    nlinarith only [hnR, hn2]
-  have hlin : 0 ≤ 3 * a ^ 2 - 6 * a + 2 := by dsimp only [a]; nlinarith only [hnR]
-  have hquad : 0 ≤ 3 * a - 3 := by dsimp only [a]; linarith
-  have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
-  have ht3 : 0 ≤ t ^ 3 := pow_nonneg ht 3
-  have hre : 4 * ((a + t) * (a + t - 1) * (a + t - 2)) =
-      4 * (a * (a - 1) * (a - 2)) + 4 * t * (3 * a ^ 2 - 6 * a + 2) +
-      4 * t ^ 2 * (3 * a - 3) + 4 * t ^ 3 := by ring
-  nlinarith only [hcub, h0, hlin, hquad, ht, ht2, ht3, hre]
+    rw [← pow_succ', Nat.sub_add_cancel (le_trans (by decide : 1 ≤ 100000) hn)]
+  have he2 : (60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n ≤ 2 * (H.edgeSet.ncard : ℝ) := by
+    rw [← h2pow]; linarith
+  have hnR : (100000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < (n : ℝ) := by linarith
+  have hnm1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hnm2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith
+  have hpos_factor : (0 : ℝ) < (n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n := by positivity
+  have hstep : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n)) ≤
+      7287288 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      23553960 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+    have hmul : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * ((60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n) ≤
+        (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * (2 * (H.edgeSet.ncard : ℝ)) :=
+      mul_le_mul_of_nonneg_left he2 (by positivity)
+    linarith
+  have hdiv : (12000000 : ℝ) * (60749 / 100000 : ℝ) * ((n : ℝ) - 2) ≤ 7287288 * ((n : ℝ) - 2) + 23553960 := by
+    nlinarith only [hstep, hpos_factor]
+  linarith
 
-private lemma c4_of_high_var_eps_ge {n : ℕ} (hn : 10000 ≤ n) (H : SimpleGraph (Fin n → Bool))
-    (hH : H ≤ hypercube n) {ε : ℝ} (hε : 79 / 1000 ≤ ε)
-    (he : (1 / 2 + ε) * n * 2 ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ))
+/- #### Certificate 2: High-variance Q_3 flag algebra (`S_2 - (3/5) E`, settles `ε >= 3/50`) -/
+
+private def V0_h2 : List (ℕ → ℤ) := [
+  (fun x => match x with | 0 => (-19 : ℤ) | 1 => (-50 : ℤ) | 2 => (-50 : ℤ) | 3 => (-3 : ℤ) | 4 => (-57 : ℤ) | 5 => (62 : ℤ) | 6 => (62 : ℤ) | 7 => (-76 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (22 : ℤ) | 1 => (94 : ℤ) | 2 => (94 : ℤ) | 3 => (40 : ℤ) | 4 => (-436 : ℤ) | 5 => (-69 : ℤ) | 6 => (-69 : ℤ) | 7 => (86 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (62 : ℤ) | 1 => (-425 : ℤ) | 2 => (-425 : ℤ) | 3 => (393 : ℤ) | 4 => (-36 : ℤ) | 5 => (-193 : ℤ) | 6 => (-193 : ℤ) | 7 => (239 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-48 : ℤ) | 1 => (252 : ℤ) | 2 => (252 : ℤ) | 3 => (821 : ℤ) | 4 => (97 : ℤ) | 5 => (149 : ℤ) | 6 => (149 : ℤ) | 7 => (-184 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-142 : ℤ) | 2 => (142 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (345 : ℤ) | 6 => (-345 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+]
+
+private def V1_h2 : List (ℕ → ℤ) := [
+  (fun x => match x with | 0 => (-33 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (-11 : ℤ) | 4 => (0 : ℤ) | 5 => (5 : ℤ) | 6 => (5 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (192 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (-380 : ℤ) | 4 => (238 : ℤ) | 5 => (190 : ℤ) | 6 => (190 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-132 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (277 : ℤ) | 4 => (770 : ℤ) | 5 => (-138 : ℤ) | 6 => (-138 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-121 : ℤ) | 2 => (121 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-290 : ℤ) | 6 => (290 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-388 : ℤ) | 2 => (388 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (162 : ℤ) | 6 => (-162 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+]
+
+private def M0_h2 (a b : ℕ) : ℤ :=
+  match a, b with
+  | 0, 0 => 6993 | 0, 1 => -35428 | 0, 2 => -35428 | 0, 3 => -14105 | 0, 4 => -15397 | 0, 5 => -21814 | 0, 6 => -21814 | 0, 7 => 26986
+  | 1, 0 => -35428 | 1, 1 => 275629 | 1, 2 => 235301 | 1, 3 => 43777 | 1, 4 => 1610 | 1, 5 => 60997 | 1, 6 => 158977 | 1, 7 => -136059
+  | 2, 0 => -35428 | 2, 1 => 235301 | 2, 2 => 275629 | 2, 3 => 43777 | 2, 4 => 1610 | 2, 5 => 158977 | 2, 6 => 60997 | 2, 7 => -136059
+  | 3, 0 => -14105 | 3, 1 => 43777 | 3, 2 => 43777 | 3, 3 => 830099 | 3, 4 => 48220 | 3, 5 => 43534 | 3, 6 => 43534 | 3, 7 => -53469
+  | 4, 0 => -15397 | 4, 1 => 1610 | 4, 2 => 1610 | 4, 3 => 48220 | 4, 4 => 204050 | 4, 5 => 47951 | 4, 6 => 47951 | 4, 7 => -59616
+  | 5, 0 => -21814 | 5, 1 => 60997 | 5, 2 => 158977 | 5, 3 => 43534 | 5, 4 => 47951 | 5, 5 => 187080 | 5, 6 => -50970 | 5, 7 => -84189
+  | 6, 0 => -21814 | 6, 1 => 158977 | 6, 2 => 60997 | 6, 3 => 43534 | 6, 4 => 47951 | 6, 5 => -50970 | 6, 6 => 187080 | 6, 7 => -84189
+  | 7, 0 => 26986 | 7, 1 => -136059 | 7, 2 => -136059 | 7, 3 => -53469 | 7, 4 => -59616 | 7, 5 => -84189 | 7, 6 => -84189 | 7, 7 => 104149
+  | _, _ => 0
+
+private def M1_h2 (a b : ℕ) : ℤ :=
+  match a, b with
+  | 0, 0 => 55377 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => -109161 | 0, 4 => -55944 | 0, 5 => 54531 | 0, 6 => 54531 | 0, 7 => 0
+  | 1, 0 => 0 | 1, 1 => 165185 | 1, 2 => -165185 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => -27766 | 1, 6 => 27766 | 1, 7 => 0
+  | 2, 0 => 0 | 2, 1 => -165185 | 2, 2 => 165185 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 27766 | 2, 6 => -27766 | 2, 7 => 0
+  | 3, 0 => -109161 | 3, 1 => 0 | 3, 2 => 0 | 3, 3 => 221250 | 3, 4 => 122850 | 3, 5 => -110481 | 3, 6 => -110481 | 3, 7 => 0
+  | 4, 0 => -55944 | 4, 1 => 0 | 4, 2 => 0 | 4, 3 => 122850 | 4, 4 => 649544 | 4, 5 => -61040 | 4, 6 => -61040 | 4, 7 => 0
+  | 5, 0 => 54531 | 5, 1 => -27766 | 5, 2 => 27766 | 5, 3 => -110481 | 5, 4 => -61040 | 5, 5 => 165513 | 5, 6 => -55175 | 5, 7 => 0
+  | 6, 0 => 54531 | 6, 1 => 27766 | 6, 2 => -27766 | 6, 3 => -110481 | 6, 4 => -61040 | 6, 5 => -55175 | 6, 6 => 165513 | 6, 7 => 0
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => 0 | 7, 4 => 0 | 7, 5 => 0 | 7, 6 => 0 | 7, 7 => 0
+  | _, _ => 0
+
+private lemma M0_h2_eq : ∀ a b : Fin 8, M0_h2 a.val b.val = (V0_h2.map fun w => w a.val * w b.val).sum := by
+  decide
+
+private lemma M1_h2_eq : ∀ a b : Fin 8, M1_h2 a.val b.val = (V1_h2.map fun w => w a.val * w b.val).sum := by
+  decide
+
+private lemma M0_h2_sym : ∀ a b : Fin 8, M0_h2 a.val b.val = M0_h2 b.val a.val := by decide
+private lemma M1_h2_sym : ∀ a b : Fin 8, M1_h2 a.val b.val = M1_h2 b.val a.val := by decide
+private lemma M0_h2_swap : ∀ a b : Fin 8, M0_h2 (swapIdx a.val) (swapIdx b.val) = M0_h2 a.val b.val := by decide
+private lemma M1_h2_swap : ∀ a b : Fin 8, M1_h2 (swapIdx a.val) (swapIdx b.val) = M1_h2 a.val b.val := by decide
+private lemma M_h2_diag : ∀ a : Fin 8, M0_h2 a.val a.val ≤ 830099 ∧ M1_h2 a.val a.val ≤ 830099 := by decide
+
+private def q3EvalH2 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : Bool :=
+  if (i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
+     (i00 && i01 && k00 && k10) || (i10 && i11 && k01 && k11) ||
+     (j00 && j01 && k00 && k01) || (j10 && j11 && k10 && k11) then true
+  else
+    let eCnt : ℤ :=
+      (if i00 then 1 else 0) + (if i01 then 1 else 0) + (if i10 then 1 else 0) + (if i11 then 1 else 0) +
+      (if j00 then 1 else 0) + (if j01 then 1 else 0) + (if j10 then 1 else 0) + (if j11 then 1 else 0) +
+      (if k00 then 1 else 0) + (if k01 then 1 else 0) + (if k10 then 1 else 0) + (if k11 then 1 else 0)
+    let s2 : ℤ :=
+      s2Vert i00 j00 k00 + s2Vert i01 j01 k00 + s2Vert i10 j00 k01 + s2Vert i11 j01 k01 +
+      s2Vert i00 j10 k10 + s2Vert i01 j11 k10 + s2Vert i10 j10 k11 + s2Vert i11 j11 k11
+    let sos : ℤ :=
+      edgeTerm M0_h2 M1_h2 i00 j00 j10 i10 k00 k10 i01 +
+      edgeTerm M0_h2 M1_h2 i01 j01 j11 i11 k00 k10 i00 +
+      edgeTerm M0_h2 M1_h2 i10 j00 j10 i00 k01 k11 i11 +
+      edgeTerm M0_h2 M1_h2 i11 j01 j11 i01 k01 k11 i10 +
+      edgeTerm M0_h2 M1_h2 j00 i00 i10 j10 k00 k01 j01 +
+      edgeTerm M0_h2 M1_h2 j01 i01 i11 j11 k00 k01 j00 +
+      edgeTerm M0_h2 M1_h2 j10 i00 i10 j00 k10 k11 j11 +
+      edgeTerm M0_h2 M1_h2 j11 i01 i11 j01 k10 k11 j10 +
+      edgeTerm M0_h2 M1_h2 k00 i00 i01 k10 j00 j01 k01 +
+      edgeTerm M0_h2 M1_h2 k01 i10 i11 k11 j00 j01 k00 +
+      edgeTerm M0_h2 M1_h2 k10 i00 i01 k00 j10 j11 k11 +
+      edgeTerm M0_h2 M1_h2 k11 i10 i11 k01 j10 j11 k10
+    decide (5000000 * s2 - 12000000 * eCnt + 20 * sos ≤ 1750000)
+
+private lemma q3_bool_h2 :
+    ∀ i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool,
+      q3EvalH2 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 = true := by
+  decide
+
+lemma c4_of_high_var_eps_ge_60 {n : ℕ} (hn : 10000 ≤ n)
+    (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
+    {ε : ℝ} (hε : (3 / 50 : ℝ) ≤ ε)
+    (he : (1 / 2 + ε) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ))
     (hV : (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤
       ∑ v : Fin n → Bool, ((H.degree v : ℝ) - 2 * (H.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n) ^ 2) :
     cycleGraph 4 ⊑ H := by
   by_contra hfree
-  have hnat := (q3_degree_bounds H hH hfree).2
-  have h2pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+  have hup := q3_flag_upper_bound H hH hfree M0_h2 M1_h2 5000000 (-3000000) 5 1750000
+    (fun a b ha hb => M0_h2_sym ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h2_sym ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M0_h2_swap ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h2_swap ⟨a, ha⟩ ⟨b, hb⟩)
+    (by
+      intro i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 h1 h2 h3 h4 h5 h6
+      have hq := q3_bool_h2 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11
+      unfold q3EvalH2 at hq
+      have hcond : ((i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
+          (i00 && i01 && k00 && k10) || (i10 && i11 && k01 && k11) ||
+          (j00 && j01 && k00 && k01) || (j10 && j11 && k10 && k11)) = false :=
+        or6_false _ _ _ _ _ _ (and4_false _ _ _ _ h1) (and4_false _ _ _ _ h2)
+          (and4_false _ _ _ _ h3) (and4_false _ _ _ _ h4)
+          (and4_false _ _ _ _ h5) (and4_false _ _ _ _ h6)
+      rw [hcond] at hq
+      simp only [Bool.false_eq_true, ↓reduceIte, decide_eq_true_eq] at hq
+      linarith)
+  have hlo := q3_sos_lower_bound H M0_h2 M1_h2 V0_h2 V1_h2 830099
+    (fun a b ha hb => M0_h2_eq ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b ha hb => M1_h2_eq ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a ha => M_h2_diag ⟨a, ha⟩)
+  have hcomb : 48 * (5000000 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1))) -
+        3000000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ)))) ≤
+      1750000 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+      240 * 830099 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+    linarith
+  have hcombR : (240000000 : ℝ) * (((n : ℝ) - 2) * ∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v : ℝ) - 1))) -
+      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
+      1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      199223760 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+    have h1 := Int.cast_le (R := ℝ).mpr hcomb
+    have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+      simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 1 ≤ 10000) hn))
+    have hn2 : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+      simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 2 ≤ 10000) hn))
+    push_cast at h1
+    rw [hn1, hn2] at h1
+    linarith
   set dbar : ℝ := 2 * (H.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
   set V : ℝ := ∑ v : Fin n → Bool, ((H.degree v : ℝ) - dbar) ^ 2
-  set S : ℝ := ∑ v : Fin n → Bool, ((H.degree v : ℝ) - dbar) ^ 3
-  have h2e : 2 * (H.edgeSet.ncard : ℝ) = (2 : ℝ) ^ n * dbar := by
-    dsimp only [dbar]; field_simp [h2pos.ne']
-  have hcast2 : ∀ v : Fin n → Bool,
-      ((H.degree v * (H.degree v - 1) : ℕ) : ℝ) = (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) := by
-    intro v
-    rcases Nat.eq_zero_or_pos (H.degree v) with h0 | hpos
-    · simp [h0]
-    · push_cast [Nat.cast_sub hpos]; ring
-  have hcast3 : ∀ v : Fin n → Bool,
-      ((H.degree v * (H.degree v - 1) * (H.degree v - 2) : ℕ) : ℝ) =
-        (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) * ((H.degree v : ℝ) - 2) := by
-    intro v
-    by_cases h0 : H.degree v = 0
-    · simp [h0]
-    · by_cases h1 : H.degree v = 1
-      · simp [h1]
-      · have h2 : 2 ≤ H.degree v := by omega
-        push_cast [Nat.cast_sub (by omega : 1 ≤ H.degree v), Nat.cast_sub h2]; ring
-  have hR : ((4 * (n - 2) * (∑ v : Fin n → Bool, H.degree v * (H.degree v - 1)) +
-      (∑ v : Fin n → Bool, H.degree v * (H.degree v - 1) * (H.degree v - 2)) : ℕ) : ℝ) ≤
-      ((6 * (n - 1) * (n - 2) * H.edgeSet.ncard : ℕ) : ℝ) := by exact_mod_cast hnat
-  push_cast [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_sub (by omega : 2 ≤ n)] at hR
-  have hS2 : (∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v - 1 : ℕ) : ℝ))) =
-      ∑ v : Fin n → Bool, (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) :=
-    Finset.sum_congr rfl fun v _ => by simpa [Nat.cast_mul] using hcast2 v
-  have hS3 : (∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v - 1 : ℕ) : ℝ) * ((H.degree v - 2 : ℕ) : ℝ))) =
-      ∑ v : Fin n → Bool, (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) * ((H.degree v : ℝ) - 2) :=
-    Finset.sum_congr rfl fun v _ => by simpa [Nat.cast_mul] using hcast3 v
-  rw [hS2, hS3, sum_deg_sq_identity H, sum_deg_cube_skew_identity H] at hR
-  have h2e' : 6 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (H.edgeSet.ncard : ℝ) =
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n * dbar := by
-    linear_combination 3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * h2e
-  have hmix : 4 * ((n : ℝ) - 2) * ((2 : ℝ) ^ n * dbar * (dbar - 1) + V) +
-      ((2 : ℝ) ^ n * dbar * (dbar - 1) * (dbar - 2) + (3 * dbar - 3) * V + S) ≤
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n * dbar := by
-    dsimp only [dbar, V, S] at hR ⊢; linarith
-  have hskew := skew_ge_neg_dbar_var H
-  have hnR : (10000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have h2pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+  have hsum_deg : ∑ v : Fin n → Bool, (H.degree v : ℝ) = dbar * (2 : ℝ) ^ n := by
+    have hnat : ∑ v : Fin n → Bool, H.degree v = 2 * H.edgeSet.ncard := sum_degree_eq_twice_ncard H
+    have hR : ∑ v : Fin n → Bool, (H.degree v : ℝ) = 2 * (H.edgeSet.ncard : ℝ) := by exact_mod_cast hnat
+    rw [hR]; dsimp only [dbar]; field_simp
+  have hsum_sq : ∑ v : Fin n → Bool, (H.degree v : ℝ) ^ 2 = dbar ^ 2 * (2 : ℝ) ^ n + V := by
+    have hVexp : V = (∑ v : Fin n → Bool, (H.degree v : ℝ) ^ 2) -
+        2 * dbar * (∑ v : Fin n → Bool, (H.degree v : ℝ)) + dbar ^ 2 * (2 : ℝ) ^ n := by
+      dsimp only [V]
+      have h1 : ∀ v : Fin n → Bool, ((H.degree v : ℝ) - dbar) ^ 2 =
+          (H.degree v : ℝ) ^ 2 - 2 * dbar * (H.degree v : ℝ) + dbar ^ 2 := fun v => by ring
+      simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      simp [Fintype.card_pi, Fintype.card_bool, mul_comm]
+    rw [hsum_deg] at hVexp; linarith
+  have hS2_eq : ∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v : ℝ) - 1)) =
+      dbar ^ 2 * (2 : ℝ) ^ n + V - dbar * (2 : ℝ) ^ n := by
+    have h1 : ∀ v : Fin n → Bool, (H.degree v : ℝ) * ((H.degree v : ℝ) - 1) =
+        (H.degree v : ℝ) ^ 2 - (H.degree v : ℝ) := fun v => by ring
+    simp_rw [h1, Finset.sum_sub_distrib]
+    linarith [hsum_sq, hsum_deg]
+  have h2e : 2 * (H.edgeSet.ncard : ℝ) = dbar * (2 : ℝ) ^ n := by
+    dsimp only [dbar]; field_simp
   have h2pow : 2 * (2 : ℝ) ^ (n - 1 : ℕ) = (2 : ℝ) ^ n := by
-    rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ n)]
-  have hdbar : (579 / 1000 : ℝ) * (n : ℝ) ≤ dbar := by
-    have h1 : (579 / 1000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ) := by
-      have hpos : (0 : ℝ) ≤ (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) := by positivity
-      nlinarith only [hε, he, hpos]
-    have h2 : (579 / 1000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n ≤ 2 * (H.edgeSet.ncard : ℝ) := by
-      nlinarith only [h1, h2pow]
-    dsimp only [dbar]
-    exact (le_div_iff₀ h2pos).mpr h2
-  have hVlo : (79 / 2000 : ℝ) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤ V := by
-    have hpos : (0 : ℝ) ≤ (n : ℝ) ^ 2 * (2 : ℝ) ^ n := by positivity
-    nlinarith only [hε, hV, hpos]
-  have hcomb : 4 * ((n : ℝ) - 2) * ((2 : ℝ) ^ n * dbar * (dbar - 1) + V) +
-      ((2 : ℝ) ^ n * dbar * (dbar - 1) * (dbar - 2) + (2 * dbar - 3) * V) ≤
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n * dbar := by
-    dsimp only [dbar, V, S] at hskew ⊢; linarith
-  have hVcoeff : (0 : ℝ) ≤ 4 * ((n : ℝ) - 2) + (2 * dbar - 3) := by nlinarith
-  have hstep1 : 4 * ((n : ℝ) - 2) * ((2 : ℝ) ^ n * dbar * (dbar - 1)) +
-      (2 : ℝ) ^ n * dbar * (dbar - 1) * (dbar - 2) +
-      (4 * ((n : ℝ) - 2) + (2 * dbar - 3)) * ((79 / 2000 : ℝ) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n) ≤
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n * dbar := by
-    nlinarith only [hcomb, hVlo, hVcoeff]
-  have hstep2 : 4 * ((n : ℝ) - 2) * (dbar * (dbar - 1)) +
-      dbar * (dbar - 1) * (dbar - 2) +
-      (4 * ((n : ℝ) - 2) + (2 * dbar - 3)) * ((79 / 2000 : ℝ) * (n : ℝ) ^ 2) ≤
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar := by
+    rw [← pow_succ', Nat.sub_add_cancel (le_trans (by decide : 1 ≤ 10000) hn)]
+  have hdbar_lb : (1 / 2 + ε) * (n : ℝ) ≤ dbar := by
+    have h1 : (1 / 2 + ε) * (n : ℝ) * (2 : ℝ) ^ n ≤ dbar * (2 : ℝ) ^ n := by
+      rw [← h2e, ← h2pow]; linarith
+    nlinarith only [h1, h2pos]
+  have hV_lb : (3 / 100 : ℝ) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤ V := by
+    have h1 : (3 / 100 : ℝ) ≤ ε / 2 := by linarith
+    have h2 : (3 / 100 : ℝ) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) ≤ (ε / 2) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) :=
+      mul_le_mul_of_nonneg_right h1 (by positivity)
+    linarith
+  have hdbar_lb2 : (56 / 100 : ℝ) * (n : ℝ) ≤ dbar := by
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+    nlinarith only [hdbar_lb, hε, hn0]
+  have hnR : (10000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hnm2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith
+  rw [hS2_eq, h2e] at hcombR
+  have hstep1 : (240000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - dbar)) * (2 : ℝ) ^ n -
+      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) * (2 : ℝ) ^ n ≤
+      (1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1))) * (2 : ℝ) ^ n := by
+    nlinarith only [hcombR, hV_lb, hnm2]
+  have hdiv : (240000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - dbar)) -
+      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) ≤
+      1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1)) := by
     nlinarith only [hstep1, h2pos]
-  set a : ℝ := (579 / 1000 : ℝ) * (n : ℝ)
-  set t : ℝ := dbar - a
-  have ht : 0 ≤ t := by linarith
-  have hdbar_eq : dbar = a + t := by ring
-  rw [hdbar_eq] at hstep2
-  have h0 : (0 : ℝ) <
-      4 * ((n : ℝ) - 2) * (a * (a - 1)) + a * (a - 1) * (a - 2) +
-      (4 * ((n : ℝ) - 2) + (2 * a - 3)) * ((79 / 2000 : ℝ) * (n : ℝ) ^ 2) -
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * a := by
-    dsimp only [a]
-    have hn2 : (10000 : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := by nlinarith
-    nlinarith only [hnR, hn2]
-  have hlin : (0 : ℝ) ≤
-      3 * a ^ 2 + 8 * a * (n : ℝ) - 22 * a - (2921 / 1000 : ℝ) * (n : ℝ) ^ 2 + 5 * (n : ℝ) + 4 := by
-    dsimp only [a]; nlinarith only [hnR]
-  have hquad : (0 : ℝ) ≤ 3 * a + 4 * (n : ℝ) - 11 := by
-    dsimp only [a]; linarith
+  -- Write dbar = (56/100)*n + t with t >= 0; the quadratic in t is strictly increasing!
+  set t : ℝ := dbar - (56 / 100 : ℝ) * (n : ℝ)
+  have ht : 0 ≤ t := by dsimp only [t]; linarith
+  have hdbar_eq : dbar = (56 / 100 : ℝ) * (n : ℝ) + t := by dsimp only [t]; ring
+  rw [hdbar_eq] at hdiv
+  have hquad : (240000000 : ℝ) * (((n : ℝ) - 2) * (((56 / 100 : ℝ) * (n : ℝ) + t) ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - ((56 / 100 : ℝ) * (n : ℝ) + t))) -
+      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((56 / 100 : ℝ) * (n : ℝ) + t)) -
+      (1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1))) =
+      ((74000 : ℝ) * (n : ℝ) ^ 3 - 251381760 * (n : ℝ) ^ 2 + 303243760 * (n : ℝ)) +
+      t * ((124800000 : ℝ) * (n : ℝ) ^ 2 - 345600000 * (n : ℝ) + 192000000) +
+      t ^ 2 * ((240000000 : ℝ) * ((n : ℝ) - 2)) := by ring
+  have hc0 : (0 : ℝ) < (74000 : ℝ) * (n : ℝ) ^ 3 - 251381760 * (n : ℝ) ^ 2 + 303243760 * (n : ℝ) := by
+    nlinarith only [hnR]
+  have hc1 : (0 : ℝ) ≤ (124800000 : ℝ) * (n : ℝ) ^ 2 - 345600000 * (n : ℝ) + 192000000 := by
+    nlinarith only [hnR]
   have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
-  have ht3 : 0 ≤ t ^ 3 := pow_nonneg ht 3
-  have hre :
-      4 * ((n : ℝ) - 2) * ((a + t) * (a + t - 1)) +
-      (a + t) * (a + t - 1) * (a + t - 2) +
-      (4 * ((n : ℝ) - 2) + (2 * (a + t) - 3)) * ((79 / 2000 : ℝ) * (n : ℝ) ^ 2) -
-      3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (a + t) =
-      (4 * ((n : ℝ) - 2) * (a * (a - 1)) + a * (a - 1) * (a - 2) +
-        (4 * ((n : ℝ) - 2) + (2 * a - 3)) * ((79 / 2000 : ℝ) * (n : ℝ) ^ 2) -
-        3 * ((n : ℝ) - 1) * ((n : ℝ) - 2) * a) +
-      t * (3 * a ^ 2 + 8 * a * (n : ℝ) - 22 * a - (2921 / 1000 : ℝ) * (n : ℝ) ^ 2 + 5 * (n : ℝ) + 4) +
-      t ^ 2 * (3 * a + 4 * (n : ℝ) - 11) + t ^ 3 := by ring
-  nlinarith only [hstep2, h0, hlin, hquad, ht, ht2, ht3, hre]
+  nlinarith only [hdiv, hquad, hc0, hc1, ht, ht2, hnm2]
 
 /- ### Reduction hypotheses H1 and H2 -/
 
-/-- Low degree-variance regime (`0 < ε < 13 / 100`, `V < (ε / 2) * n^2 * 2^n`) for a single
+/-- Low degree-variance regime (`0 < ε < 43 / 400`, `V < (ε / 2) * n^2 * 2^n`) for a single
 maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds. -/
 def H1 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ε < 13 / 100 → ∀ᶠ n : ℕ in atTop,
+  ∀ ε : ℝ, 0 < ε → ε < 43 / 400 → ∀ᶠ n : ℕ in atTop,
     ∀ G : SimpleGraph (Fin n → Bool), G ≤ hypercube n →
       (∀ J : SimpleGraph (Fin n → Bool), G ≤ J → J ≤ hypercube n → ¬ cycleGraph 4 ⊑ J → J = G) →
       let dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
@@ -1155,10 +2022,10 @@ def H1 : Prop :=
       V < (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n →
       cycleGraph 4 ⊑ G
 
-/-- High degree-variance regime (`0 < ε < 79 / 1000`, `(ε / 2) * n^2 * 2^n ≤ V`) for a single
+/-- High degree-variance regime (`0 < ε < 3 / 50`, `(ε / 2) * n^2 * 2^n ≤ V`) for a single
 maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds. -/
 def H2 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ε < 79 / 1000 → ∀ᶠ n : ℕ in atTop,
+  ∀ ε : ℝ, 0 < ε → ε < 3 / 50 → ∀ᶠ n : ℕ in atTop,
     ∀ G : SimpleGraph (Fin n → Bool), G ≤ hypercube n →
       (∀ J : SimpleGraph (Fin n → Bool), G ≤ J → J ≤ hypercube n → ¬ cycleGraph 4 ⊑ J → J = G) →
       let dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
@@ -1174,33 +2041,33 @@ def H2 : Prop :=
 
 theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
   intro h1 h2 δ hδ
-  by_cases hbig : (13 / 100 : ℝ) ≤ δ
+  by_cases hbig : (43 / 400 : ℝ) ≤ δ
   · refine ⟨100000, fun L R hL hR hLfree hRfree _ _ => ?_⟩
     refine ⟨0, Fin.elim0, Fin.elim0, fun ⟨_, i⟩ => i.elim0, fun j => j.elim0, ?_⟩
-    have hLlt : (L.edgeSet.ncard : ℝ) < (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
+    have hLlt : (L.edgeSet.ncard : ℝ) < (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
       by_contra hge
-      exact hLfree (c4_of_density_ge_62999 le_rfl L hL (le_of_not_gt hge))
-    have hRlt : (R.edgeSet.ncard : ℝ) < (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
+      exact hLfree (c4_of_density_ge_60749 le_rfl L hL (le_of_not_gt hge))
+    have hRlt : (R.edgeSet.ncard : ℝ) < (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
       by_contra hge
-      exact hRfree (c4_of_density_ge_62999 le_rfl R hR (le_of_not_gt hge))
+      exact hRfree (c4_of_density_ge_60749 le_rfl R hR (le_of_not_gt hge))
     have h2pow : 2 * (2 : ℝ) ^ (100000 - 1 : ℕ) = (2 : ℝ) ^ (100000 : ℕ) := by
       rw [← pow_succ']
     have h2pos : (0 : ℝ) < (2 : ℝ) ^ (100000 : ℕ) := by positivity
     have hsum : (L.edgeSet.ncard : ℝ) + (R.edgeSet.ncard : ℝ) <
-        (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
+        (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
       have hadd := add_lt_add hLlt hRlt
-      have hrhs : (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) +
-          (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) =
-          (62999 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
+      have hrhs : (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) +
+          (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) =
+          (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
         rw [← two_mul, ← mul_assoc, mul_comm 2, mul_assoc, mul_assoc, h2pow, ← mul_assoc]
       exact lt_of_lt_of_eq hadd hrhs
-    have hcoef : (62999 / 100000 : ℝ) * (100000 : ℝ) + 1 ≤ (1 / 2 + δ) * ((100000 : ℝ) + 1) := by
+    have hcoef : (60749 / 100000 : ℝ) * (100000 : ℝ) + 1 ≤ (1 / 2 + δ) * ((100000 : ℝ) + 1) := by
       linarith
     have h1 : (L.edgeSet.ncard : ℝ) + (R.edgeSet.ncard : ℝ) + (2 : ℝ) ^ (100000 : ℕ) ≤
-        ((62999 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) := by
+        ((60749 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) := by
       rw [add_mul, one_mul]
       gcongr
-    have h2 : ((62999 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) ≤
+    have h2 : ((60749 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) ≤
         (1 / 2 + δ) * ((100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) :=
       mul_le_mul_of_nonneg_right hcoef h2pos.le
     push_cast
@@ -1208,7 +2075,7 @@ theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
   · push Not at hbig
     set ε : ℝ := (99 / 100 : ℝ) * δ
     have hεpos : 0 < ε := by dsimp only [ε]; linarith
-    have hεlt : ε < 13 / 100 := by dsimp only [ε]; linarith
+    have hεlt : ε < 43 / 400 := by dsimp only [ε]; linarith
     have hgap : 0 < δ - ε := by dsimp only [ε]; linarith
     obtain ⟨M0, hM0⟩ := exists_nat_gt (1 / (2 * (δ - ε)))
     have hM0_ev : ∀ᶠ m : ℕ in atTop, 1 / 2 ≤ (δ - ε) * (m : ℝ) := by
@@ -1221,7 +2088,7 @@ theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
         ∀ G : SimpleGraph (Fin m → Bool), G ≤ hypercube m → ¬ cycleGraph 4 ⊑ G →
           (∀ J : SimpleGraph (Fin m → Bool), G ≤ J → J ≤ hypercube m → ¬ cycleGraph 4 ⊑ J → J = G) →
           (G.edgeSet.ncard : ℝ) < (1 / 2 + ε) * (m : ℝ) * (2 : ℝ) ^ (m - 1 : ℕ) := by
-      by_cases hε79 : (79 / 1000 : ℝ) ≤ ε
+      by_cases hε79 : (3 / 50 : ℝ) ≤ ε
       · filter_upwards [(eventually_ge_atTop 10000).and (h1 ε hεpos hεlt)] with m ⟨hm, hm1⟩
         intro G hG hGfree hGmax
         by_contra hge
@@ -1231,7 +2098,7 @@ theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
         set V : ℝ := ∑ v : Fin m → Bool, ((G.degree v : ℝ) - dbar) ^ 2
         by_cases hlow : V < (ε / 2) * (m : ℝ) ^ 2 * (2 : ℝ) ^ m
         · exact hGfree (hm1 G hG hGmax hle hb1 hb2 hlow)
-        · exact hGfree (c4_of_high_var_eps_ge hm G hG hε79 hle (le_of_not_gt hlow))
+        · exact hGfree (c4_of_high_var_eps_ge_60 hm G hG hε79 hle (le_of_not_gt hlow))
       · push Not at hε79
         filter_upwards [(h1 ε hεpos hεlt).and (h2 ε hεpos hε79)] with m ⟨hm1, hm2⟩
         intro G hG hGfree hGmax
