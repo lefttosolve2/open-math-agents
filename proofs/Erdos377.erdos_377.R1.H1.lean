@@ -1,51 +1,46 @@
 import OMAReductions.R_Erdos377_erdos_377_R1
-import Mathlib
 
--- READY step Erdos377.erdos_377.R1.H1 | PR 76620 | by LD (claude-code, claude-opus-5-5)
-
-open Filter
-open scoped Topology
+-- Step Erdos377.erdos_377.R1.H1: hypothesis H1 of reduction Erdos377.erdos_377.R1
+-- Credit: @xor2k
 
 theorem OMA.solution : OMA.R_Erdos377_erdos_377_R1.H1 := by
   rintro ⟨K, hK⟩
-  refine ⟨(K : ℝ) + 1, by positivity, fun n => ?_⟩
-  have h := hK n
-  dsimp only at h
-  have hsum : Erdos377.sumInvPrimesNotDvdCentralBinom n =
-      ∑ p ∈ (Finset.Icc 2 n).filter (fun p => p.Prime ∧ ¬ p ∣ n.centralBinom), (1 : ℝ) / p := by
+  refine ⟨max (K : ℝ) 1, by positivity, fun n => ?_⟩
+  set S := (Finset.Icc 2 n).filter (fun p => p.Prime ∧ ¬ p ∣ n.centralBinom)
+  set P := ∏ p ∈ S, p
+  have hP_pos : 0 < P := Finset.prod_pos fun p hp => (Finset.mem_filter.mp hp).2.1.pos
+  have hP_posR : (0 : ℝ) < (P : ℝ) := by exact_mod_cast hP_pos
+  have hsum_eq : Erdos377.sumInvPrimesNotDvdCentralBinom n = ∑ p ∈ S, (1 : ℝ) / (p : ℝ) := by
     unfold Erdos377.sumInvPrimesNotDvdCentralBinom
-    have e : ∀ p ∈ (Finset.Icc 1 n).filter Nat.Prime,
-        (if p ∣ n.centralBinom then (0 : ℝ) else 1 / (p : ℝ)) =
-          if ¬ p ∣ n.centralBinom then 1 / (p : ℝ) else 0 := by
-      intro p _
-      split_ifs <;> simp_all
-    rw [Finset.sum_congr rfl e, ← Finset.sum_filter, Finset.filter_filter]
-    apply Finset.sum_congr _ (fun _ _ => rfl)
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_Icc]
-    constructor
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-      exact ⟨⟨h3.two_le, h2⟩, h3, h4⟩
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩
-      exact ⟨⟨by omega, h2⟩, h3, h4⟩
-  rw [hsum]
-  set S := (Finset.Icc 2 n).filter (fun p => p.Prime ∧ ¬ p ∣ n.centralBinom) with hS
-  have hpr : ∀ p ∈ S, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2.1
-  have hPpos : 0 < ∏ p ∈ S, p := Finset.prod_pos (fun p hp => (hpr p hp).pos)
-  have hPR : (0 : ℝ) < ((∏ p ∈ S, p : ℕ) : ℝ) := by exact_mod_cast hPpos
-  have hcast : ((∑ p ∈ S, (∏ q ∈ S, q) / p : ℕ) : ℝ) =
-      ((∏ q ∈ S, q : ℕ) : ℝ) * ∑ p ∈ S, (1 : ℝ) / p := by
-    rw [Nat.cast_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro p hp
-    have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (hpr p hp).ne_zero
-    rw [Nat.cast_div (Finset.dvd_prod_of_mem _ hp) hp0]
-    ring
-  have hle : ((∑ p ∈ S, (∏ q ∈ S, q) / p : ℕ) : ℝ) ≤ (K : ℝ) * ((∏ q ∈ S, q : ℕ) : ℝ) := by
-    exact_mod_cast h
-  rw [hcast] at hle
-  have hK' : ∑ p ∈ S, (1 : ℝ) / p ≤ K := by
-    by_contra hc
-    push_neg at hc
-    nlinarith
-  linarith
+    rw [← Finset.sum_filter_not_add_sum_filter ((Finset.Icc 1 n).filter Nat.Prime)
+      (fun p => p ∣ n.centralBinom)]
+    have hzero : ∑ p ∈ ((Finset.Icc 1 n).filter Nat.Prime).filter (fun p => p ∣ n.centralBinom),
+        (if p ∣ n.centralBinom then (0 : ℝ) else (1 : ℝ) / (p : ℝ)) = 0 :=
+      Finset.sum_eq_zero fun p hp => if_pos (Finset.mem_filter.mp hp).2
+    rw [hzero, add_zero]
+    have hset : ((Finset.Icc 1 n).filter Nat.Prime).filter (fun p => ¬ p ∣ n.centralBinom) = S := by
+      ext p
+      simp only [S, Finset.mem_filter, Finset.mem_Icc]
+      constructor
+      · rintro ⟨⟨⟨_, hpn⟩, hp⟩, hndvd⟩
+        exact ⟨⟨hp.two_le, hpn⟩, hp, hndvd⟩
+      · rintro ⟨⟨hp2, hpn⟩, hp, hndvd⟩
+        exact ⟨⟨⟨by omega, hpn⟩, hp⟩, hndvd⟩
+    rw [hset]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    rw [if_neg (Finset.mem_filter.mp hp).2.2]
+  have hmul_sum : (P : ℝ) * ∑ p ∈ S, (1 : ℝ) / (p : ℝ) = ((∑ p ∈ S, (P / p) : ℕ) : ℝ) := by
+    rw [Finset.mul_sum, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp).2.1.pos
+    have hdvd : p ∣ P := Finset.dvd_prod_of_mem _ hp
+    rw [mul_one_div, div_eq_iff hp_pos.ne']
+    exact_mod_cast (Nat.div_mul_cancel hdvd).symm
+  have hKn : ((∑ p ∈ S, (P / p) : ℕ) : ℝ) ≤ (K : ℝ) * (P : ℝ) := by exact_mod_cast hK n
+  rw [hsum_eq]
+  have hleK : ∑ p ∈ S, (1 : ℝ) / (p : ℝ) ≤ (K : ℝ) := by
+    have hmul_le : (P : ℝ) * ∑ p ∈ S, (1 : ℝ) / (p : ℝ) ≤ (P : ℝ) * (K : ℝ) := by
+      rw [hmul_sum]
+      linarith
+    exact le_of_mul_le_mul_left hmul_le hP_posR
+  exact hleK.trans (le_max_left _ _)
