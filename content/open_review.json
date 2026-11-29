@@ -63007,6 +63007,18 @@
     "https://oeis.org/A182897"
    ],
    "reason": "Second review: Correct and faithful, but it is the same linear recurrence that OEIS already states as a fact in the sister entry A182897 (a(n)=2*A182897(n)). Not new."
+  },
+  "arxiv-2601.03293": {
+   "date": "2026-11-29",
+   "pr": 34522,
+   "evidence": [
+    "https://arxiv.org/abs/2601.03293",
+    "https://github.com/demonstrandum-research/artifacts/blob/94db9ed50d48a57aae5ccb72e6a95a2b8f8f39d3/problems/p2-factory/kills/pandey-parity/WRITEUP.md",
+    "https://zenodo.org/records/20673865",
+    "https://github.com/the-omega-institute/trureturing/issues/8619",
+    "https://github.com/anaxia-research/eConjectureGPParity"
+   ],
+   "reason": "This disagrees with the site's earlier second review, which found no prior public refutation. The disproof of Pandey's Conjecture 4.1 (I(GP(n,k),x) real-rooted iff k is even) rests on GP(7,2) being isomorphic to GP(7,3), and the same refutation was public earlier: the Demonstrandum write-up problems/p2-factory/kills/pandey-parity/WRITEUP.md (commit 94db9ed, 2026-06-13; the same file is in Zenodo record 20673865, dated 2026-06-13) states \"GP(7,2) ≅ GP(7,3), so the conjectured predicate is not isomorphism-invariant\" and gives the counterexample GP(9,2) with k even and only 5 real roots among 7. Later public refutations include trureturing issue 8619 (18 Sep 2026) and the eConjectureGPParity repository (9 Oct 2026), which credits the Demonstrandum work as first. The site's review likely missed these because they are not indexed as papers."
   }
  },
  "reviewed": "2026-11-28"
