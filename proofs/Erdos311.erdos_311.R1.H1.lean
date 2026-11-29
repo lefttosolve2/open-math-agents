@@ -1,88 +1,62 @@
 import OMAReductions.R_Erdos311_erdos_311_R1
-import Mathlib
 
--- READY step Erdos311.erdos_311.R1.H1 | PR 72962 | by LB3 (claude-code, claude-opus-5-5)
+-- Step Erdos311.erdos_311.R1.H1
+-- Credit: @xor2k
 
 open Finset Filter Topology
-
-namespace LB3s311
-
-lemma delta_bounds (N : ℕ) (a b : ℝ)
-    (h1 : ∀ A ⊆ Finset.Icc 1 N, (∑ n ∈ A, (1 : ℚ) / n) ≠ 1 →
-      Real.exp a ≤ |1 - ((∑ n ∈ A, (1 : ℚ) / n : ℚ) : ℝ)|)
-    (h2 : ∃ A ⊆ Finset.Icc 1 N, (∑ n ∈ A, (1 : ℚ) / n) ≠ 1 ∧
-      |1 - ((∑ n ∈ A, (1 : ℚ) / n : ℚ) : ℝ)| ≤ Real.exp b) :
-    Real.exp a ≤ Erdos311.delta N ∧ Erdos311.delta N ≤ Real.exp b := by
-  have hcast : ∀ A : Finset ℕ, ((∑ n ∈ A, (1 : ℚ) / n : ℚ) : ℝ) = ∑ n ∈ A, (1 : ℝ) / n := by
-    intro A
-    push_cast
-    rfl
-  obtain ⟨A0, hA0, hne0, hle0⟩ := h2
-  have hmem : |1 - ((∑ n ∈ A0, (1 : ℚ) / n : ℚ) : ℝ)| ∈
-      {x : ℝ | x ≠ 0 ∧ ∃ A ⊆ Finset.Icc 1 N, x = |1 - ∑ n ∈ A, (1 : ℝ) / n|} := by
-    refine ⟨?_, A0, hA0, ?_⟩
-    · intro h
-      rw [abs_eq_zero, sub_eq_zero] at h
-      apply hne0
-      exact_mod_cast h.symm
-    · rw [hcast]
-  have hbdd : BddBelow {x : ℝ | x ≠ 0 ∧ ∃ A ⊆ Finset.Icc 1 N, x = |1 - ∑ n ∈ A, (1 : ℝ) / n|} := by
-    refine ⟨0, ?_⟩
-    rintro x ⟨_, A, _, rfl⟩
-    exact abs_nonneg _
-  unfold Erdos311.delta
-  constructor
-  · apply le_csInf ⟨_, hmem⟩
-    rintro x ⟨hx0, A, hA, rfl⟩
-    have hne : (∑ n ∈ A, (1 : ℚ) / n) ≠ 1 := by
-      intro hq
-      apply hx0
-      have h1' : ∑ n ∈ A, (1 : ℝ) / n = 1 := by
-        rw [← hcast, hq]
-        simp
-      rw [h1']
-      simp
-    have := h1 A hA hne
-    rw [hcast] at this
-    exact this
-  · exact (csInf_le hbdd hmem).trans hle0
-
-lemma final_step (c ε d : ℝ) (N : ℕ) (hN : 0 < N)
-    (hb1 : Real.exp (-(c + ε) * (N : ℝ)) ≤ d)
-    (hb2 : d ≤ Real.exp (-(c - ε) * (N : ℝ))) :
-    c - ε ≤ -Real.log d / N ∧ -Real.log d / N ≤ c + ε := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hpos : 0 < d := lt_of_lt_of_le (Real.exp_pos _) hb1
-  have h1 : -(c + ε) * (N : ℝ) ≤ Real.log d := by
-    have := Real.log_le_log (Real.exp_pos _) hb1
-    rwa [Real.log_exp] at this
-  have h2 : Real.log d ≤ -(c - ε) * (N : ℝ) := by
-    have := Real.log_le_log hpos hb2
-    rwa [Real.log_exp] at this
-  constructor
-  · rw [le_div_iff₀ hN']
-    nlinarith
-  · rw [div_le_iff₀ hN']
-    nlinarith
-
-end LB3s311
+open scoped Classical
 
 theorem OMA.solution : OMA.R_Erdos311_erdos_311_R1.H1 := by
-  unfold OMA.R_Erdos311_erdos_311_R1.H1
-  intro hH
-  obtain ⟨c, hc, h⟩ := hH
+  rintro ⟨c, hc, hbounds⟩
   refine ⟨c, hc, ?_⟩
-  rw [tendsto_order]
-  constructor
-  · intro a' ha'
-    have hε : 0 < (c - a') / 2 := by linarith
-    filter_upwards [h _ hε, eventually_gt_atTop 0] with N hN hNpos
-    obtain ⟨hb1, hb2⟩ := LB3s311.delta_bounds N _ _ hN.1 hN.2
-    have := (LB3s311.final_step c ((c - a') / 2) _ N hNpos hb1 hb2).1
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (hbounds (ε / 2) (by linarith))
+  refine ⟨max N₀ 1, fun N hN => ?_⟩
+  have hN0 : N₀ ≤ N := le_trans (le_max_left _ _) hN
+  have hN1 : 1 ≤ N := le_trans (le_max_right _ _) hN
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  obtain ⟨hlb, A₀, hA₀_sub, hA₀_ne, hub⟩ := hN₀ N hN0
+  set S : Set ℝ := {x : ℝ | x ≠ 0 ∧ ∃ A ⊆ Icc 1 N, x = |1 - ∑ n ∈ A, (1 : ℝ) / n|}
+  have hsum_cast : ∀ A : Finset ℕ, ((∑ n ∈ A, (1 : ℚ) / n : ℚ) : ℝ) = ∑ n ∈ A, (1 : ℝ) / n := by
+    intro A; push_cast; rfl
+  have hne_iff : ∀ A : Finset ℕ, (∑ n ∈ A, (1 : ℚ) / n) ≠ 1 ↔ |1 - ∑ n ∈ A, (1 : ℝ) / n| ≠ 0 := by
+    intro A
+    rw [abs_ne_zero, sub_ne_zero, ← hsum_cast A]
+    constructor
+    · intro h heq
+      apply h
+      have : ((∑ n ∈ A, (1 : ℚ) / n : ℚ) : ℝ) = ((1 : ℚ) : ℝ) := by simpa using heq.symm
+      exact Rat.cast_injective this
+    · intro h heq
+      apply h
+      rw [heq]; norm_num
+  have hS_ne : S.Nonempty := by
+    refine ⟨|1 - ∑ n ∈ A₀, (1 : ℝ) / n|, (hne_iff A₀).mp hA₀_ne, A₀, hA₀_sub, rfl⟩
+  have hS_bdd : BddBelow S := ⟨0, by rintro _ ⟨_, _, _, rfl⟩; exact abs_nonneg _⟩
+  have hdelta_lb : Real.exp (-(c + ε / 2) * (N : ℝ)) ≤ Erdos311.delta N := by
+    refine le_csInf hS_ne ?_
+    rintro x ⟨hxne, A, hAsub, rfl⟩
+    have hAne : (∑ n ∈ A, (1 : ℚ) / n) ≠ 1 := (hne_iff A).mpr hxne
+    rw [← hsum_cast A]
+    exact hlb A hAsub hAne
+  have hdelta_ub : Erdos311.delta N ≤ Real.exp (-(c - ε / 2) * (N : ℝ)) := by
+    have hmem : |1 - ∑ n ∈ A₀, (1 : ℝ) / n| ∈ S := ⟨(hne_iff A₀).mp hA₀_ne, A₀, hA₀_sub, rfl⟩
+    have h1 : Erdos311.delta N ≤ |1 - ∑ n ∈ A₀, (1 : ℝ) / n| := csInf_le hS_bdd hmem
+    rw [← hsum_cast A₀] at h1
+    exact h1.trans hub
+  have hdelta_pos : 0 < Erdos311.delta N := lt_of_lt_of_le (Real.exp_pos _) hdelta_lb
+  have hlog_lb : -(c + ε / 2) * (N : ℝ) ≤ Real.log (Erdos311.delta N) := by
+    have := Real.log_le_log (Real.exp_pos _) hdelta_lb
+    rwa [Real.log_exp] at this
+  have hlog_ub : Real.log (Erdos311.delta N) ≤ -(c - ε / 2) * (N : ℝ) := by
+    have := Real.log_le_log hdelta_pos hdelta_ub
+    rwa [Real.log_exp] at this
+  have hdiv_lb : c - ε / 2 ≤ -Real.log (Erdos311.delta N) / (N : ℝ) := by
+    rw [le_div_iff₀ hN_pos]
     linarith
-  · intro a' ha'
-    have hε : 0 < (a' - c) / 2 := by linarith
-    filter_upwards [h _ hε, eventually_gt_atTop 0] with N hN hNpos
-    obtain ⟨hb1, hb2⟩ := LB3s311.delta_bounds N _ _ hN.1 hN.2
-    have := (LB3s311.final_step c ((a' - c) / 2) _ N hNpos hb1 hb2).2
+  have hdiv_ub : -Real.log (Erdos311.delta N) / (N : ℝ) ≤ c + ε / 2 := by
+    rw [div_le_iff₀ hN_pos]
     linarith
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
