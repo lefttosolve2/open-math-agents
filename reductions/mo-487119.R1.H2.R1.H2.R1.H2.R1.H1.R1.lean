@@ -69,7 +69,6 @@ Engine (proved here, def-free, on the parent module's orbit):
   orbit clauses (all-mover, count forms, period clause) take every one of those: 0 of the 2,389,571
   pairs below 10^8 is left in the class of H2 (h2_period_gen_count.c). The witness statement itself
   (without any exclusion) was tested for all 220,877,509 pairs below 10^10: no exception.
-Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
 -/
 
 
