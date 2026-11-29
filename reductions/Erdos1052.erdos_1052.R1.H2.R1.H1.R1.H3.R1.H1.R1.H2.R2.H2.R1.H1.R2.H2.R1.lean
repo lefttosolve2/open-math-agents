@@ -3094,6 +3094,740 @@ theorem unique {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (ha : 24≤padicVal
 end OMA.NineCyclotomicFamily
 
 
+section
+/- Summing activated source and target credits over a finite support. -/
+namespace OMA.NineSignedEdges
+
+theorem directed (R : Finset ℕ) (e : ℕ → ℕ) (D : Finset (ℕ × ℕ × ℕ))
+    (weight : (ℕ × ℕ × ℕ) → ℕ)
+    (child : ∀ d ∈ D, d.1 ∈ R → e d.1 = d.2.1 → d.2.2 ∈ R) :
+    (∑ p ∈ R, ∑ d ∈ D, if p=d.1 ∧ e p=d.2.1 then weight d else 0) ≤
+    (∑ p ∈ R, ∑ d ∈ D, if p=d.2.2 then weight d else 0) := by
+  calc
+    _ = ∑ d ∈ D, ∑ p ∈ R, if p=d.1 ∧ e p=d.2.1 then weight d else 0 := Finset.sum_comm
+    _ ≤ ∑ d ∈ D, ∑ p ∈ R, if p=d.2.2 then weight d else 0 := by
+      apply Finset.sum_le_sum
+      intro d hd
+      by_cases act : d.1 ∈ R ∧ e d.1=d.2.1
+      · calc
+          _ ≤ ∑ p ∈ R, if p=d.1 then weight d else 0 := by
+            apply Finset.sum_le_sum
+            intro p _
+            split_ifs <;> omega
+          _ = weight d := by simp [act.1]
+          _ = _ := by simp [child d hd act.1 act.2]
+      · calc
+          _ = 0 := Finset.sum_eq_zero (fun p hp => if_neg (by
+            rintro ⟨rfl,h⟩
+            exact act ⟨hp,h⟩))
+          _ ≤ _ := Nat.zero_le _
+    _ = _ := Finset.sum_comm
+
+theorem forced (R F : Finset ℕ) (credit : ℕ → ℕ) (sub : F ⊆ R) :
+    (∑ p ∈ R, ∑ f ∈ F, if p=f then credit f else 0) = ∑ f ∈ F, credit f := by
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl (fun f hf => by simp [sub hf])
+
+theorem forced_if (R F : Finset ℕ) (credit : ℕ → ℕ) (sub : F ⊆ R) :
+    (∑ p ∈ R, if p∈F then credit p else 0) = ∑ f ∈ F, credit f := by
+  rw [←Finset.sum_filter]
+  have eq : R.filter (fun p => p∈F) = F := by
+    ext p
+    simp only [Finset.mem_filter]
+    exact ⟨And.right, fun hp => ⟨sub hp,hp⟩⟩
+  rw [eq]
+
+end OMA.NineSignedEdges
+end
+
+section
+/- Finite support and flow inequalities for the dyadic prices. -/
+
+namespace OMA.Nine100Support
+open Finset
+
+theorem lookup_zero {K : Type} [BEq K] [LawfulBEq K] [DecidableEq K] {t : List (K × ℕ)} {k : K}
+    (h : k ∉ (t.map Prod.fst).toFinset) : (t.lookup k).getD 0 = 0 := by
+  induction t with
+  | nil => rfl
+  | cons pair l ih =>
+    obtain ⟨a,b⟩ := pair
+    simp at h
+    have hz := ih (by simpa using h.2)
+    have hb : (k == a) = false := by simpa using h.1
+    simpa [List.lookup,hb] using hz
+
+theorem flow (R : Finset ℕ) (e : ℕ→ℕ) (D : Finset (ℕ × ℕ × ℕ)) (weight : (ℕ × ℕ × ℕ)→ℕ)
+    (inc : ℕ→ℕ) (out : ℕ→ℕ→ℕ) (credit : ℕ→ℕ)
+    (child : ∀d∈D, d.1∈R → e d.1=d.2.1 → d.2.2∈R)
+    (outs : ∀p j, out p j ≤ ∑d∈D, if p=d.1 ∧ j=d.2.1 then weight d else 0)
+    (ins : ∀p, (∑d∈D, if p=d.2.2 then weight d else 0)+credit p≤ inc p) :
+    (∑p∈R,out p (e p)) + (∑p∈R,credit p) ≤ ∑p∈R,inc p := by
+  calc
+    _ ≤ (∑p∈R, ∑d∈D, if p=d.1 ∧ e p=d.2.1 then weight d else 0) + ∑p∈R,credit p :=
+      Nat.add_le_add_right (sum_le_sum fun p _ => outs p (e p)) _
+    _ ≤ (∑p∈R, ∑d∈D, if p=d.2.2 then weight d else 0) + ∑p∈R,credit p :=
+      Nat.add_le_add_right (OMA.NineSignedEdges.directed R e D weight child) _
+    _ ≤ _ := by rw [←sum_add_distrib]; exact sum_le_sum fun p _ => ins p
+
+theorem slack_sum (R : Finset ℕ) (ts : List (ℕ×ℕ)) (limit : ℕ)
+    (ht : (∑p∈(ts.map Prod.fst).toFinset, (ts.lookup p).getD 0)≤limit) :
+    (∑p∈R,(ts.lookup p).getD 0)≤limit := by
+  let S := (ts.map Prod.fst).toFinset
+  let f := fun p => (ts.lookup p).getD 0
+  change (∑p∈R,f p)≤limit
+  calc
+    _ = ∑p∈R.filter (fun p => p∈S),f p := by
+      rw [sum_filter]; apply sum_congr rfl; intro p _; split
+      · rfl
+      · exact lookup_zero (by assumption)
+    _ ≤ ∑p∈S,f p := sum_le_sum_of_subset_of_nonneg (fun _ h => (mem_filter.mp h).2) (fun _ _ _ => Nat.zero_le _)
+    _ ≤ _ := ht
+
+end OMA.Nine100Support
+end
+
+section
+/- Adding the local certificate inequalities under a weighted global budget. -/
+
+namespace OMA.Nine100Generic
+
+theorem bound (R : Finset ℕ) (e : ℕ → ℕ) (inc : ℕ → ℕ) (out : ℕ → ℕ → ℕ) (slack credit bonus : ℕ → ℕ)
+    (pos : ∀ p ∈ R, 0 < p)
+    (budget : R.card * 1452807 ≤ 93120605 + (∑ p ∈ R, credit p) + (∑ p ∈ R, bonus p))
+    (cap13 : (∑ p ∈ R, if 13 ∣ 1+p^e p then 1 else 0) ≤ 1)
+    (cap37 : (∑ p ∈ R, if 37 ∣ 1+p^e p then 1 else 0) ≤ 1)
+    (flow : (∑ p ∈ R, out p (e p)) + (∑ p ∈ R, credit p) ≤ ∑ p ∈ R, inc p)
+    (sl : (∑ p ∈ R, slack p) ≤ 754733099)
+    (point : ∀ p ∈ R, 10^12 + (inc p + bonus p) * p^e p ≤
+      (1452807 + 42404919 * (if 13 ∣ 1+p^e p then 1 else 0) +
+       4766060 * (if 37 ∣ 1+p^e p then 1 else 0) + out p (e p) + slack p) * p^e p) :
+    (∑ p ∈ R, (1 : ℚ) / (p : ℚ)^e p) ≤ 895024683 / 10^12 := by
+  let adj (p : ℕ) := inc p + bonus p
+  let b (r p : ℕ) : ℕ := if r ∣ 1 + p ^ e p then 1 else 0
+  let w (p : ℕ) : ℕ := 1452807 + 42404919 * b 13 p + 4766060 * b 37 p +
+    out p (e p) + slack p
+  have localBound (p : ℕ) (hp : p ∈ R) :
+      (10^12 : ℚ) * (1 / (p : ℚ)^e p) + (adj p : ℚ) ≤ w p := by
+    have realBound : (10^12 : ℚ) + (adj p : ℚ) * (p : ℚ)^e p ≤
+        (w p : ℚ) * (p : ℚ)^e p := by exact_mod_cast point p hp
+    have pp : 0 < (p : ℚ) ^ e p := pow_pos (by exact_mod_cast pos p hp) _
+    apply (le_of_mul_le_mul_right · pp)
+    rw [add_mul, mul_assoc, one_div_mul_cancel (ne_of_gt pp), mul_one]
+    exact realBound
+  have sumBound := Finset.sum_le_sum localBound
+  rw [Finset.sum_add_distrib, ←Finset.mul_sum] at sumBound
+  have weightSum : (∑ p ∈ R, w p) = R.card * 1452807 +
+      42404919 * (∑ p ∈ R, b 13 p) + 4766060 * (∑ p ∈ R, b 37 p) +
+      (∑ p ∈ R, out p (e p)) + ∑ p ∈ R, slack p := by
+    simp only [w, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, Finset.mul_sum]
+  have extra : (∑ p ∈ R, adj p) = (∑ p ∈ R, inc p) + (∑ p ∈ R, bonus p) := by
+    simp only [adj,Finset.sum_add_distrib]
+  have simpl : (∑ p ∈ R, w p) ≤ (∑ p ∈ R, adj p) + 895024683 := by
+    change (∑ p ∈ R, b 13 p) ≤ 1 at cap13
+    change (∑ p ∈ R, b 37 p) ≤ 1 at cap37
+    omega
+  have finalWeight : (∑ p ∈ R, (w p : ℚ)) ≤ (∑ p ∈ R, (adj p : ℚ)) + 895024683 := by
+    exact_mod_cast simpl
+  have total : (10^12 : ℚ) * (∑ p ∈ R, (1 : ℚ)/(p:ℚ)^e p) ≤ 895024683 := by
+    linarith only [sumBound,finalWeight]
+  linarith only [total]
+
+
+end OMA.Nine100Generic
+end
+
+section
+/- Pointwise estimates for the dyadic budget follow from finite checks on
+the concrete price tables and elementary bounds on prime powers. -/
+
+open Finset
+
+namespace OMA.NinePointsLegal
+
+theorem point (inPrice : ℕ→ℕ) (outPrice : ℕ→ℕ→ℕ) (slack : ℕ→ℕ)
+    (inKeys : Finset ℕ) (zero : ∀p, p∉inKeys → inPrice p=0) :
+    let price := fun p e : ℕ => 1452807 + 42404919*(if 13∣1+p^e then 1 else 0) +
+      4766060*(if 37∣1+p^e then 1 else 0) + outPrice p e + slack p
+    let fit := fun p e : ℕ => decide ((p=41→e≠2) → ¬3∣1+p^e → ¬5∣1+p^e →
+      ¬7∣1+p^e → ¬17∣1+p^e → 10^12+inPrice p*p^e ≤ price p e*p^e)
+    let checkBase := fun p : ℕ =>
+      if 41≤p ∧ p≠59 ∧ p≠61 ∧ p.gcd 6469693230=1 then [2,3,4,5,6,7].all (fit p) else true
+    let exc : Finset ℕ := {1289,1741,1861,1889,2141,2521,2609}
+    (∀ b : Fin 30, (List.range 30).all (fun i => checkBase (30*(b:ℕ)+i)) = true) →
+    (∀p∈exc, ∀e∈range 8, 2≤e → fit p e = true) →
+    (∀p∈inKeys, 1+inPrice p ≤ 1452807+slack p) →
+    (∀p∈inKeys, 900≤p → p∉exc → 10^12 ≤ (1452807+slack p-inPrice p)*p^2) →
+    ∀ {p e : ℕ}, p.Prime → 41≤p → p≠59 → p≠61 → 2≤e → (p=41→e≠2) → ¬3∣1+p^e →
+      ¬5∣1+p^e → ¬7∣1+p^e → ¬17∣1+p^e → 10^12 + inPrice p * p^e ≤ price p e * p^e := by
+  intro price fit checkBase exc blocks extras margins squares p e hp lo n59 n61 emin n41 n3 n5 n7 n17
+  have accept (h : fit p e = true) : 10^12+inPrice p*p^e ≤ price p e*p^e :=
+    (of_decide_eq_true h) n41 n3 n5 n7 n17
+  by_cases small : p<900 ∧ e<8
+  · have wheel : p.gcd 6469693230=1 := by
+      apply hp.coprime_iff_not_dvd.mpr
+      intro h
+      have mem := Nat.mem_primeFactors.mpr ⟨hp,h,(by decide : (6469693230:ℕ)≠0)⟩
+      have factors : (6469693230:ℕ).primeFactors = {2,3,5,7,11,13,17,19,23,29} := by decide +kernel
+      rw [factors] at mem
+      simp only [mem_insert,mem_singleton] at mem
+      omega
+    have base := List.all_eq_true.mp (blocks ⟨p/30,by omega⟩) (p%30) (List.mem_range.mpr (by omega))
+    change checkBase (30*(p/30)+p%30) = true at base
+    rw [show 30*(p/30)+p%30=p by omega] at base
+    dsimp only [checkBase] at base
+    rw [if_pos ⟨lo,n59,n61,wheel⟩] at base
+    apply accept (List.all_eq_true.mp base e ?_)
+    simp
+    omega
+  by_cases exsmall : p∈exc ∧ e<8
+  · exact accept (extras p exsmall.1 e (mem_range.mpr exsmall.2) emin)
+  have margin : 1+inPrice p ≤ 1452807+slack p := by
+    by_cases h : p∈inKeys
+    · exact margins p h
+    · rw [zero p h]
+      omega
+  have hnon : inPrice p ≤ 1452807+slack p := by omega
+  suffices h : 10^12 ≤ (1452807+slack p-inPrice p)*p^e by
+    calc
+      _ ≤ (1452807+slack p-inPrice p)*p^e+inPrice p*p^e := Nat.add_le_add_right h _
+      _ = (1452807+slack p)*p^e := by rw [←Nat.add_mul,Nat.sub_add_cancel hnon]
+      _ ≤ _ := Nat.mul_le_mul_right _ (by dsimp only [price]; omega)
+  by_cases plarge : 900≤p ∧ p∉exc
+  · have bound : 10^12 ≤ (1452807+slack p-inPrice p)*p^2 := by
+      by_cases h : p∈inKeys
+      · exact squares p h plarge.1 plarge.2
+      · rw [zero p h,Nat.sub_zero]
+        exact (by decide : 10^12 ≤ 1452807*900^2).trans
+          (Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left plarge.1 2))
+    exact bound.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hp.pos emin))
+  have elarge : 8≤e := by
+    by_contra! es
+    have mem : p∈exc := by by_contra h; exact plarge ⟨by omega,h⟩
+    exact exsmall ⟨mem,es⟩
+  calc
+    10^12 ≤ 41^8 := by decide
+    _ ≤ p^e := (Nat.pow_le_pow_left lo 8).trans (Nat.pow_le_pow_right hp.pos elarge)
+    _ ≤ _ := Nat.le_mul_of_pos_left _ (by omega)
+
+theorem escaped (inPrice : ℕ→ℕ) (outPrice : ℕ→ℕ→ℕ) (slack : ℕ→ℕ)
+    {p e : ℕ} (absent : inPrice p=0) (lo : 2800≤p) (emin : 2≤e) :
+    10^12 + (inPrice p + 1325255)*p^e ≤ (1452807 + 42404919*(if 13∣1+p^e then 1 else 0) +
+      4766060*(if 37∣1+p^e then 1 else 0) + outPrice p e + slack p)*p^e := by
+  have pow : 2800^2 ≤ p^e := (Nat.pow_le_pow_left lo 2).trans
+    (Nat.pow_le_pow_right (by omega) emin)
+  have h : 10^12 ≤ 127552*p^e :=
+    (by decide : 10^12 ≤ 127552*2800^2).trans (Nat.mul_le_mul_left _ pow)
+  rw [absent,Nat.zero_add]
+  calc
+    _ ≤ 127552*p^e+1325255*p^e := Nat.add_le_add_right h _
+    _ = 1452807*p^e := by rw [←Nat.add_mul]
+    _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
+
+end OMA.NinePointsLegal
+end
+
+section
+/- A single finite reciprocal certificate for both dyadic budgets. -/
+
+namespace OMA.Nine100Certificate
+open Finset
+
+private theorem prime_members (q : ℕ) (h : q∈([10313,2521,3121,111641,233,5101,457,81523681,8581,9661,433,16381,19801,113,197,257,97,373,36721,137,353,1889,60901,71821,2609,83641,41,2141,293,317,173,557,100801,106261,89,1289,149,809,281,135721,161881,163021,313,199081,205441,218461,193,53,273061,282001,229,337021,1515541,1229,1069,55901,3403441]:List ℕ)) : q.Prime := by
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at h
+  rcases h with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> subst q <;> norm_num1
+
+private theorem low_budget {m x y : ℕ} (hm : m≤61) :
+    m*1452807 ≤ 93120605+x+y := by omega
+
+private theorem high_budget {m x y : ℕ} (hm : m≤69) (hx : 5797823≤x) (hy : 1325255≤y) :
+    m*1452807 ≤ 93120605+x+y := by omega
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 3000000 in
+theorem upper (R : Finset ℕ) (e : ℕ→ℕ)
+    (regular : ∀p∈R,p.Prime ∧ 41≤p ∧ p≠59 ∧ p≠61 ∧ 2≤e p ∧ (p=41 → e p≠2) ∧
+      ¬3∣1+p^e p ∧ ¬5∣1+p^e p ∧ ¬7∣1+p^e p ∧ ¬17∣1+p^e p)
+    (cap13 : (∑p∈R,if 13∣1+p^e p then 1 else 0) ≤ 1)
+    (cap37 : (∑p∈R,if 37∣1+p^e p then 1 else 0) ≤ 1)
+    (closed : ∀p∈R,∀q:ℕ,q.Prime → q≠2 → q∉({11,13,17,23,29,31,37,59,61}:Finset ℕ) →
+      q∣1+p^e p → q∈R)
+    (size : R.card≤61 ∨ (R.card≤69 ∧ ({421,1741,1861,291280009243618888211558641}:Finset ℕ)⊆R ∧
+      ∃g∈R, 2800≤g ∧ g∉([41,53,89,97,113,137,149,173,193,197,229,233,257,281,293,313,317,353,373,421,433,457,557,809,1069,1229,1289,1741,1861,1889,2141,2521,2609,3121,5101,8581,9661,10313,16381,19801,36721,55901,60901,71821,83641,100801,106261,111641,135721,161881,163021,199081,205441,218461,273061,282001,337021,1515541,3403441,81523681,291280009243618888211558641]:List ℕ).toFinset)) :
+    (∑p∈R,(1:ℚ)/(p:ℚ)^e p) ≤ 895024683/10^12 := by
+  let edgeRows : List ((ℕ×ℕ×ℕ)×ℕ) := [((41,4,10313),353886),((71,2,2521),1452806),((79,2,3121),1350144),((89,4,111641),15938),((97,4,233),11295),((101,2,5101),1414375),((109,2,457),1442329),((113,4,81523681),6133),((131,2,8581),1439226),((139,2,9661),1442092),((179,2,433),1452806),((181,2,16381),1449080),((199,2,19801),1450256),((211,2,113),1452806),((211,2,197),1452143),((241,2,257),1452806),((269,2,97),1452806),((269,2,373),1452755),((271,2,36721),1452065),((311,2,137),1449968),((311,2,353),1452742),((331,2,1889),1452806),((349,2,60901),1452537),((379,2,71821),1452613),((389,2,2609),1452806),((409,2,83641),1452664),((419,2,41),1452806),((419,2,2141),1452806),((431,2,293),1452671),((431,2,317),1452707),((439,2,173),1451690),((439,2,557),1452806),((449,2,100801),1452708),((461,2,106261),1452718),((479,2,89),1452806),((479,2,1289),1452806),((491,2,149),1450778),((491,2,809),1244399),((509,2,281),1452806),((521,2,135721),1452752),((569,2,161881),1635892),((571,2,163021),1614292),((601,2,313),1315735),((631,2,199081),1058740),((641,2,205441),980988),((661,2,218461),835937),((691,2,193),641518),((719,2,53),481575),((739,2,273061),378290),((751,2,282001),320240),((809,2,229),1319521),((821,2,337021),1452798),((1741,2,1515541),329915),((1861,2,1229),288740),((1889,2,1069),280243),((2141,2,55901),218155),((2521,2,53),157345),((2609,2,3403441),146910)]
+  let inTable : List (ℕ×ℕ) := [(41,1452806),(53,638920),(89,1452806),(97,1452806),(113,1452806),(137,1449968),(149,1450778),(173,1451690),(193,641518),(197,1452143),(229,1319521),(233,11295),(257,1452806),(281,1452806),(293,1452671),(313,1315735),(317,1452707),(353,1452742),(373,1452755),(421,1439405),(433,1452806),(457,1442329),(557,1452806),(809,1244399),(1069,280243),(1229,288740),(1289,1452806),(1741,1452806),(1861,1452806),(1889,1452806),(2141,1452806),(2521,1452806),(2609,1452806),(3121,1350144),(5101,1414375),(8581,1439226),(9661,1442092),(10313,353886),(16381,1449080),(19801,1450256),(36721,1452065),(55901,218155),(60901,1452537),(71821,1452613),(83641,1452664),(100801,1452708),(106261,1452718),(111641,15938),(135721,1452752),(161881,1635892),(163021,1614292),(199081,1058740),(205441,980988),(218461,835937),(273061,378290),(282001,320240),(337021,1452798),(1515541,329915),(3403441,146910),(81523681,6133),(291280009243618888211558641,1452806)]
+  let outTable : List ((ℕ×ℕ)×ℕ) := [((41,4),353886),((71,2),1452806),((79,2),1350144),((89,4),15938),((97,4),11295),((101,2),1414375),((109,2),1442329),((113,4),6133),((131,2),1439226),((139,2),1442092),((179,2),1452806),((181,2),1449080),((199,2),1450256),((211,2),2904949),((241,2),1452806),((269,2),2905561),((271,2),1452065),((311,2),2902710),((331,2),1452806),((349,2),1452537),((379,2),1452613),((389,2),1452806),((409,2),1452664),((419,2),2905612),((431,2),2905378),((439,2),2904496),((449,2),1452708),((461,2),1452718),((479,2),2905612),((491,2),2695177),((509,2),1452806),((521,2),1452752),((569,2),1635892),((571,2),1614292),((601,2),1315735),((631,2),1058740),((641,2),980988),((661,2),835937),((691,2),641518),((719,2),481575),((739,2),378290),((751,2),320240),((809,2),1319521),((821,2),1452798),((1741,2),329915),((1861,2),288740),((1889,2),280243),((2141,2),218155),((2521,2),157345),((2609,2),146910)]
+  let slackTable : List (ℕ×ℕ) := [(71,195467726),(79,157427782),(101,95162423),(109,38867945),(131,55379630),(139,48862257),(179,23538340),(181,27622212),(199,22348825),(211,18103555),(241,14311722),(269,9461231),(271,10711501),(311,5983500),(331,6221723),(349,5304770),(379,4056381),(389,3702856),(409,3072495),(419,1337607),(431,1025077),(439,831546),(449,2054778),(461,1799893),(509,954184),(521,778483),(557,10),(161881,183124),(163021,161523)]
+  let forcedTable : List (ℕ×ℕ) := [(421,1439405),(1741,1452806),(1861,1452806),(291280009243618888211558641,1452806)]
+  let D := (edgeRows.map Prod.fst).toFinset
+  let I := (inTable.map Prod.fst).toFinset
+  let O := (outTable.map Prod.fst).toFinset
+  let F := (forcedTable.map Prod.fst).toFinset
+  let weight := fun d => (edgeRows.lookup d).getD 0
+  let inc := fun p => (inTable.lookup p).getD 0
+  let out := fun p j => (outTable.lookup (p,j)).getD 0
+  let slack := fun p => (slackTable.lookup p).getD 0
+  let credit := fun p => (forcedTable.lookup p).getD 0
+  let bonus := fun p => if 2800≤p ∧ p∉I then 1325255 else 0
+  have zero (p : ℕ) (h : p∉I) : inc p=0 := Nine100Support.lookup_zero h
+  have outBound (p j : ℕ) : out p j ≤ ∑d∈D, if p=d.1 ∧ j=d.2.1 then weight d else 0 := by
+    by_cases h : (p,j)∈O
+    · exact (by decide +kernel : ∀k∈O, out k.1 k.2≤∑d∈D, if k.1=d.1 ∧ k.2=d.2.1 then weight d else 0) (p,j) h
+    · have hz : (outTable.lookup (p,j)).getD 0=0 := by
+        have no : outTable.lookup (p,j) = none := List.lookup_eq_none_iff.mpr (fun v hv => by
+          apply bne_iff_ne.mpr
+          intro eq
+          exact h (List.mem_toFinset.mpr (List.mem_map.mpr ⟨v,hv,eq.symm⟩)))
+        rw [no]
+        rfl
+      change (outTable.lookup (p,j)).getD 0 ≤ _
+      rw [hz]
+      exact Nat.zero_le _
+  have inBound (p : ℕ) : (∑d∈D, if p=d.2.2 then weight d else 0)+credit p ≤ inc p := by
+    by_cases h : p∈I
+    · exact (by decide +kernel : ∀k∈I,(∑d∈D,if k=d.2.2 then weight d else 0)+credit k ≤ inc k) p h
+    · have fsub : F⊆I := by decide +kernel
+      have c0 : credit p = 0 := Nine100Support.lookup_zero (fun hf => h (fsub hf))
+      have targets : ∀d∈D,d.2.2∈I := by decide +kernel
+      have edge0 : (∑d∈D, if p=d.2.2 then weight d else 0)=0 := Finset.sum_eq_zero fun d hd =>
+        if_neg (show p≠d.2.2 by rintro rfl; exact h (targets d hd))
+      rw [edge0,c0,Nat.zero_add]
+      exact Nat.zero_le _
+  have children : ∀d∈D,d.1∈R→e d.1=d.2.1→d.2.2∈R := by
+    have facts : ∀d∈D,d.2.2∈([10313,2521,3121,111641,233,5101,457,81523681,8581,9661,433,16381,19801,113,197,257,97,373,36721,137,353,1889,60901,71821,2609,83641,41,2141,293,317,173,557,100801,106261,89,1289,149,809,281,135721,161881,163021,313,199081,205441,218461,193,53,273061,282001,229,337021,1515541,1229,1069,55901,3403441]:List ℕ) ∧ d.2.2≠2 ∧
+        d.2.2∉({11,13,17,23,29,31,37,59,61}:Finset ℕ) ∧ d.2.2∣1+d.1^d.2.1 := by decide +kernel
+    intro d hd hp he
+    obtain ⟨isPrime,ne,hF,dv⟩ := facts d hd
+    exact closed _ hp _ (prime_members _ isPrime) ne hF (he.symm ▸ dv)
+  have flow := Nine100Support.flow R e D weight inc out credit children outBound inBound
+  have slackCap : (∑p∈R,slack p) ≤ 754733099 :=
+    Nine100Support.slack_sum R slackTable _ (by decide +kernel)
+  have budget : R.card*1452807 ≤ 93120605 + (∑p∈R,credit p) + ∑p∈R,bonus p := by
+    rcases size with hs | ⟨hs,forced,g,gm,glo,gn⟩
+    · exact low_budget hs
+    · have supportEq : I = ([41,53,89,97,113,137,149,173,193,197,229,233,257,281,293,313,317,353,373,421,433,457,557,809,1069,1229,1289,1741,1861,1889,2141,2521,2609,3121,5101,8581,9661,10313,16381,19801,36721,55901,60901,71821,83641,100801,106261,111641,135721,161881,163021,199081,205441,218461,273061,282001,337021,1515541,3403441,81523681,291280009243618888211558641]:List ℕ).toFinset := by decide +kernel
+      have b : bonus g=1325255 := if_pos ⟨glo,fun h => gn (supportEq ▸ h)⟩
+      have totalB := Finset.single_le_sum (f:=bonus) (fun _ _ => Nat.zero_le _) gm
+      rw [b] at totalB
+      have totalC : 5797823 ≤ ∑p∈R,credit p := by
+        calc
+          5797823 = ∑p∈({421,1741,1861,291280009243618888211558641}:Finset ℕ),credit p := by decide +kernel
+          _ ≤ _ := sum_le_sum_of_subset_of_nonneg forced (fun _ _ _ => Nat.zero_le _)
+      exact high_budget hs totalC totalB
+  have point : ∀ {p e : ℕ}, p.Prime → 41≤p → p≠59 → p≠61 → 2≤e → (p=41→e≠2) →
+      ¬3∣1+p^e → ¬5∣1+p^e → ¬7∣1+p^e → ¬17∣1+p^e →
+      10^12+inc p*p^e ≤ (1452807+42404919*(if 13∣1+p^e then 1 else 0)+
+        4766060*(if 37∣1+p^e then 1 else 0)+out p e+slack p)*p^e := by
+    refine OMA.NinePointsLegal.point inc out slack I ?_ ?_ ?_ ?_ ?_
+    · exact zero
+    · intro b
+      fin_cases b <;> dsimp only [inc,out,slack,inTable,outTable,slackTable] <;> decide +kernel
+    · dsimp only [inc,out,slack,inTable,outTable,slackTable]
+      decide +kernel
+    · dsimp only [inc,slack,I,inTable,slackTable]
+      decide +kernel
+    · dsimp only [inc,slack,I,inTable,slackTable]
+      decide +kernel
+  apply Nine100Generic.bound R e inc out slack credit bonus (fun p h => (regular p h).1.pos)
+    budget cap13 cap37 flow slackCap
+  intro p hp
+  obtain ⟨pr,lo,n59,n61,emin,n41,n3,n5,n7,n17⟩ := regular p hp
+  by_cases hx : 2800≤p ∧ p∉I
+  · rw [show bonus p=1325255 from if_pos hx]
+    exact NinePointsLegal.escaped inc out slack (zero p hx.2) hx.1 emin
+  · rw [show bonus p=0 from if_neg hx,Nat.add_zero]
+    exact point pr lo n59 n61 emin n41 n3 n5 n7 n17
+
+end OMA.Nine100Certificate
+end
+
+section
+/- Exact dyadic costs of the remaining prime-power shifts in the nine-prime branch. -/
+
+open Finset
+
+namespace OMA.NineLPCost
+
+theorem odd_shift {p e : ℕ} (base : Odd p) (exponent : Odd e) :
+    (1+p^e).factorization 2 = (1+p).factorization 2 := by
+  obtain ⟨b,hb⟩ := base
+  have shape (k : ℕ) : ∃ z : ℕ, 1+p^(2*k+1) = (1+p)*(2*z+1) := by
+    induction k with
+    | zero => exact ⟨0,by simp⟩
+    | succ k ih =>
+      obtain ⟨z,hz⟩ := ih
+      refine ⟨z+p^(2*k+1)*b,?_⟩
+      rw [show 2*(k+1)+1 = (2*k+1)+2 by omega,pow_add]
+      calc
+        _ = (1+p^(2*k+1))+(1+p)*(2*(p^(2*k+1)*b)) := by rw [hb]; ring
+        _ = _ := by rw [hz]; ring
+  obtain ⟨k,hk⟩ := exponent
+  obtain ⟨z,hz⟩ := shape k
+  rw [hk,hz,Nat.factorization_mul (by omega) (by omega),Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd (by omega : ¬2 ∣ 2*z+1),Nat.add_zero]
+
+theorem residual {a : ℕ} {R : Finset ℕ} {e : ℕ → ℕ} (ha : 0 < a)
+    (odd : ∀p∈R,Odd p)
+    (balance : (2^a+1)*22884800775847936*(∏p∈R,(1+p^e p)) =
+      (2*2^a)*11452652063214791*(∏p∈R,p^e p)) :
+    (∑ p ∈ R, (if Odd (e p) then (1+p).factorization 2 else 1)) = a-23 := by
+  have pos : 0 < ∏p∈R,(1+p^e p) := prod_pos (fun p _ => by omega)
+  have op : Odd (∏p∈R,p^e p) := by
+    apply Nat.not_even_iff_odd.mp
+    intro even
+    apply Nat.prime_two.coprime_iff_not_dvd.mp _ (even_iff_two_dvd.mp even)
+    exact Nat.coprime_prod_right_iff.mpr (fun p hp => (Nat.prime_two.coprime_iff_not_dvd.mpr
+      (fun h => Nat.not_even_iff_odd.mpr (odd p hp) (even_iff_two_dvd.mpr h))).pow_right _)
+  have v := NineInflowDyadic.valuation (a:=a) (B:=∏p∈R,(1+p^e p)) (X:=∏p∈R,p^e p)
+    (E:=∅) (e:=e) ha pos op (by simp) (by simp) (by simpa only [prod_empty,Nat.mul_one] using balance)
+  simp only [card_empty,Nat.add_zero] at v
+  rw [Nat.factorization_prod_apply (fun p _ => by omega)] at v
+  have weights := sum_congr (s₁:=R) rfl (fun p (hp : p ∈ R) => show
+      (1+p^e p).factorization 2 = (if Odd (e p) then (1+p).factorization 2 else 1) from by
+    split
+    · rename_i he
+      exact odd_shift (odd p hp) he
+    · rename_i he
+      exact NineInflowDyadic.even_shift (odd p hp) (Nat.not_odd_iff_even.mp he))
+  rw [weights] at v
+  omega
+
+theorem original {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (ha : 24 ≤ padicValNat 2 n)
+    (h3 : n.factorization 3=5)
+    (simple : ∀p : ℕ,(p.Prime ∧ 5≤p ∧ n.factorization p=1) ↔
+      p∈({5,7,11,13,17,19,23,31,37}:Finset ℕ))
+    (h29 : n.factorization 29=2) (h59 : n.factorization 59=2) (h61 : n.factorization 61=2) :
+    let R := n.primeFactors \ ({2,3,5,7,11,13,17,19,23,29,31,37,59,61} : Finset ℕ)
+    (∑ p ∈ R, (if Odd (n.factorization p) then (1+p).factorization 2 else 1)) = padicValNat 2 n-23 := by
+  intro R
+  apply residual (by omega) _ (NineFixedLedger.balance hn ha h3 simple h29 h59 h61)
+  intro p hp
+  have h := mem_sdiff.mp hp
+  apply (Nat.prime_of_mem_primeFactors h.1).odd_of_ne_two
+  rintro rfl
+  exact h.2 (by decide)
+
+end OMA.NineLPCost
+end
+
+section
+/- Prime divisors of a residual shift activate the corresponding residual prime. -/
+
+open Finset
+
+namespace OMA.NineLPActivation
+
+private theorem fixed_coprime {q : ℕ} (prime : q.Prime)
+    (outside : q ∉ ({11,13,17,23,29,31,37,59,61} : Finset ℕ)) :
+    q.Coprime 11452652063214791 := by
+  let F : Finset ℕ := {11,13,17,23,29,31,37,59,61}
+  let m := fun r : ℕ => if r=29 ∨ r=59 then 2 else 1
+  have factors : 11452652063214791 = ∏ r ∈ F,r^m r := by decide
+  rw [factors]
+  apply Nat.coprime_prod_right_iff.mpr
+  intro r hr
+  have rp : r.Prime := by
+    simp only [F,mem_insert,mem_singleton] at hr
+    rcases hr with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  exact ((Nat.coprime_primes prime rp).mpr (fun e => outside (e ▸ hr))).pow_right _
+
+theorem activated {a q : ℕ} {R : Finset ℕ} {e : ℕ → ℕ}
+    (primes : ∀ r ∈ R, r.Prime) (prime : q.Prime) (q2 : q ≠ 2)
+    (outside : q ∉ ({11,13,17,23,29,31,37,59,61} : Finset ℕ))
+    (balance : (2^a+1)*22884800775847936*(∏r∈R,(1+r^e r)) =
+      (2*2^a)*11452652063214791*(∏r∈R,r^e r))
+    (hit : q ∣ (2^a+1)*22884800775847936*(∏r∈R,(1+r^e r))) : q ∈ R := by
+  by_contra absent
+  have c2 := (Nat.coprime_primes prime Nat.prime_two).mpr q2
+  have cr : q.Coprime (∏r∈R,r^e r) := Nat.coprime_prod_right_iff.mpr fun r hr =>
+    ((Nat.coprime_primes prime (primes r hr)).mpr (fun h => absent (h ▸ hr))).pow_right _
+  have cop := ((c2.mul_right (c2.pow_right a)).mul_right (fixed_coprime prime outside)).mul_right cr
+  exact prime.coprime_iff_not_dvd.mp cop (balance ▸ hit)
+
+theorem child {a p q : ℕ} {R : Finset ℕ} {e : ℕ → ℕ}
+    (primes : ∀ r ∈ R, r.Prime) (prime : q.Prime) (q2 : q ≠ 2)
+    (outside : q ∉ ({11,13,17,23,29,31,37,59,61} : Finset ℕ))
+    (balance : (2^a+1)*22884800775847936*(∏r∈R,(1+r^e r)) =
+      (2*2^a)*11452652063214791*(∏r∈R,r^e r)) (member : p ∈ R)
+    (hit : q ∣ 1+p^e p) : q ∈ R :=
+  activated primes prime q2 outside balance (dvd_mul_of_dvd_right
+    (hit.trans (dvd_prod_of_mem (fun r => 1+r^e r) member)) _)
+
+theorem fixed_children {a : ℕ} {R : Finset ℕ} {e : ℕ → ℕ}
+    (primes : ∀ r ∈ R, r.Prime)
+    (balance : (2^a+1)*22884800775847936*(∏r∈R,(1+r^e r)) =
+      (2*2^a)*11452652063214791*(∏r∈R,r^e r)) :
+    ({421,1741,1861} : Finset ℕ) ⊆ R := by
+  intro q hq
+  have known : q.Prime ∧ q ≠ 2 ∧ q ∉ ({11,13,17,23,29,31,37,59,61} : Finset ℕ) ∧
+      q ∣ 22884800775847936 := by
+    simp only [mem_insert,mem_singleton] at hq
+    rcases hq with rfl|rfl|rfl <;> exact ⟨by norm_num1,by decide,by decide,by decide⟩
+  obtain ⟨hq,q2,out,div⟩ := known
+  exact activated primes hq q2 out balance (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right div _) _)
+
+end OMA.NineLPActivation
+end
+
+section
+/- A Lucas certificate and binary-shift activation for the large factor at exponent 92. -/
+
+open Finset
+
+namespace OMA.Nine92Giant
+
+private theorem lucas {n x : ℕ} (F : Finset ℕ) (e : ℕ → ℕ)
+    (factor : n-1 = ∏r∈F,r^e r) (primes : ∀r∈F,r.Prime) :
+    let step := fun (b : Bool) (_ y : ℕ) => if b then y*y*x%n else y*y%n
+    let f := Nat.binaryRec (motive:=fun _ => ℕ) 1 step
+    ((f (n-1) : ZMod n) = 1) →
+      (∀r∈F,(f ((n-1)/r) : ZMod n) ≠ 1) → n.Prime := by
+  intro step f full tests
+  have spec (k : ℕ) : (f k : ZMod n) = (x:ZMod n)^k := by
+    induction k using Nat.binaryRec' with
+    | zero => simp only [f,Nat.binaryRec_zero,Nat.cast_one,pow_zero]
+    | bit b k nonzero ih =>
+      rw [show f (Nat.bit b k) = step b k (f k) from Nat.binaryRec_eq b k (Or.inr nonzero)]
+      cases b <;> simp [step,Nat.bit,Nat.two_mul,pow_add,ZMod.natCast_mod,ih,mul_assoc]
+  apply lucas_primality n (x:ZMod n) (by rwa [←spec])
+  intro q hq div
+  rw [factor] at div
+  obtain ⟨r,hr,hit⟩ := (hq.prime.dvd_finsetProd_iff (fun r => r^e r)).mp div
+  have eq := (Nat.prime_dvd_prime_iff_eq hq (primes r hr)).mp (hq.dvd_of_dvd_pow hit)
+  subst r
+  simpa only [spec] using tests q hr
+
+private theorem middle_prime : Nat.Prime 2931542417 := by
+  let F : Finset ℕ := {2,11,1913,8707}
+  apply lucas (x:=3) F (fun r => if r=2 then 4 else 1) (by decide)
+  · intro r h
+    simp only [F,mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl|rfl <;> norm_num1
+  · decide +kernel
+  · decide +kernel
+
+theorem prime : Nat.Prime 291280009243618888211558641 := by
+  let F : Finset ℕ := {2,3,5,23,89,353,397,683,2113,2931542417}
+  apply lucas (x:=17) F (fun r => if r=2 then 4 else 1) (by decide)
+  · intro r h
+    simp only [F,mem_insert,mem_singleton] at h
+    rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    all_goals first | exact middle_prime | norm_num1
+  · decide +kernel
+  · decide +kernel
+
+theorem member {R : Finset ℕ} {e : ℕ → ℕ} (primes : ∀r∈R,r.Prime)
+    (balance : (2^92+1)*22884800775847936*(∏p∈R,(1+p^e p)) =
+      (2*2^92)*11452652063214791*(∏p∈R,p^e p)) : 291280009243618888211558641 ∈ R :=
+  NineLPActivation.activated primes prime (by decide) (by decide) balance
+    (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (by decide : 291280009243618888211558641 ∣ 2^92+1) _) _)
+
+theorem original {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (ha : padicValNat 2 n=92)
+    (h3 : n.factorization 3=5)
+    (simple : ∀p : ℕ,(p.Prime ∧ 5≤p ∧ n.factorization p=1) ↔
+      p∈({5,7,11,13,17,19,23,31,37}:Finset ℕ))
+    (h29 : n.factorization 29=2) (h59 : n.factorization 59=2) (h61 : n.factorization 61=2) :
+    291280009243618888211558641 ∈ n.primeFactors \ ({2,3,5,7,11,13,17,19,23,29,31,37,59,61}:Finset ℕ) := by
+  have bal := NineFixedLedger.balance hn (by omega) h3 simple h29 h59 h61
+  dsimp only at bal
+  rw [ha] at bal
+  exact member (fun q hq => Nat.prime_of_mem_primeFactors (mem_sdiff.mp hq).1) bal
+
+end OMA.Nine92Giant
+end
+
+section
+/- A prime dividing the mandatory binary-seed successor outside the charged support. -/
+
+namespace OMA.Nine92FreshLegal
+
+private theorem exists_large {x j : ℕ} (hx : Odd x) (hx1 : 1 < x) (hj : 10 ≤ j) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ x ^ (2 ^ j) + 1 ∧ 2048 ∣ p - 1 ∧ 2049 ≤ p := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+  obtain ⟨u, hu⟩ := (hx.pow : Odd (x ^ (2 ^ k)))
+  have hu1 : 1 < x ^ (2 ^ k) := Nat.one_lt_pow (by positivity) hx1
+  have hu0 : 0 < u := by omega
+  let y := 2 * (u * (u + 1)) + 1
+  have hy : Odd y := ⟨u * (u + 1), rfl⟩
+  have hy1 : y ≠ 1 := by
+    have hm : 0 < u * (u + 1) := by positivity
+    dsimp [y]
+    omega
+  have doubled : x ^ (2 ^ (k+1)) + 1 = 2*y := by
+    rw [pow_succ (2 : ℕ) k, pow_mul, hu]
+    dsimp [y]
+    ring
+  obtain ⟨p, hp, hpy⟩ := Nat.exists_prime_and_dvd hy1
+  have pn : p ≠ 2 := by rintro rfl; exact hy.not_two_dvd_nat hpy
+  have hdiv : p ∣ x ^ (2 ^ (k+1)) + 1 := by
+    rw [doubled]
+    exact dvd_mul_of_dvd_right hpy _
+  obtain ⟨u, he⟩ := Nat.pow_pow_add_primeFactors_one_lt hp pn hdiv
+  have hd : (2048 : ℕ) ∣ p-1 := by
+    have h11 : (2 : ℕ)^11 ∣ 2^((k+1)+1) := pow_dvd_pow _ (by omega)
+    rw [he, Nat.add_sub_cancel]
+    exact h11.trans (dvd_mul_left ..)
+  have hp2 := hp.two_le
+  have hle := Nat.le_of_dvd (show 0 < p-1 by omega) hd
+  exact ⟨p, hp, hdiv, hd, by omega⟩
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 4000000 in
+theorem escape {e : ℕ} (he : 0 < e) :
+    let I : Finset ℕ := ([
+      41,53,89,97,113,137,149,173,193,197,
+      229,233,257,281,293,313,317,353,373,421,
+      433,457,557,809,1069,1229,1289,1741,1861,1889,
+      2141,2521,2609,3121,5101,8581,9661,10313,16381,19801,
+      36721,55901,60901,71821,83641,100801,106261,111641,135721,161881,
+      163021,199081,205441,218461,273061,282001,337021,1515541,3403441,81523681,
+      291280009243618888211558641
+    ] : List ℕ).toFinset
+    ∃ p : ℕ, p.Prime ∧ p ∣ 291280009243618888211558641 ^ e + 1 ∧
+      2800 ≤ p ∧ p ∉ I := by
+  intro I
+  let G : ℕ := 291280009243618888211558641
+  obtain ⟨j,m,hm,de⟩ := Nat.exists_eq_two_pow_mul_odd he.ne'
+  have divides : G^(2^j)+1 ∣ G^e+1 := by
+    rw [de,pow_mul]
+    simpa only [one_pow] using hm.nat_add_dvd_pow_add_pow (G^(2^j)) 1
+  by_cases high : 10 ≤ j
+  · obtain ⟨p,hp,hit,cong,lower⟩ := exists_large (x := G)
+      (by dsimp [G]; decide) (by dsimp [G]; decide) high
+    have small : 2800 ≤ p := by
+      by_contra! h
+      have h' : p = 2049 := by omega
+      exact (by decide : ¬ Nat.Prime 2049) (h' ▸ hp)
+    have filter : I.filter (fun r => 2048 ∣ r-1) = ∅ := by dsimp only [I]; decide +kernel
+    refine ⟨p,hp,hit.trans divides,small,?_⟩
+    intro inside
+    have both : p ∈ I.filter (fun r => 2048 ∣ r-1) := Finset.mem_filter.mpr (And.intro inside cong)
+    rw [filter] at both
+    exact Finset.notMem_empty _ both
+  · let forbidden := (2800:ℕ).factorial * ∏ r ∈ I, r
+    let old : ℕ := if j=0 then 22 else if j=1 then 2*197*257*1801 else
+      if j=3 then 2*17*433*1489*1601 else 2
+    let N := G^(2^j)+1
+    have compute : old ∣ N ∧ N/old ≠ 1 ∧ (N/old).Coprime forbidden := by
+      have upper : j ≤ 9 := by omega
+      dsimp only [old,N,G,forbidden,I]
+      interval_cases j <;> decide +kernel
+    obtain ⟨p,hp,hpd⟩ := Nat.exists_prime_and_dvd compute.2.1
+    have away := hp.coprime_iff_not_dvd.mp (Nat.Coprime.of_dvd_left hpd compute.2.2)
+    refine ⟨p,hp,(hpd.trans (Nat.div_dvd_of_dvd compute.1)).trans divides,?_,?_⟩
+    · by_contra! small
+      apply away
+      exact dvd_mul_of_dvd_left (hp.dvd_factorial.mpr small.le) _
+    · intro inside
+      apply away
+      exact dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem (fun r : ℕ => r) inside) _
+
+end OMA.Nine92FreshLegal
+end
+
+section
+/- Transfer of the finite reciprocal estimate to the dyadic exponent of a unitary-perfect number. -/
+
+namespace OMA.Nine100Actual
+
+open Finset
+
+private theorem cost_positive {p v : ℕ} (po : Odd p) :
+    1 ≤ (if Odd v then (1+p).factorization 2 else 1) := by
+  split
+  · apply (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : 1+p≠0)).mp
+    obtain ⟨k,hk⟩ := po
+    simp only [pow_one]
+    exact ⟨k+1,by omega⟩
+  · exact le_rfl
+
+private theorem apartAux (q : ℕ) (hLower : 2800 ≤ q) : q ∉ ({11,13,17,23,29,31,37,59,61}:Finset ℕ) := by
+  simp only [mem_insert,mem_singleton]
+  omega
+
+theorem bound {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) (high : 24 ≤ padicValNat 2 n)
+    (simple : ∀ p : ℕ, (p.Prime ∧ 5 ≤ p ∧ n.factorization p = 1) ↔
+      p ∈ ({5,7,11,13,17,19,23,31,37} : Finset ℕ))
+    (three : n.factorization 3 = 5) (e29 : n.factorization 29 = 2)
+    (e59 : n.factorization 59 = 2) (e61 : n.factorization 61 = 2)
+    (not41 : n.factorization 41 ≠ 2) (mod8 : padicValNat 2 n % 8 = 4) :
+    100 ≤ padicValNat 2 n := by
+  by_contra! small
+  let R := n.primeFactors \ ({2,3,5,7,11,13,17,19,23,29,31,37,59,61} : Finset ℕ)
+  let e := fun p : ℕ => n.factorization p
+  have hp {p : ℕ} (h : p ∈ R) : p.Prime := Nat.prime_of_mem_primeFactors (mem_sdiff.mp h).1
+  have outside {p : ℕ} (h : p ∈ R) :
+      p ∉ ({2,3,5,7,11,13,17,19,23,29,31,37,59,61} : Finset ℕ) := (mem_sdiff.mp h).2
+  have large {p : ℕ} (h : p ∈ R) : 41 ≤ p := by
+    by_contra! lt
+    have finite : ∀ j : Fin 41, j.val.Prime → j.val ∈
+        ({2,3,5,7,11,13,17,19,23,29,31,37,59,61} : Finset ℕ) := by decide
+    exact outside h (finite ⟨p,lt⟩ (hp h))
+  have rep {p : ℕ} (h : p ∈ R) : 2 ≤ e p := by
+    have nz : n.factorization p ≠ 0 := Finsupp.mem_support_iff.mp
+      (show p ∈ n.factorization.support by simpa [Nat.support_factorization] using (mem_sdiff.mp h).1)
+    by_contra! smallE
+    change n.factorization p < 2 at smallE
+    have member := (simple p).mp ⟨hp h, (by decide : 5 ≤ 41).trans (large h), by omega⟩
+    apply outside h
+    simp only [mem_insert, mem_singleton] at member ⊢
+    tauto
+  have cap13 : (∑p∈R, if 13 ∣ 1+p^e p then 1 else 0) ≤ 1 := by
+    simpa only [ite_self,Nat.zero_add,Nat.add_zero,Nat.mul_zero] using
+      NineDyadicCharges.price_bound hn simple three e29 e61 R (by exact subset_rfl) 1 0 0 0
+  have cap37 : (∑p∈R, if 37 ∣ 1+p^e p then 1 else 0) ≤ 1 := by
+    simpa only [ite_self,Nat.zero_add,Nat.add_zero,Nat.mul_zero] using
+      NineDyadicCharges.price_bound hn simple three e29 e61 R (by exact subset_rfl) 0 0 1 0
+  have regular (p : ℕ) (h : p∈R) : p.Prime ∧ 41≤p ∧ p≠59 ∧ p≠61 ∧ 2≤e p ∧
+      (p=41→e p≠2) ∧ ¬3∣1+p^e p ∧ ¬5∣1+p^e p ∧ ¬7∣1+p^e p ∧ ¬17∣1+p^e p := by
+    obtain ⟨no3,no5,no7,_⟩ := NineSmallCapacities.spent hn three simple p h
+    have no17 := NineDyadicCharges.spent17 hn mod8 simple p h
+    refine ⟨hp h,large h,?_,?_,rep h,(fun eq => eq ▸ not41),
+      no3,no5,no7,no17⟩
+    · rintro rfl; exact outside h (by decide)
+    · rintro rfl; exact outside h (by decide)
+  have bal := NineFixedLedger.balance hn high three simple e29 e59 e61
+  have close (p : ℕ) (h : p∈R) (q : ℕ) (prime : q.Prime) (q2 : q≠2)
+      (out : q∉({11,13,17,23,29,31,37,59,61}:Finset ℕ)) (hit : q∣1+p^e p) : q∈R :=
+    NineLPActivation.child (fun _ h => hp h) prime q2 out bal h hit
+  have card : R.card ≤ padicValNat 2 n-23 := by
+    have weight := NineLPCost.original hn high three simple e29 e59 e61
+    change (∑p∈R, if Odd (e p) then (1+p).factorization 2 else 1) = _ at weight
+    have c (p : ℕ) (h : p∈R) : 1 ≤ (if Odd (e p) then (1+p).factorization 2 else 1) := by
+      apply cost_positive
+      apply (hp h).odd_of_ne_two
+      rintro rfl
+      exact outside h (by decide)
+    simpa only [sum_const,smul_eq_mul,mul_one,weight] using sum_le_sum c
+  have ub := Nine100Certificate.upper R e regular cap13 cap37 close (by
+    by_cases low : padicValNat 2 n ≤ 84
+    · exact Or.inl (card.trans (Nat.sub_le_sub_right low 23))
+    have eq92 : padicValNat 2 n = 92 := by omega
+    refine Or.inr ⟨card.trans (by rw [eq92]),?_,?_⟩
+    · have fixed := NineLPActivation.fixed_children (fun _ h => hp h) bal
+      have giant : 291280009243618888211558641 ∈ R :=
+        Nine92Giant.original hn eq92 three simple e29 e59 e61
+      intro p h
+      by_cases eq : p=291280009243618888211558641
+      · exact eq ▸ giant
+      · apply fixed
+        simp only [mem_insert,mem_singleton] at h ⊢
+        tauto
+    · let G : ℕ := 291280009243618888211558641
+      have giant : G∈R := Nine92Giant.original hn eq92 three simple e29 e59 e61
+      have exp : 0 < n.factorization G := lt_of_lt_of_le (by decide : 0<2) (rep giant)
+      obtain ⟨g,prime,hit,lower,out⟩ := Nine92FreshLegal.escape exp
+      exact ⟨g,close G giant g prime (Nat.ne_of_gt (Nat.lt_of_lt_of_le (by decide : 2<2800) lower))
+        (apartAux g lower) ((Nat.add_comm (G^(n.factorization G)) 1) ▸ hit),lower,out⟩)
+  have lower : (895075936 : ℚ) / 10^12 ≤ ∑ p ∈ R, (1 : ℚ)/(p:ℚ)^e p :=
+    le_trans (by norm_num) (NineMassCore.lower hn high simple three e29 e59 e61)
+  exact (by norm_num : ¬ (895075936 : ℚ)/10^12 ≤ 895024683/10^12) (lower.trans ub)
+
+
+end OMA.Nine100Actual
+end
+
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R2_H2_R1_H1_R2_H2_R1
 
 open Finset
@@ -3107,7 +3841,7 @@ def H1 : Prop := ∀ T : Finset ℕ, ∃ A : ℕ, ∀ n : ℕ,
     (∀ p : ℕ, (p.Prime ∧ 5≤p ∧ e p=1) ↔ p∈({5,7,11,13,17,19,23,31,37}:Finset ℕ)) →
     e 29=2 → 421^2∣n → e 41≠2 → e 59=2 → e 61=2 → 1741^2∣n → 1861^2∣n →
     T=(R.filter (fun q => q≤29999)).filter (fun q => e q=2 ∧ q%4=3) → 4≤T.card →
-    (a%8=4 → e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
+    (a%8=4 → 100≤a ∧ e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
       ((e 131=2 ∧ 8581^4∣n ∧ 4∣e 8581) ∨
         (e 109=2 ∧ e 139=2 ∧ 457^2∣n ∧ 9661^2∣n ∧ Even (e 1741) ∧ Even (e 2521)))) →
     ∀ p∈R, 3≤e p → Odd (e p) → (∀ r∈R, Odd (e r) → r=p) →
@@ -3131,7 +3865,7 @@ def H2 : Prop := ∀ T : Finset ℕ, ∃ A : ℕ, ∀ n : ℕ,
     (∀ p : ℕ, (p.Prime ∧ 5≤p ∧ e p=1) ↔ p∈({5,7,11,13,17,19,23,31,37}:Finset ℕ)) →
     e 29=2 → 421^2∣n → e 41≠2 → e 59=2 → e 61=2 → 1741^2∣n → 1861^2∣n →
     T=(R.filter (fun q => q≤29999)).filter (fun q => e q=2 ∧ q%4=3) → 4≤T.card →
-    (a%8=4 → e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
+    (a%8=4 → 100≤a ∧ e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
       ((e 131=2 ∧ 8581^4∣n ∧ 4∣e 8581) ∨
         (e 109=2 ∧ e 139=2 ∧ 457^2∣n ∧ 9661^2∣n ∧ Even (e 1741) ∧ Even (e 2521)))) →
     let x := fun r : ℕ => r^(e r)
@@ -3174,11 +3908,12 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H1_
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le lt)
   have upper := cap T cut
   have card : 4≤T.card := OMA.NineFourSquares.four hn ha simple h3 h29 no41 h59 h61
-  have dyadic (mod8 : a%8=4) : e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
+  have dyadic (mod8 : a%8=4) : 100≤a ∧ e 71=2 ∧ e 79=2 ∧ e 101=2 ∧ 5101^2∣n ∧ 421^3∣n ∧
       ((e 131=2 ∧ 8581^4∣n ∧ 4∣e 8581) ∨
         (e 109=2 ∧ e 139=2 ∧ 457^2∣n ∧ 9661^2∣n ∧ Even (e 1741) ∧ Even (e 2521))) := by
     obtain ⟨x,y,z,s⟩ := OMA.NineDyadicSieve.five_forced hn ha simple h3 h29 h59 h61 no41 mod8
-    exact ⟨x,y,z,OMA.NineDyadicChildren.branches hn simple h3 h29 d1741 mod8 x z s⟩
+    exact ⟨OMA.Nine100Actual.bound hn ha simple h3 h29 h59 h61 no41 mod8,
+      x,y,z,OMA.NineDyadicChildren.branches hn simple h3 h29 d1741 mod8 x z s⟩
   have bal := OMA.NineFixedLedger.balance hn ha h3 simple h29 h59 h61
   have pr (r : ℕ) (hr : r∈R) : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.mp hr).1
   have allOdd (r : ℕ) (hr : r∈R) : Odd r := by
