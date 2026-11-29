@@ -56,15 +56,10 @@ theorem gf :
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
     have hr : a (m + 10) = 2 * a (m + 9) - a (m + 8) + a (m + 4) - 2 * a (m + 3) + a (m + 2) :=
       recur (m + 2)
-    simp only [show 0 ≤ m + 8 by omega, show 1 ≤ m + 8 by omega, show 2 ≤ m + 8 by omega,
-      show 6 ≤ m + 8 by omega, show 7 ≤ m + 8 by omega, show 8 ≤ m + 8 by omega, ↓reduceIte,
-      show m + 8 - 0 = m + 8 by omega, show m + 8 - 1 = m + 7 by omega,
-      show m + 8 - 2 = m + 6 by omega, show m + 8 - 6 = m + 2 by omega,
-      show m + 8 - 7 = m + 1 by omega, show m + 8 - 8 = m by omega,
-      show m + 8 ≠ 0 by omega, show m + 8 ≠ 5 by omega, show m + 8 ≠ 6 by omega,
+    simp only [↓reduceIte, show m + 8 ≠ 5 by omega, show m + 8 ≠ 6 by omega,
       show m + 8 + 2 = m + 10 by omega, show m + 7 + 2 = m + 9 by omega,
       show m + 6 + 2 = m + 8 by omega, show m + 2 + 2 = m + 4 by omega,
-      show m + 1 + 2 = m + 3 by omega]
+      show m + 1 + 2 = m + 3 by omega, Nat.reduceLeDiff, Nat.reduceSubDiff, Nat.reduceEqDiff]
     have hq : ((a (m + 10) : ℤ) : ℚ) = ((2 * a (m + 9) - a (m + 8) + a (m + 4)
         - 2 * a (m + 3) + a (m + 2) : ℤ) : ℚ) := by rw [hr]
     push_cast at hq
