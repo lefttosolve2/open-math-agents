@@ -23,8 +23,7 @@ lemma IsPer.add {f : ℤ → Bool} {a b : ℤ} (ha : IsPer f a) (hb : IsPer f b)
 
 lemma IsPer.neg {f : ℤ → Bool} {a : ℤ} (ha : IsPer f a) : IsPer f (-a) := fun i => by
   have h := ha (i + -a)
-  rw [neg_add_cancel_right] at h
-  exact h.symm
+  grind
 
 lemma IsPer.mul_int {f : ℤ → Bool} {a : ℤ} (ha : IsPer f a) (t : ℤ) : IsPer f (t * a) := by
   refine Int.induction_on t ?_ ?_ ?_
@@ -38,9 +37,7 @@ lemma IsPer.mul_int {f : ℤ → Bool} {a : ℤ} (ha : IsPer f a) (t : ℤ) : Is
     exact hi.add ha.neg
 
 lemma val_emod {f : ℤ → Bool} {P : ℕ} (h : IsPer f P) (i : ℤ) : f (i % (P : ℤ)) = f i := by
-  have e : i % (P : ℤ) = i + (-(i / P)) * P := by
-    rw [Int.emod_def]
-    ring
+  have e : i % (P : ℤ) = i + (-(i / P)) * P := by grind [Int.emod_def]
   rw [e]
   exact h.mul_int _ i
 
@@ -77,17 +74,9 @@ def fold (P : ℕ) (i : ℤ) : ℕ :=
   if (i % (P : ℤ)).toNat < (P + 1) / 2 then (i % (P : ℤ)).toNat
   else P - 1 - (i % (P : ℤ)).toNat
 
-lemma fold_lt (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P i < (P + 1) / 2 := by
-  have h0 : 0 ≤ i % (P : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hP.ne')
-  have hlt : i % (P : ℤ) < P := Int.emod_lt_of_pos _ (by exact_mod_cast hP)
-  unfold fold
-  generalize i % (P : ℤ) = r at *
-  split_ifs with h <;> omega
+lemma fold_lt (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P i < (P + 1) / 2 := by grind [fold]
 
-lemma fold_add (P : ℕ) (i : ℤ) : fold P (i + P) = fold P i := by
-  unfold fold
-  have e : i + (P : ℤ) = i + (P : ℤ) * 1 := by ring
-  rw [e, Int.add_mul_emod_self_left]
+lemma fold_add (P : ℕ) (i : ℤ) : fold P (i + P) = fold P i := by simp [fold]
 
 lemma fold_neg (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P (-1 - i) = fold P i := by
   have h0 : 0 ≤ i % (P : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hP.ne')
@@ -95,13 +84,11 @@ lemma fold_neg (P : ℕ) (hP : 0 < P) (i : ℤ) : fold P (-1 - i) = fold P i := 
   have key : (-1 - i) % (P : ℤ) = P - 1 - i % (P : ℤ) := by
     have e : -1 - i = (P - 1 - i % (P : ℤ)) + (P : ℤ) * (-(i / P) - 1) := by
       have h := Int.emod_def i P
-      linear_combination h
+      grind
     rw [e, Int.add_mul_emod_self_left]
     exact Int.emod_eq_of_lt (by linarith) (by linarith)
   unfold fold
-  rw [key]
-  generalize i % (P : ℤ) = r at *
-  split_ifs <;> omega
+  grind
 
 /-- Palindromic words of period `P` are determined by their first half. -/
 noncomputable def palEquiv (P : ℕ) (hP : 0 < P) : PalWord P ≃ (Fin ((P + 1) / 2) → Bool) where
@@ -131,9 +118,8 @@ noncomputable def palEquiv (P : ℕ) (hP : 0 < P) : PalWord P ≃ (Fin ((P + 1) 
     have hfold : fold P ((a.val : ℕ) : ℤ) = a.val := by
       unfold fold
       have e : ((a.val : ℕ) : ℤ) % (P : ℤ) = a.val := Int.emod_eq_of_lt (by omega) (by omega)
-      rw [e]
-      split_ifs <;> omega
-    exact congrArg g (Fin.ext hfold)
+      grind
+    grind
 
 lemma card_palWord (P : ℕ) (hP : 0 < P) : Nat.card (PalWord P) = 2 ^ ((P + 1) / 2) := by
   rw [Nat.card_congr (palEquiv P hP), Nat.card_eq_fintype_card]
@@ -235,9 +221,7 @@ lemma shift_pal_iff (w : ℤ → Bool) (hpal : ∀ i, w (-1 - i) = w i) (k : ℤ
 lemma rel_period {L : ℕ} (w v : PalWord L) (h : (rotation L).r v w) :
     ∃ k : ℤ, IsPer w.val (2 * k) ∧ ∀ i, v.val i = w.val (i + k) := by
   obtain ⟨k0, hk0⟩ := h
-  have hv : ∀ i, v.val i = w.val (i + -k0) := by
-    intro i
-    rw [hk0 (i + -k0), neg_add_cancel_right]
+  have hv : ∀ i, v.val i = w.val (i + -k0) := by grind
   refine ⟨-k0, (shift_pal_iff w.val w.property.2 (-k0)).mp ?_, hv⟩
   intro i
   rw [← hv, ← hv]
@@ -260,8 +244,7 @@ lemma class_single {L : ℕ} (hL : 0 < L) (w v : PalWord L) (m : ℕ) (hm : Odd 
   have hdk : (d : ℤ) ∣ k := by
     have e : k = (m : ℤ) * k - c * (2 * k) := by
       rw [hc]
-      push_cast
-      ring
+      grind
     rw [e]
     exact dvd_sub (Dvd.dvd.mul_right hdm k) (Dvd.dvd.mul_left hd2k c)
   have hpk : IsPer w.val k := (hd k).mpr hdk
@@ -278,7 +261,7 @@ lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2
   obtain ⟨d, hd0, hdp, hd⟩ := exists_minPer w.val L hL w.property.1
   have hdL : d ∣ L := by
     have h := (hd L).mp w.property.1
-    exact_mod_cast h
+    omega
   -- the least period is even
   have hev : ∃ e : ℕ, d = 2 * e := by
     by_contra hne
@@ -290,14 +273,10 @@ lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2
       exact Nat.Coprime.dvd_of_dvd_mul_left hc.symm hdL
     apply hw
     rw [hd]
-    exact_mod_cast hdm
+    omega
   obtain ⟨e, he⟩ := hev
   have he0 : 0 < e := by omega
-  have hde : IsPer w.val (2 * (e : ℤ)) := by
-    have h := hdp
-    rw [he] at h
-    push_cast at h
-    exact h
+  have hde : IsPer w.val (2 * (e : ℤ)) := by grind
   -- the other word: shift by `e`
   have hper' : Function.Periodic (fun i => w.val (i + e)) (L : ℤ) := by
     intro i
@@ -311,8 +290,7 @@ lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2
   · intro heq
     have hpe : IsPer w.val e := by
       intro i
-      have h := congrArg (fun x : PalWord L => x.val i) heq
-      exact h
+      grind
     have hdvd : (d : ℤ) ∣ (e : ℤ) := (hd e).mp hpe
     have hdvd' : d ∣ e := by exact_mod_cast hdvd
     have := Nat.le_of_dvd he0 hdvd'
@@ -324,17 +302,13 @@ lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2
     obtain ⟨t, ht⟩ : ∃ t : ℤ, k = e * t := by
       obtain ⟨t, ht⟩ := hd2k
       refine ⟨t, ?_⟩
-      rw [he] at ht
-      push_cast at ht
-      linarith
+      grind
     rcases Int.even_or_odd t with ⟨r, hr⟩ | ⟨r, hr⟩
     · left
       have hpk : IsPer w.val k := by
         rw [hd]
         refine ⟨r, ?_⟩
-        rw [ht, hr, he]
-        push_cast
-        ring
+        grind
       apply Subtype.ext
       funext i
       rw [hk i, hpk i]
@@ -343,10 +317,7 @@ lemma class_pair {L : ℕ} (hL : 0 < L) (w : PalWord L) (m v : ℕ) (hLm : L = 2
       apply Subtype.ext
       funext i
       show u.val i = w.val (i + e)
-      have e1 : i + k = i + e + r * d := by
-        rw [ht, hr, he]
-        push_cast
-        ring
+      have e1 : i + k = i + e + r * d := by grind
       rw [hk i, e1, hpk (i + e)]
 
 /-- Palindromic words of length `L` with period `m` are the palindromic words of length `m`,
@@ -392,17 +363,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185376.main := by
   obtain ⟨c, hc⟩ := hmodd
   have hm0 : 0 < m := by omega
   have hL : 0 < 2 * n := by omega
-  have hLm : 2 * n = 2 ^ (v + 1) * m := by
-    rw [hm, pow_succ]
-    ring
+  have hLm : 2 * n = 2 ^ (v + 1) * m := by grind
   haveI : Fintype (PalWord (2 * n)) := Fintype.ofEquiv _ (palEquiv (2 * n) hL).symm
   have hcount := count_classes (rotation (2 * n)) {w : PalWord (2 * n) | IsPer w.val m}
     (fun a ha b hb => class_single hL a b m ⟨c, hc⟩ ha hb)
     (fun a ha => class_pair hL a m v hLm ha)
   have hW : Nat.card (PalWord (2 * n)) = 2 ^ n := by
     rw [card_palWord (2 * n) hL]
-    congr 1
-    omega
+    grind
   have hS : Nat.card {w : PalWord (2 * n) | IsPer w.val m} = 2 ^ ((m + 1) / 2) := by
     rw [← card_palWord m hm0]
     exact Nat.card_congr (perEquiv (2 * n) m (2 ^ (v + 1)) hLm)
@@ -415,8 +383,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185376.main := by
   have h2 : (m - 1) / 2 = c := by omega
   have h3 : 2 ^ n = 2 * 2 ^ (n - 1) := by
     rw [← pow_succ']
-    congr 1
-    omega
+    grind
   rw [h1, h3, pow_succ] at hcount
   rw [hexp, h2]
   show Nat.card (Quotient (rotation (2 * n))) = 2 ^ (n - 1) + 2 ^ c
