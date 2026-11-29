@@ -100,40 +100,40 @@ theorem incidentPairs_card_le (A : Finset Point) (p : Space) :
     exact Prod.ext rfl (same_source (mem_filter.mp hab).2 (mem_filter.mp hcd).2)
 
 
-/-- At most one line from each source lies in a fixed affine plane. -/
-theorem plane_line_cap (A : Finset Point) (g h i j : ℝ) (hn : g ≠ 0 ∨ h ≠ 0 ∨ i ≠ 0) :
-    ((A ×ˢ A).filter (fun ab ↦ ∀ t : ℝ, let p := (esLine ab.1 ab.2).atHeight t
-      g * p.2.1 + h * p.2.2 + i*t = j)).card ≤ A.card := by
-  apply card_le_card_of_injOn Prod.fst
-  · intro q hq
-    exact (mem_product.mp (mem_filter.mp hq).1).1
-  · rintro ⟨a,b⟩ hab ⟨c,d⟩ hcd he
-    change a = c at he
-    subst c
-    have hb := (mem_filter.mp hab).2
-    have hd := (mem_filter.mp hcd).2
-    have b0 := hb 0
-    have b1 := hb 1
-    have d0 := hd 0
-    have d1 := hd 1
-    simp only [esLine, ESLine.atHeight, zero_mul, one_mul, mul_zero, mul_one,
-      add_zero] at b0 b1 d0 d1
-    have nz : g^2 + h^2 ≠ 0 := by
-      intro e
-      have hg : g = 0 := by nlinarith [sq_nonneg h, sq_nonneg g]
-      have hh : h = 0 := by nlinarith [sq_nonneg g, sq_nonneg h]
-      rcases hn with hg'|hh'|hi
-      · exact hg' hg
-      · exact hh' hh
-      · apply hi
-        rw [hg, hh] at b0 b1
-        linarith only [b0,b1]
-    have e : g*(b 0-d 0) + h*(b 1-d 1) = 0 := by linarith only [b0,d0]
-    have f : g*(b 1-d 1) - h*(b 0-d 0) = 0 := by linarith only [b0,d0,b1,d1]
-    have ex : (g^2+h^2)*(b 0-d 0) = 0 := by linear_combination g*e - h*f
-    have ey : (g^2+h^2)*(b 1-d 1) = 0 := by linear_combination h*e + g*f
-    exact Prod.ext rfl (point_ext (sub_eq_zero.mp ((mul_eq_zero.mp ex).resolve_left nz))
-      (sub_eq_zero.mp ((mul_eq_zero.mp ey).resolve_left nz)))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /-- Finite-set form of the two rich-point estimates for the Elekes–Sharir lines. -/
 def RichPointBound : Prop :=
@@ -368,203 +368,203 @@ section Quadrics
 open MvPolynomial
 private abbrev Poly₂ := MvPolynomial (Fin 2) ℂ
 
-/-- General affine quadratic, in coordinates (x,y,z). -/
-def quadratic {R : Type*} [CommRing R] (c : Fin 10 → R) (x y z : R) : R :=
-  (c 0*x+c 1*y+c 2*z+c 3)*x + (c 4*y+c 5*z+c 6)*y + (c 7*z+c 8)*z+c 9
+
+
+
 
 private def leftCoord (a : Point) : ℂ := ⟨a 0,-a 1⟩
 private def rightCoord (b : Point) : ℂ := ⟨b 0,b 1⟩
 
-private noncomputable def slicePoly (c : Fin 10 → ℝ) : Poly₂ :=
-  quadratic (fun i ↦ C (c i : ℂ)) (X 0 + X 1) (C Complex.I * (X 0 - X 1)) (C Complex.I)
 
-private theorem eval_slice (c : Fin 10 → ℝ) (v : Fin 2 → ℂ) :
-    eval v (slicePoly c) = quadratic (fun i ↦ (c i : ℂ))
-      (v 0+v 1) (Complex.I*(v 0-v 1)) Complex.I := by
-  simp [slicePoly, quadratic]
 
-private theorem slice_degree (c : Fin 10 → ℝ) : (slicePoly c).totalDegree ≤ 2 := by
-  let x : Poly₂ := X 0 + X 1
-  let y : Poly₂ := C Complex.I * (X 0 - X 1)
-  have hx : x.totalDegree ≤ 1 := (totalDegree_add ..).trans (by simp)
-  have hy : y.totalDegree ≤ 1 := by
-    apply (totalDegree_mul ..).trans
-    simp only [totalDegree_C, zero_add]
-    exact (totalDegree_sub ..).trans (by simp)
-  have mulC (a : ℂ) (p : Poly₂) {d : ℕ} (hd : p.totalDegree ≤ d) :
-      (C a*p).totalDegree ≤ d :=
-    (totalDegree_mul ..).trans (by simpa only [totalDegree_C, zero_add] using hd)
-  have cc (a : ℂ) : (C a : Poly₂).totalDegree ≤ 1 := by simp
-  have sumD (p q : Poly₂) {d : ℕ} (hp : p.totalDegree ≤ d) (hq : q.totalDegree ≤ d) :
-      (p+q).totalDegree ≤ d := (totalDegree_add ..).trans (max_le hp hq)
-  have prodD (p q : Poly₂) (hp : p.totalDegree ≤ 1) (hq : q.totalDegree ≤ 1) :
-      (p*q).totalDegree ≤ 2 := (totalDegree_mul ..).trans (Nat.add_le_add hp hq)
-  change (quadratic _ x y _).totalDegree ≤ 2
-  unfold quadratic
-  apply sumD
-  · apply sumD
-    · apply sumD
-      · apply prodD _ _ _ hx
-        exact sumD _ _ (sumD _ _ (sumD _ _ (mulC _ _ hx) (mulC _ _ hy))
-          (mulC _ _ (cc _))) (cc _)
-      · apply prodD _ _ _ hy
-        exact sumD _ _ (sumD _ _ (mulC _ _ hy) (mulC _ _ (cc _))) (cc _)
-    · exact prodD _ _ (sumD _ _ (mulC _ _ (cc _)) (cc _)) (cc _)
-  · simp
 
-private theorem line_slice_zero (c : Fin 10 → ℝ) (a b : Point)
-    (h : ∀ t : ℝ, let p := (esLine a b).atHeight t; quadratic c p.2.1 p.2.2 t = 0) :
-    eval ![leftCoord a,rightCoord b] (slicePoly c) = 0 := by
-  have h0 := h 0
-  have hp := h 1
-  have hm := h (-1)
-  simp only [esLine, ESLine.atHeight, quadratic, zero_mul, mul_zero, one_mul, mul_one,
-    neg_one_mul, mul_neg_one, add_zero] at h0 hp hm
-  rw [eval_slice]
-  apply Complex.ext <;>
-    simp [quadratic, leftCoord, rightCoord, Complex.add_re, Complex.add_im, Complex.sub_re,
-      Complex.sub_im, Complex.mul_re, Complex.mul_im]
-  · linear_combination 2*h0 - hp/2 - hm/2
-  · linear_combination hp/2 - hm/2
 
-/-- A zero slice at imaginary height forces the original real quadratic to be
-a scalar multiple of 1+z². -/
-private theorem degenerate_slice (c : Fin 10 → ℝ) (hz : slicePoly c = 0) (x y t : ℝ) :
-    quadratic c x y t = c 7 * (1+t^2) := by
-  let v : Fin 2 → ℂ := ![((x : ℂ)-Complex.I*y)/2, ((x : ℂ)+Complex.I*y)/2]
-  have h := eval_slice c v
-  have hx : v 0 + v 1 = (x : ℂ) := by dsimp [v]; ring
-  have hy : Complex.I*(v 0 - v 1) = (y : ℂ) := by
-    dsimp [v]
-    linear_combination (-(y : ℂ))*Complex.I_mul_I
-  rw [hz, map_zero, hx, hy] at h
-  have hr := congrArg Complex.re h
-  have hi := congrArg Complex.im h
-  simp [quadratic, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im] at hr hi
-  unfold quadratic
-  linear_combination -hr - t*hi
 
-/-- Every proper affine quadric contains at most 4|A| Elekes–Sharir lines.
-At imaginary height each endpoint pair is a point of a Cartesian grid in ℂ².
-Schwartz–Zippel bounds the number on the specialized quadratic. -/
-theorem quadric_line_cap (A : Finset Point) (c : Fin 10 → ℝ)
-    (proper : ∃ x y z : ℝ, quadratic c x y z ≠ 0) :
-    ((A ×ˢ A).filter (fun ab ↦ ∀ t : ℝ, let p := (esLine ab.1 ab.2).atHeight t
-      quadratic c p.2.1 p.2.2 t = 0)).card ≤ 4*A.card := by
-  classical
-  let L := (A ×ˢ A).filter (fun ab ↦ ∀ t : ℝ, let p := (esLine ab.1 ab.2).atHeight t
-    quadratic c p.2.1 p.2.2 t = 0)
-  change L.card ≤ _
-  obtain hL | ⟨ab,hab⟩ := L.eq_empty_or_nonempty
-  · simp [hL]
-  have hq := (mem_filter.mp hab).2
-  have hn : slicePoly c ≠ 0 := by
-    intro hz
-    have hh := hq 0
-    dsimp only at hh
-    rw [degenerate_slice c hz] at hh
-    norm_num at hh
-    obtain ⟨x,y,z,hxyz⟩ := proper
-    exact hxyz (by rw [degenerate_slice c hz, hh, zero_mul])
-  let S := A.image leftCoord ∪ A.image rightCoord
-  have hs : S.Nonempty := ⟨_,mem_union_left _ (mem_image_of_mem _ (mem_product.mp (mem_filter.mp hab).1).1)⟩
-  let V := (Fintype.piFinset fun _ : Fin 2 ↦ S).filter (fun v ↦ eval v (slicePoly c) = 0)
-  have inj : L.card ≤ V.card := by
-    apply card_le_card_of_injOn (fun ab : Pair ↦ ![leftCoord ab.1,rightCoord ab.2])
-    · intro q hq
-      obtain ⟨hm,h⟩ := mem_filter.mp hq
-      refine mem_filter.mpr ⟨Fintype.mem_piFinset.mpr ?_,line_slice_zero c _ _ h⟩
-      intro i
-      fin_cases i
-      · exact mem_union_left _ (mem_image_of_mem _ (mem_product.mp hm).1)
-      · exact mem_union_right _ (mem_image_of_mem _ (mem_product.mp hm).2)
-    · intro q _ r _ he
-      have h₀ := congrFun he 0
-      have h₁ := congrFun he 1
-      change leftCoord q.1 = leftCoord r.1 at h₀
-      change rightCoord q.2 = rightCoord r.2 at h₁
-      exact Prod.ext (point_ext (congrArg Complex.re h₀)
-        (neg_inj.mp (congrArg Complex.im h₀)))
-        (point_ext (congrArg Complex.re h₁) (congrArg Complex.im h₁))
-  have hspos : 0 < (S.card : ℚ≥0) := by exact_mod_cast hs.card_pos
-  have hz := schwartz_zippel_totalDegree hn S
-  change (V.card : ℚ≥0) / (S.card : ℚ≥0)^2 ≤ _ at hz
-  rw [div_le_div_iff₀ (by positivity) hspos] at hz
-  have h' : (V.card : ℚ≥0)*S.card ≤ ((slicePoly c).totalDegree * (S.card : ℚ≥0))*S.card := by
-    simpa [pow_two,mul_assoc] using hz
-  have hV : V.card ≤ (slicePoly c).totalDegree * S.card := by
-    exact_mod_cast (le_of_mul_le_mul_right h' hspos)
-  have hS : S.card ≤ A.card + A.card := (card_union_le ..).trans (Nat.add_le_add card_image_le card_image_le)
-  exact inj.trans (hV.trans ((Nat.mul_le_mul (slice_degree c) hS).trans (by omega)))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 end Quadrics
 
 
-/-- Guth–Katz incidence estimate restricted to lines transverse to the height
-planes. Every such line has the unique parametrization used by ESLine. -/
-def LineIncidenceBound : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (L : Finset ESLine), L.card = n^2 →
-    (∀ g h i j : ℝ, (g ≠ 0 ∨ h ≠ 0 ∨ i ≠ 0) →
-      (L.filter (fun l ↦ ∀ t : ℝ, let p := l.atHeight t
-        g*p.2.1 + h*p.2.2 + i*t = j)).card ≤ n) →
-    (∀ c : Fin 10 → ℝ, (∃ x y z : ℝ, quadratic c x y z ≠ 0) →
-      (L.filter (fun l ↦ ∀ t : ℝ, let p := l.atHeight t
-        quadratic c p.2.1 p.2.2 t = 0)).card ≤ 4*n) →
-    ∀ k : ℕ, 2 ≤ k → k ≤ n → ∀ B : Finset Space,
-      (∀ p ∈ B, k ≤ (L.filter (fun l ↦ l.Contains p)).card) →
-        (B.card : ℝ) * (k : ℝ)^2 ≤ C * (n : ℝ)^3
 
-theorem rich_of_line_incidence (h : LineIncidenceBound) : RichPointBound := by
-  classical
-  obtain ⟨C,hC,bound⟩ := h
-  refine ⟨C,hC,?_⟩
-  intro A
-  let f (ab : Pair) := esLine ab.1 ab.2
-  let L := (A ×ˢ A).image f
-  have cardL : L.card = A.card^2 := by
-    rw [card_image_iff.mpr esLine_injective.injOn, card_product, pow_two]
-  have filterL (P : ESLine → Prop) :
-      (L.filter P).card = ((A ×ˢ A).filter fun ab ↦ P (f ab)).card := by
-    unfold L
-    rw [filter_image, card_image_iff.mpr esLine_injective.injOn]
-  have core := bound A.card L cardL
-  apply fun k hk hkn B hb ↦ core ?_ ?_ k hk hkn B (fun p hp ↦ by rw [filterL]; exact hb p hp)
-  · intro g h i j hn
-    rw [filterL]
-    exact plane_line_cap A g h i j hn
-  · intro c hc
-    rw [filterL]
-    exact quadric_line_cap A c hc
 
-/-- The complete distinct-distance reduction, with the incidence theorem as
-its single remaining hypothesis. -/
-theorem solution_of_line_incidence (h : LineIncidenceBound) :
-    OMA.DistinctDistanceBound :=
-  solution_of_incidence (rich_of_line_incidence h)
 
-/-- Reversed displacements contribute at most one fourth endpoint per triple. -/
-theorem halfturn_count (A : Finset Point) :
-    ((A.offDiag ×ˢ A.offDiag).filter fun q ↦ q.1.2-q.1.1 = -(q.2.2-q.2.1)).card ≤ A.card^3 := by
-  refine le_trans (Finset.card_le_card_of_injOn (fun q => (q.1.1, q.1.2, q.2.1))
-    (t := A ×ˢ A ×ˢ A) ?_ ?_) ?_
-  · intro q hq
-    have hq' := Finset.mem_filter.mp (Finset.mem_coe.mp hq)
-    obtain ⟨hpq, -⟩ := hq'
-    obtain ⟨h1, h2⟩ := Finset.mem_product.mp hpq
-    have h1' := Finset.mem_offDiag.mp h1
-    have h2' := Finset.mem_offDiag.mp h2
-    simp only [Finset.mem_coe, Finset.mem_product]
-    exact ⟨h1'.1, h1'.2.1, h2'.1⟩
-  · intro q hq q' hq' heq
-    have h := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2
-    have h' := (Finset.mem_filter.mp (Finset.mem_coe.mp hq')).2
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨e1, e2, e3⟩ := heq
-    have k : q.2.2 = q.2.1 - (q.1.2 - q.1.1) := by rw [h]; abel
-    have k' : q'.2.2 = q'.2.1 - (q'.1.2 - q'.1.1) := by rw [h']; abel
-    refine Prod.ext (Prod.ext e1 e2) (Prod.ext e3 ?_)
-    rw [k, k', e1, e2, e3]
-  · rw [Finset.card_product, Finset.card_product]
-    exact le_of_eq (by ring)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 end OMA
 
@@ -572,8 +572,8 @@ namespace OMA
 open Finset MvPolynomial
 open scoped Classical
 
-/-- The odd-map formulation of Borsuk–Ulam, restricted to maps extending
-continuously over the ambient coefficient space. -/
+
+
 def OddZero (m : ℕ) : Prop :=
   ∀ F : (Fin (m+1) → ℝ) → (Fin m → ℝ), Continuous F →
     (∀ v, F (-v) = -F v) → ∃ v, v ≠ 0 ∧ F v = 0
@@ -2133,11 +2133,11 @@ end OMA
 -/
 
 section
-/-
-Copyright (c) 2026 Mario Ullrich. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mario Ullrich
--/
+
+
+
+
+
 
 /-
 # Simplices of the Kuhn triangulation of an integer grid
@@ -2185,7 +2185,7 @@ namespace GridSimplex
 
 variable {n N : ℕ} {s : Finset (Fin n → ℤ)}
 
-/- ### The grid -/
+
 
 /-- The integer points of the cube `[-N, N]ⁿ`. -/
 def grid (n N : ℕ) : Finset (Fin n → ℤ) :=
@@ -2212,14 +2212,14 @@ theorem zero_mem_grid : (0 : Fin n → ℤ) ∈ grid n N := by simp
 extremal. -/
 def IsBoundary (N : ℕ) (v : Fin n → ℤ) : Prop := ∃ i, v i = (N : ℤ) ∨ v i = -(N : ℤ)
 
-/-- Reflection preserves the boundary. -/
-theorem isBoundary_neg {v : Fin n → ℤ} (hv : IsBoundary N v) : IsBoundary N (-v) := by
-  obtain ⟨i, hi⟩ := hv
-  refine ⟨i, ?_⟩
-  simp only [Pi.neg_apply]
-  omega
 
-/- ### Labels -/
+
+
+
+
+
+
+
 
 /-- A coordinate together with a sign: `true` stands for `+`, `false` for `−`. -/
 abbrev Label (n : ℕ) := Fin n × Bool
@@ -2236,12 +2236,12 @@ theorem negLabel_negLabel (p : Label n) : negLabel (negLabel p) = p := by
 @[simp]
 theorem negLabel_fst (p : Label n) : (negLabel p).1 = p.1 := rfl
 
-/-- `negLabel` has no fixed point. -/
-theorem negLabel_ne (p : Label n) : negLabel p ≠ p := by
-  simp [negLabel, Prod.ext_iff]
 
-/-- Membership in a set of labels closed under nothing: reflecting the label instead of the
-set. -/
+
+
+
+
+
 theorem mem_image_negLabel {t : Finset (Label n)} {p : Label n} :
     p ∈ t.image negLabel ↔ negLabel p ∈ t := by
   constructor
@@ -2251,7 +2251,7 @@ theorem mem_image_negLabel {t : Finset (Label n)} {p : Label n} :
   · intro h
     exact Finset.mem_image.2 ⟨negLabel p, h, negLabel_negLabel p⟩
 
-/- ### Simplices -/
+
 
 /-- A simplex of the Kuhn triangulation of the grid: a nonempty set of grid points that is
 a chain for the coordinatewise order and whose points differ by at most one in every
@@ -2260,13 +2260,13 @@ coordinate.
 These are exactly the faces of the triangulation; a top-dimensional one is a chain
 `v < v + e_{i₁} < v + e_{i₁} + e_{i₂} < …`. -/
 structure IsSimplex (N : ℕ) (s : Finset (Fin n → ℤ)) : Prop where
-  /-- A simplex has a vertex. -/
+
   nonempty : s.Nonempty
-  /-- Its vertices are grid points. -/
+
   subset_grid : s ⊆ grid n N
-  /-- Its vertices are comparable. -/
+
   chain : IsChain (· ≤ ·) (s : Set (Fin n → ℤ))
-  /-- Its vertices differ by at most one in every coordinate. -/
+
   sub_le_one : ∀ x ∈ s, ∀ y ∈ s, ∀ i, y i - x i ≤ 1
 
 /-- A simplex lies in one closed orthant: no coordinate is positive at one vertex and
@@ -2302,7 +2302,7 @@ theorem isSimplex_singleton {v : Fin n → ℤ} (hv : v ∈ grid n N) :
     omega
 
 
-/- ### Signs and directions -/
+
 
 /-- The signs of `s`: the label `(i, true)` occurs when some vertex has positive `i`-th
 coordinate, and `(i, false)` when some vertex has negative `i`-th coordinate. -/
@@ -2350,10 +2350,10 @@ theorem signs_subset {t : Finset (Fin n → ℤ)} (hts : t ⊆ s) : signs t ⊆ 
   · obtain ⟨x, hx, hxi⟩ := mem_signs_true.1 hp
     exact mem_signs_true.2 ⟨x, hts hx, hxi⟩
 
-/-- Directions of a subset are directions. -/
-theorem directions_subset {t : Finset (Fin n → ℤ)} (hts : t ⊆ s) :
-    directions t ⊆ directions s :=
-  Finset.image_subset_image (signs_subset hts)
+
+
+
+
 
 /-- A simplex lies in one closed orthant: its signs contain no pair of opposite labels. -/
 theorem IsSimplex.not_mem_signs_negLabel (hs : IsSimplex N s) {p : Label n}
@@ -2414,7 +2414,7 @@ theorem eq_singleton_zero (hs : IsSimplex N s) (h1 : s.card = 1)
   rw [this]
 
 
-/- ### The least vertex -/
+
 
 /-- A nonempty finite chain of integer vectors has a least element: the one of smallest
 coordinate sum. -/
@@ -2529,7 +2529,7 @@ theorem IsSimplex.eq_add_ite (hs : IsSimplex N s) {a x : Fin n → ℤ} (ha : a 
   · rw [if_neg (by simp [h]), h, add_zero]
   · rw [if_pos (by simp [h]), h]
 
-/- ### Ranks -/
+
 
 /-- The rank of a vertex relative to a base point: the number of coordinates in which it is
 larger.  Measured from the least vertex of a simplex, the rank increases strictly along
@@ -2590,12 +2590,12 @@ theorem IsSimplex.card_le_card_directions_succ (hs : IsSimplex N s) :
   exact (hs.card_le_card_step_succ ha hbot htop).trans
     (Nat.succ_le_succ (Finset.card_le_card (step_subset_directions ha hb)))
 
-/- ### Saturated simplices
 
-A simplex with one more vertex than its total step set has coordinates is as long as it
-can be: its ranks then run through every value from `0` upwards, so consecutive vertices
-differ by a single unit step.  This is what pins down the ways of extending it by one
-vertex. -/
+
+
+
+
+
 
 /-- A simplex with one more vertex than it has directions is saturated: every direction is
 already a coordinate in which the greatest vertex exceeds the least one. -/
@@ -2672,12 +2672,12 @@ theorem IsSimplex.exists_eq_add_single (hs : IsSimplex N s) {a b x y : Fin n →
     rw [hs.eq_add_ite ha hbot hx j, hs.eq_add_ite ha hbot hy j, hstep]
     simp [Finset.mem_insert, hj]
 
-/- ### Extending a simplex by one vertex
 
-A vertex added to a simplex sits below all of it, above all of it, or strictly between two
-consecutive vertices.  In each position the added vertex is adjacent in the chain to a
-vertex of the original simplex, so in a saturated simplex it differs from that vertex by a
-single unit step. -/
+
+
+
+
+
 
 /-- Inserting a vertex that is comparable with every vertex of a simplex and differs from
 each by at most one in every coordinate again gives a simplex. -/
@@ -2824,10 +2824,10 @@ theorem IsSimplex.const_of_insert_top {w b : Fin n → ℤ} {p : Fin n}
   have h2 : z p ≤ b p := Pi.le_def.1 (htop z hz) p
   omega
 
-/- ### Raising and lowering a coordinate
 
-The vertices that extend a simplex differ from one of its vertices in a single coordinate,
-by one. -/
+
+
+
 
 /-- The point obtained from `x` by raising the coordinate `p` by one. -/
 def raise (x : Fin n → ℤ) (p : Fin n) : Fin n → ℤ := Function.update x p (x p + 1)
@@ -2862,22 +2862,22 @@ theorem le_raise (x : Fin n → ℤ) (p : Fin n) : x ≤ raise x p := by
   · simp
   · simp [h]
 
-/-- Lowering a coordinate decreases the point. -/
-theorem lower_le (x : Fin n → ℤ) (p : Fin n) : lower x p ≤ x := by
-  refine Pi.le_def.2 fun j => ?_
-  rcases eq_or_ne j p with rfl | h
-  · simp
-  · simp [h]
+
+
+
+
+
+
 
 /-- Raising in different coordinates gives different points. -/
 theorem raise_ne_raise {x : Fin n → ℤ} {p q : Fin n} (h : p ≠ q) : raise x p ≠ raise x q :=
   fun hcon => by simpa [h, raise_apply_of_ne x h] using congrFun hcon p
 
-/- ### Extremal faces
 
-A simplex on which one coordinate takes the same extreme value `N` or `-N` at every vertex
-lies in a face of the cube.  These are the simplices the parity argument pairs up by
-reflection. -/
+
+
+
+
 
 /-- One coordinate is constantly `N`, or constantly `-N`, on `s`. -/
 def IsExtremal (N : ℕ) (s : Finset (Fin n → ℤ)) : Prop :=
@@ -2913,12 +2913,12 @@ theorem IsExtremal.neg_ne (h : IsExtremal N s) (hs : s.Nonempty) (hN : 0 < N) : 
     simp only [Pi.neg_apply] at h2
     omega
 
-/- ### Inserting a vertex
 
-Three ways of extending a simplex by one vertex: between two consecutive vertices, one
-unit step below the least, and one unit step above the greatest.  In each case the
-resulting set is again a simplex, and under the stated conditions it carries no new
-sign. -/
+
+
+
+
+
 
 /-- Inserting a vertex between two consecutive vertices gives a simplex. -/
 theorem IsSimplex.insert_between (hs : IsSimplex N s) {x y w : Fin n → ℤ} (hx : x ∈ s)
@@ -3041,10 +3041,10 @@ theorem signs_insert_raise_subset {b : Fin n → ℤ} {p : Fin n} (hb : b ∈ s)
   · rw [raise_apply_of_ne _ hne']
     exact ⟨fun h => ⟨b, hb, h⟩, fun h => ⟨b, hb, h⟩⟩
 
-/- ### Excluding positions for a new vertex
 
-Which of the three positions a new vertex can take is decided by the size of the total
-step set, compared with the number of directions the enlarged simplex is allowed. -/
+
+
+
 
 /-- A coordinate in which the greatest vertex does not exceed the least one is constant. -/
 theorem const_of_not_mem_step {a b : Fin n → ℤ} (hbot : ∀ z ∈ s, a ≤ z)
@@ -3401,11 +3401,11 @@ theorem card_extensions_eq_one (hs : IsSimplex N s) (hN : 0 < N)
   · obtain ⟨b, hb, htop⟩ := hs.exists_top
     rw [extensions_eq_singleton_raise hs hN hcard hb htop hpos hneg, Finset.card_singleton]
 
-/- ### Simplices with as many vertices as directions
 
-The remaining shape.  Such a simplex is one vertex short of filling its chain, and the
-missing vertex can be supplied in exactly two ways, unless one coordinate sits at the
-boundary of the cube, which blocks one of them. -/
+
+
+
+
 
 /-- A point has rank zero relative to itself. -/
 @[simp]
@@ -3881,7 +3881,7 @@ theorem card_extensions_eq_one_of_isExtremal (hs : IsSimplex N s) (hN : 0 < N)
       subst hw
       exact h1
 
-/- ### Reflection -/
+
 
 /-- The reflection of a simplex in the origin is a simplex. -/
 theorem IsSimplex.neg (hs : IsSimplex N s) : IsSimplex N (-s) where
@@ -3950,11 +3950,11 @@ end GridSimplex
 end
 
 section
-/-
-Copyright (c) 2026 Mario Ullrich. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mario Ullrich
--/
+
+
+
+
+
 
 /-
 # Tucker's lemma
@@ -4045,7 +4045,7 @@ namespace GridSimplex
 
 variable {n N : ℕ} {lam : (Fin n → ℤ) → Label n} {s : Finset (Fin n → ℤ)}
 
-/- ### Labels on a simplex -/
+
 
 /-- The labels occurring on a set of grid points. -/
 def labels (lam : (Fin n → ℤ) → Label n) (s : Finset (Fin n → ℤ)) : Finset (Label n) :=
@@ -4078,15 +4078,15 @@ theorem labels_neg_of_antipodal
   · rintro ⟨q, ⟨y, hy, rfl⟩, rfl⟩
     exact ⟨-y, Finset.mem_neg.2 ⟨y, hy, rfl⟩, h y hy⟩
 
-/- ### Happy simplices -/
+
 
 /-- A simplex is **happy** for a labelling when every sign it carries occurs as a label on
 it.  The parity argument runs over the happy simplices. -/
 structure IsHappy (N : ℕ) (lam : (Fin n → ℤ) → Label n) (s : Finset (Fin n → ℤ)) :
     Prop where
-  /-- A happy simplex is a simplex. -/
+
   isSimplex : IsSimplex N s
-  /-- Every sign it carries occurs as a label. -/
+
   signs_subset : signs s ⊆ labels lam s
 
 /-- A happy simplex has at least as many labels as directions. -/
@@ -4108,25 +4108,25 @@ theorem IsHappy.shape (h : IsHappy N lam s) :
   have h3 : s.card ≤ (directions s).card + 1 := h.isSimplex.card_le_card_directions_succ
   omega
 
-/- ### Doors
 
-Two happy simplices are joined when one is obtained from the other by deleting a vertex
-and already carries all of its signs.  The parity argument counts these incidences twice,
-once from each end. -/
+
+
+
+
 
 /-- `σ` is a **door** of `τ`: it is `τ` with one vertex deleted, still nonempty, and it
 already carries every sign of `τ`. -/
 structure IsDoor (N : ℕ) (lam : (Fin n → ℤ) → Label n) (σ τ : Finset (Fin n → ℤ)) :
     Prop where
-  /-- The larger set is a simplex. -/
+
   isSimplex : IsSimplex N τ
-  /-- The smaller one is contained in it. -/
+
   subset : σ ⊆ τ
-  /-- with one vertex fewer. -/
+
   card_succ : σ.card + 1 = τ.card
-  /-- The smaller one is not empty. -/
+
   nonempty : σ.Nonempty
-  /-- Every sign of the larger one already occurs as a label on the smaller one. -/
+
   signs_subset : signs τ ⊆ labels lam σ
 
 /-- The smaller end of a door is happy. -/
@@ -4290,10 +4290,10 @@ theorem downDeg_eq_card_filter (hs : IsSimplex N s) :
     rw [Finset.mem_coe, Finset.mem_filter]
     exact ⟨hwmem, by rw [herase]; exact hσ.2.nonempty, by rw [herase]; exact hσ.2.signs_subset⟩
 
-/- ### Labellings without a complementary edge
 
-Tucker's lemma is proved by contradiction, so the whole degree computation runs under the
-assumption that no simplex carries a pair of opposite labels. -/
+
+
+
 
 /-- A labelling **separates** when no simplex of the grid carries a pair of opposite
 labels.  Tucker's lemma says that a labelling antipodal on the boundary never does. -/
@@ -4308,7 +4308,7 @@ theorem Separates.negLabel_not_mem_labels (hsep : Separates N lam) (hs : IsSimpl
   obtain ⟨y, hy, hy'⟩ := mem_labels.1 hcon
   exact hsep s hs y hy x hx hy'
 
-/- ### The shape of a happy simplex, in detail -/
+
 
 /-- A happy simplex with as many labels as directions carries exactly its signs. -/
 theorem IsHappy.labels_eq_signs (h : IsHappy N lam s)
@@ -4356,10 +4356,10 @@ theorem card_filter_lam_eq {l : Label n} [DecidablePred fun w : Fin n → ℤ =>
   simp only [Finset.mem_filter, Finset.mem_singleton]
   exact ⟨fun hy => hinj hy.1 hx (by rw [hy.2, hxl]), fun hy => ⟨hy ▸ hx, hy ▸ hxl⟩⟩
 
-/- ### The degree of a happy simplex
 
-A happy simplex has degree two, except for the origin alone and for those with one
-coordinate at the boundary of the cube, which have degree one. -/
+
+
+
 
 /-- A happy simplex with one more vertex and one more label than it has directions has
 exactly one door above it. -/
@@ -4579,7 +4579,7 @@ theorem odd_deg_iff (hsep : Separates N lam) (hN : 0 < N) (h : IsHappy N lam s) 
         · exact absurd hc hnotb
     · omega
 
-/- ### Tucker's lemma -/
+
 
 /-- **Tucker's lemma.**
 
@@ -4670,11 +4670,11 @@ end GridSimplex
 end
 
 section
-/-
-Copyright (c) 2026 Mario Ullrich. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mario Ullrich
--/
+
+
+
+
+
 
 /-
 # The Borsuk–Ulam theorem
