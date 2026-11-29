@@ -1,8 +1,0 @@
-Catalogue commit: 36fb580be8e2d1f941e799bd0fb7614e5e044b97
-Lean: 4.36.0
-
-STATEMENT LOCK CHECK PASSED: 130 frozen files match SHA-256 hashes.
-VERIFIED quantum-squashed-entanglement-faithfulness: OK proof of InfoTheory.Problems.QuantumSquashedEntanglementFaithfulness.Statement; axioms: #[propext, Quot.sound, Classical.choice] (leanchecker + CheckSolution passed)
-
-SHA-256 of the verified sources
-b9cd4ea6b3d7c7842e78b34a966a119d3331d64ab72823669a552bc8905ccf0d  lean/InfoTheory/Solutions/QuantumSquashedEntanglementFaithfulness.lean
