@@ -28,41 +28,26 @@ theorem th_step (P B U V S : PowerSeries ℚ) (h : P * B = U + V * S) :
 theorem ne_of_coeff (p : PowerSeries ℚ) (m : ℕ) (h : coeff m p ≠ 0) : p ≠ 0 := by
   intro h0; rw [h0, map_zero] at h; exact h rfl
 
+
+theorem dr {p q : PowerSeries ℚ} (h : d⁄dX ℚ p = q := by
+    simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
+      add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
+      neg_zero]
+    try simp only [map_ofNat]
+    try push_cast
+    try ring) : d⁄dX ℚ p = q := h
+
 set_option maxHeartbeats 2000000 in
 theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X ^ 2)
     (hL : (2 - 6 * X + 4 * X ^ 2 + 2 * X ^ 4) * A = (1 - X - 2 * X ^ 3) + (-1 + X) * S) :
     (-8 * X + 16 * X ^ 2 - 4 * X ^ 3 + 4 * X ^ 4 + 4 * X ^ 5 + 16 * X ^ 6) * (A) + (5 - 9 * X - 14 * X ^ 2 + 24 * X ^ 3 - 3 * X ^ 4 + 16 * X ^ 6) * (X * d⁄dX ℚ A) + (-1 + 3 * X + 2 * X ^ 2 - 12 * X ^ 3 + 7 * X ^ 4 + 4 * X ^ 6) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) = 6 * X ^ 2 - 8 * X ^ 3 - 4 * X ^ 4 - 4 * X ^ 5 := by
-  have hdD : d⁄dX ℚ (1 - 4 * X ^ 2 : PowerSeries ℚ) = -8 * X := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+  have hdD : d⁄dX ℚ (1 - 4 * X ^ 2 : PowerSeries ℚ) = -8 * X := dr
   have hS1 := sq_step S _ hS
   rw [hdD] at hS1
   have L0 := hL
-  have dP1 : d⁄dX ℚ (2 - 6 * X + 4 * X ^ 2 + 2 * X ^ 4 : PowerSeries ℚ) = -6 + 8 * X + 8 * X ^ 3 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
-  have dU1 : d⁄dX ℚ (1 - X - 2 * X ^ 3 : PowerSeries ℚ) = -1 - 6 * X ^ 2 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
-  have dV1 : d⁄dX ℚ (-1 + X : PowerSeries ℚ) = 1 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+  have dP1 : d⁄dX ℚ (2 - 6 * X + 4 * X ^ 2 + 2 * X ^ 4 : PowerSeries ℚ) = -6 + 8 * X + 8 * X ^ 3 := dr
+  have dU1 : d⁄dX ℚ (1 - X - 2 * X ^ 3 : PowerSeries ℚ) = -1 - 6 * X ^ 2 := dr
+  have dV1 : d⁄dX ℚ (-1 + X : PowerSeries ℚ) = 1 := dr
   have E1 := th_step _ _ _ _ _ L0
   simp only [dP1, dU1, dV1] at E1
   have L1 : (2 - 12 * X + 18 * X ^ 2 + 24 * X ^ 3 - 92 * X ^ 4 + 84 * X ^ 5 - 40 * X ^ 6 + 48 * X ^ 7 - 30 * X ^ 8 - 8 * X ^ 10) * (X * d⁄dX ℚ A) = (2 * X - 4 * X ^ 2 - 12 * X ^ 3 + 24 * X ^ 4 + 15 * X ^ 5 - 32 * X ^ 6 + 6 * X ^ 7 - 8 * X ^ 9) + (-2 * X + 8 * X ^ 2 - 10 * X ^ 3 + 8 * X ^ 4 - 3 * X ^ 5 - 12 * X ^ 6 + 8 * X ^ 7) * S := by
@@ -71,27 +56,9 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 4 * X ^ 2)
       simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
     apply mul_left_cancel₀ hg
     linear_combination (2 * X - 6 * X ^ 2 - 4 * X ^ 3 + 24 * X ^ 4 - 14 * X ^ 5 - 8 * X ^ 7) * E1 + (6 * X - 8 * X ^ 2 - 24 * X ^ 3 + 24 * X ^ 4 + 32 * X ^ 6) * L0 + (-X + 4 * X ^ 2 - 5 * X ^ 3 + 2 * X ^ 4 - X ^ 5 + X ^ 6) * hS1
-  have dP2 : d⁄dX ℚ (2 - 12 * X + 18 * X ^ 2 + 24 * X ^ 3 - 92 * X ^ 4 + 84 * X ^ 5 - 40 * X ^ 6 + 48 * X ^ 7 - 30 * X ^ 8 - 8 * X ^ 10 : PowerSeries ℚ) = -12 + 36 * X + 72 * X ^ 2 - 368 * X ^ 3 + 420 * X ^ 4 - 240 * X ^ 5 + 336 * X ^ 6 - 240 * X ^ 7 - 80 * X ^ 9 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
-  have dU2 : d⁄dX ℚ (2 * X - 4 * X ^ 2 - 12 * X ^ 3 + 24 * X ^ 4 + 15 * X ^ 5 - 32 * X ^ 6 + 6 * X ^ 7 - 8 * X ^ 9 : PowerSeries ℚ) = 2 - 8 * X - 36 * X ^ 2 + 96 * X ^ 3 + 75 * X ^ 4 - 192 * X ^ 5 + 42 * X ^ 6 - 72 * X ^ 8 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
-  have dV2 : d⁄dX ℚ (-2 * X + 8 * X ^ 2 - 10 * X ^ 3 + 8 * X ^ 4 - 3 * X ^ 5 - 12 * X ^ 6 + 8 * X ^ 7 : PowerSeries ℚ) = -2 + 16 * X - 30 * X ^ 2 + 32 * X ^ 3 - 15 * X ^ 4 - 72 * X ^ 5 + 56 * X ^ 6 := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+  have dP2 : d⁄dX ℚ (2 - 12 * X + 18 * X ^ 2 + 24 * X ^ 3 - 92 * X ^ 4 + 84 * X ^ 5 - 40 * X ^ 6 + 48 * X ^ 7 - 30 * X ^ 8 - 8 * X ^ 10 : PowerSeries ℚ) = -12 + 36 * X + 72 * X ^ 2 - 368 * X ^ 3 + 420 * X ^ 4 - 240 * X ^ 5 + 336 * X ^ 6 - 240 * X ^ 7 - 80 * X ^ 9 := dr
+  have dU2 : d⁄dX ℚ (2 * X - 4 * X ^ 2 - 12 * X ^ 3 + 24 * X ^ 4 + 15 * X ^ 5 - 32 * X ^ 6 + 6 * X ^ 7 - 8 * X ^ 9 : PowerSeries ℚ) = 2 - 8 * X - 36 * X ^ 2 + 96 * X ^ 3 + 75 * X ^ 4 - 192 * X ^ 5 + 42 * X ^ 6 - 72 * X ^ 8 := dr
+  have dV2 : d⁄dX ℚ (-2 * X + 8 * X ^ 2 - 10 * X ^ 3 + 8 * X ^ 4 - 3 * X ^ 5 - 12 * X ^ 6 + 8 * X ^ 7 : PowerSeries ℚ) = -2 + 16 * X - 30 * X ^ 2 + 32 * X ^ 3 - 15 * X ^ 4 - 72 * X ^ 5 + 56 * X ^ 6 := dr
   have E2 := th_step _ _ _ _ _ L1
   simp only [dP2, dU2, dV2] at E2
   have L2 : (-2 + 18 * X - 50 * X ^ 2 - 18 * X ^ 3 + 358 * X ^ 4 - 612 * X ^ 5 - 46 * X ^ 6 + 1224 * X ^ 7 - 1486 * X ^ 8 + 1170 * X ^ 9 - 1276 * X ^ 10 + 1008 * X ^ 11 - 386 * X ^ 12 + 288 * X ^ 13 - 176 * X ^ 14 - 32 * X ^ 16) * (X * d⁄dX ℚ (X * d⁄dX ℚ A)) = (-2 * X + 2 * X ^ 2 + 40 * X ^ 3 - 76 * X ^ 4 - 165 * X ^ 5 + 479 * X ^ 6 - 120 * X ^ 7 - 634 * X ^ 8 + 1185 * X ^ 9 - 1024 * X ^ 10 - 390 * X ^ 11 + 992 * X ^ 12 - 256 * X ^ 13 + 32 * X ^ 15) + (2 * X - 10 * X ^ 2 + 18 * X ^ 3 - 46 * X ^ 4 + 109 * X ^ 5 - 3 * X ^ 6 - 164 * X ^ 7 - 256 * X ^ 8 + 807 * X ^ 9 - 664 * X ^ 10 + 184 * X ^ 11 + 144 * X ^ 12 - 64 * X ^ 13) * S := by
