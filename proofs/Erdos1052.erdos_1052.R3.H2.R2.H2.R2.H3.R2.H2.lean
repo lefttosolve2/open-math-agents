@@ -11,3 +11,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R2_H3_R2.H2 := by
   have h2 : p ^ (2 * k) % 3 = 1 := by rw [pow_mul, Nat.pow_mod, hp2, one_pow] <;> norm_num
   have h3 : p ^ (2 * k + 1) % 3 = 2 := by rw [pow_succ, Nat.mul_mod, h2, hp] <;> norm_num
   omega
+
