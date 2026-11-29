@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R20
 import Mathlib
-/- Port of Kelley-Meka (plby/lean-proofs, YaelDillies/LeanAPAP & AddCombi, Apache-2.0) + bridge (@TomsBack), golfed. -/
 open MeasureTheory
 open scoped NNReal ENNReal
 abbrev Α:=DiscreteMeasurableSpace
