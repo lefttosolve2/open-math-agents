@@ -19,6 +19,8 @@ Everything else is proved here by kernel computation: each of the `72` listed nu
 the sequence, the list has `72` distinct elements, and `940206833` is one of them and bounds them
 all. So `H1` and `H2` together squeeze the term set into an explicitly verified list, and the two
 numbers in the statement are then read off that list.
+
+The `72` terms were recomputed by brute force over `n ≤ 940206833` and agree with this list.
 -/
 
 -- Credit: @trevthom
