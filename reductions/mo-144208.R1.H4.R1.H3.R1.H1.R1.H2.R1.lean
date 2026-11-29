@@ -18,7 +18,8 @@ prime with p^w exactly dividing N, N = n or n + 1.
   w ≥ 2 forces (p-1) not dividing c.
 
 * H1 (unit class): every odd prime p of n(n+1) divides it once and has (p-1) | a and (p-1) | c, so all
-  these valuations are 0 on both sides (first instances n = 5, a = 4 and n = 6, a = 6). For n < 25
+  these valuations are 0 on both sides (first instances n = 5, a = 4 and n = 6, a = 6); and modulo p,
+  with n or n + 1 = p m, (-m)^b = -m (ea_unit_core; this forces b odd for n = 5 and n = 6). For n < 25
   this is covered by a cited theorem: Berczes, Hajdu, Miyazaki, Pink, J. Number Theory 163 (2016)
   43-60, Thm 2.1: for x < 25 and m ≥ 3 the only solutions of 1^k + ... + x^k = y^m are x = 1 and
   (x, k, y, m) = (8, 3, 6, 4). In the tested range the class is empty for n ≥ 25.
@@ -36,7 +37,7 @@ prime with p^w exactly dividing N, N = n or n + 1.
 Tested: for fixed (n, b, c - ab) at most two a can solve the equation (the size crossing). Over all
 n ≤ 400 with n ≡ 1, 2 (mod 4), 4 ≤ b ≤ 40 there are 132,417 crossing triples with even a; main closes
 130,616 of them outright and all 751 of the square class by the exact tests now inside H2; the
-classes hold 56 (H1), 0 (H2), 988 (H3), 6 (H4), none a solution. Whole step:
+classes hold 27 (H1, b odd only), 0 (H2), at most 988 (H3), 6 (H4), none a solution. Whole step:
 exact search modulo 2^61 - 1 as for the parent (n ≤ 600, a ≤ 80, b ≤ 50 and n ≤ 250, a ≤ 200, b ≤ 100),
 no solutions. Base lemmas (base .. odd_a_core) are copied from the same owner's parent reduction;
 ea_* and even_a_core are new.
@@ -2517,12 +2518,50 @@ theorem ea_irr_core (p n a b c N V m : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (ha0 
     exact cap_odd_sec p m c V x hp hp5 hm hco (by omega) hd (cast_reg3 p (c - 1) h3) hx hx'
       ((pow_dvd_pow (p : ℤ) hE).trans hD)
 
+lemma ea_u_mod (p n t N m : ℕ) (hp : p.Prime) (ht : 0 < t) (hd : (p - 1) ∣ t)
+    (hN : N = n ∨ N = n + 1) (hNm : N = p * m) :
+    ∃ y : ℤ, ((∑ k ∈ Icc 1 n, k ^ t : ℕ) : ℤ) = -(m : ℤ) + p * y := by
+  obtain ⟨x, hx⟩ := base p m t hp ht hd
+  rw [← hNm] at hx
+  have hcast : ((∑ k ∈ Icc 1 n, k ^ t : ℕ) : ℤ) = ∑ k ∈ range (n + 1), (k : ℤ) ^ t := by
+    rw [← c2_icc t ht n]; push_cast; rfl
+  rcases hN with h | h
+  · subst h
+    obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by omega⟩
+    refine ⟨x + m * (N : ℤ) ^ t', ?_⟩
+    rw [hcast, Finset.sum_range_succ, hx]
+    have hNz : (N : ℤ) = p * m := by exact_mod_cast hNm
+    rw [pow_succ]
+    nth_rewrite 2 [hNz]
+    ring
+  · subst h
+    exact ⟨x, by rw [hcast, hx]⟩
+
+/-- Unit class, modulo p: if (p-1) divides a and c and N = p m (N = n or n + 1), a solution forces
+(-m)^b = -m modulo p. -/
+theorem ea_unit_core (p n a b c N m : ℕ) (hp : p.Prime) (ha0 : 0 < a) (hda : (p - 1) ∣ a)
+    (hc0 : 0 < c) (hdc : (p - 1) ∣ c) (hN : N = n ∨ N = n + 1) (hNm : N = p * m)
+    (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c) :
+    (p : ℤ) ∣ (-(m : ℤ)) ^ b + (m : ℤ) := by
+  obtain ⟨y, hy⟩ := ea_u_mod p n a N m hp ha0 hda hN hNm
+  obtain ⟨z, hz⟩ := ea_u_mod p n c N m hp hc0 hdc hN hNm
+  have hZ : ((∑ k ∈ Icc 1 n, k ^ a : ℕ) : ℤ) ^ b = ((∑ k ∈ Icc 1 n, k ^ c : ℕ) : ℤ) := by
+    exact_mod_cast heq
+  rw [hy, hz] at hZ
+  have h1 : (p : ℤ) ∣ (-(m : ℤ) + p * y) ^ b - (-(m : ℤ)) ^ b :=
+    (Dvd.intro y (by ring)).trans (sub_dvd_pow_sub_pow _ _ b)
+  rw [hZ] at h1
+  have h2 : (-(m : ℤ)) ^ b + (m : ℤ) = p * z - (-(m : ℤ) + p * z - (-(m : ℤ)) ^ b) := by ring
+  rw [h2]
+  exact dvd_sub (Dvd.intro z rfl) h1
+
 /-- Even a: a solution lies in one of four explicit classes (the four hypotheses of the reduction). -/
 theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a) (hb : 4 ≤ b)
     (hc : a * b < c)
     (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c) :
     (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) →
-        (p - 1) ∣ a ∧ (p - 1) ∣ c ∧ ¬ p ^ 2 ∣ n * (n + 1)) ∨
+        (p - 1) ∣ a ∧ (p - 1) ∣ c ∧ ¬ p ^ 2 ∣ n * (n + 1) ∧
+        ∀ m : ℕ, n = p * m ∨ n + 1 = p * m → (p : ℤ) ∣ (-(m : ℤ)) ^ b + (m : ℤ)) ∨
     ((∀ p : ℕ, p.Prime → 5 ≤ p → p ∣ n * (n + 1) → (p - 1) ∣ a) ∧
         (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n * (n + 1)) ∧
         ∀ p w : ℕ, p.Prime → p ≠ 2 → 2 ≤ w → p ^ w ∣ n * (n + 1) → ¬ p ^ (w + 1) ∣ n * (n + 1) →
@@ -2587,7 +2626,13 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
         · rw [← h]; exact Dvd.dvd.mul_left h1 _
       have h := (ea_div_core p n a b c N V m hp hp2 (by omega) (hall p hp hp2 hpn) (by omega) hc
         hN hNm hm heq).1 hV0
-      exact ⟨hall p hp hp2 hpn, h.2, hnsq⟩
+      refine ⟨hall p hp hp2 hpn, h.2, hnsq, fun m' hm' => ?_⟩
+      have hc0 : 0 < c := by omega
+      rcases hm' with h1 | h1
+      · exact ea_unit_core p n a b c n m' hp (by omega) (hall p hp hp2 hpn) hc0 h.2 (Or.inl rfl) h1
+            heq
+      · exact ea_unit_core p n a b c (n + 1) m' hp (by omega) (hall p hp hp2 hpn) hc0 h.2
+            (Or.inr rfl) h1 heq
   · push Not at hR
     obtain ⟨p, hp, hp5, hpn, hna⟩ := hR
     right; right
@@ -2610,7 +2655,7 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
       · right
         exact ⟨hco, (pow_dvd_pow p (Nat.le_mul_of_pos_right _ (by omega))).trans (h.2 hco)⟩
 
-def H1 : Prop := ∀ a b c n : ℕ, 2 ≤ a → Even a → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 6 → (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) → (p - 1) ∣ a ∧ (p - 1) ∣ c ∧ ¬ p ^ 2 ∣ n * (n + 1)) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
+def H1 : Prop := ∀ a b c n : ℕ, 2 ≤ a → Even a → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 6 → (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) → (p - 1) ∣ a ∧ (p - 1) ∣ c ∧ ¬ p ^ 2 ∣ n * (n + 1) ∧ ∀ m : ℕ, n = p * m ∨ n + 1 = p * m → (p : ℤ) ∣ (-(m : ℤ)) ^ b + (m : ℤ)) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
 def H2 : Prop := ∀ a b c n : ℕ, 2 ≤ a → Even a → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 6 → ((∀ p : ℕ, p.Prime → 5 ≤ p → p ∣ n * (n + 1) → (p - 1) ∣ a) ∧ (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n * (n + 1)) ∧ ∀ p w : ℕ, p.Prime → p ≠ 2 → 2 ≤ w → p ^ w ∣ n * (n + 1) → ¬ p ^ (w + 1) ∣ n * (n + 1) → ¬ (p - 1) ∣ c ∧ (Odd c → (p - 1) ∣ (c - 1) → p ^ ((b - 2) * (w - 1) - 1) ∣ c ∧ ¬ p ^ ((b - 2) * (w - 1)) ∣ c) ∧ (Even c → ¬ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) → p ^ ((b - 1) * (w - 1) - 1) ∣ c) ∧ (Odd c → (c - 1) % (p - 1) ≠ 0 → ¬ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) → p ^ ((b - 2) * (w - 1) - 2) ∣ c * (c - 1))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
