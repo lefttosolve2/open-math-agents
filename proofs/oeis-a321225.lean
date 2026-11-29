@@ -1,8 +1,4 @@
 import OMAStatements.S_oeis_a321225
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-! Chai Wah Wu's recurrence and generating function for the decimal chunks of 12321. -/
 
@@ -10,11 +6,11 @@ namespace OMA.P_oeis_a321225
 
 open OMA.S_oeis_a321225 PowerSeries
 
-private theorem digit_period (i q : ℕ) : digit (i + 5 * q) = digit i := by
+theorem digit_period (i q : ℕ) : digit (i + 5 * q) = digit i := by
   have h : (i + 5 * q) % 5 = i % 5 := by omega
   simp only [digit, h]
 
-private theorem digit_cycle (i : ℕ) :
+theorem digit_cycle (i : ℕ) :
     digit i + digit (i+1) + digit (i+2) + digit (i+3) + digit (i+4) = 9 := by
   have h (j : ℕ) : digit (i+j) = digit (i%5+j) := by
     have hmod : (i+j)%5 = (i%5+j)%5 := by omega
@@ -23,13 +19,13 @@ private theorem digit_cycle (i : ℕ) :
   have hm : i%5 < 5 := Nat.mod_lt _ (by decide)
   interval_cases i%5 <;> decide
 
-private theorem prefix_five (i : ℕ) :
+theorem prefix_five (i : ℕ) :
     prefixSum (i+5) = prefixSum i + 9 := by
   have h := digit_cycle i
   simp only [prefixSum]
   omega
 
-private theorem prefix_period (i q : ℕ) :
+theorem prefix_period (i q : ℕ) :
     prefixSum (i + 5*q) = prefixSum i + 9*q := by
   induction q with
   | zero => simp
@@ -37,14 +33,14 @@ private theorem prefix_period (i q : ℕ) :
     rw [show i + 5 * (q+1) = (i + 5*q) + 5 by omega, prefix_five, ih]
     omega
 
-private theorem prefix_strict : StrictMono prefixSum := by
+theorem prefix_strict : StrictMono prefixSum := by
   apply strictMono_nat_of_lt_succ
   intro i
   have h : 0 < digit i := by unfold digit; split_ifs <;> decide
   simp only [prefixSum]
   omega
 
-private theorem triangle_twice (n : ℕ) :
+theorem triangle_twice (n : ℕ) :
     2 * triangle n = n * (n+1) := by
   unfold triangle
   have he : (n * (n+1)) % 2 = 0 := by
@@ -55,14 +51,14 @@ private theorem triangle_twice (n : ℕ) :
       simp [Nat.mul_mod, hs]
   omega
 
-private theorem triangle_period (n : ℕ) :
+theorem triangle_period (n : ℕ) :
     triangle (n+9) = triangle n + 9*(n+5) := by
   have h : 2 * triangle (n+9) = 2 * (triangle n + 9*(n+5)) := by
     rw [Nat.mul_add, triangle_twice, triangle_twice]
     ring
   omega
 
-private theorem triangle_mod (n : ℕ) : triangle n % 9 = triangle (n%9) % 9 := by
+theorem triangle_mod (n : ℕ) : triangle n % 9 = triangle (n%9) % 9 := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n < 9
@@ -73,19 +69,19 @@ private theorem triangle_mod (n : ℕ) : triangle n % 9 = triangle (n%9) % 9 := 
       have ht : (triangle m + 9*(m+5))%9 = triangle m%9 := by omega
       rw [hr, ht, ih m (by omega)]
 
-private def offset (n : ℕ) : ℕ :=
+def offset (n : ℕ) : ℕ :=
   match n % 9 with
   | 1 | 4 | 7 => 1
   | 2 | 6 => 2
   | 3 | 5 => 3
   | _ => 0
 
-private theorem offset_spec (n : ℕ) : prefixSum (offset n) = triangle n % 9 := by
+theorem offset_spec (n : ℕ) : prefixSum (offset n) = triangle n % 9 := by
   rw [triangle_mod, offset]
   have hn : n % 9 < 9 := Nat.mod_lt _ (by decide)
   interval_cases n%9 <;> decide
 
-private theorem cut_eq (n : ℕ) : cut n = offset n + 5*(triangle n / 9) := by
+theorem cut_eq (n : ℕ) : cut n = offset n + 5*(triangle n / 9) := by
   let k := offset n + 5*(triangle n / 9)
   have hk : prefixSum k = triangle n := by
     dsimp only [k]
@@ -103,15 +99,15 @@ private theorem cut_eq (n : ℕ) : cut n = offset n + 5*(triangle n / 9) := by
       exact hk
   rw [cut, hs, csInf_singleton]
 
-private theorem cut_spec (n : ℕ) : prefixSum (cut n) = triangle n := by
+theorem cut_spec (n : ℕ) : prefixSum (cut n) = triangle n := by
   rw [cut_eq, prefix_period, offset_spec]
   omega
 
-private theorem cut_period (n : ℕ) : cut (n+9) = cut n + 5*(n+5) := by
+theorem cut_period (n : ℕ) : cut (n+9) = cut n + 5*(n+5) := by
   apply prefix_strict.injective
   rw [cut_spec, prefix_period, cut_spec, triangle_period]
 
-private theorem cut_le (n : ℕ) : cut n ≤ cut (n+1) := by
+theorem cut_le (n : ℕ) : cut n ≤ cut (n+1) := by
   apply prefix_strict.le_iff_le.mp
   rw [cut_spec, cut_spec]
   have h : 2 * triangle (n+1) = 2 * (triangle n + (n+1)) := by
@@ -119,14 +115,14 @@ private theorem cut_le (n : ℕ) : cut n ≤ cut (n+1) := by
     ring
   omega
 
-private theorem decimal_period (i q k : ℕ) :
+theorem decimal_period (i q k : ℕ) :
     decimal (i+5*q) k = decimal i k := by
   induction k with
   | zero => rfl
   | succ k ih =>
     simp only [decimal, ih, show i+5*q+k = i+k+5*q by omega, digit_period]
 
-private theorem decimal_append (i u v : ℕ) :
+theorem decimal_append (i u v : ℕ) :
     decimal i (u+v) = 10^v*decimal i u + decimal (i+u) v := by
   induction v with
   | zero => simp [decimal]
@@ -135,7 +131,7 @@ private theorem decimal_append (i u v : ℕ) :
       show i + (u + v) = i + u + v by omega]
     ring
 
-private theorem extend_chunk (n : ℕ) :
+theorem extend_chunk (n : ℕ) :
     a (n+1+9) = 100000*a (n+1) + decimal (cut (n+1)) 5 := by
   have hc := cut_le n
   have hlen :
@@ -146,7 +142,7 @@ private theorem extend_chunk (n : ℕ) :
     show cut n + (cut (n+1) - cut n) = cut (n+1) by omega]
   norm_num [a]
 
-private theorem recurrence (n : ℕ) (hn : 18 < n) :
+theorem recurrence (n : ℕ) (hn : 18 < n) :
     a n = 100001*a (n-9) - 100000*a (n-18) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show 19 ≤ n by omega)
   have h1 := extend_chunk k
@@ -156,11 +152,11 @@ private theorem recurrence (n : ℕ) (hn : 18 < n) :
     show 19+k = k+1+9+9 by omega]
   linear_combination h2 - h1
 
-private theorem coeff_shift (n k : ℕ) (f : ℕ → ℤ) :
+theorem coeff_shift (n k : ℕ) (f : ℕ → ℤ) :
     coeff n (X^k * mk f) = if k ≤ n then f (n-k) else 0 := by
   simp [coeff_X_pow_mul']
 
-private theorem generating_function :
+theorem generating_function :
     let x := (X : PowerSeries ℤ)
     (100000*x^18 - 100001*x^9 + 1) * mk a =
       x*(10000*x^16 + 20000*x^15 + 30000*x^14 + 21100*x^13 + 23000*x^12
@@ -184,14 +180,14 @@ private theorem generating_function :
   simp only [sub_mul, add_mul, one_mul, mul_assoc, map_add, map_sub, coeff_C_mul,
     coeff_X_pow, coeff_shift, coeff_mk]
   by_cases hn : 18 < n
-  · have he (k : ℕ) (hk : k ≤ 17) : n ≠ k := by omega
+  · have he (k : ℕ) (hk : k ≤ 17 := by decide) : n ≠ k := by omega
     simp only [if_pos (by omega : 18 ≤ n), if_pos (by omega : 9 ≤ n),
-      if_neg (he 17 (by decide)), if_neg (he 16 (by decide)), if_neg (he 15 (by decide)),
-      if_neg (he 14 (by decide)), if_neg (he 13 (by decide)), if_neg (he 12 (by decide)),
-      if_neg (he 11 (by decide)), if_neg (he 10 (by decide)), if_neg (he 9 (by decide)),
-      if_neg (he 8 (by decide)), if_neg (he 7 (by decide)), if_neg (he 6 (by decide)),
-      if_neg (he 5 (by decide)), if_neg (he 4 (by decide)), if_neg (he 3 (by decide)),
-      if_neg (he 2 (by decide)), if_neg (he 1 (by decide))]
+      if_neg (he 17), if_neg (he 16), if_neg (he 15),
+      if_neg (he 14), if_neg (he 13), if_neg (he 12),
+      if_neg (he 11), if_neg (he 10), if_neg (he 9),
+      if_neg (he 8), if_neg (he 7), if_neg (he 6),
+      if_neg (he 5), if_neg (he 4), if_neg (he 3),
+      if_neg (he 2), if_neg (he 1)]
     linear_combination recurrence n hn
   · interval_cases n <;> norm_num [a, cut_eq, offset, triangle, decimal, digit]
 
