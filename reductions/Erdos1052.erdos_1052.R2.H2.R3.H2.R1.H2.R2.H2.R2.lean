@@ -2917,6 +2917,246 @@ theorem cap {a c U : ℕ} (ha : a%4=2) (hc : 0<c) (cu : c≤U) (cop : c.Coprime 
 
 end OMA.GeneralDirectCap
 
+/- A fixed charge for direct seed trees containing a shift of even
+2-adic valuation. The prime-residue descent is adapted from adammcarter
+(Erdos1052.erdos_1052.R1.H2.R1.H1.R1). The demand bound and odd-part
+divisibility are from the parent reduction. -/
+namespace Erdos1052.EvenRay
+open Finset
+open scoped Classical
+open OMA.R_Erdos1052_erdos_1052_R2_H2_R3 (demand_budget)
+open OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1 (odd_demands_divide)
+
+private theorem exists_prime_mod3 : ∀ N : ℕ, N % 3 = 2 → ∃ p, p.Prime ∧ p ∣ N ∧ p % 3 = 2 := by
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    intro hN
+    have hN1 : N ≠ 1 := by omega
+    have hq := Nat.minFac_prime hN1
+    have hqd := Nat.minFac_dvd N
+    have h3 : N.minFac % 3 ≠ 0 := by
+      intro h
+      have : 3 ∣ N := (Nat.dvd_of_mod_eq_zero h).trans hqd
+      omega
+    by_cases h2 : N.minFac % 3 = 2
+    · exact ⟨_, hq, hqd, h2⟩
+    · have h1 : N.minFac % 3 = 1 := by omega
+      obtain ⟨k, hk⟩ := hqd
+      have hk2 : k % 3 = 2 := by
+        have : (N.minFac * k) % 3 = 2 := by rw [← hk]; exact hN
+        rw [Nat.mul_mod, h1] at this
+        omega
+      have hklt : k < N := by
+        have := hq.two_le
+        have hk0 : 0 < k := by omega
+        calc k < N.minFac * k := by nlinarith
+          _ = N := hk.symm
+      obtain ⟨p, hp, hpd, hp2⟩ := ih k hklt hk2
+      exact ⟨p, hp, hpd.trans (Dvd.intro_left _ hk.symm), hp2⟩
+
+private theorem flat_relations {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (hp : ∀p∈S,p.Prime ∧ ¬p∣2^a*c) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (∀r∈S,∀q∈S,∀t∈S,r∣1+q → r∣1+t → q=t) ∧
+    (∀r∈S,r∣2^a+1 → ∀q∈S,¬r∣1+q) ∧
+    (∀r,r.Prime → r≠2 → ¬r∣c → ∀q∈S,r∣1+q → r∈S) := by
+  have two : 2∣2^a*c := dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _
+  have pr (r : ℕ) (rs : r∈S) : r.Prime ∧ r≠2 := ⟨(hp r rs).1,fun h=>(hp r rs).2 (h ▸ two)⟩
+  have off (r : ℕ) (rs : r∈S) : r∉c.primeFactors := fun h=>(hp r rs).2
+    (dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors h) _)
+  have form : (2^a+1)*U*(∏q∈S,(q+1))=2^(a+1)*c*(∏q∈S,q) := by
+    simpa only [Nat.add_comm 1] using flat
+  obtain ⟨step,_,uni,st,_,_,_,_⟩ := OMA.LayerBudget.Generic.facts pr
+    (fun r rr dv => Nat.mem_primeFactors.mpr ⟨rr,dv,hc.pos.ne'⟩) form
+  refine ⟨fun r hr q hq t ht h1 h2=>uni r (pr r hr).1 (pr r hr).2 (off r hr) q hq t ht
+    (by simpa only [Nat.add_comm 1] using h1) (by simpa only [Nat.add_comm 1] using h2),
+    fun r hr d q hq hd => st r (pr r hr).1 (pr r hr).2 (off r hr) d q hq
+    (by simpa only [Nat.add_comm 1] using hd),?_⟩
+  intro r rr rt rc q qs dv
+  exact step r rr rt (fun mem=>rc (Nat.dvd_of_mem_primeFactors mem)) q qs (by simpa only [Nat.add_comm 1] using dv)
+
+/-- Each descendant can belong to the tree of only one seed root. -/
+private theorem unique_seed_of_descendant {a c U x t u : ℕ} {S : Finset ℕ} (ha : 0 < a) (hc : Odd c)
+    (hp : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ 2 ^ a * c) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (ht : t ∣ 2 ^ a + 1) (hu : u ∣ 2 ^ a + 1)
+    (hxt : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x t) (hxu : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x u) :
+    t = u := by
+  obtain ⟨single,seed,_⟩ := flat_relations ha hc hp flat
+  have unique : Relator.RightUnique (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) := by
+    intro p q r hq hr
+    obtain ⟨hpS, hqS, hd⟩ := hq
+    exact single p hpS q hqS r hr.2.1 hd hr.2.2
+  have stop {y z : ℕ} (hy : y ∣ 2 ^ a + 1) (h : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) y z) : y = z := by
+    rcases h.cases_head with he | ⟨w, ⟨hyS, hwS, hdiv⟩, _⟩
+    · exact he
+    · exact False.elim (seed y hyS hy w hwS hdiv)
+  rcases Relation.ReflTransGen.total_of_right_unique unique hxt hxu with he | he
+  · exact stop ht he
+  · exact (stop hu he).symm
+
+/-- Counting marked descendants works even when a shifted prime has many odd
+factors. Each marked prime is charged to at most one direct seed 2q−1. -/
+private theorem direct_roots_meeting_markers {a c U : ℕ} {S : Finset ℕ} (markers : Finset ℕ)
+    (ha : 0 < a) (hc : Odd c) (hp : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ 2 ^ a * c)
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q => 2 * q - 1 ∈ S ∧ 2 * q - 1 ∣ 2 ^ a + 1 ∧
+      ∃ x ∈ markers, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2 * q - 1))).card ≤ markers.card := by
+  classical
+  let F := fun x : ℕ => S.filter (fun q => 2 * q - 1 ∈ S ∧
+    2 * q - 1 ∣ 2 ^ a + 1 ∧ Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2 * q - 1))
+  have hf (x : ℕ) : (F x).card ≤ 1 := by
+    apply Finset.card_le_one.mpr
+    intro q hq r hr
+    obtain ⟨hqS, _, hqd, hqr⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hrS, _, hrd, hrr⟩ := Finset.mem_filter.mp hr
+    have he := unique_seed_of_descendant ha hc hp flat hqd hrd hqr hrr
+    have hqp := (hp q hqS).1.pos
+    have hrp := (hp r hrS).1.pos
+    omega
+  have hcover : S.filter (fun q => 2 * q - 1 ∈ S ∧ 2 * q - 1 ∣ 2 ^ a + 1 ∧
+      ∃ x ∈ markers, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2 * q - 1)) ⊆ markers.biUnion F := by
+    intro q hq
+    obtain ⟨hqS, htS, hd, x, hx, hpath⟩ := Finset.mem_filter.mp hq
+    exact Finset.mem_biUnion.mpr ⟨x, hx, Finset.mem_filter.mpr ⟨hqS, htS, hd, hpath⟩⟩
+  exact (Finset.card_le_card hcover).trans (Finset.card_biUnion_le.trans
+    ((Finset.sum_le_sum (fun x (_ : x ∈ markers) => hf x)).trans_eq (by simp)))
+
+/-- If a seed's tree ever uses an odd prime in P, charge it to the supply
+of P in c and S. The bound depends only on c and P. -/
+private theorem direct_roots_using_supply {a c U : ℕ} {S : Finset ℕ} (P : Finset ℕ)
+    (hP : ∀ p ∈ P, p.Prime) (ha : 0 < a) (hc : Odd c)
+    (hp : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ 2 ^ a * c) (hb : (∏ p ∈ (2^a*c).primeFactors, (1+p^(2^a*c).factorization p)) *
+      (∏ q∈S,(1+q)) = 2*(2^a*c)*(∏ q∈S,q)) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q => 2 * q - 1 ∈ S ∧ 2 * q - 1 ∣ 2 ^ a + 1 ∧
+      ∃ x ∈ S, (∃ p ∈ P, p ∣ ordCompl[2] (1 + x)) ∧
+        Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2 * q - 1))).card ≤
+      ∑ p ∈ P, (c.factorization p + if p ∣ c then 0 else 1) := by
+  classical
+  let D := fun p : ℕ => S.filter (fun x => p ∣ ordCompl[2] (1 + x))
+  let B := P.biUnion D
+  have bound (p : ℕ) (h : p ∈ P) : (D p).card ≤ c.factorization p + if p ∣ c then 0 else 1 := by
+    have hcap := demand_budget hc.pos.ne' (fun x hx => (hp x hx).1)
+      (fun x (_ : x ∈ S) => (Nat.ordCompl_pos 2 (by omega : 1 + x ≠ 0)).ne')
+      (odd_demands_divide hb) (hP p h)
+    change (D p).card ≤ c.factorization p + (if p ∈ S then 1 else 0) at hcap
+    by_cases hc' : p ∣ c
+    · have hn : p ∉ S := fun hS => (hp p hS).2 (dvd_mul_of_dvd_right hc' _)
+      simpa [hn, hc'] using hcap
+    · split_ifs at * <;> omega
+  calc
+    _ ≤ (S.filter (fun q => 2 * q - 1 ∈ S ∧ 2 * q - 1 ∣ 2 ^ a + 1 ∧
+      ∃ x ∈ B, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2 * q - 1))).card := by
+      apply Finset.card_le_card
+      intro q hq
+      obtain ⟨hqS, ht, hd, x, hx, ⟨p, hpP, hpx⟩, hpath⟩ := Finset.mem_filter.mp hq
+      exact Finset.mem_filter.mpr ⟨hqS, ht, hd, x,
+        Finset.mem_biUnion.mpr ⟨p, hpP, Finset.mem_filter.mpr ⟨hx, hpx⟩⟩, hpath⟩
+    _ ≤ B.card := direct_roots_meeting_markers B ha hc hp flat
+    _ ≤ ∑ p ∈ P, (D p).card := Finset.card_biUnion_le
+    _ ≤ _ := Finset.sum_le_sum bound
+
+private theorem lift_charge {a c U x q : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (pr : ∀ p∈S,p.Prime ∧ ¬p∣2^a*c) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q))
+    (qs : q∈S) (xs : x∈S) (path : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1))
+    (bad : ¬(x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c)) :
+    ∃y∈S, (∃p∈insert 3 c.primeFactors,p∣ordCompl[2] (1+y)) ∧
+      Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) y (2*q-1) := by
+  classical
+  have charge {y : ℕ} (ys : y∈S) (dv : 3∣1+y) (py : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) y (2*q-1)) :
+      ∃y∈S, (∃p∈insert 3 c.primeFactors,p∣ordCompl[2] (1+y)) ∧ Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) y (2*q-1) :=
+    ⟨y,ys,⟨3,mem_insert_self ..,Nat.dvd_ordCompl_of_dvd_not_dvd dv (by decide : ¬2∣3)⟩,py⟩
+  by_cases x3 : x%3=0
+  · have eq := ((Nat.dvd_prime (pr x xs).1).mp (Nat.dvd_of_mod_eq_zero x3)).resolve_left (by decide : (3:ℕ)≠1)
+    rcases path.cases_head with here | ⟨v,edge,tail⟩
+    · have q2 : q≠2 := by rintro rfl; exact (pr 2 qs).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 ha.ne') _)
+      omega
+    · exact charge edge.2.1 (eq ▸ edge.2.2) tail
+  by_cases xm : x%3=2
+  · exact charge xs (by omega) path
+  let d := ordCompl[2] (1+x)
+  let s := (1+x).factorization 2
+  have prod : 2^s*d=1+x := Nat.ordProj_mul_ordCompl_eq_self _ _
+  by_cases cop : (1+x).Coprime c
+  case neg =>
+    obtain ⟨p,pp,pd,pc⟩ := Nat.Prime.not_coprime_iff_dvd.mp cop
+    have ne : p≠2 := by
+      rintro rfl
+      exact (Nat.not_even_iff_odd.mpr hc) (even_iff_two_dvd.mpr pc)
+    have odd := pp.odd_of_ne_two ne
+    have strip := Nat.dvd_ordCompl_of_dvd_not_dvd pd
+      (fun d=>Nat.not_even_iff_odd.mpr odd (even_iff_two_dvd.mpr d))
+    exact ⟨x,xs,⟨p,mem_insert_of_mem (Nat.mem_primeFactors.mpr ⟨pp,pc,hc.pos.ne'⟩),strip⟩,path⟩
+  have even := Nat.not_odd_iff_even.mp (fun o=>bad ⟨by omega,o,cop⟩)
+  obtain ⟨k,hk⟩ := even
+  have ev : s=2*k := by dsimp [s]; omega
+  have mod : 2^s%3=1 := by
+    rw [ev,pow_mul,Nat.pow_mod (2^2)]
+    norm_num
+  have dm : d%3=2 := by
+    have rel := congrArg (fun z : ℕ=>z%3) prod
+    change (2^s*d)%3=(1+x)%3 at rel
+    rw [Nat.mul_mod,mod] at rel
+    omega
+  obtain ⟨p,pp,pd,pm⟩ := exists_prime_mod3 d dm
+  by_cases pc : p∣c
+  · exact ⟨x,xs,⟨_,mem_insert_of_mem (Nat.mem_primeFactors.mpr ⟨pp,pc,hc.pos.ne'⟩),pd⟩,path⟩
+  have nd : p≠2 := by
+    rintro rfl
+    have := Nat.not_dvd_ordCompl Nat.prime_two (by omega : 1+x≠0)
+    exact this pd
+  have ps := (flat_relations ha hc pr flat).2.2 p pp nd pc x xs (pd.trans (Nat.ordCompl_dvd _ _))
+  have edge : p∈S ∧ x∈S ∧ p∣1+x := ⟨ps,xs,pd.trans (Nat.ordCompl_dvd _ _)⟩
+  exact charge ps (by omega) (path.head edge)
+
+/-- Across all direct predecessors 2q−1 of binary-seed targets, at most
+Ω(c)+1 reach any ordinary vertex with an exceptional residue, shift valuation or core divisor. -/
+theorem tree_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (pr : ∀p∈S,p.Prime ∧ ¬p∣2^a*c) (bal : (∏ p ∈ (2^a*c).primeFactors, (1+p^(2^a*c).factorization p)) *
+      (∏ q∈S,(1+q)) = 2*(2^a*c)*(∏ q∈S,q)) (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ∃x∈S, ¬(x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c) ∧
+      Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1))).card ≤ (∑p∈c.primeFactors,c.factorization p)+1 := by
+  classical
+  let P := insert 3 c.primeFactors
+  have hP (p : ℕ) (hp : p∈P) : p.Prime := by
+    rcases mem_insert.mp hp with rfl|h
+    · exact Nat.prime_three
+    · exact Nat.prime_of_mem_primeFactors h
+  have cap := direct_roots_using_supply P hP ha hc pr bal flat
+  apply le_trans _ (cap.trans ?_)
+  · apply card_le_card
+    intro q h
+    obtain ⟨hq,qt,ds,x,xs,ev,path⟩ := mem_filter.mp h
+    exact mem_filter.mpr ⟨hq,qt,ds,lift_charge ha hc pr flat hq xs path ev⟩
+  · have core : (∑p∈c.primeFactors,(c.factorization p+if p∣c then 0 else 1))=∑p∈c.primeFactors,c.factorization p := by
+      apply sum_congr rfl
+      intro p h
+      simp [Nat.dvd_of_mem_primeFactors h]
+    dsimp [P]
+    by_cases h3 : 3∈c.primeFactors
+    · rw [insert_eq_of_mem h3,core]; omega
+    · rw [sum_insert h3,core]
+      have off : ¬3∣c := fun h=>h3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,h,hc.pos.ne'⟩)
+      simp [off,Nat.factorization_eq_zero_of_not_dvd off,Nat.add_comm]
+
+theorem discarded_count {a c U : ℕ} {S : Finset ℕ} (ha : 0<a) (hc : Odd c)
+    (pr : ∀p∈S,p.Prime ∧ ¬p∣2^a*c) (bal : (∏ p ∈ (2^a*c).primeFactors, (1+p^(2^a*c).factorization p)) *
+      (∏ q∈S,(1+q)) = 2*(2^a*c)*(∏ q∈S,q))
+    (flat : (2^a+1)*U*(∏q∈S,(1+q))=2^(a+1)*c*(∏q∈S,q)) :
+    (S.filter (fun q=>2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ¬(∀x∈S, Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) → x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c))).card ≤
+      (∑p∈c.primeFactors,c.factorization p)+1 := by
+  apply le_trans _ (tree_count ha hc pr bal flat)
+  apply card_le_card
+  intro q h
+  obtain ⟨qs,ts,td,no⟩ := mem_filter.mp h
+  obtain ⟨x,bad⟩ := Classical.not_forall.mp no
+  by_cases xs : x∈S
+  · by_cases path : Relation.ReflTransGen (fun y z : ℕ=>y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1)
+    · exact mem_filter.mpr ⟨qs,ts,td,x,xs,fun pay=>bad (fun _ _=>pay),path⟩
+    · exact (bad (fun _ px=>(path px).elim)).elim
+  · exact (bad (fun hx _=>(xs hx).elim)).elim
+
+end Erdos1052.EvenRay
+
 namespace OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2_H2_R2
 
 open scoped Classical BigOperators
@@ -2941,7 +3181,9 @@ def H1 : Prop :=
       (∀ p : ℕ, p.Prime → c ≠ p^2 ∧ c ≠ p^3) →
       (¬ (c.Coprime 15 ∧ ∀ e,e∣c → ∀ s : ℕ,(∏ p∈c.primeFactors,(1+p^c.factorization p))≤2^s*e →
         4*(2^s*e)≤5*c → ∀ d,d∣c/e → 1<d → 5*(c/e)*2^Nat.log 2 d<4*2^s*d)) →
-      (T.filter (fun q => a % 4 = 2 ∧ q % 5 = 2 ∧ 2 * q - 1 ∈ S ∧ (2 * q - 1) ∣ 2 ^ a + 1)).card ≤ K
+      (T.filter (fun q => a % 4 = 2 ∧ q % 5 = 2 ∧ 2 * q - 1 ∈ S ∧ (2 * q - 1) ∣ 2 ^ a + 1 ∧
+        (∀ x∈S, Relation.ReflTransGen (fun y z : ℕ => y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) →
+        x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c))).card ≤ K
 
 /-- Count the primes on the variable side with a first non-dyadic edge. -/
 def H2 : Prop :=
@@ -3327,7 +3569,7 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
   obtain ⟨K1, hK1⟩ := direct c hc hcPow
   obtain ⟨K2, hK2⟩ := mixed c hc hcPow
   let U := ∏ p ∈ c.primeFactors, (1 + p ^ c.factorization p)
-  let A := 8*Nat.clog 2 (c+1)+6+4*max 6 (Nat.clog 2 (16*c^2))+2
+  let A := (∑p∈c.primeFactors,c.factorization p)+1+8*Nat.clog 2 (c+1)+6+4*max 6 (Nat.clog 2 (16*c^2))+2
   refine ⟨Nat.log 127 U + (K1+A) + K2, ?_⟩
   intro a S b u ha hsize hsub hprime hbal
   let B := 2 ^ a + 1
@@ -3402,7 +3644,22 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R2.H2 
           fun d => (hprime x h).2 (dvd_mul_of_dvd_right d _)⟩) flat
         have n := (Finset.card_le_card proj).trans (direct_count_le_exponent ha4 (pr:=fun x h => (hS x h).1))
         dsimp only [A]; omega
-      exact (hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp => ⟨fun e => square ⟨p,pp,e⟩,fun e => cube ⟨p,pp,e⟩⟩) passes).trans (by omega)
+      have uncharged := hK1 a S ha hsize hsub hprime hbal (show (U.primeFactorsList.map (Nat.clog 2)).sum < (c.primeFactorsList.map (Nat.clog 2)).sum by omega) (fun p pp => ⟨fun e => square ⟨p,pp,e⟩,fun e => cube ⟨p,pp,e⟩⟩) passes
+      let clean := fun q : ℕ => (∀ x∈S, Relation.ReflTransGen (fun y z : ℕ => y∈S ∧ z∈S ∧ y∣1+z) x (2*q-1) →
+        x%3=1 ∧ Odd ((1+x).factorization 2) ∧ (1+x).Coprime c)
+      let marked := S.filter (fun q => 2*q-1∈S ∧ 2*q-1∣2^a+1 ∧ ¬clean q)
+      let rest := T.filter (fun q => a%4=2 ∧ q%5=2 ∧ 2*q-1∈S ∧ 2*q-1∣B ∧ clean q)
+      have first : marked.card ≤ (∑p∈c.primeFactors,c.factorization p)+1 :=
+        Erdos1052.EvenRay.discarded_count (U:=U) (by omega : 0<a) hc hprime hbal flat
+      have second : rest.card ≤ K1 := uncharged
+      have sub : D ⊆ marked ∪ rest := by
+        intro y hy
+        obtain ⟨yt,am,ym,ts,ds⟩ := Finset.mem_filter.mp hy
+        by_cases good : clean y
+        · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨yt,am,ym,ts,ds,good⟩)
+        · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp yt).1,ts,ds,good⟩)
+      have bound := (Finset.card_le_card sub).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add first second))
+      dsimp only [A]; omega
     · simp only [Finset.not_nonempty_iff_eq_empty.mp ne,Finset.card_empty,Nat.zero_le]
   have hM : M.card ≤ K2 := hK2 a S ha hsize hsub hprime hbal
   have balance : (B * U) * (∏ s ∈ S, (1 + s)) = (2 * b) * ∏ s ∈ S, s := by
