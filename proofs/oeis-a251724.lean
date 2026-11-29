@@ -1,45 +1,74 @@
 import OMAStatements.S_oeis_a251724
 
+namespace OMA.B5a251724
+
 open OMA.S_oeis_a251724
+
+lemma next_le (i q : ℕ) (hq : q.Prime) (h : primeAt i < q) : primeAt (i + 1) ≤ q := by
+  have hinf : (Set.ofPred Nat.Prime).Infinite := Nat.infinite_setOf_prime
+  have hc : Nat.nth Nat.Prime (Nat.count Nat.Prime q) = q := Nat.nth_count hq
+  have h' : i < Nat.count Nat.Prime q := by
+    rw [← Nat.nth_lt_nth hinf, hc]
+    exact h
+  have : Nat.nth Nat.Prime (i + 1) ≤ Nat.nth Nat.Prime (Nat.count Nat.Prime q) :=
+    Nat.nth_monotone hinf h'
+  rw [hc] at this
+  exact this
+
+lemma prime_nth (i : ℕ) : (primeAt i).Prime := Nat.prime_nth_prime i
+
+lemma lt_succ (i : ℕ) : primeAt i < primeAt (i + 1) := Nat.nth_strictMono Nat.infinite_setOf_prime (by omega)
+
+lemma step (i : ℕ) (h : ∃ r : ℕ, r.Prime ∧ primeAt i ^ 2 < r ∧ r < primeAt (i + 1) ^ 2) :
+    ((Finset.Icc (primeAt i) ((primeAt i) ^ 2)).filter Nat.Prime).card ≤
+      ((Finset.Icc (primeAt (i + 1)) ((primeAt (i + 1)) ^ 2)).filter Nat.Prime).card := by
+  obtain ⟨r, hr, h1, h2⟩ := h
+  have hp := prime_nth i
+  have hlt := lt_succ i
+  set p := primeAt i
+  set p' := primeAt (i + 1)
+  have hpp : p ≤ p ^ 2 := by nlinarith [hp.pos]
+  have hsq : p ^ 2 ≤ p' ^ 2 := Nat.pow_le_pow_left hlt.le 2
+  have hrp : p' ≤ r := next_le i r hr (by nlinarith [hp.pos])
+  set S := (Finset.Icc p (p ^ 2)).filter Nat.Prime
+  set S' := (Finset.Icc p' (p' ^ 2)).filter Nat.Prime
+  have hpS : p ∈ S := by simp [S, hp, hpp]
+  have hsub : insert r (S.erase p) ⊆ S' := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · simp only [S', Finset.mem_filter, Finset.mem_Icc]
+      exact ⟨⟨hrp, h2.le⟩, hr⟩
+    · simp only [S, Finset.mem_erase, Finset.mem_filter, Finset.mem_Icc] at hx
+      obtain ⟨hne, ⟨hx1, hx2⟩, hxp⟩ := hx
+      simp only [S', Finset.mem_filter, Finset.mem_Icc]
+      refine ⟨⟨next_le i x hxp (by omega), ?_⟩, hxp⟩
+      omega
+  have hrn : r ∉ S.erase p := by
+    simp only [S, Finset.mem_erase, Finset.mem_filter, Finset.mem_Icc]
+    intro ⟨_, ⟨_, h3⟩, _⟩
+    omega
+  have := Finset.card_le_card hsub
+  rw [Finset.card_insert_of_notMem hrn, Finset.card_erase_of_mem hpS] at this
+  have hpos : 0 < S.card := Finset.card_pos.mpr ⟨p, hpS⟩
+  omega
+
+end OMA.B5a251724
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a251724.main := by
   intro hyp
   apply monotone_nat_of_le_succ
   intro i
-  let p := primeAt i
-  let q := primeAt (i+1)
-  have hprime : p.Prime := Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime _
-  have hlt : p < q := Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self i)
-  have hnext {r : ℕ} (hr : r.Prime) (hpr : p < r) : q ≤ r := by
-    by_contra! h
-    have hle : r ≤ p := Nat.le_nth_of_lt_nth_succ h hr
-    omega
-  have hw : ∃ r : ℕ, r.Prime ∧ p^2 < r ∧ r < q^2 := by
-    rcases hyp with hl | hb
-    · obtain ⟨r, hr, h1, h2⟩ := hl p hprime.pos
-      exact ⟨r, hr, h1, h2.trans_le (Nat.pow_le_pow_left hlt 2)⟩
-    · by_cases hz : i = 0
-      · subst i
-        exact ⟨5, by decide, by norm_num [p, primeAt], by norm_num [q, primeAt]⟩
-      · have hc := hb i (Nat.pos_of_ne_zero hz)
-        obtain ⟨r, hm⟩ := Finset.card_pos.mp (lt_of_lt_of_le (by decide : 0 < 4) hc)
-        obtain ⟨hI, hr⟩ := Finset.mem_filter.mp hm
-        exact ⟨r, hr, (Finset.mem_Ioo.mp hI).1, (Finset.mem_Ioo.mp hI).2⟩
-  obtain ⟨r, hr, hpr, hrq⟩ := hw
-  change ((Finset.Icc p (p^2)).filter Nat.Prime).card ≤
-    ((Finset.Icc q (q^2)).filter Nat.Prime).card
-  apply Finset.card_le_card_of_injOn (fun x => if x = p then r else x)
-  · intro x hx
-    obtain ⟨hI, hxprime⟩ := Finset.mem_filter.mp hx
-    obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp hI
-    change (if x = p then r else x) ∈ (Finset.Icc q (q^2)).filter Nat.Prime
-    split_ifs with heq
-    · have hpp : p ≤ p^2 := by have := hprime.two_le; nlinarith
-      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hnext hr (by omega), hrq.le⟩, hr⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
-        ⟨hnext hxprime (by omega), hu.trans (Nat.pow_le_pow_left hlt.le 2)⟩, hxprime⟩
-  · intro x hx y hy hxy
-    have hxle := (Finset.mem_Icc.mp (Finset.mem_filter.mp hx).1).2
-    have hyle := (Finset.mem_Icc.mp (Finset.mem_filter.mp hy).1).2
-    change (if x = p then r else x) = (if y = p then r else y) at hxy
-    split_ifs at hxy <;> omega
+  apply OMA.B5a251724.step
+  rcases hyp with hL | hB
+  · have hp := OMA.B5a251724.prime_nth i
+    have hl := OMA.B5a251724.lt_succ i
+    obtain ⟨r, hr, h1, h2⟩ := hL _ hp.pos
+    exact ⟨r, hr, h1, by nlinarith⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hi
+    · refine ⟨5, by norm_num, ?_, ?_⟩
+      · simp [OMA.S_oeis_a251724.primeAt, Nat.nth_prime_zero_eq_two]
+      · simp [OMA.S_oeis_a251724.primeAt, Nat.nth_prime_one_eq_three]
+    · have := hB i hi
+      obtain ⟨r, hr⟩ := Finset.card_pos.mp (lt_of_lt_of_le (by norm_num : 0 < 4) this)
+      simp only [Finset.mem_filter, Finset.mem_Ioo] at hr
+      exact ⟨r, hr.2, hr.1.1, hr.1.2⟩
