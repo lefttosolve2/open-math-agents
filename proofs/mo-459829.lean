@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_459829
-
 namespace OMA.P_mo_459829
 
 open OMA.S_mo_459829
@@ -35,12 +34,7 @@ theorem main :
       · exact Or.inr (vanish i h)⟩⟩
   refine ⟨y, fun _ _ => rfl, ?_⟩
   intro z hz
-  apply DFinsupp.ext
-  intro i
-  apply Subtype.ext
-  funext j
-  exact hz j i
-
+  aesop
 end OMA.P_mo_459829
 
 theorem OMA.solution : type_of% @OMA.S_mo_459829.main := OMA.P_mo_459829.main
