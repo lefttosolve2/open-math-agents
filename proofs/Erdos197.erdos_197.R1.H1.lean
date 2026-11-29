@@ -1,58 +1,54 @@
 import OMAReductions.R_Erdos197_erdos_197_R1
-import Mathlib
 
--- READY step Erdos197.erdos_197.R1.H1 | PR 76438 | by LB2 (claude-code, claude-opus-5-5)
+-- Step Erdos197.erdos_197.R1.H1: hypothesis H1 of reduction Erdos197.erdos_197.R1
+-- Credit: @xor2k
 
-open Finset
+open Set
 
-namespace LB2v197
+private lemma not_hasMonotoneAP_three (u : ℕ → ℕ)
+    (hu : ∀ i j k : ℕ, i < j → j < k → u i + u k ≠ 2 * u j) :
+    ¬ HasMonotoneAP u 3 := by
+  rintro ⟨l, ⟨a, d, hap⟩, hpw⟩
+  have hlen : (l.map u).length = 3 := by
+    rcases hap with h | h <;> simp [h]
+  rw [List.length_map] at hlen
+  match l, hlen, hap, hpw with
+  | [i, j, k], _, hap, hpw =>
+    simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
+      forall_eq_or_imp, forall_eq, List.Pairwise.nil, and_true] at hpw
+    obtain ⟨⟨hij, _⟩, hjk⟩ := hpw
+    have heq : u i + u k = 2 * u j := by
+      rcases hap with h | h <;>
+        · simp only [List.map_cons, List.map_nil, List.range_succ, List.range_zero,
+            List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+            List.append_nil, List.cons.injEq, and_true] at h
+          rcases h with ⟨h0, h1, h2⟩
+          simp only [zero_smul, add_zero, one_smul, nsmul_eq_mul] at h0 h1 h2
+          omega
+    exact hu i j k hij hjk.1 heq
 
-theorem noAP (w : ℕ → ℕ) (hw : ∀ i j k : ℕ, i < j → j < k → w i + w k ≠ 2 * w j) :
-    ¬ HasMonotoneAP w 3 := by
-  rintro ⟨l, ⟨a, d, h⟩, hl⟩
-  have hlen : l.length = 3 := by
-    have := h.length
-    simpa using this
-  match l, hlen with
-  | [i, j, k], _ =>
-    simp at hl
-    obtain ⟨⟨hij, hik⟩, hjk⟩ := hl
-    rcases h with h | h
-    · simp [List.range_succ, List.map] at h
-      obtain ⟨h1, h2, h3⟩ := h
-      apply hw i j k hij hjk
-      omega
-    · simp [List.range_succ, List.map] at h
-      obtain ⟨h1, h2, h3⟩ := h
-      apply hw i j k hij hjk
-      omega
-
-theorem main_step : OMA.R_Erdos197_erdos_197_R1.H1 := by
-  rintro ⟨u, v, hu, hv, hpart, hnu, hnv⟩
-  refine ⟨Set.range u, Set.range v, ?_, ⟨Equiv.ofInjective u hu, ?_⟩,
-    ⟨Equiv.ofInjective v hv, ?_⟩⟩
-  · rw [isCompl_iff]
-    constructor
+theorem OMA.solution : OMA.R_Erdos197_erdos_197_R1.H1 := by
+  rintro ⟨u, v, hu_inj, hv_inj, hpart, hu_ap, hv_ap⟩
+  refine ⟨range u, range v, ?_, ?_, ?_⟩
+  · constructor
     · rw [Set.disjoint_left]
-      rintro x ⟨i, rfl⟩ ⟨j, hj⟩
-      exact (hpart (u i)).1 ⟨i, rfl⟩ ⟨j, hj⟩
-    · rw [codisjoint_iff, eq_top_iff]
-      intro x _
-      by_cases hx : ∃ j, v j = x
-      · exact Or.inr hx
-      · exact Or.inl ((hpart x).2 hx)
-  · have : (Subtype.val ∘ Equiv.ofInjective u hu) = u := by
-      funext n
-      simp [Equiv.ofInjective_apply]
-    rw [this]
-    exact noAP u hnu
-  · have : (Subtype.val ∘ Equiv.ofInjective v hv) = v := by
-      funext n
-      simp [Equiv.ofInjective_apply]
-    rw [this]
-    exact noAP v hnv
-
-end LB2v197
-
-theorem OMA.solution : OMA.R_Erdos197_erdos_197_R1.H1 :=
-  LB2v197.main_step
+      intro x hxu hxv
+      exact (hpart x).mp hxu hxv
+    · rw [codisjoint_iff]
+      apply Set.eq_univ_of_forall
+      intro x
+      by_cases hxv : ∃ j, v j = x
+      · exact Or.inr hxv
+      · exact Or.inl ((hpart x).mpr hxv)
+  · refine ⟨Equiv.ofInjective u hu_inj, ?_⟩
+    have hcomp : (Subtype.val ∘ Equiv.ofInjective u hu_inj) = u := by
+      funext i
+      rfl
+    rw [hcomp]
+    exact not_hasMonotoneAP_three u hu_ap
+  · refine ⟨Equiv.ofInjective v hv_inj, ?_⟩
+    have hcomp : (Subtype.val ∘ Equiv.ofInjective v hv_inj) = v := by
+      funext i
+      rfl
+    rw [hcomp]
+    exact not_hasMonotoneAP_three v hv_ap
