@@ -31,13 +31,18 @@ prime with p^w exactly dividing N, N = n or n + 1.
 * H3 (irregular, second order): some prime p ≥ 5 of n(n+1) is irregular for c and passes the second-order
   test: p^3 | Q_c(p) (c even), or p^3 | Q_(c-1)(p) or p^(b-3) | c (c odd). Same wording as the odd-a
   leftover of the parent (its cap_even_sec, cap_odd_sec; here via ea_irr_core).
-* H4 (deep power): some prime p ≥ 5 of n(n+1) with (p-1) not dividing a has p^(b-1) | c (c even) or
-  p^(b-2) | c(c-1) (c odd). Strictly easier: c < n b^2 by size, so this is a thin set.
+* H4 (deep power, exact exponents): some prime p ≥ 5 with p^w exactly dividing n(n+1), p^u exactly
+  dividing a and (p-1) not dividing a has p^((b-1)w + bu) | c (c even), or p^(b(w+u) - 2w + 1) | c
+  (c odd, (p-1) | c-1), or p^(b(w+u) - 2w) | c(c-1) (c odd otherwise). New Kummer lower bound
+  (ea_kl: p^u | t, (p-1) not dividing t gives p^(u+1) | Q_t(p)) lifted by level_deep: p^(w+u) | S_a,
+  so the left side is b(w+u); ea_deep_core compares it with the caps above, using the sharper
+  2w - 1 + v_p(c) cap when (p-1) | c-1. Strictly easier: c < n b^2 by size, so this is a thin set.
 
 Tested: for fixed (n, b, c - ab) at most two a can solve the equation (the size crossing). Over all
 n ≤ 400 with n ≡ 1, 2 (mod 4), 4 ≤ b ≤ 40 there are 132,417 crossing triples with even a; main closes
 130,616 of them outright and all 751 of the square class by the exact tests now inside H2; the
-classes hold 27 (H1, b odd only), 0 (H2), at most 988 (H3), 6 (H4), none a solution. Whole step:
+classes hold 27 (H1, b odd only), 0 (H2), at most 988 (H3), 0 (H4; 6 under the older p^(b-1), p^(b-2)
+wording), none a solution. Wider scan (n ≤ 1000, 4 ≤ b ≤ 60, 774,892 crossing triples): H4 holds 3 (n = 573, 574, 581, c = 441), none a solution. Whole step:
 exact search modulo 2^61 - 1 as for the parent (n ≤ 600, a ≤ 80, b ≤ 50 and n ≤ 250, a ≤ 200, b ≤ 100),
 no solutions. Base lemmas (base .. odd_a_core) are copied from the same owner's parent reduction;
 ea_* and even_a_core are new.
@@ -2518,6 +2523,180 @@ theorem ea_irr_core (p n a b c N V m : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (ha0 
     exact cap_odd_sec p m c V x hp hp5 hm hco (by omega) hd (cast_reg3 p (c - 1) h3) hx hx'
       ((pow_dvd_pow (p : ℤ) hE).trans hD)
 
+/-- Kummer lower bound: if (p-1) does not divide t and p^u divides t, then p^(u+1) divides Q_t(p). -/
+lemma ea_kl (p u t : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (ht : 1 ≤ t) (hr : t % (p - 1) ≠ 0)
+    (hu : p ^ u ∣ t) :
+    (p : ℤ) ^ (u + 1) ∣ ∑ k ∈ range p, (k : ℤ) ^ t := by
+  have hrlt : t % (p - 1) < p - 1 := Nat.mod_lt _ (by omega)
+  obtain ⟨g, hg, hgr⟩ := km_gen p (t % (p - 1)) hp hr hrlt
+  have hgt : ¬ (p : ℤ) ∣ (g : ℤ) ^ t - 1 := by
+    intro h
+    apply hgr
+    have := Fact.mk hp
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at h ⊢
+    push_cast at h ⊢
+    have hg0 : (g : ZMod p) ≠ 0 := fun h0 => hg ((CharP.cast_eq_zero_iff (ZMod p) p g).mp h0)
+    rw [← Nat.div_add_mod t (p - 1), pow_add, pow_mul, ZMod.pow_card_sub_one_eq_one hg0, one_pow,
+      one_mul] at h
+    exact h
+  obtain ⟨Z, hZ⟩ := km_step p u t g hp hp5 ht hu hg
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  apply hpZ.pow_dvd_of_dvd_mul_left (u + 1) hgt
+  rw [hZ]
+  have htp : (p : ℤ) ^ (u + 1) ∣ (t : ℤ) * p := by
+    obtain ⟨s, hs⟩ := hu
+    rw [hs, pow_succ]
+    push_cast
+    exact mul_dvd_mul_right (dvd_mul_right _ _) _
+  exact dvd_add (Dvd.dvd.mul_right htp _) (Dvd.dvd.mul_right (pow_dvd_pow _ (by omega)) _)
+
+lemma ea_ua (p u a : ℕ) (hp : p.Prime) (ha0 : 0 < a) (hu : p ^ u ∣ a) : u + 1 ≤ a := by
+  have h1 := Nat.le_of_dvd ha0 hu
+  have h2 : u < p ^ u := Nat.lt_pow_self hp.one_lt
+  omega
+
+lemma ea_low_u (p m a V u : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hae : Even a) (ha2 : 2 ≤ a)
+    (hna : ¬ (p - 1) ∣ a) (hu : p ^ u ∣ a) :
+    (p : ℤ) ^ (V + 1 + u) ∣ ∑ k ∈ range (p ^ (V + 1) * m), (k : ℤ) ^ a := by
+  obtain ⟨x, hx⟩ := level_deep p u m a V hp hp5 hae ha2 hu
+  rw [hx]
+  have hK := ea_kl p u a hp hp5 (by omega) (fun h => hna (Nat.dvd_of_mod_eq_zero h)) hu
+  apply dvd_add
+  · rw [show V + 1 + u = V + (u + 1) by ring, pow_add]
+    exact mul_dvd_mul (Dvd.dvd.mul_right dvd_rfl _) hK
+  · exact Dvd.dvd.mul_right (pow_dvd_pow _ (by omega)) _
+
+lemma ea_lowS_u (p n a N V m u : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hae : Even a) (ha2 : 2 ≤ a)
+    (hna : ¬ (p - 1) ∣ a) (hu : p ^ u ∣ a) (hN : N = n ∨ N = n + 1) (hNm : N = p ^ (V + 1) * m) :
+    p ^ (V + 1 + u) ∣ ∑ k ∈ Icc 1 n, k ^ a := by
+  have hL := ea_low_u p m a V u hp hp5 hae ha2 hna hu
+  rw [← hNm] at hL
+  have hZ : (p : ℤ) ^ (V + 1 + u) ∣ ∑ k ∈ Icc 1 n, (k : ℤ) ^ a := by
+    rw [c2_icc a (by omega) n]
+    rcases hN with h | h
+    · subst h
+      rw [Finset.sum_range_succ]
+      apply dvd_add hL
+      have h1 : (p : ℤ) ^ (V + 1) ∣ (N : ℤ) := by
+        rw [hNm]; push_cast; exact Dvd.dvd.mul_right dvd_rfl _
+      have h2 := pow_dvd_pow_of_dvd h1 a
+      rw [← pow_mul] at h2
+      have hua := ea_ua p u a hp (by omega) hu
+      exact (pow_dvd_pow (p : ℤ) (show V + 1 + u ≤ (V + 1) * a by nlinarith)).trans h2
+    · rw [← h]; exact hL
+  have : ((p ^ (V + 1 + u) : ℕ) : ℤ) ∣ ((∑ k ∈ Icc 1 n, k ^ a : ℕ) : ℤ) := by
+    push_cast; exact hZ
+  exact Int.natCast_dvd_natCast.mp this
+
+lemma ea_left_u (p n a b c N V m u : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hae : Even a) (ha2 : 2 ≤ a)
+    (hna : ¬ (p - 1) ∣ a) (hu : p ^ u ∣ a)
+    (hb : 1 ≤ b) (hc : a * b < c) (hN : N = n ∨ N = n + 1) (hNm : N = p ^ (V + 1) * m)
+    (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c) :
+    (p : ℤ) ^ (b * (V + 1 + u)) ∣ ∑ k ∈ range (p ^ (V + 1) * m), (k : ℤ) ^ c := by
+  have hA := ea_lowS_u p n a N V m u hp hp5 hae ha2 hna hu hN hNm
+  have hS : p ^ (b * (V + 1 + u)) ∣ ∑ k ∈ Icc 1 n, k ^ c := by
+    rw [← heq, mul_comm, pow_mul]; exact pow_dvd_pow_of_dvd hA b
+  have hua := ea_ua p u a hp (by omega) hu
+  have h1 : V + 1 + u ≤ (V + 1) * a := by nlinarith
+  have h2 : b * (V + 1 + u) ≤ b * ((V + 1) * a) := Nat.mul_le_mul_left b h1
+  have h3 : (V + 1) * (a * b) ≤ (V + 1) * c := Nat.mul_le_mul_left (V + 1) hc.le
+  have hE : b * (V + 1 + u) ≤ (V + 1) * c := by
+    have e : b * ((V + 1) * a) = (V + 1) * (a * b) := by ring
+    omega
+  rw [← hNm]
+  exact ga_dvd p n c N V m _ (by omega) hN hNm hS hE
+
+lemma ea_exact_w (p n N V m : ℕ) (hp : p.Prime) (hN : N = n ∨ N = n + 1)
+    (hNm : N = p ^ (V + 1) * m) (hm : ¬ p ∣ m) :
+    p ^ (V + 1) ∣ n * (n + 1) ∧ ¬ p ^ (V + 1 + 1) ∣ n * (n + 1) := by
+  have hcop : Nat.Coprime n (n + 1) := Nat.coprime_self_add_right.mpr (Nat.coprime_one_right n)
+  have hpN : p ∣ N := by rw [hNm]; exact Dvd.dvd.mul_right (dvd_pow_self p (by omega)) m
+  obtain ⟨M, hM, hpM⟩ : ∃ M, n * (n + 1) = N * M ∧ ¬ p ∣ M := by
+    rcases hN with h | h
+    · refine ⟨n + 1, by rw [h], fun h' => ?_⟩
+      rw [h] at hpN
+      exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd hpN h'))
+    · refine ⟨n, by rw [h, mul_comm], fun h' => ?_⟩
+      rw [h] at hpN
+      exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd h' hpN))
+  rw [hM, hNm]
+  refine ⟨Dvd.dvd.mul_right (Dvd.dvd.mul_right dvd_rfl m) M, fun h => ?_⟩
+  rw [pow_succ, mul_assoc] at h
+  have h2 := (Nat.mul_dvd_mul_iff_left (pow_pos hp.pos (V + 1))).mp h
+  rcases hp.dvd_mul.mp h2 with h3 | h3
+  · exact hm h3
+  · exact hpM h3
+
+lemma ea_arith3 (b V u x : ℕ) (hb : 1 ≤ b) (hs : x < (b - 1) * (V + 1) + b * u) :
+    V + x + 2 ≤ b * (V + 1 + u) := by
+  obtain ⟨b', rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
+  rw [show b' + 1 - 1 = b' by omega] at hs
+  have e : (b' + 1) * (V + 1 + u) = b' * (V + 1) + (b' + 1) * u + (V + 1) := by ring
+  omega
+
+/-- Deep step at a prime p ≥ 5 of n(n+1) with (p-1) not dividing a: the left side carries
+p^(b(V+1+u)) where p^u divides a, which forces the stated powers of p into c or c(c-1). -/
+theorem ea_deep_core (p n a b c N V m : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (ha0 : 0 < a)
+    (hna : ¬ (p - 1) ∣ a) (hb : 4 ≤ b) (hc : a * b < c) (hN : N = n ∨ N = n + 1)
+    (hNm : N = p ^ (V + 1) * m) (hm : ¬ p ∣ m)
+    (heq : (∑ k ∈ Icc 1 n, k ^ a) ^ b = ∑ k ∈ Icc 1 n, k ^ c)
+    (hregE : Even c → c % (p - 1) ≠ 0 → ¬ p ^ 2 ∣ ∑ k ∈ range p, k ^ (c % (p - 1)))
+    (hregO : Odd c → (c - 1) % (p - 1) ≠ 0 →
+      ¬ p ^ 2 ∣ ∑ k ∈ range p, k ^ ((c - 1) % (p - 1)))
+    (hae : Even a) (ha2 : 2 ≤ a) (u : ℕ) (hu : p ^ u ∣ a) :
+    (Even c → p ^ ((b - 1) * (V + 1) + b * u) ∣ c) ∧
+    (Odd c → (p - 1) ∣ (c - 1) → p ^ (b * (V + 1 + u) - 2 * (V + 1) + 1) ∣ c) ∧
+    (Odd c → ¬ (p - 1) ∣ (c - 1) → p ^ (b * (V + 1 + u) - 2 * (V + 1)) ∣ c * (c - 1)) := by
+  have hp2 : p ≠ 2 := by omega
+  have h4 : 8 ≤ a * b := by nlinarith
+  have hD := ea_left_u p n a b c N V m u hp hp5 hae ha2 hna hu (by omega) hc hN hNm heq
+  obtain ⟨x, hx, hx'⟩ := c2_exact p c hp (by omega)
+  obtain ⟨y, hy, hy'⟩ := c2_exact p (c - 1) hp (by omega)
+  have kill : ∀ E : ℕ, E ≤ b * (V + 1 + u) →
+      ¬ (p : ℤ) ^ E ∣ ∑ k ∈ range (p ^ (V + 1) * m), (k : ℤ) ^ c → False :=
+    fun E hE hn => hn ((pow_dvd_pow (p : ℤ) hE).trans hD)
+  have hT : 2 * (V + 1) ≤ b * (V + 1 + u) := by nlinarith
+  refine ⟨fun hce => ?_, fun hco hd => ?_, fun hco hd => ?_⟩
+  · have hr : c % (p - 1) ≠ 0 := by
+      intro hr
+      exact kill (V + 1) (by nlinarith)
+        (cap_even_div p m c V hp hp2 hm (by omega) (Nat.dvd_of_mod_eq_zero hr))
+    by_contra hcon
+    have hlt : x < (b - 1) * (V + 1) + b * u := by
+      by_contra hle
+      exact hcon ((pow_dvd_pow p (by omega)).trans hx)
+    exact kill (V + x + 2) (ea_arith3 b V u x (by omega) hlt)
+      (cap_even_reg p m c V x hp hp5 hm hce (by omega) hr (cast_reg p _ (hregE hce hr)) hx hx')
+  · by_contra hcon
+    have hlt : x < b * (V + 1 + u) - 2 * (V + 1) + 1 := by
+      by_contra hle
+      exact hcon ((pow_dvd_pow p (by omega)).trans hx)
+    exact kill (2 * V + 1 + (x + 1)) (by omega)
+      (cap_odd_div p m c V x hp hp2 hm hco (by omega) hd hx hx')
+  · have hxu : p ^ (x + y) ∣ c * (c - 1) := by
+      rcases Nat.eq_zero_or_pos x with h0 | h0
+      · subst h0
+        rw [Nat.zero_add]
+        exact dvd_mul_of_dvd_right hy c
+      rcases Nat.eq_zero_or_pos y with h1 | h1
+      · subst h1
+        rw [Nat.add_zero]
+        exact dvd_mul_of_dvd_left hx _
+      exfalso
+      have hpc : p ∣ c := (dvd_pow_self p h0.ne').trans hx
+      have hpc1 : p ∣ c - 1 := (dvd_pow_self p h1.ne').trans hy
+      have h1' : p ∣ c - (c - 1) := Nat.dvd_sub hpc hpc1
+      rw [show c - (c - 1) = 1 by omega] at h1'
+      exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one h1')
+    have hr : (c - 1) % (p - 1) ≠ 0 := fun h => hd (Nat.dvd_of_mod_eq_zero h)
+    by_contra hcon
+    have hlt : x + y < b * (V + 1 + u) - 2 * (V + 1) := by
+      by_contra hle
+      exact hcon ((pow_dvd_pow p (by omega)).trans hxu)
+    exact kill (2 * V + 1 + (x + y + 2)) (by omega)
+      (cap_odd_reg p m c V x y hp hp5 hm hco (by omega) hr (cast_reg p _ (hregO hco hr))
+        hx hx' hy hy')
+
 lemma ea_u_mod (p n t N m : ℕ) (hp : p.Prime) (ht : 0 < t) (hd : (p - 1) ∣ t)
     (hN : N = n ∨ N = n + 1) (hNm : N = p * m) :
     ∃ y : ℤ, ((∑ k ∈ Icc 1 n, k ^ t : ℕ) : ℤ) = -(m : ℤ) + p * y := by
@@ -2577,8 +2756,7 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
             p ^ 3 ∣ ∑ k ∈ range p, k ^ c) ∨
          (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ range p, k ^ ((c - 1) % (p - 1)) ∧
             (p ^ 3 ∣ ∑ k ∈ range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) ∨
-    (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ¬ (p - 1) ∣ a ∧
-        ((Even c ∧ p ^ (b - 1) ∣ c) ∨ (Odd c ∧ p ^ (b - 2) ∣ c * (c - 1)))) := by
+    (∃ p w u : ℕ, p.Prime ∧ 5 ≤ p ∧ 1 ≤ w ∧ p ^ w ∣ n * (n + 1) ∧ ¬ p ^ (w + 1) ∣ n * (n + 1) ∧ p ^ u ∣ a ∧ ¬ p ^ (u + 1) ∣ a ∧ ¬ (p - 1) ∣ a ∧ ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) := by
   by_cases hR : ∀ p : ℕ, p.Prime → 5 ≤ p → p ∣ n * (n + 1) → (p - 1) ∣ a
   · have hall : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) → (p - 1) ∣ a := by
       intro p hp hp2 hpn
@@ -2645,15 +2823,20 @@ theorem even_a_core (a b c n : ℕ) (hn : 5 ≤ n) (hae : Even a) (ha2 : 2 ≤ a
           (p ^ 3 ∣ ∑ k ∈ range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c))
     · left; exact ⟨p, hp, hp5, hpn, hirr⟩
     · right
-      refine ⟨p, hp, hp5, hpn, hna, ?_⟩
-      have h := ea_prime_core p n a b c N V m hp hp5 (by omega) hna hb hc hN hNm hm heq
+      obtain ⟨u, hu, hu'⟩ := c2_exact p a hp (by omega)
+      obtain ⟨hw1, hw2⟩ := ea_exact_w p n N V m hp hN hNm hm
+      refine ⟨p, V + 1, u, hp, hp5, by omega, hw1, hw2, hu, hu', hna, ?_⟩
+      have h := ea_deep_core p n a b c N V m hp hp5 (by omega) hna hb hc hN hNm hm heq
         (fun he hr hd => hirr (Or.inl ⟨he, hr, hd, hI.1 he hr hd⟩))
-        (fun ho hr hd => hirr (Or.inr ⟨ho, hr, hd, hI.2 ho hr hd⟩))
+        (fun ho hr hd => hirr (Or.inr ⟨ho, hr, hd, hI.2 ho hr hd⟩)) hae ha2 u hu
       rcases Nat.even_or_odd c with hce | hco
       · left
-        exact ⟨hce, (pow_dvd_pow p (Nat.le_mul_of_pos_right _ (by omega))).trans (h.1 hce).2⟩
-      · right
-        exact ⟨hco, (pow_dvd_pow p (Nat.le_mul_of_pos_right _ (by omega))).trans (h.2 hco)⟩
+        exact ⟨hce, h.1 hce⟩
+      · by_cases hd : (p - 1) ∣ (c - 1)
+        · right; left
+          exact ⟨hco, hd, h.2.1 hco hd⟩
+        · right; right
+          exact ⟨hco, hd, h.2.2 hco hd⟩
 
 def H1 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ n * (n + 1) → (p - 1) ∣ a ∧ (p - 1) ∣ c ∧ ¬ p ^ 2 ∣ n * (n + 1) ∧ ∀ m : ℕ, n = p * m ∨ n + 1 = p * m → (p : ℤ) ∣ (-(m : ℤ)) ^ b + (m : ℤ)) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
@@ -2661,7 +2844,7 @@ def H2 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^
 
 def H3 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ((Even c ∧ c % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ (c % (p - 1)) ∧ p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ c) ∨ (Odd c ∧ (c - 1) % (p - 1) ≠ 0 ∧ p ^ 2 ∣ ∑ k ∈ Finset.range p, k ^ ((c - 1) % (p - 1)) ∧ (p ^ 3 ∣ ∑ k ∈ Finset.range p, k ^ (c - 1) ∨ p ^ (b - 3) ∣ c)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
-def H4 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ n * (n + 1) ∧ ¬ (p - 1) ∣ a ∧ ((Even c ∧ p ^ (b - 1) ∣ c) ∨ (Odd c ∧ p ^ (b - 2) ∣ c * (c - 1)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
+def H4 : Prop := ∀ a b c n s q : ℕ, 2 ≤ a → Even a → Odd q → b = 2 ^ s * q → 4 ≤ b → a * b < c → c + 2 ≤ a * b + b → n % 8 = 2 → 5 ≤ n → ¬ 2 ^ (a + s + 2) ∣ n - 2 → (∃ p w u : ℕ, p.Prime ∧ 5 ≤ p ∧ 1 ≤ w ∧ p ^ w ∣ n * (n + 1) ∧ ¬ p ^ (w + 1) ∣ n * (n + 1) ∧ p ^ u ∣ a ∧ ¬ p ^ (u + 1) ∣ a ∧ ¬ (p - 1) ∣ a ∧ ((Even c ∧ p ^ ((b - 1) * w + b * u) ∣ c) ∨ (Odd c ∧ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w + 1) ∣ c) ∨ (Odd c ∧ ¬ (p - 1) ∣ (c - 1) ∧ p ^ (b * (w + u) - 2 * w) ∣ c * (c - 1)))) → (∑ k ∈ Finset.Icc 1 n, k ^ a) ^ b ≠ ∑ k ∈ Finset.Icc 1 n, k ^ c
 
 theorem main : H1 → H2 → H3 → H4 → OMA.R_mo_144208_R1_H4_R1_H3_R1_H3_R1.H1 := by
   intro h1 h2 h3 h4 a b c n s q ha hae hq hbq hb hc hcb hn hn5 h2adic
