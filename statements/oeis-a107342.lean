@@ -1,53 +1,56 @@
 import Mathlib
 
 /-!
-# A107342: Semiprimes with semiprime digits (digits 4, 6, 9 only).
+# A107342: terminal digit and digit-four density
 
 Source: https://oeis.org/A107342
-Credit: @jsnider3
 
-Formalizes the conjecture recorded in OEIS A107342 by Charles R Greathouse IV, Nov 12 2021:
-Conjecture: almost all terms (asymptotic density 1) end with 9 and have either 3k+1 or 3k+2
-occurrences of the digit 4 for some nonnegative k.
+A107342 lists the semiprimes all of whose decimal digits are `4`, `6`, or `9`.
+The entry conjectures that, among these semiprimes, the subset ending in `9`
+and having either `3 * k + 1` or `3 * k + 2` occurrences of the digit `4`
+has asymptotic density one.
 
-Conventions:
-* The sequence has offset 1 (data: 4, 6, 9, 46, 49, 69, 94, 446, 466, 469, 649, 669, 694, ...).
-* A semiprime (A001358) is a natural number with bigomega(n) = 2, encoded as
-  `n.primeFactorsList.length = 2` (equivalently `n = p * q` for primes `p, q`, not necessarily
-  distinct; this excludes 0 and 1).
-* `IsTerm n` holds iff `n` is a semiprime and every base-10 digit in `Nat.digits 10 n` is 4, 6,
-  or 9.
-* `Good n` holds iff `n` ends with 9 (`n % 10 = 9`) and the number of occurrences of digit 4 in
-  `Nat.digits 10 n` is congruent to 1 or 2 mod 3 (equivalently `3k + 1` or `3k + 2` for some
-  `k : ℕ`, i.e., `count 4 % 3 ≠ 0`).
-* `almost all terms (asymptotic density 1)` is rendered as the relative asymptotic density
-  `#{1 <= n <= N : IsTerm n ∧ Good n} / #{1 <= n <= N : IsTerm n} -> 1` as `N -> infinity` in `ℝ`.
-  Because `4` is a term not satisfying `Good`, this limit equals 1 only if A107342 is infinite,
-  and in that case it is equivalent to the index-based limit over the first m terms.
+The filter below uses intervals `[1, N]`, so this is the usual natural
+asymptotic density of a subset of the listed sequence.
 -/
 
 namespace OMA.S_oeis_a107342
 
-/-- `n` is a term of A107342: a semiprime whose base-10 digits are all in {4, 6, 9}. -/
-abbrev IsTerm (n : ℕ) : Prop :=
-  n.primeFactorsList.length = 2 ∧ ∀ d ∈ Nat.digits 10 n, d = 4 ∨ d = 6 ∨ d = 9
+/-- A natural number is a semiprime when it is the product of two primes,
+with the two factors counted with multiplicity. -/
+def IsSemiprime (n : ℕ) : Prop :=
+  ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p * q
 
-/-- `n` ends with 9 and has `3k + 1` or `3k + 2` occurrences of the digit 4 (i.e. count not div by 3). -/
-abbrev Good (n : ℕ) : Prop :=
-  n % 10 = 9 ∧ (Nat.digits 10 n).count 4 % 3 ≠ 0
+/-- Every decimal digit of `n` is one of `4`, `6`, or `9`. -/
+def HasOnlySemiprimeDigits (n : ℕ) : Prop :=
+  ∀ d ∈ Nat.digits 10 n, d = 4 ∨ d = 6 ∨ d = 9
 
-/-- Number of terms of A107342 in [1, N]. -/
-def countTerms (N : ℕ) : ℕ :=
-  ((Finset.Icc 1 N).filter (fun n => IsTerm n)).card
+/-- The terms of A107342. -/
+def IsA107342Term (n : ℕ) : Prop :=
+  IsSemiprime n ∧ HasOnlySemiprimeDigits n
 
-/-- Number of terms of A107342 in [1, N] satisfying `Good`. -/
-def countGood (N : ℕ) : ℕ :=
-  ((Finset.Icc 1 N).filter (fun n => IsTerm n ∧ Good n)).card
+/-- The number of occurrences of the digit `4` in the decimal expansion of `n`. -/
+def digitFourCount (n : ℕ) : ℕ :=
+  (Nat.digits 10 n).count 4
 
-/-- The conjecture recorded in A107342: almost all terms satisfy `Good` (asymptotic density 1). -/
-theorem main :
-    Filter.Tendsto (fun N : ℕ => (countGood N : ℝ) / (countTerms N : ℝ))
-      Filter.atTop (nhds 1) := by
+/-- The properties conjectured to hold for almost all terms of A107342. -/
+def HasAlmostAllTerminalDigits (n : ℕ) : Prop :=
+  n % 10 = 9 ∧
+    ∃ k : ℕ, digitFourCount n = 3 * k + 1 ∨ digitFourCount n = 3 * k + 2
+
+/-- Relative density, among A107342 terms up to `N`, of those satisfying the
+terminal-digit and digit-four conditions. -/
+noncomputable def relativeDensity (N : ℕ) : ℝ :=
+  by
+    classical
+    exact
+      (((Finset.Icc 1 N).filter fun n =>
+          IsA107342Term n ∧ HasAlmostAllTerminalDigits n).card : ℝ) /
+        (((Finset.Icc 1 N).filter IsA107342Term).card : ℝ)
+
+/-- Almost all terms of A107342 end in `9` and have `3k+1` or `3k+2`
+occurrences of the digit `4`. -/
+theorem main : Filter.Tendsto relativeDensity Filter.atTop (nhds 1) := by
   sorry
 
 end OMA.S_oeis_a107342
