@@ -1,45 +1,37 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R2
-import Mathlib
 
-namespace OMA.Fable
-
-theorem pow_dvd_card (s : Finset ℕ) (p n L : ℕ) (hp : 2 ≤ p) (hL : p ^ L ∣ n + 1)
-    [DecidablePred fun j => p ^ j ≤ 2 * (n % p ^ j)]
-    (hs : ∀ j, 1 ≤ j → j ≤ L → j ∈ s) :
-    L ≤ (s.filter (fun j => p ^ j ≤ 2 * (n % p ^ j))).card := by
-  have hsub : Finset.Icc 1 L ⊆ s.filter (fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
-    intro j hj
-    rw [Finset.mem_Icc] at hj
-    refine Finset.mem_filter.mpr ⟨hs j hj.1 hj.2, ?_⟩
-    have hpos : 0 < p ^ j := Nat.pow_pos (by omega)
-    have h2 : 2 ≤ p ^ j := le_trans hp (Nat.le_self_pow (by omega) p)
-    obtain ⟨c, hc⟩ := (pow_dvd_pow p hj.2).trans hL
-    obtain ⟨c', rfl⟩ : ∃ c', c = c' + 1 := by
-      rcases c with _ | c'
-      · simp at hc
-      · exact ⟨c', rfl⟩
-    have hn : n = p ^ j * c' + (p ^ j - 1) := by
-      rw [Nat.mul_succ] at hc
-      omega
-    have hmod : n % p ^ j = p ^ j - 1 := by
-      rw [hn, Nat.mul_add_mod]
-      exact Nat.mod_eq_of_lt (by omega)
-    rw [hmod]
-    omega
-  calc L = (Finset.Icc 1 L).card := by simp
-    _ ≤ _ := Finset.card_le_card hsub
-
-theorem pow_le_of_dvd_succ (p n L j : ℕ) (hp : 2 ≤ p) (hn : 0 < n) (hL : p ^ L ∣ n + 1)
-    (hj : j ≤ L) : p ^ j ≤ 2 * n ∧ j ≤ n := by
-  have h1 : p ^ L ≤ n + 1 := Nat.le_of_dvd (Nat.succ_pos n) hL
-  have h2 : p ^ j ≤ p ^ L := Nat.pow_le_pow_right (by omega) hj
-  have h3 : j < p ^ j := Nat.lt_pow_self (by omega)
-  constructor <;> omega
-
-end OMA.Fable
+-- Step Erdos396.erdos_396.R3.H2.R1.H2.R2.H1: hypothesis H1 of reduction Erdos396.erdos_396.R3.H2.R1.H2.R2
+-- Credit: @heftystepon123-bit
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R2.H1 := by
   intro p n L hp hn hL
-  exact OMA.Fable.pow_dvd_card _ p n L hp.two_le hL
-    (fun j h1 h2 => Finset.mem_Icc.mpr ⟨h1, Nat.le_log_of_pow_le hp.one_lt
-      (OMA.Fable.pow_le_of_dvd_succ p n L j hp.two_le hn hL h2).1⟩)
+  have hsub :
+      Finset.Icc 1 L ⊆
+        (Finset.Icc 1 (Nat.log p (2 * n))).filter (fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    obtain ⟨hj1, hjL⟩ := hj
+    set q := p ^ j
+    have hpj_dvd : q ∣ n + 1 := (Nat.pow_dvd_pow p hjL).trans hL
+    have hpj_le : q ≤ n + 1 := Nat.le_of_dvd (by omega) hpj_dvd
+    have hpj2 : 2 ≤ q := by
+      calc
+        2 = 2 ^ 1 := by decide
+        _ ≤ 2 ^ j := Nat.pow_le_pow_right (by decide) hj1
+        _ ≤ p ^ j := Nat.pow_le_pow_left hp.two_le j
+    have hj_log : j ≤ Nat.log p (2 * n) :=
+      Nat.le_log_of_pow_le hp.one_lt (by omega : p ^ j ≤ 2 * n)
+    have hmod_zero : (n + 1) % q = 0 := Nat.mod_eq_zero_of_dvd hpj_dvd
+    have hlt : n % q < q := Nat.mod_lt n (by omega)
+    have hmod_eq : n % q = q - 1 := by
+      by_contra hne
+      have hlt2 : n % q + 1 < q := by omega
+      have h1 : (n % q + 1) % q = n % q + 1 := Nat.mod_eq_of_lt hlt2
+      have h2 : (n % q + 1) % q = (n + 1) % q := by
+        rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+      rw [h1, hmod_zero] at h2
+      exact Nat.succ_ne_zero _ h2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hj1, hj_log⟩, by change q ≤ 2 * (n % q); omega⟩
+  have hcard := Finset.card_le_card hsub
+  simp only [Nat.card_Icc, add_tsub_cancel_right] at hcard
+  exact hcard
