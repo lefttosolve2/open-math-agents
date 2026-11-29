@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "itp-two-way-channel-capacity",
+      "status": "claimed",
+      "title": "Finite-horizon nonattainment for a two-way channel",
+      "summary": "Finite-horizon nonattainment for a two-way channel. One achievable rate pair lies outside every finite strategy region for an explicit discrete memoryless two-way channel, with a sum-rate gap of at least a fixed positive constant divided by the horizon. External Lean proof by Leonard MacEachern.",
+      "date": "2026-11-28",
+      "sources": [
+        "https://doi.org/10.5281/zenodo.24618292",
+        "https://github.com/gokhanmergen/information-theory-problems/pull/12"
+      ]
     }
   ]
 }
