@@ -11,3 +11,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R2_H2_R2_H2_R2_H2_R2.H1 :=
   · simp
   · have := Nat.div_add_mod n p
     rw [show n - n % p = p * (n / p) by omega, Nat.mul_div_cancel_left _ hp]
+
