@@ -1,0 +1,8 @@
+import OMAReductions.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R3_H2_R3
+import Mathlib
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R3_H2_R3.H3 := by
+  intro n p j hp _ hcarry
+  have hmod : n % p ^ j ≤ n := Nat.mod_le n (p ^ j)
+  have hle : p ^ j ≤ 2 * n := by omega
+  exact Nat.le_log_of_pow_le hp.one_lt hle
