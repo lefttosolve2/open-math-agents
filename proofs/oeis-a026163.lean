@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a026163
-import Mathlib
 
 open OMA.S_oeis_a026163
 open PowerSeries
@@ -25,8 +24,7 @@ theorem th_step (P B U V S : PowerSeries ℚ) (h : P * B = U + V * S) :
   simp only [Derivation.leibniz, map_add, smul_eq_mul] at h1
   linear_combination h1
 
-theorem ne_of_coeff (p : PowerSeries ℚ) (m : ℕ) (h : coeff m p ≠ 0) : p ≠ 0 := by
-  intro h0; rw [h0, map_zero] at h; exact h rfl
+theorem ne_of_coeff (p : PowerSeries ℚ) (m : ℕ) (h : coeff m p ≠ 0) : p ≠ 0 := by grind
 
 set_option maxHeartbeats 2000000 in
 theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2)
@@ -71,13 +69,7 @@ theorem ode (S A : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2)
       simp [nC, coeff_X_pow, coeff_X, coeff_one, coeff_C_mul]
     apply mul_left_cancel₀ hg
     linear_combination (2 * X - 4 * X ^ 2 - 6 * X ^ 3) * E1 + (0) * L0 + (-X + 5 * X ^ 2 - 7 * X ^ 3 + X ^ 4 + 2 * X ^ 5) * hS1
-  have dP2 : d⁄dX ℚ (1 - 2 * X - 3 * X ^ 2 : PowerSeries ℚ) = -2 - 6 * X := by
-      simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
-        add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
-        neg_zero]
-      try simp only [map_ofNat]
-      try push_cast
-      try ring
+  have dP2 : d⁄dX ℚ (1 - 2 * X - 3 * X ^ 2 : PowerSeries ℚ) = -2 - 6 * X := by omega
   have dU2 : d⁄dX ℚ (-3 * X + 16 * X ^ 2 - 11 * X ^ 3 - 48 * X ^ 4 + 41 * X ^ 5 + 44 * X ^ 6 - 15 * X ^ 7 : PowerSeries ℚ) = -3 + 32 * X - 33 * X ^ 2 - 192 * X ^ 3 + 205 * X ^ 4 + 264 * X ^ 5 - 105 * X ^ 6 := by
       simp only [nC, Derivation.leibniz, derivative_C, derivative_X, smul_eq_mul, mul_zero,
         add_zero, mul_one, map_sub, map_add, map_neg, derivative_pow, derivative_one, map_zero,
@@ -119,10 +111,7 @@ theorem S_sq : S ^ 2 = 1 - 2 * X - 3 * X ^ 2 := by
   ring
 
 theorem gf_eq : (2) * ((1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5 + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S) * (2 : PowerSeries ℚ)⁻¹) = 1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5 + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S := by
-  have hd : constantCoeff (2 : PowerSeries ℚ) ≠ 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_neg, constantCoeff_X, constantCoeff_one,
-      map_ofNat, map_zero, constantCoeff_C]
-    norm_num
+  have hd : constantCoeff (2 : PowerSeries ℚ) ≠ 0 := by tauto
   have hinv := PowerSeries.mul_inv_cancel (2 : PowerSeries ℚ) hd
   linear_combination (1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5 + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S) * hinv
 
@@ -133,8 +122,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026163.main := by
   have hL := Pa026163.gf_eq
   have ha : ∀ m, a m = coeff (m + 7) ((1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5 + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S) * (2 : PowerSeries ℚ)⁻¹) := fun m => rfl
   generalize ((1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5 + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S) * (2 : PowerSeries ℚ)⁻¹) = A at hL ha
-  have hL' : (2) * A = (1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5) + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S := by
-    linear_combination hL
+  have hL' : (2) * A = (1 - 6 * X + 10 * X ^ 2 - 9 * X ^ 4 + 2 * X ^ 5) + (-1 + 5 * X - 7 * X ^ 2 + X ^ 3 + 2 * X ^ 4) * S := by omega
   have e := congrArg (coeff (n + 7)) (Pa026163.ode S A Pa026163.S_sq hL')
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
   simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega, show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega]
