@@ -118,13 +118,8 @@ theorem w7 (N : ℕ) (h4 : 3 < N) : IsQueenFunctionOfWidthLE N 3 (A7 N) := by
   · intro t ht; interval_cases t; simp; omega
   · intro t ht; interval_cases t
     refine ⟨⟨2, 0, by norm_num, by omega, by omega, ?_⟩, ⟨2, 0, by norm_num, by omega, by omega, ?_⟩⟩
-    · intro i hi
-      simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-      norm_num at hi
-      try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-      simp only [A7]
-      (try split_ifs) <;> first | rfl | (simp; done) | omega
-    · intro i hi
+    all_goals
+      intro i hi
       simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
       norm_num at hi
       try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
@@ -138,26 +133,16 @@ theorem w8 (N : ℕ) (hN : N % 6 = 1 ∨ N % 6 = 5) (h4 : 3 < N) :
   · intro t ht; interval_cases t <;> simp <;> omega
   · intro t ht; interval_cases t
     · refine ⟨⟨2, 0, by norm_num, by omega, by omega, ?_⟩, ⟨2, 0, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A8]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
         simp only [A8]
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 1, by norm_num, by omega, by omega, ?_⟩, ⟨2, 1, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A8]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
@@ -170,13 +155,8 @@ theorem w6 (N : ℕ) (hN : N % 12 = 8) : IsQueenFunctionOfWidthLE N 3 (A6 N) := 
   · intro t ht; interval_cases t <;> simp <;> omega
   · intro t ht; interval_cases t
     · refine ⟨⟨2, 0, by norm_num, by omega, by omega, ?_⟩, ⟨2, 0, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A6]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
@@ -184,13 +164,8 @@ theorem w6 (N : ℕ) (hN : N % 12 = 8) : IsQueenFunctionOfWidthLE N 3 (A6 N) := 
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 2, by norm_num, by omega, by omega, ?_⟩,
         ⟨2, N - 1, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A6]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
@@ -203,39 +178,24 @@ theorem w9 (N : ℕ) (hN : N % 12 = 2) (h4 : 3 < N) : IsQueenFunctionOfWidthLE N
   · intro t ht; interval_cases t <;> simp <;> omega
   · intro t ht; interval_cases t
     · refine ⟨⟨2, 4, by norm_num, by omega, by omega, ?_⟩, ⟨2, 0, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A9]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
         simp only [A9]
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 2, by norm_num, by omega, by omega, ?_⟩, ⟨2, 2, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A9]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
         simp only [A9]
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 4, by norm_num, by omega, by omega, ?_⟩, ⟨2, 4, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A9]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
@@ -248,39 +208,24 @@ theorem w10 (N : ℕ) (hN : N % 6 = 3) (h4 : 3 < N) : IsQueenFunctionOfWidthLE N
   · intro t ht; interval_cases t <;> simp <;> omega
   · intro t ht; interval_cases t
     · refine ⟨⟨2, 2, by norm_num, by omega, by omega, ?_⟩, ⟨2, 2, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A10]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
         simp only [A10]
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 4, by norm_num, by omega, by omega, ?_⟩, ⟨2, 4, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A10]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
         simp only [A10]
         (try split_ifs) <;> first | rfl | (simp; done) | omega
     · refine ⟨⟨2, 5, by norm_num, by omega, by omega, ?_⟩, ⟨2, 5, by norm_num, by omega, by omega, ?_⟩⟩
-      · intro i hi
-        simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
-        norm_num at hi
-        try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
-        simp only [A10]
-        (try split_ifs) <;> first | rfl | (simp; done) | omega
-      · intro i hi
+      all_goals
+        intro i hi
         simp only [Set.mem_setOf_eq, Nat.odd_iff, Nat.even_iff] at hi
         norm_num at hi
         try simp only [Nat.odd_iff, Nat.even_iff, ← Nat.not_even_iff_odd] at hi
