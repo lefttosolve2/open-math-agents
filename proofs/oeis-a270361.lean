@@ -39,26 +39,14 @@ lemma main' : ∀ p : ℕ, p.Prime → Odd p →
     have hmm : m = m' := by omega
     subst hmm
     exact Nat.eq_of_mul_eq_mul_left hp.pos (h1.trans h1'.symm)
-  · exfalso
-    have h' : p ∣ m + m' := by exact_mod_cast h
-    obtain ⟨k, hk⟩ := h'
-    obtain ⟨a, ha⟩ := he
-    obtain ⟨b, hb⟩ := he'
-    obtain ⟨c, hc⟩ := ho
-    have h2 := hp.two_le
-    have h3 := hq.two_le
-    have hk1 : k = 1 := by
-      have hk2 : k < 2 := by
-        by_contra hk2
-        nlinarith [Nat.mul_le_mul_left p (not_lt.1 hk2)]
-      interval_cases k
-      · have : m = 0 := by omega
-        subst this
-        nlinarith
-      · rfl
-    subst hk1
-    omega
-
+  · obtain ⟨k, hk⟩ : p ∣ m + m' := by exact_mod_cast h
+    have := Nat.lt_of_mul_lt_mul_left (a := p) (show p * k < p * 2 by omega)
+    obtain ⟨a, _⟩ := he
+    obtain ⟨b, _⟩ := he'
+    obtain ⟨c, _⟩ := ho
+    interval_cases k
+    · simp_all
+    · omega
 end OMA.P270361
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a270361.main := OMA.P270361.main'
