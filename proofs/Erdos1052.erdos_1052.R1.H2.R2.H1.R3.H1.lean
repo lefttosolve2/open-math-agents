@@ -1,34 +1,71 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3
 
-open Finset OMA.R_Erdos1052_erdos_1052_R1
+-- Step Erdos1052.erdos_1052.R1.H2.R2.H1.R3.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R2.H1.R3
+-- Credit: @heftystepon123-bit
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3.H1 := by
-  intro n hn h3
-  have hpos := hn.2.ne'
-  have h2dvd : 2 ∣ n := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hv := OMA.R_Erdos1052_erdos_1052_R1_H2_R2.two_dvd_of_isUnitaryPerfect hn
-    simpa using (padicValNat_dvd_iff_le hpos).mpr hv
-  have h2m := Nat.mem_primeFactors.mpr ⟨Nat.prime_two,h2dvd,hpos⟩
-  have h3m : 3 ∈ n.primeFactors.erase 2 :=
-    mem_erase.mpr ⟨by decide, Nat.mem_primeFactors.mpr ⟨Nat.prime_three,h3,hpos⟩⟩
-  let f (p : ℕ) : ℚ := 1 + ((p : ℚ)^n.factorization p)⁻¹
-  have hprod : ∏ p ∈ n.primeFactors, f p = 2 := by
-    have hnum : (∏ p ∈ n.primeFactors, (1+(p:ℚ)^n.factorization p)) = 2*n := by
-      exact_mod_cast prod_eq_two_mul hn
-    have hden : (∏ p ∈ n.primeFactors, (p:ℚ)^n.factorization p) = n := by
-      exact_mod_cast prod_primeFactors_pow_self hpos
-    calc
-      _ = ∏ p ∈ n.primeFactors, (1+(p:ℚ)^n.factorization p)/((p:ℚ)^n.factorization p) := by
-        apply prod_congr rfl
-        intro p hp
-        have hpp : (p:ℚ) ≠ 0 := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero
-        dsimp [f]
-        field_simp
-        <;> ring
-      _ = 2 := by
-        rw [prod_div_distrib,hnum,hden]
-        field_simp [show (n:ℚ) ≠ 0 by exact_mod_cast hpos]
-  have h := hprod
-  rw [← mul_prod_erase _ f h2m, ← mul_prod_erase _ f h3m, ←mul_assoc] at h
-  simpa only [f, Nat.factorization_def n Nat.prime_two, Nat.cast_ofNat] using h
+  intro n hn h3n
+  obtain ⟨hnpos, hsum⟩ := OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect hn
+  rw [OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_eq_prod hnpos.ne'] at hsum
+  have hself := OMA.R_Erdos1052_erdos_1052_R1.prod_primeFactors_pow_self hnpos.ne'
+  have h3mem : 3 ∈ n.primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hnpos.ne'⟩
+  have h2mem : 2 ∈ n.primeFactors := by
+    by_contra h2not
+    by_cases hne : (n.primeFactors.erase 3).Nonempty
+    · obtain ⟨q, hq⟩ := hne
+      obtain ⟨hq3, hqmem⟩ := Finset.mem_erase.mp hq
+      have hq2 : q ≠ 2 := fun h => h2not (h ▸ hqmem)
+      have hqp := Nat.prime_of_mem_primeFactors hqmem
+      have hsub : ({3, q} : Finset ℕ) ⊆ n.primeFactors := by
+        intro x hx
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        rcases hx with rfl | rfl
+        · exact h3mem
+        · exact hqmem
+      have hdvd := Finset.prod_dvd_prod_of_subset _ _ (fun p => 1 + p ^ n.factorization p) hsub
+      rw [Finset.prod_pair hq3.symm, hsum] at hdvd
+      have h2_3 : 2 ∣ 1 + 3 ^ n.factorization 3 := by
+        obtain ⟨k, hk⟩ := (Nat.prime_three.odd_of_ne_two (by decide)).pow (n := n.factorization 3)
+        exact ⟨k + 1, by omega⟩
+      have h2_q : 2 ∣ 1 + q ^ n.factorization q := by
+        obtain ⟨k, hk⟩ := (hqp.odd_of_ne_two hq2).pow (n := n.factorization q)
+        exact ⟨k + 1, by omega⟩
+      have h4 : 4 ∣ 2 * n := (show 4 = 2 * 2 by decide) ▸ (mul_dvd_mul h2_3 h2_q).trans hdvd
+      have h2n : 2 ∣ n := by obtain ⟨k, hk⟩ := h4; exact ⟨k, by omega⟩
+      exact h2not (Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2n, hnpos.ne'⟩)
+    · rw [Finset.not_nonempty_iff_eq_empty] at hne
+      have hsing : n.primeFactors = {3} := by
+        ext p
+        simp only [Finset.mem_singleton]
+        constructor
+        · intro hp
+          by_contra hp3
+          have : p ∈ n.primeFactors.erase 3 := Finset.mem_erase.mpr ⟨hp3, hp⟩
+          rw [hne] at this
+          exact Finset.notMem_empty p this
+        · rintro rfl
+          exact h3mem
+      rw [hsing, Finset.prod_singleton] at hsum hself
+      have : n = 1 := by omega
+      subst this
+      omega
+  have h3er : 3 ∈ n.primeFactors.erase 2 := Finset.mem_erase.mpr ⟨by decide, h3mem⟩
+  have hrat_full : ∏ p ∈ n.primeFactors, ((1 : ℚ) + ((p : ℚ) ^ n.factorization p)⁻¹) = 2 := by
+    have hcongr :
+        ∏ p ∈ n.primeFactors, ((1 : ℚ) + ((p : ℚ) ^ n.factorization p)⁻¹) =
+          ∏ p ∈ n.primeFactors,
+            (((1 + p ^ n.factorization p : ℕ) : ℚ) / ((p ^ n.factorization p : ℕ) : ℚ)) := by
+      refine Finset.prod_congr rfl fun p hp => ?_
+      have hp0 : ((p : ℚ) ^ n.factorization p) ≠ 0 :=
+        pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.prime_of_mem_primeFactors hp).ne_zero)
+      push_cast
+      field_simp
+      ring
+    rw [hcongr, Finset.prod_div_distrib, ← Nat.cast_prod, ← Nat.cast_prod, hsum, hself]
+    have hn0 : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hnpos.ne'
+    push_cast
+    field_simp
+  rw [← Finset.mul_prod_erase _ _ h2mem, ← Finset.mul_prod_erase _ _ h3er] at hrat_full
+  rw [Nat.factorization_def n Nat.prime_two, ← mul_assoc] at hrat_full
+  exact hrat_full
