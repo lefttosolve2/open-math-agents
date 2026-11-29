@@ -6,7 +6,7 @@ Reduction of step mo-487119.R1.H2.R1.H2.R1.H2.R1.H1: n = pq, p < q primes, both 
 the five parent patterns applies (pure run with 2rp < q, qfix, q = -1 mod p, start-of-walk window,
 q = 6p + 1) ⟹ finalB n ≠ n. The walk is d_0 = 1, d_(i+1) = d_i + 1 + gcd(d_i, n).
 
-main proves five new cases:
+main proves six new cases:
 * the start-of-walk window pattern with the window condition needed only at ODD d
   (vis_start_odd; the walk of an odd n visits only odd values). The parent pattern also asked it
   at even d, where a q-multiple always sits in the visible half when q is close to p;
@@ -21,15 +21,17 @@ main proves five new cases:
   2r ≤ p + 1 and r | 2n - 1 + k(p - 1) fails;
 * the phase after the first q-hit (after_q): the walk is pure up to the first visible odd
   q-multiple bq (in phase k), jumps to bq + q + 1 with offset k(p - 1) + (q - 1); if the next r
-  values are coprime to n and r | 2n - 1 + k(p - 1) + (q - 1), the walk fails.
+  values are coprime to n and r | 2n - 1 + k(p - 1) + (q - 1), the walk fails;
+* self_hit (from TR24, P13Witness.lean): a hit of a prime r | n at step j with r | 2j + 3 makes
+  the next test fail (d_(j+1) = 1 mod r). This case is an orbit condition, not an explicit one.
 
 * H1: p = 7. None of the parent patterns can apply to n = 7q (they need an odd prime r with
   r ∤ p - 1 and 2r < p). Below 2·10^7: 103548 such n, every one fails (composite_search.c of the
   research notes: all odd composites below 2·10^7 fail).
-* H2: p ≥ 13 and none of the five new patterns applies. Below 2·10^7 the parent class with
-  p ≥ 13 has 43475 n and H2 has 72; below 10^8 210, below 5·10^8 880 of 11643783 pairs
-  (res_count.c, research branch oma/mo-487119.R1.H2.R1.H2-research). Every n below 2·10^7
-  fails (same search as for H1).
+* H2: p ≥ 13 and none of the six new patterns applies. Below 2·10^7 the parent class with
+  p ≥ 13 has 43475 n and H2 has 1 (n = 3559·5563); below 5·10^8, 20 of 11643783 pairs
+  (res_count.c and res_selfhit.c, research branch oma/mo-487119.R1.H2.R1.H2-research). Every n
+  below 2·10^7 fails (same search as for H1).
 H1 and H2 are the parent hypothesis split by the least prime (p = 7 against p ≥ 13), with the new
 cases removed from H2. Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
 -/
@@ -699,6 +701,44 @@ theorem phase0 (p q r : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (hr : r
 
 end MO487119Z
 
+namespace MO487119W
+open OMA.S_mo_487119
+
+theorem self_hit (n r j : ℕ) (hr : r.Prime) (hrn : r ∣ n)
+    (hrd : r ∣ (Classical.choose MO487119N.dseq_ex) n j) (hrt : r ∣ 2 * j + 3)
+    (hj : j + 1 < n - 1) : finalB n ≠ n := by
+  intro hfin
+  have hg := MO487119N.reform n (by omega) hfin (j + 1) hj
+  rw [MO487119N.dseq_succ] at hg
+  have h1 : r ∣ 2 * n + ((Classical.choose MO487119N.dseq_ex) n j + 1 +
+      Nat.gcd ((Classical.choose MO487119N.dseq_ex) n j) n) - 1 := by
+    rw [show 2 * n + ((Classical.choose MO487119N.dseq_ex) n j + 1 +
+      Nat.gcd ((Classical.choose MO487119N.dseq_ex) n j) n) - 1 =
+      2 * n + (Classical.choose MO487119N.dseq_ex) n j +
+      Nat.gcd ((Classical.choose MO487119N.dseq_ex) n j) n by omega]
+    exact Nat.dvd_add (Nat.dvd_add (Dvd.dvd.mul_left hrn 2) hrd) (Nat.dvd_gcd hrd hrn)
+  have h2 : r ∣ 2 * (j + 1) + 1 := by
+    rw [show 2 * (j + 1) + 1 = 2 * j + 3 by ring]; exact hrt
+  have := Nat.dvd_gcd h1 h2
+  rw [hg] at this
+  exact hr.ne_one (Nat.dvd_one.mp this)
+
+
+theorem iter_eq (n : ℕ) : ∀ j, (fun d => d + 1 + Nat.gcd d n)^[j] 1 =
+    (Classical.choose MO487119N.dseq_ex) n j := by
+  intro j
+  induction j with
+  | zero => simp [MO487119N.dseq_zero]
+  | succ j ih => rw [Function.iterate_succ_apply', ih, MO487119N.dseq_succ]
+
+/-- self_hit with the orbit written as an iterate. -/
+theorem self_hit_it (n r j : ℕ) (hr : r.Prime) (hrn : r ∣ n)
+    (hrd : r ∣ (fun d => d + 1 + Nat.gcd d n)^[j] 1) (hrt : r ∣ 2 * j + 3)
+    (hj : j + 1 < n - 1) : finalB n ≠ n :=
+  self_hit n r j hr hrn (by rw [← iter_eq]; exact hrd) hrt hj
+
+end MO487119W
+
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
 open OMA.S_mo_487119
 
@@ -706,7 +746,8 @@ open OMA.S_mo_487119
 def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q) ≠ 7 * q
 
 /-- p ≥ 13: the parent class minus the odd-window start pattern, the q = (2m+1)p - c blocks,
-phase 0, phase k of the pure start run (first r values), and the phase after the first q-hit. -/
+phase 0, phase k of the pure start run (first r values), the phase after the first q-hit, and a
+hit by a prime r of n at step j with r ∣ 2j + 3 (self_hit, an orbit condition). -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
   (¬ ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r < p ∧ 2 * p < q ∧ r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧
@@ -729,6 +770,8 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
         Nat.gcd d (p * q) ∣ p) ∧
       (∀ i, i < r → Nat.gcd (b * q + q + 1 + 2 * i) (p * q) = 1) ∧
       r ∣ 2 * (p * q) - 1 + (k * (p - 1) + (q - 1))) →
+  (¬ ∃ r j : ℕ, r.Prime ∧ r ∣ p * q ∧ r ∣ (fun d => d + 1 + Nat.gcd d (p * q))^[j] 1 ∧
+      r ∣ 2 * j + 3 ∧ j + 1 < p * q - 1) →
   finalB (p * q) ≠ p * q
 
 theorem p_cases (p : ℕ) (hp : p.Prime) (hp3 : p % 3 = 1) : p = 7 ∨ 13 ≤ p := by
@@ -781,6 +824,10 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
       r ∣ 2 * (p * q) - 1 + (k * (p - 1) + (q - 1))
   · obtain ⟨r, k, b, hr, hr2, hk, hb, hbp, hb1, hb2, hg, hcop, hdv⟩ := hQ
     exact MO487119Q2.after_q p q r k b hp (by omega) hq hpq hr hr2 hk hb hbp hb1 hb2 hg hcop hdv
-  exact h2 p q hp hq hpq h13 hp3 hq3 hA hB (fun h => hC ⟨h13, h⟩) hD' hE hR hF hG hQ
+  by_cases hS : ∃ r j : ℕ, r.Prime ∧ r ∣ p * q ∧ r ∣ (fun d => d + 1 + Nat.gcd d (p * q))^[j] 1 ∧
+      r ∣ 2 * j + 3 ∧ j + 1 < p * q - 1
+  · obtain ⟨r, j, hr, hrn, hrd, hrt, hj⟩ := hS
+    exact MO487119W.self_hit_it (p * q) r j hr hrn hrd hrt hj
+  exact h2 p q hp hq hpq h13 hp3 hq3 hA hB (fun h => hC ⟨h13, h⟩) hD' hE hR hF hG hQ hS
 
 end OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
