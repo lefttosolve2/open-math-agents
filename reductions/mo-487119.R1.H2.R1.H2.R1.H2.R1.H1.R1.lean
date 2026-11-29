@@ -24,11 +24,15 @@ Engine (proved here, def-free, on the parent module's orbit):
   ± one fixed amount at every hit, so no target class is leapt over; at most 2(r - 1) phases are
   shorter than r steps (close_count), so enough hits force a failure. all_mover_closed needs no
   orbit data (2(2(p r (2r - 1) + r) + 1 + 6p + q) < p²); the other classes are stated with the
-  number of visited multiples of p and of q below the J-th orbit value (count forms).
-* H2: p ≥ 13, none of the parent patterns pure / q ≡ -1 mod p (kept from the parent
-  hypothesis), no all-mover prime and no count-form prime ⟹ one of the three explicit witnesses
-  exists (phase0, stretch, self_hit). Counts of the remaining class: see the research branch
-  (h2_class_count_out.txt). It does
+  number c m J of visited multiples of m = p, q below the J-th orbit value (count forms).
+* period clause (period_it): the walk restarts at 2n + 1 after the step J0 with value n, so every
+  phase of period 0 is tested again in periods 1 and 2 with the offset shifted by E = 2n - 2(J0 + 1).
+  If r ∤ E, a phase of r steps must avoid three classes mod r, so r - 2 phases with pairwise
+  different offset classes cannot all survive.
+* H2: p ≥ 13, none of the parent patterns pure / q ≡ -1 mod p (kept from the parent hypothesis), no
+  all-mover prime, no count-form prime, no period clause ⟹ one of the three explicit witnesses
+  exists (phase0, stretch, self_hit). Size of the remaining class: 488355 pairs below 2·10^7 in
+  all, see h2_class_count_out.txt and h2_period_gen_count_out.txt on the research branch. It does
   not mention finalB. Checked for every pair below 10^10 (220877509 pairs, res_stretch.c on the
   research branch oma/mo-487119.R1.H2.R1.H2-research, witness primes r < 20000): no exception.
 Owner waiver of 2026-11-29 for hard-case hypotheses applies to this tree.
@@ -2239,6 +2243,153 @@ theorem anti_it (p q r J : ℕ) (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hr
   simp only [vcount_def, anti_dseq_iter]
   convert hcnt
 
+
+theorem dseq_shift (n J0 : ℕ) (h : Classical.choose dseq_ex n J0 = n) :
+    ∀ i, Classical.choose dseq_ex n (J0 + 1 + i) = 2 * n + Classical.choose dseq_ex n i := by
+  intro i
+  induction i with
+  | zero =>
+    have he := dseq_succ n J0
+    rw [h, Nat.gcd_self] at he
+    rw [Nat.add_zero, he, dseq_zero]
+    ring
+  | succ i ih =>
+    have he := dseq_succ n (J0 + 1 + i)
+    have he2 := dseq_succ n i
+    rw [show J0 + 1 + i + 1 = J0 + 1 + (i + 1) by ring, ih] at he
+    have hg : Nat.gcd (2 * n + Classical.choose dseq_ex n i) n =
+        Nat.gcd (Classical.choose dseq_ex n i) n := by
+      rw [show 2 * n + Classical.choose dseq_ex n i = Classical.choose dseq_ex n i + n * 2 by ring,
+        Nat.gcd_add_mul_left_left]
+    rw [hg] at he
+    omega
+
+theorem dseq_shift_k (n J0 : ℕ) (h : Classical.choose dseq_ex n J0 = n) :
+    ∀ k i, Classical.choose dseq_ex n (k * (J0 + 1) + i) = 2 * k * n + Classical.choose dseq_ex n i := by
+  intro k
+  induction k with
+  | zero => intro i; simp
+  | succ k ih =>
+    intro i
+    rw [show (k + 1) * (J0 + 1) + i = J0 + 1 + (k * (J0 + 1) + i) by ring,
+      dseq_shift n J0 h, ih]
+    ring
+
+theorem run_fail_period (n r J0 k j0 e : ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (h : finalB n = n) (hJ : Classical.choose dseq_ex n J0 = n)
+    (hj : k * (J0 + 1) + j0 + r ≤ n - 1)
+    (hrun : ∀ i, i < r → Classical.choose dseq_ex n (j0 + i) % r = (2 * (j0 + i) + 1 + e) % r)
+    (hdiv : r ∣ 2 * n - 1 + e + k * (2 * n - 2 * (J0 + 1))) : False := by
+  have hJ0 : 2 * J0 + 1 ≤ n := by have := dseq_ge n J0; omega
+  have hk : k * (2 * n - 2 * (J0 + 1)) + 2 * (k * (J0 + 1)) = 2 * k * n := by
+    have h1 : 2 * n - 2 * (J0 + 1) + 2 * (J0 + 1) = 2 * n := by omega
+    calc k * (2 * n - 2 * (J0 + 1)) + 2 * (k * (J0 + 1))
+        = k * (2 * n - 2 * (J0 + 1) + 2 * (J0 + 1)) := by ring
+      _ = 2 * k * n := by rw [h1]; ring
+  refine run_fail_mod n r (k * (J0 + 1) + j0) (e + k * (2 * n - 2 * (J0 + 1))) hn hr hr2 h hj ?_ ?_
+  · intro i hi
+    have h1 := hrun i hi
+    rw [show k * (J0 + 1) + j0 + i = k * (J0 + 1) + (j0 + i) by ring, dseq_shift_k n J0 hJ]
+    have h2 : 2 * (k * (J0 + 1) + (j0 + i)) + 1 + (e + k * (2 * n - 2 * (J0 + 1)))
+        = 2 * k * n + (2 * (j0 + i) + 1 + e) := by omega
+    rw [h2, Nat.add_mod, h1, ← Nat.add_mod]
+  · rw [show 2 * n - 1 + (e + k * (2 * n - 2 * (J0 + 1))) =
+      2 * n - 1 + e + k * (2 * n - 2 * (J0 + 1)) by ring]
+    exact hdiv
+
+theorem period_runs (n r J0 : ℕ) (js es : ℕ → ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hJ : Classical.choose dseq_ex n J0 = n)
+    (hfit : ∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ n - 1)
+    (hrun : ∀ k, k + 2 < r → ∀ i, i < r →
+       Classical.choose dseq_ex n (js k + i) % r = (2 * (js k + i) + 1 + es k) % r)
+    (hdist : ∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k)
+    (hE : ¬ r ∣ 2 * n - 2 * (J0 + 1)) : finalB n ≠ n := by
+  intro h
+  haveI := Fact.mk hr
+  have hr3 : 3 ≤ r := by have := hr.two_le; omega
+  have hfail : ∀ k, k + 2 < r → ∀ m, m < 3 →
+      ¬ r ∣ 2 * n - 1 + es k + m * (2 * n - 2 * (J0 + 1)) := by
+    intro k hk m hm hd
+    have hf := hfit k hk
+    exact run_fail_period n r J0 m (js k) (es k) hn hr hr2 h hJ
+      (by interval_cases m <;> omega) (hrun k hk) hd
+  obtain ⟨E, hEd⟩ : ∃ E, E = 2 * n - 2 * (J0 + 1) := ⟨_, rfl⟩
+  rw [← hEd] at hfail hE
+  obtain ⟨f, hf⟩ : ∃ f : ℕ → ZMod r, ∀ k, f k = ((2 * n - 1 + es k : ℕ) : ZMod r) :=
+    ⟨_, fun _ => rfl⟩
+  have hdvd : ∀ a : ℕ, ((a : ℕ) : ZMod r) = 0 ↔ r ∣ a := fun a => ZMod.natCast_eq_zero_iff a r
+  have hEz : (E : ZMod r) ≠ 0 := fun h0 => hE ((hdvd E).1 h0)
+  have h2z : (2 : ZMod r) ≠ 0 := by
+    intro h0
+    have h2r : r ∣ 2 := (hdvd 2).1 (by exact_mod_cast h0)
+    exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h2r)
+  have hT : ({0, -(E : ZMod r), -2 * (E : ZMod r)} : Finset (ZMod r)).card = 3 := by
+    rw [Finset.card_eq_three]
+    refine ⟨0, -(E : ZMod r), -2 * (E : ZMod r), ?_, ?_, ?_, rfl⟩
+    · intro h0; apply hEz; linear_combination h0
+    · intro h0
+      have h1 : (2 : ZMod r) * E = 0 := by linear_combination h0
+      exact mul_ne_zero h2z hEz h1
+    · intro h0; apply hEz; linear_combination h0
+  have hinj : Set.InjOn f (Finset.range (r - 2) : Set ℕ) := by
+    intro k hk l hl hkl
+    simp only [Finset.coe_range, Set.mem_Iio] at hk hl
+    by_contra hne
+    have key : ∀ a b, a < b → b < r - 2 → f a = f b → False := by
+      intro a b hab hb hfab
+      have hd := hdist a b hab (by omega)
+      have hle : es a ≤ es b := by
+        by_contra hlt
+        apply hd
+        rw [Nat.sub_eq_zero_of_le (by omega)]
+        exact dvd_zero r
+      apply hd
+      rw [← hdvd]
+      have h3 : ((2 * n - 1 + es b : ℕ) : ZMod r) =
+          ((2 * n - 1 + es a : ℕ) : ZMod r) + ((es b - es a : ℕ) : ZMod r) := by
+        rw [show 2 * n - 1 + es b = (2 * n - 1 + es a) + (es b - es a) by omega, Nat.cast_add]
+      rw [hf, hf] at hfab
+      linear_combination -h3 - hfab
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · exact key k l hlt hl hkl
+    · exact key l k hlt hk hkl.symm
+  have hsub : (Finset.range (r - 2)).image f ⊆
+      Finset.univ \ ({0, -(E : ZMod r), -2 * (E : ZMod r)} : Finset (ZMod r)) := by
+    intro x hx
+    rw [Finset.mem_image] at hx
+    obtain ⟨k, hk, rfl⟩ := hx
+    rw [Finset.mem_range] at hk
+    have hc : ∀ m : ℕ, m < 3 → f k + (m : ZMod r) * (E : ZMod r) ≠ 0 := by
+      intro m hm h0
+      apply hfail k (by omega) m hm
+      rw [← hdvd, Nat.cast_add (2 * n - 1 + es k), Nat.cast_mul, ← hf]
+      exact h0
+    have f0 := hc 0 (by norm_num)
+    have f1 := hc 1 (by norm_num)
+    have f2 := hc 2 (by norm_num)
+    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton, not_or]
+    refine ⟨?_, ?_, ?_⟩
+    · intro hz; apply f0; rw [hz]; ring
+    · intro hz; apply f1; rw [hz]; push_cast; ring
+    · intro hz; apply f2; rw [hz]; push_cast; ring
+  have hc1 := Finset.card_le_card hsub
+  rw [Finset.card_image_of_injOn hinj, Finset.card_range, Finset.card_univ_sdiff, ZMod.card,
+    hT] at hc1
+  omega
+
+theorem period_it (n r J0 : ℕ) (js es : ℕ → ℕ) (hn : 1 ≤ n) (hr : r.Prime) (hr2 : r ≠ 2)
+    (hJ : (fun d => d + 1 + Nat.gcd d n)^[J0] 1 = n)
+    (hfit : ∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ n - 1)
+    (hrun : ∀ k, k + 2 < r → ∀ i, i < r →
+       (fun d => d + 1 + Nat.gcd d n)^[js k + i] 1 % r = (2 * (js k + i) + 1 + es k) % r)
+    (hdist : ∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k)
+    (hE : ¬ r ∣ 2 * n - 2 * (J0 + 1)) : finalB n ≠ n := by
+  refine period_runs n r J0 js es hn hr hr2 (by rw [dseq_iter]; exact hJ) hfit ?_ hdist hE
+  intro k hk i hi
+  rw [dseq_iter]
+  exact hrun k hk i hi
+
 end MO487119NL
 
 namespace OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1_H1_R1
@@ -2251,18 +2402,19 @@ def H1 : Prop := ∀ q : ℕ, q.Prime → 7 < q → q % 3 = 1 → finalB (7 * q)
 /-- p ≥ 13: the walk of pq has an explicit witness, namely an odd prime r ≤ p dividing 2pq - 1
 (phase 0), or a hit v (a visited q-multiple or p-multiple, by the hit rules) followed by r values
 coprime to pq with r ∣ 2pq - 1 + offset (the offset counts the visited multiples below v), or a
-hit of a prime of pq at a step j with that prime dividing 2j + 3. Excluded: the parent patterns
-pure and q ≡ -1 mod p, and the no-leap classes proved in MO487119NL (all-mover in closed
-form; the count forms with the visited multiples of p, of q below the J-th orbit value). -/
+hit of a prime of pq at a step j with that prime dividing 2j + 3. W is the walk map and c m J the
+number of visited multiples of m below the J-th orbit value. Excluded: the parent patterns pure and
+q ≡ -1 mod p, and the classes proved in MO487119NL (all-mover in closed form, the three count forms,
+the period clause). -/
 def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p % 3 = 1 → q % 3 = 1 →
+  ∀ (W : ℕ → ℕ) (c : ℕ → ℕ → ℕ), W = (fun d => d + 1 + Nat.gcd d (p * q)) →
+  (∀ m J, c m J = ((Finset.range (W^[J] 1)).filter (fun x => m ∣ x ∧ ∃ i, W^[i] 1 = x)).card) →
   ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ 2 * r < p ∧ 2 * r * p < q) →
   ¬ (q % p = p - 1) →
-  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧
-    2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) →
-  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J + r] 1 < p * q ∧
-    ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
-     (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + 1) ∨
-     (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => q ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card + r * (2 * r - 1) ≤ ((Finset.range ((fun d => d + 1 + Nat.gcd d (p * q))^[J] 1)).filter (fun x => p ∣ x ∧ ∃ i, (fun d => d + 1 + Nat.gcd d (p * q))^[i] 1 = x)).card))) →
+  ¬ (q = 6 * p + 1 ∧ ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ ¬ r ∣ 3 * p - 1 ∧ 4 * r + 3 ≤ p) →
+  ¬ (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ¬ r ∣ p - 1 ∧ r ∣ q - p ∧ 2 * (2 * (p * (r * (2 * r - 1)) + r) + 1 + 6 * p + q) < p * p) →
+  ¬ (∃ r J : ℕ, r.Prime ∧ r ≠ 2 ∧ 2 * r ≤ p + 1 ∧ W^[J + r] 1 < p * q ∧ ((r ∣ q - 1 ∧ ¬ r ∣ p - 1 ∧ r * (2 * r - 1) ≤ c p J + 1) ∨ (r ∣ p - 1 ∧ ¬ r ∣ q - 1 ∧ r * (2 * r - 1) ≤ c q J + 1) ∨ (r ∣ p + q - 2 ∧ ¬ r ∣ p - 1 ∧ c q J + r * (2 * r - 1) ≤ c p J))) →
+  ¬ (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ W^[J0] 1 = p * q ∧ (∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ p * q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → W^[js k + i] 1 % r = (2 * (js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2 * (p * q) - 2 * (J0 + 1)) →
   (∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≤ p ∧ r ∣ 2 * (p * q) - 1) ∨
   (∃ r v g : ℕ, r.Prime ∧ r ≠ 2 ∧
     ((∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ v = b * q ∧ g = q) ∨
@@ -2273,7 +2425,7 @@ def H2 : Prop := ∀ p q : ℕ, p.Prime → q.Prime → p < q → 13 ≤ p → p
         p ∣ x ∧ ¬ ∃ b, b % 2 = 1 ∧ b < p ∧ (b * q) % (2 * p) < p ∧ b * q < x ∧ x < b * q + q)).card
       + (q - 1) * ((Finset.range v).filter (fun x => x % 2 = 1 ∧ q ∣ x ∧ x % (2 * p) < p)).card
       + (g - 1))) ∨
-  (∃ r j : ℕ, r.Prime ∧ r ∣ p * q ∧ r ∣ (fun d => d + 1 + Nat.gcd d (p * q))^[j] 1 ∧
+  (∃ r j : ℕ, r.Prime ∧ r ∣ p * q ∧ r ∣ W^[j] 1 ∧
     r ∣ 2 * j + 3 ∧ j + 1 < p * q - 1)
 
 theorem p_cases (p : ℕ) (hp : p.Prime) (hp3 : p % 3 = 1) : p = 7 ∨ 13 ≤ p := by
@@ -2296,7 +2448,10 @@ theorem main : H1 → H2 → OMA.R_mo_487119_R1_H2_R1_H2_R1_H2_R1.H1 := by
     · exact MO487119NL.qfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrp hrq hJ hc
     · exact MO487119NL.pfix_it p q r J hp hq hr hr2 hp2 hpq h2r hrq hrp hJ hc
     · exact MO487119NL.anti_it p q r J hp hq hr hr2 hp2 hpq h2r hrp hrs hJ hc
-  rcases h2 p q hp hq hpq h13 hp3 hq3 hA (fun h => hC ⟨h13, h⟩) hM hK with hF | hT | hS
+  by_cases hP : (∃ r J0 : ℕ, ∃ js es : ℕ → ℕ, r.Prime ∧ r ≠ 2 ∧ (fun d => d + 1 + Nat.gcd d (p * q))^[J0] 1 = p * q ∧ (∀ k, k + 2 < r → 2 * (J0 + 1) + js k + r ≤ p * q - 1) ∧ (∀ k, k + 2 < r → ∀ i, i < r → (fun d => d + 1 + Nat.gcd d (p * q))^[js k + i] 1 % r = (2 * (js k + i) + 1 + es k) % r) ∧ (∀ k l, k < l → l + 2 < r → ¬ r ∣ es l - es k) ∧ ¬ r ∣ 2 * (p * q) - 2 * (J0 + 1))
+  · obtain ⟨r, J0, js, es, hr, hr2, hJ, hfit, hrun, hdist, hE'⟩ := hP
+    exact MO487119NL.period_it (p * q) r J0 js es (Nat.mul_pos hp.pos hq.pos) hr hr2 hJ hfit hrun hdist hE'
+  rcases h2 p q hp hq hpq h13 hp3 hq3 _ _ rfl (fun _ _ => rfl) hA (fun h => hC ⟨h13, h⟩) hE hM hK hP with hF | hT | hS
   · obtain ⟨r, hr, hr2, hrp, hdv⟩ := hF
     exact MO487119Z.phase0 p q r hp hq hpq hr hr2 hrp hdv
   · obtain ⟨r, v, g, hr, hr2, hv, hcop, hdv⟩ := hT
