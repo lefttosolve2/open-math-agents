@@ -26,10 +26,12 @@ noncomputable def P : ℕ → Polynomial ℤ
 noncomputable def c (m : ℕ) : Polynomial ℤ :=
   if m % 2 = 0 then 3 * (X + Polynomial.C ((m / 2 : ℕ) : ℤ)) else Polynomial.C ((m + 1 : ℕ) : ℤ)
 
-/-- Truncation of the continued fraction starting at index m with N levels. -/
+/-- Truncation of the continued fraction starting at index m with N levels.
+`PowerSeries.C` keeps the polynomial variable distinct from the series variable. -/
 noncomputable def cf : ℕ → ℕ → PowerSeries (Polynomial ℤ)
   | 0, _ => 1
-  | N + 1, m => PowerSeries.invOfUnit (1 - (c m • PowerSeries.X) * cf N (m + 1)) 1
+  | N + 1, m => PowerSeries.invOfUnit
+      (1 - (PowerSeries.C (c m) * PowerSeries.X) * cf N (m + 1)) 1
 
 theorem main : ∀ n : ℕ, ∃ N0 : ℕ, ∀ N ≥ N0, PowerSeries.coeff n (cf N 0) = P n := by
   sorry
