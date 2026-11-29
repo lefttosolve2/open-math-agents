@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a210376
 import Mathlib
 
+open OMA.S_oeis_a210376
+
 /-!
 # A210376: 2 × 2 matrices over `{0, …, n}` with entry sum `n + 4` — the statement is false
 
@@ -12,16 +14,15 @@ in `{0, 1, 2}` and entry sum `6`.  (The generating function has numerator of deg
 recurrence really only starts at `n = 7`.)
 -/
 
-namespace OMA.S_oeis_a210376
+namespace P
 
 /-- Direct count: ten matrices with entries in `{0, 1, 2}` have entry sum `6`. -/
 lemma a_two : a 2 = 10 := by
   unfold a
   decide
 
-end OMA.S_oeis_a210376
+end P
 
-open OMA.S_oeis_a210376 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a210376.main) := by
   rintro ⟨-, hcubic, hrec⟩
   have h3 := hcubic 3 (by norm_num)
@@ -29,6 +30,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a210376.main) := by
   have h5 := hcubic 5 (by norm_num)
   have h6 := hcubic 6 (by norm_num)
   have h := hrec 6 (by norm_num)
-  have h2 : (a 2 : ℤ) = 10 := by rw [a_two]; rfl
+  have h2 : (a 2 : ℤ) = 10 := by rw [P.a_two]; rfl
   norm_num at h3 h4 h5 h6 h
   linarith
