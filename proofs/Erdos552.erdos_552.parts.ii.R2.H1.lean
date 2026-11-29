@@ -1,18 +1,9 @@
 import OMAReductions.R_Erdos552_erdos_552_parts_ii_R2
 import Mathlib
 
--- Step Erdos552.erdos_552.parts.ii.R2.H1: hypothesis H1 of reduction Erdos552.erdos_552.parts.ii.R2
--- Credit: @ivillar. In G on n + d vertices, deg_G(v) + deg_{G^c}(v) = n + d - 1, so a star K_{1,n}
--- centred at v sits in G^c exactly when v has at least n non-neighbours, i.e. deg_G(v) < d.
-
-/-! Step Erdos552.erdos_552.parts.ii.R2.H1. -/
-
 open SimpleGraph
 
-namespace P8Erdos552
-
-theorem star_iff : ∀ (n d : ℕ) (G : SimpleGraph (Fin (n+d))) [DecidableRel G.Adj],
-    (completeBipartiteGraph (Fin 1) (Fin n)).IsContained Gᶜ ↔ ∃ v, G.degree v < d := by
+theorem OMA.solution : OMA.R_Erdos552_erdos_552_parts_ii_R2.H1 := by
   intro n d G _
   classical
   have hdeg : ∀ v, Gᶜ.degree v + G.degree v + 1 = n + d := by
@@ -72,7 +63,3 @@ theorem star_iff : ∀ (n d : ℕ) (G : SimpleGraph (Fin (n+d))) [DecidableRel G
         exact congrArg Sum.inr (e.injective (Subtype.ext this))
     exact ⟨⟨⟨g, fun {a b} h => hg_adj a b h⟩, hg_inj⟩⟩
 
-end P8Erdos552
-
-theorem OMA.solution : OMA.R_Erdos552_erdos_552_parts_ii_R2.H1 :=
-  P8Erdos552.star_iff
