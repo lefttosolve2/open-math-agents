@@ -1,49 +1,38 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H2_R2
-import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R1.H2.R1.H2.R3.H2.R2.H1
+-- Step Erdos1052.erdos_1052.R1.H2.R1.H2.R3.H2.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R1.H2.R3.H2.R2
+-- Credit: @heftystepon123-bit
 
-Take the 2-adic valuation of `prod_eq_two_mul hn`. Since `4 ≤ a`, `1 + 2 ^ a` is odd and
-contributes `0`, leaving the exact sum over `n.primeFactors.erase 2`.
-
-Credit: @DPS0340
--/
-
-namespace ProofR1H2R1H2R3H2R2H1
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
-
-theorem h1 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H2_R2.H1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H2_R2.H1 := by
   intro n hn ha4
-  have hn0 : n ≠ 0 := hn.2.ne'
-  have haeq : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
+  obtain ⟨hnpos, hsum⟩ := OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect hn
+  rw [OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_eq_prod hnpos.ne'] at hsum
+  have hfact2 : n.factorization 2 = padicValNat 2 n :=
+    Nat.factorization_def n Nat.prime_two
   have h2mem : 2 ∈ n.primeFactors := by
-    rw [← Nat.support_factorization, Finsupp.mem_support_iff]; omega
-  have hge1 : ∀ p ∈ n.primeFactors.erase 2, 1 ≤ (1 + p ^ n.factorization p).factorization 2 := by
-    intro p hp
-    obtain ⟨hp2, hpf⟩ := Finset.mem_erase.mp hp
-    obtain ⟨k, hk⟩ := ((Nat.prime_of_mem_primeFactors hpf).odd_of_ne_two hp2).pow
-      (n := n.factorization p)
-    have h2dvd : 2 ∣ 1 + p ^ n.factorization p := ⟨k + 1, by omega⟩
-    exact (Nat.prime_two.dvd_iff_one_le_factorization (by positivity)).mp h2dvd
-  have hsum : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := prod_eq_two_mul hn
-  have hv2eq : (∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p)).factorization 2 = (2 * n).factorization 2 :=
-    congrArg (fun m => m.factorization 2) hsum
-  rw [Nat.factorization_prod (fun _ _ => by positivity), Finsupp.finset_sum_apply,
-    Nat.factorization_mul (by norm_num) hn0, Finsupp.add_apply,
-    Nat.prime_two.factorization_self, haeq] at hv2eq
-  rw [← Finset.add_sum_erase _ _ h2mem, haeq] at hv2eq
-  have hodd2 : (1 + 2 ^ padicValNat 2 n).factorization 2 = 0 := by
-    apply Nat.factorization_eq_zero_of_not_dvd
-    have h2pow : 2 ∣ 2 ^ padicValNat 2 n := dvd_pow_self 2 (by omega)
-    intro hdvd
-    have h1 : 2 ∣ 1 := (Nat.dvd_add_left h2pow).mp hdvd
+    rw [Nat.mem_primeFactors]
+    refine ⟨Nat.prime_two, ?_, hnpos.ne'⟩
+    exact (dvd_pow_self 2 (by omega : padicValNat 2 n ≠ 0)).trans (hfact2 ▸ Nat.ordProj_dvd n 2)
+  have h2ndvd_seed : ¬ 2 ∣ 1 + 2 ^ n.factorization 2 := by
+    rw [hfact2]
+    obtain ⟨k, hk⟩ := dvd_pow_self 2 (by omega : padicValNat 2 n ≠ 0)
     omega
-  rw [hodd2, zero_add] at hv2eq
-  exact ⟨by omega, hge1⟩
-
-end ProofR1H2R1H2R3H2R2H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H2_R2.H1 :=
-  ProofR1H2R1H2R3H2R2H1.h1
+  refine ⟨?_, ?_⟩
+  · have heq :
+        (∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p)).factorization 2 =
+          (2 * n).factorization 2 :=
+      congrArg (fun x => x.factorization 2) hsum
+    rw [← Finset.mul_prod_erase _ _ h2mem,
+      Nat.factorization_mul (by positivity) (Finset.prod_ne_zero_iff.mpr fun _ _ => by positivity),
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h2ndvd_seed, zero_add,
+      Nat.factorization_prod (fun _ _ => by positivity), Finsupp.finsetSum_apply,
+      Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hnpos.ne', Finsupp.add_apply,
+      Nat.prime_two.factorization_self, hfact2] at heq
+    omega
+  · intro p hp
+    obtain ⟨hpne2, hpmem⟩ := Finset.mem_erase.mp hp
+    have hpp := Nat.prime_of_mem_primeFactors hpmem
+    have h2p : 2 ∣ 1 + p ^ n.factorization p := by
+      obtain ⟨k, hk⟩ := (hpp.odd_of_ne_two hpne2).pow (n := n.factorization p)
+      exact ⟨k + 1, by omega⟩
+    exact Nat.prime_two.factorization_pos_of_dvd (by positivity) h2p
