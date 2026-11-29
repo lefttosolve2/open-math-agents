@@ -1,0 +1,47 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R2_H3_R2
+
+-- Step Erdos396.erdos_396.R3.H2.R1.H2.R2.H3.R2.H1
+-- Credit: @filandra
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R2_H3_R2.H1 := by
+  intro n p j hp hj h
+  have hpj2 : 2 ≤ p ^ j := by
+    have h1 : p ^ 1 ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj
+    rw [pow_one] at h1
+    have hp2 := hp.two_le
+    omega
+  have hn1 : 1 ≤ n := by
+    by_contra hc
+    have h0 : n = 0 := by omega
+    rw [h0, Nat.zero_mod] at h
+    exact (Nat.not_le_of_gt (pow_pos hp.pos j) h).elim
+  have hlog : j ≤ Nat.log p (2 * n) := by
+    rw [Nat.le_log_iff_pow_le hp.one_lt (by omega)]
+    have hm := Nat.mod_le n (p ^ j)
+    omega
+  have hmem : j ∈ (Finset.Icc 1 (Nat.log p (2 * n))).filter (fun i => p ^ i ≤ 2 * (n % p ^ i)) := by
+    rw [Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨hj, hlog⟩, h⟩
+  have hcard : 0 < ((Finset.Icc 1 (Nat.log p (2 * n))).filter (fun i => p ^ i ≤ 2 * (n % p ^ i))).card :=
+    Finset.card_pos.mpr ⟨j, hmem⟩
+  have hfac : (Nat.centralBinom n).factorization p =
+      ((Finset.Ico 1 (Nat.log p (2 * n) + 1)).filter (fun i => p ^ i ≤ n % p ^ i + n % p ^ i)).card := by
+    rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
+    exact Nat.factorization_choose' (n := n) (k := n) (b := Nat.log p (n + n) + 1) hp (Nat.lt_succ_self _)
+  have hsub : ((Finset.Icc 1 (Nat.log p (2 * n))).filter (fun i => p ^ i ≤ 2 * (n % p ^ i))) ⊆
+      ((Finset.Ico 1 (Nat.log p (2 * n) + 1)).filter (fun i => p ^ i ≤ n % p ^ i + n % p ^ i)) := by
+    intro i hi
+    rw [Finset.mem_filter] at hi ⊢
+    rw [Finset.mem_Icc] at hi
+    rw [Finset.mem_Ico]
+    obtain ⟨⟨h1, h2⟩, h3⟩ := hi
+    refine ⟨⟨h1, by omega⟩, ?_⟩
+    rw [← two_mul]
+    exact h3
+  have hle : ((Finset.Icc 1 (Nat.log p (2 * n))).filter (fun i => p ^ i ≤ 2 * (n % p ^ i))).card ≤
+      (Nat.centralBinom n).factorization p := by
+    rw [hfac]
+    exact Finset.card_le_card hsub
+  have hpos : 0 < (Nat.centralBinom n).factorization p := by omega
+  exact Nat.dvd_of_factorization_pos (by omega)
+
