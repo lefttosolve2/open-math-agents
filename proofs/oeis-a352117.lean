@@ -31,9 +31,7 @@ lemma hasDerivAt_egf {x : ℝ} (hx : Real.exp (2 * x) < 2) :
   have h1 : HasDerivAt (fun y => 2 - Real.exp (2 * y)) (-(Real.exp (2 * x) * (2 * 1))) x :=
     ((hasDerivAt_id x).const_mul 2).exp.const_sub 2
   have h2 := (h1.sqrt hpos.ne').inv (Real.sqrt_pos.mpr hpos).ne'
-  have e : egf = fun y => (Real.sqrt (2 - Real.exp (2 * y)))⁻¹ := by
-    funext y
-    simp [egf]
+  have e : egf = fun y => (Real.sqrt (2 - Real.exp (2 * y)))⁻¹ := by grind [egf]
   rw [e]
   refine h2.congr_deriv ?_
   set s := Real.sqrt (2 - Real.exp (2 * x)) with hs
@@ -68,9 +66,7 @@ lemma deriv_egf_eq :
   have hpos : 0 < 2 - Real.exp (2 * x) := by linarith
   field_simp
 
-lemma iter_exp (j : ℕ) : iteratedDeriv j (fun x : ℝ => Real.exp (2 * x)) 0 = 2 ^ j := by
-  rw [iteratedDeriv_exp_const_mul]
-  simp
+lemma iter_exp (j : ℕ) : iteratedDeriv j (fun x : ℝ => Real.exp (2 * x)) 0 = 2 ^ j := by simp
 
 lemma iter_h (j : ℕ) :
     iteratedDeriv j (fun x : ℝ => 2 - Real.exp (2 * x)) 0 = (if j = 0 then 2 else 0) - 2 ^ j := by
@@ -122,17 +118,13 @@ lemma c_le (k : ℕ) : c k ≤ (1 / 2 : ℝ) ^ k := by
   have h1 : (Nat.centralBinom k : ℝ) ≤ 4 ^ k := by
     have := Nat.centralBinom_le_four_pow k
     exact_mod_cast this
-  have h2 : (1 : ℝ) ≤ Real.sqrt 2 := by
-    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
-    exact Real.sqrt_le_sqrt (by norm_num)
+  have h2 : (1 : ℝ) ≤ Real.sqrt 2 := by simp
   rw [div_le_iff₀ (by positivity)]
   calc (Nat.centralBinom k : ℝ) ≤ 4 ^ k := h1
     _ = (1 / 2) ^ k * 8 ^ k := by
         rw [← mul_pow]
-        norm_num
-    _ ≤ (1 / 2) ^ k * (8 ^ k * Real.sqrt 2) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        nlinarith [pow_pos (by norm_num : (0 : ℝ) < 8) k]
+        ring
+    _ ≤ (1 / 2) ^ k * (8 ^ k * Real.sqrt 2) := by simp
 
 lemma summable_c (n : ℕ) : Summable (fun k : ℕ => c k * (2 * (k : ℝ)) ^ n) := by
   have hg : Summable (fun k : ℕ => (2 : ℝ) ^ n * ((k : ℝ) ^ n * (1 / 2 : ℝ) ^ k)) :=
@@ -141,19 +133,16 @@ lemma summable_c (n : ℕ) : Summable (fun k : ℕ => c k * (2 * (k : ℝ)) ^ n)
   rw [mul_pow]
   have := c_le k
   have h2 : 0 ≤ (2 : ℝ) ^ n * (k : ℝ) ^ n := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left this h2]
+  nlinarith
 
 lemma c_succ (k : ℕ) : 2 * c (k + 1) * (2 * ((k : ℝ) + 1)) = (2 * k + 1) * c k := by
   have h' : (Nat.centralBinom (k + 1) : ℝ) = 2 * (2 * k + 1) * Nat.centralBinom k / ((k : ℝ) + 1) := by
     rw [eq_div_iff (by positivity)]
     have h : ((k : ℝ) + 1) * (Nat.centralBinom (k + 1) : ℝ) = 2 * (2 * k + 1) * Nat.centralBinom k := by
       exact_mod_cast Nat.succ_mul_centralBinom_succ k
-    linear_combination h
-  have hs : 0 < Real.sqrt 2 := by positivity
+    grind
   unfold c
-  rw [h', pow_succ]
-  field_simp
-  ring
+  grind
 
 /-- The recurrence of R, the same as that of a. -/
 lemma rec_R (n : ℕ) :
@@ -237,42 +226,29 @@ lemma coef_eq (n : ℕ) : Ring.choose ((1 / 2 : ℝ) + n - 1) n = (Nat.centralBi
   have hf : (Nat.factorial n : ℝ) ≠ 0 := by positivity
   rw [Nat.centralBinom_eq_two_mul_choose, Nat.cast_choose ℝ (by omega : n ≤ 2 * n),
     show 2 * n - n = n by omega]
-  field_simp
-  field_simp at h
-  linear_combination h
+  grind
 
 lemma R_zero : R 0 = 1 := by
-  have hy : (1 / 2 : ℝ) ∈ Metric.eball (0 : ℝ) 1 := by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm]
-    have : ‖(1 / 2 : ℝ)‖₊ < 1 := by
-      rw [← NNReal.coe_lt_coe, coe_nnnorm]
-      norm_num
-    exact_mod_cast this
+  have hy : (1 / 2 : ℝ) ∈ Metric.eball (0 : ℝ) 1 := by simp [enorm_eq_nnnorm]
   have hb := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero (1 / 2 : ℝ)).hasSum hy
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, coef_eq, zero_add, smul_eq_mul] at hb
   have e : (1 : ℝ) / (1 - 1 / 2) ^ (1 / 2 : ℝ) = Real.sqrt 2 := by
     rw [show (1 : ℝ) - 1 / 2 = (2 : ℝ)⁻¹ by norm_num, Real.inv_rpow (by norm_num), ← Real.sqrt_eq_rpow]
     simp
   rw [e] at hb
-  have hs : 0 < Real.sqrt 2 := by positivity
   have hf : c = fun k : ℕ => (Nat.centralBinom k : ℝ) / 4 ^ k * (1 / 2) ^ k / Real.sqrt 2 := by
     funext k
     unfold c
     rw [div_pow, show (8 : ℝ) ^ k = 4 ^ k * 2 ^ k by rw [← mul_pow]; norm_num]
-    field_simp
-    simp
+    ring
   have hc : HasSum c 1 := by
     have h := hb.div_const (Real.sqrt 2)
-    rw [div_self hs.ne'] at h
-    rw [hf]
-    exact h
+    grind
   unfold R
   simp only [pow_zero, mul_one]
   exact hc.tsum_eq
 
-lemma a_zero : a 0 = 1 := by
-  simp [a, egf]
-  norm_num
+lemma a_zero : a 0 = 1 := by norm_num [a, egf]
 
 lemma a_eq_R (n : ℕ) : a n = R n := by
   induction n using Nat.strong_induction_on with
@@ -284,8 +260,7 @@ lemma a_eq_R (n : ℕ) : a n = R n := by
       · refine sum_congr rfl (fun i hi => ?_)
         rw [mem_range] at hi
         rw [ih (i + 1) (by omega)]
-      · refine sum_congr rfl (fun i hi => ?_)
-        rw [ih (n - i) (by omega)]
+      · grind
 
 /-- Controls: the entry's listed terms, a(0) to a(18), from the recurrence. -/
 theorem controls :
@@ -359,8 +334,7 @@ theorem conjecture : ∀ n : ℕ, 0 < n →
       rw [Real.rpow_sub (by norm_num), Real.rpow_sub (by norm_num), Real.rpow_natCast,
         show (3 : ℝ) * ((k : ℝ) + 1) = ((3 * (k + 1) : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast,
         ← Real.sqrt_eq_rpow, pow_mul]
-      norm_num
-      rw [div_div]
+      ring
     rw [e]
     push_cast
     rw [mul_pow]
