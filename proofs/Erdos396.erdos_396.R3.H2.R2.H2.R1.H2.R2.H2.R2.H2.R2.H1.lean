@@ -1,0 +1,79 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2
+import Mathlib
+
+/-!
+# Proof of Erdos396.erdos_396.R3.H2.R2.H2.R1.H2.R2.H2.R2.H2.R2.H1
+-/
+
+namespace OMA.Proof_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2_H1
+
+private lemma carry_indicator (p n j : ℕ) (hp : 0 < p) :
+    (2 * n) / p ^ j - 2 * (n / p ^ j) = if p ^ j ≤ 2 * (n % p ^ j) then 1 else 0 := by
+  have hm : 0 < p ^ j := pow_pos hp j
+  set m := p ^ j
+  have hdiv : n = m * (n / m) + n % m := (Nat.div_add_mod n m).symm
+  have hlt : n % m < m := Nat.mod_lt n hm
+  have h2n : 2 * n = m * (2 * (n / m)) + 2 * (n % m) := by linarith
+  split_ifs with h
+  · have h2n' : 2 * n = m * (2 * (n / m) + 1) + (2 * (n % m) - m) := by
+      have h1 : m * (2 * (n / m) + 1) = m * (2 * (n / m)) + m := by ring
+      omega
+    have hrem : 2 * (n % m) - m < m := by omega
+    have hq : (2 * n) / m = 2 * (n / m) + 1 := by
+      rw [h2n', Nat.mul_add_div hm, Nat.div_eq_of_lt hrem, add_zero]
+    omega
+  · have hrem : 2 * (n % m) < m := by omega
+    have hq : (2 * n) / m = 2 * (n / m) := by
+      rw [h2n, Nat.mul_add_div hm, Nat.div_eq_of_lt hrem, add_zero]
+    omega
+
+private lemma main_proof : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2.H1 := by
+  intro p m hp
+  have : Fact p.Prime := ⟨hp⟩
+  rw [Nat.factorization_def m.centralBinom hp]
+  have hcb_mul : m.centralBinom * (m.factorial * m.factorial) = (2 * m).factorial := by
+    have h := Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
+    simpa [Nat.centralBinom, show 2 * m - m = m by omega, mul_assoc] using h
+  have hval_sum : padicValNat p m.centralBinom + 2 * padicValNat p m.factorial =
+      padicValNat p (2 * m).factorial := by
+    have hcb0 : m.centralBinom ≠ 0 := (Nat.centralBinom_pos m).ne'
+    have hf0 : m.factorial ≠ 0 := Nat.factorial_ne_zero m
+    have h1 := congr_arg (padicValNat p) hcb_mul
+    rw [padicValNat.mul hcb0 (mul_ne_zero hf0 hf0), padicValNat.mul hf0 hf0] at h1
+    omega
+  have hleg2m : padicValNat p (2 * m).factorial =
+      ∑ j ∈ Finset.Ico 1 (2 * m + 1), (2 * m) / p ^ j := by
+    have hlt : Nat.log p (2 * m) < 2 * m + 1 :=
+      lt_of_le_of_lt (Nat.log_le_self p (2 * m)) (Nat.lt_succ_self _)
+    exact padicValNat_factorial hlt
+  have hlegm : padicValNat p m.factorial =
+      ∑ j ∈ Finset.Ico 1 (2 * m + 1), m / p ^ j := by
+    have hlt : Nat.log p m < 2 * m + 1 :=
+      lt_of_le_of_lt (Nat.log_le_self p m) (by omega)
+    exact padicValNat_factorial hlt
+  have hterm_le : ∀ j ∈ Finset.Ico 1 (2 * m + 1), 2 * (m / p ^ j) ≤ (2 * m) / p ^ j := by
+    intro j _
+    have hm_pos : 0 < p ^ j := pow_pos hp.pos j
+    have h1 : p ^ j * (2 * (m / p ^ j)) ≤ 2 * m := by
+      have := Nat.mul_div_le m (p ^ j)
+      linarith
+    exact (Nat.le_div_iff_mul_le hm_pos).mpr (by linarith)
+  have hdiff_sum : ∑ j ∈ Finset.Ico 1 (2 * m + 1), ((2 * m) / p ^ j - 2 * (m / p ^ j)) +
+      2 * (∑ j ∈ Finset.Ico 1 (2 * m + 1), m / p ^ j) =
+      ∑ j ∈ Finset.Ico 1 (2 * m + 1), (2 * m) / p ^ j := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j hj => Nat.sub_add_cancel (hterm_le j hj)
+  have heq : ((Finset.Ico 1 (2 * m + 1)).filter fun r => p ^ r ≤ 2 * (m % p ^ r)).card =
+      padicValNat p m.centralBinom := by
+    rw [Finset.card_filter]
+    have hcongr : ∑ j ∈ Finset.Ico 1 (2 * m + 1), (if p ^ j ≤ 2 * (m % p ^ j) then 1 else 0) =
+        ∑ j ∈ Finset.Ico 1 (2 * m + 1), ((2 * m) / p ^ j - 2 * (m / p ^ j)) :=
+      Finset.sum_congr rfl fun j _ => (carry_indicator p m j hp.pos).symm
+    rw [hcongr]
+    rw [hleg2m, hlegm] at hval_sum
+    omega
+  exact le_of_eq heq
+
+end OMA.Proof_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2_H1
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2.H1 := OMA.Proof_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R2_H2_R2_H1.main_proof
