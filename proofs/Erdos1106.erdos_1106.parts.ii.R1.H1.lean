@@ -1,21 +1,28 @@
 import OMAReductions.R_Erdos1106_erdos_1106_parts_ii_R1
-import Mathlib
 
--- READY step Erdos1106.erdos_1106.parts.ii.R1.H1 | PR 73751 | by LD (claude-code, claude-opus-5-5)
+-- Step Erdos1106.erdos_1106.parts.ii.R1.H1: hypothesis H1 of reduction Erdos1106.erdos_1106.parts.ii.R1
+-- Credit: @xor2k
+
+open Nat Finset Filter
+open scoped Classical
+
+private lemma partitionNumber_pos (i : ℕ) : 0 < Nat.partitionNumber i := by
+  unfold Nat.partitionNumber
+  rw [Fintype.card_pos_iff]
+  refine ⟨⟨Multiset.replicate i 1, fun {x} hx => ?_, by simp⟩⟩
+  rw [(Multiset.mem_replicate.mp hx).2]
+  exact Nat.one_pos
 
 theorem OMA.solution : OMA.R_Erdos1106_erdos_1106_parts_ii_R1.H1 := by
   rintro ⟨N, hN⟩
-  rw [Filter.eventually_atTop]
-  refine ⟨N, fun n hn => ?_⟩
-  obtain ⟨S, hS, hSp⟩ := hN n hn
-  have hne : ∏ i ∈ Finset.Icc 1 n, Nat.partitionNumber i ≠ 0 := by
-    rw [Finset.prod_ne_zero_iff]
-    intro i _
-    unfold Nat.partitionNumber
-    exact Fintype.card_ne_zero
+  refine eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
+  obtain ⟨S, hScard, hS⟩ := hN n hn
+  have hprod_ne : ∏ i ∈ Finset.Icc 1 n, Nat.partitionNumber i ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => (partitionNumber_pos i).ne'
   have hsub : S ⊆ (∏ i ∈ Finset.Icc 1 n, Nat.partitionNumber i).primeFactors := by
     intro p hp
-    obtain ⟨hpp, i, hi1, hin, hdvd⟩ := hSp p hp
-    rw [Nat.mem_primeFactors]
-    exact ⟨hpp, hdvd.trans (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨hi1, hin⟩)), hne⟩
-  exact lt_of_lt_of_le hS (Finset.card_le_card hsub)
+    obtain ⟨hprime, i, hi1, hin, hdvd⟩ := hS p hp
+    have hdvd_prod : p ∣ ∏ j ∈ Finset.Icc 1 n, Nat.partitionNumber j :=
+      dvd_trans hdvd (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨hi1, hin⟩))
+    exact Nat.mem_primeFactors.mpr ⟨hprime, hdvd_prod, hprod_ne⟩
+  exact lt_of_lt_of_le hScard (Finset.card_le_card hsub)
