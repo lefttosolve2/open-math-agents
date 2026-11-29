@@ -1,28 +1,15 @@
 import OMAStatements.S_oeis_a126016
-import Mathlib
 
-open OMA.S_oeis_a126016 in
+open OMA.S_oeis_a126016 ArithmeticFunction in
 theorem OMA.solution : type_of% @OMA.S_oeis_a126016.main := by
-  intro n hn hodd p q hp hq hpq hsum
-  have hs : s (p * q) = n := by
-    have hco : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hpq
-    have h1 : ArithmeticFunction.sigma 1 (p * q) = (p + 1) * (q + 1) := by
-      rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hco,
-        ArithmeticFunction.sigma_one_apply, ArithmeticFunction.sigma_one_apply,
-        Nat.Prime.sum_divisors hp, Nat.Prime.sum_divisors hq]
-    have h2 : (p + 1) * (q + 1) = p * q + (p + q + 1) := by ring
-    have hn1 : 1 ≤ n := hn.1
-    unfold s
-    rw [h1, h2]
-    omega
-  refine ⟨Nat.mul_pos hp.pos hq.pos, ?_⟩
-  intro k
+  intro n hn _ p q hp hq hpq hsum
+  refine ⟨Nat.mul_pos hp.pos hq.pos, fun k => ?_⟩
   cases k with
-  | zero =>
-    simp only [Function.iterate_zero, id_eq]
-    have := hp.two_le
-    have := hq.two_le
-    nlinarith
+  | zero => simp [hp.ne_one]
   | succ k =>
-    rw [Function.iterate_succ_apply, hs]
+    have := hn.1
+    have : (p + 1) * (q + 1) = p * q + (p + q + 1) := by ring
+    rw [Function.iterate_succ_apply, s, isMultiplicative_sigma.map_mul_of_coprime
+      ((Nat.coprime_primes hp hq).2 hpq), sigma_one_apply, sigma_one_apply, hp.sum_divisors,
+      hq.sum_divisors, show (p + 1) * (q + 1) - p * q = n by omega]
     exact hn.2 k
