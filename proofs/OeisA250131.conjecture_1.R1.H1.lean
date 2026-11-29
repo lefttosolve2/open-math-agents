@@ -16,8 +16,6 @@ private lemma finiteSieve_correct {n : ℕ} (hn : n ∈ sievedIndices) : finiteS
   obtain ⟨hn, hb, hprev⟩ := hn
   exact ⟨hn, hb, fun k hk hbk => hprev k.val ⟨hk, k.isLt, hbk⟩⟩
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 5000000 in
 private lemma prime_check : ∀ i : Fin 80, finiteSieve i.val → (b i.val).Prime := by
   decide +kernel
 
