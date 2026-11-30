@@ -15,11 +15,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a275545.main := by
       rw [level, level, step, step, ih, Finset.image_union, Finset.image_image, Finset.image_image,
         Finset.image_image, Finset.image_image]
       congr 1
-      · apply Finset.image_congr
-        intro x _
-        simp only [Function.comp_apply]
-        ring
-      · apply Finset.image_congr
+      all_goals
+        apply Finset.image_congr
         intro x _
         simp only [Function.comp_apply]
         ring
