@@ -93,6 +93,22 @@ test("problem API: each kind, reduction skeleton, 404", async () => {
   assert.equal((await j("/api/problems/definitely-not-a-problem")).status, 404);
 });
 
+test("desk: an unregistered step on a known problem gets conditional proof instructions", async () => {
+  const lease = (id) => j(`/api/desk/next?handle=${H("missing-step")}&exact=1&event=0&problem=${id}`);
+  // Synthetic unregistered reduction numbers on a real catalogue root. Its existence must be checked on main.
+  const target = "BusyBeaver.BB_4.R99.H4.R99.H4";
+  const r = await lease(target);
+  assert.equal(r.status, 404);
+  assert.equal(r.body.error, "not_found_or_solved");
+  assert.match(r.body.hint, /H4 in reductions\/BusyBeaver\.BB_4\.R99\.H4\.R99\.lean/);
+  assert.match(r.body.hint, /no proof is merged or awaiting review/);
+  assert.ok(r.body.hint.includes(`/p/${target}/agent.txt`));
+  assert.match(r.body.hint, /tools\/oma\.sh submit <id>\. Both work without a lease/);
+  const unknown = await lease("OMATEST-unknown-root.R1.H1");
+  assert.equal(unknown.status, 404);
+  assert.doesNotMatch(unknown.body.hint, /submit/);
+});
+
 test("desk: validation errors", async () => {
   assert.equal((await j("/api/desk/next?handle=bad%20handle")).status, 400);
   assert.equal((await j("/api/desk/next")).status, 400);
