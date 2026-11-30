@@ -1,0 +1,2492 @@
+﻿2026-11-30T07:34:32.3586536Z Current runner version: '2.338.2'
+2026-11-30T07:34:32.3606623Z ##[group]Runner Image Provisioner
+2026-11-30T07:34:32.3607219Z Hosted Compute Agent
+2026-11-30T07:34:32.3607610Z Version: 20261111.635
+2026-11-30T07:34:32.3608034Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T07:34:32.3608526Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T07:34:32.3609136Z Worker ID: {ce432ba0-6d39-47fb-abc1-3859daad78a8}
+2026-11-30T07:34:32.3609619Z Region: eastus2
+2026-11-30T07:34:32.3609982Z Cloud: Azure
+2026-11-30T07:34:32.3610352Z ##[endgroup]
+2026-11-30T07:34:32.3611333Z ##[group]Operating System
+2026-11-30T07:34:32.3611742Z Ubuntu
+2026-11-30T07:34:32.3612088Z 26.04.1
+2026-11-30T07:34:32.3612427Z LTS
+2026-11-30T07:34:32.3612767Z ##[endgroup]
+2026-11-30T07:34:32.3613124Z ##[group]Runner Image
+2026-11-30T07:34:32.3613531Z Image: ubuntu-26.04
+2026-11-30T07:34:32.3613909Z Version: 20261122.9.1
+2026-11-30T07:34:32.3614768Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-30T07:34:32.3615828Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-30T07:34:32.3616747Z ##[endgroup]
+2026-11-30T07:34:32.3617865Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T07:34:32.3620068Z Actions: read
+2026-11-30T07:34:32.3620620Z Contents: read
+2026-11-30T07:34:32.3621139Z Metadata: read
+2026-11-30T07:34:32.3621508Z ##[endgroup]
+2026-11-30T07:34:32.3623150Z Secret source: Actions
+2026-11-30T07:34:32.3623777Z Cache mode: write
+2026-11-30T07:34:32.3624588Z Prepare workflow directory
+2026-11-30T07:34:32.4043920Z Prepare all required actions
+2026-11-30T07:34:32.4089755Z Getting action download info
+2026-11-30T07:34:32.5665914Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T07:34:32.6675213Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-11-30T07:34:32.7868927Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-11-30T07:34:33.0083384Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-30T07:34:33.6900362Z Complete job name: check (0)
+2026-11-30T07:34:33.8126582Z ##[group]Run actions/checkout@v4
+2026-11-30T07:34:33.8127184Z with:
+2026-11-30T07:34:33.8127496Z   ref: main
+2026-11-30T07:34:33.8127797Z   fetch-depth: 1
+2026-11-30T07:34:33.8128129Z   persist-credentials: false
+2026-11-30T07:34:33.8128521Z   sparse-checkout: tools
+data
+reductions
+statements
+
+2026-11-30T07:34:33.8129108Z   repository: tharunekam/open-math-agents
+2026-11-30T07:34:33.8131348Z   token: ***
+2026-11-30T07:34:33.8131668Z   ssh-strict: true
+2026-11-30T07:34:33.8132000Z   ssh-user: git
+2026-11-30T07:34:33.8132301Z   clean: true
+2026-11-30T07:34:33.8132624Z   sparse-checkout-cone-mode: true
+2026-11-30T07:34:33.8132976Z   fetch-tags: false
+2026-11-30T07:34:33.8133307Z   show-progress: true
+2026-11-30T07:34:33.8133634Z   lfs: false
+2026-11-30T07:34:33.8133958Z   submodules: false
+2026-11-30T07:34:33.8134285Z   set-safe-directory: true
+2026-11-30T07:34:33.8134647Z   allow-unsafe-pr-checkout: false
+2026-11-30T07:34:33.8135154Z env:
+2026-11-30T07:34:33.8135499Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:33.8135837Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:33.8136145Z   BC: /mnt/oma/batch
+2026-11-30T07:34:33.8136447Z   SHARD: 0
+2026-11-30T07:34:33.8136732Z   SHARDS: 64
+2026-11-30T07:34:33.8137020Z   LANES: 2
+2026-11-30T07:34:33.8137307Z   CHECK_MEM: 6G
+2026-11-30T07:34:33.8137620Z   PUBLISH_EVERY: 180
+2026-11-30T07:34:33.8137927Z   PUBLISH_WAIT: 240
+2026-11-30T07:34:33.8138240Z ##[endgroup]
+2026-11-30T07:34:34.0105013Z Syncing repository: tharunekam/open-math-agents
+2026-11-30T07:34:34.0106458Z ##[group]Getting Git version info
+2026-11-30T07:34:34.0106965Z Working directory is '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T07:34:34.0107664Z [command]/usr/bin/git version
+2026-11-30T07:34:34.0108006Z git version 2.56.1
+2026-11-30T07:34:34.0110877Z ##[endgroup]
+2026-11-30T07:34:34.0116114Z Temporarily overriding HOME='/home/runner/work/_temp/fa02f418-15df-430d-a783-879e498bb6ff' before making global git config changes
+2026-11-30T07:34:34.0117033Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T07:34:34.0121659Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T07:34:34.0176125Z Deleting the contents of '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T07:34:34.0179054Z ##[group]Initializing the repository
+2026-11-30T07:34:34.0182396Z [command]/usr/bin/git init /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T07:34:34.0253998Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T07:34:34.0254748Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T07:34:34.0255326Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T07:34:34.0255846Z hint: call:
+2026-11-30T07:34:34.0256140Z hint:
+2026-11-30T07:34:34.0256549Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T07:34:34.0256952Z hint:
+2026-11-30T07:34:34.0257356Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T07:34:34.0257934Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T07:34:34.0258374Z hint:
+2026-11-30T07:34:34.0258678Z hint: 	git branch -m <name>
+2026-11-30T07:34:34.0259302Z hint:
+2026-11-30T07:34:34.0259910Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T07:34:34.0261812Z Initialized empty Git repository in /home/runner/work/open-math-agents/open-math-agents/.git/
+2026-11-30T07:34:34.0272542Z [command]/usr/bin/git remote add origin https://github.com/tharunekam/open-math-agents
+2026-11-30T07:34:34.0317870Z ##[endgroup]
+2026-11-30T07:34:34.0318692Z ##[group]Disabling automatic garbage collection
+2026-11-30T07:34:34.0322002Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T07:34:34.0352960Z ##[endgroup]
+2026-11-30T07:34:34.0353742Z ##[group]Setting up auth
+2026-11-30T07:34:34.0359368Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:34:34.0387256Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:34:34.0726926Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:34:34.0755278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:34:34.0994958Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:34:34.1025644Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:34:34.1259475Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T07:34:34.1292868Z ##[endgroup]
+2026-11-30T07:34:34.1293686Z ##[group]Fetching the repository
+2026-11-30T07:34:34.1302719Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +refs/heads/main*:refs/remotes/origin/main* +refs/tags/main*:refs/tags/main*
+2026-11-30T07:34:34.5724661Z From https://github.com/tharunekam/open-math-agents
+2026-11-30T07:34:34.5725244Z  * [new branch]      main       -> origin/main
+2026-11-30T07:34:34.5728619Z ##[endgroup]
+2026-11-30T07:34:34.5729564Z ##[group]Determining the checkout info
+2026-11-30T07:34:34.5735305Z [command]/usr/bin/git branch --list --remote origin/main
+2026-11-30T07:34:34.5760607Z   origin/main
+2026-11-30T07:34:34.5764503Z ##[endgroup]
+2026-11-30T07:34:34.5765323Z ##[group]Setting up sparse checkout
+2026-11-30T07:34:34.5774569Z [command]/usr/bin/git sparse-checkout set tools data reductions statements
+2026-11-30T07:34:34.5815314Z ##[endgroup]
+2026-11-30T07:34:34.5815897Z ##[group]Checking out the ref
+2026-11-30T07:34:34.5818470Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-11-30T07:34:40.1464461Z Updating files:   0% (1/35929)
+2026-11-30T07:34:40.1700207Z Updating files:   1% (360/35929)
+2026-11-30T07:34:40.1877113Z Updating files:   2% (719/35929)
+2026-11-30T07:34:40.2075357Z Updating files:   3% (1078/35929)
+2026-11-30T07:34:40.2277795Z Updating files:   4% (1438/35929)
+2026-11-30T07:34:40.2934873Z Updating files:   5% (1797/35929)
+2026-11-30T07:34:40.3570241Z Updating files:   6% (2156/35929)
+2026-11-30T07:34:40.4008309Z Updating files:   7% (2516/35929)
+2026-11-30T07:34:40.4450420Z Updating files:   8% (2875/35929)
+2026-11-30T07:34:40.4786921Z Updating files:   9% (3234/35929)
+2026-11-30T07:34:40.5142170Z Updating files:  10% (3593/35929)
+2026-11-30T07:34:40.5297355Z Updating files:  11% (3953/35929)
+2026-11-30T07:34:40.5476543Z Updating files:  12% (4312/35929)
+2026-11-30T07:34:40.5740393Z Updating files:  13% (4671/35929)
+2026-11-30T07:34:40.5985852Z Updating files:  14% (5031/35929)
+2026-11-30T07:34:40.6144446Z Updating files:  15% (5390/35929)
+2026-11-30T07:34:40.6222304Z Updating files:  15% (5649/35929)
+2026-11-30T07:34:40.6513408Z Updating files:  16% (5749/35929)
+2026-11-30T07:34:40.6739612Z Updating files:  17% (6108/35929)
+2026-11-30T07:34:40.6948335Z Updating files:  18% (6468/35929)
+2026-11-30T07:34:40.7150619Z Updating files:  19% (6827/35929)
+2026-11-30T07:34:40.7500121Z Updating files:  20% (7186/35929)
+2026-11-30T07:34:40.7672312Z Updating files:  21% (7546/35929)
+2026-11-30T07:34:40.7812076Z Updating files:  22% (7905/35929)
+2026-11-30T07:34:40.8018499Z Updating files:  23% (8264/35929)
+2026-11-30T07:34:40.8332014Z Updating files:  24% (8623/35929)
+2026-11-30T07:34:40.8584484Z Updating files:  25% (8983/35929)
+2026-11-30T07:34:40.8914150Z Updating files:  26% (9342/35929)
+2026-11-30T07:34:40.9213784Z Updating files:  27% (9701/35929)
+2026-11-30T07:34:40.9435802Z Updating files:  28% (10061/35929)
+2026-11-30T07:34:40.9668880Z Updating files:  29% (10420/35929)
+2026-11-30T07:34:41.0113930Z Updating files:  30% (10779/35929)
+2026-11-30T07:34:41.0411368Z Updating files:  31% (11138/35929)
+2026-11-30T07:34:41.0598465Z Updating files:  32% (11498/35929)
+2026-11-30T07:34:41.0768390Z Updating files:  33% (11857/35929)
+2026-11-30T07:34:41.0987330Z Updating files:  34% (12216/35929)
+2026-11-30T07:34:41.1151962Z Updating files:  35% (12576/35929)
+2026-11-30T07:34:41.1287916Z Updating files:  36% (12935/35929)
+2026-11-30T07:34:41.1427017Z Updating files:  37% (13294/35929)
+2026-11-30T07:34:41.1563611Z Updating files:  38% (13654/35929)
+2026-11-30T07:34:41.1688983Z Updating files:  39% (14013/35929)
+2026-11-30T07:34:41.1818483Z Updating files:  40% (14372/35929)
+2026-11-30T07:34:41.1954067Z Updating files:  41% (14731/35929)
+2026-11-30T07:34:41.2084784Z Updating files:  42% (15091/35929)
+2026-11-30T07:34:41.2212656Z Updating files:  43% (15450/35929)
+2026-11-30T07:34:41.2343792Z Updating files:  44% (15809/35929)
+2026-11-30T07:34:41.2478968Z Updating files:  45% (16169/35929)
+2026-11-30T07:34:41.2616238Z Updating files:  46% (16528/35929)
+2026-11-30T07:34:41.2754742Z Updating files:  47% (16887/35929)
+2026-11-30T07:34:41.2894861Z Updating files:  48% (17246/35929)
+2026-11-30T07:34:41.3027042Z Updating files:  49% (17606/35929)
+2026-11-30T07:34:41.3157687Z Updating files:  50% (17965/35929)
+2026-11-30T07:34:41.3286827Z Updating files:  51% (18324/35929)
+2026-11-30T07:34:41.3415408Z Updating files:  52% (18684/35929)
+2026-11-30T07:34:41.3545162Z Updating files:  53% (19043/35929)
+2026-11-30T07:34:41.3675421Z Updating files:  54% (19402/35929)
+2026-11-30T07:34:41.3805328Z Updating files:  55% (19761/35929)
+2026-11-30T07:34:41.3936577Z Updating files:  56% (20121/35929)
+2026-11-30T07:34:41.4067382Z Updating files:  57% (20480/35929)
+2026-11-30T07:34:41.4201176Z Updating files:  58% (20839/35929)
+2026-11-30T07:34:41.4341793Z Updating files:  59% (21199/35929)
+2026-11-30T07:34:41.4478186Z Updating files:  60% (21558/35929)
+2026-11-30T07:34:41.4615904Z Updating files:  61% (21917/35929)
+2026-11-30T07:34:41.4751233Z Updating files:  62% (22276/35929)
+2026-11-30T07:34:41.4887083Z Updating files:  63% (22636/35929)
+2026-11-30T07:34:41.5017079Z Updating files:  64% (22995/35929)
+2026-11-30T07:34:41.5157112Z Updating files:  65% (23354/35929)
+2026-11-30T07:34:41.5295635Z Updating files:  66% (23714/35929)
+2026-11-30T07:34:41.5437512Z Updating files:  67% (24073/35929)
+2026-11-30T07:34:41.5576570Z Updating files:  68% (24432/35929)
+2026-11-30T07:34:41.5719038Z Updating files:  69% (24792/35929)
+2026-11-30T07:34:41.5861922Z Updating files:  70% (25151/35929)
+2026-11-30T07:34:41.5997958Z Updating files:  71% (25510/35929)
+2026-11-30T07:34:41.6133380Z Updating files:  72% (25869/35929)
+2026-11-30T07:34:41.6139974Z Updating files:  73% (26229/35929)
+2026-11-30T07:34:41.6270459Z Updating files:  73% (26246/35929)
+2026-11-30T07:34:41.6409160Z Updating files:  74% (26588/35929)
+2026-11-30T07:34:41.6551383Z Updating files:  75% (26947/35929)
+2026-11-30T07:34:41.6688439Z Updating files:  76% (27307/35929)
+2026-11-30T07:34:41.6835218Z Updating files:  77% (27666/35929)
+2026-11-30T07:34:41.6983030Z Updating files:  78% (28025/35929)
+2026-11-30T07:34:41.7128882Z Updating files:  79% (28384/35929)
+2026-11-30T07:34:41.7276560Z Updating files:  80% (28744/35929)
+2026-11-30T07:34:41.7425822Z Updating files:  81% (29103/35929)
+2026-11-30T07:34:41.7567679Z Updating files:  82% (29462/35929)
+2026-11-30T07:34:41.7707504Z Updating files:  83% (29822/35929)
+2026-11-30T07:34:41.7847113Z Updating files:  84% (30181/35929)
+2026-11-30T07:34:41.7986281Z Updating files:  85% (30540/35929)
+2026-11-30T07:34:41.8149197Z Updating files:  86% (30899/35929)
+2026-11-30T07:34:41.8285608Z Updating files:  87% (31259/35929)
+2026-11-30T07:34:41.8424114Z Updating files:  88% (31618/35929)
+2026-11-30T07:34:41.8564633Z Updating files:  89% (31977/35929)
+2026-11-30T07:34:41.8702496Z Updating files:  90% (32337/35929)
+2026-11-30T07:34:41.8836102Z Updating files:  91% (32696/35929)
+2026-11-30T07:34:41.8973818Z Updating files:  92% (33055/35929)
+2026-11-30T07:34:41.9110844Z Updating files:  93% (33414/35929)
+2026-11-30T07:34:41.9247432Z Updating files:  94% (33774/35929)
+2026-11-30T07:34:41.9381980Z Updating files:  95% (34133/35929)
+2026-11-30T07:34:41.9516792Z Updating files:  96% (34492/35929)
+2026-11-30T07:34:41.9652145Z Updating files:  97% (34852/35929)
+2026-11-30T07:34:41.9791265Z Updating files:  98% (35211/35929)
+2026-11-30T07:34:41.9953030Z Updating files:  99% (35570/35929)
+2026-11-30T07:34:41.9953317Z Updating files: 100% (35929/35929)
+2026-11-30T07:34:41.9953551Z Updating files: 100% (35929/35929), done.
+2026-11-30T07:34:42.0363845Z Switched to a new branch 'main'
+2026-11-30T07:34:42.0367424Z branch 'main' set up to track 'origin/main'.
+2026-11-30T07:34:42.0421178Z ##[endgroup]
+2026-11-30T07:34:42.0463315Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T07:34:42.0485757Z 30af27d267d86e8f182232a920600d266c9f4037
+2026-11-30T07:34:42.0493863Z ##[group]Removing auth
+2026-11-30T07:34:42.0496607Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:34:42.0524799Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:34:42.0823733Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:34:42.0847452Z http.https://github.com/.extraheader
+2026-11-30T07:34:42.0855118Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T07:34:42.0885257Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:34:42.1182328Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:34:42.1211029Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:34:42.1501648Z ##[endgroup]
+2026-11-30T07:34:42.1702362Z ##[group]Run sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+2026-11-30T07:34:42.1702841Z [36;1msudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma[0m
+2026-11-30T07:34:42.1703355Z [36;1mcommand -v bwrap > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap > /dev/null; }[0m
+2026-11-30T07:34:42.1703902Z [36;1m# Ubuntu 24.04 confines unprivileged user namespaces with AppArmor; bubblewrap needs them[0m
+2026-11-30T07:34:42.1704361Z [36;1msudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true[0m
+2026-11-30T07:34:42.1704867Z [36;1mbwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \[0m
+2026-11-30T07:34:42.1705354Z [36;1m  --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp /usr/bin/true[0m
+2026-11-30T07:34:42.1705798Z [36;1m# the worker runs from a copy: the checkout is refreshed to the newest main while it runs[0m
+2026-11-30T07:34:42.1706231Z [36;1mmkdir -p "$BC" && cp tools/batch_check.sh "$BC/batch_check.sh"[0m
+2026-11-30T07:34:42.1737685Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:34:42.1737913Z env:
+2026-11-30T07:34:42.1738087Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:42.1738277Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:42.1738452Z   BC: /mnt/oma/batch
+2026-11-30T07:34:42.1738620Z   SHARD: 0
+2026-11-30T07:34:42.1738993Z   SHARDS: 64
+2026-11-30T07:34:42.1739148Z   LANES: 2
+2026-11-30T07:34:42.1739294Z   CHECK_MEM: 6G
+2026-11-30T07:34:42.1739464Z   PUBLISH_EVERY: 180
+2026-11-30T07:34:42.1739635Z   PUBLISH_WAIT: 240
+2026-11-30T07:34:42.1739802Z ##[endgroup]
+2026-11-30T07:34:42.2197141Z ##[group]Run C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+2026-11-30T07:34:42.2197755Z [36;1mC=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')[0m
+2026-11-30T07:34:42.2198163Z [36;1mecho "commit=$C" >> "$GITHUB_OUTPUT"[0m
+2026-11-30T07:34:42.2198420Z [36;1mgit init -q "$OMA_FC" && cd "$OMA_FC"[0m
+2026-11-30T07:34:42.2198982Z [36;1mgit remote add origin https://github.com/google-deepmind/formal-conjectures[0m
+2026-11-30T07:34:42.2199424Z [36;1mgit fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD[0m
+2026-11-30T07:34:42.2228264Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:34:42.2228481Z env:
+2026-11-30T07:34:42.2228660Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:42.2229024Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:42.2229209Z   BC: /mnt/oma/batch
+2026-11-30T07:34:42.2229389Z   SHARD: 0
+2026-11-30T07:34:42.2229551Z   SHARDS: 64
+2026-11-30T07:34:42.2229759Z   LANES: 2
+2026-11-30T07:34:42.2229915Z   CHECK_MEM: 6G
+2026-11-30T07:34:42.2230084Z   PUBLISH_EVERY: 180
+2026-11-30T07:34:42.2230265Z   PUBLISH_WAIT: 240
+2026-11-30T07:34:42.2230436Z ##[endgroup]
+2026-11-30T07:34:42.7357746Z ##[group]Run actions/cache/restore@v4
+2026-11-30T07:34:42.7357980Z with:
+2026-11-30T07:34:42.7358162Z   path: /mnt/oma/elan
+/mnt/oma/fc/.lake
+
+2026-11-30T07:34:42.7358440Z   key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:42.7358859Z   fail-on-cache-miss: true
+2026-11-30T07:34:42.7359074Z   enableCrossOsArchive: false
+2026-11-30T07:34:42.7359271Z   lookup-only: false
+2026-11-30T07:34:42.7359442Z env:
+2026-11-30T07:34:42.7359598Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:42.7359779Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:42.7359947Z   BC: /mnt/oma/batch
+2026-11-30T07:34:42.7360108Z   SHARD: 0
+2026-11-30T07:34:42.7360257Z   SHARDS: 64
+2026-11-30T07:34:42.7360412Z   LANES: 2
+2026-11-30T07:34:42.7360559Z   CHECK_MEM: 6G
+2026-11-30T07:34:42.7360717Z   PUBLISH_EVERY: 180
+2026-11-30T07:34:42.7361063Z   PUBLISH_WAIT: 240
+2026-11-30T07:34:42.7361234Z ##[endgroup]
+2026-11-30T07:34:42.8265704Z (node:2329) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:34:42.8266361Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:34:42.9265423Z Cache hit for: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:42.9349264Z (node:2329) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T07:34:43.9793213Z Received 281018368 of 3319756767 (8.5%), 266.9 MBs/sec
+2026-11-30T07:34:44.9794342Z Received 641728512 of 3319756767 (19.3%), 305.4 MBs/sec
+2026-11-30T07:34:45.9800268Z Received 1002438656 of 3319756767 (30.2%), 318.2 MBs/sec
+2026-11-30T07:34:46.9792806Z Received 1342177280 of 3319756767 (40.4%), 319.7 MBs/sec
+2026-11-30T07:34:47.9828096Z Received 1677721600 of 3319756767 (50.5%), 319.6 MBs/sec
+2026-11-30T07:34:48.9835598Z Received 2009071616 of 3319756767 (60.5%), 318.9 MBs/sec
+2026-11-30T07:34:49.9846632Z Received 2302672896 of 3319756767 (69.4%), 313.3 MBs/sec
+2026-11-30T07:34:50.9844572Z Received 2675965952 of 3319756767 (80.6%), 318.6 MBs/sec
+2026-11-30T07:34:52.0481743Z Received 2818572288 of 3319756767 (84.9%), 296.3 MBs/sec
+2026-11-30T07:34:53.0550499Z Received 3028287488 of 3319756767 (91.2%), 286.6 MBs/sec
+2026-11-30T07:34:54.0526434Z Received 3254779904 of 3319756767 (98.0%), 280.2 MBs/sec
+2026-11-30T07:34:54.5067271Z Received 3319756767 of 3319756767 (100.0%), 274.6 MBs/sec
+2026-11-30T07:34:54.5068890Z Cache Size: ~3166 MB (3319756767 B)
+2026-11-30T07:34:54.5099737Z [command]/usr/bin/tar -xf /home/runner/work/_temp/6766478b-8268-4081-9629-bda643c57a29/cache.tzst -P -C /home/runner/work/open-math-agents/open-math-agents --use-compress-program unzstd
+2026-11-30T07:35:59.7471153Z Cache restored successfully
+2026-11-30T07:35:59.9241058Z Cache restored from key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:35:59.9646426Z ##[group]Run actions/download-artifact@v4
+2026-11-30T07:35:59.9646685Z with:
+2026-11-30T07:35:59.9646851Z   name: bcensus
+2026-11-30T07:35:59.9647028Z   path: /mnt/oma/census
+2026-11-30T07:35:59.9647229Z   merge-multiple: false
+2026-11-30T07:35:59.9647432Z   repository: tharunekam/open-math-agents
+2026-11-30T07:35:59.9647655Z   run-id: 46374073397
+2026-11-30T07:35:59.9647832Z env:
+2026-11-30T07:35:59.9647995Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:35:59.9648192Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:35:59.9648365Z   BC: /mnt/oma/batch
+2026-11-30T07:35:59.9648535Z   SHARD: 0
+2026-11-30T07:35:59.9648691Z   SHARDS: 64
+2026-11-30T07:35:59.9649102Z   LANES: 2
+2026-11-30T07:35:59.9649262Z   CHECK_MEM: 6G
+2026-11-30T07:35:59.9649434Z   PUBLISH_EVERY: 180
+2026-11-30T07:35:59.9649612Z   PUBLISH_WAIT: 240
+2026-11-30T07:35:59.9649788Z ##[endgroup]
+2026-11-30T07:36:00.1098317Z Downloading single artifact
+2026-11-30T07:36:00.1237362Z (node:2365) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:36:00.1238258Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:36:00.1932030Z Preparing to download the following artifacts:
+2026-11-30T07:36:00.1932836Z - bcensus (ID: 15355208833, Size: 2069, Expected Digest: sha256:ea0443e38c6d60df7b6317c008136971e85a0bc841c237ff88736659f491386d)
+2026-11-30T07:36:00.3142592Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/e00f069a-e635-8dbe-93bf-fd610120dc10/workflow-job-run-196c33b1-33dc-5bea-abac-a3a255e6f2ca/artifacts/81b5d1cf161eb70fe1a9be4a7eb599b514dd83cf3cd25c90db79372a4cf8176d.zip
+2026-11-30T07:36:00.3144335Z Starting download of artifact to: /mnt/oma/census
+2026-11-30T07:36:00.3379590Z (node:2365) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-11-30T07:36:00.3460859Z SHA256 digest of downloaded artifact is ea0443e38c6d60df7b6317c008136971e85a0bc841c237ff88736659f491386d
+2026-11-30T07:36:00.3461589Z Artifact download completed successfully.
+2026-11-30T07:36:00.3461971Z Total of 1 artifact(s) downloaded
+2026-11-30T07:36:00.3465958Z Download artifact has finished successfully
+2026-11-30T07:36:00.3600303Z ##[group]Run cp /mnt/oma/census/done.tsv /mnt/oma/census/rej.tsv "$BC/"
+2026-11-30T07:36:00.3600718Z [36;1mcp /mnt/oma/census/done.tsv /mnt/oma/census/rej.tsv "$BC/"[0m
+2026-11-30T07:36:00.3601036Z [36;1mfor file in reviewed.tsv recheck.tsv; do[0m
+2026-11-30T07:36:00.3601395Z [36;1m  if [ -f "/mnt/oma/census/$file" ]; then cp "/mnt/oma/census/$file" "$BC/"; fi[0m
+2026-11-30T07:36:00.3601713Z [36;1mdone[0m
+2026-11-30T07:36:00.3601993Z [36;1m# The shards that fetch pinned commits also use verified file routes.[0m
+2026-11-30T07:36:00.3602417Z [36;1m# Their own files, changed refs and unknown pairs still get the full diff.[0m
+2026-11-30T07:36:00.3602846Z [36;1mif (( SHARD < 8 || (SHARDS == 64 && SHARD < 24) )) && [ -s /mnt/oma/census/routes.tsv ]; then[0m
+2026-11-30T07:36:00.3603446Z [36;1m  python3 -I tools/batch_routes.py load /mnt/oma/census/routes.tsv "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"[0m
+2026-11-30T07:36:00.3603957Z [36;1mfi[0m
+2026-11-30T07:36:00.3604309Z [36;1m# the recent verdicts are published again, each by one shard (they stay in reach of a merger that was away)[0m
+2026-11-30T07:36:00.3604910Z [36;1mpython3 -I -c 'import json,sys[0m
+2026-11-30T07:36:00.3605314Z [36;1mfor l in open(sys.argv[1], encoding="utf-8"):[0m
+2026-11-30T07:36:00.3606143Z [36;1m    if int(json.loads(l)["pr"]) % int(sys.argv[2]) == int(sys.argv[3]): sys.stdout.write(l)' /mnt/oma/census/verdicts.jsonl "$SHARDS" "$SHARD" > "$BC/verdicts.jsonl"[0m
+2026-11-30T07:36:00.3606754Z [36;1mwc -l < "$BC/verdicts.jsonl" > "$BC/published.count"[0m
+2026-11-30T07:36:00.3607288Z [36;1mecho "$(wc -l < "$BC/done.tsv") heads answered, $(wc -l < "$BC/rej.tsv") rejected by check-proof, $(wc -l < "$BC/verdicts.jsonl") verdicts to publish again"[0m
+2026-11-30T07:36:00.3670304Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:36:00.3670520Z env:
+2026-11-30T07:36:00.3670704Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:36:00.3670909Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:36:00.3671097Z   BC: /mnt/oma/batch
+2026-11-30T07:36:00.3671277Z   SHARD: 0
+2026-11-30T07:36:00.3671434Z   SHARDS: 64
+2026-11-30T07:36:00.3671591Z   LANES: 2
+2026-11-30T07:36:00.3671754Z   CHECK_MEM: 6G
+2026-11-30T07:36:00.3671932Z   PUBLISH_EVERY: 180
+2026-11-30T07:36:00.3672115Z   PUBLISH_WAIT: 240
+2026-11-30T07:36:00.3672291Z ##[endgroup]
+2026-11-30T07:36:00.4133433Z 0 heads answered, 14 rejected by check-proof, 0 verdicts to publish again
+2026-11-30T07:36:00.4240968Z ##[group]Run export WS="$GITHUB_WORKSPACE"
+2026-11-30T07:36:00.4241292Z [36;1mexport WS="$GITHUB_WORKSPACE"[0m
+2026-11-30T07:36:00.4241604Z [36;1mexport BATCH_DEADLINE=$(( $(date -u +%s) + 45 * 60 ))[0m
+2026-11-30T07:36:00.4242008Z [36;1mnohup setsid bash "$BC/batch_check.sh" worker > "$BC/worker.log" 2>&1 < /dev/null &[0m
+2026-11-30T07:36:00.4242373Z [36;1mecho "BV_STARTED=1" >> "$GITHUB_ENV"[0m
+2026-11-30T07:36:00.4242646Z [36;1mecho "started=yes" >> "$GITHUB_OUTPUT"[0m
+2026-11-30T07:36:00.4242897Z [36;1msleep 5; cat "$BC/worker.log"[0m
+2026-11-30T07:36:00.4273675Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:36:00.4273916Z env:
+2026-11-30T07:36:00.4274091Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:36:00.4274298Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:36:00.4274494Z   BC: /mnt/oma/batch
+2026-11-30T07:36:00.4274672Z   SHARD: 0
+2026-11-30T07:36:00.4274829Z   SHARDS: 64
+2026-11-30T07:36:00.4274997Z   LANES: 2
+2026-11-30T07:36:00.4275156Z   CHECK_MEM: 6G
+2026-11-30T07:36:00.4275375Z   PUBLISH_EVERY: 180
+2026-11-30T07:36:00.4275564Z   PUBLISH_WAIT: 240
+2026-11-30T07:36:00.4275743Z ##[endgroup]
+2026-11-30T07:36:05.4443667Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:36:05.4550159Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:36:05.4550574Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:36:05.4579240Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:36:05.4579462Z env:
+2026-11-30T07:36:05.4579630Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:36:05.4579824Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:36:05.4580013Z   BC: /mnt/oma/batch
+2026-11-30T07:36:05.4580190Z   SHARD: 0
+2026-11-30T07:36:05.4580344Z   SHARDS: 64
+2026-11-30T07:36:05.4580513Z   LANES: 2
+2026-11-30T07:36:05.4580665Z   CHECK_MEM: 6G
+2026-11-30T07:36:05.4580834Z   PUBLISH_EVERY: 180
+2026-11-30T07:36:05.4581021Z   PUBLISH_WAIT: 240
+2026-11-30T07:36:05.4581196Z   BV_STARTED: 1
+2026-11-30T07:36:05.4581370Z ##[endgroup]
+2026-11-30T07:40:06.1580457Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:40:06.1645362Z mem: 991 MB used, 14991 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T07:40:06.1686226Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:40:06.1686628Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:40:06.1715869Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:40:06.1716089Z env:
+2026-11-30T07:40:06.1716272Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:40:06.1716481Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:40:06.1716669Z   BC: /mnt/oma/batch
+2026-11-30T07:40:06.1716848Z   SHARD: 0
+2026-11-30T07:40:06.1717009Z   SHARDS: 64
+2026-11-30T07:40:06.1717182Z   LANES: 2
+2026-11-30T07:40:06.1717343Z   CHECK_MEM: 6G
+2026-11-30T07:40:06.1717521Z   PUBLISH_EVERY: 180
+2026-11-30T07:40:06.1717716Z   PUBLISH_WAIT: 240
+2026-11-30T07:40:06.1717890Z   BV_STARTED: 1
+2026-11-30T07:40:06.1718063Z   BV_CHANGED: 0
+2026-11-30T07:40:06.1718237Z ##[endgroup]
+2026-11-30T07:44:06.8647265Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:44:06.8713015Z mem: 1001 MB used, 14982 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T07:44:06.8749432Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:44:06.8749846Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:44:06.8779086Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:44:06.8779324Z env:
+2026-11-30T07:44:06.8779518Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:44:06.8779727Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:44:06.8779917Z   BC: /mnt/oma/batch
+2026-11-30T07:44:06.8780102Z   SHARD: 0
+2026-11-30T07:44:06.8780262Z   SHARDS: 64
+2026-11-30T07:44:06.8780429Z   LANES: 2
+2026-11-30T07:44:06.8780591Z   CHECK_MEM: 6G
+2026-11-30T07:44:06.8780765Z   PUBLISH_EVERY: 180
+2026-11-30T07:44:06.8780955Z   PUBLISH_WAIT: 240
+2026-11-30T07:44:06.8781133Z   BV_STARTED: 1
+2026-11-30T07:44:06.8781333Z   BV_CHANGED: 0
+2026-11-30T07:44:06.8781504Z ##[endgroup]
+2026-11-30T07:48:07.5677318Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:48:07.5742686Z mem: 1012 MB used, 14970 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T07:48:07.5779751Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:48:07.5780181Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:48:07.5808994Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:48:07.5809222Z env:
+2026-11-30T07:48:07.5809409Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:48:07.5809614Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:48:07.5809805Z   BC: /mnt/oma/batch
+2026-11-30T07:48:07.5809981Z   SHARD: 0
+2026-11-30T07:48:07.5810140Z   SHARDS: 64
+2026-11-30T07:48:07.5810311Z   LANES: 2
+2026-11-30T07:48:07.5810468Z   CHECK_MEM: 6G
+2026-11-30T07:48:07.5810646Z   PUBLISH_EVERY: 180
+2026-11-30T07:48:07.5811032Z   PUBLISH_WAIT: 240
+2026-11-30T07:48:07.5811207Z   BV_STARTED: 1
+2026-11-30T07:48:07.5811377Z   BV_CHANGED: 0
+2026-11-30T07:48:07.5811544Z ##[endgroup]
+2026-11-30T07:52:08.2672379Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:52:08.2737283Z mem: 1024 MB used, 14958 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T07:52:08.2774987Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:52:08.2775379Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:52:08.2804868Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:52:08.2805101Z env:
+2026-11-30T07:52:08.2805280Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:52:08.2805502Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:52:08.2805701Z   BC: /mnt/oma/batch
+2026-11-30T07:52:08.2805946Z   SHARD: 0
+2026-11-30T07:52:08.2806154Z   SHARDS: 64
+2026-11-30T07:52:08.2806319Z   LANES: 2
+2026-11-30T07:52:08.2806477Z   CHECK_MEM: 6G
+2026-11-30T07:52:08.2806716Z   PUBLISH_EVERY: 180
+2026-11-30T07:52:08.2806937Z   PUBLISH_WAIT: 240
+2026-11-30T07:52:08.2807109Z   BV_STARTED: 1
+2026-11-30T07:52:08.2807278Z   BV_CHANGED: 0
+2026-11-30T07:52:08.2807443Z ##[endgroup]
+2026-11-30T07:56:08.9832612Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T07:56:08.9900920Z mem: 1020 MB used, 14962 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T07:56:08.9940349Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T07:56:08.9940884Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T07:56:08.9970369Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:56:08.9970790Z env:
+2026-11-30T07:56:08.9971152Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:56:08.9971439Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:56:08.9971768Z   BC: /mnt/oma/batch
+2026-11-30T07:56:08.9972077Z   SHARD: 0
+2026-11-30T07:56:08.9972369Z   SHARDS: 64
+2026-11-30T07:56:08.9972670Z   LANES: 2
+2026-11-30T07:56:08.9972975Z   CHECK_MEM: 6G
+2026-11-30T07:56:08.9973258Z   PUBLISH_EVERY: 180
+2026-11-30T07:56:08.9973553Z   PUBLISH_WAIT: 240
+2026-11-30T07:56:08.9973896Z   BV_STARTED: 1
+2026-11-30T07:56:08.9974155Z   BV_CHANGED: 0
+2026-11-30T07:56:08.9974482Z ##[endgroup]
+2026-11-30T08:00:09.7147175Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T08:00:09.7213039Z mem: 1030 MB used, 14952 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:00:09.7259685Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:00:09.7260341Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:00:09.7301590Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:00:09.7301950Z env:
+2026-11-30T08:00:09.7302219Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:00:09.7302559Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:00:09.7302874Z   BC: /mnt/oma/batch
+2026-11-30T08:00:09.7303168Z   SHARD: 0
+2026-11-30T08:00:09.7303416Z   SHARDS: 64
+2026-11-30T08:00:09.7303678Z   LANES: 2
+2026-11-30T08:00:09.7303924Z   CHECK_MEM: 6G
+2026-11-30T08:00:09.7304228Z   PUBLISH_EVERY: 180
+2026-11-30T08:00:09.7304482Z   PUBLISH_WAIT: 240
+2026-11-30T08:00:09.7304659Z   BV_STARTED: 1
+2026-11-30T08:00:09.7304828Z   BV_CHANGED: 0
+2026-11-30T08:00:09.7304994Z ##[endgroup]
+2026-11-30T08:04:10.4391763Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T08:04:10.4460051Z mem: 1022 MB used, 14960 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:04:10.4498070Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:04:10.4498484Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:04:10.4527795Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:04:10.4528030Z env:
+2026-11-30T08:04:10.4528209Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:04:10.4528638Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:04:10.4529101Z   BC: /mnt/oma/batch
+2026-11-30T08:04:10.4529286Z   SHARD: 0
+2026-11-30T08:04:10.4529447Z   SHARDS: 64
+2026-11-30T08:04:10.4529621Z   LANES: 2
+2026-11-30T08:04:10.4529777Z   CHECK_MEM: 6G
+2026-11-30T08:04:10.4529950Z   PUBLISH_EVERY: 180
+2026-11-30T08:04:10.4530140Z   PUBLISH_WAIT: 240
+2026-11-30T08:04:10.4530316Z   BV_STARTED: 1
+2026-11-30T08:04:10.4530488Z   BV_CHANGED: 0
+2026-11-30T08:04:10.4530656Z ##[endgroup]
+2026-11-30T08:08:11.1756022Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T08:08:11.1822936Z mem: 1028 MB used, 14954 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:08:11.1859477Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:08:11.1859923Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:08:11.1888920Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:08:11.1889224Z env:
+2026-11-30T08:08:11.1889399Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:08:11.1889606Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:08:11.1889795Z   BC: /mnt/oma/batch
+2026-11-30T08:08:11.1889979Z   SHARD: 0
+2026-11-30T08:08:11.1890140Z   SHARDS: 64
+2026-11-30T08:08:11.1890308Z   LANES: 2
+2026-11-30T08:08:11.1890469Z   CHECK_MEM: 6G
+2026-11-30T08:08:11.1890645Z   PUBLISH_EVERY: 180
+2026-11-30T08:08:11.1890831Z   PUBLISH_WAIT: 240
+2026-11-30T08:08:11.1891005Z   BV_STARTED: 1
+2026-11-30T08:08:11.1891179Z   BV_CHANGED: 0
+2026-11-30T08:08:11.1891350Z ##[endgroup]
+2026-11-30T08:12:11.9092822Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T08:12:11.9160533Z mem: 1024 MB used, 14958 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:12:11.9198621Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:12:11.9199312Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:12:11.9228568Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:12:11.9228978Z env:
+2026-11-30T08:12:11.9229195Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:12:11.9229397Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:12:11.9229597Z   BC: /mnt/oma/batch
+2026-11-30T08:12:11.9229778Z   SHARD: 0
+2026-11-30T08:12:11.9229943Z   SHARDS: 64
+2026-11-30T08:12:11.9230111Z   LANES: 2
+2026-11-30T08:12:11.9230275Z   CHECK_MEM: 6G
+2026-11-30T08:12:11.9230454Z   PUBLISH_EVERY: 180
+2026-11-30T08:12:11.9230645Z   PUBLISH_WAIT: 240
+2026-11-30T08:12:11.9230884Z   BV_STARTED: 1
+2026-11-30T08:12:11.9231178Z   BV_CHANGED: 0
+2026-11-30T08:12:11.9231350Z ##[endgroup]
+2026-11-30T08:14:57.4579179Z 08:14:57 published 1 verdicts
+2026-11-30T08:14:57.4599824Z 08:14:13 memory cap 6G per check: on
+2026-11-30T08:14:57.4600402Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:14:57.4600791Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:14:57.4664844Z mem: 1199 MB used, 14783 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:14:57.4713816Z ##[group]Run actions/upload-artifact@v4
+2026-11-30T08:14:57.4714065Z with:
+2026-11-30T08:14:57.4714240Z   name: bv-0
+2026-11-30T08:14:57.4714425Z   path: /mnt/oma/batch/pub/
+2026-11-30T08:14:57.4714635Z   overwrite: true
+2026-11-30T08:14:57.4714822Z   retention-days: 7
+2026-11-30T08:14:57.4715005Z   if-no-files-found: warn
+2026-11-30T08:14:57.4715213Z   compression-level: 6
+2026-11-30T08:14:57.4715413Z   include-hidden-files: false
+2026-11-30T08:14:57.4715614Z env:
+2026-11-30T08:14:57.4715782Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:14:57.4715980Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:14:57.4716159Z   BC: /mnt/oma/batch
+2026-11-30T08:14:57.4716335Z   SHARD: 0
+2026-11-30T08:14:57.4716493Z   SHARDS: 64
+2026-11-30T08:14:57.4716654Z   LANES: 2
+2026-11-30T08:14:57.4716814Z   CHECK_MEM: 6G
+2026-11-30T08:14:57.4716986Z   PUBLISH_EVERY: 180
+2026-11-30T08:14:57.4717175Z   PUBLISH_WAIT: 240
+2026-11-30T08:14:57.4717349Z   BV_STARTED: 1
+2026-11-30T08:14:57.4717698Z   BV_CHANGED: 1
+2026-11-30T08:14:57.4717898Z ##[endgroup]
+2026-11-30T08:14:57.6637242Z (node:13724) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T08:14:57.6638046Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T08:14:57.6684107Z With the provided path, there will be 3 files uploaded
+2026-11-30T08:14:57.7707664Z Artifact name is valid!
+2026-11-30T08:14:57.7708477Z Root directory input is valid!
+2026-11-30T08:14:57.9461770Z Beginning upload of artifact content to blob storage
+2026-11-30T08:14:57.9620548Z (node:13724) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T08:14:57.9874154Z Uploaded bytes 730
+2026-11-30T08:14:57.9985695Z Finished uploading artifact content to blob storage!
+2026-11-30T08:14:57.9986328Z SHA256 digest of uploaded artifact zip is 089fac3613f59116d3d7b94115f33da8ea56462611f2eae4f80c3b1327d085d5
+2026-11-30T08:14:57.9986758Z Finalizing artifact upload
+2026-11-30T08:14:58.3262830Z Artifact bv-0.zip successfully finalized. Artifact ID 15357498249
+2026-11-30T08:14:58.3263561Z Artifact bv-0 has been successfully uploaded! Final size is 730 bytes. Artifact ID is 15357498249
+2026-11-30T08:14:58.3269260Z Artifact download URL: https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/artifacts/15357498249
+2026-11-30T08:14:58.3394787Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:14:58.3395180Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:14:58.3424753Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:14:58.3424980Z env:
+2026-11-30T08:14:58.3425167Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:14:58.3425371Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:14:58.3425564Z   BC: /mnt/oma/batch
+2026-11-30T08:14:58.3425749Z   SHARD: 0
+2026-11-30T08:14:58.3425934Z   SHARDS: 64
+2026-11-30T08:14:58.3426104Z   LANES: 2
+2026-11-30T08:14:58.3426277Z   CHECK_MEM: 6G
+2026-11-30T08:14:58.3426455Z   PUBLISH_EVERY: 180
+2026-11-30T08:14:58.3426651Z   PUBLISH_WAIT: 240
+2026-11-30T08:14:58.3426834Z   BV_STARTED: 1
+2026-11-30T08:14:58.3427016Z   BV_CHANGED: 1
+2026-11-30T08:14:58.3427192Z ##[endgroup]
+2026-11-30T08:18:59.0370203Z 08:14:13 memory cap 6G per check: on
+2026-11-30T08:18:59.0370977Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:18:59.0371574Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:18:59.0436319Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:18:59.0473938Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:18:59.0474335Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:18:59.0503386Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:18:59.0503609Z env:
+2026-11-30T08:18:59.0503815Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:18:59.0504018Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:18:59.0504206Z   BC: /mnt/oma/batch
+2026-11-30T08:18:59.0504384Z   SHARD: 0
+2026-11-30T08:18:59.0504552Z   SHARDS: 64
+2026-11-30T08:18:59.0504716Z   LANES: 2
+2026-11-30T08:18:59.0504880Z   CHECK_MEM: 6G
+2026-11-30T08:18:59.0505055Z   PUBLISH_EVERY: 180
+2026-11-30T08:18:59.0505240Z   PUBLISH_WAIT: 240
+2026-11-30T08:18:59.0505418Z   BV_STARTED: 1
+2026-11-30T08:18:59.0505594Z   BV_CHANGED: 0
+2026-11-30T08:18:59.0505762Z ##[endgroup]
+2026-11-30T08:21:04.4284229Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.4284744Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.4284979Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.4351506Z mem: 1049 MB used, 14933 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.4387951Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.4388355Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.4417546Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.4417779Z env:
+2026-11-30T08:21:04.4417960Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.4418177Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.4418369Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.4418561Z   SHARD: 0
+2026-11-30T08:21:04.4418894Z   SHARDS: 64
+2026-11-30T08:21:04.4419082Z   LANES: 2
+2026-11-30T08:21:04.4419243Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.4419434Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.4419626Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.4419819Z   BV_STARTED: 1
+2026-11-30T08:21:04.4419988Z   BV_CHANGED: 0
+2026-11-30T08:21:04.4420169Z ##[endgroup]
+2026-11-30T08:21:04.4696697Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.4697436Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.4697750Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.4761009Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.4795581Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.4796002Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.4824874Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.4825110Z env:
+2026-11-30T08:21:04.4825291Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.4825502Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.4825694Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.4825889Z   SHARD: 0
+2026-11-30T08:21:04.4826052Z   SHARDS: 64
+2026-11-30T08:21:04.4826229Z   LANES: 2
+2026-11-30T08:21:04.4826391Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.4826583Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.4826769Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.4826947Z   BV_STARTED: 1
+2026-11-30T08:21:04.4827120Z   BV_CHANGED: 0
+2026-11-30T08:21:04.4827303Z ##[endgroup]
+2026-11-30T08:21:04.5091300Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.5092061Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.5092385Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.5155300Z mem: 1049 MB used, 14933 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.5199415Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.5200019Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.5233740Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.5233967Z env:
+2026-11-30T08:21:04.5234145Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.5234354Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.5234544Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.5234736Z   SHARD: 0
+2026-11-30T08:21:04.5234906Z   SHARDS: 64
+2026-11-30T08:21:04.5235079Z   LANES: 2
+2026-11-30T08:21:04.5235241Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.5235428Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.5235618Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.5235812Z   BV_STARTED: 1
+2026-11-30T08:21:04.5235991Z   BV_CHANGED: 0
+2026-11-30T08:21:04.5236173Z ##[endgroup]
+2026-11-30T08:21:04.5507881Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.5508642Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.5509106Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.5572370Z mem: 1049 MB used, 14933 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.5616803Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.5617475Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.5652742Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.5652990Z env:
+2026-11-30T08:21:04.5653174Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.5653384Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.5653568Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.5653751Z   SHARD: 0
+2026-11-30T08:21:04.5653917Z   SHARDS: 64
+2026-11-30T08:21:04.5654083Z   LANES: 2
+2026-11-30T08:21:04.5654240Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.5654421Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.5654800Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.5654989Z   BV_STARTED: 1
+2026-11-30T08:21:04.5655168Z   BV_CHANGED: 0
+2026-11-30T08:21:04.5655347Z ##[endgroup]
+2026-11-30T08:21:04.5929040Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.5929610Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.5929831Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.5995741Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.6039404Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.6039850Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.6068530Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.6068897Z env:
+2026-11-30T08:21:04.6069094Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.6069312Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.6069515Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.6069701Z   SHARD: 0
+2026-11-30T08:21:04.6069900Z   SHARDS: 64
+2026-11-30T08:21:04.6070073Z   LANES: 2
+2026-11-30T08:21:04.6070249Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.6070433Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.6070634Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.6070818Z   BV_STARTED: 1
+2026-11-30T08:21:04.6071001Z   BV_CHANGED: 0
+2026-11-30T08:21:04.6071178Z ##[endgroup]
+2026-11-30T08:21:04.6344275Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.6344781Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.6345005Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.6409702Z mem: 1049 MB used, 14933 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.6486831Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.6487239Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.6516058Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.6516291Z env:
+2026-11-30T08:21:04.6516474Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.6516708Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.6516895Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.6517085Z   SHARD: 0
+2026-11-30T08:21:04.6517252Z   SHARDS: 64
+2026-11-30T08:21:04.6517422Z   LANES: 2
+2026-11-30T08:21:04.6517579Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.6517762Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.6517944Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.6518129Z   BV_STARTED: 1
+2026-11-30T08:21:04.6518296Z   BV_CHANGED: 0
+2026-11-30T08:21:04.6518467Z ##[endgroup]
+2026-11-30T08:21:04.6785933Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.6786664Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.6786990Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.6850779Z mem: 1049 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.6885216Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.6885603Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.6914530Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.6914755Z env:
+2026-11-30T08:21:04.6914943Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.6915157Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.6915357Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.6915543Z   SHARD: 0
+2026-11-30T08:21:04.6915717Z   SHARDS: 64
+2026-11-30T08:21:04.6915889Z   LANES: 2
+2026-11-30T08:21:04.6916055Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.6916233Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.6916430Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.6916612Z   BV_STARTED: 1
+2026-11-30T08:21:04.6916792Z   BV_CHANGED: 0
+2026-11-30T08:21:04.6916964Z ##[endgroup]
+2026-11-30T08:21:04.7186169Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.7186906Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.7187218Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.7251267Z mem: 1049 MB used, 14933 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.7297655Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.7298288Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.7339814Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.7340161Z env:
+2026-11-30T08:21:04.7340431Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.7340751Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.7341060Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.7341345Z   SHARD: 0
+2026-11-30T08:21:04.7341608Z   SHARDS: 64
+2026-11-30T08:21:04.7341863Z   LANES: 2
+2026-11-30T08:21:04.7342116Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.7342396Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.7342695Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.7342972Z   BV_STARTED: 1
+2026-11-30T08:21:04.7343239Z   BV_CHANGED: 0
+2026-11-30T08:21:04.7343505Z ##[endgroup]
+2026-11-30T08:21:04.7617679Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.7618432Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.7618910Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.7682032Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.7716258Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.7716656Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.7745575Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.7745800Z env:
+2026-11-30T08:21:04.7745983Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.7746195Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.7746392Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.7746575Z   SHARD: 0
+2026-11-30T08:21:04.7746746Z   SHARDS: 64
+2026-11-30T08:21:04.7746909Z   LANES: 2
+2026-11-30T08:21:04.7747079Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.7747263Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.7747459Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.7747640Z   BV_STARTED: 1
+2026-11-30T08:21:04.7747821Z   BV_CHANGED: 0
+2026-11-30T08:21:04.7747994Z ##[endgroup]
+2026-11-30T08:21:04.8015241Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.8015975Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.8016293Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.8079243Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.8124389Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.8125043Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.8166017Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.8166347Z env:
+2026-11-30T08:21:04.8166617Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.8166940Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.8167239Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.8167517Z   SHARD: 0
+2026-11-30T08:21:04.8167775Z   SHARDS: 64
+2026-11-30T08:21:04.8168039Z   LANES: 2
+2026-11-30T08:21:04.8168302Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.8168576Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.8169046Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.8169242Z   BV_STARTED: 1
+2026-11-30T08:21:04.8169426Z   BV_CHANGED: 0
+2026-11-30T08:21:04.8169603Z ##[endgroup]
+2026-11-30T08:21:04.8444742Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.8445504Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.8445828Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.8510368Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.8546126Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.8546518Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.8575618Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.8575845Z env:
+2026-11-30T08:21:04.8576031Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.8576271Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.8576462Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.8576653Z   SHARD: 0
+2026-11-30T08:21:04.8577010Z   SHARDS: 64
+2026-11-30T08:21:04.8577190Z   LANES: 2
+2026-11-30T08:21:04.8577359Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.8577553Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.8577742Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.8577935Z   BV_STARTED: 1
+2026-11-30T08:21:04.8578107Z   BV_CHANGED: 0
+2026-11-30T08:21:04.8578291Z ##[endgroup]
+2026-11-30T08:21:04.8848361Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.8861420Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.8861815Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.8916275Z mem: 1047 MB used, 14935 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.8950631Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.8951027Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.8980012Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.8980246Z env:
+2026-11-30T08:21:04.8980433Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.8980669Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.8980860Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.8981051Z   SHARD: 0
+2026-11-30T08:21:04.8981213Z   SHARDS: 64
+2026-11-30T08:21:04.8981387Z   LANES: 2
+2026-11-30T08:21:04.8981545Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.8981729Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.8981908Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.8982089Z   BV_STARTED: 1
+2026-11-30T08:21:04.8982265Z   BV_CHANGED: 0
+2026-11-30T08:21:04.8982453Z ##[endgroup]
+2026-11-30T08:21:04.9254183Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.9254816Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.9255041Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.9326140Z mem: 1048 MB used, 14934 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.9361333Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.9361729Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.9391688Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.9391925Z env:
+2026-11-30T08:21:04.9392114Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.9392325Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.9392524Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.9392713Z   SHARD: 0
+2026-11-30T08:21:04.9392885Z   SHARDS: 64
+2026-11-30T08:21:04.9393054Z   LANES: 2
+2026-11-30T08:21:04.9393222Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.9393400Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.9393590Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.9393766Z   BV_STARTED: 1
+2026-11-30T08:21:04.9393949Z   BV_CHANGED: 0
+2026-11-30T08:21:04.9394123Z ##[endgroup]
+2026-11-30T08:21:04.9673296Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:04.9674083Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:04.9674416Z 08:21:01 worker: stopped
+2026-11-30T08:21:04.9755277Z mem: 1047 MB used, 14935 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:04.9789074Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:04.9789488Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:04.9818547Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:04.9818934Z env:
+2026-11-30T08:21:04.9819189Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:04.9819392Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:04.9819589Z   BC: /mnt/oma/batch
+2026-11-30T08:21:04.9819792Z   SHARD: 0
+2026-11-30T08:21:04.9819959Z   SHARDS: 64
+2026-11-30T08:21:04.9820135Z   LANES: 2
+2026-11-30T08:21:04.9820315Z   CHECK_MEM: 6G
+2026-11-30T08:21:04.9820504Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:04.9820688Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:04.9820880Z   BV_STARTED: 1
+2026-11-30T08:21:04.9821057Z   BV_CHANGED: 0
+2026-11-30T08:21:04.9821239Z ##[endgroup]
+2026-11-30T08:21:05.0097582Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.0098341Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.0099183Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.0179040Z mem: 1050 MB used, 14932 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.0226757Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.0227377Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.0263125Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.0263357Z env:
+2026-11-30T08:21:05.0263558Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.0263771Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.0263975Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.0264157Z   SHARD: 0
+2026-11-30T08:21:05.0264335Z   SHARDS: 64
+2026-11-30T08:21:05.0264502Z   LANES: 2
+2026-11-30T08:21:05.0264667Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.0264844Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.0265037Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.0265217Z   BV_STARTED: 1
+2026-11-30T08:21:05.0265404Z   BV_CHANGED: 0
+2026-11-30T08:21:05.0265579Z ##[endgroup]
+2026-11-30T08:21:05.0544223Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.0545056Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.0545445Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.0624943Z mem: 1050 MB used, 14932 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.0659254Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.0659675Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.0688305Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.0688533Z env:
+2026-11-30T08:21:05.0688881Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.0689099Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.0689302Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.0689488Z   SHARD: 0
+2026-11-30T08:21:05.0689664Z   SHARDS: 64
+2026-11-30T08:21:05.0689832Z   LANES: 2
+2026-11-30T08:21:05.0690007Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.0690191Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.0690404Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.0690586Z   BV_STARTED: 1
+2026-11-30T08:21:05.0690767Z   BV_CHANGED: 0
+2026-11-30T08:21:05.0690943Z ##[endgroup]
+2026-11-30T08:21:05.0960308Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.0960880Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.0961103Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.1024874Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.1067889Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.1068359Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.1097433Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.1097657Z env:
+2026-11-30T08:21:05.1097840Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.1098042Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.1098248Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.1098431Z   SHARD: 0
+2026-11-30T08:21:05.1098624Z   SHARDS: 64
+2026-11-30T08:21:05.1098957Z   LANES: 2
+2026-11-30T08:21:05.1099125Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.1099305Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.1099497Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.1099673Z   BV_STARTED: 1
+2026-11-30T08:21:05.1099850Z   BV_CHANGED: 0
+2026-11-30T08:21:05.1100018Z ##[endgroup]
+2026-11-30T08:21:05.1369090Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.1369609Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.1369834Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.1433305Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.1466643Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.1467031Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.1496262Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.1496492Z env:
+2026-11-30T08:21:05.1496672Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.1497191Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.1497379Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.1497569Z   SHARD: 0
+2026-11-30T08:21:05.1497736Z   SHARDS: 64
+2026-11-30T08:21:05.1497909Z   LANES: 2
+2026-11-30T08:21:05.1498070Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.1498253Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.1498436Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.1498616Z   BV_STARTED: 1
+2026-11-30T08:21:05.1498977Z   BV_CHANGED: 0
+2026-11-30T08:21:05.1499153Z ##[endgroup]
+2026-11-30T08:21:05.1758280Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.1758968Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.1759196Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.1822021Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.1855029Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.1855417Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.1883798Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.1884029Z env:
+2026-11-30T08:21:05.1884219Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.1884431Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.1884628Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.1884811Z   SHARD: 0
+2026-11-30T08:21:05.1884986Z   SHARDS: 64
+2026-11-30T08:21:05.1885156Z   LANES: 2
+2026-11-30T08:21:05.1885336Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.1885530Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.1885731Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.1885915Z   BV_STARTED: 1
+2026-11-30T08:21:05.1886091Z   BV_CHANGED: 0
+2026-11-30T08:21:05.1886265Z ##[endgroup]
+2026-11-30T08:21:05.2156574Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.2157334Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.2157658Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.2220264Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.2252812Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.2253206Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.2282615Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.2282892Z env:
+2026-11-30T08:21:05.2283148Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.2283404Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.2283659Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.2283906Z   SHARD: 0
+2026-11-30T08:21:05.2284158Z   SHARDS: 64
+2026-11-30T08:21:05.2284388Z   LANES: 2
+2026-11-30T08:21:05.2284632Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.2284895Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.2285191Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.2285442Z   BV_STARTED: 1
+2026-11-30T08:21:05.2285691Z   BV_CHANGED: 0
+2026-11-30T08:21:05.2285870Z ##[endgroup]
+2026-11-30T08:21:05.2553359Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.2553861Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.2554111Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.2621750Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.2657806Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.2658194Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.2687842Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.2688068Z env:
+2026-11-30T08:21:05.2688255Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.2688464Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.2688654Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.2689059Z   SHARD: 0
+2026-11-30T08:21:05.2689234Z   SHARDS: 64
+2026-11-30T08:21:05.2689400Z   LANES: 2
+2026-11-30T08:21:05.2689563Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.2689739Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.2689933Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.2690110Z   BV_STARTED: 1
+2026-11-30T08:21:05.2690287Z   BV_CHANGED: 0
+2026-11-30T08:21:05.2690463Z ##[endgroup]
+2026-11-30T08:21:05.2961706Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.2962213Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.2962435Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.3024850Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.3057499Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.3057893Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.3086928Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.3087157Z env:
+2026-11-30T08:21:05.3087347Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.3087560Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.3087755Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.3087937Z   SHARD: 0
+2026-11-30T08:21:05.3088107Z   SHARDS: 64
+2026-11-30T08:21:05.3088269Z   LANES: 2
+2026-11-30T08:21:05.3088437Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.3088611Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.3088984Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.3089182Z   BV_STARTED: 1
+2026-11-30T08:21:05.3089360Z   BV_CHANGED: 0
+2026-11-30T08:21:05.3089533Z ##[endgroup]
+2026-11-30T08:21:05.3350314Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.3350821Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.3351037Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.3413500Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.3458216Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.3458610Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.3487151Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.3487386Z env:
+2026-11-30T08:21:05.3487567Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.3487780Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.3487969Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.3488156Z   SHARD: 0
+2026-11-30T08:21:05.3488319Z   SHARDS: 64
+2026-11-30T08:21:05.3488511Z   LANES: 2
+2026-11-30T08:21:05.3488672Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.3489070Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.3489320Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.3489508Z   BV_STARTED: 1
+2026-11-30T08:21:05.3489678Z   BV_CHANGED: 0
+2026-11-30T08:21:05.3489857Z ##[endgroup]
+2026-11-30T08:21:05.3752891Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.3753716Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.3754086Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.3835917Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.3880951Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.3881580Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.3922516Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.3922869Z env:
+2026-11-30T08:21:05.3923151Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.3923494Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.3923786Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.3924107Z   SHARD: 0
+2026-11-30T08:21:05.3924381Z   SHARDS: 64
+2026-11-30T08:21:05.3924648Z   LANES: 2
+2026-11-30T08:21:05.3924899Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.3925187Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.3925475Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.3925764Z   BV_STARTED: 1
+2026-11-30T08:21:05.3926022Z   BV_CHANGED: 0
+2026-11-30T08:21:05.3926289Z ##[endgroup]
+2026-11-30T08:21:05.4232235Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.4233223Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.4233658Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.4315123Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.4347336Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.4347724Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.4377056Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.4377291Z env:
+2026-11-30T08:21:05.4377484Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.4377694Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.4377887Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.4378070Z   SHARD: 0
+2026-11-30T08:21:05.4378242Z   SHARDS: 64
+2026-11-30T08:21:05.4378408Z   LANES: 2
+2026-11-30T08:21:05.4378576Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.4378907Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.4379158Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.4379337Z   BV_STARTED: 1
+2026-11-30T08:21:05.4379514Z   BV_CHANGED: 0
+2026-11-30T08:21:05.4379682Z ##[endgroup]
+2026-11-30T08:21:05.4658494Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.4659495Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.4659899Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.4736468Z mem: 1053 MB used, 14929 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.4770437Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.4770827Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.4799891Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.4800117Z env:
+2026-11-30T08:21:05.4800307Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.4800514Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.4800709Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.4800892Z   SHARD: 0
+2026-11-30T08:21:05.4801064Z   SHARDS: 64
+2026-11-30T08:21:05.4801230Z   LANES: 2
+2026-11-30T08:21:05.4801404Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.4801586Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.4801774Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.4801952Z   BV_STARTED: 1
+2026-11-30T08:21:05.4802133Z   BV_CHANGED: 0
+2026-11-30T08:21:05.4802307Z ##[endgroup]
+2026-11-30T08:21:05.5093779Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.5094487Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.5094790Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.5159881Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.5193063Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.5193488Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.5222520Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.5222753Z env:
+2026-11-30T08:21:05.5222944Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.5223152Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.5223348Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.5223527Z   SHARD: 0
+2026-11-30T08:21:05.5223702Z   SHARDS: 64
+2026-11-30T08:21:05.5223867Z   LANES: 2
+2026-11-30T08:21:05.5224042Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.5224223Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.5224428Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.5224604Z   BV_STARTED: 1
+2026-11-30T08:21:05.5224774Z   BV_CHANGED: 0
+2026-11-30T08:21:05.5224946Z ##[endgroup]
+2026-11-30T08:21:05.5507481Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.5508255Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.5508576Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.5572878Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.5607423Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.5607814Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.5636600Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.5636829Z env:
+2026-11-30T08:21:05.5637013Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.5637223Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.5637419Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.5637605Z   SHARD: 0
+2026-11-30T08:21:05.5637777Z   SHARDS: 64
+2026-11-30T08:21:05.5637946Z   LANES: 2
+2026-11-30T08:21:05.5638115Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.5638299Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.5638495Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.5639033Z   BV_STARTED: 1
+2026-11-30T08:21:05.5639217Z   BV_CHANGED: 0
+2026-11-30T08:21:05.5639395Z ##[endgroup]
+2026-11-30T08:21:05.5907986Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.5908928Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.5924150Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.5977417Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.6010332Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.6010721Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.6039769Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.6040003Z env:
+2026-11-30T08:21:05.6040196Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.6040404Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.6040592Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.6040782Z   SHARD: 0
+2026-11-30T08:21:05.6040946Z   SHARDS: 64
+2026-11-30T08:21:05.6041130Z   LANES: 2
+2026-11-30T08:21:05.6041290Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.6041504Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.6041696Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.6041886Z   BV_STARTED: 1
+2026-11-30T08:21:05.6042055Z   BV_CHANGED: 0
+2026-11-30T08:21:05.6042233Z ##[endgroup]
+2026-11-30T08:21:05.6315678Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.6316299Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.6316516Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.6383050Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.6415519Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.6415907Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.6445177Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.6445406Z env:
+2026-11-30T08:21:05.6445594Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.6445819Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.6446010Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.6446194Z   SHARD: 0
+2026-11-30T08:21:05.6446364Z   SHARDS: 64
+2026-11-30T08:21:05.6446530Z   LANES: 2
+2026-11-30T08:21:05.6446702Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.6446879Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.6447075Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.6447256Z   BV_STARTED: 1
+2026-11-30T08:21:05.6447434Z   BV_CHANGED: 0
+2026-11-30T08:21:05.6447610Z ##[endgroup]
+2026-11-30T08:21:05.6725614Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.6726357Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.6726680Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.6791303Z mem: 1051 MB used, 14931 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.6824075Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.6824472Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.6853884Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.6854135Z env:
+2026-11-30T08:21:05.6854315Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.6854530Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.6854724Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.6854903Z   SHARD: 0
+2026-11-30T08:21:05.6855072Z   SHARDS: 64
+2026-11-30T08:21:05.6855239Z   LANES: 2
+2026-11-30T08:21:05.6855409Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.6855596Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.6855798Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.6855980Z   BV_STARTED: 1
+2026-11-30T08:21:05.6856158Z   BV_CHANGED: 0
+2026-11-30T08:21:05.6856335Z ##[endgroup]
+2026-11-30T08:21:05.7128576Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.7129521Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.7129855Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.7195606Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.7229878Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.7230406Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.7271019Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.7271289Z env:
+2026-11-30T08:21:05.7271482Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.7271691Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.7271886Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.7272070Z   SHARD: 0
+2026-11-30T08:21:05.7272243Z   SHARDS: 64
+2026-11-30T08:21:05.7272407Z   LANES: 2
+2026-11-30T08:21:05.7272585Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.7272772Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.7272963Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.7273147Z   BV_STARTED: 1
+2026-11-30T08:21:05.7273328Z   BV_CHANGED: 0
+2026-11-30T08:21:05.7273514Z ##[endgroup]
+2026-11-30T08:21:05.7550263Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.7550772Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.7551006Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.7614490Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.7646869Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.7647259Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.7676506Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.7676737Z env:
+2026-11-30T08:21:05.7676930Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.7677139Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.7677339Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.7677524Z   SHARD: 0
+2026-11-30T08:21:05.7677692Z   SHARDS: 64
+2026-11-30T08:21:05.7677854Z   LANES: 2
+2026-11-30T08:21:05.7678022Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.7678205Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.7678400Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.7678578Z   BV_STARTED: 1
+2026-11-30T08:21:05.7678905Z   BV_CHANGED: 0
+2026-11-30T08:21:05.7679126Z ##[endgroup]
+2026-11-30T08:21:05.7949719Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.7950269Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.7950489Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.8019140Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.8051437Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.8065114Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.8096804Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.8097050Z env:
+2026-11-30T08:21:05.8097240Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.8097451Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.8097650Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.8097839Z   SHARD: 0
+2026-11-30T08:21:05.8098011Z   SHARDS: 64
+2026-11-30T08:21:05.8098184Z   LANES: 2
+2026-11-30T08:21:05.8098347Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.8098526Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.8098922Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.8099139Z   BV_STARTED: 1
+2026-11-30T08:21:05.8099324Z   BV_CHANGED: 0
+2026-11-30T08:21:05.8099508Z ##[endgroup]
+2026-11-30T08:21:05.8385168Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.8385873Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.8386192Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.8455627Z mem: 1052 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.8509212Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.8509612Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.8538298Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.8538530Z env:
+2026-11-30T08:21:05.8538818Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.8539032Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.8539219Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.8539405Z   SHARD: 0
+2026-11-30T08:21:05.8539576Z   SHARDS: 64
+2026-11-30T08:21:05.8539942Z   LANES: 2
+2026-11-30T08:21:05.8540105Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.8540291Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.8540478Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.8540663Z   BV_STARTED: 1
+2026-11-30T08:21:05.8540837Z   BV_CHANGED: 0
+2026-11-30T08:21:05.8541018Z ##[endgroup]
+2026-11-30T08:21:05.8817777Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.8818534Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.8819017Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.8884412Z mem: 1053 MB used, 14930 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.8917616Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.8917999Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.8947270Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.8947504Z env:
+2026-11-30T08:21:05.8947694Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.8947899Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.8948110Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.8948292Z   SHARD: 0
+2026-11-30T08:21:05.8948466Z   SHARDS: 64
+2026-11-30T08:21:05.8948636Z   LANES: 2
+2026-11-30T08:21:05.8948983Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.8949164Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.8949367Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.8949546Z   BV_STARTED: 1
+2026-11-30T08:21:05.8949724Z   BV_CHANGED: 0
+2026-11-30T08:21:05.8949896Z ##[endgroup]
+2026-11-30T08:21:05.9223441Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.9224162Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.9224400Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.9289146Z mem: 1053 MB used, 14929 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.9321677Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.9322058Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.9350929Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.9351163Z env:
+2026-11-30T08:21:05.9351351Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.9351564Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.9351766Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.9351948Z   SHARD: 0
+2026-11-30T08:21:05.9352122Z   SHARDS: 64
+2026-11-30T08:21:05.9352285Z   LANES: 2
+2026-11-30T08:21:05.9352454Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.9352628Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.9352821Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.9352997Z   BV_STARTED: 1
+2026-11-30T08:21:05.9353171Z   BV_CHANGED: 0
+2026-11-30T08:21:05.9353343Z ##[endgroup]
+2026-11-30T08:21:05.9616220Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:05.9616984Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:05.9617306Z 08:21:01 worker: stopped
+2026-11-30T08:21:05.9683939Z mem: 1053 MB used, 14929 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:05.9716133Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:05.9716528Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:05.9745243Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:05.9745475Z env:
+2026-11-30T08:21:05.9745669Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:05.9745873Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:05.9746067Z   BC: /mnt/oma/batch
+2026-11-30T08:21:05.9746246Z   SHARD: 0
+2026-11-30T08:21:05.9746423Z   SHARDS: 64
+2026-11-30T08:21:05.9746589Z   LANES: 2
+2026-11-30T08:21:05.9746773Z   CHECK_MEM: 6G
+2026-11-30T08:21:05.9746958Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:05.9747138Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:05.9747325Z   BV_STARTED: 1
+2026-11-30T08:21:05.9747495Z   BV_CHANGED: 0
+2026-11-30T08:21:05.9747681Z ##[endgroup]
+2026-11-30T08:21:06.0015625Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.0016385Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.0017148Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.0081527Z mem: 1053 MB used, 14929 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.0113439Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.0113823Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.0142759Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.0142996Z env:
+2026-11-30T08:21:06.0143186Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.0143395Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.0143595Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.0143777Z   SHARD: 0
+2026-11-30T08:21:06.0143949Z   SHARDS: 64
+2026-11-30T08:21:06.0144115Z   LANES: 2
+2026-11-30T08:21:06.0144279Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.0144455Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.0144649Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.0144825Z   BV_STARTED: 1
+2026-11-30T08:21:06.0145008Z   BV_CHANGED: 0
+2026-11-30T08:21:06.0145187Z ##[endgroup]
+2026-11-30T08:21:06.0433330Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.0433850Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.0434067Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.0500543Z mem: 1053 MB used, 14929 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.0548474Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.0549061Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.0578053Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.0578290Z env:
+2026-11-30T08:21:06.0578472Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.0578680Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.0579034Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.0579219Z   SHARD: 0
+2026-11-30T08:21:06.0579388Z   SHARDS: 64
+2026-11-30T08:21:06.0579556Z   LANES: 2
+2026-11-30T08:21:06.0579713Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.0579895Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.0580082Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.0580289Z   BV_STARTED: 1
+2026-11-30T08:21:06.0580455Z   BV_CHANGED: 0
+2026-11-30T08:21:06.0580639Z ##[endgroup]
+2026-11-30T08:21:06.0864749Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.0865263Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.0865482Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.0929671Z mem: 1054 MB used, 14928 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.0966963Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.0967364Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.0997736Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.0997974Z env:
+2026-11-30T08:21:06.0998154Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.0998369Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.0998556Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.0999129Z   SHARD: 0
+2026-11-30T08:21:06.0999327Z   SHARDS: 64
+2026-11-30T08:21:06.0999562Z   LANES: 2
+2026-11-30T08:21:06.0999757Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.0999940Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.1000128Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.1000315Z   BV_STARTED: 1
+2026-11-30T08:21:06.1000481Z   BV_CHANGED: 0
+2026-11-30T08:21:06.1000659Z ##[endgroup]
+2026-11-30T08:21:06.1301658Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.1302265Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.1303704Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.1367202Z mem: 1054 MB used, 14928 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.1399188Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.1399584Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.1428139Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.1428365Z env:
+2026-11-30T08:21:06.1428550Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.1428980Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.1429366Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.1429549Z   SHARD: 0
+2026-11-30T08:21:06.1429719Z   SHARDS: 64
+2026-11-30T08:21:06.1429883Z   LANES: 2
+2026-11-30T08:21:06.1430051Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.1430224Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.1430411Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.1430586Z   BV_STARTED: 1
+2026-11-30T08:21:06.1430761Z   BV_CHANGED: 0
+2026-11-30T08:21:06.1430951Z ##[endgroup]
+2026-11-30T08:21:06.1712421Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.1712935Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.1713158Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.1784422Z mem: 1055 MB used, 14927 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.1818597Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.1819206Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.1848077Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.1848312Z env:
+2026-11-30T08:21:06.1848495Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.1848902Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.1849099Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.1849296Z   SHARD: 0
+2026-11-30T08:21:06.1849467Z   SHARDS: 64
+2026-11-30T08:21:06.1849642Z   LANES: 2
+2026-11-30T08:21:06.1849806Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.1849997Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.1850180Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.1850370Z   BV_STARTED: 1
+2026-11-30T08:21:06.1850538Z   BV_CHANGED: 0
+2026-11-30T08:21:06.1850718Z ##[endgroup]
+2026-11-30T08:21:06.2121437Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.2122328Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.2122724Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.2199756Z mem: 1055 MB used, 14927 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.2232503Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.2232903Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.2261938Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.2262162Z env:
+2026-11-30T08:21:06.2262360Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.2262568Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.2262766Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.2262949Z   SHARD: 0
+2026-11-30T08:21:06.2263128Z   SHARDS: 64
+2026-11-30T08:21:06.2263300Z   LANES: 2
+2026-11-30T08:21:06.2263484Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.2263676Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.2263868Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.2264048Z   BV_STARTED: 1
+2026-11-30T08:21:06.2264223Z   BV_CHANGED: 0
+2026-11-30T08:21:06.2264399Z ##[endgroup]
+2026-11-30T08:21:06.2533185Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.2533894Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.2534215Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.2607323Z mem: 1056 MB used, 14926 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.2653256Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.2653869Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.2694877Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.2695249Z env:
+2026-11-30T08:21:06.2695539Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.2695856Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.2696151Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.2696443Z   SHARD: 0
+2026-11-30T08:21:06.2696707Z   SHARDS: 64
+2026-11-30T08:21:06.2696962Z   LANES: 2
+2026-11-30T08:21:06.2697227Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.2697506Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.2697805Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.2698080Z   BV_STARTED: 1
+2026-11-30T08:21:06.2698349Z   BV_CHANGED: 0
+2026-11-30T08:21:06.2698609Z ##[endgroup]
+2026-11-30T08:21:06.2996300Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.2997138Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.2997364Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.3060461Z mem: 1057 MB used, 14925 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.3093867Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.3094258Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.3123182Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.3123418Z env:
+2026-11-30T08:21:06.3123599Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.3123812Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.3123999Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.3124187Z   SHARD: 0
+2026-11-30T08:21:06.3124354Z   SHARDS: 64
+2026-11-30T08:21:06.3124524Z   LANES: 2
+2026-11-30T08:21:06.3124685Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.3124869Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.3125053Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.3125255Z   BV_STARTED: 1
+2026-11-30T08:21:06.3125425Z   BV_CHANGED: 0
+2026-11-30T08:21:06.3125596Z ##[endgroup]
+2026-11-30T08:21:06.3386575Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.3387084Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.3387309Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.3450098Z mem: 1057 MB used, 14925 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.3482025Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.3482406Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.3511078Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.3511306Z env:
+2026-11-30T08:21:06.3511487Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.3511697Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.3511894Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.3512075Z   SHARD: 0
+2026-11-30T08:21:06.3512246Z   SHARDS: 64
+2026-11-30T08:21:06.3512409Z   LANES: 2
+2026-11-30T08:21:06.3512597Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.3512771Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.3512969Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.3513150Z   BV_STARTED: 1
+2026-11-30T08:21:06.3513329Z   BV_CHANGED: 0
+2026-11-30T08:21:06.3513505Z ##[endgroup]
+2026-11-30T08:21:06.3773063Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.3773519Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.3773734Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.3839556Z mem: 1057 MB used, 14925 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.3871487Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.3871886Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.3902325Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.3902598Z env:
+2026-11-30T08:21:06.3902831Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.3903047Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.3903259Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.3903520Z   SHARD: 0
+2026-11-30T08:21:06.3903696Z   SHARDS: 64
+2026-11-30T08:21:06.3903867Z   LANES: 2
+2026-11-30T08:21:06.3904024Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.3904249Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.3904472Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.3904666Z   BV_STARTED: 1
+2026-11-30T08:21:06.3904847Z   BV_CHANGED: 0
+2026-11-30T08:21:06.3905098Z ##[endgroup]
+2026-11-30T08:21:06.4189644Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.4190152Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.4190379Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.4253130Z mem: 1058 MB used, 14924 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.4285308Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.4285690Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.4314381Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.4314607Z env:
+2026-11-30T08:21:06.4314802Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.4315011Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.4315211Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.4315392Z   SHARD: 0
+2026-11-30T08:21:06.4315566Z   SHARDS: 64
+2026-11-30T08:21:06.4315733Z   LANES: 2
+2026-11-30T08:21:06.4315897Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.4316078Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.4316276Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.4316463Z   BV_STARTED: 1
+2026-11-30T08:21:06.4316644Z   BV_CHANGED: 0
+2026-11-30T08:21:06.4316815Z ##[endgroup]
+2026-11-30T08:21:06.4569657Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.4570204Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.4570426Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.4631394Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.4663024Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.4663411Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.4690235Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.4690461Z env:
+2026-11-30T08:21:06.4690655Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.4690862Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.4691063Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.4691244Z   SHARD: 0
+2026-11-30T08:21:06.4691423Z   SHARDS: 64
+2026-11-30T08:21:06.4691584Z   LANES: 2
+2026-11-30T08:21:06.4691748Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.4691927Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.4692120Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.4692308Z   BV_STARTED: 1
+2026-11-30T08:21:06.4692489Z   BV_CHANGED: 0
+2026-11-30T08:21:06.4692655Z ##[endgroup]
+2026-11-30T08:21:06.4946056Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.4946577Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.4946799Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.5009166Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.5041057Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.5055532Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.5084517Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.5084746Z env:
+2026-11-30T08:21:06.5084932Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.5085147Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.5085340Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.5085521Z   SHARD: 0
+2026-11-30T08:21:06.5085690Z   SHARDS: 64
+2026-11-30T08:21:06.5085857Z   LANES: 2
+2026-11-30T08:21:06.5086036Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.5086214Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.5086405Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.5086585Z   BV_STARTED: 1
+2026-11-30T08:21:06.5086768Z   BV_CHANGED: 0
+2026-11-30T08:21:06.5086944Z ##[endgroup]
+2026-11-30T08:21:06.5341837Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.5342329Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.5342550Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.5406205Z mem: 1058 MB used, 14924 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.5437028Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.5437399Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.5465359Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.5465595Z env:
+2026-11-30T08:21:06.5465777Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.5465994Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.5466224Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.5466498Z   SHARD: 0
+2026-11-30T08:21:06.5466717Z   SHARDS: 64
+2026-11-30T08:21:06.5466973Z   LANES: 2
+2026-11-30T08:21:06.5467211Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.5467471Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.5467747Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.5467945Z   BV_STARTED: 1
+2026-11-30T08:21:06.5468336Z   BV_CHANGED: 0
+2026-11-30T08:21:06.5468518Z ##[endgroup]
+2026-11-30T08:21:06.5723593Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.5724189Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.5724409Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.5786030Z mem: 1059 MB used, 14924 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.5816936Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.5817308Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.5844954Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.5845175Z env:
+2026-11-30T08:21:06.5845370Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.5845577Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.5845773Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.5845949Z   SHARD: 0
+2026-11-30T08:21:06.5846121Z   SHARDS: 64
+2026-11-30T08:21:06.5846285Z   LANES: 2
+2026-11-30T08:21:06.5846470Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.5846648Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.5846839Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.5847016Z   BV_STARTED: 1
+2026-11-30T08:21:06.5847197Z   BV_CHANGED: 0
+2026-11-30T08:21:06.5847367Z ##[endgroup]
+2026-11-30T08:21:06.6105781Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.6106453Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.6106672Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.6168114Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.6198410Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.6199010Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.6226225Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.6226447Z env:
+2026-11-30T08:21:06.6226631Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.6226842Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.6227060Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.6227241Z   SHARD: 0
+2026-11-30T08:21:06.6227419Z   SHARDS: 64
+2026-11-30T08:21:06.6227588Z   LANES: 2
+2026-11-30T08:21:06.6227759Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.6227936Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.6228130Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.6228314Z   BV_STARTED: 1
+2026-11-30T08:21:06.6228494Z   BV_CHANGED: 0
+2026-11-30T08:21:06.6228666Z ##[endgroup]
+2026-11-30T08:21:06.6486012Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.6486515Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.6486734Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.6549205Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.6581016Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.6581418Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.6610022Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.6610272Z env:
+2026-11-30T08:21:06.6610458Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.6610669Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.6610863Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.6611054Z   SHARD: 0
+2026-11-30T08:21:06.6611229Z   SHARDS: 64
+2026-11-30T08:21:06.6611400Z   LANES: 2
+2026-11-30T08:21:06.6611566Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.6611743Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.6611940Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.6612119Z   BV_STARTED: 1
+2026-11-30T08:21:06.6612297Z   BV_CHANGED: 0
+2026-11-30T08:21:06.6612469Z ##[endgroup]
+2026-11-30T08:21:06.6874457Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.6875310Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.6875701Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.6951456Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.6983370Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.6983918Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.7012330Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.7012552Z env:
+2026-11-30T08:21:06.7012728Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.7012933Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.7013122Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.7013300Z   SHARD: 0
+2026-11-30T08:21:06.7013495Z   SHARDS: 64
+2026-11-30T08:21:06.7013658Z   LANES: 2
+2026-11-30T08:21:06.7013822Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.7013996Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.7014185Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.7014358Z   BV_STARTED: 1
+2026-11-30T08:21:06.7014531Z   BV_CHANGED: 0
+2026-11-30T08:21:06.7014707Z ##[endgroup]
+2026-11-30T08:21:06.7273775Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.7274515Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.7274833Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.7352744Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.7412637Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.7413263Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.7448457Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.7448682Z env:
+2026-11-30T08:21:06.7449037Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.7449248Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.7449435Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.7449620Z   SHARD: 0
+2026-11-30T08:21:06.7449781Z   SHARDS: 64
+2026-11-30T08:21:06.7449958Z   LANES: 2
+2026-11-30T08:21:06.7450118Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.7450311Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.7450504Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.7450693Z   BV_STARTED: 1
+2026-11-30T08:21:06.7450872Z   BV_CHANGED: 0
+2026-11-30T08:21:06.7451047Z ##[endgroup]
+2026-11-30T08:21:06.7705438Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.7706326Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.7706755Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.7782295Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.7812147Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.7812521Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.7839389Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.7839613Z env:
+2026-11-30T08:21:06.7839800Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.7840008Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.7840204Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.7840387Z   SHARD: 0
+2026-11-30T08:21:06.7840561Z   SHARDS: 64
+2026-11-30T08:21:06.7840724Z   LANES: 2
+2026-11-30T08:21:06.7840888Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.7841066Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.7841259Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.7841436Z   BV_STARTED: 1
+2026-11-30T08:21:06.7841630Z   BV_CHANGED: 0
+2026-11-30T08:21:06.7841798Z ##[endgroup]
+2026-11-30T08:21:06.8096343Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.8097050Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.8097375Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.8172868Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.8207819Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.8208197Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.8235382Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.8235606Z env:
+2026-11-30T08:21:06.8235796Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.8236004Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.8236205Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.8236429Z   SHARD: 0
+2026-11-30T08:21:06.8236600Z   SHARDS: 64
+2026-11-30T08:21:06.8236763Z   LANES: 2
+2026-11-30T08:21:06.8237114Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.8237295Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.8237484Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.8237660Z   BV_STARTED: 1
+2026-11-30T08:21:06.8237835Z   BV_CHANGED: 0
+2026-11-30T08:21:06.8238005Z ##[endgroup]
+2026-11-30T08:21:06.8490880Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.8491370Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.8491596Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.8554366Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.8585323Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.8585704Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.8613914Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.8614151Z env:
+2026-11-30T08:21:06.8614342Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.8614550Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.8614769Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.8614946Z   SHARD: 0
+2026-11-30T08:21:06.8615115Z   SHARDS: 64
+2026-11-30T08:21:06.8615288Z   LANES: 2
+2026-11-30T08:21:06.8615462Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.8615642Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.8615832Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.8616011Z   BV_STARTED: 1
+2026-11-30T08:21:06.8616187Z   BV_CHANGED: 0
+2026-11-30T08:21:06.8616358Z ##[endgroup]
+2026-11-30T08:21:06.8871470Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.8871943Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.8872167Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.8932989Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.9416163Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.9416552Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.9444501Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.9444741Z env:
+2026-11-30T08:21:06.9444930Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.9445134Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.9445331Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.9445512Z   SHARD: 0
+2026-11-30T08:21:06.9445680Z   SHARDS: 64
+2026-11-30T08:21:06.9445849Z   LANES: 2
+2026-11-30T08:21:06.9446021Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.9446200Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.9446392Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.9446574Z   BV_STARTED: 1
+2026-11-30T08:21:06.9446756Z   BV_CHANGED: 0
+2026-11-30T08:21:06.9446926Z ##[endgroup]
+2026-11-30T08:21:06.9700759Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:06.9701227Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:06.9701449Z 08:21:01 worker: stopped
+2026-11-30T08:21:06.9762849Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:06.9793058Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:06.9793448Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:06.9819480Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:06.9819703Z env:
+2026-11-30T08:21:06.9819884Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:06.9820088Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:06.9820284Z   BC: /mnt/oma/batch
+2026-11-30T08:21:06.9820467Z   SHARD: 0
+2026-11-30T08:21:06.9820635Z   SHARDS: 64
+2026-11-30T08:21:06.9820804Z   LANES: 2
+2026-11-30T08:21:06.9820978Z   CHECK_MEM: 6G
+2026-11-30T08:21:06.9821160Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:06.9821378Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:06.9821567Z   BV_STARTED: 1
+2026-11-30T08:21:06.9821737Z   BV_CHANGED: 0
+2026-11-30T08:21:06.9821907Z ##[endgroup]
+2026-11-30T08:21:07.0074618Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.0075328Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.0093701Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.0141459Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.0172942Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.0173316Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.0200736Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.0200964Z env:
+2026-11-30T08:21:07.0201143Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.0201353Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.0201543Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.0201726Z   SHARD: 0
+2026-11-30T08:21:07.0201887Z   SHARDS: 64
+2026-11-30T08:21:07.0202053Z   LANES: 2
+2026-11-30T08:21:07.0202206Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.0202390Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.0202572Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.0202757Z   BV_STARTED: 1
+2026-11-30T08:21:07.0202924Z   BV_CHANGED: 0
+2026-11-30T08:21:07.0203099Z ##[endgroup]
+2026-11-30T08:21:07.0455225Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.0455831Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.0456053Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.0517816Z mem: 1061 MB used, 14921 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.0548161Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.0548537Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.0575766Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.0575989Z env:
+2026-11-30T08:21:07.0576173Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.0576377Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.0576570Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.0576747Z   SHARD: 0
+2026-11-30T08:21:07.0576913Z   SHARDS: 64
+2026-11-30T08:21:07.0577074Z   LANES: 2
+2026-11-30T08:21:07.0577237Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.0577416Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.0577612Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.0577793Z   BV_STARTED: 1
+2026-11-30T08:21:07.0577988Z   BV_CHANGED: 0
+2026-11-30T08:21:07.0578155Z ##[endgroup]
+2026-11-30T08:21:07.0830853Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.0831543Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.0831865Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.0893218Z mem: 1061 MB used, 14921 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.0924087Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.0924463Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.0951885Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.0952136Z env:
+2026-11-30T08:21:07.0952313Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.0952617Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.0952808Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.0953091Z   SHARD: 0
+2026-11-30T08:21:07.0953335Z   SHARDS: 64
+2026-11-30T08:21:07.0953565Z   LANES: 2
+2026-11-30T08:21:07.0953802Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.0954045Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.0954294Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.0954548Z   BV_STARTED: 1
+2026-11-30T08:21:07.0954790Z   BV_CHANGED: 0
+2026-11-30T08:21:07.0955046Z ##[endgroup]
+2026-11-30T08:21:07.1218514Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.1219320Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.1219644Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.1283734Z mem: 1061 MB used, 14921 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.1315066Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.1315442Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.1344101Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.1344323Z env:
+2026-11-30T08:21:07.1344507Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.1344712Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.1345221Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.1345410Z   SHARD: 0
+2026-11-30T08:21:07.1345584Z   SHARDS: 64
+2026-11-30T08:21:07.1345751Z   LANES: 2
+2026-11-30T08:21:07.1345921Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.1346097Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.1346293Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.1346470Z   BV_STARTED: 1
+2026-11-30T08:21:07.1346641Z   BV_CHANGED: 0
+2026-11-30T08:21:07.1346824Z ##[endgroup]
+2026-11-30T08:21:07.1599935Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.1600627Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.1600939Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.1662090Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.1692600Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.1692975Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.1718919Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.1719245Z env:
+2026-11-30T08:21:07.1719455Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.1719662Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.1719861Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.1720042Z   SHARD: 0
+2026-11-30T08:21:07.1720215Z   SHARDS: 64
+2026-11-30T08:21:07.1720379Z   LANES: 2
+2026-11-30T08:21:07.1720547Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.1720722Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.1720916Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.1721094Z   BV_STARTED: 1
+2026-11-30T08:21:07.1721266Z   BV_CHANGED: 0
+2026-11-30T08:21:07.1721438Z ##[endgroup]
+2026-11-30T08:21:07.1973254Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.1973730Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.1973958Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.2035579Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.2065468Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.2065864Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.2108838Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.2109168Z env:
+2026-11-30T08:21:07.2109421Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.2109719Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.2109914Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.2110094Z   SHARD: 0
+2026-11-30T08:21:07.2110260Z   SHARDS: 64
+2026-11-30T08:21:07.2110417Z   LANES: 2
+2026-11-30T08:21:07.2110579Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.2110750Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.2110933Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.2111108Z   BV_STARTED: 1
+2026-11-30T08:21:07.2111285Z   BV_CHANGED: 0
+2026-11-30T08:21:07.2111449Z ##[endgroup]
+2026-11-30T08:21:07.2377184Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.2377913Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.2378229Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.2441205Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.2473679Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.2474067Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.2502335Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.2502565Z env:
+2026-11-30T08:21:07.2502743Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.2502956Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.2503148Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.2503336Z   SHARD: 0
+2026-11-30T08:21:07.2503500Z   SHARDS: 64
+2026-11-30T08:21:07.2503669Z   LANES: 2
+2026-11-30T08:21:07.2503830Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.2504019Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.2504205Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.2504385Z   BV_STARTED: 1
+2026-11-30T08:21:07.2504563Z   BV_CHANGED: 0
+2026-11-30T08:21:07.2504740Z ##[endgroup]
+2026-11-30T08:21:07.2759870Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.2760572Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.2760791Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.2822292Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.2852993Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.2853367Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.2881513Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.2881736Z env:
+2026-11-30T08:21:07.2881921Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.2882127Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.2882323Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.2882501Z   SHARD: 0
+2026-11-30T08:21:07.2882668Z   SHARDS: 64
+2026-11-30T08:21:07.2882832Z   LANES: 2
+2026-11-30T08:21:07.2883002Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.2883179Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.2883367Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.2883546Z   BV_STARTED: 1
+2026-11-30T08:21:07.2883737Z   BV_CHANGED: 0
+2026-11-30T08:21:07.2883907Z ##[endgroup]
+2026-11-30T08:21:07.3144307Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.3144845Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.3145060Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.3207594Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.3240564Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.3240942Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.3269506Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.3269726Z env:
+2026-11-30T08:21:07.3269909Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.3270115Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.3270302Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.3270480Z   SHARD: 0
+2026-11-30T08:21:07.3270651Z   SHARDS: 64
+2026-11-30T08:21:07.3270817Z   LANES: 2
+2026-11-30T08:21:07.3270989Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.3271190Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.3271390Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.3271580Z   BV_STARTED: 1
+2026-11-30T08:21:07.3271759Z   BV_CHANGED: 0
+2026-11-30T08:21:07.3271932Z ##[endgroup]
+2026-11-30T08:21:07.3526121Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.3526606Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.3526829Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.3589563Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.3620118Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.3620491Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.3647773Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.3647995Z env:
+2026-11-30T08:21:07.3648171Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.3648375Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.3648566Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.3648923Z   SHARD: 0
+2026-11-30T08:21:07.3649163Z   SHARDS: 64
+2026-11-30T08:21:07.3649336Z   LANES: 2
+2026-11-30T08:21:07.3649507Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.3649683Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.3649868Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.3650042Z   BV_STARTED: 1
+2026-11-30T08:21:07.3650218Z   BV_CHANGED: 0
+2026-11-30T08:21:07.3650388Z ##[endgroup]
+2026-11-30T08:21:07.3902989Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.3903462Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.3903681Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.3968195Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.3998223Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.3998589Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.4025769Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.4026155Z env:
+2026-11-30T08:21:07.4026341Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.4026547Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.4026749Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.4026927Z   SHARD: 0
+2026-11-30T08:21:07.4027099Z   SHARDS: 64
+2026-11-30T08:21:07.4027263Z   LANES: 2
+2026-11-30T08:21:07.4027431Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.4027608Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.4027807Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.4027981Z   BV_STARTED: 1
+2026-11-30T08:21:07.4028160Z   BV_CHANGED: 0
+2026-11-30T08:21:07.4028331Z ##[endgroup]
+2026-11-30T08:21:07.4281414Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.4281985Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.4282210Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.4343721Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.4390062Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.4390479Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.4418298Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.4418531Z env:
+2026-11-30T08:21:07.4418705Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.4419088Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.4419286Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.4419468Z   SHARD: 0
+2026-11-30T08:21:07.4419635Z   SHARDS: 64
+2026-11-30T08:21:07.4419798Z   LANES: 2
+2026-11-30T08:21:07.4419960Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.4420137Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.4420326Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.4420499Z   BV_STARTED: 1
+2026-11-30T08:21:07.4420667Z   BV_CHANGED: 0
+2026-11-30T08:21:07.4420837Z ##[endgroup]
+2026-11-30T08:21:07.4674790Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.4675254Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.4675473Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.4737748Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.4768473Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.4769051Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.4795872Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.4796097Z env:
+2026-11-30T08:21:07.4796273Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.4796484Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.4796675Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.4796865Z   SHARD: 0
+2026-11-30T08:21:07.4797033Z   SHARDS: 64
+2026-11-30T08:21:07.4797205Z   LANES: 2
+2026-11-30T08:21:07.4797365Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.4797567Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.4797757Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.4797938Z   BV_STARTED: 1
+2026-11-30T08:21:07.4798116Z   BV_CHANGED: 0
+2026-11-30T08:21:07.4798289Z ##[endgroup]
+2026-11-30T08:21:07.5051413Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.5052039Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.5052267Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.5113493Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.5144478Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.5144871Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.5172394Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.5172622Z env:
+2026-11-30T08:21:07.5172806Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.5173014Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.5173212Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.5173392Z   SHARD: 0
+2026-11-30T08:21:07.5173564Z   SHARDS: 64
+2026-11-30T08:21:07.5173730Z   LANES: 2
+2026-11-30T08:21:07.5173899Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.5174076Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.5174268Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.5174448Z   BV_STARTED: 1
+2026-11-30T08:21:07.5174787Z   BV_CHANGED: 0
+2026-11-30T08:21:07.5174959Z ##[endgroup]
+2026-11-30T08:21:07.5432411Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.5432911Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.5433133Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.5495831Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.6178274Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.6178661Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.6207105Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.6207328Z env:
+2026-11-30T08:21:07.6207514Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.6207722Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.6207924Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.6208114Z   SHARD: 0
+2026-11-30T08:21:07.6208307Z   SHARDS: 64
+2026-11-30T08:21:07.6208491Z   LANES: 2
+2026-11-30T08:21:07.6208662Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.6208948Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.6209147Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.6209328Z   BV_STARTED: 1
+2026-11-30T08:21:07.6209505Z   BV_CHANGED: 0
+2026-11-30T08:21:07.6209675Z ##[endgroup]
+2026-11-30T08:21:07.6478521Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.6479328Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.6479547Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.6541769Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.6575050Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.6575449Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.6603862Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.6604086Z env:
+2026-11-30T08:21:07.6604267Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.6604475Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.6604673Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.6604869Z   SHARD: 0
+2026-11-30T08:21:07.6605040Z   SHARDS: 64
+2026-11-30T08:21:07.6605210Z   LANES: 2
+2026-11-30T08:21:07.6605375Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.6605586Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.6605785Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.6605970Z   BV_STARTED: 1
+2026-11-30T08:21:07.6606152Z   BV_CHANGED: 0
+2026-11-30T08:21:07.6606321Z ##[endgroup]
+2026-11-30T08:21:07.6870990Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.6871850Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.6872236Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.6934460Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.6966268Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.6966641Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.6995457Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.6995704Z env:
+2026-11-30T08:21:07.6995890Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.6996096Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.6996295Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.6996470Z   SHARD: 0
+2026-11-30T08:21:07.6996642Z   SHARDS: 64
+2026-11-30T08:21:07.6996807Z   LANES: 2
+2026-11-30T08:21:07.6996974Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.6997148Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.6997340Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.6997528Z   BV_STARTED: 1
+2026-11-30T08:21:07.6997710Z   BV_CHANGED: 0
+2026-11-30T08:21:07.6997888Z ##[endgroup]
+2026-11-30T08:21:07.7259043Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.7259553Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.7259775Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.7322416Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.7371444Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.7371948Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.7400390Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.7400613Z env:
+2026-11-30T08:21:07.7400785Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.7400993Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.7401177Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.7401357Z   SHARD: 0
+2026-11-30T08:21:07.7401516Z   SHARDS: 64
+2026-11-30T08:21:07.7401682Z   LANES: 2
+2026-11-30T08:21:07.7401839Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.7402015Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.7402194Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.7402376Z   BV_STARTED: 1
+2026-11-30T08:21:07.7402547Z   BV_CHANGED: 0
+2026-11-30T08:21:07.7402720Z ##[endgroup]
+2026-11-30T08:21:07.7662587Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.7663088Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.7663315Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.7726576Z mem: 1060 MB used, 14922 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.7758149Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.7758531Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.7787298Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.7787527Z env:
+2026-11-30T08:21:07.7787713Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.7787922Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.7788119Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.7788300Z   SHARD: 0
+2026-11-30T08:21:07.7788468Z   SHARDS: 64
+2026-11-30T08:21:07.7788634Z   LANES: 2
+2026-11-30T08:21:07.7788979Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.7789166Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.7789371Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.7789556Z   BV_STARTED: 1
+2026-11-30T08:21:07.7789739Z   BV_CHANGED: 0
+2026-11-30T08:21:07.7789914Z ##[endgroup]
+2026-11-30T08:21:07.8051575Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.8052105Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.8052325Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.8113817Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.8147241Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.8147611Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.8176479Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.8176701Z env:
+2026-11-30T08:21:07.8176882Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.8177089Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.8177281Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.8177463Z   SHARD: 0
+2026-11-30T08:21:07.8177633Z   SHARDS: 64
+2026-11-30T08:21:07.8177799Z   LANES: 2
+2026-11-30T08:21:07.8177968Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.8178142Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.8178326Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.8178508Z   BV_STARTED: 1
+2026-11-30T08:21:07.8178693Z   BV_CHANGED: 0
+2026-11-30T08:21:07.8179051Z ##[endgroup]
+2026-11-30T08:21:07.8445384Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.8445900Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.8446129Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.8511004Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.8542194Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.8542576Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.8571174Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.8571403Z env:
+2026-11-30T08:21:07.8571589Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.8571798Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.8571996Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.8572179Z   SHARD: 0
+2026-11-30T08:21:07.8572349Z   SHARDS: 64
+2026-11-30T08:21:07.8572515Z   LANES: 2
+2026-11-30T08:21:07.8572676Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.8573021Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.8573212Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.8573388Z   BV_STARTED: 1
+2026-11-30T08:21:07.8573566Z   BV_CHANGED: 0
+2026-11-30T08:21:07.8573735Z ##[endgroup]
+2026-11-30T08:21:07.8834599Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.8835091Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.8835318Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.8900357Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.8931333Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.8931717Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.8960474Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.8960691Z env:
+2026-11-30T08:21:07.8960879Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.8961087Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.8961282Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.8961481Z   SHARD: 0
+2026-11-30T08:21:07.8961649Z   SHARDS: 64
+2026-11-30T08:21:07.8961822Z   LANES: 2
+2026-11-30T08:21:07.8961994Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.8962172Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.8962367Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.8962550Z   BV_STARTED: 1
+2026-11-30T08:21:07.8962730Z   BV_CHANGED: 0
+2026-11-30T08:21:07.8962898Z ##[endgroup]
+2026-11-30T08:21:07.9222317Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.9222960Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.9223192Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.9285318Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.9318197Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.9318568Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.9346526Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.9346744Z env:
+2026-11-30T08:21:07.9346948Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.9347161Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.9347350Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.9347532Z   SHARD: 0
+2026-11-30T08:21:07.9347704Z   SHARDS: 64
+2026-11-30T08:21:07.9347873Z   LANES: 2
+2026-11-30T08:21:07.9348044Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.9348254Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.9348440Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.9348624Z   BV_STARTED: 1
+2026-11-30T08:21:07.9348952Z   BV_CHANGED: 0
+2026-11-30T08:21:07.9349133Z ##[endgroup]
+2026-11-30T08:21:07.9608480Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:07.9609254Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:07.9609489Z 08:21:01 worker: stopped
+2026-11-30T08:21:07.9671818Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:07.9718100Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:07.9718503Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:07.9747982Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:07.9748209Z env:
+2026-11-30T08:21:07.9748381Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:07.9748596Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:07.9748998Z   BC: /mnt/oma/batch
+2026-11-30T08:21:07.9749202Z   SHARD: 0
+2026-11-30T08:21:07.9749365Z   SHARDS: 64
+2026-11-30T08:21:07.9749534Z   LANES: 2
+2026-11-30T08:21:07.9749697Z   CHECK_MEM: 6G
+2026-11-30T08:21:07.9749885Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:07.9750071Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:07.9750258Z   BV_STARTED: 1
+2026-11-30T08:21:07.9750430Z   BV_CHANGED: 0
+2026-11-30T08:21:07.9750607Z ##[endgroup]
+2026-11-30T08:21:08.0011961Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:08.0012611Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:08.0012837Z 08:21:01 worker: stopped
+2026-11-30T08:21:08.0076055Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:08.0107980Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:08.0108354Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:08.0137522Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:08.0137752Z env:
+2026-11-30T08:21:08.0137928Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:08.0138145Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:08.0138329Z   BC: /mnt/oma/batch
+2026-11-30T08:21:08.0138516Z   SHARD: 0
+2026-11-30T08:21:08.0138673Z   SHARDS: 64
+2026-11-30T08:21:08.0139005Z   LANES: 2
+2026-11-30T08:21:08.0139187Z   CHECK_MEM: 6G
+2026-11-30T08:21:08.0139378Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:08.0139572Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:08.0139761Z   BV_STARTED: 1
+2026-11-30T08:21:08.0139931Z   BV_CHANGED: 0
+2026-11-30T08:21:08.0140114Z ##[endgroup]
+2026-11-30T08:21:08.0403813Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:08.0404337Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:08.0404560Z 08:21:01 worker: stopped
+2026-11-30T08:21:08.0466953Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:08.0498277Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish
+2026-11-30T08:21:08.0498670Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" publish[0m
+2026-11-30T08:21:08.0527425Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:08.0527653Z env:
+2026-11-30T08:21:08.0527827Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:08.0528046Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:08.0528234Z   BC: /mnt/oma/batch
+2026-11-30T08:21:08.0528425Z   SHARD: 0
+2026-11-30T08:21:08.0528590Z   SHARDS: 64
+2026-11-30T08:21:08.0528923Z   LANES: 2
+2026-11-30T08:21:08.0529088Z   CHECK_MEM: 6G
+2026-11-30T08:21:08.0529280Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:08.0529467Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:08.0529654Z   BV_STARTED: 1
+2026-11-30T08:21:08.0529824Z   BV_CHANGED: 0
+2026-11-30T08:21:08.0530022Z ##[endgroup]
+2026-11-30T08:21:08.0783916Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:08.0784424Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:08.0784643Z 08:21:01 worker: stopped
+2026-11-30T08:21:08.0846439Z mem: 1059 MB used, 14923 MB available · disk: 76G free on /mnt, 76G free on /
+2026-11-30T08:21:08.0879858Z ##[group]Run WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" stop
+2026-11-30T08:21:08.0880241Z [36;1mWS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" stop[0m
+2026-11-30T08:21:08.0907546Z shell: /usr/bin/bash -e {0}
+2026-11-30T08:21:08.0907764Z env:
+2026-11-30T08:21:08.0907948Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:08.0908155Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:08.0908349Z   BC: /mnt/oma/batch
+2026-11-30T08:21:08.0908528Z   SHARD: 0
+2026-11-30T08:21:08.0908697Z   SHARDS: 64
+2026-11-30T08:21:08.0909055Z   LANES: 2
+2026-11-30T08:21:08.0909223Z   CHECK_MEM: 6G
+2026-11-30T08:21:08.0909418Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:08.0909613Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:08.0909789Z   BV_STARTED: 1
+2026-11-30T08:21:08.0909963Z   BV_CHANGED: 0
+2026-11-30T08:21:08.0910133Z ##[endgroup]
+2026-11-30T08:21:08.1480541Z 08:21:08 published 1 verdicts
+2026-11-30T08:21:08.1480927Z --- worker log (last 40 lines)
+2026-11-30T08:21:08.1501498Z 07:36:00 worker: shard 0 of 64, 2 lanes; 0 heads answered by this checker and 14 rejected by check-proof are not checked again
+2026-11-30T08:21:08.1502052Z 08:14:13 memory cap 6G per check: on
+2026-11-30T08:21:08.1502442Z 08:14:57 #80 c8e1b5557c: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound
+2026-11-30T08:21:08.1502836Z 08:14:57 #80 checked in 46 s
+2026-11-30T08:21:08.1503056Z 08:21:01 worker: stopped
+2026-11-30T08:21:08.1546819Z ##[group]Run actions/upload-artifact@v4
+2026-11-30T08:21:08.1547069Z with:
+2026-11-30T08:21:08.1547255Z   name: bv-0
+2026-11-30T08:21:08.1547443Z   path: /mnt/oma/batch/pub/
+2026-11-30T08:21:08.1547653Z   overwrite: true
+2026-11-30T08:21:08.1547983Z   retention-days: 7
+2026-11-30T08:21:08.1548183Z   if-no-files-found: warn
+2026-11-30T08:21:08.1548388Z   compression-level: 6
+2026-11-30T08:21:08.1548590Z   include-hidden-files: false
+2026-11-30T08:21:08.1549040Z env:
+2026-11-30T08:21:08.1549219Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T08:21:08.1549429Z   OMA_FC: /mnt/oma/fc
+2026-11-30T08:21:08.1549621Z   BC: /mnt/oma/batch
+2026-11-30T08:21:08.1549802Z   SHARD: 0
+2026-11-30T08:21:08.1549973Z   SHARDS: 64
+2026-11-30T08:21:08.1550137Z   LANES: 2
+2026-11-30T08:21:08.1550309Z   CHECK_MEM: 6G
+2026-11-30T08:21:08.1550575Z   PUBLISH_EVERY: 180
+2026-11-30T08:21:08.1550812Z   PUBLISH_WAIT: 240
+2026-11-30T08:21:08.1551002Z   BV_STARTED: 1
+2026-11-30T08:21:08.1551199Z   BV_CHANGED: 1
+2026-11-30T08:21:08.1551425Z ##[endgroup]
+2026-11-30T08:21:08.2929797Z (node:17361) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T08:21:08.2939378Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T08:21:08.2979702Z With the provided path, there will be 3 files uploaded
+2026-11-30T08:21:08.9421134Z Artifact 'bv-0' (ID: 15357498249) deleted
+2026-11-30T08:21:08.9426404Z Artifact name is valid!
+2026-11-30T08:21:08.9427503Z Root directory input is valid!
+2026-11-30T08:21:09.1254930Z Beginning upload of artifact content to blob storage
+2026-11-30T08:21:09.1415489Z (node:17361) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T08:21:09.1607520Z Uploaded bytes 730
+2026-11-30T08:21:09.1711715Z Finished uploading artifact content to blob storage!
+2026-11-30T08:21:09.1712349Z SHA256 digest of uploaded artifact zip is 0bb017fb143132baa15fcbf8a9bb6c4e7a6594bdf9c1f143345a21d9dae1ea5a
+2026-11-30T08:21:09.1712850Z Finalizing artifact upload
+2026-11-30T08:21:09.4999640Z Artifact bv-0.zip successfully finalized. Artifact ID 15358268007
+2026-11-30T08:21:09.5000235Z Artifact bv-0 has been successfully uploaded! Final size is 730 bytes. Artifact ID is 15358268007
+2026-11-30T08:21:09.5006288Z Artifact download URL: https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/artifacts/15358268007
+2026-11-30T08:21:09.5178467Z Post job cleanup.
+2026-11-30T08:21:09.5985790Z [command]/usr/bin/git version
+2026-11-30T08:21:09.6022495Z git version 2.56.1
+2026-11-30T08:21:09.6051164Z Temporarily overriding HOME='/home/runner/work/_temp/57c67303-bf91-466e-aa28-7dc9e06f32ee' before making global git config changes
+2026-11-30T08:21:09.6052149Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T08:21:09.6055987Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T08:21:09.6087616Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T08:21:09.6115904Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T08:21:09.6425466Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T08:21:09.6457634Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T08:21:09.6765006Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T08:21:09.6796647Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T08:21:09.7238562Z Cleaning up orphan processes
+2026-11-30T08:21:09.7577985Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

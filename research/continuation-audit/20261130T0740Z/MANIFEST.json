@@ -4,15 +4,15 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "eca4d5cc965d2d67b01747caa5d96e9204679f22",
-  "file_count_excluding_manifest": 133,
-  "total_bytes_excluding_manifest": 8457608,
+  "previous_publication_commit": "bebffd37309208fbfd40b2a90e6ca45ae8f6df44",
+  "file_count_excluding_manifest": 155,
+  "total_bytes_excluding_manifest": 11634869,
   "files": [
     {
       "path": "README.md",
-      "bytes": 13329,
-      "sha256": "37a2e3d32b458fd2dd5413dd7c26ee5144cfb84fd1df1ee9e8b9282248708766",
-      "git_blob": "5ec40e33a6bb89879fe7dc140e29bec5dde788ac",
+      "bytes": 16085,
+      "sha256": "581e5823ff52d34f500abf91214e7a6f5ee50ad328489f7f9d89e9cf916029bc",
+      "git_blob": "5c1b1418d75dca485761a2836f6d64e3e4980622",
       "mode": "100644"
     },
     {
@@ -198,6 +198,48 @@
       "mode": "100644"
     },
     {
+      "path": "ci-cache/runtime-followup/OBSERVATION.json",
+      "bytes": 5934,
+      "sha256": "3ddf1059a01165d4e350ea93e92936e0767799758df0fc0fa676c0772551cca0",
+      "git_blob": "04b6fd8d5e23dc45db1ba64accfde15e5ed378c1",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-followup/completed_shard_0_job_141699582335.log",
+      "bytes": 156027,
+      "sha256": "5a4106e8e4d01cfc85f79c2e122925adbd0cf28d1ea2010a232c68c0e965d609",
+      "git_blob": "2a89c015fb031ce8431430f321e94c37eb18469d",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-followup/freeze_receipt.py",
+      "bytes": 4699,
+      "sha256": "3da906992fb6025f81c6fcae6e2723669596ed6535d01533dc2b48f8b80c4da9",
+      "git_blob": "acf67abcb82e1e24913b351c0284c8b7e6e142ff",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-followup/jobs_api_snapshot.json",
+      "bytes": 1666320,
+      "sha256": "3d8722f5d23a1e3e592f5afd312f4afb052cf4ee4b4fad70ffa3a4bca9430128",
+      "git_blob": "6fc25f079b613871c938e68a4dc6fe21fa51ce4a",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-followup/jobs_runtime_projection.json",
+      "bytes": 60911,
+      "sha256": "f2201ff6fcdfa45679a5c81b72e84e36ee8a15217a293bc23cedc7318780e382",
+      "git_blob": "e2e7b1449cb581e477f54d0703233d0d719d7917",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-followup/run_api_snapshot.json",
+      "bytes": 13586,
+      "sha256": "a4f30bc2fc48be04e9928df622b5f96c01648c025ac75c5eaa35eee833b1ded0",
+      "git_blob": "ee3b90880af8c7cf9b7b1d234d94de387271637f",
+      "mode": "100644"
+    },
+    {
       "path": "ci-cache/test_batch_cache_gate.py",
       "bytes": 10336,
       "sha256": "7d5a3a45dad0f694095da37447cb3dc69262cdd0a899666ae409411fd2fc3d39",
@@ -251,6 +293,118 @@
       "bytes": 14560,
       "sha256": "46eebad62a5a46ab65f42c59bb32692f10a76030e4399d61ff9fb9d26d080e6c",
       "git_blob": "5394783752f83afdf4df0002fba7bb1427ac0c53",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/ANALYTIC_REVIEW.json",
+      "bytes": 6874,
+      "sha256": "caa5935317cb70d4570b8e3d292442ab8e3e14f4c9cb8f561279b9dc15136711",
+      "git_blob": "adb326c10d501d676ffb1800cfaa61468af3bf8e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/ANALYTIC_REVIEW.md",
+      "bytes": 12150,
+      "sha256": "35603aec57346414cfe485378c577b2886a7d716b86ef2aa4dad62d1b44b3ee6",
+      "git_blob": "7ce36d209ca0c853837f38496a94d3a657574dd6",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/CANONICAL_INTERVAL_512.json",
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb",
+      "git_blob": "f138ec422b79c310545d12db82965b14711981fb",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/CANONICAL_INTERVAL_512.md",
+      "bytes": 16802,
+      "sha256": "386674a8d4326e13a2ea5f00e9fc280bacd3c8c8c4356539c69447d17a21c9d7",
+      "git_blob": "d7107f619d59957cc3891bcc11f1783b8f77b3fe",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/INDEPENDENT_REVIEW.json",
+      "bytes": 22444,
+      "sha256": "b0fb8ee3a3dc637b3a7da447ad545f29e329e4ae4f42e5b07067a8359584f300",
+      "git_blob": "56ba8baad37cf95062c058249cac793d9d0e7126",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/PINNED_ALL_INDEX_GUARDS.lean",
+      "bytes": 1889,
+      "sha256": "62327b8ce0c4dd08072d083d8690d81ad34a88db7d10ef3e5f24cf6fe375dcd0",
+      "git_blob": "1573519c550126d1ce8c574afcac065bbc8be658",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/PINNED_CATALOGUE_PRIMITIVE_REDUCTION.md",
+      "bytes": 15312,
+      "sha256": "47d5cc416095256b2c0d6417010b2ca00dbff19ff09c58252c495cdace693556",
+      "git_blob": "7b8458c3bbf568101cc9f3d8a7f1e50f642aab37",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/PINNED_DEGREE_COMPLETE_UV_BALANCE.md",
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727",
+      "git_blob": "0669a3e5e567b6d10d86f660423198e921570ad1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/PINNED_W03_LOG_MOMENT_REDUCTION.md",
+      "bytes": 18439,
+      "sha256": "6fbc2791fe7355a791dbd7a049ad5f3facd587e774e6f16c4ae7950a03b0e17f",
+      "git_blob": "4e666197ea8588a0966a9cc21ec5ffe9ce5fd14b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/PINNED_W10_PRIME_POWER_REDUCTION.md",
+      "bytes": 15375,
+      "sha256": "5b6a775bf6066e4ea630b6dcd37e090e8aaca1b8346f61fd6b69158b0f701c50",
+      "git_blob": "a8488c1f7368f445ae8786fca6dc0e11b81f21ef",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/analytic-sources/SOURCE_BINDINGS.json",
+      "bytes": 3694,
+      "sha256": "2f11271c41407c7ab5ad46ac10d44095a2f823e6e1c4b1d6b60afa7d1e7c36c0",
+      "git_blob": "c90ce9f800b7b1b51f2365a55b33fb291e090721",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/canonical_interval.py",
+      "bytes": 13997,
+      "sha256": "af6fd4c2b02d8bc33b9ceca183d674038d51c646d7ef303124e9e0c38912cb57",
+      "git_blob": "467feb4887b265e1216aa28bfe2e20b5540a4a2a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/check_analytic_receipt.py",
+      "bytes": 11153,
+      "sha256": "a11003a437f5f0043908334a4c81a947613351e97030962e0b0722391dcf1760",
+      "git_blob": "77be8a5bc87dfe3ffeb2901ba8059d6a5185ede3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/independent_interval_review.py",
+      "bytes": 12033,
+      "sha256": "83f40b99310bd3f960132ef6016c797e23900f18a37b2b81f1c38541ee181f11",
+      "git_blob": "8153688a1d52e62ee449bf2dc4e85fe9dec4228d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/inputs/CATALOGUE_PRIMITIVE_REDUCTION.md",
+      "bytes": 15312,
+      "sha256": "47d5cc416095256b2c0d6417010b2ca00dbff19ff09c58252c495cdace693556",
+      "git_blob": "7b8458c3bbf568101cc9f3d8a7f1e50f642aab37",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-coefficients/inputs/DEGREE_COMPLETE_UV_BALANCE.md",
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727",
+      "git_blob": "0669a3e5e567b6d10d86f660423198e921570ad1",
       "mode": "100644"
     },
     {

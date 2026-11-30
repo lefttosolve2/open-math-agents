@@ -12,6 +12,8 @@ The local validation includes 14 focused workflow tests, baseline failure reprod
 
 PR 31 was merged as `30af27d267d86e8f182232a920600d266c9f4037` after the full repository CI passed. The actual cold builder then saved the exact pinned cache and passed the readiness assertion. The batch's reusable builder found that cache and released its shard matrix. At the frozen 07:36:23 UTC snapshot, 16 shards had restored successfully, 14 had started their proof worker successfully, and 46 were still queued; no startup failure was observed. This validates the repaired cache prerequisite. It is not a claim that the complete batch run finished or that any particular mathematical submission was accepted.
 
+The follow-up frozen at 08:43:24 UTC is under `ci-cache/runtime-followup/`. Its job-level evidence records 30 fully successful shards, 22 running, and 12 queued, with no failed job. It records 48 successful strict restores and 47 successful worker starts. One completed shard's preserved log ran through final publication and uploaded an accepted-verdict artifact. This is evidence that the repaired pipeline has completed real checker work; it is not a separate mathematical review of that submission or a claim that all 64 shards finished. The separately fetched run-level API still said queued, so the receipt explicitly relies on the job-level evidence for actual execution.
+
 ## Mathematical results and limits
 
 | Work | Verified result | Remaining scope |
@@ -26,6 +28,8 @@ PR 31 was merged as `30af27d267d86e8f182232a920600d266c9f4037` after the full re
 | A086811: arbitrary powers and three arbitrary odd primes | For every positive modulus with at most three distinct odd prime divisors, the full average has coefficient at least 1/153720 in every degree at least two. All primes and exponents, including the power of two, are arbitrary. | This completes the three-odd-prime auxiliary family. The canonical catalogue modulus has four or more odd primes from degree 11, so the unrestricted sign conjecture remains open. |
 | A086811: four-prime family | For every prime r greater than seven, every modulus 3^a 5^b 7^c r^d has full-average coefficient at least 29/163520 in every degree at least two. One factor of two gives half that bound. | All four exponents and the fourth prime are arbitrary. The first three possible odd primes remain 3,5,7, and arbitrary additional powers of two are outside this packet. |
 | A086811: canonical cutoff | The exact effective-modulus reduction identifies the full saturated class and proves s_(n!)(n)=s_(n primorial(n))(n). A checked high-prime lift of the existing ten-prime Fourier obstruction disproves positivity based only on a modulus being larger than its degree. | The negative degree is existential, not explicitly computed. The lifted moduli omit prime 37 and do not refute canonical positivity. The factorial identity is a reformulation, not a sign proof. |
+| A086811: canonical interval through 512 | Every full normalized canonical coefficient e_n is strictly greater than 1/81 for 2≤n≤512. All 511 exact rational values, all prime-power corrections, and integral catalogue values are stored and independently recomputed. | This extends the previously recorded contiguous interval through 34. It is a finite ordinary exact certificate, not an all-index proof or Lean catalogue acceptance. |
+| A086811: primitive-positivity candidate | The complete ordinary Euler-partition contribution restricted to gcd-one parts is negative at degree 196. The exact four-term Möbius transform and its mapping to the pinned candidate are independently reviewed. | The canonical e_196 is positive. The auxiliary candidate is refuted; the original sign conjecture remains open. All 936 single-prime complements in the checked interval are positive, but no universal complement bound is asserted. |
 | Erdős 827: all-bad ten-point configuration | An exact Euclidean configuration has no rainbow five-set. All 252 five-sets and both a repeated witness selection and a different injective selection were independently verified. | It refutes automatic injectivity and an unrestricted one-common-vertex shortcut. The later seven-point packet settles the proposed size-independent Hall repair negatively. |
 | Erdős 827: geometric Hall obstruction | An exact contraction certificate proves the existence of a seven-point configuration with precisely seven shared-edge radius collisions. All 21 five-sets are bad, but three specified five-sets have only two available apex resources. A separate Taylor-coefficient proof independently verifies existence and all geometric exclusions. | This refutes the size-independent geometric Hall repair. The 37-point cardinality and dense-fan hypotheses remain outside this counterexample. |
 | Erdős 827: compatibility of two radius fans | A six-cycle in one fan cannot alternate between two triangle components of another fan. The resulting cross-edge cap gives a marked energy bound P≤32W≤32·choose(y,2), and hence P≤96 on the existing K=58 boundary. | The earlier K≥58 and endpoint/packing bounds are credited to their existing sources. A bridge from the marked count to a stronger global energy bound is still missing; fans without the triangle pattern are not excluded. |
@@ -36,7 +40,7 @@ The new mathematical packets are under `math/`. Their independent review receipt
 
 The mathematical checks were replayed with Python 3.12.14 and SymPy 1.14.0. The cache audit additionally uses PyYAML 6.0.3. Apart from SymPy for exact symbolic polynomial manipulation and PyYAML for workflow parsing, the scripts use the Python standard library. None of these commands runs Lean or reproduces a hosted compiler run.
 
-From this directory, replay the complete independent mathematical review:
+From this directory, replay the initial combined independent mathematical review:
 
 ```sh
 python3 math/independent-review/replay.py --temp-dir .
@@ -50,6 +54,7 @@ The recorded cache and Green14 evidence audits can be replayed separately:
 
 ```sh
 python3 ci-cache/test_batch_cache_gate.py
+python3 ci-cache/runtime-followup/freeze_receipt.py
 python3 proof-reviews/green14/audit.py
 ```
 
@@ -71,6 +76,8 @@ python3 math/a086811-three-prime/dyadic-extension/independent_dyadic_review.py
 python3 math/a086811-three-prime/general-dyadic/independent_general_dyadic_review.py
 python3 math/a086811-three-prime/four-prime-probe/independent_four_prime_review.py
 python3 math/a086811-three-prime/canonical-cutoff/independent_cutoff_review.py
+python3 math/a086811-three-prime/canonical-coefficients/independent_interval_review.py
+python3 math/a086811-three-prime/canonical-coefficients/check_analytic_receipt.py
 python3 math/erdos827/next-core/independent_gp10.py math/erdos827/next-core
 python3 math/erdos827/hall-next/independent_gp7_taylor.py
 python3 math/erdos827/dense-next/independent_two_fan_review.py
@@ -84,4 +91,6 @@ The cutoff review uses separate Ramanujan-sum Newton recurrences to check 1,408 
 
 The two-fan review exhausts all 512 bipartite graphs on 3+3 labeled vertices, both relevant sets of energy partitions, the exact center identities, and the endpoint arithmetic. A separate exact dynamic program checks the pre-existing partial-fan packing charge for every partition of mass 630. Eight frozen repository sources and their immutable references are preserved under `math/erdos827/dense-next/independent-sources/`. These checks use only the Python standard library and retain the geometric and global-count limitations above.
 
-`MANIFEST.json` lists every packet file, its byte size, SHA-256, and Git blob identity. The manifest excludes itself. No live worker lease, research branch, proof request, or target ownership is changed by publishing this independent packet.
+The canonical-interval review independently reconstructs 256 small-prime cores with signed Newton recurrences, multiplies the exact mixtures for all remaining primes in reverse order, and accumulates every divisor-scale contribution directly without the author's superset transform. It matches all 511 complete rows and all 936 single-prime complement values. Literal full-divisor Euler products at degrees 35, 36, and 40 additionally enumerate 4,608, 8,192, and 15,360 canonical divisors. The separate analytic review binds the literal catalogue formula, checks the d=1 exception, proves that all primes and powers are retained, and identifies the negative degree-196 transform with the exact historical primitive candidate. It preserves that source's former status as historical text and explicitly supersedes it with the counterexample. These are separate numerical and mathematical reviews, with no new kernel run.
+
+`MANIFEST.json` lists every packet file, its byte size, SHA-256, and Git blob identity. The manifest excludes itself. No live worker lease, worker branch, proof request, or target ownership is changed by publishing this independent packet.

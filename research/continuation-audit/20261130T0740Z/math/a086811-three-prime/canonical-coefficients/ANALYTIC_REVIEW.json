@@ -1,0 +1,134 @@
+{
+  "analytical_checks": [
+    "The literal all-index guard and pinned notes use the same canonical modulus n*primorial(n), with n>=2 and auxiliary prime q>n.",
+    "For d=1, Phi_q supplies C_1 inverse; only the polynomial coefficients Phi_1 and C_1 are interchangeable above degree one. Their reciprocals are not substituted for each other.",
+    "The factorization discards only substitution factors with degrees above 512, retains all large-prime probability factors and all additive cross terms, and stabilizes smaller-degree coefficients.",
+    "Writing d=s*rad(d) yields the exact divisor-scale bijection. Forced small-prime probabilities are already in the joint numerator; forced large primes retain their additional probability factors even when inert at lower degree.",
+    "Every omitted lower-degree-one paired coefficient is zero; constant terms cannot enter a positive-degree substitution.",
+    "Ordinary partition scaling gives W_(gm)(g*lambda)=W_m(lambda)/g by exact cancellation of newly available prime weights against the normalizer.",
+    "Grouping by the unique gcd and Mobius inversion identifies the numerical transform with the source's complete gcd-one ordinary Euler-partition candidate.",
+    "The complete all-p-divisible partition block is e_m/p, so each stated single-prime complement has the exact claimed partition interpretation.",
+    "The original primitive candidate's historical status is explicitly superseded while all immutable source inputs remain unchanged."
+  ],
+  "bound_files": {
+    "ANALYTIC_REVIEW.md": {
+      "bytes": 12150,
+      "sha256": "35603aec57346414cfe485378c577b2886a7d716b86ef2aa4dad62d1b44b3ee6"
+    },
+    "CANONICAL_INTERVAL_512.json": {
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb"
+    },
+    "CANONICAL_INTERVAL_512.md": {
+      "bytes": 16802,
+      "sha256": "386674a8d4326e13a2ea5f00e9fc280bacd3c8c8c4356539c69447d17a21c9d7"
+    },
+    "INDEPENDENT_REVIEW.json": {
+      "bytes": 22444,
+      "sha256": "b0fb8ee3a3dc637b3a7da447ad545f29e329e4ae4f42e5b07067a8359584f300"
+    },
+    "analytic-sources/PINNED_ALL_INDEX_GUARDS.lean": {
+      "bytes": 1889,
+      "sha256": "62327b8ce0c4dd08072d083d8690d81ad34a88db7d10ef3e5f24cf6fe375dcd0"
+    },
+    "analytic-sources/PINNED_CATALOGUE_PRIMITIVE_REDUCTION.md": {
+      "bytes": 15312,
+      "sha256": "47d5cc416095256b2c0d6417010b2ca00dbff19ff09c58252c495cdace693556"
+    },
+    "analytic-sources/PINNED_DEGREE_COMPLETE_UV_BALANCE.md": {
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727"
+    },
+    "analytic-sources/PINNED_W03_LOG_MOMENT_REDUCTION.md": {
+      "bytes": 18439,
+      "sha256": "6fbc2791fe7355a791dbd7a049ad5f3facd587e774e6f16c4ae7950a03b0e17f"
+    },
+    "analytic-sources/PINNED_W10_PRIME_POWER_REDUCTION.md": {
+      "bytes": 15375,
+      "sha256": "5b6a775bf6066e4ea630b6dcd37e090e8aaca1b8346f61fd6b69158b0f701c50"
+    },
+    "analytic-sources/SOURCE_BINDINGS.json": {
+      "bytes": 3694,
+      "sha256": "2f11271c41407c7ab5ad46ac10d44095a2f823e6e1c4b1d6b60afa7d1e7c36c0"
+    },
+    "canonical_interval.py": {
+      "bytes": 13997,
+      "sha256": "af6fd4c2b02d8bc33b9ceca183d674038d51c646d7ef303124e9e0c38912cb57"
+    },
+    "check_analytic_receipt.py": {
+      "bytes": 11153,
+      "sha256": "a11003a437f5f0043908334a4c81a947613351e97030962e0b0722391dcf1760"
+    },
+    "independent_interval_review.py": {
+      "bytes": 12033,
+      "sha256": "83f40b99310bd3f960132ef6016c797e23900f18a37b2b81f1c38541ee181f11"
+    },
+    "inputs/CATALOGUE_PRIMITIVE_REDUCTION.md": {
+      "bytes": 15312,
+      "sha256": "47d5cc416095256b2c0d6417010b2ca00dbff19ff09c58252c495cdace693556"
+    },
+    "inputs/DEGREE_COMPLETE_UV_BALANCE.md": {
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727"
+    }
+  },
+  "critical_arithmetic": {
+    "a196": "-297525028481406550528162218414793/260632040290383829159356034292121600",
+    "canonical_b196": 19255897614926164194861696085503039740779263030398930763792077525562163200000000,
+    "e196": "22200220218846077411914958483556983/260632040290383829159356034292121600",
+    "finite_interval_minimum_degree": 211,
+    "finite_interval_minimum_strictly_greater_than_one_over_81": true,
+    "finite_interval_minimum_value": "26380207170840134861140277244826762273/2111119526352109016190783877766184960000",
+    "identity": "a196=e196-e98/2-e28/7+e14/14",
+    "individual_prime_complements_at196": {
+      "2": "2227086220162366563143120323931447/260632040290383829159356034292121600",
+      "7": "15732515106682112438441910541453943/260632040290383829159356034292121600"
+    },
+    "primitive_A196": -258065525019091144252597377243014069759820686740471633381646346171187200000000
+  },
+  "limits": [
+    "No all-index sign theorem and no negative canonical coefficient are established.",
+    "No Lean kernel check, catalogue acceptance or parent closure is claimed for this packet.",
+    "The finite complement evidence is not a proof of an all-index complement inequality.",
+    "Analytic reasoning is recorded in the review note; this receipt checker is not a formal proof verifier.",
+    "Historical native acceptance is not newly re-audited; the pinned Lean guard is used for literal statement identity."
+  ],
+  "numerical_premise": {
+    "canonical_degrees": [
+      2,
+      512
+    ],
+    "checker": "independent_interval_review.py",
+    "checker_sha256": "83f40b99310bd3f960132ef6016c797e23900f18a37b2b81f1c38541ee181f11",
+    "exact_rows": 511,
+    "literal_complete_divisor_checks": [
+      {
+        "divisors_enumerated": 4608,
+        "e_n": "69809/870912",
+        "n": 35
+      },
+      {
+        "divisors_enumerated": 8192,
+        "e_n": "41333/207360",
+        "n": 36
+      },
+      {
+        "divisors_enumerated": 15360,
+        "e_n": "3360923/18385920",
+        "n": 40
+      }
+    ],
+    "receipt": "INDEPENDENT_REVIEW.json",
+    "receipt_sha256": "b0fb8ee3a3dc637b3a7da447ad545f29e329e4ae4f42e5b07067a8359584f300",
+    "single_prime_complement_exact_values": 936
+  },
+  "proved_scope": [
+    "Finite exact canonical positivity e_n>1/81 for 2<=n<=512, supported by the separately bound independent numerical replay.",
+    "The auxiliary assertion a_n>=0 for every n>=2 is refuted by the complete gcd-one contribution at n=196.",
+    "Within the finite interval, 196 is the only nonpositive primitive index; all 936 specified single-prime complements are positive."
+  ],
+  "repository_scope": "tharunekam/open-math-agents",
+  "review_method": "Independent manual algebraic and exact-source review; bounded source-binding, boundary and four-term arithmetic replay. No author modules imported and no third full coefficient evaluator run.",
+  "schema": "a086811-canonical-interval-analytic-review-v1",
+  "status": "PASS"
+}

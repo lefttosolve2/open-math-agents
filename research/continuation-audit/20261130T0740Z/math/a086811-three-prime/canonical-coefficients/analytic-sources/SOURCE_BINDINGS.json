@@ -1,0 +1,57 @@
+{
+  "retrieval": "Fresh read-only GitHub connector fetches at the immutable references. No acceptance run was rerun.",
+  "files": [
+    {
+      "local_file": "PINNED_W10_PRIME_POWER_REDUCTION.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "96c1569854090874e2fe296785bb217dbc508f45",
+      "path": "research/math-fleet/workers/w10/runs/20261130T040152Z/prime-power-sign-reduction/PRIME_POWER_REDUCTION.md",
+      "git_blob": "a8488c1f7368f445ae8786fca6dc0e11b81f21ef",
+      "bytes": 15375,
+      "sha256": "5b6a775bf6066e4ea630b6dcd37e090e8aaca1b8346f61fd6b69158b0f701c50",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/96c1569854090874e2fe296785bb217dbc508f45/research/math-fleet/workers/w10/runs/20261130T040152Z/prime-power-sign-reduction/PRIME_POWER_REDUCTION.md"
+    },
+    {
+      "local_file": "PINNED_W03_LOG_MOMENT_REDUCTION.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "cc574d7f96c489e1baa4f93555c774268323b32c",
+      "path": "research/math-fleet/workers/w03/runs/20261130T035409Z/nonnegativity/LOG_MOMENT_REDUCTION.md",
+      "git_blob": "4e666197ea8588a0966a9cc21ec5ffe9ce5fd14b",
+      "bytes": 18439,
+      "sha256": "6fbc2791fe7355a791dbd7a049ad5f3facd587e774e6f16c4ae7950a03b0e17f",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/cc574d7f96c489e1baa4f93555c774268323b32c/research/math-fleet/workers/w03/runs/20261130T035409Z/nonnegativity/LOG_MOMENT_REDUCTION.md"
+    },
+    {
+      "local_file": "PINNED_ALL_INDEX_GUARDS.lean",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "154cc07acfd97da6c42f3e215ccd9e7ce88f49b7",
+      "path": "research/math-fleet/workers/w07/verification/AllIndexGuards.lean",
+      "git_blob": "1573519c550126d1ce8c574afcac065bbc8be658",
+      "bytes": 1889,
+      "sha256": "62327b8ce0c4dd08072d083d8690d81ad34a88db7d10ef3e5f24cf6fe375dcd0",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/154cc07acfd97da6c42f3e215ccd9e7ce88f49b7/research/math-fleet/workers/w07/verification/AllIndexGuards.lean"
+    },
+    {
+      "local_file": "PINNED_DEGREE_COMPLETE_UV_BALANCE.md",
+      "matches_input_file": "inputs/DEGREE_COMPLETE_UV_BALANCE.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "b08702192719d7539f333f5aa3bb0af4f3ea2413",
+      "path": "research/math-fleet/workers/w03/runs/20261130T035409Z/nonnegativity/sign-recurrence-review/diagonal-uv-balance/DEGREE_COMPLETE_UV_BALANCE.md",
+      "git_blob": "0669a3e5e567b6d10d86f660423198e921570ad1",
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/b08702192719d7539f333f5aa3bb0af4f3ea2413/research/math-fleet/workers/w03/runs/20261130T035409Z/nonnegativity/sign-recurrence-review/diagonal-uv-balance/DEGREE_COMPLETE_UV_BALANCE.md"
+    },
+    {
+      "local_file": "PINNED_CATALOGUE_PRIMITIVE_REDUCTION.md",
+      "matches_input_file": "inputs/CATALOGUE_PRIMITIVE_REDUCTION.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "dfe5a624d34189b99b7e46f9a1c1e0402154f66d",
+      "path": "research/math-fleet/workers/w10/runs/20261130T040152Z/catalogue-primitive-reduction/CATALOGUE_PRIMITIVE_REDUCTION.md",
+      "git_blob": "7b8458c3bbf568101cc9f3d8a7f1e50f642aab37",
+      "bytes": 15312,
+      "sha256": "47d5cc416095256b2c0d6417010b2ca00dbff19ff09c58252c495cdace693556",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/dfe5a624d34189b99b7e46f9a1c1e0402154f66d/research/math-fleet/workers/w10/runs/20261130T040152Z/catalogue-primitive-reduction/CATALOGUE_PRIMITIVE_REDUCTION.md"
+    }
+  ]
+}
