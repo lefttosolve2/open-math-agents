@@ -9,10 +9,7 @@ lemma isTerm_iff (k : ℕ) : IsTerm k ↔ k ≤ Nat.sqrt k * Nat.sqrt k + Nat.sq
   unfold IsTerm
   rw [round_eq, Int.floor_eq_iff]
   set s := Nat.sqrt k with hsdef
-  have hs : s * s ≤ k := Nat.sqrt_le k
-  have hsq : (s : ℝ) ≤ Real.sqrt k := by
-    rw [Real.le_sqrt (by positivity) (by positivity)]
-    exact_mod_cast (by nlinarith : s ^ 2 ≤ k)
+  have hsq : (s : ℝ) ≤ Real.sqrt k := Real.nat_sqrt_le_real_sqrt
   have hpos : (0 : ℝ) < (s : ℝ) + 1 / 2 := by positivity
   have key : Real.sqrt k < (s : ℝ) + 1 / 2 ↔ k ≤ s * s + s := by
     rw [Real.sqrt_lt' hpos]
@@ -108,15 +105,6 @@ lemma not_tri (m j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ m) : ¬ IsTri (m * (m + 1) 
     rw [tri_succ] at this
     omega
 
-lemma not_square_between (m x : ℕ) (h1 : m * m < x) (h2 : x < (m + 1) * (m + 1)) : ¬ IsSquare x := by
-  rintro ⟨r, rfl⟩
-  rcases Nat.lt_or_ge r (m + 1) with h | h
-  · have : r ≤ m := by omega
-    have := Nat.mul_le_mul this this
-    omega
-  · have := Nat.mul_le_mul h h
-    omega
-
 theorem conjecture : a 1 = 1 ∧ ∀ n, 2 ≤ n →
     a (n - 1) < a n ∧ (IsSquare (a n) ↔ IsTri n) ∧
       ∀ m, a (n - 1) < m → m < a n → ¬ (IsSquare m ↔ IsTri n) := by
@@ -142,13 +130,15 @@ theorem conjecture : a 1 = 1 ∧ ∀ n, 2 ≤ n →
     refine ⟨by nlinarith, ⟨fun _ => htri, fun _ => ⟨k + 1, by ring⟩⟩, ?_⟩
     intro x hx1 hx2 hiff
     have hsq : IsSquare x := hiff.mpr htri
-    exact not_square_between k x (by omega) (by nlinarith) hsq
+    rcases hsq with ⟨r, hr⟩
+    exact Nat.not_exists_sq (m := k) (by omega) (by nlinarith) ⟨r, hr.symm⟩
   · -- inside a block: n = T(m) + j with 1 <= j <= m
     have hidx : m * (m + 1) / 2 + j - 1 = m * (m + 1) / 2 + (j - 1) := by omega
     rw [hidx, a_block m (j - 1) (by omega), a_block m j hj]
     have hnt := not_tri m j hpos hj
-    have hns : ¬ IsSquare (m * m + j) :=
-      not_square_between m _ (by omega) (by nlinarith)
+    have hns : ¬ IsSquare (m * m + j) := by
+      rintro ⟨r, hr⟩
+      exact Nat.not_exists_sq (m := m) (by omega) (by nlinarith) ⟨r, hr.symm⟩
     refine ⟨by omega, ⟨fun h => absurd h hns, fun h => absurd h hnt⟩, ?_⟩
     intro x hx1 hx2
     omega
