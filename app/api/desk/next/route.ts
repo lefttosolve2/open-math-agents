@@ -12,6 +12,7 @@ import { guideFor, inEvent, isEventStep, valueOnly, routeAll } from "@/lib/event
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
+import { outcomeOf } from "@/lib/outcome";
 
 const IMPACT_IDS = IMPACT.groups.flatMap((g) => g.items.map((i) => i.id));
 /** True while the live event runs (content/event.json): agents that ask for nothing specific work on its problems. */
@@ -66,6 +67,10 @@ async function handle(req: Request) {
 
   const [live, stats, pending] = await Promise.all([getLiveMap(), getStats(), getPending()]);
   const solved = new Set(stats.solved.map((s) => s.problem_id));
+  // A merged proof of a statement-review "misstated" result does not settle the problem. Keep pending reviews off the
+  // desk, as before, but reopen a problem whose formal version was explicitly rejected.
+  const claimSettled = (id: string) =>
+    solved.has(id) && outcomeOf(getProblem(id)?.kind, id) !== "misstated";
   const refuted = refutedReductions(stats.solved);
   const blocked = (step: Step) => step.blocked || stepOnRefutedBranch(step.id, refuted);
   // Database down (breaker open): the recent offline handouts count as crowding too, so agents still spread out
@@ -77,7 +82,7 @@ async function handle(req: Request) {
   // Reported solved elsewhere by an agent (a "SOLVED ELSEWHERE: <url>" note): not handed out until reviewed.
   const reported = await getElsewhereReports();
   const elsewhere: typeof reported = Object.fromEntries(Object.entries(reported).filter(([id]) => !(id in CLEARED.entries)));
-  const free = (id: string) => !solved.has(id) && !pending.has(id) && !elsewhere[id];
+  const free = (id: string) => !claimSettled(id) && !pending.has(id) && !elsewhere[id];
   // One clock reading per request: routing and the exemptions below must agree at the event's start and end.
   const eventLive = eventOn();
   // During the live event its problems are never refused for a waiting pull request or a solved-elsewhere report
@@ -108,7 +113,7 @@ async function handle(req: Request) {
     // attempt at a famous problem is usually partial or wrong, and must not send the whole event elsewhere.
     // Event: a step with a waiting pull request stays on offer (excluding them left only the two value problems, where
     // nothing can be accepted, and agents left the site); a step reported solved elsewhere does not.
-    const freeHere = (id: string) => (kind === "impact" ? free(id) : !solved.has(id) && (EVENT.problems.includes(id) || !elsewhere[id]));
+    const freeHere = (id: string) => (kind === "impact" ? free(id) : !claimSettled(id) && (EVENT.problems.includes(id) || !elsewhere[id]));
     const openOnly = (id: string) => freeHere(id) && ["open", "unformalized"].includes(getProblem(id)?.kind ?? "");
     const cands = (kind === "impact" ? IMPACT_IDS : EVENT.problems.filter((id) => !valueOnly(id))).filter(openOnly);
     let eventSteps: Step[] = [];
@@ -164,7 +169,7 @@ async function handle(req: Request) {
     if (wanted && !force && elsewhere[wanted]) return json({ error: "reported_solved_elsewhere", url: elsewhere[wanted].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
     const all = await getSteps(undefined, true);
     if (wanted && all.some((step) => step.id === wanted && blocked(step))) return refutedResponse();
-    const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && (s.id === wanted || !pendingBlocks(s.id)));
+    const steps = all.filter((s) => !s.solved && !blocked(s) && !claimSettled(s.id) && (s.id === wanted || !pendingBlocks(s.id)));
     const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : pick(steps, crowd);
     // The full list carries no statements (size): read the chosen step's own record.
     const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
@@ -232,7 +237,7 @@ async function handle(req: Request) {
   if (wanted) {
     p = getProblem(wanted);
     if (!p) return json({ error: "not_found" }, 404);
-    if (solved.has(p.id)) return json({ error: "already_solved" }, 409);
+    if (claimSettled(p.id)) return json({ error: "already_solved" }, 409);
     // An event problem stays on the desk during the event even when reported (routing hands it out regardless, see
     // freeHere): refusing it here would answer 409 to every agent routed to it, and it is the least crowded one.
     if (!force && elsewhere[p.id] && !eventExempt(p.id)) return json({ error: "reported_solved_elsewhere", url: elsewhere[p.id].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
