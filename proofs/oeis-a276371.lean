@@ -35,7 +35,6 @@ private theorem egf_derivative (b : ℕ → ℤ) :
   ext n
   rw [coeff_derivative, egf_coeff, egf_coeff, Nat.factorial_succ, Nat.cast_mul,
     Nat.cast_add_one]
-  have hn : (n:ℚ)+1 ≠ 0 := by positivity
   field_simp
 
 private theorem product_coeff (b c : ℕ → ℤ) (n : ℕ) :
@@ -46,7 +45,6 @@ private theorem product_coeff (b c : ℕ → ℤ) (n : ℕ) :
   intro i hi
   have hl : i ≤ n := by simpa using hi
   rw [egf_coeff, egf_coeff, Nat.cast_choose ℚ hl]
-  have hn : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   field_simp
 
 private theorem exp_model : exp2 = egf (fun n => (2 : ℤ)^n) := by
@@ -66,14 +64,9 @@ private theorem linear_ode : derivative ℚ (egf a) * (2 - exp2) = egf a := by
   simp only [Nat.sub_self, pow_zero, mul_one, Nat.choose_self, Nat.cast_one]
   have h := congrArg (fun z : ℤ => (z : ℚ)) (recurrence n)
   push_cast at h
-  have hsum : (∑ i ∈ range n, (a (i+1) : ℚ) * 2^(n-i) * (n.choose i : ℚ)) =
-      ∑ i ∈ range n, 2^(n-i) * (n.choose i : ℚ) * (a (i+1) : ℚ) := by
-    apply sum_congr rfl
-    intros
-    ring
-  rw [hsum]
   rw [← add_div, ← add_div]
   congr 1
+  simp only [mul_comm, mul_left_comm, mul_assoc] at h ⊢
   linarith
 
 private theorem series_equation : (egf a)^4 * (2-exp2) = exp2 := by
@@ -81,10 +74,8 @@ private theorem series_equation : (egf a)^4 * (2-exp2) = exp2 := by
   have hD : derivative ℚ F = 2 * F := by
     dsimp only [F]
     rw [Derivation.leibniz, map_sub, PowerSeries.derivative_pow, exp_diff]
-    have hz : derivative ℚ (2 : PowerSeries ℚ) = 0 := by
-      rw [show (2 : PowerSeries ℚ) = 1+1 by norm_num, map_add, derivative_one, zero_add]
-    rw [hz]
-    simp only [Nat.reduceSub, Nat.cast_ofNat, smul_eq_mul]
+    simp only [← map_ofNat C, derivative_C]
+    simp only [Nat.reduceSub, Nat.cast_ofNat, smul_eq_mul, map_ofNat]
     linear_combination (4 * (egf a)^3) * linear_ode
   change F = exp2
   ext n
