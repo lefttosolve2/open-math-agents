@@ -77,25 +77,11 @@ theorem step_value {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem supporting_derivative {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f) (x z : E) :
     fderiv ℝ f x (z - x) ≤ f z - f x := by
-  let p := fun a : ℝ => x + a • (z - x)
-  have hp : ConvexOn ℝ Set.univ (fun a : ℝ => f (p a)) := by
-    refine ⟨convex_univ, ?_⟩
-    intro a _ b _ s t hs ht hst
-    have heq : p (s • a + t • b) = s • p a + t • p b := by
-      dsimp [p]
-      calc
-        _ = (s + t) • x + (s * a + t * b) • (z - x) := by rw [hst, one_smul]
-        _ = _ := by module
-    change f (p (s • a + t • b)) ≤ s • f (p a) + t • f (p b)
-    rw [heq]
-    exact hf.2 (Set.mem_univ _) (Set.mem_univ _) hs ht hst
-  have hd0 : HasDerivAt p (z - x) 0 := by
-    change HasDerivAt ((fun _ : ℝ => x) + fun a : ℝ => a • (z - x)) (z - x) 0
-    simpa only [id_eq, zero_add, one_smul] using
-      ((hasDerivAt_const (0 : ℝ) x).add ((hasDerivAt_id (0 : ℝ)).smul_const (z - x)))
-  have hdx := (hd x).hasFDerivAt.comp_hasDerivAt_of_eq 0 hd0 (by simp [p])
-  have h := hp.le_slope_of_hasDerivAt (Set.mem_univ (0 : ℝ)) (Set.mem_univ 1) zero_lt_one hdx
-  simpa [slope_def_field, p] using h
+  have hp := hf.comp_affineMap (AffineMap.lineMap x z)
+  have hdx := (hd x).hasFDerivAt.comp_hasDerivAt_of_eq 0
+    (AffineMap.hasDerivAt_lineMap (a := x) (b := z) (x := 0)) (by simp)
+  have h := hp.le_slope_of_hasDerivAt (by simp) (by simp) zero_lt_one hdx
+  simpa [slope_def_field, Function.comp_def] using h
 
 theorem gradient_descent_bound {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) (hd : Differentiable ℝ f)
@@ -157,12 +143,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2510_00823.main := by
   refine ⟨fun k => (hgrad k).2, ?_⟩
   intro K _
   have hsum := Finset.sum_le_sum (s := Finset.range K) (fun k _ => (hgrad k).1)
-  have htelescope (n : ℕ) :
-      (∑ k ∈ Finset.range n, (f (x k) - f (x (k + 1)))) = f (x 0) - f (x n) := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [Finset.sum_range_succ, ih]; ring
-  rw [htelescope] at hsum
+  rw [Finset.sum_range_sub' (fun k => f (x k))] at hsum
   have htotal := hsum.trans (sub_le_sub_left (hmin (hx K)) _)
   have hnonneg : 0 ≤ (∑ k ∈ Finset.range K, r k) := Finset.sum_nonneg fun k _ => (hr k).le
   rw [Finset.sum_congr rfl (fun k _ =>
