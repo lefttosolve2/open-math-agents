@@ -31,22 +31,15 @@ lemma residue_class {q p : ℕ} (hq : q.Prime) (hp : p.Prime) (hq3 : 3 ≤ q)
   have hpodd := hp.mod_two_eq_one_iff_ne_two.mpr hp2
   have hqodd := hq.mod_two_eq_one_iff_ne_two.mpr (show q ≠ 2 by omega)
   have hlt : largestNonresidue p < q := lt_of_le_of_lt h (largest_lt hq.pos)
-  have hn1 : IsSquare (-1 : ZMod p) := by
+  have res (a : ℕ) (ha : 1 ≤ a) (ha2 : a ≤ 2) : IsSquare (-(a : ZMod p)) := by
     by_contra hn
-    have hc : ((p-1 : ℕ) : ZMod p) = -1 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ p)]
-      simp
-    have hb := le_largest (show p-1 < p by omega) (hc ▸ hn)
+    have hb := le_largest (show p-a < p by omega)
+      (by simpa [Nat.cast_sub (by omega : a ≤ p)] using hn)
     omega
-  have hmod4 := ZMod.exists_sq_eq_neg_one_iff.mp hn1
-  have hn2 : IsSquare (-2 : ZMod p) := by
-    by_contra hn
-    have hc : ((p-2 : ℕ) : ZMod p) = -2 := by
-      rw [Nat.cast_sub (by omega : 2 ≤ p)]
-      simp
-    have hb := le_largest (show p-2 < p by omega) (hc ▸ hn)
-    omega
-  have hmod8 := (ZMod.exists_sq_eq_neg_two_iff hp2).mp hn2
+  have hmod4 := ZMod.exists_sq_eq_neg_one_iff.mp
+    (by simpa using res 1 le_rfl (by decide))
+  have hmod8 := (ZMod.exists_sq_eq_neg_two_iff hp2).mp
+    (by simpa using res 2 (by decide) le_rfl)
   omega
 
 end A088199Proof
