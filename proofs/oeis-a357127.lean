@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a357127
-import Mathlib.Tactic.Simproc.Factors
 
 /-! Shorter disproof: `a 35 = a 61 = 97` (the greatest prime factors of `35^3 - 1` and `61^3 - 1`,
 computed by the `Nat.primeFactorsList` simproc), but `gcd(35^2+35+1, 61^2+61+1) = 1261 ≠ 97`. -/
