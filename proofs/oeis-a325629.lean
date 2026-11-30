@@ -1,0 +1,6 @@
+import OMAStatements.S_oeis_a325629
+
+open OMA.S_oeis_a325629
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a325629.main := by
+  decide
