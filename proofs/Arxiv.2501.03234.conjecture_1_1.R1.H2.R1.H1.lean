@@ -1,5 +1,4 @@
 import OMAReductions.R_Arxiv_2501_03234_conjecture_1_1_R1_H2_R1
-import Mathlib
 
 /-! Odd harmonic sums are subadditive at multiplicative odd endpoints. -/
 open Finset
@@ -23,9 +22,7 @@ lemma oddHarm_product (k l : ℕ) :
     rw [Nat.mul_succ, ← Nat.add_assoc, sum_range_add, sum_range_succ (n := l)]
     have b := sum_le_sum (s := range width) (fun j _ => block j)
     rw [sum_const, card_range, nsmul_eq_mul] at b
-    have cancel : (width:ℚ) * (1 / ((width:ℚ)*(2*l+1))) = 1/(2*l+1) := by
-      have hw : (width:ℚ) ≠ 0 := by dsimp [width]; positivity
-      field_simp
+    have cancel : (width:ℚ) * (1 / ((width:ℚ)*(2*l+1))) = 1/(2*l+1) := by grind
     rw [cancel] at b
     exact (add_le_add ih b).trans_eq (add_assoc _ _ _)
 
