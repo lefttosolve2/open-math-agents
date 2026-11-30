@@ -4,12 +4,14 @@ import OMAReductions.R_wp_kusner_conjecture_R1
 An axis-parallel edge forces every other vertex onto its coordinate midplane.
 Deleting that coordinate then embeds all but the two endpoints isometrically
 in one dimension less. Thus above the base dimension only configurations
-without an axis-parallel edge need an independent bound.
+without an axis-parallel edge need an independent bound. The coordinate-level
+rank bound also settles every configuration with fewer than 2d non-base levels.
 -/
 
 namespace OMA.R_wp_kusner_conjecture_R1_H3_R2
 
 open OMA.S_wp_kusner_conjecture
+open scoped Classical
 
 def H1 : Prop :=
   ∀ S : Finset (Fin 5 → ℝ),
@@ -19,7 +21,79 @@ def H2 : Prop :=
   ∀ d : ℕ, 6 ≤ d → ∀ S : Finset (Fin d → ℝ),
     (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
     (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin d, ∃ j ≠ i, a j ≠ b j) →
+    2*d ≤ ∑ i, ((S.image (fun x => x i)).card - 1) →
     S.card ≤ 2 * d
+
+/-- One constant and one indicator per non-base coordinate level suffice to
+distinguish all the rows of a positive equilateral distance matrix. -/
+lemma level_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) :
+    S.card ≤ 1 + ∑ i, ((S.image (fun x => x i)).card - 1) := by
+  classical
+  by_cases hr : 0 < r
+  swap
+  · have h := OMA.R_wp_kusner_conjecture_R1.card_le_one_of_nonpos S r (le_of_not_gt hr) he
+    omega
+  obtain hEmpty | ⟨b, hb⟩ := S.eq_empty_or_nonempty
+  · simp [hEmpty]
+  let levels (i : Fin d) := S.image (fun x => x i)
+  let I := Option ((i : Fin d) × ↥((levels i).erase (b i)))
+  let row (x : S) : I → ℝ := fun k => match k with
+    | none => 1
+    | some ⟨i,t⟩ => if x.val i = t.val then 1 else 0
+  have li : LinearIndependent ℝ row := by
+    refine Fintype.linearIndependent_iff.mpr ?_
+    intro c hc y
+    have atCol (k : I) : ∑ x, c x * row x k = 0 := by
+      simpa [Finset.sum_apply] using congrFun hc k
+    have total : ∑ x, c x = 0 := by simpa [row] using atCol none
+    have fiber (i : Fin d) (t : ℝ) (ht : t ∈ (levels i).erase (b i)) :
+        ∑ x : S, (if x.val i = t then c x else 0) = 0 := by
+      simpa [row, mul_ite] using atCol (some ⟨i, ⟨t,ht⟩⟩)
+    have coord (i : Fin d) : ∑ x : S, c x * |x.val i - y.val i| = 0 := by
+      let f (t : ℝ) := |t - y.val i|
+      let L := (levels i).erase (b i)
+      have expand (x : S) : f (x.val i) = f (b i) +
+          ∑ t ∈ L, if x.val i = t then f t - f (b i) else 0 := by
+        by_cases h : x.val i = b i
+        · simp [h, L]
+        · have hx : x.val i ∈ L := Finset.mem_erase.mpr ⟨h, Finset.mem_image_of_mem _ x.property⟩
+          simp [hx]
+      change ∑ x : S, c x * f (x.val i) = 0
+      simp_rw [expand, mul_add, Finset.mul_sum, mul_ite, mul_zero, Finset.sum_add_distrib]
+      rw [← Finset.sum_mul, total, zero_mul, zero_add, Finset.sum_comm]
+      apply Finset.sum_eq_zero
+      intro t ht
+      simpa only [ite_mul, zero_mul, Finset.sum_mul] using
+        congrArg (fun z : ℝ => z * (f t - f (b i))) (fiber i t ht)
+    have weighted : ∑ x : S, c x * l1dist x.val y.val = 0 := by
+      simp_rw [l1dist, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_eq_zero fun i _ => coord i
+    have each (x : S) : l1dist x.val y.val = if x = y then 0 else r := by
+      split_ifs with h
+      · simp [h,l1dist]
+      · exact he _ x.property _ y.property (fun e => h (Subtype.ext e))
+    simp_rw [each, mul_ite, mul_zero] at weighted
+    have eq (x : S) : (if x = y then 0 else c x * r) =
+        c x * r - (if x = y then c x * r else 0) := by split <;> simp
+    simp_rw [eq] at weighted
+    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, total] at weighted
+    simpa [hr.ne', mul_eq_zero] using weighted
+  have bound := li.fintype_card_le_finrank
+  have hm (i : Fin d) : b i ∈ levels i := Finset.mem_image_of_mem _ hb
+  simpa [I, Module.finrank_pi, Fintype.card_sigma, Finset.card_erase_of_mem, hm,
+    levels, Nat.add_comm] using bound
+
+/-- With at most two levels on each coordinate, there are at most d+1 points. -/
+lemma binary_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r)
+    (hb : ∀ i : Fin d, (S.image (fun x => x i)).card ≤ 2) : S.card ≤ d+1 := by
+  have h := level_bound S r he
+  have h' : (∑ i : Fin d, ((S.image (fun x => x i)).card - 1)) ≤ ∑ _ : Fin d, 1 :=
+    Finset.sum_le_sum fun i _ => by have := hb i; omega
+  simp at h'
+  omega
 
 lemma split_dist {n : ℕ} (i : Fin (n+1)) (x y : Fin (n+1) → ℝ) :
     l1dist x y = |x i - y i| + l1dist (i.removeNth x) (i.removeNth y) := by
@@ -79,7 +153,11 @@ theorem main : H1 → H2 → OMA.R_wp_kusner_conjecture_R1.H3 := by
   | succ n hn ih =>
     intro S hS
     by_cases hg : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin (n+1), ∃ j ≠ i, a j ≠ b j
-    · exact generic _ (by omega) S hS hg
+    · by_cases hcut : 2*(n+1) ≤ ∑ i, ((S.image (fun x => x i)).card - 1)
+      · exact generic _ (by omega) S hS hg hcut
+      · obtain ⟨r, he⟩ := hS
+        have := level_bound S r he
+        omega
     · push Not at hg
       obtain ⟨a, ha, b, hb, hne, i, haxis⟩ := hg
       obtain ⟨r, he⟩ := hS
