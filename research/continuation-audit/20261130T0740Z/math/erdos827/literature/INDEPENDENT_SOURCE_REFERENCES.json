@@ -1,0 +1,158 @@
+{
+  "analytical_derivations": [
+    "Fixed-chord multiplicity two from strong general position",
+    "Inversion circle equation and line distance",
+    "Degree-two saturation and dual center rings",
+    "Two versus four distinct complex common tangents under projective transformations"
+  ],
+  "exhaustive_search": false,
+  "kind": "Independently opened primary-source statements and explicit access limits",
+  "proof_scope": "Applicability and elementary derivations reviewed; no re-proof of all cited primary theorems, no rebuilt external formalization.",
+  "repository_access": "tharunekam/open-math-agents only",
+  "review_date": "2026-11-30",
+  "sources": [
+    {
+      "finding": "Original finite claim and reviewed witness-selection issue; no assertion that the claim is false.",
+      "id": "MR14",
+      "location": "Theorem 1.2 and Section 3; v1 submission record",
+      "reviewer_retrieval_refs": [
+        "turn718306364view1",
+        "turn382614348view0"
+      ],
+      "url": "https://arxiv.org/abs/1402.6276v1"
+    },
+    {
+      "finding": "Online 2014-08-28; February 2015 issue. Full typeset proof not obtained or compared.",
+      "id": "MR14-journal",
+      "location": "Publisher metadata and accessible subscription preview",
+      "reviewer_retrieval_refs": [
+        "turn382614348view1"
+      ],
+      "url": "https://doi.org/10.1007/s10474-014-0443-z"
+    },
+    {
+      "finding": "Repeats the small bounds; not an independent finite repair.",
+      "id": "Slides14",
+      "location": "Slide 7",
+      "reviewer_retrieval_refs": [
+        "turn659276069view1",
+        "turn148262109view2"
+      ],
+      "url": "https://www.nekomath.com/static/slides/KaleidoscopeCircunradios.pdf"
+    },
+    {
+      "finding": "Repeats small bounds and announces a sunflower theorem; no new finite proof in the inspected report.",
+      "id": "OWR14",
+      "location": "Printed pages 2268-2269",
+      "reviewer_retrieval_refs": [
+        "turn196709218view0"
+      ],
+      "url": "https://ems.press/content/serial-article-files/46530"
+    },
+    {
+      "finding": "Parameters (3,2,2) apply. Constant unspecified; no explicit 37-point theorem found. The entire proof is not independently re-proved.",
+      "id": "MRR15",
+      "location": "Retrieved v1; Theorem 1, Corollary 1(1), Sections 2-3",
+      "reviewer_retrieval_refs": [
+        "turn578903246view0",
+        "turn963823850view0",
+        "turn963823850view1"
+      ],
+      "url": "https://arxiv.org/pdf/1505.05170"
+    },
+    {
+      "finding": "Line-area theorem with no-six-common-conic-tangents assumption; the direct dense-fan translation violates it.",
+      "id": "DMNN20",
+      "location": "Retrieved v2; Theorem 1.8, Section 4, final discussion",
+      "reviewer_retrieval_refs": [
+        "turn578903246view1",
+        "turn382614348view3"
+      ],
+      "url": "https://arxiv.org/pdf/1902.03166"
+    },
+    {
+      "finding": "Reports n4=7 and explicitly excludes k>=5. Code project not accessed or rebuilt.",
+      "id": "KSR26",
+      "location": "Author manuscript 2026-10-03; Theorem 1 and Section 9",
+      "reviewer_retrieval_refs": [
+        "turn659276069view0",
+        "turn148262109view0",
+        "turn148262109view1"
+      ],
+      "url": "https://computoergosum.com/en/principia/papers/erdos827-distinct-circumradii.pdf"
+    },
+    {
+      "finding": "Small congruent-circle counts. Full article inaccessible; no claim about all its lemmas.",
+      "id": "HM86",
+      "location": "Indexed publisher abstract only",
+      "reviewer_retrieval_refs": [
+        "turn148262109search0"
+      ],
+      "url": "https://doi.org/10.1016/0012-365X(86)90011-7"
+    },
+    {
+      "finding": "Starts with a Poncelet polygon and two conics; no converse for arbitrary fan rings.",
+      "id": "S05",
+      "location": "Preprint dated 2005-03-13; Theorem 1.1",
+      "reviewer_retrieval_refs": [
+        "turn863593333view0",
+        "turn770715253view0"
+      ],
+      "url": "https://www.math.brown.edu/reschwar/Papers/grid.pdf"
+    },
+    {
+      "finding": "Starts with a Poncelet polygon and compatible cyclic tangencies; displayed theorem has odd order.",
+      "id": "LT05",
+      "location": "Retrieved v1; Section 1 and Theorem 1",
+      "reviewer_retrieval_refs": [
+        "turn863593333view1",
+        "turn770715253view1",
+        "turn920126919view1"
+      ],
+      "url": "https://arxiv.org/pdf/math/0511009"
+    },
+    {
+      "finding": "Complex projective porism under line-arrangement and circumscribed-conic hypotheses; not a finite exclusion.",
+      "id": "V12",
+      "location": "Theorem 3.1",
+      "reviewer_retrieval_refs": [
+        "turn863593333view2",
+        "turn770715253view2"
+      ],
+      "url": "https://arxiv.org/pdf/1202.2340"
+    },
+    {
+      "finding": "Weakly convex closed odd polygon and labeled pentagram equivalence are required.",
+      "id": "I22",
+      "location": "Theorem A",
+      "reviewer_retrieval_refs": [
+        "turn863593333view3",
+        "turn770715253view3",
+        "turn920126919view0"
+      ],
+      "url": "https://doi.org/10.1112/S0010437X22007345"
+    },
+    {
+      "finding": "Constructions from a Poncelet grid, not a converse. Publisher date 2026-07-14 checked.",
+      "id": "BGRT26",
+      "location": "Theorem 3.1, Lemma 3.2, online publication metadata",
+      "reviewer_retrieval_refs": [
+        "turn863593333view5",
+        "turn770715253view4",
+        "turn770715253view5",
+        "turn196709218view2"
+      ],
+      "url": "https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/when-grunbaum-meets-poncelet-infinite-classes-of-movable-n4-configurations/B3303AD0D1DE20B9AD18C5089AC085E3"
+    },
+    {
+      "finding": "Imported problem record; no new bound. No linked external code accessed.",
+      "id": "aiXiv-record",
+      "location": "Record type and stated scope",
+      "reviewer_retrieval_refs": [
+        "turn659276069view4",
+        "turn148262109view4"
+      ],
+      "url": "https://aixiv.online/abs/2609.02602"
+    }
+  ]
+}

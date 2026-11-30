@@ -1,0 +1,18 @@
+{
+  "kind": "author literature review manifest",
+  "date": "2026-11-30",
+  "mathematical_status": "H3 remains open; no finite repair located in searched sources",
+  "independent_review": "not performed for this new literature note",
+  "files": [
+    {
+      "file": "PRIMARY_LITERATURE_H3_CHECK.md",
+      "bytes": 14145,
+      "sha256": "82aa4a1aeac777151a4a4e73de03135a382c0488ccc913aa67b8d5c9b88903b3"
+    },
+    {
+      "file": "PRIMARY_LITERATURE_SOURCES.json",
+      "bytes": 7688,
+      "sha256": "fb14462c9c63bf6ba7c2cfa9851c5cbae3b084743b1ba64285aea0761c3afc3f"
+    }
+  ]
+}

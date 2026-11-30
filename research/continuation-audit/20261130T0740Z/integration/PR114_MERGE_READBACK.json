@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "repository": "tharunekam/open-math-agents",
+  "pr": 114,
+  "merge_commit": "f5e8f051734f0b1a0737824748cdc1f13f071724",
+  "pr_head": "246c1c8ea642df574243bcde996f04c414a6ce35",
+  "first_parent": "c6b6b50fcac086dd46e0e74661e5d62eeba6e1c7",
+  "packet_tree": "a6c7ec1486ed677aa2808dc682952d304a0462c7",
+  "verified_files_including_manifest": 183,
+  "manifest_sha256": "36a6af728f7bbba21e6ac1203f4940a3d57198e212a6d78f6b54ba5519353a56",
+  "scope": "All 183 remote packet blobs and modes match; every local content hash and length matches the manifest. Full base-to-merge API comparison separately confirmed exactly 183 additions confined to this prefix.",
+  "ci": {
+    "pr_head_run": 46388520459,
+    "pr_head_conclusion": "success",
+    "post_merge_run": 46392548453,
+    "post_merge_status_at_observation": "completed",
+    "post_merge_conclusion": "success",
+    "post_merge_job_id": 141758341646
+  }
+}

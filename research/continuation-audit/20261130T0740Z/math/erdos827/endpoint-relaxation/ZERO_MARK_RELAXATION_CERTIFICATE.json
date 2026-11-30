@@ -1,0 +1,1284 @@
+{
+  "all_passed": true,
+  "apex_profile_counts": {
+    "1": 16,
+    "2": 21
+  },
+  "apex_profiles": {
+    "1": {
+      "aggregates": {
+        "adjacency_mass": 1224,
+        "clean_pair_capacity": 2673,
+        "degree_one_fan_vertices": 36,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_fan_vertices": 612,
+        "dense_count": 1,
+        "dense_excess": 864,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 7758,
+        "packing_slack": 0,
+        "phi": 594,
+        "triangle_flags": 0,
+        "two_step_ordered_pairs": 1188
+      },
+      "multiplicities": {
+        "C12": 46,
+        "C36": 1,
+        "C6_plus_three_two_edge_paths": 1,
+        "six_two_edge_paths": 2,
+        "three_two_edge_paths": 1
+      }
+    },
+    "2": {
+      "aggregates": {
+        "adjacency_mass": 1224,
+        "clean_pair_capacity": 3105,
+        "degree_one_fan_vertices": 36,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_fan_vertices": 612,
+        "dense_count": 2,
+        "dense_excess": 1728,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 8622,
+        "packing_slack": 0,
+        "phi": 594,
+        "triangle_flags": 0,
+        "two_step_ordered_pairs": 1188
+      },
+      "multiplicities": {
+        "C12": 43,
+        "C36": 2,
+        "C6_plus_three_two_edge_paths": 1,
+        "six_two_edge_paths": 2,
+        "three_two_edge_paths": 1
+      }
+    }
+  },
+  "check_count": 95,
+  "checks": [
+    {
+      "lhs": "37",
+      "name": "apex count",
+      "relation": "=",
+      "rhs": "37",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "23310",
+      "name": "fan edge mass",
+      "relation": "=",
+      "rhs": "23310",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "58",
+      "name": "dense count",
+      "relation": "=",
+      "rhs": "58",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "305190",
+      "name": "fan energy",
+      "relation": "=",
+      "rhs": "305190",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "22644",
+      "name": "degree-two fan vertex count",
+      "relation": "=",
+      "rhs": "22644",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "45288",
+      "name": "ordered shared-chord adjacency",
+      "relation": "=",
+      "rhs": "45288",
+      "source": "fan inventory"
+    },
+    {
+      "lhs": "21978",
+      "name": "exact source graph slack",
+      "relation": "=",
+      "rhs": "21978",
+      "source": "source_phi_partition"
+    },
+    {
+      "lhs": "0",
+      "name": "zero triangle flags",
+      "relation": "=",
+      "rhs": "0",
+      "source": "source_phi_partition"
+    },
+    {
+      "lhs": "0",
+      "name": "zero double-common flags",
+      "relation": "=",
+      "rhs": "0",
+      "source": "source_phi_partition"
+    },
+    {
+      "lhs": "67266",
+      "name": "source degree/slack identity",
+      "relation": "=",
+      "rhs": "67266",
+      "source": "source_degree_identity"
+    },
+    {
+      "lhs": "23310",
+      "name": "source slack partition",
+      "relation": "=",
+      "rhs": "23310",
+      "source": "source_phi_partition"
+    },
+    {
+      "lhs": "305190",
+      "name": "packing identity",
+      "relation": "=",
+      "rhs": "305190",
+      "source": "PACKING_RESIDUAL (2)"
+    },
+    {
+      "lhs": "22644",
+      "name": "chord profile",
+      "relation": "=",
+      "rhs": "22644",
+      "source": "PACKING_RESIDUAL section 9"
+    },
+    {
+      "lhs": "35",
+      "name": "third-point chord profile",
+      "relation": "=",
+      "rhs": "35",
+      "source": "PACKING_RESIDUAL section 9"
+    },
+    {
+      "lhs": "22644",
+      "name": "chord deficit",
+      "relation": "=",
+      "rhs": "22644",
+      "source": "PACKING_RESIDUAL (1)"
+    },
+    {
+      "lhs": "22644",
+      "name": "four-set collision identity",
+      "relation": "=",
+      "rhs": "22644",
+      "source": "PACKING_RESIDUAL (1)"
+    },
+    {
+      "lhs": "305190",
+      "name": "shared-apex pair identity",
+      "relation": "=",
+      "rhs": "305190",
+      "source": "shared-edge counting identity"
+    },
+    {
+      "lhs": "7770",
+      "name": "triple histogram size",
+      "relation": "=",
+      "rhs": "7770",
+      "source": "PACKING_RESIDUAL (10)"
+    },
+    {
+      "lhs": "45288",
+      "name": "triple containment mass",
+      "relation": "=",
+      "rhs": "45288",
+      "source": "PACKING_RESIDUAL (10)"
+    },
+    {
+      "lhs": "435897",
+      "name": "five-set histogram size",
+      "relation": "=",
+      "rhs": "435897",
+      "source": "PACKING_RESIDUAL (10)"
+    },
+    {
+      "lhs": "373626",
+      "name": "five-set containment mass",
+      "relation": "=",
+      "rhs": "373626",
+      "source": "PACKING_RESIDUAL (10)"
+    },
+    {
+      "lhs": "109890",
+      "name": "exact pair-shadow identity",
+      "relation": "=",
+      "rhs": "109890",
+      "source": "PACKING_RESIDUAL (11)"
+    },
+    {
+      "lhs": "1429",
+      "name": "shadow slack definition",
+      "relation": "=",
+      "rhs": "1429",
+      "source": "PACKING_RESIDUAL (2)"
+    },
+    {
+      "lhs": "7145",
+      "name": "shadow slack identity",
+      "relation": "=",
+      "rhs": "7145",
+      "source": "PACKING_RESIDUAL (13)"
+    },
+    {
+      "lhs": "12105",
+      "name": "link path count",
+      "relation": "=",
+      "rhs": "12105",
+      "source": "GP_SHADOW_K57 section 1"
+    },
+    {
+      "lhs": "1332",
+      "name": "extension deficit",
+      "relation": "=",
+      "rhs": "1332",
+      "source": "GP_SHADOW_K58 section 4"
+    },
+    {
+      "lhs": "7595",
+      "name": "block orders are seven times components",
+      "relation": "=",
+      "rhs": "7595",
+      "source": "chosen scalar block data"
+    },
+    {
+      "lhs": "23310",
+      "name": "original excess hypothesis",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "26802",
+      "source": "registered H3"
+    },
+    {
+      "lhs": "114",
+      "name": "original hull hypothesis",
+      "relation": "<=",
+      "rhs": "222",
+      "slack": "108",
+      "source": "registered H3"
+    },
+    {
+      "lhs": "778554",
+      "name": "original weighted-link hypothesis",
+      "relation": "<=",
+      "rhs": "826002",
+      "slack": "47448",
+      "source": "registered H3"
+    },
+    {
+      "lhs": "305190",
+      "name": "original fan hypothesis",
+      "relation": "<=",
+      "rhs": "803862",
+      "slack": "498672",
+      "source": "registered H3"
+    },
+    {
+      "lhs": "327866",
+      "name": "actual retained vertex budget",
+      "relation": "<=",
+      "rhs": "328500",
+      "slack": "634",
+      "source": "PACKING_RESIDUAL (3)"
+    },
+    {
+      "lhs": "21978",
+      "name": "retained graph profile",
+      "relation": "<=",
+      "rhs": "21978",
+      "slack": "0",
+      "source": "CONIC_INCIDENCE (1) derivation"
+    },
+    {
+      "lhs": "49478",
+      "name": "retained budget before eliminating Phi",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "634",
+      "source": "PACKING_RESIDUAL (4)"
+    },
+    {
+      "lhs": "49478",
+      "name": "retained conic budget",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "634",
+      "source": "CONIC_INCIDENCE (1)"
+    },
+    {
+      "lhs": "11988",
+      "name": "arbitrary-family shadow refinement",
+      "relation": "<=",
+      "rhs": "2500750",
+      "slack": "2488762",
+      "source": "PACKING_RESIDUAL (19)"
+    },
+    {
+      "lhs": "23310",
+      "name": "K57 link cover",
+      "relation": "<=",
+      "rhs": "23696",
+      "slack": "386",
+      "source": "GP_SHADOW_K57 (2)"
+    },
+    {
+      "lhs": "39060",
+      "name": "K57 K7 charge",
+      "relation": "<=",
+      "rhs": "39060",
+      "slack": "0",
+      "source": "GP_SHADOW_K57 (3)"
+    },
+    {
+      "lhs": "23310",
+      "name": "K57 mixed shadow bound",
+      "relation": "<=",
+      "rhs": "299507/12",
+      "slack": "19787/12",
+      "source": "GP_SHADOW_K57 (4)"
+    },
+    {
+      "lhs": "23310",
+      "name": "K58 link cover",
+      "relation": "<=",
+      "rhs": "23696",
+      "slack": "386",
+      "source": "GP_SHADOW_K58 (2)"
+    },
+    {
+      "lhs": "7595",
+      "name": "K58 first block bound",
+      "relation": "<=",
+      "rhs": "7595",
+      "slack": "0",
+      "source": "GP_SHADOW_K58 (3)"
+    },
+    {
+      "lhs": "7595",
+      "name": "K58 second block bound",
+      "relation": "<=",
+      "rhs": "7595",
+      "slack": "0",
+      "source": "GP_SHADOW_K58 (4)"
+    },
+    {
+      "lhs": "23310",
+      "name": "K58 combined block bound",
+      "relation": "<=",
+      "rhs": "23818",
+      "slack": "508",
+      "source": "GP_SHADOW_K58 (5)"
+    },
+    {
+      "lhs": "0",
+      "name": "unconditional conic bound",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0",
+      "source": "GEOMETRIC_FLAG_CAP"
+    },
+    {
+      "lhs": "0",
+      "name": "mixed conic bound",
+      "relation": "<=",
+      "rhs": "21435/8",
+      "slack": "21435/8",
+      "source": "MIXED_FIVE_FLAG_BUDGET (1)"
+    },
+    {
+      "lhs": "0",
+      "name": "K57 conic bound",
+      "relation": "<=",
+      "rhs": "217",
+      "slack": "217",
+      "source": "GP_SHADOW_K57 (5)"
+    },
+    {
+      "lhs": "0",
+      "name": "K58 conic bound",
+      "relation": "<=",
+      "rhs": "155",
+      "slack": "155",
+      "source": "GP_SHADOW_K58 (6)"
+    },
+    {
+      "lhs": "374389/8",
+      "name": "mixed-conic retained budget",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "26507/8",
+      "source": "MIXED_FIVE_FLAG_BUDGET (5)"
+    },
+    {
+      "lhs": "0",
+      "name": "retained K58 endpoint",
+      "relation": "<=",
+      "rhs": "18882",
+      "slack": "18882",
+      "source": "K58_ENDPOINT (1)"
+    },
+    {
+      "lhs": "0",
+      "name": "partial dense charge",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0",
+      "source": "PACKING_RESIDUAL (22)"
+    },
+    {
+      "lhs": "42",
+      "name": "saturated-fan lower bound",
+      "relation": "<=",
+      "rhs": "58",
+      "slack": "16",
+      "source": "K58_ENDPOINT"
+    },
+    {
+      "lhs": "0",
+      "name": "triangle mark count",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0",
+      "source": "TWO_RADIUS_SIX_CYCLE_EXCLUSION"
+    },
+    {
+      "lhs": "0",
+      "name": "triangle marked energy",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0",
+      "source": "TWO_RADIUS_SIX_CYCLE_EXCLUSION"
+    },
+    {
+      "lhs": "0",
+      "name": "upper marked multiplicity",
+      "relation": "<=",
+      "rhs": "565092",
+      "slack": "565092",
+      "source": "MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP (1)"
+    },
+    {
+      "lhs": "0",
+      "name": "no four-cycle marks",
+      "relation": "=",
+      "rhs": "0",
+      "source": "C=0 in the individual fan inventory"
+    },
+    {
+      "lhs": "435897",
+      "name": "all-five collision coverage",
+      "relation": "<=",
+      "rhs": "503577",
+      "slack": "67680",
+      "source": "corrected five-set collision count"
+    },
+    {
+      "lhs": "107656",
+      "name": "proper collisions cover clean five-sets",
+      "relation": "<=",
+      "rhs": "129951",
+      "slack": "22295",
+      "source": "no-rainbow branch"
+    },
+    {
+      "lhs": "107656",
+      "name": "clean-five witness allocation",
+      "relation": "=",
+      "rhs": "107656",
+      "source": "chosen apex-wise scalar allocation"
+    },
+    {
+      "lhs": "2356",
+      "name": "apex 0: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "317",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 1: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 2: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 3: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 4: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 5: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 6: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 7: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 8: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 9: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 10: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 11: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 12: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 13: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 14: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "2673",
+      "name": "apex 15: clean-pair budget",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 16: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 17: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 18: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 19: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 20: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 21: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 22: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 23: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 24: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 25: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 26: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 27: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 28: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 29: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 30: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 31: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 32: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 33: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 34: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 35: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    },
+    {
+      "lhs": "3105",
+      "name": "apex 36: clean-pair budget",
+      "relation": "<=",
+      "rhs": "3105",
+      "slack": "0",
+      "source": "individual fan inventory and retained vertex budget"
+    }
+  ],
+  "clean_five_apex_allocation": [
+    2356,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    2673,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105,
+    3105
+  ],
+  "five_face_histogram_M0_through_M5": [
+    107656,
+    316116,
+    5,
+    1085,
+    930,
+    10105
+  ],
+  "global_fan_totals": {
+    "adjacency_mass": 45288,
+    "clean_pair_capacity": 107973,
+    "degree_one_fan_vertices": 1332,
+    "degree_one_triangle_vertices": 1332,
+    "degree_two_fan_vertices": 22644,
+    "dense_count": 58,
+    "dense_excess": 50112,
+    "double_common_flags": 0,
+    "edges": 23310,
+    "energy": 305190,
+    "packing_slack": 0,
+    "phi": 21978,
+    "triangle_flags": 0,
+    "two_step_ordered_pairs": 43956
+  },
+  "individual_shapes": {
+    "C12": {
+      "adjacency_mass": 24,
+      "clean_pair_capacity": 42,
+      "degree_one_fan_vertices": 0,
+      "degree_one_triangle_vertices": 0,
+      "degree_two_fan_vertices": 12,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          0,
+          11
+        ]
+      ],
+      "edges": 12,
+      "energy": 132,
+      "phi": 12,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 24
+    },
+    "C36": {
+      "adjacency_mass": 72,
+      "clean_pair_capacity": 558,
+      "degree_one_fan_vertices": 0,
+      "degree_one_triangle_vertices": 0,
+      "degree_two_fan_vertices": 36,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          0,
+          35
+        ]
+      ],
+      "edges": 36,
+      "energy": 1260,
+      "phi": 36,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 72
+    },
+    "C6_plus_three_two_edge_paths": {
+      "adjacency_mass": 18,
+      "clean_pair_capacity": 51,
+      "degree_one_fan_vertices": 6,
+      "degree_one_triangle_vertices": 6,
+      "degree_two_fan_vertices": 9,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "edges": 12,
+      "energy": 132,
+      "phi": 6,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 12
+    },
+    "six_two_edge_paths": {
+      "adjacency_mass": 12,
+      "clean_pair_capacity": 60,
+      "degree_one_fan_vertices": 12,
+      "degree_one_triangle_vertices": 12,
+      "degree_two_fan_vertices": 6,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ]
+      ],
+      "edges": 12,
+      "energy": 132,
+      "phi": 0,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 0
+    },
+    "three_two_edge_paths": {
+      "adjacency_mass": 6,
+      "clean_pair_capacity": 12,
+      "degree_one_fan_vertices": 6,
+      "degree_one_triangle_vertices": 6,
+      "degree_two_fan_vertices": 3,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "edges": 6,
+      "energy": 30,
+      "phi": 0,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 0
+    }
+  },
+  "not_constructed": [
+    "GP37 point set",
+    "global colouring of triples",
+    "family of bad four-sets",
+    "simultaneous labeled fan decomposition",
+    "actual link graphs"
+  ],
+  "scalar_values": {
+    "A": 22644,
+    "B": 0,
+    "C": 0,
+    "E1": 305190,
+    "F": 0,
+    "H": 1429,
+    "K": 58,
+    "K7_components": 1085,
+    "N4": 11322,
+    "N5": 129951,
+    "P": 0,
+    "P4": 0,
+    "Phi": 21978,
+    "R": 3492,
+    "T": 12105,
+    "U": 0,
+    "V": 7145,
+    "W": 0,
+    "block_order": 7595,
+    "d": 11322,
+    "delta": 0,
+    "g": 1332,
+    "hull": 3,
+    "x_d22": 0,
+    "y_d4": 0
+  },
+  "scope": "Exact feasible point of the explicitly listed numerical relaxation only",
+  "triple_extension_histogram": {
+    "5": 1332,
+    "6": 6438
+  }
+}

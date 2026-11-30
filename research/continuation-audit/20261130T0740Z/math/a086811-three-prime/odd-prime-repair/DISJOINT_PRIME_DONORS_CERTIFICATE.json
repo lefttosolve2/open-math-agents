@@ -1,0 +1,4801 @@
+{
+  "bound_inputs_sha256": {
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb",
+    "../odd-prime-pairing/ODD_PRIME_PAIRING_CERTIFICATE.json": "ba01700c0aa5e9dd4fd8042e0d69140f419fbbc1958cfdaa353cb6fc7945cd03",
+    "../odd-prime-pairing/ODD_PRIME_PAIRING_OBSTRUCTION.md": "7377b3494734c2b86e4c6c4329c6d89532e155e828e665ddd0341cc5df583139",
+    "../odd-prime-pairing/signed_partition_fiber.py": "dd78f88c199e63fefdca469f1c2af50171c4262dafa5e956e95887e996cc694a"
+  },
+  "examples": [
+    {
+      "N": 15,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "1/144",
+        "E": "25/24",
+        "E0": "1"
+      },
+      "combined_positive_block_weight": "1/144",
+      "donor_count": 3,
+      "eligible_j_count": 1,
+      "families": [
+        {
+          "donor_mass": "17/1152",
+          "j": 15,
+          "m": 2,
+          "original_rows": [
+            {
+              "L": 15,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "15": 2
+              },
+              "reduced_weight": "1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "15": 2
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "15": 2
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "15": 2
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 105,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "15": 2
+              },
+              "reduced_weight": "-1/1152"
+            }
+          ],
+          "original_total": "-1/128",
+          "positive_block_total": "1/144",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 1,
+      "original_partition_count": 5,
+      "previously_reviewed_e_q": "19073/544320",
+      "q": 37,
+      "remaining_complete_sum_after_new_blocks": "15293/544320",
+      "support_assignments": [
+        {
+          "L": 15,
+          "R": 0,
+          "a": 3,
+          "alpha": 9,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 15,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 9,
+                "5": 2
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 3
+            },
+            {
+              "L": 15,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 4,
+                "5": 5
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 37,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 105,
+          "R": 7,
+          "a": 3,
+          "alpha": 5,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 105,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 5,
+                "5": 3,
+                "7": 1
+              },
+              "reduced_weight": "1/1152",
+              "request_j": 15,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 30,
+          "request_count": 1,
+          "required_threshold": 18
+        }
+      ],
+      "two_request_support_count": 1
+    },
+    {
+      "N": 33,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "1/288",
+        "E": "49/48",
+        "E0": "1"
+      },
+      "combined_positive_block_weight": "1/288",
+      "donor_count": 3,
+      "eligible_j_count": 1,
+      "families": [
+        {
+          "donor_mass": "31/6912",
+          "j": 33,
+          "m": 2,
+          "original_rows": [
+            {
+              "L": 33,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "33": 2
+              },
+              "reduced_weight": "1/288"
+            },
+            {
+              "L": 33,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "33": 2
+              },
+              "reduced_weight": "-1/288"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "33": 2
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 33,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "33": 2
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 231,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "33": 2
+              },
+              "reduced_weight": "-1/2304"
+            }
+          ],
+          "original_total": "-7/6912",
+          "positive_block_total": "1/288",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 1,
+      "original_partition_count": 5,
+      "previously_reviewed_e_q": "505257138383/14852881612800",
+      "q": 73,
+      "remaining_complete_sum_after_new_blocks": "453684632783/14852881612800",
+      "support_assignments": [
+        {
+          "L": 33,
+          "R": 0,
+          "a": 3,
+          "alpha": 17,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 33,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 17,
+                "11": 2
+              },
+              "reduced_weight": "1/288",
+              "request_j": 33,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 73,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 19,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 19,
+                "5": 1,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 33,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 62,
+          "request_count": 1,
+          "required_threshold": 33
+        },
+        {
+          "L": 231,
+          "R": 11,
+          "a": 3,
+          "alpha": 16,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 231,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 16,
+                "7": 2,
+                "11": 1
+              },
+              "reduced_weight": "1/2304",
+              "request_j": 33,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 62,
+          "request_count": 1,
+          "required_threshold": 24
+        }
+      ],
+      "two_request_support_count": 0
+    },
+    {
+      "N": 110,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "1/432",
+        "E": "73/72",
+        "E0": "1"
+      },
+      "combined_positive_block_weight": "1/432",
+      "donor_count": 3,
+      "eligible_j_count": 1,
+      "families": [
+        {
+          "donor_mass": "11/3456",
+          "j": 55,
+          "m": 4,
+          "original_rows": [
+            {
+              "L": 55,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "55": 4
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "55": 4
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 55,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "55": 4
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 165,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "55": 4
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 385,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "55": 4
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/432",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 1,
+      "original_partition_count": 5,
+      "previously_reviewed_e_q": "1258864258776485917577998447145435136023/27972333724165444464527886380401950720000",
+      "q": 227,
+      "remaining_complete_sum_after_new_blocks": "1194113486266843685021220932375986176023/27972333724165444464527886380401950720000",
+      "support_assignments": [
+        {
+          "L": 55,
+          "R": 0,
+          "a": 5,
+          "alpha": 41,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 55,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 41,
+                "11": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 55,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 227,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 67,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 67,
+                "5": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 55,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 216,
+          "request_count": 1,
+          "required_threshold": 33
+        },
+        {
+          "L": 385,
+          "R": 11,
+          "a": 5,
+          "alpha": 39,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 385,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 39,
+                "7": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 55,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 216,
+          "request_count": 1,
+          "required_threshold": 40
+        }
+      ],
+      "two_request_support_count": 0
+    },
+    {
+      "N": 143,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "11/24192",
+        "E": "169/168",
+        "E0": "169/168"
+      },
+      "combined_positive_block_weight": "11/24192",
+      "donor_count": 0,
+      "eligible_j_count": 1,
+      "families": [
+        {
+          "donor_mass": "0",
+          "j": 143,
+          "m": 2,
+          "original_rows": [
+            {
+              "L": 143,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "143": 2
+              },
+              "reduced_weight": "1/1008"
+            },
+            {
+              "L": 429,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "143": 2
+              },
+              "reduced_weight": "-1/4032"
+            },
+            {
+              "L": 715,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "143": 2
+              },
+              "reduced_weight": "-1/6048"
+            },
+            {
+              "L": 429,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "143": 2
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1001,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "143": 2
+              },
+              "reduced_weight": "-1/8064"
+            }
+          ],
+          "original_total": "11/24192",
+          "positive_block_total": "11/24192",
+          "repaired": false
+        }
+      ],
+      "negative_fiber_count": 0,
+      "original_partition_count": 5,
+      "previously_reviewed_e_q": "125335469610285649449362955557036311035126107098897759/3216804920068704100690873199973848368262354357452800000",
+      "q": 293,
+      "remaining_complete_sum_after_new_blocks": "123872802029235891467071305209825979849160254836497759/3216804920068704100690873199973848368262354357452800000",
+      "support_assignments": [],
+      "two_request_support_count": 0
+    },
+    {
+      "N": 165,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "11/864",
+        "E": "155/144",
+        "E0": "1"
+      },
+      "combined_positive_block_weight": "11/864",
+      "donor_count": 9,
+      "eligible_j_count": 3,
+      "families": [
+        {
+          "donor_mass": "17/1152",
+          "j": 15,
+          "m": 22,
+          "original_rows": [
+            {
+              "L": 15,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "15": 22
+              },
+              "reduced_weight": "1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "15": 22
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "15": 22
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "15": 22
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 105,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "15": 22
+              },
+              "reduced_weight": "-1/1152"
+            }
+          ],
+          "original_total": "-1/128",
+          "positive_block_total": "1/144",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/6912",
+          "j": 33,
+          "m": 10,
+          "original_rows": [
+            {
+              "L": 33,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "33": 10
+              },
+              "reduced_weight": "1/288"
+            },
+            {
+              "L": 33,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "33": 10
+              },
+              "reduced_weight": "-1/288"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "33": 10
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 33,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "33": 10
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 231,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "33": 10
+              },
+              "reduced_weight": "-1/2304"
+            }
+          ],
+          "original_total": "-7/6912",
+          "positive_block_total": "1/288",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/3456",
+          "j": 55,
+          "m": 6,
+          "original_rows": [
+            {
+              "L": 55,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "55": 6
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "55": 6
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 55,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "55": 6
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 165,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "55": 6
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 385,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "55": 6
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/432",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 3,
+      "original_partition_count": 15,
+      "previously_reviewed_e_q": "67999940318240944444452354968230626099677909758274022278063/3675902369330263290396704329423039124537114090803298304000000",
+      "q": 337,
+      "remaining_complete_sum_after_new_blocks": "21200257375378796071346165589002118727098910917028326278063/3675902369330263290396704329423039124537114090803298304000000",
+      "support_assignments": [
+        {
+          "L": 15,
+          "R": 0,
+          "a": 3,
+          "alpha": 109,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 15,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 109,
+                "5": 2
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 3
+            },
+            {
+              "L": 15,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 104,
+                "5": 5
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 337,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 33,
+          "R": 0,
+          "a": 3,
+          "alpha": 105,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 33,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 105,
+                "11": 2
+              },
+              "reduced_weight": "1/288",
+              "request_j": 33,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 337,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 55,
+          "R": 0,
+          "a": 5,
+          "alpha": 63,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 55,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 63,
+                "11": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 55,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 337,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 105,
+          "R": 7,
+          "a": 3,
+          "alpha": 105,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 105,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 105,
+                "5": 3,
+                "7": 1
+              },
+              "reduced_weight": "1/1152",
+              "request_j": 15,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 330,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 107,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 107,
+                "5": 1,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 33,
+              "request_p": 5
+            },
+            {
+              "L": 165,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 102,
+                "5": 4,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 55,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 326,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 231,
+          "R": 11,
+          "a": 3,
+          "alpha": 104,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 231,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 104,
+                "7": 2,
+                "11": 1
+              },
+              "reduced_weight": "1/2304",
+              "request_j": 33,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 326,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 385,
+          "R": 11,
+          "a": 5,
+          "alpha": 61,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 385,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 61,
+                "7": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 55,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 326,
+          "request_count": 1,
+          "required_threshold": 40
+        }
+      ],
+      "two_request_support_count": 2
+    },
+    {
+      "N": 2145,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "55/3024",
+        "E": "1495/1344",
+        "E0": "169/168"
+      },
+      "combined_positive_block_weight": "55/3024",
+      "donor_count": 18,
+      "eligible_j_count": 7,
+      "families": [
+        {
+          "donor_mass": "17/1152",
+          "j": 15,
+          "m": 286,
+          "original_rows": [
+            {
+              "L": 15,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "15": 286
+              },
+              "reduced_weight": "1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "15": 286
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "15": 286
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "15": 286
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 105,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "15": 286
+              },
+              "reduced_weight": "-1/1152"
+            }
+          ],
+          "original_total": "-1/128",
+          "positive_block_total": "1/144",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/6912",
+          "j": 33,
+          "m": 130,
+          "original_rows": [
+            {
+              "L": 33,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "33": 130
+              },
+              "reduced_weight": "1/288"
+            },
+            {
+              "L": 33,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "33": 130
+              },
+              "reduced_weight": "-1/288"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "33": 130
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 33,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "33": 130
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 231,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "33": 130
+              },
+              "reduced_weight": "-1/2304"
+            }
+          ],
+          "original_total": "-7/6912",
+          "positive_block_total": "1/288",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/8064",
+          "j": 39,
+          "m": 110,
+          "original_rows": [
+            {
+              "L": 39,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "39": 110
+              },
+              "reduced_weight": "1/336"
+            },
+            {
+              "L": 39,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "39": 110
+              },
+              "reduced_weight": "-1/336"
+            },
+            {
+              "L": 195,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "39": 110
+              },
+              "reduced_weight": "-1/2016"
+            },
+            {
+              "L": 39,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "39": 110
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 273,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "39": 110
+              },
+              "reduced_weight": "-1/2688"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/336",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/3456",
+          "j": 55,
+          "m": 78,
+          "original_rows": [
+            {
+              "L": 55,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "55": 78
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "55": 78
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 55,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "55": 78
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 165,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "55": 78
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 385,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "55": 78
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/432",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/4032",
+          "j": 65,
+          "m": 66,
+          "original_rows": [
+            {
+              "L": 65,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "65": 66
+              },
+              "reduced_weight": "1/504"
+            },
+            {
+              "L": 195,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "65": 66
+              },
+              "reduced_weight": "-1/2016"
+            },
+            {
+              "L": 65,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "65": 66
+              },
+              "reduced_weight": "-1/504"
+            },
+            {
+              "L": 195,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "65": 66
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 455,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "65": 66
+              },
+              "reduced_weight": "-1/4032"
+            }
+          ],
+          "original_total": "-1/1344",
+          "positive_block_total": "1/504",
+          "repaired": true
+        },
+        {
+          "donor_mass": "0",
+          "j": 143,
+          "m": 30,
+          "original_rows": [
+            {
+              "L": 143,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "143": 30
+              },
+              "reduced_weight": "1/1008"
+            },
+            {
+              "L": 429,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "143": 30
+              },
+              "reduced_weight": "-1/4032"
+            },
+            {
+              "L": 715,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "143": 30
+              },
+              "reduced_weight": "-1/6048"
+            },
+            {
+              "L": 429,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "143": 30
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1001,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "143": 30
+              },
+              "reduced_weight": "-1/8064"
+            }
+          ],
+          "original_total": "11/24192",
+          "positive_block_total": "11/24192",
+          "repaired": false
+        },
+        {
+          "donor_mass": "17/193536",
+          "j": 2145,
+          "m": 2,
+          "original_rows": [
+            {
+              "L": 2145,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "2145": 2
+              },
+              "reduced_weight": "1/24192"
+            },
+            {
+              "L": 2145,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "2145": 2
+              },
+              "reduced_weight": "-1/24192"
+            },
+            {
+              "L": 2145,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "2145": 2
+              },
+              "reduced_weight": "-1/24192"
+            },
+            {
+              "L": 2145,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "2145": 2
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 15015,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "2145": 2
+              },
+              "reduced_weight": "-1/193536"
+            }
+          ],
+          "original_total": "-1/21504",
+          "positive_block_total": "1/24192",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 6,
+      "original_partition_count": 35,
+      "q": 4297,
+      "support_assignments": [
+        {
+          "L": 15,
+          "R": 0,
+          "a": 3,
+          "alpha": 1429,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 15,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1429,
+                "5": 2
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 3
+            },
+            {
+              "L": 15,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 1424,
+                "5": 5
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4297,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 33,
+          "R": 0,
+          "a": 3,
+          "alpha": 1425,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 33,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1425,
+                "11": 2
+              },
+              "reduced_weight": "1/288",
+              "request_j": 33,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4297,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 39,
+          "R": 0,
+          "a": 3,
+          "alpha": 1428,
+          "b": 13,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 39,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1428,
+                "13": 1
+              },
+              "reduced_weight": "1/336",
+              "request_j": 39,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4297,
+          "request_count": 1,
+          "required_threshold": 81
+        },
+        {
+          "L": 55,
+          "R": 0,
+          "a": 5,
+          "alpha": 855,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 55,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 855,
+                "11": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 55,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4297,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 65,
+          "R": 0,
+          "a": 5,
+          "alpha": 849,
+          "b": 13,
+          "beta": 4,
+          "donors": [
+            {
+              "L": 65,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 849,
+                "13": 4
+              },
+              "reduced_weight": "1/504",
+              "request_j": 65,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4297,
+          "request_count": 1,
+          "required_threshold": 135
+        },
+        {
+          "L": 105,
+          "R": 7,
+          "a": 3,
+          "alpha": 1425,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 105,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1425,
+                "5": 3,
+                "7": 1
+              },
+              "reduced_weight": "1/1152",
+              "request_j": 15,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4290,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 1427,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1427,
+                "5": 1,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 33,
+              "request_p": 5
+            },
+            {
+              "L": 165,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 1422,
+                "5": 4,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 55,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 4286,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 195,
+          "R": 13,
+          "a": 3,
+          "alpha": 1423,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 195,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1423,
+                "5": 3,
+                "13": 1
+              },
+              "reduced_weight": "1/2016",
+              "request_j": 39,
+              "request_p": 5
+            },
+            {
+              "L": 195,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 1418,
+                "5": 6,
+                "13": 1
+              },
+              "reduced_weight": "1/2016",
+              "request_j": 65,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            13
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 4284,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 231,
+          "R": 11,
+          "a": 3,
+          "alpha": 1424,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 231,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1424,
+                "7": 2,
+                "11": 1
+              },
+              "reduced_weight": "1/2304",
+              "request_j": 33,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4286,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 273,
+          "R": 13,
+          "a": 3,
+          "alpha": 1421,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 273,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1421,
+                "7": 3,
+                "13": 1
+              },
+              "reduced_weight": "1/2688",
+              "request_j": 39,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4284,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 385,
+          "R": 11,
+          "a": 5,
+          "alpha": 853,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 385,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 853,
+                "7": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 55,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4286,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 455,
+          "R": 13,
+          "a": 5,
+          "alpha": 854,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 455,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 854,
+                "7": 2,
+                "13": 1
+              },
+              "reduced_weight": "1/4032",
+              "request_j": 65,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4284,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 2145,
+          "R": 24,
+          "a": 3,
+          "alpha": 1421,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 2145,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1421,
+                "5": 2,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/24192",
+              "request_j": 2145,
+              "request_p": 3
+            },
+            {
+              "L": 2145,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 1416,
+                "5": 5,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/24192",
+              "request_j": 2145,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 4273,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 15015,
+          "R": 31,
+          "a": 3,
+          "alpha": 1417,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 15015,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 1417,
+                "5": 3,
+                "7": 1,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/193536",
+              "request_j": 2145,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7,
+            11,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 4266,
+          "request_count": 1,
+          "required_threshold": 18
+        }
+      ],
+      "two_request_support_count": 4
+    },
+    {
+      "N": 11220,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "11/648",
+        "E": "5725/5184",
+        "E0": "217/216"
+      },
+      "combined_positive_block_weight": "11/648",
+      "donor_count": 18,
+      "eligible_j_count": 7,
+      "families": [
+        {
+          "donor_mass": "17/1152",
+          "j": 15,
+          "m": 1496,
+          "original_rows": [
+            {
+              "L": 15,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "15": 1496
+              },
+              "reduced_weight": "1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "15": 1496
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "15": 1496
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "15": 1496
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 105,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "15": 1496
+              },
+              "reduced_weight": "-1/1152"
+            }
+          ],
+          "original_total": "-1/128",
+          "positive_block_total": "1/144",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/6912",
+          "j": 33,
+          "m": 680,
+          "original_rows": [
+            {
+              "L": 33,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "33": 680
+              },
+              "reduced_weight": "1/288"
+            },
+            {
+              "L": 33,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "33": 680
+              },
+              "reduced_weight": "-1/288"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "33": 680
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 33,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "33": 680
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 231,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "33": 680
+              },
+              "reduced_weight": "-1/2304"
+            }
+          ],
+          "original_total": "-7/6912",
+          "positive_block_total": "1/288",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/10368",
+          "j": 51,
+          "m": 440,
+          "original_rows": [
+            {
+              "L": 51,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "51": 440
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 51,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "51": 440
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 255,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "51": 440
+              },
+              "reduced_weight": "-1/2592"
+            },
+            {
+              "L": 51,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "51": 440
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 357,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "51": 440
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-7/10368",
+          "positive_block_total": "1/432",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/3456",
+          "j": 55,
+          "m": 408,
+          "original_rows": [
+            {
+              "L": 55,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "55": 408
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "55": 408
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 55,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "55": 408
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 165,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "55": 408
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 385,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "55": 408
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/432",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/5184",
+          "j": 85,
+          "m": 264,
+          "original_rows": [
+            {
+              "L": 85,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "85": 264
+              },
+              "reduced_weight": "1/648"
+            },
+            {
+              "L": 255,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "85": 264
+              },
+              "reduced_weight": "-1/2592"
+            },
+            {
+              "L": 85,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "85": 264
+              },
+              "reduced_weight": "-1/648"
+            },
+            {
+              "L": 255,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "85": 264
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 595,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "85": 264
+              },
+              "reduced_weight": "-1/5184"
+            }
+          ],
+          "original_total": "-1/1728",
+          "positive_block_total": "1/648",
+          "repaired": true
+        },
+        {
+          "donor_mass": "0",
+          "j": 187,
+          "m": 120,
+          "original_rows": [
+            {
+              "L": 187,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "187": 120
+              },
+              "reduced_weight": "1/1296"
+            },
+            {
+              "L": 561,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "187": 120
+              },
+              "reduced_weight": "-1/5184"
+            },
+            {
+              "L": 935,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "187": 120
+              },
+              "reduced_weight": "-1/7776"
+            },
+            {
+              "L": 561,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "187": 120
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1309,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "187": 120
+              },
+              "reduced_weight": "-1/10368"
+            }
+          ],
+          "original_total": "11/31104",
+          "positive_block_total": "11/31104",
+          "repaired": false
+        },
+        {
+          "donor_mass": "17/248832",
+          "j": 2805,
+          "m": 8,
+          "original_rows": [
+            {
+              "L": 2805,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "2805": 8
+              },
+              "reduced_weight": "1/31104"
+            },
+            {
+              "L": 2805,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "2805": 8
+              },
+              "reduced_weight": "-1/31104"
+            },
+            {
+              "L": 2805,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "2805": 8
+              },
+              "reduced_weight": "-1/31104"
+            },
+            {
+              "L": 2805,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "2805": 8
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 19635,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "2805": 8
+              },
+              "reduced_weight": "-1/248832"
+            }
+          ],
+          "original_total": "-1/27648",
+          "positive_block_total": "1/31104",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 6,
+      "original_partition_count": 35,
+      "q": 22447,
+      "support_assignments": [
+        {
+          "L": 15,
+          "R": 0,
+          "a": 3,
+          "alpha": 7479,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 15,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7479,
+                "5": 2
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 3
+            },
+            {
+              "L": 15,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 7474,
+                "5": 5
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22447,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 33,
+          "R": 0,
+          "a": 3,
+          "alpha": 7475,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 33,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7475,
+                "11": 2
+              },
+              "reduced_weight": "1/288",
+              "request_j": 33,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22447,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 51,
+          "R": 0,
+          "a": 3,
+          "alpha": 7471,
+          "b": 17,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 51,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7471,
+                "17": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 51,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22447,
+          "request_count": 1,
+          "required_threshold": 105
+        },
+        {
+          "L": 55,
+          "R": 0,
+          "a": 5,
+          "alpha": 4485,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 55,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 4485,
+                "11": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 55,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22447,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 85,
+          "R": 0,
+          "a": 5,
+          "alpha": 4486,
+          "b": 17,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 85,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 4486,
+                "17": 1
+              },
+              "reduced_weight": "1/648",
+              "request_j": 85,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22447,
+          "request_count": 1,
+          "required_threshold": 175
+        },
+        {
+          "L": 105,
+          "R": 7,
+          "a": 3,
+          "alpha": 7475,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 105,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7475,
+                "5": 3,
+                "7": 1
+              },
+              "reduced_weight": "1/1152",
+              "request_j": 15,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22440,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 7477,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7477,
+                "5": 1,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 33,
+              "request_p": 5
+            },
+            {
+              "L": 165,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 7472,
+                "5": 4,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 55,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 22436,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 231,
+          "R": 11,
+          "a": 3,
+          "alpha": 7474,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 231,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7474,
+                "7": 2,
+                "11": 1
+              },
+              "reduced_weight": "1/2304",
+              "request_j": 33,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22436,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 255,
+          "R": 17,
+          "a": 3,
+          "alpha": 7475,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 255,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7475,
+                "5": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/2592",
+              "request_j": 51,
+              "request_p": 5
+            },
+            {
+              "L": 255,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 7470,
+                "5": 4,
+                "17": 1
+              },
+              "reduced_weight": "1/2592",
+              "request_j": 85,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            17
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 22430,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 357,
+          "R": 17,
+          "a": 3,
+          "alpha": 7472,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 357,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7472,
+                "7": 2,
+                "17": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 51,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22430,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 385,
+          "R": 11,
+          "a": 5,
+          "alpha": 4483,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 385,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 4483,
+                "7": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 55,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22436,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 595,
+          "R": 17,
+          "a": 5,
+          "alpha": 4479,
+          "b": 7,
+          "beta": 5,
+          "donors": [
+            {
+              "L": 595,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 4479,
+                "7": 5,
+                "17": 1
+              },
+              "reduced_weight": "1/5184",
+              "request_j": 85,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22430,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 2805,
+          "R": 28,
+          "a": 3,
+          "alpha": 7468,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 2805,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7468,
+                "5": 3,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/31104",
+              "request_j": 2805,
+              "request_p": 3
+            },
+            {
+              "L": 2805,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 7463,
+                "5": 6,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/31104",
+              "request_j": 2805,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 22419,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 19635,
+          "R": 35,
+          "a": 3,
+          "alpha": 7469,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 19635,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 7469,
+                "5": 1,
+                "7": 1,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/248832",
+              "request_j": 2805,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7,
+            11,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 22412,
+          "request_count": 1,
+          "required_threshold": 18
+        }
+      ],
+      "two_request_support_count": 4
+    },
+    {
+      "N": 36465,
+      "all_blocks_disjoint": true,
+      "closed_form": {
+        "(24E-13E0-11)/144": "4961/217728",
+        "E": "4615/4032",
+        "E0": "767/756"
+      },
+      "combined_positive_block_weight": "4961/217728",
+      "donor_count": 36,
+      "eligible_j_count": 15,
+      "families": [
+        {
+          "donor_mass": "17/1152",
+          "j": 15,
+          "m": 4862,
+          "original_rows": [
+            {
+              "L": 15,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "15": 4862
+              },
+              "reduced_weight": "1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "15": 4862
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "15": 4862
+              },
+              "reduced_weight": "-1/144"
+            },
+            {
+              "L": 15,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "15": 4862
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 105,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "15": 4862
+              },
+              "reduced_weight": "-1/1152"
+            }
+          ],
+          "original_total": "-1/128",
+          "positive_block_total": "1/144",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/6912",
+          "j": 33,
+          "m": 2210,
+          "original_rows": [
+            {
+              "L": 33,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "33": 2210
+              },
+              "reduced_weight": "1/288"
+            },
+            {
+              "L": 33,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "33": 2210
+              },
+              "reduced_weight": "-1/288"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "33": 2210
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 33,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "33": 2210
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 231,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "33": 2210
+              },
+              "reduced_weight": "-1/2304"
+            }
+          ],
+          "original_total": "-7/6912",
+          "positive_block_total": "1/288",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/8064",
+          "j": 39,
+          "m": 1870,
+          "original_rows": [
+            {
+              "L": 39,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "39": 1870
+              },
+              "reduced_weight": "1/336"
+            },
+            {
+              "L": 39,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "39": 1870
+              },
+              "reduced_weight": "-1/336"
+            },
+            {
+              "L": 195,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "39": 1870
+              },
+              "reduced_weight": "-1/2016"
+            },
+            {
+              "L": 39,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "39": 1870
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 273,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "39": 1870
+              },
+              "reduced_weight": "-1/2688"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/336",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/10368",
+          "j": 51,
+          "m": 1430,
+          "original_rows": [
+            {
+              "L": 51,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "51": 1430
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 51,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "51": 1430
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 255,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "51": 1430
+              },
+              "reduced_weight": "-1/2592"
+            },
+            {
+              "L": 51,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "51": 1430
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 357,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "51": 1430
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-7/10368",
+          "positive_block_total": "1/432",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/3456",
+          "j": 55,
+          "m": 1326,
+          "original_rows": [
+            {
+              "L": 55,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "55": 1326
+              },
+              "reduced_weight": "1/432"
+            },
+            {
+              "L": 165,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "55": 1326
+              },
+              "reduced_weight": "-1/1728"
+            },
+            {
+              "L": 55,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "55": 1326
+              },
+              "reduced_weight": "-1/432"
+            },
+            {
+              "L": 165,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "55": 1326
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 385,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "55": 1326
+              },
+              "reduced_weight": "-1/3456"
+            }
+          ],
+          "original_total": "-1/1152",
+          "positive_block_total": "1/432",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/4032",
+          "j": 65,
+          "m": 1122,
+          "original_rows": [
+            {
+              "L": 65,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "65": 1122
+              },
+              "reduced_weight": "1/504"
+            },
+            {
+              "L": 195,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "65": 1122
+              },
+              "reduced_weight": "-1/2016"
+            },
+            {
+              "L": 65,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "65": 1122
+              },
+              "reduced_weight": "-1/504"
+            },
+            {
+              "L": 195,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "65": 1122
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 455,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "65": 1122
+              },
+              "reduced_weight": "-1/4032"
+            }
+          ],
+          "original_total": "-1/1344",
+          "positive_block_total": "1/504",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/5184",
+          "j": 85,
+          "m": 858,
+          "original_rows": [
+            {
+              "L": 85,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "85": 858
+              },
+              "reduced_weight": "1/648"
+            },
+            {
+              "L": 255,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "85": 858
+              },
+              "reduced_weight": "-1/2592"
+            },
+            {
+              "L": 85,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "85": 858
+              },
+              "reduced_weight": "-1/648"
+            },
+            {
+              "L": 255,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "85": 858
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 595,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "85": 858
+              },
+              "reduced_weight": "-1/5184"
+            }
+          ],
+          "original_total": "-1/1728",
+          "positive_block_total": "1/648",
+          "repaired": true
+        },
+        {
+          "donor_mass": "0",
+          "j": 143,
+          "m": 510,
+          "original_rows": [
+            {
+              "L": 143,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "143": 510
+              },
+              "reduced_weight": "1/1008"
+            },
+            {
+              "L": 429,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "143": 510
+              },
+              "reduced_weight": "-1/4032"
+            },
+            {
+              "L": 715,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "143": 510
+              },
+              "reduced_weight": "-1/6048"
+            },
+            {
+              "L": 429,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "143": 510
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1001,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "143": 510
+              },
+              "reduced_weight": "-1/8064"
+            }
+          ],
+          "original_total": "11/24192",
+          "positive_block_total": "11/24192",
+          "repaired": false
+        },
+        {
+          "donor_mass": "0",
+          "j": 187,
+          "m": 390,
+          "original_rows": [
+            {
+              "L": 187,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "187": 390
+              },
+              "reduced_weight": "1/1296"
+            },
+            {
+              "L": 561,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "187": 390
+              },
+              "reduced_weight": "-1/5184"
+            },
+            {
+              "L": 935,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "187": 390
+              },
+              "reduced_weight": "-1/7776"
+            },
+            {
+              "L": 561,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "187": 390
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1309,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "187": 390
+              },
+              "reduced_weight": "-1/10368"
+            }
+          ],
+          "original_total": "11/31104",
+          "positive_block_total": "11/31104",
+          "repaired": false
+        },
+        {
+          "donor_mass": "0",
+          "j": 221,
+          "m": 330,
+          "original_rows": [
+            {
+              "L": 221,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "221": 330
+              },
+              "reduced_weight": "1/1512"
+            },
+            {
+              "L": 663,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "221": 330
+              },
+              "reduced_weight": "-1/6048"
+            },
+            {
+              "L": 1105,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "221": 330
+              },
+              "reduced_weight": "-1/9072"
+            },
+            {
+              "L": 663,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "221": 330
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 1547,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "221": 330
+              },
+              "reduced_weight": "-1/12096"
+            }
+          ],
+          "original_total": "11/36288",
+          "positive_block_total": "11/36288",
+          "repaired": false
+        },
+        {
+          "donor_mass": "17/193536",
+          "j": 2145,
+          "m": 34,
+          "original_rows": [
+            {
+              "L": 2145,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "2145": 34
+              },
+              "reduced_weight": "1/24192"
+            },
+            {
+              "L": 2145,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "2145": 34
+              },
+              "reduced_weight": "-1/24192"
+            },
+            {
+              "L": 2145,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "2145": 34
+              },
+              "reduced_weight": "-1/24192"
+            },
+            {
+              "L": 2145,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "2145": 34
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 15015,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "2145": 34
+              },
+              "reduced_weight": "-1/193536"
+            }
+          ],
+          "original_total": "-1/21504",
+          "positive_block_total": "1/24192",
+          "repaired": true
+        },
+        {
+          "donor_mass": "17/248832",
+          "j": 2805,
+          "m": 26,
+          "original_rows": [
+            {
+              "L": 2805,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "2805": 26
+              },
+              "reduced_weight": "1/31104"
+            },
+            {
+              "L": 2805,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "2805": 26
+              },
+              "reduced_weight": "-1/31104"
+            },
+            {
+              "L": 2805,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "2805": 26
+              },
+              "reduced_weight": "-1/31104"
+            },
+            {
+              "L": 2805,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "2805": 26
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 19635,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "2805": 26
+              },
+              "reduced_weight": "-1/248832"
+            }
+          ],
+          "original_total": "-1/27648",
+          "positive_block_total": "1/31104",
+          "repaired": true
+        },
+        {
+          "donor_mass": "17/290304",
+          "j": 3315,
+          "m": 22,
+          "original_rows": [
+            {
+              "L": 3315,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "3315": 22
+              },
+              "reduced_weight": "1/36288"
+            },
+            {
+              "L": 3315,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "3315": 22
+              },
+              "reduced_weight": "-1/36288"
+            },
+            {
+              "L": 3315,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "3315": 22
+              },
+              "reduced_weight": "-1/36288"
+            },
+            {
+              "L": 3315,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "3315": 22
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 23205,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "3315": 22
+              },
+              "reduced_weight": "-1/290304"
+            }
+          ],
+          "original_total": "-1/32256",
+          "positive_block_total": "1/36288",
+          "repaired": true
+        },
+        {
+          "donor_mass": "31/1741824",
+          "j": 7293,
+          "m": 10,
+          "original_rows": [
+            {
+              "L": 7293,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "7293": 10
+              },
+              "reduced_weight": "1/72576"
+            },
+            {
+              "L": 7293,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "7293": 10
+              },
+              "reduced_weight": "-1/72576"
+            },
+            {
+              "L": 36465,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "7293": 10
+              },
+              "reduced_weight": "-1/435456"
+            },
+            {
+              "L": 7293,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "7293": 10
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 51051,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "7293": 10
+              },
+              "reduced_weight": "-1/580608"
+            }
+          ],
+          "original_total": "-1/248832",
+          "positive_block_total": "1/72576",
+          "repaired": true
+        },
+        {
+          "donor_mass": "11/870912",
+          "j": 12155,
+          "m": 6,
+          "original_rows": [
+            {
+              "L": 12155,
+              "T": 1,
+              "multiplicities": {
+                "1": 7,
+                "12155": 6
+              },
+              "reduced_weight": "1/108864"
+            },
+            {
+              "L": 36465,
+              "T": -1,
+              "multiplicities": {
+                "1": 4,
+                "3": 1,
+                "12155": 6
+              },
+              "reduced_weight": "-1/435456"
+            },
+            {
+              "L": 12155,
+              "T": -1,
+              "multiplicities": {
+                "1": 2,
+                "5": 1,
+                "12155": 6
+              },
+              "reduced_weight": "-1/108864"
+            },
+            {
+              "L": 36465,
+              "T": 0,
+              "multiplicities": {
+                "1": 1,
+                "3": 2,
+                "12155": 6
+              },
+              "reduced_weight": "0"
+            },
+            {
+              "L": 85085,
+              "T": -1,
+              "multiplicities": {
+                "7": 1,
+                "12155": 6
+              },
+              "reduced_weight": "-1/870912"
+            }
+          ],
+          "original_total": "-1/290304",
+          "positive_block_total": "1/108864",
+          "repaired": true
+        }
+      ],
+      "negative_fiber_count": 12,
+      "original_partition_count": 75,
+      "q": 72937,
+      "support_assignments": [
+        {
+          "L": 15,
+          "R": 0,
+          "a": 3,
+          "alpha": 24309,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 15,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24309,
+                "5": 2
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 3
+            },
+            {
+              "L": 15,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24304,
+                "5": 5
+              },
+              "reduced_weight": "1/144",
+              "request_j": 15,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 33,
+          "R": 0,
+          "a": 3,
+          "alpha": 24305,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 33,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24305,
+                "11": 2
+              },
+              "reduced_weight": "1/288",
+              "request_j": 33,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 39,
+          "R": 0,
+          "a": 3,
+          "alpha": 24308,
+          "b": 13,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 39,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24308,
+                "13": 1
+              },
+              "reduced_weight": "1/336",
+              "request_j": 39,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 81
+        },
+        {
+          "L": 51,
+          "R": 0,
+          "a": 3,
+          "alpha": 24301,
+          "b": 17,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 51,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24301,
+                "17": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 51,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 105
+        },
+        {
+          "L": 55,
+          "R": 0,
+          "a": 5,
+          "alpha": 14583,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 55,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14583,
+                "11": 2
+              },
+              "reduced_weight": "1/432",
+              "request_j": 55,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 65,
+          "R": 0,
+          "a": 5,
+          "alpha": 14577,
+          "b": 13,
+          "beta": 4,
+          "donors": [
+            {
+              "L": 65,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14577,
+                "13": 4
+              },
+              "reduced_weight": "1/504",
+              "request_j": 65,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 135
+        },
+        {
+          "L": 85,
+          "R": 0,
+          "a": 5,
+          "alpha": 14584,
+          "b": 17,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 85,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14584,
+                "17": 1
+              },
+              "reduced_weight": "1/648",
+              "request_j": 85,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72937,
+          "request_count": 1,
+          "required_threshold": 175
+        },
+        {
+          "L": 105,
+          "R": 7,
+          "a": 3,
+          "alpha": 24305,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 105,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24305,
+                "5": 3,
+                "7": 1
+              },
+              "reduced_weight": "1/1152",
+              "request_j": 15,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72930,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 165,
+          "R": 11,
+          "a": 3,
+          "alpha": 24307,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 165,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24307,
+                "5": 1,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 33,
+              "request_p": 5
+            },
+            {
+              "L": 165,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24302,
+                "5": 4,
+                "11": 1
+              },
+              "reduced_weight": "1/1728",
+              "request_j": 55,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 72926,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 195,
+          "R": 13,
+          "a": 3,
+          "alpha": 24303,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 195,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24303,
+                "5": 3,
+                "13": 1
+              },
+              "reduced_weight": "1/2016",
+              "request_j": 39,
+              "request_p": 5
+            },
+            {
+              "L": 195,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24298,
+                "5": 6,
+                "13": 1
+              },
+              "reduced_weight": "1/2016",
+              "request_j": 65,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            13
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 72924,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 231,
+          "R": 11,
+          "a": 3,
+          "alpha": 24304,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 231,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24304,
+                "7": 2,
+                "11": 1
+              },
+              "reduced_weight": "1/2304",
+              "request_j": 33,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72926,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 255,
+          "R": 17,
+          "a": 3,
+          "alpha": 24305,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 255,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24305,
+                "5": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/2592",
+              "request_j": 51,
+              "request_p": 5
+            },
+            {
+              "L": 255,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24300,
+                "5": 4,
+                "17": 1
+              },
+              "reduced_weight": "1/2592",
+              "request_j": 85,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            17
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 72920,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 273,
+          "R": 13,
+          "a": 3,
+          "alpha": 24301,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 273,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24301,
+                "7": 3,
+                "13": 1
+              },
+              "reduced_weight": "1/2688",
+              "request_j": 39,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72924,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 357,
+          "R": 17,
+          "a": 3,
+          "alpha": 24302,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 357,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24302,
+                "7": 2,
+                "17": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 51,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72920,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 385,
+          "R": 11,
+          "a": 5,
+          "alpha": 14581,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 385,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14581,
+                "7": 3,
+                "11": 1
+              },
+              "reduced_weight": "1/3456",
+              "request_j": 55,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72926,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 455,
+          "R": 13,
+          "a": 5,
+          "alpha": 14582,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 455,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14582,
+                "7": 2,
+                "13": 1
+              },
+              "reduced_weight": "1/4032",
+              "request_j": 65,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72924,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 595,
+          "R": 17,
+          "a": 5,
+          "alpha": 14577,
+          "b": 7,
+          "beta": 5,
+          "donors": [
+            {
+              "L": 595,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14577,
+                "7": 5,
+                "17": 1
+              },
+              "reduced_weight": "1/5184",
+              "request_j": 85,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72920,
+          "request_count": 1,
+          "required_threshold": 40
+        },
+        {
+          "L": 2145,
+          "R": 24,
+          "a": 3,
+          "alpha": 24301,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 2145,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24301,
+                "5": 2,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/24192",
+              "request_j": 2145,
+              "request_p": 3
+            },
+            {
+              "L": 2145,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24296,
+                "5": 5,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/24192",
+              "request_j": 2145,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11,
+            13
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72913,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 2805,
+          "R": 28,
+          "a": 3,
+          "alpha": 24298,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 2805,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24298,
+                "5": 3,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/31104",
+              "request_j": 2805,
+              "request_p": 3
+            },
+            {
+              "L": 2805,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24293,
+                "5": 6,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/31104",
+              "request_j": 2805,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72909,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 3315,
+          "R": 30,
+          "a": 3,
+          "alpha": 24299,
+          "b": 5,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 3315,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24299,
+                "5": 2,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/36288",
+              "request_j": 3315,
+              "request_p": 3
+            },
+            {
+              "L": 3315,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24294,
+                "5": 5,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/36288",
+              "request_j": 3315,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            13,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72907,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 7293,
+          "R": 30,
+          "a": 3,
+          "alpha": 24295,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 7293,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24295,
+                "11": 2,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/72576",
+              "request_j": 7293,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            11,
+            13,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72907,
+          "request_count": 1,
+          "required_threshold": 69
+        },
+        {
+          "L": 12155,
+          "R": 30,
+          "a": 5,
+          "alpha": 14577,
+          "b": 11,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 12155,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14577,
+                "11": 2,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/108864",
+              "request_j": 12155,
+              "request_p": 5
+            }
+          ],
+          "prime_factors": [
+            5,
+            11,
+            13,
+            17
+          ],
+          "proof_branch": "even_support_L_equals_j",
+          "q_minus_R": 72907,
+          "request_count": 1,
+          "required_threshold": 115
+        },
+        {
+          "L": 15015,
+          "R": 31,
+          "a": 3,
+          "alpha": 24297,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 15015,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24297,
+                "5": 3,
+                "7": 1,
+                "11": 1,
+                "13": 1
+              },
+              "reduced_weight": "1/193536",
+              "request_j": 2145,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7,
+            11,
+            13
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72906,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 19635,
+          "R": 35,
+          "a": 3,
+          "alpha": 24299,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 19635,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24299,
+                "5": 1,
+                "7": 1,
+                "11": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/248832",
+              "request_j": 2805,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7,
+            11,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72902,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 23205,
+          "R": 37,
+          "a": 3,
+          "alpha": 24295,
+          "b": 5,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 23205,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24295,
+                "5": 3,
+                "7": 1,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/290304",
+              "request_j": 3315,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            7,
+            13,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72900,
+          "request_count": 1,
+          "required_threshold": 18
+        },
+        {
+          "L": 36465,
+          "R": 41,
+          "a": 3,
+          "alpha": 24297,
+          "b": 5,
+          "beta": 1,
+          "donors": [
+            {
+              "L": 36465,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24297,
+                "5": 1,
+                "11": 1,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/435456",
+              "request_j": 7293,
+              "request_p": 5
+            },
+            {
+              "L": 36465,
+              "T": 1,
+              "k": 1,
+              "multiplicities": {
+                "3": 24292,
+                "5": 4,
+                "11": 1,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/435456",
+              "request_j": 12155,
+              "request_p": 3
+            }
+          ],
+          "prime_factors": [
+            3,
+            5,
+            11,
+            13,
+            17
+          ],
+          "proof_branch": "odd_support_new_3_or_5",
+          "q_minus_R": 72896,
+          "request_count": 2,
+          "required_threshold": 33
+        },
+        {
+          "L": 51051,
+          "R": 41,
+          "a": 3,
+          "alpha": 24294,
+          "b": 7,
+          "beta": 2,
+          "donors": [
+            {
+              "L": 51051,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "3": 24294,
+                "7": 2,
+                "11": 1,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/580608",
+              "request_j": 7293,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            3,
+            7,
+            11,
+            13,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72896,
+          "request_count": 1,
+          "required_threshold": 24
+        },
+        {
+          "L": 85085,
+          "R": 41,
+          "a": 5,
+          "alpha": 14575,
+          "b": 7,
+          "beta": 3,
+          "donors": [
+            {
+              "L": 85085,
+              "T": 1,
+              "k": 0,
+              "multiplicities": {
+                "5": 14575,
+                "7": 3,
+                "11": 1,
+                "13": 1,
+                "17": 1
+              },
+              "reduced_weight": "1/870912",
+              "request_j": 12155,
+              "request_p": 7
+            }
+          ],
+          "prime_factors": [
+            5,
+            7,
+            11,
+            13,
+            17
+          ],
+          "proof_branch": "odd_support_new_7",
+          "q_minus_R": 72896,
+          "request_count": 1,
+          "required_threshold": 40
+        }
+      ],
+      "two_request_support_count": 8
+    }
+  ],
+  "quantifiers": "For each prime q>=37, all odd squarefree j>1 with mu(j)=1 dividing N=(q-7)/2 are treated simultaneously. Their repeated multiplicity is m=2N/j.",
+  "schema": "a086811-disjoint-prime-donors-v1",
+  "scope": "Uniform positive blocks for all residual-seven single-positive-part fibers at prime degree; not complete prime-index positivity or Lean acceptance.",
+  "source_formula": "Gallot-Moree-Hommersom, arXiv:0803.2483v1, Theorem 5; reduced weight T/(6 prod_(p|L)(p+1)).",
+  "status": "EXACT_AUTHOR_CERTIFICATE_NOT_YET_INDEPENDENTLY_REVIEWED",
+  "totals": {
+    "donor_count": 90,
+    "eligible_fiber_count": 36,
+    "example_prime_count": 8,
+    "negative_fiber_count": 30,
+    "original_partition_count": 180,
+    "two_request_support_count": 19
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "input_sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb",
+  "interval": [
+    2,
+    512
+  ],
+  "negative_power_correction_example": {
+    "e_n": "45893/241920",
+    "n": 30,
+    "prime_power_correction": "-4093/40320",
+    "squarefree_h_n": "70451/241920"
+  },
+  "no_new_coefficient_computation": true,
+  "published_2011_lemma21_part2": {
+    "all_exact_equalities_match": true,
+    "primes_checked": [
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43,
+      47,
+      53,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97,
+      101,
+      103,
+      107,
+      109,
+      113,
+      127,
+      131,
+      137,
+      139,
+      149,
+      151,
+      157,
+      163,
+      167,
+      173,
+      179,
+      181,
+      191,
+      193,
+      197,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241,
+      251
+    ]
+  },
+  "quantities": {
+    "e_n": {
+      "all_511_between_one_over_81_strict_and_one_half_inclusive": true,
+      "maximum": {
+        "n": 2,
+        "value": "1/2"
+      },
+      "minimum": {
+        "n": 211,
+        "value": "26380207170840134861140277244826762273/2111119526352109016190783877766184960000"
+      }
+    },
+    "squarefree_h_n": {
+      "all_511_between_one_over_81_strict_and_one_half_inclusive": true,
+      "maximum": {
+        "n": 2,
+        "value": "1/2"
+      },
+      "minimum": {
+        "n": 211,
+        "value": "26380207170840134861140277244826762273/2111119526352109016190783877766184960000"
+      }
+    }
+  },
+  "status": "EXACT_COROLLARIES_OF_FROZEN_REVIEWED_INPUT"
+}

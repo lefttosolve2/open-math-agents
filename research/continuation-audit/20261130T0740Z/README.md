@@ -105,3 +105,40 @@ The selected dyadic-boundary reviewer reuses only the frozen independent Newton/
 The four-cycle review reconstructs all 120 GP10 radii in the exact quadratic field, all relevant fan components and marks, all 90 spanning degree-two cross graphs on 4+4 vertices, the energy partitions, and the exact mixed-conic premise for x≤83. It gives a separate derivation of the single-fan bound using unique parallelogram centers. The five-cycle reviewer rebuilds rational-function coordinates with SymPy, isolates the unique real cubic root, checks every area and cyclic determinant, proves the 11 equal-radius pairs by polynomial remainders, and separates all 179 other pairs using rational interval Horner bounds. All six five-set witnesses and the absence of monochromatic four-sets follow from that complete pattern.
 
 `MANIFEST.json` lists every packet file, its byte size, SHA-256, and Git blob identity. The manifest excludes itself. No live worker lease, worker branch, proof request, or target ownership is changed by publishing this independent packet.
+
+## Integration and subsequent reviewed research
+
+The first 183 files were merged in [PR #114](https://github.com/tharunekam/open-math-agents/pull/114), at commit `f5e8f051734f0b1a0737824748cdc1f13f071724`. Both the PR-head test run `46388520459` and the post-merge push test run `46392548453` succeeded. `integration/PR114_MERGE_READBACK.json` records the exact 183-file readback and manifest match. The merge preserved the latest main tree and added only this reviewed subtree; it did not alter other workers' changes.
+
+The cache repair has now cleared the original startup failure on every shard of batch run `46374073397`: all 64 strict cache restores and all 64 worker starts succeeded. The later bounded observation in `ci-cache/runtime-complete/ALL_SHARDS_STARTUP_COMPLETION.json` records 62 complete successful shard jobs and two still running proof checks. That is full startup verification, not a claim that every proof or the complete batch had finished.
+
+### Prime-index partition results
+
+The new packets are under `math/a086811-three-prime/` and preserve the exact published odd-prime normalization. The primary-source audit and independent review are in `literature-check/`. They also derive finite corollaries from the already reviewed table: both full and squarefree means satisfy `1/81 < e_n,h_n <= 1/2` for `2 <= n <= 512`, with their unique minimum at 211 and maximum at 2. They check 97 prime equalities and 53 odd-prime doubling identities. This does not recompute or extend the canonical interval.
+
+* `odd-prime-pairing/` proves that the specified flattening fiber over `15^(2t),1^7` has reduced weight `-1/128` for every prime `q=30t+7`, `t>=1`. It disproves that fiberwise pairing proposal, while the full coefficient at 37 remains `19073/544320 > 0`. The independent arithmetic checks all 760 reduced partitions at 37. The author's separate 6,144-divisor calculation is identified as author work; an independent closed Euler-product argument checks the factor of three between ordinary and reduced weights.
+* `odd-prime-repair/` proves a uniform repair for **all** eligible residual-seven fibers at each prime q. Three distinct prime-only donors cancel each negative fiber's three negative terms exactly. The proof classifies shared-support requests, constructs enough positive two-coin representations, and proves that no donor is reused. The reviewed examples contain 36 fibers, 180 original partitions, 90 donors and 19 support collisions. The exact total of these disjoint positive blocks is `(24E-13E0-11)/144`, with E and E0 explicitly defined in the note. It is not a lower bound for the full coefficient: the complement remains signed and uncontrolled.
+* `squarefree-support/` proves Möbius inversion for complete lcm-support counts and two positive support-cube identities of arbitrary finite rank. For odd squarefree P dividing q-1 the cube total is `(1/6) product_(p|P) (p-1)/(p+1)`; for P dividing q+1 it is `(1/6) product_(p|P) p/(p+1)`. Their union subtracts the shared empty-support contribution once. Singleton support positivity already fails at q=5, and the proposed support-parity rule fails at `(q,L)=(59,1155)`, where the exact signed count is -2. Independent Newton recurrences and a separate enumeration verify the latter's 45 positive, 47 negative and 259 zero terms. Negative omitted remainders at 7 and 37 show why the positive partial cubes do not establish a lower bound on e_q.
+
+These are completed ordinary lemmas and specified counterexamples to auxiliary assertions. The unrestricted canonical sign theorem remains unresolved.
+
+### Numerical limits of the current geometric bounds
+
+`math/erdos827/literature/` contains a separately reviewed primary-source applicability check. The later asymptotic theorem applies to the geometric setting, but its unspecified constant does not supply the required finite 37-point conclusion. The note derives the exact dual line-arrangement formulation of two saturated fans and identifies the additional hypotheses needed by the inspected Poncelet results.
+
+`math/erdos827/endpoint-relaxation/` gives an exact nonnegative integer solution of the **explicitly listed 95-constraint numerical relaxation** at K=58, with all currently marked triangle/four-cycle counts zero. It retains both unreduced block bounds, the shadow moments, and the exact graph-slack definition. Independent computation obtains Phi=594 per formal apex and 21978 in total. The aggregate graph profiles are individually realizable; simultaneous labeled pair decompositions, consistent global triple colors and Euclidean coordinates are not supplied. The result proves feasibility only of that stated scalar system. Tightening a nonnegative cap on a vanishing marked quantity alone cannot exclude this vector; a new bound encoding other compatibility may do so.
+
+The original GP37 theorem and H3 remain open in this work. Neither a feasible numerical relaxation nor a small general-position configuration is a counterexample to that theorem.
+
+### Additional portable replays
+
+```sh
+python3 math/a086811-three-prime/literature-check/independent_literature_review.py
+python3 math/a086811-three-prime/odd-prime-pairing/independent_pairing_review.py
+python3 math/a086811-three-prime/odd-prime-repair/independent_donor_review.py
+python3 math/a086811-three-prime/squarefree-support/independent_support_review.py
+python3 math/erdos827/literature/independent_literature_review.py
+python3 math/erdos827/endpoint-relaxation/independent_endpoint_review.py
+```
+
+These new replays use standard-library Python and verify the bound author/source hashes. The mathematical explanations establish the uniform claims; selected finite examples alone are not used as their proofs. All original source files and earlier published certificates are preserved.

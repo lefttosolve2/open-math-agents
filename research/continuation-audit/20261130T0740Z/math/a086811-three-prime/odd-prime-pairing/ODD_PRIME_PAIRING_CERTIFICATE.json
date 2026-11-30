@@ -1,0 +1,127 @@
+{
+  "complete_odd_partition_formula": {
+    "agrees_with_previous_independently_reviewed_e37": true,
+    "all_partition_weights_sha256": "8c5e444746e70bf565cfc1c7c31bf59ae2211e6fe459fdd293475112e34d797a",
+    "e37": "19073/544320",
+    "negative_weight_count": 97,
+    "odd_partitions_enumerated": 760,
+    "odd_partitions_with_repetition": 725,
+    "positive_weight_count": 98,
+    "previous_reviewed_input_sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb",
+    "remaining_reduced_sum_after_fiber": "46651/1088640",
+    "zero_weight_count": 565
+  },
+  "degree": 37,
+  "fiber_rows": [
+    {
+      "L": 15,
+      "literal_divisors_enumerated": 6144,
+      "literal_full_canonical_partition_contribution": "1/48",
+      "literal_nonzero_divisor_count": 1024,
+      "multiplicities": {
+        "1": 7,
+        "15": 2
+      },
+      "paired_Euler_integer_T": 1,
+      "prime_weight_denominator": 24,
+      "reduced_prime_contribution": "1/144"
+    },
+    {
+      "L": 15,
+      "literal_divisors_enumerated": 6144,
+      "literal_full_canonical_partition_contribution": "-1/48",
+      "literal_nonzero_divisor_count": 1024,
+      "multiplicities": {
+        "1": 4,
+        "3": 1,
+        "15": 2
+      },
+      "paired_Euler_integer_T": -1,
+      "prime_weight_denominator": 24,
+      "reduced_prime_contribution": "-1/144"
+    },
+    {
+      "L": 15,
+      "literal_divisors_enumerated": 6144,
+      "literal_full_canonical_partition_contribution": "-1/48",
+      "literal_nonzero_divisor_count": 1024,
+      "multiplicities": {
+        "1": 2,
+        "5": 1,
+        "15": 2
+      },
+      "paired_Euler_integer_T": -1,
+      "prime_weight_denominator": 24,
+      "reduced_prime_contribution": "-1/144"
+    },
+    {
+      "L": 15,
+      "literal_divisors_enumerated": 6144,
+      "literal_full_canonical_partition_contribution": "0",
+      "literal_nonzero_divisor_count": 0,
+      "multiplicities": {
+        "1": 1,
+        "3": 2,
+        "15": 2
+      },
+      "paired_Euler_integer_T": 0,
+      "prime_weight_denominator": 24,
+      "reduced_prime_contribution": "0"
+    },
+    {
+      "L": 105,
+      "literal_divisors_enumerated": 6144,
+      "literal_full_canonical_partition_contribution": "-1/384",
+      "literal_nonzero_divisor_count": 512,
+      "multiplicities": {
+        "7": 1,
+        "15": 2
+      },
+      "paired_Euler_integer_T": -1,
+      "prime_weight_denominator": 192,
+      "reduced_prime_contribution": "-1/1152"
+    }
+  ],
+  "fiber_total": "-1/128",
+  "literal_divisor_verification": {
+    "all_five_weights_match": true,
+    "divisor_count": 6144,
+    "modulus": 274567310987970,
+    "normalizer_D37": "7644119040/1859834119"
+  },
+  "literal_ordinary_partition_fiber_total": "-3/128",
+  "primary_source": {
+    "authors": "Yves Gallot, Pieter Moree, Huib Hommersom",
+    "immutable_preprint_url": "https://arxiv.org/pdf/0803.2483v1",
+    "published_url": "https://pcwww.liv.ac.uk/~karpenk/JournalUDT/vol06/no2/13GaMoHo11-2.pdf",
+    "result": "Theorem5, odd prime degree k>=3; normalization e_k=zeta(2) times the mean.",
+    "title": "Value distribution of cyclotomic polynomial coefficients"
+  },
+  "prime_list": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37
+  ],
+  "schema": "a086811-odd-prime-flattening-obstruction-v1",
+  "scope": "A specified fiberwise pairing fails; the original prime-degree canonical coefficient remains positive. No all-index sign result or Lean acceptance.",
+  "status": "EXACT_AUTHOR_CERTIFICATE_NOT_YET_INDEPENDENTLY_REVIEWED",
+  "uniform_family": {
+    "fiber_size": 5,
+    "image_partition": "15^(2t),1^7",
+    "negative_mass_absolute": "17/1152",
+    "nonzero_terms": 4,
+    "positive_mass": "1/144",
+    "quantifiers": "For every integer t>=1 for which q=30*t+7 is prime.",
+    "reduced_prime_fiber_total": "-1/128",
+    "scope_of_proof": "Uniformity is proved in the note using multiplicity2t>=2, not inferred from finite sampling."
+  }
+}

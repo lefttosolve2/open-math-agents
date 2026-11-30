@@ -1,0 +1,268 @@
+{
+  "author_modules_imported": false,
+  "bound_inputs": {
+    "../canonical-coefficients/ANALYTIC_REVIEW.json": {
+      "bytes": 6874,
+      "sha256": "caa5935317cb70d4570b8e3d292442ab8e3e14f4c9cb8f561279b9dc15136711"
+    },
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": {
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb"
+    },
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.md": {
+      "bytes": 16802,
+      "sha256": "386674a8d4326e13a2ea5f00e9fc280bacd3c8c8c4356539c69447d17a21c9d7"
+    },
+    "../canonical-coefficients/INDEPENDENT_REVIEW.json": {
+      "bytes": 22444,
+      "sha256": "b0fb8ee3a3dc637b3a7da447ad545f29e329e4ae4f42e5b07067a8359584f300"
+    },
+    "../canonical-coefficients/independent_interval_review.py": {
+      "bytes": 12033,
+      "sha256": "83f40b99310bd3f960132ef6016c797e23900f18a37b2b81f1c38541ee181f11"
+    },
+    "../canonical-transfer/CANONICAL_TRANSFER.md": {
+      "bytes": 9960,
+      "sha256": "1f7798e4b5185aadffa6a281dbd345c2d01567244ded70e80107c478adeba3ae"
+    },
+    "../canonical-transfer/TRANSFER_REVIEW.json": {
+      "bytes": 5207,
+      "sha256": "ea9d7ba29f7119afc73ba74e3e18e274fef1011ccb083576d3be112cad4717ba"
+    },
+    "../odd-prime-pairing/ODD_PRIME_PAIRING_CERTIFICATE.json": {
+      "bytes": 3978,
+      "sha256": "ba01700c0aa5e9dd4fd8042e0d69140f419fbbc1958cfdaa353cb6fc7945cd03"
+    },
+    "../odd-prime-pairing/ODD_PRIME_PAIRING_OBSTRUCTION.md": {
+      "bytes": 6318,
+      "sha256": "7377b3494734c2b86e4c6c4329c6d89532e155e828e665ddd0341cc5df583139"
+    },
+    "../odd-prime-pairing/signed_partition_fiber.py": {
+      "bytes": 6619,
+      "sha256": "dd78f88c199e63fefdca469f1c2af50171c4262dafa5e956e95887e996cc694a"
+    },
+    "FINITE_SOURCE_MATCH.json": {
+      "bytes": 1700,
+      "sha256": "59d940edb6b19b3337374be9d01433a2c52254cd9611521bd7a60e031ffd168b"
+    },
+    "LITERATURE_INDEPENDENT_REVIEW.md": {
+      "bytes": 8993,
+      "sha256": "a123704817efb7149789c4a564e12563c17d363f801fec451c18f7a9c0861f7b"
+    },
+    "PRIMARY_SOURCE_REVIEW.md": {
+      "bytes": 6967,
+      "sha256": "98608ba12f46e321ffe272c0bee60c27fa1b562f89dc4de068cb9c05fc4513b9"
+    },
+    "SOURCE_REFERENCES.json": {
+      "bytes": 4774,
+      "sha256": "379e82f198ea70e533d021757fc56b638c0d153083395caa624136cd97935bda"
+    },
+    "check_existing_interval.py": {
+      "bytes": 1883,
+      "sha256": "0303218a1da1e80063d6fcbd8a6ac23594c425cbcb692a7c106079a17a10bd56"
+    }
+  },
+  "finite_corollaries": {
+    "all_author_finite_fields_match": true,
+    "complete_row_count": 511,
+    "e30_minus_h30": "-4093/40320",
+    "e34_minus_e35": "-18059/4626720",
+    "extrema": {
+      "e_n": {
+        "maximum": "1/2",
+        "maximum_indices": [
+          2
+        ],
+        "minimum": "26380207170840134861140277244826762273/2111119526352109016190783877766184960000",
+        "minimum_indices": [
+          211
+        ]
+      },
+      "squarefree_h_n": {
+        "maximum": "1/2",
+        "maximum_indices": [
+          2
+        ],
+        "minimum": "26380207170840134861140277244826762273/2111119526352109016190783877766184960000",
+        "minimum_indices": [
+          211
+        ]
+      }
+    },
+    "inclusive_upper_bound": "1/2",
+    "odd_prime_doubling_equalities_count": 53,
+    "odd_primes_doubled": [
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43,
+      47,
+      53,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97,
+      101,
+      103,
+      107,
+      109,
+      113,
+      127,
+      131,
+      137,
+      139,
+      149,
+      151,
+      157,
+      163,
+      167,
+      173,
+      179,
+      181,
+      191,
+      193,
+      197,
+      199,
+      211,
+      223,
+      227,
+      229,
+      233,
+      239,
+      241,
+      251
+    ],
+    "prime_squarefree_equalities_count": 97,
+    "source_interval": [
+      2,
+      512
+    ],
+    "strict_lower_bound": "1/81"
+  },
+  "limitations": [
+    "The prior exact 512 computation is reused by hash, not re-executed.",
+    "Root independently recomputed all 760 reduced weights; the 6,144-divisor enumeration is the author check. This reviewer independently verifies literal weights by a closed Euler product.",
+    "The uniform family is an analytic proof; checking one local sign table is not presented as numerical proof of infinitely many cases.",
+    "The fiber obstruction refutes only the stated fiberwise pairing; canonical e37 remains positive.",
+    "No all-index positivity, catalogue acceptance, or exhaustive literature-status claim."
+  ],
+  "new_coefficient_scan_performed": false,
+  "public_source_review": {
+    "indexed_oeis_only": true,
+    "integrality_distinguished_from_sign": true,
+    "mean_to_canonical_factor": "e_n = (pi^2/6) M(a_r(n))",
+    "method": "Direct primary-source reading plus selected preprint and survey page images; exact references in SOURCE_REFERENCES.json.",
+    "no_exhaustive_absence_of_later_proof_claim": true,
+    "oeis_normalization": "n product_{p<=n}(p+1) e_n",
+    "ordinary_to_reduced_factor": 3,
+    "paired_to_reduced_weight": "T_lambda(L) / (6 product_{p|L}(p+1))",
+    "see_saw_disproof_distinguished_from_sign": true,
+    "squarefree_notation": "h_n = g_n = zeta(2) M(mu(r)^2 a_r(n))",
+    "survey_literal_degree_one_exception_confirmed": true,
+    "theorem5_to_canonical_factor": "e_q = (1/3) times the source signed odd-part sum"
+  },
+  "remaining_prime_route": {
+    "all_prime_sign_theorem_proved": false,
+    "composite_degrees_resolved": false,
+    "negative_row_requirement": "sum_nu rho(lambda,nu) >= -w_q(lambda)",
+    "net_capacity_required_outside_each_obstructed_fiber": "1/128",
+    "positive_column_capacity": "sum_lambda rho(lambda,nu) <= w_q(nu)",
+    "target": "Construct a uniform degree-preserving cross-fiber weighted allocation or another structured aggregation.",
+    "uniform_cross_fiber_allocation_proved": false,
+    "unweighted_pair_counts_sufficient": false
+  },
+  "reviewer_sha256": "b79c1d14ff7fe2189bee036d0bab2ca04a84ff2d0f0574f11db2bb11ee5a2299",
+  "schema": "a086811-independent-literature-and-prime-fiber-review-v1",
+  "status": "PASS",
+  "uniform_fiber_review": {
+    "analytic_proof_review": "PASS; see the hash-bound review note.",
+    "analytic_quantifiers": "Every integer t>=1 for which q=30t+7 is prime.",
+    "complete_760_partition_replay_here": false,
+    "e37_from_previously_reviewed_input": "19073/544320",
+    "five_preimages_exhausted_by_residual_degree_seven": true,
+    "five_recomputed_rows": [
+      {
+        "lcm": 15,
+        "multiplicities": {
+          "1": 1,
+          "3": 2,
+          "15": 2
+        },
+        "nonzero_divisor_count_from_closed_product": 0,
+        "ordinary_weight": "0",
+        "paired_term": 0,
+        "reduced_weight": "0"
+      },
+      {
+        "lcm": 15,
+        "multiplicities": {
+          "1": 2,
+          "5": 1,
+          "15": 2
+        },
+        "nonzero_divisor_count_from_closed_product": 1024,
+        "ordinary_weight": "-1/48",
+        "paired_term": -1,
+        "reduced_weight": "-1/144"
+      },
+      {
+        "lcm": 15,
+        "multiplicities": {
+          "1": 4,
+          "3": 1,
+          "15": 2
+        },
+        "nonzero_divisor_count_from_closed_product": 1024,
+        "ordinary_weight": "-1/48",
+        "paired_term": -1,
+        "reduced_weight": "-1/144"
+      },
+      {
+        "lcm": 15,
+        "multiplicities": {
+          "1": 7,
+          "15": 2
+        },
+        "nonzero_divisor_count_from_closed_product": 1024,
+        "ordinary_weight": "1/48",
+        "paired_term": 1,
+        "reduced_weight": "1/144"
+      },
+      {
+        "lcm": 105,
+        "multiplicities": {
+          "7": 1,
+          "15": 2
+        },
+        "nonzero_divisor_count_from_closed_product": 512,
+        "ordinary_weight": "-1/384",
+        "paired_term": -1,
+        "reduced_weight": "-1/1152"
+      }
+    ],
+    "image": "15^(2t),1^7",
+    "literal_6144_divisor_replay_here": false,
+    "local_arithmetic_method": "Generalized binomial recurrence and closed finite Euler product; no author code and no full partition replay.",
+    "negative_demand": "17/1152",
+    "ordinary_fiber_total": "-3/128",
+    "outside_reduced_sum": "46651/1088640",
+    "positive_capacity": "1/144",
+    "reduced_deficit": "1/128",
+    "uniformity_reason": "The repeated 15 has multiplicity at least two; local coefficients for exponents +/-1 depend only on repeated versus singleton, not on t.",
+    "witness_degree": 37
+  }
+}
