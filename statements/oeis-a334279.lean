@@ -14,6 +14,12 @@ size, with colours labelled by the corresponding finite ordinal. The three OEIS
 sequences below use their number-of-permutations, number-of-quadruples, and
 explicit triangular number definitions respectively. All counts start at the
 zero-based index given by the corresponding OEIS entry.
+
+Sign correction: the OEIS comment omits the minus sign on the third identity,
+printing `T(n, 2n-1) = A046092(n-1)`, whereas every row of the OEIS DATA has
+`T(n, 2n-1) = -A046092(n-1)` (`0, -4, -12, -24, -40, -60`, minus the edge count
+`2n(n-1)`). This statement includes the minus sign so the substantive conjecture
+is tested.
 -/
 
 namespace OMA.S_oeis_a334279
@@ -38,8 +44,7 @@ def a046092 (k : ℕ) : ℕ := 2 * k * (k+1)
 theorem main : ∀ n : ℕ, 1 ≤ n → ∀ P : Polynomial ℤ, IsChromatic n P →
     P.coeff 1 = -(a161131 (2*n-1) : ℤ) ∧
     P.coeff (2*n-2) = (a212689 (2*n-1) : ℤ) ∧
-    P.coeff (2*n-1) = (a046092 (n-1) : ℤ) := by
+    P.coeff (2*n-1) = -(a046092 (n-1) : ℤ) := by
   sorry
 
 end OMA.S_oeis_a334279
-
