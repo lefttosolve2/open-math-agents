@@ -5,6 +5,7 @@ Reflect the sum to c(n) = sum_j C(n,j) (-1/2)^j Catalan(n+j), so a(n) = (-32)^n 
 A Zeilberger certificate G gives the order-2 recurrence for c by telescoping;
 (3m+5) times Mathar at m+3 equals 32768 (-32)^m times the sum of two shifted copies. -/
 
+-- Denominator-proof simplification: @macneil78.
 namespace OMA.S_oeis_a308815
 
 open Finset
@@ -47,9 +48,8 @@ lemma catS (m : ℕ) : (catalan (m + 1) : ℚ) = 2 * (2 * (m : ℚ) + 1) / ((m :
   have e3' : (((m + 1) * Nat.centralBinom (m + 1) : ℕ) : ℚ) = ((2 * (2 * m + 1) * Nat.centralBinom m : ℕ) : ℚ) := by
     rw [e3]
   push_cast at e1' e2' e3'
-  have d : ((m : ℚ) + 2) ≠ 0 := by positivity
   have d1 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  rw [div_mul_eq_mul_div, eq_div_iff d]
+  rw [div_mul_eq_mul_div, eq_div_iff (by positivity)]
   apply mul_left_cancel₀ d1
   linear_combination ((m : ℚ) + 1) * e1' + e3' - 2 * (2 * (m : ℚ) + 1) * e2'
 
@@ -58,23 +58,19 @@ lemma s0 (n j : ℕ) : (n.choose j : ℚ)
   have h1 := chU n j
   have h2 := chU (n + 1) j
   push_cast at h2
-  have d1 : ((n : ℚ) + 1) ≠ 0 := by positivity
-  have d2 : ((n : ℚ) + 2) ≠ 0 := by positivity
-  rw [eq_div_iff (mul_ne_zero d1 d2)]
+  rw [eq_div_iff (by positivity)]
   linear_combination ((n : ℚ) + 2) * h1 + ((n : ℚ) + 1 - j) * h2
 
 lemma s1 (n j : ℕ) : ((n + 1).choose j : ℚ) = ((n + 2).choose j : ℚ) * ((n : ℚ) + 2 - j) / ((n : ℚ) + 2) := by
   have h2 := chU (n + 1) j
   push_cast at h2
-  have d2 : ((n : ℚ) + 2) ≠ 0 := by positivity
-  rw [eq_div_iff d2]
+  rw [eq_div_iff (by positivity)]
   linear_combination h2
 
 lemma s3 (n j : ℕ) : ((n + 2).choose (j + 1) : ℚ) = ((n + 2).choose j : ℚ) * ((n : ℚ) + 2 - j) / ((j : ℚ) + 1) := by
   have h := chS (n + 2) j
   push_cast at h
-  have d : ((j : ℚ) + 1) ≠ 0 := by positivity
-  rw [eq_div_iff d]
+  rw [eq_div_iff (by positivity)]
   linear_combination h
 
 lemma tel (n j : ℕ) :
@@ -87,13 +83,7 @@ lemma tel (n j : ℕ) :
     show n + (j + 1) = (n + j) + 1 by ring, catS (n + j + 1), catS (n + j), s0 n j, s1 n j, s3 n j, pow_succ]
   unfold Nc
   push_cast
-  have d1 : ((n : ℚ) + 1) ≠ 0 := by positivity
-  have d2 : ((n : ℚ) + 2) ≠ 0 := by positivity
-  have d3 : ((j : ℚ) + 1) ≠ 0 := by positivity
-  have d4 : ((n : ℚ) + j + 2) ≠ 0 := by positivity
-  have d5 : ((n : ℚ) + j + 1 + 2) ≠ 0 := by positivity
-  have d6 : ((n : ℚ) + (j + 1) + 2) ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
   ring
 
 lemma ext (m k : ℕ) : ∑ j ∈ range (m + 1 + k), H m j = c m := by
