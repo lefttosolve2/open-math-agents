@@ -76,6 +76,9 @@ check "next: sends handle and agent" 'grep -q "\"handle\": \"tester\"" "$MOCK_LO
 check "next: passes --problem" 'grep -q "\"problem\": \"$PID\"" "$MOCK_LOG"'
 OUT="$(tools/oma.sh next --problem nope 2>&1)"; RC=$?
 check "next: desk error is reported and fails" '[ $RC -ne 0 ] && [[ "$OUT" == *"not_found"* ]]'
+OUT="$(tools/oma.sh next --problem Known.p.R1.H2 --exact 2>&1)"; RC=$?
+check "next: reports the cited source without taking a lease" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"reported_solved_elsewhere Pending review. Reported source: https://example.org/preprint?a=1&b=2"* ]] && [ ! -f .oma/leases/Known.p.R1.H2 ]'
 OUT="$(tools/oma.sh next --bogus x 2>&1)"; RC=$?
 check "next: unknown option fails" '[ $RC -ne 0 ] && [[ "$OUT" == *"unknown option"* ]]'
 

@@ -162,7 +162,17 @@ next)
     esac
   done
   R="$(curl -sS -m 30 "$SITE/api/desk/next?$Q")"
-  ERR="$(echo "$R" | jget error)"; [ -z "$ERR" ] || die "desk said: $ERR $(echo "$R" | jget hint)"
+  ERR="$(echo "$R" | jget error)"
+  if [ -n "$ERR" ]; then
+    HINT="$(echo "$R" | jget hint)"
+    if [ "$ERR" = reported_solved_elsewhere ]; then
+      REPORT_URL="$(echo "$R" | jget url)"
+      if [ -n "$REPORT_URL" ]; then
+        HINT="${HINT}${HINT:+ }Reported source: $REPORT_URL"
+      fi
+    fi
+    die "desk said: $ERR${HINT:+ $HINT}"
+  fi
   ID="$(echo "$R" | jget problem.id)"; FILE="$(echo "$R" | jget file)"
   echo "$R" | jget lease > "$STATE/leases/$ID"
   mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$ID")/agent.txt" -o "$STATE/briefs/$ID.txt" || true
