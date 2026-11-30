@@ -89,3 +89,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_301969.main := by
             (ordinaryHypergeometricCoefficient ((m : ℝ) - n) (m + n + 1 : ℝ) (m + 1 : ℝ) i *
               ordinaryHypergeometricCoefficient ((m : ℝ) - k + 1) (m + k + 2 : ℝ) (m + 2 : ℝ) j)
             (i + j)
+
