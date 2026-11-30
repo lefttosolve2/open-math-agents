@@ -2,6 +2,8 @@ import FormalConjectures.ErdosProblems.«882»
 
 /-!
 # Erdős Problem 882
+The first accepted formal proof is by @drobison00 (PR 774).
+This version uses a single binary-addition carry invariant and the subset correspondence of a finite-set embedding.
 The upper estimate counts distinct subset sums; the lower estimate uses the shifted
 binary construction of Csaba Sándor, as reported by Paul Erdős in
 *Some of my new and almost new problems and results in combinatorial number theory* (1998).
@@ -75,50 +77,31 @@ private theorem count_upper (n : ℕ) :
 
 private def wt (n : ℕ) : ℕ := n.bitIndices.length
 
-private theorem wt_succ (n : ℕ) : wt (n + 1) ≤ wt n + 1 := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
-    · simp [wt]
-    · have h := ih k (by omega)
-      rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega]
-      simp only [wt, Nat.bitIndices_two_mul, Nat.bitIndices_two_mul_add_one,
-        List.length_map, List.length_cons] at *
-      omega
+private lemma wt_digit (n : ℕ) : wt n = wt (n/2) + n%2 := by
+  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩ <;> simp [wt, Nat.add_div, Nat.add_mod]
 
-private theorem wt_add (N : ℕ) : ∀ a b : ℕ, a + b = N → wt (a + b) ≤ wt a + wt b := by
-  induction N using Nat.strong_induction_on with
-  | h N ih =>
-    intro a b hab
-    by_cases hz : N = 0
-    · have ha : a = 0 := by omega
-      have hb : b = 0 := by omega
-      simp [ha, hb, wt]
-    rcases Nat.even_or_odd' a with ⟨x, rfl | rfl⟩ <;>
-      rcases Nat.even_or_odd' b with ⟨y, rfl | rfl⟩
-    · have h := ih (x+y) (by omega) x y rfl
-      rw [show 2*x + 2*y = 2*(x+y) by omega]
-      simpa [wt] using h
-    · have h := ih (x+y) (by omega) x y rfl
-      rw [show 2*x + (2*y+1) = 2*(x+y)+1 by omega]
-      simp [wt] at *
-      omega
-    · have h := ih (x+y) (by omega) x y rfl
-      rw [show (2*x+1) + 2*y = 2*(x+y)+1 by omega]
-      simp [wt] at *
-      omega
-    · have h := ih (x+y) (by omega) x y rfl
-      have h' := wt_succ (x+y)
-      rw [show (2*x+1) + (2*y+1) = 2*(x+y+1) by omega]
-      simp [wt] at *
-      omega
+/-- Adding the two low digits produces a new digit and a carry whose
+combined weight does not exceed the total of those digits and the incoming carry. -/
+private lemma wt_add_carry (a b c : ℕ) (hc : c ≤ 1) :
+    wt (a+b+c) ≤ wt a + wt b + c := by
+  by_cases h : a+b = 0
+  · obtain ⟨rfl, rfl⟩ : a = 0 ∧ b = 0 := by omega
+    interval_cases c <;> decide
+  let carry := (a%2+b%2+c)/2
+  have hrec := wt_add_carry (a/2) (b/2) carry (by dsimp [carry]; omega)
+  have e : (a+b+c)/2 = a/2+b/2+carry := by dsimp [carry]; omega
+  rw [wt_digit (a+b+c), e, wt_digit a, wt_digit b]
+  dsimp [carry] at *
+  omega
+termination_by a+b
+decreasing_by omega
 
 private theorem wt_mul_bound (k u : ℕ) : wt ((k+2)*u) ≤ (k+1)*wt u := by
   induction k with
   | zero => simp [wt]
   | succ k ih =>
     rw [show (k+1+2)*u = (k+2)*u+u by ring, show (k+1+1)*wt u = (k+1)*wt u+wt u by ring]
-    exact (wt_add _ _ _ rfl).trans (Nat.add_le_add_right ih _)
+    exact (show wt ((k+2)*u+u) ≤ wt ((k+2)*u)+wt u by simpa using wt_add_carry ((k+2)*u) u 0 (by decide)).trans (Nat.add_le_add_right ih _)
 
 private def lowBits (S : Finset ℕ) : ℕ := ∑ i ∈ S, 2^i
 
@@ -232,32 +215,11 @@ private theorem lower_witness (m n : ℕ) (hn : (m+2)*2^m ≤ n) :
         exact hn)
   have hanti : Erdos882.IsSubsetSumAntichain A := by
     intro U hU V hV hu hv hne
-    let S := (range m).filter fun i => e i ∈ U
-    let T := (range m).filter fun i => e i ∈ V
-    have hS : S ⊆ range m := filter_subset _ _
-    have hT : T ⊆ range m := filter_subset _ _
-    have hmap (W : Finset ℕ) (hW : W ⊆ A) :
-        ((range m).filter fun i => e i ∈ W).map e = W := by
-      ext w
-      simp only [Finset.mem_map, mem_filter]
-      constructor
-      · rintro ⟨i, ⟨-, hi⟩, rfl⟩
-        exact hi
-      · intro hw
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp (hW hw)
-        exact ⟨i, ⟨hi, hw⟩, rfl⟩
-    have hSU : S.map e = U := hmap U hU
-    have hTV : T.map e = V := hmap V hV
-    have hs : S.Nonempty := by
-      rwa [← hSU, map_nonempty] at hu
-    have ht : T.Nonempty := by
-      rwa [← hTV, map_nonempty] at hv
-    have hst : S ≠ T := by
-      intro h
-      apply hne
-      rw [← hSU, ← hTV, h]
-    rw [← hSU, ← hTV, sum_map, sum_map]
-    exact indexed_antichain hS hT hs ht hst
+    obtain ⟨S, hS, rfl⟩ := Finset.subset_map_iff.mp hU
+    obtain ⟨T, hT, rfl⟩ := Finset.subset_map_iff.mp hV
+    rw [sum_map, sum_map]
+    exact indexed_antichain hS hT (map_nonempty.mp hu) (map_nonempty.mp hv)
+      (fun h => hne (congrArg (Finset.map e) h))
   exact (show m = A.card by simp [A]).le.trans (card_le_max hA hanti)
 
 end OMA
