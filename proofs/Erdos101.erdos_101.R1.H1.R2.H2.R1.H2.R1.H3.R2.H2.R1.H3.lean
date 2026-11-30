@@ -1,7 +1,10 @@
+-- Step Erdos101.erdos_101.R1.H1.R2.H2.R1.H2.R1.H3.R2.H2.R1.H3
+-- Credit: @filandra (clone of merged proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R2.H2.R3.H3)
+
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R1_H2_R1_H3_R2_H2_R1
 
 /-!
-# Proof of Erdos101.erdos_101.R1.H1.R2.H2.R1.H2.R1.H3.R2.H2.R1.H3
+# Proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R2.H2.R3.H3
 
 Cauchy-Schwarz cherry counting on a dense bipartite graph `E ⊆ X ×ˢ Y` extracts at least
 `(η ^ 2 / 4) * n ^ 2` ordered pairs of distinct left vertices each sharing at least
