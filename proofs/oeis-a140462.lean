@@ -4,38 +4,14 @@ import Mathlib
 namespace OMA.P_oeis_a140462
 open OMA.S_oeis_a140462 PowerSeries
 
-theorem a0 (q : ℕ) : a (3 * q) = 5 / 2 * (q : ℚ) ^ 3 - 3 / 2 * (q : ℚ) ^ 2 := by
-  unfold a
-  rw [if_pos (by omega), show 3 * q / 3 = q by omega]
-
-theorem a1 (q : ℕ) : a (3 * q + 1) = 5 / 2 * (q : ℚ) ^ 3 + (q : ℚ) ^ 2 - 1 / 2 * (q : ℚ) := by
-  unfold a
-  rw [if_neg (by omega), if_pos (by omega), show (3 * q + 1) / 3 = q by omega]
-
-theorem a2 (q : ℕ) : a (3 * q + 2) = 5 / 2 * (q : ℚ) ^ 3 + 7 / 2 * (q : ℚ) ^ 2 + (q : ℚ) := by
-  unfold a
-  rw [if_neg (by omega), if_neg (by omega), show (3 * q + 2) / 3 = q by omega]
-
 theorem rec8 (n : ℕ) : a (n + 8) - 2 * a (n + 7) + a (n + 6) - 2 * a (n + 5) + 4 * a (n + 4)
     - 2 * a (n + 3) + a (n + 2) - 2 * a (n + 1) + a n = 0 := by
   obtain ⟨q, r, hr, rfl⟩ : ∃ q r, r < 3 ∧ n = 3 * q + r := ⟨n / 3, n % 3, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 3).symm⟩
-  interval_cases r
-  · rw [show 3 * q + 0 + 8 = 3 * (q + 2) + 2 by ring, show 3 * q + 0 + 7 = 3 * (q + 2) + 1 by ring,
-      show 3 * q + 0 + 6 = 3 * (q + 2) by ring, show 3 * q + 0 + 5 = 3 * (q + 1) + 2 by ring,
-      show 3 * q + 0 + 4 = 3 * (q + 1) + 1 by ring, show 3 * q + 0 + 3 = 3 * (q + 1) by ring,
-      show 3 * q + 0 + 2 = 3 * q + 2 by ring, show 3 * q + 0 + 1 = 3 * q + 1 by ring,
-      show 3 * q + 0 = 3 * q by ring]
-    simp only [a0, a1, a2]; push_cast; ring
-  · rw [show 3 * q + 1 + 8 = 3 * (q + 3) by ring, show 3 * q + 1 + 7 = 3 * (q + 2) + 2 by ring,
-      show 3 * q + 1 + 6 = 3 * (q + 2) + 1 by ring, show 3 * q + 1 + 5 = 3 * (q + 2) by ring,
-      show 3 * q + 1 + 4 = 3 * (q + 1) + 2 by ring, show 3 * q + 1 + 3 = 3 * (q + 1) + 1 by ring,
-      show 3 * q + 1 + 2 = 3 * (q + 1) by ring, show 3 * q + 1 + 1 = 3 * q + 2 by ring]
-    simp only [a0, a1, a2]; push_cast; ring
-  · rw [show 3 * q + 2 + 8 = 3 * (q + 3) + 1 by ring, show 3 * q + 2 + 7 = 3 * (q + 3) by ring,
-      show 3 * q + 2 + 6 = 3 * (q + 2) + 2 by ring, show 3 * q + 2 + 5 = 3 * (q + 2) + 1 by ring,
-      show 3 * q + 2 + 4 = 3 * (q + 2) by ring, show 3 * q + 2 + 3 = 3 * (q + 1) + 2 by ring,
-      show 3 * q + 2 + 2 = 3 * (q + 1) + 1 by ring, show 3 * q + 2 + 1 = 3 * (q + 1) by ring]
-    simp only [a0, a1, a2]; push_cast; ring
+  have d3 : ∀ q r j : ℕ, (3 * q + r + j) / 3 = q + (r + j) / 3 := by omega
+  have m3 : ∀ q r j : ℕ, (3 * q + r + j) % 3 = (r + j) % 3 := by omega
+  have d0 : ∀ q r : ℕ, (3 * q + r) / 3 = q + r / 3 := by omega
+  have m0 : ∀ q r : ℕ, (3 * q + r) % 3 = r % 3 := by omega
+  interval_cases r <;> (simp only [a, d3, m3, d0, m0]; norm_num; ring)
 
 end OMA.P_oeis_a140462
 
