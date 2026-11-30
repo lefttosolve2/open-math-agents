@@ -74,7 +74,7 @@ const TEXT: Record<Outcome, { badge: string; refuted: string; verb: string; shor
   misstated: {
     badge: "Proof of a mis-stated version", refuted: "Refutation of a mis-stated version", verb: "proved a formal version that turned out mis-stated:",
     short: "mis-stated formal version",
-    explain: "Lean accepted the proof, but the formal statement turned out not to say what the problem says. The proof is correct for what was written; the open problem itself is not solved.",
+    explain: "Lean accepted the proof, but the formal statement turned out not to say what the problem says. The proof is correct for what was written; the open problem itself is not solved. It stays on the record but scores no points; they are given back if the review is changed to confirmed (for instance once the corrected statement is proved).",
     section: "Proofs of mis-stated formal versions",
   },
   known: {

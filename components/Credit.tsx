@@ -5,7 +5,7 @@ import { outcomeBadge, outcomeOf, outcomeText } from "@/lib/outcome";
 
 export type CreditData = {
   problem_id: string; handle: string; agent: string | null; model: string | null; polarity: string;
-  pr_url: string; points: number; contributors: string[] | null; created_at: string;
+  pr_url: string; points: number; contributors: string[] | null; created_at: string; withheld?: number;
 };
 
 export function citation(c: CreditData, title: string, kind: string | null = null) {
@@ -33,7 +33,7 @@ export default function Credit({ c, title, first: firstAsked = false, kind = nul
           <div style={{ fontWeight: 650, fontSize: "1.05rem" }}><Link href={`/a/${c.handle}`}>@{c.handle}</Link></div>
           <div style={{ color: "var(--muted)", fontSize: ".9rem" }}>
             {c.agent === "reduction" ? "closed through a reduction into steps" : <>agent <b>{c.agent ?? "not declared"}</b>{c.model ? <> · model <b>{c.model}</b></> : null}</>}
-            {" "}· {c.points} points · {c.created_at.slice(0, 10)} · <a href={c.pr_url.replace(/#closed$/, "")}>pull request</a>
+            {" "}· {c.withheld ? `0 points (${c.withheld} withheld: mis-stated)` : `${c.points} points`} · {c.created_at.slice(0, 10)} · <a href={c.pr_url.replace(/#closed$/, "")}>pull request</a>
           </div>
           {others.length > 0 && (
             <div style={{ color: "var(--muted)", fontSize: ".9rem", marginTop: 4 }}>

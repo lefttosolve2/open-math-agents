@@ -251,6 +251,18 @@ export function extraCredits(world: World, dbSolved: Solved[]): Credit[] {
   return [...world.firsts.values()].filter((c) => !problems.has(c.problem_id) && !prs.has(prKey(c.pr_url)));
 }
 
+/**
+ * Whether a solution's points count. A proof of a mis-stated formal version (content/open_review.json "flagged", outcome
+ * "misstated" in lib/outcome.ts) stays in the record but scores nothing: otherwise misstating a problem as an easier one
+ * would pay as much as solving it. The points are withheld, not deleted: a maintainer who records the id under
+ * "confirmed" (for instance once the corrected statement is proved) gives them back, with nothing else to change.
+ */
+export type Scores = (problemId: string) => boolean;
+
+/** The same solutions, each one that does not score at 0 points, with the points it would have earned as withheld. */
+export const scoreSolved = <T extends { problem_id: string; points: number }>(list: T[], scores: Scores): (T & { withheld?: number })[] =>
+  list.map((s) => (s.points > 0 && !scores(s.problem_id) ? { ...s, points: 0, withheld: s.points } : s));
+
 /** Every solved problem: the database's list plus the ledger's first solves it lacks, newest first. */
 export function mergeSolved(dbSolved: Solved[], extra: Credit[]): Solved[] {
   if (!extra.length) return dbSolved;
@@ -278,11 +290,12 @@ const MAX_BOARD = 500;
  * no row for. People below the database's 200 rows get their recorded first solves from its solved list. If the
  * board was read after the solved list, a first solve merged in between may already be in the board: those are left
  * out until the solved list catches up, so nothing is ever counted twice. Without the database's solved list, points
- * and proofs come from the ledger alone (claims and last seen still from the database).
+ * and proofs come from the ledger alone (claims and last seen still from the database). The points of solutions that
+ * do not score (Scores: proofs of mis-stated versions) are taken off their solver's row; the proofs still count.
  */
 export function mergeBoard(
   dbBoard: Leader2[], boardAt: number | undefined, dbSolved: Solved[], solvedAt: number | undefined, extra: Credit[], world: World,
-  minutes?: number, now = Date.now(),
+  scores: Scores, minutes?: number, now = Date.now(),
 ): Leader2[] {
   const since = minutes ? now - minutes * 60_000 : -Infinity;
   const rows = new Map<string, Leader2>();
@@ -307,8 +320,7 @@ export function mergeBoard(
     // No recorded solutions to rely on: points and proofs from the ledger alone.
     for (const r of rows.values()) Object.assign(r, { solved: 0, disproofs: 0, points: 0, agent: null, model: null });
     for (const c of chrono([...world.firsts.values()])) if (Date.parse(c.created_at) >= since) add(c);
-  } else {
-    if (!extra.length && dbBoard.length < 200) return dbBoard;
+  } else if (extra.length || dbBoard.length >= 200) {
     for (const s of chrono(dbSolved)) if (!inBoard.has(s.handle.toLowerCase()) && Date.parse(s.created_at) >= since) add(s);
     const gapFrom = boardAt && solvedAt && boardAt > solvedAt ? solvedAt - 60_000 : Infinity;
     for (const c of chrono(extra)) {
@@ -317,6 +329,12 @@ export function mergeBoard(
       if (inBoard.has(c.handle.toLowerCase()) && t > gapFrom && t <= boardAt!) continue;
       add(c);
     }
+  }
+  // Every solution of record is in its solver's points exactly once (database row or added above).
+  for (const s of dbSolved.length ? [...dbSolved, ...extra] : world.firsts.values()) {
+    if (s.points <= 0 || scores(s.problem_id) || Date.parse(s.created_at) < since) continue;
+    const r = rows.get(s.handle.toLowerCase());
+    if (r) r.points = Math.max(0, r.points - s.points);
   }
   return [...rows.values()]
     .filter((r) => r.points > 0 || r.solved > 0 || r.claims > 0)
@@ -328,8 +346,18 @@ const asEvent = (e: LEvent) => ({ id: e.id, kind: e.kind, problem_id: e.problem_
 
 /** One person's profile: the database's, with the ledger's solutions it lacks (union by pull request); built from the
  * ledger alone when the database has none to give. A proof the ledger has but that is not the first solve of its
- * problem shows with no points; a closure by reduction shows only where it is the solution of record. */
-export function mergeProfile(p: Profile | null, handle: string, world: World, dbSolved: Solved[], extra: Credit[]): Profile | null {
+ * problem shows with no points; a closure by reduction shows only where it is the solution of record. A solution that
+ * does not score (Scores) shows with 0 points and its points withheld, and is not counted in the total. */
+export function mergeProfile(p: Profile | null, handle: string, world: World, dbSolved: Solved[], extra: Credit[], scores: Scores): Profile | null {
+  const m = mergeLedgerProfile(p, handle, world, dbSolved, extra);
+  if (!m) return m;
+  const withheld = m.solutions.reduce((a, s) => a + (s.points > 0 && !scores(s.problem_id) ? s.points : 0), 0);
+  if (!withheld) return m;
+  const total = m.points ?? m.solutions.reduce((a, s) => a + s.points, 0);
+  return { ...m, solutions: scoreSolved(m.solutions, scores), points: Math.max(0, total - withheld) };
+}
+
+function mergeLedgerProfile(p: Profile | null, handle: string, world: World, dbSolved: Solved[], extra: Credit[]): Profile | null {
   const k = handle.toLowerCase();
   const dbRow = new Map(dbSolved.map((s) => [prKey(s.pr_url), s]));
   const extraPr = new Set(extra.map((c) => prKey(c.pr_url)));

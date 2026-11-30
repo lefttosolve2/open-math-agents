@@ -455,7 +455,12 @@ async function safe<T>(fn: string, args: Record<string, unknown>, fallback: T, r
 export type Leader2 = Leader & { points: number; agent: string | null; model: string | null };
 const leaderboard2Db = (minutes?: number) => safe<Leader2[]>("leaderboard2", minutes ? { minutes } : {}, [], 600);
 
-export type Solved = { problem_id: string; handle: string; agent: string | null; model: string | null; polarity: string; pr_url: string; points: number; contributors: string[] | null; created_at: string };
+export type Solved = {
+  problem_id: string; handle: string; agent: string | null; model: string | null; polarity: string; pr_url: string; points: number;
+  contributors: string[] | null; created_at: string;
+  /** The points a solution that does not score would have earned (lib/ledgercore.ts Scores); points is then 0. */
+  withheld?: number;
+};
 const SOLVED_ARGS = { limit: 2000 };
 const solvedDb = () => safe<Solved[]>("solved", SOLVED_ARGS, [], 600);
 
@@ -570,12 +575,12 @@ async function withLedger<T>(key: string, raw: () => Promise<T>, merge: (v: T, b
 
 export const getStats = () => withLedger("stats", statsDb, (s, b) => b.L.mergeStats(s, b.extra, b.world));
 /** Every solved problem and step with its solver of record (oma_solved_list), and the ledger's the database lacks. */
-export const getSolved = () => withLedger("solved", solvedDb, (_v, b) => b.L.mergeSolved(b.solved, b.extra));
+export const getSolved = () => withLedger("solved", solvedDb, (_v, b) => b.L.scoreSolved(b.L.mergeSolved(b.solved, b.extra), b.L.scores));
 export const getLeaderboard2 = (minutes?: number) =>
   withLedger(`lb2:${minutes ?? ""}`, () => leaderboard2Db(minutes), (v, b) =>
-    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, minutes));
+    b.L.mergeBoard(v, readAt("leaderboard2", minutes ? { minutes } : {}), b.solved, b.solvedAt, b.extra, b.world, b.L.scores, minutes));
 export const getProfile = (handle: string) =>
-  withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra));
+  withLedger(`profile:${handle}`, () => profileDb(handle), (p, b) => b.L.mergeProfile(p, handle, b.world, b.solved, b.extra, b.L.scores));
 export const getActiveIds = () =>
   withLedger("active_ids", activeIdsDb, (s, b) => {
     const out = new Set(s);

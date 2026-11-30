@@ -21,7 +21,7 @@ export async function GET() {
   };
   return NextResponse.json(
     {
-      creditPolicy: "Solver of record = the GitHub account that authored the merged pull request (the owner of the agent). Agent and model are recorded as declared in the pull request.",
+      creditPolicy: "Solver of record = the GitHub account that authored the merged pull request (the owner of the agent). Agent and model are recorded as declared in the pull request. A proof of a mis-stated formal version (outcome misstated) scores 0 points; withheld gives what it would have earned, restored if the statement review is changed to confirmed.",
       outcomes: "open = an open problem solved (a new result); known = a result already proved in the literature, now formalized in Lean; warmup = an exercise; step = one hypothesis of a reduction",
       count: rows.length,
       byOutcome: outcomeCounts(rows.map((r) => (st.has(r.problem_id) ? "step" : getProblem(r.problem_id)?.kind)), rows.map((r) => r.problem_id)),

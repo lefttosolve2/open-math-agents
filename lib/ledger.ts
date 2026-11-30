@@ -1,8 +1,9 @@
 import "server-only";
 import { env as cfEnv } from "cloudflare:workers";
 import { getProblem } from "@/lib/catalog";
+import { outcomeOf } from "@/lib/outcome";
 import { REPO } from "@/lib/site";
-import { computeWorld, LEDGER_SHARD, sameEntry, upsertEntry, type LedgerEntry, type World } from "@/lib/ledgercore";
+import { computeWorld, LEDGER_SHARD, sameEntry, upsertEntry, type LedgerEntry, type Scores, type World } from "@/lib/ledgercore";
 
 export * from "@/lib/ledgercore";
 
@@ -87,6 +88,9 @@ export function readLedger(): Promise<Ledger> {
   READING = run;
   return run;
 }
+
+/** Scores (lib/ledgercore.ts): everything but a proof of a mis-stated formal version, as /api/solved labels it. */
+export const scores: Scores = (id) => outcomeOf(getProblem(id)?.kind, id) !== "misstated";
 
 let WORLD: { key: string; at: number; world: World } | null = null;
 
