@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R22_H1_R1
-import Mathlib
 
 /-!
 # exp(-c t^(1+η)) is little-o of exp(-t)
@@ -22,11 +21,10 @@ theorem lo (c η : ℝ) (hc : 0 < c) (hη : 0 < η) :
       Filter.eventually_gt_atTop 0] with t h1 h0
     have h2 : 2 ≤ c * t ^ η := by
       have h := (div_le_iff₀ hc).mp h1
-      linarith
+      grind
     have h3 : t ^ (1 + η) = t * t ^ η := by
       rw [Real.rpow_add h0, Real.rpow_one]
-    rw [h3]
-    nlinarith [mul_le_mul_of_nonneg_left h2 h0.le]
+    nlinarith
   have hlim : Filter.Tendsto (fun t : ℝ => t - c * t ^ (1 + η)) Filter.atTop Filter.atBot :=
     Filter.tendsto_atBot_mono' _ hev Filter.tendsto_neg_atTop_atBot
   have h := Real.tendsto_exp_atBot.comp hlim
