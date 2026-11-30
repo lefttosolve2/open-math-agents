@@ -11,11 +11,7 @@ theorem common_divisor_of_pairwise {R : Type*} [CommRing R] [IsDomain R]
     ∃ d : R, d ≠ 0 ∧ ¬IsUnit d ∧ ∀ a ∈ I, d ∣ a := by
   classical
   by_cases hz : ∀ a ∈ I, a = 0
-  · obtain ⟨d, hd0, hdu, _, _⟩ := hpair 0 I.zero_mem 0 I.zero_mem
-    refine ⟨d, hd0, hdu, ?_⟩
-    intro a ha
-    rw [hz a ha]
-    exact dvd_zero d
+  · aesop
   · push Not at hz
     obtain ⟨a, ha, ha0⟩ := hz
     let : StrongNormalizationMonoid R := UniqueFactorizationMonoid.strongNormalizationMonoid
@@ -31,7 +27,7 @@ theorem common_divisor_of_pairwise {R : Type*} [CommRing R] [IsDomain R]
       obtain ⟨p, hp, hpd⟩ := WfDvdMonoid.exists_irreducible_factor hdu hd0
       obtain ⟨q, hq, hpq⟩ := exists_mem_normalizedFactors_of_dvd ha0 hp (hpd.trans hda)
       refine Set.mem_iUnion.mpr ⟨q, Set.mem_iUnion.mpr ⟨?_, ?_⟩⟩
-      · exact Multiset.mem_toFinset.mpr hq
+      · grind
       · exact Ideal.mem_span_singleton.mpr
           (hpq.dvd_iff_dvd_left.mp (hpd.trans hdb))
     obtain ⟨p, hp, hI⟩ :=
@@ -41,7 +37,7 @@ theorem common_divisor_of_pairwise {R : Type*} [CommRing R] [IsDomain R]
     intro b hb
     exact Ideal.mem_span_singleton.mp (hI hb)
 
-private lemma positive_degree {K σ : Type*} [Field K] (p : MvPolynomial σ K) :
+lemma positive_degree {K σ : Type*} [Field K] (p : MvPolynomial σ K) :
     0 < p.totalDegree ↔ p ≠ 0 ∧ ¬IsUnit p := by
   by_cases h : p.totalDegree = 0
   · rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp h]
