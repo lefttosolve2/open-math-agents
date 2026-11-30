@@ -9,8 +9,10 @@ The bit-parallel propagation lemmas adapt Michael Siebert's merged proof of
 Green14.W_3_15.R1.H1.R1.H3.R1.H1, Git blob
 29566c32eb2e060fba0d746c0b5c239f47330f77. The four-stage certificate and its
 branch data are specific to the present case. Each kernel check handles a bounded
-window. After propagation, conflicting lanes are discarded and the surviving
-red and blue assignments are packed together with a proved coverage invariant. The registered statement comes
+window. The blue propagation rule joins almost-complete segments of lengths
+three, six and twelve. The split heuristic counts unknown sites in five triples
+with binary carries. After propagation, the checker repacks surviving assignments
+in 448-bit lanes. The registered statement comes
 from Git blob 2c4a962cfca5b129c6d5c6261aac07fd49b17eca.
 -/
 
@@ -36,7 +38,7 @@ private lemma bit_up {a k i} : Bit (Nat.shiftLeft a k) i ↔ k ≤ i ∧ Bit a (
 
 private lemma shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
 
-private lemma pow_dbl (n : Nat) : 2 ^ (512 * 2 ^ (n + 1)) = 2 ^ (512 * 2 ^ n) * 2 ^ (512 * 2 ^ n) := by
+private lemma pow_dbl (n : Nat) : 2 ^ (448 * 2 ^ (n + 1)) = 2 ^ (448 * 2 ^ n) * 2 ^ (448 * 2 ^ n) := by
   rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add, Nat.pow_add]
 
 private lemma testBit_lor' (a b i : Nat) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) := by
@@ -77,25 +79,25 @@ private def tiles : Nat → Nat → Nat
   | 0, m => m
   | n + 1, m =>
     let v := tiles n m
-    Nat.lor v (Nat.shiftLeft v (Nat.shiftLeft 512 n))
+    Nat.lor v (Nat.shiftLeft v (Nat.shiftLeft 448 n))
 
-private lemma tiles_shift_eq (n : Nat) : Nat.shiftLeft 512 n = 512 * 2 ^ n := by
-  change 512 <<< n = 512 * 2 ^ n
+private lemma tiles_shift_eq (n : Nat) : Nat.shiftLeft 448 n = 448 * 2 ^ n := by
+  change 448 <<< n = 448 * 2 ^ n
   rw [Nat.shiftLeft_eq]
 
-private lemma tiles_bound (n : Nat) {m : Nat} (hm : m < 2 ^ 512) : tiles n m < 2 ^ (512 * 2 ^ n) := by
+private lemma tiles_bound (n : Nat) {m : Nat} (hm : m < 2 ^ 448) : tiles n m < 2 ^ (448 * 2 ^ n) := by
   induction n with
-  | zero => simpa [tiles] using hm
+  | zero => simpa only [tiles, Nat.pow_zero, Nat.mul_one] using hm
   | succ n ih =>
     rw [tiles, tiles_shift_eq]
-    change (tiles n m ||| (tiles n m <<< (512 * 2 ^ n))) < _
+    change (tiles n m ||| (tiles n m <<< (448 * 2 ^ n))) < _
     apply Nat.or_lt_two_pow
     · exact lt_of_lt_of_le ih (Nat.pow_le_pow_right (by decide) (by simp [Nat.pow_succ]))
-    · rw [Nat.shiftLeft_eq, Nat.pow_succ, show 512 * (2 ^ n * 2) = 512 * 2 ^ n + 512 * 2 ^ n by omega, Nat.pow_add]
+    · rw [Nat.shiftLeft_eq, Nat.pow_succ, show 448 * (2 ^ n * 2) = 448 * 2 ^ n + 448 * 2 ^ n by omega, Nat.pow_add]
       exact Nat.mul_lt_mul_of_pos_right ih (Nat.two_pow_pos _)
 
-private lemma tile_bit (n : Nat) {m j x : Nat} (hm : m < 2 ^ 512) (hj : j < 2 ^ n) (hx : x < 512) :
-    Bit (tiles n m) (512 * j + x) ↔ Bit m x := by
+private lemma tile_bit (n : Nat) {m j x : Nat} (hm : m < 2 ^ 448) (hj : j < 2 ^ n) (hx : x < 448) :
+    Bit (tiles n m) (448 * j + x) ↔ Bit m x := by
   induction n generalizing j with
   | zero =>
     have : j = 0 := by simpa using hj
@@ -104,18 +106,18 @@ private lemma tile_bit (n : Nat) {m j x : Nat} (hm : m < 2 ^ 512) (hj : j < 2 ^ 
     rw [tiles, tiles_shift_eq]
     rw [bit_or, bit_up]
     by_cases h : j < 2 ^ n
-    · have hlt : 512 * j + x < 512 * 2 ^ n := by omega
+    · have hlt : 448 * j + x < 448 * 2 ^ n := by omega
       simp [Nat.not_le_of_gt hlt, ih h]
     · have hh : j - 2 ^ n < 2 ^ n := by rw [Nat.pow_succ] at hj; omega
-      have hle : 512 * 2 ^ n ≤ 512 * j + x := by omega
-      have hzero : ¬ Bit (tiles n m) (512 * j + x) := by
+      have hle : 448 * 2 ^ n ≤ 448 * j + x := by omega
+      have hzero : ¬ Bit (tiles n m) (448 * j + x) := by
         have hbound := lt_of_lt_of_le (tiles_bound n hm) (Nat.pow_le_pow_right (by decide : 0 < 2) hle)
         simp [Bit, Nat.testBit_lt_two_pow hbound]
       simp only [hzero, false_or, hle, true_and]
-      rw [show 512 * j + x - 512 * 2 ^ n = 512 * (j - 2 ^ n) + x by omega]
+      rw [show 448 * j + x - 448 * 2 ^ n = 448 * (j - 2 ^ n) + x by omega]
       exact ih hh
 
-private def AtBit (j m x : Nat) : Prop := Bit m (512 * j + x)
+private def AtBit (j m x : Nat) : Prop := Bit m (448 * j + x)
 
 private def Fact (N : Nat) (c : Nat → Bool) (b : Bool) (j m : Nat) : Prop :=
   ∀ x, x < N → AtBit j m x → c x = b
@@ -128,18 +130,18 @@ private lemma fact_and_left {N c b j a d} (fa : Fact N c b j a) : Fact N c b j (
   fun x hx h => fa x hx (bit_and.mp h).1
 
 private def Masked (N g m : Nat) : Prop :=
-  ∀ j x, j < 2 ^ g → N ≤ x → x < 512 → ¬ AtBit j m x
+  ∀ j x, j < 2 ^ g → N ≤ x → x < 448 → ¬ AtBit j m x
 
-private lemma low_lt_512 {N : Nat} (hN : N ≤ 218) : low N < 2 ^ 512 := by
-  change (1 <<< N) - 1 < 2 ^ 512
+private lemma low_lt_448 {N : Nat} (hN : N ≤ 218) : low N < 2 ^ 448 := by
+  change (1 <<< N) - 1 < 2 ^ 448
   rw [Nat.shiftLeft_eq, one_mul]
   have h1 : 2 ^ N ≤ 2 ^ 218 := Nat.pow_le_pow_right (by decide) hN
-  have h2 : 2 ^ 218 < 2 ^ 512 := Nat.pow_lt_pow_right (by decide) (by decide)
+  have h2 : 2 ^ 218 < 2 ^ 448 := by decide +kernel
   omega
 
 private lemma masked_M (N g : Nat) (hN : N ≤ 218) : Masked N g (tiles g (low N)) := by
   intro j x hj hlo hhi h
-  have := bit_low.mp ((tile_bit g (low_lt_512 hN) hj hhi).mp h)
+  have := bit_low.mp ((tile_bit g (low_lt_448 hN) hj hhi).mp h)
   omega
 
 private lemma masked_and_M {N g m : Nat} (hN : N ≤ 218) :
@@ -162,54 +164,54 @@ private lemma masked_shR1 {N g k m : Nat} (hN : N ≤ 218) :
 private lemma masked_shL1 {N g k m : Nat} (hN : N ≤ 218) :
     Masked N g (shL1 (tiles g (low N)) k m) := masked_and_M hN
 
-private lemma shR1_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 294)
+private lemma shR1_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 230)
     (hm : Masked N g m) (h : AtBit j (shR1 (tiles g (low N)) k m) x) :
     x + k < N ∧ AtBit j m (x + k) := by
-  have h1 : Bit m (512 * j + (x + k)) := by
+  have h1 : Bit m (448 * j + (x + k)) := by
     simpa [Nat.add_assoc] using bit_down.mp (bit_and.mp h).1
   by_cases hlt : x + k < N
   · exact ⟨hlt, h1⟩
   · exact False.elim (hm j (x + k) hj (by omega) (by omega) h1)
 
-private lemma shL1_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 294)
+private lemma shL1_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 230)
     (hm : Masked N g m) (h : AtBit j (shL1 (tiles g (low N)) k m) x) :
     k ≤ x ∧ AtBit j m (x - k) := by
   obtain ⟨hle, hb⟩ := bit_up.mp (bit_and.mp h).1
   by_cases hkx : k ≤ x
   · refine ⟨hkx, ?_⟩
-    simpa [AtBit, show 512 * j + x - k = 512 * j + (x - k) by omega] using hb
+    simpa [AtBit, show 448 * j + x - k = 448 * j + (x - k) by omega] using hb
   · cases j with
     | zero => omega
     | succ j' =>
-      have hpos : 512 * (j' + 1) + x - k = 512 * j' + (512 + x - k) := by omega
+      have hpos : 448 * (j' + 1) + x - k = 448 * j' + (448 + x - k) := by omega
       rw [hpos] at hb
-      exact False.elim (hm j' (512 + x - k) (by omega) (by omega) (by omega) hb)
+      exact False.elim (hm j' (448 + x - k) (by omega) (by omega) (by omega) hb)
 
 private def rawR (_M k m : Nat) : Nat := Nat.shiftRight m k
 private def rawL (_M k m : Nat) : Nat := Nat.shiftLeft m k
 
-private lemma rawR_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 294)
+private lemma rawR_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 230)
     (hm : Masked N g m) (h : AtBit j (rawR (tiles g (low N)) k m) x) :
     x + k < N ∧ AtBit j m (x + k) := by
-  have h1 : Bit m (512 * j + (x + k)) := by
+  have h1 : Bit m (448 * j + (x + k)) := by
     simpa [Nat.add_assoc] using bit_down.mp h
   by_cases hlt : x + k < N
   · exact ⟨hlt, h1⟩
   · exact False.elim (hm j (x + k) hj (by omega) (by omega) h1)
 
-private lemma rawL_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 294)
+private lemma rawL_at {N g k m j x : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) (hx : x < N) (hk : k ≤ 230)
     (hm : Masked N g m) (h : AtBit j (rawL (tiles g (low N)) k m) x) :
     k ≤ x ∧ AtBit j m (x - k) := by
   obtain ⟨hle, hb⟩ := bit_up.mp h
   by_cases hkx : k ≤ x
   · refine ⟨hkx, ?_⟩
-    simpa [AtBit, show 512 * j + x - k = 512 * j + (x - k) by omega] using hb
+    simpa [AtBit, show 448 * j + x - k = 448 * j + (x - k) by omega] using hb
   · cases j with
     | zero => omega
     | succ j' =>
-      have hpos : 512 * (j' + 1) + x - k = 512 * j' + (512 + x - k) := by omega
+      have hpos : 448 * (j' + 1) + x - k = 448 * j' + (448 + x - k) := by omega
       rw [hpos] at hb
-      exact False.elim (hm j' (512 + x - k) (by omega) (by omega) (by omega) hb)
+      exact False.elim (hm j' (448 + x - k) (by omega) (by omega) (by omega) hb)
 
 private def force3 (M d r : Nat) : Nat :=
   let d2 := 2 * d
@@ -218,7 +220,7 @@ private def force3 (M d r : Nat) : Nat :=
           (rawL M d2 (Nat.land r (rawR M d r)))
 
 private lemma force3_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} {j g d r : Nat}
-    (hj : j < 2 ^ g) (hn : ¬ Goal N c) (hd : 0 < d) (hd' : 2 * d ≤ 294)
+    (hj : j < 2 ^ g) (hn : ¬ Goal N c) (hd : 0 < d) (hd' : 2 * d ≤ 230)
     (hmr : Masked N g r) (fr : Fact N c true j r) :
     Fact N c false j (force3 (tiles g (low N)) d r) := by
   intro x hx h
@@ -266,311 +268,242 @@ private lemma force3_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} {j g d 
       · simpa [ht1, show x - 2 * d + d = x - 2 * d + d by rfl] using fr _ hx1 hr1
       · simpa [ht2, show x - 2 * d + 2 * d = x by omega] using hcx
 
-private def Run (N : Nat) (c : Nat → Bool) (j d p r : Nat) : Prop :=
-  ∀ x, x < N → AtBit j r x → x + (p - 1) * d < N ∧ ∀ t < p, c (x + t * d) = false
+private def segmentInfo (d b n : Nat) (v : Nat × Nat) : Prop :=
+  (∀ i, Bit v.1 i → ∀ k < n, Bit b (i + k*d)) ∧
+  (∀ i, Bit v.2 i → ∃ e < n, ∀ k < n, k ≠ e → Bit b (i + k*d))
 
-private lemma run1_ok {N c j d b} (fb : Fact N c false j b) : Run N c j d 1 b := by
-  intro x hx hb; refine ⟨by simpa using hx, fun t ht => ?_⟩
-  have : t = 0 := by omega
-  simpa [this] using fb x hx hb
+private def runTriple (d b : Nat) : Nat × Nat :=
+  let b1 := Nat.shiftRight b d
+  let b2 := Nat.shiftRight b (2*d)
+  let both := Nat.land b b1
+  (Nat.land both b2, Nat.lor both (Nat.land (Nat.lor b b1) b2))
 
-private lemma run_join {N c j g d p q a b} (hN : N ≤ 218) (hj : j < 2 ^ g)
-    (_hp : 0 < p) (hq : 0 < q) (hpd : p * d ≤ 294) (hmb : Masked N g b)
-    (ha : Run N c j d p a) (hb : Run N c j d q b) :
-    Run N c j d (p + q) (Nat.land a (shR1 (tiles g (low N)) (p * d) b)) := by
-  intro x hx h
-  obtain ⟨ha0, hb0⟩ := bit_and.mp h
-  obtain ⟨hpa, hca⟩ := ha x hx ha0
-  obtain ⟨hxp, hbb⟩ := shR1_at hN hj hx hpd hmb hb0
-  obtain ⟨hqb, hcb⟩ := hb (x + p * d) hxp hbb
-  refine ⟨?_, fun t ht => ?_⟩
-  · have : (p + q - 1) * d = p * d + (q - 1) * d := by rw [Nat.add_sub_assoc hq, Nat.add_mul]
+private lemma triple_info (d b : Nat) : segmentInfo d b 3 (runTriple d b) := by
+  constructor
+  · intro i h k hk
+    change Bit (Nat.land (Nat.land b (Nat.shiftRight b d)) (Nat.shiftRight b (2*d))) i at h
+    obtain ⟨⟨hb0,hb1⟩,hb2⟩ := bit_and.mp h |>.imp_left bit_and.mp
+    have h1 := bit_down.mp hb1
+    have h2 := bit_down.mp hb2
+    interval_cases k <;> simpa using ‹_›
+  · intro i h
+    change Bit (Nat.lor (Nat.land b (Nat.shiftRight b d))
+      (Nat.land (Nat.lor b (Nat.shiftRight b d)) (Nat.shiftRight b (2*d)))) i at h
+    rcases bit_or.mp h with h | h
+    · obtain ⟨h0,h1⟩ := bit_and.mp h
+      have h1 := bit_down.mp h1
+      refine ⟨2, by decide, ?_⟩
+      intro k hk hne
+      interval_cases k <;> simp_all
+    · obtain ⟨h01,h2⟩ := bit_and.mp h
+      have h2 := bit_down.mp h2
+      rcases bit_or.mp h01 with h0 | h1
+      · refine ⟨1, by decide, ?_⟩
+        intro k hk hne
+        interval_cases k <;> simp_all
+      · have h1 := bit_down.mp h1
+        refine ⟨0, by decide, ?_⟩
+        intro k hk hne
+        interval_cases k <;> simp_all
+
+private def joinSegment (shift : Nat) (a b : Nat × Nat) : Nat × Nat :=
+  let allRight := Nat.shiftRight b.1 shift
+  let nearlyRight := Nat.shiftRight b.2 shift
+  (Nat.land a.1 allRight, Nat.lor (Nat.land a.2 allRight) (Nat.land a.1 nearlyRight))
+
+private lemma join_info {d b p q : Nat} {v w : Nat × Nat}
+    (hv : segmentInfo d b p v) (hw : segmentInfo d b q w) :
+    segmentInfo d b (p+q) (joinSegment (p*d) v w) := by
+  have hplus (i k : Nat) (hk : p ≤ k) : i + p*d + (k-p)*d = i+k*d := by
+    rw [Nat.add_assoc, ← Nat.add_mul, Nat.add_sub_of_le hk]
+  constructor
+  · intro i h k hk
+    obtain ⟨hl,hr⟩ := bit_and.mp h
+    by_cases hkp : k < p
+    · exact hv.1 i hl k hkp
+    · simpa only [hplus i k (by omega)] using hw.1 (i+p*d) (bit_down.mp hr) (k-p) (by omega)
+  · intro i h
+    rcases bit_or.mp h with h | h
+    · obtain ⟨hl,hr⟩ := bit_and.mp h
+      obtain ⟨e,he,hv'⟩ := hv.2 i hl
+      refine ⟨e, by omega, ?_⟩
+      intro k hk hke
+      by_cases hkp : k < p
+      · exact hv' k hkp hke
+      · simpa only [hplus i k (by omega)] using hw.1 (i+p*d) (bit_down.mp hr) (k-p) (by omega)
+    · obtain ⟨hl,hr⟩ := bit_and.mp h
+      obtain ⟨e,he,hw'⟩ := hw.2 (i+p*d) (bit_down.mp hr)
+      refine ⟨p+e, by omega, ?_⟩
+      intro k hk hke
+      by_cases hkp : k < p
+      · exact hv.1 i hl k hkp
+      · simpa only [hplus i k (by omega)] using hw' (k-p) (by omega) (by omega)
+
+private def segments15 (d b : Nat) : Nat × Nat :=
+  let v := runTriple d b
+  let w := joinSegment (3*d) v v
+  let t := joinSegment (6*d) w w
+  joinSegment (12*d) t v
+
+private lemma segments15_info (d b : Nat) : segmentInfo d b 15 (segments15 d b) := by
+  have hv := triple_info d b
+  have hw := join_info hv hv
+  have ht := join_info hw hw
+  exact join_info ht hv
+
+private def spreadOk (d n origin mask : Nat) : Prop :=
+  ∀ i, Bit mask i → ∃ a t, t < n ∧ a+t*d = i ∧ Bit origin a
+
+private lemma spread_join {d p q origin left right : Nat}
+    (hl : spreadOk d p origin left) (hr : spreadOk d q origin right) :
+    spreadOk d (p+q) origin (Nat.lor left (Nat.shiftLeft right (p*d))) := by
+  intro i h
+  rcases bit_or.mp h with h | h
+  · obtain ⟨a,t,ht,he,ha⟩ := hl i h
+    exact ⟨a,t,by omega,he,ha⟩
+  · obtain ⟨hle,h0⟩ := bit_up.mp h
+    obtain ⟨a,t,ht,he,ha⟩ := hr _ h0
+    refine ⟨a,t+p,by omega,?_,ha⟩
+    rw [Nat.add_mul]
     omega
-  by_cases hlt : t < p
-  · exact hca t hlt
-  · have := hcb (t - p) (by omega)
-    rwa [show x + p * d + (t - p) * d = x + t * d by rw [Nat.add_assoc, ← Nat.add_mul, Nat.add_sub_of_le (by omega)]] at this
 
-private def Need (N : Nat) (c : Nat → Bool) (j d p s : Nat) : Prop :=
-  ∀ x, x < N → AtBit j s x → x + (p - 1) * d < N ∧ ∃ t < p, c (x + t * d) = true
+private def spreadMay15 (d s : Nat) : Nat :=
+  let v := Nat.lor s (Nat.shiftLeft s d)
+  let w := Nat.lor v (Nat.shiftLeft s (2*d))
+  let t := Nat.lor w (Nat.shiftLeft w (3*d))
+  let z := Nat.lor t (Nat.shiftLeft t (6*d))
+  Nat.lor z (Nat.shiftLeft w (12*d))
 
-private lemma st15_need {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} {j g d : Nat}
-    (hj : j < 2 ^ g) (hn : ¬ Goal N c) (hd : 0 < d) (hd' : d ≤ 15) :
-    Need N c j d 15 (shR1 (tiles g (low N)) (8 * d) (shR1 (tiles g (low N)) (6 * d) (tiles g (low N)))) := by
-  intro x hx h
-  have hd8 : 8 * d ≤ 294 := by omega
-  have hd6 : 6 * d ≤ 294 := by omega
-  obtain ⟨hx1, hb1⟩ := shR1_at hN hj hx hd8 (masked_shR1 hN) h
-  obtain ⟨hx2, hb2⟩ := shR1_at hN hj hx1 hd6 (masked_M N g hN) hb1
-  have h14 : x + 14 * d < N := by omega
-  refine ⟨h14, ?_⟩
-  by_contra hno
-  push Not at hno
-  apply hn
-  refine ⟨false, x, d, hd, by simpa using h14, ?_⟩
-  intro t ht
-  exact Bool.eq_false_iff.mpr (hno t.val (by omega))
-
-private lemma need_left {N : Nat} (hN : N ≤ 218) {c j g d p q st r}
-    (hj : j < 2 ^ g) (hp : 0 < p) (hq : 0 < q) (hpd : p * d ≤ 294) (hmr : Masked N g r)
-    (hs : Need N c j d (p + q) st) (hr : Run N c j d q r) :
-    Need N c j d p (Nat.land st (shR1 (tiles g (low N)) (p * d) r)) := by
-  intro x hx h
-  obtain ⟨hst, hsr⟩ := bit_and.mp h
-  obtain ⟨hx1, t, ht, hct⟩ := hs x hx hst
-  obtain ⟨hxp, hrx⟩ := shR1_at hN hj hx hpd hmr hsr
-  obtain ⟨_, hcr⟩ := hr (x + p * d) hxp hrx
-  refine ⟨?_, ?_⟩
-  · have hmul : (p - 1) * d ≤ (p + q - 1) * d := Nat.mul_le_mul_right d (by omega)
-    omega
-  by_cases hlt : t < p
-  · exact ⟨t, hlt, hct⟩
-  · have hf := hcr (t - p) (by omega)
-    rw [show x + p * d + (t - p) * d = x + t * d by rw [Nat.add_assoc, ← Nat.add_mul, Nat.add_sub_of_le (by omega)]] at hf
-    rw [hf] at hct
-    exact False.elim (Bool.noConfusion hct)
-
-private lemma need_right {N : Nat} (hN : N ≤ 218) {c j g d p q st r}
-    (hj : j < 2 ^ g) (_hp : 0 < p) (hq : 0 < q) (hpd : p * d ≤ 294) (hmst : Masked N g st)
-    (hs : Need N c j d (p + q) st) (hr : Run N c j d p r) :
-    Need N c j d q (shL1 (tiles g (low N)) (p * d) (Nat.land st r)) := by
-  intro x hx h
-  obtain ⟨hpx, hsr⟩ := shL1_at hN hj hx hpd (masked_and_left hmst) h
-  obtain ⟨hst, hrr⟩ := bit_and.mp hsr
-  obtain ⟨hx1, t, ht, hct⟩ := hs (x - p * d) (by omega) hst
-  obtain ⟨_, hcr⟩ := hr (x - p * d) (by omega) hrr
-  refine ⟨?_, ?_⟩
-  · have : (p + q - 1) * d = p * d + (q - 1) * d := by rw [Nat.add_sub_assoc hq, Nat.add_mul]
-    omega
-  by_cases hlt : t < p
-  · have hf := hcr t hlt; rw [hf] at hct; exact False.elim (Bool.noConfusion hct)
-  · refine ⟨t - p, by omega, ?_⟩
-    have ht_eq : x + (t - p) * d = x - p * d + t * d := by
-      have hp1 : p + (t - p) = t := by omega
-      calc x + (t - p) * d
-        _ = (x - p * d + p * d) + (t - p) * d := by rw [Nat.sub_add_cancel hpx]
-        _ = x - p * d + (p + (t - p)) * d := by rw [Nat.add_assoc, ← Nat.add_mul]
-        _ = x - p * d + t * d := by rw [hp1]
-    rwa [ht_eq]
-
-private lemma need_or {N c j d p a b} (ha : Need N c j d p a) (hb : Need N c j d p b) :
-    Need N c j d p (Nat.lor a b) :=
-  fun x hx h => (bit_or.mp h).elim (ha x hx) (hb x hx)
-
-private lemma force2_ok {N : Nat} (hN : N ≤ 218) {c j g d st b}
-    (hj : j < 2 ^ g) (hd : d ≤ 294) (hmst : Masked N g st) (hmb : Masked N g b)
-    (hs : Need N c j d 2 st) (fb : Fact N c false j b) :
-    Fact N c true j
-      (Nat.lor (Nat.land st (shR1 (tiles g (low N)) d b)) (shL1 (tiles g (low N)) d (Nat.land st b))) := by
-  intro x hx h
-  rcases bit_or.mp h with h1 | h2
-  · obtain ⟨bst, br⟩ := bit_and.mp h1
-    obtain ⟨_, t, ht, hct⟩ := hs x hx bst
-    obtain ⟨hx1, bb⟩ := shR1_at hN hj hx hd hmb br
-    have hf1 := fb _ hx1 bb
-    rcases (show t = 0 ∨ t = 1 by omega) with rfl | rfl
-    · simpa using hct
-    · simp only [Nat.one_mul] at hct; rw [hf1] at hct; exact Bool.noConfusion hct
-  · obtain ⟨hdx, hsb⟩ := shL1_at hN hj hx hd (masked_and_left hmst) h2
-    obtain ⟨bst, bb⟩ := bit_and.mp hsb
-    obtain ⟨_, t, ht, hct⟩ := hs (x - d) (by omega) bst
-    have hf0 := fb _ (by omega) bb
-    rcases (show t = 0 ∨ t = 1 by omega) with rfl | rfl
-    · simp only [Nat.zero_mul, Nat.add_zero] at hct; rw [hf0] at hct; exact Bool.noConfusion hct
-    · rw [Nat.one_mul, show x - d + d = x by omega] at hct; exact hct
-
-private lemma force3_need_ok {N : Nat} (hN : N ≤ 218) {c j g d st b}
-    (hj : j < 2 ^ g) (hd : 2 * d ≤ 294) (hmst : Masked N g st) (hmb : Masked N g b)
-    (hs : Need N c j d 3 st) (fb : Fact N c false j b) :
-    Fact N c true j
-      (Nat.lor (Nat.lor (Nat.land (Nat.land st (shR1 (tiles g (low N)) d b)) (shR1 (tiles g (low N)) (2 * d) b))
-        (shL1 (tiles g (low N)) d (Nat.land (Nat.land st b) (shR1 (tiles g (low N)) (2 * d) b))))
-       (shL1 (tiles g (low N)) (2 * d) (Nat.land (Nat.land st b) (shR1 (tiles g (low N)) d b)))) := by
-  intro x hx h
-  rcases bit_or.mp h with h12 | h3
-  · rcases bit_or.mp h12 with h1 | h2
-    · obtain ⟨h1a, br2⟩ := bit_and.mp h1
-      obtain ⟨bst, br1⟩ := bit_and.mp h1a
-      obtain ⟨_, t, ht, hct⟩ := hs x hx bst
-      obtain ⟨hx1, bb1⟩ := shR1_at hN hj hx (by omega) hmb br1
-      obtain ⟨hx2, bb2⟩ := shR1_at hN hj hx hd hmb br2
-      have hf1 := fb _ hx1 bb1
-      have hf2 := fb _ hx2 bb2
-      rcases (show t = 0 ∨ t = 1 ∨ t = 2 by omega) with rfl | rfl | rfl
-      · simpa using hct
-      · simp only [Nat.one_mul] at hct; rw [hf1] at hct; exact Bool.noConfusion hct
-      · rw [hf2] at hct; exact Bool.noConfusion hct
-    · obtain ⟨hdx, h'⟩ := shL1_at hN hj hx (by omega) (masked_and_left (masked_and_left hmst)) h2
-      obtain ⟨h2a, br2⟩ := bit_and.mp h'
-      obtain ⟨bst, bb0⟩ := bit_and.mp h2a
-      obtain ⟨_, t, ht, hct⟩ := hs (x - d) (by omega) bst
-      obtain ⟨hx2, bb2⟩ := shR1_at hN hj (by omega) hd hmb br2
-      have hf0 := fb _ (by omega) bb0
-      have hf2 := fb _ hx2 bb2
-      rcases (show t = 0 ∨ t = 1 ∨ t = 2 by omega) with rfl | rfl | rfl
-      · simp only [Nat.zero_mul, Nat.add_zero] at hct; rw [hf0] at hct; exact Bool.noConfusion hct
-      · rw [Nat.one_mul, show x - d + d = x by omega] at hct; exact hct
-      · rw [hf2] at hct; exact Bool.noConfusion hct
-  · obtain ⟨hdx, h'⟩ := shL1_at hN hj hx hd (masked_and_left (masked_and_left hmst)) h3
-    obtain ⟨h3a, br1⟩ := bit_and.mp h'
-    obtain ⟨bst, bb0⟩ := bit_and.mp h3a
-    obtain ⟨_, t, ht, hct⟩ := hs (x - 2 * d) (by omega) bst
-    obtain ⟨hx1, bb1⟩ := shR1_at hN hj (by omega) (by omega) hmb br1
-    have hf0 := fb _ (by omega) bb0
-    have hf1 := fb _ hx1 bb1
-    rcases (show t = 0 ∨ t = 1 ∨ t = 2 by omega) with rfl | rfl | rfl
-    · simp only [Nat.zero_mul, Nat.add_zero] at hct; rw [hf0] at hct; exact Bool.noConfusion hct
-    · simp only [Nat.one_mul] at hct; rw [hf1] at hct; exact Bool.noConfusion hct
-    · simpa [show x - 2 * d + 2 * d = x by omega] using hct
+private lemma spread15_ok (d s : Nat) : spreadOk d 15 s (spreadMay15 d s) := by
+  have h1 : spreadOk d 1 s s := fun i h => ⟨i,0, by decide, by simp, h⟩
+  have h2 := spread_join h1 h1
+  simp only [Nat.one_mul] at h2
+  have h3 := spread_join h2 h1
+  have h6 := spread_join h3 h3
+  have h12 := spread_join h6 h6
+  exact spread_join h12 h3
 
 private def force15 (M d b : Nat) : Nat :=
-  let d2 := 2 * d
-  let d4 := 4 * d
-  let d6 := 6 * d
-  let d7 := 7 * d
-  let d8 := 8 * d
-  let b2 := Nat.land b (shR1 M d b)
-  let b3 := Nat.land b2 (shR1 M d2 b)
-  let b4 := Nat.land b2 (shR1 M d2 b2)
-  let b7 := Nat.land b4 (shR1 M d4 b3)
-  let b8 := Nat.land b4 (shR1 M d4 b4)
-  let st15 := shR1 M d8 (shR1 M d6 M)
-  let st7 := Nat.land st15 (shR1 M d7 b8)
-  let st8 := shL1 M d7 (Nat.land st15 b7)
-  let st4 := Nat.lor (Nat.lor (Nat.land st8 (shR1 M d4 b4)) (shL1 M d4 (Nat.land st8 b4)))
-                     (Nat.land st7 (shR1 M d4 b3))
-  let st3 := shL1 M d4 (Nat.land st7 b4)
-  let st2 := Nat.lor (Nat.land st4 (shR1 M d2 b2)) (shL1 M d2 (Nat.land st4 b2))
-  let f2 := Nat.lor (Nat.land st2 (shR1 M d b)) (shL1 M d (Nat.land st2 b))
-  let f3 := Nat.lor (Nat.lor (Nat.land (Nat.land st3 (shR1 M d b)) (shR1 M d2 b))
-              (shL1 M d (Nat.land (Nat.land st3 b) (shR1 M d2 b))))
-              (shL1 M d2 (Nat.land (Nat.land st3 b) (shR1 M d b)))
-  Nat.lor f2 f3
+  let v := segments15 d b
+  let starts := shR1 M (14*d) M
+  let near := Nat.land starts v.2
+  Nat.lor (Nat.land starts v.1) (Nat.land (Nat.xor M b) (spreadMay15 d near))
 
 private lemma force15_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} {j g d b : Nat}
     (hj : j < 2 ^ g) (hn : ¬ Goal N c) (hd : 0 < d) (hd' : d ≤ 15)
-    (hmb : Masked N g b) (fb : Fact N c false j b) :
+    (_hmb : Masked N g b) (fb : Fact N c false j b) :
     Fact N c true j (force15 (tiles g (low N)) d b) := by
   let M := tiles g (low N)
-  let d2 := 2 * d
-  let d4 := 4 * d
-  let d6 := 6 * d
-  let d7 := 7 * d
-  let d8 := 8 * d
-  let b2 := Nat.land b (shR1 M d b)
-  let b3 := Nat.land b2 (shR1 M d2 b)
-  let b4 := Nat.land b2 (shR1 M d2 b2)
-  let b7 := Nat.land b4 (shR1 M d4 b3)
-  let b8 := Nat.land b4 (shR1 M d4 b4)
-  let st15 := shR1 M d8 (shR1 M d6 M)
-  let st7 := Nat.land st15 (shR1 M d7 b8)
-  let st8 := shL1 M d7 (Nat.land st15 b7)
-  let st4 := Nat.lor (Nat.lor (Nat.land st8 (shR1 M d4 b4)) (shL1 M d4 (Nat.land st8 b4)))
-                     (Nat.land st7 (shR1 M d4 b3))
-  let st3 := shL1 M d4 (Nat.land st7 b4)
-  let st2 := Nat.lor (Nat.land st4 (shR1 M d2 b2)) (shL1 M d2 (Nat.land st4 b2))
-  have hr1 : Run N c j d 1 b := run1_ok fb
-  have hr2 : Run N c j d 2 b2 := by
-    simpa [b2, Nat.one_mul] using run_join hN (p := 1) (q := 1) hj (by decide) (by decide) (by omega) hmb hr1 hr1
-  have hmb2 : Masked N g b2 := masked_and_left hmb
-  have hr3 : Run N c j d 3 b3 :=
-    run_join hN (p := 2) (q := 1) hj (by decide) (by decide) (by omega) hmb hr2 hr1
-  have hmb3 : Masked N g b3 := masked_and_left hmb2
-  have hr4 : Run N c j d 4 b4 :=
-    run_join hN (p := 2) (q := 2) hj (by decide) (by decide) (by omega) hmb2 hr2 hr2
-  have hmb4 : Masked N g b4 := masked_and_left hmb2
-  have hr7 : Run N c j d 7 b7 :=
-    run_join hN (p := 4) (q := 3) hj (by decide) (by decide) (by omega) hmb3 hr4 hr3
-  have hr8 : Run N c j d 8 b8 :=
-    run_join hN (p := 4) (q := 4) hj (by decide) (by decide) (by omega) hmb4 hr4 hr4
-  have hmb8 : Masked N g b8 := masked_and_left hmb4
-  have h15 : Need N c j d 15 st15 := st15_need hN hj hn hd hd'
-  have h7 : Need N c j d 7 st7 :=
-    need_left hN (p := 7) (q := 8) hj (by decide) (by decide) (by omega) hmb8 h15 hr8
-  have h8 : Need N c j d 8 st8 :=
-    need_right hN (p := 7) (q := 8) hj (by decide) (by decide) (by omega) (masked_shR1 hN) h15 hr7
-  have h4 : Need N c j d 4 st4 := need_or
-    (need_or
-      (need_left hN (p := 4) (q := 4) hj (by decide) (by decide) (by omega) hmb4 h8 hr4)
-      (need_right hN (p := 4) (q := 4) hj (by decide) (by decide) (by omega) (masked_shL1 hN) h8 hr4))
-    (need_left hN (p := 4) (q := 3) hj (by decide) (by decide) (by omega) hmb3 h7 hr3)
-  have h3 : Need N c j d 3 st3 := need_right hN (p := 4) (q := 3) hj (by decide) (by decide) (by omega)
-    (masked_and_left (masked_shR1 hN)) h7 hr4
-  have hm4 : Masked N g st4 :=
-    masked_or (masked_or (masked_and_left (masked_shL1 hN)) (masked_shL1 hN))
-              (masked_and_left (masked_and_left (masked_shR1 hN)))
-  have h2 : Need N c j d 2 st2 := need_or
-    (need_left hN (p := 2) (q := 2) hj (by decide) (by decide) (by omega) hmb2 h4 hr2)
-    (need_right hN (p := 2) (q := 2) hj (by decide) (by decide) (by omega) hm4 h4 hr2)
-  have hm2 : Masked N g st2 := masked_or (masked_and_left hm4) (masked_shL1 hN)
-  exact fact_or
-    (force2_ok hN hj (by omega) hm2 hmb h2 fb)
-    (force3_need_ok hN hj (by omega) (masked_shL1 hN) hmb h3 fb)
+  let v := segments15 d b
+  let starts := shR1 M (14*d) M
+  let near := Nat.land starts v.2
+  have hs := segments15_info d b
+  intro x hx h
+  change Bit (Nat.lor (Nat.land starts v.1) (Nat.land (Nat.xor M b) (spreadMay15 d near))) (448*j+x) at h
+  rcases bit_or.mp h with h | h
+  · obtain ⟨hst,hv⟩ := bit_and.mp h
+    obtain ⟨he,_⟩ := shR1_at hN hj hx (by omega : 14*d ≤ 230) (masked_M N g hN) hst
+    exfalso
+    apply hn
+    refine ⟨false,x,d,hd,by simpa using he,?_⟩
+    intro t _
+    have hbound := Nat.mul_le_mul_right d (show t.val ≤ 14 by omega)
+    exact fb _ (by omega) (by simpa only [AtBit, Nat.add_assoc] using hs.1 _ hv t.val t.isLt)
+  · obtain ⟨hu,hspread⟩ := bit_and.mp h
+    obtain ⟨a,t,ht,he,hw⟩ := spread15_ok d near _ hspread
+    have htd := Nat.mul_le_mul_right d (show t ≤ 14 by omega)
+    have hh : AtBit j (rawL M (t*d) near) x := by
+      apply bit_up.mpr
+      exact ⟨by omega, by rw [← he, Nat.add_sub_cancel]; exact hw⟩
+    obtain ⟨htx,hnear⟩ := rawL_at hN hj hx (by omega) (masked_and_left (masked_shR1 hN)) hh
+    let y := x-t*d
+    have hy : y < N := by dsimp [y]; omega
+    have hyx : y+t*d = x := Nat.sub_add_cancel htx
+    obtain ⟨hstart,hv⟩ := bit_and.mp hnear
+    obtain ⟨hend,_⟩ := shR1_at hN hj hy (by omega : 14*d ≤ 230) (masked_M N g hN) hstart
+    have hm : Bit M (448*j+x) := (tile_bit g (low_lt_448 hN) hj (by omega)).mpr (bit_low.mpr hx)
+    have hnb : ¬ Bit b (448*j+x) := by
+      intro hb
+      unfold Bit at hm hb hu
+      rw [testBit_xor', hm, hb] at hu
+      contradiction
+    obtain ⟨e,helt,hother⟩ := hs.2 (448*j+y) hv
+    have heq : t=e := by
+      by_contra hne
+      have hb := hother t ht hne
+      apply hnb
+      simpa only [Nat.add_assoc,hyx] using hb
+    cases hcolor : c x with
+    | true => rfl
+    | false =>
+      exfalso
+      apply hn
+      refine ⟨false,y,d,hd,by simpa using hend,?_⟩
+      intro k _
+      by_cases hk : k.val = e
+      · simpa only [← heq,hk,hyx] using hcolor
+      · have hk14 := Nat.mul_le_mul_right d (show k.val ≤ 14 by omega)
+        exact fb _ (by omega) (by simpa only [AtBit, Nat.add_assoc] using hother k.val k.isLt hk)
 
-private def two15At (M u b d : Nat) : Nat :=
-  let d2 := 2 * d
-  let d4 := 4 * d
-  let d6 := 6 * d
-  let _d7 := 7 * d
-  let d8 := 8 * d
-  let b2 := Nat.land b (rawR M d b)
-  let b3 := Nat.land b2 (rawR M d2 b)
-  let b4 := Nat.land b2 (rawR M d2 b2)
-  let b7 := Nat.land b4 (rawR M d4 b3)
-  let b8 := Nat.land b4 (rawR M d4 b4)
-  let u1 := Nat.lor (Nat.land u (rawR M d b)) (Nat.land b (rawR M d u))
-  let u2 := Nat.lor (Nat.land u1 (rawR M d2 b2)) (Nat.land b2 (rawR M d2 u1))
-  let u3 := Nat.lor (Nat.land u1 (rawR M d2 b)) (Nat.land b2 (rawR M d2 u))
-  let u4 := Nat.lor (Nat.land u2 (rawR M d4 b4)) (Nat.land b4 (rawR M d4 u2))
-  let u7 := Nat.lor (Nat.land u2 (rawR M d4 b3)) (Nat.land b4 (rawR M d4 u3))
-  let t1 := Nat.land u (rawR M d u)
-  let t2 := Nat.lor (Nat.lor (Nat.land t1 (rawR M d2 b2)) (Nat.land b2 (rawR M d2 t1))) (Nat.land u1 (rawR M d2 u1))
-  let t3 := Nat.lor (Nat.land t1 (rawR M d2 b)) (Nat.land u1 (rawR M d2 u))
-  let t4 := Nat.lor (Nat.lor (Nat.land t2 (rawR M d4 b4)) (Nat.land b4 (rawR M d4 t2))) (Nat.land u2 (rawR M d4 u2))
-  let t7 := Nat.lor (Nat.lor (Nat.land t2 (rawR M d4 b3)) (Nat.land b4 (rawR M d4 t3))) (Nat.land u2 (rawR M d4 u3))
-  let r2 := Nat.lor (Nat.lor (Nat.land t4 (rawR M d8 b7)) (Nat.land b8 (rawR M d8 t7))) (Nat.land u4 (rawR M d8 u7))
-  let m1 := Nat.lor r2 (rawL M d r2)
-  let m2 := Nat.lor m1 (rawL M d2 m1)
-  let m4 := Nat.lor m2 (rawL M d4 m2)
-  let m7 := Nat.lor (Nat.lor m2 (rawL M d4 m1)) (rawL M d6 r2)
-  let m8 := Nat.lor m4 (rawL M d4 m4)
-  Nat.land u (Nat.lor m8 (rawL M d8 m7))
 
-private def gatherAcc (f : Nat → Nat) : Nat → Nat → Nat
-  | 0, acc => acc
-  | n + 1, acc => gatherAcc f n (Nat.lor acc (f (Nat.add n 1)))
+private def union108 (f : Nat → Nat) : Nat :=
+  (Nat.lor
+    (Nat.lor
+      (Nat.lor
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 1) (Nat.lor (f 2) (f 3))) (Nat.lor (f 4) (Nat.lor (f 5) (f 6))))
+          (Nat.lor (Nat.lor (f 7) (Nat.lor (f 8) (f 9))) (Nat.lor (Nat.lor (f 10) (f 11)) (Nat.lor (f 12) (f 13)))))
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 14) (Nat.lor (f 15) (f 16))) (Nat.lor (Nat.lor (f 17) (f 18)) (Nat.lor (f 19) (f 20))))
+          (Nat.lor (Nat.lor (f 21) (Nat.lor (f 22) (f 23))) (Nat.lor (Nat.lor (f 24) (f 25)) (Nat.lor (f 26) (f 27))))))
+      (Nat.lor
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 28) (Nat.lor (f 29) (f 30))) (Nat.lor (f 31) (Nat.lor (f 32) (f 33))))
+          (Nat.lor (Nat.lor (f 34) (Nat.lor (f 35) (f 36))) (Nat.lor (Nat.lor (f 37) (f 38)) (Nat.lor (f 39) (f 40)))))
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 41) (Nat.lor (f 42) (f 43))) (Nat.lor (Nat.lor (f 44) (f 45)) (Nat.lor (f 46) (f 47))))
+          (Nat.lor (Nat.lor (f 48) (Nat.lor (f 49) (f 50))) (Nat.lor (Nat.lor (f 51) (f 52)) (Nat.lor (f 53) (f 54)))))))
+    (Nat.lor
+      (Nat.lor
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 55) (Nat.lor (f 56) (f 57))) (Nat.lor (f 58) (Nat.lor (f 59) (f 60))))
+          (Nat.lor (Nat.lor (f 61) (Nat.lor (f 62) (f 63))) (Nat.lor (Nat.lor (f 64) (f 65)) (Nat.lor (f 66) (f 67)))))
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 68) (Nat.lor (f 69) (f 70))) (Nat.lor (Nat.lor (f 71) (f 72)) (Nat.lor (f 73) (f 74))))
+          (Nat.lor (Nat.lor (f 75) (Nat.lor (f 76) (f 77))) (Nat.lor (Nat.lor (f 78) (f 79)) (Nat.lor (f 80) (f 81))))))
+      (Nat.lor
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 82) (Nat.lor (f 83) (f 84))) (Nat.lor (f 85) (Nat.lor (f 86) (f 87))))
+          (Nat.lor (Nat.lor (f 88) (Nat.lor (f 89) (f 90))) (Nat.lor (Nat.lor (f 91) (f 92)) (Nat.lor (f 93) (f 94)))))
+        (Nat.lor
+          (Nat.lor (Nat.lor (f 95) (Nat.lor (f 96) (f 97))) (Nat.lor (Nat.lor (f 98) (f 99)) (Nat.lor (f 100) (f 101))))
+          (Nat.lor (Nat.lor (f 102) (Nat.lor (f 103) (f 104))) (Nat.lor (Nat.lor (f 105) (f 106)) (Nat.lor (f 107) (f 108))))))))
 
-private lemma gatherAcc_fact {N c b j} {f : Nat → Nat} :
-    ∀ n acc, (∀ d, 0 < d → d ≤ n → Fact N c b j (f d)) → Fact N c b j acc →
-      Fact N c b j (gatherAcc f n acc)
-  | 0, _, _, ha => ha
-  | n + 1, acc, hf, ha =>
-    gatherAcc_fact n (Nat.lor acc (f (n + 1)))
-      (fun d hd1 hdn => hf d hd1 (Nat.le_succ_of_le hdn))
-      (fact_or ha (hf (n + 1) (Nat.succ_pos n) (Nat.le_refl _)))
+private lemma union108_fact {N c b j} {f : Nat → Nat}
+    (hf : ∀ d, 0 < d → d ≤ 108 → Fact N c b j (f d)) : Fact N c b j (union108 f) := by
+  unfold union108
+  repeat' apply fact_or
+  all_goals exact hf _ (by decide) (by decide)
 
-private lemma two15At_sub {M u b d i} (h : Bit (two15At M u b d) i) : Bit u i :=
-  (bit_and.mp h).1
+private def union15 (f : Nat → Nat) : Nat :=
+  (Nat.lor
+    (Nat.lor (Nat.lor (f 1) (Nat.lor (f 2) (f 3))) (Nat.lor (Nat.lor (f 4) (f 5)) (Nat.lor (f 6) (f 7))))
+    (Nat.lor (Nat.lor (Nat.lor (f 8) (f 9)) (Nat.lor (f 10) (f 11))) (Nat.lor (Nat.lor (f 12) (f 13)) (Nat.lor (f 14) (f 15)))))
 
-private lemma gatherAcc_two15_sub {M u b n acc i} (hacc : Bit acc i → Bit u i)
-    (h : Bit (gatherAcc (fun d => two15At M u b d) n acc) i) : Bit u i := by
-  induction n generalizing acc with
-  | zero => exact hacc h
-  | succ n ih =>
-    apply ih (fun h' => (bit_or.mp h').elim hacc two15At_sub) h
+private lemma union15_fact {N c b j} {f : Nat → Nat}
+    (hf : ∀ d, 0 < d → d ≤ 15 → Fact N c b j (f d)) : Fact N c b j (union15 f) := by
+  unfold union15
+  repeat' apply fact_or
+  all_goals exact hf _ (by decide) (by decide)
 
 private def step (M : Nat) (s : Nat × Nat) : Nat × Nat :=
-  let b := Nat.land (gatherAcc (fun d => force3 M d s.1) 108 s.2) M
-  let r := Nat.land (gatherAcc (fun d => force15 M d b) 15 s.1) M
-  (r, b)
-
-private def advance (M : Nat) : Nat → (Nat × Nat) → (Nat × Nat)
-  | 0, s => s
-  | n + 1, s => advance M n (step M s)
+  let b := Nat.land (Nat.lor s.2 (union108 (fun d => force3 M d s.1))) M
+  let r := Nat.land (Nat.lor s.1 (union15 (fun d => force15 M d b))) M
+  (r,b)
 
 private def StateOk (N g j : Nat) (c : Nat → Bool) (s : Nat × Nat) : Prop :=
   Fact N c true j s.1 ∧ Fact N c false j s.2 ∧ Masked N g s.1 ∧ Masked N g s.2 ∧
-    s.1 < 2 ^ (512 * 2 ^ g) ∧ s.2 < 2 ^ (512 * 2 ^ g)
+    s.1 < 2 ^ (448 * 2 ^ g) ∧ s.2 < 2 ^ (448 * 2 ^ g)
 
 private lemma land_lt_of_lt {a b k : Nat} (hb : b < k) : Nat.land a b < k :=
   lt_of_le_of_lt Nat.and_le_right hb
@@ -580,20 +513,15 @@ private lemma step_sound {N g j : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) {c : Na
     StateOk N g j c (step (tiles g (low N)) s) := by
   rcases hs with ⟨fr, fb, hmr, _, _, _⟩
   let M := tiles g (low N)
-  have hMlt : M < 2 ^ (512 * 2 ^ g) := tiles_bound g (low_lt_512 hN)
-  let b := Nat.land (gatherAcc (fun d => force3 M d s.1) 108 s.2) M
-  have fb' : Fact N c false j b := fact_and_left <| gatherAcc_fact 108 s.2
-    (fun d hd1 hd108 => force3_sound hN hj hn hd1 (by omega) hmr fr) fb
+  have hMlt : M < 2 ^ (448 * 2 ^ g) := tiles_bound g (low_lt_448 hN)
+  let b := Nat.land (Nat.lor s.2 (union108 (fun d => force3 M d s.1))) M
+  have fb' : Fact N c false j b := fact_and_left <| fact_or fb <| union108_fact
+    (fun d hd1 hd108 => force3_sound hN hj hn hd1 (by omega) hmr fr)
   have hmb' : Masked N g b := masked_and_M hN
-  let r := Nat.land (gatherAcc (fun d => force15 M d b) 15 s.1) M
-  have fr' : Fact N c true j r := fact_and_left <| gatherAcc_fact 15 s.1
-    (fun d hd1 hd15 => force15_sound hN hj hn hd1 hd15 hmb' fb') fr
+  let r := Nat.land (Nat.lor s.1 (union15 (fun d => force15 M d b))) M
+  have fr' : Fact N c true j r := fact_and_left <| fact_or fr <| union15_fact
+    (fun d hd1 hd15 => force15_sound hN hj hn hd1 hd15 hmb' fb')
   exact ⟨fr', fb', masked_and_M hN, hmb', land_lt_of_lt hMlt, land_lt_of_lt hMlt⟩
-
-private lemma advance_sound {N g j : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g) {c : Nat → Bool}
-    (hn : ¬ Goal N c) : ∀ k s, StateOk N g j c s → StateOk N g j c (advance (tiles g (low N)) k s)
-  | 0, _, hs => hs
-  | k + 1, s, hs => advance_sound hN hj hn k (step (tiles g (low N)) s) (step_sound hN hj hn hs)
 
 private def diffuse : Nat → Nat → Nat
   | 0, m => m
@@ -761,13 +689,13 @@ private lemma tiles_one_le_guard (n : Nat) : tiles n 1 ≤ tiles n (Nat.shiftLef
   | zero => decide
   | succ n ih =>
     rw [tiles, tiles, tiles_shift_eq]
-    have h1 : tiles n 1 < 2 ^ (512 * 2 ^ n) := tiles_bound n (Nat.one_lt_two_pow (by decide))
-    have h2 : tiles n (Nat.shiftLeft 1 218) < 2 ^ (512 * 2 ^ n) :=
-      tiles_bound n (by rw [shl_eq, one_mul]; exact Nat.pow_lt_pow_right (by decide) (by decide))
-    rw [show Nat.lor (tiles n 1) (Nat.shiftLeft (tiles n 1) (512 * 2 ^ n)) =
-      tiles n 1 + tiles n 1 * 2 ^ (512 * 2 ^ n) from (eq_testBit_add_pow h1).symm]
-    rw [show Nat.lor (tiles n (Nat.shiftLeft 1 218)) (Nat.shiftLeft (tiles n (Nat.shiftLeft 1 218)) (512 * 2 ^ n)) =
-      tiles n (Nat.shiftLeft 1 218) + tiles n (Nat.shiftLeft 1 218) * 2 ^ (512 * 2 ^ n) from
+    have h1 : tiles n 1 < 2 ^ (448 * 2 ^ n) := tiles_bound n (by decide +kernel)
+    have h2 : tiles n (Nat.shiftLeft 1 218) < 2 ^ (448 * 2 ^ n) :=
+      tiles_bound n (by decide +kernel)
+    rw [show Nat.lor (tiles n 1) (Nat.shiftLeft (tiles n 1) (448 * 2 ^ n)) =
+      tiles n 1 + tiles n 1 * 2 ^ (448 * 2 ^ n) from (eq_testBit_add_pow h1).symm]
+    rw [show Nat.lor (tiles n (Nat.shiftLeft 1 218)) (Nat.shiftLeft (tiles n (Nat.shiftLeft 1 218)) (448 * 2 ^ n)) =
+      tiles n (Nat.shiftLeft 1 218) + tiles n (Nat.shiftLeft 1 218) * 2 ^ (448 * 2 ^ n) from
         (eq_testBit_add_pow h2).symm]
     exact Nat.add_le_add ih (Nat.mul_le_mul_right _ ih)
 
@@ -779,18 +707,18 @@ private def firstPerLane (g _M x : Nat) : Nat :=
 private lemma firstPerLane_sub {g M x i} (h : Bit (firstPerLane g M x) i) : Bit x i :=
   (bit_and.mp h).1
 
-private lemma firstPerLane_split {n M1 M2 x : Nat} (hx : x < 2 ^ (512 * 2 ^ (n + 1))) :
+private lemma firstPerLane_split {n M1 M2 x : Nat} (hx : x < 2 ^ (448 * 2 ^ (n + 1))) :
     firstPerLane (n + 1) M1 x =
-      firstPerLane n M2 (x % 2 ^ (512 * 2 ^ n)) +
-      firstPerLane n M2 (x / 2 ^ (512 * 2 ^ n)) * 2 ^ (512 * 2 ^ n) := by
-  set S := 512 * 2 ^ n
+      firstPerLane n M2 (x % 2 ^ (448 * 2 ^ n)) +
+      firstPerLane n M2 (x / 2 ^ (448 * 2 ^ n)) * 2 ^ (448 * 2 ^ n) := by
+  set S := 448 * 2 ^ n
   let x1 := x % 2 ^ S
   let x2 := x / 2 ^ S
   have hx1 : x1 < 2 ^ S := Nat.mod_lt x (Nat.two_pow_pos S)
   have hxeq : x = x1 + x2 * 2 ^ S := by rw [Nat.add_comm, Nat.mul_comm, Nat.div_add_mod]
   have hgd : tiles n (Nat.shiftLeft 1 218) < 2 ^ S :=
-    tiles_bound n (by rw [shl_eq, one_mul]; exact Nat.pow_lt_pow_right (by decide) (by decide))
-  have ht1 : tiles n 1 < 2 ^ S := tiles_bound n (Nat.one_lt_two_pow (by decide))
+    tiles_bound n (by decide +kernel)
+  have ht1 : tiles n 1 < 2 ^ S := tiles_bound n (by decide +kernel)
   have hle : tiles n 1 ≤ tiles n (Nat.shiftLeft 1 218) := tiles_one_le_guard n
   have hle1 : tiles n 1 ≤ Nat.lor x1 (tiles n (Nat.shiftLeft 1 218)) := le_trans hle (le_lor_right x1 _)
   have hle2 : tiles n 1 ≤ Nat.lor x2 (tiles n (Nat.shiftLeft 1 218)) := le_trans hle (le_lor_right x2 _)
@@ -817,7 +745,7 @@ private lemma bit_lt_bound {a k i : Nat} (ha : a < 2 ^ k) (hb : Bit a i) : i < k
   rw [Bit, this] at hb
   exact Bool.noConfusion hb
 
-private lemma firstPerLane_uniq {N g M x j y z : Nat} (hN : N ≤ 512) (hx : x < 2 ^ (512 * 2 ^ g))
+private lemma firstPerLane_uniq {N g M x j y z : Nat} (hN : N ≤ 448) (hx : x < 2 ^ (448 * 2 ^ g))
     (hj : j < 2 ^ g) (hy : y < N) (hz : z < N)
     (hby : AtBit j (firstPerLane g M x) y) (hbz : AtBit j (firstPerLane g M x) z) : y = z := by
   induction g generalizing x j M with
@@ -838,7 +766,7 @@ private lemma firstPerLane_uniq {N g M x j y z : Nat} (hN : N ≤ 512) (hx : x <
   | succ n ih =>
     have hx' := hx
     rw [firstPerLane_split hx'] at hby hbz
-    set S := 512 * 2 ^ n
+    set S := 448 * 2 ^ n
     have hlt1 : firstPerLane n 0 (x % 2 ^ S) < 2 ^ S := by
       have hm : firstPerLane n 0 (x % 2 ^ S) ≤ x % 2 ^ S := Nat.and_le_left
       exact lt_of_le_of_lt hm (Nat.mod_lt _ (Nat.two_pow_pos S))
@@ -847,42 +775,42 @@ private lemma firstPerLane_uniq {N g M x j y z : Nat} (hN : N ≤ 512) (hx : x <
       exact hx
     rw [eq_testBit_add_pow hlt1] at hby hbz
     by_cases hjn : j < 2 ^ n
-    · have hby' : Bit (firstPerLane n 0 (x % 2 ^ S)) (512 * j + y) := by
+    · have hby' : Bit (firstPerLane n 0 (x % 2 ^ S)) (448 * j + y) := by
         rcases bit_or.mp hby with h1 | h2
         · exact h1
         · obtain ⟨hge, _⟩ := bit_up.mp h2
-          exfalso; have := Nat.mul_le_mul_left 512 hjn; omega
-      have hbz' : Bit (firstPerLane n 0 (x % 2 ^ S)) (512 * j + z) := by
+          exfalso; have := Nat.mul_le_mul_left 448 hjn; omega
+      have hbz' : Bit (firstPerLane n 0 (x % 2 ^ S)) (448 * j + z) := by
         rcases bit_or.mp hbz with h1 | h2
         · exact h1
         · obtain ⟨hge, _⟩ := bit_up.mp h2
-          exfalso; have := Nat.mul_le_mul_left 512 hjn; omega
+          exfalso; have := Nat.mul_le_mul_left 448 hjn; omega
       exact ih (Nat.mod_lt _ (Nat.two_pow_pos S)) hjn hby' hbz'
     · have hj2 : j - 2 ^ n < 2 ^ n := by rw [Nat.pow_succ] at hj; omega
-      have hSne : S ≤ 512 * j := Nat.mul_le_mul_left 512 (by omega)
-      have hle : S ≤ 512 * j + y := by omega
-      have hle2 : S ≤ 512 * j + z := by omega
+      have hSne : S ≤ 448 * j := Nat.mul_le_mul_left 448 (by omega)
+      have hle : S ≤ 448 * j + y := by omega
+      have hle2 : S ≤ 448 * j + z := by omega
       have hby' : AtBit (j - 2 ^ n) (firstPerLane n 0 (x / 2 ^ S)) y := by
         rcases bit_or.mp hby with h1 | h2
         · exact False.elim (Nat.not_lt_of_le hle (bit_lt_bound hlt1 h1))
         · obtain ⟨_, hb⟩ := bit_up.mp h2
-          simpa [AtBit, show 512 * j + y - S = 512 * (j - 2 ^ n) + y by rw [Nat.mul_sub_left_distrib]; omega] using hb
+          simpa [AtBit, show 448 * j + y - S = 448 * (j - 2 ^ n) + y by rw [Nat.mul_sub_left_distrib]; omega] using hb
       have hbz' : AtBit (j - 2 ^ n) (firstPerLane n 0 (x / 2 ^ S)) z := by
         rcases bit_or.mp hbz with h1 | h2
         · exact False.elim (Nat.not_lt_of_le hle2 (bit_lt_bound hlt1 h1))
         · obtain ⟨_, hb⟩ := bit_up.mp h2
-          simpa [AtBit, show 512 * j + z - S = 512 * (j - 2 ^ n) + z by rw [Nat.mul_sub_left_distrib]; omega] using hb
+          simpa [AtBit, show 448 * j + z - S = 448 * (j - 2 ^ n) + z by rw [Nat.mul_sub_left_distrib]; omega] using hb
       exact ih hdiv hj2 hby' hbz'
 
 private lemma tiles_one_shl218_lt (n : Nat) :
-    Nat.shiftLeft (tiles n 1) 218 < 2 ^ (512 * 2 ^ n) := by
+    Nat.shiftLeft (tiles n 1) 218 < 2 ^ (448 * 2 ^ n) := by
   induction n with
   | zero =>
     rw [tiles, shl_eq, one_mul, Nat.pow_zero, Nat.mul_one]
-    exact Nat.pow_lt_pow_right (by decide) (by decide)
+    decide +kernel
   | succ n ih =>
-    set S := 512 * 2 ^ n
-    have h1 : tiles n 1 < 2 ^ S := tiles_bound n (Nat.one_lt_two_pow (by decide))
+    set S := 448 * 2 ^ n
+    have h1 : tiles n 1 < 2 ^ S := tiles_bound n (by decide +kernel)
     rw [tiles, tiles_shift_eq]
     rw [show Nat.lor (tiles n 1) (Nat.shiftLeft (tiles n 1) S) = tiles n 1 + tiles n 1 * 2 ^ S from
       (eq_testBit_add_pow h1).symm]
@@ -920,84 +848,86 @@ private lemma le_of_sub_bits {a b : Nat} (h : ∀ i, Bit a i → Bit b i) : a �
       · simp [ha0]
       · have hbit0 : Bit a 0 := by simp [Bit, Nat.testBit_zero]; omega
         have hb0 := h 0 hbit0
-        cases odd <;> simp [Bit, Nat.bit, Nat.testBit_zero] at hb0 ⊢ <;> omega
+        cases odd <;> simp [Bit, Nat.bit, Nat.testBit_zero] at hb0 ⊢
+        omega
     have hbeq : Nat.bit odd b' = 2 * b' + if odd then 1 else 0 := by
       cases odd <;> simp [Nat.bit]
     rw [hbeq]
     omega
-
-private structure GapRuns where
-  zero : Nat
-  one : Nat
-  two : Nat
-  three : Nat
-
-private def extendRuns (M shift : Nat) (a b : GapRuns) : GapRuns :=
-  let b0 := rawR M shift b.zero
-  let b1 := rawR M shift b.one
-  let b2 := rawR M shift b.two
-  let b3 := rawR M shift b.three
-  ⟨Nat.land a.zero b0,
-   Nat.lor (Nat.land a.zero b1) (Nat.land a.one b0),
-   Nat.lor (Nat.lor (Nat.land a.zero b2) (Nat.land a.one b1)) (Nat.land a.two b0),
-   Nat.lor (Nat.lor (Nat.land a.zero b3) (Nat.land a.one b2))
-     (Nat.lor (Nat.land a.two b1) (Nat.land a.three b0))⟩
-
-private def three15At (M u b d : Nat) : Nat :=
-  let one : GapRuns := ⟨b, u, 0, 0⟩
-  let two := extendRuns M d one one
-  let three := extendRuns M (2 * d) two one
-  let four := extendRuns M (2 * d) two two
-  let seven := extendRuns M (4 * d) four three
-  let eight := extendRuns M (4 * d) four four
-  let starts := (extendRuns M (8 * d) eight seven).three
-  let m1 := Nat.lor starts (rawL M d starts)
-  let m2 := Nat.lor m1 (rawL M (2 * d) m1)
-  let m4 := Nat.lor m2 (rawL M (4 * d) m2)
-  let m7 := Nat.lor (Nat.lor m2 (rawL M (4 * d) m1)) (rawL M (6 * d) starts)
-  let m8 := Nat.lor m4 (rawL M (4 * d) m4)
-  Nat.land u (Nat.lor m8 (rawL M (8 * d) m7))
-
-private lemma gatherAcc_sub_bits {f : Nat → Nat} {u i : Nat}
-    (hf : ∀ d, Bit (f d) i → Bit u i) : ∀ n acc,
-    (Bit acc i → Bit u i) → Bit (gatherAcc f n acc) i → Bit u i
-  | 0, _, ha, h => ha h
-  | n + 1, acc, ha, h =>
-    gatherAcc_sub_bits hf n (Nat.lor acc (f (n + 1)))
-      (fun hb => (bit_or.mp hb).elim ha (hf (n + 1))) h
 
 private def preferPool (g M high fallback : Nat) : Nat :=
   let present := Nat.land (diffuse 8 high) (tiles g 1)
   let saturated := Nat.sub (Nat.shiftLeft present 218) present
   Nat.lor high (Nat.land fallback (Nat.xor M saturated))
 
-private lemma preferPool_sub {g M high fallback u i : Nat}
-    (hh : Bit high i → Bit u i) (hf : Bit fallback i → Bit u i)
-    (h : Bit (preferPool g M high fallback) i) : Bit u i :=
-  (bit_or.mp h).elim hh fun hf' => hf (bit_and.mp hf').1
+private def dilate15 (d x : Nat) : Nat :=
+  let x2 := Nat.lor x (Nat.shiftLeft x d)
+  let x3 := Nat.lor x2 (Nat.shiftLeft x (2 * d))
+  let x6 := Nat.lor x3 (Nat.shiftLeft x3 (3 * d))
+  let x12 := Nat.lor x6 (Nat.shiftLeft x6 (6 * d))
+  Nat.lor x12 (Nat.shiftLeft x3 (12 * d))
+
+private def gapChoices (u available d : Nat) : Nat × Nat :=
+  let d2 := 2*d
+  let d3 := 3*d
+  let d6 := 6*d
+  let d9 := 9*d
+  let d12 := 12*d
+  let a2 := Nat.land available (Nat.shiftRight available d)
+  let a3 := Nat.land a2 (Nat.shiftRight available d2)
+  let a6 := Nat.land a3 (Nat.shiftRight a3 d3)
+  let a12 := Nat.land a6 (Nat.shiftRight a6 d6)
+  let a15 := Nat.land a12 (Nat.shiftRight a3 d12)
+  let u1 := Nat.shiftRight u d
+  let u2 := Nat.shiftRight u d2
+  let ux := Nat.xor u u1
+  let s := Nat.xor ux u2
+  let c := Nat.lor (Nat.land u u1) (Nat.land ux u2)
+  let s1 := Nat.shiftRight s d3
+  let s2 := Nat.shiftRight s d6
+  let s3 := Nat.shiftRight s d9
+  let s4 := Nat.shiftRight s d12
+  let x1 := Nat.xor s s1
+  let y1 := Nat.xor x1 s2
+  let carry1 := Nat.lor (Nat.land s s1) (Nat.land x1 s2)
+  let x2 := Nat.xor y1 s3
+  let parity := Nat.xor x2 s4
+  let carry2 := Nat.lor (Nat.land y1 s3) (Nat.land x2 s4)
+  let c1 := Nat.shiftRight c d3
+  let c2 := Nat.shiftRight c d6
+  let c3 := Nat.shiftRight c d9
+  let c4 := Nat.shiftRight c d12
+  let a := Nat.lor c c1
+  let b := Nat.lor c2 c3
+  let e := Nat.lor c4 carry1
+  let ab := Nat.lor a b
+  let ef := Nat.lor e carry2
+  let any := Nat.lor ab ef
+  let repeat1 := Nat.lor (Nat.land c c1) (Nat.land c2 c3)
+  let repeat2 := Nat.lor (Nat.land c4 carry1) (Nat.land e carry2)
+  let repeat3 := Nat.lor (Nat.land a b) (Nat.land ab ef)
+  let repeats := Nat.lor (Nat.lor repeat1 repeat2) repeat3
+  let valid := Nat.land a15 (Nat.xor any repeats)
+  let three := Nat.land valid parity
+  let two := Nat.xor valid three
+  (dilate15 d two, dilate15 d three)
+
+private def collectChoices (u available : Nat) : Nat → Nat → Nat → Nat × Nat
+  | 0, two, three => (Nat.land u two, Nat.land u three)
+  | n + 1, two, three =>
+    let gaps := gapChoices u available (n+1)
+    collectChoices u available n (Nat.lor two gaps.1) (Nat.lor three gaps.2)
 
 private def pickPool (g M : Nat) (s : Nat × Nat) : Nat :=
-  let u := Nat.land M (Nat.land (Nat.xor M s.1) (Nat.xor M s.2))
-  let pool2 := gatherAcc (fun d => two15At M u s.2 d) 15 0
-  let pool3 := gatherAcc (fun d => three15At M u s.2 d) 15 0
-  let raw := preferPool g M pool2 (preferPool g M pool3 u)
+  let u := Nat.land M (Nat.xor M (Nat.lor s.1 s.2))
+  let pools := collectChoices u (Nat.lor u s.2) 15 0 0
+  let raw := preferPool g M pools.1 (preferPool g M pools.2 u)
   let upper := Nat.land raw (tiles g (Nat.xor (low 218) (low 96)))
-  preferPool g M upper raw
+  Nat.land M (preferPool g M upper raw)
 
 private lemma pickPool_sub {g M : Nat} {s : Nat × Nat} {i : Nat}
-    (h : Bit (pickPool g M s) i) : Bit M i := by
-  let u := Nat.land M (Nat.land (Nat.xor M s.1) (Nat.xor M s.2))
-  let pool2 := gatherAcc (fun d => two15At M u s.2 d) 15 0
-  let pool3 := gatherAcc (fun d => three15At M u s.2 d) 15 0
-  let raw := preferPool g M pool2 (preferPool g M pool3 u)
-  have hzero : Bit 0 i → Bit u i := by simp [Bit]
-  have h2 : Bit pool2 i → Bit u i :=
-    gatherAcc_sub_bits (fun _ => two15At_sub) 15 0 hzero
-  have h3 : Bit pool3 i → Bit u i :=
-    gatherAcc_sub_bits (fun _ hgap => (bit_and.mp hgap).1) 15 0 hzero
-  have hr : Bit raw i → Bit u i := preferPool_sub h2 (preferPool_sub h3 id)
-  have hu : Bit u i := preferPool_sub (fun hh => hr (bit_and.mp hh).1) hr h
-  exact (bit_and.mp hu).1
+    (h : Bit (pickPool g M s) i) : Bit M i :=
+  (bit_and.mp h).1
 
 private def pickMask (g M : Nat) (s : Nat × Nat) : Nat :=
   firstPerLane g M (pickPool g M s)
@@ -1009,14 +939,14 @@ private lemma pickMask_sub_M {N g : Nat} (s : Nat × Nat) {i : Nat}
 private lemma pickMask_props {N g : Nat} (hN : N ≤ 218) (s : Nat × Nat) :
     let M := tiles g (low N)
     let mask := pickMask g M s
-    Masked N g mask ∧ mask < 2 ^ (512 * 2 ^ g) ∧
+    Masked N g mask ∧ mask < 2 ^ (448 * 2 ^ g) ∧
     ∀ j y z, j < 2 ^ g → y < N → z < N → AtBit j mask y → AtBit j mask z → y = z := by
   dsimp only
   let M := tiles g (low N)
-  have hMlt : M < 2 ^ (512 * 2 ^ g) := tiles_bound g (low_lt_512 hN)
-  have hpool_lt : pickPool g M s < 2 ^ (512 * 2 ^ g) :=
+  have hMlt : M < 2 ^ (448 * 2 ^ g) := tiles_bound g (low_lt_448 hN)
+  have hpool_lt : pickPool g M s < 2 ^ (448 * 2 ^ g) :=
     lt_of_le_of_lt (le_of_sub_bits (fun _ h => pickPool_sub h)) hMlt
-  have hmask_lt : pickMask g M s < 2 ^ (512 * 2 ^ g) :=
+  have hmask_lt : pickMask g M s < 2 ^ (448 * 2 ^ g) :=
     lt_of_le_of_lt (le_of_sub_bits (fun _ h => pickMask_sub_M s h)) hMlt
   have hmasked : Masked N g (pickMask g M s) :=
     fun j x hj hxlo hxhi h => masked_M N g hN j x hj hxlo hxhi (pickMask_sub_M s h)
@@ -1025,92 +955,92 @@ private lemma pickMask_props {N g : Nat} (hN : N ≤ 218) (s : Nat × Nat) :
 
 private def splitLanes (g M : Nat) (s : Nat × Nat) : Nat × Nat :=
   let mask := pickMask g M s
-  let off := Nat.shiftLeft 512 g
+  let off := Nat.shiftLeft 448 g
   (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 off),
    Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) off))
 
 private lemma splitLanes_sound {N g : Nat} (hN : N ≤ 218) {c : Nat → Bool} {s : Nat × Nat} {j : Nat}
     (hj : j < 2 ^ g) (hs : StateOk N g j c s) (hms1 : Masked N g s.1) (hms2 : Masked N g s.2)
-    (h1lt : s.1 < 2 ^ (512 * 2 ^ g)) (h2lt : s.2 < 2 ^ (512 * 2 ^ g)) :
+    (h1lt : s.1 < 2 ^ (448 * 2 ^ g)) (h2lt : s.2 < 2 ^ (448 * 2 ^ g)) :
     let sp := splitLanes g (tiles g (low N)) s
     ∃ j', (j' = j ∨ j' = j + 2 ^ g) ∧ j' < 2 ^ (g + 1) ∧ StateOk N (g + 1) j' c sp := by
   dsimp only [splitLanes]
   set M := tiles g (low N)
   set mask := pickMask g M s
-  set off := 512 * 2 ^ g
-  have hoff : Nat.shiftLeft 512 g = off := tiles_shift_eq g
+  set off := 448 * 2 ^ g
+  have hoff : Nat.shiftLeft 448 g = off := tiles_shift_eq g
   obtain ⟨hmask_m, hmask_lt, hmask_uniq⟩ := pickMask_props hN s
   have hs1m_lt : Nat.lor s.1 mask < 2 ^ off := Nat.or_lt_two_pow h1lt hmask_lt
   have hs2m_lt : Nat.lor s.2 mask < 2 ^ off := Nat.or_lt_two_pow h2lt hmask_lt
-  have hs1'_lt : Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 512 g)) < 2 ^ (512 * 2 ^ (g + 1)) := by
+  have hs1'_lt : Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 448 g)) < 2 ^ (448 * 2 ^ (g + 1)) := by
     rw [hoff]
-    have hexp : 512 * 2 ^ (g + 1) = off + off := by rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
+    have hexp : 448 * 2 ^ (g + 1) = off + off := by rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
     rw [hexp]
     apply Nat.or_lt_two_pow
     · rw [Nat.pow_add]; exact lt_of_lt_of_le hs1m_lt (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _))
     · rw [Nat.pow_add, shl_eq]; exact Nat.mul_lt_mul_of_pos_right h1lt (Nat.two_pow_pos _)
-  have hs2'_lt : Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 512 g)) < 2 ^ (512 * 2 ^ (g + 1)) := by
+  have hs2'_lt : Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 448 g)) < 2 ^ (448 * 2 ^ (g + 1)) := by
     rw [hoff]
-    have hexp : 512 * 2 ^ (g + 1) = off + off := by rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
+    have hexp : 448 * 2 ^ (g + 1) = off + off := by rw [Nat.pow_succ, Nat.mul_two, Nat.mul_add]
     rw [hexp]
     apply Nat.or_lt_two_pow
     · rw [Nat.pow_add]; exact lt_of_lt_of_le h2lt (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _))
     · rw [Nat.pow_add, shl_eq]; exact Nat.mul_lt_mul_of_pos_right hs2m_lt (Nat.two_pow_pos _)
   have hm_lor : ∀ a b, Masked N g a → Masked N g b → a < 2 ^ off → b < 2 ^ off →
-      Masked N (g + 1) (Nat.lor a (Nat.shiftLeft b (Nat.shiftLeft 512 g))) := by
+      Masked N (g + 1) (Nat.lor a (Nat.shiftLeft b (Nat.shiftLeft 448 g))) := by
     intro a b ha hb halt _ k x hk hxlo hxhi hkx
     rw [hoff] at hkx
     rcases bit_or.mp hkx with hL | hR
     · have hklt : k < 2 ^ g := by
         by_contra hge
-        have hkle : off ≤ 512 * k := Nat.mul_le_mul_left 512 (by omega)
+        have hkle : off ≤ 448 * k := Nat.mul_le_mul_left 448 (by omega)
         exact Nat.not_lt_of_le (by omega) (bit_lt_bound halt hL)
       exact ha k x hklt hxlo hxhi hL
     · obtain ⟨hle, hbb⟩ := bit_up.mp hR
       have hkge : 2 ^ g ≤ k := by
         by_contra hlt
-        have : 512 * k + x < off := by omega
+        have : 448 * k + x < off := by omega
         omega
       have hk' : k - 2 ^ g < 2 ^ g := by rw [Nat.pow_succ] at hk; omega
-      have hsub_eq : 512 * k + x - off = 512 * (k - 2 ^ g) + x := by rw [Nat.mul_sub_left_distrib]; omega
+      have hsub_eq : 448 * k + x - off = 448 * (k - 2 ^ g) + x := by rw [Nat.mul_sub_left_distrib]; omega
       rw [hsub_eq] at hbb
       exact hb (k - 2 ^ g) x hk' hxlo hxhi hbb
-  have hms1' : Masked N (g + 1) (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 512 g))) :=
+  have hms1' : Masked N (g + 1) (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 448 g))) :=
     hm_lor (Nat.lor s.1 mask) s.1 (masked_or hms1 hmask_m) hms1 hs1m_lt h1lt
-  have hms2' : Masked N (g + 1) (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 512 g))) :=
+  have hms2' : Masked N (g + 1) (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 448 g))) :=
     hm_lor s.2 (Nat.lor s.2 mask) hms2 (masked_or hms2 hmask_m) h2lt hs2m_lt
-  have h_lo_1 : ∀ x < N, AtBit j (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 512 g))) x ↔
+  have h_lo_1 : ∀ x < N, AtBit j (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 448 g))) x ↔
       AtBit j s.1 x ∨ AtBit j mask x := by
     intro x hx
     rw [hoff, AtBit, bit_or, bit_up]
-    have hlt : 512 * j + x < off := by omega
+    have hlt : 448 * j + x < off := by omega
     simp only [Nat.not_le_of_gt hlt, false_and, or_false, AtBit]
     exact bit_or
-  have h_lo_2 : ∀ x < N, AtBit j (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 512 g))) x ↔
+  have h_lo_2 : ∀ x < N, AtBit j (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 448 g))) x ↔
       AtBit j s.2 x := by
     intro x hx
     rw [hoff, AtBit, bit_or, bit_up]
-    have hlt : 512 * j + x < off := by omega
+    have hlt : 448 * j + x < off := by omega
     simp [Nat.not_le_of_gt hlt, AtBit]
-  have h_hi_1 : ∀ x < N, AtBit (j + 2 ^ g) (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 512 g))) x ↔
+  have h_hi_1 : ∀ x < N, AtBit (j + 2 ^ g) (Nat.lor (Nat.lor s.1 mask) (Nat.shiftLeft s.1 (Nat.shiftLeft 448 g))) x ↔
       AtBit j s.1 x := by
     intro x hx
     rw [hoff, AtBit, bit_or, bit_up]
-    have hle : off ≤ 512 * (j + 2 ^ g) + x := by rw [Nat.mul_add]; omega
-    have hnone : ¬ Bit (Nat.lor s.1 mask) (512 * (j + 2 ^ g) + x) :=
+    have hle : off ≤ 448 * (j + 2 ^ g) + x := by rw [Nat.mul_add]; omega
+    have hnone : ¬ Bit (Nat.lor s.1 mask) (448 * (j + 2 ^ g) + x) :=
       fun hb => Nat.not_lt_of_le hle (bit_lt_bound hs1m_lt hb)
     simp only [hnone, false_or, hle, true_and]
-    rw [show 512 * (j + 2 ^ g) + x - off = 512 * j + x by rw [Nat.mul_add]; omega]
+    rw [show 448 * (j + 2 ^ g) + x - off = 448 * j + x by rw [Nat.mul_add]; omega]
     rfl
-  have h_hi_2 : ∀ x < N, AtBit (j + 2 ^ g) (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 512 g))) x ↔
+  have h_hi_2 : ∀ x < N, AtBit (j + 2 ^ g) (Nat.lor s.2 (Nat.shiftLeft (Nat.lor s.2 mask) (Nat.shiftLeft 448 g))) x ↔
       AtBit j s.2 x ∨ AtBit j mask x := by
     intro x hx
     rw [hoff, AtBit, bit_or, bit_up]
-    have hle : off ≤ 512 * (j + 2 ^ g) + x := by rw [Nat.mul_add]; omega
-    have hnone : ¬ Bit s.2 (512 * (j + 2 ^ g) + x) :=
+    have hle : off ≤ 448 * (j + 2 ^ g) + x := by rw [Nat.mul_add]; omega
+    have hnone : ¬ Bit s.2 (448 * (j + 2 ^ g) + x) :=
       fun hb => Nat.not_lt_of_le hle (bit_lt_bound h2lt hb)
     simp only [hnone, false_or, hle, true_and]
-    rw [show 512 * (j + 2 ^ g) + x - off = 512 * j + x by rw [Nat.mul_add]; omega]
+    rw [show 448 * (j + 2 ^ g) + x - off = 448 * j + x by rw [Nat.mul_add]; omega]
     exact bit_or
   rcases hs with ⟨fr, fb, _, _, _, _⟩
   by_cases hex : ∃ p < N, AtBit j mask p
@@ -1159,10 +1089,19 @@ private def readBranchIndex : List Nat → Nat → Nat → Nat → Nat → Nat �
     if Nat.ble (next + 1) count then (index + next, consumed)
     else readBranchIndex rest (Nat.shiftRight bits 1) (next - count) (index + count) consumed
 
-private def readBranch (code : Nat) : Nat × Nat :=
+private def readLongBranch (code : Nat) : Nat × Nat :=
   let digitsSoFar := Nat.shiftRight (Nat.land code (low 19)) 1
   let part := readBranchIndex branchCounts digitsSoFar 0 0 1
   (Nat.land (Nat.shiftRight branchOrder (8 * part.1)) 255, Nat.shiftRight code part.2)
+
+private def quickBranches : Nat := 0x5c809e807f70879041808c806170bf904d8096806870ab8090707e805970000054809a807a703d909f7086805d70af90488091806370a580817065805170000056809c807c704a903b808a805f70b7904b8094806770a78085707b8057700000528098806a703190927083805b70a89045808e806270a380807060804f70000058809d807f705a903f808b806170bb904c8095806870a98090707d8059700000538099807a7037909f7084805d70ac9047808f806370a480817064805170000055809b807c704490358088805f70b390498093806770a6808570668057700000508097806a70ad80927082805b70a09043808d806270a18080705e804f7000005c809e807f70699041808c806170bd904d8096806870ab8090707e805970000054809a807a7039909f7086805d70ae90488091806370a580817065805170000056809c807c7046903b808a805f70b5904b8094806770a78085707b8057700000528098806a702f90927083805b70a29045808e806270a380807060804f70000058809d807f704e903f808b806170b9904c8095806870a98090707d8059700000538099807a7033909f7084805d70aa9047808f806370a480817064805170000055809b807c703e90358088805f70b190498093806770a6808570668057700000508097806a70ad80927082805b70899043808d806270a18080705e804f7
+
+private def readBranch (code : Nat) : Nat × Nat :=
+  let key := Nat.shiftRight (Nat.land code 511) 1
+  let entry := Nat.land (Nat.shiftRight quickBranches (Nat.shiftLeft key 4)) 65535
+  let used := Nat.land entry 15
+  if Nat.beq used 0 then readLongBranch code
+  else (Nat.shiftRight entry 4, Nat.shiftRight code used)
 
 private def collect : Nat → Nat → (Nat × Nat) → Block
   | 0, code, s => leaf s code
@@ -1174,7 +1113,7 @@ private def collect : Nat → Nat → (Nat × Nat) → Block
       let bit := Nat.shiftLeft 1 p
       let l := collect h ((readBranch code).2) (Nat.lor s.1 bit, s.2)
       let r := collect h l.tailCode (s.1, Nat.lor s.2 bit)
-      let off := Nat.mul 512 l.size
+      let off := Nat.mul 448 l.size
       ⟨Nat.add l.size r.size, joinBits off l.red r.red,
         joinBits off l.blue r.blue, r.tailCode⟩
 
@@ -1211,10 +1150,10 @@ private lemma collect_cover {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} :
           ⟨hlpos, j, hj, hfrj, hfbj⟩
         refine ⟨Nat.add_pos_left hlpos _, j, lt_of_lt_of_le hj (Nat.le_add_right _ _), ?_, ?_⟩
         · intro x hx hrx
-          have hlt : 512 * j + x < 512 * l.size := by dsimp only [l] at *; omega
+          have hlt : 448 * j + x < 448 * l.size := by dsimp only [l] at *; omega
           exact hfrj x hx ((join_lo hlt).mp hrx)
         · intro x hx hbx
-          have hlt : 512 * j + x < 512 * l.size := by dsimp only [l] at *; omega
+          have hlt : 448 * j + x < 448 * l.size := by dsimp only [l] at *; omega
           exact hfbj x hx ((join_lo hlt).mp hbx)
       | false =>
         have fb' : Fact N c false 0 (Nat.lor s.2 bit) := fun x hx h' =>
@@ -1223,14 +1162,14 @@ private lemma collect_cover {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} :
           ⟨hrpos, j, hj, hfrj, hfbj⟩
         refine ⟨Nat.add_pos_right _ hrpos, l.size + j, Nat.add_lt_add_left hj l.size, ?_, ?_⟩
         · intro x hx hrx
-          have hle : 512 * l.size ≤ 512 * (l.size + j) + x := by rw [Nat.mul_add]; omega
-          have hsub : 512 * (l.size + j) + x - 512 * l.size = 512 * j + x := by rw [Nat.mul_add]; omega
+          have hle : 448 * l.size ≤ 448 * (l.size + j) + x := by rw [Nat.mul_add]; omega
+          have hsub : 448 * (l.size + j) + x - 448 * l.size = 448 * j + x := by rw [Nat.mul_add]; omega
           have := (join_hi hle).mp hrx
           rw [hsub] at this
           exact hfrj x hx this
         · intro x hx hbx
-          have hle : 512 * l.size ≤ 512 * (l.size + j) + x := by rw [Nat.mul_add]; omega
-          have hsub : 512 * (l.size + j) + x - 512 * l.size = 512 * j + x := by rw [Nat.mul_add]; omega
+          have hle : 448 * l.size ≤ 448 * (l.size + j) + x := by rw [Nat.mul_add]; omega
+          have hsub : 448 * (l.size + j) + x - 448 * l.size = 448 * j + x := by rw [Nat.mul_add]; omega
           have := (join_hi hle).mp hbx
           rw [hsub] at this
           exact hfbj x hx this
@@ -1241,13 +1180,13 @@ private def ClosedState (N : Nat) (s : Nat × Nat) : Prop :=
   ∀ c : Nat → Bool, ¬ Goal N c → Fact N c true 0 s.1 → Fact N c false 0 s.2 → False
 
 private lemma active_step {off a j k : Nat} (hk : j = k ∨ j = k + off)
-    (h1 : Bit a (512 * k)) :
-    Bit (Nat.lor a (Nat.shiftLeft a (512 * off))) (512 * j) := by
+    (h1 : Bit a (448 * k)) :
+    Bit (Nat.lor a (Nat.shiftLeft a (448 * off))) (448 * j) := by
   rw [bit_or, bit_up]
   rcases hk with rfl | rfl
   · exact Or.inl h1
   · refine Or.inr ⟨by rw [Nat.mul_add]; omega, ?_⟩
-    rwa [show 512 * (k + off) - 512 * off = 512 * k by rw [Nat.mul_add]; omega]
+    rwa [show 448 * (k + off) - 448 * off = 448 * k by rw [Nat.mul_add]; omega]
 
 private lemma branch {N : Nat} {s : Nat × Nat} (p : Nat)
     (h1 : ClosedState N (Nat.lor s.1 (Nat.shiftLeft 1 p), s.2))
@@ -1271,73 +1210,59 @@ private lemma branch {N : Nat} {s : Nat × Nat} (p : Nat)
     exact h2 c hn fr (fun x hx h => (bit_or.mp h).elim (fb x hx) (fun hp => by rw [hbit_uniq x (by simpa using hp)]; exact hcp))
 
 
-private def closeLanes (N : Nat) : List Nat → Nat → Nat → (Nat × Nat) → Bool
-  | [], g, active, s =>
-    let clashes := Nat.land (Nat.land s.1 s.2) (tiles g (low N))
-    Nat.beq (Nat.land (diffuse 9 clashes) active) active
-  | rounds :: rest, g, active, s =>
-    let next := splitLanes g (tiles g (low N)) s
-    let nextActive := Nat.lor active (Nat.shiftLeft active (Nat.shiftLeft 512 g))
-    closeLanes N rest (g + 1) nextActive (advance (tiles (g + 1) (low N)) rounds next)
+private def allClosed (N g active : Nat) (s : Nat × Nat) : Bool :=
+  let clashes := Nat.land (Nat.land s.1 s.2) (tiles g (low N))
+  Nat.beq (Nat.land (diffuse 8 clashes) active) active
 
-private lemma closeLanes_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} (hn : ¬ Goal N c) :
-    ∀ (rounds : List Nat) {g j active : Nat} {s : Nat × Nat},
-      j < 2 ^ g → StateOk N g j c s → Bit active (512 * j) →
-      closeLanes N rounds g active s = true → False
-  | [], g, j, active, s, hj, hs, ha, hcheck => by
-    let clashes := Nat.land (Nat.land s.1 s.2) (tiles g (low N))
-    have heq : Nat.land (diffuse 9 clashes) active = active := Nat.beq_eq.mp hcheck
-    rw [← heq] at ha
-    obtain ⟨x, hx, hcx⟩ := (diffuse_bit 9 clashes (512 * j)).mp (bit_and.mp ha).1
-    obtain ⟨hrb, hm⟩ := bit_and.mp hcx
-    have hxN : x < N := bit_low.mp ((tile_bit g (low_lt_512 hN) hj (by simpa using hx)).mp hm)
-    have hr := hs.1 x hxN (bit_and.mp hrb).1
-    have hb := hs.2.1 x hxN (bit_and.mp hrb).2
-    exact Bool.noConfusion (hr.symm.trans hb)
-  | r :: rest, g, j, active, s, hj, hs, ha, hcheck => by
-    obtain ⟨j', hj1, hj', hs'⟩ := splitLanes_sound hN hj hs hs.2.2.1 hs.2.2.2.1
-      hs.2.2.2.2.1 hs.2.2.2.2.2
-    have ha' : Bit (Nat.lor active (Nat.shiftLeft active (Nat.shiftLeft 512 g))) (512 * j') := by
-      rw [tiles_shift_eq]
-      exact active_step hj1 ha
-    exact closeLanes_sound hN hn rest hj' (advance_sound hN hj' hn r _ hs') ha' hcheck
+private lemma allClosed_sound {N g j active : Nat} {s : Nat × Nat} {c : Nat → Bool}
+    (hN : N ≤ 218) (hj : j < 2 ^ g) (hs : StateOk N g j c s) (ha : Bit active (448 * j))
+    (hcheck : allClosed N g active s = true) : False := by
+  let clashes := Nat.land (Nat.land s.1 s.2) (tiles g (low N))
+  have heq : Nat.land (diffuse 8 clashes) active = active := Nat.beq_eq.mp hcheck
+  rw [← heq] at ha
+  obtain ⟨x, hx, hcx⟩ := (diffuse_bit 8 clashes (448 * j)).mp (bit_and.mp ha).1
+  obtain ⟨hrb, hm⟩ := bit_and.mp hcx
+  have hxN : x < N := bit_low.mp ((tile_bit g (low_lt_448 hN) hj (by change x < 256 at hx; omega)).mp hm)
+  have hr := hs.1 x hxN (bit_and.mp hrb).1
+  have hb := hs.2.1 x hxN (bit_and.mp hrb).2
+  exact Bool.noConfusion (hr.symm.trans hb)
 
-private def lanesLo (g data : Nat) : Nat := Nat.land data (low (Nat.shiftLeft 512 g))
+private def lanesLo (g data : Nat) : Nat := Nat.land data (low (Nat.shiftLeft 448 g))
 
-private def lanesHi (g data : Nat) : Nat := Nat.shiftRight data (Nat.shiftLeft 512 g)
+private def lanesHi (g data : Nat) : Nat := Nat.shiftRight data (Nat.shiftLeft 448 g)
 
-private lemma lanesLo_at {g j x data : Nat} (hj : j < 2 ^ g) (hx : x < 512)
-    (hb : Bit data (512 * j + x)) : Bit (lanesLo g data) (512 * j + x) := by
+private lemma lanesLo_at {g j x data : Nat} (hj : j < 2 ^ g) (hx : x < 448)
+    (hb : Bit data (448 * j + x)) : Bit (lanesLo g data) (448 * j + x) := by
   refine bit_and.mpr ⟨hb, bit_low.mpr ?_⟩
   rw [tiles_shift_eq]
   omega
 
 private lemma lanesHi_at {g j x data : Nat}
-    (hb : Bit data (512 * (j + 2 ^ g) + x)) : Bit (lanesHi g data) (512 * j + x) := by
+    (hb : Bit data (448 * (j + 2 ^ g) + x)) : Bit (lanesHi g data) (448 * j + x) := by
   unfold lanesHi
   rw [bit_down, tiles_shift_eq]
-  rwa [show 512 * j + x + 512 * 2 ^ g = 512 * (j + 2 ^ g) + x by rw [Nat.mul_add]; omega]
+  rwa [show 448 * j + x + 448 * 2 ^ g = 448 * (j + 2 ^ g) + x by rw [Nat.mul_add]; omega]
 
 private def clashMarkers (N g : Nat) (s : Nat × Nat) : Nat :=
-  diffuse 9 (Nat.land (Nat.land s.1 s.2) (tiles g (low N)))
+  diffuse 8 (Nat.land (Nat.land s.1 s.2) (tiles g (low N)))
 
 private def keepActive (N g active : Nat) (s : Nat × Nat) : Nat :=
   Nat.xor active (Nat.land (clashMarkers N g s) active)
 
 private lemma keepActive_sound {N g j active : Nat} {c : Nat → Bool} {s : Nat × Nat}
     (hN : N ≤ 218) (hj : j < 2 ^ g) (hs : StateOk N g j c s)
-    (ha : Bit active (512 * j)) : Bit (keepActive N g active s) (512 * j) := by
-  have hnone : ¬ Bit (clashMarkers N g s) (512 * j) := by
+    (ha : Bit active (448 * j)) : Bit (keepActive N g active s) (448 * j) := by
+  have hnone : ¬ Bit (clashMarkers N g s) (448 * j) := by
     intro h
     unfold clashMarkers at h
-    obtain ⟨x, hx, hcx⟩ := (diffuse_bit 9 _ _).mp h
+    obtain ⟨x, hx, hcx⟩ := (diffuse_bit 8 _ _).mp h
     obtain ⟨hrb, hm⟩ := bit_and.mp hcx
-    have hxN : x < N := bit_low.mp ((tile_bit g (low_lt_512 hN) hj (by simpa using hx)).mp hm)
+    have hxN : x < N := bit_low.mp ((tile_bit g (low_lt_448 hN) hj (by change x < 256 at hx; omega)).mp hm)
     have hr := hs.1 x hxN (bit_and.mp hrb).1
     have hb := hs.2.1 x hxN (bit_and.mp hrb).2
     exact Bool.noConfusion (hr.symm.trans hb)
-  have hclean : (clashMarkers N g s).testBit (512 * j) = false := by
-    cases h : (clashMarkers N g s).testBit (512 * j)
+  have hclean : (clashMarkers N g s).testBit (448 * j) = false := by
+    cases h : (clashMarkers N g s).testBit (448 * j)
     · rfl
     · exact False.elim (hnone h)
   unfold Bit at ha ⊢
@@ -1351,7 +1276,7 @@ private def compactLanes : Nat → Nat → (Nat × Nat) → Block
     if active = 0 then ⟨0, 0, 0, 0⟩ else
       let l := compactLanes g (lanesLo g active) (lanesLo g s.1, lanesLo g s.2)
       let r := compactLanes g (lanesHi g active) (lanesHi g s.1, lanesHi g s.2)
-      let off := 512 * l.size
+      let off := 448 * l.size
       ⟨l.size + r.size, joinBits off l.red r.red, joinBits off l.blue r.blue, 0⟩
 
 private lemma lanesHi_fact {g j N m : Nat} {c : Nat → Bool} {b : Bool}
@@ -1359,14 +1284,14 @@ private lemma lanesHi_fact {g j N m : Nat} {c : Nat → Bool} {b : Bool}
   intro x hx hb
   apply h x hx
   unfold AtBit
-  have hs : 512 * (j + 2 ^ g) + x = 512 * j + x + Nat.shiftLeft 512 g := by
+  have hs : 448 * (j + 2 ^ g) + x = 448 * j + x + Nat.shiftLeft 448 g := by
     rw [tiles_shift_eq, Nat.mul_add]
     omega
   rw [hs]
   exact bit_down.mp hb
 
 private lemma compactLanes_cover {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} :
-    ∀ g active (s : Nat × Nat) {j : Nat}, j < 2 ^ g → Bit active (512 * j) →
+    ∀ g active (s : Nat × Nat) {j : Nat}, j < 2 ^ g → Bit active (448 * j) →
       Fact N c true j s.1 → Fact N c false j s.2 →
       let z := compactLanes g active s
       ∃ k < z.size, Fact N c true k z.red ∧ Fact N c false k z.blue
@@ -1382,20 +1307,20 @@ private lemma compactLanes_cover {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} :
     let l := compactLanes g (lanesLo g active) (lanesLo g s.1, lanesLo g s.2)
     let r := compactLanes g (lanesHi g active) (lanesHi g s.1, lanesHi g s.2)
     by_cases hlo : j < 2 ^ g
-    · have hlow : Bit (lanesLo g active) (512 * j) := by
+    · have hlow : Bit (lanesLo g active) (448 * j) := by
         simpa using lanesLo_at (x := 0) hlo (by decide) (by simpa using ha)
       obtain ⟨k, hk, hr, hb⟩ := compactLanes_cover hN g (lanesLo g active)
         (lanesLo g s.1, lanesLo g s.2) hlo hlow (fact_and_left fr) (fact_and_left fb)
       have hkl : k < l.size := hk
       refine ⟨k, lt_of_lt_of_le hkl (Nat.le_add_right _ _), ?_, ?_⟩
       · intro x hx hx'
-        exact hr x hx ((join_lo (show 512 * k + x < 512 * l.size by omega)).1 hx')
+        exact hr x hx ((join_lo (show 448 * k + x < 448 * l.size by omega)).1 hx')
       · intro x hx hx'
-        exact hb x hx ((join_lo (show 512 * k + x < 512 * l.size by omega)).1 hx')
+        exact hb x hx ((join_lo (show 448 * k + x < 448 * l.size by omega)).1 hx')
     · let q := j - 2 ^ g
       have hq : q < 2 ^ g := by rw [pow_succ] at hj; dsimp [q]; omega
       have hjq : j = q + 2 ^ g := by dsimp [q]; omega
-      have ahigh : Bit (lanesHi g active) (512 * q) := by
+      have ahigh : Bit (lanesHi g active) (448 * q) := by
         simpa using lanesHi_at (g := g) (j := q) (x := 0) (by simpa [← hjq] using ha)
       have fr' : Fact N c true q (lanesHi g s.1) := lanesHi_fact (hjq ▸ fr)
       have fb' : Fact N c false q (lanesHi g s.2) := lanesHi_fact (hjq ▸ fb)
@@ -1404,14 +1329,14 @@ private lemma compactLanes_cover {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} :
       have hkr : k < r.size := hk
       refine ⟨l.size + k, Nat.add_lt_add_left hkr _, ?_, ?_⟩
       · intro x hx hx'
-        have hcut : 512 * l.size ≤ 512 * (l.size + k) + x := by rw [Nat.mul_add]; omega
-        have hidx : 512 * (l.size + k) + x - 512 * l.size = 512 * k + x := by rw [Nat.mul_add]; omega
+        have hcut : 448 * l.size ≤ 448 * (l.size + k) + x := by rw [Nat.mul_add]; omega
+        have hidx : 448 * (l.size + k) + x - 448 * l.size = 448 * k + x := by rw [Nat.mul_add]; omega
         have hbit := (join_hi hcut).mp hx'
         rw [hidx] at hbit
         exact hr x hx hbit
       · intro x hx hx'
-        have hcut : 512 * l.size ≤ 512 * (l.size + k) + x := by rw [Nat.mul_add]; omega
-        have hidx : 512 * (l.size + k) + x - 512 * l.size = 512 * k + x := by rw [Nat.mul_add]; omega
+        have hcut : 448 * l.size ≤ 448 * (l.size + k) + x := by rw [Nat.mul_add]; omega
+        have hidx : 448 * (l.size + k) + x - 448 * l.size = 448 * k + x := by rw [Nat.mul_add]; omega
         have hbit := (join_hi hcut).mp hx'
         rw [hidx] at hbit
         exact hb x hx hbit
@@ -1426,8 +1351,26 @@ private lemma fitLanes_bound (size : Nat) : size ≤ 2 ^ fitLanes size := by
   · have h : size - 1 < 2 ^ ((size - 1).log2 + 1) := Nat.lt_log2_self
     omega
 
+private def advanceUntil (M active : Nat) : Nat → (Nat × Nat) → Nat × Nat
+  | 0, s => s
+  | r + 1, s =>
+    let next := step M s
+    if Nat.beq next.1 s.1 || Nat.beq (Nat.land (diffuse 8 (Nat.land next.1 next.2)) active) active then next
+    else advanceUntil M active r next
+
+private lemma advanceUntil_sound {N g j : Nat} (hN : N ≤ 218) (hj : j < 2 ^ g)
+    {c : Nat → Bool} (hn : ¬ Goal N c) (active : Nat) :
+    ∀ r s, StateOk N g j c s → StateOk N g j c (advanceUntil (tiles g (low N)) active r s)
+  | 0, _, hs => hs
+  | r + 1, s, hs => by
+    have hnext := step_sound hN hj hn hs
+    simp only [advanceUntil]
+    split
+    · exact hnext
+    · exact advanceUntil_sound hN hj hn active r _ hnext
+
 private def closeCompacted (N : Nat) : List Nat → Nat → Nat → (Nat × Nat) → Bool
-  | [], g, active, s => closeLanes N [] g active s
+  | [], g, active, s => allClosed N g active s
   | r :: rest, g, active, s =>
     let keep := keepActive N g active s
     if keep = 0 then true else
@@ -1435,19 +1378,19 @@ private def closeCompacted (N : Nat) : List Nat → Nat → Nat → (Nat × Nat)
       let g0 := fitLanes z.size
       let M := tiles g0 (low N)
       let packed := (Nat.land z.red M, Nat.land z.blue M)
-      let active0 := Nat.land (tiles g0 1) (low (512 * z.size))
+      let active0 := Nat.land (tiles g0 1) (low (448 * z.size))
       let next := splitLanes g0 M packed
-      let active1 := Nat.lor active0 (Nat.shiftLeft active0 (Nat.shiftLeft 512 g0))
-      closeCompacted N rest (g0 + 1) active1 (advance (tiles (g0 + 1) (low N)) r next)
+      let active1 := Nat.lor active0 (Nat.shiftLeft active0 (Nat.shiftLeft 448 g0))
+      closeCompacted N rest (g0 + 1) active1 (advanceUntil (tiles (g0 + 1) (low N)) active1 r next)
 
 private lemma closeCompacted_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool} (hn : ¬ Goal N c) :
     ∀ (rounds : List Nat) {g j active : Nat} {s : Nat × Nat},
-      j < 2 ^ g → StateOk N g j c s → Bit active (512 * j) →
+      j < 2 ^ g → StateOk N g j c s → Bit active (448 * j) →
       closeCompacted N rounds g active s = true → False
-  | [], _, _, _, _, hj, hs, ha, hcheck => closeLanes_sound hN hn [] hj hs ha hcheck
+  | [], _, _, _, _, hj, hs, ha, hcheck => allClosed_sound hN hj hs ha hcheck
   | r :: rest, g, j, active, s, hj, hs, ha, hcheck => by
     let keep := keepActive N g active s
-    have hkeep : Bit keep (512 * j) := keepActive_sound hN hj hs ha
+    have hkeep : Bit keep (448 * j) := keepActive_sound hN hj hs ha
     have hnz : keep ≠ 0 := fun h => by simp [h, Bit] at hkeep
     simp only [closeCompacted, show keepActive N g active s ≠ 0 from hnz, if_false] at hcheck
     let z := compactLanes g keep s
@@ -1457,23 +1400,23 @@ private lemma closeCompacted_sound {N : Nat} (hN : N ≤ 218) {c : Nat → Bool}
     obtain ⟨k, hks, hr, hb⟩ := compactLanes_cover hN g keep s hj hkeep hs.1 hs.2.1
     have hkz : k < z.size := hks
     have hkg : k < 2 ^ g0 := hkz.trans_le (fitLanes_bound z.size)
-    have hM : M < 2 ^ (512 * 2 ^ g0) := tiles_bound g0 (low_lt_512 hN)
+    have hM : M < 2 ^ (448 * 2 ^ g0) := tiles_bound g0 (low_lt_448 hN)
     have hpacked : StateOk N g0 k c packed :=
       ⟨fact_and_left hr, fact_and_left hb, masked_and_M hN, masked_and_M hN,
         land_lt_of_lt hM, land_lt_of_lt hM⟩
     obtain ⟨k', hbranch, hkg', hnext⟩ := splitLanes_sound hN hkg hpacked
       hpacked.2.2.1 hpacked.2.2.2.1 hpacked.2.2.2.2.1 hpacked.2.2.2.2.2
-    let active0 := Nat.land (tiles g0 1) (low (512 * z.size))
-    have ha0 : Bit active0 (512 * k) := by
-      refine bit_and.mpr ⟨(tile_bit g0 (m := 1) (by decide +kernel) hkg (by decide : 0 < 512)).mpr
+    let active0 := Nat.land (tiles g0 1) (low (448 * z.size))
+    have ha0 : Bit active0 (448 * k) := by
+      refine bit_and.mpr ⟨(tile_bit g0 (m := 1) (by decide +kernel) hkg (by decide : 0 < 448)).mpr
         (by simp [Bit] : Bit 1 0), bit_low.mpr ?_⟩
       omega
-    have ha1 : Bit (Nat.lor active0 (Nat.shiftLeft active0 (Nat.shiftLeft 512 g0))) (512 * k') := by
+    have ha1 : Bit (Nat.lor active0 (Nat.shiftLeft active0 (Nat.shiftLeft 448 g0))) (448 * k') := by
       rw [tiles_shift_eq]
       exact active_step hbranch ha0
-    exact closeCompacted_sound hN hn rest hkg' (advance_sound hN hkg' hn r _ hnext) ha1 hcheck
+    exact closeCompacted_sound hN hn rest hkg' (advanceUntil_sound hN hkg' hn _ r _ hnext) ha1 hcheck
 
-private def windowCap : Nat := 6
+private def windowCap : Nat := 7
 
 private def windowBase (g : Nat) : Nat := min g windowCap
 
@@ -1484,13 +1427,13 @@ private def checkWindow (N g r0 : Nat) (rounds : List Nat) (height code : Nat)
   let z := collect (height + 1) code s
   if Nat.ble z.size (Nat.shiftLeft 1 g) then
     let base := windowBase g
-    let off := window * Nat.shiftLeft 512 base
-    let active := Nat.land (tiles base 1) (Nat.shiftRight (low (512 * z.size)) off)
+    let off := window * Nat.shiftLeft 448 base
+    let active := Nat.land (tiles base 1) (Nat.shiftRight (low (448 * z.size)) off)
     if active = 0 then true else
       let M := tiles base (low N)
       let red := Nat.land (Nat.shiftRight z.red off) M
       let blue := Nat.land (Nat.shiftRight z.blue off) M
-      closeCompacted N rounds base active (advance M r0 (red, blue))
+      closeCompacted N rounds base active (advanceUntil M active r0 (red, blue))
   else false
 
 private lemma checkWindow_sound {N : Nat} (hN : N ≤ 218) {g r0 height code : Nat}
@@ -1525,15 +1468,15 @@ private lemma checkWindow_sound {N : Nat} (hN : N ≤ 218) {g r0 height code : N
     apply (Nat.div_lt_iff_lt_mul hpow).2
     rw [hprod]
     exact hjz.trans_le hz
-  let off := i * Nat.shiftLeft 512 base
-  have shift (x : Nat) : 512 * k + x + off = 512 * j + x := by
+  let off := i * Nat.shiftLeft 448 base
+  have shift (x : Nat) : 448 * k + x + off = 448 * j + x := by
     dsimp only [off]
     rw [tiles_shift_eq, ← heq, Nat.mul_add]
-    rw [show i * (512 * 2 ^ base) = 512 * (2 ^ base * i) by ac_rfl]
+    rw [show i * (448 * 2 ^ base) = 448 * (2 ^ base * i) by ac_rfl]
     omega
-  let active := Nat.land (tiles base 1) (Nat.shiftRight (low (512 * z.size)) off)
-  have ha : Bit active (512 * k) := by
-    refine bit_and.mpr ⟨(tile_bit base (m := 1) (by decide +kernel) hk (by decide : 0 < 512)).mpr
+  let active := Nat.land (tiles base 1) (Nat.shiftRight (low (448 * z.size)) off)
+  have ha : Bit active (448 * k) := by
+    refine bit_and.mpr ⟨(tile_bit base (m := 1) (by decide +kernel) hk (by decide : 0 < 448)).mpr
       (by simp [Bit] : Bit 1 0), bit_down.mpr (bit_low.mpr ?_)⟩
     have hshift := shift 0
     omega
@@ -1541,21 +1484,21 @@ private lemma checkWindow_sound {N : Nat} (hN : N ≤ 218) {g r0 height code : N
   let M := tiles base (low N)
   let red := Nat.land (Nat.shiftRight z.red off) M
   let blue := Nat.land (Nat.shiftRight z.blue off) M
-  have hM : M < 2 ^ (512 * 2 ^ base) := tiles_bound base (low_lt_512 hN)
+  have hM : M < 2 ^ (448 * 2 ^ base) := tiles_bound base (low_lt_448 hN)
   have hfact (color : Bool) (bits : Nat) (fact : Fact N c color j bits) :
       Fact N c color k (Nat.land (Nat.shiftRight bits off) M) := by
     intro x hx h
     apply fact x hx
-    change Bit bits (512 * j + x)
+    change Bit bits (448 * j + x)
     rw [← shift]
     exact bit_down.mp (bit_and.mp h).1
   have hs : StateOk N base k c (red, blue) :=
     ⟨hfact true z.red hr, hfact false z.blue hb, masked_and_M hN, masked_and_M hN,
       land_lt_of_lt hM, land_lt_of_lt hM⟩
-  refine closeCompacted_sound hN hn rounds hk (advance_sound hN hk hn r0 _ hs) ha ?_
+  refine closeCompacted_sound hN hn rounds hk (advanceUntil_sound hN hk hn active r0 _ hs) ha ?_
   have checked := hc ⟨i, hi⟩
   change (if Nat.ble z.size (Nat.shiftLeft 1 g) then
-    if active = 0 then true else closeCompacted N rounds base active (advance M r0 (red, blue))
+    if active = 0 then true else closeCompacted N rounds base active (advanceUntil M active r0 (red, blue))
     else false) = true at checked
   simpa only [bound, if_true, hnz, if_false] using checked
 
