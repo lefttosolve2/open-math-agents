@@ -6,8 +6,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a133603.main := by
   have r (j : ℕ) : ((j:ℤ)+2) * catalan (j+1) = 2*(2*j+1) * catalan j := by
     have h := j.succ_mul_centralBinom_succ
     rw [← succ_mul_catalan_eq_centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
-    zify at h
-    exact mul_left_cancel₀ j.cast_add_one_ne_zero (by linear_combination h)
+    nlinarith
   obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' k
   · have r0 := r (2*i+1)
     have r1 := r (2*i+2)
