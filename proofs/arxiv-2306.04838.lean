@@ -90,11 +90,8 @@ lemma b_eq_zero (g h a b : (ZMod 2)[X]) (hT : TypeOneOrTwo g h)
       rcases lt_or_gt_of_ne hne with hlt | hlt
       · rw [natDegree_add_eq_right_of_natDegree_lt hlt, dbh]; rw [da, dbh] at hlt; omega
       · rw [natDegree_add_eq_left_of_natDegree_lt hlt, da]; rw [da, dbh] at hlt; omega
-    have hS1 : (a ^ 2 + b ^ 2 * h + 1).natDegree = (a ^ 2 + b ^ 2 * h).natDegree := by
-      apply natDegree_add_eq_left_of_natDegree_lt
-      rw [natDegree_one, hS]; omega
     have := congrArg natDegree key
-    rw [dabg, hS1, hS] at this
+    rw [dabg, ← C_1, natDegree_add_C, hS] at this
     rw [da, dbh] at hne
     rcases hT with ⟨h1, ⟨k, hk⟩⟩ | ⟨h1, h2⟩ <;> omega
 
@@ -114,25 +111,14 @@ lemma curve_degree (g h : (ZMod 2)[X]) : (curve g h).degree = 2 := by
 /-- Every element of the ring is `a + b y`. -/
 lemma exists_form (g h : (ZMod 2)[X]) (z : AdjoinRoot (curve g h)) :
     ∃ a b : (ZMod 2)[X], z = AdjoinRoot.of _ a + AdjoinRoot.of _ b * AdjoinRoot.root _ := by
-  induction z using AdjoinRoot.induction_on with
-  | ih p =>
-    set q := p %ₘ curve g h with hqdef
-    have hq : AdjoinRoot.mk (curve g h) p = AdjoinRoot.mk (curve g h) q := by
-      rw [AdjoinRoot.mk_eq_mk]
-      refine ⟨p /ₘ curve g h, ?_⟩
-      have := modByMonic_add_div p (curve g h)
-      rw [hqdef]
-      linear_combination -this
-    have hdeg : q.degree ≤ 1 := by
-      have := natDegree_modByMonic_lt p (curve_monic g h)
-        (by intro h1; have := congrArg natDegree h1; rw [curve_natDegree] at this; simp at this)
-      rw [curve_natDegree] at this
-      rw [hqdef]
-      exact degree_le_of_natDegree_le (Nat.le_of_lt_succ this)
-    refine ⟨q.coeff 0, q.coeff 1, ?_⟩
-    conv_lhs => rw [hq, eq_X_add_C_of_degree_le_one hdeg]
-    simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X]
-    ring
+  let := AdjoinRoot.nontrivial (curve g h) (by rw [curve_degree]; norm_num)
+  obtain ⟨p, hp, rfl⟩ := (AdjoinRoot.powerBasis' (curve_monic g h)).exists_eq_aeval z
+  have hp' : p.natDegree < 2 := by
+    simpa [AdjoinRoot.powerBasis'_dim, curve_natDegree] using hp
+  refine ⟨p.coeff 0, p.coeff 1, ?_⟩
+  rw [eq_X_add_C_of_natDegree_le_one (Nat.le_of_lt_succ hp')]
+  simp [AdjoinRoot.powerBasis'_gen]
+  ring
 
 lemma root_eq (g h : (ZMod 2)[X]) :
     AdjoinRoot.root (curve g h) ^ 2 + AdjoinRoot.of _ g * AdjoinRoot.root (curve g h) +
