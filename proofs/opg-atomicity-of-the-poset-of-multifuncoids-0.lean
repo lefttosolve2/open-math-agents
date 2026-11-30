@@ -18,12 +18,8 @@ private def frequentFalse (L : ℕ → Set Bool) : Prop :=
 private theorem frequentFalse_update (L : ℕ → Set Bool) (i : ℕ) (X : Set Bool) :
     frequentFalse (Function.update L i X) ↔ frequentFalse L := by
   constructor
-  · intro h n
-    obtain ⟨j, hj, hj'⟩ := h (max n (i+1))
-    have hne : j ≠ i := by have := (le_max_right n (i+1)).trans hj; omega
-    exact ⟨j, (le_max_left n (i+1)).trans hj,
-      by simpa only [Function.update_of_ne hne] using hj'⟩
-  · intro h n
+  all_goals
+    intro h n
     obtain ⟨j, hj, hj'⟩ := h (max n (i+1))
     have hne : j ≠ i := by have := (le_max_right n (i+1)).trans hj; omega
     exact ⟨j, (le_max_left n (i+1)).trans hj,
