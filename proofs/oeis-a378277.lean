@@ -10,8 +10,7 @@ lemma cassini (m : ℕ) :
   | zero => simp
   | succ m ih => rw [pow_succ (-1 : ℚ), ← ih]; push_cast [fib_add_two]; ring
 
-lemma fib_pos' (m : ℕ) : (0 : ℚ) < fib (m + 1) := by
-  exact_mod_cast fib_pos.mpr (by omega)
+lemma fib_pos' (m : ℕ) : (0 : ℚ) < fib (m + 1) := by simp
 
 /-- The partial alternating sum over the subdiagonal entries. -/
 lemma key (m : ℕ) :
@@ -23,11 +22,7 @@ lemma key (m : ℕ) :
   | succ m ih =>
     rw [Finset.sum_Icc_succ_top (by omega), eq_sub_of_add_eq ih, pow_succ (-1 : ℚ) (m + 1), pow_succ (-1 : ℚ) m, ← cassini m]
     have ha := fib_pos' m
-    have hb := fib_pos' (m + 1)
     push_cast [fib_add_two]
-    have hc : (fib m : ℚ) + fib (m + 1) ≠ 0 := by positivity
-    have hd : (fib m : ℚ) + (fib m + fib (m + 1)) ≠ 0 := by positivity
-    have he : (fib m : ℚ) + fib (m + 1) + (fib m + fib (m + 1)) ≠ 0 := by positivity
     field_simp
     ring
 
