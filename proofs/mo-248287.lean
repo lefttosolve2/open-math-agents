@@ -25,15 +25,8 @@ private theorem map_transvectionHom {ι R S : Type*} [DecidableEq ι] [Fintype �
   apply MonoidHom.ext
   intro x
   apply Subtype.ext
-  change ((SpecialLinearGroup.map f) (SpecialLinearGroup.transvection hij x.toAdd)).1 =
-    (SpecialLinearGroup.transvection hij (f x.toAdd)).1
-  rw [SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.transvection_coe,
-    SpecialLinearGroup.transvection_coe]
-  ext a b
-  change f (((1 : Matrix ι ι R) + Matrix.single i j x.toAdd) a b) =
-    ((1 : Matrix ι ι S) + Matrix.single i j (f x.toAdd)) a b
-  simp only [Matrix.add_apply, map_add, Matrix.one_apply, Matrix.single_apply]
-  split_ifs <;> simp
+  simp [transvectionHom, SpecialLinearGroup.map_apply_coe,
+    SpecialLinearGroup.transvection_coe, Matrix.map_add, Matrix.map_one]
 
 private theorem fg_map_monoid {G H : Type*} [Group G] [Group H]
     (K : Subgroup G) (f : G →* H) (h : K.FG) : (K.map f).FG := by
