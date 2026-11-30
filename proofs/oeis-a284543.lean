@@ -724,80 +724,45 @@ private lemma a_eq_S_sub_C (n : ℕ) (hn : 8 ≤ n) : a n = S (n + 1) - C n := b
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [hinv k]
     rw [hcongr]
-    have hmod : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
-    rcases hmod with hm | hm | hm | hm
-    · rw [Finset.sum_eq_single (n - 3)]
-      · have hs : specY0 n (n - 3) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have he : n - (n - 3) = 3 := by omega
-        rw [hs, he]; unfold C; rw [hm]; norm_num
-      · intro k hk hne
-        rw [Finset.mem_range] at hk
-        have hs : specY0 n k = true := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        rw [hs]; rfl
-      · intro hnot
-        exfalso; apply hnot; rw [Finset.mem_range]; omega
-    · have hsub : ({n - 4, n - 2} : Finset ℕ) ⊆ Finset.range (n + 1) := by
-        intro k hk
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-        rw [Finset.mem_range]; omega
-      rw [← Finset.sum_subset hsub]
-      · rw [Finset.sum_pair (by omega)]
-        have hs1 : specY0 n (n - 4) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have hs2 : specY0 n (n - 2) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have he1 : n - (n - 4) = 4 := by omega
-        have he2 : n - (n - 2) = 2 := by omega
-        rw [hs1, hs2, he1, he2]; unfold C; rw [hm]; norm_num
-      · intro k hk hnot
-        rw [Finset.mem_range] at hk
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-        have hs : specY0 n k = true := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        rw [hs]; rfl
-    · have hsub : ({n - 5, n - 4, n - 3} : Finset ℕ) ⊆ Finset.range (n + 1) := by
-        intro k hk
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-        rw [Finset.mem_range]; omega
-      rw [← Finset.sum_subset hsub]
-      · rw [Finset.sum_insert (by simp; omega), Finset.sum_pair (by omega)]
-        have hs1 : specY0 n (n - 5) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have hs2 : specY0 n (n - 4) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have hs3 : specY0 n (n - 3) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have he1 : n - (n - 5) = 5 := by omega
-        have he2 : n - (n - 4) = 4 := by omega
-        have he3 : n - (n - 3) = 3 := by omega
-        rw [hs1, hs2, hs3, he1, he2, he3]; unfold C; rw [hm]; norm_num
-      · intro k hk hnot
-        rw [Finset.mem_range] at hk
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-        have hs : specY0 n k = true := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        rw [hs]; rfl
-    · have hsub : ({n - 5, n - 2} : Finset ℕ) ⊆ Finset.range (n + 1) := by
-        intro k hk
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-        rw [Finset.mem_range]; omega
-      rw [← Finset.sum_subset hsub]
-      · rw [Finset.sum_pair (by omega)]
-        have hs1 : specY0 n (n - 5) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have hs2 : specY0 n (n - 2) = false := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        have he1 : n - (n - 5) = 5 := by omega
-        have he2 : n - (n - 2) = 2 := by omega
-        rw [hs1, hs2, he1, he2]; unfold C; rw [hm]; norm_num
-      · intro k hk hnot
-        rw [Finset.mem_range] at hk
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-        have hs : specY0 n k = true := by
-          unfold specY0 patY0; rw [hm]; simp; omega
-        rw [hs]; rfl
+    have hstep : ∀ j ∈ Finset.range (n + 1),
+        (if specY0 n (n - j) then 0 else (2 : ℤ) ^ (n - (n - j))) =
+        (if patY0 (n % 4) (7 - j) then 0 else (2 : ℤ) ^ j) := by
+      intro j hj
+      rw [Finset.mem_range] at hj
+      have h1 : specY0 n (n - j) = patY0 (n % 4) (7 - j) := by
+        unfold specY0
+        rw [show n - j - (n - 7) = 7 - j by omega]
+      rw [h1, show n - (n - j) = j by omega]
+    rw [← Finset.sum_range_reflect
+      (f := fun k => if specY0 n k then 0 else (2 : ℤ) ^ (n - k)) (n := n + 1)]
+    simp only [Nat.add_sub_cancel]
+    rw [Finset.sum_congr rfl hstep]
+    have hsub : Finset.range 8 ⊆ Finset.range (n + 1) := by
+      intro x hx
+      simp only [Finset.mem_range] at hx ⊢
+      omega
+    have hzero : ∀ x ∈ Finset.range (n + 1), x ∉ Finset.range 8 →
+        (if patY0 (n % 4) (7 - x) then 0 else (2 : ℤ) ^ x) = 0 := by
+      intro x _ hx8
+      have h8 : 8 ≤ x := by simpa using hx8
+      have h7 : 7 - x = 0 := by omega
+      rw [h7, patY0_le1 (n % 4) 0 (by omega)]
+      rfl
+    rw [(Finset.sum_subset hsub hzero).symm]
+    have h4 : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+    rcases h4 with h | h | h | h
+    · unfold C
+      rw [h]
+      decide +kernel
+    · unfold C
+      rw [h]
+      decide +kernel
+    · unfold C
+      rw [h]
+      decide +kernel
+    · unfold C
+      rw [h]
+      decide +kernel
   linarith
 
 -- Concrete values a(0)..a(8) via tblN
