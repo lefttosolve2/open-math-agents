@@ -33,12 +33,7 @@ private theorem smallConst983 (A k : ℝ) :
   · filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
     exact fun hz => False.elim ((div_ne_zero (by linarith) (Real.rpow_pos_of_pos (log_pos hx) A).ne') hz)
 
-private theorem abel983 (f : ℝ → ℝ)
-    (hint : ∀ x ≥ (3:ℝ), IntervalIntegrable (fun t => f t / (t*(log t)^2)) volume 3 x)
-    (hdec : ∀ B : ℝ, 0<B → f =o[atTop] fun x : ℝ => x/(log x)^B)
-    (C A : ℝ) (hA : 0<A) :
-    (fun x : ℝ => C + ∫ t in (3:ℝ)..x, f t/(t*(log t)^2))
-      =o[atTop] fun x : ℝ => x/(log x)^A := by
+theorem OMA.solution : OMA.R_Erdos983_erdos_983_variants_erdos_straus_R1_H2_R1_H1_R1.H2 := fun f hint hdec C A hA => by
   apply IsLittleO.of_bound
   intro c hc
   have hb := (hdec A hA).bound (show 0 < c/4 by positivity)
@@ -109,6 +104,3 @@ private theorem abel983 (f : ℝ → ℝ)
     _ ≤ _ := by
       rw [hprim] at tail
       nlinarith [mul_nonneg hc.le hp]
-
-
-theorem OMA.solution : OMA.R_Erdos983_erdos_983_variants_erdos_straus_R1_H2_R1_H1_R1.H2 := abel983
