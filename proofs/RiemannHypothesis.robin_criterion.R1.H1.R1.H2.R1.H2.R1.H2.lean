@@ -19,29 +19,21 @@ theorem robin_log_four_pi_lower : (253 / 100 : Real) <= Real.log (4 * Real.pi) :
   have hLog := Real.log_le_log (by norm_num : (0 : Real) < 8 * (157 / 100)) hArg
   rw [Real.log_mul (by norm_num : Not ((8 : Real) = 0))
     (by norm_num : Not ((157 / 100 : Real) = 0))] at hLog
-  have hEight : Real.log (8 : Real) = 3 * Real.log 2 := by
-    rw [show (8 : Real) = 2^3 by norm_num, Real.log_pow]
-    norm_num
-  rw [hEight] at hLog
+  rw [show (8 : Real) = 2^3 by norm_num, Real.log_pow] at hLog
+  push_cast at hLog
   linarith [robin_log_two_lower]
 
 set_option maxRecDepth 2048 in
 theorem robin_harmonic_256_upper : (harmonic 256 : Real) <= (15311 / 2500 : Real) := by
-  have hRat : harmonic 256 <= (15311 / 2500 : Rat) := by
-    norm_num [harmonic, Finset.sum_range_succ]
-  have hCast : (harmonic 256 : Real) <= ((15311 / 2500 : Rat) : Real) :=
-    Rat.cast_mono hRat
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hCast
-  exact hCast
+  have : harmonic 256 <= (15311 / 2500 : Rat) := by norm_num [harmonic, Finset.sum_range_succ]
+  simpa using (Rat.cast_le (K := ℝ)).2 this
 
 theorem robin_zero_constant_le_one_twentieth :
     Real.eulerMascheroniConstant + 2 - Real.log (4 * Real.pi) <= (1 / 20 : Real) := by
   have hGamma := Real.eulerMascheroniConstant_lt_eulerMascheroniSeq' 256
   change Real.eulerMascheroniConstant < (harmonic 256 : Real) - Real.log (256 : Real) at hGamma
-  have hLog256 : Real.log (256 : Real) = 8 * Real.log 2 := by
-    rw [show (256 : Real) = 2^8 by norm_num, Real.log_pow]
-    norm_num
-  rw [hLog256] at hGamma
+  rw [show (256 : Real) = 2^8 by norm_num, Real.log_pow] at hGamma
+  push_cast at hGamma
   linarith [robin_harmonic_256_upper, robin_log_two_lower, robin_log_four_pi_lower]
 
 theorem robin_log_two_upper : Real.log 2 <= (69315 / 100000 : Real) := by
@@ -135,10 +127,8 @@ theorem robin_log_mul_rpow_neg_le
 
 theorem robin_74500_power_sixth :
     (74500 : Real)^(-(1 / 6 : Real)) <= (1549 / 10000 : Real) := by
-  have h := robin_rpow_neg_div_le_of_pow (x := (74500 : Real)) (a := 1) (d := 6)
+  simpa using robin_rpow_neg_div_le_of_pow (x := (74500 : Real)) (a := 1) (d := 6)
     (b := (1549 / 10000 : Real)) (by norm_num) (by norm_num) (by omega) (by norm_num)
-  norm_num at h
-  exact h
 
 theorem robin_log_times_sixth_power_bound {H : Real} (hH : 74500 <= H) :
     Real.log H * H^(-(1 / 6 : Real)) <= (87 / 50 : Real) := by
@@ -165,10 +155,8 @@ theorem robin_large_height_log_and_powers {H : Real} (hH : 74500 <= H) :
   norm_num at hQuarter hHalf
   exact And.intro (robin_log_74500_bounds.1.trans hLog) (And.intro hQuarter hHalf)
 
-theorem robin_sqrt_two_lower : (7071 / 5000 : Real) <= Real.sqrt 2 := by
-  have hSquare := Real.sq_sqrt (by norm_num : (0 : Real) <= 2)
-  have hNonneg := Real.sqrt_nonneg (2 : Real)
-  nlinarith
+theorem robin_sqrt_two_lower : (7071 / 5000 : Real) <= Real.sqrt 2 :=
+  Real.le_sqrt_of_sq_le (by norm_num)
 
 theorem robin_fourth_root_two_upper : (2 : Real)^(1 / 4 : Real) <= (119 / 100 : Real) := by
   apply (Real.rpow_le_rpow_iff (by positivity) (by norm_num) (by norm_num : (0 : Real) < 4)).mp
@@ -216,78 +204,27 @@ theorem robin_prime_cost_products {H : Real} (hH : 74500 <= H) :
           (7 / 2000 : Real))
         (H^(-(1 / 2 : Real)) * (Real.log H / (Real.log H - Real.log 2)) <=
           (197 / 50000 : Real))) := by
-  have hHPos : 0 < H := by linarith
   have hRatios := robin_large_log_ratios hH
-  have hQuarterAtCutoff :
-      (74500 : Real)^(-(1 / 4 : Real)) <= (303 / 5000 : Real) := by
-    have h := robin_rpow_neg_div_le_of_pow
+  have hQuarterAtCutoff : (74500 : Real)^(-(1 / 4 : Real)) <= (303 / 5000 : Real) := by
+    simpa using robin_rpow_neg_div_le_of_pow
       (x := (74500 : Real)) (a := 1) (d := 4) (b := (303 / 5000 : Real))
       (by norm_num) (by norm_num) (by omega) (by norm_num)
-    norm_num at h
-    exact h
-  have hQuarterMono := robin_log_mul_rpow_neg_le
-    (b := (74500 : Real)) (by norm_num) hH
-    (r := (1 / 4 : Real)) (by norm_num)
-    (by nlinarith [robin_log_74500_bounds.1])
-  have hQuarterNumerator : Real.log H * H^(-(1 / 4 : Real)) <=
-      (1123 / 100 : Real) * (303 / 5000 : Real) := by
-    have hAtCutoff : Real.log (74500 : Real) * (74500 : Real)^(-(1 / 4 : Real)) <=
-        (1123 / 100 : Real) * (303 / 5000 : Real) := by
-      exact mul_le_mul robin_log_74500_bounds.2 hQuarterAtCutoff
-        (Real.rpow_nonneg (by norm_num : (0 : Real) <= 74500) _)
-        (by norm_num : (0 : Real) <= 1123 / 100)
-    exact hQuarterMono.trans hAtCutoff
-  have hHalfMono := robin_log_mul_rpow_neg_le
-    (b := (74500 : Real)) (by norm_num) hH
-    (r := (1 / 2 : Real)) (by norm_num)
-    (by nlinarith [robin_log_74500_bounds.1])
-  have hHalfNumerator : Real.log H * H^(-(1 / 2 : Real)) <=
-      (1123 / 100 : Real) * (1 / 272 : Real) := by
-    have hAtCutoff : Real.log (74500 : Real) * (74500 : Real)^(-(1 / 2 : Real)) <=
-        (1123 / 100 : Real) * (1 / 272 : Real) := by
-      exact mul_le_mul robin_log_74500_bounds.2
-        ((robin_large_height_log_and_powers (show (74500 : Real) <= 74500 by norm_num)).2.2)
-        (Real.rpow_nonneg (by norm_num : (0 : Real) <= 74500) _)
-        (by norm_num : (0 : Real) <= 1123 / 100)
-    exact hHalfMono.trans hAtCutoff
-  have hPlus : 0 < Real.log H + Real.log 2 := by
-    nlinarith [(robin_large_height_log_and_powers hH).1, robin_log_two_lower]
-  have hMinus : 0 < Real.log H - Real.log 2 := by
-    nlinarith [(robin_large_height_log_and_powers hH).1, robin_log_two_upper]
-  have hW : 0 <= Real.log H / (Real.log H - Real.log 2) := by
-    exact div_nonneg (Real.log_nonneg (by linarith)) hMinus.le
-  have hQuarterEq : H^(-(1 / 4 : Real)) *
-      (Real.log H / (Real.log H + Real.log 2)) =
-      (Real.log H * H^(-(1 / 4 : Real))) * Inv.inv (Real.log H + Real.log 2) := by
-    field_simp
-  have hHalfEq : H^(-(1 / 2 : Real)) *
-      (Real.log H / (Real.log H + Real.log 2)) =
-      (Real.log H * H^(-(1 / 2 : Real))) * Inv.inv (Real.log H + Real.log 2) := by
-    field_simp
-  have hQuarter : H^(-(1 / 4 : Real)) *
-      (Real.log H / (Real.log H + Real.log 2)) <= (573 / 10000 : Real) := by
-    rw [hQuarterEq]
-    calc
-      _ <= ((1123 / 100 : Real) * (303 / 5000 : Real)) * (17 / 202 : Real) := by
-        exact mul_le_mul hQuarterNumerator hRatios.2.2.1 (inv_nonneg.mpr hPlus.le)
-          (by positivity)
-      _ <= _ := by norm_num
-  have hHalf : H^(-(1 / 2 : Real)) *
-      (Real.log H / (Real.log H + Real.log 2)) <= (7 / 2000 : Real) := by
-    rw [hHalfEq]
-    calc
-      _ <= ((1123 / 100 : Real) * (1 / 272 : Real)) * (17 / 202 : Real) := by
-        exact mul_le_mul hHalfNumerator hRatios.2.2.1 (inv_nonneg.mpr hPlus.le)
-          (by positivity)
-      _ <= _ := by norm_num
-  have hFar : H^(-(1 / 2 : Real)) *
-      (Real.log H / (Real.log H - Real.log 2)) <= (197 / 50000 : Real) := by
-    calc
-      _ <= (1 / 272 : Real) * (107 / 100 : Real) := by
-        exact mul_le_mul (robin_large_height_log_and_powers hH).2.2 hRatios.2.2.2
-          hW (by norm_num)
-      _ <= _ := by norm_num
-  exact And.intro hQuarter (And.intro hHalf hFar)
+  have hQ := (robin_log_mul_rpow_neg_le (b := (74500 : Real)) (by norm_num) hH
+    (r := (1 / 4 : Real)) (by norm_num) (by nlinarith [robin_log_74500_bounds.1])).trans
+    (mul_le_mul robin_log_74500_bounds.2 hQuarterAtCutoff (by positivity) (by norm_num))
+  have hH2 := (robin_log_mul_rpow_neg_le (b := (74500 : Real)) (by norm_num) hH
+    (r := (1 / 2 : Real)) (by norm_num) (by nlinarith [robin_log_74500_bounds.1])).trans
+    (mul_le_mul robin_log_74500_bounds.2 (robin_large_height_log_and_powers le_rfl).2.2
+      (by positivity) (by norm_num))
+  have hPlus : 0 <= Inv.inv (Real.log H + Real.log 2) :=
+    inv_nonneg.mpr (by linarith [(robin_large_height_log_and_powers hH).1, robin_log_two_lower])
+  have hW : 0 <= Real.log H / (Real.log H - Real.log 2) := div_nonneg (Real.log_nonneg (by linarith))
+    (by linarith [(robin_large_height_log_and_powers hH).1, robin_log_two_upper])
+  have h1 := mul_le_mul hQ hRatios.2.2.1 hPlus (by positivity)
+  have h2 := mul_le_mul hH2 hRatios.2.2.1 hPlus (by positivity)
+  have h3 := mul_le_mul (robin_large_height_log_and_powers hH).2.2 hRatios.2.2.2 hW (by norm_num)
+  simp only [div_eq_mul_inv] at *
+  refine ⟨?_, ?_, ?_⟩ <;> nlinarith
 
 def robinPrimeCostNormalized (H : Real) : Real :=
   2 * Real.sqrt 2 * (Real.log H / (Real.log H + Real.log 2)) *
@@ -353,10 +290,7 @@ theorem robinPrimeCostNormalized_ge
   have hFar : 4 * H^(-(1 / 2 : Real)) *
       (Real.log H / (Real.log H - Real.log 2)) <=
         4 * (197 / 50000 : Real) := by nlinarith [hProducts.2.2]
-  have hSqrtUpper : Real.sqrt 2 <= (3 / 2 : Real) := by
-    have hSquare := Real.sq_sqrt (by norm_num : (0 : Real) <= 2)
-    have hNonneg := Real.sqrt_nonneg (2 : Real)
-    nlinarith
+  have hSqrtUpper : Real.sqrt 2 <= (3 / 2 : Real) := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   have hInvH : H^(-(1 : Real)) <= (1 / 74500 : Real) := by
     rw [Real.rpow_neg_one]
     simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : Real) < 74500) hH
