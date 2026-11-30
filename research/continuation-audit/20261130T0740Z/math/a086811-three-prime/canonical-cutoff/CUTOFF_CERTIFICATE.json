@@ -1,0 +1,457 @@
+{
+  "definition": "C1=1-x; Cd=Phi_d for d>1; s_M(n)=[x^n]sum_{d|M}(Cd+1/Cd)/(2d)",
+  "factorial_corollary": "For every n>=2, s_{n!}(n)=s_{n*primorial(n)}(n). This is an exact reformulation, not a positivity proof.",
+  "input_sha256": {
+    "inputs/FINITE_MODULUS_OBSTRUCTION.md": "823dab4f2e44722781ef8f848c9752dd032f226dac8da67149548214edb30521",
+    "inputs/PRIME_POWER_REDUCTION.md": "5b6a775bf6066e4ea630b6dcd37e090e8aaca1b8346f61fd6b69158b0f701c50"
+  },
+  "lifted_counterexample": {
+    "M_star": 100280245065,
+    "arbitrary_growth_family": "For every a>=1, s_{q^a*M_star}(n)=(1+1/q)*s_{M_star}(n)<-29/4; similarly2*q^a*M_star has coefficient<-29/8.",
+    "canonical_exclusion": "Prime37<=n divides neither lifted modulus, so neither is divisible by M_n=n*primorial(n).",
+    "even_lifted_modulus": 40224510201386387907030,
+    "even_lifted_strict_upper_bound_valid_for_either_parity": "-1454063553457/401120980262",
+    "explicit_witness_degree": null,
+    "inherited_input": {
+      "commit": "96c1569854090874e2fe296785bb217dbc508f45",
+      "degree_witness_status": "Existential; no particular n is provided by this packet or its input.",
+      "git_blob_sha": "c122a7dc9869613d92bfe1e3cecd7e3921570271",
+      "ordinary_proof_sha256": "823dab4f2e44722781ef8f848c9752dd032f226dac8da67149548214edb30521",
+      "path": "research/math-fleet/workers/w10/runs/20261130T040152Z/finite-modulus-obstruction/FINITE_MODULUS_OBSTRUCTION.md",
+      "premise": "There exists n with M_star+2<=n<=2*M_star-1 and s_{M_star}(n)<-29/4.",
+      "repository": "tharunekam/open-math-agents"
+    },
+    "maximum_trial_divisor": 447839,
+    "odd_lifted_modulus": 20112255100693193953515,
+    "odd_lifted_strict_upper_bound": "-1454063553457/200560490131",
+    "odd_trial_divisors_checked": 223919,
+    "prefix_relation": "The same inherited degree n satisfies2<=n<q<q*M_star<2*q*M_star.",
+    "primality_method": "Every odd trial divisor3..floor(sqrt(q)), with2 checked separately",
+    "prime_factors_M_star": [
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31
+    ],
+    "prime_lift_q": 200560490131,
+    "q_is_prime": true,
+    "unknown_witness_degree_range": [
+      100280245067,
+      200560490129
+    ]
+  },
+  "reduction_identity": "For n>=2, R_n(M)=prod_{p<=n}p^min(v_p(M),v_p(n)+1), and s_M(n)=prod_{p|M,p>n}(1+1/p)*s_{R_n(M)}(n).",
+  "saturation_corollary": "If M_n divides M, then R_n(M)=M_n, so s_M(n) and s_{M_n}(n) have the same sign.",
+  "schema": "a086811-canonical-cutoff-and-prefix-obstruction-v1",
+  "scope": "The general identities are proved in CUTOFF_AND_PREFIX_OBSTRUCTION.md. Finite checks corroborate them. The prefix counterexample is a deduction from the separately reviewed existing existential Fourier obstruction, not a new evaluated negative catalogue coefficient.",
+  "status": "EXACT_IDENTITY_AND_PRIME_CHECKS_PASS_INHERITS_EXISTENTIAL_COUNTEREXAMPLE",
+  "structural_checks": {
+    "arbitrary_small_modulus_cases": 1408,
+    "canonical_degrees_checked": 11,
+    "factorial_identity_cases": [
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 4,
+        "common_coefficient": "3/4",
+        "degree": 2,
+        "factorial_modulus": 2
+      },
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 18,
+        "common_coefficient": "1/3",
+        "degree": 3,
+        "factorial_modulus": 6
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 24,
+        "common_coefficient": "2/3",
+        "degree": 4,
+        "factorial_modulus": 24
+      },
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 150,
+        "common_coefficient": "3/10",
+        "degree": 5,
+        "factorial_modulus": 120
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 180,
+        "common_coefficient": "7/10",
+        "degree": 6,
+        "factorial_modulus": 720
+      },
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 1470,
+        "common_coefficient": "16/105",
+        "degree": 7,
+        "factorial_modulus": 5040
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 1680,
+        "common_coefficient": "4/5",
+        "degree": 8,
+        "factorial_modulus": 40320
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 1890,
+        "common_coefficient": "38/105",
+        "degree": 9,
+        "factorial_modulus": 362880
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 2100,
+        "common_coefficient": "93/175",
+        "degree": 10,
+        "factorial_modulus": 3628800
+      },
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 25410,
+        "common_coefficient": "72/385",
+        "degree": 11,
+        "factorial_modulus": 39916800
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 27720,
+        "common_coefficient": "6/7",
+        "degree": 12,
+        "factorial_modulus": 479001600
+      },
+      {
+        "argument": "prime-degree missing p-square only contributes paired degree1 coefficients, which vanish",
+        "canonical_modulus": 390390,
+        "common_coefficient": "8/55",
+        "degree": 13,
+        "factorial_modulus": 6227020800
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 420420,
+        "common_coefficient": "488/715",
+        "degree": 14,
+        "factorial_modulus": 87178291200
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 450450,
+        "common_coefficient": "9148/25025",
+        "degree": 15,
+        "factorial_modulus": 1307674368000
+      },
+      {
+        "argument": "composite degree: canonical modulus divides factorial",
+        "canonical_modulus": 480480,
+        "common_coefficient": "2932/5005",
+        "degree": 16,
+        "factorial_modulus": 20922789888000
+      }
+    ],
+    "nonmonotonicity_and_high_prime_examples": [
+      {
+        "coefficients": [
+          "1/2",
+          "1/3"
+        ],
+        "degree": 4,
+        "moduli": [
+          1,
+          3
+        ],
+        "name": "adding a relevant prime decreases the coefficient"
+      },
+      {
+        "coefficients": [
+          "3/4",
+          "5/8",
+          "5/8"
+        ],
+        "degree": 6,
+        "moduli": [
+          2,
+          4,
+          8
+        ],
+        "name": "raising an exponent to the effective threshold decreases the coefficient"
+      },
+      {
+        "coefficients": [
+          "1/3",
+          "2/5",
+          "2/5"
+        ],
+        "degree": 4,
+        "moduli": [
+          3,
+          15,
+          75
+        ],
+        "name": "a prime above the degree contributes only one factor regardless of its exponent",
+        "normalized_coefficients": [
+          "1/4",
+          "1/4",
+          "1/4"
+        ]
+      }
+    ],
+    "saturated_cases": [
+      {
+        "canonical_coefficient": "3/4",
+        "canonical_modulus": 4,
+        "degree": 2,
+        "extensions": [
+          {
+            "coefficient": "3/4",
+            "modulus": 32,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "1",
+            "modulus": 12,
+            "positive_multiplier": "4/3"
+          },
+          {
+            "coefficient": "6/5",
+            "modulus": 180,
+            "positive_multiplier": "8/5"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "1/3",
+        "canonical_modulus": 18,
+        "degree": 3,
+        "extensions": [
+          {
+            "coefficient": "1/3",
+            "modulus": 144,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "2/5",
+            "modulus": 90,
+            "positive_multiplier": "6/5"
+          },
+          {
+            "coefficient": "16/35",
+            "modulus": 3150,
+            "positive_multiplier": "48/35"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "2/3",
+        "canonical_modulus": 24,
+        "degree": 4,
+        "extensions": [
+          {
+            "coefficient": "2/3",
+            "modulus": 192,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "4/5",
+            "modulus": 120,
+            "positive_multiplier": "6/5"
+          },
+          {
+            "coefficient": "32/35",
+            "modulus": 4200,
+            "positive_multiplier": "48/35"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "3/10",
+        "canonical_modulus": 150,
+        "degree": 5,
+        "extensions": [
+          {
+            "coefficient": "3/10",
+            "modulus": 1200,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "12/35",
+            "modulus": 1050,
+            "positive_multiplier": "8/7"
+          },
+          {
+            "coefficient": "144/385",
+            "modulus": 80850,
+            "positive_multiplier": "96/77"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "7/10",
+        "canonical_modulus": 180,
+        "degree": 6,
+        "extensions": [
+          {
+            "coefficient": "7/10",
+            "modulus": 1440,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "4/5",
+            "modulus": 1260,
+            "positive_multiplier": "8/7"
+          },
+          {
+            "coefficient": "48/55",
+            "modulus": 97020,
+            "positive_multiplier": "96/77"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "16/105",
+        "canonical_modulus": 1470,
+        "degree": 7,
+        "extensions": [
+          {
+            "coefficient": "16/105",
+            "modulus": 11760,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "64/385",
+            "modulus": 16170,
+            "positive_multiplier": "12/11"
+          },
+          {
+            "coefficient": "128/715",
+            "modulus": 2312310,
+            "positive_multiplier": "168/143"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "4/5",
+        "canonical_modulus": 1680,
+        "degree": 8,
+        "extensions": [
+          {
+            "coefficient": "4/5",
+            "modulus": 13440,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "48/55",
+            "modulus": 18480,
+            "positive_multiplier": "12/11"
+          },
+          {
+            "coefficient": "672/715",
+            "modulus": 2642640,
+            "positive_multiplier": "168/143"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "38/105",
+        "canonical_modulus": 1890,
+        "degree": 9,
+        "extensions": [
+          {
+            "coefficient": "38/105",
+            "modulus": 15120,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "152/385",
+            "modulus": 20790,
+            "positive_multiplier": "12/11"
+          },
+          {
+            "coefficient": "304/715",
+            "modulus": 2972970,
+            "positive_multiplier": "168/143"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "93/175",
+        "canonical_modulus": 2100,
+        "degree": 10,
+        "extensions": [
+          {
+            "coefficient": "93/175",
+            "modulus": 16800,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "1116/1925",
+            "modulus": 23100,
+            "positive_multiplier": "12/11"
+          },
+          {
+            "coefficient": "2232/3575",
+            "modulus": 3303300,
+            "positive_multiplier": "168/143"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "72/385",
+        "canonical_modulus": 25410,
+        "degree": 11,
+        "extensions": [
+          {
+            "coefficient": "72/385",
+            "modulus": 203280,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "144/715",
+            "modulus": 330330,
+            "positive_multiplier": "14/13"
+          },
+          {
+            "coefficient": "2592/12155",
+            "modulus": 73002930,
+            "positive_multiplier": "252/221"
+          }
+        ]
+      },
+      {
+        "canonical_coefficient": "6/7",
+        "canonical_modulus": 27720,
+        "degree": 12,
+        "extensions": [
+          {
+            "coefficient": "6/7",
+            "modulus": 221760,
+            "positive_multiplier": "1"
+          },
+          {
+            "coefficient": "12/13",
+            "modulus": 360360,
+            "positive_multiplier": "14/13"
+          },
+          {
+            "coefficient": "216/221",
+            "modulus": 79639560,
+            "positive_multiplier": "252/221"
+          }
+        ]
+      }
+    ],
+    "saturated_extensions_checked": 33
+  }
+}

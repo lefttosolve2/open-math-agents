@@ -1,0 +1,227 @@
+{
+  "result": "PASS: analytic geometry and independent exact finite review of the two-radius six-cycle exclusion and marked energy bound",
+  "inputs": [
+    {
+      "path": "TWO_RADIUS_SIX_CYCLE_EXCLUSION.md",
+      "bytes": 11729,
+      "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b"
+    },
+    {
+      "path": "verify_two_fan_counts.py",
+      "bytes": 3140,
+      "sha256": "79288116e63dadc31a66b8ce452b9c25c24934b971f4b00542ff1658316c780d"
+    },
+    {
+      "path": "TWO_FAN_COUNT_CERTIFICATE.json",
+      "bytes": 8739,
+      "sha256": "2e3547d86013a722ab77b9f1db529fb0ce1d9f5cff2619d03ab51884dc2ebee9"
+    },
+    {
+      "path": "independent-sources/SOURCE_BINDINGS.json",
+      "bytes": 4547,
+      "sha256": "1a3f756f7321372ebca800421abf37b47bfc344386d2ed617cac6dad84320305"
+    }
+  ],
+  "independent_reviewer_sha256": "fc638b6557a1edb7b7deef41d57f3bb067b2ce89641f87970b669f9aee196413",
+  "retained_source_snapshot": {
+    "repository": "tharunekam/open-math-agents",
+    "observed_main_ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+    "sources": [
+      {
+        "local_name": "retained_h3.lean",
+        "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean",
+        "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean",
+        "bytes": 6518,
+        "sha256": "3fd44838529ff0480dd6988bec94d8f551c77bb475546fd1dbe0c7b92b93cc0f",
+        "git_blob_sha1": "1248d1e17e49d400e3e317b370a8e9fcf9a16a66"
+      },
+      {
+        "local_name": "weighted_link.lean",
+        "repository_path": "proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.H1.lean",
+        "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.H1.lean",
+        "bytes": 10940,
+        "sha256": "262dfc6d02ede2419c826dd95d665708a1aae8b15d63d443fc26e138ddf1d1d7",
+        "git_blob_sha1": "41b6aa1f743ae8c4347603ae90b63b2b194f8d1a"
+      },
+      {
+        "local_name": "retained_hull.lean",
+        "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean",
+        "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean",
+        "bytes": 19717,
+        "sha256": "f2489bb6b55046d4047dab0194130da99521e386b027c1bd7f10a2f1fea7ee14",
+        "git_blob_sha1": "ccfab8569880d497a483e176301c83a3c7fc11a9"
+      },
+      {
+        "local_name": "refined_count.lean",
+        "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.lean",
+        "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.lean",
+        "bytes": 81913,
+        "sha256": "8949cbfe39a5024684e94372c01e7dcb1163e517374076bad957d0f2e7be9719",
+        "git_blob_sha1": "c4bc6066d8748f3c38ba0e280c4bd90fac92d7f3"
+      },
+      {
+        "local_name": "GP_SHADOW_K58.md",
+        "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md",
+        "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md",
+        "bytes": 8017,
+        "sha256": "6a156cf6a2b8a089f3b1e8a1808368ac761312d95c066c3ed70d031c212cce67",
+        "git_blob_sha1": "3f63748a71c07065b1a6f0e73883651d226dd7f6"
+      },
+      {
+        "local_name": "GP_SHADOW_K57.md",
+        "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md",
+        "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md",
+        "bytes": 10289,
+        "sha256": "c4a07b0fd472ac2d4804f9a6d7d0d7feff82096384c25bdbb7f8fb49fa20ae45",
+        "git_blob_sha1": "9b3f3dbafdbd003703f63f28b33b0cf8fc2f1d00"
+      },
+      {
+        "local_name": "K58_ENDPOINT.md",
+        "repository_path": "research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+        "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+        "bytes": 1705,
+        "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+        "git_blob_sha1": "d101daa35a079415a16189ddb685aacb44bb13c3"
+      },
+      {
+        "local_name": "PACKING_RESIDUAL.md",
+        "repository_path": "research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+        "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+        "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+        "bytes": 15087,
+        "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e",
+        "git_blob_sha1": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77"
+      }
+    ]
+  },
+  "linear_geometry_checks": {
+    "C6_alternating_identity": "v0+v2+v4=v1+v3+v5",
+    "fan_triangle_circumcenter": "(u+v+w-a)/2",
+    "radius_transport_identities": 3,
+    "equal_parity_circumcenters": true,
+    "interpretation": "Formal linear identities only; GP, distinct centers, and equal positive radii are checked in the analytic review."
+  },
+  "bipartite_graph_enumeration": {
+    "all_labeled_graphs": 512,
+    "degree_at_most_two_graphs": 265,
+    "edge_count_histogram": {
+      "0": 1,
+      "1": 9,
+      "2": 36,
+      "3": 78,
+      "4": 90,
+      "5": 45,
+      "6": 6
+    },
+    "six_edge_graphs": 6,
+    "all_six_edge_graphs_are_C6": true,
+    "six_edge_masks": [
+      238,
+      245,
+      350,
+      371,
+      413,
+      427
+    ],
+    "cap_after_geometric_C6_exclusion": 5
+  },
+  "partition_energy_checks": {
+    "5": {
+      "partitions": 23,
+      "maximum": 32,
+      "maximizers": [
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    "6": {
+      "partitions": 26,
+      "maximum": 36,
+      "maximizers": [
+        [
+          6,
+          3
+        ]
+      ]
+    }
+  },
+  "packing_charge_check": {
+    "fiber_sizes": [
+      1,
+      36
+    ],
+    "total_triangles_per_apex": 630,
+    "minimum_of_sum_gap_minus_53_partial_count": 36,
+    "normalizing_subtraction_per_apex": 36,
+    "result": "F_a>=53p, hence F>=53q",
+    "sharp_numerical_witness": {
+      "size35_fibers": 6,
+      "size12_fibers": 35,
+      "F_a": 318
+    },
+    "provenance": "Existing PACKING_RESIDUAL.md section 7; independently rechecked, not a new lemma."
+  },
+  "retained_arithmetic": {
+    "coefficient_identity": {
+      "F": "-22/3",
+      "x": "-3",
+      "delta": "-400/3",
+      "y": "-4792/3"
+    },
+    "constant": 57942,
+    "boundary": {
+      "budget_rhs": 18882,
+      "F_at_most": 858,
+      "even_delta_at_most": 46,
+      "y_at_most": 3,
+      "partial_dense_fans_at_most": 16,
+      "saturated_dense_fans_at_least": 42,
+      "W_at_most": 3,
+      "P_at_most": 96,
+      "unrefined_P_cap": 108
+    },
+    "conditional_on": "The source-bound retained K>=58 argument and budgets; no reclassification of its geometric hypotheses."
+  },
+  "analytic_geometry_review": {
+    "inversion": "PASS: each fan edge becomes a determined tangent line to the circle of radius 1/(2r); original GP excludes all line degeneracies used in this argument.",
+    "degree_bound": "PASS: at most two tangent lines through an inverted point and no three inverted completion points on a line give maximum fan degree two.",
+    "adjacent_center_distinctness": "PASS: coincident adjacent circumcenters would place the apex and three distinct completion vertices on one circle, contradicting GP.",
+    "center_sum": "PASS: the two distinct radius-R centers through the fixed chord are reflected in its midpoint, so their sum is a+v; the diameter case cannot support two adjacent edges.",
+    "fan_triangle_center": "PASS: the three center-sum equations give center (u+v+w-a)/2 for the completion triangle, with the same positive radius.",
+    "C6_exclusion": "PASS: alternating the six center-sum equations makes the parity-triangle centers equal; their common radius then puts six distinct points on one circle.",
+    "cross_edge_equivalence": "PASS: a six-edge simple bipartite graph on 3+3 vertices with degree at most two is a single C6; any such crossing C6 has the two triangle components as its parity classes.",
+    "marked_count": "PASS: all nine cross edges have unique radii, none is the component radius, each color class has size at most five, and the ordered energy is at most 32.",
+    "four_set_injection": "PASS: a fan triangle corresponds to a monochromatic four-set, giving sum t=4y; a mark gives an unordered pair of such four-sets intersecting exactly at its apex, which uniquely recovers the mark. Hence W<=choose(y,2)."
+  },
+  "source_and_novelty_audit": {
+    "observed_main_ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+    "retained_h3_hull_weighted_and_refined_sources": "Read directly at the observed immutable main commit; no explicit two-radius C6 exclusion or marked cross-block cap occurs in these inspected files.",
+    "existing_geometry": "The older locally reviewed H2 assembly already contains chord_sum, third_face_forces_fourth, and complete_block; the note credits these existing single-radius ingredients.",
+    "existing_endpoint": "The exact retained-F inequality and bounds F<=858, even delta<=46, y<=3, partial fans<=16, and saturated fans>=42 already occur in K58_ENDPOINT.md at the preserved continuation commit.",
+    "existing_packing_charge": "F>=53q is already proved in PACKING_RESIDUAL.md section 7; the independent dynamic program is verification, not a new theorem claim.",
+    "definition_amendment": "The reviewed final note correctly defines x=d22 as the two-pair four-set count, matching the retained source.",
+    "additional_result_in_this_packet": "The two-radius C6 exclusion, cross-edge cap 5, and P<=32W<=32*choose(y,2), yielding P<=96 on the existing K=58 boundary.",
+    "global_novelty_claim": false
+  },
+  "scope": {
+    "geometry_requires": "Seven distinct planar points in general position, positive finite circumradii, a common apex, a fan C6, and parity triples that are triangles of the other fan.",
+    "no_rainbow_hypothesis_for_local_lemma": false,
+    "K58_consequences": "Conditional necessary bounds for the hypothetical no-rainbow GP37 configuration in the retained ordinary argument.",
+    "no_subtraction_from_unmarked_energy": true,
+    "remaining_issue": "No proved multiplicity bridge converts the marked energy improvement into an improvement of the retained global budgets.",
+    "two_saturated_fans_proved_impossible": false,
+    "registered_H3_closed": false,
+    "parent_Erdos827_closed": false,
+    "lean_checked": false,
+    "exploratory_numerics_used": false
+  }
+}

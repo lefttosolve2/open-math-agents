@@ -1,0 +1,60 @@
+{
+  "author_code_imported": false,
+  "bound_inputs": {
+    "CUTOFF_AND_PREFIX_OBSTRUCTION.md": "01ccf8e96da7addbbfa764a905b1ab6d6ff05e283ff3c76b7736721c739cf4af",
+    "CUTOFF_CERTIFICATE.json": "ec29bc1c1b57e06661a10417f8bc4ed9cf786bb16986545e75d83cfa2c3c377a",
+    "canonical_cutoff.py": "74d0bc281773ec8ef2f3062f23a2c473e005e904b4e6cfc4f680f08b303e7c71",
+    "inputs/FINITE_MODULUS_OBSTRUCTION.md": "823dab4f2e44722781ef8f848c9752dd032f226dac8da67149548214edb30521",
+    "inputs/PRIME_POWER_REDUCTION.md": "5b6a775bf6066e4ea630b6dcd37e090e8aaca1b8346f61fd6b69158b0f701c50"
+  },
+  "coefficient_checks": {
+    "arbitrary_modulus_cases": 1408,
+    "coefficient_algorithm": "Ramanujan sums and signed integer Newton recurrences",
+    "factorial_cases": 15,
+    "saturated_extensions": 33
+  },
+  "inherited_fourier_premise_recomputed": {
+    "bounded_quantity": "M_star*abs(C_M_star'(exp(2*pi*i*K/M_star)))",
+    "factor_intervals_sha256": "52dbde4a9086d42485ab21ecbb7830fdf58a54d0334d47c333adc2f6860a37b9",
+    "factors_checked": 1023,
+    "method": "Independent 128-bit interval Horner evaluation; 64-term Machin arctangents; 24 sine terms",
+    "negative_coefficient_consequence": "Existential n in [M_star+2,2*M_star-1], with s_M_star(n)<-29/4; degree not identified",
+    "negative_factors": 512,
+    "positive_factors": 511,
+    "primitive_root_numerator": 37327641992,
+    "rational_enclosure": {
+      "denominator": 1000000000000,
+      "numerators": [
+        26672938146,
+        26672938147
+      ]
+    },
+    "strictly_between": [
+      "1/40",
+      "1/30"
+    ]
+  },
+  "limitations": [
+    "Ordinary proof and exact arithmetic review, not a Lean kernel check.",
+    "No specific negative witness degree is computed.",
+    "General canonical nonnegativity remains open."
+  ],
+  "ordinary_proof_review": {
+    "exponent_cutoff": "Substitution by p^(e-1) forces zero unless p^(e-1) divides n.",
+    "factorial_composite_case": "The elementary valuation estimates in the note prove M_n divides n! for composite n.",
+    "factorial_prime_case": "At n=p the only missing effective p-power contributes h_pd(1)=0, so equality still holds.",
+    "fourier_implication": "A_M has degree below M, sum M and positive coefficients at residues 0 and 1. Its primitive-root modulus exceeds 30M, so its total negative mass exceeds 29M/2 and one residue r>=2 has a_r<-29/2. The next-period coefficient is a_r/2.",
+    "high_prime_multiplier": "For p>n, C_pd agrees with 1/C_d through degree n; only exponents zero and one contribute.",
+    "lift_and_scope": "q>n multiplies by 1+1/q, then parity by 1/2 or 3/2. Missing prime37 excludes the canonical saturated class. No coefficient sign for the canonical target is inferred."
+  },
+  "prime_and_lift_checks": {
+    "explicit_negative_degree_computed": false,
+    "is_prime": true,
+    "q": 200560490131,
+    "sieve_trial_primes": 37545,
+    "trial_upper_bound": 447839
+  },
+  "reviewer_sha256": "d467564482b4a4019d61030551c568dd84318d5394d70f365085b701fa37a084",
+  "schema": "independent-a086811-cutoff-review-v1",
+  "status": "PASS"
+}

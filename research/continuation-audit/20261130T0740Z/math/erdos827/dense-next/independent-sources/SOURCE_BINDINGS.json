@@ -1,0 +1,78 @@
+{
+  "repository": "tharunekam/open-math-agents",
+  "observed_main_ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+  "sources": [
+    {
+      "local_name": "retained_h3.lean",
+      "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean",
+      "bytes": 6518,
+      "sha256": "3fd44838529ff0480dd6988bec94d8f551c77bb475546fd1dbe0c7b92b93cc0f",
+      "git_blob_sha1": "1248d1e17e49d400e3e317b370a8e9fcf9a16a66"
+    },
+    {
+      "local_name": "weighted_link.lean",
+      "repository_path": "proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.H1.lean",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.H1.lean",
+      "bytes": 10940,
+      "sha256": "262dfc6d02ede2419c826dd95d665708a1aae8b15d63d443fc26e138ddf1d1d7",
+      "git_blob_sha1": "41b6aa1f743ae8c4347603ae90b63b2b194f8d1a"
+    },
+    {
+      "local_name": "retained_hull.lean",
+      "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean",
+      "bytes": 19717,
+      "sha256": "f2489bb6b55046d4047dab0194130da99521e386b027c1bd7f10a2f1fea7ee14",
+      "git_blob_sha1": "ccfab8569880d497a483e176301c83a3c7fc11a9"
+    },
+    {
+      "local_name": "refined_count.lean",
+      "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.lean",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.lean",
+      "bytes": 81913,
+      "sha256": "8949cbfe39a5024684e94372c01e7dcb1163e517374076bad957d0f2e7be9719",
+      "git_blob_sha1": "c4bc6066d8748f3c38ba0e280c4bd90fac92d7f3"
+    },
+    {
+      "local_name": "GP_SHADOW_K58.md",
+      "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md",
+      "bytes": 8017,
+      "sha256": "6a156cf6a2b8a089f3b1e8a1808368ac761312d95c066c3ed70d031c212cce67",
+      "git_blob_sha1": "3f63748a71c07065b1a6f0e73883651d226dd7f6"
+    },
+    {
+      "local_name": "GP_SHADOW_K57.md",
+      "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md",
+      "bytes": 10289,
+      "sha256": "c4a07b0fd472ac2d4804f9a6d7d0d7feff82096384c25bdbb7f8fb49fa20ae45",
+      "git_blob_sha1": "9b3f3dbafdbd003703f63f28b33b0cf8fc2f1d00"
+    },
+    {
+      "local_name": "K58_ENDPOINT.md",
+      "repository_path": "research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+      "bytes": 1705,
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "git_blob_sha1": "d101daa35a079415a16189ddb685aacb44bb13c3"
+    },
+    {
+      "local_name": "PACKING_RESIDUAL.md",
+      "repository_path": "research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+      "bytes": 15087,
+      "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e",
+      "git_blob_sha1": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77"
+    }
+  ]
+}
