@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "action": {
+    "op": "acquire",
+    "worker": "w01",
+    "run_id": "hosted-coordinator-smoke-20261130",
+    "target": null
+  }
+}
