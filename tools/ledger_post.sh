@@ -9,6 +9,7 @@
 #                            replaces ID in ledger_loop.id
 # State next to $LEDGER_FILE: ledger.sent (lines confirmed), ledger.resent, ledger_loop.id.
 set -uo pipefail
+[[ ${GITHUB_REPOSITORY:-} == lefttosolve2/open-math-agents ]] || exit 0
 [ -n "${LEDGER_FILE:-}" ] || exit 0
 D=$(dirname "$LEDGER_FILE")
 if [ "${1:-once}" = loop ]; then

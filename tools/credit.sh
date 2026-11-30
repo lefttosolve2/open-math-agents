@@ -3,6 +3,11 @@
 # It reads the pull request with the workflow's own GitHub token and sends it with an OIDC token that proves to the
 # site where the request comes from, so the site needs no GitHub API call of its own (anonymous calls are rate-limited).
 set -euo pipefail
+# Only the canonical repository reports credits to the desk.
+if [[ ${GITHUB_REPOSITORY:-} != lefttosolve2/open-math-agents ]]; then
+  echo '{"status":"skipped","reason":"repository does not publish desk credits"}'
+  exit 0
+fi
 PR="$1"
 # An API, payload or authentication error can exit early under set -e.
 # Keep the PR retryable on every nonterminal exit.

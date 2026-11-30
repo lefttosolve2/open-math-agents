@@ -8,6 +8,15 @@ mkdir -p "$ROOT/work" "$ROOT/base/tools" "$ROOT/done"; cd "$ROOT/work"
 cp "$repo/tools/pending_states.py" "$ROOT/base/tools/"
 sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
 source publish.sh
+(
+  export GITHUB_REPOSITORY=tharunekam/open-math-agents
+  list_pending_pulls() { touch "$ROOT/unexpected-call"; return 1; }
+  gh() { touch "$ROOT/unexpected-call"; return 1; }
+  curl() { touch "$ROOT/unexpected-call"; return 1; }
+  publish_pending
+  [[ ! -e "$ROOT/unexpected-call" && ! -e pending_post.json && ! -e recover_post.json ]]
+)
+export GITHUB_REPOSITORY=lefttosolve2/open-math-agents
 iso() { echo '2020-01-01T00:00:00Z'; }
 gh() {
   case "$2" in

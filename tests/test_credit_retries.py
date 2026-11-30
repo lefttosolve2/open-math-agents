@@ -57,6 +57,30 @@ class RetryRecovery(unittest.TestCase):
             subprocess.run([*cmd, "retry"], env=env, check=True)
             self.assertEqual(snapshot(), "")
 
+    def test_fork_credit_and_ledger_skip_before_any_requests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            calls = root / "network-calls"
+            for name in ("gh", "curl"):
+                command = root / name
+                command.write_text('#!/bin/sh\nprintf "%s\\n" "$0" >> "$CALLS"\nexit 1\n')
+                command.chmod(0o755)
+            ledger = root / "ledger.jsonl"
+            ledger.write_text('{"pr":17}\n')
+            env = {**os.environ, "GITHUB_REPOSITORY": "tharunekam/open-math-agents",
+                   "REPO": "tharunekam/open-math-agents", "PATH": f"{root}:{os.environ['PATH']}",
+                   "CALLS": str(calls), "LEDGER_FILE": str(ledger),
+                   "ACTIONS_ID_TOKEN_REQUEST_URL": "https://mock.invalid/oidc",
+                   "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "test"}
+            result = subprocess.run(["bash", HELPER.with_name("credit.sh"), "17"],
+                                    cwd=root, env=env, check=True, capture_output=True)
+            self.assertEqual(json.loads(result.stdout)["status"], "skipped")
+            subprocess.run(["bash", HELPER.with_name("ledger_post.sh"), "once"],
+                           cwd=root, env=env, check=True)
+            self.assertFalse(calls.exists())
+            for name in ("credit.json", "ledger_post.json", "ledger.resent"):
+                self.assertFalse((root / name).exists())
+
     def test_initial_credit_records_a_failed_file_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -67,6 +91,7 @@ class RetryRecovery(unittest.TestCase):
             pr.write_text('{"number":17}')
             inbox = root / "credit_retry.txt"
             env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                   "GITHUB_REPOSITORY": "lefttosolve2/open-math-agents",
                    "REPO": "owner/repo", "CREDIT_PR": str(pr), "CREDIT_FILES": "",
                    "CREDIT_RETRY_FILE": str(inbox), "MERGE_SHA": "a" * 40}
             result = subprocess.run(["bash", HELPER.with_name("credit.sh"), "17"],
@@ -113,6 +138,7 @@ class RetryRecovery(unittest.TestCase):
             pr = dict(number=17, merged=True, base={"ref": "main"}, head={"sha": head},
                       merge_commit_sha=sha, changed_files=1, user={"login": "author"})
             env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "REPO": "owner/repo",
+                   "GITHUB_REPOSITORY": "lefttosolve2/open-math-agents",
                    "CREDIT_RETRY_FILE": os.devnull, "CREDIT_EXPECT_HEAD": head, "CREDIT_EXPECT_MERGE": sha,
                    "PULL": str(pull), "FILES": str(files), "POSTED": str(posted)}
             cmd = ["bash", HELPER.with_name("credit.sh"), "17"]

@@ -456,6 +456,7 @@ list_pending_pulls() {
   return 1
 }
 publish_pending() {  # the open pull requests, by problem id (their title), to the site: the desk stops handing them out
+  [[ ${GITHUB_REPOSITORY:-} == lefttosolve2/open-math-agents ]] || return 0
   # only those opened in the last 12 hours and not rejected by this merger: an abandoned or rejected pull request must
   # not keep a problem away from everyone
   # Also (prs, queue) every open pull request with its author and what this merger knows of it (check running, checked
@@ -762,7 +763,8 @@ slow_poll() {
       fi
     fi
     # credits the site did not record (it answered an error): retry every 10 minutes, at most 5 minutes per pass
-    if { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&
+    if [[ ${GITHUB_REPOSITORY:-} == lefttosolve2/open-math-agents ]] &&
+       { [ -s "$CREDIT_RETRY_FILE" ] || [ -s "$ROOT/credit_todo.txt" ]; } &&
        [ $(( NOW - LAST_CREDIT )) -ge 600 ] && { [ -z "$CPID" ] || ! kill -0 "$CPID" 2>/dev/null; }; then
       LAST_CREDIT=$NOW
       timeout 300 flock -n "$ROOT/credit-retry.lock" python3 -I "$ROOT/base/tools/credit_retries.py" retry &
