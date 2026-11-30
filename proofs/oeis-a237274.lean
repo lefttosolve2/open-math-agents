@@ -13,8 +13,7 @@ namespace P1A237274
 open OMA.S_oeis_a237274
 
 theorem A_add (n : ℕ) : A236283 (n + 18) = A236283 n + 9 * (2 * (n : ℤ) + 18) := by
-  have hp : (-1 : ℤ) ^ (n + 18) = (-1) ^ n := by
-    rw [pow_add, show ((-1 : ℤ) ^ 18) = 1 by norm_num, mul_one]
+  have hp : (-1 : ℤ) ^ (n + 18) = (-1) ^ n := by ring
   have h : (5 + 3 * (-1 : ℤ) ^ (n + 18) + 2 * ((n + 18 : ℕ) : ℤ) ^ 2) =
       (5 + 3 * (-1 : ℤ) ^ n + 2 * (n : ℤ) ^ 2) + 4 * (9 * (2 * (n : ℤ) + 18)) := by
     rw [hp]
@@ -22,8 +21,6 @@ theorem A_add (n : ℕ) : A236283 (n + 18) = A236283 n + 9 * (2 * (n : ℤ) + 18
     ring
   show (5 + 3 * (-1 : ℤ) ^ (n + 18) + 2 * ((n + 18 : ℕ) : ℤ) ^ 2) / 4 =
     (5 + 3 * (-1 : ℤ) ^ n + 2 * (n : ℤ) ^ 2) / 4 + 9 * (2 * (n : ℤ) + 18)
-  rw [h]
-  generalize (5 + 3 * (-1 : ℤ) ^ n + 2 * (n : ℤ) ^ 2) = N
   omega
 
 theorem a_add_mul (r q : ℕ) : a (r + 18 * q) = a r := by
