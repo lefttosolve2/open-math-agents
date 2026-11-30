@@ -7,8 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a133602.main := by
   have r (j : ℕ) : ((j:ℤ)+2) * catalan (j+1) = 2*(2*j+1) * catalan j := by
     have h := j.succ_mul_centralBinom_succ
     rw [← succ_mul_catalan_eq_centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
-    zify at h
-    exact mul_left_cancel₀ j.cast_add_one_ne_zero (by linear_combination h)
+    nlinarith
   have e (m : ℕ) : a (m+1) = (if m % 2 = 0 then catalan m else 0) + catalan (m+1) := by
     rw [a, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_eq_zero]
     · simp [T, add_assoc]
