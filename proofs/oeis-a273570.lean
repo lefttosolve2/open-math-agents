@@ -308,9 +308,34 @@ def P (t : ℕ) (x y : ℤ) : Bool :=
 theorem P_ax (t : ℕ) (x y : ℤ) (h : x = 0 ∨ y = 0) : P t x y = axP t (x.natAbs + y.natAbs) :=
   if_pos h
 
-theorem P_off (t : ℕ) (x y : ℤ) (hx : x ≠ 0) (hy : y ≠ 0) :
+theorem P_off (t : ℕ) (x y : ℤ) (h : x ≠ 0 ∧ y ≠ 0) :
     P t x y = offP t (x.natAbs + y.natAbs) :=
   if_neg (by tauto)
+
+/-- Shifting one coordinate by one changes the distance by one, off the axes. -/
+theorem na_xm1p (x : ℤ) (h : x ≤ 0) (y : ℤ) :
+    (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 := by omega
+
+theorem na_xp1m (x : ℤ) (h : x ≤ -1) (y : ℤ) :
+    (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 := by omega
+
+theorem na_xp1p (x : ℤ) (h : 0 ≤ x) (y : ℤ) :
+    (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 := by omega
+
+theorem na_xm1m (x : ℤ) (h : 1 ≤ x) (y : ℤ) :
+    (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 := by omega
+
+theorem na_ym1p (y : ℤ) (h : y ≤ 0) (x : ℤ) :
+    x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 := by omega
+
+theorem na_yp1m (y : ℤ) (h : y ≤ -1) (x : ℤ) :
+    x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 := by omega
+
+theorem na_yp1p (y : ℤ) (h : 0 ≤ y) (x : ℤ) :
+    x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 := by omega
+
+theorem na_ym1m (y : ℤ) (h : 1 ≤ y) (x : ℤ) :
+    x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 := by omega
 
 theorem state_pattern (R : ℕ) (hR : R = 798 ∨ R = 862) (t : ℕ) :
     ∀ x y, state R t x y = P t x y := by
@@ -324,7 +349,7 @@ theorem state_pattern (R : ℕ) (hR : R = 798 ∨ R = 862) (t : ℕ) :
     · rw [decide_eq_false h]
       by_cases h' : x = 0 ∨ y = 0
       · rw [P_ax 0 x y h', ax_out (by omega)]
-      · rw [P_off 0 x y (by tauto) (by tauto), off_out (by omega)]
+      · rw [P_off 0 x y (by tauto), off_out (by omega)]
   | succ t ih =>
     intro x y
     show Nat.testBit R _ = _
@@ -333,95 +358,95 @@ theorem state_pattern (R : ℕ) (hR : R = 798 ∨ R = 862) (t : ℕ) :
     -- x < 0, y < 0
     · rcases (by omega : (x = -1 ∨ x ≤ -2)) with ex | ex <;>
         rcases (by omega : (y = -1 ∨ y ≤ -2)) with ey | ey
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega) (by omega),
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
           show x.natAbs + y.natAbs = 2 by omega, show (x - 1).natAbs + y.natAbs = 3 by omega,
           show (x + 1).natAbs + y.natAbs = 1 by omega, show x.natAbs + (y - 1).natAbs = 3 by omega,
           show x.natAbs + (y + 1).natAbs = 1 by omega, ← step11 R hR t]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO2 R hR t _ (by omega)]
         congr 1; ring
     -- x < 0, y = 0
     · rw [P_ax t x y (by omega), P_ax t (x - 1) y (by omega), P_ax t (x + 1) y (by omega),
-        P_off t x (y - 1) (by omega) (by omega), P_off t x (y + 1) (by omega) (by omega),
+        P_off t x (y - 1) (by omega), P_off t x (y + 1) (by omega),
         P_ax (t + 1) x y (by omega),
-        show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+        na_xm1p x (by omega),
+        na_xp1m x (by omega),
+        na_ym1p y (by omega),
+        na_yp1p y (by omega),
         ← stepA R hR t _ (by omega)]
       congr 1; ring
     -- x < 0, y > 0
     · rcases (by omega : (x = -1 ∨ x ≤ -2)) with ex | ex <;>
         rcases (by omega : (y = 1 ∨ 2 ≤ y)) with ey | ey
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
           P_ax t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
           show x.natAbs + y.natAbs = 2 by omega, show (x - 1).natAbs + y.natAbs = 3 by omega,
           show (x + 1).natAbs + y.natAbs = 1 by omega, show x.natAbs + (y - 1).natAbs = 1 by omega,
           show x.natAbs + (y + 1).natAbs = 3 by omega, ← step11 R hR t]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_ax t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_ax t x (y - 1) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1p x (by omega),
+          na_xp1m x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO2 R hR t _ (by omega)]
         congr 1; ring
     -- x = 0, y < 0
-    · rw [P_ax t x y (by omega), P_off t (x - 1) y (by omega) (by omega),
-        P_off t (x + 1) y (by omega) (by omega), P_ax t x (y - 1) (by omega),
+    · rw [P_ax t x y (by omega), P_off t (x - 1) y (by omega),
+        P_off t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
         P_ax t x (y + 1) (by omega), P_ax (t + 1) x y (by omega),
-        show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+        na_xm1p x (by omega),
+        na_xp1p x (by omega),
+        na_ym1p y (by omega),
+        na_yp1m y (by omega),
         ← stepA R hR t _ (by omega)]
       congr 1; ring
     -- origin
@@ -431,96 +456,96 @@ theorem state_pattern (R : ℕ) (hR : R = 798 ∨ R = 862) (t : ℕ) :
         show (x + 1).natAbs + y.natAbs = 1 by omega, show x.natAbs + (y - 1).natAbs = 1 by omega,
         show x.natAbs + (y + 1).natAbs = 1 by omega, ← step0 R hR t]
     -- x = 0, y > 0
-    · rw [P_ax t x y (by omega), P_off t (x - 1) y (by omega) (by omega),
-        P_off t (x + 1) y (by omega) (by omega), P_ax t x (y - 1) (by omega),
+    · rw [P_ax t x y (by omega), P_off t (x - 1) y (by omega),
+        P_off t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
         P_ax t x (y + 1) (by omega), P_ax (t + 1) x y (by omega),
-        show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+        na_xm1p x (by omega),
+        na_xp1p x (by omega),
+        na_ym1m y (by omega),
+        na_yp1p y (by omega),
         ← stepA R hR t _ (by omega)]
       congr 1; ring
     -- x > 0, y < 0
     · rcases (by omega : (x = 1 ∨ 2 ≤ x)) with ex | ex <;>
         rcases (by omega : (y = -1 ∨ y ≤ -2)) with ey | ey
-      · rw [P_off t x y (by omega) (by omega), P_ax t (x - 1) y (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega) (by omega),
+      · rw [P_off t x y (by omega), P_ax t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
           show x.natAbs + y.natAbs = 2 by omega, show (x - 1).natAbs + y.natAbs = 1 by omega,
           show (x + 1).natAbs + y.natAbs = 3 by omega, show x.natAbs + (y - 1).natAbs = 3 by omega,
           show x.natAbs + (y + 1).natAbs = 1 by omega, ← step11 R hR t]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_ax t (x - 1) y (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_ax t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_ax t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1p y (by omega),
+          na_yp1m y (by omega),
           ← stepO2 R hR t _ (by omega)]
         congr 1; ring
     -- x > 0, y = 0
     · rw [P_ax t x y (by omega), P_ax t (x - 1) y (by omega), P_ax t (x + 1) y (by omega),
-        P_off t x (y - 1) (by omega) (by omega), P_off t x (y + 1) (by omega) (by omega),
+        P_off t x (y - 1) (by omega), P_off t x (y + 1) (by omega),
         P_ax (t + 1) x y (by omega),
-        show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+        na_xm1m x (by omega),
+        na_xp1p x (by omega),
+        na_ym1p y (by omega),
+        na_yp1p y (by omega),
         ← stepA R hR t _ (by omega)]
     -- x > 0, y > 0
     · rcases (by omega : (x = 1 ∨ 2 ≤ x)) with ex | ex <;>
         rcases (by omega : (y = 1 ∨ 2 ≤ y)) with ey | ey
-      · rw [P_off t x y (by omega) (by omega), P_ax t (x - 1) y (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_ax t x (y - 1) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
+      · rw [P_off t x y (by omega), P_ax t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
           show x.natAbs + y.natAbs = 2 by omega, show (x - 1).natAbs + y.natAbs = 1 by omega,
           show (x + 1).natAbs + y.natAbs = 3 by omega, show x.natAbs + (y - 1).natAbs = 1 by omega,
           show x.natAbs + (y + 1).natAbs = 3 by omega, ← step11 R hR t]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_ax t (x - 1) y (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_ax t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_ax t x (y - 1) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_ax t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO1 R hR t _ (by omega)]
         congr 1; ring
-      · rw [P_off t x y (by omega) (by omega), P_off t (x - 1) y (by omega) (by omega),
-          P_off t (x + 1) y (by omega) (by omega), P_off t x (y - 1) (by omega) (by omega),
-          P_off t x (y + 1) (by omega) (by omega), P_off (t + 1) x y (by omega) (by omega),
-          show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-          show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-          show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
+      · rw [P_off t x y (by omega), P_off t (x - 1) y (by omega),
+          P_off t (x + 1) y (by omega), P_off t x (y - 1) (by omega),
+          P_off t x (y + 1) (by omega), P_off (t + 1) x y (by omega),
+          na_xm1m x (by omega),
+          na_xp1p x (by omega),
+          na_ym1m y (by omega),
+          na_yp1p y (by omega),
           ← stepO2 R hR t _ (by omega)]
         congr 1; ring
 
