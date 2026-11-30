@@ -22,21 +22,18 @@ theorem OMA.solution :
     exact h1.trans (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _))
   have hR : 3 ^ (P.filter (fun p => p % 3 = 2)).card ∣
       2187 * (2 ^ (a + 1) * ∏ p ∈ P, p) := by
-    have heq : 2187 * (2 ^ (a + 1) * ∏ p ∈ P, p) = (2 ^ a + 1) * 2188 * ∏ p ∈ P, (p + 1) := by
-      rw [hbal]; ring
+    have heq : 2187 * (2 ^ (a + 1) * ∏ p ∈ P, p) = (2 ^ a + 1) * 2188 * ∏ p ∈ P, (p + 1) := by grind
     rw [heq]
     exact Dvd.dvd.mul_left hQ _
   have hcop : Nat.Coprime (3 ^ (P.filter (fun p => p % 3 = 2)).card)
       (2 ^ (a + 1) * ∏ p ∈ P, p) := by
     apply Nat.Coprime.pow_left
     apply Nat.Coprime.mul_right
-    · exact Nat.Coprime.pow_right _ (by norm_num)
+    · norm_num
     · apply Nat.Coprime.prod_right
       intro p hp
       exact (Nat.coprime_primes Nat.prime_three (hP p hp).1).mpr (hP p hp).2.symm
   have h7 : 3 ^ (P.filter (fun p => p % 3 = 2)).card ∣ 3 ^ 7 := by
     have h := hcop.dvd_of_dvd_mul_right hR
-    have h2187 : (2187 : ℕ) = 3 ^ 7 := by norm_num
-    rw [h2187] at h
-    exact h
+    omega
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 3)).mp h7
