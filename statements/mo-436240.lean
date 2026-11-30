@@ -30,10 +30,10 @@ Conventions:
 * `eigenvalue a k` is the `(k+1)`-st eigenvalue of `a` counted with multiplicity, defined by the
   Courant–Fischer min-max principle: the supremum over `(k+1)`-dimensional subspaces `E` of `H` of
   the infimum of the Rayleigh quotient `⟪a v, v⟫` over unit vectors `v ∈ E`. The index `k` counts
-  from `0`, so `eigenvalue a 0 = lt_{1,a}`. For `k` past the rank the infimum is `0`: a
+  from `0`, so `eigenvalue a 0 = λ_{1,a}`. For `k` past the rank the infimum is `0`: a
   `(k+1)`-dimensional subspace inside the kernel of `a` has Rayleigh quotient `0` on unit vectors,
   and the infimum cannot be negative, so the supremum is taken over a nonempty set and matches
-  `lt_{k,a} = 0` past the rank (in infinite dimension such subspaces always exist).
+  `λ_{k,a} = 0` past the rank (in infinite dimension such subspaces always exist).
 * Small cases were checked numerically (Python): in dimensions 1, 2, 3 the min-max value reproduces the
   eigenvalues with multiplicity in decreasing order and equals 0 past the dimension (exact for the
   `1`- and `n`-dimensional cases, sampled for intermediate ones). In dimension 1 the operator is
