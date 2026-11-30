@@ -12,9 +12,9 @@ seul cycle dès qu'il existe `pos : α → ZMod N` avec `pos (f a) = pos a + 1`.
 
 * La règle n'est pas triviale que sur les fibres `-2` (table `A`) et `-1` (table `B`) ;
   la carte de retour `retOf A B c` sur la fibre 0 (coordonnées `(i, j)`) suffit
-  (`pos3_of_pos2`, `decomp_of_certs`).
+  (`c3`, `a7`).
 * `m = 4, 6` : tables d'Aquino-Michaels, certificats tabulés, `decide`.
-* `m` pair `≥ 8` : règle de Ho (`hoA`, `hoB`), certificats `hoCert0/1/2` (preuve GPT26).
+* `m` pair `≥ 8` : règle de Ho (`hoA`, `hoB`), certificats `i4/1/2` (preuve GPT26).
 -/
 
 namespace OMAClaude
@@ -25,7 +25,7 @@ open ClaudesCycles
 
 /-- (L1) Si `pos (f a) = pos a + 1` dans `ZMod N`, `N = card α > 1`, alors `f` est un seul cycle
 de support plein. -/
-theorem cycle_of_pos {α : Type*} [Fintype α] [DecidableEq α] (f : α → α) (N : ℕ) [NeZero N]
+theorem e7 {α : Type*} [Fintype α] [DecidableEq α] (f : α → α) (N : ℕ) [NeZero N]
     (hN : Fintype.card α = N) (hN1 : 1 < N) (pos : α → ZMod N)
     (h : ∀ a, pos (f a) = pos a + 1) :
     ∃ σ : Equiv.Perm α, (∀ a, σ a = f a) ∧ σ.IsCycle ∧ σ.support = Finset.univ := by
@@ -90,7 +90,7 @@ def p201 : Equiv.Perm (Fin 3) :=
 def p210 : Equiv.Perm (Fin 3) :=
   ⟨![2, 1, 0], ![2, 1, 0], by intro x; fin_cases x <;> rfl, by intro x; fin_cases x <;> rfl⟩
 
-@[simp] theorem p012_apply (c : Fin 3) : p012 c = c := rfl
+@[simp] theorem b9 (c : Fin 3) : p012 c = c := rfl
 @[simp] theorem p021_0 : p021 0 = 0 := rfl
 @[simp] theorem p021_1 : p021 1 = 2 := rfl
 @[simp] theorem p021_2 : p021 2 = 1 := rfl
@@ -147,25 +147,25 @@ def pr {m : ℕ} [NeZero m] (v : Vertex m) : ZMod m × ZMod m := (v 0, v 1)
 def baseOf {m : ℕ} [NeZero m] (c : Fin 3) (v : Vertex m) : ZMod m × ZMod m :=
   (if c = 0 then v 0 - fib v else v 0, if c = 1 then v 1 - fib v else v 1)
 
-theorem fib_bumpAt {m : ℕ} [NeZero m] (d : Fin 3) (v : Vertex m) :
+theorem c0 {m : ℕ} [NeZero m] (d : Fin 3) (v : Vertex m) :
     fib (bumpAt d v) = fib v + 1 := by
   fin_cases d <;> simp [fib, bumpAt, ] <;> ring
 
-theorem pr_bumpAt {m : ℕ} [NeZero m] (d : Fin 3) (v : Vertex m) :
+theorem e5 {m : ℕ} [NeZero m] (d : Fin 3) (v : Vertex m) :
     pr (bumpAt d v) = mv d (pr v) := by
   fin_cases d <;> simp [pr, mv, bumpAt, ]
 
-theorem baseOf_bumpAt_self {m : ℕ} [NeZero m] (c : Fin 3) (v : Vertex m) :
+theorem c1 {m : ℕ} [NeZero m] (c : Fin 3) (v : Vertex m) :
     baseOf c (bumpAt c v) = baseOf c v := by
   fin_cases c <;> simp [baseOf, fib, bumpAt, ] <;> ring
 
-theorem val_eq_iff_eq_natCast {m : ℕ} [NeZero m] (x : ZMod m) (k : ℕ) (hk : k < m) :
+theorem a8 {m : ℕ} [NeZero m] (x : ZMod m) (k : ℕ) (hk : k < m) :
     x.val = k ↔ x = (k : ZMod m) := by
   constructor
   · intro hx; rw [← hx, ZMod.natCast_zmod_val]
   · intro hx; rw [hx, ZMod.val_natCast, Nat.mod_eq_of_lt hk]
 
-theorem lift_add_one {m : ℕ} [NeZero m] (hm : 1 < m) (x : ZMod (m ^ 2)) :
+theorem e8 {m : ℕ} [NeZero m] (hm : 1 < m) (x : ZMod (m ^ 2)) :
     ((m * (x + 1).val : ℕ) : ZMod (m ^ 3)) = ((m * x.val : ℕ) : ZMod (m ^ 3)) + m := by
   have h2 : 1 < m ^ 2 := Nat.one_lt_pow (by norm_num) hm
   have : Fact (1 < m ^ 2) := ⟨h2⟩
@@ -182,7 +182,7 @@ theorem lift_add_one {m : ℕ} [NeZero m] (hm : 1 < m) (x : ZMod (m ^ 2)) :
 
 /-- (L2) GPT26, lemme 2, sous forme de certificat : un certificat de la carte de retour sur la
 fibre 0 donne un certificat du pas sur tout le cube. -/
-theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
+theorem c3 {m : ℕ} [NeZero m] (hm : 2 < m)
     (A B : ZMod m → ZMod m → Equiv.Perm (Fin 3)) (c : Fin 3)
     (pos : ZMod m × ZMod m → ZMod (m ^ 2)) (h : ∀ p, pos (retOf A B c p) = pos p + 1) :
     ∃ pos3 : Vertex m → ZMod (m ^ 3), ∀ v, pos3 (stepOf A B c v) = pos3 v + 1 := by
@@ -190,11 +190,11 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
   have : Fact (1 < m) := ⟨hm1⟩
   have hneg2 : ∀ x : ZMod m, x = -2 ↔ x.val = m - 2 := by
     intro x
-    rw [val_eq_iff_eq_natCast x (m - 2) (by omega), Nat.cast_sub (by omega), ZMod.natCast_self]
+    rw [a8 x (m - 2) (by omega), Nat.cast_sub (by omega), ZMod.natCast_self]
     constructor <;> intro hx <;> rw [hx] <;> ring
   have hneg1 : ∀ x : ZMod m, x = -1 ↔ x.val = m - 1 := by
     intro x
-    rw [val_eq_iff_eq_natCast x (m - 1) (by omega), Nat.cast_sub (by omega), ZMod.natCast_self]
+    rw [a8 x (m - 1) (by omega), Nat.cast_sub (by omega), ZMod.natCast_self]
     constructor <;> intro hx <;> rw [hx] <;> ring
   have hfibdef : ∀ v : Vertex m, v 0 + v 1 + v 2 = fib v := fun v => rfl
   refine ⟨fun v => if (fib v).val + 2 ≤ m then
@@ -212,8 +212,8 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
       · rw [hneg2]; omega
     have hs : stepOf A B c v = bumpAt c v := by simp [stepOf, hd]
     have hfv : (fib (bumpAt c v)).val = (fib v).val + 1 := by
-      rw [fib_bumpAt, ZMod.val_add, ZMod.val_one, Nat.mod_eq_of_lt (by omega)]
-    simp only [hs, baseOf_bumpAt_self, hfv]
+      rw [c0, ZMod.val_add, ZMod.val_one, Nat.mod_eq_of_lt (by omega)]
+    simp only [hs, c1, hfv]
     rw [if_pos (by omega), if_pos (by omega)]
     push_cast; ring
   · -- fibre -2 : la montée s'achève par A puis B
@@ -221,7 +221,7 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
     have hd : dirOf A B v = A (v 0) (v 1) := by
       unfold dirOf; rw [hfibdef, if_pos hv2]
     have hw' : stepOf A B c v = bumpAt (A (v 0) (v 1) c) v := by simp [stepOf, hd]
-    have hfw : fib (stepOf A B c v) = -1 := by rw [hw', fib_bumpAt, hv2]; ring
+    have hfw : fib (stepOf A B c v) = -1 := by rw [hw', c0, hv2]; ring
     have hfwv : (fib (stepOf A B c v)).val = m - 1 := (hneg1 _).1 hfw
     have hdw : dirOf A B (stepOf A B c v) =
         B ((stepOf A B c v) 0) ((stepOf A B c v) 1) := by
@@ -243,8 +243,8 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
           bumpAt (B ((stepOf A B c v) 0) ((stepOf A B c v) 1) c) (stepOf A B c v) := by
         show bumpAt (dirOf A B (stepOf A B c v) c) (stepOf A B c v) = _
         rw [hdw]
-      have hpw : pr (stepOf A B c v) = mv (A (v 0) (v 1) c) (pr v) := by rw [hw', pr_bumpAt]
-      rw [hsw, pr_bumpAt]
+      have hpw : pr (stepOf A B c v) = mv (A (v 0) (v 1) c) (pr v) := by rw [hw', e5]
+      rw [hsw, e5]
       simp only [retOf]
       rw [hq1, hq2]
       have e0 : (stepOf A B c v) 0 = (pr (stepOf A B c v)).1 := rfl
@@ -252,7 +252,7 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
       rw [e0, e1, hpw]
       rfl
     simp only []
-    rw [if_neg (by omega), if_pos (by omega), ← hret, h, lift_add_one hm1, h1]
+    rw [if_neg (by omega), if_pos (by omega), ← hret, h, e8 hm1, h1]
     push_cast [Nat.cast_sub (by omega : 2 ≤ m)]
     ring
   · -- fibre -1 : le pas B ramène sur la fibre 0
@@ -265,7 +265,7 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
       have : (1 : ZMod m) = 0 := by linear_combination h12
       exact one_ne_zero this
     have hw' : stepOf A B c v = bumpAt (B (v 0) (v 1) c) v := by simp [stepOf, hd]
-    have hfw : fib (stepOf A B c v) = 0 := by rw [hw', fib_bumpAt, hv1]; ring
+    have hfw : fib (stepOf A B c v) = 0 := by rw [hw', c0, hv1]; ring
     have hb : baseOf c (stepOf A B c v) = pr (stepOf A B c v) := by
       simp [baseOf, pr, hfw]
     simp only []
@@ -273,7 +273,7 @@ theorem pos3_of_pos2 {m : ℕ} [NeZero m] (hm : 2 < m)
     push_cast; ring
 
 /-- (L3) Assemblage : trois certificats de retour donnent la décomposition. -/
-theorem decomp_of_certs {m : ℕ} [NeZero m] (hm : 2 < m)
+theorem a7 {m : ℕ} [NeZero m] (hm : 2 < m)
     (A B : ZMod m → ZMod m → Equiv.Perm (Fin 3))
     (h : ∀ c : Fin 3, ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf A B c p) = pos p + 1) :
@@ -282,8 +282,8 @@ theorem decomp_of_certs {m : ℕ} [NeZero m] (hm : 2 < m)
       σ.IsCycle ∧ σ.support = Finset.univ := by
     intro c
     obtain ⟨pos, hpos⟩ := h c
-    obtain ⟨pos3, hpos3⟩ := pos3_of_pos2 hm A B c pos hpos
-    exact cycle_of_pos (stepOf A B c) (m ^ 3) (by simp)
+    obtain ⟨pos3, hpos3⟩ := c3 hm A B c pos hpos
+    exact e7 (stepOf A B c) (m ^ 3) (by simp)
       (Nat.one_lt_pow (by norm_num) (by omega)) pos3 hpos3
   choose σ hσ hcyc hsupp using key
   refine ⟨σ, fun c => ⟨fun v => ⟨dirOf A B v c, (hσ c v).symm⟩, hcyc c, hsupp c⟩, ?_⟩
@@ -305,12 +305,12 @@ theorem decomp_of_certs {m : ℕ} [NeZero m] (hm : 2 < m)
 Tables lues dans `residue/constructions/even_construction.py` (couches `m - 2` et `m - 1`,
 identité sur les autres) ; certificats calculés par `calc/small.py`. -/
 
-def smallA4 (i j : ZMod 4) : Equiv.Perm (Fin 3) :=
+def h5 (i j : ZMod 4) : Equiv.Perm (Fin 3) :=
   ![![p012, p012, p102, p120],
     ![p021, p021, p210, p201],
     ![p021, p120, p021, p201],
     ![p102, p021, p021, p210]] i j
-def smallB4 (i j : ZMod 4) : Equiv.Perm (Fin 3) :=
+def h6 (i j : ZMod 4) : Equiv.Perm (Fin 3) :=
   ![![p201, p201, p201, p201],
     ![p102, p102, p102, p102],
     ![p102, p102, p102, p102],
@@ -331,14 +331,14 @@ def pos4c2 (p : ZMod 4 × ZMod 4) : ZMod (4 ^ 2) :=
     ![10, 11, 8, 9],
     ![13, 14, 12, 15]] p.1 p.2
 
-def smallA6 (i j : ZMod 6) : Equiv.Perm (Fin 3) :=
+def h7 (i j : ZMod 6) : Equiv.Perm (Fin 3) :=
   ![![p012, p012, p012, p012, p210, p102],
     ![p012, p012, p012, p012, p201, p210],
     ![p021, p021, p021, p120, p102, p021],
     ![p021, p021, p120, p021, p201, p021],
     ![p012, p102, p021, p021, p210, p012],
     ![p102, p012, p012, p012, p210, p012]] i j
-def smallB6 (i j : ZMod 6) : Equiv.Perm (Fin 3) :=
+def h9 (i j : ZMod 6) : Equiv.Perm (Fin 3) :=
   ![![p120, p120, p120, p120, p120, p120],
     ![p120, p120, p120, p120, p120, p120],
     ![p210, p210, p210, p210, p210, p210],
@@ -368,26 +368,26 @@ def pos6c2 (p : ZMod 6 × ZMod 6) : ZMod (6 ^ 2) :=
     ![35, 15, 20, 5, 10, 30]] p.1 p.2
 
 /-- (L4) certificats de `m = 4`. -/
-theorem small4_cert (c : Fin 3) : ∃ pos : ZMod 4 × ZMod 4 → ZMod (4 ^ 2),
-    ∀ p, pos (retOf smallA4 smallB4 c p) = pos p + 1 := by
+theorem f7 (c : Fin 3) : ∃ pos : ZMod 4 × ZMod 4 → ZMod (4 ^ 2),
+    ∀ p, pos (retOf h5 h6 c p) = pos p + 1 := by
   fin_cases c
   · exact ⟨pos4c0, by decide +kernel⟩
   · exact ⟨pos4c1, by decide +kernel⟩
   · exact ⟨pos4c2, by decide +kernel⟩
 
 /-- (L5) certificats de `m = 6`. -/
-theorem small6_cert (c : Fin 3) : ∃ pos : ZMod 6 × ZMod 6 → ZMod (6 ^ 2),
-    ∀ p, pos (retOf smallA6 smallB6 c p) = pos p + 1 := by
+theorem f8 (c : Fin 3) : ∃ pos : ZMod 6 × ZMod 6 → ZMod (6 ^ 2),
+    ∀ p, pos (retOf h7 h9 c p) = pos p + 1 := by
   fin_cases c
   · exact ⟨pos6c0, by decide +kernel⟩
   · exact ⟨pos6c1, by decide +kernel⟩
   · exact ⟨pos6c2, by decide +kernel⟩
 
 theorem small4 : HasHamiltonianArcDecomposition 4 :=
-  decomp_of_certs (by norm_num) smallA4 smallB4 small4_cert
+  a7 (by norm_num) h5 h6 f7
 
 theorem small6 : HasHamiltonianArcDecomposition 6 :=
-  decomp_of_certs (by norm_num) smallA6 smallB6 small6_cert
+  a7 (by norm_num) h7 h9 f8
 
 /- ## 6. Règle de Ho, `m` pair `≥ 8`, `h = m / 2` (GPT26, annexe A) -/
 
@@ -423,8 +423,8 @@ def hoB (m : ℕ) [NeZero m] (i _j : ZMod m) : Equiv.Perm (Fin 3) :=
 
 /- ## Passage aux naturels (outil commun aux trois couleurs)
 
-`retN` est la carte de retour calculée sur des représentants naturels `< m` ; `retOf_natCast`
-la relie à `retOf`, et `cert_of_nat` ramène un certificat de position à une égalité entre naturels
+`retN` est la carte de retour calculée sur des représentants naturels `< m` ; `b8`
+la relie à `retOf`, et `c8` ramène un certificat de position à une égalité entre naturels
 (`omega`). `hoAN`, `hoBN` : les tables de Ho lues sur les naturels (`hoA m i j = hoAN m i.val j.val`
 par `rfl`). -/
 
@@ -457,23 +457,23 @@ def lookZ {m : ℕ} [NeZero m] (T : ZMod m → ZMod m → Equiv.Perm (Fin 3)) (c
     (q : ZMod m × ZMod m) : ZMod m × ZMod m :=
   mv (T q.1 q.2 c) q
 
-theorem retOf_eq_look {m : ℕ} [NeZero m] (A B : ZMod m → ZMod m → Equiv.Perm (Fin 3))
+theorem d8 {m : ℕ} [NeZero m] (A B : ZMod m → ZMod m → Equiv.Perm (Fin 3))
     (c : Fin 3) (p : ZMod m × ZMod m) : retOf A B c p = lookZ B c (lookZ A c (preZ c p)) := rfl
 
-theorem sub2N_lt {m a : ℕ} (hm : 2 < m) (ha : a < m) : sub2N m a < m := by
+theorem f9 {m a : ℕ} (hm : 2 < m) (ha : a < m) : sub2N m a < m := by
   unfold sub2N; split_ifs <;> omega
 
-theorem incN_lt {m a : ℕ} (ha : a < m) : incN m a < m := by
+theorem i0 {m a : ℕ} (ha : a < m) : incN m a < m := by
   unfold incN; split_ifs <;> omega
 
-theorem cast_sub2N {m a : ℕ} [NeZero m] (hm : 2 < m) (ha : a < m) :
+theorem d1 {m a : ℕ} [NeZero m] (hm : 2 < m) (ha : a < m) :
     ((sub2N m a : ℕ) : ZMod m) = (a : ZMod m) - 2 := by
   unfold sub2N
   split_ifs with h
   · rw [Nat.cast_sub h]; push_cast; ring
   · rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; push_cast; ring
 
-theorem cast_incN {m a : ℕ} [NeZero m] (ha : a < m) :
+theorem e6 {m a : ℕ} [NeZero m] (ha : a < m) :
     ((incN m a : ℕ) : ZMod m) = (a : ZMod m) + 1 := by
   unfold incN
   split_ifs with h
@@ -484,34 +484,34 @@ theorem cast_incN {m a : ℕ} [NeZero m] (ha : a < m) :
 theorem mvN_lt {m : ℕ} (d : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
     (mvN m d p).1 < m ∧ (mvN m d p).2 < m := by
   unfold mvN
-  constructor <;> dsimp only <;> split_ifs <;> first | exact incN_lt h1 | exact incN_lt h2 | assumption
+  constructor <;> dsimp only <;> split_ifs <;> first | exact i0 h1 | exact i0 h2 | assumption
 
-theorem preN_lt {m : ℕ} (hm : 2 < m) (c : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
+theorem i1 {m : ℕ} (hm : 2 < m) (c : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
     (preN m c p).1 < m ∧ (preN m c p).2 < m := by
   unfold preN
   constructor <;> dsimp only <;> split_ifs <;>
-    first | exact sub2N_lt hm h1 | exact sub2N_lt hm h2 | assumption
+    first | exact f9 hm h1 | exact f9 hm h2 | assumption
 
-theorem retN_lt {m : ℕ} (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3)) (c : Fin 3)
+theorem i2 {m : ℕ} (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3)) (c : Fin 3)
     (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
     (retN m A B c p).1 < m ∧ (retN m A B c p).2 < m := by
-  obtain ⟨q1, q2⟩ := preN_lt hm c p h1 h2
+  obtain ⟨q1, q2⟩ := i1 hm c p h1 h2
   obtain ⟨r1, r2⟩ := mvN_lt (A (preN m c p).1 (preN m c p).2 c) _ q1 q2
   exact mvN_lt _ _ r1 r2
 
-theorem cast_preN {m : ℕ} [NeZero m] (hm : 2 < m) (c : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m)
+theorem i5 {m : ℕ} [NeZero m] (hm : 2 < m) (c : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m)
     (h2 : p.2 < m) : preZ c (cast2 m p) = cast2 m (preN m c p) := by
   unfold preZ preN cast2
   dsimp only
-  split_ifs <;> simp [cast_sub2N hm h1, cast_sub2N hm h2]
+  split_ifs <;> simp [d1 hm h1, d1 hm h2]
 
-theorem cast_mvN {m : ℕ} [NeZero m] (d : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
+theorem i8 {m : ℕ} [NeZero m] (d : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
     mv d (cast2 m p) = cast2 m (mvN m d p) := by
   unfold mv mvN cast2
   dsimp only
-  split_ifs <;> simp [cast_incN h1, cast_incN h2]
+  split_ifs <;> simp [e6 h1, e6 h2]
 
-theorem cast_lookN {m : ℕ} [NeZero m] (T : ℕ → ℕ → Equiv.Perm (Fin 3)) (c : Fin 3)
+theorem d2 {m : ℕ} [NeZero m] (T : ℕ → ℕ → Equiv.Perm (Fin 3)) (c : Fin 3)
     (q : ℕ × ℕ) (h1 : q.1 < m) (h2 : q.2 < m) :
     lookZ (fun i j : ZMod m => T i.val j.val) c (cast2 m q) = cast2 m (lookN m T c q) := by
   unfold lookZ lookN
@@ -520,22 +520,22 @@ theorem cast_lookN {m : ℕ} [NeZero m] (T : ℕ → ℕ → Equiv.Perm (Fin 3))
   have e2 : ((cast2 m q).2).val = q.2 := by
     simp only [cast2, ZMod.val_natCast, Nat.mod_eq_of_lt h2]
   simp only [e1, e2]
-  exact cast_mvN _ q h1 h2
+  exact i8 _ q h1 h2
 
 /-- La carte de retour, calculée sur les représentants naturels. -/
-theorem retOf_natCast {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
+theorem b8 {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
     (c : Fin 3) (p : ℕ × ℕ) (h1 : p.1 < m) (h2 : p.2 < m) :
     retOf (fun i j : ZMod m => A i.val j.val) (fun i j : ZMod m => B i.val j.val) c
       (cast2 m p) = cast2 m (retN m A B c p) := by
-  obtain ⟨q1, q2⟩ := preN_lt hm c p h1 h2
+  obtain ⟨q1, q2⟩ := i1 hm c p h1 h2
   obtain ⟨r1, r2⟩ : (lookN m A c (preN m c p)).1 < m ∧ (lookN m A c (preN m c p)).2 < m :=
     mvN_lt _ _ q1 q2
-  rw [retOf_eq_look, cast_preN hm c p h1 h2, cast_lookN A c _ q1 q2,
-    cast_lookN B c _ r1 r2]
+  rw [d8, i5 hm c p h1 h2, d2 A c _ q1 q2,
+    d2 B c _ r1 r2]
   rfl
 
 /-- Certificat de position à partir d'une formule sur les naturels. -/
-theorem cert_of_nat {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
+theorem c8 {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
     (c : Fin 3) (P : ℕ → ℕ → ℕ)
     (hP : ∀ a b, a < m → b < m →
       P (retN m A B c (a, b)).1 (retN m A B c (a, b)).2 = P a b + 1 ∨
@@ -548,8 +548,8 @@ theorem cert_of_nat {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equ
   have ha := ZMod.val_lt p.1
   have hb := ZMod.val_lt p.2
   have hp : p = cast2 m (p.1.val, p.2.val) := by simp [cast2]
-  rw [hp, retOf_natCast hm A B c _ ha hb]
-  obtain ⟨t1, t2⟩ := retN_lt hm A B c (p.1.val, p.2.val) ha hb
+  rw [hp, b8 hm A B c _ ha hb]
+  obtain ⟨t1, t2⟩ := i2 hm A B c (p.1.val, p.2.val) ha hb
   simp only [cast2, ZMod.val_natCast, Nat.mod_eq_of_lt t1, Nat.mod_eq_of_lt t2,
     Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
   rcases hP p.1.val p.2.val ha hb with h | h
@@ -563,7 +563,7 @@ theorem cert_of_nat {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equ
 
 /-- Certificat par lignes : la carte parcourt la ligne `a` dans l'ordre de `off a`, puis entre
 dans la ligne suivante (la ligne `0` après la dernière) au rang `0`. -/
-theorem cert_rows {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
+theorem i6 {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv.Perm (Fin 3))
     (c : Fin 3) (off : ℕ → ℕ → ℕ)
     (hP : ∀ a b, a < m → b < m → ∀ a' b', retN m A B c (a, b) = (a', b') →
       (a' = a ∧ off a b' = off a b + 1) ∨
@@ -571,7 +571,7 @@ theorem cert_rows {m : ℕ} [NeZero m] (hm : 2 < m) (A B : ℕ → ℕ → Equiv
     ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf (fun i j : ZMod m => A i.val j.val) (fun i j : ZMod m => B i.val j.val)
         c p) = pos p + 1 := by
-  refine cert_of_nat hm A B c (fun a b => m * a + off a b) ?_
+  refine c8 hm A B c (fun a b => m * a + off a b) ?_
   intro a b ha hb
   obtain ⟨a', b', hT⟩ : ∃ a' b', retN m A B c (a, b) = (a', b') := ⟨_, _, rfl⟩
   have key := hP a b ha hb a' b' hT
@@ -617,29 +617,18 @@ theorem hoA_eq (m : ℕ) [NeZero m] : hoA m = fun i j : ZMod m => hoAN m i.val j
 
 theorem hoB_eq (m : ℕ) [NeZero m] : hoB m = fun i j : ZMod m => hoBN m i.val j.val := rfl
 
-/-- Forme d'usage : il suffit d'une formule de position sur les naturels. -/
-theorem hoCert_of_nat (m : ℕ) [NeZero m] (h8 : 8 ≤ m) (c : Fin 3) (P : ℕ → ℕ → ℕ)
-    (hP : ∀ a b, a < m → b < m →
-      P (retN m (hoAN m) (hoBN m) c (a, b)).1 (retN m (hoAN m) (hoBN m) c (a, b)).2 = P a b + 1 ∨
-      P (retN m (hoAN m) (hoBN m) c (a, b)).1 (retN m (hoAN m) (hoBN m) c (a, b)).2 + m * m =
-        P a b + 1) :
-    ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
-      ∀ p, pos (retOf (hoA m) (hoB m) c p) = pos p + 1 := by
-  rw [hoA_eq, hoB_eq]
-  exact cert_of_nat (by omega) (hoAN m) (hoBN m) c P hP
-
 /-- Forme d'usage du certificat par lignes pour la règle de Ho. -/
-theorem hoCert_of_rows (m : ℕ) [NeZero m] (h8 : 8 ≤ m) (c : Fin 3) (off : ℕ → ℕ → ℕ)
+theorem d3 (m : ℕ) [NeZero m] (h8 : 8 ≤ m) (c : Fin 3) (off : ℕ → ℕ → ℕ)
     (hP : ∀ a b, a < m → b < m → ∀ a' b', retN m (hoAN m) (hoBN m) c (a, b) = (a', b') →
       (a' = a ∧ off a b' = off a b + 1) ∨
       (off a b + 1 = m ∧ off a' b' = 0 ∧ (a' = a + 1 ∨ (a + 1 = m ∧ a' = 0)))) :
     ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf (hoA m) (hoB m) c p) = pos p + 1 := by
   rw [hoA_eq, hoB_eq]
-  exact cert_rows (by omega) (hoAN m) (hoBN m) c off hP
+  exact i6 (by omega) (hoAN m) (hoBN m) c off hP
 
 /-- Lignes génériques et quatre lignes centrales, numérotées de 1 à 4. -/
-def c1_kind (h a : ℕ) : ℕ :=
+def a9 (h a : ℕ) : ℕ :=
   if a+2=h then 1 else if a+1=h then 2 else if a=h then 3 else if a=h+1 then 4 else 0
 
 def c1_dir (h k a b : ℕ) : Fin 3 :=
@@ -650,20 +639,20 @@ def c1_dir (h k a b : ℕ) : Fin 3 :=
 theorem c1_pa (s : Prop) [Decidable s] (f g : Equiv.Perm (Fin 3)) :
     (if s then f else g) 1 = if s then f 1 else g 1 := by split <;> rfl
 
-theorem c1_columns (h a : ℕ) :
+theorem b3 (h a : ℕ) :
     (a+3≤h ∨ h+2≤a) ∨ a+2=h ∨ a+1=h ∨ a=h ∨ a=h+1 := by omega
 
 set_option maxHeartbeats 2400000 in
-theorem c1_direction (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
-    hoAN (2*h) a (sub2N (2*h) b) 1 = c1_dir h (c1_kind h a) a b := by
+theorem e9 (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
+    hoAN (2*h) a (sub2N (2*h) b) 1 = c1_dir h (a9 h a) a b := by
   have he : 2*h/2=h := by omega
-  rcases c1_columns h a with hr|hr|hr|hr|hr <;>
-    simp (disch := omega) only [c1_kind, if_pos, if_neg] <;>
-    simp only [hoAN, he, c1_pa, p210_1, p102_1, p012_apply, p201_1, p120_1, p021_1,
+  rcases b3 h a with hr|hr|hr|hr|hr <;>
+    simp (disch := omega) only [a9, if_pos, if_neg] <;>
+    simp only [hoAN, he, c1_pa, p210_1, p102_1, b9, p201_1, p120_1, p021_1,
       ite_self, c1_dir, sub2N] <;>
     simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self] <;>
     split_ifs <;> (try rfl) <;> (try omega)
-  all_goals simp_all only [p012_apply, Fin.reduceEq, true_and, and_true]
+  all_goals simp_all only [b9, Fin.reduceEq, true_and, and_true]
   all_goals omega
 
 def c1_a (h k a b : ℕ) : ℕ :=
@@ -683,22 +672,22 @@ def c1_b (h k a b : ℕ) : ℕ :=
     (if k=2 then (if h%2=0 then 0 else m-1) else (if h%2=0 then m-1 else m-2))
   else if b=0 then m-1 else b-1
 
-theorem c1_ret_aux (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
-    let k := c1_kind h a
+theorem g8 (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
+    let k := a9 h a
     let d := c1_dir h k a b
     let r := mvN (2*h) d (a, sub2N (2*h) b)
     retN (2*h) (hoAN (2*h)) (hoBN (2*h)) 1 (a,b) =
       mvN (2*h) (if r.1+1=h ∨ r.1=h then 1 else 2) r := by
   simp only [retN, lookN, preN, Fin.reduceEq, if_false, if_true, hoBN, c1_pa, p210_1,
-    p120_1, show 2*h/2=h by omega, c1_direction h a b hh ha hb]
+    p120_1, show 2*h/2=h by omega, e9 h a b hh ha hb]
 
 set_option maxHeartbeats 2000000 in
 theorem c1_ret (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
-    let k := c1_kind h a
+    let k := a9 h a
     retN (2*h) (hoAN (2*h)) (hoBN (2*h)) 1 (a,b) = (c1_a h k a b, c1_b h k a b) := by
-  rw [c1_ret_aux h a b hh ha hb]
-  rcases c1_columns h a with hr|hr|hr|hr|hr <;>
-    simp (disch := omega) only [c1_kind, if_pos, if_neg] <;>
+  rw [g8 h a b hh ha hb]
+  rcases b3 h a with hr|hr|hr|hr|hr <;>
+    simp (disch := omega) only [a9, if_pos, if_neg] <;>
     simp only [c1_dir, c1_a, c1_b, mvN, incN, sub2N, Prod.mk.injEq] <;>
     simp (disch := omega) only [if_pos, if_neg, if_true, if_false] <;>
     (repeat' first | omega | split <;> try omega)
@@ -719,52 +708,52 @@ def c1_off (h k a b : ℕ) : ℕ :=
      else if b%2=h%2 then h/2+h+(m-1-b)/2 else (m-1-b)/2)
   else if a+b=0 then 0 else if a + b ≤ m then m-(a+b) else 2*m-(a+b)
 
-def c1_entry (h a : ℕ) : ℕ :=
+def c4 (h a : ℕ) : ℕ :=
   if a+1=h ∨ a=h then (if h%2=0 then 0 else 2*h-1)
   else if a=h+1 then 2*h-1-h%2 else if a=0 then 0 else 2*h-a
 
-theorem c1_entry_zero (h a : ℕ) (hh : 4 ≤ h) (ha : a<2*h) :
-    c1_off h (c1_kind h a) a (c1_entry h a) = 0 := by
-  rcases c1_columns h a with hr|hr|hr|hr|hr <;>
-    simp (disch := omega) only [c1_kind, if_pos, if_neg] <;>
-    simp only [c1_off, c1_entry] <;>
+theorem d9 (h a : ℕ) (hh : 4 ≤ h) (ha : a<2*h) :
+    c1_off h (a9 h a) a (c4 h a) = 0 := by
+  rcases b3 h a with hr|hr|hr|hr|hr <;>
+    simp (disch := omega) only [a9, if_pos, if_neg] <;>
+    simp only [c1_off, c4] <;>
     (repeat' first | omega | split <;> try omega)
   all_goals simp_all only [true_or, or_true, not_true_eq_false]
 
 set_option maxHeartbeats 4000000 in
-theorem c1_step (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
-    let k := c1_kind h a
+theorem j6 (h a b : ℕ) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
+    let k := a9 h a
     let x := c1_a h k a b
     let y := c1_b h k a b
     (x=a ∧ c1_off h k a y = c1_off h k a b + 1) ∨
-      (c1_off h k a b + 1 = 2*h ∧ y = c1_entry h x ∧
+      (c1_off h k a b + 1 = 2*h ∧ y = c4 h x ∧
         (x=a+1 ∨ (a+1=2*h ∧ x=0))) := by
-  rcases c1_columns h a with hr|hr|hr|hr|hr <;>
-    simp (disch := omega) only [c1_kind, if_pos, if_neg] <;>
-    simp only [c1_a, c1_b, c1_off, c1_entry, incN] <;>
+  rcases b3 h a with hr|hr|hr|hr|hr <;>
+    simp (disch := omega) only [a9, if_pos, if_neg] <;>
+    simp only [c1_a, c1_b, c1_off, c4, incN] <;>
     simp (disch := omega) only [if_pos, if_neg, if_true, if_false] <;>
     (repeat' first | omega | split <;> try omega)
   all_goals simp_all only [true_or, or_true, not_true_eq_false]
 
-theorem hoCert1 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
+theorem j7 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf (hoA m) (hoB m) 1 p) = pos p + 1 := by
   obtain ⟨h, rfl⟩ : ∃ h, m = 2*h := by
     obtain ⟨h,e⟩ := hm
     exact ⟨h, by omega⟩
   have hh : 4 ≤ h := by omega
-  apply hoCert_of_rows (2*h) h8 1 (fun a b => c1_off h (c1_kind h a) a b)
+  apply d3 (2*h) h8 1 (fun a b => c1_off h (a9 h a) a b)
   intro a b ha hb x y hxy
-  have hx := (retN_lt (by omega : 2<2*h) (hoAN (2*h)) (hoBN (2*h)) 1 (a,b) ha hb).1
+  have hx := (i2 (by omega : 2<2*h) (hoAN (2*h)) (hoBN (2*h)) 1 (a,b) ha hb).1
   rw [hxy] at hx
   rw [c1_ret h a b hh ha hb, Prod.mk.injEq] at hxy
   obtain ⟨rfl,rfl⟩ := hxy
-  rcases c1_step h a b hh ha hb with ⟨e,f⟩ | ⟨e,f,g⟩
+  rcases j6 h a b hh ha hb with ⟨e,f⟩ | ⟨e,f,g⟩
   · exact Or.inl ⟨e,f⟩
-  · exact Or.inr ⟨e, f ▸ c1_entry_zero h _ hh hx, g⟩
+  · exact Or.inr ⟨e, f ▸ d9 h _ hh hx, g⟩
 
 /-- Les sept types de ligne, dans leur ordre de rencontre. -/
-def c2_kind (h b : ℕ) : ℕ :=
+def a1 (h b : ℕ) : ℕ :=
   if b + 2 ≤ h then 0 else if b + 1 = h then 1 else if b = h then 2
   else if b = h + 1 then 3 else if b + 3 ≤ 2*h then 4
   else if b + 2 = 2*h then 5 else 6
@@ -783,32 +772,32 @@ theorem c2_pa (s : Prop) [Decidable s] (f g : Equiv.Perm (Fin 3)) :
     (if s then f else g) 2 = if s then f 2 else g 2 := by split <;> rfl
 
 set_option maxHeartbeats 1600000 in
-theorem c2_direction (h : ℕ) [NeZero (2*h)] (hh : 4 ≤ h) (i j : ZMod (2*h)) :
-    hoA (2*h) i j 2 = c2_dir h (c2_kind h j.val) i.val := by
+theorem f0 (h : ℕ) [NeZero (2*h)] (hh : 4 ≤ h) (i j : ZMod (2*h)) :
+    hoA (2*h) i j 2 = c2_dir h (a1 h j.val) i.val := by
   have hi := ZMod.val_lt i
   have hj := ZMod.val_lt j
   have he : 2*h/2 = h := by omega
   have hr : j.val+2 ≤ h ∨ j.val+1=h ∨ j.val=h ∨ j.val=h+1 ∨
       (h+2 ≤ j.val ∧ j.val+3 ≤ 2*h) ∨ j.val+2=2*h ∨ j.val+1=2*h := by omega
   rcases hr with hr|hr|hr|hr|hr|hr|hr <;>
-    simp (disch := omega) only [c2_kind, if_pos, if_neg] <;>
-    simp only [hoA, he, c2_pa, p210_2, p102_2, p012_apply, p201_2, p120_2,
+    simp (disch := omega) only [a1, if_pos, if_neg] <;>
+    simp only [hoA, he, c2_pa, p210_2, p102_2, b9, p201_2, p120_2,
       p021_2, ite_self, c2_dir] <;>
     simp (disch := omega) only [if_pos, if_neg, ite_self] <;>
     split_ifs <;> first | rfl | omega
 
 theorem c2_ret (h : ℕ) [NeZero (2*h)] (hh : 4 ≤ h) (i j : ZMod (2*h)) :
-    let d := c2_dir h (c2_kind h j.val) i.val
+    let d := c2_dir h (a1 h j.val) i.val
     retOf (hoA (2*h)) (hoB (2*h)) 2 (i,j) =
       ((if d = 0 then i + 1 else i) + 1, if d = 1 then j+1 else j) := by
   have hb (x y : ZMod (2*h)) : hoB (2*h) x y 2 = 0 := by
     simp [hoB, c2_pa]
-  simp [retOf, mv, hb, c2_direction h hh]
+  simp [retOf, mv, hb, f0 h hh]
 
 /-- Les bases des trois chemins entrants d'une ligne. -/
 abbrev c2_B := ℕ × ℕ × ℕ
 
-def c2_next (h : ℕ) (k : ℕ) (p : c2_B) : c2_B :=
+def a4 (h : ℕ) (k : ℕ) (p : c2_B) : c2_B :=
   let (x,y,z) := p
   let m := 2*h
   let s := h/2+1
@@ -842,98 +831,98 @@ def c2_at (h k : ℕ) (p : c2_B) (a : ℕ) : ℕ :=
       else if a=0 then z+(h-1)
       else if a%2=0 then x+(a-2)/2 else z+h+(a-1)/2
 
-def c2_wrap (h n : ℕ) := if n < 2*h then n else n-2*h
+def a6 (h n : ℕ) := if n < 2*h then n else n-2*h
 
-def c2_valid (h a : ℕ) (p : c2_B) (k l : ℕ) : Prop :=
+def g0 (h a : ℕ) (p : c2_B) (k l : ℕ) : Prop :=
   let d := c2_dir h k a
-  (if d = 1 then c2_at h l (c2_next h k p) (c2_wrap h (a+1))
-   else c2_at h k p (c2_wrap h (a+1+(if d=0 then 1 else 0)))) = c2_at h k p a + 1
+  (if d = 1 then c2_at h l (a4 h k p) (a6 h (a+1))
+   else c2_at h k p (a6 h (a+1+(if d=0 then 1 else 0)))) = c2_at h k p a + 1
 
 set_option maxHeartbeats 4400000 in
-theorem c2_local (h a b : ℕ) (p : c2_B) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
-    c2_valid h a p (c2_kind h b) (c2_kind h (c2_wrap h (b+1))) := by
+theorem i9 (h a b : ℕ) (p : c2_B) (hh : 4 ≤ h) (ha : a<2*h) (hb : b<2*h) :
+    g0 h a p (a1 h b) (a1 h (a6 h (b+1))) := by
   have eb : b+3≤h ∨ b+2=h ∨ b+1=h ∨ b=h ∨ (b=h+1 ∧ h=4) ∨ (b=h+1 ∧ 5≤h) ∨
       (h+2≤b ∧ b+4≤2*h) ∨ (h+2≤b ∧ b+3=2*h) ∨ b+2=2*h ∨ b+1=2*h := by omega
   rcases eb with e|e|e|e|e|e|e|e|e|e <;>
-    simp (disch := omega) only [c2_kind, c2_wrap, if_pos, if_neg]
+    simp (disch := omega) only [a1, a6, if_pos, if_neg]
   all_goals obtain ⟨x,y,z⟩ := p
-  all_goals simp only [c2_valid, c2_dir, c2_at, c2_gen, c2_next, c2_wrap, c2_off]
+  all_goals simp only [g0, c2_dir, c2_at, c2_gen, a4, a6, c2_off]
   all_goals repeat' first | omega | split <;> try omega
   all_goals try dsimp only at *
   all_goals omega
 
 /-- Bases successives, avant de recoller la dernière ligne à la première. -/
-def c2_bases (h : ℕ) (p : c2_B) : ℕ → c2_B
+def a2 (h : ℕ) (p : c2_B) : ℕ → c2_B
   | 0 => p
-  | b+1 => c2_next h (c2_kind h b) (c2_bases h p b)
+  | b+1 => a4 h (a1 h b) (a2 h p b)
 
 def c2_pow (h : ℕ) : ℕ → c2_B → c2_B
   | 0, p => p
-  | n+1, p => c2_next h 0 (c2_pow h n p)
+  | n+1, p => a4 h 0 (c2_pow h n p)
 
-theorem c2_block (h : ℕ) (p : c2_B) (s n : ℕ)
-    (hb : ∀ j < n, c2_kind h (s+j) = 0 ∨ c2_kind h (s+j) = 4) :
-    c2_bases h p (s+n) = c2_pow h n (c2_bases h p s) := by
+theorem g1 (h : ℕ) (p : c2_B) (s n : ℕ)
+    (hb : ∀ j < n, a1 h (s+j) = 0 ∨ a1 h (s+j) = 4) :
+    a2 h p (s+n) = c2_pow h n (a2 h p s) := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Nat.add_succ, c2_bases, ih (by intro j hj; exact hb j (by omega)), c2_pow]
+    rw [Nat.add_succ, a2, ih (by intro j hj; exact hb j (by omega)), c2_pow]
     rcases hb n (by omega) with e|e <;> rw [e] <;> rfl
 
 def c2_lap (h : ℕ) (p : c2_B) : c2_B :=
-  c2_next h 6 (c2_next h 5 (c2_pow h (h-4)
-    (c2_next h 3 (c2_next h 2 (c2_next h 1 (c2_pow h (h-1) p))))))
+  a4 h 6 (a4 h 5 (c2_pow h (h-4)
+    (a4 h 3 (a4 h 2 (a4 h 1 (c2_pow h (h-1) p))))))
 
-theorem c2_entire (h : ℕ) (p : c2_B) (hh : 4 ≤ h) :
-    c2_bases h p (2*h) = c2_lap h p := by
-  have e := c2_block h p 0 (h-1) (by
-    intro j hj; left; simp [c2_kind, show j+2 ≤ h by omega])
-  simp only [Nat.zero_add, c2_bases] at e
-  have f := c2_block h p (h+2) (h-4) (by
-    intro j hj; right; simp (disch := omega) only [c2_kind, if_pos, if_neg] <;> rfl)
+theorem c7 (h : ℕ) (p : c2_B) (hh : 4 ≤ h) :
+    a2 h p (2*h) = c2_lap h p := by
+  have e := g1 h p 0 (h-1) (by
+    intro j hj; left; simp [a1, show j+2 ≤ h by omega])
+  simp only [Nat.zero_add, a2] at e
+  have f := g1 h p (h+2) (h-4) (by
+    intro j hj; right; simp (disch := omega) only [a1, if_pos, if_neg] <;> rfl)
   rw [show h+2+(h-4)=2*h-2 by omega] at f
-  have s1 : c2_kind h (h-1) = 1 := by simp (disch := omega) only [c2_kind, if_pos, if_neg] <;> rfl
-  have s2 : c2_kind h h = 2 := by simp (disch := omega) only [c2_kind, if_pos, if_neg] <;> rfl
-  have s3 : c2_kind h (h+1) = 3 := by simp (disch := omega) only [c2_kind, if_pos, if_neg] <;> rfl
-  have s5 : c2_kind h (2*h-2) = 5 := by simp (disch := omega) only [c2_kind, if_pos, if_neg] <;> rfl
-  have s6 : c2_kind h (2*h-1) = 6 := by simp (disch := omega) only [c2_kind, if_neg] <;> rfl
-  have up (a b k : ℕ) (eb : b=a+1) (ek : c2_kind h a = k) :
-      c2_bases h p b = c2_next h k (c2_bases h p a) := by rw [eb, c2_bases, ek]
+  have s1 : a1 h (h-1) = 1 := by simp (disch := omega) only [a1, if_pos, if_neg] <;> rfl
+  have s2 : a1 h h = 2 := by simp (disch := omega) only [a1, if_pos, if_neg] <;> rfl
+  have s3 : a1 h (h+1) = 3 := by simp (disch := omega) only [a1, if_pos, if_neg] <;> rfl
+  have s5 : a1 h (2*h-2) = 5 := by simp (disch := omega) only [a1, if_pos, if_neg] <;> rfl
+  have s6 : a1 h (2*h-1) = 6 := by simp (disch := omega) only [a1, if_neg] <;> rfl
+  have up (a b k : ℕ) (eb : b=a+1) (ek : a1 h a = k) :
+      a2 h p b = a4 h k (a2 h p a) := by rw [eb, a2, ek]
   rw [up (2*h-1) (2*h) 6 (by omega) s6, up (2*h-2) (2*h-1) 5 (by omega) s5, f,
     up (h+1) (h+2) 3 rfl s3, up h (h+1) 2 rfl s2, up (h-1) h 1 (by omega) s1, e]
   rfl
 
-def c2_addAll (a : ℕ) (p : c2_B) : c2_B :=
+def b5 (a : ℕ) (p : c2_B) : c2_B :=
   (p.1+a,p.2.1+a,p.2.2+a)
 
-theorem c2_pow_shift (h q r : ℕ) (p : c2_B) (hh : 4 ≤ h) :
-    c2_pow h (3*q+r) p = c2_addAll (q*(2*h)) (c2_pow h r p) := by
+theorem f1 (h q r : ℕ) (p : c2_B) (hh : 4 ≤ h) :
+    c2_pow h (3*q+r) p = b5 (q*(2*h)) (c2_pow h r p) := by
   induction q with
-  | zero => simp [c2_addAll]
+  | zero => simp [b5]
   | succ q ih =>
     rw [show 3*(q+1)+r = (3*q+r)+3 by omega, Nat.succ_mul q (2*h)]
-    simp only [c2_pow, ih, c2_next, c2_addAll]
+    simp only [c2_pow, ih, a4, b5]
     congr 1 <;> first | omega | (congr 1 <;> omega)
 
 def c2_sum (p : c2_B) := p.1+p.2.1+p.2.2
 
-theorem c2_sum_next (h k : ℕ) (p : c2_B) (hh : 4 ≤ h) :
-    c2_sum (c2_next h k p) = c2_sum p + 2*h := by
+theorem g2 (h k : ℕ) (p : c2_B) (hh : 4 ≤ h) :
+    c2_sum (a4 h k p) = c2_sum p + 2*h := by
   obtain ⟨x,y,z⟩ := p
   obtain hd : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ 6 ≤ k := by omega
   rcases hd with rfl|rfl|rfl|rfl|rfl|rfl|hd <;>
     (try obtain ⟨k,rfl⟩ : ∃ u, k = u+6 := ⟨k-6, by omega⟩) <;>
-    simp only [c2_next, c2_sum] <;> (try split) <;> (try dsimp only) <;> omega
+    simp only [a4, c2_sum] <;> (try split) <;> (try dsimp only) <;> omega
 
-theorem c2_sum_bases (h b : ℕ) (p : c2_B) (hh : 4 ≤ h) :
-    c2_sum (c2_bases h p b) = c2_sum p + b*(2*h) := by
+theorem f2 (h b : ℕ) (p : c2_B) (hh : 4 ≤ h) :
+    c2_sum (a2 h p b) = c2_sum p + b*(2*h) := by
   induction b with
-  | zero => simp [c2_bases]
-  | succ b ih => rw [c2_bases, c2_sum_next h _ _ hh, ih, Nat.succ_mul b (2*h)]; omega
+  | zero => simp [a2]
+  | succ b ih => rw [a2, g2 h _ _ hh, ih, Nat.succ_mul b (2*h)]; omega
 
 /- À un tour près, les trois bases sont permutées par un 3-cycle. -/
 set_option maxHeartbeats 1400000 in
-theorem c2_monodromy (h : ℕ) (hh : 4 ≤ h) (x y z : ℕ) :
+theorem c5 (h : ℕ) (hh : 4 ≤ h) (x y z : ℕ) :
     let w := c2_lap h (0,0,0)
     c2_lap h (x,y,z) = if h%2=0 then (w.1+y,w.2.1+z,w.2.2+x)
                            else (w.1+z,w.2.1+x,w.2.2+y) := by
@@ -942,81 +931,81 @@ theorem c2_monodromy (h : ℕ) (hh : 4 ≤ h) (x y z : ℕ) :
   have ha : h-4=3*q+r := by dsimp [q,r]; omega
   have hb : h-1=3*(q+1)+r := by omega
   have hr : r<3 := Nat.mod_lt _ (by decide)
-  simp only [c2_lap, ha, hb, c2_pow_shift h _ _ _ hh]
+  simp only [c2_lap, ha, hb, f1 h _ _ _ hh]
   interval_cases r <;> by_cases he : h%2=0 <;>
-    simp only [c2_pow, c2_next, c2_addAll, he, if_true, if_false, zero_add] <;>
+    simp only [c2_pow, a4, b5, he, if_true, if_false, zero_add] <;>
     congr 1 <;> first | omega | (congr 1 <;> omega)
 
-theorem c2_fixed (h : ℕ) (hh : 4 ≤ h) :
-    ∃ p : c2_B, ∀ a, (c2_at h 0 (c2_bases h p (2*h)) a : ZMod ((2*h)^2)) =
+theorem j0 (h : ℕ) (hh : 4 ≤ h) :
+    ∃ p : c2_B, ∀ a, (c2_at h 0 (a2 h p (2*h)) a : ZMod ((2*h)^2)) =
                         (c2_at h 0 p a : ZMod ((2*h)^2)) := by
   obtain ⟨A,B,C,e⟩ : ∃ A B C, c2_lap h (0,0,0) = (A,B,C) := by
     obtain ⟨A,B,C⟩ := c2_lap h (0,0,0)
     exact ⟨_,_,_,rfl⟩
-  have hs := c2_sum_bases h (2*h) (0,0,0) hh
-  rw [c2_entire h _ hh, e] at hs
+  have hs := f2 h (2*h) (0,0,0) hh
+  rw [c7 h _ hh, e] at hs
   have ht : A+B+C=(2*h)^2 := by simpa [c2_sum, pow_two] using hs
   have hz : (A : ZMod ((2*h)^2))+B+C=0 := by
     rw [← Nat.cast_add, ← Nat.cast_add, ht, ZMod.natCast_self]
   by_cases he : h%2=0
   · refine ⟨(0,B+C,C), ?_⟩
     intro a
-    rw [c2_entire h _ hh, c2_monodromy h hh, e, if_pos he]
+    rw [c7 h _ hh, c5 h hh, e, if_pos he]
     simp only [c2_at, c2_gen]
     split_ifs <;> push_cast <;> first | ring1 | linear_combination hz
   · refine ⟨(0,B,B+C), ?_⟩
     intro a
-    rw [c2_entire h _ hh, c2_monodromy h hh, e, if_neg he]
+    rw [c7 h _ hh, c5 h hh, e, if_neg he]
     simp only [c2_at, c2_gen]
     split_ifs <;> push_cast <;> first | ring1 | linear_combination hz
 
 theorem c2_up (h : ℕ) (p : c2_B) (hh : 4 ≤ h)
-    (hp : ∀ a, (c2_at h 0 (c2_bases h p (2*h)) a : ZMod ((2*h)^2)) =
+    (hp : ∀ a, (c2_at h 0 (a2 h p (2*h)) a : ZMod ((2*h)^2)) =
                         (c2_at h 0 p a : ZMod ((2*h)^2)))
     (b a : ℕ) (hb : b<2*h) :
-    let t := c2_wrap h (b+1)
-    (c2_at h (c2_kind h t) (c2_bases h p t) a : ZMod ((2*h)^2)) =
-      (c2_at h (c2_kind h t) (c2_next h (c2_kind h b) (c2_bases h p b)) a : ZMod ((2*h)^2)) := by
+    let t := a6 h (b+1)
+    (c2_at h (a1 h t) (a2 h p t) a : ZMod ((2*h)^2)) =
+      (c2_at h (a1 h t) (a4 h (a1 h b) (a2 h p b)) a : ZMod ((2*h)^2)) := by
   dsimp only
-  change (c2_at h _ _ a : ZMod ((2*h)^2)) = (c2_at h _ (c2_bases h p (b+1)) a : ZMod ((2*h)^2))
-  unfold c2_wrap
+  change (c2_at h _ _ a : ZMod ((2*h)^2)) = (c2_at h _ (a2 h p (b+1)) a : ZMod ((2*h)^2))
+  unfold a6
   split_ifs with e
   · rfl
   · have eb : b+1=2*h := by omega
     rw [eb, Nat.sub_self]
-    have e0 : c2_kind h 0=0 := by simp [c2_kind, show 0+2 ≤ h by omega]
-    simp only [e0, c2_bases]
+    have e0 : a1 h 0=0 := by simp [a1, show 0+2 ≤ h by omega]
+    simp only [e0, a2]
     exact (hp a).symm
 
-theorem c2_val_inc (h : ℕ) [NeZero (2*h)] (hh : 4 ≤ h) (i : ZMod (2*h)) (n : ℕ) (hn : n≤2) :
-    (i+n).val = c2_wrap h (i.val+n) := by
+theorem d4 (h : ℕ) [NeZero (2*h)] (hh : 4 ≤ h) (i : ZMod (2*h)) (n : ℕ) (hn : n≤2) :
+    (i+n).val = a6 h (i.val+n) := by
   have en : (n : ZMod (2*h)).val = n := by rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
-  unfold c2_wrap
+  unfold a6
   split_ifs with e
   · rw [ZMod.val_add_of_lt (by simpa [en] using e), en]
   · rw [ZMod.val_add_of_le (by rw [en]; omega), en]
 
 /-- couleur 2 (GPT26 §4). -/
-theorem hoCert2 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
+theorem j8 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf (hoA m) (hoB m) 2 p) = pos p + 1 := by
   obtain ⟨h, rfl⟩ : ∃ h, m = 2*h := by
     obtain ⟨h, e⟩ := hm
     exact ⟨h, by omega⟩
   have hh : 4 ≤ h := by omega
-  obtain ⟨p, hp⟩ := c2_fixed h hh
-  let F (b a : ℕ) := c2_at h (c2_kind h b) (c2_bases h p b) a
+  obtain ⟨p, hp⟩ := j0 h hh
+  let F (b a : ℕ) := c2_at h (a1 h b) (a2 h p b) a
   refine ⟨fun z => (F z.2.val z.1.val : ZMod ((2*h)^2)), ?_⟩
   rintro ⟨i,j⟩
-  let d := c2_dir h (c2_kind h j.val) i.val
-  have e := c2_local h i.val j.val (c2_bases h p j.val) hh (ZMod.val_lt _) (ZMod.val_lt _)
-  change (if d=1 then c2_at h (c2_kind h (c2_wrap h (j.val+1)))
-     (c2_next h (c2_kind h j.val) (c2_bases h p j.val)) (c2_wrap h (i.val+1))
-     else F j.val (c2_wrap h (i.val+1+(if d=0 then 1 else 0)))) = F j.val i.val + 1 at e
-  have v1 (z : ZMod (2*h)) : (z+1).val = c2_wrap h (z.val+1) := by
-    simpa using c2_val_inc h hh z 1 (by decide)
-  have v2 (z : ZMod (2*h)) : (z+1+1).val = c2_wrap h (z.val+1+1) := by
-    simpa [add_assoc, one_add_one_eq_two] using c2_val_inc h hh z 2 (by decide)
+  let d := c2_dir h (a1 h j.val) i.val
+  have e := i9 h i.val j.val (a2 h p j.val) hh (ZMod.val_lt _) (ZMod.val_lt _)
+  change (if d=1 then c2_at h (a1 h (a6 h (j.val+1)))
+     (a4 h (a1 h j.val) (a2 h p j.val)) (a6 h (i.val+1))
+     else F j.val (a6 h (i.val+1+(if d=0 then 1 else 0)))) = F j.val i.val + 1 at e
+  have v1 (z : ZMod (2*h)) : (z+1).val = a6 h (z.val+1) := by
+    simpa using d4 h hh z 1 (by decide)
+  have v2 (z : ZMod (2*h)) : (z+1+1).val = a6 h (z.val+1+1) := by
+    simpa [add_assoc, one_add_one_eq_two] using d4 h hh z 2 (by decide)
   rw [c2_ret h hh]
   change (F (if d=1 then j+1 else j).val ((if d=0 then i+1 else i)+1).val : ZMod ((2*h)^2)) =
          (F j.val i.val : ZMod ((2*h)^2)) + 1
@@ -1035,7 +1024,7 @@ theorem hoCert2 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     exact_mod_cast congrArg (fun n : ℕ => (n : ZMod ((2*h)^2))) e
 
 /-- Codage des pas : horizontal, vertical, diagonal, double horizontal, double vertical. -/
-def c0_move (m x y : ℕ) : ℕ :=
+def a3 (m x y : ℕ) : ℕ :=
   let h := m / 2
   if y + 1 = m then
     if x + 1 = h ∨ x = h ∨ x + 2 = m then 2 else 3
@@ -1069,7 +1058,7 @@ def c0_dy : ℕ → ℕ
 def c0_pt (m : ℕ) [NeZero m] (x y : ℕ) : ZMod m × ZMod m :=
   (-(x : ZMod m) - y, x)
 
-lemma c0_sum_cases (m x y a : ℕ) [NeZero m] (h8 : 8 ≤ m)
+lemma f3 (m x y a : ℕ) [NeZero m] (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) (ha : a < m)
     (he : (a : ZMod m) = - (x : ZMod m) - y - 2) :
     a+x+y+2 = m ∨ a+x+y+2 = 2*m := by
@@ -1082,7 +1071,7 @@ lemma c0_sum_cases (m x y a : ℕ) [NeZero m] (h8 : 8 ≤ m)
   interval_cases k <;> simp_all <;> omega
 
 /-- Direction du premier pas, avec des coordonnées naturelles. -/
-def c0_first (m a b : ℕ) : ℕ :=
+def b1 (m a b : ℕ) : ℕ :=
   let h := m / 2
   if a = 0 then (if b = m-2 then 2 else if b = m-1 then 1 else 0)
   else if a = 1 then (if b = m-2 then 2 else if b = m-1 then 2 else 0)
@@ -1101,97 +1090,97 @@ def c0_first (m a b : ℕ) : ℕ :=
     (if b+3 ≤ h then 0 else if b+2 = h then 1 else if b+3 ≤ m then 0 else if b = m-2 then
       (if m%4 = 0 then 1 else 2) else 0)
 
-def c0_read (p : Equiv.Perm (Fin 3)) : ℕ := (p 0).val
+def c6 (p : Equiv.Perm (Fin 3)) : ℕ := (p 0).val
 
-lemma c0_read_ite (c : Prop) [Decidable c] (p q : Equiv.Perm (Fin 3)) :
-    c0_read (if c then p else q) = if c then c0_read p else c0_read q :=
-  apply_ite c0_read c p q
+lemma g3 (c : Prop) [Decidable c] (p q : Equiv.Perm (Fin 3)) :
+    c6 (if c then p else q) = if c then c6 p else c6 q :=
+  apply_ite c6 c p q
 
-lemma c0_first_ok (m : ℕ) [NeZero m] (i j : ZMod m) :
-    (hoA m i j 0).val = c0_first m i.val j.val := by
-  unfold hoA c0_first
+lemma c9 (m : ℕ) [NeZero m] (i j : ZMod m) :
+    (hoA m i j 0).val = b1 m i.val j.val := by
+  unfold hoA b1
   dsimp only
-  change c0_read _ = _
-  simp only [c0_read_ite]
+  change c6 _ = _
+  simp only [g3]
   rfl
 
-def c0_code (m a d : ℕ) : ℕ :=
+def b6 (m a d : ℕ) : ℕ :=
   let a' := if d = 0 then (if a+1=m then 0 else a+1) else a
   if a'+1 = m/2 ∨ a' = m/2 then
     if d = 0 then 1 else if d = 1 then 2 else 4
   else if d = 0 then 0 else if d = 1 then 3 else 2
 
-lemma c0_branch {α : Type*} (P : α → Prop) {c : Prop} [Decidable c] {a b : α}
+lemma a5 {α : Type*} (P : α → Prop) {c : Prop} [Decidable c] {a b : α}
     (h : c → P a) (k : ¬c → P b) : P (if c then a else b) := by
   split_ifs with hc
   · exact h hc
   · exact k hc
 
-lemma c0_branch_left {c : Prop} [Decidable c] {a b v : ℕ}
+lemma d5 {c : Prop} [Decidable c] {a b v : ℕ}
     (h : c → a = v) (k : ¬c → b = v) : (if c then a else b) = v :=
-  c0_branch (· = v) h k
+  a5 (· = v) h k
 
-lemma c0_branch_right {c : Prop} [Decidable c] {a b v : ℕ}
+lemma b4 {c : Prop} [Decidable c] {a b v : ℕ}
     (h : c → v = a) (k : ¬c → v = b) : v = (if c then a else b) :=
-  c0_branch (v = ·) h k
+  a5 (v = ·) h k
 
 
 /-- Les deux dernières colonnes sont déterminées par un seuil commun. -/
 def c0_cut (m : ℕ) := if m%4 = 0 then m/2+1 else m/2-2
 
-def c0_short (m a b : ℕ) : ℕ :=
+def b0 (m a b : ℕ) : ℕ :=
   if b+2 < m then (if a+b+1 = m then 1 else 0)
   else if b+2=m then (if a=c0_cut m then 1 else if a≤1 ∨ c0_cut m < a then 2 else 0)
   else if a=0 then 1 else if a < c0_cut m then 2 else 0
 
 set_option maxHeartbeats 2000000 in
-lemma c0_short_ok (m a b : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m) (ha : a < m) (hb : b < m) :
-    c0_first m a b = c0_short m a b := by
-  let P := fun d => d = c0_short m a b
+lemma g4 (m a b : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m) (ha : a < m) (hb : b < m) :
+    b1 m a b = b0 m a b := by
+  let P := fun d => d = b0 m a b
   change P _
-  unfold c0_first
+  unfold b1
   dsimp only
-  repeat' (apply c0_branch P <;> intro)
-  all_goals by_cases hp : m%4 = 0 <;> simp only [P, c0_short, c0_cut, hp, ↓reduceIte]
-  all_goals repeat' first | rfl | omega | (apply c0_branch_right <;> intro)
+  repeat' (apply a5 P <;> intro)
+  all_goals by_cases hp : m%4 = 0 <;> simp only [P, b0, c0_cut, hp, ↓reduceIte]
+  all_goals repeat' first | rfl | omega | (apply b4 <;> intro)
 
-lemma c0_pred_short (m a b u v : ℕ) (h8 : 8 ≤ m) (ha : a < m) (hb : b < m)
+lemma e3 (m a b u v : ℕ) (h8 : 8 ≤ m) (ha : a < m) (hb : b < m)
     (hu : (u+1=a ∨ (a=0 ∧ u+1=m))) (hv : (v+1=b ∨ (b=0 ∧ v+1=m))) :
-    c0_short m a b = 2 ∨ c0_short m u b = 0 ∨ c0_short m a v = 1 := by
+    b0 m a b = 2 ∨ b0 m u b = 0 ∨ b0 m a v = 1 := by
   have hc : 2 ≤ c0_cut m ∧ c0_cut m+1 < m := by unfold c0_cut; split <;> omega
   generalize ht : c0_cut m = t at hc ⊢
-  unfold c0_short
+  unfold b0
   rw [ht]
   split_ifs <;> omega
 
-def c0_simple (m a d : ℕ) : ℕ :=
+def b7 (m a d : ℕ) : ℕ :=
   if d = 0 then (if a+2=m/2 ∨ a+1=m/2 then 1 else 0)
   else if a+1=m/2 ∨ a=m/2 then (if d=1 then 2 else 4) else (if d=1 then 3 else 2)
 
-lemma c0_simple_ok (m a d : ℕ) (h8 : 8 ≤ m) :
-    c0_code m a d = c0_simple m a d := by
-  unfold c0_code c0_simple
+lemma f4 (m a d : ℕ) (h8 : 8 ≤ m) :
+    b6 m a d = b7 m a d := by
+  unfold b6 b7
   dsimp only
   split_ifs <;> omega
 
 set_option maxHeartbeats 6000000 in
-lemma c0_code_ok (m a x y : ℕ) (hm : m = 2*(m/2)) (h8 : 8 ≤ m)
+lemma g9 (m a x y : ℕ) (hm : m = 2*(m/2)) (h8 : 8 ≤ m)
     (ha : a < m) (hx : x < m) (hy : y < m) (hs : a+x+y+2 = m ∨ a+x+y+2 = 2*m) :
-    c0_code m a (c0_first m a x) = c0_move m x y := by
-  rw [c0_simple_ok _ _ _ h8]
-  let P := fun d => c0_simple m a d = c0_move m x y
+    b6 m a (b1 m a x) = a3 m x y := by
+  rw [f4 _ _ _ h8]
+  let P := fun d => b7 m a d = a3 m x y
   change P _
-  unfold c0_first
+  unfold b1
   dsimp only
-  repeat' (apply c0_branch P <;> intro)
-  all_goals dsimp [P, c0_simple, c0_move]
+  repeat' (apply a5 P <;> intro)
+  all_goals dsimp [P, b7, a3]
   all_goals
-    repeat' first | rfl | omega | (apply c0_branch_left <;> intro) |
-      (apply c0_branch_right <;> intro)
+    repeat' first | rfl | omega | (apply d5 <;> intro) |
+      (apply b4 <;> intro)
 
 
 
-lemma c0_val_inc {m : ℕ} [NeZero m] (u : ZMod m) :
+lemma c2 {m : ℕ} [NeZero m] (u : ZMod m) :
     (u+1).val = if u.val+1=m then 0 else u.val+1 := by
   rw [show u+1 = ((u.val+1 : ℕ) : ZMod m) by simp]
   rw [ZMod.val_natCast]
@@ -1200,37 +1189,37 @@ lemma c0_val_inc {m : ℕ} [NeZero m] (u : ZMod m) :
   · rw [h, Nat.mod_self]
   · exact Nat.mod_eq_of_lt (by omega)
 
-lemma c0_val_x {m : ℕ} [NeZero m] {x : ℕ} (hx : x < m) :
+lemma d6 {m : ℕ} [NeZero m] {x : ℕ} (hx : x < m) :
     (x : ZMod m).val = x := by rw [ZMod.val_natCast, Nat.mod_eq_of_lt hx]
 
-lemma c0_ret_dir (m x y : ℕ) [NeZero m] (d : Fin 3) :
+lemma h4 (m x y : ℕ) [NeZero m] (d : Fin 3) :
     let u := -(x : ZMod m) - y - 2
     let r := mv d (u, (x : ZMod m))
-    let t := c0_code m u.val d.val
+    let t := b6 m u.val d.val
     mv (hoB m r.1 r.2 0) r = c0_pt m (x + c0_dx t) (y + c0_dy t) := by
   dsimp only
   fin_cases d <;>
-    simp only [mv, hoB, c0_pt, c0_code, Fin.isValue, Fin.reduceFinMk, Fin.val_zero,
-      Fin.val_one, Fin.reduceEq, ↓reduceIte, c0_val_inc]
+    simp only [mv, hoB, c0_pt, b6, Fin.isValue, Fin.reduceFinMk, Fin.val_zero,
+      Fin.val_one, Fin.reduceEq, ↓reduceIte, c2]
   all_goals split_ifs <;> simp_all [c0_dx, c0_dy] <;> try ring <;> simp
 
 lemma c0_ret (m x y : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) :
     retOf (hoA m) (hoB m) 0 (c0_pt m x y) =
-      c0_pt m (x+c0_dx (c0_move m x y)) (y+c0_dy (c0_move m x y)) := by
+      c0_pt m (x+c0_dx (a3 m x y)) (y+c0_dy (a3 m x y)) := by
   let u := -(x : ZMod m) - y - 2
-  have hs := c0_sum_cases m x y u.val h8 hx hy u.val_lt (ZMod.natCast_zmod_val u)
+  have hs := f3 m x y u.val h8 hx hy u.val_lt (ZMod.natCast_zmod_val u)
   have he : m = 2*(m/2) := by obtain ⟨k,hk⟩ := hm; omega
-  have hc := c0_code_ok m u.val x y he h8 u.val_lt hx hy hs
-  rw [← c0_val_x hx, ← c0_first_ok] at hc
-  change c0_code m u.val (hoA m u (x : ZMod m) 0).val = _ at hc
-  rw [c0_val_x hx] at hc
+  have hc := g9 m u.val x y he h8 u.val_lt hx hy hs
+  rw [← d6 hx, ← c9] at hc
+  change b6 m u.val (hoA m u (x : ZMod m) 0).val = _ at hc
+  rw [d6 hx] at hc
   rw [← hc]
-  exact c0_ret_dir m x y (hoA m u (x : ZMod m) 0)
+  exact h4 m x y (hoA m u (x : ZMod m) 0)
 
 
 /-- Un rang qui croît, sauf au passage par la racine, exclut tout deuxième cycle. -/
-lemma c0_rank_cert {α β : Type*} [Fintype α] [LinearOrder β] (N : ℕ) [NeZero N]
+lemma f5 {α β : Type*} [Fintype α] [LinearOrder β] (N : ℕ) [NeZero N]
     (hN : Fintype.card α = N) (f : α → α) (hf : Function.Surjective f)
     (o : α) (R : α → β) (hR : ∀ a, f a = o ∨ R a < R (f a)) :
     ∃ pos : α → ZMod N, ∀ a, pos (f a) = pos a + 1 := by
@@ -1255,7 +1244,7 @@ lemma c0_rank_cert {α β : Type*} [Fintype α] [LinearOrder β] (N : ℕ) [NeZe
     obtain ⟨k,hk,he⟩ := hcy.exists_pow_eq (Finset.mem_univ o) (Finset.mem_univ a)
     refine ⟨k, ?_⟩
     change (σ ^ (k : ZMod N).val) o = a
-    rw [c0_val_x (by simpa [hN] using hk), he]
+    rw [d6 (by simpa [hN] using hk), he]
   let e := Equiv.ofBijective g ((Fintype.bijective_iff_surjective_and_card g).mpr
     ⟨hg, by rw [ZMod.card, hN]⟩)
   refine ⟨e.symm, ?_⟩
@@ -1265,27 +1254,27 @@ lemma c0_rank_cert {α β : Type*} [Fintype α] [LinearOrder β] (N : ℕ) [NeZe
   apply e.injective
   rw [e.apply_symm_apply]
   change σ ((σ ^ z.val) o) = (σ ^ (z+1).val) o
-  rw [c0_val_inc, ← Equiv.Perm.mul_apply, ← pow_succ']
+  rw [c2, ← Equiv.Perm.mul_apply, ← pow_succ']
   split_ifs with hz
   · rw [hz, pow_zero]
     simpa [hN] using hcy.pow_card_apply (Finset.mem_univ o)
   · rfl
 
 
-lemma c0_dec_val {m : ℕ} [NeZero m] (i : ZMod m) :
+lemma d7 {m : ℕ} [NeZero m] (i : ZMod m) :
     (i-1).val+1=i.val ∨ (i.val=0 ∧ (i-1).val+1=m) := by
-  have h := c0_val_inc (i-1)
+  have h := c2 (i-1)
   rw [sub_add_cancel] at h
   split_ifs at h <;> omega
 
-lemma c0_surjA (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
+lemma j1 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     Function.Surjective (fun p : ZMod m × ZMod m => mv (hoA m p.1 p.2 0) p) := by
   rintro ⟨i,j⟩
   have he : m = 2*(m/2) := by obtain ⟨k,hk⟩ := hm; omega
-  have hdir (u v : ZMod m) : (hoA m u v 0).val = c0_short m u.val v.val :=
-    (c0_first_ok m u v).trans (c0_short_ok m _ _ he h8 u.val_lt v.val_lt)
-  rcases c0_pred_short m i.val j.val (i-1).val (j-1).val h8 i.val_lt j.val_lt
-    (c0_dec_val i) (c0_dec_val j) with h | h | h
+  have hdir (u v : ZMod m) : (hoA m u v 0).val = b0 m u.val v.val :=
+    (c9 m u v).trans (g4 m _ _ he h8 u.val_lt v.val_lt)
+  rcases e3 m i.val j.val (i-1).val (j-1).val h8 i.val_lt j.val_lt
+    (d7 i) (d7 j) with h | h | h
   · have e : hoA m i j 0 = 2 := Fin.ext ((hdir _ _).trans h)
     exact ⟨(i,j), by simp [e, mv]⟩
   · have e : hoA m (i-1) j 0 = 0 := Fin.ext ((hdir _ _).trans h)
@@ -1293,7 +1282,7 @@ lemma c0_surjA (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
   · have e : hoA m i (j-1) 0 = 1 := Fin.ext ((hdir _ _).trans h)
     exact ⟨(i,j-1), by simp [e, mv]⟩
 
-lemma c0_surj (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
+lemma j9 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     Function.Surjective (retOf (hoA m) (hoB m) 0) := by
   have hB : Function.Surjective (fun p : ZMod m × ZMod m => mv (hoB m p.1 p.2 0) p) := by
     rintro ⟨i,j⟩
@@ -1302,7 +1291,7 @@ lemma c0_surj (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     · exact ⟨(i,j-1), by simp [h, mv, hoB]⟩
   intro p
   obtain ⟨r,hr⟩ := hB p
-  obtain ⟨q,hq⟩ := c0_surjA m hm h8 r
+  obtain ⟨q,hq⟩ := j1 m hm h8 r
   refine ⟨(q.1+2,q.2), ?_⟩
   simpa [retOf, hq] using hr
 
@@ -1326,7 +1315,7 @@ def c0_col (m x y : ℕ) : ℕ :=
     let base := (if m%4=0 then 2 else 3) + 2*m+y
     if x+y < m+h then base else if x+y=m+h then base+2 else base+4
 
-def c0_stage (m x y : ℕ) : ℕ :=
+def b2 (m x y : ℕ) : ℕ :=
   if y=0 then
     if x < m/2 then 0 else if x+1=m then 6 else if x=m/2 then
       (if m%4=0 then 2 else 4) else (if m%4=0 then 4 else 2)
@@ -1342,7 +1331,7 @@ def c0_ord (m x y : ℕ) : ℕ :=
   else if y=h+2 ∧ m%4≠0 then (if x+2=m then 0 else x+1) else x
 
 def c0_key (m x y : ℕ) : ℕ ×ₗ (ℕ ×ₗ ℕ) :=
-  toLex (c0_stage m x y, toLex (y,c0_ord m x y))
+  toLex (b2 m x y, toLex (y,c0_ord m x y))
 
 lemma c0_dx0 : c0_dx 0 = 1 := rfl
 lemma c0_dy0 : c0_dy 0 = 0 := rfl
@@ -1355,64 +1344,64 @@ lemma c0_dy3 : c0_dy 3 = 0 := rfl
 lemma c0_dx4 : c0_dx 4 = 0 := rfl
 lemma c0_dy4 : c0_dy 4 = 2 := rfl
 
-lemma c0_colL {c : Prop} [Decidable c] {a b v : ℕ}
+lemma k0 {c : Prop} [Decidable c] {a b v : ℕ}
     (h : c → a%3 = v%3) (k : ¬c → b%3 = v%3) : (if c then a else b)%3 = v%3 :=
-  c0_branch (fun t => t%3 = v%3) h k
+  a5 (fun t => t%3 = v%3) h k
 
-lemma c0_colR {c : Prop} [Decidable c] {a b v : ℕ}
+lemma k1 {c : Prop} [Decidable c] {a b v : ℕ}
     (h : c → v%3 = a%3) (k : ¬c → v%3 = b%3) : v%3 = (if c then a else b)%3 :=
-  c0_branch (fun t => v%3 = t%3) h k
+  a5 (fun t => v%3 = t%3) h k
 
 
-lemma c0_colLY {c : Prop} [Decidable c] {a b v : ℕ} (h : c)
+lemma j2 {c : Prop} [Decidable c] {a b v : ℕ} (h : c)
     (k : a%3 = v%3) : (if c then a else b)%3 = v%3 := by rwa [if_pos h]
-lemma c0_colLN {c : Prop} [Decidable c] {a b v : ℕ} (h : ¬c)
+lemma j3 {c : Prop} [Decidable c] {a b v : ℕ} (h : ¬c)
     (k : b%3 = v%3) : (if c then a else b)%3 = v%3 := by rwa [if_neg h]
-lemma c0_colRY {c : Prop} [Decidable c] {a b v : ℕ} (h : c)
+lemma j4 {c : Prop} [Decidable c] {a b v : ℕ} (h : c)
     (k : v%3 = a%3) : v%3 = (if c then a else b)%3 := by rwa [if_pos h]
-lemma c0_colRN {c : Prop} [Decidable c] {a b v : ℕ} (h : ¬c)
+lemma j5 {c : Prop} [Decidable c] {a b v : ℕ} (h : ¬c)
     (k : v%3 = b%3) : v%3 = (if c then a else b)%3 := by rwa [if_neg h]
 
 set_option maxHeartbeats 4000000 in
-lemma c0_col_path (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
+lemma g5 (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) (hX : X < m) (hY : Y < m) (hy0 : y ≠ 0) (hY0 : Y ≠ 0) :
-    let d := c0_move m x y
+    let d := a3 m x y
     (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=y+c0_dy d ∨ Y+m=y+c0_dy d) →
     c0_col m x y % 3 = c0_col m X Y % 3 := by
   let Q := fun d => (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=y+c0_dy d ∨ Y+m=y+c0_dy d) →
     c0_col m x y % 3 = c0_col m X Y % 3
   change Q _
   by_cases hp : m%4=0
-  all_goals simp only [c0_move, hp, ↓reduceIte]
-  all_goals repeat' (apply c0_branch Q <;> intro)
+  all_goals simp only [a3, hp, ↓reduceIte]
+  all_goals repeat' (apply a5 Q <;> intro)
   all_goals simp only [Q,c0_dx0, c0_dy0, c0_dx1, c0_dy1, c0_dx2, c0_dy2, c0_dx3, c0_dy3, c0_dx4, c0_dy4]
   all_goals intro ex ey
   all_goals try (exfalso; omega)
   all_goals simp only [c0_col, hp, ↓reduceIte, ne_eq, not_true_eq_false, not_false_eq_true,
     false_and, true_and, and_false, and_true, or_false, false_or]
   all_goals repeat' first
-    | (apply c0_colLY; · omega)
-    | (apply c0_colLN; · omega)
-    | (apply c0_colL <;> intro)
-    | (apply c0_colRY; · omega)
-    | (apply c0_colRN; · omega)
-    | (apply c0_colR <;> intro)
+    | (apply j2; · omega)
+    | (apply j3; · omega)
+    | (apply k0 <;> intro)
+    | (apply j4; · omega)
+    | (apply j5; · omega)
+    | (apply k1 <;> intro)
     | omega
 
-lemma c0_move_zero (m x : ℕ) (h8 : 8 ≤ m) (hx : x < m) :
-    c0_move m x 0 = if x+2=m then 2 else if x+1=m/2 ∨ x=m/2 then 1 else 0 := by
-  unfold c0_move
+lemma f6 (m x : ℕ) (h8 : 8 ≤ m) (hx : x < m) :
+    a3 m x 0 = if x+2=m then 2 else if x+1=m/2 ∨ x=m/2 then 1 else 0 := by
+  unfold a3
   dsimp only
   split_ifs <;> omega
 
 set_option maxHeartbeats 1000000 in
-lemma c0_section_from (m x X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
+lemma d0 (m x X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
     (hx : x < m) (hX : X < m) (hY : Y < m) :
-    let d := c0_move m x 0
+    let d := a3 m x 0
     (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=c0_dy d ∨ Y+m=c0_dy d) →
     X=0 ∧ Y=0 ∨ c0_key m x 0 < c0_key m X Y := by
   dsimp only
-  rw [c0_move_zero m x h8 hx]
+  rw [f6 m x h8 hx]
   by_cases hp : m%4=0
   all_goals by_cases h₂ : x+2=m
   all_goals by_cases h₁ : x+1=m/2
@@ -1426,22 +1415,22 @@ lemma c0_section_from (m x X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
   all_goals right
   all_goals by_cases ha : x < m/2
   all_goals try (exfalso; omega)
-  all_goals simp (disch := omega) only [c0_key, Prod.Lex.toLex_lt_toLex, c0_stage, c0_col,
+  all_goals simp (disch := omega) only [c0_key, Prod.Lex.toLex_lt_toLex, b2, c0_col,
     c0_ord, hp, ↓reduceIte, if_pos, if_neg, not_true_eq_false, not_false_eq_true,
     and_false, false_and, true_and, and_true, or_false, false_or] <;> omega
 
 set_option maxHeartbeats 1000000 in
-lemma c0_section_to (m x y X : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
+lemma e4 (m x y X : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) (hX : X < m) (hy0 : y ≠ 0) :
-    let d := c0_move m x y
+    let d := a3 m x y
     (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (0=y+c0_dy d ∨ m=y+c0_dy d) →
     c0_key m x y < c0_key m X 0 := by
   let Q := fun d => (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (0=y+c0_dy d ∨ m=y+c0_dy d) →
     c0_key m x y < c0_key m X 0
   change Q _
-  unfold c0_move
+  unfold a3
   dsimp only
-  repeat' (apply c0_branch Q <;> intro)
+  repeat' (apply a5 Q <;> intro)
   all_goals simp only [Q,c0_dx0, c0_dy0, c0_dx1, c0_dy1, c0_dx2, c0_dy2, c0_dx3, c0_dy3, c0_dx4, c0_dy4]
   all_goals intro ex ey
   all_goals try (exfalso; omega)
@@ -1450,22 +1439,22 @@ lemma c0_section_to (m x y X : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
   all_goals by_cases h₁ : x+1=m/2
   all_goals by_cases h₀ : x=m/2
   all_goals try (exfalso; omega)
-  all_goals simp (disch := omega) only [c0_key, Prod.Lex.toLex_lt_toLex, c0_stage, c0_col,
+  all_goals simp (disch := omega) only [c0_key, Prod.Lex.toLex_lt_toLex, b2, c0_col,
     c0_ord, hp, ↓reduceIte, if_pos, if_neg, not_true_eq_false, not_false_eq_true,
     and_false, false_and, true_and, and_true, or_false, false_or] <;> omega
 
 set_option maxHeartbeats 1500000 in
-lemma c0_ord_path (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
+lemma g6 (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) (hX : X < m) (hY : Y < m) (hY0 : Y ≠ 0) :
-    let d := c0_move m x y
+    let d := a3 m x y
     (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=y+c0_dy d ∨ Y+m=y+c0_dy d) →
     y < Y ∨ y=Y ∧ c0_ord m x y < c0_ord m X Y := by
   let Q := fun d => (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=y+c0_dy d ∨ Y+m=y+c0_dy d) →
     y < Y ∨ y=Y ∧ c0_ord m x y < c0_ord m X Y
   change Q _
-  unfold c0_move
+  unfold a3
   dsimp only
-  repeat' (apply c0_branch Q <;> intro)
+  repeat' (apply a5 Q <;> intro)
   all_goals simp only [Q,c0_dx0, c0_dy0, c0_dx1, c0_dy1, c0_dx2, c0_dy2, c0_dx3, c0_dy3, c0_dx4, c0_dy4]
   all_goals intro ex ey
   all_goals first | (left; omega) | (right; constructor; · omega)
@@ -1475,38 +1464,38 @@ lemma c0_ord_path (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
   all_goals dsimp only
   all_goals split_ifs <;> omega
 
-lemma c0_key_path (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
+lemma g7 (m x y X Y : ℕ) (hm : m=2*(m/2)) (h8 : 8 ≤ m)
     (hx : x < m) (hy : y < m) (hX : X < m) (hY : Y < m) :
-    let d := c0_move m x y
+    let d := a3 m x y
     (X=x+c0_dx d ∨ X+m=x+c0_dx d) → (Y=y+c0_dy d ∨ Y+m=y+c0_dy d) →
     X=0 ∧ Y=0 ∨ c0_key m x y < c0_key m X Y := by
   dsimp only
   intro ex ey
   by_cases hy0 : y=0
   · subst y
-    exact c0_section_from m x X Y hm h8 hx hX hY ex (by simpa using ey)
+    exact d0 m x X Y hm h8 hx hX hY ex (by simpa using ey)
   by_cases hY0 : Y=0
   · subst Y
-    exact Or.inr (c0_section_to m x y X hm h8 hx hy hX hy0 ex (by simpa using ey))
+    exact Or.inr (e4 m x y X hm h8 hx hy hX hy0 ex (by simpa using ey))
   right
-  have hc := c0_col_path m x y X Y hm h8 hx hy hX hY hy0 hY0 ex ey
-  have hs : c0_stage m x y = c0_stage m X Y := by simp only [c0_stage, hy0,hY0,if_false,hc]
+  have hc := g5 m x y X Y hm h8 hx hy hX hY hy0 hY0 ex ey
+  have hs : b2 m x y = b2 m X Y := by simp only [b2, hy0,hY0,if_false,hc]
   simp only [c0_key, Prod.Lex.toLex_lt_toLex]
-  exact Or.inr ⟨hs,c0_ord_path m x y X Y hm h8 hx hy hX hY hY0 ex ey⟩
+  exact Or.inr ⟨hs,g6 m x y X Y hm h8 hx hy hX hY hY0 ex ey⟩
 
-lemma c0_wrap (m u : ℕ) (hu : u < 2*m) : u%m = u ∨ u%m+m = u := by
+lemma i3 (m u : ℕ) (hu : u < 2*m) : u%m = u ∨ u%m+m = u := by
   by_cases h : u < m
   · exact Or.inl (Nat.mod_eq_of_lt h)
   · right
     rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
     omega
 
-lemma c0_dsmall (m x y : ℕ) : c0_dx (c0_move m x y) ≤ 2 ∧ c0_dy (c0_move m x y) ≤ 2 := by
+lemma i7 (m x y : ℕ) : c0_dx (a3 m x y) ≤ 2 ∧ c0_dy (a3 m x y) ≤ 2 := by
   let P := fun d => c0_dx d ≤ 2 ∧ c0_dy d ≤ 2
   change P _
-  unfold c0_move
+  unfold a3
   dsimp only
-  repeat' (apply c0_branch P <;> intro)
+  repeat' (apply a5 P <;> intro)
   all_goals decide
 
 lemma c0_xpt (m x y : ℕ) [NeZero m] : (c0_pt m x y).2.val = x%m :=
@@ -1524,11 +1513,11 @@ lemma c0_pt0 (m x y : ℕ) [NeZero m] (hx : x%m=0) (hy : y%m=0) :
   simp [c0_pt, hx',hy']
 
 /-- couleur 0 (GPT26 §5). -/
-theorem hoCert0 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
+theorem i4 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     ∃ pos : ZMod m × ZMod m → ZMod (m ^ 2),
       ∀ p, pos (retOf (hoA m) (hoB m) 0 p) = pos p + 1 := by
   let R := fun p : ZMod m × ZMod m => c0_key m p.2.val (-p.1-p.2).val
-  apply c0_rank_cert (m^2) (by simp [pow_two]) _ (c0_surj m hm h8) (c0_pt m 0 0) R
+  apply f5 (m^2) (by simp [pow_two]) _ (j9 m hm h8) (c0_pt m 0 0) R
   intro p
   let x := p.2.val
   let y := (-p.1-p.2).val
@@ -1539,13 +1528,13 @@ theorem hoCert0 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     apply Prod.ext
     · simp [c0_pt, x,y]; ring
     · simp [c0_pt, x]
-  let d := c0_move m x y
-  obtain ⟨hdx,hdy⟩ := c0_dsmall m x y
-  have hwx := c0_wrap m (x+c0_dx d) (by dsimp [d]; omega)
-  have hwy := c0_wrap m (y+c0_dy d) (by dsimp [d]; omega)
+  let d := a3 m x y
+  obtain ⟨hdx,hdy⟩ := i7 m x y
+  have hwx := i3 m (x+c0_dx d) (by dsimp [d]; omega)
+  have hwy := i3 m (y+c0_dy d) (by dsimp [d]; omega)
   have h1 := Nat.mod_lt (x+c0_dx d) (by omega : 0 < m)
   have h2 := Nat.mod_lt (y+c0_dy d) (by omega : 0 < m)
-  have hk := c0_key_path m x y _ _ he h8 hx hy h1 h2 hwx hwy
+  have hk := g7 m x y _ _ he h8 hx hy h1 h2 hwx hwy
   have hret : retOf (hoA m) (hoB m) 0 p = c0_pt m (x+c0_dx d) (y+c0_dy d) := by
     calc
       _ = retOf (hoA m) (hoB m) 0 (c0_pt m x y) := congrArg _ hp
@@ -1558,12 +1547,12 @@ theorem hoCert0 (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
 
 theorem hoDecomp (m : ℕ) [NeZero m] (hm : Even m) (h8 : 8 ≤ m) :
     HasHamiltonianArcDecomposition m := by
-  refine decomp_of_certs (by omega) (hoA m) (hoB m) ?_
+  refine a7 (by omega) (hoA m) (hoB m) ?_
   intro c
   fin_cases c
-  · exact hoCert0 m hm h8
-  · exact hoCert1 m hm h8
-  · exact hoCert2 m hm h8
+  · exact i4 m hm h8
+  · exact j7 m hm h8
+  · exact j8 m hm h8
 
 end OMAClaude
 
