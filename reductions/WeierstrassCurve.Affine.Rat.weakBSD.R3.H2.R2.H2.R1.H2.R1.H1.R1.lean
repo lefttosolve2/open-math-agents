@@ -84,3 +84,5 @@ theorem main :
   exact ⟨h1 n hn hs, h2 n hn hs⟩
 
 end OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R3_H2_R2_H2_R1_H2_R1_H1_R1
+
+/-- CI path-filter nudge: keep reductions/** change on synchronize. -/
