@@ -18,12 +18,12 @@ open Matrix
 noncomputable def integralPart (x : ℝ) : ℕ := Nat.floor x
 
 /-- The lower-right block whose row norms are controlled in the second property. -/
-noncomputable def lowerRightNorm (T : Matrix (Fin m) (Fin m) ℝ) (r : ℕ)
+noncomputable def lowerRightNorm (m : ℕ) (T : Matrix (Fin m) (Fin m) ℝ) (r : ℕ)
     (i : Fin m) : ℝ :=
   ∑ j : Fin m, if r ≤ j.1 then T i j ^ 2 else 0
 
 /-- A submatrix selected from the first `r` rows of the last `m-r` columns. -/
-def firstBlock (T : Matrix (Fin m) (Fin m) ℝ) (r b : ℕ)
+def firstBlock (m : ℕ) (T : Matrix (Fin m) (Fin m) ℝ) (r b : ℕ)
     (hr : r ≤ m)
     (rows : Fin b → Fin r) : Matrix (Fin b) (Fin m) ℝ :=
   fun i j => if r ≤ j.1 then
@@ -31,7 +31,7 @@ def firstBlock (T : Matrix (Fin m) (Fin m) ℝ) (r b : ℕ)
   else 0
 
 /-- A submatrix selected from the last `m-r` rows of the last `m-r` columns. -/
-def lastBlock (T : Matrix (Fin m) (Fin m) ℝ) (r b : ℕ)
+def lastBlock (m : ℕ) (T : Matrix (Fin m) (Fin m) ℝ) (r b : ℕ)
     (rows : Fin b → Fin m) : Matrix (Fin b) (Fin m) ℝ :=
   fun i j => if r ≤ j.1 then T (rows i) j else 0
 
@@ -44,14 +44,14 @@ def HasRequiredMatrix (ε α β : ℝ) (m : ℕ) : Prop :=
       r = integralPart (α * (m : ℝ)) ∧
       b = integralPart (β * (m : ℝ)) ∧
       (∀ i : Fin m, r ≤ i.1 →
-        ε ≤ lowerRightNorm T r i ∧ lowerRightNorm T r i ≤ 1 - ε) ∧
+        ε ≤ lowerRightNorm m T r i ∧ lowerRightNorm m T r i ≤ 1 - ε) ∧
       (∀ rowsG : Fin b → Fin r,
         ∀ rowsH : Fin b → Fin m,
           Function.Injective rowsG →
           Function.Injective rowsH →
           (∀ i, r ≤ (rowsH i).1) →
-            firstBlock T r b hr rowsG ≠ lastBlock T r b rowsH ∧
-            firstBlock T r b hr rowsG ≠ -lastBlock T r b rowsH)
+            firstBlock m T r b hr rowsG ≠ lastBlock m T r b rowsH ∧
+            firstBlock m T r b hr rowsG ≠ -lastBlock m T r b rowsH)
 
 theorem main :
     ∀ ε α β : ℝ,
