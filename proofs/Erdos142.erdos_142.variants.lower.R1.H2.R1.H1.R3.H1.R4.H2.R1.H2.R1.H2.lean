@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R3_H1_R4_H2_R1_H2_R1
-import Mathlib
 
 namespace OMA.AgentJb
 
@@ -35,5 +34,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R3_H1
   intro x i
   beta_reduce
   rw [OMA.AgentJb.f_eq m d C a i, map_add, map_sum]
-  simp only [map_smul, smul_eq_mul, Fin.coe_castLE]
-  ring
+  simp
