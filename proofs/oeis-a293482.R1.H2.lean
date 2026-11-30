@@ -5,7 +5,7 @@ import OMAReductions.R_oeis_a293482_R1
 
 open OMA.S_oeis_a293482
 
-private theorem fifthPowerCountPrimePow (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
+theorem fifthPowerCountPrimePow (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
     a (p ^ e) = Nat.totient (p ^ e) / Nat.gcd (Nat.totient (p ^ e)) 5 := by
   letI : NeZero (p ^ e) := ⟨pow_ne_zero e hp.ne_zero⟩
   letI : IsCyclic (ZMod (p ^ e))ˣ := ZMod.isCyclic_units_of_prime_pow p hp hp2 e
@@ -28,9 +28,7 @@ theorem OMA.solution : OMA.R_oeis_a293482_R1.H2 := by
     have hexp : e - 1 = (e - 2) + 1 := by omega
     have hphi : Nat.totient (5 ^ e) = (4 * 5 ^ (e - 2)) * 5 := by
       rw [Nat.totient_prime_pow hp (n := e) (by omega), hexp, pow_succ]
-      change (5 ^ (e - 2) * 5) * 4 = (4 * 5 ^ (e - 2)) * 5
-      ac_rfl
-    have hdvd : 5 ∣ Nat.totient (5 ^ e) := by
-      refine ⟨4 * 5 ^ (e - 2), hphi.trans (Nat.mul_comm _ _)⟩
+      ring
+    have hdvd : 5 ∣ Nat.totient (5 ^ e) := by omega
     rw [fifthPowerCountPrimePow 5 e hp hp2, Nat.gcd_eq_right hdvd, hphi]
     exact Nat.mul_div_cancel _ (by decide)
