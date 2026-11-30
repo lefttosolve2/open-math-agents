@@ -1,7 +1,10 @@
+-- Step Erdos101.erdos_101.R1.H1.R2.H2.R1.H2.R1.H3.R2.H2.R1.H2
+-- Credit: @filandra (clone of merged proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R2.H2.R3.H2)
+
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R1_H2_R1_H3_R2_H2_R1
 
 /-!
-# Proof of Erdos101.erdos_101.R1.H1.R2.H2.R1.H2.R1.H3.R2.H2.R1.H2
+# Proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R2.H2.R3.H2
 
 Rainbow secant projection onto disjoint parts `X ×ˢ Y`: each line meeting both `X` and `Y`
 maps injectively to a pair `(x, y) ∈ X ×ˢ Y` spanning it.
