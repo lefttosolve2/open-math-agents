@@ -14,11 +14,7 @@ private theorem count_sdiff_add_inter {N : ℕ} (S T : Finset (Fin N)) (p a : �
     tauto
   rw [he, Finset.filter_inter_distrib, Finset.card_sdiff_add_card_inter]
 
-private theorem main :
-    ∀ C : ℝ, 0 < C → ∀ N₀ : ℕ, ∃ N : ℕ, N₀ ≤ N ∧ 0 < N ∧
-      ∃ A B : Finset (Fin N), Disjoint A B ∧ (A ∪ B).Nonempty ∧
-        ∀ p : ℕ, 0 < p → (p : ℝ) < C * Real.log (N : ℝ) → ∀ a : ℕ,
-          residueCount A p a = residueCount B p a ∧ Even (residueCount (A ∪ B) p a) := by
+theorem OMA.solution : type_of% @OMA.S_mo_83595.main := by
   classical
   intro C hC N₀
   obtain ⟨D, hD⟩ := exists_nat_gt (C * Real.log 2)
@@ -108,5 +104,3 @@ private theorem main :
     (Finset.filter_subset _ _))]
   change residueCount (S \ T) p a + residueCount (T \ S) p a = _ + _
   rw [← hEq]
-
-theorem OMA.solution : type_of% @OMA.S_mo_83595.main := main
