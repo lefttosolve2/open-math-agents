@@ -33,7 +33,7 @@ lemma fiber_finite {A : Type*} [AddCommGroup A]
   · obtain ⟨w₀, h₀⟩ := h
     refine (hK.image (w₀ + ·)).subset fun w hw ↦ ⟨w - w₀, ?_, show w₀ + (w - w₀) = w by abel⟩
     change (2 : ℕ) • (w - w₀) = 0
-    rw [nsmul_sub, show (2 : ℕ) • w = z from hw, h₀, sub_self]
+    rw [smul_sub, show (2 : ℕ) • w = z from hw, h₀, sub_self]
   · exact Set.finite_empty.subset fun w hw ↦ absurd ⟨w, hw⟩ h
 
 lemma layer_finite {A : Type*} [AddCommGroup A]
@@ -53,7 +53,7 @@ lemma finite_primary_of_bounded_exponent (A : Type*) [AddCommGroup A]
     Finite (AddCommGroup.primaryComponent A 2) := by
   obtain ⟨n, hn⟩ := hbound
   have hK' : {a : A | (2 : ℕ) • a = 0}.Finite := Set.finite_coe_iff.«mp» hK
-  let : Finite {a : A // (2 ^ n : ℕ) • a = 0} := Set.finite_coe_iff.mpr (layer_finite hK' n)
+  haveI : Finite {a : A // (2 ^ n : ℕ) • a = 0} := Set.finite_coe_iff.mpr (layer_finite hK' n)
   exact Finite.«of_injective»
     (fun x : AddCommGroup.primaryComponent A 2 ↦
       (⟨x.val, hn x.val x.«property»⟩ : {a : A // (2 ^ n : ℕ) • a = 0}))
