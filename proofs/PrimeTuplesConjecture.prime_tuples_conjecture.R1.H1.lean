@@ -11,9 +11,7 @@ theorem OMA.solution : OMA.R_PrimeTuplesConjecture_prime_tuples_conjecture_R1.H1
   obtain ⟨A, hA⟩ : ∃ A : ℕ, (a i0 : ℕ) = A := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B : ℕ, b i0 = B := ⟨_, rfl⟩
   have hApos : 0 < A := hA ▸ (a i0).pos
-  have hfac : ∀ i n, (a i : ℕ) * n + b i = A * n + B := by
-    intro i n
-    rw [(hsame i i0).1, (hsame i i0).2, hA, hB]
+  have hfac : ∀ i n, (a i : ℕ) * n + b i = A * n + B := by grind
   have hcop : Nat.Coprime B A := by
     by_contra hne
     obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hne
@@ -34,11 +32,5 @@ theorem OMA.solution : OMA.R_PrimeTuplesConjecture_prime_tuples_conjecture_R1.H1
   obtain ⟨n, hn⟩ := (Nat.modEq_iff_dvd' hBq).mp hqmod.symm
   have hq' : A * n + B = q := by omega
   refine ⟨n, ?_, ?_⟩
-  · intro i
-    show ((a i : ℕ) * n + b i).Prime
-    rw [hfac i n, hq']
-    exact hqp
-  · by_contra hle
-    push_neg at hle
-    have : A * n ≤ A * m := Nat.mul_le_mul_left A hle
-    omega
+  · grind
+  · nlinarith
