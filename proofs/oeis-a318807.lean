@@ -13,14 +13,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a318807.main) := by
   intro h
   let w : ℕ := 4963023000
   have hw : w ≠ 0 := by decide
-  have hf : w.primeFactorsList = [2,2,2,3,3,5,5,5,13,13,13,251] := by simp [w, primeFactorsList_ofNat]
+  have hf : w.primeFactorsList = [2,2,2,3,3,5,5,5,13,13,13,251] := by simp
   have hs : squarefreeSum w = 254016 := by
     rw [squarefreeSum, sum_divisors_filter_squarefree hw, factors_eq]
     change ∑ s ∈ w.primeFactors.powerset, s.val.prod = _
     calc
       _ = ∏ p ∈ w.primeFactors, (1+p) := by
         rw [prod_one_add]
-        exact sum_congr rfl fun s _ ↦ prod_val s
+        simp
       _ = _ := by rw [← toFinset_factors, hf]; decide
   have ht : ∑ d ∈ w.divisors, d = 18244699200 := by
     rw [sum_divisors hw]
