@@ -4,8 +4,6 @@ import FormalConjectures.WrittenOnTheWallII.Test
 
 open SimpleGraph Matrix Polynomial WrittenOnTheWallII.Test
 
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 4000 in
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.petersen_cvetkovic := by
   let A := PetersenGraph.adjMatrix ℚ
   let B : Matrix PetersenVertex (Fin 5) ℚ := of fun v i => if i ∈ v.1 then 1 else 0
