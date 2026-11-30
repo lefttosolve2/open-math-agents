@@ -41,4 +41,3 @@ theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R2_H2_R
       (𝓝[>] 1) (𝓝 (m : ℝ)) := by
     simpa [Function.comp_def] using (Complex.continuous_re.continuousAt.tendsto.comp h)
   exact (hr.eventually (Iio_mem_nhds (by linarith : (m : ℝ) < m + 1/2))).mono fun _ hx ↦ hx.le
-
