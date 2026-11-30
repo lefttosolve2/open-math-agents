@@ -18,4 +18,4 @@ theorem OMA.solution : OMA.R_SolitaryNumber_is_ten_solitary_R1.H2 := by
       rw [isMultiplicative_sigma.map_mul_of_coprime hab] at hσ
       exact (ihA (Nat.odd_mul.1 hn).1 (Nat.odd_mul.1 hσ).1).mul (ihB (Nat.odd_mul.1 hn).2 (Nat.odd_mul.1 hσ).2)
   intro m hm h
-  exact key hm (Nat.odd_iff.2 (by obtain ⟨t, rfl⟩ := hm; omega))
+  grind
