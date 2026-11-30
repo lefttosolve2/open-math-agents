@@ -4,15 +4,15 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "19fe3eaa1dafa728e482c654b9a19bad69a43ff4",
-  "file_count_excluding_manifest": 92,
-  "total_bytes_excluding_manifest": 2581327,
+  "previous_publication_commit": "b5359fe555022879ba06aa7e187f6b2f2d0001e9",
+  "file_count_excluding_manifest": 107,
+  "total_bytes_excluding_manifest": 6452414,
   "files": [
     {
       "path": "README.md",
-      "bytes": 7905,
-      "sha256": "aded3fe86d39cb857c8b978f7cf02a959f53081d037fe94f7d528abb8b7d4bc0",
-      "git_blob": "59be18e2d5706805f02a85ef5779d5274b901e85",
+      "bytes": 10104,
+      "sha256": "1331599a2ed9adb8773355cf8714a99f4a5ae7349e532a926ab619bc2e74600c",
+      "git_blob": "4700b3e691807865d24cb4148890afb6a53c6d0d",
       "mode": "100644"
     },
     {
@@ -254,6 +254,76 @@
       "mode": "100644"
     },
     {
+      "path": "math/a086811-three-prime/dyadic-extension/DYADIC_CERTIFICATE.json",
+      "bytes": 415606,
+      "sha256": "83d522de542c33278123528845b0673a72d726584da6550dc2211c628abd62d0",
+      "git_blob": "cc1ff60ed12784de2fdeaac2f9f8e0cd8ecd11d7",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/dyadic-extension/DYADIC_EXTENSION.md",
+      "bytes": 10467,
+      "sha256": "2710dcaf70ea9efde143f1f079959237ddf40eeea8f560632891b03fbc89a920",
+      "git_blob": "471a3519365b6e0d241458d323d6a6de0e4df9ce",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/dyadic-extension/INDEPENDENT_REVIEW.json",
+      "bytes": 5149,
+      "sha256": "edea43379eec9c8866be11e395cda6d0d6e0314456d613e91df59fb540387f59",
+      "git_blob": "c57641e2975dc4e4dc7164d2f65fbcb0f25b40a4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/dyadic-extension/dyadic_extension.py",
+      "bytes": 9133,
+      "sha256": "e44791b5b38a2815c0faa16235a63be052530d8e959c1e4eed989c35523d4d14",
+      "git_blob": "7705cd1a989e83e7482c2f1eba0dea64f6d18278",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/dyadic-extension/independent_dyadic_review.py",
+      "bytes": 13975,
+      "sha256": "94196137b8f0b2c655b27ceb460a8880e4a60190d4ae90b3c5246bd118257f19",
+      "git_blob": "056b86ace1c1d605ea5f865088419ee15ff35e22",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/general-dyadic/GENERAL_DYADIC_CERTIFICATE.json",
+      "bytes": 3202037,
+      "sha256": "b743d4af16254c216f591476561cc6a3413bbb570d1a1e4ecc025030a51eabc8",
+      "git_blob": "adb4bf08a36fe941b5cc0f39fb8990c3dc8d95eb",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/general-dyadic/GENERAL_DYADIC_POSITIVITY.md",
+      "bytes": 13977,
+      "sha256": "5900c1e3f1579c307604be52d55c94716cdd90a2c1807f00c9438f569c01f8e0",
+      "git_blob": "fdf3997d955a77657bb186eec5d284facb8d4e5a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/general-dyadic/INDEPENDENT_REVIEW.json",
+      "bytes": 18859,
+      "sha256": "bab70ccad7ccf331daad2b7f403360b9737db92e5b73177ada3085c165a83f01",
+      "git_blob": "747b2d7645658d94cfcd16fed67d285729443905",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/general-dyadic/general_dyadic.py",
+      "bytes": 9491,
+      "sha256": "c99c8efd78f3d0b15369528139b59a6c3c120cf74c2393272634475add331bd3",
+      "git_blob": "2d6e637b24a4fd368b2104d51c345acf2994a81b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/general-dyadic/independent_general_dyadic_review.py",
+      "bytes": 17737,
+      "sha256": "85c1847c6ac100b854ede7d2ba92b3d7200b6cfab0ef504c07143ef241ba0a71",
+      "git_blob": "90e3bf6436bb1e5cddac6b42955957987092c78e",
+      "mode": "100644"
+    },
+    {
       "path": "math/a086811-three-prime/independent_review_three_prime.py",
       "bytes": 10682,
       "sha256": "c4a74740e2f599c9f27b2f73f5af6640854b88b10df4317c8eac789467444bc6",
@@ -307,6 +377,41 @@
       "bytes": 6009,
       "sha256": "769b7f8b77c5dbb0d30a4d219f4e1f9767ed9ddc940d47fabda02886e6fef05d",
       "git_blob": "f4e7005408298b23b3297765651fdd26ab8b941b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/hall-next/GP7_GEOMETRIC_HALL_OBSTRUCTION.md",
+      "bytes": 12423,
+      "sha256": "87e7b62841c8d6838bdcb79e7c7ecf8ab5b5cffa74a310faa6f17d3cafbb3423",
+      "git_blob": "f59fcb2e6840e1a82953258aa061b0bf6d296383",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/hall-next/GP7_HALL_OBSTRUCTION_CERTIFICATE.json",
+      "bytes": 97286,
+      "sha256": "3a290e76ef94375775586e9ffbf61622635434599bfbdb0acc110023797ca92a",
+      "git_blob": "15d8aa0ec9cfad9c38231e510c75a768b0f09b7d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/hall-next/INDEPENDENT_TAYLOR_REVIEW.json",
+      "bytes": 18747,
+      "sha256": "36cff85441d0ab1955e6aca6e6cf8d96a8ae06d6df69841b3696276b3a398b0c",
+      "git_blob": "34c56804a7c6b5624cf6e6468aa2dba770ced54d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/hall-next/certify_gp7_hall_obstruction.py",
+      "bytes": 12727,
+      "sha256": "dc73ec767b401516480ffcb57890f09287ca1bd2f470758a538b3d369ed20376",
+      "git_blob": "d32bc988a209c2a361b396ce2a27baa794975f95",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/hall-next/independent_gp7_taylor.py",
+      "bytes": 11274,
+      "sha256": "1ae5dece8cc36d57df6ef9849bb50404f1d02442e58968dded9bb573b55efb43",
+      "git_blob": "c8239ddeda4ecea044a5ca2d1e9e442d523f154d",
       "mode": "100644"
     },
     {
