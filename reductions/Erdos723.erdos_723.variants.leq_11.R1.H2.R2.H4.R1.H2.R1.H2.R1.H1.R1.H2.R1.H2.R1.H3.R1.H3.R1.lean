@@ -45,6 +45,26 @@ private abbrev T (M : Model) (b : Fin 37) : Points → Bool := M (.inr (.inl b))
 private def Join (M : Model) (x y : Fin 92) (p : Fin 19) : Prop :=
   ∃ c : Fin 68, L M c (.inr x) = true ∧ L M c (.inr y) = true ∧ L M c (.inl p) = true
 
+private lemma join_line_eq
+    (M : Model) (valid : Valid M) {x y : Fin 92}
+    (hxy : x ≠ y) {c d : Fin 68}
+    (hc₁ : L M c (.inr x) = true)
+    (hc₂ : L M c (.inr y) = true)
+    (hd₁ : L M d (.inr x) = true)
+    (hd₂ : L M d (.inr y) = true) :
+    c = d := by
+  have hxy' : (.inr x : Points) ≠ .inr y := by
+    intro h
+    exact hxy (Sum.inr.inj h)
+  obtain ⟨line, _, unique⟩ :=
+    valid.2.2.2.1 (.inr x) (.inr y) hxy'
+  have hrows :
+      (Sum.inr (Sum.inr c) : Rows) = Sum.inr (Sum.inr d) := by
+    calc
+      Sum.inr (Sum.inr c) = line := unique _ ⟨hc₁, hc₂⟩
+      _ = Sum.inr (Sum.inr d) := (unique _ ⟨hd₁, hd₂⟩).symm
+  exact Sum.inr.inj (Sum.inr.inj hrows)
+
 private def Forced (M : Model) : Prop :=
   (∃ b : Fin 37, T M b (.inl 0) = true ∧ T M b (.inl 9) = true ∧ T M b (.inl 12) = true) ∧
   (∃ b : Fin 37, T M b (.inl 1) = true ∧ T M b (.inl 9) = true ∧ T M b (.inl 11) = true) ∧
