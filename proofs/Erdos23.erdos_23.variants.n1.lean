@@ -27,7 +27,7 @@ theorem OMA.solution : type_of% @Erdos23.erdos_23.variants.n1 := by
       have := off x y hxy hx
       have := off z w hzw hz
       apply D v a b x y z w ha.ne hb.ne hab hxy.ne hzw.ne
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
+      simp [Finset.subset_iff]
       grind
     · refine ⟨fun x => ∃ y, G.Adj x y ∧ x < y, fun x y a b h i _ _ => ?_⟩
       have := h.ne
