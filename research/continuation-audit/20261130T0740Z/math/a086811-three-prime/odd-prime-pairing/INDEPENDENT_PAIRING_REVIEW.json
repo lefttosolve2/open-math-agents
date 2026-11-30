@@ -1,0 +1,76 @@
+{
+  "bindings": {
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": {
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb"
+    },
+    "ODD_PRIME_PAIRING_CERTIFICATE.json": {
+      "bytes": 3978,
+      "sha256": "ba01700c0aa5e9dd4fd8042e0d69140f419fbbc1958cfdaa353cb6fc7945cd03"
+    },
+    "ODD_PRIME_PAIRING_OBSTRUCTION.md": {
+      "bytes": 6318,
+      "sha256": "7377b3494734c2b86e4c6c4329c6d89532e155e828e665ddd0341cc5df583139"
+    },
+    "signed_partition_fiber.py": {
+      "bytes": 6619,
+      "sha256": "dd78f88c199e63fefdca469f1c2af50171c4262dafa5e956e95887e996cc694a"
+    }
+  },
+  "e37": "19073/544320",
+  "fiber_rows": [
+    {
+      "e37_reduced_weight": "0",
+      "multiplicities": {
+        "1": 1,
+        "3": 2,
+        "15": 2
+      }
+    },
+    {
+      "e37_reduced_weight": "-1/144",
+      "multiplicities": {
+        "1": 2,
+        "5": 1,
+        "15": 2
+      }
+    },
+    {
+      "e37_reduced_weight": "-1/144",
+      "multiplicities": {
+        "1": 4,
+        "3": 1,
+        "15": 2
+      }
+    },
+    {
+      "e37_reduced_weight": "1/144",
+      "multiplicities": {
+        "1": 7,
+        "15": 2
+      }
+    },
+    {
+      "e37_reduced_weight": "-1/1152",
+      "multiplicities": {
+        "7": 1,
+        "15": 2
+      }
+    }
+  ],
+  "fiber_sum": "-1/128",
+  "method": "Independent iterative multiplicity vectors, trial-division Mobius signs, repeated-class rule; no author imports.",
+  "normalization": "e_q is one third of the signed odd-part sum in Theorem 5 after removing its factor 2/pi^2. Each listed reduced weight is one third of that partition's ordinary canonical weight. The reduced fiber is not an unchanged subset of the full ordinary partition decomposition.",
+  "ordinary_partition_fiber_sum": "-3/128",
+  "partitions_checked": 760,
+  "prime_degree": 37,
+  "reviewer_script_sha256": "b1b4b962f88a10ea427436a3de72a3730db4727d874b1cdd75b910cc88b2c01d",
+  "scope": "Specified flattening-fiber obstruction. Not a proof or disproof of canonical coefficient nonnegativity.",
+  "signed_counts": {
+    "negative": 97,
+    "positive": 98,
+    "zero": 565
+  },
+  "status": "PASS_INDEPENDENT_EXACT_ARITHMETIC_AND_UNIFORM_ROW_TYPES",
+  "uniform_argument": "For q=30t+7 prime with t>=1, the fixed 15 multiplicity 2t is at least two. All five residual types and repeated/singleton Mobius signs are unchanged, giving the same weights. Exhaustiveness uses that a negative part greater than seven cannot fit the residual."
+}

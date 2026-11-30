@@ -1,0 +1,13 @@
+{
+  "head": "61233f7ddf2a10fecc5f7369d67ff6249d9f0620",
+  "observed_before_utc": "2026-11-30T10:39:02Z",
+  "workflow_runs": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "check_runs": {
+    "total_count": 0,
+    "check_runs": []
+  },
+  "scope": "Historical observation superseded by later failed exact-head run; this is not a CI pass."
+}

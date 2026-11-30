@@ -1,0 +1,10 @@
+test_refused_group_with_403_remote_path (__main__.GroupCommitsTest.test_refused_group_with_403_remote_path) ... ok
+test_policy_refusal_diagnostics (__main__.GroupCommitsTest.test_policy_refusal_diagnostics) ... ok
+test_chain_and_independent_diff (__main__.GroupCommitsTest.test_chain_and_independent_diff) ... ok
+test_moved_tip_and_unchanged_shortest_rule (__main__.GroupCommitsTest.test_moved_tip_and_unchanged_shortest_rule) ... ok
+test_conflicting_paths_or_heads (__main__.GroupCommitsTest.test_conflicting_paths_or_heads) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.967s
+
+OK

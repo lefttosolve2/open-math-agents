@@ -1,0 +1,968 @@
+{
+  "all_checks_passed": true,
+  "canonical_mod2_rows": [
+    "1111111111111111111111111111111111110",
+    "1111111111111111111111111111111111101",
+    "1111111111111111111111111111111111011",
+    "1111111111111111111111111111111110111",
+    "1111111111111111111111111111111101111",
+    "1111111111111111111111111111111011111",
+    "1111111111111111111111111111110111111",
+    "1111111111111111111111111111101111111",
+    "1111111111111111111111111111011111111",
+    "1111111111111111111111111110111111111",
+    "1111111111111111111111111101111111111",
+    "1111111111111111111111111011111111111",
+    "1111111111111111111111110111111111111",
+    "1111111111111111111111101111111111111",
+    "1111111111111111111111011111111111111",
+    "1111111111111111111110111111111111111",
+    "1111111111111111111101111111111111111",
+    "1111111111111111111011111111111111111",
+    "1111111111111111110111111111111111111",
+    "1111111111111111101111111111111111111",
+    "1111111111111111011111111111111111111",
+    "1111111111111110111111111111111111111",
+    "1111111111111101111111111111111111111",
+    "1111111111111011111111111111111111111",
+    "1111111111110111111111111111111111111",
+    "1111111111101111111111111111111111111",
+    "1111111111011111111111111111111111111",
+    "1111111110111111111111111111111111111",
+    "1111111101111111111111111111111111111",
+    "1111111011111111111111111111111111111",
+    "1111110111111111111111111111111111111",
+    "1111101111111111111111111111111111111",
+    "1111011111111111111111111111111111111",
+    "1110111111111111111111111111111111111",
+    "1101111111111111111111111111111111111",
+    "1011111111111111111111111111111111111",
+    "0111111111111111111111111111111111111"
+  ],
+  "completion_midpoint_checks": [
+    {
+      "coefficient_sum": [
+        2,
+        0,
+        0
+      ],
+      "completion_indices": [
+        0,
+        1
+      ],
+      "midpoint_original_index": 0
+    },
+    {
+      "coefficient_sum": [
+        0,
+        2,
+        0
+      ],
+      "completion_indices": [
+        0,
+        2
+      ],
+      "midpoint_original_index": 1
+    },
+    {
+      "coefficient_sum": [
+        0,
+        0,
+        2
+      ],
+      "completion_indices": [
+        1,
+        2
+      ],
+      "midpoint_original_index": 2
+    }
+  ],
+  "equality_case": {
+    "A_labels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    "B_labels": [
+      34,
+      35,
+      36
+    ],
+    "all_support_parity_cases": [
+      {
+        "belongs_to_rowspace": true,
+        "exceptional_support_bits": [
+          0,
+          0,
+          0
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          0,
+          0
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          1,
+          0
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          1,
+          0
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          0,
+          1
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          0,
+          1
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          1,
+          1
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          1,
+          1
+        ],
+        "support_parity_on_A": 0
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          0,
+          0
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          0,
+          0
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          1,
+          0
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          1,
+          0
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          0,
+          1
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          1,
+          0,
+          1
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": false,
+        "exceptional_support_bits": [
+          0,
+          1,
+          1
+        ],
+        "support_parity_on_A": 1
+      },
+      {
+        "belongs_to_rowspace": true,
+        "exceptional_support_bits": [
+          1,
+          1,
+          1
+        ],
+        "support_parity_on_A": 1
+      }
+    ],
+    "apex_submatrix_is_own_inverse": true,
+    "apex_submatrix_rank": 34,
+    "kernel_basis": [
+      "0011111111111111111111111111111111111",
+      "0101111111111111111111111111111111111",
+      "1001111111111111111111111111111111111"
+    ]
+  },
+  "local_inventory_comparison": {
+    "all_even_fan": {
+      "Phi": 36,
+      "all_even_components": true,
+      "component_sizes": [
+        36
+      ],
+      "degree_one_triangle_vertices": 0,
+      "degree_two_vertices": 36,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          0,
+          35
+        ]
+      ],
+      "edges": 36,
+      "energy": 1260,
+      "ordered_adjacency_mass": 72,
+      "ordered_two_step_mass": 72,
+      "triangle_flags": 0,
+      "vertices": 36
+    },
+    "odd_component_fan": {
+      "Phi": 36,
+      "all_even_components": false,
+      "component_sizes": [
+        5,
+        31
+      ],
+      "degree_one_triangle_vertices": 0,
+      "degree_two_vertices": 36,
+      "double_common_flags": 0,
+      "edge_list": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          27,
+          28
+        ],
+        [
+          28,
+          29
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          33,
+          34
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          5,
+          35
+        ]
+      ],
+      "edges": 36,
+      "energy": 1260,
+      "ordered_adjacency_mass": 72,
+      "ordered_two_step_mass": 72,
+      "triangle_flags": 0,
+      "vertices": 36
+    },
+    "unchanged_count_fields": [
+      "Phi",
+      "degree_one_triangle_vertices",
+      "degree_two_vertices",
+      "double_common_flags",
+      "edges",
+      "energy",
+      "ordered_adjacency_mass",
+      "ordered_two_step_mass",
+      "triangle_flags",
+      "vertices"
+    ]
+  },
+  "not_claimed": [
+    "all saturated fans are even",
+    "every aggregate inventory is impossible",
+    "a simultaneous coloring realizing the odd replacement",
+    "closure of H3"
+  ],
+  "parallelogram_completions": [
+    [
+      1,
+      1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      1
+    ],
+    [
+      -1,
+      1,
+      1
+    ]
+  ],
+  "rank_checks": [
+    {
+      "distinct_apices": 0,
+      "rank_over_F2": 0
+    },
+    {
+      "distinct_apices": 1,
+      "rank_over_F2": 1
+    },
+    {
+      "distinct_apices": 2,
+      "rank_over_F2": 2
+    },
+    {
+      "distinct_apices": 3,
+      "rank_over_F2": 3
+    },
+    {
+      "distinct_apices": 4,
+      "rank_over_F2": 4
+    },
+    {
+      "distinct_apices": 5,
+      "rank_over_F2": 5
+    },
+    {
+      "distinct_apices": 6,
+      "rank_over_F2": 6
+    },
+    {
+      "distinct_apices": 7,
+      "rank_over_F2": 7
+    },
+    {
+      "distinct_apices": 8,
+      "rank_over_F2": 8
+    },
+    {
+      "distinct_apices": 9,
+      "rank_over_F2": 9
+    },
+    {
+      "distinct_apices": 10,
+      "rank_over_F2": 10
+    },
+    {
+      "distinct_apices": 11,
+      "rank_over_F2": 11
+    },
+    {
+      "distinct_apices": 12,
+      "rank_over_F2": 12
+    },
+    {
+      "distinct_apices": 13,
+      "rank_over_F2": 13
+    },
+    {
+      "distinct_apices": 14,
+      "rank_over_F2": 14
+    },
+    {
+      "distinct_apices": 15,
+      "rank_over_F2": 15
+    },
+    {
+      "distinct_apices": 16,
+      "rank_over_F2": 16
+    },
+    {
+      "distinct_apices": 17,
+      "rank_over_F2": 17
+    },
+    {
+      "distinct_apices": 18,
+      "rank_over_F2": 18
+    },
+    {
+      "distinct_apices": 19,
+      "rank_over_F2": 19
+    },
+    {
+      "distinct_apices": 20,
+      "rank_over_F2": 20
+    },
+    {
+      "distinct_apices": 21,
+      "rank_over_F2": 21
+    },
+    {
+      "distinct_apices": 22,
+      "rank_over_F2": 22
+    },
+    {
+      "distinct_apices": 23,
+      "rank_over_F2": 23
+    },
+    {
+      "distinct_apices": 24,
+      "rank_over_F2": 24
+    },
+    {
+      "distinct_apices": 25,
+      "rank_over_F2": 25
+    },
+    {
+      "distinct_apices": 26,
+      "rank_over_F2": 26
+    },
+    {
+      "distinct_apices": 27,
+      "rank_over_F2": 27
+    },
+    {
+      "distinct_apices": 28,
+      "rank_over_F2": 28
+    },
+    {
+      "distinct_apices": 29,
+      "rank_over_F2": 29
+    },
+    {
+      "distinct_apices": 30,
+      "rank_over_F2": 30
+    },
+    {
+      "distinct_apices": 31,
+      "rank_over_F2": 31
+    },
+    {
+      "distinct_apices": 32,
+      "rank_over_F2": 32
+    },
+    {
+      "distinct_apices": 33,
+      "rank_over_F2": 33
+    },
+    {
+      "distinct_apices": 34,
+      "rank_over_F2": 34
+    },
+    {
+      "distinct_apices": 35,
+      "rank_over_F2": 35
+    },
+    {
+      "distinct_apices": 36,
+      "rank_over_F2": 36
+    },
+    {
+      "distinct_apices": 37,
+      "rank_over_F2": 36
+    }
+  ],
+  "redistributed_even_inventory": {
+    "apex_distributions": {
+      "original": {
+        "0": 0,
+        "1": 16,
+        "2": 21
+      },
+      "redistributed": {
+        "0": 8,
+        "1": 0,
+        "2": 29
+      }
+    },
+    "clean_five_allocations": {
+      "original_E": [
+        1924,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105
+      ],
+      "shifted_E": [
+        2016,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        2241,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105,
+        3105
+      ]
+    },
+    "global_counts": {
+      "original": {
+        "Phi": 21978,
+        "clean_pair_capacity": 107973,
+        "degree_one_triangle_vertices": 1332,
+        "degree_two_vertices": 22644,
+        "dense_count": 58,
+        "double_common_flags": 0,
+        "edges": 23310,
+        "energy": 305190,
+        "ordered_adjacency_mass": 45288,
+        "ordered_two_step_mass": 43956,
+        "triangle_flags": 0
+      },
+      "redistributed": {
+        "Phi": 21978,
+        "clean_pair_capacity": 107973,
+        "degree_one_triangle_vertices": 1332,
+        "degree_two_vertices": 22644,
+        "dense_count": 58,
+        "double_common_flags": 0,
+        "edges": 23310,
+        "energy": 305190,
+        "ordered_adjacency_mass": 45288,
+        "ordered_two_step_mass": 43956,
+        "triangle_flags": 0
+      }
+    },
+    "per_apex_profiles": {
+      "0": {
+        "Phi": 594,
+        "clean_pair_capacity": 2241,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_vertices": 612,
+        "dense_count": 0,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 6894,
+        "ordered_adjacency_mass": 1224,
+        "ordered_two_step_mass": 1188,
+        "triangle_flags": 0
+      },
+      "1": {
+        "Phi": 594,
+        "clean_pair_capacity": 2673,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_vertices": 612,
+        "dense_count": 1,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 7758,
+        "ordered_adjacency_mass": 1224,
+        "ordered_two_step_mass": 1188,
+        "triangle_flags": 0
+      },
+      "2": {
+        "Phi": 594,
+        "clean_pair_capacity": 3105,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_vertices": 612,
+        "dense_count": 2,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 8622,
+        "ordered_adjacency_mass": 1224,
+        "ordered_two_step_mass": 1188,
+        "triangle_flags": 0
+      }
+    },
+    "saturated_apex_support_counts": {
+      "original": 37,
+      "redistributed": 29
+    },
+    "scope": "same aggregate counts only; no simultaneous labeled or geometric realization"
+  },
+  "results": {
+    "K58_all_C4_conditional_excess": 9,
+    "K58_all_even_conditional_excess": 8,
+    "exceptional_points_at_34": 3,
+    "maximum_all_C4_saturated_apices": 33,
+    "maximum_all_even_saturated_apices": 34
+  },
+  "scope": "Exact linear-algebra and individual-graph checks for the ordinary GP37 parity lemma"
+}

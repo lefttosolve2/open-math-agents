@@ -1,0 +1,205 @@
+{
+  "ambient_space": {
+    "color_counts": {
+      "(0, 0)": 29,
+      "(0, 1)": 4,
+      "(1, 0)": 4
+    },
+    "even_code_nonzero_weights": [
+      4,
+      4,
+      8
+    ],
+    "explicit_ambient_basis_rank": 34,
+    "full_fan_row_rank": 29,
+    "parity_check_rank": 3
+  },
+  "author_code_imported_or_executed": false,
+  "bindings": [
+    {
+      "bytes": 9691,
+      "path": "BINARY_LABEL_ASSESSMENT.md",
+      "sha256": "ef09913a6796d741d9402b904268c2937c388d0f7e16157789c00cec0a724485"
+    },
+    {
+      "bytes": 7304,
+      "path": "verify_binary_label_assessment.py",
+      "sha256": "4fbb05cabdbe9126702cefdbfac597edabf708768048b0b75a31312c8bb45a49"
+    },
+    {
+      "bytes": 10557,
+      "path": "BINARY_LABEL_ASSESSMENT_CERTIFICATE.json",
+      "sha256": "81a9bd4f1d39b90b7b33bc05a54e5d0acea5d7fc04d3d6cff142db31ee15940c"
+    },
+    {
+      "bytes": 1443,
+      "path": "AUTHOR_MANIFEST.json",
+      "sha256": "f3e1b4428ef020d33f2f2ef9df6aef0512f21a4ea7026af8deba41efc0a19fd8"
+    },
+    {
+      "bytes": 12557,
+      "path": "../parity-fans/SATURATED_FAN_PARITY_CONSTRAINT.md",
+      "sha256": "08015994e805251bb4b132b6e0231b2f47f27612dab4972635d4ce92969be7c6"
+    },
+    {
+      "bytes": 17148,
+      "path": "../parity-fans/SATURATED_FAN_PARITY_CERTIFICATE.json",
+      "sha256": "c794e43e5e3ddb315012a945b6f20f6e775dae3f0cd2ac77e28dae0f5624b6b1"
+    },
+    {
+      "bytes": 12398,
+      "path": "../parity-fans/PARITY_INDEPENDENT_REVIEW.md",
+      "sha256": "eae2f53909b1f5cf676f49fbad2d15628f78807a62b1b2abb9d267f59f6247d4"
+    },
+    {
+      "bytes": 15214,
+      "path": "../parity-fans/PARITY_INDEPENDENT_REVIEW.json",
+      "sha256": "0fcfe33c167f32d247570a46bafbf9fece8dd3c8cc700bf04ba84056002fc5ad"
+    }
+  ],
+  "code_enumeration": {
+    "admissible_nonzero_even_words": 99,
+    "distinct_two_dimensional_codes": 1225,
+    "hamming_ball_products": {
+      "ambient_size": 256,
+      "dimension_five": 288,
+      "dimension_four": 144
+    },
+    "nonzero_color_patterns": [
+      {
+        "codes": 35,
+        "counts": [
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "codes": 560,
+        "counts": [
+          1,
+          3,
+          3
+        ]
+      },
+      {
+        "codes": 420,
+        "counts": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "codes": 210,
+        "counts": [
+          2,
+          2,
+          4
+        ]
+      }
+    ],
+    "ordered_color_patterns": [
+      [
+        0,
+        4,
+        4
+      ],
+      [
+        1,
+        3,
+        3
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        4
+      ],
+      [
+        2,
+        4,
+        2
+      ],
+      [
+        3,
+        1,
+        3
+      ],
+      [
+        3,
+        3,
+        1
+      ],
+      [
+        4,
+        0,
+        4
+      ],
+      [
+        4,
+        2,
+        2
+      ],
+      [
+        4,
+        4,
+        0
+      ]
+    ]
+  },
+  "endpoint_check": {
+    "all_force_duplicate_edge": true,
+    "distinct_prefix_edges": 34,
+    "longer_path_K4_counterexample_verified": true,
+    "normalized_centered_paths": 17,
+    "possible_final_centers": 34
+  },
+  "independent_per_apex_profiles": {
+    "0": {
+      "Phi": 594,
+      "adjacency": 1224,
+      "clean_pair_capacity": 2241,
+      "degree_one_triangle_vertices": 36,
+      "degree_two_vertices": 612,
+      "double_common_flags": 0,
+      "edges": 630,
+      "energy": 6894,
+      "triangle_flags": 0,
+      "two_step": 1188
+    },
+    "1": {
+      "Phi": 594,
+      "adjacency": 1224,
+      "clean_pair_capacity": 2673,
+      "degree_one_triangle_vertices": 36,
+      "degree_two_vertices": 612,
+      "double_common_flags": 0,
+      "edges": 630,
+      "energy": 7758,
+      "triangle_flags": 0,
+      "two_step": 1188
+    },
+    "2": {
+      "Phi": 594,
+      "adjacency": 1224,
+      "clean_pair_capacity": 3105,
+      "degree_one_triangle_vertices": 36,
+      "degree_two_vertices": 612,
+      "double_common_flags": 0,
+      "edges": 630,
+      "energy": 8622,
+      "triangle_flags": 0,
+      "two_step": 1188
+    }
+  },
+  "method": "Tuple-vector Gaussian elimination; complete bounded enumeration of two-dimensional length-eight codes; vertex-edge incidence matrices; original graph-slack normalization; direct endpoint-collision checks.",
+  "review_note_sha256": "f75289a2098829e6850a4a782b2a740d8865e8b3465b623b3e9fd45dcd1b072f",
+  "reviewer_script_sha256": "d1af12edc9ea4f558f6cd98458ddabff6db1cd4c5566769fa28c7b2e3a3f69b5",
+  "scope": "Conditional rank and code constraints on both 29-apex inventories with exactly 18 two-edge paths and otherwise even cycles; no complete fan partition, geometry, H3 proof, or official acceptance.",
+  "status": "PASS_INDEPENDENT_BINARY_LABEL_AND_ENDPOINT_REVIEW"
+}

@@ -1,0 +1,68 @@
+{
+  "K": 37327641992,
+  "M": 100280245065,
+  "Z": "2548039680/955049953",
+  "bindings": {
+    "../canonical-cutoff/INDEPENDENT_REVIEW.json": {
+      "bytes": 3078,
+      "sha256": "28955e0c1486342bd7710b48307b480569fc0a7702d7e073232e0c4bc0323483"
+    },
+    "../canonical-cutoff/independent_cutoff_review.py": {
+      "bytes": 11486,
+      "sha256": "d467564482b4a4019d61030551c568dd84318d5394d70f365085b701fa37a084"
+    },
+    "../canonical-cutoff/inputs/FINITE_MODULUS_OBSTRUCTION.md": {
+      "bytes": 10406,
+      "sha256": "823dab4f2e44722781ef8f848c9752dd032f226dac8da67149548214edb30521"
+    },
+    "SIGNED_MODULUS_COROLLARY.json": {
+      "bytes": 1483,
+      "sha256": "43346f74ac24b8e56e9d8234e2b76607d825f736a8d352aded5b689844a387d7"
+    },
+    "SIGNED_MODULUS_COROLLARY.md": {
+      "bytes": 5840,
+      "sha256": "bec57b913fe35e9cc7387415910c06f43d341c00012851f0d5aa18401e16188e"
+    },
+    "check_signed_modulus_corollary.py": {
+      "bytes": 2829,
+      "sha256": "bdfd471441074a068af7e14ef1d6595456184c2fee190f6094dce80c68e743ec"
+    }
+  },
+  "divisors_checked": 1024,
+  "existential_even_negative_strict_bound": "-29606548543/30576476160",
+  "existential_even_positive_strict_bound": "27696448637/30576476160",
+  "lifting_boundary_illustrations_only": [
+    {
+      "even_representative": 200560490132,
+      "is_claimed_witness": false,
+      "residue": 2
+    },
+    {
+      "even_representative": 100280245068,
+      "is_claimed_witness": false,
+      "residue": 3
+    },
+    {
+      "even_representative": 200560490128,
+      "is_claimed_witness": false,
+      "residue": 100280245063
+    },
+    {
+      "even_representative": 300840735194,
+      "is_claimed_witness": false,
+      "residue": 100280245064
+    }
+  ],
+  "reused_independent_fourier_interval": [
+    "13336469073/500000000000",
+    "26672938147/1000000000000"
+  ],
+  "review_note_sha256": "ad216ec2dcb4581d705210c7f597e154a0ca843390cfe38567c9b0dd34f9f9f9",
+  "reviewer_script_sha256": "5e213d4aaedc91104b557c38f7f48487478c4d6d6b09daec8d54e0278b3b4cf7",
+  "scope": "Fixed odd modulus omitting37 below either existential witness degree; no conclusion about the canonical signed mean or canonical nonnegativity.",
+  "sine_intervals_recomputed_here": false,
+  "specific_witness_residue_or_degree_computed": false,
+  "status": "PASS_INDEPENDENT_SIGNED_MODULUS_COROLLARY",
+  "t0": "26542080/86822723",
+  "t1": "2548039680/955049953"
+}

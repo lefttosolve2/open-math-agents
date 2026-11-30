@@ -1,0 +1,29 @@
+{
+  "kind": "author exact scalar-relaxation certificate",
+  "date": "2026-11-30",
+  "status": "author checks pass; independent review requested",
+  "mathematical_scope": "A feasible point of the enumerated integer/rational relaxation. No GP37 point set, global triangle coloring, family of bad four-sets, simultaneous labeled fan decomposition, or actual link graphs are constructed.",
+  "target_status": "Registered H3 remains open.",
+  "files": [
+    {
+      "file": "ZERO_MARK_ENDPOINT_RELAXATION.md",
+      "bytes": 12015,
+      "sha256": "583cb4235c5ee4aab54ced8d0ae9e5fa662562a5e42a7d398800ae6b2c215a8e"
+    },
+    {
+      "file": "verify_zero_mark_relaxation.py",
+      "bytes": 13451,
+      "sha256": "10d07ae14f221e183b214b374582c58e398b47601bb5dbfd260865e92e4ea221"
+    },
+    {
+      "file": "ZERO_MARK_RELAXATION_CERTIFICATE.json",
+      "bytes": 26558,
+      "sha256": "a4bb0024481728f1dfd520aca368319cb58fd082938f9a28297ff695d049e6e8"
+    },
+    {
+      "file": "SOURCE_MANIFEST.json",
+      "bytes": 6850,
+      "sha256": "c3ad1021a3cc58f7a8e77744d7b1df5d90b16fce6b5f0adeac61949b9f4cf4e8"
+    }
+  ]
+}

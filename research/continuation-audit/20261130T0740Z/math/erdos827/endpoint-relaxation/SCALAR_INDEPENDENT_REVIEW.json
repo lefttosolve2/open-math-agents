@@ -1,0 +1,377 @@
+{
+  "arithmetic": {
+    "allocated_clean_count": 107656,
+    "apex_profiles": {
+      "1": {
+        "adjacency_mass": 1224,
+        "clean_pair_capacity": 2673,
+        "degree_one_fan_vertices": 36,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_fan_vertices": 612,
+        "dense_count": 1,
+        "dense_excess": 864,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 7758,
+        "packing_slack": 0,
+        "phi": 594,
+        "triangle_flags": 0,
+        "two_step_ordered_pairs": 1188
+      },
+      "2": {
+        "adjacency_mass": 1224,
+        "clean_pair_capacity": 3105,
+        "degree_one_fan_vertices": 36,
+        "degree_one_triangle_vertices": 36,
+        "degree_two_fan_vertices": 612,
+        "dense_count": 2,
+        "dense_excess": 1728,
+        "double_common_flags": 0,
+        "edges": 630,
+        "energy": 8622,
+        "packing_slack": 0,
+        "phi": 594,
+        "triangle_flags": 0,
+        "two_step_ordered_pairs": 1188
+      }
+    },
+    "both_unreduced_K58_block_bounds": {
+      "first_right": 7595,
+      "left": 7595,
+      "second_right": 7595
+    },
+    "checked_scalar_rows": 95,
+    "clean_capacity": 107973,
+    "global_fan_totals": {
+      "adjacency_mass": 45288,
+      "clean_pair_capacity": 107973,
+      "degree_one_fan_vertices": 1332,
+      "degree_one_triangle_vertices": 1332,
+      "degree_two_fan_vertices": 22644,
+      "dense_count": 58,
+      "dense_excess": 50112,
+      "double_common_flags": 0,
+      "edges": 23310,
+      "energy": 305190,
+      "packing_slack": 0,
+      "phi": 21978,
+      "triangle_flags": 0,
+      "two_step_ordered_pairs": 43956
+    },
+    "graph_shapes": {
+      "C12": {
+        "components": {
+          "C12": 1
+        },
+        "isolated_line_vertices": 0,
+        "open_middles": 12,
+        "phi_from_definition": 12,
+        "two_step_pairs": 24
+      },
+      "C36": {
+        "components": {
+          "C36": 1
+        },
+        "isolated_line_vertices": 0,
+        "open_middles": 36,
+        "phi_from_definition": 36,
+        "two_step_pairs": 72
+      },
+      "C6_plus_three_two_edge_paths": {
+        "components": {
+          "C6": 1,
+          "P3": 3
+        },
+        "isolated_line_vertices": 0,
+        "open_middles": 6,
+        "phi_from_definition": 6,
+        "two_step_pairs": 12
+      },
+      "six_two_edge_paths": {
+        "components": {
+          "P3": 6
+        },
+        "isolated_line_vertices": 0,
+        "open_middles": 0,
+        "phi_from_definition": 0,
+        "two_step_pairs": 0
+      },
+      "three_two_edge_paths": {
+        "components": {
+          "P3": 3
+        },
+        "isolated_line_vertices": 0,
+        "open_middles": 0,
+        "phi_from_definition": 0,
+        "two_step_pairs": 0
+      }
+    },
+    "moment_values": {
+      "H": 1429,
+      "T": 12105,
+      "U": 0,
+      "V": 7145,
+      "five_face_mass": 373626,
+      "g": 1332,
+      "pair_shadow": 109890,
+      "triple_mass": 45288
+    },
+    "packing_by_profile": {
+      "1": {
+        "F_a": 0,
+        "dense_loss": 0,
+        "partial_dense": 0,
+        "saturated_dense": 1,
+        "thin_loss": 36
+      },
+      "2": {
+        "F_a": 0,
+        "dense_loss": 0,
+        "partial_dense": 0,
+        "saturated_dense": 2,
+        "thin_loss": 36
+      }
+    },
+    "per_apex_vertex_slacks": [
+      634,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "retained_budget_slack": 634,
+    "unreduced_link_cover_slack": 386
+  },
+  "author_revision_checked": "Marked upper-cap limitation explicitly requires a nonnegative right-hand side at the displayed point.",
+  "date": "2026-11-30",
+  "inputs": [
+    {
+      "bytes": 12015,
+      "file": "ZERO_MARK_ENDPOINT_RELAXATION.md",
+      "sha256": "583cb4235c5ee4aab54ced8d0ae9e5fa662562a5e42a7d398800ae6b2c215a8e"
+    },
+    {
+      "bytes": 13451,
+      "file": "verify_zero_mark_relaxation.py",
+      "sha256": "10d07ae14f221e183b214b374582c58e398b47601bb5dbfd260865e92e4ea221"
+    },
+    {
+      "bytes": 26558,
+      "file": "ZERO_MARK_RELAXATION_CERTIFICATE.json",
+      "sha256": "a4bb0024481728f1dfd520aca368319cb58fd082938f9a28297ff695d049e6e8"
+    },
+    {
+      "bytes": 6850,
+      "file": "SOURCE_MANIFEST.json",
+      "sha256": "c3ad1021a3cc58f7a8e77744d7b1df5d90b16fce6b5f0adeac61949b9f4cf4e8"
+    },
+    {
+      "bytes": 1116,
+      "file": "AUTHOR_MANIFEST.json",
+      "sha256": "36b126a52ce086fe7d10118086fd5afd0a695a42eb236d54c63eb635e6a68ed4"
+    },
+    {
+      "bytes": 8088,
+      "file": "REVIEW_SOURCE_BINDINGS.json",
+      "sha256": "529e21502cf53b5b30155183c21943916c5f215b0fd68691a0b5c15e5e28e6a6"
+    },
+    {
+      "bytes": 8189,
+      "file": "SCALAR_INDEPENDENT_REVIEW.md",
+      "sha256": "c2aafe5ac30cedc5da8a3c99380e5a12252c0800dd02d1ee5f4dcb958f2ca97d"
+    },
+    {
+      "bytes": 19027,
+      "file": "independent_endpoint_review.py",
+      "sha256": "f0f193fc40c16fc1e1afb2a30e0c316a7f054532937e986d7f61609b0e23b2eb"
+    }
+  ],
+  "method": [
+    "No author code imported or executed",
+    "Incidence-matrix line graphs and matrix-product common-neighbor counts",
+    "Phi recomputed from twoStep minus middle plus isolated, including original natural subtraction",
+    "Connected-component reconstruction and direct clean-pair enumeration",
+    "Independent exact rational evaluation of all 95 certificate rows",
+    "Manual comparison of source formulas with byte-bound repository snapshots"
+  ],
+  "not_established": [
+    "GP37 point set",
+    "global colouring of triples",
+    "family of bad four-sets",
+    "simultaneous labeled fan decomposition",
+    "actual link graphs",
+    "geometric realizability of the individual shapes",
+    "complete registered H3 or n_five_le",
+    "inconsistency of all stronger compatibility constraints"
+  ],
+  "registered_target": "Erdos827 retained H3 remains unresolved; no Lean check or official acceptance is claimed.",
+  "reviewer": "independent workspace_audit agent",
+  "scope": "Feasibility of the explicitly enumerated scalar relaxation and five individual abstract graph shapes only.",
+  "source_bindings": [
+    {
+      "author_local_path": "../dense-next/independent-sources/retained_h3.lean",
+      "bytes": 6518,
+      "file": "review-inputs/01_retained_h3.lean",
+      "git_blob_sha1": "1248d1e17e49d400e3e317b370a8e9fcf9a16a66",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean",
+      "sha256": "3fd44838529ff0480dd6988bec94d8f551c77bb475546fd1dbe0c7b92b93cc0f",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1.lean"
+    },
+    {
+      "author_local_path": "../dense-next/independent-sources/retained_hull.lean",
+      "bytes": 19717,
+      "file": "review-inputs/02_retained_hull.lean",
+      "git_blob_sha1": "ccfab8569880d497a483e176301c83a3c7fc11a9",
+      "ref": "a5547af8ad059a4e10a2e646fbc09b30e330e529",
+      "repository_path": "reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean",
+      "sha256": "f2489bb6b55046d4047dab0194130da99521e386b027c1bd7f10a2f1fea7ee14",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/a5547af8ad059a4e10a2e646fbc09b30e330e529/reductions/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.lean"
+    },
+    {
+      "author_local_path": "../dense-next/independent-sources/GP_SHADOW_K58.md",
+      "bytes": 8017,
+      "file": "review-inputs/03_GP_SHADOW_K58.md",
+      "git_blob_sha1": "3f63748a71c07065b1a6f0e73883651d226dd7f6",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md",
+      "sha256": "6a156cf6a2b8a089f3b1e8a1808368ac761312d95c066c3ed70d031c212cce67",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K58.md"
+    },
+    {
+      "author_local_path": "../dense-next/independent-sources/GP_SHADOW_K57.md",
+      "bytes": 10289,
+      "file": "review-inputs/04_GP_SHADOW_K57.md",
+      "git_blob_sha1": "9b3f3dbafdbd003703f63f28b33b0cf8fc2f1d00",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md",
+      "sha256": "c4a07b0fd472ac2d4804f9a6d7d0d7feff82096384c25bdbb7f8fb49fa20ae45",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/GP_SHADOW_K57.md"
+    },
+    {
+      "author_local_path": "../dense-next/independent-sources/K58_ENDPOINT.md",
+      "bytes": 1705,
+      "file": "review-inputs/05_K58_ENDPOINT.md",
+      "git_blob_sha1": "d101daa35a079415a16189ddb685aacb44bb13c3",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md"
+    },
+    {
+      "author_local_path": "../dense-next/independent-sources/PACKING_RESIDUAL.md",
+      "bytes": 15087,
+      "file": "review-inputs/06_PACKING_RESIDUAL.md",
+      "git_blob_sha1": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+      "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md"
+    },
+    {
+      "author_local_path": "../dense-next/followup-review-sources/MIXED_FIVE_FLAG_BUDGET.md",
+      "bytes": 6270,
+      "file": "review-inputs/07_MIXED_FIVE_FLAG_BUDGET.md",
+      "git_blob_sha1": "2c55a8f9da0595aa0eea9c5a4ecd689182188bb9",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/geometry/MIXED_FIVE_FLAG_BUDGET.md",
+      "sha256": "9677d6547ecaee7d5905db146bfd7b033e10ae90537dffdb1aafefa29f3086e8",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/geometry/MIXED_FIVE_FLAG_BUDGET.md"
+    },
+    {
+      "author_local_path": "../dense-next/followup-review-sources/GEOMETRIC_FLAG_CAP.md",
+      "bytes": 14430,
+      "file": "review-inputs/08_GEOMETRIC_FLAG_CAP.md",
+      "git_blob_sha1": "030f78c406b6b2183e7fad94992dce5610958bf2",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round2/h1/GEOMETRIC_FLAG_CAP.md",
+      "sha256": "502f8bfb9e3ccf6e6ab4a7bb84f1db984dd4d488ce09c3ff73331e76ed9d3b1c",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/GEOMETRIC_FLAG_CAP.md"
+    },
+    {
+      "author_local_path": "../dense-next/followup-review-sources/CONIC_INCIDENCE.md",
+      "bytes": 5580,
+      "file": "review-inputs/09_CONIC_INCIDENCE.md",
+      "git_blob_sha1": "914c40005dc124cf3d7841c895f4778b73fee6cf",
+      "ref": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/geometry/CONIC_INCIDENCE.md",
+      "sha256": "35b4ce90e39ed510ebcce0ec566b4a06995712a281afc481f56b99b4b51d2c25",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/geometry/CONIC_INCIDENCE.md"
+    },
+    {
+      "author_local_path": "../Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean",
+      "bytes": 185406,
+      "file": "review-inputs/10_Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean",
+      "git_blob_sha1": "23a0120d999d63c4c5516ace237988a5b25f4f58",
+      "ref": "41ab0c418f4324d1740626dfdf4b2ed0fb49464f",
+      "repository_path": "proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean",
+      "sha256": "94847a3396857c8dd25836ae58933955716cc44aea6869284f3af98cf81c837b",
+      "status": "pinned repository snapshot",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/41ab0c418f4324d1740626dfdf4b2ed0fb49464f/proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean"
+    },
+    {
+      "author_local_path": "../dense-next/TWO_RADIUS_SIX_CYCLE_EXCLUSION.md",
+      "bytes": 11729,
+      "file": "review-inputs/11_TWO_RADIUS_SIX_CYCLE_EXCLUSION.md",
+      "git_blob_sha1": "de42f40e868ae5eea2e5f77d232290d426375bb9",
+      "ref": null,
+      "repository_path": null,
+      "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b",
+      "status": "previous frozen independently reviewed packet; unchanged",
+      "url": null
+    },
+    {
+      "author_local_path": "../dense-next/MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP.md",
+      "bytes": 8380,
+      "file": "review-inputs/12_MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP.md",
+      "git_blob_sha1": "cca60abfe39cee27c74be6d411a3979d7a891000",
+      "ref": null,
+      "repository_path": null,
+      "sha256": "7cdf4584ec593d7c0af3946ed9322ac764915f8eee8cc81ffbea9dc255deda25",
+      "status": "previous frozen independently reviewed packet; unchanged",
+      "url": null
+    }
+  ],
+  "status": "PASS"
+}

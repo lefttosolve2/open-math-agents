@@ -1,0 +1,15 @@
+test_refused_group_with_403_remote_path (independent_baseline_fixture.GroupCommitsTest.test_refused_group_with_403_remote_path) ... 
+  test_refused_group_with_403_remote_path (independent_baseline_fixture.GroupCommitsTest.test_refused_group_with_403_remote_path) (count=4, case='refused-group') ... FAIL
+
+======================================================================
+FAIL: test_refused_group_with_403_remote_path (independent_baseline_fixture.GroupCommitsTest.test_refused_group_with_403_remote_path) (count=4, case='refused-group')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/group-fallback-ci-fix/candidate/tests/test_group_commits.py", line 345, in exercise_group_cases
+    self.assertRegex((root / "merger_out.txt").read_text(),
+AssertionError: Regex didn't match: '^\\d\\d:\\d\\d:\\d\\d writer fallback: 4/4 individual, slot=1, builder=group, reason=other-refusal\\n$' not found in '10:52:28 writer fallback: 4/4 individual, slot=1, builder=group, reason=policy-refusal\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.766s
+
+FAILED (failures=1)

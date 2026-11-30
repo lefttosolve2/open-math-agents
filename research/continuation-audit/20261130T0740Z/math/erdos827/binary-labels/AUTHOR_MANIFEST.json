@@ -1,0 +1,35 @@
+{
+  "kind": "author bounded binary-label assessment with endpoint strengthening",
+  "date": "2026-11-30",
+  "status": "author exact checks pass; independent review pending",
+  "scope": "For the two29-apex inventories with exactly18 two-edge paths and all cycles even, every vertex lies in an even cycle, giving even nullspace code minimum distance4 and binary cycle rank32..34. Explicit ambient binary labels remain feasible. No globally consistent radius coloring or GP37 configuration constructed or excluded.",
+  "files": [
+    {
+      "file": "BINARY_LABEL_ASSESSMENT.md",
+      "bytes": 9691,
+      "sha256": "ef09913a6796d741d9402b904268c2937c388d0f7e16157789c00cec0a724485"
+    },
+    {
+      "file": "verify_binary_label_assessment.py",
+      "bytes": 7304,
+      "sha256": "4fbb05cabdbe9126702cefdbfac597edabf708768048b0b75a31312c8bb45a49"
+    },
+    {
+      "file": "BINARY_LABEL_ASSESSMENT_CERTIFICATE.json",
+      "bytes": 10557,
+      "sha256": "81a9bd4f1d39b90b7b33bc05a54e5d0acea5d7fc04d3d6cff142db31ee15940c"
+    }
+  ],
+  "source_snapshots": [
+    {
+      "local_path": "../parity-fans/SATURATED_FAN_PARITY_CONSTRAINT.md",
+      "sha256": "08015994e805251bb4b132b6e0231b2f47f27612dab4972635d4ce92969be7c6",
+      "bytes": 12557
+    },
+    {
+      "local_path": "../parity-fans/PARITY_INDEPENDENT_REVIEW.json",
+      "sha256": "0fcfe33c167f32d247570a46bafbf9fece8dd3c8cc700bf04ba84056002fc5ad",
+      "bytes": 15214
+    }
+  ]
+}

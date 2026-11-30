@@ -1,0 +1,191 @@
+{
+  "result": "PASS",
+  "scope": "Independent production predicate, recovery-entry guard and bounded logger replay; no external repository or network operation.",
+  "author_files": {
+    "tools/git_merge.sh": "1c17bb2a6b1dbb5088ec08400434de10cb09c49b9e2d19a15c1ca945035a1c76",
+    "tests/test_group_commits.py": "d80bb0b4d02ffcb372801fdd5b76d095882e0efade4146e4aa268ce9e3f1f49c"
+  },
+  "syntax": "bash -n PASS",
+  "predicate_cases": [
+    {
+      "case": "http_status",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "git_rpc",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "http1",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "http2",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "status_newline",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "curl_git",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "protected",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "rules",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "rules_rpc",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "protected_timeout",
+      "policy_refusal": true,
+      "silent": true
+    },
+    {
+      "case": "bare_digits",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "sha",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "remote_path",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "rpc_path",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "rpc_sha",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "not_403",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "not_curl_403",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "http429",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "http500",
+      "policy_refusal": false,
+      "silent": true
+    },
+    {
+      "case": "empty",
+      "policy_refusal": false,
+      "silent": true
+    }
+  ],
+  "recovery_cases": [
+    {
+      "case": "rpc_with_incidental_path",
+      "eligible": true,
+      "transport_calls": 2,
+      "silent": true
+    },
+    {
+      "case": "rpc_with_incidental_sha",
+      "eligible": true,
+      "transport_calls": 2,
+      "silent": true
+    },
+    {
+      "case": "timeout_with_incidental_digits",
+      "eligible": true,
+      "transport_calls": 2,
+      "silent": true
+    },
+    {
+      "case": "http403",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "curl403",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "protected",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "rules",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "http429",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "remote_rejection",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "unpack_failed",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "non_fast_forward",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    },
+    {
+      "case": "ordinary_rejection",
+      "eligible": false,
+      "transport_calls": 0,
+      "silent": true
+    }
+  ],
+  "logger": "PASS: exact bounded reason-code line; raw diagnostic absent",
+  "limits": [
+    "Recovery replay stubs opt-in policy reading and external transport; the existing immutable-ref checks are inspected but not re-proved by this focused replay.",
+    "The separate focused repository fixture tests the complete leader with actual Git and a local hook refusal.",
+    "No claim that the full filtered matrix passed in this disk-limited runtime."
+  ]
+}

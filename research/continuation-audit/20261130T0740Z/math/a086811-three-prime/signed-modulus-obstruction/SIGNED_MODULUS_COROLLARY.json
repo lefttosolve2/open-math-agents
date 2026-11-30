@@ -1,0 +1,42 @@
+{
+  "K": 37327641992,
+  "M": 100280245065,
+  "Z_M": "2548039680/955049953",
+  "bound_inputs_sha256": {
+    "../canonical-cutoff/INDEPENDENT_REVIEW.json": "28955e0c1486342bd7710b48307b480569fc0a7702d7e073232e0c4bc0323483",
+    "../canonical-cutoff/independent_cutoff_review.py": "d467564482b4a4019d61030551c568dd84318d5394d70f365085b701fa37a084",
+    "../canonical-cutoff/inputs/FINITE_MODULUS_OBSTRUCTION.md": "823dab4f2e44722781ef8f848c9752dd032f226dac8da67149548214edb30521"
+  },
+  "even_negative_kernel_exists_below": "-29606548543/30576476160",
+  "even_positive_kernel_exists_above": "27696448637/30576476160",
+  "fourier_modulus_strict_lower_multiplier": 30,
+  "negative_coefficient_exists_below": "-29/2",
+  "not_canonical_reason": "The fixed support stops at31 and omits37 although both witness degrees exceed M.",
+  "positive_coefficient_exists_above": "31/2",
+  "prime_factors": [
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31
+  ],
+  "residue_one_value": "2548039680/955049953",
+  "residue_zero_value": "26542080/86822723",
+  "reviewed_M_times_derivative_interval": [
+    "13336469073/500000000000",
+    "26672938147/1000000000000"
+  ],
+  "reviewed_sine_factors_recomputed_by_this_script": false,
+  "schema": "signed-modulus-fourier-corollary-v1",
+  "specific_degrees_computed": false,
+  "status": "RATIONAL_CONSEQUENCES_CHECKED_FROM_INDEPENDENTLY_REVIEWED_PREMISE",
+  "witness_degree_interval_open": [
+    100280245065,
+    300840735195
+  ]
+}

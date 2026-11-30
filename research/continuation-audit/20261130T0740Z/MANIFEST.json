@@ -4,15 +4,16 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "708ae0c670c4011ff97029df7d5ad0dc04bb8137",
-  "file_count_excluding_manifest": 182,
-  "total_bytes_excluding_manifest": 12233735,
+  "previous_publication_commit": "61233f7ddf2a10fecc5f7369d67ff6249d9f0620",
+  "integrated_through_merge_commit": "f5e8f051734f0b1a0737824748cdc1f13f071724",
+  "file_count_excluding_manifest": 303,
+  "total_bytes_excluding_manifest": 13714810,
   "files": [
     {
       "path": "README.md",
-      "bytes": 19239,
-      "sha256": "8aee235743fcd643ef1c10af92da725a983dccdd17cb809f8457ebcadfbe42dc",
-      "git_blob": "e02ea8fb674285ff8b00dc300da444cb970d27d5",
+      "bytes": 35195,
+      "sha256": "d48a21c8afd5359139c4d7536c9a8d4f052c74ca76ec23dd1c37969735c078f7",
+      "git_blob": "9724114ac444fbc8c55908f6d42a65755d7a5380",
       "mode": "100644"
     },
     {
@@ -198,6 +199,20 @@
       "mode": "100644"
     },
     {
+      "path": "ci-cache/runtime-complete/ALL_SHARDS_FINAL_COMPLETION.json",
+      "bytes": 21217,
+      "sha256": "dd944d43cbdc902b37c77ea924d0c5be8321d313de9be3bc7919af57efca7efa",
+      "git_blob": "08b63f80b54f6a9f3bce4a901fd98eb1597ae417",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-cache/runtime-complete/ALL_SHARDS_STARTUP_COMPLETION.json",
+      "bytes": 23093,
+      "sha256": "deb6913247793146d1545de6935871b52a21928ee2e049db15a37d55c9f61a30",
+      "git_blob": "d0221cbda7b04d4d716f94a86558bdb522f39808",
+      "mode": "100644"
+    },
+    {
       "path": "ci-cache/runtime-followup/OBSERVATION.json",
       "bytes": 5934,
       "sha256": "3ddf1059a01165d4e350ea93e92936e0767799758df0fc0fa676c0772551cca0",
@@ -244,6 +259,167 @@
       "bytes": 10336,
       "sha256": "7d5a3a45dad0f694095da37447cb3dc69262cdd0a899666ae409411fd2fc3d39",
       "git_blob": "72b3f4ce6d46b02686ae4cf5127a0ecbc2767bbf",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/BASELINE_MANIFEST.json",
+      "bytes": 1072,
+      "sha256": "8abf4ad5213755af022b5ee8c0afc461432b467f8c6ba160413591eacb49ce9b",
+      "git_blob": "16fdc08086488033664fa584cd21430920a2ae07",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/CANDIDATE_MANIFEST.json",
+      "bytes": 755,
+      "sha256": "3ebe229557378507d399976242ced42c51dbc30b5c0e05b6cb9fc93f8f35e5b3",
+      "git_blob": "c2e3018f152389a438510f220dbeb45d98e47ffc",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/EVIDENCE_MANIFEST.json",
+      "bytes": 7946,
+      "sha256": "c987d65c467cff4492ca86a140b1c39b85aca5d9fb1668758abe81db64911b32",
+      "git_blob": "fc1bb7dca0a6a441302d7b52ab458583c1abf40e",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/PATCH.diff",
+      "bytes": 6095,
+      "sha256": "03b67c0f3608b76681015fa643fb0a95e6d8889ef8c2577413988d88a2a1529d",
+      "git_blob": "99c09efedbbfa0a482dbbee23cd5c38771fd23d7",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/REPAIR_REVIEW.md",
+      "bytes": 7072,
+      "sha256": "565667f44bd72cb1e135fa034304cedc35acc2394f3427ff4d9c5b00c58ed690",
+      "git_blob": "f7de28e7d4fc338072b779e063222976c0043591",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/BASELINE_FOCUSED_403_PATH.log",
+      "bytes": 883,
+      "sha256": "fe4b728b2506a32c80c4f1d6df9bc2783ab88bb9512ee37b517da4b4b66d778e",
+      "git_blob": "68c99b644d41eb1f2f0a343b51f9cd1a3e9fd655",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/CANDIDATE_FOCUSED_TESTS.log",
+      "bytes": 103,
+      "sha256": "5e6ae0d1bf1981dd488c922dac0689c4c93da1530e87c6f1448f50b14575f14f",
+      "git_blob": "3a01b4f17587896e7e099cb728c5a12b15f84db7",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/EXACT_HEAD_test.yml",
+      "bytes": 3470,
+      "sha256": "b48247a9a9279ddc6379488852b7771134df1285c5fe5a62c52409d9bb0fa8e6",
+      "git_blob": "3510b31b9cea2b59abf5aa9d731747a6d9195c33",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_AUDIT_SUMMARY.json",
+      "bytes": 1006,
+      "sha256": "06571cfc66d55622e0e64ef5639bb22ff7977fd56334edce00d84983ab2df271",
+      "git_blob": "f1267179311fad9f821d682eb52a0e9b6c084f6c",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_FAILURE_SNAPSHOT.json",
+      "bytes": 5273,
+      "sha256": "8beb66fe26c2f654bf2a3e62bad00b5dc140392519834ada61bc2918136889f1",
+      "git_blob": "09ea858d115ae195c11781b800199d5b2de13547",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_JOB141790757506_FAILURE.log",
+      "bytes": 23156,
+      "sha256": "8d6610babfd186767ff2ec490d348d9161c7e90d215fa6a62f63b228ae8395d4",
+      "git_blob": "cfd808da31d509fcdaab641bf24b1c112fb086ae",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_NO_RUN_SNAPSHOT.json",
+      "bytes": 347,
+      "sha256": "75b9a6992b48f97f925543e76e5c7909156ab468d4f0b440094f65875f2d6c98",
+      "git_blob": "6522430df8f58f9e84d52229acbe48c4481b943b",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/REAL_GIT_HTTP403.json",
+      "bytes": 420,
+      "sha256": "cd51ad35c6144ead6787147b7c984b0eda2f1c0ca9d9f4427df48cdea2931f40",
+      "git_blob": "b65a7a3a2e1f75e03ce7c0802b0fde2a18481dac",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/REAL_GIT_HTTP403_CLASSIFIER.json",
+      "bytes": 134,
+      "sha256": "421cfb5ad86cc1d964bc04519588b3c59adcc839e9248b33a63be9574a7524e6",
+      "git_blob": "11d5c098c55e23d22751fc0928e96125e3117c2b",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/BASELINE_FOCUSED_INDEPENDENT_REPLAY.log",
+      "bytes": 1203,
+      "sha256": "fff71773ee72a2f26eb484636c4c736e9b3ef627d7c87e695e6e0efe9d5024c3",
+      "git_blob": "9ba0d395a567322df438119831aeed6dd119e3a0",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/BASELINE_TREE_BINDING.json",
+      "bytes": 2097,
+      "sha256": "10929a6fa020d894e7e4b7d71c6e424097a8eff3efa49bcae7a20608375c4436",
+      "git_blob": "63cda23da2e03354800e6355d8ba17fa0a46da59",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/FOCUSED_TEST_REPLAY.log",
+      "bytes": 631,
+      "sha256": "100eafdde7b4cad3e83b1c834a6df8e2170a5ad0ceb583f1a268dc9679d81984",
+      "git_blob": "81c950d8879ad9234c966219d4605dbb23e2774d",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_CI_FIX_REVIEW.json",
+      "bytes": 1787,
+      "sha256": "4800b43a14a0ad0bfc30bb9b6c52bf13e0e6bce59c152bf2ab214a1640bed3c3",
+      "git_blob": "4009e785767f828aba8424fd1febd70b8045e766",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_CI_FIX_REVIEW.md",
+      "bytes": 5670,
+      "sha256": "70f84f114a428ec58f182c1eb1f87bca945b106b3a53125a143e3ba9cc06194a",
+      "git_blob": "97dea8880f4887897e26e8c65d10e7c4cc50b872",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_POLICY_REPLAY.json",
+      "bytes": 4172,
+      "sha256": "c847b6e9271d6ddb2dd539e19e84c8227c242b0cb1c1a8853047c258f29d5e49",
+      "git_blob": "bcb9579500f58a362969ecf38adecdecadbb9521",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/LOCAL_BASELINE_BINDING.json",
+      "bytes": 914,
+      "sha256": "ff74afa3fd526943eb62c582a2cb8b915d0de8264e5cc9b67dcf802a4505c3df",
+      "git_blob": "e423d00468b560622fa66ccab552e6ee9f37db3a",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/independent_policy_review.py",
+      "bytes": 9634,
+      "sha256": "b6ce651421347b8f9eb023d0a0a9135f10105ed01e8a82460cb491d760277642",
+      "git_blob": "557fde73abfd60f76a0e3c61a105abb2e965d930",
+      "mode": "100644"
+    },
+    {
+      "path": "integration/PR114_MERGE_READBACK.json",
+      "bytes": 927,
+      "sha256": "e69efd90b9cee8301c2a5f23db62eb2e07bdda259cdb01e38bd44d5d8b73af96",
+      "git_blob": "e33ec1118a58d409fe8da444cad35d7aee99abfa",
       "mode": "100644"
     },
     {
@@ -611,10 +787,290 @@
       "mode": "100644"
     },
     {
+      "path": "math/a086811-three-prime/global-sign-checkpoint/FRONTIER.md",
+      "bytes": 8766,
+      "sha256": "4b517337159794e851ad7930bf260e07eebf52cbce3204ee8f99addc4627f67a",
+      "git_blob": "80884a457d3eab70b04ed84106d957f41a0954d3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/global-sign-checkpoint/INDEPENDENT_FRONTIER_REVIEW.json",
+      "bytes": 3387,
+      "sha256": "38a56fba74d033d6e15613fb099459c4ba912331a69082501dae5aa353090e0f",
+      "git_blob": "dc19a3449749c0127af6bb9b174e786fcd2c2537",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/global-sign-checkpoint/INDEPENDENT_FRONTIER_REVIEW.md",
+      "bytes": 4684,
+      "sha256": "e6f311b399d2a30b7986662ea8b6fd4fd0ea5ec40d70c62ef5314f17a5e4f976",
+      "git_blob": "f3a3d8c8d80fdd92812c117a88cfb159c5064aae",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/global-sign-checkpoint/independent_frontier_review.py",
+      "bytes": 6176,
+      "sha256": "432220555acabb3e4cd37ed3a2ad6cbf0ced866cc5da528c0920ace36e2a209c",
+      "git_blob": "7a70450ec58dcc467f849e38747c075afd2d6027",
+      "mode": "100644"
+    },
+    {
       "path": "math/a086811-three-prime/independent_review_three_prime.py",
       "bytes": 10682,
       "sha256": "c4a74740e2f599c9f27b2f73f5af6640854b88b10df4317c8eac789467444bc6",
       "git_blob": "b2e8ee6827de63c2e6f87067bf978e59c183b503",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/FINITE_SOURCE_MATCH.json",
+      "bytes": 1700,
+      "sha256": "59d940edb6b19b3337374be9d01433a2c52254cd9611521bd7a60e031ffd168b",
+      "git_blob": "6e00535ca15ab7a196b608808ed2944eb58fbe84",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/LITERATURE_INDEPENDENT_REVIEW.json",
+      "bytes": 8599,
+      "sha256": "d38ed062c873c0a6976b7fe54f3a26f1bba474a401929a53a6d0d08c8b6f526c",
+      "git_blob": "3bdb2e8357bc6b102ce9485d3dd688bad36062d9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/LITERATURE_INDEPENDENT_REVIEW.md",
+      "bytes": 8993,
+      "sha256": "a123704817efb7149789c4a564e12563c17d363f801fec451c18f7a9c0861f7b",
+      "git_blob": "d3f32eb05f1e936b34b8b0399325dbc04b43f29d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/PRIMARY_SOURCE_REVIEW.md",
+      "bytes": 6967,
+      "sha256": "98608ba12f46e321ffe272c0bee60c27fa1b562f89dc4de068cb9c05fc4513b9",
+      "git_blob": "1f415c540cf053c98d438251fab4a928f9f4150b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/SOURCE_REFERENCES.json",
+      "bytes": 4774,
+      "sha256": "379e82f198ea70e533d021757fc56b638c0d153083395caa624136cd97935bda",
+      "git_blob": "456c81d8fd168154af2727e3b1125aa77f3584e2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/check_existing_interval.py",
+      "bytes": 1883,
+      "sha256": "0303218a1da1e80063d6fcbd8a6ac23594c425cbcb692a7c106079a17a10bd56",
+      "git_blob": "3f143b420ddd319ad976d10b065778850dd1822c",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/literature-check/independent_literature_review.py",
+      "bytes": 14876,
+      "sha256": "b79c1d14ff7fe2189bee036d0bab2ca04a84ff2d0f0574f11db2bb11ee5a2299",
+      "git_blob": "6edd1f6a95beaae9606a4b4897495c28c20568c9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-pairing/INDEPENDENT_PAIRING_REVIEW.json",
+      "bytes": 2520,
+      "sha256": "59f1289e7a854e3858bb19aad3927c7b286b443fd481a14d5c8157870affd4c1",
+      "git_blob": "31c9afcdcf11539f199374a65683767fec34213a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-pairing/ODD_PRIME_PAIRING_CERTIFICATE.json",
+      "bytes": 3978,
+      "sha256": "ba01700c0aa5e9dd4fd8042e0d69140f419fbbc1958cfdaa353cb6fc7945cd03",
+      "git_blob": "c2f21ca3b1a8b745bf2a355857208ec3d9f587bc",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-pairing/ODD_PRIME_PAIRING_OBSTRUCTION.md",
+      "bytes": 6318,
+      "sha256": "7377b3494734c2b86e4c6c4329c6d89532e155e828e665ddd0341cc5df583139",
+      "git_blob": "dd4bb25998ff77b1b7d92075ef7a600cc52aefc9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-pairing/independent_pairing_review.py",
+      "bytes": 7088,
+      "sha256": "b1b4b962f88a10ea427436a3de72a3730db4727d874b1cdd75b910cc88b2c01d",
+      "git_blob": "cf27a90b20e6a441684cc0fda899e53979f876b5",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-pairing/signed_partition_fiber.py",
+      "bytes": 6619,
+      "sha256": "dd78f88c199e63fefdca469f1c2af50171c4262dafa5e956e95887e996cc694a",
+      "git_blob": "114d8e683b739d001c9f1f6fdf378750d1a62ba9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/DISJOINT_PRIME_DONORS.md",
+      "bytes": 10824,
+      "sha256": "e1bcb45d0257697e7a27cb65e8b2fcb7da68a29c25c38909ef4e3b0c6a682520",
+      "git_blob": "d72e4f1831b7fe6183a6fdaea16e9ce7d0889c3c",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/DISJOINT_PRIME_DONORS_CERTIFICATE.json",
+      "bytes": 115143,
+      "sha256": "2b30c20f569406e3f0fa9e555dce499ab5de20564370202a5ac7952d2f232cb9",
+      "git_blob": "66a2ac816c8381d23d42a6de409a9d3fa2de9c19",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/INDEPENDENT_DONOR_REVIEW.json",
+      "bytes": 4366,
+      "sha256": "778d077880917b24b404b8961ad924dae16d9e41e0f77c4ec134c959ab1254ed",
+      "git_blob": "404ac481fa8332fd25dae027e71dbe5612253014",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/INDEPENDENT_DONOR_REVIEW.md",
+      "bytes": 6679,
+      "sha256": "464e22d5f932ec036329ea33abe24d16da839cc5d62a2bb6cc934cba0c8c6467",
+      "git_blob": "1a0716f6a4170076b2e5588e115c65d83f945fb9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/disjoint_prime_donors.py",
+      "bytes": 9139,
+      "sha256": "4478f418f718046a42e267cb215ab437c49d67839b9c81e311220d49dc0a2c79",
+      "git_blob": "6c32d492749a009410d9187ed8d2b5adaa616a45",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/odd-prime-repair/independent_donor_review.py",
+      "bytes": 6804,
+      "sha256": "2dde364235ac4171dc74305e956b5d25374c16a1aa4337b753d7913c4e5a9f95",
+      "git_blob": "9cf413951f8159e2011ef4bf5a89933f01f676da",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/INDEPENDENT_SIGNED_MODULUS_REVIEW.json",
+      "bytes": 2414,
+      "sha256": "0cb0c8e96847fd288c957b0bd1ab681567f2ce1988385fe79012d2756bfde414",
+      "git_blob": "84991769e3ac9b083e2ad4e367bd8784efa2f833",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/INDEPENDENT_SIGNED_MODULUS_REVIEW.md",
+      "bytes": 3032,
+      "sha256": "ad216ec2dcb4581d705210c7f597e154a0ca843390cfe38567c9b0dd34f9f9f9",
+      "git_blob": "dae79c65280683e12b498473ace649ca4721c432",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/SIGNED_MODULUS_COROLLARY.json",
+      "bytes": 1483,
+      "sha256": "43346f74ac24b8e56e9d8234e2b76607d825f736a8d352aded5b689844a387d7",
+      "git_blob": "5b33b0608d5b82fbf42f7f8672be48132400bf33",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/SIGNED_MODULUS_COROLLARY.md",
+      "bytes": 5840,
+      "sha256": "bec57b913fe35e9cc7387415910c06f43d341c00012851f0d5aa18401e16188e",
+      "git_blob": "5ac5f8087eb7bb899c58888e2414451725d8aa81",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/check_signed_modulus_corollary.py",
+      "bytes": 2829,
+      "sha256": "bdfd471441074a068af7e14ef1d6595456184c2fee190f6094dce80c68e743ec",
+      "git_blob": "0959adfe4fed929df352ffed64f839962d14f7a2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/independent_signed_modulus_review.py",
+      "bytes": 4446,
+      "sha256": "5e213d4aaedc91104b557c38f7f48487478c4d6d6b09daec8d54e0278b3b4cf7",
+      "git_blob": "b0e5f7db3959df8ebbf2a0a20a49021d01c2be96",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/INDEPENDENT_SUPPORT_REVIEW.json",
+      "bytes": 1682,
+      "sha256": "9db6e6a461ee570adac4bc54602ab639c39ae7d048ab973af19cac55a486233d",
+      "git_blob": "25390e50698dadacce17a553529a148ef60e8fb1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/INDEPENDENT_SUPPORT_REVIEW.md",
+      "bytes": 4383,
+      "sha256": "f372ce7d85aedddc6ec9b6c69b43169339e256265778b5555016978f1f8c787b",
+      "git_blob": "7043a8ac57dc1ca9fd5af5da2ca61a3a66137330",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/SUPPORT_CUBES.md",
+      "bytes": 10371,
+      "sha256": "5042c3f27ca6bd4212bcfc5e4fc617ee1034a6ae66b1c66197e359cba8e6585a",
+      "git_blob": "35468e0fd84c6935befc30741c9fa398b80d621a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/SUPPORT_CUBES_CERTIFICATE.json",
+      "bytes": 46130,
+      "sha256": "86b668c860b645391b5e2e80ae4b5a6dce4cbeb2978fb54f3e6ee0fc5dcab69f",
+      "git_blob": "5631679d46dbd3ef7d1fd9e4da497863398be826",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/independent_support_review.py",
+      "bytes": 6445,
+      "sha256": "fe3584a9d1de9c6da31ac1e63bd7a256c746f8ac5331d04a1d168a51ed137e32",
+      "git_blob": "5e3c65f5da5ed79b3619b8cde956fd58f8a1217b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/squarefree-support/support_cubes.py",
+      "bytes": 8476,
+      "sha256": "595fc23d3b668afa68ff43414c6845f6ed2f381f29fbe753c8669a6b1688a9df",
+      "git_blob": "fa011aceaca64b2ae8e72cdc166a8f27e74eede4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/INDEPENDENT_SIGNED_MEAN_REVIEW.json",
+      "bytes": 27323,
+      "sha256": "27e849034018834fd839a288322b1513b9ea9d05d6559e4a70f5a9555b9398ab",
+      "git_blob": "9447a5d8454cda23b98963d40c95d5b805974ae8",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/INDEPENDENT_SIGNED_MEAN_REVIEW.md",
+      "bytes": 4280,
+      "sha256": "e7ebeeb6a8380609479a670d2a9cb2bf5c5ec80140ea0c91c36d6e33490ada9d",
+      "git_blob": "1c4b347800d03c70c282c0ba917181e4cf25a06e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/TAIL_BUDGET_OBSTRUCTION.md",
+      "bytes": 7107,
+      "sha256": "7e71ee9984bd032a88bab1bc57123133e339c28961f1d9fb43aa151603bf29b7",
+      "git_blob": "10ddb2296168ce56867c898f24a161182211770d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/TARGETED_SIGNED_MEAN.json",
+      "bytes": 21442,
+      "sha256": "6d58886687c2f7759341ffca2f1ecdfbeb695db0fc11678e265535afdbe89582",
+      "git_blob": "2fed90ff24db66b03ea456afa1d4b1e3d971754e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/independent_signed_mean_review.py",
+      "bytes": 6605,
+      "sha256": "286cfbcba553b5d41510ff3e844e5ca0263783834ad71f333bf30b03317748b1",
+      "git_blob": "87a30ae51b9018843f1275fd2c67a724fc78cbb4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/targeted_signed_mean.py",
+      "bytes": 5136,
+      "sha256": "33645236477f29c5177deb0ef9ac6aa5a01b0fac051d36c4c57bf70be62e962e",
+      "git_blob": "5a079d9dcff46d29e3c8b65e7be4570e0e61f810",
       "mode": "100644"
     },
     {
@@ -650,6 +1106,55 @@
       "bytes": 3227,
       "sha256": "139a9b8104374ecfe62126b02c15a96888b5c75b5556814b4016aa047563dcb1",
       "git_blob": "44893bc0d72b885e09104ebda372d1748ac27231",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/AUTHOR_MANIFEST.json",
+      "bytes": 1443,
+      "sha256": "f3e1b4428ef020d33f2f2ef9df6aef0512f21a4ea7026af8deba41efc0a19fd8",
+      "git_blob": "e4e7079832eb9a5d6e4d680854405587e99fb47e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/BINARY_LABEL_ASSESSMENT.md",
+      "bytes": 9691,
+      "sha256": "ef09913a6796d741d9402b904268c2937c388d0f7e16157789c00cec0a724485",
+      "git_blob": "b2a42f2461bae8a0a7537024ed306d13aabe0d47",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/BINARY_LABEL_ASSESSMENT_CERTIFICATE.json",
+      "bytes": 10557,
+      "sha256": "81a9bd4f1d39b90b7b33bc05a54e5d0acea5d7fc04d3d6cff142db31ee15940c",
+      "git_blob": "bfbbf810b5ffb84156f46540a49f623e681cb9ef",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/INDEPENDENT_BINARY_LABEL_REVIEW.json",
+      "bytes": 4795,
+      "sha256": "ab671fc2daa2ab26824c44e76e0a3572babbdc9eb546bcc6f5b48634f6aa60a2",
+      "git_blob": "263e8255f6a988785e5bdf1e5f9171fb43946741",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/INDEPENDENT_BINARY_LABEL_REVIEW.md",
+      "bytes": 10105,
+      "sha256": "f75289a2098829e6850a4a782b2a740d8865e8b3465b623b3e9fd45dcd1b072f",
+      "git_blob": "3cee2a40be99b15351211e9594e02359ce4db49a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/independent_binary_label_review.py",
+      "bytes": 13217,
+      "sha256": "d1af12edc9ea4f558f6cd98458ddabff6db1cd4c5566769fa28c7b2e3a3f69b5",
+      "git_blob": "cc67fe196c40c6a28ecb985f654e286895eabee4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/verify_binary_label_assessment.py",
+      "bytes": 7304,
+      "sha256": "4fbb05cabdbe9126702cefdbfac597edabf708768048b0b75a31312c8bb45a49",
+      "git_blob": "4df6115931dbfb02d4b95c431778560a7281f6a2",
       "mode": "100644"
     },
     {
@@ -905,6 +1410,202 @@
       "mode": "100644"
     },
     {
+      "path": "math/erdos827/endpoint-relaxation/AUTHOR_MANIFEST.json",
+      "bytes": 1116,
+      "sha256": "36b126a52ce086fe7d10118086fd5afd0a695a42eb236d54c63eb635e6a68ed4",
+      "git_blob": "90e565b91d6da24448b24d61356e4929c885632d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/REVIEW_SOURCE_BINDINGS.json",
+      "bytes": 8088,
+      "sha256": "529e21502cf53b5b30155183c21943916c5f215b0fd68691a0b5c15e5e28e6a6",
+      "git_blob": "a74e66fb91e54cee4ac94afbef26011b5a54bb08",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/SCALAR_INDEPENDENT_REVIEW.json",
+      "bytes": 14348,
+      "sha256": "8407f27c94f1f800ee1ae69e1352c80ed1ab023ce8fe1d438d248d03701e400b",
+      "git_blob": "e22707664702970e9b83e94ee558ccb25d8092a6",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/SCALAR_INDEPENDENT_REVIEW.md",
+      "bytes": 8189,
+      "sha256": "c2aafe5ac30cedc5da8a3c99380e5a12252c0800dd02d1ee5f4dcb958f2ca97d",
+      "git_blob": "78863c685d210cf93aaf8fd24f7298f9dc836545",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/SOURCE_MANIFEST.json",
+      "bytes": 6850,
+      "sha256": "c3ad1021a3cc58f7a8e77744d7b1df5d90b16fce6b5f0adeac61949b9f4cf4e8",
+      "git_blob": "4a575166154009b07edb8282aa3bafa444090e3b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/ZERO_MARK_ENDPOINT_RELAXATION.md",
+      "bytes": 12015,
+      "sha256": "583cb4235c5ee4aab54ced8d0ae9e5fa662562a5e42a7d398800ae6b2c215a8e",
+      "git_blob": "3876e089a320b266ce572f40bbb5908e6774316a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/ZERO_MARK_RELAXATION_CERTIFICATE.json",
+      "bytes": 26558,
+      "sha256": "a4bb0024481728f1dfd520aca368319cb58fd082938f9a28297ff695d049e6e8",
+      "git_blob": "ed572fbeba863a0f0eb87fef3d6170edfc32e837",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/independent_endpoint_review.py",
+      "bytes": 19027,
+      "sha256": "f0f193fc40c16fc1e1afb2a30e0c316a7f054532937e986d7f61609b0e23b2eb",
+      "git_blob": "bd3dadc52b2047f9a632956dd381d8ce98cad1eb",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/AUTHOR_MANIFEST.json",
+      "bytes": 902,
+      "sha256": "671d6e32a000cd6dc0e2b7af56d714b5ab1ce5e66070bda44e48af0ee14c0ac3",
+      "git_blob": "3dc552a7e0d4655a859916e4b4337a4b80eea90e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/LINK_WEDGE_REFINEMENT.md",
+      "bytes": 8307,
+      "sha256": "8aa19057d93629b8d4e25b9cf24b8e2554841070fddf50961860efd3703a8fde",
+      "git_blob": "bb836262d1771cc70b38be5c2dcbda7e1d82b2cc",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/LINK_WEDGE_REFINEMENT_CERTIFICATE.json",
+      "bytes": 13332,
+      "sha256": "bfab9f2747925d6676e13f69c2b72a882dafe43cf4d8bcd3443aeae2be834f25",
+      "git_blob": "4cfef10313bcfce39116df04b01047538fb3e0e7",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/WEDGE_INDEPENDENT_REVIEW.json",
+      "bytes": 47026,
+      "sha256": "277dcaa53e5e64f40b453e16087340fb5078a7357abc41a50dac0af12cf33df1",
+      "git_blob": "5b993026a568de441790a5fc75ffa416c86f9cb7",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/WEDGE_INDEPENDENT_REVIEW.md",
+      "bytes": 9892,
+      "sha256": "0808f82f251f74f26d2c6c0608f0b1115198d09bf286e7e06586bb3e4764eae7",
+      "git_blob": "597a9ff65303f8b63fcb306fde6be18673a4ea6e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/independent_wedge_review.py",
+      "bytes": 22887,
+      "sha256": "0431efa692df3bbb44d7d67337da820712957ad7d18b270e6203883ec88aadd0",
+      "git_blob": "1cf89cf28be8b6543dc3aa35f4aa2aed227f127b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/next-link/verify_link_wedge_refinement.py",
+      "bytes": 7569,
+      "sha256": "d4d1b1c057c93233a9afa476238a455ecc878aad6982d483f18fe121570b8a76",
+      "git_blob": "f17140658cdeba6b6a3932d439001d1391f461d5",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/01_retained_h3.lean",
+      "bytes": 6518,
+      "sha256": "3fd44838529ff0480dd6988bec94d8f551c77bb475546fd1dbe0c7b92b93cc0f",
+      "git_blob": "1248d1e17e49d400e3e317b370a8e9fcf9a16a66",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/02_retained_hull.lean",
+      "bytes": 19717,
+      "sha256": "f2489bb6b55046d4047dab0194130da99521e386b027c1bd7f10a2f1fea7ee14",
+      "git_blob": "ccfab8569880d497a483e176301c83a3c7fc11a9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/03_GP_SHADOW_K58.md",
+      "bytes": 8017,
+      "sha256": "6a156cf6a2b8a089f3b1e8a1808368ac761312d95c066c3ed70d031c212cce67",
+      "git_blob": "3f63748a71c07065b1a6f0e73883651d226dd7f6",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/04_GP_SHADOW_K57.md",
+      "bytes": 10289,
+      "sha256": "c4a07b0fd472ac2d4804f9a6d7d0d7feff82096384c25bdbb7f8fb49fa20ae45",
+      "git_blob": "9b3f3dbafdbd003703f63f28b33b0cf8fc2f1d00",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/05_K58_ENDPOINT.md",
+      "bytes": 1705,
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "git_blob": "d101daa35a079415a16189ddb685aacb44bb13c3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/06_PACKING_RESIDUAL.md",
+      "bytes": 15087,
+      "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e",
+      "git_blob": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/07_MIXED_FIVE_FLAG_BUDGET.md",
+      "bytes": 6270,
+      "sha256": "9677d6547ecaee7d5905db146bfd7b033e10ae90537dffdb1aafefa29f3086e8",
+      "git_blob": "2c55a8f9da0595aa0eea9c5a4ecd689182188bb9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/08_GEOMETRIC_FLAG_CAP.md",
+      "bytes": 14430,
+      "sha256": "502f8bfb9e3ccf6e6ab4a7bb84f1db984dd4d488ce09c3ff73331e76ed9d3b1c",
+      "git_blob": "030f78c406b6b2183e7fad94992dce5610958bf2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/09_CONIC_INCIDENCE.md",
+      "bytes": 5580,
+      "sha256": "35b4ce90e39ed510ebcce0ec566b4a06995712a281afc481f56b99b4b51d2c25",
+      "git_blob": "914c40005dc124cf3d7841c895f4778b73fee6cf",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/10_Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean",
+      "bytes": 185406,
+      "sha256": "94847a3396857c8dd25836ae58933955716cc44aea6869284f3af98cf81c837b",
+      "git_blob": "23a0120d999d63c4c5516ace237988a5b25f4f58",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/11_TWO_RADIUS_SIX_CYCLE_EXCLUSION.md",
+      "bytes": 11729,
+      "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b",
+      "git_blob": "de42f40e868ae5eea2e5f77d232290d426375bb9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/review-inputs/12_MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP.md",
+      "bytes": 8380,
+      "sha256": "7cdf4584ec593d7c0af3946ed9322ac764915f8eee8cc81ffbea9dc255deda25",
+      "git_blob": "cca60abfe39cee27c74be6d411a3979d7a891000",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/endpoint-relaxation/verify_zero_mark_relaxation.py",
+      "bytes": 13451,
+      "sha256": "10d07ae14f221e183b214b374582c58e398b47601bb5dbfd260865e92e4ea221",
+      "git_blob": "f5dca5e18e66127ca7356673aa3fbbf03b6b2f5d",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/hall-next/GP7_GEOMETRIC_HALL_OBSTRUCTION.md",
       "bytes": 12423,
       "sha256": "87e7b62841c8d6838bdcb79e7c7ecf8ab5b5cffa74a310faa6f17d3cafbb3423",
@@ -940,6 +1641,55 @@
       "mode": "100644"
     },
     {
+      "path": "math/erdos827/literature/INDEPENDENT_SOURCE_REFERENCES.json",
+      "bytes": 6040,
+      "sha256": "2ba0b164f2cab45b7ba9f1d97b3bbc623a94b47ec07135b5480eda8ea76979b7",
+      "git_blob": "5cf8c8aa3ddb6dafdff34992f4b600902065111c",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/LITERATURE_INDEPENDENT_REVIEW.json",
+      "bytes": 9125,
+      "sha256": "17b4888129c25c19c13ae5a618c6650e157c06b38a6ed703769ab03ceb09cf8b",
+      "git_blob": "f88202cc245f97406bffbad5787aaad821133933",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/LITERATURE_INDEPENDENT_REVIEW.md",
+      "bytes": 9951,
+      "sha256": "c68e7482e16a863e93ec97f7db5460f44ba99ddad79a97b384d622f421733113",
+      "git_blob": "3587f684fa1a05761f5869d0cc25ba22a43517f1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/LITERATURE_REVIEW_MANIFEST.json",
+      "bytes": 583,
+      "sha256": "15df17efae4943fcd07fec3feeb8ed28b4808de982cb86190798da5c2dc3c144",
+      "git_blob": "180d312d956819e6c360923fbb5fb1febe206fc3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/PRIMARY_LITERATURE_H3_CHECK.md",
+      "bytes": 14145,
+      "sha256": "82aa4a1aeac777151a4a4e73de03135a382c0488ccc913aa67b8d5c9b88903b3",
+      "git_blob": "4947a1ceb104df7b4e375cb93592f8a41943a171",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/PRIMARY_LITERATURE_SOURCES.json",
+      "bytes": 7688,
+      "sha256": "fb14462c9c63bf6ba7c2cfa9851c5cbae3b084743b1ba64285aea0761c3afc3f",
+      "git_blob": "11248af1554a94cfcf6de5b14c31f1040153a15f",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/literature/independent_literature_review.py",
+      "bytes": 7897,
+      "sha256": "8dae6c4f337cb0fb0c21ea234a23cb43ec810641b14c8f6174655c01c1f0d2c3",
+      "git_blob": "064d619ecbdd1c599e05cbdc5b826d0120bd12fe",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/next-core/ALL_BAD_GP10_AND_SELECTION.md",
       "bytes": 16130,
       "sha256": "eb874bfed1f25f347ddbf9165cb27e2a752da44b8c954c79308b7f622f4c9cc2",
@@ -972,6 +1722,104 @@
       "bytes": 12309,
       "sha256": "f7a1a5f5aaf6a152720897fc4d917365dd570f39f9a56af77c891523286baf08",
       "git_blob": "a0e3f3360e32b70763ee7e469c3b74fb6130b9b1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/AUTHOR_MANIFEST.json",
+      "bytes": 1768,
+      "sha256": "3eed3711c08d6d9f9282e3fffca2a7a8c067ce4cab2f9aef8bf294ae51145b9b",
+      "git_blob": "44012eec3fbc2df38c9f8506b1ae8558ff543366",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/PARITY_INDEPENDENT_REVIEW.json",
+      "bytes": 15214,
+      "sha256": "0fcfe33c167f32d247570a46bafbf9fece8dd3c8cc700bf04ba84056002fc5ad",
+      "git_blob": "8dd6c89ee16ac252b9aeab30810535a40bb90fa3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/PARITY_INDEPENDENT_REVIEW.md",
+      "bytes": 12398,
+      "sha256": "eae2f53909b1f5cf676f49fbad2d15628f78807a62b1b2abb9d267f59f6247d4",
+      "git_blob": "4831d13b5bdd6c95934178293cf15361d9a6013f",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/SATURATED_FAN_PARITY_CERTIFICATE.json",
+      "bytes": 17148,
+      "sha256": "c794e43e5e3ddb315012a945b6f20f6e775dae3f0cd2ac77e28dae0f5624b6b1",
+      "git_blob": "a68a853fe8bfeba732145a470b21c1823f7830e9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/SATURATED_FAN_PARITY_CONSTRAINT.md",
+      "bytes": 12557,
+      "sha256": "08015994e805251bb4b132b6e0231b2f47f27612dab4972635d4ce92969be7c6",
+      "git_blob": "1a52181a89f687e6b957cba67e5b4437a78eeef9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/independent_parity_review.py",
+      "bytes": 17815,
+      "sha256": "3106ef17d5823c4efc0c6f199864a1903e7c5d7faee9d16542b9ebc3f49e44fa",
+      "git_blob": "03db036e5904c5344a47d4931fc72373bbe54b84",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/verify_saturated_fan_parity.py",
+      "bytes": 9792,
+      "sha256": "a6c0fce031c61d259125463c3b76e13bb061176f074e907a51e786c9bc78f986",
+      "git_blob": "8ae27c3f0b4ffd8824314278908d62a6deee7c46",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/AUTHOR_MANIFEST.json",
+      "bytes": 1030,
+      "sha256": "89d243bc3546354c2fa5de7ee6376799b6ee58fcac938dabd91f0dc42f6b4630",
+      "git_blob": "e2f3a1550ddc2709caefb69c653a991781aa98f5",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/GP9_TWO_SATURATED_FANS.md",
+      "bytes": 10918,
+      "sha256": "c3c18c19faddbeeba8309c42b6d0a111d863f8eec8a5481be7168a5cb77d032f",
+      "git_blob": "c9788423e4884e53343729612b47335540ad4213",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/GP9_TWO_SATURATED_FANS_CERTIFICATE.json",
+      "bytes": 151550,
+      "sha256": "e2cab170f6c0506a7e97a7ad5a93162d474f5c1ffed9ead7163f0b15b95f8460",
+      "git_blob": "4c1c1f26b8e4a10803c849ad8e18d9332f769690",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/INDEPENDENT_GP9_REVIEW.json",
+      "bytes": 5754,
+      "sha256": "86d7e9649cfac4d739f1eb028de53fa511cb5f0f7513d79d261750784feb2353",
+      "git_blob": "45c3af4d61b9f2aca033537c1140983bf5028e25",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/INDEPENDENT_GP9_REVIEW.md",
+      "bytes": 7065,
+      "sha256": "0124540e66320d1941b18463c5744de1c2d24a2822e52b4ffd7146fd01a4b5c2",
+      "git_blob": "a9e29470ae46af1dc7fefaa5887bdde331cbf201",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/certify_gp9_two_saturated_fans.py",
+      "bytes": 13538,
+      "sha256": "cb0e9f4c45e487f7e125be19c0f2fcc17f5186c4cad1ccebb3bb84caac1dc22f",
+      "git_blob": "0ae34419405dc46975d10f6e46e3b52e4b26b7b7",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/two-ring-counterexample/independent_gp9_review.py",
+      "bytes": 14562,
+      "sha256": "be97997bc5f0146e6ee9a078d8b046d0785d5ee48edd692118351e23639cf6f8",
+      "git_blob": "146d015825d79b8189062de26853eb10d95caded",
       "mode": "100644"
     },
     {

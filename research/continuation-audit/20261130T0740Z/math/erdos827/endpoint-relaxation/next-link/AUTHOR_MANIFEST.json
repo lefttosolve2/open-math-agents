@@ -1,0 +1,23 @@
+{
+  "kind": "author ordinary graph lemma and scalar continuation",
+  "date": "2026-11-30",
+  "status": "author exact checks pass; independent review not yet performed",
+  "scope": "Universal finite simple graph inequality, its actual pair-link consequence, and a replacement scalar relaxation point. No global radius coloring or geometric configuration constructed; H3 remains open.",
+  "files": [
+    {
+      "file": "LINK_WEDGE_REFINEMENT.md",
+      "bytes": 8307,
+      "sha256": "8aa19057d93629b8d4e25b9cf24b8e2554841070fddf50961860efd3703a8fde"
+    },
+    {
+      "file": "verify_link_wedge_refinement.py",
+      "bytes": 7569,
+      "sha256": "d4d1b1c057c93233a9afa476238a455ecc878aad6982d483f18fe121570b8a76"
+    },
+    {
+      "file": "LINK_WEDGE_REFINEMENT_CERTIFICATE.json",
+      "bytes": 13332,
+      "sha256": "bfab9f2747925d6676e13f69c2b72a882dafe43cf4d8bcd3443aeae2be834f25"
+    }
+  ]
+}

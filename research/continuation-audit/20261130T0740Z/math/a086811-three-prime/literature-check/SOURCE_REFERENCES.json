@@ -1,0 +1,71 @@
+{
+  "schema": "a086811-literature-independent-source-references-v1",
+  "review_date_utc": "2026-11-30",
+  "external_document_byte_hashes_available": false,
+  "source_identity_policy": "Versioned arXiv URLs and precise theorem/page references identify the checked texts. No hash of an external PDF is claimed. Local author and prior-review bytes are independently hash-bound in the replay script.",
+  "sources": [
+    {
+      "id": "gallot_moree_hommersom_2011",
+      "title": "Value distribution of cyclotomic polynomial coefficients",
+      "authors": ["Yves Gallot", "Pieter Moree", "Huib Hommersom"],
+      "publication": "Uniform Distribution Theory 6 (2011), no. 2, 177-206",
+      "url": "https://pcwww.liv.ac.uk/~karpenk/JournalUDT/vol06/no2/13GaMoHo11-2.pdf",
+      "locations": ["Definition 1", "Table 2 and Conjecture 1", "Lemma 16, equations (17)-(18)", "Theorem 4", "Theorem 5 and its proof", "Theorem 6", "Lemma 21", "Section 10, P4/P5 and final Gong remark"],
+      "retrieval_references": ["turn760406608view0", "turn956633744view0", "turn956633744view1", "turn956633744view2", "turn956633744view3", "turn517816918view2", "turn517816918view3", "turn517816918view4", "turn610529942view0", "turn610529942view1"],
+      "inspection": "Indexed primary full text. Formula extraction errors were resolved against the versioned author preprint and its page images; no correctness claim is based on the malformed extracted Theorem 6 exponents."
+    },
+    {
+      "id": "gallot_moree_hommersom_preprint_v1",
+      "title": "Value distribution of cyclotomic polynomial coefficients",
+      "url": "https://arxiv.org/pdf/0803.2483v1",
+      "version": "arXiv:0803.2483v1, 17 March 2008",
+      "locations": ["Definition 1, printed page 3", "Lemma 19 and equation (19), printed page 13", "Theorem 5, printed page 18", "Proof of Theorem 5, printed page 20", "Theorem 6, printed pages 22-23"],
+      "retrieval_references": ["turn760406608view1", "turn425458704view5", "turn610529942view2", "turn610529942view3"],
+      "page_images_inspected_zero_based": [12, 17, 21],
+      "inspection": "Primary full text and page images. The unversioned retrieval identified itself as v1; the durable reference is versioned."
+    },
+    {
+      "id": "sanna_survey_v2",
+      "title": "A Survey on Coefficients of Cyclotomic Polynomials",
+      "author": "Carlo Sanna",
+      "url": "https://arxiv.org/pdf/2111.04034v2",
+      "version": "arXiv:2111.04034v2, 15 December 2021",
+      "location": "Section 9, printed page 14; PDF page index 15",
+      "retrieval_references": ["turn800458603view1", "turn956633744view5", "turn708418353view4"],
+      "inspection": "Actual page image and extracted text; the strict-positive claim includes degree one. It is not accepted as a proof of canonical nonnegativity."
+    },
+    {
+      "id": "oeis_a086811",
+      "url": "https://oeis.org/A086811",
+      "internal_url": "https://oeis.org/A086811/internal",
+      "locations": ["COMMENTS", "Maple program", "OFFSET 1,2"],
+      "retrieval_references": ["turn760406608search0", "turn760406608search2", "turn610529942search0", "turn610529942search1"],
+      "inspection": "Search-indexed entry and Maple program; index reported crawl two months earlier. Direct open returned HTTP 403. No independently verified current edit-state claim."
+    },
+    {
+      "id": "gong_2009_abstract",
+      "title": "On a problem regarding coefficients of cyclotomic polynomials",
+      "author": "Sherry Gong",
+      "publication": "Journal of Number Theory 129 (2009), no. 12, 2924-2932",
+      "doi": "10.1016/j.jnt.2009.04.008",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0022314X0900136X",
+      "retrieval_references": ["turn760406608search1"],
+      "inspection": "Publisher abstract only. Integrality and eventual fixed-integer divisibility are reported; no full-text sign-theorem claim."
+    },
+    {
+      "id": "moree_hommersom_2003_v1",
+      "title": "Value distribution of Ramanujan sums and of cyclotomic polynomial coefficients",
+      "authors": ["Pieter Moree", "Huib Hommerson"],
+      "url": "https://arxiv.org/pdf/math/0307352v1",
+      "version": "arXiv:math/0307352v1, 27 July 2003",
+      "location": "Section 8.2, Conjecture 2(1)-(2), printed page 29",
+      "retrieval_references": ["turn631359381view0", "turn202256026view1"],
+      "inspection": "Primary full text explicitly distinguishes the nonnegativity conjecture from the disproved alternating see-saw inequality."
+    }
+  ],
+  "limitations": [
+    "This is an audit of the specified retrieved literature, not a proof that no later result exists.",
+    "The 1970 Moller full text was not inspected by this reviewer.",
+    "No GitHub repository other than tharunekam/open-math-agents was accessed."
+  ]
+}

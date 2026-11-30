@@ -1,0 +1,14 @@
+{
+  "performed": true,
+  "scope": "Owned loopback HTTP server returns403; actual Git transport wording; no external repository accessed.",
+  "command": [
+    "git",
+    "-c",
+    "credential.helper=",
+    "ls-remote",
+    "http://127.0.0.1:37305/fixture.git"
+  ],
+  "returncode": 128,
+  "stdout": "",
+  "stderr": "fatal: unable to access 'http://127.0.0.1:37305/fixture.git/': The requested URL returned error: 403\n"
+}

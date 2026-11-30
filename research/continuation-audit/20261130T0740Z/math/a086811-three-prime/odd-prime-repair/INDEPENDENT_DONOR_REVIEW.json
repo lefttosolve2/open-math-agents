@@ -1,0 +1,148 @@
+{
+  "analytic_review_sha256": "464e22d5f932ec036329ea33abe24d16da839cc5d62a2bb6cc934cba0c8c6467",
+  "bindings": {
+    "../literature-check/LITERATURE_INDEPENDENT_REVIEW.json": {
+      "bytes": 8599,
+      "sha256": "d38ed062c873c0a6976b7fe54f3a26f1bba474a401929a53a6d0d08c8b6f526c"
+    },
+    "../odd-prime-pairing/INDEPENDENT_PAIRING_REVIEW.json": {
+      "bytes": 2520,
+      "sha256": "59f1289e7a854e3858bb19aad3927c7b286b443fd481a14d5c8157870affd4c1"
+    },
+    "../odd-prime-pairing/independent_pairing_review.py": {
+      "bytes": 7088,
+      "sha256": "b1b4b962f88a10ea427436a3de72a3730db4727d874b1cdd75b910cc88b2c01d"
+    },
+    "DISJOINT_PRIME_DONORS.md": {
+      "bytes": 10824,
+      "sha256": "e1bcb45d0257697e7a27cb65e8b2fcb7da68a29c25c38909ef4e3b0c6a682520"
+    },
+    "DISJOINT_PRIME_DONORS_CERTIFICATE.json": {
+      "bytes": 115143,
+      "sha256": "2b30c20f569406e3f0fa9e555dce499ab5de20564370202a5ac7952d2f232cb9"
+    },
+    "disjoint_prime_donors.py": {
+      "bytes": 9139,
+      "sha256": "4478f418f718046a42e267cb215ab437c49d67839b9c81e311220d49dc0a2c79"
+    }
+  },
+  "examples": [
+    {
+      "all_positive_coin_representations_checked": 3,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_7"
+      ],
+      "donors": 3,
+      "extracted_weight": "1/144",
+      "fibers": 1,
+      "original_partitions": 5,
+      "q": 37,
+      "two_request_supports": 1
+    },
+    {
+      "all_positive_coin_representations_checked": 9,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 3,
+      "extracted_weight": "1/288",
+      "fibers": 1,
+      "original_partitions": 5,
+      "q": 73,
+      "two_request_supports": 0
+    },
+    {
+      "all_positive_coin_representations_checked": 24,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 3,
+      "extracted_weight": "1/432",
+      "fibers": 1,
+      "original_partitions": 5,
+      "q": 227,
+      "two_request_supports": 0
+    },
+    {
+      "all_positive_coin_representations_checked": 0,
+      "branches": [],
+      "donors": 0,
+      "extracted_weight": "11/24192",
+      "fibers": 1,
+      "original_partitions": 5,
+      "q": 293,
+      "two_request_supports": 0
+    },
+    {
+      "all_positive_coin_representations_checked": 105,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 9,
+      "extracted_weight": "11/864",
+      "fibers": 3,
+      "original_partitions": 15,
+      "q": 337,
+      "two_request_supports": 2
+    },
+    {
+      "all_positive_coin_representations_checked": 2746,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 18,
+      "extracted_weight": "55/3024",
+      "fibers": 7,
+      "original_partitions": 35,
+      "q": 4297,
+      "two_request_supports": 4
+    },
+    {
+      "all_positive_coin_representations_checked": 14179,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 18,
+      "extracted_weight": "11/648",
+      "fibers": 7,
+      "original_partitions": 35,
+      "q": 22447,
+      "two_request_supports": 4
+    },
+    {
+      "all_positive_coin_representations_checked": 92898,
+      "branches": [
+        "even_support_L_equals_j",
+        "odd_support_new_3_or_5",
+        "odd_support_new_7"
+      ],
+      "donors": 36,
+      "extracted_weight": "4961/217728",
+      "fibers": 15,
+      "original_partitions": 75,
+      "q": 72937,
+      "two_request_supports": 8
+    }
+  ],
+  "method": "Independent repeated-class weights and exhaustive positive two-coin representations; direct even-subset sums; no author evaluator imported.",
+  "reviewer_script_sha256": "2dde364235ac4171dc74305e956b5d25374c16a1aa4337b753d7913c4e5a9f95",
+  "scope": "Disjoint positive blocks for the specified residual-seven family. Neither full prime-index positivity nor an e_q lower bound follows.",
+  "status": "PASS_INDEPENDENT_ARITHMETIC_AND_UNIFORM_ANALYTIC_REVIEW",
+  "totals": {
+    "donors": 90,
+    "fibers": 36,
+    "original_partitions": 180,
+    "two_request_supports": 19
+  }
+}

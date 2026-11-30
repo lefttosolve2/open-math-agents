@@ -1,0 +1,141 @@
+{
+  "bindings": {
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": {
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb"
+    },
+    "../canonical-coefficients/inputs/DEGREE_COMPLETE_UV_BALANCE.md": {
+      "bytes": 12980,
+      "sha256": "f52e2a987780a6591b6759ce200ff6ea6fe5f94e779b1391c855f6296f1da727"
+    },
+    "../literature-check/LITERATURE_INDEPENDENT_REVIEW.json": {
+      "bytes": 8599,
+      "sha256": "d38ed062c873c0a6976b7fe54f3a26f1bba474a401929a53a6d0d08c8b6f526c"
+    },
+    "../squarefree-support/INDEPENDENT_SUPPORT_REVIEW.json": {
+      "bytes": 1682,
+      "sha256": "9db6e6a461ee570adac4bc54602ab639c39ae7d048ab973af19cac55a486233d"
+    },
+    "../squarefree-support/SUPPORT_CUBES_CERTIFICATE.json": {
+      "bytes": 46130,
+      "sha256": "86b668c860b645391b5e2e80ae4b5a6dce4cbeb2978fb54f3e6ee0fc5dcab69f"
+    },
+    "FRONTIER.md": {
+      "bytes": 8766,
+      "sha256": "4b517337159794e851ad7930bf260e07eebf52cbce3204ee8f99addc4627f67a"
+    }
+  },
+  "fixed_prime_cases": [
+    {
+      "G": "1/6",
+      "e": "1/8",
+      "q": 5,
+      "tail": "-1/24",
+      "tail_rows": [
+        {
+          "f": "-1/6",
+          "k": 2,
+          "p": 3,
+          "term": "-1/24"
+        }
+      ]
+    },
+    {
+      "G": "1/12",
+      "e": "1/18",
+      "q": 7,
+      "tail": "-1/36",
+      "tail_rows": [
+        {
+          "f": "-1/6",
+          "k": 2,
+          "p": 5,
+          "term": "-1/36"
+        }
+      ]
+    },
+    {
+      "G": "37/576",
+      "e": "55/1344",
+      "q": 19,
+      "tail": "-47/2016",
+      "tail_rows": [
+        {
+          "f": "-7/72",
+          "k": 8,
+          "p": 11,
+          "term": "-7/864"
+        },
+        {
+          "f": "-1/12",
+          "k": 6,
+          "p": 13,
+          "term": "-1/168"
+        },
+        {
+          "f": "-1/6",
+          "k": 2,
+          "p": 17,
+          "term": "-1/108"
+        }
+      ]
+    },
+    {
+      "G": "2863/62208",
+      "e": "19073/544320",
+      "q": 37,
+      "tail": "-2657/241920",
+      "tail_rows": [
+        {
+          "f": "-613/12096",
+          "k": 18,
+          "p": 19,
+          "term": "-613/241920"
+        },
+        {
+          "f": "-1/16",
+          "k": 14,
+          "p": 23,
+          "term": "-1/384"
+        },
+        {
+          "f": "-7/72",
+          "k": 8,
+          "p": 29,
+          "term": "-7/2160"
+        },
+        {
+          "f": "-1/12",
+          "k": 6,
+          "p": 31,
+          "term": "-1/384"
+        }
+      ]
+    }
+  ],
+  "method": "Signed Newton recurrences from exact Ramanujan sums, normalized divisor averages, independent parity and period arguments.",
+  "period_examples": [
+    {
+      "K": -2,
+      "n": 2369,
+      "polynomial": 0,
+      "reciprocal": -2
+    },
+    {
+      "K": -2,
+      "n": 4679,
+      "polynomial": 0,
+      "reciprocal": -2
+    }
+  ],
+  "review_note_sha256": "e6f311b399d2a30b7986662ea8b6fd4fd0ea5ec40d70c62ef5314f17a5e4f976",
+  "reviewer_script_sha256": "432220555acabb3e4cd37ed3a2ad6cbf0ced866cc5da528c0920ace36e2a209c",
+  "scope": "Exact prime-tail identity and formal support-period consequence; no global sign theorem, interval extension or catalogue acceptance.",
+  "status": "PASS_INDEPENDENT_PRIME_TAIL_AND_PERIOD_REVIEW",
+  "support_at_59": {
+    "K": -2,
+    "L": 1155,
+    "polynomial": 0,
+    "reciprocal": -2
+  }
+}

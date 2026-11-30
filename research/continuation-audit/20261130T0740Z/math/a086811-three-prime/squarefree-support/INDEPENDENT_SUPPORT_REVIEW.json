@@ -1,0 +1,51 @@
+{
+  "analytic_review_sha256": "f372ce7d85aedddc6ec9b6c69b43169339e256265778b5555016978f1f8c787b",
+  "bindings": {
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": {
+      "bytes": 1075594,
+      "sha256": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb"
+    },
+    "../odd-prime-pairing/independent_pairing_review.py": {
+      "bytes": 7088,
+      "sha256": "b1b4b962f88a10ea427436a3de72a3730db4727d874b1cdd75b910cc88b2c01d"
+    },
+    "SUPPORT_CUBES.md": {
+      "bytes": 10371,
+      "sha256": "5042c3f27ca6bd4212bcfc5e4fc617ee1034a6ae66b1c66197e359cba8e6585a"
+    },
+    "SUPPORT_CUBES_CERTIFICATE.json": {
+      "bytes": 46130,
+      "sha256": "86b668c860b645391b5e2e80ae4b5a6dce4cbeb2978fb54f3e6ee0fc5dcab69f"
+    },
+    "support_cubes.py": {
+      "bytes": 8476,
+      "sha256": "595fc23d3b668afa68ff43414c6845f6ed2f381f29fbe753c8669a6b1688a9df"
+    }
+  },
+  "full_groupings": [
+    {
+      "partitions": 3,
+      "q": 5,
+      "support_groups": 2
+    },
+    {
+      "partitions": 760,
+      "q": 37,
+      "support_groups": 71
+    }
+  ],
+  "method": "Signed Newton recurrences from Ramanujan sums; independent multiplicity vectors and repeated-class weights; exact period numerator-degree argument.",
+  "negative_even_support": {
+    "K": -2,
+    "L": 1155,
+    "negative": 47,
+    "positive": 45,
+    "q": 59,
+    "zero": 259
+  },
+  "neighbor_cubes_checked": 12,
+  "reviewer_script_sha256": "fe3584a9d1de9c6da31ac1e63bd7a256c746f8ac5331d04a1d168a51ed137e32",
+  "scope": "Support identities and partial support sums; full prime-index positivity remains open.",
+  "status": "PASS_INDEPENDENT_NEWTON_AND_PARTITION_REVIEW",
+  "unions_checked": 6
+}

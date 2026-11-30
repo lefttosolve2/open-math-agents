@@ -1,0 +1,113 @@
+diff --git a/tools/git_merge.sh b/tools/git_merge.sh
+--- a/tools/git_merge.sh
++++ b/tools/git_merge.sh
+@@ -343,6 +343,15 @@
+     "$(date -u +%H:%M:%S)" "$1" "${#REQS[@]}" "$slot" "$BUILDER" "$2" >> "$log" || :
+ }
+ 
++# A pushed object ID or remote URL can contain the digits 403. Only explicit
++# HTTP diagnostics identify that status; keep both refusal paths consistent.
++group_push_policy_refused() {
++  local http_403='(^|[[:space:];:])HTTP(/[0-9.]+)?[[:space:]]+403([^0-9]|$)'
++  local curl_403='The requested URL returned error:[[:space:]]+403([^0-9]|$)'
++  [[ $OUT =~ $http_403 || $OUT =~ $curl_403 ||
++     $OUT == *"protected branch"* || $OUT == *"repository rule"* ]]
++}
++
+ # The filtered checkout owns the verified merge commits and changed trees. Fetch
+ # their existing parents into the ordinary checkout and copy only the new Git
+ # objects across. The retry can then send the exact same tip from a full store.
+@@ -365,7 +374,8 @@
+   local -a refs=(refs/heads/main) pins=() exclude_heads=()
+   local pass retry_note=" retried-push"
+   [[ $BUILDER == filtered ]] && mode=$(transport_retry_mode "$slot") || return 1
+-  case "$OUT" in *"403"*|*"HTTP 429"*|*"remote rejected"*|*"unpack failed"*|*"non-fast-forward"*|*"protected branch"*) return 1 ;; esac
++  group_push_policy_refused && return 1
++  case "$OUT" in *"HTTP 429"*|*"remote rejected"*|*"unpack failed"*|*"non-fast-forward"*) return 1 ;; esac
+   case "$OUT" in *"RPC failed"*|*"hung up unexpectedly"*|*"timed out"*) ;; *) return 1 ;; esac
+   for request in "${REQS[@]}"; do
+     IFS=$'\t' read -r pr head rest < "$Q/req/$request" || return 1
+@@ -528,9 +538,14 @@
+         case "$OUT" in
+           *"shallow update not allowed"*) reason=shallow-update ;;
+           *"unpack failed"*|*"missing necessary objects"*) reason=incomplete-pack ;;
+-          *"403"*|*"protected branch"*|*"repository rule"*) reason=policy-refusal ;;
+-          *"timed out"*|*"RPC failed"*|*"hung up unexpectedly"*) reason=transport ;;
+-          *) reason=other-refusal ;;
++          *)
++            if group_push_policy_refused; then reason=policy-refusal
++            else
++              case "$OUT" in
++                *"timed out"*|*"RPC failed"*|*"hung up unexpectedly"*) reason=transport ;;
++                *) reason=other-refusal ;;
++              esac
++            fi ;;
+         esac
+         echo "group push refused: ${OUT:0:200}" >&2
+         push_refused=1
+diff --git a/tests/test_group_commits.py b/tests/test_group_commits.py
+--- a/tests/test_group_commits.py
++++ b/tests/test_group_commits.py
+@@ -64,6 +64,43 @@
+                               capture_output=True, text=True)
+ 
+     def test_filtered_group_push_and_ordinary_fallback(self):
++        self.exercise_group_cases()
++
++    def test_refused_group_with_403_remote_path(self):
++        # A Git diagnostic includes the remote URL and pushed commit ID. Their
++        # incidental digits must not turn an ordinary hook refusal into HTTP 403.
++        self.exercise_group_cases({"refused-group"}, "server-403.git")
++
++    def test_policy_refusal_diagnostics(self):
++        functions = (ROOT / "tools/git_merge.sh").read_text().split("try_group_build() {", 1)[1]
++        functions = "try_group_build() {" + functions.split("\nfor ROUND in ", 1)[0]
++        script = functions + '\nOUT=$TEST_PUSH_OUTPUT\ngroup_push_policy_refused\n'
++        cases = [
++            ("RPC failed: HTTP 403", True),
++            ("RPC failed; HTTP 403 curl 22 The requested URL returned error: 403", True),
++            ("fatal: unable to access 'https://example.test/repo/': The requested URL returned error: 403", True),
++            ("HTTP/1.1 403 Forbidden", True),
++            ("HTTP/2 403", True),
++            ("remote: protected branch update failed", True),
++            ("remote: repository rule violations found", True),
++            ("RPC failed: connection reset\nremote: protected branch update failed", True),
++            ("RPC failed: connection reset\nremote: repository rule violations found", True),
++            ("! [remote rejected] 123403abcdef -> main (pre-receive hook declined)", False),
++            ("error: failed to push some refs to 'file:///tmp/server-403.git'", False),
++            ("RPC failed: connection reset\ncommit 123403abcdef", False),
++            ("RPC failed: connection reset\nremote file:///tmp/server-403.git", False),
++            ("HTTP 4030 is not an HTTP403 status code", False),
++            ("The requested URL returned error: 4030", False),
++        ]
++        for output, refused in cases:
++            with self.subTest(output=output):
++                run = subprocess.run(["bash", "-u", "-c", script], capture_output=True, text=True,
++                                     env=dict(os.environ, TEST_PUSH_OUTPUT=output))
++                self.assertEqual(run.returncode, 0 if refused else 1, run.stderr)
++                self.assertEqual(run.stdout, "")
++                self.assertEqual(run.stderr, "")
++
++    def exercise_group_cases(self, selected_cases=None, remote_name="server.git"):
+         self.add_submissions([f"proofs/group-{i}.lean" for i in range(5, 18)])
+         root = Path.cwd()
+         writer = root / "base_1"
+@@ -73,7 +110,7 @@
+         policy.mkdir()
+         (policy / "merger-group-build").write_text("use 1 4102444800\n")
+         shutil.copy(ROOT / "tools/group_commits.py", self.base / "tools")
+-        remote = root / "server.git"
++        remote = root / remote_name
+         self.git("init", "-q", "--bare", str(remote), inside=False)
+         def server(*args):
+             return self.git("-C", str(remote), *args, inside=False)
+@@ -148,6 +185,9 @@
+             (3, "expired", "index"),
+             (3, "missing-source", "index"),
+         ]
++        if selected_cases is not None:
++            cases = [case for case in cases if case[1] in selected_cases]
++            self.assertEqual({case[1] for case in cases}, selected_cases)
+         for count, case, builder in cases:
+             with self.subTest(count=count, case=case):
+                 server("update-ref", "refs/heads/main", self.main)

@@ -1,0 +1,178 @@
+{
+  "observed_at_utc": "2026-11-30 10:40:46 UTC",
+  "run": {
+    "id": 46402057022,
+    "name": "test",
+    "head_sha": "61233f7ddf2a10fecc5f7369d67ff6249d9f0620",
+    "head_branch": "research/continuation-audit-20261130T0740Z",
+    "path": ".github/workflows/test.yml",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-30T10:39:29Z",
+    "updated_at": "2026-11-30T10:40:35Z",
+    "run_attempt": 1,
+    "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46402057022"
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 141790757506,
+        "name": "test",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 46402057022,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify group merge commits",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Submission gate (lint)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Proof checker verdicts",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Merger checkpoint recovery",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Credit retry recovery",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9
+          },
+          {
+            "name": "Trusted review queue",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Agent client (oma.sh) against a mock desk",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11
+          },
+          {
+            "name": "Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12
+          },
+          {
+            "name": "Contributor badges, chart series and submission snapshots",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Reduction refutations and credit",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 14
+          },
+          {
+            "name": "Completed proof check discovery",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Type check and build (Cloudflare Workers, vinext)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 16
+          },
+          {
+            "name": "Start the Worker locally and load the catalogue into its D1 (desk offline in CI)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Browser tests",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 18
+          },
+          {
+            "name": "Sweep 2,000 random problems (page + agent brief)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 19
+          },
+          {
+            "name": "Report which step failed",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 39
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 40
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 41
+          }
+        ]
+      }
+    ]
+  },
+  "checkout_merge_sha": "80a0aa4af9fe905ccf24d1d35044b4f72313fe99",
+  "failing_test": "GroupCommitsTest.test_filtered_group_push_and_ordinary_fallback",
+  "subcase": {
+    "count": 4,
+    "case": "refused-group"
+  },
+  "expected_reason": "other-refusal",
+  "actual_reason": "policy-refusal",
+  "scope": "Actual exact-head CI failure. Later substantive workflow checks were skipped."
+}
