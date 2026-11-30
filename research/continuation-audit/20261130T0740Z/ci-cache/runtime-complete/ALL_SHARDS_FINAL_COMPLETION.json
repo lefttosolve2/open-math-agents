@@ -1,0 +1,606 @@
+{
+  "status": "PASS_ALL_64_SHARDS_COMPLETED",
+  "repository": "tharunekam/open-math-agents",
+  "observed_at_utc": "2026-11-30 10:14:44 UTC",
+  "run": {
+    "id": 46374073397,
+    "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397",
+    "head_sha": "30af27d267d86e8f182232a920600d266c9f4037",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T07:29:11Z",
+    "updated_at": "2026-11-30T09:40:52Z"
+  },
+  "counts": {
+    "total_jobs": 67,
+    "successful_shards": 64,
+    "successful_non_shard_jobs": 2,
+    "skipped_early_jobs": 1,
+    "failed_jobs": 0,
+    "incomplete_jobs": 0
+  },
+  "scope": "The cache repair and full workflow execution succeeded. Job success does not mean every attempted mathematical conjecture was proved or accepted.",
+  "sources": [
+    "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374073397",
+    "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374073397/jobs?per_page=100"
+  ],
+  "shards": [
+    {
+      "shard": 0,
+      "job_id": 141699582335,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699582335",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:21Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 1,
+      "job_id": 141699583134,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583134",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:41Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 2,
+      "job_id": 141699583151,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583151",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:26Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 3,
+      "job_id": 141699583158,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583158",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:15Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 4,
+      "job_id": 141699583277,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583277",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:26Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 5,
+      "job_id": 141699583117,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583117",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:05Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 6,
+      "job_id": 141699583213,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583213",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:25:09Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 7,
+      "job_id": 141699583141,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583141",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:38:06Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 8,
+      "job_id": 141699583179,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583179",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:13Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 9,
+      "job_id": 141699583170,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583170",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:43Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 10,
+      "job_id": 141699583187,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583187",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:39:38Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 11,
+      "job_id": 141699583252,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583252",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:38:13Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 12,
+      "job_id": 141699583219,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583219",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:39:43Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 13,
+      "job_id": 141699583250,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583250",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:46:07Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 14,
+      "job_id": 141699583177,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583177",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:26Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 15,
+      "job_id": 141699583184,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583184",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:32Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 16,
+      "job_id": 141699583162,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583162",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:20:39Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 17,
+      "job_id": 141699583345,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583345",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:33:03Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 18,
+      "job_id": 141699583302,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583302",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:39:28Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 19,
+      "job_id": 141699583222,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583222",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:22:23Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 20,
+      "job_id": 141699583255,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583255",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:23:39Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 21,
+      "job_id": 141699583263,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583263",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:25:14Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 22,
+      "job_id": 141699583229,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583229",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:26:36Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 23,
+      "job_id": 141699583189,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583189",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:21:33Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 24,
+      "job_id": 141699583243,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583243",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:23:00Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 25,
+      "job_id": 141699583233,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583233",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:37:58Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 26,
+      "job_id": 141699583318,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583318",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:32:48Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 27,
+      "job_id": 141699583300,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583300",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:52:08Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 28,
+      "job_id": 141699583370,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583370",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:46:38Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 29,
+      "job_id": 141699583221,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583221",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:35:22Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 30,
+      "job_id": 141699583291,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583291",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:54:45Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 31,
+      "job_id": 141699583272,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583272",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:31:35Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 32,
+      "job_id": 141699583293,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583293",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:36:55Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 33,
+      "job_id": 141699583352,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583352",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:07:40Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 34,
+      "job_id": 141699583415,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583415",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:24:14Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 35,
+      "job_id": 141699583432,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583432",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:26:28Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 36,
+      "job_id": 141699583514,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583514",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:25:59Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 37,
+      "job_id": 141699583485,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583485",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:19:20Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 38,
+      "job_id": 141699583447,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583447",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:50:29Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 39,
+      "job_id": 141699583476,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583476",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:27:07Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 40,
+      "job_id": 141699583403,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583403",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:54:32Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 41,
+      "job_id": 141699583455,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583455",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:31:52Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 42,
+      "job_id": 141699583425,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583425",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:22:41Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 43,
+      "job_id": 141699583378,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583378",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:40:05Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 44,
+      "job_id": 141699583342,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583342",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:39:46Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 45,
+      "job_id": 141699583354,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583354",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:33:01Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 46,
+      "job_id": 141699583532,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583532",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:38:54Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 47,
+      "job_id": 141699583556,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583556",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:34:12Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 48,
+      "job_id": 141699583954,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583954",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:40:52Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 49,
+      "job_id": 141699583474,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583474",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:23:27Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 50,
+      "job_id": 141699583498,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583498",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:27:58Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 51,
+      "job_id": 141699583507,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583507",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:54:59Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 52,
+      "job_id": 141699583533,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583533",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:27:30Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 53,
+      "job_id": 141699583573,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583573",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:19:45Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 54,
+      "job_id": 141699583570,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583570",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:32:18Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 55,
+      "job_id": 141699583577,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583577",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:29:46Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 56,
+      "job_id": 141699583493,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583493",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T08:59:10Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 57,
+      "job_id": 141699583590,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583590",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:31:26Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 58,
+      "job_id": 141699583648,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583648",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:34:35Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 59,
+      "job_id": 141699583483,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583483",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:25:45Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 60,
+      "job_id": 141699583538,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583538",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:27:18Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 61,
+      "job_id": 141699583559,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583559",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:21:09Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 62,
+      "job_id": 141699583569,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583569",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:23:45Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    },
+    {
+      "shard": 63,
+      "job_id": 141699583557,
+      "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583557",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T09:27:16Z",
+      "cache_restore": "success",
+      "worker_start": "success"
+    }
+  ]
+}

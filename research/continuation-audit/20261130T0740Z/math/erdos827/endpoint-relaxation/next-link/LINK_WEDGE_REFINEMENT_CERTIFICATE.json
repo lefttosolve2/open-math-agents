@@ -1,0 +1,675 @@
+{
+  "all_passed": true,
+  "exact_check_count": 77,
+  "exact_checks": [
+    {
+      "lhs": "14",
+      "name": "seven-block ports: 0 degree-five",
+      "relation": "<=",
+      "rhs": "15",
+      "slack": "1"
+    },
+    {
+      "lhs": "14",
+      "name": "seven-block ports: 1 degree-five",
+      "relation": "<=",
+      "rhs": "29/2",
+      "slack": "1/2"
+    },
+    {
+      "lhs": "14",
+      "name": "seven-block ports: 2 degree-five",
+      "relation": "<=",
+      "rhs": "14",
+      "slack": "0"
+    },
+    {
+      "lhs": "2",
+      "name": "exceptional degree 0",
+      "relation": "<=",
+      "rhs": "240",
+      "slack": "238"
+    },
+    {
+      "lhs": "2",
+      "name": "exceptional degree 1",
+      "relation": "<=",
+      "rhs": "160",
+      "slack": "158"
+    },
+    {
+      "lhs": "2",
+      "name": "exceptional degree 2",
+      "relation": "<=",
+      "rhs": "96",
+      "slack": "94"
+    },
+    {
+      "lhs": "2",
+      "name": "exceptional degree 3",
+      "relation": "<=",
+      "rhs": "48",
+      "slack": "46"
+    },
+    {
+      "lhs": "2",
+      "name": "exceptional degree 4",
+      "relation": "<=",
+      "rhs": "16",
+      "slack": "14"
+    },
+    {
+      "lhs": "0",
+      "name": "exceptional degree 5",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0"
+    },
+    {
+      "lhs": "0",
+      "name": "exceptional degree 6",
+      "relation": "<=",
+      "rhs": "0",
+      "slack": "0"
+    },
+    {
+      "lhs": "16",
+      "name": "exceptional degree 7",
+      "relation": "<=",
+      "rhs": "16",
+      "slack": "0"
+    },
+    {
+      "lhs": "18",
+      "name": "exceptional degree 8",
+      "relation": "<=",
+      "rhs": "48",
+      "slack": "30"
+    },
+    {
+      "lhs": "20",
+      "name": "exceptional degree 9",
+      "relation": "<=",
+      "rhs": "96",
+      "slack": "76"
+    },
+    {
+      "lhs": "22",
+      "name": "exceptional degree 10",
+      "relation": "<=",
+      "rhs": "160",
+      "slack": "138"
+    },
+    {
+      "lhs": "24",
+      "name": "exceptional degree 11",
+      "relation": "<=",
+      "rhs": "240",
+      "slack": "216"
+    },
+    {
+      "lhs": "26",
+      "name": "exceptional degree 12",
+      "relation": "<=",
+      "rhs": "336",
+      "slack": "310"
+    },
+    {
+      "lhs": "28",
+      "name": "exceptional degree 13",
+      "relation": "<=",
+      "rhs": "448",
+      "slack": "420"
+    },
+    {
+      "lhs": "30",
+      "name": "exceptional degree 14",
+      "relation": "<=",
+      "rhs": "576",
+      "slack": "546"
+    },
+    {
+      "lhs": "32",
+      "name": "exceptional degree 15",
+      "relation": "<=",
+      "rhs": "720",
+      "slack": "688"
+    },
+    {
+      "lhs": "34",
+      "name": "exceptional degree 16",
+      "relation": "<=",
+      "rhs": "880",
+      "slack": "846"
+    },
+    {
+      "lhs": "36",
+      "name": "exceptional degree 17",
+      "relation": "<=",
+      "rhs": "1056",
+      "slack": "1020"
+    },
+    {
+      "lhs": "38",
+      "name": "exceptional degree 18",
+      "relation": "<=",
+      "rhs": "1248",
+      "slack": "1210"
+    },
+    {
+      "lhs": "40",
+      "name": "exceptional degree 19",
+      "relation": "<=",
+      "rhs": "1456",
+      "slack": "1416"
+    },
+    {
+      "lhs": "42",
+      "name": "exceptional degree 20",
+      "relation": "<=",
+      "rhs": "1680",
+      "slack": "1638"
+    },
+    {
+      "lhs": "44",
+      "name": "exceptional degree 21",
+      "relation": "<=",
+      "rhs": "1920",
+      "slack": "1876"
+    },
+    {
+      "lhs": "46",
+      "name": "exceptional degree 22",
+      "relation": "<=",
+      "rhs": "2176",
+      "slack": "2130"
+    },
+    {
+      "lhs": "48",
+      "name": "exceptional degree 23",
+      "relation": "<=",
+      "rhs": "2448",
+      "slack": "2400"
+    },
+    {
+      "lhs": "50",
+      "name": "exceptional degree 24",
+      "relation": "<=",
+      "rhs": "2736",
+      "slack": "2686"
+    },
+    {
+      "lhs": "52",
+      "name": "exceptional degree 25",
+      "relation": "<=",
+      "rhs": "3040",
+      "slack": "2988"
+    },
+    {
+      "lhs": "54",
+      "name": "exceptional degree 26",
+      "relation": "<=",
+      "rhs": "3360",
+      "slack": "3306"
+    },
+    {
+      "lhs": "56",
+      "name": "exceptional degree 27",
+      "relation": "<=",
+      "rhs": "3696",
+      "slack": "3640"
+    },
+    {
+      "lhs": "58",
+      "name": "exceptional degree 28",
+      "relation": "<=",
+      "rhs": "4048",
+      "slack": "3990"
+    },
+    {
+      "lhs": "60",
+      "name": "exceptional degree 29",
+      "relation": "<=",
+      "rhs": "4416",
+      "slack": "4356"
+    },
+    {
+      "lhs": "62",
+      "name": "exceptional degree 30",
+      "relation": "<=",
+      "rhs": "4800",
+      "slack": "4738"
+    },
+    {
+      "lhs": "64",
+      "name": "exceptional degree 31",
+      "relation": "<=",
+      "rhs": "5200",
+      "slack": "5136"
+    },
+    {
+      "lhs": "66",
+      "name": "exceptional degree 32",
+      "relation": "<=",
+      "rhs": "5616",
+      "slack": "5550"
+    },
+    {
+      "lhs": "68",
+      "name": "exceptional degree 33",
+      "relation": "<=",
+      "rhs": "6048",
+      "slack": "5980"
+    },
+    {
+      "lhs": "70",
+      "name": "exceptional degree 34",
+      "relation": "<=",
+      "rhs": "6496",
+      "slack": "6426"
+    },
+    {
+      "lhs": "0",
+      "name": "sharp almost-complete block",
+      "relation": "=",
+      "rhs": "0",
+      "slack": "0"
+    },
+    {
+      "lhs": "176/23",
+      "name": "M3 convex coefficient",
+      "relation": "=",
+      "rhs": "176/23",
+      "slack": "0"
+    },
+    {
+      "lhs": "132/23",
+      "name": "M4 convex coefficient",
+      "relation": "=",
+      "rhs": "132/23",
+      "slack": "0"
+    },
+    {
+      "lhs": "3/2",
+      "name": "M2 convex coefficient",
+      "relation": "<=",
+      "rhs": "132/23",
+      "slack": "195/46"
+    },
+    {
+      "lhs": "329120/23",
+      "name": "conditional H lower bound: floor excluded",
+      "relation": "<=",
+      "rhs": "14319",
+      "slack": "217/23"
+    },
+    {
+      "lhs": "435897",
+      "name": "five-set total",
+      "relation": "=",
+      "rhs": "435897",
+      "slack": "0"
+    },
+    {
+      "lhs": "373626",
+      "name": "five-set first moment",
+      "relation": "=",
+      "rhs": "373626",
+      "slack": "0"
+    },
+    {
+      "lhs": "109890",
+      "name": "pair-shadow moment",
+      "relation": "=",
+      "rhs": "109890",
+      "slack": "0"
+    },
+    {
+      "lhs": "1521",
+      "name": "shadow H",
+      "relation": "=",
+      "rhs": "1521",
+      "slack": "0"
+    },
+    {
+      "lhs": "7605",
+      "name": "shadow V",
+      "relation": "=",
+      "rhs": "7605",
+      "slack": "0"
+    },
+    {
+      "lhs": "12885",
+      "name": "induced paths",
+      "relation": "=",
+      "rhs": "12885",
+      "slack": "0"
+    },
+    {
+      "lhs": "8085",
+      "name": "S and K7 components",
+      "relation": "=",
+      "rhs": "8085",
+      "slack": "0"
+    },
+    {
+      "lhs": "328050",
+      "name": "retained vertex budget",
+      "relation": "<=",
+      "rhs": "328500",
+      "slack": "450"
+    },
+    {
+      "lhs": "49662",
+      "name": "retained budget before Phi elimination",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "450"
+    },
+    {
+      "lhs": "49662",
+      "name": "retained conic budget",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "450"
+    },
+    {
+      "lhs": "11988",
+      "name": "arbitrary-family shadow",
+      "relation": "<=",
+      "rhs": "2661750",
+      "slack": "2649762"
+    },
+    {
+      "lhs": "23310",
+      "name": "K57 link cover",
+      "relation": "<=",
+      "rhs": "24966",
+      "slack": "1656"
+    },
+    {
+      "lhs": "41580",
+      "name": "K57 K7 charge",
+      "relation": "<=",
+      "rhs": "41580",
+      "slack": "0"
+    },
+    {
+      "lhs": "23310",
+      "name": "K57 mixed bound",
+      "relation": "<=",
+      "rhs": "105229/4",
+      "slack": "11989/4"
+    },
+    {
+      "lhs": "23310",
+      "name": "K58 link cover",
+      "relation": "<=",
+      "rhs": "24966",
+      "slack": "1656"
+    },
+    {
+      "lhs": "8085",
+      "name": "K58 first block bound",
+      "relation": "<=",
+      "rhs": "8085",
+      "slack": "0"
+    },
+    {
+      "lhs": "8085",
+      "name": "K58 second block bound",
+      "relation": "<=",
+      "rhs": "8085",
+      "slack": "0"
+    },
+    {
+      "lhs": "23310",
+      "name": "K58 combined bound",
+      "relation": "<=",
+      "rhs": "25094",
+      "slack": "1784"
+    },
+    {
+      "lhs": "0",
+      "name": "mixed conic upper",
+      "relation": "<=",
+      "rhs": "22815/8",
+      "slack": "22815/8"
+    },
+    {
+      "lhs": "0",
+      "name": "K57 conic upper",
+      "relation": "<=",
+      "rhs": "231",
+      "slack": "231"
+    },
+    {
+      "lhs": "0",
+      "name": "K58 conic upper",
+      "relation": "<=",
+      "rhs": "165",
+      "slack": "165"
+    },
+    {
+      "lhs": "374481/8",
+      "name": "mixed-conic retained budget",
+      "relation": "<=",
+      "rhs": "50112",
+      "slack": "26415/8"
+    },
+    {
+      "lhs": "107748",
+      "name": "proper collision coverage",
+      "relation": "<=",
+      "rhs": "129951",
+      "slack": "22203"
+    },
+    {
+      "lhs": "107748",
+      "name": "clean-five allocation total",
+      "relation": "=",
+      "rhs": "107748",
+      "slack": "0"
+    },
+    {
+      "lhs": "2448",
+      "name": "changed apex capacity",
+      "relation": "<=",
+      "rhs": "2673",
+      "slack": "225"
+    },
+    {
+      "lhs": "23310",
+      "name": "new exact link inequality",
+      "relation": "<=",
+      "rhs": "47037/2",
+      "slack": "417/2"
+    },
+    {
+      "lhs": "23310",
+      "name": "new relaxed link inequality",
+      "relation": "<=",
+      "rhs": "47037/2",
+      "slack": "417/2"
+    },
+    {
+      "lhs": "1497",
+      "name": "new conditional H bound",
+      "relation": "<=",
+      "rhs": "1521",
+      "slack": "24"
+    },
+    {
+      "lhs": "1521",
+      "name": "family H",
+      "relation": "=",
+      "rhs": "1521",
+      "slack": "0"
+    },
+    {
+      "lhs": "1155",
+      "name": "family M3",
+      "relation": "=",
+      "rhs": "1155",
+      "slack": "0"
+    },
+    {
+      "lhs": "990",
+      "name": "family M4",
+      "relation": "=",
+      "rhs": "990",
+      "slack": "0"
+    },
+    {
+      "lhs": "1155",
+      "name": "family N7",
+      "relation": "=",
+      "rhs": "1155",
+      "slack": "0"
+    },
+    {
+      "lhs": "8085",
+      "name": "family S",
+      "relation": "=",
+      "rhs": "8085",
+      "slack": "0"
+    },
+    {
+      "lhs": "12885",
+      "name": "family T",
+      "relation": "=",
+      "rhs": "12885",
+      "slack": "0"
+    }
+  ],
+  "graph_checks": {
+    "all_labeled_graphs_on_six_vertices": 32768,
+    "boundary_graphs": {
+      "K7": {
+        "N7": 1,
+        "T": 0,
+        "U": 0,
+        "bad": 0,
+        "degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_doubled_slack": 0,
+        "high": 0,
+        "n": 7,
+        "second_doubled_slack": 0,
+        "z5": 0
+      },
+      "K7_minus_one_edge": {
+        "N7": 0,
+        "T": 5,
+        "U": 0,
+        "bad": 0,
+        "degrees": [
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_doubled_slack": 0,
+        "high": 0,
+        "n": 7,
+        "second_doubled_slack": 0,
+        "z5": 2
+      },
+      "K7_minus_two_disjoint_edges": {
+        "N7": 0,
+        "T": 10,
+        "U": 0,
+        "bad": 0,
+        "degrees": [
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "first_doubled_slack": 28,
+        "high": 0,
+        "n": 7,
+        "second_doubled_slack": 28,
+        "z5": 4
+      },
+      "K7_with_one_external_port_edge": {
+        "N7": 0,
+        "T": 6,
+        "U": 11,
+        "bad": 2,
+        "degrees": [
+          7,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          1
+        ],
+        "first_doubled_slack": 16,
+        "high": 7,
+        "n": 8,
+        "second_doubled_slack": 332,
+        "z5": 0
+      },
+      "K8_minus_matching": {
+        "N7": 0,
+        "T": 24,
+        "U": 0,
+        "bad": 0,
+        "degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_doubled_slack": 16,
+        "high": 0,
+        "n": 8,
+        "second_doubled_slack": 16,
+        "z5": 0
+      }
+    }
+  },
+  "original_point_new_inequality_violation": "1343/2",
+  "parent_inputs_sha256": {
+    "SOURCE_MANIFEST.json": "c3ad1021a3cc58f7a8e77744d7b1df5d90b16fce6b5f0adeac61949b9f4cf4e8",
+    "ZERO_MARK_ENDPOINT_RELAXATION.md": "583cb4235c5ee4aab54ced8d0ae9e5fa662562a5e42a7d398800ae6b2c215a8e",
+    "ZERO_MARK_RELAXATION_CERTIFICATE.json": "a4bb0024481728f1dfd520aca368319cb58fd082938f9a28297ff695d049e6e8",
+    "verify_zero_mark_relaxation.py": "10d07ae14f221e183b214b374582c58e398b47601bb5dbfd260865e92e4ea221"
+  },
+  "replacement": {
+    "H": 1521,
+    "M0_through_M5": [
+      107748,
+      315951,
+      5,
+      1155,
+      990,
+      10048
+    ],
+    "N7": 1155,
+    "S": 8085,
+    "T": 12885,
+    "V": 7605
+  },
+  "scope": "Universal graph lemma plus a replacement numerical relaxation point; no GP37 configuration"
+}

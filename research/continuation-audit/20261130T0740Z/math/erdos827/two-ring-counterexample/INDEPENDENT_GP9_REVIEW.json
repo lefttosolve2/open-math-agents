@@ -1,0 +1,203 @@
+{
+  "all_author_bytes_unchanged": true,
+  "all_five_sets_have_independent_witnesses": true,
+  "all_four_set_separations_exceed_2_over_25": true,
+  "analytic_review_sha256": "0124540e66320d1941b18463c5744de1c2d24a2822e52b4ffd7146fd01a4b5c2",
+  "author_inputs_sha256": {
+    "AUTHOR_MANIFEST.json": "89d243bc3546354c2fa5de7ee6376799b6ee58fcac938dabd91f0dc42f6b4630",
+    "GP9_TWO_SATURATED_FANS.md": "c3c18c19faddbeeba8309c42b6d0a111d863f8eec8a5481be7168a5cb77d032f",
+    "GP9_TWO_SATURATED_FANS_CERTIFICATE.json": "e2cab170f6c0506a7e97a7ad5a93162d474f5c1ffed9ead7163f0b15b95f8460",
+    "certify_gp9_two_saturated_fans.py": "cb0e9f4c45e487f7e125be19c0f2fcc17f5186c4cad1ccebb3bb84caac1dc22f"
+  },
+  "counts": {
+    "all_five_sets_bad": true,
+    "equal_radius_pairs": 192,
+    "five_sets": 126,
+    "four_face_types": {
+      "(1, 1, 1, 1)": 48,
+      "(1, 1, 2)": 72,
+      "(2, 2)": 6
+    },
+    "four_sets": 126,
+    "maximum_fan_size": 8,
+    "pair_union_counts": {
+      "4": 84,
+      "5": 92,
+      "6": 16
+    },
+    "points": 9,
+    "radius_classes": 24,
+    "target_apex_saturated_fans": 2,
+    "triangles": 84,
+    "x_d22": 6,
+    "y_d4": 0
+  },
+  "date": "2026-11-30",
+  "dual_squared_line_distance_difference_interval": [
+    "507289035052007571121689388190599866893591591619163354623044641957567157886471/161301198462507998708445980328229939074096906806120821199386901504710351519744",
+    "507289035052007571121689388190599866893591591619163354623044641957567157886471/161301198462507998708445980328229939073926765622660351967655214200994467414016"
+  ],
+  "fans": [
+    {
+      "apex": 0,
+      "components": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ]
+      ],
+      "degrees": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2
+      },
+      "edges": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      "radius_squared": [
+        "120001/20184",
+        "0",
+        "0",
+        "553/756900"
+      ]
+    },
+    {
+      "apex": 0,
+      "components": [
+        [
+          1,
+          2,
+          5,
+          6
+        ],
+        [
+          3,
+          4,
+          7,
+          8
+        ]
+      ],
+      "degrees": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2
+      },
+      "edges": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "radius_squared": [
+        "120001/20184",
+        "0",
+        "0",
+        "-553/756900"
+      ]
+    }
+  ],
+  "independent_five_witnesses_sha256": "b199b575727cae0e5fef668cc9c2ccd6b5a253a871ae4962e10aef0604d3c52f",
+  "independent_four_set_checks_sha256": "f263923e679552fd7949aa4a6bed409f166b2a36d6abc2f5c3fe4e9573f0c73f",
+  "independent_root_intervals": [
+    [
+      "7025409456921783452164915896915386203287/170141183460469231731687303715884105728",
+      "14050818913843566904329831793830772406575/340282366920938463463374607431768211456"
+    ],
+    [
+      "7852342804467395007455222877208726806045/170141183460469231731687303715884105728",
+      "15704685608934790014910445754417453612091/340282366920938463463374607431768211456"
+    ]
+  ],
+  "methods": [
+    "Rational 4-by-4 Gaussian inversion in the biquadratic field",
+    "Fresh 128-bit dyadic root enclosures, independently generated",
+    "Direct Cartesian interval side-length and area circumradius cross-check for all84 triples",
+    "Exact field product exclusions and independent interval bounds for all126 four-sets",
+    "Independent triangle radius partition, fan graphs,and exhaustive five-set witnesses"
+  ],
+  "minimum_absolute_doubled_area_lower_bound": "261456286106631304811151521746114887168284678386254354523030790640878158181858922591106698518363029408550938922222900843481083324395941765954397051157/2344216997419175887290923063549832532579703626770463251218395141397286636943809781733683705035633351574397037721800525141512985900609123130923497964520",
+  "minimum_distinct_radius_squared_separation_lower_bound": "139090700160048563340118252648639870568223859247513841435884342854515425066122441/8825166451277827156829602354302779326979380175032211613619784426153104121213747200",
+  "minimum_four_set_squared_product_separation_lower_bound": "418080345527077521072788474673072980947705098339289133489786392698776593020704027/4869057352429146017561159919615326525230002855190185717859191407532747101359308800",
+  "minimum_radius_squared_lower_bound": "294115062386557863735965152091116809326301495959718839705958118802378082332463446909/105901997415333925881955228251633351923752562100386539363437413113837249454564966400",
+  "reviewer_role": "Independent geometry review; no author implementation imports",
+  "reviewer_sha256": "be97997bc5f0146e6ee9a078d8b046d0785d5ee48edd692118351e23639cf6f8",
+  "scope": "Exact GP9 counterexample to size-independent disconnected-ring concentric-incircle rigidity; no >=13 or36-edge, Hamiltonian-only,37-point,or Lean claim.",
+  "status": "PASS"
+}
