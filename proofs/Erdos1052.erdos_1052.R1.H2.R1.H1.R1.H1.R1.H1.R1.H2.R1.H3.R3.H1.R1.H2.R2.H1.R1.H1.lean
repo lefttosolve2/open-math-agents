@@ -4,7 +4,6 @@ import Mathlib.Tactic
 -- Credit: @ozanbilal
 -- A finite certificate for the branch containing 17.
 
-
 namespace OzanCapacity
 
 theorem capacity {P : Finset ℕ} {a : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
@@ -122,8 +121,6 @@ theorem selected_predecessors (V D : Finset ℕ) (hD : D ⊆ V)
 
 end OzanForest
 
-
-
 theorem chain_step {p r : ℚ} (hp : 1 < p) (hr : 2*p-1 ≤ r) :
     (1+1/p)*((r+1)/(r-1)) ≤ (p+1)/(p-1) := by
   have h1 : 0 < r-1 := by linarith
@@ -131,7 +128,6 @@ theorem chain_step {p r : ℚ} (hp : 1 < p) (hr : 2*p-1 ≤ r) :
   have h3 : 0 < p := by linarith
   field_simp
   nlinarith [mul_nonneg (show 0 ≤ r-(2*p-1) by linarith) (show 0 ≤ p+1 by linarith)]
-
 
 namespace OzanSibling
 
@@ -187,11 +183,6 @@ theorem enriched_edge {p r : ℕ} (hr : r.Prime) (hp : 3 < p) (hlt : p < r) (hd 
     rw [hx]
     exact chain_step pp hh
 
-theorem numerical_gap :
-    (221184/135109 : ℚ) * (32/30 * (128/126) * (8192/8190) / (1-8/2^17)) *
-      (1014/1000) * (19/18) * (1052/1000) * ((2^21+2)/2^21)
-      < 4374*2^256/(2188*(2^256+1)) := by norm_num
-
 end OzanSibling
 
 namespace OzanSibling
@@ -246,99 +237,6 @@ theorem starts_bound {P V : Finset ℕ} {a q : ℕ} (hp : ∀ p ∈ P, p.Prime �
 
 end OzanSibling
 
-namespace OzanSibling
-def fixed : Finset ℕ := {5,7,13,19,23,137,547}
-
-theorem root_donors {P : Finset ℕ} {a t r : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P, (p+1)) ∣ 2^a * 3^7 * ∏ p ∈ P.erase 547, p)
-    (hf : fixed ⊆ P) (ht : t ∈ P \ fixed)
-    (hstart : ∀ w ∈ P \ fixed, ¬ w ∣ t+1)
-    (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrt : r ∣ t+1) :
-    r=13 ∨ r=19 := by
-  obtain ⟨htP,htF⟩ := Finset.mem_sdiff.mp ht
-  have hc := OzanCapacity.capacity hp hd r hr2
-  have hpos := hr.factorization_pos_of_dvd (by omega : t+1≠0) hrt
-  have hsum := Finset.single_le_sum (f:=fun w : ℕ => (w+1).factorization r)
-    (fun w (_ : w ∈ P) => Nat.zero_le _) htP
-  have he : r ∈ P.erase 547 := by by_contra hn; simp only [if_neg hr3,if_neg hn,Nat.zero_add] at hc; omega
-  obtain ⟨hr547,hrP⟩ := Finset.mem_erase.mp he
-  have hrF : r ∈ fixed := by
-    by_contra hn
-    exact hstart r (Finset.mem_sdiff.mpr ⟨hrP,hn⟩) hrt
-  have avoid (v : ℕ) (h : v ∈ fixed) (hdv : r ∣ v+1) : False := by
-    have e := OzanCapacity.unshared hp hd hr hr2 hr3 htP (hf h) hrt hdv
-    exact htF (e ▸ h)
-  simp [fixed] at hrF
-  rcases hrF with h|h|h|h|h|h|h
-  · subst r; exact (avoid 19 (by decide) (by decide)).elim
-  · subst r; exact (avoid 13 (by decide) (by decide)).elim
-  · exact Or.inl h
-  · exact Or.inr h
-  · subst r; exact (avoid 137 (by decide) (by decide)).elim
-  · subst r; exact (avoid 547 (by decide) (by decide)).elim
-  · contradiction
-
-end OzanSibling
-
-namespace OzanSibling
-theorem root_cases {p k i : ℕ} (hp : p.Prime) (hk : 0<k) (hF : p ∉ fixed)
-    (h11 : p≠11) (h17 : p≠17) (hgt : 3<p) (h : p+1=2^k*3^i) :
-    (i=0 → k<17 → p=31 ∨ p=127 ∨ p=8191) ∧
-    (i=1 → p=47 ∨ 191≤p) ∧ (i=2 → p=71 ∨ 143≤p) ∧ (i=3 → 53≤p) := by
-  have h5 : p≠5 := fun e => hF (e ▸ (by decide : 5 ∈ fixed))
-  have h23 : p≠23 := fun e => hF (e ▸ (by decide : 23 ∈ fixed))
-  have h7 : p≠7 := fun e => hF (e ▸ (by decide : 7 ∈ fixed))
-  have decide_small (m : ℕ) (e : p+1=m+1) : p=m := by omega
-  refine ⟨?_,?_,?_,?_⟩
-  · rintro rfl hh
-    interval_cases k <;> norm_num at h <;> first | omega | (have he : p = _ := Nat.succ.inj h; subst p; norm_num at hp)
-  · rintro rfl
-    by_cases hlarge : 6≤k
-    · have hpow := Nat.pow_le_pow_right (by decide : 0<2) hlarge
-      norm_num at hpow h
-      omega
-    · interval_cases k <;> norm_num at h <;> first | omega | (have he : p = _ := Nat.succ.inj h; subst p; norm_num at hp)
-  · rintro rfl
-    by_cases hlarge : 4≤k
-    · have hpow := Nat.pow_le_pow_right (by decide : 0<2) hlarge
-      norm_num at hpow h
-      omega
-    · interval_cases k <;> norm_num at h <;> first | omega | (have he : p = _ := Nat.succ.inj h; subst p; norm_num at hp)
-  · rintro rfl
-    have hpow := Nat.pow_le_pow_right (by decide : 0<2) hk
-    norm_num at hpow h
-    omega
-end OzanSibling
-
-namespace OzanSibling
-theorem spare_threes {P : Finset ℕ} {a q : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P, (p+1)) ∣ 2^a * 3^7 * ∏ p ∈ P.erase 547, p)
-    (hf : fixed ⊆ P) (hq : q∈P) (hqF : q∉fixed) (hq3 : q%3=2) :
-    ∑ p ∈ P \ insert q fixed, (p+1).factorization 3 ≤ 3 := by
-  have hc := OzanCapacity.capacity hp hd 3 (by decide)
-  have h3 : 3∉P.erase 547 := fun h => (Nat.lt_irrefl 3) (hp 3 (Finset.mem_of_mem_erase h)).2
-  simp only [if_pos rfl,if_neg h3,Nat.add_zero] at hc
-  let f := fun p : ℕ => (p+1).factorization 3
-  let J : Finset ℕ := {5,23,137}
-  have hj : J ⊆ fixed := by decide
-  have hdiv (t) (ht : t ∈ J) : 3 ∣ t+1 := by
-    simp [J] at ht
-    rcases ht with h|h|h <;> subst t <;> decide
-  have hfix : 3 ≤ fixed.sum f := calc
-    3 = ∑ _t ∈ J, 1 := by decide
-    _ ≤ ∑ t ∈ J, f t := Finset.sum_le_sum fun t ht =>
-      Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero t) (hdiv t ht)
-    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hj (by simp)
-  have hqpos := Nat.prime_three.factorization_pos_of_dvd (show q+1≠0 by omega) (show 3∣q+1 by omega)
-  have hh := Finset.sum_sdiff (f:=f) (Finset.insert_subset hq hf)
-  rw [Finset.sum_insert hqF] at hh
-  change (P \ insert q fixed).sum f + (f q + fixed.sum f) = P.sum f at hh
-  change P.sum f ≤ 7 at hc
-  change 0 < f q at hqpos
-  change (P \ insert q fixed).sum f ≤ 3
-  omega
-end OzanSibling
-
 namespace OzanDyadic
 def price (x : ℚ) := x / (x-4)
 def factor (x : ℚ) := x / (x-2)
@@ -368,179 +266,10 @@ theorem tail (x : ℚ) (hx : 4<x) (n : ℕ) :
 
 end OzanDyadic
 
-namespace OzanWindow
-open Finset
-
-def seeds : Finset ℕ := {5,17,23,47,137}
-
-theorem exhaust_three {P : Finset ℕ} {a q : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (hs : seeds ⊆ P) (hq : q∈P) (hqs : q∉seeds) (hq3 : q%3=2) :
-    (q+1).factorization 3=1 ∧ ∀ t ∈ P, t∉insert q seeds → t%3=1 := by
-  have hc := OzanCapacity.capacity hp hd 3 (by decide)
-  have h3P : 3∉P.erase 547 := fun h => (Nat.lt_irrefl 3) (hp _ (mem_of_mem_erase h)).2
-  simp only [if_pos rfl,if_neg h3P,Nat.add_zero] at hc
-  let f := fun t : ℕ => (t+1).factorization 3
-  have val {n k : ℕ} (hn : n≠0) (ha : 3^k ∣ n) (hb : ¬3^(k+1) ∣ n) :
-      n.factorization 3 = k := by
-    rw [Nat.prime_three.pow_dvd_iff_le_factorization hn] at ha hb
-    omega
-  have h6 : seeds.sum f = 6 := by
-    norm_num [seeds,f,sum_insert,
-      val (n:=6) (k:=1) (by decide) (by decide) (by decide),
-      val (n:=18) (k:=2) (by decide) (by decide) (by decide),
-      val (n:=24) (k:=1) (by decide) (by decide) (by decide),
-      val (n:=48) (k:=1) (by decide) (by decide) (by decide),
-      val (n:=138) (k:=1) (by decide) (by decide) (by decide)]
-  have hh := sum_sdiff (f:=f) (insert_subset hq hs)
-  rw [sum_insert hqs,h6] at hh
-  change (P \ insert q seeds).sum f + (f q + 6) = P.sum f at hh
-  have hfq := Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero q) (by omega : 3∣q+1)
-  change 0 < f q at hfq
-  change P.sum f ≤ 7 at hc
-  change f q=1 ∧ _
-  refine ⟨by omega,?_⟩
-  intro t ht hout
-  have ht0 := single_le_sum (f:=f) (fun w (_ : w∈P \ insert q seeds) => Nat.zero_le _)
-    (mem_sdiff.mpr ⟨ht,hout⟩)
-  change f t ≤ (P \ insert q seeds).sum f at ht0
-  have hg := hp t ht
-  have hn : ¬3∣t := by
-    intro h
-    have := (Nat.dvd_prime hg.1).mp h
-    omega
-  by_contra hmod
-  have hz : 3∣t+1 := by omega
-  have hpos := Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero t) hz
-  change 0 < f t at hpos
-  omega
-
-end OzanWindow
-
-
 namespace OzanExceptional
 open Finset
-
 def donors (t : ℕ) := ((t+1).primeFactors.erase 2).erase 3
-
-theorem exceptional_factors {P : Finset ℕ} {a B t : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (ht : t∈P) (hlo : B<t) (hhi : t≤2*B) (htwoMod : t%2097152=1) (hthree : (t+1).factorization 3=1) :
-    (t+1 = 6 * ∏ r ∈ donors t,r) ∧
-    (∀ r ∈ donors t, r∈P.erase 547 ∧ r≤B ∧
-      ∀ s ∈ P, s≤B → ¬r∣s+1) := by
-  have htwo : 2 ∣ t+1 := by
-    have hodd := (hp t ht).1.odd_of_ne_two (by have := (hp t ht).2; omega)
-    obtain ⟨j,hj⟩ := hodd
-    omega
-  have fact {r} (hr : r∈donors t) : r∈P.erase 547 ∧ (t+1).factorization r=1 := by
-    obtain ⟨h3,hodd⟩ := mem_erase.mp hr
-    obtain ⟨hn,hm⟩ := mem_erase.mp hodd
-    obtain ⟨hprime, hdiv, _⟩ := Nat.mem_primeFactors.mp hm
-    have hpos := hprime.factorization_pos_of_dvd (Nat.succ_ne_zero t) hdiv
-    change 0 < (t+1).factorization r at hpos
-    have hc := OzanCapacity.capacity hp hd r hn
-    have he := single_le_sum (f:=fun w : ℕ => (w+1).factorization r)
-      (fun w (_ : w∈P) => Nat.zero_le _) ht
-    simp only [if_neg h3,zero_add] at hc
-    split at hc <;> rename_i h <;> first | exact ⟨h,by omega⟩ | omega
-  constructor
-  · have h2mem := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, htwo, Nat.succ_ne_zero t⟩
-    have e := Nat.prod_factorization_pow_eq_self (Nat.succ_ne_zero t)
-    change (∏ p ∈ (t+1).primeFactors, p^(t+1).factorization p) = t+1 at e
-    rw [← mul_prod_erase _ _ h2mem] at e
-    have h2one : (t+1).factorization 2=1 := by
-      have hu : ¬2^2 ∣ t+1 := by clear * - htwoMod; omega
-      have hl : 2^1 ∣ t+1 := by simpa using htwo
-      rw [Nat.prime_two.pow_dvd_iff_le_factorization (Nat.succ_ne_zero t)] at hu hl
-      change ¬ 2 ≤ (t+1).factorization 2 at hu
-      change 1 ≤ (t+1).factorization 2 at hl
-      omega
-    have h3div : 3∣t+1 := by
-      have hh : 3^1∣t+1 := (Nat.prime_three.pow_dvd_iff_le_factorization (Nat.succ_ne_zero t)).mpr (by change 1 ≤ (t+1).factorization 3; rw [hthree])
-      simpa using hh
-    have h3mem : 3∈(t+1).primeFactors.erase 2 :=
-      mem_erase.mpr ⟨by decide,Nat.mem_primeFactors.mpr ⟨Nat.prime_three,h3div,Nat.succ_ne_zero t⟩⟩
-    rw [← mul_prod_erase _ _ h3mem, hthree,h2one] at e
-    change 2^1*(3^1*(∏ p ∈ donors t, p^(t+1).factorization p))=t+1 at e
-    refine e.symm.trans ?_
-    rw [← mul_assoc]
-    change 6 * _ = 6 * _
-    apply congrArg (fun z : ℕ => 6*z)
-    exact prod_congr rfl (fun p h => by rw [(fact h).2,pow_one])
-  · intro r hr
-    obtain ⟨h3,hodd⟩ := mem_erase.mp hr
-    obtain ⟨hn,hm⟩ := mem_erase.mp hodd
-    obtain ⟨hprime,hdiv,_⟩ := Nat.mem_primeFactors.mp hm
-    have hcop := Nat.coprime_two_left.mpr (hprime.odd_of_ne_two hn)
-    have hl := Nat.le_of_dvd (Nat.succ_pos t) (hcop.mul_dvd_of_dvd_of_dvd htwo hdiv)
-    refine ⟨(fact hr).1,by omega,?_⟩
-    intro s hs hsB hds
-    have he := OzanCapacity.unshared hp hd hprime hn h3 ht hs hdiv hds
-    omega
-
 end OzanExceptional
-
-
-namespace OzanWindow
-open Finset
-
-def donors (t : ℕ) := (t+1).primeFactors.erase 2
-
-theorem window_factors {P : Finset ℕ} {a B t : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (ht : t∈P) (hlo : B<t) (hhi : t≤2*B) (hreg : t%3=1) :
-    (t+1 = 2^(t+1).factorization 2 * ∏ r ∈ donors t,r) ∧
-    (∀ r ∈ donors t, r∈P.erase 547 ∧ r≤B ∧
-      ∀ s ∈ P, s≤B → ¬r∣s+1) := by
-  have htwo : 2 ∣ t+1 := by
-    have hodd := (hp t ht).1.odd_of_ne_two (by have := (hp t ht).2; omega)
-    obtain ⟨j,hj⟩ := hodd
-    omega
-  have fact {r} (hr : r∈donors t) : r∈P.erase 547 ∧ (t+1).factorization r=1 := by
-    obtain ⟨hn,hm⟩ := mem_erase.mp hr
-    obtain ⟨hprime, hdiv, _⟩ := Nat.mem_primeFactors.mp hm
-    have h3 : r≠3 := by rintro rfl; omega
-    have hpos := hprime.factorization_pos_of_dvd (Nat.succ_ne_zero t) hdiv
-    change 0 < (t+1).factorization r at hpos
-    have hc := OzanCapacity.capacity hp hd r hn
-    have he := single_le_sum (f:=fun w : ℕ => (w+1).factorization r)
-      (fun w (_ : w∈P) => Nat.zero_le _) ht
-    simp only [if_neg h3,zero_add] at hc
-    split at hc <;> rename_i h <;> first | exact ⟨h,by omega⟩ | omega
-  constructor
-  · have h2mem := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, htwo, Nat.succ_ne_zero t⟩
-    have e := Nat.prod_factorization_pow_eq_self (Nat.succ_ne_zero t)
-    change (∏ p ∈ (t+1).primeFactors, p^(t+1).factorization p) = t+1 at e
-    rw [← mul_prod_erase _ _ h2mem] at e
-    change 2^(t+1).factorization 2 * (∏ p ∈ donors t, p^(t+1).factorization p) = t+1 at e
-    refine e.symm.trans ?_
-    apply congrArg (fun z => 2^(t+1).factorization 2 * z)
-    exact prod_congr rfl (fun p h => by rw [(fact h).2,pow_one])
-  · intro r hr
-    obtain ⟨hn,hm⟩ := mem_erase.mp hr
-    obtain ⟨hprime,hdiv,_⟩ := Nat.mem_primeFactors.mp hm
-    have h3 : r≠3 := by rintro rfl; omega
-    have hcop := Nat.coprime_two_left.mpr (hprime.odd_of_ne_two hn)
-    have hl := Nat.le_of_dvd (Nat.succ_pos t) (hcop.mul_dvd_of_dvd_of_dvd htwo hdiv)
-    refine ⟨(fact hr).1,by omega,?_⟩
-    intro s hs hsB hds
-    have he := OzanCapacity.unshared hp hd hprime hn h3 ht hs hdiv hds
-    omega
-
-theorem disjoint_donors {P : Finset ℕ} {a t u : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (ht : t∈P) (hu : u∈P) (hne : t≠u) (hreg : t%3=1) :
-    Disjoint (donors t) (donors u) := by
-  apply Finset.disjoint_left.mpr
-  intro r hr hs
-  obtain ⟨h2,hm⟩ := mem_erase.mp hr
-  obtain ⟨hprime,hdiv,_⟩ := Nat.mem_primeFactors.mp hm
-  have h3 : r≠3 := by rintro rfl; omega
-  exact hne (OzanCapacity.unshared hp hd hprime h2 h3 ht hu hdiv
-    (Nat.dvd_of_mem_primeFactors (mem_erase.mp hs).2))
-
-end OzanWindow
 
 namespace OzanSearch
 open Finset
@@ -613,79 +342,9 @@ end OzanSearch
 
 namespace OzanSearch
 open Finset
-
-def candidates (B : ℕ) (U : Finset ℕ) : Finset ℕ :=
-  (U.powerset.biUnion fun D =>
-    let d := ∏ r ∈ D, r
-    insert (6*d-1) ((range ((2*B+1).log2+1)).image fun k => 2^k*d-1)).filter
-      (fun t => B<t ∧ t≤2*B ∧ t.Prime ∧ (t%3=1 ∨ (t%3=2 ∧ t%2097152=1)))
-
-theorem candidate_covered {B t : ℕ} {U D : Finset ℕ} (hDU : D⊆U)
-    (hb : B<t) (hc : t≤2*B) (hp : t.Prime)
-    (h : (t%3=1 ∧ ∃ k : ℕ, t+1=2^k*(∏ r ∈ D,r)) ∨
-         (t%3=2 ∧ t%2097152=1 ∧ t+1=6*(∏ r ∈ D,r))) :
-    t∈candidates B U := by
-  apply mem_filter.mpr
-  constructor
-  · apply mem_biUnion.mpr
-    refine ⟨D,mem_powerset.mpr hDU,?_⟩
-    rcases h with ⟨_,k,hk⟩|⟨_,_,hq⟩
-    · apply mem_insert_of_mem
-      apply mem_image.mpr
-      have hd : 0 < ∏ r ∈ D,r := by
-        by_contra! hz
-        have : (∏ r ∈ D,r)=0 := by omega
-        simp [this] at hk
-      have hx := Nat.le_mul_of_pos_right (2^k) hd
-      have hy : k ≤ (2*B+1).log2 := (Nat.le_log2 (by omega)).mpr (by omega)
-      exact ⟨k,mem_range.mpr (Nat.lt_succ_of_le hy), by change 2^k*(∏ r ∈ D,r)-1=t; rw [← hk]; simp⟩
-    · apply mem_insert.mpr; left; change t=6*(∏ r ∈ D,r)-1; rw [← hq]; simp
-  · exact ⟨hb,hc,hp,h.elim (fun v => Or.inl v.1) (fun v => Or.inr ⟨v.1,v.2.1⟩)⟩
-end OzanSearch
-
-namespace OzanSearch
-open Finset
 def primePrefix (P : Finset ℕ) (B : ℕ) := P.filter (· ≤ B)
 def pool (T : Finset ℕ) := (T.erase 547).filter (fun r => ∀ s ∈ T, ¬r∣s+1)
 def window (P : Finset ℕ) (B : ℕ) := P.filter (fun t => B<t ∧ t≤2*B)
-
-theorem true_window {P : Finset ℕ} {a B q : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (hs : OzanWindow.seeds ⊆ primePrefix P B) (hq : q∈P) (hqs : q∉OzanWindow.seeds)
-    (hq3 : q%3=2) (hq2 : q%2097152=1) :
-    window P B ∈ search OzanExceptional.donors ((candidates B (pool (primePrefix P B))).sort (· ≤ ·))
-      (pool (primePrefix P B)) := by
-  let U := pool (primePrefix P B)
-  have hh := OzanWindow.exhaust_three hp hd (hs.trans (filter_subset _ _)) hq hqs hq3
-  have spec {t} (ht : t∈window P B) :
-      OzanExceptional.donors t ⊆ U ∧ t∈candidates B U := by
-    obtain ⟨htP,lo,hi⟩ := mem_filter.mp ht
-    have avail {r} (hr : r∈P.erase 547 ∧ r≤B ∧ ∀ s∈P,s≤B → ¬r∣s+1) : r∈U :=
-      mem_filter.mpr ⟨mem_erase.mpr ⟨(mem_erase.mp hr.1).1,mem_filter.mpr
-        ⟨mem_of_mem_erase hr.1,hr.2.1⟩⟩,fun s h => hr.2.2 s (mem_filter.mp h).1 (mem_filter.mp h).2⟩
-    by_cases he : t=q
-    · subst t
-      obtain ⟨eqn,prop⟩ := OzanExceptional.exceptional_factors hp hd htP lo hi hq2 hh.1
-      have sub := fun r h => avail (prop r h)
-      exact ⟨sub,candidate_covered sub lo hi (hp _ htP).1 (Or.inr ⟨hq3,hq2,eqn⟩)⟩
-    · have hn : t∉OzanWindow.seeds := fun h => (Nat.not_le_of_gt lo) (mem_filter.mp (hs h)).2
-      have reg := hh.2 t htP (by simpa using And.intro he hn)
-      obtain ⟨eqn,prop⟩ := OzanWindow.window_factors hp hd htP lo hi reg
-      have sub : OzanWindow.donors t ⊆ U := fun r h => avail (prop r h)
-      exact ⟨(erase_subset 3 (OzanWindow.donors t)).trans sub,
-        candidate_covered sub lo hi (hp _ htP).1 (Or.inl ⟨reg,_,eqn⟩)⟩
-  apply (search_exact _ _ (Finset.sort_nodup _ _) _ _).mpr
-  constructor
-  · rw [Finset.sort_toFinset]; intro t ht; exact (spec ht).2
-  · refine ⟨fun t ht => (spec ht).1,?_⟩
-    intro t ht s hs' hn
-    apply disjoint_left.mpr
-    intro r hr hr'
-    obtain ⟨h3,hm⟩ := mem_erase.mp hr
-    obtain ⟨h2,hm'⟩ := mem_erase.mp hm
-    exact hn (OzanCapacity.unshared hp hd (Nat.prime_of_mem_primeFactors hm') h2 h3
-      (mem_filter.mp ht).1 (mem_filter.mp hs').1 (Nat.dvd_of_mem_primeFactors hm')
-      (Nat.dvd_of_mem_primeFactors (mem_of_mem_erase (mem_of_mem_erase hr'))))
 end OzanSearch
 
 namespace OzanSibling
@@ -720,98 +379,6 @@ theorem two_three {m : ℕ} (hm : m≠0)
       rwa [← Nat.support_factorization, Finsupp.mem_support_iff]
     exact (hs r (Nat.prime_of_mem_primeFactors hmem) (Nat.dvd_of_mem_primeFactors hmem)).elim ha hb
   simp [Finsupp.single_apply,Ne.symm ha,Ne.symm hb,hzero]
-
-theorem with_threes (X : Finset ℕ) (i : ℕ → ℕ)
-    (hgt : ∀ p ∈ X, 3<p) (hpos : ∀ p ∈ X, 0 < i p)
-    (hc : ∀ p ∈ X, (i p=1 → p=47 ∨ 191≤p) ∧
-      (i p=2 → p=71 ∨ 143≤p) ∧ (i p=3 → 53≤p))
-    (hb : ∑ p ∈ X, i p ≤ 3) :
-    ∏ p ∈ X, weight p ≤ (1052/1000:ℚ) := by
-  have point {p} (hp : p ∈ X) (hn : p≠47) :
-      (i p=1 → weight p ≤ 1011/1000) ∧
-      (i p=2 → weight p ≤ (1011/1000)^2) ∧
-      (i p=3 → weight p ≤ (1014/1000)^3) := by
-    obtain ⟨a,b,c⟩ := hc p hp
-    refine ⟨fun h => (weight_le p).trans ((Ganti (by decide) ((a h).resolve_left hn)).trans (by norm_num [G])),?_,?_⟩
-    · intro h
-      obtain rfl | h := b h
-      · norm_num [weight]
-      · exact (weight_le p).trans ((Ganti (by decide) h).trans (by norm_num [G]))
-    · intro h
-      exact (weight_le p).trans ((Ganti (by decide) (c h)).trans (by norm_num [G]))
-  have prodB {Y : Finset ℕ} {b : ℚ} (hY : Y ⊆ X)
-      (h : ∀ p ∈ Y, weight p ≤ b^i p) : ∏ p ∈ Y, weight p ≤ b^(∑ p ∈ Y,i p) := by
-    rw [← Finset.prod_pow_eq_pow_sum]
-    exact Finset.prod_le_prod (fun p hp => (wpos (hgt p (hY hp))).le) h
-  by_cases he : 47 ∈ X
-  · let Y := X.erase 47
-    have hs := Finset.sum_erase_add X i he
-    have hh : ∑ p ∈ Y, i p ≤ 2 := by
-      have := hpos 47 he
-      dsimp [Y]; omega
-    have hle := prodB (Y:=Y) (b:=1011/1000) (Finset.erase_subset _ _) (by
-      intro p hp
-      obtain ⟨hne,hm⟩ := Finset.mem_erase.mp hp
-      obtain ⟨a,b,c⟩ := point hm hne
-      have := (Finset.single_le_sum (f:=i) (fun _ _ => Nat.zero_le _) hp).trans hh
-      have := hpos p hm
-      rcases (show i p=1 ∨ i p=2 by omega) with H|H
-      · rw [H,pow_one]; exact a H
-      · rw [H]; exact b H)
-    rw [← Finset.prod_erase_mul X weight he]
-    have heq : weight 47 = 36/35 := by norm_num [weight]
-    rw [heq]
-    change (∏ p ∈ Y, weight p) * _ ≤ _
-    exact (mul_le_mul_of_nonneg_right
-      (hle.trans (pow_le_pow_right₀ (by norm_num : (1:ℚ)≤1011/1000) hh)) (by norm_num)).trans (by norm_num)
-  · have hle := prodB (Y:=X) (b:=1014/1000) (fun _ h => h) (by
-      intro p hp
-      have hn : p≠47 := fun e => he (e ▸ hp)
-      obtain ⟨a,b,c⟩ := point hp hn
-      have := (Finset.single_le_sum (f:=i) (fun _ _ => Nat.zero_le _) hp).trans hb
-      have := hpos p hp
-      rcases (show i p=1 ∨ i p=2 ∨ i p=3 by omega) with H|H|H
-      · rw [H,pow_one]; exact (a H).trans (by norm_num)
-      · rw [H]; exact (b H).trans (by norm_num)
-      · rw [H]; exact c H)
-    exact (hle.trans (pow_le_pow_right₀ (by norm_num : (1:ℚ)≤1014/1000) hb)).trans (by norm_num)
-end OzanSibling
-
-namespace OzanSibling
-open Finset
-
-theorem charged_roots {P V U : Finset ℕ} {a B q : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (hB : 1<B) (hV : V⊆P) (hlo : ∀ t∈V, B≤t)
-    (hU : ∀ r∈U, r∈P)
-    (hw : ∀ t∈V, t≠q → ∃ r∈U, r∣t+1) :
-    ∏ t∈V, weight t ≤ (G B)^(U.card+1) := by
-  classical
-  have wit (t) (h : t ∈ V.erase q) : ∃ r∈U, r∣t+1 := hw t (mem_of_mem_erase h) (ne_of_mem_erase h)
-  let f := fun t => if h : t∈V.erase q then (wit t h).choose else 0
-  have spec {t} (ht : t∈V.erase q) : f t∈U ∧ f t∣t+1 := by
-    simpa only [f,dif_pos ht] using (wit t ht).choose_spec
-  have hc : (V.erase q).card ≤ U.card := card_le_card_of_injOn f (fun t ht => (spec ht).1) (by
-    intro t ht s hs eqn
-    have h := hp (f t) (hU _ (spec ht).1)
-    have hs' := (spec hs).2
-    rw [← eqn] at hs'
-    exact OzanCapacity.unshared hp hd h.1 (by omega) (by omega)
-      (hV (mem_of_mem_erase ht)) (hV (mem_of_mem_erase hs)) (spec ht).2 hs')
-  have hn : V.card≤U.card+1 := by
-    by_cases h : q∈V
-    · have := card_erase_add_one h; omega
-    · rw [erase_eq_of_notMem h] at hc; omega
-  have hM : 1≤G B := by
-    have h : (1:ℚ)<B := by exact_mod_cast hB
-    unfold G
-    apply (one_le_div (by linarith)).mpr
-    linarith
-  calc
-    _ ≤ ∏ _t ∈ V,G B := prod_le_prod (fun t ht => (wpos (hp _ (hV ht)).2).le)
-      (fun t ht => (weight_le t).trans (Ganti hB (hlo t ht)))
-    _ = _ := prod_const _
-    _ ≤ _ := pow_le_pow_right₀ hM hn
 end OzanSibling
 
 namespace OzanSearch
@@ -902,61 +469,6 @@ theorem variable_tail (m : ℕ) (hpow : 8 < (2:ℚ)^m) (Y : Finset ℕ) (k : ℕ
     _ ≤ ∏ j ∈ range n, f j := hprod
     _ ≤ _ := (le_mul_of_one_le_right hn hprice).trans (htail.trans hb)
 end OzanSibling
-
-namespace OzanSearch
-open Finset OzanSibling
-
-def ceilingFactor (B : ℕ) (T : Finset ℕ) : ℚ :=
-  (G B)^((pool T).card+1) * (1/(1-8/(2:ℚ)^((B+1).log2+1)))
-
-theorem exterior_bound {P : Finset ℕ} {a B q : ℕ}
-    (hp : ∀ p∈P, p.Prime ∧ 3<p)
-    (hd : (∏ p∈P,(p+1)) ∣ 2^a*3^7*∏ p∈P.erase 547,p)
-    (hs : OzanWindow.seeds ⊆ primePrefix P B)
-    (hq : q∈P) (hqs : q∉OzanWindow.seeds) (hq3 : q%3=2)
-    (hb : 8≤B) :
-    (∏ t∈P \ primePrefix P B, gain t) ≤ ceilingFactor B (primePrefix P B) := by
-  let T := primePrefix P B
-  let V := P \ T
-  let U := pool T
-  let R := V.filter (fun t => t=q ∨ ∀ r∈V, ¬r∣t+1)
-  let C := R.filter (fun t => t=q ∨ ∃ r∈U,r∣t+1)
-  let Y := R \ C
-  let m := (B+1).log2+1
-  have vP {t} (h : t∈V) : t∈P := (mem_sdiff.mp h).1
-  have lo {t} (h : t∈V) : B<t := by
-    by_contra! hh; exact (mem_sdiff.mp h).2 (mem_filter.mpr ⟨vP h,hh⟩)
-  have cV {t} (h : t∈C) : t∈V := (mem_filter.mp (mem_filter.mp h).1).1
-  have charge : (∏ t∈C,weight t) ≤ (G B)^(U.card+1) :=
-    charged_roots (q:=q) hp hd (by omega) (fun _ h => vP (cV h))
-      (fun t h => (lo (cV h)).le) (fun r hr => (mem_filter.mp (mem_of_mem_erase (mem_filter.mp hr).1)).1)
-      (fun t ht hn => (mem_filter.mp ht).2.resolve_left hn)
-  have eh := OzanWindow.exhaust_three hp hd (hs.trans (filter_subset _ _)) hq hqs hq3
-  have yV {t} (h : t∈Y) : t∈V := (mem_filter.mp (mem_sdiff.mp h).1).1
-  have dy {t} (ht : t∈Y) : m≤(t+1).factorization 2 ∧ t+1=2^(t+1).factorization 2 := by
-    obtain ⟨hr,hc⟩ := mem_sdiff.mp ht
-    have notC : ¬(t=q ∨ ∃ r∈U,r∣t+1) := fun h => hc (mem_filter.mpr ⟨hr,h⟩)
-    have hn : t≠q := fun h => notC (.inl h)
-    have hout : t∉OzanWindow.seeds := fun h => (mem_sdiff.mp (yV ht)).2 (hs h)
-    have reg := eh.2 t (vP (yV ht)) (by simpa using And.intro hn hout)
-    have eqn := pure_start hp hd (yV ht) reg ((mem_filter.mp hr).2.resolve_left hn)
-      (fun r h hdv => notC (.inr ⟨r,h,hdv⟩))
-    refine ⟨(Nat.log2_lt (Nat.succ_ne_zero B)).mpr ?_,eqn⟩
-    rw [← eqn]; exact Nat.succ_lt_succ (lo (yV ht))
-  have hm : 8<(2:ℚ)^m := by
-    have h := Nat.lt_log2_self (n:=B+1)
-    have hn : 8<(2:ℕ)^m := by exact lt_trans (by omega : 8<B+1) h
-    exact_mod_cast hn
-  have pure := variable_tail m hm Y (fun t => (t+1).factorization 2) (fun t h => dy h)
-  have hpos (t) (h : t∈Y) := (wpos (hp t (vP (yV h))).2).le
-  have hY := (prod_le_prod hpos (fun t (_ : t∈Y) => weight_le t)).trans pure
-  have hC : C⊆R := filter_subset _ _
-  apply (starts_bound (q:=q) hp hd (sdiff_subset (t:=T))).trans
-  change (∏ t∈R,weight t) ≤ _
-  rw [← prod_sdiff (f:=weight) hC,mul_comm]
-  exact mul_le_mul charge hY (prod_nonneg hpos)
-    ((prod_nonneg (fun t h => (wpos (hp t (vP (cV h))).2).le)).trans charge)
-end OzanSearch
 
 namespace OzanSearch
 open Finset OzanSibling
@@ -1079,81 +591,6 @@ theorem strict_prefix {P T : Finset ℕ} (hs : T ⊆ P)
   have b := Nat.mul_le_mul hf le
   rw [← prod_sdiff (f:=fun p : ℕ => p+1) hs,← prod_sdiff (f:=fun p : ℕ => p) hs] at h
   exact (not_le_of_gt h) (by simpa only [mul_comm,mul_left_comm,mul_assoc] using b)
-
-def forbidden : Finset ℕ := {5,7,13,17,19,23,31,37,47,61,67,73,103,127,137,547,1951,2143}
-theorem incompatible {P : Finset ℕ} (h : 2188*(∏ p ∈ P,(p+1)) < 4374*∏ p ∈ P,p) :
-    ¬ forbidden ⊆ P := by
-  intro hs
-  have hc := strict_prefix hs h
-  exact (by decide +kernel : ¬ 2188*(∏ p ∈ forbidden,(p+1)) < 4374*∏ p ∈ forbidden,p) hc
-end OzanSearch
-
-namespace OzanSearch
-open Finset
-
-def advance (B : ℕ) (T : Finset ℕ) : Finset (Finset ℕ) :=
-  (search OzanExceptional.donors ((candidates B (pool T)).sort (· ≤ ·)) (pool T)).image (T ∪ ·)
-
-def states (B : ℕ) (initial : Finset (Finset ℕ)) (keep : ℕ → Finset ℕ → Bool) :
-    ℕ → Finset (Finset ℕ)
-  | 0 => initial
-  | n+1 => ((states B initial keep n).biUnion (advance (B*2^n))).filter (keep (B*2^(n+1)) ·)
-
-theorem path_survives {P : Finset ℕ} {a B q : ℕ} {I : Finset (Finset ℕ)}
-    {keep : ℕ → Finset ℕ → Bool} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
-    (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
-    (hs : OzanWindow.seeds ⊆ primePrefix P B) (hq : q∈P) (hqs : q∉OzanWindow.seeds)
-    (hq3 : q%3=2) (hq2 : q%2097152=1) (hi : primePrefix P B ∈ I)
-    (hk : ∀ n, keep (B*2^(n+1)) (primePrefix P (B*2^(n+1))) = true) (n : ℕ) :
-    primePrefix P (B*2^n) ∈ states B I keep n := by
-  induction n with
-  | zero => simpa [states] using hi
-  | succ n ih =>
-    refine mem_filter.mpr ⟨mem_biUnion.mpr ⟨_,ih,?_⟩,hk n⟩
-    have hB : B ≤ B*2^n := Nat.le_mul_of_pos_right _ (by positivity)
-    have hs' : OzanWindow.seeds ⊆ primePrefix P (B*2^n) := by
-      intro r hr; obtain ⟨hP,hle⟩ := mem_filter.mp (hs hr)
-      exact mem_filter.mpr ⟨hP,hle.trans hB⟩
-    apply mem_image.mpr
-    refine ⟨_,true_window hp hd hs' hq hqs hq3 hq2,?_⟩
-    change primePrefix P (B*2^n) ∪ window P (B*2^n) = primePrefix P (B*2^(n+1))
-    ext t
-    have he : B*2^(n+1) = 2*(B*2^n) := by ring
-    clear * - he
-    by_cases ht : t∈P <;> simp [primePrefix,window,ht,he] <;> omega
-end OzanSearch
-
-namespace OzanSearch
-open Finset OzanSibling
-
-def keepWindow (B : ℕ) (T : Finset ℕ) : Bool :=
-  decide (2188*(∏ p∈T,(p+1)) < 4374*∏ p∈T,p ∧
-    (4374*(2:ℚ)^256)/(2188*(2^256+1)) ≤ (∏ p∈T,gain p)*ceilingFactor B T)
-
-theorem keep_true {P : Finset ℕ} {a q B : ℕ}
-    (hp : ∀ p∈P, p.Prime ∧ 3<p)
-    (hd : (∏ p∈P,(p+1)) ∣ 2^a*3^7*∏ p∈P.erase 547,p)
-    (hs : OzanWindow.seeds ⊆ primePrefix P B)
-    (hq : q∈P) (hqs : q∉OzanWindow.seeds) (hq3 : q%3=2) (hb : 8≤B)
-    (hi : 2188*(∏ p∈P,(p+1)) < 4374*∏ p∈P,p)
-    (hf : 2^256*4374*(∏ p∈P,p) ≤ (2^256+1)*2188*(∏ p∈P,(p+1))) :
-    keepWindow B (primePrefix P B) = true := by
-  have sub : primePrefix P B ⊆ P := filter_subset _ _
-  apply decide_eq_true
-  refine ⟨strict_prefix sub hi,?_⟩
-  have lg : (4374*(2:ℚ)^256)/(2188*(2^256+1)) ≤ ∏ p∈P,gain p := by
-    simp only [gain,prod_div_distrib]
-    have hn : 0 < ∏ p∈P,(p:ℚ) := prod_pos fun p h => by exact_mod_cast (hp p h).1.pos
-    apply (div_le_div_iff₀ (by norm_num) hn).mpr
-    have hc := (Nat.cast_le (α:=ℚ)).mpr hf
-    push_cast at hc
-    norm_num at hc ⊢
-    linarith only [hc]
-  apply lg.trans
-  rw [← prod_sdiff (f:=gain) sub,mul_comm]
-  exact mul_le_mul_of_nonneg_left (exterior_bound hp hd hs hq hqs hq3 hb)
-    (prod_nonneg fun p h => by unfold gain; positivity)
-
 end OzanSearch
 
 namespace OzanSearch
@@ -1292,11 +729,8 @@ theorem runKeep_true {P : Finset ℕ} {a q B : ℕ}
   exact key
 end OzanSearch
 
-
 namespace OzanExceptional
 open Finset
-
-
 
 theorem all_shift_factors {P : Finset ℕ} {a B t : ℕ} (hp : ∀ p ∈ P, p.Prime ∧ 3<p)
     (hd : (∏ p ∈ P,(p+1)) ∣ 2^a*3^7*∏ p ∈ P.erase 547,p)
@@ -1363,48 +797,6 @@ theorem unique_power {B d k : ℕ} (hd : 0<d)
   have hn : (2*B+1)/d≠0 := Nat.ne_of_gt (lt_of_lt_of_le (by positivity : 0<2^k) h1)
   exact Nat.le_antisymm ((Nat.le_log2 hn).mpr h1)
     (Nat.le_of_lt_succ ((Nat.log2_lt hn).mpr h2))
-
-def screened (B : ℕ) (U : Finset ℕ) (w : ℕ → ℕ) : Finset ℕ :=
-  U.powerset.biUnion fun D =>
-    let d := ∏ r∈D,r
-    let k := ((2*B+1)/d).log2
-    if 0<d ∧ d≤2*B+1 then
-      ({2^k*d-1,6*d-1} : Finset ℕ).filter (fun t =>
-        B<t ∧ t≤2*B ∧ (t%3=1 ∨ (t%3=2 ∧ t%2097152=1)) ∧
-        ¬(1<w t ∧ w t<t ∧ t%w t=0))
-    else ∅
-
-theorem within_screen (B : ℕ) (U : Finset ℕ) (w : ℕ → ℕ) :
-    candidates B U ⊆ screened B U w := by
-  intro t ht
-  obtain ⟨hm,lo,hi,hp,mod⟩ := mem_filter.mp ht
-  obtain ⟨D,hD,hh⟩ := mem_biUnion.mp hm
-  apply mem_biUnion.mpr; refine ⟨D,hD,?_⟩
-  let d := ∏ r∈D,r
-  have valid : 0<d ∧ d≤2*B+1 := by
-    rcases mem_insert.mp hh with h|h
-    · change t=6*d-1 at h; omega
-    · obtain ⟨k,_,e⟩ := mem_image.mp h
-      change 2^k*d-1=t at e
-      have := Nat.le_mul_of_pos_left d (by positivity : 0<2^k)
-      constructor
-      · by_contra! hn
-        have hz : d=0 := by omega
-        simp [hz] at e
-        omega
-      · omega
-  rw [if_pos valid]
-  apply mem_filter.mpr
-  constructor
-  · rcases mem_insert.mp hh with h|h
-    · exact mem_insert.mpr (.inr (mem_singleton.mpr h))
-    · obtain ⟨k,_,e⟩ := mem_image.mp h
-      change 2^k*d-1=t at e
-      have hk := unique_power valid.1 (e.symm ▸ lo) (e.symm ▸ hi)
-      exact mem_insert.mpr (.inl (by rw [← hk]; exact e.symm))
-  · refine ⟨lo,hi,mod,?_⟩
-    rintro ⟨ha,hb,hc⟩
-    rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hc) with he|he <;> omega
 end OzanSearch
 
 namespace OzanSearch
@@ -2038,60 +1430,227 @@ theorem successors_eq (L : List ℕ) (U W T : Finset ℕ) (B : ℕ)
       exact ⟨And.right,fun h => ⟨List.mem_toFinset.mp (hw h),h⟩⟩
     rw [he]
   unfold successors; rw [eqs]
-
-def replay (w : ℕ → ℕ) : List (List ℕ) → ℕ → Finset ℕ → Bool
-  | [], _, _ => false
-  | L::Ls,B,T =>
-    let U := pool T
-    let W := trialWindow B (fastSpare T) U w
-    decide (L.Nodup ∧ W ⊆ L.toFinset ∧
-      ∀ S ∈ successors L U W T B, replay w Ls (2*B) S = true)
-
-theorem replay_sound (w : ℕ → ℕ) (Ls : List (List ℕ)) (B : ℕ) (T : Finset ℕ) (hb : 8≤B)
-    (cert : replay w Ls B T = true) : ¬feasible B T := by
-  induction Ls generalizing B T with
-  | nil => simp [replay] at cert
-  | cons L Ls ih =>
-    rw [replay,decide_eq_true_eq] at cert
-    obtain ⟨hn,hw,h⟩ := cert
-    apply backStep w hb
-    intro S hs
-    apply ih _ _ (by omega)
-    apply h S
-    rw [successors_eq _ _ _ _ _ hn hw]
-    exact hs
 end OzanSearch
 
 namespace OzanSearch
 open Finset
-abbrev Row := ℕ × List ℕ
-def rowCheck (f : ℕ → Finset ℕ) (w : ℕ → ℕ) (L : List ℕ) (B : ℕ) (row : Row) : Bool :=
-  let T := f row.1
-  let U := pool T
-  let W := trialWindow B (fastSpare T) U w
-  decide (W ⊆ L.toFinset ∧
-      ∀ S ∈ successors L U W T B, S∈(row.2.map f))
-theorem row_sound {f : ℕ → Finset ℕ} {w : ℕ → ℕ} {L : List ℕ} {B : ℕ} {row : Row}
-    (hb : 8≤B) (hn : L.Nodup) (cert : rowCheck f w L B row = true)
-    (hs : ∀ id∈row.2, ¬feasible (2*B) (f id)) : ¬feasible B (f row.1) := by
-  apply backStep w hb
-  intro S h
-  unfold rowCheck at cert
-  rw [decide_eq_true_eq] at cert
-  obtain ⟨hw,hc⟩ := cert
-  rw [successors_eq _ _ _ _ _ hn hw] at hc
-  obtain ⟨id,hi,rfl⟩ := List.mem_map.mp (hc S h)
-  exact hs id hi
-theorem rows_sound {f : ℕ → Finset ℕ} {w : ℕ → ℕ} {L : List ℕ} {B : ℕ} {rows : List Row} {next : List ℕ}
-    (hb : 8≤B) (hn : L.Nodup) (hc : rows.all (rowCheck f w L B) = true)
-    (links : ∀ r∈rows, ∀ k∈r.2, k∈next) (hs : ∀ k∈next, ¬feasible (2*B) (f k)) :
-    ∀ k∈rows.map Prod.fst, ¬feasible B (f k) := by
-  intro k hk
-  obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hk
-  exact row_sound hb hn (List.all_eq_true.mp hc r hr) (fun i hi => hs i (links r hr i hi))
+def smallProducts : List ℕ → ℕ → ℕ → List ℕ
+  | [],_,a => [a]
+  | r::rs,K,a => smallProducts rs K a ++
+      (if a*r≤K then smallProducts rs K (a*r) else [])
+theorem products_cover (L : List ℕ) (D : Finset ℕ) (K a : ℕ)
+    (hsub : D ⊆ L.toFinset) (hpos : ∀ r∈D,0<r) (hle : a*(∏ r∈D,r)≤K) :
+    a*(∏ r∈D,r)∈smallProducts L K a := by
+  induction L generalizing D a with
+  | nil =>
+    have e : D=∅ := by simpa using hsub
+    simp [e,smallProducts]
+  | cons r rs ih =>
+    rw [List.toFinset_cons] at hsub
+    rw [smallProducts,List.mem_append]
+    by_cases hr : r∈D
+    · right
+      have sub : D.erase r ⊆ rs.toFinset := by
+        intro x hx
+        exact (mem_insert.mp (hsub (mem_of_mem_erase hx))).resolve_left (ne_of_mem_erase hx)
+      have ps : ∀ x∈D.erase r, 0<x := fun x hx => hpos x (mem_of_mem_erase hx)
+      have pos := Finset.prod_pos ps
+      have e := mul_prod_erase D (fun r : ℕ => r) hr
+      change r*(∏ x∈D.erase r,x) = ∏ x∈D,x at e
+      rw [← e,← mul_assoc] at hle ⊢
+      rw [if_pos ((Nat.le_mul_of_pos_right (a*r) pos).trans hle)]
+      exact ih _ _ sub ps hle
+    · left
+      apply ih D a _ hpos hle
+      intro x hx
+      exact (mem_insert.mp (hsub hx)).resolve_left (fun e => hr (e ▸ hx))
+def quickWindow (B j : ℕ) (us : List ℕ) (w : ℕ → ℕ) : Finset ℕ :=
+  (range (j+1)).biUnion fun i =>
+    ((smallProducts us (2*B+1) (3^i)).toFinset).biUnion fun n =>
+      let t := 2^((2*B+1)/n).log2*n-1
+      if B<t ∧ t≤2*B ∧ ¬(1<w t ∧ w t<t ∧ t%w t=0) then {t} else ∅
+theorem quick_covers {U : Finset ℕ} {us : List ℕ} (hsub : U⊆us.toFinset) (B j : ℕ) (w : ℕ → ℕ) :
+    trialWindow B j U w ⊆ quickWindow B j us w := by
+  intro t ht
+  obtain ⟨D,hD,iMem⟩ := mem_biUnion.mp ht
+  obtain ⟨i,hi,ht⟩ := mem_biUnion.mp iMem
+  let n := 3^i*(∏ x∈D,x)
+  let u := 2^((2*B+1)/n).log2*n-1
+  change t∈(if B<u ∧ u≤2*B ∧ _ then {_} else ∅) at ht
+  split at ht
+  next h =>
+    have np : 0<n := by
+      by_contra! h0
+      have hn : n=0 := by omega
+      have hh := h.1; simp [u,hn] at hh
+    have kp : 0<2^((2*B+1)/n).log2 := by positivity
+    have hn : n≤2*B+1 := by
+      have ha := Nat.le_mul_of_pos_left n kp
+      have hh := h.2.1; change 2^((2*B+1)/n).log2*n-1≤2*B at hh; omega
+    have ps : ∀ r∈D, 0<r := by
+      intro r hr
+      by_contra! hz
+      have e : r=0 := by omega
+      have hprod := mul_prod_erase D (fun x : ℕ => x) hr
+      change r*(∏ x∈D.erase r,x)=∏ x∈D,x at hprod
+      rw [e,zero_mul] at hprod
+      simp [n,← hprod] at np
+    have hd := products_cover us D (2*B+1) (3^i) ((mem_powerset.mp hD).trans hsub) ps hn
+    exact mem_biUnion.mpr ⟨i,hi,mem_biUnion.mpr ⟨n,List.mem_toFinset.mpr hd,by change t ∈ (if B<u ∧ u≤2*B ∧ _ then {u} else ∅); rw [if_pos h]; exact ht⟩⟩
+  next => simp at ht
 end OzanSearch
 
-namespace OzanSearch.Table
+namespace OzanSearch
+open Finset
+theorem successors_mono (L : List ℕ) (U W V T : Finset ℕ) (B : ℕ)
+    (hn : L.Nodup) (hs : W⊆V) : successors L U W T B ⊆ successors L U V T B := by
+  intro R hr
+  obtain ⟨hm,hkeep⟩ := mem_filter.mp hr
+  obtain ⟨X,hX,rfl⟩ := mem_image.mp hm
+  apply mem_filter.mpr; refine ⟨mem_image.mpr ⟨X,?_,rfl⟩,hkeep⟩
+  rw [search_exact _ _ (hn.filter _) _ _] at hX ⊢
+  refine ⟨hX.1.trans ?_,hX.2⟩
+  intro x h
+  simp only [List.mem_toFinset,List.mem_filter,decide_eq_true_eq] at h ⊢
+  exact ⟨h.1,hs h.2⟩
+end OzanSearch
+
+namespace OzanSearch
+structure Entry where
+  T : Finset ℕ
+  us : List ℕ
+  out : List (Finset ℕ)
+def entryCheck (w : ℕ → ℕ) (L : List ℕ) (B : ℕ) (r : Entry) : Bool :=
+  let U := r.us.toFinset
+  let V := quickWindow B (fastSpare r.T) r.us w
+  decide (pool r.T = U ∧ V ⊆ L.toFinset ∧ ∀ S∈successors L U V r.T B, S∈r.out)
+end OzanSearch
+
+namespace OzanSearch
+def rejectedAt (B : ℕ) : List (Finset ℕ) → Prop
+  | [] => True
+  | T::Ts => ¬feasible B T ∧ rejectedAt B Ts
+theorem rejected_mem {B : ℕ} {L : List (Finset ℕ)} {S : Finset ℕ}
+    (h : rejectedAt B L) (hs : S∈L) : ¬feasible B S := by
+  induction L with
+  | nil => simp at hs
+  | cons T L ih =>
+    rcases List.mem_cons.mp hs with rfl|hm
+    · exact h.1
+    · exact ih h.2 hm
+theorem directRow (B : ℕ) (w : ℕ → ℕ) (L : List ℕ) (hb : 8≤B) (hn : L.Nodup)
+    (T : Finset ℕ) (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt (2*B) C)
+    (cert : entryCheck w L B ⟨T,us,C⟩ = true) : ¬feasible B T := by
+  unfold entryCheck at cert
+  rw [decide_eq_true_eq] at cert
+  obtain ⟨he,hV,hd⟩ := cert
+  let W := trialWindow B (fastSpare T) us.toFinset w
+  have hw : W ⊆ quickWindow B (fastSpare T) us w := quick_covers (fun _ hx => hx) _ _ _
+  apply backStep w hb
+  intro S hS
+  apply rejected_mem h
+  apply hd S
+  apply successors_mono L _ _ _ _ B hn hw
+  rw [successors_eq _ _ _ _ _ hn (hw.trans hV)]
+  unfold runStep at hS; dsimp only at hS; rw [he] at hS
+  exact hS
+end OzanSearch
+
+namespace OzanSearch.ReplayData
+def w0 (t : ℕ) : ℕ := (if t<628 then (if t<603 then (if t<583 then (if t<575 then 2 else 5) else (if t<591 then 11 else (if t<602 then 3 else 2))) else (if t<610 then (if t<605 then 3 else 5) else (if t<621 then 2 else (if t<623 then 3 else 7)))) else (if t<792 then (if t<763 then (if t<731 then 2 else 17) else (if t<765 then 7 else (if t<767 then 3 else 13))) else (if t<803 then (if t<801 then 2 else 3) else (if t<805 then 11 else (if t<807 then 5 else 3)))))
+def w20 (t : ℕ) : ℕ := (if t<975 then (if t<926 then (if t<831 then (if t<815 then 2 else 5) else (if t<870 then 3 else (if t<875 then 2 else 5))) else (if t<948 then (if t<935 then 2 else 5) else (if t<961 then 2 else (if t<973 then 31 else 7)))) else (if t<1081 then (if t<1023 then (if t<1015 then 3 else 5) else (if t<1036 then 3 else (if t<1053 then 2 else 3))) else (if t<1145 then (if t<1083 then 23 else (if t<1127 then 3 else 7)) else (if t<1148 then 5 else (if t<1167 then 2 else 3)))))
+def w41 (t : ℕ) : ℕ := (if t<1622 then (if t<1456 then (if t<1235 then (if t<1221 then 7 else 3) else (if t<1240 then 5 else (if t<1247 then 2 else 29))) else (if t<1501 then (if t<1463 then 2 else 7) else (if t<1503 then 19 else (if t<1535 then 3 else 5)))) else (if t<1650 then (if t<1631 then (if t<1625 then 2 else 5) else (if t<1645 then 7 else (if t<1647 then 5 else 3))) else (if t<1832 then (if t<1751 then 2 else (if t<1775 then 17 else 5)) else (if t<1897 then 2 else (if t<1947 then 7 else 3)))))
+def w62 (t : ℕ) : ℕ := (if t<2255 then (if t<2163 then (if t<2047 then (if t<1983 then 7 else 3) else (if t<2073 then 23 else (if t<2076 then 3 else 2))) else (if t<2173 then (if t<2167 then 3 else 11) else (if t<2175 then 41 else (if t<2252 then 3 else 2)))) else (if t<2612 then (if t<2468 then (if t<2443 then 5 else 7) else (if t<2471 then 2 else (if t<2495 then 7 else 5))) else (if t<3007 then (if t<2921 then 2 else (if t<3003 then 23 else 3)) else (if t<3047 then 31 else (if t<3071 then 11 else 37)))))
+def w83 (t : ℕ) : ℕ := (if t<3795 then (if t<3430 then (if t<3291 then (if t<3215 then 2 else 5) else (if t<3295 then 3 else (if t<3327 then 5 else 3))) else (if t<3483 then (if t<3481 then 2 else 59) else (if t<3503 then 3 else (if t<3665 then 31 else 5)))) else (if t<4086 then (if t<3901 then (if t<3895 then 3 else 5) else (if t<3903 then 47 else (if t<4063 then 3 else 17))) else (if t<4287 then (if t<4095 then 2 else (if t<4285 then 3 else 5)) else (if t<4452 then 3 else (if t<4511 then 2 else 13)))))
+def w104 (t : ℕ) : ℕ := (if t<6428 then (if t<5968 then (if t<5733 then (if t<4840 then 3 else 2) else (if t<5852 then 3 else (if t<5855 then 2 else 5))) else (if t<6095 then (if t<6015 then 2 else 3) else (if t<6282 then 5 else (if t<6297 then 2 else 3)))) else (if t<7518 then (if t<6591 then (if t<6431 then 2 else 59) else (if t<6900 then 3 else (if t<7007 then 2 else 7))) else (if t<8127 then (if t<7803 then 2 else (if t<7807 then 3 else 37)) else (if t<8173 then 3 else (if t<8508 then 11 else 2)))))
+def w125 (t : ℕ) : ℕ := (if t<11937 then (if t<9270 then (if t<8600 then (if t<8575 then 3 else 5) else (if t<8905 then 2 else (if t<9023 then 5 else 7))) else (if t<10292 then (if t<9681 then 2 else 3) else (if t<11705 then 2 else (if t<11711 then 5 else 7)))) else (if t<12565 then (if t<12191 then (if t<12031 then 3 else 53) else (if t<12260 then 73 else (if t<12287 then 2 else 11))) else (if t<13080 then (if t<12857 then 5 else (if t<12863 then 13 else 19)) else (if t<13801 then 2 else (if t<14015 then 37 else 5)))))
+def w146 (t : ℕ) : ℕ := (if t<18685 then (if t<17017 then (if t<15615 then (if t<15037 then 2 else 11) else (if t<16255 then 3 else (if t<16347 then 5 else 3))) else (if t<17201 then (if t<17151 then 7 else 3) else (if t<17811 then 103 else (if t<17906 then 3 else 2)))) else (if t<19561 then (if t<18848 then (if t<18687 then 5 else 3) else (if t<18893 then 2 else (if t<19363 then 7 else 17))) else (if t<20702 then (if t<19563 then 31 else (if t<19775 then 3 else 5)) else (if t<22933 then 2 else (if t<22935 then 17 else 3)))))
+def w167 (t : ℕ) : ℕ := (if t<25526 then (if t<24383 then (if t<23423 then (if t<23411 then 2 else 41) else (if t<23875 then 59 else (if t<24063 then 5 else 3))) else (if t<24572 then (if t<24521 then 37 else 7) else (if t<24575 then 2 else (if t<25131 then 5 else 3)))) else (if t<27445 then (if t<25727 then (if t<25715 then 2 else 5) else (if t<26365 then 13 else (if t<26367 then 5 else 3))) else (if t<29045 then (if t<27447 then 5 else (if t<27812 then 3 else 2)) else (if t<29342 then 5 else (if t<29345 then 2 else 5)))))
+def w188 (t : ℕ) : ℕ := (if t<34400 then (if t<32695 then (if t<30987 then (if t<30985 then 3 else 5) else (if t<31213 then 3 else (if t<31215 then 7 else 3))) else (if t<32763 then (if t<32761 then 5 else 181) else (if t<32767 then 3 else (if t<34035 then 7 else 3)))) else (if t<37083 then (if t<35813 then (if t<35623 then 2 else 7) else (if t<36095 then 59 else (if t<37081 then 5 else 11))) else (if t<37787 then (if t<37375 then 3 else (if t<37697 then 5 else 11)) else (if t<38727 then 29 else (if t<39127 then 3 else 11)))))
+def w209 (t : ℕ) : ℕ := (if t<46847 then (if t<45871 then (if t<41405 then (if t<41171 then 2 else 13) else (if t<45113 then 5 else (if t<45867 then 197 else 3))) else (if t<46481 then (if t<46478 then 7 else 2) else (if t<46820 then 53 else (if t<46823 then 2 else 7)))) else (if t<49151 then (if t<48127 then (if t<47751 then 79 else 3) else (if t<49142 then 17 else (if t<49145 then 2 else 5))) else (if t<52323 then (if t<51053 then 23 else (if t<51455 then 19 else 5)) else (if t<52735 then 3 else (if t<54891 then 5 else 3)))))
+def w230 (t : ℕ) : ℕ := (if t<61975 then (if t<58091 then (if t<55625 then (if t<55622 then 5 else 2) else (if t<56057 then 5 else (if t<56063 then 29 else 7))) else (if t<58691 then (if t<58685 then 11 else 5) else (if t<60151 then 19 else (if t<61971 then 7 else 3)))) else (if t<65023 then (if t<62431 then (if t<62427 then 5 else 3) else (if t<62461 then 149 else (if t<62463 then 7 else 3))) else (if t<65535 then (if t<65523 then 7 else (if t<65527 then 3 else 7)) else (if t<68575 then 3 else (if t<68607 then 5 else 3)))))
+def w251 (t : ℕ) : ℕ := (if t<78255 then (if t<74163 then (if t<71247 then (if t<68807 then 107 else 83) else (if t<71627 then 3 else (if t<72191 then 41 else 7))) else (if t<74751 then (if t<74743 then 3 else 41) else (if t<75395 then 3 else (if t<78247 then 5 else 13)))) else (if t<82343 then (if t<78485 then (if t<78482 then 3 else 2) else (if t<79097 then 5 else (if t<82337 then 19 else 137))) else (if t<91743 then (if t<91696 then 67 else (if t<91735 then 2 else 5)) else (if t<92963 then 3 else (if t<93641 then 13 else 29)))))
+def w272 (t : ℕ) : ℕ := (if t<100720 then (if t<97535 then (if t<93695 then (if t<93692 then 37 else 2) else (if t<95503 then 5 else (if t<96255 then 43 else 3))) else (if t<98303 then (if t<98291 then 5 else 227) else (if t<100525 then 197 else (if t<100527 then 5 else 3)))) else (if t<104641 then (if t<100767 then (if t<100765 then 2 else 5) else (if t<102863 then 3 else (if t<102908 then 29 else 2))) else (if t<105463 then (if t<104643 then 269 else (if t<104647 then 3 else 227)) else (if t<105471 then 263 else (if t<109783 then 3 else 311)))))
+def w293 (t : ℕ) : ℕ := (if t<123943 then (if t<112115 then (if t<110415 then (if t<110413 then 3 else 41) else (if t<111245 then 3 else (if t<111251 then 5 else 7))) else (if t<116183 then (if t<112127 then 5 else 31) else (if t<117383 then 223 else (if t<120303 then 7 else 3)))) else (if t<130047 then (if t<124855 then (if t<123951 then 41 else 3) else (if t<124863 then 5 else (if t<124927 then 3 else 11))) else (if t<131055 then (if t<130716 then 3 else (if t<131047 then 2 else 7)) else (if t<136141 then 3 else (if t<136143 then 109 else 3)))))
+def w314 (t : ℕ) : ℕ := (if t<154911 then (if t<148327 then (if t<137615 then (if t<137603 then 5 else 37) else (if t<142422 then 5 else (if t<143255 then 2 else 5))) else (if t<148335 then (if t<148333 then 23 else 19) else (if t<151148 then 3 else (if t<151151 then 2 else 7)))) else (if t<158207 then (if t<156495 then (if t<156438 then 3 else 2) else (if t<156962 then 3 else (if t<156965 then 2 else 5))) else (if t<165620 then (if t<164675 then 7 else (if t<164687 then 5 else 37)) else (if t<165623 then 2 else (if t<183393 then 19 else 3)))))
+def w335 (t : ℕ) : ℕ := (if t<201441 then (if t<191007 then (if t<187283 then (if t<185927 then 5 else 7) else (if t<187295 then 19 else (if t<187391 then 5 else 17))) else (if t<196571 then (if t<192511 then 3 else 11) else (if t<196607 then 17 else (if t<200952 then 421 else 2)))) else (if t<209283 then (if t<204212 then (if t<201535 then 3 else 5) else (if t<204215 then 2 else (if t<205727 then 5 else 409))) else (if t<219583 then (if t<209287 then 3 else (if t<209295 then 13 else 3)) else (if t<220728 then 7 else (if t<220827 then 2 else 3)))))
+def w356 (t : ℕ) : ℕ := (if t<247903 then (if t<224255 then (if t<222500 then (if t<222491 then 13 else 271) else (if t<222503 then 2 else (if t<224231 then 101 else 7))) else (if t<234767 then (if t<229876 then 5 else 2) else (if t<247776 then 13 else (if t<247887 then 2 else 3)))) else (if t<262095 then (if t<249847 then (if t<249711 then 157 else 3) else (if t<249855 then 13 else (if t<260095 then 3 else 5))) else (if t<272160 then (if t<262141 then 3 else (if t<262143 then 11 else 3)) else (if t<272283 then 2 else (if t<274303 then 3 else 19)))))
+def w377 (t : ℕ) : ℕ := (if t<313943 then (if t<298975 then (if t<275231 then (if t<275090 then 3 else 2) else (if t<286511 then 11 else (if t<296655 then 23 else 3))) else (if t<302303 then (if t<302162 then 5 else 2) else (if t<312991 then 503 else (if t<313925 then 7 else 5)))) else (if t<374591 then (if t<329351 then (if t<316415 then 7 else 5) else (if t<366943 then 11 else (if t<374567 then 83 else 463))) else (if t<385023 then (if t<382015 then 7 else (if t<384976 then 5 else 2)) else (if t<390143 then 3 else (if t<392150 then 13 else 2)))))
+def w398 (t : ℕ) : ℕ := (if t<418591 then (if t<403071 then (if t<393215 then (if t<393212 then 19 else 2) else (if t<399922 then 5 else (if t<402883 then 2 else 13))) else (if t<411647 then (if t<408425 then 3 else 5) else (if t<418567 then 73 else (if t<418575 then 89 else 3)))) else (if t<444983 then (if t<421887 then (if t<421855 then 17 else 5) else (if t<439120 then 3 else (if t<439135 then 2 else 5))) else (if t<464735 then (if t<448463 then 7 else (if t<448508 then 277 else 2)) else (if t<495553 then 5 else (if t<495775 then 277 else 5)))))
+def w419 (t : ℕ) : ℕ := (if t<548796 then (if t<524223 then (if t<522865 then (if t<499455 then 19 else 3) else (if t<522867 then 5 else (if t<524191 then 3 else 19))) else (if t<544567 then (if t<544321 then 3 else 113) else (if t<544573 then 131 else (if t<544575 then 227 else 3)))) else (if t<573023 then (if t<548847 then (if t<548845 then 2 else 5) else (if t<548863 then 3 else (if t<550415 then 7 else 5))) else (if t<597951 then (if t<577535 then 11 else (if t<593311 then 5 else 29)) else (if t<604595 then 3 else (if t<604607 then 5 else 157)))))
+def w440 (t : ℕ) : ℕ := (if t<749180 then (if t<733528 then (if t<627851 then (if t<625983 then 2 else 3) else (if t<627863 then 7 else (if t<632783 then 139 else 191))) else (if t<733575 then (if t<733573 then 2 else 53) else (if t<743330 then 3 else (if t<749135 then 2 else 5)))) else (if t<786332 then (if t<769906 then (if t<764031 then 2 else 3) else (if t<769953 then 2 else (if t<786287 then 3 else 37))) else (if t<806125 then (if t<786335 then 2 else (if t<799845 then 5 else 3)) else (if t<806127 then 5 else (if t<806143 then 3 else 13)))))
+def w461 (t : ℕ) : ℕ := (if t<871426 then (if t<823268 then (if t<816860 then (if t<816851 then 2 else 7) else (if t<816863 then 2 else (if t<822911 then 499 else 41))) else (if t<837135 then (if t<823295 then 2 else 5) else (if t<837151 then 3 else (if t<843711 then 7 else 3)))) else (if t<938975 then (if t<883260 then (if t<878241 then 2 else 3) else (if t<889967 then 2 else (if t<919413 then 13 else 3))) else (if t<998847 then (if t<991107 then 5 else (if t<998845 then 3 else 5)) else (if t<998911 then 3 else (if t<1040256 then 967 else 2)))))
+def w482 (t : ℕ) : ℕ := (if t<1097691 then (if t<1048567 then (if t<1048383 then (if t<1045668 then 17 else 2) else (if t<1048441 then 3 else (if t<1048443 then 17 else 3))) else (if t<1089151 then (if t<1048575 then 13 else 3) else (if t<1097215 then 7 else (if t<1097526 then 5 else 2)))) else (if t<1146047 then (if t<1097727 then (if t<1097695 then 3 else 5) else (if t<1100360 then 3 else (if t<1100363 then 2 else 11))) else (if t<1199768 then (if t<1186560 then 7 else (if t<1195903 then 2 else 331)) else (if t<1209215 then 2 else (if t<1229566 then 5 else 2)))))
+def w503 (t : ℕ) : ℕ := (if t<1498268 then (if t<1265567 then (if t<1251967 then (if t<1242186 then 3 else 2) else (if t<1255703 then 19 else (if t<1255727 then 509 else 11))) else (if t<1317407 then (if t<1317362 then 61 else 2) else (if t<1379120 then 7 else (if t<1467057 then 2 else 3)))) else (if t<1540095 then (if t<1528063 then (if t<1498271 then 2 else 199) else (if t<1539813 then 37 else (if t<1540093 then 3 else 271))) else (if t<1572860 then (if t<1560575 then 3 else (if t<1572851 then 5 else 7)) else (if t<1572863 then 2 else (if t<1612240 then 71 else 2)))))
+def w524 (t : ℕ) : ℕ := (if t<1742820 then (if t<1646537 then (if t<1612287 then (if t<1612255 then 3 else 5) else (if t<1633721 then 3 else (if t<1633727 then 197 else 41))) else (if t<1674240 then (if t<1646591 then 37 else 29) else (if t<1674303 then 2 else (if t<1687423 then 3 else 29)))) else (if t<1858802 then (if t<1766521 then (if t<1756543 then 2 else 139) else (if t<1793855 then 17 else (if t<1838827 then 5 else 23))) else (if t<2080386 then (if t<1997691 then 2 else (if t<1997695 then 3 else 5)) else (if t<2080767 then 2 else (if t<2096767 then 3 else 233)))))
+def w545 (t : ℕ) : ℕ := (if t<2292095 then (if t<2178303 then (if t<2097147 then (if t<2097145 then 3 else 5) else (if t<2097151 then 3 else (if t<2178295 then 7 else 5))) else (if t<2195391 then (if t<2195053 then 3 else 7) else (if t<2195455 then 3 else (if t<2200586 then 5 else 2)))) else (if t<2399537 then (if t<2310143 then (if t<2309720 then 5 else 2) else (if t<2373121 then 11 else (if t<2391807 then 41 else 3))) else (if t<2418431 then (if t<2418377 then 7 else (if t<2418383 then 13 else 11)) else (if t<2459086 then 37 else (if t<2503921 then 2 else 7)))))
+def w566 (t : ℕ) : ℕ := (if t<3145703 then (if t<3056127 then (if t<2649782 then (if t<2511455 then 3 else 5) else (if t<2934115 then 2 else (if t<2996543 then 5 else 11))) else (if t<3121151 then (if t<3080191 then 3 else 31) else (if t<3137006 then 11 else (if t<3145151 then 2 else 41)))) else (if t<3199383 then (if t<3145727 then (if t<3145718 then 11 else 2) else (if t<3199336 then 13 else (if t<3199381 then 2 else 223))) else (if t<3224575 then (if t<3224503 then 3 else (if t<3224511 then 269 else 3)) else (if t<3267407 then 5 else (if t<3267455 then 11 else 5)))))
+def w587 (t : ℕ) : ℕ := (if t<3755882 then (if t<3374847 then (if t<3293087 then (if t<3293075 then 2 else 5) else (if t<3348543 then 7 else (if t<3348607 then 3 else 709))) else (if t<3512967 then (if t<3512965 then 3 else 5) else (if t<3559682 then 3 else (if t<3717605 then 2 else 5)))) else (if t<4161535 then (if t<3964177 then (if t<3755885 then 2 else 5) else (if t<3995391 then 7 else (if t<4160773 then 3 else 113))) else (if t<4194295 then (if t<4182673 then 5 else (if t<4182675 then 11 else 3)) else (if t<4194303 then 5 else (if t<4356541 then 3 else 7)))))
+def w608 (t : ℕ) : ℕ := (if t<4836722 then (if t<4390783 then (if t<4390107 then (if t<4356607 then 3 else 17) else (if t<4390765 then 3 else (if t<4390767 then 5 else 3))) else (if t<4401173 then (if t<4390911 then 83 else 3) else (if t<4746243 then 7 else (if t<4783615 then 3 else 5)))) else (if t<5007847 then (if t<4918173 then (if t<4836755 then 2 else 5) else (if t<4956805 then 3 else (if t<4956807 then 5 else 3))) else (if t<5062271 then (if t<5022722 then 13 else (if t<5022815 then 2 else 5)) else (if t<5269448 then 167 else (if t<5269451 then 2 else 11)))))
+def w629 (t : ℕ) : ℕ := (if t<6242303 then (if t<6159255 then (if t<5993075 then (if t<5868231 then 5 else 3) else (if t<5993087 then 5 else (if t<6159253 then 23 else 17))) else (if t<6160375 then (if t<6160336 then 3 else 2) else (if t<6160383 then 5 else (if t<6241160 then 3 else 2)))) else (if t<6398673 then (if t<6291407 then (if t<6290303 then 73 else 29) else (if t<6291443 then 1873 else (if t<6291455 then 23 else 5))) else (if t<6534812 then (if t<6448963 then 3 else (if t<6449007 then 503 else 3)) else (if t<6534815 then 2 else (if t<6534887 then 5 else 73)))))
+def w650 (t : ℕ) : ℕ := (if t<7025935 then (if t<6586367 then (if t<6586148 then (if t<6585161 then 71 else 11) else (if t<6586151 then 2 else (if t<6586175 then 11 else 5))) else (if t<6696963 then (if t<6696961 then 1091 else 31) else (if t<6749695 then 3 else (if t<7025931 then 5 else 3)))) else (if t<7435211 then (if t<7119365 then (if t<7066087 then 5 else 7) else (if t<7175423 then 5 else (if t<7377260 then 163 else 2))) else (if t<7990767 then (if t<7511765 then 7 else (if t<7511771 then 5 else 1663)) else (if t<7990783 then 3 else (if t<8321547 then 59 else 3)))))
+def w671 (t : ℕ) : ℕ := (if t<8781535 then (if t<8713083 then (if t<8388583 then (if t<8388543 then 7 else 3) else (if t<8388591 then 7 else (if t<8388607 then 3 else 47))) else (if t<8713215 then (if t<8713183 then 3 else 179) else (if t<8780215 then 3 else (if t<8781531 then 5 else 3)))) else (if t<9238883 then (if t<8781823 then (if t<8781567 then 5 else 3) else (if t<8802347 then 1973 else (if t<9238880 then 263 else 2))) else (if t<9240575 then (if t<9240563 then 19 else 1709) else (if t<9567231 then 5 else (if t<9598010 then 3 else 2)))))
+def w691 (t : ℕ) : ℕ := (if t<12318511 then (if t<10124543 then (if t<9913611 then (if t<9836347 then 5 else 1303) else (if t<9913615 then 3 else (if t<10045631 then 5 else 2671))) else (if t<11736463 then (if t<10538897 then 11 else 1699) else (if t<11986175 then 23 else (if t<12318507 then 5 else 3)))) else (if t<12582815 then (if t<12320767 then (if t<12320673 then 43 else 3) else (if t<12580607 then 17 else (if t<12582812 then 13 else 2))) else (if t<12897880 then (if t<12582887 then 5 else (if t<12582911 then 47 else 11)) else (if t<12897927 then 2 else (if t<12898015 then 3 else 5)))))
+def w712 (t : ℕ) : ℕ := (if t<14350847 then (if t<13394167 then (if t<13172297 then (if t<13069775 then 31 else 5) else (if t<13172303 then 17 else (if t<13172351 then 31 else 29))) else (if t<13394175 then (if t<13394173 then 41 else 13) else (if t<14051863 then 3 else (if t<14051871 then 7 else 3)))) else (if t<15981567 then (if t<14870417 then (if t<14754521 then 7 else 17) else (if t<14870423 then 29 else (if t<15981535 then 241 else 5))) else (if t<17426167 then (if t<16777087 then 3 else (if t<16777167 then 71 else 3)) else (if t<17426173 then 11 else (if t<17426175 then 17 else 3)))))
+def w733 (t : ℕ) : ℕ := (if t<19672695 then (if t<18481010 then (if t<17563135 then (if t<17563071 then 7 else 3) else (if t<18477761 then 5 else (if t<18477767 then 53 else 7))) else (if t<18481151 then (if t<18481127 then 2 else 7) else (if t<19134463 then 13 else (if t<19196021 then 19 else 13)))) else (if t<20249087 then (if t<19827231 then (if t<19827223 then 3 else 13) else (if t<20091260 then 3 else (if t<20091263 then 2 else 17))) else (if t<23472880 then (if t<21077795 then 43 else (if t<21077807 then 5 else 17)) else (if t<23472927 then 2 else (if t<23972303 then 3 else 47)))))
+def w754 (t : ℕ) : ℕ := (if t<25165775 then (if t<24641503 then (if t<24637023 then (if t<24637015 then 13 else 5) else (if t<24641347 then 3 else (if t<24641488 then 17 else 2))) else (if t<25161215 then (if t<24641535 then 29 else 3) else (if t<25165631 then 5 else (if t<25165751 then 233 else 13)))) else (if t<26139260 then (if t<25594695 then (if t<25165823 then 5 else 19) else (if t<25795855 then 3 else (if t<26139251 then 5 else 17))) else (if t<26344607 then (if t<26139263 then 2 else (if t<26344595 then 41 else 5)) else (if t<26344703 then 2767 else (if t<26788335 then 7 else 3)))))
+def w775 (t : ℕ) : ℕ := (if t<33554335 then (if t<29740835 then (if t<28103743 then (if t<28103727 then 7 else 3) else (if t<28701695 then 2111 else (if t<29509043 then 5 else 751))) else (if t<31963071 then (if t<29740847 then 5 else 149) else (if t<31963135 then 3 else (if t<33554175 then 5 else 3)))) else (if t<35126127 then (if t<33554431 then (if t<33554367 then 5 else 3) else (if t<34852335 then 31 else (if t<34852351 then 3 else 79))) else (if t<35209391 then (if t<35126143 then 3 else (if t<35126271 then 13 else 3)) else (if t<36955523 then 7 else (if t<36955535 then 11 else 5)))))
+def w796 (t : ℕ) : ℕ := (if t<40498175 then (if t<39345391 then (if t<36962303 then (if t<36962255 then 743 else 5) else (if t<38268927 then 7 else (if t<38693642 then 3 else 2))) else (if t<39654463 then (if t<39654447 then 409 else 3) else (if t<40182521 then 19 else (if t<40182527 then 71 else 7)))) else (if t<47944607 then (if t<42155615 then (if t<42155591 then 5 else 743) else (if t<46945761 then 5 else (if t<46945855 then 3 else 5))) else (if t<49274047 then (if t<47944703 then 17 else (if t<49274031 then 41 else 3)) else (if t<49282695 then 37 else (if t<49282930 then 3 else 2)))))
+def w817 (t : ℕ) : ℕ := (if t<51591711 then (if t<50331503 then (if t<50322431 then (if t<49283071 then 3 else 3659) else (if t<50331251 then 17 else (if t<50331263 then 2707 else 97))) else (if t<50331551 then (if t<50331548 then 53 else 2) else (if t<50331647 then 19 else (if t<51591523 then 6563 else 5821)))) else (if t<53576671 then (if t<52278521 then (if t<52278503 then 3 else 29) else (if t<52278527 then 37 else (if t<52689215 then 7 else 5))) else (if t<53576703 then (if t<53576695 then 71 else (if t<53576701 then 5 else 3389)) else (if t<56207455 then 3 else (if t<56207487 then 5 else 3)))))
+def w838 (t : ℕ) : ℕ := (if t<69704695 then (if t<67108333 then (if t<63926271 then (if t<59481695 then 37 else 5) else (if t<67096573 then 3 else (if t<67096575 then 397 else 3))) else (if t<67108735 then (if t<67108335 then 17 else 3) else (if t<67108863 then 5 else (if t<69704671 then 3 else 223)))) else (if t<70418642 then (if t<70252255 then (if t<69704703 then 5 else 3) else (if t<70252287 then 5 else (if t<70252543 then 3 else 2609))) else (if t<73911071 then (if t<70418783 then 2 else (if t<73911047 then 79 else 7)) else (if t<73924466 then 13 else (if t<73924607 then 2 else 641)))))
+def w859 (t : ℕ) : ℕ := (if t<80996351 then (if t<79308927 then (if t<78690736 then (if t<77387567 then 5 else 251) else (if t<78690783 then 2 else (if t<79308895 then 3 else 5))) else (if t<80365043 then (if t<80365007 then 3 else 193) else (if t<80365052 then 11 else (if t<80365055 then 2 else 5)))) else (if t<98548063 then (if t<93891711 then (if t<84311183 then 173 else 11) else (if t<95889215 then 3 else (if t<95889407 then 5 else 419))) else (if t<98566143 then (if t<98548095 then 127 else (if t<98565955 then 3 else 5)) else (if t<100644860 then 3 else (if t<100644863 then 2 else 11)))))
+def w880 (t : ℕ) : ℕ := (if t<104557055 then (if t<100663295 then (if t<100662527 then (if t<100662503 then 2 else 41) else (if t<100663007 then 7 else (if t<100663103 then 19 else 17))) else (if t<103183047 then (if t<102378736 then 5 else 2) else (if t<103183423 then 3 else (if t<104557007 then 7 else 4079)))) else (if t<107153407 then (if t<105378431 then (if t<105378383 then 5 else 11) else (if t<105378815 then 29 else (if t<107153343 then 5 else 3))) else (if t<112414975 then (if t<107995135 then 19 else (if t<112414911 then 5 else 3)) else (if t<114806783 then 5 else (if t<118036175 then 7 else 5)))))
+def w901 (t : ℕ) : ℕ := (if t<134216703 then (if t<134193147 then (if t<127852285 then (if t<123168768 then 67 else 2) else (if t<127852287 then 5 else (if t<127852543 then 3 else 7))) else (if t<134216667 then (if t<134193151 then 3 else 1381) else (if t<134216671 then 3 else (if t<134216701 then 229 else 31)))) else (if t<139409343 then (if t<134217463 then (if t<134217343 then 3 else 13) else (if t<134217471 then 19 else (if t<134217727 then 3 else 7))) else (if t<140837285 then (if t<140504575 then 3 else (if t<140505087 then 5 else 3)) else (if t<140837567 then 5 else (if t<145816200 then 13 else 2)))))
+def w922 (t : ℕ) : ℕ := (if t<160730087 then (if t<153047682 then (if t<147848933 then (if t<147848792 then 7 else 2) else (if t<147849023 then 61 else (if t<147849215 then 7 else 5))) else (if t<154774571 then (if t<153075711 then 2 else 3) else (if t<157381473 then 7 else (if t<160730015 then 3 else 5)))) else (if t<187783047 then (if t<160730111 then (if t<160730105 then 7 else 5) else (if t<161992703 then 199 else (if t<168622463 then 23 else 41))) else (if t<191778815 then (if t<191778428 then 3 else (if t<191778431 then 2 else 13)) else (if t<197131723 then 5 else (if t<197131911 then 83 else 3)))))
+def w943 (t : ℕ) : ℕ := (if t<209114087 then (if t<201326207 then (if t<201289727 then (if t<201289721 then 11 else 23) else (if t<201325007 then 31 else (if t<201326015 then 13 else 5))) else (if t<205747080 then (if t<201326591 then 29 else 1223) else (if t<206366001 then 2 else (if t<206366095 then 3 else 5)))) else (if t<215950722 then (if t<210757631 then (if t<210756767 then 7 else 13) else (if t<214306807 then 7 else (if t<214306815 then 11 else 3))) else (if t<224829951 then (if t<215990271 then 2 else (if t<224829823 then 3 else 67)) else (if t<229613567 then 3 else (if t<236072210 then 2711 else 2)))))
+def w964 (t : ℕ) : ℕ := (if t<268434943 then (if t<255705087 then (if t<255658266 then (if t<246337537 then 37 else 593) else (if t<255704571 then 2 else (if t<255704575 then 3 else 5))) else (if t<268386303 then (if t<268386295 then 3 else 5) else (if t<268433335 then 3 else (if t<268433343 then 5 else 3)))) else (if t<278818815 then (if t<278818687 then (if t<268435455 then 7 else 3) else (if t<278818783 then 7 else (if t<278818813 then 149 else 7))) else (if t<281010175 then (if t<281009023 then 3 else (if t<281009151 then 1051 else 3)) else (if t<291632401 then 5 else (if t<295697585 then 3917 else 5)))))
+def w985 (t : ℕ) : ℕ := (if t<321460211 then (if t<309549143 then (if t<295698431 then (if t<295698047 then 23 else 131) else (if t<306095365 then 7 else (if t<309549002 then 5 else 2))) else (if t<314763088 then (if t<314762947 then 101 else 149) else (if t<321460031 then 2 else (if t<321460175 then 19 else 5)))) else (if t<369506306 then (if t<323985407 then (if t<321460223 then 53 else 7) else (if t<337244735 then 107 else (if t<337244927 then 5 else 19))) else (if t<383556863 then (if t<375566095 then 2 else (if t<383556857 then 5 else 19)) else (if t<383557631 then 4621 else (if t<394192381 then 349 else 11)))))
+def w1006 (t : ℕ) : ℕ := (if t<402653183 then (if t<402579455 then (if t<394264063 then (if t<394263823 then 3 else 37) else (if t<394264575 then 367 else (if t<402579443 then 3 else 7))) else (if t<402652031 then (if t<402650003 then 5 else 7) else (if t<402652391 then 967 else (if t<402652415 then 2551 else 5)))) else (if t<418228175 then (if t<412732003 then (if t<411494161 then 47 else 13) else (if t<412732191 then 19 else (if t<418228031 then 3 else 13))) else (if t<428613375 then (if t<421513727 then 5 else (if t<421515263 then 19 else 13)) else (if t<428613565 then 3 else (if t<428613567 then 5 else 3)))))
+def w1027 (t : ℕ) : ℕ := (if t<511316533 then (if t<449659903 then (if t<431980543 then (if t<431901445 then 41 else 5) else (if t<437448602 then 71 else (if t<449659647 then 2 else 3))) else (if t<459227135 then (if t<459143048 then 7 else 2) else (if t<472144421 then 5 else (if t<492675075 then 7 else 3)))) else (if t<536772607 then (if t<511410175 then (if t<511409151 then 7 else 3) else (if t<535366920 then 5 else (if t<536772591 then 2 else 3))) else (if t<536869887 then (if t<536866671 then 7 else (if t<536869375 then 3 else 5)) else (if t<536870911 then 3 else (if t<557637375 then 233 else 3)))))
+def w1048 (t : ℕ) : ℕ := (if t<617241242 then (if t<591288575 then (if t<563349143 then (if t<562020351 then 7 else 3) else (if t<583264803 then 7 else (if t<591288572 then 3 else 2))) else (if t<612190731 then (if t<591396863 then 5 else 37) else (if t<612302845 then 3 else (if t<612302847 then 5 else 3)))) else (if t<642920348 then (if t<619098287 then (if t<619098005 then 2 else 5) else (if t<629525895 then 163 else (if t<642920063 then 3 else 317))) else (if t<642920447 then (if t<642920351 then 2 else (if t<642920423 then 601 else 19)) else (if t<647852168 then 13 else (if t<647970815 then 2 else 5)))))
+def w1069 (t : ℕ) : ℕ := (if t<788527600 then (if t<767113727 then (if t<739012613 then (if t<674489855 then 7151 else 5) else (if t<751132191 then 67 else (if t<767113715 then 3 else 5))) else (if t<788384763 then (if t<767115263 then 1129 else 103) else (if t<788384767 then 3 else (if t<788526895 then 2521 else 5)))) else (if t<805304063 then (if t<788529151 then (if t<788528127 then 2 else 3) else (if t<805158887 then 1171 else (if t<805158911 then 13 else 109))) else (if t<822988323 then (if t<805304783 then 47 else (if t<805306367 then 113 else 15683)) else (if t<825464383 then 3 else (if t<843027071 then 61 else 29)))))
+def w1090 (t : ℕ) : ℕ := (if t<918454271 then (if t<857227263 then (if t<857227131 then (if t<857226751 then 5 else 17) else (if t<857227135 then 3 else (if t<857227231 then 5 else 7))) else (if t<899319807 then (if t<874897205 then 3 else 5) else (if t<918286097 then 3 else (if t<918454268 then 71 else 2)))) else (if t<1022818303 then (if t<944289266 then (if t<944288843 then 7 else 89) else (if t<985350151 then 2 else (if t<1022818287 then 6529 else 3))) else (if t<1073545215 then (if t<1022820351 then 13 else (if t<1073545183 then 3 else 1483)) else (if t<1073739775 then 3 else (if t<1073741823 then 5 else 3)))))
+def w1111 (t : ℕ) : ℕ := (if t<1259051791 then (if t<1182793727 then (if t<1124036607 then (if t<1115275135 then 20047 else 5) else (if t<1126698287 then 3 else (if t<1182790343 then 11 else 7))) else (if t<1224605695 then (if t<1224605691 then 1697 else 3) else (if t<1238196011 then 5 else (if t<1238196575 then 13 else 5)))) else (if t<1285840847 then (if t<1285840127 then (if t<1259052355 then 29 else 5) else (if t<1285840697 then 11 else (if t<1285840703 then 433 else 7))) else (if t<1348978943 then (if t<1295704337 then 31 else (if t<1295941631 then 43 else 97)) else (if t<1348979711 then 13 else (if t<1478025227 then 191 else 7)))))
+def w1132 (t : ℕ) : ℕ := (if t<1610608127 then (if t<1577053791 then (if t<1534227455 then (if t<1534227431 then 43 else 11) else (if t<1534230527 then 5 else (if t<1576769488 then 6547 else 2))) else (if t<1577058303 then (if t<1577056255 then 3 else 5) else (if t<1610317775 then 3 else (if t<1610317823 then 5 else 1663)))) else (if t<1650928767 then (if t<1610612735 then (if t<1610609567 then 349 else 7) else (if t<1645976647 then 5 else (if t<1650928015 then 7 else 5))) else (if t<1714453503 then (if t<1672912703 then 3 else (if t<1686054143 then 7 else 293)) else (if t<1714454263 then 3 else (if t<1714454271 then 181 else 3)))))
+def w1153 (t : ℕ) : ℕ := (if t<2045636575 then (if t<1836908537 then (if t<1749794411 then (if t<1727922175 then 457 else 5) else (if t<1798638591 then 17 else (if t<1798639615 then 3 else 5))) else (if t<1888577687 then (if t<1836908543 then 59 else 19) else (if t<1888578533 then 151 else (if t<1970700303 then 43 else 3)))) else (if t<2147479423 then (if t<2045640703 then (if t<2045636607 then 5 else 3) else (if t<2147090367 then 89 else (if t<2147090431 then 3 else 7247))) else (if t<2333059213 then (if t<2230549503 then 17 else (if t<2248073215 then 3 else 5)) else (if t<2333059215 then 43 else (if t<2365582802 then 3 else 2)))))
+def w1174 (t : ℕ) : ℕ := (if t<2571681407 then (if t<2476392023 then (if t<2449211383 then (if t<2365587455 then 8243 else 5) else (if t<2449211391 then 41 else (if t<2468964971 then 3 else 11))) else (if t<2518103583 then (if t<2476393151 then 7 else 15443) else (if t<2563934088 then 3 else (if t<2571680255 then 2 else 5)))) else (if t<3004528720 then (if t<2591883263 then (if t<2571681695 then 19 else 5) else (if t<2697959423 then 37 else (if t<2956050455 then 61 else 5))) else (if t<3068461055 then (if t<3068454863 then 2 else (if t<3068454911 then 23 else 659)) else (if t<3153538977 then 5 else (if t<3154107583 then 3 else 11)))))
+def w1195 (t : ℕ) : ℕ := (if t<3372109823 then (if t<3221225471 then (if t<3220635551 then (if t<3154116607 then 3 else 17) else (if t<3220635647 then 7 else (if t<3221216255 then 2141 else 5))) else (if t<3301857535 then (if t<3291953295 then 431 else 3) else (if t<3345825407 then 5 else (if t<3372108287 then 199 else 17)))) else (if t<3499588820 then (if t<3428908527 then (if t<3428907007 then 7057 else 359) else (if t<3428908543 then 3 else (if t<3455211567 then 31 else 3))) else (if t<3597279231 then (if t<3499588823 then 2 else (if t<3597277183 then 67 else 467)) else (if t<3673817075 then 3 else (if t<3673817087 then 5 else 47)))))
+def w1216 (t : ℕ) : ℕ := (if t<4294967295 then (if t<4294180735 then (if t<4091273151 then (if t<3777157067 then 5 else 5309) else (if t<4091273215 then 3 else (if t<4091281407 then 5 else 3))) else (if t<4294955005 then (if t<4294180863 then 5 else 3) else (if t<4294955007 then 5 else (if t<4294967293 then 3 else 9241)))) else (if t<4731161375 then (if t<4496144383 then (if t<4461100543 then 3 else 17) else (if t<4496146431 then 59 else (if t<4730308466 then 3 else 2))) else (if t<4898422783 then (if t<4731174911 then 5 else (if t<4898422767 then 23 else 3)) else (if t<4952784047 then 1129 else (if t<4952786303 then 2707 else 7589)))))
+def w1237 (t : ℕ) : ℕ := (if t<6442432508 then (if t<6136909727 then (if t<5143362791 then (if t<5143360511 then 23 else 29) else (if t<5395918847 then 7 else (if t<6009057441 then 11 else 3))) else (if t<6308215167 then (if t<6307077955 then 13 else 5) else (if t<6308220805 then 3 else (if t<6308220807 then 5 else 3)))) else (if t<6603715071 then (if t<6442450940 then (if t<6442438271 then 2 else 59) else (if t<6442450943 then 2 else (if t<6603712063 then 101 else 13))) else (if t<6857814015 then (if t<6744216575 then 3 else (if t<6744219647 then 5 else 11)) else (if t<6857817055 then 3 else (if t<7194558463 then 5 else 10103)))))
+def w1258 (t : ℕ) : ℕ := (if t<9460616933 then (if t<8589934587 then (if t<7554310751 then (if t<7347634175 then 11 else 5) else (if t<8588361471 then 13 else (if t<8589910015 then 3 else 5))) else (if t<8992288767 then (if t<8589934591 then 3 else 7) else (if t<8992292863 then 3 else (if t<9013586162 then 193 else 2)))) else (if t<9796845567 then (if t<9462331211 then (if t<9462331208 then 19 else 2) else (if t<9462349823 then 2861 else (if t<9796845535 then 797 else 5))) else (if t<10072414335 then (if t<9905568095 then 3 else (if t<9905572607 then 5 else 7)) else (if t<10072418800 then 3 else (if t<10286721023 then 2 else 101)))))
+def w1279 (t : ℕ) : ℕ := (if t<12884901881 then (if t<12616441615 then (if t<12018114883 then (if t<10791837695 then 1087 else 5) else (if t<12273819455 then 67 else (if t<12614155911 then 5 else 3))) else (if t<12882542207 then (if t<12616466431 then 5 else 19) else (if t<12884865017 then 59 else (if t<12884876543 then 31 else 7)))) else (if t<13715634111 then (if t<13207424127 then (if t<12884901887 then 109 else 11) else (if t<13488439295 then 3 else (if t<13715628031 then 5 else 7))) else (if t<14695268303 then (if t<14389116880 then 3 else (if t<14389116927 then 2 else 3)) else (if t<14695268351 then 31 else (if t<15108621503 then 131 else 1693)))))
+def w1300 (t : ℕ) : ℕ := (if t<18027172325 then (if t<17179835391 then (if t<16365092607 then (if t<16365092605 then 2 else 5) else (if t<17176722943 then 3 else (if t<17179820023 then 23 else 29))) else (if t<17179869183 then (if t<17179869175 then 3 else 5) else (if t<17984577535 then 3 else (if t<17984585727 then 5 else 3)))) else (if t<19811136191 then (if t<18924662423 then (if t<18921233867 then 5 else 5237) else (if t<18924699647 then 73 else (if t<19593691135 then 7 else 5))) else (if t<21583675391 then (if t<20144828671 then 7 else (if t<20511463368 then 11 else 2)) else (if t<24036229767 then 1093 else (if t<24547638908 then 3 else 2)))))
+def w1321 (t : ℕ) : ℕ := (if t<29390536703 then (if t<25769803763 then (if t<25232883231 then (if t<25232883223 then 11 else 8089) else (if t<25765084415 then 3 else (if t<25769753087 then 5 else 13))) else (if t<26976866303 then (if t<25769803775 then 11 else 5) else (if t<27431256063 then 467 else (if t<28778233855 then 3 else 5)))) else (if t<34353445887 then (if t<31285427905 then (if t<30217243007 then 11 else 7) else (if t<32730185211 then 5 else (if t<32730185215 then 3 else 5))) else (if t<34359738367 then (if t<34359670783 then 3 else (if t<34359738351 then 33773 else 3)) else (if t<35969155071 then 31 else (if t<36054344651 then 3 else 13)))))
+def w (t : ℕ) : ℕ := (if t<8387071 then (if t<185915 then (if t<23240 then (if t<3148 then (if t<1183 then (if t<812 then w0 t else w20 t) else (if t<1981 then w41 t else w62 t)) else (if t<8571 then (if t<4671 then w83 t else w104 t) else (if t<14522 then w125 t else w146 t))) else (if t<68801 then (if t<39242 then (if t<30075 then w167 t else w188 t) else (if t<54895 then w209 t else w230 t)) else (if t<109791 then (if t<93647 then w251 t else w272 t) else (if t<137215 then w293 t else w314 t)))) else (if t<1239201 then (if t<499453 then (if t<274431 then (if t<220831 then w335 t else w356 t) else (if t<393167 then w377 t else w398 t)) else (if t<816482 then (if t<619600 then w419 t else w440 t) else (if t<1040383 then w461 t else w482 t))) else (if t<3292580 then (if t<2097135 then (if t<1612251 then w503 t else w524 t) else (if t<2503923 then w545 t else w566 t)) else (if t<5299565 then (if t<4356543 then w587 t else w608 t) else (if t<6534911 then w629 t else w650 t))))) else (if t<394192383 then (if t<57403391 then (if t<23972351 then (if t<13069631 then (if t<9673445 then w671 t else w691 t) else (if t<17563063 then w712 t else w733 t)) else (if t<36962021 then (if t<26998783 then w754 t else w775 t) else (if t<49282977 then w796 t else w817 t))) else (if t<147822143 then (if t<100662500 then (if t<76537855 then w838 t else w859 t) else (if t<118963391 then w880 t else w901 t)) else (if t<237926687 then (if t<197132287 then w922 t else w943 t) else (if t<295697867 then w964 t else w985 t)))) else (if t<2365584383 then (if t<843027455 then (if t<562018303 then (if t<428613631 then w1006 t else w1027 t) else (if t<674489471 then w1048 t else w1069 t)) else (if t<1502264383 then (if t<1115274751 then w1090 t else w1111 t) else (if t<1727605783 then w1132 t else w1153 t))) else (if t<7347634151 then (if t<3777155375 then (if t<3154112511 then w1174 t else w1195 t) else (if t<5036207167 then w1216 t else w1237 t)) else (if t<15642713952 then (if t<10286725583 then w1258 t else w1279 t) else (if t<25228311823 then w1300 t else w1321 t))))))
+def l0 : List ℕ := [563, 617, 743, 751, 761, 823, 883, 887, 991, 1087]
+def l1 : List ℕ := [1487, 1523, 1531, 1597, 1607, 1663, 1741, 1951, 2143]
+def l2 : List ℕ := [2927, 3251, 3301, 4327]
+def l3 : List ℕ := [4943, 6143, 8191]
+def l4 : List ℕ := [9343, 9781, 9887, 11467, 13183, 13723, 15493, 15607, 16381]
+def l5 : List ℕ := [18047, 18541, 26161, 26717, 28031, 31231, 34303, 34403]
+def l6 : List ℕ := [39551, 48767, 50263, 50383, 51431, 52321, 55207, 68071]
+def l7 : List ℕ := [74167, 79103, 82811, 90227, 92957, 102107, 102911, 106871, 117371, 131071]
+def l8 : List ℕ := [144383, 149503, 156511, 156971, 183487, 195071, 196583, 205817, 205823, 210943, 232367, 234743, 249727, 261433, 262111, 272287, 274423, 275207]
+def l9 : List ℕ := [288767, 302297, 309823, 313931, 316391, 331241, 366787, 371831, 393143, 403063, 408431, 469487, 499423, 524221, 524287, 550181]
+def l10 : List ℕ := [658703, 749183, 770047, 780287, 786431, 823271, 896927, 1048447, 1048573, 1100831]
+def l11 : List ℕ := [1155071, 1209191, 1251961, 1599691, 1633703, 1646543, 1674271, 1756483, 1877951, 2091337, 2178271, 2195383]
+def l12 : List ℕ := [2478403, 2511407, 2996537, 3079627, 3145721, 3267443, 3293183, 3348481, 3485641, 3587711, 4194271]
+def l13 : List ℕ := [4619441, 4620281, 6291437, 6697087, 8713087]
+def l14 : List ℕ := [9673511, 10538903, 12797347, 16777183]
+def l15 : List ℕ := [19346891, 20091251, 25594693, 26788351, 33548287, 33554167]
+def l16 : List ℕ := [38693783, 40182503, 52689191, 52689407, 59018087, 59481671, 63926143, 67108351]
+def l17 : List ℕ := [73924511, 84311231, 100663097, 104557043, 118963343, 139409407]
+def l18 : List ℕ := [168622367, 197096191, 201325001, 209114111, 210756863, 214306783, 281674571]
+def l19 : List ℕ := [295644287, 306151423]
+def l20 : List ℕ := [591395171, 805304831, 836456063, 836456351]
+def l21 : List ℕ := [1166529607, 1672912127, 1686054911, 2147477503, 2147483647]
+def l22 : List ℕ := [2365580687, 2697957887, 3154110403, 3428908927, 3941400607, 4461099007]
+def l23 : List ℕ := [6441271103, 6442432511, 8182546303]
+def l24 : List ℕ := [13207430143, 13488433151]
+def l25 : List ℕ := [18924662417, 20573442047, 24547638911]
+end OzanSearch.ReplayData
+
+namespace OzanSearch.Flat
 def t0 : Finset ℕ := {5,7,13,17,19,23,31,37,47,61,67,73,103,127,137,547}
 def t1 : Finset ℕ := {5,7,13,17,19,23,31,37,47,61,67,73,103,137,487,547}
 def t2 : Finset ℕ := {5,7,13,17,19,23,31,37,47,61,67,73,103,137,547}
@@ -3528,900 +3087,4086 @@ def t1432 : Finset ℕ := (insert 8182546303 t1429)
 def t1433 : Finset ℕ := (insert 8182546303 t1427)
 def t1434 : Finset ℕ := (insert 8182546303 t1430)
 def t1435 : Finset ℕ := (insert 8182546303 t1369)
-def g0 : List (Finset ℕ) := [t0,t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15,t16,t17,t18,t19,t20,t21,t22,t23,t24,t25,t26,t27,t28,t29,t30,t31]
-def g1 : List (Finset ℕ) := [t32,t33,t34,t35,t36,t37,t38,t39,t40,t41,t42,t43,t44,t45,t46,t47,t48,t49,t50,t51,t52,t53,t54,t55,t56,t57,t58,t59,t60,t61,t62,t63]
-def g2 : List (Finset ℕ) := [t64,t65,t66,t67,t68,t69,t70,t71,t72,t73,t74,t75,t76,t77,t78,t79,t80,t81,t82,t83,t84,t85,t86,t87,t88,t89,t90,t91,t92,t93,t94,t95]
-def g3 : List (Finset ℕ) := [t96,t97,t98,t99,t100,t101,t102,t103,t104,t105,t106,t107,t108,t109,t110,t111,t112,t113,t114,t115,t116,t117,t118,t119,t120,t121,t122,t123,t124,t125,t126,t127]
-def g4 : List (Finset ℕ) := [t128,t129,t130,t131,t132,t133,t134,t135,t136,t137,t138,t139,t140,t141,t142,t143,t144,t145,t146,t147,t148,t149,t150,t151,t152,t153,t154,t155,t156,t157,t158,t159]
-def g5 : List (Finset ℕ) := [t160,t161,t162,t163,t164,t165,t166,t167,t168,t169,t170,t171,t172,t173,t174,t175,t176,t177,t178,t179,t180,t181,t182,t183,t184,t185,t186,t187,t188,t189,t190,t191]
-def g6 : List (Finset ℕ) := [t192,t193,t194,t195,t196,t197,t198,t199,t200,t201,t202,t203,t204,t205,t206,t207,t208,t209,t210,t211,t212,t213,t214,t215,t216,t217,t218,t219,t220,t221,t222,t223]
-def g7 : List (Finset ℕ) := [t224,t225,t226,t227,t228,t229,t230,t231,t232,t233,t234,t235,t236,t237,t238,t239,t240,t241,t242,t243,t244,t245,t246,t247,t248,t249,t250,t251,t252,t253,t254,t255]
-def g8 : List (Finset ℕ) := [t256,t257,t258,t259,t260,t261,t262,t263,t264,t265,t266,t267,t268,t269,t270,t271,t272,t273,t274,t275,t276,t277,t278,t279,t280,t281,t282,t283,t284,t285,t286,t287]
-def g9 : List (Finset ℕ) := [t288,t289,t290,t291,t292,t293,t294,t295,t296,t297,t298,t299,t300,t301,t302,t303,t304,t305,t306,t307,t308,t309,t310,t311,t312,t313,t314,t315,t316,t317,t318,t319]
-def g10 : List (Finset ℕ) := [t320,t321,t322,t323,t324,t325,t326,t327,t328,t329,t330,t331,t332,t333,t334,t335,t336,t337,t338,t339,t340,t341,t342,t343,t344,t345,t346,t347,t348,t349,t350,t351]
-def g11 : List (Finset ℕ) := [t352,t353,t354,t355,t356,t357,t358,t359,t360,t361,t362,t363,t364,t365,t366,t367,t368,t369,t370,t371,t372,t373,t374,t375,t376,t377,t378,t379,t380,t381,t382,t383]
-def g12 : List (Finset ℕ) := [t384,t385,t386,t387,t388,t389,t390,t391,t392,t393,t394,t395,t396,t397,t398,t399,t400,t401,t402,t403,t404,t405,t406,t407,t408,t409,t410,t411,t412,t413,t414,t415]
-def g13 : List (Finset ℕ) := [t416,t417,t418,t419,t420,t421,t422,t423,t424,t425,t426,t427,t428,t429,t430,t431,t432,t433,t434,t435,t436,t437,t438,t439,t440,t441,t442,t443,t444,t445,t446,t447]
-def g14 : List (Finset ℕ) := [t448,t449,t450,t451,t452,t453,t454,t455,t456,t457,t458,t459,t460,t461,t462,t463,t464,t465,t466,t467,t468,t469,t470,t471,t472,t473,t474,t475,t476,t477,t478,t479]
-def g15 : List (Finset ℕ) := [t480,t481,t482,t483,t484,t485,t486,t487,t488,t489,t490,t491,t492,t493,t494,t495,t496,t497,t498,t499,t500,t501,t502,t503,t504,t505,t506,t507,t508,t509,t510,t511]
-def g16 : List (Finset ℕ) := [t512,t513,t514,t515,t516,t517,t518,t519,t520,t521,t522,t523,t524,t525,t526,t527,t528,t529,t530,t531,t532,t533,t534,t535,t536,t537,t538,t539,t540,t541,t542,t543]
-def g17 : List (Finset ℕ) := [t544,t545,t546,t547,t548,t549,t550,t551,t552,t553,t554,t555,t556,t557,t558,t559,t560,t561,t562,t563,t564,t565,t566,t567,t568,t569,t570,t571,t572,t573,t574,t575]
-def g18 : List (Finset ℕ) := [t576,t577,t578,t579,t580,t581,t582,t583,t584,t585,t586,t587,t588,t589,t590,t591,t592,t593,t594,t595,t596,t597,t598,t599,t600,t601,t602,t603,t604,t605,t606,t607]
-def g19 : List (Finset ℕ) := [t608,t609,t610,t611,t612,t613,t614,t615,t616,t617,t618,t619,t620,t621,t622,t623,t624,t625,t626,t627,t628,t629,t630,t631,t632,t633,t634,t635,t636,t637,t638,t639]
-def g20 : List (Finset ℕ) := [t640,t641,t642,t643,t644,t645,t646,t647,t648,t649,t650,t651,t652,t653,t654,t655,t656,t657,t658,t659,t660,t661,t662,t663,t664,t665,t666,t667,t668,t669,t670,t671]
-def g21 : List (Finset ℕ) := [t672,t673,t674,t675,t676,t677,t678,t679,t680,t681,t682,t683,t684,t685,t686,t687,t688,t689,t690,t691,t692,t693,t694,t695,t696,t697,t698,t699,t700,t701,t702,t703]
-def g22 : List (Finset ℕ) := [t704,t705,t706,t707,t708,t709,t710,t711,t712,t713,t714,t715,t716,t717,t718,t719,t720,t721,t722,t723,t724,t725,t726,t727,t728,t729,t730,t731,t732,t733,t734,t735]
-def g23 : List (Finset ℕ) := [t736,t737,t738,t739,t740,t741,t742,t743,t744,t745,t746,t747,t748,t749,t750,t751,t752,t753,t754,t755,t756,t757,t758,t759,t760,t761,t762,t763,t764,t765,t766,t767]
-def g24 : List (Finset ℕ) := [t768,t769,t770,t771,t772,t773,t774,t775,t776,t777,t778,t779,t780,t781,t782,t783,t784,t785,t786,t787,t788,t789,t790,t791,t792,t793,t794,t795,t796,t797,t798,t799]
-def g25 : List (Finset ℕ) := [t800,t801,t802,t803,t804,t805,t806,t807,t808,t809,t810,t811,t812,t813,t814,t815,t816,t817,t818,t819,t820,t821,t822,t823,t824,t825,t826,t827,t828,t829,t830,t831]
-def g26 : List (Finset ℕ) := [t832,t833,t834,t835,t836,t837,t838,t839,t840,t841,t842,t843,t844,t845,t846,t847,t848,t849,t850,t851,t852,t853,t854,t855,t856,t857,t858,t859,t860,t861,t862,t863]
-def g27 : List (Finset ℕ) := [t864,t865,t866,t867,t868,t869,t870,t871,t872,t873,t874,t875,t876,t877,t878,t879,t880,t881,t882,t883,t884,t885,t886,t887,t888,t889,t890,t891,t892,t893,t894,t895]
-def g28 : List (Finset ℕ) := [t896,t897,t898,t899,t900,t901,t902,t903,t904,t905,t906,t907,t908,t909,t910,t911,t912,t913,t914,t915,t916,t917,t918,t919,t920,t921,t922,t923,t924,t925,t926,t927]
-def g29 : List (Finset ℕ) := [t928,t929,t930,t931,t932,t933,t934,t935,t936,t937,t938,t939,t940,t941,t942,t943,t944,t945,t946,t947,t948,t949,t950,t951,t952,t953,t954,t955,t956,t957,t958,t959]
-def g30 : List (Finset ℕ) := [t960,t961,t962,t963,t964,t965,t966,t967,t968,t969,t970,t971,t972,t973,t974,t975,t976,t977,t978,t979,t980,t981,t982,t983,t984,t985,t986,t987,t988,t989,t990,t991]
-def g31 : List (Finset ℕ) := [t992,t993,t994,t995,t996,t997,t998,t999,t1000,t1001,t1002,t1003,t1004,t1005,t1006,t1007,t1008,t1009,t1010,t1011,t1012,t1013,t1014,t1015,t1016,t1017,t1018,t1019,t1020,t1021,t1022,t1023]
-def g32 : List (Finset ℕ) := [t1024,t1025,t1026,t1027,t1028,t1029,t1030,t1031,t1032,t1033,t1034,t1035,t1036,t1037,t1038,t1039,t1040,t1041,t1042,t1043,t1044,t1045,t1046,t1047,t1048,t1049,t1050,t1051,t1052,t1053,t1054,t1055]
-def g33 : List (Finset ℕ) := [t1056,t1057,t1058,t1059,t1060,t1061,t1062,t1063,t1064,t1065,t1066,t1067,t1068,t1069,t1070,t1071,t1072,t1073,t1074,t1075,t1076,t1077,t1078,t1079,t1080,t1081,t1082,t1083,t1084,t1085,t1086,t1087]
-def g34 : List (Finset ℕ) := [t1088,t1089,t1090,t1091,t1092,t1093,t1094,t1095,t1096,t1097,t1098,t1099,t1100,t1101,t1102,t1103,t1104,t1105,t1106,t1107,t1108,t1109,t1110,t1111,t1112,t1113,t1114,t1115,t1116,t1117,t1118,t1119]
-def g35 : List (Finset ℕ) := [t1120,t1121,t1122,t1123,t1124,t1125,t1126,t1127,t1128,t1129,t1130,t1131,t1132,t1133,t1134,t1135,t1136,t1137,t1138,t1139,t1140,t1141,t1142,t1143,t1144,t1145,t1146,t1147,t1148,t1149,t1150,t1151]
-def g36 : List (Finset ℕ) := [t1152,t1153,t1154,t1155,t1156,t1157,t1158,t1159,t1160,t1161,t1162,t1163,t1164,t1165,t1166,t1167,t1168,t1169,t1170,t1171,t1172,t1173,t1174,t1175,t1176,t1177,t1178,t1179,t1180,t1181,t1182,t1183]
-def g37 : List (Finset ℕ) := [t1184,t1185,t1186,t1187,t1188,t1189,t1190,t1191,t1192,t1193,t1194,t1195,t1196,t1197,t1198,t1199,t1200,t1201,t1202,t1203,t1204,t1205,t1206,t1207,t1208,t1209,t1210,t1211,t1212,t1213,t1214,t1215]
-def g38 : List (Finset ℕ) := [t1216,t1217,t1218,t1219,t1220,t1221,t1222,t1223,t1224,t1225,t1226,t1227,t1228,t1229,t1230,t1231,t1232,t1233,t1234,t1235,t1236,t1237,t1238,t1239,t1240,t1241,t1242,t1243,t1244,t1245,t1246,t1247]
-def g39 : List (Finset ℕ) := [t1248,t1249,t1250,t1251,t1252,t1253,t1254,t1255,t1256,t1257,t1258,t1259,t1260,t1261,t1262,t1263,t1264,t1265,t1266,t1267,t1268,t1269,t1270,t1271,t1272,t1273,t1274,t1275,t1276,t1277,t1278,t1279]
-def g40 : List (Finset ℕ) := [t1280,t1281,t1282,t1283,t1284,t1285,t1286,t1287,t1288,t1289,t1290,t1291,t1292,t1293,t1294,t1295,t1296,t1297,t1298,t1299,t1300,t1301,t1302,t1303,t1304,t1305,t1306,t1307,t1308,t1309,t1310,t1311]
-def g41 : List (Finset ℕ) := [t1312,t1313,t1314,t1315,t1316,t1317,t1318,t1319,t1320,t1321,t1322,t1323,t1324,t1325,t1326,t1327,t1328,t1329,t1330,t1331,t1332,t1333,t1334,t1335,t1336,t1337,t1338,t1339,t1340,t1341,t1342,t1343]
-def g42 : List (Finset ℕ) := [t1344,t1345,t1346,t1347,t1348,t1349,t1350,t1351,t1352,t1353,t1354,t1355,t1356,t1357,t1358,t1359,t1360,t1361,t1362,t1363,t1364,t1365,t1366,t1367,t1368,t1369,t1370,t1371,t1372,t1373,t1374,t1375]
-def g43 : List (Finset ℕ) := [t1376,t1377,t1378,t1379,t1380,t1381,t1382,t1383,t1384,t1385,t1386,t1387,t1388,t1389,t1390,t1391,t1392,t1393,t1394,t1395,t1396,t1397,t1398,t1399,t1400,t1401,t1402,t1403,t1404,t1405,t1406,t1407]
-def g44 : List (Finset ℕ) := [t1408,t1409,t1410,t1411,t1412,t1413,t1414,t1415,t1416,t1417,t1418,t1419,t1420,t1421,t1422,t1423,t1424,t1425,t1426,t1427,t1428,t1429,t1430,t1431,t1432,t1433,t1434,t1435]
-def f (k : ℕ) : Finset ℕ := (([g0,g1,g2,g3,g4,g5,g6,g7,g8,g9,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44][k/32]?.getD [])[k%32]?).getD ∅
-end OzanSearch.Table
+def u0 : List ℕ := [127,103,73,67,61,47]
+def u1 : List ℕ := [487,103,73,67,47]
+def u2 : List ℕ := [103,73,67,61,47]
+def u3 : List ℕ := [487,127,73,67,47,13]
+def u4 : List ℕ := [127,73,67,61,47,13]
+def u5 : List ℕ := [487,73,67,47,13]
+def u6 : List ℕ := [73,67,61,47,13]
+def u7 : List ℕ := [487,127,103,67,47,37]
+def u8 : List ℕ := [127,103,67,61,47,37]
+def u9 : List ℕ := [487,103,67,47,37]
+def u10 : List ℕ := [103,67,61,47,37]
+def u11 : List ℕ := [487,127,67,47,37,13]
+def u12 : List ℕ := [127,67,61,47,37,13]
+def u13 : List ℕ := [541,487,127,103,73,47]
+def u14 : List ℕ := [487,271,127,103,73,47]
+def u15 : List ℕ := [541,127,103,73,61,47]
+def u16 : List ℕ := [271,127,103,73,61,47]
+def u17 : List ℕ := [487,127,103,73,47,17]
+def u18 : List ℕ := [127,103,73,61,47,17]
+def u19 : List ℕ := [541,487,103,73,47]
+def u20 : List ℕ := [487,271,103,73,47]
+def u21 : List ℕ := [541,103,73,61,47]
+def u22 : List ℕ := [271,103,73,61,47]
+def u23 : List ℕ := [487,103,73,47,17]
+def u24 : List ℕ := [103,73,61,47,17]
+def u25 : List ℕ := [541,487,127,73,47,13]
+def u26 : List ℕ := [487,271,127,73,47,13]
+def u27 : List ℕ := [541,127,73,61,47,13]
+def u28 : List ℕ := [271,127,73,61,47,13]
+def u29 : List ℕ := [487,127,73,47,17,13]
+def u30 : List ℕ := [127,73,61,47,17,13]
+def u31 : List ℕ := [541,487,73,47,13]
+def u32 : List ℕ := [487,271,73,47,13]
+def u33 : List ℕ := [541,73,61,47,13]
+def u34 : List ℕ := [271,73,61,47,13]
+def u35 : List ℕ := [541,487,127,103,47,37]
+def u36 : List ℕ := [487,271,127,103,47,37]
+def u37 : List ℕ := [541,127,103,61,47,37]
+def u38 : List ℕ := [271,127,103,61,47,37]
+def u39 : List ℕ := [487,127,103,47,37,17]
+def u40 : List ℕ := [127,103,61,47,37,17]
+def u41 : List ℕ := [541,487,103,47,37]
+def u42 : List ℕ := [541,487,127,47,37,13]
+def u43 : List ℕ := [487,271,127,47,37,13]
+def u44 : List ℕ := [127,103,73,67,47,31]
+def u45 : List ℕ := [103,73,67,47,31]
+def u46 : List ℕ := [127,73,67,47,31,13]
+def u47 : List ℕ := [127,103,67,47,37,31]
+def u48 : List ℕ := [541,127,103,73,47,31]
+def u49 : List ℕ := [271,127,103,73,47,31]
+def u50 : List ℕ := [127,103,73,47,31,17]
+def u51 : List ℕ := [487,191,127,103,73,67]
+def u52 : List ℕ := [191,127,103,73,67,61]
+def u53 : List ℕ := [487,383,127,103,73,67]
+def u54 : List ℕ := [383,127,103,73,67,61]
+def u55 : List ℕ := [487,401,127,103,73]
+def u56 : List ℕ := [401,127,103,73,61]
+def u57 : List ℕ := [487,127,103,73,67]
+def u58 : List ℕ := [127,103,73,67,61]
+def u59 : List ℕ := [487,191,103,73,67]
+def u60 : List ℕ := [191,103,73,67,61]
+def u61 : List ℕ := [487,383,103,73,67]
+def u62 : List ℕ := [383,103,73,67,61]
+def u63 : List ℕ := [487,401,103,73]
+def u64 : List ℕ := [487,103,73,67]
+def u65 : List ℕ := [487,191,127,73,67,13]
+def u66 : List ℕ := [191,127,73,67,61,13]
+def u67 : List ℕ := [487,311,127,73,67]
+def u68 : List ℕ := [311,127,73,67,61]
+def u69 : List ℕ := [487,383,127,73,67,13]
+def u70 : List ℕ := [383,127,73,67,61,13]
+def u71 : List ℕ := [487,401,127,73,13]
+def u72 : List ℕ := [401,127,73,61,13]
+def u73 : List ℕ := [487,127,73,67,13]
+def u74 : List ℕ := [127,73,67,61,13]
+def u75 : List ℕ := [487,191,127,103,67,37]
+def u76 : List ℕ := [191,127,103,67,61,37]
+def u77 : List ℕ := [487,383,127,103,67,37]
+def u78 : List ℕ := [383,127,103,67,61,37]
+def u79 : List ℕ := [487,127,103,101,73]
+def u80 : List ℕ := [127,103,101,73,61]
+def u81 : List ℕ := [541,487,191,127,103,73]
+def u82 : List ℕ := [487,271,191,127,103,73]
+def u83 : List ℕ := [541,191,127,103,73,61]
+def u84 : List ℕ := [271,191,127,103,73,61]
+def u85 : List ℕ := [487,191,127,103,73,17]
+def u86 : List ℕ := [191,127,103,73,61,17]
+def u87 : List ℕ := [541,487,383,127,103,73]
+def u88 : List ℕ := [487,383,271,127,103,73]
+def u89 : List ℕ := [541,383,127,103,73,61]
+def u90 : List ℕ := [383,271,127,103,73,61]
+def u91 : List ℕ := [541,487,127,103,73]
+def u92 : List ℕ := [487,271,127,103,73]
+def u93 : List ℕ := [541,127,103,73,61]
+def u94 : List ℕ := [271,127,103,73,61]
+def u95 : List ℕ := [487,383,127,103,73,17]
+def u96 : List ℕ := [191,127,103,73,67,31]
+def u97 : List ℕ := [487,151,127,103,67,47]
+def u98 : List ℕ := [751,487,103,73,67]
+def u99 : List ℕ := [823,751,487,73,67]
+def u100 : List ℕ := [823,487,73,67,47]
+def u101 : List ℕ := [751,103,73,67,61]
+def u102 : List ℕ := [823,751,73,67,61]
+def u103 : List ℕ := [823,73,67,61,47]
+def u104 : List ℕ := [751,487,127,73,67,13]
+def u105 : List ℕ := [751,127,73,67,61,13]
+def u106 : List ℕ := [751,487,127,103,67,37]
+def u107 : List ℕ := [823,751,487,127,67,37]
+def u108 : List ℕ := [823,487,127,67,47,37]
+def u109 : List ℕ := [751,127,103,67,61,37]
+def u110 : List ℕ := [823,751,127,67,61,37]
+def u111 : List ℕ := [823,127,67,61,47,37]
+def u112 : List ℕ := [751,541,487,127,103,73]
+def u113 : List ℕ := [823,751,541,487,127,73]
+def u114 : List ℕ := [823,541,487,127,73,47]
+def u115 : List ℕ := [751,487,271,127,103,73]
+def u116 : List ℕ := [823,751,487,271,127,73]
+def u117 : List ℕ := [823,487,271,127,73,47]
+def u118 : List ℕ := [751,541,127,103,73,61]
+def u119 : List ℕ := [823,751,541,127,73,61]
+def u120 : List ℕ := [823,541,127,73,61,47]
+def u121 : List ℕ := [751,271,127,103,73,61]
+def u122 : List ℕ := [823,751,271,127,73,61]
+def u123 : List ℕ := [823,271,127,73,61,47]
+def u124 : List ℕ := [751,487,127,103,73,17]
+def u125 : List ℕ := [823,751,487,127,73,17]
+def u126 : List ℕ := [1087,823,751,487,127,73]
+def u127 : List ℕ := [1087,751,487,127,103,73]
+def u128 : List ℕ := [823,487,127,73,47,17]
+def u129 : List ℕ := [1087,823,487,127,73,47]
+def u130 : List ℕ := [1087,487,127,103,73,47]
+def u131 : List ℕ := [751,127,103,73,61,17]
+def u132 : List ℕ := [823,751,127,73,61,17]
+def u133 : List ℕ := [1087,823,751,127,73,61]
+def u134 : List ℕ := [1087,751,127,103,73,61]
+def u135 : List ℕ := [823,127,73,61,47,17]
+def u136 : List ℕ := [1087,823,127,73,61,47]
+def u137 : List ℕ := [1087,127,103,73,61,47]
+def u138 : List ℕ := [751,541,487,103,73]
+def u139 : List ℕ := [823,751,541,487,73]
+def u140 : List ℕ := [823,541,487,73,47]
+def u141 : List ℕ := [751,541,487,127,73,13]
+def u142 : List ℕ := [751,127,103,73,67,31]
+def u143 : List ℕ := [823,751,127,73,67,31]
+def u144 : List ℕ := [991,823,751,127,73,67]
+def u145 : List ℕ := [991,751,127,103,73,67]
+def u146 : List ℕ := [823,127,73,67,47,31]
+def u147 : List ℕ := [991,823,127,73,67,47]
+def u148 : List ℕ := [991,127,103,73,67,47]
+def u149 : List ℕ := [823,487,191,127,73,67]
+def u150 : List ℕ := [823,191,127,73,67,61]
+def u151 : List ℕ := [823,487,383,127,73,67]
+def u152 : List ℕ := [1951,127,103,73,67,47]
+def u153 : List ℕ := [2143,127,103,73,61,47]
+def u154 : List ℕ := [2143,823,751,487,73]
+def u155 : List ℕ := [2143,751,487,103,73]
+def u156 : List ℕ := [2143,823,487,73,47]
+def u157 : List ℕ := [2143,487,103,73,47]
+def u158 : List ℕ := [1951,823,751,73,67]
+def u159 : List ℕ := [2143,1951,823,751,73]
+def u160 : List ℕ := [2143,823,751,73,61]
+def u161 : List ℕ := [1951,751,103,73,67]
+def u162 : List ℕ := [2143,1951,751,103,73]
+def u163 : List ℕ := [2143,751,103,73,61]
+def u164 : List ℕ := [1951,823,73,67,47]
+def u165 : List ℕ := [2143,1951,823,73,47]
+def u166 : List ℕ := [2143,823,73,61,47]
+def u167 : List ℕ := [1663,751,487,127,73,67]
+def u168 : List ℕ := [2143,1663,751,487,127,73]
+def u169 : List ℕ := [1741,751,487,127,73]
+def u170 : List ℕ := [2143,751,487,127,73,13]
+def u171 : List ℕ := [1663,487,127,73,67,47]
+def u172 : List ℕ := [2143,1663,487,127,73,47]
+def u173 : List ℕ := [2143,487,127,73,47,13]
+def u174 : List ℕ := [1951,1663,751,127,73,67]
+def u175 : List ℕ := [2143,1951,1663,751,127,73]
+def u176 : List ℕ := [2143,1663,751,127,73,61]
+def u177 : List ℕ := [2143,1951,751,127,73,13]
+def u178 : List ℕ := [1951,823,751,541,127,73]
+def u179 : List ℕ := [8191,1951,127,103,73,67,47]
+def u180 : List ℕ := [8191,2143,127,103,73,61,47]
+def u181 : List ℕ := [8191,127,103,73,67,61,47]
+def u182 : List ℕ := [9343,8191,1951,127,103,67,47]
+def u183 : List ℕ := [13183,9343,8191,1951,127,67,47]
+def u184 : List ℕ := [15607,13183,9343,8191,127,67,47]
+def u185 : List ℕ := [16381,15607,13183,9343,127,67,47]
+def u186 : List ℕ := [16381,13183,9343,1951,127,67,47]
+def u187 : List ℕ := [15607,9343,8191,127,103,67,47]
+def u188 : List ℕ := [16381,15607,9343,127,103,67,47]
+def u189 : List ℕ := [16381,9343,1951,127,103,67,47]
+def u190 : List ℕ := [9781,8191,1951,127,103,47]
+def u191 : List ℕ := [13183,9781,8191,1951,127,47]
+def u192 : List ℕ := [15607,13183,9781,8191,127,47]
+def u193 : List ℕ := [16381,15607,13183,9781,127,47]
+def u194 : List ℕ := [16381,13183,9781,1951,127,47]
+def u195 : List ℕ := [15607,9781,8191,127,103,47]
+def u196 : List ℕ := [16381,15607,9781,127,103,47]
+def u197 : List ℕ := [16381,9781,1951,127,103,47]
+def u198 : List ℕ := [13183,8191,1951,127,73,67,47]
+def u199 : List ℕ := [13723,13183,8191,1951,127,67]
+def u200 : List ℕ := [15607,13723,13183,8191,127,67]
+def u201 : List ℕ := [16381,15607,13723,13183,127,67]
+def u202 : List ℕ := [16381,13723,13183,1951,127,67]
+def u203 : List ℕ := [15607,13183,8191,127,73,67,47]
+def u204 : List ℕ := [16381,15607,13183,127,73,67,47]
+def u205 : List ℕ := [16381,13183,1951,127,73,67,47]
+def u206 : List ℕ := [13723,8191,1951,127,103,67]
+def u207 : List ℕ := [15607,13723,8191,127,103,67]
+def u208 : List ℕ := [16381,15607,13723,127,103,67]
+def u209 : List ℕ := [16381,13723,1951,127,103,67]
+def u210 : List ℕ := [15607,8191,127,103,73,67,47]
+def u211 : List ℕ := [16381,15607,127,103,73,67,47]
+def u212 : List ℕ := [16381,1951,127,103,73,67,47]
+def u213 : List ℕ := [9343,1951,127,103,67,47]
+def u214 : List ℕ := [13183,9343,1951,127,67,47]
+def u215 : List ℕ := [15607,13183,9343,127,67,47]
+def u216 : List ℕ := [15607,9343,127,103,67,47]
+def u217 : List ℕ := [9781,1951,127,103,47]
+def u218 : List ℕ := [13183,9781,1951,127,47]
+def u219 : List ℕ := [15607,13183,9781,127,47]
+def u220 : List ℕ := [15607,9781,127,103,47]
+def u221 : List ℕ := [13183,1951,127,73,67,47]
+def u222 : List ℕ := [13723,13183,1951,127,67]
+def u223 : List ℕ := [15607,13723,13183,127,67]
+def u224 : List ℕ := [15607,13183,127,73,67,47]
+def u225 : List ℕ := [13723,1951,127,103,67]
+def u226 : List ℕ := [15607,13723,127,103,67]
+def u227 : List ℕ := [15607,127,103,73,67,47]
+def u228 : List ℕ := [9343,8191,2143,127,103,61,47]
+def u229 : List ℕ := [11467,9343,8191,2143,127,103]
+def u230 : List ℕ := [13183,11467,9343,8191,2143,127]
+def u231 : List ℕ := [16381,13183,11467,9343,2143,127]
+def u232 : List ℕ := [16381,11467,9343,2143,127,103]
+def u233 : List ℕ := [13183,9343,8191,2143,127,61,47]
+def u234 : List ℕ := [15493,13183,9343,8191,2143,47]
+def u235 : List ℕ := [16381,15493,13183,9343,2143,47]
+def u236 : List ℕ := [16381,13183,9343,2143,127,61,47]
+def u237 : List ℕ := [15493,9343,8191,2143,103,47]
+def u238 : List ℕ := [16381,15493,9343,2143,103,47]
+def u239 : List ℕ := [16381,9343,2143,127,103,61,47]
+def u240 : List ℕ := [11467,8191,2143,127,103,73]
+def u241 : List ℕ := [13183,11467,8191,2143,127,73]
+def u242 : List ℕ := [16381,13183,11467,2143,127,73]
+def u243 : List ℕ := [16381,11467,2143,127,103,73]
+def u244 : List ℕ := [13183,8191,2143,127,73,61,47]
+def u245 : List ℕ := [13723,13183,8191,2143,127,61]
+def u246 : List ℕ := [15493,13723,13183,8191,2143]
+def u247 : List ℕ := [16381,15493,13723,13183,2143]
+def u248 : List ℕ := [16381,13723,13183,2143,127,61]
+def u249 : List ℕ := [15493,13183,8191,2143,73,47]
+def u250 : List ℕ := [16381,15493,13183,2143,73,47]
+def u251 : List ℕ := [16381,13183,2143,127,73,61,47]
+def u252 : List ℕ := [13723,8191,2143,127,103,61]
+def u253 : List ℕ := [15493,13723,8191,2143,103]
+def u254 : List ℕ := [16381,15493,13723,2143,103]
+def u255 : List ℕ := [16381,13723,2143,127,103,61]
+def u256 : List ℕ := [15493,8191,2143,103,73,47]
+def u257 : List ℕ := [16381,15493,2143,103,73,47]
+def u258 : List ℕ := [16381,2143,127,103,73,61,47]
+def u259 : List ℕ := [9343,2143,127,103,61,47]
+def u260 : List ℕ := [11467,9343,2143,127,103]
+def u261 : List ℕ := [13183,11467,9343,2143,127]
+def u262 : List ℕ := [13183,9343,2143,127,61,47]
+def u263 : List ℕ := [15493,13183,9343,2143,47]
+def u264 : List ℕ := [15493,9343,2143,103,47]
+def u265 : List ℕ := [11467,2143,127,103,73]
+def u266 : List ℕ := [13183,11467,2143,127,73]
+def u267 : List ℕ := [13183,2143,127,73,61,47]
+def u268 : List ℕ := [13723,13183,2143,127,61]
+def u269 : List ℕ := [15493,13723,13183,2143]
+def u270 : List ℕ := [15493,13183,2143,73,47]
+def u271 : List ℕ := [13723,2143,127,103,61]
+def u272 : List ℕ := [15493,13723,2143,103]
+def u273 : List ℕ := [15493,2143,103,73,47]
+def u274 : List ℕ := [9343,8191,127,103,67,61,47]
+def u275 : List ℕ := [11467,9343,8191,127,103,67]
+def u276 : List ℕ := [13183,11467,9343,8191,127,67]
+def u277 : List ℕ := [16381,13183,11467,9343,127,67]
+def u278 : List ℕ := [16381,11467,9343,127,103,67]
+def u279 : List ℕ := [13183,9343,8191,127,67,61,47]
+def u280 : List ℕ := [15493,13183,9343,8191,67,47]
+def u281 : List ℕ := [16381,15493,13183,9343,67,47]
+def u282 : List ℕ := [16381,13183,9343,127,67,61,47]
+def u283 : List ℕ := [15493,9343,8191,103,67,47]
+def u284 : List ℕ := [16381,15493,9343,103,67,47]
+def u285 : List ℕ := [16381,9343,127,103,67,61,47]
+def u286 : List ℕ := [9781,8191,127,103,61,47]
+def u287 : List ℕ := [11467,9781,8191,127,103]
+def u288 : List ℕ := [13183,11467,9781,8191,127]
+def u289 : List ℕ := [16381,13183,11467,9781,127]
+def u290 : List ℕ := [16381,11467,9781,127,103]
+def u291 : List ℕ := [13183,9781,8191,127,61,47]
+def u292 : List ℕ := [15493,13183,9781,8191,47]
+def u293 : List ℕ := [16381,15493,13183,9781,47]
+def u294 : List ℕ := [16381,13183,9781,127,61,47]
+def u295 : List ℕ := [15493,9781,8191,103,47]
+def u296 : List ℕ := [16381,15493,9781,103,47]
+def u297 : List ℕ := [16381,9781,127,103,61,47]
+def u298 : List ℕ := [11467,8191,127,103,73,67]
+def u299 : List ℕ := [13183,11467,8191,127,73,67]
+def u300 : List ℕ := [16381,13183,11467,127,73,67]
+def u301 : List ℕ := [16381,11467,127,103,73,67]
+def u302 : List ℕ := [13183,8191,127,73,67,61,47]
+def u303 : List ℕ := [13723,13183,8191,127,67,61]
+def u304 : List ℕ := [15493,13723,13183,8191,67]
+def u305 : List ℕ := [16381,15493,13723,13183,67]
+def u306 : List ℕ := [16381,13723,13183,127,67,61]
+def u307 : List ℕ := [15493,13183,8191,73,67,47]
+def u308 : List ℕ := [16381,15493,13183,73,67,47]
+def u309 : List ℕ := [16381,13183,127,73,67,61,47]
+def u310 : List ℕ := [13723,8191,127,103,67,61]
+def u311 : List ℕ := [15493,13723,8191,103,67]
+def u312 : List ℕ := [16381,15493,13723,103,67]
+def u313 : List ℕ := [16381,13723,127,103,67,61]
+def u314 : List ℕ := [15493,8191,103,73,67,47]
+def u315 : List ℕ := [16381,15493,103,73,67,47]
+def u316 : List ℕ := [16381,127,103,73,67,61,47]
+def u317 : List ℕ := [9343,127,103,67,61,47]
+def u318 : List ℕ := [11467,9343,127,103,67]
+def u319 : List ℕ := [13183,11467,9343,127,67]
+def u320 : List ℕ := [13183,9343,127,67,61,47]
+def u321 : List ℕ := [15493,13183,9343,67,47]
+def u322 : List ℕ := [15493,9343,103,67,47]
+def u323 : List ℕ := [9781,127,103,61,47]
+def u324 : List ℕ := [11467,9781,127,103]
+def u325 : List ℕ := [13183,11467,9781,127]
+def u326 : List ℕ := [13183,9781,127,61,47]
+def u327 : List ℕ := [15493,13183,9781,47]
+def u328 : List ℕ := [15493,9781,103,47]
+def u329 : List ℕ := [11467,127,103,73,67]
+def u330 : List ℕ := [13183,11467,127,73,67]
+def u331 : List ℕ := [13183,127,73,67,61,47]
+def u332 : List ℕ := [13723,13183,127,67,61]
+def u333 : List ℕ := [15493,13723,13183,67]
+def u334 : List ℕ := [15493,13183,73,67,47]
+def u335 : List ℕ := [13723,127,103,67,61]
+def u336 : List ℕ := [15493,103,73,67,47]
+def u337 : List ℕ := [34303,15607,13183,9343,8191,127,47]
+def u338 : List ℕ := [34303,16381,13183,9343,1951,127,47]
+def u339 : List ℕ := [34303,13183,9343,8191,1951,127,47]
+def u340 : List ℕ := [26161,16381,15607,9343,67,47]
+def u341 : List ℕ := [34303,26161,16381,15607,9343,47]
+def u342 : List ℕ := [34303,16381,15607,9343,127,103,47]
+def u343 : List ℕ := [26161,15607,9343,8191,67,47]
+def u344 : List ℕ := [34303,26161,15607,9343,8191,47]
+def u345 : List ℕ := [34303,15607,9343,8191,127,103,47]
+def u346 : List ℕ := [26161,16381,9343,1951,67,47]
+def u347 : List ℕ := [34303,26161,16381,9343,1951,47]
+def u348 : List ℕ := [34303,16381,9343,1951,127,103,47]
+def u349 : List ℕ := [26161,9343,8191,1951,67,47]
+def u350 : List ℕ := [34303,26161,9343,8191,1951,47]
+def u351 : List ℕ := [34303,9343,8191,1951,127,103,47]
+def u352 : List ℕ := [26161,16381,15607,9781,47]
+def u353 : List ℕ := [26161,15607,9781,8191,47]
+def u354 : List ℕ := [26161,16381,9781,1951,47]
+def u355 : List ℕ := [26161,9781,8191,1951,47]
+def u356 : List ℕ := [34303,16381,15607,13723,13183,127]
+def u357 : List ℕ := [34303,15607,13723,13183,8191,127]
+def u358 : List ℕ := [34303,16381,13723,13183,1951,127]
+def u359 : List ℕ := [34303,13723,13183,8191,1951,127]
+def u360 : List ℕ := [18541,16381,15607,13183,67,47]
+def u361 : List ℕ := [34303,18541,16381,15607,13183,47]
+def u362 : List ℕ := [34303,16381,15607,13183,127,73,47]
+def u363 : List ℕ := [18541,15607,13183,8191,67,47]
+def u364 : List ℕ := [34303,18541,15607,13183,8191,47]
+def u365 : List ℕ := [34303,15607,13183,8191,127,73,47]
+def u366 : List ℕ := [18541,16381,13183,1951,67,47]
+def u367 : List ℕ := [34303,18541,16381,13183,1951,47]
+def u368 : List ℕ := [34303,16381,13183,1951,127,73,47]
+def u369 : List ℕ := [18541,13183,8191,1951,67,47]
+def u370 : List ℕ := [34303,18541,13183,8191,1951,47]
+def u371 : List ℕ := [34303,13183,8191,1951,127,73,47]
+def u372 : List ℕ := [26161,16381,15607,13723,67]
+def u373 : List ℕ := [34303,26161,16381,15607,13723]
+def u374 : List ℕ := [34303,16381,15607,13723,127,103]
+def u375 : List ℕ := [26161,15607,13723,8191,67]
+def u376 : List ℕ := [34303,26161,15607,13723,8191]
+def u377 : List ℕ := [34303,15607,13723,8191,127,103]
+def u378 : List ℕ := [26161,16381,13723,1951,67]
+def u379 : List ℕ := [34303,26161,16381,13723,1951]
+def u380 : List ℕ := [34303,16381,13723,1951,127,103]
+def u381 : List ℕ := [26161,13723,8191,1951,67]
+def u382 : List ℕ := [34303,26161,13723,8191,1951]
+def u383 : List ℕ := [34303,13723,8191,1951,127,103]
+def u384 : List ℕ := [18541,16381,15607,103,67,47]
+def u385 : List ℕ := [34303,18541,16381,15607,103,47]
+def u386 : List ℕ := [26161,16381,15607,73,67,47]
+def u387 : List ℕ := [34303,26161,16381,15607,73,47]
+def u388 : List ℕ := [34303,16381,15607,127,103,73,47]
+def u389 : List ℕ := [18541,15607,8191,103,67,47]
+def u390 : List ℕ := [34303,18541,15607,8191,103,47]
+def u391 : List ℕ := [26161,15607,8191,73,67,47]
+def u392 : List ℕ := [34303,26161,15607,8191,73,47]
+def u393 : List ℕ := [34303,15607,8191,127,103,73,47]
+def u394 : List ℕ := [18541,16381,1951,103,67,47]
+def u395 : List ℕ := [34303,18541,16381,1951,103,47]
+def u396 : List ℕ := [26161,16381,1951,73,67,47]
+def u397 : List ℕ := [34303,26161,16381,1951,73,47]
+def u398 : List ℕ := [34303,16381,1951,127,103,73,47]
+def u399 : List ℕ := [18541,8191,1951,103,67,47]
+def u400 : List ℕ := [34303,18541,8191,1951,103,47]
+def u401 : List ℕ := [26161,8191,1951,73,67,47]
+def u402 : List ℕ := [34303,26161,8191,1951,73,47]
+def u403 : List ℕ := [34303,8191,1951,127,103,73,47]
+def u404 : List ℕ := [34303,15607,13183,9343,127,47]
+def u405 : List ℕ := [34303,13183,9343,1951,127,47]
+def u406 : List ℕ := [26161,15607,9343,67,47]
+def u407 : List ℕ := [34303,26161,15607,9343,47]
+def u408 : List ℕ := [34303,15607,9343,127,103,47]
+def u409 : List ℕ := [26161,9343,1951,67,47]
+def u410 : List ℕ := [34303,26161,9343,1951,47]
+def u411 : List ℕ := [34303,9343,1951,127,103,47]
+def u412 : List ℕ := [26161,15607,9781,47]
+def u413 : List ℕ := [26161,9781,1951,47]
+def u414 : List ℕ := [34303,15607,13723,13183,127]
+def u415 : List ℕ := [34303,13723,13183,1951,127]
+def u416 : List ℕ := [18541,15607,13183,67,47]
+def u417 : List ℕ := [34303,18541,15607,13183,47]
+def u418 : List ℕ := [34303,15607,13183,127,73,47]
+def u419 : List ℕ := [18541,13183,1951,67,47]
+def u420 : List ℕ := [34303,18541,13183,1951,47]
+def u421 : List ℕ := [34303,13183,1951,127,73,47]
+def u422 : List ℕ := [26161,15607,13723,67]
+def u423 : List ℕ := [34303,26161,15607,13723]
+def u424 : List ℕ := [34303,15607,13723,127,103]
+def u425 : List ℕ := [26161,13723,1951,67]
+def u426 : List ℕ := [34303,26161,13723,1951]
+def u427 : List ℕ := [34303,13723,1951,127,103]
+def u428 : List ℕ := [18541,15607,103,67,47]
+def u429 : List ℕ := [34303,18541,15607,103,47]
+def u430 : List ℕ := [26161,15607,73,67,47]
+def u431 : List ℕ := [34303,26161,15607,73,47]
+def u432 : List ℕ := [34303,15607,127,103,73,47]
+def u433 : List ℕ := [18541,1951,103,67,47]
+def u434 : List ℕ := [34303,18541,1951,103,47]
+def u435 : List ℕ := [26161,1951,73,67,47]
+def u436 : List ℕ := [34303,26161,1951,73,47]
+def u437 : List ℕ := [34303,1951,127,103,73,47]
+def u438 : List ℕ := [26161,16381,11467,9343,2143]
+def u439 : List ℕ := [26161,11467,9343,8191,2143]
+def u440 : List ℕ := [31231,16381,13183,9343,2143,127,47]
+def u441 : List ℕ := [31231,13183,9343,8191,2143,127,47]
+def u442 : List ℕ := [26161,16381,9343,2143,61,47]
+def u443 : List ℕ := [31231,26161,16381,9343,2143,47]
+def u444 : List ℕ := [31231,16381,9343,2143,127,103,47]
+def u445 : List ℕ := [26161,9343,8191,2143,61,47]
+def u446 : List ℕ := [31231,26161,9343,8191,2143,47]
+def u447 : List ℕ := [31231,9343,8191,2143,127,103,47]
+def u448 : List ℕ := [18541,16381,13183,11467,2143]
+def u449 : List ℕ := [18541,13183,11467,8191,2143]
+def u450 : List ℕ := [18541,16381,11467,2143,103]
+def u451 : List ℕ := [26161,16381,11467,2143,73]
+def u452 : List ℕ := [18541,11467,8191,2143,103]
+def u453 : List ℕ := [26161,11467,8191,2143,73]
+def u454 : List ℕ := [31231,16381,13723,13183,2143,127]
+def u455 : List ℕ := [31231,13723,13183,8191,2143,127]
+def u456 : List ℕ := [18541,16381,13183,2143,61,47]
+def u457 : List ℕ := [31231,18541,16381,13183,2143,47]
+def u458 : List ℕ := [31231,16381,13183,2143,127,73,47]
+def u459 : List ℕ := [18541,13183,8191,2143,61,47]
+def u460 : List ℕ := [31231,18541,13183,8191,2143,47]
+def u461 : List ℕ := [31231,13183,8191,2143,127,73,47]
+def u462 : List ℕ := [26161,16381,13723,2143,61]
+def u463 : List ℕ := [31231,26161,16381,13723,2143]
+def u464 : List ℕ := [31231,16381,13723,2143,127,103]
+def u465 : List ℕ := [26161,13723,8191,2143,61]
+def u466 : List ℕ := [31231,26161,13723,8191,2143]
+def u467 : List ℕ := [31231,13723,8191,2143,127,103]
+def u468 : List ℕ := [18541,16381,2143,103,61,47]
+def u469 : List ℕ := [31231,18541,16381,2143,103,47]
+def u470 : List ℕ := [26161,16381,2143,73,61,47]
+def u471 : List ℕ := [31231,26161,16381,2143,73,47]
+def u472 : List ℕ := [31231,16381,2143,127,103,73,47]
+def u473 : List ℕ := [18541,8191,2143,103,61,47]
+def u474 : List ℕ := [31231,18541,8191,2143,103,47]
+def u475 : List ℕ := [26161,8191,2143,73,61,47]
+def u476 : List ℕ := [31231,26161,8191,2143,73,47]
+def u477 : List ℕ := [31231,8191,2143,127,103,73,47]
+def u478 : List ℕ := [26161,11467,9343,2143]
+def u479 : List ℕ := [31231,13183,9343,2143,127,47]
+def u480 : List ℕ := [26161,9343,2143,61,47]
+def u481 : List ℕ := [31231,26161,9343,2143,47]
+def u482 : List ℕ := [31231,9343,2143,127,103,47]
+def u483 : List ℕ := [18541,13183,11467,2143]
+def u484 : List ℕ := [18541,11467,2143,103]
+def u485 : List ℕ := [26161,11467,2143,73]
+def u486 : List ℕ := [31231,13723,13183,2143,127]
+def u487 : List ℕ := [18541,13183,2143,61,47]
+def u488 : List ℕ := [31231,18541,13183,2143,47]
+def u489 : List ℕ := [31231,13183,2143,127,73,47]
+def u490 : List ℕ := [26161,13723,2143,61]
+def u491 : List ℕ := [31231,26161,13723,2143]
+def u492 : List ℕ := [31231,13723,2143,127,103]
+def u493 : List ℕ := [18541,2143,103,61,47]
+def u494 : List ℕ := [31231,18541,2143,103,47]
+def u495 : List ℕ := [26161,2143,73,61,47]
+def u496 : List ℕ := [31231,26161,2143,73,47]
+def u497 : List ℕ := [31231,2143,127,103,73,47]
+def u498 : List ℕ := [34303,16381,13183,11467,9343,127]
+def u499 : List ℕ := [34303,16381,15493,13183,9343,47]
+def u500 : List ℕ := [31231,16381,13183,9343,127,67,47]
+def u501 : List ℕ := [34303,31231,16381,13183,9343,127,47]
+def u502 : List ℕ := [34303,16381,13183,9343,127,61,47]
+def u503 : List ℕ := [68071,16381,15607,13183,9343,47]
+def u504 : List ℕ := [50383,15607,13183,9343,8191,127]
+def u505 : List ℕ := [68071,15607,13183,9343,8191,47]
+def u506 : List ℕ := [50383,16381,13183,9343,1951,127]
+def u507 : List ℕ := [68071,16381,13183,9343,1951,47]
+def u508 : List ℕ := [50383,13183,9343,8191,1951,127]
+def u509 : List ℕ := [68071,13183,9343,8191,1951,47]
+def u510 : List ℕ := [52321,34303,16381,15607,9343,47]
+def u511 : List ℕ := [50383,26161,16381,15607,9343]
+def u512 : List ℕ := [52321,50383,16381,15607,9343]
+def u513 : List ℕ := [52321,16381,15607,9343,67,47]
+def u514 : List ℕ := [50383,16381,15607,9343,127,103]
+def u515 : List ℕ := [55207,16381,15607,9343,127,47]
+def u516 : List ℕ := [68071,16381,15607,9343,103,47]
+def u517 : List ℕ := [52321,34303,15607,9343,8191,47]
+def u518 : List ℕ := [50383,26161,15607,9343,8191]
+def u519 : List ℕ := [52321,50383,15607,9343,8191]
+def u520 : List ℕ := [52321,15607,9343,8191,67,47]
+def u521 : List ℕ := [50383,15607,9343,8191,127,103]
+def u522 : List ℕ := [55207,15607,9343,8191,127,47]
+def u523 : List ℕ := [68071,15607,9343,8191,103,47]
+def u524 : List ℕ := [52321,34303,16381,9343,1951,47]
+def u525 : List ℕ := [50383,26161,16381,9343,1951]
+def u526 : List ℕ := [52321,50383,16381,9343,1951]
+def u527 : List ℕ := [52321,16381,9343,1951,67,47]
+def u528 : List ℕ := [50383,16381,9343,1951,127,103]
+def u529 : List ℕ := [55207,16381,9343,1951,127,47]
+def u530 : List ℕ := [68071,16381,9343,1951,103,47]
+def u531 : List ℕ := [52321,34303,9343,8191,1951,47]
+def u532 : List ℕ := [50383,26161,9343,8191,1951]
+def u533 : List ℕ := [52321,50383,9343,8191,1951]
+def u534 : List ℕ := [52321,9343,8191,1951,67,47]
+def u535 : List ℕ := [50383,9343,8191,1951,127,103]
+def u536 : List ℕ := [55207,9343,8191,1951,127,47]
+def u537 : List ℕ := [68071,9343,8191,1951,103,47]
+def u538 : List ℕ := [52321,16381,15607,9781,47]
+def u539 : List ℕ := [52321,15607,9781,8191,47]
+def u540 : List ℕ := [52321,16381,9781,1951,47]
+def u541 : List ℕ := [52321,9781,8191,1951,47]
+def u542 : List ℕ := [68071,16381,15607,13723,13183]
+def u543 : List ℕ := [68071,15607,13723,13183,8191]
+def u544 : List ℕ := [68071,16381,13723,13183,1951]
+def u545 : List ℕ := [68071,13723,13183,8191,1951]
+def u546 : List ℕ := [50383,18541,16381,15607,13183]
+def u547 : List ℕ := [50383,16381,15607,13183,127,73]
+def u548 : List ℕ := [68071,16381,15607,13183,73,47]
+def u549 : List ℕ := [50383,18541,15607,13183,8191]
+def u550 : List ℕ := [50383,15607,13183,8191,127,73]
+def u551 : List ℕ := [68071,15607,13183,8191,73,47]
+def u552 : List ℕ := [50383,18541,16381,13183,1951]
+def u553 : List ℕ := [50383,16381,13183,1951,127,73]
+def u554 : List ℕ := [68071,16381,13183,1951,73,47]
+def u555 : List ℕ := [50383,18541,13183,8191,1951]
+def u556 : List ℕ := [50383,13183,8191,1951,127,73]
+def u557 : List ℕ := [68071,13183,8191,1951,73,47]
+def u558 : List ℕ := [52321,34303,16381,15607,13723]
+def u559 : List ℕ := [52321,16381,15607,13723,67]
+def u560 : List ℕ := [55207,16381,15607,13723,127]
+def u561 : List ℕ := [68071,16381,15607,13723,103]
+def u562 : List ℕ := [52321,34303,15607,13723,8191]
+def u563 : List ℕ := [52321,15607,13723,8191,67]
+def u564 : List ℕ := [55207,15607,13723,8191,127]
+def u565 : List ℕ := [68071,15607,13723,8191,103]
+def u566 : List ℕ := [52321,34303,16381,13723,1951]
+def u567 : List ℕ := [52321,16381,13723,1951,67]
+def u568 : List ℕ := [55207,16381,13723,1951,127]
+def u569 : List ℕ := [68071,16381,13723,1951,103]
+def u570 : List ℕ := [52321,34303,13723,8191,1951]
+def u571 : List ℕ := [52321,13723,8191,1951,67]
+def u572 : List ℕ := [50383,18541,16381,15607,103]
+def u573 : List ℕ := [55207,18541,16381,15607,47]
+def u574 : List ℕ := [52321,34303,16381,15607,73,47]
+def u575 : List ℕ := [50383,26161,16381,15607,73]
+def u576 : List ℕ := [52321,50383,16381,15607,73]
+def u577 : List ℕ := [52321,16381,15607,73,67,47]
+def u578 : List ℕ := [50383,16381,15607,127,103,73]
+def u579 : List ℕ := [55207,16381,15607,127,73,47]
+def u580 : List ℕ := [68071,16381,15607,103,73,47]
+def u581 : List ℕ := [50383,18541,15607,8191,103]
+def u582 : List ℕ := [55207,18541,15607,8191,47]
+def u583 : List ℕ := [52321,34303,15607,8191,73,47]
+def u584 : List ℕ := [50383,26161,15607,8191,73]
+def u585 : List ℕ := [52321,50383,15607,8191,73]
+def u586 : List ℕ := [52321,15607,8191,73,67,47]
+def u587 : List ℕ := [50383,15607,8191,127,103,73]
+def u588 : List ℕ := [55207,15607,8191,127,73,47]
+def u589 : List ℕ := [68071,15607,8191,103,73,47]
+def u590 : List ℕ := [50383,18541,16381,1951,103]
+def u591 : List ℕ := [55207,18541,16381,1951,47]
+def u592 : List ℕ := [52321,34303,16381,1951,73,47]
+def u593 : List ℕ := [50383,26161,16381,1951,73]
+def u594 : List ℕ := [52321,50383,16381,1951,73]
+def u595 : List ℕ := [52321,16381,1951,73,67,47]
+def u596 : List ℕ := [50383,16381,1951,127,103,73]
+def u597 : List ℕ := [55207,16381,1951,127,73,47]
+def u598 : List ℕ := [68071,16381,1951,103,73,47]
+def u599 : List ℕ := [52321,34303,8191,1951,73,47]
+def u600 : List ℕ := [50383,15607,13183,9343,127]
+def u601 : List ℕ := [68071,15607,13183,9343,47]
+def u602 : List ℕ := [52321,34303,15607,9343,47]
+def u603 : List ℕ := [52321,50383,15607,9343]
+def u604 : List ℕ := [52321,15607,9343,67,47]
+def u605 : List ℕ := [52321,16381,11467,9343,2143]
+def u606 : List ℕ := [52321,11467,9343,8191,2143]
+def u607 : List ℕ := [52321,31231,16381,9343,2143,47]
+def u608 : List ℕ := [52321,16381,9343,2143,61,47]
+def u609 : List ℕ := [50263,16381,9343,2143,127,47]
+def u610 : List ℕ := [52321,31231,9343,8191,2143,47]
+def u611 : List ℕ := [52321,9343,8191,2143,61,47]
+def u612 : List ℕ := [50263,9343,8191,2143,127,47]
+def u613 : List ℕ := [52321,16381,11467,2143,73]
+def u614 : List ℕ := [52321,11467,8191,2143,73]
+def u615 : List ℕ := [52321,31231,16381,13723,2143]
+def u616 : List ℕ := [52321,16381,13723,2143,61]
+def u617 : List ℕ := [50263,16381,13723,2143,127]
+def u618 : List ℕ := [52321,31231,13723,8191,2143]
+def u619 : List ℕ := [52321,31231,16381,2143,73,47]
+def u620 : List ℕ := [52321,16381,2143,73,61,47]
+def u621 : List ℕ := [131071,16381,15607,13183,9343,127,67,47]
+def u622 : List ℕ := [131071,34303,15607,13183,9343,8191,127,47]
+def u623 : List ℕ := [131071,50383,15607,13183,9343,8191,127]
+def u624 : List ℕ := [131071,68071,15607,13183,9343,8191,47]
+def u625 : List ℕ := [131071,15607,13183,9343,8191,127,67,47]
+def u626 : List ℕ := [131071,34303,16381,13183,9343,1951,127,47]
+def u627 : List ℕ := [131071,50383,16381,13183,9343,1951,127]
+def u628 : List ℕ := [131071,68071,16381,13183,9343,1951,47]
+def u629 : List ℕ := [131071,16381,13183,9343,1951,127,67,47]
+def u630 : List ℕ := [131071,34303,13183,9343,8191,1951,127,47]
+def u631 : List ℕ := [131071,50383,13183,9343,8191,1951,127]
+def u632 : List ℕ := [131071,68071,13183,9343,8191,1951,47]
+def u633 : List ℕ := [131071,13183,9343,8191,1951,127,67,47]
+def u634 : List ℕ := [131071,52321,34303,16381,15607,9343,47]
+def u635 : List ℕ := [131071,34303,26161,16381,15607,9343,47]
+def u636 : List ℕ := [131071,52321,50383,16381,15607,9343]
+def u637 : List ℕ := [131071,50383,26161,16381,15607,9343]
+def u638 : List ℕ := [131071,52321,16381,15607,9343,67,47]
+def u639 : List ℕ := [131071,26161,16381,15607,9343,67,47]
+def u640 : List ℕ := [131071,34303,16381,15607,9343,127,103,47]
+def u641 : List ℕ := [131071,50383,16381,15607,9343,127,103]
+def u642 : List ℕ := [131071,55207,16381,15607,9343,127,47]
+def u643 : List ℕ := [131071,68071,16381,15607,9343,103,47]
+def u644 : List ℕ := [131071,16381,15607,9343,127,103,67,47]
+def u645 : List ℕ := [131071,52321,34303,15607,9343,8191,47]
+def u646 : List ℕ := [131071,34303,26161,15607,9343,8191,47]
+def u647 : List ℕ := [131071,52321,50383,15607,9343,8191]
+def u648 : List ℕ := [131071,50383,26161,15607,9343,8191]
+def u649 : List ℕ := [131071,52321,15607,9343,8191,67,47]
+def u650 : List ℕ := [131071,26161,15607,9343,8191,67,47]
+def u651 : List ℕ := [131071,34303,15607,9343,8191,127,103,47]
+def u652 : List ℕ := [131071,50383,15607,9343,8191,127,103]
+def u653 : List ℕ := [131071,55207,15607,9343,8191,127,47]
+def u654 : List ℕ := [131071,68071,15607,9343,8191,103,47]
+def u655 : List ℕ := [131071,15607,9343,8191,127,103,67,47]
+def u656 : List ℕ := [131071,52321,34303,16381,9343,1951,47]
+def u657 : List ℕ := [131071,34303,26161,16381,9343,1951,47]
+def u658 : List ℕ := [131071,52321,50383,16381,9343,1951]
+def u659 : List ℕ := [131071,50383,26161,16381,9343,1951]
+def u660 : List ℕ := [131071,52321,16381,9343,1951,67,47]
+def u661 : List ℕ := [131071,26161,16381,9343,1951,67,47]
+def u662 : List ℕ := [131071,34303,16381,9343,1951,127,103,47]
+def u663 : List ℕ := [131071,50383,16381,9343,1951,127,103]
+def u664 : List ℕ := [131071,55207,16381,9343,1951,127,47]
+def u665 : List ℕ := [131071,68071,16381,9343,1951,103,47]
+def u666 : List ℕ := [131071,16381,9343,1951,127,103,67,47]
+def u667 : List ℕ := [131071,52321,34303,9343,8191,1951,47]
+def u668 : List ℕ := [131071,16381,15607,13183,9781,127,47]
+def u669 : List ℕ := [131071,15607,13183,9781,8191,127,47]
+def u670 : List ℕ := [131071,16381,13183,9781,1951,127,47]
+def u671 : List ℕ := [131071,13183,9781,8191,1951,127,47]
+def u672 : List ℕ := [131071,52321,16381,15607,9781,47]
+def u673 : List ℕ := [131071,26161,16381,15607,9781,47]
+def u674 : List ℕ := [131071,16381,15607,9781,127,103,47]
+def u675 : List ℕ := [131071,52321,15607,9781,8191,47]
+def u676 : List ℕ := [131071,26161,15607,9781,8191,47]
+def u677 : List ℕ := [131071,52321,16381,9781,1951,47]
+def u678 : List ℕ := [131071,26161,16381,9781,1951,47]
+def u679 : List ℕ := [131071,34303,16381,15607,13723,13183,127]
+def u680 : List ℕ := [131071,68071,16381,15607,13723,13183]
+def u681 : List ℕ := [131071,16381,15607,13723,13183,127,67]
+def u682 : List ℕ := [131071,34303,15607,13723,13183,8191,127]
+def u683 : List ℕ := [131071,68071,15607,13723,13183,8191]
+def u684 : List ℕ := [131071,15607,13723,13183,8191,127,67]
+def u685 : List ℕ := [131071,34303,16381,13723,13183,1951,127]
+def u686 : List ℕ := [131071,68071,16381,13723,13183,1951]
+def u687 : List ℕ := [131071,16381,13723,13183,1951,127,67]
+def u688 : List ℕ := [131071,34303,13723,13183,8191,1951,127]
+def u689 : List ℕ := [131071,34303,18541,16381,15607,13183,47]
+def u690 : List ℕ := [131071,50383,18541,16381,15607,13183]
+def u691 : List ℕ := [131071,18541,16381,15607,13183,67,47]
+def u692 : List ℕ := [74167,34303,16381,15607,13183,47]
+def u693 : List ℕ := [131071,74167,34303,16381,15607,13183,47]
+def u694 : List ℕ := [131071,34303,16381,15607,13183,127,73,47]
+def u695 : List ℕ := [74167,50383,16381,15607,13183]
+def u696 : List ℕ := [131071,74167,50383,16381,15607,13183]
+def u697 : List ℕ := [131071,50383,16381,15607,13183,127,73]
+def u698 : List ℕ := [131071,68071,16381,15607,13183,73,47]
+def u699 : List ℕ := [74167,16381,15607,13183,67,47]
+def u700 : List ℕ := [131071,74167,16381,15607,13183,67,47]
+def u701 : List ℕ := [131071,16381,15607,13183,127,73,67,47]
+def u702 : List ℕ := [131071,34303,18541,15607,13183,8191,47]
+def u703 : List ℕ := [131071,50383,18541,15607,13183,8191]
+def u704 : List ℕ := [131071,18541,15607,13183,8191,67,47]
+def u705 : List ℕ := [131071,74167,34303,15607,13183,8191,47]
+def u706 : List ℕ := [131071,34303,15607,13183,8191,127,73,47]
+def u707 : List ℕ := [131071,34303,18541,16381,13183,1951,47]
+def u708 : List ℕ := [131071,50383,18541,16381,13183,1951]
+def u709 : List ℕ := [131071,18541,16381,13183,1951,67,47]
+def u710 : List ℕ := [131071,74167,34303,16381,13183,1951,47]
+def u711 : List ℕ := [131071,34303,16381,13183,1951,127,73,47]
+def u712 : List ℕ := [131071,52321,34303,16381,15607,13723]
+def u713 : List ℕ := [131071,34303,26161,16381,15607,13723]
+def u714 : List ℕ := [131071,52321,16381,15607,13723,67]
+def u715 : List ℕ := [131071,26161,16381,15607,13723,67]
+def u716 : List ℕ := [131071,34303,16381,15607,13723,127,103]
+def u717 : List ℕ := [131071,55207,16381,15607,13723,127]
+def u718 : List ℕ := [131071,68071,16381,15607,13723,103]
+def u719 : List ℕ := [131071,16381,15607,13723,127,103,67]
+def u720 : List ℕ := [131071,52321,34303,15607,13723,8191]
+def u721 : List ℕ := [131071,34303,26161,15607,13723,8191]
+def u722 : List ℕ := [131071,52321,15607,13723,8191,67]
+def u723 : List ℕ := [131071,52321,34303,16381,13723,1951]
+def u724 : List ℕ := [131071,34303,26161,16381,13723,1951]
+def u725 : List ℕ := [131071,52321,16381,13723,1951,67]
+def u726 : List ℕ := [131071,34303,18541,16381,15607,103,47]
+def u727 : List ℕ := [131071,50383,18541,16381,15607,103]
+def u728 : List ℕ := [131071,55207,18541,16381,15607,47]
+def u729 : List ℕ := [131071,18541,16381,15607,103,67,47]
+def u730 : List ℕ := [131071,52321,34303,16381,15607,73,47]
+def u731 : List ℕ := [131071,34303,26161,16381,15607,73,47]
+def u732 : List ℕ := [131071,52321,50383,16381,15607,73]
+def u733 : List ℕ := [131071,52321,16381,15607,73,67,47]
+def u734 : List ℕ := [131071,16381,13183,11467,9343,2143,127]
+def u735 : List ℕ := [131071,13183,11467,9343,8191,2143,127]
+def u736 : List ℕ := [131071,52321,16381,11467,9343,2143]
+def u737 : List ℕ := [131071,26161,16381,11467,9343,2143]
+def u738 : List ℕ := [131071,16381,11467,9343,2143,127,103]
+def u739 : List ℕ := [131071,52321,11467,9343,8191,2143]
+def u740 : List ℕ := [131071,16381,15493,13183,9343,2143,47]
+def u741 : List ℕ := [131071,15493,13183,9343,8191,2143,47]
+def u742 : List ℕ := [131071,31231,16381,13183,9343,2143,127,47]
+def u743 : List ℕ := [131071,16381,13183,9343,2143,127,61,47]
+def u744 : List ℕ := [131071,31231,13183,9343,8191,2143,127,47]
+def u745 : List ℕ := [131071,16381,15493,9343,2143,103,47]
+def u746 : List ℕ := [131071,52321,31231,16381,9343,2143,47]
+def u747 : List ℕ := [131071,31231,26161,16381,9343,2143,47]
+def u748 : List ℕ := [131071,52321,16381,9343,2143,61,47]
+def u749 : List ℕ := [131071,18541,16381,13183,11467,2143]
+def u750 : List ℕ := [131071,74167,16381,13183,11467,2143]
+def u751 : List ℕ := [131071,16381,13183,11467,2143,127,73]
+def u752 : List ℕ := [131071,16381,15493,13723,13183,2143]
+def u753 : List ℕ := [131071,31231,16381,13723,13183,2143,127]
+def u754 : List ℕ := [131071,31231,18541,16381,13183,2143,47]
+def u755 : List ℕ := [272287,131071,16381,15607,13183,9343,47]
+def u756 : List ℕ := [272287,16381,15607,13183,9343,47]
+def u757 : List ℕ := [262111,131071,34303,15607,13183,9343,127,47]
+def u758 : List ℕ := [274423,262111,131071,15607,13183,9343,127,47]
+def u759 : List ℕ := [274423,131071,15607,13183,9343,8191,127,47]
+def u760 : List ℕ := [262111,34303,15607,13183,9343,127,47]
+def u761 : List ℕ := [274423,262111,15607,13183,9343,127,47]
+def u762 : List ℕ := [274423,15607,13183,9343,8191,127,47]
+def u763 : List ℕ := [262111,131071,50383,15607,13183,9343,127]
+def u764 : List ℕ := [262111,50383,15607,13183,9343,127]
+def u765 : List ℕ := [262111,131071,68071,15607,13183,9343,47]
+def u766 : List ℕ := [262111,68071,15607,13183,9343,47]
+def u767 : List ℕ := [262111,131071,15607,13183,9343,127,67,47]
+def u768 : List ℕ := [272287,262111,131071,15607,13183,9343,47]
+def u769 : List ℕ := [272287,131071,15607,13183,9343,8191,47]
+def u770 : List ℕ := [249727,131071,34303,16381,13183,9343,127,47]
+def u771 : List ℕ := [274423,249727,131071,16381,13183,9343,127,47]
+def u772 : List ℕ := [274423,131071,16381,13183,9343,1951,127,47]
+def u773 : List ℕ := [249727,34303,16381,13183,9343,127,47]
+def u774 : List ℕ := [274423,249727,16381,13183,9343,127,47]
+def u775 : List ℕ := [274423,16381,13183,9343,1951,127,47]
+def u776 : List ℕ := [249727,131071,50383,16381,13183,9343,127]
+def u777 : List ℕ := [249727,50383,16381,13183,9343,127]
+def u778 : List ℕ := [249727,131071,68071,16381,13183,9343,47]
+def u779 : List ℕ := [249727,68071,16381,13183,9343,47]
+def u780 : List ℕ := [249727,131071,16381,13183,9343,127,67,47]
+def u781 : List ℕ := [272287,249727,131071,16381,13183,9343,47]
+def u782 : List ℕ := [261433,131071,16381,13183,9343,127,47]
+def u783 : List ℕ := [272287,131071,16381,13183,9343,1951,47]
+def u784 : List ℕ := [274423,52321,16381,15607,9343,47]
+def u785 : List ℕ := [274423,131071,26161,16381,15607,9343,47]
+def u786 : List ℕ := [274423,26161,16381,15607,9343,47]
+def u787 : List ℕ := [210943,131071,34303,16381,15607,9343,127,47]
+def u788 : List ℕ := [274423,210943,131071,16381,15607,9343,127,47]
+def u789 : List ℕ := [274423,131071,16381,15607,9343,127,103,47]
+def u790 : List ℕ := [210943,34303,16381,15607,9343,127,47]
+def u791 : List ℕ := [274423,210943,16381,15607,9343,127,47]
+def u792 : List ℕ := [274423,16381,15607,9343,127,103,47]
+def u793 : List ℕ := [210943,131071,50383,16381,15607,9343,127]
+def u794 : List ℕ := [210943,131071,68071,16381,15607,9343,47]
+def u795 : List ℕ := [262111,131071,52321,34303,15607,9343,47]
+def u796 : List ℕ := [274423,262111,131071,52321,15607,9343,47]
+def u797 : List ℕ := [274423,131071,52321,15607,9343,8191,47]
+def u798 : List ℕ := [274423,262111,52321,15607,9343,47]
+def u799 : List ℕ := [249727,131071,52321,34303,16381,9343,47]
+def u800 : List ℕ := [274423,249727,131071,52321,16381,9343,47]
+def u801 : List ℕ := [274423,131071,52321,16381,9343,1951,47]
+def u802 : List ℕ := [274423,249727,52321,16381,9343,47]
+def u803 : List ℕ := [274423,131071,16381,15607,13723,13183,127]
+def u804 : List ℕ := [274423,16381,15607,13723,13183,127]
+def u805 : List ℕ := [272287,131071,16381,15607,13723,13183]
+def u806 : List ℕ := [272287,16381,15607,13723,13183]
+def u807 : List ℕ := [274423,262111,131071,15607,13723,13183,127]
+def u808 : List ℕ := [274423,131071,18541,16381,15607,13183,47]
+def u809 : List ℕ := [274423,18541,16381,15607,13183,47]
+def u810 : List ℕ := [274423,149503,131071,16381,15607,13183,127,47]
+def u811 : List ℕ := [274423,131071,52321,16381,15607,13723]
+def u812 : List ℕ := [274423,52321,16381,15607,13723]
+def u813 : List ℕ := [274423,131071,26161,16381,15607,13723]
+def u814 : List ℕ := [499423,68071,16381,13183,9343,47]
+def u815 : List ℕ := [524287,499423,68071,16381,13183,9343,47]
+def u816 : List ℕ := [524287,68071,16381,15607,13183,9343,47]
+def u817 : List ℕ := [499423,272287,131071,16381,13183,9343,47]
+def u818 : List ℕ := [524287,499423,272287,131071,16381,13183,9343,47]
+def u819 : List ℕ := [524287,272287,131071,16381,15607,13183,9343,47]
+def u820 : List ℕ := [499423,131071,16381,13183,9343,127,67,47]
+def u821 : List ℕ := [524287,499423,131071,16381,13183,9343,127,67,47]
+def u822 : List ℕ := [524287,131071,16381,15607,13183,9343,127,67,47]
+def u823 : List ℕ := [499423,272287,16381,13183,9343,47]
+def u824 : List ℕ := [524287,499423,272287,16381,13183,9343,47]
+def u825 : List ℕ := [524287,272287,16381,15607,13183,9343,47]
+def u826 : List ℕ := [499423,16381,13183,9343,127,67,47]
+def u827 : List ℕ := [524287,499423,16381,13183,9343,127,67,47]
+def u828 : List ℕ := [524287,16381,15607,13183,9343,127,67,47]
+def u829 : List ℕ := [499423,274423,262111,131071,13183,9343,127,47]
+def u830 : List ℕ := [524221,499423,274423,131071,13183,9343,127,47]
+def u831 : List ℕ := [524287,524221,499423,274423,131071,13183,9343,127,47]
+def u832 : List ℕ := [524287,499423,274423,262111,131071,13183,9343,127,47]
+def u833 : List ℕ := [524221,274423,131071,15607,13183,9343,127,47]
+def u834 : List ℕ := [524287,524221,274423,131071,15607,13183,9343,127,47]
+def u835 : List ℕ := [524287,274423,262111,131071,15607,13183,9343,127,47]
+def u836 : List ℕ := [499423,262111,131071,34303,13183,9343,127,47]
+def u837 : List ℕ := [524221,499423,131071,34303,13183,9343,127,47]
+def u838 : List ℕ := [524287,524221,499423,131071,34303,13183,9343,127,47]
+def u839 : List ℕ := [524287,499423,262111,131071,34303,13183,9343,127,47]
+def u840 : List ℕ := [524221,131071,34303,15607,13183,9343,127,47]
+def u841 : List ℕ := [524287,524221,131071,34303,15607,13183,9343,127,47]
+def u842 : List ℕ := [524287,262111,131071,34303,15607,13183,9343,127,47]
+def u843 : List ℕ := [499423,274423,131071,13183,9343,8191,127,47]
+def u844 : List ℕ := [524287,499423,274423,131071,13183,9343,8191,127,47]
+def u845 : List ℕ := [524287,274423,131071,15607,13183,9343,8191,127,47]
+def u846 : List ℕ := [524287,499423,131071,34303,13183,9343,8191,127,47]
+def u847 : List ℕ := [524287,131071,34303,15607,13183,9343,8191,127,47]
+def u848 : List ℕ := [524287,524221,499423,274423,13183,9343,127,47]
+def u849 : List ℕ := [524287,274423,249727,131071,16381,13183,9343,127,47]
+def u850 : List ℕ := [524287,249727,131071,34303,16381,13183,9343,127,47]
+def u851 : List ℕ := [524287,366787,274423,131071,16381,13183,9343,127]
+def u852 : List ℕ := [524287,274423,131071,16381,13183,9343,1951,127,47]
+def u853 : List ℕ := [499423,274423,52321,16381,9343,47]
+def u854 : List ℕ := [524287,499423,274423,52321,16381,9343,47]
+def u855 : List ℕ := [524287,274423,52321,16381,15607,9343,47]
+def u856 : List ℕ := [499423,52321,34303,16381,9343,47]
+def u857 : List ℕ := [524287,499423,52321,34303,16381,9343,47]
+def u858 : List ℕ := [524287,52321,34303,16381,15607,9343,47]
+def u859 : List ℕ := [499423,274423,131071,26161,16381,9343,47]
+def u860 : List ℕ := [524287,499423,274423,131071,26161,16381,9343,47]
+def u861 : List ℕ := [524287,274423,131071,26161,16381,15607,9343,47]
+def u862 : List ℕ := [499423,131071,34303,26161,16381,9343,47]
+def u863 : List ℕ := [524287,499423,131071,34303,26161,16381,9343,47]
+def u864 : List ℕ := [524287,131071,34303,26161,16381,15607,9343,47]
+def u865 : List ℕ := [499423,274423,26161,16381,9343,47]
+def u866 : List ℕ := [524287,499423,274423,26161,16381,9343,47]
+def u867 : List ℕ := [524287,274423,26161,16381,15607,9343,47]
+def u868 : List ℕ := [499423,34303,26161,16381,9343,47]
+def u869 : List ℕ := [524287,499423,34303,26161,16381,9343,47]
+def u870 : List ℕ := [524287,34303,26161,16381,15607,9343,47]
+def u871 : List ℕ := [403063,131071,52321,16381,15607,9343]
+def u872 : List ℕ := [499423,403063,131071,52321,16381,9343]
+def u873 : List ℕ := [524287,499423,403063,131071,52321,16381,9343]
+def u874 : List ℕ := [524287,403063,131071,52321,16381,15607,9343]
+def u875 : List ℕ := [499423,131071,52321,50383,16381,9343]
+def u876 : List ℕ := [524287,499423,131071,52321,50383,16381,9343]
+def u877 : List ℕ := [524287,131071,52321,50383,16381,15607,9343]
+def u878 : List ℕ := [403063,52321,16381,15607,9343]
+def u879 : List ℕ := [499423,403063,52321,16381,9343]
+def u880 : List ℕ := [524287,499423,403063,52321,16381,9343]
+def u881 : List ℕ := [524287,403063,52321,16381,15607,9343]
+def u882 : List ℕ := [499423,52321,50383,16381,9343]
+def u883 : List ℕ := [524287,499423,52321,50383,16381,9343]
+def u884 : List ℕ := [524287,52321,50383,16381,15607,9343]
+def u885 : List ℕ := [403063,131071,26161,16381,15607,9343]
+def u886 : List ℕ := [499423,403063,131071,26161,16381,9343]
+def u887 : List ℕ := [524287,499423,403063,131071,26161,16381,9343]
+def u888 : List ℕ := [524287,403063,131071,26161,16381,15607,9343]
+def u889 : List ℕ := [499423,131071,50383,26161,16381,9343]
+def u890 : List ℕ := [524287,499423,131071,50383,26161,16381,9343]
+def u891 : List ℕ := [524287,131071,50383,26161,16381,15607,9343]
+def u892 : List ℕ := [524287,499423,403063,26161,16381,9343]
+def u893 : List ℕ := [499423,131071,52321,16381,9343,67,47]
+def u894 : List ℕ := [524287,499423,131071,52321,16381,9343,67,47]
+def u895 : List ℕ := [524287,131071,52321,16381,15607,9343,67,47]
+def u896 : List ℕ := [524287,499423,52321,16381,9343,67,47]
+def u897 : List ℕ := [524287,52321,16381,15607,9343,67,47]
+def u898 : List ℕ := [499423,131071,16381,13183,9781,127,47]
+def u899 : List ℕ := [524287,499423,131071,16381,13183,9781,127,47]
+def u900 : List ℕ := [524287,131071,16381,15607,13183,9781,127,47]
+def u901 : List ℕ := [499423,16381,13183,9781,127,47]
+def u902 : List ℕ := [524287,499423,16381,13183,9781,127,47]
+def u903 : List ℕ := [524287,16381,15607,13183,9781,127,47]
+def u904 : List ℕ := [524287,499423,131071,52321,16381,9781,47]
+def u905 : List ℕ := [524287,131071,52321,16381,15607,9781,47]
+def u906 : List ℕ := [499423,274423,131071,16381,13723,13183,127]
+def u907 : List ℕ := [524287,499423,274423,131071,16381,13723,13183,127]
+def u908 : List ℕ := [524287,274423,131071,16381,15607,13723,13183,127]
+def u909 : List ℕ := [499423,131071,34303,16381,13723,13183,127]
+def u910 : List ℕ := [524287,499423,131071,34303,16381,13723,13183,127]
+def u911 : List ℕ := [524287,131071,34303,16381,15607,13723,13183,127]
+def u912 : List ℕ := [499423,274423,16381,13723,13183,127]
+def u913 : List ℕ := [524287,499423,274423,16381,13723,13183,127]
+def u914 : List ℕ := [524287,274423,16381,15607,13723,13183,127]
+def u915 : List ℕ := [499423,34303,16381,13723,13183,127]
+def u916 : List ℕ := [524287,499423,34303,16381,13723,13183,127]
+def u917 : List ℕ := [524287,34303,16381,15607,13723,13183,127]
+def u918 : List ℕ := [499423,131071,68071,16381,13723,13183]
+def u919 : List ℕ := [524287,499423,131071,68071,16381,13723,13183]
+def u920 : List ℕ := [524287,131071,68071,16381,15607,13723,13183]
+def u921 : List ℕ := [499423,274423,131071,18541,16381,13183,47]
+def u922 : List ℕ := [524287,499423,274423,131071,18541,16381,13183,47]
+def u923 : List ℕ := [524287,274423,131071,18541,16381,15607,13183,47]
+def u924 : List ℕ := [499423,131071,34303,18541,16381,13183,47]
+def u925 : List ℕ := [524287,499423,131071,34303,18541,16381,13183,47]
+def u926 : List ℕ := [524287,131071,34303,18541,16381,15607,13183,47]
+def u927 : List ℕ := [524287,499423,274423,18541,16381,13183,47]
+def u928 : List ℕ := [499423,274423,131071,52321,16381,13723]
+def u929 : List ℕ := [524287,499423,274423,131071,52321,16381,13723]
+def u930 : List ℕ := [524287,274423,131071,52321,16381,15607,13723]
+def u931 : List ℕ := [524287,499423,131071,52321,34303,16381,13723]
+def u932 : List ℕ := [524287,131071,52321,34303,16381,15607,13723]
+def u933 : List ℕ := [524287,131071,16381,13183,11467,9343,2143,127]
+def u934 : List ℕ := [770047,499423,68071,16381,13183,9343]
+def u935 : List ℕ := [770047,524287,68071,16381,15607,13183,9343]
+def u936 : List ℕ := [1048573,770047,68071,16381,15607,13183,9343]
+def u937 : List ℕ := [1048573,68071,16381,15607,13183,9343,47]
+def u938 : List ℕ := [770047,68071,16381,15607,13183,9343]
+def u939 : List ℕ := [770047,524287,499423,272287,131071,16381,13183,9343]
+def u940 : List ℕ := [1048573,770047,499423,272287,131071,16381,13183,9343]
+def u941 : List ℕ := [1048573,499423,272287,131071,16381,13183,9343,47]
+def u942 : List ℕ := [770047,499423,272287,131071,16381,13183,9343]
+def u943 : List ℕ := [770047,524287,272287,131071,16381,15607,13183,9343]
+def u944 : List ℕ := [1048573,770047,272287,131071,16381,15607,13183,9343]
+def u945 : List ℕ := [1048573,272287,131071,16381,15607,13183,9343,47]
+def u946 : List ℕ := [770047,272287,131071,16381,15607,13183,9343]
+def u947 : List ℕ := [770047,524287,499423,131071,16381,13183,9343,127,67]
+def u948 : List ℕ := [1048573,770047,499423,131071,16381,13183,9343,127,67]
+def u949 : List ℕ := [1048573,499423,131071,16381,13183,9343,127,67,47]
+def u950 : List ℕ := [770047,499423,131071,16381,13183,9343,127,67]
+def u951 : List ℕ := [770047,524287,131071,16381,15607,13183,9343,127,67]
+def u952 : List ℕ := [1048573,770047,131071,16381,15607,13183,9343,127,67]
+def u953 : List ℕ := [1048573,131071,16381,15607,13183,9343,127,67,47]
+def u954 : List ℕ := [770047,131071,16381,15607,13183,9343,127,67]
+def u955 : List ℕ := [770047,524287,499423,272287,16381,13183,9343]
+def u956 : List ℕ := [1048573,770047,499423,272287,16381,13183,9343]
+def u957 : List ℕ := [1048573,499423,272287,16381,13183,9343,47]
+def u958 : List ℕ := [770047,499423,272287,16381,13183,9343]
+def u959 : List ℕ := [770047,524287,272287,16381,15607,13183,9343]
+def u960 : List ℕ := [1048573,770047,272287,16381,15607,13183,9343]
+def u961 : List ℕ := [1048573,272287,16381,15607,13183,9343,47]
+def u962 : List ℕ := [770047,272287,16381,15607,13183,9343]
+def u963 : List ℕ := [770047,524287,499423,16381,13183,9343,127,67]
+def u964 : List ℕ := [1048573,770047,499423,16381,13183,9343,127,67]
+def u965 : List ℕ := [1048573,499423,16381,13183,9343,127,67,47]
+def u966 : List ℕ := [770047,499423,16381,13183,9343,127,67]
+def u967 : List ℕ := [770047,524287,16381,15607,13183,9343,127,67]
+def u968 : List ℕ := [1048573,770047,16381,15607,13183,9343,127,67]
+def u969 : List ℕ := [1048573,16381,15607,13183,9343,127,67,47]
+def u970 : List ℕ := [770047,16381,15607,13183,9343,127,67]
+def u971 : List ℕ := [1048573,499423,274423,52321,16381,9343,47]
+def u972 : List ℕ := [770047,499423,274423,52321,16381,9343]
+def u973 : List ℕ := [770047,524287,274423,52321,16381,15607,9343]
+def u974 : List ℕ := [1048573,770047,274423,52321,16381,15607,9343]
+def u975 : List ℕ := [1048573,274423,52321,16381,15607,9343,47]
+def u976 : List ℕ := [770047,274423,52321,16381,15607,9343]
+def u977 : List ℕ := [770047,524287,499423,52321,34303,16381,9343]
+def u978 : List ℕ := [1048573,770047,499423,52321,34303,16381,9343]
+def u979 : List ℕ := [1048573,499423,52321,34303,16381,9343,47]
+def u980 : List ℕ := [770047,499423,52321,34303,16381,9343]
+def u981 : List ℕ := [770047,524287,52321,34303,16381,15607,9343]
+def u982 : List ℕ := [1048573,770047,52321,34303,16381,15607,9343]
+def u983 : List ℕ := [1048573,52321,34303,16381,15607,9343,47]
+def u984 : List ℕ := [770047,52321,34303,16381,15607,9343]
+def u985 : List ℕ := [770047,524287,499423,274423,131071,26161,16381,9343]
+def u986 : List ℕ := [1048573,770047,499423,274423,131071,26161,16381,9343]
+def u987 : List ℕ := [1048573,499423,274423,131071,26161,16381,9343,47]
+def u988 : List ℕ := [770047,499423,274423,131071,26161,16381,9343]
+def u989 : List ℕ := [770047,524287,274423,131071,26161,16381,15607,9343]
+def u990 : List ℕ := [1048573,770047,274423,131071,26161,16381,15607,9343]
+def u991 : List ℕ := [1048573,274423,131071,26161,16381,15607,9343,47]
+def u992 : List ℕ := [770047,274423,131071,26161,16381,15607,9343]
+def u993 : List ℕ := [770047,524287,499423,131071,34303,26161,16381,9343]
+def u994 : List ℕ := [1048573,770047,499423,131071,34303,26161,16381,9343]
+def u995 : List ℕ := [1048573,499423,131071,34303,26161,16381,9343,47]
+def u996 : List ℕ := [770047,499423,131071,34303,26161,16381,9343]
+def u997 : List ℕ := [770047,524287,131071,34303,26161,16381,15607,9343]
+def u998 : List ℕ := [1048573,770047,131071,34303,26161,16381,15607,9343]
+def u999 : List ℕ := [1048573,131071,34303,26161,16381,15607,9343,47]
+def u1000 : List ℕ := [1048573,770047,499423,274423,26161,16381,9343]
+def u1001 : List ℕ := [1048573,499423,403063,131071,52321,16381,9343]
+def u1002 : List ℕ := [1048573,403063,131071,52321,16381,15607,9343]
+def u1003 : List ℕ := [1048573,499423,131071,52321,50383,16381,9343]
+def u1004 : List ℕ := [1048573,131071,52321,50383,16381,15607,9343]
+def u1005 : List ℕ := [1048573,499423,403063,52321,16381,9343]
+def u1006 : List ℕ := [1048573,403063,52321,16381,15607,9343]
+def u1007 : List ℕ := [1048573,499423,52321,50383,16381,9343]
+def u1008 : List ℕ := [1048573,52321,50383,16381,15607,9343]
+def u1009 : List ℕ := [770047,524287,499423,131071,16381,13183,9781,127]
+def u1010 : List ℕ := [1048573,770047,499423,131071,16381,13183,9781,127]
+def u1011 : List ℕ := [1048573,499423,131071,16381,13183,9781,127,47]
+def u1012 : List ℕ := [770047,499423,131071,16381,13183,9781,127]
+def u1013 : List ℕ := [770047,524287,131071,16381,15607,13183,9781,127]
+def u1014 : List ℕ := [1048573,770047,131071,16381,15607,13183,9781,127]
+def u1015 : List ℕ := [1048573,131071,16381,15607,13183,9781,127,47]
+def u1016 : List ℕ := [770047,131071,16381,15607,13183,9781,127]
+def u1017 : List ℕ := [1048573,770047,499423,16381,13183,9781,127]
+def u1018 : List ℕ := [1048573,499423,274423,131071,16381,13723,13183,127]
+def u1019 : List ℕ := [1048573,274423,131071,16381,15607,13723,13183,127]
+def u1020 : List ℕ := [1048573,499423,131071,34303,16381,13723,13183,127]
+def u1021 : List ℕ := [1048573,131071,34303,16381,15607,13723,13183,127]
+def u1022 : List ℕ := [1048573,499423,274423,16381,13723,13183,127]
+def u1023 : List ℕ := [1048573,274423,16381,15607,13723,13183,127]
+def u1024 : List ℕ := [1756483,524287,499423,68071,16381,13183]
+def u1025 : List ℕ := [2178271,524287,499423,16381,13183,9343,47]
+def u1026 : List ℕ := [2178271,770047,499423,16381,13183,9343]
+def u1027 : List ℕ := [1756483,499423,68071,16381,13183]
+def u1028 : List ℕ := [2178271,1756483,499423,16381,13183]
+def u1029 : List ℕ := [2178271,499423,16381,13183,9343,47]
+def u1030 : List ℕ := [2178271,1048573,770047,16381,15607,13183,9343]
+def u1031 : List ℕ := [2178271,770047,524287,16381,15607,13183,9343]
+def u1032 : List ℕ := [1756483,1048573,68071,16381,15607,13183]
+def u1033 : List ℕ := [2178271,1756483,1048573,16381,15607,13183]
+def u1034 : List ℕ := [2178271,1048573,16381,15607,13183,9343,47]
+def u1035 : List ℕ := [1756483,524287,68071,16381,15607,13183]
+def u1036 : List ℕ := [2178271,1756483,524287,16381,15607,13183]
+def u1037 : List ℕ := [2178271,524287,16381,15607,13183,9343,47]
+def u1038 : List ℕ := [2178271,770047,16381,15607,13183,9343]
+def u1039 : List ℕ := [1756483,68071,16381,15607,13183]
+def u1040 : List ℕ := [2178271,1756483,16381,15607,13183]
+def u1041 : List ℕ := [2178271,16381,15607,13183,9343,47]
+def u1042 : List ℕ := [1756483,1048573,499423,272287,131071,16381,13183]
+def u1043 : List ℕ := [1756483,524287,499423,272287,131071,16381,13183]
+def u1044 : List ℕ := [1756483,499423,272287,131071,16381,13183]
+def u1045 : List ℕ := [1756483,1048573,272287,131071,16381,15607,13183]
+def u1046 : List ℕ := [1756483,524287,272287,131071,16381,15607,13183]
+def u1047 : List ℕ := [1756483,272287,131071,16381,15607,13183]
+def u1048 : List ℕ := [1251961,1048573,770047,499423,131071,16381,13183,127]
+def u1049 : List ℕ := [1251961,770047,524287,499423,131071,16381,13183,127]
+def u1050 : List ℕ := [1251961,1048573,499423,131071,16381,13183,127,47]
+def u1051 : List ℕ := [1599691,1048573,499423,131071,16381,13183,9343]
+def u1052 : List ℕ := [1756483,1048573,499423,131071,16381,13183,127,67]
+def u1053 : List ℕ := [1251961,524287,499423,131071,16381,13183,127,47]
+def u1054 : List ℕ := [1599691,524287,499423,131071,16381,13183,9343]
+def u1055 : List ℕ := [1756483,524287,499423,131071,16381,13183,127,67]
+def u1056 : List ℕ := [1251961,770047,499423,131071,16381,13183,127]
+def u1057 : List ℕ := [1251961,499423,131071,16381,13183,127,47]
+def u1058 : List ℕ := [1251961,1048573,770047,131071,16381,15607,13183,127]
+def u1059 : List ℕ := [2091337,1048573,770047,131071,16381,13183,9343,127]
+def u1060 : List ℕ := [1251961,770047,524287,131071,16381,15607,13183,127]
+def u1061 : List ℕ := [2091337,770047,524287,131071,16381,13183,9343,127]
+def u1062 : List ℕ := [1251961,1048573,131071,16381,15607,13183,127,47]
+def u1063 : List ℕ := [1599691,1048573,131071,16381,15607,13183,9343]
+def u1064 : List ℕ := [1756483,1048573,131071,16381,15607,13183,127,67]
+def u1065 : List ℕ := [2091337,1756483,1048573,131071,16381,13183,127]
+def u1066 : List ℕ := [2091337,1048573,131071,16381,13183,9343,127,47]
+def u1067 : List ℕ := [1251961,524287,131071,16381,15607,13183,127,47]
+def u1068 : List ℕ := [1756483,524287,131071,16381,15607,13183,127,67]
+def u1069 : List ℕ := [2091337,1756483,524287,131071,16381,13183,127]
+def u1070 : List ℕ := [2091337,524287,131071,16381,13183,9343,127,47]
+def u1071 : List ℕ := [1674271,131071,34303,16381,15607,9343,47]
+def u1072 : List ℕ := [1756483,131071,52321,34303,16381,15607]
+def u1073 : List ℕ := [1674271,524287,499423,274423,16381,9343,47]
+def u1074 : List ℕ := [2195383,1674271,524287,499423,16381,9343,47]
+def u1075 : List ℕ := [1756483,524287,499423,274423,52321,16381]
+def u1076 : List ℕ := [2195383,1756483,524287,499423,52321,16381]
+def u1077 : List ℕ := [2195383,524287,499423,52321,16381,9343,47]
+def u1078 : List ℕ := [1674271,770047,499423,274423,16381,9343]
+def u1079 : List ℕ := [2195383,1674271,770047,499423,16381,9343]
+def u1080 : List ℕ := [2195383,770047,499423,52321,16381,9343]
+def u1081 : List ℕ := [1674271,499423,274423,16381,9343,47]
+def u1082 : List ℕ := [1756483,1674271,499423,274423,16381]
+def u1083 : List ℕ := [2195383,1756483,1674271,499423,16381]
+def u1084 : List ℕ := [2195383,1674271,499423,16381,9343,47]
+def u1085 : List ℕ := [1756483,499423,274423,52321,16381]
+def u1086 : List ℕ := [2195383,1756483,499423,52321,16381]
+def u1087 : List ℕ := [2195383,499423,52321,16381,9343,47]
+def u1088 : List ℕ := [1674271,1048573,770047,274423,16381,15607,9343]
+def u1089 : List ℕ := [2195383,1048573,770047,52321,16381,15607,9343]
+def u1090 : List ℕ := [1674271,770047,524287,274423,16381,15607,9343]
+def u1091 : List ℕ := [2195383,1674271,770047,524287,16381,15607,9343]
+def u1092 : List ℕ := [2195383,770047,524287,52321,16381,15607,9343]
+def u1093 : List ℕ := [1674271,1048573,274423,16381,15607,9343,47]
+def u1094 : List ℕ := [1756483,1674271,1048573,274423,16381,15607]
+def u1095 : List ℕ := [2195383,1756483,1674271,1048573,16381,15607]
+def u1096 : List ℕ := [2195383,1674271,1048573,16381,15607,9343,47]
+def u1097 : List ℕ := [1756483,1048573,274423,52321,16381,15607]
+def u1098 : List ℕ := [2195383,1756483,1048573,52321,16381,15607]
+def u1099 : List ℕ := [2195383,1048573,52321,16381,15607,9343,47]
+def u1100 : List ℕ := [1674271,524287,274423,16381,15607,9343,47]
+def u1101 : List ℕ := [1756483,1674271,524287,274423,16381,15607]
+def u1102 : List ℕ := [2195383,1756483,1674271,524287,16381,15607]
+def u1103 : List ℕ := [2195383,1674271,524287,16381,15607,9343,47]
+def u1104 : List ℕ := [1756483,524287,274423,52321,16381,15607]
+def u1105 : List ℕ := [2195383,1756483,524287,52321,16381,15607]
+def u1106 : List ℕ := [2195383,524287,52321,16381,15607,9343,47]
+def u1107 : List ℕ := [1674271,770047,274423,16381,15607,9343]
+def u1108 : List ℕ := [2195383,1674271,770047,16381,15607,9343]
+def u1109 : List ℕ := [2195383,770047,52321,16381,15607,9343]
+def u1110 : List ℕ := [1674271,274423,16381,15607,9343,47]
+def u1111 : List ℕ := [1756483,1674271,274423,16381,15607]
+def u1112 : List ℕ := [2195383,1756483,1674271,16381,15607]
+def u1113 : List ℕ := [2195383,1674271,16381,15607,9343,47]
+def u1114 : List ℕ := [1756483,274423,52321,16381,15607]
+def u1115 : List ℕ := [2195383,1756483,52321,16381,15607]
+def u1116 : List ℕ := [2195383,52321,16381,15607,9343,47]
+def u1117 : List ℕ := [1674271,1048573,770047,499423,34303,16381,9343]
+def u1118 : List ℕ := [1674271,770047,524287,499423,34303,16381,9343]
+def u1119 : List ℕ := [1674271,1048573,499423,34303,16381,9343,47]
+def u1120 : List ℕ := [1756483,1674271,1048573,499423,34303,16381]
+def u1121 : List ℕ := [1756483,1048573,499423,52321,34303,16381]
+def u1122 : List ℕ := [1674271,524287,499423,34303,16381,9343,47]
+def u1123 : List ℕ := [1756483,1674271,524287,499423,34303,16381]
+def u1124 : List ℕ := [1756483,524287,499423,52321,34303,16381]
+def u1125 : List ℕ := [1674271,770047,499423,34303,16381,9343]
+def u1126 : List ℕ := [1674271,499423,34303,16381,9343,47]
+def u1127 : List ℕ := [1756483,1674271,499423,34303,16381]
+def u1128 : List ℕ := [1756483,499423,52321,34303,16381]
+def u1129 : List ℕ := [1674271,1048573,770047,34303,16381,15607,9343]
+def u1130 : List ℕ := [1674271,770047,524287,34303,16381,15607,9343]
+def u1131 : List ℕ := [1674271,1048573,34303,16381,15607,9343,47]
+def u1132 : List ℕ := [1756483,1674271,1048573,34303,16381,15607]
+def u1133 : List ℕ := [1756483,1048573,52321,34303,16381,15607]
+def u1134 : List ℕ := [1674271,524287,34303,16381,15607,9343,47]
+def u1135 : List ℕ := [1756483,1674271,524287,34303,16381,15607]
+def u1136 : List ℕ := [1756483,524287,52321,34303,16381,15607]
+def u1137 : List ℕ := [1674271,770047,34303,16381,15607,9343]
+def u1138 : List ℕ := [1674271,34303,16381,15607,9343,47]
+def u1139 : List ℕ := [2195383,1048573,770047,499423,131071,26161,16381,9343]
+def u1140 : List ℕ := [1674271,1048573,499423,403063,131071,16381,9343]
+def u1141 : List ℕ := [1674271,524287,499423,403063,131071,16381,9343]
+def u1142 : List ℕ := [1674271,499423,403063,131071,16381,9343]
+def u1143 : List ℕ := [1674271,1048573,403063,131071,16381,15607,9343]
+def u1144 : List ℕ := [1674271,524287,403063,131071,16381,15607,9343]
+def u1145 : List ℕ := [1674271,403063,131071,16381,15607,9343]
+def u1146 : List ℕ := [1674271,1048573,499423,131071,50383,16381,9343]
+def u1147 : List ℕ := [1674271,524287,499423,131071,50383,16381,9343]
+def u1148 : List ℕ := [1674271,499423,131071,50383,16381,9343]
+def u1149 : List ℕ := [1674271,1048573,131071,50383,16381,15607,9343]
+def u1150 : List ℕ := [1674271,524287,131071,50383,16381,15607,9343]
+def u1151 : List ℕ := [2195383,1048573,499423,131071,16381,13723,13183,127]
+def u1152 : List ℕ := [2195383,524287,499423,131071,16381,13723,13183,127]
+def u1153 : List ℕ := [2195383,1048573,131071,16381,15607,13723,13183,127]
+def u1154 : List ℕ := [2478403,524287,499423,68071,16381,9343]
+def u1155 : List ℕ := [3079627,524287,499423,68071,13183,9343]
+def u1156 : List ℕ := [2478403,2178271,499423,16381,9343]
+def u1157 : List ℕ := [3079627,2178271,499423,13183,9343]
+def u1158 : List ℕ := [2478403,499423,68071,16381,9343]
+def u1159 : List ℕ := [3079627,499423,68071,13183,9343]
+def u1160 : List ℕ := [2478403,2178271,1048573,16381,15607,9343]
+def u1161 : List ℕ := [3079627,2178271,1048573,15607,13183,9343]
+def u1162 : List ℕ := [2478403,1048573,68071,16381,15607,9343]
+def u1163 : List ℕ := [3079627,1048573,68071,15607,13183,9343]
+def u1164 : List ℕ := [2478403,2178271,524287,16381,15607,9343]
+def u1165 : List ℕ := [3079627,2178271,524287,15607,13183,9343]
+def u1166 : List ℕ := [2478403,524287,68071,16381,15607,9343]
+def u1167 : List ℕ := [3079627,524287,68071,15607,13183,9343]
+def u1168 : List ℕ := [4194271,1048573,770047,499423,272287,16381,13183,9343]
+def u1169 : List ℕ := [4194271,770047,524287,499423,272287,16381,13183,9343]
+def u1170 : List ℕ := [4194271,1756483,1048573,499423,272287,16381,13183]
+def u1171 : List ℕ := [2478403,1048573,499423,272287,131071,16381,9343]
+def u1172 : List ℕ := [4194271,2478403,1048573,499423,272287,16381,9343]
+def u1173 : List ℕ := [3079627,1048573,499423,272287,131071,13183,9343]
+def u1174 : List ℕ := [4194271,3079627,1048573,499423,272287,13183,9343]
+def u1175 : List ℕ := [4194271,1048573,499423,272287,16381,13183,9343,47]
+def u1176 : List ℕ := [4194271,1756483,524287,499423,272287,16381,13183]
+def u1177 : List ℕ := [2478403,524287,499423,272287,131071,16381,9343]
+def u1178 : List ℕ := [4194271,2478403,524287,499423,272287,16381,9343]
+def u1179 : List ℕ := [3079627,524287,499423,272287,131071,13183,9343]
+def u1180 : List ℕ := [4194271,3079627,524287,499423,272287,13183,9343]
+def u1181 : List ℕ := [4194271,524287,499423,272287,16381,13183,9343,47]
+def u1182 : List ℕ := [4194271,770047,499423,272287,16381,13183,9343]
+def u1183 : List ℕ := [4194271,1048573,770047,272287,16381,15607,13183,9343]
+def u1184 : List ℕ := [4194271,770047,524287,272287,16381,15607,13183,9343]
+def u1185 : List ℕ := [4194271,1756483,1048573,272287,16381,15607,13183]
+def u1186 : List ℕ := [4194271,1048573,272287,16381,15607,13183,9343,47]
+def u1187 : List ℕ := [3348481,1251961,1048573,770047,499423,131071,16381]
+def u1188 : List ℕ := [4194271,3348481,1251961,1048573,770047,499423,16381]
+def u1189 : List ℕ := [4194271,1251961,1048573,770047,499423,16381,13183,127]
+def u1190 : List ℕ := [4194271,1048573,770047,499423,16381,13183,9343,127,67]
+def u1191 : List ℕ := [3079627,1674271,131071,34303,15607,9343]
+def u1192 : List ℕ := [4194271,1674271,34303,16381,15607,9343,47]
+def u1193 : List ℕ := [4194271,1756483,52321,34303,16381,15607]
+def u1194 : List ℕ := [3079627,131071,52321,34303,15607,9343]
+def u1195 : List ℕ := [4194271,3079627,52321,34303,15607,9343]
+def u1196 : List ℕ := [4194271,52321,34303,16381,15607,9343,47]
+def u1197 : List ℕ := [3079627,1674271,524287,499423,274423,9343]
+def u1198 : List ℕ := [3079627,2195383,524287,499423,52321,9343]
+def u1199 : List ℕ := [3079627,524287,499423,274423,52321,9343]
+def u1200 : List ℕ := [3079627,2195383,1674271,499423,9343]
+def u1201 : List ℕ := [3079627,1674271,499423,274423,9343]
+def u1202 : List ℕ := [3079627,2195383,499423,52321,9343]
+def u1203 : List ℕ := [3079627,499423,274423,52321,9343]
+def u1204 : List ℕ := [3079627,2195383,1674271,1048573,15607,9343]
+def u1205 : List ℕ := [3079627,1674271,1048573,274423,15607,9343]
+def u1206 : List ℕ := [3079627,2195383,1048573,52321,15607,9343]
+def u1207 : List ℕ := [3079627,1048573,274423,52321,15607,9343]
+def u1208 : List ℕ := [3079627,2195383,1674271,524287,15607,9343]
+def u1209 : List ℕ := [3079627,1674271,524287,274423,15607,9343]
+def u1210 : List ℕ := [3079627,2195383,524287,52321,15607,9343]
+def u1211 : List ℕ := [3079627,524287,274423,52321,15607,9343]
+def u1212 : List ℕ := [3079627,1674271,1048573,499423,34303,9343]
+def u1213 : List ℕ := [3079627,1048573,499423,52321,34303,9343]
+def u1214 : List ℕ := [3079627,1674271,524287,499423,34303,9343]
+def u1215 : List ℕ := [4194271,1674271,1048573,499423,403063,16381,9343]
+def u1216 : List ℕ := [4194271,1048573,499423,403063,52321,16381,9343]
+def u1217 : List ℕ := [4194271,1674271,524287,499423,403063,16381,9343]
+def u1218 : List ℕ := [4194271,524287,499423,403063,52321,16381,9343]
+def u1219 : List ℕ := [4194271,1674271,1048573,403063,16381,15607,9343]
+def u1220 : List ℕ := [8713087,1756483,524287,499423,16381,13183]
+def u1221 : List ℕ := [8713087,2478403,524287,499423,16381,9343]
+def u1222 : List ℕ := [8713087,3079627,524287,499423,13183,9343]
+def u1223 : List ℕ := [8713087,524287,499423,16381,13183,9343,47]
+def u1224 : List ℕ := [8713087,770047,499423,16381,13183,9343]
+def u1225 : List ℕ := [8713087,1048573,770047,16381,15607,13183,9343]
+def u1226 : List ℕ := [8713087,770047,524287,16381,15607,13183,9343]
+def u1227 : List ℕ := [8713087,1756483,1048573,16381,15607,13183]
+def u1228 : List ℕ := [8713087,2478403,1048573,16381,15607,9343]
+def u1229 : List ℕ := [8713087,3079627,1048573,15607,13183,9343]
+def u1230 : List ℕ := [8713087,1048573,16381,15607,13183,9343,47]
+def u1231 : List ℕ := [6697087,4194271,1756483,34303,16381,15607]
+def u1232 : List ℕ := [6697087,1756483,131071,34303,16381,15607]
+def u1233 : List ℕ := [6697087,4194271,3079627,34303,15607,9343]
+def u1234 : List ℕ := [6697087,3079627,131071,34303,15607,9343]
+def u1235 : List ℕ := [6697087,4194271,34303,16381,15607,9343,47]
+def u1236 : List ℕ := [6697087,131071,34303,16381,15607,9343,47]
+def u1237 : List ℕ := [6697087,1048573,499423,274423,16381,9343,47]
+def u1238 : List ℕ := [6697087,1756483,524287,499423,274423,16381]
+def u1239 : List ℕ := [6697087,3079627,2195383,524287,499423,9343]
+def u1240 : List ℕ := [6697087,2195383,524287,499423,16381,9343,47]
+def u1241 : List ℕ := [6697087,3079627,524287,499423,274423,9343]
+def u1242 : List ℕ := [6697087,524287,499423,274423,16381,9343,47]
+def u1243 : List ℕ := [6697087,2195383,770047,499423,16381,9343]
+def u1244 : List ℕ := [6697087,770047,499423,274423,16381,9343]
+def u1245 : List ℕ := [6697087,2195383,1048573,770047,16381,15607,9343]
+def u1246 : List ℕ := [6697087,1048573,770047,274423,16381,15607,9343]
+def u1247 : List ℕ := [6697087,2195383,770047,524287,16381,15607,9343]
+def u1248 : List ℕ := [6697087,770047,524287,274423,16381,15607,9343]
+def u1249 : List ℕ := [6697087,2195383,1756483,1048573,16381,15607]
+def u1250 : List ℕ := [6697087,1756483,1048573,274423,16381,15607]
+def u1251 : List ℕ := [6697087,3079627,2195383,1048573,15607,9343]
+def u1252 : List ℕ := [6697087,2195383,1048573,16381,15607,9343,47]
+def u1253 : List ℕ := [6697087,3079627,1048573,274423,15607,9343]
+def u1254 : List ℕ := [6697087,1048573,274423,16381,15607,9343,47]
+def u1255 : List ℕ := [6697087,2195383,1756483,524287,16381,15607]
+def u1256 : List ℕ := [16777183,8713087,1756483,499423,16381,13183]
+def u1257 : List ℕ := [16777183,1756483,499423,68071,16381,13183]
+def u1258 : List ℕ := [16777183,2178271,499423,16381,13183,9343,47]
+def u1259 : List ℕ := [16777183,8713087,2478403,499423,16381,9343]
+def u1260 : List ℕ := [16777183,2478403,499423,68071,16381,9343]
+def u1261 : List ℕ := [16777183,8713087,3079627,499423,13183,9343]
+def u1262 : List ℕ := [16777183,3079627,499423,68071,13183,9343]
+def u1263 : List ℕ := [16777183,8713087,499423,16381,13183,9343,47]
+def u1264 : List ℕ := [12797347,524287,499423,16381,13183,9343]
+def u1265 : List ℕ := [16777183,12797347,499423,16381,13183,9343]
+def u1266 : List ℕ := [16777183,499423,68071,16381,13183,9343,47]
+def u1267 : List ℕ := [16777183,2178271,770047,16381,15607,13183,9343]
+def u1268 : List ℕ := [16777183,2195383,1674271,499423,16381,9343,47]
+def u1269 : List ℕ := [16777183,3079627,1674271,499423,274423,9343]
+def u1270 : List ℕ := [16777183,1674271,499423,274423,16381,9343,47]
+def u1271 : List ℕ := [16777183,2195383,1756483,499423,52321,16381]
+def u1272 : List ℕ := [16777183,6697087,1756483,499423,274423,16381]
+def u1273 : List ℕ := [16777183,1756483,499423,274423,52321,16381]
+def u1274 : List ℕ := [16777183,6697087,3079627,2195383,499423,9343]
+def u1275 : List ℕ := [16777183,3079627,2195383,499423,52321,9343]
+def u1276 : List ℕ := [16777183,6697087,2195383,499423,16381,9343,47]
+def u1277 : List ℕ := [16777183,2195383,499423,52321,16381,9343,47]
+def u1278 : List ℕ := [16777183,6697087,3079627,499423,274423,9343]
+def u1279 : List ℕ := [16777183,3079627,499423,274423,52321,9343]
+def u1280 : List ℕ := [16777183,6697087,499423,274423,16381,9343,47]
+def u1281 : List ℕ := [16777183,499423,274423,52321,16381,9343,47]
+def u1282 : List ℕ := [16777183,2195383,1674271,770047,16381,15607,9343]
+def u1283 : List ℕ := [33548287,8713087,1756483,524287,499423,13183]
+def u1284 : List ℕ := [33548287,16777183,1756483,499423,68071,13183]
+def u1285 : List ℕ := [33548287,1756483,524287,499423,68071,13183]
+def u1286 : List ℕ := [33548287,16777183,2178271,499423,13183,9343,47]
+def u1287 : List ℕ := [33548287,2178271,524287,499423,13183,9343,47]
+def u1288 : List ℕ := [33548287,16777183,8713087,2478403,499423,9343]
+def u1289 : List ℕ := [33548287,8713087,2478403,524287,499423,9343]
+def u1290 : List ℕ := [33548287,16777183,2478403,499423,68071,9343]
+def u1291 : List ℕ := [33548287,2478403,524287,499423,68071,9343]
+def u1292 : List ℕ := [33548287,16777183,8713087,499423,13183,9343,47]
+def u1293 : List ℕ := [33548287,2178271,1048573,770047,15607,13183,9343]
+def u1294 : List ℕ := [33548287,8713087,1048573,770047,15607,13183,9343]
+def u1295 : List ℕ := [33548287,1048573,770047,68071,15607,13183,9343]
+def u1296 : List ℕ := [33548287,4194271,1674271,34303,15607,9343,47]
+def u1297 : List ℕ := [33554167,33548287,1674271,34303,15607,9343,47]
+def u1298 : List ℕ := [33554167,1674271,34303,16381,15607,9343,47]
+def u1299 : List ℕ := [33548287,1674271,131071,34303,15607,9343,47]
+def u1300 : List ℕ := [33548287,6697087,4194271,1756483,34303,15607]
+def u1301 : List ℕ := [33554167,33548287,6697087,1756483,34303,15607]
+def u1302 : List ℕ := [33554167,6697087,1756483,34303,16381,15607]
+def u1303 : List ℕ := [26788351,4194271,1756483,34303,16381,15607]
+def u1304 : List ℕ := [33548287,26788351,4194271,1756483,34303,15607]
+def u1305 : List ℕ := [33554167,33548287,26788351,1756483,34303,15607]
+def u1306 : List ℕ := [33554167,26788351,1756483,34303,16381,15607]
+def u1307 : List ℕ := [33548287,4194271,1756483,52321,34303,15607]
+def u1308 : List ℕ := [33554167,33548287,1756483,52321,34303,15607]
+def u1309 : List ℕ := [33554167,1756483,52321,34303,16381,15607]
+def u1310 : List ℕ := [33548287,6697087,1756483,131071,34303,15607]
+def u1311 : List ℕ := [26788351,1756483,131071,34303,16381,15607]
+def u1312 : List ℕ := [33548287,26788351,1756483,131071,34303,15607]
+def u1313 : List ℕ := [33548287,1756483,131071,52321,34303,15607]
+def u1314 : List ℕ := [33554167,6697087,3079627,34303,15607,9343]
+def u1315 : List ℕ := [26788351,4194271,3079627,34303,15607,9343]
+def u1316 : List ℕ := [33554167,26788351,3079627,34303,15607,9343]
+def u1317 : List ℕ := [33554167,3079627,52321,34303,15607,9343]
+def u1318 : List ℕ := [33548287,6697087,1048573,499423,274423,9343,47]
+def u1319 : List ℕ := [26788351,1048573,499423,274423,16381,9343,47]
+def u1320 : List ℕ := [33548287,26788351,1048573,499423,274423,9343,47]
+def u1321 : List ℕ := [33548287,1048573,499423,274423,52321,9343,47]
+def u1322 : List ℕ := [33548287,16777183,2195383,1674271,499423,9343,47]
+def u1323 : List ℕ := [33548287,2195383,1674271,524287,499423,9343,47]
+def u1324 : List ℕ := [33548287,16777183,1674271,499423,274423,9343,47]
+def u1325 : List ℕ := [33548287,1674271,524287,499423,274423,9343,47]
+def u1326 : List ℕ := [26788351,16777183,2195383,1756483,499423,16381]
+def u1327 : List ℕ := [33548287,26788351,16777183,2195383,1756483,499423]
+def u1328 : List ℕ := [33548287,16777183,2195383,1756483,499423,52321]
+def u1329 : List ℕ := [26788351,2195383,1756483,524287,499423,16381]
+def u1330 : List ℕ := [33548287,26788351,2195383,1756483,524287,499423]
+def u1331 : List ℕ := [33548287,2195383,1756483,524287,499423,52321]
+def u1332 : List ℕ := [33548287,16777183,6697087,1756483,499423,274423]
+def u1333 : List ℕ := [33548287,6697087,1756483,524287,499423,274423]
+def u1334 : List ℕ := [26788351,16777183,1756483,499423,274423,16381]
+def u1335 : List ℕ := [33548287,26788351,16777183,1756483,499423,274423]
+def u1336 : List ℕ := [33548287,16777183,1756483,499423,274423,52321]
+def u1337 : List ℕ := [26788351,16777183,3079627,2195383,499423,9343]
+def u1338 : List ℕ := [26788351,3079627,2195383,524287,499423,9343]
+def u1339 : List ℕ := [33548287,16777183,6697087,2195383,499423,9343,47]
+def u1340 : List ℕ := [33548287,6697087,2195383,524287,499423,9343,47]
+def u1341 : List ℕ := [33548287,1674271,1048573,770047,274423,15607,9343]
+def u1342 : List ℕ := [33548287,6697087,2195383,1048573,770047,15607,9343]
+def u1343 : List ℕ := [26788351,2195383,1048573,770047,16381,15607,9343]
+def u1344 : List ℕ := [33548287,26788351,2195383,1048573,770047,15607,9343]
+def u1345 : List ℕ := [33548287,2195383,1048573,770047,52321,15607,9343]
+def u1346 : List ℕ := [63926143,33548287,8713087,1756483,524287,13183]
+def u1347 : List ℕ := [63926143,8713087,1756483,524287,16381,13183]
+def u1348 : List ℕ := [63926143,33548287,16777183,1756483,68071,13183]
+def u1349 : List ℕ := [63926143,16777183,1756483,68071,16381,13183]
+def u1350 : List ℕ := [63926143,33548287,1756483,524287,68071,13183]
+def u1351 : List ℕ := [63926143,1756483,524287,68071,16381,13183]
+def u1352 : List ℕ := [63926143,33548287,16777183,2178271,13183,9343,47]
+def u1353 : List ℕ := [63926143,16777183,2178271,16381,13183,9343,47]
+def u1354 : List ℕ := [63926143,33548287,2178271,524287,13183,9343,47]
+def u1355 : List ℕ := [63926143,2178271,524287,16381,13183,9343,47]
+def u1356 : List ℕ := [63926143,33548287,16777183,8713087,2478403,9343]
+def u1357 : List ℕ := [63926143,16777183,8713087,2478403,16381,9343]
+def u1358 : List ℕ := [63926143,33548287,8713087,2478403,524287,9343]
+def u1359 : List ℕ := [63926143,8713087,2478403,524287,16381,9343]
+def u1360 : List ℕ := [63926143,33548287,16777183,2478403,68071,9343]
+def u1361 : List ℕ := [63926143,16777183,8713087,3079627,13183,9343]
+def u1362 : List ℕ := [67108351,3079627,1674271,34303,15607,9343]
+def u1363 : List ℕ := [63926143,33548287,6697087,1048573,274423,9343,47]
+def u1364 : List ℕ := [63926143,6697087,1048573,274423,16381,9343,47]
+def u1365 : List ℕ := [63926143,33548287,26788351,1048573,274423,9343,47]
+def u1366 : List ℕ := [63926143,26788351,1048573,274423,16381,9343,47]
+def u1367 : List ℕ := [63926143,33548287,1048573,274423,52321,9343,47]
+def u1368 : List ℕ := [63926143,1048573,274423,52321,16381,9343,47]
+def u1369 : List ℕ := [63926143,33548287,16777183,2195383,1674271,9343,47]
+def u1370 : List ℕ := [63926143,16777183,2195383,1674271,16381,9343,47]
+def u1371 : List ℕ := [63926143,33548287,2195383,1674271,524287,9343,47]
+def u1372 : List ℕ := [63926143,2195383,1674271,524287,16381,9343,47]
+def u1373 : List ℕ := [63926143,16777183,3079627,1674271,274423,9343]
+def u1374 : List ℕ := [63926143,3079627,1674271,524287,274423,9343]
+def u1375 : List ℕ := [63926143,26788351,16777183,2195383,1756483,16381]
+def u1376 : List ℕ := [63926143,33548287,16777183,2195383,1756483,52321]
+def u1377 : List ℕ := [63926143,16777183,2195383,1756483,52321,16381]
+def u1378 : List ℕ := [63926143,33548287,26788351,2195383,1756483,524287]
+def u1379 : List ℕ := [63926143,26788351,2195383,1756483,524287,16381]
+def u1380 : List ℕ := [63926143,33548287,2195383,1756483,524287,52321]
+def u1381 : List ℕ := [63926143,2195383,1756483,524287,52321,16381]
+def u1382 : List ℕ := [63926143,16777183,6697087,3079627,2195383,9343]
+def u1383 : List ℕ := [63926143,6697087,3079627,2195383,524287,9343]
+def u1384 : List ℕ := [139409407,63926143,33548287,16777183,1756483,13183]
+def u1385 : List ℕ := [139409407,33548287,16777183,1756483,499423,13183]
+def u1386 : List ℕ := [139409407,63926143,16777183,1756483,16381,13183]
+def u1387 : List ℕ := [139409407,16777183,1756483,499423,16381,13183]
+def u1388 : List ℕ := [139409407,63926143,33548287,1756483,524287,13183]
+def u1389 : List ℕ := [214306783,33554167,33548287,1756483,34303,15607]
+def u1390 : List ℕ := [214306783,63926143,33548287,1048573,274423,9343,47]
+def u1391 : List ℕ := [214306783,33548287,1048573,499423,274423,9343,47]
+def u1392 : List ℕ := [197096191,63926143,6697087,1048573,274423,9343]
+def u1393 : List ℕ := [214306783,197096191,63926143,1048573,274423,9343]
+def u1394 : List ℕ := [214306783,63926143,1048573,274423,16381,9343,47]
+def u1395 : List ℕ := [197096191,6697087,1048573,499423,274423,9343]
+def u1396 : List ℕ := [214306783,197096191,1048573,499423,274423,9343]
+def u1397 : List ℕ := [214306783,1048573,499423,274423,16381,9343,47]
+def u1398 : List ℕ := [197096191,63926143,16777183,2195383,1674271,9343]
+def u1399 : List ℕ := [197096191,16777183,2195383,1674271,499423,9343]
+def u1400 : List ℕ := [306151423,33548287,2178271,1048573,770047,15607,13183]
+def u1401 : List ℕ := [306151423,214306783,63926143,33548287,1048573,274423,47]
+def u1402 : List ℕ := [306151423,63926143,33548287,6697087,1048573,274423,47]
+def u1403 : List ℕ := [306151423,214306783,33548287,1048573,499423,274423,47]
+def u1404 : List ℕ := [306151423,33548287,6697087,1048573,499423,274423,47]
+def u1405 : List ℕ := [306151423,214306783,197096191,63926143,1048573,274423]
+def u1406 : List ℕ := [306151423,214306783,63926143,1048573,274423,16381,47]
+def u1407 : List ℕ := [306151423,33548287,16777183,2195383,1674271,499423,47]
+def u1408 : List ℕ := [306151423,197096191,63926143,16777183,2195383,1674271]
+def u1409 : List ℕ := [306151423,63926143,16777183,2195383,1674271,16381,47]
+def u1410 : List ℕ := [2147483647,16777183,8713087,1756483,499423,16381,13183]
+def u1411 : List ℕ := [2147477503,306151423,33548287,2178271,770047,15607,13183]
+def u1412 : List ℕ := [2147483647,2147477503,306151423,33548287,2178271,770047,15607,13183]
+def u1413 : List ℕ := [2147483647,306151423,33548287,2178271,1048573,770047,15607,13183]
+def u1414 : List ℕ := [2147483647,2147477503,1166529607,33548287,2178271,770047,13183]
+def u1415 : List ℕ := [2147483647,1166529607,33548287,2178271,1048573,770047,13183]
+def u1416 : List ℕ := [2147483647,2147477503,33548287,2178271,770047,15607,13183,9343]
+def u1417 : List ℕ := [2147483647,33548287,2178271,1048573,770047,15607,13183,9343]
+def u1418 : List ℕ := [2147477503,306151423,214306783,63926143,33548287,274423,47]
+def u1419 : List ℕ := [2147483647,2147477503,306151423,214306783,63926143,33548287,274423,47]
+def u1420 : List ℕ := [2147483647,306151423,214306783,63926143,33548287,1048573,274423,47]
+def u1421 : List ℕ := [2147477503,214306783,63926143,33548287,274423,9343,47]
+def u1422 : List ℕ := [2147483647,2147477503,214306783,63926143,33548287,274423,9343,47]
+def u1423 : List ℕ := [2147483647,214306783,63926143,33548287,1048573,274423,9343,47]
+def u1424 : List ℕ := [2147477503,306151423,63926143,33548287,6697087,274423,47]
+def u1425 : List ℕ := [2147483647,2147477503,306151423,63926143,33548287,6697087,274423,47]
+def u1426 : List ℕ := [2147483647,306151423,63926143,33548287,6697087,1048573,274423,47]
+def u1427 : List ℕ := [2147483647,63926143,33548287,16777183,2195383,1674271,9343,47]
+def u1428 : List ℕ := [2147483647,33548287,26788351,16777183,2195383,1756483,499423]
+def u1429 : List ℕ := [3154110403,2147483647,63926143,33548287,2195383,1674271,9343]
+def u1430 : List ℕ := [3154110403,63926143,33548287,2195383,1674271,9343]
+def u1431 : List ℕ := [8182546303,2147483647,2147477503,306151423,214306783,33548287,274423,47]
+def u1432 : List ℕ := [8182546303,3154110403,2147483647,33548287,2195383,1674271,9343]
+def u1433 : List ℕ := [8182546303,2147483647,33548287,16777183,2195383,1674271,9343,47]
+def u1434 : List ℕ := [8182546303,3154110403,33548287,2195383,1674271,9343]
+def u1435 : List ℕ := [8182546303,33548287,16777183,2195383,1674271,9343,47]
+end OzanSearch.Flat
 
-namespace OzanSearch.ReplayData
-def w0 (t : ℕ) : ℕ := (if t<628 then (if t<603 then (if t<583 then (if t<575 then 2 else 5) else (if t<591 then 11 else (if t<602 then 3 else 2))) else (if t<610 then (if t<605 then 3 else 5) else (if t<621 then 2 else (if t<623 then 3 else 7)))) else (if t<792 then (if t<763 then (if t<731 then 2 else 17) else (if t<765 then 7 else (if t<767 then 3 else 13))) else (if t<803 then (if t<801 then 2 else 3) else (if t<805 then 11 else (if t<807 then 5 else 3)))))
-def w20 (t : ℕ) : ℕ := (if t<975 then (if t<926 then (if t<831 then (if t<815 then 2 else 5) else (if t<870 then 3 else (if t<875 then 2 else 5))) else (if t<948 then (if t<935 then 2 else 5) else (if t<961 then 2 else (if t<973 then 31 else 7)))) else (if t<1081 then (if t<1023 then (if t<1015 then 3 else 5) else (if t<1036 then 3 else (if t<1053 then 2 else 3))) else (if t<1145 then (if t<1083 then 23 else (if t<1127 then 3 else 7)) else (if t<1148 then 5 else (if t<1167 then 2 else 3)))))
-def w41 (t : ℕ) : ℕ := (if t<1622 then (if t<1456 then (if t<1235 then (if t<1221 then 7 else 3) else (if t<1240 then 5 else (if t<1247 then 2 else 29))) else (if t<1501 then (if t<1463 then 2 else 7) else (if t<1503 then 19 else (if t<1535 then 3 else 5)))) else (if t<1650 then (if t<1631 then (if t<1625 then 2 else 5) else (if t<1645 then 7 else (if t<1647 then 5 else 3))) else (if t<1832 then (if t<1751 then 2 else (if t<1775 then 17 else 5)) else (if t<1897 then 2 else (if t<1947 then 7 else 3)))))
-def w62 (t : ℕ) : ℕ := (if t<2255 then (if t<2163 then (if t<2047 then (if t<1983 then 7 else 3) else (if t<2073 then 23 else (if t<2076 then 3 else 2))) else (if t<2173 then (if t<2167 then 3 else 11) else (if t<2175 then 41 else (if t<2252 then 3 else 2)))) else (if t<2612 then (if t<2468 then (if t<2443 then 5 else 7) else (if t<2471 then 2 else (if t<2495 then 7 else 5))) else (if t<3007 then (if t<2921 then 2 else (if t<3003 then 23 else 3)) else (if t<3047 then 31 else (if t<3071 then 11 else 37)))))
-def w83 (t : ℕ) : ℕ := (if t<3795 then (if t<3430 then (if t<3291 then (if t<3215 then 2 else 5) else (if t<3295 then 3 else (if t<3327 then 5 else 3))) else (if t<3483 then (if t<3481 then 2 else 59) else (if t<3503 then 3 else (if t<3665 then 31 else 5)))) else (if t<4086 then (if t<3901 then (if t<3895 then 3 else 5) else (if t<3903 then 47 else (if t<4063 then 3 else 17))) else (if t<4287 then (if t<4095 then 2 else (if t<4285 then 3 else 5)) else (if t<4452 then 3 else (if t<4511 then 2 else 13)))))
-def w104 (t : ℕ) : ℕ := (if t<6428 then (if t<5968 then (if t<5733 then (if t<4840 then 3 else 2) else (if t<5852 then 3 else (if t<5855 then 2 else 5))) else (if t<6095 then (if t<6015 then 2 else 3) else (if t<6282 then 5 else (if t<6297 then 2 else 3)))) else (if t<7518 then (if t<6591 then (if t<6431 then 2 else 59) else (if t<6900 then 3 else (if t<7007 then 2 else 7))) else (if t<8127 then (if t<7803 then 2 else (if t<7807 then 3 else 37)) else (if t<8173 then 3 else (if t<8508 then 11 else 2)))))
-def w125 (t : ℕ) : ℕ := (if t<11937 then (if t<9270 then (if t<8600 then (if t<8575 then 3 else 5) else (if t<8905 then 2 else (if t<9023 then 5 else 7))) else (if t<10292 then (if t<9681 then 2 else 3) else (if t<11705 then 2 else (if t<11711 then 5 else 7)))) else (if t<12565 then (if t<12191 then (if t<12031 then 3 else 53) else (if t<12260 then 73 else (if t<12287 then 2 else 11))) else (if t<13080 then (if t<12857 then 5 else (if t<12863 then 13 else 19)) else (if t<13801 then 2 else (if t<14015 then 37 else 5)))))
-def w146 (t : ℕ) : ℕ := (if t<18685 then (if t<17017 then (if t<15615 then (if t<15037 then 2 else 11) else (if t<16255 then 3 else (if t<16347 then 5 else 3))) else (if t<17201 then (if t<17151 then 7 else 3) else (if t<17811 then 103 else (if t<17906 then 3 else 2)))) else (if t<19561 then (if t<18848 then (if t<18687 then 5 else 3) else (if t<18893 then 2 else (if t<19363 then 7 else 17))) else (if t<20702 then (if t<19563 then 31 else (if t<19775 then 3 else 5)) else (if t<22933 then 2 else (if t<22935 then 17 else 3)))))
-def w167 (t : ℕ) : ℕ := (if t<25526 then (if t<24383 then (if t<23423 then (if t<23411 then 2 else 41) else (if t<23875 then 59 else (if t<24063 then 5 else 3))) else (if t<24572 then (if t<24521 then 37 else 7) else (if t<24575 then 2 else (if t<25131 then 5 else 3)))) else (if t<27445 then (if t<25727 then (if t<25715 then 2 else 5) else (if t<26365 then 13 else (if t<26367 then 5 else 3))) else (if t<29045 then (if t<27447 then 5 else (if t<27812 then 3 else 2)) else (if t<29342 then 5 else (if t<29345 then 2 else 5)))))
-def w188 (t : ℕ) : ℕ := (if t<34400 then (if t<32695 then (if t<30987 then (if t<30985 then 3 else 5) else (if t<31213 then 3 else (if t<31215 then 7 else 3))) else (if t<32763 then (if t<32761 then 5 else 181) else (if t<32767 then 3 else (if t<34035 then 7 else 3)))) else (if t<37083 then (if t<35813 then (if t<35623 then 2 else 7) else (if t<36095 then 59 else (if t<37081 then 5 else 11))) else (if t<37787 then (if t<37375 then 3 else (if t<37697 then 5 else 11)) else (if t<38727 then 29 else (if t<39127 then 3 else 11)))))
-def w209 (t : ℕ) : ℕ := (if t<46847 then (if t<45871 then (if t<41405 then (if t<41171 then 2 else 13) else (if t<45113 then 5 else (if t<45867 then 197 else 3))) else (if t<46481 then (if t<46478 then 7 else 2) else (if t<46820 then 53 else (if t<46823 then 2 else 7)))) else (if t<49151 then (if t<48127 then (if t<47751 then 79 else 3) else (if t<49142 then 17 else (if t<49145 then 2 else 5))) else (if t<52323 then (if t<51053 then 23 else (if t<51455 then 19 else 5)) else (if t<52735 then 3 else (if t<54891 then 5 else 3)))))
-def w230 (t : ℕ) : ℕ := (if t<61975 then (if t<58091 then (if t<55625 then (if t<55622 then 5 else 2) else (if t<56057 then 5 else (if t<56063 then 29 else 7))) else (if t<58691 then (if t<58685 then 11 else 5) else (if t<60151 then 19 else (if t<61971 then 7 else 3)))) else (if t<65023 then (if t<62431 then (if t<62427 then 5 else 3) else (if t<62461 then 149 else (if t<62463 then 7 else 3))) else (if t<65535 then (if t<65523 then 7 else (if t<65527 then 3 else 7)) else (if t<68575 then 3 else (if t<68607 then 5 else 3)))))
-def w251 (t : ℕ) : ℕ := (if t<78255 then (if t<74163 then (if t<71247 then (if t<68807 then 107 else 83) else (if t<71627 then 3 else (if t<72191 then 41 else 7))) else (if t<74751 then (if t<74743 then 3 else 41) else (if t<75395 then 3 else (if t<78247 then 5 else 13)))) else (if t<82343 then (if t<78485 then (if t<78482 then 3 else 2) else (if t<79097 then 5 else (if t<82337 then 19 else 137))) else (if t<91743 then (if t<91696 then 67 else (if t<91735 then 2 else 5)) else (if t<92963 then 3 else (if t<93641 then 13 else 29)))))
-def w272 (t : ℕ) : ℕ := (if t<100720 then (if t<97535 then (if t<93695 then (if t<93692 then 37 else 2) else (if t<95503 then 5 else (if t<96255 then 43 else 3))) else (if t<98303 then (if t<98291 then 5 else 227) else (if t<100525 then 197 else (if t<100527 then 5 else 3)))) else (if t<104641 then (if t<100767 then (if t<100765 then 2 else 5) else (if t<102863 then 3 else (if t<102908 then 29 else 2))) else (if t<105463 then (if t<104643 then 269 else (if t<104647 then 3 else 227)) else (if t<105471 then 263 else (if t<109783 then 3 else 311)))))
-def w293 (t : ℕ) : ℕ := (if t<123943 then (if t<112115 then (if t<110415 then (if t<110413 then 3 else 41) else (if t<111245 then 3 else (if t<111251 then 5 else 7))) else (if t<116183 then (if t<112127 then 5 else 31) else (if t<117383 then 223 else (if t<120303 then 7 else 3)))) else (if t<130047 then (if t<124855 then (if t<123951 then 41 else 3) else (if t<124863 then 5 else (if t<124927 then 3 else 11))) else (if t<131055 then (if t<130716 then 3 else (if t<131047 then 2 else 7)) else (if t<136141 then 3 else (if t<136143 then 109 else 3)))))
-def w314 (t : ℕ) : ℕ := (if t<154911 then (if t<148327 then (if t<137615 then (if t<137603 then 5 else 37) else (if t<142422 then 5 else (if t<143255 then 2 else 5))) else (if t<148335 then (if t<148333 then 23 else 19) else (if t<151148 then 3 else (if t<151151 then 2 else 7)))) else (if t<158207 then (if t<156495 then (if t<156438 then 3 else 2) else (if t<156962 then 3 else (if t<156965 then 2 else 5))) else (if t<165620 then (if t<164675 then 7 else (if t<164687 then 5 else 37)) else (if t<165623 then 2 else (if t<183393 then 19 else 3)))))
-def w335 (t : ℕ) : ℕ := (if t<201441 then (if t<191007 then (if t<187283 then (if t<185927 then 5 else 7) else (if t<187295 then 19 else (if t<187391 then 5 else 17))) else (if t<196571 then (if t<192511 then 3 else 11) else (if t<196607 then 17 else (if t<200952 then 421 else 2)))) else (if t<209283 then (if t<204212 then (if t<201535 then 3 else 5) else (if t<204215 then 2 else (if t<205727 then 5 else 409))) else (if t<219583 then (if t<209287 then 3 else (if t<209295 then 13 else 3)) else (if t<220728 then 7 else (if t<220827 then 2 else 3)))))
-def w356 (t : ℕ) : ℕ := (if t<247903 then (if t<224255 then (if t<222500 then (if t<222491 then 13 else 271) else (if t<222503 then 2 else (if t<224231 then 101 else 7))) else (if t<234767 then (if t<229876 then 5 else 2) else (if t<247776 then 13 else (if t<247887 then 2 else 3)))) else (if t<262095 then (if t<249847 then (if t<249711 then 157 else 3) else (if t<249855 then 13 else (if t<260095 then 3 else 5))) else (if t<272160 then (if t<262141 then 3 else (if t<262143 then 11 else 3)) else (if t<272283 then 2 else (if t<274303 then 3 else 19)))))
-def w377 (t : ℕ) : ℕ := (if t<313943 then (if t<298975 then (if t<275231 then (if t<275090 then 3 else 2) else (if t<286511 then 11 else (if t<296655 then 23 else 3))) else (if t<302303 then (if t<302162 then 5 else 2) else (if t<312991 then 503 else (if t<313925 then 7 else 5)))) else (if t<374591 then (if t<329351 then (if t<316415 then 7 else 5) else (if t<366943 then 11 else (if t<374567 then 83 else 463))) else (if t<385023 then (if t<382015 then 7 else (if t<384976 then 5 else 2)) else (if t<390143 then 3 else (if t<392150 then 13 else 2)))))
-def w398 (t : ℕ) : ℕ := (if t<418591 then (if t<403071 then (if t<393215 then (if t<393212 then 19 else 2) else (if t<399922 then 5 else (if t<402883 then 2 else 13))) else (if t<411647 then (if t<408425 then 3 else 5) else (if t<418567 then 73 else (if t<418575 then 89 else 3)))) else (if t<444983 then (if t<421887 then (if t<421855 then 17 else 5) else (if t<439120 then 3 else (if t<439135 then 2 else 5))) else (if t<464735 then (if t<448463 then 7 else (if t<448508 then 277 else 2)) else (if t<495553 then 5 else (if t<495775 then 277 else 5)))))
-def w419 (t : ℕ) : ℕ := (if t<548796 then (if t<524223 then (if t<522865 then (if t<499455 then 19 else 3) else (if t<522867 then 5 else (if t<524191 then 3 else 19))) else (if t<544567 then (if t<544321 then 3 else 113) else (if t<544573 then 131 else (if t<544575 then 227 else 3)))) else (if t<573023 then (if t<548847 then (if t<548845 then 2 else 5) else (if t<548863 then 3 else (if t<550415 then 7 else 5))) else (if t<597951 then (if t<577535 then 11 else (if t<593311 then 5 else 29)) else (if t<604595 then 3 else (if t<604607 then 5 else 157)))))
-def w440 (t : ℕ) : ℕ := (if t<749180 then (if t<733528 then (if t<627851 then (if t<625983 then 2 else 3) else (if t<627863 then 7 else (if t<632783 then 139 else 191))) else (if t<733575 then (if t<733573 then 2 else 53) else (if t<743330 then 3 else (if t<749135 then 2 else 5)))) else (if t<786332 then (if t<769906 then (if t<764031 then 2 else 3) else (if t<769953 then 2 else (if t<786287 then 3 else 37))) else (if t<806125 then (if t<786335 then 2 else (if t<799845 then 5 else 3)) else (if t<806127 then 5 else (if t<806143 then 3 else 13)))))
-def w461 (t : ℕ) : ℕ := (if t<871426 then (if t<823268 then (if t<816860 then (if t<816851 then 2 else 7) else (if t<816863 then 2 else (if t<822911 then 499 else 41))) else (if t<837135 then (if t<823295 then 2 else 5) else (if t<837151 then 3 else (if t<843711 then 7 else 3)))) else (if t<938975 then (if t<883260 then (if t<878241 then 2 else 3) else (if t<889967 then 2 else (if t<919413 then 13 else 3))) else (if t<998847 then (if t<991107 then 5 else (if t<998845 then 3 else 5)) else (if t<998911 then 3 else (if t<1040256 then 967 else 2)))))
-def w482 (t : ℕ) : ℕ := (if t<1097691 then (if t<1048567 then (if t<1048383 then (if t<1045668 then 17 else 2) else (if t<1048441 then 3 else (if t<1048443 then 17 else 3))) else (if t<1089151 then (if t<1048575 then 13 else 3) else (if t<1097215 then 7 else (if t<1097526 then 5 else 2)))) else (if t<1146047 then (if t<1097727 then (if t<1097695 then 3 else 5) else (if t<1100360 then 3 else (if t<1100363 then 2 else 11))) else (if t<1199768 then (if t<1186560 then 7 else (if t<1195903 then 2 else 331)) else (if t<1209215 then 2 else (if t<1229566 then 5 else 2)))))
-def w503 (t : ℕ) : ℕ := (if t<1498268 then (if t<1265567 then (if t<1251967 then (if t<1242186 then 3 else 2) else (if t<1255703 then 19 else (if t<1255727 then 509 else 11))) else (if t<1317407 then (if t<1317362 then 61 else 2) else (if t<1379120 then 7 else (if t<1467057 then 2 else 3)))) else (if t<1540095 then (if t<1528063 then (if t<1498271 then 2 else 199) else (if t<1539813 then 37 else (if t<1540093 then 3 else 271))) else (if t<1572860 then (if t<1560575 then 3 else (if t<1572851 then 5 else 7)) else (if t<1572863 then 2 else (if t<1612240 then 71 else 2)))))
-def w524 (t : ℕ) : ℕ := (if t<1742820 then (if t<1646537 then (if t<1612287 then (if t<1612255 then 3 else 5) else (if t<1633721 then 3 else (if t<1633727 then 197 else 41))) else (if t<1674240 then (if t<1646591 then 37 else 29) else (if t<1674303 then 2 else (if t<1687423 then 3 else 29)))) else (if t<1858802 then (if t<1766521 then (if t<1756543 then 2 else 139) else (if t<1793855 then 17 else (if t<1838827 then 5 else 23))) else (if t<2080386 then (if t<1997691 then 2 else (if t<1997695 then 3 else 5)) else (if t<2080767 then 2 else (if t<2096767 then 3 else 233)))))
-def w545 (t : ℕ) : ℕ := (if t<2292095 then (if t<2178303 then (if t<2097147 then (if t<2097145 then 3 else 5) else (if t<2097151 then 3 else (if t<2178295 then 7 else 5))) else (if t<2195391 then (if t<2195053 then 3 else 7) else (if t<2195455 then 3 else (if t<2200586 then 5 else 2)))) else (if t<2399537 then (if t<2310143 then (if t<2309720 then 5 else 2) else (if t<2373121 then 11 else (if t<2391807 then 41 else 3))) else (if t<2418431 then (if t<2418377 then 7 else (if t<2418383 then 13 else 11)) else (if t<2459086 then 37 else (if t<2503921 then 2 else 7)))))
-def w566 (t : ℕ) : ℕ := (if t<3145703 then (if t<3056127 then (if t<2649782 then (if t<2511455 then 3 else 5) else (if t<2934115 then 2 else (if t<2996543 then 5 else 11))) else (if t<3121151 then (if t<3080191 then 3 else 31) else (if t<3137006 then 11 else (if t<3145151 then 2 else 41)))) else (if t<3199383 then (if t<3145727 then (if t<3145718 then 11 else 2) else (if t<3199336 then 13 else (if t<3199381 then 2 else 223))) else (if t<3224575 then (if t<3224503 then 3 else (if t<3224511 then 269 else 3)) else (if t<3267407 then 5 else (if t<3267455 then 11 else 5)))))
-def w587 (t : ℕ) : ℕ := (if t<3755882 then (if t<3374847 then (if t<3293087 then (if t<3293075 then 2 else 5) else (if t<3348543 then 7 else (if t<3348607 then 3 else 709))) else (if t<3512967 then (if t<3512965 then 3 else 5) else (if t<3559682 then 3 else (if t<3717605 then 2 else 5)))) else (if t<4161535 then (if t<3964177 then (if t<3755885 then 2 else 5) else (if t<3995391 then 7 else (if t<4160773 then 3 else 113))) else (if t<4194295 then (if t<4182673 then 5 else (if t<4182675 then 11 else 3)) else (if t<4194303 then 5 else (if t<4356541 then 3 else 7)))))
-def w608 (t : ℕ) : ℕ := (if t<4836722 then (if t<4390783 then (if t<4390107 then (if t<4356607 then 3 else 17) else (if t<4390765 then 3 else (if t<4390767 then 5 else 3))) else (if t<4401173 then (if t<4390911 then 83 else 3) else (if t<4746243 then 7 else (if t<4783615 then 3 else 5)))) else (if t<5007847 then (if t<4918173 then (if t<4836755 then 2 else 5) else (if t<4956805 then 3 else (if t<4956807 then 5 else 3))) else (if t<5062271 then (if t<5022722 then 13 else (if t<5022815 then 2 else 5)) else (if t<5269448 then 167 else (if t<5269451 then 2 else 11)))))
-def w629 (t : ℕ) : ℕ := (if t<6242303 then (if t<6159255 then (if t<5993075 then (if t<5868231 then 5 else 3) else (if t<5993087 then 5 else (if t<6159253 then 23 else 17))) else (if t<6160375 then (if t<6160336 then 3 else 2) else (if t<6160383 then 5 else (if t<6241160 then 3 else 2)))) else (if t<6398673 then (if t<6291407 then (if t<6290303 then 73 else 29) else (if t<6291443 then 1873 else (if t<6291455 then 23 else 5))) else (if t<6534812 then (if t<6448963 then 3 else (if t<6449007 then 503 else 3)) else (if t<6534815 then 2 else (if t<6534887 then 5 else 73)))))
-def w650 (t : ℕ) : ℕ := (if t<7025935 then (if t<6586367 then (if t<6586148 then (if t<6585161 then 71 else 11) else (if t<6586151 then 2 else (if t<6586175 then 11 else 5))) else (if t<6696963 then (if t<6696961 then 1091 else 31) else (if t<6749695 then 3 else (if t<7025931 then 5 else 3)))) else (if t<7435211 then (if t<7119365 then (if t<7066087 then 5 else 7) else (if t<7175423 then 5 else (if t<7377260 then 163 else 2))) else (if t<7990767 then (if t<7511765 then 7 else (if t<7511771 then 5 else 1663)) else (if t<7990783 then 3 else (if t<8321547 then 59 else 3)))))
-def w671 (t : ℕ) : ℕ := (if t<8781535 then (if t<8713083 then (if t<8388583 then (if t<8388543 then 7 else 3) else (if t<8388591 then 7 else (if t<8388607 then 3 else 47))) else (if t<8713215 then (if t<8713183 then 3 else 179) else (if t<8780215 then 3 else (if t<8781531 then 5 else 3)))) else (if t<9238883 then (if t<8781823 then (if t<8781567 then 5 else 3) else (if t<8802347 then 1973 else (if t<9238880 then 263 else 2))) else (if t<9240575 then (if t<9240563 then 19 else 1709) else (if t<9567231 then 5 else (if t<9598010 then 3 else 2)))))
-def w691 (t : ℕ) : ℕ := (if t<12318511 then (if t<10124543 then (if t<9913611 then (if t<9836347 then 5 else 1303) else (if t<9913615 then 3 else (if t<10045631 then 5 else 2671))) else (if t<11736463 then (if t<10538897 then 11 else 1699) else (if t<11986175 then 23 else (if t<12318507 then 5 else 3)))) else (if t<12582815 then (if t<12320767 then (if t<12320673 then 43 else 3) else (if t<12580607 then 17 else (if t<12582812 then 13 else 2))) else (if t<12897880 then (if t<12582887 then 5 else (if t<12582911 then 47 else 11)) else (if t<12897927 then 2 else (if t<12898015 then 3 else 5)))))
-def w712 (t : ℕ) : ℕ := (if t<14350847 then (if t<13394167 then (if t<13172297 then (if t<13069775 then 31 else 5) else (if t<13172303 then 17 else (if t<13172351 then 31 else 29))) else (if t<13394175 then (if t<13394173 then 41 else 13) else (if t<14051863 then 3 else (if t<14051871 then 7 else 3)))) else (if t<15981567 then (if t<14870417 then (if t<14754521 then 7 else 17) else (if t<14870423 then 29 else (if t<15981535 then 241 else 5))) else (if t<17426167 then (if t<16777087 then 3 else (if t<16777167 then 71 else 3)) else (if t<17426173 then 11 else (if t<17426175 then 17 else 3)))))
-def w733 (t : ℕ) : ℕ := (if t<19672695 then (if t<18481010 then (if t<17563135 then (if t<17563071 then 7 else 3) else (if t<18477761 then 5 else (if t<18477767 then 53 else 7))) else (if t<18481151 then (if t<18481127 then 2 else 7) else (if t<19134463 then 13 else (if t<19196021 then 19 else 13)))) else (if t<20249087 then (if t<19827231 then (if t<19827223 then 3 else 13) else (if t<20091260 then 3 else (if t<20091263 then 2 else 17))) else (if t<23472880 then (if t<21077795 then 43 else (if t<21077807 then 5 else 17)) else (if t<23472927 then 2 else (if t<23972303 then 3 else 47)))))
-def w754 (t : ℕ) : ℕ := (if t<25165775 then (if t<24641503 then (if t<24637023 then (if t<24637015 then 13 else 5) else (if t<24641347 then 3 else (if t<24641488 then 17 else 2))) else (if t<25161215 then (if t<24641535 then 29 else 3) else (if t<25165631 then 5 else (if t<25165751 then 233 else 13)))) else (if t<26139260 then (if t<25594695 then (if t<25165823 then 5 else 19) else (if t<25795855 then 3 else (if t<26139251 then 5 else 17))) else (if t<26344607 then (if t<26139263 then 2 else (if t<26344595 then 41 else 5)) else (if t<26344703 then 2767 else (if t<26788335 then 7 else 3)))))
-def w775 (t : ℕ) : ℕ := (if t<33554335 then (if t<29740835 then (if t<28103743 then (if t<28103727 then 7 else 3) else (if t<28701695 then 2111 else (if t<29509043 then 5 else 751))) else (if t<31963071 then (if t<29740847 then 5 else 149) else (if t<31963135 then 3 else (if t<33554175 then 5 else 3)))) else (if t<35126127 then (if t<33554431 then (if t<33554367 then 5 else 3) else (if t<34852335 then 31 else (if t<34852351 then 3 else 79))) else (if t<35209391 then (if t<35126143 then 3 else (if t<35126271 then 13 else 3)) else (if t<36955523 then 7 else (if t<36955535 then 11 else 5)))))
-def w796 (t : ℕ) : ℕ := (if t<40498175 then (if t<39345391 then (if t<36962303 then (if t<36962255 then 743 else 5) else (if t<38268927 then 7 else (if t<38693642 then 3 else 2))) else (if t<39654463 then (if t<39654447 then 409 else 3) else (if t<40182521 then 19 else (if t<40182527 then 71 else 7)))) else (if t<47944607 then (if t<42155615 then (if t<42155591 then 5 else 743) else (if t<46945761 then 5 else (if t<46945855 then 3 else 5))) else (if t<49274047 then (if t<47944703 then 17 else (if t<49274031 then 41 else 3)) else (if t<49282695 then 37 else (if t<49282930 then 3 else 2)))))
-def w817 (t : ℕ) : ℕ := (if t<51591711 then (if t<50331503 then (if t<50322431 then (if t<49283071 then 3 else 3659) else (if t<50331251 then 17 else (if t<50331263 then 2707 else 97))) else (if t<50331551 then (if t<50331548 then 53 else 2) else (if t<50331647 then 19 else (if t<51591523 then 6563 else 5821)))) else (if t<53576671 then (if t<52278521 then (if t<52278503 then 3 else 29) else (if t<52278527 then 37 else (if t<52689215 then 7 else 5))) else (if t<53576703 then (if t<53576695 then 71 else (if t<53576701 then 5 else 3389)) else (if t<56207455 then 3 else (if t<56207487 then 5 else 3)))))
-def w838 (t : ℕ) : ℕ := (if t<69704695 then (if t<67108333 then (if t<63926271 then (if t<59481695 then 37 else 5) else (if t<67096573 then 3 else (if t<67096575 then 397 else 3))) else (if t<67108735 then (if t<67108335 then 17 else 3) else (if t<67108863 then 5 else (if t<69704671 then 3 else 223)))) else (if t<70418642 then (if t<70252255 then (if t<69704703 then 5 else 3) else (if t<70252287 then 5 else (if t<70252543 then 3 else 2609))) else (if t<73911071 then (if t<70418783 then 2 else (if t<73911047 then 79 else 7)) else (if t<73924466 then 13 else (if t<73924607 then 2 else 641)))))
-def w859 (t : ℕ) : ℕ := (if t<80996351 then (if t<79308927 then (if t<78690736 then (if t<77387567 then 5 else 251) else (if t<78690783 then 2 else (if t<79308895 then 3 else 5))) else (if t<80365043 then (if t<80365007 then 3 else 193) else (if t<80365052 then 11 else (if t<80365055 then 2 else 5)))) else (if t<98548063 then (if t<93891711 then (if t<84311183 then 173 else 11) else (if t<95889215 then 3 else (if t<95889407 then 5 else 419))) else (if t<98566143 then (if t<98548095 then 127 else (if t<98565955 then 3 else 5)) else (if t<100644860 then 3 else (if t<100644863 then 2 else 11)))))
-def w880 (t : ℕ) : ℕ := (if t<104557055 then (if t<100663295 then (if t<100662527 then (if t<100662503 then 2 else 41) else (if t<100663007 then 7 else (if t<100663103 then 19 else 17))) else (if t<103183047 then (if t<102378736 then 5 else 2) else (if t<103183423 then 3 else (if t<104557007 then 7 else 4079)))) else (if t<107153407 then (if t<105378431 then (if t<105378383 then 5 else 11) else (if t<105378815 then 29 else (if t<107153343 then 5 else 3))) else (if t<112414975 then (if t<107995135 then 19 else (if t<112414911 then 5 else 3)) else (if t<114806783 then 5 else (if t<118036175 then 7 else 5)))))
-def w901 (t : ℕ) : ℕ := (if t<134216703 then (if t<134193147 then (if t<127852285 then (if t<123168768 then 67 else 2) else (if t<127852287 then 5 else (if t<127852543 then 3 else 7))) else (if t<134216667 then (if t<134193151 then 3 else 1381) else (if t<134216671 then 3 else (if t<134216701 then 229 else 31)))) else (if t<139409343 then (if t<134217463 then (if t<134217343 then 3 else 13) else (if t<134217471 then 19 else (if t<134217727 then 3 else 7))) else (if t<140837285 then (if t<140504575 then 3 else (if t<140505087 then 5 else 3)) else (if t<140837567 then 5 else (if t<145816200 then 13 else 2)))))
-def w922 (t : ℕ) : ℕ := (if t<160730087 then (if t<153047682 then (if t<147848933 then (if t<147848792 then 7 else 2) else (if t<147849023 then 61 else (if t<147849215 then 7 else 5))) else (if t<154774571 then (if t<153075711 then 2 else 3) else (if t<157381473 then 7 else (if t<160730015 then 3 else 5)))) else (if t<187783047 then (if t<160730111 then (if t<160730105 then 7 else 5) else (if t<161992703 then 199 else (if t<168622463 then 23 else 41))) else (if t<191778815 then (if t<191778428 then 3 else (if t<191778431 then 2 else 13)) else (if t<197131723 then 5 else (if t<197131911 then 83 else 3)))))
-def w943 (t : ℕ) : ℕ := (if t<209114087 then (if t<201326207 then (if t<201289727 then (if t<201289721 then 11 else 23) else (if t<201325007 then 31 else (if t<201326015 then 13 else 5))) else (if t<205747080 then (if t<201326591 then 29 else 1223) else (if t<206366001 then 2 else (if t<206366095 then 3 else 5)))) else (if t<215950722 then (if t<210757631 then (if t<210756767 then 7 else 13) else (if t<214306807 then 7 else (if t<214306815 then 11 else 3))) else (if t<224829951 then (if t<215990271 then 2 else (if t<224829823 then 3 else 67)) else (if t<229613567 then 3 else (if t<236072210 then 2711 else 2)))))
-def w964 (t : ℕ) : ℕ := (if t<268434943 then (if t<255705087 then (if t<255658266 then (if t<246337537 then 37 else 593) else (if t<255704571 then 2 else (if t<255704575 then 3 else 5))) else (if t<268386303 then (if t<268386295 then 3 else 5) else (if t<268433335 then 3 else (if t<268433343 then 5 else 3)))) else (if t<278818815 then (if t<278818687 then (if t<268435455 then 7 else 3) else (if t<278818783 then 7 else (if t<278818813 then 149 else 7))) else (if t<281010175 then (if t<281009023 then 3 else (if t<281009151 then 1051 else 3)) else (if t<291632401 then 5 else (if t<295697585 then 3917 else 5)))))
-def w985 (t : ℕ) : ℕ := (if t<321460211 then (if t<309549143 then (if t<295698431 then (if t<295698047 then 23 else 131) else (if t<306095365 then 7 else (if t<309549002 then 5 else 2))) else (if t<314763088 then (if t<314762947 then 101 else 149) else (if t<321460031 then 2 else (if t<321460175 then 19 else 5)))) else (if t<369506306 then (if t<323985407 then (if t<321460223 then 53 else 7) else (if t<337244735 then 107 else (if t<337244927 then 5 else 19))) else (if t<383556863 then (if t<375566095 then 2 else (if t<383556857 then 5 else 19)) else (if t<383557631 then 4621 else (if t<394192381 then 349 else 11)))))
-def w1006 (t : ℕ) : ℕ := (if t<402653183 then (if t<402579455 then (if t<394264063 then (if t<394263823 then 3 else 37) else (if t<394264575 then 367 else (if t<402579443 then 3 else 7))) else (if t<402652031 then (if t<402650003 then 5 else 7) else (if t<402652391 then 967 else (if t<402652415 then 2551 else 5)))) else (if t<418228175 then (if t<412732003 then (if t<411494161 then 47 else 13) else (if t<412732191 then 19 else (if t<418228031 then 3 else 13))) else (if t<428613375 then (if t<421513727 then 5 else (if t<421515263 then 19 else 13)) else (if t<428613565 then 3 else (if t<428613567 then 5 else 3)))))
-def w1027 (t : ℕ) : ℕ := (if t<511316533 then (if t<449659903 then (if t<431980543 then (if t<431901445 then 41 else 5) else (if t<437448602 then 71 else (if t<449659647 then 2 else 3))) else (if t<459227135 then (if t<459143048 then 7 else 2) else (if t<472144421 then 5 else (if t<492675075 then 7 else 3)))) else (if t<536772607 then (if t<511410175 then (if t<511409151 then 7 else 3) else (if t<535366920 then 5 else (if t<536772591 then 2 else 3))) else (if t<536869887 then (if t<536866671 then 7 else (if t<536869375 then 3 else 5)) else (if t<536870911 then 3 else (if t<557637375 then 233 else 3)))))
-def w1048 (t : ℕ) : ℕ := (if t<617241242 then (if t<591288575 then (if t<563349143 then (if t<562020351 then 7 else 3) else (if t<583264803 then 7 else (if t<591288572 then 3 else 2))) else (if t<612190731 then (if t<591396863 then 5 else 37) else (if t<612302845 then 3 else (if t<612302847 then 5 else 3)))) else (if t<642920348 then (if t<619098287 then (if t<619098005 then 2 else 5) else (if t<629525895 then 163 else (if t<642920063 then 3 else 317))) else (if t<642920447 then (if t<642920351 then 2 else (if t<642920423 then 601 else 19)) else (if t<647852168 then 13 else (if t<647970815 then 2 else 5)))))
-def w1069 (t : ℕ) : ℕ := (if t<788527600 then (if t<767113727 then (if t<739012613 then (if t<674489855 then 7151 else 5) else (if t<751132191 then 67 else (if t<767113715 then 3 else 5))) else (if t<788384763 then (if t<767115263 then 1129 else 103) else (if t<788384767 then 3 else (if t<788526895 then 2521 else 5)))) else (if t<805304063 then (if t<788529151 then (if t<788528127 then 2 else 3) else (if t<805158887 then 1171 else (if t<805158911 then 13 else 109))) else (if t<822988323 then (if t<805304783 then 47 else (if t<805306367 then 113 else 15683)) else (if t<825464383 then 3 else (if t<843027071 then 61 else 29)))))
-def w1090 (t : ℕ) : ℕ := (if t<918454271 then (if t<857227263 then (if t<857227131 then (if t<857226751 then 5 else 17) else (if t<857227135 then 3 else (if t<857227231 then 5 else 7))) else (if t<899319807 then (if t<874897205 then 3 else 5) else (if t<918286097 then 3 else (if t<918454268 then 71 else 2)))) else (if t<1022818303 then (if t<944289266 then (if t<944288843 then 7 else 89) else (if t<985350151 then 2 else (if t<1022818287 then 6529 else 3))) else (if t<1073545215 then (if t<1022820351 then 13 else (if t<1073545183 then 3 else 1483)) else (if t<1073739775 then 3 else (if t<1073741823 then 5 else 3)))))
-def w1111 (t : ℕ) : ℕ := (if t<1259051791 then (if t<1182793727 then (if t<1124036607 then (if t<1115275135 then 20047 else 5) else (if t<1126698287 then 3 else (if t<1182790343 then 11 else 7))) else (if t<1224605695 then (if t<1224605691 then 1697 else 3) else (if t<1238196011 then 5 else (if t<1238196575 then 13 else 5)))) else (if t<1285840847 then (if t<1285840127 then (if t<1259052355 then 29 else 5) else (if t<1285840697 then 11 else (if t<1285840703 then 433 else 7))) else (if t<1348978943 then (if t<1295704337 then 31 else (if t<1295941631 then 43 else 97)) else (if t<1348979711 then 13 else (if t<1478025227 then 191 else 7)))))
-def w1132 (t : ℕ) : ℕ := (if t<1610608127 then (if t<1577053791 then (if t<1534227455 then (if t<1534227431 then 43 else 11) else (if t<1534230527 then 5 else (if t<1576769488 then 6547 else 2))) else (if t<1577058303 then (if t<1577056255 then 3 else 5) else (if t<1610317775 then 3 else (if t<1610317823 then 5 else 1663)))) else (if t<1650928767 then (if t<1610612735 then (if t<1610609567 then 349 else 7) else (if t<1645976647 then 5 else (if t<1650928015 then 7 else 5))) else (if t<1714453503 then (if t<1672912703 then 3 else (if t<1686054143 then 7 else 293)) else (if t<1714454263 then 3 else (if t<1714454271 then 181 else 3)))))
-def w1153 (t : ℕ) : ℕ := (if t<2045636575 then (if t<1836908537 then (if t<1749794411 then (if t<1727922175 then 457 else 5) else (if t<1798638591 then 17 else (if t<1798639615 then 3 else 5))) else (if t<1888577687 then (if t<1836908543 then 59 else 19) else (if t<1888578533 then 151 else (if t<1970700303 then 43 else 3)))) else (if t<2147479423 then (if t<2045640703 then (if t<2045636607 then 5 else 3) else (if t<2147090367 then 89 else (if t<2147090431 then 3 else 7247))) else (if t<2333059213 then (if t<2230549503 then 17 else (if t<2248073215 then 3 else 5)) else (if t<2333059215 then 43 else (if t<2365582802 then 3 else 2)))))
-def w1174 (t : ℕ) : ℕ := (if t<2571681407 then (if t<2476392023 then (if t<2449211383 then (if t<2365587455 then 8243 else 5) else (if t<2449211391 then 41 else (if t<2468964971 then 3 else 11))) else (if t<2518103583 then (if t<2476393151 then 7 else 15443) else (if t<2563934088 then 3 else (if t<2571680255 then 2 else 5)))) else (if t<3004528720 then (if t<2591883263 then (if t<2571681695 then 19 else 5) else (if t<2697959423 then 37 else (if t<2956050455 then 61 else 5))) else (if t<3068461055 then (if t<3068454863 then 2 else (if t<3068454911 then 23 else 659)) else (if t<3153538977 then 5 else (if t<3154107583 then 3 else 11)))))
-def w1195 (t : ℕ) : ℕ := (if t<3372109823 then (if t<3221225471 then (if t<3220635551 then (if t<3154116607 then 3 else 17) else (if t<3220635647 then 7 else (if t<3221216255 then 2141 else 5))) else (if t<3301857535 then (if t<3291953295 then 431 else 3) else (if t<3345825407 then 5 else (if t<3372108287 then 199 else 17)))) else (if t<3499588820 then (if t<3428908527 then (if t<3428907007 then 7057 else 359) else (if t<3428908543 then 3 else (if t<3455211567 then 31 else 3))) else (if t<3597279231 then (if t<3499588823 then 2 else (if t<3597277183 then 67 else 467)) else (if t<3673817075 then 3 else (if t<3673817087 then 5 else 47)))))
-def w1216 (t : ℕ) : ℕ := (if t<4294967295 then (if t<4294180735 then (if t<4091273151 then (if t<3777157067 then 5 else 5309) else (if t<4091273215 then 3 else (if t<4091281407 then 5 else 3))) else (if t<4294955005 then (if t<4294180863 then 5 else 3) else (if t<4294955007 then 5 else (if t<4294967293 then 3 else 9241)))) else (if t<4731161375 then (if t<4496144383 then (if t<4461100543 then 3 else 17) else (if t<4496146431 then 59 else (if t<4730308466 then 3 else 2))) else (if t<4898422783 then (if t<4731174911 then 5 else (if t<4898422767 then 23 else 3)) else (if t<4952784047 then 1129 else (if t<4952786303 then 2707 else 7589)))))
-def w1237 (t : ℕ) : ℕ := (if t<6442432508 then (if t<6136909727 then (if t<5143362791 then (if t<5143360511 then 23 else 29) else (if t<5395918847 then 7 else (if t<6009057441 then 11 else 3))) else (if t<6308215167 then (if t<6307077955 then 13 else 5) else (if t<6308220805 then 3 else (if t<6308220807 then 5 else 3)))) else (if t<6603715071 then (if t<6442450940 then (if t<6442438271 then 2 else 59) else (if t<6442450943 then 2 else (if t<6603712063 then 101 else 13))) else (if t<6857814015 then (if t<6744216575 then 3 else (if t<6744219647 then 5 else 11)) else (if t<6857817055 then 3 else (if t<7194558463 then 5 else 10103)))))
-def w1258 (t : ℕ) : ℕ := (if t<9460616933 then (if t<8589934587 then (if t<7554310751 then (if t<7347634175 then 11 else 5) else (if t<8588361471 then 13 else (if t<8589910015 then 3 else 5))) else (if t<8992288767 then (if t<8589934591 then 3 else 7) else (if t<8992292863 then 3 else (if t<9013586162 then 193 else 2)))) else (if t<9796845567 then (if t<9462331211 then (if t<9462331208 then 19 else 2) else (if t<9462349823 then 2861 else (if t<9796845535 then 797 else 5))) else (if t<10072414335 then (if t<9905568095 then 3 else (if t<9905572607 then 5 else 7)) else (if t<10072418800 then 3 else (if t<10286721023 then 2 else 101)))))
-def w1279 (t : ℕ) : ℕ := (if t<12884901881 then (if t<12616441615 then (if t<12018114883 then (if t<10791837695 then 1087 else 5) else (if t<12273819455 then 67 else (if t<12614155911 then 5 else 3))) else (if t<12882542207 then (if t<12616466431 then 5 else 19) else (if t<12884865017 then 59 else (if t<12884876543 then 31 else 7)))) else (if t<13715634111 then (if t<13207424127 then (if t<12884901887 then 109 else 11) else (if t<13488439295 then 3 else (if t<13715628031 then 5 else 7))) else (if t<14695268303 then (if t<14389116880 then 3 else (if t<14389116927 then 2 else 3)) else (if t<14695268351 then 31 else (if t<15108621503 then 131 else 1693)))))
-def w1300 (t : ℕ) : ℕ := (if t<18027172325 then (if t<17179835391 then (if t<16365092607 then (if t<16365092605 then 2 else 5) else (if t<17176722943 then 3 else (if t<17179820023 then 23 else 29))) else (if t<17179869183 then (if t<17179869175 then 3 else 5) else (if t<17984577535 then 3 else (if t<17984585727 then 5 else 3)))) else (if t<19811136191 then (if t<18924662423 then (if t<18921233867 then 5 else 5237) else (if t<18924699647 then 73 else (if t<19593691135 then 7 else 5))) else (if t<21583675391 then (if t<20144828671 then 7 else (if t<20511463368 then 11 else 2)) else (if t<24036229767 then 1093 else (if t<24547638908 then 3 else 2)))))
-def w1321 (t : ℕ) : ℕ := (if t<29390536703 then (if t<25769803763 then (if t<25232883231 then (if t<25232883223 then 11 else 8089) else (if t<25765084415 then 3 else (if t<25769753087 then 5 else 13))) else (if t<26976866303 then (if t<25769803775 then 11 else 5) else (if t<27431256063 then 467 else (if t<28778233855 then 3 else 5)))) else (if t<34353445887 then (if t<31285427905 then (if t<30217243007 then 11 else 7) else (if t<32730185211 then 5 else (if t<32730185215 then 3 else 5))) else (if t<34359738367 then (if t<34359670783 then 3 else (if t<34359738351 then 33773 else 3)) else (if t<35969155071 then 31 else (if t<36054344651 then 3 else 13)))))
-def w (t : ℕ) : ℕ := (if t<8387071 then (if t<185915 then (if t<23240 then (if t<3148 then (if t<1183 then (if t<812 then w0 t else w20 t) else (if t<1981 then w41 t else w62 t)) else (if t<8571 then (if t<4671 then w83 t else w104 t) else (if t<14522 then w125 t else w146 t))) else (if t<68801 then (if t<39242 then (if t<30075 then w167 t else w188 t) else (if t<54895 then w209 t else w230 t)) else (if t<109791 then (if t<93647 then w251 t else w272 t) else (if t<137215 then w293 t else w314 t)))) else (if t<1239201 then (if t<499453 then (if t<274431 then (if t<220831 then w335 t else w356 t) else (if t<393167 then w377 t else w398 t)) else (if t<816482 then (if t<619600 then w419 t else w440 t) else (if t<1040383 then w461 t else w482 t))) else (if t<3292580 then (if t<2097135 then (if t<1612251 then w503 t else w524 t) else (if t<2503923 then w545 t else w566 t)) else (if t<5299565 then (if t<4356543 then w587 t else w608 t) else (if t<6534911 then w629 t else w650 t))))) else (if t<394192383 then (if t<57403391 then (if t<23972351 then (if t<13069631 then (if t<9673445 then w671 t else w691 t) else (if t<17563063 then w712 t else w733 t)) else (if t<36962021 then (if t<26998783 then w754 t else w775 t) else (if t<49282977 then w796 t else w817 t))) else (if t<147822143 then (if t<100662500 then (if t<76537855 then w838 t else w859 t) else (if t<118963391 then w880 t else w901 t)) else (if t<237926687 then (if t<197132287 then w922 t else w943 t) else (if t<295697867 then w964 t else w985 t)))) else (if t<2365584383 then (if t<843027455 then (if t<562018303 then (if t<428613631 then w1006 t else w1027 t) else (if t<674489471 then w1048 t else w1069 t)) else (if t<1502264383 then (if t<1115274751 then w1090 t else w1111 t) else (if t<1727605783 then w1132 t else w1153 t))) else (if t<7347634151 then (if t<3777155375 then (if t<3154112511 then w1174 t else w1195 t) else (if t<5036207167 then w1216 t else w1237 t)) else (if t<15642713952 then (if t<10286725583 then w1258 t else w1279 t) else (if t<25228311823 then w1300 t else w1321 t))))))
-def l0 : List ℕ := [563, 617, 743, 751, 761, 823, 883, 887, 991, 1087]
-def l1 : List ℕ := [1487, 1523, 1531, 1597, 1607, 1663, 1741, 1951, 2143]
-def l2 : List ℕ := [2927, 3251, 3301, 4327]
-def l3 : List ℕ := [4943, 6143, 8191]
-def l4 : List ℕ := [9343, 9781, 9887, 11467, 13183, 13723, 15493, 15607, 16381]
-def l5 : List ℕ := [18047, 18541, 26161, 26717, 28031, 31231, 34303, 34403]
-def l6 : List ℕ := [39551, 48767, 50263, 50383, 51431, 52321, 55207, 68071]
-def l7 : List ℕ := [74167, 79103, 82811, 90227, 92957, 102107, 102911, 106871, 117371, 131071]
-def l8 : List ℕ := [144383, 149503, 156511, 156971, 183487, 195071, 196583, 205817, 205823, 210943, 232367, 234743, 249727, 261433, 262111, 272287, 274423, 275207]
-def l9 : List ℕ := [288767, 302297, 309823, 313931, 316391, 331241, 366787, 371831, 393143, 403063, 408431, 469487, 499423, 524221, 524287, 550181]
-def l10 : List ℕ := [658703, 749183, 770047, 780287, 786431, 823271, 896927, 1048447, 1048573, 1100831]
-def l11 : List ℕ := [1155071, 1209191, 1251961, 1599691, 1633703, 1646543, 1674271, 1756483, 1877951, 2091337, 2178271, 2195383]
-def l12 : List ℕ := [2478403, 2511407, 2996537, 3079627, 3145721, 3267443, 3293183, 3348481, 3485641, 3587711, 4194271]
-def l13 : List ℕ := [4619441, 4620281, 6291437, 6697087, 8713087]
-def l14 : List ℕ := [9673511, 10538903, 12797347, 16777183]
-def l15 : List ℕ := [19346891, 20091251, 25594693, 26788351, 33548287, 33554167]
-def l16 : List ℕ := [38693783, 40182503, 52689191, 52689407, 59018087, 59481671, 63926143, 67108351]
-def l17 : List ℕ := [73924511, 84311231, 100663097, 104557043, 118963343, 139409407]
-def l18 : List ℕ := [168622367, 197096191, 201325001, 209114111, 210756863, 214306783, 281674571]
-def l19 : List ℕ := [295644287, 306151423]
-def l20 : List ℕ := [591395171, 805304831, 836456063, 836456351]
-def l21 : List ℕ := [1166529607, 1672912127, 1686054911, 2147477503, 2147483647]
-def l22 : List ℕ := [2365580687, 2697957887, 3154110403, 3428908927, 3941400607, 4461099007]
-def l23 : List ℕ := [6441271103, 6442432511, 8182546303]
-def l24 : List ℕ := [13207430143, 13488433151]
-def l25 : List ℕ := [18924662417, 20573442047, 24547638911]
-end OzanSearch.ReplayData
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible25 (T : Finset ℕ) := ¬feasible 18354274304 T
+theorem a25 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 36708548608 C) (c : entryCheck w l25 18354274304 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible25 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b25x0 : Impossible25 t1427 := a25 u1427 [] trivial
+theorem b25x1 : Impossible25 t1429 := a25 u1429 [] trivial
+theorem b25x2 : Impossible25 t1432 := a25 u1432 [] trivial
+theorem b25x3 : Impossible25 t1433 := a25 u1433 [] trivial
+end OzanSearch.Flat
 
-namespace OzanSearch.Table
+namespace OzanSearch.Flat
 open ReplayData
-def ids0 : List ℕ := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97]
-def r0b0 : List Row := [(0,[0]),(1,[1, 98, 99, 100]),(2,[2, 101, 102, 103]),(3,[3, 104]),(4,[4, 105]),(5,[])]
-def r0b1 : List Row := [(6,[]),(7,[7, 106, 107, 108]),(8,[8, 109, 110, 111]),(9,[]),(10,[]),(11,[])]
-def r0b2 : List Row := [(12,[]),(13,[13, 112, 113, 114]),(14,[14, 115, 116, 117]),(15,[15, 118, 119, 120]),(16,[16, 121, 122, 123]),(17,[17, 124, 125, 126, 127, 128, 129, 130])]
-def r0b3 : List Row := [(18,[18, 131, 132, 133, 134, 135, 136, 137]),(19,[138, 139, 140]),(20,[]),(21,[]),(22,[]),(23,[])]
-def r0b4 : List Row := [(24,[]),(25,[141]),(26,[]),(27,[]),(28,[]),(29,[])]
-def r0b5 : List Row := [(30,[]),(31,[]),(32,[]),(33,[]),(34,[]),(35,[])]
-def r0b6 : List Row := [(36,[]),(37,[]),(38,[]),(39,[]),(40,[]),(41,[])]
-def r0b7 : List Row := [(42,[]),(43,[]),(44,[142, 143, 144, 145, 146, 147, 148]),(45,[]),(46,[]),(47,[])]
-def r0b8 : List Row := [(48,[]),(49,[]),(50,[]),(51,[51, 149]),(52,[150]),(53,[151])]
-def r0b9 : List Row := [(54,[]),(55,[]),(56,[]),(57,[]),(58,[]),(59,[])]
-def r0b10 : List Row := [(60,[]),(61,[]),(62,[]),(63,[]),(64,[]),(65,[])]
-def r0b11 : List Row := [(66,[]),(67,[]),(68,[]),(69,[]),(70,[]),(71,[])]
-def r0b12 : List Row := [(72,[]),(73,[]),(74,[]),(75,[]),(76,[]),(77,[])]
-def r0b13 : List Row := [(78,[]),(79,[]),(80,[]),(81,[]),(82,[]),(83,[])]
-def r0b14 : List Row := [(84,[]),(85,[]),(86,[]),(87,[]),(88,[]),(89,[])]
-def r0b15 : List Row := [(90,[]),(91,[]),(92,[]),(93,[]),(94,[]),(95,[])]
-def r0b16 : List Row := [(96,[]),(97,[])]
-def rows0 := r0b0 ++ r0b1 ++ r0b2 ++ r0b3 ++ r0b4 ++ r0b5 ++ r0b6 ++ r0b7 ++ r0b8 ++ r0b9 ++ r0b10 ++ r0b11 ++ r0b12 ++ r0b13 ++ r0b14 ++ r0b15 ++ r0b16
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids1 : List ℕ := [0, 1, 98, 99, 100, 2, 101, 102, 103, 3, 104, 4, 105, 7, 106, 107, 108, 8, 109, 110, 111, 13, 112, 113, 114, 14, 115, 116, 117, 15, 118, 119, 120, 16, 121, 122, 123, 17, 124, 125, 126, 127, 128, 129, 130, 18, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 51, 149, 150, 151]
-def r1b0 : List Row := [(0,[0, 152, 153]),(1,[1, 157]),(98,[98, 155]),(99,[99, 154]),(100,[100, 156]),(2,[])]
-def r1b1 : List Row := [(101,[161, 162, 163]),(102,[102, 158, 159, 160]),(103,[164, 165, 166]),(3,[171, 172, 173]),(104,[104, 167, 168, 169, 170]),(4,[])]
-def r1b2 : List Row := [(105,[174, 175, 176, 177]),(7,[]),(106,[]),(107,[]),(108,[]),(8,[])]
-def r1b3 : List Row := [(109,[]),(110,[]),(111,[]),(13,[13]),(112,[112]),(113,[113])]
-def r1b4 : List Row := [(114,[114]),(14,[]),(115,[]),(116,[116]),(117,[]),(15,[])]
-def r1b5 : List Row := [(118,[]),(119,[119, 178]),(120,[]),(16,[]),(121,[]),(122,[])]
-def r1b6 : List Row := [(123,[]),(17,[]),(124,[]),(125,[]),(126,[]),(127,[])]
-def r1b7 : List Row := [(128,[]),(129,[]),(130,[]),(18,[]),(131,[]),(132,[])]
-def r1b8 : List Row := [(133,[]),(134,[]),(135,[]),(136,[]),(137,[]),(138,[])]
-def r1b9 : List Row := [(139,[]),(140,[]),(141,[]),(142,[]),(143,[]),(144,[])]
-def r1b10 : List Row := [(145,[]),(146,[]),(147,[]),(148,[]),(51,[]),(149,[])]
-def r1b11 : List Row := [(150,[]),(151,[])]
-def rows1 := r1b0 ++ r1b1 ++ r1b2 ++ r1b3 ++ r1b4 ++ r1b5 ++ r1b6 ++ r1b7 ++ r1b8 ++ r1b9 ++ r1b10 ++ r1b11
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids2 : List ℕ := [0, 152, 153, 1, 98, 99, 154, 155, 100, 156, 157, 102, 158, 159, 160, 161, 162, 163, 164, 165, 166, 104, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 13, 112, 113, 114, 116, 119, 178]
-def r2b0 : List Row := [(0,[0]),(152,[152]),(153,[153]),(1,[]),(98,[]),(99,[])]
-def r2b1 : List Row := [(154,[]),(155,[]),(100,[]),(156,[]),(157,[]),(102,[])]
-def r2b2 : List Row := [(158,[]),(159,[]),(160,[]),(161,[]),(162,[]),(163,[])]
-def r2b3 : List Row := [(164,[]),(165,[]),(166,[]),(104,[]),(167,[]),(168,[])]
-def r2b4 : List Row := [(169,[]),(170,[]),(171,[]),(172,[]),(173,[]),(174,[])]
-def r2b5 : List Row := [(175,[]),(176,[]),(177,[]),(13,[]),(112,[]),(113,[])]
-def r2b6 : List Row := [(114,[]),(116,[]),(119,[]),(178,[])]
-def rows2 := r2b0 ++ r2b1 ++ r2b2 ++ r2b3 ++ r2b4 ++ r2b5 ++ r2b6
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids3 : List ℕ := [0, 152, 153]
-def r3b0 : List Row := [(0,[0, 181]),(152,[152, 179]),(153,[153, 180])]
-def rows3 := r3b0
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids4 : List ℕ := [0, 152, 179, 153, 180, 181]
-def r4b0 : List Row := [(0,[0, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336]),(152,[152, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227]),(179,[179, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]),(153,[153, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273]),(180,[180, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258]),(181,[181, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316])]
-def rows4 := r4b0
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids5 : List ℕ := [0, 152, 179, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 153, 180, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 181, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336]
-def r5b0 : List Row := [(0,[]),(152,[152, 433, 434, 435, 436, 437]),(179,[179, 399, 400, 401, 402, 403]),(182,[182, 349, 350, 351]),(183,[183, 339]),(184,[184, 337])]
-def r5b1 : List Row := [(185,[185]),(186,[186, 338]),(187,[187, 343, 344, 345]),(188,[188, 340, 341, 342]),(189,[189, 346, 347, 348]),(190,[190, 355])]
-def r5b2 : List Row := [(191,[191]),(192,[192]),(193,[193]),(194,[194]),(195,[195, 353]),(196,[196, 352])]
-def r5b3 : List Row := [(197,[197, 354]),(198,[198, 369, 370, 371]),(199,[199, 359]),(200,[200, 357]),(201,[201, 356]),(202,[202, 358])]
-def r5b4 : List Row := [(203,[203, 363, 364, 365]),(204,[204, 360, 361, 362]),(205,[205, 366, 367, 368]),(206,[206, 381, 382, 383]),(207,[207, 375, 376, 377]),(208,[208, 372, 373, 374])]
-def r5b5 : List Row := [(209,[209, 378, 379, 380]),(210,[210, 389, 390, 391, 392, 393]),(211,[211, 384, 385, 386, 387, 388]),(212,[212, 394, 395, 396, 397, 398]),(213,[213, 409, 410, 411]),(214,[214, 405])]
-def r5b6 : List Row := [(215,[215, 404]),(216,[216, 406, 407, 408]),(217,[217, 413]),(218,[218]),(219,[219]),(220,[220, 412])]
-def r5b7 : List Row := [(221,[221, 419, 420, 421]),(222,[222, 415]),(223,[223, 414]),(224,[224, 416, 417, 418]),(225,[225, 425, 426, 427]),(226,[226, 422, 423, 424])]
-def r5b8 : List Row := [(227,[227, 428, 429, 430, 431, 432]),(153,[153, 493, 494, 495, 496, 497]),(180,[180, 473, 474, 475, 476, 477]),(228,[228, 445, 446, 447]),(229,[229, 439]),(230,[230])]
-def r5b9 : List Row := [(231,[231]),(232,[232, 438]),(233,[233, 441]),(234,[234]),(235,[235]),(236,[236, 440])]
-def r5b10 : List Row := [(237,[237]),(238,[238]),(239,[239, 442, 443, 444]),(240,[240, 452, 453]),(241,[241, 449]),(242,[242, 448])]
-def r5b11 : List Row := [(243,[243, 450, 451]),(244,[244, 459, 460, 461]),(245,[245, 455]),(246,[246]),(247,[247]),(248,[248, 454])]
-def r5b12 : List Row := [(249,[249]),(250,[250]),(251,[251, 456, 457, 458]),(252,[252, 465, 466, 467]),(253,[253]),(254,[254])]
-def r5b13 : List Row := [(255,[255, 462, 463, 464]),(256,[256]),(257,[257]),(258,[258, 468, 469, 470, 471, 472]),(259,[259, 480, 481, 482]),(260,[260, 478])]
-def r5b14 : List Row := [(261,[261]),(262,[262, 479]),(263,[263]),(264,[264]),(265,[265, 484, 485]),(266,[266, 483])]
-def r5b15 : List Row := [(267,[267, 487, 488, 489]),(268,[268, 486]),(269,[269]),(270,[270]),(271,[271, 490, 491, 492]),(272,[272])]
-def r5b16 : List Row := [(273,[273]),(181,[]),(274,[]),(275,[]),(276,[]),(277,[277, 498])]
-def r5b17 : List Row := [(278,[]),(279,[]),(280,[]),(281,[499]),(282,[500, 501, 502]),(283,[])]
-def r5b18 : List Row := [(284,[]),(285,[]),(286,[]),(287,[]),(288,[]),(289,[])]
-def r5b19 : List Row := [(290,[]),(291,[]),(292,[]),(293,[]),(294,[]),(295,[])]
-def r5b20 : List Row := [(296,[]),(297,[]),(298,[]),(299,[]),(300,[]),(301,[])]
-def r5b21 : List Row := [(302,[]),(303,[]),(304,[]),(305,[]),(306,[]),(307,[])]
-def r5b22 : List Row := [(308,[]),(309,[]),(310,[]),(311,[]),(312,[]),(313,[])]
-def r5b23 : List Row := [(314,[]),(315,[]),(316,[]),(317,[]),(318,[]),(319,[])]
-def r5b24 : List Row := [(320,[]),(321,[]),(322,[]),(323,[]),(324,[]),(325,[])]
-def r5b25 : List Row := [(326,[]),(327,[]),(328,[]),(329,[]),(330,[]),(331,[])]
-def r5b26 : List Row := [(332,[]),(333,[]),(334,[]),(335,[]),(336,[])]
-def rows5 := r5b0 ++ r5b1 ++ r5b2 ++ r5b3 ++ r5b4 ++ r5b5 ++ r5b6 ++ r5b7 ++ r5b8 ++ r5b9 ++ r5b10 ++ r5b11 ++ r5b12 ++ r5b13 ++ r5b14 ++ r5b15 ++ r5b16 ++ r5b17 ++ r5b18 ++ r5b19 ++ r5b20 ++ r5b21 ++ r5b22 ++ r5b23 ++ r5b24 ++ r5b25 ++ r5b26
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids6 : List ℕ := [152, 179, 182, 183, 184, 185, 337, 186, 338, 339, 187, 188, 340, 341, 342, 343, 344, 345, 189, 346, 347, 348, 349, 350, 351, 190, 191, 192, 193, 194, 195, 196, 352, 353, 197, 354, 355, 198, 199, 200, 201, 356, 357, 202, 358, 359, 203, 204, 360, 361, 362, 363, 364, 365, 205, 366, 367, 368, 369, 370, 371, 206, 207, 208, 372, 373, 374, 375, 376, 377, 209, 378, 379, 380, 381, 382, 383, 210, 211, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 212, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 213, 214, 215, 404, 405, 216, 406, 407, 408, 409, 410, 411, 217, 218, 219, 220, 412, 413, 221, 222, 223, 414, 415, 224, 416, 417, 418, 419, 420, 421, 225, 226, 422, 423, 424, 425, 426, 427, 227, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 153, 180, 228, 229, 230, 231, 232, 438, 439, 233, 234, 235, 236, 440, 441, 237, 238, 239, 442, 443, 444, 445, 446, 447, 240, 241, 242, 448, 449, 243, 450, 451, 452, 453, 244, 245, 246, 247, 248, 454, 455, 249, 250, 251, 456, 457, 458, 459, 460, 461, 252, 253, 254, 255, 462, 463, 464, 465, 466, 467, 256, 257, 258, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 259, 260, 261, 478, 262, 263, 479, 264, 480, 481, 482, 265, 266, 483, 484, 485, 267, 268, 269, 486, 270, 487, 488, 489, 271, 272, 490, 491, 492, 273, 493, 494, 495, 496, 497, 277, 498, 499, 500, 501, 502]
-def r6b0 : List Row := [(152,[]),(179,[]),(182,[182, 535, 536, 537]),(183,[183, 508, 509]),(184,[184, 504, 505]),(185,[185, 503])]
-def r6b1 : List Row := [(337,[337]),(186,[186, 506, 507]),(338,[338]),(339,[339]),(187,[187, 521, 522, 523]),(188,[188, 514, 515, 516])]
-def r6b2 : List Row := [(340,[340, 511, 512, 513]),(341,[341, 510]),(342,[342]),(343,[343, 518, 519, 520]),(344,[344, 517]),(345,[345])]
-def r6b3 : List Row := [(189,[189, 528, 529, 530]),(346,[346, 525, 526, 527]),(347,[347, 524]),(348,[348]),(349,[349, 532, 533, 534]),(350,[350, 531])]
-def r6b4 : List Row := [(351,[351]),(190,[190]),(191,[191]),(192,[192]),(193,[193]),(194,[194])]
-def r6b5 : List Row := [(195,[195]),(196,[196]),(352,[352, 538]),(353,[353, 539]),(197,[197]),(354,[354, 540])]
-def r6b6 : List Row := [(355,[355, 541]),(198,[198, 556, 557]),(199,[199, 545]),(200,[200, 543]),(201,[201, 542]),(356,[356])]
-def r6b7 : List Row := [(357,[357]),(202,[202, 544]),(358,[358]),(359,[359]),(203,[203, 550, 551]),(204,[204, 547, 548])]
-def r6b8 : List Row := [(360,[360, 546]),(361,[361]),(362,[362]),(363,[363, 549]),(364,[364]),(365,[365])]
-def r6b9 : List Row := [(205,[205, 553, 554]),(366,[366, 552]),(367,[367]),(368,[368]),(369,[369, 555]),(370,[370])]
-def r6b10 : List Row := [(371,[371]),(206,[206]),(207,[207, 564, 565]),(208,[208, 560, 561]),(372,[372, 559]),(373,[373, 558])]
-def r6b11 : List Row := [(374,[374]),(375,[375, 563]),(376,[376, 562]),(377,[377]),(209,[209, 568, 569]),(378,[378, 567])]
-def r6b12 : List Row := [(379,[379, 566]),(380,[380]),(381,[381, 571]),(382,[382, 570]),(383,[383]),(210,[210, 587, 588, 589])]
-def r6b13 : List Row := [(211,[211, 578, 579, 580]),(384,[384, 572, 573]),(385,[385]),(386,[386, 575, 576, 577]),(387,[387, 574]),(388,[388])]
-def r6b14 : List Row := [(389,[389, 581, 582]),(390,[390]),(391,[391, 584, 585, 586]),(392,[392, 583]),(393,[393]),(212,[212, 596, 597, 598])]
-def r6b15 : List Row := [(394,[394, 590, 591]),(395,[395]),(396,[396, 593, 594, 595]),(397,[397, 592]),(398,[398]),(399,[])]
-def r6b16 : List Row := [(400,[400]),(401,[]),(402,[402, 599]),(403,[]),(213,[]),(214,[])]
-def r6b17 : List Row := [(215,[215, 600, 601]),(404,[404]),(405,[405]),(216,[]),(406,[603, 604]),(407,[407, 602])]
-def r6b18 : List Row := [(408,[408]),(409,[]),(410,[]),(411,[]),(217,[]),(218,[])]
-def r6b19 : List Row := [(219,[219]),(220,[]),(412,[]),(413,[]),(221,[]),(222,[])]
-def r6b20 : List Row := [(223,[]),(414,[414]),(415,[]),(224,[]),(416,[]),(417,[417])]
-def r6b21 : List Row := [(418,[]),(419,[]),(420,[]),(421,[]),(225,[]),(226,[])]
-def r6b22 : List Row := [(422,[]),(423,[]),(424,[]),(425,[]),(426,[]),(427,[])]
-def r6b23 : List Row := [(227,[]),(428,[]),(429,[]),(430,[]),(431,[]),(432,[])]
-def r6b24 : List Row := [(433,[]),(434,[]),(435,[]),(436,[]),(437,[]),(153,[])]
-def r6b25 : List Row := [(180,[]),(228,[228, 612]),(229,[229]),(230,[230]),(231,[231]),(232,[232])]
-def r6b26 : List Row := [(438,[438, 605]),(439,[439, 606]),(233,[233]),(234,[234]),(235,[235]),(236,[236])]
-def r6b27 : List Row := [(440,[440]),(441,[441]),(237,[237]),(238,[238]),(239,[239, 609]),(442,[442, 608])]
-def r6b28 : List Row := [(443,[443, 607]),(444,[444]),(445,[445, 611]),(446,[446, 610]),(447,[447]),(240,[])]
-def r6b29 : List Row := [(241,[241]),(242,[242]),(448,[448]),(449,[449]),(243,[243]),(450,[450])]
-def r6b30 : List Row := [(451,[451, 613]),(452,[452]),(453,[614]),(244,[]),(245,[245]),(246,[246])]
-def r6b31 : List Row := [(247,[247]),(248,[248]),(454,[454]),(455,[455]),(249,[249]),(250,[250])]
-def r6b32 : List Row := [(251,[251]),(456,[456]),(457,[457]),(458,[458]),(459,[459]),(460,[460])]
-def r6b33 : List Row := [(461,[461]),(252,[]),(253,[]),(254,[254]),(255,[255, 617]),(462,[462, 616])]
-def r6b34 : List Row := [(463,[463, 615]),(464,[464]),(465,[]),(466,[466, 618]),(467,[]),(256,[])]
-def r6b35 : List Row := [(257,[257]),(258,[]),(468,[468]),(469,[469]),(470,[620]),(471,[471, 619])]
-def r6b36 : List Row := [(472,[472]),(473,[]),(474,[]),(475,[]),(476,[]),(477,[])]
-def r6b37 : List Row := [(259,[]),(260,[]),(261,[261]),(478,[]),(262,[]),(263,[])]
-def r6b38 : List Row := [(479,[]),(264,[]),(480,[]),(481,[]),(482,[]),(265,[])]
-def r6b39 : List Row := [(266,[]),(483,[]),(484,[]),(485,[]),(267,[]),(268,[])]
-def r6b40 : List Row := [(269,[]),(486,[]),(270,[]),(487,[]),(488,[]),(489,[])]
-def r6b41 : List Row := [(271,[]),(272,[]),(490,[]),(491,[]),(492,[]),(273,[])]
-def r6b42 : List Row := [(493,[]),(494,[]),(495,[]),(496,[]),(497,[]),(277,[])]
-def r6b43 : List Row := [(498,[]),(499,[]),(500,[]),(501,[]),(502,[])]
-def rows6 := r6b0 ++ r6b1 ++ r6b2 ++ r6b3 ++ r6b4 ++ r6b5 ++ r6b6 ++ r6b7 ++ r6b8 ++ r6b9 ++ r6b10 ++ r6b11 ++ r6b12 ++ r6b13 ++ r6b14 ++ r6b15 ++ r6b16 ++ r6b17 ++ r6b18 ++ r6b19 ++ r6b20 ++ r6b21 ++ r6b22 ++ r6b23 ++ r6b24 ++ r6b25 ++ r6b26 ++ r6b27 ++ r6b28 ++ r6b29 ++ r6b30 ++ r6b31 ++ r6b32 ++ r6b33 ++ r6b34 ++ r6b35 ++ r6b36 ++ r6b37 ++ r6b38 ++ r6b39 ++ r6b40 ++ r6b41 ++ r6b42 ++ r6b43
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids7 : List ℕ := [182, 183, 184, 185, 503, 337, 504, 505, 186, 338, 506, 507, 339, 508, 509, 187, 188, 340, 341, 510, 511, 512, 513, 342, 514, 515, 516, 343, 344, 517, 518, 519, 520, 345, 521, 522, 523, 189, 346, 347, 524, 525, 526, 527, 348, 528, 529, 530, 349, 350, 531, 532, 533, 534, 351, 535, 536, 537, 190, 191, 192, 193, 194, 195, 196, 352, 538, 353, 539, 197, 354, 540, 355, 541, 198, 199, 200, 201, 356, 542, 357, 543, 202, 358, 544, 359, 545, 203, 204, 360, 361, 546, 362, 547, 548, 363, 364, 549, 365, 550, 551, 205, 366, 367, 552, 368, 553, 554, 369, 370, 555, 371, 556, 557, 206, 207, 208, 372, 373, 558, 559, 374, 560, 561, 375, 376, 562, 563, 377, 564, 565, 209, 378, 379, 566, 567, 380, 568, 569, 381, 382, 570, 571, 383, 210, 211, 384, 385, 572, 573, 386, 387, 574, 575, 576, 577, 388, 578, 579, 580, 389, 390, 581, 582, 391, 392, 583, 584, 585, 586, 393, 587, 588, 589, 212, 394, 395, 590, 591, 396, 397, 592, 593, 594, 595, 398, 596, 597, 598, 400, 402, 599, 215, 404, 600, 601, 405, 407, 602, 603, 604, 408, 219, 414, 417, 228, 229, 230, 231, 232, 438, 605, 439, 606, 233, 234, 235, 236, 440, 441, 237, 238, 239, 442, 443, 607, 608, 444, 609, 445, 446, 610, 611, 447, 612, 241, 242, 448, 449, 243, 450, 451, 613, 452, 614, 245, 246, 247, 248, 454, 455, 249, 250, 251, 456, 457, 458, 459, 460, 461, 254, 255, 462, 463, 615, 616, 464, 617, 466, 618, 257, 468, 469, 471, 619, 620, 472, 261]
-def r7b0 : List Row := [(182,[]),(183,[183, 633]),(184,[184, 625]),(185,[185, 621]),(503,[503]),(337,[337, 622])]
-def r7b1 : List Row := [(504,[504, 623]),(505,[505, 624]),(186,[186, 629]),(338,[338, 626]),(506,[506, 627]),(507,[507, 628])]
-def r7b2 : List Row := [(339,[339, 630]),(508,[508, 631]),(509,[509, 632]),(187,[655]),(188,[188, 644]),(340,[340, 639])]
-def r7b3 : List Row := [(341,[341, 635]),(510,[510, 634]),(511,[511, 637]),(512,[512, 636]),(513,[513, 638]),(342,[342, 640])]
-def r7b4 : List Row := [(514,[514, 641]),(515,[515, 642]),(516,[516, 643]),(343,[343, 650]),(344,[344, 646]),(517,[517, 645])]
-def r7b5 : List Row := [(518,[518, 648]),(519,[519, 647]),(520,[520, 649]),(345,[345, 651]),(521,[652]),(522,[653])]
-def r7b6 : List Row := [(523,[654]),(189,[666]),(346,[346, 661]),(347,[347, 657]),(524,[524, 656]),(525,[525, 659])]
-def r7b7 : List Row := [(526,[526, 658]),(527,[527, 660]),(348,[348, 662]),(528,[663]),(529,[664]),(530,[665])]
-def r7b8 : List Row := [(349,[]),(350,[]),(531,[667]),(532,[]),(533,[]),(534,[])]
-def r7b9 : List Row := [(351,[]),(535,[]),(536,[]),(537,[]),(190,[]),(191,[671])]
-def r7b10 : List Row := [(192,[192, 669]),(193,[193, 668]),(194,[194, 670]),(195,[]),(196,[196, 674]),(352,[352, 673])]
-def r7b11 : List Row := [(538,[538, 672]),(353,[676]),(539,[539, 675]),(197,[]),(354,[678]),(540,[540, 677])]
-def r7b12 : List Row := [(355,[]),(541,[]),(198,[]),(199,[]),(200,[200, 684]),(201,[201, 681])]
-def r7b13 : List Row := [(356,[356, 679]),(542,[542, 680]),(357,[357, 682]),(543,[543, 683]),(202,[202, 687]),(358,[358, 685])]
-def r7b14 : List Row := [(544,[544, 686]),(359,[688]),(545,[]),(203,[]),(204,[204, 699, 700, 701]),(360,[360, 691])]
-def r7b15 : List Row := [(361,[361, 689]),(546,[546, 690]),(362,[362, 692, 693, 694]),(547,[547, 695, 696, 697]),(548,[548, 698]),(363,[704])]
-def r7b16 : List Row := [(364,[364, 702]),(549,[549, 703]),(365,[705, 706]),(550,[]),(551,[]),(205,[])]
-def r7b17 : List Row := [(366,[709]),(367,[367, 707]),(552,[708]),(368,[710, 711]),(553,[]),(554,[])]
-def r7b18 : List Row := [(369,[]),(370,[]),(555,[]),(371,[]),(556,[]),(557,[])]
-def r7b19 : List Row := [(206,[]),(207,[]),(208,[208, 719]),(372,[372, 715]),(373,[373, 713]),(558,[558, 712])]
-def r7b20 : List Row := [(559,[559, 714]),(374,[374, 716]),(560,[560, 717]),(561,[561, 718]),(375,[]),(376,[721])]
-def r7b21 : List Row := [(562,[562, 720]),(563,[722]),(377,[]),(564,[]),(565,[]),(209,[])]
-def r7b22 : List Row := [(378,[]),(379,[724]),(566,[566, 723]),(567,[725]),(380,[]),(568,[])]
-def r7b23 : List Row := [(569,[]),(381,[]),(382,[]),(570,[]),(571,[]),(383,[])]
-def r7b24 : List Row := [(210,[]),(211,[]),(384,[729]),(385,[385, 726]),(572,[727]),(573,[728])]
-def r7b25 : List Row := [(386,[]),(387,[731]),(574,[574, 730]),(575,[]),(576,[732]),(577,[733])]
-def r7b26 : List Row := [(388,[]),(578,[]),(579,[]),(580,[]),(389,[]),(390,[])]
-def r7b27 : List Row := [(581,[]),(582,[]),(391,[]),(392,[]),(583,[]),(584,[])]
-def r7b28 : List Row := [(585,[]),(586,[]),(393,[]),(587,[]),(588,[]),(589,[])]
-def r7b29 : List Row := [(212,[]),(394,[]),(395,[]),(590,[]),(591,[]),(396,[])]
-def r7b30 : List Row := [(397,[]),(592,[]),(593,[]),(594,[]),(595,[]),(398,[])]
-def r7b31 : List Row := [(596,[]),(597,[]),(598,[]),(400,[]),(402,[]),(599,[])]
-def r7b32 : List Row := [(215,[]),(404,[]),(600,[]),(601,[]),(405,[]),(407,[])]
-def r7b33 : List Row := [(602,[]),(603,[]),(604,[]),(408,[]),(219,[]),(414,[])]
-def r7b34 : List Row := [(417,[]),(228,[]),(229,[]),(230,[230, 735]),(231,[231, 734]),(232,[232, 738])]
-def r7b35 : List Row := [(438,[438, 737]),(605,[605, 736]),(439,[]),(606,[739]),(233,[]),(234,[234, 741])]
-def r7b36 : List Row := [(235,[235, 740]),(236,[236, 743]),(440,[440, 742]),(441,[744]),(237,[]),(238,[745])]
-def r7b37 : List Row := [(239,[]),(442,[]),(443,[747]),(607,[607, 746]),(608,[748]),(444,[])]
-def r7b38 : List Row := [(609,[]),(445,[]),(446,[]),(610,[]),(611,[]),(447,[])]
-def r7b39 : List Row := [(612,[]),(241,[]),(242,[750, 751]),(448,[448, 749]),(449,[]),(243,[])]
-def r7b40 : List Row := [(450,[]),(451,[]),(613,[]),(452,[]),(614,[]),(245,[])]
-def r7b41 : List Row := [(246,[]),(247,[247, 752]),(248,[]),(454,[753]),(455,[]),(249,[])]
-def r7b42 : List Row := [(250,[]),(251,[]),(456,[]),(457,[754]),(458,[]),(459,[])]
-def r7b43 : List Row := [(460,[]),(461,[]),(254,[]),(255,[]),(462,[]),(463,[])]
-def r7b44 : List Row := [(615,[]),(616,[]),(464,[]),(617,[]),(466,[]),(618,[])]
-def r7b45 : List Row := [(257,[]),(468,[]),(469,[]),(471,[]),(619,[]),(620,[])]
-def r7b46 : List Row := [(472,[]),(261,[])]
-def rows7 := r7b0 ++ r7b1 ++ r7b2 ++ r7b3 ++ r7b4 ++ r7b5 ++ r7b6 ++ r7b7 ++ r7b8 ++ r7b9 ++ r7b10 ++ r7b11 ++ r7b12 ++ r7b13 ++ r7b14 ++ r7b15 ++ r7b16 ++ r7b17 ++ r7b18 ++ r7b19 ++ r7b20 ++ r7b21 ++ r7b22 ++ r7b23 ++ r7b24 ++ r7b25 ++ r7b26 ++ r7b27 ++ r7b28 ++ r7b29 ++ r7b30 ++ r7b31 ++ r7b32 ++ r7b33 ++ r7b34 ++ r7b35 ++ r7b36 ++ r7b37 ++ r7b38 ++ r7b39 ++ r7b40 ++ r7b41 ++ r7b42 ++ r7b43 ++ r7b44 ++ r7b45 ++ r7b46
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids8 : List ℕ := [183, 184, 185, 503, 621, 337, 622, 504, 623, 505, 624, 625, 186, 338, 626, 506, 627, 507, 628, 629, 339, 630, 508, 631, 509, 632, 633, 188, 340, 341, 510, 634, 635, 511, 512, 636, 637, 513, 638, 639, 342, 640, 514, 641, 515, 642, 516, 643, 644, 343, 344, 517, 645, 646, 518, 519, 647, 648, 520, 649, 650, 345, 651, 652, 653, 654, 655, 346, 347, 524, 656, 657, 525, 526, 658, 659, 527, 660, 661, 348, 662, 663, 664, 665, 666, 667, 192, 193, 668, 669, 194, 670, 671, 196, 352, 538, 672, 673, 674, 539, 675, 676, 540, 677, 678, 200, 201, 356, 679, 542, 680, 681, 357, 682, 543, 683, 684, 202, 358, 685, 544, 686, 687, 688, 204, 360, 361, 689, 546, 690, 691, 362, 692, 693, 694, 547, 695, 696, 697, 548, 698, 699, 700, 701, 364, 702, 549, 703, 704, 705, 706, 367, 707, 708, 709, 710, 711, 208, 372, 373, 558, 712, 713, 559, 714, 715, 374, 716, 560, 717, 561, 718, 719, 562, 720, 721, 722, 566, 723, 724, 725, 385, 726, 727, 728, 729, 574, 730, 731, 732, 733, 230, 231, 734, 735, 232, 438, 605, 736, 737, 738, 739, 234, 235, 740, 741, 236, 440, 742, 743, 744, 745, 607, 746, 747, 748, 448, 749, 750, 751, 247, 752, 753, 754]
-def r8b0 : List Row := [(183,[]),(184,[]),(185,[185, 756]),(503,[503]),(621,[621, 755]),(337,[337, 760, 761, 762])]
-def r8b1 : List Row := [(622,[622, 757, 758, 759]),(504,[504, 764]),(623,[623, 763]),(505,[766]),(624,[624, 765]),(625,[625, 767, 768, 769])]
-def r8b2 : List Row := [(186,[]),(338,[338, 773, 774, 775]),(626,[626, 770, 771, 772]),(506,[506, 777]),(627,[627, 776]),(507,[779])]
-def r8b3 : List Row := [(628,[628, 778]),(629,[629, 780, 781, 782, 783]),(339,[]),(630,[]),(508,[]),(631,[])]
-def r8b4 : List Row := [(509,[]),(632,[]),(633,[]),(188,[]),(340,[340]),(341,[341, 786])]
-def r8b5 : List Row := [(510,[510, 784]),(634,[634]),(635,[635, 785]),(511,[511]),(512,[512]),(636,[636])]
-def r8b6 : List Row := [(637,[637]),(513,[513]),(638,[638]),(639,[639]),(342,[342, 790, 791, 792]),(640,[640, 787, 788, 789])]
-def r8b7 : List Row := [(514,[]),(641,[641, 793]),(515,[]),(642,[642]),(516,[]),(643,[794])]
-def r8b8 : List Row := [(644,[]),(343,[]),(344,[]),(517,[798]),(645,[645, 795, 796, 797]),(646,[])]
-def r8b9 : List Row := [(518,[]),(519,[]),(647,[]),(648,[]),(520,[]),(649,[])]
-def r8b10 : List Row := [(650,[]),(345,[]),(651,[]),(652,[]),(653,[]),(654,[])]
-def r8b11 : List Row := [(655,[]),(346,[]),(347,[]),(524,[802]),(656,[656, 799, 800, 801]),(657,[])]
-def r8b12 : List Row := [(525,[]),(526,[]),(658,[]),(659,[]),(527,[]),(660,[])]
-def r8b13 : List Row := [(661,[]),(348,[]),(662,[]),(663,[]),(664,[]),(665,[])]
-def r8b14 : List Row := [(666,[]),(667,[]),(192,[]),(193,[193]),(668,[668]),(669,[])]
-def r8b15 : List Row := [(194,[]),(670,[]),(671,[]),(196,[]),(352,[]),(538,[538])]
-def r8b16 : List Row := [(672,[672]),(673,[673]),(674,[]),(539,[]),(675,[]),(676,[])]
-def r8b17 : List Row := [(540,[]),(677,[]),(678,[]),(200,[]),(201,[201, 806]),(356,[356, 804])]
-def r8b18 : List Row := [(679,[679, 803]),(542,[542]),(680,[680]),(681,[681, 805]),(357,[]),(682,[807])]
-def r8b19 : List Row := [(543,[]),(683,[]),(684,[]),(202,[]),(358,[]),(685,[])]
-def r8b20 : List Row := [(544,[]),(686,[]),(687,[]),(688,[]),(204,[]),(360,[])]
-def r8b21 : List Row := [(361,[361, 809]),(689,[689, 808]),(546,[546]),(690,[690]),(691,[691]),(362,[])]
-def r8b22 : List Row := [(692,[]),(693,[]),(694,[810]),(547,[]),(695,[]),(696,[])]
-def r8b23 : List Row := [(697,[]),(548,[]),(698,[]),(699,[]),(700,[]),(701,[])]
-def r8b24 : List Row := [(364,[]),(702,[]),(549,[]),(703,[]),(704,[]),(705,[])]
-def r8b25 : List Row := [(706,[]),(367,[]),(707,[]),(708,[]),(709,[]),(710,[])]
-def r8b26 : List Row := [(711,[]),(208,[]),(372,[]),(373,[]),(558,[558, 812]),(712,[712, 811])]
-def r8b27 : List Row := [(713,[713, 813]),(559,[]),(714,[714]),(715,[]),(374,[]),(716,[])]
-def r8b28 : List Row := [(560,[]),(717,[]),(561,[]),(718,[]),(719,[]),(562,[])]
-def r8b29 : List Row := [(720,[]),(721,[]),(722,[]),(566,[]),(723,[]),(724,[])]
-def r8b30 : List Row := [(725,[]),(385,[]),(726,[]),(727,[]),(728,[]),(729,[])]
-def r8b31 : List Row := [(574,[]),(730,[]),(731,[]),(732,[]),(733,[]),(230,[])]
-def r8b32 : List Row := [(231,[231]),(734,[734]),(735,[]),(232,[]),(438,[]),(605,[])]
-def r8b33 : List Row := [(736,[736]),(737,[]),(738,[]),(739,[]),(234,[]),(235,[235])]
-def r8b34 : List Row := [(740,[740]),(741,[]),(236,[]),(440,[]),(742,[]),(743,[])]
-def r8b35 : List Row := [(744,[]),(745,[]),(607,[]),(746,[]),(747,[]),(748,[])]
-def r8b36 : List Row := [(448,[]),(749,[]),(750,[]),(751,[]),(247,[]),(752,[])]
-def r8b37 : List Row := [(753,[]),(754,[])]
-def rows8 := r8b0 ++ r8b1 ++ r8b2 ++ r8b3 ++ r8b4 ++ r8b5 ++ r8b6 ++ r8b7 ++ r8b8 ++ r8b9 ++ r8b10 ++ r8b11 ++ r8b12 ++ r8b13 ++ r8b14 ++ r8b15 ++ r8b16 ++ r8b17 ++ r8b18 ++ r8b19 ++ r8b20 ++ r8b21 ++ r8b22 ++ r8b23 ++ r8b24 ++ r8b25 ++ r8b26 ++ r8b27 ++ r8b28 ++ r8b29 ++ r8b30 ++ r8b31 ++ r8b32 ++ r8b33 ++ r8b34 ++ r8b35 ++ r8b36 ++ r8b37
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids9 : List ℕ := [185, 503, 621, 755, 756, 337, 622, 757, 758, 759, 760, 761, 762, 504, 623, 763, 764, 624, 765, 766, 625, 767, 768, 769, 338, 626, 770, 771, 772, 773, 774, 775, 506, 627, 776, 777, 628, 778, 779, 629, 780, 781, 782, 783, 340, 341, 510, 634, 784, 635, 785, 786, 511, 512, 636, 637, 513, 638, 639, 342, 640, 787, 788, 789, 790, 791, 792, 641, 793, 642, 794, 645, 795, 796, 797, 798, 656, 799, 800, 801, 802, 193, 668, 538, 672, 673, 201, 356, 679, 803, 804, 542, 680, 681, 805, 806, 807, 361, 689, 808, 809, 546, 690, 691, 810, 558, 712, 811, 812, 713, 813, 714, 231, 734, 736, 235, 740]
-def r9b0 : List Row := [(185,[185, 826, 827, 828]),(503,[503, 814, 815, 816]),(621,[621, 820, 821, 822]),(755,[755, 817, 818, 819]),(756,[756, 823, 824, 825]),(337,[])]
-def r9b1 : List Row := [(622,[846, 847]),(757,[836, 837, 838, 839, 840, 841, 842]),(758,[758, 829, 830, 831, 832, 833, 834, 835]),(759,[843, 844, 845]),(760,[]),(761,[848])]
-def r9b2 : List Row := [(762,[]),(504,[]),(623,[]),(763,[]),(764,[]),(624,[])]
-def r9b3 : List Row := [(765,[]),(766,[]),(625,[]),(767,[]),(768,[]),(769,[])]
-def r9b4 : List Row := [(338,[]),(626,[]),(770,[850]),(771,[771, 849]),(772,[851, 852]),(773,[])]
-def r9b5 : List Row := [(774,[]),(775,[]),(506,[]),(627,[]),(776,[]),(777,[])]
-def r9b6 : List Row := [(628,[]),(778,[]),(779,[]),(629,[]),(780,[]),(781,[])]
-def r9b7 : List Row := [(782,[]),(783,[]),(340,[]),(341,[341, 868, 869, 870]),(510,[510, 856, 857, 858]),(634,[634])]
-def r9b8 : List Row := [(784,[784, 853, 854, 855]),(635,[635, 862, 863, 864]),(785,[785, 859, 860, 861]),(786,[786, 865, 866, 867]),(511,[892]),(512,[512, 878, 879, 880, 881, 882, 883, 884])]
-def r9b9 : List Row := [(636,[636, 871, 872, 873, 874, 875, 876, 877]),(637,[637, 885, 886, 887, 888, 889, 890, 891]),(513,[896, 897]),(638,[638, 893, 894, 895]),(639,[]),(342,[])]
-def r9b10 : List Row := [(640,[]),(787,[]),(788,[]),(789,[]),(790,[]),(791,[])]
-def r9b11 : List Row := [(792,[]),(641,[]),(793,[]),(642,[]),(794,[]),(645,[])]
-def r9b12 : List Row := [(795,[]),(796,[]),(797,[]),(798,[]),(656,[]),(799,[])]
-def r9b13 : List Row := [(800,[]),(801,[]),(802,[]),(193,[193, 901, 902, 903]),(668,[668, 898, 899, 900]),(538,[])]
-def r9b14 : List Row := [(672,[904, 905]),(673,[]),(201,[]),(356,[356, 915, 916, 917]),(679,[679, 909, 910, 911]),(803,[803, 906, 907, 908])]
-def r9b15 : List Row := [(804,[804, 912, 913, 914]),(542,[]),(680,[680, 918, 919, 920]),(681,[]),(805,[]),(806,[])]
-def r9b16 : List Row := [(807,[]),(361,[]),(689,[689, 924, 925, 926]),(808,[808, 921, 922, 923]),(809,[927]),(546,[])]
-def r9b17 : List Row := [(690,[]),(691,[]),(810,[]),(558,[]),(712,[931, 932]),(811,[811, 928, 929, 930])]
-def r9b18 : List Row := [(812,[]),(713,[]),(813,[]),(714,[]),(231,[]),(734,[734, 933])]
-def r9b19 : List Row := [(736,[]),(235,[]),(740,[])]
-def rows9 := r9b0 ++ r9b1 ++ r9b2 ++ r9b3 ++ r9b4 ++ r9b5 ++ r9b6 ++ r9b7 ++ r9b8 ++ r9b9 ++ r9b10 ++ r9b11 ++ r9b12 ++ r9b13 ++ r9b14 ++ r9b15 ++ r9b16 ++ r9b17 ++ r9b18 ++ r9b19
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids10 : List ℕ := [185, 503, 814, 815, 816, 621, 755, 817, 818, 819, 820, 821, 822, 756, 823, 824, 825, 826, 827, 828, 758, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 771, 849, 850, 851, 852, 341, 510, 634, 784, 853, 854, 855, 856, 857, 858, 635, 785, 859, 860, 861, 862, 863, 864, 786, 865, 866, 867, 868, 869, 870, 512, 636, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 637, 885, 886, 887, 888, 889, 890, 891, 892, 638, 893, 894, 895, 896, 897, 193, 668, 898, 899, 900, 901, 902, 903, 904, 905, 356, 679, 803, 906, 907, 908, 909, 910, 911, 804, 912, 913, 914, 915, 916, 917, 680, 918, 919, 920, 689, 808, 921, 922, 923, 924, 925, 926, 927, 811, 928, 929, 930, 931, 932, 734, 933]
-def r10b0 : List Row := [(185,[970]),(503,[503, 938]),(814,[814, 934]),(815,[815]),(816,[816, 935, 936, 937]),(621,[621, 954])]
-def r10b1 : List Row := [(755,[755, 946]),(817,[817, 942]),(818,[818, 939, 940, 941]),(819,[819, 943, 944, 945]),(820,[820, 950]),(821,[821, 947, 948, 949])]
-def r10b2 : List Row := [(822,[822, 951, 952, 953]),(756,[756, 962]),(823,[823, 958]),(824,[824, 955, 956, 957]),(825,[825, 959, 960, 961]),(826,[826, 966])]
-def r10b3 : List Row := [(827,[827, 963, 964, 965]),(828,[828, 967, 968, 969]),(758,[]),(829,[]),(830,[]),(831,[])]
-def r10b4 : List Row := [(832,[]),(833,[]),(834,[]),(835,[]),(836,[]),(837,[])]
-def r10b5 : List Row := [(838,[]),(839,[]),(840,[]),(841,[]),(842,[]),(843,[])]
-def r10b6 : List Row := [(844,[]),(845,[]),(846,[]),(847,[]),(848,[]),(771,[])]
-def r10b7 : List Row := [(849,[]),(850,[]),(851,[]),(852,[]),(341,[]),(510,[510, 984])]
-def r10b8 : List Row := [(634,[634]),(784,[784, 976]),(853,[853, 972]),(854,[854, 971]),(855,[855, 973, 974, 975]),(856,[856, 980])]
-def r10b9 : List Row := [(857,[857, 977, 978, 979]),(858,[858, 981, 982, 983]),(635,[]),(785,[785, 992]),(859,[859, 988]),(860,[860, 985, 986, 987])]
-def r10b10 : List Row := [(861,[861, 989, 990, 991]),(862,[996]),(863,[863, 993, 994, 995]),(864,[864, 997, 998, 999]),(786,[]),(865,[])]
-def r10b11 : List Row := [(866,[1000]),(867,[]),(868,[]),(869,[]),(870,[]),(512,[])]
-def r10b12 : List Row := [(636,[636]),(871,[871]),(872,[872]),(873,[873, 1001]),(874,[874, 1002]),(875,[875])]
-def r10b13 : List Row := [(876,[876, 1003]),(877,[877, 1004]),(878,[]),(879,[879]),(880,[880, 1005]),(881,[881, 1006])]
-def r10b14 : List Row := [(882,[]),(883,[883, 1007]),(884,[884, 1008]),(637,[]),(885,[]),(886,[])]
-def r10b15 : List Row := [(887,[]),(888,[]),(889,[]),(890,[]),(891,[]),(892,[])]
-def r10b16 : List Row := [(638,[]),(893,[]),(894,[]),(895,[]),(896,[]),(897,[])]
-def r10b17 : List Row := [(193,[]),(668,[668, 1016]),(898,[898, 1012]),(899,[899, 1009, 1010, 1011]),(900,[900, 1013, 1014, 1015]),(901,[])]
-def r10b18 : List Row := [(902,[1017]),(903,[]),(904,[]),(905,[]),(356,[]),(679,[679])]
-def r10b19 : List Row := [(803,[803]),(906,[906]),(907,[907, 1018]),(908,[908, 1019]),(909,[909]),(910,[910, 1020])]
-def r10b20 : List Row := [(911,[911, 1021]),(804,[]),(912,[]),(913,[913, 1022]),(914,[1023]),(915,[])]
-def r10b21 : List Row := [(916,[]),(917,[]),(680,[]),(918,[]),(919,[]),(920,[])]
-def r10b22 : List Row := [(689,[]),(808,[]),(921,[]),(922,[]),(923,[]),(924,[])]
-def r10b23 : List Row := [(925,[]),(926,[]),(927,[]),(811,[]),(928,[]),(929,[])]
-def r10b24 : List Row := [(930,[]),(931,[]),(932,[]),(734,[]),(933,[])]
-def rows10 := r10b0 ++ r10b1 ++ r10b2 ++ r10b3 ++ r10b4 ++ r10b5 ++ r10b6 ++ r10b7 ++ r10b8 ++ r10b9 ++ r10b10 ++ r10b11 ++ r10b12 ++ r10b13 ++ r10b14 ++ r10b15 ++ r10b16 ++ r10b17 ++ r10b18 ++ r10b19 ++ r10b20 ++ r10b21 ++ r10b22 ++ r10b23 ++ r10b24
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids11 : List ℕ := [503, 814, 815, 934, 816, 935, 936, 937, 938, 621, 755, 817, 818, 939, 940, 941, 942, 819, 943, 944, 945, 946, 820, 821, 947, 948, 949, 950, 822, 951, 952, 953, 954, 756, 823, 824, 955, 956, 957, 958, 825, 959, 960, 961, 962, 826, 827, 963, 964, 965, 966, 828, 967, 968, 969, 970, 510, 634, 784, 853, 854, 971, 972, 855, 973, 974, 975, 976, 856, 857, 977, 978, 979, 980, 858, 981, 982, 983, 984, 785, 859, 860, 985, 986, 987, 988, 861, 989, 990, 991, 992, 863, 993, 994, 995, 996, 864, 997, 998, 999, 1000, 636, 871, 872, 873, 1001, 874, 1002, 875, 876, 1003, 877, 1004, 879, 880, 1005, 881, 1006, 883, 1007, 884, 1008, 668, 898, 899, 1009, 1010, 1011, 1012, 900, 1013, 1014, 1015, 1016, 1017, 679, 803, 906, 907, 1018, 908, 1019, 909, 910, 1020, 911, 1021, 913, 1022, 1023]
-def r11b0 : List Row := [(503,[503, 1039, 1040, 1041]),(814,[814, 1027, 1028, 1029]),(815,[815, 1024, 1025]),(934,[934, 1026]),(816,[816, 1035, 1036, 1037]),(935,[935, 1031])]
-def r11b1 : List Row := [(936,[936, 1030]),(937,[937, 1032, 1033, 1034]),(938,[938, 1038]),(621,[]),(755,[755, 1047]),(817,[817, 1044])]
-def r11b2 : List Row := [(818,[818, 1043]),(939,[939]),(940,[940]),(941,[941, 1042]),(942,[942]),(819,[819, 1046])]
-def r11b3 : List Row := [(943,[943]),(944,[944]),(945,[945, 1045]),(946,[946]),(820,[820, 1057]),(821,[821, 1053, 1054, 1055])]
-def r11b4 : List Row := [(947,[947, 1049]),(948,[948, 1048]),(949,[949, 1050, 1051, 1052]),(950,[950, 1056]),(822,[822, 1067, 1068, 1069, 1070]),(951,[951, 1060, 1061])]
-def r11b5 : List Row := [(952,[952, 1058, 1059]),(953,[953, 1062, 1063, 1064, 1065, 1066]),(954,[]),(756,[]),(823,[]),(824,[])]
-def r11b6 : List Row := [(955,[]),(956,[]),(957,[]),(958,[]),(825,[]),(959,[])]
-def r11b7 : List Row := [(960,[]),(961,[]),(962,[]),(826,[]),(827,[]),(963,[])]
-def r11b8 : List Row := [(964,[]),(965,[]),(966,[]),(828,[]),(967,[]),(968,[])]
-def r11b9 : List Row := [(969,[]),(970,[]),(510,[1138]),(634,[634, 1071, 1072]),(784,[784, 1110, 1111, 1112, 1113, 1114, 1115, 1116]),(853,[853, 1081, 1082, 1083, 1084, 1085, 1086, 1087])]
-def r11b10 : List Row := [(854,[854, 1073, 1074, 1075, 1076, 1077]),(971,[971]),(972,[972, 1078, 1079, 1080]),(855,[855, 1100, 1101, 1102, 1103, 1104, 1105, 1106]),(973,[973, 1090, 1091, 1092]),(974,[974, 1088, 1089])]
-def r11b11 : List Row := [(975,[975, 1093, 1094, 1095, 1096, 1097, 1098, 1099]),(976,[976, 1107, 1108, 1109]),(856,[856, 1126, 1127, 1128]),(857,[857, 1122, 1123, 1124]),(977,[977, 1118]),(978,[978, 1117])]
-def r11b12 : List Row := [(979,[979, 1119, 1120, 1121]),(980,[980, 1125]),(858,[858, 1134, 1135, 1136]),(981,[981, 1130]),(982,[982, 1129]),(983,[983, 1131, 1132, 1133])]
-def r11b13 : List Row := [(984,[984, 1137]),(785,[]),(859,[]),(860,[]),(985,[]),(986,[1139])]
-def r11b14 : List Row := [(987,[]),(988,[]),(861,[]),(989,[]),(990,[]),(991,[])]
-def r11b15 : List Row := [(992,[]),(863,[]),(993,[]),(994,[]),(995,[]),(996,[])]
-def r11b16 : List Row := [(864,[]),(997,[]),(998,[]),(999,[]),(1000,[]),(636,[])]
-def r11b17 : List Row := [(871,[871, 1145]),(872,[872, 1142]),(873,[873, 1141]),(1001,[1001, 1140]),(874,[874, 1144]),(1002,[1002, 1143])]
-def r11b18 : List Row := [(875,[1148]),(876,[876, 1147]),(1003,[1003, 1146]),(877,[877, 1150]),(1004,[1004, 1149]),(879,[])]
-def r11b19 : List Row := [(880,[]),(1005,[]),(881,[]),(1006,[]),(883,[]),(1007,[])]
-def r11b20 : List Row := [(884,[]),(1008,[]),(668,[]),(898,[]),(899,[]),(1009,[])]
-def r11b21 : List Row := [(1010,[]),(1011,[]),(1012,[]),(900,[]),(1013,[]),(1014,[])]
-def r11b22 : List Row := [(1015,[]),(1016,[]),(1017,[]),(679,[]),(803,[]),(906,[])]
-def r11b23 : List Row := [(907,[907, 1152]),(1018,[1018, 1151]),(908,[]),(1019,[1153]),(909,[]),(910,[])]
-def r11b24 : List Row := [(1020,[]),(911,[]),(1021,[]),(913,[]),(1022,[]),(1023,[])]
-def rows11 := r11b0 ++ r11b1 ++ r11b2 ++ r11b3 ++ r11b4 ++ r11b5 ++ r11b6 ++ r11b7 ++ r11b8 ++ r11b9 ++ r11b10 ++ r11b11 ++ r11b12 ++ r11b13 ++ r11b14 ++ r11b15 ++ r11b16 ++ r11b17 ++ r11b18 ++ r11b19 ++ r11b20 ++ r11b21 ++ r11b22 ++ r11b23 ++ r11b24
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids12 : List ℕ := [503, 814, 815, 1024, 1025, 934, 1026, 1027, 1028, 1029, 816, 935, 936, 1030, 1031, 937, 1032, 1033, 1034, 1035, 1036, 1037, 938, 1038, 1039, 1040, 1041, 755, 817, 818, 939, 940, 941, 1042, 1043, 942, 1044, 819, 943, 944, 945, 1045, 1046, 946, 1047, 820, 821, 947, 948, 1048, 1049, 949, 1050, 1051, 1052, 1053, 1054, 1055, 950, 1056, 1057, 822, 951, 952, 1058, 1059, 1060, 1061, 953, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069, 1070, 634, 1071, 1072, 784, 853, 854, 971, 1073, 1074, 1075, 1076, 1077, 972, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1086, 1087, 855, 973, 974, 1088, 1089, 1090, 1091, 1092, 975, 1093, 1094, 1095, 1096, 1097, 1098, 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 976, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 856, 857, 977, 978, 1117, 1118, 979, 1119, 1120, 1121, 1122, 1123, 1124, 980, 1125, 1126, 1127, 1128, 858, 981, 982, 1129, 1130, 983, 1131, 1132, 1133, 1134, 1135, 1136, 984, 1137, 1138, 1139, 871, 872, 873, 1001, 1140, 1141, 1142, 874, 1002, 1143, 1144, 1145, 876, 1003, 1146, 1147, 1148, 877, 1004, 1149, 1150, 907, 1018, 1151, 1152, 1153]
-def r12b0 : List Row := [(503,[]),(814,[814, 1158, 1159]),(815,[815, 1154, 1155]),(1024,[1024]),(1025,[1025]),(934,[934])]
-def r12b1 : List Row := [(1026,[1026]),(1027,[1027]),(1028,[1028]),(1029,[1029, 1156, 1157]),(816,[816, 1166, 1167]),(935,[935])]
-def r12b2 : List Row := [(936,[936]),(1030,[1030]),(1031,[1031]),(937,[937, 1162, 1163]),(1032,[1032]),(1033,[1033])]
-def r12b3 : List Row := [(1034,[1034, 1160, 1161]),(1035,[1035]),(1036,[1036]),(1037,[1037, 1164, 1165]),(938,[938]),(1038,[1038])]
-def r12b4 : List Row := [(1039,[]),(1040,[1040]),(1041,[]),(755,[]),(817,[]),(818,[818, 1177, 1178, 1179, 1180, 1181])]
-def r12b5 : List Row := [(939,[939, 1169]),(940,[940, 1168]),(941,[941, 1171, 1172, 1173, 1174, 1175]),(1042,[1042, 1170]),(1043,[1043, 1176]),(942,[1182])]
-def r12b6 : List Row := [(1044,[]),(819,[]),(943,[943, 1184]),(944,[944, 1183]),(945,[1186]),(1045,[1185])]
-def r12b7 : List Row := [(1046,[]),(946,[]),(1047,[]),(820,[]),(821,[]),(947,[])]
-def r12b8 : List Row := [(948,[1190]),(1048,[1048, 1187, 1188, 1189]),(1049,[]),(949,[]),(1050,[]),(1051,[])]
-def r12b9 : List Row := [(1052,[]),(1053,[]),(1054,[]),(1055,[]),(950,[]),(1056,[])]
-def r12b10 : List Row := [(1057,[]),(822,[]),(951,[]),(952,[]),(1058,[]),(1059,[])]
-def r12b11 : List Row := [(1060,[]),(1061,[]),(953,[]),(1062,[]),(1063,[]),(1064,[])]
-def r12b12 : List Row := [(1065,[]),(1066,[]),(1067,[]),(1068,[]),(1069,[]),(1070,[])]
-def r12b13 : List Row := [(634,[634, 1194, 1195, 1196]),(1071,[1071, 1191, 1192]),(1072,[1072, 1193]),(784,[]),(853,[853, 1203]),(854,[854, 1199])]
-def r12b14 : List Row := [(971,[971]),(1073,[1073, 1197]),(1074,[1074]),(1075,[1075]),(1076,[1076]),(1077,[1077, 1198])]
-def r12b15 : List Row := [(972,[972]),(1078,[1078]),(1079,[1079]),(1080,[1080]),(1081,[1081, 1201]),(1082,[1082])]
-def r12b16 : List Row := [(1083,[1083]),(1084,[1084, 1200]),(1085,[1085]),(1086,[1086]),(1087,[1087, 1202]),(855,[855, 1211])]
-def r12b17 : List Row := [(973,[973]),(974,[974]),(1088,[1088]),(1089,[1089]),(1090,[1090]),(1091,[1091])]
-def r12b18 : List Row := [(1092,[1092]),(975,[975, 1207]),(1093,[1093, 1205]),(1094,[1094]),(1095,[1095]),(1096,[1096, 1204])]
-def r12b19 : List Row := [(1097,[1097]),(1098,[1098]),(1099,[1099, 1206]),(1100,[1100, 1209]),(1101,[1101]),(1102,[1102])]
-def r12b20 : List Row := [(1103,[1103, 1208]),(1104,[1104]),(1105,[1105]),(1106,[1106, 1210]),(976,[976]),(1107,[1107])]
-def r12b21 : List Row := [(1108,[1108]),(1109,[1109]),(1110,[]),(1111,[]),(1112,[1112]),(1113,[1113])]
-def r12b22 : List Row := [(1114,[]),(1115,[]),(1116,[]),(856,[]),(857,[]),(977,[977])]
-def r12b23 : List Row := [(978,[978]),(1117,[1117]),(1118,[1118]),(979,[979, 1213]),(1119,[1119, 1212]),(1120,[1120])]
-def r12b24 : List Row := [(1121,[1121]),(1122,[1122, 1214]),(1123,[1123]),(1124,[]),(980,[]),(1125,[])]
-def r12b25 : List Row := [(1126,[]),(1127,[]),(1128,[]),(858,[]),(981,[]),(982,[])]
-def r12b26 : List Row := [(1129,[1129]),(1130,[]),(983,[]),(1131,[]),(1132,[]),(1133,[])]
-def r12b27 : List Row := [(1134,[]),(1135,[]),(1136,[]),(984,[]),(1137,[]),(1138,[])]
-def r12b28 : List Row := [(1139,[]),(871,[]),(872,[]),(873,[873, 1218]),(1001,[1001, 1216]),(1140,[1140, 1215])]
-def r12b29 : List Row := [(1141,[1141, 1217]),(1142,[]),(874,[]),(1002,[]),(1143,[1143, 1219]),(1144,[])]
-def r12b30 : List Row := [(1145,[]),(876,[]),(1003,[]),(1146,[]),(1147,[]),(1148,[])]
-def r12b31 : List Row := [(877,[]),(1004,[]),(1149,[]),(1150,[]),(907,[]),(1018,[])]
-def r12b32 : List Row := [(1151,[]),(1152,[]),(1153,[])]
-def rows12 := r12b0 ++ r12b1 ++ r12b2 ++ r12b3 ++ r12b4 ++ r12b5 ++ r12b6 ++ r12b7 ++ r12b8 ++ r12b9 ++ r12b10 ++ r12b11 ++ r12b12 ++ r12b13 ++ r12b14 ++ r12b15 ++ r12b16 ++ r12b17 ++ r12b18 ++ r12b19 ++ r12b20 ++ r12b21 ++ r12b22 ++ r12b23 ++ r12b24 ++ r12b25 ++ r12b26 ++ r12b27 ++ r12b28 ++ r12b29 ++ r12b30 ++ r12b31 ++ r12b32
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids13 : List ℕ := [814, 815, 1024, 1025, 1154, 1155, 934, 1026, 1027, 1028, 1029, 1156, 1157, 1158, 1159, 816, 935, 936, 1030, 1031, 937, 1032, 1033, 1034, 1160, 1161, 1162, 1163, 1035, 1036, 1037, 1164, 1165, 1166, 1167, 938, 1038, 1040, 818, 939, 940, 1168, 1169, 941, 1042, 1170, 1171, 1172, 1173, 1174, 1175, 1043, 1176, 1177, 1178, 1179, 1180, 1181, 1182, 943, 944, 1183, 1184, 1185, 1186, 1048, 1187, 1188, 1189, 1190, 634, 1071, 1191, 1192, 1072, 1193, 1194, 1195, 1196, 853, 854, 971, 1073, 1074, 1197, 1075, 1076, 1077, 1198, 1199, 972, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1200, 1201, 1085, 1086, 1087, 1202, 1203, 855, 973, 974, 1088, 1089, 1090, 1091, 1092, 975, 1093, 1094, 1095, 1096, 1204, 1205, 1097, 1098, 1099, 1206, 1207, 1100, 1101, 1102, 1103, 1208, 1209, 1104, 1105, 1106, 1210, 1211, 976, 1107, 1108, 1109, 1112, 1113, 977, 978, 1117, 1118, 979, 1119, 1120, 1212, 1121, 1213, 1122, 1123, 1214, 1129, 873, 1001, 1140, 1215, 1216, 1141, 1217, 1218, 1143, 1219]
-def r13b0 : List Row := [(814,[]),(815,[815, 1223]),(1024,[1024, 1220]),(1025,[1025]),(1154,[1154, 1221]),(1155,[1155, 1222])]
-def r13b1 : List Row := [(934,[934, 1224]),(1026,[1026]),(1027,[]),(1028,[1028]),(1029,[]),(1156,[1156])]
-def r13b2 : List Row := [(1157,[]),(1158,[]),(1159,[]),(816,[]),(935,[935, 1226]),(936,[936, 1225])]
-def r13b3 : List Row := [(1030,[1030]),(1031,[1031]),(937,[937, 1230]),(1032,[1032, 1227]),(1033,[1033]),(1034,[1034])]
-def r13b4 : List Row := [(1160,[1160]),(1161,[1161]),(1162,[1162, 1228]),(1163,[1163, 1229]),(1035,[]),(1036,[1036])]
-def r13b5 : List Row := [(1037,[]),(1164,[1164]),(1165,[1165]),(1166,[]),(1167,[]),(938,[])]
-def r13b6 : List Row := [(1038,[]),(1040,[]),(818,[]),(939,[]),(940,[940]),(1168,[1168])]
-def r13b7 : List Row := [(1169,[]),(941,[]),(1042,[]),(1170,[]),(1171,[]),(1172,[])]
-def r13b8 : List Row := [(1173,[]),(1174,[]),(1175,[]),(1043,[]),(1176,[]),(1177,[])]
-def r13b9 : List Row := [(1178,[]),(1179,[]),(1180,[]),(1181,[]),(1182,[]),(943,[])]
-def r13b10 : List Row := [(944,[]),(1183,[]),(1184,[]),(1185,[]),(1186,[]),(1048,[])]
-def r13b11 : List Row := [(1187,[]),(1188,[]),(1189,[]),(1190,[]),(634,[634, 1236]),(1071,[1071])]
-def r13b12 : List Row := [(1191,[1191]),(1192,[1192]),(1072,[1072, 1232]),(1193,[1193, 1231]),(1194,[1194, 1234]),(1195,[1195, 1233])]
-def r13b13 : List Row := [(1196,[1196, 1235]),(853,[]),(854,[854, 1242]),(971,[971, 1237]),(1073,[1073]),(1074,[1074])]
-def r13b14 : List Row := [(1197,[1197]),(1075,[1075, 1238]),(1076,[1076]),(1077,[1077, 1240]),(1198,[1198, 1239]),(1199,[1199, 1241])]
-def r13b15 : List Row := [(972,[972, 1244]),(1078,[1078]),(1079,[1079]),(1080,[1080, 1243]),(1081,[]),(1082,[])]
-def r13b16 : List Row := [(1083,[1083]),(1084,[1084]),(1200,[1200]),(1201,[]),(1085,[]),(1086,[])]
-def r13b17 : List Row := [(1087,[]),(1202,[]),(1203,[]),(855,[]),(973,[973, 1248]),(974,[974, 1246])]
-def r13b18 : List Row := [(1088,[1088]),(1089,[1089, 1245]),(1090,[1090]),(1091,[1091]),(1092,[1092, 1247]),(975,[975, 1254])]
-def r13b19 : List Row := [(1093,[1093]),(1094,[1094]),(1095,[1095]),(1096,[1096]),(1204,[1204]),(1205,[1205])]
-def r13b20 : List Row := [(1097,[1097, 1250]),(1098,[1098, 1249]),(1099,[1099, 1252]),(1206,[1206, 1251]),(1207,[1207, 1253]),(1100,[])]
-def r13b21 : List Row := [(1101,[1101]),(1102,[1102]),(1103,[1103]),(1208,[1208]),(1209,[]),(1104,[])]
-def r13b22 : List Row := [(1105,[1255]),(1106,[]),(1210,[]),(1211,[]),(976,[]),(1107,[])]
-def r13b23 : List Row := [(1108,[]),(1109,[]),(1112,[]),(1113,[]),(977,[]),(978,[])]
-def r13b24 : List Row := [(1117,[1117]),(1118,[]),(979,[]),(1119,[]),(1120,[]),(1212,[])]
-def r13b25 : List Row := [(1121,[]),(1213,[]),(1122,[]),(1123,[]),(1214,[]),(1129,[])]
-def r13b26 : List Row := [(873,[]),(1001,[]),(1140,[]),(1215,[1215]),(1216,[]),(1141,[])]
-def r13b27 : List Row := [(1217,[]),(1218,[]),(1143,[]),(1219,[])]
-def rows13 := r13b0 ++ r13b1 ++ r13b2 ++ r13b3 ++ r13b4 ++ r13b5 ++ r13b6 ++ r13b7 ++ r13b8 ++ r13b9 ++ r13b10 ++ r13b11 ++ r13b12 ++ r13b13 ++ r13b14 ++ r13b15 ++ r13b16 ++ r13b17 ++ r13b18 ++ r13b19 ++ r13b20 ++ r13b21 ++ r13b22 ++ r13b23 ++ r13b24 ++ r13b25 ++ r13b26 ++ r13b27
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids14 : List ℕ := [815, 1024, 1220, 1025, 1154, 1221, 1155, 1222, 1223, 934, 1026, 1224, 1028, 1156, 935, 936, 1030, 1225, 1031, 1226, 937, 1032, 1033, 1227, 1034, 1160, 1161, 1162, 1228, 1163, 1229, 1230, 1036, 1164, 1165, 940, 1168, 634, 1071, 1191, 1192, 1072, 1193, 1231, 1232, 1194, 1195, 1233, 1234, 1196, 1235, 1236, 854, 971, 1237, 1073, 1074, 1197, 1075, 1076, 1238, 1077, 1198, 1239, 1240, 1199, 1241, 1242, 972, 1078, 1079, 1080, 1243, 1244, 1083, 1084, 1200, 973, 974, 1088, 1089, 1245, 1246, 1090, 1091, 1092, 1247, 1248, 975, 1093, 1094, 1095, 1096, 1204, 1205, 1097, 1098, 1249, 1250, 1099, 1206, 1251, 1252, 1207, 1253, 1254, 1101, 1102, 1103, 1208, 1255, 1117, 1215]
-def r14b0 : List Row := [(815,[815, 1264, 1265, 1266]),(1024,[1024, 1257]),(1220,[1220, 1256]),(1025,[1025, 1258]),(1154,[1154, 1260]),(1221,[1221, 1259])]
-def r14b1 : List Row := [(1155,[1155, 1262]),(1222,[1222, 1261]),(1223,[1223, 1263]),(934,[]),(1026,[1026]),(1224,[])]
-def r14b2 : List Row := [(1028,[]),(1156,[]),(935,[]),(936,[936]),(1030,[1030]),(1225,[1225])]
-def r14b3 : List Row := [(1031,[1031, 1267]),(1226,[]),(937,[]),(1032,[]),(1033,[1033]),(1227,[])]
-def r14b4 : List Row := [(1034,[]),(1160,[1160]),(1161,[1161]),(1162,[]),(1228,[]),(1163,[])]
-def r14b5 : List Row := [(1229,[]),(1230,[]),(1036,[]),(1164,[]),(1165,[]),(940,[])]
-def r14b6 : List Row := [(1168,[]),(634,[634]),(1071,[1071]),(1191,[1191]),(1192,[1192]),(1072,[1072])]
-def r14b7 : List Row := [(1193,[1193]),(1231,[1231]),(1232,[1232]),(1194,[1194]),(1195,[1195]),(1233,[1233])]
-def r14b8 : List Row := [(1234,[1234]),(1196,[1196]),(1235,[1235]),(1236,[1236]),(854,[1281]),(971,[971])]
-def r14b9 : List Row := [(1237,[1237]),(1073,[1073, 1270]),(1074,[1074, 1268]),(1197,[1197, 1269]),(1075,[1075, 1273]),(1076,[1076, 1271])]
-def r14b10 : List Row := [(1238,[1238, 1272]),(1077,[1077, 1277]),(1198,[1198, 1275]),(1239,[1239, 1274]),(1240,[1240, 1276]),(1199,[1199, 1279])]
-def r14b11 : List Row := [(1241,[1241, 1278]),(1242,[1242, 1280]),(972,[]),(1078,[]),(1079,[1079]),(1080,[])]
-def r14b12 : List Row := [(1243,[]),(1244,[]),(1083,[]),(1084,[]),(1200,[]),(973,[])]
-def r14b13 : List Row := [(974,[974]),(1088,[1088]),(1089,[1089]),(1245,[1245]),(1246,[1246]),(1090,[])]
-def r14b14 : List Row := [(1091,[1091, 1282]),(1092,[]),(1247,[]),(1248,[]),(975,[]),(1093,[])]
-def r14b15 : List Row := [(1094,[]),(1095,[1095]),(1096,[]),(1204,[1204]),(1205,[]),(1097,[])]
-def r14b16 : List Row := [(1098,[]),(1249,[]),(1250,[]),(1099,[]),(1206,[]),(1251,[])]
-def r14b17 : List Row := [(1252,[]),(1207,[]),(1253,[]),(1254,[]),(1101,[]),(1102,[])]
-def r14b18 : List Row := [(1103,[]),(1208,[]),(1255,[]),(1117,[]),(1215,[])]
-def rows14 := r14b0 ++ r14b1 ++ r14b2 ++ r14b3 ++ r14b4 ++ r14b5 ++ r14b6 ++ r14b7 ++ r14b8 ++ r14b9 ++ r14b10 ++ r14b11 ++ r14b12 ++ r14b13 ++ r14b14 ++ r14b15 ++ r14b16 ++ r14b17 ++ r14b18
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids15 : List ℕ := [815, 1024, 1220, 1256, 1257, 1025, 1258, 1154, 1221, 1259, 1260, 1155, 1222, 1261, 1262, 1223, 1263, 1264, 1265, 1266, 1026, 936, 1030, 1225, 1031, 1267, 1033, 1160, 1161, 634, 1071, 1191, 1192, 1072, 1193, 1231, 1232, 1194, 1195, 1233, 1234, 1196, 1235, 1236, 971, 1237, 1073, 1074, 1268, 1197, 1269, 1270, 1075, 1076, 1271, 1238, 1272, 1273, 1077, 1198, 1239, 1274, 1275, 1240, 1276, 1277, 1199, 1241, 1278, 1279, 1242, 1280, 1281, 1079, 974, 1088, 1089, 1245, 1246, 1091, 1282, 1095, 1204]
-def r15b0 : List Row := [(815,[]),(1024,[1024, 1285]),(1220,[1220, 1283]),(1256,[1256]),(1257,[1257, 1284]),(1025,[1025, 1287])]
-def r15b1 : List Row := [(1258,[1258, 1286]),(1154,[1154, 1291]),(1221,[1221, 1289]),(1259,[1259, 1288]),(1260,[1260, 1290]),(1155,[1155])]
-def r15b2 : List Row := [(1222,[1222]),(1261,[1261]),(1262,[1262]),(1223,[]),(1263,[1292]),(1264,[])]
-def r15b3 : List Row := [(1265,[]),(1266,[]),(1026,[]),(936,[936, 1295]),(1030,[1030, 1293]),(1225,[1225, 1294])]
-def r15b4 : List Row := [(1031,[]),(1267,[]),(1033,[]),(1160,[]),(1161,[]),(634,[])]
-def r15b5 : List Row := [(1071,[1071, 1299]),(1191,[1191]),(1192,[1192, 1296, 1297, 1298]),(1072,[1311, 1312, 1313]),(1193,[1193, 1303, 1304, 1305, 1306, 1307, 1308, 1309]),(1231,[1231, 1300, 1301, 1302])]
-def r15b6 : List Row := [(1232,[1232, 1310]),(1194,[]),(1195,[1315, 1316, 1317]),(1233,[1233, 1314]),(1234,[]),(1196,[])]
-def r15b7 : List Row := [(1235,[]),(1236,[]),(971,[971, 1319, 1320, 1321]),(1237,[1237, 1318]),(1073,[1073, 1325]),(1074,[1074, 1323])]
-def r15b8 : List Row := [(1268,[1268, 1322]),(1197,[1197]),(1269,[1269]),(1270,[1270, 1324]),(1075,[]),(1076,[1076, 1329, 1330, 1331])]
-def r15b9 : List Row := [(1271,[1271, 1326, 1327, 1328]),(1238,[1238, 1333]),(1272,[1272, 1332]),(1273,[1334, 1335, 1336]),(1077,[]),(1198,[1198, 1338])]
-def r15b10 : List Row := [(1239,[1239]),(1274,[1274]),(1275,[1275, 1337]),(1240,[1240, 1340]),(1276,[1276, 1339]),(1277,[])]
-def r15b11 : List Row := [(1199,[]),(1241,[]),(1278,[]),(1279,[]),(1242,[]),(1280,[])]
-def r15b12 : List Row := [(1281,[]),(1079,[]),(974,[]),(1088,[1088, 1341]),(1089,[1089, 1343, 1344, 1345]),(1245,[1245, 1342])]
-def r15b13 : List Row := [(1246,[]),(1091,[]),(1282,[]),(1095,[]),(1204,[])]
-def rows15 := r15b0 ++ r15b1 ++ r15b2 ++ r15b3 ++ r15b4 ++ r15b5 ++ r15b6 ++ r15b7 ++ r15b8 ++ r15b9 ++ r15b10 ++ r15b11 ++ r15b12 ++ r15b13
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids16 : List ℕ := [1024, 1220, 1256, 1283, 1257, 1284, 1285, 1025, 1258, 1286, 1287, 1154, 1221, 1259, 1288, 1289, 1260, 1290, 1291, 1155, 1222, 1261, 1262, 1292, 936, 1030, 1293, 1225, 1294, 1295, 1071, 1191, 1192, 1296, 1297, 1298, 1299, 1193, 1231, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1232, 1310, 1311, 1312, 1313, 1233, 1314, 1315, 1316, 1317, 971, 1237, 1318, 1319, 1320, 1321, 1073, 1074, 1268, 1322, 1323, 1197, 1269, 1270, 1324, 1325, 1076, 1271, 1326, 1327, 1328, 1329, 1330, 1331, 1238, 1272, 1332, 1333, 1334, 1335, 1336, 1198, 1239, 1274, 1275, 1337, 1338, 1240, 1276, 1339, 1340, 1088, 1341, 1089, 1245, 1342, 1343, 1344, 1345]
-def r16b0 : List Row := [(1024,[1024, 1351]),(1220,[1220, 1347]),(1256,[1256]),(1283,[1283, 1346]),(1257,[1257, 1349]),(1284,[1284, 1348])]
-def r16b1 : List Row := [(1285,[1285, 1350]),(1025,[1355]),(1258,[1258, 1353]),(1286,[1286, 1352]),(1287,[1287, 1354]),(1154,[])]
-def r16b2 : List Row := [(1221,[1221, 1359]),(1259,[1259, 1357]),(1288,[1288, 1356]),(1289,[1289, 1358]),(1260,[]),(1290,[1360])]
-def r16b3 : List Row := [(1291,[]),(1155,[]),(1222,[]),(1261,[1261, 1361]),(1262,[]),(1292,[])]
-def r16b4 : List Row := [(936,[]),(1030,[1030]),(1293,[1293]),(1225,[]),(1294,[]),(1295,[])]
-def r16b5 : List Row := [(1071,[]),(1191,[1191, 1362]),(1192,[1192]),(1296,[1296]),(1297,[1297]),(1298,[1298])]
-def r16b6 : List Row := [(1299,[]),(1193,[]),(1231,[1231]),(1300,[1300]),(1301,[1301]),(1302,[1302])]
-def r16b7 : List Row := [(1303,[1303]),(1304,[1304]),(1305,[1305]),(1306,[1306]),(1307,[1307]),(1308,[1308])]
-def r16b8 : List Row := [(1309,[1309]),(1232,[]),(1310,[]),(1311,[]),(1312,[]),(1313,[])]
-def r16b9 : List Row := [(1233,[]),(1314,[]),(1315,[]),(1316,[]),(1317,[]),(971,[971, 1368])]
-def r16b10 : List Row := [(1237,[1237, 1364]),(1318,[1318, 1363]),(1319,[1319, 1366]),(1320,[1320, 1365]),(1321,[1321, 1367]),(1073,[])]
-def r16b11 : List Row := [(1074,[1074, 1372]),(1268,[1268, 1370]),(1322,[1322, 1369]),(1323,[1323, 1371]),(1197,[1197, 1374]),(1269,[1269, 1373])]
-def r16b12 : List Row := [(1270,[]),(1324,[]),(1325,[]),(1076,[1076, 1381]),(1271,[1271, 1377]),(1326,[1326, 1375])]
-def r16b13 : List Row := [(1327,[1327]),(1328,[1328, 1376]),(1329,[1329, 1379]),(1330,[1330, 1378]),(1331,[1331, 1380]),(1238,[])]
-def r16b14 : List Row := [(1272,[]),(1332,[]),(1333,[]),(1334,[]),(1335,[]),(1336,[])]
-def r16b15 : List Row := [(1198,[]),(1239,[1239, 1383]),(1274,[1274, 1382]),(1275,[]),(1337,[]),(1338,[])]
-def r16b16 : List Row := [(1240,[]),(1276,[]),(1339,[]),(1340,[]),(1088,[]),(1341,[1341])]
-def r16b17 : List Row := [(1089,[]),(1245,[]),(1342,[1342]),(1343,[]),(1344,[]),(1345,[])]
-def rows16 := r16b0 ++ r16b1 ++ r16b2 ++ r16b3 ++ r16b4 ++ r16b5 ++ r16b6 ++ r16b7 ++ r16b8 ++ r16b9 ++ r16b10 ++ r16b11 ++ r16b12 ++ r16b13 ++ r16b14 ++ r16b15 ++ r16b16 ++ r16b17
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids17 : List ℕ := [1024, 1220, 1256, 1283, 1346, 1347, 1257, 1284, 1348, 1349, 1285, 1350, 1351, 1258, 1286, 1352, 1353, 1287, 1354, 1355, 1221, 1259, 1288, 1356, 1357, 1289, 1358, 1359, 1360, 1261, 1361, 1030, 1293, 1191, 1362, 1192, 1296, 1297, 1298, 1231, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 971, 1237, 1318, 1363, 1364, 1319, 1320, 1365, 1366, 1321, 1367, 1368, 1074, 1268, 1322, 1369, 1370, 1323, 1371, 1372, 1197, 1269, 1373, 1374, 1076, 1271, 1326, 1327, 1375, 1328, 1376, 1377, 1329, 1330, 1378, 1379, 1331, 1380, 1381, 1239, 1274, 1382, 1383, 1341, 1342]
-def r17b0 : List Row := [(1024,[]),(1220,[1220]),(1256,[1256]),(1283,[1283]),(1346,[1346]),(1347,[1347])]
-def r17b1 : List Row := [(1257,[1257, 1387]),(1284,[1284, 1385]),(1348,[1348, 1384]),(1349,[1349, 1386]),(1285,[]),(1350,[1388])]
-def r17b2 : List Row := [(1351,[]),(1258,[]),(1286,[]),(1352,[]),(1353,[]),(1287,[])]
-def r17b3 : List Row := [(1354,[]),(1355,[]),(1221,[]),(1259,[]),(1288,[]),(1356,[1356])]
-def r17b4 : List Row := [(1357,[]),(1289,[]),(1358,[]),(1359,[]),(1360,[]),(1261,[])]
-def r17b5 : List Row := [(1361,[]),(1030,[1030]),(1293,[1293]),(1191,[]),(1362,[]),(1192,[])]
-def r17b6 : List Row := [(1296,[]),(1297,[]),(1298,[]),(1231,[1231]),(1300,[1300]),(1301,[1301])]
-def r17b7 : List Row := [(1302,[1302]),(1303,[]),(1304,[]),(1305,[]),(1306,[]),(1307,[])]
-def r17b8 : List Row := [(1308,[]),(1309,[]),(971,[]),(1237,[1237]),(1318,[1318]),(1363,[1363])]
-def r17b9 : List Row := [(1364,[1364]),(1319,[]),(1320,[1320]),(1365,[1365]),(1366,[]),(1321,[])]
-def r17b10 : List Row := [(1367,[]),(1368,[]),(1074,[1074]),(1268,[1268]),(1322,[1322]),(1369,[1369])]
-def r17b11 : List Row := [(1370,[1370]),(1323,[1323]),(1371,[1371]),(1372,[1372]),(1197,[]),(1269,[])]
-def r17b12 : List Row := [(1373,[]),(1374,[]),(1076,[]),(1271,[1271]),(1326,[1326]),(1327,[1327])]
-def r17b13 : List Row := [(1375,[1375]),(1328,[1328]),(1376,[1376]),(1377,[1377]),(1329,[1329]),(1330,[1330])]
-def r17b14 : List Row := [(1378,[1378]),(1379,[1379]),(1331,[1331]),(1380,[1380]),(1381,[1381]),(1239,[])]
-def r17b15 : List Row := [(1274,[]),(1382,[]),(1383,[]),(1341,[]),(1342,[])]
-def rows17 := r17b0 ++ r17b1 ++ r17b2 ++ r17b3 ++ r17b4 ++ r17b5 ++ r17b6 ++ r17b7 ++ r17b8 ++ r17b9 ++ r17b10 ++ r17b11 ++ r17b12 ++ r17b13 ++ r17b14 ++ r17b15
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids18 : List ℕ := [1220, 1256, 1283, 1346, 1347, 1257, 1284, 1348, 1384, 1385, 1349, 1386, 1387, 1388, 1356, 1030, 1293, 1231, 1300, 1301, 1302, 1237, 1318, 1363, 1364, 1320, 1365, 1074, 1268, 1322, 1369, 1370, 1323, 1371, 1372, 1271, 1326, 1327, 1375, 1328, 1376, 1377, 1329, 1330, 1378, 1379, 1331, 1380, 1381]
-def r18b0 : List Row := [(1220,[]),(1256,[1256]),(1283,[1283]),(1346,[1346]),(1347,[1347]),(1257,[])]
-def r18b1 : List Row := [(1284,[]),(1348,[]),(1384,[]),(1385,[]),(1349,[]),(1386,[])]
-def r18b2 : List Row := [(1387,[]),(1388,[]),(1356,[]),(1030,[1030]),(1293,[1293]),(1231,[])]
-def r18b3 : List Row := [(1300,[]),(1301,[1389]),(1302,[]),(1237,[1237, 1395, 1396, 1397]),(1318,[1318, 1391]),(1363,[1363, 1390])]
-def r18b4 : List Row := [(1364,[1364, 1392, 1393, 1394]),(1320,[]),(1365,[]),(1074,[]),(1268,[1268, 1399]),(1322,[1322])]
-def r18b5 : List Row := [(1369,[1369]),(1370,[1370, 1398]),(1323,[]),(1371,[1371]),(1372,[]),(1271,[])]
-def r18b6 : List Row := [(1326,[1326]),(1327,[1327]),(1375,[1375]),(1328,[1328]),(1376,[1376]),(1377,[1377])]
-def r18b7 : List Row := [(1329,[]),(1330,[]),(1378,[1378]),(1379,[]),(1331,[]),(1380,[])]
-def r18b8 : List Row := [(1381,[])]
-def rows18 := r18b0 ++ r18b1 ++ r18b2 ++ r18b3 ++ r18b4 ++ r18b5 ++ r18b6 ++ r18b7 ++ r18b8
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids19 : List ℕ := [1256, 1283, 1346, 1347, 1030, 1293, 1389, 1237, 1318, 1363, 1390, 1391, 1364, 1392, 1393, 1394, 1395, 1396, 1397, 1268, 1322, 1369, 1370, 1398, 1399, 1371, 1326, 1327, 1375, 1328, 1376, 1377, 1378]
-def r19b0 : List Row := [(1256,[1256]),(1283,[]),(1346,[1346]),(1347,[]),(1030,[]),(1293,[1293, 1400])]
-def r19b1 : List Row := [(1389,[]),(1237,[]),(1318,[1318, 1404]),(1363,[1363, 1402]),(1390,[1390, 1401]),(1391,[1391, 1403])]
-def r19b2 : List Row := [(1364,[]),(1392,[]),(1393,[1393, 1405]),(1394,[1406]),(1395,[]),(1396,[])]
-def r19b3 : List Row := [(1397,[]),(1268,[]),(1322,[1322, 1407]),(1369,[1369]),(1370,[1370, 1409]),(1398,[1398, 1408])]
-def r19b4 : List Row := [(1399,[]),(1371,[]),(1326,[]),(1327,[1327]),(1375,[1375]),(1328,[])]
-def r19b5 : List Row := [(1376,[1376]),(1377,[]),(1378,[])]
-def rows19 := r19b0 ++ r19b1 ++ r19b2 ++ r19b3 ++ r19b4 ++ r19b5
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids20 : List ℕ := [1256, 1346, 1293, 1400, 1318, 1363, 1390, 1401, 1402, 1391, 1403, 1404, 1393, 1405, 1406, 1322, 1369, 1407, 1370, 1398, 1408, 1409, 1327, 1375, 1376]
-def r20b0 : List Row := [(1256,[1256]),(1346,[]),(1293,[1293]),(1400,[1400]),(1318,[]),(1363,[1363])]
-def r20b1 : List Row := [(1390,[1390]),(1401,[1401]),(1402,[1402]),(1391,[]),(1403,[]),(1404,[])]
-def r20b2 : List Row := [(1393,[]),(1405,[]),(1406,[]),(1322,[1322]),(1369,[1369]),(1407,[1407])]
-def r20b3 : List Row := [(1370,[]),(1398,[]),(1408,[]),(1409,[]),(1327,[1327]),(1375,[])]
-def r20b4 : List Row := [(1376,[])]
-def rows20 := r20b0 ++ r20b1 ++ r20b2 ++ r20b3 ++ r20b4
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids21 : List ℕ := [1256, 1293, 1400, 1363, 1390, 1401, 1402, 1322, 1369, 1407, 1327]
-def r21b0 : List Row := [(1256,[1256, 1410]),(1293,[1414, 1415, 1416, 1417]),(1400,[1400, 1411, 1412, 1413]),(1363,[]),(1390,[1390, 1421, 1422, 1423]),(1401,[1401, 1418, 1419, 1420])]
-def r21b1 : List Row := [(1402,[1402, 1424, 1425, 1426]),(1322,[]),(1369,[1369, 1427]),(1407,[]),(1327,[1327, 1428])]
-def rows21 := r21b0 ++ r21b1
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids22 : List ℕ := [1256, 1410, 1400, 1411, 1412, 1413, 1414, 1415, 1416, 1417, 1390, 1401, 1418, 1419, 1420, 1421, 1422, 1423, 1402, 1424, 1425, 1426, 1369, 1427, 1327, 1428]
-def r22b0 : List Row := [(1256,[]),(1410,[]),(1400,[]),(1411,[]),(1412,[]),(1413,[])]
-def r22b1 : List Row := [(1414,[]),(1415,[]),(1416,[]),(1417,[]),(1390,[]),(1401,[1401])]
-def r22b2 : List Row := [(1418,[1418]),(1419,[1419]),(1420,[1420]),(1421,[]),(1422,[]),(1423,[])]
-def r22b3 : List Row := [(1402,[]),(1424,[]),(1425,[]),(1426,[]),(1369,[1369, 1430]),(1427,[1427, 1429])]
-def r22b4 : List Row := [(1327,[]),(1428,[])]
-def rows22 := r22b0 ++ r22b1 ++ r22b2 ++ r22b3 ++ r22b4
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids23 : List ℕ := [1401, 1418, 1419, 1420, 1369, 1427, 1429, 1430]
-def r23b0 : List Row := [(1401,[]),(1418,[]),(1419,[1419, 1431]),(1420,[]),(1369,[1369, 1435]),(1427,[1427, 1433])]
-def r23b1 : List Row := [(1429,[1429, 1432]),(1430,[1430, 1434])]
-def rows23 := r23b0 ++ r23b1
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids24 : List ℕ := [1419, 1431, 1369, 1427, 1429, 1432, 1433, 1430, 1434, 1435]
-def r24b0 : List Row := [(1419,[]),(1431,[]),(1369,[]),(1427,[1427]),(1429,[1429]),(1432,[1432])]
-def r24b1 : List Row := [(1433,[1433]),(1430,[]),(1434,[]),(1435,[])]
-def rows24 := r24b0 ++ r24b1
-end OzanSearch.Table
-namespace OzanSearch.Table
-open ReplayData
-def ids25 : List ℕ := [1427, 1429, 1432, 1433]
-def r25b0 : List Row := [(1427,[]),(1429,[]),(1432,[]),(1433,[])]
-def rows25 := r25b0
-end OzanSearch.Table
+abbrev Impossible24 (T : Finset ℕ) := ¬feasible 9177137152 T
+theorem a24 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 18354274304 C) (c : entryCheck w l24 9177137152 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible24 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b24x0 : Impossible24 t1419 := a24 u1419 [] trivial
+theorem b24x1 : Impossible24 t1431 := a24 u1431 [] trivial
+theorem b24x2 : Impossible24 t1369 := a24 u1369 [] trivial
+theorem b24x3 : Impossible24 t1427 := a24 u1427 [t1427] ⟨b25x0,trivial⟩
+theorem b24x4 : Impossible24 t1429 := a24 u1429 [t1429] ⟨b25x1,trivial⟩
+theorem b24x5 : Impossible24 t1432 := a24 u1432 [t1432] ⟨b25x2,trivial⟩
+theorem b24x6 : Impossible24 t1433 := a24 u1433 [t1433] ⟨b25x3,trivial⟩
+theorem b24x7 : Impossible24 t1430 := a24 u1430 [] trivial
+theorem b24x8 : Impossible24 t1434 := a24 u1434 [] trivial
+theorem b24x9 : Impossible24 t1435 := a24 u1435 [] trivial
+end OzanSearch.Flat
 
-namespace OzanSearch.Table
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible23 (T : Finset ℕ) := ¬feasible 4588568576 T
+theorem a23 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 9177137152 C) (c : entryCheck w l23 4588568576 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible23 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b23x0 : Impossible23 t1401 := a23 u1401 [] trivial
+theorem b23x1 : Impossible23 t1418 := a23 u1418 [] trivial
+theorem b23x2 : Impossible23 t1419 := a23 u1419 [t1419,t1431] ⟨b24x0,b24x1,trivial⟩
+theorem b23x3 : Impossible23 t1420 := a23 u1420 [] trivial
+theorem b23x4 : Impossible23 t1369 := a23 u1369 [t1369,t1435] ⟨b24x2,b24x9,trivial⟩
+theorem b23x5 : Impossible23 t1427 := a23 u1427 [t1427,t1433] ⟨b24x3,b24x6,trivial⟩
+theorem b23x6 : Impossible23 t1429 := a23 u1429 [t1429,t1432] ⟨b24x4,b24x5,trivial⟩
+theorem b23x7 : Impossible23 t1430 := a23 u1430 [t1430,t1434] ⟨b24x7,b24x8,trivial⟩
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible22 (T : Finset ℕ) := ¬feasible 2294284288 T
+theorem a22 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 4588568576 C) (c : entryCheck w l22 2294284288 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible22 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b22x0 : Impossible22 t1256 := a22 u1256 [] trivial
+theorem b22x1 : Impossible22 t1410 := a22 u1410 [] trivial
+theorem b22x2 : Impossible22 t1400 := a22 u1400 [] trivial
+theorem b22x3 : Impossible22 t1411 := a22 u1411 [] trivial
+theorem b22x4 : Impossible22 t1412 := a22 u1412 [] trivial
+theorem b22x5 : Impossible22 t1413 := a22 u1413 [] trivial
+theorem b22x6 : Impossible22 t1414 := a22 u1414 [] trivial
+theorem b22x7 : Impossible22 t1415 := a22 u1415 [] trivial
+theorem b22x8 : Impossible22 t1416 := a22 u1416 [] trivial
+theorem b22x9 : Impossible22 t1417 := a22 u1417 [] trivial
+theorem b22x10 : Impossible22 t1390 := a22 u1390 [] trivial
+theorem b22x11 : Impossible22 t1401 := a22 u1401 [t1401] ⟨b23x0,trivial⟩
+theorem b22x12 : Impossible22 t1418 := a22 u1418 [t1418] ⟨b23x1,trivial⟩
+theorem b22x13 : Impossible22 t1419 := a22 u1419 [t1419] ⟨b23x2,trivial⟩
+theorem b22x14 : Impossible22 t1420 := a22 u1420 [t1420] ⟨b23x3,trivial⟩
+theorem b22x15 : Impossible22 t1421 := a22 u1421 [] trivial
+theorem b22x16 : Impossible22 t1422 := a22 u1422 [] trivial
+theorem b22x17 : Impossible22 t1423 := a22 u1423 [] trivial
+theorem b22x18 : Impossible22 t1402 := a22 u1402 [] trivial
+theorem b22x19 : Impossible22 t1424 := a22 u1424 [] trivial
+theorem b22x20 : Impossible22 t1425 := a22 u1425 [] trivial
+theorem b22x21 : Impossible22 t1426 := a22 u1426 [] trivial
+theorem b22x22 : Impossible22 t1369 := a22 u1369 [t1369,t1430] ⟨b23x4,b23x7,trivial⟩
+theorem b22x23 : Impossible22 t1427 := a22 u1427 [t1427,t1429] ⟨b23x5,b23x6,trivial⟩
+theorem b22x24 : Impossible22 t1327 := a22 u1327 [] trivial
+theorem b22x25 : Impossible22 t1428 := a22 u1428 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible21 (T : Finset ℕ) := ¬feasible 1147142144 T
+theorem a21 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 2294284288 C) (c : entryCheck w l21 1147142144 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible21 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b21x0 : Impossible21 t1256 := a21 u1256 [t1256,t1410] ⟨b22x0,b22x1,trivial⟩
+theorem b21x1 : Impossible21 t1293 := a21 u1293 [t1414,t1415,t1416,t1417] ⟨b22x6,b22x7,b22x8,b22x9,trivial⟩
+theorem b21x2 : Impossible21 t1400 := a21 u1400 [t1400,t1411,t1412,t1413] ⟨b22x2,b22x3,b22x4,b22x5,trivial⟩
+theorem b21x3 : Impossible21 t1363 := a21 u1363 [] trivial
+theorem b21x4 : Impossible21 t1390 := a21 u1390 [t1390,t1421,t1422,t1423] ⟨b22x10,b22x15,b22x16,b22x17,trivial⟩
+theorem b21x5 : Impossible21 t1401 := a21 u1401 [t1401,t1418,t1419,t1420] ⟨b22x11,b22x12,b22x13,b22x14,trivial⟩
+theorem b21x6 : Impossible21 t1402 := a21 u1402 [t1402,t1424,t1425,t1426] ⟨b22x18,b22x19,b22x20,b22x21,trivial⟩
+theorem b21x7 : Impossible21 t1322 := a21 u1322 [] trivial
+theorem b21x8 : Impossible21 t1369 := a21 u1369 [t1369,t1427] ⟨b22x22,b22x23,trivial⟩
+theorem b21x9 : Impossible21 t1407 := a21 u1407 [] trivial
+theorem b21x10 : Impossible21 t1327 := a21 u1327 [t1327,t1428] ⟨b22x24,b22x25,trivial⟩
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible20 (T : Finset ℕ) := ¬feasible 573571072 T
+theorem a20 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 1147142144 C) (c : entryCheck w l20 573571072 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible20 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b20x0 : Impossible20 t1256 := a20 u1256 [t1256] ⟨b21x0,trivial⟩
+theorem b20x1 : Impossible20 t1346 := a20 u1346 [] trivial
+theorem b20x2 : Impossible20 t1293 := a20 u1293 [t1293] ⟨b21x1,trivial⟩
+theorem b20x3 : Impossible20 t1400 := a20 u1400 [t1400] ⟨b21x2,trivial⟩
+theorem b20x4 : Impossible20 t1318 := a20 u1318 [] trivial
+theorem b20x5 : Impossible20 t1363 := a20 u1363 [t1363] ⟨b21x3,trivial⟩
+theorem b20x6 : Impossible20 t1390 := a20 u1390 [t1390] ⟨b21x4,trivial⟩
+theorem b20x7 : Impossible20 t1401 := a20 u1401 [t1401] ⟨b21x5,trivial⟩
+theorem b20x8 : Impossible20 t1402 := a20 u1402 [t1402] ⟨b21x6,trivial⟩
+theorem b20x9 : Impossible20 t1391 := a20 u1391 [] trivial
+theorem b20x10 : Impossible20 t1403 := a20 u1403 [] trivial
+theorem b20x11 : Impossible20 t1404 := a20 u1404 [] trivial
+theorem b20x12 : Impossible20 t1393 := a20 u1393 [] trivial
+theorem b20x13 : Impossible20 t1405 := a20 u1405 [] trivial
+theorem b20x14 : Impossible20 t1406 := a20 u1406 [] trivial
+theorem b20x15 : Impossible20 t1322 := a20 u1322 [t1322] ⟨b21x7,trivial⟩
+theorem b20x16 : Impossible20 t1369 := a20 u1369 [t1369] ⟨b21x8,trivial⟩
+theorem b20x17 : Impossible20 t1407 := a20 u1407 [t1407] ⟨b21x9,trivial⟩
+theorem b20x18 : Impossible20 t1370 := a20 u1370 [] trivial
+theorem b20x19 : Impossible20 t1398 := a20 u1398 [] trivial
+theorem b20x20 : Impossible20 t1408 := a20 u1408 [] trivial
+theorem b20x21 : Impossible20 t1409 := a20 u1409 [] trivial
+theorem b20x22 : Impossible20 t1327 := a20 u1327 [t1327] ⟨b21x10,trivial⟩
+theorem b20x23 : Impossible20 t1375 := a20 u1375 [] trivial
+theorem b20x24 : Impossible20 t1376 := a20 u1376 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible19 (T : Finset ℕ) := ¬feasible 286785536 T
+theorem a19 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 573571072 C) (c : entryCheck w l19 286785536 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible19 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b19x0 : Impossible19 t1256 := a19 u1256 [t1256] ⟨b20x0,trivial⟩
+theorem b19x1 : Impossible19 t1283 := a19 u1283 [] trivial
+theorem b19x2 : Impossible19 t1346 := a19 u1346 [t1346] ⟨b20x1,trivial⟩
+theorem b19x3 : Impossible19 t1347 := a19 u1347 [] trivial
+theorem b19x4 : Impossible19 t1030 := a19 u1030 [] trivial
+theorem b19x5 : Impossible19 t1293 := a19 u1293 [t1293,t1400] ⟨b20x2,b20x3,trivial⟩
+theorem b19x6 : Impossible19 t1389 := a19 u1389 [] trivial
+theorem b19x7 : Impossible19 t1237 := a19 u1237 [] trivial
+theorem b19x8 : Impossible19 t1318 := a19 u1318 [t1318,t1404] ⟨b20x4,b20x11,trivial⟩
+theorem b19x9 : Impossible19 t1363 := a19 u1363 [t1363,t1402] ⟨b20x5,b20x8,trivial⟩
+theorem b19x10 : Impossible19 t1390 := a19 u1390 [t1390,t1401] ⟨b20x6,b20x7,trivial⟩
+theorem b19x11 : Impossible19 t1391 := a19 u1391 [t1391,t1403] ⟨b20x9,b20x10,trivial⟩
+theorem b19x12 : Impossible19 t1364 := a19 u1364 [] trivial
+theorem b19x13 : Impossible19 t1392 := a19 u1392 [] trivial
+theorem b19x14 : Impossible19 t1393 := a19 u1393 [t1393,t1405] ⟨b20x12,b20x13,trivial⟩
+theorem b19x15 : Impossible19 t1394 := a19 u1394 [t1406] ⟨b20x14,trivial⟩
+theorem b19x16 : Impossible19 t1395 := a19 u1395 [] trivial
+theorem b19x17 : Impossible19 t1396 := a19 u1396 [] trivial
+theorem b19x18 : Impossible19 t1397 := a19 u1397 [] trivial
+theorem b19x19 : Impossible19 t1268 := a19 u1268 [] trivial
+theorem b19x20 : Impossible19 t1322 := a19 u1322 [t1322,t1407] ⟨b20x15,b20x17,trivial⟩
+theorem b19x21 : Impossible19 t1369 := a19 u1369 [t1369] ⟨b20x16,trivial⟩
+theorem b19x22 : Impossible19 t1370 := a19 u1370 [t1370,t1409] ⟨b20x18,b20x21,trivial⟩
+theorem b19x23 : Impossible19 t1398 := a19 u1398 [t1398,t1408] ⟨b20x19,b20x20,trivial⟩
+theorem b19x24 : Impossible19 t1399 := a19 u1399 [] trivial
+theorem b19x25 : Impossible19 t1371 := a19 u1371 [] trivial
+theorem b19x26 : Impossible19 t1326 := a19 u1326 [] trivial
+theorem b19x27 : Impossible19 t1327 := a19 u1327 [t1327] ⟨b20x22,trivial⟩
+theorem b19x28 : Impossible19 t1375 := a19 u1375 [t1375] ⟨b20x23,trivial⟩
+theorem b19x29 : Impossible19 t1328 := a19 u1328 [] trivial
+theorem b19x30 : Impossible19 t1376 := a19 u1376 [t1376] ⟨b20x24,trivial⟩
+theorem b19x31 : Impossible19 t1377 := a19 u1377 [] trivial
+theorem b19x32 : Impossible19 t1378 := a19 u1378 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible18 (T : Finset ℕ) := ¬feasible 143392768 T
+theorem a18 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 286785536 C) (c : entryCheck w l18 143392768 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible18 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b18x0 : Impossible18 t1220 := a18 u1220 [] trivial
+theorem b18x1 : Impossible18 t1256 := a18 u1256 [t1256] ⟨b19x0,trivial⟩
+theorem b18x2 : Impossible18 t1283 := a18 u1283 [t1283] ⟨b19x1,trivial⟩
+theorem b18x3 : Impossible18 t1346 := a18 u1346 [t1346] ⟨b19x2,trivial⟩
+theorem b18x4 : Impossible18 t1347 := a18 u1347 [t1347] ⟨b19x3,trivial⟩
+theorem b18x5 : Impossible18 t1257 := a18 u1257 [] trivial
+theorem b18x6 : Impossible18 t1284 := a18 u1284 [] trivial
+theorem b18x7 : Impossible18 t1348 := a18 u1348 [] trivial
+theorem b18x8 : Impossible18 t1384 := a18 u1384 [] trivial
+theorem b18x9 : Impossible18 t1385 := a18 u1385 [] trivial
+theorem b18x10 : Impossible18 t1349 := a18 u1349 [] trivial
+theorem b18x11 : Impossible18 t1386 := a18 u1386 [] trivial
+theorem b18x12 : Impossible18 t1387 := a18 u1387 [] trivial
+theorem b18x13 : Impossible18 t1388 := a18 u1388 [] trivial
+theorem b18x14 : Impossible18 t1356 := a18 u1356 [] trivial
+theorem b18x15 : Impossible18 t1030 := a18 u1030 [t1030] ⟨b19x4,trivial⟩
+theorem b18x16 : Impossible18 t1293 := a18 u1293 [t1293] ⟨b19x5,trivial⟩
+theorem b18x17 : Impossible18 t1231 := a18 u1231 [] trivial
+theorem b18x18 : Impossible18 t1300 := a18 u1300 [] trivial
+theorem b18x19 : Impossible18 t1301 := a18 u1301 [t1389] ⟨b19x6,trivial⟩
+theorem b18x20 : Impossible18 t1302 := a18 u1302 [] trivial
+theorem b18x21 : Impossible18 t1237 := a18 u1237 [t1237,t1395,t1396,t1397] ⟨b19x7,b19x16,b19x17,b19x18,trivial⟩
+theorem b18x22 : Impossible18 t1318 := a18 u1318 [t1318,t1391] ⟨b19x8,b19x11,trivial⟩
+theorem b18x23 : Impossible18 t1363 := a18 u1363 [t1363,t1390] ⟨b19x9,b19x10,trivial⟩
+theorem b18x24 : Impossible18 t1364 := a18 u1364 [t1364,t1392,t1393,t1394] ⟨b19x12,b19x13,b19x14,b19x15,trivial⟩
+theorem b18x25 : Impossible18 t1320 := a18 u1320 [] trivial
+theorem b18x26 : Impossible18 t1365 := a18 u1365 [] trivial
+theorem b18x27 : Impossible18 t1074 := a18 u1074 [] trivial
+theorem b18x28 : Impossible18 t1268 := a18 u1268 [t1268,t1399] ⟨b19x19,b19x24,trivial⟩
+theorem b18x29 : Impossible18 t1322 := a18 u1322 [t1322] ⟨b19x20,trivial⟩
+theorem b18x30 : Impossible18 t1369 := a18 u1369 [t1369] ⟨b19x21,trivial⟩
+theorem b18x31 : Impossible18 t1370 := a18 u1370 [t1370,t1398] ⟨b19x22,b19x23,trivial⟩
+theorem b18x32 : Impossible18 t1323 := a18 u1323 [] trivial
+theorem b18x33 : Impossible18 t1371 := a18 u1371 [t1371] ⟨b19x25,trivial⟩
+theorem b18x34 : Impossible18 t1372 := a18 u1372 [] trivial
+theorem b18x35 : Impossible18 t1271 := a18 u1271 [] trivial
+theorem b18x36 : Impossible18 t1326 := a18 u1326 [t1326] ⟨b19x26,trivial⟩
+theorem b18x37 : Impossible18 t1327 := a18 u1327 [t1327] ⟨b19x27,trivial⟩
+theorem b18x38 : Impossible18 t1375 := a18 u1375 [t1375] ⟨b19x28,trivial⟩
+theorem b18x39 : Impossible18 t1328 := a18 u1328 [t1328] ⟨b19x29,trivial⟩
+theorem b18x40 : Impossible18 t1376 := a18 u1376 [t1376] ⟨b19x30,trivial⟩
+theorem b18x41 : Impossible18 t1377 := a18 u1377 [t1377] ⟨b19x31,trivial⟩
+theorem b18x42 : Impossible18 t1329 := a18 u1329 [] trivial
+theorem b18x43 : Impossible18 t1330 := a18 u1330 [] trivial
+theorem b18x44 : Impossible18 t1378 := a18 u1378 [t1378] ⟨b19x32,trivial⟩
+theorem b18x45 : Impossible18 t1379 := a18 u1379 [] trivial
+theorem b18x46 : Impossible18 t1331 := a18 u1331 [] trivial
+theorem b18x47 : Impossible18 t1380 := a18 u1380 [] trivial
+theorem b18x48 : Impossible18 t1381 := a18 u1381 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible17 (T : Finset ℕ) := ¬feasible 71696384 T
+theorem a17 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 143392768 C) (c : entryCheck w l17 71696384 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible17 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b17x0 : Impossible17 t1024 := a17 u1024 [] trivial
+theorem b17x1 : Impossible17 t1220 := a17 u1220 [t1220] ⟨b18x0,trivial⟩
+theorem b17x2 : Impossible17 t1256 := a17 u1256 [t1256] ⟨b18x1,trivial⟩
+theorem b17x3 : Impossible17 t1283 := a17 u1283 [t1283] ⟨b18x2,trivial⟩
+theorem b17x4 : Impossible17 t1346 := a17 u1346 [t1346] ⟨b18x3,trivial⟩
+theorem b17x5 : Impossible17 t1347 := a17 u1347 [t1347] ⟨b18x4,trivial⟩
+theorem b17x6 : Impossible17 t1257 := a17 u1257 [t1257,t1387] ⟨b18x5,b18x12,trivial⟩
+theorem b17x7 : Impossible17 t1284 := a17 u1284 [t1284,t1385] ⟨b18x6,b18x9,trivial⟩
+theorem b17x8 : Impossible17 t1348 := a17 u1348 [t1348,t1384] ⟨b18x7,b18x8,trivial⟩
+theorem b17x9 : Impossible17 t1349 := a17 u1349 [t1349,t1386] ⟨b18x10,b18x11,trivial⟩
+theorem b17x10 : Impossible17 t1285 := a17 u1285 [] trivial
+theorem b17x11 : Impossible17 t1350 := a17 u1350 [t1388] ⟨b18x13,trivial⟩
+theorem b17x12 : Impossible17 t1351 := a17 u1351 [] trivial
+theorem b17x13 : Impossible17 t1258 := a17 u1258 [] trivial
+theorem b17x14 : Impossible17 t1286 := a17 u1286 [] trivial
+theorem b17x15 : Impossible17 t1352 := a17 u1352 [] trivial
+theorem b17x16 : Impossible17 t1353 := a17 u1353 [] trivial
+theorem b17x17 : Impossible17 t1287 := a17 u1287 [] trivial
+theorem b17x18 : Impossible17 t1354 := a17 u1354 [] trivial
+theorem b17x19 : Impossible17 t1355 := a17 u1355 [] trivial
+theorem b17x20 : Impossible17 t1221 := a17 u1221 [] trivial
+theorem b17x21 : Impossible17 t1259 := a17 u1259 [] trivial
+theorem b17x22 : Impossible17 t1288 := a17 u1288 [] trivial
+theorem b17x23 : Impossible17 t1356 := a17 u1356 [t1356] ⟨b18x14,trivial⟩
+theorem b17x24 : Impossible17 t1357 := a17 u1357 [] trivial
+theorem b17x25 : Impossible17 t1289 := a17 u1289 [] trivial
+theorem b17x26 : Impossible17 t1358 := a17 u1358 [] trivial
+theorem b17x27 : Impossible17 t1359 := a17 u1359 [] trivial
+theorem b17x28 : Impossible17 t1360 := a17 u1360 [] trivial
+theorem b17x29 : Impossible17 t1261 := a17 u1261 [] trivial
+theorem b17x30 : Impossible17 t1361 := a17 u1361 [] trivial
+theorem b17x31 : Impossible17 t1030 := a17 u1030 [t1030] ⟨b18x15,trivial⟩
+theorem b17x32 : Impossible17 t1293 := a17 u1293 [t1293] ⟨b18x16,trivial⟩
+theorem b17x33 : Impossible17 t1191 := a17 u1191 [] trivial
+theorem b17x34 : Impossible17 t1362 := a17 u1362 [] trivial
+theorem b17x35 : Impossible17 t1192 := a17 u1192 [] trivial
+theorem b17x36 : Impossible17 t1296 := a17 u1296 [] trivial
+theorem b17x37 : Impossible17 t1297 := a17 u1297 [] trivial
+theorem b17x38 : Impossible17 t1298 := a17 u1298 [] trivial
+theorem b17x39 : Impossible17 t1231 := a17 u1231 [t1231] ⟨b18x17,trivial⟩
+theorem b17x40 : Impossible17 t1300 := a17 u1300 [t1300] ⟨b18x18,trivial⟩
+theorem b17x41 : Impossible17 t1301 := a17 u1301 [t1301] ⟨b18x19,trivial⟩
+theorem b17x42 : Impossible17 t1302 := a17 u1302 [t1302] ⟨b18x20,trivial⟩
+theorem b17x43 : Impossible17 t1303 := a17 u1303 [] trivial
+theorem b17x44 : Impossible17 t1304 := a17 u1304 [] trivial
+theorem b17x45 : Impossible17 t1305 := a17 u1305 [] trivial
+theorem b17x46 : Impossible17 t1306 := a17 u1306 [] trivial
+theorem b17x47 : Impossible17 t1307 := a17 u1307 [] trivial
+theorem b17x48 : Impossible17 t1308 := a17 u1308 [] trivial
+theorem b17x49 : Impossible17 t1309 := a17 u1309 [] trivial
+theorem b17x50 : Impossible17 t971 := a17 u971 [] trivial
+theorem b17x51 : Impossible17 t1237 := a17 u1237 [t1237] ⟨b18x21,trivial⟩
+theorem b17x52 : Impossible17 t1318 := a17 u1318 [t1318] ⟨b18x22,trivial⟩
+theorem b17x53 : Impossible17 t1363 := a17 u1363 [t1363] ⟨b18x23,trivial⟩
+theorem b17x54 : Impossible17 t1364 := a17 u1364 [t1364] ⟨b18x24,trivial⟩
+theorem b17x55 : Impossible17 t1319 := a17 u1319 [] trivial
+theorem b17x56 : Impossible17 t1320 := a17 u1320 [t1320] ⟨b18x25,trivial⟩
+theorem b17x57 : Impossible17 t1365 := a17 u1365 [t1365] ⟨b18x26,trivial⟩
+theorem b17x58 : Impossible17 t1366 := a17 u1366 [] trivial
+theorem b17x59 : Impossible17 t1321 := a17 u1321 [] trivial
+theorem b17x60 : Impossible17 t1367 := a17 u1367 [] trivial
+theorem b17x61 : Impossible17 t1368 := a17 u1368 [] trivial
+theorem b17x62 : Impossible17 t1074 := a17 u1074 [t1074] ⟨b18x27,trivial⟩
+theorem b17x63 : Impossible17 t1268 := a17 u1268 [t1268] ⟨b18x28,trivial⟩
+theorem b17x64 : Impossible17 t1322 := a17 u1322 [t1322] ⟨b18x29,trivial⟩
+theorem b17x65 : Impossible17 t1369 := a17 u1369 [t1369] ⟨b18x30,trivial⟩
+theorem b17x66 : Impossible17 t1370 := a17 u1370 [t1370] ⟨b18x31,trivial⟩
+theorem b17x67 : Impossible17 t1323 := a17 u1323 [t1323] ⟨b18x32,trivial⟩
+theorem b17x68 : Impossible17 t1371 := a17 u1371 [t1371] ⟨b18x33,trivial⟩
+theorem b17x69 : Impossible17 t1372 := a17 u1372 [t1372] ⟨b18x34,trivial⟩
+theorem b17x70 : Impossible17 t1197 := a17 u1197 [] trivial
+theorem b17x71 : Impossible17 t1269 := a17 u1269 [] trivial
+theorem b17x72 : Impossible17 t1373 := a17 u1373 [] trivial
+theorem b17x73 : Impossible17 t1374 := a17 u1374 [] trivial
+theorem b17x74 : Impossible17 t1076 := a17 u1076 [] trivial
+theorem b17x75 : Impossible17 t1271 := a17 u1271 [t1271] ⟨b18x35,trivial⟩
+theorem b17x76 : Impossible17 t1326 := a17 u1326 [t1326] ⟨b18x36,trivial⟩
+theorem b17x77 : Impossible17 t1327 := a17 u1327 [t1327] ⟨b18x37,trivial⟩
+theorem b17x78 : Impossible17 t1375 := a17 u1375 [t1375] ⟨b18x38,trivial⟩
+theorem b17x79 : Impossible17 t1328 := a17 u1328 [t1328] ⟨b18x39,trivial⟩
+theorem b17x80 : Impossible17 t1376 := a17 u1376 [t1376] ⟨b18x40,trivial⟩
+theorem b17x81 : Impossible17 t1377 := a17 u1377 [t1377] ⟨b18x41,trivial⟩
+theorem b17x82 : Impossible17 t1329 := a17 u1329 [t1329] ⟨b18x42,trivial⟩
+theorem b17x83 : Impossible17 t1330 := a17 u1330 [t1330] ⟨b18x43,trivial⟩
+theorem b17x84 : Impossible17 t1378 := a17 u1378 [t1378] ⟨b18x44,trivial⟩
+theorem b17x85 : Impossible17 t1379 := a17 u1379 [t1379] ⟨b18x45,trivial⟩
+theorem b17x86 : Impossible17 t1331 := a17 u1331 [t1331] ⟨b18x46,trivial⟩
+theorem b17x87 : Impossible17 t1380 := a17 u1380 [t1380] ⟨b18x47,trivial⟩
+theorem b17x88 : Impossible17 t1381 := a17 u1381 [t1381] ⟨b18x48,trivial⟩
+theorem b17x89 : Impossible17 t1239 := a17 u1239 [] trivial
+theorem b17x90 : Impossible17 t1274 := a17 u1274 [] trivial
+theorem b17x91 : Impossible17 t1382 := a17 u1382 [] trivial
+theorem b17x92 : Impossible17 t1383 := a17 u1383 [] trivial
+theorem b17x93 : Impossible17 t1341 := a17 u1341 [] trivial
+theorem b17x94 : Impossible17 t1342 := a17 u1342 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible16 (T : Finset ℕ) := ¬feasible 35848192 T
+theorem a16 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 71696384 C) (c : entryCheck w l16 35848192 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible16 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b16x0 : Impossible16 t1024 := a16 u1024 [t1024,t1351] ⟨b17x0,b17x12,trivial⟩
+theorem b16x1 : Impossible16 t1220 := a16 u1220 [t1220,t1347] ⟨b17x1,b17x5,trivial⟩
+theorem b16x2 : Impossible16 t1256 := a16 u1256 [t1256] ⟨b17x2,trivial⟩
+theorem b16x3 : Impossible16 t1283 := a16 u1283 [t1283,t1346] ⟨b17x3,b17x4,trivial⟩
+theorem b16x4 : Impossible16 t1257 := a16 u1257 [t1257,t1349] ⟨b17x6,b17x9,trivial⟩
+theorem b16x5 : Impossible16 t1284 := a16 u1284 [t1284,t1348] ⟨b17x7,b17x8,trivial⟩
+theorem b16x6 : Impossible16 t1285 := a16 u1285 [t1285,t1350] ⟨b17x10,b17x11,trivial⟩
+theorem b16x7 : Impossible16 t1025 := a16 u1025 [t1355] ⟨b17x19,trivial⟩
+theorem b16x8 : Impossible16 t1258 := a16 u1258 [t1258,t1353] ⟨b17x13,b17x16,trivial⟩
+theorem b16x9 : Impossible16 t1286 := a16 u1286 [t1286,t1352] ⟨b17x14,b17x15,trivial⟩
+theorem b16x10 : Impossible16 t1287 := a16 u1287 [t1287,t1354] ⟨b17x17,b17x18,trivial⟩
+theorem b16x11 : Impossible16 t1154 := a16 u1154 [] trivial
+theorem b16x12 : Impossible16 t1221 := a16 u1221 [t1221,t1359] ⟨b17x20,b17x27,trivial⟩
+theorem b16x13 : Impossible16 t1259 := a16 u1259 [t1259,t1357] ⟨b17x21,b17x24,trivial⟩
+theorem b16x14 : Impossible16 t1288 := a16 u1288 [t1288,t1356] ⟨b17x22,b17x23,trivial⟩
+theorem b16x15 : Impossible16 t1289 := a16 u1289 [t1289,t1358] ⟨b17x25,b17x26,trivial⟩
+theorem b16x16 : Impossible16 t1260 := a16 u1260 [] trivial
+theorem b16x17 : Impossible16 t1290 := a16 u1290 [t1360] ⟨b17x28,trivial⟩
+theorem b16x18 : Impossible16 t1291 := a16 u1291 [] trivial
+theorem b16x19 : Impossible16 t1155 := a16 u1155 [] trivial
+theorem b16x20 : Impossible16 t1222 := a16 u1222 [] trivial
+theorem b16x21 : Impossible16 t1261 := a16 u1261 [t1261,t1361] ⟨b17x29,b17x30,trivial⟩
+theorem b16x22 : Impossible16 t1262 := a16 u1262 [] trivial
+theorem b16x23 : Impossible16 t1292 := a16 u1292 [] trivial
+theorem b16x24 : Impossible16 t936 := a16 u936 [] trivial
+theorem b16x25 : Impossible16 t1030 := a16 u1030 [t1030] ⟨b17x31,trivial⟩
+theorem b16x26 : Impossible16 t1293 := a16 u1293 [t1293] ⟨b17x32,trivial⟩
+theorem b16x27 : Impossible16 t1225 := a16 u1225 [] trivial
+theorem b16x28 : Impossible16 t1294 := a16 u1294 [] trivial
+theorem b16x29 : Impossible16 t1295 := a16 u1295 [] trivial
+theorem b16x30 : Impossible16 t1071 := a16 u1071 [] trivial
+theorem b16x31 : Impossible16 t1191 := a16 u1191 [t1191,t1362] ⟨b17x33,b17x34,trivial⟩
+theorem b16x32 : Impossible16 t1192 := a16 u1192 [t1192] ⟨b17x35,trivial⟩
+theorem b16x33 : Impossible16 t1296 := a16 u1296 [t1296] ⟨b17x36,trivial⟩
+theorem b16x34 : Impossible16 t1297 := a16 u1297 [t1297] ⟨b17x37,trivial⟩
+theorem b16x35 : Impossible16 t1298 := a16 u1298 [t1298] ⟨b17x38,trivial⟩
+theorem b16x36 : Impossible16 t1299 := a16 u1299 [] trivial
+theorem b16x37 : Impossible16 t1193 := a16 u1193 [] trivial
+theorem b16x38 : Impossible16 t1231 := a16 u1231 [t1231] ⟨b17x39,trivial⟩
+theorem b16x39 : Impossible16 t1300 := a16 u1300 [t1300] ⟨b17x40,trivial⟩
+theorem b16x40 : Impossible16 t1301 := a16 u1301 [t1301] ⟨b17x41,trivial⟩
+theorem b16x41 : Impossible16 t1302 := a16 u1302 [t1302] ⟨b17x42,trivial⟩
+theorem b16x42 : Impossible16 t1303 := a16 u1303 [t1303] ⟨b17x43,trivial⟩
+theorem b16x43 : Impossible16 t1304 := a16 u1304 [t1304] ⟨b17x44,trivial⟩
+theorem b16x44 : Impossible16 t1305 := a16 u1305 [t1305] ⟨b17x45,trivial⟩
+theorem b16x45 : Impossible16 t1306 := a16 u1306 [t1306] ⟨b17x46,trivial⟩
+theorem b16x46 : Impossible16 t1307 := a16 u1307 [t1307] ⟨b17x47,trivial⟩
+theorem b16x47 : Impossible16 t1308 := a16 u1308 [t1308] ⟨b17x48,trivial⟩
+theorem b16x48 : Impossible16 t1309 := a16 u1309 [t1309] ⟨b17x49,trivial⟩
+theorem b16x49 : Impossible16 t1232 := a16 u1232 [] trivial
+theorem b16x50 : Impossible16 t1310 := a16 u1310 [] trivial
+theorem b16x51 : Impossible16 t1311 := a16 u1311 [] trivial
+theorem b16x52 : Impossible16 t1312 := a16 u1312 [] trivial
+theorem b16x53 : Impossible16 t1313 := a16 u1313 [] trivial
+theorem b16x54 : Impossible16 t1233 := a16 u1233 [] trivial
+theorem b16x55 : Impossible16 t1314 := a16 u1314 [] trivial
+theorem b16x56 : Impossible16 t1315 := a16 u1315 [] trivial
+theorem b16x57 : Impossible16 t1316 := a16 u1316 [] trivial
+theorem b16x58 : Impossible16 t1317 := a16 u1317 [] trivial
+theorem b16x59 : Impossible16 t971 := a16 u971 [t971,t1368] ⟨b17x50,b17x61,trivial⟩
+theorem b16x60 : Impossible16 t1237 := a16 u1237 [t1237,t1364] ⟨b17x51,b17x54,trivial⟩
+theorem b16x61 : Impossible16 t1318 := a16 u1318 [t1318,t1363] ⟨b17x52,b17x53,trivial⟩
+theorem b16x62 : Impossible16 t1319 := a16 u1319 [t1319,t1366] ⟨b17x55,b17x58,trivial⟩
+theorem b16x63 : Impossible16 t1320 := a16 u1320 [t1320,t1365] ⟨b17x56,b17x57,trivial⟩
+theorem b16x64 : Impossible16 t1321 := a16 u1321 [t1321,t1367] ⟨b17x59,b17x60,trivial⟩
+theorem b16x65 : Impossible16 t1073 := a16 u1073 [] trivial
+theorem b16x66 : Impossible16 t1074 := a16 u1074 [t1074,t1372] ⟨b17x62,b17x69,trivial⟩
+theorem b16x67 : Impossible16 t1268 := a16 u1268 [t1268,t1370] ⟨b17x63,b17x66,trivial⟩
+theorem b16x68 : Impossible16 t1322 := a16 u1322 [t1322,t1369] ⟨b17x64,b17x65,trivial⟩
+theorem b16x69 : Impossible16 t1323 := a16 u1323 [t1323,t1371] ⟨b17x67,b17x68,trivial⟩
+theorem b16x70 : Impossible16 t1197 := a16 u1197 [t1197,t1374] ⟨b17x70,b17x73,trivial⟩
+theorem b16x71 : Impossible16 t1269 := a16 u1269 [t1269,t1373] ⟨b17x71,b17x72,trivial⟩
+theorem b16x72 : Impossible16 t1270 := a16 u1270 [] trivial
+theorem b16x73 : Impossible16 t1324 := a16 u1324 [] trivial
+theorem b16x74 : Impossible16 t1325 := a16 u1325 [] trivial
+theorem b16x75 : Impossible16 t1076 := a16 u1076 [t1076,t1381] ⟨b17x74,b17x88,trivial⟩
+theorem b16x76 : Impossible16 t1271 := a16 u1271 [t1271,t1377] ⟨b17x75,b17x81,trivial⟩
+theorem b16x77 : Impossible16 t1326 := a16 u1326 [t1326,t1375] ⟨b17x76,b17x78,trivial⟩
+theorem b16x78 : Impossible16 t1327 := a16 u1327 [t1327] ⟨b17x77,trivial⟩
+theorem b16x79 : Impossible16 t1328 := a16 u1328 [t1328,t1376] ⟨b17x79,b17x80,trivial⟩
+theorem b16x80 : Impossible16 t1329 := a16 u1329 [t1329,t1379] ⟨b17x82,b17x85,trivial⟩
+theorem b16x81 : Impossible16 t1330 := a16 u1330 [t1330,t1378] ⟨b17x83,b17x84,trivial⟩
+theorem b16x82 : Impossible16 t1331 := a16 u1331 [t1331,t1380] ⟨b17x86,b17x87,trivial⟩
+theorem b16x83 : Impossible16 t1238 := a16 u1238 [] trivial
+theorem b16x84 : Impossible16 t1272 := a16 u1272 [] trivial
+theorem b16x85 : Impossible16 t1332 := a16 u1332 [] trivial
+theorem b16x86 : Impossible16 t1333 := a16 u1333 [] trivial
+theorem b16x87 : Impossible16 t1334 := a16 u1334 [] trivial
+theorem b16x88 : Impossible16 t1335 := a16 u1335 [] trivial
+theorem b16x89 : Impossible16 t1336 := a16 u1336 [] trivial
+theorem b16x90 : Impossible16 t1198 := a16 u1198 [] trivial
+theorem b16x91 : Impossible16 t1239 := a16 u1239 [t1239,t1383] ⟨b17x89,b17x92,trivial⟩
+theorem b16x92 : Impossible16 t1274 := a16 u1274 [t1274,t1382] ⟨b17x90,b17x91,trivial⟩
+theorem b16x93 : Impossible16 t1275 := a16 u1275 [] trivial
+theorem b16x94 : Impossible16 t1337 := a16 u1337 [] trivial
+theorem b16x95 : Impossible16 t1338 := a16 u1338 [] trivial
+theorem b16x96 : Impossible16 t1240 := a16 u1240 [] trivial
+theorem b16x97 : Impossible16 t1276 := a16 u1276 [] trivial
+theorem b16x98 : Impossible16 t1339 := a16 u1339 [] trivial
+theorem b16x99 : Impossible16 t1340 := a16 u1340 [] trivial
+theorem b16x100 : Impossible16 t1088 := a16 u1088 [] trivial
+theorem b16x101 : Impossible16 t1341 := a16 u1341 [t1341] ⟨b17x93,trivial⟩
+theorem b16x102 : Impossible16 t1089 := a16 u1089 [] trivial
+theorem b16x103 : Impossible16 t1245 := a16 u1245 [] trivial
+theorem b16x104 : Impossible16 t1342 := a16 u1342 [t1342] ⟨b17x94,trivial⟩
+theorem b16x105 : Impossible16 t1343 := a16 u1343 [] trivial
+theorem b16x106 : Impossible16 t1344 := a16 u1344 [] trivial
+theorem b16x107 : Impossible16 t1345 := a16 u1345 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible15 (T : Finset ℕ) := ¬feasible 17924096 T
+theorem a15 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 35848192 C) (c : entryCheck w l15 17924096 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible15 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b15x0 : Impossible15 t815 := a15 u815 [] trivial
+theorem b15x1 : Impossible15 t1024 := a15 u1024 [t1024,t1285] ⟨b16x0,b16x6,trivial⟩
+theorem b15x2 : Impossible15 t1220 := a15 u1220 [t1220,t1283] ⟨b16x1,b16x3,trivial⟩
+theorem b15x3 : Impossible15 t1256 := a15 u1256 [t1256] ⟨b16x2,trivial⟩
+theorem b15x4 : Impossible15 t1257 := a15 u1257 [t1257,t1284] ⟨b16x4,b16x5,trivial⟩
+theorem b15x5 : Impossible15 t1025 := a15 u1025 [t1025,t1287] ⟨b16x7,b16x10,trivial⟩
+theorem b15x6 : Impossible15 t1258 := a15 u1258 [t1258,t1286] ⟨b16x8,b16x9,trivial⟩
+theorem b15x7 : Impossible15 t1154 := a15 u1154 [t1154,t1291] ⟨b16x11,b16x18,trivial⟩
+theorem b15x8 : Impossible15 t1221 := a15 u1221 [t1221,t1289] ⟨b16x12,b16x15,trivial⟩
+theorem b15x9 : Impossible15 t1259 := a15 u1259 [t1259,t1288] ⟨b16x13,b16x14,trivial⟩
+theorem b15x10 : Impossible15 t1260 := a15 u1260 [t1260,t1290] ⟨b16x16,b16x17,trivial⟩
+theorem b15x11 : Impossible15 t1155 := a15 u1155 [t1155] ⟨b16x19,trivial⟩
+theorem b15x12 : Impossible15 t1222 := a15 u1222 [t1222] ⟨b16x20,trivial⟩
+theorem b15x13 : Impossible15 t1261 := a15 u1261 [t1261] ⟨b16x21,trivial⟩
+theorem b15x14 : Impossible15 t1262 := a15 u1262 [t1262] ⟨b16x22,trivial⟩
+theorem b15x15 : Impossible15 t1223 := a15 u1223 [] trivial
+theorem b15x16 : Impossible15 t1263 := a15 u1263 [t1292] ⟨b16x23,trivial⟩
+theorem b15x17 : Impossible15 t1264 := a15 u1264 [] trivial
+theorem b15x18 : Impossible15 t1265 := a15 u1265 [] trivial
+theorem b15x19 : Impossible15 t1266 := a15 u1266 [] trivial
+theorem b15x20 : Impossible15 t1026 := a15 u1026 [] trivial
+theorem b15x21 : Impossible15 t936 := a15 u936 [t936,t1295] ⟨b16x24,b16x29,trivial⟩
+theorem b15x22 : Impossible15 t1030 := a15 u1030 [t1030,t1293] ⟨b16x25,b16x26,trivial⟩
+theorem b15x23 : Impossible15 t1225 := a15 u1225 [t1225,t1294] ⟨b16x27,b16x28,trivial⟩
+theorem b15x24 : Impossible15 t1031 := a15 u1031 [] trivial
+theorem b15x25 : Impossible15 t1267 := a15 u1267 [] trivial
+theorem b15x26 : Impossible15 t1033 := a15 u1033 [] trivial
+theorem b15x27 : Impossible15 t1160 := a15 u1160 [] trivial
+theorem b15x28 : Impossible15 t1161 := a15 u1161 [] trivial
+theorem b15x29 : Impossible15 t634 := a15 u634 [] trivial
+theorem b15x30 : Impossible15 t1071 := a15 u1071 [t1071,t1299] ⟨b16x30,b16x36,trivial⟩
+theorem b15x31 : Impossible15 t1191 := a15 u1191 [t1191] ⟨b16x31,trivial⟩
+theorem b15x32 : Impossible15 t1192 := a15 u1192 [t1192,t1296,t1297,t1298] ⟨b16x32,b16x33,b16x34,b16x35,trivial⟩
+theorem b15x33 : Impossible15 t1072 := a15 u1072 [t1311,t1312,t1313] ⟨b16x51,b16x52,b16x53,trivial⟩
+theorem b15x34 : Impossible15 t1193 := a15 u1193 [t1193,t1303,t1304,t1305,t1306,t1307,t1308,t1309] ⟨b16x37,b16x42,b16x43,b16x44,b16x45,b16x46,b16x47,b16x48,trivial⟩
+theorem b15x35 : Impossible15 t1231 := a15 u1231 [t1231,t1300,t1301,t1302] ⟨b16x38,b16x39,b16x40,b16x41,trivial⟩
+theorem b15x36 : Impossible15 t1232 := a15 u1232 [t1232,t1310] ⟨b16x49,b16x50,trivial⟩
+theorem b15x37 : Impossible15 t1194 := a15 u1194 [] trivial
+theorem b15x38 : Impossible15 t1195 := a15 u1195 [t1315,t1316,t1317] ⟨b16x56,b16x57,b16x58,trivial⟩
+theorem b15x39 : Impossible15 t1233 := a15 u1233 [t1233,t1314] ⟨b16x54,b16x55,trivial⟩
+theorem b15x40 : Impossible15 t1234 := a15 u1234 [] trivial
+theorem b15x41 : Impossible15 t1196 := a15 u1196 [] trivial
+theorem b15x42 : Impossible15 t1235 := a15 u1235 [] trivial
+theorem b15x43 : Impossible15 t1236 := a15 u1236 [] trivial
+theorem b15x44 : Impossible15 t971 := a15 u971 [t971,t1319,t1320,t1321] ⟨b16x59,b16x62,b16x63,b16x64,trivial⟩
+theorem b15x45 : Impossible15 t1237 := a15 u1237 [t1237,t1318] ⟨b16x60,b16x61,trivial⟩
+theorem b15x46 : Impossible15 t1073 := a15 u1073 [t1073,t1325] ⟨b16x65,b16x74,trivial⟩
+theorem b15x47 : Impossible15 t1074 := a15 u1074 [t1074,t1323] ⟨b16x66,b16x69,trivial⟩
+theorem b15x48 : Impossible15 t1268 := a15 u1268 [t1268,t1322] ⟨b16x67,b16x68,trivial⟩
+theorem b15x49 : Impossible15 t1197 := a15 u1197 [t1197] ⟨b16x70,trivial⟩
+theorem b15x50 : Impossible15 t1269 := a15 u1269 [t1269] ⟨b16x71,trivial⟩
+theorem b15x51 : Impossible15 t1270 := a15 u1270 [t1270,t1324] ⟨b16x72,b16x73,trivial⟩
+theorem b15x52 : Impossible15 t1075 := a15 u1075 [] trivial
+theorem b15x53 : Impossible15 t1076 := a15 u1076 [t1076,t1329,t1330,t1331] ⟨b16x75,b16x80,b16x81,b16x82,trivial⟩
+theorem b15x54 : Impossible15 t1271 := a15 u1271 [t1271,t1326,t1327,t1328] ⟨b16x76,b16x77,b16x78,b16x79,trivial⟩
+theorem b15x55 : Impossible15 t1238 := a15 u1238 [t1238,t1333] ⟨b16x83,b16x86,trivial⟩
+theorem b15x56 : Impossible15 t1272 := a15 u1272 [t1272,t1332] ⟨b16x84,b16x85,trivial⟩
+theorem b15x57 : Impossible15 t1273 := a15 u1273 [t1334,t1335,t1336] ⟨b16x87,b16x88,b16x89,trivial⟩
+theorem b15x58 : Impossible15 t1077 := a15 u1077 [] trivial
+theorem b15x59 : Impossible15 t1198 := a15 u1198 [t1198,t1338] ⟨b16x90,b16x95,trivial⟩
+theorem b15x60 : Impossible15 t1239 := a15 u1239 [t1239] ⟨b16x91,trivial⟩
+theorem b15x61 : Impossible15 t1274 := a15 u1274 [t1274] ⟨b16x92,trivial⟩
+theorem b15x62 : Impossible15 t1275 := a15 u1275 [t1275,t1337] ⟨b16x93,b16x94,trivial⟩
+theorem b15x63 : Impossible15 t1240 := a15 u1240 [t1240,t1340] ⟨b16x96,b16x99,trivial⟩
+theorem b15x64 : Impossible15 t1276 := a15 u1276 [t1276,t1339] ⟨b16x97,b16x98,trivial⟩
+theorem b15x65 : Impossible15 t1277 := a15 u1277 [] trivial
+theorem b15x66 : Impossible15 t1199 := a15 u1199 [] trivial
+theorem b15x67 : Impossible15 t1241 := a15 u1241 [] trivial
+theorem b15x68 : Impossible15 t1278 := a15 u1278 [] trivial
+theorem b15x69 : Impossible15 t1279 := a15 u1279 [] trivial
+theorem b15x70 : Impossible15 t1242 := a15 u1242 [] trivial
+theorem b15x71 : Impossible15 t1280 := a15 u1280 [] trivial
+theorem b15x72 : Impossible15 t1281 := a15 u1281 [] trivial
+theorem b15x73 : Impossible15 t1079 := a15 u1079 [] trivial
+theorem b15x74 : Impossible15 t974 := a15 u974 [] trivial
+theorem b15x75 : Impossible15 t1088 := a15 u1088 [t1088,t1341] ⟨b16x100,b16x101,trivial⟩
+theorem b15x76 : Impossible15 t1089 := a15 u1089 [t1089,t1343,t1344,t1345] ⟨b16x102,b16x105,b16x106,b16x107,trivial⟩
+theorem b15x77 : Impossible15 t1245 := a15 u1245 [t1245,t1342] ⟨b16x103,b16x104,trivial⟩
+theorem b15x78 : Impossible15 t1246 := a15 u1246 [] trivial
+theorem b15x79 : Impossible15 t1091 := a15 u1091 [] trivial
+theorem b15x80 : Impossible15 t1282 := a15 u1282 [] trivial
+theorem b15x81 : Impossible15 t1095 := a15 u1095 [] trivial
+theorem b15x82 : Impossible15 t1204 := a15 u1204 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible14 (T : Finset ℕ) := ¬feasible 8962048 T
+theorem a14 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 17924096 C) (c : entryCheck w l14 8962048 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible14 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b14x0 : Impossible14 t815 := a14 u815 [t815,t1264,t1265,t1266] ⟨b15x0,b15x17,b15x18,b15x19,trivial⟩
+theorem b14x1 : Impossible14 t1024 := a14 u1024 [t1024,t1257] ⟨b15x1,b15x4,trivial⟩
+theorem b14x2 : Impossible14 t1220 := a14 u1220 [t1220,t1256] ⟨b15x2,b15x3,trivial⟩
+theorem b14x3 : Impossible14 t1025 := a14 u1025 [t1025,t1258] ⟨b15x5,b15x6,trivial⟩
+theorem b14x4 : Impossible14 t1154 := a14 u1154 [t1154,t1260] ⟨b15x7,b15x10,trivial⟩
+theorem b14x5 : Impossible14 t1221 := a14 u1221 [t1221,t1259] ⟨b15x8,b15x9,trivial⟩
+theorem b14x6 : Impossible14 t1155 := a14 u1155 [t1155,t1262] ⟨b15x11,b15x14,trivial⟩
+theorem b14x7 : Impossible14 t1222 := a14 u1222 [t1222,t1261] ⟨b15x12,b15x13,trivial⟩
+theorem b14x8 : Impossible14 t1223 := a14 u1223 [t1223,t1263] ⟨b15x15,b15x16,trivial⟩
+theorem b14x9 : Impossible14 t934 := a14 u934 [] trivial
+theorem b14x10 : Impossible14 t1026 := a14 u1026 [t1026] ⟨b15x20,trivial⟩
+theorem b14x11 : Impossible14 t1224 := a14 u1224 [] trivial
+theorem b14x12 : Impossible14 t1028 := a14 u1028 [] trivial
+theorem b14x13 : Impossible14 t1156 := a14 u1156 [] trivial
+theorem b14x14 : Impossible14 t935 := a14 u935 [] trivial
+theorem b14x15 : Impossible14 t936 := a14 u936 [t936] ⟨b15x21,trivial⟩
+theorem b14x16 : Impossible14 t1030 := a14 u1030 [t1030] ⟨b15x22,trivial⟩
+theorem b14x17 : Impossible14 t1225 := a14 u1225 [t1225] ⟨b15x23,trivial⟩
+theorem b14x18 : Impossible14 t1031 := a14 u1031 [t1031,t1267] ⟨b15x24,b15x25,trivial⟩
+theorem b14x19 : Impossible14 t1226 := a14 u1226 [] trivial
+theorem b14x20 : Impossible14 t937 := a14 u937 [] trivial
+theorem b14x21 : Impossible14 t1032 := a14 u1032 [] trivial
+theorem b14x22 : Impossible14 t1033 := a14 u1033 [t1033] ⟨b15x26,trivial⟩
+theorem b14x23 : Impossible14 t1227 := a14 u1227 [] trivial
+theorem b14x24 : Impossible14 t1034 := a14 u1034 [] trivial
+theorem b14x25 : Impossible14 t1160 := a14 u1160 [t1160] ⟨b15x27,trivial⟩
+theorem b14x26 : Impossible14 t1161 := a14 u1161 [t1161] ⟨b15x28,trivial⟩
+theorem b14x27 : Impossible14 t1162 := a14 u1162 [] trivial
+theorem b14x28 : Impossible14 t1228 := a14 u1228 [] trivial
+theorem b14x29 : Impossible14 t1163 := a14 u1163 [] trivial
+theorem b14x30 : Impossible14 t1229 := a14 u1229 [] trivial
+theorem b14x31 : Impossible14 t1230 := a14 u1230 [] trivial
+theorem b14x32 : Impossible14 t1036 := a14 u1036 [] trivial
+theorem b14x33 : Impossible14 t1164 := a14 u1164 [] trivial
+theorem b14x34 : Impossible14 t1165 := a14 u1165 [] trivial
+theorem b14x35 : Impossible14 t940 := a14 u940 [] trivial
+theorem b14x36 : Impossible14 t1168 := a14 u1168 [] trivial
+theorem b14x37 : Impossible14 t634 := a14 u634 [t634] ⟨b15x29,trivial⟩
+theorem b14x38 : Impossible14 t1071 := a14 u1071 [t1071] ⟨b15x30,trivial⟩
+theorem b14x39 : Impossible14 t1191 := a14 u1191 [t1191] ⟨b15x31,trivial⟩
+theorem b14x40 : Impossible14 t1192 := a14 u1192 [t1192] ⟨b15x32,trivial⟩
+theorem b14x41 : Impossible14 t1072 := a14 u1072 [t1072] ⟨b15x33,trivial⟩
+theorem b14x42 : Impossible14 t1193 := a14 u1193 [t1193] ⟨b15x34,trivial⟩
+theorem b14x43 : Impossible14 t1231 := a14 u1231 [t1231] ⟨b15x35,trivial⟩
+theorem b14x44 : Impossible14 t1232 := a14 u1232 [t1232] ⟨b15x36,trivial⟩
+theorem b14x45 : Impossible14 t1194 := a14 u1194 [t1194] ⟨b15x37,trivial⟩
+theorem b14x46 : Impossible14 t1195 := a14 u1195 [t1195] ⟨b15x38,trivial⟩
+theorem b14x47 : Impossible14 t1233 := a14 u1233 [t1233] ⟨b15x39,trivial⟩
+theorem b14x48 : Impossible14 t1234 := a14 u1234 [t1234] ⟨b15x40,trivial⟩
+theorem b14x49 : Impossible14 t1196 := a14 u1196 [t1196] ⟨b15x41,trivial⟩
+theorem b14x50 : Impossible14 t1235 := a14 u1235 [t1235] ⟨b15x42,trivial⟩
+theorem b14x51 : Impossible14 t1236 := a14 u1236 [t1236] ⟨b15x43,trivial⟩
+theorem b14x52 : Impossible14 t854 := a14 u854 [t1281] ⟨b15x72,trivial⟩
+theorem b14x53 : Impossible14 t971 := a14 u971 [t971] ⟨b15x44,trivial⟩
+theorem b14x54 : Impossible14 t1237 := a14 u1237 [t1237] ⟨b15x45,trivial⟩
+theorem b14x55 : Impossible14 t1073 := a14 u1073 [t1073,t1270] ⟨b15x46,b15x51,trivial⟩
+theorem b14x56 : Impossible14 t1074 := a14 u1074 [t1074,t1268] ⟨b15x47,b15x48,trivial⟩
+theorem b14x57 : Impossible14 t1197 := a14 u1197 [t1197,t1269] ⟨b15x49,b15x50,trivial⟩
+theorem b14x58 : Impossible14 t1075 := a14 u1075 [t1075,t1273] ⟨b15x52,b15x57,trivial⟩
+theorem b14x59 : Impossible14 t1076 := a14 u1076 [t1076,t1271] ⟨b15x53,b15x54,trivial⟩
+theorem b14x60 : Impossible14 t1238 := a14 u1238 [t1238,t1272] ⟨b15x55,b15x56,trivial⟩
+theorem b14x61 : Impossible14 t1077 := a14 u1077 [t1077,t1277] ⟨b15x58,b15x65,trivial⟩
+theorem b14x62 : Impossible14 t1198 := a14 u1198 [t1198,t1275] ⟨b15x59,b15x62,trivial⟩
+theorem b14x63 : Impossible14 t1239 := a14 u1239 [t1239,t1274] ⟨b15x60,b15x61,trivial⟩
+theorem b14x64 : Impossible14 t1240 := a14 u1240 [t1240,t1276] ⟨b15x63,b15x64,trivial⟩
+theorem b14x65 : Impossible14 t1199 := a14 u1199 [t1199,t1279] ⟨b15x66,b15x69,trivial⟩
+theorem b14x66 : Impossible14 t1241 := a14 u1241 [t1241,t1278] ⟨b15x67,b15x68,trivial⟩
+theorem b14x67 : Impossible14 t1242 := a14 u1242 [t1242,t1280] ⟨b15x70,b15x71,trivial⟩
+theorem b14x68 : Impossible14 t972 := a14 u972 [] trivial
+theorem b14x69 : Impossible14 t1078 := a14 u1078 [] trivial
+theorem b14x70 : Impossible14 t1079 := a14 u1079 [t1079] ⟨b15x73,trivial⟩
+theorem b14x71 : Impossible14 t1080 := a14 u1080 [] trivial
+theorem b14x72 : Impossible14 t1243 := a14 u1243 [] trivial
+theorem b14x73 : Impossible14 t1244 := a14 u1244 [] trivial
+theorem b14x74 : Impossible14 t1083 := a14 u1083 [] trivial
+theorem b14x75 : Impossible14 t1084 := a14 u1084 [] trivial
+theorem b14x76 : Impossible14 t1200 := a14 u1200 [] trivial
+theorem b14x77 : Impossible14 t973 := a14 u973 [] trivial
+theorem b14x78 : Impossible14 t974 := a14 u974 [t974] ⟨b15x74,trivial⟩
+theorem b14x79 : Impossible14 t1088 := a14 u1088 [t1088] ⟨b15x75,trivial⟩
+theorem b14x80 : Impossible14 t1089 := a14 u1089 [t1089] ⟨b15x76,trivial⟩
+theorem b14x81 : Impossible14 t1245 := a14 u1245 [t1245] ⟨b15x77,trivial⟩
+theorem b14x82 : Impossible14 t1246 := a14 u1246 [t1246] ⟨b15x78,trivial⟩
+theorem b14x83 : Impossible14 t1090 := a14 u1090 [] trivial
+theorem b14x84 : Impossible14 t1091 := a14 u1091 [t1091,t1282] ⟨b15x79,b15x80,trivial⟩
+theorem b14x85 : Impossible14 t1092 := a14 u1092 [] trivial
+theorem b14x86 : Impossible14 t1247 := a14 u1247 [] trivial
+theorem b14x87 : Impossible14 t1248 := a14 u1248 [] trivial
+theorem b14x88 : Impossible14 t975 := a14 u975 [] trivial
+theorem b14x89 : Impossible14 t1093 := a14 u1093 [] trivial
+theorem b14x90 : Impossible14 t1094 := a14 u1094 [] trivial
+theorem b14x91 : Impossible14 t1095 := a14 u1095 [t1095] ⟨b15x81,trivial⟩
+theorem b14x92 : Impossible14 t1096 := a14 u1096 [] trivial
+theorem b14x93 : Impossible14 t1204 := a14 u1204 [t1204] ⟨b15x82,trivial⟩
+theorem b14x94 : Impossible14 t1205 := a14 u1205 [] trivial
+theorem b14x95 : Impossible14 t1097 := a14 u1097 [] trivial
+theorem b14x96 : Impossible14 t1098 := a14 u1098 [] trivial
+theorem b14x97 : Impossible14 t1249 := a14 u1249 [] trivial
+theorem b14x98 : Impossible14 t1250 := a14 u1250 [] trivial
+theorem b14x99 : Impossible14 t1099 := a14 u1099 [] trivial
+theorem b14x100 : Impossible14 t1206 := a14 u1206 [] trivial
+theorem b14x101 : Impossible14 t1251 := a14 u1251 [] trivial
+theorem b14x102 : Impossible14 t1252 := a14 u1252 [] trivial
+theorem b14x103 : Impossible14 t1207 := a14 u1207 [] trivial
+theorem b14x104 : Impossible14 t1253 := a14 u1253 [] trivial
+theorem b14x105 : Impossible14 t1254 := a14 u1254 [] trivial
+theorem b14x106 : Impossible14 t1101 := a14 u1101 [] trivial
+theorem b14x107 : Impossible14 t1102 := a14 u1102 [] trivial
+theorem b14x108 : Impossible14 t1103 := a14 u1103 [] trivial
+theorem b14x109 : Impossible14 t1208 := a14 u1208 [] trivial
+theorem b14x110 : Impossible14 t1255 := a14 u1255 [] trivial
+theorem b14x111 : Impossible14 t1117 := a14 u1117 [] trivial
+theorem b14x112 : Impossible14 t1215 := a14 u1215 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible13 (T : Finset ℕ) := ¬feasible 4481024 T
+theorem a13 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 8962048 C) (c : entryCheck w l13 4481024 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible13 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b13x0 : Impossible13 t814 := a13 u814 [] trivial
+theorem b13x1 : Impossible13 t815 := a13 u815 [t815,t1223] ⟨b14x0,b14x8,trivial⟩
+theorem b13x2 : Impossible13 t1024 := a13 u1024 [t1024,t1220] ⟨b14x1,b14x2,trivial⟩
+theorem b13x3 : Impossible13 t1025 := a13 u1025 [t1025] ⟨b14x3,trivial⟩
+theorem b13x4 : Impossible13 t1154 := a13 u1154 [t1154,t1221] ⟨b14x4,b14x5,trivial⟩
+theorem b13x5 : Impossible13 t1155 := a13 u1155 [t1155,t1222] ⟨b14x6,b14x7,trivial⟩
+theorem b13x6 : Impossible13 t934 := a13 u934 [t934,t1224] ⟨b14x9,b14x11,trivial⟩
+theorem b13x7 : Impossible13 t1026 := a13 u1026 [t1026] ⟨b14x10,trivial⟩
+theorem b13x8 : Impossible13 t1027 := a13 u1027 [] trivial
+theorem b13x9 : Impossible13 t1028 := a13 u1028 [t1028] ⟨b14x12,trivial⟩
+theorem b13x10 : Impossible13 t1029 := a13 u1029 [] trivial
+theorem b13x11 : Impossible13 t1156 := a13 u1156 [t1156] ⟨b14x13,trivial⟩
+theorem b13x12 : Impossible13 t1157 := a13 u1157 [] trivial
+theorem b13x13 : Impossible13 t1158 := a13 u1158 [] trivial
+theorem b13x14 : Impossible13 t1159 := a13 u1159 [] trivial
+theorem b13x15 : Impossible13 t816 := a13 u816 [] trivial
+theorem b13x16 : Impossible13 t935 := a13 u935 [t935,t1226] ⟨b14x14,b14x19,trivial⟩
+theorem b13x17 : Impossible13 t936 := a13 u936 [t936,t1225] ⟨b14x15,b14x17,trivial⟩
+theorem b13x18 : Impossible13 t1030 := a13 u1030 [t1030] ⟨b14x16,trivial⟩
+theorem b13x19 : Impossible13 t1031 := a13 u1031 [t1031] ⟨b14x18,trivial⟩
+theorem b13x20 : Impossible13 t937 := a13 u937 [t937,t1230] ⟨b14x20,b14x31,trivial⟩
+theorem b13x21 : Impossible13 t1032 := a13 u1032 [t1032,t1227] ⟨b14x21,b14x23,trivial⟩
+theorem b13x22 : Impossible13 t1033 := a13 u1033 [t1033] ⟨b14x22,trivial⟩
+theorem b13x23 : Impossible13 t1034 := a13 u1034 [t1034] ⟨b14x24,trivial⟩
+theorem b13x24 : Impossible13 t1160 := a13 u1160 [t1160] ⟨b14x25,trivial⟩
+theorem b13x25 : Impossible13 t1161 := a13 u1161 [t1161] ⟨b14x26,trivial⟩
+theorem b13x26 : Impossible13 t1162 := a13 u1162 [t1162,t1228] ⟨b14x27,b14x28,trivial⟩
+theorem b13x27 : Impossible13 t1163 := a13 u1163 [t1163,t1229] ⟨b14x29,b14x30,trivial⟩
+theorem b13x28 : Impossible13 t1035 := a13 u1035 [] trivial
+theorem b13x29 : Impossible13 t1036 := a13 u1036 [t1036] ⟨b14x32,trivial⟩
+theorem b13x30 : Impossible13 t1037 := a13 u1037 [] trivial
+theorem b13x31 : Impossible13 t1164 := a13 u1164 [t1164] ⟨b14x33,trivial⟩
+theorem b13x32 : Impossible13 t1165 := a13 u1165 [t1165] ⟨b14x34,trivial⟩
+theorem b13x33 : Impossible13 t1166 := a13 u1166 [] trivial
+theorem b13x34 : Impossible13 t1167 := a13 u1167 [] trivial
+theorem b13x35 : Impossible13 t938 := a13 u938 [] trivial
+theorem b13x36 : Impossible13 t1038 := a13 u1038 [] trivial
+theorem b13x37 : Impossible13 t1040 := a13 u1040 [] trivial
+theorem b13x38 : Impossible13 t818 := a13 u818 [] trivial
+theorem b13x39 : Impossible13 t939 := a13 u939 [] trivial
+theorem b13x40 : Impossible13 t940 := a13 u940 [t940] ⟨b14x35,trivial⟩
+theorem b13x41 : Impossible13 t1168 := a13 u1168 [t1168] ⟨b14x36,trivial⟩
+theorem b13x42 : Impossible13 t1169 := a13 u1169 [] trivial
+theorem b13x43 : Impossible13 t941 := a13 u941 [] trivial
+theorem b13x44 : Impossible13 t1042 := a13 u1042 [] trivial
+theorem b13x45 : Impossible13 t1170 := a13 u1170 [] trivial
+theorem b13x46 : Impossible13 t1171 := a13 u1171 [] trivial
+theorem b13x47 : Impossible13 t1172 := a13 u1172 [] trivial
+theorem b13x48 : Impossible13 t1173 := a13 u1173 [] trivial
+theorem b13x49 : Impossible13 t1174 := a13 u1174 [] trivial
+theorem b13x50 : Impossible13 t1175 := a13 u1175 [] trivial
+theorem b13x51 : Impossible13 t1043 := a13 u1043 [] trivial
+theorem b13x52 : Impossible13 t1176 := a13 u1176 [] trivial
+theorem b13x53 : Impossible13 t1177 := a13 u1177 [] trivial
+theorem b13x54 : Impossible13 t1178 := a13 u1178 [] trivial
+theorem b13x55 : Impossible13 t1179 := a13 u1179 [] trivial
+theorem b13x56 : Impossible13 t1180 := a13 u1180 [] trivial
+theorem b13x57 : Impossible13 t1181 := a13 u1181 [] trivial
+theorem b13x58 : Impossible13 t1182 := a13 u1182 [] trivial
+theorem b13x59 : Impossible13 t943 := a13 u943 [] trivial
+theorem b13x60 : Impossible13 t944 := a13 u944 [] trivial
+theorem b13x61 : Impossible13 t1183 := a13 u1183 [] trivial
+theorem b13x62 : Impossible13 t1184 := a13 u1184 [] trivial
+theorem b13x63 : Impossible13 t1185 := a13 u1185 [] trivial
+theorem b13x64 : Impossible13 t1186 := a13 u1186 [] trivial
+theorem b13x65 : Impossible13 t1048 := a13 u1048 [] trivial
+theorem b13x66 : Impossible13 t1187 := a13 u1187 [] trivial
+theorem b13x67 : Impossible13 t1188 := a13 u1188 [] trivial
+theorem b13x68 : Impossible13 t1189 := a13 u1189 [] trivial
+theorem b13x69 : Impossible13 t1190 := a13 u1190 [] trivial
+theorem b13x70 : Impossible13 t634 := a13 u634 [t634,t1236] ⟨b14x37,b14x51,trivial⟩
+theorem b13x71 : Impossible13 t1071 := a13 u1071 [t1071] ⟨b14x38,trivial⟩
+theorem b13x72 : Impossible13 t1191 := a13 u1191 [t1191] ⟨b14x39,trivial⟩
+theorem b13x73 : Impossible13 t1192 := a13 u1192 [t1192] ⟨b14x40,trivial⟩
+theorem b13x74 : Impossible13 t1072 := a13 u1072 [t1072,t1232] ⟨b14x41,b14x44,trivial⟩
+theorem b13x75 : Impossible13 t1193 := a13 u1193 [t1193,t1231] ⟨b14x42,b14x43,trivial⟩
+theorem b13x76 : Impossible13 t1194 := a13 u1194 [t1194,t1234] ⟨b14x45,b14x48,trivial⟩
+theorem b13x77 : Impossible13 t1195 := a13 u1195 [t1195,t1233] ⟨b14x46,b14x47,trivial⟩
+theorem b13x78 : Impossible13 t1196 := a13 u1196 [t1196,t1235] ⟨b14x49,b14x50,trivial⟩
+theorem b13x79 : Impossible13 t853 := a13 u853 [] trivial
+theorem b13x80 : Impossible13 t854 := a13 u854 [t854,t1242] ⟨b14x52,b14x67,trivial⟩
+theorem b13x81 : Impossible13 t971 := a13 u971 [t971,t1237] ⟨b14x53,b14x54,trivial⟩
+theorem b13x82 : Impossible13 t1073 := a13 u1073 [t1073] ⟨b14x55,trivial⟩
+theorem b13x83 : Impossible13 t1074 := a13 u1074 [t1074] ⟨b14x56,trivial⟩
+theorem b13x84 : Impossible13 t1197 := a13 u1197 [t1197] ⟨b14x57,trivial⟩
+theorem b13x85 : Impossible13 t1075 := a13 u1075 [t1075,t1238] ⟨b14x58,b14x60,trivial⟩
+theorem b13x86 : Impossible13 t1076 := a13 u1076 [t1076] ⟨b14x59,trivial⟩
+theorem b13x87 : Impossible13 t1077 := a13 u1077 [t1077,t1240] ⟨b14x61,b14x64,trivial⟩
+theorem b13x88 : Impossible13 t1198 := a13 u1198 [t1198,t1239] ⟨b14x62,b14x63,trivial⟩
+theorem b13x89 : Impossible13 t1199 := a13 u1199 [t1199,t1241] ⟨b14x65,b14x66,trivial⟩
+theorem b13x90 : Impossible13 t972 := a13 u972 [t972,t1244] ⟨b14x68,b14x73,trivial⟩
+theorem b13x91 : Impossible13 t1078 := a13 u1078 [t1078] ⟨b14x69,trivial⟩
+theorem b13x92 : Impossible13 t1079 := a13 u1079 [t1079] ⟨b14x70,trivial⟩
+theorem b13x93 : Impossible13 t1080 := a13 u1080 [t1080,t1243] ⟨b14x71,b14x72,trivial⟩
+theorem b13x94 : Impossible13 t1081 := a13 u1081 [] trivial
+theorem b13x95 : Impossible13 t1082 := a13 u1082 [] trivial
+theorem b13x96 : Impossible13 t1083 := a13 u1083 [t1083] ⟨b14x74,trivial⟩
+theorem b13x97 : Impossible13 t1084 := a13 u1084 [t1084] ⟨b14x75,trivial⟩
+theorem b13x98 : Impossible13 t1200 := a13 u1200 [t1200] ⟨b14x76,trivial⟩
+theorem b13x99 : Impossible13 t1201 := a13 u1201 [] trivial
+theorem b13x100 : Impossible13 t1085 := a13 u1085 [] trivial
+theorem b13x101 : Impossible13 t1086 := a13 u1086 [] trivial
+theorem b13x102 : Impossible13 t1087 := a13 u1087 [] trivial
+theorem b13x103 : Impossible13 t1202 := a13 u1202 [] trivial
+theorem b13x104 : Impossible13 t1203 := a13 u1203 [] trivial
+theorem b13x105 : Impossible13 t855 := a13 u855 [] trivial
+theorem b13x106 : Impossible13 t973 := a13 u973 [t973,t1248] ⟨b14x77,b14x87,trivial⟩
+theorem b13x107 : Impossible13 t974 := a13 u974 [t974,t1246] ⟨b14x78,b14x82,trivial⟩
+theorem b13x108 : Impossible13 t1088 := a13 u1088 [t1088] ⟨b14x79,trivial⟩
+theorem b13x109 : Impossible13 t1089 := a13 u1089 [t1089,t1245] ⟨b14x80,b14x81,trivial⟩
+theorem b13x110 : Impossible13 t1090 := a13 u1090 [t1090] ⟨b14x83,trivial⟩
+theorem b13x111 : Impossible13 t1091 := a13 u1091 [t1091] ⟨b14x84,trivial⟩
+theorem b13x112 : Impossible13 t1092 := a13 u1092 [t1092,t1247] ⟨b14x85,b14x86,trivial⟩
+theorem b13x113 : Impossible13 t975 := a13 u975 [t975,t1254] ⟨b14x88,b14x105,trivial⟩
+theorem b13x114 : Impossible13 t1093 := a13 u1093 [t1093] ⟨b14x89,trivial⟩
+theorem b13x115 : Impossible13 t1094 := a13 u1094 [t1094] ⟨b14x90,trivial⟩
+theorem b13x116 : Impossible13 t1095 := a13 u1095 [t1095] ⟨b14x91,trivial⟩
+theorem b13x117 : Impossible13 t1096 := a13 u1096 [t1096] ⟨b14x92,trivial⟩
+theorem b13x118 : Impossible13 t1204 := a13 u1204 [t1204] ⟨b14x93,trivial⟩
+theorem b13x119 : Impossible13 t1205 := a13 u1205 [t1205] ⟨b14x94,trivial⟩
+theorem b13x120 : Impossible13 t1097 := a13 u1097 [t1097,t1250] ⟨b14x95,b14x98,trivial⟩
+theorem b13x121 : Impossible13 t1098 := a13 u1098 [t1098,t1249] ⟨b14x96,b14x97,trivial⟩
+theorem b13x122 : Impossible13 t1099 := a13 u1099 [t1099,t1252] ⟨b14x99,b14x102,trivial⟩
+theorem b13x123 : Impossible13 t1206 := a13 u1206 [t1206,t1251] ⟨b14x100,b14x101,trivial⟩
+theorem b13x124 : Impossible13 t1207 := a13 u1207 [t1207,t1253] ⟨b14x103,b14x104,trivial⟩
+theorem b13x125 : Impossible13 t1100 := a13 u1100 [] trivial
+theorem b13x126 : Impossible13 t1101 := a13 u1101 [t1101] ⟨b14x106,trivial⟩
+theorem b13x127 : Impossible13 t1102 := a13 u1102 [t1102] ⟨b14x107,trivial⟩
+theorem b13x128 : Impossible13 t1103 := a13 u1103 [t1103] ⟨b14x108,trivial⟩
+theorem b13x129 : Impossible13 t1208 := a13 u1208 [t1208] ⟨b14x109,trivial⟩
+theorem b13x130 : Impossible13 t1209 := a13 u1209 [] trivial
+theorem b13x131 : Impossible13 t1104 := a13 u1104 [] trivial
+theorem b13x132 : Impossible13 t1105 := a13 u1105 [t1255] ⟨b14x110,trivial⟩
+theorem b13x133 : Impossible13 t1106 := a13 u1106 [] trivial
+theorem b13x134 : Impossible13 t1210 := a13 u1210 [] trivial
+theorem b13x135 : Impossible13 t1211 := a13 u1211 [] trivial
+theorem b13x136 : Impossible13 t976 := a13 u976 [] trivial
+theorem b13x137 : Impossible13 t1107 := a13 u1107 [] trivial
+theorem b13x138 : Impossible13 t1108 := a13 u1108 [] trivial
+theorem b13x139 : Impossible13 t1109 := a13 u1109 [] trivial
+theorem b13x140 : Impossible13 t1112 := a13 u1112 [] trivial
+theorem b13x141 : Impossible13 t1113 := a13 u1113 [] trivial
+theorem b13x142 : Impossible13 t977 := a13 u977 [] trivial
+theorem b13x143 : Impossible13 t978 := a13 u978 [] trivial
+theorem b13x144 : Impossible13 t1117 := a13 u1117 [t1117] ⟨b14x111,trivial⟩
+theorem b13x145 : Impossible13 t1118 := a13 u1118 [] trivial
+theorem b13x146 : Impossible13 t979 := a13 u979 [] trivial
+theorem b13x147 : Impossible13 t1119 := a13 u1119 [] trivial
+theorem b13x148 : Impossible13 t1120 := a13 u1120 [] trivial
+theorem b13x149 : Impossible13 t1212 := a13 u1212 [] trivial
+theorem b13x150 : Impossible13 t1121 := a13 u1121 [] trivial
+theorem b13x151 : Impossible13 t1213 := a13 u1213 [] trivial
+theorem b13x152 : Impossible13 t1122 := a13 u1122 [] trivial
+theorem b13x153 : Impossible13 t1123 := a13 u1123 [] trivial
+theorem b13x154 : Impossible13 t1214 := a13 u1214 [] trivial
+theorem b13x155 : Impossible13 t1129 := a13 u1129 [] trivial
+theorem b13x156 : Impossible13 t873 := a13 u873 [] trivial
+theorem b13x157 : Impossible13 t1001 := a13 u1001 [] trivial
+theorem b13x158 : Impossible13 t1140 := a13 u1140 [] trivial
+theorem b13x159 : Impossible13 t1215 := a13 u1215 [t1215] ⟨b14x112,trivial⟩
+theorem b13x160 : Impossible13 t1216 := a13 u1216 [] trivial
+theorem b13x161 : Impossible13 t1141 := a13 u1141 [] trivial
+theorem b13x162 : Impossible13 t1217 := a13 u1217 [] trivial
+theorem b13x163 : Impossible13 t1218 := a13 u1218 [] trivial
+theorem b13x164 : Impossible13 t1143 := a13 u1143 [] trivial
+theorem b13x165 : Impossible13 t1219 := a13 u1219 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible12 (T : Finset ℕ) := ¬feasible 2240512 T
+theorem a12 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 4481024 C) (c : entryCheck w l12 2240512 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible12 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b12x0 : Impossible12 t503 := a12 u503 [] trivial
+theorem b12x1 : Impossible12 t814 := a12 u814 [t814,t1158,t1159] ⟨b13x0,b13x13,b13x14,trivial⟩
+theorem b12x2 : Impossible12 t815 := a12 u815 [t815,t1154,t1155] ⟨b13x1,b13x4,b13x5,trivial⟩
+theorem b12x3 : Impossible12 t1024 := a12 u1024 [t1024] ⟨b13x2,trivial⟩
+theorem b12x4 : Impossible12 t1025 := a12 u1025 [t1025] ⟨b13x3,trivial⟩
+theorem b12x5 : Impossible12 t934 := a12 u934 [t934] ⟨b13x6,trivial⟩
+theorem b12x6 : Impossible12 t1026 := a12 u1026 [t1026] ⟨b13x7,trivial⟩
+theorem b12x7 : Impossible12 t1027 := a12 u1027 [t1027] ⟨b13x8,trivial⟩
+theorem b12x8 : Impossible12 t1028 := a12 u1028 [t1028] ⟨b13x9,trivial⟩
+theorem b12x9 : Impossible12 t1029 := a12 u1029 [t1029,t1156,t1157] ⟨b13x10,b13x11,b13x12,trivial⟩
+theorem b12x10 : Impossible12 t816 := a12 u816 [t816,t1166,t1167] ⟨b13x15,b13x33,b13x34,trivial⟩
+theorem b12x11 : Impossible12 t935 := a12 u935 [t935] ⟨b13x16,trivial⟩
+theorem b12x12 : Impossible12 t936 := a12 u936 [t936] ⟨b13x17,trivial⟩
+theorem b12x13 : Impossible12 t1030 := a12 u1030 [t1030] ⟨b13x18,trivial⟩
+theorem b12x14 : Impossible12 t1031 := a12 u1031 [t1031] ⟨b13x19,trivial⟩
+theorem b12x15 : Impossible12 t937 := a12 u937 [t937,t1162,t1163] ⟨b13x20,b13x26,b13x27,trivial⟩
+theorem b12x16 : Impossible12 t1032 := a12 u1032 [t1032] ⟨b13x21,trivial⟩
+theorem b12x17 : Impossible12 t1033 := a12 u1033 [t1033] ⟨b13x22,trivial⟩
+theorem b12x18 : Impossible12 t1034 := a12 u1034 [t1034,t1160,t1161] ⟨b13x23,b13x24,b13x25,trivial⟩
+theorem b12x19 : Impossible12 t1035 := a12 u1035 [t1035] ⟨b13x28,trivial⟩
+theorem b12x20 : Impossible12 t1036 := a12 u1036 [t1036] ⟨b13x29,trivial⟩
+theorem b12x21 : Impossible12 t1037 := a12 u1037 [t1037,t1164,t1165] ⟨b13x30,b13x31,b13x32,trivial⟩
+theorem b12x22 : Impossible12 t938 := a12 u938 [t938] ⟨b13x35,trivial⟩
+theorem b12x23 : Impossible12 t1038 := a12 u1038 [t1038] ⟨b13x36,trivial⟩
+theorem b12x24 : Impossible12 t1039 := a12 u1039 [] trivial
+theorem b12x25 : Impossible12 t1040 := a12 u1040 [t1040] ⟨b13x37,trivial⟩
+theorem b12x26 : Impossible12 t1041 := a12 u1041 [] trivial
+theorem b12x27 : Impossible12 t755 := a12 u755 [] trivial
+theorem b12x28 : Impossible12 t817 := a12 u817 [] trivial
+theorem b12x29 : Impossible12 t818 := a12 u818 [t818,t1177,t1178,t1179,t1180,t1181] ⟨b13x38,b13x53,b13x54,b13x55,b13x56,b13x57,trivial⟩
+theorem b12x30 : Impossible12 t939 := a12 u939 [t939,t1169] ⟨b13x39,b13x42,trivial⟩
+theorem b12x31 : Impossible12 t940 := a12 u940 [t940,t1168] ⟨b13x40,b13x41,trivial⟩
+theorem b12x32 : Impossible12 t941 := a12 u941 [t941,t1171,t1172,t1173,t1174,t1175] ⟨b13x43,b13x46,b13x47,b13x48,b13x49,b13x50,trivial⟩
+theorem b12x33 : Impossible12 t1042 := a12 u1042 [t1042,t1170] ⟨b13x44,b13x45,trivial⟩
+theorem b12x34 : Impossible12 t1043 := a12 u1043 [t1043,t1176] ⟨b13x51,b13x52,trivial⟩
+theorem b12x35 : Impossible12 t942 := a12 u942 [t1182] ⟨b13x58,trivial⟩
+theorem b12x36 : Impossible12 t1044 := a12 u1044 [] trivial
+theorem b12x37 : Impossible12 t819 := a12 u819 [] trivial
+theorem b12x38 : Impossible12 t943 := a12 u943 [t943,t1184] ⟨b13x59,b13x62,trivial⟩
+theorem b12x39 : Impossible12 t944 := a12 u944 [t944,t1183] ⟨b13x60,b13x61,trivial⟩
+theorem b12x40 : Impossible12 t945 := a12 u945 [t1186] ⟨b13x64,trivial⟩
+theorem b12x41 : Impossible12 t1045 := a12 u1045 [t1185] ⟨b13x63,trivial⟩
+theorem b12x42 : Impossible12 t1046 := a12 u1046 [] trivial
+theorem b12x43 : Impossible12 t946 := a12 u946 [] trivial
+theorem b12x44 : Impossible12 t1047 := a12 u1047 [] trivial
+theorem b12x45 : Impossible12 t820 := a12 u820 [] trivial
+theorem b12x46 : Impossible12 t821 := a12 u821 [] trivial
+theorem b12x47 : Impossible12 t947 := a12 u947 [] trivial
+theorem b12x48 : Impossible12 t948 := a12 u948 [t1190] ⟨b13x69,trivial⟩
+theorem b12x49 : Impossible12 t1048 := a12 u1048 [t1048,t1187,t1188,t1189] ⟨b13x65,b13x66,b13x67,b13x68,trivial⟩
+theorem b12x50 : Impossible12 t1049 := a12 u1049 [] trivial
+theorem b12x51 : Impossible12 t949 := a12 u949 [] trivial
+theorem b12x52 : Impossible12 t1050 := a12 u1050 [] trivial
+theorem b12x53 : Impossible12 t1051 := a12 u1051 [] trivial
+theorem b12x54 : Impossible12 t1052 := a12 u1052 [] trivial
+theorem b12x55 : Impossible12 t1053 := a12 u1053 [] trivial
+theorem b12x56 : Impossible12 t1054 := a12 u1054 [] trivial
+theorem b12x57 : Impossible12 t1055 := a12 u1055 [] trivial
+theorem b12x58 : Impossible12 t950 := a12 u950 [] trivial
+theorem b12x59 : Impossible12 t1056 := a12 u1056 [] trivial
+theorem b12x60 : Impossible12 t1057 := a12 u1057 [] trivial
+theorem b12x61 : Impossible12 t822 := a12 u822 [] trivial
+theorem b12x62 : Impossible12 t951 := a12 u951 [] trivial
+theorem b12x63 : Impossible12 t952 := a12 u952 [] trivial
+theorem b12x64 : Impossible12 t1058 := a12 u1058 [] trivial
+theorem b12x65 : Impossible12 t1059 := a12 u1059 [] trivial
+theorem b12x66 : Impossible12 t1060 := a12 u1060 [] trivial
+theorem b12x67 : Impossible12 t1061 := a12 u1061 [] trivial
+theorem b12x68 : Impossible12 t953 := a12 u953 [] trivial
+theorem b12x69 : Impossible12 t1062 := a12 u1062 [] trivial
+theorem b12x70 : Impossible12 t1063 := a12 u1063 [] trivial
+theorem b12x71 : Impossible12 t1064 := a12 u1064 [] trivial
+theorem b12x72 : Impossible12 t1065 := a12 u1065 [] trivial
+theorem b12x73 : Impossible12 t1066 := a12 u1066 [] trivial
+theorem b12x74 : Impossible12 t1067 := a12 u1067 [] trivial
+theorem b12x75 : Impossible12 t1068 := a12 u1068 [] trivial
+theorem b12x76 : Impossible12 t1069 := a12 u1069 [] trivial
+theorem b12x77 : Impossible12 t1070 := a12 u1070 [] trivial
+theorem b12x78 : Impossible12 t634 := a12 u634 [t634,t1194,t1195,t1196] ⟨b13x70,b13x76,b13x77,b13x78,trivial⟩
+theorem b12x79 : Impossible12 t1071 := a12 u1071 [t1071,t1191,t1192] ⟨b13x71,b13x72,b13x73,trivial⟩
+theorem b12x80 : Impossible12 t1072 := a12 u1072 [t1072,t1193] ⟨b13x74,b13x75,trivial⟩
+theorem b12x81 : Impossible12 t784 := a12 u784 [] trivial
+theorem b12x82 : Impossible12 t853 := a12 u853 [t853,t1203] ⟨b13x79,b13x104,trivial⟩
+theorem b12x83 : Impossible12 t854 := a12 u854 [t854,t1199] ⟨b13x80,b13x89,trivial⟩
+theorem b12x84 : Impossible12 t971 := a12 u971 [t971] ⟨b13x81,trivial⟩
+theorem b12x85 : Impossible12 t1073 := a12 u1073 [t1073,t1197] ⟨b13x82,b13x84,trivial⟩
+theorem b12x86 : Impossible12 t1074 := a12 u1074 [t1074] ⟨b13x83,trivial⟩
+theorem b12x87 : Impossible12 t1075 := a12 u1075 [t1075] ⟨b13x85,trivial⟩
+theorem b12x88 : Impossible12 t1076 := a12 u1076 [t1076] ⟨b13x86,trivial⟩
+theorem b12x89 : Impossible12 t1077 := a12 u1077 [t1077,t1198] ⟨b13x87,b13x88,trivial⟩
+theorem b12x90 : Impossible12 t972 := a12 u972 [t972] ⟨b13x90,trivial⟩
+theorem b12x91 : Impossible12 t1078 := a12 u1078 [t1078] ⟨b13x91,trivial⟩
+theorem b12x92 : Impossible12 t1079 := a12 u1079 [t1079] ⟨b13x92,trivial⟩
+theorem b12x93 : Impossible12 t1080 := a12 u1080 [t1080] ⟨b13x93,trivial⟩
+theorem b12x94 : Impossible12 t1081 := a12 u1081 [t1081,t1201] ⟨b13x94,b13x99,trivial⟩
+theorem b12x95 : Impossible12 t1082 := a12 u1082 [t1082] ⟨b13x95,trivial⟩
+theorem b12x96 : Impossible12 t1083 := a12 u1083 [t1083] ⟨b13x96,trivial⟩
+theorem b12x97 : Impossible12 t1084 := a12 u1084 [t1084,t1200] ⟨b13x97,b13x98,trivial⟩
+theorem b12x98 : Impossible12 t1085 := a12 u1085 [t1085] ⟨b13x100,trivial⟩
+theorem b12x99 : Impossible12 t1086 := a12 u1086 [t1086] ⟨b13x101,trivial⟩
+theorem b12x100 : Impossible12 t1087 := a12 u1087 [t1087,t1202] ⟨b13x102,b13x103,trivial⟩
+theorem b12x101 : Impossible12 t855 := a12 u855 [t855,t1211] ⟨b13x105,b13x135,trivial⟩
+theorem b12x102 : Impossible12 t973 := a12 u973 [t973] ⟨b13x106,trivial⟩
+theorem b12x103 : Impossible12 t974 := a12 u974 [t974] ⟨b13x107,trivial⟩
+theorem b12x104 : Impossible12 t1088 := a12 u1088 [t1088] ⟨b13x108,trivial⟩
+theorem b12x105 : Impossible12 t1089 := a12 u1089 [t1089] ⟨b13x109,trivial⟩
+theorem b12x106 : Impossible12 t1090 := a12 u1090 [t1090] ⟨b13x110,trivial⟩
+theorem b12x107 : Impossible12 t1091 := a12 u1091 [t1091] ⟨b13x111,trivial⟩
+theorem b12x108 : Impossible12 t1092 := a12 u1092 [t1092] ⟨b13x112,trivial⟩
+theorem b12x109 : Impossible12 t975 := a12 u975 [t975,t1207] ⟨b13x113,b13x124,trivial⟩
+theorem b12x110 : Impossible12 t1093 := a12 u1093 [t1093,t1205] ⟨b13x114,b13x119,trivial⟩
+theorem b12x111 : Impossible12 t1094 := a12 u1094 [t1094] ⟨b13x115,trivial⟩
+theorem b12x112 : Impossible12 t1095 := a12 u1095 [t1095] ⟨b13x116,trivial⟩
+theorem b12x113 : Impossible12 t1096 := a12 u1096 [t1096,t1204] ⟨b13x117,b13x118,trivial⟩
+theorem b12x114 : Impossible12 t1097 := a12 u1097 [t1097] ⟨b13x120,trivial⟩
+theorem b12x115 : Impossible12 t1098 := a12 u1098 [t1098] ⟨b13x121,trivial⟩
+theorem b12x116 : Impossible12 t1099 := a12 u1099 [t1099,t1206] ⟨b13x122,b13x123,trivial⟩
+theorem b12x117 : Impossible12 t1100 := a12 u1100 [t1100,t1209] ⟨b13x125,b13x130,trivial⟩
+theorem b12x118 : Impossible12 t1101 := a12 u1101 [t1101] ⟨b13x126,trivial⟩
+theorem b12x119 : Impossible12 t1102 := a12 u1102 [t1102] ⟨b13x127,trivial⟩
+theorem b12x120 : Impossible12 t1103 := a12 u1103 [t1103,t1208] ⟨b13x128,b13x129,trivial⟩
+theorem b12x121 : Impossible12 t1104 := a12 u1104 [t1104] ⟨b13x131,trivial⟩
+theorem b12x122 : Impossible12 t1105 := a12 u1105 [t1105] ⟨b13x132,trivial⟩
+theorem b12x123 : Impossible12 t1106 := a12 u1106 [t1106,t1210] ⟨b13x133,b13x134,trivial⟩
+theorem b12x124 : Impossible12 t976 := a12 u976 [t976] ⟨b13x136,trivial⟩
+theorem b12x125 : Impossible12 t1107 := a12 u1107 [t1107] ⟨b13x137,trivial⟩
+theorem b12x126 : Impossible12 t1108 := a12 u1108 [t1108] ⟨b13x138,trivial⟩
+theorem b12x127 : Impossible12 t1109 := a12 u1109 [t1109] ⟨b13x139,trivial⟩
+theorem b12x128 : Impossible12 t1110 := a12 u1110 [] trivial
+theorem b12x129 : Impossible12 t1111 := a12 u1111 [] trivial
+theorem b12x130 : Impossible12 t1112 := a12 u1112 [t1112] ⟨b13x140,trivial⟩
+theorem b12x131 : Impossible12 t1113 := a12 u1113 [t1113] ⟨b13x141,trivial⟩
+theorem b12x132 : Impossible12 t1114 := a12 u1114 [] trivial
+theorem b12x133 : Impossible12 t1115 := a12 u1115 [] trivial
+theorem b12x134 : Impossible12 t1116 := a12 u1116 [] trivial
+theorem b12x135 : Impossible12 t856 := a12 u856 [] trivial
+theorem b12x136 : Impossible12 t857 := a12 u857 [] trivial
+theorem b12x137 : Impossible12 t977 := a12 u977 [t977] ⟨b13x142,trivial⟩
+theorem b12x138 : Impossible12 t978 := a12 u978 [t978] ⟨b13x143,trivial⟩
+theorem b12x139 : Impossible12 t1117 := a12 u1117 [t1117] ⟨b13x144,trivial⟩
+theorem b12x140 : Impossible12 t1118 := a12 u1118 [t1118] ⟨b13x145,trivial⟩
+theorem b12x141 : Impossible12 t979 := a12 u979 [t979,t1213] ⟨b13x146,b13x151,trivial⟩
+theorem b12x142 : Impossible12 t1119 := a12 u1119 [t1119,t1212] ⟨b13x147,b13x149,trivial⟩
+theorem b12x143 : Impossible12 t1120 := a12 u1120 [t1120] ⟨b13x148,trivial⟩
+theorem b12x144 : Impossible12 t1121 := a12 u1121 [t1121] ⟨b13x150,trivial⟩
+theorem b12x145 : Impossible12 t1122 := a12 u1122 [t1122,t1214] ⟨b13x152,b13x154,trivial⟩
+theorem b12x146 : Impossible12 t1123 := a12 u1123 [t1123] ⟨b13x153,trivial⟩
+theorem b12x147 : Impossible12 t1124 := a12 u1124 [] trivial
+theorem b12x148 : Impossible12 t980 := a12 u980 [] trivial
+theorem b12x149 : Impossible12 t1125 := a12 u1125 [] trivial
+theorem b12x150 : Impossible12 t1126 := a12 u1126 [] trivial
+theorem b12x151 : Impossible12 t1127 := a12 u1127 [] trivial
+theorem b12x152 : Impossible12 t1128 := a12 u1128 [] trivial
+theorem b12x153 : Impossible12 t858 := a12 u858 [] trivial
+theorem b12x154 : Impossible12 t981 := a12 u981 [] trivial
+theorem b12x155 : Impossible12 t982 := a12 u982 [] trivial
+theorem b12x156 : Impossible12 t1129 := a12 u1129 [t1129] ⟨b13x155,trivial⟩
+theorem b12x157 : Impossible12 t1130 := a12 u1130 [] trivial
+theorem b12x158 : Impossible12 t983 := a12 u983 [] trivial
+theorem b12x159 : Impossible12 t1131 := a12 u1131 [] trivial
+theorem b12x160 : Impossible12 t1132 := a12 u1132 [] trivial
+theorem b12x161 : Impossible12 t1133 := a12 u1133 [] trivial
+theorem b12x162 : Impossible12 t1134 := a12 u1134 [] trivial
+theorem b12x163 : Impossible12 t1135 := a12 u1135 [] trivial
+theorem b12x164 : Impossible12 t1136 := a12 u1136 [] trivial
+theorem b12x165 : Impossible12 t984 := a12 u984 [] trivial
+theorem b12x166 : Impossible12 t1137 := a12 u1137 [] trivial
+theorem b12x167 : Impossible12 t1138 := a12 u1138 [] trivial
+theorem b12x168 : Impossible12 t1139 := a12 u1139 [] trivial
+theorem b12x169 : Impossible12 t871 := a12 u871 [] trivial
+theorem b12x170 : Impossible12 t872 := a12 u872 [] trivial
+theorem b12x171 : Impossible12 t873 := a12 u873 [t873,t1218] ⟨b13x156,b13x163,trivial⟩
+theorem b12x172 : Impossible12 t1001 := a12 u1001 [t1001,t1216] ⟨b13x157,b13x160,trivial⟩
+theorem b12x173 : Impossible12 t1140 := a12 u1140 [t1140,t1215] ⟨b13x158,b13x159,trivial⟩
+theorem b12x174 : Impossible12 t1141 := a12 u1141 [t1141,t1217] ⟨b13x161,b13x162,trivial⟩
+theorem b12x175 : Impossible12 t1142 := a12 u1142 [] trivial
+theorem b12x176 : Impossible12 t874 := a12 u874 [] trivial
+theorem b12x177 : Impossible12 t1002 := a12 u1002 [] trivial
+theorem b12x178 : Impossible12 t1143 := a12 u1143 [t1143,t1219] ⟨b13x164,b13x165,trivial⟩
+theorem b12x179 : Impossible12 t1144 := a12 u1144 [] trivial
+theorem b12x180 : Impossible12 t1145 := a12 u1145 [] trivial
+theorem b12x181 : Impossible12 t876 := a12 u876 [] trivial
+theorem b12x182 : Impossible12 t1003 := a12 u1003 [] trivial
+theorem b12x183 : Impossible12 t1146 := a12 u1146 [] trivial
+theorem b12x184 : Impossible12 t1147 := a12 u1147 [] trivial
+theorem b12x185 : Impossible12 t1148 := a12 u1148 [] trivial
+theorem b12x186 : Impossible12 t877 := a12 u877 [] trivial
+theorem b12x187 : Impossible12 t1004 := a12 u1004 [] trivial
+theorem b12x188 : Impossible12 t1149 := a12 u1149 [] trivial
+theorem b12x189 : Impossible12 t1150 := a12 u1150 [] trivial
+theorem b12x190 : Impossible12 t907 := a12 u907 [] trivial
+theorem b12x191 : Impossible12 t1018 := a12 u1018 [] trivial
+theorem b12x192 : Impossible12 t1151 := a12 u1151 [] trivial
+theorem b12x193 : Impossible12 t1152 := a12 u1152 [] trivial
+theorem b12x194 : Impossible12 t1153 := a12 u1153 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible11 (T : Finset ℕ) := ¬feasible 1120256 T
+theorem a11 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 2240512 C) (c : entryCheck w l11 1120256 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible11 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b11x0 : Impossible11 t503 := a11 u503 [t503,t1039,t1040,t1041] ⟨b12x0,b12x24,b12x25,b12x26,trivial⟩
+theorem b11x1 : Impossible11 t814 := a11 u814 [t814,t1027,t1028,t1029] ⟨b12x1,b12x7,b12x8,b12x9,trivial⟩
+theorem b11x2 : Impossible11 t815 := a11 u815 [t815,t1024,t1025] ⟨b12x2,b12x3,b12x4,trivial⟩
+theorem b11x3 : Impossible11 t934 := a11 u934 [t934,t1026] ⟨b12x5,b12x6,trivial⟩
+theorem b11x4 : Impossible11 t816 := a11 u816 [t816,t1035,t1036,t1037] ⟨b12x10,b12x19,b12x20,b12x21,trivial⟩
+theorem b11x5 : Impossible11 t935 := a11 u935 [t935,t1031] ⟨b12x11,b12x14,trivial⟩
+theorem b11x6 : Impossible11 t936 := a11 u936 [t936,t1030] ⟨b12x12,b12x13,trivial⟩
+theorem b11x7 : Impossible11 t937 := a11 u937 [t937,t1032,t1033,t1034] ⟨b12x15,b12x16,b12x17,b12x18,trivial⟩
+theorem b11x8 : Impossible11 t938 := a11 u938 [t938,t1038] ⟨b12x22,b12x23,trivial⟩
+theorem b11x9 : Impossible11 t621 := a11 u621 [] trivial
+theorem b11x10 : Impossible11 t755 := a11 u755 [t755,t1047] ⟨b12x27,b12x44,trivial⟩
+theorem b11x11 : Impossible11 t817 := a11 u817 [t817,t1044] ⟨b12x28,b12x36,trivial⟩
+theorem b11x12 : Impossible11 t818 := a11 u818 [t818,t1043] ⟨b12x29,b12x34,trivial⟩
+theorem b11x13 : Impossible11 t939 := a11 u939 [t939] ⟨b12x30,trivial⟩
+theorem b11x14 : Impossible11 t940 := a11 u940 [t940] ⟨b12x31,trivial⟩
+theorem b11x15 : Impossible11 t941 := a11 u941 [t941,t1042] ⟨b12x32,b12x33,trivial⟩
+theorem b11x16 : Impossible11 t942 := a11 u942 [t942] ⟨b12x35,trivial⟩
+theorem b11x17 : Impossible11 t819 := a11 u819 [t819,t1046] ⟨b12x37,b12x42,trivial⟩
+theorem b11x18 : Impossible11 t943 := a11 u943 [t943] ⟨b12x38,trivial⟩
+theorem b11x19 : Impossible11 t944 := a11 u944 [t944] ⟨b12x39,trivial⟩
+theorem b11x20 : Impossible11 t945 := a11 u945 [t945,t1045] ⟨b12x40,b12x41,trivial⟩
+theorem b11x21 : Impossible11 t946 := a11 u946 [t946] ⟨b12x43,trivial⟩
+theorem b11x22 : Impossible11 t820 := a11 u820 [t820,t1057] ⟨b12x45,b12x60,trivial⟩
+theorem b11x23 : Impossible11 t821 := a11 u821 [t821,t1053,t1054,t1055] ⟨b12x46,b12x55,b12x56,b12x57,trivial⟩
+theorem b11x24 : Impossible11 t947 := a11 u947 [t947,t1049] ⟨b12x47,b12x50,trivial⟩
+theorem b11x25 : Impossible11 t948 := a11 u948 [t948,t1048] ⟨b12x48,b12x49,trivial⟩
+theorem b11x26 : Impossible11 t949 := a11 u949 [t949,t1050,t1051,t1052] ⟨b12x51,b12x52,b12x53,b12x54,trivial⟩
+theorem b11x27 : Impossible11 t950 := a11 u950 [t950,t1056] ⟨b12x58,b12x59,trivial⟩
+theorem b11x28 : Impossible11 t822 := a11 u822 [t822,t1067,t1068,t1069,t1070] ⟨b12x61,b12x74,b12x75,b12x76,b12x77,trivial⟩
+theorem b11x29 : Impossible11 t951 := a11 u951 [t951,t1060,t1061] ⟨b12x62,b12x66,b12x67,trivial⟩
+theorem b11x30 : Impossible11 t952 := a11 u952 [t952,t1058,t1059] ⟨b12x63,b12x64,b12x65,trivial⟩
+theorem b11x31 : Impossible11 t953 := a11 u953 [t953,t1062,t1063,t1064,t1065,t1066] ⟨b12x68,b12x69,b12x70,b12x71,b12x72,b12x73,trivial⟩
+theorem b11x32 : Impossible11 t954 := a11 u954 [] trivial
+theorem b11x33 : Impossible11 t756 := a11 u756 [] trivial
+theorem b11x34 : Impossible11 t823 := a11 u823 [] trivial
+theorem b11x35 : Impossible11 t824 := a11 u824 [] trivial
+theorem b11x36 : Impossible11 t955 := a11 u955 [] trivial
+theorem b11x37 : Impossible11 t956 := a11 u956 [] trivial
+theorem b11x38 : Impossible11 t957 := a11 u957 [] trivial
+theorem b11x39 : Impossible11 t958 := a11 u958 [] trivial
+theorem b11x40 : Impossible11 t825 := a11 u825 [] trivial
+theorem b11x41 : Impossible11 t959 := a11 u959 [] trivial
+theorem b11x42 : Impossible11 t960 := a11 u960 [] trivial
+theorem b11x43 : Impossible11 t961 := a11 u961 [] trivial
+theorem b11x44 : Impossible11 t962 := a11 u962 [] trivial
+theorem b11x45 : Impossible11 t826 := a11 u826 [] trivial
+theorem b11x46 : Impossible11 t827 := a11 u827 [] trivial
+theorem b11x47 : Impossible11 t963 := a11 u963 [] trivial
+theorem b11x48 : Impossible11 t964 := a11 u964 [] trivial
+theorem b11x49 : Impossible11 t965 := a11 u965 [] trivial
+theorem b11x50 : Impossible11 t966 := a11 u966 [] trivial
+theorem b11x51 : Impossible11 t828 := a11 u828 [] trivial
+theorem b11x52 : Impossible11 t967 := a11 u967 [] trivial
+theorem b11x53 : Impossible11 t968 := a11 u968 [] trivial
+theorem b11x54 : Impossible11 t969 := a11 u969 [] trivial
+theorem b11x55 : Impossible11 t970 := a11 u970 [] trivial
+theorem b11x56 : Impossible11 t510 := a11 u510 [t1138] ⟨b12x167,trivial⟩
+theorem b11x57 : Impossible11 t634 := a11 u634 [t634,t1071,t1072] ⟨b12x78,b12x79,b12x80,trivial⟩
+theorem b11x58 : Impossible11 t784 := a11 u784 [t784,t1110,t1111,t1112,t1113,t1114,t1115,t1116] ⟨b12x81,b12x128,b12x129,b12x130,b12x131,b12x132,b12x133,b12x134,trivial⟩
+theorem b11x59 : Impossible11 t853 := a11 u853 [t853,t1081,t1082,t1083,t1084,t1085,t1086,t1087] ⟨b12x82,b12x94,b12x95,b12x96,b12x97,b12x98,b12x99,b12x100,trivial⟩
+theorem b11x60 : Impossible11 t854 := a11 u854 [t854,t1073,t1074,t1075,t1076,t1077] ⟨b12x83,b12x85,b12x86,b12x87,b12x88,b12x89,trivial⟩
+theorem b11x61 : Impossible11 t971 := a11 u971 [t971] ⟨b12x84,trivial⟩
+theorem b11x62 : Impossible11 t972 := a11 u972 [t972,t1078,t1079,t1080] ⟨b12x90,b12x91,b12x92,b12x93,trivial⟩
+theorem b11x63 : Impossible11 t855 := a11 u855 [t855,t1100,t1101,t1102,t1103,t1104,t1105,t1106] ⟨b12x101,b12x117,b12x118,b12x119,b12x120,b12x121,b12x122,b12x123,trivial⟩
+theorem b11x64 : Impossible11 t973 := a11 u973 [t973,t1090,t1091,t1092] ⟨b12x102,b12x106,b12x107,b12x108,trivial⟩
+theorem b11x65 : Impossible11 t974 := a11 u974 [t974,t1088,t1089] ⟨b12x103,b12x104,b12x105,trivial⟩
+theorem b11x66 : Impossible11 t975 := a11 u975 [t975,t1093,t1094,t1095,t1096,t1097,t1098,t1099] ⟨b12x109,b12x110,b12x111,b12x112,b12x113,b12x114,b12x115,b12x116,trivial⟩
+theorem b11x67 : Impossible11 t976 := a11 u976 [t976,t1107,t1108,t1109] ⟨b12x124,b12x125,b12x126,b12x127,trivial⟩
+theorem b11x68 : Impossible11 t856 := a11 u856 [t856,t1126,t1127,t1128] ⟨b12x135,b12x150,b12x151,b12x152,trivial⟩
+theorem b11x69 : Impossible11 t857 := a11 u857 [t857,t1122,t1123,t1124] ⟨b12x136,b12x145,b12x146,b12x147,trivial⟩
+theorem b11x70 : Impossible11 t977 := a11 u977 [t977,t1118] ⟨b12x137,b12x140,trivial⟩
+theorem b11x71 : Impossible11 t978 := a11 u978 [t978,t1117] ⟨b12x138,b12x139,trivial⟩
+theorem b11x72 : Impossible11 t979 := a11 u979 [t979,t1119,t1120,t1121] ⟨b12x141,b12x142,b12x143,b12x144,trivial⟩
+theorem b11x73 : Impossible11 t980 := a11 u980 [t980,t1125] ⟨b12x148,b12x149,trivial⟩
+theorem b11x74 : Impossible11 t858 := a11 u858 [t858,t1134,t1135,t1136] ⟨b12x153,b12x162,b12x163,b12x164,trivial⟩
+theorem b11x75 : Impossible11 t981 := a11 u981 [t981,t1130] ⟨b12x154,b12x157,trivial⟩
+theorem b11x76 : Impossible11 t982 := a11 u982 [t982,t1129] ⟨b12x155,b12x156,trivial⟩
+theorem b11x77 : Impossible11 t983 := a11 u983 [t983,t1131,t1132,t1133] ⟨b12x158,b12x159,b12x160,b12x161,trivial⟩
+theorem b11x78 : Impossible11 t984 := a11 u984 [t984,t1137] ⟨b12x165,b12x166,trivial⟩
+theorem b11x79 : Impossible11 t785 := a11 u785 [] trivial
+theorem b11x80 : Impossible11 t859 := a11 u859 [] trivial
+theorem b11x81 : Impossible11 t860 := a11 u860 [] trivial
+theorem b11x82 : Impossible11 t985 := a11 u985 [] trivial
+theorem b11x83 : Impossible11 t986 := a11 u986 [t1139] ⟨b12x168,trivial⟩
+theorem b11x84 : Impossible11 t987 := a11 u987 [] trivial
+theorem b11x85 : Impossible11 t988 := a11 u988 [] trivial
+theorem b11x86 : Impossible11 t861 := a11 u861 [] trivial
+theorem b11x87 : Impossible11 t989 := a11 u989 [] trivial
+theorem b11x88 : Impossible11 t990 := a11 u990 [] trivial
+theorem b11x89 : Impossible11 t991 := a11 u991 [] trivial
+theorem b11x90 : Impossible11 t992 := a11 u992 [] trivial
+theorem b11x91 : Impossible11 t863 := a11 u863 [] trivial
+theorem b11x92 : Impossible11 t993 := a11 u993 [] trivial
+theorem b11x93 : Impossible11 t994 := a11 u994 [] trivial
+theorem b11x94 : Impossible11 t995 := a11 u995 [] trivial
+theorem b11x95 : Impossible11 t996 := a11 u996 [] trivial
+theorem b11x96 : Impossible11 t864 := a11 u864 [] trivial
+theorem b11x97 : Impossible11 t997 := a11 u997 [] trivial
+theorem b11x98 : Impossible11 t998 := a11 u998 [] trivial
+theorem b11x99 : Impossible11 t999 := a11 u999 [] trivial
+theorem b11x100 : Impossible11 t1000 := a11 u1000 [] trivial
+theorem b11x101 : Impossible11 t636 := a11 u636 [] trivial
+theorem b11x102 : Impossible11 t871 := a11 u871 [t871,t1145] ⟨b12x169,b12x180,trivial⟩
+theorem b11x103 : Impossible11 t872 := a11 u872 [t872,t1142] ⟨b12x170,b12x175,trivial⟩
+theorem b11x104 : Impossible11 t873 := a11 u873 [t873,t1141] ⟨b12x171,b12x174,trivial⟩
+theorem b11x105 : Impossible11 t1001 := a11 u1001 [t1001,t1140] ⟨b12x172,b12x173,trivial⟩
+theorem b11x106 : Impossible11 t874 := a11 u874 [t874,t1144] ⟨b12x176,b12x179,trivial⟩
+theorem b11x107 : Impossible11 t1002 := a11 u1002 [t1002,t1143] ⟨b12x177,b12x178,trivial⟩
+theorem b11x108 : Impossible11 t875 := a11 u875 [t1148] ⟨b12x185,trivial⟩
+theorem b11x109 : Impossible11 t876 := a11 u876 [t876,t1147] ⟨b12x181,b12x184,trivial⟩
+theorem b11x110 : Impossible11 t1003 := a11 u1003 [t1003,t1146] ⟨b12x182,b12x183,trivial⟩
+theorem b11x111 : Impossible11 t877 := a11 u877 [t877,t1150] ⟨b12x186,b12x189,trivial⟩
+theorem b11x112 : Impossible11 t1004 := a11 u1004 [t1004,t1149] ⟨b12x187,b12x188,trivial⟩
+theorem b11x113 : Impossible11 t879 := a11 u879 [] trivial
+theorem b11x114 : Impossible11 t880 := a11 u880 [] trivial
+theorem b11x115 : Impossible11 t1005 := a11 u1005 [] trivial
+theorem b11x116 : Impossible11 t881 := a11 u881 [] trivial
+theorem b11x117 : Impossible11 t1006 := a11 u1006 [] trivial
+theorem b11x118 : Impossible11 t883 := a11 u883 [] trivial
+theorem b11x119 : Impossible11 t1007 := a11 u1007 [] trivial
+theorem b11x120 : Impossible11 t884 := a11 u884 [] trivial
+theorem b11x121 : Impossible11 t1008 := a11 u1008 [] trivial
+theorem b11x122 : Impossible11 t668 := a11 u668 [] trivial
+theorem b11x123 : Impossible11 t898 := a11 u898 [] trivial
+theorem b11x124 : Impossible11 t899 := a11 u899 [] trivial
+theorem b11x125 : Impossible11 t1009 := a11 u1009 [] trivial
+theorem b11x126 : Impossible11 t1010 := a11 u1010 [] trivial
+theorem b11x127 : Impossible11 t1011 := a11 u1011 [] trivial
+theorem b11x128 : Impossible11 t1012 := a11 u1012 [] trivial
+theorem b11x129 : Impossible11 t900 := a11 u900 [] trivial
+theorem b11x130 : Impossible11 t1013 := a11 u1013 [] trivial
+theorem b11x131 : Impossible11 t1014 := a11 u1014 [] trivial
+theorem b11x132 : Impossible11 t1015 := a11 u1015 [] trivial
+theorem b11x133 : Impossible11 t1016 := a11 u1016 [] trivial
+theorem b11x134 : Impossible11 t1017 := a11 u1017 [] trivial
+theorem b11x135 : Impossible11 t679 := a11 u679 [] trivial
+theorem b11x136 : Impossible11 t803 := a11 u803 [] trivial
+theorem b11x137 : Impossible11 t906 := a11 u906 [] trivial
+theorem b11x138 : Impossible11 t907 := a11 u907 [t907,t1152] ⟨b12x190,b12x193,trivial⟩
+theorem b11x139 : Impossible11 t1018 := a11 u1018 [t1018,t1151] ⟨b12x191,b12x192,trivial⟩
+theorem b11x140 : Impossible11 t908 := a11 u908 [] trivial
+theorem b11x141 : Impossible11 t1019 := a11 u1019 [t1153] ⟨b12x194,trivial⟩
+theorem b11x142 : Impossible11 t909 := a11 u909 [] trivial
+theorem b11x143 : Impossible11 t910 := a11 u910 [] trivial
+theorem b11x144 : Impossible11 t1020 := a11 u1020 [] trivial
+theorem b11x145 : Impossible11 t911 := a11 u911 [] trivial
+theorem b11x146 : Impossible11 t1021 := a11 u1021 [] trivial
+theorem b11x147 : Impossible11 t913 := a11 u913 [] trivial
+theorem b11x148 : Impossible11 t1022 := a11 u1022 [] trivial
+theorem b11x149 : Impossible11 t1023 := a11 u1023 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible10 (T : Finset ℕ) := ¬feasible 560128 T
+theorem a10 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 1120256 C) (c : entryCheck w l10 560128 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible10 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b10x0 : Impossible10 t185 := a10 u185 [t970] ⟨b11x55,trivial⟩
+theorem b10x1 : Impossible10 t503 := a10 u503 [t503,t938] ⟨b11x0,b11x8,trivial⟩
+theorem b10x2 : Impossible10 t814 := a10 u814 [t814,t934] ⟨b11x1,b11x3,trivial⟩
+theorem b10x3 : Impossible10 t815 := a10 u815 [t815] ⟨b11x2,trivial⟩
+theorem b10x4 : Impossible10 t816 := a10 u816 [t816,t935,t936,t937] ⟨b11x4,b11x5,b11x6,b11x7,trivial⟩
+theorem b10x5 : Impossible10 t621 := a10 u621 [t621,t954] ⟨b11x9,b11x32,trivial⟩
+theorem b10x6 : Impossible10 t755 := a10 u755 [t755,t946] ⟨b11x10,b11x21,trivial⟩
+theorem b10x7 : Impossible10 t817 := a10 u817 [t817,t942] ⟨b11x11,b11x16,trivial⟩
+theorem b10x8 : Impossible10 t818 := a10 u818 [t818,t939,t940,t941] ⟨b11x12,b11x13,b11x14,b11x15,trivial⟩
+theorem b10x9 : Impossible10 t819 := a10 u819 [t819,t943,t944,t945] ⟨b11x17,b11x18,b11x19,b11x20,trivial⟩
+theorem b10x10 : Impossible10 t820 := a10 u820 [t820,t950] ⟨b11x22,b11x27,trivial⟩
+theorem b10x11 : Impossible10 t821 := a10 u821 [t821,t947,t948,t949] ⟨b11x23,b11x24,b11x25,b11x26,trivial⟩
+theorem b10x12 : Impossible10 t822 := a10 u822 [t822,t951,t952,t953] ⟨b11x28,b11x29,b11x30,b11x31,trivial⟩
+theorem b10x13 : Impossible10 t756 := a10 u756 [t756,t962] ⟨b11x33,b11x44,trivial⟩
+theorem b10x14 : Impossible10 t823 := a10 u823 [t823,t958] ⟨b11x34,b11x39,trivial⟩
+theorem b10x15 : Impossible10 t824 := a10 u824 [t824,t955,t956,t957] ⟨b11x35,b11x36,b11x37,b11x38,trivial⟩
+theorem b10x16 : Impossible10 t825 := a10 u825 [t825,t959,t960,t961] ⟨b11x40,b11x41,b11x42,b11x43,trivial⟩
+theorem b10x17 : Impossible10 t826 := a10 u826 [t826,t966] ⟨b11x45,b11x50,trivial⟩
+theorem b10x18 : Impossible10 t827 := a10 u827 [t827,t963,t964,t965] ⟨b11x46,b11x47,b11x48,b11x49,trivial⟩
+theorem b10x19 : Impossible10 t828 := a10 u828 [t828,t967,t968,t969] ⟨b11x51,b11x52,b11x53,b11x54,trivial⟩
+theorem b10x20 : Impossible10 t758 := a10 u758 [] trivial
+theorem b10x21 : Impossible10 t829 := a10 u829 [] trivial
+theorem b10x22 : Impossible10 t830 := a10 u830 [] trivial
+theorem b10x23 : Impossible10 t831 := a10 u831 [] trivial
+theorem b10x24 : Impossible10 t832 := a10 u832 [] trivial
+theorem b10x25 : Impossible10 t833 := a10 u833 [] trivial
+theorem b10x26 : Impossible10 t834 := a10 u834 [] trivial
+theorem b10x27 : Impossible10 t835 := a10 u835 [] trivial
+theorem b10x28 : Impossible10 t836 := a10 u836 [] trivial
+theorem b10x29 : Impossible10 t837 := a10 u837 [] trivial
+theorem b10x30 : Impossible10 t838 := a10 u838 [] trivial
+theorem b10x31 : Impossible10 t839 := a10 u839 [] trivial
+theorem b10x32 : Impossible10 t840 := a10 u840 [] trivial
+theorem b10x33 : Impossible10 t841 := a10 u841 [] trivial
+theorem b10x34 : Impossible10 t842 := a10 u842 [] trivial
+theorem b10x35 : Impossible10 t843 := a10 u843 [] trivial
+theorem b10x36 : Impossible10 t844 := a10 u844 [] trivial
+theorem b10x37 : Impossible10 t845 := a10 u845 [] trivial
+theorem b10x38 : Impossible10 t846 := a10 u846 [] trivial
+theorem b10x39 : Impossible10 t847 := a10 u847 [] trivial
+theorem b10x40 : Impossible10 t848 := a10 u848 [] trivial
+theorem b10x41 : Impossible10 t771 := a10 u771 [] trivial
+theorem b10x42 : Impossible10 t849 := a10 u849 [] trivial
+theorem b10x43 : Impossible10 t850 := a10 u850 [] trivial
+theorem b10x44 : Impossible10 t851 := a10 u851 [] trivial
+theorem b10x45 : Impossible10 t852 := a10 u852 [] trivial
+theorem b10x46 : Impossible10 t341 := a10 u341 [] trivial
+theorem b10x47 : Impossible10 t510 := a10 u510 [t510,t984] ⟨b11x56,b11x78,trivial⟩
+theorem b10x48 : Impossible10 t634 := a10 u634 [t634] ⟨b11x57,trivial⟩
+theorem b10x49 : Impossible10 t784 := a10 u784 [t784,t976] ⟨b11x58,b11x67,trivial⟩
+theorem b10x50 : Impossible10 t853 := a10 u853 [t853,t972] ⟨b11x59,b11x62,trivial⟩
+theorem b10x51 : Impossible10 t854 := a10 u854 [t854,t971] ⟨b11x60,b11x61,trivial⟩
+theorem b10x52 : Impossible10 t855 := a10 u855 [t855,t973,t974,t975] ⟨b11x63,b11x64,b11x65,b11x66,trivial⟩
+theorem b10x53 : Impossible10 t856 := a10 u856 [t856,t980] ⟨b11x68,b11x73,trivial⟩
+theorem b10x54 : Impossible10 t857 := a10 u857 [t857,t977,t978,t979] ⟨b11x69,b11x70,b11x71,b11x72,trivial⟩
+theorem b10x55 : Impossible10 t858 := a10 u858 [t858,t981,t982,t983] ⟨b11x74,b11x75,b11x76,b11x77,trivial⟩
+theorem b10x56 : Impossible10 t635 := a10 u635 [] trivial
+theorem b10x57 : Impossible10 t785 := a10 u785 [t785,t992] ⟨b11x79,b11x90,trivial⟩
+theorem b10x58 : Impossible10 t859 := a10 u859 [t859,t988] ⟨b11x80,b11x85,trivial⟩
+theorem b10x59 : Impossible10 t860 := a10 u860 [t860,t985,t986,t987] ⟨b11x81,b11x82,b11x83,b11x84,trivial⟩
+theorem b10x60 : Impossible10 t861 := a10 u861 [t861,t989,t990,t991] ⟨b11x86,b11x87,b11x88,b11x89,trivial⟩
+theorem b10x61 : Impossible10 t862 := a10 u862 [t996] ⟨b11x95,trivial⟩
+theorem b10x62 : Impossible10 t863 := a10 u863 [t863,t993,t994,t995] ⟨b11x91,b11x92,b11x93,b11x94,trivial⟩
+theorem b10x63 : Impossible10 t864 := a10 u864 [t864,t997,t998,t999] ⟨b11x96,b11x97,b11x98,b11x99,trivial⟩
+theorem b10x64 : Impossible10 t786 := a10 u786 [] trivial
+theorem b10x65 : Impossible10 t865 := a10 u865 [] trivial
+theorem b10x66 : Impossible10 t866 := a10 u866 [t1000] ⟨b11x100,trivial⟩
+theorem b10x67 : Impossible10 t867 := a10 u867 [] trivial
+theorem b10x68 : Impossible10 t868 := a10 u868 [] trivial
+theorem b10x69 : Impossible10 t869 := a10 u869 [] trivial
+theorem b10x70 : Impossible10 t870 := a10 u870 [] trivial
+theorem b10x71 : Impossible10 t512 := a10 u512 [] trivial
+theorem b10x72 : Impossible10 t636 := a10 u636 [t636] ⟨b11x101,trivial⟩
+theorem b10x73 : Impossible10 t871 := a10 u871 [t871] ⟨b11x102,trivial⟩
+theorem b10x74 : Impossible10 t872 := a10 u872 [t872] ⟨b11x103,trivial⟩
+theorem b10x75 : Impossible10 t873 := a10 u873 [t873,t1001] ⟨b11x104,b11x105,trivial⟩
+theorem b10x76 : Impossible10 t874 := a10 u874 [t874,t1002] ⟨b11x106,b11x107,trivial⟩
+theorem b10x77 : Impossible10 t875 := a10 u875 [t875] ⟨b11x108,trivial⟩
+theorem b10x78 : Impossible10 t876 := a10 u876 [t876,t1003] ⟨b11x109,b11x110,trivial⟩
+theorem b10x79 : Impossible10 t877 := a10 u877 [t877,t1004] ⟨b11x111,b11x112,trivial⟩
+theorem b10x80 : Impossible10 t878 := a10 u878 [] trivial
+theorem b10x81 : Impossible10 t879 := a10 u879 [t879] ⟨b11x113,trivial⟩
+theorem b10x82 : Impossible10 t880 := a10 u880 [t880,t1005] ⟨b11x114,b11x115,trivial⟩
+theorem b10x83 : Impossible10 t881 := a10 u881 [t881,t1006] ⟨b11x116,b11x117,trivial⟩
+theorem b10x84 : Impossible10 t882 := a10 u882 [] trivial
+theorem b10x85 : Impossible10 t883 := a10 u883 [t883,t1007] ⟨b11x118,b11x119,trivial⟩
+theorem b10x86 : Impossible10 t884 := a10 u884 [t884,t1008] ⟨b11x120,b11x121,trivial⟩
+theorem b10x87 : Impossible10 t637 := a10 u637 [] trivial
+theorem b10x88 : Impossible10 t885 := a10 u885 [] trivial
+theorem b10x89 : Impossible10 t886 := a10 u886 [] trivial
+theorem b10x90 : Impossible10 t887 := a10 u887 [] trivial
+theorem b10x91 : Impossible10 t888 := a10 u888 [] trivial
+theorem b10x92 : Impossible10 t889 := a10 u889 [] trivial
+theorem b10x93 : Impossible10 t890 := a10 u890 [] trivial
+theorem b10x94 : Impossible10 t891 := a10 u891 [] trivial
+theorem b10x95 : Impossible10 t892 := a10 u892 [] trivial
+theorem b10x96 : Impossible10 t638 := a10 u638 [] trivial
+theorem b10x97 : Impossible10 t893 := a10 u893 [] trivial
+theorem b10x98 : Impossible10 t894 := a10 u894 [] trivial
+theorem b10x99 : Impossible10 t895 := a10 u895 [] trivial
+theorem b10x100 : Impossible10 t896 := a10 u896 [] trivial
+theorem b10x101 : Impossible10 t897 := a10 u897 [] trivial
+theorem b10x102 : Impossible10 t193 := a10 u193 [] trivial
+theorem b10x103 : Impossible10 t668 := a10 u668 [t668,t1016] ⟨b11x122,b11x133,trivial⟩
+theorem b10x104 : Impossible10 t898 := a10 u898 [t898,t1012] ⟨b11x123,b11x128,trivial⟩
+theorem b10x105 : Impossible10 t899 := a10 u899 [t899,t1009,t1010,t1011] ⟨b11x124,b11x125,b11x126,b11x127,trivial⟩
+theorem b10x106 : Impossible10 t900 := a10 u900 [t900,t1013,t1014,t1015] ⟨b11x129,b11x130,b11x131,b11x132,trivial⟩
+theorem b10x107 : Impossible10 t901 := a10 u901 [] trivial
+theorem b10x108 : Impossible10 t902 := a10 u902 [t1017] ⟨b11x134,trivial⟩
+theorem b10x109 : Impossible10 t903 := a10 u903 [] trivial
+theorem b10x110 : Impossible10 t904 := a10 u904 [] trivial
+theorem b10x111 : Impossible10 t905 := a10 u905 [] trivial
+theorem b10x112 : Impossible10 t356 := a10 u356 [] trivial
+theorem b10x113 : Impossible10 t679 := a10 u679 [t679] ⟨b11x135,trivial⟩
+theorem b10x114 : Impossible10 t803 := a10 u803 [t803] ⟨b11x136,trivial⟩
+theorem b10x115 : Impossible10 t906 := a10 u906 [t906] ⟨b11x137,trivial⟩
+theorem b10x116 : Impossible10 t907 := a10 u907 [t907,t1018] ⟨b11x138,b11x139,trivial⟩
+theorem b10x117 : Impossible10 t908 := a10 u908 [t908,t1019] ⟨b11x140,b11x141,trivial⟩
+theorem b10x118 : Impossible10 t909 := a10 u909 [t909] ⟨b11x142,trivial⟩
+theorem b10x119 : Impossible10 t910 := a10 u910 [t910,t1020] ⟨b11x143,b11x144,trivial⟩
+theorem b10x120 : Impossible10 t911 := a10 u911 [t911,t1021] ⟨b11x145,b11x146,trivial⟩
+theorem b10x121 : Impossible10 t804 := a10 u804 [] trivial
+theorem b10x122 : Impossible10 t912 := a10 u912 [] trivial
+theorem b10x123 : Impossible10 t913 := a10 u913 [t913,t1022] ⟨b11x147,b11x148,trivial⟩
+theorem b10x124 : Impossible10 t914 := a10 u914 [t1023] ⟨b11x149,trivial⟩
+theorem b10x125 : Impossible10 t915 := a10 u915 [] trivial
+theorem b10x126 : Impossible10 t916 := a10 u916 [] trivial
+theorem b10x127 : Impossible10 t917 := a10 u917 [] trivial
+theorem b10x128 : Impossible10 t680 := a10 u680 [] trivial
+theorem b10x129 : Impossible10 t918 := a10 u918 [] trivial
+theorem b10x130 : Impossible10 t919 := a10 u919 [] trivial
+theorem b10x131 : Impossible10 t920 := a10 u920 [] trivial
+theorem b10x132 : Impossible10 t689 := a10 u689 [] trivial
+theorem b10x133 : Impossible10 t808 := a10 u808 [] trivial
+theorem b10x134 : Impossible10 t921 := a10 u921 [] trivial
+theorem b10x135 : Impossible10 t922 := a10 u922 [] trivial
+theorem b10x136 : Impossible10 t923 := a10 u923 [] trivial
+theorem b10x137 : Impossible10 t924 := a10 u924 [] trivial
+theorem b10x138 : Impossible10 t925 := a10 u925 [] trivial
+theorem b10x139 : Impossible10 t926 := a10 u926 [] trivial
+theorem b10x140 : Impossible10 t927 := a10 u927 [] trivial
+theorem b10x141 : Impossible10 t811 := a10 u811 [] trivial
+theorem b10x142 : Impossible10 t928 := a10 u928 [] trivial
+theorem b10x143 : Impossible10 t929 := a10 u929 [] trivial
+theorem b10x144 : Impossible10 t930 := a10 u930 [] trivial
+theorem b10x145 : Impossible10 t931 := a10 u931 [] trivial
+theorem b10x146 : Impossible10 t932 := a10 u932 [] trivial
+theorem b10x147 : Impossible10 t734 := a10 u734 [] trivial
+theorem b10x148 : Impossible10 t933 := a10 u933 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible9 (T : Finset ℕ) := ¬feasible 280064 T
+theorem a9 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 560128 C) (c : entryCheck w l9 280064 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible9 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b9x0 : Impossible9 t185 := a9 u185 [t185,t826,t827,t828] ⟨b10x0,b10x17,b10x18,b10x19,trivial⟩
+theorem b9x1 : Impossible9 t503 := a9 u503 [t503,t814,t815,t816] ⟨b10x1,b10x2,b10x3,b10x4,trivial⟩
+theorem b9x2 : Impossible9 t621 := a9 u621 [t621,t820,t821,t822] ⟨b10x5,b10x10,b10x11,b10x12,trivial⟩
+theorem b9x3 : Impossible9 t755 := a9 u755 [t755,t817,t818,t819] ⟨b10x6,b10x7,b10x8,b10x9,trivial⟩
+theorem b9x4 : Impossible9 t756 := a9 u756 [t756,t823,t824,t825] ⟨b10x13,b10x14,b10x15,b10x16,trivial⟩
+theorem b9x5 : Impossible9 t337 := a9 u337 [] trivial
+theorem b9x6 : Impossible9 t622 := a9 u622 [t846,t847] ⟨b10x38,b10x39,trivial⟩
+theorem b9x7 : Impossible9 t757 := a9 u757 [t836,t837,t838,t839,t840,t841,t842] ⟨b10x28,b10x29,b10x30,b10x31,b10x32,b10x33,b10x34,trivial⟩
+theorem b9x8 : Impossible9 t758 := a9 u758 [t758,t829,t830,t831,t832,t833,t834,t835] ⟨b10x20,b10x21,b10x22,b10x23,b10x24,b10x25,b10x26,b10x27,trivial⟩
+theorem b9x9 : Impossible9 t759 := a9 u759 [t843,t844,t845] ⟨b10x35,b10x36,b10x37,trivial⟩
+theorem b9x10 : Impossible9 t760 := a9 u760 [] trivial
+theorem b9x11 : Impossible9 t761 := a9 u761 [t848] ⟨b10x40,trivial⟩
+theorem b9x12 : Impossible9 t762 := a9 u762 [] trivial
+theorem b9x13 : Impossible9 t504 := a9 u504 [] trivial
+theorem b9x14 : Impossible9 t623 := a9 u623 [] trivial
+theorem b9x15 : Impossible9 t763 := a9 u763 [] trivial
+theorem b9x16 : Impossible9 t764 := a9 u764 [] trivial
+theorem b9x17 : Impossible9 t624 := a9 u624 [] trivial
+theorem b9x18 : Impossible9 t765 := a9 u765 [] trivial
+theorem b9x19 : Impossible9 t766 := a9 u766 [] trivial
+theorem b9x20 : Impossible9 t625 := a9 u625 [] trivial
+theorem b9x21 : Impossible9 t767 := a9 u767 [] trivial
+theorem b9x22 : Impossible9 t768 := a9 u768 [] trivial
+theorem b9x23 : Impossible9 t769 := a9 u769 [] trivial
+theorem b9x24 : Impossible9 t338 := a9 u338 [] trivial
+theorem b9x25 : Impossible9 t626 := a9 u626 [] trivial
+theorem b9x26 : Impossible9 t770 := a9 u770 [t850] ⟨b10x43,trivial⟩
+theorem b9x27 : Impossible9 t771 := a9 u771 [t771,t849] ⟨b10x41,b10x42,trivial⟩
+theorem b9x28 : Impossible9 t772 := a9 u772 [t851,t852] ⟨b10x44,b10x45,trivial⟩
+theorem b9x29 : Impossible9 t773 := a9 u773 [] trivial
+theorem b9x30 : Impossible9 t774 := a9 u774 [] trivial
+theorem b9x31 : Impossible9 t775 := a9 u775 [] trivial
+theorem b9x32 : Impossible9 t506 := a9 u506 [] trivial
+theorem b9x33 : Impossible9 t627 := a9 u627 [] trivial
+theorem b9x34 : Impossible9 t776 := a9 u776 [] trivial
+theorem b9x35 : Impossible9 t777 := a9 u777 [] trivial
+theorem b9x36 : Impossible9 t628 := a9 u628 [] trivial
+theorem b9x37 : Impossible9 t778 := a9 u778 [] trivial
+theorem b9x38 : Impossible9 t779 := a9 u779 [] trivial
+theorem b9x39 : Impossible9 t629 := a9 u629 [] trivial
+theorem b9x40 : Impossible9 t780 := a9 u780 [] trivial
+theorem b9x41 : Impossible9 t781 := a9 u781 [] trivial
+theorem b9x42 : Impossible9 t782 := a9 u782 [] trivial
+theorem b9x43 : Impossible9 t783 := a9 u783 [] trivial
+theorem b9x44 : Impossible9 t340 := a9 u340 [] trivial
+theorem b9x45 : Impossible9 t341 := a9 u341 [t341,t868,t869,t870] ⟨b10x46,b10x68,b10x69,b10x70,trivial⟩
+theorem b9x46 : Impossible9 t510 := a9 u510 [t510,t856,t857,t858] ⟨b10x47,b10x53,b10x54,b10x55,trivial⟩
+theorem b9x47 : Impossible9 t634 := a9 u634 [t634] ⟨b10x48,trivial⟩
+theorem b9x48 : Impossible9 t784 := a9 u784 [t784,t853,t854,t855] ⟨b10x49,b10x50,b10x51,b10x52,trivial⟩
+theorem b9x49 : Impossible9 t635 := a9 u635 [t635,t862,t863,t864] ⟨b10x56,b10x61,b10x62,b10x63,trivial⟩
+theorem b9x50 : Impossible9 t785 := a9 u785 [t785,t859,t860,t861] ⟨b10x57,b10x58,b10x59,b10x60,trivial⟩
+theorem b9x51 : Impossible9 t786 := a9 u786 [t786,t865,t866,t867] ⟨b10x64,b10x65,b10x66,b10x67,trivial⟩
+theorem b9x52 : Impossible9 t511 := a9 u511 [t892] ⟨b10x95,trivial⟩
+theorem b9x53 : Impossible9 t512 := a9 u512 [t512,t878,t879,t880,t881,t882,t883,t884] ⟨b10x71,b10x80,b10x81,b10x82,b10x83,b10x84,b10x85,b10x86,trivial⟩
+theorem b9x54 : Impossible9 t636 := a9 u636 [t636,t871,t872,t873,t874,t875,t876,t877] ⟨b10x72,b10x73,b10x74,b10x75,b10x76,b10x77,b10x78,b10x79,trivial⟩
+theorem b9x55 : Impossible9 t637 := a9 u637 [t637,t885,t886,t887,t888,t889,t890,t891] ⟨b10x87,b10x88,b10x89,b10x90,b10x91,b10x92,b10x93,b10x94,trivial⟩
+theorem b9x56 : Impossible9 t513 := a9 u513 [t896,t897] ⟨b10x100,b10x101,trivial⟩
+theorem b9x57 : Impossible9 t638 := a9 u638 [t638,t893,t894,t895] ⟨b10x96,b10x97,b10x98,b10x99,trivial⟩
+theorem b9x58 : Impossible9 t639 := a9 u639 [] trivial
+theorem b9x59 : Impossible9 t342 := a9 u342 [] trivial
+theorem b9x60 : Impossible9 t640 := a9 u640 [] trivial
+theorem b9x61 : Impossible9 t787 := a9 u787 [] trivial
+theorem b9x62 : Impossible9 t788 := a9 u788 [] trivial
+theorem b9x63 : Impossible9 t789 := a9 u789 [] trivial
+theorem b9x64 : Impossible9 t790 := a9 u790 [] trivial
+theorem b9x65 : Impossible9 t791 := a9 u791 [] trivial
+theorem b9x66 : Impossible9 t792 := a9 u792 [] trivial
+theorem b9x67 : Impossible9 t641 := a9 u641 [] trivial
+theorem b9x68 : Impossible9 t793 := a9 u793 [] trivial
+theorem b9x69 : Impossible9 t642 := a9 u642 [] trivial
+theorem b9x70 : Impossible9 t794 := a9 u794 [] trivial
+theorem b9x71 : Impossible9 t645 := a9 u645 [] trivial
+theorem b9x72 : Impossible9 t795 := a9 u795 [] trivial
+theorem b9x73 : Impossible9 t796 := a9 u796 [] trivial
+theorem b9x74 : Impossible9 t797 := a9 u797 [] trivial
+theorem b9x75 : Impossible9 t798 := a9 u798 [] trivial
+theorem b9x76 : Impossible9 t656 := a9 u656 [] trivial
+theorem b9x77 : Impossible9 t799 := a9 u799 [] trivial
+theorem b9x78 : Impossible9 t800 := a9 u800 [] trivial
+theorem b9x79 : Impossible9 t801 := a9 u801 [] trivial
+theorem b9x80 : Impossible9 t802 := a9 u802 [] trivial
+theorem b9x81 : Impossible9 t193 := a9 u193 [t193,t901,t902,t903] ⟨b10x102,b10x107,b10x108,b10x109,trivial⟩
+theorem b9x82 : Impossible9 t668 := a9 u668 [t668,t898,t899,t900] ⟨b10x103,b10x104,b10x105,b10x106,trivial⟩
+theorem b9x83 : Impossible9 t538 := a9 u538 [] trivial
+theorem b9x84 : Impossible9 t672 := a9 u672 [t904,t905] ⟨b10x110,b10x111,trivial⟩
+theorem b9x85 : Impossible9 t673 := a9 u673 [] trivial
+theorem b9x86 : Impossible9 t201 := a9 u201 [] trivial
+theorem b9x87 : Impossible9 t356 := a9 u356 [t356,t915,t916,t917] ⟨b10x112,b10x125,b10x126,b10x127,trivial⟩
+theorem b9x88 : Impossible9 t679 := a9 u679 [t679,t909,t910,t911] ⟨b10x113,b10x118,b10x119,b10x120,trivial⟩
+theorem b9x89 : Impossible9 t803 := a9 u803 [t803,t906,t907,t908] ⟨b10x114,b10x115,b10x116,b10x117,trivial⟩
+theorem b9x90 : Impossible9 t804 := a9 u804 [t804,t912,t913,t914] ⟨b10x121,b10x122,b10x123,b10x124,trivial⟩
+theorem b9x91 : Impossible9 t542 := a9 u542 [] trivial
+theorem b9x92 : Impossible9 t680 := a9 u680 [t680,t918,t919,t920] ⟨b10x128,b10x129,b10x130,b10x131,trivial⟩
+theorem b9x93 : Impossible9 t681 := a9 u681 [] trivial
+theorem b9x94 : Impossible9 t805 := a9 u805 [] trivial
+theorem b9x95 : Impossible9 t806 := a9 u806 [] trivial
+theorem b9x96 : Impossible9 t807 := a9 u807 [] trivial
+theorem b9x97 : Impossible9 t361 := a9 u361 [] trivial
+theorem b9x98 : Impossible9 t689 := a9 u689 [t689,t924,t925,t926] ⟨b10x132,b10x137,b10x138,b10x139,trivial⟩
+theorem b9x99 : Impossible9 t808 := a9 u808 [t808,t921,t922,t923] ⟨b10x133,b10x134,b10x135,b10x136,trivial⟩
+theorem b9x100 : Impossible9 t809 := a9 u809 [t927] ⟨b10x140,trivial⟩
+theorem b9x101 : Impossible9 t546 := a9 u546 [] trivial
+theorem b9x102 : Impossible9 t690 := a9 u690 [] trivial
+theorem b9x103 : Impossible9 t691 := a9 u691 [] trivial
+theorem b9x104 : Impossible9 t810 := a9 u810 [] trivial
+theorem b9x105 : Impossible9 t558 := a9 u558 [] trivial
+theorem b9x106 : Impossible9 t712 := a9 u712 [t931,t932] ⟨b10x145,b10x146,trivial⟩
+theorem b9x107 : Impossible9 t811 := a9 u811 [t811,t928,t929,t930] ⟨b10x141,b10x142,b10x143,b10x144,trivial⟩
+theorem b9x108 : Impossible9 t812 := a9 u812 [] trivial
+theorem b9x109 : Impossible9 t713 := a9 u713 [] trivial
+theorem b9x110 : Impossible9 t813 := a9 u813 [] trivial
+theorem b9x111 : Impossible9 t714 := a9 u714 [] trivial
+theorem b9x112 : Impossible9 t231 := a9 u231 [] trivial
+theorem b9x113 : Impossible9 t734 := a9 u734 [t734,t933] ⟨b10x147,b10x148,trivial⟩
+theorem b9x114 : Impossible9 t736 := a9 u736 [] trivial
+theorem b9x115 : Impossible9 t235 := a9 u235 [] trivial
+theorem b9x116 : Impossible9 t740 := a9 u740 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible8 (T : Finset ℕ) := ¬feasible 140032 T
+theorem a8 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 280064 C) (c : entryCheck w l8 140032 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible8 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b8x0 : Impossible8 t183 := a8 u183 [] trivial
+theorem b8x1 : Impossible8 t184 := a8 u184 [] trivial
+theorem b8x2 : Impossible8 t185 := a8 u185 [t185,t756] ⟨b9x0,b9x4,trivial⟩
+theorem b8x3 : Impossible8 t503 := a8 u503 [t503] ⟨b9x1,trivial⟩
+theorem b8x4 : Impossible8 t621 := a8 u621 [t621,t755] ⟨b9x2,b9x3,trivial⟩
+theorem b8x5 : Impossible8 t337 := a8 u337 [t337,t760,t761,t762] ⟨b9x5,b9x10,b9x11,b9x12,trivial⟩
+theorem b8x6 : Impossible8 t622 := a8 u622 [t622,t757,t758,t759] ⟨b9x6,b9x7,b9x8,b9x9,trivial⟩
+theorem b8x7 : Impossible8 t504 := a8 u504 [t504,t764] ⟨b9x13,b9x16,trivial⟩
+theorem b8x8 : Impossible8 t623 := a8 u623 [t623,t763] ⟨b9x14,b9x15,trivial⟩
+theorem b8x9 : Impossible8 t505 := a8 u505 [t766] ⟨b9x19,trivial⟩
+theorem b8x10 : Impossible8 t624 := a8 u624 [t624,t765] ⟨b9x17,b9x18,trivial⟩
+theorem b8x11 : Impossible8 t625 := a8 u625 [t625,t767,t768,t769] ⟨b9x20,b9x21,b9x22,b9x23,trivial⟩
+theorem b8x12 : Impossible8 t186 := a8 u186 [] trivial
+theorem b8x13 : Impossible8 t338 := a8 u338 [t338,t773,t774,t775] ⟨b9x24,b9x29,b9x30,b9x31,trivial⟩
+theorem b8x14 : Impossible8 t626 := a8 u626 [t626,t770,t771,t772] ⟨b9x25,b9x26,b9x27,b9x28,trivial⟩
+theorem b8x15 : Impossible8 t506 := a8 u506 [t506,t777] ⟨b9x32,b9x35,trivial⟩
+theorem b8x16 : Impossible8 t627 := a8 u627 [t627,t776] ⟨b9x33,b9x34,trivial⟩
+theorem b8x17 : Impossible8 t507 := a8 u507 [t779] ⟨b9x38,trivial⟩
+theorem b8x18 : Impossible8 t628 := a8 u628 [t628,t778] ⟨b9x36,b9x37,trivial⟩
+theorem b8x19 : Impossible8 t629 := a8 u629 [t629,t780,t781,t782,t783] ⟨b9x39,b9x40,b9x41,b9x42,b9x43,trivial⟩
+theorem b8x20 : Impossible8 t339 := a8 u339 [] trivial
+theorem b8x21 : Impossible8 t630 := a8 u630 [] trivial
+theorem b8x22 : Impossible8 t508 := a8 u508 [] trivial
+theorem b8x23 : Impossible8 t631 := a8 u631 [] trivial
+theorem b8x24 : Impossible8 t509 := a8 u509 [] trivial
+theorem b8x25 : Impossible8 t632 := a8 u632 [] trivial
+theorem b8x26 : Impossible8 t633 := a8 u633 [] trivial
+theorem b8x27 : Impossible8 t188 := a8 u188 [] trivial
+theorem b8x28 : Impossible8 t340 := a8 u340 [t340] ⟨b9x44,trivial⟩
+theorem b8x29 : Impossible8 t341 := a8 u341 [t341,t786] ⟨b9x45,b9x51,trivial⟩
+theorem b8x30 : Impossible8 t510 := a8 u510 [t510,t784] ⟨b9x46,b9x48,trivial⟩
+theorem b8x31 : Impossible8 t634 := a8 u634 [t634] ⟨b9x47,trivial⟩
+theorem b8x32 : Impossible8 t635 := a8 u635 [t635,t785] ⟨b9x49,b9x50,trivial⟩
+theorem b8x33 : Impossible8 t511 := a8 u511 [t511] ⟨b9x52,trivial⟩
+theorem b8x34 : Impossible8 t512 := a8 u512 [t512] ⟨b9x53,trivial⟩
+theorem b8x35 : Impossible8 t636 := a8 u636 [t636] ⟨b9x54,trivial⟩
+theorem b8x36 : Impossible8 t637 := a8 u637 [t637] ⟨b9x55,trivial⟩
+theorem b8x37 : Impossible8 t513 := a8 u513 [t513] ⟨b9x56,trivial⟩
+theorem b8x38 : Impossible8 t638 := a8 u638 [t638] ⟨b9x57,trivial⟩
+theorem b8x39 : Impossible8 t639 := a8 u639 [t639] ⟨b9x58,trivial⟩
+theorem b8x40 : Impossible8 t342 := a8 u342 [t342,t790,t791,t792] ⟨b9x59,b9x64,b9x65,b9x66,trivial⟩
+theorem b8x41 : Impossible8 t640 := a8 u640 [t640,t787,t788,t789] ⟨b9x60,b9x61,b9x62,b9x63,trivial⟩
+theorem b8x42 : Impossible8 t514 := a8 u514 [] trivial
+theorem b8x43 : Impossible8 t641 := a8 u641 [t641,t793] ⟨b9x67,b9x68,trivial⟩
+theorem b8x44 : Impossible8 t515 := a8 u515 [] trivial
+theorem b8x45 : Impossible8 t642 := a8 u642 [t642] ⟨b9x69,trivial⟩
+theorem b8x46 : Impossible8 t516 := a8 u516 [] trivial
+theorem b8x47 : Impossible8 t643 := a8 u643 [t794] ⟨b9x70,trivial⟩
+theorem b8x48 : Impossible8 t644 := a8 u644 [] trivial
+theorem b8x49 : Impossible8 t343 := a8 u343 [] trivial
+theorem b8x50 : Impossible8 t344 := a8 u344 [] trivial
+theorem b8x51 : Impossible8 t517 := a8 u517 [t798] ⟨b9x75,trivial⟩
+theorem b8x52 : Impossible8 t645 := a8 u645 [t645,t795,t796,t797] ⟨b9x71,b9x72,b9x73,b9x74,trivial⟩
+theorem b8x53 : Impossible8 t646 := a8 u646 [] trivial
+theorem b8x54 : Impossible8 t518 := a8 u518 [] trivial
+theorem b8x55 : Impossible8 t519 := a8 u519 [] trivial
+theorem b8x56 : Impossible8 t647 := a8 u647 [] trivial
+theorem b8x57 : Impossible8 t648 := a8 u648 [] trivial
+theorem b8x58 : Impossible8 t520 := a8 u520 [] trivial
+theorem b8x59 : Impossible8 t649 := a8 u649 [] trivial
+theorem b8x60 : Impossible8 t650 := a8 u650 [] trivial
+theorem b8x61 : Impossible8 t345 := a8 u345 [] trivial
+theorem b8x62 : Impossible8 t651 := a8 u651 [] trivial
+theorem b8x63 : Impossible8 t652 := a8 u652 [] trivial
+theorem b8x64 : Impossible8 t653 := a8 u653 [] trivial
+theorem b8x65 : Impossible8 t654 := a8 u654 [] trivial
+theorem b8x66 : Impossible8 t655 := a8 u655 [] trivial
+theorem b8x67 : Impossible8 t346 := a8 u346 [] trivial
+theorem b8x68 : Impossible8 t347 := a8 u347 [] trivial
+theorem b8x69 : Impossible8 t524 := a8 u524 [t802] ⟨b9x80,trivial⟩
+theorem b8x70 : Impossible8 t656 := a8 u656 [t656,t799,t800,t801] ⟨b9x76,b9x77,b9x78,b9x79,trivial⟩
+theorem b8x71 : Impossible8 t657 := a8 u657 [] trivial
+theorem b8x72 : Impossible8 t525 := a8 u525 [] trivial
+theorem b8x73 : Impossible8 t526 := a8 u526 [] trivial
+theorem b8x74 : Impossible8 t658 := a8 u658 [] trivial
+theorem b8x75 : Impossible8 t659 := a8 u659 [] trivial
+theorem b8x76 : Impossible8 t527 := a8 u527 [] trivial
+theorem b8x77 : Impossible8 t660 := a8 u660 [] trivial
+theorem b8x78 : Impossible8 t661 := a8 u661 [] trivial
+theorem b8x79 : Impossible8 t348 := a8 u348 [] trivial
+theorem b8x80 : Impossible8 t662 := a8 u662 [] trivial
+theorem b8x81 : Impossible8 t663 := a8 u663 [] trivial
+theorem b8x82 : Impossible8 t664 := a8 u664 [] trivial
+theorem b8x83 : Impossible8 t665 := a8 u665 [] trivial
+theorem b8x84 : Impossible8 t666 := a8 u666 [] trivial
+theorem b8x85 : Impossible8 t667 := a8 u667 [] trivial
+theorem b8x86 : Impossible8 t192 := a8 u192 [] trivial
+theorem b8x87 : Impossible8 t193 := a8 u193 [t193] ⟨b9x81,trivial⟩
+theorem b8x88 : Impossible8 t668 := a8 u668 [t668] ⟨b9x82,trivial⟩
+theorem b8x89 : Impossible8 t669 := a8 u669 [] trivial
+theorem b8x90 : Impossible8 t194 := a8 u194 [] trivial
+theorem b8x91 : Impossible8 t670 := a8 u670 [] trivial
+theorem b8x92 : Impossible8 t671 := a8 u671 [] trivial
+theorem b8x93 : Impossible8 t196 := a8 u196 [] trivial
+theorem b8x94 : Impossible8 t352 := a8 u352 [] trivial
+theorem b8x95 : Impossible8 t538 := a8 u538 [t538] ⟨b9x83,trivial⟩
+theorem b8x96 : Impossible8 t672 := a8 u672 [t672] ⟨b9x84,trivial⟩
+theorem b8x97 : Impossible8 t673 := a8 u673 [t673] ⟨b9x85,trivial⟩
+theorem b8x98 : Impossible8 t674 := a8 u674 [] trivial
+theorem b8x99 : Impossible8 t539 := a8 u539 [] trivial
+theorem b8x100 : Impossible8 t675 := a8 u675 [] trivial
+theorem b8x101 : Impossible8 t676 := a8 u676 [] trivial
+theorem b8x102 : Impossible8 t540 := a8 u540 [] trivial
+theorem b8x103 : Impossible8 t677 := a8 u677 [] trivial
+theorem b8x104 : Impossible8 t678 := a8 u678 [] trivial
+theorem b8x105 : Impossible8 t200 := a8 u200 [] trivial
+theorem b8x106 : Impossible8 t201 := a8 u201 [t201,t806] ⟨b9x86,b9x95,trivial⟩
+theorem b8x107 : Impossible8 t356 := a8 u356 [t356,t804] ⟨b9x87,b9x90,trivial⟩
+theorem b8x108 : Impossible8 t679 := a8 u679 [t679,t803] ⟨b9x88,b9x89,trivial⟩
+theorem b8x109 : Impossible8 t542 := a8 u542 [t542] ⟨b9x91,trivial⟩
+theorem b8x110 : Impossible8 t680 := a8 u680 [t680] ⟨b9x92,trivial⟩
+theorem b8x111 : Impossible8 t681 := a8 u681 [t681,t805] ⟨b9x93,b9x94,trivial⟩
+theorem b8x112 : Impossible8 t357 := a8 u357 [] trivial
+theorem b8x113 : Impossible8 t682 := a8 u682 [t807] ⟨b9x96,trivial⟩
+theorem b8x114 : Impossible8 t543 := a8 u543 [] trivial
+theorem b8x115 : Impossible8 t683 := a8 u683 [] trivial
+theorem b8x116 : Impossible8 t684 := a8 u684 [] trivial
+theorem b8x117 : Impossible8 t202 := a8 u202 [] trivial
+theorem b8x118 : Impossible8 t358 := a8 u358 [] trivial
+theorem b8x119 : Impossible8 t685 := a8 u685 [] trivial
+theorem b8x120 : Impossible8 t544 := a8 u544 [] trivial
+theorem b8x121 : Impossible8 t686 := a8 u686 [] trivial
+theorem b8x122 : Impossible8 t687 := a8 u687 [] trivial
+theorem b8x123 : Impossible8 t688 := a8 u688 [] trivial
+theorem b8x124 : Impossible8 t204 := a8 u204 [] trivial
+theorem b8x125 : Impossible8 t360 := a8 u360 [] trivial
+theorem b8x126 : Impossible8 t361 := a8 u361 [t361,t809] ⟨b9x97,b9x100,trivial⟩
+theorem b8x127 : Impossible8 t689 := a8 u689 [t689,t808] ⟨b9x98,b9x99,trivial⟩
+theorem b8x128 : Impossible8 t546 := a8 u546 [t546] ⟨b9x101,trivial⟩
+theorem b8x129 : Impossible8 t690 := a8 u690 [t690] ⟨b9x102,trivial⟩
+theorem b8x130 : Impossible8 t691 := a8 u691 [t691] ⟨b9x103,trivial⟩
+theorem b8x131 : Impossible8 t362 := a8 u362 [] trivial
+theorem b8x132 : Impossible8 t692 := a8 u692 [] trivial
+theorem b8x133 : Impossible8 t693 := a8 u693 [] trivial
+theorem b8x134 : Impossible8 t694 := a8 u694 [t810] ⟨b9x104,trivial⟩
+theorem b8x135 : Impossible8 t547 := a8 u547 [] trivial
+theorem b8x136 : Impossible8 t695 := a8 u695 [] trivial
+theorem b8x137 : Impossible8 t696 := a8 u696 [] trivial
+theorem b8x138 : Impossible8 t697 := a8 u697 [] trivial
+theorem b8x139 : Impossible8 t548 := a8 u548 [] trivial
+theorem b8x140 : Impossible8 t698 := a8 u698 [] trivial
+theorem b8x141 : Impossible8 t699 := a8 u699 [] trivial
+theorem b8x142 : Impossible8 t700 := a8 u700 [] trivial
+theorem b8x143 : Impossible8 t701 := a8 u701 [] trivial
+theorem b8x144 : Impossible8 t364 := a8 u364 [] trivial
+theorem b8x145 : Impossible8 t702 := a8 u702 [] trivial
+theorem b8x146 : Impossible8 t549 := a8 u549 [] trivial
+theorem b8x147 : Impossible8 t703 := a8 u703 [] trivial
+theorem b8x148 : Impossible8 t704 := a8 u704 [] trivial
+theorem b8x149 : Impossible8 t705 := a8 u705 [] trivial
+theorem b8x150 : Impossible8 t706 := a8 u706 [] trivial
+theorem b8x151 : Impossible8 t367 := a8 u367 [] trivial
+theorem b8x152 : Impossible8 t707 := a8 u707 [] trivial
+theorem b8x153 : Impossible8 t708 := a8 u708 [] trivial
+theorem b8x154 : Impossible8 t709 := a8 u709 [] trivial
+theorem b8x155 : Impossible8 t710 := a8 u710 [] trivial
+theorem b8x156 : Impossible8 t711 := a8 u711 [] trivial
+theorem b8x157 : Impossible8 t208 := a8 u208 [] trivial
+theorem b8x158 : Impossible8 t372 := a8 u372 [] trivial
+theorem b8x159 : Impossible8 t373 := a8 u373 [] trivial
+theorem b8x160 : Impossible8 t558 := a8 u558 [t558,t812] ⟨b9x105,b9x108,trivial⟩
+theorem b8x161 : Impossible8 t712 := a8 u712 [t712,t811] ⟨b9x106,b9x107,trivial⟩
+theorem b8x162 : Impossible8 t713 := a8 u713 [t713,t813] ⟨b9x109,b9x110,trivial⟩
+theorem b8x163 : Impossible8 t559 := a8 u559 [] trivial
+theorem b8x164 : Impossible8 t714 := a8 u714 [t714] ⟨b9x111,trivial⟩
+theorem b8x165 : Impossible8 t715 := a8 u715 [] trivial
+theorem b8x166 : Impossible8 t374 := a8 u374 [] trivial
+theorem b8x167 : Impossible8 t716 := a8 u716 [] trivial
+theorem b8x168 : Impossible8 t560 := a8 u560 [] trivial
+theorem b8x169 : Impossible8 t717 := a8 u717 [] trivial
+theorem b8x170 : Impossible8 t561 := a8 u561 [] trivial
+theorem b8x171 : Impossible8 t718 := a8 u718 [] trivial
+theorem b8x172 : Impossible8 t719 := a8 u719 [] trivial
+theorem b8x173 : Impossible8 t562 := a8 u562 [] trivial
+theorem b8x174 : Impossible8 t720 := a8 u720 [] trivial
+theorem b8x175 : Impossible8 t721 := a8 u721 [] trivial
+theorem b8x176 : Impossible8 t722 := a8 u722 [] trivial
+theorem b8x177 : Impossible8 t566 := a8 u566 [] trivial
+theorem b8x178 : Impossible8 t723 := a8 u723 [] trivial
+theorem b8x179 : Impossible8 t724 := a8 u724 [] trivial
+theorem b8x180 : Impossible8 t725 := a8 u725 [] trivial
+theorem b8x181 : Impossible8 t385 := a8 u385 [] trivial
+theorem b8x182 : Impossible8 t726 := a8 u726 [] trivial
+theorem b8x183 : Impossible8 t727 := a8 u727 [] trivial
+theorem b8x184 : Impossible8 t728 := a8 u728 [] trivial
+theorem b8x185 : Impossible8 t729 := a8 u729 [] trivial
+theorem b8x186 : Impossible8 t574 := a8 u574 [] trivial
+theorem b8x187 : Impossible8 t730 := a8 u730 [] trivial
+theorem b8x188 : Impossible8 t731 := a8 u731 [] trivial
+theorem b8x189 : Impossible8 t732 := a8 u732 [] trivial
+theorem b8x190 : Impossible8 t733 := a8 u733 [] trivial
+theorem b8x191 : Impossible8 t230 := a8 u230 [] trivial
+theorem b8x192 : Impossible8 t231 := a8 u231 [t231] ⟨b9x112,trivial⟩
+theorem b8x193 : Impossible8 t734 := a8 u734 [t734] ⟨b9x113,trivial⟩
+theorem b8x194 : Impossible8 t735 := a8 u735 [] trivial
+theorem b8x195 : Impossible8 t232 := a8 u232 [] trivial
+theorem b8x196 : Impossible8 t438 := a8 u438 [] trivial
+theorem b8x197 : Impossible8 t605 := a8 u605 [] trivial
+theorem b8x198 : Impossible8 t736 := a8 u736 [t736] ⟨b9x114,trivial⟩
+theorem b8x199 : Impossible8 t737 := a8 u737 [] trivial
+theorem b8x200 : Impossible8 t738 := a8 u738 [] trivial
+theorem b8x201 : Impossible8 t739 := a8 u739 [] trivial
+theorem b8x202 : Impossible8 t234 := a8 u234 [] trivial
+theorem b8x203 : Impossible8 t235 := a8 u235 [t235] ⟨b9x115,trivial⟩
+theorem b8x204 : Impossible8 t740 := a8 u740 [t740] ⟨b9x116,trivial⟩
+theorem b8x205 : Impossible8 t741 := a8 u741 [] trivial
+theorem b8x206 : Impossible8 t236 := a8 u236 [] trivial
+theorem b8x207 : Impossible8 t440 := a8 u440 [] trivial
+theorem b8x208 : Impossible8 t742 := a8 u742 [] trivial
+theorem b8x209 : Impossible8 t743 := a8 u743 [] trivial
+theorem b8x210 : Impossible8 t744 := a8 u744 [] trivial
+theorem b8x211 : Impossible8 t745 := a8 u745 [] trivial
+theorem b8x212 : Impossible8 t607 := a8 u607 [] trivial
+theorem b8x213 : Impossible8 t746 := a8 u746 [] trivial
+theorem b8x214 : Impossible8 t747 := a8 u747 [] trivial
+theorem b8x215 : Impossible8 t748 := a8 u748 [] trivial
+theorem b8x216 : Impossible8 t448 := a8 u448 [] trivial
+theorem b8x217 : Impossible8 t749 := a8 u749 [] trivial
+theorem b8x218 : Impossible8 t750 := a8 u750 [] trivial
+theorem b8x219 : Impossible8 t751 := a8 u751 [] trivial
+theorem b8x220 : Impossible8 t247 := a8 u247 [] trivial
+theorem b8x221 : Impossible8 t752 := a8 u752 [] trivial
+theorem b8x222 : Impossible8 t753 := a8 u753 [] trivial
+theorem b8x223 : Impossible8 t754 := a8 u754 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible7 (T : Finset ℕ) := ¬feasible 70016 T
+theorem a7 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 140032 C) (c : entryCheck w l7 70016 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible7 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b7x0 : Impossible7 t182 := a7 u182 [] trivial
+theorem b7x1 : Impossible7 t183 := a7 u183 [t183,t633] ⟨b8x0,b8x26,trivial⟩
+theorem b7x2 : Impossible7 t184 := a7 u184 [t184,t625] ⟨b8x1,b8x11,trivial⟩
+theorem b7x3 : Impossible7 t185 := a7 u185 [t185,t621] ⟨b8x2,b8x4,trivial⟩
+theorem b7x4 : Impossible7 t503 := a7 u503 [t503] ⟨b8x3,trivial⟩
+theorem b7x5 : Impossible7 t337 := a7 u337 [t337,t622] ⟨b8x5,b8x6,trivial⟩
+theorem b7x6 : Impossible7 t504 := a7 u504 [t504,t623] ⟨b8x7,b8x8,trivial⟩
+theorem b7x7 : Impossible7 t505 := a7 u505 [t505,t624] ⟨b8x9,b8x10,trivial⟩
+theorem b7x8 : Impossible7 t186 := a7 u186 [t186,t629] ⟨b8x12,b8x19,trivial⟩
+theorem b7x9 : Impossible7 t338 := a7 u338 [t338,t626] ⟨b8x13,b8x14,trivial⟩
+theorem b7x10 : Impossible7 t506 := a7 u506 [t506,t627] ⟨b8x15,b8x16,trivial⟩
+theorem b7x11 : Impossible7 t507 := a7 u507 [t507,t628] ⟨b8x17,b8x18,trivial⟩
+theorem b7x12 : Impossible7 t339 := a7 u339 [t339,t630] ⟨b8x20,b8x21,trivial⟩
+theorem b7x13 : Impossible7 t508 := a7 u508 [t508,t631] ⟨b8x22,b8x23,trivial⟩
+theorem b7x14 : Impossible7 t509 := a7 u509 [t509,t632] ⟨b8x24,b8x25,trivial⟩
+theorem b7x15 : Impossible7 t187 := a7 u187 [t655] ⟨b8x66,trivial⟩
+theorem b7x16 : Impossible7 t188 := a7 u188 [t188,t644] ⟨b8x27,b8x48,trivial⟩
+theorem b7x17 : Impossible7 t340 := a7 u340 [t340,t639] ⟨b8x28,b8x39,trivial⟩
+theorem b7x18 : Impossible7 t341 := a7 u341 [t341,t635] ⟨b8x29,b8x32,trivial⟩
+theorem b7x19 : Impossible7 t510 := a7 u510 [t510,t634] ⟨b8x30,b8x31,trivial⟩
+theorem b7x20 : Impossible7 t511 := a7 u511 [t511,t637] ⟨b8x33,b8x36,trivial⟩
+theorem b7x21 : Impossible7 t512 := a7 u512 [t512,t636] ⟨b8x34,b8x35,trivial⟩
+theorem b7x22 : Impossible7 t513 := a7 u513 [t513,t638] ⟨b8x37,b8x38,trivial⟩
+theorem b7x23 : Impossible7 t342 := a7 u342 [t342,t640] ⟨b8x40,b8x41,trivial⟩
+theorem b7x24 : Impossible7 t514 := a7 u514 [t514,t641] ⟨b8x42,b8x43,trivial⟩
+theorem b7x25 : Impossible7 t515 := a7 u515 [t515,t642] ⟨b8x44,b8x45,trivial⟩
+theorem b7x26 : Impossible7 t516 := a7 u516 [t516,t643] ⟨b8x46,b8x47,trivial⟩
+theorem b7x27 : Impossible7 t343 := a7 u343 [t343,t650] ⟨b8x49,b8x60,trivial⟩
+theorem b7x28 : Impossible7 t344 := a7 u344 [t344,t646] ⟨b8x50,b8x53,trivial⟩
+theorem b7x29 : Impossible7 t517 := a7 u517 [t517,t645] ⟨b8x51,b8x52,trivial⟩
+theorem b7x30 : Impossible7 t518 := a7 u518 [t518,t648] ⟨b8x54,b8x57,trivial⟩
+theorem b7x31 : Impossible7 t519 := a7 u519 [t519,t647] ⟨b8x55,b8x56,trivial⟩
+theorem b7x32 : Impossible7 t520 := a7 u520 [t520,t649] ⟨b8x58,b8x59,trivial⟩
+theorem b7x33 : Impossible7 t345 := a7 u345 [t345,t651] ⟨b8x61,b8x62,trivial⟩
+theorem b7x34 : Impossible7 t521 := a7 u521 [t652] ⟨b8x63,trivial⟩
+theorem b7x35 : Impossible7 t522 := a7 u522 [t653] ⟨b8x64,trivial⟩
+theorem b7x36 : Impossible7 t523 := a7 u523 [t654] ⟨b8x65,trivial⟩
+theorem b7x37 : Impossible7 t189 := a7 u189 [t666] ⟨b8x84,trivial⟩
+theorem b7x38 : Impossible7 t346 := a7 u346 [t346,t661] ⟨b8x67,b8x78,trivial⟩
+theorem b7x39 : Impossible7 t347 := a7 u347 [t347,t657] ⟨b8x68,b8x71,trivial⟩
+theorem b7x40 : Impossible7 t524 := a7 u524 [t524,t656] ⟨b8x69,b8x70,trivial⟩
+theorem b7x41 : Impossible7 t525 := a7 u525 [t525,t659] ⟨b8x72,b8x75,trivial⟩
+theorem b7x42 : Impossible7 t526 := a7 u526 [t526,t658] ⟨b8x73,b8x74,trivial⟩
+theorem b7x43 : Impossible7 t527 := a7 u527 [t527,t660] ⟨b8x76,b8x77,trivial⟩
+theorem b7x44 : Impossible7 t348 := a7 u348 [t348,t662] ⟨b8x79,b8x80,trivial⟩
+theorem b7x45 : Impossible7 t528 := a7 u528 [t663] ⟨b8x81,trivial⟩
+theorem b7x46 : Impossible7 t529 := a7 u529 [t664] ⟨b8x82,trivial⟩
+theorem b7x47 : Impossible7 t530 := a7 u530 [t665] ⟨b8x83,trivial⟩
+theorem b7x48 : Impossible7 t349 := a7 u349 [] trivial
+theorem b7x49 : Impossible7 t350 := a7 u350 [] trivial
+theorem b7x50 : Impossible7 t531 := a7 u531 [t667] ⟨b8x85,trivial⟩
+theorem b7x51 : Impossible7 t532 := a7 u532 [] trivial
+theorem b7x52 : Impossible7 t533 := a7 u533 [] trivial
+theorem b7x53 : Impossible7 t534 := a7 u534 [] trivial
+theorem b7x54 : Impossible7 t351 := a7 u351 [] trivial
+theorem b7x55 : Impossible7 t535 := a7 u535 [] trivial
+theorem b7x56 : Impossible7 t536 := a7 u536 [] trivial
+theorem b7x57 : Impossible7 t537 := a7 u537 [] trivial
+theorem b7x58 : Impossible7 t190 := a7 u190 [] trivial
+theorem b7x59 : Impossible7 t191 := a7 u191 [t671] ⟨b8x92,trivial⟩
+theorem b7x60 : Impossible7 t192 := a7 u192 [t192,t669] ⟨b8x86,b8x89,trivial⟩
+theorem b7x61 : Impossible7 t193 := a7 u193 [t193,t668] ⟨b8x87,b8x88,trivial⟩
+theorem b7x62 : Impossible7 t194 := a7 u194 [t194,t670] ⟨b8x90,b8x91,trivial⟩
+theorem b7x63 : Impossible7 t195 := a7 u195 [] trivial
+theorem b7x64 : Impossible7 t196 := a7 u196 [t196,t674] ⟨b8x93,b8x98,trivial⟩
+theorem b7x65 : Impossible7 t352 := a7 u352 [t352,t673] ⟨b8x94,b8x97,trivial⟩
+theorem b7x66 : Impossible7 t538 := a7 u538 [t538,t672] ⟨b8x95,b8x96,trivial⟩
+theorem b7x67 : Impossible7 t353 := a7 u353 [t676] ⟨b8x101,trivial⟩
+theorem b7x68 : Impossible7 t539 := a7 u539 [t539,t675] ⟨b8x99,b8x100,trivial⟩
+theorem b7x69 : Impossible7 t197 := a7 u197 [] trivial
+theorem b7x70 : Impossible7 t354 := a7 u354 [t678] ⟨b8x104,trivial⟩
+theorem b7x71 : Impossible7 t540 := a7 u540 [t540,t677] ⟨b8x102,b8x103,trivial⟩
+theorem b7x72 : Impossible7 t355 := a7 u355 [] trivial
+theorem b7x73 : Impossible7 t541 := a7 u541 [] trivial
+theorem b7x74 : Impossible7 t198 := a7 u198 [] trivial
+theorem b7x75 : Impossible7 t199 := a7 u199 [] trivial
+theorem b7x76 : Impossible7 t200 := a7 u200 [t200,t684] ⟨b8x105,b8x116,trivial⟩
+theorem b7x77 : Impossible7 t201 := a7 u201 [t201,t681] ⟨b8x106,b8x111,trivial⟩
+theorem b7x78 : Impossible7 t356 := a7 u356 [t356,t679] ⟨b8x107,b8x108,trivial⟩
+theorem b7x79 : Impossible7 t542 := a7 u542 [t542,t680] ⟨b8x109,b8x110,trivial⟩
+theorem b7x80 : Impossible7 t357 := a7 u357 [t357,t682] ⟨b8x112,b8x113,trivial⟩
+theorem b7x81 : Impossible7 t543 := a7 u543 [t543,t683] ⟨b8x114,b8x115,trivial⟩
+theorem b7x82 : Impossible7 t202 := a7 u202 [t202,t687] ⟨b8x117,b8x122,trivial⟩
+theorem b7x83 : Impossible7 t358 := a7 u358 [t358,t685] ⟨b8x118,b8x119,trivial⟩
+theorem b7x84 : Impossible7 t544 := a7 u544 [t544,t686] ⟨b8x120,b8x121,trivial⟩
+theorem b7x85 : Impossible7 t359 := a7 u359 [t688] ⟨b8x123,trivial⟩
+theorem b7x86 : Impossible7 t545 := a7 u545 [] trivial
+theorem b7x87 : Impossible7 t203 := a7 u203 [] trivial
+theorem b7x88 : Impossible7 t204 := a7 u204 [t204,t699,t700,t701] ⟨b8x124,b8x141,b8x142,b8x143,trivial⟩
+theorem b7x89 : Impossible7 t360 := a7 u360 [t360,t691] ⟨b8x125,b8x130,trivial⟩
+theorem b7x90 : Impossible7 t361 := a7 u361 [t361,t689] ⟨b8x126,b8x127,trivial⟩
+theorem b7x91 : Impossible7 t546 := a7 u546 [t546,t690] ⟨b8x128,b8x129,trivial⟩
+theorem b7x92 : Impossible7 t362 := a7 u362 [t362,t692,t693,t694] ⟨b8x131,b8x132,b8x133,b8x134,trivial⟩
+theorem b7x93 : Impossible7 t547 := a7 u547 [t547,t695,t696,t697] ⟨b8x135,b8x136,b8x137,b8x138,trivial⟩
+theorem b7x94 : Impossible7 t548 := a7 u548 [t548,t698] ⟨b8x139,b8x140,trivial⟩
+theorem b7x95 : Impossible7 t363 := a7 u363 [t704] ⟨b8x148,trivial⟩
+theorem b7x96 : Impossible7 t364 := a7 u364 [t364,t702] ⟨b8x144,b8x145,trivial⟩
+theorem b7x97 : Impossible7 t549 := a7 u549 [t549,t703] ⟨b8x146,b8x147,trivial⟩
+theorem b7x98 : Impossible7 t365 := a7 u365 [t705,t706] ⟨b8x149,b8x150,trivial⟩
+theorem b7x99 : Impossible7 t550 := a7 u550 [] trivial
+theorem b7x100 : Impossible7 t551 := a7 u551 [] trivial
+theorem b7x101 : Impossible7 t205 := a7 u205 [] trivial
+theorem b7x102 : Impossible7 t366 := a7 u366 [t709] ⟨b8x154,trivial⟩
+theorem b7x103 : Impossible7 t367 := a7 u367 [t367,t707] ⟨b8x151,b8x152,trivial⟩
+theorem b7x104 : Impossible7 t552 := a7 u552 [t708] ⟨b8x153,trivial⟩
+theorem b7x105 : Impossible7 t368 := a7 u368 [t710,t711] ⟨b8x155,b8x156,trivial⟩
+theorem b7x106 : Impossible7 t553 := a7 u553 [] trivial
+theorem b7x107 : Impossible7 t554 := a7 u554 [] trivial
+theorem b7x108 : Impossible7 t369 := a7 u369 [] trivial
+theorem b7x109 : Impossible7 t370 := a7 u370 [] trivial
+theorem b7x110 : Impossible7 t555 := a7 u555 [] trivial
+theorem b7x111 : Impossible7 t371 := a7 u371 [] trivial
+theorem b7x112 : Impossible7 t556 := a7 u556 [] trivial
+theorem b7x113 : Impossible7 t557 := a7 u557 [] trivial
+theorem b7x114 : Impossible7 t206 := a7 u206 [] trivial
+theorem b7x115 : Impossible7 t207 := a7 u207 [] trivial
+theorem b7x116 : Impossible7 t208 := a7 u208 [t208,t719] ⟨b8x157,b8x172,trivial⟩
+theorem b7x117 : Impossible7 t372 := a7 u372 [t372,t715] ⟨b8x158,b8x165,trivial⟩
+theorem b7x118 : Impossible7 t373 := a7 u373 [t373,t713] ⟨b8x159,b8x162,trivial⟩
+theorem b7x119 : Impossible7 t558 := a7 u558 [t558,t712] ⟨b8x160,b8x161,trivial⟩
+theorem b7x120 : Impossible7 t559 := a7 u559 [t559,t714] ⟨b8x163,b8x164,trivial⟩
+theorem b7x121 : Impossible7 t374 := a7 u374 [t374,t716] ⟨b8x166,b8x167,trivial⟩
+theorem b7x122 : Impossible7 t560 := a7 u560 [t560,t717] ⟨b8x168,b8x169,trivial⟩
+theorem b7x123 : Impossible7 t561 := a7 u561 [t561,t718] ⟨b8x170,b8x171,trivial⟩
+theorem b7x124 : Impossible7 t375 := a7 u375 [] trivial
+theorem b7x125 : Impossible7 t376 := a7 u376 [t721] ⟨b8x175,trivial⟩
+theorem b7x126 : Impossible7 t562 := a7 u562 [t562,t720] ⟨b8x173,b8x174,trivial⟩
+theorem b7x127 : Impossible7 t563 := a7 u563 [t722] ⟨b8x176,trivial⟩
+theorem b7x128 : Impossible7 t377 := a7 u377 [] trivial
+theorem b7x129 : Impossible7 t564 := a7 u564 [] trivial
+theorem b7x130 : Impossible7 t565 := a7 u565 [] trivial
+theorem b7x131 : Impossible7 t209 := a7 u209 [] trivial
+theorem b7x132 : Impossible7 t378 := a7 u378 [] trivial
+theorem b7x133 : Impossible7 t379 := a7 u379 [t724] ⟨b8x179,trivial⟩
+theorem b7x134 : Impossible7 t566 := a7 u566 [t566,t723] ⟨b8x177,b8x178,trivial⟩
+theorem b7x135 : Impossible7 t567 := a7 u567 [t725] ⟨b8x180,trivial⟩
+theorem b7x136 : Impossible7 t380 := a7 u380 [] trivial
+theorem b7x137 : Impossible7 t568 := a7 u568 [] trivial
+theorem b7x138 : Impossible7 t569 := a7 u569 [] trivial
+theorem b7x139 : Impossible7 t381 := a7 u381 [] trivial
+theorem b7x140 : Impossible7 t382 := a7 u382 [] trivial
+theorem b7x141 : Impossible7 t570 := a7 u570 [] trivial
+theorem b7x142 : Impossible7 t571 := a7 u571 [] trivial
+theorem b7x143 : Impossible7 t383 := a7 u383 [] trivial
+theorem b7x144 : Impossible7 t210 := a7 u210 [] trivial
+theorem b7x145 : Impossible7 t211 := a7 u211 [] trivial
+theorem b7x146 : Impossible7 t384 := a7 u384 [t729] ⟨b8x185,trivial⟩
+theorem b7x147 : Impossible7 t385 := a7 u385 [t385,t726] ⟨b8x181,b8x182,trivial⟩
+theorem b7x148 : Impossible7 t572 := a7 u572 [t727] ⟨b8x183,trivial⟩
+theorem b7x149 : Impossible7 t573 := a7 u573 [t728] ⟨b8x184,trivial⟩
+theorem b7x150 : Impossible7 t386 := a7 u386 [] trivial
+theorem b7x151 : Impossible7 t387 := a7 u387 [t731] ⟨b8x188,trivial⟩
+theorem b7x152 : Impossible7 t574 := a7 u574 [t574,t730] ⟨b8x186,b8x187,trivial⟩
+theorem b7x153 : Impossible7 t575 := a7 u575 [] trivial
+theorem b7x154 : Impossible7 t576 := a7 u576 [t732] ⟨b8x189,trivial⟩
+theorem b7x155 : Impossible7 t577 := a7 u577 [t733] ⟨b8x190,trivial⟩
+theorem b7x156 : Impossible7 t388 := a7 u388 [] trivial
+theorem b7x157 : Impossible7 t578 := a7 u578 [] trivial
+theorem b7x158 : Impossible7 t579 := a7 u579 [] trivial
+theorem b7x159 : Impossible7 t580 := a7 u580 [] trivial
+theorem b7x160 : Impossible7 t389 := a7 u389 [] trivial
+theorem b7x161 : Impossible7 t390 := a7 u390 [] trivial
+theorem b7x162 : Impossible7 t581 := a7 u581 [] trivial
+theorem b7x163 : Impossible7 t582 := a7 u582 [] trivial
+theorem b7x164 : Impossible7 t391 := a7 u391 [] trivial
+theorem b7x165 : Impossible7 t392 := a7 u392 [] trivial
+theorem b7x166 : Impossible7 t583 := a7 u583 [] trivial
+theorem b7x167 : Impossible7 t584 := a7 u584 [] trivial
+theorem b7x168 : Impossible7 t585 := a7 u585 [] trivial
+theorem b7x169 : Impossible7 t586 := a7 u586 [] trivial
+theorem b7x170 : Impossible7 t393 := a7 u393 [] trivial
+theorem b7x171 : Impossible7 t587 := a7 u587 [] trivial
+theorem b7x172 : Impossible7 t588 := a7 u588 [] trivial
+theorem b7x173 : Impossible7 t589 := a7 u589 [] trivial
+theorem b7x174 : Impossible7 t212 := a7 u212 [] trivial
+theorem b7x175 : Impossible7 t394 := a7 u394 [] trivial
+theorem b7x176 : Impossible7 t395 := a7 u395 [] trivial
+theorem b7x177 : Impossible7 t590 := a7 u590 [] trivial
+theorem b7x178 : Impossible7 t591 := a7 u591 [] trivial
+theorem b7x179 : Impossible7 t396 := a7 u396 [] trivial
+theorem b7x180 : Impossible7 t397 := a7 u397 [] trivial
+theorem b7x181 : Impossible7 t592 := a7 u592 [] trivial
+theorem b7x182 : Impossible7 t593 := a7 u593 [] trivial
+theorem b7x183 : Impossible7 t594 := a7 u594 [] trivial
+theorem b7x184 : Impossible7 t595 := a7 u595 [] trivial
+theorem b7x185 : Impossible7 t398 := a7 u398 [] trivial
+theorem b7x186 : Impossible7 t596 := a7 u596 [] trivial
+theorem b7x187 : Impossible7 t597 := a7 u597 [] trivial
+theorem b7x188 : Impossible7 t598 := a7 u598 [] trivial
+theorem b7x189 : Impossible7 t400 := a7 u400 [] trivial
+theorem b7x190 : Impossible7 t402 := a7 u402 [] trivial
+theorem b7x191 : Impossible7 t599 := a7 u599 [] trivial
+theorem b7x192 : Impossible7 t215 := a7 u215 [] trivial
+theorem b7x193 : Impossible7 t404 := a7 u404 [] trivial
+theorem b7x194 : Impossible7 t600 := a7 u600 [] trivial
+theorem b7x195 : Impossible7 t601 := a7 u601 [] trivial
+theorem b7x196 : Impossible7 t405 := a7 u405 [] trivial
+theorem b7x197 : Impossible7 t407 := a7 u407 [] trivial
+theorem b7x198 : Impossible7 t602 := a7 u602 [] trivial
+theorem b7x199 : Impossible7 t603 := a7 u603 [] trivial
+theorem b7x200 : Impossible7 t604 := a7 u604 [] trivial
+theorem b7x201 : Impossible7 t408 := a7 u408 [] trivial
+theorem b7x202 : Impossible7 t219 := a7 u219 [] trivial
+theorem b7x203 : Impossible7 t414 := a7 u414 [] trivial
+theorem b7x204 : Impossible7 t417 := a7 u417 [] trivial
+theorem b7x205 : Impossible7 t228 := a7 u228 [] trivial
+theorem b7x206 : Impossible7 t229 := a7 u229 [] trivial
+theorem b7x207 : Impossible7 t230 := a7 u230 [t230,t735] ⟨b8x191,b8x194,trivial⟩
+theorem b7x208 : Impossible7 t231 := a7 u231 [t231,t734] ⟨b8x192,b8x193,trivial⟩
+theorem b7x209 : Impossible7 t232 := a7 u232 [t232,t738] ⟨b8x195,b8x200,trivial⟩
+theorem b7x210 : Impossible7 t438 := a7 u438 [t438,t737] ⟨b8x196,b8x199,trivial⟩
+theorem b7x211 : Impossible7 t605 := a7 u605 [t605,t736] ⟨b8x197,b8x198,trivial⟩
+theorem b7x212 : Impossible7 t439 := a7 u439 [] trivial
+theorem b7x213 : Impossible7 t606 := a7 u606 [t739] ⟨b8x201,trivial⟩
+theorem b7x214 : Impossible7 t233 := a7 u233 [] trivial
+theorem b7x215 : Impossible7 t234 := a7 u234 [t234,t741] ⟨b8x202,b8x205,trivial⟩
+theorem b7x216 : Impossible7 t235 := a7 u235 [t235,t740] ⟨b8x203,b8x204,trivial⟩
+theorem b7x217 : Impossible7 t236 := a7 u236 [t236,t743] ⟨b8x206,b8x209,trivial⟩
+theorem b7x218 : Impossible7 t440 := a7 u440 [t440,t742] ⟨b8x207,b8x208,trivial⟩
+theorem b7x219 : Impossible7 t441 := a7 u441 [t744] ⟨b8x210,trivial⟩
+theorem b7x220 : Impossible7 t237 := a7 u237 [] trivial
+theorem b7x221 : Impossible7 t238 := a7 u238 [t745] ⟨b8x211,trivial⟩
+theorem b7x222 : Impossible7 t239 := a7 u239 [] trivial
+theorem b7x223 : Impossible7 t442 := a7 u442 [] trivial
+theorem b7x224 : Impossible7 t443 := a7 u443 [t747] ⟨b8x214,trivial⟩
+theorem b7x225 : Impossible7 t607 := a7 u607 [t607,t746] ⟨b8x212,b8x213,trivial⟩
+theorem b7x226 : Impossible7 t608 := a7 u608 [t748] ⟨b8x215,trivial⟩
+theorem b7x227 : Impossible7 t444 := a7 u444 [] trivial
+theorem b7x228 : Impossible7 t609 := a7 u609 [] trivial
+theorem b7x229 : Impossible7 t445 := a7 u445 [] trivial
+theorem b7x230 : Impossible7 t446 := a7 u446 [] trivial
+theorem b7x231 : Impossible7 t610 := a7 u610 [] trivial
+theorem b7x232 : Impossible7 t611 := a7 u611 [] trivial
+theorem b7x233 : Impossible7 t447 := a7 u447 [] trivial
+theorem b7x234 : Impossible7 t612 := a7 u612 [] trivial
+theorem b7x235 : Impossible7 t241 := a7 u241 [] trivial
+theorem b7x236 : Impossible7 t242 := a7 u242 [t750,t751] ⟨b8x218,b8x219,trivial⟩
+theorem b7x237 : Impossible7 t448 := a7 u448 [t448,t749] ⟨b8x216,b8x217,trivial⟩
+theorem b7x238 : Impossible7 t449 := a7 u449 [] trivial
+theorem b7x239 : Impossible7 t243 := a7 u243 [] trivial
+theorem b7x240 : Impossible7 t450 := a7 u450 [] trivial
+theorem b7x241 : Impossible7 t451 := a7 u451 [] trivial
+theorem b7x242 : Impossible7 t613 := a7 u613 [] trivial
+theorem b7x243 : Impossible7 t452 := a7 u452 [] trivial
+theorem b7x244 : Impossible7 t614 := a7 u614 [] trivial
+theorem b7x245 : Impossible7 t245 := a7 u245 [] trivial
+theorem b7x246 : Impossible7 t246 := a7 u246 [] trivial
+theorem b7x247 : Impossible7 t247 := a7 u247 [t247,t752] ⟨b8x220,b8x221,trivial⟩
+theorem b7x248 : Impossible7 t248 := a7 u248 [] trivial
+theorem b7x249 : Impossible7 t454 := a7 u454 [t753] ⟨b8x222,trivial⟩
+theorem b7x250 : Impossible7 t455 := a7 u455 [] trivial
+theorem b7x251 : Impossible7 t249 := a7 u249 [] trivial
+theorem b7x252 : Impossible7 t250 := a7 u250 [] trivial
+theorem b7x253 : Impossible7 t251 := a7 u251 [] trivial
+theorem b7x254 : Impossible7 t456 := a7 u456 [] trivial
+theorem b7x255 : Impossible7 t457 := a7 u457 [t754] ⟨b8x223,trivial⟩
+theorem b7x256 : Impossible7 t458 := a7 u458 [] trivial
+theorem b7x257 : Impossible7 t459 := a7 u459 [] trivial
+theorem b7x258 : Impossible7 t460 := a7 u460 [] trivial
+theorem b7x259 : Impossible7 t461 := a7 u461 [] trivial
+theorem b7x260 : Impossible7 t254 := a7 u254 [] trivial
+theorem b7x261 : Impossible7 t255 := a7 u255 [] trivial
+theorem b7x262 : Impossible7 t462 := a7 u462 [] trivial
+theorem b7x263 : Impossible7 t463 := a7 u463 [] trivial
+theorem b7x264 : Impossible7 t615 := a7 u615 [] trivial
+theorem b7x265 : Impossible7 t616 := a7 u616 [] trivial
+theorem b7x266 : Impossible7 t464 := a7 u464 [] trivial
+theorem b7x267 : Impossible7 t617 := a7 u617 [] trivial
+theorem b7x268 : Impossible7 t466 := a7 u466 [] trivial
+theorem b7x269 : Impossible7 t618 := a7 u618 [] trivial
+theorem b7x270 : Impossible7 t257 := a7 u257 [] trivial
+theorem b7x271 : Impossible7 t468 := a7 u468 [] trivial
+theorem b7x272 : Impossible7 t469 := a7 u469 [] trivial
+theorem b7x273 : Impossible7 t471 := a7 u471 [] trivial
+theorem b7x274 : Impossible7 t619 := a7 u619 [] trivial
+theorem b7x275 : Impossible7 t620 := a7 u620 [] trivial
+theorem b7x276 : Impossible7 t472 := a7 u472 [] trivial
+theorem b7x277 : Impossible7 t261 := a7 u261 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible6 (T : Finset ℕ) := ¬feasible 35008 T
+theorem a6 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 70016 C) (c : entryCheck w l6 35008 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible6 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b6x0 : Impossible6 t152 := a6 u152 [] trivial
+theorem b6x1 : Impossible6 t179 := a6 u179 [] trivial
+theorem b6x2 : Impossible6 t182 := a6 u182 [t182,t535,t536,t537] ⟨b7x0,b7x55,b7x56,b7x57,trivial⟩
+theorem b6x3 : Impossible6 t183 := a6 u183 [t183,t508,t509] ⟨b7x1,b7x13,b7x14,trivial⟩
+theorem b6x4 : Impossible6 t184 := a6 u184 [t184,t504,t505] ⟨b7x2,b7x6,b7x7,trivial⟩
+theorem b6x5 : Impossible6 t185 := a6 u185 [t185,t503] ⟨b7x3,b7x4,trivial⟩
+theorem b6x6 : Impossible6 t337 := a6 u337 [t337] ⟨b7x5,trivial⟩
+theorem b6x7 : Impossible6 t186 := a6 u186 [t186,t506,t507] ⟨b7x8,b7x10,b7x11,trivial⟩
+theorem b6x8 : Impossible6 t338 := a6 u338 [t338] ⟨b7x9,trivial⟩
+theorem b6x9 : Impossible6 t339 := a6 u339 [t339] ⟨b7x12,trivial⟩
+theorem b6x10 : Impossible6 t187 := a6 u187 [t187,t521,t522,t523] ⟨b7x15,b7x34,b7x35,b7x36,trivial⟩
+theorem b6x11 : Impossible6 t188 := a6 u188 [t188,t514,t515,t516] ⟨b7x16,b7x24,b7x25,b7x26,trivial⟩
+theorem b6x12 : Impossible6 t340 := a6 u340 [t340,t511,t512,t513] ⟨b7x17,b7x20,b7x21,b7x22,trivial⟩
+theorem b6x13 : Impossible6 t341 := a6 u341 [t341,t510] ⟨b7x18,b7x19,trivial⟩
+theorem b6x14 : Impossible6 t342 := a6 u342 [t342] ⟨b7x23,trivial⟩
+theorem b6x15 : Impossible6 t343 := a6 u343 [t343,t518,t519,t520] ⟨b7x27,b7x30,b7x31,b7x32,trivial⟩
+theorem b6x16 : Impossible6 t344 := a6 u344 [t344,t517] ⟨b7x28,b7x29,trivial⟩
+theorem b6x17 : Impossible6 t345 := a6 u345 [t345] ⟨b7x33,trivial⟩
+theorem b6x18 : Impossible6 t189 := a6 u189 [t189,t528,t529,t530] ⟨b7x37,b7x45,b7x46,b7x47,trivial⟩
+theorem b6x19 : Impossible6 t346 := a6 u346 [t346,t525,t526,t527] ⟨b7x38,b7x41,b7x42,b7x43,trivial⟩
+theorem b6x20 : Impossible6 t347 := a6 u347 [t347,t524] ⟨b7x39,b7x40,trivial⟩
+theorem b6x21 : Impossible6 t348 := a6 u348 [t348] ⟨b7x44,trivial⟩
+theorem b6x22 : Impossible6 t349 := a6 u349 [t349,t532,t533,t534] ⟨b7x48,b7x51,b7x52,b7x53,trivial⟩
+theorem b6x23 : Impossible6 t350 := a6 u350 [t350,t531] ⟨b7x49,b7x50,trivial⟩
+theorem b6x24 : Impossible6 t351 := a6 u351 [t351] ⟨b7x54,trivial⟩
+theorem b6x25 : Impossible6 t190 := a6 u190 [t190] ⟨b7x58,trivial⟩
+theorem b6x26 : Impossible6 t191 := a6 u191 [t191] ⟨b7x59,trivial⟩
+theorem b6x27 : Impossible6 t192 := a6 u192 [t192] ⟨b7x60,trivial⟩
+theorem b6x28 : Impossible6 t193 := a6 u193 [t193] ⟨b7x61,trivial⟩
+theorem b6x29 : Impossible6 t194 := a6 u194 [t194] ⟨b7x62,trivial⟩
+theorem b6x30 : Impossible6 t195 := a6 u195 [t195] ⟨b7x63,trivial⟩
+theorem b6x31 : Impossible6 t196 := a6 u196 [t196] ⟨b7x64,trivial⟩
+theorem b6x32 : Impossible6 t352 := a6 u352 [t352,t538] ⟨b7x65,b7x66,trivial⟩
+theorem b6x33 : Impossible6 t353 := a6 u353 [t353,t539] ⟨b7x67,b7x68,trivial⟩
+theorem b6x34 : Impossible6 t197 := a6 u197 [t197] ⟨b7x69,trivial⟩
+theorem b6x35 : Impossible6 t354 := a6 u354 [t354,t540] ⟨b7x70,b7x71,trivial⟩
+theorem b6x36 : Impossible6 t355 := a6 u355 [t355,t541] ⟨b7x72,b7x73,trivial⟩
+theorem b6x37 : Impossible6 t198 := a6 u198 [t198,t556,t557] ⟨b7x74,b7x112,b7x113,trivial⟩
+theorem b6x38 : Impossible6 t199 := a6 u199 [t199,t545] ⟨b7x75,b7x86,trivial⟩
+theorem b6x39 : Impossible6 t200 := a6 u200 [t200,t543] ⟨b7x76,b7x81,trivial⟩
+theorem b6x40 : Impossible6 t201 := a6 u201 [t201,t542] ⟨b7x77,b7x79,trivial⟩
+theorem b6x41 : Impossible6 t356 := a6 u356 [t356] ⟨b7x78,trivial⟩
+theorem b6x42 : Impossible6 t357 := a6 u357 [t357] ⟨b7x80,trivial⟩
+theorem b6x43 : Impossible6 t202 := a6 u202 [t202,t544] ⟨b7x82,b7x84,trivial⟩
+theorem b6x44 : Impossible6 t358 := a6 u358 [t358] ⟨b7x83,trivial⟩
+theorem b6x45 : Impossible6 t359 := a6 u359 [t359] ⟨b7x85,trivial⟩
+theorem b6x46 : Impossible6 t203 := a6 u203 [t203,t550,t551] ⟨b7x87,b7x99,b7x100,trivial⟩
+theorem b6x47 : Impossible6 t204 := a6 u204 [t204,t547,t548] ⟨b7x88,b7x93,b7x94,trivial⟩
+theorem b6x48 : Impossible6 t360 := a6 u360 [t360,t546] ⟨b7x89,b7x91,trivial⟩
+theorem b6x49 : Impossible6 t361 := a6 u361 [t361] ⟨b7x90,trivial⟩
+theorem b6x50 : Impossible6 t362 := a6 u362 [t362] ⟨b7x92,trivial⟩
+theorem b6x51 : Impossible6 t363 := a6 u363 [t363,t549] ⟨b7x95,b7x97,trivial⟩
+theorem b6x52 : Impossible6 t364 := a6 u364 [t364] ⟨b7x96,trivial⟩
+theorem b6x53 : Impossible6 t365 := a6 u365 [t365] ⟨b7x98,trivial⟩
+theorem b6x54 : Impossible6 t205 := a6 u205 [t205,t553,t554] ⟨b7x101,b7x106,b7x107,trivial⟩
+theorem b6x55 : Impossible6 t366 := a6 u366 [t366,t552] ⟨b7x102,b7x104,trivial⟩
+theorem b6x56 : Impossible6 t367 := a6 u367 [t367] ⟨b7x103,trivial⟩
+theorem b6x57 : Impossible6 t368 := a6 u368 [t368] ⟨b7x105,trivial⟩
+theorem b6x58 : Impossible6 t369 := a6 u369 [t369,t555] ⟨b7x108,b7x110,trivial⟩
+theorem b6x59 : Impossible6 t370 := a6 u370 [t370] ⟨b7x109,trivial⟩
+theorem b6x60 : Impossible6 t371 := a6 u371 [t371] ⟨b7x111,trivial⟩
+theorem b6x61 : Impossible6 t206 := a6 u206 [t206] ⟨b7x114,trivial⟩
+theorem b6x62 : Impossible6 t207 := a6 u207 [t207,t564,t565] ⟨b7x115,b7x129,b7x130,trivial⟩
+theorem b6x63 : Impossible6 t208 := a6 u208 [t208,t560,t561] ⟨b7x116,b7x122,b7x123,trivial⟩
+theorem b6x64 : Impossible6 t372 := a6 u372 [t372,t559] ⟨b7x117,b7x120,trivial⟩
+theorem b6x65 : Impossible6 t373 := a6 u373 [t373,t558] ⟨b7x118,b7x119,trivial⟩
+theorem b6x66 : Impossible6 t374 := a6 u374 [t374] ⟨b7x121,trivial⟩
+theorem b6x67 : Impossible6 t375 := a6 u375 [t375,t563] ⟨b7x124,b7x127,trivial⟩
+theorem b6x68 : Impossible6 t376 := a6 u376 [t376,t562] ⟨b7x125,b7x126,trivial⟩
+theorem b6x69 : Impossible6 t377 := a6 u377 [t377] ⟨b7x128,trivial⟩
+theorem b6x70 : Impossible6 t209 := a6 u209 [t209,t568,t569] ⟨b7x131,b7x137,b7x138,trivial⟩
+theorem b6x71 : Impossible6 t378 := a6 u378 [t378,t567] ⟨b7x132,b7x135,trivial⟩
+theorem b6x72 : Impossible6 t379 := a6 u379 [t379,t566] ⟨b7x133,b7x134,trivial⟩
+theorem b6x73 : Impossible6 t380 := a6 u380 [t380] ⟨b7x136,trivial⟩
+theorem b6x74 : Impossible6 t381 := a6 u381 [t381,t571] ⟨b7x139,b7x142,trivial⟩
+theorem b6x75 : Impossible6 t382 := a6 u382 [t382,t570] ⟨b7x140,b7x141,trivial⟩
+theorem b6x76 : Impossible6 t383 := a6 u383 [t383] ⟨b7x143,trivial⟩
+theorem b6x77 : Impossible6 t210 := a6 u210 [t210,t587,t588,t589] ⟨b7x144,b7x171,b7x172,b7x173,trivial⟩
+theorem b6x78 : Impossible6 t211 := a6 u211 [t211,t578,t579,t580] ⟨b7x145,b7x157,b7x158,b7x159,trivial⟩
+theorem b6x79 : Impossible6 t384 := a6 u384 [t384,t572,t573] ⟨b7x146,b7x148,b7x149,trivial⟩
+theorem b6x80 : Impossible6 t385 := a6 u385 [t385] ⟨b7x147,trivial⟩
+theorem b6x81 : Impossible6 t386 := a6 u386 [t386,t575,t576,t577] ⟨b7x150,b7x153,b7x154,b7x155,trivial⟩
+theorem b6x82 : Impossible6 t387 := a6 u387 [t387,t574] ⟨b7x151,b7x152,trivial⟩
+theorem b6x83 : Impossible6 t388 := a6 u388 [t388] ⟨b7x156,trivial⟩
+theorem b6x84 : Impossible6 t389 := a6 u389 [t389,t581,t582] ⟨b7x160,b7x162,b7x163,trivial⟩
+theorem b6x85 : Impossible6 t390 := a6 u390 [t390] ⟨b7x161,trivial⟩
+theorem b6x86 : Impossible6 t391 := a6 u391 [t391,t584,t585,t586] ⟨b7x164,b7x167,b7x168,b7x169,trivial⟩
+theorem b6x87 : Impossible6 t392 := a6 u392 [t392,t583] ⟨b7x165,b7x166,trivial⟩
+theorem b6x88 : Impossible6 t393 := a6 u393 [t393] ⟨b7x170,trivial⟩
+theorem b6x89 : Impossible6 t212 := a6 u212 [t212,t596,t597,t598] ⟨b7x174,b7x186,b7x187,b7x188,trivial⟩
+theorem b6x90 : Impossible6 t394 := a6 u394 [t394,t590,t591] ⟨b7x175,b7x177,b7x178,trivial⟩
+theorem b6x91 : Impossible6 t395 := a6 u395 [t395] ⟨b7x176,trivial⟩
+theorem b6x92 : Impossible6 t396 := a6 u396 [t396,t593,t594,t595] ⟨b7x179,b7x182,b7x183,b7x184,trivial⟩
+theorem b6x93 : Impossible6 t397 := a6 u397 [t397,t592] ⟨b7x180,b7x181,trivial⟩
+theorem b6x94 : Impossible6 t398 := a6 u398 [t398] ⟨b7x185,trivial⟩
+theorem b6x95 : Impossible6 t399 := a6 u399 [] trivial
+theorem b6x96 : Impossible6 t400 := a6 u400 [t400] ⟨b7x189,trivial⟩
+theorem b6x97 : Impossible6 t401 := a6 u401 [] trivial
+theorem b6x98 : Impossible6 t402 := a6 u402 [t402,t599] ⟨b7x190,b7x191,trivial⟩
+theorem b6x99 : Impossible6 t403 := a6 u403 [] trivial
+theorem b6x100 : Impossible6 t213 := a6 u213 [] trivial
+theorem b6x101 : Impossible6 t214 := a6 u214 [] trivial
+theorem b6x102 : Impossible6 t215 := a6 u215 [t215,t600,t601] ⟨b7x192,b7x194,b7x195,trivial⟩
+theorem b6x103 : Impossible6 t404 := a6 u404 [t404] ⟨b7x193,trivial⟩
+theorem b6x104 : Impossible6 t405 := a6 u405 [t405] ⟨b7x196,trivial⟩
+theorem b6x105 : Impossible6 t216 := a6 u216 [] trivial
+theorem b6x106 : Impossible6 t406 := a6 u406 [t603,t604] ⟨b7x199,b7x200,trivial⟩
+theorem b6x107 : Impossible6 t407 := a6 u407 [t407,t602] ⟨b7x197,b7x198,trivial⟩
+theorem b6x108 : Impossible6 t408 := a6 u408 [t408] ⟨b7x201,trivial⟩
+theorem b6x109 : Impossible6 t409 := a6 u409 [] trivial
+theorem b6x110 : Impossible6 t410 := a6 u410 [] trivial
+theorem b6x111 : Impossible6 t411 := a6 u411 [] trivial
+theorem b6x112 : Impossible6 t217 := a6 u217 [] trivial
+theorem b6x113 : Impossible6 t218 := a6 u218 [] trivial
+theorem b6x114 : Impossible6 t219 := a6 u219 [t219] ⟨b7x202,trivial⟩
+theorem b6x115 : Impossible6 t220 := a6 u220 [] trivial
+theorem b6x116 : Impossible6 t412 := a6 u412 [] trivial
+theorem b6x117 : Impossible6 t413 := a6 u413 [] trivial
+theorem b6x118 : Impossible6 t221 := a6 u221 [] trivial
+theorem b6x119 : Impossible6 t222 := a6 u222 [] trivial
+theorem b6x120 : Impossible6 t223 := a6 u223 [] trivial
+theorem b6x121 : Impossible6 t414 := a6 u414 [t414] ⟨b7x203,trivial⟩
+theorem b6x122 : Impossible6 t415 := a6 u415 [] trivial
+theorem b6x123 : Impossible6 t224 := a6 u224 [] trivial
+theorem b6x124 : Impossible6 t416 := a6 u416 [] trivial
+theorem b6x125 : Impossible6 t417 := a6 u417 [t417] ⟨b7x204,trivial⟩
+theorem b6x126 : Impossible6 t418 := a6 u418 [] trivial
+theorem b6x127 : Impossible6 t419 := a6 u419 [] trivial
+theorem b6x128 : Impossible6 t420 := a6 u420 [] trivial
+theorem b6x129 : Impossible6 t421 := a6 u421 [] trivial
+theorem b6x130 : Impossible6 t225 := a6 u225 [] trivial
+theorem b6x131 : Impossible6 t226 := a6 u226 [] trivial
+theorem b6x132 : Impossible6 t422 := a6 u422 [] trivial
+theorem b6x133 : Impossible6 t423 := a6 u423 [] trivial
+theorem b6x134 : Impossible6 t424 := a6 u424 [] trivial
+theorem b6x135 : Impossible6 t425 := a6 u425 [] trivial
+theorem b6x136 : Impossible6 t426 := a6 u426 [] trivial
+theorem b6x137 : Impossible6 t427 := a6 u427 [] trivial
+theorem b6x138 : Impossible6 t227 := a6 u227 [] trivial
+theorem b6x139 : Impossible6 t428 := a6 u428 [] trivial
+theorem b6x140 : Impossible6 t429 := a6 u429 [] trivial
+theorem b6x141 : Impossible6 t430 := a6 u430 [] trivial
+theorem b6x142 : Impossible6 t431 := a6 u431 [] trivial
+theorem b6x143 : Impossible6 t432 := a6 u432 [] trivial
+theorem b6x144 : Impossible6 t433 := a6 u433 [] trivial
+theorem b6x145 : Impossible6 t434 := a6 u434 [] trivial
+theorem b6x146 : Impossible6 t435 := a6 u435 [] trivial
+theorem b6x147 : Impossible6 t436 := a6 u436 [] trivial
+theorem b6x148 : Impossible6 t437 := a6 u437 [] trivial
+theorem b6x149 : Impossible6 t153 := a6 u153 [] trivial
+theorem b6x150 : Impossible6 t180 := a6 u180 [] trivial
+theorem b6x151 : Impossible6 t228 := a6 u228 [t228,t612] ⟨b7x205,b7x234,trivial⟩
+theorem b6x152 : Impossible6 t229 := a6 u229 [t229] ⟨b7x206,trivial⟩
+theorem b6x153 : Impossible6 t230 := a6 u230 [t230] ⟨b7x207,trivial⟩
+theorem b6x154 : Impossible6 t231 := a6 u231 [t231] ⟨b7x208,trivial⟩
+theorem b6x155 : Impossible6 t232 := a6 u232 [t232] ⟨b7x209,trivial⟩
+theorem b6x156 : Impossible6 t438 := a6 u438 [t438,t605] ⟨b7x210,b7x211,trivial⟩
+theorem b6x157 : Impossible6 t439 := a6 u439 [t439,t606] ⟨b7x212,b7x213,trivial⟩
+theorem b6x158 : Impossible6 t233 := a6 u233 [t233] ⟨b7x214,trivial⟩
+theorem b6x159 : Impossible6 t234 := a6 u234 [t234] ⟨b7x215,trivial⟩
+theorem b6x160 : Impossible6 t235 := a6 u235 [t235] ⟨b7x216,trivial⟩
+theorem b6x161 : Impossible6 t236 := a6 u236 [t236] ⟨b7x217,trivial⟩
+theorem b6x162 : Impossible6 t440 := a6 u440 [t440] ⟨b7x218,trivial⟩
+theorem b6x163 : Impossible6 t441 := a6 u441 [t441] ⟨b7x219,trivial⟩
+theorem b6x164 : Impossible6 t237 := a6 u237 [t237] ⟨b7x220,trivial⟩
+theorem b6x165 : Impossible6 t238 := a6 u238 [t238] ⟨b7x221,trivial⟩
+theorem b6x166 : Impossible6 t239 := a6 u239 [t239,t609] ⟨b7x222,b7x228,trivial⟩
+theorem b6x167 : Impossible6 t442 := a6 u442 [t442,t608] ⟨b7x223,b7x226,trivial⟩
+theorem b6x168 : Impossible6 t443 := a6 u443 [t443,t607] ⟨b7x224,b7x225,trivial⟩
+theorem b6x169 : Impossible6 t444 := a6 u444 [t444] ⟨b7x227,trivial⟩
+theorem b6x170 : Impossible6 t445 := a6 u445 [t445,t611] ⟨b7x229,b7x232,trivial⟩
+theorem b6x171 : Impossible6 t446 := a6 u446 [t446,t610] ⟨b7x230,b7x231,trivial⟩
+theorem b6x172 : Impossible6 t447 := a6 u447 [t447] ⟨b7x233,trivial⟩
+theorem b6x173 : Impossible6 t240 := a6 u240 [] trivial
+theorem b6x174 : Impossible6 t241 := a6 u241 [t241] ⟨b7x235,trivial⟩
+theorem b6x175 : Impossible6 t242 := a6 u242 [t242] ⟨b7x236,trivial⟩
+theorem b6x176 : Impossible6 t448 := a6 u448 [t448] ⟨b7x237,trivial⟩
+theorem b6x177 : Impossible6 t449 := a6 u449 [t449] ⟨b7x238,trivial⟩
+theorem b6x178 : Impossible6 t243 := a6 u243 [t243] ⟨b7x239,trivial⟩
+theorem b6x179 : Impossible6 t450 := a6 u450 [t450] ⟨b7x240,trivial⟩
+theorem b6x180 : Impossible6 t451 := a6 u451 [t451,t613] ⟨b7x241,b7x242,trivial⟩
+theorem b6x181 : Impossible6 t452 := a6 u452 [t452] ⟨b7x243,trivial⟩
+theorem b6x182 : Impossible6 t453 := a6 u453 [t614] ⟨b7x244,trivial⟩
+theorem b6x183 : Impossible6 t244 := a6 u244 [] trivial
+theorem b6x184 : Impossible6 t245 := a6 u245 [t245] ⟨b7x245,trivial⟩
+theorem b6x185 : Impossible6 t246 := a6 u246 [t246] ⟨b7x246,trivial⟩
+theorem b6x186 : Impossible6 t247 := a6 u247 [t247] ⟨b7x247,trivial⟩
+theorem b6x187 : Impossible6 t248 := a6 u248 [t248] ⟨b7x248,trivial⟩
+theorem b6x188 : Impossible6 t454 := a6 u454 [t454] ⟨b7x249,trivial⟩
+theorem b6x189 : Impossible6 t455 := a6 u455 [t455] ⟨b7x250,trivial⟩
+theorem b6x190 : Impossible6 t249 := a6 u249 [t249] ⟨b7x251,trivial⟩
+theorem b6x191 : Impossible6 t250 := a6 u250 [t250] ⟨b7x252,trivial⟩
+theorem b6x192 : Impossible6 t251 := a6 u251 [t251] ⟨b7x253,trivial⟩
+theorem b6x193 : Impossible6 t456 := a6 u456 [t456] ⟨b7x254,trivial⟩
+theorem b6x194 : Impossible6 t457 := a6 u457 [t457] ⟨b7x255,trivial⟩
+theorem b6x195 : Impossible6 t458 := a6 u458 [t458] ⟨b7x256,trivial⟩
+theorem b6x196 : Impossible6 t459 := a6 u459 [t459] ⟨b7x257,trivial⟩
+theorem b6x197 : Impossible6 t460 := a6 u460 [t460] ⟨b7x258,trivial⟩
+theorem b6x198 : Impossible6 t461 := a6 u461 [t461] ⟨b7x259,trivial⟩
+theorem b6x199 : Impossible6 t252 := a6 u252 [] trivial
+theorem b6x200 : Impossible6 t253 := a6 u253 [] trivial
+theorem b6x201 : Impossible6 t254 := a6 u254 [t254] ⟨b7x260,trivial⟩
+theorem b6x202 : Impossible6 t255 := a6 u255 [t255,t617] ⟨b7x261,b7x267,trivial⟩
+theorem b6x203 : Impossible6 t462 := a6 u462 [t462,t616] ⟨b7x262,b7x265,trivial⟩
+theorem b6x204 : Impossible6 t463 := a6 u463 [t463,t615] ⟨b7x263,b7x264,trivial⟩
+theorem b6x205 : Impossible6 t464 := a6 u464 [t464] ⟨b7x266,trivial⟩
+theorem b6x206 : Impossible6 t465 := a6 u465 [] trivial
+theorem b6x207 : Impossible6 t466 := a6 u466 [t466,t618] ⟨b7x268,b7x269,trivial⟩
+theorem b6x208 : Impossible6 t467 := a6 u467 [] trivial
+theorem b6x209 : Impossible6 t256 := a6 u256 [] trivial
+theorem b6x210 : Impossible6 t257 := a6 u257 [t257] ⟨b7x270,trivial⟩
+theorem b6x211 : Impossible6 t258 := a6 u258 [] trivial
+theorem b6x212 : Impossible6 t468 := a6 u468 [t468] ⟨b7x271,trivial⟩
+theorem b6x213 : Impossible6 t469 := a6 u469 [t469] ⟨b7x272,trivial⟩
+theorem b6x214 : Impossible6 t470 := a6 u470 [t620] ⟨b7x275,trivial⟩
+theorem b6x215 : Impossible6 t471 := a6 u471 [t471,t619] ⟨b7x273,b7x274,trivial⟩
+theorem b6x216 : Impossible6 t472 := a6 u472 [t472] ⟨b7x276,trivial⟩
+theorem b6x217 : Impossible6 t473 := a6 u473 [] trivial
+theorem b6x218 : Impossible6 t474 := a6 u474 [] trivial
+theorem b6x219 : Impossible6 t475 := a6 u475 [] trivial
+theorem b6x220 : Impossible6 t476 := a6 u476 [] trivial
+theorem b6x221 : Impossible6 t477 := a6 u477 [] trivial
+theorem b6x222 : Impossible6 t259 := a6 u259 [] trivial
+theorem b6x223 : Impossible6 t260 := a6 u260 [] trivial
+theorem b6x224 : Impossible6 t261 := a6 u261 [t261] ⟨b7x277,trivial⟩
+theorem b6x225 : Impossible6 t478 := a6 u478 [] trivial
+theorem b6x226 : Impossible6 t262 := a6 u262 [] trivial
+theorem b6x227 : Impossible6 t263 := a6 u263 [] trivial
+theorem b6x228 : Impossible6 t479 := a6 u479 [] trivial
+theorem b6x229 : Impossible6 t264 := a6 u264 [] trivial
+theorem b6x230 : Impossible6 t480 := a6 u480 [] trivial
+theorem b6x231 : Impossible6 t481 := a6 u481 [] trivial
+theorem b6x232 : Impossible6 t482 := a6 u482 [] trivial
+theorem b6x233 : Impossible6 t265 := a6 u265 [] trivial
+theorem b6x234 : Impossible6 t266 := a6 u266 [] trivial
+theorem b6x235 : Impossible6 t483 := a6 u483 [] trivial
+theorem b6x236 : Impossible6 t484 := a6 u484 [] trivial
+theorem b6x237 : Impossible6 t485 := a6 u485 [] trivial
+theorem b6x238 : Impossible6 t267 := a6 u267 [] trivial
+theorem b6x239 : Impossible6 t268 := a6 u268 [] trivial
+theorem b6x240 : Impossible6 t269 := a6 u269 [] trivial
+theorem b6x241 : Impossible6 t486 := a6 u486 [] trivial
+theorem b6x242 : Impossible6 t270 := a6 u270 [] trivial
+theorem b6x243 : Impossible6 t487 := a6 u487 [] trivial
+theorem b6x244 : Impossible6 t488 := a6 u488 [] trivial
+theorem b6x245 : Impossible6 t489 := a6 u489 [] trivial
+theorem b6x246 : Impossible6 t271 := a6 u271 [] trivial
+theorem b6x247 : Impossible6 t272 := a6 u272 [] trivial
+theorem b6x248 : Impossible6 t490 := a6 u490 [] trivial
+theorem b6x249 : Impossible6 t491 := a6 u491 [] trivial
+theorem b6x250 : Impossible6 t492 := a6 u492 [] trivial
+theorem b6x251 : Impossible6 t273 := a6 u273 [] trivial
+theorem b6x252 : Impossible6 t493 := a6 u493 [] trivial
+theorem b6x253 : Impossible6 t494 := a6 u494 [] trivial
+theorem b6x254 : Impossible6 t495 := a6 u495 [] trivial
+theorem b6x255 : Impossible6 t496 := a6 u496 [] trivial
+theorem b6x256 : Impossible6 t497 := a6 u497 [] trivial
+theorem b6x257 : Impossible6 t277 := a6 u277 [] trivial
+theorem b6x258 : Impossible6 t498 := a6 u498 [] trivial
+theorem b6x259 : Impossible6 t499 := a6 u499 [] trivial
+theorem b6x260 : Impossible6 t500 := a6 u500 [] trivial
+theorem b6x261 : Impossible6 t501 := a6 u501 [] trivial
+theorem b6x262 : Impossible6 t502 := a6 u502 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible5 (T : Finset ℕ) := ¬feasible 17504 T
+theorem a5 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 35008 C) (c : entryCheck w l5 17504 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible5 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b5x0 : Impossible5 t0 := a5 u0 [] trivial
+theorem b5x1 : Impossible5 t152 := a5 u152 [t152,t433,t434,t435,t436,t437] ⟨b6x0,b6x144,b6x145,b6x146,b6x147,b6x148,trivial⟩
+theorem b5x2 : Impossible5 t179 := a5 u179 [t179,t399,t400,t401,t402,t403] ⟨b6x1,b6x95,b6x96,b6x97,b6x98,b6x99,trivial⟩
+theorem b5x3 : Impossible5 t182 := a5 u182 [t182,t349,t350,t351] ⟨b6x2,b6x22,b6x23,b6x24,trivial⟩
+theorem b5x4 : Impossible5 t183 := a5 u183 [t183,t339] ⟨b6x3,b6x9,trivial⟩
+theorem b5x5 : Impossible5 t184 := a5 u184 [t184,t337] ⟨b6x4,b6x6,trivial⟩
+theorem b5x6 : Impossible5 t185 := a5 u185 [t185] ⟨b6x5,trivial⟩
+theorem b5x7 : Impossible5 t186 := a5 u186 [t186,t338] ⟨b6x7,b6x8,trivial⟩
+theorem b5x8 : Impossible5 t187 := a5 u187 [t187,t343,t344,t345] ⟨b6x10,b6x15,b6x16,b6x17,trivial⟩
+theorem b5x9 : Impossible5 t188 := a5 u188 [t188,t340,t341,t342] ⟨b6x11,b6x12,b6x13,b6x14,trivial⟩
+theorem b5x10 : Impossible5 t189 := a5 u189 [t189,t346,t347,t348] ⟨b6x18,b6x19,b6x20,b6x21,trivial⟩
+theorem b5x11 : Impossible5 t190 := a5 u190 [t190,t355] ⟨b6x25,b6x36,trivial⟩
+theorem b5x12 : Impossible5 t191 := a5 u191 [t191] ⟨b6x26,trivial⟩
+theorem b5x13 : Impossible5 t192 := a5 u192 [t192] ⟨b6x27,trivial⟩
+theorem b5x14 : Impossible5 t193 := a5 u193 [t193] ⟨b6x28,trivial⟩
+theorem b5x15 : Impossible5 t194 := a5 u194 [t194] ⟨b6x29,trivial⟩
+theorem b5x16 : Impossible5 t195 := a5 u195 [t195,t353] ⟨b6x30,b6x33,trivial⟩
+theorem b5x17 : Impossible5 t196 := a5 u196 [t196,t352] ⟨b6x31,b6x32,trivial⟩
+theorem b5x18 : Impossible5 t197 := a5 u197 [t197,t354] ⟨b6x34,b6x35,trivial⟩
+theorem b5x19 : Impossible5 t198 := a5 u198 [t198,t369,t370,t371] ⟨b6x37,b6x58,b6x59,b6x60,trivial⟩
+theorem b5x20 : Impossible5 t199 := a5 u199 [t199,t359] ⟨b6x38,b6x45,trivial⟩
+theorem b5x21 : Impossible5 t200 := a5 u200 [t200,t357] ⟨b6x39,b6x42,trivial⟩
+theorem b5x22 : Impossible5 t201 := a5 u201 [t201,t356] ⟨b6x40,b6x41,trivial⟩
+theorem b5x23 : Impossible5 t202 := a5 u202 [t202,t358] ⟨b6x43,b6x44,trivial⟩
+theorem b5x24 : Impossible5 t203 := a5 u203 [t203,t363,t364,t365] ⟨b6x46,b6x51,b6x52,b6x53,trivial⟩
+theorem b5x25 : Impossible5 t204 := a5 u204 [t204,t360,t361,t362] ⟨b6x47,b6x48,b6x49,b6x50,trivial⟩
+theorem b5x26 : Impossible5 t205 := a5 u205 [t205,t366,t367,t368] ⟨b6x54,b6x55,b6x56,b6x57,trivial⟩
+theorem b5x27 : Impossible5 t206 := a5 u206 [t206,t381,t382,t383] ⟨b6x61,b6x74,b6x75,b6x76,trivial⟩
+theorem b5x28 : Impossible5 t207 := a5 u207 [t207,t375,t376,t377] ⟨b6x62,b6x67,b6x68,b6x69,trivial⟩
+theorem b5x29 : Impossible5 t208 := a5 u208 [t208,t372,t373,t374] ⟨b6x63,b6x64,b6x65,b6x66,trivial⟩
+theorem b5x30 : Impossible5 t209 := a5 u209 [t209,t378,t379,t380] ⟨b6x70,b6x71,b6x72,b6x73,trivial⟩
+theorem b5x31 : Impossible5 t210 := a5 u210 [t210,t389,t390,t391,t392,t393] ⟨b6x77,b6x84,b6x85,b6x86,b6x87,b6x88,trivial⟩
+theorem b5x32 : Impossible5 t211 := a5 u211 [t211,t384,t385,t386,t387,t388] ⟨b6x78,b6x79,b6x80,b6x81,b6x82,b6x83,trivial⟩
+theorem b5x33 : Impossible5 t212 := a5 u212 [t212,t394,t395,t396,t397,t398] ⟨b6x89,b6x90,b6x91,b6x92,b6x93,b6x94,trivial⟩
+theorem b5x34 : Impossible5 t213 := a5 u213 [t213,t409,t410,t411] ⟨b6x100,b6x109,b6x110,b6x111,trivial⟩
+theorem b5x35 : Impossible5 t214 := a5 u214 [t214,t405] ⟨b6x101,b6x104,trivial⟩
+theorem b5x36 : Impossible5 t215 := a5 u215 [t215,t404] ⟨b6x102,b6x103,trivial⟩
+theorem b5x37 : Impossible5 t216 := a5 u216 [t216,t406,t407,t408] ⟨b6x105,b6x106,b6x107,b6x108,trivial⟩
+theorem b5x38 : Impossible5 t217 := a5 u217 [t217,t413] ⟨b6x112,b6x117,trivial⟩
+theorem b5x39 : Impossible5 t218 := a5 u218 [t218] ⟨b6x113,trivial⟩
+theorem b5x40 : Impossible5 t219 := a5 u219 [t219] ⟨b6x114,trivial⟩
+theorem b5x41 : Impossible5 t220 := a5 u220 [t220,t412] ⟨b6x115,b6x116,trivial⟩
+theorem b5x42 : Impossible5 t221 := a5 u221 [t221,t419,t420,t421] ⟨b6x118,b6x127,b6x128,b6x129,trivial⟩
+theorem b5x43 : Impossible5 t222 := a5 u222 [t222,t415] ⟨b6x119,b6x122,trivial⟩
+theorem b5x44 : Impossible5 t223 := a5 u223 [t223,t414] ⟨b6x120,b6x121,trivial⟩
+theorem b5x45 : Impossible5 t224 := a5 u224 [t224,t416,t417,t418] ⟨b6x123,b6x124,b6x125,b6x126,trivial⟩
+theorem b5x46 : Impossible5 t225 := a5 u225 [t225,t425,t426,t427] ⟨b6x130,b6x135,b6x136,b6x137,trivial⟩
+theorem b5x47 : Impossible5 t226 := a5 u226 [t226,t422,t423,t424] ⟨b6x131,b6x132,b6x133,b6x134,trivial⟩
+theorem b5x48 : Impossible5 t227 := a5 u227 [t227,t428,t429,t430,t431,t432] ⟨b6x138,b6x139,b6x140,b6x141,b6x142,b6x143,trivial⟩
+theorem b5x49 : Impossible5 t153 := a5 u153 [t153,t493,t494,t495,t496,t497] ⟨b6x149,b6x252,b6x253,b6x254,b6x255,b6x256,trivial⟩
+theorem b5x50 : Impossible5 t180 := a5 u180 [t180,t473,t474,t475,t476,t477] ⟨b6x150,b6x217,b6x218,b6x219,b6x220,b6x221,trivial⟩
+theorem b5x51 : Impossible5 t228 := a5 u228 [t228,t445,t446,t447] ⟨b6x151,b6x170,b6x171,b6x172,trivial⟩
+theorem b5x52 : Impossible5 t229 := a5 u229 [t229,t439] ⟨b6x152,b6x157,trivial⟩
+theorem b5x53 : Impossible5 t230 := a5 u230 [t230] ⟨b6x153,trivial⟩
+theorem b5x54 : Impossible5 t231 := a5 u231 [t231] ⟨b6x154,trivial⟩
+theorem b5x55 : Impossible5 t232 := a5 u232 [t232,t438] ⟨b6x155,b6x156,trivial⟩
+theorem b5x56 : Impossible5 t233 := a5 u233 [t233,t441] ⟨b6x158,b6x163,trivial⟩
+theorem b5x57 : Impossible5 t234 := a5 u234 [t234] ⟨b6x159,trivial⟩
+theorem b5x58 : Impossible5 t235 := a5 u235 [t235] ⟨b6x160,trivial⟩
+theorem b5x59 : Impossible5 t236 := a5 u236 [t236,t440] ⟨b6x161,b6x162,trivial⟩
+theorem b5x60 : Impossible5 t237 := a5 u237 [t237] ⟨b6x164,trivial⟩
+theorem b5x61 : Impossible5 t238 := a5 u238 [t238] ⟨b6x165,trivial⟩
+theorem b5x62 : Impossible5 t239 := a5 u239 [t239,t442,t443,t444] ⟨b6x166,b6x167,b6x168,b6x169,trivial⟩
+theorem b5x63 : Impossible5 t240 := a5 u240 [t240,t452,t453] ⟨b6x173,b6x181,b6x182,trivial⟩
+theorem b5x64 : Impossible5 t241 := a5 u241 [t241,t449] ⟨b6x174,b6x177,trivial⟩
+theorem b5x65 : Impossible5 t242 := a5 u242 [t242,t448] ⟨b6x175,b6x176,trivial⟩
+theorem b5x66 : Impossible5 t243 := a5 u243 [t243,t450,t451] ⟨b6x178,b6x179,b6x180,trivial⟩
+theorem b5x67 : Impossible5 t244 := a5 u244 [t244,t459,t460,t461] ⟨b6x183,b6x196,b6x197,b6x198,trivial⟩
+theorem b5x68 : Impossible5 t245 := a5 u245 [t245,t455] ⟨b6x184,b6x189,trivial⟩
+theorem b5x69 : Impossible5 t246 := a5 u246 [t246] ⟨b6x185,trivial⟩
+theorem b5x70 : Impossible5 t247 := a5 u247 [t247] ⟨b6x186,trivial⟩
+theorem b5x71 : Impossible5 t248 := a5 u248 [t248,t454] ⟨b6x187,b6x188,trivial⟩
+theorem b5x72 : Impossible5 t249 := a5 u249 [t249] ⟨b6x190,trivial⟩
+theorem b5x73 : Impossible5 t250 := a5 u250 [t250] ⟨b6x191,trivial⟩
+theorem b5x74 : Impossible5 t251 := a5 u251 [t251,t456,t457,t458] ⟨b6x192,b6x193,b6x194,b6x195,trivial⟩
+theorem b5x75 : Impossible5 t252 := a5 u252 [t252,t465,t466,t467] ⟨b6x199,b6x206,b6x207,b6x208,trivial⟩
+theorem b5x76 : Impossible5 t253 := a5 u253 [t253] ⟨b6x200,trivial⟩
+theorem b5x77 : Impossible5 t254 := a5 u254 [t254] ⟨b6x201,trivial⟩
+theorem b5x78 : Impossible5 t255 := a5 u255 [t255,t462,t463,t464] ⟨b6x202,b6x203,b6x204,b6x205,trivial⟩
+theorem b5x79 : Impossible5 t256 := a5 u256 [t256] ⟨b6x209,trivial⟩
+theorem b5x80 : Impossible5 t257 := a5 u257 [t257] ⟨b6x210,trivial⟩
+theorem b5x81 : Impossible5 t258 := a5 u258 [t258,t468,t469,t470,t471,t472] ⟨b6x211,b6x212,b6x213,b6x214,b6x215,b6x216,trivial⟩
+theorem b5x82 : Impossible5 t259 := a5 u259 [t259,t480,t481,t482] ⟨b6x222,b6x230,b6x231,b6x232,trivial⟩
+theorem b5x83 : Impossible5 t260 := a5 u260 [t260,t478] ⟨b6x223,b6x225,trivial⟩
+theorem b5x84 : Impossible5 t261 := a5 u261 [t261] ⟨b6x224,trivial⟩
+theorem b5x85 : Impossible5 t262 := a5 u262 [t262,t479] ⟨b6x226,b6x228,trivial⟩
+theorem b5x86 : Impossible5 t263 := a5 u263 [t263] ⟨b6x227,trivial⟩
+theorem b5x87 : Impossible5 t264 := a5 u264 [t264] ⟨b6x229,trivial⟩
+theorem b5x88 : Impossible5 t265 := a5 u265 [t265,t484,t485] ⟨b6x233,b6x236,b6x237,trivial⟩
+theorem b5x89 : Impossible5 t266 := a5 u266 [t266,t483] ⟨b6x234,b6x235,trivial⟩
+theorem b5x90 : Impossible5 t267 := a5 u267 [t267,t487,t488,t489] ⟨b6x238,b6x243,b6x244,b6x245,trivial⟩
+theorem b5x91 : Impossible5 t268 := a5 u268 [t268,t486] ⟨b6x239,b6x241,trivial⟩
+theorem b5x92 : Impossible5 t269 := a5 u269 [t269] ⟨b6x240,trivial⟩
+theorem b5x93 : Impossible5 t270 := a5 u270 [t270] ⟨b6x242,trivial⟩
+theorem b5x94 : Impossible5 t271 := a5 u271 [t271,t490,t491,t492] ⟨b6x246,b6x248,b6x249,b6x250,trivial⟩
+theorem b5x95 : Impossible5 t272 := a5 u272 [t272] ⟨b6x247,trivial⟩
+theorem b5x96 : Impossible5 t273 := a5 u273 [t273] ⟨b6x251,trivial⟩
+theorem b5x97 : Impossible5 t181 := a5 u181 [] trivial
+theorem b5x98 : Impossible5 t274 := a5 u274 [] trivial
+theorem b5x99 : Impossible5 t275 := a5 u275 [] trivial
+theorem b5x100 : Impossible5 t276 := a5 u276 [] trivial
+theorem b5x101 : Impossible5 t277 := a5 u277 [t277,t498] ⟨b6x257,b6x258,trivial⟩
+theorem b5x102 : Impossible5 t278 := a5 u278 [] trivial
+theorem b5x103 : Impossible5 t279 := a5 u279 [] trivial
+theorem b5x104 : Impossible5 t280 := a5 u280 [] trivial
+theorem b5x105 : Impossible5 t281 := a5 u281 [t499] ⟨b6x259,trivial⟩
+theorem b5x106 : Impossible5 t282 := a5 u282 [t500,t501,t502] ⟨b6x260,b6x261,b6x262,trivial⟩
+theorem b5x107 : Impossible5 t283 := a5 u283 [] trivial
+theorem b5x108 : Impossible5 t284 := a5 u284 [] trivial
+theorem b5x109 : Impossible5 t285 := a5 u285 [] trivial
+theorem b5x110 : Impossible5 t286 := a5 u286 [] trivial
+theorem b5x111 : Impossible5 t287 := a5 u287 [] trivial
+theorem b5x112 : Impossible5 t288 := a5 u288 [] trivial
+theorem b5x113 : Impossible5 t289 := a5 u289 [] trivial
+theorem b5x114 : Impossible5 t290 := a5 u290 [] trivial
+theorem b5x115 : Impossible5 t291 := a5 u291 [] trivial
+theorem b5x116 : Impossible5 t292 := a5 u292 [] trivial
+theorem b5x117 : Impossible5 t293 := a5 u293 [] trivial
+theorem b5x118 : Impossible5 t294 := a5 u294 [] trivial
+theorem b5x119 : Impossible5 t295 := a5 u295 [] trivial
+theorem b5x120 : Impossible5 t296 := a5 u296 [] trivial
+theorem b5x121 : Impossible5 t297 := a5 u297 [] trivial
+theorem b5x122 : Impossible5 t298 := a5 u298 [] trivial
+theorem b5x123 : Impossible5 t299 := a5 u299 [] trivial
+theorem b5x124 : Impossible5 t300 := a5 u300 [] trivial
+theorem b5x125 : Impossible5 t301 := a5 u301 [] trivial
+theorem b5x126 : Impossible5 t302 := a5 u302 [] trivial
+theorem b5x127 : Impossible5 t303 := a5 u303 [] trivial
+theorem b5x128 : Impossible5 t304 := a5 u304 [] trivial
+theorem b5x129 : Impossible5 t305 := a5 u305 [] trivial
+theorem b5x130 : Impossible5 t306 := a5 u306 [] trivial
+theorem b5x131 : Impossible5 t307 := a5 u307 [] trivial
+theorem b5x132 : Impossible5 t308 := a5 u308 [] trivial
+theorem b5x133 : Impossible5 t309 := a5 u309 [] trivial
+theorem b5x134 : Impossible5 t310 := a5 u310 [] trivial
+theorem b5x135 : Impossible5 t311 := a5 u311 [] trivial
+theorem b5x136 : Impossible5 t312 := a5 u312 [] trivial
+theorem b5x137 : Impossible5 t313 := a5 u313 [] trivial
+theorem b5x138 : Impossible5 t314 := a5 u314 [] trivial
+theorem b5x139 : Impossible5 t315 := a5 u315 [] trivial
+theorem b5x140 : Impossible5 t316 := a5 u316 [] trivial
+theorem b5x141 : Impossible5 t317 := a5 u317 [] trivial
+theorem b5x142 : Impossible5 t318 := a5 u318 [] trivial
+theorem b5x143 : Impossible5 t319 := a5 u319 [] trivial
+theorem b5x144 : Impossible5 t320 := a5 u320 [] trivial
+theorem b5x145 : Impossible5 t321 := a5 u321 [] trivial
+theorem b5x146 : Impossible5 t322 := a5 u322 [] trivial
+theorem b5x147 : Impossible5 t323 := a5 u323 [] trivial
+theorem b5x148 : Impossible5 t324 := a5 u324 [] trivial
+theorem b5x149 : Impossible5 t325 := a5 u325 [] trivial
+theorem b5x150 : Impossible5 t326 := a5 u326 [] trivial
+theorem b5x151 : Impossible5 t327 := a5 u327 [] trivial
+theorem b5x152 : Impossible5 t328 := a5 u328 [] trivial
+theorem b5x153 : Impossible5 t329 := a5 u329 [] trivial
+theorem b5x154 : Impossible5 t330 := a5 u330 [] trivial
+theorem b5x155 : Impossible5 t331 := a5 u331 [] trivial
+theorem b5x156 : Impossible5 t332 := a5 u332 [] trivial
+theorem b5x157 : Impossible5 t333 := a5 u333 [] trivial
+theorem b5x158 : Impossible5 t334 := a5 u334 [] trivial
+theorem b5x159 : Impossible5 t335 := a5 u335 [] trivial
+theorem b5x160 : Impossible5 t336 := a5 u336 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible4 (T : Finset ℕ) := ¬feasible 8752 T
+theorem a4 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 17504 C) (c : entryCheck w l4 8752 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible4 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b4x0 : Impossible4 t0 := a4 u0 [t0,t317,t318,t319,t320,t321,t322,t323,t324,t325,t326,t327,t328,t329,t330,t331,t332,t333,t334,t335,t336] ⟨b5x0,b5x141,b5x142,b5x143,b5x144,b5x145,b5x146,b5x147,b5x148,b5x149,b5x150,b5x151,b5x152,b5x153,b5x154,b5x155,b5x156,b5x157,b5x158,b5x159,b5x160,trivial⟩
+theorem b4x1 : Impossible4 t152 := a4 u152 [t152,t213,t214,t215,t216,t217,t218,t219,t220,t221,t222,t223,t224,t225,t226,t227] ⟨b5x1,b5x34,b5x35,b5x36,b5x37,b5x38,b5x39,b5x40,b5x41,b5x42,b5x43,b5x44,b5x45,b5x46,b5x47,b5x48,trivial⟩
+theorem b4x2 : Impossible4 t179 := a4 u179 [t179,t182,t183,t184,t185,t186,t187,t188,t189,t190,t191,t192,t193,t194,t195,t196,t197,t198,t199,t200,t201,t202,t203,t204,t205,t206,t207,t208,t209,t210,t211,t212] ⟨b5x2,b5x3,b5x4,b5x5,b5x6,b5x7,b5x8,b5x9,b5x10,b5x11,b5x12,b5x13,b5x14,b5x15,b5x16,b5x17,b5x18,b5x19,b5x20,b5x21,b5x22,b5x23,b5x24,b5x25,b5x26,b5x27,b5x28,b5x29,b5x30,b5x31,b5x32,b5x33,trivial⟩
+theorem b4x3 : Impossible4 t153 := a4 u153 [t153,t259,t260,t261,t262,t263,t264,t265,t266,t267,t268,t269,t270,t271,t272,t273] ⟨b5x49,b5x82,b5x83,b5x84,b5x85,b5x86,b5x87,b5x88,b5x89,b5x90,b5x91,b5x92,b5x93,b5x94,b5x95,b5x96,trivial⟩
+theorem b4x4 : Impossible4 t180 := a4 u180 [t180,t228,t229,t230,t231,t232,t233,t234,t235,t236,t237,t238,t239,t240,t241,t242,t243,t244,t245,t246,t247,t248,t249,t250,t251,t252,t253,t254,t255,t256,t257,t258] ⟨b5x50,b5x51,b5x52,b5x53,b5x54,b5x55,b5x56,b5x57,b5x58,b5x59,b5x60,b5x61,b5x62,b5x63,b5x64,b5x65,b5x66,b5x67,b5x68,b5x69,b5x70,b5x71,b5x72,b5x73,b5x74,b5x75,b5x76,b5x77,b5x78,b5x79,b5x80,b5x81,trivial⟩
+theorem b4x5 : Impossible4 t181 := a4 u181 [t181,t274,t275,t276,t277,t278,t279,t280,t281,t282,t283,t284,t285,t286,t287,t288,t289,t290,t291,t292,t293,t294,t295,t296,t297,t298,t299,t300,t301,t302,t303,t304,t305,t306,t307,t308,t309,t310,t311,t312,t313,t314,t315,t316] ⟨b5x97,b5x98,b5x99,b5x100,b5x101,b5x102,b5x103,b5x104,b5x105,b5x106,b5x107,b5x108,b5x109,b5x110,b5x111,b5x112,b5x113,b5x114,b5x115,b5x116,b5x117,b5x118,b5x119,b5x120,b5x121,b5x122,b5x123,b5x124,b5x125,b5x126,b5x127,b5x128,b5x129,b5x130,b5x131,b5x132,b5x133,b5x134,b5x135,b5x136,b5x137,b5x138,b5x139,b5x140,trivial⟩
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible3 (T : Finset ℕ) := ¬feasible 4376 T
+theorem a3 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 8752 C) (c : entryCheck w l3 4376 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible3 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b3x0 : Impossible3 t0 := a3 u0 [t0,t181] ⟨b4x0,b4x5,trivial⟩
+theorem b3x1 : Impossible3 t152 := a3 u152 [t152,t179] ⟨b4x1,b4x2,trivial⟩
+theorem b3x2 : Impossible3 t153 := a3 u153 [t153,t180] ⟨b4x3,b4x4,trivial⟩
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible2 (T : Finset ℕ) := ¬feasible 2188 T
+theorem a2 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 4376 C) (c : entryCheck w l2 2188 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible2 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b2x0 : Impossible2 t0 := a2 u0 [t0] ⟨b3x0,trivial⟩
+theorem b2x1 : Impossible2 t152 := a2 u152 [t152] ⟨b3x1,trivial⟩
+theorem b2x2 : Impossible2 t153 := a2 u153 [t153] ⟨b3x2,trivial⟩
+theorem b2x3 : Impossible2 t1 := a2 u1 [] trivial
+theorem b2x4 : Impossible2 t98 := a2 u98 [] trivial
+theorem b2x5 : Impossible2 t99 := a2 u99 [] trivial
+theorem b2x6 : Impossible2 t154 := a2 u154 [] trivial
+theorem b2x7 : Impossible2 t155 := a2 u155 [] trivial
+theorem b2x8 : Impossible2 t100 := a2 u100 [] trivial
+theorem b2x9 : Impossible2 t156 := a2 u156 [] trivial
+theorem b2x10 : Impossible2 t157 := a2 u157 [] trivial
+theorem b2x11 : Impossible2 t102 := a2 u102 [] trivial
+theorem b2x12 : Impossible2 t158 := a2 u158 [] trivial
+theorem b2x13 : Impossible2 t159 := a2 u159 [] trivial
+theorem b2x14 : Impossible2 t160 := a2 u160 [] trivial
+theorem b2x15 : Impossible2 t161 := a2 u161 [] trivial
+theorem b2x16 : Impossible2 t162 := a2 u162 [] trivial
+theorem b2x17 : Impossible2 t163 := a2 u163 [] trivial
+theorem b2x18 : Impossible2 t164 := a2 u164 [] trivial
+theorem b2x19 : Impossible2 t165 := a2 u165 [] trivial
+theorem b2x20 : Impossible2 t166 := a2 u166 [] trivial
+theorem b2x21 : Impossible2 t104 := a2 u104 [] trivial
+theorem b2x22 : Impossible2 t167 := a2 u167 [] trivial
+theorem b2x23 : Impossible2 t168 := a2 u168 [] trivial
+theorem b2x24 : Impossible2 t169 := a2 u169 [] trivial
+theorem b2x25 : Impossible2 t170 := a2 u170 [] trivial
+theorem b2x26 : Impossible2 t171 := a2 u171 [] trivial
+theorem b2x27 : Impossible2 t172 := a2 u172 [] trivial
+theorem b2x28 : Impossible2 t173 := a2 u173 [] trivial
+theorem b2x29 : Impossible2 t174 := a2 u174 [] trivial
+theorem b2x30 : Impossible2 t175 := a2 u175 [] trivial
+theorem b2x31 : Impossible2 t176 := a2 u176 [] trivial
+theorem b2x32 : Impossible2 t177 := a2 u177 [] trivial
+theorem b2x33 : Impossible2 t13 := a2 u13 [] trivial
+theorem b2x34 : Impossible2 t112 := a2 u112 [] trivial
+theorem b2x35 : Impossible2 t113 := a2 u113 [] trivial
+theorem b2x36 : Impossible2 t114 := a2 u114 [] trivial
+theorem b2x37 : Impossible2 t116 := a2 u116 [] trivial
+theorem b2x38 : Impossible2 t119 := a2 u119 [] trivial
+theorem b2x39 : Impossible2 t178 := a2 u178 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible1 (T : Finset ℕ) := ¬feasible 1094 T
+theorem a1 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 2188 C) (c : entryCheck w l1 1094 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible1 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b1x0 : Impossible1 t0 := a1 u0 [t0,t152,t153] ⟨b2x0,b2x1,b2x2,trivial⟩
+theorem b1x1 : Impossible1 t1 := a1 u1 [t1,t157] ⟨b2x3,b2x10,trivial⟩
+theorem b1x2 : Impossible1 t98 := a1 u98 [t98,t155] ⟨b2x4,b2x7,trivial⟩
+theorem b1x3 : Impossible1 t99 := a1 u99 [t99,t154] ⟨b2x5,b2x6,trivial⟩
+theorem b1x4 : Impossible1 t100 := a1 u100 [t100,t156] ⟨b2x8,b2x9,trivial⟩
+theorem b1x5 : Impossible1 t2 := a1 u2 [] trivial
+theorem b1x6 : Impossible1 t101 := a1 u101 [t161,t162,t163] ⟨b2x15,b2x16,b2x17,trivial⟩
+theorem b1x7 : Impossible1 t102 := a1 u102 [t102,t158,t159,t160] ⟨b2x11,b2x12,b2x13,b2x14,trivial⟩
+theorem b1x8 : Impossible1 t103 := a1 u103 [t164,t165,t166] ⟨b2x18,b2x19,b2x20,trivial⟩
+theorem b1x9 : Impossible1 t3 := a1 u3 [t171,t172,t173] ⟨b2x26,b2x27,b2x28,trivial⟩
+theorem b1x10 : Impossible1 t104 := a1 u104 [t104,t167,t168,t169,t170] ⟨b2x21,b2x22,b2x23,b2x24,b2x25,trivial⟩
+theorem b1x11 : Impossible1 t4 := a1 u4 [] trivial
+theorem b1x12 : Impossible1 t105 := a1 u105 [t174,t175,t176,t177] ⟨b2x29,b2x30,b2x31,b2x32,trivial⟩
+theorem b1x13 : Impossible1 t7 := a1 u7 [] trivial
+theorem b1x14 : Impossible1 t106 := a1 u106 [] trivial
+theorem b1x15 : Impossible1 t107 := a1 u107 [] trivial
+theorem b1x16 : Impossible1 t108 := a1 u108 [] trivial
+theorem b1x17 : Impossible1 t8 := a1 u8 [] trivial
+theorem b1x18 : Impossible1 t109 := a1 u109 [] trivial
+theorem b1x19 : Impossible1 t110 := a1 u110 [] trivial
+theorem b1x20 : Impossible1 t111 := a1 u111 [] trivial
+theorem b1x21 : Impossible1 t13 := a1 u13 [t13] ⟨b2x33,trivial⟩
+theorem b1x22 : Impossible1 t112 := a1 u112 [t112] ⟨b2x34,trivial⟩
+theorem b1x23 : Impossible1 t113 := a1 u113 [t113] ⟨b2x35,trivial⟩
+theorem b1x24 : Impossible1 t114 := a1 u114 [t114] ⟨b2x36,trivial⟩
+theorem b1x25 : Impossible1 t14 := a1 u14 [] trivial
+theorem b1x26 : Impossible1 t115 := a1 u115 [] trivial
+theorem b1x27 : Impossible1 t116 := a1 u116 [t116] ⟨b2x37,trivial⟩
+theorem b1x28 : Impossible1 t117 := a1 u117 [] trivial
+theorem b1x29 : Impossible1 t15 := a1 u15 [] trivial
+theorem b1x30 : Impossible1 t118 := a1 u118 [] trivial
+theorem b1x31 : Impossible1 t119 := a1 u119 [t119,t178] ⟨b2x38,b2x39,trivial⟩
+theorem b1x32 : Impossible1 t120 := a1 u120 [] trivial
+theorem b1x33 : Impossible1 t16 := a1 u16 [] trivial
+theorem b1x34 : Impossible1 t121 := a1 u121 [] trivial
+theorem b1x35 : Impossible1 t122 := a1 u122 [] trivial
+theorem b1x36 : Impossible1 t123 := a1 u123 [] trivial
+theorem b1x37 : Impossible1 t17 := a1 u17 [] trivial
+theorem b1x38 : Impossible1 t124 := a1 u124 [] trivial
+theorem b1x39 : Impossible1 t125 := a1 u125 [] trivial
+theorem b1x40 : Impossible1 t126 := a1 u126 [] trivial
+theorem b1x41 : Impossible1 t127 := a1 u127 [] trivial
+theorem b1x42 : Impossible1 t128 := a1 u128 [] trivial
+theorem b1x43 : Impossible1 t129 := a1 u129 [] trivial
+theorem b1x44 : Impossible1 t130 := a1 u130 [] trivial
+theorem b1x45 : Impossible1 t18 := a1 u18 [] trivial
+theorem b1x46 : Impossible1 t131 := a1 u131 [] trivial
+theorem b1x47 : Impossible1 t132 := a1 u132 [] trivial
+theorem b1x48 : Impossible1 t133 := a1 u133 [] trivial
+theorem b1x49 : Impossible1 t134 := a1 u134 [] trivial
+theorem b1x50 : Impossible1 t135 := a1 u135 [] trivial
+theorem b1x51 : Impossible1 t136 := a1 u136 [] trivial
+theorem b1x52 : Impossible1 t137 := a1 u137 [] trivial
+theorem b1x53 : Impossible1 t138 := a1 u138 [] trivial
+theorem b1x54 : Impossible1 t139 := a1 u139 [] trivial
+theorem b1x55 : Impossible1 t140 := a1 u140 [] trivial
+theorem b1x56 : Impossible1 t141 := a1 u141 [] trivial
+theorem b1x57 : Impossible1 t142 := a1 u142 [] trivial
+theorem b1x58 : Impossible1 t143 := a1 u143 [] trivial
+theorem b1x59 : Impossible1 t144 := a1 u144 [] trivial
+theorem b1x60 : Impossible1 t145 := a1 u145 [] trivial
+theorem b1x61 : Impossible1 t146 := a1 u146 [] trivial
+theorem b1x62 : Impossible1 t147 := a1 u147 [] trivial
+theorem b1x63 : Impossible1 t148 := a1 u148 [] trivial
+theorem b1x64 : Impossible1 t51 := a1 u51 [] trivial
+theorem b1x65 : Impossible1 t149 := a1 u149 [] trivial
+theorem b1x66 : Impossible1 t150 := a1 u150 [] trivial
+theorem b1x67 : Impossible1 t151 := a1 u151 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
+open ReplayData
+abbrev Impossible0 (T : Finset ℕ) := ¬feasible 547 T
+theorem a0 {T : Finset ℕ} (us : List ℕ) (C : List (Finset ℕ)) (h : rejectedAt 1094 C) (c : entryCheck w l0 547 ⟨T,us,C⟩ = true := by decide +kernel) : Impossible0 T := directRow _ _ _ (by decide) (by decide +kernel) _ _ _ h c
+theorem b0x0 : Impossible0 t0 := a0 u0 [t0] ⟨b1x0,trivial⟩
+theorem b0x1 : Impossible0 t1 := a0 u1 [t1,t98,t99,t100] ⟨b1x1,b1x2,b1x3,b1x4,trivial⟩
+theorem b0x2 : Impossible0 t2 := a0 u2 [t2,t101,t102,t103] ⟨b1x5,b1x6,b1x7,b1x8,trivial⟩
+theorem b0x3 : Impossible0 t3 := a0 u3 [t3,t104] ⟨b1x9,b1x10,trivial⟩
+theorem b0x4 : Impossible0 t4 := a0 u4 [t4,t105] ⟨b1x11,b1x12,trivial⟩
+theorem b0x5 : Impossible0 t5 := a0 u5 [] trivial
+theorem b0x6 : Impossible0 t6 := a0 u6 [] trivial
+theorem b0x7 : Impossible0 t7 := a0 u7 [t7,t106,t107,t108] ⟨b1x13,b1x14,b1x15,b1x16,trivial⟩
+theorem b0x8 : Impossible0 t8 := a0 u8 [t8,t109,t110,t111] ⟨b1x17,b1x18,b1x19,b1x20,trivial⟩
+theorem b0x9 : Impossible0 t9 := a0 u9 [] trivial
+theorem b0x10 : Impossible0 t10 := a0 u10 [] trivial
+theorem b0x11 : Impossible0 t11 := a0 u11 [] trivial
+theorem b0x12 : Impossible0 t12 := a0 u12 [] trivial
+theorem b0x13 : Impossible0 t13 := a0 u13 [t13,t112,t113,t114] ⟨b1x21,b1x22,b1x23,b1x24,trivial⟩
+theorem b0x14 : Impossible0 t14 := a0 u14 [t14,t115,t116,t117] ⟨b1x25,b1x26,b1x27,b1x28,trivial⟩
+theorem b0x15 : Impossible0 t15 := a0 u15 [t15,t118,t119,t120] ⟨b1x29,b1x30,b1x31,b1x32,trivial⟩
+theorem b0x16 : Impossible0 t16 := a0 u16 [t16,t121,t122,t123] ⟨b1x33,b1x34,b1x35,b1x36,trivial⟩
+theorem b0x17 : Impossible0 t17 := a0 u17 [t17,t124,t125,t126,t127,t128,t129,t130] ⟨b1x37,b1x38,b1x39,b1x40,b1x41,b1x42,b1x43,b1x44,trivial⟩
+theorem b0x18 : Impossible0 t18 := a0 u18 [t18,t131,t132,t133,t134,t135,t136,t137] ⟨b1x45,b1x46,b1x47,b1x48,b1x49,b1x50,b1x51,b1x52,trivial⟩
+theorem b0x19 : Impossible0 t19 := a0 u19 [t138,t139,t140] ⟨b1x53,b1x54,b1x55,trivial⟩
+theorem b0x20 : Impossible0 t20 := a0 u20 [] trivial
+theorem b0x21 : Impossible0 t21 := a0 u21 [] trivial
+theorem b0x22 : Impossible0 t22 := a0 u22 [] trivial
+theorem b0x23 : Impossible0 t23 := a0 u23 [] trivial
+theorem b0x24 : Impossible0 t24 := a0 u24 [] trivial
+theorem b0x25 : Impossible0 t25 := a0 u25 [t141] ⟨b1x56,trivial⟩
+theorem b0x26 : Impossible0 t26 := a0 u26 [] trivial
+theorem b0x27 : Impossible0 t27 := a0 u27 [] trivial
+theorem b0x28 : Impossible0 t28 := a0 u28 [] trivial
+theorem b0x29 : Impossible0 t29 := a0 u29 [] trivial
+theorem b0x30 : Impossible0 t30 := a0 u30 [] trivial
+theorem b0x31 : Impossible0 t31 := a0 u31 [] trivial
+theorem b0x32 : Impossible0 t32 := a0 u32 [] trivial
+theorem b0x33 : Impossible0 t33 := a0 u33 [] trivial
+theorem b0x34 : Impossible0 t34 := a0 u34 [] trivial
+theorem b0x35 : Impossible0 t35 := a0 u35 [] trivial
+theorem b0x36 : Impossible0 t36 := a0 u36 [] trivial
+theorem b0x37 : Impossible0 t37 := a0 u37 [] trivial
+theorem b0x38 : Impossible0 t38 := a0 u38 [] trivial
+theorem b0x39 : Impossible0 t39 := a0 u39 [] trivial
+theorem b0x40 : Impossible0 t40 := a0 u40 [] trivial
+theorem b0x41 : Impossible0 t41 := a0 u41 [] trivial
+theorem b0x42 : Impossible0 t42 := a0 u42 [] trivial
+theorem b0x43 : Impossible0 t43 := a0 u43 [] trivial
+theorem b0x44 : Impossible0 t44 := a0 u44 [t142,t143,t144,t145,t146,t147,t148] ⟨b1x57,b1x58,b1x59,b1x60,b1x61,b1x62,b1x63,trivial⟩
+theorem b0x45 : Impossible0 t45 := a0 u45 [] trivial
+theorem b0x46 : Impossible0 t46 := a0 u46 [] trivial
+theorem b0x47 : Impossible0 t47 := a0 u47 [] trivial
+theorem b0x48 : Impossible0 t48 := a0 u48 [] trivial
+theorem b0x49 : Impossible0 t49 := a0 u49 [] trivial
+theorem b0x50 : Impossible0 t50 := a0 u50 [] trivial
+theorem b0x51 : Impossible0 t51 := a0 u51 [t51,t149] ⟨b1x64,b1x65,trivial⟩
+theorem b0x52 : Impossible0 t52 := a0 u52 [t150] ⟨b1x66,trivial⟩
+theorem b0x53 : Impossible0 t53 := a0 u53 [t151] ⟨b1x67,trivial⟩
+theorem b0x54 : Impossible0 t54 := a0 u54 [] trivial
+theorem b0x55 : Impossible0 t55 := a0 u55 [] trivial
+theorem b0x56 : Impossible0 t56 := a0 u56 [] trivial
+theorem b0x57 : Impossible0 t57 := a0 u57 [] trivial
+theorem b0x58 : Impossible0 t58 := a0 u58 [] trivial
+theorem b0x59 : Impossible0 t59 := a0 u59 [] trivial
+theorem b0x60 : Impossible0 t60 := a0 u60 [] trivial
+theorem b0x61 : Impossible0 t61 := a0 u61 [] trivial
+theorem b0x62 : Impossible0 t62 := a0 u62 [] trivial
+theorem b0x63 : Impossible0 t63 := a0 u63 [] trivial
+theorem b0x64 : Impossible0 t64 := a0 u64 [] trivial
+theorem b0x65 : Impossible0 t65 := a0 u65 [] trivial
+theorem b0x66 : Impossible0 t66 := a0 u66 [] trivial
+theorem b0x67 : Impossible0 t67 := a0 u67 [] trivial
+theorem b0x68 : Impossible0 t68 := a0 u68 [] trivial
+theorem b0x69 : Impossible0 t69 := a0 u69 [] trivial
+theorem b0x70 : Impossible0 t70 := a0 u70 [] trivial
+theorem b0x71 : Impossible0 t71 := a0 u71 [] trivial
+theorem b0x72 : Impossible0 t72 := a0 u72 [] trivial
+theorem b0x73 : Impossible0 t73 := a0 u73 [] trivial
+theorem b0x74 : Impossible0 t74 := a0 u74 [] trivial
+theorem b0x75 : Impossible0 t75 := a0 u75 [] trivial
+theorem b0x76 : Impossible0 t76 := a0 u76 [] trivial
+theorem b0x77 : Impossible0 t77 := a0 u77 [] trivial
+theorem b0x78 : Impossible0 t78 := a0 u78 [] trivial
+theorem b0x79 : Impossible0 t79 := a0 u79 [] trivial
+theorem b0x80 : Impossible0 t80 := a0 u80 [] trivial
+theorem b0x81 : Impossible0 t81 := a0 u81 [] trivial
+theorem b0x82 : Impossible0 t82 := a0 u82 [] trivial
+theorem b0x83 : Impossible0 t83 := a0 u83 [] trivial
+theorem b0x84 : Impossible0 t84 := a0 u84 [] trivial
+theorem b0x85 : Impossible0 t85 := a0 u85 [] trivial
+theorem b0x86 : Impossible0 t86 := a0 u86 [] trivial
+theorem b0x87 : Impossible0 t87 := a0 u87 [] trivial
+theorem b0x88 : Impossible0 t88 := a0 u88 [] trivial
+theorem b0x89 : Impossible0 t89 := a0 u89 [] trivial
+theorem b0x90 : Impossible0 t90 := a0 u90 [] trivial
+theorem b0x91 : Impossible0 t91 := a0 u91 [] trivial
+theorem b0x92 : Impossible0 t92 := a0 u92 [] trivial
+theorem b0x93 : Impossible0 t93 := a0 u93 [] trivial
+theorem b0x94 : Impossible0 t94 := a0 u94 [] trivial
+theorem b0x95 : Impossible0 t95 := a0 u95 [] trivial
+theorem b0x96 : Impossible0 t96 := a0 u96 [] trivial
+theorem b0x97 : Impossible0 t97 := a0 u97 [] trivial
+end OzanSearch.Flat
+
+namespace OzanSearch.Flat
 open Finset
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem start_bound : visit547 coreFixed options547 ⊆ (ids0.map f).toFinset := by
-  have h := InitTable.eqroot
-  change visit547 coreFixed options547 = _ at h
-  rw [h]
-  decide +kernel
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open Finset ReplayData
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move25 (c : rows25.all (rowCheck f w l25 18354274304) = true) (h : ∀ k∈([] : List ℕ), ¬feasible 36708548608 (f k)) : ∀ k∈ids25, ¬feasible 18354274304 (f k) := by
-  have en : rows25.map Prod.fst = ids25 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move24 (c : rows24.all (rowCheck f w l24 9177137152) = true) (h : ∀ k∈ids25, ¬feasible 18354274304 (f k)) : ∀ k∈ids24, ¬feasible 9177137152 (f k) := by
-  have en : rows24.map Prod.fst = ids24 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move23 (c : rows23.all (rowCheck f w l23 4588568576) = true) (h : ∀ k∈ids24, ¬feasible 9177137152 (f k)) : ∀ k∈ids23, ¬feasible 4588568576 (f k) := by
-  have en : rows23.map Prod.fst = ids23 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move22 (c : rows22.all (rowCheck f w l22 2294284288) = true) (h : ∀ k∈ids23, ¬feasible 4588568576 (f k)) : ∀ k∈ids22, ¬feasible 2294284288 (f k) := by
-  have en : rows22.map Prod.fst = ids22 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move21 (c : rows21.all (rowCheck f w l21 1147142144) = true) (h : ∀ k∈ids22, ¬feasible 2294284288 (f k)) : ∀ k∈ids21, ¬feasible 1147142144 (f k) := by
-  have en : rows21.map Prod.fst = ids21 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move20 (c : rows20.all (rowCheck f w l20 573571072) = true) (h : ∀ k∈ids21, ¬feasible 1147142144 (f k)) : ∀ k∈ids20, ¬feasible 573571072 (f k) := by
-  have en : rows20.map Prod.fst = ids20 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move19 (c : rows19.all (rowCheck f w l19 286785536) = true) (h : ∀ k∈ids20, ¬feasible 573571072 (f k)) : ∀ k∈ids19, ¬feasible 286785536 (f k) := by
-  have en : rows19.map Prod.fst = ids19 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move18 (c : rows18.all (rowCheck f w l18 143392768) = true) (h : ∀ k∈ids19, ¬feasible 286785536 (f k)) : ∀ k∈ids18, ¬feasible 143392768 (f k) := by
-  have en : rows18.map Prod.fst = ids18 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move17 (c : rows17.all (rowCheck f w l17 71696384) = true) (h : ∀ k∈ids18, ¬feasible 143392768 (f k)) : ∀ k∈ids17, ¬feasible 71696384 (f k) := by
-  have en : rows17.map Prod.fst = ids17 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move16 (c : rows16.all (rowCheck f w l16 35848192) = true) (h : ∀ k∈ids17, ¬feasible 71696384 (f k)) : ∀ k∈ids16, ¬feasible 35848192 (f k) := by
-  have en : rows16.map Prod.fst = ids16 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move15 (c : rows15.all (rowCheck f w l15 17924096) = true) (h : ∀ k∈ids16, ¬feasible 35848192 (f k)) : ∀ k∈ids15, ¬feasible 17924096 (f k) := by
-  have en : rows15.map Prod.fst = ids15 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move14 (c : rows14.all (rowCheck f w l14 8962048) = true) (h : ∀ k∈ids15, ¬feasible 17924096 (f k)) : ∀ k∈ids14, ¬feasible 8962048 (f k) := by
-  have en : rows14.map Prod.fst = ids14 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move13 (c : rows13.all (rowCheck f w l13 4481024) = true) (h : ∀ k∈ids14, ¬feasible 8962048 (f k)) : ∀ k∈ids13, ¬feasible 4481024 (f k) := by
-  have en : rows13.map Prod.fst = ids13 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move12 (c : rows12.all (rowCheck f w l12 2240512) = true) (h : ∀ k∈ids13, ¬feasible 4481024 (f k)) : ∀ k∈ids12, ¬feasible 2240512 (f k) := by
-  have en : rows12.map Prod.fst = ids12 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move11 (c : rows11.all (rowCheck f w l11 1120256) = true) (h : ∀ k∈ids12, ¬feasible 2240512 (f k)) : ∀ k∈ids11, ¬feasible 1120256 (f k) := by
-  have en : rows11.map Prod.fst = ids11 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move10 (c : rows10.all (rowCheck f w l10 560128) = true) (h : ∀ k∈ids11, ¬feasible 1120256 (f k)) : ∀ k∈ids10, ¬feasible 560128 (f k) := by
-  have en : rows10.map Prod.fst = ids10 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move9 (c : rows9.all (rowCheck f w l9 280064) = true) (h : ∀ k∈ids10, ¬feasible 560128 (f k)) : ∀ k∈ids9, ¬feasible 280064 (f k) := by
-  have en : rows9.map Prod.fst = ids9 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move8 (c : rows8.all (rowCheck f w l8 140032) = true) (h : ∀ k∈ids9, ¬feasible 280064 (f k)) : ∀ k∈ids8, ¬feasible 140032 (f k) := by
-  have en : rows8.map Prod.fst = ids8 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move7 (c : rows7.all (rowCheck f w l7 70016) = true) (h : ∀ k∈ids8, ¬feasible 140032 (f k)) : ∀ k∈ids7, ¬feasible 70016 (f k) := by
-  have en : rows7.map Prod.fst = ids7 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move6 (c : rows6.all (rowCheck f w l6 35008) = true) (h : ∀ k∈ids7, ¬feasible 70016 (f k)) : ∀ k∈ids6, ¬feasible 35008 (f k) := by
-  have en : rows6.map Prod.fst = ids6 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move5 (c : rows5.all (rowCheck f w l5 17504) = true) (h : ∀ k∈ids6, ¬feasible 35008 (f k)) : ∀ k∈ids5, ¬feasible 17504 (f k) := by
-  have en : rows5.map Prod.fst = ids5 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move4 (c : rows4.all (rowCheck f w l4 8752) = true) (h : ∀ k∈ids5, ¬feasible 17504 (f k)) : ∀ k∈ids4, ¬feasible 8752 (f k) := by
-  have en : rows4.map Prod.fst = ids4 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move3 (c : rows3.all (rowCheck f w l3 4376) = true) (h : ∀ k∈ids4, ¬feasible 8752 (f k)) : ∀ k∈ids3, ¬feasible 4376 (f k) := by
-  have en : rows3.map Prod.fst = ids3 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move2 (c : rows2.all (rowCheck f w l2 2188) = true) (h : ∀ k∈ids3, ¬feasible 4376 (f k)) : ∀ k∈ids2, ¬feasible 2188 (f k) := by
-  have en : rows2.map Prod.fst = ids2 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move1 (c : rows1.all (rowCheck f w l1 1094) = true) (h : ∀ k∈ids2, ¬feasible 2188 (f k)) : ∀ k∈ids1, ¬feasible 1094 (f k) := by
-  have en : rows1.map Prod.fst = ids1 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 10000000 in
-theorem move0 (c : rows0.all (rowCheck f w l0 547) = true) (h : ∀ k∈ids1, ¬feasible 1094 (f k)) : ∀ k∈ids0, ¬feasible 547 (f k) := by
-  have en : rows0.map Prod.fst = ids0 := by decide +kernel
-  rw [← en]
-  exact rows_sound (by decide) (by decide +kernel) c (by decide +kernel) h
-theorem finish
-    (c0 : rows0.all (rowCheck f w l0 547) = true)
-    (c1 : rows1.all (rowCheck f w l1 1094) = true)
-    (c2 : rows2.all (rowCheck f w l2 2188) = true)
-    (c3 : rows3.all (rowCheck f w l3 4376) = true)
-    (c4 : rows4.all (rowCheck f w l4 8752) = true)
-    (c5 : rows5.all (rowCheck f w l5 17504) = true)
-    (c6 : rows6.all (rowCheck f w l6 35008) = true)
-    (c7 : rows7.all (rowCheck f w l7 70016) = true)
-    (c8 : rows8.all (rowCheck f w l8 140032) = true)
-    (c9 : rows9.all (rowCheck f w l9 280064) = true)
-    (c10 : rows10.all (rowCheck f w l10 560128) = true)
-    (c11 : rows11.all (rowCheck f w l11 1120256) = true)
-    (c12 : rows12.all (rowCheck f w l12 2240512) = true)
-    (c13 : rows13.all (rowCheck f w l13 4481024) = true)
-    (c14 : rows14.all (rowCheck f w l14 8962048) = true)
-    (c15 : rows15.all (rowCheck f w l15 17924096) = true)
-    (c16 : rows16.all (rowCheck f w l16 35848192) = true)
-    (c17 : rows17.all (rowCheck f w l17 71696384) = true)
-    (c18 : rows18.all (rowCheck f w l18 143392768) = true)
-    (c19 : rows19.all (rowCheck f w l19 286785536) = true)
-    (c20 : rows20.all (rowCheck f w l20 573571072) = true)
-    (c21 : rows21.all (rowCheck f w l21 1147142144) = true)
-    (c22 : rows22.all (rowCheck f w l22 2294284288) = true)
-    (c23 : rows23.all (rowCheck f w l23 4588568576) = true)
-    (c24 : rows24.all (rowCheck f w l24 9177137152) = true)
-    (c25 : rows25.all (rowCheck f w l25 18354274304) = true)
-    (start : visit547 coreFixed options547 ⊆ (ids0.map f).toFinset) : ∀ P : Finset ℕ,
+theorem finish : ∀ P : Finset ℕ,
   (∀ p ∈ P, p.Prime ∧ 3 < p) →
   ({5,7,23,137,547} : Finset ℕ) ⊆ P →
   (∃ a : ℕ, (∏ p ∈ P, (p+1)) ∣ 2^a * 3^7 * ∏ p ∈ P.erase 547, p) →
@@ -4439,1618 +7184,111 @@ theorem finish
     intro t ht
     simp only [coreFixed,mem_insert,mem_singleton] at ht
     rcases ht with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> first | assumption | exact hbase (by decide +kernel)
-  have h := start (initial_cover hp hd hF h11 hq h2 h3 hi hf)
-  obtain ⟨k,hk,e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-  have bad := move0 c0 (move1 c1 (move2 c2 (move3 c3 (move4 c4 (move5 c5 (move6 c6 (move7 c7 (move8 c8 (move9 c9 (move10 c10 (move11 c11 (move12 c12 (move13 c13 (move14 c14 (move15 c15 (move16 c16 (move17 c17 (move18 c18 (move19 c19 (move20 c20 (move21 c21 (move22 c22 (move23 c23 (move24 c24 (move25 c25 (by simp))))))))))))))))))))))))))
-  apply bad k hk
-  exact ⟨P,a,q,hp,hd,hq,h2,h3,hi,hf,e.symm⟩
-end OzanSearch.Table
+  have m := initial_cover hp hd hF h11 hq h2 h3 hi hf
+  have en := InitTable.eqroot
+  change visit547 coreFixed options547 = _ at en
+  rw [en] at m
+  have ok : feasible 547 (primePrefix P 547) := ⟨P,a,q,hp,hd,hq,h2,h3,hi,hf,rfl⟩
+  simp only [mem_insert,mem_singleton] at m
+  rcases m with h0 | h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13 | h14 | h15 | h16 | h17 | h18 | h19 | h20 | h21 | h22 | h23 | h24 | h25 | h26 | h27 | h28 | h29 | h30 | h31 | h32 | h33 | h34 | h35 | h36 | h37 | h38 | h39 | h40 | h41 | h42 | h43 | h44 | h45 | h46 | h47 | h48 | h49 | h50 | h51 | h52 | h53 | h54 | h55 | h56 | h57 | h58 | h59 | h60 | h61 | h62 | h63 | h64 | h65 | h66 | h67 | h68 | h69 | h70 | h71 | h72 | h73 | h74 | h75 | h76 | h77 | h78 | h79 | h80 | h81 | h82 | h83 | h84 | h85 | h86 | h87 | h88 | h89 | h90 | h91 | h92 | h93 | h94 | h95 | h96 | h97
+  · exact b0x0 (h0 ▸ ok)
+  · exact b0x1 (h1 ▸ ok)
+  · exact b0x2 (h2 ▸ ok)
+  · exact b0x3 (h3 ▸ ok)
+  · exact b0x4 (h4 ▸ ok)
+  · exact b0x5 (h5 ▸ ok)
+  · exact b0x6 (h6 ▸ ok)
+  · exact b0x7 (h7 ▸ ok)
+  · exact b0x8 (h8 ▸ ok)
+  · exact b0x9 (h9 ▸ ok)
+  · exact b0x10 (h10 ▸ ok)
+  · exact b0x11 (h11 ▸ ok)
+  · exact b0x12 (h12 ▸ ok)
+  · exact b0x13 (h13 ▸ ok)
+  · exact b0x14 (h14 ▸ ok)
+  · exact b0x15 (h15 ▸ ok)
+  · exact b0x16 (h16 ▸ ok)
+  · exact b0x17 (h17 ▸ ok)
+  · exact b0x18 (h18 ▸ ok)
+  · exact b0x19 (h19 ▸ ok)
+  · exact b0x20 (h20 ▸ ok)
+  · exact b0x21 (h21 ▸ ok)
+  · exact b0x22 (h22 ▸ ok)
+  · exact b0x23 (h23 ▸ ok)
+  · exact b0x24 (h24 ▸ ok)
+  · exact b0x25 (h25 ▸ ok)
+  · exact b0x26 (h26 ▸ ok)
+  · exact b0x27 (h27 ▸ ok)
+  · exact b0x28 (h28 ▸ ok)
+  · exact b0x29 (h29 ▸ ok)
+  · exact b0x30 (h30 ▸ ok)
+  · exact b0x31 (h31 ▸ ok)
+  · exact b0x32 (h32 ▸ ok)
+  · exact b0x33 (h33 ▸ ok)
+  · exact b0x34 (h34 ▸ ok)
+  · exact b0x35 (h35 ▸ ok)
+  · exact b0x36 (h36 ▸ ok)
+  · exact b0x37 (h37 ▸ ok)
+  · exact b0x38 (h38 ▸ ok)
+  · exact b0x39 (h39 ▸ ok)
+  · exact b0x40 (h40 ▸ ok)
+  · exact b0x41 (h41 ▸ ok)
+  · exact b0x42 (h42 ▸ ok)
+  · exact b0x43 (h43 ▸ ok)
+  · exact b0x44 (h44 ▸ ok)
+  · exact b0x45 (h45 ▸ ok)
+  · exact b0x46 (h46 ▸ ok)
+  · exact b0x47 (h47 ▸ ok)
+  · exact b0x48 (h48 ▸ ok)
+  · exact b0x49 (h49 ▸ ok)
+  · exact b0x50 (h50 ▸ ok)
+  · exact b0x51 (h51 ▸ ok)
+  · exact b0x52 (h52 ▸ ok)
+  · exact b0x53 (h53 ▸ ok)
+  · exact b0x54 (h54 ▸ ok)
+  · exact b0x55 (h55 ▸ ok)
+  · exact b0x56 (h56 ▸ ok)
+  · exact b0x57 (h57 ▸ ok)
+  · exact b0x58 (h58 ▸ ok)
+  · exact b0x59 (h59 ▸ ok)
+  · exact b0x60 (h60 ▸ ok)
+  · exact b0x61 (h61 ▸ ok)
+  · exact b0x62 (h62 ▸ ok)
+  · exact b0x63 (h63 ▸ ok)
+  · exact b0x64 (h64 ▸ ok)
+  · exact b0x65 (h65 ▸ ok)
+  · exact b0x66 (h66 ▸ ok)
+  · exact b0x67 (h67 ▸ ok)
+  · exact b0x68 (h68 ▸ ok)
+  · exact b0x69 (h69 ▸ ok)
+  · exact b0x70 (h70 ▸ ok)
+  · exact b0x71 (h71 ▸ ok)
+  · exact b0x72 (h72 ▸ ok)
+  · exact b0x73 (h73 ▸ ok)
+  · exact b0x74 (h74 ▸ ok)
+  · exact b0x75 (h75 ▸ ok)
+  · exact b0x76 (h76 ▸ ok)
+  · exact b0x77 (h77 ▸ ok)
+  · exact b0x78 (h78 ▸ ok)
+  · exact b0x79 (h79 ▸ ok)
+  · exact b0x80 (h80 ▸ ok)
+  · exact b0x81 (h81 ▸ ok)
+  · exact b0x82 (h82 ▸ ok)
+  · exact b0x83 (h83 ▸ ok)
+  · exact b0x84 (h84 ▸ ok)
+  · exact b0x85 (h85 ▸ ok)
+  · exact b0x86 (h86 ▸ ok)
+  · exact b0x87 (h87 ▸ ok)
+  · exact b0x88 (h88 ▸ ok)
+  · exact b0x89 (h89 ▸ ok)
+  · exact b0x90 (h90 ▸ ok)
+  · exact b0x91 (h91 ▸ ok)
+  · exact b0x92 (h92 ▸ ok)
+  · exact b0x93 (h93 ▸ ok)
+  · exact b0x94 (h94 ▸ ok)
+  · exact b0x95 (h95 ▸ ok)
+  · exact b0x96 (h96 ▸ ok)
+  · exact b0x97 (h97 ▸ ok)
+end OzanSearch.Flat
 
-namespace OzanSearch
-open Finset
-def smallProducts : List ℕ → ℕ → ℕ → List ℕ
-  | [],_,a => [a]
-  | r::rs,K,a => smallProducts rs K a ++
-      (if a*r≤K then smallProducts rs K (a*r) else [])
-theorem products_cover (L : List ℕ) (D : Finset ℕ) (K a : ℕ)
-    (hsub : D ⊆ L.toFinset) (hpos : ∀ r∈D,0<r) (hle : a*(∏ r∈D,r)≤K) :
-    a*(∏ r∈D,r)∈smallProducts L K a := by
-  induction L generalizing D a with
-  | nil =>
-    have e : D=∅ := by simpa using hsub
-    simp [e,smallProducts]
-  | cons r rs ih =>
-    rw [List.toFinset_cons] at hsub
-    rw [smallProducts,List.mem_append]
-    by_cases hr : r∈D
-    · right
-      have sub : D.erase r ⊆ rs.toFinset := by
-        intro x hx
-        exact (mem_insert.mp (hsub (mem_of_mem_erase hx))).resolve_left (ne_of_mem_erase hx)
-      have ps : ∀ x∈D.erase r, 0<x := fun x hx => hpos x (mem_of_mem_erase hx)
-      have pos := Finset.prod_pos ps
-      have e := mul_prod_erase D (fun r : ℕ => r) hr
-      change r*(∏ x∈D.erase r,x) = ∏ x∈D,x at e
-      rw [← e,← mul_assoc] at hle ⊢
-      rw [if_pos ((Nat.le_mul_of_pos_right (a*r) pos).trans hle)]
-      exact ih _ _ sub ps hle
-    · left
-      apply ih D a _ hpos hle
-      intro x hx
-      exact (mem_insert.mp (hsub hx)).resolve_left (fun e => hr (e ▸ hx))
-def quickWindow (B j : ℕ) (us : List ℕ) (w : ℕ → ℕ) : Finset ℕ :=
-  (range (j+1)).biUnion fun i =>
-    ((smallProducts us (2*B+1) (3^i)).toFinset).biUnion fun n =>
-      let t := 2^((2*B+1)/n).log2*n-1
-      if B<t ∧ t≤2*B ∧ ¬(1<w t ∧ w t<t ∧ t%w t=0) then {t} else ∅
-theorem quick_covers {U : Finset ℕ} {us : List ℕ} (hsub : U⊆us.toFinset) (B j : ℕ) (w : ℕ → ℕ) :
-    trialWindow B j U w ⊆ quickWindow B j us w := by
-  intro t ht
-  obtain ⟨D,hD,iMem⟩ := mem_biUnion.mp ht
-  obtain ⟨i,hi,ht⟩ := mem_biUnion.mp iMem
-  let n := 3^i*(∏ x∈D,x)
-  let u := 2^((2*B+1)/n).log2*n-1
-  change t∈(if B<u ∧ u≤2*B ∧ _ then {_} else ∅) at ht
-  split at ht
-  next h =>
-    have np : 0<n := by
-      by_contra! h0
-      have hn : n=0 := by omega
-      have hh := h.1; simp [u,hn] at hh
-    have kp : 0<2^((2*B+1)/n).log2 := by positivity
-    have hn : n≤2*B+1 := by
-      have ha := Nat.le_mul_of_pos_left n kp
-      have hh := h.2.1; change 2^((2*B+1)/n).log2*n-1≤2*B at hh; omega
-    have ps : ∀ r∈D, 0<r := by
-      intro r hr
-      by_contra! hz
-      have e : r=0 := by omega
-      have hprod := mul_prod_erase D (fun x : ℕ => x) hr
-      change r*(∏ x∈D.erase r,x)=∏ x∈D,x at hprod
-      rw [e,zero_mul] at hprod
-      simp [n,← hprod] at np
-    have hd := products_cover us D (2*B+1) (3^i) ((mem_powerset.mp hD).trans hsub) ps hn
-    exact mem_biUnion.mpr ⟨i,hi,mem_biUnion.mpr ⟨n,List.mem_toFinset.mpr hd,by change t ∈ (if B<u ∧ u≤2*B ∧ _ then {u} else ∅); rw [if_pos h]; exact ht⟩⟩
-  next => simp at ht
-end OzanSearch
-
-namespace OzanSearch
-open Finset
-theorem successors_mono (L : List ℕ) (U W V T : Finset ℕ) (B : ℕ)
-    (hn : L.Nodup) (hs : W⊆V) : successors L U W T B ⊆ successors L U V T B := by
-  intro R hr
-  obtain ⟨hm,hkeep⟩ := mem_filter.mp hr
-  obtain ⟨X,hX,rfl⟩ := mem_image.mp hm
-  apply mem_filter.mpr; refine ⟨mem_image.mpr ⟨X,?_,rfl⟩,hkeep⟩
-  rw [search_exact _ _ (hn.filter _) _ _] at hX ⊢
-  refine ⟨hX.1.trans ?_,hX.2⟩
-  intro x h
-  simp only [List.mem_toFinset,List.mem_filter,decide_eq_true_eq] at h ⊢
-  exact ⟨h.1,hs h.2⟩
-
-def quickRow (f : ℕ → Finset ℕ) (d : ℕ → List ℕ) (w : ℕ → ℕ) (L : List ℕ) (B : ℕ) (r : Row) : Bool :=
-  let T := f r.1
-  let us := d r.1
-  let U := us.toFinset
-  let V := quickWindow B (fastSpare T) us w
-  decide (pool T = U ∧ V ⊆ L.toFinset ∧ ∀ S∈successors L U V T B, S∈r.2.map f)
-theorem quickRow_sound {f : ℕ → Finset ℕ} {d : ℕ → List ℕ} {w : ℕ → ℕ} {L : List ℕ} {B : ℕ} {r : Row}
-    (hn : L.Nodup) (hc : quickRow f d w L B r = true) : rowCheck f w L B r = true := by
-  unfold quickRow at hc
-  rw [decide_eq_true_eq] at hc
-  obtain ⟨he,hv,hd⟩ := hc
-  unfold rowCheck; apply decide_eq_true
-  rw [he]
-  have h := quick_covers (Subset.rfl (s:=(d r.1).toFinset)) B (fastSpare (f r.1)) w
-  exact ⟨h.trans hv,fun S hs => hd S (successors_mono L _ _ _ _ B hn h hs)⟩
-theorem quick_all {f : ℕ → Finset ℕ} {d : ℕ → List ℕ} {w : ℕ → ℕ} {L : List ℕ} {B : ℕ} {rows : List Row}
-    (hn : L.Nodup) (h : rows.all (quickRow f d w L B) = true) : rows.all (rowCheck f w L B) = true :=
-  List.all_eq_true.mpr (fun r hr => quickRow_sound hn (List.all_eq_true.mp h r hr))
-end OzanSearch
-
-namespace OzanSearch.Table
-def u0 : List (List ℕ) := [[127,103,73,67,61,47],[487,103,73,67,47],[103,73,67,61,47],[487,127,73,67,47,13],[127,73,67,61,47,13],[487,73,67,47,13],[73,67,61,47,13],[487,127,103,67,47,37],[127,103,67,61,47,37],[487,103,67,47,37],[103,67,61,47,37],[487,127,67,47,37,13],[127,67,61,47,37,13],[541,487,127,103,73,47],[487,271,127,103,73,47],[541,127,103,73,61,47],[271,127,103,73,61,47],[487,127,103,73,47,17],[127,103,73,61,47,17],[541,487,103,73,47],[487,271,103,73,47],[541,103,73,61,47],[271,103,73,61,47],[487,103,73,47,17],[103,73,61,47,17],[541,487,127,73,47,13],[487,271,127,73,47,13],[541,127,73,61,47,13],[271,127,73,61,47,13],[487,127,73,47,17,13],[127,73,61,47,17,13],[541,487,73,47,13]]
-def u1 : List (List ℕ) := [[487,271,73,47,13],[541,73,61,47,13],[271,73,61,47,13],[541,487,127,103,47,37],[487,271,127,103,47,37],[541,127,103,61,47,37],[271,127,103,61,47,37],[487,127,103,47,37,17],[127,103,61,47,37,17],[541,487,103,47,37],[541,487,127,47,37,13],[487,271,127,47,37,13],[127,103,73,67,47,31],[103,73,67,47,31],[127,73,67,47,31,13],[127,103,67,47,37,31],[541,127,103,73,47,31],[271,127,103,73,47,31],[127,103,73,47,31,17],[487,191,127,103,73,67],[191,127,103,73,67,61],[487,383,127,103,73,67],[383,127,103,73,67,61],[487,401,127,103,73],[401,127,103,73,61],[487,127,103,73,67],[127,103,73,67,61],[487,191,103,73,67],[191,103,73,67,61],[487,383,103,73,67],[383,103,73,67,61],[487,401,103,73]]
-def u2 : List (List ℕ) := [[487,103,73,67],[487,191,127,73,67,13],[191,127,73,67,61,13],[487,311,127,73,67],[311,127,73,67,61],[487,383,127,73,67,13],[383,127,73,67,61,13],[487,401,127,73,13],[401,127,73,61,13],[487,127,73,67,13],[127,73,67,61,13],[487,191,127,103,67,37],[191,127,103,67,61,37],[487,383,127,103,67,37],[383,127,103,67,61,37],[487,127,103,101,73],[127,103,101,73,61],[541,487,191,127,103,73],[487,271,191,127,103,73],[541,191,127,103,73,61],[271,191,127,103,73,61],[487,191,127,103,73,17],[191,127,103,73,61,17],[541,487,383,127,103,73],[487,383,271,127,103,73],[541,383,127,103,73,61],[383,271,127,103,73,61],[541,487,127,103,73],[487,271,127,103,73],[541,127,103,73,61],[271,127,103,73,61],[487,383,127,103,73,17]]
-def u3 : List (List ℕ) := [[191,127,103,73,67,31],[487,151,127,103,67,47],[751,487,103,73,67],[823,751,487,73,67],[823,487,73,67,47],[751,103,73,67,61],[823,751,73,67,61],[823,73,67,61,47],[751,487,127,73,67,13],[751,127,73,67,61,13],[751,487,127,103,67,37],[823,751,487,127,67,37],[823,487,127,67,47,37],[751,127,103,67,61,37],[823,751,127,67,61,37],[823,127,67,61,47,37],[751,541,487,127,103,73],[823,751,541,487,127,73],[823,541,487,127,73,47],[751,487,271,127,103,73],[823,751,487,271,127,73],[823,487,271,127,73,47],[751,541,127,103,73,61],[823,751,541,127,73,61],[823,541,127,73,61,47],[751,271,127,103,73,61],[823,751,271,127,73,61],[823,271,127,73,61,47],[751,487,127,103,73,17],[823,751,487,127,73,17],[1087,823,751,487,127,73],[1087,751,487,127,103,73]]
-def u4 : List (List ℕ) := [[823,487,127,73,47,17],[1087,823,487,127,73,47],[1087,487,127,103,73,47],[751,127,103,73,61,17],[823,751,127,73,61,17],[1087,823,751,127,73,61],[1087,751,127,103,73,61],[823,127,73,61,47,17],[1087,823,127,73,61,47],[1087,127,103,73,61,47],[751,541,487,103,73],[823,751,541,487,73],[823,541,487,73,47],[751,541,487,127,73,13],[751,127,103,73,67,31],[823,751,127,73,67,31],[991,823,751,127,73,67],[991,751,127,103,73,67],[823,127,73,67,47,31],[991,823,127,73,67,47],[991,127,103,73,67,47],[823,487,191,127,73,67],[823,191,127,73,67,61],[823,487,383,127,73,67],[1951,127,103,73,67,47],[2143,127,103,73,61,47],[2143,823,751,487,73],[2143,751,487,103,73],[2143,823,487,73,47],[2143,487,103,73,47],[1951,823,751,73,67],[2143,1951,823,751,73]]
-def u5 : List (List ℕ) := [[2143,823,751,73,61],[1951,751,103,73,67],[2143,1951,751,103,73],[2143,751,103,73,61],[1951,823,73,67,47],[2143,1951,823,73,47],[2143,823,73,61,47],[1663,751,487,127,73,67],[2143,1663,751,487,127,73],[1741,751,487,127,73],[2143,751,487,127,73,13],[1663,487,127,73,67,47],[2143,1663,487,127,73,47],[2143,487,127,73,47,13],[1951,1663,751,127,73,67],[2143,1951,1663,751,127,73],[2143,1663,751,127,73,61],[2143,1951,751,127,73,13],[1951,823,751,541,127,73],[8191,1951,127,103,73,67,47],[8191,2143,127,103,73,61,47],[8191,127,103,73,67,61,47],[9343,8191,1951,127,103,67,47],[13183,9343,8191,1951,127,67,47],[15607,13183,9343,8191,127,67,47],[16381,15607,13183,9343,127,67,47],[16381,13183,9343,1951,127,67,47],[15607,9343,8191,127,103,67,47],[16381,15607,9343,127,103,67,47],[16381,9343,1951,127,103,67,47],[9781,8191,1951,127,103,47],[13183,9781,8191,1951,127,47]]
-def u6 : List (List ℕ) := [[15607,13183,9781,8191,127,47],[16381,15607,13183,9781,127,47],[16381,13183,9781,1951,127,47],[15607,9781,8191,127,103,47],[16381,15607,9781,127,103,47],[16381,9781,1951,127,103,47],[13183,8191,1951,127,73,67,47],[13723,13183,8191,1951,127,67],[15607,13723,13183,8191,127,67],[16381,15607,13723,13183,127,67],[16381,13723,13183,1951,127,67],[15607,13183,8191,127,73,67,47],[16381,15607,13183,127,73,67,47],[16381,13183,1951,127,73,67,47],[13723,8191,1951,127,103,67],[15607,13723,8191,127,103,67],[16381,15607,13723,127,103,67],[16381,13723,1951,127,103,67],[15607,8191,127,103,73,67,47],[16381,15607,127,103,73,67,47],[16381,1951,127,103,73,67,47],[9343,1951,127,103,67,47],[13183,9343,1951,127,67,47],[15607,13183,9343,127,67,47],[15607,9343,127,103,67,47],[9781,1951,127,103,47],[13183,9781,1951,127,47],[15607,13183,9781,127,47],[15607,9781,127,103,47],[13183,1951,127,73,67,47],[13723,13183,1951,127,67],[15607,13723,13183,127,67]]
-def u7 : List (List ℕ) := [[15607,13183,127,73,67,47],[13723,1951,127,103,67],[15607,13723,127,103,67],[15607,127,103,73,67,47],[9343,8191,2143,127,103,61,47],[11467,9343,8191,2143,127,103],[13183,11467,9343,8191,2143,127],[16381,13183,11467,9343,2143,127],[16381,11467,9343,2143,127,103],[13183,9343,8191,2143,127,61,47],[15493,13183,9343,8191,2143,47],[16381,15493,13183,9343,2143,47],[16381,13183,9343,2143,127,61,47],[15493,9343,8191,2143,103,47],[16381,15493,9343,2143,103,47],[16381,9343,2143,127,103,61,47],[11467,8191,2143,127,103,73],[13183,11467,8191,2143,127,73],[16381,13183,11467,2143,127,73],[16381,11467,2143,127,103,73],[13183,8191,2143,127,73,61,47],[13723,13183,8191,2143,127,61],[15493,13723,13183,8191,2143],[16381,15493,13723,13183,2143],[16381,13723,13183,2143,127,61],[15493,13183,8191,2143,73,47],[16381,15493,13183,2143,73,47],[16381,13183,2143,127,73,61,47],[13723,8191,2143,127,103,61],[15493,13723,8191,2143,103],[16381,15493,13723,2143,103],[16381,13723,2143,127,103,61]]
-def u8 : List (List ℕ) := [[15493,8191,2143,103,73,47],[16381,15493,2143,103,73,47],[16381,2143,127,103,73,61,47],[9343,2143,127,103,61,47],[11467,9343,2143,127,103],[13183,11467,9343,2143,127],[13183,9343,2143,127,61,47],[15493,13183,9343,2143,47],[15493,9343,2143,103,47],[11467,2143,127,103,73],[13183,11467,2143,127,73],[13183,2143,127,73,61,47],[13723,13183,2143,127,61],[15493,13723,13183,2143],[15493,13183,2143,73,47],[13723,2143,127,103,61],[15493,13723,2143,103],[15493,2143,103,73,47],[9343,8191,127,103,67,61,47],[11467,9343,8191,127,103,67],[13183,11467,9343,8191,127,67],[16381,13183,11467,9343,127,67],[16381,11467,9343,127,103,67],[13183,9343,8191,127,67,61,47],[15493,13183,9343,8191,67,47],[16381,15493,13183,9343,67,47],[16381,13183,9343,127,67,61,47],[15493,9343,8191,103,67,47],[16381,15493,9343,103,67,47],[16381,9343,127,103,67,61,47],[9781,8191,127,103,61,47],[11467,9781,8191,127,103]]
-def u9 : List (List ℕ) := [[13183,11467,9781,8191,127],[16381,13183,11467,9781,127],[16381,11467,9781,127,103],[13183,9781,8191,127,61,47],[15493,13183,9781,8191,47],[16381,15493,13183,9781,47],[16381,13183,9781,127,61,47],[15493,9781,8191,103,47],[16381,15493,9781,103,47],[16381,9781,127,103,61,47],[11467,8191,127,103,73,67],[13183,11467,8191,127,73,67],[16381,13183,11467,127,73,67],[16381,11467,127,103,73,67],[13183,8191,127,73,67,61,47],[13723,13183,8191,127,67,61],[15493,13723,13183,8191,67],[16381,15493,13723,13183,67],[16381,13723,13183,127,67,61],[15493,13183,8191,73,67,47],[16381,15493,13183,73,67,47],[16381,13183,127,73,67,61,47],[13723,8191,127,103,67,61],[15493,13723,8191,103,67],[16381,15493,13723,103,67],[16381,13723,127,103,67,61],[15493,8191,103,73,67,47],[16381,15493,103,73,67,47],[16381,127,103,73,67,61,47],[9343,127,103,67,61,47],[11467,9343,127,103,67],[13183,11467,9343,127,67]]
-def u10 : List (List ℕ) := [[13183,9343,127,67,61,47],[15493,13183,9343,67,47],[15493,9343,103,67,47],[9781,127,103,61,47],[11467,9781,127,103],[13183,11467,9781,127],[13183,9781,127,61,47],[15493,13183,9781,47],[15493,9781,103,47],[11467,127,103,73,67],[13183,11467,127,73,67],[13183,127,73,67,61,47],[13723,13183,127,67,61],[15493,13723,13183,67],[15493,13183,73,67,47],[13723,127,103,67,61],[15493,103,73,67,47],[34303,15607,13183,9343,8191,127,47],[34303,16381,13183,9343,1951,127,47],[34303,13183,9343,8191,1951,127,47],[26161,16381,15607,9343,67,47],[34303,26161,16381,15607,9343,47],[34303,16381,15607,9343,127,103,47],[26161,15607,9343,8191,67,47],[34303,26161,15607,9343,8191,47],[34303,15607,9343,8191,127,103,47],[26161,16381,9343,1951,67,47],[34303,26161,16381,9343,1951,47],[34303,16381,9343,1951,127,103,47],[26161,9343,8191,1951,67,47],[34303,26161,9343,8191,1951,47],[34303,9343,8191,1951,127,103,47]]
-def u11 : List (List ℕ) := [[26161,16381,15607,9781,47],[26161,15607,9781,8191,47],[26161,16381,9781,1951,47],[26161,9781,8191,1951,47],[34303,16381,15607,13723,13183,127],[34303,15607,13723,13183,8191,127],[34303,16381,13723,13183,1951,127],[34303,13723,13183,8191,1951,127],[18541,16381,15607,13183,67,47],[34303,18541,16381,15607,13183,47],[34303,16381,15607,13183,127,73,47],[18541,15607,13183,8191,67,47],[34303,18541,15607,13183,8191,47],[34303,15607,13183,8191,127,73,47],[18541,16381,13183,1951,67,47],[34303,18541,16381,13183,1951,47],[34303,16381,13183,1951,127,73,47],[18541,13183,8191,1951,67,47],[34303,18541,13183,8191,1951,47],[34303,13183,8191,1951,127,73,47],[26161,16381,15607,13723,67],[34303,26161,16381,15607,13723],[34303,16381,15607,13723,127,103],[26161,15607,13723,8191,67],[34303,26161,15607,13723,8191],[34303,15607,13723,8191,127,103],[26161,16381,13723,1951,67],[34303,26161,16381,13723,1951],[34303,16381,13723,1951,127,103],[26161,13723,8191,1951,67],[34303,26161,13723,8191,1951],[34303,13723,8191,1951,127,103]]
-def u12 : List (List ℕ) := [[18541,16381,15607,103,67,47],[34303,18541,16381,15607,103,47],[26161,16381,15607,73,67,47],[34303,26161,16381,15607,73,47],[34303,16381,15607,127,103,73,47],[18541,15607,8191,103,67,47],[34303,18541,15607,8191,103,47],[26161,15607,8191,73,67,47],[34303,26161,15607,8191,73,47],[34303,15607,8191,127,103,73,47],[18541,16381,1951,103,67,47],[34303,18541,16381,1951,103,47],[26161,16381,1951,73,67,47],[34303,26161,16381,1951,73,47],[34303,16381,1951,127,103,73,47],[18541,8191,1951,103,67,47],[34303,18541,8191,1951,103,47],[26161,8191,1951,73,67,47],[34303,26161,8191,1951,73,47],[34303,8191,1951,127,103,73,47],[34303,15607,13183,9343,127,47],[34303,13183,9343,1951,127,47],[26161,15607,9343,67,47],[34303,26161,15607,9343,47],[34303,15607,9343,127,103,47],[26161,9343,1951,67,47],[34303,26161,9343,1951,47],[34303,9343,1951,127,103,47],[26161,15607,9781,47],[26161,9781,1951,47],[34303,15607,13723,13183,127],[34303,13723,13183,1951,127]]
-def u13 : List (List ℕ) := [[18541,15607,13183,67,47],[34303,18541,15607,13183,47],[34303,15607,13183,127,73,47],[18541,13183,1951,67,47],[34303,18541,13183,1951,47],[34303,13183,1951,127,73,47],[26161,15607,13723,67],[34303,26161,15607,13723],[34303,15607,13723,127,103],[26161,13723,1951,67],[34303,26161,13723,1951],[34303,13723,1951,127,103],[18541,15607,103,67,47],[34303,18541,15607,103,47],[26161,15607,73,67,47],[34303,26161,15607,73,47],[34303,15607,127,103,73,47],[18541,1951,103,67,47],[34303,18541,1951,103,47],[26161,1951,73,67,47],[34303,26161,1951,73,47],[34303,1951,127,103,73,47],[26161,16381,11467,9343,2143],[26161,11467,9343,8191,2143],[31231,16381,13183,9343,2143,127,47],[31231,13183,9343,8191,2143,127,47],[26161,16381,9343,2143,61,47],[31231,26161,16381,9343,2143,47],[31231,16381,9343,2143,127,103,47],[26161,9343,8191,2143,61,47],[31231,26161,9343,8191,2143,47],[31231,9343,8191,2143,127,103,47]]
-def u14 : List (List ℕ) := [[18541,16381,13183,11467,2143],[18541,13183,11467,8191,2143],[18541,16381,11467,2143,103],[26161,16381,11467,2143,73],[18541,11467,8191,2143,103],[26161,11467,8191,2143,73],[31231,16381,13723,13183,2143,127],[31231,13723,13183,8191,2143,127],[18541,16381,13183,2143,61,47],[31231,18541,16381,13183,2143,47],[31231,16381,13183,2143,127,73,47],[18541,13183,8191,2143,61,47],[31231,18541,13183,8191,2143,47],[31231,13183,8191,2143,127,73,47],[26161,16381,13723,2143,61],[31231,26161,16381,13723,2143],[31231,16381,13723,2143,127,103],[26161,13723,8191,2143,61],[31231,26161,13723,8191,2143],[31231,13723,8191,2143,127,103],[18541,16381,2143,103,61,47],[31231,18541,16381,2143,103,47],[26161,16381,2143,73,61,47],[31231,26161,16381,2143,73,47],[31231,16381,2143,127,103,73,47],[18541,8191,2143,103,61,47],[31231,18541,8191,2143,103,47],[26161,8191,2143,73,61,47],[31231,26161,8191,2143,73,47],[31231,8191,2143,127,103,73,47],[26161,11467,9343,2143],[31231,13183,9343,2143,127,47]]
-def u15 : List (List ℕ) := [[26161,9343,2143,61,47],[31231,26161,9343,2143,47],[31231,9343,2143,127,103,47],[18541,13183,11467,2143],[18541,11467,2143,103],[26161,11467,2143,73],[31231,13723,13183,2143,127],[18541,13183,2143,61,47],[31231,18541,13183,2143,47],[31231,13183,2143,127,73,47],[26161,13723,2143,61],[31231,26161,13723,2143],[31231,13723,2143,127,103],[18541,2143,103,61,47],[31231,18541,2143,103,47],[26161,2143,73,61,47],[31231,26161,2143,73,47],[31231,2143,127,103,73,47],[34303,16381,13183,11467,9343,127],[34303,16381,15493,13183,9343,47],[31231,16381,13183,9343,127,67,47],[34303,31231,16381,13183,9343,127,47],[34303,16381,13183,9343,127,61,47],[68071,16381,15607,13183,9343,47],[50383,15607,13183,9343,8191,127],[68071,15607,13183,9343,8191,47],[50383,16381,13183,9343,1951,127],[68071,16381,13183,9343,1951,47],[50383,13183,9343,8191,1951,127],[68071,13183,9343,8191,1951,47],[52321,34303,16381,15607,9343,47],[50383,26161,16381,15607,9343]]
-def u16 : List (List ℕ) := [[52321,50383,16381,15607,9343],[52321,16381,15607,9343,67,47],[50383,16381,15607,9343,127,103],[55207,16381,15607,9343,127,47],[68071,16381,15607,9343,103,47],[52321,34303,15607,9343,8191,47],[50383,26161,15607,9343,8191],[52321,50383,15607,9343,8191],[52321,15607,9343,8191,67,47],[50383,15607,9343,8191,127,103],[55207,15607,9343,8191,127,47],[68071,15607,9343,8191,103,47],[52321,34303,16381,9343,1951,47],[50383,26161,16381,9343,1951],[52321,50383,16381,9343,1951],[52321,16381,9343,1951,67,47],[50383,16381,9343,1951,127,103],[55207,16381,9343,1951,127,47],[68071,16381,9343,1951,103,47],[52321,34303,9343,8191,1951,47],[50383,26161,9343,8191,1951],[52321,50383,9343,8191,1951],[52321,9343,8191,1951,67,47],[50383,9343,8191,1951,127,103],[55207,9343,8191,1951,127,47],[68071,9343,8191,1951,103,47],[52321,16381,15607,9781,47],[52321,15607,9781,8191,47],[52321,16381,9781,1951,47],[52321,9781,8191,1951,47],[68071,16381,15607,13723,13183],[68071,15607,13723,13183,8191]]
-def u17 : List (List ℕ) := [[68071,16381,13723,13183,1951],[68071,13723,13183,8191,1951],[50383,18541,16381,15607,13183],[50383,16381,15607,13183,127,73],[68071,16381,15607,13183,73,47],[50383,18541,15607,13183,8191],[50383,15607,13183,8191,127,73],[68071,15607,13183,8191,73,47],[50383,18541,16381,13183,1951],[50383,16381,13183,1951,127,73],[68071,16381,13183,1951,73,47],[50383,18541,13183,8191,1951],[50383,13183,8191,1951,127,73],[68071,13183,8191,1951,73,47],[52321,34303,16381,15607,13723],[52321,16381,15607,13723,67],[55207,16381,15607,13723,127],[68071,16381,15607,13723,103],[52321,34303,15607,13723,8191],[52321,15607,13723,8191,67],[55207,15607,13723,8191,127],[68071,15607,13723,8191,103],[52321,34303,16381,13723,1951],[52321,16381,13723,1951,67],[55207,16381,13723,1951,127],[68071,16381,13723,1951,103],[52321,34303,13723,8191,1951],[52321,13723,8191,1951,67],[50383,18541,16381,15607,103],[55207,18541,16381,15607,47],[52321,34303,16381,15607,73,47],[50383,26161,16381,15607,73]]
-def u18 : List (List ℕ) := [[52321,50383,16381,15607,73],[52321,16381,15607,73,67,47],[50383,16381,15607,127,103,73],[55207,16381,15607,127,73,47],[68071,16381,15607,103,73,47],[50383,18541,15607,8191,103],[55207,18541,15607,8191,47],[52321,34303,15607,8191,73,47],[50383,26161,15607,8191,73],[52321,50383,15607,8191,73],[52321,15607,8191,73,67,47],[50383,15607,8191,127,103,73],[55207,15607,8191,127,73,47],[68071,15607,8191,103,73,47],[50383,18541,16381,1951,103],[55207,18541,16381,1951,47],[52321,34303,16381,1951,73,47],[50383,26161,16381,1951,73],[52321,50383,16381,1951,73],[52321,16381,1951,73,67,47],[50383,16381,1951,127,103,73],[55207,16381,1951,127,73,47],[68071,16381,1951,103,73,47],[52321,34303,8191,1951,73,47],[50383,15607,13183,9343,127],[68071,15607,13183,9343,47],[52321,34303,15607,9343,47],[52321,50383,15607,9343],[52321,15607,9343,67,47],[52321,16381,11467,9343,2143],[52321,11467,9343,8191,2143],[52321,31231,16381,9343,2143,47]]
-def u19 : List (List ℕ) := [[52321,16381,9343,2143,61,47],[50263,16381,9343,2143,127,47],[52321,31231,9343,8191,2143,47],[52321,9343,8191,2143,61,47],[50263,9343,8191,2143,127,47],[52321,16381,11467,2143,73],[52321,11467,8191,2143,73],[52321,31231,16381,13723,2143],[52321,16381,13723,2143,61],[50263,16381,13723,2143,127],[52321,31231,13723,8191,2143],[52321,31231,16381,2143,73,47],[52321,16381,2143,73,61,47],[131071,16381,15607,13183,9343,127,67,47],[131071,34303,15607,13183,9343,8191,127,47],[131071,50383,15607,13183,9343,8191,127],[131071,68071,15607,13183,9343,8191,47],[131071,15607,13183,9343,8191,127,67,47],[131071,34303,16381,13183,9343,1951,127,47],[131071,50383,16381,13183,9343,1951,127],[131071,68071,16381,13183,9343,1951,47],[131071,16381,13183,9343,1951,127,67,47],[131071,34303,13183,9343,8191,1951,127,47],[131071,50383,13183,9343,8191,1951,127],[131071,68071,13183,9343,8191,1951,47],[131071,13183,9343,8191,1951,127,67,47],[131071,52321,34303,16381,15607,9343,47],[131071,34303,26161,16381,15607,9343,47],[131071,52321,50383,16381,15607,9343],[131071,50383,26161,16381,15607,9343],[131071,52321,16381,15607,9343,67,47],[131071,26161,16381,15607,9343,67,47]]
-def u20 : List (List ℕ) := [[131071,34303,16381,15607,9343,127,103,47],[131071,50383,16381,15607,9343,127,103],[131071,55207,16381,15607,9343,127,47],[131071,68071,16381,15607,9343,103,47],[131071,16381,15607,9343,127,103,67,47],[131071,52321,34303,15607,9343,8191,47],[131071,34303,26161,15607,9343,8191,47],[131071,52321,50383,15607,9343,8191],[131071,50383,26161,15607,9343,8191],[131071,52321,15607,9343,8191,67,47],[131071,26161,15607,9343,8191,67,47],[131071,34303,15607,9343,8191,127,103,47],[131071,50383,15607,9343,8191,127,103],[131071,55207,15607,9343,8191,127,47],[131071,68071,15607,9343,8191,103,47],[131071,15607,9343,8191,127,103,67,47],[131071,52321,34303,16381,9343,1951,47],[131071,34303,26161,16381,9343,1951,47],[131071,52321,50383,16381,9343,1951],[131071,50383,26161,16381,9343,1951],[131071,52321,16381,9343,1951,67,47],[131071,26161,16381,9343,1951,67,47],[131071,34303,16381,9343,1951,127,103,47],[131071,50383,16381,9343,1951,127,103],[131071,55207,16381,9343,1951,127,47],[131071,68071,16381,9343,1951,103,47],[131071,16381,9343,1951,127,103,67,47],[131071,52321,34303,9343,8191,1951,47],[131071,16381,15607,13183,9781,127,47],[131071,15607,13183,9781,8191,127,47],[131071,16381,13183,9781,1951,127,47],[131071,13183,9781,8191,1951,127,47]]
-def u21 : List (List ℕ) := [[131071,52321,16381,15607,9781,47],[131071,26161,16381,15607,9781,47],[131071,16381,15607,9781,127,103,47],[131071,52321,15607,9781,8191,47],[131071,26161,15607,9781,8191,47],[131071,52321,16381,9781,1951,47],[131071,26161,16381,9781,1951,47],[131071,34303,16381,15607,13723,13183,127],[131071,68071,16381,15607,13723,13183],[131071,16381,15607,13723,13183,127,67],[131071,34303,15607,13723,13183,8191,127],[131071,68071,15607,13723,13183,8191],[131071,15607,13723,13183,8191,127,67],[131071,34303,16381,13723,13183,1951,127],[131071,68071,16381,13723,13183,1951],[131071,16381,13723,13183,1951,127,67],[131071,34303,13723,13183,8191,1951,127],[131071,34303,18541,16381,15607,13183,47],[131071,50383,18541,16381,15607,13183],[131071,18541,16381,15607,13183,67,47],[74167,34303,16381,15607,13183,47],[131071,74167,34303,16381,15607,13183,47],[131071,34303,16381,15607,13183,127,73,47],[74167,50383,16381,15607,13183],[131071,74167,50383,16381,15607,13183],[131071,50383,16381,15607,13183,127,73],[131071,68071,16381,15607,13183,73,47],[74167,16381,15607,13183,67,47],[131071,74167,16381,15607,13183,67,47],[131071,16381,15607,13183,127,73,67,47],[131071,34303,18541,15607,13183,8191,47],[131071,50383,18541,15607,13183,8191]]
-def u22 : List (List ℕ) := [[131071,18541,15607,13183,8191,67,47],[131071,74167,34303,15607,13183,8191,47],[131071,34303,15607,13183,8191,127,73,47],[131071,34303,18541,16381,13183,1951,47],[131071,50383,18541,16381,13183,1951],[131071,18541,16381,13183,1951,67,47],[131071,74167,34303,16381,13183,1951,47],[131071,34303,16381,13183,1951,127,73,47],[131071,52321,34303,16381,15607,13723],[131071,34303,26161,16381,15607,13723],[131071,52321,16381,15607,13723,67],[131071,26161,16381,15607,13723,67],[131071,34303,16381,15607,13723,127,103],[131071,55207,16381,15607,13723,127],[131071,68071,16381,15607,13723,103],[131071,16381,15607,13723,127,103,67],[131071,52321,34303,15607,13723,8191],[131071,34303,26161,15607,13723,8191],[131071,52321,15607,13723,8191,67],[131071,52321,34303,16381,13723,1951],[131071,34303,26161,16381,13723,1951],[131071,52321,16381,13723,1951,67],[131071,34303,18541,16381,15607,103,47],[131071,50383,18541,16381,15607,103],[131071,55207,18541,16381,15607,47],[131071,18541,16381,15607,103,67,47],[131071,52321,34303,16381,15607,73,47],[131071,34303,26161,16381,15607,73,47],[131071,52321,50383,16381,15607,73],[131071,52321,16381,15607,73,67,47],[131071,16381,13183,11467,9343,2143,127],[131071,13183,11467,9343,8191,2143,127]]
-def u23 : List (List ℕ) := [[131071,52321,16381,11467,9343,2143],[131071,26161,16381,11467,9343,2143],[131071,16381,11467,9343,2143,127,103],[131071,52321,11467,9343,8191,2143],[131071,16381,15493,13183,9343,2143,47],[131071,15493,13183,9343,8191,2143,47],[131071,31231,16381,13183,9343,2143,127,47],[131071,16381,13183,9343,2143,127,61,47],[131071,31231,13183,9343,8191,2143,127,47],[131071,16381,15493,9343,2143,103,47],[131071,52321,31231,16381,9343,2143,47],[131071,31231,26161,16381,9343,2143,47],[131071,52321,16381,9343,2143,61,47],[131071,18541,16381,13183,11467,2143],[131071,74167,16381,13183,11467,2143],[131071,16381,13183,11467,2143,127,73],[131071,16381,15493,13723,13183,2143],[131071,31231,16381,13723,13183,2143,127],[131071,31231,18541,16381,13183,2143,47],[272287,131071,16381,15607,13183,9343,47],[272287,16381,15607,13183,9343,47],[262111,131071,34303,15607,13183,9343,127,47],[274423,262111,131071,15607,13183,9343,127,47],[274423,131071,15607,13183,9343,8191,127,47],[262111,34303,15607,13183,9343,127,47],[274423,262111,15607,13183,9343,127,47],[274423,15607,13183,9343,8191,127,47],[262111,131071,50383,15607,13183,9343,127],[262111,50383,15607,13183,9343,127],[262111,131071,68071,15607,13183,9343,47],[262111,68071,15607,13183,9343,47],[262111,131071,15607,13183,9343,127,67,47]]
-def u24 : List (List ℕ) := [[272287,262111,131071,15607,13183,9343,47],[272287,131071,15607,13183,9343,8191,47],[249727,131071,34303,16381,13183,9343,127,47],[274423,249727,131071,16381,13183,9343,127,47],[274423,131071,16381,13183,9343,1951,127,47],[249727,34303,16381,13183,9343,127,47],[274423,249727,16381,13183,9343,127,47],[274423,16381,13183,9343,1951,127,47],[249727,131071,50383,16381,13183,9343,127],[249727,50383,16381,13183,9343,127],[249727,131071,68071,16381,13183,9343,47],[249727,68071,16381,13183,9343,47],[249727,131071,16381,13183,9343,127,67,47],[272287,249727,131071,16381,13183,9343,47],[261433,131071,16381,13183,9343,127,47],[272287,131071,16381,13183,9343,1951,47],[274423,52321,16381,15607,9343,47],[274423,131071,26161,16381,15607,9343,47],[274423,26161,16381,15607,9343,47],[210943,131071,34303,16381,15607,9343,127,47],[274423,210943,131071,16381,15607,9343,127,47],[274423,131071,16381,15607,9343,127,103,47],[210943,34303,16381,15607,9343,127,47],[274423,210943,16381,15607,9343,127,47],[274423,16381,15607,9343,127,103,47],[210943,131071,50383,16381,15607,9343,127],[210943,131071,68071,16381,15607,9343,47],[262111,131071,52321,34303,15607,9343,47],[274423,262111,131071,52321,15607,9343,47],[274423,131071,52321,15607,9343,8191,47],[274423,262111,52321,15607,9343,47],[249727,131071,52321,34303,16381,9343,47]]
-def u25 : List (List ℕ) := [[274423,249727,131071,52321,16381,9343,47],[274423,131071,52321,16381,9343,1951,47],[274423,249727,52321,16381,9343,47],[274423,131071,16381,15607,13723,13183,127],[274423,16381,15607,13723,13183,127],[272287,131071,16381,15607,13723,13183],[272287,16381,15607,13723,13183],[274423,262111,131071,15607,13723,13183,127],[274423,131071,18541,16381,15607,13183,47],[274423,18541,16381,15607,13183,47],[274423,149503,131071,16381,15607,13183,127,47],[274423,131071,52321,16381,15607,13723],[274423,52321,16381,15607,13723],[274423,131071,26161,16381,15607,13723],[499423,68071,16381,13183,9343,47],[524287,499423,68071,16381,13183,9343,47],[524287,68071,16381,15607,13183,9343,47],[499423,272287,131071,16381,13183,9343,47],[524287,499423,272287,131071,16381,13183,9343,47],[524287,272287,131071,16381,15607,13183,9343,47],[499423,131071,16381,13183,9343,127,67,47],[524287,499423,131071,16381,13183,9343,127,67,47],[524287,131071,16381,15607,13183,9343,127,67,47],[499423,272287,16381,13183,9343,47],[524287,499423,272287,16381,13183,9343,47],[524287,272287,16381,15607,13183,9343,47],[499423,16381,13183,9343,127,67,47],[524287,499423,16381,13183,9343,127,67,47],[524287,16381,15607,13183,9343,127,67,47],[499423,274423,262111,131071,13183,9343,127,47],[524221,499423,274423,131071,13183,9343,127,47],[524287,524221,499423,274423,131071,13183,9343,127,47]]
-def u26 : List (List ℕ) := [[524287,499423,274423,262111,131071,13183,9343,127,47],[524221,274423,131071,15607,13183,9343,127,47],[524287,524221,274423,131071,15607,13183,9343,127,47],[524287,274423,262111,131071,15607,13183,9343,127,47],[499423,262111,131071,34303,13183,9343,127,47],[524221,499423,131071,34303,13183,9343,127,47],[524287,524221,499423,131071,34303,13183,9343,127,47],[524287,499423,262111,131071,34303,13183,9343,127,47],[524221,131071,34303,15607,13183,9343,127,47],[524287,524221,131071,34303,15607,13183,9343,127,47],[524287,262111,131071,34303,15607,13183,9343,127,47],[499423,274423,131071,13183,9343,8191,127,47],[524287,499423,274423,131071,13183,9343,8191,127,47],[524287,274423,131071,15607,13183,9343,8191,127,47],[524287,499423,131071,34303,13183,9343,8191,127,47],[524287,131071,34303,15607,13183,9343,8191,127,47],[524287,524221,499423,274423,13183,9343,127,47],[524287,274423,249727,131071,16381,13183,9343,127,47],[524287,249727,131071,34303,16381,13183,9343,127,47],[524287,366787,274423,131071,16381,13183,9343,127],[524287,274423,131071,16381,13183,9343,1951,127,47],[499423,274423,52321,16381,9343,47],[524287,499423,274423,52321,16381,9343,47],[524287,274423,52321,16381,15607,9343,47],[499423,52321,34303,16381,9343,47],[524287,499423,52321,34303,16381,9343,47],[524287,52321,34303,16381,15607,9343,47],[499423,274423,131071,26161,16381,9343,47],[524287,499423,274423,131071,26161,16381,9343,47],[524287,274423,131071,26161,16381,15607,9343,47],[499423,131071,34303,26161,16381,9343,47],[524287,499423,131071,34303,26161,16381,9343,47]]
-def u27 : List (List ℕ) := [[524287,131071,34303,26161,16381,15607,9343,47],[499423,274423,26161,16381,9343,47],[524287,499423,274423,26161,16381,9343,47],[524287,274423,26161,16381,15607,9343,47],[499423,34303,26161,16381,9343,47],[524287,499423,34303,26161,16381,9343,47],[524287,34303,26161,16381,15607,9343,47],[403063,131071,52321,16381,15607,9343],[499423,403063,131071,52321,16381,9343],[524287,499423,403063,131071,52321,16381,9343],[524287,403063,131071,52321,16381,15607,9343],[499423,131071,52321,50383,16381,9343],[524287,499423,131071,52321,50383,16381,9343],[524287,131071,52321,50383,16381,15607,9343],[403063,52321,16381,15607,9343],[499423,403063,52321,16381,9343],[524287,499423,403063,52321,16381,9343],[524287,403063,52321,16381,15607,9343],[499423,52321,50383,16381,9343],[524287,499423,52321,50383,16381,9343],[524287,52321,50383,16381,15607,9343],[403063,131071,26161,16381,15607,9343],[499423,403063,131071,26161,16381,9343],[524287,499423,403063,131071,26161,16381,9343],[524287,403063,131071,26161,16381,15607,9343],[499423,131071,50383,26161,16381,9343],[524287,499423,131071,50383,26161,16381,9343],[524287,131071,50383,26161,16381,15607,9343],[524287,499423,403063,26161,16381,9343],[499423,131071,52321,16381,9343,67,47],[524287,499423,131071,52321,16381,9343,67,47],[524287,131071,52321,16381,15607,9343,67,47]]
-def u28 : List (List ℕ) := [[524287,499423,52321,16381,9343,67,47],[524287,52321,16381,15607,9343,67,47],[499423,131071,16381,13183,9781,127,47],[524287,499423,131071,16381,13183,9781,127,47],[524287,131071,16381,15607,13183,9781,127,47],[499423,16381,13183,9781,127,47],[524287,499423,16381,13183,9781,127,47],[524287,16381,15607,13183,9781,127,47],[524287,499423,131071,52321,16381,9781,47],[524287,131071,52321,16381,15607,9781,47],[499423,274423,131071,16381,13723,13183,127],[524287,499423,274423,131071,16381,13723,13183,127],[524287,274423,131071,16381,15607,13723,13183,127],[499423,131071,34303,16381,13723,13183,127],[524287,499423,131071,34303,16381,13723,13183,127],[524287,131071,34303,16381,15607,13723,13183,127],[499423,274423,16381,13723,13183,127],[524287,499423,274423,16381,13723,13183,127],[524287,274423,16381,15607,13723,13183,127],[499423,34303,16381,13723,13183,127],[524287,499423,34303,16381,13723,13183,127],[524287,34303,16381,15607,13723,13183,127],[499423,131071,68071,16381,13723,13183],[524287,499423,131071,68071,16381,13723,13183],[524287,131071,68071,16381,15607,13723,13183],[499423,274423,131071,18541,16381,13183,47],[524287,499423,274423,131071,18541,16381,13183,47],[524287,274423,131071,18541,16381,15607,13183,47],[499423,131071,34303,18541,16381,13183,47],[524287,499423,131071,34303,18541,16381,13183,47],[524287,131071,34303,18541,16381,15607,13183,47],[524287,499423,274423,18541,16381,13183,47]]
-def u29 : List (List ℕ) := [[499423,274423,131071,52321,16381,13723],[524287,499423,274423,131071,52321,16381,13723],[524287,274423,131071,52321,16381,15607,13723],[524287,499423,131071,52321,34303,16381,13723],[524287,131071,52321,34303,16381,15607,13723],[524287,131071,16381,13183,11467,9343,2143,127],[770047,499423,68071,16381,13183,9343],[770047,524287,68071,16381,15607,13183,9343],[1048573,770047,68071,16381,15607,13183,9343],[1048573,68071,16381,15607,13183,9343,47],[770047,68071,16381,15607,13183,9343],[770047,524287,499423,272287,131071,16381,13183,9343],[1048573,770047,499423,272287,131071,16381,13183,9343],[1048573,499423,272287,131071,16381,13183,9343,47],[770047,499423,272287,131071,16381,13183,9343],[770047,524287,272287,131071,16381,15607,13183,9343],[1048573,770047,272287,131071,16381,15607,13183,9343],[1048573,272287,131071,16381,15607,13183,9343,47],[770047,272287,131071,16381,15607,13183,9343],[770047,524287,499423,131071,16381,13183,9343,127,67],[1048573,770047,499423,131071,16381,13183,9343,127,67],[1048573,499423,131071,16381,13183,9343,127,67,47],[770047,499423,131071,16381,13183,9343,127,67],[770047,524287,131071,16381,15607,13183,9343,127,67],[1048573,770047,131071,16381,15607,13183,9343,127,67],[1048573,131071,16381,15607,13183,9343,127,67,47],[770047,131071,16381,15607,13183,9343,127,67],[770047,524287,499423,272287,16381,13183,9343],[1048573,770047,499423,272287,16381,13183,9343],[1048573,499423,272287,16381,13183,9343,47],[770047,499423,272287,16381,13183,9343],[770047,524287,272287,16381,15607,13183,9343]]
-def u30 : List (List ℕ) := [[1048573,770047,272287,16381,15607,13183,9343],[1048573,272287,16381,15607,13183,9343,47],[770047,272287,16381,15607,13183,9343],[770047,524287,499423,16381,13183,9343,127,67],[1048573,770047,499423,16381,13183,9343,127,67],[1048573,499423,16381,13183,9343,127,67,47],[770047,499423,16381,13183,9343,127,67],[770047,524287,16381,15607,13183,9343,127,67],[1048573,770047,16381,15607,13183,9343,127,67],[1048573,16381,15607,13183,9343,127,67,47],[770047,16381,15607,13183,9343,127,67],[1048573,499423,274423,52321,16381,9343,47],[770047,499423,274423,52321,16381,9343],[770047,524287,274423,52321,16381,15607,9343],[1048573,770047,274423,52321,16381,15607,9343],[1048573,274423,52321,16381,15607,9343,47],[770047,274423,52321,16381,15607,9343],[770047,524287,499423,52321,34303,16381,9343],[1048573,770047,499423,52321,34303,16381,9343],[1048573,499423,52321,34303,16381,9343,47],[770047,499423,52321,34303,16381,9343],[770047,524287,52321,34303,16381,15607,9343],[1048573,770047,52321,34303,16381,15607,9343],[1048573,52321,34303,16381,15607,9343,47],[770047,52321,34303,16381,15607,9343],[770047,524287,499423,274423,131071,26161,16381,9343],[1048573,770047,499423,274423,131071,26161,16381,9343],[1048573,499423,274423,131071,26161,16381,9343,47],[770047,499423,274423,131071,26161,16381,9343],[770047,524287,274423,131071,26161,16381,15607,9343],[1048573,770047,274423,131071,26161,16381,15607,9343],[1048573,274423,131071,26161,16381,15607,9343,47]]
-def u31 : List (List ℕ) := [[770047,274423,131071,26161,16381,15607,9343],[770047,524287,499423,131071,34303,26161,16381,9343],[1048573,770047,499423,131071,34303,26161,16381,9343],[1048573,499423,131071,34303,26161,16381,9343,47],[770047,499423,131071,34303,26161,16381,9343],[770047,524287,131071,34303,26161,16381,15607,9343],[1048573,770047,131071,34303,26161,16381,15607,9343],[1048573,131071,34303,26161,16381,15607,9343,47],[1048573,770047,499423,274423,26161,16381,9343],[1048573,499423,403063,131071,52321,16381,9343],[1048573,403063,131071,52321,16381,15607,9343],[1048573,499423,131071,52321,50383,16381,9343],[1048573,131071,52321,50383,16381,15607,9343],[1048573,499423,403063,52321,16381,9343],[1048573,403063,52321,16381,15607,9343],[1048573,499423,52321,50383,16381,9343],[1048573,52321,50383,16381,15607,9343],[770047,524287,499423,131071,16381,13183,9781,127],[1048573,770047,499423,131071,16381,13183,9781,127],[1048573,499423,131071,16381,13183,9781,127,47],[770047,499423,131071,16381,13183,9781,127],[770047,524287,131071,16381,15607,13183,9781,127],[1048573,770047,131071,16381,15607,13183,9781,127],[1048573,131071,16381,15607,13183,9781,127,47],[770047,131071,16381,15607,13183,9781,127],[1048573,770047,499423,16381,13183,9781,127],[1048573,499423,274423,131071,16381,13723,13183,127],[1048573,274423,131071,16381,15607,13723,13183,127],[1048573,499423,131071,34303,16381,13723,13183,127],[1048573,131071,34303,16381,15607,13723,13183,127],[1048573,499423,274423,16381,13723,13183,127],[1048573,274423,16381,15607,13723,13183,127]]
-def u32 : List (List ℕ) := [[1756483,524287,499423,68071,16381,13183],[2178271,524287,499423,16381,13183,9343,47],[2178271,770047,499423,16381,13183,9343],[1756483,499423,68071,16381,13183],[2178271,1756483,499423,16381,13183],[2178271,499423,16381,13183,9343,47],[2178271,1048573,770047,16381,15607,13183,9343],[2178271,770047,524287,16381,15607,13183,9343],[1756483,1048573,68071,16381,15607,13183],[2178271,1756483,1048573,16381,15607,13183],[2178271,1048573,16381,15607,13183,9343,47],[1756483,524287,68071,16381,15607,13183],[2178271,1756483,524287,16381,15607,13183],[2178271,524287,16381,15607,13183,9343,47],[2178271,770047,16381,15607,13183,9343],[1756483,68071,16381,15607,13183],[2178271,1756483,16381,15607,13183],[2178271,16381,15607,13183,9343,47],[1756483,1048573,499423,272287,131071,16381,13183],[1756483,524287,499423,272287,131071,16381,13183],[1756483,499423,272287,131071,16381,13183],[1756483,1048573,272287,131071,16381,15607,13183],[1756483,524287,272287,131071,16381,15607,13183],[1756483,272287,131071,16381,15607,13183],[1251961,1048573,770047,499423,131071,16381,13183,127],[1251961,770047,524287,499423,131071,16381,13183,127],[1251961,1048573,499423,131071,16381,13183,127,47],[1599691,1048573,499423,131071,16381,13183,9343],[1756483,1048573,499423,131071,16381,13183,127,67],[1251961,524287,499423,131071,16381,13183,127,47],[1599691,524287,499423,131071,16381,13183,9343],[1756483,524287,499423,131071,16381,13183,127,67]]
-def u33 : List (List ℕ) := [[1251961,770047,499423,131071,16381,13183,127],[1251961,499423,131071,16381,13183,127,47],[1251961,1048573,770047,131071,16381,15607,13183,127],[2091337,1048573,770047,131071,16381,13183,9343,127],[1251961,770047,524287,131071,16381,15607,13183,127],[2091337,770047,524287,131071,16381,13183,9343,127],[1251961,1048573,131071,16381,15607,13183,127,47],[1599691,1048573,131071,16381,15607,13183,9343],[1756483,1048573,131071,16381,15607,13183,127,67],[2091337,1756483,1048573,131071,16381,13183,127],[2091337,1048573,131071,16381,13183,9343,127,47],[1251961,524287,131071,16381,15607,13183,127,47],[1756483,524287,131071,16381,15607,13183,127,67],[2091337,1756483,524287,131071,16381,13183,127],[2091337,524287,131071,16381,13183,9343,127,47],[1674271,131071,34303,16381,15607,9343,47],[1756483,131071,52321,34303,16381,15607],[1674271,524287,499423,274423,16381,9343,47],[2195383,1674271,524287,499423,16381,9343,47],[1756483,524287,499423,274423,52321,16381],[2195383,1756483,524287,499423,52321,16381],[2195383,524287,499423,52321,16381,9343,47],[1674271,770047,499423,274423,16381,9343],[2195383,1674271,770047,499423,16381,9343],[2195383,770047,499423,52321,16381,9343],[1674271,499423,274423,16381,9343,47],[1756483,1674271,499423,274423,16381],[2195383,1756483,1674271,499423,16381],[2195383,1674271,499423,16381,9343,47],[1756483,499423,274423,52321,16381],[2195383,1756483,499423,52321,16381],[2195383,499423,52321,16381,9343,47]]
-def u34 : List (List ℕ) := [[1674271,1048573,770047,274423,16381,15607,9343],[2195383,1048573,770047,52321,16381,15607,9343],[1674271,770047,524287,274423,16381,15607,9343],[2195383,1674271,770047,524287,16381,15607,9343],[2195383,770047,524287,52321,16381,15607,9343],[1674271,1048573,274423,16381,15607,9343,47],[1756483,1674271,1048573,274423,16381,15607],[2195383,1756483,1674271,1048573,16381,15607],[2195383,1674271,1048573,16381,15607,9343,47],[1756483,1048573,274423,52321,16381,15607],[2195383,1756483,1048573,52321,16381,15607],[2195383,1048573,52321,16381,15607,9343,47],[1674271,524287,274423,16381,15607,9343,47],[1756483,1674271,524287,274423,16381,15607],[2195383,1756483,1674271,524287,16381,15607],[2195383,1674271,524287,16381,15607,9343,47],[1756483,524287,274423,52321,16381,15607],[2195383,1756483,524287,52321,16381,15607],[2195383,524287,52321,16381,15607,9343,47],[1674271,770047,274423,16381,15607,9343],[2195383,1674271,770047,16381,15607,9343],[2195383,770047,52321,16381,15607,9343],[1674271,274423,16381,15607,9343,47],[1756483,1674271,274423,16381,15607],[2195383,1756483,1674271,16381,15607],[2195383,1674271,16381,15607,9343,47],[1756483,274423,52321,16381,15607],[2195383,1756483,52321,16381,15607],[2195383,52321,16381,15607,9343,47],[1674271,1048573,770047,499423,34303,16381,9343],[1674271,770047,524287,499423,34303,16381,9343],[1674271,1048573,499423,34303,16381,9343,47]]
-def u35 : List (List ℕ) := [[1756483,1674271,1048573,499423,34303,16381],[1756483,1048573,499423,52321,34303,16381],[1674271,524287,499423,34303,16381,9343,47],[1756483,1674271,524287,499423,34303,16381],[1756483,524287,499423,52321,34303,16381],[1674271,770047,499423,34303,16381,9343],[1674271,499423,34303,16381,9343,47],[1756483,1674271,499423,34303,16381],[1756483,499423,52321,34303,16381],[1674271,1048573,770047,34303,16381,15607,9343],[1674271,770047,524287,34303,16381,15607,9343],[1674271,1048573,34303,16381,15607,9343,47],[1756483,1674271,1048573,34303,16381,15607],[1756483,1048573,52321,34303,16381,15607],[1674271,524287,34303,16381,15607,9343,47],[1756483,1674271,524287,34303,16381,15607],[1756483,524287,52321,34303,16381,15607],[1674271,770047,34303,16381,15607,9343],[1674271,34303,16381,15607,9343,47],[2195383,1048573,770047,499423,131071,26161,16381,9343],[1674271,1048573,499423,403063,131071,16381,9343],[1674271,524287,499423,403063,131071,16381,9343],[1674271,499423,403063,131071,16381,9343],[1674271,1048573,403063,131071,16381,15607,9343],[1674271,524287,403063,131071,16381,15607,9343],[1674271,403063,131071,16381,15607,9343],[1674271,1048573,499423,131071,50383,16381,9343],[1674271,524287,499423,131071,50383,16381,9343],[1674271,499423,131071,50383,16381,9343],[1674271,1048573,131071,50383,16381,15607,9343],[1674271,524287,131071,50383,16381,15607,9343],[2195383,1048573,499423,131071,16381,13723,13183,127]]
-def u36 : List (List ℕ) := [[2195383,524287,499423,131071,16381,13723,13183,127],[2195383,1048573,131071,16381,15607,13723,13183,127],[2478403,524287,499423,68071,16381,9343],[3079627,524287,499423,68071,13183,9343],[2478403,2178271,499423,16381,9343],[3079627,2178271,499423,13183,9343],[2478403,499423,68071,16381,9343],[3079627,499423,68071,13183,9343],[2478403,2178271,1048573,16381,15607,9343],[3079627,2178271,1048573,15607,13183,9343],[2478403,1048573,68071,16381,15607,9343],[3079627,1048573,68071,15607,13183,9343],[2478403,2178271,524287,16381,15607,9343],[3079627,2178271,524287,15607,13183,9343],[2478403,524287,68071,16381,15607,9343],[3079627,524287,68071,15607,13183,9343],[4194271,1048573,770047,499423,272287,16381,13183,9343],[4194271,770047,524287,499423,272287,16381,13183,9343],[4194271,1756483,1048573,499423,272287,16381,13183],[2478403,1048573,499423,272287,131071,16381,9343],[4194271,2478403,1048573,499423,272287,16381,9343],[3079627,1048573,499423,272287,131071,13183,9343],[4194271,3079627,1048573,499423,272287,13183,9343],[4194271,1048573,499423,272287,16381,13183,9343,47],[4194271,1756483,524287,499423,272287,16381,13183],[2478403,524287,499423,272287,131071,16381,9343],[4194271,2478403,524287,499423,272287,16381,9343],[3079627,524287,499423,272287,131071,13183,9343],[4194271,3079627,524287,499423,272287,13183,9343],[4194271,524287,499423,272287,16381,13183,9343,47],[4194271,770047,499423,272287,16381,13183,9343],[4194271,1048573,770047,272287,16381,15607,13183,9343]]
-def u37 : List (List ℕ) := [[4194271,770047,524287,272287,16381,15607,13183,9343],[4194271,1756483,1048573,272287,16381,15607,13183],[4194271,1048573,272287,16381,15607,13183,9343,47],[3348481,1251961,1048573,770047,499423,131071,16381],[4194271,3348481,1251961,1048573,770047,499423,16381],[4194271,1251961,1048573,770047,499423,16381,13183,127],[4194271,1048573,770047,499423,16381,13183,9343,127,67],[3079627,1674271,131071,34303,15607,9343],[4194271,1674271,34303,16381,15607,9343,47],[4194271,1756483,52321,34303,16381,15607],[3079627,131071,52321,34303,15607,9343],[4194271,3079627,52321,34303,15607,9343],[4194271,52321,34303,16381,15607,9343,47],[3079627,1674271,524287,499423,274423,9343],[3079627,2195383,524287,499423,52321,9343],[3079627,524287,499423,274423,52321,9343],[3079627,2195383,1674271,499423,9343],[3079627,1674271,499423,274423,9343],[3079627,2195383,499423,52321,9343],[3079627,499423,274423,52321,9343],[3079627,2195383,1674271,1048573,15607,9343],[3079627,1674271,1048573,274423,15607,9343],[3079627,2195383,1048573,52321,15607,9343],[3079627,1048573,274423,52321,15607,9343],[3079627,2195383,1674271,524287,15607,9343],[3079627,1674271,524287,274423,15607,9343],[3079627,2195383,524287,52321,15607,9343],[3079627,524287,274423,52321,15607,9343],[3079627,1674271,1048573,499423,34303,9343],[3079627,1048573,499423,52321,34303,9343],[3079627,1674271,524287,499423,34303,9343],[4194271,1674271,1048573,499423,403063,16381,9343]]
-def u38 : List (List ℕ) := [[4194271,1048573,499423,403063,52321,16381,9343],[4194271,1674271,524287,499423,403063,16381,9343],[4194271,524287,499423,403063,52321,16381,9343],[4194271,1674271,1048573,403063,16381,15607,9343],[8713087,1756483,524287,499423,16381,13183],[8713087,2478403,524287,499423,16381,9343],[8713087,3079627,524287,499423,13183,9343],[8713087,524287,499423,16381,13183,9343,47],[8713087,770047,499423,16381,13183,9343],[8713087,1048573,770047,16381,15607,13183,9343],[8713087,770047,524287,16381,15607,13183,9343],[8713087,1756483,1048573,16381,15607,13183],[8713087,2478403,1048573,16381,15607,9343],[8713087,3079627,1048573,15607,13183,9343],[8713087,1048573,16381,15607,13183,9343,47],[6697087,4194271,1756483,34303,16381,15607],[6697087,1756483,131071,34303,16381,15607],[6697087,4194271,3079627,34303,15607,9343],[6697087,3079627,131071,34303,15607,9343],[6697087,4194271,34303,16381,15607,9343,47],[6697087,131071,34303,16381,15607,9343,47],[6697087,1048573,499423,274423,16381,9343,47],[6697087,1756483,524287,499423,274423,16381],[6697087,3079627,2195383,524287,499423,9343],[6697087,2195383,524287,499423,16381,9343,47],[6697087,3079627,524287,499423,274423,9343],[6697087,524287,499423,274423,16381,9343,47],[6697087,2195383,770047,499423,16381,9343],[6697087,770047,499423,274423,16381,9343],[6697087,2195383,1048573,770047,16381,15607,9343],[6697087,1048573,770047,274423,16381,15607,9343],[6697087,2195383,770047,524287,16381,15607,9343]]
-def u39 : List (List ℕ) := [[6697087,770047,524287,274423,16381,15607,9343],[6697087,2195383,1756483,1048573,16381,15607],[6697087,1756483,1048573,274423,16381,15607],[6697087,3079627,2195383,1048573,15607,9343],[6697087,2195383,1048573,16381,15607,9343,47],[6697087,3079627,1048573,274423,15607,9343],[6697087,1048573,274423,16381,15607,9343,47],[6697087,2195383,1756483,524287,16381,15607],[16777183,8713087,1756483,499423,16381,13183],[16777183,1756483,499423,68071,16381,13183],[16777183,2178271,499423,16381,13183,9343,47],[16777183,8713087,2478403,499423,16381,9343],[16777183,2478403,499423,68071,16381,9343],[16777183,8713087,3079627,499423,13183,9343],[16777183,3079627,499423,68071,13183,9343],[16777183,8713087,499423,16381,13183,9343,47],[12797347,524287,499423,16381,13183,9343],[16777183,12797347,499423,16381,13183,9343],[16777183,499423,68071,16381,13183,9343,47],[16777183,2178271,770047,16381,15607,13183,9343],[16777183,2195383,1674271,499423,16381,9343,47],[16777183,3079627,1674271,499423,274423,9343],[16777183,1674271,499423,274423,16381,9343,47],[16777183,2195383,1756483,499423,52321,16381],[16777183,6697087,1756483,499423,274423,16381],[16777183,1756483,499423,274423,52321,16381],[16777183,6697087,3079627,2195383,499423,9343],[16777183,3079627,2195383,499423,52321,9343],[16777183,6697087,2195383,499423,16381,9343,47],[16777183,2195383,499423,52321,16381,9343,47],[16777183,6697087,3079627,499423,274423,9343],[16777183,3079627,499423,274423,52321,9343]]
-def u40 : List (List ℕ) := [[16777183,6697087,499423,274423,16381,9343,47],[16777183,499423,274423,52321,16381,9343,47],[16777183,2195383,1674271,770047,16381,15607,9343],[33548287,8713087,1756483,524287,499423,13183],[33548287,16777183,1756483,499423,68071,13183],[33548287,1756483,524287,499423,68071,13183],[33548287,16777183,2178271,499423,13183,9343,47],[33548287,2178271,524287,499423,13183,9343,47],[33548287,16777183,8713087,2478403,499423,9343],[33548287,8713087,2478403,524287,499423,9343],[33548287,16777183,2478403,499423,68071,9343],[33548287,2478403,524287,499423,68071,9343],[33548287,16777183,8713087,499423,13183,9343,47],[33548287,2178271,1048573,770047,15607,13183,9343],[33548287,8713087,1048573,770047,15607,13183,9343],[33548287,1048573,770047,68071,15607,13183,9343],[33548287,4194271,1674271,34303,15607,9343,47],[33554167,33548287,1674271,34303,15607,9343,47],[33554167,1674271,34303,16381,15607,9343,47],[33548287,1674271,131071,34303,15607,9343,47],[33548287,6697087,4194271,1756483,34303,15607],[33554167,33548287,6697087,1756483,34303,15607],[33554167,6697087,1756483,34303,16381,15607],[26788351,4194271,1756483,34303,16381,15607],[33548287,26788351,4194271,1756483,34303,15607],[33554167,33548287,26788351,1756483,34303,15607],[33554167,26788351,1756483,34303,16381,15607],[33548287,4194271,1756483,52321,34303,15607],[33554167,33548287,1756483,52321,34303,15607],[33554167,1756483,52321,34303,16381,15607],[33548287,6697087,1756483,131071,34303,15607],[26788351,1756483,131071,34303,16381,15607]]
-def u41 : List (List ℕ) := [[33548287,26788351,1756483,131071,34303,15607],[33548287,1756483,131071,52321,34303,15607],[33554167,6697087,3079627,34303,15607,9343],[26788351,4194271,3079627,34303,15607,9343],[33554167,26788351,3079627,34303,15607,9343],[33554167,3079627,52321,34303,15607,9343],[33548287,6697087,1048573,499423,274423,9343,47],[26788351,1048573,499423,274423,16381,9343,47],[33548287,26788351,1048573,499423,274423,9343,47],[33548287,1048573,499423,274423,52321,9343,47],[33548287,16777183,2195383,1674271,499423,9343,47],[33548287,2195383,1674271,524287,499423,9343,47],[33548287,16777183,1674271,499423,274423,9343,47],[33548287,1674271,524287,499423,274423,9343,47],[26788351,16777183,2195383,1756483,499423,16381],[33548287,26788351,16777183,2195383,1756483,499423],[33548287,16777183,2195383,1756483,499423,52321],[26788351,2195383,1756483,524287,499423,16381],[33548287,26788351,2195383,1756483,524287,499423],[33548287,2195383,1756483,524287,499423,52321],[33548287,16777183,6697087,1756483,499423,274423],[33548287,6697087,1756483,524287,499423,274423],[26788351,16777183,1756483,499423,274423,16381],[33548287,26788351,16777183,1756483,499423,274423],[33548287,16777183,1756483,499423,274423,52321],[26788351,16777183,3079627,2195383,499423,9343],[26788351,3079627,2195383,524287,499423,9343],[33548287,16777183,6697087,2195383,499423,9343,47],[33548287,6697087,2195383,524287,499423,9343,47],[33548287,1674271,1048573,770047,274423,15607,9343],[33548287,6697087,2195383,1048573,770047,15607,9343],[26788351,2195383,1048573,770047,16381,15607,9343]]
-def u42 : List (List ℕ) := [[33548287,26788351,2195383,1048573,770047,15607,9343],[33548287,2195383,1048573,770047,52321,15607,9343],[63926143,33548287,8713087,1756483,524287,13183],[63926143,8713087,1756483,524287,16381,13183],[63926143,33548287,16777183,1756483,68071,13183],[63926143,16777183,1756483,68071,16381,13183],[63926143,33548287,1756483,524287,68071,13183],[63926143,1756483,524287,68071,16381,13183],[63926143,33548287,16777183,2178271,13183,9343,47],[63926143,16777183,2178271,16381,13183,9343,47],[63926143,33548287,2178271,524287,13183,9343,47],[63926143,2178271,524287,16381,13183,9343,47],[63926143,33548287,16777183,8713087,2478403,9343],[63926143,16777183,8713087,2478403,16381,9343],[63926143,33548287,8713087,2478403,524287,9343],[63926143,8713087,2478403,524287,16381,9343],[63926143,33548287,16777183,2478403,68071,9343],[63926143,16777183,8713087,3079627,13183,9343],[67108351,3079627,1674271,34303,15607,9343],[63926143,33548287,6697087,1048573,274423,9343,47],[63926143,6697087,1048573,274423,16381,9343,47],[63926143,33548287,26788351,1048573,274423,9343,47],[63926143,26788351,1048573,274423,16381,9343,47],[63926143,33548287,1048573,274423,52321,9343,47],[63926143,1048573,274423,52321,16381,9343,47],[63926143,33548287,16777183,2195383,1674271,9343,47],[63926143,16777183,2195383,1674271,16381,9343,47],[63926143,33548287,2195383,1674271,524287,9343,47],[63926143,2195383,1674271,524287,16381,9343,47],[63926143,16777183,3079627,1674271,274423,9343],[63926143,3079627,1674271,524287,274423,9343],[63926143,26788351,16777183,2195383,1756483,16381]]
-def u43 : List (List ℕ) := [[63926143,33548287,16777183,2195383,1756483,52321],[63926143,16777183,2195383,1756483,52321,16381],[63926143,33548287,26788351,2195383,1756483,524287],[63926143,26788351,2195383,1756483,524287,16381],[63926143,33548287,2195383,1756483,524287,52321],[63926143,2195383,1756483,524287,52321,16381],[63926143,16777183,6697087,3079627,2195383,9343],[63926143,6697087,3079627,2195383,524287,9343],[139409407,63926143,33548287,16777183,1756483,13183],[139409407,33548287,16777183,1756483,499423,13183],[139409407,63926143,16777183,1756483,16381,13183],[139409407,16777183,1756483,499423,16381,13183],[139409407,63926143,33548287,1756483,524287,13183],[214306783,33554167,33548287,1756483,34303,15607],[214306783,63926143,33548287,1048573,274423,9343,47],[214306783,33548287,1048573,499423,274423,9343,47],[197096191,63926143,6697087,1048573,274423,9343],[214306783,197096191,63926143,1048573,274423,9343],[214306783,63926143,1048573,274423,16381,9343,47],[197096191,6697087,1048573,499423,274423,9343],[214306783,197096191,1048573,499423,274423,9343],[214306783,1048573,499423,274423,16381,9343,47],[197096191,63926143,16777183,2195383,1674271,9343],[197096191,16777183,2195383,1674271,499423,9343],[306151423,33548287,2178271,1048573,770047,15607,13183],[306151423,214306783,63926143,33548287,1048573,274423,47],[306151423,63926143,33548287,6697087,1048573,274423,47],[306151423,214306783,33548287,1048573,499423,274423,47],[306151423,33548287,6697087,1048573,499423,274423,47],[306151423,214306783,197096191,63926143,1048573,274423],[306151423,214306783,63926143,1048573,274423,16381,47],[306151423,33548287,16777183,2195383,1674271,499423,47]]
-def u44 : List (List ℕ) := [[306151423,197096191,63926143,16777183,2195383,1674271],[306151423,63926143,16777183,2195383,1674271,16381,47],[2147483647,16777183,8713087,1756483,499423,16381,13183],[2147477503,306151423,33548287,2178271,770047,15607,13183],[2147483647,2147477503,306151423,33548287,2178271,770047,15607,13183],[2147483647,306151423,33548287,2178271,1048573,770047,15607,13183],[2147483647,2147477503,1166529607,33548287,2178271,770047,13183],[2147483647,1166529607,33548287,2178271,1048573,770047,13183],[2147483647,2147477503,33548287,2178271,770047,15607,13183,9343],[2147483647,33548287,2178271,1048573,770047,15607,13183,9343],[2147477503,306151423,214306783,63926143,33548287,274423,47],[2147483647,2147477503,306151423,214306783,63926143,33548287,274423,47],[2147483647,306151423,214306783,63926143,33548287,1048573,274423,47],[2147477503,214306783,63926143,33548287,274423,9343,47],[2147483647,2147477503,214306783,63926143,33548287,274423,9343,47],[2147483647,214306783,63926143,33548287,1048573,274423,9343,47],[2147477503,306151423,63926143,33548287,6697087,274423,47],[2147483647,2147477503,306151423,63926143,33548287,6697087,274423,47],[2147483647,306151423,63926143,33548287,6697087,1048573,274423,47],[2147483647,63926143,33548287,16777183,2195383,1674271,9343,47],[2147483647,33548287,26788351,16777183,2195383,1756483,499423],[3154110403,2147483647,63926143,33548287,2195383,1674271,9343],[3154110403,63926143,33548287,2195383,1674271,9343],[8182546303,2147483647,2147477503,306151423,214306783,33548287,274423,47],[8182546303,3154110403,2147483647,33548287,2195383,1674271,9343],[8182546303,2147483647,33548287,16777183,2195383,1674271,9343,47],[8182546303,3154110403,33548287,2195383,1674271,9343],[8182546303,33548287,16777183,2195383,1674271,9343,47]]
-def d (k : ℕ) : List ℕ := (([u0,u1,u2,u3,u4,u5,u6,u7,u8,u9,u10,u11,u12,u13,u14,u15,u16,u17,u18,u19,u20,u21,u22,u23,u24,u25,u26,u27,u28,u29,u30,u31,u32,u33,u34,u35,u36,u37,u38,u39,u40,u41,u42,u43,u44][k/32]?.getD [])[k%32]?).getD []
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b0 : r0b0.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b1 : r0b1.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b2 : r0b2.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b3 : r0b3.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b4 : r0b4.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b5 : r0b5.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b6 : r0b6.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b7 : r0b7.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b8 : r0b8.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b9 : r0b9.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b10 : r0b10.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b11 : r0b11.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b12 : r0b12.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b13 : r0b13.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b14 : r0b14.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b15 : r0b15.all (quickRow f d w l0 547) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr0b16 : r0b16.all (quickRow f d w l0 547) = true := by decide +kernel
-theorem checked0 : rows0.all (rowCheck f w l0 547) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows0,List.all_append,cr0b0,cr0b1,cr0b2,cr0b3,cr0b4,cr0b5,cr0b6,cr0b7,cr0b8,cr0b9,cr0b10,cr0b11,cr0b12,cr0b13,cr0b14,cr0b15,cr0b16,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b0 : r1b0.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b1 : r1b1.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b2 : r1b2.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b3 : r1b3.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b4 : r1b4.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b5 : r1b5.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b6 : r1b6.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b7 : r1b7.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b8 : r1b8.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b9 : r1b9.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b10 : r1b10.all (quickRow f d w l1 1094) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr1b11 : r1b11.all (quickRow f d w l1 1094) = true := by decide +kernel
-theorem checked1 : rows1.all (rowCheck f w l1 1094) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows1,List.all_append,cr1b0,cr1b1,cr1b2,cr1b3,cr1b4,cr1b5,cr1b6,cr1b7,cr1b8,cr1b9,cr1b10,cr1b11,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b0 : r2b0.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b1 : r2b1.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b2 : r2b2.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b3 : r2b3.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b4 : r2b4.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b5 : r2b5.all (quickRow f d w l2 2188) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr2b6 : r2b6.all (quickRow f d w l2 2188) = true := by decide +kernel
-theorem checked2 : rows2.all (rowCheck f w l2 2188) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows2,List.all_append,cr2b0,cr2b1,cr2b2,cr2b3,cr2b4,cr2b5,cr2b6,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr3b0 : r3b0.all (quickRow f d w l3 4376) = true := by decide +kernel
-theorem checked3 : rows3.all (rowCheck f w l3 4376) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows3,List.all_append,cr3b0,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr4b0 : r4b0.all (quickRow f d w l4 8752) = true := by decide +kernel
-theorem checked4 : rows4.all (rowCheck f w l4 8752) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows4,List.all_append,cr4b0,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b0 : r5b0.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b1 : r5b1.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b2 : r5b2.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b3 : r5b3.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b4 : r5b4.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b5 : r5b5.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b6 : r5b6.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b7 : r5b7.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b8 : r5b8.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b9 : r5b9.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b10 : r5b10.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b11 : r5b11.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b12 : r5b12.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b13 : r5b13.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b14 : r5b14.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b15 : r5b15.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b16 : r5b16.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b17 : r5b17.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b18 : r5b18.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b19 : r5b19.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b20 : r5b20.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b21 : r5b21.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b22 : r5b22.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b23 : r5b23.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b24 : r5b24.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b25 : r5b25.all (quickRow f d w l5 17504) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr5b26 : r5b26.all (quickRow f d w l5 17504) = true := by decide +kernel
-theorem checked5 : rows5.all (rowCheck f w l5 17504) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows5,List.all_append,cr5b0,cr5b1,cr5b2,cr5b3,cr5b4,cr5b5,cr5b6,cr5b7,cr5b8,cr5b9,cr5b10,cr5b11,cr5b12,cr5b13,cr5b14,cr5b15,cr5b16,cr5b17,cr5b18,cr5b19,cr5b20,cr5b21,cr5b22,cr5b23,cr5b24,cr5b25,cr5b26,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b0 : r6b0.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b1 : r6b1.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b2 : r6b2.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b3 : r6b3.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b4 : r6b4.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b5 : r6b5.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b6 : r6b6.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b7 : r6b7.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b8 : r6b8.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b9 : r6b9.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b10 : r6b10.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b11 : r6b11.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b12 : r6b12.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b13 : r6b13.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b14 : r6b14.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b15 : r6b15.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b16 : r6b16.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b17 : r6b17.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b18 : r6b18.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b19 : r6b19.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b20 : r6b20.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b21 : r6b21.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b22 : r6b22.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b23 : r6b23.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b24 : r6b24.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b25 : r6b25.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b26 : r6b26.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b27 : r6b27.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b28 : r6b28.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b29 : r6b29.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b30 : r6b30.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b31 : r6b31.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b32 : r6b32.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b33 : r6b33.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b34 : r6b34.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b35 : r6b35.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b36 : r6b36.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b37 : r6b37.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b38 : r6b38.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b39 : r6b39.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b40 : r6b40.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b41 : r6b41.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b42 : r6b42.all (quickRow f d w l6 35008) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr6b43 : r6b43.all (quickRow f d w l6 35008) = true := by decide +kernel
-theorem checked6 : rows6.all (rowCheck f w l6 35008) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows6,List.all_append,cr6b0,cr6b1,cr6b2,cr6b3,cr6b4,cr6b5,cr6b6,cr6b7,cr6b8,cr6b9,cr6b10,cr6b11,cr6b12,cr6b13,cr6b14,cr6b15,cr6b16,cr6b17,cr6b18,cr6b19,cr6b20,cr6b21,cr6b22,cr6b23,cr6b24,cr6b25,cr6b26,cr6b27,cr6b28,cr6b29,cr6b30,cr6b31,cr6b32,cr6b33,cr6b34,cr6b35,cr6b36,cr6b37,cr6b38,cr6b39,cr6b40,cr6b41,cr6b42,cr6b43,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b0 : r7b0.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b1 : r7b1.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b2 : r7b2.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b3 : r7b3.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b4 : r7b4.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b5 : r7b5.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b6 : r7b6.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b7 : r7b7.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b8 : r7b8.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b9 : r7b9.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b10 : r7b10.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b11 : r7b11.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b12 : r7b12.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b13 : r7b13.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b14 : r7b14.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b15 : r7b15.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b16 : r7b16.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b17 : r7b17.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b18 : r7b18.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b19 : r7b19.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b20 : r7b20.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b21 : r7b21.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b22 : r7b22.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b23 : r7b23.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b24 : r7b24.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b25 : r7b25.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b26 : r7b26.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b27 : r7b27.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b28 : r7b28.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b29 : r7b29.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b30 : r7b30.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b31 : r7b31.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b32 : r7b32.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b33 : r7b33.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b34 : r7b34.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b35 : r7b35.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b36 : r7b36.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b37 : r7b37.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b38 : r7b38.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b39 : r7b39.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b40 : r7b40.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b41 : r7b41.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b42 : r7b42.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b43 : r7b43.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b44 : r7b44.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b45 : r7b45.all (quickRow f d w l7 70016) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr7b46 : r7b46.all (quickRow f d w l7 70016) = true := by decide +kernel
-theorem checked7 : rows7.all (rowCheck f w l7 70016) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows7,List.all_append,cr7b0,cr7b1,cr7b2,cr7b3,cr7b4,cr7b5,cr7b6,cr7b7,cr7b8,cr7b9,cr7b10,cr7b11,cr7b12,cr7b13,cr7b14,cr7b15,cr7b16,cr7b17,cr7b18,cr7b19,cr7b20,cr7b21,cr7b22,cr7b23,cr7b24,cr7b25,cr7b26,cr7b27,cr7b28,cr7b29,cr7b30,cr7b31,cr7b32,cr7b33,cr7b34,cr7b35,cr7b36,cr7b37,cr7b38,cr7b39,cr7b40,cr7b41,cr7b42,cr7b43,cr7b44,cr7b45,cr7b46,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b0 : r8b0.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b1 : r8b1.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b2 : r8b2.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b3 : r8b3.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b4 : r8b4.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b5 : r8b5.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b6 : r8b6.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b7 : r8b7.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b8 : r8b8.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b9 : r8b9.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b10 : r8b10.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b11 : r8b11.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b12 : r8b12.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b13 : r8b13.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b14 : r8b14.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b15 : r8b15.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b16 : r8b16.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b17 : r8b17.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b18 : r8b18.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b19 : r8b19.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b20 : r8b20.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b21 : r8b21.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b22 : r8b22.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b23 : r8b23.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b24 : r8b24.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b25 : r8b25.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b26 : r8b26.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b27 : r8b27.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b28 : r8b28.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b29 : r8b29.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b30 : r8b30.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b31 : r8b31.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b32 : r8b32.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b33 : r8b33.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b34 : r8b34.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b35 : r8b35.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b36 : r8b36.all (quickRow f d w l8 140032) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr8b37 : r8b37.all (quickRow f d w l8 140032) = true := by decide +kernel
-theorem checked8 : rows8.all (rowCheck f w l8 140032) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows8,List.all_append,cr8b0,cr8b1,cr8b2,cr8b3,cr8b4,cr8b5,cr8b6,cr8b7,cr8b8,cr8b9,cr8b10,cr8b11,cr8b12,cr8b13,cr8b14,cr8b15,cr8b16,cr8b17,cr8b18,cr8b19,cr8b20,cr8b21,cr8b22,cr8b23,cr8b24,cr8b25,cr8b26,cr8b27,cr8b28,cr8b29,cr8b30,cr8b31,cr8b32,cr8b33,cr8b34,cr8b35,cr8b36,cr8b37,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b0 : r9b0.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b1 : r9b1.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b2 : r9b2.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b3 : r9b3.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b4 : r9b4.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b5 : r9b5.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b6 : r9b6.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b7 : r9b7.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b8 : r9b8.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b9 : r9b9.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b10 : r9b10.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b11 : r9b11.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b12 : r9b12.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b13 : r9b13.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b14 : r9b14.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b15 : r9b15.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b16 : r9b16.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b17 : r9b17.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b18 : r9b18.all (quickRow f d w l9 280064) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr9b19 : r9b19.all (quickRow f d w l9 280064) = true := by decide +kernel
-theorem checked9 : rows9.all (rowCheck f w l9 280064) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows9,List.all_append,cr9b0,cr9b1,cr9b2,cr9b3,cr9b4,cr9b5,cr9b6,cr9b7,cr9b8,cr9b9,cr9b10,cr9b11,cr9b12,cr9b13,cr9b14,cr9b15,cr9b16,cr9b17,cr9b18,cr9b19,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b0 : r10b0.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b1 : r10b1.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b2 : r10b2.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b3 : r10b3.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b4 : r10b4.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b5 : r10b5.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b6 : r10b6.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b7 : r10b7.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b8 : r10b8.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b9 : r10b9.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b10 : r10b10.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b11 : r10b11.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b12 : r10b12.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b13 : r10b13.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b14 : r10b14.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b15 : r10b15.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b16 : r10b16.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b17 : r10b17.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b18 : r10b18.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b19 : r10b19.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b20 : r10b20.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b21 : r10b21.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b22 : r10b22.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b23 : r10b23.all (quickRow f d w l10 560128) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr10b24 : r10b24.all (quickRow f d w l10 560128) = true := by decide +kernel
-theorem checked10 : rows10.all (rowCheck f w l10 560128) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows10,List.all_append,cr10b0,cr10b1,cr10b2,cr10b3,cr10b4,cr10b5,cr10b6,cr10b7,cr10b8,cr10b9,cr10b10,cr10b11,cr10b12,cr10b13,cr10b14,cr10b15,cr10b16,cr10b17,cr10b18,cr10b19,cr10b20,cr10b21,cr10b22,cr10b23,cr10b24,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b0 : r11b0.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b1 : r11b1.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b2 : r11b2.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b3 : r11b3.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b4 : r11b4.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b5 : r11b5.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b6 : r11b6.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b7 : r11b7.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b8 : r11b8.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b9 : r11b9.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b10 : r11b10.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b11 : r11b11.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b12 : r11b12.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b13 : r11b13.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b14 : r11b14.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b15 : r11b15.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b16 : r11b16.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b17 : r11b17.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b18 : r11b18.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b19 : r11b19.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b20 : r11b20.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b21 : r11b21.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b22 : r11b22.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b23 : r11b23.all (quickRow f d w l11 1120256) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr11b24 : r11b24.all (quickRow f d w l11 1120256) = true := by decide +kernel
-theorem checked11 : rows11.all (rowCheck f w l11 1120256) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows11,List.all_append,cr11b0,cr11b1,cr11b2,cr11b3,cr11b4,cr11b5,cr11b6,cr11b7,cr11b8,cr11b9,cr11b10,cr11b11,cr11b12,cr11b13,cr11b14,cr11b15,cr11b16,cr11b17,cr11b18,cr11b19,cr11b20,cr11b21,cr11b22,cr11b23,cr11b24,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b0 : r12b0.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b1 : r12b1.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b2 : r12b2.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b3 : r12b3.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b4 : r12b4.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b5 : r12b5.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b6 : r12b6.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b7 : r12b7.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b8 : r12b8.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b9 : r12b9.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b10 : r12b10.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b11 : r12b11.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b12 : r12b12.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b13 : r12b13.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b14 : r12b14.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b15 : r12b15.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b16 : r12b16.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b17 : r12b17.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b18 : r12b18.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b19 : r12b19.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b20 : r12b20.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b21 : r12b21.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b22 : r12b22.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b23 : r12b23.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b24 : r12b24.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b25 : r12b25.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b26 : r12b26.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b27 : r12b27.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b28 : r12b28.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b29 : r12b29.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b30 : r12b30.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b31 : r12b31.all (quickRow f d w l12 2240512) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr12b32 : r12b32.all (quickRow f d w l12 2240512) = true := by decide +kernel
-theorem checked12 : rows12.all (rowCheck f w l12 2240512) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows12,List.all_append,cr12b0,cr12b1,cr12b2,cr12b3,cr12b4,cr12b5,cr12b6,cr12b7,cr12b8,cr12b9,cr12b10,cr12b11,cr12b12,cr12b13,cr12b14,cr12b15,cr12b16,cr12b17,cr12b18,cr12b19,cr12b20,cr12b21,cr12b22,cr12b23,cr12b24,cr12b25,cr12b26,cr12b27,cr12b28,cr12b29,cr12b30,cr12b31,cr12b32,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b0 : r13b0.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b1 : r13b1.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b2 : r13b2.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b3 : r13b3.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b4 : r13b4.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b5 : r13b5.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b6 : r13b6.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b7 : r13b7.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b8 : r13b8.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b9 : r13b9.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b10 : r13b10.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b11 : r13b11.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b12 : r13b12.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b13 : r13b13.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b14 : r13b14.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b15 : r13b15.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b16 : r13b16.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b17 : r13b17.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b18 : r13b18.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b19 : r13b19.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b20 : r13b20.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b21 : r13b21.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b22 : r13b22.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b23 : r13b23.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b24 : r13b24.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b25 : r13b25.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b26 : r13b26.all (quickRow f d w l13 4481024) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr13b27 : r13b27.all (quickRow f d w l13 4481024) = true := by decide +kernel
-theorem checked13 : rows13.all (rowCheck f w l13 4481024) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows13,List.all_append,cr13b0,cr13b1,cr13b2,cr13b3,cr13b4,cr13b5,cr13b6,cr13b7,cr13b8,cr13b9,cr13b10,cr13b11,cr13b12,cr13b13,cr13b14,cr13b15,cr13b16,cr13b17,cr13b18,cr13b19,cr13b20,cr13b21,cr13b22,cr13b23,cr13b24,cr13b25,cr13b26,cr13b27,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b0 : r14b0.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b1 : r14b1.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b2 : r14b2.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b3 : r14b3.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b4 : r14b4.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b5 : r14b5.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b6 : r14b6.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b7 : r14b7.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b8 : r14b8.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b9 : r14b9.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b10 : r14b10.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b11 : r14b11.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b12 : r14b12.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b13 : r14b13.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b14 : r14b14.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b15 : r14b15.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b16 : r14b16.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b17 : r14b17.all (quickRow f d w l14 8962048) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr14b18 : r14b18.all (quickRow f d w l14 8962048) = true := by decide +kernel
-theorem checked14 : rows14.all (rowCheck f w l14 8962048) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows14,List.all_append,cr14b0,cr14b1,cr14b2,cr14b3,cr14b4,cr14b5,cr14b6,cr14b7,cr14b8,cr14b9,cr14b10,cr14b11,cr14b12,cr14b13,cr14b14,cr14b15,cr14b16,cr14b17,cr14b18,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b0 : r15b0.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b1 : r15b1.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b2 : r15b2.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b3 : r15b3.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b4 : r15b4.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b5 : r15b5.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b6 : r15b6.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b7 : r15b7.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b8 : r15b8.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b9 : r15b9.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b10 : r15b10.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b11 : r15b11.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b12 : r15b12.all (quickRow f d w l15 17924096) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr15b13 : r15b13.all (quickRow f d w l15 17924096) = true := by decide +kernel
-theorem checked15 : rows15.all (rowCheck f w l15 17924096) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows15,List.all_append,cr15b0,cr15b1,cr15b2,cr15b3,cr15b4,cr15b5,cr15b6,cr15b7,cr15b8,cr15b9,cr15b10,cr15b11,cr15b12,cr15b13,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b0 : r16b0.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b1 : r16b1.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b2 : r16b2.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b3 : r16b3.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b4 : r16b4.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b5 : r16b5.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b6 : r16b6.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b7 : r16b7.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b8 : r16b8.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b9 : r16b9.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b10 : r16b10.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b11 : r16b11.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b12 : r16b12.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b13 : r16b13.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b14 : r16b14.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b15 : r16b15.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b16 : r16b16.all (quickRow f d w l16 35848192) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr16b17 : r16b17.all (quickRow f d w l16 35848192) = true := by decide +kernel
-theorem checked16 : rows16.all (rowCheck f w l16 35848192) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows16,List.all_append,cr16b0,cr16b1,cr16b2,cr16b3,cr16b4,cr16b5,cr16b6,cr16b7,cr16b8,cr16b9,cr16b10,cr16b11,cr16b12,cr16b13,cr16b14,cr16b15,cr16b16,cr16b17,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b0 : r17b0.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b1 : r17b1.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b2 : r17b2.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b3 : r17b3.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b4 : r17b4.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b5 : r17b5.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b6 : r17b6.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b7 : r17b7.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b8 : r17b8.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b9 : r17b9.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b10 : r17b10.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b11 : r17b11.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b12 : r17b12.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b13 : r17b13.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b14 : r17b14.all (quickRow f d w l17 71696384) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr17b15 : r17b15.all (quickRow f d w l17 71696384) = true := by decide +kernel
-theorem checked17 : rows17.all (rowCheck f w l17 71696384) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows17,List.all_append,cr17b0,cr17b1,cr17b2,cr17b3,cr17b4,cr17b5,cr17b6,cr17b7,cr17b8,cr17b9,cr17b10,cr17b11,cr17b12,cr17b13,cr17b14,cr17b15,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b0 : r18b0.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b1 : r18b1.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b2 : r18b2.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b3 : r18b3.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b4 : r18b4.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b5 : r18b5.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b6 : r18b6.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b7 : r18b7.all (quickRow f d w l18 143392768) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr18b8 : r18b8.all (quickRow f d w l18 143392768) = true := by decide +kernel
-theorem checked18 : rows18.all (rowCheck f w l18 143392768) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows18,List.all_append,cr18b0,cr18b1,cr18b2,cr18b3,cr18b4,cr18b5,cr18b6,cr18b7,cr18b8,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b0 : r19b0.all (quickRow f d w l19 286785536) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b1 : r19b1.all (quickRow f d w l19 286785536) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b2 : r19b2.all (quickRow f d w l19 286785536) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b3 : r19b3.all (quickRow f d w l19 286785536) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b4 : r19b4.all (quickRow f d w l19 286785536) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr19b5 : r19b5.all (quickRow f d w l19 286785536) = true := by decide +kernel
-theorem checked19 : rows19.all (rowCheck f w l19 286785536) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows19,List.all_append,cr19b0,cr19b1,cr19b2,cr19b3,cr19b4,cr19b5,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr20b0 : r20b0.all (quickRow f d w l20 573571072) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr20b1 : r20b1.all (quickRow f d w l20 573571072) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr20b2 : r20b2.all (quickRow f d w l20 573571072) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr20b3 : r20b3.all (quickRow f d w l20 573571072) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr20b4 : r20b4.all (quickRow f d w l20 573571072) = true := by decide +kernel
-theorem checked20 : rows20.all (rowCheck f w l20 573571072) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows20,List.all_append,cr20b0,cr20b1,cr20b2,cr20b3,cr20b4,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr21b0 : r21b0.all (quickRow f d w l21 1147142144) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr21b1 : r21b1.all (quickRow f d w l21 1147142144) = true := by decide +kernel
-theorem checked21 : rows21.all (rowCheck f w l21 1147142144) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows21,List.all_append,cr21b0,cr21b1,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr22b0 : r22b0.all (quickRow f d w l22 2294284288) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr22b1 : r22b1.all (quickRow f d w l22 2294284288) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr22b2 : r22b2.all (quickRow f d w l22 2294284288) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr22b3 : r22b3.all (quickRow f d w l22 2294284288) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr22b4 : r22b4.all (quickRow f d w l22 2294284288) = true := by decide +kernel
-theorem checked22 : rows22.all (rowCheck f w l22 2294284288) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows22,List.all_append,cr22b0,cr22b1,cr22b2,cr22b3,cr22b4,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr23b0 : r23b0.all (quickRow f d w l23 4588568576) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr23b1 : r23b1.all (quickRow f d w l23 4588568576) = true := by decide +kernel
-theorem checked23 : rows23.all (rowCheck f w l23 4588568576) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows23,List.all_append,cr23b0,cr23b1,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr24b0 : r24b0.all (quickRow f d w l24 9177137152) = true := by decide +kernel
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr24b1 : r24b1.all (quickRow f d w l24 9177137152) = true := by decide +kernel
-theorem checked24 : rows24.all (rowCheck f w l24 9177137152) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows24,List.all_append,cr24b0,cr24b1,Bool.and_self]
-end OzanSearch.Table
-
-namespace OzanSearch.Table
-open ReplayData
-set_option maxHeartbeats 10000000 in
-set_option maxRecDepth 50000 in
-theorem cr25b0 : r25b0.all (quickRow f d w l25 18354274304) = true := by decide +kernel
-theorem checked25 : rows25.all (rowCheck f w l25 18354274304) = true := by
-  apply quick_all (d:=d) (by decide +kernel)
-  simp only [rows25,List.all_append,cr25b0,Bool.and_self]
-end OzanSearch.Table
-
-open OzanSearch.Table in
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R3_H1_R1_H2_R2_H1_R1.H1 :=
-  finish checked0 checked1 checked2 checked3 checked4 checked5 checked6 checked7 checked8 checked9 checked10 checked11 checked12 checked13 checked14 checked15 checked16 checked17 checked18 checked19 checked20 checked21 checked22 checked23 checked24 checked25 start_bound
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R3_H1_R1_H2_R2_H1_R1.H1 := OzanSearch.Flat.finish
