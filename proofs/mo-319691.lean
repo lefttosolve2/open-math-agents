@@ -10,12 +10,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_319691.main := by
   let A := k+n^2
   let B := n^3+n^2
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
-  have hb : 0 < B := by dsimp [B]; positivity
-  have hc : (A*B+1).Coprime B := by simp [Nat.coprime_comm]
+  have hb : 0 < B := by positivity
+  have hc : (A*B+1).Coprime B := by simp
   have h2 : (n:ℝ)^2 ≤ n^3 := pow_le_pow_right₀ hn1 (by decide : 2 ≤ 3)
   have hl : (n:ℝ)^3 ≤ (B:ℝ)^2 := by
     simp only [B,Nat.cast_add,Nat.cast_pow]
-    nlinarith [one_le_pow₀ hn1 (n := 3), sq_nonneg ((n:ℝ)^3+n^2-1)]
+    nlinarith
   have hu : (B:ℝ)^2 ≤ 4*(n:ℝ)^6 := by
     calc
       _ ≤ (2*(n:ℝ)^3)^2 := by gcongr; simp [B]; linarith
