@@ -55,9 +55,10 @@ private theorem near_sixth (z : ℚ) (hz : 1/64 ≤ z) :
   have hp : f (k-1)^6 ≤ z := le_of_not_gt (Nat.find_min ex (by omega : k-1 < k))
   refine ⟨f k, by unfold f; positivity, hk, ?_⟩
   have hstep : f k = f (k-1)*(101/100) := by
-    have he : (101/100 : ℚ)^k = (101/100 : ℚ)^(k-1)*(101/100) := by
-      conv_lhs => rw [show k=(k-1)+1 by omega,pow_succ]
-    simp only [f,he,mul_assoc]
+    dsimp only [f]
+    nth_rw 1 [show k = (k-1)+1 by omega]
+    rw [pow_succ]
+    ring
   rw [hstep,mul_pow]
   exact (mul_le_mul_of_nonneg_right hp (by positivity)).trans
     (by rw [mul_comm z]; exact mul_le_mul_of_nonneg_right (by norm_num) (by linarith))
@@ -109,11 +110,7 @@ private theorem numerator_nat (m : ℕ) (q : ℚ) (hq : 0 ≤ q) (hd : q.den ∣
     exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr hq)
   refine ⟨q.num.toNat*d,?_⟩
   rw [Nat.cast_mul,hnum,Nat.cast_mul]
-  calc
-    (q.num : ℚ)*d = (q.den : ℚ)*d*((q.num : ℚ)/q.den) := by
-      have hd : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
-      field_simp
-    _ = (q.den : ℚ)*d*q := by rw [Rat.num_div_den]
+  linear_combination -(d : ℚ) * Rat.den_mul_eq_num q
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a351321.main := by
   constructor
@@ -130,9 +127,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a351321.main := by
       · exact ⟨1,1,1,0,0,by decide,by decide,by decide⟩
     obtain ⟨u,v,x,y,hu,hv,hx,hy,he,hbound⟩ := rational_model n (by omega)
     let m := u.den*v.den*x.den*y.den
-    have hmp : 0 < m := by
-      unfold m
-      exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos u.den_pos v.den_pos) x.den_pos) y.den_pos
+    have hmp : 0 < m := by dsimp [m]; positivity
     obtain ⟨U,HU⟩ := numerator_nat m u hu ⟨v.den*x.den*y.den, by unfold m; ring⟩
     obtain ⟨V,HV⟩ := numerator_nat m v hv ⟨u.den*x.den*y.den, by unfold m; ring⟩
     obtain ⟨X,HX⟩ := numerator_nat m x hx ⟨u.den*v.den*y.den, by unfold m; ring⟩
