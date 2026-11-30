@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a002450_R1
-import Mathlib
 
 /-! Step oeis-a002450.R1.H1. Let `t` be the first time the trajectory hits a power of two. Then
 `t ≥ 1`, and the element `x` just before is not a power of two. It cannot be even (`x = 2^(e+1)`),
@@ -17,11 +16,7 @@ theorem main (n s : ℕ) (_hn : 0 < n) (hnp : ¬ ∃ e : ℕ, n = 2 ^ e)
   have hex : ∃ t, ∃ e : ℕ, collatz^[t] n = 2 ^ e := ⟨s, hs⟩
   have htspec : ∃ e : ℕ, collatz^[Nat.find hex] n = 2 ^ e := Nat.find_spec hex
   have hts : Nat.find hex ≤ s := Nat.find_min' hex hs
-  have ht0 : Nat.find hex ≠ 0 := by
-    intro h0
-    rw [h0] at htspec
-    obtain ⟨e, he⟩ := htspec
-    exact hnp ⟨e, by simpa using he⟩
+  have ht0 : Nat.find hex ≠ 0 := by aesop
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := ⟨Nat.find hex - 1, by omega⟩
   have hmin : ¬ ∃ e : ℕ, collatz^[m] n = 2 ^ e := Nat.find_min hex (by omega)
   rw [hm] at htspec hts
@@ -43,8 +38,7 @@ theorem main (n s : ℕ) (_hn : 0 < n) (hnp : ¬ ∃ e : ℕ, n = 2 ^ e)
       have : (4 : ℕ) ^ k = 2 ^ e := by rw [hk, ← two_mul, pow_mul]; norm_num
       omega
     · exfalso
-      have h3 : (2 : ℕ) ^ e % 3 = 2 := by
-        rw [hk, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]; norm_num
+      have h3 : (2 : ℕ) ^ e % 3 = 2 := by simp [hk, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
       omega
 
 end OMA.A002450H1
