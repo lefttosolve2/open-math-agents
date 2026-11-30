@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_240260
-import Mathlib
 
 -- Builds on @ivillar’s main proof and @caa1982’s pending #25540.
 -- Coloring directly by integer units uses the standard finite-color cardinality API.
@@ -10,7 +9,7 @@ lemma mo240260_sign {n : ℕ} {σ τ : Equiv.Perm (Fin n)}
     (h : ∃ a b : Fin n, b.val = a.val + 1 ∧ τ = Equiv.swap a b * σ) :
     Equiv.Perm.sign τ = - Equiv.Perm.sign σ := by
   obtain ⟨a, b, hab, rfl⟩ := h
-  have hne : a ≠ b := by intro h; rw [h] at hab; omega
+  have hne : a ≠ b := by omega
   rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hne]; simp
 
 theorem OMA.solution : type_of% @OMA.S_mo_240260.main := by
@@ -35,6 +34,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_240260.main := by
       intro h
       have h2 := congrArg (fun p : Equiv.Perm (Fin n) => p a) h
       simp [Equiv.swap_apply_left] at h2
-      exact absurd (congrArg Fin.val h2) (by simp [a, b])
+      grind
     exact SimpleGraph.two_le_chromaticNumber_of_adj hadj
 
