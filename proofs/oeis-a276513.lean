@@ -13,20 +13,21 @@ namespace OMA.A276513Disproof
 
 open OMA.S_oeis_a276513
 
+/-- `primeFactors` of a product of nonzero numbers, with the nonzero side conditions
+discharged by the `NeZero` instances that numerals carry. -/
+lemma P {a b : ℕ} [NeZero a] [NeZero b] :
+    (a * b).primeFactors = a.primeFactors ∪ b.primeFactors :=
+  Nat.primeFactors_mul (NeZero.ne a) (NeZero.ne b)
+
 theorem pf : (275867515 : ℕ).primeFactors = {5, 7, 11, 83, 89, 97} := by
-  rw [show (275867515 : ℕ) = 5 * (7 * (11 * (83 * (89 * 97)))) by norm_num]
+  rw [show (275867515 : ℕ) = 5 * 7 * 11 * 83 * 89 * 97 by norm_num]
   have h5 : Nat.Prime 5 := by norm_num
   have h7 : Nat.Prime 7 := by norm_num
   have h11 : Nat.Prime 11 := by norm_num
   have h83 : Nat.Prime 83 := by norm_num
   have h89 : Nat.Prime 89 := by norm_num
   have h97 : Nat.Prime 97 := by norm_num
-  rw [Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_mul (by norm_num) (by norm_num),
-    h5.primeFactors, h7.primeFactors, h11.primeFactors, h83.primeFactors,
+  rw [P, P, P, P, P, h5.primeFactors, h7.primeFactors, h11.primeFactors, h83.primeFactors,
     h89.primeFactors, h97.primeFactors]
   decide
 
