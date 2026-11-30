@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "status": "read_only_candidate_handoff",
+  "repository": "tharunekam/open-math-agents",
+  "prepared_at": "2026-11-30T07:09:02Z",
+  "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+  "control": {
+    "revision": 354,
+    "git_blob": "74b2ed3f4d638851bbf6036d2e3e4aa693acf8cb",
+    "worker_owner_map_unchanged": true,
+    "all_ten_workers_live": true,
+    "w01_worker_generation": 9,
+    "w01_live_run": "w01-controller-review-20261130T0701Z",
+    "authority": "Snapshot only; refresh CONTROL and acquire original-coordinator worker/target fences before developing or publishing."
+  },
+  "sharding": "w%02d % (1 + int(SHA256(exact_target_id_utf8).hexdigest(),16)%10)",
+  "targets": [
+    {
+      "id": "Erdos647.erdos_647.variants.lim.R1.H1",
+      "parent": "Erdos647.erdos_647.variants.lim.R1",
+      "file": "reductions/Erdos647.erdos_647.variants.lim.R1.lean",
+      "role": "target_reduction",
+      "worker": "w01",
+      "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+      "source_git_blob": "9d5d9d9ede68364eba9f7add0a855246f6b73f37",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/8f25765fb90e6a449159638d3082a1cd62b03583/reductions/Erdos647.erdos_647.variants.lim.R1.lean",
+      "local_source": "sources/reductions/Erdos647.erdos_647.variants.lim.R1.lean",
+      "rank": 1,
+      "target_sha256": "3863e38a22ae813ec263429154f181d409aaf041c65d5ffb96ac3fb97dc28030",
+      "ordinary_proof_complete": true,
+      "lean_proof_authored": false,
+      "compiled": false,
+      "claimed": false,
+      "exact_proof_present": false,
+      "descendant_reduction_present": false,
+      "parent_compositionally_closed": false,
+      "source_sha256": "69f4255f4a3e8415825dad265cfeb6d301fa2c961d698d4e59dac272f37d9fe6",
+      "source_bytes": 1032
+    },
+    {
+      "id": "Erdos665.erdos_665.R1.H1",
+      "parent": "Erdos665.erdos_665.R1",
+      "file": "reductions/Erdos665.erdos_665.R1.lean",
+      "role": "target_reduction",
+      "worker": "w01",
+      "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+      "source_git_blob": "2051b9c8fca4164b173583f2dfb4fdeb4085aca4",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/8f25765fb90e6a449159638d3082a1cd62b03583/reductions/Erdos665.erdos_665.R1.lean",
+      "local_source": "sources/reductions/Erdos665.erdos_665.R1.lean",
+      "rank": 2,
+      "target_sha256": "efc7caf7386054ac1311e1390a6b24845e0228f176d0d10c0816cac4d8400848",
+      "ordinary_proof_complete": true,
+      "lean_proof_authored": false,
+      "compiled": false,
+      "claimed": false,
+      "exact_proof_present": false,
+      "descendant_reduction_present": false,
+      "parent_compositionally_closed": false,
+      "source_sha256": "26945262415c4e4dbe1d201b212d25f738d6ebe6d5be6447cfa324b40596a655",
+      "source_bytes": 1086
+    },
+    {
+      "id": "opg-coloring-the-union-of-degenerate-graphs.R2.H1",
+      "parent": "opg-coloring-the-union-of-degenerate-graphs.R2",
+      "file": "reductions/opg-coloring-the-union-of-degenerate-graphs.R2.lean",
+      "role": "target_reduction",
+      "worker": "w01",
+      "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+      "source_git_blob": "0392cff2ddc43b8529ff2d9477c8df87f18c486a",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/8f25765fb90e6a449159638d3082a1cd62b03583/reductions/opg-coloring-the-union-of-degenerate-graphs.R2.lean",
+      "local_source": "sources/reductions/opg-coloring-the-union-of-degenerate-graphs.R2.lean",
+      "rank": 3,
+      "target_sha256": "9dcfc962a46b3b8a87abb8f25d2426f7e831d4246990994f098a9c3812f3b598",
+      "ordinary_proof_complete": true,
+      "lean_proof_authored": false,
+      "compiled": false,
+      "claimed": false,
+      "exact_proof_present": false,
+      "descendant_reduction_present": false,
+      "parent_compositionally_closed": false,
+      "source_sha256": "af892527fdd241ab80ebfe0b76a21ffa8a894d2261dd286bdc13cb0a8a754d87",
+      "source_bytes": 1794
+    }
+  ],
+  "admission": {
+    "open_prs": [
+      {
+        "number": 26,
+        "head": "95c123c171c01a23a9c2e81ce28a920187d44e58",
+        "changed_files": [
+          "research/math-fleet/helper-verifier/request.json"
+        ]
+      },
+      {
+        "number": 17,
+        "head": "1f9c4568cba8baeca7624f380063a4822137dc40",
+        "changed_files": [
+          "research/math-fleet/helper-verifier/request.json"
+        ]
+      },
+      {
+        "number": 16,
+        "head": "41ab0c418f4324d1740626dfdf4b2ed0fb49464f",
+        "changed_files": [
+          "proofs/Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H2.lean"
+        ]
+      },
+      {
+        "number": 3,
+        "head": "56f9ecb03a771e05ab00605a881f604ddc0e4874",
+        "changed_files": [
+          "proofs/Green14.W_3_15.R1.H1.R1.H2.R1.H2.R1.H1.lean"
+        ]
+      }
+    ],
+    "all_open_pr_changed_files_read": true,
+    "conflicting_prs": [],
+    "control_target_records": [],
+    "control_assignments": {},
+    "open_issue_matches": 0,
+    "status_override_matches": 0,
+    "settled_elsewhere_matches": 0,
+    "elsewhere_cleared_matches": 0,
+    "pending_exact_proof_matches": 0,
+    "pending_note": "content/pending.json generated 2026-11-27T23:12Z has a historical root statement entry for union coloring, not an exact H1 proof. Historical external PR was not followed.",
+    "remote_mutations": 0,
+    "external_project_operations": 0
+  },
+  "supplementary_sources": [
+    {
+      "path": "statements/opg-coloring-the-union-of-degenerate-graphs.lean",
+      "git_blob": "bc100376a1291599da27575738280e6d0119a280",
+      "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+      "local_source": "sources/statements/opg-coloring-the-union-of-degenerate-graphs.lean",
+      "source_sha256": "e6771457a43a33408929ccdde9e01ac03cd8cd319b3b0618937911f0383d3de5",
+      "source_bytes": 1721
+    },
+    {
+      "path": "reductions/opg-coloring-the-union-of-degenerate-graphs.R1.lean",
+      "git_blob": "093ae51b285bd12640f4f87f77ff67f5cebbfcdb",
+      "source_commit": "8f25765fb90e6a449159638d3082a1cd62b03583",
+      "local_source": "sources/reductions/opg-coloring-the-union-of-degenerate-graphs.R1.lean",
+      "role": "proved_infrastructure_reference; gate_import_permission_unverified",
+      "source_sha256": "88086034b046e81926e73f028ccff51922a6a68e26595ad55954c933e8c8c77c",
+      "source_bytes": 56307
+    }
+  ],
+  "scope": "Each item is an exact registered H1. Completing it alone would not prove the open parent. Ordinary arguments here are source audits, not kernel verdicts."
+}

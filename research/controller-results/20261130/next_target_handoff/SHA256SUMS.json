@@ -1,0 +1,66 @@
+{
+  "NEXT_TARGETS.json": {
+    "sha256": "5b6e08f7713a8787810ef8e4a327c688fe65940ebb93897f1af59eade1d3f194",
+    "bytes": 6615
+  },
+  "NEXT_TARGETS.md": {
+    "sha256": "08de1db091ff2ad78afd3f6030dd7bf8fa996a8e44b316929c1cb020e4d53a62",
+    "bytes": 12059
+  },
+  "W02_COMPLEMENTARY_AUDIT.json": {
+    "sha256": "b007fd9289963724a70106bfee226ab3c4bf224c9b5ba55a58109ef11e1404f0",
+    "bytes": 5959
+  },
+  "W02_COMPLEMENTARY_AUDIT.md": {
+    "sha256": "bb4af39ddb26fba145f0695c1012ee37a7acbdbaf8409b615bf432f25f418dbe",
+    "bytes": 16112
+  },
+  "W02_DOMINATION_CHECK.json": {
+    "sha256": "c305789a3d5009c97f91ecc77d0e550f2dd42650c322be2fb74bfeb215041797",
+    "bytes": 3105
+  },
+  "sources/reductions/Erdos647.erdos_647.variants.lim.R1.lean": {
+    "sha256": "69f4255f4a3e8415825dad265cfeb6d301fa2c961d698d4e59dac272f37d9fe6",
+    "bytes": 1032
+  },
+  "sources/reductions/Erdos665.erdos_665.R1.lean": {
+    "sha256": "26945262415c4e4dbe1d201b212d25f738d6ebe6d5be6447cfa324b40596a655",
+    "bytes": 1086
+  },
+  "sources/reductions/opg-coloring-the-union-of-degenerate-graphs.R1.lean": {
+    "sha256": "88086034b046e81926e73f028ccff51922a6a68e26595ad55954c933e8c8c77c",
+    "bytes": 56307
+  },
+  "sources/reductions/opg-coloring-the-union-of-degenerate-graphs.R2.lean": {
+    "sha256": "af892527fdd241ab80ebfe0b76a21ffa8a894d2261dd286bdc13cb0a8a754d87",
+    "bytes": 1794
+  },
+  "sources/statements/opg-coloring-the-union-of-degenerate-graphs.lean": {
+    "sha256": "e6771457a43a33408929ccdde9e01ac03cd8cd319b3b0618937911f0383d3de5",
+    "bytes": 1721
+  },
+  "sources/w02/COLOR_COVER.md": {
+    "sha256": "9d843c6c7a0e975f0b093415c0830830cd665a30279484892f01c96c8f490b5e",
+    "bytes": 9997
+  },
+  "sources/w02/COVER_EXCESS.md": {
+    "sha256": "dd6f4173c286487195b01796f4675b01ee69a297e08c0ce680072cc770a89fd6",
+    "bytes": 6141
+  },
+  "sources/w02/ColorCoverExactMinimum.lean": {
+    "sha256": "d2f938656c0f4f355a9ca512c64949e9e5011037b76790ee746f0d485e288282",
+    "bytes": 26499
+  },
+  "sources/w02/DENSITY_OF_SMALL_OVERHEAD.md": {
+    "sha256": "ff18be8d425a9d0ca17679a7f3d20feda7ef84c521856a915e9af2262ec33c7b",
+    "bytes": 5845
+  },
+  "sources/w02/NEXT.md": {
+    "sha256": "6ecfd81d252f6498debff36c05b3b461bf5388870aeccb8ec3d0e8cd563afea0",
+    "bytes": 8730
+  },
+  "verify_w02_domination_audit.py": {
+    "sha256": "411bd2eab6525ffc6f042ccea3247c2f586e61417e948010dcfd787cac7ad3d2",
+    "bytes": 5263
+  }
+}

@@ -1,0 +1,88 @@
+name: independent-graph-blowup-review
+run-name: "Independent graph helper review ${{ github.sha }}"
+on:
+  push:
+    branches: [research/controller-checks/graph-blowup-20261130]
+    paths:
+      - .github/workflows/controller-graph-blowup.yml
+      - research/controller-checks/graph-blowup/**
+permissions:
+  contents: read
+concurrency:
+  group: math-fleet-verify
+  queue: max
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'tharunekam/open-math-agents'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      ELAN_HOME: ${{ github.workspace }}/.elan
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/controller-graph-blowup.yml
+            research/controller-checks/graph-blowup
+          sparse-checkout-cone-mode: false
+      - name: Bind reviewed source and separate explicit guards
+        run: python3 -I control/research/controller-checks/graph-blowup/verify.py prepare
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: google-deepmind/formal-conjectures
+          ref: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          path: fc
+          persist-credentials: false
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        id: cache
+        with:
+          path: |
+            ${{ github.workspace }}/.elan
+            ${{ github.workspace }}/fc/.lake
+          key: math-fleet-v1-${{ runner.os }}-${{ runner.arch }}-lean4.33.1-fc9097e2f90e66d2f6244209cb1c07f7120d17ec53-mathlib0df444a360eaa60ab8c11dca51a86af692955474-checkere191f84ed55c2358d609a1160837cbc1397e06bd
+      - name: Set up pinned compiler and public Mathlib dependency
+        timeout-minutes: 20
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          if [ "$CACHE_HIT" != true ]; then
+            curl -fsSL --retry 3 --retry-delay 5 --max-time 90 https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh -o graph-evidence/elan-init.sh
+            echo 'a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53  graph-evidence/elan-init.sh' | sha256sum --check
+            sh graph-evidence/elan-init.sh -y --no-modify-path --default-toolchain none
+            cd fc
+            "$ELAN_HOME/bin/lake" exe cache get 2>&1 | tee "$GITHUB_WORKSPACE/graph-evidence/setup.log"
+          fi
+      - name: Verify compiler and all dependency revisions
+        run: python3 -I control/research/controller-checks/graph-blowup/verify.py environment
+      - name: Build pinned imports
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd fc
+          lake build Mathlib 2>&1 | tee "$GITHUB_WORKSPACE/graph-evidence/import-build.log"
+      - name: Compile source and explicit guards and audit every named axiom set
+        timeout-minutes: 12
+        run: python3 -I control/research/controller-checks/graph-blowup/verify.py check
+      - name: Preserve actual evidence including failures
+        if: always()
+        run: python3 -I control/research/controller-checks/graph-blowup/verify.py finalize
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: independent-graph-blowup-${{ github.sha }}-${{ github.run_attempt }}
+          path: graph-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require an actual helper-kernel verdict
+        if: always()
+        run: python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("graph-evidence/result.json")).get("status") == "kernel_checked" else 1)'
