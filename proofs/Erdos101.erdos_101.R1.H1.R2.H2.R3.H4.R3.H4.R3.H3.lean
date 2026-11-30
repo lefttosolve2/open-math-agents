@@ -1,7 +1,10 @@
+-- Step Erdos101.erdos_101.R1.H1.R2.H2.R3.H4.R3.H4.R3.H3
+-- Credit: @filandra (clone of merged proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R1.H2.R2.H2.R3.H3)
+
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R2_H2_R3_H4_R3_H4_R3
 
 /-!
-# Proof of Erdos101.erdos_101.R1.H1.R2.H2.R3.H4.R3.H4.R3.H3
+# Proof of Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R2.H2.R1.H2.R2.H2.R3.H3
 
 Iterative low-degree peeling for four-point lines: deleting any vertex with degree `< c * |V|`
 and all incident lines preserves four-point saturation of surviving lines and loses at most
