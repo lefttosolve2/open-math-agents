@@ -453,3 +453,5 @@ theorem main : H1 → H2 → OMA.R_Erdos542_erdos_542_variants_one_add_little_o_
     · exact h1
 
 end OMA.R_Erdos542_erdos_542_variants_one_add_little_o_R1_H2_R1_H2_R1
+
+-- End of reduction.
