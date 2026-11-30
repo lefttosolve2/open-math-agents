@@ -4,7 +4,6 @@ import Mathlib
 namespace OMA_A126691_Proof
 
 -- The characterization on the bounded range p < 100, checked by the kernel.
-set_option maxRecDepth 20000 in
 theorem bounded : ∀ p < 100, (p.Prime ∧ (100 - p).Prime ↔
     p ∈ ({3, 11, 17, 29, 41, 47, 53, 59, 71, 83, 89, 97} : Finset ℕ)) := by
   decide +kernel
