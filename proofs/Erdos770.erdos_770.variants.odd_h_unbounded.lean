@@ -5,12 +5,12 @@ Shortens the accepted proof by using the divisibility equivalence for a differen
 directly in the finite gcd certificate.
 -/
 
-open Nat
+open Nat Finset
 
 theorem OMA.solution : type_of% @Erdos770.erdos_770.variants.odd_h_unbounded := by
   intro a
   obtain ⟨p, -, hp, hpa⟩ := forall_exists_prime_gt_and_zmodEq 0 (q := 8 * a.factorial)
-    (by positivity) ⟨-1, 0, by simp⟩
+    (by positivity) isCoprime_one_left.neg_left
   have := Fact.mk hp
   push_cast at hpa
   have : (p : ℤ) % 8 = 7 := hpa.of_mul_right _
@@ -28,10 +28,10 @@ theorem OMA.solution : type_of% @Erdos770.erdos_770.variants.odd_h_unbounded := 
   have := Nat.lt_two_pow_self (n := p / 2)
   refine ⟨_, ⟨_, ⟨p / 2, odd_iff.2 (by omega), rfl⟩, rfl⟩, fun _ => ?_⟩
   obtain ⟨-, hg⟩ : Erdos770.h (p / 2) ∈ _ := csInf_mem ⟨(2 ^ (p / 2) - 1 : ℕ), by norm_cast; omega, by
-    have hd (i) (h1 : 2 ≤ i) (h2 : i ≤ 2 ^ (p / 2) - 1) := Finset.gcd_dvd (f := id)
-      (Finset.mem_image_of_mem (· ^ (p / 2) - 1) (Finset.mem_Icc.2 ⟨h1, h2⟩))
+    have hd (i) (h1 : 2 ≤ i) (h2 : i ≤ 2 ^ (p / 2) - 1) := gcd_dvd (f := id)
+      (mem_image_of_mem (· ^ (p / 2) - 1) (mem_Icc.2 ⟨h1, h2⟩))
     simpa using (dvd_sub_iff_right (one_le_pow (p / 2) _ (by omega))
       (dvd_pow (hd 2 le_rfl (by omega)) (by omega : p / 2 ≠ 0))).1 (hd _ (by omega) le_rfl)⟩
-  refine hp.not_dvd_one (hg ▸ Finset.dvd_gcd (Finset.forall_mem_image.2 fun i hi => ?_))
+  refine hp.not_dvd_one (hg ▸ dvd_gcd (forall_mem_image.2 fun i hi => ?_))
   simp at hi
   simpa [← ZMod.natCast_eq_zero_iff, cast_sub (one_le_pow _ i (by omega)), sub_eq_zero, jacobiSym.legendreSym.to_jacobiSym, hj i (by omega) (by omega)] using (legendreSym.eq_pow p i).symm
