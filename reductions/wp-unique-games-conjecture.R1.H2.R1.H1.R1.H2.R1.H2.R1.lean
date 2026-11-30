@@ -104,13 +104,13 @@ theorem char2_flip {q s : ℕ} (c : Fin q ≃ (Fin s → ZMod 2)) {π : Equiv.Pe
 
 /-- The four gadget edges for one occurrence, with the auxiliary vertices taken
 as parameters: `u - p`, `m - p`, `m - r`, `v - r` (the last carries `π`). -/
-def subQuad' {n q Q : ℕ} (hQ : n ≤ n + Q) (e : Fin n × Fin n × Equiv.Perm (Fin q))
+private def subQuad' {n q Q : ℕ} (hQ : n ≤ n + Q) (e : Fin n × Fin n × Equiv.Perm (Fin q))
     (m : Fin (n + Q)) (p r : Fin (Q + Q)) :
     List (Fin (n + Q) × Fin (Q + Q) × Equiv.Perm (Fin q)) :=
   [(e.1.castLE hQ, p, 1), (m, p, 1), (m, r, 1), (e.2.1.castLE hQ, r, e.2.2)]
 
 /-- The subdivision of the whole occurrence list, by position. -/
-def subEdgesGo {n q : ℕ} (Q : ℕ) (hQ : n ≤ n + Q) :
+private def subEdgesGo {n q : ℕ} (Q : ℕ) (hQ : n ≤ n + Q) :
     ∀ (i : ℕ) (l : List (Fin n × Fin n × Equiv.Perm (Fin q))),
       i + l.length = Q → List (Fin (n + Q) × Fin (Q + Q) × Equiv.Perm (Fin q))
   | i, [], _ => []
@@ -120,7 +120,7 @@ def subEdgesGo {n q : ℕ} (Q : ℕ) (hQ : n ≤ n + Q) :
         subEdgesGo Q hQ (i + 1) rest (by omega)
 
 /-- Subdivided edge list of an occurrence list. -/
-def subEdges {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) :
+private def subEdges {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) :
     List (Fin (n + es.length) × Fin (es.length + es.length) × Equiv.Perm (Fin q)) :=
   subEdgesGo es.length (by omega) 0 es (Nat.zero_add es.length)
 
@@ -216,13 +216,13 @@ theorem subEdgesGo_count_le {n q s : ℕ} (c : Fin q ≃ (Fin s → ZMod 2))
 
 /-- Extension of an original coloring to the subdivided left vertices:
 originals keep their value, middles take the source's value. -/
-def extF {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) (b : Fin n → Fin q)
+private def extF {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) (b : Fin n → Fin q)
     (x : Fin (n + es.length)) : Fin q :=
   Fin.addCases b (fun i => b es[i].1) x
 
 /-- Extension of an original coloring to the subdivided right vertices:
 `p`-auxiliaries take the source's value, `r`-auxiliaries the pushed target value. -/
-def extG {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) (b : Fin n → Fin q)
+private def extG {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q))) (b : Fin n → Fin q)
     (y : Fin (es.length + es.length)) : Fin q :=
   Fin.addCases (fun i => b es[i].1) (fun i => es[i].2.2 (b es[i].2.1)) y
 
@@ -284,7 +284,7 @@ theorem subQuad'_count_eq {n q s : ℕ} (c : Fin q ≃ (Fin s → ZMod 2))
 /-! ## The flatMap form of the subdivision (inline-able, no recursion) -/
 
 /-- The subdivision in flatMap form over `Fin`-typed positions. -/
-noncomputable def subEdgesF {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q)))
+private noncomputable def subEdgesF {n q : ℕ} (es : List (Fin n × Fin n × Equiv.Perm (Fin q)))
     (hQ : n ≤ n + es.length) :
     List (Fin (n + es.length) × Fin (es.length + es.length) × Equiv.Perm (Fin q)) :=
   (Finset.univ.toList (α := Fin es.length)).flatMap fun i =>
@@ -686,18 +686,18 @@ def H2 : Prop :=
   ∀ (q s : ℕ), 2 ≤ q → 1 ≤ s → ∀ c : Fin q ≃ (Fin s → ZMod 2),
   ∃ (k : ℕ) (g : {G : (n : ℕ) × {es : List (Fin n × Fin n × Equiv.Perm (Fin q)) // es ≠ []} //
       ∀ e ∈ G.2.val, ∃ v, ∀ i, c (e.2.2 i) = c i + v} →
-      OMA.S_wp_unique_games_conjecture.Instance k),
-    OMA.S_wp_unique_games_conjecture.PolyTime
+      Instance k),
+    PolyTime
       (fun z => ([z.val.1, q, z.val.2.val.length] ++ z.val.2.val.flatMap fun e =>
         [e.1.val, e.2.1.val] ++ (List.finRange q).map fun i => (e.2.2 i).val).flatMap
-        OMA.S_wp_unique_games_conjecture.unary)
-      OMA.S_wp_unique_games_conjecture.Instance.bits g ∧
+        unary)
+      Instance.bits g ∧
     (∀ z, (∃ a : Fin z.val.1 → Fin q, 1 - (d : ℝ) ≤ (z.val.2.val.countP
           (fun e => decide (a e.2.1 = e.2.2 (a e.1))) : ℝ) / z.val.2.val.length) →
       ∃ a, 1 - δ ≤ (g z).fraction a) ∧
     (∀ z, ∀ (E : List (Fin (z.val.1 + z.val.2.val.length) ×
         Fin (z.val.2.val.length + z.val.2.val.length) × Equiv.Perm (Fin q)))
-        (hE : E = (Finset.univ.toList (α := Fin z.val.2.val.length)).flatMap
+        (hE : E = (Finset.univ.toList ).flatMap
           fun (i : Fin z.val.2.val.length) =>
             [(z.val.2.val[i].1.castLE (Nat.le_add_right z.val.1 z.val.2.val.length),
               Fin.castAdd z.val.2.val.length i, 1),
@@ -719,20 +719,8 @@ def H2 : Prop :=
 
 
 set_option maxHeartbeats 10000000 in
-theorem main : H1 → H2 →
-    let Mat := fun q : ℕ => (n : ℕ) × {es : List (Fin n × Fin n × Equiv.Perm (Fin q)) // es ≠ []}
-      let mb := fun {q} (G : Mat q) => ([G.1,q,G.2.val.length] ++ G.2.val.flatMap fun e =>
-        [e.1.val,e.2.1.val] ++ (List.finRange q).map fun i => (e.2.2 i).val).flatMap unary
-      let frac := fun {q} (G : Mat q) (a : Fin G.1 → Fin q) =>
-        (G.2.val.countP (fun e => decide (a e.2.1 = e.2.2 (a e.1))) : ℝ) / G.2.val.length
-      let trans := fun {q s : ℕ} (c : Fin q ≃ (Fin s → ZMod 2)) (G : Mat q) =>
-        ∀ e ∈ G.2.val, ∃ v, ∀ i, c (e.2.2 i) = c i + v
-      ∀ ε δ : ℝ, 0 < ε → ε < 1/2 → 0 < δ → δ < 1/2 → ∃ d : ℚ, 0 < d ∧
-        ∀ (q s : ℕ), 2 ≤ q → 1 ≤ s → ∀ c : Fin q ≃ (Fin s → ZMod 2),
-        ∃ (k : ℕ) (g : {G : Mat q // trans c G} → Instance k), PolyTime (fun z => mb z.val) Instance.bits g ∧
-        ∀ z, ((∃ a, 1-(d:ℝ) ≤ frac z.val a) → ∃ a, 1-δ ≤ (g z).fraction a) ∧
-          ((∀ a, frac z.val a ≤ 99/100) → ∀ a, (g z).fraction a ≤ ε) := by
-  intro h1 h2 Mat mb frac trans eps del heps heps' hdel hdel'
+theorem main : H1 → H2 → OMA.R_wp_unique_games_conjecture_R1_H2_R1_H1_R1_H2_R1.H2 := by
+  intro h1 h2 eps del heps heps' hdel hdel'
   obtain ⟨d, t, hd, ht, hrate, hcon⟩ := h2 eps del heps heps' hdel hdel'
   refine ⟨d, hd, fun q s hq hs c => ?_⟩
   obtain ⟨k, g, hpoly, hcomp, hsound⟩ := hcon q s hq hs c
