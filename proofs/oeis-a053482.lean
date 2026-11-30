@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a053482
-import Mathlib
 
 open OMA.S_oeis_a053482
 
@@ -17,8 +16,7 @@ theorem OMA.a053482_bsucc (c : ℤ) (n : ℕ) :
   apply Finset.sum_congr rfl
   intro k _
   have h := Nat.add_one_mul_choose_eq n k
-  have hz : ((n + 1).choose (k + 1) : ℤ) * ((k : ℤ) + 1) = ((n : ℤ) + 1) * (n.choose k : ℤ) := by
-    exact_mod_cast h.symm
+  have hz : ((n + 1).choose (k + 1) : ℤ) * ((k : ℤ) + 1) = ((n : ℤ) + 1) * (n.choose k : ℤ) := by linarith
   rw [Nat.factorial_succ, pow_succ]
   push_cast
   linear_combination ((k.factorial : ℤ) * c ^ k * c) * hz
@@ -26,9 +24,6 @@ theorem OMA.a053482_bsucc (c : ℤ) (n : ℕ) :
 theorem OMA.a053482_eq (n : ℕ) : a n = 2 * OMA.a053482_b 2 n - OMA.a053482_b 1 n := by
   unfold a OMA.a053482_b
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [one_pow, pow_succ]
   ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a053482.main := by
@@ -44,8 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a053482.main := by
   have v3 := OMA.a053482_bsucc 1 (m + 2)
   have v2 := OMA.a053482_bsucc 1 (m + 1)
   have v1 := OMA.a053482_bsucc 1 m
-  rw [show m + 2 + 1 = m + 3 by ring] at u3 v3
-  rw [show m + 1 + 1 = m + 2 by ring] at u2 v2
-  rw [u3, u2, u1, v3, v2, v1]
-  push_cast
-  ring
+  grind
