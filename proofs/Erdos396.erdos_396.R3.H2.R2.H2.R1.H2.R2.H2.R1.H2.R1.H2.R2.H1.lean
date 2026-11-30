@@ -28,9 +28,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R1_H2_R1
     · have : (2 * (X % p ^ j)) / p ^ j = 1 :=
         Nat.div_eq_of_lt_le (by omega) (by omega)
       omega
-    · push_neg at hc
-      have : (2 * (X % p ^ j)) / p ^ j = 0 := Nat.div_eq_of_lt hc
-      omega
+    · aesop
   show _ ≤ _
   have hsum : ∑ j ∈ Finset.Icc 1 (Nat.log p (2 * X)), ((2 * X) / p ^ j - 2 * (X / p ^ j)) =
       ((Finset.Icc 1 (Nat.log p (2 * X))).filter fun j => p ^ j ≤ 2 * (X % p ^ j)).card := by
@@ -38,7 +36,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R2_H2_R1_H2_R1
     rw [Finset.card_filter]
   rw [hcb, hsum]
   apply Finset.card_le_card
-  intro j hj
-  rw [Finset.mem_filter, Finset.mem_Icc] at hj
-  rw [Finset.mem_filter, Finset.mem_Ico]
-  exact ⟨⟨hj.1.1, by omega⟩, by omega⟩
+  grind
