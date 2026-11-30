@@ -6,8 +6,6 @@ Erdős 409 (`isLittleO`): the prime-hitting time `c n` of `n ↦ φ(n) + 1` sati
 `c n ^ 2 ≤ 16 * n` (via `φ(p * q) + q ≤ p * q` for prime `p = n.minFac`), hence `c n = o(n)`.
 -/
 
-namespace Erdos409Sqrt
-
 lemma totient_add_quot_le (p q : ℕ) (hp : p.Prime) : (p * q).totient + q ≤ p * q := by
   induction q using Nat.strong_induction_on with | _ q ih =>
     rcases Nat.eq_zero_or_pos q with rfl | hq
@@ -42,8 +40,6 @@ lemma exists_iter_prime (n : ℕ) (hn : 0 < n) :
       have : j ≤ 4 * k := by nlinarith
       nlinarith
 
-end Erdos409Sqrt
-
 noncomputable def OMA.answer : ℕ → ℝ := fun n => (n : ℝ)
 
 theorem OMA.solution : Erdos409.erdos_409.parts.i.isLittleO.answer = OMA.answer →
@@ -51,11 +47,10 @@ theorem OMA.solution : Erdos409.erdos_409.parts.i.isLittleO.answer = OMA.answer 
   intro hans c h; rw [hans, Asymptotics.isLittleO_iff]
   intro ε hε
   filter_upwards [Filter.eventually_ge_atTop (⌈16 / ε ^ 2⌉₊ + 1)] with n hn
-  obtain ⟨i, hi, hip⟩ := Erdos409Sqrt.exists_iter_prime n (by omega)
+  obtain ⟨i, hi, hip⟩ := exists_iter_prime n (by omega)
   have hle := (h n (by omega)).2 hip
-  have hsq : (c n : ℝ) ^ 2 ≤ 16 * n := by
-    exact_mod_cast (show c n ^ 2 ≤ 16 * n by rw [sq]; exact (Nat.mul_le_mul hle hle).trans hi)
+  have hsq : (c n : ℝ) ^ 2 ≤ 16 * n := by norm_cast; nlinarith [Nat.mul_le_mul hle hle]
   have h16 : 16 ≤ n * ε ^ 2 := (div_le_iff₀ (sq_pos_of_pos hε)).1 <|
-    (Nat.le_ceil (16 / ε ^ 2)).trans (show (⌈16 / ε ^ 2⌉₊ : ℝ) ≤ n by exact_mod_cast (by omega : ⌈16 / ε ^ 2⌉₊ ≤ n))
+    (Nat.le_ceil _).trans (by norm_cast; omega)
   simp only [OMA.answer, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
-  nlinarith [mul_pos hε (show (0 : ℝ) < n by exact_mod_cast (show 0 < n by omega))]
+  nlinarith [mul_pos hε (by norm_cast; omega : (0 : ℝ) < n)]
