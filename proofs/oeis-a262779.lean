@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a262779
-import Mathlib
 
 -- Problem: A262779: Binary representation of the n-th iteration of the "Rule 175" elementary cellular automaton starting with a single ON (black) cell
 -- Upstream: formal-conjectures statements/oeis-a262779.lean:0 (declaration OMA.S_oeis_a262779.main)
@@ -26,9 +25,7 @@ lemma s (m : ℕ) : a (m + 2) = 100 * a (m + 1) + 11 := by
   · refine Finset.sum_congr rfl fun j hj => ?_
     simp only [cell_175, Finset.mem_range] at *
     split_ifs <;> simp_all <;> first | omega | rw [show 2 * (m + 2) - j = 2 * (m + 1) - j + 2 by omega]; ring
-  · simp [cell_175]
-    rw [show 2 * (m + 2) - (2 * (m + 1) + 1) = 1 by omega, show 2 * (m + 2) - (2 * (m + 1) + 2) = 0 by omega]
-    split_ifs <;> omega
+  · grind [cell_175]
 
 end OMA.A262779Proof
 
