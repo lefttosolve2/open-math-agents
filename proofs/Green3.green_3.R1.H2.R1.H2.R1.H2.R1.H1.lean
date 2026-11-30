@@ -40,8 +40,6 @@ theorem OMA.solution : OMA.R_Green3_green_3_R1_H2_R1_H2_R1_H2_R1.H1 := by
     obtain ⟨y, hy, hyz⟩ := mem_image.1 hz2
     obtain ⟨hxT, _⟩ := mem_filter.1 hx
     obtain ⟨hyT, hyle⟩ := mem_filter.1 hy
-    have hxz2 : x + e = z := hxz
-    have hyz2 : y + (d + e) = z := hyz
     have hxy : x = y + d := by omega
     rw [hxy] at hxT
     exact h1 y hyT hyle hxT
@@ -51,19 +49,8 @@ theorem OMA.solution : OMA.R_Green3_green_3_R1_H2_R1_H2_R1_H2_R1.H1 := by
     intro z hz
     rw [mem_Ico]
     rcases mem_union.1 hz with hz1 | hz3
-    · rcases mem_union.1 hz1 with hzA | hzB
-      · obtain ⟨hzT, hzlt⟩ := mem_filter.1 hzA
-        exact ⟨hT z hzT, hzlt⟩
-      · obtain ⟨x, hx, hxz⟩ := mem_image.1 hzB
-        obtain ⟨hxT, hxlt⟩ := mem_filter.1 hx
-        have hxz2 : x + e = z := hxz
-        have := hT x hxT
-        omega
-    · obtain ⟨x, hx, hxz⟩ := mem_image.1 hz3
-      obtain ⟨hxT, hxle⟩ := mem_filter.1 hx
-      have hxz2 : x + (d + e) = z := hxz
-      have := hT x hxT
-      omega
+    · grind
+    · grind
   have hcard := card_le_card hsub
   rw [Nat.card_Ico, card_union_of_disjoint (disjoint_union_left.2 ⟨hAC, hBC⟩),
     card_union_of_disjoint hAB,
@@ -72,8 +59,6 @@ theorem OMA.solution : OMA.R_Green3_green_3_R1_H2_R1_H2_R1_H2_R1.H1 := by
   have hlt : (T.filter (fun x => x < u)).card < (T.filter (fun x => x ≤ u)).card := by
     apply card_lt_card
     rw [ssubset_iff_of_subset]
-    · exact ⟨u, mem_filter.2 ⟨hu, le_refl u⟩, fun h => lt_irrefl u (mem_filter.1 h).2⟩
-    · intro x hx
-      obtain ⟨hxT, hxlt⟩ := mem_filter.1 hx
-      exact mem_filter.2 ⟨hxT, hxlt.le⟩
+    · aesop
+    · grind
   omega
