@@ -1,6 +1,6 @@
 {
-  "assembled_sha256": "a25601015c8c5afe2edef265311b3d285348351fc987717341246179a0dedcb0",
-  "driver_sha256": "33bf97d2baa1010418349a91c4073c8d7f4db5feb4b4b9fbe1dc6a5dfa7c12f6",
+  "assembled_sha256": "a66545200b097edd9f4e226c15e73e4a412a14863f20fb2f742d0a6b8f2e75ec",
+  "driver_sha256": "14072b1fb159873ed47582103985921fd781b5a0cbd28062d503fda88c0f5812",
   "expected_reports": [
     "MathFleetColorCover.independent_color_cover_preimage",
     "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
@@ -17,20 +17,45 @@
     "MathFleetColorCover.independent_color_cover_isolates_iff",
     "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
     "MathFleetColorCover.finite_independent_color_cover_isolates_iff",
-    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff"
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
+    "MathFleetColorCover.surjective_comap_coloring_exists_iff",
+    "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff",
+    "MathFleetColorCover.surjective_comap_cliqueFree_three_iff",
+    "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff",
+    "MathFleetColorCover.isolatedExtension_colorable_iff",
+    "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff",
+    "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff",
+    "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff",
+    "MathFleetColorCover.exists_falseTwin_fold",
+    "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold",
+    "MathFleetColorCover.independent_color_cover_iso_iff",
+    "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff",
+    "MathFleetColorCover.isolated_vertex_induced_decomposition",
+    "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition",
+    "MathFleetColorCover.smaller_feasible_base_contradicts_bound",
+    "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound",
+    "MathFleetColorCover.minimizing_cover_pair_no_false_twins",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins",
+    "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices",
+    "MathFleetColorCover.minimizing_cover_pair_normalized",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized"
   ],
+  "independent_guard_count": 19,
   "input_hashes": {
     "Guard.lean": {
-      "git_blob": "8443af20217695a3b4f8b247e196753cd2c9c450",
-      "sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580"
+      "git_blob": "14de9b262ed714d6990a2acda40b801ea471a5d8",
+      "sha256": "6f897d1e2c9135d784c7483ae005fc61c74ae80f881a066d3db3e1feca2d7500"
     },
     "Source.lean": {
-      "git_blob": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
-      "sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99"
+      "git_blob": "34e5347a65c93f9d1cc4bd366c8b37531d5977d8",
+      "sha256": "e6c7cf97e6cc58f127dc2097c5bce786ee57535031a91f989892184d1b34465b"
     }
   },
   "lean_executed": false,
-  "manifest_sha256": "f166e7b385e54b464906c99c2bdd81ea7e276487ab7c24c6ad8e9c7a00855bce",
-  "review": "Positive end-to-end preparation of exact final eight-helper payload in a fresh committed Git fixture; each full type separately mathematically reviewed.",
-  "status": "input_binding_and_assembly_passed"
+  "manifest_sha256": "7b4895e2c7f3de929f2c194d12769a005edd7eac71986b47a27cc3290b0156de",
+  "only_driver_change": "Maximum declaration pairs increased from12to32; all validation and runtime restrictions unchanged.",
+  "source_helper_count": 19,
+  "status": "input_binding_and_assembly_passed",
+  "workflow_sha256": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62"
 }

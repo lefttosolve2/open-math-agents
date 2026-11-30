@@ -1,0 +1,33 @@
+{
+  "repository": "tharunekam/open-math-agents",
+  "run": {
+    "id": 46374628390,
+    "head_branch": "research/controller-checks/graph-blowup-20261130",
+    "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374628390",
+    "workflow_path": ".github/workflows/controller-graph-blowup.yml"
+  },
+  "artifact": {
+    "id": 15355683450,
+    "name": "independent-graph-blowup-635b9c654bd865102f8d78b03543a6f6c7afed5c-1",
+    "size_in_bytes": 21551,
+    "digest": "sha256:60d7a401e02729f9ef0c4840150581d43355f58bbdc5df7e268f7341b5c82767",
+    "run_id": 46374628390,
+    "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c"
+  },
+  "commit_files": {
+    "Source.lean": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
+    "Guard.lean": "8443af20217695a3b4f8b247e196753cd2c9c450",
+    "manifest.json": "b3372ed5382ad5a145b84519f6cbbc5cdc8acf05",
+    "verify.py": "3b3816376ca6a20bdfdee44ffd15bb0b32bbdf58",
+    "controller-graph-blowup.yml": "0f561991a4a7a8655a122feac9b3d1f589d60712"
+  },
+  "retrieval_urls": [
+    "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374628390",
+    "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374628390/artifacts"
+  ]
+}

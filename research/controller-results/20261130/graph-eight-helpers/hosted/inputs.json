@@ -1,0 +1,25 @@
+{
+  "assembled_sha256": "a25601015c8c5afe2edef265311b3d285348351fc987717341246179a0dedcb0",
+  "expected_reports": [
+    "MathFleetColorCover.independent_color_cover_preimage",
+    "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
+    "MathFleetColorCover.independent_color_cover_image",
+    "MathFleetBlowupGuards.guard_independent_color_cover_image",
+    "MathFleetColorCover.independent_color_cover_comap_iff",
+    "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff",
+    "MathFleetColorCover.finite_independent_color_cover_comap_iff",
+    "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff",
+    "MathFleetColorCover.independent_color_cover_add_isolates",
+    "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates",
+    "MathFleetColorCover.independent_color_cover_remove_isolates",
+    "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates",
+    "MathFleetColorCover.independent_color_cover_isolates_iff",
+    "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
+    "MathFleetColorCover.finite_independent_color_cover_isolates_iff",
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff"
+  ],
+  "guard_sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580",
+  "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+  "manifest_sha256": "f166e7b385e54b464906c99c2bdd81ea7e276487ab7c24c6ad8e9c7a00855bce",
+  "source_sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99"
+}

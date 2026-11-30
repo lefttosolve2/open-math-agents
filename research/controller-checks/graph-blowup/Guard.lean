@@ -135,3 +135,159 @@ theorem guard_finite_independent_color_cover_isolates_iff :
 
 end MathFleetIsolatesGuards
 
+
+/-! Named full-type guards for four base-normalization prerequisites.
+Append this file to the corresponding Source.lean before checking.
+-/
+
+namespace MathFleetNormalizationGuards
+
+universe u_norm_guard v_norm_guard w_norm_guard
+
+theorem guard_surjective_comap_coloring_exists_iff :
+  (∀ {V : Type u_norm_guard} {W : Type v_norm_guard}
+    (G : SimpleGraph V) (f : W → V) (hf : Function.Surjective f)
+    (α : Type w_norm_guard),
+    Nonempty ((G.comap f).Coloring α) ↔ Nonempty (G.Coloring α)) :=
+  @_root_.MathFleetColorCover.surjective_comap_coloring_exists_iff
+
+theorem guard_surjective_comap_cliqueFree_three_iff :
+  (∀ {V : Type u_norm_guard} {W : Type v_norm_guard}
+    (G : SimpleGraph V) (f : W → V) (hf : Function.Surjective f),
+    (G.comap f).CliqueFree 3 ↔ G.CliqueFree 3) :=
+  @_root_.MathFleetColorCover.surjective_comap_cliqueFree_three_iff
+
+theorem guard_isolatedExtension_colorable_iff :
+  (∀ {V : Type u_norm_guard}
+    (G : SimpleGraph V) (W : Type v_norm_guard) (k : ℕ) (hk : 0 < k),
+    (MathFleetColorCover.isolatedExtension G W).Colorable k ↔ G.Colorable k) :=
+  @_root_.MathFleetColorCover.isolatedExtension_colorable_iff
+
+theorem guard_isolatedExtension_cliqueFree_three_iff :
+  (∀ {V : Type u_norm_guard}
+    (G : SimpleGraph V) (W : Type v_norm_guard),
+    (MathFleetColorCover.isolatedExtension G W).CliqueFree 3 ↔ G.CliqueFree 3) :=
+  @_root_.MathFleetColorCover.isolatedExtension_cliqueFree_three_iff
+
+end MathFleetNormalizationGuards
+
+
+/-! Named full-type guards for the false-twin and isomorphism bridges. -/
+
+namespace MathFleetStructureTwinsGuards
+
+universe u_tfg v_tfg
+
+theorem guard_exists_falseTwin_fold :
+  (∀ {V : Type u_tfg} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y)
+    (hN : G.neighborSet x = G.neighborSet y),
+    ∃ q : V → {z : V // z ≠ y},
+      Function.Surjective q ∧
+        (G.induce {z : V | z ≠ y}).comap q = G) :=
+  @_root_.MathFleetColorCover.exists_falseTwin_fold
+
+theorem guard_independent_color_cover_iso_iff :
+  (∀ {V : Type u_tfg} {W : Type v_tfg}
+    (G : SimpleGraph V) (H : SimpleGraph W) (e : G ≃g H)
+    (k r : ℕ),
+    (∃ I : Fin r → Set V,
+      (∀ j : Fin r, G.IsIndepSet (I j)) ∧
+        ∀ c : G.Coloring (Fin k), ∀ a : Fin k,
+          ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
+            ∃ x : V, x ∈ I j ∧ c x = b) ↔
+    (∃ I : Fin r → Set W,
+      (∀ j : Fin r, H.IsIndepSet (I j)) ∧
+        ∀ c : H.Coloring (Fin k), ∀ a : Fin k,
+          ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
+            ∃ x : W, x ∈ I j ∧ c x = b)) :=
+  @_root_.MathFleetColorCover.independent_color_cover_iso_iff
+
+end MathFleetStructureTwinsGuards
+
+/-! Named full-type guard for the isolated-vertex decomposition. -/
+
+namespace MathFleetIsolatedDecompositionGuards
+
+universe u_isolated_decomposition_guard
+
+theorem guard_isolated_vertex_induced_decomposition :
+    (∀ {V : Type u_isolated_decomposition_guard}
+      (G : SimpleGraph V) (a : V),
+      (∀ x : V, ¬ G.Adj a x) →
+        Nonempty
+          (MathFleetColorCover.isolatedExtension
+            (G.induce {x : V | x ≠ a}) Unit ≃g G)) :=
+  @_root_.MathFleetColorCover.isolated_vertex_induced_decomposition
+
+end MathFleetIsolatedDecompositionGuards
+
+/-!
+Independent full-type guards for conditional minimum-cost normalization.
+
+ExpectedFeasible and ExpectedMin are defined here from their literal
+mathematical content. They do not reference any source-side predicate
+or alias. The source declarations are used only as proof terms.
+-/
+
+namespace MathFleetMinimizerGuards
+
+universe u_cost_guard
+
+def ExpectedFeasible {V : Type u_cost_guard}
+    (G : SimpleGraph V) (k r : ℕ) : Prop :=
+  ∃ I : Fin r → Set V,
+    (∀ j : Fin r, G.IsIndepSet (I j)) ∧
+      ∀ c : G.Coloring (Fin k), ∀ a : Fin k,
+        ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
+          ∃ x : V, x ∈ I j ∧ c x = b
+
+def ExpectedMin (m k r : ℕ) : Prop :=
+  ∀ n : ℕ, ∀ H : SimpleGraph (Fin n), ∀ s : ℕ,
+    H.CliqueFree 3 → H.chromaticNumber = (k : ℕ∞) →
+      ExpectedFeasible H k s → m + r ≤ n + s
+
+theorem guard_smaller_feasible_base_contradicts_bound :
+  (∀ {V : Type u_cost_guard} (D : SimpleGraph V) [Fintype V]
+    (m k r : ℕ),
+    Fintype.card V < m →
+    D.CliqueFree 3 →
+    D.chromaticNumber = (k : ℕ∞) →
+    ExpectedFeasible D k r →
+    ExpectedMin m k r →
+    False) :=
+  @_root_.MathFleetColorCover.smaller_feasible_base_contradicts_bound
+
+theorem guard_minimizing_cover_pair_no_false_twins :
+  (∀ {V : Type u_cost_guard} (G : SimpleGraph V) [Fintype V]
+    (k r : ℕ),
+    G.CliqueFree 3 →
+    G.chromaticNumber = (k : ℕ∞) →
+    ExpectedFeasible G k r →
+    ExpectedMin (Fintype.card V) k r →
+    ∀ x y : V, x ≠ y → G.neighborSet x ≠ G.neighborSet y) :=
+  @_root_.MathFleetColorCover.minimizing_cover_pair_no_false_twins
+
+theorem guard_minimizing_cover_pair_no_isolated_vertices :
+  (∀ {V : Type u_cost_guard} (G : SimpleGraph V) [Fintype V]
+    (k r : ℕ), 2 ≤ k →
+    G.CliqueFree 3 →
+    G.chromaticNumber = (k : ℕ∞) →
+    ExpectedFeasible G k r →
+    ExpectedMin (Fintype.card V) k r →
+    ∀ a : V, ∃ x : V, G.Adj a x) :=
+  @_root_.MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices
+
+theorem guard_minimizing_cover_pair_normalized :
+  (∀ {V : Type u_cost_guard} (G : SimpleGraph V) [Fintype V]
+    (k r : ℕ), 2 ≤ k →
+    G.CliqueFree 3 →
+    G.chromaticNumber = (k : ℕ∞) →
+    ExpectedFeasible G k r →
+    ExpectedMin (Fintype.card V) k r →
+    (∀ a : V, ∃ x : V, G.Adj a x) ∧
+      ∀ x y : V, x ≠ y → G.neighborSet x ≠ G.neighborSet y) :=
+  @_root_.MathFleetColorCover.minimizing_cover_pair_normalized
+
+end MathFleetMinimizerGuards
+

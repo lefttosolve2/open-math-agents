@@ -1,5 +1,5 @@
 {
-  "claim_scope": "Generic color-cover helper only; no catalog target claim or parent closure.",
+  "claim_scope": "Nineteen generic helpers including conditional normalization of a minimizing feasible graph/cover pair. No catalog target or parent-conjecture closure.",
   "declarations": [
     {
       "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
@@ -32,16 +32,60 @@
     {
       "guard_name": "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
       "name": "MathFleetColorCover.finite_independent_color_cover_isolates_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff",
+      "name": "MathFleetColorCover.surjective_comap_coloring_exists_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff",
+      "name": "MathFleetColorCover.surjective_comap_cliqueFree_three_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff",
+      "name": "MathFleetColorCover.isolatedExtension_colorable_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff",
+      "name": "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff"
+    },
+    {
+      "guard_name": "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold",
+      "name": "MathFleetColorCover.exists_falseTwin_fold"
+    },
+    {
+      "guard_name": "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff",
+      "name": "MathFleetColorCover.independent_color_cover_iso_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition",
+      "name": "MathFleetColorCover.isolated_vertex_induced_decomposition"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound",
+      "name": "MathFleetColorCover.smaller_feasible_base_contradicts_bound"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins",
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_false_twins"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices",
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized",
+      "name": "MathFleetColorCover.minimizing_cover_pair_normalized"
     }
   ],
   "inputs": {
     "Guard.lean": {
-      "git_blob": "8443af20217695a3b4f8b247e196753cd2c9c450",
-      "sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580"
+      "git_blob": "14de9b262ed714d6990a2acda40b801ea471a5d8",
+      "sha256": "6f897d1e2c9135d784c7483ae005fc61c74ae80f881a066d3db3e1feca2d7500"
     },
     "Source.lean": {
-      "git_blob": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
-      "sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99"
+      "git_blob": "34e5347a65c93f9d1cc4bd366c8b37531d5977d8",
+      "sha256": "e6c7cf97e6cc58f127dc2097c5bce786ee57535031a91f989892184d1b34465b"
     }
   },
   "purpose": "independent_graph_helper_review",
@@ -52,6 +96,11 @@
     "original_commit": "6da8ace79d098f3a0f1305c2bdd533a93901227b",
     "original_path": "research/math-fleet/workers/w02/runs/20261130T051825Z/color-cover/ColorCover.lean",
     "preserved_byte_prefix": true,
-    "repository": "tharunekam/open-math-agents"
+    "repository": "tharunekam/open-math-agents",
+    "verified_eight_helper_commit": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+    "verified_eight_helper_merged_commit": "119a95fc955090ef63d7ad26b9e9edebe9643fb0",
+    "verified_eight_helper_prefix_bytes": 19959,
+    "verified_eight_helper_prefix_sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99",
+    "verified_eight_helper_run": 46374628390
   }
 }
