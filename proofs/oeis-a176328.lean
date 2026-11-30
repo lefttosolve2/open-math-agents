@@ -13,9 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a176328.main := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · norm_num [bernoulli'_one]
   · rw [bernoulli'_eq_zero_of_odd ⟨n, rfl⟩ (by omega)]
-    have hc : Nat.Coprime (-(2 * (n : ℤ) + 1)).natAbs (2 : ℤ).natAbs := by
-      rw [Int.natAbs_neg, show (2 * (n : ℤ) + 1).natAbs = 2 * n + 1 by omega]
-      exact Nat.coprime_two_right.mpr ⟨n, rfl⟩
+    have hc : Nat.Coprime (-(2 * (n : ℤ) + 1)).natAbs (2 : ℤ).natAbs := by grind [Int.natAbs_neg, Nat.coprime_two_right.mpr]
     have h := Rat.num_div_eq_of_coprime (by decide : (0 : ℤ) < 2) hc
     push_cast at h ⊢
     simpa using h
