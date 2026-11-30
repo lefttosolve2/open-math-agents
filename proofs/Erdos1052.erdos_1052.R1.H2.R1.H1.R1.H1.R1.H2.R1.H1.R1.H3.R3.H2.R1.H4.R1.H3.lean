@@ -381,14 +381,6 @@ theorem no_even_mersenne {n : ℕ} (h : Even n) (large : 4 ≤ n) : ¬(2^n-1).Pr
   norm_num at lb
   omega
 
-theorem no_three_mersenne {n : ℕ} (h : 3∣n) (large : 4 ≤ n) : ¬(2^n-1).Prime := by
-  intro p
-  have d := exponent_factor h (by decide : 2^3 ≡ 1 [MOD 7])
-  have same := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 7) p).mp d
-  have lb := Nat.pow_le_pow_right (by decide : 0 < 2) large
-  norm_num at lb
-  omega
-
 theorem tail_forces_leaf {t : ℕ} {K : ℚ} {S : Finset ℕ} (ht : 16 ≤ t) (even : Even t) (k4 : 4 ≤ K)
     (pr : ∀p∈S,p.Prime ∧ p≠2 ∧ p≠3)
     (child : ∀c, c.Prime → c≠2 → c≠3 → ∀p∈S,c∣p+1 → c∈S)
@@ -985,10 +977,6 @@ theorem small_mersenne {p : ℕ} (prime : p.Prime) (lt : p < 1024)
     exact (reject977 mers).elim
 
 
-theorem square_floor {p : ℕ} (hp : p.Prime) (bound : 12 ≤ p) (mers : (2^(8*p+1)-1).Prime) : 1024 ≤ p := by
-  by_contra! small
-  rcases small_mersenne hp small mers with one|two <;> omega
-
 end MersenneSieve
 end Thirteen43SmallSource
 
@@ -1561,42 +1549,6 @@ theorem raw_terminal {a u p r : ℕ} (ha : a=8*u) (shape : u=p ∨ u=p^2)
   · exact Or.inl ord
   · exact Or.inr ⟨e,ord,dv,divided_index dv⟩
 
-private theorem first_seed_of_order {p r : ℕ} (prime : p.Prime) (odd : Odd p)
-    (seed : r∣2^(8*p^2)+1) (ord : orderOf (2:ZMod r)=16*p) : r∣2^(8*p)+1 := by
-  obtain ⟨k,hk⟩ := odd
-  have shift : 8*p^2=8*p+(16*p)*k := calc
-    8*p^2=(8*p)*p := by ring
-    _=(8*p)*(2*k+1) := congrArg ((8*p)*·) hk
-    _=_ := by ring
-  have ppos := prime.pos
-  have rem : (8*p^2)%(16*p)=8*p := by
-    rw [shift,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (by omega : 8*p<16*p)]
-  have z := (ZMod.natCast_eq_zero_iff _ _).mpr seed
-  push_cast at z
-  have reduce := pow_mod_orderOf (2:ZMod r) (8*p^2)
-  rw [ord,rem] at reduce
-  apply (ZMod.natCast_eq_zero_iff _ _).mp
-  push_cast
-  rwa [reduce]
-
-/-- The squared index has a genuinely new prime factor exactly at order 16p². -/
-theorem square_layers {p r : ℕ} (prime : p.Prime) (odd : Odd p) (rp : r.Prime)
-    (ordinary : r≠257) (seed : r∣2^(8*p^2)+1) :
-    (r∣2^(8*p)+1 ∧ orderOf (2:ZMod r)=16*p ∧ 32*p∣r-1) ∨
-    (¬r∣2^(8*p)+1 ∧ orderOf (2:ZMod r)=16*p^2 ∧ 32*p^2∣r-1 ∧ 32*p^2+1≤r) := by
-  by_cases first : r∣2^(8*p)+1
-  · obtain ⟨d,cases,ord,dv⟩ := order_cases rfl (Or.inl rfl) prime odd rp ordinary first
-    have ne : p≠p^2 := by have := prime.two_le; nlinarith
-    have dp := cases.resolve_right (fun h => ne h.1)
-    exact Or.inl ⟨first,dp ▸ ord,dp ▸ dv⟩
-  · obtain ⟨d,cases,ord,dv⟩ := order_cases rfl (Or.inr rfl) prime odd rp ordinary seed
-    rcases cases with rfl|⟨_,rfl⟩
-    · exact (first (first_seed_of_order prime odd seed ord)).elim
-    · have rp2 := rp.two_le
-      have lb := Nat.le_of_dvd (by omega : 0<r-1) dv
-      exact Or.inr ⟨first,ord,dv,by omega⟩
-
-/-- An odd multiple of 8p fails the raw sieve for every odd prime below 53. -/
 theorem sieve_prime_floor {a p t : ℕ} (prime : p.Prime) (odd : Odd p)
     (ht : Odd t) (ha : a=(8*p)*t) (sieve : H4Sieve a) : 53≤p := by
   obtain ⟨k,hk⟩ := ht
@@ -1613,90 +1565,6 @@ theorem sieve_prime_floor {a p t : ℕ} (prime : p.Prime) (odd : Odd p)
   intro mem
   simp only [Finset.mem_insert,Finset.mem_singleton] at mem
   omega
-
-theorem sieved_terminal {a u p r : ℕ} (ha : a=8*u) (shape : u=p ∨ u=p^2)
-    (prime : p.Prime) (odd : Odd p) (sieve : H4Sieve a)
-    (rp : r.Prime) (ordinary : r≠257) (seed : r∣2^a+1) :
-    53≤p ∧ 1697≤r ∧ 32*p∣r-1 ∧ 2*p∣(r-1)/16 := by
-  have lb : 53≤p := by
-    rcases shape with e|e
-    · apply sieve_prime_floor prime odd (show Odd 1 by decide) _ sieve
-      simpa only [mul_one,e] using ha
-    · apply sieve_prime_floor prime odd odd _ sieve
-      rw [ha,e]; ring
-  obtain ⟨div,small,high,_⟩ := raw_terminal ha shape prime odd rp ordinary seed
-  exact ⟨lb,by omega,div,small⟩
-
-private theorem sieve_of_fin {a : ℕ}
-    (h : ∀d : Fin 401, 1≤d.val →
-      d.val∉({1,2,3,5,7,8,9,11,13,269,271,311,313,347,353,383}:Finset ℕ) →
-      a%(2*d.val)≠d.val) : H4Sieve a := by
-  intro d pos small exc
-  exact h ⟨d,by omega⟩ pos exc
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
-/-- Both original exponent shapes realize the least sieve prime and the least possible ordinary terminal. -/
-theorem sharp_minima :
-    (53:ℕ).Prime ∧ (1697:ℕ).Prime ∧ 262≤8*53 ∧ 262≤8*53^2 ∧
-    H4Sieve (8*53) ∧ H4Sieve (8*53^2) ∧
-    1697∣2^(8*53)+1 ∧ 1697∣2^(8*53^2)+1 := by
-  exact ⟨by decide,by decide,by decide,by decide,sieve_of_fin (by decide +kernel),
-    sieve_of_fin (by decide +kernel),by decide +kernel,by decide +kernel⟩
-
-/-- The exceptional prime 257 actually divides every seed in these branches and has order sixteen. -/
-theorem exceptional_seed {u : ℕ} (odd : Odd u) :
-    257∣2^(8*u)+1 ∧ orderOf (2:ZMod 257)=16 := by
-  constructor
-  · have h := odd.nat_add_dvd_pow_add_pow ((2:ℕ)^8) 1
-    simpa only [one_pow,pow_mul,show (2:ℕ)^8+1=257 by decide] using h
-  · apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
-    · decide +kernel
-    · intro z prime dv
-      have z2 : z∣2 := prime.dvd_of_dvd_pow (show z∣2^4 from dv)
-      obtain rfl := (Nat.prime_dvd_prime_iff_eq prime Nat.prime_two).mp z2
-      decide +kernel
-
-/-- The direct 16p formulation also exposes the quotient of r−1 by sixteen. -/
-theorem raw_index_congruence {a u p r : ℕ} (ha : a=8*u) (shape : u=p ∨ u=p^2)
-    (prime : p.Prime) (odd : Odd p) (rp : r.Prime) (ordinary : r≠257) (seed : r∣2^a+1) :
-    16*p∣r-1 ∧ p∣(r-1)/16 ∧ 16*p+1≤r := by
-  obtain ⟨dv,small,high,_⟩ := raw_terminal ha shape prime odd rp ordinary seed
-  have twice : 16*p∣32*p := ⟨2,by ring⟩
-  exact ⟨twice.trans dv,(dvd_mul_left p 2).trans small,by omega⟩
-
-/-- Every ordinary seed prime belongs to the actual residual support of the three H4 equations. -/
-theorem census_terminal {a u p q r : ℕ} {R : Finset ℕ}
-    (ha : a=8*u) (shape : u=p ∨ u=p^2) (prime : p.Prime) (odd : Odd p)
-    (sieve : H4Sieve a) (branch : q∈({47,53,61}:Finset ℕ)) (pr : ∀t∈R,t.Prime)
-    (bal : (2^a+1)*2^27*(q+1)*(∏ t∈R,(t+1))=2^(a+1)*(3^5*257*37*31*q)*(∏t∈R,t))
-    (rp : r.Prime) (ordinary : r≠257) (seed : r∣2^a+1) :
-    r∈R ∧ 53≤p ∧ 1697≤r ∧ 32*p∣r-1 ∧ 2*p∣(r-1)/16 := by
-  have bound := sieved_terminal ha shape prime odd sieve rp ordinary seed
-  refine ⟨?_,bound⟩
-  have big := bound.2.1
-  have cap : q≤61 := by
-    simp only [Finset.mem_insert,Finset.mem_singleton] at branch
-    omega
-  have off {z : ℕ} (zpos : 0<z) (low : z<1697) : ¬r∣z :=
-    fun dv => (by have := Nat.le_of_dvd zpos dv; omega)
-  have all := ((seed.mul_right (2^27)).mul_right (q+1)).mul_right (∏t∈R,(t+1))
-  rw [bal] at all
-  obtain left|right := rp.dvd_mul.mp all
-  · rcases rp.dvd_mul.mp left with a2|fixed
-    · exact (off (by decide) (by decide) (rp.dvd_of_dvd_pow a2)).elim
-    · simp only [Nat.Prime.dvd_mul rp] at fixed
-      have qpos : 0<q := by
-        simp only [Finset.mem_insert,Finset.mem_singleton] at branch
-        omega
-      rcases fixed with (((h3|h257)|h37)|h31)|hq
-      · exact (off (by decide) (by decide) (rp.dvd_of_dvd_pow h3)).elim
-      · exact (off (by decide) (by decide) h257).elim
-      · exact (off (by decide) (by decide) h37).elim
-      · exact (off (by decide) (by decide) h31).elim
-      · exact (off qpos (by omega) hq).elim
-  · obtain ⟨t,mem,dv⟩ := rp.prime.exists_mem_finset_dvd right
-    exact (Nat.prime_dvd_prime_iff_eq rp (pr t mem)).mp dv ▸ mem
 
 end OMA.Eleven37Terminal
 
