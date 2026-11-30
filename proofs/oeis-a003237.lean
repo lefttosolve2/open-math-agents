@@ -6,18 +6,12 @@ Disproof: the conjectured identity fails at x^12. With a(8) = 19, a(11) = 110, a
 a(13) = 366 (computed from the definition), the coefficient of x^12 on the left is
 a(13) - a(12) - 2 a(11) + 3 a(8) = -1, while the right side has degree 6. -/
 
-namespace OMAA003237Helpers
-open OMA.S_oeis_a003237
-
-theorem v8 : a 8 = 19 := by decide
-theorem v11 : a 11 = 110 := by decide
-theorem v12 : a 12 = 204 := by decide
-theorem v13 : a 13 = 366 := by decide
-
-end OMAA003237Helpers
-
-open OMAA003237Helpers OMA.S_oeis_a003237 PowerSeries in
+open OMA.S_oeis_a003237 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003237.main) := by
+  have v8 : a 8 = 19 := by decide
+  have v11 : a 11 = 110 := by decide
+  have v12 : a 12 = 204 := by decide
+  have v13 : a 13 = 366 := by decide
   intro h
   have h12 := congrArg (coeff 12) h
   have hL : ((mk fun n => (a (n + 1) : ℤ)) * (1 - X - 2 * X ^ 2 + 3 * X ^ 5)) =
