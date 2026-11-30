@@ -35,12 +35,10 @@ theorem OMA.solution : OMA.R_Erdos1101_erdos_1101_parts_ii_R1.H1 := by
     rw [Real.log_pow,Real.log_pow] at hlog
     push_cast at hlog
     have ln2 : Real.log 2 ≤ 1 := by simpa only [show (2:ℝ)-1=1 by norm_num] using Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)
-    have ht : ((q:ℝ)+1)*Real.log (u n:ℝ) ≤ n := by
-      exact hlog.trans (by simpa using mul_le_mul_of_nonneg_left ln2 (Nat.cast_nonneg n))
+    have ht : ((q:ℝ)+1)*Real.log (u n:ℝ) ≤ n := by nlinarith
     have nonneg : 0 ≤ Real.log (u n:ℝ) := Real.log_nonneg (by exact_mod_cast hpu)
     change ‖Real.log (u n:ℝ)‖ ≤ ε * ‖(n:ℝ)‖
     rw [Real.norm_of_nonneg nonneg,Real.norm_of_nonneg (Nat.cast_nonneg n)]
     apply le_trans _ (mul_le_mul_of_nonneg_right hq.le (Nat.cast_nonneg n))
-    have qpos : (0:ℝ)<q+1 := by positivity
     field_simp
     linarith only [ht]
