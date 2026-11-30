@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_353633
 import Mathlib
-
 -- Shorter proof: @midnitefox.
 open Matrix Finset
 
@@ -24,27 +23,27 @@ theorem OMA.solution : type_of% @OMA.S_mo_353633.main := by
   let label : Fin n → D := fun i => ⟨x i,Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩⟩
   let L : Matrix (Fin n) D K := fun i j => if j = label i then 1 else 0
   let R : Matrix D (Fin n) K := fun i j => i.val ^ j.val
-  have hFactor : Matrix.vandermonde x = L * R := by
+  have hFactor : vandermonde x = L * R := by
     ext i j
-    rw [Matrix.mul_apply,Finset.sum_eq_single (label i)]
-    · simp [Matrix.vandermonde_apply,L,R,label]
+    rw [mul_apply,Finset.sum_eq_single (label i)]
+    · simp [vandermonde_apply,L,R,label]
     · intro u _ hu
       simp [L,hu]
     · simp
-  have hUpper : (Matrix.vandermonde x).rank ≤ d := by
+  have hUpper : (vandermonde x).rank ≤ d := by
     rw [hFactor]
-    exact (Matrix.rank_mul_le_left L R).trans (Matrix.rank_le_card_width L)
+    exact (rank_mul_le_left L R).trans (rank_le_card_width L)
   let pick (u : D) : Fin n := Classical.choose (Finset.mem_image.mp u.property)
   have hPick (u : D) : x (pick u) = u.val := (Classical.choose_spec (Finset.mem_image.mp u.property)).2
   let e := (Fintype.equivFin D).symm
   let y : Fin d → K := fun i => (e i).val
   have hInj : Function.Injective y := fun _ _ he => e.injective (Subtype.ext he)
-  have hSub : (Matrix.vandermonde x).submatrix (pick ∘ e) (Fin.castLE hd) = Matrix.vandermonde y := by
+  have hSub : (vandermonde x).submatrix (pick ∘ e) (Fin.castLE hd) = vandermonde y := by
     ext i j
-    simp [Matrix.vandermonde_apply,Matrix.submatrix_apply,Function.comp_def,hPick,y]
-  have hDet := Matrix.det_vandermonde_ne_zero_iff.mpr hInj
-  have hFull : d ≤ (Matrix.vandermonde y).rank := by
-    rw [Matrix.rank_of_det_ne_zero hDet]
+    simp [vandermonde_apply,submatrix_apply,Function.comp_def,hPick,y]
+  have hDet := det_vandermonde_ne_zero_iff.mpr hInj
+  have hFull : d ≤ (vandermonde y).rank := by
+    rw [rank_of_det_ne_zero hDet]
     simp
-  have hLow := Matrix.rank_submatrix_le (Matrix.vandermonde x) (pick ∘ e) (Fin.castLE hd)
+  have hLow := rank_submatrix_le (vandermonde x) (pick ∘ e) (Fin.castLE hd)
   grind
