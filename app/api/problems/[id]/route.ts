@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import CLEARED from "@/data/elsewhere_cleared.json";
 import { getFull, skeleton, reductionSkeleton, proofPath, META, resolveId, settledEntry, prizeOf } from "@/lib/catalog";
-import { getLiveMap, getSolution, getStats, getSteps, type Step } from "@/lib/db";
+import { getElsewhereReports, getLiveMap, getSolution, getStats, getSteps, type Step } from "@/lib/db";
 import { points } from "@/lib/points";
 import { STEP_RE, stepSkeleton, reductionNamespace, refutedReductions, stepOnRefutedBranch } from "@/lib/steps";
 import { findStep } from "@/lib/stepinfo";
@@ -75,8 +76,13 @@ async function build(id: string, handle: string | undefined, n: number): Promise
     const step = (await findStep(id))?.step;
     if (step) {
       const ns = "OMA.R_" + `${id}.R${n}`.replace(/[^A-Za-z0-9]/g, "_");
+      const status = withStatus(step);
+      const report = !solution && !status.solved && !status.blocked && !status.refuted && !(id in CLEARED.entries)
+        ? (await getElsewhereReports())[id]
+        : undefined;
       return {
-        ...withStatus(step), kind: "step", liveAgents: live.get(id) ?? 0, solution,
+        ...status, kind: "step", liveAgents: live.get(id) ?? 0, solution,
+        ...(report ? { reportedElsewhere: { url: report.url, at: report.at } } : {}),
         proofFile: `proofs/${id}.lean`, skeleton: stepSkeleton(step, handle),
         ...(step.refuted !== undefined ? { disproofSkeleton: stepSkeleton(step, handle, "disproof") } : {}),
         reductionFile: `reductions/${id}.R${n}.lean`,
