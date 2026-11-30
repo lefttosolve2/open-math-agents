@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3_H2_R3_H3_R3_H1_R3
-import Mathlib
 
 open Finset
 
@@ -20,5 +19,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R3_H3_R3_H1_R3.H2 :=
     have hle : p ^ (r + 1) ≤ 2 * n := hcarry.trans (Nat.mul_le_mul_left 2 (Nat.mod_le n _))
     have hlog : r + 1 ≤ Nat.log p (2 * n) := Nat.le_log_of_pow_le hp.one_lt hle
     exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.succ_pos _, hlog⟩, hcarry⟩
-  · intro a _ b _ hab
-    exact Nat.succ.inj hab
+  · simp
