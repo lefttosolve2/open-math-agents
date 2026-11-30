@@ -17,11 +17,7 @@ theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
   refine hx.not_ge (le_trans (by simp)
     (card_le_card_of_injOn (fun j => (0, j)) (s := Icc 1 x) ?_ (by simp [Set.InjOn])))
   intro j hj
-  simp [rosen_zero] at hj ⊢
-  refine ⟨by omega, hj.1, ?_⟩
-  rcases j with _ | _ | k
-  · omega
-  · rw [rosen_one]; omega
+  rcases j with _ | _ | k <;> simp_all [rosen_zero, rosen_one]
   rw [← st (k + 1) (k + 2) (by omega)]
   simp only [rosenAux, if_pos]
   apply Nat.sInf_le
@@ -29,3 +25,4 @@ theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
   simp at hp ⊢
   rw [st k _ (by omega), st k _ (by omega)] at hp
   omega
+
