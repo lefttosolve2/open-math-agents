@@ -13,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a283107.main := by
     Nat.prime_mul_iff, sigma_eq_one_iff] at hp
   rcases hp with ⟨h, rfl⟩ | ⟨-, h⟩
   · rw [mul_one, sigma_zero_apply_prime_pow Nat.prime_two]; exact h.of_mersenne
-  · have := one_lt_mersenne.2 (show 1 < e + 3 by omega); omega
+  · aesop
