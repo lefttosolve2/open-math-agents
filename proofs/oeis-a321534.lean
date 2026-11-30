@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a321534
 
 open OMA.S_oeis_a321534
 
-set_option maxHeartbeats 2000000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a321534.main) := by
   intro h
   have hh := h 4 (by decide)
