@@ -40,11 +40,7 @@ theorem crystal_sq_dvd {a b : ℕ} (ha : Odd a)
 The key inequality is (3y - x)(9x - 3y) >= 0, i.e. 9x^2 + 9y^2 <= 30xy. -/
 theorem quot_bound {x y k : ℕ} (hxy : x ≤ y * 3) (hyx : y ≤ x * 3)
     (hk : (x + y * 3)^2 = (x + 1) * (y * 3 + 1) * k) : k ≤ 11 := by
-  have hlt : (x + 1) * (y * 3 + 1) * k < (x + 1) * (y * 3 + 1) * 12 := by
-    rw [← hk]
-    have h2 : 0 ≤ ((y : ℤ) * 3 - x) * (x * 9 - y * 3) := mul_nonneg (by omega) (by omega)
-    have h3 : ((x : ℤ) + y * 3)^2 < (x + 1) * (y * 3 + 1) * 12 := by nlinarith
-    exact_mod_cast h3
+  have hlt : (x + 1) * (y * 3 + 1) * k < (x + 1) * (y * 3 + 1) * 12 := by nlinarith
   have := Nat.lt_of_mul_lt_mul_left hlt
   omega
 
@@ -52,10 +48,7 @@ theorem quot_bound {x y k : ℕ} (hxy : x ≤ y * 3) (hyx : y ≤ x * 3)
 theorem quot_pos {x y k : ℕ} (hx : 1 < x)
     (hk : (x + y * 3)^2 = (x + 1) * (y * 3 + 1) * k) : 0 < k := by
   rcases Nat.eq_zero_or_pos k with h | h
-  · subst h
-    have h0 : (x + y * 3)^2 = 0 := by rw [hk, Nat.mul_zero]
-    have h1 : x + y * 3 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h0
-    omega
+  · aesop
   · exact h
 
 /-- Reduce both quotient equations modulo N. -/
