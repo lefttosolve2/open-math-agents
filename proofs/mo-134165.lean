@@ -3,11 +3,7 @@ import Mathlib
 
 open scoped ContDiff Topology
 
-private theorem main :
-    ∀ samples : Finset ℝ, ∃ f : ℝ → ℝ,
-      ContDiff ℝ ∞ f ∧ Set.MapsTo f (Set.Icc 0 1) (Set.Icc 0 1) ∧
-      (∀ x ∈ samples, f x = 0 ∧ HasDerivAt f 0 x) ∧
-      ¬ LipschitzOnWith 1 f (Set.Icc 0 1) := by
+theorem OMA.solution : type_of% @OMA.S_mo_134165.main := by
   classical
   intro samples
   obtain ⟨c, hc, hcs⟩ :=
@@ -49,5 +45,3 @@ private theorem main :
       (show (0 : ℝ) ∈ Set.Icc 0 1 by norm_num)
     rw [hfc, hf0] at he
     exact (not_le.mpr hc.2) (by simpa [Real.dist_eq, abs_of_pos hc.1] using he)
-
-theorem OMA.solution : type_of% @OMA.S_mo_134165.main := main
