@@ -1,7 +1,7 @@
 import OMAStatements.S_arxiv_2107_05744
 
 /-!
-# Size-p Sidon sets in F_p^2 from a large arc (Ball-Lavrauw)
+# Size-p Sidon sets in F_p^2 from a large arc (Ball-Lavrauw, Voloch)
 
 H1 is Segre's theorem (B. Segre 1955; S. Ball and M. Lavrauw, Arcs in finite projective spaces,
 EMS Surv. Math. Sci. 2019, Section 3), affine form for q = p: every p-arc lies on a conic.
@@ -9,14 +9,18 @@ H2 is the theorem of S. Ball and M. Lavrauw, Planar arcs, J. Combin. Theory Ser.
 arXiv 1705.10940: for p prime, an arc of PG(2,p) with at least p - sqrt(p) + 7/2 points lies on a
 conic. It is stated here in affine form, with the size bound squared: (2p + 7 - 2|A|)^2 <= 4p,
 and only for p >= 13 (smaller p cannot meet the bound).
-H3 says every size-p Sidon set contains an arc A that is either all of S or has the size above.
-It is strictly weaker than H2 of R1 (no three collinear points of S, i.e. A = S), which implies
+H4 is the theorem of J. F. Voloch, Arcs in projective planes over prime fields, J. Geom. 38 (1990)
+198-200 (Ball-Lavrauw survey, Theorem 52): for p prime, an arc of PG(2,p) with more than
+44p/45 + 8/9 points lies on a conic; affine form, size bound 45|A| > 44p + 40.
+H3 says every size-p Sidon set contains an arc A that is all of S or has the H2 size or the H4 size.
+Voloch's bound is the smaller one for p >= 1783, Ball-Lavrauw's below that, so H3 with the
+disjunction is strictly weaker than with either bound alone. It is strictly weaker than H2 of R1 (no three collinear points of S, i.e. A = S), which implies
 it at once; so H3 asks only that the collinear triples of S can be destroyed by deleting at most
-about sqrt(p) - 7/2 points. Tested: every size-p Sidon set for p <= 17 is affinely a parabola
+about min(sqrt(p) - 7/2, p/45 - 8/9) points. Tested: every size-p Sidon set for p <= 17 is affinely a parabola
 (exhaustive search), so H3 holds there with A = S.
 Main: p = 2 is vacuous and p = 3 is a finite check. If A = S, the conic from H1 is parabolic
-(free direction) or central (two antipodal pairs with equal sums). Otherwise p >= 13 and H2 puts
-A on a conic. A central conic holds two antipodal pairs of A. A parabola holding A: any point of
+(free direction) or central (two antipodal pairs with equal sums). Otherwise p >= 13 and H2 or H4
+puts A on a conic. A central conic holds two antipodal pairs of A. A parabola holding A: any point of
 S off it repeats a difference with A at all but 4k shifts (k = p - |A|), so S lies on the
 parabola, is an arc, and has a free direction.
 -/
@@ -41,9 +45,16 @@ def H2 : Prop :=
 
 def H3 : Prop :=
   ∀ p : ℕ, p.Prime → ∀ S : Finset (GroupPoints p), S.card = p → IsSidon S →
-    ∃ A ⊆ S, (A = S ∨ (2 * p + 7 - 2 * A.card) ^ 2 ≤ 4 * p) ∧
+    ∃ A ⊆ S, (A = S ∨ (2 * p + 7 - 2 * A.card) ^ 2 ≤ 4 * p ∨ 44 * p + 40 < 45 * A.card) ∧
       ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ y → x ≠ z → y ≠ z →
         (x.1 - z.1) * (y.2 - z.2) ≠ (y.1 - z.1) * (x.2 - z.2)
+
+def H4 : Prop :=
+  ∀ p : ℕ, p.Prime → ∀ A : Finset (ZMod p × ZMod p), 44 * p + 40 < 45 * A.card →
+    (∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ y → x ≠ z → y ≠ z →
+      (x.1 - z.1) * (y.2 - z.2) ≠ (y.1 - z.1) * (x.2 - z.2)) →
+    ∃ a b c d e f : ZMod p, ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 ∧ e = 0 ∧ f = 0) ∧
+      ∀ s ∈ A, a * s.1 ^ 2 + b * s.1 * s.2 + c * s.2 ^ 2 + d * s.1 + e * s.2 + f = 0
 
 /-- A free direction gives the subgroup. -/
 lemma of_free (p : ℕ) (hp : p.Prime) (S : Finset (GroupPoints p)) (hS : S.card = p)
@@ -584,7 +595,7 @@ lemma pb_fib2 {K : Type*} [Field K] (δ h1 h2 : K) (h1z : h1 ≠ 0) (h2z : h2 �
 
 lemma par_core_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoints p))
     (hS : S.card = p) (hSid : IsSidon S) (hAS : A ⊆ S)
-    (hbd : (2 * p + 7 - 2 * A.card) ^ 2 ≤ 4 * p)
+    (hk4' : 4 * (p - A.card) + 3 < p)
     (hA : ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ y → x ≠ z → y ≠ z →
       (x.1 - z.1) * (y.2 - z.2) ≠ (y.1 - z.1) * (x.2 - z.2))
     (α β μ d e f : ZMod p) (hαβ : ¬ (α = 0 ∧ β = 0)) (hμ : μ ≠ 0)
@@ -596,11 +607,7 @@ lemma par_core_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (Grou
   classical
   have hAp : A.card ≤ p := by have := Finset.card_le_card hAS; omega
   obtain ⟨k, hkp⟩ : ∃ k, p = A.card + k := ⟨p - A.card, by omega⟩
-  have hbd' : (2 * k + 7) ^ 2 ≤ 4 * p := by
-    have : 2 * p + 7 - 2 * A.card = 2 * k + 7 := by omega
-    rw [this] at hbd; exact hbd
-  have hk4 : 4 * k + 3 < p := by nlinarith
-  have hA5 : 5 ≤ A.card := by nlinarith
+  have hk4 : 4 * k + 3 < p := by omega
   have h4 : (4 : ZMod p) ≠ 0 := by
     intro h
     have h' : ((4 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
@@ -801,7 +808,7 @@ lemma par_core_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (Grou
 /-- An arc A of S on a parabolic conic, with |A| near p, forces S onto the conic, and S is then an arc. -/
 lemma par_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoints p))
     (hS : S.card = p) (hSid : IsSidon S) (hAS : A ⊆ S)
-    (hbd : (2 * p + 7 - 2 * A.card) ^ 2 ≤ 4 * p)
+    (hk4' : 4 * (p - A.card) + 3 < p)
     (hA : ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ y → x ≠ z → y ≠ z →
       (x.1 - z.1) * (y.2 - z.2) ≠ (y.1 - z.1) * (x.2 - z.2))
     (a b c d e f : ZMod p) (habc : ¬ (a = 0 ∧ b = 0 ∧ c = 0)) (hdisc : b ^ 2 = 4 * a * c)
@@ -823,7 +830,7 @@ lemma par_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoin
       simpa using this
     subst hb
     have hc : c ≠ 0 := fun h => habc ⟨rfl, rfl, h⟩
-    obtain ⟨h1, h2⟩ := par_core_big p hp h13 S A hS hSid hAS hbd hA 0 1 c d e f (by simp) hc
+    obtain ⟨h1, h2⟩ := par_core_big p hp h13 S A hS hSid hAS hk4' hA 0 1 c d e f (by simp) hc
       (fun s hs => by have := hQ s hs; linear_combination this)
     exact ⟨fun s hs => by have := h1 s hs; linear_combination this, h2⟩
   · have h4a : (4 : ZMod p) * a ≠ 0 := mul_ne_zero h4 ha
@@ -832,7 +839,7 @@ lemma par_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoin
       intro s
       rw [inv_mul_eq_iff_eq_mul₀ h4a]
       linear_combination s.2 ^ 2 * hdisc
-    obtain ⟨h1, h2⟩ := par_core_big p hp h13 S A hS hSid hAS hbd hA (2 * a) b (4 * a)⁻¹ d e f
+    obtain ⟨h1, h2⟩ := par_core_big p hp h13 S A hS hSid hAS hk4' hA (2 * a) b (4 * a)⁻¹ d e f
       (fun h => ha ((mul_eq_zero.mp h.1).resolve_left h2)) (inv_ne_zero h4a)
       (fun s hs => by rw [key]; exact hQ s hs)
     exact ⟨fun s hs => by have := h1 s hs; rw [key] at this; exact this, h2⟩
@@ -840,17 +847,12 @@ lemma par_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoin
 /-- An arc A of a Sidon set on a central conic, with |A| near p, is impossible. -/
 lemma cen_big (p : ℕ) (hp : p.Prime) (h13 : 13 ≤ p) (S A : Finset (GroupPoints p))
     (hSid : IsSidon S) (hAS : A ⊆ S) (hAp : A.card ≤ p)
-    (hbd : (2 * p + 7 - 2 * A.card) ^ 2 ≤ 4 * p)
+    (hbig : p + 6 ≤ 2 * A.card)
     (hA : ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ y → x ≠ z → y ≠ z →
       (x.1 - z.1) * (y.2 - z.2) ≠ (y.1 - z.1) * (x.2 - z.2))
     (a b c d e f : ZMod p) (hdisc : b ^ 2 ≠ 4 * a * c)
     (hQ : ∀ s ∈ A, a * s.1 ^ 2 + b * s.1 * s.2 + c * s.2 ^ 2 + d * s.1 + e * s.2 + f = 0) :
     False := by
-  have hbig : p + 6 ≤ 2 * A.card := by
-    have h7 : 7 ≤ 2 * p + 7 - 2 * A.card := by omega
-    set t := 2 * p + 7 - 2 * A.card with ht
-    have : t ≤ p + 1 := by nlinarith
-    omega
   have : Fact p.Prime := ⟨hp⟩
   have hΔ : 4*a*c - b^2 ≠ 0 := fun h => hdisc (by linear_combination -h)
   obtain ⟨m1, m2, hm1, hm2⟩ : ∃ m1 m2 : ZMod p, 2*a*m1 + b*m2 + d = 0 ∧ b*m1 + 2*c*m2 + e = 0 :=
@@ -986,8 +988,8 @@ lemma linear_arc (p : ℕ) (hp : p.Prime) (A : Finset (GroupPoints p)) (h3 : 2 <
   · apply mul_left_cancel₀ he
     linear_combination (x.1 - z.1) * hB - (y.1 - z.1) * hA
 
-theorem main : H1 → H2 → H3 → type_of% @OMA.S_arxiv_2107_05744.main := by
-  intro h1 h2 h3 p hp S hS hSid
+theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_arxiv_2107_05744.main := by
+  intro h1 h2 h3 h4 p hp S hS hSid
   by_cases hp2 : p = 2
   · subst hp2; exact absurd hSid (two_vacuous S hS)
   by_cases hp3 : p = 3
@@ -1011,24 +1013,33 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_arxiv_2107_05744.main := by
       exact of_free p hp A hS hSid v hv hfree
     · exact (central_case p hp h5 A hS hSid hnc a b c d e f hdisc hQ).elim
   · have hAp : A.card ≤ p := by have := Finset.card_le_card hAS; omega
-    have h13 : 13 ≤ p := by
-      have h7 : 7 ≤ 2 * p + 7 - 2 * A.card := by omega
-      have : 49 ≤ 4 * p := le_trans (by nlinarith) hbd
-      omega
-    have h3A : 2 < A.card := by
-      by_contra hc
-      have h7 : 2 * p + 3 ≤ 2 * p + 7 - 2 * A.card := by omega
-      have : (2 * p + 3) ^ 2 ≤ 4 * p := le_trans (Nat.pow_le_pow_left h7 2) hbd
-      nlinarith
-    obtain ⟨a, b, c, d, e, f, hne, hQ⟩ := h2 p hp h13 A hAp hbd hA
+    have hfacts : 13 ≤ p ∧ 4 * (p - A.card) + 3 < p ∧ 5 ≤ A.card ∧ p + 6 ≤ 2 * A.card ∧
+        2 < A.card := by
+      rcases hbd with hbd | hbd
+      · obtain ⟨k, hkp⟩ : ∃ k, p = A.card + k := ⟨p - A.card, by omega⟩
+        have hbd' : (2 * k + 7) ^ 2 ≤ 4 * p := by
+          have : 2 * p + 7 - 2 * A.card = 2 * k + 7 := by omega
+          rw [this] at hbd; exact hbd
+        have h49 : 49 ≤ 4 * p := le_trans (by nlinarith) hbd'
+        have hk4 : 4 * k + 3 < p := by nlinarith
+        have hA5 : 5 ≤ A.card := by nlinarith
+        refine ⟨by omega, by omega, hA5, by omega, by omega⟩
+      · refine ⟨by omega, by omega, by omega, by omega, by omega⟩
+    obtain ⟨h13, hk4', hA5, hbig, h3A⟩ := hfacts
+    obtain ⟨a, b, c, d, e, f, hne, hQ⟩ : ∃ a b c d e f : ZMod p,
+        ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 ∧ e = 0 ∧ f = 0) ∧
+        ∀ s ∈ A, a * s.1 ^ 2 + b * s.1 * s.2 + c * s.2 ^ 2 + d * s.1 + e * s.2 + f = 0 := by
+      rcases hbd with hbd | hbd
+      · exact h2 p hp h13 A hAp hbd hA
+      · exact h4 p hp A hbd hA
     by_cases habc : a = 0 ∧ b = 0 ∧ c = 0
     · obtain ⟨rfl, rfl, rfl⟩ := habc
       exact (linear_arc p hp A h3A hA d e f (by tauto) (fun s hs => by
         have := hQ s hs; simpa using this)).elim
     by_cases hdisc : b ^ 2 = 4 * a * c
-    · obtain ⟨hQS, hnc⟩ := par_big p hp h13 S A hS hSid hAS hbd hA a b c d e f habc hdisc hQ
+    · obtain ⟨hQS, hnc⟩ := par_big p hp h13 S A hS hSid hAS hk4' hA a b c d e f habc hdisc hQ
       obtain ⟨v, hv, hfree⟩ := parabolic_case p hp h5 S hS hnc a b c d e f habc hdisc hQS
       exact of_free p hp S hS hSid v hv hfree
-    · exact (cen_big p hp h13 S A hSid hAS hAp hbd hA a b c d e f hdisc hQ).elim
+    · exact (cen_big p hp h13 S A hSid hAS hAp hbig hA a b c d e f hdisc hQ).elim
 
 end OMA.R_arxiv_2107_05744_R2
