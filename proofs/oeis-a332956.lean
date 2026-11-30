@@ -88,158 +88,24 @@ theorem OMA.sym_mod_four (n : ℕ) (h : IsSymZumkeller n) : n % 4 = 0 ∨ n % 4 
     norm_num at h5
   · exact Or.inr h
 
-theorem OMA.sig_129591 : ∑ d ∈ Nat.divisors 129591, d = 248976 := by
-  have e : (129591 : ℕ) = 3 ^ 2 * (7 * (11 ^ 2 * (17))) := by norm_num
-  have c0 : Nat.Coprime (3 ^ 2) (7 * (11 ^ 2 * (17))) := by norm_num
-  have c1 : Nat.Coprime (7) (11 ^ 2 * (17)) := by norm_num
-  have c2 : Nat.Coprime (11 ^ 2) (17) := by norm_num
-  have p0 : Nat.Prime 3 := by norm_num
-  have p1 : Nat.Prime 7 := by norm_num
-  have p2 : Nat.Prime 11 := by norm_num
-  have p3 : Nat.Prime 17 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Coprime.sum_divisors_mul c1, Nat.Coprime.sum_divisors_mul c2, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1, Nat.sum_divisors_prime_pow p2, Nat.Prime.sum_divisors p3]
-  norm_num [Finset.sum_range_succ]
+private def sumDiv (n : ℕ) : ℕ :=
+  ∏ p ∈ n.primeFactors, ∑ i ∈ Finset.range (n.primeFactorsList.count p + 1), p ^ i
 
-theorem OMA.notZ_129591 : ¬ IsZumkeller 129591 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129591] at h1
-  omega
+private theorem sumDiv_eq {n : ℕ} (hn : n ≠ 0) : ∑ d ∈ n.divisors, d = sumDiv n := by
+  simpa only [sumDiv, Nat.primeFactorsList_count_eq] using Nat.sum_divisors hn
 
-theorem OMA.sig_129592 : ∑ d ∈ Nat.divisors 129592, d = 246960 := by
-  have e : (129592 : ℕ) = 2 ^ 3 * (97 * (167)) := by norm_num
-  have c0 : Nat.Coprime (2 ^ 3) (97 * (167)) := by norm_num
-  have c1 : Nat.Coprime (97) (167) := by norm_num
-  have p0 : Nat.Prime 2 := by norm_num
-  have p1 : Nat.Prime 97 := by norm_num
-  have p2 : Nat.Prime 167 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Coprime.sum_divisors_mul c1, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1, Nat.Prime.sum_divisors p2]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129592 : ¬ IsZumkeller 129592 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129592] at h1
-  omega
-
-theorem OMA.sig_129595 : ∑ d ∈ Nat.divisors 129595, d = 155520 := by
-  have e : (129595 : ℕ) = 5 * (25919) := by norm_num
-  have c0 : Nat.Coprime (5) (25919) := by norm_num
-  have p0 : Nat.Prime 5 := by norm_num
-  have p1 : Nat.Prime 25919 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Prime.sum_divisors p0, Nat.Prime.sum_divisors p1]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129595 : ¬ IsZumkeller 129595 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129595] at h1
-  omega
-
-theorem OMA.sig_129596 : ∑ d ∈ Nat.divisors 129596, d = 229320 := by
-  have e : (129596 : ℕ) = 2 ^ 2 * (179 * (181)) := by norm_num
-  have c0 : Nat.Coprime (2 ^ 2) (179 * (181)) := by norm_num
-  have c1 : Nat.Coprime (179) (181) := by norm_num
-  have p0 : Nat.Prime 2 := by norm_num
-  have p1 : Nat.Prime 179 := by norm_num
-  have p2 : Nat.Prime 181 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Coprime.sum_divisors_mul c1, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1, Nat.Prime.sum_divisors p2]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129596 : ¬ IsZumkeller 129596 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129596] at h1
-  omega
-
-theorem OMA.sig_129599 : ∑ d ∈ Nat.divisors 129599, d = 137160 := by
-  have e : (129599 : ℕ) = 19 ^ 2 * (359) := by norm_num
-  have c0 : Nat.Coprime (19 ^ 2) (359) := by norm_num
-  have p0 : Nat.Prime 19 := by norm_num
-  have p1 : Nat.Prime 359 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129599 : ¬ IsZumkeller 129599 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129599] at h1
-  omega
-
-theorem OMA.sig_129600 : ∑ d ∈ Nat.divisors 129600, d = 476377 := by
-  have e : (129600 : ℕ) = 2 ^ 6 * (3 ^ 4 * (5 ^ 2)) := by norm_num
-  have c0 : Nat.Coprime (2 ^ 6) (3 ^ 4 * (5 ^ 2)) := by norm_num
-  have c1 : Nat.Coprime (3 ^ 4) (5 ^ 2) := by norm_num
-  have p0 : Nat.Prime 2 := by norm_num
-  have p1 : Nat.Prime 3 := by norm_num
-  have p2 : Nat.Prime 5 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Coprime.sum_divisors_mul c1, Nat.sum_divisors_prime_pow p0, Nat.sum_divisors_prime_pow p1, Nat.sum_divisors_prime_pow p2]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129600 : ¬ IsZumkeller 129600 := by
-  intro h
-  have h1 := OMA.sigma_even _ h
-  rw [OMA.sig_129600] at h1
-  omega
-
-theorem OMA.sig_129603 : ∑ d ∈ Nat.divisors 129603, d = 172808 := by
-  have e : (129603 : ℕ) = 3 * (43201) := by norm_num
-  have c0 : Nat.Coprime (3) (43201) := by norm_num
-  have p0 : Nat.Prime 3 := by norm_num
-  have p1 : Nat.Prime 43201 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Prime.sum_divisors p0, Nat.Prime.sum_divisors p1]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129603 : ¬ IsZumkeller 129603 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129603] at h1
-  omega
-
-theorem OMA.sig_129604 : ∑ d ∈ Nat.divisors 129604, d = 226814 := by
-  have e : (129604 : ℕ) = 2 ^ 2 * (32401) := by norm_num
-  have c0 : Nat.Coprime (2 ^ 2) (32401) := by norm_num
-  have p0 : Nat.Prime 2 := by norm_num
-  have p1 : Nat.Prime 32401 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129604 : ¬ IsZumkeller 129604 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129604] at h1
-  omega
-
-theorem OMA.sig_129607 : ∑ d ∈ Nat.divisors 129607, d = 129608 := by
-  have p0 : Nat.Prime 129607 := by norm_num
-  rw [Nat.Prime.sum_divisors p0]
-
-theorem OMA.notZ_129607 : ¬ IsZumkeller 129607 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129607] at h1
-  omega
-
-theorem OMA.sig_129608 : ∑ d ∈ Nat.divisors 129608, d = 257580 := by
-  have e : (129608 : ℕ) = 2 ^ 3 * (17 * (953)) := by norm_num
-  have c0 : Nat.Coprime (2 ^ 3) (17 * (953)) := by norm_num
-  have c1 : Nat.Coprime (17) (953) := by norm_num
-  have p0 : Nat.Prime 2 := by norm_num
-  have p1 : Nat.Prime 17 := by norm_num
-  have p2 : Nat.Prime 953 := by norm_num
-  rw [e, Nat.Coprime.sum_divisors_mul c0, Nat.Coprime.sum_divisors_mul c1, Nat.sum_divisors_prime_pow p0, Nat.Prime.sum_divisors p1, Nat.Prime.sum_divisors p2]
-  norm_num [Finset.sum_range_succ]
-
-theorem OMA.notZ_129608 : ¬ IsZumkeller 129608 := by
-  intro h
-  have h1 := OMA.two_mul_le_sigma _ h
-  rw [OMA.sig_129608] at h1
-  omega
+set_option maxRecDepth 50000 in
+private theorem certificate : ∀ j : Fin 20, let n := 129589 + j.val
+    (n % 4 = 0 ∨ n % 4 = 3) → sumDiv n % 2 = 1 ∨ sumDiv n < 2*n := by
+  decide +kernel
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a332956.main) := by
-  rintro ⟨-, h2, -⟩
-  obtain ⟨s, hs1, hs2, hsym⟩ := h2 129589
+  rintro ⟨-, h, -⟩
+  obtain ⟨s, hs, hs', hsym⟩ := h 129589
   have hpar := OMA.sym_mod_four s hsym
-  have hZ : IsZumkeller s := hsym.1
-  have hs3 : s < 129609 := by omega
-  interval_cases s <;> first | omega | exact OMA.notZ_129591 hZ | exact OMA.notZ_129592 hZ | exact OMA.notZ_129595 hZ | exact OMA.notZ_129596 hZ | exact OMA.notZ_129599 hZ | exact OMA.notZ_129600 hZ | exact OMA.notZ_129603 hZ | exact OMA.notZ_129604 hZ | exact OMA.notZ_129607 hZ | exact OMA.notZ_129608 hZ
+  have heven := OMA.sigma_even _ hsym.1
+  have hsize := OMA.two_mul_le_sigma _ hsym.1
+  rw [sumDiv_eq (by omega : s ≠ 0)] at heven hsize
+  have hc := certificate ⟨s-129589, by omega⟩
+  simp only [show 129589+(s-129589)=s by omega] at hc
+  rcases hc hpar with h | h <;> omega
