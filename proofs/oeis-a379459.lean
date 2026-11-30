@@ -2,7 +2,8 @@ import OMAStatements.S_oeis_a379459
 
 -- Problem: A379459, Kurkov's conjecture A(n,0) = A006351(n+2).
 -- Upstream: formal-conjectures statements/oeis-a379459.lean:0 (declaration OMA.S_oeis_a379459.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
+-- Original proof: @ivillar
+-- Simplification: @macneil78
 
 /-! Let `K_n = Sum_k A(n,k) x^(k+1)/(k+1)!`, so `K_n' = Sum_k A(n,k) x^k/k!`, and
 `P_n = Sum_k (Sum_{j<=k} A(n,j)/j!) x^k`, so `(1 - x) P_n = K_n'`. The recursion of the array says
@@ -29,10 +30,8 @@ theorem dK (n : ℕ) :
     derivative ℚ (K n) = PowerSeries.mk fun k => A379459 n k / (k.factorial : ℚ) := by
   ext k
   rw [coeff_derivative, K, coeff_succ_X_mul, coeff_mk, coeff_mk, Nat.factorial_succ]
-  have hk : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have hf : (k.factorial : ℚ) ≠ 0 := by positivity
   push_cast
-  field_simp
+  field_simp (disch := positivity)
   try ring
 
 theorem factA (n : ℕ) : (1 - X) * P n = derivative ℚ (K n) := by
@@ -59,23 +58,19 @@ theorem factB (n : ℕ) :
     simp only [coeff_succ_X_mul]
     rw [map_smul, coeff_one, if_neg (Nat.succ_ne_zero m), smul_zero, sub_zero]
     simp only [P, coeff_mk, A379459]
-    have hf : ((m + 1).factorial : ℚ) ≠ 0 := by positivity
-    field_simp
+    field_simp (disch := positivity)
     ring
 
 theorem factP (n : ℕ) :
     (1 - X) * (K (n + 1) + A379459 n 0 • (1 : ℚ⟦X⟧)) = (1 + X) * derivative ℚ (K n) := by
-  have hA := factA n
-  have hB := factB n
-  linear_combination (1 - X) * hB + 2 * X * hA
+  linear_combination (1 - X) * (factB n) + 2 * X * (factA n)
 
 theorem K0 : (1 - X) * K 0 = X * ((2 : ℚ) • (1 : ℚ⟦X⟧)) := by
   have hm : (PowerSeries.mk fun k => A379459 0 k / ((k + 1).factorial : ℚ)) =
       PowerSeries.mk fun _ => (2 : ℚ) := by
     ext k
     simp only [coeff_mk, A379459]
-    have hf : ((k + 1).factorial : ℚ) ≠ 0 := by positivity
-    field_simp
+    field_simp (disch := positivity)
   have h2 : (1 - X) * (PowerSeries.mk fun _ => (2 : ℚ)) = (2 : ℚ) • (1 : ℚ⟦X⟧) := by
     ext k
     rcases k with _ | m
@@ -90,10 +85,8 @@ theorem K0 : (1 - X) * K 0 = X * ((2 : ℚ) • (1 : ℚ⟦X⟧)) := by
 theorem hSd : derivative ℚ S = PowerSeries.mk fun k => (a (k + 1) : ℚ) / (k.factorial : ℚ) := by
   ext k
   rw [coeff_derivative, S, coeff_mk, coeff_mk, Nat.factorial_succ]
-  have hk : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have hf : (k.factorial : ℚ) ≠ 0 := by positivity
   push_cast
-  field_simp
+  field_simp (disch := positivity)
   try ring
 
 theorem egf_mul (f g : ℕ → ℚ) (n : ℕ) :
@@ -106,10 +99,7 @@ theorem egf_mul (f g : ℕ → ℚ) (n : ℕ) :
   dsimp only
   simp only [coeff_mk]
   rw [Nat.cast_choose ℚ hk']
-  have h1 : (k.factorial : ℚ) ≠ 0 := by positivity
-  have h2 : ((n - k).factorial : ℚ) ≠ 0 := by positivity
-  have h3 : (n.factorial : ℚ) ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
   try ring
 
 theorem ha0 : a 0 = 0 := by rw [a]
@@ -158,7 +148,6 @@ theorem solve : ∀ n : ℕ, A379459 n 0 = (a (n + 2) : ℚ) := by
     rw [← coeff_zero_eq_constantCoeff_apply, S, coeff_mk, ha0]
     simp
   have hA : HasSubst S := HasSubst.of_constantCoeff_zero' hS0
-  have hode := ode
   have hne : (1 - S : ℚ⟦X⟧) ≠ 0 := by
     intro h
     have := congrArg constantCoeff h
@@ -176,13 +165,13 @@ theorem solve : ∀ n : ℕ, A379459 n 0 = (a (n + 2) : ℚ) := by
       rw [derivative_subst hA, hh]
     apply mul_left_cancel₀ hne
     rw [hc]
-    linear_combination (h.subst S : ℚ⟦X⟧) * hode - hP2
+    linear_combination (h.subst S : ℚ⟦X⟧) * ode - hP2
   have h2s : ((2 : ℚ) • (1 : ℚ⟦X⟧)) = 2 := by rw [two_smul, one_add_one_eq_two]
   have T0 : ((K 0).subst S : ℚ⟦X⟧) = derivative ℚ S - 1 := by
     have hK0S := congrArg (substAlgHom (R := ℚ) hA) K0
     simp only [map_mul, map_sub, map_one, map_smul, substAlgHom_X, coe_substAlgHom] at hK0S
     apply mul_left_cancel₀ hne
-    linear_combination hK0S - hode + S * h2s
+    linear_combination hK0S - ode + S * h2s
   have hD : ∀ n, derivative ℚ ((K n).subst S : ℚ⟦X⟧) = (derivative ℚ)^[n + 2] S := by
     intro n
     induction n with
@@ -203,8 +192,7 @@ theorem solve : ∀ n : ℕ, A379459 n 0 = (a (n + 2) : ℚ) := by
     ← coeff_zero_eq_constantCoeff_apply, map_smul, coeff_one, if_pos rfl, smul_eq_mul, mul_one,
     S, coeff_mk] at h1
   rw [← h1]
-  have hf : ((n + 2).factorial : ℚ) ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
 
 end A379459Aux
 
