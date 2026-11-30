@@ -1,138 +1,110 @@
 import FormalConjectures.Wikipedia.AlonSaksSeymourConjecture
 
-/-! The quadratic form of the complete graph detects the kernel of the side-sum map.
-Original proof by @Genbox (PR #117); finite-sum and infimum steps simplified using Mathlib. -/
+open SimpleGraph Finset
 
-open AlonSaksSeymourConjecture Finset SimpleGraph
-open scoped BigOperators Classical
+namespace AlonSaksSeymourConjecture
 
-noncomputable def gS {n : ℕ} (A : Finset (Fin n)) : (Fin n → ℝ) →ₗ[ℝ] ℝ :=
-  ∑ v ∈ A, LinearMap.proj v
-
-lemma gSa {n : ℕ} (A : Finset (Fin n)) (x : Fin n → ℝ) :
-    gS A x = ∑ v ∈ A, x v := by
-  simp [gS, LinearMap.sum_apply]
-
-noncomputable def gW {n : ℕ} (A : Finset (Fin n)) (x : Fin n → ℝ)
-    (v : Fin n) : ℝ :=
-  if v ∈ A then x v else 0
-
-lemma gWs {n : ℕ} (A : Finset (Fin n)) (x : Fin n → ℝ) :
-    (∑ v, gW A x v) = gS A x := by
-  simp [gW, gSa]
-
-lemma gT {n : ℕ} {A B : Finset (Fin n)} (h : Disjoint A B)
-    (x : Fin n → ℝ) (u v : Fin n) :
-    gW A x u * gW B x v + gW B x u * gW A x v =
-      if InBiclique A B u v then x u * x v else 0 := by
-  by_cases huA : u ∈ A
-  · have huB : u ∉ B := fun huB => Finset.disjoint_left.mp h huA huB
-    by_cases hvB : v ∈ B <;> simp [gW, InBiclique, huA, huB, hvB]
-  · by_cases huB : u ∈ B <;> by_cases hvA : v ∈ A <;> simp [gW, InBiclique, huA, huB, hvA]
-
-lemma gP {n k : ℕ} {A B : Fin k → Finset (Fin n)}
-    (h : IsBicliquePartition (completeGraph (Fin n)) k A B) (x : Fin n → ℝ)
-    (u v : Fin n) :
-    (∑ i, (gW (A i) x u * gW (B i) x v
-      + gW (B i) x u * gW (A i) x v)) =
-      if u = v then 0 else x u * x v := by
-  simp_rw [gT (h.disjoint _)]
-  by_cases huv : u = v
-  · subst v
-    have hn : ∀ i, ¬ InBiclique (A i) (B i) u u := fun i hi => (h.adj_iff u u).2 ⟨i, hi⟩ rfl
-    simp [hn]
-  · obtain ⟨i, hi⟩ := (h.adj_iff u v).1 huv
-    rw [if_neg huv, Finset.sum_eq_single i]
-    · simp [hi]
-    · exact fun j _ hji => if_neg fun hj => hji (h.unique u v j i hj hi)
-    · simp
-
-lemma gQ {n k : ℕ} {A B : Fin k → Finset (Fin n)}
-    (h : IsBicliquePartition (completeGraph (Fin n)) k A B) (x : Fin n → ℝ) :
-    (∑ v, x v) * (∑ v, x v) - (∑ v, x v * x v) =
-      ∑ i, (gS (A i) x * gS (B i) x
-        + gS (B i) x * gS (A i) x) := by
-  calc
-    _ = ∑ u, ∑ v, if u = v then 0 else x u * x v := by
-      have hi (u v : Fin n) : (if u = v then 0 else x u * x v) =
-          x u * x v - (if u = v then x u * x v else 0) := by
-        split_ifs <;> simp
-      simp [hi, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
-    _ = ∑ u, ∑ v, ∑ i,
-        (gW (A i) x u * gW (B i) x v
-          + gW (B i) x u * gW (A i) x v) := by
-      simp_rw [gP h]
-    _ = ∑ i, ∑ u, ∑ v,
-        (gW (A i) x u * gW (B i) x v
-          + gW (B i) x u * gW (A i) x v) := by
-      simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))
-        (t := (Finset.univ : Finset (Fin k)))]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro i _
-      simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, gWs]
-
-lemma gL {n k : ℕ} {A B : Fin k → Finset (Fin n)}
-    (h : IsBicliquePartition (completeGraph (Fin n)) k A B) : n - 1 ≤ k := by
-  let L : (Fin n → ℝ) →ₗ[ℝ] ℝ × (Fin k → ℝ) :=
-    (gS Finset.univ).prod (LinearMap.pi fun i => gS (A i))
-  have hL : Function.Injective L := by
-    apply LinearMap.ker_eq_bot.mp
-    rw [eq_bot_iff]
-    intro x hx
-    have hxL : L x = 0 := hx
-    have hxTotal : (∑ v, x v) = 0 := by
-      simpa [L, gSa] using congrArg Prod.fst hxL
-    have hxA (i : Fin k) : gS (A i) x = 0 := by
-      simpa [L] using congrFun (congrArg Prod.snd hxL) i
-    have hsquare : (∑ v, x v * x v) = 0 := by simpa [hxTotal, hxA] using gQ h x
-    rw [Submodule.mem_bot]
-    funext v
-    exact mul_self_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg (fun w _ => mul_self_nonneg (x w))).mp
-      hsquare v (Finset.mem_univ v))
-  have hd := LinearMap.finrank_le_finrank_of_injective hL
-  simp only [Module.finrank_pi, Fintype.card_fin, Module.finrank_prod, Module.finrank_self] at hd
-  omega
-
-lemma gU (n : ℕ) :
-    ∃ A B : Fin (n - 1) → Finset (Fin n),
-      IsBicliquePartition (completeGraph (Fin n)) (n - 1) A B := by
-  let A (i : Fin (n - 1)) : Finset (Fin n) := {⟨i.val + 1, by omega⟩}
-  let B (i : Fin (n - 1)) : Finset (Fin n) := Finset.univ.filter fun u => u.val < i.val + 1
-  have hA (i : Fin (n - 1)) (u : Fin n) : u ∈ A i ↔ u.val = i.val + 1 := by
-    simp only [A, Finset.mem_singleton]
-    exact Fin.ext_iff
-  have hB (i : Fin (n - 1)) (u : Fin n) : u ∈ B i ↔ u.val < i.val + 1 := by simp [B]
-  have hmem (i : Fin (n - 1)) (u v : Fin n) :
-      InBiclique (A i) (B i) u v ↔
-        (u.val = i.val + 1 ∧ v.val < i.val + 1)
-          ∨ (u.val < i.val + 1 ∧ v.val = i.val + 1) := by
-    simp [InBiclique, hA, hB]
-  refine ⟨A, B, ⟨?_, ?_, ?_⟩⟩
+/-- `K_n` is the edge-disjoint union of the `n - 1` stars `{i} × {j | i < j}`. -/
+private lemma upper (n : ℕ) : ∃ A B : Fin (n - 1) → Finset (Fin n),
+    IsBicliquePartition (completeGraph (Fin n)) (n - 1) A B := by
+  refine ⟨fun i => {⟨i.val, by have := i.isLt; omega⟩},
+    fun i => univ.filter (fun j => i.val < j.val), ⟨?_, ?_, ?_⟩⟩
   · intro i
     rw [Finset.disjoint_left]
-    intro u hu hv
-    have := (hA i u).mp hu
-    have := (hB i u).mp hv
-    omega
+    intro x hx hx'
+    simp only [mem_singleton] at hx
+    simp only [mem_filter, mem_univ, true_and] at hx'
+    subst hx
+    simp at hx'
   · intro u v
-    change u ≠ v ↔ _
+    simp only [completeGraph, top_adj, InBiclique, mem_singleton, mem_filter, mem_univ, true_and]
     constructor
     · intro huv
-      have hvals : u.val ≠ v.val := fun h => huv (Fin.ext h)
-      by_cases hvu : v.val < u.val
-      · refine ⟨⟨u.val - 1, by omega⟩, (hmem _ _ _).2 (Or.inl ⟨?_, ?_⟩)⟩ <;> dsimp <;> omega
-      · refine ⟨⟨v.val - 1, by omega⟩, (hmem _ _ _).2 (Or.inr ⟨?_, ?_⟩)⟩ <;> dsimp <;> omega
-    · rintro ⟨i, hi⟩ rfl
-      rcases (hmem i u u).1 hi with h | h <;> omega
+      have hne := Fin.val_ne_of_ne huv
+      rcases Nat.lt_or_gt_of_ne hne with h | h
+      · exact ⟨⟨u.val, by have := v.isLt; omega⟩, Or.inl ⟨Fin.ext rfl, h⟩⟩
+      · exact ⟨⟨v.val, by have := u.isLt; omega⟩, Or.inr ⟨h, Fin.ext rfl⟩⟩
+    · rintro ⟨i, ⟨h1, h⟩ | ⟨h, h1⟩⟩ heq
+      · rw [← heq, h1] at h
+        simp at h
+      · rw [heq, h1] at h
+        simp at h
   · intro u v i j hi hj
+    simp only [InBiclique, mem_singleton, mem_filter, mem_univ, true_and, Fin.ext_iff] at hi hj
     apply Fin.ext
-    rcases (hmem i u v).1 hi with hi | hi <;>
-      rcases (hmem j u v).1 hj with hj | hj <;> omega
+    omega
 
-theorem OMA.solution : type_of% @AlonSaksSeymourConjecture.alon_saks_seymour_conjecture.variants.graham_pollak := by
-  intro n
-  have hUpper := gU n
-  refine le_antisymm (Nat.sInf_le hUpper) (le_csInf ⟨n - 1, hUpper⟩ ?_)
-  rintro k ⟨A, B, h⟩
-  exact gL h
+/-- Graham–Pollak (Tverberg's proof): a biclique partition of `K_n` has at least `n - 1`
+parts. -/
+private lemma lower {n k : ℕ} (A B : Fin k → Finset (Fin n))
+    (h : IsBicliquePartition (completeGraph (Fin n)) k A B) : n - 1 ≤ k := by
+  by_contra hlt
+  have hlt' : k + 1 < n := by omega
+  let M : Matrix (Fin (k + 1)) (Fin n) ℝ :=
+    fun j a => Fin.cases 1 (fun i => if a ∈ A i then 1 else 0) j
+  have hker : LinearMap.ker (Matrix.mulVecLin M) ≠ ⊥ :=
+    LinearMap.ker_ne_bot_of_finrank_lt (by simpa using hlt')
+  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp hker
+  rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hx
+  have hsum : ∑ a, x a = 0 := by
+    have := congrFun hx 0
+    simpa [M, Matrix.mulVec, dotProduct] using this
+  have hA : ∀ i, ∑ a ∈ A i, x a = 0 := by
+    intro i
+    have := congrFun hx i.succ
+    simpa [M, Matrix.mulVec, dotProduct, Finset.sum_ite_mem] using this
+  have hsq : (∑ a, x a) * (∑ a, x a) =
+      ∑ p ∈ (univ : Finset (Fin n)) ×ˢ (univ : Finset (Fin n)), x p.1 * x p.2 := by
+    rw [Finset.sum_mul_sum, Finset.sum_product]
+  have hoff : (univ : Finset (Fin n)).offDiag =
+      univ.biUnion (fun i => A i ×ˢ B i ∪ B i ×ˢ A i) := by
+    ext ⟨u, v⟩
+    simp only [mem_offDiag, mem_univ, true_and, mem_biUnion, mem_union, mem_product]
+    have := h.adj_iff u v
+    simp only [completeGraph, top_adj, InBiclique] at this
+    exact this
+  have hdisj : ((univ : Finset (Fin k)) : Set (Fin k)).PairwiseDisjoint
+      (fun i => A i ×ˢ B i ∪ B i ×ˢ A i) := by
+    intro i _ j _ hij
+    change Disjoint (A i ×ˢ B i ∪ B i ×ˢ A i) (A j ×ˢ B j ∪ B j ×ˢ A j)
+    rw [Finset.disjoint_left]
+    rintro ⟨u, v⟩ hi hj
+    simp only [mem_union, mem_product] at hi hj
+    exact hij (h.unique u v i j hi hj)
+  have hT : ∀ i, ∑ p ∈ A i ×ˢ B i ∪ B i ×ˢ A i, x p.1 * x p.2 = 0 := by
+    intro i
+    have hd : Disjoint (A i ×ˢ B i) (B i ×ˢ A i) := by
+      rw [Finset.disjoint_left]
+      rintro ⟨u, v⟩ h1 h2
+      simp only [mem_product] at h1 h2
+      exact (Finset.disjoint_left.mp (h.disjoint i)) h1.1 h2.1
+    rw [Finset.sum_union hd, Finset.sum_product, Finset.sum_product, ← Finset.sum_mul_sum,
+      ← Finset.sum_mul_sum, hA i]
+    simp
+  have hzero : ∑ a, x a * x a = 0 := by
+    have h1 : ∑ p ∈ (univ : Finset (Fin n)) ×ˢ (univ : Finset (Fin n)), x p.1 * x p.2 =
+        ∑ p ∈ (univ : Finset (Fin n)).diag, x p.1 * x p.2 +
+          ∑ p ∈ (univ : Finset (Fin n)).offDiag, x p.1 * x p.2 := by
+      rw [← Finset.sum_union (Finset.disjoint_diag_offDiag _), Finset.diag_union_offDiag]
+    rw [Finset.sum_diag, hoff, Finset.sum_biUnion hdisj, Finset.sum_eq_zero (fun i _ => hT i),
+      add_zero] at h1
+    rw [← h1, ← hsq, hsum]
+    simp
+  apply hx0
+  funext a
+  have := (Finset.sum_eq_zero_iff_of_nonneg (fun a _ => mul_self_nonneg (x a))).mp hzero a
+    (mem_univ a)
+  simpa using this
+
+theorem solution (n : ℕ) :
+    bicliquePartitionNumber (completeGraph (Fin n)) = n - 1 := by
+  unfold bicliquePartitionNumber
+  apply le_antisymm
+  · exact Nat.sInf_le (upper n)
+  · refine le_csInf ⟨_, upper n⟩ ?_
+    rintro k ⟨A, B, h⟩
+    exact lower A B h
+
+end AlonSaksSeymourConjecture
+
+theorem OMA.solution : type_of% @AlonSaksSeymourConjecture.alon_saks_seymour_conjecture.variants.graham_pollak := @AlonSaksSeymourConjecture.solution
