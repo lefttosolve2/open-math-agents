@@ -1,5 +1,5 @@
 import OMAReductions.R_mo_438166_R1_H1_R1
-import Mathlib.CategoryTheory.Adjunction.Lifting.Left
+import Mathlib
 
 -- Original argument: @camronh, commit 3ac270d1bc9b2095e494f6ff2bf62ee11d6f7c80.
 -- Use the faithful right-adjoint counit instance for the epimorphism step.
