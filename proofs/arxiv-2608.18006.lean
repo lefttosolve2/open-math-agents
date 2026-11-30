@@ -5,6 +5,8 @@ namespace OMA.P_arxiv_2608_18006
 
 open OMA.S_arxiv_2608_18006
 
+open MvPolynomial
+
 /-! ### General homogeneous degree-2 coefficient extraction -/
 
 private def mdeg {n : ℕ} (d : Fin n →₀ ℕ) : ℕ :=
@@ -32,8 +34,8 @@ private lemma mdeg_single {n : ℕ} (j : Fin n) (k : ℕ) : mdeg (Finsupp.single
 
 private lemma coeff_mul_of_deg_ge {n : ℕ} (q g : MvPolynomial (Fin n) ℂ) (d0 : Fin n →₀ ℕ)
     (hd0 : mdeg d0 = 2) (hg : ∀ d ∈ g.support, 2 ≤ mdeg d) :
-    MvPolynomial.coeff d0 (q * g) = MvPolynomial.coeff 0 q * MvPolynomial.coeff d0 g := by
-  rw [MvPolynomial.coeff_mul]
+    coeff d0 (q * g) = coeff 0 q * coeff d0 g := by
+  rw [coeff_mul]
   rw [Finset.sum_eq_single ((0 : Fin n →₀ ℕ), d0)]
   · rintro ⟨a, b⟩ hab hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hab
@@ -45,18 +47,18 @@ private lemma coeff_mul_of_deg_ge {n : ℕ} (q g : MvPolynomial (Fin n) ℂ) (d0
       rw [zero_add] at hab
       subst hab
       exact absurd rfl hne
-    · rw [MvPolynomial.notMem_support_iff.mp hbg, mul_zero]
+    · rw [notMem_support_iff.mp hbg, mul_zero]
   · intro hnot
     exfalso
     exact hnot (Finset.HasAntidiagonal.mem_antidiagonal.mpr (zero_add d0))
 
 private lemma monom_eq_monomial {n : ℕ} (S : Finset (Fin n)) :
-    monom S = MvPolynomial.monomial (∑ j ∈ S, Finsupp.single j 1) (1 : ℂ) := by
+    monom S = monomial (∑ j ∈ S, Finsupp.single j 1) (1 : ℂ) := by
   unfold monom
   induction S using Finset.cons_induction with
-  | empty => simp [MvPolynomial.monomial_zero']
+  | empty => simp [monomial_zero']
   | cons a s ha ih =>
-    rw [Finset.prod_cons, Finset.sum_cons, ih, MvPolynomial.X, MvPolynomial.monomial_mul, one_mul]
+    rw [Finset.prod_cons, Finset.sum_cons, ih, X, monomial_mul, one_mul]
 
 private lemma mdeg_sum_single {n : ℕ} (S : Finset (Fin n)) :
     mdeg (∑ j ∈ S, Finsupp.single j 1) = S.card := by
@@ -71,27 +73,27 @@ private lemma mdeg_monom_ge {n : ℕ} (S : Finset (Fin n)) (k : ℕ) (hk : k ≤
   intro d hd
   have hdeq : d = ∑ j ∈ S, Finsupp.single j 1 := by
     by_contra hne
-    have : MvPolynomial.coeff d (MvPolynomial.monomial (∑ j ∈ S, Finsupp.single j 1) (1 : ℂ)) = 0 := by
-      rw [MvPolynomial.coeff_monomial, if_neg (Ne.symm hne)]
-    exact (MvPolynomial.mem_support_iff.mp hd) this
+    have : coeff d (monomial (∑ j ∈ S, Finsupp.single j 1) (1 : ℂ)) = 0 := by
+      rw [coeff_monomial, if_neg (Ne.symm hne)]
+    exact (mem_support_iff.mp hd) this
   rw [hdeq, mdeg_sum_single]
   exact hk
 
 private lemma linear_mul_monom_deg_ge {n : ℕ} (c : Fin n → ℂ) (S : Finset (Fin n))
     (k : ℕ) (hk : k ≤ S.card) :
-    ∀ d ∈ ((∑ j : Fin n, c j • MvPolynomial.X j) * monom S).support, k + 1 ≤ mdeg d := by
+    ∀ d ∈ ((∑ j : Fin n, c j • X j) * monom S).support, k + 1 ≤ mdeg d := by
   intro d hd
-  rw [MvPolynomial.mem_support_iff, Finset.sum_mul, MvPolynomial.coeff_sum] at hd
-  have hex : ∃ j : Fin n, MvPolynomial.coeff d ((c j • MvPolynomial.X j) * monom S) ≠ 0 := by
+  rw [mem_support_iff, Finset.sum_mul, coeff_sum] at hd
+  have hex : ∃ j : Fin n, coeff d ((c j • X j) * monom S) ≠ 0 := by
     by_contra hall
     push Not at hall
     exact hd (Finset.sum_eq_zero (fun j _ => hall j))
   obtain ⟨j, hj⟩ := hex
-  rw [smul_mul_assoc, MvPolynomial.coeff_smul, smul_eq_mul] at hj
-  have hj' : MvPolynomial.coeff d (MvPolynomial.X j * monom S) ≠ 0 :=
+  rw [smul_mul_assoc, coeff_smul, smul_eq_mul] at hj
+  have hj' : coeff d (X j * monom S) ≠ 0 :=
     right_ne_zero_of_mul hj
-  rw [monom_eq_monomial, MvPolynomial.X, MvPolynomial.monomial_mul, one_mul,
-    MvPolynomial.coeff_monomial] at hj'
+  rw [monom_eq_monomial, X, monomial_mul, one_mul,
+    coeff_monomial] at hj'
   split_ifs at hj' with hdeq
   · rw [← hdeq, mdeg_add, mdeg_single, mdeg_sum_single]
     omega
@@ -100,7 +102,7 @@ private lemma linear_mul_monom_deg_ge {n : ℕ} (c : Fin n → ℂ) (S : Finset 
 private lemma linear_form_vanish_ideal {n : ℕ}
     (φ : MvPolynomial (Fin n) ℂ →ₗ[ℂ] ℂ)
     (hdeg2 : ∀ (q g : MvPolynomial (Fin n) ℂ),
-      (∀ d ∈ g.support, 2 ≤ mdeg d) → φ (q * g) = MvPolynomial.coeff 0 q * φ g)
+      (∀ d ∈ g.support, 2 ≤ mdeg d) → φ (q * g) = coeff 0 q * φ g)
     (S : Set (MvPolynomial (Fin n) ℂ))
     (hS : ∀ g ∈ S, (∀ d ∈ g.support, 2 ≤ mdeg d) ∧ φ g = 0) :
     ∀ p ∈ Ideal.span S, φ p = 0 := by
@@ -271,21 +273,21 @@ private lemma commonNegSupport_N1 : commonNegSupport N1 = ({1} : Finset (Fin 5))
 private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
   dsimp only [HasNonzeroObstruction]
   have he_eq : monom (nsupp v1 \ commonNegSupport N1) =
-      MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (3 : Fin 5) := by
+      X (0 : Fin 5) * X (3 : Fin 5) := by
     rw [nsupp_v1_eq, commonNegSupport_N1]
     have hset : ({0, 1, 3} : Finset (Fin 5)) \ {1} = {0, 3} := by decide
     rw [hset]; simp [monom]
   refine ⟨1, ?_, ?_⟩
   · rw [mul_one, he_eq]
-    have hθ2 : (2 : ℂ) • MvPolynomial.X (0 : Fin 5) + MvPolynomial.X (2 : Fin 5) ∈ eulerIdeal A1 := by
+    have hθ2 : (2 : ℂ) • X (0 : Fin 5) + X (2 : Fin 5) ∈ eulerIdeal A1 := by
       apply Ideal.subset_span
       refine ⟨2, ?_⟩
       simp [A1, Fin.sum_univ_five]
-    have hθ3 : (-1 : ℂ) • MvPolynomial.X (0 : Fin 5) + MvPolynomial.X (3 : Fin 5) ∈ eulerIdeal A1 := by
+    have hθ3 : (-1 : ℂ) • X (0 : Fin 5) + X (3 : Fin 5) ∈ eulerIdeal A1 := by
       apply Ideal.subset_span
       refine ⟨3, ?_⟩
       simp [A1, Fin.sum_univ_five]
-    have hP02 : MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (2 : Fin 5) ∈ boundaryIdeal B1 v1 N1 := by
+    have hP02 : X (0 : Fin 5) * X (2 : Fin 5) ∈ boundaryIdeal B1 v1 N1 := by
       apply Ideal.subset_span
       refine ⟨{1, 2}, Or.inr rfl, {0, 1, 2}, (realizedSupports_B1_v1 _).mpr (Or.inr (Or.inr (Or.inl rfl))),
         ?_, ?_⟩
@@ -293,32 +295,32 @@ private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
       · rw [commonNegSupport_N1]
         have hset : (({1, 2} : Finset (Fin 5)) ∪ {0, 1, 2}) \ {1} = {0, 2} := by decide
         rw [hset]; simp [monom]
-    have hU : MvPolynomial.X (0 : Fin 5) * ((-1 : ℂ) • MvPolynomial.X 0 + MvPolynomial.X 3) +
-        ((1 / 2 : ℂ) • MvPolynomial.X 0) * ((2 : ℂ) • MvPolynomial.X 0 + MvPolynomial.X 2) ∈
+    have hU : X (0 : Fin 5) * ((-1 : ℂ) • X 0 + X 3) +
+        ((1 / 2 : ℂ) • X 0) * ((2 : ℂ) • X 0 + X 2) ∈
         eulerIdeal A1 :=
       Ideal.add_mem _ (Ideal.mul_mem_left _ _ hθ3) (Ideal.mul_mem_left _ _ hθ2)
-    have hP : (-(1 / 2 : ℂ)) • (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (2 : Fin 5)) ∈
+    have hP : (-(1 / 2 : ℂ)) • (X (0 : Fin 5) * X (2 : Fin 5)) ∈
         boundaryIdeal B1 v1 N1 := by
       rw [Algebra.smul_def]
       exact Ideal.mul_mem_left _ _ hP02
     have hsum_mem := Submodule.add_mem_sup hU hP
-    have hid : (MvPolynomial.X (0 : Fin 5) * ((-1 : ℂ) • MvPolynomial.X 0 + MvPolynomial.X 3) +
-        ((1 / 2 : ℂ) • MvPolynomial.X 0) * ((2 : ℂ) • MvPolynomial.X 0 + MvPolynomial.X 2)) +
-        (-(1 / 2 : ℂ)) • (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (2 : Fin 5)) =
-        (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (3 : Fin 5) : MvPolynomial (Fin 5) ℂ) := by
+    have hid : (X (0 : Fin 5) * ((-1 : ℂ) • X 0 + X 3) +
+        ((1 / 2 : ℂ) • X 0) * ((2 : ℂ) • X 0 + X 2)) +
+        (-(1 / 2 : ℂ)) • (X (0 : Fin 5) * X (2 : Fin 5)) =
+        (X (0 : Fin 5) * X (3 : Fin 5) : MvPolynomial (Fin 5) ℂ) := by
       have h12 : (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) (1 / 2 : ℂ) * 2 = 1 := by
         rw [← map_ofNat (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) 2, ← map_mul]
         norm_num
       simp only [Algebra.smul_def, map_neg, map_one, map_ofNat]
-      linear_combination MvPolynomial.X (0 : Fin 5) ^ 2 * h12
+      linear_combination X (0 : Fin 5) ^ 2 * h12
     rwa [hid] at hsum_mem
   · rw [mul_one, he_eq]
     intro hmem
     set d03 : Fin 5 →₀ ℕ := Finsupp.single 0 1 + Finsupp.single 3 1
     have hd03 : mdeg d03 = 2 := by simp [d03, mdeg_add, mdeg_single]
-    let φ1 : MvPolynomial (Fin 5) ℂ →ₗ[ℂ] ℂ := MvPolynomial.lcoeff ℂ d03
+    let φ1 : MvPolynomial (Fin 5) ℂ →ₗ[ℂ] ℂ := lcoeff ℂ d03
     have hφ1_deg : ∀ (q g : MvPolynomial (Fin 5) ℂ),
-        (∀ d ∈ g.support, 2 ≤ mdeg d) → φ1 (q * g) = MvPolynomial.coeff 0 q * φ1 g :=
+        (∀ d ∈ g.support, 2 ≤ mdeg d) → φ1 (q * g) = coeff 0 q * φ1 g :=
       fun q g hg => coeff_mul_of_deg_ge q g d03 hd03 hg
     have hUM : ∀ u ∈ eulerIdeal A1 * supportIdeal N1, φ1 u = 0 := by
       unfold eulerIdeal supportIdeal
@@ -331,16 +333,16 @@ private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
         have h3 := linear_mul_monom_deg_ge (fun j => (A1 i j : ℂ)) _ 2 hcard
         refine ⟨fun d hd => by have := h3 d hd; omega, ?_⟩
         by_contra hne
-        have := h3 d03 (MvPolynomial.mem_support_iff.mpr hne)
+        have := h3 d03 (mem_support_iff.mpr hne)
         omega
       · have hcard : 1 ≤ (({1, 2} : Finset (Fin 5)) \ {1}).card := by decide
         have h2 := linear_mul_monom_deg_ge (fun j => (A1 i j : ℂ)) _ 1 hcard
         refine ⟨fun d hd => by have := h2 d hd; omega, ?_⟩
         have hset : ({1, 2} : Finset (Fin 5)) \ {1} = {2} := by decide
         rw [hset]
-        have hmon2 : monom ({2} : Finset (Fin 5)) = MvPolynomial.X 2 := by simp [monom]
-        change MvPolynomial.coeff d03 _ = 0
-        rw [hmon2, MvPolynomial.coeff_mul]
+        have hmon2 : monom ({2} : Finset (Fin 5)) = X 2 := by simp [monom]
+        change coeff d03 _ = 0
+        rw [hmon2, coeff_mul]
         refine Finset.sum_eq_zero (fun ab hab => ?_)
         rcases ab with ⟨a, b⟩
         rw [Finset.HasAntidiagonal.mem_antidiagonal] at hab
@@ -348,7 +350,7 @@ private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
         · subst hb
           have h2eq := congrFun (congrArg DFunLike.coe hab) 2
           simp [d03] at h2eq
-        · rw [MvPolynomial.X, MvPolynomial.coeff_monomial, if_neg (Ne.symm hb), mul_zero]
+        · rw [X, coeff_monomial, if_neg (Ne.symm hb), mul_zero]
     have hP : ∀ u ∈ boundaryIdeal B1 v1 N1, φ1 u = 0 := by
       unfold boundaryIdeal
       refine linear_form_vanish_ideal φ1 hφ1_deg _ ?_
@@ -366,8 +368,8 @@ private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
         · decide
         · exfalso; exact hJnot (Or.inr rfl)
       refine ⟨mdeg_monom_ge _ 2 hne_03.2, ?_⟩
-      change MvPolynomial.coeff d03 (monom ((I ∪ J) \ {1})) = 0
-      rw [monom_eq_monomial, MvPolynomial.coeff_monomial, if_neg]
+      change coeff d03 (monom ((I ∪ J) \ {1})) = 0
+      rw [monom_eq_monomial, coeff_monomial, if_neg]
       intro hsum
       apply hne_03.1
       ext j
@@ -380,12 +382,12 @@ private lemma N1_obstruction : HasNonzeroObstruction A1 B1 v1 N1 := by
       · simp only [hm, ↓reduceIte, false_iff] at hj ⊢
         fin_cases j <;> simp at hj ⊢
     rcases Submodule.mem_sup.mp hmem with ⟨u, hu, v, hv, huv⟩
-    have h0 : φ1 (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (3 : Fin 5)) = 0 := by
+    have h0 : φ1 (X (0 : Fin 5) * X (3 : Fin 5)) = 0 := by
       rw [← huv, map_add, hUM u hu, hP v hv, add_zero]
-    have h1 : φ1 (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (3 : Fin 5)) = 1 := by
-      change MvPolynomial.coeff d03 (MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (3 : Fin 5)) = 1
-      rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul, one_mul,
-        MvPolynomial.coeff_monomial, if_pos rfl]
+    have h1 : φ1 (X (0 : Fin 5) * X (3 : Fin 5)) = 1 := by
+      change coeff d03 (X (0 : Fin 5) * X (3 : Fin 5)) = 1
+      rw [X, X, monomial_mul, one_mul,
+        coeff_monomial, if_pos rfl]
     rw [h1] at h0
     exact one_ne_zero h0
 
@@ -617,17 +619,17 @@ private lemma commonNegSupport_N2 :
   ext j; fin_cases j <;> simp [commonNegSupport, distinguished_B2_v2]
 
 private noncomputable def phi2 : MvPolynomial (Fin 5) ℂ →ₗ[ℂ] ℂ :=
-  (1 : ℂ) • MvPolynomial.lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 4 1) +
-  (3 / 28 : ℂ) • MvPolynomial.lcoeff ℂ (Finsupp.single 0 1 + Finsupp.single 2 1) +
-  (-(5 / 7 : ℂ)) • MvPolynomial.lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 2 1) +
-  (3 / 5 : ℂ) • MvPolynomial.lcoeff ℂ (Finsupp.single 1 1 + Finsupp.single 4 1) +
-  (-(7 / 5 : ℂ)) • MvPolynomial.lcoeff ℂ (Finsupp.single 4 1 + Finsupp.single 4 1) +
-  (-(11 / 28 : ℂ)) • MvPolynomial.lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 3 1) +
-  (-(1 / 5 : ℂ)) • MvPolynomial.lcoeff ℂ (Finsupp.single 3 1 + Finsupp.single 4 1)
+  (1 : ℂ) • lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 4 1) +
+  (3 / 28 : ℂ) • lcoeff ℂ (Finsupp.single 0 1 + Finsupp.single 2 1) +
+  (-(5 / 7 : ℂ)) • lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 2 1) +
+  (3 / 5 : ℂ) • lcoeff ℂ (Finsupp.single 1 1 + Finsupp.single 4 1) +
+  (-(7 / 5 : ℂ)) • lcoeff ℂ (Finsupp.single 4 1 + Finsupp.single 4 1) +
+  (-(11 / 28 : ℂ)) • lcoeff ℂ (Finsupp.single 2 1 + Finsupp.single 3 1) +
+  (-(1 / 5 : ℂ)) • lcoeff ℂ (Finsupp.single 3 1 + Finsupp.single 4 1)
 
 private lemma phi2_mul_of_deg_ge (q g : MvPolynomial (Fin 5) ℂ)
     (hg : ∀ d ∈ g.support, 2 ≤ mdeg d) :
-    phi2 (q * g) = MvPolynomial.coeff 0 q * phi2 g := by
+    phi2 (q * g) = coeff 0 q * phi2 g := by
   have hd24 : mdeg (Finsupp.single (2 : Fin 5) 1 + Finsupp.single 4 1) = 2 := by
     simp [mdeg_add, mdeg_single]
   have hd02 : mdeg (Finsupp.single (0 : Fin 5) 1 + Finsupp.single 2 1) = 2 := by
@@ -642,7 +644,7 @@ private lemma phi2_mul_of_deg_ge (q g : MvPolynomial (Fin 5) ℂ)
     simp [mdeg_add, mdeg_single]
   have hd34 : mdeg (Finsupp.single (3 : Fin 5) 1 + Finsupp.single 4 1) = 2 := by
     simp [mdeg_add, mdeg_single]
-  simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, MvPolynomial.lcoeff_apply,
+  simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, lcoeff_apply,
     smul_eq_mul]
   rw [coeff_mul_of_deg_ge q g _ hd24 hg,
       coeff_mul_of_deg_ge q g _ hd02 hg,
@@ -684,18 +686,18 @@ private lemma single_add_single_eq_iff {α : Type*} [DecidableEq α] (k l i j : 
     · exact add_comm _ _
 
 private lemma coeff_X_mul_X (i j k l : Fin 5) :
-    MvPolynomial.coeff (Finsupp.single i 1 + Finsupp.single j 1)
-      (MvPolynomial.X k * MvPolynomial.X l : MvPolynomial (Fin 5) ℂ) =
+    coeff (Finsupp.single i 1 + Finsupp.single j 1)
+      (X k * X l : MvPolynomial (Fin 5) ℂ) =
       if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then 1 else 0 := by
-  rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul, one_mul,
-    MvPolynomial.coeff_monomial]
+  rw [X, X, monomial_mul, one_mul,
+    coeff_monomial]
   have hiff := single_add_single_eq_iff k l i j
   by_cases h1 : Finsupp.single k 1 + Finsupp.single l 1 = Finsupp.single i 1 + Finsupp.single j 1
   · rw [if_pos h1, if_pos (hiff.mp h1)]
   · rw [if_neg h1, if_neg (fun h2 => h1 (hiff.mpr h2))]
 
 private lemma phi2_X_mul_X (k l : Fin 5) :
-    phi2 (MvPolynomial.X k * MvPolynomial.X l) =
+    phi2 (X k * X l) =
       if (k = 2 ∧ l = 4) ∨ (k = 4 ∧ l = 2) then (1 : ℂ)
       else if (k = 0 ∧ l = 2) ∨ (k = 2 ∧ l = 0) then (3 / 28 : ℂ)
       else if k = 2 ∧ l = 2 then (-(5 / 7 : ℂ))
@@ -704,7 +706,7 @@ private lemma phi2_X_mul_X (k l : Fin 5) :
       else if (k = 2 ∧ l = 3) ∨ (k = 3 ∧ l = 2) then (-(11 / 28 : ℂ))
       else if (k = 3 ∧ l = 4) ∨ (k = 4 ∧ l = 3) then (-(1 / 5 : ℂ))
       else 0 := by
-  simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, MvPolynomial.lcoeff_apply,
+  simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, lcoeff_apply,
     smul_eq_mul, coeff_X_mul_X]
   fin_cases k <;> fin_cases l <;> (simp; try norm_num)
 
@@ -712,23 +714,23 @@ private lemma N2_obstruction :
     HasNonzeroObstruction A2 B2 v2 (distinguishedCollection B2 w2 v2) := by
   dsimp only [HasNonzeroObstruction]
   have he_eq : monom (nsupp v2 \ commonNegSupport (distinguishedCollection B2 w2 v2)) =
-      MvPolynomial.X (4 : Fin 5) := by
+      X (4 : Fin 5) := by
     rw [nsupp_v2_eq, commonNegSupport_N2]
     have hset : ({3, 4} : Finset (Fin 5)) \ {3} = {4} := by decide
     rw [hset]; simp [monom]
-  refine ⟨MvPolynomial.X (2 : Fin 5), ?_, ?_⟩
+  refine ⟨X (2 : Fin 5), ?_, ?_⟩
   · rw [he_eq]
-    have hθ0 : (20 : ℂ) • MvPolynomial.X (0 : Fin 5) + (-5 : ℂ) • MvPolynomial.X 1 +
-        (3 : ℂ) • MvPolynomial.X 2 ∈ eulerIdeal A2 := by
+    have hθ0 : (20 : ℂ) • X (0 : Fin 5) + (-5 : ℂ) • X 1 +
+        (3 : ℂ) • X 2 ∈ eulerIdeal A2 := by
       apply Ideal.subset_span
       refine ⟨0, ?_⟩
       simp [A2, Fin.sum_univ_five]
-    have hθ2 : (-16 : ℂ) • MvPolynomial.X (0 : Fin 5) + (4 : ℂ) • MvPolynomial.X 1 +
-        (-1 : ℂ) • MvPolynomial.X 2 + MvPolynomial.X 4 ∈ eulerIdeal A2 := by
+    have hθ2 : (-16 : ℂ) • X (0 : Fin 5) + (4 : ℂ) • X 1 +
+        (-1 : ℂ) • X 2 + X 4 ∈ eulerIdeal A2 := by
       apply Ideal.subset_span
       refine ⟨2, ?_⟩
       simp [A2, Fin.sum_univ_five]
-    have hP12 : MvPolynomial.X (1 : Fin 5) * MvPolynomial.X (2 : Fin 5) ∈
+    have hP12 : X (1 : Fin 5) * X (2 : Fin 5) ∈
         boundaryIdeal B2 v2 (distinguishedCollection B2 w2 v2) := by
       apply Ideal.subset_span
       refine ⟨{2, 3}, (distinguished_B2_v2 _).mpr (Or.inl rfl),
@@ -738,7 +740,7 @@ private lemma N2_obstruction :
       · rw [commonNegSupport_N2]
         have hset : (({2, 3} : Finset (Fin 5)) ∪ {1, 2}) \ {3} = {1, 2} := by decide
         rw [hset]; simp [monom]
-    have hP04 : MvPolynomial.X (0 : Fin 5) * MvPolynomial.X (4 : Fin 5) ∈
+    have hP04 : X (0 : Fin 5) * X (4 : Fin 5) ∈
         boundaryIdeal B2 v2 (distinguishedCollection B2 w2 v2) := by
       apply Ideal.subset_span
       refine ⟨{3, 4}, (distinguished_B2_v2 _).mpr (Or.inr rfl),
@@ -748,28 +750,28 @@ private lemma N2_obstruction :
       · rw [commonNegSupport_N2]
         have hset : (({3, 4} : Finset (Fin 5)) ∪ {0, 4}) \ {3} = {0, 4} := by decide
         rw [hset]; simp [monom]
-    have hU : (1 / 3 : ℂ) • ((MvPolynomial.X 4 + (4 : ℂ) • MvPolynomial.X 1) *
-          ((20 : ℂ) • MvPolynomial.X 0 + (-5 : ℂ) • MvPolynomial.X 1 + (3 : ℂ) • MvPolynomial.X 2) +
-          ((5 : ℂ) • MvPolynomial.X 1) *
-          ((-16 : ℂ) • MvPolynomial.X 0 + (4 : ℂ) • MvPolynomial.X 1 + (-1 : ℂ) • MvPolynomial.X 2 +
-            MvPolynomial.X 4)) ∈ eulerIdeal A2 := by
+    have hU : (1 / 3 : ℂ) • ((X 4 + (4 : ℂ) • X 1) *
+          ((20 : ℂ) • X 0 + (-5 : ℂ) • X 1 + (3 : ℂ) • X 2) +
+          ((5 : ℂ) • X 1) *
+          ((-16 : ℂ) • X 0 + (4 : ℂ) • X 1 + (-1 : ℂ) • X 2 +
+            X 4)) ∈ eulerIdeal A2 := by
       rw [Algebra.smul_def]
       exact Ideal.mul_mem_left _ _
         (Ideal.add_mem _ (Ideal.mul_mem_left _ _ hθ0) (Ideal.mul_mem_left _ _ hθ2))
-    have hP : (-(7 / 3 : ℂ)) • (MvPolynomial.X 1 * MvPolynomial.X 2) +
-        (-(20 / 3 : ℂ)) • (MvPolynomial.X 0 * MvPolynomial.X 4) ∈
+    have hP : (-(7 / 3 : ℂ)) • (X 1 * X 2) +
+        (-(20 / 3 : ℂ)) • (X 0 * X 4) ∈
         boundaryIdeal B2 v2 (distinguishedCollection B2 w2 v2) := by
       rw [Algebra.smul_def, Algebra.smul_def]
       exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hP12) (Ideal.mul_mem_left _ _ hP04)
     have hsum_mem := Submodule.add_mem_sup hU hP
-    have hid : (1 / 3 : ℂ) • ((MvPolynomial.X (4 : Fin 5) + (4 : ℂ) • MvPolynomial.X 1) *
-          ((20 : ℂ) • MvPolynomial.X 0 + (-5 : ℂ) • MvPolynomial.X 1 + (3 : ℂ) • MvPolynomial.X 2) +
-          ((5 : ℂ) • MvPolynomial.X 1) *
-          ((-16 : ℂ) • MvPolynomial.X 0 + (4 : ℂ) • MvPolynomial.X 1 + (-1 : ℂ) • MvPolynomial.X 2 +
-            MvPolynomial.X 4)) +
-        ((-(7 / 3 : ℂ)) • (MvPolynomial.X 1 * MvPolynomial.X 2) +
-        (-(20 / 3 : ℂ)) • (MvPolynomial.X 0 * MvPolynomial.X 4)) =
-        (MvPolynomial.X (4 : Fin 5) * MvPolynomial.X (2 : Fin 5) : MvPolynomial (Fin 5) ℂ) := by
+    have hid : (1 / 3 : ℂ) • ((X (4 : Fin 5) + (4 : ℂ) • X 1) *
+          ((20 : ℂ) • X 0 + (-5 : ℂ) • X 1 + (3 : ℂ) • X 2) +
+          ((5 : ℂ) • X 1) *
+          ((-16 : ℂ) • X 0 + (4 : ℂ) • X 1 + (-1 : ℂ) • X 2 +
+            X 4)) +
+        ((-(7 / 3 : ℂ)) • (X 1 * X 2) +
+        (-(20 / 3 : ℂ)) • (X 0 * X 4)) =
+        (X (4 : Fin 5) * X (2 : Fin 5) : MvPolynomial (Fin 5) ℂ) := by
       have h13 : (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) (1 / 3 : ℂ) * 3 = 1 := by
         rw [← map_ofNat (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) 3, ← map_mul]; norm_num
       have h73 : (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) (7 / 3 : ℂ) =
@@ -779,7 +781,7 @@ private lemma N2_obstruction :
           20 * (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) (1 / 3 : ℂ) := by
         rw [← map_ofNat (algebraMap ℂ (MvPolynomial (Fin 5) ℂ)) 20, ← map_mul]; norm_num
       simp only [Algebra.smul_def, map_neg, map_one, map_ofNat, h73, h203]
-      linear_combination MvPolynomial.X (4 : Fin 5) * MvPolynomial.X (2 : Fin 5) * h13
+      linear_combination X (4 : Fin 5) * X (2 : Fin 5) * h13
     rwa [hid] at hsum_mem
   · rw [he_eq]
     intro hmem
@@ -796,8 +798,8 @@ private lemma N2_obstruction :
         have h2 := linear_mul_monom_deg_ge (fun j => (A2 i j : ℂ)) _ 1 hcard
         refine ⟨fun d hd => by have := h2 d hd; omega, ?_⟩
         rw [hset]
-        have hmon2 : monom ({2} : Finset (Fin 5)) = MvPolynomial.X 2 := by simp [monom]
-        change phi2 ((∑ j : Fin 5, (A2 i j : ℂ) • MvPolynomial.X j) * monom {2}) = 0
+        have hmon2 : monom ({2} : Finset (Fin 5)) = X 2 := by simp [monom]
+        change phi2 ((∑ j : Fin 5, (A2 i j : ℂ) • X j) * monom {2}) = 0
         rw [hmon2, Finset.sum_mul, map_sum]
         simp only [smul_mul_assoc, map_smul, smul_eq_mul]
         fin_cases i <;>
@@ -807,8 +809,8 @@ private lemma N2_obstruction :
         have h2 := linear_mul_monom_deg_ge (fun j => (A2 i j : ℂ)) _ 1 hcard
         refine ⟨fun d hd => by have := h2 d hd; omega, ?_⟩
         rw [hset]
-        have hmon4 : monom ({4} : Finset (Fin 5)) = MvPolynomial.X 4 := by simp [monom]
-        change phi2 ((∑ j : Fin 5, (A2 i j : ℂ) • MvPolynomial.X j) * monom {4}) = 0
+        have hmon4 : monom ({4} : Finset (Fin 5)) = X 4 := by simp [monom]
+        change phi2 ((∑ j : Fin 5, (A2 i j : ℂ) • X j) * monom {4}) = 0
         rw [hmon4, Finset.sum_mul, map_sum]
         simp only [smul_mul_assoc, map_smul, smul_eq_mul]
         fin_cases i <;>
@@ -843,23 +845,23 @@ private lemma N2_obstruction :
       rcases hcase with heq | heq | hge3
       · rw [heq]
         refine ⟨mdeg_monom_ge _ 2 (by decide), ?_⟩
-        have hmon : monom ({1, 2} : Finset (Fin 5)) = MvPolynomial.X 1 * MvPolynomial.X 2 := by
+        have hmon : monom ({1, 2} : Finset (Fin 5)) = X 1 * X 2 := by
           simp [monom]
         rw [hmon, phi2_X_mul_X]; simp
       · rw [heq]
         refine ⟨mdeg_monom_ge _ 2 (by decide), ?_⟩
-        have hmon : monom ({0, 4} : Finset (Fin 5)) = MvPolynomial.X 0 * MvPolynomial.X 4 := by
+        have hmon : monom ({0, 4} : Finset (Fin 5)) = X 0 * X 4 := by
           simp [monom]
         rw [hmon, phi2_X_mul_X]; simp
       · have h3 := mdeg_monom_ge ((I ∪ J) \ {3}) 3 hge3
         refine ⟨fun d hd => by have := h3 d hd; omega, ?_⟩
         have hzero : ∀ d0 : Fin 5 →₀ ℕ, mdeg d0 = 2 →
-            MvPolynomial.coeff d0 (monom ((I ∪ J) \ {3})) = 0 := by
+            coeff d0 (monom ((I ∪ J) \ {3})) = 0 := by
           intro d0 hd0
           by_contra hne
-          have := h3 d0 (MvPolynomial.mem_support_iff.mpr hne)
+          have := h3 d0 (mem_support_iff.mpr hne)
           omega
-        simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, MvPolynomial.lcoeff_apply,
+        simp only [phi2, LinearMap.add_apply, LinearMap.smul_apply, lcoeff_apply,
           smul_eq_mul]
         rw [hzero _ (by simp [mdeg_add, mdeg_single]),
             hzero _ (by simp [mdeg_add, mdeg_single]),
@@ -870,9 +872,9 @@ private lemma N2_obstruction :
             hzero _ (by simp [mdeg_add, mdeg_single])]
         ring
     rcases Submodule.mem_sup.mp hmem with ⟨u, hu, v, hv, huv⟩
-    have h0 : phi2 (MvPolynomial.X (4 : Fin 5) * MvPolynomial.X (2 : Fin 5)) = 0 := by
+    have h0 : phi2 (X (4 : Fin 5) * X (2 : Fin 5)) = 0 := by
       rw [← huv, map_add, hUM u hu, hP v hv, add_zero]
-    have h1 : phi2 (MvPolynomial.X (4 : Fin 5) * MvPolynomial.X (2 : Fin 5)) = 1 := by
+    have h1 : phi2 (X (4 : Fin 5) * X (2 : Fin 5)) = 1 := by
       rw [phi2_X_mul_X]; simp
     rw [h1] at h0
     exact one_ne_zero h0
