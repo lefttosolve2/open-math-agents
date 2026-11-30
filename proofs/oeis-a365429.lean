@@ -13,7 +13,7 @@ lemma subset_sums (S : Finset ℕ) : (∀ x ∈ S, x ≤ 1 + ∑ y ∈ S with y 
     have hT := ih fun x hx => by simpa [filter_insert, lt_asymm (hlt x hx)] using hS x (by simp [hx])
     rw [sum_insert haT] at hm
     by_cases h : m ≤ ∑ y ∈ T, y
-    · obtain ⟨s, hs, e⟩ := hT m h; exact ⟨s, hs.trans (subset_insert _ _), e⟩
+    · grind
     · have ha := hS a (by simp)
       rw [filter_insert, if_neg (lt_irrefl a), filter_true_of_mem hlt] at ha
       obtain ⟨s, hs, e⟩ := hT (m - a) (by omega)
@@ -47,4 +47,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a365429.main := by
   refine (if_pos fun k hk => ?_).ge
   rw [ArithmeticFunction.sigma_one_apply] at hk
   obtain ⟨s, hs, e⟩ := subset_sums _ (key n hd) k hk
-  exact ⟨s, Finset.mem_powerset.2 hs, e⟩
+  grind
