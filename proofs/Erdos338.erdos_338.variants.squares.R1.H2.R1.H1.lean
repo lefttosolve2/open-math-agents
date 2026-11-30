@@ -28,7 +28,7 @@ open Finset Filter Matrix
 
 /- ## Step 1: `u^2 + v^2 + 1 = 0` in `ZMod m` for all odd `m` -/
 
-private lemma exists_sq_add_sq_add_one_prime_pow (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
+lemma exists_sq_add_sq_add_one_prime_pow (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
     ∀ k : ℕ, 1 ≤ k → ∃ u v : ℤ, (p ^ k : ℤ) ∣ (u ^ 2 + v ^ 2 + 1) := by
   intro k hk
   induction k with
@@ -40,10 +40,7 @@ private lemma exists_sq_add_sq_add_one_prime_pow (p : ℕ) (hp : p.Prime) (hp2 :
       obtain ⟨a, b, hab⟩ := ZMod.sq_add_sq p (-1 : ZMod p)
       refine ⟨a.val, b.val, ?_⟩
       rw [pow_one]
-      have h0 : ((a.val ^ 2 + b.val ^ 2 + 1 : ℤ) : ZMod p) = 0 := by
-        push_cast
-        simp only [ZMod.natCast_zmod_val]
-        linear_combination hab
+      have h0 : ((a.val ^ 2 + b.val ^ 2 + 1 : ℤ) : ZMod p) = 0 := by aesop
       exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp h0
     · obtain ⟨u, v, huv⟩ := ih (by omega)
       obtain ⟨t, ht⟩ := huv
@@ -76,44 +73,35 @@ private lemma exists_sq_add_sq_add_one_prime_pow (p : ℕ) (hp : p.Prime) (hp2 :
         refine ⟨a + c * (p : ℤ) ^ k, ?_⟩
         have hc : (p : ℤ) ∣ (t + 2 * a * c) := by
           rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-          have hc_cast : (c : ZMod p) = -(t : ZMod p) * (2 * (a : ZMod p))⁻¹ := by
-            simp only [c, Int.cast_natCast, ZMod.natCast_zmod_val]
-          push_cast
-          rw [hc_cast]
-          have hmul : (2 * (a : ZMod p)) * (2 * (a : ZMod p))⁻¹ = 1 :=
-            mul_inv_cancel₀ h2a
-          linear_combination -(t : ZMod p) * hmul
+          have hc_cast : (c : ZMod p) = -(t : ZMod p) * (2 * (a : ZMod p))⁻¹ := by aesop
+          grind
         obtain ⟨s, hs⟩ := hc
         refine ⟨s + c ^ 2 * (p : ℤ) ^ (k - 1), ?_⟩
         have hpk : (p : ℤ) ^ k * (p : ℤ) ^ k = (p : ℤ) ^ (k + 1) * (p : ℤ) ^ (k - 1) := by
           rw [← pow_add, ← pow_add]; congr 1; omega
         calc (a + c * (p : ℤ) ^ k) ^ 2 + b ^ 2 + 1
             = (a ^ 2 + b ^ 2 + 1) + 2 * a * c * (p : ℤ) ^ k + c ^ 2 * ((p : ℤ) ^ k * (p : ℤ) ^ k) := by ring
-          _ = (p : ℤ) ^ k * (t + 2 * a * c) + c ^ 2 * ((p : ℤ) ^ (k + 1) * (p : ℤ) ^ (k - 1)) := by
-              rw [hab, hpk]; ring
+          _ = (p : ℤ) ^ k * (t + 2 * a * c) + c ^ 2 * ((p : ℤ) ^ (k + 1) * (p : ℤ) ^ (k - 1)) := by grind
           _ = (p : ℤ) ^ k * ((p : ℤ) * s) + c ^ 2 * ((p : ℤ) ^ (k + 1) * (p : ℤ) ^ (k - 1)) := by rw [hs]
           _ = (p : ℤ) ^ (k + 1) * (s + c ^ 2 * (p : ℤ) ^ (k - 1)) := by rw [pow_succ]; ring
       by_cases hpu : (p : ℤ) ∣ u
-      · have hpv : ¬ (p : ℤ) ∣ v := fun hv => hnotboth ⟨hpu, hv⟩
-        obtain ⟨v', hv'⟩ := lift v u (by linear_combination ht) hpv
-        exact ⟨u, v', by rwa [add_comm (u ^ 2) (v' ^ 2)]⟩
-      · obtain ⟨u', hu'⟩ := lift u v ht hpu
-        exact ⟨u', v, hu'⟩
+      · grind
+      · grind
 
-private lemma exists_sq_add_sq_add_one_zmod (m : ℕ) (hm : Odd m) :
+lemma exists_sq_add_sq_add_one_zmod (m : ℕ) (hm : Odd m) :
     ∃ u v : ZMod m, u ^ 2 + v ^ 2 + 1 = 0 := by
   induction m using Nat.strong_induction_on with
   | h m ih =>
     by_cases hm1 : m = 1
-    · subst hm1; exact ⟨0, 0, by decide⟩
-    have hm_gt : 1 < m := by rcases hm with ⟨k, rfl⟩; omega
+    · aesop
+    have hm_gt : 1 < m := by grind
     let p := m.minFac
     have hp : p.Prime := Nat.minFac_prime (by omega)
     have hpm : p ∣ m := Nat.minFac_dvd m
     have hp2 : p ≠ 2 := by
       intro h2
       have : 2 ∣ m := h2 ▸ hpm
-      rcases hm with ⟨k, rfl⟩; omega
+      grind
     let k := m.factorization p
     have hk : 1 ≤ k := Nat.Prime.factorization_pos_of_dvd hp (by omega) hpm
     have hpk_dvd : p ^ k ∣ m := Nat.ordProj_dvd m p
@@ -121,15 +109,9 @@ private lemma exists_sq_add_sq_add_one_zmod (m : ℕ) (hm : Odd m) :
     have hm_eq : p ^ k * m' = m := Nat.mul_div_cancel' hpk_dvd
     have hcop : Nat.Coprime (p ^ k) m' :=
       (Nat.coprime_ordCompl hp (show m ≠ 0 by omega)).pow_left k
-    have hm'_odd : Odd m' := by
-      rcases Nat.even_or_odd m' with ⟨r, hr⟩ | ho
-      · exfalso
-        have h2m : 2 ∣ m := by rw [← hm_eq]; exact dvd_mul_of_dvd_right ⟨r, by omega⟩ _
-        rcases hm with ⟨s, rfl⟩; omega
-      · exact ho
+    have hm'_odd : Odd m' := by grind
     have hm'_lt : m' < m := by
       have h1 : 1 < p ^ k := one_lt_pow₀ hp.one_lt (by omega)
-      have hm'_pos : 0 < m' := Nat.pos_of_ne_zero (by intro h0; rw [h0, mul_zero] at hm_eq; omega)
       nlinarith
     obtain ⟨u1z, v1z, h1⟩ := exists_sq_add_sq_add_one_prime_pow p hp hp2 k hk
     let u1 : ZMod (p ^ k) := (u1z : ZMod (p ^ k))
@@ -270,8 +252,7 @@ lemma four_norm (p : H) :
 
 lemma norm_nonneg (p : H) : 0 ≤ norm p := by
   have h := four_norm p
-  nlinarith [sq_nonneg (2 * p.x + p.w), sq_nonneg (2 * p.y + p.w),
-             sq_nonneg (2 * p.z + p.w), sq_nonneg p.w]
+  nlinarith
 
 lemma norm_eq_zero_iff (p : H) : norm p = 0 ↔ p = 0 := by
   constructor
@@ -279,10 +260,10 @@ lemma norm_eq_zero_iff (p : H) : norm p = 0 ↔ p = 0 := by
     have h4 := four_norm p
     have h0 : (2 * p.x + p.w) ^ 2 + (2 * p.y + p.w) ^ 2 + (2 * p.z + p.w) ^ 2 + p.w ^ 2 = 0 := by
       linarith
-    have hx : 2 * p.x + p.w = 0 := by nlinarith [sq_nonneg (2 * p.x + p.w), sq_nonneg (2 * p.y + p.w), sq_nonneg (2 * p.z + p.w), sq_nonneg p.w]
-    have hy : 2 * p.y + p.w = 0 := by nlinarith [sq_nonneg (2 * p.x + p.w), sq_nonneg (2 * p.y + p.w), sq_nonneg (2 * p.z + p.w), sq_nonneg p.w]
-    have hz : 2 * p.z + p.w = 0 := by nlinarith [sq_nonneg (2 * p.x + p.w), sq_nonneg (2 * p.y + p.w), sq_nonneg (2 * p.z + p.w), sq_nonneg p.w]
-    have hw : p.w = 0 := by nlinarith [sq_nonneg (2 * p.x + p.w), sq_nonneg (2 * p.y + p.w), sq_nonneg (2 * p.z + p.w), sq_nonneg p.w]
+    have hx : 2 * p.x + p.w = 0 := by nlinarith
+    have hy : 2 * p.y + p.w = 0 := by nlinarith
+    have hz : 2 * p.z + p.w = 0 := by nlinarith
+    have hw : p.w = 0 := by nlinarith
     apply mk_eq <;> simp only [zero_x, zero_y, zero_z, zero_w] <;> omega
   · rintro rfl; simp [norm]
 
@@ -331,22 +312,22 @@ lemma left_div (α β : H) (hβ : β ≠ 0) : ∃ q r : H, α = q * β + r ∧ n
     have h0 : (a0 + d) % (2 * d) + 2 * d * k0 = a0 + d := Int.emod_add_mul_ediv (a0 + d) (2 * d)
     have h1 := Int.emod_nonneg (a0 + d) (show 2 * d ≠ 0 by omega)
     have h2 := Int.emod_lt_of_pos (a0 + d) (show 0 < 2 * d by omega)
-    constructor <;> linarith
+    omega
   have hr1 : -d ≤ a1 - 2 * d * k1 ∧ a1 - 2 * d * k1 < d := by
     have h0 : (a1 + d) % (2 * d) + 2 * d * k1 = a1 + d := Int.emod_add_mul_ediv (a1 + d) (2 * d)
     have h1 := Int.emod_nonneg (a1 + d) (show 2 * d ≠ 0 by omega)
     have h2 := Int.emod_lt_of_pos (a1 + d) (show 0 < 2 * d by omega)
-    constructor <;> linarith
+    omega
   have hr2 : -d ≤ a2 - 2 * d * k2 ∧ a2 - 2 * d * k2 < d := by
     have h0 : (a2 + d) % (2 * d) + 2 * d * k2 = a2 + d := Int.emod_add_mul_ediv (a2 + d) (2 * d)
     have h1 := Int.emod_nonneg (a2 + d) (show 2 * d ≠ 0 by omega)
     have h2 := Int.emod_lt_of_pos (a2 + d) (show 0 < 2 * d by omega)
-    constructor <;> linarith
+    omega
   have hr3 : -d ≤ a3 - 2 * d * k3 ∧ a3 - 2 * d * k3 < d := by
     have h0 : (a3 + d) % (2 * d) + 2 * d * k3 = a3 + d := Int.emod_add_mul_ediv (a3 + d) (2 * d)
     have h1 := Int.emod_nonneg (a3 + d) (show 2 * d ≠ 0 by omega)
     have h2 := Int.emod_lt_of_pos (a3 + d) (show 0 < 2 * d by omega)
-    constructor <;> linarith
+    omega
   have from_q : ∀ q : H, 4 * norm (c - q * ofInt d) < 4 * d ^ 2 →
       ∃ r : H, α = q * β + r ∧ norm r < d := by
     intro q hq
@@ -456,9 +437,7 @@ def lipUnit : Fin 8 → H
 lemma lipUnit_norm (i : Fin 8) : norm (lipUnit i) = 1 := by
   fin_cases i <;> decide
 
-lemma lipUnit_inj : Function.Injective lipUnit := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [lipUnit]
+lemma lipUnit_inj : Function.Injective lipUnit := by decide
 
 lemma lipUnit_mul_even (i : Fin 8) (α : H) (hα : α.w % 2 = 0) : (lipUnit i * α).w % 2 = 0 := by
   fin_cases i <;> simp only [lipUnit, mul_w] <;> omega
@@ -471,19 +450,18 @@ section ModM
 
 variable {m : ℕ} (k : ℕ) (hm : m = 2 * k + 1) (u v : ZMod m)
 
-private def inv2 (k : ℕ) (_hm : m = 2 * k + 1) : ZMod m := ((k + 1 : ℕ) : ZMod m)
+def inv2 (k : ℕ) (_hm : m = 2 * k + 1) : ZMod m := ((k + 1 : ℕ) : ZMod m)
 
-private lemma two_mul_inv2 (k : ℕ) (hm : m = 2 * k + 1) : (2 : ZMod m) * inv2 k hm = 1 := by
+lemma two_mul_inv2 (k : ℕ) (hm : m = 2 * k + 1) : (2 : ZMod m) * inv2 k hm = 1 := by
   unfold inv2
-  have h : (2 : ZMod m) * ((k + 1 : ℕ) : ZMod m) = ((2 * k + 1 + 1 : ℕ) : ZMod m) := by
-    push_cast; ring
+  have h : (2 : ZMod m) * ((k + 1 : ℕ) : ZMod m) = ((2 * k + 1 + 1 : ℕ) : ZMod m) := by grind
   rw [h, ← hm, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_one]
 
-private def psi (u v : ZMod m) (a b c d : ZMod m) : Matrix (Fin 2) (Fin 2) (ZMod m) :=
+def psi (u v : ZMod m) (a b c d : ZMod m) : Matrix (Fin 2) (Fin 2) (ZMod m) :=
   ![![a + b * u + d * v, b * v - c - d * u],
     ![b * v + c - d * u, a - b * u - d * v]]
 
-private lemma psi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (a1 b1 c1 d1 a2 b2 c2 d2 : ZMod m) :
+lemma psi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (a1 b1 c1 d1 a2 b2 c2 d2 : ZMod m) :
     psi u v (a1 * a2 - b1 * b2 - c1 * c2 - d1 * d2)
             (a1 * b2 + b1 * a2 + c1 * d2 - d1 * c2)
             (a1 * c2 - b1 * d2 + c1 * a2 + d1 * b2)
@@ -498,36 +476,36 @@ private lemma psi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (a1 b1 c1 d1 a2 b2 c2 d2 : Z
     | linear_combination (b1 * d2 - d1 * b2) * huv
     | linear_combination -(b1 * d2 - d1 * b2) * huv
 
-private lemma psi_det (huv : u ^ 2 + v ^ 2 + 1 = 0) (a b c d : ZMod m) :
+lemma psi_det (huv : u ^ 2 + v ^ 2 + 1 = 0) (a b c d : ZMod m) :
     (psi u v a b c d).det = a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 := by
   rw [Matrix.det_fin_two]
   simp only [psi, Matrix.cons_val_zero, Matrix.cons_val_one]
   linear_combination -(b ^ 2 + d ^ 2) * huv
 
-private def phi (k : ℕ) (hm : m = 2 * k + 1) (u v : ZMod m) (α : H) :
+def phi (k : ℕ) (hm : m = 2 * k + 1) (u v : ZMod m) (α : H) :
     Matrix (Fin 2) (Fin 2) (ZMod m) :=
   inv2 k hm • psi u v ((2 * α.x + α.w : ℤ) : ZMod m) ((2 * α.y + α.w : ℤ) : ZMod m)
                       ((2 * α.z + α.w : ℤ) : ZMod m) ((α.w : ℤ) : ZMod m)
 
-private lemma phi_zero : phi k hm u v 0 = 0 := by
+lemma phi_zero : phi k hm u v 0 = 0 := by
   ext i j; simp only [phi, Matrix.smul_apply, smul_eq_mul]; fin_cases i <;> fin_cases j <;> simp [psi]
 
-private lemma phi_add (α β : H) : phi k hm u v (α + β) = phi k hm u v α + phi k hm u v β := by
+lemma phi_add (α β : H) : phi k hm u v (α + β) = phi k hm u v α + phi k hm u v β := by
   ext i j; simp only [phi, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> simp [psi] <;> ring
 
-private lemma phi_sub (α β : H) : phi k hm u v (α - β) = phi k hm u v α - phi k hm u v β := by
+lemma phi_sub (α β : H) : phi k hm u v (α - β) = phi k hm u v α - phi k hm u v β := by
   ext i j; simp only [phi, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> simp [psi] <;> ring
 
-private lemma phi_ofInt (n : ℤ) :
+lemma phi_ofInt (n : ℤ) :
     phi k hm u v (H.ofInt n) = ![![(n : ZMod m), 0], ![0, (n : ZMod m)]] := by
   have h2 := two_mul_inv2 k hm
   ext i j; simp only [phi, Matrix.smul_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> simp [psi, H.ofInt] <;>
     linear_combination (n : ZMod m) * h2
 
-private lemma phi_ofLip (a b c d : ℤ) :
+lemma phi_ofLip (a b c d : ℤ) :
     phi k hm u v (H.ofLip a b c d) = psi u v (a : ZMod m) (b : ZMod m) (c : ZMod m) (d : ZMod m) := by
   have h2 := two_mul_inv2 k hm
   ext i j; simp only [phi, Matrix.smul_apply, smul_eq_mul]
@@ -538,7 +516,7 @@ private lemma phi_ofLip (a b c d : ℤ) :
     | linear_combination ((b : ZMod m) * v + c - d * u) * h2
     | linear_combination ((a : ZMod m) - b * u - d * v) * h2
 
-private lemma phi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (α β : H) :
+lemma phi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (α β : H) :
     phi k hm u v (α * β) = phi k hm u v α * phi k hm u v β := by
   have h2 := two_mul_inv2 k hm
   set a1 : ZMod m := ((2 * α.x + α.w : ℤ) : ZMod m)
@@ -574,7 +552,7 @@ private lemma phi_mul (huv : u ^ 2 + v ^ 2 + 1 = 0) (α β : H) :
     rfl
   rw [hleft, phi, phi, smul_mul_assoc, mul_smul_comm, smul_smul]
 
-private lemma phi_det (huv : u ^ 2 + v ^ 2 + 1 = 0) (α : H) :
+lemma phi_det (huv : u ^ 2 + v ^ 2 + 1 = 0) (α : H) :
     (phi k hm u v α).det = ((H.norm α : ℤ) : ZMod m) := by
   have h2 := two_mul_inv2 k hm
   simp only [phi, Matrix.det_smul, Fintype.card_fin, psi_det u v huv]
@@ -584,10 +562,10 @@ private lemma phi_det (huv : u ^ 2 + v ^ 2 + 1 = 0) (α : H) :
     rw [H.four_norm]; push_cast; ring
   rw [h4]
   push_cast
-  have h4e : inv2 k hm ^ 2 * 4 = 1 := by linear_combination (2 * inv2 k hm + 1) * h2
+  have h4e : inv2 k hm ^ 2 * 4 = 1 := by grind
   linear_combination ((H.norm α : ℤ) : ZMod m) * h4e
 
-private lemma phi_surj (huv : u ^ 2 + v ^ 2 + 1 = 0) (p q r s : ZMod m) :
+lemma phi_surj (huv : u ^ 2 + v ^ 2 + 1 = 0) (p q r s : ZMod m) :
     ∃ α : H, phi k hm u v α = ![![p, q], ![r, s]] := by
   have : NeZero m := ⟨by omega⟩
   have h2 := two_mul_inv2 k hm
@@ -610,7 +588,7 @@ private lemma phi_surj (huv : u ^ 2 + v ^ 2 + 1 = 0) (p q r s : ZMod m) :
 
 /-- For each `t : ZMod m`, there exists `α : H` with `H.norm α = m` and `phi α *ᵥ ![1, t] = 0`,
 and such that `∀ β, phi β *ᵥ ![1, t] = 0 → ∃ δ, β = δ * α`. -/
-private lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t : ZMod m) :
+lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t : ZMod m) :
     ∃ α : H, H.norm α = (m : ℤ) ∧
       phi k hm u v α *ᵥ ![1, t] = 0 ∧
       ∀ β : H, phi k hm u v β *ᵥ ![1, t] = 0 → ∃ δ : H, β = δ * α := by
@@ -647,9 +625,7 @@ private lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t
   obtain ⟨γ, hγ⟩ := hdiv (H.ofInt (m : ℤ)) hm_inJ
   -- Express `β_t` with `phi β_t = ![![-t, 1], ![0, 0]]` as `δ * α`
   obtain ⟨βt, hβt⟩ := phi_surj k hm u v huv (-t) 1 0 0
-  have hβt_inJ : inJ βt := by
-    simp only [inJ, hβt]
-    ext i; fin_cases i <;> simp [Matrix.mulVec]
+  have hβt_inJ : inJ βt := by aesop
   obtain ⟨δ, hδ⟩ := hdiv βt hβt_inJ
   -- Show `m ∣ H.norm α` from `det (phi α) = 0`
   have hdet_α : (phi k hm u v α).det = 0 := by
@@ -658,7 +634,7 @@ private lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t
     simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
                Matrix.cons_val_one, Pi.zero_apply] at h0 h1
     simp only [Matrix.det_fin_two]
-    linear_combination (phi k hm u v α 1 1) * h0 - (phi k hm u v α 0 1) * h1
+    grind
   have hm_dvd_α : (m : ℤ) ∣ H.norm α := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, ← phi_det k hm u v huv α, hdet_α]
   -- Show `α * γ = H.ofInt m` by cancelling `α` on the right
@@ -669,10 +645,9 @@ private lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t
   have hβtγ : phi k hm u v βt * phi k hm u v γ = 0 := by
     rw [hδ, phi_mul k hm u v huv, Matrix.mul_assoc, ← phi_mul k hm u v huv, hαγ,
         phi_ofInt k hm u v]
-    have hzero : (![![((m : ℤ) : ZMod m), 0], ![0, ((m : ℤ) : ZMod m)]] : Matrix (Fin 2) (Fin 2) (ZMod m)) = 0 := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp
+    have hzero : (![![((m : ℤ) : ZMod m), 0], ![0, ((m : ℤ) : ZMod m)]] : Matrix (Fin 2) (Fin 2) (ZMod m)) = 0 := by simp
     rw [hzero]
-    exact Matrix.mul_zero _
+    grind
   have hdet_γ : (phi k hm u v γ).det = 0 := by
     have h00 := congrFun (congrFun hβtγ 0) 0
     have h01 := congrFun (congrFun hβtγ 0) 1
@@ -680,30 +655,26 @@ private lemma exists_ideal_gen (huv : u ^ 2 + v ^ 2 + 1 = 0) (hm_pos : 0 < m) (t
     rw [hβt] at h00 h01
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h00 h01
     simp only [Matrix.det_fin_two]
-    linear_combination (phi k hm u v γ 0 0) * h01 - (phi k hm u v γ 0 1) * h00
+    grind
   have hm_dvd_γ : (m : ℤ) ∣ H.norm γ := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, ← phi_det k hm u v huv γ, hdet_γ]
   -- Combine `m ∣ norm α`, `m ∣ norm γ`, and `norm γ * norm α = m^2`
-  have hprod : H.norm γ * H.norm α = (m : ℤ) ^ 2 := by
-    rw [← H.norm_mul, ← hγ, H.norm_ofInt]
+  have hprod : H.norm γ * H.norm α = (m : ℤ) ^ 2 := by grind [H.norm_mul, H.norm_ofInt]
   obtain ⟨c1, hc1⟩ := hm_dvd_α
   obtain ⟨c2, hc2⟩ := hm_dvd_γ
   have hc_prod : c2 * c1 = 1 := by
-    have : (m : ℤ) ^ 2 * (c2 * c1) = (m : ℤ) ^ 2 * 1 := by
-      calc (m : ℤ) ^ 2 * (c2 * c1) = ((m : ℤ) * c2) * ((m : ℤ) * c1) := by ring
-        _ = H.norm γ * H.norm α := by rw [← hc2, ← hc1]
-        _ = (m : ℤ) ^ 2 * 1 := by rw [hprod]; ring
-    exact mul_left_cancel₀ (by positivity : (m : ℤ) ^ 2 ≠ 0) this
+    have : (m : ℤ) ^ 2 * (c2 * c1) = (m : ℤ) ^ 2 * 1 := by grind
+    nlinarith
   have hc1_pos : 0 < c1 := by nlinarith [(H.norm_pos_iff α).mpr hα_ne]
   have hc1_eq : c1 = 1 := Int.eq_one_of_mul_eq_one_left (by omega) hc_prod
-  have hnorm_eq : H.norm α = (m : ℤ) := by rw [hc1, hc1_eq, mul_one]
+  have hnorm_eq : H.norm α = (m : ℤ) := by grind
   exact ⟨α, hnorm_eq, hα_inJ, hdiv⟩
 
 end ModM
 
 /- ## Steps 4 & 5: Counting signed and unsigned 4-square representations -/
 
-private lemma odd_four_squares_card_lower (m : ℕ) (hm : Odd m) :
+lemma odd_four_squares_card_lower (m : ℕ) (hm : Odd m) :
     m ≤ 2 * ((univ : Finset (Fin 4 → Fin (m + 1))).filter
       fun v => ∑ i, ((v i : ℕ) ^ 2) = m).card := by
   classical
@@ -778,24 +749,17 @@ private lemma odd_four_squares_card_lower (m : ℕ) (hm : Odd m) :
     have hle : (x i) ^ 2 ≤ (m : ℤ) := by
       have := Finset.single_le_sum (f := fun j : Fin 4 => (x j) ^ 2)
         (fun j _ => sq_nonneg (x j)) (mem_univ i)
-      linarith
+      omega
     have habs : (x i).natAbs < m + 1 := by
-      have hsq : ((x i).natAbs : ℤ) ^ 2 ≤ (m : ℤ) := by
-        rw [Int.natAbs_sq]; exact hle
+      have hsq : ((x i).natAbs : ℤ) ^ 2 ≤ (m : ℤ) := by aesop
       have hsq' : (x i).natAbs ^ 2 ≤ m := by exact_mod_cast hsq
       nlinarith
     exact Nat.mod_eq_of_lt habs
   have hg_mem : ∀ x ∈ S_signed, g x ∈ T := by
     intro x hx
     simp only [T, mem_filter, mem_univ, true_and]
-    have hsum := hf_sq x hx
-    have hcast : ((∑ i : Fin 4, (g x i : ℕ) ^ 2 : ℕ) : ℤ) = (m : ℤ) := by
-      rw [Nat.cast_sum, ← hsum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hg_val x hx i]
-      push_cast
-      exact sq_abs (x i)
-    exact_mod_cast hcast
+    have hcast : ((∑ i : Fin 4, (g x i : ℕ) ^ 2 : ℕ) : ℤ) = (m : ℤ) := by simp_all
+    omega
   -- Each fiber `{x ∈ S_signed | g x = w}` has card ≤ 16 (bounded by `Fin 4 → Bool`)
   have hfiber : ∀ w ∈ T, (S_signed.filter fun x => g x = w).card ≤ 16 := by
     intro w _
@@ -807,12 +771,8 @@ private lemma odd_four_squares_card_lower (m : ℕ) (hm : Odd m) :
       rw [mem_image]
       refine ⟨fun i => decide (0 ≤ x i), mem_univ _, ?_⟩
       ext i
-      have hwi : (w i : ℕ) = (x i).natAbs := by
-        rw [← hx.2]; exact hg_val x hx.1 i
-      simp only [decode, hwi]
-      by_cases h0 : 0 ≤ x i
-      · simp [h0, Int.natAbs_of_nonneg h0]
-      · simp [h0, abs_of_neg (show x i < 0 by omega)]
+      have hwi : (w i : ℕ) = (x i).natAbs := by aesop
+      grind
     calc (S_signed.filter fun x => g x = w).card
         ≤ (univ.image decode).card := card_le_card hsub
       _ ≤ (univ : Finset (Fin 4 → Bool)).card := card_image_le
