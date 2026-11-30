@@ -37,38 +37,38 @@ open MeasureTheory Set Filter Real
 namespace OMA.P_arxiv_2202_03713
 
 /-- First log-exponential moment `I1 = int_0^infty log(x) exp(-x) dx`. -/
-private noncomputable def I1 : ℝ := ∫ x in Ioi (0 : ℝ), Real.log x * Real.exp (-x)
+noncomputable def I1 : ℝ := ∫ x in Ioi (0 : ℝ), log x * exp (-x)
 
 /-- Second log-exponential moment `I2 = int_0^infty (log x)^2 exp(-x) dx`. -/
-private noncomputable def I2 : ℝ := ∫ x in Ioi (0 : ℝ), Real.log x ^ 2 * Real.exp (-x)
+noncomputable def I2 : ℝ := ∫ x in Ioi (0 : ℝ), log x ^ 2 * exp (-x)
 
 /-- Change-of-variables map `phi_p(x) = (1 - exp(-x))^p` from `(0, infty)` onto `(0, 1)`. -/
-private noncomputable def phi (p : ℕ) (x : ℝ) : ℝ := (1 - Real.exp (-x)) ^ p
+noncomputable def phi (p : ℕ) (x : ℝ) : ℝ := (1 - exp (-x)) ^ p
 
 /-- Derivative of `phi_p`. -/
-private noncomputable def phi' (p : ℕ) (x : ℝ) : ℝ :=
-  (p : ℝ) * (1 - Real.exp (-x)) ^ (p - 1) * Real.exp (-x)
+noncomputable def phi' (p : ℕ) (x : ℝ) : ℝ :=
+  (p : ℝ) * (1 - exp (-x)) ^ (p - 1) * exp (-x)
 
 /-- Quantile function `h_p(u) = log(-log(1 - u^(1/p)))` on `(0, 1)`. -/
-private noncomputable def h (p : ℕ) (u : ℝ) : ℝ :=
-  Real.log (-Real.log (1 - u ^ (1 / (p : ℝ))))
+noncomputable def h (p : ℕ) (u : ℝ) : ℝ :=
+  log (-log (1 - u ^ (1 / (p : ℝ))))
 
 /-- Auxiliary function `Psi(w) = ((1 - w)(-log(1 - w))) / (w(-log w))`. -/
-private noncomputable def Psi (w : ℝ) : ℝ :=
-  ((1 - w) * (-Real.log (1 - w))) / (w * (-Real.log w))
+noncomputable def Psi (w : ℝ) : ℝ :=
+  ((1 - w) * (-log (1 - w))) / (w * (-log w))
 
 /-- Logarithm of `Psi(w)` on `(0, 1)`. -/
-private noncomputable def logPsi (w : ℝ) : ℝ :=
-  Real.log (1 - w) + Real.log (-Real.log (1 - w)) - Real.log w - Real.log (-Real.log w)
+noncomputable def logPsi (w : ℝ) : ℝ :=
+  log (1 - w) + log (-log (1 - w)) - log w - log (-log w)
 
 /-- Variance of a function on `(0, 1)` under Lebesgue measure. -/
-private noncomputable def var01 (f : ℝ → ℝ) : ℝ :=
+noncomputable def var01 (f : ℝ → ℝ) : ℝ :=
   ∫ u in Ioo (0 : ℝ) 1, (f u - ∫ t in Ioo (0 : ℝ) 1, f t) ^ 2
 
 /-! ### Step 1: Integrability and scaling of `(log x)^m * exp(-k * x)` on `Ioi 0` -/
 
-private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 0 < k) :
-    IntegrableOn (fun x : ℝ => Real.log x ^ m * Real.exp (-k * x)) (Ioi (0 : ℝ)) := by
+lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 0 < k) :
+    IntegrableOn (fun x : ℝ => log x ^ m * exp (-k * x)) (Ioi (0 : ℝ)) := by
   have hsplit : Ioi (0 : ℝ) = Ioc (0 : ℝ) 1 ∪ Ioi (1 : ℝ) :=
     (Ioc_union_Ioi_eq_Ioi (show (0 : ℝ) ≤ 1 by norm_num)).symm
   rw [hsplit]
@@ -79,7 +79,7 @@ private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 
         intervalIntegral.intervalIntegrable_rpow' (by norm_num)
       rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)] at hr
       exact hr.const_mul 16
-    have hmeas : AEStronglyMeasurable (fun x : ℝ => Real.log x ^ m * Real.exp (-k * x))
+    have hmeas : AEStronglyMeasurable (fun x : ℝ => log x ^ m * exp (-k * x))
         (volume.restrict (Ioc (0 : ℝ) 1)) := by
       refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioc
       refine (ContinuousOn.pow ?_ m).mul ?_
@@ -89,27 +89,27 @@ private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
     have hx0 : 0 < x := hx.1
     have hx1 : x ≤ 1 := hx.2
-    have hexp_le : Real.exp (-k * x) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
-    have hlog_nonpos : Real.log x ≤ 0 := Real.log_nonpos hx0.le hx1
+    have hexp_le : exp (-k * x) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
+    have hlog_nonpos : log x ≤ 0 := log_nonpos hx0.le hx1
     have hr4_ge : (1 : ℝ) ≤ x ^ (-(1 / 4 : ℝ)) :=
-      Real.one_le_rpow_of_pos_of_le_one_of_nonpos hx0 hx1 (by norm_num)
+      one_le_rpow_of_pos_of_le_one_of_nonpos hx0 hx1 (by norm_num)
     have hr2_eq : x ^ (-(1 / 4 : ℝ)) * x ^ (-(1 / 4 : ℝ)) = x ^ (-(1 / 2 : ℝ)) := by
-      rw [← Real.rpow_add hx0]
+      rw [← rpow_add hx0]
       norm_num
     have hr2_ge : (1 : ℝ) ≤ x ^ (-(1 / 2 : ℝ)) := by
       rw [← hr2_eq]
       nlinarith
-    have hlog_bound : -Real.log x ≤ 4 * x ^ (-(1 / 4 : ℝ)) := by
-      have hy : 0 < x ^ (-(1 / 4 : ℝ)) := Real.rpow_pos_of_pos hx0 _
-      have h1 : Real.log (x ^ (-(1 / 4 : ℝ))) ≤ x ^ (-(1 / 4 : ℝ)) - 1 :=
-        Real.log_le_sub_one_of_pos hy
-      rw [Real.log_rpow hx0] at h1
+    have hlog_bound : -log x ≤ 4 * x ^ (-(1 / 4 : ℝ)) := by
+      have hy : 0 < x ^ (-(1 / 4 : ℝ)) := rpow_pos_of_pos hx0 _
+      have h1 : log (x ^ (-(1 / 4 : ℝ))) ≤ x ^ (-(1 / 4 : ℝ)) - 1 :=
+        log_le_sub_one_of_pos hy
+      rw [log_rpow hx0] at h1
       linarith
-    have habs_log : |Real.log x| ≤ 4 * x ^ (-(1 / 4 : ℝ)) := by
+    have habs_log : |log x| ≤ 4 * x ^ (-(1 / 4 : ℝ)) := by
       rw [abs_of_nonpos hlog_nonpos]
       exact hlog_bound
-    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_pos (Real.exp_pos _)]
-    have hpow_le : |Real.log x| ^ m ≤ 16 * x ^ (-(1 / 2 : ℝ)) := by
+    rw [norm_eq_abs, abs_mul, abs_pow, abs_of_pos (exp_pos _)]
+    have hpow_le : |log x| ^ m ≤ 16 * x ^ (-(1 / 2 : ℝ)) := by
       interval_cases m
       · simp only [pow_zero]
         linarith
@@ -118,20 +118,20 @@ private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 
           rw [← hr2_eq]
           nlinarith
         linarith
-      · calc |Real.log x| ^ 2
+      · calc |log x| ^ 2
             ≤ (4 * x ^ (-(1 / 4 : ℝ))) ^ 2 := by
-              nlinarith [abs_nonneg (Real.log x), habs_log]
+              nlinarith [abs_nonneg (log x), habs_log]
           _ = 16 * (x ^ (-(1 / 4 : ℝ)) * x ^ (-(1 / 4 : ℝ))) := by ring
           _ = 16 * x ^ (-(1 / 2 : ℝ)) := by rw [hr2_eq]
-    calc |Real.log x| ^ m * Real.exp (-k * x)
-        ≤ |Real.log x| ^ m * 1 := mul_le_mul_of_nonneg_left hexp_le (pow_nonneg (abs_nonneg _) _)
-      _ = |Real.log x| ^ m := mul_one _
+    calc |log x| ^ m * exp (-k * x)
+        ≤ |log x| ^ m * 1 := mul_le_mul_of_nonneg_left hexp_le (pow_nonneg (abs_nonneg _) _)
+      _ = |log x| ^ m := mul_one _
       _ ≤ 16 * x ^ (-(1 / 2 : ℝ)) := hpow_le
   · -- Integrability on `(1, infty)`, dominated by `C * exp(-(k/2) * x)`.
     set C : ℝ := 1 + 2 / k + 8 / k ^ 2 with hC_def
-    have hdom : IntegrableOn (fun x : ℝ => C * Real.exp (-(k / 2) * x)) (Ioi (1 : ℝ)) :=
+    have hdom : IntegrableOn (fun x : ℝ => C * exp (-(k / 2) * x)) (Ioi (1 : ℝ)) :=
       (integrableOn_exp_mul_Ioi (by linarith : -(k / 2) < 0) 1).const_mul C
-    have hmeas : AEStronglyMeasurable (fun x : ℝ => Real.log x ^ m * Real.exp (-k * x))
+    have hmeas : AEStronglyMeasurable (fun x : ℝ => log x ^ m * exp (-k * x))
         (volume.restrict (Ioi (1 : ℝ))) := by
       refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
       refine (ContinuousOn.pow ?_ m).mul ?_
@@ -141,22 +141,22 @@ private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
     have hx1 : (1 : ℝ) < x := hx
     have hx0 : 0 < x := lt_trans zero_lt_one hx1
-    have hlog_nn : 0 ≤ Real.log x := Real.log_nonneg hx1.le
-    have hlog_le : Real.log x ≤ x := by linarith [Real.log_le_sub_one_of_pos hx0]
+    have hlog_nn : 0 ≤ log x := log_nonneg hx1.le
+    have hlog_le : log x ≤ x := by linarith [log_le_sub_one_of_pos hx0]
     set u : ℝ := k / 2 * x with hu_def
     have hu0 : 0 ≤ u := by positivity
-    have hexp_split : Real.exp (-k * x) = Real.exp (-u) * Real.exp (-(k / 2) * x) := by
-      rw [← Real.exp_add]
+    have hexp_split : exp (-k * x) = exp (-u) * exp (-(k / 2) * x) := by
+      rw [← exp_add]
       congr 1
       rw [hu_def]
       ring
-    have hexp_ge : 1 + u + u ^ 2 / 2 ≤ Real.exp u := by
-      have h := Real.sum_le_exp_of_nonneg hu0 3
+    have hexp_ge : 1 + u + u ^ 2 / 2 ≤ exp u := by
+      have h := sum_le_exp_of_nonneg hu0 3
       simp [Finset.sum_range_succ, Nat.factorial] at h
       linarith
-    have hexp_pos : 0 < Real.exp u := Real.exp_pos u
-    have hpow_le : x ^ m * Real.exp (-u) ≤ C := by
-      rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ hexp_pos]
+    have hexp_pos : 0 < exp u := exp_pos u
+    have hpow_le : x ^ m * exp (-u) ≤ C := by
+      rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ hexp_pos]
       have hk1 : 0 < 2 / k := by positivity
       have hk2 : 0 < 8 / k ^ 2 := by positivity
       have hC1 : 1 ≤ C := by rw [hC_def]; linarith
@@ -164,87 +164,87 @@ private lemma integrableOn_log_pow_exp (m : ℕ) (hm : m ≤ 2) {k : ℝ} (hk : 
       have hC3 : 8 / k ^ 2 ≤ C := by rw [hC_def]; linarith
       interval_cases m
       · simp only [pow_zero]
-        nlinarith [Real.one_le_exp hu0]
+        nlinarith [one_le_exp hu0]
       · simp only [pow_one]
         have hxu : x = (2 / k) * u := by rw [hu_def]; field_simp
-        have hu_le : u ≤ Real.exp u := by nlinarith [sq_nonneg u]
+        have hu_le : u ≤ exp u := by nlinarith [sq_nonneg u]
         calc x = (2 / k) * u := hxu
-          _ ≤ (2 / k) * Real.exp u := mul_le_mul_of_nonneg_left hu_le (by positivity)
-          _ ≤ C * Real.exp u := mul_le_mul_of_nonneg_right hC2 hexp_pos.le
+          _ ≤ (2 / k) * exp u := mul_le_mul_of_nonneg_left hu_le (by positivity)
+          _ ≤ C * exp u := mul_le_mul_of_nonneg_right hC2 hexp_pos.le
       · have hx2u : x ^ 2 = (8 / k ^ 2) * (u ^ 2 / 2) := by rw [hu_def]; field_simp; ring
-        have hu2_le : u ^ 2 / 2 ≤ Real.exp u := by linarith
+        have hu2_le : u ^ 2 / 2 ≤ exp u := by linarith
         calc x ^ 2 = (8 / k ^ 2) * (u ^ 2 / 2) := hx2u
-          _ ≤ (8 / k ^ 2) * Real.exp u := mul_le_mul_of_nonneg_left hu2_le (by positivity)
-          _ ≤ C * Real.exp u := mul_le_mul_of_nonneg_right hC3 hexp_pos.le
-    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hlog_nn, abs_of_pos (Real.exp_pos _),
+          _ ≤ (8 / k ^ 2) * exp u := mul_le_mul_of_nonneg_left hu2_le (by positivity)
+          _ ≤ C * exp u := mul_le_mul_of_nonneg_right hC3 hexp_pos.le
+    rw [norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hlog_nn, abs_of_pos (exp_pos _),
       hexp_split, ← mul_assoc]
-    calc Real.log x ^ m * Real.exp (-u) * Real.exp (-(k / 2) * x)
-        ≤ x ^ m * Real.exp (-u) * Real.exp (-(k / 2) * x) := by
+    calc log x ^ m * exp (-u) * exp (-(k / 2) * x)
+        ≤ x ^ m * exp (-u) * exp (-(k / 2) * x) := by
           gcongr
-      _ ≤ C * Real.exp (-(k / 2) * x) := by
+      _ ≤ C * exp (-(k / 2) * x) := by
           gcongr
 
-private lemma integral_log_exp_mul {k : ℝ} (hk : 0 < k) :
-    ∫ x in Ioi (0 : ℝ), Real.log x * Real.exp (-k * x) = (I1 - Real.log k) / k := by
-  have hcongr : ∫ x in Ioi (0 : ℝ), Real.log x * Real.exp (-k * x) =
-      ∫ x in Ioi (0 : ℝ), (Real.log (k * x) - Real.log k) * Real.exp (-(k * x)) := by
+lemma integral_log_exp_mul {k : ℝ} (hk : 0 < k) :
+    ∫ x in Ioi (0 : ℝ), log x * exp (-k * x) = (I1 - log k) / k := by
+  have hcongr : ∫ x in Ioi (0 : ℝ), log x * exp (-k * x) =
+      ∫ x in Ioi (0 : ℝ), (log (k * x) - log k) * exp (-(k * x)) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
     have hx0 : 0 < x := hx
-    rw [Real.log_mul hk.ne' hx0.ne']
+    rw [log_mul hk.ne' hx0.ne']
     ring_nf
   rw [hcongr]
   have hscale := integral_comp_mul_left_Ioi
-    (fun t : ℝ => (Real.log t - Real.log k) * Real.exp (-t)) (0 : ℝ) hk
+    (fun t : ℝ => (log t - log k) * exp (-t)) (0 : ℝ) hk
   simp only [mul_zero, smul_eq_mul] at hscale
   rw [hscale]
-  have hint1 : IntegrableOn (fun t : ℝ => Real.log t * Real.exp (-t)) (Ioi (0 : ℝ)) := by
+  have hint1 : IntegrableOn (fun t : ℝ => log t * exp (-t)) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_log_pow_exp 1 (by omega) one_pos
-  have hint0 : IntegrableOn (fun t : ℝ => Real.exp (-t)) (Ioi (0 : ℝ)) := by
+  have hint0 : IntegrableOn (fun t : ℝ => exp (-t)) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_log_pow_exp 0 (by omega) one_pos
-  have hint0c : IntegrableOn (fun t : ℝ => Real.log k * Real.exp (-t)) (Ioi (0 : ℝ)) :=
-    hint0.const_mul (Real.log k)
-  have hsub : ∫ t in Ioi (0 : ℝ), (Real.log t - Real.log k) * Real.exp (-t) =
-      I1 - Real.log k := by
-    have heq : (fun t : ℝ => (Real.log t - Real.log k) * Real.exp (-t)) =
-        (fun t : ℝ => Real.log t * Real.exp (-t) - Real.log k * Real.exp (-t)) := by
+  have hint0c : IntegrableOn (fun t : ℝ => log k * exp (-t)) (Ioi (0 : ℝ)) :=
+    hint0.const_mul (log k)
+  have hsub : ∫ t in Ioi (0 : ℝ), (log t - log k) * exp (-t) =
+      I1 - log k := by
+    have heq : (fun t : ℝ => (log t - log k) * exp (-t)) =
+        (fun t : ℝ => log t * exp (-t) - log k * exp (-t)) := by
       ext t; ring
     rw [heq, integral_sub hint1 hint0c, integral_const_mul,
       integral_exp_neg_Ioi_zero, mul_one, I1]
   rw [hsub, div_eq_inv_mul]
 
-private lemma integral_log_sq_exp_mul {k : ℝ} (hk : 0 < k) :
-    ∫ x in Ioi (0 : ℝ), Real.log x ^ 2 * Real.exp (-k * x) =
-      (I2 - 2 * Real.log k * I1 + Real.log k ^ 2) / k := by
-  have hcongr : ∫ x in Ioi (0 : ℝ), Real.log x ^ 2 * Real.exp (-k * x) =
-      ∫ x in Ioi (0 : ℝ), (Real.log (k * x) - Real.log k) ^ 2 * Real.exp (-(k * x)) := by
+lemma integral_log_sq_exp_mul {k : ℝ} (hk : 0 < k) :
+    ∫ x in Ioi (0 : ℝ), log x ^ 2 * exp (-k * x) =
+      (I2 - 2 * log k * I1 + log k ^ 2) / k := by
+  have hcongr : ∫ x in Ioi (0 : ℝ), log x ^ 2 * exp (-k * x) =
+      ∫ x in Ioi (0 : ℝ), (log (k * x) - log k) ^ 2 * exp (-(k * x)) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
     have hx0 : 0 < x := hx
-    rw [Real.log_mul hk.ne' hx0.ne']
+    rw [log_mul hk.ne' hx0.ne']
     ring_nf
   rw [hcongr]
   have hscale := integral_comp_mul_left_Ioi
-    (fun t : ℝ => (Real.log t - Real.log k) ^ 2 * Real.exp (-t)) (0 : ℝ) hk
+    (fun t : ℝ => (log t - log k) ^ 2 * exp (-t)) (0 : ℝ) hk
   simp only [mul_zero, smul_eq_mul] at hscale
   rw [hscale]
-  have hint2 : IntegrableOn (fun t : ℝ => Real.log t ^ 2 * Real.exp (-t)) (Ioi (0 : ℝ)) := by
+  have hint2 : IntegrableOn (fun t : ℝ => log t ^ 2 * exp (-t)) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_log_pow_exp 2 (by omega) one_pos
-  have hint1 : IntegrableOn (fun t : ℝ => Real.log t * Real.exp (-t)) (Ioi (0 : ℝ)) := by
+  have hint1 : IntegrableOn (fun t : ℝ => log t * exp (-t)) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_log_pow_exp 1 (by omega) one_pos
-  have hint0 : IntegrableOn (fun t : ℝ => Real.exp (-t)) (Ioi (0 : ℝ)) := by
+  have hint0 : IntegrableOn (fun t : ℝ => exp (-t)) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_log_pow_exp 0 (by omega) one_pos
-  have hint1c : IntegrableOn (fun t : ℝ => (2 * Real.log k) * (Real.log t * Real.exp (-t)))
+  have hint1c : IntegrableOn (fun t : ℝ => (2 * log k) * (log t * exp (-t)))
       (Ioi (0 : ℝ)) := hint1.const_mul _
-  have hint0c : IntegrableOn (fun t : ℝ => Real.log k ^ 2 * Real.exp (-t)) (Ioi (0 : ℝ)) :=
+  have hint0c : IntegrableOn (fun t : ℝ => log k ^ 2 * exp (-t)) (Ioi (0 : ℝ)) :=
     hint0.const_mul _
-  have hint12 : IntegrableOn (fun t : ℝ => Real.log t ^ 2 * Real.exp (-t) -
-      (2 * Real.log k) * (Real.log t * Real.exp (-t))) (Ioi (0 : ℝ)) :=
+  have hint12 : IntegrableOn (fun t : ℝ => log t ^ 2 * exp (-t) -
+      (2 * log k) * (log t * exp (-t))) (Ioi (0 : ℝ)) :=
     hint2.sub hint1c
-  have hexp : ∫ t in Ioi (0 : ℝ), (Real.log t - Real.log k) ^ 2 * Real.exp (-t) =
-      I2 - 2 * Real.log k * I1 + Real.log k ^ 2 := by
-    have heq : (fun t : ℝ => (Real.log t - Real.log k) ^ 2 * Real.exp (-t)) =
-        (fun t : ℝ => (Real.log t ^ 2 * Real.exp (-t) -
-          (2 * Real.log k) * (Real.log t * Real.exp (-t))) +
-          Real.log k ^ 2 * Real.exp (-t)) := by
+  have hexp : ∫ t in Ioi (0 : ℝ), (log t - log k) ^ 2 * exp (-t) =
+      I2 - 2 * log k * I1 + log k ^ 2 := by
+    have heq : (fun t : ℝ => (log t - log k) ^ 2 * exp (-t)) =
+        (fun t : ℝ => (log t ^ 2 * exp (-t) -
+          (2 * log k) * (log t * exp (-t))) +
+          log k ^ 2 * exp (-t)) := by
       ext t; ring
     rw [heq, integral_add hint12 hint0c, integral_sub hint2 hint1c,
       integral_const_mul, integral_const_mul, integral_exp_neg_Ioi_zero, mul_one, I1, I2]
@@ -252,7 +252,7 @@ private lemma integral_log_sq_exp_mul {k : ℝ} (hk : 0 < k) :
 
 /-! ### Step 2: Combinatorial identity and binomial expansion of `phi'` integrals -/
 
-private lemma alternating_choose_div_sum (p : ℕ) (hp : 1 ≤ p) :
+lemma alternating_choose_div_sum (p : ℕ) (hp : 1 ≤ p) :
     (p : ℝ) * ∑ j ∈ Finset.range p, (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) / ((j : ℝ) + 1) = 1 := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : p ≠ 0)
   simp only [Nat.succ_eq_add_one, add_tsub_cancel_right]
@@ -284,68 +284,68 @@ private lemma alternating_choose_div_sum (p : ℕ) (hp : 1 ≤ p) :
   rw [hneg] at hbinom
   linarith
 
-private lemma phi'_mul_eq_sum (p : ℕ) (hp : 1 ≤ p) (x : ℝ) (g : ℝ) :
+lemma phi'_mul_eq_sum (p : ℕ) (hp : 1 ≤ p) (x : ℝ) (g : ℝ) :
     phi' p x * g = ∑ j ∈ Finset.range p,
       ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-        (g * Real.exp (-((j : ℝ) + 1) * x)) := by
+        (g * exp (-((j : ℝ) + 1) * x)) := by
   unfold phi'
-  have hbinom : (1 - Real.exp (-x)) ^ (p - 1) =
-      ∑ j ∈ Finset.range p, (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) * Real.exp (-(j : ℝ) * x) := by
-    have h := add_pow (-Real.exp (-x)) (1 : ℝ) (p - 1)
-    rw [show -Real.exp (-x) + 1 = 1 - Real.exp (-x) by ring] at h
+  have hbinom : (1 - exp (-x)) ^ (p - 1) =
+      ∑ j ∈ Finset.range p, (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) * exp (-(j : ℝ) * x) := by
+    have h := add_pow (-exp (-x)) (1 : ℝ) (p - 1)
+    rw [show -exp (-x) + 1 = 1 - exp (-x) by ring] at h
     have hp1 : (p - 1) + 1 = p := by omega
     rw [hp1] at h
     rw [h]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [one_pow, mul_one, neg_pow, ← Real.exp_nat_mul]
+    rw [one_pow, mul_one, neg_pow, ← exp_nat_mul]
     have hexp : (j : ℝ) * (-x) = -(j : ℝ) * x := by ring
     rw [hexp]
     ring
   rw [hbinom, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have hexp : Real.exp (-(j : ℝ) * x) * Real.exp (-x) = Real.exp (-((j : ℝ) + 1) * x) := by
-    rw [← Real.exp_add]
+  have hexp : exp (-(j : ℝ) * x) * exp (-x) = exp (-((j : ℝ) + 1) * x) := by
+    rw [← exp_add]
     congr 1
     ring
-  calc (p : ℝ) * ((-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) * Real.exp (-(j : ℝ) * x)) *
-        Real.exp (-x) * g
+  calc (p : ℝ) * ((-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) * exp (-(j : ℝ) * x)) *
+        exp (-x) * g
       = ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-          (g * (Real.exp (-(j : ℝ) * x) * Real.exp (-x))) := by ring
+          (g * (exp (-(j : ℝ) * x) * exp (-x))) := by ring
     _ = ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-          (g * Real.exp (-((j : ℝ) + 1) * x)) := by rw [hexp]
+          (g * exp (-((j : ℝ) + 1) * x)) := by rw [hexp]
 
-private lemma integrableOn_phi'_log_pow (p : ℕ) (hp : 1 ≤ p) (m : ℕ) (hm : m ≤ 2) :
-    IntegrableOn (fun x : ℝ => phi' p x * Real.log x ^ m) (Ioi (0 : ℝ)) := by
-  have heq : (fun x : ℝ => phi' p x * Real.log x ^ m) =
+lemma integrableOn_phi'_log_pow (p : ℕ) (hp : 1 ≤ p) (m : ℕ) (hm : m ≤ 2) :
+    IntegrableOn (fun x : ℝ => phi' p x * log x ^ m) (Ioi (0 : ℝ)) := by
+  have heq : (fun x : ℝ => phi' p x * log x ^ m) =
       (fun x : ℝ => ∑ j ∈ Finset.range p,
         ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-          (Real.log x ^ m * Real.exp (-((j : ℝ) + 1) * x))) := by
+          (log x ^ m * exp (-((j : ℝ) + 1) * x))) := by
     ext x
-    exact phi'_mul_eq_sum p hp x (Real.log x ^ m)
+    exact phi'_mul_eq_sum p hp x (log x ^ m)
   rw [heq]
   exact integrable_finsetSum _ fun j _ =>
     (integrableOn_log_pow_exp m hm (by positivity : (0 : ℝ) < (j : ℝ) + 1)).const_mul _
 
-private lemma integral_phi'_log (p : ℕ) (hp : 1 ≤ p) :
-    ∫ x in Ioi (0 : ℝ), phi' p x * Real.log x = I1 - (p : ℝ) * OMA.S_arxiv_2202_03713.c p := by
-  have heq : (fun x : ℝ => phi' p x * Real.log x) =
+lemma integral_phi'_log (p : ℕ) (hp : 1 ≤ p) :
+    ∫ x in Ioi (0 : ℝ), phi' p x * log x = I1 - (p : ℝ) * OMA.S_arxiv_2202_03713.c p := by
+  have heq : (fun x : ℝ => phi' p x * log x) =
       (fun x : ℝ => ∑ j ∈ Finset.range p,
         ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-          (Real.log x * Real.exp (-((j : ℝ) + 1) * x))) := by
+          (log x * exp (-((j : ℝ) + 1) * x))) := by
     ext x
-    exact phi'_mul_eq_sum p hp x (Real.log x)
+    exact phi'_mul_eq_sum p hp x (log x)
   have hint : ∀ j ∈ Finset.range p,
       IntegrableOn (fun x : ℝ => ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-        (Real.log x * Real.exp (-((j : ℝ) + 1) * x))) (Ioi (0 : ℝ)) := by
+        (log x * exp (-((j : ℝ) + 1) * x))) (Ioi (0 : ℝ)) := by
     intro j _
-    have h1 : IntegrableOn (fun x : ℝ => Real.log x * Real.exp (-((j : ℝ) + 1) * x))
+    have h1 : IntegrableOn (fun x : ℝ => log x * exp (-((j : ℝ) + 1) * x))
         (Ioi (0 : ℝ)) := by
       simpa using integrableOn_log_pow_exp 1 (by omega) (by positivity : (0 : ℝ) < (j : ℝ) + 1)
     exact h1.const_mul _
   rw [heq, integral_finsetSum _ hint]
   have hsum : ∑ j ∈ Finset.range p,
       ∫ x in Ioi (0 : ℝ), ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-        (Real.log x * Real.exp (-((j : ℝ) + 1) * x)) =
+        (log x * exp (-((j : ℝ) + 1) * x)) =
       I1 * ((p : ℝ) * ∑ j ∈ Finset.range p,
           (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) / ((j : ℝ) + 1)) -
         (p : ℝ) * OMA.S_arxiv_2202_03713.c p := by
@@ -358,26 +358,26 @@ private lemma integral_phi'_log (p : ℕ) (hp : 1 ≤ p) :
     ring
   rw [hsum, alternating_choose_div_sum p hp, mul_one]
 
-private lemma integral_phi'_log_sq (p : ℕ) (hp : 1 ≤ p) :
-    ∫ x in Ioi (0 : ℝ), phi' p x * Real.log x ^ 2 =
+lemma integral_phi'_log_sq (p : ℕ) (hp : 1 ≤ p) :
+    ∫ x in Ioi (0 : ℝ), phi' p x * log x ^ 2 =
       I2 - 2 * I1 * ((p : ℝ) * OMA.S_arxiv_2202_03713.c p) +
         (p : ℝ) * OMA.S_arxiv_2202_03713.w p := by
-  have heq : (fun x : ℝ => phi' p x * Real.log x ^ 2) =
+  have heq : (fun x : ℝ => phi' p x * log x ^ 2) =
       (fun x : ℝ => ∑ j ∈ Finset.range p,
         ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-          (Real.log x ^ 2 * Real.exp (-((j : ℝ) + 1) * x))) := by
+          (log x ^ 2 * exp (-((j : ℝ) + 1) * x))) := by
     ext x
-    exact phi'_mul_eq_sum p hp x (Real.log x ^ 2)
+    exact phi'_mul_eq_sum p hp x (log x ^ 2)
   have hint : ∀ j ∈ Finset.range p,
       IntegrableOn (fun x : ℝ => ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-        (Real.log x ^ 2 * Real.exp (-((j : ℝ) + 1) * x))) (Ioi (0 : ℝ)) := by
+        (log x ^ 2 * exp (-((j : ℝ) + 1) * x))) (Ioi (0 : ℝ)) := by
     intro j _
     exact (integrableOn_log_pow_exp 2 (by omega)
       (by positivity : (0 : ℝ) < (j : ℝ) + 1)).const_mul _
   rw [heq, integral_finsetSum _ hint]
   have hsum : ∑ j ∈ Finset.range p,
       ∫ x in Ioi (0 : ℝ), ((p : ℝ) * (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ)) *
-        (Real.log x ^ 2 * Real.exp (-((j : ℝ) + 1) * x)) =
+        (log x ^ 2 * exp (-((j : ℝ) + 1) * x)) =
       I2 * ((p : ℝ) * ∑ j ∈ Finset.range p,
           (-1 : ℝ) ^ j * ((p - 1).choose j : ℝ) / ((j : ℝ) + 1)) -
         2 * I1 * ((p : ℝ) * OMA.S_arxiv_2202_03713.c p) +
@@ -394,25 +394,25 @@ private lemma integral_phi'_log_sq (p : ℕ) (hp : 1 ≤ p) :
 
 /-! ### Step 3: Change of variables `u = phi_p(x)` and variance representation of `a_p` -/
 
-private lemma hasDerivAt_phi (p : ℕ) (_hp : 1 ≤ p) (x : ℝ) :
+lemma hasDerivAt_phi (p : ℕ) (_hp : 1 ≤ p) (x : ℝ) :
     HasDerivAt (phi p) (phi' p x) x := by
   unfold phi phi'
-  have h1 : HasDerivAt (fun t : ℝ => 1 - Real.exp (-t)) (Real.exp (-x)) x := by
+  have h1 : HasDerivAt (fun t : ℝ => 1 - exp (-t)) (exp (-x)) x := by
     have hneg : HasDerivAt (fun t : ℝ => -t) (-1) x := (hasDerivAt_id x).fun_neg
-    have hexp : HasDerivAt (fun t : ℝ => Real.exp (-t)) (Real.exp (-x) * (-1)) x :=
+    have hexp : HasDerivAt (fun t : ℝ => exp (-t)) (exp (-x) * (-1)) x :=
       hneg.exp
     simpa using hexp.const_sub (1 : ℝ)
   simpa [mul_assoc] using h1.fun_pow p
 
-private lemma phi'_pos (p : ℕ) (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) : 0 < phi' p x := by
+lemma phi'_pos (p : ℕ) (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) : 0 < phi' p x := by
   unfold phi'
   have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
-  have h1 : 0 < 1 - Real.exp (-x) := by
-    have : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have h1 : 0 < 1 - exp (-x) := by
+    have : exp (-x) < 1 := exp_lt_one_iff.mpr (by linarith)
     linarith
   positivity
 
-private lemma phi_strictMonoOn (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (phi p) (Ioi (0 : ℝ)) := by
+lemma phi_strictMonoOn (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (phi p) (Ioi (0 : ℝ)) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0) ?_ ?_
   · exact (fun x _ => (hasDerivAt_phi p hp x).continuousAt.continuousWithinAt)
   · intro x hx
@@ -420,55 +420,55 @@ private lemma phi_strictMonoOn (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (phi p) (
     rw [(hasDerivAt_phi p hp x).deriv]
     exact phi'_pos p hp hx
 
-private lemma phi_image_Ioi (p : ℕ) (hp : 1 ≤ p) : phi p '' Ioi (0 : ℝ) = Ioo (0 : ℝ) 1 := by
+lemma phi_image_Ioi (p : ℕ) (hp : 1 ≤ p) : phi p '' Ioi (0 : ℝ) = Ioo (0 : ℝ) 1 := by
   ext u
   constructor
   · rintro ⟨x, hx, rfl⟩
     have hx0 : 0 < x := hx
-    have hlt1 : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-    have hpos : 0 < 1 - Real.exp (-x) := by linarith
-    have hlt : 1 - Real.exp (-x) < 1 := by linarith [Real.exp_pos (-x)]
+    have hlt1 : exp (-x) < 1 := exp_lt_one_iff.mpr (by linarith)
+    have hpos : 0 < 1 - exp (-x) := by linarith
+    have hlt : 1 - exp (-x) < 1 := by linarith [exp_pos (-x)]
     exact ⟨pow_pos hpos p, pow_lt_one₀ hpos.le hlt (by omega)⟩
   · rintro ⟨hu0, hu1⟩
     have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
-    have hu_rpow_pos : 0 < u ^ (1 / (p : ℝ)) := Real.rpow_pos_of_pos hu0 _
+    have hu_rpow_pos : 0 < u ^ (1 / (p : ℝ)) := rpow_pos_of_pos hu0 _
     have hu_rpow_lt1 : u ^ (1 / (p : ℝ)) < 1 :=
-      Real.rpow_lt_one hu0.le hu1 (by positivity)
+      rpow_lt_one hu0.le hu1 (by positivity)
     have h1sub_pos : 0 < 1 - u ^ (1 / (p : ℝ)) := by linarith
     have h1sub_lt1 : 1 - u ^ (1 / (p : ℝ)) < 1 := by linarith
-    refine ⟨-Real.log (1 - u ^ (1 / (p : ℝ))), ?_, ?_⟩
+    refine ⟨-log (1 - u ^ (1 / (p : ℝ))), ?_, ?_⟩
     · simp only [mem_Ioi, neg_pos]
-      exact Real.log_neg h1sub_pos h1sub_lt1
+      exact log_neg h1sub_pos h1sub_lt1
     · unfold phi
-      rw [neg_neg, Real.exp_log h1sub_pos, sub_sub_cancel, ← Real.rpow_natCast,
-        ← Real.rpow_mul hu0.le]
+      rw [neg_neg, exp_log h1sub_pos, sub_sub_cancel, ← rpow_natCast,
+        ← rpow_mul hu0.le]
       have hcancel : (1 / (p : ℝ)) * (p : ℝ) = 1 := one_div_mul_cancel hp_pos.ne'
-      rw [hcancel, Real.rpow_one]
+      rw [hcancel, rpow_one]
 
-private lemma h_comp_phi (p : ℕ) (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) :
-    h p (phi p x) = Real.log x := by
+lemma h_comp_phi (p : ℕ) (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) :
+    h p (phi p x) = log x := by
   unfold h phi
   have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
-  have h1sub : 0 < 1 - Real.exp (-x) := by
-    have : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have h1sub : 0 < 1 - exp (-x) := by
+    have : exp (-x) < 1 := exp_lt_one_iff.mpr (by linarith)
     linarith
-  rw [← Real.rpow_natCast, ← Real.rpow_mul h1sub.le]
+  rw [← rpow_natCast, ← rpow_mul h1sub.le]
   have hcancel : (p : ℝ) * (1 / (p : ℝ)) = 1 := mul_one_div_cancel hp_pos.ne'
-  rw [hcancel, Real.rpow_one, sub_sub_cancel, Real.log_exp, neg_neg]
+  rw [hcancel, rpow_one, sub_sub_cancel, log_exp, neg_neg]
 
-private lemma integrableOn_h (p : ℕ) (hp : 1 ≤ p) :
+lemma integrableOn_h (p : ℕ) (hp : 1 ≤ p) :
     IntegrableOn (h p) (Ioo (0 : ℝ) 1) := by
   rw [← phi_image_Ioi p hp,
     integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
       (fun x _ => (hasDerivAt_phi p hp x).hasDerivWithinAt)
       (phi_strictMonoOn p hp).injOn]
-  have h1 : IntegrableOn (fun x : ℝ => phi' p x * Real.log x) (Ioi (0 : ℝ)) := by
+  have h1 : IntegrableOn (fun x : ℝ => phi' p x * log x) (Ioi (0 : ℝ)) := by
     simpa using integrableOn_phi'_log_pow p hp 1 (by omega)
   refine h1.congr_fun ?_ measurableSet_Ioi
   intro x hx
   simp only [smul_eq_mul, abs_of_pos (phi'_pos p hp hx), h_comp_phi p hp hx]
 
-private lemma integrableOn_h_sq (p : ℕ) (hp : 1 ≤ p) :
+lemma integrableOn_h_sq (p : ℕ) (hp : 1 ≤ p) :
     IntegrableOn (fun u => h p u ^ 2) (Ioo (0 : ℝ) 1) := by
   rw [← phi_image_Ioi p hp,
     integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
@@ -478,7 +478,7 @@ private lemma integrableOn_h_sq (p : ℕ) (hp : 1 ≤ p) :
   intro x hx
   simp only [smul_eq_mul, abs_of_pos (phi'_pos p hp hx), h_comp_phi p hp hx]
 
-private lemma integral_h (p : ℕ) (hp : 1 ≤ p) :
+lemma integral_h (p : ℕ) (hp : 1 ≤ p) :
     ∫ u in Ioo (0 : ℝ) 1, h p u = I1 - (p : ℝ) * OMA.S_arxiv_2202_03713.c p := by
   rw [← phi_image_Ioi p hp,
     integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
@@ -488,7 +488,7 @@ private lemma integral_h (p : ℕ) (hp : 1 ≤ p) :
   refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
   simp only [smul_eq_mul, abs_of_pos (phi'_pos p hp hx), h_comp_phi p hp hx]
 
-private lemma integral_h_sq (p : ℕ) (hp : 1 ≤ p) :
+lemma integral_h_sq (p : ℕ) (hp : 1 ≤ p) :
     ∫ u in Ioo (0 : ℝ) 1, h p u ^ 2 =
       I2 - 2 * I1 * ((p : ℝ) * OMA.S_arxiv_2202_03713.c p) +
         (p : ℝ) * OMA.S_arxiv_2202_03713.w p := by
@@ -500,19 +500,19 @@ private lemma integral_h_sq (p : ℕ) (hp : 1 ≤ p) :
   refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
   simp only [smul_eq_mul, abs_of_pos (phi'_pos p hp hx), h_comp_phi p hp hx]
 
-private lemma integral_const_Ioo_zero_one (c : ℝ) :
+lemma integral_const_Ioo_zero_one (c : ℝ) :
     ∫ _u in Ioo (0 : ℝ) 1, c = c := by
-  rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioo]
+  rw [setIntegral_const, smul_eq_mul, Measure.real, volume_Ioo]
   simp
 
-private lemma var01_eq_sub_sq {f : ℝ → ℝ}
+lemma var01_eq_sub_sq {f : ℝ → ℝ}
     (hf : IntegrableOn f (Ioo (0 : ℝ) 1))
     (hf2 : IntegrableOn (fun u => f u ^ 2) (Ioo (0 : ℝ) 1)) :
     var01 f = (∫ u in Ioo (0 : ℝ) 1, f u ^ 2) - (∫ u in Ioo (0 : ℝ) 1, f u) ^ 2 := by
   unfold var01
   set μ := ∫ t in Ioo (0 : ℝ) 1, f t
   have hconst : IntegrableOn (fun _ : ℝ => μ ^ 2) (Ioo (0 : ℝ) 1) :=
-    integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
+    integrableOn_const (by rw [volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
   have hfc : IntegrableOn (fun u : ℝ => (2 * μ) * f u) (Ioo (0 : ℝ) 1) :=
     hf.const_mul (2 * μ)
   have hf2sub : IntegrableOn (fun u : ℝ => f u ^ 2 - (2 * μ) * f u) (Ioo (0 : ℝ) 1) :=
@@ -524,7 +524,7 @@ private lemma var01_eq_sub_sq {f : ℝ → ℝ}
     integral_const_mul, integral_const_Ioo_zero_one]
   ring
 
-private lemma var01_h (p : ℕ) (hp : 1 ≤ p) :
+lemma var01_h (p : ℕ) (hp : 1 ≤ p) :
     var01 (h p) = (I2 - I1 ^ 2) + (p : ℝ) * OMA.S_arxiv_2202_03713.w p -
       (p : ℝ) ^ 2 * OMA.S_arxiv_2202_03713.c p ^ 2 := by
   rw [var01_eq_sub_sq (integrableOn_h p hp) (integrableOn_h_sq p hp),
@@ -533,49 +533,49 @@ private lemma var01_h (p : ℕ) (hp : 1 ≤ p) :
 
 /-! ### Step 4: Strict monotonicity of `Psi` and contraction `0 < h_{p+1}' < h_p'` -/
 
-private lemma hasDerivAt_logPsi {w : ℝ} (hw : w ∈ Ioo (0 : ℝ) 1) :
+lemma hasDerivAt_logPsi {w : ℝ} (hw : w ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt logPsi
-      ((1 / ((1 - w) * (-Real.log (1 - w))) - 1 / w) +
-        (1 / (w * (-Real.log w)) - 1 / (1 - w))) w := by
+      ((1 / ((1 - w) * (-log (1 - w))) - 1 / w) +
+        (1 / (w * (-log w)) - 1 / (1 - w))) w := by
   have hw0 : 0 < w := hw.1
   have hw1 : w < 1 := hw.2
   have h1w0 : 0 < 1 - w := by linarith
   have h1w1 : 1 - w < 1 := by linarith
-  have hlogw_neg : Real.log w < 0 := Real.log_neg hw0 hw1
-  have hlog1w_neg : Real.log (1 - w) < 0 := Real.log_neg h1w0 h1w1
-  have h1 : HasDerivAt (fun t : ℝ => Real.log (1 - t)) (-1 / (1 - w)) w := by
+  have hlogw_neg : log w < 0 := log_neg hw0 hw1
+  have hlog1w_neg : log (1 - w) < 0 := log_neg h1w0 h1w1
+  have h1 : HasDerivAt (fun t : ℝ => log (1 - t)) (-1 / (1 - w)) w := by
     have ha : HasDerivAt (fun t : ℝ => 1 - t) (-1) w := by
       simpa using (hasDerivAt_id w).const_sub (1 : ℝ)
     simpa [div_eq_mul_inv] using ha.log h1w0.ne'
-  have h2 : HasDerivAt (fun t : ℝ => Real.log (-Real.log (1 - t)))
-      (1 / ((1 - w) * (-Real.log (1 - w)))) w := by
-    have hb : HasDerivAt (fun t : ℝ => -Real.log (1 - t)) (1 / (1 - w)) w := by
+  have h2 : HasDerivAt (fun t : ℝ => log (-log (1 - t)))
+      (1 / ((1 - w) * (-log (1 - w)))) w := by
+    have hb : HasDerivAt (fun t : ℝ => -log (1 - t)) (1 / (1 - w)) w := by
       simpa [neg_div] using h1.fun_neg
-    have hc := hb.log (by linarith : -Real.log (1 - w) ≠ 0)
-    have heq : (1 / (1 - w)) / (-Real.log (1 - w)) = 1 / ((1 - w) * (-Real.log (1 - w))) := by
-      field_simp [h1w0.ne', (by linarith : -Real.log (1 - w) ≠ 0)]
+    have hc := hb.log (by linarith : -log (1 - w) ≠ 0)
+    have heq : (1 / (1 - w)) / (-log (1 - w)) = 1 / ((1 - w) * (-log (1 - w))) := by
+      field_simp [h1w0.ne', (by linarith : -log (1 - w) ≠ 0)]
     rwa [heq] at hc
-  have h3 : HasDerivAt (fun t : ℝ => Real.log t) (1 / w) w := by
-    simpa [one_div] using Real.hasDerivAt_log hw0.ne'
-  have h4 : HasDerivAt (fun t : ℝ => Real.log (-Real.log t))
-      (-1 / (w * (-Real.log w))) w := by
-    have hb : HasDerivAt (fun t : ℝ => -Real.log t) (-1 / w) w := by
+  have h3 : HasDerivAt (fun t : ℝ => log t) (1 / w) w := by
+    simpa [one_div] using hasDerivAt_log hw0.ne'
+  have h4 : HasDerivAt (fun t : ℝ => log (-log t))
+      (-1 / (w * (-log w))) w := by
+    have hb : HasDerivAt (fun t : ℝ => -log t) (-1 / w) w := by
       simpa [neg_div] using h3.fun_neg
-    have hc := hb.log (by linarith : -Real.log w ≠ 0)
-    have heq : (-1 / w) / (-Real.log w) = -1 / (w * (-Real.log w)) := by
-      field_simp [hw0.ne', (by linarith : -Real.log w ≠ 0)]
+    have hc := hb.log (by linarith : -log w ≠ 0)
+    have heq : (-1 / w) / (-log w) = -1 / (w * (-log w)) := by
+      field_simp [hw0.ne', (by linarith : -log w ≠ 0)]
     rwa [heq] at hc
   have htot : HasDerivAt logPsi
-      (-1 / (1 - w) + 1 / ((1 - w) * (-Real.log (1 - w))) - 1 / w -
-        (-1 / (w * (-Real.log w)))) w :=
+      (-1 / (1 - w) + 1 / ((1 - w) * (-log (1 - w))) - 1 / w -
+        (-1 / (w * (-log w)))) w :=
     ((h1.fun_add h2).fun_sub h3).fun_sub h4
-  have hring : -1 / (1 - w) + 1 / ((1 - w) * (-Real.log (1 - w))) - 1 / w -
-      (-1 / (w * (-Real.log w))) =
-      (1 / ((1 - w) * (-Real.log (1 - w))) - 1 / w) +
-        (1 / (w * (-Real.log w)) - 1 / (1 - w)) := by ring
+  have hring : -1 / (1 - w) + 1 / ((1 - w) * (-log (1 - w))) - 1 / w -
+      (-1 / (w * (-log w))) =
+      (1 / ((1 - w) * (-log (1 - w))) - 1 / w) +
+        (1 / (w * (-log w)) - 1 / (1 - w)) := by ring
   rwa [hring] at htot
 
-private lemma strictMonoOn_Psi : StrictMonoOn Psi (Ioo (0 : ℝ) 1) := by
+lemma strictMonoOn_Psi : StrictMonoOn Psi (Ioo (0 : ℝ) 1) := by
   have hlog_mono : StrictMonoOn logPsi (Ioo (0 : ℝ) 1) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioo 0 1) ?_ ?_
     · exact fun w hw => (hasDerivAt_logPsi hw).continuousAt.continuousWithinAt
@@ -586,72 +586,72 @@ private lemma strictMonoOn_Psi : StrictMonoOn Psi (Ioo (0 : ℝ) 1) := by
       have hw1 : w < 1 := hw.2
       have h1w0 : 0 < 1 - w := by linarith
       have h1w1 : 1 - w < 1 := by linarith
-      have hlogw_pos : 0 < -Real.log w := neg_pos.mpr (Real.log_neg hw0 hw1)
-      have hlog1w_pos : 0 < -Real.log (1 - w) := neg_pos.mpr (Real.log_neg h1w0 h1w1)
+      have hlogw_pos : 0 < -log w := neg_pos.mpr (log_neg hw0 hw1)
+      have hlog1w_pos : 0 < -log (1 - w) := neg_pos.mpr (log_neg h1w0 h1w1)
       -- Key 3-line bound: `log(1/t) < 1/t - 1` for `t in (0, 1)` applied to `1 - w` and `w`.
-      have hA : (1 - w) * (-Real.log (1 - w)) < w := by
+      have hA : (1 - w) * (-log (1 - w)) < w := by
         have hne : 1 / (1 - w) ≠ 1 := fun h => by
           rw [div_eq_one_iff_eq h1w0.ne'] at h
           linarith
-        have hlt : Real.log (1 / (1 - w)) < 1 / (1 - w) - 1 :=
-          Real.log_lt_sub_one_of_pos (by positivity) hne
-        rw [one_div, Real.log_inv] at hlt
+        have hlt : log (1 / (1 - w)) < 1 / (1 - w) - 1 :=
+          log_lt_sub_one_of_pos (by positivity) hne
+        rw [one_div, log_inv] at hlt
         have hmul := mul_lt_mul_of_pos_left hlt h1w0
         have hrhs : (1 - w) * ((1 - w)⁻¹ - 1) = w := by field_simp [h1w0.ne']; ring
         linarith
-      have hB : w * (-Real.log w) < 1 - w := by
+      have hB : w * (-log w) < 1 - w := by
         have hne : 1 / w ≠ 1 := fun h => by
           rw [div_eq_one_iff_eq hw0.ne'] at h
           linarith
-        have hlt : Real.log (1 / w) < 1 / w - 1 :=
-          Real.log_lt_sub_one_of_pos (by positivity) hne
-        rw [one_div, Real.log_inv] at hlt
+        have hlt : log (1 / w) < 1 / w - 1 :=
+          log_lt_sub_one_of_pos (by positivity) hne
+        rw [one_div, log_inv] at hlt
         have hmul := mul_lt_mul_of_pos_left hlt hw0
         have hrhs : w * (w⁻¹ - 1) = 1 - w := by field_simp [hw0.ne']
         linarith
-      have h1 : 1 / w < 1 / ((1 - w) * (-Real.log (1 - w))) :=
+      have h1 : 1 / w < 1 / ((1 - w) * (-log (1 - w))) :=
         one_div_lt_one_div_of_lt (mul_pos h1w0 hlog1w_pos) hA
-      have h2 : 1 / (1 - w) < 1 / (w * (-Real.log w)) :=
+      have h2 : 1 / (1 - w) < 1 / (w * (-log w)) :=
         one_div_lt_one_div_of_lt (mul_pos hw0 hlogw_pos) hB
       linarith
-  have hexp_eq : ∀ w ∈ Ioo (0 : ℝ) 1, Real.exp (logPsi w) = Psi w := by
+  have hexp_eq : ∀ w ∈ Ioo (0 : ℝ) 1, exp (logPsi w) = Psi w := by
     intro w hw
     have hw0 : 0 < w := hw.1
     have hw1 : w < 1 := hw.2
     have h1w0 : 0 < 1 - w := by linarith
     have h1w1 : 1 - w < 1 := by linarith
-    have hlogw_pos : 0 < -Real.log w := neg_pos.mpr (Real.log_neg hw0 hw1)
-    have hlog1w_pos : 0 < -Real.log (1 - w) := neg_pos.mpr (Real.log_neg h1w0 h1w1)
+    have hlogw_pos : 0 < -log w := neg_pos.mpr (log_neg hw0 hw1)
+    have hlog1w_pos : 0 < -log (1 - w) := neg_pos.mpr (log_neg h1w0 h1w1)
     unfold logPsi Psi
-    rw [Real.exp_sub, Real.exp_sub, Real.exp_add, Real.exp_log h1w0, Real.exp_log hlog1w_pos,
-      Real.exp_log hw0, Real.exp_log hlogw_pos, div_div]
+    rw [exp_sub, exp_sub, exp_add, exp_log h1w0, exp_log hlog1w_pos,
+      exp_log hw0, exp_log hlogw_pos, div_div]
   intro x hx y hy hxy
   rw [← hexp_eq x hx, ← hexp_eq y hy]
-  exact Real.exp_lt_exp.mpr (hlog_mono hx hy hxy)
+  exact exp_lt_exp.mpr (hlog_mono hx hy hxy)
 
-private lemma hasDerivAt_h (p : ℕ) (hp : 1 ≤ p) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
-    HasDerivAt (h p) (Psi (1 - u ^ (1 / (p : ℝ))) / (u * (-Real.log u))) u := by
+lemma hasDerivAt_h (p : ℕ) (hp : 1 ≤ p) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt (h p) (Psi (1 - u ^ (1 / (p : ℝ))) / (u * (-log u))) u := by
   have hu0 : 0 < u := hu.1
   have hu1 : u < 1 := hu.2
   have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
-  have hup_pos : 0 < u ^ (1 / (p : ℝ)) := Real.rpow_pos_of_pos hu0 _
-  have hup_lt1 : u ^ (1 / (p : ℝ)) < 1 := Real.rpow_lt_one hu0.le hu1 (by positivity)
+  have hup_pos : 0 < u ^ (1 / (p : ℝ)) := rpow_pos_of_pos hu0 _
+  have hup_lt1 : u ^ (1 / (p : ℝ)) < 1 := rpow_lt_one hu0.le hu1 (by positivity)
   have h1u_pos : 0 < 1 - u ^ (1 / (p : ℝ)) := by linarith
   have h1u_lt1 : 1 - u ^ (1 / (p : ℝ)) < 1 := by linarith
-  have hlog_neg : Real.log (1 - u ^ (1 / (p : ℝ))) < 0 := Real.log_neg h1u_pos h1u_lt1
-  have hlogu_neg : Real.log u < 0 := Real.log_neg hu0 hu1
+  have hlog_neg : log (1 - u ^ (1 / (p : ℝ))) < 0 := log_neg h1u_pos h1u_lt1
+  have hlogu_neg : log u < 0 := log_neg hu0 hu1
   have h1 : HasDerivAt (fun t : ℝ => t ^ (1 / (p : ℝ)))
       ((1 / (p : ℝ)) * u ^ (1 / (p : ℝ) - 1)) u :=
-    Real.hasDerivAt_rpow_const (Or.inl hu0.ne')
+    hasDerivAt_rpow_const (Or.inl hu0.ne')
   have h1' : HasDerivAt (fun t : ℝ => 1 - t ^ (1 / (p : ℝ)))
       (-(u ^ (1 / (p : ℝ)) / ((p : ℝ) * u))) u := by
     have hsub := h1.const_sub (1 : ℝ)
     have heq : -((1 / (p : ℝ)) * u ^ (1 / (p : ℝ) - 1)) =
         -(u ^ (1 / (p : ℝ)) / ((p : ℝ) * u)) := by
-      rw [Real.rpow_sub hu0, Real.rpow_one]
+      rw [rpow_sub hu0, rpow_one]
       ring
     rwa [heq] at hsub
-  have h2 : HasDerivAt (fun t : ℝ => -Real.log (1 - t ^ (1 / (p : ℝ))))
+  have h2 : HasDerivAt (fun t : ℝ => -log (1 - t ^ (1 / (p : ℝ))))
       (u ^ (1 / (p : ℝ)) / ((p : ℝ) * u * (1 - u ^ (1 / (p : ℝ))))) u := by
     have hlog := (h1'.log h1u_pos.ne').fun_neg
     have heq : -(-(u ^ (1 / (p : ℝ)) / ((p : ℝ) * u)) / (1 - u ^ (1 / (p : ℝ)))) =
@@ -660,17 +660,17 @@ private lemma hasDerivAt_h (p : ℕ) (hp : 1 ≤ p) {u : ℝ} (hu : u ∈ Ioo (0
     rwa [heq] at hlog
   have h3 : HasDerivAt (h p)
       ((u ^ (1 / (p : ℝ)) / ((p : ℝ) * u * (1 - u ^ (1 / (p : ℝ))))) /
-        (-Real.log (1 - u ^ (1 / (p : ℝ))))) u :=
-    h2.log (by linarith : -Real.log (1 - u ^ (1 / (p : ℝ))) ≠ 0)
+        (-log (1 - u ^ (1 / (p : ℝ))))) u :=
+    h2.log (by linarith : -log (1 - u ^ (1 / (p : ℝ))) ≠ 0)
   have heq : (u ^ (1 / (p : ℝ)) / ((p : ℝ) * u * (1 - u ^ (1 / (p : ℝ))))) /
-      (-Real.log (1 - u ^ (1 / (p : ℝ)))) =
-      Psi (1 - u ^ (1 / (p : ℝ))) / (u * (-Real.log u)) := by
+      (-log (1 - u ^ (1 / (p : ℝ)))) =
+      Psi (1 - u ^ (1 / (p : ℝ))) / (u * (-log u)) := by
     unfold Psi
-    rw [sub_sub_cancel, Real.log_rpow hu0]
+    rw [sub_sub_cancel, log_rpow hu0]
     field_simp [hp_pos.ne', hu0.ne', h1u_pos.ne', hlogu_neg.ne, hlog_neg.ne]
   rwa [heq] at h3
 
-private lemma strictMonoOn_h (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (h p) (Ioo (0 : ℝ) 1) := by
+lemma strictMonoOn_h (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (h p) (Ioo (0 : ℝ) 1) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioo 0 1) ?_ ?_
   · exact fun u hu => (hasDerivAt_h p hp hu).continuousAt.continuousWithinAt
   · intro u hu
@@ -679,20 +679,20 @@ private lemma strictMonoOn_h (p : ℕ) (hp : 1 ≤ p) : StrictMonoOn (h p) (Ioo 
     have hu0 : 0 < u := hu.1
     have hu1 : u < 1 := hu.2
     have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
-    have hup_pos : 0 < u ^ (1 / (p : ℝ)) := Real.rpow_pos_of_pos hu0 _
-    have hup_lt1 : u ^ (1 / (p : ℝ)) < 1 := Real.rpow_lt_one hu0.le hu1 (by positivity)
+    have hup_pos : 0 < u ^ (1 / (p : ℝ)) := rpow_pos_of_pos hu0 _
+    have hup_lt1 : u ^ (1 / (p : ℝ)) < 1 := rpow_lt_one hu0.le hu1 (by positivity)
     have h1u_pos : 0 < 1 - u ^ (1 / (p : ℝ)) := by linarith
     have h1u_lt1 : 1 - u ^ (1 / (p : ℝ)) < 1 := by linarith
-    have hlogu_pos : 0 < -Real.log u := neg_pos.mpr (Real.log_neg hu0 hu1)
+    have hlogu_pos : 0 < -log u := neg_pos.mpr (log_neg hu0 hu1)
     have hPsi_pos : 0 < Psi (1 - u ^ (1 / (p : ℝ))) := by
       unfold Psi
       rw [sub_sub_cancel]
-      have h1 : 0 < -Real.log (u ^ (1 / (p : ℝ))) := neg_pos.mpr (Real.log_neg hup_pos hup_lt1)
-      have h2 : 0 < -Real.log (1 - u ^ (1 / (p : ℝ))) := neg_pos.mpr (Real.log_neg h1u_pos h1u_lt1)
+      have h1 : 0 < -log (u ^ (1 / (p : ℝ))) := neg_pos.mpr (log_neg hup_pos hup_lt1)
+      have h2 : 0 < -log (1 - u ^ (1 / (p : ℝ))) := neg_pos.mpr (log_neg h1u_pos h1u_lt1)
       positivity
     exact div_pos hPsi_pos (mul_pos hu0 hlogu_pos)
 
-private lemma strictMonoOn_h_sub_h_succ (p : ℕ) (hp : 1 ≤ p) :
+lemma strictMonoOn_h_sub_h_succ (p : ℕ) (hp : 1 ≤ p) :
     StrictMonoOn (fun u => h p u - h (p + 1) u) (Ioo (0 : ℝ) 1) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioo 0 1) ?_ ?_
   · exact fun u hu =>
@@ -704,29 +704,29 @@ private lemma strictMonoOn_h_sub_h_succ (p : ℕ) (hp : 1 ≤ p) :
     rw [hderiv.deriv, sub_pos]
     have hu0 : 0 < u := hu.1
     have hu1 : u < 1 := hu.2
-    have hlogu_pos : 0 < -Real.log u := neg_pos.mpr (Real.log_neg hu0 hu1)
+    have hlogu_pos : 0 < -log u := neg_pos.mpr (log_neg hu0 hu1)
     have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp
     have hexp_lt : 1 / ((p + 1 : ℕ) : ℝ) < 1 / (p : ℝ) := by
       refine one_div_lt_one_div_of_lt hp_pos ?_
       exact_mod_cast Nat.lt_succ_self p
     have hrpow_lt : u ^ (1 / (p : ℝ)) < u ^ (1 / ((p + 1 : ℕ) : ℝ)) :=
-      Real.rpow_lt_rpow_of_exponent_gt hu0 hu1 hexp_lt
+      rpow_lt_rpow_of_exponent_gt hu0 hu1 hexp_lt
     have hw_lt : 1 - u ^ (1 / ((p + 1 : ℕ) : ℝ)) < 1 - u ^ (1 / (p : ℝ)) := by linarith
     have hw1_mem : 1 - u ^ (1 / ((p + 1 : ℕ) : ℝ)) ∈ Ioo (0 : ℝ) 1 := by
-      have ha : 0 < u ^ (1 / ((p + 1 : ℕ) : ℝ)) := Real.rpow_pos_of_pos hu0 _
+      have ha : 0 < u ^ (1 / ((p + 1 : ℕ) : ℝ)) := rpow_pos_of_pos hu0 _
       have hb : u ^ (1 / ((p + 1 : ℕ) : ℝ)) < 1 :=
-        Real.rpow_lt_one hu0.le hu1 (by positivity)
+        rpow_lt_one hu0.le hu1 (by positivity)
       exact ⟨by linarith, by linarith⟩
     have hw2_mem : 1 - u ^ (1 / (p : ℝ)) ∈ Ioo (0 : ℝ) 1 := by
-      have ha : 0 < u ^ (1 / (p : ℝ)) := Real.rpow_pos_of_pos hu0 _
-      have hb : u ^ (1 / (p : ℝ)) < 1 := Real.rpow_lt_one hu0.le hu1 (by positivity)
+      have ha : 0 < u ^ (1 / (p : ℝ)) := rpow_pos_of_pos hu0 _
+      have hb : u ^ (1 / (p : ℝ)) < 1 := rpow_lt_one hu0.le hu1 (by positivity)
       exact ⟨by linarith, by linarith⟩
     exact div_lt_div_of_pos_right (strictMonoOn_Psi hw1_mem hw2_mem hw_lt)
       (mul_pos hu0 hlogu_pos)
 
 /-! ### Step 5: One-variable Chebyshev variance comparison -/
 
-private lemma integral_pos_of_continuousOn_nonneg_ne_zero {g : ℝ → ℝ}
+lemma integral_pos_of_continuousOn_nonneg_ne_zero {g : ℝ → ℝ}
     (hg_cont : ContinuousOn g (Ioo (0 : ℝ) 1))
     (hg_int : IntegrableOn g (Ioo (0 : ℝ) 1))
     (hg_nn : ∀ u ∈ Ioo (0 : ℝ) 1, 0 ≤ g u)
@@ -745,14 +745,14 @@ private lemma integral_pos_of_continuousOn_nonneg_ne_zero {g : ℝ → ℝ}
     exact hg_cont.isOpen_inter_preimage isOpen_Ioo isClosed_singleton.isOpen_compl
   exact hopen.measure_pos volume ⟨u0, hgu0, hu0⟩
 
-private lemma exists_eq_mean_of_strictMonoOn {f : ℝ → ℝ}
+lemma exists_eq_mean_of_strictMonoOn {f : ℝ → ℝ}
     (hf_cont : ContinuousOn f (Ioo (0 : ℝ) 1))
     (hf_mono : StrictMonoOn f (Ioo (0 : ℝ) 1))
     (hf_int : IntegrableOn f (Ioo (0 : ℝ) 1)) :
     ∃ ustar ∈ Ioo (0 : ℝ) 1, f ustar = ∫ t in Ioo (0 : ℝ) 1, f t := by
   set μ := ∫ t in Ioo (0 : ℝ) 1, f t
   have hconst_int : IntegrableOn (fun _ : ℝ => μ) (Ioo (0 : ℝ) 1) :=
-    integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
+    integrableOn_const (by rw [volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
   have h13 : (1 / 3 : ℝ) ∈ Ioo (0 : ℝ) 1 := by norm_num
   have h23 : (2 / 3 : ℝ) ∈ Ioo (0 : ℝ) 1 := by norm_num
   have hlt12 : f (1 / 3) < f (2 / 3) := hf_mono h13 h23 (by norm_num)
@@ -801,7 +801,7 @@ private lemma exists_eq_mean_of_strictMonoOn {f : ℝ → ℝ}
     intermediate_value_Icc hu12 (hf_cont.mono hsub) hmem
   exact ⟨ustar, hsub hustar, hfustar⟩
 
-private lemma var01_lt_var01_add {f d : ℝ → ℝ}
+lemma var01_lt_var01_add {f d : ℝ → ℝ}
     (hf_cont : ContinuousOn f (Ioo (0 : ℝ) 1))
     (hd_cont : ContinuousOn d (Ioo (0 : ℝ) 1))
     (hf_mono : StrictMonoOn f (Ioo (0 : ℝ) 1))
@@ -814,13 +814,13 @@ private lemma var01_lt_var01_add {f d : ℝ → ℝ}
   set μf := ∫ t in Ioo (0 : ℝ) 1, f t
   set μd := ∫ t in Ioo (0 : ℝ) 1, d t
   have hconst_int : ∀ c : ℝ, IntegrableOn (fun _ : ℝ => c) (Ioo (0 : ℝ) 1) := fun _ =>
-    integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
+    integrableOn_const (by rw [volume_Ioo]; exact ENNReal.ofReal_lt_top.ne)
   have hfd_int : IntegrableOn (fun u => f u * d u) (Ioo (0 : ℝ) 1) := by
     have hdom : IntegrableOn (fun u => (f u ^ 2 + d u ^ 2) / 2) (Ioo (0 : ℝ) 1) :=
       (hf2_int.add hd2_int).div_const 2
     refine hdom.mono' ((hf_cont.mul hd_cont).aestronglyMeasurable measurableSet_Ioo) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with u _
-    rw [Real.norm_eq_abs, abs_mul]
+    rw [norm_eq_abs, abs_mul]
     nlinarith [sq_nonneg (|f u| - |d u|), sq_abs (f u), sq_abs (d u)]
   have hfc_int : IntegrableOn (fun u => (f u - μf) ^ 2) (Ioo (0 : ℝ) 1) := by
     have heq : (fun u => (f u - μf) ^ 2) = (fun u => f u ^ 2 - (2 * μf) * f u + μf ^ 2) := by
@@ -925,7 +925,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2202_03713.main := by
         (hp2_int.add hf2_int).const_mul 2
       refine hdom.mono' ((hd_cont.pow 2).aestronglyMeasurable measurableSet_Ioo) ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with u _
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      rw [norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
       nlinarith [sq_nonneg (h p u + h (p + 1) u)]
     have hlt := var01_lt_var01_add hf_cont hd_cont
       (strictMonoOn_h (p + 1) (by omega)) (strictMonoOn_h_sub_h_succ p hp)
