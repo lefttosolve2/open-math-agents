@@ -1,10 +1,9 @@
 import OMAReductions.R_arxiv_1804_07104_R1_H2_R1
-import Mathlib
 
-private def label (n t k : ℕ) : ℕ :=
+def label (n t k : ℕ) : ℕ :=
   if k % 2 = 0 then k else if k/2 ≤ t then 2*(t-k/2)+1 else 2*(n+t-k/2)+1
 
-private theorem rotate_val {m : ℕ} (k : Fin m) :
+theorem rotate_val {m : ℕ} (k : Fin m) :
     (finRotate m k).val = if k.val+1 = m then 0 else k.val+1 := by
   cases m with
   | zero => exact Fin.elim0 k
@@ -27,4 +26,4 @@ theorem OMA.solution : OMA.R_arxiv_1804_07104_R1_H2_R1.H1 := by
   change Nat.Prime (label n t k.val + 1 + (label n t (finRotate (2*n) k).val + 1))
   have := k.isLt
   rw [rotate_val]; unfold label
-  split <;> (repeat' split) <;> first | convert p using 1 <;> omega | convert q using 1 <;> omega | convert r using 1 <;> omega | convert s using 1 <;> omega | omega
+  grind
