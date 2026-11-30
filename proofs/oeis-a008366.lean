@@ -1,9 +1,8 @@
 import OMAStatements.S_oeis_a008366
-import Mathlib
 
 open Finset
 
-private lemma rough_tenth_sum (n : ℕ) :
+lemma rough_tenth_sum (n : ℕ) :
     ∃ Q : ℤ, 66 * ((∑ k ∈ Icc 1 n, k ^ 10 : ℕ) : ℤ) =
       (n : ℤ) * ((n : ℤ) * Q + 5) := by
   let q (x : ℤ) := 6*x^9 + 33*x^8 + 55*x^7 - 66*x^5 + 66*x^3 - 33*x
@@ -16,7 +15,7 @@ private lemma rough_tenth_sum (n : ℕ) :
     dsimp [q]
     ring
 
-private lemma rough_twelfth_sum (n : ℕ) :
+lemma rough_twelfth_sum (n : ℕ) :
     ∃ Q : ℤ, 2730 * ((∑ k ∈ Icc 1 n, k ^ 12 : ℕ) : ℤ) =
       (n : ℤ) * ((n : ℤ) * Q + (-691)) := by
   let q (x : ℤ) :=
@@ -33,18 +32,14 @@ private lemma rough_twelfth_sum (n : ℕ) :
 
 /-- In a cleared power-sum formula, the denominator detects divisibility when the
 constant coefficient of the quotient polynomial is coprime to that denominator. -/
-private lemma rough_sum_dvd_iff {n D S : ℕ} {P b : ℤ} (hn : 0 < n)
+lemma rough_sum_dvd_iff {n D S : ℕ} {P b : ℤ} (hn : 0 < n)
     (hcop : IsCoprime (D : ℤ) b)
     (hformula : (D : ℤ) * S = n * ((n : ℤ) * P + b)) :
     n ∣ S ↔ n.Coprime D := by
   constructor
   · rintro ⟨k, rfl⟩
     push_cast at hformula
-    have hcancel : (D : ℤ) * k = n * P + b := by
-      apply mul_left_cancel₀ (show (n : ℤ) ≠ 0 by exact_mod_cast hn.ne')
-      calc
-        _ = (D : ℤ) * ((n : ℤ) * k) := by ring
-        _ = _ := hformula
+    have hcancel : (D : ℤ) * k = n * P + b := by nlinarith
     obtain ⟨u, v, huv⟩ := hcop
     apply Nat.isCoprime_iff_coprime.mp
     refine ⟨-v * P, u + v * k, ?_⟩
@@ -54,7 +49,7 @@ private lemma rough_sum_dvd_iff {n D S : ℕ} {P b : ℤ} (hn : 0 < n)
     exact_mod_cast hc.isCoprime.dvd_of_dvd_mul_left hdvd
 
 
-private lemma oma_rough_factors {n : ℕ} (hn : 1 < n) :
+lemma oma_rough_factors {n : ℕ} (hn : 1 < n) :
     (n.Coprime 66 ∧ n.Coprime 2730) ↔ 17 ≤ n.minFac := by
   constructor
   · rintro ⟨h₁,h₂⟩
