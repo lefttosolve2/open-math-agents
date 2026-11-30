@@ -17,7 +17,7 @@ theorem OMA.solution : type_of% @Erdos500.erdos_500.variants.lower_bound := by
   · exact .of_forall fun n =>
       (mul_nonpos_of_nonpos_of_nonneg (by linarith) (Nat.cast_nonneg _)).trans (Nat.cast_nonneg _)
   obtain ⟨K, hK⟩ := exists_nat_ge (3 / ε + 1)
-  refine eventually_atTop.mpr ⟨3 * K, fun n hn => ?_⟩
+  refine eventually_atTop.2 ⟨3 * K, fun n hn => ?_⟩
   set m := n / 3
   have hcomb : (m * (m * m) + 3 * (m.choose 2 * m) : ℝ) ≤ Hypergraph.cliqueExtremalNumber n 3 4 := by
     norm_cast
@@ -32,13 +32,13 @@ theorem OMA.solution : type_of% @Erdos500.erdos_500.variants.lower_bound := by
       have hb (j : Fin 3) (hj : 0 < (F S j).card) :
           let c i := (F S i).card - if j = i then 1 else 0
           ok (c 0) (c 1) (c 2) := by
-        obtain ⟨v, hv⟩ := card_pos.mp hj
+        obtain ⟨v, hv⟩ := card_pos.1 hj
         rw [mem_filter] at hv
         have her i : (F (S.erase v) i).card = (F S i).card - if col v = i then 1 else 0 := by
           rw [F, filter_erase]; split_ifs with hi
-          · exact card_erase_of_mem (mem_filter.mpr ⟨hv.1, hi⟩)
+          · exact card_erase_of_mem (mem_filter.2 ⟨hv.1, hi⟩)
           · simp [erase_eq_of_notMem, hi]
-        simpa [her, hv.2] using (mem_filter.mp (hsub (mem_powersetCard.mpr
+        simpa [her, hv.2] using (mem_filter.1 (hsub (mem_powersetCard.2
           ⟨erase_subset v S, by rw [card_erase_of_mem hv.1, hS]⟩))).2
       have := hb 0; have := hb 1; have := hb 2
       simp only [Fin.reduceEq, ↓reduceIte] at *; omega
@@ -76,26 +76,23 @@ theorem OMA.solution : type_of% @Erdos500.erdos_500.variants.lower_bound := by
           have hc := congrArg card (hf (c + 2))
           fin_cases c <;> fin_cases c' <;> simp [hR, card_image_of_injective _ (he _), hy] at hc ⊢
         subst hcc
-        have hne : c + 1 ≠ c := by fin_cases c <;> decide
+        have hne : c + 1 ≠ c := by simp
         simp [image_injective (he c) (by simpa [hR] using hf c),
           hs (by simpa [hR, hne] using hf (c + 1))]
     unfold Hypergraph.cliqueExtremalNumber Hypergraph.extremalNumber
     refine le_trans ?_ (le_sup (f := card) (b := H)
-      (by simp only [mem_filter, mem_powerset]; exact ⟨filter_subset _ _, hno⟩))
-    have hcard := card_le_card (image_subset_iff.mpr hsub)
+      (by simp [hno]; exact filter_subset _ _))
+    have hcard := card_le_card (image_subset_iff.2 hsub)
     rw [card_image_of_injOn hinj] at hcard; simpa [D] using hcard
-  have hm : 3 / ε + 1 ≤ (m : ℝ) := hK.trans (by exact_mod_cast (by omega : K ≤ m))
-  have hεm : 3 ≤ ε * m := by
-    have : 3 / ε ≤ (m : ℝ) := by linarith
-    rwa [div_le_iff₀ hε, mul_comm] at this
-  have h2 : 2 * (m.choose 2 : ℝ) = m * (m - 1) := by
-    clear * -; induction m with | zero => simp | succ k ih => simp [Nat.choose_succ_succ]; linarith
+  have hm : 3 / ε + 1 ≤ (m : ℝ) := hK.trans (by norm_cast; omega)
+  have hεm : 3 ≤ m * ε := (div_le_iff₀ hε).1 (by linarith)
+  have := Nat.cast_choose_two ℝ m
   have hlo : (3 * (m : ℝ)) ^ 3 ≤ (n : ℝ) ^ 3 := by gcongr; exact_mod_cast Nat.mul_div_le n 3
   have h5 : (n : ℝ) ^ 3 ≤ 27 * (m : ℝ) ^ 3 + 98 * (m : ℝ) ^ 2 := by
-    have : (n : ℝ) ^ 3 ≤ (3 * (m : ℝ) + 2) ^ 3 := by gcongr; exact_mod_cast (by omega : n ≤ 3 * m + 2)
+    have : (n : ℝ) ^ 3 ≤ (3 * (m : ℝ) + 2) ^ 3 := by gcongr; norm_cast; omega
     nlinarith [sq_nonneg (m : ℝ), div_pos (by norm_num : (0 : ℝ) < 3) hε]
-  have hu : (5 / 9 - ε) * (6 * (n.choose 3 : ℝ)) ≤ (5 / 9 - ε) * (n : ℝ) ^ 3 :=
-    mul_le_mul_of_nonneg_left
-      (by exact_mod_cast (Nat.descFactorial_eq_factorial_mul_choose n 3 ▸ n.descFactorial_le_pow 3))
-      (by linarith)
+  have hu : (5 / 9 - ε) * (6 * (n.choose 3 : ℝ)) ≤ (5 / 9 - ε) * (n : ℝ) ^ 3 := by
+    gcongr
+    · linarith
+    exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose n 3 ▸ n.descFactorial_le_pow 3
   nlinarith [mul_le_mul_of_nonneg_right hεm (sq_nonneg (m : ℝ))]
