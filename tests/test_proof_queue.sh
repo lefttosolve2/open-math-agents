@@ -20,6 +20,13 @@ git clone -q --bare --branch main "$dir/base" "$WS"
 snapshot="$dir/proof-queue.tsv"
 bash "$repo/tools/batch_check.sh" queue "$snapshot"
 grep -Fq $'1\tproofs/sample.lean\t1' "$snapshot"
+plan() { python3 -I "$repo/tools/batch_routes.py" plan "$1" 64 "$2" | tr -d '\r'; }
+owners=$(python3 -I "$repo/tools/batch_routes.py" active "$snapshot" 64 | tr -d '\r')
+[[ $(plan "$snapshot" "") == "$(printf 'shards=%s\nparallelism=64' "$owners")" ]]
+[[ $(plan "$snapshot" "16") == "$(printf 'shards=%s\nparallelism=16' "$owners")" ]]
+if plan "$snapshot" "65" 2>/dev/null; then exit 1; fi
+if plan "$snapshot" "-1" 2>/dev/null; then exit 1; fi
+plan "$dir/missing" "" | sed -n 's/^shards=//p' | jq -e 'length == 8 and (unique|length) == 8 and min >= 0 and max < 64' >/dev/null
 (
   cd "$dir"
   printf '{}\n' > st_verdict.json; printf '{}\n' > st_rejected.json
@@ -48,7 +55,22 @@ load_queue
 declare -a LANE_ITEM=()
 [[ $(pick 0) == "12 $head $merge" ]]
 fetch_assignment 12 "$head" "$merge"
+[[ $(SHARED_QUEUE=1 pick 0) == "12 $head $merge" ]]
+# Local discovery can defer a fresh merger-owned pass until it expires.
+export BATCH_CENSUS="$dir/census" BATCH_PRIMARY=1
+mkdir -p "$BATCH_CENSUS"
+printf '%s\n12\t%s\n' "$(date +%s)" "$head" > "$BATCH_CENSUS/green-queue.tsv"
+[[ -z $(SHARED_QUEUE=0 pick 2) ]]
+[[ $(SHARED_QUEUE=1 pick 2) == "12 $head $merge" ]]
+sed -i '1s/.*/1/' "$BATCH_CENSUS/green-queue.tsv"
+[[ $(SHARED_QUEUE=0 pick 2) == "12 $head $merge" ]]
 if fetch_assignment 12 "$base" "$merge"; then exit 1; fi
+touch "$BC/worker.done"
+GITHUB_ENV="$dir/publish.env" publish
+grep -Fxq 'BV_STARTED=drained' "$dir/publish.env"
+grep -Fxq 'BV_CHANGED=0' "$dir/publish.env"
+WS="$dir/worker" stop >/dev/null
+test -f "$BC/pub/done.tsv"
 SHARD=$(( (SHARD + 1) % SHARDS )); load_queue
 [[ -z $(pick 0) ]]
 
@@ -64,10 +86,30 @@ cmp "$dir/previous" "$BC/open.txt"
 # A delivered revision disappears. A new head with a stale merge is kept
 # pending until GitHub supplies its new merge; it cannot receive the old verdict.
 WS="$dir/index"; BC="$dir/discovery"
+export REPO=o/r MERGER_QUEUE="$dir/queue.tsv"
+url=https://github.com/o/r/actions/runs/99
+printf '99\t%s\t1\t%s\tdate\tsuccess\tcheck-proof #12\t\n' "$head" "$url" > "$MERGER_QUEUE"
+bash "$repo/tools/batch_check.sh" queue "$snapshot"
+[[ $(wc -l < "$snapshot") == 1 ]]
+touch -d '30 minutes ago' "$MERGER_QUEUE"
+bash "$repo/tools/batch_check.sh" queue "$snapshot"
+grep -Fq "$head" "$snapshot"
+id="b12-${head:0:12}"
+printf '%s\t%s\t3\t%s#pr-12-%s\tdate\tsuccess\tbatch #12\tbatch\n' "$id" "$head" "$url" "${head:0:12}" > "$MERGER_QUEUE"
+bash "$repo/tools/batch_check.sh" queue "$snapshot"
+[[ $(wc -l < "$snapshot") == 1 ]]
+# A different head, wrong repository or failed check cannot defer this PR.
+sed -i 's|github.com/o/r|github.com/other/r|' "$MERGER_QUEUE"
+printf '99\t%s\t1\t%s\tdate\tsuccess\tcheck-proof #12\n99\t%s\t1\t%s\tdate\tfailure\tcheck-proof #12\n' "$base" "$url" "$head" "$url" >> "$MERGER_QUEUE"
+bash "$repo/tools/batch_check.sh" queue "$snapshot"
+grep -Fq "$head" "$snapshot"
+: > "$MERGER_QUEUE"
 touch "$MERGER_DONE/pr.12.$head"
 bash "$repo/tools/batch_check.sh" queue "$snapshot"
 [[ $(python3 -I "$repo/tools/batch_routes.py" active "$snapshot" 16) == '[]' ]]
 g update-ref refs/pull/12/head "$base"
 bash "$repo/tools/batch_check.sh" queue "$snapshot"
 grep -q $'\t?$' "$snapshot"
+[[ $(python3 -I "$repo/tools/batch_routes.py" active "$snapshot" 64) == '[]' ]]
+[[ $(plan "$snapshot" "32") == $'shards=[]\nparallelism=32' ]]
 echo 'Shared proof queue: routing, revision changes, receipts and recovery passed.'

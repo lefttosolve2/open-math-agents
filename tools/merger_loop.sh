@@ -904,7 +904,7 @@ proof_queue_poll() {
   while (( EPOCHSECONDS < END )); do
     if [[ -d "$dir/git/objects" ]] ||
        git clone -q --bare --filter=blob:none --no-tags --depth=1 --branch main "$url" "$dir/git"; then
-      MERGER_DONE="$ROOT/done" BC="$dir" WS="$dir/git" flock -n "$dir/scan.lock" bash "$ROOT/base/tools/batch_check.sh" queue "$ROOT/proof-queue.tsv"
+      MERGER_DONE="$ROOT/done" MERGER_QUEUE="$ROOT/queue.tsv" BC="$dir" WS="$dir/git" flock -n "$dir/scan.lock" bash "$ROOT/base/tools/batch_check.sh" queue "$ROOT/proof-queue.tsv"
     fi
     sleep 60
   done

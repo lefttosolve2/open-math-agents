@@ -13,6 +13,27 @@ OID = re.compile(rb"[0-9a-f]{40}")
 FILE = re.compile(rb"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean")
 
 
+def queued_passes(rows, repository):
+    """The trusted merger owns these live results. A match can defer checking only."""
+    for row in rows:
+        fields = row.rstrip("\n").split("\t")
+        if len(fields) not in (7, 8):
+            continue
+        run, head, attempt, url, _, conclusion, title = fields[:7]
+        if conclusion != "success" or not re.fullmatch(r"[a-f0-9]{40}", head):
+            continue
+        runs = f"https://github.com/{repository}/actions/runs/"
+        single = re.fullmatch(r"check-proof #([1-9][0-9]*)", title)
+        if single and re.fullmatch(r"[1-9][0-9]*", run) and re.fullmatch(r"[1-9][0-9]*", attempt) and url == runs + run:
+            yield single[1], head
+        batch = re.fullmatch(r"batch #([1-9][0-9]*)", title)
+        if batch and fields[7:] == ["batch"] and attempt == "3":
+            pr = batch[1]
+            if (re.fullmatch(rf"b{pr}-{head[:12]}(?:-r[0-9]+)?", run)
+                    and re.fullmatch(re.escape(runs) + rf"[1-9][0-9]*#pr-{pr}-{head[:12]}", url)):
+                yield pr, head
+
+
 def routes(source, publishing, shard, shards):
     paths = {}
     for line in source:
@@ -45,7 +66,7 @@ def routes(source, publishing, shard, shards):
 
 def assignments(source, shards):
     with source.open("rb") as rows:
-        if not 0 <= time.time() - int(next(rows)) < 600:
+        if not 0 <= time.time() - int(rows.readline()) < 600:
             raise ValueError("stale proof queue")
         for line in rows:
             fields = line.rstrip(b"\n").split(b"\t")
@@ -62,11 +83,24 @@ def assignments(source, shards):
 def active(source, shards):
     owners = set()
     for fields, owner in assignments(source, shards):
-        if fields[-1] == b"?":
-            return list(range(shards))
         if fields[-1] == b"1":
             owners.add(owner)
     return sorted(owners)
+
+
+def plan(source, shards, limit):
+    if limit and (not re.fullmatch(r"[1-9][0-9]?", limit) or int(limit) > shards):
+        sys.exit(f"OMA_BATCH_PARALLELISM must be between 1 and {shards}")
+    try:
+        owners = active(source, shards)
+    except (OSError, ValueError):
+        # Without a fresh index, distribute local discovery over successive
+        # half-hour waves. A single outage need not cause 64 cache restores.
+        width = min(8, shards)
+        first = int(time.time() // 1800) * width % shards
+        owners = [(first + i) % shards for i in range(width)]
+    print("shards=" + json.dumps(owners, separators=(",", ":")))
+    print("parallelism=" + (limit or str(shards)))
 
 
 def feedback(source, listing):
@@ -93,24 +127,32 @@ def assign(source, directory, shard, shards):
     # Input: PR number followed by describe()'s six tab-separated fields.
     # Keep the full list for receipt retention. Only this worker's metadata
     # enters pick(), which preserves filing order for competing proofs.
-    unresolved = classified = 0
-    with (directory / "open.next").open("wb") as opened, (directory / "meta.next").open("wb") as meta:
+    with (
+        (directory / "open.next").open("wb") as opened,
+        (directory / "meta.next").open("wb") as meta,
+        (directory / "assigned.next").open("wb") as assigned,
+    ):
         for fields, owner in assignments(source, shards):
             pr, merge, head, _, _, _, touches = fields
-            opened.write(b" ".join((pr, head, merge)) + b"\n")
-            if touches == b"?":
-                unresolved += 1
-                continue
-            classified += 1
+            row = b" ".join((pr, head, merge)) + b"\n"
+            opened.write(row)
             if touches == b"1" and owner == shard:
+                assigned.write(row)
                 meta.write(b"\t".join(fields[1:]) + b"\n")
-    if unresolved and not classified:
-        raise ValueError("no confirmed routes yet")
     (directory / "open.next").replace(directory / "open.txt")
     (directory / "meta.next").replace(directory / "meta.tsv")
+    (directory / "assigned.next").replace(directory / "assigned.txt")
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "plan":
+        plan(Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+        sys.exit(0)
+    if sys.argv[1] == "queued-passes":
+        with Path(sys.argv[2]).open(encoding="utf-8") as rows:
+            for pr, head in sorted(set(queued_passes(rows, sys.argv[3]))):
+                print(pr, head, sep="\t")
+        sys.exit(0)
     if sys.argv[1] == "feedback":
         print(json.dumps(feedback(Path(sys.argv[2]), Path(sys.argv[3]))))
         sys.exit(0)

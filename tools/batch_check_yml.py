@@ -6,7 +6,7 @@ ROUNDS identical pairs of steps: "publish" (waits up to two minutes for new verd
 bv-<shard> (overwritten each time; the merger reads the newest). GitHub Actions has no loop over steps, hence the
 generated list. Usage: python3 tools/batch_check_yml.py > .github/workflows/batch-check.yml
 """
-SHARDS = 16         # Leave four of the 20 standard Free runner slots for the merger and other CI.
+SHARDS = 64         # Stable file owners across waves; this repository has run 64 batch workers concurrently.
 MAX_SHARDS = 96     # the census reads the artifacts bv-0 .. bv-<MAX_SHARDS - 1>: keep it >= every shard count used so far
 LANES = 2           # checks at once in a job; 3 overran the 16 GB runner (shards killed, exit 143); 2 with the cap: no deaths,
                     # ~29 verdicts per shard-hour, about 1 in 10 checks redone alone
@@ -46,6 +46,7 @@ jobs:
     outputs:
       ready: ${{{{ steps.cache.outputs.cache-hit }}}}
       shards: ${{{{ steps.pool.outputs.shards }}}}
+      parallelism: ${{{{ steps.pool.outputs.parallelism }}}}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,14 +56,12 @@ jobs:
           sparse-checkout: tools
       - name: Start workers for pending files
         id: pool
+        env:
+          LIMIT: ${{{{ vars.OMA_BATCH_PARALLELISM }}}}
         run: |
-          if git fetch -q --depth=1 origin refs/heads/merger-state &&
-             git show FETCH_HEAD:proof-queue.tsv > "$RUNNER_TEMP/proof-queue.tsv" &&
-             shards=$(python3 -I tools/batch_routes.py active "$RUNNER_TEMP/proof-queue.tsv" {SHARDS}); then
-            echo "shards=$shards" >> "$GITHUB_OUTPUT"
-          else
-            echo 'shards={list(range(SHARDS))}' >> "$GITHUB_OUTPUT"
-          fi
+          queue="$RUNNER_TEMP/proof-queue.tsv"
+          {{ git fetch -q --depth=1 origin refs/heads/merger-state && git show FETCH_HEAD:proof-queue.tsv > "$queue"; }} || rm -f "$queue"
+          python3 -I tools/batch_routes.py plan "$queue" {SHARDS} "$LIMIT" >> "$GITHUB_OUTPUT"
       - name: Read the Lean dependency pin
         id: pin
         run: |
@@ -107,6 +106,7 @@ jobs:
     timeout-minutes: {JOB_MINUTES + 75}
     strategy:
       fail-fast: false
+      max-parallel: ${{{{ fromJSON(needs.census.outputs.parallelism) }}}}
       matrix:
         shard: ${{{{ fromJSON(needs.census.outputs.shards) }}}}
     env:
@@ -119,7 +119,7 @@ jobs:
       LANES: "{LANES}"
       BATCH_PRIMARY: "1"
       CHECK_MEM: "{CHECK_MEM}"
-      PUBLISH_EVERY: "180"   # each upload costs the merger one API call to read: 16 shards, one upload each 3 minutes at most
+      PUBLISH_EVERY: "180"   # Publish changed verdicts together to limit merger API reads.
       PUBLISH_WAIT: "240"
     steps:
       - uses: actions/checkout@v4
@@ -215,10 +215,10 @@ ROUND = """      - name: Publish {n}
 """
 
 TAIL = """      - name: Stop
-        if: ${{ always() && env.BV_STARTED == '1' }}   # never overwrite the state with an empty one
+        if: ${{ always() && steps.start.outputs.started == 'yes' }}
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" stop
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && env.BV_STARTED == '1' }}   # never overwrite the state with an empty one
+        if: ${{ always() && steps.start.outputs.started == 'yes' }}
         with:
           name: bv-${{ matrix.shard }}
           path: /mnt/oma/batch/pub/

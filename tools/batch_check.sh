@@ -327,10 +327,20 @@ meta = {r[0]: r for r in rows("meta.tsv", 4)}
 recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
 done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
 done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
+if os.environ.get("BATCH_PRIMARY") == "1" and os.environ.get("SHARED_QUEUE") != "1":
+    # During local discovery the last trusted census bridges coordinator outages.
+    # A queue entry is a temporary reservation, never a permanent receipt.
+    try:
+        with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as f:
+            if 0 <= time.time() - int(f.readline()) < 1200:
+                done.update(tuple(line.split()) for line in f)
+    except (OSError, ValueError):
+        pass
 running = {r[0] for r in rows("running.txt", 1)}
 unavailable = {tuple(r[:2]) for r in rows("unavailable.tsv", 2)}
 groups = {}
-for p, h, m in rows("open.txt", 3):
+candidate_file = "assigned.txt" if os.environ.get("SHARED_QUEUE") == "1" else "open.txt"
+for p, h, m in rows(candidate_file, 3):
     d = meta.get(m)
     if not d or d[1] != h or d[5] != "1" or (p, h) in done:
         continue   # not described yet, merge ref older than the head, no submission, or already answered
@@ -372,7 +382,7 @@ if cands:
         c = max(settled(cands) if n % 3 == 1 else cands, key=lambda c: (c[0], -c[1]))
     # On fresh turns only, prefer an eligible file whose first filing still needs a check.
     # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
-    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+    if os.environ.get("BATCH_PRIMARY") != "1" and n % 3 != 2 and shards == 64 and 32 <= shard < 40:
         try:
             with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
                 age = time.time() - int(source.readline())
@@ -409,6 +419,14 @@ queue() {
   list_open || return 1
   if [[ -n ${MERGER_DONE:-} ]]; then
     find "$MERGER_DONE" -maxdepth 1 -name 'pr.*' -printf '%f\n' > "$BC/dispositions" || return 1
+    local queue_time
+    if [[ -n ${MERGER_QUEUE:-} ]] && queue_time=$(stat -c %Y "$MERGER_QUEUE" 2>/dev/null) &&
+       (( EPOCHSECONDS >= queue_time && EPOCHSECONDS - queue_time < 600 )); then
+      # Reduce the Git fetch before describing open merge refs. The merger
+      # rewrites queue.tsv atomically; a removed entry is eligible next scan.
+      python3 -I "$(dirname "$0")/batch_routes.py" queued-passes "$MERGER_QUEUE" "${REPO:?}" > "$BC/passes.tsv" || return 1
+      awk '{print "pr." $1 "." $2}' "$BC/passes.tsv" >> "$BC/dispositions" || return 1
+    fi
     awk -F. 'FILENAME==ARGV[1] {done[$2,$3]=1; next}
       {split($0,r," "); if (!((r[1],r[2]) in done)) print}' "$BC/dispositions" "$BC/open.txt" > "$BC/pending" &&
       mv "$BC/pending" "$BC/open.txt" || return 1
@@ -501,7 +519,7 @@ extra_lane_ready() {
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
   local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
-  local receipt_refresh_at=0 shared=0
+  local receipt_refresh_at=0 shared=0 empty_since=0
   if (( SHARDS == 64 && SHARD >= 40 && SHARD < 48 )); then
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
   fi
@@ -559,17 +577,26 @@ worker() {
       LAST_REFS=$NOW
       if load_queue; then
         shared=1
+        # A fresh shared index can confirm this owner is idle. Leave room
+        # for other workflows once the partition has stayed empty for 2 min.
+        if [[ ! -s "$BC/assigned.txt" ]] && (( occupied == 0 )); then
+          (( empty_since )) || empty_since=$NOW
+          (( NOW - empty_since < 120 )) || break
+        else
+          empty_since=0
+        fi
       elif list_open; then
         # During startup or a coordinator outage the same workers can discover
         # their own inputs. Discard scheduling hints before local discovery.
         if (( shared )); then : > "$BC/meta.tsv"; fi
         shared=0
+        empty_since=0
         : > "$BC/unavailable.tsv"
         describe
       fi
     fi
     local PICK P H M
-    PICK=$(pick "$PICKS")
+    PICK=$(SHARED_QUEUE="$shared" pick "$PICKS")
     if [ -z "$PICK" ]; then sleep 5; continue; fi
     PICKS=$(( PICKS + 1 ))
     read -r P H M <<< "$PICK"
@@ -647,6 +674,12 @@ publish() {  # one round: new verdicts go out at most once a minute; a round wai
   [ -n "${GITHUB_ENV:-}" ] && echo "BV_CHANGED=0" >> "$GITHUB_ENV"
   local START; START=$(date -u +%s)
   while :; do
+    if [[ -e "$BC/worker.done" && -n ${GITHUB_ENV:-} ]]; then
+      # Skip the remaining polling steps. The final upload still runs for
+      # every successfully started worker and includes its last verdict.
+      echo "BV_STARTED=drained" >> "$GITHUB_ENV"
+      return 0
+    fi
     local N P NOW LASTP; N=$(wc -l < "$BC/verdicts.jsonl"); P=$(cat "$BC/published.count" 2>/dev/null || echo 0)
     NOW=$(date -u +%s); LASTP=$(stat -c %Y "$BC/published.count" 2>/dev/null || echo 0)
     if [ "$N" -gt "$P" ] && { [ ! -e "$BC/first-publish" ] || [ $(( NOW - LASTP )) -ge "${PUBLISH_EVERY:-60}" ] || [ -e "$BC/worker.done" ] || [ $(( NOW - START )) -ge "${PUBLISH_WAIT:-120}" ]; }; then

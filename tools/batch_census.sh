@@ -164,8 +164,11 @@ else
   : > "$OUT/reviewed.tsv"
 fi
 : > "$OUT/green-queue.tsv"
+if [[ -f "$T/merger-queue" ]]; then
+  { echo "$CHECKPOINT_SAVED" && python3 -I "$(dirname "$0")/batch_routes.py" queued-passes "$T/merger-queue" "$REPO"; } > "$OUT/green-queue.tsv" || exit 1
+fi
 export REJ_FROM
-CHECKPOINT_TIME="${CHECKPOINT_SAVED:-0}" python3 -I - "$T" "$OUT" <<'PY'
+python3 -I - "$T" "$OUT" <<'PY'
 import json, os, re, sys, time
 t, out = sys.argv[1], sys.argv[2]
 done = {}
@@ -183,21 +186,11 @@ with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
         markers = set(open(os.path.join(t, "merger-done")).read().splitlines())
         # An ambiguous queue title is enough reason to leave this head alone.
         queued = set()
-        green = set()
         for line in open(os.path.join(t, "merger-queue")):
             fields = line.rstrip("\n").split("\t")
             if len(fields) < 7:
                 continue
-            run, head, attempt, url, _, conclusion, title = fields[:7]
-            queued.add(head)
-            pr = re.fullmatch(r"check-proof #([1-9][0-9]*)", title)
-            if (pr and conclusion == "success" and re.fullmatch(r"[1-9][0-9]*", run)
-                    and re.fullmatch(r"[1-9][0-9]*", attempt) and re.fullmatch(r"[0-9a-f]{40}", head)
-                    and url == f"https://github.com/{os.environ['REPO']}/actions/runs/{run}"):
-                green.add((pr[1], head))
-        with open(os.path.join(out, "green-queue.tsv"), "w") as hints:
-            hints.write(os.environ["CHECKPOINT_TIME"] + "\n")
-            hints.writelines(f"{pr}\t{head}\n" for pr, head in sorted(green))
+            queued.add(fields[1])
         for (pr, head), when in done.items():
             if (0 < int(when) < time.time() - 6 * 3600 and head not in queued
                     and (os.environ.get("BATCH_PRIMARY") == "1" or f"b{pr}-{head[:12]}.3" in markers)

@@ -29,6 +29,7 @@ jobs:
     outputs:
       ready: ${{ steps.cache.outputs.cache-hit }}
       shards: ${{ steps.pool.outputs.shards }}
+      parallelism: ${{ steps.pool.outputs.parallelism }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,14 +39,12 @@ jobs:
           sparse-checkout: tools
       - name: Start workers for pending files
         id: pool
+        env:
+          LIMIT: ${{ vars.OMA_BATCH_PARALLELISM }}
         run: |
-          if git fetch -q --depth=1 origin refs/heads/merger-state &&
-             git show FETCH_HEAD:proof-queue.tsv > "$RUNNER_TEMP/proof-queue.tsv" &&
-             shards=$(python3 -I tools/batch_routes.py active "$RUNNER_TEMP/proof-queue.tsv" 16); then
-            echo "shards=$shards" >> "$GITHUB_OUTPUT"
-          else
-            echo 'shards=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]' >> "$GITHUB_OUTPUT"
-          fi
+          queue="$RUNNER_TEMP/proof-queue.tsv"
+          { git fetch -q --depth=1 origin refs/heads/merger-state && git show FETCH_HEAD:proof-queue.tsv > "$queue"; } || rm -f "$queue"
+          python3 -I tools/batch_routes.py plan "$queue" 64 "$LIMIT" >> "$GITHUB_OUTPUT"
       - name: Read the Lean dependency pin
         id: pin
         run: |
@@ -72,7 +71,7 @@ jobs:
           OUT: ${{ runner.temp }}/bcensus
           MAX_SHARDS: "96"
           BATCH_PRIMARY: "1"
-          POOL_SHARDS: "16"
+          POOL_SHARDS: "64"
         run: bash tools/batch_census.sh
       - uses: actions/upload-artifact@v4
         if: steps.pool.outputs.shards != '[]' && steps.cache.outputs.cache-hit == 'true'
@@ -90,6 +89,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJSON(needs.census.outputs.parallelism) }}
       matrix:
         shard: ${{ fromJSON(needs.census.outputs.shards) }}
     env:
@@ -97,12 +97,12 @@ jobs:
       OMA_FC: /mnt/oma/fc
       BC: /mnt/oma/batch
       SHARD: ${{ matrix.shard }}
-      SHARDS: "16"
+      SHARDS: "64"
       ACTIVE_SHARDS: ${{ needs.census.outputs.shards }}
       LANES: "2"
       BATCH_PRIMARY: "1"
       CHECK_MEM: "6G"
-      PUBLISH_EVERY: "180"   # each upload costs the merger one API call to read: 16 shards, one upload each 3 minutes at most
+      PUBLISH_EVERY: "180"   # Publish changed verdicts together to limit merger API reads.
       PUBLISH_WAIT: "240"
     steps:
       - uses: actions/checkout@v4
@@ -1184,10 +1184,10 @@ jobs:
           overwrite: true
           retention-days: 7
       - name: Stop
-        if: ${{ always() && env.BV_STARTED == '1' }}   # never overwrite the state with an empty one
+        if: ${{ always() && steps.start.outputs.started == 'yes' }}
         run: WS="$GITHUB_WORKSPACE" bash "$BC/batch_check.sh" stop
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && env.BV_STARTED == '1' }}   # never overwrite the state with an empty one
+        if: ${{ always() && steps.start.outputs.started == 'yes' }}
         with:
           name: bv-${{ matrix.shard }}
           path: /mnt/oma/batch/pub/
