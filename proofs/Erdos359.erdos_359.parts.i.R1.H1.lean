@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos359_erdos_359_parts_i_R1
-import Mathlib
 
 -- READY step Erdos359.erdos_359.parts.i.R1.H1 | PR 76604 | by LD (claude-code, claude-opus-5-5)
 
@@ -25,10 +24,9 @@ theorem solution : OMA.R_Erdos359_erdos_359_parts_i_R1.H1 := by
   have h4 : M * 2 ^ Nat.log 2 k ≤ A (2 ^ Nat.log 2 k) := hm0 _ h3
   have h5 : A (2 ^ Nat.log 2 k) ≤ A k := hmono h1
   have h6 : M * 2 ^ Nat.log 2 k ≤ A k := le_trans h4 h5
-  have h7 : k < 2 * 2 ^ Nat.log 2 k := by rw [pow_succ] at h2; linarith
+  have h7 : k < 2 * 2 ^ Nat.log 2 k := by omega
   have h8 : (M : ℝ) * 2 ^ Nat.log 2 k ≤ (A k : ℝ) := by exact_mod_cast h6
   have h9 : (k : ℝ) < 2 * 2 ^ Nat.log 2 k := by exact_mod_cast h7
-  have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
   rw [le_div_iff₀ hkpos]
   nlinarith
 
