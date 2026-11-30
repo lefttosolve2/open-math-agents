@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos386_erdos_386_variants_two_R2
-import Mathlib
 
 /-!
 A squarefree number is the product of its prime factors; if these are exactly the primes in
@@ -23,16 +22,8 @@ theorem consecutive (m a b : ℕ) (hsq : Squarefree m)
     constructor
     · rintro ⟨i, ⟨hi1, hi2⟩, rfl⟩
       have hpr : (Nat.nth Nat.Prime i).Prime := Nat.nth_mem_of_infinite hinf i
-      have hci : Nat.count Nat.Prime (Nat.nth Nat.Prime i) = i :=
-        Nat.count_nth_of_infinite hinf i
-      have ha : a ≤ Nat.nth Nat.Prime i := by
-        by_contra hlt
-        have := Nat.count_strict_mono hpr (Nat.lt_of_not_le hlt)
-        omega
-      have hb : Nat.nth Nat.Prime i ≤ b := by
-        by_contra hlt
-        have := Nat.count_monotone Nat.Prime (show b + 1 ≤ Nat.nth Nat.Prime i by omega)
-        omega
+      have ha : a ≤ Nat.nth Nat.Prime i := by grind only [Nat.count_le_iff_le_nth]
+      have hb : Nat.nth Nat.Prime i ≤ b := by grind only [Nat.lt_nth_iff_count_lt]
       exact ⟨hpr, (h _ hpr).mpr ⟨ha, hb⟩, hm0⟩
     · rintro ⟨hpr, hdvd, -⟩
       obtain ⟨ha, hb⟩ := (h r hpr).mp hdvd
@@ -49,7 +40,6 @@ theorem OMA.solution : OMA.R_Erdos386_erdos_386_variants_two_R2.H1 := by
   rw [Filter.frequently_atTop]
   intro N
   obtain ⟨n, hn, hsq, a, b, hab⟩ := h N
-  have hn4 : 4 ≤ n := le_trans (le_max_right _ _) hn
   refine ⟨n, le_trans (le_max_left _ _) hn, by omega, ?_⟩
   rw [Nat.choose_two_right]
   exact Erdos386Bridge.consecutive _ a b hsq hab
