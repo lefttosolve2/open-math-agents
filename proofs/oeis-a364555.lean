@@ -1,15 +1,10 @@
 import OMAStatements.S_oeis_a364555
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a364555.main := by
   intro m hm
   have T : ∀ k n : ℕ, k * (k + 1) / 2 = n ↔ k * (k + 1) = 2 * n := fun k n => by
     have := (Nat.even_mul_succ_self k).two_dvd; omega
-  have E : ∀ d r, m = d * r → d ∈ m.divisors ∧ m / d = r ∧ 0 < d ∧ 0 < r := by
-    rintro d r rfl
-    have := Nat.pos_of_mul_pos_left hm
-    have := Nat.pos_of_mul_pos_right hm
-    exact ⟨by simp; omega, Nat.mul_div_cancel_left r (by omega), by omega, by omega⟩
+  have E : ∀ d r, m = d * r → d ∈ m.divisors ∧ m / d = r ∧ 0 < d ∧ 0 < r := by aesop
   unfold OMA.S_oeis_a364555.InSeq
   simp only [hm, true_and, not_exists, not_and, T]
   constructor
