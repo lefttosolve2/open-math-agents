@@ -1,12 +1,10 @@
 import OMAStatements.S_oeis_a162479
-import Mathlib
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a162479.main := by
   intro T G hT h0 hG n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have hK : G^2 * ((1-X)^4 - 4*X) = (1-X)^2 := by
-    linear_combination -G^2*hT + (1-X)^2*(G*((1-X)*T) + 1)*hG
+  have hK : G^2 * ((1-X)^4 - 4*X) = (1-X)^2 := by grind
   have h := congrArg (derivative ℚ) hK
   simp only [← map_ofNat (C (R := ℚ))] at h
   simp [Derivation.leibniz, pow_succ] at h
