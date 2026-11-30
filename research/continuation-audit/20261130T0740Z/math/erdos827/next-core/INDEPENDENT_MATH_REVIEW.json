@@ -1,0 +1,146 @@
+{
+  "reviewer": "workspace_audit",
+  "result": "PASS: ordinary proof, exact certificate, both full selections, and scope",
+  "repository": "tharunekam/open-math-agents",
+  "lean_checked": false,
+  "registered_target_changed": false,
+  "original_author_files_modified": false,
+  "independent_checker": {
+    "file": "independent_gp10.py",
+    "bytes": 11988,
+    "sha256": "b04aebb944000a53ffcf09b257d2da23dd15e2e7d1b203c68954c2784f27e980",
+    "command_from_this_directory": "python3 independent_gp10.py .",
+    "dependency": "SymPy; tested with SymPy 1.14.0 and Python 3.12.14"
+  },
+  "manual_note_review": {
+    "general_position": "The line polynomial and four-root circle product argument prove GP for all ten explicit real points.",
+    "all_bad_five_sets": "The repeated-magnitude and five-distinct-magnitudes cases exhaust all 252 sets and supply exact equal-radius triangles.",
+    "collision_classification": "The unique merged magnitude types, sign-cube counts, and occupancy counts reproduce all reported totals.",
+    "selection_scope": "The arbitrary selected map repeats partners, while the separate full capacity-one matching is injective. These are correctly distinguished.",
+    "conditional_Hall_claim": "The arithmetic and fan bound are correct. The universal Hall hypothesis is explicitly unproved and is not used to claim n5<=35.",
+    "lower_bound": "The explicit GP10 obstruction gives n5>=11 as an ordinary consequence; no best-known or originality assertion is made.",
+    "target_scope": "No GP37 or registered dense-fan H3 closure follows, and none is asserted."
+  },
+  "source_crosschecks": [
+    {
+      "source": "https://arxiv.org/pdf/1402.6276v1",
+      "checked": "Section 3, PDF page 3: the cited distinct-partner inference is present; the manuscript assumes 37 points."
+    },
+    {
+      "repository_blob": "1248d1e17e49d400e3e317b370a8e9fcf9a16a66",
+      "checked": "Registered H3 requires 37 points, retained excess/hull/link/fan inequalities, and two distinct radius fans of size at least 13."
+    },
+    {
+      "repository_blob": "41b6aa1f743ae8c4347603ae90b63b2b194f8d1a",
+      "checked": "Weighted-link source defines the clean-five-set family by absence of a bad four-subset, proves proper witness choice only there, states the weighted energy identity and 778554 <= 46D + E1."
+    },
+    {
+      "repository_blob": "3f63748a71c07065b1a6f0e73883651d226dd7f6",
+      "checked": "The cited prior K58 note contains 23310 <= 3996 + (22/3)(864K - 46620), with 23268 at K=57 and no claim to close the remaining core."
+    },
+    {
+      "source": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/geometry/SEVEN_ON_A_HYPERBOLA.md",
+      "checked": "The attributed hyperbola radius identity is present; no new-identity claim is made."
+    },
+    {
+      "source": "https://computoergosum.com/en/principia/erdos-827-n4.html",
+      "checked": "The cited article discusses n4 and reports eight-point k5 obstructions; the note does not extrapolate priority or an optimal n5 bound from it."
+    }
+  ],
+  "existing_compiler_acceptances_not_replayed": true,
+  "independent_computation": {
+    "result": "PASS for the GP10 all-bad construction and explicitly scoped selection-map claims",
+    "identities": {
+      "triangle_area_identity": "det(p(u)-p(t),p(v)-p(t))=(u-t)(v-t)(v-u)/(tuv)",
+      "circumradius_identity": "R^2=(1+t^2u^2)(1+t^2v^2)(1+u^2v^2)/(4t^2u^2v^2)",
+      "four_point_circle_identity": "det([t,1/t,t^2+t^-2,1])=Vandermonde(t,u,v,w)*(1-tuvw)/(tuvw)^2",
+      "verification": "Exact symbolic simplification of independent coordinate expressions"
+    },
+    "independent_arithmetic": "SymPy exact Q(sqrt(73921)), using the factored radius formula",
+    "triangle_radii_checked": 120,
+    "distinct_radius_values": 29,
+    "magnitude_types": 30,
+    "sole_merged_magnitude_types": [
+      [
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    ],
+    "radius_class_sizes": {
+      "2": 20,
+      "8": 8,
+      "16": 1
+    },
+    "noncollinear_triples": 120,
+    "nonconcyclic_four_sets": 210,
+    "minimum_squared_parameter_product_lower_bound": 4,
+    "bad_five_sets": 252,
+    "collision_distribution": {
+      "1": 32,
+      "3": 160,
+      "8": 60
+    },
+    "N4": 140,
+    "N5": 152,
+    "N6": 72,
+    "fan_energy": 864,
+    "maximum_fan_size": 8,
+    "five_sets_with_only_shared_edge_collisions": 160,
+    "example_only_shared_edge_five_set": [
+      0,
+      1,
+      2,
+      4,
+      6
+    ],
+    "author_selected_bucket_five_sets": 11,
+    "author_selected_bucket_partners": 2,
+    "author_injective_matching_assignments_verified": 252,
+    "capacity_one_resources": 432,
+    "adjacency_incidences": 1832,
+    "independently_found_globally_injective_selection_size": 252,
+    "conditional_unproved_Hall_bound_arithmetic": {
+      "35": {
+        "required_lower": 649264,
+        "fan_upper": 647955,
+        "strict_gap": 1309
+      },
+      "37": {
+        "required_lower": 871794,
+        "fan_upper": 815850,
+        "strict_gap": 55944
+      }
+    },
+    "scope": [
+      "All 252 five-sets in this GP10 set are bad.",
+      "160 five-sets have no equal-radius pair meeting in exactly one vertex.",
+      "The displayed full selection is not injective, but another globally injective selection exists.",
+      "No GP37 counterexample, GP37 target closure, literature-priority claim, or Lean acceptance follows."
+    ],
+    "inputs": [
+      {
+        "path": "ALL_BAD_GP10_AND_SELECTION.md",
+        "bytes": 16130,
+        "sha256": "eb874bfed1f25f347ddbf9165cb27e2a752da44b8c954c79308b7f622f4c9cc2"
+      },
+      {
+        "path": "verify_all_bad_gp10.py",
+        "bytes": 12309,
+        "sha256": "f7a1a5f5aaf6a152720897fc4d917365dd570f39f9a56af77c891523286baf08"
+      },
+      {
+        "path": "GP10_ALL_BAD_CERTIFICATE.json",
+        "bytes": 264144,
+        "sha256": "4554ef9e489193f71ed3b32d8f537f8824d33a74562c3b0f19a2114a599f3013"
+      }
+    ]
+  }
+}

@@ -3,15 +3,16 @@
   "repository": "tharunekam/open-math-agents",
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
-  "file_count_excluding_manifest": 82,
-  "total_bytes_excluding_manifest": 2119217,
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
+  "previous_publication_commit": "19fe3eaa1dafa728e482c654b9a19bad69a43ff4",
+  "file_count_excluding_manifest": 92,
+  "total_bytes_excluding_manifest": 2581327,
   "files": [
     {
       "path": "README.md",
-      "bytes": 6248,
-      "sha256": "de03a009ad635e23c8b27599f6dc910935baefa88f2e851b705dbf4f7a6892a9",
-      "git_blob": "9a6d118448b6fe0af4325e960bd70cdf4ee63ef5",
+      "bytes": 7905,
+      "sha256": "aded3fe86d39cb857c8b978f7cf02a959f53081d037fe94f7d528abb8b7d4bc0",
+      "git_blob": "59be18e2d5706805f02a85ef5779d5274b901e85",
       "mode": "100644"
     },
     {
@@ -232,6 +233,41 @@
       "mode": "100644"
     },
     {
+      "path": "math/a086811-three-prime/INDEPENDENT_REVIEW.json",
+      "bytes": 3600,
+      "sha256": "990cbe776fb9a4fdf83b80777f7d65a1bbaaaa195a1cc0fc68f14483b400a1dd",
+      "git_blob": "93fe09d64c853a956b8784273932eaf236c3466e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/THREE_PRIME_CERTIFICATE.json",
+      "bytes": 111897,
+      "sha256": "573cc512413db93da7d3748226d87b5912bf22f28206ef239e2797d3508d8be6",
+      "git_blob": "95f9bdb53e4e09c79209e6d73c61cb725b183b74",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/THREE_PRIME_POSITIVITY.md",
+      "bytes": 14560,
+      "sha256": "46eebad62a5a46ab65f42c59bb32692f10a76030e4399d61ff9fb9d26d080e6c",
+      "git_blob": "5394783752f83afdf4df0002fba7bb1427ac0c53",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/independent_review_three_prime.py",
+      "bytes": 10682,
+      "sha256": "c4a74740e2f599c9f27b2f73f5af6640854b88b10df4317c8eac789467444bc6",
+      "git_blob": "b2e8ee6827de63c2e6f87067bf978e59c183b503",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/three_prime_positivity.py",
+      "bytes": 9052,
+      "sha256": "a93ea43e9ae0a5c5c1bf943d6e5985e38bd500880ecff4973a6863826a4d8ba3",
+      "git_blob": "4fe29d3d0b824963393d0dc28fa3151ef11aba1b",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/GP_EXTENSION_POLYNOMIALS.json",
       "bytes": 21941,
       "sha256": "1a3a12ca5e4aa2411c39843ea3de243a6a9d2dbaef012524f860643977d02fee",
@@ -271,6 +307,41 @@
       "bytes": 6009,
       "sha256": "769b7f8b77c5dbb0d30a4d219f4e1f9767ed9ddc940d47fabda02886e6fef05d",
       "git_blob": "f4e7005408298b23b3297765651fdd26ab8b941b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/next-core/ALL_BAD_GP10_AND_SELECTION.md",
+      "bytes": 16130,
+      "sha256": "eb874bfed1f25f347ddbf9165cb27e2a752da44b8c954c79308b7f622f4c9cc2",
+      "git_blob": "a284d286278534dc77f8b82415ee6cbe64ff5491",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/next-core/GP10_ALL_BAD_CERTIFICATE.json",
+      "bytes": 264144,
+      "sha256": "4554ef9e489193f71ed3b32d8f537f8824d33a74562c3b0f19a2114a599f3013",
+      "git_blob": "456eeff909772b4059d4270971135b9910aa96db",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/next-core/INDEPENDENT_MATH_REVIEW.json",
+      "bytes": 6091,
+      "sha256": "79410e05c4d07c6ddfca11957d5700c4c5a638295500e7479d5c31ccd9898789",
+      "git_blob": "23c4ec25f6eaddf7b5f2f9b3a387a9fc1bb93ed1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/next-core/independent_gp10.py",
+      "bytes": 11988,
+      "sha256": "b04aebb944000a53ffcf09b257d2da23dd15e2e7d1b203c68954c2784f27e980",
+      "git_blob": "37175f736881a16c75d3933611bab80b6f5c8b35",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/next-core/verify_all_bad_gp10.py",
+      "bytes": 12309,
+      "sha256": "f7a1a5f5aaf6a152720897fc4d917365dd570f39f9a56af77c891523286baf08",
+      "git_blob": "a0e3f3360e32b70763ee7e469c3b74fb6130b9b1",
       "mode": "100644"
     },
     {

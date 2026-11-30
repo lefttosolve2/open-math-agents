@@ -1,0 +1,110 @@
+{
+  "result": "PASS: the stated all-degree three-odd-prime family and one-factor-of-two corollary",
+  "inputs": [
+    {
+      "path": "THREE_PRIME_POSITIVITY.md",
+      "bytes": 14560,
+      "sha256": "46eebad62a5a46ab65f42c59bb32692f10a76030e4399d61ff9fb9d26d080e6c"
+    },
+    {
+      "path": "three_prime_positivity.py",
+      "bytes": 9052,
+      "sha256": "a93ea43e9ae0a5c5c1bf943d6e5985e38bd500880ecff4973a6863826a4d8ba3"
+    },
+    {
+      "path": "THREE_PRIME_CERTIFICATE.json",
+      "bytes": 111897,
+      "sha256": "573cc512413db93da7d3748226d87b5912bf22f28206ef239e2797d3508d8be6"
+    }
+  ],
+  "independent_reviewer_sha256": "c4a74740e2f599c9f27b2f73f5af6640854b88b10df4317c8eac789467444bc6",
+  "finite_computation": {
+    "method": "Ramanujan-sum Newton recurrences, without importing author code",
+    "squarefree_cores": 15,
+    "exact_integer_coefficients_checked": 3098,
+    "residue_classes": 62,
+    "exceptional_vertices": 81,
+    "cyclotomic_factor_and_infinite_period_identities": "PASS",
+    "all_displayed_vertex_table_entries": "PASS",
+    "convex_domain_boundary_cases": 245,
+    "generic_anchors": [
+      {
+        "primes": [
+          3,
+          5,
+          17
+        ],
+        "bound": "67/4080"
+      },
+      {
+        "primes": [
+          3,
+          7,
+          11
+        ],
+        "bound": "23/462"
+      },
+      {
+        "primes": [
+          5,
+          7,
+          11
+        ],
+        "bound": "141/770"
+      }
+    ],
+    "exceptional_minima": [
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "minimum": "1/105"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "minimum": "1/15"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "minimum": "16/195"
+      }
+    ]
+  },
+  "mathematical_review": {
+    "prime_power_substitution": "PASS: surviving exponents are at most v_p(n)+1",
+    "all_degree_finite_window": "PASS: cyclotomic degree less than D and exact reciprocal period D",
+    "all_exponent_reduction": "PASS: (I_p,B_p) belongs to the triangle with vertices absent, interior, boundary; the bound is separately affine in each pair",
+    "coefficient_correlation": "No independence assumption is used; valid class minima are applied before factoring positive divisor weights",
+    "generic_prime_ranges": "PASS: the increasing bound covers all other odd triples through three coordinatewise anchors",
+    "factor_two": "PASS: C_(2d)(x)=C_d(-x) for odd d, including d=1; coefficient multiplier is one half or three halves"
+  },
+  "primary_sources_checked": [
+    {
+      "url": "https://www.impan.pl/shop/en/publication/transaction/download/product/82419",
+      "result": "Bzdega 2010 Theorem 1.3 implies absolute coefficient bound p-1 for distinct primes with p the smallest"
+    },
+    {
+      "url": "https://webdoc.sub.gwdg.de/ebook/serien/e/mpi_mathematik/2007/114.pdf",
+      "result": "Moree 2007 Lemmas 4-5 and Theorem 1 give the binary and ternary bounds; the nonoverlapping reciprocal blocks justify the infinite-series transfer"
+    }
+  ],
+  "scope": {
+    "odd_modulus_with_at_most_three_distinct_primes": "all exponents, all degrees n>=2, lower bound 1/105",
+    "twice_such_an_odd_modulus": "all degrees n>=2, lower bound 1/210",
+    "arbitrary_additional_powers_of_two": "not established by this packet",
+    "four_or_more_distinct_odd_primes": "not established by this packet",
+    "original_catalogue_problem": "remains open",
+    "lean_checked": false,
+    "new_catalogue_closure": false
+  }
+}

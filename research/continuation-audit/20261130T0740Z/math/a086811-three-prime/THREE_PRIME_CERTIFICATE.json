@@ -1,0 +1,5561 @@
+{
+  "checks": {
+    "all_vertices_strictly_positive": true,
+    "coefficient_methods_agree": true,
+    "distinct_squarefree_cores": 15,
+    "inverse_period_polynomial_identity_exact": true,
+    "residue_minimum_classes": 62,
+    "vertices": 81
+  },
+  "claim": "For all positive odd M with at most three distinct prime factors and all integers n>=2, s_M(n)>=1/105.",
+  "cores": [
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1
+      ],
+      "degree": 2,
+      "finite_degree_window": [
+        1,
+        6
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 3
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 4
+        }
+      ],
+      "modulus": 3,
+      "primes": [
+        3
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "degree": 4,
+      "finite_degree_window": [
+        1,
+        10
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 5
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 6
+        }
+      ],
+      "modulus": 5,
+      "primes": [
+        5
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "degree": 6,
+      "finite_degree_window": [
+        1,
+        14
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 7
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            7
+          ],
+          "witness": 8
+        }
+      ],
+      "modulus": 7,
+      "primes": [
+        7
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "degree": 10,
+      "finite_degree_window": [
+        1,
+        22
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 11
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            11
+          ],
+          "witness": 12
+        }
+      ],
+      "modulus": 11,
+      "primes": [
+        11
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "degree": 12,
+      "finite_degree_window": [
+        1,
+        26
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 13
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            13
+          ],
+          "witness": 14
+        }
+      ],
+      "modulus": 13,
+      "primes": [
+        13
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1
+      ],
+      "degree": 8,
+      "finite_degree_window": [
+        1,
+        30
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 15
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 20
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5
+          ],
+          "witness": 7
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 6
+        }
+      ],
+      "modulus": 15,
+      "primes": [
+        3,
+        5
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1
+      ],
+      "degree": 12,
+      "finite_degree_window": [
+        1,
+        42
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 21
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 7
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            7
+          ],
+          "witness": 8
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            7
+          ],
+          "witness": 30
+        }
+      ],
+      "modulus": 21,
+      "primes": [
+        3,
+        7
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1
+      ],
+      "degree": 20,
+      "finite_degree_window": [
+        1,
+        66
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 33
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 44
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            11
+          ],
+          "witness": 13
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            11
+          ],
+          "witness": 12
+        }
+      ],
+      "modulus": 33,
+      "primes": [
+        3,
+        11
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1
+      ],
+      "degree": 24,
+      "finite_degree_window": [
+        1,
+        70
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 35
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 42
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            5,
+            7
+          ],
+          "witness": 8
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            7
+          ],
+          "witness": 45
+        }
+      ],
+      "modulus": 35,
+      "primes": [
+        5,
+        7
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1
+      ],
+      "degree": 24,
+      "finite_degree_window": [
+        1,
+        78
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 39
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 13
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            13
+          ],
+          "witness": 14
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            13
+          ],
+          "witness": 54
+        }
+      ],
+      "modulus": 39,
+      "primes": [
+        3,
+        13
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1
+      ],
+      "degree": 40,
+      "finite_degree_window": [
+        1,
+        110
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 55
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 11
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            5,
+            11
+          ],
+          "witness": 12
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            11
+          ],
+          "witness": 70
+        }
+      ],
+      "modulus": 55,
+      "primes": [
+        5,
+        11
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        1
+      ],
+      "degree": 48,
+      "finite_degree_window": [
+        1,
+        130
+      ],
+      "inverse_period": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 65
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 78
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            5,
+            13
+          ],
+          "witness": 14
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            13
+          ],
+          "witness": 80
+        }
+      ],
+      "modulus": 65,
+      "primes": [
+        5,
+        13
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -2,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -2,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "degree": 48,
+      "finite_degree_window": [
+        1,
+        210
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 105
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 140
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5
+          ],
+          "witness": 7
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5,
+            7
+          ],
+          "witness": 41
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            7
+          ],
+          "witness": 40
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 21
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5,
+            7
+          ],
+          "witness": 6
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            7
+          ],
+          "witness": 45
+        }
+      ],
+      "modulus": 105,
+      "primes": [
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "degree": 80,
+      "finite_degree_window": [
+        1,
+        330
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 165
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 55
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3,
+            5
+          ],
+          "witness": 44
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5,
+            11
+          ],
+          "witness": 7
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3,
+            11
+          ],
+          "witness": 20
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 66
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            5,
+            11
+          ],
+          "witness": 12
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            11
+          ],
+          "witness": 60
+        }
+      ],
+      "modulus": 165,
+      "primes": [
+        3,
+        5,
+        11
+      ]
+    },
+    {
+      "cyclotomic_coefficients": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -2,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -2,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "degree": 96,
+      "finite_degree_window": [
+        1,
+        390
+      ],
+      "inverse_period": [
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minima": [
+        {
+          "minimum": "1/2",
+          "missing_primes": [],
+          "witness": 195
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3
+          ],
+          "witness": 260
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5
+          ],
+          "witness": 52
+        },
+        {
+          "minimum": "-1",
+          "missing_primes": [
+            3,
+            5,
+            13
+          ],
+          "witness": 7
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            3,
+            13
+          ],
+          "witness": 20
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5
+          ],
+          "witness": 273
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            5,
+            13
+          ],
+          "witness": 6
+        },
+        {
+          "minimum": "-1/2",
+          "missing_primes": [
+            13
+          ],
+          "witness": 30
+        }
+      ],
+      "modulus": 195,
+      "primes": [
+        3,
+        5,
+        13
+      ]
+    }
+  ],
+  "corollary": "For every such odd M and n>=2, s_{2M}(n)>=1/210.",
+  "definition": "C1=1-x; Cd=Phi_d for d>1; s_M(n)=[x^n]sum_{d|M}(Cd+1/Cd)/(2d)",
+  "exceptional_cases": [
+    {
+      "minimum": "1/105",
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "vertex_count": 27,
+      "vertices": [
+        {
+          "states": [
+            0,
+            0,
+            0
+          ],
+          "terms": [],
+          "value": "1/2"
+        },
+        {
+          "states": [
+            0,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            }
+          ],
+          "value": "3/7"
+        },
+        {
+          "states": [
+            0,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            }
+          ],
+          "value": "7/12"
+        },
+        {
+          "states": [
+            0,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            }
+          ],
+          "value": "2/5"
+        },
+        {
+          "states": [
+            0,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/35",
+              "core": 35,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                7
+              ],
+              "weight": "1/35",
+              "witness": 8
+            }
+          ],
+          "value": "3/10"
+        },
+        {
+          "states": [
+            0,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/60",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/30",
+              "witness": 42
+            }
+          ],
+          "value": "7/15"
+        },
+        {
+          "states": [
+            0,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            }
+          ],
+          "value": "5/8"
+        },
+        {
+          "states": [
+            0,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/56",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/28",
+              "witness": 45
+            }
+          ],
+          "value": "15/28"
+        },
+        {
+          "states": [
+            0,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "1/48",
+              "core": 35,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 35
+            }
+          ],
+          "value": "35/48"
+        },
+        {
+          "states": [
+            1,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            }
+          ],
+          "value": "1/3"
+        },
+        {
+          "states": [
+            1,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/21",
+              "core": 21,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                7
+              ],
+              "weight": "1/21",
+              "witness": 8
+            }
+          ],
+          "value": "3/14"
+        },
+        {
+          "states": [
+            1,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/36",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/18",
+              "witness": 7
+            }
+          ],
+          "value": "7/18"
+        },
+        {
+          "states": [
+            1,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            }
+          ],
+          "value": "1/6"
+        },
+        {
+          "states": [
+            1,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/21",
+              "core": 21,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                7
+              ],
+              "weight": "1/21",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/35",
+              "core": 35,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                7
+              ],
+              "weight": "1/35",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/105",
+              "core": 105,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5,
+                7
+              ],
+              "weight": "1/105",
+              "witness": 41
+            }
+          ],
+          "value": "1/105"
+        },
+        {
+          "states": [
+            1,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/36",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/18",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/60",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/30",
+              "witness": 42
+            },
+            {
+              "contribution": "-1/90",
+              "core": 105,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/90",
+              "witness": 7
+            }
+          ],
+          "value": "7/36"
+        },
+        {
+          "states": [
+            1,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            }
+          ],
+          "value": "5/12"
+        },
+        {
+          "states": [
+            1,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/21",
+              "core": 21,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                7
+              ],
+              "weight": "1/21",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/56",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/28",
+              "witness": 45
+            },
+            {
+              "contribution": "-1/84",
+              "core": 105,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                7
+              ],
+              "weight": "1/84",
+              "witness": 40
+            }
+          ],
+          "value": "15/56"
+        },
+        {
+          "states": [
+            1,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/36",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/18",
+              "witness": 7
+            },
+            {
+              "contribution": "1/48",
+              "core": 35,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 35
+            },
+            {
+              "contribution": "-1/144",
+              "core": 105,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/72",
+              "witness": 140
+            }
+          ],
+          "value": "35/72"
+        },
+        {
+          "states": [
+            2,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            }
+          ],
+          "value": "3/4"
+        },
+        {
+          "states": [
+            2,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/28",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/14",
+              "witness": 30
+            }
+          ],
+          "value": "9/14"
+        },
+        {
+          "states": [
+            2,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "1/24",
+              "core": 21,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 21
+            }
+          ],
+          "value": "7/8"
+        },
+        {
+          "states": [
+            2,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            }
+          ],
+          "value": "3/5"
+        },
+        {
+          "states": [
+            2,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/28",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/14",
+              "witness": 30
+            },
+            {
+              "contribution": "-1/35",
+              "core": 35,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                7
+              ],
+              "weight": "1/35",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/140",
+              "core": 105,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5,
+                7
+              ],
+              "weight": "1/70",
+              "witness": 6
+            }
+          ],
+          "value": "16/35"
+        },
+        {
+          "states": [
+            2,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "1/24",
+              "core": 21,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 21
+            },
+            {
+              "contribution": "-1/60",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/30",
+              "witness": 42
+            },
+            {
+              "contribution": "-1/120",
+              "core": 105,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/60",
+              "witness": 21
+            }
+          ],
+          "value": "7/10"
+        },
+        {
+          "states": [
+            2,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            }
+          ],
+          "value": "15/16"
+        },
+        {
+          "states": [
+            2,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "-1/14",
+              "core": 7,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/7",
+              "witness": 8
+            },
+            {
+              "contribution": "-1/28",
+              "core": 21,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/14",
+              "witness": 30
+            },
+            {
+              "contribution": "-1/56",
+              "core": 35,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/28",
+              "witness": 45
+            },
+            {
+              "contribution": "-1/112",
+              "core": 105,
+              "minimum": "-1/2",
+              "missing_primes": [
+                7
+              ],
+              "weight": "1/56",
+              "witness": 45
+            }
+          ],
+          "value": "45/56"
+        },
+        {
+          "states": [
+            2,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "1/12",
+              "core": 7,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/6",
+              "witness": 7
+            },
+            {
+              "contribution": "1/24",
+              "core": 21,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 21
+            },
+            {
+              "contribution": "1/48",
+              "core": 35,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 35
+            },
+            {
+              "contribution": "1/96",
+              "core": 105,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/48",
+              "witness": 105
+            }
+          ],
+          "value": "35/32"
+        }
+      ]
+    },
+    {
+      "minimum": "1/15",
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "vertex_count": 27,
+      "vertices": [
+        {
+          "states": [
+            0,
+            0,
+            0
+          ],
+          "terms": [],
+          "value": "1/2"
+        },
+        {
+          "states": [
+            0,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            }
+          ],
+          "value": "5/11"
+        },
+        {
+          "states": [
+            0,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            }
+          ],
+          "value": "11/20"
+        },
+        {
+          "states": [
+            0,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            }
+          ],
+          "value": "2/5"
+        },
+        {
+          "states": [
+            0,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/55",
+              "core": 55,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                11
+              ],
+              "weight": "1/55",
+              "witness": 12
+            }
+          ],
+          "value": "37/110"
+        },
+        {
+          "states": [
+            0,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/100",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/50",
+              "witness": 11
+            }
+          ],
+          "value": "11/25"
+        },
+        {
+          "states": [
+            0,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            }
+          ],
+          "value": "5/8"
+        },
+        {
+          "states": [
+            0,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/88",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/44",
+              "witness": 70
+            }
+          ],
+          "value": "25/44"
+        },
+        {
+          "states": [
+            0,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "1/80",
+              "core": 55,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/40",
+              "witness": 55
+            }
+          ],
+          "value": "11/16"
+        },
+        {
+          "states": [
+            1,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            }
+          ],
+          "value": "1/3"
+        },
+        {
+          "states": [
+            1,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/33",
+              "core": 33,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                11
+              ],
+              "weight": "1/33",
+              "witness": 13
+            }
+          ],
+          "value": "17/66"
+        },
+        {
+          "states": [
+            1,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/60",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/30",
+              "witness": 44
+            }
+          ],
+          "value": "11/30"
+        },
+        {
+          "states": [
+            1,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            }
+          ],
+          "value": "1/6"
+        },
+        {
+          "states": [
+            1,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/33",
+              "core": 33,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                11
+              ],
+              "weight": "1/33",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/55",
+              "core": 55,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                11
+              ],
+              "weight": "1/55",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/165",
+              "core": 165,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5,
+                11
+              ],
+              "weight": "1/165",
+              "witness": 7
+            }
+          ],
+          "value": "1/15"
+        },
+        {
+          "states": [
+            1,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/60",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/30",
+              "witness": 44
+            },
+            {
+              "contribution": "-1/100",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/50",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/300",
+              "core": 165,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/150",
+              "witness": 44
+            }
+          ],
+          "value": "14/75"
+        },
+        {
+          "states": [
+            1,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            }
+          ],
+          "value": "5/12"
+        },
+        {
+          "states": [
+            1,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/33",
+              "core": 33,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                11
+              ],
+              "weight": "1/33",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/88",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/44",
+              "witness": 70
+            },
+            {
+              "contribution": "-1/264",
+              "core": 165,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3,
+                11
+              ],
+              "weight": "1/132",
+              "witness": 20
+            }
+          ],
+          "value": "43/132"
+        },
+        {
+          "states": [
+            1,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/60",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/30",
+              "witness": 44
+            },
+            {
+              "contribution": "1/80",
+              "core": 55,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/40",
+              "witness": 55
+            },
+            {
+              "contribution": "-1/240",
+              "core": 165,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/120",
+              "witness": 55
+            }
+          ],
+          "value": "11/24"
+        },
+        {
+          "states": [
+            2,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            }
+          ],
+          "value": "3/4"
+        },
+        {
+          "states": [
+            2,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/44",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/22",
+              "witness": 12
+            }
+          ],
+          "value": "15/22"
+        },
+        {
+          "states": [
+            2,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "1/40",
+              "core": 33,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/20",
+              "witness": 33
+            }
+          ],
+          "value": "33/40"
+        },
+        {
+          "states": [
+            2,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            }
+          ],
+          "value": "3/5"
+        },
+        {
+          "states": [
+            2,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/44",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/22",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/55",
+              "core": 55,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                11
+              ],
+              "weight": "1/55",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/110",
+              "core": 165,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                11
+              ],
+              "weight": "1/110",
+              "witness": 12
+            }
+          ],
+          "value": "111/220"
+        },
+        {
+          "states": [
+            2,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "1/40",
+              "core": 33,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/20",
+              "witness": 33
+            },
+            {
+              "contribution": "-1/100",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/50",
+              "witness": 11
+            },
+            {
+              "contribution": "-1/200",
+              "core": 165,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/100",
+              "witness": 66
+            }
+          ],
+          "value": "33/50"
+        },
+        {
+          "states": [
+            2,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            }
+          ],
+          "value": "15/16"
+        },
+        {
+          "states": [
+            2,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "-1/22",
+              "core": 11,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/11",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/44",
+              "core": 33,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/22",
+              "witness": 12
+            },
+            {
+              "contribution": "-1/88",
+              "core": 55,
+              "minimum": "-1/2",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/44",
+              "witness": 70
+            },
+            {
+              "contribution": "-1/88",
+              "core": 165,
+              "minimum": "-1",
+              "missing_primes": [
+                11
+              ],
+              "weight": "1/88",
+              "witness": 60
+            }
+          ],
+          "value": "149/176"
+        },
+        {
+          "states": [
+            2,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "1/20",
+              "core": 11,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/10",
+              "witness": 11
+            },
+            {
+              "contribution": "1/40",
+              "core": 33,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/20",
+              "witness": 33
+            },
+            {
+              "contribution": "1/80",
+              "core": 55,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/40",
+              "witness": 55
+            },
+            {
+              "contribution": "1/160",
+              "core": 165,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/80",
+              "witness": 165
+            }
+          ],
+          "value": "33/32"
+        }
+      ]
+    },
+    {
+      "minimum": "16/195",
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "vertex_count": 27,
+      "vertices": [
+        {
+          "states": [
+            0,
+            0,
+            0
+          ],
+          "terms": [],
+          "value": "1/2"
+        },
+        {
+          "states": [
+            0,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            }
+          ],
+          "value": "6/13"
+        },
+        {
+          "states": [
+            0,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            }
+          ],
+          "value": "13/24"
+        },
+        {
+          "states": [
+            0,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            }
+          ],
+          "value": "2/5"
+        },
+        {
+          "states": [
+            0,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/65",
+              "core": 65,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                13
+              ],
+              "weight": "1/65",
+              "witness": 14
+            }
+          ],
+          "value": "9/26"
+        },
+        {
+          "states": [
+            0,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/120",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/60",
+              "witness": 78
+            }
+          ],
+          "value": "13/30"
+        },
+        {
+          "states": [
+            0,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            }
+          ],
+          "value": "5/8"
+        },
+        {
+          "states": [
+            0,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/104",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/52",
+              "witness": 80
+            }
+          ],
+          "value": "15/26"
+        },
+        {
+          "states": [
+            0,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "1/96",
+              "core": 65,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/48",
+              "witness": 65
+            }
+          ],
+          "value": "65/96"
+        },
+        {
+          "states": [
+            1,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            }
+          ],
+          "value": "1/3"
+        },
+        {
+          "states": [
+            1,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/39",
+              "core": 39,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                13
+              ],
+              "weight": "1/39",
+              "witness": 14
+            }
+          ],
+          "value": "7/26"
+        },
+        {
+          "states": [
+            1,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/72",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/36",
+              "witness": 13
+            }
+          ],
+          "value": "13/36"
+        },
+        {
+          "states": [
+            1,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            }
+          ],
+          "value": "1/6"
+        },
+        {
+          "states": [
+            1,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/39",
+              "core": 39,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                13
+              ],
+              "weight": "1/39",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/65",
+              "core": 65,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                13
+              ],
+              "weight": "1/65",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/195",
+              "core": 195,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5,
+                13
+              ],
+              "weight": "1/195",
+              "witness": 7
+            }
+          ],
+          "value": "16/195"
+        },
+        {
+          "states": [
+            1,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/15",
+              "core": 15,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/15",
+              "witness": 7
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/72",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/36",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/120",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/60",
+              "witness": 78
+            },
+            {
+              "contribution": "-1/180",
+              "core": 195,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                5
+              ],
+              "weight": "1/180",
+              "witness": 52
+            }
+          ],
+          "value": "13/72"
+        },
+        {
+          "states": [
+            1,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            }
+          ],
+          "value": "5/12"
+        },
+        {
+          "states": [
+            1,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/39",
+              "core": 39,
+              "minimum": "-1",
+              "missing_primes": [
+                3,
+                13
+              ],
+              "weight": "1/39",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/104",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/52",
+              "witness": 80
+            },
+            {
+              "contribution": "-1/312",
+              "core": 195,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3,
+                13
+              ],
+              "weight": "1/156",
+              "witness": 20
+            }
+          ],
+          "value": "53/156"
+        },
+        {
+          "states": [
+            1,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "-1/6",
+              "core": 3,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/3",
+              "witness": 4
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "-1/24",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/12",
+              "witness": 20
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "-1/72",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/36",
+              "witness": 13
+            },
+            {
+              "contribution": "1/96",
+              "core": 65,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/48",
+              "witness": 65
+            },
+            {
+              "contribution": "-1/288",
+              "core": 195,
+              "minimum": "-1/2",
+              "missing_primes": [
+                3
+              ],
+              "weight": "1/144",
+              "witness": 260
+            }
+          ],
+          "value": "65/144"
+        },
+        {
+          "states": [
+            2,
+            0,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            }
+          ],
+          "value": "3/4"
+        },
+        {
+          "states": [
+            2,
+            0,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/52",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/26",
+              "witness": 54
+            }
+          ],
+          "value": "9/13"
+        },
+        {
+          "states": [
+            2,
+            0,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "1/48",
+              "core": 39,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 39
+            }
+          ],
+          "value": "13/16"
+        },
+        {
+          "states": [
+            2,
+            1,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            }
+          ],
+          "value": "3/5"
+        },
+        {
+          "states": [
+            2,
+            1,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/52",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/26",
+              "witness": 54
+            },
+            {
+              "contribution": "-1/65",
+              "core": 65,
+              "minimum": "-1",
+              "missing_primes": [
+                5,
+                13
+              ],
+              "weight": "1/65",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/260",
+              "core": 195,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5,
+                13
+              ],
+              "weight": "1/130",
+              "witness": 6
+            }
+          ],
+          "value": "34/65"
+        },
+        {
+          "states": [
+            2,
+            1,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "-1/10",
+              "core": 5,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/5",
+              "witness": 6
+            },
+            {
+              "contribution": "-1/20",
+              "core": 15,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/10",
+              "witness": 6
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "1/48",
+              "core": 39,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 39
+            },
+            {
+              "contribution": "-1/120",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/60",
+              "witness": 78
+            },
+            {
+              "contribution": "-1/240",
+              "core": 195,
+              "minimum": "-1/2",
+              "missing_primes": [
+                5
+              ],
+              "weight": "1/120",
+              "witness": 273
+            }
+          ],
+          "value": "13/20"
+        },
+        {
+          "states": [
+            2,
+            2,
+            0
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            }
+          ],
+          "value": "15/16"
+        },
+        {
+          "states": [
+            2,
+            2,
+            1
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "-1/26",
+              "core": 13,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/13",
+              "witness": 14
+            },
+            {
+              "contribution": "-1/52",
+              "core": 39,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/26",
+              "witness": 54
+            },
+            {
+              "contribution": "-1/104",
+              "core": 65,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/52",
+              "witness": 80
+            },
+            {
+              "contribution": "-1/208",
+              "core": 195,
+              "minimum": "-1/2",
+              "missing_primes": [
+                13
+              ],
+              "weight": "1/104",
+              "witness": 30
+            }
+          ],
+          "value": "45/52"
+        },
+        {
+          "states": [
+            2,
+            2,
+            2
+          ],
+          "terms": [
+            {
+              "contribution": "1/4",
+              "core": 3,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/2",
+              "witness": 3
+            },
+            {
+              "contribution": "1/8",
+              "core": 5,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/4",
+              "witness": 5
+            },
+            {
+              "contribution": "1/16",
+              "core": 15,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/8",
+              "witness": 15
+            },
+            {
+              "contribution": "1/24",
+              "core": 13,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/12",
+              "witness": 13
+            },
+            {
+              "contribution": "1/48",
+              "core": 39,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/24",
+              "witness": 39
+            },
+            {
+              "contribution": "1/96",
+              "core": 65,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/48",
+              "witness": 65
+            },
+            {
+              "contribution": "1/192",
+              "core": 195,
+              "minimum": "1/2",
+              "missing_primes": [],
+              "weight": "1/96",
+              "witness": 195
+            }
+          ],
+          "value": "65/64"
+        }
+      ]
+    }
+  ],
+  "generic_anchors": [
+    {
+      "bound": "67/4080",
+      "primes": [
+        3,
+        5,
+        17
+      ]
+    },
+    {
+      "bound": "23/462",
+      "primes": [
+        3,
+        7,
+        11
+      ]
+    },
+    {
+      "bound": "141/770",
+      "primes": [
+        5,
+        7,
+        11
+      ]
+    }
+  ],
+  "schema": "a086811-odd-three-prime-positivity-v1",
+  "scope": "Auxiliary full divisor-average family; not the unrestricted catalogue theorem; no arbitrary power of2 corollary.",
+  "status": "EXACT_FINITE_CERTIFICATE_PASS_NOT_LEAN",
+  "vertex_states": {
+    "0": "absent",
+    "1": "boundary 1/p",
+    "2": "interior 1/(p-1)"
+  }
+}

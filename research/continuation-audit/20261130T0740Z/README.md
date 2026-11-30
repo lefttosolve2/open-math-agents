@@ -21,6 +21,8 @@ PR 31 was merged as `30af27d267d86e8f182232a920600d266c9f4037` after the full re
 | Erdős 827 H2 | The exact ninth revision passed the unchanged checker. | This is an independent derivation of an already compositionally closed H2, not a new closure of the open H1 core. |
 | Erdős 827 counting | Exact local/global collision multiplicities, an explicit GP37 example, and a corrected elementary GP63 bound are proved and independently checked. | This quantifies a gap already noted by the repository; it does not refute the GP37 theorem or close its target. |
 | A086811 | Every integer convolution root of the specified complete normalized series has a negative coefficient; the distinct natural-mean normalization has separately proved logarithm and hundredth-root obstructions. | The original full nonnegativity conjecture remains unresolved. These are ordinary mathematical proofs, not Lean acceptance. |
+| A086811: three odd primes | The complete divisor average has coefficient at least 1/105 in every degree at least two for every odd modulus with at most three distinct prime factors, with unbounded prime exponents. Multiplication of the modulus by two gives a lower bound of 1/210. | This extends the full-average positive family. It does not establish arbitrary additional powers of two, four odd primes, or the full catalogue statement. |
+| Erdős 827: all-bad ten-point configuration | An exact Euclidean configuration has no rainbow five-set. All 252 five-sets and both a repeated witness selection and a different injective selection were independently verified. | It refutes automatic injectivity and an unrestricted one-common-vertex shortcut; a universal Hall condition remains an additional unproved assumption in this packet. It does not refute the 37-point target. |
 
 The new mathematical packets are under `math/`. Their independent review receipts bind the source notes, scripts, and certificates by hash. Existing proof acceptance evidence is under `proof-reviews/` and retains the original source and run identities.
 
@@ -54,5 +56,14 @@ python3 math/erdos827/certify_gp_extension.py
 ```
 
 These three commands regenerate the certificate JSON files beside their scripts. The A086811 and exhaustive geometric enumeration scripts use exact standard-library integer and rational arithmetic; the analytic geometric certificate uses SymPy. The portable independent replay uses a different coefficient computation, a direct formal-root recurrence, circumcenter calculations, collision-group reconstruction, and an independent symbolic determinant expansion.
+
+The subsequent positive-family and ten-point packets have their own portable independent checks:
+
+```sh
+python3 math/a086811-three-prime/independent_review_three_prime.py
+python3 math/erdos827/next-core/independent_gp10.py math/erdos827/next-core
+```
+
+The first recomputes 3,098 integer coefficients through Ramanujan-sum Newton recurrences, verifies all 62 residue classes and 81 exceptional vertices, and binds the all-degree proof and primary-source dependencies. It uses the standard library. The second uses SymPy to verify the geometric identities and exact number-field radii, checks every five-set witness and matching assignment, and verifies the conditional Hall arithmetic. Both preserve explicit limits on the claims and report no Lean or new catalogue acceptance.
 
 `MANIFEST.json` lists every packet file, its byte size, SHA-256, and Git blob identity. The manifest excludes itself. No live worker lease, research branch, proof request, or target ownership is changed by publishing this independent packet.
