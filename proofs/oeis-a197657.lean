@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a197657
 import Mathlib
 
+-- Shorter replacement: removes unused declarations (ch_up, ch_upN); the proof is otherwise unchanged.
+
 namespace OMA.S_oeis_a197657
 
 /- Ratio lemmas for creative-telescoping term proofs (paste inside the helper namespace; needs `import Mathlib`).
@@ -13,12 +15,6 @@ lemma ch_succ (N k : ℕ) (hk : k ≤ N + 1) :   -- C(N,k)*(N+1) = C(N+1,k)*(N+1
   push_cast at h'
   exact h'
 
-lemma ch_up (N k : ℕ) :                      -- C(N+1,k+1)*(k+1) = (N+1)*C(N,k)
-    ((Nat.choose (N + 1) (k + 1) : ℚ)) * ((k : ℚ) + 1) = ((N : ℚ) + 1) * Nat.choose N k := by
-  have h := Nat.add_one_mul_choose_eq N k
-  have h' : (((N + 1) * Nat.choose N k : ℕ) : ℚ) = ((Nat.choose (N + 1) (k + 1) * (k + 1) : ℕ) : ℚ) := by rw [h]
-  push_cast at h'
-  linarith
 
 lemma ch_right (N k : ℕ) (hk : k ≤ N) :      -- C(N,k+1)*(k+1) = (N-k)*C(N,k)
     (Nat.choose N (k + 1) : ℚ) * ((k : ℚ) + 1) = ((N : ℚ) - k) * (Nat.choose N k : ℚ) := by
@@ -45,15 +41,6 @@ lemma ch_next (N k : ℕ) :
   · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega)]; simp
   · exact ch_right N k h
 
-/-- C(N+1,k) = C(N,k)*(N+1)/(N+1-k) for k ≤ N. -/
-lemma ch_upN (N k : ℕ) (hk : k ≤ N) :
-    (Nat.choose (N + 1) k : ℚ) = (Nat.choose N k : ℚ) * ((N : ℚ) + 1) / (((N : ℚ) + 1) - k) := by
-  have : ((N : ℚ) + 1) - k ≠ 0 := by
-    have : (k : ℚ) ≤ N := by exact_mod_cast hk
-    linarith
-  rw [eq_div_iff this]
-  have := ch_succ N k (by omega)
-  linarith
 
 /-- support extension: sum over range N of a term that vanishes for k > n equals the sum over range (n+1). -/
 lemma sum_ext {f : ℕ → ℚ} (n N : ℕ) (hN : n + 1 ≤ N) (hf : ∀ k, n < k → f k = 0) :
