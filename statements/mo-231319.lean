@@ -12,8 +12,9 @@ distinct. Two vertices ({a,b,c}, {d,e}) and ({f,g,h}, {k,l}) are adjacent if {a,
 What is the independence number of this graph?
 
 The question asks for a value, so a value has to be stated. The page does not give one: its answers
-give an independent set of 194 vertices and an argument that 224 vertices are impossible, so
-194 ≤ α ≤ 223 there. We state α = 222, found by computer search (2026-11-30):
+give an independent set of 194 vertices and the bound 56 · 4 = 224 (the graph splits into 56
+Petersen graphs plus a perfect matching), so 194 ≤ α ≤ 224 there. We state α = 222, found by
+computer search (2026-11-30):
 * an independent set of 222 vertices was found with OR-Tools CP-SAT and checked edge by edge;
 * 223 is impossible: for a fixed triple T the 10 vertices (T, P) form a Petersen graph (P ranges
   over the 2-subsets of the 5 elements outside T, adjacent when disjoint), whose independence
