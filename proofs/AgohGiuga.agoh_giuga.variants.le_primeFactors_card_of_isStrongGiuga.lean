@@ -4,7 +4,14 @@ import FormalConjectures.Wikipedia.AgohGiuga
 Giuga's lower bound on the number of prime factors of a strong Giuga number.
 The characterization lemmas below are from TheWaler's accepted proof of
 AgohGiuga.isStrongGiuga_iff in this repository, commit 258a518 (PR 449).
-The final argument bounds the sum of eight distinct odd-prime reciprocals.
+The final argument proves the stronger lower bound 27. If 3 is absent, the
+26 smallest eligible primes have reciprocal sum below 1. If 3 is present,
+Korselt's criterion excludes every prime congruent to 1 modulo 3, again
+forcing the reciprocal sum of any 26 factors below 1.
+This is a formalization of a known lower-bound argument, not a new bound.
+Reference: Borwein, Maitland and Skerritt, Computation of an improved lower
+bound to Giuga's primality conjecture (2013), section 2.
+https://carmamaths.org/resources/jon/giuga2013.pdf
 -/
 
 namespace AgohGiugaStrongProof
@@ -12,7 +19,7 @@ namespace AgohGiugaStrongProof
 open AgohGiuga
 open scoped Nat
 
-private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ} (_hn0 : n ≠ 0)
+private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ}
     (hsq : Squarefree n) (h : ∀ p ∈ n.primeFactors, p ∣ m) : n ∣ m := by
   by_cases hm : m = 0
   · simp [hm]
@@ -57,27 +64,17 @@ private lemma sum_Ioo_eq_sum_range {n k : ℕ} (hk : 0 < k) :
     ∑ i ∈ Finset.Ioo 0 n, i ^ k = ∑ i ∈ Finset.range n, i ^ k := by
   by_cases hn : n = 0
   · subst hn; simp
-  have hrange : Finset.range n = insert 0 (Finset.Ioo 0 n) := by
-    ext x
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ioo]
-    omega
-  rw [hrange, Finset.sum_insert (by simp), zero_pow hk.ne', zero_add]
+  simpa [zero_pow hk.ne', Nat.Ico_zero_eq_range] using
+    (Finset.add_sum_Ioo_eq_sum_Ico (f := fun i : ℕ => i ^ k) (Nat.pos_of_ne_zero hn))
 
 private lemma sum_range_pow_zmod {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
     ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = if p - 1 ∣ k then -1 else 0 := by
   have : Fact p.Prime := ⟨hp⟩
   have hrange : ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = ∑ x : ZMod p, x ^ k := by
-    refine Finset.sum_nbij (fun r : ℕ => (r : ZMod p)) ?_ ?_ ?_ ?_
-    · intro r _
-      exact Finset.mem_univ _
-    · intro r1 hr1 r2 hr2 heq
-      have hval := congr_arg ZMod.val heq
-      rwa [ZMod.val_natCast_of_lt (Finset.mem_range.mp hr1),
-        ZMod.val_natCast_of_lt (Finset.mem_range.mp hr2)] at hval
-    · intro x _
-      exact ⟨x.val, Finset.mem_range.mpr (ZMod.val_lt x), ZMod.natCast_zmod_val x⟩
-    · intro _ _
-      rfl
+    let e : Fin p ≃ ZMod p := ⟨fun i => i.val, fun x => ⟨x.val, ZMod.val_lt x⟩,
+      fun i => Fin.ext (ZMod.val_natCast_of_lt i.isLt), ZMod.natCast_zmod_val⟩
+    rw [← Fin.sum_univ_eq_sum_range]
+    exact e.sum_comp (fun x : ZMod p => x ^ k)
   rw [hrange]
   let unitsEmbedding : (ZMod p)ˣ ↪ ZMod p := ⟨fun x ↦ x, Units.val_injective⟩
   have himage : Finset.univ.map unitsEmbedding = Finset.univ \ {(0 : ZMod p)} := by
@@ -92,9 +89,9 @@ private lemma sum_range_pow_zmod {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
       simp [unitsEmbedding, ← himage, Finset.sum_map]
     _ = _ := by simpa using FiniteField.sum_pow_units (ZMod p) k
 
-private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
-    (∃ m : ℕ, ∑ p ∈ n.primeFactors, (1 / p : ℚ) - 1 / n = m) ↔
-      Squarefree n ∧ ∀ p ∈ n.primeFactors, p ∣ n / p - 1 := by
+private lemma sum_primeFactors_of_char {n : ℕ} (hn : n.Composite) (hsq : Squarefree n)
+    (hall : ∀ p ∈ n.primeFactors, p ∣ n / p - 1) :
+    ∃ m : ℕ, ∑ p ∈ n.primeFactors, (1 / p : ℚ) - 1 / n = m := by
   have hn1 : 1 < n := hn.1
   have hn0 : n ≠ 0 := by omega
   have hn_q_ne : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn0
@@ -115,18 +112,7 @@ private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
       exact_mod_cast Nat.div_mul_cancel hpn
     rw [mul_one_div, div_eq_iff hp_ne]
     exact hmul.symm
-  have hdvd_iff : (∃ m : ℕ, ∑ p ∈ n.primeFactors, (1 / p : ℚ) - 1 / n = m) ↔ n ∣ S - 1 := by
-    constructor
-    · rintro ⟨m, hm⟩
-      refine ⟨m, ?_⟩
-      have hq : ((S - 1 : ℕ) : ℚ) = ((n * m : ℕ) : ℚ) := by
-        rw [← hclear, hm, Nat.cast_mul]
-      exact Nat.cast_injective hq
-    · rintro ⟨m, hm⟩
-      refine ⟨m, ?_⟩
-      apply mul_left_cancel₀ hn_q_ne
-      rw [hclear, hm, Nat.cast_mul]
-  have hp_sum_iff : ∀ p ∈ n.primeFactors, p ∣ S - 1 ↔ p ∣ n / p - 1 := by
+  have hp_sum : ∀ p ∈ n.primeFactors, p ∣ S - 1 := by
     intro p hp
     have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors hp
     have hpn : p ∣ n := Nat.dvd_of_mem_primeFactors hp
@@ -144,18 +130,15 @@ private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
       have hmul : p ∣ (n / q) * q := by rwa [Nat.div_mul_cancel hqn]
       exact hcop.dvd_of_dvd_mul_right hmul
     rw [hsub_eq, Nat.dvd_add_left herase_dvd]
-  rw [hdvd_iff]
-  constructor
-  · intro hdvd
-    have hall : ∀ p ∈ n.primeFactors, p ∣ n / p - 1 := fun p hp =>
-      (hp_sum_iff p hp).mp (dvd_trans (Nat.dvd_of_mem_primeFactors hp) hdvd)
-    exact ⟨squarefree_of_forall_primeFactors_dvd_div_sub_one hn0 hall, hall⟩
-  · rintro ⟨hsq, hall⟩
-    exact dvd_of_squarefree_forall_primeFactors_dvd hn0 hsq fun p hp =>
-      (hp_sum_iff p hp).mpr (hall p hp)
+    exact hall p hp
+  obtain ⟨m, hm⟩ := dvd_of_squarefree_forall_primeFactors_dvd hsq
+    hp_sum
+  refine ⟨m, ?_⟩
+  apply mul_left_cancel₀ hn_q_ne
+  rw [hclear, hm, Nat.cast_mul]
 
-private lemma isStrongGiuga_iff_char {a : ℕ} (ha : a.Composite) :
-    IsStrongGiuga a ↔ Squarefree a ∧ ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := by
+private lemma isStrongGiuga_char {a : ℕ} (ha : a.Composite) :
+    IsStrongGiuga a → Squarefree a ∧ ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := by
   have ha1 : 1 < a := ha.1
   have ha0 : a ≠ 0 := by omega
   have ha_sub_pos : 0 < a - 1 := by omega
@@ -182,31 +165,24 @@ private lemma isStrongGiuga_iff_char {a : ℕ} (ha : a.Composite) :
         linear_combination -h
     · rw [sum_range_pow_zmod hp ha_sub_pos, if_neg hdvd, mul_zero, add_zero]
       exact ⟨fun h => absurd h one_ne_zero, fun h => absurd h.1 hdvd⟩
-  constructor
-  · rintro ⟨_, hdvd⟩
-    have hall : ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := fun p hp =>
-      (hp_iff p hp).mp (dvd_trans (Nat.dvd_of_mem_primeFactors hp) hdvd)
-    exact ⟨squarefree_of_forall_primeFactors_dvd_div_sub_one ha0 fun p hp => (hall p hp).2, hall⟩
-  · rintro ⟨hsq, hall⟩
-    refine ⟨ha, dvd_of_squarefree_forall_primeFactors_dvd ha0 hsq fun p hp => ?_⟩
-    exact (hp_iff p hp).mpr (hall p hp)
+  rintro ⟨_, hdvd⟩
+  have hall : ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := fun p hp =>
+    (hp_iff p hp).mp (dvd_trans (Nat.dvd_of_mem_primeFactors hp) hdvd)
+  exact ⟨squarefree_of_forall_primeFactors_dvd_div_sub_one ha0 fun p hp => (hall p hp).2, hall⟩
 
 end AgohGiugaStrongProof
 
 open AgohGiuga AgohGiugaStrongProof
 
 private theorem strong_characterization {a : ℕ} (ha : a.Composite) :
-    IsStrongGiuga a ↔ IsCarmichael a ∧ ∃ n : ℕ,
+    IsStrongGiuga a → IsCarmichael a ∧ ∃ n : ℕ,
       ∑ p ∈ a.primeFactors, (1 / p : ℚ) - 1 / a = n := by
+  intro hg
   have ha0 : a ≠ 0 := by have := ha.1; omega
-  rw [isStrongGiuga_iff_char ha, korselts_criterion a ha, sum_primeFactors_iff_char ha]
-  constructor
-  · rintro ⟨hsq, hall⟩
-    refine ⟨⟨hsq, fun p hp hpa => (hall p (Nat.mem_primeFactors.mpr ⟨hp, hpa, ha0⟩)).1⟩,
-      ⟨hsq, fun p hp => (hall p hp).2⟩⟩
-  · rintro ⟨⟨hsq, hcarm⟩, ⟨_, hweak⟩⟩
-    exact ⟨hsq, fun p hp =>
-      ⟨hcarm p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp), hweak p hp⟩⟩
+  obtain ⟨hsq, hall⟩ := isStrongGiuga_char ha hg
+  exact ⟨(korselts_criterion a ha).mpr ⟨hsq,
+    fun p hp hpa => (hall p (Nat.mem_primeFactors.mpr ⟨hp, hpa, ha0⟩)).1⟩,
+    sum_primeFactors_of_char ha hsq (fun p hp => (hall p hp).2)⟩
 
 private theorem two_not_mem_factors {a : ℕ} (ha : a.Composite) (hc : IsCarmichael a) :
     2 ∉ a.primeFactors := by
@@ -231,42 +207,64 @@ private theorem two_not_mem_factors {a : ℕ} (ha : a.Composite) (hc : IsCarmich
   have ha2 : a = 2 := by simpa using hprod.symm
   exact ha.2 (ha2 ▸ Nat.prime_two)
 
-private theorem reciprocal_bound (s : Finset ℕ)
-    (hprime : ∀ p ∈ s, p.Prime) (hodd : 2 ∉ s) (hcard : s.card ≤ 8) :
-    ∑ p ∈ s, (1 / p : ℚ) < 1 := by
-  let small : Finset ℕ := {3, 5, 7, 11, 13, 17, 19}
-  have hsmall : ∀ p : Fin 23, p.val.Prime → p.val ≠ 2 → p.val ∈ small := by decide
-  have hnonneg : ∀ p ∈ small, (0 : ℚ) ≤ 1 / p - 1 / 23 := by
+private theorem reciprocal_cap (s small : Finset ℕ) (B : ℕ) (hB : 0 < B)
+    (hsmall : ∀ p ∈ small, 0 < p ∧ p ≤ B)
+    (hcover : ∀ p ∈ s, p ∉ small → B ≤ p) :
+    ∑ p ∈ s, (1 / p : ℚ) ≤ (s.card : ℚ) / B +
+      ∑ p ∈ small, ((1 : ℚ) / p - 1 / B) := by
+  have hnonneg : ∀ p ∈ small, (0 : ℚ) ≤ 1 / p - 1 / B := by
     intro p hp
-    simp only [small, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with h | h | h | h | h | h | h <;> subst p <;> norm_num
-  have hcorr : ∑ p ∈ s.filter (· ∈ small), ((1 : ℚ) / p - 1 / 23) ≤
-      ∑ p ∈ small, ((1 : ℚ) / p - 1 / 23) :=
-    Finset.sum_le_sum_of_subset_of_nonneg (fun _ hp => (Finset.mem_filter.mp hp).2)
-      (fun p hp _ => hnonneg p hp)
+    exact sub_nonneg.mpr (one_div_le_one_div_of_le (by exact_mod_cast (hsmall p hp).1)
+      (by exact_mod_cast (hsmall p hp).2))
+  have hcorr := Finset.sum_le_sum_of_subset_of_nonneg
+    (f := fun p : ℕ => (1 : ℚ) / p - 1 / B)
+    (show s.filter (· ∈ small) ⊆ small from fun _ hp => (Finset.mem_filter.mp hp).2)
+    (fun p hp _ => hnonneg p hp)
   calc
-    ∑ p ∈ s, (1 / p : ℚ) ≤
-        ∑ p ∈ s, ((1 / 23 : ℚ) + if p ∈ small then (1 : ℚ) / p - 1 / 23 else 0) := by
+    _ ≤ ∑ p ∈ s, ((1 / B : ℚ) + if p ∈ small then (1 : ℚ) / p - 1 / B else 0) := by
       apply Finset.sum_le_sum
       intro p hp
       by_cases h : p ∈ small
-      · simp only [h, if_true]
-        linarith
+      · simp [h]
       · simp only [h, if_false, add_zero]
-        have hge : 23 ≤ p := by
-          by_contra! hlt
-          exact h (hsmall ⟨p, hlt⟩ (hprime p hp) (fun heq => hodd (heq ▸ hp)))
-        exact one_div_le_one_div_of_le (show (0 : ℚ) < 23 by norm_num)
-          (show (23 : ℚ) ≤ p by exact_mod_cast hge)
-    _ = (s.card : ℚ) * (1 / 23) + ∑ p ∈ s.filter (· ∈ small), ((1 : ℚ) / p - 1 / 23) := by
+        exact one_div_le_one_div_of_le (by exact_mod_cast hB) (by exact_mod_cast hcover p hp h)
+    _ = (s.card : ℚ) / B + ∑ p ∈ s.filter (· ∈ small), ((1 : ℚ) / p - 1 / B) := by
       rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, Finset.sum_filter]
-    _ ≤ 8 * (1 / 23) + ∑ p ∈ small, ((1 : ℚ) / p - 1 / 23) :=
-      add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by norm_num)) hcorr
-    _ < 1 := by norm_num [small, Finset.sum_insert]
+      simp only [div_eq_mul_inv, one_mul]
+    _ ≤ _ := add_le_add le_rfl hcorr
 
-theorem OMA.solution : type_of% @AgohGiuga.agoh_giuga.variants.le_primeFactors_card_of_isStrongGiuga := by
-  intro a ha
-  obtain ⟨hc, m, hm⟩ := (strong_characterization ha.1).mp ha
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+private theorem reciprocal_bound_26 (s : Finset ℕ)
+    (hprime : ∀ p ∈ s, p.Prime) (hodd : 2 ∉ s)
+    (hnormal : 3 ∈ s → ∀ p ∈ s, p % 3 ≠ 1) (hcard : s.card ≤ 26) :
+    ∑ p ∈ s, (1 / p : ℚ) < 1 := by
+  by_cases hthree : 3 ∈ s
+  · let small : Finset ℕ := {3,5,11,17,23,29,41,47,53,59,71,83,89,101,107,113}
+    have hsmall : ∀ p : Fin 127, p.val.Prime → p.val ≠ 2 → p.val % 3 ≠ 1 → p.val ∈ small := by decide
+    have hcap := reciprocal_cap s small 127 (by decide) (by decide) (by
+      intro p hp hnot
+      by_contra! hlt
+      exact hnot (hsmall ⟨p,hlt⟩ (hprime p hp) (fun heq => hodd (heq ▸ hp)) (hnormal hthree p hp)))
+    have hc : (s.card : ℚ) ≤ 26 := by exact_mod_cast hcard
+    have hnum : (26 : ℚ) / 127 + ∑ p ∈ small, ((1 : ℚ) / p - 1 / 127) < 1 := by
+      norm_num [small, Finset.sum_insert]
+    linarith
+  · let small : Finset ℕ := {5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103}
+    have hsmall : ∀ p : Fin 107, p.val.Prime → p.val ≠ 2 → p.val ≠ 3 → p.val ∈ small := by decide
+    have hcap := reciprocal_cap s small 107 (by decide) (by decide) (by
+      intro p hp hnot
+      by_contra! hlt
+      exact hnot (hsmall ⟨p,hlt⟩ (hprime p hp) (fun heq => hodd (heq ▸ hp))
+        (fun heq => hthree (heq ▸ hp))))
+    have hc : (s.card : ℚ) ≤ 26 := by exact_mod_cast hcard
+    have hnum : (26 : ℚ) / 107 + ∑ p ∈ small, ((1 : ℚ) / p - 1 / 107) < 1 := by
+      norm_num [small, Finset.sum_insert]
+    linarith
+
+theorem OMA.primeFactors_card_ge_twenty_seven (a : ℕ) (ha : IsStrongGiuga a) :
+    27 ≤ a.primeFactors.card := by
+  obtain ⟨hc, m, hm⟩ := strong_characterization ha.1 ha
   have ha1 : 1 < a := ha.1.1
   have hprime := Nat.minFac_prime (show a ≠ 1 by omega)
   have hlt := (Nat.not_prime_iff_minFac_lt (show 2 ≤ a by omega)).mp ha.1.2
@@ -276,12 +274,24 @@ theorem OMA.solution : type_of% @AgohGiuga.agoh_giuga.variants.le_primeFactors_c
     (fun p _ => by positivity) hp
   have hrec : (1 : ℚ) / a < 1 / a.minFac := one_div_lt_one_div_of_lt
     (by exact_mod_cast hprime.pos) (by exact_mod_cast hlt)
-  have hmpos : (0 : ℚ) < m := by linarith
   have hm1 : (1 : ℚ) ≤ m := by
-    have : 0 < m := by exact_mod_cast hmpos
-    exact_mod_cast (show 1 ≤ m by omega)
+    norm_cast
+    exact_mod_cast (show (0 : ℚ) < m by linarith)
   by_contra! hcard
-  have hbound := reciprocal_bound a.primeFactors (fun _ hp => Nat.prime_of_mem_primeFactors hp)
-    (two_not_mem_factors ha.1 hc) (by omega)
+  have hnormal : 3 ∈ a.primeFactors → ∀ p ∈ a.primeFactors, p % 3 ≠ 1 := by
+    intro hthree p hp hmod
+    have h3a := Nat.dvd_of_mem_primeFactors hthree
+    have hp1 : 1 ≤ p := (Nat.prime_of_mem_primeFactors hp).one_le
+    have h3p : 3 ∣ p - 1 := by omega
+    have hpa := ((korselts_criterion a ha.1).mp hc).2 p
+      (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)
+    have h3a1 := h3p.trans hpa
+    omega
+  have hbound := reciprocal_bound_26 a.primeFactors (fun _ hp => Nat.prime_of_mem_primeFactors hp)
+    (two_not_mem_factors ha.1 hc) hnormal (by omega)
   have hapos : (0 : ℚ) < 1 / a := by positivity
   linarith
+
+theorem OMA.solution : type_of% @AgohGiuga.agoh_giuga.variants.le_primeFactors_card_of_isStrongGiuga := by
+  intro a ha
+  exact (by decide : 9 ≤ 27).trans (OMA.primeFactors_card_ge_twenty_seven a ha)
