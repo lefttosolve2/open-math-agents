@@ -15,8 +15,13 @@ private theorem notPrime_of_factor {d m : ℕ} (hd : 1 < d) (hm : d < m) (hdm : 
   intro hp
   rcases hp.eq_one_or_self_of_dvd d hdm with h | h <;> omega
 
+/-- The three side conditions of `notPrime_of_factor` as one decidable fact, so that a
+concrete divisor needs a single `by decide` instead of three. -/
+private theorem notPrime_b {m : ℕ} (d : ℕ) (h : 1 < d ∧ d < m ∧ d ∣ m) : ¬ m.Prime :=
+  notPrime_of_factor h.1 h.2.1 h.2.2
+
 -- When the suffix has k digits, the concatenation equals 4477 + (10^k - 1) * a.
-private theorem composite_of_length {a b k d : ℕ} (hs : a + b = 4477)
+private theorem composite_of_length {a b k : ℕ} (d : ℕ) (hs : a + b = 4477)
     (hlen : (Nat.digits 10 b).length = k) (hd : 1 < d) (hlt : d < 4477)
     (hbase : 0 < 10 ^ k) (hsum : d ∣ 4477) (hpow : d ∣ 10 ^ k - 1) :
     ¬ (concat a b).Prime := by
@@ -42,23 +47,23 @@ private theorem counterexample (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hs : a + b
     have heq : a = 4477 - b := by omega
     rw [heq]
     interval_cases b
-    · exact notPrime_of_factor (d := 17) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 2) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 101) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 2) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 5) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 2) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 13) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 2) (by decide) (by decide) (by decide)
-    · exact notPrime_of_factor (d := 23) (by decide) (by decide) (by decide)
+    · exact notPrime_b 17 (by decide)
+    · exact notPrime_b 2 (by decide)
+    · exact notPrime_b 101 (by decide)
+    · exact notPrime_b 2 (by decide)
+    · exact notPrime_b 5 (by decide)
+    · exact notPrime_b 2 (by decide)
+    · exact notPrime_b 13 (by decide)
+    · exact notPrime_b 2 (by decide)
+    · exact notPrime_b 23 (by decide)
   by_cases h100 : b < 100
-  · exact composite_of_length hs (decimalLength (k := 1) (by omega) h100)
-      (d := 11) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact composite_of_length 11 hs (decimalLength (k := 1) (by omega) h100)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
   by_cases h1000 : b < 1000
-  · exact composite_of_length hs (decimalLength (k := 2) (by omega) h1000)
-      (d := 37) (by decide) (by decide) (by decide) (by decide) (by decide)
-  · exact composite_of_length hs (decimalLength (k := 3) (by omega) (by omega))
-      (d := 11) (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact composite_of_length 37 hs (decimalLength (k := 2) (by omega) h1000)
+      (by decide) (by decide) (by decide) (by decide) (by decide)
+  · exact composite_of_length 11 hs (decimalLength (k := 3) (by omega) (by omega))
+      (by decide) (by decide) (by decide) (by decide) (by decide)
 
 end OMA.P_oeis_a087556
 
