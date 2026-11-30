@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a231978
-import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic
 
 open OMA.S_oeis_a231978
