@@ -1,0 +1,30 @@
+{
+  "id": "thomson-problem-nine-charges",
+  "title": "Minimum Coulomb energy of nine charges on a sphere (Thomson problem, N = 9)",
+  "statement": "Let $S^2=\\{x\\in\\mathbb R^3:\\lVert x\\rVert_2=1\\}$. For $N$ distinct points $x_1,\\ldots,x_N\\in S^2$ (unit point charges, Coulomb constant one), the Thomson energy is\n$$E(x_1,\\ldots,x_N)=\\sum_{1\\le i\\lt j\\le N}\\frac{1}{\\lVert x_i-x_j\\rVert_2}.$$\nThe energy is continuous on configurations without collisions and tends to $+\\infty$ when two points collide, so for each $N$ it has a minimum $E_N^*$.\n\nDetermine $E_9^*$. The putative minimiser is the tricapped triangular prism ($D_{3h}$ symmetry, one free shape parameter) with energy $25.759986531\\ldots$. The question is whether any configuration of nine points has lower energy: a rigorous lower bound on $E$ over all configurations that meets the energy of the prism settles it. A certified enclosure of $E_9^*$ whose lower end improves on known rigorous bounds is partial progress.",
+  "why_open": "J. J. Thomson posed the problem in 1904. Global minimisers are proved only for $N=2,3,4,6,12$ (Yudin 1993; Andreev 1996; Cohn and Kumar 2007), $N=5$ (Schwartz 2013, computer-assisted), $N=7$ and $N=8$. For $N=7$, Kuznetsov and Sahinidis (Discrete Appl. Math. 391, 2026) certified the pentagonal bipyramid to numerical tolerance, and exact proofs followed in Lean (Hung Tran, 2026) and by Shen (arXiv 2611.09925, not yet refereed). $N=8$ was settled by Kryvonos, Liehr and Taylor (arXiv 2609.22077, September 2026) with a Lean-verified computer-assisted proof. The Vals AI note of 27 October 2026 and the Prove2Me mission 'Thomson problem: N = 9, 10 and 32' list $N=9$ as open; $N=9$ is the smallest $N$ without a proof.",
+  "references": [
+    "https://doi.org/10.1080/14786440409463107",
+    "https://arxiv.org/abs/math/0607446",
+    "https://arxiv.org/abs/1001.3702",
+    "https://doi.org/10.1016/j.dam.2026.05.015",
+    "https://arxiv.org/abs/2609.22077",
+    "https://arxiv.org/abs/2611.09925",
+    "https://www.vals.ai/blogs/thomson-exposition",
+    "https://prove2.me/missions/Thomson_problem%3A_N_%3D_9%2C_10_and_32",
+    "https://www-wales.ch.cam.ac.uk/~wales/CCD/Thomson/table.html"
+  ],
+  "fields": [
+    "Electromagnetism & Optics",
+    "Mathematical Physics",
+    "Computational Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "A contributor submits a program and a claim.json with an interval [lo, hi], exact rational endpoints, containing $E_9^*$: hi from an explicit nine-point configuration evaluated in interval arithmetic, lo from a lower-bound certificate (for example a Delsarte–Yudin or three-point bound with a case split) checked in exact or interval arithmetic. A certified bound is the weakest contract that fits: a reproducible number cannot bound $E_9^*$ from below, and no Lean statement is needed to judge an enclosure.",
+  "quantity": "$E_9^*$, the minimum over nine distinct unit vectors $x_1,\\ldots,x_9\\in\\mathbb R^3$ of $\\sum_{i\\lt j}\\lVert x_i-x_j\\rVert_2^{-1}$. Unit sphere, unit charges, Coulomb constant one, so dimensionless; total energy, not per particle.",
+  "authors": [
+    "J. J. Thomson"
+  ],
+  "year": 1904,
+  "proposer": "rpinho"
+}
