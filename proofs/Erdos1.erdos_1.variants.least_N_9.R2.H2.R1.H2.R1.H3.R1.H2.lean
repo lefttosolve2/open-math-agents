@@ -8,16 +8,12 @@ adapted from four merged max-159 proofs by @alanglinais7:
 `R1.H2.R1.H3.R1.H2.R1.H3.R1.H1/H2` and
 `R1.H2.R1.H3.R1.H2.R1.H4.R1.H1/H2`. The bounds originate in the merged reduction
 `R1.H2.R1`. The four slices share a single copy of the framework here.
+The range and envelope checks are independent theorems so Lean can verify them in parallel.
 -/
 
 namespace OMA.SumDistinct9
 
 open Finset
-
-/-- Carrier of a kernel-decided fact. Facts stated as definitions of this type are
-checked one after the other, which keeps memory low. -/
-structure Holds (p : Prop) : Type where
-  out : p
 
 def rank (A : Finset ℕ) (t : ℤ) : ℕ :=
   ∑ S ∈ A.powerset, if ((S.sum id : ℕ) : ℤ) ≤ t then 1 else 0
@@ -982,95 +978,95 @@ def RO (r k : ℕ) : ℕ → Bool := rowOK (stages r (k+1)) (F r k)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_0_0 : Holds (everyFrom (RO 1 0) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_0_0 : everyFrom (RO 1 0) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_0_1 : Holds (everyFrom (RO 1 0) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_0_1 : everyFrom (RO 1 0) 1 1 = true := by decide +kernel
 
 theorem v_1_0 : verifyStage (stages 1 (0+1)) (F 1 0) = true :=
   verifyStage_of_rows (stages 1 (0+1)) (F 1 0) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 0)) v_1_0_0.out rfl) v_1_0_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 0)) v_1_0_0 rfl) v_1_0_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_1_0 : Holds (everyFrom (RO 1 1) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_1_0 : everyFrom (RO 1 1) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_1_1 : Holds (everyFrom (RO 1 1) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_1_1 : everyFrom (RO 1 1) 1 1 = true := by decide +kernel
 
 theorem v_1_1 : verifyStage (stages 1 (1+1)) (F 1 1) = true :=
   verifyStage_of_rows (stages 1 (1+1)) (F 1 1) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 1)) v_1_1_0.out rfl) v_1_1_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 1)) v_1_1_0 rfl) v_1_1_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_2_0 : Holds (everyFrom (RO 1 2) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_2_0 : everyFrom (RO 1 2) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_2_1 : Holds (everyFrom (RO 1 2) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_2_1 : everyFrom (RO 1 2) 1 1 = true := by decide +kernel
 
 theorem v_1_2 : verifyStage (stages 1 (2+1)) (F 1 2) = true :=
   verifyStage_of_rows (stages 1 (2+1)) (F 1 2) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 2)) v_1_2_0.out rfl) v_1_2_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 2)) v_1_2_0 rfl) v_1_2_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_3_0 : Holds (everyFrom (RO 1 3) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_3_0 : everyFrom (RO 1 3) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_3_1 : Holds (everyFrom (RO 1 3) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_3_1 : everyFrom (RO 1 3) 1 1 = true := by decide +kernel
 
 theorem v_1_3 : verifyStage (stages 1 (3+1)) (F 1 3) = true :=
   verifyStage_of_rows (stages 1 (3+1)) (F 1 3) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 3)) v_1_3_0.out rfl) v_1_3_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 3)) v_1_3_0 rfl) v_1_3_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_4_0 : Holds (everyFrom (RO 1 4) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_4_0 : everyFrom (RO 1 4) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_4_1 : Holds (everyFrom (RO 1 4) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_4_1 : everyFrom (RO 1 4) 1 1 = true := by decide +kernel
 
 theorem v_1_4 : verifyStage (stages 1 (4+1)) (F 1 4) = true :=
   verifyStage_of_rows (stages 1 (4+1)) (F 1 4) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 4)) v_1_4_0.out rfl) v_1_4_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 4)) v_1_4_0 rfl) v_1_4_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_5_0 : Holds (everyFrom (RO 1 5) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_5_0 : everyFrom (RO 1 5) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_5_1 : Holds (everyFrom (RO 1 5) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_5_1 : everyFrom (RO 1 5) 1 1 = true := by decide +kernel
 
 theorem v_1_5 : verifyStage (stages 1 (5+1)) (F 1 5) = true :=
   verifyStage_of_rows (stages 1 (5+1)) (F 1 5) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 5)) v_1_5_0.out rfl) v_1_5_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 5)) v_1_5_0 rfl) v_1_5_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_6_0 : Holds (everyFrom (RO 1 6) 0 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_6_0 : everyFrom (RO 1 6) 0 1 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_6_1 : Holds (everyFrom (RO 1 6) 1 1 = true) := ⟨by decide +kernel⟩
+theorem v_1_6_1 : everyFrom (RO 1 6) 1 1 = true := by decide +kernel
 
 theorem v_1_6 : verifyStage (stages 1 (6+1)) (F 1 6) = true :=
   verifyStage_of_rows (stages 1 (6+1)) (F 1 6) 2 rfl
-    (every_append 2 (every_append 1 (every_zero (RO 1 6)) v_1_6_0.out rfl) v_1_6_1.out rfl)
+    (every_append 2 (every_append 1 (every_zero (RO 1 6)) v_1_6_0 rfl) v_1_6_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_1_7_0 : Holds (everyFrom (RO 1 7) 0 2 = true) := ⟨by decide +kernel⟩
+theorem v_1_7_0 : everyFrom (RO 1 7) 0 2 = true := by decide +kernel
 
 theorem v_1_7 : verifyStage (stages 1 (7+1)) (F 1 7) = true :=
   verifyStage_of_rows (stages 1 (7+1)) (F 1 7) 2 rfl
-    (every_append 2 (every_zero (RO 1 7)) v_1_7_0.out rfl)
+    (every_append 2 (every_zero (RO 1 7)) v_1_7_0 rfl)
 
 theorem verified_1 : verifiedLayers stages 1 = true := by
   apply verifiedLayers_intro
@@ -1087,75 +1083,75 @@ theorem verified_1 : verifiedLayers stages 1 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_0_0 : Holds (everyFrom (RO 2 0) 0 8 = true) := ⟨by decide +kernel⟩
+theorem v_2_0_0 : everyFrom (RO 2 0) 0 8 = true := by decide +kernel
 
 theorem v_2_0 : verifyStage (stages 2 (0+1)) (F 2 0) = true :=
   verifyStage_of_rows (stages 2 (0+1)) (F 2 0) 8 rfl
-    (every_append 8 (every_zero (RO 2 0)) v_2_0_0.out rfl)
+    (every_append 8 (every_zero (RO 2 0)) v_2_0_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_1_0 : Holds (everyFrom (RO 2 1) 0 16 = true) := ⟨by decide +kernel⟩
+theorem v_2_1_0 : everyFrom (RO 2 1) 0 16 = true := by decide +kernel
 
 theorem v_2_1 : verifyStage (stages 2 (1+1)) (F 2 1) = true :=
   verifyStage_of_rows (stages 2 (1+1)) (F 2 1) 16 rfl
-    (every_append 16 (every_zero (RO 2 1)) v_2_1_0.out rfl)
+    (every_append 16 (every_zero (RO 2 1)) v_2_1_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_2_0 : Holds (everyFrom (RO 2 2) 0 32 = true) := ⟨by decide +kernel⟩
+theorem v_2_2_0 : everyFrom (RO 2 2) 0 32 = true := by decide +kernel
 
 theorem v_2_2 : verifyStage (stages 2 (2+1)) (F 2 2) = true :=
   verifyStage_of_rows (stages 2 (2+1)) (F 2 2) 32 rfl
-    (every_append 32 (every_zero (RO 2 2)) v_2_2_0.out rfl)
+    (every_append 32 (every_zero (RO 2 2)) v_2_2_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_3_0 : Holds (everyFrom (RO 2 3) 0 58 = true) := ⟨by decide +kernel⟩
+theorem v_2_3_0 : everyFrom (RO 2 3) 0 58 = true := by decide +kernel
 
 theorem v_2_3 : verifyStage (stages 2 (3+1)) (F 2 3) = true :=
   verifyStage_of_rows (stages 2 (3+1)) (F 2 3) 58 rfl
-    (every_append 58 (every_zero (RO 2 3)) v_2_3_0.out rfl)
+    (every_append 58 (every_zero (RO 2 3)) v_2_3_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_4_0 : Holds (everyFrom (RO 2 4) 0 61 = true) := ⟨by decide +kernel⟩
+theorem v_2_4_0 : everyFrom (RO 2 4) 0 61 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_4_1 : Holds (everyFrom (RO 2 4) 61 28 = true) := ⟨by decide +kernel⟩
+theorem v_2_4_1 : everyFrom (RO 2 4) 61 28 = true := by decide +kernel
 
 theorem v_2_4 : verifyStage (stages 2 (4+1)) (F 2 4) = true :=
   verifyStage_of_rows (stages 2 (4+1)) (F 2 4) 89 rfl
-    (every_append 89 (every_append 61 (every_zero (RO 2 4)) v_2_4_0.out rfl) v_2_4_1.out rfl)
+    (every_append 89 (every_append 61 (every_zero (RO 2 4)) v_2_4_0 rfl) v_2_4_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_5_0 : Holds (everyFrom (RO 2 5) 0 82 = true) := ⟨by decide +kernel⟩
+theorem v_2_5_0 : everyFrom (RO 2 5) 0 82 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_5_1 : Holds (everyFrom (RO 2 5) 82 27 = true) := ⟨by decide +kernel⟩
+theorem v_2_5_1 : everyFrom (RO 2 5) 82 27 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_5_2 : Holds (everyFrom (RO 2 5) 109 12 = true) := ⟨by decide +kernel⟩
+theorem v_2_5_2 : everyFrom (RO 2 5) 109 12 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_5_3 : Holds (everyFrom (RO 2 5) 121 8 = true) := ⟨by decide +kernel⟩
+theorem v_2_5_3 : everyFrom (RO 2 5) 121 8 = true := by decide +kernel
 
 theorem v_2_5 : verifyStage (stages 2 (5+1)) (F 2 5) = true :=
   verifyStage_of_rows (stages 2 (5+1)) (F 2 5) 129 rfl
-    (every_append 129 (every_append 121 (every_append 109 (every_append 82 (every_zero (RO 2 5)) v_2_5_0.out rfl) v_2_5_1.out rfl) v_2_5_2.out rfl) v_2_5_3.out rfl)
+    (every_append 129 (every_append 121 (every_append 109 (every_append 82 (every_zero (RO 2 5)) v_2_5_0 rfl) v_2_5_1 rfl) v_2_5_2 rfl) v_2_5_3 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_2_6_0 : Holds (everyFrom (RO 2 6) 0 170 = true) := ⟨by decide +kernel⟩
+theorem v_2_6_0 : everyFrom (RO 2 6) 0 170 = true := by decide +kernel
 
 theorem v_2_6 : verifyStage (stages 2 (6+1)) (F 2 6) = true :=
   verifyStage_of_rows (stages 2 (6+1)) (F 2 6) 170 rfl
-    (every_append 170 (every_zero (RO 2 6)) v_2_6_0.out rfl)
+    (every_append 170 (every_zero (RO 2 6)) v_2_6_0 rfl)
 
 theorem verified_2 : verifiedLayers stages 2 = true := by
   apply verifiedLayers_intro
@@ -1172,87 +1168,87 @@ theorem verified_2 : verifiedLayers stages 2 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_0_0 : Holds (everyFrom (RO 3 0) 0 16 = true) := ⟨by decide +kernel⟩
+theorem v_3_0_0 : everyFrom (RO 3 0) 0 16 = true := by decide +kernel
 
 theorem v_3_0 : verifyStage (stages 3 (0+1)) (F 3 0) = true :=
   verifyStage_of_rows (stages 3 (0+1)) (F 3 0) 16 rfl
-    (every_append 16 (every_zero (RO 3 0)) v_3_0_0.out rfl)
+    (every_append 16 (every_zero (RO 3 0)) v_3_0_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_1_0 : Holds (everyFrom (RO 3 1) 0 32 = true) := ⟨by decide +kernel⟩
+theorem v_3_1_0 : everyFrom (RO 3 1) 0 32 = true := by decide +kernel
 
 theorem v_3_1 : verifyStage (stages 3 (1+1)) (F 3 1) = true :=
   verifyStage_of_rows (stages 3 (1+1)) (F 3 1) 32 rfl
-    (every_append 32 (every_zero (RO 3 1)) v_3_1_0.out rfl)
+    (every_append 32 (every_zero (RO 3 1)) v_3_1_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_2_0 : Holds (everyFrom (RO 3 2) 0 62 = true) := ⟨by decide +kernel⟩
+theorem v_3_2_0 : everyFrom (RO 3 2) 0 62 = true := by decide +kernel
 
 theorem v_3_2 : verifyStage (stages 3 (2+1)) (F 3 2) = true :=
   verifyStage_of_rows (stages 3 (2+1)) (F 3 2) 62 rfl
-    (every_append 62 (every_zero (RO 3 2)) v_3_2_0.out rfl)
+    (every_append 62 (every_zero (RO 3 2)) v_3_2_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_3_0 : Holds (everyFrom (RO 3 3) 0 44 = true) := ⟨by decide +kernel⟩
+theorem v_3_3_0 : everyFrom (RO 3 3) 0 44 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_3_1 : Holds (everyFrom (RO 3 3) 44 11 = true) := ⟨by decide +kernel⟩
+theorem v_3_3_1 : everyFrom (RO 3 3) 44 11 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_3_2 : Holds (everyFrom (RO 3 3) 55 34 = true) := ⟨by decide +kernel⟩
+theorem v_3_3_2 : everyFrom (RO 3 3) 55 34 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_3_3 : Holds (everyFrom (RO 3 3) 89 12 = true) := ⟨by decide +kernel⟩
+theorem v_3_3_3 : everyFrom (RO 3 3) 89 12 = true := by decide +kernel
 
 theorem v_3_3 : verifyStage (stages 3 (3+1)) (F 3 3) = true :=
   verifyStage_of_rows (stages 3 (3+1)) (F 3 3) 101 rfl
-    (every_append 101 (every_append 89 (every_append 55 (every_append 44 (every_zero (RO 3 3)) v_3_3_0.out rfl) v_3_3_1.out rfl) v_3_3_2.out rfl) v_3_3_3.out rfl)
+    (every_append 101 (every_append 89 (every_append 55 (every_append 44 (every_zero (RO 3 3)) v_3_3_0 rfl) v_3_3_1 rfl) v_3_3_2 rfl) v_3_3_3 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_0 : Holds (everyFrom (RO 3 4) 0 67 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_0 : everyFrom (RO 3 4) 0 67 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_1 : Holds (everyFrom (RO 3 4) 67 12 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_1 : everyFrom (RO 3 4) 67 12 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_2 : Holds (everyFrom (RO 3 4) 79 16 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_2 : everyFrom (RO 3 4) 79 16 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_3 : Holds (everyFrom (RO 3 4) 95 31 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_3 : everyFrom (RO 3 4) 95 31 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_4 : Holds (everyFrom (RO 3 4) 126 10 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_4 : everyFrom (RO 3 4) 126 10 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_5 : Holds (everyFrom (RO 3 4) 136 6 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_5 : everyFrom (RO 3 4) 136 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_4_6 : Holds (everyFrom (RO 3 4) 142 8 = true) := ⟨by decide +kernel⟩
+theorem v_3_4_6 : everyFrom (RO 3 4) 142 8 = true := by decide +kernel
 
 theorem v_3_4 : verifyStage (stages 3 (4+1)) (F 3 4) = true :=
   verifyStage_of_rows (stages 3 (4+1)) (F 3 4) 150 rfl
-    (every_append 150 (every_append 142 (every_append 136 (every_append 126 (every_append 95 (every_append 79 (every_append 67 (every_zero (RO 3 4)) v_3_4_0.out rfl) v_3_4_1.out rfl) v_3_4_2.out rfl) v_3_4_3.out rfl) v_3_4_4.out rfl) v_3_4_5.out rfl) v_3_4_6.out rfl)
+    (every_append 150 (every_append 142 (every_append 136 (every_append 126 (every_append 95 (every_append 79 (every_append 67 (every_zero (RO 3 4)) v_3_4_0 rfl) v_3_4_1 rfl) v_3_4_2 rfl) v_3_4_3 rfl) v_3_4_4 rfl) v_3_4_5 rfl) v_3_4_6 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_3_5_0 : Holds (everyFrom (RO 3 5) 0 206 = true) := ⟨by decide +kernel⟩
+theorem v_3_5_0 : everyFrom (RO 3 5) 0 206 = true := by decide +kernel
 
 theorem v_3_5 : verifyStage (stages 3 (5+1)) (F 3 5) = true :=
   verifyStage_of_rows (stages 3 (5+1)) (F 3 5) 206 rfl
-    (every_append 206 (every_zero (RO 3 5)) v_3_5_0.out rfl)
+    (every_append 206 (every_zero (RO 3 5)) v_3_5_0 rfl)
 
 theorem verified_3 : verifiedLayers stages 3 = true := by
   apply verifiedLayers_intro
@@ -1269,95 +1265,95 @@ theorem verified_3 : verifiedLayers stages 3 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_0_0 : Holds (everyFrom (RO 4 0) 0 32 = true) := ⟨by decide +kernel⟩
+theorem v_4_0_0 : everyFrom (RO 4 0) 0 32 = true := by decide +kernel
 
 theorem v_4_0 : verifyStage (stages 4 (0+1)) (F 4 0) = true :=
   verifyStage_of_rows (stages 4 (0+1)) (F 4 0) 32 rfl
-    (every_append 32 (every_zero (RO 4 0)) v_4_0_0.out rfl)
+    (every_append 32 (every_zero (RO 4 0)) v_4_0_0 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_1_0 : Holds (everyFrom (RO 4 1) 0 26 = true) := ⟨by decide +kernel⟩
+theorem v_4_1_0 : everyFrom (RO 4 1) 0 26 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_1_1 : Holds (everyFrom (RO 4 1) 26 35 = true) := ⟨by decide +kernel⟩
+theorem v_4_1_1 : everyFrom (RO 4 1) 26 35 = true := by decide +kernel
 
 theorem v_4_1 : verifyStage (stages 4 (1+1)) (F 4 1) = true :=
   verifyStage_of_rows (stages 4 (1+1)) (F 4 1) 61 rfl
-    (every_append 61 (every_append 26 (every_zero (RO 4 1)) v_4_1_0.out rfl) v_4_1_1.out rfl)
+    (every_append 61 (every_append 26 (every_zero (RO 4 1)) v_4_1_0 rfl) v_4_1_1 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_2_0 : Holds (everyFrom (RO 4 2) 0 34 = true) := ⟨by decide +kernel⟩
+theorem v_4_2_0 : everyFrom (RO 4 2) 0 34 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_2_1 : Holds (everyFrom (RO 4 2) 34 6 = true) := ⟨by decide +kernel⟩
+theorem v_4_2_1 : everyFrom (RO 4 2) 34 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_2_2 : Holds (everyFrom (RO 4 2) 40 17 = true) := ⟨by decide +kernel⟩
+theorem v_4_2_2 : everyFrom (RO 4 2) 40 17 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_2_3 : Holds (everyFrom (RO 4 2) 57 22 = true) := ⟨by decide +kernel⟩
+theorem v_4_2_3 : everyFrom (RO 4 2) 57 22 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_2_4 : Holds (everyFrom (RO 4 2) 79 14 = true) := ⟨by decide +kernel⟩
+theorem v_4_2_4 : everyFrom (RO 4 2) 79 14 = true := by decide +kernel
 
 theorem v_4_2 : verifyStage (stages 4 (2+1)) (F 4 2) = true :=
   verifyStage_of_rows (stages 4 (2+1)) (F 4 2) 93 rfl
-    (every_append 93 (every_append 79 (every_append 57 (every_append 40 (every_append 34 (every_zero (RO 4 2)) v_4_2_0.out rfl) v_4_2_1.out rfl) v_4_2_2.out rfl) v_4_2_3.out rfl) v_4_2_4.out rfl)
+    (every_append 93 (every_append 79 (every_append 57 (every_append 40 (every_append 34 (every_zero (RO 4 2)) v_4_2_0 rfl) v_4_2_1 rfl) v_4_2_2 rfl) v_4_2_3 rfl) v_4_2_4 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_0 : Holds (everyFrom (RO 4 3) 0 52 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_0 : everyFrom (RO 4 3) 0 52 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_1 : Holds (everyFrom (RO 4 3) 52 8 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_1 : everyFrom (RO 4 3) 52 8 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_2 : Holds (everyFrom (RO 4 3) 60 24 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_2 : everyFrom (RO 4 3) 60 24 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_3 : Holds (everyFrom (RO 4 3) 84 9 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_3 : everyFrom (RO 4 3) 84 9 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_4 : Holds (everyFrom (RO 4 3) 93 19 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_4 : everyFrom (RO 4 3) 93 19 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_5 : Holds (everyFrom (RO 4 3) 112 7 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_5 : everyFrom (RO 4 3) 112 7 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_6 : Holds (everyFrom (RO 4 3) 119 4 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_6 : everyFrom (RO 4 3) 119 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_7 : Holds (everyFrom (RO 4 3) 123 4 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_7 : everyFrom (RO 4 3) 123 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_3_8 : Holds (everyFrom (RO 4 3) 127 5 = true) := ⟨by decide +kernel⟩
+theorem v_4_3_8 : everyFrom (RO 4 3) 127 5 = true := by decide +kernel
 
 theorem v_4_3 : verifyStage (stages 4 (3+1)) (F 4 3) = true :=
   verifyStage_of_rows (stages 4 (3+1)) (F 4 3) 132 rfl
-    (every_append 132 (every_append 127 (every_append 123 (every_append 119 (every_append 112 (every_append 93 (every_append 84 (every_append 60 (every_append 52 (every_zero (RO 4 3)) v_4_3_0.out rfl) v_4_3_1.out rfl) v_4_3_2.out rfl) v_4_3_3.out rfl) v_4_3_4.out rfl) v_4_3_5.out rfl) v_4_3_6.out rfl) v_4_3_7.out rfl) v_4_3_8.out rfl)
+    (every_append 132 (every_append 127 (every_append 123 (every_append 119 (every_append 112 (every_append 93 (every_append 84 (every_append 60 (every_append 52 (every_zero (RO 4 3)) v_4_3_0 rfl) v_4_3_1 rfl) v_4_3_2 rfl) v_4_3_3 rfl) v_4_3_4 rfl) v_4_3_5 rfl) v_4_3_6 rfl) v_4_3_7 rfl) v_4_3_8 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_4_4_0 : Holds (everyFrom (RO 4 4) 0 177 = true) := ⟨by decide +kernel⟩
+theorem v_4_4_0 : everyFrom (RO 4 4) 0 177 = true := by decide +kernel
 
 theorem v_4_4 : verifyStage (stages 4 (4+1)) (F 4 4) = true :=
   verifyStage_of_rows (stages 4 (4+1)) (F 4 4) 177 rfl
-    (every_append 177 (every_zero (RO 4 4)) v_4_4_0.out rfl)
+    (every_append 177 (every_zero (RO 4 4)) v_4_4_0 rfl)
 
 theorem verified_4 : verifiedLayers stages 4 = true := by
   apply verifiedLayers_intro
@@ -1374,111 +1370,111 @@ theorem verified_4 : verifiedLayers stages 4 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_0_0 : Holds (everyFrom (RO 5 0) 0 20 = true) := ⟨by decide +kernel⟩
+theorem v_5_0_0 : everyFrom (RO 5 0) 0 20 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_0_1 : Holds (everyFrom (RO 5 0) 20 6 = true) := ⟨by decide +kernel⟩
+theorem v_5_0_1 : everyFrom (RO 5 0) 20 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_0_2 : Holds (everyFrom (RO 5 0) 26 14 = true) := ⟨by decide +kernel⟩
+theorem v_5_0_2 : everyFrom (RO 5 0) 26 14 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_0_3 : Holds (everyFrom (RO 5 0) 40 21 = true) := ⟨by decide +kernel⟩
+theorem v_5_0_3 : everyFrom (RO 5 0) 40 21 = true := by decide +kernel
 
 theorem v_5_0 : verifyStage (stages 5 (0+1)) (F 5 0) = true :=
   verifyStage_of_rows (stages 5 (0+1)) (F 5 0) 61 rfl
-    (every_append 61 (every_append 40 (every_append 26 (every_append 20 (every_zero (RO 5 0)) v_5_0_0.out rfl) v_5_0_1.out rfl) v_5_0_2.out rfl) v_5_0_3.out rfl)
+    (every_append 61 (every_append 40 (every_append 26 (every_append 20 (every_zero (RO 5 0)) v_5_0_0 rfl) v_5_0_1 rfl) v_5_0_2 rfl) v_5_0_3 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_0 : Holds (everyFrom (RO 5 1) 0 26 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_0 : everyFrom (RO 5 1) 0 26 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_1 : Holds (everyFrom (RO 5 1) 26 7 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_1 : everyFrom (RO 5 1) 26 7 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_2 : Holds (everyFrom (RO 5 1) 33 4 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_2 : everyFrom (RO 5 1) 33 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_3 : Holds (everyFrom (RO 5 1) 37 5 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_3 : everyFrom (RO 5 1) 37 5 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_4 : Holds (everyFrom (RO 5 1) 42 12 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_4 : everyFrom (RO 5 1) 42 12 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_5 : Holds (everyFrom (RO 5 1) 54 9 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_5 : everyFrom (RO 5 1) 54 9 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_6 : Holds (everyFrom (RO 5 1) 63 15 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_6 : everyFrom (RO 5 1) 63 15 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_1_7 : Holds (everyFrom (RO 5 1) 78 13 = true) := ⟨by decide +kernel⟩
+theorem v_5_1_7 : everyFrom (RO 5 1) 78 13 = true := by decide +kernel
 
 theorem v_5_1 : verifyStage (stages 5 (1+1)) (F 5 1) = true :=
   verifyStage_of_rows (stages 5 (1+1)) (F 5 1) 91 rfl
-    (every_append 91 (every_append 78 (every_append 63 (every_append 54 (every_append 42 (every_append 37 (every_append 33 (every_append 26 (every_zero (RO 5 1)) v_5_1_0.out rfl) v_5_1_1.out rfl) v_5_1_2.out rfl) v_5_1_3.out rfl) v_5_1_4.out rfl) v_5_1_5.out rfl) v_5_1_6.out rfl) v_5_1_7.out rfl)
+    (every_append 91 (every_append 78 (every_append 63 (every_append 54 (every_append 42 (every_append 37 (every_append 33 (every_append 26 (every_zero (RO 5 1)) v_5_1_0 rfl) v_5_1_1 rfl) v_5_1_2 rfl) v_5_1_3 rfl) v_5_1_4 rfl) v_5_1_5 rfl) v_5_1_6 rfl) v_5_1_7 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_0 : Holds (everyFrom (RO 5 2) 0 49 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_0 : everyFrom (RO 5 2) 0 49 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_1 : Holds (everyFrom (RO 5 2) 49 7 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_1 : everyFrom (RO 5 2) 49 7 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_2 : Holds (everyFrom (RO 5 2) 56 19 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_2 : everyFrom (RO 5 2) 56 19 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_3 : Holds (everyFrom (RO 5 2) 75 9 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_3 : everyFrom (RO 5 2) 75 9 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_4 : Holds (everyFrom (RO 5 2) 84 10 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_4 : everyFrom (RO 5 2) 84 10 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_5 : Holds (everyFrom (RO 5 2) 94 19 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_5 : everyFrom (RO 5 2) 94 19 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_6 : Holds (everyFrom (RO 5 2) 113 5 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_6 : everyFrom (RO 5 2) 113 5 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_7 : Holds (everyFrom (RO 5 2) 118 4 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_7 : everyFrom (RO 5 2) 118 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_8 : Holds (everyFrom (RO 5 2) 122 7 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_8 : everyFrom (RO 5 2) 122 7 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_2_9 : Holds (everyFrom (RO 5 2) 129 1 = true) := ⟨by decide +kernel⟩
+theorem v_5_2_9 : everyFrom (RO 5 2) 129 1 = true := by decide +kernel
 
 theorem v_5_2 : verifyStage (stages 5 (2+1)) (F 5 2) = true :=
   verifyStage_of_rows (stages 5 (2+1)) (F 5 2) 130 rfl
-    (every_append 130 (every_append 129 (every_append 122 (every_append 118 (every_append 113 (every_append 94 (every_append 84 (every_append 75 (every_append 56 (every_append 49 (every_zero (RO 5 2)) v_5_2_0.out rfl) v_5_2_1.out rfl) v_5_2_2.out rfl) v_5_2_3.out rfl) v_5_2_4.out rfl) v_5_2_5.out rfl) v_5_2_6.out rfl) v_5_2_7.out rfl) v_5_2_8.out rfl) v_5_2_9.out rfl)
+    (every_append 130 (every_append 129 (every_append 122 (every_append 118 (every_append 113 (every_append 94 (every_append 84 (every_append 75 (every_append 56 (every_append 49 (every_zero (RO 5 2)) v_5_2_0 rfl) v_5_2_1 rfl) v_5_2_2 rfl) v_5_2_3 rfl) v_5_2_4 rfl) v_5_2_5 rfl) v_5_2_6 rfl) v_5_2_7 rfl) v_5_2_8 rfl) v_5_2_9 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_5_3_0 : Holds (everyFrom (RO 5 3) 0 174 = true) := ⟨by decide +kernel⟩
+theorem v_5_3_0 : everyFrom (RO 5 3) 0 174 = true := by decide +kernel
 
 theorem v_5_3 : verifyStage (stages 5 (3+1)) (F 5 3) = true :=
   verifyStage_of_rows (stages 5 (3+1)) (F 5 3) 174 rfl
-    (every_append 174 (every_zero (RO 5 3)) v_5_3_0.out rfl)
+    (every_append 174 (every_zero (RO 5 3)) v_5_3_0 rfl)
 
 theorem verified_5 : verifiedLayers stages 5 = true := by
   apply verifiedLayers_intro
@@ -1495,107 +1491,107 @@ theorem verified_5 : verifiedLayers stages 5 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_0 : Holds (everyFrom (RO 6 0) 0 19 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_0 : everyFrom (RO 6 0) 0 19 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_1 : Holds (everyFrom (RO 6 0) 19 8 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_1 : everyFrom (RO 6 0) 19 8 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_2 : Holds (everyFrom (RO 6 0) 27 6 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_2 : everyFrom (RO 6 0) 27 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_3 : Holds (everyFrom (RO 6 0) 33 4 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_3 : everyFrom (RO 6 0) 33 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_4 : Holds (everyFrom (RO 6 0) 37 4 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_4 : everyFrom (RO 6 0) 37 4 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_5 : Holds (everyFrom (RO 6 0) 41 6 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_5 : everyFrom (RO 6 0) 41 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_6 : Holds (everyFrom (RO 6 0) 47 9 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_6 : everyFrom (RO 6 0) 47 9 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_7 : Holds (everyFrom (RO 6 0) 56 6 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_7 : everyFrom (RO 6 0) 56 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_8 : Holds (everyFrom (RO 6 0) 62 8 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_8 : everyFrom (RO 6 0) 62 8 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_9 : Holds (everyFrom (RO 6 0) 70 7 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_9 : everyFrom (RO 6 0) 70 7 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_10 : Holds (everyFrom (RO 6 0) 77 5 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_10 : everyFrom (RO 6 0) 77 5 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_0_11 : Holds (everyFrom (RO 6 0) 82 12 = true) := ⟨by decide +kernel⟩
+theorem v_6_0_11 : everyFrom (RO 6 0) 82 12 = true := by decide +kernel
 
 theorem v_6_0 : verifyStage (stages 6 (0+1)) (F 6 0) = true :=
   verifyStage_of_rows (stages 6 (0+1)) (F 6 0) 94 rfl
-    (every_append 94 (every_append 82 (every_append 77 (every_append 70 (every_append 62 (every_append 56 (every_append 47 (every_append 41 (every_append 37 (every_append 33 (every_append 27 (every_append 19 (every_zero (RO 6 0)) v_6_0_0.out rfl) v_6_0_1.out rfl) v_6_0_2.out rfl) v_6_0_3.out rfl) v_6_0_4.out rfl) v_6_0_5.out rfl) v_6_0_6.out rfl) v_6_0_7.out rfl) v_6_0_8.out rfl) v_6_0_9.out rfl) v_6_0_10.out rfl) v_6_0_11.out rfl)
+    (every_append 94 (every_append 82 (every_append 77 (every_append 70 (every_append 62 (every_append 56 (every_append 47 (every_append 41 (every_append 37 (every_append 33 (every_append 27 (every_append 19 (every_zero (RO 6 0)) v_6_0_0 rfl) v_6_0_1 rfl) v_6_0_2 rfl) v_6_0_3 rfl) v_6_0_4 rfl) v_6_0_5 rfl) v_6_0_6 rfl) v_6_0_7 rfl) v_6_0_8 rfl) v_6_0_9 rfl) v_6_0_10 rfl) v_6_0_11 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_0 : Holds (everyFrom (RO 6 1) 0 52 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_0 : everyFrom (RO 6 1) 0 52 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_1 : Holds (everyFrom (RO 6 1) 52 5 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_1 : everyFrom (RO 6 1) 52 5 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_2 : Holds (everyFrom (RO 6 1) 57 17 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_2 : everyFrom (RO 6 1) 57 17 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_3 : Holds (everyFrom (RO 6 1) 74 14 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_3 : everyFrom (RO 6 1) 74 14 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_4 : Holds (everyFrom (RO 6 1) 88 8 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_4 : everyFrom (RO 6 1) 88 8 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_5 : Holds (everyFrom (RO 6 1) 96 19 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_5 : everyFrom (RO 6 1) 96 19 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_6 : Holds (everyFrom (RO 6 1) 115 6 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_6 : everyFrom (RO 6 1) 115 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_7 : Holds (everyFrom (RO 6 1) 121 3 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_7 : everyFrom (RO 6 1) 121 3 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_8 : Holds (everyFrom (RO 6 1) 124 3 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_8 : everyFrom (RO 6 1) 124 3 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_1_9 : Holds (everyFrom (RO 6 1) 127 6 = true) := ⟨by decide +kernel⟩
+theorem v_6_1_9 : everyFrom (RO 6 1) 127 6 = true := by decide +kernel
 
 theorem v_6_1 : verifyStage (stages 6 (1+1)) (F 6 1) = true :=
   verifyStage_of_rows (stages 6 (1+1)) (F 6 1) 133 rfl
-    (every_append 133 (every_append 127 (every_append 124 (every_append 121 (every_append 115 (every_append 96 (every_append 88 (every_append 74 (every_append 57 (every_append 52 (every_zero (RO 6 1)) v_6_1_0.out rfl) v_6_1_1.out rfl) v_6_1_2.out rfl) v_6_1_3.out rfl) v_6_1_4.out rfl) v_6_1_5.out rfl) v_6_1_6.out rfl) v_6_1_7.out rfl) v_6_1_8.out rfl) v_6_1_9.out rfl)
+    (every_append 133 (every_append 127 (every_append 124 (every_append 121 (every_append 115 (every_append 96 (every_append 88 (every_append 74 (every_append 57 (every_append 52 (every_zero (RO 6 1)) v_6_1_0 rfl) v_6_1_1 rfl) v_6_1_2 rfl) v_6_1_3 rfl) v_6_1_4 rfl) v_6_1_5 rfl) v_6_1_6 rfl) v_6_1_7 rfl) v_6_1_8 rfl) v_6_1_9 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_6_2_0 : Holds (everyFrom (RO 6 2) 0 180 = true) := ⟨by decide +kernel⟩
+theorem v_6_2_0 : everyFrom (RO 6 2) 0 180 = true := by decide +kernel
 
 theorem v_6_2 : verifyStage (stages 6 (2+1)) (F 6 2) = true :=
   verifyStage_of_rows (stages 6 (2+1)) (F 6 2) 180 rfl
-    (every_append 180 (every_zero (RO 6 2)) v_6_2_0.out rfl)
+    (every_append 180 (every_zero (RO 6 2)) v_6_2_0 rfl)
 
 theorem verified_6 : verifiedLayers stages 6 = true := by
   apply verifiedLayers_intro
@@ -1612,55 +1608,55 @@ theorem verified_6 : verifiedLayers stages 6 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_0 : Holds (everyFrom (RO 7 0) 0 56 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_0 : everyFrom (RO 7 0) 0 56 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_1 : Holds (everyFrom (RO 7 0) 56 5 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_1 : everyFrom (RO 7 0) 56 5 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_2 : Holds (everyFrom (RO 7 0) 61 18 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_2 : everyFrom (RO 7 0) 61 18 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_3 : Holds (everyFrom (RO 7 0) 79 13 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_3 : everyFrom (RO 7 0) 79 13 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_4 : Holds (everyFrom (RO 7 0) 92 6 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_4 : everyFrom (RO 7 0) 92 6 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_5 : Holds (everyFrom (RO 7 0) 98 17 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_5 : everyFrom (RO 7 0) 98 17 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_6 : Holds (everyFrom (RO 7 0) 115 10 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_6 : everyFrom (RO 7 0) 115 10 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_7 : Holds (everyFrom (RO 7 0) 125 3 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_7 : everyFrom (RO 7 0) 125 3 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_8 : Holds (everyFrom (RO 7 0) 128 3 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_8 : everyFrom (RO 7 0) 128 3 = true := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_0_9 : Holds (everyFrom (RO 7 0) 131 6 = true) := ⟨by decide +kernel⟩
+theorem v_7_0_9 : everyFrom (RO 7 0) 131 6 = true := by decide +kernel
 
 theorem v_7_0 : verifyStage (stages 7 (0+1)) (F 7 0) = true :=
   verifyStage_of_rows (stages 7 (0+1)) (F 7 0) 137 rfl
-    (every_append 137 (every_append 131 (every_append 128 (every_append 125 (every_append 115 (every_append 98 (every_append 92 (every_append 79 (every_append 61 (every_append 56 (every_zero (RO 7 0)) v_7_0_0.out rfl) v_7_0_1.out rfl) v_7_0_2.out rfl) v_7_0_3.out rfl) v_7_0_4.out rfl) v_7_0_5.out rfl) v_7_0_6.out rfl) v_7_0_7.out rfl) v_7_0_8.out rfl) v_7_0_9.out rfl)
+    (every_append 137 (every_append 131 (every_append 128 (every_append 125 (every_append 115 (every_append 98 (every_append 92 (every_append 79 (every_append 61 (every_append 56 (every_zero (RO 7 0)) v_7_0_0 rfl) v_7_0_1 rfl) v_7_0_2 rfl) v_7_0_3 rfl) v_7_0_4 rfl) v_7_0_5 rfl) v_7_0_6 rfl) v_7_0_7 rfl) v_7_0_8 rfl) v_7_0_9 rfl)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_7_1_0 : Holds (everyFrom (RO 7 1) 0 186 = true) := ⟨by decide +kernel⟩
+theorem v_7_1_0 : everyFrom (RO 7 1) 0 186 = true := by decide +kernel
 
 theorem v_7_1 : verifyStage (stages 7 (1+1)) (F 7 1) = true :=
   verifyStage_of_rows (stages 7 (1+1)) (F 7 1) 186 rfl
-    (every_append 186 (every_zero (RO 7 1)) v_7_1_0.out rfl)
+    (every_append 186 (every_zero (RO 7 1)) v_7_1_0 rfl)
 
 theorem verified_7 : verifiedLayers stages 7 = true := by
   apply verifiedLayers_intro
@@ -1677,11 +1673,11 @@ theorem verified_7 : verifiedLayers stages 7 = true := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def v_8_0_0 : Holds (everyFrom (RO 8 0) 0 179 = true) := ⟨by decide +kernel⟩
+theorem v_8_0_0 : everyFrom (RO 8 0) 0 179 = true := by decide +kernel
 
 theorem v_8_0 : verifyStage (stages 8 (0+1)) (F 8 0) = true :=
   verifyStage_of_rows (stages 8 (0+1)) (F 8 0) 179 rfl
-    (every_append 179 (every_zero (RO 8 0)) v_8_0_0.out rfl)
+    (every_append 179 (every_zero (RO 8 0)) v_8_0_0 rfl)
 
 theorem verified_8 : verifiedLayers stages 8 = true := by
   apply verifiedLayers_intro
@@ -2183,361 +2179,361 @@ abbrev m153_152_151 : ℕ := addMask m153_152 151
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_151_c0 : Holds (NoRange K4 m153_152_151 84 119) := ⟨by decide +kernel⟩
+theorem b153_152_151_c0 : NoRange K4 m153_152_151 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_151_c1 : Holds (NoRange K4 m153_152_151 119 134) := ⟨by decide +kernel⟩
+theorem b153_152_151_c1 : NoRange K4 m153_152_151 119 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_151_c2 : Holds (NoRange K4 m153_152_151 134 142) := ⟨by decide +kernel⟩
+theorem b153_152_151_c2 : NoRange K4 m153_152_151 134 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_151_c3 : Holds (NoRange K4 m153_152_151 142 149) := ⟨by decide +kernel⟩
+theorem b153_152_151_c3 : NoRange K4 m153_152_151 142 149 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_151_c4 : Holds (NoRange K4 m153_152_151 149 151) := ⟨by decide +kernel⟩
+theorem b153_152_151_c4 : NoRange K4 m153_152_151 149 151 := by decide +kernel
 
 theorem no153_152_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 151 m153_152_151 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_152_151_c0.out)
-      (reject4 ctx b153_152_151_c1.out))
-      (join (reject4 ctx b153_152_151_c2.out)
-      (join (reject4 ctx b153_152_151_c3.out)
-      (reject4 ctx b153_152_151_c4.out)))
+    join (join (reject4 ctx b153_152_151_c0)
+      (reject4 ctx b153_152_151_c1))
+      (join (reject4 ctx b153_152_151_c2)
+      (join (reject4 ctx b153_152_151_c3)
+      (reject4 ctx b153_152_151_c4)))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_150_c0 : Holds (NoRange K4 m153_152_150 84 139) := ⟨by decide +kernel⟩
+theorem b153_152_150_c0 : NoRange K4 m153_152_150 84 139 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_150_c1 : Holds (NoRange K4 m153_152_150 139 150) := ⟨by decide +kernel⟩
+theorem b153_152_150_c1 : NoRange K4 m153_152_150 139 150 := by decide +kernel
 
 theorem no153_152_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 150 m153_152_150 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_150_c0.out)
-      (reject4 ctx b153_152_150_c1.out)
+    join (reject4 ctx b153_152_150_c0)
+      (reject4 ctx b153_152_150_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_149_c0 : Holds (NoRange K4 m153_152_149 84 130) := ⟨by decide +kernel⟩
+theorem b153_152_149_c0 : NoRange K4 m153_152_149 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_149_c1 : Holds (NoRange K4 m153_152_149 130 145) := ⟨by decide +kernel⟩
+theorem b153_152_149_c1 : NoRange K4 m153_152_149 130 145 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_149_c2 : Holds (NoRange K4 m153_152_149 145 149) := ⟨by decide +kernel⟩
+theorem b153_152_149_c2 : NoRange K4 m153_152_149 145 149 := by decide +kernel
 
 theorem no153_152_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 149 m153_152_149 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_149_c0.out)
-      (join (reject4 ctx b153_152_149_c1.out)
-      (reject4 ctx b153_152_149_c2.out))
+    join (reject4 ctx b153_152_149_c0)
+      (join (reject4 ctx b153_152_149_c1)
+      (reject4 ctx b153_152_149_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_148_c0 : Holds (NoRange K4 m153_152_148 84 137) := ⟨by decide +kernel⟩
+theorem b153_152_148_c0 : NoRange K4 m153_152_148 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_148_c1 : Holds (NoRange K4 m153_152_148 137 148) := ⟨by decide +kernel⟩
+theorem b153_152_148_c1 : NoRange K4 m153_152_148 137 148 := by decide +kernel
 
 theorem no153_152_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m153_152_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_148_c0.out)
-      (reject4 ctx b153_152_148_c1.out)
+    join (reject4 ctx b153_152_148_c0)
+      (reject4 ctx b153_152_148_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_147_c0 : Holds (NoRange K4 m153_152_147 84 120) := ⟨by decide +kernel⟩
+theorem b153_152_147_c0 : NoRange K4 m153_152_147 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_147_c1 : Holds (NoRange K4 m153_152_147 120 134) := ⟨by decide +kernel⟩
+theorem b153_152_147_c1 : NoRange K4 m153_152_147 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_147_c2 : Holds (NoRange K4 m153_152_147 134 142) := ⟨by decide +kernel⟩
+theorem b153_152_147_c2 : NoRange K4 m153_152_147 134 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_147_c3 : Holds (NoRange K4 m153_152_147 142 147) := ⟨by decide +kernel⟩
+theorem b153_152_147_c3 : NoRange K4 m153_152_147 142 147 := by decide +kernel
 
 theorem no153_152_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m153_152_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_152_147_c0.out)
-      (reject4 ctx b153_152_147_c1.out))
-      (join (reject4 ctx b153_152_147_c2.out)
-      (reject4 ctx b153_152_147_c3.out))
+    join (join (reject4 ctx b153_152_147_c0)
+      (reject4 ctx b153_152_147_c1))
+      (join (reject4 ctx b153_152_147_c2)
+      (reject4 ctx b153_152_147_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_145_c0 : Holds (NoRange K4 m153_152_145 84 120) := ⟨by decide +kernel⟩
+theorem b153_152_145_c0 : NoRange K4 m153_152_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_145_c1 : Holds (NoRange K4 m153_152_145 120 132) := ⟨by decide +kernel⟩
+theorem b153_152_145_c1 : NoRange K4 m153_152_145 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_145_c2 : Holds (NoRange K4 m153_152_145 132 141) := ⟨by decide +kernel⟩
+theorem b153_152_145_c2 : NoRange K4 m153_152_145 132 141 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_145_c3 : Holds (NoRange K4 m153_152_145 141 145) := ⟨by decide +kernel⟩
+theorem b153_152_145_c3 : NoRange K4 m153_152_145 141 145 := by decide +kernel
 
 theorem no153_152_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_152_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_152_145_c0.out)
-      (reject4 ctx b153_152_145_c1.out))
-      (join (reject4 ctx b153_152_145_c2.out)
-      (reject4 ctx b153_152_145_c3.out))
+    join (join (reject4 ctx b153_152_145_c0)
+      (reject4 ctx b153_152_145_c1))
+      (join (reject4 ctx b153_152_145_c2)
+      (reject4 ctx b153_152_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_144_c0 : Holds (NoRange K4 m153_152_144 84 136) := ⟨by decide +kernel⟩
+theorem b153_152_144_c0 : NoRange K4 m153_152_144 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_144_c1 : Holds (NoRange K4 m153_152_144 136 144) := ⟨by decide +kernel⟩
+theorem b153_152_144_c1 : NoRange K4 m153_152_144 136 144 := by decide +kernel
 
 theorem no153_152_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_152_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_144_c0.out)
-      (reject4 ctx b153_152_144_c1.out)
+    join (reject4 ctx b153_152_144_c0)
+      (reject4 ctx b153_152_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_143_c0 : Holds (NoRange K4 m153_152_143 84 133) := ⟨by decide +kernel⟩
+theorem b153_152_143_c0 : NoRange K4 m153_152_143 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_143_c1 : Holds (NoRange K4 m153_152_143 133 143) := ⟨by decide +kernel⟩
+theorem b153_152_143_c1 : NoRange K4 m153_152_143 133 143 := by decide +kernel
 
 theorem no153_152_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_152_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_143_c0.out)
-      (reject4 ctx b153_152_143_c1.out)
+    join (reject4 ctx b153_152_143_c0)
+      (reject4 ctx b153_152_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_142_c0 : Holds (NoRange K4 m153_152_142 84 131) := ⟨by decide +kernel⟩
+theorem b153_152_142_c0 : NoRange K4 m153_152_142 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_142_c1 : Holds (NoRange K4 m153_152_142 131 142) := ⟨by decide +kernel⟩
+theorem b153_152_142_c1 : NoRange K4 m153_152_142 131 142 := by decide +kernel
 
 theorem no153_152_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_152_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_142_c0.out)
-      (reject4 ctx b153_152_142_c1.out)
+    join (reject4 ctx b153_152_142_c0)
+      (reject4 ctx b153_152_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_141_c0 : Holds (NoRange K4 m153_152_141 84 136) := ⟨by decide +kernel⟩
+theorem b153_152_141_c0 : NoRange K4 m153_152_141 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_141_c1 : Holds (NoRange K4 m153_152_141 136 141) := ⟨by decide +kernel⟩
+theorem b153_152_141_c1 : NoRange K4 m153_152_141 136 141 := by decide +kernel
 
 theorem no153_152_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_152_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_141_c0.out)
-      (reject4 ctx b153_152_141_c1.out)
+    join (reject4 ctx b153_152_141_c0)
+      (reject4 ctx b153_152_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_140_c0 : Holds (NoRange K4 m153_152_140 84 128) := ⟨by decide +kernel⟩
+theorem b153_152_140_c0 : NoRange K4 m153_152_140 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_140_c1 : Holds (NoRange K4 m153_152_140 128 140) := ⟨by decide +kernel⟩
+theorem b153_152_140_c1 : NoRange K4 m153_152_140 128 140 := by decide +kernel
 
 theorem no153_152_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_152_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_140_c0.out)
-      (reject4 ctx b153_152_140_c1.out)
+    join (reject4 ctx b153_152_140_c0)
+      (reject4 ctx b153_152_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_139_c0 : Holds (NoRange K4 m153_152_139 84 127) := ⟨by decide +kernel⟩
+theorem b153_152_139_c0 : NoRange K4 m153_152_139 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_139_c1 : Holds (NoRange K4 m153_152_139 127 139) := ⟨by decide +kernel⟩
+theorem b153_152_139_c1 : NoRange K4 m153_152_139 127 139 := by decide +kernel
 
 theorem no153_152_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_152_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_139_c0.out)
-      (reject4 ctx b153_152_139_c1.out)
+    join (reject4 ctx b153_152_139_c0)
+      (reject4 ctx b153_152_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_138_c0 : Holds (NoRange K4 m153_152_138 84 135) := ⟨by decide +kernel⟩
+theorem b153_152_138_c0 : NoRange K4 m153_152_138 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_138_c1 : Holds (NoRange K4 m153_152_138 135 138) := ⟨by decide +kernel⟩
+theorem b153_152_138_c1 : NoRange K4 m153_152_138 135 138 := by decide +kernel
 
 theorem no153_152_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_152_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_138_c0.out)
-      (reject4 ctx b153_152_138_c1.out)
+    join (reject4 ctx b153_152_138_c0)
+      (reject4 ctx b153_152_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_137_c0 : Holds (NoRange K4 m153_152_137 84 133) := ⟨by decide +kernel⟩
+theorem b153_152_137_c0 : NoRange K4 m153_152_137 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_137_c1 : Holds (NoRange K4 m153_152_137 133 137) := ⟨by decide +kernel⟩
+theorem b153_152_137_c1 : NoRange K4 m153_152_137 133 137 := by decide +kernel
 
 theorem no153_152_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_152_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_137_c0.out)
-      (reject4 ctx b153_152_137_c1.out)
+    join (reject4 ctx b153_152_137_c0)
+      (reject4 ctx b153_152_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_136_c0 : Holds (NoRange K4 m153_152_136 84 133) := ⟨by decide +kernel⟩
+theorem b153_152_136_c0 : NoRange K4 m153_152_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_136_c1 : Holds (NoRange K4 m153_152_136 133 136) := ⟨by decide +kernel⟩
+theorem b153_152_136_c1 : NoRange K4 m153_152_136 133 136 := by decide +kernel
 
 theorem no153_152_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_152_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_152_136_c0.out)
-      (reject4 ctx b153_152_136_c1.out)
+    join (reject4 ctx b153_152_136_c0)
+      (reject4 ctx b153_152_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c0 : Holds (NoRange K5 m153_152 107 111) := ⟨by decide +kernel⟩
+theorem b153_152_c0 : NoRange K5 m153_152 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c1 : Holds (NoRange K5 m153_152 111 114) := ⟨by decide +kernel⟩
+theorem b153_152_c1 : NoRange K5 m153_152 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c2 : Holds (NoRange K5 m153_152 114 116) := ⟨by decide +kernel⟩
+theorem b153_152_c2 : NoRange K5 m153_152 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c3 : Holds (NoRange K5 m153_152 116 118) := ⟨by decide +kernel⟩
+theorem b153_152_c3 : NoRange K5 m153_152 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c4 : Holds (NoRange K5 m153_152 118 120) := ⟨by decide +kernel⟩
+theorem b153_152_c4 : NoRange K5 m153_152 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c5 : Holds (NoRange K5 m153_152 120 122) := ⟨by decide +kernel⟩
+theorem b153_152_c5 : NoRange K5 m153_152 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c6 : Holds (NoRange K5 m153_152 122 123) := ⟨by decide +kernel⟩
+theorem b153_152_c6 : NoRange K5 m153_152 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c7 : Holds (NoRange K5 m153_152 123 124) := ⟨by decide +kernel⟩
+theorem b153_152_c7 : NoRange K5 m153_152 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c8 : Holds (NoRange K5 m153_152 124 125) := ⟨by decide +kernel⟩
+theorem b153_152_c8 : NoRange K5 m153_152 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c9 : Holds (NoRange K5 m153_152 125 126) := ⟨by decide +kernel⟩
+theorem b153_152_c9 : NoRange K5 m153_152 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c10 : Holds (NoRange K5 m153_152 126 127) := ⟨by decide +kernel⟩
+theorem b153_152_c10 : NoRange K5 m153_152 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c11 : Holds (NoRange K5 m153_152 127 128) := ⟨by decide +kernel⟩
+theorem b153_152_c11 : NoRange K5 m153_152 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c12 : Holds (NoRange K5 m153_152 128 129) := ⟨by decide +kernel⟩
+theorem b153_152_c12 : NoRange K5 m153_152 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c13 : Holds (NoRange K5 m153_152 129 130) := ⟨by decide +kernel⟩
+theorem b153_152_c13 : NoRange K5 m153_152 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c14 : Holds (NoRange K5 m153_152 130 131) := ⟨by decide +kernel⟩
+theorem b153_152_c14 : NoRange K5 m153_152 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c15 : Holds (NoRange K5 m153_152 131 132) := ⟨by decide +kernel⟩
+theorem b153_152_c15 : NoRange K5 m153_152 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c16 : Holds (NoRange K5 m153_152 132 133) := ⟨by decide +kernel⟩
+theorem b153_152_c16 : NoRange K5 m153_152 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c17 : Holds (NoRange K5 m153_152 133 134) := ⟨by decide +kernel⟩
+theorem b153_152_c17 : NoRange K5 m153_152 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c18 : Holds (NoRange K5 m153_152 134 135) := ⟨by decide +kernel⟩
+theorem b153_152_c18 : NoRange K5 m153_152 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c19 : Holds (NoRange K5 m153_152 135 136) := ⟨by decide +kernel⟩
+theorem b153_152_c19 : NoRange K5 m153_152 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_152_c30 : Holds (NoRange K5 m153_152 146 147) := ⟨by decide +kernel⟩
+theorem b153_152_c30 : NoRange K5 m153_152 146 147 := by decide +kernel
 
 theorem no153_152 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 152 m153_152 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b153_152_c0.out)
-      (reject5 ctx b153_152_c1.out))
-      (join (reject5 ctx b153_152_c2.out)
-      (reject5 ctx b153_152_c3.out)))
-      (join (join (reject5 ctx b153_152_c4.out)
-      (reject5 ctx b153_152_c5.out))
-      (join (reject5 ctx b153_152_c6.out)
-      (join (reject5 ctx b153_152_c7.out)
-      (reject5 ctx b153_152_c8.out)))))
-      (join (join (join (reject5 ctx b153_152_c9.out)
-      (reject5 ctx b153_152_c10.out))
-      (join (reject5 ctx b153_152_c11.out)
-      (reject5 ctx b153_152_c12.out)))
-      (join (join (reject5 ctx b153_152_c13.out)
-      (reject5 ctx b153_152_c14.out))
-      (join (reject5 ctx b153_152_c15.out)
-      (join (reject5 ctx b153_152_c16.out)
-      (reject5 ctx b153_152_c17.out))))))
-      (join (join (join (join (reject5 ctx b153_152_c18.out)
-      (reject5 ctx b153_152_c19.out))
+    join (join (join (join (join (reject5 ctx b153_152_c0)
+      (reject5 ctx b153_152_c1))
+      (join (reject5 ctx b153_152_c2)
+      (reject5 ctx b153_152_c3)))
+      (join (join (reject5 ctx b153_152_c4)
+      (reject5 ctx b153_152_c5))
+      (join (reject5 ctx b153_152_c6)
+      (join (reject5 ctx b153_152_c7)
+      (reject5 ctx b153_152_c8)))))
+      (join (join (join (reject5 ctx b153_152_c9)
+      (reject5 ctx b153_152_c10))
+      (join (reject5 ctx b153_152_c11)
+      (reject5 ctx b153_152_c12)))
+      (join (join (reject5 ctx b153_152_c13)
+      (reject5 ctx b153_152_c14))
+      (join (reject5 ctx b153_152_c15)
+      (join (reject5 ctx b153_152_c16)
+      (reject5 ctx b153_152_c17))))))
+      (join (join (join (join (reject5 ctx b153_152_c18)
+      (reject5 ctx b153_152_c19))
       (join (single (no153_152_136 ctx))
       (single (no153_152_137 ctx))))
       (join (join (single (no153_152_138 ctx))
@@ -2548,7 +2544,7 @@ theorem no153_152 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (join (join (join (single (no153_152_143 ctx))
       (single (no153_152_144 ctx)))
       (join (single (no153_152_145 ctx))
-      (reject5 ctx b153_152_c30.out)))
+      (reject5 ctx b153_152_c30)))
       (join (join (single (no153_152_147 ctx))
       (single (no153_152_148 ctx)))
       (join (single (no153_152_149 ctx))
@@ -2557,327 +2553,327 @@ theorem no153_152 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_150_c0 : Holds (NoRange K4 m153_151_150 84 139) := ⟨by decide +kernel⟩
+theorem b153_151_150_c0 : NoRange K4 m153_151_150 84 139 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_150_c1 : Holds (NoRange K4 m153_151_150 139 150) := ⟨by decide +kernel⟩
+theorem b153_151_150_c1 : NoRange K4 m153_151_150 139 150 := by decide +kernel
 
 theorem no153_151_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 150 m153_151_150 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_150_c0.out)
-      (reject4 ctx b153_151_150_c1.out)
+    join (reject4 ctx b153_151_150_c0)
+      (reject4 ctx b153_151_150_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_149_c0 : Holds (NoRange K4 m153_151_149 84 124) := ⟨by decide +kernel⟩
+theorem b153_151_149_c0 : NoRange K4 m153_151_149 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_149_c1 : Holds (NoRange K4 m153_151_149 124 138) := ⟨by decide +kernel⟩
+theorem b153_151_149_c1 : NoRange K4 m153_151_149 124 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_149_c2 : Holds (NoRange K4 m153_151_149 138 148) := ⟨by decide +kernel⟩
+theorem b153_151_149_c2 : NoRange K4 m153_151_149 138 148 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_149_c3 : Holds (NoRange K4 m153_151_149 148 149) := ⟨by decide +kernel⟩
+theorem b153_151_149_c3 : NoRange K4 m153_151_149 148 149 := by decide +kernel
 
 theorem no153_151_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 149 m153_151_149 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_151_149_c0.out)
-      (reject4 ctx b153_151_149_c1.out))
-      (join (reject4 ctx b153_151_149_c2.out)
-      (reject4 ctx b153_151_149_c3.out))
+    join (join (reject4 ctx b153_151_149_c0)
+      (reject4 ctx b153_151_149_c1))
+      (join (reject4 ctx b153_151_149_c2)
+      (reject4 ctx b153_151_149_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_148_c0 : Holds (NoRange K4 m153_151_148 84 131) := ⟨by decide +kernel⟩
+theorem b153_151_148_c0 : NoRange K4 m153_151_148 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_148_c1 : Holds (NoRange K4 m153_151_148 131 144) := ⟨by decide +kernel⟩
+theorem b153_151_148_c1 : NoRange K4 m153_151_148 131 144 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_148_c2 : Holds (NoRange K4 m153_151_148 144 148) := ⟨by decide +kernel⟩
+theorem b153_151_148_c2 : NoRange K4 m153_151_148 144 148 := by decide +kernel
 
 theorem no153_151_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m153_151_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_148_c0.out)
-      (join (reject4 ctx b153_151_148_c1.out)
-      (reject4 ctx b153_151_148_c2.out))
+    join (reject4 ctx b153_151_148_c0)
+      (join (reject4 ctx b153_151_148_c1)
+      (reject4 ctx b153_151_148_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_147_c0 : Holds (NoRange K4 m153_151_147 84 132) := ⟨by decide +kernel⟩
+theorem b153_151_147_c0 : NoRange K4 m153_151_147 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_147_c1 : Holds (NoRange K4 m153_151_147 132 143) := ⟨by decide +kernel⟩
+theorem b153_151_147_c1 : NoRange K4 m153_151_147 132 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_147_c2 : Holds (NoRange K4 m153_151_147 143 147) := ⟨by decide +kernel⟩
+theorem b153_151_147_c2 : NoRange K4 m153_151_147 143 147 := by decide +kernel
 
 theorem no153_151_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m153_151_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_147_c0.out)
-      (join (reject4 ctx b153_151_147_c1.out)
-      (reject4 ctx b153_151_147_c2.out))
+    join (reject4 ctx b153_151_147_c0)
+      (join (reject4 ctx b153_151_147_c1)
+      (reject4 ctx b153_151_147_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_146_c0 : Holds (NoRange K4 m153_151_146 84 135) := ⟨by decide +kernel⟩
+theorem b153_151_146_c0 : NoRange K4 m153_151_146 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_146_c1 : Holds (NoRange K4 m153_151_146 135 146) := ⟨by decide +kernel⟩
+theorem b153_151_146_c1 : NoRange K4 m153_151_146 135 146 := by decide +kernel
 
 theorem no153_151_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m153_151_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_146_c0.out)
-      (reject4 ctx b153_151_146_c1.out)
+    join (reject4 ctx b153_151_146_c0)
+      (reject4 ctx b153_151_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_144_c0 : Holds (NoRange K4 m153_151_144 84 135) := ⟨by decide +kernel⟩
+theorem b153_151_144_c0 : NoRange K4 m153_151_144 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_144_c1 : Holds (NoRange K4 m153_151_144 135 144) := ⟨by decide +kernel⟩
+theorem b153_151_144_c1 : NoRange K4 m153_151_144 135 144 := by decide +kernel
 
 theorem no153_151_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_151_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_144_c0.out)
-      (reject4 ctx b153_151_144_c1.out)
+    join (reject4 ctx b153_151_144_c0)
+      (reject4 ctx b153_151_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_143_c0 : Holds (NoRange K4 m153_151_143 84 124) := ⟨by decide +kernel⟩
+theorem b153_151_143_c0 : NoRange K4 m153_151_143 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_143_c1 : Holds (NoRange K4 m153_151_143 124 138) := ⟨by decide +kernel⟩
+theorem b153_151_143_c1 : NoRange K4 m153_151_143 124 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_143_c2 : Holds (NoRange K4 m153_151_143 138 143) := ⟨by decide +kernel⟩
+theorem b153_151_143_c2 : NoRange K4 m153_151_143 138 143 := by decide +kernel
 
 theorem no153_151_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_151_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_143_c0.out)
-      (join (reject4 ctx b153_151_143_c1.out)
-      (reject4 ctx b153_151_143_c2.out))
+    join (reject4 ctx b153_151_143_c0)
+      (join (reject4 ctx b153_151_143_c1)
+      (reject4 ctx b153_151_143_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_142_c0 : Holds (NoRange K4 m153_151_142 84 133) := ⟨by decide +kernel⟩
+theorem b153_151_142_c0 : NoRange K4 m153_151_142 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_142_c1 : Holds (NoRange K4 m153_151_142 133 142) := ⟨by decide +kernel⟩
+theorem b153_151_142_c1 : NoRange K4 m153_151_142 133 142 := by decide +kernel
 
 theorem no153_151_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_151_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_142_c0.out)
-      (reject4 ctx b153_151_142_c1.out)
+    join (reject4 ctx b153_151_142_c0)
+      (reject4 ctx b153_151_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_140_c0 : Holds (NoRange K4 m153_151_140 84 131) := ⟨by decide +kernel⟩
+theorem b153_151_140_c0 : NoRange K4 m153_151_140 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_140_c1 : Holds (NoRange K4 m153_151_140 131 140) := ⟨by decide +kernel⟩
+theorem b153_151_140_c1 : NoRange K4 m153_151_140 131 140 := by decide +kernel
 
 theorem no153_151_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_151_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_140_c0.out)
-      (reject4 ctx b153_151_140_c1.out)
+    join (reject4 ctx b153_151_140_c0)
+      (reject4 ctx b153_151_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_139_c0 : Holds (NoRange K4 m153_151_139 84 134) := ⟨by decide +kernel⟩
+theorem b153_151_139_c0 : NoRange K4 m153_151_139 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_139_c1 : Holds (NoRange K4 m153_151_139 134 139) := ⟨by decide +kernel⟩
+theorem b153_151_139_c1 : NoRange K4 m153_151_139 134 139 := by decide +kernel
 
 theorem no153_151_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_151_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_139_c0.out)
-      (reject4 ctx b153_151_139_c1.out)
+    join (reject4 ctx b153_151_139_c0)
+      (reject4 ctx b153_151_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_138_c0 : Holds (NoRange K4 m153_151_138 84 133) := ⟨by decide +kernel⟩
+theorem b153_151_138_c0 : NoRange K4 m153_151_138 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_138_c1 : Holds (NoRange K4 m153_151_138 133 138) := ⟨by decide +kernel⟩
+theorem b153_151_138_c1 : NoRange K4 m153_151_138 133 138 := by decide +kernel
 
 theorem no153_151_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_151_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_138_c0.out)
-      (reject4 ctx b153_151_138_c1.out)
+    join (reject4 ctx b153_151_138_c0)
+      (reject4 ctx b153_151_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_137_c0 : Holds (NoRange K4 m153_151_137 84 134) := ⟨by decide +kernel⟩
+theorem b153_151_137_c0 : NoRange K4 m153_151_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_137_c1 : Holds (NoRange K4 m153_151_137 134 137) := ⟨by decide +kernel⟩
+theorem b153_151_137_c1 : NoRange K4 m153_151_137 134 137 := by decide +kernel
 
 theorem no153_151_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_151_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_137_c0.out)
-      (reject4 ctx b153_151_137_c1.out)
+    join (reject4 ctx b153_151_137_c0)
+      (reject4 ctx b153_151_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_136_c0 : Holds (NoRange K4 m153_151_136 84 132) := ⟨by decide +kernel⟩
+theorem b153_151_136_c0 : NoRange K4 m153_151_136 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_136_c1 : Holds (NoRange K4 m153_151_136 132 136) := ⟨by decide +kernel⟩
+theorem b153_151_136_c1 : NoRange K4 m153_151_136 132 136 := by decide +kernel
 
 theorem no153_151_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_151_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_151_136_c0.out)
-      (reject4 ctx b153_151_136_c1.out)
+    join (reject4 ctx b153_151_136_c0)
+      (reject4 ctx b153_151_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c0 : Holds (NoRange K5 m153_151 107 111) := ⟨by decide +kernel⟩
+theorem b153_151_c0 : NoRange K5 m153_151 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c1 : Holds (NoRange K5 m153_151 111 114) := ⟨by decide +kernel⟩
+theorem b153_151_c1 : NoRange K5 m153_151 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c2 : Holds (NoRange K5 m153_151 114 117) := ⟨by decide +kernel⟩
+theorem b153_151_c2 : NoRange K5 m153_151 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c3 : Holds (NoRange K5 m153_151 117 119) := ⟨by decide +kernel⟩
+theorem b153_151_c3 : NoRange K5 m153_151 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c4 : Holds (NoRange K5 m153_151 119 121) := ⟨by decide +kernel⟩
+theorem b153_151_c4 : NoRange K5 m153_151 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c5 : Holds (NoRange K5 m153_151 121 123) := ⟨by decide +kernel⟩
+theorem b153_151_c5 : NoRange K5 m153_151 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c6 : Holds (NoRange K5 m153_151 123 124) := ⟨by decide +kernel⟩
+theorem b153_151_c6 : NoRange K5 m153_151 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c7 : Holds (NoRange K5 m153_151 124 125) := ⟨by decide +kernel⟩
+theorem b153_151_c7 : NoRange K5 m153_151 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c8 : Holds (NoRange K5 m153_151 125 126) := ⟨by decide +kernel⟩
+theorem b153_151_c8 : NoRange K5 m153_151 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c9 : Holds (NoRange K5 m153_151 126 127) := ⟨by decide +kernel⟩
+theorem b153_151_c9 : NoRange K5 m153_151 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c10 : Holds (NoRange K5 m153_151 127 128) := ⟨by decide +kernel⟩
+theorem b153_151_c10 : NoRange K5 m153_151 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c11 : Holds (NoRange K5 m153_151 128 129) := ⟨by decide +kernel⟩
+theorem b153_151_c11 : NoRange K5 m153_151 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c12 : Holds (NoRange K5 m153_151 129 130) := ⟨by decide +kernel⟩
+theorem b153_151_c12 : NoRange K5 m153_151 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c13 : Holds (NoRange K5 m153_151 130 131) := ⟨by decide +kernel⟩
+theorem b153_151_c13 : NoRange K5 m153_151 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c14 : Holds (NoRange K5 m153_151 131 132) := ⟨by decide +kernel⟩
+theorem b153_151_c14 : NoRange K5 m153_151 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c15 : Holds (NoRange K5 m153_151 132 133) := ⟨by decide +kernel⟩
+theorem b153_151_c15 : NoRange K5 m153_151 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c16 : Holds (NoRange K5 m153_151 133 134) := ⟨by decide +kernel⟩
+theorem b153_151_c16 : NoRange K5 m153_151 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c17 : Holds (NoRange K5 m153_151 134 135) := ⟨by decide +kernel⟩
+theorem b153_151_c17 : NoRange K5 m153_151 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c18 : Holds (NoRange K5 m153_151 135 136) := ⟨by decide +kernel⟩
+theorem b153_151_c18 : NoRange K5 m153_151 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c24 : Holds (NoRange K5 m153_151 141 142) := ⟨by decide +kernel⟩
+theorem b153_151_c24 : NoRange K5 m153_151 141 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_151_c28 : Holds (NoRange K5 m153_151 145 146) := ⟨by decide +kernel⟩
+theorem b153_151_c28 : NoRange K5 m153_151 145 146 := by decide +kernel
 
 theorem no153_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 151 m153_151 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b153_151_c0.out)
-      (reject5 ctx b153_151_c1.out))
-      (join (reject5 ctx b153_151_c2.out)
-      (reject5 ctx b153_151_c3.out)))
-      (join (join (reject5 ctx b153_151_c4.out)
-      (reject5 ctx b153_151_c5.out))
-      (join (reject5 ctx b153_151_c6.out)
-      (reject5 ctx b153_151_c7.out))))
-      (join (join (join (reject5 ctx b153_151_c8.out)
-      (reject5 ctx b153_151_c9.out))
-      (join (reject5 ctx b153_151_c10.out)
-      (reject5 ctx b153_151_c11.out)))
-      (join (join (reject5 ctx b153_151_c12.out)
-      (reject5 ctx b153_151_c13.out))
-      (join (reject5 ctx b153_151_c14.out)
-      (join (reject5 ctx b153_151_c15.out)
-      (reject5 ctx b153_151_c16.out))))))
-      (join (join (join (join (reject5 ctx b153_151_c17.out)
-      (reject5 ctx b153_151_c18.out))
+    join (join (join (join (join (reject5 ctx b153_151_c0)
+      (reject5 ctx b153_151_c1))
+      (join (reject5 ctx b153_151_c2)
+      (reject5 ctx b153_151_c3)))
+      (join (join (reject5 ctx b153_151_c4)
+      (reject5 ctx b153_151_c5))
+      (join (reject5 ctx b153_151_c6)
+      (reject5 ctx b153_151_c7))))
+      (join (join (join (reject5 ctx b153_151_c8)
+      (reject5 ctx b153_151_c9))
+      (join (reject5 ctx b153_151_c10)
+      (reject5 ctx b153_151_c11)))
+      (join (join (reject5 ctx b153_151_c12)
+      (reject5 ctx b153_151_c13))
+      (join (reject5 ctx b153_151_c14)
+      (join (reject5 ctx b153_151_c15)
+      (reject5 ctx b153_151_c16))))))
+      (join (join (join (join (reject5 ctx b153_151_c17)
+      (reject5 ctx b153_151_c18))
       (join (single (no153_151_136 ctx))
       (single (no153_151_137 ctx))))
       (join (join (single (no153_151_138 ctx))
       (single (no153_151_139 ctx)))
       (join (single (no153_151_140 ctx))
-      (reject5 ctx b153_151_c24.out))))
+      (reject5 ctx b153_151_c24))))
       (join (join (join (single (no153_151_142 ctx))
       (single (no153_151_143 ctx)))
       (join (single (no153_151_144 ctx))
-      (reject5 ctx b153_151_c28.out)))
+      (reject5 ctx b153_151_c28)))
       (join (join (single (no153_151_146 ctx))
       (single (no153_151_147 ctx)))
       (join (single (no153_151_148 ctx))
@@ -2886,287 +2882,287 @@ theorem no153_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_149_c0 : Holds (NoRange K4 m153_150_149 84 137) := ⟨by decide +kernel⟩
+theorem b153_150_149_c0 : NoRange K4 m153_150_149 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_149_c1 : Holds (NoRange K4 m153_150_149 137 149) := ⟨by decide +kernel⟩
+theorem b153_150_149_c1 : NoRange K4 m153_150_149 137 149 := by decide +kernel
 
 theorem no153_150_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 149 m153_150_149 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_149_c0.out)
-      (reject4 ctx b153_150_149_c1.out)
+    join (reject4 ctx b153_150_149_c0)
+      (reject4 ctx b153_150_149_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_148_c0 : Holds (NoRange K4 m153_150_148 84 136) := ⟨by decide +kernel⟩
+theorem b153_150_148_c0 : NoRange K4 m153_150_148 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_148_c1 : Holds (NoRange K4 m153_150_148 136 148) := ⟨by decide +kernel⟩
+theorem b153_150_148_c1 : NoRange K4 m153_150_148 136 148 := by decide +kernel
 
 theorem no153_150_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m153_150_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_148_c0.out)
-      (reject4 ctx b153_150_148_c1.out)
+    join (reject4 ctx b153_150_148_c0)
+      (reject4 ctx b153_150_148_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c0 : Holds (NoRange K4 m153_150_147 84 110) := ⟨by decide +kernel⟩
+theorem b153_150_147_c0 : NoRange K4 m153_150_147 84 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c1 : Holds (NoRange K4 m153_150_147 110 121) := ⟨by decide +kernel⟩
+theorem b153_150_147_c1 : NoRange K4 m153_150_147 110 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c2 : Holds (NoRange K4 m153_150_147 121 129) := ⟨by decide +kernel⟩
+theorem b153_150_147_c2 : NoRange K4 m153_150_147 121 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c3 : Holds (NoRange K4 m153_150_147 129 134) := ⟨by decide +kernel⟩
+theorem b153_150_147_c3 : NoRange K4 m153_150_147 129 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c4 : Holds (NoRange K4 m153_150_147 134 137) := ⟨by decide +kernel⟩
+theorem b153_150_147_c4 : NoRange K4 m153_150_147 134 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c5 : Holds (NoRange K4 m153_150_147 137 142) := ⟨by decide +kernel⟩
+theorem b153_150_147_c5 : NoRange K4 m153_150_147 137 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c6 : Holds (NoRange K4 m153_150_147 142 146) := ⟨by decide +kernel⟩
+theorem b153_150_147_c6 : NoRange K4 m153_150_147 142 146 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_147_c7 : Holds (NoRange K4 m153_150_147 146 147) := ⟨by decide +kernel⟩
+theorem b153_150_147_c7 : NoRange K4 m153_150_147 146 147 := by decide +kernel
 
 theorem no153_150_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m153_150_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (join (reject4 ctx b153_150_147_c0.out)
-      (reject4 ctx b153_150_147_c1.out))
-      (join (reject4 ctx b153_150_147_c2.out)
-      (reject4 ctx b153_150_147_c3.out)))
-      (join (join (reject4 ctx b153_150_147_c4.out)
-      (reject4 ctx b153_150_147_c5.out))
-      (join (reject4 ctx b153_150_147_c6.out)
-      (reject4 ctx b153_150_147_c7.out)))
+    join (join (join (reject4 ctx b153_150_147_c0)
+      (reject4 ctx b153_150_147_c1))
+      (join (reject4 ctx b153_150_147_c2)
+      (reject4 ctx b153_150_147_c3)))
+      (join (join (reject4 ctx b153_150_147_c4)
+      (reject4 ctx b153_150_147_c5))
+      (join (reject4 ctx b153_150_147_c6)
+      (reject4 ctx b153_150_147_c7)))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_146_c0 : Holds (NoRange K4 m153_150_146 84 136) := ⟨by decide +kernel⟩
+theorem b153_150_146_c0 : NoRange K4 m153_150_146 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_146_c1 : Holds (NoRange K4 m153_150_146 136 146) := ⟨by decide +kernel⟩
+theorem b153_150_146_c1 : NoRange K4 m153_150_146 136 146 := by decide +kernel
 
 theorem no153_150_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m153_150_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_146_c0.out)
-      (reject4 ctx b153_150_146_c1.out)
+    join (reject4 ctx b153_150_146_c0)
+      (reject4 ctx b153_150_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_145_c0 : Holds (NoRange K4 m153_150_145 84 137) := ⟨by decide +kernel⟩
+theorem b153_150_145_c0 : NoRange K4 m153_150_145 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_145_c1 : Holds (NoRange K4 m153_150_145 137 145) := ⟨by decide +kernel⟩
+theorem b153_150_145_c1 : NoRange K4 m153_150_145 137 145 := by decide +kernel
 
 theorem no153_150_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_150_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_145_c0.out)
-      (reject4 ctx b153_150_145_c1.out)
+    join (reject4 ctx b153_150_145_c0)
+      (reject4 ctx b153_150_145_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_143_c0 : Holds (NoRange K4 m153_150_143 84 136) := ⟨by decide +kernel⟩
+theorem b153_150_143_c0 : NoRange K4 m153_150_143 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_143_c1 : Holds (NoRange K4 m153_150_143 136 143) := ⟨by decide +kernel⟩
+theorem b153_150_143_c1 : NoRange K4 m153_150_143 136 143 := by decide +kernel
 
 theorem no153_150_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_150_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_143_c0.out)
-      (reject4 ctx b153_150_143_c1.out)
+    join (reject4 ctx b153_150_143_c0)
+      (reject4 ctx b153_150_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_142_c0 : Holds (NoRange K4 m153_150_142 84 135) := ⟨by decide +kernel⟩
+theorem b153_150_142_c0 : NoRange K4 m153_150_142 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_142_c1 : Holds (NoRange K4 m153_150_142 135 142) := ⟨by decide +kernel⟩
+theorem b153_150_142_c1 : NoRange K4 m153_150_142 135 142 := by decide +kernel
 
 theorem no153_150_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_150_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_142_c0.out)
-      (reject4 ctx b153_150_142_c1.out)
+    join (reject4 ctx b153_150_142_c0)
+      (reject4 ctx b153_150_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_141_c0 : Holds (NoRange K4 m153_150_141 84 129) := ⟨by decide +kernel⟩
+theorem b153_150_141_c0 : NoRange K4 m153_150_141 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_141_c1 : Holds (NoRange K4 m153_150_141 129 141) := ⟨by decide +kernel⟩
+theorem b153_150_141_c1 : NoRange K4 m153_150_141 129 141 := by decide +kernel
 
 theorem no153_150_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_150_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_141_c0.out)
-      (reject4 ctx b153_150_141_c1.out)
+    join (reject4 ctx b153_150_141_c0)
+      (reject4 ctx b153_150_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_140_c0 : Holds (NoRange K4 m153_150_140 84 135) := ⟨by decide +kernel⟩
+theorem b153_150_140_c0 : NoRange K4 m153_150_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_140_c1 : Holds (NoRange K4 m153_150_140 135 140) := ⟨by decide +kernel⟩
+theorem b153_150_140_c1 : NoRange K4 m153_150_140 135 140 := by decide +kernel
 
 theorem no153_150_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_150_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_140_c0.out)
-      (reject4 ctx b153_150_140_c1.out)
+    join (reject4 ctx b153_150_140_c0)
+      (reject4 ctx b153_150_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_139_c0 : Holds (NoRange K4 m153_150_139 84 138) := ⟨by decide +kernel⟩
+theorem b153_150_139_c0 : NoRange K4 m153_150_139 84 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_139_c1 : Holds (NoRange K4 m153_150_139 138 139) := ⟨by decide +kernel⟩
+theorem b153_150_139_c1 : NoRange K4 m153_150_139 138 139 := by decide +kernel
 
 theorem no153_150_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_150_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_150_139_c0.out)
-      (reject4 ctx b153_150_139_c1.out)
+    join (reject4 ctx b153_150_139_c0)
+      (reject4 ctx b153_150_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c0 : Holds (NoRange K5 m153_150 107 112) := ⟨by decide +kernel⟩
+theorem b153_150_c0 : NoRange K5 m153_150 107 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c1 : Holds (NoRange K5 m153_150 112 115) := ⟨by decide +kernel⟩
+theorem b153_150_c1 : NoRange K5 m153_150 112 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c2 : Holds (NoRange K5 m153_150 115 118) := ⟨by decide +kernel⟩
+theorem b153_150_c2 : NoRange K5 m153_150 115 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c3 : Holds (NoRange K5 m153_150 118 120) := ⟨by decide +kernel⟩
+theorem b153_150_c3 : NoRange K5 m153_150 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c4 : Holds (NoRange K5 m153_150 120 122) := ⟨by decide +kernel⟩
+theorem b153_150_c4 : NoRange K5 m153_150 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c5 : Holds (NoRange K5 m153_150 122 124) := ⟨by decide +kernel⟩
+theorem b153_150_c5 : NoRange K5 m153_150 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c6 : Holds (NoRange K5 m153_150 124 125) := ⟨by decide +kernel⟩
+theorem b153_150_c6 : NoRange K5 m153_150 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c7 : Holds (NoRange K5 m153_150 125 127) := ⟨by decide +kernel⟩
+theorem b153_150_c7 : NoRange K5 m153_150 125 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c8 : Holds (NoRange K5 m153_150 127 128) := ⟨by decide +kernel⟩
+theorem b153_150_c8 : NoRange K5 m153_150 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c9 : Holds (NoRange K5 m153_150 128 129) := ⟨by decide +kernel⟩
+theorem b153_150_c9 : NoRange K5 m153_150 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c10 : Holds (NoRange K5 m153_150 129 130) := ⟨by decide +kernel⟩
+theorem b153_150_c10 : NoRange K5 m153_150 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c11 : Holds (NoRange K5 m153_150 130 131) := ⟨by decide +kernel⟩
+theorem b153_150_c11 : NoRange K5 m153_150 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c12 : Holds (NoRange K5 m153_150 131 132) := ⟨by decide +kernel⟩
+theorem b153_150_c12 : NoRange K5 m153_150 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c13 : Holds (NoRange K5 m153_150 132 133) := ⟨by decide +kernel⟩
+theorem b153_150_c13 : NoRange K5 m153_150 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c14 : Holds (NoRange K5 m153_150 133 134) := ⟨by decide +kernel⟩
+theorem b153_150_c14 : NoRange K5 m153_150 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c15 : Holds (NoRange K5 m153_150 134 135) := ⟨by decide +kernel⟩
+theorem b153_150_c15 : NoRange K5 m153_150 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c16 : Holds (NoRange K5 m153_150 135 136) := ⟨by decide +kernel⟩
+theorem b153_150_c16 : NoRange K5 m153_150 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c17 : Holds (NoRange K5 m153_150 136 137) := ⟨by decide +kernel⟩
+theorem b153_150_c17 : NoRange K5 m153_150 136 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c18 : Holds (NoRange K5 m153_150 137 138) := ⟨by decide +kernel⟩
+theorem b153_150_c18 : NoRange K5 m153_150 137 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c19 : Holds (NoRange K5 m153_150 138 139) := ⟨by decide +kernel⟩
+theorem b153_150_c19 : NoRange K5 m153_150 138 139 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_150_c25 : Holds (NoRange K5 m153_150 144 145) := ⟨by decide +kernel⟩
+theorem b153_150_c25 : NoRange K5 m153_150 144 145 := by decide +kernel
 
 theorem no153_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 150 m153_150 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_150_c0.out)
-      (join (reject5 ctx b153_150_c1.out)
-      (reject5 ctx b153_150_c2.out)))
-      (join (join (reject5 ctx b153_150_c3.out)
-      (reject5 ctx b153_150_c4.out))
-      (join (reject5 ctx b153_150_c5.out)
-      (reject5 ctx b153_150_c6.out))))
-      (join (join (join (reject5 ctx b153_150_c7.out)
-      (reject5 ctx b153_150_c8.out))
-      (join (reject5 ctx b153_150_c9.out)
-      (reject5 ctx b153_150_c10.out)))
-      (join (join (reject5 ctx b153_150_c11.out)
-      (reject5 ctx b153_150_c12.out))
-      (join (reject5 ctx b153_150_c13.out)
-      (reject5 ctx b153_150_c14.out)))))
-      (join (join (join (join (reject5 ctx b153_150_c15.out)
-      (reject5 ctx b153_150_c16.out))
-      (join (reject5 ctx b153_150_c17.out)
-      (reject5 ctx b153_150_c18.out)))
-      (join (join (reject5 ctx b153_150_c19.out)
+    join (join (join (join (reject5 ctx b153_150_c0)
+      (join (reject5 ctx b153_150_c1)
+      (reject5 ctx b153_150_c2)))
+      (join (join (reject5 ctx b153_150_c3)
+      (reject5 ctx b153_150_c4))
+      (join (reject5 ctx b153_150_c5)
+      (reject5 ctx b153_150_c6))))
+      (join (join (join (reject5 ctx b153_150_c7)
+      (reject5 ctx b153_150_c8))
+      (join (reject5 ctx b153_150_c9)
+      (reject5 ctx b153_150_c10)))
+      (join (join (reject5 ctx b153_150_c11)
+      (reject5 ctx b153_150_c12))
+      (join (reject5 ctx b153_150_c13)
+      (reject5 ctx b153_150_c14)))))
+      (join (join (join (join (reject5 ctx b153_150_c15)
+      (reject5 ctx b153_150_c16))
+      (join (reject5 ctx b153_150_c17)
+      (reject5 ctx b153_150_c18)))
+      (join (join (reject5 ctx b153_150_c19)
       (single (no153_150_139 ctx)))
       (join (single (no153_150_140 ctx))
       (single (no153_150_141 ctx)))))
       (join (join (join (single (no153_150_142 ctx))
       (single (no153_150_143 ctx)))
-      (join (reject5 ctx b153_150_c25.out)
+      (join (reject5 ctx b153_150_c25)
       (single (no153_150_145 ctx))))
       (join (join (single (no153_150_146 ctx))
       (single (no153_150_147 ctx)))
@@ -3175,292 +3171,292 @@ theorem no153_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_148_c0 : Holds (NoRange K4 m153_149_148 84 131) := ⟨by decide +kernel⟩
+theorem b153_149_148_c0 : NoRange K4 m153_149_148 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_148_c1 : Holds (NoRange K4 m153_149_148 131 146) := ⟨by decide +kernel⟩
+theorem b153_149_148_c1 : NoRange K4 m153_149_148 131 146 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_148_c2 : Holds (NoRange K4 m153_149_148 146 148) := ⟨by decide +kernel⟩
+theorem b153_149_148_c2 : NoRange K4 m153_149_148 146 148 := by decide +kernel
 
 theorem no153_149_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m153_149_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_148_c0.out)
-      (join (reject4 ctx b153_149_148_c1.out)
-      (reject4 ctx b153_149_148_c2.out))
+    join (reject4 ctx b153_149_148_c0)
+      (join (reject4 ctx b153_149_148_c1)
+      (reject4 ctx b153_149_148_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_147_c0 : Holds (NoRange K4 m153_149_147 84 129) := ⟨by decide +kernel⟩
+theorem b153_149_147_c0 : NoRange K4 m153_149_147 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_147_c1 : Holds (NoRange K4 m153_149_147 129 144) := ⟨by decide +kernel⟩
+theorem b153_149_147_c1 : NoRange K4 m153_149_147 129 144 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_147_c2 : Holds (NoRange K4 m153_149_147 144 147) := ⟨by decide +kernel⟩
+theorem b153_149_147_c2 : NoRange K4 m153_149_147 144 147 := by decide +kernel
 
 theorem no153_149_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m153_149_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_147_c0.out)
-      (join (reject4 ctx b153_149_147_c1.out)
-      (reject4 ctx b153_149_147_c2.out))
+    join (reject4 ctx b153_149_147_c0)
+      (join (reject4 ctx b153_149_147_c1)
+      (reject4 ctx b153_149_147_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_146_c0 : Holds (NoRange K4 m153_149_146 84 130) := ⟨by decide +kernel⟩
+theorem b153_149_146_c0 : NoRange K4 m153_149_146 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_146_c1 : Holds (NoRange K4 m153_149_146 130 145) := ⟨by decide +kernel⟩
+theorem b153_149_146_c1 : NoRange K4 m153_149_146 130 145 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_146_c2 : Holds (NoRange K4 m153_149_146 145 146) := ⟨by decide +kernel⟩
+theorem b153_149_146_c2 : NoRange K4 m153_149_146 145 146 := by decide +kernel
 
 theorem no153_149_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m153_149_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_146_c0.out)
-      (join (reject4 ctx b153_149_146_c1.out)
-      (reject4 ctx b153_149_146_c2.out))
+    join (reject4 ctx b153_149_146_c0)
+      (join (reject4 ctx b153_149_146_c1)
+      (reject4 ctx b153_149_146_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_145_c0 : Holds (NoRange K4 m153_149_145 84 127) := ⟨by decide +kernel⟩
+theorem b153_149_145_c0 : NoRange K4 m153_149_145 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_145_c1 : Holds (NoRange K4 m153_149_145 127 142) := ⟨by decide +kernel⟩
+theorem b153_149_145_c1 : NoRange K4 m153_149_145 127 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_145_c2 : Holds (NoRange K4 m153_149_145 142 145) := ⟨by decide +kernel⟩
+theorem b153_149_145_c2 : NoRange K4 m153_149_145 142 145 := by decide +kernel
 
 theorem no153_149_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_149_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_145_c0.out)
-      (join (reject4 ctx b153_149_145_c1.out)
-      (reject4 ctx b153_149_145_c2.out))
+    join (reject4 ctx b153_149_145_c0)
+      (join (reject4 ctx b153_149_145_c1)
+      (reject4 ctx b153_149_145_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_144_c0 : Holds (NoRange K4 m153_149_144 84 137) := ⟨by decide +kernel⟩
+theorem b153_149_144_c0 : NoRange K4 m153_149_144 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_144_c1 : Holds (NoRange K4 m153_149_144 137 144) := ⟨by decide +kernel⟩
+theorem b153_149_144_c1 : NoRange K4 m153_149_144 137 144 := by decide +kernel
 
 theorem no153_149_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_149_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_144_c0.out)
-      (reject4 ctx b153_149_144_c1.out)
+    join (reject4 ctx b153_149_144_c0)
+      (reject4 ctx b153_149_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_142_c0 : Holds (NoRange K4 m153_149_142 84 133) := ⟨by decide +kernel⟩
+theorem b153_149_142_c0 : NoRange K4 m153_149_142 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_142_c1 : Holds (NoRange K4 m153_149_142 133 142) := ⟨by decide +kernel⟩
+theorem b153_149_142_c1 : NoRange K4 m153_149_142 133 142 := by decide +kernel
 
 theorem no153_149_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_149_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_142_c0.out)
-      (reject4 ctx b153_149_142_c1.out)
+    join (reject4 ctx b153_149_142_c0)
+      (reject4 ctx b153_149_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_140_c0 : Holds (NoRange K4 m153_149_140 84 133) := ⟨by decide +kernel⟩
+theorem b153_149_140_c0 : NoRange K4 m153_149_140 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_140_c1 : Holds (NoRange K4 m153_149_140 133 140) := ⟨by decide +kernel⟩
+theorem b153_149_140_c1 : NoRange K4 m153_149_140 133 140 := by decide +kernel
 
 theorem no153_149_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_149_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_140_c0.out)
-      (reject4 ctx b153_149_140_c1.out)
+    join (reject4 ctx b153_149_140_c0)
+      (reject4 ctx b153_149_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_139_c0 : Holds (NoRange K4 m153_149_139 84 125) := ⟨by decide +kernel⟩
+theorem b153_149_139_c0 : NoRange K4 m153_149_139 84 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_139_c1 : Holds (NoRange K4 m153_149_139 125 139) := ⟨by decide +kernel⟩
+theorem b153_149_139_c1 : NoRange K4 m153_149_139 125 139 := by decide +kernel
 
 theorem no153_149_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_149_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_139_c0.out)
-      (reject4 ctx b153_149_139_c1.out)
+    join (reject4 ctx b153_149_139_c0)
+      (reject4 ctx b153_149_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_138_c0 : Holds (NoRange K4 m153_149_138 84 133) := ⟨by decide +kernel⟩
+theorem b153_149_138_c0 : NoRange K4 m153_149_138 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_138_c1 : Holds (NoRange K4 m153_149_138 133 138) := ⟨by decide +kernel⟩
+theorem b153_149_138_c1 : NoRange K4 m153_149_138 133 138 := by decide +kernel
 
 theorem no153_149_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_149_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_138_c0.out)
-      (reject4 ctx b153_149_138_c1.out)
+    join (reject4 ctx b153_149_138_c0)
+      (reject4 ctx b153_149_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_137_c0 : Holds (NoRange K4 m153_149_137 84 135) := ⟨by decide +kernel⟩
+theorem b153_149_137_c0 : NoRange K4 m153_149_137 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_137_c1 : Holds (NoRange K4 m153_149_137 135 137) := ⟨by decide +kernel⟩
+theorem b153_149_137_c1 : NoRange K4 m153_149_137 135 137 := by decide +kernel
 
 theorem no153_149_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_149_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_137_c0.out)
-      (reject4 ctx b153_149_137_c1.out)
+    join (reject4 ctx b153_149_137_c0)
+      (reject4 ctx b153_149_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_136_c0 : Holds (NoRange K4 m153_149_136 84 134) := ⟨by decide +kernel⟩
+theorem b153_149_136_c0 : NoRange K4 m153_149_136 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_136_c1 : Holds (NoRange K4 m153_149_136 134 136) := ⟨by decide +kernel⟩
+theorem b153_149_136_c1 : NoRange K4 m153_149_136 134 136 := by decide +kernel
 
 theorem no153_149_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_149_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_149_136_c0.out)
-      (reject4 ctx b153_149_136_c1.out)
+    join (reject4 ctx b153_149_136_c0)
+      (reject4 ctx b153_149_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c0 : Holds (NoRange K5 m153_149 107 111) := ⟨by decide +kernel⟩
+theorem b153_149_c0 : NoRange K5 m153_149 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c1 : Holds (NoRange K5 m153_149 111 114) := ⟨by decide +kernel⟩
+theorem b153_149_c1 : NoRange K5 m153_149 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c2 : Holds (NoRange K5 m153_149 114 117) := ⟨by decide +kernel⟩
+theorem b153_149_c2 : NoRange K5 m153_149 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c3 : Holds (NoRange K5 m153_149 117 119) := ⟨by decide +kernel⟩
+theorem b153_149_c3 : NoRange K5 m153_149 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c4 : Holds (NoRange K5 m153_149 119 121) := ⟨by decide +kernel⟩
+theorem b153_149_c4 : NoRange K5 m153_149 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c5 : Holds (NoRange K5 m153_149 121 123) := ⟨by decide +kernel⟩
+theorem b153_149_c5 : NoRange K5 m153_149 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c6 : Holds (NoRange K5 m153_149 123 124) := ⟨by decide +kernel⟩
+theorem b153_149_c6 : NoRange K5 m153_149 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c7 : Holds (NoRange K5 m153_149 124 125) := ⟨by decide +kernel⟩
+theorem b153_149_c7 : NoRange K5 m153_149 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c8 : Holds (NoRange K5 m153_149 125 126) := ⟨by decide +kernel⟩
+theorem b153_149_c8 : NoRange K5 m153_149 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c9 : Holds (NoRange K5 m153_149 126 127) := ⟨by decide +kernel⟩
+theorem b153_149_c9 : NoRange K5 m153_149 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c10 : Holds (NoRange K5 m153_149 127 128) := ⟨by decide +kernel⟩
+theorem b153_149_c10 : NoRange K5 m153_149 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c11 : Holds (NoRange K5 m153_149 128 129) := ⟨by decide +kernel⟩
+theorem b153_149_c11 : NoRange K5 m153_149 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c12 : Holds (NoRange K5 m153_149 129 130) := ⟨by decide +kernel⟩
+theorem b153_149_c12 : NoRange K5 m153_149 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c13 : Holds (NoRange K5 m153_149 130 131) := ⟨by decide +kernel⟩
+theorem b153_149_c13 : NoRange K5 m153_149 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c14 : Holds (NoRange K5 m153_149 131 132) := ⟨by decide +kernel⟩
+theorem b153_149_c14 : NoRange K5 m153_149 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c15 : Holds (NoRange K5 m153_149 132 133) := ⟨by decide +kernel⟩
+theorem b153_149_c15 : NoRange K5 m153_149 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c16 : Holds (NoRange K5 m153_149 133 134) := ⟨by decide +kernel⟩
+theorem b153_149_c16 : NoRange K5 m153_149 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c17 : Holds (NoRange K5 m153_149 134 135) := ⟨by decide +kernel⟩
+theorem b153_149_c17 : NoRange K5 m153_149 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c18 : Holds (NoRange K5 m153_149 135 136) := ⟨by decide +kernel⟩
+theorem b153_149_c18 : NoRange K5 m153_149 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c24 : Holds (NoRange K5 m153_149 141 142) := ⟨by decide +kernel⟩
+theorem b153_149_c24 : NoRange K5 m153_149 141 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_149_c26 : Holds (NoRange K5 m153_149 143 144) := ⟨by decide +kernel⟩
+theorem b153_149_c26 : NoRange K5 m153_149 143 144 := by decide +kernel
 
 theorem no153_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 149 m153_149 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b153_149_c0.out)
-      (reject5 ctx b153_149_c1.out))
-      (join (reject5 ctx b153_149_c2.out)
-      (reject5 ctx b153_149_c3.out)))
-      (join (join (reject5 ctx b153_149_c4.out)
-      (reject5 ctx b153_149_c5.out))
-      (join (reject5 ctx b153_149_c6.out)
-      (reject5 ctx b153_149_c7.out))))
-      (join (join (join (reject5 ctx b153_149_c8.out)
-      (reject5 ctx b153_149_c9.out))
-      (join (reject5 ctx b153_149_c10.out)
-      (reject5 ctx b153_149_c11.out)))
-      (join (join (reject5 ctx b153_149_c12.out)
-      (reject5 ctx b153_149_c13.out))
-      (join (reject5 ctx b153_149_c14.out)
-      (reject5 ctx b153_149_c15.out)))))
-      (join (join (join (join (reject5 ctx b153_149_c16.out)
-      (reject5 ctx b153_149_c17.out))
-      (join (reject5 ctx b153_149_c18.out)
+    join (join (join (join (join (reject5 ctx b153_149_c0)
+      (reject5 ctx b153_149_c1))
+      (join (reject5 ctx b153_149_c2)
+      (reject5 ctx b153_149_c3)))
+      (join (join (reject5 ctx b153_149_c4)
+      (reject5 ctx b153_149_c5))
+      (join (reject5 ctx b153_149_c6)
+      (reject5 ctx b153_149_c7))))
+      (join (join (join (reject5 ctx b153_149_c8)
+      (reject5 ctx b153_149_c9))
+      (join (reject5 ctx b153_149_c10)
+      (reject5 ctx b153_149_c11)))
+      (join (join (reject5 ctx b153_149_c12)
+      (reject5 ctx b153_149_c13))
+      (join (reject5 ctx b153_149_c14)
+      (reject5 ctx b153_149_c15)))))
+      (join (join (join (join (reject5 ctx b153_149_c16)
+      (reject5 ctx b153_149_c17))
+      (join (reject5 ctx b153_149_c18)
       (single (no153_149_136 ctx))))
       (join (join (single (no153_149_137 ctx))
       (single (no153_149_138 ctx)))
       (join (single (no153_149_139 ctx))
       (single (no153_149_140 ctx)))))
-      (join (join (join (reject5 ctx b153_149_c24.out)
+      (join (join (join (reject5 ctx b153_149_c24)
       (single (no153_149_142 ctx)))
-      (join (reject5 ctx b153_149_c26.out)
+      (join (reject5 ctx b153_149_c26)
       (single (no153_149_144 ctx))))
       (join (join (single (no153_149_145 ctx))
       (single (no153_149_146 ctx)))
@@ -3469,304 +3465,304 @@ theorem no153_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_147_c0 : Holds (NoRange K4 m153_148_147 84 121) := ⟨by decide +kernel⟩
+theorem b153_148_147_c0 : NoRange K4 m153_148_147 84 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_147_c1 : Holds (NoRange K4 m153_148_147 121 134) := ⟨by decide +kernel⟩
+theorem b153_148_147_c1 : NoRange K4 m153_148_147 121 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_147_c2 : Holds (NoRange K4 m153_148_147 134 143) := ⟨by decide +kernel⟩
+theorem b153_148_147_c2 : NoRange K4 m153_148_147 134 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_147_c3 : Holds (NoRange K4 m153_148_147 143 147) := ⟨by decide +kernel⟩
+theorem b153_148_147_c3 : NoRange K4 m153_148_147 143 147 := by decide +kernel
 
 theorem no153_148_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m153_148_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_148_147_c0.out)
-      (reject4 ctx b153_148_147_c1.out))
-      (join (reject4 ctx b153_148_147_c2.out)
-      (reject4 ctx b153_148_147_c3.out))
+    join (join (reject4 ctx b153_148_147_c0)
+      (reject4 ctx b153_148_147_c1))
+      (join (reject4 ctx b153_148_147_c2)
+      (reject4 ctx b153_148_147_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_146_c0 : Holds (NoRange K4 m153_148_146 84 133) := ⟨by decide +kernel⟩
+theorem b153_148_146_c0 : NoRange K4 m153_148_146 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_146_c1 : Holds (NoRange K4 m153_148_146 133 146) := ⟨by decide +kernel⟩
+theorem b153_148_146_c1 : NoRange K4 m153_148_146 133 146 := by decide +kernel
 
 theorem no153_148_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m153_148_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_146_c0.out)
-      (reject4 ctx b153_148_146_c1.out)
+    join (reject4 ctx b153_148_146_c0)
+      (reject4 ctx b153_148_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_145_c0 : Holds (NoRange K4 m153_148_145 84 130) := ⟨by decide +kernel⟩
+theorem b153_148_145_c0 : NoRange K4 m153_148_145 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_145_c1 : Holds (NoRange K4 m153_148_145 130 145) := ⟨by decide +kernel⟩
+theorem b153_148_145_c1 : NoRange K4 m153_148_145 130 145 := by decide +kernel
 
 theorem no153_148_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_148_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_145_c0.out)
-      (reject4 ctx b153_148_145_c1.out)
+    join (reject4 ctx b153_148_145_c0)
+      (reject4 ctx b153_148_145_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_144_c0 : Holds (NoRange K4 m153_148_144 84 135) := ⟨by decide +kernel⟩
+theorem b153_148_144_c0 : NoRange K4 m153_148_144 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_144_c1 : Holds (NoRange K4 m153_148_144 135 144) := ⟨by decide +kernel⟩
+theorem b153_148_144_c1 : NoRange K4 m153_148_144 135 144 := by decide +kernel
 
 theorem no153_148_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_148_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_144_c0.out)
-      (reject4 ctx b153_148_144_c1.out)
+    join (reject4 ctx b153_148_144_c0)
+      (reject4 ctx b153_148_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_143_c0 : Holds (NoRange K4 m153_148_143 84 121) := ⟨by decide +kernel⟩
+theorem b153_148_143_c0 : NoRange K4 m153_148_143 84 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_143_c1 : Holds (NoRange K4 m153_148_143 121 133) := ⟨by decide +kernel⟩
+theorem b153_148_143_c1 : NoRange K4 m153_148_143 121 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_143_c2 : Holds (NoRange K4 m153_148_143 133 143) := ⟨by decide +kernel⟩
+theorem b153_148_143_c2 : NoRange K4 m153_148_143 133 143 := by decide +kernel
 
 theorem no153_148_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_148_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_143_c0.out)
-      (join (reject4 ctx b153_148_143_c1.out)
-      (reject4 ctx b153_148_143_c2.out))
+    join (reject4 ctx b153_148_143_c0)
+      (join (reject4 ctx b153_148_143_c1)
+      (reject4 ctx b153_148_143_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_141_c0 : Holds (NoRange K4 m153_148_141 84 137) := ⟨by decide +kernel⟩
+theorem b153_148_141_c0 : NoRange K4 m153_148_141 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_141_c1 : Holds (NoRange K4 m153_148_141 137 141) := ⟨by decide +kernel⟩
+theorem b153_148_141_c1 : NoRange K4 m153_148_141 137 141 := by decide +kernel
 
 theorem no153_148_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_148_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_141_c0.out)
-      (reject4 ctx b153_148_141_c1.out)
+    join (reject4 ctx b153_148_141_c0)
+      (reject4 ctx b153_148_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_140_c0 : Holds (NoRange K4 m153_148_140 84 132) := ⟨by decide +kernel⟩
+theorem b153_148_140_c0 : NoRange K4 m153_148_140 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_140_c1 : Holds (NoRange K4 m153_148_140 132 140) := ⟨by decide +kernel⟩
+theorem b153_148_140_c1 : NoRange K4 m153_148_140 132 140 := by decide +kernel
 
 theorem no153_148_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_148_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_140_c0.out)
-      (reject4 ctx b153_148_140_c1.out)
+    join (reject4 ctx b153_148_140_c0)
+      (reject4 ctx b153_148_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_139_c0 : Holds (NoRange K4 m153_148_139 84 136) := ⟨by decide +kernel⟩
+theorem b153_148_139_c0 : NoRange K4 m153_148_139 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_139_c1 : Holds (NoRange K4 m153_148_139 136 139) := ⟨by decide +kernel⟩
+theorem b153_148_139_c1 : NoRange K4 m153_148_139 136 139 := by decide +kernel
 
 theorem no153_148_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_148_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_139_c0.out)
-      (reject4 ctx b153_148_139_c1.out)
+    join (reject4 ctx b153_148_139_c0)
+      (reject4 ctx b153_148_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_138_c0 : Holds (NoRange K4 m153_148_138 84 136) := ⟨by decide +kernel⟩
+theorem b153_148_138_c0 : NoRange K4 m153_148_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_138_c1 : Holds (NoRange K4 m153_148_138 136 138) := ⟨by decide +kernel⟩
+theorem b153_148_138_c1 : NoRange K4 m153_148_138 136 138 := by decide +kernel
 
 theorem no153_148_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_148_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_138_c0.out)
-      (reject4 ctx b153_148_138_c1.out)
+    join (reject4 ctx b153_148_138_c0)
+      (reject4 ctx b153_148_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_137_c0 : Holds (NoRange K4 m153_148_137 84 120) := ⟨by decide +kernel⟩
+theorem b153_148_137_c0 : NoRange K4 m153_148_137 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_137_c1 : Holds (NoRange K4 m153_148_137 120 136) := ⟨by decide +kernel⟩
+theorem b153_148_137_c1 : NoRange K4 m153_148_137 120 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_137_c2 : Holds (NoRange K4 m153_148_137 136 137) := ⟨by decide +kernel⟩
+theorem b153_148_137_c2 : NoRange K4 m153_148_137 136 137 := by decide +kernel
 
 theorem no153_148_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_148_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_137_c0.out)
-      (join (reject4 ctx b153_148_137_c1.out)
-      (reject4 ctx b153_148_137_c2.out))
+    join (reject4 ctx b153_148_137_c0)
+      (join (reject4 ctx b153_148_137_c1)
+      (reject4 ctx b153_148_137_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_136_c0 : Holds (NoRange K4 m153_148_136 84 129) := ⟨by decide +kernel⟩
+theorem b153_148_136_c0 : NoRange K4 m153_148_136 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_136_c1 : Holds (NoRange K4 m153_148_136 129 136) := ⟨by decide +kernel⟩
+theorem b153_148_136_c1 : NoRange K4 m153_148_136 129 136 := by decide +kernel
 
 theorem no153_148_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_148_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_136_c0.out)
-      (reject4 ctx b153_148_136_c1.out)
+    join (reject4 ctx b153_148_136_c0)
+      (reject4 ctx b153_148_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_135_c0 : Holds (NoRange K4 m153_148_135 84 134) := ⟨by decide +kernel⟩
+theorem b153_148_135_c0 : NoRange K4 m153_148_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_135_c1 : Holds (NoRange K4 m153_148_135 134 135) := ⟨by decide +kernel⟩
+theorem b153_148_135_c1 : NoRange K4 m153_148_135 134 135 := by decide +kernel
 
 theorem no153_148_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_148_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_135_c0.out)
-      (reject4 ctx b153_148_135_c1.out)
+    join (reject4 ctx b153_148_135_c0)
+      (reject4 ctx b153_148_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_131_c0 : Holds (NoRange K4 m153_148_131 84 130) := ⟨by decide +kernel⟩
+theorem b153_148_131_c0 : NoRange K4 m153_148_131 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_131_c1 : Holds (NoRange K4 m153_148_131 130 131) := ⟨by decide +kernel⟩
+theorem b153_148_131_c1 : NoRange K4 m153_148_131 130 131 := by decide +kernel
 
 theorem no153_148_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 131 m153_148_131 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_148_131_c0.out)
-      (reject4 ctx b153_148_131_c1.out)
+    join (reject4 ctx b153_148_131_c0)
+      (reject4 ctx b153_148_131_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c0 : Holds (NoRange K5 m153_148 107 111) := ⟨by decide +kernel⟩
+theorem b153_148_c0 : NoRange K5 m153_148 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c1 : Holds (NoRange K5 m153_148 111 114) := ⟨by decide +kernel⟩
+theorem b153_148_c1 : NoRange K5 m153_148 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c2 : Holds (NoRange K5 m153_148 114 116) := ⟨by decide +kernel⟩
+theorem b153_148_c2 : NoRange K5 m153_148 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c3 : Holds (NoRange K5 m153_148 116 118) := ⟨by decide +kernel⟩
+theorem b153_148_c3 : NoRange K5 m153_148 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c4 : Holds (NoRange K5 m153_148 118 120) := ⟨by decide +kernel⟩
+theorem b153_148_c4 : NoRange K5 m153_148 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c5 : Holds (NoRange K5 m153_148 120 122) := ⟨by decide +kernel⟩
+theorem b153_148_c5 : NoRange K5 m153_148 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c6 : Holds (NoRange K5 m153_148 122 123) := ⟨by decide +kernel⟩
+theorem b153_148_c6 : NoRange K5 m153_148 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c7 : Holds (NoRange K5 m153_148 123 124) := ⟨by decide +kernel⟩
+theorem b153_148_c7 : NoRange K5 m153_148 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c8 : Holds (NoRange K5 m153_148 124 125) := ⟨by decide +kernel⟩
+theorem b153_148_c8 : NoRange K5 m153_148 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c9 : Holds (NoRange K5 m153_148 125 126) := ⟨by decide +kernel⟩
+theorem b153_148_c9 : NoRange K5 m153_148 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c10 : Holds (NoRange K5 m153_148 126 127) := ⟨by decide +kernel⟩
+theorem b153_148_c10 : NoRange K5 m153_148 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c11 : Holds (NoRange K5 m153_148 127 128) := ⟨by decide +kernel⟩
+theorem b153_148_c11 : NoRange K5 m153_148 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c12 : Holds (NoRange K5 m153_148 128 129) := ⟨by decide +kernel⟩
+theorem b153_148_c12 : NoRange K5 m153_148 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c13 : Holds (NoRange K5 m153_148 129 130) := ⟨by decide +kernel⟩
+theorem b153_148_c13 : NoRange K5 m153_148 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c14 : Holds (NoRange K5 m153_148 130 131) := ⟨by decide +kernel⟩
+theorem b153_148_c14 : NoRange K5 m153_148 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c16 : Holds (NoRange K5 m153_148 132 133) := ⟨by decide +kernel⟩
+theorem b153_148_c16 : NoRange K5 m153_148 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c17 : Holds (NoRange K5 m153_148 133 134) := ⟨by decide +kernel⟩
+theorem b153_148_c17 : NoRange K5 m153_148 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c18 : Holds (NoRange K5 m153_148 134 135) := ⟨by decide +kernel⟩
+theorem b153_148_c18 : NoRange K5 m153_148 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_148_c26 : Holds (NoRange K5 m153_148 142 143) := ⟨by decide +kernel⟩
+theorem b153_148_c26 : NoRange K5 m153_148 142 143 := by decide +kernel
 
 theorem no153_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 148 m153_148 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b153_148_c0.out)
-      (reject5 ctx b153_148_c1.out))
-      (join (reject5 ctx b153_148_c2.out)
-      (reject5 ctx b153_148_c3.out)))
-      (join (join (reject5 ctx b153_148_c4.out)
-      (reject5 ctx b153_148_c5.out))
-      (join (reject5 ctx b153_148_c6.out)
-      (reject5 ctx b153_148_c7.out))))
-      (join (join (join (reject5 ctx b153_148_c8.out)
-      (reject5 ctx b153_148_c9.out))
-      (join (reject5 ctx b153_148_c10.out)
-      (reject5 ctx b153_148_c11.out)))
-      (join (join (reject5 ctx b153_148_c12.out)
-      (reject5 ctx b153_148_c13.out))
-      (join (reject5 ctx b153_148_c14.out)
+    join (join (join (join (join (reject5 ctx b153_148_c0)
+      (reject5 ctx b153_148_c1))
+      (join (reject5 ctx b153_148_c2)
+      (reject5 ctx b153_148_c3)))
+      (join (join (reject5 ctx b153_148_c4)
+      (reject5 ctx b153_148_c5))
+      (join (reject5 ctx b153_148_c6)
+      (reject5 ctx b153_148_c7))))
+      (join (join (join (reject5 ctx b153_148_c8)
+      (reject5 ctx b153_148_c9))
+      (join (reject5 ctx b153_148_c10)
+      (reject5 ctx b153_148_c11)))
+      (join (join (reject5 ctx b153_148_c12)
+      (reject5 ctx b153_148_c13))
+      (join (reject5 ctx b153_148_c14)
       (single (no153_148_131 ctx))))))
-      (join (join (join (join (reject5 ctx b153_148_c16.out)
-      (reject5 ctx b153_148_c17.out))
-      (join (reject5 ctx b153_148_c18.out)
+      (join (join (join (join (reject5 ctx b153_148_c16)
+      (reject5 ctx b153_148_c17))
+      (join (reject5 ctx b153_148_c18)
       (single (no153_148_135 ctx))))
       (join (join (single (no153_148_136 ctx))
       (single (no153_148_137 ctx)))
@@ -3774,7 +3770,7 @@ theorem no153_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no153_148_139 ctx)))))
       (join (join (join (single (no153_148_140 ctx))
       (single (no153_148_141 ctx)))
-      (join (reject5 ctx b153_148_c26.out)
+      (join (reject5 ctx b153_148_c26)
       (single (no153_148_143 ctx))))
       (join (join (single (no153_148_144 ctx))
       (single (no153_148_145 ctx)))
@@ -3783,437 +3779,437 @@ theorem no153_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_146_c0 : Holds (NoRange K4 m153_147_146 84 122) := ⟨by decide +kernel⟩
+theorem b153_147_146_c0 : NoRange K4 m153_147_146 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_146_c1 : Holds (NoRange K4 m153_147_146 122 135) := ⟨by decide +kernel⟩
+theorem b153_147_146_c1 : NoRange K4 m153_147_146 122 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_146_c2 : Holds (NoRange K4 m153_147_146 135 144) := ⟨by decide +kernel⟩
+theorem b153_147_146_c2 : NoRange K4 m153_147_146 135 144 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_146_c3 : Holds (NoRange K4 m153_147_146 144 146) := ⟨by decide +kernel⟩
+theorem b153_147_146_c3 : NoRange K4 m153_147_146 144 146 := by decide +kernel
 
 theorem no153_147_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m153_147_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_147_146_c0.out)
-      (reject4 ctx b153_147_146_c1.out))
-      (join (reject4 ctx b153_147_146_c2.out)
-      (reject4 ctx b153_147_146_c3.out))
+    join (join (reject4 ctx b153_147_146_c0)
+      (reject4 ctx b153_147_146_c1))
+      (join (reject4 ctx b153_147_146_c2)
+      (reject4 ctx b153_147_146_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_145_c0 : Holds (NoRange K4 m153_147_145 84 126) := ⟨by decide +kernel⟩
+theorem b153_147_145_c0 : NoRange K4 m153_147_145 84 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_145_c1 : Holds (NoRange K4 m153_147_145 126 140) := ⟨by decide +kernel⟩
+theorem b153_147_145_c1 : NoRange K4 m153_147_145 126 140 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_145_c2 : Holds (NoRange K4 m153_147_145 140 145) := ⟨by decide +kernel⟩
+theorem b153_147_145_c2 : NoRange K4 m153_147_145 140 145 := by decide +kernel
 
 theorem no153_147_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_147_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_145_c0.out)
-      (join (reject4 ctx b153_147_145_c1.out)
-      (reject4 ctx b153_147_145_c2.out))
+    join (reject4 ctx b153_147_145_c0)
+      (join (reject4 ctx b153_147_145_c1)
+      (reject4 ctx b153_147_145_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_144_c0 : Holds (NoRange K4 m153_147_144 84 122) := ⟨by decide +kernel⟩
+theorem b153_147_144_c0 : NoRange K4 m153_147_144 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_144_c1 : Holds (NoRange K4 m153_147_144 122 135) := ⟨by decide +kernel⟩
+theorem b153_147_144_c1 : NoRange K4 m153_147_144 122 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_144_c2 : Holds (NoRange K4 m153_147_144 135 143) := ⟨by decide +kernel⟩
+theorem b153_147_144_c2 : NoRange K4 m153_147_144 135 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_144_c3 : Holds (NoRange K4 m153_147_144 143 144) := ⟨by decide +kernel⟩
+theorem b153_147_144_c3 : NoRange K4 m153_147_144 143 144 := by decide +kernel
 
 theorem no153_147_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_147_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_147_144_c0.out)
-      (reject4 ctx b153_147_144_c1.out))
-      (join (reject4 ctx b153_147_144_c2.out)
-      (reject4 ctx b153_147_144_c3.out))
+    join (join (reject4 ctx b153_147_144_c0)
+      (reject4 ctx b153_147_144_c1))
+      (join (reject4 ctx b153_147_144_c2)
+      (reject4 ctx b153_147_144_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_143_c0 : Holds (NoRange K4 m153_147_143 84 126) := ⟨by decide +kernel⟩
+theorem b153_147_143_c0 : NoRange K4 m153_147_143 84 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_143_c1 : Holds (NoRange K4 m153_147_143 126 139) := ⟨by decide +kernel⟩
+theorem b153_147_143_c1 : NoRange K4 m153_147_143 126 139 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_143_c2 : Holds (NoRange K4 m153_147_143 139 143) := ⟨by decide +kernel⟩
+theorem b153_147_143_c2 : NoRange K4 m153_147_143 139 143 := by decide +kernel
 
 theorem no153_147_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_147_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_143_c0.out)
-      (join (reject4 ctx b153_147_143_c1.out)
-      (reject4 ctx b153_147_143_c2.out))
+    join (reject4 ctx b153_147_143_c0)
+      (join (reject4 ctx b153_147_143_c1)
+      (reject4 ctx b153_147_143_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_142_c0 : Holds (NoRange K4 m153_147_142 84 120) := ⟨by decide +kernel⟩
+theorem b153_147_142_c0 : NoRange K4 m153_147_142 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_142_c1 : Holds (NoRange K4 m153_147_142 120 134) := ⟨by decide +kernel⟩
+theorem b153_147_142_c1 : NoRange K4 m153_147_142 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_142_c2 : Holds (NoRange K4 m153_147_142 134 142) := ⟨by decide +kernel⟩
+theorem b153_147_142_c2 : NoRange K4 m153_147_142 134 142 := by decide +kernel
 
 theorem no153_147_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_147_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_142_c0.out)
-      (join (reject4 ctx b153_147_142_c1.out)
-      (reject4 ctx b153_147_142_c2.out))
+    join (reject4 ctx b153_147_142_c0)
+      (join (reject4 ctx b153_147_142_c1)
+      (reject4 ctx b153_147_142_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_140_c0 : Holds (NoRange K4 m153_147_140 84 120) := ⟨by decide +kernel⟩
+theorem b153_147_140_c0 : NoRange K4 m153_147_140 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_140_c1 : Holds (NoRange K4 m153_147_140 120 133) := ⟨by decide +kernel⟩
+theorem b153_147_140_c1 : NoRange K4 m153_147_140 120 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_140_c2 : Holds (NoRange K4 m153_147_140 133 140) := ⟨by decide +kernel⟩
+theorem b153_147_140_c2 : NoRange K4 m153_147_140 133 140 := by decide +kernel
 
 theorem no153_147_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_147_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_140_c0.out)
-      (join (reject4 ctx b153_147_140_c1.out)
-      (reject4 ctx b153_147_140_c2.out))
+    join (reject4 ctx b153_147_140_c0)
+      (join (reject4 ctx b153_147_140_c1)
+      (reject4 ctx b153_147_140_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_139_c0 : Holds (NoRange K4 m153_147_139 84 125) := ⟨by decide +kernel⟩
+theorem b153_147_139_c0 : NoRange K4 m153_147_139 84 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_139_c1 : Holds (NoRange K4 m153_147_139 125 138) := ⟨by decide +kernel⟩
+theorem b153_147_139_c1 : NoRange K4 m153_147_139 125 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_139_c2 : Holds (NoRange K4 m153_147_139 138 139) := ⟨by decide +kernel⟩
+theorem b153_147_139_c2 : NoRange K4 m153_147_139 138 139 := by decide +kernel
 
 theorem no153_147_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_147_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_139_c0.out)
-      (join (reject4 ctx b153_147_139_c1.out)
-      (reject4 ctx b153_147_139_c2.out))
+    join (reject4 ctx b153_147_139_c0)
+      (join (reject4 ctx b153_147_139_c1)
+      (reject4 ctx b153_147_139_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_138_c0 : Holds (NoRange K4 m153_147_138 84 125) := ⟨by decide +kernel⟩
+theorem b153_147_138_c0 : NoRange K4 m153_147_138 84 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_138_c1 : Holds (NoRange K4 m153_147_138 125 138) := ⟨by decide +kernel⟩
+theorem b153_147_138_c1 : NoRange K4 m153_147_138 125 138 := by decide +kernel
 
 theorem no153_147_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_147_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_138_c0.out)
-      (reject4 ctx b153_147_138_c1.out)
+    join (reject4 ctx b153_147_138_c0)
+      (reject4 ctx b153_147_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_137_c0 : Holds (NoRange K4 m153_147_137 84 124) := ⟨by decide +kernel⟩
+theorem b153_147_137_c0 : NoRange K4 m153_147_137 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_137_c1 : Holds (NoRange K4 m153_147_137 124 137) := ⟨by decide +kernel⟩
+theorem b153_147_137_c1 : NoRange K4 m153_147_137 124 137 := by decide +kernel
 
 theorem no153_147_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_147_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_137_c0.out)
-      (reject4 ctx b153_147_137_c1.out)
+    join (reject4 ctx b153_147_137_c0)
+      (reject4 ctx b153_147_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_136_c0 : Holds (NoRange K4 m153_147_136 84 118) := ⟨by decide +kernel⟩
+theorem b153_147_136_c0 : NoRange K4 m153_147_136 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_136_c1 : Holds (NoRange K4 m153_147_136 118 131) := ⟨by decide +kernel⟩
+theorem b153_147_136_c1 : NoRange K4 m153_147_136 118 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_136_c2 : Holds (NoRange K4 m153_147_136 131 136) := ⟨by decide +kernel⟩
+theorem b153_147_136_c2 : NoRange K4 m153_147_136 131 136 := by decide +kernel
 
 theorem no153_147_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_147_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_136_c0.out)
-      (join (reject4 ctx b153_147_136_c1.out)
-      (reject4 ctx b153_147_136_c2.out))
+    join (reject4 ctx b153_147_136_c0)
+      (join (reject4 ctx b153_147_136_c1)
+      (reject4 ctx b153_147_136_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_135_c0 : Holds (NoRange K4 m153_147_135 84 115) := ⟨by decide +kernel⟩
+theorem b153_147_135_c0 : NoRange K4 m153_147_135 84 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_135_c1 : Holds (NoRange K4 m153_147_135 115 125) := ⟨by decide +kernel⟩
+theorem b153_147_135_c1 : NoRange K4 m153_147_135 115 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_135_c2 : Holds (NoRange K4 m153_147_135 125 133) := ⟨by decide +kernel⟩
+theorem b153_147_135_c2 : NoRange K4 m153_147_135 125 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_135_c3 : Holds (NoRange K4 m153_147_135 133 135) := ⟨by decide +kernel⟩
+theorem b153_147_135_c3 : NoRange K4 m153_147_135 133 135 := by decide +kernel
 
 theorem no153_147_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_147_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b153_147_135_c0.out)
-      (reject4 ctx b153_147_135_c1.out))
-      (join (reject4 ctx b153_147_135_c2.out)
-      (reject4 ctx b153_147_135_c3.out))
+    join (join (reject4 ctx b153_147_135_c0)
+      (reject4 ctx b153_147_135_c1))
+      (join (reject4 ctx b153_147_135_c2)
+      (reject4 ctx b153_147_135_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_134_c0 : Holds (NoRange K4 m153_147_134 84 116) := ⟨by decide +kernel⟩
+theorem b153_147_134_c0 : NoRange K4 m153_147_134 84 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_134_c1 : Holds (NoRange K4 m153_147_134 116 131) := ⟨by decide +kernel⟩
+theorem b153_147_134_c1 : NoRange K4 m153_147_134 116 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_134_c2 : Holds (NoRange K4 m153_147_134 131 134) := ⟨by decide +kernel⟩
+theorem b153_147_134_c2 : NoRange K4 m153_147_134 131 134 := by decide +kernel
 
 theorem no153_147_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_147_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_134_c0.out)
-      (join (reject4 ctx b153_147_134_c1.out)
-      (reject4 ctx b153_147_134_c2.out))
+    join (reject4 ctx b153_147_134_c0)
+      (join (reject4 ctx b153_147_134_c1)
+      (reject4 ctx b153_147_134_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_133_c0 : Holds (NoRange K4 m153_147_133 84 124) := ⟨by decide +kernel⟩
+theorem b153_147_133_c0 : NoRange K4 m153_147_133 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_133_c1 : Holds (NoRange K4 m153_147_133 124 133) := ⟨by decide +kernel⟩
+theorem b153_147_133_c1 : NoRange K4 m153_147_133 124 133 := by decide +kernel
 
 theorem no153_147_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m153_147_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_133_c0.out)
-      (reject4 ctx b153_147_133_c1.out)
+    join (reject4 ctx b153_147_133_c0)
+      (reject4 ctx b153_147_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_132_c0 : Holds (NoRange K4 m153_147_132 84 128) := ⟨by decide +kernel⟩
+theorem b153_147_132_c0 : NoRange K4 m153_147_132 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_132_c1 : Holds (NoRange K4 m153_147_132 128 132) := ⟨by decide +kernel⟩
+theorem b153_147_132_c1 : NoRange K4 m153_147_132 128 132 := by decide +kernel
 
 theorem no153_147_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 132 m153_147_132 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_132_c0.out)
-      (reject4 ctx b153_147_132_c1.out)
+    join (reject4 ctx b153_147_132_c0)
+      (reject4 ctx b153_147_132_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_131_c0 : Holds (NoRange K4 m153_147_131 84 124) := ⟨by decide +kernel⟩
+theorem b153_147_131_c0 : NoRange K4 m153_147_131 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_131_c1 : Holds (NoRange K4 m153_147_131 124 131) := ⟨by decide +kernel⟩
+theorem b153_147_131_c1 : NoRange K4 m153_147_131 124 131 := by decide +kernel
 
 theorem no153_147_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 131 m153_147_131 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_131_c0.out)
-      (reject4 ctx b153_147_131_c1.out)
+    join (reject4 ctx b153_147_131_c0)
+      (reject4 ctx b153_147_131_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_130_c0 : Holds (NoRange K4 m153_147_130 84 116) := ⟨by decide +kernel⟩
+theorem b153_147_130_c0 : NoRange K4 m153_147_130 84 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_130_c1 : Holds (NoRange K4 m153_147_130 116 130) := ⟨by decide +kernel⟩
+theorem b153_147_130_c1 : NoRange K4 m153_147_130 116 130 := by decide +kernel
 
 theorem no153_147_130 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 130 m153_147_130 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_130_c0.out)
-      (reject4 ctx b153_147_130_c1.out)
+    join (reject4 ctx b153_147_130_c0)
+      (reject4 ctx b153_147_130_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_129_c0 : Holds (NoRange K4 m153_147_129 84 128) := ⟨by decide +kernel⟩
+theorem b153_147_129_c0 : NoRange K4 m153_147_129 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_129_c1 : Holds (NoRange K4 m153_147_129 128 129) := ⟨by decide +kernel⟩
+theorem b153_147_129_c1 : NoRange K4 m153_147_129 128 129 := by decide +kernel
 
 theorem no153_147_129 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 129 m153_147_129 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_129_c0.out)
-      (reject4 ctx b153_147_129_c1.out)
+    join (reject4 ctx b153_147_129_c0)
+      (reject4 ctx b153_147_129_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_128_c0 : Holds (NoRange K4 m153_147_128 84 118) := ⟨by decide +kernel⟩
+theorem b153_147_128_c0 : NoRange K4 m153_147_128 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_128_c1 : Holds (NoRange K4 m153_147_128 118 128) := ⟨by decide +kernel⟩
+theorem b153_147_128_c1 : NoRange K4 m153_147_128 118 128 := by decide +kernel
 
 theorem no153_147_128 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 128 m153_147_128 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_128_c0.out)
-      (reject4 ctx b153_147_128_c1.out)
+    join (reject4 ctx b153_147_128_c0)
+      (reject4 ctx b153_147_128_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_127_c0 : Holds (NoRange K4 m153_147_127 84 125) := ⟨by decide +kernel⟩
+theorem b153_147_127_c0 : NoRange K4 m153_147_127 84 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_127_c1 : Holds (NoRange K4 m153_147_127 125 127) := ⟨by decide +kernel⟩
+theorem b153_147_127_c1 : NoRange K4 m153_147_127 125 127 := by decide +kernel
 
 theorem no153_147_127 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 127 m153_147_127 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_127_c0.out)
-      (reject4 ctx b153_147_127_c1.out)
+    join (reject4 ctx b153_147_127_c0)
+      (reject4 ctx b153_147_127_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_124_c0 : Holds (NoRange K4 m153_147_124 84 123) := ⟨by decide +kernel⟩
+theorem b153_147_124_c0 : NoRange K4 m153_147_124 84 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_124_c1 : Holds (NoRange K4 m153_147_124 123 124) := ⟨by decide +kernel⟩
+theorem b153_147_124_c1 : NoRange K4 m153_147_124 123 124 := by decide +kernel
 
 theorem no153_147_124 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 124 m153_147_124 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_147_124_c0.out)
-      (reject4 ctx b153_147_124_c1.out)
+    join (reject4 ctx b153_147_124_c0)
+      (reject4 ctx b153_147_124_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c0 : Holds (NoRange K5 m153_147 107 109) := ⟨by decide +kernel⟩
+theorem b153_147_c0 : NoRange K5 m153_147 107 109 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c1 : Holds (NoRange K5 m153_147 109 111) := ⟨by decide +kernel⟩
+theorem b153_147_c1 : NoRange K5 m153_147 109 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c2 : Holds (NoRange K5 m153_147 111 113) := ⟨by decide +kernel⟩
+theorem b153_147_c2 : NoRange K5 m153_147 111 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c3 : Holds (NoRange K5 m153_147 113 114) := ⟨by decide +kernel⟩
+theorem b153_147_c3 : NoRange K5 m153_147 113 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c4 : Holds (NoRange K5 m153_147 114 115) := ⟨by decide +kernel⟩
+theorem b153_147_c4 : NoRange K5 m153_147 114 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c5 : Holds (NoRange K5 m153_147 115 116) := ⟨by decide +kernel⟩
+theorem b153_147_c5 : NoRange K5 m153_147 115 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c6 : Holds (NoRange K5 m153_147 116 117) := ⟨by decide +kernel⟩
+theorem b153_147_c6 : NoRange K5 m153_147 116 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c7 : Holds (NoRange K5 m153_147 117 118) := ⟨by decide +kernel⟩
+theorem b153_147_c7 : NoRange K5 m153_147 117 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c8 : Holds (NoRange K5 m153_147 118 119) := ⟨by decide +kernel⟩
+theorem b153_147_c8 : NoRange K5 m153_147 118 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c9 : Holds (NoRange K5 m153_147 119 120) := ⟨by decide +kernel⟩
+theorem b153_147_c9 : NoRange K5 m153_147 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c10 : Holds (NoRange K5 m153_147 120 121) := ⟨by decide +kernel⟩
+theorem b153_147_c10 : NoRange K5 m153_147 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c11 : Holds (NoRange K5 m153_147 121 122) := ⟨by decide +kernel⟩
+theorem b153_147_c11 : NoRange K5 m153_147 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c12 : Holds (NoRange K5 m153_147 122 123) := ⟨by decide +kernel⟩
+theorem b153_147_c12 : NoRange K5 m153_147 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c13 : Holds (NoRange K5 m153_147 123 124) := ⟨by decide +kernel⟩
+theorem b153_147_c13 : NoRange K5 m153_147 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c15 : Holds (NoRange K5 m153_147 125 126) := ⟨by decide +kernel⟩
+theorem b153_147_c15 : NoRange K5 m153_147 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c16 : Holds (NoRange K5 m153_147 126 127) := ⟨by decide +kernel⟩
+theorem b153_147_c16 : NoRange K5 m153_147 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_147_c31 : Holds (NoRange K5 m153_147 141 142) := ⟨by decide +kernel⟩
+theorem b153_147_c31 : NoRange K5 m153_147 141 142 := by decide +kernel
 
 theorem no153_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 147 m153_147 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b153_147_c0.out)
-      (reject5 ctx b153_147_c1.out))
-      (join (reject5 ctx b153_147_c2.out)
-      (reject5 ctx b153_147_c3.out)))
-      (join (join (reject5 ctx b153_147_c4.out)
-      (reject5 ctx b153_147_c5.out))
-      (join (reject5 ctx b153_147_c6.out)
-      (join (reject5 ctx b153_147_c7.out)
-      (reject5 ctx b153_147_c8.out)))))
-      (join (join (join (reject5 ctx b153_147_c9.out)
-      (reject5 ctx b153_147_c10.out))
-      (join (reject5 ctx b153_147_c11.out)
-      (reject5 ctx b153_147_c12.out)))
-      (join (join (reject5 ctx b153_147_c13.out)
+    join (join (join (join (join (reject5 ctx b153_147_c0)
+      (reject5 ctx b153_147_c1))
+      (join (reject5 ctx b153_147_c2)
+      (reject5 ctx b153_147_c3)))
+      (join (join (reject5 ctx b153_147_c4)
+      (reject5 ctx b153_147_c5))
+      (join (reject5 ctx b153_147_c6)
+      (join (reject5 ctx b153_147_c7)
+      (reject5 ctx b153_147_c8)))))
+      (join (join (join (reject5 ctx b153_147_c9)
+      (reject5 ctx b153_147_c10))
+      (join (reject5 ctx b153_147_c11)
+      (reject5 ctx b153_147_c12)))
+      (join (join (reject5 ctx b153_147_c13)
       (single (no153_147_124 ctx)))
-      (join (reject5 ctx b153_147_c15.out)
-      (join (reject5 ctx b153_147_c16.out)
+      (join (reject5 ctx b153_147_c15)
+      (join (reject5 ctx b153_147_c16)
       (single (no153_147_127 ctx)))))))
       (join (join (join (join (single (no153_147_128 ctx))
       (single (no153_147_129 ctx)))
@@ -4228,7 +4224,7 @@ theorem no153_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no153_147_138 ctx)))
       (join (single (no153_147_139 ctx))
       (join (single (no153_147_140 ctx))
-      (reject5 ctx b153_147_c31.out))))
+      (reject5 ctx b153_147_c31))))
       (join (join (single (no153_147_142 ctx))
       (single (no153_147_143 ctx)))
       (join (single (no153_147_144 ctx))
@@ -4237,269 +4233,269 @@ theorem no153_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_145_c0 : Holds (NoRange K4 m153_146_145 84 130) := ⟨by decide +kernel⟩
+theorem b153_146_145_c0 : NoRange K4 m153_146_145 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_145_c1 : Holds (NoRange K4 m153_146_145 130 145) := ⟨by decide +kernel⟩
+theorem b153_146_145_c1 : NoRange K4 m153_146_145 130 145 := by decide +kernel
 
 theorem no153_146_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m153_146_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_145_c0.out)
-      (reject4 ctx b153_146_145_c1.out)
+    join (reject4 ctx b153_146_145_c0)
+      (reject4 ctx b153_146_145_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_144_c0 : Holds (NoRange K4 m153_146_144 84 134) := ⟨by decide +kernel⟩
+theorem b153_146_144_c0 : NoRange K4 m153_146_144 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_144_c1 : Holds (NoRange K4 m153_146_144 134 144) := ⟨by decide +kernel⟩
+theorem b153_146_144_c1 : NoRange K4 m153_146_144 134 144 := by decide +kernel
 
 theorem no153_146_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_146_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_144_c0.out)
-      (reject4 ctx b153_146_144_c1.out)
+    join (reject4 ctx b153_146_144_c0)
+      (reject4 ctx b153_146_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_143_c0 : Holds (NoRange K4 m153_146_143 84 129) := ⟨by decide +kernel⟩
+theorem b153_146_143_c0 : NoRange K4 m153_146_143 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_143_c1 : Holds (NoRange K4 m153_146_143 129 143) := ⟨by decide +kernel⟩
+theorem b153_146_143_c1 : NoRange K4 m153_146_143 129 143 := by decide +kernel
 
 theorem no153_146_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_146_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_143_c0.out)
-      (reject4 ctx b153_146_143_c1.out)
+    join (reject4 ctx b153_146_143_c0)
+      (reject4 ctx b153_146_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_142_c0 : Holds (NoRange K4 m153_146_142 84 133) := ⟨by decide +kernel⟩
+theorem b153_146_142_c0 : NoRange K4 m153_146_142 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_142_c1 : Holds (NoRange K4 m153_146_142 133 142) := ⟨by decide +kernel⟩
+theorem b153_146_142_c1 : NoRange K4 m153_146_142 133 142 := by decide +kernel
 
 theorem no153_146_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_146_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_142_c0.out)
-      (reject4 ctx b153_146_142_c1.out)
+    join (reject4 ctx b153_146_142_c0)
+      (reject4 ctx b153_146_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_141_c0 : Holds (NoRange K4 m153_146_141 84 137) := ⟨by decide +kernel⟩
+theorem b153_146_141_c0 : NoRange K4 m153_146_141 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_141_c1 : Holds (NoRange K4 m153_146_141 137 141) := ⟨by decide +kernel⟩
+theorem b153_146_141_c1 : NoRange K4 m153_146_141 137 141 := by decide +kernel
 
 theorem no153_146_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_146_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_141_c0.out)
-      (reject4 ctx b153_146_141_c1.out)
+    join (reject4 ctx b153_146_141_c0)
+      (reject4 ctx b153_146_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_139_c0 : Holds (NoRange K4 m153_146_139 84 119) := ⟨by decide +kernel⟩
+theorem b153_146_139_c0 : NoRange K4 m153_146_139 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_139_c1 : Holds (NoRange K4 m153_146_139 119 134) := ⟨by decide +kernel⟩
+theorem b153_146_139_c1 : NoRange K4 m153_146_139 119 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_139_c2 : Holds (NoRange K4 m153_146_139 134 139) := ⟨by decide +kernel⟩
+theorem b153_146_139_c2 : NoRange K4 m153_146_139 134 139 := by decide +kernel
 
 theorem no153_146_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_146_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_139_c0.out)
-      (join (reject4 ctx b153_146_139_c1.out)
-      (reject4 ctx b153_146_139_c2.out))
+    join (reject4 ctx b153_146_139_c0)
+      (join (reject4 ctx b153_146_139_c1)
+      (reject4 ctx b153_146_139_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_138_c0 : Holds (NoRange K4 m153_146_138 84 134) := ⟨by decide +kernel⟩
+theorem b153_146_138_c0 : NoRange K4 m153_146_138 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_138_c1 : Holds (NoRange K4 m153_146_138 134 138) := ⟨by decide +kernel⟩
+theorem b153_146_138_c1 : NoRange K4 m153_146_138 134 138 := by decide +kernel
 
 theorem no153_146_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_146_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_138_c0.out)
-      (reject4 ctx b153_146_138_c1.out)
+    join (reject4 ctx b153_146_138_c0)
+      (reject4 ctx b153_146_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_137_c0 : Holds (NoRange K4 m153_146_137 84 134) := ⟨by decide +kernel⟩
+theorem b153_146_137_c0 : NoRange K4 m153_146_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_137_c1 : Holds (NoRange K4 m153_146_137 134 137) := ⟨by decide +kernel⟩
+theorem b153_146_137_c1 : NoRange K4 m153_146_137 134 137 := by decide +kernel
 
 theorem no153_146_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_146_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_137_c0.out)
-      (reject4 ctx b153_146_137_c1.out)
+    join (reject4 ctx b153_146_137_c0)
+      (reject4 ctx b153_146_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_136_c0 : Holds (NoRange K4 m153_146_136 84 133) := ⟨by decide +kernel⟩
+theorem b153_146_136_c0 : NoRange K4 m153_146_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_136_c1 : Holds (NoRange K4 m153_146_136 133 136) := ⟨by decide +kernel⟩
+theorem b153_146_136_c1 : NoRange K4 m153_146_136 133 136 := by decide +kernel
 
 theorem no153_146_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_146_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_136_c0.out)
-      (reject4 ctx b153_146_136_c1.out)
+    join (reject4 ctx b153_146_136_c0)
+      (reject4 ctx b153_146_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_135_c0 : Holds (NoRange K4 m153_146_135 84 134) := ⟨by decide +kernel⟩
+theorem b153_146_135_c0 : NoRange K4 m153_146_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_135_c1 : Holds (NoRange K4 m153_146_135 134 135) := ⟨by decide +kernel⟩
+theorem b153_146_135_c1 : NoRange K4 m153_146_135 134 135 := by decide +kernel
 
 theorem no153_146_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_146_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_135_c0.out)
-      (reject4 ctx b153_146_135_c1.out)
+    join (reject4 ctx b153_146_135_c0)
+      (reject4 ctx b153_146_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_134_c0 : Holds (NoRange K4 m153_146_134 84 131) := ⟨by decide +kernel⟩
+theorem b153_146_134_c0 : NoRange K4 m153_146_134 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_134_c1 : Holds (NoRange K4 m153_146_134 131 134) := ⟨by decide +kernel⟩
+theorem b153_146_134_c1 : NoRange K4 m153_146_134 131 134 := by decide +kernel
 
 theorem no153_146_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_146_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_134_c0.out)
-      (reject4 ctx b153_146_134_c1.out)
+    join (reject4 ctx b153_146_134_c0)
+      (reject4 ctx b153_146_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_133_c0 : Holds (NoRange K4 m153_146_133 84 119) := ⟨by decide +kernel⟩
+theorem b153_146_133_c0 : NoRange K4 m153_146_133 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_133_c1 : Holds (NoRange K4 m153_146_133 119 133) := ⟨by decide +kernel⟩
+theorem b153_146_133_c1 : NoRange K4 m153_146_133 119 133 := by decide +kernel
 
 theorem no153_146_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m153_146_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_146_133_c0.out)
-      (reject4 ctx b153_146_133_c1.out)
+    join (reject4 ctx b153_146_133_c0)
+      (reject4 ctx b153_146_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c0 : Holds (NoRange K5 m153_146 107 111) := ⟨by decide +kernel⟩
+theorem b153_146_c0 : NoRange K5 m153_146 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c1 : Holds (NoRange K5 m153_146 111 114) := ⟨by decide +kernel⟩
+theorem b153_146_c1 : NoRange K5 m153_146 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c2 : Holds (NoRange K5 m153_146 114 116) := ⟨by decide +kernel⟩
+theorem b153_146_c2 : NoRange K5 m153_146 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c3 : Holds (NoRange K5 m153_146 116 118) := ⟨by decide +kernel⟩
+theorem b153_146_c3 : NoRange K5 m153_146 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c4 : Holds (NoRange K5 m153_146 118 120) := ⟨by decide +kernel⟩
+theorem b153_146_c4 : NoRange K5 m153_146 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c5 : Holds (NoRange K5 m153_146 120 122) := ⟨by decide +kernel⟩
+theorem b153_146_c5 : NoRange K5 m153_146 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c6 : Holds (NoRange K5 m153_146 122 123) := ⟨by decide +kernel⟩
+theorem b153_146_c6 : NoRange K5 m153_146 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c7 : Holds (NoRange K5 m153_146 123 124) := ⟨by decide +kernel⟩
+theorem b153_146_c7 : NoRange K5 m153_146 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c8 : Holds (NoRange K5 m153_146 124 125) := ⟨by decide +kernel⟩
+theorem b153_146_c8 : NoRange K5 m153_146 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c9 : Holds (NoRange K5 m153_146 125 126) := ⟨by decide +kernel⟩
+theorem b153_146_c9 : NoRange K5 m153_146 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c10 : Holds (NoRange K5 m153_146 126 127) := ⟨by decide +kernel⟩
+theorem b153_146_c10 : NoRange K5 m153_146 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c11 : Holds (NoRange K5 m153_146 127 128) := ⟨by decide +kernel⟩
+theorem b153_146_c11 : NoRange K5 m153_146 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c12 : Holds (NoRange K5 m153_146 128 129) := ⟨by decide +kernel⟩
+theorem b153_146_c12 : NoRange K5 m153_146 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c13 : Holds (NoRange K5 m153_146 129 130) := ⟨by decide +kernel⟩
+theorem b153_146_c13 : NoRange K5 m153_146 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c14 : Holds (NoRange K5 m153_146 130 131) := ⟨by decide +kernel⟩
+theorem b153_146_c14 : NoRange K5 m153_146 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c15 : Holds (NoRange K5 m153_146 131 132) := ⟨by decide +kernel⟩
+theorem b153_146_c15 : NoRange K5 m153_146 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c16 : Holds (NoRange K5 m153_146 132 133) := ⟨by decide +kernel⟩
+theorem b153_146_c16 : NoRange K5 m153_146 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_146_c24 : Holds (NoRange K5 m153_146 140 141) := ⟨by decide +kernel⟩
+theorem b153_146_c24 : NoRange K5 m153_146 140 141 := by decide +kernel
 
 theorem no153_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 146 m153_146 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_146_c0.out)
-      (join (reject5 ctx b153_146_c1.out)
-      (reject5 ctx b153_146_c2.out)))
-      (join (join (reject5 ctx b153_146_c3.out)
-      (reject5 ctx b153_146_c4.out))
-      (join (reject5 ctx b153_146_c5.out)
-      (reject5 ctx b153_146_c6.out))))
-      (join (join (join (reject5 ctx b153_146_c7.out)
-      (reject5 ctx b153_146_c8.out))
-      (join (reject5 ctx b153_146_c9.out)
-      (reject5 ctx b153_146_c10.out)))
-      (join (join (reject5 ctx b153_146_c11.out)
-      (reject5 ctx b153_146_c12.out))
-      (join (reject5 ctx b153_146_c13.out)
-      (reject5 ctx b153_146_c14.out)))))
-      (join (join (join (reject5 ctx b153_146_c15.out)
-      (join (reject5 ctx b153_146_c16.out)
+    join (join (join (join (reject5 ctx b153_146_c0)
+      (join (reject5 ctx b153_146_c1)
+      (reject5 ctx b153_146_c2)))
+      (join (join (reject5 ctx b153_146_c3)
+      (reject5 ctx b153_146_c4))
+      (join (reject5 ctx b153_146_c5)
+      (reject5 ctx b153_146_c6))))
+      (join (join (join (reject5 ctx b153_146_c7)
+      (reject5 ctx b153_146_c8))
+      (join (reject5 ctx b153_146_c9)
+      (reject5 ctx b153_146_c10)))
+      (join (join (reject5 ctx b153_146_c11)
+      (reject5 ctx b153_146_c12))
+      (join (reject5 ctx b153_146_c13)
+      (reject5 ctx b153_146_c14)))))
+      (join (join (join (reject5 ctx b153_146_c15)
+      (join (reject5 ctx b153_146_c16)
       (single (no153_146_133 ctx))))
       (join (join (single (no153_146_134 ctx))
       (single (no153_146_135 ctx)))
@@ -4507,7 +4503,7 @@ theorem no153_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no153_146_137 ctx)))))
       (join (join (join (single (no153_146_138 ctx))
       (single (no153_146_139 ctx)))
-      (join (reject5 ctx b153_146_c24.out)
+      (join (reject5 ctx b153_146_c24)
       (single (no153_146_141 ctx))))
       (join (join (single (no153_146_142 ctx))
       (single (no153_146_143 ctx)))
@@ -4516,466 +4512,466 @@ theorem no153_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_144_c0 : Holds (NoRange K4 m153_145_144 84 135) := ⟨by decide +kernel⟩
+theorem b153_145_144_c0 : NoRange K4 m153_145_144 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_144_c1 : Holds (NoRange K4 m153_145_144 135 144) := ⟨by decide +kernel⟩
+theorem b153_145_144_c1 : NoRange K4 m153_145_144 135 144 := by decide +kernel
 
 theorem no153_145_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m153_145_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_144_c0.out)
-      (reject4 ctx b153_145_144_c1.out)
+    join (reject4 ctx b153_145_144_c0)
+      (reject4 ctx b153_145_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_143_c0 : Holds (NoRange K4 m153_145_143 84 138) := ⟨by decide +kernel⟩
+theorem b153_145_143_c0 : NoRange K4 m153_145_143 84 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_143_c1 : Holds (NoRange K4 m153_145_143 138 143) := ⟨by decide +kernel⟩
+theorem b153_145_143_c1 : NoRange K4 m153_145_143 138 143 := by decide +kernel
 
 theorem no153_145_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_145_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_143_c0.out)
-      (reject4 ctx b153_145_143_c1.out)
+    join (reject4 ctx b153_145_143_c0)
+      (reject4 ctx b153_145_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_142_c0 : Holds (NoRange K4 m153_145_142 84 131) := ⟨by decide +kernel⟩
+theorem b153_145_142_c0 : NoRange K4 m153_145_142 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_142_c1 : Holds (NoRange K4 m153_145_142 131 142) := ⟨by decide +kernel⟩
+theorem b153_145_142_c1 : NoRange K4 m153_145_142 131 142 := by decide +kernel
 
 theorem no153_145_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_145_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_142_c0.out)
-      (reject4 ctx b153_145_142_c1.out)
+    join (reject4 ctx b153_145_142_c0)
+      (reject4 ctx b153_145_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_140_c0 : Holds (NoRange K4 m153_145_140 84 135) := ⟨by decide +kernel⟩
+theorem b153_145_140_c0 : NoRange K4 m153_145_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_140_c1 : Holds (NoRange K4 m153_145_140 135 140) := ⟨by decide +kernel⟩
+theorem b153_145_140_c1 : NoRange K4 m153_145_140 135 140 := by decide +kernel
 
 theorem no153_145_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_145_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_140_c0.out)
-      (reject4 ctx b153_145_140_c1.out)
+    join (reject4 ctx b153_145_140_c0)
+      (reject4 ctx b153_145_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_138_c0 : Holds (NoRange K4 m153_145_138 84 136) := ⟨by decide +kernel⟩
+theorem b153_145_138_c0 : NoRange K4 m153_145_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_138_c1 : Holds (NoRange K4 m153_145_138 136 138) := ⟨by decide +kernel⟩
+theorem b153_145_138_c1 : NoRange K4 m153_145_138 136 138 := by decide +kernel
 
 theorem no153_145_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_145_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_138_c0.out)
-      (reject4 ctx b153_145_138_c1.out)
+    join (reject4 ctx b153_145_138_c0)
+      (reject4 ctx b153_145_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_137_c0 : Holds (NoRange K4 m153_145_137 84 125) := ⟨by decide +kernel⟩
+theorem b153_145_137_c0 : NoRange K4 m153_145_137 84 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_137_c1 : Holds (NoRange K4 m153_145_137 125 137) := ⟨by decide +kernel⟩
+theorem b153_145_137_c1 : NoRange K4 m153_145_137 125 137 := by decide +kernel
 
 theorem no153_145_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_145_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_137_c0.out)
-      (reject4 ctx b153_145_137_c1.out)
+    join (reject4 ctx b153_145_137_c0)
+      (reject4 ctx b153_145_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_136_c0 : Holds (NoRange K4 m153_145_136 84 134) := ⟨by decide +kernel⟩
+theorem b153_145_136_c0 : NoRange K4 m153_145_136 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_136_c1 : Holds (NoRange K4 m153_145_136 134 136) := ⟨by decide +kernel⟩
+theorem b153_145_136_c1 : NoRange K4 m153_145_136 134 136 := by decide +kernel
 
 theorem no153_145_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_145_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_136_c0.out)
-      (reject4 ctx b153_145_136_c1.out)
+    join (reject4 ctx b153_145_136_c0)
+      (reject4 ctx b153_145_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_134_c0 : Holds (NoRange K4 m153_145_134 84 133) := ⟨by decide +kernel⟩
+theorem b153_145_134_c0 : NoRange K4 m153_145_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_134_c1 : Holds (NoRange K4 m153_145_134 133 134) := ⟨by decide +kernel⟩
+theorem b153_145_134_c1 : NoRange K4 m153_145_134 133 134 := by decide +kernel
 
 theorem no153_145_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_145_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_134_c0.out)
-      (reject4 ctx b153_145_134_c1.out)
+    join (reject4 ctx b153_145_134_c0)
+      (reject4 ctx b153_145_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_131_c0 : Holds (NoRange K4 m153_145_131 84 127) := ⟨by decide +kernel⟩
+theorem b153_145_131_c0 : NoRange K4 m153_145_131 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_131_c1 : Holds (NoRange K4 m153_145_131 127 131) := ⟨by decide +kernel⟩
+theorem b153_145_131_c1 : NoRange K4 m153_145_131 127 131 := by decide +kernel
 
 theorem no153_145_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 131 m153_145_131 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_145_131_c0.out)
-      (reject4 ctx b153_145_131_c1.out)
+    join (reject4 ctx b153_145_131_c0)
+      (reject4 ctx b153_145_131_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c0 : Holds (NoRange K5 m153_145 107 111) := ⟨by decide +kernel⟩
+theorem b153_145_c0 : NoRange K5 m153_145 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c1 : Holds (NoRange K5 m153_145 111 114) := ⟨by decide +kernel⟩
+theorem b153_145_c1 : NoRange K5 m153_145 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c2 : Holds (NoRange K5 m153_145 114 117) := ⟨by decide +kernel⟩
+theorem b153_145_c2 : NoRange K5 m153_145 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c3 : Holds (NoRange K5 m153_145 117 119) := ⟨by decide +kernel⟩
+theorem b153_145_c3 : NoRange K5 m153_145 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c4 : Holds (NoRange K5 m153_145 119 121) := ⟨by decide +kernel⟩
+theorem b153_145_c4 : NoRange K5 m153_145 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c5 : Holds (NoRange K5 m153_145 121 123) := ⟨by decide +kernel⟩
+theorem b153_145_c5 : NoRange K5 m153_145 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c6 : Holds (NoRange K5 m153_145 123 125) := ⟨by decide +kernel⟩
+theorem b153_145_c6 : NoRange K5 m153_145 123 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c7 : Holds (NoRange K5 m153_145 125 126) := ⟨by decide +kernel⟩
+theorem b153_145_c7 : NoRange K5 m153_145 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c8 : Holds (NoRange K5 m153_145 126 127) := ⟨by decide +kernel⟩
+theorem b153_145_c8 : NoRange K5 m153_145 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c9 : Holds (NoRange K5 m153_145 127 128) := ⟨by decide +kernel⟩
+theorem b153_145_c9 : NoRange K5 m153_145 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c10 : Holds (NoRange K5 m153_145 128 129) := ⟨by decide +kernel⟩
+theorem b153_145_c10 : NoRange K5 m153_145 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c11 : Holds (NoRange K5 m153_145 129 130) := ⟨by decide +kernel⟩
+theorem b153_145_c11 : NoRange K5 m153_145 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c12 : Holds (NoRange K5 m153_145 130 131) := ⟨by decide +kernel⟩
+theorem b153_145_c12 : NoRange K5 m153_145 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c14 : Holds (NoRange K5 m153_145 132 133) := ⟨by decide +kernel⟩
+theorem b153_145_c14 : NoRange K5 m153_145 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c15 : Holds (NoRange K5 m153_145 133 134) := ⟨by decide +kernel⟩
+theorem b153_145_c15 : NoRange K5 m153_145 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c17 : Holds (NoRange K5 m153_145 135 136) := ⟨by decide +kernel⟩
+theorem b153_145_c17 : NoRange K5 m153_145 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c21 : Holds (NoRange K5 m153_145 139 140) := ⟨by decide +kernel⟩
+theorem b153_145_c21 : NoRange K5 m153_145 139 140 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_145_c23 : Holds (NoRange K5 m153_145 141 142) := ⟨by decide +kernel⟩
+theorem b153_145_c23 : NoRange K5 m153_145 141 142 := by decide +kernel
 
 theorem no153_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 145 m153_145 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_145_c0.out)
-      (join (reject5 ctx b153_145_c1.out)
-      (reject5 ctx b153_145_c2.out)))
-      (join (reject5 ctx b153_145_c3.out)
-      (join (reject5 ctx b153_145_c4.out)
-      (reject5 ctx b153_145_c5.out))))
-      (join (join (reject5 ctx b153_145_c6.out)
-      (join (reject5 ctx b153_145_c7.out)
-      (reject5 ctx b153_145_c8.out)))
-      (join (join (reject5 ctx b153_145_c9.out)
-      (reject5 ctx b153_145_c10.out))
-      (join (reject5 ctx b153_145_c11.out)
-      (reject5 ctx b153_145_c12.out)))))
+    join (join (join (join (reject5 ctx b153_145_c0)
+      (join (reject5 ctx b153_145_c1)
+      (reject5 ctx b153_145_c2)))
+      (join (reject5 ctx b153_145_c3)
+      (join (reject5 ctx b153_145_c4)
+      (reject5 ctx b153_145_c5))))
+      (join (join (reject5 ctx b153_145_c6)
+      (join (reject5 ctx b153_145_c7)
+      (reject5 ctx b153_145_c8)))
+      (join (join (reject5 ctx b153_145_c9)
+      (reject5 ctx b153_145_c10))
+      (join (reject5 ctx b153_145_c11)
+      (reject5 ctx b153_145_c12)))))
       (join (join (join (single (no153_145_131 ctx))
-      (join (reject5 ctx b153_145_c14.out)
-      (reject5 ctx b153_145_c15.out)))
+      (join (reject5 ctx b153_145_c14)
+      (reject5 ctx b153_145_c15)))
       (join (join (single (no153_145_134 ctx))
-      (reject5 ctx b153_145_c17.out))
+      (reject5 ctx b153_145_c17))
       (join (single (no153_145_136 ctx))
       (single (no153_145_137 ctx)))))
       (join (join (single (no153_145_138 ctx))
-      (join (reject5 ctx b153_145_c21.out)
+      (join (reject5 ctx b153_145_c21)
       (single (no153_145_140 ctx))))
-      (join (join (reject5 ctx b153_145_c23.out)
+      (join (join (reject5 ctx b153_145_c23)
       (single (no153_145_142 ctx)))
       (join (single (no153_145_143 ctx))
       (single (no153_145_144 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_143_c0 : Holds (NoRange K4 m153_144_143 84 135) := ⟨by decide +kernel⟩
+theorem b153_144_143_c0 : NoRange K4 m153_144_143 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_143_c1 : Holds (NoRange K4 m153_144_143 135 143) := ⟨by decide +kernel⟩
+theorem b153_144_143_c1 : NoRange K4 m153_144_143 135 143 := by decide +kernel
 
 theorem no153_144_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m153_144_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_143_c0.out)
-      (reject4 ctx b153_144_143_c1.out)
+    join (reject4 ctx b153_144_143_c0)
+      (reject4 ctx b153_144_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_142_c0 : Holds (NoRange K4 m153_144_142 84 135) := ⟨by decide +kernel⟩
+theorem b153_144_142_c0 : NoRange K4 m153_144_142 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_142_c1 : Holds (NoRange K4 m153_144_142 135 142) := ⟨by decide +kernel⟩
+theorem b153_144_142_c1 : NoRange K4 m153_144_142 135 142 := by decide +kernel
 
 theorem no153_144_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_144_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_142_c0.out)
-      (reject4 ctx b153_144_142_c1.out)
+    join (reject4 ctx b153_144_142_c0)
+      (reject4 ctx b153_144_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_141_c0 : Holds (NoRange K4 m153_144_141 84 131) := ⟨by decide +kernel⟩
+theorem b153_144_141_c0 : NoRange K4 m153_144_141 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_141_c1 : Holds (NoRange K4 m153_144_141 131 141) := ⟨by decide +kernel⟩
+theorem b153_144_141_c1 : NoRange K4 m153_144_141 131 141 := by decide +kernel
 
 theorem no153_144_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_144_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_141_c0.out)
-      (reject4 ctx b153_144_141_c1.out)
+    join (reject4 ctx b153_144_141_c0)
+      (reject4 ctx b153_144_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_140_c0 : Holds (NoRange K4 m153_144_140 84 135) := ⟨by decide +kernel⟩
+theorem b153_144_140_c0 : NoRange K4 m153_144_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_140_c1 : Holds (NoRange K4 m153_144_140 135 140) := ⟨by decide +kernel⟩
+theorem b153_144_140_c1 : NoRange K4 m153_144_140 135 140 := by decide +kernel
 
 theorem no153_144_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_144_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_140_c0.out)
-      (reject4 ctx b153_144_140_c1.out)
+    join (reject4 ctx b153_144_140_c0)
+      (reject4 ctx b153_144_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_139_c0 : Holds (NoRange K4 m153_144_139 84 135) := ⟨by decide +kernel⟩
+theorem b153_144_139_c0 : NoRange K4 m153_144_139 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_139_c1 : Holds (NoRange K4 m153_144_139 135 139) := ⟨by decide +kernel⟩
+theorem b153_144_139_c1 : NoRange K4 m153_144_139 135 139 := by decide +kernel
 
 theorem no153_144_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_144_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_139_c0.out)
-      (reject4 ctx b153_144_139_c1.out)
+    join (reject4 ctx b153_144_139_c0)
+      (reject4 ctx b153_144_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_137_c0 : Holds (NoRange K4 m153_144_137 84 134) := ⟨by decide +kernel⟩
+theorem b153_144_137_c0 : NoRange K4 m153_144_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_137_c1 : Holds (NoRange K4 m153_144_137 134 137) := ⟨by decide +kernel⟩
+theorem b153_144_137_c1 : NoRange K4 m153_144_137 134 137 := by decide +kernel
 
 theorem no153_144_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_144_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_137_c0.out)
-      (reject4 ctx b153_144_137_c1.out)
+    join (reject4 ctx b153_144_137_c0)
+      (reject4 ctx b153_144_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_136_c0 : Holds (NoRange K4 m153_144_136 84 133) := ⟨by decide +kernel⟩
+theorem b153_144_136_c0 : NoRange K4 m153_144_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_136_c1 : Holds (NoRange K4 m153_144_136 133 136) := ⟨by decide +kernel⟩
+theorem b153_144_136_c1 : NoRange K4 m153_144_136 133 136 := by decide +kernel
 
 theorem no153_144_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_144_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_136_c0.out)
-      (reject4 ctx b153_144_136_c1.out)
+    join (reject4 ctx b153_144_136_c0)
+      (reject4 ctx b153_144_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_135_c0 : Holds (NoRange K4 m153_144_135 84 127) := ⟨by decide +kernel⟩
+theorem b153_144_135_c0 : NoRange K4 m153_144_135 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_135_c1 : Holds (NoRange K4 m153_144_135 127 135) := ⟨by decide +kernel⟩
+theorem b153_144_135_c1 : NoRange K4 m153_144_135 127 135 := by decide +kernel
 
 theorem no153_144_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_144_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_135_c0.out)
-      (reject4 ctx b153_144_135_c1.out)
+    join (reject4 ctx b153_144_135_c0)
+      (reject4 ctx b153_144_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_134_c0 : Holds (NoRange K4 m153_144_134 84 133) := ⟨by decide +kernel⟩
+theorem b153_144_134_c0 : NoRange K4 m153_144_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_134_c1 : Holds (NoRange K4 m153_144_134 133 134) := ⟨by decide +kernel⟩
+theorem b153_144_134_c1 : NoRange K4 m153_144_134 133 134 := by decide +kernel
 
 theorem no153_144_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_144_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_134_c0.out)
-      (reject4 ctx b153_144_134_c1.out)
+    join (reject4 ctx b153_144_134_c0)
+      (reject4 ctx b153_144_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_129_c0 : Holds (NoRange K4 m153_144_129 84 127) := ⟨by decide +kernel⟩
+theorem b153_144_129_c0 : NoRange K4 m153_144_129 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_129_c1 : Holds (NoRange K4 m153_144_129 127 129) := ⟨by decide +kernel⟩
+theorem b153_144_129_c1 : NoRange K4 m153_144_129 127 129 := by decide +kernel
 
 theorem no153_144_129 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 129 m153_144_129 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_144_129_c0.out)
-      (reject4 ctx b153_144_129_c1.out)
+    join (reject4 ctx b153_144_129_c0)
+      (reject4 ctx b153_144_129_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c0 : Holds (NoRange K5 m153_144 107 111) := ⟨by decide +kernel⟩
+theorem b153_144_c0 : NoRange K5 m153_144 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c1 : Holds (NoRange K5 m153_144 111 114) := ⟨by decide +kernel⟩
+theorem b153_144_c1 : NoRange K5 m153_144 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c2 : Holds (NoRange K5 m153_144 114 117) := ⟨by decide +kernel⟩
+theorem b153_144_c2 : NoRange K5 m153_144 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c3 : Holds (NoRange K5 m153_144 117 119) := ⟨by decide +kernel⟩
+theorem b153_144_c3 : NoRange K5 m153_144 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c4 : Holds (NoRange K5 m153_144 119 121) := ⟨by decide +kernel⟩
+theorem b153_144_c4 : NoRange K5 m153_144 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c5 : Holds (NoRange K5 m153_144 121 123) := ⟨by decide +kernel⟩
+theorem b153_144_c5 : NoRange K5 m153_144 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c6 : Holds (NoRange K5 m153_144 123 124) := ⟨by decide +kernel⟩
+theorem b153_144_c6 : NoRange K5 m153_144 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c7 : Holds (NoRange K5 m153_144 124 125) := ⟨by decide +kernel⟩
+theorem b153_144_c7 : NoRange K5 m153_144 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c8 : Holds (NoRange K5 m153_144 125 126) := ⟨by decide +kernel⟩
+theorem b153_144_c8 : NoRange K5 m153_144 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c9 : Holds (NoRange K5 m153_144 126 127) := ⟨by decide +kernel⟩
+theorem b153_144_c9 : NoRange K5 m153_144 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c10 : Holds (NoRange K5 m153_144 127 128) := ⟨by decide +kernel⟩
+theorem b153_144_c10 : NoRange K5 m153_144 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c11 : Holds (NoRange K5 m153_144 128 129) := ⟨by decide +kernel⟩
+theorem b153_144_c11 : NoRange K5 m153_144 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c13 : Holds (NoRange K5 m153_144 130 131) := ⟨by decide +kernel⟩
+theorem b153_144_c13 : NoRange K5 m153_144 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c14 : Holds (NoRange K5 m153_144 131 132) := ⟨by decide +kernel⟩
+theorem b153_144_c14 : NoRange K5 m153_144 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c15 : Holds (NoRange K5 m153_144 132 133) := ⟨by decide +kernel⟩
+theorem b153_144_c15 : NoRange K5 m153_144 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c16 : Holds (NoRange K5 m153_144 133 134) := ⟨by decide +kernel⟩
+theorem b153_144_c16 : NoRange K5 m153_144 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_144_c21 : Holds (NoRange K5 m153_144 138 139) := ⟨by decide +kernel⟩
+theorem b153_144_c21 : NoRange K5 m153_144 138 139 := by decide +kernel
 
 theorem no153_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 144 m153_144 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_144_c0.out)
-      (join (reject5 ctx b153_144_c1.out)
-      (reject5 ctx b153_144_c2.out)))
-      (join (reject5 ctx b153_144_c3.out)
-      (join (reject5 ctx b153_144_c4.out)
-      (reject5 ctx b153_144_c5.out))))
-      (join (join (reject5 ctx b153_144_c6.out)
-      (join (reject5 ctx b153_144_c7.out)
-      (reject5 ctx b153_144_c8.out)))
-      (join (join (reject5 ctx b153_144_c9.out)
-      (reject5 ctx b153_144_c10.out))
-      (join (reject5 ctx b153_144_c11.out)
+    join (join (join (join (reject5 ctx b153_144_c0)
+      (join (reject5 ctx b153_144_c1)
+      (reject5 ctx b153_144_c2)))
+      (join (reject5 ctx b153_144_c3)
+      (join (reject5 ctx b153_144_c4)
+      (reject5 ctx b153_144_c5))))
+      (join (join (reject5 ctx b153_144_c6)
+      (join (reject5 ctx b153_144_c7)
+      (reject5 ctx b153_144_c8)))
+      (join (join (reject5 ctx b153_144_c9)
+      (reject5 ctx b153_144_c10))
+      (join (reject5 ctx b153_144_c11)
       (single (no153_144_129 ctx))))))
-      (join (join (join (reject5 ctx b153_144_c13.out)
-      (join (reject5 ctx b153_144_c14.out)
-      (reject5 ctx b153_144_c15.out)))
-      (join (join (reject5 ctx b153_144_c16.out)
+      (join (join (join (reject5 ctx b153_144_c13)
+      (join (reject5 ctx b153_144_c14)
+      (reject5 ctx b153_144_c15)))
+      (join (join (reject5 ctx b153_144_c16)
       (single (no153_144_134 ctx)))
       (join (single (no153_144_135 ctx))
       (single (no153_144_136 ctx)))))
       (join (join (single (no153_144_137 ctx))
-      (join (reject5 ctx b153_144_c21.out)
+      (join (reject5 ctx b153_144_c21)
       (single (no153_144_139 ctx))))
       (join (join (single (no153_144_140 ctx))
       (single (no153_144_141 ctx)))
@@ -4984,406 +4980,406 @@ theorem no153_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_142_c0 : Holds (NoRange K4 m153_143_142 84 135) := ⟨by decide +kernel⟩
+theorem b153_143_142_c0 : NoRange K4 m153_143_142 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_142_c1 : Holds (NoRange K4 m153_143_142 135 142) := ⟨by decide +kernel⟩
+theorem b153_143_142_c1 : NoRange K4 m153_143_142 135 142 := by decide +kernel
 
 theorem no153_143_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m153_143_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_142_c0.out)
-      (reject4 ctx b153_143_142_c1.out)
+    join (reject4 ctx b153_143_142_c0)
+      (reject4 ctx b153_143_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_140_c0 : Holds (NoRange K4 m153_143_140 84 129) := ⟨by decide +kernel⟩
+theorem b153_143_140_c0 : NoRange K4 m153_143_140 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_140_c1 : Holds (NoRange K4 m153_143_140 129 140) := ⟨by decide +kernel⟩
+theorem b153_143_140_c1 : NoRange K4 m153_143_140 129 140 := by decide +kernel
 
 theorem no153_143_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_143_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_140_c0.out)
-      (reject4 ctx b153_143_140_c1.out)
+    join (reject4 ctx b153_143_140_c0)
+      (reject4 ctx b153_143_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_139_c0 : Holds (NoRange K4 m153_143_139 84 135) := ⟨by decide +kernel⟩
+theorem b153_143_139_c0 : NoRange K4 m153_143_139 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_139_c1 : Holds (NoRange K4 m153_143_139 135 139) := ⟨by decide +kernel⟩
+theorem b153_143_139_c1 : NoRange K4 m153_143_139 135 139 := by decide +kernel
 
 theorem no153_143_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_143_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_139_c0.out)
-      (reject4 ctx b153_143_139_c1.out)
+    join (reject4 ctx b153_143_139_c0)
+      (reject4 ctx b153_143_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_138_c0 : Holds (NoRange K4 m153_143_138 84 134) := ⟨by decide +kernel⟩
+theorem b153_143_138_c0 : NoRange K4 m153_143_138 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_138_c1 : Holds (NoRange K4 m153_143_138 134 138) := ⟨by decide +kernel⟩
+theorem b153_143_138_c1 : NoRange K4 m153_143_138 134 138 := by decide +kernel
 
 theorem no153_143_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_143_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_138_c0.out)
-      (reject4 ctx b153_143_138_c1.out)
+    join (reject4 ctx b153_143_138_c0)
+      (reject4 ctx b153_143_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_136_c0 : Holds (NoRange K4 m153_143_136 84 133) := ⟨by decide +kernel⟩
+theorem b153_143_136_c0 : NoRange K4 m153_143_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_136_c1 : Holds (NoRange K4 m153_143_136 133 136) := ⟨by decide +kernel⟩
+theorem b153_143_136_c1 : NoRange K4 m153_143_136 133 136 := by decide +kernel
 
 theorem no153_143_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_143_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_136_c0.out)
-      (reject4 ctx b153_143_136_c1.out)
+    join (reject4 ctx b153_143_136_c0)
+      (reject4 ctx b153_143_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_133_c0 : Holds (NoRange K4 m153_143_133 84 128) := ⟨by decide +kernel⟩
+theorem b153_143_133_c0 : NoRange K4 m153_143_133 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_133_c1 : Holds (NoRange K4 m153_143_133 128 133) := ⟨by decide +kernel⟩
+theorem b153_143_133_c1 : NoRange K4 m153_143_133 128 133 := by decide +kernel
 
 theorem no153_143_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m153_143_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_143_133_c0.out)
-      (reject4 ctx b153_143_133_c1.out)
+    join (reject4 ctx b153_143_133_c0)
+      (reject4 ctx b153_143_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c0 : Holds (NoRange K5 m153_143 107 111) := ⟨by decide +kernel⟩
+theorem b153_143_c0 : NoRange K5 m153_143 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c1 : Holds (NoRange K5 m153_143 111 114) := ⟨by decide +kernel⟩
+theorem b153_143_c1 : NoRange K5 m153_143 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c2 : Holds (NoRange K5 m153_143 114 117) := ⟨by decide +kernel⟩
+theorem b153_143_c2 : NoRange K5 m153_143 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c3 : Holds (NoRange K5 m153_143 117 119) := ⟨by decide +kernel⟩
+theorem b153_143_c3 : NoRange K5 m153_143 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c4 : Holds (NoRange K5 m153_143 119 121) := ⟨by decide +kernel⟩
+theorem b153_143_c4 : NoRange K5 m153_143 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c5 : Holds (NoRange K5 m153_143 121 123) := ⟨by decide +kernel⟩
+theorem b153_143_c5 : NoRange K5 m153_143 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c6 : Holds (NoRange K5 m153_143 123 125) := ⟨by decide +kernel⟩
+theorem b153_143_c6 : NoRange K5 m153_143 123 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c7 : Holds (NoRange K5 m153_143 125 126) := ⟨by decide +kernel⟩
+theorem b153_143_c7 : NoRange K5 m153_143 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c8 : Holds (NoRange K5 m153_143 126 127) := ⟨by decide +kernel⟩
+theorem b153_143_c8 : NoRange K5 m153_143 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c9 : Holds (NoRange K5 m153_143 127 128) := ⟨by decide +kernel⟩
+theorem b153_143_c9 : NoRange K5 m153_143 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c10 : Holds (NoRange K5 m153_143 128 129) := ⟨by decide +kernel⟩
+theorem b153_143_c10 : NoRange K5 m153_143 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c11 : Holds (NoRange K5 m153_143 129 130) := ⟨by decide +kernel⟩
+theorem b153_143_c11 : NoRange K5 m153_143 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c12 : Holds (NoRange K5 m153_143 130 131) := ⟨by decide +kernel⟩
+theorem b153_143_c12 : NoRange K5 m153_143 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c13 : Holds (NoRange K5 m153_143 131 132) := ⟨by decide +kernel⟩
+theorem b153_143_c13 : NoRange K5 m153_143 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c14 : Holds (NoRange K5 m153_143 132 133) := ⟨by decide +kernel⟩
+theorem b153_143_c14 : NoRange K5 m153_143 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c16 : Holds (NoRange K5 m153_143 134 135) := ⟨by decide +kernel⟩
+theorem b153_143_c16 : NoRange K5 m153_143 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c17 : Holds (NoRange K5 m153_143 135 136) := ⟨by decide +kernel⟩
+theorem b153_143_c17 : NoRange K5 m153_143 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c19 : Holds (NoRange K5 m153_143 137 138) := ⟨by decide +kernel⟩
+theorem b153_143_c19 : NoRange K5 m153_143 137 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_143_c23 : Holds (NoRange K5 m153_143 141 142) := ⟨by decide +kernel⟩
+theorem b153_143_c23 : NoRange K5 m153_143 141 142 := by decide +kernel
 
 theorem no153_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 143 m153_143 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_143_c0.out)
-      (join (reject5 ctx b153_143_c1.out)
-      (reject5 ctx b153_143_c2.out)))
-      (join (reject5 ctx b153_143_c3.out)
-      (join (reject5 ctx b153_143_c4.out)
-      (reject5 ctx b153_143_c5.out))))
-      (join (join (reject5 ctx b153_143_c6.out)
-      (join (reject5 ctx b153_143_c7.out)
-      (reject5 ctx b153_143_c8.out)))
-      (join (reject5 ctx b153_143_c9.out)
-      (join (reject5 ctx b153_143_c10.out)
-      (reject5 ctx b153_143_c11.out)))))
-      (join (join (join (reject5 ctx b153_143_c12.out)
-      (join (reject5 ctx b153_143_c13.out)
-      (reject5 ctx b153_143_c14.out)))
+    join (join (join (join (reject5 ctx b153_143_c0)
+      (join (reject5 ctx b153_143_c1)
+      (reject5 ctx b153_143_c2)))
+      (join (reject5 ctx b153_143_c3)
+      (join (reject5 ctx b153_143_c4)
+      (reject5 ctx b153_143_c5))))
+      (join (join (reject5 ctx b153_143_c6)
+      (join (reject5 ctx b153_143_c7)
+      (reject5 ctx b153_143_c8)))
+      (join (reject5 ctx b153_143_c9)
+      (join (reject5 ctx b153_143_c10)
+      (reject5 ctx b153_143_c11)))))
+      (join (join (join (reject5 ctx b153_143_c12)
+      (join (reject5 ctx b153_143_c13)
+      (reject5 ctx b153_143_c14)))
       (join (single (no153_143_133 ctx))
-      (join (reject5 ctx b153_143_c16.out)
-      (reject5 ctx b153_143_c17.out))))
+      (join (reject5 ctx b153_143_c16)
+      (reject5 ctx b153_143_c17))))
       (join (join (single (no153_143_136 ctx))
-      (join (reject5 ctx b153_143_c19.out)
+      (join (reject5 ctx b153_143_c19)
       (single (no153_143_138 ctx))))
       (join (join (single (no153_143_139 ctx))
       (single (no153_143_140 ctx)))
-      (join (reject5 ctx b153_143_c23.out)
+      (join (reject5 ctx b153_143_c23)
       (single (no153_143_142 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_141_c0 : Holds (NoRange K4 m153_142_141 84 138) := ⟨by decide +kernel⟩
+theorem b153_142_141_c0 : NoRange K4 m153_142_141 84 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_141_c1 : Holds (NoRange K4 m153_142_141 138 141) := ⟨by decide +kernel⟩
+theorem b153_142_141_c1 : NoRange K4 m153_142_141 138 141 := by decide +kernel
 
 theorem no153_142_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m153_142_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_141_c0.out)
-      (reject4 ctx b153_142_141_c1.out)
+    join (reject4 ctx b153_142_141_c0)
+      (reject4 ctx b153_142_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_140_c0 : Holds (NoRange K4 m153_142_140 84 135) := ⟨by decide +kernel⟩
+theorem b153_142_140_c0 : NoRange K4 m153_142_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_140_c1 : Holds (NoRange K4 m153_142_140 135 140) := ⟨by decide +kernel⟩
+theorem b153_142_140_c1 : NoRange K4 m153_142_140 135 140 := by decide +kernel
 
 theorem no153_142_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_142_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_140_c0.out)
-      (reject4 ctx b153_142_140_c1.out)
+    join (reject4 ctx b153_142_140_c0)
+      (reject4 ctx b153_142_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_139_c0 : Holds (NoRange K4 m153_142_139 84 130) := ⟨by decide +kernel⟩
+theorem b153_142_139_c0 : NoRange K4 m153_142_139 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_139_c1 : Holds (NoRange K4 m153_142_139 130 139) := ⟨by decide +kernel⟩
+theorem b153_142_139_c1 : NoRange K4 m153_142_139 130 139 := by decide +kernel
 
 theorem no153_142_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_142_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_139_c0.out)
-      (reject4 ctx b153_142_139_c1.out)
+    join (reject4 ctx b153_142_139_c0)
+      (reject4 ctx b153_142_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_138_c0 : Holds (NoRange K4 m153_142_138 84 134) := ⟨by decide +kernel⟩
+theorem b153_142_138_c0 : NoRange K4 m153_142_138 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_138_c1 : Holds (NoRange K4 m153_142_138 134 138) := ⟨by decide +kernel⟩
+theorem b153_142_138_c1 : NoRange K4 m153_142_138 134 138 := by decide +kernel
 
 theorem no153_142_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_142_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_138_c0.out)
-      (reject4 ctx b153_142_138_c1.out)
+    join (reject4 ctx b153_142_138_c0)
+      (reject4 ctx b153_142_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_137_c0 : Holds (NoRange K4 m153_142_137 84 132) := ⟨by decide +kernel⟩
+theorem b153_142_137_c0 : NoRange K4 m153_142_137 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_137_c1 : Holds (NoRange K4 m153_142_137 132 137) := ⟨by decide +kernel⟩
+theorem b153_142_137_c1 : NoRange K4 m153_142_137 132 137 := by decide +kernel
 
 theorem no153_142_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_142_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_137_c0.out)
-      (reject4 ctx b153_142_137_c1.out)
+    join (reject4 ctx b153_142_137_c0)
+      (reject4 ctx b153_142_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_135_c0 : Holds (NoRange K4 m153_142_135 84 133) := ⟨by decide +kernel⟩
+theorem b153_142_135_c0 : NoRange K4 m153_142_135 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_135_c1 : Holds (NoRange K4 m153_142_135 133 135) := ⟨by decide +kernel⟩
+theorem b153_142_135_c1 : NoRange K4 m153_142_135 133 135 := by decide +kernel
 
 theorem no153_142_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_142_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_135_c0.out)
-      (reject4 ctx b153_142_135_c1.out)
+    join (reject4 ctx b153_142_135_c0)
+      (reject4 ctx b153_142_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_134_c0 : Holds (NoRange K4 m153_142_134 84 133) := ⟨by decide +kernel⟩
+theorem b153_142_134_c0 : NoRange K4 m153_142_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_134_c1 : Holds (NoRange K4 m153_142_134 133 134) := ⟨by decide +kernel⟩
+theorem b153_142_134_c1 : NoRange K4 m153_142_134 133 134 := by decide +kernel
 
 theorem no153_142_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_142_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_134_c0.out)
-      (reject4 ctx b153_142_134_c1.out)
+    join (reject4 ctx b153_142_134_c0)
+      (reject4 ctx b153_142_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_131_c0 : Holds (NoRange K4 m153_142_131 84 119) := ⟨by decide +kernel⟩
+theorem b153_142_131_c0 : NoRange K4 m153_142_131 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_131_c1 : Holds (NoRange K4 m153_142_131 119 131) := ⟨by decide +kernel⟩
+theorem b153_142_131_c1 : NoRange K4 m153_142_131 119 131 := by decide +kernel
 
 theorem no153_142_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 131 m153_142_131 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_131_c0.out)
-      (reject4 ctx b153_142_131_c1.out)
+    join (reject4 ctx b153_142_131_c0)
+      (reject4 ctx b153_142_131_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_125_c0 : Holds (NoRange K4 m153_142_125 84 123) := ⟨by decide +kernel⟩
+theorem b153_142_125_c0 : NoRange K4 m153_142_125 84 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_125_c1 : Holds (NoRange K4 m153_142_125 123 125) := ⟨by decide +kernel⟩
+theorem b153_142_125_c1 : NoRange K4 m153_142_125 123 125 := by decide +kernel
 
 theorem no153_142_125 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 125 m153_142_125 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_142_125_c0.out)
-      (reject4 ctx b153_142_125_c1.out)
+    join (reject4 ctx b153_142_125_c0)
+      (reject4 ctx b153_142_125_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c0 : Holds (NoRange K5 m153_142 107 111) := ⟨by decide +kernel⟩
+theorem b153_142_c0 : NoRange K5 m153_142 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c1 : Holds (NoRange K5 m153_142 111 114) := ⟨by decide +kernel⟩
+theorem b153_142_c1 : NoRange K5 m153_142 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c2 : Holds (NoRange K5 m153_142 114 117) := ⟨by decide +kernel⟩
+theorem b153_142_c2 : NoRange K5 m153_142 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c3 : Holds (NoRange K5 m153_142 117 119) := ⟨by decide +kernel⟩
+theorem b153_142_c3 : NoRange K5 m153_142 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c4 : Holds (NoRange K5 m153_142 119 121) := ⟨by decide +kernel⟩
+theorem b153_142_c4 : NoRange K5 m153_142 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c5 : Holds (NoRange K5 m153_142 121 123) := ⟨by decide +kernel⟩
+theorem b153_142_c5 : NoRange K5 m153_142 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c6 : Holds (NoRange K5 m153_142 123 124) := ⟨by decide +kernel⟩
+theorem b153_142_c6 : NoRange K5 m153_142 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c7 : Holds (NoRange K5 m153_142 124 125) := ⟨by decide +kernel⟩
+theorem b153_142_c7 : NoRange K5 m153_142 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c9 : Holds (NoRange K5 m153_142 126 127) := ⟨by decide +kernel⟩
+theorem b153_142_c9 : NoRange K5 m153_142 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c10 : Holds (NoRange K5 m153_142 127 128) := ⟨by decide +kernel⟩
+theorem b153_142_c10 : NoRange K5 m153_142 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c11 : Holds (NoRange K5 m153_142 128 129) := ⟨by decide +kernel⟩
+theorem b153_142_c11 : NoRange K5 m153_142 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c12 : Holds (NoRange K5 m153_142 129 130) := ⟨by decide +kernel⟩
+theorem b153_142_c12 : NoRange K5 m153_142 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c13 : Holds (NoRange K5 m153_142 130 131) := ⟨by decide +kernel⟩
+theorem b153_142_c13 : NoRange K5 m153_142 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c15 : Holds (NoRange K5 m153_142 132 133) := ⟨by decide +kernel⟩
+theorem b153_142_c15 : NoRange K5 m153_142 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c16 : Holds (NoRange K5 m153_142 133 134) := ⟨by decide +kernel⟩
+theorem b153_142_c16 : NoRange K5 m153_142 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_142_c19 : Holds (NoRange K5 m153_142 136 137) := ⟨by decide +kernel⟩
+theorem b153_142_c19 : NoRange K5 m153_142 136 137 := by decide +kernel
 
 theorem no153_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 142 m153_142 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_142_c0.out)
-      (join (reject5 ctx b153_142_c1.out)
-      (reject5 ctx b153_142_c2.out)))
-      (join (reject5 ctx b153_142_c3.out)
-      (join (reject5 ctx b153_142_c4.out)
-      (reject5 ctx b153_142_c5.out))))
-      (join (join (reject5 ctx b153_142_c6.out)
-      (join (reject5 ctx b153_142_c7.out)
+    join (join (join (join (reject5 ctx b153_142_c0)
+      (join (reject5 ctx b153_142_c1)
+      (reject5 ctx b153_142_c2)))
+      (join (reject5 ctx b153_142_c3)
+      (join (reject5 ctx b153_142_c4)
+      (reject5 ctx b153_142_c5))))
+      (join (join (reject5 ctx b153_142_c6)
+      (join (reject5 ctx b153_142_c7)
       (single (no153_142_125 ctx))))
-      (join (reject5 ctx b153_142_c9.out)
-      (join (reject5 ctx b153_142_c10.out)
-      (reject5 ctx b153_142_c11.out)))))
-      (join (join (join (reject5 ctx b153_142_c12.out)
-      (join (reject5 ctx b153_142_c13.out)
+      (join (reject5 ctx b153_142_c9)
+      (join (reject5 ctx b153_142_c10)
+      (reject5 ctx b153_142_c11)))))
+      (join (join (join (reject5 ctx b153_142_c12)
+      (join (reject5 ctx b153_142_c13)
       (single (no153_142_131 ctx))))
-      (join (reject5 ctx b153_142_c15.out)
-      (join (reject5 ctx b153_142_c16.out)
+      (join (reject5 ctx b153_142_c15)
+      (join (reject5 ctx b153_142_c16)
       (single (no153_142_134 ctx)))))
       (join (join (single (no153_142_135 ctx))
-      (join (reject5 ctx b153_142_c19.out)
+      (join (reject5 ctx b153_142_c19)
       (single (no153_142_137 ctx))))
       (join (join (single (no153_142_138 ctx))
       (single (no153_142_139 ctx)))
@@ -5392,331 +5388,331 @@ theorem no153_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_140_c0 : Holds (NoRange K4 m153_141_140 84 137) := ⟨by decide +kernel⟩
+theorem b153_141_140_c0 : NoRange K4 m153_141_140 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_140_c1 : Holds (NoRange K4 m153_141_140 137 140) := ⟨by decide +kernel⟩
+theorem b153_141_140_c1 : NoRange K4 m153_141_140 137 140 := by decide +kernel
 
 theorem no153_141_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m153_141_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_141_140_c0.out)
-      (reject4 ctx b153_141_140_c1.out)
+    join (reject4 ctx b153_141_140_c0)
+      (reject4 ctx b153_141_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_129_c0 : Holds (NoRange K4 m153_141_129 84 128) := ⟨by decide +kernel⟩
+theorem b153_141_129_c0 : NoRange K4 m153_141_129 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_129_c1 : Holds (NoRange K4 m153_141_129 128 129) := ⟨by decide +kernel⟩
+theorem b153_141_129_c1 : NoRange K4 m153_141_129 128 129 := by decide +kernel
 
 theorem no153_141_129 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 129 m153_141_129 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_141_129_c0.out)
-      (reject4 ctx b153_141_129_c1.out)
+    join (reject4 ctx b153_141_129_c0)
+      (reject4 ctx b153_141_129_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c0 : Holds (NoRange K5 m153_141 107 112) := ⟨by decide +kernel⟩
+theorem b153_141_c0 : NoRange K5 m153_141 107 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c1 : Holds (NoRange K5 m153_141 112 116) := ⟨by decide +kernel⟩
+theorem b153_141_c1 : NoRange K5 m153_141 112 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c2 : Holds (NoRange K5 m153_141 116 119) := ⟨by decide +kernel⟩
+theorem b153_141_c2 : NoRange K5 m153_141 116 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c3 : Holds (NoRange K5 m153_141 119 121) := ⟨by decide +kernel⟩
+theorem b153_141_c3 : NoRange K5 m153_141 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c4 : Holds (NoRange K5 m153_141 121 123) := ⟨by decide +kernel⟩
+theorem b153_141_c4 : NoRange K5 m153_141 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c5 : Holds (NoRange K5 m153_141 123 124) := ⟨by decide +kernel⟩
+theorem b153_141_c5 : NoRange K5 m153_141 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c6 : Holds (NoRange K5 m153_141 124 126) := ⟨by decide +kernel⟩
+theorem b153_141_c6 : NoRange K5 m153_141 124 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c7 : Holds (NoRange K5 m153_141 126 128) := ⟨by decide +kernel⟩
+theorem b153_141_c7 : NoRange K5 m153_141 126 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c8 : Holds (NoRange K5 m153_141 128 129) := ⟨by decide +kernel⟩
+theorem b153_141_c8 : NoRange K5 m153_141 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c10 : Holds (NoRange K5 m153_141 130 131) := ⟨by decide +kernel⟩
+theorem b153_141_c10 : NoRange K5 m153_141 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c11 : Holds (NoRange K5 m153_141 131 132) := ⟨by decide +kernel⟩
+theorem b153_141_c11 : NoRange K5 m153_141 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c12 : Holds (NoRange K5 m153_141 132 133) := ⟨by decide +kernel⟩
+theorem b153_141_c12 : NoRange K5 m153_141 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c13 : Holds (NoRange K5 m153_141 133 134) := ⟨by decide +kernel⟩
+theorem b153_141_c13 : NoRange K5 m153_141 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c14 : Holds (NoRange K5 m153_141 134 136) := ⟨by decide +kernel⟩
+theorem b153_141_c14 : NoRange K5 m153_141 134 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c15 : Holds (NoRange K5 m153_141 136 137) := ⟨by decide +kernel⟩
+theorem b153_141_c15 : NoRange K5 m153_141 136 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c16 : Holds (NoRange K5 m153_141 137 138) := ⟨by decide +kernel⟩
+theorem b153_141_c16 : NoRange K5 m153_141 137 138 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c17 : Holds (NoRange K5 m153_141 138 139) := ⟨by decide +kernel⟩
+theorem b153_141_c17 : NoRange K5 m153_141 138 139 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_141_c18 : Holds (NoRange K5 m153_141 139 140) := ⟨by decide +kernel⟩
+theorem b153_141_c18 : NoRange K5 m153_141 139 140 := by decide +kernel
 
 theorem no153_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 141 m153_141 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_141_c0.out)
-      (reject5 ctx b153_141_c1.out))
-      (join (reject5 ctx b153_141_c2.out)
-      (join (reject5 ctx b153_141_c3.out)
-      (reject5 ctx b153_141_c4.out))))
-      (join (join (reject5 ctx b153_141_c5.out)
-      (reject5 ctx b153_141_c6.out))
-      (join (reject5 ctx b153_141_c7.out)
-      (join (reject5 ctx b153_141_c8.out)
+    join (join (join (join (reject5 ctx b153_141_c0)
+      (reject5 ctx b153_141_c1))
+      (join (reject5 ctx b153_141_c2)
+      (join (reject5 ctx b153_141_c3)
+      (reject5 ctx b153_141_c4))))
+      (join (join (reject5 ctx b153_141_c5)
+      (reject5 ctx b153_141_c6))
+      (join (reject5 ctx b153_141_c7)
+      (join (reject5 ctx b153_141_c8)
       (single (no153_141_129 ctx))))))
-      (join (join (join (reject5 ctx b153_141_c10.out)
-      (reject5 ctx b153_141_c11.out))
-      (join (reject5 ctx b153_141_c12.out)
-      (join (reject5 ctx b153_141_c13.out)
-      (reject5 ctx b153_141_c14.out))))
-      (join (join (reject5 ctx b153_141_c15.out)
-      (reject5 ctx b153_141_c16.out))
-      (join (reject5 ctx b153_141_c17.out)
-      (join (reject5 ctx b153_141_c18.out)
+      (join (join (join (reject5 ctx b153_141_c10)
+      (reject5 ctx b153_141_c11))
+      (join (reject5 ctx b153_141_c12)
+      (join (reject5 ctx b153_141_c13)
+      (reject5 ctx b153_141_c14))))
+      (join (join (reject5 ctx b153_141_c15)
+      (reject5 ctx b153_141_c16))
+      (join (reject5 ctx b153_141_c17)
+      (join (reject5 ctx b153_141_c18)
       (single (no153_141_140 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_139_c0 : Holds (NoRange K4 m153_140_139 84 137) := ⟨by decide +kernel⟩
+theorem b153_140_139_c0 : NoRange K4 m153_140_139 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_139_c1 : Holds (NoRange K4 m153_140_139 137 139) := ⟨by decide +kernel⟩
+theorem b153_140_139_c1 : NoRange K4 m153_140_139 137 139 := by decide +kernel
 
 theorem no153_140_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m153_140_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_139_c0.out)
-      (reject4 ctx b153_140_139_c1.out)
+    join (reject4 ctx b153_140_139_c0)
+      (reject4 ctx b153_140_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_138_c0 : Holds (NoRange K4 m153_140_138 84 136) := ⟨by decide +kernel⟩
+theorem b153_140_138_c0 : NoRange K4 m153_140_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_138_c1 : Holds (NoRange K4 m153_140_138 136 138) := ⟨by decide +kernel⟩
+theorem b153_140_138_c1 : NoRange K4 m153_140_138 136 138 := by decide +kernel
 
 theorem no153_140_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_140_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_138_c0.out)
-      (reject4 ctx b153_140_138_c1.out)
+    join (reject4 ctx b153_140_138_c0)
+      (reject4 ctx b153_140_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_137_c0 : Holds (NoRange K4 m153_140_137 84 129) := ⟨by decide +kernel⟩
+theorem b153_140_137_c0 : NoRange K4 m153_140_137 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_137_c1 : Holds (NoRange K4 m153_140_137 129 137) := ⟨by decide +kernel⟩
+theorem b153_140_137_c1 : NoRange K4 m153_140_137 129 137 := by decide +kernel
 
 theorem no153_140_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_140_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_137_c0.out)
-      (reject4 ctx b153_140_137_c1.out)
+    join (reject4 ctx b153_140_137_c0)
+      (reject4 ctx b153_140_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_136_c0 : Holds (NoRange K4 m153_140_136 84 133) := ⟨by decide +kernel⟩
+theorem b153_140_136_c0 : NoRange K4 m153_140_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_136_c1 : Holds (NoRange K4 m153_140_136 133 136) := ⟨by decide +kernel⟩
+theorem b153_140_136_c1 : NoRange K4 m153_140_136 133 136 := by decide +kernel
 
 theorem no153_140_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_140_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_136_c0.out)
-      (reject4 ctx b153_140_136_c1.out)
+    join (reject4 ctx b153_140_136_c0)
+      (reject4 ctx b153_140_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_135_c0 : Holds (NoRange K4 m153_140_135 84 133) := ⟨by decide +kernel⟩
+theorem b153_140_135_c0 : NoRange K4 m153_140_135 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_135_c1 : Holds (NoRange K4 m153_140_135 133 135) := ⟨by decide +kernel⟩
+theorem b153_140_135_c1 : NoRange K4 m153_140_135 133 135 := by decide +kernel
 
 theorem no153_140_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_140_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_135_c0.out)
-      (reject4 ctx b153_140_135_c1.out)
+    join (reject4 ctx b153_140_135_c0)
+      (reject4 ctx b153_140_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_133_c0 : Holds (NoRange K4 m153_140_133 84 128) := ⟨by decide +kernel⟩
+theorem b153_140_133_c0 : NoRange K4 m153_140_133 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_133_c1 : Holds (NoRange K4 m153_140_133 128 133) := ⟨by decide +kernel⟩
+theorem b153_140_133_c1 : NoRange K4 m153_140_133 128 133 := by decide +kernel
 
 theorem no153_140_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m153_140_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_133_c0.out)
-      (reject4 ctx b153_140_133_c1.out)
+    join (reject4 ctx b153_140_133_c0)
+      (reject4 ctx b153_140_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_127_c0 : Holds (NoRange K4 m153_140_127 84 124) := ⟨by decide +kernel⟩
+theorem b153_140_127_c0 : NoRange K4 m153_140_127 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_127_c1 : Holds (NoRange K4 m153_140_127 124 127) := ⟨by decide +kernel⟩
+theorem b153_140_127_c1 : NoRange K4 m153_140_127 124 127 := by decide +kernel
 
 theorem no153_140_127 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 127 m153_140_127 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_127_c0.out)
-      (reject4 ctx b153_140_127_c1.out)
+    join (reject4 ctx b153_140_127_c0)
+      (reject4 ctx b153_140_127_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_121_c0 : Holds (NoRange K4 m153_140_121 84 120) := ⟨by decide +kernel⟩
+theorem b153_140_121_c0 : NoRange K4 m153_140_121 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_121_c1 : Holds (NoRange K4 m153_140_121 120 121) := ⟨by decide +kernel⟩
+theorem b153_140_121_c1 : NoRange K4 m153_140_121 120 121 := by decide +kernel
 
 theorem no153_140_121 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 121 m153_140_121 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_140_121_c0.out)
-      (reject4 ctx b153_140_121_c1.out)
+    join (reject4 ctx b153_140_121_c0)
+      (reject4 ctx b153_140_121_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c0 : Holds (NoRange K5 m153_140 107 111) := ⟨by decide +kernel⟩
+theorem b153_140_c0 : NoRange K5 m153_140 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c1 : Holds (NoRange K5 m153_140 111 114) := ⟨by decide +kernel⟩
+theorem b153_140_c1 : NoRange K5 m153_140 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c2 : Holds (NoRange K5 m153_140 114 116) := ⟨by decide +kernel⟩
+theorem b153_140_c2 : NoRange K5 m153_140 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c3 : Holds (NoRange K5 m153_140 116 118) := ⟨by decide +kernel⟩
+theorem b153_140_c3 : NoRange K5 m153_140 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c4 : Holds (NoRange K5 m153_140 118 120) := ⟨by decide +kernel⟩
+theorem b153_140_c4 : NoRange K5 m153_140 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c5 : Holds (NoRange K5 m153_140 120 121) := ⟨by decide +kernel⟩
+theorem b153_140_c5 : NoRange K5 m153_140 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c7 : Holds (NoRange K5 m153_140 122 123) := ⟨by decide +kernel⟩
+theorem b153_140_c7 : NoRange K5 m153_140 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c8 : Holds (NoRange K5 m153_140 123 124) := ⟨by decide +kernel⟩
+theorem b153_140_c8 : NoRange K5 m153_140 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c9 : Holds (NoRange K5 m153_140 124 125) := ⟨by decide +kernel⟩
+theorem b153_140_c9 : NoRange K5 m153_140 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c10 : Holds (NoRange K5 m153_140 125 126) := ⟨by decide +kernel⟩
+theorem b153_140_c10 : NoRange K5 m153_140 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c11 : Holds (NoRange K5 m153_140 126 127) := ⟨by decide +kernel⟩
+theorem b153_140_c11 : NoRange K5 m153_140 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c13 : Holds (NoRange K5 m153_140 128 129) := ⟨by decide +kernel⟩
+theorem b153_140_c13 : NoRange K5 m153_140 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c14 : Holds (NoRange K5 m153_140 129 130) := ⟨by decide +kernel⟩
+theorem b153_140_c14 : NoRange K5 m153_140 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c15 : Holds (NoRange K5 m153_140 130 131) := ⟨by decide +kernel⟩
+theorem b153_140_c15 : NoRange K5 m153_140 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c16 : Holds (NoRange K5 m153_140 131 132) := ⟨by decide +kernel⟩
+theorem b153_140_c16 : NoRange K5 m153_140 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c17 : Holds (NoRange K5 m153_140 132 133) := ⟨by decide +kernel⟩
+theorem b153_140_c17 : NoRange K5 m153_140 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_140_c19 : Holds (NoRange K5 m153_140 134 135) := ⟨by decide +kernel⟩
+theorem b153_140_c19 : NoRange K5 m153_140 134 135 := by decide +kernel
 
 theorem no153_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 140 m153_140 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_140_c0.out)
-      (join (reject5 ctx b153_140_c1.out)
-      (reject5 ctx b153_140_c2.out)))
-      (join (reject5 ctx b153_140_c3.out)
-      (join (reject5 ctx b153_140_c4.out)
-      (reject5 ctx b153_140_c5.out))))
+    join (join (join (join (reject5 ctx b153_140_c0)
+      (join (reject5 ctx b153_140_c1)
+      (reject5 ctx b153_140_c2)))
+      (join (reject5 ctx b153_140_c3)
+      (join (reject5 ctx b153_140_c4)
+      (reject5 ctx b153_140_c5))))
       (join (join (single (no153_140_121 ctx))
-      (join (reject5 ctx b153_140_c7.out)
-      (reject5 ctx b153_140_c8.out)))
-      (join (reject5 ctx b153_140_c9.out)
-      (join (reject5 ctx b153_140_c10.out)
-      (reject5 ctx b153_140_c11.out)))))
+      (join (reject5 ctx b153_140_c7)
+      (reject5 ctx b153_140_c8)))
+      (join (reject5 ctx b153_140_c9)
+      (join (reject5 ctx b153_140_c10)
+      (reject5 ctx b153_140_c11)))))
       (join (join (join (single (no153_140_127 ctx))
-      (join (reject5 ctx b153_140_c13.out)
-      (reject5 ctx b153_140_c14.out)))
-      (join (reject5 ctx b153_140_c15.out)
-      (join (reject5 ctx b153_140_c16.out)
-      (reject5 ctx b153_140_c17.out))))
+      (join (reject5 ctx b153_140_c13)
+      (reject5 ctx b153_140_c14)))
+      (join (reject5 ctx b153_140_c15)
+      (join (reject5 ctx b153_140_c16)
+      (reject5 ctx b153_140_c17))))
       (join (join (single (no153_140_133 ctx))
-      (join (reject5 ctx b153_140_c19.out)
+      (join (reject5 ctx b153_140_c19)
       (single (no153_140_135 ctx))))
       (join (join (single (no153_140_136 ctx))
       (single (no153_140_137 ctx)))
@@ -5725,988 +5721,988 @@ theorem no153_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_138_c0 : Holds (NoRange K4 m153_139_138 84 136) := ⟨by decide +kernel⟩
+theorem b153_139_138_c0 : NoRange K4 m153_139_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_138_c1 : Holds (NoRange K4 m153_139_138 136 138) := ⟨by decide +kernel⟩
+theorem b153_139_138_c1 : NoRange K4 m153_139_138 136 138 := by decide +kernel
 
 theorem no153_139_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m153_139_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_139_138_c0.out)
-      (reject4 ctx b153_139_138_c1.out)
+    join (reject4 ctx b153_139_138_c0)
+      (reject4 ctx b153_139_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_136_c0 : Holds (NoRange K4 m153_139_136 84 129) := ⟨by decide +kernel⟩
+theorem b153_139_136_c0 : NoRange K4 m153_139_136 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_136_c1 : Holds (NoRange K4 m153_139_136 129 136) := ⟨by decide +kernel⟩
+theorem b153_139_136_c1 : NoRange K4 m153_139_136 129 136 := by decide +kernel
 
 theorem no153_139_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_139_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_139_136_c0.out)
-      (reject4 ctx b153_139_136_c1.out)
+    join (reject4 ctx b153_139_136_c0)
+      (reject4 ctx b153_139_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c0 : Holds (NoRange K5 m153_139 107 112) := ⟨by decide +kernel⟩
+theorem b153_139_c0 : NoRange K5 m153_139 107 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c1 : Holds (NoRange K5 m153_139 112 115) := ⟨by decide +kernel⟩
+theorem b153_139_c1 : NoRange K5 m153_139 112 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c2 : Holds (NoRange K5 m153_139 115 118) := ⟨by decide +kernel⟩
+theorem b153_139_c2 : NoRange K5 m153_139 115 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c3 : Holds (NoRange K5 m153_139 118 119) := ⟨by decide +kernel⟩
+theorem b153_139_c3 : NoRange K5 m153_139 118 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c4 : Holds (NoRange K5 m153_139 119 120) := ⟨by decide +kernel⟩
+theorem b153_139_c4 : NoRange K5 m153_139 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c5 : Holds (NoRange K5 m153_139 120 122) := ⟨by decide +kernel⟩
+theorem b153_139_c5 : NoRange K5 m153_139 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c6 : Holds (NoRange K5 m153_139 122 124) := ⟨by decide +kernel⟩
+theorem b153_139_c6 : NoRange K5 m153_139 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c7 : Holds (NoRange K5 m153_139 124 125) := ⟨by decide +kernel⟩
+theorem b153_139_c7 : NoRange K5 m153_139 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c8 : Holds (NoRange K5 m153_139 125 126) := ⟨by decide +kernel⟩
+theorem b153_139_c8 : NoRange K5 m153_139 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c9 : Holds (NoRange K5 m153_139 126 127) := ⟨by decide +kernel⟩
+theorem b153_139_c9 : NoRange K5 m153_139 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c10 : Holds (NoRange K5 m153_139 127 128) := ⟨by decide +kernel⟩
+theorem b153_139_c10 : NoRange K5 m153_139 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c11 : Holds (NoRange K5 m153_139 128 129) := ⟨by decide +kernel⟩
+theorem b153_139_c11 : NoRange K5 m153_139 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c12 : Holds (NoRange K5 m153_139 129 130) := ⟨by decide +kernel⟩
+theorem b153_139_c12 : NoRange K5 m153_139 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c13 : Holds (NoRange K5 m153_139 130 131) := ⟨by decide +kernel⟩
+theorem b153_139_c13 : NoRange K5 m153_139 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c14 : Holds (NoRange K5 m153_139 131 132) := ⟨by decide +kernel⟩
+theorem b153_139_c14 : NoRange K5 m153_139 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c15 : Holds (NoRange K5 m153_139 132 134) := ⟨by decide +kernel⟩
+theorem b153_139_c15 : NoRange K5 m153_139 132 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c16 : Holds (NoRange K5 m153_139 134 135) := ⟨by decide +kernel⟩
+theorem b153_139_c16 : NoRange K5 m153_139 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c17 : Holds (NoRange K5 m153_139 135 136) := ⟨by decide +kernel⟩
+theorem b153_139_c17 : NoRange K5 m153_139 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_139_c19 : Holds (NoRange K5 m153_139 137 138) := ⟨by decide +kernel⟩
+theorem b153_139_c19 : NoRange K5 m153_139 137 138 := by decide +kernel
 
 theorem no153_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 139 m153_139 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_139_c0.out)
-      (reject5 ctx b153_139_c1.out))
-      (join (reject5 ctx b153_139_c2.out)
-      (join (reject5 ctx b153_139_c3.out)
-      (reject5 ctx b153_139_c4.out))))
-      (join (join (reject5 ctx b153_139_c5.out)
-      (reject5 ctx b153_139_c6.out))
-      (join (reject5 ctx b153_139_c7.out)
-      (join (reject5 ctx b153_139_c8.out)
-      (reject5 ctx b153_139_c9.out)))))
-      (join (join (join (reject5 ctx b153_139_c10.out)
-      (reject5 ctx b153_139_c11.out))
-      (join (reject5 ctx b153_139_c12.out)
-      (join (reject5 ctx b153_139_c13.out)
-      (reject5 ctx b153_139_c14.out))))
-      (join (join (reject5 ctx b153_139_c15.out)
-      (join (reject5 ctx b153_139_c16.out)
-      (reject5 ctx b153_139_c17.out)))
+    join (join (join (join (reject5 ctx b153_139_c0)
+      (reject5 ctx b153_139_c1))
+      (join (reject5 ctx b153_139_c2)
+      (join (reject5 ctx b153_139_c3)
+      (reject5 ctx b153_139_c4))))
+      (join (join (reject5 ctx b153_139_c5)
+      (reject5 ctx b153_139_c6))
+      (join (reject5 ctx b153_139_c7)
+      (join (reject5 ctx b153_139_c8)
+      (reject5 ctx b153_139_c9)))))
+      (join (join (join (reject5 ctx b153_139_c10)
+      (reject5 ctx b153_139_c11))
+      (join (reject5 ctx b153_139_c12)
+      (join (reject5 ctx b153_139_c13)
+      (reject5 ctx b153_139_c14))))
+      (join (join (reject5 ctx b153_139_c15)
+      (join (reject5 ctx b153_139_c16)
+      (reject5 ctx b153_139_c17)))
       (join (single (no153_139_136 ctx))
-      (join (reject5 ctx b153_139_c19.out)
+      (join (reject5 ctx b153_139_c19)
       (single (no153_139_138 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_137_c0 : Holds (NoRange K4 m153_138_137 84 135) := ⟨by decide +kernel⟩
+theorem b153_138_137_c0 : NoRange K4 m153_138_137 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_137_c1 : Holds (NoRange K4 m153_138_137 135 137) := ⟨by decide +kernel⟩
+theorem b153_138_137_c1 : NoRange K4 m153_138_137 135 137 := by decide +kernel
 
 theorem no153_138_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m153_138_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_138_137_c0.out)
-      (reject4 ctx b153_138_137_c1.out)
+    join (reject4 ctx b153_138_137_c0)
+      (reject4 ctx b153_138_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_136_c0 : Holds (NoRange K4 m153_138_136 84 134) := ⟨by decide +kernel⟩
+theorem b153_138_136_c0 : NoRange K4 m153_138_136 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_136_c1 : Holds (NoRange K4 m153_138_136 134 136) := ⟨by decide +kernel⟩
+theorem b153_138_136_c1 : NoRange K4 m153_138_136 134 136 := by decide +kernel
 
 theorem no153_138_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m153_138_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_138_136_c0.out)
-      (reject4 ctx b153_138_136_c1.out)
+    join (reject4 ctx b153_138_136_c0)
+      (reject4 ctx b153_138_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c0 : Holds (NoRange K5 m153_138 107 111) := ⟨by decide +kernel⟩
+theorem b153_138_c0 : NoRange K5 m153_138 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c1 : Holds (NoRange K5 m153_138 111 114) := ⟨by decide +kernel⟩
+theorem b153_138_c1 : NoRange K5 m153_138 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c2 : Holds (NoRange K5 m153_138 114 117) := ⟨by decide +kernel⟩
+theorem b153_138_c2 : NoRange K5 m153_138 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c3 : Holds (NoRange K5 m153_138 117 119) := ⟨by decide +kernel⟩
+theorem b153_138_c3 : NoRange K5 m153_138 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c4 : Holds (NoRange K5 m153_138 119 121) := ⟨by decide +kernel⟩
+theorem b153_138_c4 : NoRange K5 m153_138 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c5 : Holds (NoRange K5 m153_138 121 122) := ⟨by decide +kernel⟩
+theorem b153_138_c5 : NoRange K5 m153_138 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c6 : Holds (NoRange K5 m153_138 122 123) := ⟨by decide +kernel⟩
+theorem b153_138_c6 : NoRange K5 m153_138 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c7 : Holds (NoRange K5 m153_138 123 124) := ⟨by decide +kernel⟩
+theorem b153_138_c7 : NoRange K5 m153_138 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c8 : Holds (NoRange K5 m153_138 124 125) := ⟨by decide +kernel⟩
+theorem b153_138_c8 : NoRange K5 m153_138 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c9 : Holds (NoRange K5 m153_138 125 126) := ⟨by decide +kernel⟩
+theorem b153_138_c9 : NoRange K5 m153_138 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c10 : Holds (NoRange K5 m153_138 126 127) := ⟨by decide +kernel⟩
+theorem b153_138_c10 : NoRange K5 m153_138 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c11 : Holds (NoRange K5 m153_138 127 128) := ⟨by decide +kernel⟩
+theorem b153_138_c11 : NoRange K5 m153_138 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c12 : Holds (NoRange K5 m153_138 128 129) := ⟨by decide +kernel⟩
+theorem b153_138_c12 : NoRange K5 m153_138 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c13 : Holds (NoRange K5 m153_138 129 130) := ⟨by decide +kernel⟩
+theorem b153_138_c13 : NoRange K5 m153_138 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c14 : Holds (NoRange K5 m153_138 130 131) := ⟨by decide +kernel⟩
+theorem b153_138_c14 : NoRange K5 m153_138 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c15 : Holds (NoRange K5 m153_138 131 133) := ⟨by decide +kernel⟩
+theorem b153_138_c15 : NoRange K5 m153_138 131 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c16 : Holds (NoRange K5 m153_138 133 134) := ⟨by decide +kernel⟩
+theorem b153_138_c16 : NoRange K5 m153_138 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c17 : Holds (NoRange K5 m153_138 134 135) := ⟨by decide +kernel⟩
+theorem b153_138_c17 : NoRange K5 m153_138 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_138_c18 : Holds (NoRange K5 m153_138 135 136) := ⟨by decide +kernel⟩
+theorem b153_138_c18 : NoRange K5 m153_138 135 136 := by decide +kernel
 
 theorem no153_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 138 m153_138 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_138_c0.out)
-      (reject5 ctx b153_138_c1.out))
-      (join (reject5 ctx b153_138_c2.out)
-      (join (reject5 ctx b153_138_c3.out)
-      (reject5 ctx b153_138_c4.out))))
-      (join (join (reject5 ctx b153_138_c5.out)
-      (reject5 ctx b153_138_c6.out))
-      (join (reject5 ctx b153_138_c7.out)
-      (join (reject5 ctx b153_138_c8.out)
-      (reject5 ctx b153_138_c9.out)))))
-      (join (join (join (reject5 ctx b153_138_c10.out)
-      (reject5 ctx b153_138_c11.out))
-      (join (reject5 ctx b153_138_c12.out)
-      (join (reject5 ctx b153_138_c13.out)
-      (reject5 ctx b153_138_c14.out))))
-      (join (join (reject5 ctx b153_138_c15.out)
-      (join (reject5 ctx b153_138_c16.out)
-      (reject5 ctx b153_138_c17.out)))
-      (join (reject5 ctx b153_138_c18.out)
+    join (join (join (join (reject5 ctx b153_138_c0)
+      (reject5 ctx b153_138_c1))
+      (join (reject5 ctx b153_138_c2)
+      (join (reject5 ctx b153_138_c3)
+      (reject5 ctx b153_138_c4))))
+      (join (join (reject5 ctx b153_138_c5)
+      (reject5 ctx b153_138_c6))
+      (join (reject5 ctx b153_138_c7)
+      (join (reject5 ctx b153_138_c8)
+      (reject5 ctx b153_138_c9)))))
+      (join (join (join (reject5 ctx b153_138_c10)
+      (reject5 ctx b153_138_c11))
+      (join (reject5 ctx b153_138_c12)
+      (join (reject5 ctx b153_138_c13)
+      (reject5 ctx b153_138_c14))))
+      (join (join (reject5 ctx b153_138_c15)
+      (join (reject5 ctx b153_138_c16)
+      (reject5 ctx b153_138_c17)))
+      (join (reject5 ctx b153_138_c18)
       (join (single (no153_138_136 ctx))
       (single (no153_138_137 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_134_c0 : Holds (NoRange K4 m153_137_134 84 129) := ⟨by decide +kernel⟩
+theorem b153_137_134_c0 : NoRange K4 m153_137_134 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_134_c1 : Holds (NoRange K4 m153_137_134 129 134) := ⟨by decide +kernel⟩
+theorem b153_137_134_c1 : NoRange K4 m153_137_134 129 134 := by decide +kernel
 
 theorem no153_137_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_137_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_137_134_c0.out)
-      (reject4 ctx b153_137_134_c1.out)
+    join (reject4 ctx b153_137_134_c0)
+      (reject4 ctx b153_137_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c0 : Holds (NoRange K5 m153_137 107 111) := ⟨by decide +kernel⟩
+theorem b153_137_c0 : NoRange K5 m153_137 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c1 : Holds (NoRange K5 m153_137 111 114) := ⟨by decide +kernel⟩
+theorem b153_137_c1 : NoRange K5 m153_137 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c2 : Holds (NoRange K5 m153_137 114 116) := ⟨by decide +kernel⟩
+theorem b153_137_c2 : NoRange K5 m153_137 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c3 : Holds (NoRange K5 m153_137 116 118) := ⟨by decide +kernel⟩
+theorem b153_137_c3 : NoRange K5 m153_137 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c4 : Holds (NoRange K5 m153_137 118 120) := ⟨by decide +kernel⟩
+theorem b153_137_c4 : NoRange K5 m153_137 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c5 : Holds (NoRange K5 m153_137 120 121) := ⟨by decide +kernel⟩
+theorem b153_137_c5 : NoRange K5 m153_137 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c6 : Holds (NoRange K5 m153_137 121 122) := ⟨by decide +kernel⟩
+theorem b153_137_c6 : NoRange K5 m153_137 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c7 : Holds (NoRange K5 m153_137 122 124) := ⟨by decide +kernel⟩
+theorem b153_137_c7 : NoRange K5 m153_137 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c8 : Holds (NoRange K5 m153_137 124 125) := ⟨by decide +kernel⟩
+theorem b153_137_c8 : NoRange K5 m153_137 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c9 : Holds (NoRange K5 m153_137 125 126) := ⟨by decide +kernel⟩
+theorem b153_137_c9 : NoRange K5 m153_137 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c10 : Holds (NoRange K5 m153_137 126 127) := ⟨by decide +kernel⟩
+theorem b153_137_c10 : NoRange K5 m153_137 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c11 : Holds (NoRange K5 m153_137 127 128) := ⟨by decide +kernel⟩
+theorem b153_137_c11 : NoRange K5 m153_137 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c12 : Holds (NoRange K5 m153_137 128 129) := ⟨by decide +kernel⟩
+theorem b153_137_c12 : NoRange K5 m153_137 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c13 : Holds (NoRange K5 m153_137 129 130) := ⟨by decide +kernel⟩
+theorem b153_137_c13 : NoRange K5 m153_137 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c14 : Holds (NoRange K5 m153_137 130 132) := ⟨by decide +kernel⟩
+theorem b153_137_c14 : NoRange K5 m153_137 130 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c15 : Holds (NoRange K5 m153_137 132 133) := ⟨by decide +kernel⟩
+theorem b153_137_c15 : NoRange K5 m153_137 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c16 : Holds (NoRange K5 m153_137 133 134) := ⟨by decide +kernel⟩
+theorem b153_137_c16 : NoRange K5 m153_137 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c18 : Holds (NoRange K5 m153_137 135 136) := ⟨by decide +kernel⟩
+theorem b153_137_c18 : NoRange K5 m153_137 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_137_c19 : Holds (NoRange K5 m153_137 136 137) := ⟨by decide +kernel⟩
+theorem b153_137_c19 : NoRange K5 m153_137 136 137 := by decide +kernel
 
 theorem no153_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 137 m153_137 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_137_c0.out)
-      (reject5 ctx b153_137_c1.out))
-      (join (reject5 ctx b153_137_c2.out)
-      (join (reject5 ctx b153_137_c3.out)
-      (reject5 ctx b153_137_c4.out))))
-      (join (join (reject5 ctx b153_137_c5.out)
-      (reject5 ctx b153_137_c6.out))
-      (join (reject5 ctx b153_137_c7.out)
-      (join (reject5 ctx b153_137_c8.out)
-      (reject5 ctx b153_137_c9.out)))))
-      (join (join (join (reject5 ctx b153_137_c10.out)
-      (reject5 ctx b153_137_c11.out))
-      (join (reject5 ctx b153_137_c12.out)
-      (join (reject5 ctx b153_137_c13.out)
-      (reject5 ctx b153_137_c14.out))))
-      (join (join (reject5 ctx b153_137_c15.out)
-      (reject5 ctx b153_137_c16.out))
+    join (join (join (join (reject5 ctx b153_137_c0)
+      (reject5 ctx b153_137_c1))
+      (join (reject5 ctx b153_137_c2)
+      (join (reject5 ctx b153_137_c3)
+      (reject5 ctx b153_137_c4))))
+      (join (join (reject5 ctx b153_137_c5)
+      (reject5 ctx b153_137_c6))
+      (join (reject5 ctx b153_137_c7)
+      (join (reject5 ctx b153_137_c8)
+      (reject5 ctx b153_137_c9)))))
+      (join (join (join (reject5 ctx b153_137_c10)
+      (reject5 ctx b153_137_c11))
+      (join (reject5 ctx b153_137_c12)
+      (join (reject5 ctx b153_137_c13)
+      (reject5 ctx b153_137_c14))))
+      (join (join (reject5 ctx b153_137_c15)
+      (reject5 ctx b153_137_c16))
       (join (single (no153_137_134 ctx))
-      (join (reject5 ctx b153_137_c18.out)
-      (reject5 ctx b153_137_c19.out)))))
+      (join (reject5 ctx b153_137_c18)
+      (reject5 ctx b153_137_c19)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_135_c0 : Holds (NoRange K4 m153_136_135 84 134) := ⟨by decide +kernel⟩
+theorem b153_136_135_c0 : NoRange K4 m153_136_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_135_c1 : Holds (NoRange K4 m153_136_135 134 135) := ⟨by decide +kernel⟩
+theorem b153_136_135_c1 : NoRange K4 m153_136_135 134 135 := by decide +kernel
 
 theorem no153_136_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m153_136_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_136_135_c0.out)
-      (reject4 ctx b153_136_135_c1.out)
+    join (reject4 ctx b153_136_135_c0)
+      (reject4 ctx b153_136_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_134_c0 : Holds (NoRange K4 m153_136_134 84 133) := ⟨by decide +kernel⟩
+theorem b153_136_134_c0 : NoRange K4 m153_136_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_134_c1 : Holds (NoRange K4 m153_136_134 133 134) := ⟨by decide +kernel⟩
+theorem b153_136_134_c1 : NoRange K4 m153_136_134 133 134 := by decide +kernel
 
 theorem no153_136_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m153_136_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_136_134_c0.out)
-      (reject4 ctx b153_136_134_c1.out)
+    join (reject4 ctx b153_136_134_c0)
+      (reject4 ctx b153_136_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_133_c0 : Holds (NoRange K4 m153_136_133 84 132) := ⟨by decide +kernel⟩
+theorem b153_136_133_c0 : NoRange K4 m153_136_133 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_133_c1 : Holds (NoRange K4 m153_136_133 132 133) := ⟨by decide +kernel⟩
+theorem b153_136_133_c1 : NoRange K4 m153_136_133 132 133 := by decide +kernel
 
 theorem no153_136_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m153_136_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b153_136_133_c0.out)
-      (reject4 ctx b153_136_133_c1.out)
+    join (reject4 ctx b153_136_133_c0)
+      (reject4 ctx b153_136_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c0 : Holds (NoRange K5 m153_136 107 111) := ⟨by decide +kernel⟩
+theorem b153_136_c0 : NoRange K5 m153_136 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c1 : Holds (NoRange K5 m153_136 111 113) := ⟨by decide +kernel⟩
+theorem b153_136_c1 : NoRange K5 m153_136 111 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c2 : Holds (NoRange K5 m153_136 113 115) := ⟨by decide +kernel⟩
+theorem b153_136_c2 : NoRange K5 m153_136 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c3 : Holds (NoRange K5 m153_136 115 117) := ⟨by decide +kernel⟩
+theorem b153_136_c3 : NoRange K5 m153_136 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c4 : Holds (NoRange K5 m153_136 117 119) := ⟨by decide +kernel⟩
+theorem b153_136_c4 : NoRange K5 m153_136 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c5 : Holds (NoRange K5 m153_136 119 120) := ⟨by decide +kernel⟩
+theorem b153_136_c5 : NoRange K5 m153_136 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c6 : Holds (NoRange K5 m153_136 120 122) := ⟨by decide +kernel⟩
+theorem b153_136_c6 : NoRange K5 m153_136 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c7 : Holds (NoRange K5 m153_136 122 123) := ⟨by decide +kernel⟩
+theorem b153_136_c7 : NoRange K5 m153_136 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c8 : Holds (NoRange K5 m153_136 123 124) := ⟨by decide +kernel⟩
+theorem b153_136_c8 : NoRange K5 m153_136 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c9 : Holds (NoRange K5 m153_136 124 125) := ⟨by decide +kernel⟩
+theorem b153_136_c9 : NoRange K5 m153_136 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c10 : Holds (NoRange K5 m153_136 125 126) := ⟨by decide +kernel⟩
+theorem b153_136_c10 : NoRange K5 m153_136 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c11 : Holds (NoRange K5 m153_136 126 127) := ⟨by decide +kernel⟩
+theorem b153_136_c11 : NoRange K5 m153_136 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c12 : Holds (NoRange K5 m153_136 127 128) := ⟨by decide +kernel⟩
+theorem b153_136_c12 : NoRange K5 m153_136 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c13 : Holds (NoRange K5 m153_136 128 129) := ⟨by decide +kernel⟩
+theorem b153_136_c13 : NoRange K5 m153_136 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c14 : Holds (NoRange K5 m153_136 129 131) := ⟨by decide +kernel⟩
+theorem b153_136_c14 : NoRange K5 m153_136 129 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c15 : Holds (NoRange K5 m153_136 131 132) := ⟨by decide +kernel⟩
+theorem b153_136_c15 : NoRange K5 m153_136 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_136_c16 : Holds (NoRange K5 m153_136 132 133) := ⟨by decide +kernel⟩
+theorem b153_136_c16 : NoRange K5 m153_136 132 133 := by decide +kernel
 
 theorem no153_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 136 m153_136 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_136_c0.out)
-      (reject5 ctx b153_136_c1.out))
-      (join (reject5 ctx b153_136_c2.out)
-      (join (reject5 ctx b153_136_c3.out)
-      (reject5 ctx b153_136_c4.out))))
-      (join (join (reject5 ctx b153_136_c5.out)
-      (reject5 ctx b153_136_c6.out))
-      (join (reject5 ctx b153_136_c7.out)
-      (join (reject5 ctx b153_136_c8.out)
-      (reject5 ctx b153_136_c9.out)))))
-      (join (join (join (reject5 ctx b153_136_c10.out)
-      (reject5 ctx b153_136_c11.out))
-      (join (reject5 ctx b153_136_c12.out)
-      (join (reject5 ctx b153_136_c13.out)
-      (reject5 ctx b153_136_c14.out))))
-      (join (join (reject5 ctx b153_136_c15.out)
-      (reject5 ctx b153_136_c16.out))
+    join (join (join (join (reject5 ctx b153_136_c0)
+      (reject5 ctx b153_136_c1))
+      (join (reject5 ctx b153_136_c2)
+      (join (reject5 ctx b153_136_c3)
+      (reject5 ctx b153_136_c4))))
+      (join (join (reject5 ctx b153_136_c5)
+      (reject5 ctx b153_136_c6))
+      (join (reject5 ctx b153_136_c7)
+      (join (reject5 ctx b153_136_c8)
+      (reject5 ctx b153_136_c9)))))
+      (join (join (join (reject5 ctx b153_136_c10)
+      (reject5 ctx b153_136_c11))
+      (join (reject5 ctx b153_136_c12)
+      (join (reject5 ctx b153_136_c13)
+      (reject5 ctx b153_136_c14))))
+      (join (join (reject5 ctx b153_136_c15)
+      (reject5 ctx b153_136_c16))
       (join (single (no153_136_133 ctx))
       (join (single (no153_136_134 ctx))
       (single (no153_136_135 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c0 : Holds (NoRange K5 m153_135 107 112) := ⟨by decide +kernel⟩
+theorem b153_135_c0 : NoRange K5 m153_135 107 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c1 : Holds (NoRange K5 m153_135 112 115) := ⟨by decide +kernel⟩
+theorem b153_135_c1 : NoRange K5 m153_135 112 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c2 : Holds (NoRange K5 m153_135 115 117) := ⟨by decide +kernel⟩
+theorem b153_135_c2 : NoRange K5 m153_135 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c3 : Holds (NoRange K5 m153_135 117 119) := ⟨by decide +kernel⟩
+theorem b153_135_c3 : NoRange K5 m153_135 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c4 : Holds (NoRange K5 m153_135 119 121) := ⟨by decide +kernel⟩
+theorem b153_135_c4 : NoRange K5 m153_135 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c5 : Holds (NoRange K5 m153_135 121 123) := ⟨by decide +kernel⟩
+theorem b153_135_c5 : NoRange K5 m153_135 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c6 : Holds (NoRange K5 m153_135 123 124) := ⟨by decide +kernel⟩
+theorem b153_135_c6 : NoRange K5 m153_135 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c7 : Holds (NoRange K5 m153_135 124 125) := ⟨by decide +kernel⟩
+theorem b153_135_c7 : NoRange K5 m153_135 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c8 : Holds (NoRange K5 m153_135 125 126) := ⟨by decide +kernel⟩
+theorem b153_135_c8 : NoRange K5 m153_135 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c9 : Holds (NoRange K5 m153_135 126 127) := ⟨by decide +kernel⟩
+theorem b153_135_c9 : NoRange K5 m153_135 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c10 : Holds (NoRange K5 m153_135 127 128) := ⟨by decide +kernel⟩
+theorem b153_135_c10 : NoRange K5 m153_135 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c11 : Holds (NoRange K5 m153_135 128 130) := ⟨by decide +kernel⟩
+theorem b153_135_c11 : NoRange K5 m153_135 128 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c12 : Holds (NoRange K5 m153_135 130 131) := ⟨by decide +kernel⟩
+theorem b153_135_c12 : NoRange K5 m153_135 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c13 : Holds (NoRange K5 m153_135 131 132) := ⟨by decide +kernel⟩
+theorem b153_135_c13 : NoRange K5 m153_135 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c14 : Holds (NoRange K5 m153_135 132 133) := ⟨by decide +kernel⟩
+theorem b153_135_c14 : NoRange K5 m153_135 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c15 : Holds (NoRange K5 m153_135 133 134) := ⟨by decide +kernel⟩
+theorem b153_135_c15 : NoRange K5 m153_135 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_135_c16 : Holds (NoRange K5 m153_135 134 135) := ⟨by decide +kernel⟩
+theorem b153_135_c16 : NoRange K5 m153_135 134 135 := by decide +kernel
 
 theorem no153_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 135 m153_135 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_135_c0.out)
-      (reject5 ctx b153_135_c1.out))
-      (join (reject5 ctx b153_135_c2.out)
-      (reject5 ctx b153_135_c3.out)))
-      (join (join (reject5 ctx b153_135_c4.out)
-      (reject5 ctx b153_135_c5.out))
-      (join (reject5 ctx b153_135_c6.out)
-      (reject5 ctx b153_135_c7.out))))
-      (join (join (join (reject5 ctx b153_135_c8.out)
-      (reject5 ctx b153_135_c9.out))
-      (join (reject5 ctx b153_135_c10.out)
-      (reject5 ctx b153_135_c11.out)))
-      (join (join (reject5 ctx b153_135_c12.out)
-      (reject5 ctx b153_135_c13.out))
-      (join (reject5 ctx b153_135_c14.out)
-      (join (reject5 ctx b153_135_c15.out)
-      (reject5 ctx b153_135_c16.out)))))
+    join (join (join (join (reject5 ctx b153_135_c0)
+      (reject5 ctx b153_135_c1))
+      (join (reject5 ctx b153_135_c2)
+      (reject5 ctx b153_135_c3)))
+      (join (join (reject5 ctx b153_135_c4)
+      (reject5 ctx b153_135_c5))
+      (join (reject5 ctx b153_135_c6)
+      (reject5 ctx b153_135_c7))))
+      (join (join (join (reject5 ctx b153_135_c8)
+      (reject5 ctx b153_135_c9))
+      (join (reject5 ctx b153_135_c10)
+      (reject5 ctx b153_135_c11)))
+      (join (join (reject5 ctx b153_135_c12)
+      (reject5 ctx b153_135_c13))
+      (join (reject5 ctx b153_135_c14)
+      (join (reject5 ctx b153_135_c15)
+      (reject5 ctx b153_135_c16)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c0 : Holds (NoRange K5 m153_134 107 110) := ⟨by decide +kernel⟩
+theorem b153_134_c0 : NoRange K5 m153_134 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c1 : Holds (NoRange K5 m153_134 110 113) := ⟨by decide +kernel⟩
+theorem b153_134_c1 : NoRange K5 m153_134 110 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c2 : Holds (NoRange K5 m153_134 113 115) := ⟨by decide +kernel⟩
+theorem b153_134_c2 : NoRange K5 m153_134 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c3 : Holds (NoRange K5 m153_134 115 117) := ⟨by decide +kernel⟩
+theorem b153_134_c3 : NoRange K5 m153_134 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c4 : Holds (NoRange K5 m153_134 117 119) := ⟨by decide +kernel⟩
+theorem b153_134_c4 : NoRange K5 m153_134 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c5 : Holds (NoRange K5 m153_134 119 121) := ⟨by decide +kernel⟩
+theorem b153_134_c5 : NoRange K5 m153_134 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c6 : Holds (NoRange K5 m153_134 121 122) := ⟨by decide +kernel⟩
+theorem b153_134_c6 : NoRange K5 m153_134 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c7 : Holds (NoRange K5 m153_134 122 123) := ⟨by decide +kernel⟩
+theorem b153_134_c7 : NoRange K5 m153_134 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c8 : Holds (NoRange K5 m153_134 123 124) := ⟨by decide +kernel⟩
+theorem b153_134_c8 : NoRange K5 m153_134 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c9 : Holds (NoRange K5 m153_134 124 125) := ⟨by decide +kernel⟩
+theorem b153_134_c9 : NoRange K5 m153_134 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c10 : Holds (NoRange K5 m153_134 125 126) := ⟨by decide +kernel⟩
+theorem b153_134_c10 : NoRange K5 m153_134 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c11 : Holds (NoRange K5 m153_134 126 127) := ⟨by decide +kernel⟩
+theorem b153_134_c11 : NoRange K5 m153_134 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c12 : Holds (NoRange K5 m153_134 127 129) := ⟨by decide +kernel⟩
+theorem b153_134_c12 : NoRange K5 m153_134 127 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c13 : Holds (NoRange K5 m153_134 129 130) := ⟨by decide +kernel⟩
+theorem b153_134_c13 : NoRange K5 m153_134 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c14 : Holds (NoRange K5 m153_134 130 131) := ⟨by decide +kernel⟩
+theorem b153_134_c14 : NoRange K5 m153_134 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c15 : Holds (NoRange K5 m153_134 131 132) := ⟨by decide +kernel⟩
+theorem b153_134_c15 : NoRange K5 m153_134 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c16 : Holds (NoRange K5 m153_134 132 133) := ⟨by decide +kernel⟩
+theorem b153_134_c16 : NoRange K5 m153_134 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_134_c17 : Holds (NoRange K5 m153_134 133 134) := ⟨by decide +kernel⟩
+theorem b153_134_c17 : NoRange K5 m153_134 133 134 := by decide +kernel
 
 theorem no153_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 134 m153_134 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b153_134_c0.out)
-      (reject5 ctx b153_134_c1.out))
-      (join (reject5 ctx b153_134_c2.out)
-      (reject5 ctx b153_134_c3.out)))
-      (join (join (reject5 ctx b153_134_c4.out)
-      (reject5 ctx b153_134_c5.out))
-      (join (reject5 ctx b153_134_c6.out)
-      (join (reject5 ctx b153_134_c7.out)
-      (reject5 ctx b153_134_c8.out)))))
-      (join (join (join (reject5 ctx b153_134_c9.out)
-      (reject5 ctx b153_134_c10.out))
-      (join (reject5 ctx b153_134_c11.out)
-      (reject5 ctx b153_134_c12.out)))
-      (join (join (reject5 ctx b153_134_c13.out)
-      (reject5 ctx b153_134_c14.out))
-      (join (reject5 ctx b153_134_c15.out)
-      (join (reject5 ctx b153_134_c16.out)
-      (reject5 ctx b153_134_c17.out)))))
+    join (join (join (join (reject5 ctx b153_134_c0)
+      (reject5 ctx b153_134_c1))
+      (join (reject5 ctx b153_134_c2)
+      (reject5 ctx b153_134_c3)))
+      (join (join (reject5 ctx b153_134_c4)
+      (reject5 ctx b153_134_c5))
+      (join (reject5 ctx b153_134_c6)
+      (join (reject5 ctx b153_134_c7)
+      (reject5 ctx b153_134_c8)))))
+      (join (join (join (reject5 ctx b153_134_c9)
+      (reject5 ctx b153_134_c10))
+      (join (reject5 ctx b153_134_c11)
+      (reject5 ctx b153_134_c12)))
+      (join (join (reject5 ctx b153_134_c13)
+      (reject5 ctx b153_134_c14))
+      (join (reject5 ctx b153_134_c15)
+      (join (reject5 ctx b153_134_c16)
+      (reject5 ctx b153_134_c17)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c0 : Holds (NoRange K5 m153_133 107 111) := ⟨by decide +kernel⟩
+theorem b153_133_c0 : NoRange K5 m153_133 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c1 : Holds (NoRange K5 m153_133 111 114) := ⟨by decide +kernel⟩
+theorem b153_133_c1 : NoRange K5 m153_133 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c2 : Holds (NoRange K5 m153_133 114 117) := ⟨by decide +kernel⟩
+theorem b153_133_c2 : NoRange K5 m153_133 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c3 : Holds (NoRange K5 m153_133 117 119) := ⟨by decide +kernel⟩
+theorem b153_133_c3 : NoRange K5 m153_133 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c4 : Holds (NoRange K5 m153_133 119 121) := ⟨by decide +kernel⟩
+theorem b153_133_c4 : NoRange K5 m153_133 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c5 : Holds (NoRange K5 m153_133 121 122) := ⟨by decide +kernel⟩
+theorem b153_133_c5 : NoRange K5 m153_133 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c6 : Holds (NoRange K5 m153_133 122 124) := ⟨by decide +kernel⟩
+theorem b153_133_c6 : NoRange K5 m153_133 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c7 : Holds (NoRange K5 m153_133 124 125) := ⟨by decide +kernel⟩
+theorem b153_133_c7 : NoRange K5 m153_133 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c8 : Holds (NoRange K5 m153_133 125 126) := ⟨by decide +kernel⟩
+theorem b153_133_c8 : NoRange K5 m153_133 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c9 : Holds (NoRange K5 m153_133 126 128) := ⟨by decide +kernel⟩
+theorem b153_133_c9 : NoRange K5 m153_133 126 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c10 : Holds (NoRange K5 m153_133 128 129) := ⟨by decide +kernel⟩
+theorem b153_133_c10 : NoRange K5 m153_133 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c11 : Holds (NoRange K5 m153_133 129 130) := ⟨by decide +kernel⟩
+theorem b153_133_c11 : NoRange K5 m153_133 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c12 : Holds (NoRange K5 m153_133 130 131) := ⟨by decide +kernel⟩
+theorem b153_133_c12 : NoRange K5 m153_133 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c13 : Holds (NoRange K5 m153_133 131 132) := ⟨by decide +kernel⟩
+theorem b153_133_c13 : NoRange K5 m153_133 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_133_c14 : Holds (NoRange K5 m153_133 132 133) := ⟨by decide +kernel⟩
+theorem b153_133_c14 : NoRange K5 m153_133 132 133 := by decide +kernel
 
 theorem no153_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 133 m153_133 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b153_133_c0.out)
-      (join (reject5 ctx b153_133_c1.out)
-      (reject5 ctx b153_133_c2.out)))
-      (join (join (reject5 ctx b153_133_c3.out)
-      (reject5 ctx b153_133_c4.out))
-      (join (reject5 ctx b153_133_c5.out)
-      (reject5 ctx b153_133_c6.out))))
-      (join (join (join (reject5 ctx b153_133_c7.out)
-      (reject5 ctx b153_133_c8.out))
-      (join (reject5 ctx b153_133_c9.out)
-      (reject5 ctx b153_133_c10.out)))
-      (join (join (reject5 ctx b153_133_c11.out)
-      (reject5 ctx b153_133_c12.out))
-      (join (reject5 ctx b153_133_c13.out)
-      (reject5 ctx b153_133_c14.out))))
+    join (join (join (reject5 ctx b153_133_c0)
+      (join (reject5 ctx b153_133_c1)
+      (reject5 ctx b153_133_c2)))
+      (join (join (reject5 ctx b153_133_c3)
+      (reject5 ctx b153_133_c4))
+      (join (reject5 ctx b153_133_c5)
+      (reject5 ctx b153_133_c6))))
+      (join (join (join (reject5 ctx b153_133_c7)
+      (reject5 ctx b153_133_c8))
+      (join (reject5 ctx b153_133_c9)
+      (reject5 ctx b153_133_c10)))
+      (join (join (reject5 ctx b153_133_c11)
+      (reject5 ctx b153_133_c12))
+      (join (reject5 ctx b153_133_c13)
+      (reject5 ctx b153_133_c14))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c0 : Holds (NoRange K5 m153_132 107 111) := ⟨by decide +kernel⟩
+theorem b153_132_c0 : NoRange K5 m153_132 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c1 : Holds (NoRange K5 m153_132 111 114) := ⟨by decide +kernel⟩
+theorem b153_132_c1 : NoRange K5 m153_132 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c2 : Holds (NoRange K5 m153_132 114 117) := ⟨by decide +kernel⟩
+theorem b153_132_c2 : NoRange K5 m153_132 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c3 : Holds (NoRange K5 m153_132 117 119) := ⟨by decide +kernel⟩
+theorem b153_132_c3 : NoRange K5 m153_132 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c4 : Holds (NoRange K5 m153_132 119 121) := ⟨by decide +kernel⟩
+theorem b153_132_c4 : NoRange K5 m153_132 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c5 : Holds (NoRange K5 m153_132 121 122) := ⟨by decide +kernel⟩
+theorem b153_132_c5 : NoRange K5 m153_132 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c6 : Holds (NoRange K5 m153_132 122 124) := ⟨by decide +kernel⟩
+theorem b153_132_c6 : NoRange K5 m153_132 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c7 : Holds (NoRange K5 m153_132 124 125) := ⟨by decide +kernel⟩
+theorem b153_132_c7 : NoRange K5 m153_132 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c8 : Holds (NoRange K5 m153_132 125 127) := ⟨by decide +kernel⟩
+theorem b153_132_c8 : NoRange K5 m153_132 125 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c9 : Holds (NoRange K5 m153_132 127 128) := ⟨by decide +kernel⟩
+theorem b153_132_c9 : NoRange K5 m153_132 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c10 : Holds (NoRange K5 m153_132 128 129) := ⟨by decide +kernel⟩
+theorem b153_132_c10 : NoRange K5 m153_132 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c11 : Holds (NoRange K5 m153_132 129 130) := ⟨by decide +kernel⟩
+theorem b153_132_c11 : NoRange K5 m153_132 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c12 : Holds (NoRange K5 m153_132 130 131) := ⟨by decide +kernel⟩
+theorem b153_132_c12 : NoRange K5 m153_132 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_132_c13 : Holds (NoRange K5 m153_132 131 132) := ⟨by decide +kernel⟩
+theorem b153_132_c13 : NoRange K5 m153_132 131 132 := by decide +kernel
 
 theorem no153_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 132 m153_132 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b153_132_c0.out)
-      (join (reject5 ctx b153_132_c1.out)
-      (reject5 ctx b153_132_c2.out)))
-      (join (join (reject5 ctx b153_132_c3.out)
-      (reject5 ctx b153_132_c4.out))
-      (join (reject5 ctx b153_132_c5.out)
-      (reject5 ctx b153_132_c6.out))))
-      (join (join (reject5 ctx b153_132_c7.out)
-      (join (reject5 ctx b153_132_c8.out)
-      (reject5 ctx b153_132_c9.out)))
-      (join (join (reject5 ctx b153_132_c10.out)
-      (reject5 ctx b153_132_c11.out))
-      (join (reject5 ctx b153_132_c12.out)
-      (reject5 ctx b153_132_c13.out))))
+    join (join (join (reject5 ctx b153_132_c0)
+      (join (reject5 ctx b153_132_c1)
+      (reject5 ctx b153_132_c2)))
+      (join (join (reject5 ctx b153_132_c3)
+      (reject5 ctx b153_132_c4))
+      (join (reject5 ctx b153_132_c5)
+      (reject5 ctx b153_132_c6))))
+      (join (join (reject5 ctx b153_132_c7)
+      (join (reject5 ctx b153_132_c8)
+      (reject5 ctx b153_132_c9)))
+      (join (join (reject5 ctx b153_132_c10)
+      (reject5 ctx b153_132_c11))
+      (join (reject5 ctx b153_132_c12)
+      (reject5 ctx b153_132_c13))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c0 : Holds (NoRange K5 m153_131 107 111) := ⟨by decide +kernel⟩
+theorem b153_131_c0 : NoRange K5 m153_131 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c1 : Holds (NoRange K5 m153_131 111 114) := ⟨by decide +kernel⟩
+theorem b153_131_c1 : NoRange K5 m153_131 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c2 : Holds (NoRange K5 m153_131 114 116) := ⟨by decide +kernel⟩
+theorem b153_131_c2 : NoRange K5 m153_131 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c3 : Holds (NoRange K5 m153_131 116 118) := ⟨by decide +kernel⟩
+theorem b153_131_c3 : NoRange K5 m153_131 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c4 : Holds (NoRange K5 m153_131 118 120) := ⟨by decide +kernel⟩
+theorem b153_131_c4 : NoRange K5 m153_131 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c5 : Holds (NoRange K5 m153_131 120 122) := ⟨by decide +kernel⟩
+theorem b153_131_c5 : NoRange K5 m153_131 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c6 : Holds (NoRange K5 m153_131 122 124) := ⟨by decide +kernel⟩
+theorem b153_131_c6 : NoRange K5 m153_131 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c7 : Holds (NoRange K5 m153_131 124 126) := ⟨by decide +kernel⟩
+theorem b153_131_c7 : NoRange K5 m153_131 124 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c8 : Holds (NoRange K5 m153_131 126 127) := ⟨by decide +kernel⟩
+theorem b153_131_c8 : NoRange K5 m153_131 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c9 : Holds (NoRange K5 m153_131 127 128) := ⟨by decide +kernel⟩
+theorem b153_131_c9 : NoRange K5 m153_131 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c10 : Holds (NoRange K5 m153_131 128 129) := ⟨by decide +kernel⟩
+theorem b153_131_c10 : NoRange K5 m153_131 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c11 : Holds (NoRange K5 m153_131 129 130) := ⟨by decide +kernel⟩
+theorem b153_131_c11 : NoRange K5 m153_131 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_131_c12 : Holds (NoRange K5 m153_131 130 131) := ⟨by decide +kernel⟩
+theorem b153_131_c12 : NoRange K5 m153_131 130 131 := by decide +kernel
 
 theorem no153_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 131 m153_131 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b153_131_c0.out)
-      (join (reject5 ctx b153_131_c1.out)
-      (reject5 ctx b153_131_c2.out)))
-      (join (reject5 ctx b153_131_c3.out)
-      (join (reject5 ctx b153_131_c4.out)
-      (reject5 ctx b153_131_c5.out))))
-      (join (join (reject5 ctx b153_131_c6.out)
-      (join (reject5 ctx b153_131_c7.out)
-      (reject5 ctx b153_131_c8.out)))
-      (join (join (reject5 ctx b153_131_c9.out)
-      (reject5 ctx b153_131_c10.out))
-      (join (reject5 ctx b153_131_c11.out)
-      (reject5 ctx b153_131_c12.out))))
+    join (join (join (reject5 ctx b153_131_c0)
+      (join (reject5 ctx b153_131_c1)
+      (reject5 ctx b153_131_c2)))
+      (join (reject5 ctx b153_131_c3)
+      (join (reject5 ctx b153_131_c4)
+      (reject5 ctx b153_131_c5))))
+      (join (join (reject5 ctx b153_131_c6)
+      (join (reject5 ctx b153_131_c7)
+      (reject5 ctx b153_131_c8)))
+      (join (join (reject5 ctx b153_131_c9)
+      (reject5 ctx b153_131_c10))
+      (join (reject5 ctx b153_131_c11)
+      (reject5 ctx b153_131_c12))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c0 : Holds (NoRange K5 m153_130 107 110) := ⟨by decide +kernel⟩
+theorem b153_130_c0 : NoRange K5 m153_130 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c1 : Holds (NoRange K5 m153_130 110 113) := ⟨by decide +kernel⟩
+theorem b153_130_c1 : NoRange K5 m153_130 110 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c2 : Holds (NoRange K5 m153_130 113 115) := ⟨by decide +kernel⟩
+theorem b153_130_c2 : NoRange K5 m153_130 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c3 : Holds (NoRange K5 m153_130 115 117) := ⟨by decide +kernel⟩
+theorem b153_130_c3 : NoRange K5 m153_130 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c4 : Holds (NoRange K5 m153_130 117 119) := ⟨by decide +kernel⟩
+theorem b153_130_c4 : NoRange K5 m153_130 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c5 : Holds (NoRange K5 m153_130 119 121) := ⟨by decide +kernel⟩
+theorem b153_130_c5 : NoRange K5 m153_130 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c6 : Holds (NoRange K5 m153_130 121 122) := ⟨by decide +kernel⟩
+theorem b153_130_c6 : NoRange K5 m153_130 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c7 : Holds (NoRange K5 m153_130 122 123) := ⟨by decide +kernel⟩
+theorem b153_130_c7 : NoRange K5 m153_130 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c8 : Holds (NoRange K5 m153_130 123 125) := ⟨by decide +kernel⟩
+theorem b153_130_c8 : NoRange K5 m153_130 123 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c9 : Holds (NoRange K5 m153_130 125 126) := ⟨by decide +kernel⟩
+theorem b153_130_c9 : NoRange K5 m153_130 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c10 : Holds (NoRange K5 m153_130 126 127) := ⟨by decide +kernel⟩
+theorem b153_130_c10 : NoRange K5 m153_130 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c11 : Holds (NoRange K5 m153_130 127 128) := ⟨by decide +kernel⟩
+theorem b153_130_c11 : NoRange K5 m153_130 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c12 : Holds (NoRange K5 m153_130 128 129) := ⟨by decide +kernel⟩
+theorem b153_130_c12 : NoRange K5 m153_130 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b153_130_c13 : Holds (NoRange K5 m153_130 129 130) := ⟨by decide +kernel⟩
+theorem b153_130_c13 : NoRange K5 m153_130 129 130 := by decide +kernel
 
 theorem no153_130 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 130 m153_130 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b153_130_c0.out)
-      (join (reject5 ctx b153_130_c1.out)
-      (reject5 ctx b153_130_c2.out)))
-      (join (join (reject5 ctx b153_130_c3.out)
-      (reject5 ctx b153_130_c4.out))
-      (join (reject5 ctx b153_130_c5.out)
-      (reject5 ctx b153_130_c6.out))))
-      (join (join (reject5 ctx b153_130_c7.out)
-      (join (reject5 ctx b153_130_c8.out)
-      (reject5 ctx b153_130_c9.out)))
-      (join (join (reject5 ctx b153_130_c10.out)
-      (reject5 ctx b153_130_c11.out))
-      (join (reject5 ctx b153_130_c12.out)
-      (reject5 ctx b153_130_c13.out))))
+    join (join (join (reject5 ctx b153_130_c0)
+      (join (reject5 ctx b153_130_c1)
+      (reject5 ctx b153_130_c2)))
+      (join (join (reject5 ctx b153_130_c3)
+      (reject5 ctx b153_130_c4))
+      (join (reject5 ctx b153_130_c5)
+      (reject5 ctx b153_130_c6))))
+      (join (join (reject5 ctx b153_130_c7)
+      (join (reject5 ctx b153_130_c8)
+      (reject5 ctx b153_130_c9)))
+      (join (join (reject5 ctx b153_130_c10)
+      (reject5 ctx b153_130_c11))
+      (join (reject5 ctx b153_130_c12)
+      (reject5 ctx b153_130_c13))))
 
 theorem no153 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 7 153 m153 :=
@@ -6737,342 +6733,342 @@ theorem no153 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_150_c0 : Holds (NoRange K4 m152_151_150 84 120) := ⟨by decide +kernel⟩
+theorem b152_151_150_c0 : NoRange K4 m152_151_150 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_150_c1 : Holds (NoRange K4 m152_151_150 120 134) := ⟨by decide +kernel⟩
+theorem b152_151_150_c1 : NoRange K4 m152_151_150 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_150_c2 : Holds (NoRange K4 m152_151_150 134 141) := ⟨by decide +kernel⟩
+theorem b152_151_150_c2 : NoRange K4 m152_151_150 134 141 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_150_c3 : Holds (NoRange K4 m152_151_150 141 148) := ⟨by decide +kernel⟩
+theorem b152_151_150_c3 : NoRange K4 m152_151_150 141 148 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_150_c4 : Holds (NoRange K4 m152_151_150 148 150) := ⟨by decide +kernel⟩
+theorem b152_151_150_c4 : NoRange K4 m152_151_150 148 150 := by decide +kernel
 
 theorem no152_151_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 150 m152_151_150 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_151_150_c0.out)
-      (reject4 ctx b152_151_150_c1.out))
-      (join (reject4 ctx b152_151_150_c2.out)
-      (join (reject4 ctx b152_151_150_c3.out)
-      (reject4 ctx b152_151_150_c4.out)))
+    join (join (reject4 ctx b152_151_150_c0)
+      (reject4 ctx b152_151_150_c1))
+      (join (reject4 ctx b152_151_150_c2)
+      (join (reject4 ctx b152_151_150_c3)
+      (reject4 ctx b152_151_150_c4)))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_149_c0 : Holds (NoRange K4 m152_151_149 84 137) := ⟨by decide +kernel⟩
+theorem b152_151_149_c0 : NoRange K4 m152_151_149 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_149_c1 : Holds (NoRange K4 m152_151_149 137 149) := ⟨by decide +kernel⟩
+theorem b152_151_149_c1 : NoRange K4 m152_151_149 137 149 := by decide +kernel
 
 theorem no152_151_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 149 m152_151_149 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_149_c0.out)
-      (reject4 ctx b152_151_149_c1.out)
+    join (reject4 ctx b152_151_149_c0)
+      (reject4 ctx b152_151_149_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_148_c0 : Holds (NoRange K4 m152_151_148 84 130) := ⟨by decide +kernel⟩
+theorem b152_151_148_c0 : NoRange K4 m152_151_148 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_148_c1 : Holds (NoRange K4 m152_151_148 130 145) := ⟨by decide +kernel⟩
+theorem b152_151_148_c1 : NoRange K4 m152_151_148 130 145 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_148_c2 : Holds (NoRange K4 m152_151_148 145 148) := ⟨by decide +kernel⟩
+theorem b152_151_148_c2 : NoRange K4 m152_151_148 145 148 := by decide +kernel
 
 theorem no152_151_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m152_151_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_148_c0.out)
-      (join (reject4 ctx b152_151_148_c1.out)
-      (reject4 ctx b152_151_148_c2.out))
+    join (reject4 ctx b152_151_148_c0)
+      (join (reject4 ctx b152_151_148_c1)
+      (reject4 ctx b152_151_148_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_147_c0 : Holds (NoRange K4 m152_151_147 84 136) := ⟨by decide +kernel⟩
+theorem b152_151_147_c0 : NoRange K4 m152_151_147 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_147_c1 : Holds (NoRange K4 m152_151_147 136 147) := ⟨by decide +kernel⟩
+theorem b152_151_147_c1 : NoRange K4 m152_151_147 136 147 := by decide +kernel
 
 theorem no152_151_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m152_151_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_147_c0.out)
-      (reject4 ctx b152_151_147_c1.out)
+    join (reject4 ctx b152_151_147_c0)
+      (reject4 ctx b152_151_147_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_146_c0 : Holds (NoRange K4 m152_151_146 84 137) := ⟨by decide +kernel⟩
+theorem b152_151_146_c0 : NoRange K4 m152_151_146 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_146_c1 : Holds (NoRange K4 m152_151_146 137 146) := ⟨by decide +kernel⟩
+theorem b152_151_146_c1 : NoRange K4 m152_151_146 137 146 := by decide +kernel
 
 theorem no152_151_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m152_151_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_146_c0.out)
-      (reject4 ctx b152_151_146_c1.out)
+    join (reject4 ctx b152_151_146_c0)
+      (reject4 ctx b152_151_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_145_c0 : Holds (NoRange K4 m152_151_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_151_145_c0 : NoRange K4 m152_151_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_145_c1 : Holds (NoRange K4 m152_151_145 120 132) := ⟨by decide +kernel⟩
+theorem b152_151_145_c1 : NoRange K4 m152_151_145 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_145_c2 : Holds (NoRange K4 m152_151_145 132 142) := ⟨by decide +kernel⟩
+theorem b152_151_145_c2 : NoRange K4 m152_151_145 132 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_145_c3 : Holds (NoRange K4 m152_151_145 142 145) := ⟨by decide +kernel⟩
+theorem b152_151_145_c3 : NoRange K4 m152_151_145 142 145 := by decide +kernel
 
 theorem no152_151_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_151_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_151_145_c0.out)
-      (reject4 ctx b152_151_145_c1.out))
-      (join (reject4 ctx b152_151_145_c2.out)
-      (reject4 ctx b152_151_145_c3.out))
+    join (join (reject4 ctx b152_151_145_c0)
+      (reject4 ctx b152_151_145_c1))
+      (join (reject4 ctx b152_151_145_c2)
+      (reject4 ctx b152_151_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_143_c0 : Holds (NoRange K4 m152_151_143 84 122) := ⟨by decide +kernel⟩
+theorem b152_151_143_c0 : NoRange K4 m152_151_143 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_143_c1 : Holds (NoRange K4 m152_151_143 122 134) := ⟨by decide +kernel⟩
+theorem b152_151_143_c1 : NoRange K4 m152_151_143 122 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_143_c2 : Holds (NoRange K4 m152_151_143 134 143) := ⟨by decide +kernel⟩
+theorem b152_151_143_c2 : NoRange K4 m152_151_143 134 143 := by decide +kernel
 
 theorem no152_151_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_151_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_143_c0.out)
-      (join (reject4 ctx b152_151_143_c1.out)
-      (reject4 ctx b152_151_143_c2.out))
+    join (reject4 ctx b152_151_143_c0)
+      (join (reject4 ctx b152_151_143_c1)
+      (reject4 ctx b152_151_143_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_142_c0 : Holds (NoRange K4 m152_151_142 84 136) := ⟨by decide +kernel⟩
+theorem b152_151_142_c0 : NoRange K4 m152_151_142 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_142_c1 : Holds (NoRange K4 m152_151_142 136 142) := ⟨by decide +kernel⟩
+theorem b152_151_142_c1 : NoRange K4 m152_151_142 136 142 := by decide +kernel
 
 theorem no152_151_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_151_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_142_c0.out)
-      (reject4 ctx b152_151_142_c1.out)
+    join (reject4 ctx b152_151_142_c0)
+      (reject4 ctx b152_151_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_141_c0 : Holds (NoRange K4 m152_151_141 84 132) := ⟨by decide +kernel⟩
+theorem b152_151_141_c0 : NoRange K4 m152_151_141 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_141_c1 : Holds (NoRange K4 m152_151_141 132 141) := ⟨by decide +kernel⟩
+theorem b152_151_141_c1 : NoRange K4 m152_151_141 132 141 := by decide +kernel
 
 theorem no152_151_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_151_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_141_c0.out)
-      (reject4 ctx b152_151_141_c1.out)
+    join (reject4 ctx b152_151_141_c0)
+      (reject4 ctx b152_151_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_140_c0 : Holds (NoRange K4 m152_151_140 84 134) := ⟨by decide +kernel⟩
+theorem b152_151_140_c0 : NoRange K4 m152_151_140 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_140_c1 : Holds (NoRange K4 m152_151_140 134 140) := ⟨by decide +kernel⟩
+theorem b152_151_140_c1 : NoRange K4 m152_151_140 134 140 := by decide +kernel
 
 theorem no152_151_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_151_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_140_c0.out)
-      (reject4 ctx b152_151_140_c1.out)
+    join (reject4 ctx b152_151_140_c0)
+      (reject4 ctx b152_151_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_139_c0 : Holds (NoRange K4 m152_151_139 84 134) := ⟨by decide +kernel⟩
+theorem b152_151_139_c0 : NoRange K4 m152_151_139 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_139_c1 : Holds (NoRange K4 m152_151_139 134 139) := ⟨by decide +kernel⟩
+theorem b152_151_139_c1 : NoRange K4 m152_151_139 134 139 := by decide +kernel
 
 theorem no152_151_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_151_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_139_c0.out)
-      (reject4 ctx b152_151_139_c1.out)
+    join (reject4 ctx b152_151_139_c0)
+      (reject4 ctx b152_151_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_138_c0 : Holds (NoRange K4 m152_151_138 84 135) := ⟨by decide +kernel⟩
+theorem b152_151_138_c0 : NoRange K4 m152_151_138 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_138_c1 : Holds (NoRange K4 m152_151_138 135 138) := ⟨by decide +kernel⟩
+theorem b152_151_138_c1 : NoRange K4 m152_151_138 135 138 := by decide +kernel
 
 theorem no152_151_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_151_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_138_c0.out)
-      (reject4 ctx b152_151_138_c1.out)
+    join (reject4 ctx b152_151_138_c0)
+      (reject4 ctx b152_151_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_137_c0 : Holds (NoRange K4 m152_151_137 84 128) := ⟨by decide +kernel⟩
+theorem b152_151_137_c0 : NoRange K4 m152_151_137 84 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_137_c1 : Holds (NoRange K4 m152_151_137 128 137) := ⟨by decide +kernel⟩
+theorem b152_151_137_c1 : NoRange K4 m152_151_137 128 137 := by decide +kernel
 
 theorem no152_151_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_151_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_137_c0.out)
-      (reject4 ctx b152_151_137_c1.out)
+    join (reject4 ctx b152_151_137_c0)
+      (reject4 ctx b152_151_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_136_c0 : Holds (NoRange K4 m152_151_136 84 127) := ⟨by decide +kernel⟩
+theorem b152_151_136_c0 : NoRange K4 m152_151_136 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_136_c1 : Holds (NoRange K4 m152_151_136 127 136) := ⟨by decide +kernel⟩
+theorem b152_151_136_c1 : NoRange K4 m152_151_136 127 136 := by decide +kernel
 
 theorem no152_151_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_151_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_151_136_c0.out)
-      (reject4 ctx b152_151_136_c1.out)
+    join (reject4 ctx b152_151_136_c0)
+      (reject4 ctx b152_151_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c0 : Holds (NoRange K5 m152_151 107 111) := ⟨by decide +kernel⟩
+theorem b152_151_c0 : NoRange K5 m152_151 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c1 : Holds (NoRange K5 m152_151 111 114) := ⟨by decide +kernel⟩
+theorem b152_151_c1 : NoRange K5 m152_151 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c2 : Holds (NoRange K5 m152_151 114 116) := ⟨by decide +kernel⟩
+theorem b152_151_c2 : NoRange K5 m152_151 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c3 : Holds (NoRange K5 m152_151 116 118) := ⟨by decide +kernel⟩
+theorem b152_151_c3 : NoRange K5 m152_151 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c4 : Holds (NoRange K5 m152_151 118 120) := ⟨by decide +kernel⟩
+theorem b152_151_c4 : NoRange K5 m152_151 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c5 : Holds (NoRange K5 m152_151 120 122) := ⟨by decide +kernel⟩
+theorem b152_151_c5 : NoRange K5 m152_151 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c6 : Holds (NoRange K5 m152_151 122 123) := ⟨by decide +kernel⟩
+theorem b152_151_c6 : NoRange K5 m152_151 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c7 : Holds (NoRange K5 m152_151 123 124) := ⟨by decide +kernel⟩
+theorem b152_151_c7 : NoRange K5 m152_151 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c8 : Holds (NoRange K5 m152_151 124 125) := ⟨by decide +kernel⟩
+theorem b152_151_c8 : NoRange K5 m152_151 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c9 : Holds (NoRange K5 m152_151 125 126) := ⟨by decide +kernel⟩
+theorem b152_151_c9 : NoRange K5 m152_151 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c10 : Holds (NoRange K5 m152_151 126 127) := ⟨by decide +kernel⟩
+theorem b152_151_c10 : NoRange K5 m152_151 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c11 : Holds (NoRange K5 m152_151 127 128) := ⟨by decide +kernel⟩
+theorem b152_151_c11 : NoRange K5 m152_151 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c12 : Holds (NoRange K5 m152_151 128 129) := ⟨by decide +kernel⟩
+theorem b152_151_c12 : NoRange K5 m152_151 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c13 : Holds (NoRange K5 m152_151 129 130) := ⟨by decide +kernel⟩
+theorem b152_151_c13 : NoRange K5 m152_151 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c14 : Holds (NoRange K5 m152_151 130 131) := ⟨by decide +kernel⟩
+theorem b152_151_c14 : NoRange K5 m152_151 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c15 : Holds (NoRange K5 m152_151 131 132) := ⟨by decide +kernel⟩
+theorem b152_151_c15 : NoRange K5 m152_151 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c16 : Holds (NoRange K5 m152_151 132 133) := ⟨by decide +kernel⟩
+theorem b152_151_c16 : NoRange K5 m152_151 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c17 : Holds (NoRange K5 m152_151 133 134) := ⟨by decide +kernel⟩
+theorem b152_151_c17 : NoRange K5 m152_151 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c18 : Holds (NoRange K5 m152_151 134 135) := ⟨by decide +kernel⟩
+theorem b152_151_c18 : NoRange K5 m152_151 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c19 : Holds (NoRange K5 m152_151 135 136) := ⟨by decide +kernel⟩
+theorem b152_151_c19 : NoRange K5 m152_151 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_151_c28 : Holds (NoRange K5 m152_151 144 145) := ⟨by decide +kernel⟩
+theorem b152_151_c28 : NoRange K5 m152_151 144 145 := by decide +kernel
 
 theorem no152_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 151 m152_151 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b152_151_c0.out)
-      (reject5 ctx b152_151_c1.out))
-      (join (reject5 ctx b152_151_c2.out)
-      (reject5 ctx b152_151_c3.out)))
-      (join (join (reject5 ctx b152_151_c4.out)
-      (reject5 ctx b152_151_c5.out))
-      (join (reject5 ctx b152_151_c6.out)
-      (reject5 ctx b152_151_c7.out))))
-      (join (join (join (reject5 ctx b152_151_c8.out)
-      (reject5 ctx b152_151_c9.out))
-      (join (reject5 ctx b152_151_c10.out)
-      (reject5 ctx b152_151_c11.out)))
-      (join (join (reject5 ctx b152_151_c12.out)
-      (reject5 ctx b152_151_c13.out))
-      (join (reject5 ctx b152_151_c14.out)
-      (join (reject5 ctx b152_151_c15.out)
-      (reject5 ctx b152_151_c16.out))))))
-      (join (join (join (join (reject5 ctx b152_151_c17.out)
-      (reject5 ctx b152_151_c18.out))
-      (join (reject5 ctx b152_151_c19.out)
+    join (join (join (join (join (reject5 ctx b152_151_c0)
+      (reject5 ctx b152_151_c1))
+      (join (reject5 ctx b152_151_c2)
+      (reject5 ctx b152_151_c3)))
+      (join (join (reject5 ctx b152_151_c4)
+      (reject5 ctx b152_151_c5))
+      (join (reject5 ctx b152_151_c6)
+      (reject5 ctx b152_151_c7))))
+      (join (join (join (reject5 ctx b152_151_c8)
+      (reject5 ctx b152_151_c9))
+      (join (reject5 ctx b152_151_c10)
+      (reject5 ctx b152_151_c11)))
+      (join (join (reject5 ctx b152_151_c12)
+      (reject5 ctx b152_151_c13))
+      (join (reject5 ctx b152_151_c14)
+      (join (reject5 ctx b152_151_c15)
+      (reject5 ctx b152_151_c16))))))
+      (join (join (join (join (reject5 ctx b152_151_c17)
+      (reject5 ctx b152_151_c18))
+      (join (reject5 ctx b152_151_c19)
       (single (no152_151_136 ctx))))
       (join (join (single (no152_151_137 ctx))
       (single (no152_151_138 ctx)))
@@ -7081,7 +7077,7 @@ theorem no152_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no152_151_141 ctx))))))
       (join (join (join (single (no152_151_142 ctx))
       (single (no152_151_143 ctx)))
-      (join (reject5 ctx b152_151_c28.out)
+      (join (reject5 ctx b152_151_c28)
       (single (no152_151_145 ctx))))
       (join (join (single (no152_151_146 ctx))
       (single (no152_151_147 ctx)))
@@ -7091,336 +7087,336 @@ theorem no152_151 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_149_c0 : Holds (NoRange K4 m152_150_149 84 135) := ⟨by decide +kernel⟩
+theorem b152_150_149_c0 : NoRange K4 m152_150_149 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_149_c1 : Holds (NoRange K4 m152_150_149 135 149) := ⟨by decide +kernel⟩
+theorem b152_150_149_c1 : NoRange K4 m152_150_149 135 149 := by decide +kernel
 
 theorem no152_150_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 149 m152_150_149 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_149_c0.out)
-      (reject4 ctx b152_150_149_c1.out)
+    join (reject4 ctx b152_150_149_c0)
+      (reject4 ctx b152_150_149_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_148_c0 : Holds (NoRange K4 m152_150_148 84 118) := ⟨by decide +kernel⟩
+theorem b152_150_148_c0 : NoRange K4 m152_150_148 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_148_c1 : Holds (NoRange K4 m152_150_148 118 132) := ⟨by decide +kernel⟩
+theorem b152_150_148_c1 : NoRange K4 m152_150_148 118 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_148_c2 : Holds (NoRange K4 m152_150_148 132 140) := ⟨by decide +kernel⟩
+theorem b152_150_148_c2 : NoRange K4 m152_150_148 132 140 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_148_c3 : Holds (NoRange K4 m152_150_148 140 148) := ⟨by decide +kernel⟩
+theorem b152_150_148_c3 : NoRange K4 m152_150_148 140 148 := by decide +kernel
 
 theorem no152_150_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m152_150_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_150_148_c0.out)
-      (reject4 ctx b152_150_148_c1.out))
-      (join (reject4 ctx b152_150_148_c2.out)
-      (reject4 ctx b152_150_148_c3.out))
+    join (join (reject4 ctx b152_150_148_c0)
+      (reject4 ctx b152_150_148_c1))
+      (join (reject4 ctx b152_150_148_c2)
+      (reject4 ctx b152_150_148_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_147_c0 : Holds (NoRange K4 m152_150_147 84 136) := ⟨by decide +kernel⟩
+theorem b152_150_147_c0 : NoRange K4 m152_150_147 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_147_c1 : Holds (NoRange K4 m152_150_147 136 147) := ⟨by decide +kernel⟩
+theorem b152_150_147_c1 : NoRange K4 m152_150_147 136 147 := by decide +kernel
 
 theorem no152_150_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m152_150_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_147_c0.out)
-      (reject4 ctx b152_150_147_c1.out)
+    join (reject4 ctx b152_150_147_c0)
+      (reject4 ctx b152_150_147_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_146_c0 : Holds (NoRange K4 m152_150_146 84 135) := ⟨by decide +kernel⟩
+theorem b152_150_146_c0 : NoRange K4 m152_150_146 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_146_c1 : Holds (NoRange K4 m152_150_146 135 146) := ⟨by decide +kernel⟩
+theorem b152_150_146_c1 : NoRange K4 m152_150_146 135 146 := by decide +kernel
 
 theorem no152_150_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m152_150_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_146_c0.out)
-      (reject4 ctx b152_150_146_c1.out)
+    join (reject4 ctx b152_150_146_c0)
+      (reject4 ctx b152_150_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_145_c0 : Holds (NoRange K4 m152_150_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_150_145_c0 : NoRange K4 m152_150_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_145_c1 : Holds (NoRange K4 m152_150_145 120 133) := ⟨by decide +kernel⟩
+theorem b152_150_145_c1 : NoRange K4 m152_150_145 120 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_145_c2 : Holds (NoRange K4 m152_150_145 133 142) := ⟨by decide +kernel⟩
+theorem b152_150_145_c2 : NoRange K4 m152_150_145 133 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_145_c3 : Holds (NoRange K4 m152_150_145 142 145) := ⟨by decide +kernel⟩
+theorem b152_150_145_c3 : NoRange K4 m152_150_145 142 145 := by decide +kernel
 
 theorem no152_150_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_150_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_150_145_c0.out)
-      (reject4 ctx b152_150_145_c1.out))
-      (join (reject4 ctx b152_150_145_c2.out)
-      (reject4 ctx b152_150_145_c3.out))
+    join (join (reject4 ctx b152_150_145_c0)
+      (reject4 ctx b152_150_145_c1))
+      (join (reject4 ctx b152_150_145_c2)
+      (reject4 ctx b152_150_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_144_c0 : Holds (NoRange K4 m152_150_144 84 133) := ⟨by decide +kernel⟩
+theorem b152_150_144_c0 : NoRange K4 m152_150_144 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_144_c1 : Holds (NoRange K4 m152_150_144 133 144) := ⟨by decide +kernel⟩
+theorem b152_150_144_c1 : NoRange K4 m152_150_144 133 144 := by decide +kernel
 
 theorem no152_150_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_150_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_144_c0.out)
-      (reject4 ctx b152_150_144_c1.out)
+    join (reject4 ctx b152_150_144_c0)
+      (reject4 ctx b152_150_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_142_c0 : Holds (NoRange K4 m152_150_142 84 132) := ⟨by decide +kernel⟩
+theorem b152_150_142_c0 : NoRange K4 m152_150_142 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_142_c1 : Holds (NoRange K4 m152_150_142 132 142) := ⟨by decide +kernel⟩
+theorem b152_150_142_c1 : NoRange K4 m152_150_142 132 142 := by decide +kernel
 
 theorem no152_150_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_150_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_142_c0.out)
-      (reject4 ctx b152_150_142_c1.out)
+    join (reject4 ctx b152_150_142_c0)
+      (reject4 ctx b152_150_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_141_c0 : Holds (NoRange K4 m152_150_141 84 121) := ⟨by decide +kernel⟩
+theorem b152_150_141_c0 : NoRange K4 m152_150_141 84 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_141_c1 : Holds (NoRange K4 m152_150_141 121 133) := ⟨by decide +kernel⟩
+theorem b152_150_141_c1 : NoRange K4 m152_150_141 121 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_141_c2 : Holds (NoRange K4 m152_150_141 133 141) := ⟨by decide +kernel⟩
+theorem b152_150_141_c2 : NoRange K4 m152_150_141 133 141 := by decide +kernel
 
 theorem no152_150_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_150_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_141_c0.out)
-      (join (reject4 ctx b152_150_141_c1.out)
-      (reject4 ctx b152_150_141_c2.out))
+    join (reject4 ctx b152_150_141_c0)
+      (join (reject4 ctx b152_150_141_c1)
+      (reject4 ctx b152_150_141_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_140_c0 : Holds (NoRange K4 m152_150_140 84 130) := ⟨by decide +kernel⟩
+theorem b152_150_140_c0 : NoRange K4 m152_150_140 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_140_c1 : Holds (NoRange K4 m152_150_140 130 140) := ⟨by decide +kernel⟩
+theorem b152_150_140_c1 : NoRange K4 m152_150_140 130 140 := by decide +kernel
 
 theorem no152_150_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_150_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_140_c0.out)
-      (reject4 ctx b152_150_140_c1.out)
+    join (reject4 ctx b152_150_140_c0)
+      (reject4 ctx b152_150_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_139_c0 : Holds (NoRange K4 m152_150_139 84 136) := ⟨by decide +kernel⟩
+theorem b152_150_139_c0 : NoRange K4 m152_150_139 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_139_c1 : Holds (NoRange K4 m152_150_139 136 139) := ⟨by decide +kernel⟩
+theorem b152_150_139_c1 : NoRange K4 m152_150_139 136 139 := by decide +kernel
 
 theorem no152_150_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_150_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_139_c0.out)
-      (reject4 ctx b152_150_139_c1.out)
+    join (reject4 ctx b152_150_139_c0)
+      (reject4 ctx b152_150_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_138_c0 : Holds (NoRange K4 m152_150_138 84 134) := ⟨by decide +kernel⟩
+theorem b152_150_138_c0 : NoRange K4 m152_150_138 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_138_c1 : Holds (NoRange K4 m152_150_138 134 138) := ⟨by decide +kernel⟩
+theorem b152_150_138_c1 : NoRange K4 m152_150_138 134 138 := by decide +kernel
 
 theorem no152_150_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_150_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_138_c0.out)
-      (reject4 ctx b152_150_138_c1.out)
+    join (reject4 ctx b152_150_138_c0)
+      (reject4 ctx b152_150_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_137_c0 : Holds (NoRange K4 m152_150_137 84 133) := ⟨by decide +kernel⟩
+theorem b152_150_137_c0 : NoRange K4 m152_150_137 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_137_c1 : Holds (NoRange K4 m152_150_137 133 137) := ⟨by decide +kernel⟩
+theorem b152_150_137_c1 : NoRange K4 m152_150_137 133 137 := by decide +kernel
 
 theorem no152_150_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_150_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_137_c0.out)
-      (reject4 ctx b152_150_137_c1.out)
+    join (reject4 ctx b152_150_137_c0)
+      (reject4 ctx b152_150_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_136_c0 : Holds (NoRange K4 m152_150_136 84 126) := ⟨by decide +kernel⟩
+theorem b152_150_136_c0 : NoRange K4 m152_150_136 84 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_136_c1 : Holds (NoRange K4 m152_150_136 126 136) := ⟨by decide +kernel⟩
+theorem b152_150_136_c1 : NoRange K4 m152_150_136 126 136 := by decide +kernel
 
 theorem no152_150_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_150_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_136_c0.out)
-      (reject4 ctx b152_150_136_c1.out)
+    join (reject4 ctx b152_150_136_c0)
+      (reject4 ctx b152_150_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_135_c0 : Holds (NoRange K4 m152_150_135 84 134) := ⟨by decide +kernel⟩
+theorem b152_150_135_c0 : NoRange K4 m152_150_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_135_c1 : Holds (NoRange K4 m152_150_135 134 135) := ⟨by decide +kernel⟩
+theorem b152_150_135_c1 : NoRange K4 m152_150_135 134 135 := by decide +kernel
 
 theorem no152_150_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_150_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_135_c0.out)
-      (reject4 ctx b152_150_135_c1.out)
+    join (reject4 ctx b152_150_135_c0)
+      (reject4 ctx b152_150_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_134_c0 : Holds (NoRange K4 m152_150_134 84 129) := ⟨by decide +kernel⟩
+theorem b152_150_134_c0 : NoRange K4 m152_150_134 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_134_c1 : Holds (NoRange K4 m152_150_134 129 134) := ⟨by decide +kernel⟩
+theorem b152_150_134_c1 : NoRange K4 m152_150_134 129 134 := by decide +kernel
 
 theorem no152_150_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_150_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_150_134_c0.out)
-      (reject4 ctx b152_150_134_c1.out)
+    join (reject4 ctx b152_150_134_c0)
+      (reject4 ctx b152_150_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c0 : Holds (NoRange K5 m152_150 107 111) := ⟨by decide +kernel⟩
+theorem b152_150_c0 : NoRange K5 m152_150 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c1 : Holds (NoRange K5 m152_150 111 114) := ⟨by decide +kernel⟩
+theorem b152_150_c1 : NoRange K5 m152_150 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c2 : Holds (NoRange K5 m152_150 114 116) := ⟨by decide +kernel⟩
+theorem b152_150_c2 : NoRange K5 m152_150 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c3 : Holds (NoRange K5 m152_150 116 118) := ⟨by decide +kernel⟩
+theorem b152_150_c3 : NoRange K5 m152_150 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c4 : Holds (NoRange K5 m152_150 118 120) := ⟨by decide +kernel⟩
+theorem b152_150_c4 : NoRange K5 m152_150 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c5 : Holds (NoRange K5 m152_150 120 122) := ⟨by decide +kernel⟩
+theorem b152_150_c5 : NoRange K5 m152_150 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c6 : Holds (NoRange K5 m152_150 122 123) := ⟨by decide +kernel⟩
+theorem b152_150_c6 : NoRange K5 m152_150 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c7 : Holds (NoRange K5 m152_150 123 124) := ⟨by decide +kernel⟩
+theorem b152_150_c7 : NoRange K5 m152_150 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c8 : Holds (NoRange K5 m152_150 124 125) := ⟨by decide +kernel⟩
+theorem b152_150_c8 : NoRange K5 m152_150 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c9 : Holds (NoRange K5 m152_150 125 126) := ⟨by decide +kernel⟩
+theorem b152_150_c9 : NoRange K5 m152_150 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c10 : Holds (NoRange K5 m152_150 126 127) := ⟨by decide +kernel⟩
+theorem b152_150_c10 : NoRange K5 m152_150 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c11 : Holds (NoRange K5 m152_150 127 128) := ⟨by decide +kernel⟩
+theorem b152_150_c11 : NoRange K5 m152_150 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c12 : Holds (NoRange K5 m152_150 128 129) := ⟨by decide +kernel⟩
+theorem b152_150_c12 : NoRange K5 m152_150 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c13 : Holds (NoRange K5 m152_150 129 130) := ⟨by decide +kernel⟩
+theorem b152_150_c13 : NoRange K5 m152_150 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c14 : Holds (NoRange K5 m152_150 130 131) := ⟨by decide +kernel⟩
+theorem b152_150_c14 : NoRange K5 m152_150 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c15 : Holds (NoRange K5 m152_150 131 132) := ⟨by decide +kernel⟩
+theorem b152_150_c15 : NoRange K5 m152_150 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c16 : Holds (NoRange K5 m152_150 132 133) := ⟨by decide +kernel⟩
+theorem b152_150_c16 : NoRange K5 m152_150 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c17 : Holds (NoRange K5 m152_150 133 134) := ⟨by decide +kernel⟩
+theorem b152_150_c17 : NoRange K5 m152_150 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_150_c27 : Holds (NoRange K5 m152_150 143 144) := ⟨by decide +kernel⟩
+theorem b152_150_c27 : NoRange K5 m152_150 143 144 := by decide +kernel
 
 theorem no152_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 150 m152_150 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b152_150_c0.out)
-      (reject5 ctx b152_150_c1.out))
-      (join (reject5 ctx b152_150_c2.out)
-      (reject5 ctx b152_150_c3.out)))
-      (join (join (reject5 ctx b152_150_c4.out)
-      (reject5 ctx b152_150_c5.out))
-      (join (reject5 ctx b152_150_c6.out)
-      (reject5 ctx b152_150_c7.out))))
-      (join (join (join (reject5 ctx b152_150_c8.out)
-      (reject5 ctx b152_150_c9.out))
-      (join (reject5 ctx b152_150_c10.out)
-      (reject5 ctx b152_150_c11.out)))
-      (join (join (reject5 ctx b152_150_c12.out)
-      (reject5 ctx b152_150_c13.out))
-      (join (reject5 ctx b152_150_c14.out)
-      (join (reject5 ctx b152_150_c15.out)
-      (reject5 ctx b152_150_c16.out))))))
-      (join (join (join (join (reject5 ctx b152_150_c17.out)
+    join (join (join (join (join (reject5 ctx b152_150_c0)
+      (reject5 ctx b152_150_c1))
+      (join (reject5 ctx b152_150_c2)
+      (reject5 ctx b152_150_c3)))
+      (join (join (reject5 ctx b152_150_c4)
+      (reject5 ctx b152_150_c5))
+      (join (reject5 ctx b152_150_c6)
+      (reject5 ctx b152_150_c7))))
+      (join (join (join (reject5 ctx b152_150_c8)
+      (reject5 ctx b152_150_c9))
+      (join (reject5 ctx b152_150_c10)
+      (reject5 ctx b152_150_c11)))
+      (join (join (reject5 ctx b152_150_c12)
+      (reject5 ctx b152_150_c13))
+      (join (reject5 ctx b152_150_c14)
+      (join (reject5 ctx b152_150_c15)
+      (reject5 ctx b152_150_c16))))))
+      (join (join (join (join (reject5 ctx b152_150_c17)
       (single (no152_150_134 ctx)))
       (join (single (no152_150_135 ctx))
       (single (no152_150_136 ctx))))
@@ -7430,7 +7426,7 @@ theorem no152_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no152_150_140 ctx)))))
       (join (join (join (single (no152_150_141 ctx))
       (single (no152_150_142 ctx)))
-      (join (reject5 ctx b152_150_c27.out)
+      (join (reject5 ctx b152_150_c27)
       (single (no152_150_144 ctx))))
       (join (join (single (no152_150_145 ctx))
       (single (no152_150_146 ctx)))
@@ -7440,326 +7436,326 @@ theorem no152_150 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_148_c0 : Holds (NoRange K4 m152_149_148 84 136) := ⟨by decide +kernel⟩
+theorem b152_149_148_c0 : NoRange K4 m152_149_148 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_148_c1 : Holds (NoRange K4 m152_149_148 136 148) := ⟨by decide +kernel⟩
+theorem b152_149_148_c1 : NoRange K4 m152_149_148 136 148 := by decide +kernel
 
 theorem no152_149_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 148 m152_149_148 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_148_c0.out)
-      (reject4 ctx b152_149_148_c1.out)
+    join (reject4 ctx b152_149_148_c0)
+      (reject4 ctx b152_149_148_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_147_c0 : Holds (NoRange K4 m152_149_147 84 131) := ⟨by decide +kernel⟩
+theorem b152_149_147_c0 : NoRange K4 m152_149_147 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_147_c1 : Holds (NoRange K4 m152_149_147 131 146) := ⟨by decide +kernel⟩
+theorem b152_149_147_c1 : NoRange K4 m152_149_147 131 146 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_147_c2 : Holds (NoRange K4 m152_149_147 146 147) := ⟨by decide +kernel⟩
+theorem b152_149_147_c2 : NoRange K4 m152_149_147 146 147 := by decide +kernel
 
 theorem no152_149_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m152_149_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_147_c0.out)
-      (join (reject4 ctx b152_149_147_c1.out)
-      (reject4 ctx b152_149_147_c2.out))
+    join (reject4 ctx b152_149_147_c0)
+      (join (reject4 ctx b152_149_147_c1)
+      (reject4 ctx b152_149_147_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_146_c0 : Holds (NoRange K4 m152_149_146 84 121) := ⟨by decide +kernel⟩
+theorem b152_149_146_c0 : NoRange K4 m152_149_146 84 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_146_c1 : Holds (NoRange K4 m152_149_146 121 133) := ⟨by decide +kernel⟩
+theorem b152_149_146_c1 : NoRange K4 m152_149_146 121 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_146_c2 : Holds (NoRange K4 m152_149_146 133 144) := ⟨by decide +kernel⟩
+theorem b152_149_146_c2 : NoRange K4 m152_149_146 133 144 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_146_c3 : Holds (NoRange K4 m152_149_146 144 146) := ⟨by decide +kernel⟩
+theorem b152_149_146_c3 : NoRange K4 m152_149_146 144 146 := by decide +kernel
 
 theorem no152_149_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m152_149_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_149_146_c0.out)
-      (reject4 ctx b152_149_146_c1.out))
-      (join (reject4 ctx b152_149_146_c2.out)
-      (reject4 ctx b152_149_146_c3.out))
+    join (join (reject4 ctx b152_149_146_c0)
+      (reject4 ctx b152_149_146_c1))
+      (join (reject4 ctx b152_149_146_c2)
+      (reject4 ctx b152_149_146_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_145_c0 : Holds (NoRange K4 m152_149_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_149_145_c0 : NoRange K4 m152_149_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_145_c1 : Holds (NoRange K4 m152_149_145 120 132) := ⟨by decide +kernel⟩
+theorem b152_149_145_c1 : NoRange K4 m152_149_145 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_145_c2 : Holds (NoRange K4 m152_149_145 132 141) := ⟨by decide +kernel⟩
+theorem b152_149_145_c2 : NoRange K4 m152_149_145 132 141 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_145_c3 : Holds (NoRange K4 m152_149_145 141 145) := ⟨by decide +kernel⟩
+theorem b152_149_145_c3 : NoRange K4 m152_149_145 141 145 := by decide +kernel
 
 theorem no152_149_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_149_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_149_145_c0.out)
-      (reject4 ctx b152_149_145_c1.out))
-      (join (reject4 ctx b152_149_145_c2.out)
-      (reject4 ctx b152_149_145_c3.out))
+    join (join (reject4 ctx b152_149_145_c0)
+      (reject4 ctx b152_149_145_c1))
+      (join (reject4 ctx b152_149_145_c2)
+      (reject4 ctx b152_149_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_144_c0 : Holds (NoRange K4 m152_149_144 84 136) := ⟨by decide +kernel⟩
+theorem b152_149_144_c0 : NoRange K4 m152_149_144 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_144_c1 : Holds (NoRange K4 m152_149_144 136 144) := ⟨by decide +kernel⟩
+theorem b152_149_144_c1 : NoRange K4 m152_149_144 136 144 := by decide +kernel
 
 theorem no152_149_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_149_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_144_c0.out)
-      (reject4 ctx b152_149_144_c1.out)
+    join (reject4 ctx b152_149_144_c0)
+      (reject4 ctx b152_149_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_143_c0 : Holds (NoRange K4 m152_149_143 84 137) := ⟨by decide +kernel⟩
+theorem b152_149_143_c0 : NoRange K4 m152_149_143 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_143_c1 : Holds (NoRange K4 m152_149_143 137 143) := ⟨by decide +kernel⟩
+theorem b152_149_143_c1 : NoRange K4 m152_149_143 137 143 := by decide +kernel
 
 theorem no152_149_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_149_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_143_c0.out)
-      (reject4 ctx b152_149_143_c1.out)
+    join (reject4 ctx b152_149_143_c0)
+      (reject4 ctx b152_149_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_141_c0 : Holds (NoRange K4 m152_149_141 84 135) := ⟨by decide +kernel⟩
+theorem b152_149_141_c0 : NoRange K4 m152_149_141 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_141_c1 : Holds (NoRange K4 m152_149_141 135 141) := ⟨by decide +kernel⟩
+theorem b152_149_141_c1 : NoRange K4 m152_149_141 135 141 := by decide +kernel
 
 theorem no152_149_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_149_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_141_c0.out)
-      (reject4 ctx b152_149_141_c1.out)
+    join (reject4 ctx b152_149_141_c0)
+      (reject4 ctx b152_149_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_140_c0 : Holds (NoRange K4 m152_149_140 84 132) := ⟨by decide +kernel⟩
+theorem b152_149_140_c0 : NoRange K4 m152_149_140 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_140_c1 : Holds (NoRange K4 m152_149_140 132 140) := ⟨by decide +kernel⟩
+theorem b152_149_140_c1 : NoRange K4 m152_149_140 132 140 := by decide +kernel
 
 theorem no152_149_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_149_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_140_c0.out)
-      (reject4 ctx b152_149_140_c1.out)
+    join (reject4 ctx b152_149_140_c0)
+      (reject4 ctx b152_149_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_139_c0 : Holds (NoRange K4 m152_149_139 84 120) := ⟨by decide +kernel⟩
+theorem b152_149_139_c0 : NoRange K4 m152_149_139 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_139_c1 : Holds (NoRange K4 m152_149_139 120 134) := ⟨by decide +kernel⟩
+theorem b152_149_139_c1 : NoRange K4 m152_149_139 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_139_c2 : Holds (NoRange K4 m152_149_139 134 139) := ⟨by decide +kernel⟩
+theorem b152_149_139_c2 : NoRange K4 m152_149_139 134 139 := by decide +kernel
 
 theorem no152_149_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_149_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_139_c0.out)
-      (join (reject4 ctx b152_149_139_c1.out)
-      (reject4 ctx b152_149_139_c2.out))
+    join (reject4 ctx b152_149_139_c0)
+      (join (reject4 ctx b152_149_139_c1)
+      (reject4 ctx b152_149_139_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_138_c0 : Holds (NoRange K4 m152_149_138 84 136) := ⟨by decide +kernel⟩
+theorem b152_149_138_c0 : NoRange K4 m152_149_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_138_c1 : Holds (NoRange K4 m152_149_138 136 138) := ⟨by decide +kernel⟩
+theorem b152_149_138_c1 : NoRange K4 m152_149_138 136 138 := by decide +kernel
 
 theorem no152_149_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_149_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_138_c0.out)
-      (reject4 ctx b152_149_138_c1.out)
+    join (reject4 ctx b152_149_138_c0)
+      (reject4 ctx b152_149_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_137_c0 : Holds (NoRange K4 m152_149_137 84 135) := ⟨by decide +kernel⟩
+theorem b152_149_137_c0 : NoRange K4 m152_149_137 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_137_c1 : Holds (NoRange K4 m152_149_137 135 137) := ⟨by decide +kernel⟩
+theorem b152_149_137_c1 : NoRange K4 m152_149_137 135 137 := by decide +kernel
 
 theorem no152_149_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_149_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_137_c0.out)
-      (reject4 ctx b152_149_137_c1.out)
+    join (reject4 ctx b152_149_137_c0)
+      (reject4 ctx b152_149_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_135_c0 : Holds (NoRange K4 m152_149_135 84 130) := ⟨by decide +kernel⟩
+theorem b152_149_135_c0 : NoRange K4 m152_149_135 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_135_c1 : Holds (NoRange K4 m152_149_135 130 135) := ⟨by decide +kernel⟩
+theorem b152_149_135_c1 : NoRange K4 m152_149_135 130 135 := by decide +kernel
 
 theorem no152_149_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_149_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_135_c0.out)
-      (reject4 ctx b152_149_135_c1.out)
+    join (reject4 ctx b152_149_135_c0)
+      (reject4 ctx b152_149_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_132_c0 : Holds (NoRange K4 m152_149_132 84 130) := ⟨by decide +kernel⟩
+theorem b152_149_132_c0 : NoRange K4 m152_149_132 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_132_c1 : Holds (NoRange K4 m152_149_132 130 132) := ⟨by decide +kernel⟩
+theorem b152_149_132_c1 : NoRange K4 m152_149_132 130 132 := by decide +kernel
 
 theorem no152_149_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 132 m152_149_132 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_149_132_c0.out)
-      (reject4 ctx b152_149_132_c1.out)
+    join (reject4 ctx b152_149_132_c0)
+      (reject4 ctx b152_149_132_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c0 : Holds (NoRange K5 m152_149 107 111) := ⟨by decide +kernel⟩
+theorem b152_149_c0 : NoRange K5 m152_149 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c1 : Holds (NoRange K5 m152_149 111 114) := ⟨by decide +kernel⟩
+theorem b152_149_c1 : NoRange K5 m152_149 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c2 : Holds (NoRange K5 m152_149 114 116) := ⟨by decide +kernel⟩
+theorem b152_149_c2 : NoRange K5 m152_149 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c3 : Holds (NoRange K5 m152_149 116 118) := ⟨by decide +kernel⟩
+theorem b152_149_c3 : NoRange K5 m152_149 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c4 : Holds (NoRange K5 m152_149 118 120) := ⟨by decide +kernel⟩
+theorem b152_149_c4 : NoRange K5 m152_149 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c5 : Holds (NoRange K5 m152_149 120 122) := ⟨by decide +kernel⟩
+theorem b152_149_c5 : NoRange K5 m152_149 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c6 : Holds (NoRange K5 m152_149 122 123) := ⟨by decide +kernel⟩
+theorem b152_149_c6 : NoRange K5 m152_149 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c7 : Holds (NoRange K5 m152_149 123 124) := ⟨by decide +kernel⟩
+theorem b152_149_c7 : NoRange K5 m152_149 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c8 : Holds (NoRange K5 m152_149 124 125) := ⟨by decide +kernel⟩
+theorem b152_149_c8 : NoRange K5 m152_149 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c9 : Holds (NoRange K5 m152_149 125 126) := ⟨by decide +kernel⟩
+theorem b152_149_c9 : NoRange K5 m152_149 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c10 : Holds (NoRange K5 m152_149 126 127) := ⟨by decide +kernel⟩
+theorem b152_149_c10 : NoRange K5 m152_149 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c11 : Holds (NoRange K5 m152_149 127 128) := ⟨by decide +kernel⟩
+theorem b152_149_c11 : NoRange K5 m152_149 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c12 : Holds (NoRange K5 m152_149 128 129) := ⟨by decide +kernel⟩
+theorem b152_149_c12 : NoRange K5 m152_149 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c13 : Holds (NoRange K5 m152_149 129 130) := ⟨by decide +kernel⟩
+theorem b152_149_c13 : NoRange K5 m152_149 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c14 : Holds (NoRange K5 m152_149 130 131) := ⟨by decide +kernel⟩
+theorem b152_149_c14 : NoRange K5 m152_149 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c15 : Holds (NoRange K5 m152_149 131 132) := ⟨by decide +kernel⟩
+theorem b152_149_c15 : NoRange K5 m152_149 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c17 : Holds (NoRange K5 m152_149 133 134) := ⟨by decide +kernel⟩
+theorem b152_149_c17 : NoRange K5 m152_149 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c18 : Holds (NoRange K5 m152_149 134 135) := ⟨by decide +kernel⟩
+theorem b152_149_c18 : NoRange K5 m152_149 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c20 : Holds (NoRange K5 m152_149 136 137) := ⟨by decide +kernel⟩
+theorem b152_149_c20 : NoRange K5 m152_149 136 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_149_c26 : Holds (NoRange K5 m152_149 142 143) := ⟨by decide +kernel⟩
+theorem b152_149_c26 : NoRange K5 m152_149 142 143 := by decide +kernel
 
 theorem no152_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 149 m152_149 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b152_149_c0.out)
-      (reject5 ctx b152_149_c1.out))
-      (join (reject5 ctx b152_149_c2.out)
-      (reject5 ctx b152_149_c3.out)))
-      (join (join (reject5 ctx b152_149_c4.out)
-      (reject5 ctx b152_149_c5.out))
-      (join (reject5 ctx b152_149_c6.out)
-      (reject5 ctx b152_149_c7.out))))
-      (join (join (join (reject5 ctx b152_149_c8.out)
-      (reject5 ctx b152_149_c9.out))
-      (join (reject5 ctx b152_149_c10.out)
-      (reject5 ctx b152_149_c11.out)))
-      (join (join (reject5 ctx b152_149_c12.out)
-      (reject5 ctx b152_149_c13.out))
-      (join (reject5 ctx b152_149_c14.out)
-      (reject5 ctx b152_149_c15.out)))))
+    join (join (join (join (join (reject5 ctx b152_149_c0)
+      (reject5 ctx b152_149_c1))
+      (join (reject5 ctx b152_149_c2)
+      (reject5 ctx b152_149_c3)))
+      (join (join (reject5 ctx b152_149_c4)
+      (reject5 ctx b152_149_c5))
+      (join (reject5 ctx b152_149_c6)
+      (reject5 ctx b152_149_c7))))
+      (join (join (join (reject5 ctx b152_149_c8)
+      (reject5 ctx b152_149_c9))
+      (join (reject5 ctx b152_149_c10)
+      (reject5 ctx b152_149_c11)))
+      (join (join (reject5 ctx b152_149_c12)
+      (reject5 ctx b152_149_c13))
+      (join (reject5 ctx b152_149_c14)
+      (reject5 ctx b152_149_c15)))))
       (join (join (join (join (single (no152_149_132 ctx))
-      (reject5 ctx b152_149_c17.out))
-      (join (reject5 ctx b152_149_c18.out)
+      (reject5 ctx b152_149_c17))
+      (join (reject5 ctx b152_149_c18)
       (single (no152_149_135 ctx))))
-      (join (join (reject5 ctx b152_149_c20.out)
+      (join (join (reject5 ctx b152_149_c20)
       (single (no152_149_137 ctx)))
       (join (single (no152_149_138 ctx))
       (single (no152_149_139 ctx)))))
       (join (join (join (single (no152_149_140 ctx))
       (single (no152_149_141 ctx)))
-      (join (reject5 ctx b152_149_c26.out)
+      (join (reject5 ctx b152_149_c26)
       (single (no152_149_143 ctx))))
       (join (join (single (no152_149_144 ctx))
       (single (no152_149_145 ctx)))
@@ -7769,313 +7765,313 @@ theorem no152_149 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_147_c0 : Holds (NoRange K4 m152_148_147 84 135) := ⟨by decide +kernel⟩
+theorem b152_148_147_c0 : NoRange K4 m152_148_147 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_147_c1 : Holds (NoRange K4 m152_148_147 135 147) := ⟨by decide +kernel⟩
+theorem b152_148_147_c1 : NoRange K4 m152_148_147 135 147 := by decide +kernel
 
 theorem no152_148_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 147 m152_148_147 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_147_c0.out)
-      (reject4 ctx b152_148_147_c1.out)
+    join (reject4 ctx b152_148_147_c0)
+      (reject4 ctx b152_148_147_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_146_c0 : Holds (NoRange K4 m152_148_146 84 134) := ⟨by decide +kernel⟩
+theorem b152_148_146_c0 : NoRange K4 m152_148_146 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_146_c1 : Holds (NoRange K4 m152_148_146 134 146) := ⟨by decide +kernel⟩
+theorem b152_148_146_c1 : NoRange K4 m152_148_146 134 146 := by decide +kernel
 
 theorem no152_148_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m152_148_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_146_c0.out)
-      (reject4 ctx b152_148_146_c1.out)
+    join (reject4 ctx b152_148_146_c0)
+      (reject4 ctx b152_148_146_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_145_c0 : Holds (NoRange K4 m152_148_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_148_145_c0 : NoRange K4 m152_148_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_145_c1 : Holds (NoRange K4 m152_148_145 120 132) := ⟨by decide +kernel⟩
+theorem b152_148_145_c1 : NoRange K4 m152_148_145 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_145_c2 : Holds (NoRange K4 m152_148_145 132 143) := ⟨by decide +kernel⟩
+theorem b152_148_145_c2 : NoRange K4 m152_148_145 132 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_145_c3 : Holds (NoRange K4 m152_148_145 143 145) := ⟨by decide +kernel⟩
+theorem b152_148_145_c3 : NoRange K4 m152_148_145 143 145 := by decide +kernel
 
 theorem no152_148_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_148_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_148_145_c0.out)
-      (reject4 ctx b152_148_145_c1.out))
-      (join (reject4 ctx b152_148_145_c2.out)
-      (reject4 ctx b152_148_145_c3.out))
+    join (join (reject4 ctx b152_148_145_c0)
+      (reject4 ctx b152_148_145_c1))
+      (join (reject4 ctx b152_148_145_c2)
+      (reject4 ctx b152_148_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_144_c0 : Holds (NoRange K4 m152_148_144 84 119) := ⟨by decide +kernel⟩
+theorem b152_148_144_c0 : NoRange K4 m152_148_144 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_144_c1 : Holds (NoRange K4 m152_148_144 119 131) := ⟨by decide +kernel⟩
+theorem b152_148_144_c1 : NoRange K4 m152_148_144 119 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_144_c2 : Holds (NoRange K4 m152_148_144 131 143) := ⟨by decide +kernel⟩
+theorem b152_148_144_c2 : NoRange K4 m152_148_144 131 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_144_c3 : Holds (NoRange K4 m152_148_144 143 144) := ⟨by decide +kernel⟩
+theorem b152_148_144_c3 : NoRange K4 m152_148_144 143 144 := by decide +kernel
 
 theorem no152_148_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_148_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_148_144_c0.out)
-      (reject4 ctx b152_148_144_c1.out))
-      (join (reject4 ctx b152_148_144_c2.out)
-      (reject4 ctx b152_148_144_c3.out))
+    join (join (reject4 ctx b152_148_144_c0)
+      (reject4 ctx b152_148_144_c1))
+      (join (reject4 ctx b152_148_144_c2)
+      (reject4 ctx b152_148_144_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_143_c0 : Holds (NoRange K4 m152_148_143 84 135) := ⟨by decide +kernel⟩
+theorem b152_148_143_c0 : NoRange K4 m152_148_143 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_143_c1 : Holds (NoRange K4 m152_148_143 135 143) := ⟨by decide +kernel⟩
+theorem b152_148_143_c1 : NoRange K4 m152_148_143 135 143 := by decide +kernel
 
 theorem no152_148_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_148_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_143_c0.out)
-      (reject4 ctx b152_148_143_c1.out)
+    join (reject4 ctx b152_148_143_c0)
+      (reject4 ctx b152_148_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_142_c0 : Holds (NoRange K4 m152_148_142 84 132) := ⟨by decide +kernel⟩
+theorem b152_148_142_c0 : NoRange K4 m152_148_142 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_142_c1 : Holds (NoRange K4 m152_148_142 132 142) := ⟨by decide +kernel⟩
+theorem b152_148_142_c1 : NoRange K4 m152_148_142 132 142 := by decide +kernel
 
 theorem no152_148_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_148_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_142_c0.out)
-      (reject4 ctx b152_148_142_c1.out)
+    join (reject4 ctx b152_148_142_c0)
+      (reject4 ctx b152_148_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_140_c0 : Holds (NoRange K4 m152_148_140 84 134) := ⟨by decide +kernel⟩
+theorem b152_148_140_c0 : NoRange K4 m152_148_140 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_140_c1 : Holds (NoRange K4 m152_148_140 134 140) := ⟨by decide +kernel⟩
+theorem b152_148_140_c1 : NoRange K4 m152_148_140 134 140 := by decide +kernel
 
 theorem no152_148_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_148_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_140_c0.out)
-      (reject4 ctx b152_148_140_c1.out)
+    join (reject4 ctx b152_148_140_c0)
+      (reject4 ctx b152_148_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_139_c0 : Holds (NoRange K4 m152_148_139 84 134) := ⟨by decide +kernel⟩
+theorem b152_148_139_c0 : NoRange K4 m152_148_139 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_139_c1 : Holds (NoRange K4 m152_148_139 134 139) := ⟨by decide +kernel⟩
+theorem b152_148_139_c1 : NoRange K4 m152_148_139 134 139 := by decide +kernel
 
 theorem no152_148_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_148_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_139_c0.out)
-      (reject4 ctx b152_148_139_c1.out)
+    join (reject4 ctx b152_148_139_c0)
+      (reject4 ctx b152_148_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_138_c0 : Holds (NoRange K4 m152_148_138 84 135) := ⟨by decide +kernel⟩
+theorem b152_148_138_c0 : NoRange K4 m152_148_138 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_138_c1 : Holds (NoRange K4 m152_148_138 135 138) := ⟨by decide +kernel⟩
+theorem b152_148_138_c1 : NoRange K4 m152_148_138 135 138 := by decide +kernel
 
 theorem no152_148_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_148_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_138_c0.out)
-      (reject4 ctx b152_148_138_c1.out)
+    join (reject4 ctx b152_148_138_c0)
+      (reject4 ctx b152_148_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_137_c0 : Holds (NoRange K4 m152_148_137 84 120) := ⟨by decide +kernel⟩
+theorem b152_148_137_c0 : NoRange K4 m152_148_137 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_137_c1 : Holds (NoRange K4 m152_148_137 120 135) := ⟨by decide +kernel⟩
+theorem b152_148_137_c1 : NoRange K4 m152_148_137 120 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_137_c2 : Holds (NoRange K4 m152_148_137 135 137) := ⟨by decide +kernel⟩
+theorem b152_148_137_c2 : NoRange K4 m152_148_137 135 137 := by decide +kernel
 
 theorem no152_148_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_148_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_137_c0.out)
-      (join (reject4 ctx b152_148_137_c1.out)
-      (reject4 ctx b152_148_137_c2.out))
+    join (reject4 ctx b152_148_137_c0)
+      (join (reject4 ctx b152_148_137_c1)
+      (reject4 ctx b152_148_137_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_136_c0 : Holds (NoRange K4 m152_148_136 84 131) := ⟨by decide +kernel⟩
+theorem b152_148_136_c0 : NoRange K4 m152_148_136 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_136_c1 : Holds (NoRange K4 m152_148_136 131 136) := ⟨by decide +kernel⟩
+theorem b152_148_136_c1 : NoRange K4 m152_148_136 131 136 := by decide +kernel
 
 theorem no152_148_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_148_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_136_c0.out)
-      (reject4 ctx b152_148_136_c1.out)
+    join (reject4 ctx b152_148_136_c0)
+      (reject4 ctx b152_148_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_135_c0 : Holds (NoRange K4 m152_148_135 84 134) := ⟨by decide +kernel⟩
+theorem b152_148_135_c0 : NoRange K4 m152_148_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_135_c1 : Holds (NoRange K4 m152_148_135 134 135) := ⟨by decide +kernel⟩
+theorem b152_148_135_c1 : NoRange K4 m152_148_135 134 135 := by decide +kernel
 
 theorem no152_148_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_148_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_135_c0.out)
-      (reject4 ctx b152_148_135_c1.out)
+    join (reject4 ctx b152_148_135_c0)
+      (reject4 ctx b152_148_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_134_c0 : Holds (NoRange K4 m152_148_134 84 129) := ⟨by decide +kernel⟩
+theorem b152_148_134_c0 : NoRange K4 m152_148_134 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_134_c1 : Holds (NoRange K4 m152_148_134 129 134) := ⟨by decide +kernel⟩
+theorem b152_148_134_c1 : NoRange K4 m152_148_134 129 134 := by decide +kernel
 
 theorem no152_148_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_148_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_148_134_c0.out)
-      (reject4 ctx b152_148_134_c1.out)
+    join (reject4 ctx b152_148_134_c0)
+      (reject4 ctx b152_148_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c0 : Holds (NoRange K5 m152_148 107 111) := ⟨by decide +kernel⟩
+theorem b152_148_c0 : NoRange K5 m152_148 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c1 : Holds (NoRange K5 m152_148 111 114) := ⟨by decide +kernel⟩
+theorem b152_148_c1 : NoRange K5 m152_148 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c2 : Holds (NoRange K5 m152_148 114 116) := ⟨by decide +kernel⟩
+theorem b152_148_c2 : NoRange K5 m152_148 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c3 : Holds (NoRange K5 m152_148 116 118) := ⟨by decide +kernel⟩
+theorem b152_148_c3 : NoRange K5 m152_148 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c4 : Holds (NoRange K5 m152_148 118 120) := ⟨by decide +kernel⟩
+theorem b152_148_c4 : NoRange K5 m152_148 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c5 : Holds (NoRange K5 m152_148 120 121) := ⟨by decide +kernel⟩
+theorem b152_148_c5 : NoRange K5 m152_148 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c6 : Holds (NoRange K5 m152_148 121 122) := ⟨by decide +kernel⟩
+theorem b152_148_c6 : NoRange K5 m152_148 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c7 : Holds (NoRange K5 m152_148 122 123) := ⟨by decide +kernel⟩
+theorem b152_148_c7 : NoRange K5 m152_148 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c8 : Holds (NoRange K5 m152_148 123 124) := ⟨by decide +kernel⟩
+theorem b152_148_c8 : NoRange K5 m152_148 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c9 : Holds (NoRange K5 m152_148 124 125) := ⟨by decide +kernel⟩
+theorem b152_148_c9 : NoRange K5 m152_148 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c10 : Holds (NoRange K5 m152_148 125 126) := ⟨by decide +kernel⟩
+theorem b152_148_c10 : NoRange K5 m152_148 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c11 : Holds (NoRange K5 m152_148 126 127) := ⟨by decide +kernel⟩
+theorem b152_148_c11 : NoRange K5 m152_148 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c12 : Holds (NoRange K5 m152_148 127 128) := ⟨by decide +kernel⟩
+theorem b152_148_c12 : NoRange K5 m152_148 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c13 : Holds (NoRange K5 m152_148 128 129) := ⟨by decide +kernel⟩
+theorem b152_148_c13 : NoRange K5 m152_148 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c14 : Holds (NoRange K5 m152_148 129 130) := ⟨by decide +kernel⟩
+theorem b152_148_c14 : NoRange K5 m152_148 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c15 : Holds (NoRange K5 m152_148 130 131) := ⟨by decide +kernel⟩
+theorem b152_148_c15 : NoRange K5 m152_148 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c16 : Holds (NoRange K5 m152_148 131 132) := ⟨by decide +kernel⟩
+theorem b152_148_c16 : NoRange K5 m152_148 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c17 : Holds (NoRange K5 m152_148 132 133) := ⟨by decide +kernel⟩
+theorem b152_148_c17 : NoRange K5 m152_148 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c18 : Holds (NoRange K5 m152_148 133 134) := ⟨by decide +kernel⟩
+theorem b152_148_c18 : NoRange K5 m152_148 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_148_c26 : Holds (NoRange K5 m152_148 141 142) := ⟨by decide +kernel⟩
+theorem b152_148_c26 : NoRange K5 m152_148 141 142 := by decide +kernel
 
 theorem no152_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 148 m152_148 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b152_148_c0.out)
-      (reject5 ctx b152_148_c1.out))
-      (join (reject5 ctx b152_148_c2.out)
-      (reject5 ctx b152_148_c3.out)))
-      (join (join (reject5 ctx b152_148_c4.out)
-      (reject5 ctx b152_148_c5.out))
-      (join (reject5 ctx b152_148_c6.out)
-      (reject5 ctx b152_148_c7.out))))
-      (join (join (join (reject5 ctx b152_148_c8.out)
-      (reject5 ctx b152_148_c9.out))
-      (join (reject5 ctx b152_148_c10.out)
-      (reject5 ctx b152_148_c11.out)))
-      (join (join (reject5 ctx b152_148_c12.out)
-      (reject5 ctx b152_148_c13.out))
-      (join (reject5 ctx b152_148_c14.out)
-      (reject5 ctx b152_148_c15.out)))))
-      (join (join (join (join (reject5 ctx b152_148_c16.out)
-      (reject5 ctx b152_148_c17.out))
-      (join (reject5 ctx b152_148_c18.out)
+    join (join (join (join (join (reject5 ctx b152_148_c0)
+      (reject5 ctx b152_148_c1))
+      (join (reject5 ctx b152_148_c2)
+      (reject5 ctx b152_148_c3)))
+      (join (join (reject5 ctx b152_148_c4)
+      (reject5 ctx b152_148_c5))
+      (join (reject5 ctx b152_148_c6)
+      (reject5 ctx b152_148_c7))))
+      (join (join (join (reject5 ctx b152_148_c8)
+      (reject5 ctx b152_148_c9))
+      (join (reject5 ctx b152_148_c10)
+      (reject5 ctx b152_148_c11)))
+      (join (join (reject5 ctx b152_148_c12)
+      (reject5 ctx b152_148_c13))
+      (join (reject5 ctx b152_148_c14)
+      (reject5 ctx b152_148_c15)))))
+      (join (join (join (join (reject5 ctx b152_148_c16)
+      (reject5 ctx b152_148_c17))
+      (join (reject5 ctx b152_148_c18)
       (single (no152_148_134 ctx))))
       (join (join (single (no152_148_135 ctx))
       (single (no152_148_136 ctx)))
@@ -8083,7 +8079,7 @@ theorem no152_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (single (no152_148_138 ctx)))))
       (join (join (join (single (no152_148_139 ctx))
       (single (no152_148_140 ctx)))
-      (join (reject5 ctx b152_148_c26.out)
+      (join (reject5 ctx b152_148_c26)
       (single (no152_148_142 ctx))))
       (join (join (single (no152_148_143 ctx))
       (single (no152_148_144 ctx)))
@@ -8093,291 +8089,291 @@ theorem no152_148 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_146_c0 : Holds (NoRange K4 m152_147_146 84 129) := ⟨by decide +kernel⟩
+theorem b152_147_146_c0 : NoRange K4 m152_147_146 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_146_c1 : Holds (NoRange K4 m152_147_146 129 145) := ⟨by decide +kernel⟩
+theorem b152_147_146_c1 : NoRange K4 m152_147_146 129 145 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_146_c2 : Holds (NoRange K4 m152_147_146 145 146) := ⟨by decide +kernel⟩
+theorem b152_147_146_c2 : NoRange K4 m152_147_146 145 146 := by decide +kernel
 
 theorem no152_147_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 146 m152_147_146 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_146_c0.out)
-      (join (reject4 ctx b152_147_146_c1.out)
-      (reject4 ctx b152_147_146_c2.out))
+    join (reject4 ctx b152_147_146_c0)
+      (join (reject4 ctx b152_147_146_c1)
+      (reject4 ctx b152_147_146_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_145_c0 : Holds (NoRange K4 m152_147_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_147_145_c0 : NoRange K4 m152_147_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_145_c1 : Holds (NoRange K4 m152_147_145 120 132) := ⟨by decide +kernel⟩
+theorem b152_147_145_c1 : NoRange K4 m152_147_145 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_145_c2 : Holds (NoRange K4 m152_147_145 132 142) := ⟨by decide +kernel⟩
+theorem b152_147_145_c2 : NoRange K4 m152_147_145 132 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_145_c3 : Holds (NoRange K4 m152_147_145 142 145) := ⟨by decide +kernel⟩
+theorem b152_147_145_c3 : NoRange K4 m152_147_145 142 145 := by decide +kernel
 
 theorem no152_147_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_147_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_147_145_c0.out)
-      (reject4 ctx b152_147_145_c1.out))
-      (join (reject4 ctx b152_147_145_c2.out)
-      (reject4 ctx b152_147_145_c3.out))
+    join (join (reject4 ctx b152_147_145_c0)
+      (reject4 ctx b152_147_145_c1))
+      (join (reject4 ctx b152_147_145_c2)
+      (reject4 ctx b152_147_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_144_c0 : Holds (NoRange K4 m152_147_144 84 135) := ⟨by decide +kernel⟩
+theorem b152_147_144_c0 : NoRange K4 m152_147_144 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_144_c1 : Holds (NoRange K4 m152_147_144 135 144) := ⟨by decide +kernel⟩
+theorem b152_147_144_c1 : NoRange K4 m152_147_144 135 144 := by decide +kernel
 
 theorem no152_147_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_147_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_144_c0.out)
-      (reject4 ctx b152_147_144_c1.out)
+    join (reject4 ctx b152_147_144_c0)
+      (reject4 ctx b152_147_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_143_c0 : Holds (NoRange K4 m152_147_143 84 134) := ⟨by decide +kernel⟩
+theorem b152_147_143_c0 : NoRange K4 m152_147_143 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_143_c1 : Holds (NoRange K4 m152_147_143 134 143) := ⟨by decide +kernel⟩
+theorem b152_147_143_c1 : NoRange K4 m152_147_143 134 143 := by decide +kernel
 
 theorem no152_147_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_147_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_143_c0.out)
-      (reject4 ctx b152_147_143_c1.out)
+    join (reject4 ctx b152_147_143_c0)
+      (reject4 ctx b152_147_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_142_c0 : Holds (NoRange K4 m152_147_142 84 120) := ⟨by decide +kernel⟩
+theorem b152_147_142_c0 : NoRange K4 m152_147_142 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_142_c1 : Holds (NoRange K4 m152_147_142 120 133) := ⟨by decide +kernel⟩
+theorem b152_147_142_c1 : NoRange K4 m152_147_142 120 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_142_c2 : Holds (NoRange K4 m152_147_142 133 142) := ⟨by decide +kernel⟩
+theorem b152_147_142_c2 : NoRange K4 m152_147_142 133 142 := by decide +kernel
 
 theorem no152_147_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_147_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_142_c0.out)
-      (join (reject4 ctx b152_147_142_c1.out)
-      (reject4 ctx b152_147_142_c2.out))
+    join (reject4 ctx b152_147_142_c0)
+      (join (reject4 ctx b152_147_142_c1)
+      (reject4 ctx b152_147_142_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_141_c0 : Holds (NoRange K4 m152_147_141 84 135) := ⟨by decide +kernel⟩
+theorem b152_147_141_c0 : NoRange K4 m152_147_141 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_141_c1 : Holds (NoRange K4 m152_147_141 135 141) := ⟨by decide +kernel⟩
+theorem b152_147_141_c1 : NoRange K4 m152_147_141 135 141 := by decide +kernel
 
 theorem no152_147_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_147_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_141_c0.out)
-      (reject4 ctx b152_147_141_c1.out)
+    join (reject4 ctx b152_147_141_c0)
+      (reject4 ctx b152_147_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_139_c0 : Holds (NoRange K4 m152_147_139 84 135) := ⟨by decide +kernel⟩
+theorem b152_147_139_c0 : NoRange K4 m152_147_139 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_139_c1 : Holds (NoRange K4 m152_147_139 135 139) := ⟨by decide +kernel⟩
+theorem b152_147_139_c1 : NoRange K4 m152_147_139 135 139 := by decide +kernel
 
 theorem no152_147_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_147_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_139_c0.out)
-      (reject4 ctx b152_147_139_c1.out)
+    join (reject4 ctx b152_147_139_c0)
+      (reject4 ctx b152_147_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_138_c0 : Holds (NoRange K4 m152_147_138 84 136) := ⟨by decide +kernel⟩
+theorem b152_147_138_c0 : NoRange K4 m152_147_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_138_c1 : Holds (NoRange K4 m152_147_138 136 138) := ⟨by decide +kernel⟩
+theorem b152_147_138_c1 : NoRange K4 m152_147_138 136 138 := by decide +kernel
 
 theorem no152_147_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_147_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_138_c0.out)
-      (reject4 ctx b152_147_138_c1.out)
+    join (reject4 ctx b152_147_138_c0)
+      (reject4 ctx b152_147_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_137_c0 : Holds (NoRange K4 m152_147_137 84 136) := ⟨by decide +kernel⟩
+theorem b152_147_137_c0 : NoRange K4 m152_147_137 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_137_c1 : Holds (NoRange K4 m152_147_137 136 137) := ⟨by decide +kernel⟩
+theorem b152_147_137_c1 : NoRange K4 m152_147_137 136 137 := by decide +kernel
 
 theorem no152_147_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_147_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_137_c0.out)
-      (reject4 ctx b152_147_137_c1.out)
+    join (reject4 ctx b152_147_137_c0)
+      (reject4 ctx b152_147_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_136_c0 : Holds (NoRange K4 m152_147_136 84 134) := ⟨by decide +kernel⟩
+theorem b152_147_136_c0 : NoRange K4 m152_147_136 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_136_c1 : Holds (NoRange K4 m152_147_136 134 136) := ⟨by decide +kernel⟩
+theorem b152_147_136_c1 : NoRange K4 m152_147_136 134 136 := by decide +kernel
 
 theorem no152_147_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_147_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_136_c0.out)
-      (reject4 ctx b152_147_136_c1.out)
+    join (reject4 ctx b152_147_136_c0)
+      (reject4 ctx b152_147_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_135_c0 : Holds (NoRange K4 m152_147_135 84 121) := ⟨by decide +kernel⟩
+theorem b152_147_135_c0 : NoRange K4 m152_147_135 84 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_135_c1 : Holds (NoRange K4 m152_147_135 121 135) := ⟨by decide +kernel⟩
+theorem b152_147_135_c1 : NoRange K4 m152_147_135 121 135 := by decide +kernel
 
 theorem no152_147_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_147_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_135_c0.out)
-      (reject4 ctx b152_147_135_c1.out)
+    join (reject4 ctx b152_147_135_c0)
+      (reject4 ctx b152_147_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_133_c0 : Holds (NoRange K4 m152_147_133 84 131) := ⟨by decide +kernel⟩
+theorem b152_147_133_c0 : NoRange K4 m152_147_133 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_133_c1 : Holds (NoRange K4 m152_147_133 131 133) := ⟨by decide +kernel⟩
+theorem b152_147_133_c1 : NoRange K4 m152_147_133 131 133 := by decide +kernel
 
 theorem no152_147_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m152_147_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_147_133_c0.out)
-      (reject4 ctx b152_147_133_c1.out)
+    join (reject4 ctx b152_147_133_c0)
+      (reject4 ctx b152_147_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c0 : Holds (NoRange K5 m152_147 107 111) := ⟨by decide +kernel⟩
+theorem b152_147_c0 : NoRange K5 m152_147 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c1 : Holds (NoRange K5 m152_147 111 114) := ⟨by decide +kernel⟩
+theorem b152_147_c1 : NoRange K5 m152_147 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c2 : Holds (NoRange K5 m152_147 114 116) := ⟨by decide +kernel⟩
+theorem b152_147_c2 : NoRange K5 m152_147 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c3 : Holds (NoRange K5 m152_147 116 118) := ⟨by decide +kernel⟩
+theorem b152_147_c3 : NoRange K5 m152_147 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c4 : Holds (NoRange K5 m152_147 118 120) := ⟨by decide +kernel⟩
+theorem b152_147_c4 : NoRange K5 m152_147 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c5 : Holds (NoRange K5 m152_147 120 122) := ⟨by decide +kernel⟩
+theorem b152_147_c5 : NoRange K5 m152_147 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c6 : Holds (NoRange K5 m152_147 122 124) := ⟨by decide +kernel⟩
+theorem b152_147_c6 : NoRange K5 m152_147 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c7 : Holds (NoRange K5 m152_147 124 125) := ⟨by decide +kernel⟩
+theorem b152_147_c7 : NoRange K5 m152_147 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c8 : Holds (NoRange K5 m152_147 125 126) := ⟨by decide +kernel⟩
+theorem b152_147_c8 : NoRange K5 m152_147 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c9 : Holds (NoRange K5 m152_147 126 127) := ⟨by decide +kernel⟩
+theorem b152_147_c9 : NoRange K5 m152_147 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c10 : Holds (NoRange K5 m152_147 127 128) := ⟨by decide +kernel⟩
+theorem b152_147_c10 : NoRange K5 m152_147 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c11 : Holds (NoRange K5 m152_147 128 129) := ⟨by decide +kernel⟩
+theorem b152_147_c11 : NoRange K5 m152_147 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c12 : Holds (NoRange K5 m152_147 129 130) := ⟨by decide +kernel⟩
+theorem b152_147_c12 : NoRange K5 m152_147 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c13 : Holds (NoRange K5 m152_147 130 131) := ⟨by decide +kernel⟩
+theorem b152_147_c13 : NoRange K5 m152_147 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c14 : Holds (NoRange K5 m152_147 131 132) := ⟨by decide +kernel⟩
+theorem b152_147_c14 : NoRange K5 m152_147 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c15 : Holds (NoRange K5 m152_147 132 133) := ⟨by decide +kernel⟩
+theorem b152_147_c15 : NoRange K5 m152_147 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c17 : Holds (NoRange K5 m152_147 134 135) := ⟨by decide +kernel⟩
+theorem b152_147_c17 : NoRange K5 m152_147 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_147_c23 : Holds (NoRange K5 m152_147 140 141) := ⟨by decide +kernel⟩
+theorem b152_147_c23 : NoRange K5 m152_147 140 141 := by decide +kernel
 
 theorem no152_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 147 m152_147 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_147_c0.out)
-      (join (reject5 ctx b152_147_c1.out)
-      (reject5 ctx b152_147_c2.out)))
-      (join (join (reject5 ctx b152_147_c3.out)
-      (reject5 ctx b152_147_c4.out))
-      (join (reject5 ctx b152_147_c5.out)
-      (reject5 ctx b152_147_c6.out))))
-      (join (join (join (reject5 ctx b152_147_c7.out)
-      (reject5 ctx b152_147_c8.out))
-      (join (reject5 ctx b152_147_c9.out)
-      (reject5 ctx b152_147_c10.out)))
-      (join (join (reject5 ctx b152_147_c11.out)
-      (reject5 ctx b152_147_c12.out))
-      (join (reject5 ctx b152_147_c13.out)
-      (reject5 ctx b152_147_c14.out)))))
-      (join (join (join (reject5 ctx b152_147_c15.out)
+    join (join (join (join (reject5 ctx b152_147_c0)
+      (join (reject5 ctx b152_147_c1)
+      (reject5 ctx b152_147_c2)))
+      (join (join (reject5 ctx b152_147_c3)
+      (reject5 ctx b152_147_c4))
+      (join (reject5 ctx b152_147_c5)
+      (reject5 ctx b152_147_c6))))
+      (join (join (join (reject5 ctx b152_147_c7)
+      (reject5 ctx b152_147_c8))
+      (join (reject5 ctx b152_147_c9)
+      (reject5 ctx b152_147_c10)))
+      (join (join (reject5 ctx b152_147_c11)
+      (reject5 ctx b152_147_c12))
+      (join (reject5 ctx b152_147_c13)
+      (reject5 ctx b152_147_c14)))))
+      (join (join (join (reject5 ctx b152_147_c15)
       (join (single (no152_147_133 ctx))
-      (reject5 ctx b152_147_c17.out)))
+      (reject5 ctx b152_147_c17)))
       (join (join (single (no152_147_135 ctx))
       (single (no152_147_136 ctx)))
       (join (single (no152_147_137 ctx))
       (single (no152_147_138 ctx)))))
       (join (join (join (single (no152_147_139 ctx))
-      (reject5 ctx b152_147_c23.out))
+      (reject5 ctx b152_147_c23))
       (join (single (no152_147_141 ctx))
       (single (no152_147_142 ctx))))
       (join (join (single (no152_147_143 ctx))
@@ -8387,288 +8383,288 @@ theorem no152_147 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_145_c0 : Holds (NoRange K4 m152_146_145 84 120) := ⟨by decide +kernel⟩
+theorem b152_146_145_c0 : NoRange K4 m152_146_145 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_145_c1 : Holds (NoRange K4 m152_146_145 120 133) := ⟨by decide +kernel⟩
+theorem b152_146_145_c1 : NoRange K4 m152_146_145 120 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_145_c2 : Holds (NoRange K4 m152_146_145 133 142) := ⟨by decide +kernel⟩
+theorem b152_146_145_c2 : NoRange K4 m152_146_145 133 142 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_145_c3 : Holds (NoRange K4 m152_146_145 142 145) := ⟨by decide +kernel⟩
+theorem b152_146_145_c3 : NoRange K4 m152_146_145 142 145 := by decide +kernel
 
 theorem no152_146_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 145 m152_146_145 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_146_145_c0.out)
-      (reject4 ctx b152_146_145_c1.out))
-      (join (reject4 ctx b152_146_145_c2.out)
-      (reject4 ctx b152_146_145_c3.out))
+    join (join (reject4 ctx b152_146_145_c0)
+      (reject4 ctx b152_146_145_c1))
+      (join (reject4 ctx b152_146_145_c2)
+      (reject4 ctx b152_146_145_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_144_c0 : Holds (NoRange K4 m152_146_144 84 132) := ⟨by decide +kernel⟩
+theorem b152_146_144_c0 : NoRange K4 m152_146_144 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_144_c1 : Holds (NoRange K4 m152_146_144 132 144) := ⟨by decide +kernel⟩
+theorem b152_146_144_c1 : NoRange K4 m152_146_144 132 144 := by decide +kernel
 
 theorem no152_146_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_146_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_144_c0.out)
-      (reject4 ctx b152_146_144_c1.out)
+    join (reject4 ctx b152_146_144_c0)
+      (reject4 ctx b152_146_144_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_143_c0 : Holds (NoRange K4 m152_146_143 84 135) := ⟨by decide +kernel⟩
+theorem b152_146_143_c0 : NoRange K4 m152_146_143 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_143_c1 : Holds (NoRange K4 m152_146_143 135 143) := ⟨by decide +kernel⟩
+theorem b152_146_143_c1 : NoRange K4 m152_146_143 135 143 := by decide +kernel
 
 theorem no152_146_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_146_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_143_c0.out)
-      (reject4 ctx b152_146_143_c1.out)
+    join (reject4 ctx b152_146_143_c0)
+      (reject4 ctx b152_146_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_142_c0 : Holds (NoRange K4 m152_146_142 84 133) := ⟨by decide +kernel⟩
+theorem b152_146_142_c0 : NoRange K4 m152_146_142 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_142_c1 : Holds (NoRange K4 m152_146_142 133 142) := ⟨by decide +kernel⟩
+theorem b152_146_142_c1 : NoRange K4 m152_146_142 133 142 := by decide +kernel
 
 theorem no152_146_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_146_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_142_c0.out)
-      (reject4 ctx b152_146_142_c1.out)
+    join (reject4 ctx b152_146_142_c0)
+      (reject4 ctx b152_146_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_141_c0 : Holds (NoRange K4 m152_146_141 84 133) := ⟨by decide +kernel⟩
+theorem b152_146_141_c0 : NoRange K4 m152_146_141 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_141_c1 : Holds (NoRange K4 m152_146_141 133 141) := ⟨by decide +kernel⟩
+theorem b152_146_141_c1 : NoRange K4 m152_146_141 133 141 := by decide +kernel
 
 theorem no152_146_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_146_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_141_c0.out)
-      (reject4 ctx b152_146_141_c1.out)
+    join (reject4 ctx b152_146_141_c0)
+      (reject4 ctx b152_146_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_140_c0 : Holds (NoRange K4 m152_146_140 84 120) := ⟨by decide +kernel⟩
+theorem b152_146_140_c0 : NoRange K4 m152_146_140 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_140_c1 : Holds (NoRange K4 m152_146_140 120 132) := ⟨by decide +kernel⟩
+theorem b152_146_140_c1 : NoRange K4 m152_146_140 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_140_c2 : Holds (NoRange K4 m152_146_140 132 140) := ⟨by decide +kernel⟩
+theorem b152_146_140_c2 : NoRange K4 m152_146_140 132 140 := by decide +kernel
 
 theorem no152_146_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_146_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_140_c0.out)
-      (join (reject4 ctx b152_146_140_c1.out)
-      (reject4 ctx b152_146_140_c2.out))
+    join (reject4 ctx b152_146_140_c0)
+      (join (reject4 ctx b152_146_140_c1)
+      (reject4 ctx b152_146_140_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_138_c0 : Holds (NoRange K4 m152_146_138 84 135) := ⟨by decide +kernel⟩
+theorem b152_146_138_c0 : NoRange K4 m152_146_138 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_138_c1 : Holds (NoRange K4 m152_146_138 135 138) := ⟨by decide +kernel⟩
+theorem b152_146_138_c1 : NoRange K4 m152_146_138 135 138 := by decide +kernel
 
 theorem no152_146_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_146_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_138_c0.out)
-      (reject4 ctx b152_146_138_c1.out)
+    join (reject4 ctx b152_146_138_c0)
+      (reject4 ctx b152_146_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_137_c0 : Holds (NoRange K4 m152_146_137 84 134) := ⟨by decide +kernel⟩
+theorem b152_146_137_c0 : NoRange K4 m152_146_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_137_c1 : Holds (NoRange K4 m152_146_137 134 137) := ⟨by decide +kernel⟩
+theorem b152_146_137_c1 : NoRange K4 m152_146_137 134 137 := by decide +kernel
 
 theorem no152_146_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_146_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_137_c0.out)
-      (reject4 ctx b152_146_137_c1.out)
+    join (reject4 ctx b152_146_137_c0)
+      (reject4 ctx b152_146_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_136_c0 : Holds (NoRange K4 m152_146_136 84 133) := ⟨by decide +kernel⟩
+theorem b152_146_136_c0 : NoRange K4 m152_146_136 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_136_c1 : Holds (NoRange K4 m152_146_136 133 136) := ⟨by decide +kernel⟩
+theorem b152_146_136_c1 : NoRange K4 m152_146_136 133 136 := by decide +kernel
 
 theorem no152_146_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_146_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_136_c0.out)
-      (reject4 ctx b152_146_136_c1.out)
+    join (reject4 ctx b152_146_136_c0)
+      (reject4 ctx b152_146_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_135_c0 : Holds (NoRange K4 m152_146_135 84 134) := ⟨by decide +kernel⟩
+theorem b152_146_135_c0 : NoRange K4 m152_146_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_135_c1 : Holds (NoRange K4 m152_146_135 134 135) := ⟨by decide +kernel⟩
+theorem b152_146_135_c1 : NoRange K4 m152_146_135 134 135 := by decide +kernel
 
 theorem no152_146_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_146_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_135_c0.out)
-      (reject4 ctx b152_146_135_c1.out)
+    join (reject4 ctx b152_146_135_c0)
+      (reject4 ctx b152_146_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_134_c0 : Holds (NoRange K4 m152_146_134 84 133) := ⟨by decide +kernel⟩
+theorem b152_146_134_c0 : NoRange K4 m152_146_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_134_c1 : Holds (NoRange K4 m152_146_134 133 134) := ⟨by decide +kernel⟩
+theorem b152_146_134_c1 : NoRange K4 m152_146_134 133 134 := by decide +kernel
 
 theorem no152_146_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_146_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_134_c0.out)
-      (reject4 ctx b152_146_134_c1.out)
+    join (reject4 ctx b152_146_134_c0)
+      (reject4 ctx b152_146_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_133_c0 : Holds (NoRange K4 m152_146_133 84 118) := ⟨by decide +kernel⟩
+theorem b152_146_133_c0 : NoRange K4 m152_146_133 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_133_c1 : Holds (NoRange K4 m152_146_133 118 133) := ⟨by decide +kernel⟩
+theorem b152_146_133_c1 : NoRange K4 m152_146_133 118 133 := by decide +kernel
 
 theorem no152_146_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m152_146_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_133_c0.out)
-      (reject4 ctx b152_146_133_c1.out)
+    join (reject4 ctx b152_146_133_c0)
+      (reject4 ctx b152_146_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_132_c0 : Holds (NoRange K4 m152_146_132 84 130) := ⟨by decide +kernel⟩
+theorem b152_146_132_c0 : NoRange K4 m152_146_132 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_132_c1 : Holds (NoRange K4 m152_146_132 130 132) := ⟨by decide +kernel⟩
+theorem b152_146_132_c1 : NoRange K4 m152_146_132 130 132 := by decide +kernel
 
 theorem no152_146_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 132 m152_146_132 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_146_132_c0.out)
-      (reject4 ctx b152_146_132_c1.out)
+    join (reject4 ctx b152_146_132_c0)
+      (reject4 ctx b152_146_132_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c0 : Holds (NoRange K5 m152_146 107 111) := ⟨by decide +kernel⟩
+theorem b152_146_c0 : NoRange K5 m152_146 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c1 : Holds (NoRange K5 m152_146 111 114) := ⟨by decide +kernel⟩
+theorem b152_146_c1 : NoRange K5 m152_146 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c2 : Holds (NoRange K5 m152_146 114 116) := ⟨by decide +kernel⟩
+theorem b152_146_c2 : NoRange K5 m152_146 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c3 : Holds (NoRange K5 m152_146 116 118) := ⟨by decide +kernel⟩
+theorem b152_146_c3 : NoRange K5 m152_146 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c4 : Holds (NoRange K5 m152_146 118 120) := ⟨by decide +kernel⟩
+theorem b152_146_c4 : NoRange K5 m152_146 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c5 : Holds (NoRange K5 m152_146 120 122) := ⟨by decide +kernel⟩
+theorem b152_146_c5 : NoRange K5 m152_146 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c6 : Holds (NoRange K5 m152_146 122 123) := ⟨by decide +kernel⟩
+theorem b152_146_c6 : NoRange K5 m152_146 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c7 : Holds (NoRange K5 m152_146 123 124) := ⟨by decide +kernel⟩
+theorem b152_146_c7 : NoRange K5 m152_146 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c8 : Holds (NoRange K5 m152_146 124 125) := ⟨by decide +kernel⟩
+theorem b152_146_c8 : NoRange K5 m152_146 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c9 : Holds (NoRange K5 m152_146 125 126) := ⟨by decide +kernel⟩
+theorem b152_146_c9 : NoRange K5 m152_146 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c10 : Holds (NoRange K5 m152_146 126 127) := ⟨by decide +kernel⟩
+theorem b152_146_c10 : NoRange K5 m152_146 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c11 : Holds (NoRange K5 m152_146 127 128) := ⟨by decide +kernel⟩
+theorem b152_146_c11 : NoRange K5 m152_146 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c12 : Holds (NoRange K5 m152_146 128 129) := ⟨by decide +kernel⟩
+theorem b152_146_c12 : NoRange K5 m152_146 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c13 : Holds (NoRange K5 m152_146 129 130) := ⟨by decide +kernel⟩
+theorem b152_146_c13 : NoRange K5 m152_146 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c14 : Holds (NoRange K5 m152_146 130 131) := ⟨by decide +kernel⟩
+theorem b152_146_c14 : NoRange K5 m152_146 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c15 : Holds (NoRange K5 m152_146 131 132) := ⟨by decide +kernel⟩
+theorem b152_146_c15 : NoRange K5 m152_146 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_146_c23 : Holds (NoRange K5 m152_146 139 140) := ⟨by decide +kernel⟩
+theorem b152_146_c23 : NoRange K5 m152_146 139 140 := by decide +kernel
 
 theorem no152_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 146 m152_146 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_146_c0.out)
-      (join (reject5 ctx b152_146_c1.out)
-      (reject5 ctx b152_146_c2.out)))
-      (join (join (reject5 ctx b152_146_c3.out)
-      (reject5 ctx b152_146_c4.out))
-      (join (reject5 ctx b152_146_c5.out)
-      (reject5 ctx b152_146_c6.out))))
-      (join (join (join (reject5 ctx b152_146_c7.out)
-      (reject5 ctx b152_146_c8.out))
-      (join (reject5 ctx b152_146_c9.out)
-      (reject5 ctx b152_146_c10.out)))
-      (join (join (reject5 ctx b152_146_c11.out)
-      (reject5 ctx b152_146_c12.out))
-      (join (reject5 ctx b152_146_c13.out)
-      (reject5 ctx b152_146_c14.out)))))
-      (join (join (join (reject5 ctx b152_146_c15.out)
+    join (join (join (join (reject5 ctx b152_146_c0)
+      (join (reject5 ctx b152_146_c1)
+      (reject5 ctx b152_146_c2)))
+      (join (join (reject5 ctx b152_146_c3)
+      (reject5 ctx b152_146_c4))
+      (join (reject5 ctx b152_146_c5)
+      (reject5 ctx b152_146_c6))))
+      (join (join (join (reject5 ctx b152_146_c7)
+      (reject5 ctx b152_146_c8))
+      (join (reject5 ctx b152_146_c9)
+      (reject5 ctx b152_146_c10)))
+      (join (join (reject5 ctx b152_146_c11)
+      (reject5 ctx b152_146_c12))
+      (join (reject5 ctx b152_146_c13)
+      (reject5 ctx b152_146_c14)))))
+      (join (join (join (reject5 ctx b152_146_c15)
       (join (single (no152_146_132 ctx))
       (single (no152_146_133 ctx))))
       (join (join (single (no152_146_134 ctx))
@@ -8676,7 +8672,7 @@ theorem no152_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (join (single (no152_146_136 ctx))
       (single (no152_146_137 ctx)))))
       (join (join (join (single (no152_146_138 ctx))
-      (reject5 ctx b152_146_c23.out))
+      (reject5 ctx b152_146_c23))
       (join (single (no152_146_140 ctx))
       (single (no152_146_141 ctx))))
       (join (join (single (no152_146_142 ctx))
@@ -8686,475 +8682,475 @@ theorem no152_146 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_144_c0 : Holds (NoRange K4 m152_145_144 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_144_c0 : NoRange K4 m152_145_144 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_144_c1 : Holds (NoRange K4 m152_145_144 120 133) := ⟨by decide +kernel⟩
+theorem b152_145_144_c1 : NoRange K4 m152_145_144 120 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_144_c2 : Holds (NoRange K4 m152_145_144 133 143) := ⟨by decide +kernel⟩
+theorem b152_145_144_c2 : NoRange K4 m152_145_144 133 143 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_144_c3 : Holds (NoRange K4 m152_145_144 143 144) := ⟨by decide +kernel⟩
+theorem b152_145_144_c3 : NoRange K4 m152_145_144 143 144 := by decide +kernel
 
 theorem no152_145_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 144 m152_145_144 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_145_144_c0.out)
-      (reject4 ctx b152_145_144_c1.out))
-      (join (reject4 ctx b152_145_144_c2.out)
-      (reject4 ctx b152_145_144_c3.out))
+    join (join (reject4 ctx b152_145_144_c0)
+      (reject4 ctx b152_145_144_c1))
+      (join (reject4 ctx b152_145_144_c2)
+      (reject4 ctx b152_145_144_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_143_c0 : Holds (NoRange K4 m152_145_143 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_143_c0 : NoRange K4 m152_145_143 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_143_c1 : Holds (NoRange K4 m152_145_143 120 134) := ⟨by decide +kernel⟩
+theorem b152_145_143_c1 : NoRange K4 m152_145_143 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_143_c2 : Holds (NoRange K4 m152_145_143 134 143) := ⟨by decide +kernel⟩
+theorem b152_145_143_c2 : NoRange K4 m152_145_143 134 143 := by decide +kernel
 
 theorem no152_145_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_145_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_143_c0.out)
-      (join (reject4 ctx b152_145_143_c1.out)
-      (reject4 ctx b152_145_143_c2.out))
+    join (reject4 ctx b152_145_143_c0)
+      (join (reject4 ctx b152_145_143_c1)
+      (reject4 ctx b152_145_143_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_142_c0 : Holds (NoRange K4 m152_145_142 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_142_c0 : NoRange K4 m152_145_142 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_142_c1 : Holds (NoRange K4 m152_145_142 119 132) := ⟨by decide +kernel⟩
+theorem b152_145_142_c1 : NoRange K4 m152_145_142 119 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_142_c2 : Holds (NoRange K4 m152_145_142 132 141) := ⟨by decide +kernel⟩
+theorem b152_145_142_c2 : NoRange K4 m152_145_142 132 141 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_142_c3 : Holds (NoRange K4 m152_145_142 141 142) := ⟨by decide +kernel⟩
+theorem b152_145_142_c3 : NoRange K4 m152_145_142 141 142 := by decide +kernel
 
 theorem no152_145_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_145_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_145_142_c0.out)
-      (reject4 ctx b152_145_142_c1.out))
-      (join (reject4 ctx b152_145_142_c2.out)
-      (reject4 ctx b152_145_142_c3.out))
+    join (join (reject4 ctx b152_145_142_c0)
+      (reject4 ctx b152_145_142_c1))
+      (join (reject4 ctx b152_145_142_c2)
+      (reject4 ctx b152_145_142_c3))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_141_c0 : Holds (NoRange K4 m152_145_141 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_141_c0 : NoRange K4 m152_145_141 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_141_c1 : Holds (NoRange K4 m152_145_141 120 131) := ⟨by decide +kernel⟩
+theorem b152_145_141_c1 : NoRange K4 m152_145_141 120 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_141_c2 : Holds (NoRange K4 m152_145_141 131 141) := ⟨by decide +kernel⟩
+theorem b152_145_141_c2 : NoRange K4 m152_145_141 131 141 := by decide +kernel
 
 theorem no152_145_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_145_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_141_c0.out)
-      (join (reject4 ctx b152_145_141_c1.out)
-      (reject4 ctx b152_145_141_c2.out))
+    join (reject4 ctx b152_145_141_c0)
+      (join (reject4 ctx b152_145_141_c1)
+      (reject4 ctx b152_145_141_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_140_c0 : Holds (NoRange K4 m152_145_140 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_140_c0 : NoRange K4 m152_145_140 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_140_c1 : Holds (NoRange K4 m152_145_140 120 132) := ⟨by decide +kernel⟩
+theorem b152_145_140_c1 : NoRange K4 m152_145_140 120 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_140_c2 : Holds (NoRange K4 m152_145_140 132 140) := ⟨by decide +kernel⟩
+theorem b152_145_140_c2 : NoRange K4 m152_145_140 132 140 := by decide +kernel
 
 theorem no152_145_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_145_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_140_c0.out)
-      (join (reject4 ctx b152_145_140_c1.out)
-      (reject4 ctx b152_145_140_c2.out))
+    join (reject4 ctx b152_145_140_c0)
+      (join (reject4 ctx b152_145_140_c1)
+      (reject4 ctx b152_145_140_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_139_c0 : Holds (NoRange K4 m152_145_139 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_139_c0 : NoRange K4 m152_145_139 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_139_c1 : Holds (NoRange K4 m152_145_139 119 131) := ⟨by decide +kernel⟩
+theorem b152_145_139_c1 : NoRange K4 m152_145_139 119 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_139_c2 : Holds (NoRange K4 m152_145_139 131 139) := ⟨by decide +kernel⟩
+theorem b152_145_139_c2 : NoRange K4 m152_145_139 131 139 := by decide +kernel
 
 theorem no152_145_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_145_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_139_c0.out)
-      (join (reject4 ctx b152_145_139_c1.out)
-      (reject4 ctx b152_145_139_c2.out))
+    join (reject4 ctx b152_145_139_c0)
+      (join (reject4 ctx b152_145_139_c1)
+      (reject4 ctx b152_145_139_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_137_c0 : Holds (NoRange K4 m152_145_137 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_137_c0 : NoRange K4 m152_145_137 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_137_c1 : Holds (NoRange K4 m152_145_137 120 134) := ⟨by decide +kernel⟩
+theorem b152_145_137_c1 : NoRange K4 m152_145_137 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_137_c2 : Holds (NoRange K4 m152_145_137 134 137) := ⟨by decide +kernel⟩
+theorem b152_145_137_c2 : NoRange K4 m152_145_137 134 137 := by decide +kernel
 
 theorem no152_145_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_145_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_137_c0.out)
-      (join (reject4 ctx b152_145_137_c1.out)
-      (reject4 ctx b152_145_137_c2.out))
+    join (reject4 ctx b152_145_137_c0)
+      (join (reject4 ctx b152_145_137_c1)
+      (reject4 ctx b152_145_137_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_136_c0 : Holds (NoRange K4 m152_145_136 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_136_c0 : NoRange K4 m152_145_136 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_136_c1 : Holds (NoRange K4 m152_145_136 120 134) := ⟨by decide +kernel⟩
+theorem b152_145_136_c1 : NoRange K4 m152_145_136 120 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_136_c2 : Holds (NoRange K4 m152_145_136 134 136) := ⟨by decide +kernel⟩
+theorem b152_145_136_c2 : NoRange K4 m152_145_136 134 136 := by decide +kernel
 
 theorem no152_145_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_145_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_136_c0.out)
-      (join (reject4 ctx b152_145_136_c1.out)
-      (reject4 ctx b152_145_136_c2.out))
+    join (reject4 ctx b152_145_136_c0)
+      (join (reject4 ctx b152_145_136_c1)
+      (reject4 ctx b152_145_136_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_135_c0 : Holds (NoRange K4 m152_145_135 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_135_c0 : NoRange K4 m152_145_135 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_135_c1 : Holds (NoRange K4 m152_145_135 119 133) := ⟨by decide +kernel⟩
+theorem b152_145_135_c1 : NoRange K4 m152_145_135 119 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_135_c2 : Holds (NoRange K4 m152_145_135 133 135) := ⟨by decide +kernel⟩
+theorem b152_145_135_c2 : NoRange K4 m152_145_135 133 135 := by decide +kernel
 
 theorem no152_145_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_145_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_135_c0.out)
-      (join (reject4 ctx b152_145_135_c1.out)
-      (reject4 ctx b152_145_135_c2.out))
+    join (reject4 ctx b152_145_135_c0)
+      (join (reject4 ctx b152_145_135_c1)
+      (reject4 ctx b152_145_135_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_134_c0 : Holds (NoRange K4 m152_145_134 84 116) := ⟨by decide +kernel⟩
+theorem b152_145_134_c0 : NoRange K4 m152_145_134 84 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_134_c1 : Holds (NoRange K4 m152_145_134 116 131) := ⟨by decide +kernel⟩
+theorem b152_145_134_c1 : NoRange K4 m152_145_134 116 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_134_c2 : Holds (NoRange K4 m152_145_134 131 134) := ⟨by decide +kernel⟩
+theorem b152_145_134_c2 : NoRange K4 m152_145_134 131 134 := by decide +kernel
 
 theorem no152_145_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_145_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_134_c0.out)
-      (join (reject4 ctx b152_145_134_c1.out)
-      (reject4 ctx b152_145_134_c2.out))
+    join (reject4 ctx b152_145_134_c0)
+      (join (reject4 ctx b152_145_134_c1)
+      (reject4 ctx b152_145_134_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_133_c0 : Holds (NoRange K4 m152_145_133 84 118) := ⟨by decide +kernel⟩
+theorem b152_145_133_c0 : NoRange K4 m152_145_133 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_133_c1 : Holds (NoRange K4 m152_145_133 118 132) := ⟨by decide +kernel⟩
+theorem b152_145_133_c1 : NoRange K4 m152_145_133 118 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_133_c2 : Holds (NoRange K4 m152_145_133 132 133) := ⟨by decide +kernel⟩
+theorem b152_145_133_c2 : NoRange K4 m152_145_133 132 133 := by decide +kernel
 
 theorem no152_145_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m152_145_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_133_c0.out)
-      (join (reject4 ctx b152_145_133_c1.out)
-      (reject4 ctx b152_145_133_c2.out))
+    join (reject4 ctx b152_145_133_c0)
+      (join (reject4 ctx b152_145_133_c1)
+      (reject4 ctx b152_145_133_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_132_c0 : Holds (NoRange K4 m152_145_132 84 116) := ⟨by decide +kernel⟩
+theorem b152_145_132_c0 : NoRange K4 m152_145_132 84 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_132_c1 : Holds (NoRange K4 m152_145_132 116 131) := ⟨by decide +kernel⟩
+theorem b152_145_132_c1 : NoRange K4 m152_145_132 116 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_132_c2 : Holds (NoRange K4 m152_145_132 131 132) := ⟨by decide +kernel⟩
+theorem b152_145_132_c2 : NoRange K4 m152_145_132 131 132 := by decide +kernel
 
 theorem no152_145_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 132 m152_145_132 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_132_c0.out)
-      (join (reject4 ctx b152_145_132_c1.out)
-      (reject4 ctx b152_145_132_c2.out))
+    join (reject4 ctx b152_145_132_c0)
+      (join (reject4 ctx b152_145_132_c1)
+      (reject4 ctx b152_145_132_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_131_c0 : Holds (NoRange K4 m152_145_131 84 105) := ⟨by decide +kernel⟩
+theorem b152_145_131_c0 : NoRange K4 m152_145_131 84 105 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_131_c1 : Holds (NoRange K4 m152_145_131 105 114) := ⟨by decide +kernel⟩
+theorem b152_145_131_c1 : NoRange K4 m152_145_131 105 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_131_c2 : Holds (NoRange K4 m152_145_131 114 122) := ⟨by decide +kernel⟩
+theorem b152_145_131_c2 : NoRange K4 m152_145_131 114 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_131_c3 : Holds (NoRange K4 m152_145_131 122 129) := ⟨by decide +kernel⟩
+theorem b152_145_131_c3 : NoRange K4 m152_145_131 122 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_131_c4 : Holds (NoRange K4 m152_145_131 129 131) := ⟨by decide +kernel⟩
+theorem b152_145_131_c4 : NoRange K4 m152_145_131 129 131 := by decide +kernel
 
 theorem no152_145_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 131 m152_145_131 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (join (reject4 ctx b152_145_131_c0.out)
-      (reject4 ctx b152_145_131_c1.out))
-      (join (reject4 ctx b152_145_131_c2.out)
-      (join (reject4 ctx b152_145_131_c3.out)
-      (reject4 ctx b152_145_131_c4.out)))
+    join (join (reject4 ctx b152_145_131_c0)
+      (reject4 ctx b152_145_131_c1))
+      (join (reject4 ctx b152_145_131_c2)
+      (join (reject4 ctx b152_145_131_c3)
+      (reject4 ctx b152_145_131_c4)))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_130_c0 : Holds (NoRange K4 m152_145_130 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_130_c0 : NoRange K4 m152_145_130 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_130_c1 : Holds (NoRange K4 m152_145_130 119 130) := ⟨by decide +kernel⟩
+theorem b152_145_130_c1 : NoRange K4 m152_145_130 119 130 := by decide +kernel
 
 theorem no152_145_130 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 130 m152_145_130 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_130_c0.out)
-      (reject4 ctx b152_145_130_c1.out)
+    join (reject4 ctx b152_145_130_c0)
+      (reject4 ctx b152_145_130_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_129_c0 : Holds (NoRange K4 m152_145_129 84 120) := ⟨by decide +kernel⟩
+theorem b152_145_129_c0 : NoRange K4 m152_145_129 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_129_c1 : Holds (NoRange K4 m152_145_129 120 129) := ⟨by decide +kernel⟩
+theorem b152_145_129_c1 : NoRange K4 m152_145_129 120 129 := by decide +kernel
 
 theorem no152_145_129 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 129 m152_145_129 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_129_c0.out)
-      (reject4 ctx b152_145_129_c1.out)
+    join (reject4 ctx b152_145_129_c0)
+      (reject4 ctx b152_145_129_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_128_c0 : Holds (NoRange K4 m152_145_128 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_128_c0 : NoRange K4 m152_145_128 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_128_c1 : Holds (NoRange K4 m152_145_128 119 128) := ⟨by decide +kernel⟩
+theorem b152_145_128_c1 : NoRange K4 m152_145_128 119 128 := by decide +kernel
 
 theorem no152_145_128 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 128 m152_145_128 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_128_c0.out)
-      (reject4 ctx b152_145_128_c1.out)
+    join (reject4 ctx b152_145_128_c0)
+      (reject4 ctx b152_145_128_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_127_c0 : Holds (NoRange K4 m152_145_127 84 122) := ⟨by decide +kernel⟩
+theorem b152_145_127_c0 : NoRange K4 m152_145_127 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_127_c1 : Holds (NoRange K4 m152_145_127 122 127) := ⟨by decide +kernel⟩
+theorem b152_145_127_c1 : NoRange K4 m152_145_127 122 127 := by decide +kernel
 
 theorem no152_145_127 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 127 m152_145_127 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_127_c0.out)
-      (reject4 ctx b152_145_127_c1.out)
+    join (reject4 ctx b152_145_127_c0)
+      (reject4 ctx b152_145_127_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_126_c0 : Holds (NoRange K4 m152_145_126 84 118) := ⟨by decide +kernel⟩
+theorem b152_145_126_c0 : NoRange K4 m152_145_126 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_126_c1 : Holds (NoRange K4 m152_145_126 118 126) := ⟨by decide +kernel⟩
+theorem b152_145_126_c1 : NoRange K4 m152_145_126 118 126 := by decide +kernel
 
 theorem no152_145_126 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 126 m152_145_126 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_126_c0.out)
-      (reject4 ctx b152_145_126_c1.out)
+    join (reject4 ctx b152_145_126_c0)
+      (reject4 ctx b152_145_126_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_125_c0 : Holds (NoRange K4 m152_145_125 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_125_c0 : NoRange K4 m152_145_125 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_125_c1 : Holds (NoRange K4 m152_145_125 119 125) := ⟨by decide +kernel⟩
+theorem b152_145_125_c1 : NoRange K4 m152_145_125 119 125 := by decide +kernel
 
 theorem no152_145_125 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 125 m152_145_125 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_125_c0.out)
-      (reject4 ctx b152_145_125_c1.out)
+    join (reject4 ctx b152_145_125_c0)
+      (reject4 ctx b152_145_125_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_124_c0 : Holds (NoRange K4 m152_145_124 84 118) := ⟨by decide +kernel⟩
+theorem b152_145_124_c0 : NoRange K4 m152_145_124 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_124_c1 : Holds (NoRange K4 m152_145_124 118 124) := ⟨by decide +kernel⟩
+theorem b152_145_124_c1 : NoRange K4 m152_145_124 118 124 := by decide +kernel
 
 theorem no152_145_124 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 124 m152_145_124 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_124_c0.out)
-      (reject4 ctx b152_145_124_c1.out)
+    join (reject4 ctx b152_145_124_c0)
+      (reject4 ctx b152_145_124_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_123_c0 : Holds (NoRange K4 m152_145_123 84 118) := ⟨by decide +kernel⟩
+theorem b152_145_123_c0 : NoRange K4 m152_145_123 84 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_123_c1 : Holds (NoRange K4 m152_145_123 118 123) := ⟨by decide +kernel⟩
+theorem b152_145_123_c1 : NoRange K4 m152_145_123 118 123 := by decide +kernel
 
 theorem no152_145_123 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 123 m152_145_123 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_123_c0.out)
-      (reject4 ctx b152_145_123_c1.out)
+    join (reject4 ctx b152_145_123_c0)
+      (reject4 ctx b152_145_123_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_121_c0 : Holds (NoRange K4 m152_145_121 84 119) := ⟨by decide +kernel⟩
+theorem b152_145_121_c0 : NoRange K4 m152_145_121 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_121_c1 : Holds (NoRange K4 m152_145_121 119 121) := ⟨by decide +kernel⟩
+theorem b152_145_121_c1 : NoRange K4 m152_145_121 119 121 := by decide +kernel
 
 theorem no152_145_121 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 121 m152_145_121 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_145_121_c0.out)
-      (reject4 ctx b152_145_121_c1.out)
+    join (reject4 ctx b152_145_121_c0)
+      (reject4 ctx b152_145_121_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c0 : Holds (NoRange K5 m152_145 107 108) := ⟨by decide +kernel⟩
+theorem b152_145_c0 : NoRange K5 m152_145 107 108 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c1 : Holds (NoRange K5 m152_145 108 110) := ⟨by decide +kernel⟩
+theorem b152_145_c1 : NoRange K5 m152_145 108 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c2 : Holds (NoRange K5 m152_145 110 111) := ⟨by decide +kernel⟩
+theorem b152_145_c2 : NoRange K5 m152_145 110 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c3 : Holds (NoRange K5 m152_145 111 112) := ⟨by decide +kernel⟩
+theorem b152_145_c3 : NoRange K5 m152_145 111 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c4 : Holds (NoRange K5 m152_145 112 113) := ⟨by decide +kernel⟩
+theorem b152_145_c4 : NoRange K5 m152_145 112 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c5 : Holds (NoRange K5 m152_145 113 114) := ⟨by decide +kernel⟩
+theorem b152_145_c5 : NoRange K5 m152_145 113 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c6 : Holds (NoRange K5 m152_145 114 115) := ⟨by decide +kernel⟩
+theorem b152_145_c6 : NoRange K5 m152_145 114 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c7 : Holds (NoRange K5 m152_145 115 116) := ⟨by decide +kernel⟩
+theorem b152_145_c7 : NoRange K5 m152_145 115 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c8 : Holds (NoRange K5 m152_145 116 117) := ⟨by decide +kernel⟩
+theorem b152_145_c8 : NoRange K5 m152_145 116 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c9 : Holds (NoRange K5 m152_145 117 118) := ⟨by decide +kernel⟩
+theorem b152_145_c9 : NoRange K5 m152_145 117 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c10 : Holds (NoRange K5 m152_145 118 119) := ⟨by decide +kernel⟩
+theorem b152_145_c10 : NoRange K5 m152_145 118 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c11 : Holds (NoRange K5 m152_145 119 120) := ⟨by decide +kernel⟩
+theorem b152_145_c11 : NoRange K5 m152_145 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c12 : Holds (NoRange K5 m152_145 120 121) := ⟨by decide +kernel⟩
+theorem b152_145_c12 : NoRange K5 m152_145 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c14 : Holds (NoRange K5 m152_145 122 123) := ⟨by decide +kernel⟩
+theorem b152_145_c14 : NoRange K5 m152_145 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_145_c30 : Holds (NoRange K5 m152_145 138 139) := ⟨by decide +kernel⟩
+theorem b152_145_c30 : NoRange K5 m152_145 138 139 := by decide +kernel
 
 theorem no152_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 145 m152_145 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (join (reject5 ctx b152_145_c0.out)
-      (reject5 ctx b152_145_c1.out))
-      (join (reject5 ctx b152_145_c2.out)
-      (reject5 ctx b152_145_c3.out)))
-      (join (join (reject5 ctx b152_145_c4.out)
-      (reject5 ctx b152_145_c5.out))
-      (join (reject5 ctx b152_145_c6.out)
-      (join (reject5 ctx b152_145_c7.out)
-      (reject5 ctx b152_145_c8.out)))))
-      (join (join (join (reject5 ctx b152_145_c9.out)
-      (reject5 ctx b152_145_c10.out))
-      (join (reject5 ctx b152_145_c11.out)
-      (reject5 ctx b152_145_c12.out)))
+    join (join (join (join (join (reject5 ctx b152_145_c0)
+      (reject5 ctx b152_145_c1))
+      (join (reject5 ctx b152_145_c2)
+      (reject5 ctx b152_145_c3)))
+      (join (join (reject5 ctx b152_145_c4)
+      (reject5 ctx b152_145_c5))
+      (join (reject5 ctx b152_145_c6)
+      (join (reject5 ctx b152_145_c7)
+      (reject5 ctx b152_145_c8)))))
+      (join (join (join (reject5 ctx b152_145_c9)
+      (reject5 ctx b152_145_c10))
+      (join (reject5 ctx b152_145_c11)
+      (reject5 ctx b152_145_c12)))
       (join (join (single (no152_145_121 ctx))
-      (reject5 ctx b152_145_c14.out))
+      (reject5 ctx b152_145_c14))
       (join (single (no152_145_123 ctx))
       (join (single (no152_145_124 ctx))
       (single (no152_145_125 ctx)))))))
@@ -9170,7 +9166,7 @@ theorem no152_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
       (join (join (join (single (no152_145_135 ctx))
       (single (no152_145_136 ctx)))
       (join (single (no152_145_137 ctx))
-      (join (reject5 ctx b152_145_c30.out)
+      (join (reject5 ctx b152_145_c30)
       (single (no152_145_139 ctx)))))
       (join (join (single (no152_145_140 ctx))
       (single (no152_145_141 ctx)))
@@ -9180,246 +9176,246 @@ theorem no152_145 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_143_c0 : Holds (NoRange K4 m152_144_143 84 129) := ⟨by decide +kernel⟩
+theorem b152_144_143_c0 : NoRange K4 m152_144_143 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_143_c1 : Holds (NoRange K4 m152_144_143 129 143) := ⟨by decide +kernel⟩
+theorem b152_144_143_c1 : NoRange K4 m152_144_143 129 143 := by decide +kernel
 
 theorem no152_144_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 143 m152_144_143 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_143_c0.out)
-      (reject4 ctx b152_144_143_c1.out)
+    join (reject4 ctx b152_144_143_c0)
+      (reject4 ctx b152_144_143_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_142_c0 : Holds (NoRange K4 m152_144_142 84 132) := ⟨by decide +kernel⟩
+theorem b152_144_142_c0 : NoRange K4 m152_144_142 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_142_c1 : Holds (NoRange K4 m152_144_142 132 142) := ⟨by decide +kernel⟩
+theorem b152_144_142_c1 : NoRange K4 m152_144_142 132 142 := by decide +kernel
 
 theorem no152_144_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_144_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_142_c0.out)
-      (reject4 ctx b152_144_142_c1.out)
+    join (reject4 ctx b152_144_142_c0)
+      (reject4 ctx b152_144_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_141_c0 : Holds (NoRange K4 m152_144_141 84 136) := ⟨by decide +kernel⟩
+theorem b152_144_141_c0 : NoRange K4 m152_144_141 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_141_c1 : Holds (NoRange K4 m152_144_141 136 141) := ⟨by decide +kernel⟩
+theorem b152_144_141_c1 : NoRange K4 m152_144_141 136 141 := by decide +kernel
 
 theorem no152_144_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_144_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_141_c0.out)
-      (reject4 ctx b152_144_141_c1.out)
+    join (reject4 ctx b152_144_141_c0)
+      (reject4 ctx b152_144_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_140_c0 : Holds (NoRange K4 m152_144_140 84 135) := ⟨by decide +kernel⟩
+theorem b152_144_140_c0 : NoRange K4 m152_144_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_140_c1 : Holds (NoRange K4 m152_144_140 135 140) := ⟨by decide +kernel⟩
+theorem b152_144_140_c1 : NoRange K4 m152_144_140 135 140 := by decide +kernel
 
 theorem no152_144_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_144_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_140_c0.out)
-      (reject4 ctx b152_144_140_c1.out)
+    join (reject4 ctx b152_144_140_c0)
+      (reject4 ctx b152_144_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_139_c0 : Holds (NoRange K4 m152_144_139 84 134) := ⟨by decide +kernel⟩
+theorem b152_144_139_c0 : NoRange K4 m152_144_139 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_139_c1 : Holds (NoRange K4 m152_144_139 134 139) := ⟨by decide +kernel⟩
+theorem b152_144_139_c1 : NoRange K4 m152_144_139 134 139 := by decide +kernel
 
 theorem no152_144_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_144_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_139_c0.out)
-      (reject4 ctx b152_144_139_c1.out)
+    join (reject4 ctx b152_144_139_c0)
+      (reject4 ctx b152_144_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_138_c0 : Holds (NoRange K4 m152_144_138 84 135) := ⟨by decide +kernel⟩
+theorem b152_144_138_c0 : NoRange K4 m152_144_138 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_138_c1 : Holds (NoRange K4 m152_144_138 135 138) := ⟨by decide +kernel⟩
+theorem b152_144_138_c1 : NoRange K4 m152_144_138 135 138 := by decide +kernel
 
 theorem no152_144_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_144_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_138_c0.out)
-      (reject4 ctx b152_144_138_c1.out)
+    join (reject4 ctx b152_144_138_c0)
+      (reject4 ctx b152_144_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_136_c0 : Holds (NoRange K4 m152_144_136 84 117) := ⟨by decide +kernel⟩
+theorem b152_144_136_c0 : NoRange K4 m152_144_136 84 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_136_c1 : Holds (NoRange K4 m152_144_136 117 133) := ⟨by decide +kernel⟩
+theorem b152_144_136_c1 : NoRange K4 m152_144_136 117 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_136_c2 : Holds (NoRange K4 m152_144_136 133 136) := ⟨by decide +kernel⟩
+theorem b152_144_136_c2 : NoRange K4 m152_144_136 133 136 := by decide +kernel
 
 theorem no152_144_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_144_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_136_c0.out)
-      (join (reject4 ctx b152_144_136_c1.out)
-      (reject4 ctx b152_144_136_c2.out))
+    join (reject4 ctx b152_144_136_c0)
+      (join (reject4 ctx b152_144_136_c1)
+      (reject4 ctx b152_144_136_c2))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_135_c0 : Holds (NoRange K4 m152_144_135 84 134) := ⟨by decide +kernel⟩
+theorem b152_144_135_c0 : NoRange K4 m152_144_135 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_135_c1 : Holds (NoRange K4 m152_144_135 134 135) := ⟨by decide +kernel⟩
+theorem b152_144_135_c1 : NoRange K4 m152_144_135 134 135 := by decide +kernel
 
 theorem no152_144_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_144_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_135_c0.out)
-      (reject4 ctx b152_144_135_c1.out)
+    join (reject4 ctx b152_144_135_c0)
+      (reject4 ctx b152_144_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_134_c0 : Holds (NoRange K4 m152_144_134 84 133) := ⟨by decide +kernel⟩
+theorem b152_144_134_c0 : NoRange K4 m152_144_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_134_c1 : Holds (NoRange K4 m152_144_134 133 134) := ⟨by decide +kernel⟩
+theorem b152_144_134_c1 : NoRange K4 m152_144_134 133 134 := by decide +kernel
 
 theorem no152_144_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_144_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_134_c0.out)
-      (reject4 ctx b152_144_134_c1.out)
+    join (reject4 ctx b152_144_134_c0)
+      (reject4 ctx b152_144_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_129_c0 : Holds (NoRange K4 m152_144_129 84 120) := ⟨by decide +kernel⟩
+theorem b152_144_129_c0 : NoRange K4 m152_144_129 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_129_c1 : Holds (NoRange K4 m152_144_129 120 129) := ⟨by decide +kernel⟩
+theorem b152_144_129_c1 : NoRange K4 m152_144_129 120 129 := by decide +kernel
 
 theorem no152_144_129 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 129 m152_144_129 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_144_129_c0.out)
-      (reject4 ctx b152_144_129_c1.out)
+    join (reject4 ctx b152_144_129_c0)
+      (reject4 ctx b152_144_129_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c0 : Holds (NoRange K5 m152_144 107 110) := ⟨by decide +kernel⟩
+theorem b152_144_c0 : NoRange K5 m152_144 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c1 : Holds (NoRange K5 m152_144 110 113) := ⟨by decide +kernel⟩
+theorem b152_144_c1 : NoRange K5 m152_144 110 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c2 : Holds (NoRange K5 m152_144 113 116) := ⟨by decide +kernel⟩
+theorem b152_144_c2 : NoRange K5 m152_144 113 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c3 : Holds (NoRange K5 m152_144 116 118) := ⟨by decide +kernel⟩
+theorem b152_144_c3 : NoRange K5 m152_144 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c4 : Holds (NoRange K5 m152_144 118 120) := ⟨by decide +kernel⟩
+theorem b152_144_c4 : NoRange K5 m152_144 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c5 : Holds (NoRange K5 m152_144 120 122) := ⟨by decide +kernel⟩
+theorem b152_144_c5 : NoRange K5 m152_144 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c6 : Holds (NoRange K5 m152_144 122 123) := ⟨by decide +kernel⟩
+theorem b152_144_c6 : NoRange K5 m152_144 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c7 : Holds (NoRange K5 m152_144 123 124) := ⟨by decide +kernel⟩
+theorem b152_144_c7 : NoRange K5 m152_144 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c8 : Holds (NoRange K5 m152_144 124 125) := ⟨by decide +kernel⟩
+theorem b152_144_c8 : NoRange K5 m152_144 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c9 : Holds (NoRange K5 m152_144 125 126) := ⟨by decide +kernel⟩
+theorem b152_144_c9 : NoRange K5 m152_144 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c10 : Holds (NoRange K5 m152_144 126 127) := ⟨by decide +kernel⟩
+theorem b152_144_c10 : NoRange K5 m152_144 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c11 : Holds (NoRange K5 m152_144 127 128) := ⟨by decide +kernel⟩
+theorem b152_144_c11 : NoRange K5 m152_144 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c12 : Holds (NoRange K5 m152_144 128 129) := ⟨by decide +kernel⟩
+theorem b152_144_c12 : NoRange K5 m152_144 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c14 : Holds (NoRange K5 m152_144 130 131) := ⟨by decide +kernel⟩
+theorem b152_144_c14 : NoRange K5 m152_144 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c15 : Holds (NoRange K5 m152_144 131 132) := ⟨by decide +kernel⟩
+theorem b152_144_c15 : NoRange K5 m152_144 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c16 : Holds (NoRange K5 m152_144 132 133) := ⟨by decide +kernel⟩
+theorem b152_144_c16 : NoRange K5 m152_144 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c17 : Holds (NoRange K5 m152_144 133 134) := ⟨by decide +kernel⟩
+theorem b152_144_c17 : NoRange K5 m152_144 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_144_c21 : Holds (NoRange K5 m152_144 137 138) := ⟨by decide +kernel⟩
+theorem b152_144_c21 : NoRange K5 m152_144 137 138 := by decide +kernel
 
 theorem no152_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 144 m152_144 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_144_c0.out)
-      (join (reject5 ctx b152_144_c1.out)
-      (reject5 ctx b152_144_c2.out)))
-      (join (join (reject5 ctx b152_144_c3.out)
-      (reject5 ctx b152_144_c4.out))
-      (join (reject5 ctx b152_144_c5.out)
-      (reject5 ctx b152_144_c6.out))))
-      (join (join (reject5 ctx b152_144_c7.out)
-      (join (reject5 ctx b152_144_c8.out)
-      (reject5 ctx b152_144_c9.out)))
-      (join (join (reject5 ctx b152_144_c10.out)
-      (reject5 ctx b152_144_c11.out))
-      (join (reject5 ctx b152_144_c12.out)
+    join (join (join (join (reject5 ctx b152_144_c0)
+      (join (reject5 ctx b152_144_c1)
+      (reject5 ctx b152_144_c2)))
+      (join (join (reject5 ctx b152_144_c3)
+      (reject5 ctx b152_144_c4))
+      (join (reject5 ctx b152_144_c5)
+      (reject5 ctx b152_144_c6))))
+      (join (join (reject5 ctx b152_144_c7)
+      (join (reject5 ctx b152_144_c8)
+      (reject5 ctx b152_144_c9)))
+      (join (join (reject5 ctx b152_144_c10)
+      (reject5 ctx b152_144_c11))
+      (join (reject5 ctx b152_144_c12)
       (single (no152_144_129 ctx))))))
-      (join (join (join (reject5 ctx b152_144_c14.out)
-      (join (reject5 ctx b152_144_c15.out)
-      (reject5 ctx b152_144_c16.out)))
-      (join (join (reject5 ctx b152_144_c17.out)
+      (join (join (join (reject5 ctx b152_144_c14)
+      (join (reject5 ctx b152_144_c15)
+      (reject5 ctx b152_144_c16)))
+      (join (join (reject5 ctx b152_144_c17)
       (single (no152_144_134 ctx)))
       (join (single (no152_144_135 ctx))
       (single (no152_144_136 ctx)))))
-      (join (join (reject5 ctx b152_144_c21.out)
+      (join (join (reject5 ctx b152_144_c21)
       (join (single (no152_144_138 ctx))
       (single (no152_144_139 ctx))))
       (join (join (single (no152_144_140 ctx))
@@ -9429,211 +9425,211 @@ theorem no152_144 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_142_c0 : Holds (NoRange K4 m152_143_142 84 134) := ⟨by decide +kernel⟩
+theorem b152_143_142_c0 : NoRange K4 m152_143_142 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_142_c1 : Holds (NoRange K4 m152_143_142 134 142) := ⟨by decide +kernel⟩
+theorem b152_143_142_c1 : NoRange K4 m152_143_142 134 142 := by decide +kernel
 
 theorem no152_143_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 142 m152_143_142 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_142_c0.out)
-      (reject4 ctx b152_143_142_c1.out)
+    join (reject4 ctx b152_143_142_c0)
+      (reject4 ctx b152_143_142_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_141_c0 : Holds (NoRange K4 m152_143_141 84 129) := ⟨by decide +kernel⟩
+theorem b152_143_141_c0 : NoRange K4 m152_143_141 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_141_c1 : Holds (NoRange K4 m152_143_141 129 141) := ⟨by decide +kernel⟩
+theorem b152_143_141_c1 : NoRange K4 m152_143_141 129 141 := by decide +kernel
 
 theorem no152_143_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_143_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_141_c0.out)
-      (reject4 ctx b152_143_141_c1.out)
+    join (reject4 ctx b152_143_141_c0)
+      (reject4 ctx b152_143_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_140_c0 : Holds (NoRange K4 m152_143_140 84 134) := ⟨by decide +kernel⟩
+theorem b152_143_140_c0 : NoRange K4 m152_143_140 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_140_c1 : Holds (NoRange K4 m152_143_140 134 140) := ⟨by decide +kernel⟩
+theorem b152_143_140_c1 : NoRange K4 m152_143_140 134 140 := by decide +kernel
 
 theorem no152_143_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_143_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_140_c0.out)
-      (reject4 ctx b152_143_140_c1.out)
+    join (reject4 ctx b152_143_140_c0)
+      (reject4 ctx b152_143_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_139_c0 : Holds (NoRange K4 m152_143_139 84 135) := ⟨by decide +kernel⟩
+theorem b152_143_139_c0 : NoRange K4 m152_143_139 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_139_c1 : Holds (NoRange K4 m152_143_139 135 139) := ⟨by decide +kernel⟩
+theorem b152_143_139_c1 : NoRange K4 m152_143_139 135 139 := by decide +kernel
 
 theorem no152_143_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_143_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_139_c0.out)
-      (reject4 ctx b152_143_139_c1.out)
+    join (reject4 ctx b152_143_139_c0)
+      (reject4 ctx b152_143_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_138_c0 : Holds (NoRange K4 m152_143_138 84 137) := ⟨by decide +kernel⟩
+theorem b152_143_138_c0 : NoRange K4 m152_143_138 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_138_c1 : Holds (NoRange K4 m152_143_138 137 138) := ⟨by decide +kernel⟩
+theorem b152_143_138_c1 : NoRange K4 m152_143_138 137 138 := by decide +kernel
 
 theorem no152_143_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_143_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_138_c0.out)
-      (reject4 ctx b152_143_138_c1.out)
+    join (reject4 ctx b152_143_138_c0)
+      (reject4 ctx b152_143_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_137_c0 : Holds (NoRange K4 m152_143_137 84 134) := ⟨by decide +kernel⟩
+theorem b152_143_137_c0 : NoRange K4 m152_143_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_137_c1 : Holds (NoRange K4 m152_143_137 134 137) := ⟨by decide +kernel⟩
+theorem b152_143_137_c1 : NoRange K4 m152_143_137 134 137 := by decide +kernel
 
 theorem no152_143_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_143_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_137_c0.out)
-      (reject4 ctx b152_143_137_c1.out)
+    join (reject4 ctx b152_143_137_c0)
+      (reject4 ctx b152_143_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_134_c0 : Holds (NoRange K4 m152_143_134 84 122) := ⟨by decide +kernel⟩
+theorem b152_143_134_c0 : NoRange K4 m152_143_134 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_134_c1 : Holds (NoRange K4 m152_143_134 122 134) := ⟨by decide +kernel⟩
+theorem b152_143_134_c1 : NoRange K4 m152_143_134 122 134 := by decide +kernel
 
 theorem no152_143_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_143_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_134_c0.out)
-      (reject4 ctx b152_143_134_c1.out)
+    join (reject4 ctx b152_143_134_c0)
+      (reject4 ctx b152_143_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_127_c0 : Holds (NoRange K4 m152_143_127 84 123) := ⟨by decide +kernel⟩
+theorem b152_143_127_c0 : NoRange K4 m152_143_127 84 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_127_c1 : Holds (NoRange K4 m152_143_127 123 127) := ⟨by decide +kernel⟩
+theorem b152_143_127_c1 : NoRange K4 m152_143_127 123 127 := by decide +kernel
 
 theorem no152_143_127 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 127 m152_143_127 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_143_127_c0.out)
-      (reject4 ctx b152_143_127_c1.out)
+    join (reject4 ctx b152_143_127_c0)
+      (reject4 ctx b152_143_127_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c0 : Holds (NoRange K5 m152_143 107 111) := ⟨by decide +kernel⟩
+theorem b152_143_c0 : NoRange K5 m152_143 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c1 : Holds (NoRange K5 m152_143 111 114) := ⟨by decide +kernel⟩
+theorem b152_143_c1 : NoRange K5 m152_143 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c2 : Holds (NoRange K5 m152_143 114 117) := ⟨by decide +kernel⟩
+theorem b152_143_c2 : NoRange K5 m152_143 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c3 : Holds (NoRange K5 m152_143 117 119) := ⟨by decide +kernel⟩
+theorem b152_143_c3 : NoRange K5 m152_143 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c4 : Holds (NoRange K5 m152_143 119 121) := ⟨by decide +kernel⟩
+theorem b152_143_c4 : NoRange K5 m152_143 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c5 : Holds (NoRange K5 m152_143 121 122) := ⟨by decide +kernel⟩
+theorem b152_143_c5 : NoRange K5 m152_143 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c6 : Holds (NoRange K5 m152_143 122 123) := ⟨by decide +kernel⟩
+theorem b152_143_c6 : NoRange K5 m152_143 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c7 : Holds (NoRange K5 m152_143 123 124) := ⟨by decide +kernel⟩
+theorem b152_143_c7 : NoRange K5 m152_143 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c8 : Holds (NoRange K5 m152_143 124 125) := ⟨by decide +kernel⟩
+theorem b152_143_c8 : NoRange K5 m152_143 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c9 : Holds (NoRange K5 m152_143 125 126) := ⟨by decide +kernel⟩
+theorem b152_143_c9 : NoRange K5 m152_143 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c10 : Holds (NoRange K5 m152_143 126 127) := ⟨by decide +kernel⟩
+theorem b152_143_c10 : NoRange K5 m152_143 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c12 : Holds (NoRange K5 m152_143 128 129) := ⟨by decide +kernel⟩
+theorem b152_143_c12 : NoRange K5 m152_143 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c13 : Holds (NoRange K5 m152_143 129 130) := ⟨by decide +kernel⟩
+theorem b152_143_c13 : NoRange K5 m152_143 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c14 : Holds (NoRange K5 m152_143 130 131) := ⟨by decide +kernel⟩
+theorem b152_143_c14 : NoRange K5 m152_143 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c15 : Holds (NoRange K5 m152_143 131 132) := ⟨by decide +kernel⟩
+theorem b152_143_c15 : NoRange K5 m152_143 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c16 : Holds (NoRange K5 m152_143 132 133) := ⟨by decide +kernel⟩
+theorem b152_143_c16 : NoRange K5 m152_143 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c17 : Holds (NoRange K5 m152_143 133 134) := ⟨by decide +kernel⟩
+theorem b152_143_c17 : NoRange K5 m152_143 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_143_c19 : Holds (NoRange K5 m152_143 135 137) := ⟨by decide +kernel⟩
+theorem b152_143_c19 : NoRange K5 m152_143 135 137 := by decide +kernel
 
 theorem no152_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 143 m152_143 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_143_c0.out)
-      (join (reject5 ctx b152_143_c1.out)
-      (reject5 ctx b152_143_c2.out)))
-      (join (reject5 ctx b152_143_c3.out)
-      (join (reject5 ctx b152_143_c4.out)
-      (reject5 ctx b152_143_c5.out))))
-      (join (join (reject5 ctx b152_143_c6.out)
-      (join (reject5 ctx b152_143_c7.out)
-      (reject5 ctx b152_143_c8.out)))
-      (join (join (reject5 ctx b152_143_c9.out)
-      (reject5 ctx b152_143_c10.out))
+    join (join (join (join (reject5 ctx b152_143_c0)
+      (join (reject5 ctx b152_143_c1)
+      (reject5 ctx b152_143_c2)))
+      (join (reject5 ctx b152_143_c3)
+      (join (reject5 ctx b152_143_c4)
+      (reject5 ctx b152_143_c5))))
+      (join (join (reject5 ctx b152_143_c6)
+      (join (reject5 ctx b152_143_c7)
+      (reject5 ctx b152_143_c8)))
+      (join (join (reject5 ctx b152_143_c9)
+      (reject5 ctx b152_143_c10))
       (join (single (no152_143_127 ctx))
-      (reject5 ctx b152_143_c12.out)))))
-      (join (join (join (reject5 ctx b152_143_c13.out)
-      (join (reject5 ctx b152_143_c14.out)
-      (reject5 ctx b152_143_c15.out)))
-      (join (reject5 ctx b152_143_c16.out)
-      (join (reject5 ctx b152_143_c17.out)
+      (reject5 ctx b152_143_c12)))))
+      (join (join (join (reject5 ctx b152_143_c13)
+      (join (reject5 ctx b152_143_c14)
+      (reject5 ctx b152_143_c15)))
+      (join (reject5 ctx b152_143_c16)
+      (join (reject5 ctx b152_143_c17)
       (single (no152_143_134 ctx)))))
-      (join (join (reject5 ctx b152_143_c19.out)
+      (join (join (reject5 ctx b152_143_c19)
       (join (single (no152_143_137 ctx))
       (single (no152_143_138 ctx))))
       (join (join (single (no152_143_139 ctx))
@@ -9643,221 +9639,221 @@ theorem no152_143 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_141_c0 : Holds (NoRange K4 m152_142_141 84 133) := ⟨by decide +kernel⟩
+theorem b152_142_141_c0 : NoRange K4 m152_142_141 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_141_c1 : Holds (NoRange K4 m152_142_141 133 141) := ⟨by decide +kernel⟩
+theorem b152_142_141_c1 : NoRange K4 m152_142_141 133 141 := by decide +kernel
 
 theorem no152_142_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 141 m152_142_141 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_141_c0.out)
-      (reject4 ctx b152_142_141_c1.out)
+    join (reject4 ctx b152_142_141_c0)
+      (reject4 ctx b152_142_141_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_140_c0 : Holds (NoRange K4 m152_142_140 84 134) := ⟨by decide +kernel⟩
+theorem b152_142_140_c0 : NoRange K4 m152_142_140 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_140_c1 : Holds (NoRange K4 m152_142_140 134 140) := ⟨by decide +kernel⟩
+theorem b152_142_140_c1 : NoRange K4 m152_142_140 134 140 := by decide +kernel
 
 theorem no152_142_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_142_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_140_c0.out)
-      (reject4 ctx b152_142_140_c1.out)
+    join (reject4 ctx b152_142_140_c0)
+      (reject4 ctx b152_142_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_139_c0 : Holds (NoRange K4 m152_142_139 84 127) := ⟨by decide +kernel⟩
+theorem b152_142_139_c0 : NoRange K4 m152_142_139 84 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_139_c1 : Holds (NoRange K4 m152_142_139 127 139) := ⟨by decide +kernel⟩
+theorem b152_142_139_c1 : NoRange K4 m152_142_139 127 139 := by decide +kernel
 
 theorem no152_142_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_142_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_139_c0.out)
-      (reject4 ctx b152_142_139_c1.out)
+    join (reject4 ctx b152_142_139_c0)
+      (reject4 ctx b152_142_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_138_c0 : Holds (NoRange K4 m152_142_138 84 134) := ⟨by decide +kernel⟩
+theorem b152_142_138_c0 : NoRange K4 m152_142_138 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_138_c1 : Holds (NoRange K4 m152_142_138 134 138) := ⟨by decide +kernel⟩
+theorem b152_142_138_c1 : NoRange K4 m152_142_138 134 138 := by decide +kernel
 
 theorem no152_142_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_142_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_138_c0.out)
-      (reject4 ctx b152_142_138_c1.out)
+    join (reject4 ctx b152_142_138_c0)
+      (reject4 ctx b152_142_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_137_c0 : Holds (NoRange K4 m152_142_137 84 134) := ⟨by decide +kernel⟩
+theorem b152_142_137_c0 : NoRange K4 m152_142_137 84 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_137_c1 : Holds (NoRange K4 m152_142_137 134 137) := ⟨by decide +kernel⟩
+theorem b152_142_137_c1 : NoRange K4 m152_142_137 134 137 := by decide +kernel
 
 theorem no152_142_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_142_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_137_c0.out)
-      (reject4 ctx b152_142_137_c1.out)
+    join (reject4 ctx b152_142_137_c0)
+      (reject4 ctx b152_142_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_136_c0 : Holds (NoRange K4 m152_142_136 84 132) := ⟨by decide +kernel⟩
+theorem b152_142_136_c0 : NoRange K4 m152_142_136 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_136_c1 : Holds (NoRange K4 m152_142_136 132 136) := ⟨by decide +kernel⟩
+theorem b152_142_136_c1 : NoRange K4 m152_142_136 132 136 := by decide +kernel
 
 theorem no152_142_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_142_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_136_c0.out)
-      (reject4 ctx b152_142_136_c1.out)
+    join (reject4 ctx b152_142_136_c0)
+      (reject4 ctx b152_142_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_134_c0 : Holds (NoRange K4 m152_142_134 84 133) := ⟨by decide +kernel⟩
+theorem b152_142_134_c0 : NoRange K4 m152_142_134 84 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_134_c1 : Holds (NoRange K4 m152_142_134 133 134) := ⟨by decide +kernel⟩
+theorem b152_142_134_c1 : NoRange K4 m152_142_134 133 134 := by decide +kernel
 
 theorem no152_142_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 134 m152_142_134 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_134_c0.out)
-      (reject4 ctx b152_142_134_c1.out)
+    join (reject4 ctx b152_142_134_c0)
+      (reject4 ctx b152_142_134_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_132_c0 : Holds (NoRange K4 m152_142_132 84 120) := ⟨by decide +kernel⟩
+theorem b152_142_132_c0 : NoRange K4 m152_142_132 84 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_132_c1 : Holds (NoRange K4 m152_142_132 120 132) := ⟨by decide +kernel⟩
+theorem b152_142_132_c1 : NoRange K4 m152_142_132 120 132 := by decide +kernel
 
 theorem no152_142_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 132 m152_142_132 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_132_c0.out)
-      (reject4 ctx b152_142_132_c1.out)
+    join (reject4 ctx b152_142_132_c0)
+      (reject4 ctx b152_142_132_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_125_c0 : Holds (NoRange K4 m152_142_125 84 122) := ⟨by decide +kernel⟩
+theorem b152_142_125_c0 : NoRange K4 m152_142_125 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_125_c1 : Holds (NoRange K4 m152_142_125 122 125) := ⟨by decide +kernel⟩
+theorem b152_142_125_c1 : NoRange K4 m152_142_125 122 125 := by decide +kernel
 
 theorem no152_142_125 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 125 m152_142_125 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_142_125_c0.out)
-      (reject4 ctx b152_142_125_c1.out)
+    join (reject4 ctx b152_142_125_c0)
+      (reject4 ctx b152_142_125_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c0 : Holds (NoRange K5 m152_142 107 111) := ⟨by decide +kernel⟩
+theorem b152_142_c0 : NoRange K5 m152_142 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c1 : Holds (NoRange K5 m152_142 111 114) := ⟨by decide +kernel⟩
+theorem b152_142_c1 : NoRange K5 m152_142 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c2 : Holds (NoRange K5 m152_142 114 116) := ⟨by decide +kernel⟩
+theorem b152_142_c2 : NoRange K5 m152_142 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c3 : Holds (NoRange K5 m152_142 116 118) := ⟨by decide +kernel⟩
+theorem b152_142_c3 : NoRange K5 m152_142 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c4 : Holds (NoRange K5 m152_142 118 120) := ⟨by decide +kernel⟩
+theorem b152_142_c4 : NoRange K5 m152_142 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c5 : Holds (NoRange K5 m152_142 120 121) := ⟨by decide +kernel⟩
+theorem b152_142_c5 : NoRange K5 m152_142 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c6 : Holds (NoRange K5 m152_142 121 123) := ⟨by decide +kernel⟩
+theorem b152_142_c6 : NoRange K5 m152_142 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c7 : Holds (NoRange K5 m152_142 123 124) := ⟨by decide +kernel⟩
+theorem b152_142_c7 : NoRange K5 m152_142 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c8 : Holds (NoRange K5 m152_142 124 125) := ⟨by decide +kernel⟩
+theorem b152_142_c8 : NoRange K5 m152_142 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c10 : Holds (NoRange K5 m152_142 126 127) := ⟨by decide +kernel⟩
+theorem b152_142_c10 : NoRange K5 m152_142 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c11 : Holds (NoRange K5 m152_142 127 128) := ⟨by decide +kernel⟩
+theorem b152_142_c11 : NoRange K5 m152_142 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c12 : Holds (NoRange K5 m152_142 128 129) := ⟨by decide +kernel⟩
+theorem b152_142_c12 : NoRange K5 m152_142 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c13 : Holds (NoRange K5 m152_142 129 130) := ⟨by decide +kernel⟩
+theorem b152_142_c13 : NoRange K5 m152_142 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c14 : Holds (NoRange K5 m152_142 130 131) := ⟨by decide +kernel⟩
+theorem b152_142_c14 : NoRange K5 m152_142 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c15 : Holds (NoRange K5 m152_142 131 132) := ⟨by decide +kernel⟩
+theorem b152_142_c15 : NoRange K5 m152_142 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c17 : Holds (NoRange K5 m152_142 133 134) := ⟨by decide +kernel⟩
+theorem b152_142_c17 : NoRange K5 m152_142 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_142_c19 : Holds (NoRange K5 m152_142 135 136) := ⟨by decide +kernel⟩
+theorem b152_142_c19 : NoRange K5 m152_142 135 136 := by decide +kernel
 
 theorem no152_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 142 m152_142 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_142_c0.out)
-      (join (reject5 ctx b152_142_c1.out)
-      (reject5 ctx b152_142_c2.out)))
-      (join (reject5 ctx b152_142_c3.out)
-      (join (reject5 ctx b152_142_c4.out)
-      (reject5 ctx b152_142_c5.out))))
-      (join (join (reject5 ctx b152_142_c6.out)
-      (join (reject5 ctx b152_142_c7.out)
-      (reject5 ctx b152_142_c8.out)))
+    join (join (join (join (reject5 ctx b152_142_c0)
+      (join (reject5 ctx b152_142_c1)
+      (reject5 ctx b152_142_c2)))
+      (join (reject5 ctx b152_142_c3)
+      (join (reject5 ctx b152_142_c4)
+      (reject5 ctx b152_142_c5))))
+      (join (join (reject5 ctx b152_142_c6)
+      (join (reject5 ctx b152_142_c7)
+      (reject5 ctx b152_142_c8)))
       (join (join (single (no152_142_125 ctx))
-      (reject5 ctx b152_142_c10.out))
-      (join (reject5 ctx b152_142_c11.out)
-      (reject5 ctx b152_142_c12.out)))))
-      (join (join (join (reject5 ctx b152_142_c13.out)
-      (join (reject5 ctx b152_142_c14.out)
-      (reject5 ctx b152_142_c15.out)))
+      (reject5 ctx b152_142_c10))
+      (join (reject5 ctx b152_142_c11)
+      (reject5 ctx b152_142_c12)))))
+      (join (join (join (reject5 ctx b152_142_c13)
+      (join (reject5 ctx b152_142_c14)
+      (reject5 ctx b152_142_c15)))
       (join (single (no152_142_132 ctx))
-      (join (reject5 ctx b152_142_c17.out)
+      (join (reject5 ctx b152_142_c17)
       (single (no152_142_134 ctx)))))
-      (join (join (reject5 ctx b152_142_c19.out)
+      (join (join (reject5 ctx b152_142_c19)
       (join (single (no152_142_136 ctx))
       (single (no152_142_137 ctx))))
       (join (join (single (no152_142_138 ctx))
@@ -9867,192 +9863,192 @@ theorem no152_142 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_140_c0 : Holds (NoRange K4 m152_141_140 84 135) := ⟨by decide +kernel⟩
+theorem b152_141_140_c0 : NoRange K4 m152_141_140 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_140_c1 : Holds (NoRange K4 m152_141_140 135 140) := ⟨by decide +kernel⟩
+theorem b152_141_140_c1 : NoRange K4 m152_141_140 135 140 := by decide +kernel
 
 theorem no152_141_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 140 m152_141_140 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_140_c0.out)
-      (reject4 ctx b152_141_140_c1.out)
+    join (reject4 ctx b152_141_140_c0)
+      (reject4 ctx b152_141_140_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_139_c0 : Holds (NoRange K4 m152_141_139 84 136) := ⟨by decide +kernel⟩
+theorem b152_141_139_c0 : NoRange K4 m152_141_139 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_139_c1 : Holds (NoRange K4 m152_141_139 136 139) := ⟨by decide +kernel⟩
+theorem b152_141_139_c1 : NoRange K4 m152_141_139 136 139 := by decide +kernel
 
 theorem no152_141_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_141_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_139_c0.out)
-      (reject4 ctx b152_141_139_c1.out)
+    join (reject4 ctx b152_141_139_c0)
+      (reject4 ctx b152_141_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_138_c0 : Holds (NoRange K4 m152_141_138 84 137) := ⟨by decide +kernel⟩
+theorem b152_141_138_c0 : NoRange K4 m152_141_138 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_138_c1 : Holds (NoRange K4 m152_141_138 137 138) := ⟨by decide +kernel⟩
+theorem b152_141_138_c1 : NoRange K4 m152_141_138 137 138 := by decide +kernel
 
 theorem no152_141_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_141_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_138_c0.out)
-      (reject4 ctx b152_141_138_c1.out)
+    join (reject4 ctx b152_141_138_c0)
+      (reject4 ctx b152_141_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_137_c0 : Holds (NoRange K4 m152_141_137 84 131) := ⟨by decide +kernel⟩
+theorem b152_141_137_c0 : NoRange K4 m152_141_137 84 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_137_c1 : Holds (NoRange K4 m152_141_137 131 137) := ⟨by decide +kernel⟩
+theorem b152_141_137_c1 : NoRange K4 m152_141_137 131 137 := by decide +kernel
 
 theorem no152_141_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_141_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_137_c0.out)
-      (reject4 ctx b152_141_137_c1.out)
+    join (reject4 ctx b152_141_137_c0)
+      (reject4 ctx b152_141_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_136_c0 : Holds (NoRange K4 m152_141_136 84 135) := ⟨by decide +kernel⟩
+theorem b152_141_136_c0 : NoRange K4 m152_141_136 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_136_c1 : Holds (NoRange K4 m152_141_136 135 136) := ⟨by decide +kernel⟩
+theorem b152_141_136_c1 : NoRange K4 m152_141_136 135 136 := by decide +kernel
 
 theorem no152_141_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_141_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_136_c0.out)
-      (reject4 ctx b152_141_136_c1.out)
+    join (reject4 ctx b152_141_136_c0)
+      (reject4 ctx b152_141_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_130_c0 : Holds (NoRange K4 m152_141_130 84 124) := ⟨by decide +kernel⟩
+theorem b152_141_130_c0 : NoRange K4 m152_141_130 84 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_130_c1 : Holds (NoRange K4 m152_141_130 124 130) := ⟨by decide +kernel⟩
+theorem b152_141_130_c1 : NoRange K4 m152_141_130 124 130 := by decide +kernel
 
 theorem no152_141_130 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 130 m152_141_130 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_130_c0.out)
-      (reject4 ctx b152_141_130_c1.out)
+    join (reject4 ctx b152_141_130_c0)
+      (reject4 ctx b152_141_130_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_123_c0 : Holds (NoRange K4 m152_141_123 84 122) := ⟨by decide +kernel⟩
+theorem b152_141_123_c0 : NoRange K4 m152_141_123 84 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_123_c1 : Holds (NoRange K4 m152_141_123 122 123) := ⟨by decide +kernel⟩
+theorem b152_141_123_c1 : NoRange K4 m152_141_123 122 123 := by decide +kernel
 
 theorem no152_141_123 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 123 m152_141_123 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_141_123_c0.out)
-      (reject4 ctx b152_141_123_c1.out)
+    join (reject4 ctx b152_141_123_c0)
+      (reject4 ctx b152_141_123_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c0 : Holds (NoRange K5 m152_141 107 111) := ⟨by decide +kernel⟩
+theorem b152_141_c0 : NoRange K5 m152_141 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c1 : Holds (NoRange K5 m152_141 111 114) := ⟨by decide +kernel⟩
+theorem b152_141_c1 : NoRange K5 m152_141 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c2 : Holds (NoRange K5 m152_141 114 116) := ⟨by decide +kernel⟩
+theorem b152_141_c2 : NoRange K5 m152_141 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c3 : Holds (NoRange K5 m152_141 116 118) := ⟨by decide +kernel⟩
+theorem b152_141_c3 : NoRange K5 m152_141 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c4 : Holds (NoRange K5 m152_141 118 120) := ⟨by decide +kernel⟩
+theorem b152_141_c4 : NoRange K5 m152_141 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c5 : Holds (NoRange K5 m152_141 120 122) := ⟨by decide +kernel⟩
+theorem b152_141_c5 : NoRange K5 m152_141 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c6 : Holds (NoRange K5 m152_141 122 123) := ⟨by decide +kernel⟩
+theorem b152_141_c6 : NoRange K5 m152_141 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c8 : Holds (NoRange K5 m152_141 124 125) := ⟨by decide +kernel⟩
+theorem b152_141_c8 : NoRange K5 m152_141 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c9 : Holds (NoRange K5 m152_141 125 126) := ⟨by decide +kernel⟩
+theorem b152_141_c9 : NoRange K5 m152_141 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c10 : Holds (NoRange K5 m152_141 126 127) := ⟨by decide +kernel⟩
+theorem b152_141_c10 : NoRange K5 m152_141 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c11 : Holds (NoRange K5 m152_141 127 128) := ⟨by decide +kernel⟩
+theorem b152_141_c11 : NoRange K5 m152_141 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c12 : Holds (NoRange K5 m152_141 128 129) := ⟨by decide +kernel⟩
+theorem b152_141_c12 : NoRange K5 m152_141 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c13 : Holds (NoRange K5 m152_141 129 130) := ⟨by decide +kernel⟩
+theorem b152_141_c13 : NoRange K5 m152_141 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c15 : Holds (NoRange K5 m152_141 131 132) := ⟨by decide +kernel⟩
+theorem b152_141_c15 : NoRange K5 m152_141 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c16 : Holds (NoRange K5 m152_141 132 133) := ⟨by decide +kernel⟩
+theorem b152_141_c16 : NoRange K5 m152_141 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c17 : Holds (NoRange K5 m152_141 133 135) := ⟨by decide +kernel⟩
+theorem b152_141_c17 : NoRange K5 m152_141 133 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_141_c18 : Holds (NoRange K5 m152_141 135 136) := ⟨by decide +kernel⟩
+theorem b152_141_c18 : NoRange K5 m152_141 135 136 := by decide +kernel
 
 theorem no152_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 141 m152_141 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_141_c0.out)
-      (join (reject5 ctx b152_141_c1.out)
-      (reject5 ctx b152_141_c2.out)))
-      (join (reject5 ctx b152_141_c3.out)
-      (join (reject5 ctx b152_141_c4.out)
-      (reject5 ctx b152_141_c5.out))))
-      (join (join (reject5 ctx b152_141_c6.out)
+    join (join (join (join (reject5 ctx b152_141_c0)
+      (join (reject5 ctx b152_141_c1)
+      (reject5 ctx b152_141_c2)))
+      (join (reject5 ctx b152_141_c3)
+      (join (reject5 ctx b152_141_c4)
+      (reject5 ctx b152_141_c5))))
+      (join (join (reject5 ctx b152_141_c6)
       (join (single (no152_141_123 ctx))
-      (reject5 ctx b152_141_c8.out)))
-      (join (reject5 ctx b152_141_c9.out)
-      (join (reject5 ctx b152_141_c10.out)
-      (reject5 ctx b152_141_c11.out)))))
-      (join (join (join (reject5 ctx b152_141_c12.out)
-      (join (reject5 ctx b152_141_c13.out)
+      (reject5 ctx b152_141_c8)))
+      (join (reject5 ctx b152_141_c9)
+      (join (reject5 ctx b152_141_c10)
+      (reject5 ctx b152_141_c11)))))
+      (join (join (join (reject5 ctx b152_141_c12)
+      (join (reject5 ctx b152_141_c13)
       (single (no152_141_130 ctx))))
-      (join (reject5 ctx b152_141_c15.out)
-      (join (reject5 ctx b152_141_c16.out)
-      (reject5 ctx b152_141_c17.out))))
-      (join (join (reject5 ctx b152_141_c18.out)
+      (join (reject5 ctx b152_141_c15)
+      (join (reject5 ctx b152_141_c16)
+      (reject5 ctx b152_141_c17))))
+      (join (join (reject5 ctx b152_141_c18)
       (join (single (no152_141_136 ctx))
       (single (no152_141_137 ctx))))
       (join (single (no152_141_138 ctx))
@@ -10061,182 +10057,182 @@ theorem no152_141 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_139_c0 : Holds (NoRange K4 m152_140_139 84 136) := ⟨by decide +kernel⟩
+theorem b152_140_139_c0 : NoRange K4 m152_140_139 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_139_c1 : Holds (NoRange K4 m152_140_139 136 139) := ⟨by decide +kernel⟩
+theorem b152_140_139_c1 : NoRange K4 m152_140_139 136 139 := by decide +kernel
 
 theorem no152_140_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 139 m152_140_139 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_139_c0.out)
-      (reject4 ctx b152_140_139_c1.out)
+    join (reject4 ctx b152_140_139_c0)
+      (reject4 ctx b152_140_139_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_138_c0 : Holds (NoRange K4 m152_140_138 84 136) := ⟨by decide +kernel⟩
+theorem b152_140_138_c0 : NoRange K4 m152_140_138 84 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_138_c1 : Holds (NoRange K4 m152_140_138 136 138) := ⟨by decide +kernel⟩
+theorem b152_140_138_c1 : NoRange K4 m152_140_138 136 138 := by decide +kernel
 
 theorem no152_140_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_140_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_138_c0.out)
-      (reject4 ctx b152_140_138_c1.out)
+    join (reject4 ctx b152_140_138_c0)
+      (reject4 ctx b152_140_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_137_c0 : Holds (NoRange K4 m152_140_137 84 135) := ⟨by decide +kernel⟩
+theorem b152_140_137_c0 : NoRange K4 m152_140_137 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_137_c1 : Holds (NoRange K4 m152_140_137 135 137) := ⟨by decide +kernel⟩
+theorem b152_140_137_c1 : NoRange K4 m152_140_137 135 137 := by decide +kernel
 
 theorem no152_140_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_140_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_137_c0.out)
-      (reject4 ctx b152_140_137_c1.out)
+    join (reject4 ctx b152_140_137_c0)
+      (reject4 ctx b152_140_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_136_c0 : Holds (NoRange K4 m152_140_136 84 132) := ⟨by decide +kernel⟩
+theorem b152_140_136_c0 : NoRange K4 m152_140_136 84 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_136_c1 : Holds (NoRange K4 m152_140_136 132 136) := ⟨by decide +kernel⟩
+theorem b152_140_136_c1 : NoRange K4 m152_140_136 132 136 := by decide +kernel
 
 theorem no152_140_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_140_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_136_c0.out)
-      (reject4 ctx b152_140_136_c1.out)
+    join (reject4 ctx b152_140_136_c0)
+      (reject4 ctx b152_140_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_135_c0 : Holds (NoRange K4 m152_140_135 84 130) := ⟨by decide +kernel⟩
+theorem b152_140_135_c0 : NoRange K4 m152_140_135 84 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_135_c1 : Holds (NoRange K4 m152_140_135 130 135) := ⟨by decide +kernel⟩
+theorem b152_140_135_c1 : NoRange K4 m152_140_135 130 135 := by decide +kernel
 
 theorem no152_140_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 135 m152_140_135 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_135_c0.out)
-      (reject4 ctx b152_140_135_c1.out)
+    join (reject4 ctx b152_140_135_c0)
+      (reject4 ctx b152_140_135_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_128_c0 : Holds (NoRange K4 m152_140_128 84 119) := ⟨by decide +kernel⟩
+theorem b152_140_128_c0 : NoRange K4 m152_140_128 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_128_c1 : Holds (NoRange K4 m152_140_128 119 128) := ⟨by decide +kernel⟩
+theorem b152_140_128_c1 : NoRange K4 m152_140_128 119 128 := by decide +kernel
 
 theorem no152_140_128 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 128 m152_140_128 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_140_128_c0.out)
-      (reject4 ctx b152_140_128_c1.out)
+    join (reject4 ctx b152_140_128_c0)
+      (reject4 ctx b152_140_128_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c0 : Holds (NoRange K5 m152_140 107 111) := ⟨by decide +kernel⟩
+theorem b152_140_c0 : NoRange K5 m152_140 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c1 : Holds (NoRange K5 m152_140 111 114) := ⟨by decide +kernel⟩
+theorem b152_140_c1 : NoRange K5 m152_140 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c2 : Holds (NoRange K5 m152_140 114 116) := ⟨by decide +kernel⟩
+theorem b152_140_c2 : NoRange K5 m152_140 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c3 : Holds (NoRange K5 m152_140 116 118) := ⟨by decide +kernel⟩
+theorem b152_140_c3 : NoRange K5 m152_140 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c4 : Holds (NoRange K5 m152_140 118 120) := ⟨by decide +kernel⟩
+theorem b152_140_c4 : NoRange K5 m152_140 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c5 : Holds (NoRange K5 m152_140 120 121) := ⟨by decide +kernel⟩
+theorem b152_140_c5 : NoRange K5 m152_140 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c6 : Holds (NoRange K5 m152_140 121 122) := ⟨by decide +kernel⟩
+theorem b152_140_c6 : NoRange K5 m152_140 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c7 : Holds (NoRange K5 m152_140 122 123) := ⟨by decide +kernel⟩
+theorem b152_140_c7 : NoRange K5 m152_140 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c8 : Holds (NoRange K5 m152_140 123 124) := ⟨by decide +kernel⟩
+theorem b152_140_c8 : NoRange K5 m152_140 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c9 : Holds (NoRange K5 m152_140 124 125) := ⟨by decide +kernel⟩
+theorem b152_140_c9 : NoRange K5 m152_140 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c10 : Holds (NoRange K5 m152_140 125 126) := ⟨by decide +kernel⟩
+theorem b152_140_c10 : NoRange K5 m152_140 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c11 : Holds (NoRange K5 m152_140 126 127) := ⟨by decide +kernel⟩
+theorem b152_140_c11 : NoRange K5 m152_140 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c12 : Holds (NoRange K5 m152_140 127 128) := ⟨by decide +kernel⟩
+theorem b152_140_c12 : NoRange K5 m152_140 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c14 : Holds (NoRange K5 m152_140 129 130) := ⟨by decide +kernel⟩
+theorem b152_140_c14 : NoRange K5 m152_140 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c15 : Holds (NoRange K5 m152_140 130 131) := ⟨by decide +kernel⟩
+theorem b152_140_c15 : NoRange K5 m152_140 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c16 : Holds (NoRange K5 m152_140 131 132) := ⟨by decide +kernel⟩
+theorem b152_140_c16 : NoRange K5 m152_140 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c17 : Holds (NoRange K5 m152_140 132 134) := ⟨by decide +kernel⟩
+theorem b152_140_c17 : NoRange K5 m152_140 132 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_140_c18 : Holds (NoRange K5 m152_140 134 135) := ⟨by decide +kernel⟩
+theorem b152_140_c18 : NoRange K5 m152_140 134 135 := by decide +kernel
 
 theorem no152_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 140 m152_140 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_140_c0.out)
-      (join (reject5 ctx b152_140_c1.out)
-      (reject5 ctx b152_140_c2.out)))
-      (join (reject5 ctx b152_140_c3.out)
-      (join (reject5 ctx b152_140_c4.out)
-      (reject5 ctx b152_140_c5.out))))
-      (join (join (reject5 ctx b152_140_c6.out)
-      (join (reject5 ctx b152_140_c7.out)
-      (reject5 ctx b152_140_c8.out)))
-      (join (reject5 ctx b152_140_c9.out)
-      (join (reject5 ctx b152_140_c10.out)
-      (reject5 ctx b152_140_c11.out)))))
-      (join (join (join (reject5 ctx b152_140_c12.out)
+    join (join (join (join (reject5 ctx b152_140_c0)
+      (join (reject5 ctx b152_140_c1)
+      (reject5 ctx b152_140_c2)))
+      (join (reject5 ctx b152_140_c3)
+      (join (reject5 ctx b152_140_c4)
+      (reject5 ctx b152_140_c5))))
+      (join (join (reject5 ctx b152_140_c6)
+      (join (reject5 ctx b152_140_c7)
+      (reject5 ctx b152_140_c8)))
+      (join (reject5 ctx b152_140_c9)
+      (join (reject5 ctx b152_140_c10)
+      (reject5 ctx b152_140_c11)))))
+      (join (join (join (reject5 ctx b152_140_c12)
       (join (single (no152_140_128 ctx))
-      (reject5 ctx b152_140_c14.out)))
-      (join (reject5 ctx b152_140_c15.out)
-      (join (reject5 ctx b152_140_c16.out)
-      (reject5 ctx b152_140_c17.out))))
-      (join (join (reject5 ctx b152_140_c18.out)
+      (reject5 ctx b152_140_c14)))
+      (join (reject5 ctx b152_140_c15)
+      (join (reject5 ctx b152_140_c16)
+      (reject5 ctx b152_140_c17))))
+      (join (join (reject5 ctx b152_140_c18)
       (join (single (no152_140_135 ctx))
       (single (no152_140_136 ctx))))
       (join (single (no152_140_137 ctx))
@@ -10245,1018 +10241,1018 @@ theorem no152_140 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_138_c0 : Holds (NoRange K4 m152_139_138 84 137) := ⟨by decide +kernel⟩
+theorem b152_139_138_c0 : NoRange K4 m152_139_138 84 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_138_c1 : Holds (NoRange K4 m152_139_138 137 138) := ⟨by decide +kernel⟩
+theorem b152_139_138_c1 : NoRange K4 m152_139_138 137 138 := by decide +kernel
 
 theorem no152_139_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 138 m152_139_138 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_139_138_c0.out)
-      (reject4 ctx b152_139_138_c1.out)
+    join (reject4 ctx b152_139_138_c0)
+      (reject4 ctx b152_139_138_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_137_c0 : Holds (NoRange K4 m152_139_137 84 135) := ⟨by decide +kernel⟩
+theorem b152_139_137_c0 : NoRange K4 m152_139_137 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_137_c1 : Holds (NoRange K4 m152_139_137 135 137) := ⟨by decide +kernel⟩
+theorem b152_139_137_c1 : NoRange K4 m152_139_137 135 137 := by decide +kernel
 
 theorem no152_139_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 137 m152_139_137 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_139_137_c0.out)
-      (reject4 ctx b152_139_137_c1.out)
+    join (reject4 ctx b152_139_137_c0)
+      (reject4 ctx b152_139_137_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_136_c0 : Holds (NoRange K4 m152_139_136 84 135) := ⟨by decide +kernel⟩
+theorem b152_139_136_c0 : NoRange K4 m152_139_136 84 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_136_c1 : Holds (NoRange K4 m152_139_136 135 136) := ⟨by decide +kernel⟩
+theorem b152_139_136_c1 : NoRange K4 m152_139_136 135 136 := by decide +kernel
 
 theorem no152_139_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 136 m152_139_136 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_139_136_c0.out)
-      (reject4 ctx b152_139_136_c1.out)
+    join (reject4 ctx b152_139_136_c0)
+      (reject4 ctx b152_139_136_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_133_c0 : Holds (NoRange K4 m152_139_133 84 129) := ⟨by decide +kernel⟩
+theorem b152_139_133_c0 : NoRange K4 m152_139_133 84 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_133_c1 : Holds (NoRange K4 m152_139_133 129 133) := ⟨by decide +kernel⟩
+theorem b152_139_133_c1 : NoRange K4 m152_139_133 129 133 := by decide +kernel
 
 theorem no152_139_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 133 m152_139_133 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_139_133_c0.out)
-      (reject4 ctx b152_139_133_c1.out)
+    join (reject4 ctx b152_139_133_c0)
+      (reject4 ctx b152_139_133_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_126_c0 : Holds (NoRange K4 m152_139_126 84 123) := ⟨by decide +kernel⟩
+theorem b152_139_126_c0 : NoRange K4 m152_139_126 84 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_126_c1 : Holds (NoRange K4 m152_139_126 123 126) := ⟨by decide +kernel⟩
+theorem b152_139_126_c1 : NoRange K4 m152_139_126 123 126 := by decide +kernel
 
 theorem no152_139_126 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 126 m152_139_126 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_139_126_c0.out)
-      (reject4 ctx b152_139_126_c1.out)
+    join (reject4 ctx b152_139_126_c0)
+      (reject4 ctx b152_139_126_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c0 : Holds (NoRange K5 m152_139 107 111) := ⟨by decide +kernel⟩
+theorem b152_139_c0 : NoRange K5 m152_139 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c1 : Holds (NoRange K5 m152_139 111 114) := ⟨by decide +kernel⟩
+theorem b152_139_c1 : NoRange K5 m152_139 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c2 : Holds (NoRange K5 m152_139 114 116) := ⟨by decide +kernel⟩
+theorem b152_139_c2 : NoRange K5 m152_139 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c3 : Holds (NoRange K5 m152_139 116 118) := ⟨by decide +kernel⟩
+theorem b152_139_c3 : NoRange K5 m152_139 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c4 : Holds (NoRange K5 m152_139 118 119) := ⟨by decide +kernel⟩
+theorem b152_139_c4 : NoRange K5 m152_139 118 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c5 : Holds (NoRange K5 m152_139 119 120) := ⟨by decide +kernel⟩
+theorem b152_139_c5 : NoRange K5 m152_139 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c6 : Holds (NoRange K5 m152_139 120 122) := ⟨by decide +kernel⟩
+theorem b152_139_c6 : NoRange K5 m152_139 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c7 : Holds (NoRange K5 m152_139 122 123) := ⟨by decide +kernel⟩
+theorem b152_139_c7 : NoRange K5 m152_139 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c8 : Holds (NoRange K5 m152_139 123 124) := ⟨by decide +kernel⟩
+theorem b152_139_c8 : NoRange K5 m152_139 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c9 : Holds (NoRange K5 m152_139 124 125) := ⟨by decide +kernel⟩
+theorem b152_139_c9 : NoRange K5 m152_139 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c10 : Holds (NoRange K5 m152_139 125 126) := ⟨by decide +kernel⟩
+theorem b152_139_c10 : NoRange K5 m152_139 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c12 : Holds (NoRange K5 m152_139 127 128) := ⟨by decide +kernel⟩
+theorem b152_139_c12 : NoRange K5 m152_139 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c13 : Holds (NoRange K5 m152_139 128 129) := ⟨by decide +kernel⟩
+theorem b152_139_c13 : NoRange K5 m152_139 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c14 : Holds (NoRange K5 m152_139 129 130) := ⟨by decide +kernel⟩
+theorem b152_139_c14 : NoRange K5 m152_139 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c15 : Holds (NoRange K5 m152_139 130 131) := ⟨by decide +kernel⟩
+theorem b152_139_c15 : NoRange K5 m152_139 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c16 : Holds (NoRange K5 m152_139 131 133) := ⟨by decide +kernel⟩
+theorem b152_139_c16 : NoRange K5 m152_139 131 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c18 : Holds (NoRange K5 m152_139 134 135) := ⟨by decide +kernel⟩
+theorem b152_139_c18 : NoRange K5 m152_139 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_139_c19 : Holds (NoRange K5 m152_139 135 136) := ⟨by decide +kernel⟩
+theorem b152_139_c19 : NoRange K5 m152_139 135 136 := by decide +kernel
 
 theorem no152_139 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 139 m152_139 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_139_c0.out)
-      (reject5 ctx b152_139_c1.out))
-      (join (reject5 ctx b152_139_c2.out)
-      (join (reject5 ctx b152_139_c3.out)
-      (reject5 ctx b152_139_c4.out))))
-      (join (join (reject5 ctx b152_139_c5.out)
-      (join (reject5 ctx b152_139_c6.out)
-      (reject5 ctx b152_139_c7.out)))
-      (join (reject5 ctx b152_139_c8.out)
-      (join (reject5 ctx b152_139_c9.out)
-      (reject5 ctx b152_139_c10.out)))))
+    join (join (join (join (reject5 ctx b152_139_c0)
+      (reject5 ctx b152_139_c1))
+      (join (reject5 ctx b152_139_c2)
+      (join (reject5 ctx b152_139_c3)
+      (reject5 ctx b152_139_c4))))
+      (join (join (reject5 ctx b152_139_c5)
+      (join (reject5 ctx b152_139_c6)
+      (reject5 ctx b152_139_c7)))
+      (join (reject5 ctx b152_139_c8)
+      (join (reject5 ctx b152_139_c9)
+      (reject5 ctx b152_139_c10)))))
       (join (join (join (single (no152_139_126 ctx))
-      (join (reject5 ctx b152_139_c12.out)
-      (reject5 ctx b152_139_c13.out)))
-      (join (reject5 ctx b152_139_c14.out)
-      (join (reject5 ctx b152_139_c15.out)
-      (reject5 ctx b152_139_c16.out))))
+      (join (reject5 ctx b152_139_c12)
+      (reject5 ctx b152_139_c13)))
+      (join (reject5 ctx b152_139_c14)
+      (join (reject5 ctx b152_139_c15)
+      (reject5 ctx b152_139_c16))))
       (join (join (single (no152_139_133 ctx))
-      (join (reject5 ctx b152_139_c18.out)
-      (reject5 ctx b152_139_c19.out)))
+      (join (reject5 ctx b152_139_c18)
+      (reject5 ctx b152_139_c19)))
       (join (single (no152_139_136 ctx))
       (join (single (no152_139_137 ctx))
       (single (no152_139_138 ctx))))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_124_c0 : Holds (NoRange K4 m152_138_124 84 119) := ⟨by decide +kernel⟩
+theorem b152_138_124_c0 : NoRange K4 m152_138_124 84 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_124_c1 : Holds (NoRange K4 m152_138_124 119 124) := ⟨by decide +kernel⟩
+theorem b152_138_124_c1 : NoRange K4 m152_138_124 119 124 := by decide +kernel
 
 theorem no152_138_124 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 5 124 m152_138_124 :=
   exclude (remaining := 4) ctx (by decide) <|
-    join (reject4 ctx b152_138_124_c0.out)
-      (reject4 ctx b152_138_124_c1.out)
+    join (reject4 ctx b152_138_124_c0)
+      (reject4 ctx b152_138_124_c1)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c0 : Holds (NoRange K5 m152_138 107 111) := ⟨by decide +kernel⟩
+theorem b152_138_c0 : NoRange K5 m152_138 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c1 : Holds (NoRange K5 m152_138 111 114) := ⟨by decide +kernel⟩
+theorem b152_138_c1 : NoRange K5 m152_138 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c2 : Holds (NoRange K5 m152_138 114 117) := ⟨by decide +kernel⟩
+theorem b152_138_c2 : NoRange K5 m152_138 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c3 : Holds (NoRange K5 m152_138 117 119) := ⟨by decide +kernel⟩
+theorem b152_138_c3 : NoRange K5 m152_138 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c4 : Holds (NoRange K5 m152_138 119 121) := ⟨by decide +kernel⟩
+theorem b152_138_c4 : NoRange K5 m152_138 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c5 : Holds (NoRange K5 m152_138 121 123) := ⟨by decide +kernel⟩
+theorem b152_138_c5 : NoRange K5 m152_138 121 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c6 : Holds (NoRange K5 m152_138 123 124) := ⟨by decide +kernel⟩
+theorem b152_138_c6 : NoRange K5 m152_138 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c8 : Holds (NoRange K5 m152_138 125 126) := ⟨by decide +kernel⟩
+theorem b152_138_c8 : NoRange K5 m152_138 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c9 : Holds (NoRange K5 m152_138 126 127) := ⟨by decide +kernel⟩
+theorem b152_138_c9 : NoRange K5 m152_138 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c10 : Holds (NoRange K5 m152_138 127 128) := ⟨by decide +kernel⟩
+theorem b152_138_c10 : NoRange K5 m152_138 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c11 : Holds (NoRange K5 m152_138 128 129) := ⟨by decide +kernel⟩
+theorem b152_138_c11 : NoRange K5 m152_138 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c12 : Holds (NoRange K5 m152_138 129 130) := ⟨by decide +kernel⟩
+theorem b152_138_c12 : NoRange K5 m152_138 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c13 : Holds (NoRange K5 m152_138 130 132) := ⟨by decide +kernel⟩
+theorem b152_138_c13 : NoRange K5 m152_138 130 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c14 : Holds (NoRange K5 m152_138 132 133) := ⟨by decide +kernel⟩
+theorem b152_138_c14 : NoRange K5 m152_138 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c15 : Holds (NoRange K5 m152_138 133 134) := ⟨by decide +kernel⟩
+theorem b152_138_c15 : NoRange K5 m152_138 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c16 : Holds (NoRange K5 m152_138 134 135) := ⟨by decide +kernel⟩
+theorem b152_138_c16 : NoRange K5 m152_138 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c17 : Holds (NoRange K5 m152_138 135 136) := ⟨by decide +kernel⟩
+theorem b152_138_c17 : NoRange K5 m152_138 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c18 : Holds (NoRange K5 m152_138 136 137) := ⟨by decide +kernel⟩
+theorem b152_138_c18 : NoRange K5 m152_138 136 137 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_138_c19 : Holds (NoRange K5 m152_138 137 138) := ⟨by decide +kernel⟩
+theorem b152_138_c19 : NoRange K5 m152_138 137 138 := by decide +kernel
 
 theorem no152_138 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 138 m152_138 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_138_c0.out)
-      (reject5 ctx b152_138_c1.out))
-      (join (reject5 ctx b152_138_c2.out)
-      (join (reject5 ctx b152_138_c3.out)
-      (reject5 ctx b152_138_c4.out))))
-      (join (join (reject5 ctx b152_138_c5.out)
-      (reject5 ctx b152_138_c6.out))
+    join (join (join (join (reject5 ctx b152_138_c0)
+      (reject5 ctx b152_138_c1))
+      (join (reject5 ctx b152_138_c2)
+      (join (reject5 ctx b152_138_c3)
+      (reject5 ctx b152_138_c4))))
+      (join (join (reject5 ctx b152_138_c5)
+      (reject5 ctx b152_138_c6))
       (join (single (no152_138_124 ctx))
-      (join (reject5 ctx b152_138_c8.out)
-      (reject5 ctx b152_138_c9.out)))))
-      (join (join (join (reject5 ctx b152_138_c10.out)
-      (reject5 ctx b152_138_c11.out))
-      (join (reject5 ctx b152_138_c12.out)
-      (join (reject5 ctx b152_138_c13.out)
-      (reject5 ctx b152_138_c14.out))))
-      (join (join (reject5 ctx b152_138_c15.out)
-      (reject5 ctx b152_138_c16.out))
-      (join (reject5 ctx b152_138_c17.out)
-      (join (reject5 ctx b152_138_c18.out)
-      (reject5 ctx b152_138_c19.out)))))
+      (join (reject5 ctx b152_138_c8)
+      (reject5 ctx b152_138_c9)))))
+      (join (join (join (reject5 ctx b152_138_c10)
+      (reject5 ctx b152_138_c11))
+      (join (reject5 ctx b152_138_c12)
+      (join (reject5 ctx b152_138_c13)
+      (reject5 ctx b152_138_c14))))
+      (join (join (reject5 ctx b152_138_c15)
+      (reject5 ctx b152_138_c16))
+      (join (reject5 ctx b152_138_c17)
+      (join (reject5 ctx b152_138_c18)
+      (reject5 ctx b152_138_c19)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c0 : Holds (NoRange K5 m152_137 107 111) := ⟨by decide +kernel⟩
+theorem b152_137_c0 : NoRange K5 m152_137 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c1 : Holds (NoRange K5 m152_137 111 114) := ⟨by decide +kernel⟩
+theorem b152_137_c1 : NoRange K5 m152_137 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c2 : Holds (NoRange K5 m152_137 114 116) := ⟨by decide +kernel⟩
+theorem b152_137_c2 : NoRange K5 m152_137 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c3 : Holds (NoRange K5 m152_137 116 118) := ⟨by decide +kernel⟩
+theorem b152_137_c3 : NoRange K5 m152_137 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c4 : Holds (NoRange K5 m152_137 118 120) := ⟨by decide +kernel⟩
+theorem b152_137_c4 : NoRange K5 m152_137 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c5 : Holds (NoRange K5 m152_137 120 122) := ⟨by decide +kernel⟩
+theorem b152_137_c5 : NoRange K5 m152_137 120 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c6 : Holds (NoRange K5 m152_137 122 123) := ⟨by decide +kernel⟩
+theorem b152_137_c6 : NoRange K5 m152_137 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c7 : Holds (NoRange K5 m152_137 123 124) := ⟨by decide +kernel⟩
+theorem b152_137_c7 : NoRange K5 m152_137 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c8 : Holds (NoRange K5 m152_137 124 125) := ⟨by decide +kernel⟩
+theorem b152_137_c8 : NoRange K5 m152_137 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c9 : Holds (NoRange K5 m152_137 125 126) := ⟨by decide +kernel⟩
+theorem b152_137_c9 : NoRange K5 m152_137 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c10 : Holds (NoRange K5 m152_137 126 127) := ⟨by decide +kernel⟩
+theorem b152_137_c10 : NoRange K5 m152_137 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c11 : Holds (NoRange K5 m152_137 127 128) := ⟨by decide +kernel⟩
+theorem b152_137_c11 : NoRange K5 m152_137 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c12 : Holds (NoRange K5 m152_137 128 129) := ⟨by decide +kernel⟩
+theorem b152_137_c12 : NoRange K5 m152_137 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c13 : Holds (NoRange K5 m152_137 129 131) := ⟨by decide +kernel⟩
+theorem b152_137_c13 : NoRange K5 m152_137 129 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c14 : Holds (NoRange K5 m152_137 131 132) := ⟨by decide +kernel⟩
+theorem b152_137_c14 : NoRange K5 m152_137 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c15 : Holds (NoRange K5 m152_137 132 133) := ⟨by decide +kernel⟩
+theorem b152_137_c15 : NoRange K5 m152_137 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c16 : Holds (NoRange K5 m152_137 133 134) := ⟨by decide +kernel⟩
+theorem b152_137_c16 : NoRange K5 m152_137 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c17 : Holds (NoRange K5 m152_137 134 135) := ⟨by decide +kernel⟩
+theorem b152_137_c17 : NoRange K5 m152_137 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c18 : Holds (NoRange K5 m152_137 135 136) := ⟨by decide +kernel⟩
+theorem b152_137_c18 : NoRange K5 m152_137 135 136 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_137_c19 : Holds (NoRange K5 m152_137 136 137) := ⟨by decide +kernel⟩
+theorem b152_137_c19 : NoRange K5 m152_137 136 137 := by decide +kernel
 
 theorem no152_137 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 137 m152_137 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_137_c0.out)
-      (reject5 ctx b152_137_c1.out))
-      (join (reject5 ctx b152_137_c2.out)
-      (join (reject5 ctx b152_137_c3.out)
-      (reject5 ctx b152_137_c4.out))))
-      (join (join (reject5 ctx b152_137_c5.out)
-      (reject5 ctx b152_137_c6.out))
-      (join (reject5 ctx b152_137_c7.out)
-      (join (reject5 ctx b152_137_c8.out)
-      (reject5 ctx b152_137_c9.out)))))
-      (join (join (join (reject5 ctx b152_137_c10.out)
-      (reject5 ctx b152_137_c11.out))
-      (join (reject5 ctx b152_137_c12.out)
-      (join (reject5 ctx b152_137_c13.out)
-      (reject5 ctx b152_137_c14.out))))
-      (join (join (reject5 ctx b152_137_c15.out)
-      (reject5 ctx b152_137_c16.out))
-      (join (reject5 ctx b152_137_c17.out)
-      (join (reject5 ctx b152_137_c18.out)
-      (reject5 ctx b152_137_c19.out)))))
+    join (join (join (join (reject5 ctx b152_137_c0)
+      (reject5 ctx b152_137_c1))
+      (join (reject5 ctx b152_137_c2)
+      (join (reject5 ctx b152_137_c3)
+      (reject5 ctx b152_137_c4))))
+      (join (join (reject5 ctx b152_137_c5)
+      (reject5 ctx b152_137_c6))
+      (join (reject5 ctx b152_137_c7)
+      (join (reject5 ctx b152_137_c8)
+      (reject5 ctx b152_137_c9)))))
+      (join (join (join (reject5 ctx b152_137_c10)
+      (reject5 ctx b152_137_c11))
+      (join (reject5 ctx b152_137_c12)
+      (join (reject5 ctx b152_137_c13)
+      (reject5 ctx b152_137_c14))))
+      (join (join (reject5 ctx b152_137_c15)
+      (reject5 ctx b152_137_c16))
+      (join (reject5 ctx b152_137_c17)
+      (join (reject5 ctx b152_137_c18)
+      (reject5 ctx b152_137_c19)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c0 : Holds (NoRange K5 m152_136 107 111) := ⟨by decide +kernel⟩
+theorem b152_136_c0 : NoRange K5 m152_136 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c1 : Holds (NoRange K5 m152_136 111 113) := ⟨by decide +kernel⟩
+theorem b152_136_c1 : NoRange K5 m152_136 111 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c2 : Holds (NoRange K5 m152_136 113 115) := ⟨by decide +kernel⟩
+theorem b152_136_c2 : NoRange K5 m152_136 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c3 : Holds (NoRange K5 m152_136 115 117) := ⟨by decide +kernel⟩
+theorem b152_136_c3 : NoRange K5 m152_136 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c4 : Holds (NoRange K5 m152_136 117 119) := ⟨by decide +kernel⟩
+theorem b152_136_c4 : NoRange K5 m152_136 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c5 : Holds (NoRange K5 m152_136 119 120) := ⟨by decide +kernel⟩
+theorem b152_136_c5 : NoRange K5 m152_136 119 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c6 : Holds (NoRange K5 m152_136 120 121) := ⟨by decide +kernel⟩
+theorem b152_136_c6 : NoRange K5 m152_136 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c7 : Holds (NoRange K5 m152_136 121 122) := ⟨by decide +kernel⟩
+theorem b152_136_c7 : NoRange K5 m152_136 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c8 : Holds (NoRange K5 m152_136 122 123) := ⟨by decide +kernel⟩
+theorem b152_136_c8 : NoRange K5 m152_136 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c9 : Holds (NoRange K5 m152_136 123 124) := ⟨by decide +kernel⟩
+theorem b152_136_c9 : NoRange K5 m152_136 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c10 : Holds (NoRange K5 m152_136 124 125) := ⟨by decide +kernel⟩
+theorem b152_136_c10 : NoRange K5 m152_136 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c11 : Holds (NoRange K5 m152_136 125 126) := ⟨by decide +kernel⟩
+theorem b152_136_c11 : NoRange K5 m152_136 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c12 : Holds (NoRange K5 m152_136 126 127) := ⟨by decide +kernel⟩
+theorem b152_136_c12 : NoRange K5 m152_136 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c13 : Holds (NoRange K5 m152_136 127 128) := ⟨by decide +kernel⟩
+theorem b152_136_c13 : NoRange K5 m152_136 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c14 : Holds (NoRange K5 m152_136 128 130) := ⟨by decide +kernel⟩
+theorem b152_136_c14 : NoRange K5 m152_136 128 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c15 : Holds (NoRange K5 m152_136 130 131) := ⟨by decide +kernel⟩
+theorem b152_136_c15 : NoRange K5 m152_136 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c16 : Holds (NoRange K5 m152_136 131 132) := ⟨by decide +kernel⟩
+theorem b152_136_c16 : NoRange K5 m152_136 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c17 : Holds (NoRange K5 m152_136 132 133) := ⟨by decide +kernel⟩
+theorem b152_136_c17 : NoRange K5 m152_136 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c18 : Holds (NoRange K5 m152_136 133 134) := ⟨by decide +kernel⟩
+theorem b152_136_c18 : NoRange K5 m152_136 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c19 : Holds (NoRange K5 m152_136 134 135) := ⟨by decide +kernel⟩
+theorem b152_136_c19 : NoRange K5 m152_136 134 135 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_136_c20 : Holds (NoRange K5 m152_136 135 136) := ⟨by decide +kernel⟩
+theorem b152_136_c20 : NoRange K5 m152_136 135 136 := by decide +kernel
 
 theorem no152_136 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 136 m152_136 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_136_c0.out)
-      (reject5 ctx b152_136_c1.out))
-      (join (reject5 ctx b152_136_c2.out)
-      (join (reject5 ctx b152_136_c3.out)
-      (reject5 ctx b152_136_c4.out))))
-      (join (join (reject5 ctx b152_136_c5.out)
-      (reject5 ctx b152_136_c6.out))
-      (join (reject5 ctx b152_136_c7.out)
-      (join (reject5 ctx b152_136_c8.out)
-      (reject5 ctx b152_136_c9.out)))))
-      (join (join (join (reject5 ctx b152_136_c10.out)
-      (reject5 ctx b152_136_c11.out))
-      (join (reject5 ctx b152_136_c12.out)
-      (join (reject5 ctx b152_136_c13.out)
-      (reject5 ctx b152_136_c14.out))))
-      (join (join (reject5 ctx b152_136_c15.out)
-      (join (reject5 ctx b152_136_c16.out)
-      (reject5 ctx b152_136_c17.out)))
-      (join (reject5 ctx b152_136_c18.out)
-      (join (reject5 ctx b152_136_c19.out)
-      (reject5 ctx b152_136_c20.out)))))
+    join (join (join (join (reject5 ctx b152_136_c0)
+      (reject5 ctx b152_136_c1))
+      (join (reject5 ctx b152_136_c2)
+      (join (reject5 ctx b152_136_c3)
+      (reject5 ctx b152_136_c4))))
+      (join (join (reject5 ctx b152_136_c5)
+      (reject5 ctx b152_136_c6))
+      (join (reject5 ctx b152_136_c7)
+      (join (reject5 ctx b152_136_c8)
+      (reject5 ctx b152_136_c9)))))
+      (join (join (join (reject5 ctx b152_136_c10)
+      (reject5 ctx b152_136_c11))
+      (join (reject5 ctx b152_136_c12)
+      (join (reject5 ctx b152_136_c13)
+      (reject5 ctx b152_136_c14))))
+      (join (join (reject5 ctx b152_136_c15)
+      (join (reject5 ctx b152_136_c16)
+      (reject5 ctx b152_136_c17)))
+      (join (reject5 ctx b152_136_c18)
+      (join (reject5 ctx b152_136_c19)
+      (reject5 ctx b152_136_c20)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c0 : Holds (NoRange K5 m152_135 107 111) := ⟨by decide +kernel⟩
+theorem b152_135_c0 : NoRange K5 m152_135 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c1 : Holds (NoRange K5 m152_135 111 114) := ⟨by decide +kernel⟩
+theorem b152_135_c1 : NoRange K5 m152_135 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c2 : Holds (NoRange K5 m152_135 114 117) := ⟨by decide +kernel⟩
+theorem b152_135_c2 : NoRange K5 m152_135 114 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c3 : Holds (NoRange K5 m152_135 117 118) := ⟨by decide +kernel⟩
+theorem b152_135_c3 : NoRange K5 m152_135 117 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c4 : Holds (NoRange K5 m152_135 118 119) := ⟨by decide +kernel⟩
+theorem b152_135_c4 : NoRange K5 m152_135 118 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c5 : Holds (NoRange K5 m152_135 119 121) := ⟨by decide +kernel⟩
+theorem b152_135_c5 : NoRange K5 m152_135 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c6 : Holds (NoRange K5 m152_135 121 122) := ⟨by decide +kernel⟩
+theorem b152_135_c6 : NoRange K5 m152_135 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c7 : Holds (NoRange K5 m152_135 122 123) := ⟨by decide +kernel⟩
+theorem b152_135_c7 : NoRange K5 m152_135 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c8 : Holds (NoRange K5 m152_135 123 124) := ⟨by decide +kernel⟩
+theorem b152_135_c8 : NoRange K5 m152_135 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c9 : Holds (NoRange K5 m152_135 124 125) := ⟨by decide +kernel⟩
+theorem b152_135_c9 : NoRange K5 m152_135 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c10 : Holds (NoRange K5 m152_135 125 126) := ⟨by decide +kernel⟩
+theorem b152_135_c10 : NoRange K5 m152_135 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c11 : Holds (NoRange K5 m152_135 126 127) := ⟨by decide +kernel⟩
+theorem b152_135_c11 : NoRange K5 m152_135 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c12 : Holds (NoRange K5 m152_135 127 129) := ⟨by decide +kernel⟩
+theorem b152_135_c12 : NoRange K5 m152_135 127 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c13 : Holds (NoRange K5 m152_135 129 130) := ⟨by decide +kernel⟩
+theorem b152_135_c13 : NoRange K5 m152_135 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c14 : Holds (NoRange K5 m152_135 130 131) := ⟨by decide +kernel⟩
+theorem b152_135_c14 : NoRange K5 m152_135 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c15 : Holds (NoRange K5 m152_135 131 132) := ⟨by decide +kernel⟩
+theorem b152_135_c15 : NoRange K5 m152_135 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c16 : Holds (NoRange K5 m152_135 132 133) := ⟨by decide +kernel⟩
+theorem b152_135_c16 : NoRange K5 m152_135 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c17 : Holds (NoRange K5 m152_135 133 134) := ⟨by decide +kernel⟩
+theorem b152_135_c17 : NoRange K5 m152_135 133 134 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_135_c18 : Holds (NoRange K5 m152_135 134 135) := ⟨by decide +kernel⟩
+theorem b152_135_c18 : NoRange K5 m152_135 134 135 := by decide +kernel
 
 theorem no152_135 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 135 m152_135 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_135_c0.out)
-      (reject5 ctx b152_135_c1.out))
-      (join (reject5 ctx b152_135_c2.out)
-      (reject5 ctx b152_135_c3.out)))
-      (join (join (reject5 ctx b152_135_c4.out)
-      (reject5 ctx b152_135_c5.out))
-      (join (reject5 ctx b152_135_c6.out)
-      (join (reject5 ctx b152_135_c7.out)
-      (reject5 ctx b152_135_c8.out)))))
-      (join (join (join (reject5 ctx b152_135_c9.out)
-      (reject5 ctx b152_135_c10.out))
-      (join (reject5 ctx b152_135_c11.out)
-      (join (reject5 ctx b152_135_c12.out)
-      (reject5 ctx b152_135_c13.out))))
-      (join (join (reject5 ctx b152_135_c14.out)
-      (reject5 ctx b152_135_c15.out))
-      (join (reject5 ctx b152_135_c16.out)
-      (join (reject5 ctx b152_135_c17.out)
-      (reject5 ctx b152_135_c18.out)))))
+    join (join (join (join (reject5 ctx b152_135_c0)
+      (reject5 ctx b152_135_c1))
+      (join (reject5 ctx b152_135_c2)
+      (reject5 ctx b152_135_c3)))
+      (join (join (reject5 ctx b152_135_c4)
+      (reject5 ctx b152_135_c5))
+      (join (reject5 ctx b152_135_c6)
+      (join (reject5 ctx b152_135_c7)
+      (reject5 ctx b152_135_c8)))))
+      (join (join (join (reject5 ctx b152_135_c9)
+      (reject5 ctx b152_135_c10))
+      (join (reject5 ctx b152_135_c11)
+      (join (reject5 ctx b152_135_c12)
+      (reject5 ctx b152_135_c13))))
+      (join (join (reject5 ctx b152_135_c14)
+      (reject5 ctx b152_135_c15))
+      (join (reject5 ctx b152_135_c16)
+      (join (reject5 ctx b152_135_c17)
+      (reject5 ctx b152_135_c18)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c0 : Holds (NoRange K5 m152_134 107 110) := ⟨by decide +kernel⟩
+theorem b152_134_c0 : NoRange K5 m152_134 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c1 : Holds (NoRange K5 m152_134 110 113) := ⟨by decide +kernel⟩
+theorem b152_134_c1 : NoRange K5 m152_134 110 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c2 : Holds (NoRange K5 m152_134 113 115) := ⟨by decide +kernel⟩
+theorem b152_134_c2 : NoRange K5 m152_134 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c3 : Holds (NoRange K5 m152_134 115 117) := ⟨by decide +kernel⟩
+theorem b152_134_c3 : NoRange K5 m152_134 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c4 : Holds (NoRange K5 m152_134 117 119) := ⟨by decide +kernel⟩
+theorem b152_134_c4 : NoRange K5 m152_134 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c5 : Holds (NoRange K5 m152_134 119 121) := ⟨by decide +kernel⟩
+theorem b152_134_c5 : NoRange K5 m152_134 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c6 : Holds (NoRange K5 m152_134 121 122) := ⟨by decide +kernel⟩
+theorem b152_134_c6 : NoRange K5 m152_134 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c7 : Holds (NoRange K5 m152_134 122 123) := ⟨by decide +kernel⟩
+theorem b152_134_c7 : NoRange K5 m152_134 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c8 : Holds (NoRange K5 m152_134 123 124) := ⟨by decide +kernel⟩
+theorem b152_134_c8 : NoRange K5 m152_134 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c9 : Holds (NoRange K5 m152_134 124 125) := ⟨by decide +kernel⟩
+theorem b152_134_c9 : NoRange K5 m152_134 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c10 : Holds (NoRange K5 m152_134 125 126) := ⟨by decide +kernel⟩
+theorem b152_134_c10 : NoRange K5 m152_134 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c11 : Holds (NoRange K5 m152_134 126 128) := ⟨by decide +kernel⟩
+theorem b152_134_c11 : NoRange K5 m152_134 126 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c12 : Holds (NoRange K5 m152_134 128 129) := ⟨by decide +kernel⟩
+theorem b152_134_c12 : NoRange K5 m152_134 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c13 : Holds (NoRange K5 m152_134 129 130) := ⟨by decide +kernel⟩
+theorem b152_134_c13 : NoRange K5 m152_134 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c14 : Holds (NoRange K5 m152_134 130 131) := ⟨by decide +kernel⟩
+theorem b152_134_c14 : NoRange K5 m152_134 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c15 : Holds (NoRange K5 m152_134 131 132) := ⟨by decide +kernel⟩
+theorem b152_134_c15 : NoRange K5 m152_134 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c16 : Holds (NoRange K5 m152_134 132 133) := ⟨by decide +kernel⟩
+theorem b152_134_c16 : NoRange K5 m152_134 132 133 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_134_c17 : Holds (NoRange K5 m152_134 133 134) := ⟨by decide +kernel⟩
+theorem b152_134_c17 : NoRange K5 m152_134 133 134 := by decide +kernel
 
 theorem no152_134 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 134 m152_134 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_134_c0.out)
-      (reject5 ctx b152_134_c1.out))
-      (join (reject5 ctx b152_134_c2.out)
-      (reject5 ctx b152_134_c3.out)))
-      (join (join (reject5 ctx b152_134_c4.out)
-      (reject5 ctx b152_134_c5.out))
-      (join (reject5 ctx b152_134_c6.out)
-      (join (reject5 ctx b152_134_c7.out)
-      (reject5 ctx b152_134_c8.out)))))
-      (join (join (join (reject5 ctx b152_134_c9.out)
-      (reject5 ctx b152_134_c10.out))
-      (join (reject5 ctx b152_134_c11.out)
-      (reject5 ctx b152_134_c12.out)))
-      (join (join (reject5 ctx b152_134_c13.out)
-      (reject5 ctx b152_134_c14.out))
-      (join (reject5 ctx b152_134_c15.out)
-      (join (reject5 ctx b152_134_c16.out)
-      (reject5 ctx b152_134_c17.out)))))
+    join (join (join (join (reject5 ctx b152_134_c0)
+      (reject5 ctx b152_134_c1))
+      (join (reject5 ctx b152_134_c2)
+      (reject5 ctx b152_134_c3)))
+      (join (join (reject5 ctx b152_134_c4)
+      (reject5 ctx b152_134_c5))
+      (join (reject5 ctx b152_134_c6)
+      (join (reject5 ctx b152_134_c7)
+      (reject5 ctx b152_134_c8)))))
+      (join (join (join (reject5 ctx b152_134_c9)
+      (reject5 ctx b152_134_c10))
+      (join (reject5 ctx b152_134_c11)
+      (reject5 ctx b152_134_c12)))
+      (join (join (reject5 ctx b152_134_c13)
+      (reject5 ctx b152_134_c14))
+      (join (reject5 ctx b152_134_c15)
+      (join (reject5 ctx b152_134_c16)
+      (reject5 ctx b152_134_c17)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c0 : Holds (NoRange K5 m152_133 107 111) := ⟨by decide +kernel⟩
+theorem b152_133_c0 : NoRange K5 m152_133 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c1 : Holds (NoRange K5 m152_133 111 114) := ⟨by decide +kernel⟩
+theorem b152_133_c1 : NoRange K5 m152_133 111 114 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c2 : Holds (NoRange K5 m152_133 114 116) := ⟨by decide +kernel⟩
+theorem b152_133_c2 : NoRange K5 m152_133 114 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c3 : Holds (NoRange K5 m152_133 116 118) := ⟨by decide +kernel⟩
+theorem b152_133_c3 : NoRange K5 m152_133 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c4 : Holds (NoRange K5 m152_133 118 120) := ⟨by decide +kernel⟩
+theorem b152_133_c4 : NoRange K5 m152_133 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c5 : Holds (NoRange K5 m152_133 120 121) := ⟨by decide +kernel⟩
+theorem b152_133_c5 : NoRange K5 m152_133 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c6 : Holds (NoRange K5 m152_133 121 122) := ⟨by decide +kernel⟩
+theorem b152_133_c6 : NoRange K5 m152_133 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c7 : Holds (NoRange K5 m152_133 122 123) := ⟨by decide +kernel⟩
+theorem b152_133_c7 : NoRange K5 m152_133 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c8 : Holds (NoRange K5 m152_133 123 124) := ⟨by decide +kernel⟩
+theorem b152_133_c8 : NoRange K5 m152_133 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c9 : Holds (NoRange K5 m152_133 124 125) := ⟨by decide +kernel⟩
+theorem b152_133_c9 : NoRange K5 m152_133 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c10 : Holds (NoRange K5 m152_133 125 127) := ⟨by decide +kernel⟩
+theorem b152_133_c10 : NoRange K5 m152_133 125 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c11 : Holds (NoRange K5 m152_133 127 128) := ⟨by decide +kernel⟩
+theorem b152_133_c11 : NoRange K5 m152_133 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c12 : Holds (NoRange K5 m152_133 128 129) := ⟨by decide +kernel⟩
+theorem b152_133_c12 : NoRange K5 m152_133 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c13 : Holds (NoRange K5 m152_133 129 130) := ⟨by decide +kernel⟩
+theorem b152_133_c13 : NoRange K5 m152_133 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c14 : Holds (NoRange K5 m152_133 130 131) := ⟨by decide +kernel⟩
+theorem b152_133_c14 : NoRange K5 m152_133 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c15 : Holds (NoRange K5 m152_133 131 132) := ⟨by decide +kernel⟩
+theorem b152_133_c15 : NoRange K5 m152_133 131 132 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_133_c16 : Holds (NoRange K5 m152_133 132 133) := ⟨by decide +kernel⟩
+theorem b152_133_c16 : NoRange K5 m152_133 132 133 := by decide +kernel
 
 theorem no152_133 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 133 m152_133 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_133_c0.out)
-      (reject5 ctx b152_133_c1.out))
-      (join (reject5 ctx b152_133_c2.out)
-      (reject5 ctx b152_133_c3.out)))
-      (join (join (reject5 ctx b152_133_c4.out)
-      (reject5 ctx b152_133_c5.out))
-      (join (reject5 ctx b152_133_c6.out)
-      (reject5 ctx b152_133_c7.out))))
-      (join (join (join (reject5 ctx b152_133_c8.out)
-      (reject5 ctx b152_133_c9.out))
-      (join (reject5 ctx b152_133_c10.out)
-      (reject5 ctx b152_133_c11.out)))
-      (join (join (reject5 ctx b152_133_c12.out)
-      (reject5 ctx b152_133_c13.out))
-      (join (reject5 ctx b152_133_c14.out)
-      (join (reject5 ctx b152_133_c15.out)
-      (reject5 ctx b152_133_c16.out)))))
+    join (join (join (join (reject5 ctx b152_133_c0)
+      (reject5 ctx b152_133_c1))
+      (join (reject5 ctx b152_133_c2)
+      (reject5 ctx b152_133_c3)))
+      (join (join (reject5 ctx b152_133_c4)
+      (reject5 ctx b152_133_c5))
+      (join (reject5 ctx b152_133_c6)
+      (reject5 ctx b152_133_c7))))
+      (join (join (join (reject5 ctx b152_133_c8)
+      (reject5 ctx b152_133_c9))
+      (join (reject5 ctx b152_133_c10)
+      (reject5 ctx b152_133_c11)))
+      (join (join (reject5 ctx b152_133_c12)
+      (reject5 ctx b152_133_c13))
+      (join (reject5 ctx b152_133_c14)
+      (join (reject5 ctx b152_133_c15)
+      (reject5 ctx b152_133_c16)))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c0 : Holds (NoRange K5 m152_132 107 111) := ⟨by decide +kernel⟩
+theorem b152_132_c0 : NoRange K5 m152_132 107 111 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c1 : Holds (NoRange K5 m152_132 111 113) := ⟨by decide +kernel⟩
+theorem b152_132_c1 : NoRange K5 m152_132 111 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c2 : Holds (NoRange K5 m152_132 113 116) := ⟨by decide +kernel⟩
+theorem b152_132_c2 : NoRange K5 m152_132 113 116 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c3 : Holds (NoRange K5 m152_132 116 118) := ⟨by decide +kernel⟩
+theorem b152_132_c3 : NoRange K5 m152_132 116 118 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c4 : Holds (NoRange K5 m152_132 118 120) := ⟨by decide +kernel⟩
+theorem b152_132_c4 : NoRange K5 m152_132 118 120 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c5 : Holds (NoRange K5 m152_132 120 121) := ⟨by decide +kernel⟩
+theorem b152_132_c5 : NoRange K5 m152_132 120 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c6 : Holds (NoRange K5 m152_132 121 122) := ⟨by decide +kernel⟩
+theorem b152_132_c6 : NoRange K5 m152_132 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c7 : Holds (NoRange K5 m152_132 122 123) := ⟨by decide +kernel⟩
+theorem b152_132_c7 : NoRange K5 m152_132 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c8 : Holds (NoRange K5 m152_132 123 124) := ⟨by decide +kernel⟩
+theorem b152_132_c8 : NoRange K5 m152_132 123 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c9 : Holds (NoRange K5 m152_132 124 126) := ⟨by decide +kernel⟩
+theorem b152_132_c9 : NoRange K5 m152_132 124 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c10 : Holds (NoRange K5 m152_132 126 127) := ⟨by decide +kernel⟩
+theorem b152_132_c10 : NoRange K5 m152_132 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c11 : Holds (NoRange K5 m152_132 127 128) := ⟨by decide +kernel⟩
+theorem b152_132_c11 : NoRange K5 m152_132 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c12 : Holds (NoRange K5 m152_132 128 129) := ⟨by decide +kernel⟩
+theorem b152_132_c12 : NoRange K5 m152_132 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c13 : Holds (NoRange K5 m152_132 129 130) := ⟨by decide +kernel⟩
+theorem b152_132_c13 : NoRange K5 m152_132 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c14 : Holds (NoRange K5 m152_132 130 131) := ⟨by decide +kernel⟩
+theorem b152_132_c14 : NoRange K5 m152_132 130 131 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_132_c15 : Holds (NoRange K5 m152_132 131 132) := ⟨by decide +kernel⟩
+theorem b152_132_c15 : NoRange K5 m152_132 131 132 := by decide +kernel
 
 theorem no152_132 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 132 m152_132 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (join (reject5 ctx b152_132_c0.out)
-      (reject5 ctx b152_132_c1.out))
-      (join (reject5 ctx b152_132_c2.out)
-      (reject5 ctx b152_132_c3.out)))
-      (join (join (reject5 ctx b152_132_c4.out)
-      (reject5 ctx b152_132_c5.out))
-      (join (reject5 ctx b152_132_c6.out)
-      (reject5 ctx b152_132_c7.out))))
-      (join (join (join (reject5 ctx b152_132_c8.out)
-      (reject5 ctx b152_132_c9.out))
-      (join (reject5 ctx b152_132_c10.out)
-      (reject5 ctx b152_132_c11.out)))
-      (join (join (reject5 ctx b152_132_c12.out)
-      (reject5 ctx b152_132_c13.out))
-      (join (reject5 ctx b152_132_c14.out)
-      (reject5 ctx b152_132_c15.out))))
+    join (join (join (join (reject5 ctx b152_132_c0)
+      (reject5 ctx b152_132_c1))
+      (join (reject5 ctx b152_132_c2)
+      (reject5 ctx b152_132_c3)))
+      (join (join (reject5 ctx b152_132_c4)
+      (reject5 ctx b152_132_c5))
+      (join (reject5 ctx b152_132_c6)
+      (reject5 ctx b152_132_c7))))
+      (join (join (join (reject5 ctx b152_132_c8)
+      (reject5 ctx b152_132_c9))
+      (join (reject5 ctx b152_132_c10)
+      (reject5 ctx b152_132_c11)))
+      (join (join (reject5 ctx b152_132_c12)
+      (reject5 ctx b152_132_c13))
+      (join (reject5 ctx b152_132_c14)
+      (reject5 ctx b152_132_c15))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c0 : Holds (NoRange K5 m152_131 107 110) := ⟨by decide +kernel⟩
+theorem b152_131_c0 : NoRange K5 m152_131 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c1 : Holds (NoRange K5 m152_131 110 112) := ⟨by decide +kernel⟩
+theorem b152_131_c1 : NoRange K5 m152_131 110 112 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c2 : Holds (NoRange K5 m152_131 112 115) := ⟨by decide +kernel⟩
+theorem b152_131_c2 : NoRange K5 m152_131 112 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c3 : Holds (NoRange K5 m152_131 115 117) := ⟨by decide +kernel⟩
+theorem b152_131_c3 : NoRange K5 m152_131 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c4 : Holds (NoRange K5 m152_131 117 119) := ⟨by decide +kernel⟩
+theorem b152_131_c4 : NoRange K5 m152_131 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c5 : Holds (NoRange K5 m152_131 119 121) := ⟨by decide +kernel⟩
+theorem b152_131_c5 : NoRange K5 m152_131 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c6 : Holds (NoRange K5 m152_131 121 122) := ⟨by decide +kernel⟩
+theorem b152_131_c6 : NoRange K5 m152_131 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c7 : Holds (NoRange K5 m152_131 122 123) := ⟨by decide +kernel⟩
+theorem b152_131_c7 : NoRange K5 m152_131 122 123 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c8 : Holds (NoRange K5 m152_131 123 125) := ⟨by decide +kernel⟩
+theorem b152_131_c8 : NoRange K5 m152_131 123 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c9 : Holds (NoRange K5 m152_131 125 126) := ⟨by decide +kernel⟩
+theorem b152_131_c9 : NoRange K5 m152_131 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c10 : Holds (NoRange K5 m152_131 126 127) := ⟨by decide +kernel⟩
+theorem b152_131_c10 : NoRange K5 m152_131 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c11 : Holds (NoRange K5 m152_131 127 128) := ⟨by decide +kernel⟩
+theorem b152_131_c11 : NoRange K5 m152_131 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c12 : Holds (NoRange K5 m152_131 128 129) := ⟨by decide +kernel⟩
+theorem b152_131_c12 : NoRange K5 m152_131 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c13 : Holds (NoRange K5 m152_131 129 130) := ⟨by decide +kernel⟩
+theorem b152_131_c13 : NoRange K5 m152_131 129 130 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_131_c14 : Holds (NoRange K5 m152_131 130 131) := ⟨by decide +kernel⟩
+theorem b152_131_c14 : NoRange K5 m152_131 130 131 := by decide +kernel
 
 theorem no152_131 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 131 m152_131 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b152_131_c0.out)
-      (join (reject5 ctx b152_131_c1.out)
-      (reject5 ctx b152_131_c2.out)))
-      (join (join (reject5 ctx b152_131_c3.out)
-      (reject5 ctx b152_131_c4.out))
-      (join (reject5 ctx b152_131_c5.out)
-      (reject5 ctx b152_131_c6.out))))
-      (join (join (join (reject5 ctx b152_131_c7.out)
-      (reject5 ctx b152_131_c8.out))
-      (join (reject5 ctx b152_131_c9.out)
-      (reject5 ctx b152_131_c10.out)))
-      (join (join (reject5 ctx b152_131_c11.out)
-      (reject5 ctx b152_131_c12.out))
-      (join (reject5 ctx b152_131_c13.out)
-      (reject5 ctx b152_131_c14.out))))
+    join (join (join (reject5 ctx b152_131_c0)
+      (join (reject5 ctx b152_131_c1)
+      (reject5 ctx b152_131_c2)))
+      (join (join (reject5 ctx b152_131_c3)
+      (reject5 ctx b152_131_c4))
+      (join (reject5 ctx b152_131_c5)
+      (reject5 ctx b152_131_c6))))
+      (join (join (join (reject5 ctx b152_131_c7)
+      (reject5 ctx b152_131_c8))
+      (join (reject5 ctx b152_131_c9)
+      (reject5 ctx b152_131_c10)))
+      (join (join (reject5 ctx b152_131_c11)
+      (reject5 ctx b152_131_c12))
+      (join (reject5 ctx b152_131_c13)
+      (reject5 ctx b152_131_c14))))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c0 : Holds (NoRange K5 m152_130 107 110) := ⟨by decide +kernel⟩
+theorem b152_130_c0 : NoRange K5 m152_130 107 110 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c1 : Holds (NoRange K5 m152_130 110 113) := ⟨by decide +kernel⟩
+theorem b152_130_c1 : NoRange K5 m152_130 110 113 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c2 : Holds (NoRange K5 m152_130 113 115) := ⟨by decide +kernel⟩
+theorem b152_130_c2 : NoRange K5 m152_130 113 115 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c3 : Holds (NoRange K5 m152_130 115 117) := ⟨by decide +kernel⟩
+theorem b152_130_c3 : NoRange K5 m152_130 115 117 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c4 : Holds (NoRange K5 m152_130 117 119) := ⟨by decide +kernel⟩
+theorem b152_130_c4 : NoRange K5 m152_130 117 119 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c5 : Holds (NoRange K5 m152_130 119 121) := ⟨by decide +kernel⟩
+theorem b152_130_c5 : NoRange K5 m152_130 119 121 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c6 : Holds (NoRange K5 m152_130 121 122) := ⟨by decide +kernel⟩
+theorem b152_130_c6 : NoRange K5 m152_130 121 122 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c7 : Holds (NoRange K5 m152_130 122 124) := ⟨by decide +kernel⟩
+theorem b152_130_c7 : NoRange K5 m152_130 122 124 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c8 : Holds (NoRange K5 m152_130 124 125) := ⟨by decide +kernel⟩
+theorem b152_130_c8 : NoRange K5 m152_130 124 125 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c9 : Holds (NoRange K5 m152_130 125 126) := ⟨by decide +kernel⟩
+theorem b152_130_c9 : NoRange K5 m152_130 125 126 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c10 : Holds (NoRange K5 m152_130 126 127) := ⟨by decide +kernel⟩
+theorem b152_130_c10 : NoRange K5 m152_130 126 127 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c11 : Holds (NoRange K5 m152_130 127 128) := ⟨by decide +kernel⟩
+theorem b152_130_c11 : NoRange K5 m152_130 127 128 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c12 : Holds (NoRange K5 m152_130 128 129) := ⟨by decide +kernel⟩
+theorem b152_130_c12 : NoRange K5 m152_130 128 129 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
-def b152_130_c13 : Holds (NoRange K5 m152_130 129 130) := ⟨by decide +kernel⟩
+theorem b152_130_c13 : NoRange K5 m152_130 129 130 := by decide +kernel
 
 theorem no152_130 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 6 130 m152_130 :=
   exclude (remaining := 5) ctx (by decide) <|
-    join (join (join (reject5 ctx b152_130_c0.out)
-      (join (reject5 ctx b152_130_c1.out)
-      (reject5 ctx b152_130_c2.out)))
-      (join (join (reject5 ctx b152_130_c3.out)
-      (reject5 ctx b152_130_c4.out))
-      (join (reject5 ctx b152_130_c5.out)
-      (reject5 ctx b152_130_c6.out))))
-      (join (join (reject5 ctx b152_130_c7.out)
-      (join (reject5 ctx b152_130_c8.out)
-      (reject5 ctx b152_130_c9.out)))
-      (join (join (reject5 ctx b152_130_c10.out)
-      (reject5 ctx b152_130_c11.out))
-      (join (reject5 ctx b152_130_c12.out)
-      (reject5 ctx b152_130_c13.out))))
+    join (join (join (reject5 ctx b152_130_c0)
+      (join (reject5 ctx b152_130_c1)
+      (reject5 ctx b152_130_c2)))
+      (join (join (reject5 ctx b152_130_c3)
+      (reject5 ctx b152_130_c4))
+      (join (reject5 ctx b152_130_c5)
+      (reject5 ctx b152_130_c6))))
+      (join (join (reject5 ctx b152_130_c7)
+      (join (reject5 ctx b152_130_c8)
+      (reject5 ctx b152_130_c9)))
+      (join (join (reject5 ctx b152_130_c10)
+      (reject5 ctx b152_130_c11))
+      (join (reject5 ctx b152_130_c12)
+      (reject5 ctx b152_130_c13))))
 
 theorem no152 {A : Finset ℕ} (ctx : Ctx A 159 cb) :
     ¬ St A 7 152 m152 :=
