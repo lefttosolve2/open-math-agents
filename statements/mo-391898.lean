@@ -15,8 +15,7 @@ namespace OMA.S_mo_391898
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-theorem main (A B C D : Plane) (u v k : ℝ) (hk : 0 < k)
-    (hD : D = A + u • (B-A) + v • (C-A)) :
+theorem main : ∀ (A B C D : Plane) (u v k : ℝ) (hk : 0 < k) (hD : D = A + u • (B-A) + v • (C-A)),
     ∃ E F : Plane,
       E = A + (k*u/(1+k)) • (B-A) ∧ F = A - (k*v) • (C-A) ∧
       F-E = (-k) • (D-E) ∧ (D ≠ E → ‖F-E‖ / ‖D-E‖ = k) := by
