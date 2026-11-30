@@ -19,7 +19,7 @@ def ternary : ℕ → Finset ℕ
   | 0 => {0}
   | n+1 => (ternary n).image (fun x => 3*x) ∪ (ternary n).image (fun x => 3*x+1)
 
-theorem main (n : ℕ) :
+theorem main : ∀ (n : ℕ),
     (ternary n).card = 2^n ∧ (ternary n ⊆ Finset.range (3^n)) ∧
     ∀ a ∈ ternary n, ∀ b ∈ ternary n, ∀ c ∈ ternary n, a+c=2*b → a=b ∧ b=c := by
   sorry
