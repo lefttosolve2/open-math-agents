@@ -1,0 +1,15 @@
+{
+  "id": "peerswap-uniform-sampling",
+  "title": "Convergence of PeerSwap to uniform peer samples",
+  "statement": "Let $G=(V,E)$ be a finite, connected, simple undirected graph. Initially each vertex $v$ holds the peer labeled $v$. Fix a rate $\\alpha>0$. Each edge rings according to an independent Poisson clock of rate $\\alpha$. At each ring, the peers at the two endpoints swap positions instantaneously. Fix a peer $i\\in V$ and an integer $b\\ge 0$ at most the minimum degree of $G$. At time $t$, conditional on the placement, choose uniformly an ordered tuple of $b$ distinct neighbors of the vertex occupied by $i$. Let $X_t$ be the tuple of peer labels at those vertices, in the chosen order. Let $A_i$ be the set of ordered tuples of $b$ distinct elements of $V\\setminus\\{i\\}$. Show that the law of $X_t$ converges in total variation to the uniform law on $A_i$, that is, $\\lim_{t\\to\\infty}\\tfrac12\\sum_{a\\in A_i}|\\Pr(X_t=a)-1/|A_i||=0$.",
+  "why_open": "This is a known result. Guerraoui, Kermarrec, Kucherenko, Pinot and de Vos published the PeerSwap convergence argument at SRDS 2024. The authors' repository contains a Lean 4 proof of the statement above as PeerSwap.peerswap_converges. We propose it for inclusion as an already-proved theorem.",
+  "references": [
+    "https://arxiv.org/abs/2408.03829",
+    "https://github.com/sacs-epfl/peerswap",
+    "https://github.com/sacs-epfl/peerswap/blob/c562d64e2f35b89ddab05b0255ade1f528298187/lean/PeerSwap/Theorem.lean"
+  ],
+  "fields": ["Probability", "Graph Theory", "Computer Science"],
+  "authors": ["Rachid Guerraoui", "Anne-Marie Kermarrec", "Anastasiia Kucherenko", "Rafael Pinot", "Martijn de Vos"],
+  "year": 2024,
+  "proposer": "devos50"
+}
