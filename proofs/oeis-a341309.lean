@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a341309
-import Mathlib
 
 open OMA.S_oeis_a341309 Finset
 
@@ -8,7 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a341309.main := by
   have T (d) : d ≤ t n ↔ d * (d + 1) ≤ 2 * n := by
     have : 1 ≤ Nat.sqrt (8 * n + 1) := Nat.le_sqrt.2 (by omega)
     rw [t, Nat.le_div_iff_mul_le (by norm_num), show d * 2 ≤ Nat.sqrt (8 * n + 1) - 1 ↔ 2 * d + 1 ≤ Nat.sqrt (8 * n + 1) by omega, Nat.le_sqrt]
-    constructor <;> intro <;> nlinarith
+    grind
   have S (x j : ℕ) : ∑ i ∈ range (2 * j + 1), (x + i) = (2 * j + 1) * (x + j) := by
     induction j with
     | zero => simp
@@ -21,8 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a341309.main := by
     constructor
     · rintro ⟨⟨hd, _⟩, hodd, hle⟩
       exact ⟨Nat.lt_succ_of_le (Nat.le_of_dvd (by omega) hd), hodd, hd, hle⟩
-    · rintro ⟨_, hodd, hd, hle⟩
-      exact ⟨⟨hd, by omega⟩, hodd, hle⟩
+    · grind
   obtain ⟨j, rfl⟩ := (mem_filter.1 hk).2
   simp only [S]
   have kp : 0 < 2 * j + 1 := by omega
