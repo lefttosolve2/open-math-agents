@@ -234,13 +234,6 @@ lemma zero_le_fst_of_lexMin_zero {S : Finset (ℤ × ℤ)} (hmin : lexMin S = 0)
 
 -- ### Section 2: Bounding box, canonical fixed finsets, and `D_4` symmetry reduction
 
-lemma holeFree_implies_avoids {S : Finset (ℤ × ℤ)} (h : IsHoleFree S) : avoids S := by
-  intro c hc
-  obtain ⟨b, hb⟩ := Infinite.exists_notMem_finset (insert c S)
-  rw [Finset.mem_insert, not_or] at hb
-  rcases (h c hc b hb.2).cases_head with heq | ⟨q, hq, _⟩
-  · exact (hb.1 heq.symm).elim
-  · exact ⟨q, hq.2⟩
 
 lemma path_ivt (S : Finset (ℤ × ℤ)) (f : ℤ × ℤ → ℤ)
     (hf : ∀ p q, gridAdj p q → f q - f p ≤ 1 ∧ f p - f q ≤ 1)
@@ -309,183 +302,17 @@ lemma mem_canonFinset {n : ℕ} (hn : 1 ≤ n) {P : Finset (ℤ × ℤ) → Prop
   have h0 : (0 : ℤ × ℤ) ∈ S := hmin ▸ lexMin_mem hne
   exact polyomino_subset_boxN hS h0
 
-def signInt (b : Bool) : ℤ := if b then -1 else 1
 
-def actD4 (g : Bool × Bool × Bool) (p : ℤ × ℤ) : ℤ × ℤ :=
-  if g.1 then (signInt g.2.1 * p.2, signInt g.2.2 * p.1)
-  else (signInt g.2.1 * p.1, signInt g.2.2 * p.2)
 
-def compD4 (g2 g1 : Bool × Bool × Bool) : Bool × Bool × Bool :=
-  (xor g1.1 g2.1, xor g2.2.1 (if g2.1 then g1.2.2 else g1.2.1),
-    xor g2.2.2 (if g2.1 then g1.2.1 else g1.2.2))
 
-def invD4 (g : Bool × Bool × Bool) : Bool × Bool × Bool :=
-  (g.1, if g.1 then g.2.2 else g.2.1, if g.1 then g.2.1 else g.2.2)
 
-lemma actD4_add (g : Bool × Bool × Bool) (p q : ℤ × ℤ) :
-    actD4 g (p + q) = actD4 g p + actD4 g q := by
-  obtain ⟨w, a, b⟩ := g
-  cases w <;> simp [actD4, mul_add]
 
-lemma actD4_comp (g2 g1 : Bool × Bool × Bool) (p : ℤ × ℤ) :
-    actD4 g2 (actD4 g1 p) = actD4 (compD4 g2 g1) p := by
-  obtain ⟨w1, a1, b1⟩ := g1
-  obtain ⟨w2, a2, b2⟩ := g2
-  cases w1 <;> cases w2 <;> cases a1 <;> cases b1 <;> cases a2 <;> cases b2 <;>
-    simp [actD4, compD4, signInt]
 
-lemma actD4_inv (g : Bool × Bool × Bool) (p : ℤ × ℤ) :
-    actD4 (invD4 g) (actD4 g p) = p := by
-  obtain ⟨w, a, b⟩ := g
-  cases w <;> cases a <;> cases b <;> simp [actD4, invD4, signInt]
 
-lemma gridSymEq_iff (S T : Finset (ℤ × ℤ)) :
-    GridSymEq S T ↔ ∃ g : Bool × Bool × Bool, ∃ d : ℤ × ℤ,
-      T = shift d (S.image (actD4 g)) := by
-  constructor
-  · rintro ⟨dx, dy, sx, sy, sw, hsx, hsy, hT⟩
-    rcases hsx with rfl | rfl <;> rcases hsy with rfl | rfl
-    · refine ⟨(sw, false, false), (dx, dy), ?_⟩
-      rw [hT, shift, Finset.image_image]
-      congr 1; funext p; cases sw <;> simp [actD4, signInt, Prod.ext_iff, add_comm]
-    · refine ⟨(sw, false, true), (dx, dy), ?_⟩
-      rw [hT, shift, Finset.image_image]
-      congr 1; funext p; cases sw <;> simp [actD4, signInt, add_comm]
-    · refine ⟨(sw, true, false), (dx, dy), ?_⟩
-      rw [hT, shift, Finset.image_image]
-      congr 1; funext p; cases sw <;> simp [actD4, signInt, add_comm]
-    · refine ⟨(sw, true, true), (dx, dy), ?_⟩
-      rw [hT, shift, Finset.image_image]
-      congr 1; funext p; cases sw <;> simp [actD4, signInt, add_comm]
-  · rintro ⟨⟨w, a, b⟩, ⟨dx, dy⟩, hT⟩
-    refine ⟨dx, dy, signInt a, signInt b, w, ?_, ?_, ?_⟩
-    · cases a <;> simp [signInt]
-    · cases b <;> simp [signInt]
-    · rw [hT, shift, Finset.image_image]
-      congr 1; funext p; cases w <;> simp [actD4, add_comm]
 
-lemma gridSymEq_of_shift (d : ℤ × ℤ) (S : Finset (ℤ × ℤ)) :
-    GridSymEq S (shift d S) := by
-  rw [gridSymEq_iff]
-  refine ⟨(false, false, false), d, ?_⟩
-  have h1 : S.image (actD4 (false, false, false)) = S := by
-    have : actD4 (false, false, false) = id := by funext p; simp [actD4, signInt]
-    rw [this, Finset.image_id]
-  rw [h1]
 
-lemma gridSymEq_equiv : Equivalence GridSymEq := by
-  refine ⟨fun S => ?_, fun {S T} h => ?_, fun {S T U} h1 h2 => ?_⟩
-  · simpa [shift_zero] using gridSymEq_of_shift 0 S
-  · rw [gridSymEq_iff] at h ⊢
-    obtain ⟨g, d, rfl⟩ := h
-    refine ⟨invD4 g, -actD4 (invD4 g) d, ?_⟩
-    simp only [shift, Finset.image_image]
-    have : ((fun p => p + -actD4 (invD4 g) d) ∘ actD4 (invD4 g) ∘ (fun p => p + d) ∘ actD4 g) = id := by
-      funext p; simp [actD4_add, actD4_inv]
-    rw [this, Finset.image_id]
-  · rw [gridSymEq_iff] at h1 h2 ⊢
-    obtain ⟨g1, d1, rfl⟩ := h1
-    obtain ⟨g2, d2, rfl⟩ := h2
-    refine ⟨compD4 g2 g1, actD4 g2 d1 + d2, ?_⟩
-    simp only [shift, Finset.image_image]
-    congr 1
-    funext p
-    simp [actD4_add, actD4_comp, add_assoc]
 
-lemma holeFreeCount_le_avoidCanon {n : ℕ} (hn : 1 ≤ n) :
-    holeFreePolyominoCount n ≤ (avoidCanon n).card := by
-  let Q := Quot (fun (S T : {S : Finset (ℤ × ℤ) // IsPolyomino n S ∧ IsHoleFree S}) =>
-    GridSymEq S.1 T.1)
-  let φ : Q → avoidCanon n := fun x =>
-    ⟨canon x.out.1, by
-      rw [avoidCanon, mem_canonFinset hn]
-      have hne : x.out.1.Nonempty := Finset.card_pos.1 (by have := x.out.2.1.1; omega)
-      refine ⟨isPolyomino_shift _ x.out.2.1, avoids_shift _ (holeFree_implies_avoids x.out.2.2),
-        lexMin_canon hne⟩⟩
-  have hφ : Function.Injective φ := by
-    intro x y hxy
-    have hcanon : canon x.out.1 = canon y.out.1 := congrArg Subtype.val hxy
-    have hsh : y.out.1 = shift (lexMin y.out.1 - lexMin x.out.1) x.out.1 := by
-      calc y.out.1 = shift (lexMin y.out.1) (canon y.out.1) := by
-            simp [canon, shift_shift, shift_zero]
-        _ = shift (lexMin y.out.1) (canon x.out.1) := by rw [hcanon]
-        _ = shift (lexMin y.out.1 - lexMin x.out.1) x.out.1 := by
-            simp [canon, shift_shift, sub_eq_add_neg, add_comm]
-    rw [← Quot.out_eq x, ← Quot.out_eq y]
-    apply Quot.sound
-    show GridSymEq x.out.1 y.out.1
-    rw [hsh]
-    exact gridSymEq_of_shift _ _
-  have hle := Nat.card_le_card_of_injective φ hφ
-  simpa [holeFreePolyominoCount, Nat.card_eq_fintype_card] using hle
 
-lemma fixedCount_le_eight_mul_freeCount {n : ℕ} (hn : 1 ≤ n) :
-    fixedCount n ≤ 8 * freePolyominoCount n := by
-  let Pol := {S : Finset (ℤ × ℤ) // IsPolyomino n S}
-  let Q := Quot (fun (S T : Pol) => GridSymEq S.1 T.1)
-  have hEq : Equivalence (fun (S T : Pol) => GridSymEq S.1 T.1) :=
-    ⟨fun a => gridSymEq_equiv.refl a.1,
-     fun h => gridSymEq_equiv.symm h,
-     fun h1 h2 => gridSymEq_equiv.trans h1 h2⟩
-  let q : allCanon n → Q := fun S =>
-    Quot.mk _ ⟨S.1, ((mem_canonFinset hn).1 S.2).1⟩
-  have hq_surj : Function.Surjective q := by
-    intro x
-    have hne : x.out.1.Nonempty := Finset.card_pos.1 (by have := x.out.2.1; omega)
-    let cS : allCanon n := ⟨canon x.out.1, (mem_canonFinset hn).2
-      ⟨isPolyomino_shift _ x.out.2, trivial, lexMin_canon hne⟩⟩
-    refine ⟨cS, ?_⟩
-    rw [← Quot.out_eq x]
-    apply Quot.sound
-    show GridSymEq (canon x.out.1) x.out.1
-    have hinv : x.out.1 = shift (lexMin x.out.1) (canon x.out.1) := by
-      simp [canon, shift_shift, shift_zero]
-    conv_rhs => rw [hinv]
-    exact gridSymEq_of_shift _ _
-  have hFinQ : Finite Q := Finite.of_surjective q hq_surj
-  have hkey : ∀ S : allCanon n,
-      ∃ g : Bool × Bool × Bool, ∃ d : ℤ × ℤ,
-        S.1 = shift d ((q S).out.1.image (actD4 g)) := by
-    intro S
-    have h1 : Quot.mk (fun A B : Pol => GridSymEq A.1 B.1) (q S).out = q S := Quot.out_eq (q S)
-    have h2 : GridSymEq (q S).out.1 S.1 :=
-      (Equivalence.eqvGen_iff hEq).1 (Quot.eqvGen_exact h1)
-    exact (gridSymEq_iff _ _).1 h2
-  let F : allCanon n → Q × (Bool × Bool × Bool) := fun S =>
-    (q S, Classical.choose (hkey S))
-  have hF_inj : Function.Injective F := by
-    intro S T hST
-    obtain ⟨hqeq, hgeq⟩ := Prod.ext_iff.1 hST
-    obtain ⟨dS, hdS⟩ := Classical.choose_spec (hkey S)
-    obtain ⟨dT, hdT⟩ := Classical.choose_spec (hkey T)
-    change q S = q T at hqeq
-    change Classical.choose (hkey S) = Classical.choose (hkey T) at hgeq
-    rw [hgeq] at hdS
-    rw [hqeq] at hdS
-    have hsh : T.1 = shift (dT - dS) S.1 := by
-      rw [hdT, hdS, shift_shift]
-      congr 1
-      abel
-    have hneS : S.1.Nonempty := Finset.card_pos.1 (by have := ((mem_canonFinset hn).1 S.2).1.1; omega)
-    have hminS : lexMin S.1 = 0 := ((mem_canonFinset hn).1 S.2).2.2
-    have hminT : lexMin T.1 = 0 := ((mem_canonFinset hn).1 T.2).2.2
-    have hd : dT - dS = 0 := by
-      have hm := lexMin_shift hneS (dT - dS)
-      rw [← hsh, hminT, hminS, zero_add] at hm
-      exact hm.symm
-    apply Subtype.ext
-    rw [hsh, hd, shift_zero]
-  have hcard := Nat.card_le_card_of_injective F hF_inj
-  have h8 : Nat.card (Bool × Bool × Bool) = 8 := by
-    rw [Nat.card_eq_fintype_card]; rfl
-  rw [Nat.card_prod, h8] at hcard
-  have hLHS : Nat.card (allCanon n) = fixedCount n := by
-    simp [fixedCount, Nat.card_eq_fintype_card]
-  rw [hLHS] at hcard
-  change fixedCount n ≤ freePolyominoCount n * 8 at hcard
-  omega
-
--- ### Section 3: Positivity and supermultiplicativity of `fixedCount`
 
 def horizStrip (n : ℕ) : Finset (ℤ × ℤ) :=
   (Finset.range n).image (fun k : ℕ => ((k : ℤ), 0))
@@ -1802,36 +1629,11 @@ lemma tendsto_avoid_ratio :
     ring
   exact squeeze_zero' (Filter.Eventually.of_forall fun n => by positivity) hbound htend_rhs
 
-theorem main_proof :
-    Filter.Tendsto
-      (fun n : ℕ => (holeFreePolyominoCount n : ℝ) / (freePolyominoCount n : ℝ))
-      Filter.atTop (nhds 0) := by
-  have hlim : Filter.Tendsto
-      (fun n : ℕ => (8 : ℝ) * (((avoidCanon n).card : ℝ) / (fixedCount n : ℝ)))
-      Filter.atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (8 : ℝ))).mul tendsto_avoid_ratio
-  have hle : ∀ᶠ n : ℕ in Filter.atTop,
-      (holeFreePolyominoCount n : ℝ) / (freePolyominoCount n : ℝ) ≤
-        (8 : ℝ) * (((avoidCanon n).card : ℝ) / (fixedCount n : ℝ)) := by
-    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    have h1 : (holeFreePolyominoCount n : ℝ) ≤ ((avoidCanon n).card : ℝ) := by
-      exact_mod_cast holeFreeCount_le_avoidCanon hn
-    have h2 : (fixedCount n : ℝ) ≤ 8 * (freePolyominoCount n : ℝ) := by
-      exact_mod_cast fixedCount_le_eight_mul_freeCount hn
-    have hfix_pos : (0 : ℝ) < (fixedCount n : ℝ) := by exact_mod_cast fixedCount_pos hn
-    have hfree_pos : (0 : ℝ) < (freePolyominoCount n : ℝ) := by linarith
-    rw [← mul_div_assoc, div_le_div_iff₀ hfree_pos hfix_pos]
-    calc (holeFreePolyominoCount n : ℝ) * (fixedCount n : ℝ)
-        ≤ ((avoidCanon n).card : ℝ) * (8 * (freePolyominoCount n : ℝ)) := by gcongr
-      _ = 8 * ((avoidCanon n).card : ℝ) * (freePolyominoCount n : ℝ) := by ring
-  exact squeeze_zero' (Filter.Eventually.of_forall fun n => by positivity) hle hlim
 
 end
 
 end OMA.Proof_oeis_a000105
 
-theorem AncDerived.ancestor_main : type_of% @OMA.S_oeis_a000105.main :=
-  OMA.Proof_oeis_a000105.main_proof
 
 namespace A105Derived
 
