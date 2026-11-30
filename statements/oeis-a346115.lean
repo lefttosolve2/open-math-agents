@@ -12,11 +12,9 @@ Do not prove it here: the theorem body stays `sorry`. A person reviews the trans
 
 namespace OMA.S_oeis_a346115
 
-/-- The number of ordered representations
-`k ^ 2 = x ^ 2 + y ^ 4` with positive integers `x` and `y`.
--/
-
-/-- The two large numbers are the conjectured values attributed to the "green group"
+/-- The number of ordered representations `k ^ 2 = x ^ 2 + y ^ 4` with positive
+integers `x` and `y`.  The two large numbers below are the conjectured values
+attributed to the "green group"
 in the OEIS entry.  Since the two summands have different forms, `(x, y)` and `(y, x)`
 are distinct representations; the count below therefore ranges over ordered pairs. -/
 def representationCount (k : ℕ) : ℕ :=
