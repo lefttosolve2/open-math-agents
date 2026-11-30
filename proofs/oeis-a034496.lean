@@ -1,11 +1,5 @@
 import OMAStatements.S_oeis_a034496
 
-/-!
-# Proof of OEIS A034496 conjecture
-
-Credit: @AkiRA-COM-FP
--/
-
 open OMA.S_oeis_a034496
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a034496.main := by
@@ -15,6 +9,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a034496.main := by
     simp
     rw [show (8 : ℕ) = 2 * 4 by decide, mul_pow]
     ring
-  all_goals
-    apply (lt_add_of_pos_right 1 ?_).ne'
-    positivity
+  all_goals simp
