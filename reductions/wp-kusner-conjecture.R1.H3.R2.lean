@@ -9,7 +9,8 @@ rank bound and its equality condition settle every configuration with at most
 2d non-base levels, including all sets with at most three levels per coordinate.
 One coordinate may be omitted from the level count altogether. A pair whose
 projected metric embeds in the line can be contracted. The remaining tests
-only concern lattice samples of exactly 2d+1 points.
+only concern samples of exactly 2d+1 lattice points in the box [0,2k]^d,
+with common distance 2k and k at least 2.
 -/
 
 namespace OMA.R_wp_kusner_conjecture_R1_H3_R2
@@ -19,14 +20,16 @@ open scoped Classical
 
 def H1 : Prop :=
   ∀ S : Finset (Fin 5 → ℝ), S.card = 11 →
-    (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
-    (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
+    ∀ k : ℕ, 2 ≤ k →
+    (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) →
     (∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) → False
 
 def H2 : Prop :=
   ∀ d : ℕ, 6 ≤ d → ∀ S : Finset (Fin d → ℝ), S.card = 2*d+1 →
-    (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
-    (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
+    ∀ k : ℕ, 2 ≤ k →
+    (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) →
     (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin d, ∃ j ≠ i, a j ≠ b j) →
     (∀ i : Fin d, 2*d < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) →
     (∀ i j : Fin d, i ≠ j → ∀ v : (Fin d → ℝ) → ℝ, ∃ x ∈ S, ∃ y ∈ S,
@@ -575,11 +578,81 @@ lemma lattice_copy {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ) (hr : 0 < r)
     change l1dist (f x) (f y) = (D : ℝ)*(F (l1dist x y) : ℝ) at eq
     rwa [he x hx y hy (fun en => hne (congrArg f en))] at eq
 
+/-- The triangle excess on an integer line is an even integer. -/
+lemma integer_excess (a b c : ℤ) : ∃ k : ℤ, |a-b| + |b-c| - |a-c| = 2*k := by
+  refine ⟨(|a-b| + |b-c| - |a-c|)/2, ?_⟩
+  rcases abs_cases (a-b) with ⟨h,_⟩ | ⟨h,_⟩ <;>
+    rcases abs_cases (b-c) with ⟨h',_⟩ | ⟨h',_⟩ <;>
+    rcases abs_cases (a-c) with ⟨h'',_⟩ | ⟨h'',_⟩ <;> omega
+
+/-- Translate coordinate minima to zero. Three equilateral lattice points
+force the common distance to be even by summing their coordinate excesses. -/
+lemma grid_copy {d : ℕ} (S : Finset (Fin d → ℝ)) (hsize : 2 < S.card)
+    (lat : ∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z)
+    (r : ℝ) (hr : 0 < r) (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) :
+    ∃ (k : ℕ) (T : Finset (Fin d → ℝ)), 0 < k ∧ T.card = S.card ∧
+      (∀ x ∈ T, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) ∧
+      ∀ x ∈ T, ∀ y ∈ T, x ≠ y → l1dist x y = 2*(k:ℝ) := by
+  classical
+  obtain ⟨a,ha,b,hb,c,hc,hab,hac,hbc⟩ := Finset.two_lt_card.mp hsize
+  choose va hva using lat a ha
+  choose vb hvb using lat b hb
+  choose vc hvc using lat c hc
+  choose w hw using fun i : Fin d => integer_excess (va i) (vb i) (vc i)
+  have step (i : Fin d) : |a i-b i| + |b i-c i| - |a i-c i| = 2*(w i : ℝ) := by
+    rw [hva,hvb,hvc]
+    exact_mod_cast hw i
+  have eq : r = 2 * ((∑ i, w i : ℤ) : ℝ) := by
+    have h := Finset.sum_congr (s₁ := Finset.univ) rfl (fun i _ => step i)
+    rw [Finset.sum_sub_distrib,Finset.sum_add_distrib,← Finset.mul_sum] at h
+    change l1dist a b + l1dist b c - l1dist a c = _ at h
+    rw [he _ ha _ hb hab,he _ hb _ hc hbc,he _ ha _ hc hac] at h
+    push_cast
+    linarith
+  let k := (∑ i, w i).toNat
+  have hpos : 0 < (∑ i, w i : ℤ) := by exact_mod_cast (show 0 < ((∑ i, w i : ℤ) : ℝ) by linarith)
+  have hk : (k : ℤ) = ∑ i, w i := Int.toNat_of_nonneg hpos.le
+  have hkR : (k : ℝ) = ((∑ i, w i : ℤ) : ℝ) := by exact_mod_cast hk
+  have hkdist : r = 2*(k:ℝ) := eq.trans (by rw [hkR])
+  choose low hlow hmin using fun i : Fin d => S.exists_min_image (fun x => x i) ⟨a,ha⟩
+  let f (x : Fin d → ℝ) (i : Fin d) := x i - low i i
+  have inj : Function.Injective f := by
+    intro x y e
+    funext i
+    exact sub_left_inj.mp (congrFun e i)
+  refine ⟨k,S.image f,(by omega),Finset.card_image_of_injective _ inj,?_,?_⟩
+  · intro x hx i
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨v,hv⟩ := lat y hy i
+    obtain ⟨u,hu⟩ := lat _ (hlow i) i
+    have le := hmin i y hy
+    have dist_le : l1dist y (low i) ≤ r := by
+      by_cases e : y = low i
+      · simpa [e,l1dist] using hr.le
+      · exact (he y hy _ (hlow i) e).le
+    have single : |y i - low i i| ≤ l1dist y (low i) := Finset.single_le_sum
+      (f := fun j => |y j-low i j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
+    have upper := single.trans dist_le
+    rw [abs_of_nonneg (sub_nonneg.mpr le),hv,hu,hkdist] at upper
+    rw [hv,hu] at le
+    have h0 : u ≤ v := by exact_mod_cast le
+    have h2 : v-u ≤ 2*(k:ℤ) := by exact_mod_cast upper
+    refine ⟨⟨(v-u).toNat,by omega⟩,?_⟩
+    change y i - low i i = _
+    rw [hv,hu]
+    exact_mod_cast (Int.toNat_of_nonneg (sub_nonneg.mpr h0)).symm
+  · intro u hu v hv ne
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hv
+    have e := he x hx y hy (fun h => ne (congrArg f h))
+    simpa [l1dist,f,sub_sub_sub_cancel_right] using e.trans hkdist
+
 /-- It is enough to exclude lattice witnesses of exactly N+1 points. -/
-lemma lattice_test {d N : ℕ} (hN : 1 ≤ N)
+lemma lattice_test {d N : ℕ} (hd : 1 ≤ d) (hN : 2*d ≤ N)
     (test : ∀ S : Finset (Fin d → ℝ), S.card = N+1 →
-      (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
-      (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) → S.card ≤ N) :
+      ∀ k : ℕ, 2 ≤ k →
+      (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
+      (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) → S.card ≤ N) :
     ∀ S : Finset (Fin d → ℝ), (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
       S.card ≤ N := by
   classical
@@ -591,31 +664,47 @@ lemma lattice_test {d N : ℕ} (hN : 1 ≤ N)
     by_contra hr
     have := OMA.R_wp_kusner_conjecture_R1.card_le_one_of_nonpos T r (le_of_not_gt hr) eqT
     omega
-  obtain ⟨U,hcard,lat,s,_,hs⟩ := lattice_copy T r pos eqT
-  have := test U (hcard.trans hT) lat ⟨s,hs⟩
-  omega
+  obtain ⟨U,hcard,lat,s,hpos,hs⟩ := lattice_copy T r pos eqT
+  obtain ⟨k,V,hk,hV,grid,eqV⟩ := grid_copy U (by omega) lat s hpos hs
+  by_cases k2 : 2 ≤ k
+  · have := test V (hV.trans (hcard.trans hT)) k k2 grid eqV
+    omega
+  · have k1 : k = 1 := by omega
+    subst k
+    have hthree (i : Fin d) : (V.image (fun x => x i)).card ≤ 3 := by
+      let vals := Finset.univ.image (fun z : Fin 3 => (z.val : ℝ))
+      have sub : V.image (fun x => x i) ⊆ vals := by
+        intro v hv
+        obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hv
+        obtain ⟨z,hz⟩ := grid x hx i
+        exact Finset.mem_image.mpr ⟨z, Finset.mem_univ _,hz.symm⟩
+      exact (Finset.card_le_card sub).trans (Finset.card_image_le.trans (by simp))
+    have := ternary_bound hd V _ eqV hthree
+    omega
 
 theorem main : H1 → H2 → OMA.R_wp_kusner_conjecture_R1.H3 := by
   classical
   intro base generic d hd
   induction d, hd using Nat.le_induction with
   | base =>
-    apply lattice_test (by decide)
-    intro S size lat hS
+    apply lattice_test (by decide) (by decide)
+    intro S size k hk grid he
+    have hS : ∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r := ⟨_,he⟩
     by_cases high : ∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)
-    · exact (base S size lat hS high).elim
+    · exact (base S size k hk grid he high).elim
     · obtain ⟨r, he⟩ := hS
       push Not at high
       obtain ⟨i,hi⟩ := high
       exact (omit_bound S r he i).trans hi
   | succ n hn ih =>
-    apply lattice_test (by omega)
-    intro S size lat hS
+    apply lattice_test (by omega) (by omega)
+    intro S size k hk grid he
+    have hS : ∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r := ⟨_,he⟩
     by_cases hg : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin (n+1), ∃ j ≠ i, a j ≠ b j
     · by_cases hcut : ∀ i : Fin (n+1), 2*(n+1) < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)
       · by_cases hpair : ∀ i j : Fin (n+1), i ≠ j → ∀ v : (Fin (n+1) → ℝ) → ℝ,
           ∃ x ∈ S, ∃ y ∈ S, |v x - v y| ≠ |x i-y i| + |x j-y j|
-        · exact (generic _ (by omega) S size lat hS hg hcut hpair).elim
+        · exact (generic _ (by omega) S size k hk grid he hg hcut hpair).elim
         · push Not at hpair
           obtain ⟨i,j,hij,v,hv⟩ := hpair
           obtain ⟨r,he⟩ := hS
