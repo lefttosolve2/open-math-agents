@@ -1,5 +1,4 @@
 import OMAReductions.R_arxiv_1801_04770_R1_H2_R1
-import Mathlib
 
 /-! Modulo `4`: an even base gives `a^n ≡ 0` (`n ≥ 2`), an odd base gives `b^n ∈ {1, 3}`; the product
 `(0 - 2)(b^n - 2)` is `2 (mod 4)`, and squares are `0, 1 (mod 4)`. -/
@@ -7,10 +6,7 @@ import Mathlib
 lemma OMA.A1801.even_pow (a n : ℕ) (ha : a % 2 = 0) (hn : 2 ≤ n) : ((a : ZMod 4)) ^ n = 0 := by
   obtain ⟨c, rfl⟩ : ∃ c, a = 2 * c := ⟨a / 2, by omega⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  push_cast
-  rw [pow_add]
-  have : ∀ C : ZMod 4, (2 * C) ^ 2 = 0 := by decide
-  rw [this, mul_zero]
+  grind
 
 lemma OMA.A1801.odd_pow (b n : ℕ) (hb : b % 2 = 1) :
     ((b : ZMod 4)) ^ n = 1 ∨ ((b : ZMod 4)) ^ n = 3 := by
