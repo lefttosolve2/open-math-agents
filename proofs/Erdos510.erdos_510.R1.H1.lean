@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos510_erdos_510_R1
-import Mathlib
 
 open Real Filter
 open scoped Finset
@@ -26,16 +25,14 @@ theorem OMA.solution : OMA.R_Erdos510_erdos_510_R1.H1 := by
     rw [← hm, Polynomial.eval_map]
     exact Polynomial.eval₂_hom (Rat.castHom ℝ) q
   set S : ℚ := ∑ n ∈ A, (Polynomial.Chebyshev.T ℚ (n : ℤ)).eval q with hSdef
-  have hsum : ∑ n ∈ A, Real.cos (n * Real.arccos q) = (S : ℝ) := by
-    rw [hSdef, Rat.cast_sum]
-    exact Finset.sum_congr rfl (fun n _ => hcos n)
+  have hsum : ∑ n ∈ A, Real.cos (n * Real.arccos q) = (S : ℝ) := by aesop
   rw [hsum]
   have hSneg : (S : ℝ) < 0 := by exact_mod_cast hneg
   have hbigR : (N : ℝ) < (k : ℝ) ^ 2 * (S : ℝ) ^ 2 := by exact_mod_cast hbig
   have hpos : 0 < -((k : ℝ) * S) := by nlinarith
   have hsq : Real.sqrt N < -((k : ℝ) * S) := by
     rw [Real.sqrt_lt' hpos]
-    nlinarith
+    grind
   have hrw : -(1 / (k : ℝ)) * Real.sqrt N = -(Real.sqrt N / k) := by ring
   rw [hrw, lt_neg, div_lt_iff₀ hkpos]
-  linarith
+  grind
