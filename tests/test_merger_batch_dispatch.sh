@@ -34,20 +34,23 @@ out=$(request_batch_check "$now"); [[ $out == *"batch-check requested (last run 
 # started 20 min ago: nothing
 runs completed:1300:1200
 out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 1 ]]
-# one in progress (started an hour ago), or queued: busy
+# An older wave may still be finishing a slow proof. The other shards can
+# take a successor. A queued wave already covers them.
 runs in_progress:3700:3600 completed:9000:8900
-out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 1 ]]
+out=$(request_batch_check "$now"); [[ $out == *requested* && $(posts) == 2 ]]
+runs in_progress:200:180 completed:9000:8900
+out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 2 ]]
 runs queued:600:600 completed:9000:8900
-out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 1 ]]
+out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 2 ]]
 # a run "queued" for over 4 hours with no job does not block
 runs queued:20000:20000 completed:21000:20900
-out=$(request_batch_check "$now"); [[ $out == *requested* && $(posts) == 2 ]]
+out=$(request_batch_check "$now"); [[ $out == *requested* && $(posts) == 3 ]]
 # no run at all: dispatch
 echo '{"workflow_runs":[]}' > "$T/runs.json"
-out=$(request_batch_check "$now"); [[ $out == *requested* && $(posts) == 3 ]]
+out=$(request_batch_check "$now"); [[ $out == *requested* && $(posts) == 4 ]]
 # the API fails: no dispatch, no error
 runs completed:9000:8900; touch "$T/fail"
-out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 3 ]]; rm "$T/fail"
+out=$(request_batch_check "$now"); [[ -z $out && $(posts) == 4 ]]; rm "$T/fail"
 # a refused dispatch is reported, and the function still succeeds
-out=$(FAKE_POST_RC=1 request_batch_check "$now"); [[ $out == *"request refused"* && $(posts) == 4 ]]
+out=$(FAKE_POST_RC=1 request_batch_check "$now"); [[ $out == *"request refused"* && $(posts) == 5 ]]
 echo "batch-check dispatch: gap, busy, stale queued run, empty list, API failure and refusal passed."

@@ -115,7 +115,7 @@ sandbox() {  # $1 work dir
 # the file a check wrote. A fault is retried (up to 3 checks) before it is published.
 record() {  # $1 work dir, $2 PR, $3 merge, $4 head; sets RECORDED=1 once the verdict is kept for publishing
   local W="$1" PR="$2" M="$3" H="$4" OUT V; RECORDED=0
-  OUT=$(BC="$BC" PR="$PR" M="$M" H="$H" python3 -I - "$W/verdict.json" <<'PY'
+  OUT=$(BC="$BC" PR="$PR" M="$M" H="$H" WORKER_SECONDS="${5:-}" python3 -I - "$W/verdict.json" <<'PY'
 import json, os, sys, time
 try:
     d = json.load(open(sys.argv[1]))
@@ -132,6 +132,7 @@ if os.path.isfile(retry):
     with open(retry) as rows:
         rechecked = any(row.split()[:2] == [os.environ["PR"], os.environ["H"]] for row in rows)
 print(json.dumps({"pr": int(os.environ["PR"]), "head": os.environ["H"], "merge": os.environ["M"], "verdict": v,
+                  **({"workerSeconds": int(os.environ["WORKER_SECONDS"])} if os.environ["WORKER_SECONDS"].isdigit() else {}),
                   "reason": (s("reason") or "")[:2000], "problem": s("problem"), "kind": s("kind"),
                   "polarity": s("polarity"), **({"rechecked": True} if rechecked else {}), "t": int(time.time())}, ensure_ascii=False))
 PY
@@ -198,7 +199,7 @@ sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does 
 # the group with the oldest pull request (the backlog drains in filing order).
 
 uses_pinned_refs() {
-  (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 32) ))
+  [[ $CMD == queue || ${BATCH_PRIMARY:-0} == 1 ]] || (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 32) ))
 }
 
 # The workflow may already have loaded these routes. Read the same trusted
@@ -327,6 +328,7 @@ recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
 done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
 done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
 running = {r[0] for r in rows("running.txt", 1)}
+unavailable = {tuple(r[:2]) for r in rows("unavailable.tsv", 2)}
 groups = {}
 for p, h, m in rows("open.txt", 3):
     d = meta.get(m)
@@ -342,7 +344,12 @@ for key, items in groups.items():
         continue   # one check per file at a time
     items.sort()
     p, h, m, _ = items[0]
-    cands.append((max(i[3] for i in items), p, h, m))
+    if (str(p), h) in unavailable:
+        continue
+    # One short-work turn uses measured compile-and-audit means in seconds.
+    # A multi-file submission ends at the cheap diff gate.
+    seconds = 22 if key.startswith("statements/") else 49 if key.startswith("reductions/") else 93
+    cands.append((max(i[3] for i in items), p, h, m, 0 if key.startswith("#") else seconds))
 def settled(pool):
     # Heads committed 15 minutes before the census: check-proof has had time to answer them, and the census lists
     # its answers (rej.tsv), so what is left among them has no verdict at all. A newer head is usually one that
@@ -357,7 +364,12 @@ def settled(pool):
 if cands:
     # One pick in three: the group with the freshest head (a new submission answered in minutes); one in three: the
     # freshest among heads the census could already see; one in three: the oldest pull request (filing order).
-    c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(settled(cands) if n % 3 == 1 else cands, key=lambda c: (c[0], -c[1]))
+    if n % 3 == 2:
+        c = min(cands, key=lambda c: c[1])
+    elif os.environ.get("BATCH_PRIMARY") == "1" and n % 3 == 1:
+        c = min(cands, key=lambda c: (c[4], -c[0], c[1]))
+    else:
+        c = max(settled(cands) if n % 3 == 1 else cands, key=lambda c: (c[0], -c[1]))
     # On fresh turns only, prefer an eligible file whose first filing still needs a check.
     # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
     if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
@@ -378,6 +390,58 @@ PY
 }
 
 # ---- the worker loop -------------------------------------------------------------------------------------------------
+list_open() {
+  git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" || return 1
+  awk '{split($2,a,"/"); if (a[4]=="head") h[a[3]]=$1; else m[a[3]]=$1}
+       END {for (p in m) if (p in h) print p,h[p],m[p]}' "$BC/refs.txt" | sort -n > "$BC/open.next" &&
+    mv "$BC/open.next" "$BC/open.txt"
+}
+
+# The merger describes each advertised merge once in a separate, blobless Git
+# repository. The published table contains only data, including non-proof
+# diffs so a successor can reuse the expensive discovery after a handoff.
+queue() {
+  local snapshot="$1"
+  touch "$BC/meta.tsv"
+  if [[ ! -s "$BC/meta.tsv" && -s "$snapshot" ]]; then
+    awk -F'\t' 'NR>1 && $7!="?"' "$snapshot" | cut -f2-7 > "$BC/meta.tsv" || return 1
+  fi
+  list_open || return 1
+  if [[ -n ${MERGER_DONE:-} ]]; then
+    find "$MERGER_DONE" -maxdepth 1 -name 'pr.*' -printf '%f\n' > "$BC/dispositions" || return 1
+    awk -F. 'FILENAME==ARGV[1] {done[$2,$3]=1; next}
+      {split($0,r," "); if (!((r[1],r[2]) in done)) print}' "$BC/dispositions" "$BC/open.txt" > "$BC/pending" &&
+      mv "$BC/pending" "$BC/open.txt" || return 1
+  fi
+  describe || return 1
+  { date -u +%s &&
+    awk -F'\t' 'FILENAME==ARGV[1] {meta[$1,$2]=$0; next}
+      {split($0,r," "); if ((r[3],r[2]) in meta) print r[1] "\t" meta[r[3],r[2]];
+       else print r[1] "\t" r[3] "\t" r[2] "\t0\t0\t\t?"}' \
+      "$BC/meta.tsv" "$BC/open.txt"; } > "$snapshot.next" || return 1
+  mv "$snapshot.next" "$snapshot"
+}
+
+load_queue() {
+  local ref
+  git -C "$WS" fetch -q --no-tags --depth=1 origin refs/heads/merger-state || return 1
+  ref=$(git -C "$WS" rev-parse FETCH_HEAD) || return 1
+  git -C "$WS" show "$ref:proof-queue.tsv" > "$BC/assigned.tmp" 2>/dev/null || return 1
+  python3 -I "$WS/tools/batch_routes.py" assign "$BC/assigned.tmp" "$BC" "$SHARD" "$SHARDS" || return 1
+  : > "$BC/unavailable.tsv"
+}
+
+# Routing is a hint. Check the actual immutable merge and its second parent
+# before any submitted file is read. A moved or unavailable ref is retried.
+fetch_assignment() {
+  local pr=$1 head=$2 merge=$3 parent
+  if ! git --no-lazy-fetch -C "$WS" cat-file -e "$merge^2" 2>/dev/null; then
+    git -C "$WS" fetch -q --no-tags --depth=2 origin "$merge" 2>/dev/null ||
+      git -C "$WS" fetch -q --no-tags --depth=2 origin "refs/pull/$pr/merge" 2>/dev/null || return 1
+  fi
+  parent=$(git --no-lazy-fetch -C "$WS" rev-parse --verify "$merge^2") && [[ $parent == "$head" ]]
+}
+
 # A trusted instruction names exactly one Actions run and shard. Extra admissions
 # require a recent successful main refresh, the ordinary two capped lanes and room
 # on this runner. Expiry and rollback drain existing checks in place.
@@ -411,7 +475,13 @@ refresh_reviewed_heads() {
 
 refresh_worker_main() {
   EXTRA_UNTIL=0
-  git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null || return 1
+  git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null || return 1
+  if [[ -n ${BATCH_PIN:-} ]]; then
+    local pin
+    pin=$(git -C "$WS" show FETCH_HEAD:data/catalog.json | jq -er .meta.upstreamCommit) || return 1
+    if [[ $pin != "$BATCH_PIN" ]]; then touch "$BC/stop"; return 1; fi
+  fi
+  git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null || return 1
   LAST_MAIN=$(date -u +%s)
   read_extra_lane
 }
@@ -431,7 +501,7 @@ extra_lane_ready() {
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
   local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
-  local receipt_refresh_at=0
+  local receipt_refresh_at=0 shared=0
   if (( SHARDS == 64 && SHARD >= 40 && SHARD < 48 )); then
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
   fi
@@ -448,7 +518,7 @@ worker() {
       SOLO+=("$P $H $M")
       log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
     else
-      record "$W" "$P" "$M" "$H"
+      record "$W" "$P" "$M" "$H" "$(( EPOCHSECONDS - LANE_T0[$L] ))"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
     fi
     unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "SHARED_EXTRA[$1]"
@@ -470,7 +540,7 @@ worker() {
       local T0; T0=$(date -u +%s)
       LANE_ITEM[0]="$P $H $M"
       prepare "$BC/w0" "$P" "$M" || sandbox "$BC/w0"
-      record "$BC/w0" "$P" "$M" "$H"; unset "LANE_ITEM[0]"
+      record "$BC/w0" "$P" "$M" "$H" "$(( EPOCHSECONDS - T0 ))"; unset "LANE_ITEM[0]"
       log "#$P checked alone in $(( $(date -u +%s) - T0 )) s"; continue
     fi
     local NOW limit=$LANES
@@ -483,14 +553,18 @@ worker() {
     # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
     if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
       refresh_worker_main || true
+      [[ ! -e "$BC/stop" ]] || continue
     fi
-    # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
-    # every 15 seconds
-    if [ $(( NOW - LAST_REFS )) -ge 15 ]; then
+    if [ $(( NOW - LAST_REFS )) -ge 60 ]; then
       LAST_REFS=$NOW
-      if git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null; then
-        awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
-          "$BC/refs.txt" | sort -n > "$BC/open.txt"
+      if load_queue; then
+        shared=1
+      elif list_open; then
+        # During startup or a coordinator outage the same workers can discover
+        # their own inputs. Discard scheduling hints before local discovery.
+        if (( shared )); then : > "$BC/meta.tsv"; fi
+        shared=0
+        : > "$BC/unavailable.tsv"
         describe
       fi
     fi
@@ -499,6 +573,10 @@ worker() {
     if [ -z "$PICK" ]; then sleep 5; continue; fi
     PICKS=$(( PICKS + 1 ))
     read -r P H M <<< "$PICK"
+    if (( shared )) && ! fetch_assignment "$P" "$H" "$M"; then
+      printf '%s\t%s\n' "$P" "$H" >> "$BC/unavailable.tsv"
+      continue
+    fi
     # a free lane
     for L in $(seq 1 "$limit"); do [ -z "${LANE_PID[$L]:-}" ] && break; done
     LANE_T0[$L]=$(date -u +%s); LANE_ITEM[$L]="$P $H $M"
@@ -571,8 +649,8 @@ publish() {  # one round: new verdicts go out at most once a minute; a round wai
   while :; do
     local N P NOW LASTP; N=$(wc -l < "$BC/verdicts.jsonl"); P=$(cat "$BC/published.count" 2>/dev/null || echo 0)
     NOW=$(date -u +%s); LASTP=$(stat -c %Y "$BC/published.count" 2>/dev/null || echo 0)
-    if [ "$N" -gt "$P" ] && { [ $(( NOW - LASTP )) -ge "${PUBLISH_EVERY:-60}" ] || [ -e "$BC/worker.done" ] || [ $(( NOW - START )) -ge "${PUBLISH_WAIT:-120}" ]; }; then
-      publish_now; break
+    if [ "$N" -gt "$P" ] && { [ ! -e "$BC/first-publish" ] || [ $(( NOW - LASTP )) -ge "${PUBLISH_EVERY:-60}" ] || [ -e "$BC/worker.done" ] || [ $(( NOW - START )) -ge "${PUBLISH_WAIT:-120}" ]; }; then
+      publish_now && touch "$BC/first-publish"; break
     fi
     if [ -e "$BC/worker.done" ] || [ $(( NOW - START )) -ge "${PUBLISH_WAIT:-120}" ]; then break; fi
     sleep 5
@@ -597,6 +675,7 @@ once() {  # $1 PR
 }
 
 case "$CMD" in
+  queue) queue "${2:?snapshot path}" ;;
   worker) worker ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;

@@ -188,10 +188,15 @@ state_save() {
   date -u +%s > "$D/saved" || return 1
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt; do
+  if [[ -f "$ROOT/proof-queue.tsv" ]]; then cp "$ROOT/proof-queue.tsv" "$D/" || return 1
+  else : > "$D/proof-queue.tsv"; fi
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt proof-queue.tsv; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
-  timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
+  if timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null; then
+    ln -f "$D/proof-queue.tsv" "$ROOT/published-proof-queue.tsv"
+    echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
+  fi
   LAST_STATE=$(date -u +%s)
 }
 state_load() {  # a new merger (not a restart in place): what the previous one left, if it is less than 12 hours old
@@ -211,6 +216,9 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
   D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
   files=$($G ls-tree --name-only "$ref") || return 1
+  if grep -Fqx proof-queue.tsv <<< "$files"; then
+    $G show "$ref:proof-queue.tsv" > "$ROOT/proof-queue.tsv" || rm -f "$ROOT/proof-queue.tsv"
+  fi
   for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt writer-receipt.cursor writer-turns.tsv; do
     if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
     elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
@@ -419,7 +427,7 @@ list_pending_pulls() {
   query='query($owner:String!, $repo:String!, $after:String) {
     repository(owner:$owner,name:$repo) {
       pullRequests(first:100,states:OPEN,orderBy:{field:CREATED_AT,direction:DESC},after:$after) {
-        nodes {number title headRefOid createdAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
+          nodes {number title headRefOid createdAt updatedAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
         pageInfo {hasNextPage endCursor}
       }
     }
@@ -442,6 +450,7 @@ list_pending_pulls() {
     jq -c '.data.repository.pullRequests.nodes[] |
       {number, title, head: .headRefOid, created_at: .createdAt, by: (if .author.__typename == "Bot" and
        (.author.login | endswith("[bot]") | not) then (.author.login + "[bot]") else .author.login end),
+       updated_at: .updatedAt, queueLabel: (if any(.labels.nodes[]; .name == "proof-queued") then true elif .labels.pageInfo.hasNextPage then null else false end),
        review: any(.labels.nodes[]; .name == "needs-human-review"),
        moreLabels: .labels.pageInfo.hasNextPage}' open_page.json > open_page.jsonl || return 1
     # A heavily labelled PR is rare. Resolve its complete label list via REST.
@@ -500,9 +509,33 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1
-  QUEUED=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?status=queued&per_page=1" --jq '.total_count' 2>/dev/null)
-  [[ "$QUEUED" =~ ^[0-9]+$ ]] || QUEUED=null
+  QUEUED=null
+  if python3 -I "$ROOT/base/tools/batch_routes.py" feedback "$ROOT/proof-queue.tsv" open_all.jsonl > pool-feedback.json 2>/dev/null; then
+    QUEUED=$(jq -r .queued pool-feedback.json)
+    if [[ ! -e "$ROOT/budget_low" ]] && (( EPOCHSECONDS - $(cat "$ROOT/queue-label-time" 2>/dev/null || echo 0) >= 900 )); then
+      echo "$EPOCHSECONDS" > "$ROOT/queue-label-time"
+      local pr
+      while read -r pr; do
+        GH_TOKEN="$GH_TOKEN_BASE" "$GH_BIN" api -X DELETE "repos/$REPO/issues/$pr/labels/proof-queued" >/dev/null 2>&1 || break
+      done < <(jq -r '.remove[]' pool-feedback.json)
+      if jq -e '.add | length > 0' pool-feedback.json >/dev/null; then
+        if [[ -f "$ROOT/queue-label-ready" ]] || GH_TOKEN="$GH_TOKEN_BASE" "$GH_BIN" api "repos/$REPO/labels/proof-queued" >/dev/null 2>&1 ||
+           GH_TOKEN="$GH_TOKEN_BASE" "$GH_BIN" label create proof-queued --repo "$REPO" --color FBCA04 --description "Waiting for a Lean verdict" >/dev/null 2>&1; then
+          touch "$ROOT/queue-label-ready"
+          while read -r pr; do
+            GH_TOKEN="$GH_TOKEN_BASE" "$GH_BIN" api "repos/$REPO/issues/$pr/labels" -f 'labels[]=proof-queued' >/dev/null 2>&1 || break
+          done < <(jq -r '.add[]' pool-feedback.json)
+        fi
+      fi
+    fi
+  else
+    QUEUED=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?status=queued&per_page=1" --jq '.total_count' 2>/dev/null)
+    [[ "$QUEUED" =~ ^[0-9]+$ ]] || QUEUED=null
+  fi
   RUNNING=$(awk 'END { print NR }' "$ROOT/prev_inprog.tsv" 2>/dev/null); [[ "$RUNNING" =~ ^[0-9]+$ ]] || RUNNING=0
+  # The shared queue includes work in flight. The single-job counter cannot
+  # tell how many Lean processes are currently running inside the workers.
+  if [[ $RUNNING == 0 && -s pool-feedback.json ]]; then RUNNING=null; fi
   # verdicts given in the last hour (one done/pr.<n>.<head> per verdict): the pace that the site's wait estimates use
   PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
@@ -614,6 +647,9 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: worker failed before a decision, retained for retry" >> "$ROOT/vlog.txt"
   elif [[ ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
     touch "$ROOT/done/pr.$PR.$SHA" || { ORDER_RETRY=1; return 1; }
+    if jq -e 'any(.labels[]?; .name == "proof-queued")' "$W/pr.json" >/dev/null 2>&1; then
+      GH_TOKEN="$GH_TOKEN_BASE" "$GH_BIN" api -X DELETE "repos/$REPO/issues/$PR/labels/proof-queued" >/dev/null 2>&1 || true
+    fi
     echo "$(date -u +%s) $PR" >> "$ROOT/verdicts.log"
   fi
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
@@ -709,6 +745,8 @@ fast_poll() {
   done
 }
 slow_poll() {
+  local pool_size owners previous_owners='[]' wake reply
+  pool_size=$(sed -n 's/^SHARDS = \([0-9][0-9]*\).*/\1/p' "$ROOT/base/tools/batch_check_yml.py")
   local LAST_WRITER_RECEIPTS=0
   local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 LAST_DEPLOY=0 LAST_BCHK=0 DEP="" DCH=0 N="" P="" SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0 LAST_REDO=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
@@ -763,10 +801,19 @@ slow_poll() {
       fi
     fi
     # The batch checker: its schedule is dropped under load (no run 02:53-07:45 UTC on 30 Nov), and it alone answers
-    # PRs whose check-proof run never happened. Every 5 minutes, one read; a dispatch only when none is queued or
-    # running and the last one started over 30 minutes ago (tools/merger_batch_dispatch.sh).
-    if [ -n "${GITHUB_RUN_ID:-}" ] && [ $(( NOW - LAST_BCHK )) -ge 300 ]; then
-      LAST_BCHK=$NOW; request_batch_check "$NOW" | tee -a "$ROOT/vlog.txt"
+    # Keep replacement workers available even if GitHub misses a scheduled wave.
+    if [ -n "${GITHUB_RUN_ID:-}" ] && [ $(( NOW - LAST_BCHK )) -ge 60 ]; then
+      LAST_BCHK=$NOW; wake=""; reply=""
+      # The last pushed checkpoint is what a dispatched census can read.
+      # Wake newly needed shards promptly, including the first PR after idle.
+      if owners=$(python3 -I "$ROOT/base/tools/batch_routes.py" active "$ROOT/published-proof-queue.tsv" "$pool_size" 2>/dev/null); then
+        if jq -en --argjson old "$previous_owners" --argjson new "$owners" '($new - $old) | length > 0' >/dev/null; then wake=wake; fi
+      else owners=unknown; fi
+      if [[ $owners != '[]' ]]; then
+        reply=$(request_batch_check "$NOW" "$wake")
+        if [[ -n $reply ]]; then echo "$reply" | tee -a "$ROOT/vlog.txt"; fi
+      fi
+      if [[ $owners != unknown && ( -z $wake || $reply == *"batch-check requested"* ) ]]; then previous_owners=$owners; fi
     fi
     if [ -f base/tools/batch_verdicts.sh ] && [ $(( NOW - LAST_BATCH )) -ge 90 ]; then
       # three hours back even after a hand-over: a queue lost with the previous merger is found again (cheaply: verdicts
@@ -850,9 +897,22 @@ pending_poll() {
   done
 }
 pending_poll & PNPID=$!
+proof_queue_poll() {
+  local dir="$ROOT/proof-discovery" url
+  url=$(git -C "$ROOT/base" remote get-url origin) || return 1
+  mkdir -p "$dir" || return 1
+  while (( EPOCHSECONDS < END )); do
+    if [[ -d "$dir/git/objects" ]] ||
+       git clone -q --bare --filter=blob:none --no-tags --depth=1 --branch main "$url" "$dir/git"; then
+      MERGER_DONE="$ROOT/done" BC="$dir" WS="$dir/git" flock -n "$dir/scan.lock" bash "$ROOT/base/tools/batch_check.sh" queue "$ROOT/proof-queue.tsv"
+    fi
+    sleep 60
+  done
+}
+proof_queue_poll & QPID=$!
 fast_poll & FPID=$!
 slow_poll & SPPID=$!
-stop_pollers() { kill "$FPID" "$SPPID" "$PNPID" 2>/dev/null; wait "$FPID" "$SPPID" "$PNPID" 2>/dev/null; }
+stop_pollers() { kill "$FPID" "$SPPID" "$PNPID" "$QPID" 2>/dev/null; wait "$FPID" "$SPPID" "$PNPID" "$QPID" 2>/dev/null; }
 mapfile -t QL < <(awk 'NF' queue.tsv); QI=0; LAST_MERGE=0; LAST_QSAVE=0
 while [ "$(date -u +%s)" -lt "$END" ]; do
   NOW=$(date -u +%s)

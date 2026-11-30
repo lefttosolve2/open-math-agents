@@ -34,3 +34,15 @@ iso $((now - 3600)) > "$BATCH_CENSUS/cursor"
 printf '2\t%s\t%s\n' "$(h 2)" "$(iso $((now - 20000)))" > "$BC/rej.tsv"
 [[ $(pick 1) == "1 $(h 1) m1" ]]
 echo "batch pick: freshest, settled and oldest turns passed."
+
+# A short-work turn can select a statement, but the oldest proof gets its
+# own turn. An unavailable older filing blocks a younger copy of its file.
+sed -i 's,proofs/b.lean,statements/b.lean,' "$BC/meta.tsv"
+: > "$BC/rej.tsv"
+export BATCH_PRIMARY=1
+[[ $(pick 0) == "3 $(h 3) m3" && $(pick 1) == "2 $(h 2) m2" && $(pick 2) == "1 $(h 1) m1" ]]
+printf '4 %s m4\n' "$(h 4)" >> "$BC/open.txt"
+printf 'm4\t%s\t%d\t1\tstatements/b.lean\t1\n' "$(h 4)" "$now" >> "$BC/meta.tsv"
+printf '2\t%s\n' "$(h 2)" > "$BC/unavailable.tsv"
+[[ $(pick 1) == "3 $(h 3) m3" ]]
+bash "$repo/tests/test_proof_queue.sh"

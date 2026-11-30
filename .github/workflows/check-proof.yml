@@ -5,6 +5,7 @@ name: check-proof
 run-name: "check-proof #${{ github.event.pull_request.number }}"
 on:
   pull_request:
+    types: [labeled]
     paths: ["proofs/**", "reductions/**", "statements/**"]
 permissions:
   contents: read
@@ -13,10 +14,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    # Off switch for when the batch checker (batch-check.yml) answers every pull request: the repository variable
-    # OMA_CHECK_PROOF set to "off" skips this job, so it takes no runner (the merger ignores skipped runs). Unset, or
-    # not visible to a run, it runs as before.
-    if: vars.OMA_CHECK_PROOF != 'off'
+    # Routine submissions use the shared queue. A maintainer can request an
+    # independent check of one revision by applying the proof-recheck label.
+    if: github.event.label.name == 'proof-recheck' && vars.OMA_CHECK_PROOF != 'off'
     runs-on: ubuntu-latest
     # Above every limit inside (20 min to build the imports + 30 min for the proof + ~3 min of setup), so a slow proof
     # always ends with a verdict: a job killed by this limit counts as cancelled and would get none.

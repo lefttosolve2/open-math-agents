@@ -24,7 +24,10 @@ T="$OUT/tmp"; : > "$T/done.tsv"; : > "$T/rej.tsv"; : > "$T/verdicts.jsonl"
 declare -A TRUSTED=()
 trusted() {  # $1 run id: a run of batch-check.yml on main, not from a pull request
   if [ -z "${TRUSTED[$1]:-}" ]; then
-    local OK; OK=$(gh api "repos/$REPO/actions/runs/$1" --jq 'select(.path == ".github/workflows/batch-check.yml" and .head_branch == "main" and (.event == "schedule" or .event == "workflow_dispatch" or .event == "push") and .repository.full_name == .head_repository.full_name) | .id' 2>/dev/null || true)
+    local OK; OK=$(gh api "repos/$REPO/actions/runs/$1" --jq 'select(.path == ".github/workflows/batch-check.yml" and .head_branch == "main" and (.event == "schedule" or .event == "workflow_dispatch" or .event == "push") and .repository.full_name == .head_repository.full_name) | .id' 2>/dev/null) || {
+      [[ $HANDOFF == 1 ]] && exit 1
+      return 1
+    }
     if [ "$OK" = "$1" ]; then TRUSTED[$1]=1; else TRUSTED[$1]=0; fi
   fi
   [ "${TRUSTED[$1]}" = 1 ]
@@ -36,15 +39,34 @@ newest() {  # $1 artifact name, $2 directory: unpack its newest trusted copy the
     [ -n "$AID" ] && trusted "$RID" || continue
     rm -rf "$2"; mkdir -p "$2"
     gh api "repos/$REPO/actions/artifacts/$AID/zip" > "$2/a.zip" && (cd "$2" && unzip -o -q a.zip) && { echo "$1: run $RID"; return 0; }
+    [[ $HANDOFF == 1 ]] && exit 1
   done <<< "$A"
   return 1
 }
+HANDOFF=0
+if [[ ${1:-} == handoff ]]; then
+  HANDOFF=1
+  # A predecessor can finish after this run's census. Recover its last
+  # upload after acquiring the same shard's concurrency slot.
+  if newest "bv-${SHARD:?}" "$T/last"; then
+    awk -F'\t' 'NF==3 && $3+0>latest[$1 FS $2] {latest[$1 FS $2]=$3}
+      END {for (k in latest) print k FS latest[k]}' "$BC/done.tsv" "$T/last/done.tsv" > "$T/receipts" &&
+      mv "$T/receipts" "$BC/done.tsv" || exit 1
+    LC_ALL=C sort -u "$BC/verdicts.jsonl" "$T/last/verdicts.jsonl" > "$T/verdicts" &&
+      mv "$T/verdicts" "$BC/verdicts.jsonl" || exit 1
+  fi
+  exit 0
+fi
 CURSOR=""
 if newest bcensus "$T/prev"; then
   cat "$T/prev/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/prev/rej.tsv" >> "$T/rej.tsv" 2>/dev/null
   cat "$T/prev/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null; CURSOR=$(cat "$T/prev/cursor" 2>/dev/null)
 fi
 : > "$OUT/routes.tsv"
+if [[ -n ${POOL_SHARDS:-} ]]; then
+  if [[ $(cat "$T/prev/pool-shards" 2>/dev/null) == "$POOL_SHARDS" ]]; then MAX_SHARDS=$POOL_SHARDS; fi
+  echo "$POOL_SHARDS" > "$OUT/pool-shards"
+fi
 for K in $(seq 0 $(( MAX_SHARDS - 1 ))); do
   if newest "bv-$K" "$T/s$K"; then
     cat "$T/s$K/done.tsv" >> "$T/done.tsv" 2>/dev/null; cat "$T/s$K/verdicts.jsonl" >> "$T/verdicts.jsonl" 2>/dev/null
@@ -75,12 +97,14 @@ list_check_runs() {  # $1 conclusion, $2 from (unix time): runs created since, a
     cat "$T/slice.tsv" >> "$T/runs.tsv"
   done
 }
-list_check_runs failure "$FROM"
 # Heads check-proof accepted are not checked again either: their green run goes to the merger like any other
 # (tools/verdict_one.sh), and the shards' capacity goes to heads with no verdict at all (a run that never started,
 # was left at action_required, or failed on our side). A green run is a few minutes old when it finishes, so one
 # hour back from the cursor suffices; they join rej.tsv, the census's list of heads check-proof already answered.
-[ -z "$CURSOR" ] || list_check_runs success $(( FROM + 18000 ))
+if [[ ${BATCH_PRIMARY:-0} != 1 ]]; then
+  list_check_runs failure "$FROM"
+  [ -z "$CURSOR" ] || list_check_runs success $(( FROM + 18000 ))
+fi
 # The repository moved to lefttosolve2 on 28 Nov 2026 at 08:22 UTC and the artifacts of earlier check-proof runs did
 # not come along: the merger cannot read those verdicts, so a rejection from before the move never reached its pull
 # request (956 open PRs from 02:00-03:30 alone had no comment). Rejections from runs created before REJ_FROM are not
@@ -89,6 +113,7 @@ list_check_runs failure "$FROM"
 REJ_FROM="${REJ_FROM:-2026-11-28T08:30:00Z}"
 : > "$T/commented.txt"
 for PAGE in $(seq 1 10); do
+  [[ ${BATCH_PRIMARY:-0} == 1 ]] && break
   gh api "search/issues?q=repo:$REPO+is:pr+is:open+comments:%3E0&per_page=100&page=$PAGE" --jq '.items[].number' >> "$T/commented.txt" 2>/dev/null || break
   [ "$(wc -l < "$T/commented.txt")" -lt $(( PAGE * 100 )) ] && break
 done
@@ -175,7 +200,8 @@ with open(os.path.join(out, "recheck.tsv"), "w") as recovery:
             hints.writelines(f"{pr}\t{head}\n" for pr, head in sorted(green))
         for (pr, head), when in done.items():
             if (0 < int(when) < time.time() - 6 * 3600 and head not in queued
-                    and f"b{pr}-{head[:12]}.3" in markers and f"pr.{pr}.{head}" not in markers):
+                    and (os.environ.get("BATCH_PRIMARY") == "1" or f"b{pr}-{head[:12]}.3" in markers)
+                    and f"pr.{pr}.{head}" not in markers):
                 recovery.write(f"{pr}\t{head}\t{when}\n")
 rej_from = os.environ.get("REJ_FROM", "")
 commented = set(open(os.path.join(t, "commented.txt")).read().split()) if os.path.exists(os.path.join(t, "commented.txt")) else set()
@@ -205,7 +231,10 @@ for line in open(os.path.join(t, "verdicts.jsonl"), encoding="utf-8"):
 with open(os.path.join(out, "done.tsv"), "w") as f:
     f.writelines("%s\t%s\t%s\n" % (a, b, c) for (a, b), c in done.items())
 with open(os.path.join(out, "rej.tsv"), "w") as f:
-    f.writelines("%s\t%s\t%s\n" % (a, b, c) for (a, b), c in sorted(rej.items()))
+    # Across the cutover a historical single-job result may never have reached
+    # its PR. Keep only confirmed merger dispositions as individual-check skips.
+    if os.environ.get("BATCH_PRIMARY") != "1":
+        f.writelines("%s\t%s\t%s\n" % (a, b, c) for (a, b), c in sorted(rej.items()))
 open(os.path.join(out, "verdicts.jsonl"), "w", encoding="utf-8").writelines(lines)
 prev = open(os.path.join(t, "prev", "cursor")).read().strip() if os.path.exists(os.path.join(t, "prev", "cursor")) else ""
 open(os.path.join(out, "cursor"), "w").write(max(cursor, prev) or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
