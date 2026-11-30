@@ -127,34 +127,7 @@ private lemma qInt_eq_prod_cyclotomic (n : ℕ) (hn : 0 < n) :
 
 private lemma div_succ_eq (N d : ℕ) (hd : 0 < d) :
     (N + 1) / d = N / d + if d ∣ N + 1 then 1 else 0 := by
-  by_cases h : d ∣ N + 1
-  · rw [if_pos h]
-    rcases h with ⟨q, hq⟩
-    rcases q with _ | q
-    · simp at hq
-    · have h1 : (N + 1) / d = q + 1 := by rw [hq, Nat.mul_div_cancel_left (q + 1) hd]
-      have h2 : N = d * q + (d - 1) := by
-        have : d * (q + 1) = d * q + d := by ring
-        omega
-      have h3 : N / d = q := by
-        rw [h2, Nat.mul_add_div hd, Nat.div_eq_of_lt (by omega : d - 1 < d), add_zero]
-      omega
-  · rw [if_neg h]
-    have hmod : (N + 1) % d ≠ 0 := fun hz => h (Nat.dvd_of_mod_eq_zero hz)
-    have h1 := Nat.div_add_mod N d
-    have h2 := Nat.div_add_mod (N + 1) d
-    have hlt1 := Nat.mod_lt N hd
-    have hlt2 := Nat.mod_lt (N + 1) hd
-    have hdiv : N / d = (N + 1) / d := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have hle : d * (N / d + 1) ≤ d * ((N + 1) / d) := Nat.mul_le_mul_left d hlt
-        rw [mul_add, mul_one] at hle
-        omega
-      · have hle : d * ((N + 1) / d + 1) ≤ d * (N / d) := Nat.mul_le_mul_left d hgt
-        rw [mul_add, mul_one] at hle
-        omega
-    omega
+  exact Nat.succ_div
 
 private lemma qFact_eq_prod_cyclotomic :
     ∀ N : ℕ, qFact N = ∏ d ∈ Icc 2 N, cyclotomic d ℤ ^ (N / d)
@@ -201,40 +174,17 @@ private lemma qFact_eq_prod_cyclotomic :
 
 private lemma div_sub_add_eq (n m d : ℕ) (hm : m ≤ n) (hd : 0 < d) :
     n / d = m / d + (n - m) / d + if n % d < m % d then 1 else 0 := by
-  have hm1 := Nat.div_add_mod m d
-  have hr1 := Nat.div_add_mod (n - m) d
-  have hn1 := Nat.div_add_mod n d
+  have hs : m + (n-m) = n := Nat.add_sub_of_le hm
   have hmlt := Nat.mod_lt m hd
-  have hrlt := Nat.mod_lt (n - m) hd
-  have hnlt := Nat.mod_lt n hd
-  by_cases hlt : m % d + (n - m) % d < d
-  · have hdiv : n / d = m / d + (n - m) / d := by
-      have hsum : d * (m / d + (n - m) / d) + (m % d + (n - m) % d) = n := by
-        rw [mul_add]; omega
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h1 | h2
-      · have hle : d * (n / d + 1) ≤ d * (m / d + (n - m) / d) := Nat.mul_le_mul_left d h1
-        rw [mul_add, mul_one] at hle
-        omega
-      · have hle : d * (m / d + (n - m) / d + 1) ≤ d * (n / d) := Nat.mul_le_mul_left d h2
-        rw [mul_add, mul_one] at hle
-        omega
-    have hmod : n % d = m % d + (n - m) % d := by
-      rw [hdiv, mul_add] at hn1; omega
+  have hrlt := Nat.mod_lt (n-m) hd
+  by_cases hlt : m % d + (n-m) % d < d
+  · have hdiv := Nat.add_div_eq_of_add_mod_lt hlt
+    have hmod := Nat.add_mod_of_add_mod_lt hlt
+    rw [hs] at hdiv hmod
     rw [if_neg (by omega), add_zero, hdiv]
-  · have hdiv : n / d = m / d + (n - m) / d + 1 := by
-      have hsum : d * (m / d + (n - m) / d + 1) + (m % d + (n - m) % d - d) = n := by
-        rw [mul_add, mul_add, mul_one]; omega
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h1 | h2
-      · have hle : d * (n / d + 1) ≤ d * (m / d + (n - m) / d + 1) := Nat.mul_le_mul_left d h1
-        rw [mul_add, mul_one] at hle
-        omega
-      · have hle : d * (m / d + (n - m) / d + 1 + 1) ≤ d * (n / d) := Nat.mul_le_mul_left d h2
-        rw [mul_add, mul_one] at hle
-        omega
-    have hmod : n % d = m % d + (n - m) % d - d := by
-      rw [hdiv, mul_add, mul_add, mul_one] at hn1; omega
+  · have hdiv := Nat.add_div_eq_of_le_mod_add_mod (by omega : d ≤ m % d + (n-m) % d) hd
+    have hmod := Nat.add_mod_add_of_le_add_mod (by omega : d ≤ m % d + (n-m) % d)
+    rw [hs] at hdiv hmod
     rw [if_pos (by omega), hdiv]
 
 private lemma qBinom_eq_prod_cyclotomic (n m : ℕ) (hm : m ≤ n) :
