@@ -3,37 +3,43 @@ import OMAReductions.R_oeis_a332878_R1
 -- Reduction oeis-a332878.R1.H2.R1 of step oeis-a332878.R1.H2
 -- Credit: @rothsa
 
-/-! The three claims about primes in A332878 are reduced to two statements about the growth of
-the sequence.
+/-! The three claims about primes in A332878 are reduced to two "races" between specific terms.
 
 An odd prime `p` can only be produced with driver `1 + Omega(previous) = p` (the driver `1` only
 occurs at the start), and the first time this driver occurs the new term is `p` itself. So `p`
-follows the first term with `Omega = p - 1`.
+follows the first term with `Omega ≥ p - 1`. If that first term `x` comes after a term with driver
+`d ≤ p - 1`, minimality forces `x = d * 2 ^ (p - 1 - Omega d) = o * 2 ^ (p - 1 - Omega o)`, with
+`o` the odd part of `d`. So the first term with `Omega ≥ p - 1` is `2 ^ (p - 1)` exactly when, for
+each odd `3 ≤ o ≤ p - 1`, the number `o * 2 ^ (p - 1 - Omega o)` comes after `2 ^ (p - 1)`:
 
-* `H1`: for an odd prime `p`, the first term with `Omega ≥ p - 1` is `2 ^ (p - 1)`.
-  Numerically, the record values of `Omega` are attained at `2, 4, 12` and then exactly at the
-  powers `2 ^ j`, `j ≥ 4` (checked for the first `6 * 10^5` terms).
-* `H2`: for an odd prime `p`, each `2 * m` with `1 ≤ m < p` and `m` not an odd prime appears
-  no later than `2 ^ (p - 1)`.
+* `H1`: the race for `o = 3`: `3 * 2 ^ (p - 2)` comes after `2 ^ (p - 1)`. This is the close one:
+  numerically the position of `3 * 2 ^ (p - 2)` is about `1.5` times that of `2 ^ (p - 1)`.
+* `H2`: the races for odd `o ≥ 5` (position ratios about `2.25` and more).
+Both checked for all odd primes `p ≤ 19` on the first `6 * 10^5` terms.
 
-From these, the primes come in increasing order, `p` follows exactly `2 ^ (p - 1)`, and after `p`
-the driver is `2` and the least unused even number is `2 * p` (each `2 * q` with `q < p` prime is
-used right after `q`; `2 * p` can only be produced with a driver in `{2, p, 2p}`). The proof only
-uses that the terms are distinct and minimal, which follows from the definition. -/
+From the first-record property, Bertrand's postulate gives that every `2 * m` (`m < p`, `m` not an
+odd prime) comes no later than `2 ^ (p - 1)`: before `2 ^ (q - 1)` (`q` a prime in `(m, 2m]`) all
+multiples of the driver `2 ^ i ≤ q - 1` below `2 ^ (q - 1)` are terms, so either `2 * m` itself or
+both `2 ^ (m - 1)` and `3 * 2 ^ (m - 2)` are; each of the latter two is followed by the driver `m`.
+Then the primes come in increasing order, `p` follows exactly `2 ^ (p - 1)`, and after `p` the
+driver is `2` and the least unused even number is `2 * p` (each `2 * q` with `q < p` prime is used
+right after `q`; `2 * p` can only be produced with a driver in `{2, p, 2p}`). The proof only uses
+that the terms are distinct and minimal, which follows from the definition. -/
 
 namespace OMA.R_oeis_a332878_R1_H2_R1
 open OMA.S_oeis_a332878
 
-/-- For an odd prime `p`, the first term with at least `p - 1` prime factors is `2 ^ (p - 1)`. -/
+/-- The close race: `3 * 2 ^ (p - 2)` (the least number with `p - 1` prime factors that is
+divisible by `3`) comes after `2 ^ (p - 1)`. -/
 def H1 : Prop :=
-  ∀ p : ℕ, p.Prime → 2 < p → ∀ n : ℕ, 1 ≤ n → p - 1 ≤ Omega (a n) →
-    ∃ i, 1 ≤ i ∧ i ≤ n ∧ a i = 2 ^ (p - 1)
+  ∀ p : ℕ, p.Prime → 2 < p → ∀ n : ℕ, 1 ≤ n → a n = 3 * 2 ^ (p - 2) →
+    ∃ i, 1 ≤ i ∧ i < n ∧ a i = 2 ^ (p - 1)
 
-/-- For an odd prime `p`, every `2 * m` with `1 ≤ m < p`, `m` not an odd prime, is a term
-at a position up to that of `2 ^ (p - 1)` (for `p = 3`, `2 * 2 = 2 ^ 2` itself). -/
+/-- The other races: for odd `o` with `5 ≤ o ≤ p - 1`, the least number with `p - 1` prime
+factors that is divisible by `o`, namely `o * 2 ^ (p - 1 - Omega o)`, comes after `2 ^ (p - 1)`. -/
 def H2 : Prop :=
-  ∀ p : ℕ, p.Prime → 2 < p → ∀ k : ℕ, 1 ≤ k → a k = 2 ^ (p - 1) →
-    ∀ m : ℕ, 1 ≤ m → m < p → ¬ (m.Prime ∧ m ≠ 2) → ∃ i, 1 ≤ i ∧ i ≤ k ∧ a i = 2 * m
+  ∀ p : ℕ, p.Prime → 2 < p → ∀ o : ℕ, Odd o → 5 ≤ o → o ≤ p - 1 → ∀ n : ℕ, 1 ≤ n →
+    a n = o * 2 ^ (p - 1 - Omega o) → ∃ i, 1 ≤ i ∧ i < n ∧ a i = 2 ^ (p - 1)
 
 lemma terms_length (k : ℕ) : (terms k).length = k + 1 := by
   induction k with
@@ -199,8 +205,13 @@ lemma prime_after {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) (hO : Omega (a n) = 
   have h3 := Nat.le_of_dvd (a_pos (n + 1) (by omega)) h2
   omega
 
-theorem main : H1 → H2 → OMA.R_oeis_a332878_R1.H2 := by
-  intro hF hE
+/-- The three prime claims, from the first-record property `hF` and the even-number property `hE`. -/
+lemma derive
+    (hF : ∀ p : ℕ, p.Prime → 2 < p → ∀ n : ℕ, 1 ≤ n → p - 1 ≤ Omega (a n) →
+      ∃ i, 1 ≤ i ∧ i ≤ n ∧ a i = 2 ^ (p - 1))
+    (hE : ∀ p : ℕ, p.Prime → 2 < p → ∀ k : ℕ, 1 ≤ k → a k = 2 ^ (p - 1) →
+      ∀ m : ℕ, 1 ≤ m → m < p → ¬ (m.Prime ∧ m ≠ 2) → ∃ i, 1 ≤ i ∧ i ≤ k ∧ a i = 2 * m) :
+    OMA.R_oeis_a332878_R1.H2 := by
   -- claim (c), forward direction
   have cfwd : ∀ p k : ℕ, p.Prime → 2 < p → 2 ≤ k → a k = p → a (k - 1) = 2 ^ (p - 1) := by
     intro p k hp hp2 hk hak
@@ -326,5 +337,243 @@ theorem main : H1 → H2 → OMA.R_oeis_a332878_R1.H2 := by
     obtain ⟨i, hi1, hi2, hi3⟩ := hbelow c hc1 hlt
     exact a_fresh k (by omega) i hi1 hi2 (hi3.trans hc.symm)
   exact ⟨cord, fun p k hp hp2 hk => ⟨cfwd p k hp hp2 hk, cbwd p k hp hp2 hk⟩, fun p k => csucc k p⟩
+
+/-! More facts about `Omega`. -/
+
+lemma Omega_mul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) : Omega (x * y) = Omega x + Omega y := by
+  simp only [Omega_eq_cardFactors, ArithmeticFunction.cardFactors_mul hx hy]
+
+lemma two_pow_Omega_le (m : ℕ) (hm : 0 < m) : 2 ^ Omega m ≤ m := by
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+  rcases (show m = 1 ∨ 2 ≤ m by omega) with rfl | hm2
+  · simp [Omega]
+  · obtain ⟨r, rfl⟩ : ∃ r, m = r + 2 := ⟨m - 2, by omega⟩
+    have hmf := Nat.minFac_prime (show r + 2 ≠ 1 by omega)
+    have hdvd := Nat.minFac_dvd (r + 2)
+    have hq : 0 < (r + 2) / Nat.minFac (r + 2) := Nat.div_pos (Nat.minFac_le (by omega)) hmf.pos
+    have hlt : (r + 2) / Nat.minFac (r + 2) < r + 2 := Nat.div_lt_self (by omega) hmf.one_lt
+    have hO : Omega (r + 2) = Omega ((r + 2) / Nat.minFac (r + 2)) + 1 := by
+      simp [Omega, Nat.primeFactorsList_add_two]
+    have h1 := ih _ hlt hq
+    have h2 := hmf.two_le
+    have h3 : Nat.minFac (r + 2) * ((r + 2) / Nat.minFac (r + 2)) = r + 2 := Nat.mul_div_cancel' hdvd
+    rw [hO, pow_succ]
+    calc 2 ^ Omega ((r + 2) / Nat.minFac (r + 2)) * 2
+        ≤ ((r + 2) / Nat.minFac (r + 2)) * Nat.minFac (r + 2) := Nat.mul_le_mul h1 h2
+      _ = r + 2 := by rw [mul_comm]; exact h3
+
+lemma Omega_lt (m : ℕ) (hm : 0 < m) : Omega m < m :=
+  lt_of_lt_of_le (Nat.lt_two_pow_self) (two_pow_Omega_le m hm)
+
+lemma Omega_three : Omega 3 = 1 := Omega_prime Nat.prime_three
+
+lemma aux_pow1 (r : ℕ) : r + 5 < 2 ^ (r + 3) := by
+  induction r with
+  | zero => norm_num
+  | succ r ih => rw [pow_succ]; omega
+
+/-- The first term with at least `p - 1` prime factors is `2 ^ (p - 1)`. -/
+lemma first_record (h3 : H1) (h5 : H2) :
+    ∀ p : ℕ, p.Prime → 2 < p → ∀ n : ℕ, 1 ≤ n → p - 1 ≤ Omega (a n) →
+      ∃ i, 1 ≤ i ∧ i ≤ n ∧ a i = 2 ^ (p - 1) := by
+  intro p hp hp2 n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro hn hO
+  by_cases hex : ∃ n', 1 ≤ n' ∧ n' < n ∧ p - 1 ≤ Omega (a n')
+  · obtain ⟨n', h1, h2, h3'⟩ := hex
+    obtain ⟨i, hi1, hi2, hi3⟩ := ih n' h2 h1 h3'
+    exact ⟨i, hi1, by omega, hi3⟩
+  push Not at hex
+  have hn2 : 2 ≤ n := by
+    by_contra h
+    obtain rfl : n = 1 := by omega
+    rw [a_one] at hO
+    simp [Omega] at hO
+    omega
+  obtain ⟨s, rfl⟩ : ∃ s, n = s + 1 := ⟨n - 1, by omega⟩
+  have hs : Omega (a s) < p - 1 := hex s (by omega) (by omega)
+  set d := 1 + Omega (a s) with hd_def
+  have hdj : d ≤ p - 1 := by omega
+  have hdpos : 0 < d := by omega
+  have hΩd : Omega d < d := Omega_lt d hdpos
+  set y := d * 2 ^ (p - 1 - Omega d) with hy_def
+  have hy0 : y ≠ 0 := by positivity
+  have hΩy : Omega y = p - 1 := by
+    rw [hy_def, Omega_mul (by omega) (by positivity), Omega_two_pow]; omega
+  obtain ⟨z, hz⟩ := a_dvd s (by omega)
+  have hz0 : z ≠ 0 := by
+    rintro rfl; have := a_pos (s + 1) (by omega); rw [hz] at this; simp at this
+  have hge : y ≤ a (s + 1) := by
+    rw [hz, hy_def]
+    apply Nat.mul_le_mul_left
+    have h1 : p - 1 ≤ Omega d + Omega z := by
+      rw [← Omega_mul (by omega) hz0, ← hz]; exact hO
+    calc 2 ^ (p - 1 - Omega d) ≤ 2 ^ Omega z := Nat.pow_le_pow_right (by norm_num) (by omega)
+      _ ≤ z := two_pow_Omega_le z (Nat.pos_of_ne_zero hz0)
+  have hle : a (s + 1) ≤ y := by
+    refine a_min s (by omega) y (Nat.pos_of_ne_zero hy0) (dvd_mul_right _ _) ?_
+    intro i hi1 hi2 hai
+    have := hex i hi1 (by omega)
+    rw [hai, hΩy] at this
+    omega
+  have hay : a (s + 1) = y := le_antisymm hle hge
+  obtain ⟨e, o, ho, hdeo⟩ := Nat.exists_eq_two_pow_mul_odd (show d ≠ 0 by omega)
+  have ho0 : o ≠ 0 := by rintro rfl; simp at ho
+  have hΩd' : Omega d = e + Omega o := by
+    rw [hdeo, Omega_mul (by positivity) ho0, Omega_two_pow]
+  have hy' : y = o * 2 ^ (p - 1 - Omega o) := by
+    rw [hy_def, hΩd', hdeo, mul_comm (2 ^ e) o, mul_assoc, ← pow_add]
+    congr 2; omega
+  have hod : o ≤ d := by
+    rw [hdeo]; exact Nat.le_mul_of_pos_left _ (by positivity)
+  have hcase : o = 1 ∨ o = 3 ∨ 5 ≤ o := by
+    obtain ⟨t, ht⟩ := ho
+    omega
+  rcases hcase with rfl | rfl | h5o
+  · refine ⟨s + 1, by omega, le_rfl, ?_⟩
+    rw [hay, hy']; simp [Omega]
+  · obtain ⟨i, hi1, hi2, hi3⟩ := h3 p hp hp2 (s + 1) (by omega) (by
+      rw [hay, hy', Omega_three, show p - 1 - 1 = p - 2 by omega])
+    exact ⟨i, hi1, by omega, hi3⟩
+  · obtain ⟨i, hi1, hi2, hi3⟩ := h5 p hp hp2 o ho h5o (by omega) (s + 1) (by omega) (by
+      rw [hay, hy'])
+    exact ⟨i, hi1, by omega, hi3⟩
+
+/-- The even numbers below `2 * p`, other than the `2 * q` for odd primes `q`, come no later than
+`2 ^ (p - 1)`. Uses the first-record property and Bertrand's postulate. -/
+lemma even_below
+    (hF : ∀ p : ℕ, p.Prime → 2 < p → ∀ n : ℕ, 1 ≤ n → p - 1 ≤ Omega (a n) →
+      ∃ i, 1 ≤ i ∧ i ≤ n ∧ a i = 2 ^ (p - 1)) :
+    ∀ p : ℕ, p.Prime → 2 < p → ∀ k : ℕ, 1 ≤ k → a k = 2 ^ (p - 1) →
+      ∀ m : ℕ, 1 ≤ m → m < p → ¬ (m.Prime ∧ m ≠ 2) → ∃ i, 1 ≤ i ∧ i ≤ k ∧ a i = 2 * m := by
+  intro p hp hp2 k hk hak m hm1 hmp hmq
+  have h4 : 4 ≤ 2 ^ (p - 1) := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ (p - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hk3 : 3 ≤ k := by
+    by_contra h
+    rcases (show k = 1 ∨ k = 2 by omega) with rfl | rfl
+    · rw [a_one] at hak; omega
+    · rw [a_two] at hak; omega
+  rcases (show m = 1 ∨ m = 2 ∨ 3 ≤ m by omega) with rfl | rfl | hm3
+  · exact ⟨2, by norm_num, by omega, a_two⟩
+  · exact ⟨3, by norm_num, hk3, a_three⟩
+  have hmnp : ¬ m.Prime := fun h => hmq ⟨h, by omega⟩
+  have hm4 : 4 ≤ m := by
+    by_contra h
+    obtain rfl : m = 3 := by omega
+    exact hmnp Nat.prime_three
+  -- a prime `q` with `m < q ≤ min p (2 m)`
+  obtain ⟨q, hq, hmq', hq2m, hqp⟩ : ∃ q, q.Prime ∧ m < q ∧ q ≤ 2 * m ∧ q ≤ p := by
+    by_cases hp2m : p ≤ 2 * m
+    · exact ⟨p, hp, hmp, hp2m, le_rfl⟩
+    · obtain ⟨q, hq, h1, h2⟩ := Nat.exists_prime_lt_and_le_two_mul m (by omega)
+      exact ⟨q, hq, h1, h2, by omega⟩
+  have hq5 : 5 ≤ q := by omega
+  -- the position `s + 1` of `2 ^ (q - 1)`
+  obtain ⟨t, ht1, htk, hat⟩ := hF q hq (by omega) k hk (by rw [hak, Omega_two_pow]; omega)
+  have h4q : 4 ≤ 2 ^ (q - 1) := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ (q - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have ht2 : 2 ≤ t := by
+    by_contra h
+    obtain rfl : t = 1 := by omega
+    rw [a_one] at hat; omega
+  obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
+  have hs : Omega (a s) < q - 1 := by
+    by_contra h
+    obtain ⟨i, hi1, hi2, hi3⟩ := hF q hq (by omega) s (by omega) (by omega)
+    have := a_inj hi1 (by omega) (hi3.trans hat.symm)
+    omega
+  have hD := a_dvd s (by omega)
+  rw [hat] at hD
+  obtain ⟨i, hiq, hDi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hD
+  have hDle : 2 ^ i ≤ 2 * m - 1 := by omega
+  -- every multiple of `2 ^ i` below `2 ^ (q - 1)` is a term at a position `≤ s`
+  have hcover : ∀ y, 0 < y → 2 ^ i ∣ y → y < 2 ^ (q - 1) → ∃ j, 1 ≤ j ∧ j ≤ s ∧ a j = y := by
+    intro y hy0 hyd hylt
+    by_contra hne
+    push Not at hne
+    have := a_min s (by omega) y hy0 (by rw [hDi]; exact hyd) hne
+    rw [hat] at this
+    omega
+  have h2m : 2 * m < 2 ^ (q - 1) := by
+    obtain ⟨r, rfl⟩ : ∃ r, q = r + 5 := ⟨q - 5, by omega⟩
+    have := aux_pow1 r
+    rw [show r + 5 - 1 = (r + 3) + 1 by omega, pow_succ]
+    omega
+  by_cases hdiv : 2 ^ i ∣ 2 * m
+  · obtain ⟨j, hj1, hj2, hj3⟩ := hcover (2 * m) (by omega) hdiv h2m
+    exact ⟨j, hj1, by omega, hj3⟩
+  -- otherwise `m` is reached twice as a driver, from `2 ^ (m - 1)` and `3 * 2 ^ (m - 2)`
+  have him : i ≤ m - 2 := by
+    have h1 : 2 ^ i < 2 ^ (m - 1) := by
+      obtain ⟨r, rfl⟩ : ∃ r, m = r + 4 := ⟨m - 4, by omega⟩
+      have h' : r + 4 ≤ 2 ^ (r + 2) := by
+        rcases r with _ | r
+        · norm_num
+        · have := aux_pow1 r
+          rw [show r + 1 + 2 = r + 3 by omega]; omega
+      calc 2 ^ i ≤ 2 * (r + 4) - 1 := hDle
+        _ < 2 ^ (r + 4 - 1) := by
+          rw [show r + 4 - 1 = (r + 2) + 1 by omega, pow_succ]
+          omega
+    have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp h1
+    omega
+  set u := 2 ^ (m - 2) with hu
+  have hu0 : 0 < u := by positivity
+  have hm1' : 2 ^ (m - 1) = 2 * u := by
+    rw [hu, ← pow_succ']; congr 1; omega
+  have hdvd1 : 2 ^ i ∣ 2 * u := by
+    rw [← hm1']; exact Nat.pow_dvd_pow 2 (by omega)
+  have hdvd2 : 2 ^ i ∣ 3 * u := Dvd.dvd.mul_left (Nat.pow_dvd_pow 2 him) 3
+  have hlt2 : 4 * u ≤ 2 ^ (q - 1) := by
+    rw [hu, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]
+    exact Nat.pow_le_pow_right (by norm_num) (by omega)
+  obtain ⟨j1, hj11, hj12, hj13⟩ := hcover (2 * u) (by omega) hdvd1 (by omega)
+  obtain ⟨j2, hj21, hj22, hj23⟩ := hcover (3 * u) (by omega) hdvd2 (by omega)
+  have hΩ1 : Omega (a j1) = m - 1 := by
+    rw [hj13, ← hm1', Omega_two_pow]
+  have hΩ2 : Omega (a j2) = m - 1 := by
+    rw [hj23, hu, Omega_mul (by norm_num) (by positivity), Omega_three, Omega_two_pow]; omega
+  have hjj : j1 ≠ j2 := by
+    rintro rfl; rw [hj13] at hj23; omega
+  by_contra hno
+  push Not at hno
+  -- after a term with `m - 1` prime factors (at a position `≤ s`), the next term is `m`
+  have hnext : ∀ j, 1 ≤ j → j ≤ s → Omega (a j) = m - 1 → a (j + 1) = m := by
+    intro j hj1 hjs hjO
+    have hdj : 1 + Omega (a j) = m := by omega
+    have hjs' : j < s := by
+      rcases eq_or_lt_of_le hjs with rfl | h
+      · exfalso; apply hdiv; rw [← hDi, ← hdj]; exact dvd_mul_left _ _
+      · exact h
+    have hle := a_min j hj1 (2 * m) (by omega) (by rw [hdj]; exact dvd_mul_left _ _)
+      (fun i' hi'1 hi'2 => hno i' hi'1 (by omega))
+    obtain ⟨c, hc⟩ := a_dvd j hj1
+    rw [hdj] at hc
+    have hpos := a_pos (j + 1) (by omega)
+    have hne2 := hno (j + 1) (by omega) (by omega)
+    rw [hc] at hle hpos hne2 ⊢
+    have hc1 : 1 ≤ c := by
+      rcases c with _ | c
+      · simp at hpos
+      · omega
+    have hc2 : c ≤ 2 := by
+      by_contra h
+      have : m * 3 ≤ m * c := Nat.mul_le_mul_left m (by omega)
+      omega
+    rcases (show c = 1 ∨ c = 2 by omega) with rfl | rfl
+    · simp
+    · exfalso; apply hne2; ring
+  have e1 := hnext j1 hj11 hj12 hΩ1
+  have e2 := hnext j2 hj21 hj22 hΩ2
+  have := a_inj (by omega) (by omega) (e1.trans e2.symm)
+  omega
+
+theorem main : H1 → H2 → OMA.R_oeis_a332878_R1.H2 := fun h3 h5 =>
+  derive (first_record h3 h5) (even_below (first_record h3 h5))
 
 end OMA.R_oeis_a332878_R1_H2_R1
