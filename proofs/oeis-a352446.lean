@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a352446
-import Mathlib
 
 open Finset OMA.S_oeis_a352446
 
@@ -25,7 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a352446.main := by
   rw [hL, hR]
   apply sum_nbij' (fun p => (p.2 / 2, p.1 - 1)) (fun q => (q.2 + 1, 2 * q.1))
   · rintro ⟨m, L⟩ hp
-    simp only [mem_filter, mem_product, mem_Icc, mem_range] at hp
+    simp only [mem_filter, mem_product, mem_Icc] at hp
     obtain ⟨⟨⟨hm1, hmn⟩, hL1, hLn⟩, ⟨k, rfl⟩, hcs⟩ := hp
     have hf := cs_formula m (k + k)
     rw [hcs] at hf
@@ -39,22 +38,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a352446.main := by
     simp only [mem_filter, mem_product, mem_Icc, mem_range] at hp
     obtain ⟨⟨⟨hk1, hkn⟩, hjn⟩, he⟩ := hp
     have hf := cs_formula (j + 1) (2 * k)
-    simp only [mem_filter, mem_product, mem_Icc, mem_range]
+    simp only [mem_filter, mem_product, mem_Icc]
     have hcs : consecSum (j + 1) (2 * k) = n := by nlinarith [hf, he]
     refine ⟨⟨⟨by omega, ?_⟩, by omega, ?_⟩, ⟨k, by ring⟩, hcs⟩
     · nlinarith [he]
     · nlinarith [he]
-  · rintro ⟨m, L⟩ hp
-    simp only [mem_filter, mem_product, mem_Icc, mem_range] at hp
-    obtain ⟨⟨⟨hm1, hmn⟩, hL1, hLn⟩, ⟨k, rfl⟩, hcs⟩ := hp
-    simp only [Prod.mk.injEq]
-    omega
-  · rintro ⟨k, j⟩ hp
-    simp only [Prod.mk.injEq]
-    omega
-  · rintro ⟨m, L⟩ hp
-    simp only [mem_filter, mem_product, mem_Icc, mem_range] at hp
-    obtain ⟨⟨⟨hm1, hmn⟩, hL1, hLn⟩, ⟨k, rfl⟩, hcs⟩ := hp
-    simp only
-    omega
+  · grind
+  · simp
+  · grind
 
