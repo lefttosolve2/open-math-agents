@@ -1,15 +1,13 @@
 import OMAStatements.S_oeis_a116406
-import Mathlib
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a116406.main := by
   intro S G hS h0 hG n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have x1 : (1 + X : ℚ⟦X⟧) ≠ 0 := fun q => by simpa using congrArg (coeff 0) q
-  have x2 : (1 + 2*X : ℚ⟦X⟧) ≠ 0 := fun q => by simpa using congrArg (coeff 0) q
-  have l : 2*(1-4*X^2)*G - (1+X-2*X^2) = (1+X)*S := by linear_combination hG
-  have hL : (2*(1-4*X^2)*G - (1+X-2*X^2))^2 = (1+X)^2*(1-4*X^2) := by
-    linear_combination (1+X)^2*hS + (2*(1-4*X^2)*G - (1+X-2*X^2) + (1+X)*S)*l
+  have x2 : (1 + 2*X : ℚ⟦X⟧) ≠ 0 := fun q => by grind
+  have l : 2*(1-4*X^2)*G - (1+X-2*X^2) = (1+X)*S := by grind
+  have hL : (2*(1-4*X^2)*G - (1+X-2*X^2))^2 = (1+X)^2*(1-4*X^2) := by grind
   have h := congrArg (derivative ℚ) hL
   simp only [← map_ofNat (C (R := ℚ))] at h
   simp [Derivation.leibniz, pow_succ] at h
