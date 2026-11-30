@@ -9,7 +9,7 @@ open scoped BigOperators
 
 namespace OMA.P_oeis_a182025
 
-private lemma weighted_prefix (n k : ℕ) (hk : k ≤ n) :
+lemma weighted_prefix (n k : ℕ) (hk : k ≤ n) :
     2 * (∑ j ∈ Finset.range k, (n - j) * (2 * n).choose j) =
       k * (2 * n).choose k := by
   induction k with
@@ -19,7 +19,7 @@ private lemma weighted_prefix (n k : ℕ) (hk : k ≤ n) :
     rw [← Nat.mul_assoc, ← Nat.add_mul, show k + 2 * (n - k) = 2 * n - k by omega]
     rw [Nat.mul_comm (2 * n - k), Nat.mul_comm (k + 1), Nat.choose_succ_right_eq]
 
-private lemma weighted_tail (n : ℕ) (hn : 4 ≤ n) :
+lemma weighted_tail (n : ℕ) (hn : 4 ≤ n) :
     2 * (∑ i ∈ Finset.Icc 1 (n - 4), (2 * n).choose (n - 4 - i) * (4 + i)) =
       (n - 4) * (2 * n).choose (n - 4) := by
   have h :
@@ -72,14 +72,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a182025.main := by
   have h0 := hclosed (m + 3)
   have R1 := hR (m + 1)
   have R0 := hR m
-  rw [show 2 * (m + 5) = 2 * m + 10 by ring, show m + 5 + 4 = m + 9 by ring] at h2
-  rw [show 2 * (m + 4) = 2 * m + 8 by ring, show m + 4 + 4 = m + 8 by ring] at h1
-  rw [show 2 * (m + 3) = 2 * m + 6 by ring, show m + 3 + 4 = m + 7 by ring] at h0
-  rw [show 2 * (m + 1) + 8 = 2 * m + 10 by ring, show m + 1 + 8 = m + 9 by ring,
-    show 2 * (m + 1) + 6 = 2 * m + 8 by ring, show m + 1 + 7 = m + 8 by ring] at R1
-  apply mul_left_cancel₀ (two_ne_zero : (2 : ℤ) ≠ 0)
-  push_cast at h2 h1 h0 R1 ⊢
-  linear_combination 558 * ((m : ℤ) + 1) * ((m : ℤ) + 9) * h2
-    + 7 * (-631 * ((m : ℤ) + 5) ^ 2 + 777 * ((m : ℤ) + 5) + 4600) * h1
-    + 4370 * ((m : ℤ) + 4) * (2 * (m : ℤ) + 7) * h0
-    + 558 * ((m : ℤ) + 63) * R1 - 2185 * ((m : ℤ) + 61) * R0
+  grind
