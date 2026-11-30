@@ -1,5 +1,14 @@
 import OMAStatements.S_arxiv_1912_11230
 
+abbrev LatS (n : ℕ) : Type := Fin n → Fin n → Fin n
+abbrev Opt (n : ℕ) : Type := Fin n → Option (Fin n)
+abbrev F2 (n : ℕ) : Type := Finset (Fin n × Fin n)
+abbrev FS (n : ℕ) : Type := Finset (Fin n)
+abbrev Op (n : ℕ) : Type := Option (Fin n)
+abbrev Fi (n : ℕ) : Type := Fin n
+abbrev Inj {α β : Sort*} (f : α → β) : Prop := Function.Injective f
+
+
 /-!
 # Proof of Conjecture 31 of Best and Wanless (arXiv 1912.11230)
 
@@ -26,43 +35,43 @@ open Finset OMA.S_arxiv_1912_11230
 variable {n : ℕ}
 
 /-- `c_s(U,T)`: the number of cells of `U × T` carrying the symbol `s`. -/
-def cnt (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (s : Fin n) : ℤ :=
-  ((((U ×ˢ T).filter (fun p : Fin n × Fin n => L p.1 p.2 = s)).card : ℕ) : ℤ)
+def cnt (L : LatS n) (U T : FS n) (s : Fi n) : ℤ :=
+  ((((U ×ˢ T).filter (fun p : Fi n × Fi n => L p.1 p.2 = s)).card : ℕ) : ℤ)
 
 /-- `F_{U,T}(z) = ∏_s (z + c_s(U,T))`. -/
-def Fz (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (z : ℤ) : ℤ :=
-  ∏ s : Fin n, (z + cnt L U T s)
+def Fz (L : LatS n) (U T : FS n) (z : ℤ) : ℤ :=
+  ∏ s : Fi n, (z + cnt L U T s)
 
 /-- The cells selected by a partial map `symbol ↦ row`. -/
-def cells (L : Fin n → Fin n → Fin n) (g : Fin n → Option (Fin n)) : Finset (Fin n × Fin n) :=
-  univ.filter (fun p : Fin n × Fin n => g (L p.1 p.2) = some p.1)
+def cells (L : LatS n) (g : Opt n) : F2 n :=
+  univ.filter (fun p : Fi n × Fi n => g (L p.1 p.2) = some p.1)
 
 /-- The number of symbols not used by `g`. -/
-def mz (g : Fin n → Option (Fin n)) : ℕ := (univ.filter (fun s => g s = none)).card
+def mz (g : Opt n) : ℕ := (univ.filter (fun s => g s = none)).card
 
-def rws (L : Fin n → Fin n → Fin n) (g : Fin n → Option (Fin n)) : Finset (Fin n) :=
+def rws (L : LatS n) (g : Opt n) : FS n :=
   (cells L g).image Prod.fst
 
-def cls (L : Fin n → Fin n → Fin n) (g : Fin n → Option (Fin n)) : Finset (Fin n) :=
+def cls (L : LatS n) (g : Opt n) : FS n :=
   (cells L g).image Prod.snd
 
-def hfun (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (z : ℤ) (s : Fin n) :
-    Option (Fin n) → ℤ
+def hfun (L : LatS n) (U T : FS n) (z : ℤ) (s : Fi n) :
+    Op n → ℤ
   | none => z
   | some r => if r ∈ U ∧ ∃ j ∈ T, L r j = s then 1 else 0
 
-theorem mem_cells {L : Fin n → Fin n → Fin n} {g : Fin n → Option (Fin n)} {p : Fin n × Fin n} :
+theorem mem_cells {L : LatS n} {g : Opt n} {p : Fi n × Fi n} :
     p ∈ cells L g ↔ g (L p.1 p.2) = some p.1 := by
   unfold cells
   rw [mem_filter]
   exact ⟨fun h => h.2, fun h => ⟨mem_univ _, h⟩⟩
 
-theorem cnt_eq_sum {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (U T : Finset (Fin n)) (s : Fin n) :
-    cnt L U T s = ∑ r : Fin n, (if r ∈ U ∧ ∃ j ∈ T, L r j = s then (1:ℤ) else 0) := by
+theorem cnt_eq_sum {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (U T : FS n) (s : Fi n) :
+    cnt L U T s = ∑ r : Fi n, (if r ∈ U ∧ ∃ j ∈ T, L r j = s then (1:ℤ) else 0) := by
   rw [Finset.sum_boole]
   unfold cnt
-  have himg : ((U ×ˢ T).filter (fun p : Fin n × Fin n => L p.1 p.2 = s)).image Prod.fst
+  have himg : ((U ×ˢ T).filter (fun p : Fi n × Fi n => L p.1 p.2 = s)).image Prod.fst
       = univ.filter (fun r => r ∈ U ∧ ∃ j ∈ T, L r j = s) := by
     ext r
     constructor
@@ -75,8 +84,8 @@ theorem cnt_eq_sum {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injec
       obtain ⟨_, hr, j, hj, hs⟩ := mem_filter.1 h
       exact mem_image.2 ⟨(r, j), mem_filter.2 ⟨mem_product.2 ⟨hr, hj⟩, hs⟩, rfl⟩
   have hinj : Set.InjOn Prod.fst
-      (((U ×ˢ T).filter (fun p : Fin n × Fin n => L p.1 p.2 = s) : Finset (Fin n × Fin n)) :
-        Set (Fin n × Fin n)) := by
+      (((U ×ˢ T).filter (fun p : Fi n × Fi n => L p.1 p.2 = s) : F2 n) :
+        Set (Fi n × Fi n)) := by
     intro p hp q hq hpq
     have hp' := (mem_filter.1 (mem_coe.1 hp)).2
     have hq' := (mem_filter.1 (mem_coe.1 hq)).2
@@ -87,14 +96,14 @@ theorem cnt_eq_sum {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injec
     exact Prod.ext h1 h2
   rw [← himg, card_image_of_injOn hinj]
 
-theorem hsum {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (U T : Finset (Fin n)) (z : ℤ) (s : Fin n) :
-    z + cnt L U T s = ∑ o : Option (Fin n), hfun L U T z s o := by
+theorem hsum {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (U T : FS n) (z : ℤ) (s : Fi n) :
+    z + cnt L U T s = ∑ o : Op n, hfun L U T z s o := by
   rw [Fintype.sum_option, cnt_eq_sum hrow U T s]
   rfl
 
-theorem prod_h {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (U T : Finset (Fin n)) (z : ℤ) (g : Fin n → Option (Fin n)) :
+theorem prod_h {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (U T : FS n) (z : ℤ) (g : Opt n) :
     ∏ s, hfun L U T z s (g s) = z ^ mz g * (if cells L g ⊆ U ×ˢ T then 1 else 0) := by
   have hpt : ∀ s, hfun L U T z s (g s) = (if g s = none then z else 1) *
       (if (∀ r, g s = some r → (r ∈ U ∧ ∃ j ∈ T, L r j = s)) then 1 else 0) := by
@@ -102,7 +111,7 @@ theorem prod_h {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
     cases h : g s with
     | none => simp [hfun]
     | some r => simp [hfun]
-  have hiff : (∀ s ∈ (univ : Finset (Fin n)), ∀ r, g s = some r → (r ∈ U ∧ ∃ j ∈ T, L r j = s)) ↔
+  have hiff : (∀ s ∈ (univ : FS n), ∀ r, g s = some r → (r ∈ U ∧ ∃ j ∈ T, L r j = s)) ↔
       cells L g ⊆ U ×ˢ T := by
     constructor
     · intro h p hp
@@ -124,18 +133,18 @@ theorem prod_h {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
   simp only [hiff]
   rfl
 
-theorem Fz_expand {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (U T : Finset (Fin n)) (z : ℤ) :
-    Fz L U T z = ∑ g : Fin n → Option (Fin n),
+theorem Fz_expand {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (U T : FS n) (z : ℤ) :
+    Fz L U T z = ∑ g : Opt n,
       z ^ mz g * (if cells L g ⊆ U ×ˢ T then 1 else 0) := by
-  calc Fz L U T z = ∏ s, ∑ o : Option (Fin n), hfun L U T z s o :=
+  calc Fz L U T z = ∏ s, ∑ o : Op n, hfun L U T z s o :=
         Finset.prod_congr rfl (fun s _ => hsum hrow U T z s)
-    _ = ∑ g : Fin n → Option (Fin n), ∏ s, hfun L U T z s (g s) :=
+    _ = ∑ g : Opt n, ∏ s, hfun L U T z s (g s) :=
         Fintype.prod_sum (fun s o => hfun L U T z s o)
     _ = _ := Finset.sum_congr rfl (fun g _ => prod_h hrow U T z g)
 
-theorem subset_iff {L : Fin n → Fin n → Fin n} (g : Fin n → Option (Fin n))
-    (U T : Finset (Fin n)) : cells L g ⊆ U ×ˢ T ↔ rws L g ⊆ U ∧ cls L g ⊆ T := by
+theorem subset_iff {L : LatS n} (g : Opt n)
+    (U T : FS n) : cells L g ⊆ U ×ˢ T ↔ rws L g ⊆ U ∧ cls L g ⊆ T := by
   constructor
   · intro h
     exact ⟨image_subset_iff.2 (fun p hp => (mem_product.1 (h hp)).1),
@@ -144,17 +153,17 @@ theorem subset_iff {L : Fin n → Fin n → Fin n} (g : Fin n → Option (Fin n)
     exact mem_product.2 ⟨h1 (mem_image_of_mem _ hp), h2 (mem_image_of_mem _ hp)⟩
 
 /-- Signed sum over the supersets of `R` that avoid `a`. -/
-theorem nu_sum (a : Fin n) (R : Finset (Fin n)) :
-    ∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * (if R ⊆ U then 1 else 0)
+theorem nu_sum (a : Fi n) (R : FS n) :
+    ∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * (if R ⊆ U then 1 else 0)
       = if R = {a}ᶜ then (-1) ^ (n - 1) else 0 := by
   by_cases hR : R = {a}ᶜ
   · rw [if_pos hR]
-    rw [Finset.sum_eq_single ({a}ᶜ : Finset (Fin n))]
-    · have h1 : a ∉ ({a}ᶜ : Finset (Fin n)) := by
+    rw [Finset.sum_eq_single ({a}ᶜ : FS n)]
+    · have h1 : a ∉ ({a}ᶜ : FS n) := by
         rw [mem_compl]; exact fun h => h (mem_singleton_self a)
-      have h2 : ({a}ᶜ : Finset (Fin n)).card = n - 1 := by
+      have h2 : ({a}ᶜ : FS n).card = n - 1 := by
         rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
-      have h3 : R ⊆ ({a}ᶜ : Finset (Fin n)) := by rw [hR]
+      have h3 : R ⊆ ({a}ᶜ : FS n) := by rw [hR]
       rw [if_neg h1, if_pos h3, h2]; ring
     · intro U _ hU
       by_cases ha : a ∈ U
@@ -244,12 +253,12 @@ theorem nu_sum (a : Fin n) (R : Finset (Fin n)) :
       · intro U _; exact mem_univ _
 
 /-- The one-sided signed sum of `F_{U,T}(z)` over the row sets avoiding `a`. -/
-theorem PhiA_expand {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (a : Fin n) (T : Finset (Fin n)) (z : ℤ) :
-    ∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
-      = (-1) ^ (n - 1) * ∑ g : Fin n → Option (Fin n),
+theorem PhiA_expand {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (a : Fi n) (T : FS n) (z : ℤ) :
+    ∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
+      = (-1) ^ (n - 1) * ∑ g : Opt n,
           z ^ mz g * ((if cls L g ⊆ T then 1 else 0) * (if rws L g = {a}ᶜ then 1 else 0)) := by
-  have hsplit : ∀ (g : Fin n → Option (Fin n)) (U : Finset (Fin n)),
+  have hsplit : ∀ (g : Opt n) (U : FS n),
       (if cells L g ⊆ U ×ˢ T then (1:ℤ) else 0)
         = (if rws L g ⊆ U then 1 else 0) * (if cls L g ⊆ T then 1 else 0) := by
     intro g U
@@ -258,27 +267,27 @@ theorem PhiA_expand {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Inje
       · rw [if_pos h1, if_pos h2, if_pos ((subset_iff g U T).2 ⟨h1, h2⟩)]; ring
       · rw [if_pos h1, if_neg h2, if_neg (fun h => h2 ((subset_iff g U T).1 h).2)]; ring
     · rw [if_neg h1, if_neg (fun h => h1 ((subset_iff g U T).1 h).1)]; ring
-  calc ∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
-      = ∑ U : Finset (Fin n), ∑ g : Fin n → Option (Fin n),
+  calc ∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
+      = ∑ U : FS n, ∑ g : Opt n,
           (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card *
             (z ^ mz g * (if cells L g ⊆ U ×ˢ T then 1 else 0)) := by
         refine Finset.sum_congr rfl (fun U _ => ?_)
         rw [Fz_expand hrow, Finset.mul_sum]
-    _ = ∑ g : Fin n → Option (Fin n), ∑ U : Finset (Fin n),
+    _ = ∑ g : Opt n, ∑ U : FS n,
           (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card *
             (z ^ mz g * (if cells L g ⊆ U ×ˢ T then 1 else 0)) := Finset.sum_comm
-    _ = ∑ g : Fin n → Option (Fin n), (-1) ^ (n - 1) *
+    _ = ∑ g : Opt n, (-1) ^ (n - 1) *
           (z ^ mz g * ((if cls L g ⊆ T then 1 else 0) * (if rws L g = {a}ᶜ then 1 else 0))) := by
         refine Finset.sum_congr rfl (fun g _ => ?_)
         have hn := nu_sum a (rws L g)
-        calc ∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card *
+        calc ∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card *
               (z ^ mz g * (if cells L g ⊆ U ×ˢ T then 1 else 0))
-            = ∑ U : Finset (Fin n), (z ^ mz g * (if cls L g ⊆ T then 1 else 0)) *
+            = ∑ U : FS n, (z ^ mz g * (if cls L g ⊆ T then 1 else 0)) *
                 ((if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * (if rws L g ⊆ U then 1 else 0)) := by
               refine Finset.sum_congr rfl (fun U _ => ?_)
               rw [hsplit g U]; ring
           _ = (z ^ mz g * (if cls L g ⊆ T then 1 else 0)) *
-                ∑ U : Finset (Fin n),
+                ∑ U : FS n,
                   (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * (if rws L g ⊆ U then 1 else 0) :=
               (Finset.mul_sum _ _ _).symm
           _ = _ := by
@@ -288,9 +297,9 @@ theorem PhiA_expand {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Inje
               · rw [if_neg hr, if_neg hr]; ring
     _ = _ := (Finset.mul_sum _ _ _).symm
 
-theorem cells_card_add {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (g : Fin n → Option (Fin n)) : (cells L g).card + mz g = n := by
-  have himg : (cells L g).image (fun p : Fin n × Fin n => L p.1 p.2)
+theorem cells_card_add {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (g : Opt n) : (cells L g).card + mz g = n := by
+  have himg : (cells L g).image (fun p : Fi n × Fi n => L p.1 p.2)
       = univ.filter (fun s => ¬ g s = none) := by
     ext s
     constructor
@@ -310,8 +319,8 @@ theorem cells_card_add {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.I
         rw [mem_cells]
         show g (L r j) = some r
         rw [hj]; exact hgs
-  have hinj : Set.InjOn (fun p : Fin n × Fin n => L p.1 p.2)
-      ((cells L g : Finset (Fin n × Fin n)) : Set (Fin n × Fin n)) := by
+  have hinj : Set.InjOn (fun p : Fi n × Fi n => L p.1 p.2)
+      ((cells L g : F2 n) : Set (Fi n × Fi n)) := by
     intro p hp q hq hpq
     have hp' := mem_cells.1 (mem_coe.1 hp)
     have hq' := mem_cells.1 (mem_coe.1 hq)
@@ -324,19 +333,19 @@ theorem cells_card_add {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.I
     exact Prod.ext h1 h2
   have hc : (cells L g).card = (univ.filter (fun s => ¬ g s = none)).card := by
     rw [← himg, card_image_of_injOn hinj]
-  have hadd := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
+  have hadd := Finset.card_filter_add_card_filter_not (s := (univ : FS n))
     (fun s => g s = none)
   rw [card_univ, Fintype.card_fin] at hadd
   unfold mz
   omega
 
 /-- The counts behind the constant and the linear coefficient. -/
-def NA (L : Fin n → Fin n → Fin n) (a : Fin n) (T : Finset (Fin n)) (m : ℕ) : ℤ :=
-  ∑ g : Fin n → Option (Fin n), (if mz g = m ∧ cls L g ⊆ T ∧ rws L g = {a}ᶜ then 1 else 0)
+def NA (L : LatS n) (a : Fi n) (T : FS n) (m : ℕ) : ℤ :=
+  ∑ g : Opt n, (if mz g = m ∧ cls L g ⊆ T ∧ rws L g = {a}ᶜ then 1 else 0)
 
-theorem PhiA_affine {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (a : Fin n) (T : Finset (Fin n)) (z : ℤ) :
-    ∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
+theorem PhiA_affine {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (a : Fi n) (T : FS n) (z : ℤ) :
+    ∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z
       = (-1) ^ (n - 1) * (NA L a T 0 + NA L a T 1 * z) := by
   rw [PhiA_expand hrow]
   congr 1
@@ -375,8 +384,8 @@ open Finset OMA.S_arxiv_1912_11230
 
 variable {n : ℕ}
 
-theorem G_to_T {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i)) (a c : Fin n)
-    (g : Fin n → Option (Fin n)) (hm : mz g = 1) (hc : cls L g = {c}ᶜ) (hr : rws L g = {a}ᶜ) :
+theorem G_to_T {L : LatS n} (hrow : ∀ i, Inj (L i)) (a c : Fi n)
+    (g : Opt n) (hm : mz g = 1) (hc : cls L g = {c}ᶜ) (hr : rws L g = {a}ᶜ) :
     IsTransversalOfMinor L a c (cells L g) := by
   have hn : 0 < n := Fin.pos a
   have h3 := cells_card_add hrow g
@@ -385,11 +394,11 @@ theorem G_to_T {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
     rw [hr, Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
   have hc1 : (cls L g).card = n - 1 := by
     rw [hc, Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
-  have hinj1 : Set.InjOn Prod.fst ((cells L g : Finset (Fin n × Fin n)) : Set (Fin n × Fin n)) :=
+  have hinj1 : Set.InjOn Prod.fst ((cells L g : F2 n) : Set (Fi n × Fi n)) :=
     Finset.card_image_iff.1 (by
       show (rws L g).card = (cells L g).card
       rw [hr1, hcard])
-  have hinj2 : Set.InjOn Prod.snd ((cells L g : Finset (Fin n × Fin n)) : Set (Fin n × Fin n)) :=
+  have hinj2 : Set.InjOn Prod.snd ((cells L g : F2 n) : Set (Fi n × Fi n)) :=
     Finset.card_image_iff.1 (by
       show (cls L g).card = (cells L g).card
       rw [hc1, hcard])
@@ -410,9 +419,9 @@ theorem G_to_T {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
     rw [hs] at hp'
     exact hne1 (Option.some.inj (hp'.symm.trans hq'))
 
-theorem cells_inj {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (g g' : Fin n → Option (Fin n)) (h : cells L g = cells L g') : g = g' := by
-  have key : ∀ (f : Fin n → Option (Fin n)) (s r j : Fin n), L r j = s →
+theorem cells_inj {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (g g' : Opt n) (h : cells L g = cells L g') : g = g' := by
+  have key : ∀ (f : Opt n) (s r j : Fi n), L r j = s →
       (f s = some r ↔ (r, j) ∈ cells L f) := by
     intro f s r j hj
     rw [mem_cells]
@@ -437,12 +446,12 @@ theorem cells_inj {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Inject
     exact ((key g' s r j hj).2 h1).symm
 
 /-- The partial map `symbol ↦ row` of a set of cells with distinct symbols. -/
-noncomputable def gOf (L : Fin n → Fin n → Fin n) (F : Finset (Fin n × Fin n)) (s : Fin n) :
-    Option (Fin n) :=
+noncomputable def gOf (L : LatS n) (F : F2 n) (s : Fi n) :
+    Op n :=
   if h : ∃ p ∈ F, L p.1 p.2 = s then some (Classical.choose h).1 else none
 
-theorem gOf_mem {L : Fin n → Fin n → Fin n} {F : Finset (Fin n × Fin n)}
-    (hrain : ∀ p ∈ F, ∀ q ∈ F, L p.1 p.2 = L q.1 q.2 → p = q) {p : Fin n × Fin n} (hp : p ∈ F) :
+theorem gOf_mem {L : LatS n} {F : F2 n}
+    (hrain : ∀ p ∈ F, ∀ q ∈ F, L p.1 p.2 = L q.1 q.2 → p = q) {p : Fi n × Fi n} (hp : p ∈ F) :
     gOf L F (L p.1 p.2) = some p.1 := by
   have h : ∃ q ∈ F, L q.1 q.2 = L p.1 p.2 := ⟨p, hp, rfl⟩
   unfold gOf
@@ -451,7 +460,7 @@ theorem gOf_mem {L : Fin n → Fin n → Fin n} {F : Finset (Fin n × Fin n)}
   have he : Classical.choose h = p := hrain _ hc.1 _ hp hc.2
   rw [he]
 
-theorem gOf_some {L : Fin n → Fin n → Fin n} {F : Finset (Fin n × Fin n)} {s r : Fin n}
+theorem gOf_some {L : LatS n} {F : F2 n} {s r : Fi n}
     (h : gOf L F s = some r) : ∃ p ∈ F, L p.1 p.2 = s ∧ p.1 = r := by
   unfold gOf at h
   by_cases hex : ∃ p ∈ F, L p.1 p.2 = s
@@ -461,8 +470,8 @@ theorem gOf_some {L : Fin n → Fin n → Fin n} {F : Finset (Fin n × Fin n)} {
   · rw [dif_neg hex] at h
     exact (Option.some_ne_none r h.symm).elim
 
-theorem cells_gOf {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    {F : Finset (Fin n × Fin n)}
+theorem cells_gOf {L : LatS n} (hrow : ∀ i, Inj (L i))
+    {F : F2 n}
     (hrain : ∀ p ∈ F, ∀ q ∈ F, L p.1 p.2 = L q.1 q.2 → p = q) : cells L (gOf L F) = F := by
   ext p
   rw [mem_cells]
@@ -476,8 +485,8 @@ theorem cells_gOf {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Inject
     rw [← hqp]; exact hq
   · intro hp; exact gOf_mem hrain hp
 
-theorem T_to_G {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i)) (a c : Fin n)
-    (F : Finset (Fin n × Fin n)) (hF : IsTransversalOfMinor L a c F) :
+theorem T_to_G {L : LatS n} (hrow : ∀ i, Inj (L i)) (a c : Fi n)
+    (F : F2 n) (hF : IsTransversalOfMinor L a c F) :
     (mz (gOf L F) = 1 ∧ cls L (gOf L F) = {c}ᶜ ∧ rws L (gOf L F) = {a}ᶜ) ∧
       cells L (gOf L F) = F := by
   obtain ⟨hcard, hav, hpw⟩ := hF
@@ -489,11 +498,11 @@ theorem T_to_G {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
   have hcells := cells_gOf hrow hrain
   have h3 := cells_card_add hrow (gOf L F)
   rw [hcells] at h3
-  have hinj1 : Set.InjOn Prod.fst ((F : Finset (Fin n × Fin n)) : Set (Fin n × Fin n)) := by
+  have hinj1 : Set.InjOn Prod.fst ((F : F2 n) : Set (Fi n × Fi n)) := by
     intro p hp q hq hpq
     by_contra hne
     exact (hpw p (mem_coe.1 hp) q (mem_coe.1 hq) hne).1 hpq
-  have hinj2 : Set.InjOn Prod.snd ((F : Finset (Fin n × Fin n)) : Set (Fin n × Fin n)) := by
+  have hinj2 : Set.InjOn Prod.snd ((F : F2 n) : Set (Fi n × Fi n)) := by
     intro p hp q hq hpq
     by_contra hne
     exact (hpw p (mem_coe.1 hp) q (mem_coe.1 hq) hne).2.1 hpq
@@ -505,7 +514,7 @@ theorem T_to_G {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
     · intro x hx
       obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
       rw [mem_compl, mem_singleton]; exact (hav p hp).2
-    · have e1 : ({c}ᶜ : Finset (Fin n)).card = n - 1 := by
+    · have e1 : ({c}ᶜ : FS n).card = n - 1 := by
         rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
       have e2 : (F.image Prod.snd).card = n - 1 := by
         rw [card_image_of_injOn hinj2, hcard]
@@ -516,22 +525,22 @@ theorem T_to_G {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective
     · intro x hx
       obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
       rw [mem_compl, mem_singleton]; exact (hav p hp).1
-    · have e1 : ({a}ᶜ : Finset (Fin n)).card = n - 1 := by
+    · have e1 : ({a}ᶜ : FS n).card = n - 1 := by
         rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
       have e2 : (F.image Prod.fst).card = n - 1 := by
         rw [card_image_of_injOn hinj1, hcard]
       exact le_of_eq (e1.trans e2.symm)
 
-theorem card_G_eq_t {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (a c : Fin n) :
-    (univ.filter (fun g : Fin n → Option (Fin n) =>
+theorem card_G_eq_t {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (a c : Fi n) :
+    (univ.filter (fun g : Opt n =>
       mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ)).card = t L a c := by
   unfold t
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   apply Nat.card_eq_of_bijective
-    (fun g : {g : Fin n → Option (Fin n) // mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ} =>
+    (fun g : {g : Opt n // mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ} =>
       (⟨cells L g.1, G_to_T hrow a c g.1 g.2.1 g.2.2.1 g.2.2.2⟩ :
-        {F : Finset (Fin n × Fin n) // IsTransversalOfMinor L a c F}))
+        {F : F2 n // IsTransversalOfMinor L a c F}))
   constructor
   · intro g g' h
     have h' : cells L g.1 = cells L g'.1 := congrArg Subtype.val h
@@ -540,12 +549,12 @@ theorem card_G_eq_t {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Inje
     obtain ⟨hQ, hc⟩ := T_to_G hrow a c F.1 F.2
     exact ⟨⟨gOf L F.1, hQ⟩, Subtype.ext hc⟩
 
-theorem t_eq {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i)) (a c : Fin n) :
-    (t L a c : ℤ) = ∑ T : Finset (Fin n),
+theorem t_eq {L : LatS n} (hrow : ∀ i, Inj (L i)) (a c : Fi n) :
+    (t L a c : ℤ) = ∑ T : FS n,
       (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * ((-1) ^ (n - 1) * NA L a T 1) := by
   rw [← card_G_eq_t hrow a c]
   unfold NA
-  have hterm : ∀ (g : Fin n → Option (Fin n)) (T : Finset (Fin n)),
+  have hterm : ∀ (g : Opt n) (T : FS n),
       (if mz g = 1 ∧ cls L g ⊆ T ∧ rws L g = {a}ᶜ then (1:ℤ) else 0)
         = (if mz g = 1 ∧ rws L g = {a}ᶜ then 1 else 0) * (if cls L g ⊆ T then 1 else 0) := by
     intro g T
@@ -561,14 +570,14 @@ theorem t_eq {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (
       ring
   have hsq : ((-1:ℤ) ^ (n - 1)) * ((-1) ^ (n - 1)) = 1 := by
     rw [← mul_pow]; norm_num
-  calc ((univ.filter (fun g : Fin n → Option (Fin n) =>
+  calc ((univ.filter (fun g : Opt n =>
           mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ)).card : ℤ)
-      = ∑ g : Fin n → Option (Fin n),
+      = ∑ g : Opt n,
           (if mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ then (1:ℤ) else 0) := by
         rw [Finset.sum_boole]
-    _ = ∑ g : Fin n → Option (Fin n), (-1) ^ (n - 1) *
+    _ = ∑ g : Opt n, (-1) ^ (n - 1) *
           ((if mz g = 1 ∧ rws L g = {a}ᶜ then 1 else 0) *
-            ∑ T : Finset (Fin n),
+            ∑ T : FS n,
               (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * (if cls L g ⊆ T then 1 else 0)) := by
         refine Finset.sum_congr rfl (fun g _ => ?_)
         rw [nu_sum c (cls L g)]
@@ -583,14 +592,14 @@ theorem t_eq {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (
         · rw [if_neg h1,
             if_neg (fun h : mz g = 1 ∧ cls L g = {c}ᶜ ∧ rws L g = {a}ᶜ => h1 ⟨h.1, h.2.2⟩)]
           ring
-    _ = ∑ g : Fin n → Option (Fin n), ∑ T : Finset (Fin n),
+    _ = ∑ g : Opt n, ∑ T : FS n,
           (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * ((-1) ^ (n - 1) *
             (if mz g = 1 ∧ cls L g ⊆ T ∧ rws L g = {a}ᶜ then 1 else 0)) := by
         refine Finset.sum_congr rfl (fun g _ => ?_)
         rw [Finset.mul_sum, Finset.mul_sum]
         refine Finset.sum_congr rfl (fun T _ => ?_)
         rw [hterm g T]; ring
-    _ = ∑ T : Finset (Fin n), ∑ g : Fin n → Option (Fin n),
+    _ = ∑ T : FS n, ∑ g : Opt n,
           (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * ((-1) ^ (n - 1) *
             (if mz g = 1 ∧ cls L g ⊆ T ∧ rws L g = {a}ᶜ then 1 else 0)) := Finset.sum_comm
     _ = _ := by
@@ -598,24 +607,24 @@ theorem t_eq {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (
         rw [Finset.mul_sum, Finset.mul_sum]
 
 /-- `eps_ab(U) = [a ∉ U] - [b ∉ U]`. -/
-def eps (a b : Fin n) (U : Finset (Fin n)) : ℤ :=
+def eps (a b : Fi n) (U : FS n) : ℤ :=
   (if a ∈ U then 0 else 1) - (if b ∈ U then 0 else 1)
 
-def alpha (L : Fin n → Fin n → Fin n) (a b : Fin n) (T : Finset (Fin n)) : ℤ :=
+def alpha (L : LatS n) (a b : Fi n) (T : FS n) : ℤ :=
   (-1) ^ (n - 1) * (NA L a T 0 - NA L b T 0)
 
-def beta (L : Fin n → Fin n → Fin n) (a b : Fin n) (T : Finset (Fin n)) : ℤ :=
+def beta (L : LatS n) (a b : Fi n) (T : FS n) : ℤ :=
   (-1) ^ (n - 1) * (NA L a T 1 - NA L b T 1)
 
-def Phi (L : Fin n → Fin n → Fin n) (a b : Fin n) (T : Finset (Fin n)) (z : ℤ) : ℤ :=
-  ∑ U : Finset (Fin n), eps a b U * (-1) ^ U.card * Fz L U T z
+def Phi (L : LatS n) (a b : Fi n) (T : FS n) (z : ℤ) : ℤ :=
+  ∑ U : FS n, eps a b U * (-1) ^ U.card * Fz L U T z
 
-theorem Phi_affine {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (a b : Fin n) (T : Finset (Fin n)) (z : ℤ) :
+theorem Phi_affine {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (a b : Fi n) (T : FS n) (z : ℤ) :
     Phi L a b T z = alpha L a b T + beta L a b T * z := by
   have h : Phi L a b T z =
-      (∑ U : Finset (Fin n), (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z)
-        - ∑ U : Finset (Fin n), (if b ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z := by
+      (∑ U : FS n, (if a ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z)
+        - ∑ U : FS n, (if b ∈ U then (0:ℤ) else 1) * (-1) ^ U.card * Fz L U T z := by
     unfold Phi eps
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl (fun U _ => ?_)
@@ -624,9 +633,9 @@ theorem Phi_affine {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injec
   unfold alpha beta
   ring
 
-theorem t_diff {L : Fin n → Fin n → Fin n} (hrow : ∀ i, Function.Injective (L i))
-    (a b c : Fin n) :
-    (t L a c : ℤ) - (t L b c : ℤ) = ∑ T : Finset (Fin n),
+theorem t_diff {L : LatS n} (hrow : ∀ i, Inj (L i))
+    (a b c : Fi n) :
+    (t L a c : ℤ) - (t L b c : ℤ) = ∑ T : FS n,
       (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * beta L a b T := by
   rw [t_eq hrow a c, t_eq hrow b c, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun T _ => ?_)
@@ -643,12 +652,12 @@ variable {n : ℕ}
 
 /-! ### Line sums -/
 
-theorem cnt_eq_sum_col {L : Fin n → Fin n → Fin n}
-    (hcol : ∀ j, Function.Injective (fun i => L i j)) (U T : Finset (Fin n)) (s : Fin n) :
-    cnt L U T s = ∑ j : Fin n, (if j ∈ T ∧ ∃ i ∈ U, L i j = s then (1:ℤ) else 0) := by
+theorem cnt_eq_sum_col {L : LatS n}
+    (hcol : ∀ j, Inj (fun i => L i j)) (U T : FS n) (s : Fi n) :
+    cnt L U T s = ∑ j : Fi n, (if j ∈ T ∧ ∃ i ∈ U, L i j = s then (1:ℤ) else 0) := by
   rw [Finset.sum_boole]
   unfold cnt
-  have himg : ((U ×ˢ T).filter (fun p : Fin n × Fin n => L p.1 p.2 = s)).image Prod.snd
+  have himg : ((U ×ˢ T).filter (fun p : Fi n × Fi n => L p.1 p.2 = s)).image Prod.snd
       = univ.filter (fun j => j ∈ T ∧ ∃ i ∈ U, L i j = s) := by
     ext j
     constructor
@@ -661,8 +670,8 @@ theorem cnt_eq_sum_col {L : Fin n → Fin n → Fin n}
       obtain ⟨_, hj, i, hi, hs⟩ := mem_filter.1 h
       exact mem_image.2 ⟨(i, j), mem_filter.2 ⟨mem_product.2 ⟨hi, hj⟩, hs⟩, rfl⟩
   have hinj : Set.InjOn Prod.snd
-      (((U ×ˢ T).filter (fun p : Fin n × Fin n => L p.1 p.2 = s) : Finset (Fin n × Fin n)) :
-        Set (Fin n × Fin n)) := by
+      (((U ×ˢ T).filter (fun p : Fi n × Fi n => L p.1 p.2 = s) : F2 n) :
+        Set (Fi n × Fi n)) := by
     intro p hp q hq hpq
     have hp' := (mem_filter.1 (mem_coe.1 hp)).2
     have hq' := (mem_filter.1 (mem_coe.1 hq)).2
@@ -674,12 +683,12 @@ theorem cnt_eq_sum_col {L : Fin n → Fin n → Fin n}
     exact Prod.ext h1 h2
   rw [← himg, card_image_of_injOn hinj]
 
-theorem cnt_compl_rows {L : Fin n → Fin n → Fin n}
-    (hcol : ∀ j, Function.Injective (fun i => L i j)) (U T : Finset (Fin n)) (s : Fin n) :
+theorem cnt_compl_rows {L : LatS n}
+    (hcol : ∀ j, Inj (fun i => L i j)) (U T : FS n) (s : Fi n) :
     cnt L Uᶜ T s = (T.card : ℤ) - cnt L U T s := by
   have h : cnt L U T s + cnt L Uᶜ T s = (T.card : ℤ) := by
     rw [cnt_eq_sum_col hcol, cnt_eq_sum_col hcol, ← Finset.sum_add_distrib]
-    have hpt : ∀ j : Fin n, (if j ∈ T ∧ ∃ i ∈ U, L i j = s then (1:ℤ) else 0)
+    have hpt : ∀ j : Fi n, (if j ∈ T ∧ ∃ i ∈ U, L i j = s then (1:ℤ) else 0)
         + (if j ∈ T ∧ ∃ i ∈ Uᶜ, L i j = s then (1:ℤ) else 0) = if j ∈ T then 1 else 0 := by
       intro j
       obtain ⟨i0, hi0⟩ := (Finite.injective_iff_surjective.1 (hcol j)) s
@@ -710,12 +719,12 @@ theorem cnt_compl_rows {L : Fin n → Fin n → Fin n}
     simp
   linarith
 
-theorem cnt_compl_cols {L : Fin n → Fin n → Fin n}
-    (hrow : ∀ i, Function.Injective (L i)) (U T : Finset (Fin n)) (s : Fin n) :
+theorem cnt_compl_cols {L : LatS n}
+    (hrow : ∀ i, Inj (L i)) (U T : FS n) (s : Fi n) :
     cnt L U Tᶜ s = (U.card : ℤ) - cnt L U T s := by
   have h : cnt L U T s + cnt L U Tᶜ s = (U.card : ℤ) := by
     rw [cnt_eq_sum hrow, cnt_eq_sum hrow, ← Finset.sum_add_distrib]
-    have hpt : ∀ r : Fin n, (if r ∈ U ∧ ∃ j ∈ T, L r j = s then (1:ℤ) else 0)
+    have hpt : ∀ r : Fi n, (if r ∈ U ∧ ∃ j ∈ T, L r j = s then (1:ℤ) else 0)
         + (if r ∈ U ∧ ∃ j ∈ Tᶜ, L r j = s then (1:ℤ) else 0) = if r ∈ U then 1 else 0 := by
       intro r
       obtain ⟨j0, hj0⟩ := (Finite.injective_iff_surjective.1 (hrow r)) s
@@ -744,22 +753,22 @@ theorem cnt_compl_cols {L : Fin n → Fin n → Fin n}
     simp
   linarith
 
-theorem cnt_sum (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) :
-    ∑ s : Fin n, cnt L U T s = (U.card : ℤ) * T.card := by
-  have h := Finset.card_eq_sum_card_fiberwise (f := fun p : Fin n × Fin n => L p.1 p.2)
-    (s := U ×ˢ T) (t := (univ : Finset (Fin n))) (fun p _ => by simp)
+theorem cnt_sum (L : LatS n) (U T : FS n) :
+    ∑ s : Fi n, cnt L U T s = (U.card : ℤ) * T.card := by
+  have h := Finset.card_eq_sum_card_fiberwise (f := fun p : Fi n × Fi n => L p.1 p.2)
+    (s := U ×ˢ T) (t := (univ : FS n)) (fun p _ => by simp)
   unfold cnt
   rw [← Nat.cast_sum, ← h, card_product]
   push_cast
   ring
 
-theorem card_compl_add (U : Finset (Fin n)) : (Uᶜ).card + U.card = n := by
+theorem card_compl_add (U : FS n) : (Uᶜ).card + U.card = n := by
   have h1 := Finset.card_compl U
   have h2 := Finset.card_le_univ U
   rw [Fintype.card_fin] at h1 h2
   omega
 
-theorem neg_one_pow_compl (U : Finset (Fin n)) :
+theorem neg_one_pow_compl (U : FS n) :
     ((-1:ℤ)) ^ (Uᶜ).card = (-1) ^ n * (-1) ^ U.card := by
   have h := card_compl_add U
   have hsq : ((-1:ℤ) ^ U.card) * ((-1) ^ U.card) = 1 := by rw [← mul_pow]; norm_num
@@ -768,25 +777,25 @@ theorem neg_one_pow_compl (U : Finset (Fin n)) :
     _ = (-1) ^ ((Uᶜ).card + U.card) * (-1) ^ U.card := by rw [pow_add]; ring
     _ = _ := by rw [h]
 
-theorem Fz_compl {L : Fin n → Fin n → Fin n}
-    (hcol : ∀ j, Function.Injective (fun i => L i j)) (U T : Finset (Fin n)) (z : ℤ) :
+theorem Fz_compl {L : LatS n}
+    (hcol : ∀ j, Inj (fun i => L i j)) (U T : FS n) (z : ℤ) :
     Fz L Uᶜ T z = (-1) ^ n * Fz L U T (-z - (T.card : ℤ)) := by
   unfold Fz
-  calc ∏ s : Fin n, (z + cnt L Uᶜ T s)
-      = ∏ s : Fin n, ((-1) * ((-z - (T.card : ℤ)) + cnt L U T s)) := by
+  calc ∏ s : Fi n, (z + cnt L Uᶜ T s)
+      = ∏ s : Fi n, ((-1) * ((-z - (T.card : ℤ)) + cnt L U T s)) := by
         refine Finset.prod_congr rfl (fun s _ => ?_)
         rw [cnt_compl_rows hcol]; ring
-    _ = (∏ _s : Fin n, (-1:ℤ)) * ∏ s : Fin n, ((-z - (T.card : ℤ)) + cnt L U T s) :=
+    _ = (∏ _s : Fi n, (-1:ℤ)) * ∏ s : Fi n, ((-z - (T.card : ℤ)) + cnt L U T s) :=
         Finset.prod_mul_distrib
     _ = _ := by rw [Finset.prod_const, card_univ, Fintype.card_fin]
 
 /-! ### Pairing a set with its complement -/
 
-theorem pair_sum (x y : Fin n) (f : Finset (Fin n) → ℤ)
-    (hf : ∀ U : Finset (Fin n), (x ∈ U ↔ y ∈ U) → f U = 0) :
-    ∑ U : Finset (Fin n), f U
-      = ∑ U ∈ univ.filter (fun U : Finset (Fin n) => y ∈ U ∧ x ∉ U), (f U + f Uᶜ) := by
-  have hpt : ∀ U : Finset (Fin n), f U
+theorem pair_sum (x y : Fi n) (f : FS n → ℤ)
+    (hf : ∀ U : FS n, (x ∈ U ↔ y ∈ U) → f U = 0) :
+    ∑ U : FS n, f U
+      = ∑ U ∈ univ.filter (fun U : FS n => y ∈ U ∧ x ∉ U), (f U + f Uᶜ) := by
+  have hpt : ∀ U : FS n, f U
       = (if y ∈ U ∧ x ∉ U then f U else 0) + (if x ∈ U ∧ y ∉ U then f U else 0) := by
     intro U
     by_cases hx : x ∈ U
@@ -804,8 +813,8 @@ theorem pair_sum (x y : Fin n) (f : Finset (Fin n) → ℤ)
       · rw [if_neg (fun h : y ∈ U ∧ x ∉ U => hy h.1), if_neg (fun h : x ∈ U ∧ y ∉ U => hx h.1),
           hf U ⟨fun h => absurd h hx, fun h => absurd h hy⟩]
         ring
-  have himg : (univ.filter (fun U : Finset (Fin n) => y ∈ U ∧ x ∉ U)).image compl
-      = univ.filter (fun U : Finset (Fin n) => x ∈ U ∧ y ∉ U) := by
+  have himg : (univ.filter (fun U : FS n => y ∈ U ∧ x ∉ U)).image compl
+      = univ.filter (fun U : FS n => x ∈ U ∧ y ∉ U) := by
     ext U
     constructor
     · intro h
@@ -816,23 +825,23 @@ theorem pair_sum (x y : Fin n) (f : Finset (Fin n) → ℤ)
       obtain ⟨_, hx, hy⟩ := mem_filter.1 h
       exact mem_image.2 ⟨Uᶜ, mem_filter.2 ⟨mem_univ _, mem_compl.2 hy,
         fun h' => (mem_compl.1 h') hx⟩, compl_compl U⟩
-  calc ∑ U : Finset (Fin n), f U
-      = ∑ U : Finset (Fin n), ((if y ∈ U ∧ x ∉ U then f U else 0)
+  calc ∑ U : FS n, f U
+      = ∑ U : FS n, ((if y ∈ U ∧ x ∉ U then f U else 0)
           + (if x ∈ U ∧ y ∉ U then f U else 0)) := Finset.sum_congr rfl (fun U _ => hpt U)
-    _ = (∑ U ∈ univ.filter (fun U : Finset (Fin n) => y ∈ U ∧ x ∉ U), f U)
-          + ∑ U ∈ univ.filter (fun U : Finset (Fin n) => x ∈ U ∧ y ∉ U), f U := by
+    _ = (∑ U ∈ univ.filter (fun U : FS n => y ∈ U ∧ x ∉ U), f U)
+          + ∑ U ∈ univ.filter (fun U : FS n => x ∈ U ∧ y ∉ U), f U := by
         rw [Finset.sum_add_distrib, Finset.sum_filter, Finset.sum_filter]
-    _ = (∑ U ∈ univ.filter (fun U : Finset (Fin n) => y ∈ U ∧ x ∉ U), f U)
-          + ∑ U ∈ univ.filter (fun U : Finset (Fin n) => y ∈ U ∧ x ∉ U), f Uᶜ := by
+    _ = (∑ U ∈ univ.filter (fun U : FS n => y ∈ U ∧ x ∉ U), f U)
+          + ∑ U ∈ univ.filter (fun U : FS n => y ∈ U ∧ x ∉ U), f Uᶜ := by
         rw [← himg, Finset.sum_image (fun U _ V _ h => compl_injective h)]
     _ = _ := Finset.sum_add_distrib.symm
 
 /-- The row sets containing `b` and not `a`. -/
-def Ub (a b : Fin n) : Finset (Finset (Fin n)) :=
-  univ.filter (fun U : Finset (Fin n) => b ∈ U ∧ a ∉ U)
+def Ub (a b : Fi n) : Finset (FS n) :=
+  univ.filter (fun U : FS n => b ∈ U ∧ a ∉ U)
 
-theorem Phi_eq_Xi {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (z : ℤ) :
+theorem Phi_eq_Xi {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (z : ℤ) :
     Phi L a b T z
       = ∑ U ∈ Ub a b, (-1) ^ U.card * (Fz L U T z - Fz L U T (-z - (T.card : ℤ))) := by
   unfold Phi Ub
@@ -860,8 +869,8 @@ theorem Phi_eq_Xi {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : 
     rw [h0]; ring
 
 /-- The master identity: `beta_T (2z + |T|) = 2 Σ_{U ∋ b, U ∌ a} (-1)^|U| (F_U(z) - F_U(-z-|T|))`. -/
-theorem master {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (z : ℤ) :
+theorem master {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (z : ℤ) :
     beta L a b T * (2 * z + (T.card : ℤ))
       = 2 * ∑ U ∈ Ub a b, (-1) ^ U.card * (Fz L U T z - Fz L U T (-z - (T.card : ℤ))) := by
   have h1 := Phi_affine hL.1 a b T z
@@ -1034,17 +1043,17 @@ open Finset OMA.S_arxiv_1912_11230
 variable {n : ℕ}
 
 /-- The number of symbols `s` with `c_s(U,T) + m` odd. -/
-def Kc (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) : ℕ :=
+def Kc (L : LatS n) (U T : FS n) (m : ℤ) : ℕ :=
   (univ.filter (fun s : Fin n => Odd (cnt L U T s + m))).card
 
-theorem Kc_le (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) : Kc L U T m ≤ n := by
+theorem Kc_le (L : LatS n) (U T : FS n) (m : ℤ) : Kc L U T m ≤ n := by
   unfold Kc
-  have h := Finset.card_filter_le (univ : Finset (Fin n))
-    (fun s : Fin n => Odd (cnt L U T s + m))
+  have h := Finset.card_filter_le (univ : FS n)
+    (fun s : Fi n => Odd (cnt L U T s + m))
   rw [card_univ, Fintype.card_fin] at h
   exact h
 
-theorem Kc_even (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) {m : ℤ} (hm : Even m) :
+theorem Kc_even (L : LatS n) (U T : FS n) {m : ℤ} (hm : Even m) :
     Kc L U T m = Kc L U T 0 := by
   obtain ⟨r, hr⟩ := hm
   unfold Kc
@@ -1071,30 +1080,30 @@ theorem Kc_odd (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) {m : ℤ} 
   rw [card_univ, Fintype.card_fin] at h
   omega
 
-theorem Kc_eq_n_iff (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) :
-    Kc L U T m = n ↔ ∀ s : Fin n, Odd (cnt L U T s + m) := by
+theorem Kc_eq_n_iff (L : LatS n) (U T : FS n) (m : ℤ) :
+    Kc L U T m = n ↔ ∀ s : Fi n, Odd (cnt L U T s + m) := by
   unfold Kc
   constructor
   · intro h s
-    have hfil : univ.filter (fun s : Fin n => Odd (cnt L U T s + m)) = univ := by
+    have hfil : univ.filter (fun s : Fi n => Odd (cnt L U T s + m)) = univ := by
       apply Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _)
       rw [h, card_univ, Fintype.card_fin]
-    have hs : s ∈ univ.filter (fun s : Fin n => Odd (cnt L U T s + m)) := by
+    have hs : s ∈ univ.filter (fun s : Fi n => Odd (cnt L U T s + m)) := by
       rw [hfil]; exact mem_univ s
     exact (mem_filter.1 hs).2
   · intro h
     rw [Finset.filter_true_of_mem (fun s _ => h s), card_univ, Fintype.card_fin]
 
-theorem Kc_parity (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) :
+theorem Kc_parity (L : LatS n) (U T : FS n) (m : ℤ) :
     (2:ℤ) ∣ ((U.card : ℤ) * T.card + n * m) - (Kc L U T m : ℤ) := by
-  have hpar := card_odd_parity (univ : Finset (Fin n)) (fun s => cnt L U T s + m)
-  have hsum : ∑ s : Fin n, (cnt L U T s + m) = (U.card : ℤ) * T.card + n * m := by
+  have hpar := card_odd_parity (univ : FS n) (fun s => cnt L U T s + m)
+  have hsum : ∑ s : Fi n, (cnt L U T s + m) = (U.card : ℤ) * T.card + n * m := by
     rw [Finset.sum_add_distrib, cnt_sum, Finset.sum_const, card_univ, Fintype.card_fin,
       nsmul_eq_mul]
   rw [hsum] at hpar
   exact hpar
 
-theorem Kc_compl {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (U T : Finset (Fin n))
+theorem Kc_compl {L : LatS n} (hL : IsLatinSquare L) (U T : FS n)
     (m : ℤ) : Kc L U Tᶜ m = Kc L U T ((U.card : ℤ) + m) := by
   unfold Kc
   congr 1
@@ -1103,7 +1112,7 @@ theorem Kc_compl {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (U T : F
   rw [cnt_compl_cols hL.1]
   exact odd_congr (w := -cnt L U T s) (by ring)
 
-theorem Fz_odd (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (z : ℤ) :
+theorem Fz_odd (L : LatS n) (U T : FS n) (z : ℤ) :
     Odd (Fz L U T z) ↔ Kc L U T z = n := by
   unfold Fz
   rw [odd_prod, Kc_eq_n_iff]
@@ -1115,7 +1124,7 @@ theorem Fz_odd (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (z : ℤ) 
     have := h s
     rwa [add_comm] at this
 
-theorem odd_diff (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (hn : 0 < n) (z : ℤ) :
+theorem odd_diff (L : LatS n) (U T : FS n) (hn : 0 < n) (z : ℤ) :
     Odd (Fz L U T z - Fz L U T (z - 1)) ↔ (Kc L U T 0 = 0 ∨ Kc L U T 0 = n) := by
   rw [Int.odd_sub, ← Int.not_odd_iff_even, Fz_odd, Fz_odd]
   have hle := Kc_le L U T 0
@@ -1153,42 +1162,42 @@ theorem odd_diff (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (hn : 0 
       · intro h'; omega
       · intro h'; omega
 
-theorem Fz_plus (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) :
-    Fz L U T (1 + m) = ∏ s : Fin n, (1 + (cnt L U T s + m)) := by
+theorem Fz_plus (L : LatS n) (U T : FS n) (m : ℤ) :
+    Fz L U T (1 + m) = ∏ s : Fi n, (1 + (cnt L U T s + m)) := by
   unfold Fz
   exact Finset.prod_congr rfl (fun s _ => by ring)
 
-theorem Fz_minus (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (m : ℤ) :
-    Fz L U T (-1 + m) = (-1) ^ n * ∏ s : Fin n, (1 - (cnt L U T s + m)) := by
+theorem Fz_minus (L : LatS n) (U T : FS n) (m : ℤ) :
+    Fz L U T (-1 + m) = (-1) ^ n * ∏ s : Fi n, (1 - (cnt L U T s + m)) := by
   unfold Fz
-  calc ∏ s : Fin n, (-1 + m + cnt L U T s)
-      = ∏ s : Fin n, ((-1) * (1 - (cnt L U T s + m))) :=
+  calc ∏ s : Fi n, (-1 + m + cnt L U T s)
+      = ∏ s : Fi n, ((-1) * (1 - (cnt L U T s + m))) :=
         Finset.prod_congr rfl (fun s _ => by ring)
-    _ = (∏ _s : Fin n, (-1:ℤ)) * ∏ s : Fin n, (1 - (cnt L U T s + m)) :=
+    _ = (∏ _s : Fi n, (-1:ℤ)) * ∏ s : Fi n, (1 - (cnt L U T s + m)) :=
         Finset.prod_mul_distrib
     _ = _ := by rw [Finset.prod_const, card_univ, Fintype.card_fin]
 
-theorem pm_odd (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (hn : Odd n) (m : ℤ) :
+theorem pm_odd (L : LatS n) (U T : FS n) (hn : Odd n) (m : ℤ) :
     (4:ℤ) ∣ (Fz L U T (1 + m) - Fz L U T (-1 + m))
       - 2 * (if Kc L U T m ≤ 1 then 1 else 0) := by
   rw [Fz_plus, Fz_minus, Odd.neg_one_pow hn]
-  have h := prod_plus (univ : Finset (Fin n)) (fun s => cnt L U T s + m)
-  have e : (∏ s : Fin n, (1 + (cnt L U T s + m)) - (-1) * ∏ s : Fin n, (1 - (cnt L U T s + m)))
-      = (∏ s : Fin n, (1 + (cnt L U T s + m)) + ∏ s : Fin n, (1 - (cnt L U T s + m))) := by
+  have h := prod_plus (univ : FS n) (fun s => cnt L U T s + m)
+  have e : (∏ s : Fi n, (1 + (cnt L U T s + m)) - (-1) * ∏ s : Fi n, (1 - (cnt L U T s + m)))
+      = (∏ s : Fi n, (1 + (cnt L U T s + m)) + ∏ s : Fi n, (1 - (cnt L U T s + m))) := by
     ring
   rw [e]
   exact h
 
-theorem pm_even (L : Fin n → Fin n → Fin n) (U T : Finset (Fin n)) (hn : Even n) (m : ℤ) :
+theorem pm_even (L : LatS n) (U T : FS n) (hn : Even n) (m : ℤ) :
     (4:ℤ) ∣ (Fz L U T (1 + m) - Fz L U T (-1 + m))
       - 2 * (if Kc L U T m = 1 then 1 else 0) := by
   rw [Fz_plus, Fz_minus, Even.neg_one_pow hn, one_mul]
-  exact prod_minus (univ : Finset (Fin n)) (fun s => cnt L U T s + m)
+  exact prod_minus (univ : FS n) (fun s => cnt L U T s + m)
 
 /-! ### The coefficient `beta_T` modulo 4 -/
 
-theorem R1 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hT : Odd T.card) :
+theorem R1 {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hT : Odd T.card) :
     (4:ℤ) ∣ beta L a b T
       - 2 * ∑ U ∈ Ub a b, (if Kc L U T 0 = 0 ∨ Kc L U T 0 = n then (1:ℤ) else 0) := by
   have hn : 0 < n := Fin.pos a
@@ -1208,8 +1217,8 @@ theorem R1 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
   obtain ⟨w, hw⟩ := h2
   exact ⟨w, by linarith⟩
 
-theorem beta_even_form {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (m : ℤ) (hτ : (T.card : ℤ) = -2 * m) :
+theorem beta_even_form {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (m : ℤ) (hτ : (T.card : ℤ) = -2 * m) :
     beta L a b T
       = ∑ U ∈ Ub a b, (-1) ^ U.card * (Fz L U T (1 + m) - Fz L U T (-1 + m)) := by
   have hm := master hL a b T (1 + m)
@@ -1218,8 +1227,8 @@ theorem beta_even_form {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a
   rw [e1, e2] at hm
   linarith
 
-theorem R2 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hn : Even n) (hT : Even T.card) : (4:ℤ) ∣ beta L a b T := by
+theorem R2 {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hn : Even n) (hT : Even T.card) : (4:ℤ) ∣ beta L a b T := by
   obtain ⟨q, hq⟩ := hT
   have hq' : (T.card : ℤ) = (q:ℤ) + q := by exact_mod_cast hq
   have hτ : (T.card : ℤ) = -2 * (-(q:ℤ)) := by linarith
@@ -1240,8 +1249,8 @@ theorem R2 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
   rw [if_neg hK] at h
   simpa using h
 
-theorem R3 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hn : Odd n) (m : ℤ) (hτ : (T.card : ℤ) = -2 * m) :
+theorem R3 {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hn : Odd n) (m : ℤ) (hτ : (T.card : ℤ) = -2 * m) :
     (4:ℤ) ∣ beta L a b T
       - 2 * ∑ U ∈ Ub a b, (if Kc L U T m ≤ 1 then (1:ℤ) else 0) := by
   rw [beta_even_form hL a b T m hτ, Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -1249,8 +1258,8 @@ theorem R3 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
   intro U _
   exact sign_dvd4 _ _ _ (pm_odd L U T hn m)
 
-theorem R4 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hn : Odd n) :
+theorem R4 {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hn : Odd n) :
     (2:ℤ) ∣ beta L a b T - ∑ U ∈ Ub a b,
       ((if Kc L U T 0 ≤ 1 then (1:ℤ) else 0)
         + (if Kc L U T (-(T.card : ℤ)) ≤ 1 then (1:ℤ) else 0)) := by
@@ -1293,8 +1302,8 @@ theorem R4 {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
 
 /-! ### Comparing `T` with its complement -/
 
-theorem diff_even_odd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hn : Even n) (hT : Odd T.card) :
+theorem diff_even_odd {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hn : Even n) (hT : Odd T.card) :
     (4:ℤ) ∣ beta L a b T - beta L a b Tᶜ := by
   have hc := card_compl_add T
   have hT' : Odd (Tᶜ).card := by
@@ -1315,8 +1324,8 @@ theorem diff_even_odd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a 
   rw [hsum] at h2
   omega
 
-theorem diff_odd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) (hn : Odd n) (hT : Odd T.card) :
+theorem diff_odd {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) (hn : Odd n) (hT : Odd T.card) :
     (4:ℤ) ∣ beta L a b T - beta L a b Tᶜ := by
   have hc := card_compl_add T
   obtain ⟨q, hq⟩ := hT
@@ -1383,8 +1392,8 @@ theorem diff_odd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : F
       exact Finset.sum_congr rfl (fun U hU => (hpt U hU).2 hmo)
     omega
 
-theorem beta_props {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b : Fin n)
-    (T : Finset (Fin n)) :
+theorem beta_props {L : LatS n} (hL : IsLatinSquare L) (a b : Fi n)
+    (T : FS n) :
     (2:ℤ) ∣ beta L a b T ∧ (4:ℤ) ∣ beta L a b T - beta L a b Tᶜ := by
   have hc := card_compl_add T
   rcases Nat.even_or_odd n with hn | hn
@@ -1426,7 +1435,7 @@ open Finset OMA.S_arxiv_1912_11230
 variable {n : ℕ}
 
 /-- `t_ac ≡ t_bc (mod 2)`: two entries of `t` in the same column have the same parity. -/
-theorem t_parity_col {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b c : Fin n) :
+theorem t_parity_col {L : LatS n} (hL : IsLatinSquare L) (a b c : Fi n) :
     (2:ℤ) ∣ (t L a c : ℤ) - (t L b c : ℤ) := by
   rw [t_diff hL.1 a b c]
   apply Finset.dvd_sum
@@ -1434,7 +1443,7 @@ theorem t_parity_col {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b
   exact Dvd.dvd.mul_left (beta_props hL a b T).1 _
 
 /-- The mixed second difference of `t` is divisible by 4. -/
-theorem D_dvd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b c d : Fin n) :
+theorem D_dvd {L : LatS n} (hL : IsLatinSquare L) (a b c d : Fi n) :
     (4:ℤ) ∣ ((t L a c : ℤ) - (t L b c : ℤ)) - ((t L a d : ℤ) - (t L b d : ℤ)) := by
   rw [t_diff hL.1 a b c, t_diff hL.1 a b d, ← Finset.sum_sub_distrib]
   rw [pair_sum c d (fun T => (if c ∈ T then (0:ℤ) else 1) * (-1) ^ T.card * beta L a b T
@@ -1459,7 +1468,7 @@ theorem D_dvd {L : Fin n → Fin n → Fin n} (hL : IsLatinSquare L) (a b c d : 
     · rw [if_neg hc, if_neg (fun h => hc (hT.2 h))]; ring
 
 /-- Transposing the square and the cells. -/
-theorem swap_trans (L : Fin n → Fin n → Fin n) (i j : Fin n) (F : Finset (Fin n × Fin n))
+theorem swap_trans (L : LatS n) (i j : Fi n) (F : F2 n)
     (h : IsTransversalOfMinor (fun x y => L y x) i j F) :
     IsTransversalOfMinor L j i (F.image Prod.swap) := by
   obtain ⟨hcard, hav, hpw⟩ := h
@@ -1475,13 +1484,13 @@ theorem swap_trans (L : Fin n → Fin n → Fin n) (i j : Fin n) (F : Finset (Fi
     obtain ⟨h1, h2, h3⟩ := hpw q hq q' hq' hqq
     exact ⟨h2, h1, h3⟩
 
-theorem t_transpose (L : Fin n → Fin n → Fin n) (i j : Fin n) :
+theorem t_transpose (L : LatS n) (i j : Fi n) :
     t (fun x y => L y x) i j = t L j i := by
   unfold t
   apply Nat.card_eq_of_bijective
-    (fun F : {F : Finset (Fin n × Fin n) // IsTransversalOfMinor (fun x y => L y x) i j F} =>
+    (fun F : {F : F2 n // IsTransversalOfMinor (fun x y => L y x) i j F} =>
       (⟨F.1.image Prod.swap, swap_trans L i j F.1 F.2⟩ :
-        {G : Finset (Fin n × Fin n) // IsTransversalOfMinor L j i G}))
+        {G : F2 n // IsTransversalOfMinor L j i G}))
   constructor
   · intro F F' h
     have h' : F.1.image Prod.swap = F'.1.image Prod.swap := congrArg Subtype.val h
@@ -1492,7 +1501,7 @@ theorem t_transpose (L : Fin n → Fin n → Fin n) (i j : Fin n) :
     show (G.1.image Prod.swap).image Prod.swap = G.1
     rw [Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
 
-theorem main_thm (n : ℕ) (L : Fin n → Fin n → Fin n) (hL : IsLatinSquare L) (a b c d : Fin n) :
+theorem main_thm (n : ℕ) (L : LatS n) (hL : IsLatinSquare L) (a b c d : Fi n) :
     (t L a c + t L b c + t L a d + t L b d) % 4 = 0 := by
   have hD := D_dvd hL a b c d
   have h1 := t_parity_col hL a b c
