@@ -9,12 +9,7 @@ Compactness for finite Sidon prefixes: the indicator functions of the finite set
 cluster point `g` in the compact space `ℕ → Bool`; every finite window of `g` agrees with
 `B K` for arbitrarily large `K`, so `{i | g i}` is Sidon and has the required counts.
 -/
-namespace F2E39
-
-theorem compact : ∀ f : ℕ → ℕ, (∀ k, ∃ n, k ≤ f n) →
-    (∀ K : ℕ, ∃ B : Finset ℕ, IsSidon (B : Set ℕ) ∧
-      ∀ n ≤ K, f n ≤ ((Set.Icc 1 n) ∩ (B : Set ℕ)).ncard) →
-    ∃ A : Set ℕ, A.Infinite ∧ IsSidon A ∧ ∀ n, f n ≤ ((Set.Icc 1 n) ∩ A).ncard := by
+theorem OMA.solution : OMA.R_Erdos39_erdos_39_R1.H2 := by
   intro f hf h
   classical
   choose B hBS hBf using h
@@ -57,8 +52,3 @@ theorem compact : ∀ f : ℕ → ℕ, (∀ k, ∃ n, k ≤ f n) →
       fun i hi hgi => Finset.mem_coe.mpr (of_decide_eq_true ((hag i hi).trans hgi))
     exact hBS K i₁ (mem i₁ (by omega) hi₁) j₁ (mem j₁ (by omega) hj₁) i₂ (mem i₂ (by omega) hi₂)
       j₂ (mem j₂ (by omega) hj₂) hsum
-
-end F2E39
-
-theorem OMA.solution : OMA.R_Erdos39_erdos_39_R1.H2 :=
-  F2E39.compact
