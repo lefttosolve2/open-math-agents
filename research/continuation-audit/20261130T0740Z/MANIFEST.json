@@ -4,16 +4,16 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "0ef0f67366f707e2f2efddecd5a6f98ab462583f",
+  "previous_publication_commit": "b7c2a368b25ab195337e10806f53b889f5d1bd9b",
   "integrated_through_merge_commit": "f5e8f051734f0b1a0737824748cdc1f13f071724",
-  "file_count_excluding_manifest": 255,
-  "total_bytes_excluding_manifest": 13388333,
+  "file_count_excluding_manifest": 274,
+  "total_bytes_excluding_manifest": 13570083,
   "files": [
     {
       "path": "README.md",
-      "bytes": 28299,
-      "sha256": "ff063958ecfc04409b69b669026c09eacbd24263e8b5169c026f697b480652a0",
-      "git_blob": "ef7d1b8d25e29b1ca689927b800ab1558a153fa9",
+      "bytes": 31420,
+      "sha256": "08831eba94ae1ce7e24b94592b68eda9fd7295fa4ca5ab72c7305eeb26bc2ce7",
+      "git_blob": "1eff84d220c4f19b78a7d5203f82dd6fbc97dbc9",
       "mode": "100644"
     },
     {
@@ -794,6 +794,48 @@
       "mode": "100644"
     },
     {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/INDEPENDENT_SIGNED_MODULUS_REVIEW.json",
+      "bytes": 2414,
+      "sha256": "0cb0c8e96847fd288c957b0bd1ab681567f2ce1988385fe79012d2756bfde414",
+      "git_blob": "84991769e3ac9b083e2ad4e367bd8784efa2f833",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/INDEPENDENT_SIGNED_MODULUS_REVIEW.md",
+      "bytes": 3032,
+      "sha256": "ad216ec2dcb4581d705210c7f597e154a0ca843390cfe38567c9b0dd34f9f9f9",
+      "git_blob": "dae79c65280683e12b498473ace649ca4721c432",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/SIGNED_MODULUS_COROLLARY.json",
+      "bytes": 1483,
+      "sha256": "43346f74ac24b8e56e9d8234e2b76607d825f736a8d352aded5b689844a387d7",
+      "git_blob": "5b33b0608d5b82fbf42f7f8672be48132400bf33",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/SIGNED_MODULUS_COROLLARY.md",
+      "bytes": 5840,
+      "sha256": "bec57b913fe35e9cc7387415910c06f43d341c00012851f0d5aa18401e16188e",
+      "git_blob": "5ac5f8087eb7bb899c58888e2414451725d8aa81",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/check_signed_modulus_corollary.py",
+      "bytes": 2829,
+      "sha256": "bdfd471441074a068af7e14ef1d6595456184c2fee190f6094dce80c68e743ec",
+      "git_blob": "0959adfe4fed929df352ffed64f839962d14f7a2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/signed-modulus-obstruction/independent_signed_modulus_review.py",
+      "bytes": 4446,
+      "sha256": "5e213d4aaedc91104b557c38f7f48487478c4d6d6b09daec8d54e0278b3b4cf7",
+      "git_blob": "b0e5f7db3959df8ebbf2a0a20a49021d01c2be96",
+      "mode": "100644"
+    },
+    {
       "path": "math/a086811-three-prime/squarefree-support/INDEPENDENT_SUPPORT_REVIEW.json",
       "bytes": 1682,
       "sha256": "9db6e6a461ee570adac4bc54602ab639c39ae7d048ab973af19cac55a486233d",
@@ -833,6 +875,48 @@
       "bytes": 8476,
       "sha256": "595fc23d3b668afa68ff43414c6845f6ed2f381f29fbe753c8669a6b1688a9df",
       "git_blob": "fa011aceaca64b2ae8e72cdc166a8f27e74eede4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/INDEPENDENT_SIGNED_MEAN_REVIEW.json",
+      "bytes": 27323,
+      "sha256": "27e849034018834fd839a288322b1513b9ea9d05d6559e4a70f5a9555b9398ab",
+      "git_blob": "9447a5d8454cda23b98963d40c95d5b805974ae8",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/INDEPENDENT_SIGNED_MEAN_REVIEW.md",
+      "bytes": 4280,
+      "sha256": "e7ebeeb6a8380609479a670d2a9cb2bf5c5ec80140ea0c91c36d6e33490ada9d",
+      "git_blob": "1c4b347800d03c70c282c0ba917181e4cf25a06e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/TAIL_BUDGET_OBSTRUCTION.md",
+      "bytes": 7107,
+      "sha256": "7e71ee9984bd032a88bab1bc57123133e339c28961f1d9fb43aa151603bf29b7",
+      "git_blob": "10ddb2296168ce56867c898f24a161182211770d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/TARGETED_SIGNED_MEAN.json",
+      "bytes": 21442,
+      "sha256": "6d58886687c2f7759341ffca2f1ecdfbeb695db0fc11678e265535afdbe89582",
+      "git_blob": "2fed90ff24db66b03ea456afa1d4b1e3d971754e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/independent_signed_mean_review.py",
+      "bytes": 6605,
+      "sha256": "286cfbcba553b5d41510ff3e844e5ca0263783834ad71f333bf30b03317748b1",
+      "git_blob": "87a30ae51b9018843f1275fd2c67a724fc78cbb4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/tail-bound-probe/targeted_signed_mean.py",
+      "bytes": 5136,
+      "sha256": "33645236477f29c5177deb0ef9ac6aa5a01b0fac051d36c4c57bf70be62e962e",
+      "git_blob": "5a079d9dcff46d29e3c8b65e7be4570e0e61f810",
       "mode": "100644"
     },
     {
@@ -1435,6 +1519,55 @@
       "bytes": 12309,
       "sha256": "f7a1a5f5aaf6a152720897fc4d917365dd570f39f9a56af77c891523286baf08",
       "git_blob": "a0e3f3360e32b70763ee7e469c3b74fb6130b9b1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/AUTHOR_MANIFEST.json",
+      "bytes": 1768,
+      "sha256": "3eed3711c08d6d9f9282e3fffca2a7a8c067ce4cab2f9aef8bf294ae51145b9b",
+      "git_blob": "44012eec3fbc2df38c9f8506b1ae8558ff543366",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/PARITY_INDEPENDENT_REVIEW.json",
+      "bytes": 15214,
+      "sha256": "0fcfe33c167f32d247570a46bafbf9fece8dd3c8cc700bf04ba84056002fc5ad",
+      "git_blob": "8dd6c89ee16ac252b9aeab30810535a40bb90fa3",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/PARITY_INDEPENDENT_REVIEW.md",
+      "bytes": 12398,
+      "sha256": "eae2f53909b1f5cf676f49fbad2d15628f78807a62b1b2abb9d267f59f6247d4",
+      "git_blob": "4831d13b5bdd6c95934178293cf15361d9a6013f",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/SATURATED_FAN_PARITY_CERTIFICATE.json",
+      "bytes": 17148,
+      "sha256": "c794e43e5e3ddb315012a945b6f20f6e775dae3f0cd2ac77e28dae0f5624b6b1",
+      "git_blob": "a68a853fe8bfeba732145a470b21c1823f7830e9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/SATURATED_FAN_PARITY_CONSTRAINT.md",
+      "bytes": 12557,
+      "sha256": "08015994e805251bb4b132b6e0231b2f47f27612dab4972635d4ce92969be7c6",
+      "git_blob": "1a52181a89f687e6b957cba67e5b4437a78eeef9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/independent_parity_review.py",
+      "bytes": 17815,
+      "sha256": "3106ef17d5823c4efc0c6f199864a1903e7c5d7faee9d16542b9ebc3f49e44fa",
+      "git_blob": "03db036e5904c5344a47d4931fc72373bbe54b84",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/parity-fans/verify_saturated_fan_parity.py",
+      "bytes": 9792,
+      "sha256": "a6c0fce031c61d259125463c3b76e13bb061176f074e907a51e786c9bc78f986",
+      "git_blob": "8ae27c3f0b4ffd8824314278908d62a6deee7c46",
       "mode": "100644"
     },
     {

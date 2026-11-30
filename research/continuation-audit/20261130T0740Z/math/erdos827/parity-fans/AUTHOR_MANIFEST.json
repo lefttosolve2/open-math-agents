@@ -1,0 +1,45 @@
+{
+  "kind": "author ordinary geometric/linear-algebra proof",
+  "date": "2026-11-30",
+  "status": "author exact checks pass; independent review pending",
+  "scope": "GP37 has at most34 distinct all-even saturated-fan apices and at most33 all-C4 saturated-fan apices; exactly34 forces every even fan cycle to contain all or none of the exceptional triple. Odd cycles and multiple radii per apex remain possible; H3 remains open.",
+  "files": [
+    {
+      "file": "SATURATED_FAN_PARITY_CONSTRAINT.md",
+      "bytes": 12557,
+      "sha256": "08015994e805251bb4b132b6e0231b2f47f27612dab4972635d4ce92969be7c6"
+    },
+    {
+      "file": "verify_saturated_fan_parity.py",
+      "bytes": 9792,
+      "sha256": "a6c0fce031c61d259125463c3b76e13bb061176f074e907a51e786c9bc78f986"
+    },
+    {
+      "file": "SATURATED_FAN_PARITY_CERTIFICATE.json",
+      "bytes": 17148,
+      "sha256": "c794e43e5e3ddb315012a945b6f20f6e775dae3f0cd2ac77e28dae0f5624b6b1"
+    }
+  ],
+  "unchanged_source_snapshots": [
+    {
+      "local_path": "../dense-next/independent-sources/K58_ENDPOINT.md",
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "bytes": 1705
+    },
+    {
+      "local_path": "../dense-next/TWO_RADIUS_SIX_CYCLE_EXCLUSION.md",
+      "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b",
+      "bytes": 11729
+    },
+    {
+      "local_path": "../endpoint-relaxation/ZERO_MARK_ENDPOINT_RELAXATION.md",
+      "sha256": "583cb4235c5ee4aab54ced8d0ae9e5fa662562a5e42a7d398800ae6b2c215a8e",
+      "bytes": 12015
+    },
+    {
+      "local_path": "../endpoint-relaxation/next-link/LINK_WEDGE_REFINEMENT.md",
+      "sha256": "8aa19057d93629b8d4e25b9cf24b8e2554841070fddf50961860efd3703a8fde",
+      "bytes": 8307
+    }
+  ]
+}

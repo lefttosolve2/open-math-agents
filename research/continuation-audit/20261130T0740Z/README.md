@@ -122,6 +122,9 @@ The new packets are under `math/a086811-three-prime/` and preserve the exact pub
 
 * `global-sign-checkpoint/` identifies the exact next prime-index obligation. A separately reviewed specialization of the pre-existing U/V factorization gives `e_q = G_q + sum_(q/2<p<q) f_(q-p)/(p+1)`, where G_q is the full small-prime support cube and f is the source paper's signed mean. An independent Newton calculation reproduces the four displayed cases. The tail is negative in those cases; no monotone improvement or uniform bound is assumed. The support obstruction also persists: `K_1155(n)=-2` for every odd `n>480` congruent to 59 modulo 1155. The original checkpoint's author-only status is historical; `INDEPENDENT_FRONTIER_REVIEW.md` and its bound receipt record the completed separate review.
 
+* `tail-bound-probe/` checks two actual signed kernels, at degrees 106 and 466. The proposed pointwise budgets `-f_n<=e_n`, `-f_n<=2e_n` and `-f_n<=h_n` all fail at both targets. The independent reviewer reconstructs every prime, including 2, using signed Newton recurrences and descending mixtures; it also reproduces the existing h_n values and checks the normalization by literal squarefree-divisor sums at four small degrees. These kernels occur in genuine prime-tail pairs `(q,p)=(233,127)` and `(953,487)`, but no e_953 value or new interval is asserted. The result excludes those pointwise bounds, while leaving cumulative compensation available.
+* `signed-modulus-obstruction/` proves a separate existential corollary of the already independently recomputed ten-prime Fourier certificate. At a fixed odd modulus M=100280245065, there are even degrees in `(M,3M)` at which its normalized signed kernel is below `-29606548543/30576476160`, and other even degrees at which it is above `27696448637/30576476160`. The argument uses positive/negative coefficient mass and periodicity, and computes no witness degree. Its short independent review reuses the bound Fourier premise and checks 1,024-divisor normalization and the new analytic implication. The modulus omits 37 below both witness degrees, so these are counterexamples only to unrestricted-modulus bounds; neither canonical f_n nor e_n is refuted.
+
 These are completed ordinary lemmas and specified counterexamples to auxiliary assertions. The unrestricted canonical sign theorem remains unresolved.
 
 ### Numerical limits of the current geometric bounds
@@ -134,6 +137,12 @@ The subsequent `endpoint-relaxation/next-link/` packet proves a universal graph 
 
 `two-ring-counterexample/` gives nine exact points in strong general position, all 126 of whose five-subsets are bad. At one apex, two distinct radius fans are saturated, with eight edges each and two four-cycle components each. Their dual arrangement has two complete concentric intersection rings, while its lines have unequal distances from the common center. This disproves the specified size-independent disconnected-ring assertion that such rings force a common concentric incircle, even with the all-five-subsets-bad hypothesis. Independent degree-four field arithmetic, fresh rational intervals and Cartesian cross-checks reconstruct all 84 triangles, 24 radius classes, 126 general-position four-set checks, all fans and all five-set witnesses. The largest fan is eight: the construction does not meet the >=13 or 36-edge hypotheses, concern a Hamiltonian-cycle-only assertion, or give a 37-point counterexample. The frozen author's review-pending wording is historical; the adjacent independent review records PASS.
 
+### A constraint linking different apices
+
+The separately reviewed `math/erdos827/parity-fans/` packet proves that at most **34 distinct apices** in a GP37 configuration can each admit a saturated fan consisting entirely of even cycles. Alternating the adjacent-circumcenter identity on a cycle produces an integer affine relation. Any 35 such rows from distinct apices are independent modulo two, while the real affine-relation space has dimension 34. At equality, every even fan cycle must contain all three exceptional points or none. A parallelogram-completion argument further limits apices with all-four-cycle saturated fans to **33**. These count apices, not the number of radii at one apex.
+
+This theorem rules out the particular earlier inventories assigning a C36 saturated fan to all 37 apices. It does **not** eliminate the numerical alternatives. Eight k=0 apices and twenty-nine k=2 apices retain the listed global counts and K=58, with only 29 apices carrying saturated fans. The two clean-five allocations fit with slack 317 and 225, respectively. Replacing a C36 by C5+C31 also preserves the compared local scalar quantities. The independent review checks the universal proof, binary ranks and integer minors, the exceptional-support argument, and those explicit escape inventories. None supplies a compatible global coloring or Euclidean realization. Additional even-cycle relations and complete geometric compatibility remain to be established.
+
 The original GP37 theorem and H3 remain open in this work. Neither a feasible numerical relaxation nor a small general-position configuration is a counterexample to that theorem.
 
 ### Additional portable replays
@@ -144,10 +153,13 @@ python3 math/a086811-three-prime/odd-prime-pairing/independent_pairing_review.py
 python3 math/a086811-three-prime/odd-prime-repair/independent_donor_review.py
 python3 math/a086811-three-prime/squarefree-support/independent_support_review.py
 python3 math/a086811-three-prime/global-sign-checkpoint/independent_frontier_review.py
+python3 math/a086811-three-prime/tail-bound-probe/independent_signed_mean_review.py
+python3 math/a086811-three-prime/signed-modulus-obstruction/independent_signed_modulus_review.py
 python3 math/erdos827/literature/independent_literature_review.py
 python3 math/erdos827/endpoint-relaxation/independent_endpoint_review.py
 python3 math/erdos827/endpoint-relaxation/next-link/independent_wedge_review.py
 python3 math/erdos827/two-ring-counterexample/independent_gp9_review.py
+python3 math/erdos827/parity-fans/independent_parity_review.py
 ```
 
 These new replays use standard-library Python and verify the bound author/source hashes. The mathematical explanations establish the uniform claims; selected finite examples alone are not used as their proofs. All original source files and earlier published certificates are preserved.
