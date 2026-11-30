@@ -29,6 +29,7 @@ open scoped BigOperators
 cardinalities. The side length and the mesh denominator are unbounded. -/
 def H1 : Prop :=
   ∀ (q L : ℕ) (F : Finset (Fin 4 → ℕ)), 2 ≤ q →
+    ¬ (q = 2 ∧ L = 6) →
     (∀ x ∈ F, ∀ i, x i ≤ L) →
     (∀ x ∈ F, ∀ y ∈ F, x ≠ y →
       4 * q ^ 2 ≤ ∑ i, (x i - y i + (y i - x i)) ^ 2) →
@@ -101,16 +102,16 @@ lemma half_grid_box (F : Finset (Fin 4 → ℕ))
     (hsep : ∀ x ∈ F, ∀ y ∈ F, x ≠ y →
       16 ≤ ∑ i, (x i - y i + (y i - x i)) ^ 2) :
     F.card ≤ 63 := by
-  classical
   let gap (a b : ℕ) := (a - b + (b - a)) ^ 2
   let first (x y : Fin 7) : Fin 9 :=
-    if y.val < 3 ∧ x.val < 4 then (x.val / 2 : ℕ)
+    ⟨(if y.val < 3 ∧ x.val < 4 then (x.val / 2 : ℕ)
     else if 4 ≤ x.val ∧ y.val < 4 then (2 + y.val / 2 : ℕ)
     else if 4 ≤ y.val ∧ 3 ≤ x.val then (4 + (x.val - 3) / 2 : ℕ)
     else if x.val < 3 ∧ 3 ≤ y.val then (6 + (y.val - 3) / 2 : ℕ)
-    else 8
+    else 8) % 9, Nat.mod_lt _ (by decide)⟩
   let second (x y : Fin 7) : Fin 7 :=
-    if x.val < 4 then (y.val / 2 : ℕ) else (4 + y.val / 3 : ℕ)
+    ⟨(if x.val < 4 then (y.val / 2 : ℕ) else (4 + y.val / 3 : ℕ)) % 7,
+      Nat.mod_lt _ (by decide)⟩
   have first_diam : ∀ x y u v : Fin 7, first x y = first u v →
       gap x.val u.val + gap y.val v.val ≤ 5 := by
     dsimp only [first, gap]
@@ -119,6 +120,7 @@ lemma half_grid_box (F : Finset (Fin 4 → ℕ))
       gap x.val u.val + gap y.val v.val ≤ 10 := by
     dsimp only [second, gap]
     decide
+  classical
   let coord (x : ↥F) (i : Fin 4) : Fin 7 := ⟨x.val i, by
     have hx := hbox x.val x.property i
     omega⟩
@@ -153,7 +155,7 @@ theorem main : H1 → H2 → OMA.R_wp_sphere_packing_R1.H1 := by
           8 * (F.card * 2 ^ 4) ≤ 8 * (63 * 2 ^ 4) :=
             Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hcard)
           _ ≤ (6 + 2 * 2) ^ 4 := by decide
-      · exact harith q L F (by omega) hbox hsep
+      · exact harith q L F (by omega) hsmall hbox hsep
   have hd : 0 < L + 2 * q := by omega
   have hpos : (0 : ℝ) < (((L + 2 * q) ^ 4 : ℕ) : ℝ) := by
     exact_mod_cast (pow_pos hd 4)
