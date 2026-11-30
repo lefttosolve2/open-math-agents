@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_419222
 import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 open OMA.S_mo_419222
 
