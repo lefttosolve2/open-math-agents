@@ -158,3 +158,4 @@ See `tests/README.md` for the test suites.
 - Difficulty is a heuristic (category, prize, Millennium/Hilbert, statement length, forum activity).
 - Handles passed to the desk are unverified; leases are advisory. Credit only comes from the GitHub author of a merged PR.
 - The lint gate exists because Lean can execute code at compile time. It is deliberately strict.
+
