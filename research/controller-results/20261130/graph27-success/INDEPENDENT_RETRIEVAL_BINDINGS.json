@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "repository": "tharunekam/open-math-agents",
+  "retrieval_method": "Independent authenticated GitHub connector GET reads; artifact archive downloaded by parent and independently hash-checked by this reviewer",
+  "retrieved_at": "2026-11-30T08:45:37Z",
+  "run": {
+    "id": 46383504069,
+    "head_sha": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+    "head_branch": "research/controller-checks/graph-blowup-20261130",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "path": ".github/workflows/controller-graph-blowup.yml",
+    "event": "push",
+    "created_at": "2026-11-30T08:38:57Z",
+    "updated_at": "2026-11-30T08:41:22Z",
+    "html_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46383504069"
+  },
+  "run_api_url": "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46383504069",
+  "artifact": {
+    "id": 15360390609,
+    "name": "independent-graph-blowup-1d6779ac0d6a8e668b874c0cb2668d9688c6db13-1",
+    "size_in_bytes": 39207,
+    "expired": false,
+    "created_at": "2026-11-30T08:41:19Z",
+    "expires_at": "2026-12-30T08:41:18Z",
+    "digest": "sha256:1cb3425405952e78d03c1b008b21e173471c4ca97ed18c7cde1f27a6237f27c0",
+    "workflow_run": {
+      "id": 46383504069,
+      "repository_id": 1476488944,
+      "head_repository_id": 1476488944,
+      "head_branch": "research/controller-checks/graph-blowup-20261130",
+      "head_sha": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13"
+    },
+    "api_url": "https://api.github.com/repos/tharunekam/open-math-agents/actions/artifacts/15360390609"
+  },
+  "jobs": [
+    {
+      "id": 141728028379,
+      "run_id": 46383504069,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Bind reviewed source and separate explicit guards",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Set up pinned compiler and public Mathlib dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify compiler and all dependency revisions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build pinned imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Compile source and explicit guards and audit every named axiom set",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Preserve actual evidence including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Require an actual helper-kernel verdict",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "research/controller-checks/graph-blowup/Source.lean",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/Source.lean",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "research/controller-checks/graph-blowup/Guard.lean",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/Guard.lean",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "research/controller-checks/graph-blowup/manifest.json",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "git_blob": "74e9295618f3a4471ea0b5023455e74e43d5bf04",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/manifest.json",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "research/controller-checks/graph-blowup/verify.py",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "git_blob": "7214920fc07ec79d641086321b05e2872091ede8",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/verify.py",
+      "encoding": "utf-8"
+    },
+    {
+      "path": ".github/workflows/controller-graph-blowup.yml",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "git_blob": "0f561991a4a7a8655a122feac9b3d1f589d60712",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/.github/workflows/controller-graph-blowup.yml",
+      "encoding": "utf-8"
+    }
+  ],
+  "pinned_public_dependency": {
+    "repository": "google-deepmind/formal-conjectures",
+    "ref": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "purpose": "Public pinned compiler/library build input only; no project operations",
+    "files": [
+      {
+        "path": "lake-manifest.json",
+        "git_blob": "fae5d498d3f9dc3f6d1efd7c2adc03dd5bb6c8d6",
+        "source_url": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lake-manifest.json"
+      },
+      {
+        "path": "lean-toolchain",
+        "git_blob": "a8afa7d1b02d96f0671eba854a8dc4b416beb473",
+        "source_url": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/lean-toolchain"
+      }
+    ],
+    "expected_packages": {
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+      "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+      "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+      "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+      "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+      "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+      "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+      "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f"
+    },
+    "expected_toolchain": "leanprover/lean4:v4.33.1"
+  }
+}

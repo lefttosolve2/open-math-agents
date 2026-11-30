@@ -1,0 +1,12 @@
+{
+  "checked_commit": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+  "exact_verified_source_and_guard_bytes_preserved": true,
+  "guard_git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+  "helper_run": 46383504069,
+  "merge_commit": "b93a7be5ef40895427fc122814ebf77d0d504e55",
+  "merged": true,
+  "pr_number": 53,
+  "repository": "tharunekam/open-math-agents",
+  "repository_test_run": 46383513549,
+  "source_git_blob": "c776661ee5b313d3f13c711741d77755604aa716"
+}

@@ -1,0 +1,279 @@
+{
+  "axioms": {
+    "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.exists_falseTwin_fold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.exists_identification_graph_of_no_three_walk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.identificationGraph_adj_iff": [],
+    "MathFleetColorCover.identificationGraph_cliqueFree_three": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.identificationGraph_colorable_pullback": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.identificationMap_adj": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.identificationMap_surjective": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_iso_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.isolatedExtension_colorable_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.isolated_vertex_induced_decomposition": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.minimizing_cover_pair_no_false_twins": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.minimizing_cover_pair_normalized": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.smaller_feasible_base_contradicts_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.surjective_comap_cliqueFree_three_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.surjective_comap_coloring_exists_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff": [],
+    "MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationGuards.guard_identificationMap_adj": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationGuards.guard_identificationMap_surjective": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "catalog_acceptance": false,
+  "exit_code": 0,
+  "finished_at": "2026-11-30T08:41:18.365490+00:00",
+  "guard_sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053",
+  "head_sha": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+  "official_checked": false,
+  "parent_conjecture_closed": false,
+  "run_attempt": "1",
+  "run_id": "46383504069",
+  "scope": "named_graph_helper_declarations_and_explicit_guards",
+  "source_sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac",
+  "status": "kernel_checked",
+  "worker_or_target_ownership_claimed": false
+}

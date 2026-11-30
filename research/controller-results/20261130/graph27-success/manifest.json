@@ -1,0 +1,156 @@
+{
+  "claim_scope": "Twenty-seven generic graph helpers: color-cover invariance and conditional cost normalization, plus separate strict-vertex-order three-edge-path and five-cycle results. No catalog acceptance or parent-conjecture closure.",
+  "declarations": [
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
+      "name": "MathFleetColorCover.independent_color_cover_preimage"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_image",
+      "name": "MathFleetColorCover.independent_color_cover_image"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_add_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_remove_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.independent_color_cover_isolates_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_isolates_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff",
+      "name": "MathFleetColorCover.surjective_comap_coloring_exists_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff",
+      "name": "MathFleetColorCover.surjective_comap_cliqueFree_three_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff",
+      "name": "MathFleetColorCover.isolatedExtension_colorable_iff"
+    },
+    {
+      "guard_name": "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff",
+      "name": "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff"
+    },
+    {
+      "guard_name": "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold",
+      "name": "MathFleetColorCover.exists_falseTwin_fold"
+    },
+    {
+      "guard_name": "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff",
+      "name": "MathFleetColorCover.independent_color_cover_iso_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition",
+      "name": "MathFleetColorCover.isolated_vertex_induced_decomposition"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound",
+      "name": "MathFleetColorCover.smaller_feasible_base_contradicts_bound"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins",
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_false_twins"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices",
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices"
+    },
+    {
+      "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized",
+      "name": "MathFleetColorCover.minimizing_cover_pair_normalized"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff",
+      "name": "MathFleetColorCover.identificationGraph_adj_iff"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationMap_surjective",
+      "name": "MathFleetColorCover.identificationMap_surjective"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationMap_adj",
+      "name": "MathFleetColorCover.identificationMap_adj"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three",
+      "name": "MathFleetColorCover.identificationGraph_cliqueFree_three"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback",
+      "name": "MathFleetColorCover.identificationGraph_colorable_pullback"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk",
+      "name": "MathFleetColorCover.exists_identification_graph_of_no_three_walk"
+    },
+    {
+      "guard_name": "MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality",
+      "name": "MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality"
+    },
+    {
+      "guard_name": "MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality",
+      "name": "MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality"
+    }
+  ],
+  "inputs": {
+    "Guard.lean": {
+      "git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+      "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
+    },
+    "Source.lean": {
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac"
+    }
+  },
+  "previous_failed_attempt": {
+    "nineteen_guard_prefix_unchanged": true,
+    "result": "not_verified",
+    "run_id": 46377032260,
+    "source_commit": "6e6eff9197ed7212856a0297e5e5034f878f06aa",
+    "theorem_headers_unchanged": true
+  },
+  "previous_identification_attempt": {
+    "actual_lean_exit_code": 1,
+    "all_twenty_seven_theorem_statements_and_guards_unchanged": true,
+    "artifact_id": 15359072717,
+    "artifact_sha256": "0e4a9c3eeff39c5d51dba1250a0ab91bfa5daa2a56d3bdb73d91cc9c7afd4b11",
+    "diagnostic": "One unsolved dependent conditional in identificationMap_adj; repaired by ordinary simp.",
+    "job_id": 141721961633,
+    "result": "not_verified",
+    "run_id": 46381042565,
+    "source_commit": "01978705cab235cbedd38ae9f35361e260863d29"
+  },
+  "purpose": "independent_graph_helper_review",
+  "schema_version": 1,
+  "source_provenance": {
+    "blowup_prefix_sha256": "0c84767f7bcbf9545ec89d5ff7f96fb7ccb1cc1ac167185104317946583ea2ba",
+    "original_blob": "4e5756f7173762a8205b1b8f1770e816d27b0173",
+    "original_commit": "6da8ace79d098f3a0f1305c2bdd533a93901227b",
+    "original_path": "research/math-fleet/workers/w02/runs/20261130T051825Z/color-cover/ColorCover.lean",
+    "preserved_byte_prefix": true,
+    "repository": "tharunekam/open-math-agents",
+    "verified_eight_helper_commit": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+    "verified_eight_helper_merged_commit": "119a95fc955090ef63d7ad26b9e9edebe9643fb0",
+    "verified_eight_helper_prefix_bytes": 19959,
+    "verified_eight_helper_prefix_sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99",
+    "verified_eight_helper_run": 46374628390
+  }
+}

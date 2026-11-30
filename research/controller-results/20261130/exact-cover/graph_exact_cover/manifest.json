@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "repository": "tharunekam/open-math-agents",
+  "claim": "tau(F,4)=9",
+  "status": "ordinary_proof_and_finite_certificate_complete",
+  "scope": "The exact independent color-cover number for the explicitly defined twelve-vertex graph F at palette size four.",
+  "definition": "For every proper c: V(F) -> Fin 4 and every apex a: Fin 4, some indexed independent set I_j displays every color b != a. Repeated family members are permitted.",
+  "lower_bound": {
+    "value": 9,
+    "proof": "Nine proper-coloring/apex requirements have pairwise disjoint eligible maximal-independent-set families; maximal extension preserves eligibility.",
+    "eligible_families": [
+      [
+        0
+      ],
+      [
+        9
+      ],
+      [
+        11
+      ],
+      [
+        13
+      ],
+      [
+        14
+      ],
+      [
+        17
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "all_apex_colors": 3,
+    "independent_structural_review": "PASS"
+  },
+  "upper_bound": {
+    "value": 9,
+    "maximal_set_indices": [
+      0,
+      1,
+      4,
+      7,
+      9,
+      11,
+      13,
+      14,
+      17
+    ],
+    "proof": "Exact enumeration of every labeled proper four-coloring and every apex color confirms the explicit nine-set witness.",
+    "labelled_proper_four_colorings": 30096,
+    "coloring_apex_requirements_checked": 120384,
+    "symmetry_quotient_required": false
+  },
+  "graph_checks": {
+    "vertices": 12,
+    "edges": 22,
+    "triangles": 0,
+    "chromatic_number": 4,
+    "vertex_subsets_checked": 4096,
+    "independent_sets": 155,
+    "maximal_independent_sets": 18
+  },
+  "provenance": {
+    "prior_exact_value_assertion": true,
+    "prior_method": "w02 COLOR_COVER.md asserted the same value by exhaustive minimum-cover search.",
+    "current_contribution": "Compact independently audited nine-requirement packing certificate for the lower bound, with exhaustive verification of the existing upper witness.",
+    "novelty_claimed": false,
+    "source_commit": "719c3fae0a23c0bd40618690a619f258349210d5",
+    "source_path": "research/math-fleet/workers/w02/runs/20261130T035641Z/remaining_core/next_step/COLOR_COVER.md",
+    "source_git_blob": "40d0dc94456d688dfce1dee5e89c11d1c29eaa78",
+    "baseline_script_sha256": "411bd2eab6525ffc6f042ccea3247c2f586e61417e948010dcfd787cac7ad3d2"
+  },
+  "verification_boundaries": {
+    "ordinary_lower_proof_complete": true,
+    "exact_computational_upper_proof_complete": true,
+    "independent_structural_lower_check_passed": true,
+    "kernel_checked": false,
+    "catalog_acceptance_claimed": false,
+    "larger_conjecture_claimed": false,
+    "external_minimum_order_result_used": false,
+    "runtime_install_performed": false,
+    "remote_mutation_performed_by_this_task": false,
+    "worker_or_catalog_claim_made": false,
+    "separate_lean_bundle_modified": false
+  },
+  "reproduction": {
+    "working_directory": "graph_exact_cover",
+    "command": "python3 verify_exact_cover.py",
+    "dependencies": "Python standard library only",
+    "result_time_field_nondeterministic": true
+  },
+  "artifacts": [
+    {
+      "path": "graph_exact_cover/README.md",
+      "bytes": 3860,
+      "sha256": "ca67213363be37a8baff43518d2456e30c21a2e4b838eefc810dd9b5c15babd7"
+    },
+    {
+      "path": "graph_exact_cover/EXACT_COVER_PROOF.md",
+      "bytes": 11224,
+      "sha256": "844c2202fe1510ce13c895843051f62df329a8e9878f19b3a998530b497e0459"
+    },
+    {
+      "path": "graph_exact_cover/certificate.json",
+      "bytes": 6428,
+      "sha256": "cd4f9e5e5f295cdccdde2f669a35883be44a2984f7d7c06c5ba7df5697a5cc90"
+    },
+    {
+      "path": "graph_exact_cover/verify_exact_cover.py",
+      "bytes": 9091,
+      "sha256": "92a599b32a080c00012342f0dfd14ae0bdd661c0a5f9b5b52d53f2d23a24a345"
+    },
+    {
+      "path": "graph_exact_cover/verification_result.json",
+      "bytes": 1240,
+      "sha256": "d9e6ed39125b899b2f75c8713cdf2c095e1d215427add7b4f31006c83b8ab3ee"
+    }
+  ],
+  "independent_review_artifacts": [
+    {
+      "path": "graph_exact_cover_review/ORDINARY_LOWER_BOUND.md",
+      "bytes": 6964,
+      "sha256": "589a9be93d80fa0d0a63f957076213f69fb5c2569b3798d0d0bc23cd911371d3"
+    },
+    {
+      "path": "graph_exact_cover_review/LOWER_BOUND_CERTIFICATE.json",
+      "bytes": 4791,
+      "sha256": "c9ff5298008de5cd4f7e77b700583607ef21bdd5017d4c9c5cde67d640f2ab43"
+    },
+    {
+      "path": "graph_exact_cover_review/verify_structural_lower_bound.py",
+      "bytes": 5018,
+      "sha256": "a0d448d9049f73acc25a8561b2d2c9c592439a734942861492c5ae95b1b576b9"
+    },
+    {
+      "path": "graph_exact_cover_review/STRUCTURAL_CHECK.json",
+      "bytes": 2942,
+      "sha256": "e92a95d03fb3fcf1ba3a40652480bc32f8bfbf8eaacf0f21c996666d71f5ff02"
+    }
+  ],
+  "discovery_artifact_not_needed_for_verification": {
+    "path": "graph_exact_cover/requirement_structure.json",
+    "bytes": 6034,
+    "sha256": "e3f5657c1397b9f3b0a44ce74b6db6e6e57a52505dcf981cdc7a409e7341b3e2"
+  }
+}
