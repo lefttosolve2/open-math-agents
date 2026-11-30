@@ -1,22 +1,20 @@
 import FormalConjectures.ErdosProblems.«494»
 
-/-! Multiplying every element by a nontrivial cube root of unity preserves triple products. -/
-
-open Erdos494 Finset
+open Finset
 
 theorem OMA.solution : type_of% @Erdos494.erdos_494.variants.product := by
-  obtain ⟨ω, hω⟩ : ∃ ω : ℂ, IsPrimitiveRoot ω 3 := ⟨_, Complex.isPrimitiveRoot_exp 3 (by decide)⟩
-  have h0 := hω.ne_zero (by decide)
-  have h3 := hω.pow_eq_one
-  refine ⟨{1, 2, 3, 4}, map ⟨(ω * ·), mul_right_injective₀ h0⟩ {1, 2, 3, 4}, by norm_num, (card_map _).symm,
-    by norm_num, by simpa [eq_comm] using h0, ?_, fun h => ?_⟩
-  · unfold prodMultiset
-    rw [powersetCard_map, map_val, Multiset.map_map]
+  classical
+  have h := Complex.isPrimitiveRoot_exp 3 (by decide)
+  set ω := Complex.exp _
+  have h3 := h.pow_eq_one
+  have h0 : ω ≠ 0 := by rintro h; simp [h] at h3
+  let A : Finset ℂ := {1, 2, 3, 4}
+  refine ⟨A, A.map (Equiv.mulLeft₀ ω h0).toEmbedding, by simp [A], by simp, by simp [A], by simp [A, h0, h0.symm], ?_, fun e => ?_⟩
+  · simp only [Erdos494.prodMultiset, powersetCard_map, map_val, Multiset.map_map]
     refine Multiset.map_congr rfl fun s hs => ?_
-    simp
-    rw [prod_mul_distrib, prod_const, (mem_powersetCard.1 (mem_def.2 hs)).2, h3, one_mul]
-  · have : ω ∈ ({1, 2, 3, 4} : Finset ℂ) := h ▸ mem_map.mpr ⟨1, by simp, mul_one _⟩
-    simp only [mem_insert, mem_singleton] at this
-    rcases this with h | h | h | h
-    · exact hω.ne_one (by decide) h
-    all_goals norm_num [h] at h3
+    simp at hs ⊢
+    rw [prod_mul_distrib, prod_const, hs.2, h3, one_mul]
+  · have : ω ∈ A := e ▸ mem_map.2 ⟨1, by simp [A], by simp⟩
+    simp [A] at this
+    rcases this with h1 | h1 | h1 | h1 <;> norm_num [h1] at h3
+    exact h.ne_one (by decide) h1
