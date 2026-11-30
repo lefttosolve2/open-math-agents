@@ -11,19 +11,16 @@ lemma OMA.phase832_prime_outside :
       q ∉ ({137089, 3329, 67280421310721} : Finset ℕ) := by
   let c : ℕ := ((1 <<< 832) + 1) / (3329 * 67280421310721)
   have hc : c % 3 = 2 := by unfold c; decide
-  have hdiv : c ∣ 2 ^ 832 + 1 := by
-    rw [← Nat.one_shiftLeft]
-    unfold c
-    decide
+  have hdiv : c ∣ 2 ^ 832 + 1 := by grind
   obtain ⟨q, hp, hqc, hmod⟩ :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1.exists_prime_mod3 c hc
   refine ⟨q, hp, hmod, hqc.trans hdiv, ?_⟩
   intro hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with rfl | rfl | rfl
-  · exact (by unfold c; decide : ¬ 137089 ∣ c) hqc
-  · exact (by unfold c; decide : ¬ 3329 ∣ c) hqc
-  · exact (by unfold c; decide : ¬ 67280421310721 ∣ c) hqc
+  · omega
+  · omega
+  · omega
 
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H2_R1_H3_R1_H2_R2.H2 := by
@@ -38,6 +35,5 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_
   have hmem :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H2_R1_H3_R1.NovemberThickFermat.seed_mem
       hn hS (fun z hz => (big z hz).1) h5 (lt_of_lt_of_le (by decide : 0 < 48) h48) h4 q hp hmod hseed
-  rw [kernel] at hmem
-  exact (hout hmem).elim
+  grind
 
