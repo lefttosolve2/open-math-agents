@@ -139,3 +139,4 @@ theorem OMA.solution : type_of% @OMA.S_wp_tammes_problem_for_numbers_of_nodes_gr
       ring
     rw [hchord]
     linarith
+
