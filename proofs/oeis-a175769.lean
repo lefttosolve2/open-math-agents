@@ -1,20 +1,20 @@
 import OMAStatements.S_oeis_a175769
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
+noncomputable section
 
-namespace OMA.P_oeis_a175769
 
 open OMA.S_oeis_a175769
 
-private noncomputable def s5 : ℝ := Real.sqrt 5
-private noncomputable def a5 : ℝ := (s5 - 1) / 4
-private noncomputable def b5 : ℝ := -(s5 + 1) / 4
-private noncomputable def u5 : ℝ := Real.sqrt (10 + 2 * s5) / 4
-private noncomputable def v5 : ℝ := Real.sqrt (10 - 2 * s5) / 4
+def s5 : ℝ := Real.sqrt 5
+def a5 : ℝ := (s5 - 1) / 4
+def b5 : ℝ := -(s5 + 1) / 4
+def u5 : ℝ := Real.sqrt (10 + 2 * s5) / 4
+def v5 : ℝ := Real.sqrt (10 - 2 * s5) / 4
 
 /-- L. M. Kelly's 8-point isosceles set in `ℝ^3`: the 5 vertices of a regular pentagon on
 the unit circle in `z = 0`, its center `(0, 0, 0)`, and the two poles `(0, 0, ±1)`. -/
-private noncomputable def kellyPt : Fin 8 → ℝ × ℝ × ℝ
+def kellyPt : Fin 8 → ℝ × ℝ × ℝ
   | ⟨0, _⟩ => (1, 0, 0)
   | ⟨1, _⟩ => (a5, u5, 0)
   | ⟨2, _⟩ => (b5, v5, 0)
@@ -24,37 +24,37 @@ private noncomputable def kellyPt : Fin 8 → ℝ × ℝ × ℝ
   | ⟨6, _⟩ => (0, 0, 1)
   | ⟨7, _⟩ => (0, 0, -1)
 
-private lemma s5_sq : s5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+lemma s5_sq : s5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
 
-private lemma s5_pos : 0 < s5 := Real.sqrt_pos.mpr (by norm_num)
+lemma s5_pos : 0 < s5 := Real.sqrt_pos.mpr (by norm_num)
 
-private lemma s5_lt_3 : s5 < 3 := by
+lemma s5_lt_3 : s5 < 3 := by
   have h1 : s5 ^ 2 < 3 ^ 2 := by rw [s5_sq]; norm_num
   nlinarith [s5_pos]
 
-private lemma s5_gt_2 : 2 < s5 := by
+lemma s5_gt_2 : 2 < s5 := by
   have h1 : 2 ^ 2 < s5 ^ 2 := by rw [s5_sq]; norm_num
   nlinarith [s5_pos]
 
-private lemma u5_sq : u5 ^ 2 = (10 + 2 * s5) / 16 := by
+lemma u5_sq : u5 ^ 2 = (10 + 2 * s5) / 16 := by
   unfold u5
   rw [div_pow, Real.sq_sqrt (by linarith [s5_pos])]
   norm_num
 
-private lemma v5_sq : v5 ^ 2 = (10 - 2 * s5) / 16 := by
+lemma v5_sq : v5 ^ 2 = (10 - 2 * s5) / 16 := by
   unfold v5
   rw [div_pow, Real.sq_sqrt (by linarith [s5_lt_3])]
   norm_num
 
-private lemma u5_pos : 0 < u5 := by
+lemma u5_pos : 0 < u5 := by
   unfold u5
   exact div_pos (Real.sqrt_pos.mpr (by linarith [s5_pos])) (by norm_num)
 
-private lemma v5_pos : 0 < v5 := by
+lemma v5_pos : 0 < v5 := by
   unfold v5
   exact div_pos (Real.sqrt_pos.mpr (by linarith [s5_lt_3])) (by norm_num)
 
-private lemma u5_mul_v5 : u5 * v5 = s5 / 4 := by
+lemma u5_mul_v5 : u5 * v5 = s5 / 4 := by
   have hsq : (u5 * v5) ^ 2 = (s5 / 4) ^ 2 := by
     rw [mul_pow, u5_sq, v5_sq, div_pow]
     have h := s5_sq
@@ -64,7 +64,7 @@ private lemma u5_mul_v5 : u5 * v5 = s5 / 4 := by
   nlinarith
 
 /-- Exact distance tag among `{0, 1, 2, 4, (5 - √5)/2, (5 + √5)/2}` for Kelly's 8 points. -/
-private def dTag (i j : Fin 8) : ℕ :=
+def dTag (i j : Fin 8) : ℕ :=
   if i = j then 0
   else if i.1 < 5 ∧ j.1 < 5 then
     let d := (i.1 + 5 - j.1) % 5
@@ -74,7 +74,7 @@ private def dTag (i j : Fin 8) : ℕ :=
   else if (i.1 = 5 ∧ 6 ≤ j.1) ∨ (j.1 = 5 ∧ 6 ≤ i.1) then 1
   else 3
 
-private noncomputable def tagVal : ℕ → ℝ
+def tagVal : ℕ → ℝ
   | 0 => 0
   | 1 => 1
   | 2 => 2
@@ -82,7 +82,7 @@ private noncomputable def tagVal : ℕ → ℝ
   | 4 => (5 - s5) / 2
   | _ => (5 + s5) / 2
 
-private lemma distSq3_kellyPt (i j : Fin 8) : distSq3 (kellyPt i) (kellyPt j) = tagVal (dTag i j) := by
+lemma distSq3_kellyPt (i j : Fin 8) : distSq3 (kellyPt i) (kellyPt j) = tagVal (dTag i j) := by
   have hs := s5_sq
   have hu := u5_sq
   have hv := v5_sq
@@ -92,12 +92,12 @@ private lemma distSq3_kellyPt (i j : Fin 8) : distSq3 (kellyPt i) (kellyPt j) = 
     norm_num <;>
     nlinarith
 
-private lemma dTag_isosceles :
+lemma dTag_isosceles :
     ∀ i j k : Fin 8, i ≠ j → i ≠ k → j ≠ k →
       dTag i j = dTag i k ∨ dTag i j = dTag j k ∨ dTag i k = dTag j k := by
   decide
 
-private lemma kellyPt_inj : Function.Injective kellyPt := by
+lemma kellyPt_inj : Function.Injective kellyPt := by
   intro i j hij
   have h0 : distSq3 (kellyPt i) (kellyPt j) = 0 := by
     rw [hij]; unfold distSq3; ring
@@ -109,7 +109,7 @@ private lemma kellyPt_inj : Function.Injective kellyPt := by
     fin_cases i <;> fin_cases j <;> simp_all [dTag, tagVal] <;> linarith
   linarith
 
-private theorem prove_disproof : ¬ (type_of% @OMA.S_oeis_a175769.main) := by
+theorem prove_disproof : ¬ (type_of% @OMA.S_oeis_a175769.main) := by
   intro hmain
   let S : Finset (ℝ × ℝ × ℝ) := Finset.univ.image kellyPt
   have hiso : IsIsoscelesSet3 S := by
@@ -131,7 +131,6 @@ private theorem prove_disproof : ¬ (type_of% @OMA.S_oeis_a175769.main) := by
   have hle := hmain S hiso
   omega
 
-end OMA.P_oeis_a175769
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a175769.main) :=
-  OMA.P_oeis_a175769.prove_disproof
+  prove_disproof
