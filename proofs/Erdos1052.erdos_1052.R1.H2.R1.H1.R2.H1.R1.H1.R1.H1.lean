@@ -23,14 +23,10 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R2_H1_R1_H1_R1.H1 
   have hdvd : (1 + q1 ^ n.factorization q1) * (1 + q2 ^ n.factorization q2) ∣ 2 * n := by
     have h := Finset.prod_dvd_prod_of_subset {q1, q2} n.primeFactors
       (fun q => 1 + q ^ n.factorization q) hsub
-    rw [Finset.prod_pair hne, hprod] at h
-    exact h
+    grind
   have hpp : p * p ∣ 2 * n := (mul_dvd_mul hq1.2 hq2.2).trans hdvd
   have hcop : Nat.Coprime (p * p) 2 :=
     Nat.Coprime.mul ((Nat.coprime_primes hp_prime Nat.prime_two).mpr hp2)
       ((Nat.coprime_primes hp_prime Nat.prime_two).mpr hp2)
-  have hpn : p ^ 2 ∣ n := by
-    rw [sq]
-    exact hcop.dvd_of_dvd_mul_left hpp
-  have hle := (hp_prime.pow_dvd_iff_le_factorization hn.2.ne').mp hpn
-  omega
+  have hpn : p ^ 2 ∣ n := by grind [sq, hcop.dvd_of_dvd_mul_left]
+  grind
