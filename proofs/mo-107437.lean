@@ -1,6 +1,6 @@
 import OMAStatements.S_mo_107437
 import Mathlib
-
+open Relation.ReflTransGen
 /-!
 MathOverflow 107437: the claim fails for the directed 4-cycle `0 → 1 → 2 → 3 → 0`. There `B = D = I`
 and `M` has the eigenvalue `i` (real part `0`), with eigenvector `(x, i x)`, `x = (1, i, -1, -i)`.
@@ -22,13 +22,13 @@ lemma cyc_step (x : Fin 4) : cyc (x + 1) x = 1 := by
 lemma cyc_strong (u v : Fin 4) : Relation.ReflTransGen (fun x y => cyc y x = 1) u v := by
   have key : ∀ u v : Fin 4, v = u ∨ v = u + 1 ∨ v = u + 1 + 1 ∨ v = u + 1 + 1 + 1 := by decide
   rcases key u v with rfl | rfl | rfl | rfl
-  · exact Relation.ReflTransGen.refl
-  · exact Relation.ReflTransGen.single (cyc_step u)
-  · exact Relation.ReflTransGen.tail (b := u + 1) (c := u + 1 + 1)
-      (Relation.ReflTransGen.single (cyc_step u)) (cyc_step (u + 1))
-  · exact Relation.ReflTransGen.tail (b := u + 1 + 1) (c := u + 1 + 1 + 1)
-      (Relation.ReflTransGen.tail (b := u + 1) (c := u + 1 + 1)
-        (Relation.ReflTransGen.single (cyc_step u)) (cyc_step (u + 1))) (cyc_step (u + 1 + 1))
+  · exact refl
+  · exact single (cyc_step u)
+  · exact tail (b := u + 1) (c := u + 1 + 1)
+      (single (cyc_step u)) (cyc_step (u + 1))
+  · exact tail (b := u + 1 + 1) (c := u + 1 + 1 + 1)
+      (tail (b := u + 1) (c := u + 1 + 1)
+        (single (cyc_step u)) (cyc_step (u + 1))) (cyc_step (u + 1 + 1))
 
 lemma rowsum (i : Fin 4) : ∑ j, cyc i j = 1 := by
   fin_cases i <;> simp [cyc] <;> decide
@@ -59,14 +59,14 @@ lemma eigen :
   funext r
   rcases r with k | k <;> fin_cases k <;>
     simp [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_four, cyc, vec,
-      fromBlocks, Matrix.one_apply, Matrix.sub_apply, Matrix.neg_apply, pow_succ,
+      fromBlocks, one_apply, Matrix.sub_apply, Matrix.neg_apply, pow_succ,
       Complex.ext_iff]
 
 lemma I_mem : Complex.I ∈ ((blockM cyc).map (algebraMap ℝ ℂ)).charpoly.roots.erase 0 := by
   rw [Multiset.mem_erase_of_ne Complex.I_ne_zero,
-    Polynomial.mem_roots (Matrix.charpoly_monic _).ne_zero, Polynomial.IsRoot,
-    Matrix.eval_charpoly]
-  exact Matrix.exists_mulVec_eq_zero_iff.mp ⟨vec, vec_ne, eigen⟩
+    Polynomial.mem_roots (charpoly_monic _).ne_zero, Polynomial.IsRoot,
+    eval_charpoly]
+  exact exists_mulVec_eq_zero_iff.mp ⟨vec, vec_ne, eigen⟩
 
 end OMA.P107437
 
