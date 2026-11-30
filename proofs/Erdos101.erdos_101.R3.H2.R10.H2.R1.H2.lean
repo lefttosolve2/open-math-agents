@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R10_H2_R1
-import Mathlib
 
 -- Step Erdos101.erdos_101.R3.H2.R10.H2.R1.H2: peeling low-degree points. Call X inside V admissible
 -- when n |X| + n ^ 2 <= 2 k |W(X)|, where W(X) is the set of e in F with row e inside X. V itself
@@ -22,7 +21,6 @@ theorem peel {P E : Type} [DecidableEq P] (V : Finset P) (F : Finset E) (row : E
     rw [hFam]
     refine mem_filter.mpr ⟨mem_powerset_self V, ?_⟩
     rw [filter_true_of_mem hrow]
-    have h1 := Nat.mul_le_mul_left n hVn
     nlinarith
   obtain ⟨X, hXF, hXmin⟩ := exists_min_image Fam card ⟨V, hVF⟩
   rw [hFam] at hXF
@@ -31,17 +29,13 @@ theorem peel {P E : Type} [DecidableEq P] (V : Finset P) (F : Finset E) (row : E
   refine ⟨X, hXV', F.filter (fun e => row e ⊆ X), filter_subset _ _,
     fun e he => (mem_filter.mp he).2, by omega, fun z hz => ?_⟩
   by_contra hlt
-  have hlt' : 2 * k * ((F.filter (fun e => row e ⊆ X)).filter (fun e => z ∈ row e)).card < n :=
-    not_le.mp hlt
   have hW' : F.filter (fun e => row e ⊆ X.erase z) =
       (F.filter (fun e => row e ⊆ X)).filter (fun e => ¬ z ∈ row e) := by
     ext e
     simp only [mem_filter]
     constructor
-    · rintro ⟨heF, hsub⟩
-      exact ⟨⟨heF, hsub.trans (erase_subset z X)⟩, fun hz' => (notMem_erase z X) (hsub hz')⟩
-    · rintro ⟨⟨heF, heX⟩, hz'⟩
-      exact ⟨heF, fun x hx => mem_erase.mpr ⟨fun h => hz' (h ▸ hx), heX hx⟩⟩
+    · grind
+    · grind
   have hsplit := card_filter_add_card_filter_not
     (s := F.filter (fun e => row e ⊆ X)) (fun e => z ∈ row e)
   have hX1 : 1 ≤ X.card := card_pos.mpr ⟨z, hz⟩
@@ -50,7 +44,6 @@ theorem peel {P E : Type} [DecidableEq P] (V : Finset P) (F : Finset E) (row : E
     rw [hFam]
     refine mem_filter.mpr ⟨mem_powerset.mpr ((erase_subset z X).trans hXV'), ?_⟩
     rw [hW', card_erase_of_mem hz, hx', Nat.add_sub_cancel]
-    rw [hx', ← hsplit] at hXpot
     nlinarith
   have hle2 := hXmin (X.erase z) hmem
   rw [card_erase_of_mem hz] at hle2
