@@ -18,22 +18,24 @@ disproves the problem exactly as stated.
 The mathematical reconstruction is in `tex/1198.tex`.
 -/
 
+open Finset Hindman Ultrafilter Nat
+
 namespace E1198P
 
 open Filter
 open scoped BigOperators
 
-instance E1198mul {M : Type*} [Mul M] : Mul (Ultrafilter M) := Ultrafilter.mul
+instance E1198mul {M : Type*} [Mul M] : Mul (Ultrafilter M) := mul
 
-instance E1198add {M : Type*} [Add M] : Add (Ultrafilter M) := Ultrafilter.add
+instance E1198add {M : Type*} [Add M] : Add (Ultrafilter M) := add
 
 instance E1198semigroup {M : Type*} [Semigroup M] : Semigroup (Ultrafilter M) where
-  toMul := Ultrafilter.mul
-  mul_assoc := Ultrafilter.semigroup.mul_assoc
+  toMul := mul
+  mul_assoc := semigroup.mul_assoc
 
 instance E1198addSemigroup {M : Type*} [AddSemigroup M] : AddSemigroup (Ultrafilter M) where
-  toAdd := Ultrafilter.add
-  add_assoc := Ultrafilter.addSemigroup.add_assoc
+  toAdd := add
+  add_assoc := addSemigroup.add_assoc
 
 /-- Ordered sums of two nonempty finite products from a stream. -/
 def SP2 (x : Stream' ℕ+) : Set ℕ+ :=
@@ -65,26 +67,26 @@ def Erdos1198Statement : Prop :=
           Admissible blocks → Nontrivial blocks →
             c (expressionValue a blocks) = color
 
-private def hi (n : ℕ+) : ℕ := Nat.log 2 n
-private def lo (n : ℕ+) : ℕ := padicValNat 2 n
+def hi (n : ℕ+) : ℕ := Nat.log 2 n
+def lo (n : ℕ+) : ℕ := padicValNat 2 n
 
-private abbrev ValBucket := Fin 3
+abbrev ValBucket := Fin 3
 
-private def valBucket (n : ℕ+) : ValBucket :=
+def valBucket (n : ℕ+) : ValBucket :=
   if lo n = 0 then 0 else if lo n = 1 then 1 else 2
 
-private def IsTwoPower (n : ℕ+) : Prop := (n : ℕ) = 2 ^ hi n
+def IsTwoPower (n : ℕ+) : Prop := (n : ℕ) = 2 ^ hi n
 
-private def LowSide (n : ℕ+) : Prop :=
+def LowSide (n : ℕ+) : Prop :=
   (n : ℕ) < 2 ^ hi n + 2 ^ (hi n - lo n)
 
-private def HighSide (n : ℕ+) : Prop :=
+def HighSide (n : ℕ+) : Prop :=
   2 ^ (hi n + 1) - 2 ^ (hi n - lo n) < (n : ℕ)
 
-private abbrev SmithColor := ValBucket × Bool × Fin 2 × Bool × Bool
+abbrev SmithColor := ValBucket × Bool × Fin 2 × Bool × Bool
 
 /-- A finite refinement of the seven dyadic cells in Smith's proof. -/
-private noncomputable def smithColor (n : ℕ+) : SmithColor :=
+noncomputable def smithColor (n : ℕ+) : SmithColor :=
   by
     classical
     exact
@@ -92,19 +94,19 @@ private noncomputable def smithColor (n : ℕ+) : SmithColor :=
         ⟨hi n % 2, Nat.mod_lt _ (by omega)⟩,
         if LowSide n then true else false, if HighSide n then true else false)
 
-private lemma valBucket_eq_zero_iff (n : ℕ+) : valBucket n = 0 ↔ lo n = 0 := by
+lemma valBucket_eq_zero_iff (n : ℕ+) : valBucket n = 0 ↔ lo n = 0 := by
   unfold valBucket
   by_cases h0 : lo n = 0
   · simp [h0]
   · by_cases h1 : lo n = 1 <;> simp [h0, h1]
 
-private lemma valBucket_eq_one_iff (n : ℕ+) : valBucket n = 1 ↔ lo n = 1 := by
+lemma valBucket_eq_one_iff (n : ℕ+) : valBucket n = 1 ↔ lo n = 1 := by
   unfold valBucket
   by_cases h0 : lo n = 0
   · simp [h0]
   · by_cases h1 : lo n = 1 <;> simp [h0, h1]
 
-private lemma valBucket_eq_two_iff (n : ℕ+) : valBucket n = 2 ↔ 2 ≤ lo n := by
+lemma valBucket_eq_two_iff (n : ℕ+) : valBucket n = 2 ↔ 2 ≤ lo n := by
   unfold valBucket
   by_cases h0 : lo n = 0
   · simp [h0]
@@ -113,43 +115,43 @@ private lemma valBucket_eq_two_iff (n : ℕ+) : valBucket n = 2 ↔ 2 ≤ lo n :
     · simp [h0, h1]
       omega
 
-private lemma smithColor_val_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
+lemma smithColor_val_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
     valBucket m = valBucket n := by
   exact congrArg Prod.fst h
 
-private lemma smithColor_power_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
+lemma smithColor_power_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
     IsTwoPower m ↔ IsTwoPower n := by
   have h' := congrArg (fun z : SmithColor => z.2.1) h
   simpa [smithColor] using h'
 
-private lemma smithColor_hi_mod_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
+lemma smithColor_hi_mod_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
     hi m % 2 = hi n % 2 := by
   have h' := congrArg (fun z : SmithColor => z.2.2.1) h
   exact congrArg (fun z : Fin 2 => z.val) h'
 
-private lemma smithColor_low_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
+lemma smithColor_low_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
     LowSide m ↔ LowSide n := by
   have h' := congrArg (fun z : SmithColor => z.2.2.2.1) h
   simpa [smithColor] using h'
 
-private lemma smithColor_high_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
+lemma smithColor_high_eq {m n : ℕ+} (h : smithColor m = smithColor n) :
     HighSide m ↔ HighSide n := by
   have h' := congrArg (fun z : SmithColor => z.2.2.2.2) h
   simpa [smithColor] using h'
 
-private lemma hi_lower (n : ℕ+) : 2 ^ hi n ≤ (n : ℕ) := by
+lemma hi_lower (n : ℕ+) : 2 ^ hi n ≤ (n : ℕ) := by
   exact Nat.pow_log_le_self 2 n.ne_zero
 
-private lemma hi_upper (n : ℕ+) : (n : ℕ) < 2 ^ (hi n + 1) := by
+lemma hi_upper (n : ℕ+) : (n : ℕ) < 2 ^ (hi n + 1) := by
   exact Nat.lt_pow_of_log_lt (by omega) (Nat.lt_succ_self (hi n))
 
-private lemma lo_le_hi (n : ℕ+) : lo n ≤ hi n := by
+lemma lo_le_hi (n : ℕ+) : lo n ≤ hi n := by
   exact padicValNat_le_nat_log n
 
-private lemma lo_mul (m n : ℕ+) : lo (m * n) = lo m + lo n := by
+lemma lo_mul (m n : ℕ+) : lo (m * n) = lo m + lo n := by
   exact padicValNat.mul m.ne_zero n.ne_zero
 
-private lemma hi_mul_cases (m n : ℕ+) :
+lemma hi_mul_cases (m n : ℕ+) :
     hi (m * n) = hi m + hi n ∨ hi (m * n) = hi m + hi n + 1 := by
   have hlo : 2 ^ (hi m + hi n) ≤ ((m * n : ℕ+) : ℕ) := by
     rw [Nat.pow_add]
@@ -167,7 +169,7 @@ private lemma hi_mul_cases (m n : ℕ+) :
     Nat.log_lt_of_lt_pow (Nat.mul_ne_zero m.ne_zero n.ne_zero) hhi
   omega
 
-private lemma lo_add_of_lt (m n : ℕ+) (h : lo m < lo n) : lo (m + n) = lo m := by
+lemma lo_add_of_lt (m n : ℕ+) (h : lo m < lo n) : lo (m + n) = lo m := by
   have hqval : padicValRat 2 (m : ℚ) < padicValRat 2 (n : ℚ) := by
     rw [← padicValRat_of_nat, ← padicValRat_of_nat]
     exact_mod_cast h
@@ -180,13 +182,13 @@ private lemma lo_add_of_lt (m n : ℕ+) (h : lo m < lo n) : lo (m + n) = lo m :=
   rw [← padicValRat_of_nat, ← padicValRat_of_nat] at hq'
   exact_mod_cast hq'
 
-private lemma lo_add_eq_of_ne (m n : ℕ+) (h : lo m ≠ lo n) :
+lemma lo_add_eq_of_ne (m n : ℕ+) (h : lo m ≠ lo n) :
     lo (m + n) = min (lo m) (lo n) := by
   rcases lt_or_gt_of_ne h with hlt | hgt
   · rw [lo_add_of_lt m n hlt, min_eq_left hlt.le]
   · rw [add_comm, lo_add_of_lt n m hgt, min_eq_right hgt.le]
 
-private lemma twoPower_add_lo_eq (m n : ℕ+) (hpow : IsTwoPower (m + n)) :
+lemma twoPower_add_lo_eq (m n : ℕ+) (hpow : IsTwoPower (m + n)) :
     lo m = lo n := by
   by_contra hne
   have hlo := lo_add_eq_of_ne m n hne
@@ -213,7 +215,7 @@ private lemma twoPower_add_lo_eq (m n : ℕ+) (hpow : IsTwoPower (m + n)) :
     rw [hsum] at hlt_sum
     exact (not_lt_of_ge hnn) hlt_sum
 
-private lemma dvd_step_le {d a b : ℕ} (_hd : 0 < d) (hda : d ∣ a) (hdb : d ∣ b)
+lemma dvd_step_le {d a b : ℕ} (_hd : 0 < d) (hda : d ∣ a) (hdb : d ∣ b)
     (hab : a < b) : a + d ≤ b := by
   obtain ⟨x, rfl⟩ := hda
   obtain ⟨y, hy⟩ := hdb
@@ -224,7 +226,7 @@ private lemma dvd_step_le {d a b : ℕ} (_hd : 0 < d) (hda : d ∣ a) (hdb : d �
     d * x + d = d * (x + 1) := by rw [mul_add, mul_one]
     _ ≤ d * y := Nat.mul_le_mul_left d (Nat.succ_le_iff.mpr hxy)
 
-private lemma hi_lo_add_of_hi_lt_lo (m n : ℕ+) (h : hi m < lo n) :
+lemma hi_lo_add_of_hi_lt_lo (m n : ℕ+) (h : hi m < lo n) :
     hi (m + n) = hi n ∧ lo (m + n) = lo m := by
   have hlomn : lo m < lo n := (lo_le_hi m).trans_lt h
   have hm_lt : (m : ℕ) < 2 ^ lo n := by
@@ -244,14 +246,14 @@ private lemma hi_lo_add_of_hi_lt_lo (m n : ℕ+) (h : hi m < lo n) :
     exact (hi_lower n).trans (Nat.le_add_left _ _)
   refine ⟨Nat.log_eq_of_pow_le_of_lt_pow hadd_lower hadd_upper, lo_add_of_lt m n hlomn⟩
 
-private lemma nonpower_lower (n : ℕ+) (hn : ¬IsTwoPower n) :
+lemma nonpower_lower (n : ℕ+) (hn : ¬IsTwoPower n) :
     2 ^ hi n + 2 ^ lo n ≤ (n : ℕ) := by
   apply dvd_step_le (Nat.two_pow_pos _)
   · exact pow_dvd_pow 2 (lo_le_hi n)
   · exact pow_padicValNat_dvd
   · exact lt_of_le_of_ne (hi_lower n) (Ne.symm hn)
 
-private lemma nonpower_upper (n : ℕ+) (_hn : ¬IsTwoPower n) :
+lemma nonpower_upper (n : ℕ+) (_hn : ¬IsTwoPower n) :
     (n : ℕ) ≤ 2 ^ (hi n + 1) - 2 ^ lo n := by
   have hstep : (n : ℕ) + 2 ^ lo n ≤ 2 ^ (hi n + 1) := by
     apply dvd_step_le (Nat.two_pow_pos _)
@@ -260,47 +262,47 @@ private lemma nonpower_upper (n : ℕ+) (_hn : ¬IsTwoPower n) :
     · exact hi_upper n
   omega
 
-private lemma lo_finset_prod (f : ℕ → ℕ+) (s : Finset ℕ) :
+lemma lo_finset_prod (f : ℕ → ℕ+) (s : Finset ℕ) :
     lo (∏ i ∈ s, f i) = ∑ i ∈ s, lo (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [lo]
   | @insert i s his ih =>
-      simp only [Finset.prod_insert his, Finset.sum_insert his]
+      simp only [prod_insert his, sum_insert his]
       rw [lo_mul, ih]
 
-private lemma fp_singleton (x : Stream' ℕ+) (i : ℕ) :
-    x.get i ∈ Hindman.FP x :=
-  Hindman.FP.singleton x i
+lemma fp_singleton (x : Stream' ℕ+) (i : ℕ) :
+    x.get i ∈ FP x :=
+  FP.singleton x i
 
-private lemma fp_pair (x : Stream' ℕ+) {i j : ℕ} (hij : i < j) :
-    x.get i * x.get j ∈ Hindman.FP x :=
-  Hindman.FP.mul_two x i j hij
+lemma fp_pair (x : Stream' ℕ+) {i j : ℕ} (hij : i < j) :
+    x.get i * x.get j ∈ FP x :=
+  FP.mul_two x i j hij
 
-private lemma sp2_singletons (x : Stream' ℕ+) {i j : ℕ} (hij : i < j) :
+lemma sp2_singletons (x : Stream' ℕ+) {i j : ℕ} (hij : i < j) :
     x.get i + x.get j ∈ SP2 x := by
   refine ⟨{i}, {j}, by simp, by simp, ?_, by simp⟩
   intro u hu v hv
-  simp only [Finset.mem_singleton] at hu hv
+  simp only [mem_singleton] at hu hv
   subst u
   subst v
   exact hij
 
-private lemma sp2_singleton_product (x : Stream' ℕ+) {i : ℕ} {G : Finset ℕ}
+lemma sp2_singleton_product (x : Stream' ℕ+) {i : ℕ} {G : Finset ℕ}
     (hG : G.Nonempty) (hord : ∀ j ∈ G, i < j) :
     x.get i + ∏ j ∈ G, x.get j ∈ SP2 x := by
   refine ⟨{i}, G, by simp, hG, ?_, by simp⟩
   intro u hu j hj
-  simp only [Finset.mem_singleton] at hu
+  simp only [mem_singleton] at hu
   subst u
   exact hord j hj
 
-private lemma lo_zero_mod_two (n : ℕ+) (h : lo n = 0) : (n : ℕ) % 2 = 1 := by
+lemma lo_zero_mod_two (n : ℕ+) (h : lo n = 0) : (n : ℕ) % 2 = 1 := by
   have hndvd : ¬2 ∣ (n : ℕ) := by
     simpa [lo, padicValNat.eq_zero_iff] using h
   exact Nat.two_dvd_ne_zero.mp hndvd
 
-private lemma no_SP2_valBucket_zero (x : Stream' ℕ+)
+lemma no_SP2_valBucket_zero (x : Stream' ℕ+)
     (h : ∀ n ∈ SP2 x, valBucket n = 0) : False := by
   have h01 := lo_zero_mod_two (x.get 0 + x.get 1)
     (valBucket_eq_zero_iff _ |>.mp (h _ (sp2_singletons x (by omega : 0 < 1))))
@@ -313,15 +315,15 @@ private lemma no_SP2_valBucket_zero (x : Stream' ℕ+)
   change (((x.get 1 : ℕ) + (x.get 2 : ℕ)) % 2 = 1) at h12
   omega
 
-private lemma no_FP_valBucket_one (y : Stream' ℕ+)
-    (h : ∀ n ∈ Hindman.FP y, valBucket n = 1) : False := by
+lemma no_FP_valBucket_one (y : Stream' ℕ+)
+    (h : ∀ n ∈ FP y, valBucket n = 1) : False := by
   have h0 := valBucket_eq_one_iff _ |>.mp (h _ (fp_singleton y 0))
   have h1 := valBucket_eq_one_iff _ |>.mp (h _ (fp_singleton y 1))
   have h01 := valBucket_eq_one_iff _ |>.mp (h _ (fp_pair y (by omega : 0 < 1)))
   rw [lo_mul, h0, h1] at h01
   omega
 
-private lemma even_terms_of_SP2_valBucket_two (x : Stream' ℕ+)
+lemma even_terms_of_SP2_valBucket_two (x : Stream' ℕ+)
     (h : ∀ n ∈ SP2 x, valBucket n = 2) : ∀ i, 2 ∣ (x.get i : ℕ) := by
   intro i
   let j := i + 1
@@ -343,7 +345,7 @@ private lemma even_terms_of_SP2_valBucket_two (x : Stream' ℕ+)
   rw [Nat.dvd_iff_mod_eq_zero]
   omega
 
-private lemma no_SP2_twoPower_of_valBucket_two (x : Stream' ℕ+)
+lemma no_SP2_twoPower_of_valBucket_two (x : Stream' ℕ+)
     (hval : ∀ n ∈ SP2 x, valBucket n = 2)
     (hpow : ∀ n ∈ SP2 x, IsTwoPower n) : False := by
   have hp01 := hpow _ (sp2_singletons x (by omega : 0 < 1))
@@ -360,25 +362,25 @@ private lemma no_SP2_twoPower_of_valBucket_two (x : Stream' ℕ+)
     one_le_padicValNat_of_dvd (x.get 0).ne_zero heven
   omega
 
-private lemma no_FP_even_low (y : Stream' ℕ+)
-    (hval : ∀ n ∈ Hindman.FP y, 2 ≤ lo n)
-    (hpow : ∀ n ∈ Hindman.FP y, ¬IsTwoPower n)
-    (hpar : ∀ n ∈ Hindman.FP y, hi n % 2 = 0)
-    (hlow : ∀ n ∈ Hindman.FP y, LowSide n) : False := by
+lemma no_FP_even_low (y : Stream' ℕ+)
+    (hval : ∀ n ∈ FP y, 2 ≤ lo n)
+    (hpow : ∀ n ∈ FP y, ¬IsTwoPower n)
+    (hpar : ∀ n ∈ FP y, hi n % 2 = 0)
+    (hlow : ∀ n ∈ FP y, LowSide n) : False := by
   classical
   let u := y.get 0
-  let G := Finset.Icc 1 (hi u + 1)
+  let G := Icc 1 (hi u + 1)
   let v : ℕ+ := ∏ i ∈ G, y.get i
   have hG : G.Nonempty := by
     refine ⟨1, ?_⟩
     simp [G]
-  have huFP : u ∈ Hindman.FP y := by simpa [u] using fp_singleton y 0
-  have hvFP : v ∈ Hindman.FP y := by
-    simpa [v] using Hindman.FP.finsetProd y G hG
+  have huFP : u ∈ FP y := by simpa [u] using fp_singleton y 0
+  have hvFP : v ∈ FP y := by
+    simpa [v] using FP.finsetProd y G hG
   have hzero : 0 ∉ G := by simp [G]
-  have huvFP : u * v ∈ Hindman.FP y := by
-    have hm := Hindman.FP.finsetProd y (insert 0 G) (by simp)
-    simpa [u, v, Finset.prod_insert hzero] using hm
+  have huvFP : u * v ∈ FP y := by
+    have hm := FP.finsetProd y (insert 0 G) (by simp)
+    simpa [u, v, prod_insert hzero] using hm
   have hlo_v : hi u < lo v := by
     change hi u < lo (∏ i ∈ G, y.get i)
     rw [lo_finset_prod]
@@ -386,7 +388,7 @@ private lemma no_FP_even_low (y : Stream' ℕ+)
       hi u < 2 * (hi u + 1) := by omega
       _ = ∑ i ∈ G, 2 := by simp [G, Nat.card_Icc]; omega
       _ ≤ ∑ i ∈ G, lo (y.get i) := by
-        exact Finset.sum_le_sum fun i hiG => hval _ (fp_singleton y i)
+        exact sum_le_sum fun i hiG => hval _ (fp_singleton y i)
   have hhi_uv : hi (u * v) = hi u + hi v := by
     rcases hi_mul_cases u v with h | h
     · exact h
@@ -410,25 +412,25 @@ private lemma no_FP_even_low (y : Stream' ℕ+)
   unfold LowSide at hbad
   omega
 
-private lemma no_FP_odd_high (y : Stream' ℕ+)
-    (hval : ∀ n ∈ Hindman.FP y, 2 ≤ lo n)
-    (hpow : ∀ n ∈ Hindman.FP y, ¬IsTwoPower n)
-    (hpar : ∀ n ∈ Hindman.FP y, hi n % 2 = 1)
-    (hhigh : ∀ n ∈ Hindman.FP y, HighSide n) : False := by
+lemma no_FP_odd_high (y : Stream' ℕ+)
+    (hval : ∀ n ∈ FP y, 2 ≤ lo n)
+    (hpow : ∀ n ∈ FP y, ¬IsTwoPower n)
+    (hpar : ∀ n ∈ FP y, hi n % 2 = 1)
+    (hhigh : ∀ n ∈ FP y, HighSide n) : False := by
   classical
   let u := y.get 0
-  let G := Finset.Icc 1 (hi u + 1)
+  let G := Icc 1 (hi u + 1)
   let v : ℕ+ := ∏ i ∈ G, y.get i
   have hG : G.Nonempty := by
     refine ⟨1, ?_⟩
     simp [G]
-  have huFP : u ∈ Hindman.FP y := by simpa [u] using fp_singleton y 0
-  have hvFP : v ∈ Hindman.FP y := by
-    simpa [v] using Hindman.FP.finsetProd y G hG
+  have huFP : u ∈ FP y := by simpa [u] using fp_singleton y 0
+  have hvFP : v ∈ FP y := by
+    simpa [v] using FP.finsetProd y G hG
   have hzero : 0 ∉ G := by simp [G]
-  have huvFP : u * v ∈ Hindman.FP y := by
-    have hm := Hindman.FP.finsetProd y (insert 0 G) (by simp)
-    simpa [u, v, Finset.prod_insert hzero] using hm
+  have huvFP : u * v ∈ FP y := by
+    have hm := FP.finsetProd y (insert 0 G) (by simp)
+    simpa [u, v, prod_insert hzero] using hm
   have hlo_v : hi u < lo v := by
     change hi u < lo (∏ i ∈ G, y.get i)
     rw [lo_finset_prod]
@@ -436,7 +438,7 @@ private lemma no_FP_odd_high (y : Stream' ℕ+)
       hi u < 2 * (hi u + 1) := by omega
       _ = ∑ i ∈ G, 2 := by simp [G, Nat.card_Icc]; omega
       _ ≤ ∑ i ∈ G, lo (y.get i) := by
-        exact Finset.sum_le_sum fun i hiG => hval _ (fp_singleton y i)
+        exact sum_le_sum fun i hiG => hval _ (fp_singleton y i)
   have hhi_uv : hi (u * v) = hi u + hi v + 1 := by
     rcases hi_mul_cases u v with h | h
     · have hupar := hpar u huFP
@@ -478,16 +480,16 @@ private lemma no_FP_odd_high (y : Stream' ℕ+)
   unfold HighSide at hbad
   omega
 
-private lemma lower_crossing (D : ℕ) (z : ℕ → ℕ+)
+lemma lower_crossing (D : ℕ) (z : ℕ → ℕ+)
     (hlarge : ∀ j, D + 1 ≤ hi (z j))
     (hfar : ∀ j, 2 ^ hi (z j) + 2 ^ (hi (z j) - D - 1) ≤ (z j : ℕ)) :
     ∃ k, 0 < k ∧
-      hi (∏ j ∈ Finset.range k, z j) =
-        (∑ j ∈ Finset.range k, hi (z j)) + 1 := by
+      hi (∏ j ∈ range k, z j) =
+        (∑ j ∈ range k, hi (z j)) + 1 := by
   classical
   let q := 2 ^ (D + 1)
-  let P : ℕ → ℕ+ := fun k => ∏ j ∈ Finset.range k, z j
-  let S : ℕ → ℕ := fun k => ∑ j ∈ Finset.range k, hi (z j)
+  let P : ℕ → ℕ+ := fun k => ∏ j ∈ range k, z j
+  let S : ℕ → ℕ := fun k => ∑ j ∈ range k, hi (z j)
   have hqpos : 0 < q := by simp [q]
   have hfactor (j : ℕ) :
       (q + 1) * 2 ^ hi (z j) ≤ q * (z j : ℕ) := by
@@ -506,10 +508,10 @@ private lemma lower_crossing (D : ℕ) (z : ℕ → ℕ+)
       _ ≤ q * (z j : ℕ) := Nat.mul_le_mul_left q (hfar j)
   have hprod (k : ℕ) :
       (q + 1) ^ k * 2 ^ S k ≤ q ^ k * (P k : ℕ) := by
-    have hp := Finset.prod_le_prod (s := Finset.range k)
+    have hp := prod_le_prod (s := range k)
       (f := fun j => (q + 1) * 2 ^ hi (z j))
       (g := fun j => q * (z j : ℕ)) (fun _ _ => by omega) (fun j _ => hfactor j)
-    simpa [P, S, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum] using hp
+    simpa [P, S, prod_mul_distrib, prod_pow_eq_pow_sum] using hp
   have hqone : 1 ≤ q := hqpos
   have hterm : q * q ^ (q - 1) = q ^ q := by
     rw [← Nat.pow_succ']
@@ -545,9 +547,9 @@ private lemma lower_crossing (D : ℕ) (z : ℕ → ℕ+)
   have hprev : (P t : ℕ) < 2 ^ (S t + 1) := by
     simpa [Q] using Nat.lt_of_not_ge htQ
   have hPk : P k = P t * z t := by
-    simp [P, hkt, Finset.prod_range_succ]
+    simp [P, hkt, prod_range_succ]
   have hSk : S k = S t + hi (z t) := by
-    simp [S, hkt, Finset.sum_range_succ]
+    simp [S, hkt, sum_range_succ]
   have hupp : (P k : ℕ) < 2 ^ (S k + 2) := by
     rw [hPk, hSk]
     change (P t : ℕ) * (z t : ℕ) < 2 ^ (S t + hi (z t) + 2)
@@ -564,7 +566,7 @@ private lemma lower_crossing (D : ℕ) (z : ℕ → ℕ+)
   apply Nat.log_eq_of_pow_le_of_lt_pow hkQ
   exact hupp
 
-private lemma no_SP2_even_not_low (x : Stream' ℕ+)
+lemma no_SP2_even_not_low (x : Stream' ℕ+)
     (hval : ∀ n ∈ SP2 x, valBucket n = 2)
     (hpar : ∀ n ∈ SP2 x, hi n % 2 = 0)
     (hlow : ∀ n ∈ SP2 x, ¬LowSide n) : False := by
@@ -572,13 +574,13 @@ private lemma no_SP2_even_not_low (x : Stream' ℕ+)
   let z0 := x.get 0
   let D := lo z0
   let B := hi z0 + D + 2
-  let G : ℕ → Finset ℕ := fun j => Finset.Ico (1 + j * B) (1 + (j + 1) * B)
+  let G : ℕ → Finset ℕ := fun j => Ico (1 + j * B) (1 + (j + 1) * B)
   let z : ℕ → ℕ+ := fun j => ∏ i ∈ G j, x.get i
   have hBpos : 0 < B := by simp [B]
   have hG (j : ℕ) : (G j).Nonempty := by
     refine ⟨1 + j * B, ?_⟩
-    change 1 + j * B ∈ Finset.Ico (1 + j * B) (1 + (j + 1) * B)
-    exact Finset.mem_Ico.mpr ⟨le_rfl,
+    change 1 + j * B ∈ Ico (1 + j * B) (1 + (j + 1) * B)
+    exact mem_Ico.mpr ⟨le_rfl,
       Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self j) hBpos) 1⟩
   have heven : ∀ i, 2 ∣ (x.get i : ℕ) := even_terms_of_SP2_valBucket_two x hval
   have hlo_x (i : ℕ) : 1 ≤ lo (x.get i) :=
@@ -588,12 +590,12 @@ private lemma no_SP2_even_not_low (x : Stream' ℕ+)
     rw [lo_finset_prod]
     calc
       B = ∑ i ∈ G j, 1 := by
-        simp only [Finset.sum_const, nsmul_eq_mul, mul_one, G, Nat.card_Ico, add_mul,
+        simp only [sum_const, nsmul_eq_mul, mul_one, G, Nat.card_Ico, add_mul,
           one_mul]
         rw [Nat.add_sub_add_left, Nat.add_sub_cancel_left]
         rfl
       _ ≤ ∑ i ∈ G j, lo (x.get i) :=
-        Finset.sum_le_sum fun i hiG => hlo_x i
+        sum_le_sum fun i hiG => hlo_x i
   have hhi0_lo (j : ℕ) : hi z0 < lo (z j) := by
     have := hlo_z j
     simp [B] at this ⊢
@@ -612,52 +614,52 @@ private lemma no_SP2_even_not_low (x : Stream' ℕ+)
     have hp := hpar _ (hzSP j)
     rwa [(hadd j).1] at hp
   have hflat (k : ℕ) :
-      (∏ j ∈ Finset.range k, z j) =
-        ∏ i ∈ Finset.Ico 1 (1 + k * B), x.get i := by
+      (∏ j ∈ range k, z j) =
+        ∏ i ∈ Ico 1 (1 + k * B), x.get i := by
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [Finset.prod_range_succ, ih]
-        change (∏ i ∈ Finset.Ico 1 (1 + k * B), x.get i) *
-            (∏ i ∈ Finset.Ico (1 + k * B) (1 + (k + 1) * B), x.get i) =
-          ∏ i ∈ Finset.Ico 1 (1 + (k + 1) * B), x.get i
-        exact Finset.prod_Ico_consecutive _ (Nat.le_add_right _ _)
+        rw [prod_range_succ, ih]
+        change (∏ i ∈ Ico 1 (1 + k * B), x.get i) *
+            (∏ i ∈ Ico (1 + k * B) (1 + (k + 1) * B), x.get i) =
+          ∏ i ∈ Ico 1 (1 + (k + 1) * B), x.get i
+        exact prod_Ico_consecutive _ (Nat.le_add_right _ _)
           (Nat.add_le_add_left (Nat.mul_le_mul_right B (Nat.le_succ k)) 1)
   have hnear : ∃ j, (z j : ℕ) <
       2 ^ hi (z j) + 2 ^ (hi (z j) - D - 1) := by
     by_contra hn
     push Not at hn
     obtain ⟨k, hkpos, hklog⟩ := lower_crossing D z hlarge hn
-    let P : ℕ+ := ∏ j ∈ Finset.range k, z j
+    let P : ℕ+ := ∏ j ∈ range k, z j
     have hkBpos : 0 < k * B := Nat.mul_pos hkpos hBpos
-    have hPG : (Finset.Ico 1 (1 + k * B)).Nonempty := by
+    have hPG : (Ico 1 (1 + k * B)).Nonempty := by
       refine ⟨1, ?_⟩
-      exact Finset.mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hkBpos⟩
+      exact mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hkBpos⟩
     have hPSP : z0 + P ∈ SP2 x := by
       have hm := sp2_singleton_product x (i := 0)
-        (G := Finset.Ico 1 (1 + k * B)) hPG (by
+        (G := Ico 1 (1 + k * B)) hPG (by
           intro i hi
           simp at hi
           omega)
       simpa [z0, P, hflat] using hm
     have hloP : hi z0 < lo P := by
-      have hmem0 : 0 ∈ Finset.range k := by simp [hkpos]
-      have hsingle : lo (z 0) ≤ ∑ j ∈ Finset.range k, lo (z j) :=
-        Finset.single_le_sum (s := Finset.range k) (f := fun j => lo (z j))
+      have hmem0 : 0 ∈ range k := by simp [hkpos]
+      have hsingle : lo (z 0) ≤ ∑ j ∈ range k, lo (z j) :=
+        single_le_sum (s := range k) (f := fun j => lo (z j))
           (fun _ _ => Nat.zero_le _) hmem0
       have hB : B ≤ lo P := by
-        change B ≤ lo (∏ j ∈ Finset.range k, z j)
+        change B ≤ lo (∏ j ∈ range k, z j)
         rw [lo_finset_prod]
         exact (hlo_z 0).trans hsingle
       simp [B] at hB ⊢
       omega
     have hhiP : hi (z0 + P) = hi P :=
       (hi_lo_add_of_hi_lt_lo z0 P hloP).1
-    have hsumpar : (∑ j ∈ Finset.range k, hi (z j)) % 2 = 0 := by
+    have hsumpar : (∑ j ∈ range k, hi (z j)) % 2 = 0 := by
       rw [← Nat.dvd_iff_mod_eq_zero]
-      exact Finset.dvd_sum fun j hj => Nat.dvd_iff_mod_eq_zero.mpr (hzpar j)
+      exact dvd_sum fun j hj => Nat.dvd_iff_mod_eq_zero.mpr (hzpar j)
     have hPodd : hi P % 2 = 1 := by
-      change hi (∏ j ∈ Finset.range k, z j) % 2 = 1
+      change hi (∏ j ∈ range k, z j) % 2 = 1
       rw [hklog]
       omega
     have hPeven := hpar _ hPSP
@@ -684,16 +686,16 @@ private lemma no_SP2_even_not_low (x : Stream' ℕ+)
     omega
   exact hlow _ (hzSP j) hLow
 
-private lemma upper_crossing (D : ℕ) (z : ℕ → ℕ+)
+lemma upper_crossing (D : ℕ) (z : ℕ → ℕ+)
     (hlarge : ∀ j, D + 1 ≤ hi (z j))
     (hfar : ∀ j, (z j : ℕ) ≤ 2 ^ (hi (z j) + 1) - 2 ^ (hi (z j) - D)) :
     ∃ k, 2 ≤ k ∧
-      hi (∏ j ∈ Finset.range k, z j) =
-        (∑ j ∈ Finset.range k, hi (z j)) + k - 2 := by
+      hi (∏ j ∈ range k, z j) =
+        (∑ j ∈ range k, hi (z j)) + k - 2 := by
   classical
   let q := 2 ^ (D + 1)
-  let P : ℕ → ℕ+ := fun k => ∏ j ∈ Finset.range k, z j
-  let S : ℕ → ℕ := fun k => ∑ j ∈ Finset.range k, hi (z j)
+  let P : ℕ → ℕ+ := fun k => ∏ j ∈ range k, z j
+  let S : ℕ → ℕ := fun k => ∑ j ∈ range k, hi (z j)
   have hq2 : 2 ≤ q := by
     change 2 ≤ 2 ^ (D + 1)
     calc
@@ -718,12 +720,12 @@ private lemma upper_crossing (D : ℕ) (z : ℕ → ℕ+)
         simp
   have hprod (k : ℕ) :
       q ^ k * (P k : ℕ) ≤ (q - 1) ^ k * 2 ^ (S k + k) := by
-    have hp := Finset.prod_le_prod (s := Finset.range k)
+    have hp := prod_le_prod (s := range k)
       (f := fun j => q * (z j : ℕ))
       (g := fun j => (q - 1) * 2 ^ (hi (z j) + 1))
       (fun _ _ => by omega) (fun j _ => hfactor j)
-    simpa [P, S, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
-      Finset.sum_add_distrib] using hp
+    simpa [P, S, prod_mul_distrib, prod_pow_eq_pow_sum,
+      sum_add_distrib] using hp
   have hterm : (q - 1) * (q - 1) ^ (q - 1) = (q - 1) ^ q := by
     rw [← Nat.pow_succ']
     congr 1
@@ -780,9 +782,9 @@ private lemma upper_crossing (D : ℕ) (z : ℕ → ℕ+)
     unfold Q at htQ
     exact Nat.le_of_not_gt htQ
   have hPk : P k = P t * z t := by
-    simp [P, hkt, Finset.prod_range_succ]
+    simp [P, hkt, prod_range_succ]
   have hSk : S k = S t + hi (z t) := by
-    simp [S, hkt, Finset.sum_range_succ]
+    simp [S, hkt, sum_range_succ]
   have hlower : 2 ^ (S k + k - 2) ≤ (P k : ℕ) := by
     rw [hPk, hSk]
     rw [hkt]
@@ -802,7 +804,7 @@ private lemma upper_crossing (D : ℕ) (z : ℕ → ℕ+)
     rwa [← hexp]
   exact hupp
 
-private lemma no_SP2_odd_not_high (x : Stream' ℕ+)
+lemma no_SP2_odd_not_high (x : Stream' ℕ+)
     (hval : ∀ n ∈ SP2 x, valBucket n = 2)
     (hpar : ∀ n ∈ SP2 x, hi n % 2 = 1)
     (hhigh : ∀ n ∈ SP2 x, ¬HighSide n) : False := by
@@ -810,13 +812,13 @@ private lemma no_SP2_odd_not_high (x : Stream' ℕ+)
   let z0 := x.get 0
   let D := lo z0
   let B := hi z0 + D + 2
-  let G : ℕ → Finset ℕ := fun j => Finset.Ico (1 + j * B) (1 + (j + 1) * B)
+  let G : ℕ → Finset ℕ := fun j => Ico (1 + j * B) (1 + (j + 1) * B)
   let z : ℕ → ℕ+ := fun j => ∏ i ∈ G j, x.get i
   have hBpos : 0 < B := by simp [B]
   have hG (j : ℕ) : (G j).Nonempty := by
     refine ⟨1 + j * B, ?_⟩
-    change 1 + j * B ∈ Finset.Ico (1 + j * B) (1 + (j + 1) * B)
-    exact Finset.mem_Ico.mpr ⟨le_rfl,
+    change 1 + j * B ∈ Ico (1 + j * B) (1 + (j + 1) * B)
+    exact mem_Ico.mpr ⟨le_rfl,
       Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self j) hBpos) 1⟩
   have heven : ∀ i, 2 ∣ (x.get i : ℕ) := even_terms_of_SP2_valBucket_two x hval
   have hlo_x (i : ℕ) : 1 ≤ lo (x.get i) :=
@@ -826,12 +828,12 @@ private lemma no_SP2_odd_not_high (x : Stream' ℕ+)
     rw [lo_finset_prod]
     calc
       B = ∑ i ∈ G j, 1 := by
-        simp only [Finset.sum_const, nsmul_eq_mul, mul_one, G, Nat.card_Ico, add_mul,
+        simp only [sum_const, nsmul_eq_mul, mul_one, G, Nat.card_Ico, add_mul,
           one_mul]
         rw [Nat.add_sub_add_left, Nat.add_sub_cancel_left]
         rfl
       _ ≤ ∑ i ∈ G j, lo (x.get i) :=
-        Finset.sum_le_sum fun i hiG => hlo_x i
+        sum_le_sum fun i hiG => hlo_x i
   have hhi0_lo (j : ℕ) : hi z0 < lo (z j) := by
     have := hlo_z j
     simp [B] at this ⊢
@@ -850,59 +852,59 @@ private lemma no_SP2_odd_not_high (x : Stream' ℕ+)
     have hp := hpar _ (hzSP j)
     rwa [(hadd j).1] at hp
   have hflat (k : ℕ) :
-      (∏ j ∈ Finset.range k, z j) =
-        ∏ i ∈ Finset.Ico 1 (1 + k * B), x.get i := by
+      (∏ j ∈ range k, z j) =
+        ∏ i ∈ Ico 1 (1 + k * B), x.get i := by
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [Finset.prod_range_succ, ih]
-        change (∏ i ∈ Finset.Ico 1 (1 + k * B), x.get i) *
-            (∏ i ∈ Finset.Ico (1 + k * B) (1 + (k + 1) * B), x.get i) =
-          ∏ i ∈ Finset.Ico 1 (1 + (k + 1) * B), x.get i
-        exact Finset.prod_Ico_consecutive _ (Nat.le_add_right _ _)
+        rw [prod_range_succ, ih]
+        change (∏ i ∈ Ico 1 (1 + k * B), x.get i) *
+            (∏ i ∈ Ico (1 + k * B) (1 + (k + 1) * B), x.get i) =
+          ∏ i ∈ Ico 1 (1 + (k + 1) * B), x.get i
+        exact prod_Ico_consecutive _ (Nat.le_add_right _ _)
           (Nat.add_le_add_left (Nat.mul_le_mul_right B (Nat.le_succ k)) 1)
   have hnear : ∃ j,
       2 ^ (hi (z j) + 1) - 2 ^ (hi (z j) - D) < (z j : ℕ) := by
     by_contra hn
     push Not at hn
     obtain ⟨k, hk2, hklog⟩ := upper_crossing D z hlarge hn
-    let P : ℕ+ := ∏ j ∈ Finset.range k, z j
+    let P : ℕ+ := ∏ j ∈ range k, z j
     have hkpos : 0 < k := by omega
     have hkBpos : 0 < k * B := Nat.mul_pos hkpos hBpos
-    have hPG : (Finset.Ico 1 (1 + k * B)).Nonempty := by
+    have hPG : (Ico 1 (1 + k * B)).Nonempty := by
       refine ⟨1, ?_⟩
-      exact Finset.mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hkBpos⟩
+      exact mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hkBpos⟩
     have hPSP : z0 + P ∈ SP2 x := by
       have hm := sp2_singleton_product x (i := 0)
-        (G := Finset.Ico 1 (1 + k * B)) hPG (by
+        (G := Ico 1 (1 + k * B)) hPG (by
           intro i hi
           simp at hi
           omega)
       simpa [z0, P, hflat] using hm
     have hloP : hi z0 < lo P := by
-      have hmem0 : 0 ∈ Finset.range k := by simp [hkpos]
-      have hsingle : lo (z 0) ≤ ∑ j ∈ Finset.range k, lo (z j) :=
-        Finset.single_le_sum (s := Finset.range k) (f := fun j => lo (z j))
+      have hmem0 : 0 ∈ range k := by simp [hkpos]
+      have hsingle : lo (z 0) ≤ ∑ j ∈ range k, lo (z j) :=
+        single_le_sum (s := range k) (f := fun j => lo (z j))
           (fun _ _ => Nat.zero_le _) hmem0
       have hB : B ≤ lo P := by
-        change B ≤ lo (∏ j ∈ Finset.range k, z j)
+        change B ≤ lo (∏ j ∈ range k, z j)
         rw [lo_finset_prod]
         exact (hlo_z 0).trans hsingle
       simp [B] at hB ⊢
       omega
     have hhiP : hi (z0 + P) = hi P :=
       (hi_lo_add_of_hi_lt_lo z0 P hloP).1
-    have hsumpar : (∑ j ∈ Finset.range k, hi (z j)) % 2 = k % 2 := by
+    have hsumpar : (∑ j ∈ range k, hi (z j)) % 2 = k % 2 := by
       calc
-        (∑ j ∈ Finset.range k, hi (z j)) % 2 =
-            (∑ j ∈ Finset.range k, hi (z j) % 2) % 2 :=
-          Finset.sum_nat_mod _ _ _
-        _ = (∑ _j ∈ Finset.range k, 1) % 2 := by
+        (∑ j ∈ range k, hi (z j)) % 2 =
+            (∑ j ∈ range k, hi (z j) % 2) % 2 :=
+          sum_nat_mod _ _ _
+        _ = (∑ _j ∈ range k, 1) % 2 := by
           congr 1
-          exact Finset.sum_congr rfl fun j hj => hzpar j
+          exact sum_congr rfl fun j hj => hzpar j
         _ = k % 2 := by simp
     have hPpar : hi P % 2 = 0 := by
-      change hi (∏ j ∈ Finset.range k, z j) % 2 = 0
+      change hi (∏ j ∈ range k, z j) % 2 = 0
       rw [hklog]
       omega
     have hPodd := hpar _ hPSP
@@ -919,16 +921,16 @@ private lemma no_SP2_odd_not_high (x : Stream' ℕ+)
 
 /-- Smith's finite dyadic colouring separates ordered two-sums of products
 from finite products. -/
-private theorem smith_finite_separation :
+theorem smith_finite_separation :
     ¬ ∃ (x y : Stream' ℕ+) (η : SmithColor),
       (∀ n ∈ SP2 x, smithColor n = η) ∧
-      (∀ n ∈ Hindman.FP y, smithColor n = η) := by
+      (∀ n ∈ FP y, smithColor n = η) := by
   rintro ⟨x, y, η, hx, hy⟩
   let r := x.get 0 + x.get 1
   have hr : r ∈ SP2 x := by simpa [r] using sp2_singletons x (by omega : 0 < 1)
   have heqSP (n : ℕ+) (hn : n ∈ SP2 x) : smithColor n = smithColor r :=
     (hx n hn).trans (hx r hr).symm
-  have heqFP (n : ℕ+) (hn : n ∈ Hindman.FP y) : smithColor n = smithColor r :=
+  have heqFP (n : ℕ+) (hn : n ∈ FP y) : smithColor n = smithColor r :=
     (hy n hn).trans (hx r hr).symm
   by_cases hb0 : valBucket r = 0
   · apply no_SP2_valBucket_zero x
@@ -953,21 +955,21 @@ private theorem smith_finite_separation :
   have hvalSP : ∀ n ∈ SP2 x, valBucket n = 2 := by
     intro n hn
     exact (smithColor_val_eq (heqSP n hn)).trans hb2
-  have hvalFP : ∀ n ∈ Hindman.FP y, 2 ≤ lo n := by
+  have hvalFP : ∀ n ∈ FP y, 2 ≤ lo n := by
     intro n hn
     exact valBucket_eq_two_iff n |>.mp ((smithColor_val_eq (heqFP n hn)).trans hb2)
   by_cases hp : IsTwoPower r
   · apply no_SP2_twoPower_of_valBucket_two x hvalSP
     intro n hn
     exact (smithColor_power_eq (heqSP n hn)).mpr hp
-  have hpowFP : ∀ n ∈ Hindman.FP y, ¬IsTwoPower n := by
+  have hpowFP : ∀ n ∈ FP y, ¬IsTwoPower n := by
     intro n hn hnp
     exact hp ((smithColor_power_eq (heqFP n hn)).mp hnp)
   by_cases hpar0 : hi r % 2 = 0
   · have hparSP : ∀ n ∈ SP2 x, hi n % 2 = 0 := by
       intro n hn
       exact (smithColor_hi_mod_eq (heqSP n hn)).trans hpar0
-    have hparFP : ∀ n ∈ Hindman.FP y, hi n % 2 = 0 := by
+    have hparFP : ∀ n ∈ FP y, hi n % 2 = 0 := by
       intro n hn
       exact (smithColor_hi_mod_eq (heqFP n hn)).trans hpar0
     by_cases hL : LowSide r
@@ -981,7 +983,7 @@ private theorem smith_finite_separation :
     have hparSP : ∀ n ∈ SP2 x, hi n % 2 = 1 := by
       intro n hn
       exact (smithColor_hi_mod_eq (heqSP n hn)).trans hpar1
-    have hparFP : ∀ n ∈ Hindman.FP y, hi n % 2 = 1 := by
+    have hparFP : ∀ n ∈ FP y, hi n % 2 = 1 := by
       intro n hn
       exact (smithColor_hi_mod_eq (heqFP n hn)).trans hpar1
     by_cases hH : HighSide r
@@ -994,22 +996,22 @@ private theorem smith_finite_separation :
 
 /-! ### The two-cell ultrafilter collapse -/
 
-private def ustar (p : Ultrafilter ℕ+) (E : Set ℕ+) : Set ℕ+ :=
+def ustar (p : Ultrafilter ℕ+) (E : Set ℕ+) : Set ℕ+ :=
   E ∩ {x | {y | x * y ∈ E} ∈ p}
 
-private lemma ustar_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {E : Set ℕ+}
+lemma ustar_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {E : Set ℕ+}
     (hE : E ∈ p) : ustar p E ∈ p := by
   have hmul : E ∈ (p * p) := by rwa [hp]
   have hevent : ∀ᶠ x in p, ∀ᶠ y in p, x * y ∈ E :=
-    (Ultrafilter.eventually_mul p p E).mp hmul
+    (eventually_mul p p E).mp hmul
   exact inter_mem hE hevent
 
-private lemma ustar_shift_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {E : Set ℕ+}
+lemma ustar_shift_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {E : Set ℕ+}
     {x : ℕ+} (hx : x ∈ ustar p E) : {y | x * y ∈ ustar p E} ∈ p := by
   have hxE : {y | x * y ∈ E} ∈ p := hx.2
   have hmul : {y | x * y ∈ E} ∈ (p * p) := by rwa [hp]
   have hevent : ∀ᶠ y in p, ∀ᶠ z in p, x * (y * z) ∈ E :=
-    (Ultrafilter.eventually_mul p p {y | x * y ∈ E}).mp hmul
+    (eventually_mul p p {y | x * y ∈ E}).mp hmul
   have hshift : {y | {z | (x * y) * z ∈ E} ∈ p} ∈ p := by
     filter_upwards [hevent] with y hy
     filter_upwards [hy] with z hz
@@ -1017,78 +1019,78 @@ private lemma ustar_shift_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {E : Set �
   change {y | x * y ∈ E ∧ {z | (x * y) * z ∈ E} ∈ p} ∈ p
   exact inter_mem hxE hshift
 
-private noncomputable def pickSet (K : Set ℕ+) : ℕ+ :=
+noncomputable def pickSet (K : Set ℕ+) : ℕ+ :=
   by
     classical
     exact if h : K.Nonempty then h.some else 1
 
-private lemma pickSet_mem {K : Set ℕ+} (hK : K.Nonempty) : pickSet K ∈ K := by
+lemma pickSet_mem {K : Set ℕ+} (hK : K.Nonempty) : pickSet K ∈ K := by
   rw [pickSet]
   simp only [dif_pos hK]
   exact Classical.choose_spec hK
 
-private def mulCandidates (p : Ultrafilter ℕ+) (D : Set ℕ+) (P : Finset ℕ+) : Set ℕ+ :=
+def mulCandidates (p : Ultrafilter ℕ+) (D : Set ℕ+) (P : Finset ℕ+) : Set ℕ+ :=
   {x | x ∈ ustar p D ∧ ∀ u ∈ P, u * x ∈ ustar p D}
 
-private lemma mulCandidates_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {D : Set ℕ+}
+lemma mulCandidates_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {D : Set ℕ+}
     (hD : D ∈ p) (P : Finset ℕ+) (hP : ∀ u ∈ P, u ∈ ustar p D) :
     mulCandidates p D P ∈ p := by
   classical
   have hs : ustar p D ∈ p := ustar_mem p hp hD
   have hall : {x | ∀ u ∈ P, u * x ∈ ustar p D} ∈ p := by
     induction P using Finset.induction_on with
-    | empty => exact Filter.Eventually.of_forall fun _ => by simp
+    | empty => exact Eventually.of_forall fun _ => by simp
     | @insert u P hu ih =>
-        simp only [Finset.mem_insert, forall_eq_or_imp, Set.ofPred_and]
+        simp only [mem_insert, forall_eq_or_imp, Set.ofPred_and]
         exact inter_mem (ustar_shift_mem p hp (hP u (by simp)))
           (ih fun v hv => hP v (by simp [hv]))
   exact inter_mem hs hall
 
-private def allTranslates (C : Set ℕ+) (N : Finset ℕ+) : Set ℕ+ :=
+def allTranslates (C : Set ℕ+) (N : Finset ℕ+) : Set ℕ+ :=
   {v | ∀ u ∈ N, u + v ∈ C}
 
-private lemma allTranslates_mem (p : Ultrafilter ℕ+) {C D : Set ℕ+}
+lemma allTranslates_mem (p : Ultrafilter ℕ+) {C D : Set ℕ+}
     (hD : ∀ u ∈ D, {v | u + v ∈ C} ∈ p) (N : Finset ℕ+) (hN : ↑N ⊆ D) :
     allTranslates C N ∈ p := by
   classical
   induction N using Finset.induction_on with
-  | empty => exact Filter.Eventually.of_forall fun _ => by simp
+  | empty => exact Eventually.of_forall fun _ => by simp
   | @insert u N hu ih =>
       have huD : u ∈ D := hN (by simp)
       have hND : (↑N : Set ℕ+) ⊆ D := fun v hv => hN (by simp [hv])
       filter_upwards [hD u huD, ih hND] with v huv hv
-      simp only [allTranslates, Finset.mem_insert, forall_eq_or_imp]
+      simp only [allTranslates, mem_insert, forall_eq_or_imp]
       exact ⟨huv, hv⟩
 
-private abbrev BuildState := Finset ℕ+ × Set ℕ+
+abbrev BuildState := Finset ℕ+ × Set ℕ+
 
-private def candidates (p : Ultrafilter ℕ+) (D : Set ℕ+) (s : BuildState) : Set ℕ+ :=
+def candidates (p : Ultrafilter ℕ+) (D : Set ℕ+) (s : BuildState) : Set ℕ+ :=
   ustar p s.2 ∩ mulCandidates p D s.1
 
-private def newProducts (s : BuildState) (x : ℕ+) : Finset ℕ+ :=
+def newProducts (s : BuildState) (x : ℕ+) : Finset ℕ+ :=
   insert x (s.1.image fun u => u * x)
 
-private noncomputable def buildNext (p : Ultrafilter ℕ+) (D C : Set ℕ+)
+noncomputable def buildNext (p : Ultrafilter ℕ+) (D C : Set ℕ+)
     (s : BuildState) : BuildState :=
   let x := pickSet (candidates p D s)
   let N := newProducts s x
   (s.1 ∪ N,
     (ustar p s.2 ∩ {y | x * y ∈ ustar p s.2}) ∩ allTranslates C N)
 
-private noncomputable def buildState (p : Ultrafilter ℕ+) (D C : Set ℕ+) :
+noncomputable def buildState (p : Ultrafilter ℕ+) (D C : Set ℕ+) :
     ℕ → BuildState
   | 0 => (∅, Set.univ)
   | n + 1 => buildNext p D C (buildState p D C n)
 
-private noncomputable def builtStream (p : Ultrafilter ℕ+) (D C : Set ℕ+) : Stream' ℕ+ :=
+noncomputable def builtStream (p : Ultrafilter ℕ+) (D C : Set ℕ+) : Stream' ℕ+ :=
   fun n => pickSet (candidates p D (buildState p D C n))
 
-private lemma candidates_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {D : Set ℕ+}
+lemma candidates_mem (p : Ultrafilter ℕ+) (hp : p * p = p) {D : Set ℕ+}
     (s : BuildState) (hD : D ∈ p) (hE : s.2 ∈ p)
     (hP : ∀ u ∈ s.1, u ∈ ustar p D) : candidates p D s ∈ p := by
   exact inter_mem (ustar_mem p hp hE) (mulCandidates_mem p hp hD s.1 hP)
 
-private lemma buildNext_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
+lemma buildNext_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
     {D C : Set ℕ+} (hD : D ∈ p) (htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p)
     (s : BuildState) (hE : s.2 ∈ p) (hP : ∀ u ∈ s.1, u ∈ ustar p D) :
     (buildNext p D C s).2 ∈ p ∧
@@ -1098,13 +1100,13 @@ private lemma buildNext_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
   let x := pickSet K
   let N := newProducts s x
   have hK : K ∈ p := candidates_mem p hp s hD hE hP
-  have hKne : K.Nonempty := Filter.Eventually.exists hK
+  have hKne : K.Nonempty := Eventually.exists hK
   have hx : x ∈ K := pickSet_mem hKne
   have hxE : x ∈ ustar p s.2 := hx.1
   have hxmul : x ∈ mulCandidates p D s.1 := hx.2
   have hN : ∀ u ∈ N, u ∈ ustar p D := by
     intro u hu
-    simp only [N, newProducts, Finset.mem_insert, Finset.mem_image] at hu
+    simp only [N, newProducts, mem_insert, mem_image] at hu
     rcases hu with rfl | ⟨v, hv, rfl⟩
     · exact hxmul.1
     · exact hxmul.2 v hv
@@ -1119,10 +1121,10 @@ private lemma buildNext_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
   constructor
   · simpa only [buildNext, x, N] using hnextE
   · intro u hu
-    simp only [buildNext, Finset.mem_union] at hu
+    simp only [buildNext, mem_union] at hu
     exact hu.elim (hP u) (hN u)
 
-private lemma build_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
+lemma build_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
     {D C : Set ℕ+} (hD : D ∈ p) (htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p) :
     ∀ n, (buildState p D C n).2 ∈ p ∧
       ∀ u ∈ (buildState p D C n).1, u ∈ ustar p D := by
@@ -1130,23 +1132,23 @@ private lemma build_invariant (p : Ultrafilter ℕ+) (hp : p * p = p)
   induction n with
   | zero =>
       constructor
-      · exact Filter.Eventually.of_forall fun _ => trivial
+      · exact Eventually.of_forall fun _ => trivial
       · simp [buildState]
   | succ n ih =>
       simpa only [buildState] using
         buildNext_invariant p hp hD htrans (buildState p D C n) ih.1 ih.2
 
-private lemma built_mem_candidates (p : Ultrafilter ℕ+) (hp : p * p = p)
+lemma built_mem_candidates (p : Ultrafilter ℕ+) (hp : p * p = p)
     {D C : Set ℕ+} (hD : D ∈ p) (htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p)
     (n : ℕ) :
     builtStream p D C n ∈ candidates p D (buildState p D C n) := by
   have hlarge := candidates_mem p hp (buildState p D C n) hD
     (build_invariant p hp hD htrans n).1 (build_invariant p hp hD htrans n).2
-  exact pickSet_mem (Filter.Eventually.exists hlarge)
+  exact pickSet_mem (Eventually.exists hlarge)
 
-private lemma product_mem_buildState (p : Ultrafilter ℕ+) (_hp : p * p = p)
+lemma product_mem_buildState (p : Ultrafilter ℕ+) (_hp : p * p = p)
     {D C : Set ℕ+} (_hD : D ∈ p) (_htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p) :
-    ∀ (n : ℕ) (F : Finset ℕ), F.Nonempty → F ⊆ Finset.range n →
+    ∀ (n : ℕ) (F : Finset ℕ), F.Nonempty → F ⊆ range n →
       (∏ i ∈ F, builtStream p D C i) ∈ (buildState p D C n).1 := by
   classical
   intro n
@@ -1161,29 +1163,29 @@ private lemma product_mem_buildState (p : Ultrafilter ℕ+) (_hp : p * p = p)
       by_cases hn : n ∈ F
       · let H := F.erase n
         by_cases hH : H.Nonempty
-        · have hHsub : H ⊆ Finset.range n := by
+        · have hHsub : H ⊆ range n := by
             intro i hi
-            have hiF : i ∈ F := Finset.mem_of_mem_erase hi
-            have hine : i ≠ n := Finset.ne_of_mem_erase hi
-            have hir := Finset.mem_range.mp (hsub hiF)
-            exact Finset.mem_range.mpr (by omega)
+            have hiF : i ∈ F := mem_of_mem_erase hi
+            have hine : i ≠ n := ne_of_mem_erase hi
+            have hir := mem_range.mp (hsub hiF)
+            exact mem_range.mpr (by omega)
           have hprodH := ih H hH hHsub
           have himage : (∏ i ∈ H, builtStream p D C i) * builtStream p D C n ∈
               (buildState p D C n).1.image
                 (fun u => u * builtStream p D C n) := by
-            exact Finset.mem_image.mpr ⟨_, hprodH, rfl⟩
+            exact mem_image.mpr ⟨_, hprodH, rfl⟩
           have hnew : (∏ i ∈ H, builtStream p D C i) * builtStream p D C n ∈
               newProducts (buildState p D C n) (builtStream p D C n) := by
-            exact Finset.mem_insert_of_mem himage
+            exact mem_insert_of_mem himage
           have hmem : (∏ i ∈ H, builtStream p D C i) * builtStream p D C n ∈
               (buildState p D C (n + 1)).1 := by
             rw [buildState]
             change _ ∈ (buildState p D C n).1 ∪
               newProducts (buildState p D C n) (builtStream p D C n)
-            exact Finset.mem_union_right _ hnew
-          rw [← Finset.prod_erase_mul F (fun i => builtStream p D C i) hn]
+            exact mem_union_right _ hnew
+          rw [← prod_erase_mul F (fun i => builtStream p D C i) hn]
           exact hmem
-        · have hHe : H = ∅ := Finset.not_nonempty_iff_eq_empty.mp hH
+        · have hHe : H = ∅ := not_nonempty_iff_eq_empty.mp hH
           have hnew : builtStream p D C n ∈
               newProducts (buildState p D C n) (builtStream p D C n) := by
             simp [newProducts]
@@ -1191,48 +1193,48 @@ private lemma product_mem_buildState (p : Ultrafilter ℕ+) (_hp : p * p = p)
             rw [buildState]
             change builtStream p D C n ∈ (buildState p D C n).1 ∪
               newProducts (buildState p D C n) (builtStream p D C n)
-            exact Finset.mem_union_right _ hnew
+            exact mem_union_right _ hnew
           have hprod : (∏ i ∈ F, builtStream p D C i) = builtStream p D C n := by
-            rw [← Finset.prod_erase_mul F (fun i => builtStream p D C i) hn]
+            rw [← prod_erase_mul F (fun i => builtStream p D C i) hn]
             have hempty : (∏ i ∈ H, builtStream p D C i) = 1 := by
               rw [hHe]
-              exact Finset.prod_empty
+              exact prod_empty
             rw [hempty, one_mul]
           rw [hprod]
           exact hmem
-      · have hsub' : F ⊆ Finset.range n := by
+      · have hsub' : F ⊆ range n := by
           intro i hi
-          have hir := Finset.mem_range.mp (hsub hi)
+          have hir := mem_range.mp (hsub hi)
           have hine : i ≠ n := by
             intro hin
             exact hn (hin ▸ hi)
-          exact Finset.mem_range.mpr (by omega)
+          exact mem_range.mpr (by omega)
         have hmem := ih F hF hsub'
         rw [buildState]
         change (∏ i ∈ F, builtStream p D C i) ∈ (buildState p D C n).1 ∪
           newProducts (buildState p D C n) (builtStream p D C n)
-        exact Finset.mem_union_left _ hmem
+        exact mem_union_left _ hmem
 
-private lemma build_succ_subset (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ) :
+lemma build_succ_subset (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ) :
     (buildState p D C (n + 1)).2 ⊆ (buildState p D C n).2 := by
   intro y hy
   rw [buildState] at hy
   exact hy.1.1.1
 
-private lemma build_succ_shift (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ)
+lemma build_succ_shift (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ)
     {y : ℕ+} (hy : y ∈ (buildState p D C (n + 1)).2) :
     builtStream p D C n * y ∈ (buildState p D C n).2 := by
   rw [buildState] at hy
   exact hy.1.2.1
 
-private lemma build_succ_translate (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ)
+lemma build_succ_translate (p : Ultrafilter ℕ+) (D C : Set ℕ+) (n : ℕ)
     {u y : ℕ+}
     (hu : u ∈ newProducts (buildState p D C n) (builtStream p D C n))
     (hy : y ∈ (buildState p D C (n + 1)).2) : u + y ∈ C := by
   rw [buildState] at hy
   exact hy.2 u hu
 
-private lemma build_antitone (p : Ultrafilter ℕ+) (D C : Set ℕ+) {m n : ℕ}
+lemma build_antitone (p : Ultrafilter ℕ+) (D C : Set ℕ+) {m n : ℕ}
     (hmn : m ≤ n) : (buildState p D C n).2 ⊆ (buildState p D C m).2 := by
   induction n generalizing m with
   | zero =>
@@ -1246,14 +1248,14 @@ private lemma build_antitone (p : Ultrafilter ℕ+) (D C : Set ℕ+) {m n : ℕ}
       · have hm : m ≤ n := by omega
         exact Set.Subset.trans (build_succ_subset p D C n) (ih hm)
 
-private lemma tail_product_mem (p : Ultrafilter ℕ+) (hp : p * p = p)
+lemma tail_product_mem (p : Ultrafilter ℕ+) (hp : p * p = p)
     {D C : Set ℕ+} (hD : D ∈ p) (htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p) :
     ∀ (s : ℕ) (G : Finset ℕ), G.Nonempty → (∀ i ∈ G, s ≤ i) →
       (∏ i ∈ G, builtStream p D C i) ∈ (buildState p D C s).2 := by
   classical
   intro s G
   revert s
-  refine Finset.strongInductionOn G ?_
+  refine strongInductionOn G ?_
   intro G ih s hG hs
   let i := G.min' hG
   let H := G.erase i
@@ -1262,7 +1264,7 @@ private lemma tail_product_mem (p : Ultrafilter ℕ+) (hp : p * p = p)
   have hxi : builtStream p D C i ∈ (buildState p D C i).2 :=
     (built_mem_candidates p hp hD htrans i).1.1
   by_cases hH : H.Nonempty
-  · have hproper : H ⊂ G := Finset.erase_ssubset hiG
+  · have hproper : H ⊂ G := erase_ssubset hiG
     have hbound : ∀ j ∈ H, i + 1 ≤ j := by
       intro j hj
       have hj' : j ∈ G.erase (G.min' hG) := by simpa [H, i] using hj
@@ -1275,55 +1277,55 @@ private lemma tail_product_mem (p : Ultrafilter ℕ+) (hp : p * p = p)
         (buildState p D C i).2 := build_succ_shift p D C i htail
     have hwhole : (∏ j ∈ G, builtStream p D C j) ∈
         (buildState p D C i).2 := by
-      rw [← Finset.mul_prod_erase G (fun j => builtStream p D C j) hiG]
+      rw [← mul_prod_erase G (fun j => builtStream p D C j) hiG]
       exact hmul
     exact build_antitone p D C hsi hwhole
-  · have hHe : H = ∅ := Finset.not_nonempty_iff_eq_empty.mp hH
+  · have hHe : H = ∅ := not_nonempty_iff_eq_empty.mp hH
     have hwhole : (∏ j ∈ G, builtStream p D C j) = builtStream p D C i := by
-      rw [← Finset.mul_prod_erase G (fun j => builtStream p D C j) hiG]
+      rw [← mul_prod_erase G (fun j => builtStream p D C j) hiG]
       have hempty : (∏ j ∈ H, builtStream p D C j) = 1 := by
         rw [hHe]
-        exact Finset.prod_empty
+        exact prod_empty
       rw [hempty, mul_one]
     rw [hwhole]
     exact build_antitone p D C hsi hxi
 
-private lemma product_mem_newProducts (p : Ultrafilter ℕ+) (hp : p * p = p)
+lemma product_mem_newProducts (p : Ultrafilter ℕ+) (hp : p * p = p)
     {D C : Set ℕ+} (hD : D ∈ p) (htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p)
-    {n : ℕ} {F : Finset ℕ} (hn : n ∈ F) (hsub : F ⊆ Finset.range (n + 1)) :
+    {n : ℕ} {F : Finset ℕ} (hn : n ∈ F) (hsub : F ⊆ range (n + 1)) :
     (∏ i ∈ F, builtStream p D C i) ∈
       newProducts (buildState p D C n) (builtStream p D C n) := by
   classical
   let H := F.erase n
   by_cases hH : H.Nonempty
-  · have hHsub : H ⊆ Finset.range n := by
+  · have hHsub : H ⊆ range n := by
       intro i hi
-      have hiF : i ∈ F := Finset.mem_of_mem_erase hi
-      have hine : i ≠ n := Finset.ne_of_mem_erase hi
-      have hir := Finset.mem_range.mp (hsub hiF)
-      exact Finset.mem_range.mpr (by omega)
+      have hiF : i ∈ F := mem_of_mem_erase hi
+      have hine : i ≠ n := ne_of_mem_erase hi
+      have hir := mem_range.mp (hsub hiF)
+      exact mem_range.mpr (by omega)
     have hprodH := product_mem_buildState p hp hD htrans n H hH hHsub
     have himage : (∏ i ∈ H, builtStream p D C i) * builtStream p D C n ∈
         (buildState p D C n).1.image (fun u => u * builtStream p D C n) :=
-      Finset.mem_image.mpr ⟨_, hprodH, rfl⟩
-    rw [← Finset.prod_erase_mul F (fun i => builtStream p D C i) hn]
-    exact Finset.mem_insert_of_mem himage
-  · have hHe : H = ∅ := Finset.not_nonempty_iff_eq_empty.mp hH
+      mem_image.mpr ⟨_, hprodH, rfl⟩
+    rw [← prod_erase_mul F (fun i => builtStream p D C i) hn]
+    exact mem_insert_of_mem himage
+  · have hHe : H = ∅ := not_nonempty_iff_eq_empty.mp hH
     have hprod : (∏ i ∈ F, builtStream p D C i) = builtStream p D C n := by
-      rw [← Finset.prod_erase_mul F (fun i => builtStream p D C i) hn]
+      rw [← prod_erase_mul F (fun i => builtStream p D C i) hn]
       have hempty : (∏ i ∈ H, builtStream p D C i) = 1 := by
         rw [hHe]
-        exact Finset.prod_empty
+        exact prod_empty
       rw [hempty, one_mul]
     rw [hprod]
     simp [newProducts]
 
 /-- An additive square of a multiplicative idempotent contains an ordered
 sum of two finite-product systems. -/
-private lemma sp2_of_large (p : Ultrafilter ℕ+) (hp : p * p = p) {C : Set ℕ+}
+lemma sp2_of_large (p : Ultrafilter ℕ+) (hp : p * p = p) {C : Set ℕ+}
     (hC : C ∈ p + p) : ∃ x : Stream' ℕ+, SP2 x ⊆ C := by
   let D : Set ℕ+ := {u | {v | u + v ∈ C} ∈ p}
-  have hD : D ∈ p := (Ultrafilter.eventually_add p p C).mp hC
+  have hD : D ∈ p := (eventually_add p p C).mp hC
   have htrans : ∀ u ∈ D, {v | u + v ∈ C} ∈ p := by
     intro u hu
     exact hu
@@ -1332,10 +1334,10 @@ private lemma sp2_of_large (p : Ultrafilter ℕ+) (hp : p * p = p) {C : Set ℕ+
   rcases hz with ⟨F, G, hF, hG, horder, rfl⟩
   let n := F.max' hF
   have hnF : n ∈ F := F.max'_mem hF
-  have hFsub : F ⊆ Finset.range (n + 1) := by
+  have hFsub : F ⊆ range (n + 1) := by
     intro i hi
-    have hin : i ≤ n := Finset.le_max' F i hi
-    exact Finset.mem_range.mpr (by omega)
+    have hin : i ≤ n := le_max' F i hi
+    exact mem_range.mpr (by omega)
   have hu : (∏ i ∈ F, builtStream p D C i) ∈
       newProducts (buildState p D C n) (builtStream p D C n) :=
     product_mem_newProducts p hp hD htrans hnF hFsub
@@ -1348,18 +1350,18 @@ private lemma sp2_of_large (p : Ultrafilter ℕ+) (hp : p * p = p) {C : Set ℕ+
     tail_product_mem p hp hD htrans (n + 1) G hG hGbound
   exact build_succ_translate p D C n hu hv
 
-private lemma exists_idempotent_ultrafilter_tails {M} [Semigroup M] (a : Stream' M) :
-    ∃ U : Ultrafilter M, U * U = U ∧ ∀ n, Hindman.FP (a.drop n) ∈ U := by
-  let S : Set (Ultrafilter M) := ⋂ n, {U | Hindman.FP (a.drop n) ∈ U}
+lemma exists_idempotent_ultrafilter_tails {M} [Semigroup M] (a : Stream' M) :
+    ∃ U : Ultrafilter M, U * U = U ∧ ∀ n, FP (a.drop n) ∈ U := by
+  let S : Set (Ultrafilter M) := ⋂ n, {U | FP (a.drop n) ∈ U}
   have h := exists_idempotent_in_compact_subsemigroup
     Ultrafilter.continuous_mul_left S (by
       apply IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
       · intro n U hU
         filter_upwards [hU]
         rw [← Stream'.drop_drop, ← Stream'.tail_eq_drop]
-        exact Hindman.FP.tail _
+        exact FP.tail _
       · intro n
-        exact ⟨pure _, mem_pure.mpr <| Hindman.FP.head _⟩
+        exact ⟨pure _, Filter.mem_pure.mpr <| FP.head _⟩
       · exact (ultrafilter_isClosed_basic _).isCompact
       · intro n
         apply ultrafilter_isClosed_basic)
@@ -1367,48 +1369,48 @@ private lemma exists_idempotent_ultrafilter_tails {M} [Semigroup M] (a : Stream'
       intro U hU V hV
       rw [Set.mem_iInter] at *
       intro n
-      change ∀ᶠ m in (U * V), m ∈ Hindman.FP (a.drop n)
-      rw [Ultrafilter.eventually_mul]
+      change ∀ᶠ m in (U * V), m ∈ FP (a.drop n)
+      rw [eventually_mul]
       filter_upwards [hU n] with m hm
-      obtain ⟨n', hn⟩ := Hindman.FP.mul hm
+      obtain ⟨n', hn⟩ := FP.mul hm
       filter_upwards [hV (n' + n)] with m' hm'
       apply hn
       simpa only [Stream'.drop_drop, add_comm] using hm')
   rcases h with ⟨U, hU, hUidem⟩
   exact ⟨U, hUidem, Set.mem_iInter.mp hU⟩
 
-private lemma prod_image_succ (a : Stream' ℕ+) (F : Finset ℕ) :
+lemma prod_image_succ (a : Stream' ℕ+) (F : Finset ℕ) :
     (∏ i ∈ F.image Nat.succ, a.get i) = ∏ i ∈ F, a.tail.get i := by
-  rw [Finset.prod_image]
+  rw [prod_image]
   · simp
   · exact Nat.succ_injective.injOn
 
-private lemma fp_exists_finset {a : Stream' ℕ+} {m : ℕ+} (hm : m ∈ Hindman.FP a) :
+lemma fp_exists_finset {a : Stream' ℕ+} {m : ℕ+} (hm : m ∈ FP a) :
     ∃ F : Finset ℕ, F.Nonempty ∧ m = ∏ i ∈ F, a.get i := by
   classical
   induction hm with
   | head' a =>
-      exact ⟨{0}, Finset.singleton_nonempty 0, by simp [Stream'.head]⟩
+      exact ⟨{0}, singleton_nonempty 0, by simp [Stream'.head]⟩
   | tail' a m hm ih =>
       rcases ih with ⟨F, hF, rfl⟩
       refine ⟨F.image Nat.succ, hF.image _, ?_⟩
       exact (prod_image_succ a F).symm
   | cons' a m hm ih =>
       rcases ih with ⟨F, hF, rfl⟩
-      refine ⟨insert 0 (F.image Nat.succ), Finset.insert_nonempty _ _, ?_⟩
+      refine ⟨insert 0 (F.image Nat.succ), insert_nonempty _ _, ?_⟩
       have hzero : 0 ∉ F.image Nat.succ := by simp
-      rw [Finset.prod_insert hzero, prod_image_succ]
+      rw [prod_insert hzero, prod_image_succ]
 
-private lemma prod_image_add (a : Stream' ℕ+) (n : ℕ) (F : Finset ℕ) :
+lemma prod_image_add (a : Stream' ℕ+) (n : ℕ) (F : Finset ℕ) :
     (∏ i ∈ F.image (n + ·), a.get i) = ∏ i ∈ F, (a.drop n).get i := by
-  rw [Finset.prod_image]
+  rw [prod_image]
   · simp
   · intro i _ j _ hij
     exact Nat.add_left_cancel hij
 
-private lemma fp_add_tail_subset_sp2 {a : Stream' ℕ+} {u : ℕ+}
-    (hu : u ∈ Hindman.FP a) :
-    ∃ n, ∀ v ∈ Hindman.FP (a.drop n), u + v ∈ SP2 a := by
+lemma fp_add_tail_subset_sp2 {a : Stream' ℕ+} {u : ℕ+}
+    (hu : u ∈ FP a) :
+    ∃ n, ∀ v ∈ FP (a.drop n), u + v ∈ SP2 a := by
   classical
   rcases fp_exists_finset hu with ⟨F, hF, rfl⟩
   let n := F.max' hF + 1
@@ -1418,44 +1420,44 @@ private lemma fp_add_tail_subset_sp2 {a : Stream' ℕ+} {u : ℕ+}
   let G' := G.image (n + ·)
   refine ⟨F, G', hF, hG.image _, ?_, ?_⟩
   · intro i hi j hj
-    rcases Finset.mem_image.mp hj with ⟨k, hk, rfl⟩
-    have himax : i ≤ F.max' hF := Finset.le_max' F i hi
+    rcases mem_image.mp hj with ⟨k, hk, rfl⟩
+    have himax : i ≤ F.max' hF := le_max' F i hi
     dsimp only [n]
     omega
   · rw [prod_image_add]
 
-private lemma sp2_mem_add_of_tails (a : Stream' ℕ+) (p : Ultrafilter ℕ+)
-    (htails : ∀ n, Hindman.FP (a.drop n) ∈ p) : SP2 a ∈ p + p := by
+lemma sp2_mem_add_of_tails (a : Stream' ℕ+) (p : Ultrafilter ℕ+)
+    (htails : ∀ n, FP (a.drop n) ∈ p) : SP2 a ∈ p + p := by
   change ∀ᶠ z in (p + p), z ∈ SP2 a
-  rw [Ultrafilter.eventually_add]
+  rw [eventually_add]
   filter_upwards [htails 0] with u hu
-  have hu' : u ∈ Hindman.FP a := by simpa using hu
+  have hu' : u ∈ FP a := by simpa using hu
   obtain ⟨n, hn⟩ := fp_add_tail_subset_sp2 hu'
   filter_upwards [htails n] with v hv
   exact hn v hv
 
-private def GoodCell (η : SmithColor) : Prop :=
-  ∃ y : Stream' ℕ+, Hindman.FP y ⊆ {n | smithColor n = η}
+def GoodCell (η : SmithColor) : Prop :=
+  ∃ y : Stream' ℕ+, FP y ⊆ {n | smithColor n = η}
 
-private noncomputable def smithSet : Set ℕ+ :=
+noncomputable def smithSet : Set ℕ+ :=
   {n | GoodCell (smithColor n)}
 
-private lemma smithSet_mem_idempotent (p : Ultrafilter ℕ+) (hp : p * p = p) :
+lemma smithSet_mem_idempotent (p : Ultrafilter ℕ+) (hp : p * p = p) :
     smithSet ∈ p := by
   have hall : ∀ᶠ n in p, ∃ η : SmithColor, smithColor n = η :=
-    Filter.Eventually.of_forall fun n => ⟨smithColor n, rfl⟩
-  obtain ⟨η, hη⟩ := (Ultrafilter.eventually_exists_iff.mp hall)
-  obtain ⟨y, hy⟩ := Hindman.exists_FP_of_large p hp {n | smithColor n = η} hη
+    Eventually.of_forall fun n => ⟨smithColor n, rfl⟩
+  obtain ⟨η, hη⟩ := (eventually_exists_iff.mp hall)
+  obtain ⟨y, hy⟩ := exists_FP_of_large p hp {n | smithColor n = η} hη
   have hgood : GoodCell η := ⟨y, hy⟩
   filter_upwards [hη] with n hn
   change GoodCell (smithColor n)
   simpa [hn] using hgood
 
-private lemma smithSet_compl_mem_add (p : Ultrafilter ℕ+) (hp : p * p = p) :
+lemma smithSet_compl_mem_add (p : Ultrafilter ℕ+) (hp : p * p = p) :
     smithSetᶜ ∈ p + p := by
   have hall : ∀ᶠ n in (p + p), ∃ η : SmithColor, smithColor n = η :=
-    Filter.Eventually.of_forall fun n => ⟨smithColor n, rfl⟩
-  obtain ⟨η, hη⟩ := (Ultrafilter.eventually_exists_iff.mp hall)
+    Eventually.of_forall fun n => ⟨smithColor n, rfl⟩
+  obtain ⟨η, hη⟩ := (eventually_exists_iff.mp hall)
   obtain ⟨x, hx⟩ := sp2_of_large p hp hη
   have hnot : ¬ GoodCell η := by
     rintro ⟨y, hy⟩
@@ -1465,46 +1467,46 @@ private lemma smithSet_compl_mem_add (p : Ultrafilter ℕ+) (hp : p * p = p) :
   change ¬ GoodCell (smithColor n)
   simpa [hn] using hnot
 
-private theorem smith_two_cell_separation :
+theorem smith_two_cell_separation :
     ∃ B : Set ℕ+,
-      (¬ ∃ y : Stream' ℕ+, Hindman.FP y ⊆ Bᶜ) ∧
+      (¬ ∃ y : Stream' ℕ+, FP y ⊆ Bᶜ) ∧
       (¬ ∃ x : Stream' ℕ+, SP2 x ⊆ B) := by
   refine ⟨smithSet, ?_, ?_⟩
   · rintro ⟨y, hy⟩
     obtain ⟨p, hp, htails⟩ := exists_idempotent_ultrafilter_tails y
-    have hFP : Hindman.FP y ∈ p := by simpa using htails 0
-    have hcomp : smithSetᶜ ∈ p := Filter.mem_of_superset hFP hy
+    have hFP : FP y ∈ p := by simpa using htails 0
+    have hcomp : smithSetᶜ ∈ p := mem_of_superset hFP hy
     have hempty : (∅ : Set ℕ+) ∈ p := by
       simpa using inter_mem (smithSet_mem_idempotent p hp) hcomp
-    exact Set.not_nonempty_empty (Filter.Eventually.exists hempty)
+    exact Set.not_nonempty_empty (Eventually.exists hempty)
   · rintro ⟨x, hx⟩
     obtain ⟨p, hp, htails⟩ := exists_idempotent_ultrafilter_tails x
     have hSP : SP2 x ∈ p + p := sp2_mem_add_of_tails x p htails
-    have hset : smithSet ∈ p + p := Filter.mem_of_superset hSP hx
+    have hset : smithSet ∈ p + p := mem_of_superset hSP hx
     have hempty : (∅ : Set ℕ+) ∈ p + p := by
       simpa using inter_mem hset (smithSet_compl_mem_add p hp)
-    exact Set.not_nonempty_empty (Filter.Eventually.exists hempty)
+    exact Set.not_nonempty_empty (Eventually.exists hempty)
 
 /-! ### Encoding the forbidden configurations as Problem 1198 expressions -/
 
-private lemma disjoint_of_order {F G : Finset ℕ}
+lemma disjoint_of_order {F G : Finset ℕ}
     (horder : ∀ i ∈ F, ∀ j ∈ G, i < j) : Disjoint F G := by
-  rw [Finset.disjoint_left]
+  rw [disjoint_left]
   intro i hiF hiG
   exact (Nat.lt_irrefl i) (horder i hiF i hiG)
 
-private lemma two_blocks_admissible {F G : Finset ℕ} (hF : F.Nonempty)
+lemma two_blocks_admissible {F G : Finset ℕ} (hF : F.Nonempty)
     (hG : G.Nonempty) (horder : ∀ i ∈ F, ∀ j ∈ G, i < j) :
     Admissible {F, G} := by
   have hdisj : Disjoint F G := disjoint_of_order horder
-  refine ⟨Finset.insert_nonempty _ _, ?_, ?_⟩
+  refine ⟨insert_nonempty _ _, ?_, ?_⟩
   · intro S hS
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hS
+    simp only [mem_insert, mem_singleton] at hS
     rcases hS with rfl | rfl
     · exact hF
     · exact hG
   · intro S hS T hT hne
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+    simp only [coe_insert, coe_singleton, Set.mem_insert_iff,
       Set.mem_singleton_iff] at hS hT
     rcases hS with rfl | rfl <;> rcases hT with rfl | rfl
     · exact (hne rfl).elim
@@ -1512,7 +1514,7 @@ private lemma two_blocks_admissible {F G : Finset ℕ} (hF : F.Nonempty)
     · exact hdisj.symm
     · exact (hne rfl).elim
 
-private lemma two_blocks_nontrivial {F G : Finset ℕ} (hF : F.Nonempty)
+lemma two_blocks_nontrivial {F G : Finset ℕ} (hF : F.Nonempty)
     (hG : G.Nonempty) (horder : ∀ i ∈ F, ∀ j ∈ G, i < j) :
     Nontrivial {F, G} := by
   rintro ⟨i, hi⟩
@@ -1527,7 +1529,7 @@ private lemma two_blocks_nontrivial {F G : Finset ℕ} (hF : F.Nonempty)
   have hgi : g = i := by simpa [hGeq] using hg
   exact (Nat.lt_irrefl i) (by simpa [hfi, hgi] using horder f hf g hg)
 
-private lemma two_blocks_value (a : ℕ → ℕ) {F G : Finset ℕ}
+lemma two_blocks_value (a : ℕ → ℕ) {F G : Finset ℕ}
     (hF : F.Nonempty) (horder : ∀ i ∈ F, ∀ j ∈ G, i < j) :
     expressionValue a {F, G} = (∏ i ∈ F, a i) + ∏ j ∈ G, a j := by
   have hne : F ≠ G := by
@@ -1537,26 +1539,26 @@ private lemma two_blocks_value (a : ℕ → ℕ) {F G : Finset ℕ}
     exact (Nat.lt_irrefl i) (horder i hi i hiG)
   simp [expressionValue, hne]
 
-private def pairedStream (a : Stream' ℕ+) : Stream' ℕ+ :=
+def pairedStream (a : Stream' ℕ+) : Stream' ℕ+ :=
   fun j => a.get (2 * j) * a.get (2 * j + 1)
 
-private def pairedSupport (F : Finset ℕ) : Finset ℕ :=
+def pairedSupport (F : Finset ℕ) : Finset ℕ :=
   F.image (2 * ·) ∪ F.image (fun j => 2 * j + 1)
 
-private lemma even_odd_disjoint (F : Finset ℕ) :
+lemma even_odd_disjoint (F : Finset ℕ) :
     Disjoint (F.image (2 * ·)) (F.image fun j => 2 * j + 1) := by
-  rw [Finset.disjoint_left]
+  rw [disjoint_left]
   intro n hnE hnO
-  rcases Finset.mem_image.mp hnE with ⟨i, hi, rfl⟩
-  rcases Finset.mem_image.mp hnO with ⟨j, hj, hij⟩
+  rcases mem_image.mp hnE with ⟨i, hi, rfl⟩
+  rcases mem_image.mp hnO with ⟨j, hj, hij⟩
   omega
 
-private lemma paired_product_eq (a : Stream' ℕ+) (F : Finset ℕ) :
+lemma paired_product_eq (a : Stream' ℕ+) (F : Finset ℕ) :
     (∏ j ∈ F, pairedStream a j) = ∏ i ∈ pairedSupport F, a.get i := by
   classical
-  rw [pairedSupport, Finset.prod_union (even_odd_disjoint F)]
-  rw [Finset.prod_image, Finset.prod_image]
-  · rw [← Finset.prod_mul_distrib]
+  rw [pairedSupport, prod_union (even_odd_disjoint F)]
+  rw [prod_image, prod_image]
+  · rw [← prod_mul_distrib]
     rfl
   · intro i _ j _ hij
     change 2 * i + 1 = 2 * j + 1 at hij
@@ -1565,12 +1567,12 @@ private lemma paired_product_eq (a : Stream' ℕ+) (F : Finset ℕ) :
     change 2 * i = 2 * j at hij
     omega
 
-private lemma pairedSupport_nonempty {F : Finset ℕ} (hF : F.Nonempty) :
+lemma pairedSupport_nonempty {F : Finset ℕ} (hF : F.Nonempty) :
     (pairedSupport F).Nonempty := by
   obtain ⟨j, hj⟩ := hF
   exact ⟨2 * j, by simp [pairedSupport, hj]⟩
 
-private lemma pairedSupport_not_singleton {F : Finset ℕ} (hF : F.Nonempty) :
+lemma pairedSupport_not_singleton {F : Finset ℕ} (hF : F.Nonempty) :
     ¬ ∃ i : ℕ, pairedSupport F = {i} := by
   obtain ⟨j, hj⟩ := hF
   rintro ⟨i, hi⟩
@@ -1581,9 +1583,9 @@ private lemma pairedSupport_not_singleton {F : Finset ℕ} (hF : F.Nonempty) :
   have hoi : 2 * j + 1 = i := by simpa using ho
   omega
 
-private lemma singleton_block_admissible {H : Finset ℕ} (hH : H.Nonempty) :
+lemma singleton_block_admissible {H : Finset ℕ} (hH : H.Nonempty) :
     Admissible {H} := by
-  refine ⟨Finset.singleton_nonempty H, ?_, ?_⟩
+  refine ⟨singleton_nonempty H, ?_, ?_⟩
   · intro S hS
     have hS' : S = H := by simpa using hS
     simpa [hS'] using hH
@@ -1592,35 +1594,35 @@ private lemma singleton_block_admissible {H : Finset ℕ} (hH : H.Nonempty) :
     have hT' : T = H := by simpa using hT
     exact (hne (hS'.trans hT'.symm)).elim
 
-private lemma singleton_block_nontrivial {H : Finset ℕ}
+lemma singleton_block_nontrivial {H : Finset ℕ}
     (hH : ¬ ∃ i : ℕ, H = {i}) : Nontrivial {H} := by
   rintro ⟨i, hi⟩
   apply hH
-  exact ⟨i, Finset.singleton_injective hi⟩
+  exact ⟨i, singleton_injective hi⟩
 
-private lemma positive_product_coe (a : ℕ → ℕ) (hpos : ∀ i, 0 < a i)
+lemma positive_product_coe (a : ℕ → ℕ) (hpos : ∀ i, 0 < a i)
     (F : Finset ℕ) :
     ((∏ i ∈ F, (⟨a i, hpos i⟩ : ℕ+)) : ℕ+) = ∏ i ∈ F, a i := by
-  exact Finset.PNat.coe_prod (fun i => ⟨a i, hpos i⟩) F
+  exact PNat.coe_prod (fun i => ⟨a i, hpos i⟩) F
 
-private lemma singleton_paired_value (a : ℕ → ℕ) (hpos : ∀ i, 0 < a i)
+lemma singleton_paired_value (a : ℕ → ℕ) (hpos : ∀ i, 0 < a i)
     (F : Finset ℕ) :
     expressionValue a {pairedSupport F} =
       ((∏ j ∈ F, pairedStream (fun i => ⟨a i, hpos i⟩) j : ℕ+) : ℕ) := by
-  simp only [expressionValue, Finset.sum_singleton]
+  simp only [expressionValue, sum_singleton]
   let ap : Stream' ℕ+ := fun i => ⟨a i, hpos i⟩
-  have hcoe := Finset.PNat.coe_prod ap (pairedSupport F)
+  have hcoe := PNat.coe_prod ap (pairedSupport F)
   change (↑(∏ i ∈ pairedSupport F, ap i) : ℕ) =
     ∏ i ∈ pairedSupport F, a i at hcoe
   have hpair := congrArg Subtype.val (paired_product_eq ap F).symm
   exact hcoe.symm.trans hpair
 
-private noncomputable def twoColor (B : Set ℕ+) : ℕ → Fin 2 :=
+noncomputable def twoColor (B : Set ℕ+) : ℕ → Fin 2 :=
   by
     classical
     exact fun n => if h : 0 < n then if (⟨n, h⟩ : ℕ+) ∈ B then 0 else 1 else 0
 
-private lemma twoColor_eq_zero (B : Set ℕ+) (n : ℕ+) :
+lemma twoColor_eq_zero (B : Set ℕ+) (n : ℕ+) :
     twoColor B n = 0 ↔ n ∈ B := by
   classical
   have heta (h : 0 < (n : ℕ)) : (⟨(n : ℕ), h⟩ : ℕ+) = n := Subtype.ext rfl
@@ -1628,7 +1630,7 @@ private lemma twoColor_eq_zero (B : Set ℕ+) (n : ℕ+) :
     one_ne_zero, imp_false, Decidable.not_not]
   exact Iff.rfl
 
-private lemma twoColor_eq_one (B : Set ℕ+) (n : ℕ+) :
+lemma twoColor_eq_one (B : Set ℕ+) (n : ℕ+) :
     twoColor B n = 1 ↔ n ∉ B := by
   classical
   have heta (h : 0 < (n : ℕ)) : (⟨(n : ℕ), h⟩ : ℕ+) = n := Subtype.ext rfl
@@ -1663,7 +1665,7 @@ theorem not_erdos_1198 :
     change twoColor B (z : ℕ) = color
     rw [← hvalue]
     exact hmono {F, G} hadm hnon
-  have hFPcolor : ∀ z ∈ Hindman.FP (pairedStream ap), twoColor B z = color := by
+  have hFPcolor : ∀ z ∈ FP (pairedStream ap), twoColor B z = color := by
     intro z hz
     rcases fp_exists_finset hz with ⟨F, hF, hzF⟩
     have hadm : Admissible {pairedSupport F} :=
@@ -1703,7 +1705,7 @@ theorem bridge : type_of% @Erdos1198.erdos_1198 := by
   obtain ⟨hne, hnonempty, hdisj⟩ := hadm
   let e := blocks.equivFin
   let S : Fin blocks.card → Finset ℕ := fun j => (e.symm j).1
-  have hk : 0 < blocks.card := Finset.card_pos.2 hne
+  have hk : 0 < blocks.card := card_pos.2 hne
   have hS : ∀ j, (S j).Nonempty := fun j => hnonempty _ (e.symm j).2
   have hpair : Pairwise (fun j j' => Disjoint (S j) (S j')) := by
     intro j j' hjj
@@ -1715,17 +1717,17 @@ theorem bridge : type_of% @Erdos1198.erdos_1198 := by
   have htriv : ¬ (blocks.card = 1 ∧ ∀ j, #(S j) = 1) := by
     rintro ⟨h1, h2⟩
     apply hnon
-    obtain ⟨T, hT⟩ := Finset.card_eq_one.1 h1
-    have hTmem : T ∈ blocks := by rw [hT]; exact Finset.mem_singleton_self T
+    obtain ⟨T, hT⟩ := card_eq_one.1 h1
+    have hTmem : T ∈ blocks := by rw [hT]; exact mem_singleton_self T
     have hTcard : T.card = 1 := by
       have := h2 (e ⟨T, hTmem⟩)
       simpa [S] using this
-    obtain ⟨i, hi⟩ := Finset.card_eq_one.1 hTcard
+    obtain ⟨i, hi⟩ := card_eq_one.1 hTcard
     exact ⟨i, by rw [hT, hi]⟩
   have hval := hcol blocks.card S hk hS hpair htriv
   have hsum : (∑ j, ∏ i ∈ S j, a i) = E1198P.expressionValue a blocks := by
     unfold E1198P.expressionValue
-    rw [← Finset.sum_coe_sort blocks]
+    rw [← sum_coe_sort blocks]
     exact Fintype.sum_equiv e.symm _ _ (fun j => rfl)
   rw [← hsum]
   exact hval
