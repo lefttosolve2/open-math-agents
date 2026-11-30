@@ -1,11 +1,10 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R4_H2_R3
-import Mathlib
 
 /-! # Proof of `Erdos396.erdos_396.R3.H2.R2.H2.R1.H2.R4.H2.R3.H3` -/
 
 open Finset
 
-private lemma carry_indicator {d n : ℕ} (hd : 0 < d) :
+lemma carry_indicator {d n : ℕ} (hd : 0 < d) :
     (2 * n) / d - 2 * (n / d) = if d ≤ 2 * (n % d) then 1 else 0 := by
   have hmod : n % d < d := Nat.mod_lt n hd
   have hdiv : n = d * (n / d) + n % d := (Nat.div_add_mod n d).symm
@@ -37,9 +36,4 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R4_H2_R3.H3 :=
     exact Finset.sum_congr rfl fun j _ => carry_indicator (pow_pos hp.pos j)
   rw [hsum_eq]
   apply Finset.card_le_card
-  intro j hj
-  rw [mem_filter, mem_Ico] at hj
-  rw [mem_filter, mem_Icc]
-  refine ⟨⟨hj.1.1, ?_⟩, ?_⟩
-  · rw [two_mul]; omega
-  · omega
+  grind
