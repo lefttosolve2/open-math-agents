@@ -343,6 +343,15 @@ log_individual_fallback() {
     "$(date -u +%H:%M:%S)" "$1" "${#REQS[@]}" "$slot" "$BUILDER" "$2" >> "$log" || :
 }
 
+# A pushed object ID or remote URL can contain the digits 403. Only explicit
+# HTTP diagnostics identify that status; keep both refusal paths consistent.
+group_push_policy_refused() {
+  local http_403='(^|[[:space:];:])HTTP(/[0-9.]+)?[[:space:]]+403([^0-9]|$)'
+  local curl_403='The requested URL returned error:[[:space:]]+403([^0-9]|$)'
+  [[ $OUT =~ $http_403 || $OUT =~ $curl_403 ||
+     $OUT == *"protected branch"* || $OUT == *"repository rule"* ]]
+}
+
 # The filtered checkout owns the verified merge commits and changed trees. Fetch
 # their existing parents into the ordinary checkout and copy only the new Git
 # objects across. The retry can then send the exact same tip from a full store.
@@ -365,7 +374,8 @@ recover_group_transport() {
   local -a refs=(refs/heads/main) pins=() exclude_heads=()
   local pass retry_note=" retried-push"
   [[ $BUILDER == filtered ]] && mode=$(transport_retry_mode "$slot") || return 1
-  case "$OUT" in *"403"*|*"HTTP 429"*|*"remote rejected"*|*"unpack failed"*|*"non-fast-forward"*|*"protected branch"*) return 1 ;; esac
+  group_push_policy_refused && return 1
+  case "$OUT" in *"HTTP 429"*|*"remote rejected"*|*"unpack failed"*|*"non-fast-forward"*) return 1 ;; esac
   case "$OUT" in *"RPC failed"*|*"hung up unexpectedly"*|*"timed out"*) ;; *) return 1 ;; esac
   for request in "${REQS[@]}"; do
     IFS=$'\t' read -r pr head rest < "$Q/req/$request" || return 1
@@ -528,9 +538,14 @@ lead() {
         case "$OUT" in
           *"shallow update not allowed"*) reason=shallow-update ;;
           *"unpack failed"*|*"missing necessary objects"*) reason=incomplete-pack ;;
-          *"403"*|*"protected branch"*|*"repository rule"*) reason=policy-refusal ;;
-          *"timed out"*|*"RPC failed"*|*"hung up unexpectedly"*) reason=transport ;;
-          *) reason=other-refusal ;;
+          *)
+            if group_push_policy_refused; then reason=policy-refusal
+            else
+              case "$OUT" in
+                *"timed out"*|*"RPC failed"*|*"hung up unexpectedly"*) reason=transport ;;
+                *) reason=other-refusal ;;
+              esac
+            fi ;;
         esac
         echo "group push refused: ${OUT:0:200}" >&2
         push_refused=1

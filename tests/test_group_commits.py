@@ -64,6 +64,43 @@ class GroupCommitsTest(unittest.TestCase):
                               capture_output=True, text=True)
 
     def test_filtered_group_push_and_ordinary_fallback(self):
+        self.exercise_group_cases()
+
+    def test_refused_group_with_403_remote_path(self):
+        # A Git diagnostic includes the remote URL and pushed commit ID. Their
+        # incidental digits must not turn an ordinary hook refusal into HTTP 403.
+        self.exercise_group_cases({"refused-group"}, "server-403.git")
+
+    def test_policy_refusal_diagnostics(self):
+        functions = (ROOT / "tools/git_merge.sh").read_text().split("try_group_build() {", 1)[1]
+        functions = "try_group_build() {" + functions.split("\nfor ROUND in ", 1)[0]
+        script = functions + '\nOUT=$TEST_PUSH_OUTPUT\ngroup_push_policy_refused\n'
+        cases = [
+            ("RPC failed: HTTP 403", True),
+            ("RPC failed; HTTP 403 curl 22 The requested URL returned error: 403", True),
+            ("fatal: unable to access 'https://example.test/repo/': The requested URL returned error: 403", True),
+            ("HTTP/1.1 403 Forbidden", True),
+            ("HTTP/2 403", True),
+            ("remote: protected branch update failed", True),
+            ("remote: repository rule violations found", True),
+            ("RPC failed: connection reset\nremote: protected branch update failed", True),
+            ("RPC failed: connection reset\nremote: repository rule violations found", True),
+            ("! [remote rejected] 123403abcdef -> main (pre-receive hook declined)", False),
+            ("error: failed to push some refs to 'file:///tmp/server-403.git'", False),
+            ("RPC failed: connection reset\ncommit 123403abcdef", False),
+            ("RPC failed: connection reset\nremote file:///tmp/server-403.git", False),
+            ("HTTP 4030 is not an HTTP403 status code", False),
+            ("The requested URL returned error: 4030", False),
+        ]
+        for output, refused in cases:
+            with self.subTest(output=output):
+                run = subprocess.run(["bash", "-u", "-c", script], capture_output=True, text=True,
+                                     env=dict(os.environ, TEST_PUSH_OUTPUT=output))
+                self.assertEqual(run.returncode, 0 if refused else 1, run.stderr)
+                self.assertEqual(run.stdout, "")
+                self.assertEqual(run.stderr, "")
+
+    def exercise_group_cases(self, selected_cases=None, remote_name="server.git"):
         self.add_submissions([f"proofs/group-{i}.lean" for i in range(5, 18)])
         root = Path.cwd()
         writer = root / "base_1"
@@ -73,7 +110,7 @@ class GroupCommitsTest(unittest.TestCase):
         policy.mkdir()
         (policy / "merger-group-build").write_text("use 1 4102444800\n")
         shutil.copy(ROOT / "tools/group_commits.py", self.base / "tools")
-        remote = root / "server.git"
+        remote = root / remote_name
         self.git("init", "-q", "--bare", str(remote), inside=False)
         def server(*args):
             return self.git("-C", str(remote), *args, inside=False)
@@ -148,6 +185,9 @@ lead
             (3, "expired", "index"),
             (3, "missing-source", "index"),
         ]
+        if selected_cases is not None:
+            cases = [case for case in cases if case[1] in selected_cases]
+            self.assertEqual({case[1] for case in cases}, selected_cases)
         for count, case, builder in cases:
             with self.subTest(count=count, case=case):
                 server("update-ref", "refs/heads/main", self.main)
