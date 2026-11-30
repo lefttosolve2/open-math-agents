@@ -1,1640 +1,1928 @@
 import OMAReductions.R_erdos_634_R1_H2_R1_H1_R1_H3_R1_H2_R1
 
-noncomputable section
+/-!
+# Proof of `OMA.R_erdos_634_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1` (Beeson, `lemma:notallsupported`)
 
-/- Independently written helper module: FlatTriangle. -/
+In any tiling of a triangle `T` by `p > 3` congruent triangles, no line segment `XY` can
+contain an edge of every tile.
 
+Proof outline (following Beeson, arXiv:1812.07014, Lemma `lemma:notallsupported`):
+1. Place the line `XY` as the x-axis `fy = 0` in orthonormal coordinates `(fx, fy)`.
+2. Every tile has a base `[a_i, b_i]` on `fy = 0` and lies strictly in `I+` (`fy w_i > 0`)
+   or `I-` (`fy w_i < 0`). Disjoint interiors force the open bases `(a_i, b_i)` in `I+`
+   (resp. `I-`) to be pairwise disjoint, and convexity of `T` forces their union to be a
+   single contiguous interval `[xL, xR]` with no gaps (and identical endpoints for `I+`, `I-`
+   when both are nonempty).
+3. At any interior base junction `b_i = a_j = v` in `I+` (or `I-`), no other tile in `I+`
+   contains `(v, 0)`, so `T_i ∪ T_j` covers a small upper half-disk around `(v, 0)` with
+   disjoint interiors. This forces the inner rays of `T_i` and `T_j` at `(v, 0)` to coincide,
+   so `cos θ_i + cos θ_j = 0`, hence `θ_i = θ_j = π/2` and both tiles have vertical inner legs.
+4. No tile can have two right angles, so `|I+| ≤ 2` and `|I-| ≤ 2`. Since `p > 3`, we must have
+   `|I+| = 2` and `|I-| = 2`, giving 4 distinct strict extreme points `(xL, 0)`, `(xR, 0)`,
+   `(v+, h+)`, `(v-, -h-)` of `T`, contradicting that a triangle has only 3 vertices.
+-/
 
-namespace SupportedTiling
+namespace OMA.E634Leaf4
 
-abbrev Plane := ℝ × ℝ
+open scoped RealInnerProductSpace
 
-structure FlatTriangle where
+abbrev Plane := EuclideanSpace ℝ (Fin 2)
+abbrev Tr := Affine.Triangle ℝ Plane
+
+noncomputable def mkPt (x y : ℝ) : Plane :=
+  (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
+
+@[simp] theorem mkPt_zero (x y : ℝ) : mkPt x y 0 = x := by
+  simp [mkPt, EuclideanSpace.equiv]
+
+@[simp] theorem mkPt_one (x y : ℝ) : mkPt x y 1 = y := by
+  simp [mkPt, EuclideanSpace.equiv]
+
+theorem plane_ext {u v : Plane} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
+  ext i; fin_cases i <;> assumption
+
+theorem inner_plane (u v : Plane) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
+  simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
+theorem norm_sq_plane (u : Plane) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_plane]
+  ring
+
+theorem dist_sq_plane (u v : Plane) : dist u v ^ 2 = (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 := by
+  rw [dist_eq_norm, norm_sq_plane]
+  simp
+
+/-- Orthonormal frame with origin `X` and `e1` along `Y - X`. -/
+structure Frame (X Y : Plane) (hXY : X ≠ Y) where
+  d : ℝ
+  hd : 0 < d
+  e1 : Plane
+  e2 : Plane
+  he1_def : e1 = d⁻¹ • (Y - X)
+  he1_sq : e1 0 ^ 2 + e1 1 ^ 2 = 1
+  he2_0 : e2 0 = -(e1 1)
+  he2_1 : e2 1 = e1 0
+
+noncomputable def mkFrame {X Y : Plane} (hXY : X ≠ Y) : Frame X Y hXY :=
+  let d := dist X Y
+  have hd : 0 < d := dist_pos.mpr hXY
+  let e1 : Plane := d⁻¹ • (Y - X)
+  have hnorm : ‖e1‖ = 1 := by
+    simp only [e1, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hd]
+    rw [← dist_eq_norm, dist_comm]
+    exact inv_mul_cancel₀ hd.ne'
+  have he1_sq : e1 0 ^ 2 + e1 1 ^ 2 = 1 := by
+    rw [← norm_sq_plane, hnorm]; norm_num
+  { d := d
+    hd := hd
+    e1 := e1
+    e2 := mkPt (-(e1 1)) (e1 0)
+    he1_def := rfl
+    he1_sq := he1_sq
+    he2_0 := mkPt_zero _ _
+    he2_1 := mkPt_one _ _ }
+
+namespace Frame
+variable {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY)
+
+noncomputable def fx (p : Plane) : ℝ := ⟪p - X, F.e1⟫
+noncomputable def fy (p : Plane) : ℝ := ⟪p - X, F.e2⟫
+noncomputable def pt (x y : ℝ) : Plane := X + x • F.e1 + y • F.e2
+
+theorem he11 : ⟪F.e1, F.e1⟫ = 1 := by
+  rw [inner_plane]; linarith [F.he1_sq]
+
+theorem he22 : ⟪F.e2, F.e2⟫ = 1 := by
+  rw [inner_plane, F.he2_0, F.he2_1]; linarith [F.he1_sq]
+
+theorem he12 : ⟪F.e1, F.e2⟫ = 0 := by
+  rw [inner_plane, F.he2_0, F.he2_1]; ring
+
+theorem he21 : ⟪F.e2, F.e1⟫ = 0 := by
+  rw [real_inner_comm]; exact F.he12
+
+@[simp] theorem fx_pt (x y : ℝ) : F.fx (F.pt x y) = x := by
+  unfold fx pt
+  have hsub : X + x • F.e1 + y • F.e2 - X = x • F.e1 + y • F.e2 := by abel
+  rw [hsub, inner_add_left, inner_smul_left, inner_smul_left, F.he11, F.he21]
+  simp
+
+@[simp] theorem fy_pt (x y : ℝ) : F.fy (F.pt x y) = y := by
+  unfold fy pt
+  have hsub : X + x • F.e1 + y • F.e2 - X = x • F.e1 + y • F.e2 := by abel
+  rw [hsub, inner_add_left, inner_smul_left, inner_smul_left, F.he12, F.he22]
+  simp
+
+theorem pt_fx_fy (p : Plane) : F.pt (F.fx p) (F.fy p) = p := by
+  apply plane_ext
+  · simp only [pt, fx, fy, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, inner_plane,
+      PiLp.sub_apply, F.he2_0, F.he2_1]
+    have hsq := F.he1_sq
+    linear_combination (p 0 - X 0) * hsq
+  · simp only [pt, fx, fy, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, inner_plane,
+      PiLp.sub_apply, F.he2_0, F.he2_1]
+    have hsq := F.he1_sq
+    linear_combination (p 1 - X 1) * hsq
+
+theorem pt_inj {x1 y1 x2 y2 : ℝ} (h : F.pt x1 y1 = F.pt x2 y2) : x1 = x2 ∧ y1 = y2 :=
+  ⟨by simpa using congrArg F.fx h, by simpa using congrArg F.fy h⟩
+
+theorem fx_comb3 {c0 c1 c2 : ℝ} (hc : c0 + c1 + c2 = 1) (p0 p1 p2 : Plane) :
+    F.fx (c0 • p0 + c1 • p1 + c2 • p2) = c0 * F.fx p0 + c1 * F.fx p1 + c2 * F.fx p2 := by
+  unfold fx
+  have hX : c0 • p0 + c1 • p1 + c2 • p2 - X =
+      c0 • (p0 - X) + c1 • (p1 - X) + c2 • (p2 - X) := by
+    apply plane_ext <;> simp <;> linear_combination X _ * hc
+  rw [hX, inner_add_left, inner_add_left, inner_smul_left, inner_smul_left, inner_smul_left]
+  simp
+
+theorem fy_comb3 {c0 c1 c2 : ℝ} (hc : c0 + c1 + c2 = 1) (p0 p1 p2 : Plane) :
+    F.fy (c0 • p0 + c1 • p1 + c2 • p2) = c0 * F.fy p0 + c1 * F.fy p1 + c2 * F.fy p2 := by
+  unfold fy
+  have hX : c0 • p0 + c1 • p1 + c2 • p2 - X =
+      c0 • (p0 - X) + c1 • (p1 - X) + c2 • (p2 - X) := by
+    apply plane_ext <;> simp <;> linear_combination X _ * hc
+  rw [hX, inner_add_left, inner_add_left, inner_smul_left, inner_smul_left, inner_smul_left]
+  simp
+
+theorem fy_X : F.fy X = 0 := by simp [fy]
+
+theorem fy_Y : F.fy Y = 0 := by
+  unfold fy
+  have hY : Y - X = F.d • F.e1 := by
+    rw [F.he1_def, smul_smul, mul_inv_cancel₀ F.hd.ne', one_smul]
+  rw [hY, inner_smul_left, F.he12]; simp
+
+theorem fy_eq_zero_of_mem_segment {p : Plane} (hp : p ∈ segment ℝ X Y) : F.fy p = 0 := by
+  rw [segment_eq_image] at hp
+  obtain ⟨t, -, rfl⟩ := hp
+  dsimp only
+  have hcomb : (1 - t) • X + t • Y = (1 - t) • X + t • Y + (0 : ℝ) • X := by simp
+  rw [hcomb, F.fy_comb3 (by ring), F.fy_X, F.fy_Y]
+  ring
+
+theorem inner_sub_eq (p q r : Plane) :
+    ⟪p - q, r - q⟫ = (F.fx p - F.fx q) * (F.fx r - F.fx q) + (F.fy p - F.fy q) * (F.fy r - F.fy q) := by
+  have hpq : p - q = (F.fx p - F.fx q) • F.e1 + (F.fy p - F.fy q) • F.e2 := by
+    conv_lhs => rw [← F.pt_fx_fy p, ← F.pt_fx_fy q]
+    simp only [pt, sub_smul]; abel
+  have hrq : r - q = (F.fx r - F.fx q) • F.e1 + (F.fy r - F.fy q) • F.e2 := by
+    conv_lhs => rw [← F.pt_fx_fy r, ← F.pt_fx_fy q]
+    simp only [pt, sub_smul]; abel
+  rw [hpq, hrq, inner_add_left, inner_add_right, inner_add_right,
+    inner_smul_left, inner_smul_left, inner_smul_left, inner_smul_left,
+    inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right,
+    F.he11, F.he22, F.he12, F.he21]
+  simp
+
+theorem dist_sq_eq (p q : Plane) :
+    dist p q ^ 2 = (F.fx p - F.fx q) ^ 2 + (F.fy p - F.fy q) ^ 2 := by
+  rw [dist_eq_norm, ← real_inner_self_eq_norm_sq, F.inner_sub_eq]
+  ring
+
+theorem continuous_pt : Continuous (fun z : ℝ × ℝ => F.pt z.1 z.2) := by
+  unfold pt
+  exact (continuous_const.add (continuous_fst.smul continuous_const)).add
+    (continuous_snd.smul continuous_const)
+
+end Frame
+
+/-! ## Simplex coordinates and congruence of angles -/
+
+noncomputable def basisOf (s : Tr) : AffineBasis (Fin 3) ℝ Plane :=
+  ⟨s.points, s.independent,
+    s.independent.affineSpan_eq_top_iff_card_eq_finrank_add_one.mpr (by simp)⟩
+
+theorem basisOf_coe (s : Tr) : ⇑(basisOf s) = s.points := rfl
+
+theorem closedInterior_eq_hull (s : Tr) : s.closedInterior = convexHull ℝ (Set.range s.points) := by
+  simp
+
+theorem mem_closedInterior_iff (s : Tr) (p : Plane) :
+    p ∈ s.closedInterior ↔
+      ∃ c : Fin 3 → ℝ, (∀ k, 0 ≤ c k) ∧ (∑ k, c k = 1) ∧ ∑ k, c k • s.points k = p := by
+  rw [closedInterior_eq_hull]
+  constructor
+  · intro hp
+    let S : Set Plane :=
+      {q | ∃ c : Fin 3 → ℝ, (∀ k, 0 ≤ c k) ∧ (∑ k, c k = 1) ∧ ∑ k, c k • s.points k = q}
+    have hsub : Set.range s.points ⊆ S := by
+      rintro q ⟨k, rfl⟩
+      refine ⟨fun j => if j = k then 1 else 0, fun j => by dsimp only; split_ifs <;> norm_num,
+        by simp, by simp⟩
+    have hconv : Convex ℝ S := by
+      rintro x ⟨cx, hcx0, hcx1, hcx⟩ y ⟨cy, hcy0, hcy1, hcy⟩ a b ha hb hab
+      refine ⟨fun k => a * cx k + b * cy k, fun k => by positivity [hcx0 k, hcy0 k], ?_, ?_⟩
+      · rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hcx1, hcy1]; linarith
+      · simp_rw [add_smul, mul_smul]
+        rw [Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.smul_sum, hcx, hcy]
+    exact convexHull_min hsub hconv hp
+  · rintro ⟨c, hc0, hcsum, hceq⟩
+    have hconv : Convex ℝ (convexHull ℝ (Set.range s.points)) := convex_convexHull ℝ _
+    have hmem : ∀ k : Fin 3, s.points k ∈ convexHull ℝ (Set.range s.points) :=
+      fun k => subset_convexHull ℝ _ ⟨k, rfl⟩
+    rw [← hceq, Fin.sum_univ_three]
+    rw [Fin.sum_univ_three] at hcsum
+    by_cases h01 : c 0 + c 1 = 0
+    · have hc00 : c 0 = 0 := by linarith [hc0 0, hc0 1]
+      have hc10 : c 1 = 0 := by linarith [hc0 0, hc0 1]
+      have hc21 : c 2 = 1 := by linarith
+      rw [hc00, hc10, hc21, zero_smul, zero_smul, one_smul, zero_add, zero_add]
+      exact hmem 2
+    · have h01pos : 0 < c 0 + c 1 := lt_of_le_of_ne (by linarith [hc0 0, hc0 1]) (Ne.symm h01)
+      have hq : (c 0 / (c 0 + c 1)) • s.points 0 + (c 1 / (c 0 + c 1)) • s.points 1 ∈
+          convexHull ℝ (Set.range s.points) :=
+        hconv (hmem 0) (hmem 1) (div_nonneg (hc0 0) h01pos.le) (div_nonneg (hc0 1) h01pos.le)
+          (by field_simp)
+      have hcomb := hconv hq (hmem 2) h01pos.le (hc0 2) (by linarith)
+      have heq : (c 0 + c 1) • ((c 0 / (c 0 + c 1)) • s.points 0 +
+          (c 1 / (c 0 + c 1)) • s.points 1) + c 2 • s.points 2 =
+          c 0 • s.points 0 + c 1 • s.points 1 + c 2 • s.points 2 := by
+        rw [smul_add, smul_smul, smul_smul, mul_div_cancel₀ _ h01, mul_div_cancel₀ _ h01]
+      rwa [heq] at hcomb
+
+theorem mem_interior_closedInterior_iff (s : Tr) (p : Plane) :
+    p ∈ interior s.closedInterior ↔
+      ∃ c : Fin 3 → ℝ, (∀ k, 0 < c k) ∧ (∑ k, c k = 1) ∧ ∑ k, c k • s.points k = p := by
+  rw [closedInterior_eq_hull, ← basisOf_coe s, AffineBasis.interior_convexHull]
+  constructor
+  · intro h
+    refine ⟨fun k => (basisOf s).coord k p, h, (basisOf s).sum_coord_apply_eq_one p, ?_⟩
+    have hcomb := (basisOf s).affineCombination_coord_eq_self p
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ ((basisOf s).sum_coord_apply_eq_one p)] at hcomb
+    simpa [basisOf_coe] using hcomb
+  · rintro ⟨c, hc0, hcsum, hceq⟩ k
+    have hcomb : Finset.univ.affineCombination ℝ (basisOf s) c = p := by
+      rw [Finset.affineCombination_eq_linear_combination _ _ _ hcsum]
+      simpa [basisOf_coe] using hceq
+    rw [← hcomb, AffineBasis.coord_apply_combination_of_mem _ (Finset.mem_univ k) hcsum]
+    exact hc0 k
+
+theorem mem_closedInterior_of_three (s : Tr) {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
+    {ci cj cl : ℝ} (hci : 0 ≤ ci) (hcj : 0 ≤ cj) (hcl : 0 ≤ cl) (hsum : ci + cj + cl = 1) :
+    ci • s.points i + cj • s.points j + cl • s.points l ∈ s.closedInterior := by
+  rw [mem_closedInterior_iff]
+  let c : Fin 3 → ℝ := fun k => if k = i then ci else if k = j then cj else cl
+  have hall : ∀ k : Fin 3, k = i ∨ k = j ∨ k = l := by
+    intro k; fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases k <;> simp_all
+  refine ⟨c, ?_, ?_, ?_⟩
+  · intro k; dsimp only [c]; split_ifs <;> assumption
+  · have h3 : (Finset.univ : Finset (Fin 3)) = {i, j, l} := by
+      ext k; simp [hall k]
+    rw [h3, Finset.sum_insert (by simp [hij, hil]), Finset.sum_insert (by simp [hjl]), Finset.sum_singleton]
+    simp [c, hij.symm, hil.symm, hjl.symm]; linarith
+  · have h3 : (Finset.univ : Finset (Fin 3)) = {i, j, l} := by
+      ext k; simp [hall k]
+    rw [h3, Finset.sum_insert (by simp [hij, hil]), Finset.sum_insert (by simp [hjl]), Finset.sum_singleton]
+    simp [c, hij.symm, hil.symm, hjl.symm]; abel
+
+theorem mem_interior_of_three (s : Tr) {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
+    {ci cj cl : ℝ} (hci : 0 < ci) (hcj : 0 < cj) (hcl : 0 < cl) (hsum : ci + cj + cl = 1) :
+    ci • s.points i + cj • s.points j + cl • s.points l ∈ interior s.closedInterior := by
+  rw [mem_interior_closedInterior_iff]
+  let c : Fin 3 → ℝ := fun k => if k = i then ci else if k = j then cj else cl
+  have hall : ∀ k : Fin 3, k = i ∨ k = j ∨ k = l := by
+    intro k; fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases k <;> simp_all
+  refine ⟨c, ?_, ?_, ?_⟩
+  · intro k; dsimp only [c]; split_ifs <;> assumption
+  · have h3 : (Finset.univ : Finset (Fin 3)) = {i, j, l} := by
+      ext k; simp [hall k]
+    rw [h3, Finset.sum_insert (by simp [hij, hil]), Finset.sum_insert (by simp [hjl]), Finset.sum_singleton]
+    simp [c, hij.symm, hil.symm, hjl.symm]; linarith
+  · have h3 : (Finset.univ : Finset (Fin 3)) = {i, j, l} := by
+      ext k; simp [hall k]
+    rw [h3, Finset.sum_insert (by simp [hij, hil]), Finset.sum_insert (by simp [hjl]), Finset.sum_singleton]
+    simp [c, hij.symm, hil.symm, hjl.symm]; abel
+
+theorem exists_three_of_mem_closedInterior (s : Tr) {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
+    {p : Plane} (hp : p ∈ s.closedInterior) :
+    ∃ ci cj cl : ℝ, 0 ≤ ci ∧ 0 ≤ cj ∧ 0 ≤ cl ∧ ci + cj + cl = 1 ∧
+      ci • s.points i + cj • s.points j + cl • s.points l = p := by
+  rw [mem_closedInterior_iff] at hp
+  obtain ⟨c, hc0, hcsum, hceq⟩ := hp
+  have hall : ∀ k : Fin 3, k = i ∨ k = j ∨ k = l := by
+    intro k; fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases k <;> simp_all
+  have h3 : (Finset.univ : Finset (Fin 3)) = {i, j, l} := by
+    ext k; simp [hall k]
+  rw [h3, Finset.sum_insert (by simp [hij, hil]), Finset.sum_insert (by simp [hjl]), Finset.sum_singleton] at hcsum hceq
+  exact ⟨c i, c j, c l, hc0 i, hc0 j, hc0 l, by linarith, by rw [← hceq]; abel⟩
+
+theorem cos_angle_eq_law_cos (A B C : Plane) :
+    Real.cos (EuclideanGeometry.angle A B C) =
+      (dist A B ^ 2 + dist C B ^ 2 - dist A C ^ 2) / (2 * dist A B * dist C B) := by
+  by_cases hAB : A = B
+  · subst hAB; simp [EuclideanGeometry.angle]
+  by_cases hCB : C = B
+  · subst hCB; simp [EuclideanGeometry.angle]
+  have h1 : dist A B ≠ 0 := dist_ne_zero.mpr hAB
+  have h2 : dist C B ≠ 0 := dist_ne_zero.mpr hCB
+  rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle]
+  have hlaw : dist A C ^ 2 = dist A B ^ 2 + dist C B ^ 2 - 2 * ⟪A -ᵥ B, C -ᵥ B⟫ := by
+    have hAC : A -ᵥ C = (A -ᵥ B) - (C -ᵥ B) := by simp [vsub_eq_sub]
+    rw [dist_eq_norm_vsub, dist_eq_norm_vsub, dist_eq_norm_vsub, hAC, norm_sub_sq_real]
+    ring
+  rw [hlaw, ← dist_eq_norm_vsub, ← dist_eq_norm_vsub]
+  field_simp
+  ring
+
+theorem cos_angle_congruent (f : Plane ≃ᵢ Plane) (A B C : Plane) :
+    Real.cos (EuclideanGeometry.angle (f A) (f B) (f C)) =
+      Real.cos (EuclideanGeometry.angle A B C) := by
+  rw [cos_angle_eq_law_cos, cos_angle_eq_law_cos, f.dist_eq, f.dist_eq, f.dist_eq]
+
+theorem tri_angle_pos (M : Tr) (k : Fin 3) :
+    0 < EuclideanGeometry.angle (M.points (k + 1)) (M.points k) (M.points (k + 2)) := by
+  have hge := EuclideanGeometry.angle_nonneg (M.points (k + 1)) (M.points k) (M.points (k + 2))
+  rcases eq_or_lt_of_le hge with h0 | hpos
+  · exfalso
+    have hsb := InnerProductGeometry.angle_eq_zero_iff.mp h0.symm
+    obtain ⟨-, r, hr, hvec⟩ := hsb
+    have hcomb : (r - 1) • M.points k + (-r) • M.points (k + 1) + (1 : ℝ) • M.points (k + 2) = 0 := by
+      simp only [vsub_eq_sub] at hvec
+      have h1 : M.points (k + 2) - M.points k = r • (M.points (k + 1) - M.points k) := hvec
+      rw [smul_sub] at h1
+      rw [sub_smul, neg_smul, one_smul]
+      linear_combination (norm := module) h1
+    let w : Fin 3 → ℝ := fun i =>
+      if i = k then r - 1 else if i = k + 1 then -r else 1
+    have h1 : k ≠ k + 1 := by fin_cases k <;> decide
+    have h2 : k ≠ k + 2 := by fin_cases k <;> decide
+    have h3 : k + 1 ≠ k + 2 := by fin_cases k <;> decide
+    have hall : ∀ i : Fin 3, i = k ∨ i = k + 1 ∨ i = k + 2 := by
+      intro i; fin_cases k <;> fin_cases i <;> simp
+    have hu3 : (Finset.univ : Finset (Fin 3)) = {k, k + 1, k + 2} := by
+      ext i; simp [hall i]
+    have hwsum : ∑ i : Fin 3, w i = 0 := by
+      rw [hu3, Finset.sum_insert (by simp [h1, h2]), Finset.sum_insert (by simp [h3]), Finset.sum_singleton]
+      simp [w, h1.symm, h2.symm, h3.symm]
+    have hwpts : ∑ i : Fin 3, w i • M.points i = 0 := by
+      rw [hu3, Finset.sum_insert (by simp [h1, h2]), Finset.sum_insert (by simp [h3]), Finset.sum_singleton]
+      simp only [w, ite_true, if_neg h1.symm, if_neg h2.symm, if_neg h3.symm]
+      rw [← add_assoc]; exact hcomb
+    have hzero := affineIndependent_iff.mp M.independent Finset.univ w hwsum hwpts (k + 2) (Finset.mem_univ _)
+    simp [w, h2.symm, h3.symm] at hzero
+  · exact hpos
+
+theorem tri_angle_sum (M : Tr) :
+    EuclideanGeometry.angle (M.points 1) (M.points 0) (M.points 2) +
+    EuclideanGeometry.angle (M.points 2) (M.points 1) (M.points 0) +
+    EuclideanGeometry.angle (M.points 0) (M.points 2) (M.points 1) = Real.pi := by
+  have h10 : M.points 1 ≠ M.points 0 := fun h => by
+    have := M.independent.injective h; exact absurd this (by decide)
+  have key := EuclideanGeometry.angle_add_angle_add_angle_eq_pi (V := Plane)
+    (p₁ := M.points 0) (p₂ := M.points 1) (M.points 2) h10
+  rw [EuclideanGeometry.angle_comm (V := Plane) (M.points 1) (M.points 0) (M.points 2),
+      EuclideanGeometry.angle_comm (V := Plane) (M.points 2) (M.points 1) (M.points 0),
+      EuclideanGeometry.angle_comm (V := Plane) (M.points 0) (M.points 2) (M.points 1)]
+  linarith [key]
+
+theorem tri_cos_sum_zero_eq_zero (M : Tr) {k1 k2 : Fin 3}
+    (h : Real.cos (EuclideanGeometry.angle (M.points (k1 + 1)) (M.points k1) (M.points (k1 + 2))) +
+         Real.cos (EuclideanGeometry.angle (M.points (k2 + 1)) (M.points k2) (M.points (k2 + 2))) = 0) :
+    Real.cos (EuclideanGeometry.angle (M.points (k1 + 1)) (M.points k1) (M.points (k1 + 2))) = 0 ∧
+    k1 = k2 := by
+  set θ : Fin 3 → ℝ := fun k =>
+    EuclideanGeometry.angle (M.points (k + 1)) (M.points k) (M.points (k + 2))
+  have hpos : ∀ k, 0 < θ k := fun k => tri_angle_pos M k
+  have hle : ∀ k, θ k ≤ Real.pi := fun k => EuclideanGeometry.angle_le_pi _ _ _
+  have hsum : θ 0 + θ 1 + θ 2 = Real.pi := tri_angle_sum M
+  have hcos : Real.cos (θ k1) = Real.cos (Real.pi - θ k2) := by
+    rw [Real.cos_pi_sub]; linarith
+  have heq : θ k1 = Real.pi - θ k2 :=
+    Real.injOn_cos ⟨(hpos k1).le, hle k1⟩ ⟨by linarith [hle k2], by linarith [hpos k2]⟩ hcos
+  have hk : k1 = k2 := by
+    by_contra hne
+    fin_cases k1 <;> fin_cases k2 <;> simp_all <;> linarith [hpos 0, hpos 1, hpos 2]
+  subst hk
+  have hpi2 : θ k1 = Real.pi / 2 := by linarith
+  exact ⟨by change Real.cos (θ k1) = 0; rw [hpi2, Real.cos_pi_div_two], rfl⟩
+
+theorem tri_not_two_right (M : Tr) {k1 k2 : Fin 3} (hne : k1 ≠ k2)
+    (h1 : Real.cos (EuclideanGeometry.angle (M.points (k1 + 1)) (M.points k1) (M.points (k1 + 2))) = 0)
+    (h2 : Real.cos (EuclideanGeometry.angle (M.points (k2 + 1)) (M.points k2) (M.points (k2 + 2))) = 0) :
+    False := by
+  have := (tri_cos_sum_zero_eq_zero M (k1 := k1) (k2 := k2) (by linarith)).2
+  exact hne this
+
+theorem cos_angle_of_perm (M s : Tr) (f : Plane ≃ᵢ Plane) (σ : Equiv.Perm (Fin 3))
+    (hf : ∀ k, f (s.points k) = M.points (σ k))
+    {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
+    Real.cos (EuclideanGeometry.angle (s.points j) (s.points i) (s.points l)) =
+      Real.cos (EuclideanGeometry.angle (M.points (σ i + 1)) (M.points (σ i)) (M.points (σ i + 2))) := by
+  rw [← cos_angle_congruent f, hf j, hf i, hf l]
+  have h1 : σ j ≠ σ i := fun e => hij (σ.injective e).symm
+  have h2 : σ l ≠ σ i := fun e => hil (σ.injective e).symm
+  have h3 : σ j ≠ σ l := fun e => hjl (σ.injective e)
+  have hcases : (σ j = σ i + 1 ∧ σ l = σ i + 2) ∨ (σ j = σ i + 2 ∧ σ l = σ i + 1) := by
+    generalize σ i = a at h1 h2; generalize σ j = b at h1 h3; generalize σ l = c at h2 h3
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all
+  rcases hcases with ⟨e1, e2⟩ | ⟨e1, e2⟩
+  · rw [e1, e2]
+  · rw [e1, e2, EuclideanGeometry.angle_comm]
+
+/-! ## Strict extreme points of a triangle -/
+
+theorem strict_max_mem_vertices (T : Tr) (L : Plane → ℝ)
+    (hL : ∀ {c0 c1 c2 : ℝ}, c0 + c1 + c2 = 1 → ∀ p0 p1 p2,
+      L (c0 • p0 + c1 • p1 + c2 • p2) = c0 * L p0 + c1 * L p1 + c2 * L p2)
+    {q : Plane} (hq : q ∈ T.closedInterior) (hmax : ∀ z ∈ T.closedInterior, z ≠ q → L z < L q) :
+    q ∈ ({T.points 0, T.points 1, T.points 2} : Finset Plane) := by
+  obtain ⟨c0, c1, c2, h0, h1, h2, hsum, hcomb⟩ :=
+    exists_three_of_mem_closedInterior T (i := 0) (j := 1) (l := 2) (by decide) (by decide) (by decide) hq
+  have hp : ∀ k : Fin 3, T.points k ∈ T.closedInterior := fun k => by
+    rw [mem_closedInterior_iff]
+    refine ⟨fun j => if j = k then 1 else 0, fun j => by dsimp only; split_ifs <;> norm_num,
+      by simp, by simp⟩
+  have hle : ∀ k : Fin 3, L (T.points k) ≤ L q := fun k => by
+    by_cases he : T.points k = q
+    · rw [he]
+    · exact (hmax _ (hp k) he).le
+  have hLq : L q = c0 * L (T.points 0) + c1 * L (T.points 1) + c2 * L (T.points 2) := by
+    rw [← hcomb, hL hsum]
+  by_contra hnot
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
+  have hlt0 : L (T.points 0) < L q := hmax _ (hp 0) (Ne.symm hnot.1)
+  have hlt1 : L (T.points 1) < L q := hmax _ (hp 1) (Ne.symm hnot.2.1)
+  have hlt2 : L (T.points 2) < L q := hmax _ (hp 2) (Ne.symm hnot.2.2)
+  have hstrict : c0 * L (T.points 0) + c1 * L (T.points 1) + c2 * L (T.points 2) <
+      (c0 + c1 + c2) * L q := by
+    rcases eq_or_lt_of_le h0 with rfl | h0'
+    · rcases eq_or_lt_of_le h1 with rfl | h1'
+      · have h2' : 0 < c2 := by linarith
+        nlinarith
+      · nlinarith
+    · nlinarith
+  rw [hsum, one_mul] at hstrict
+  linarith
+
+/-! ## Supported tile representation in frame coordinates -/
+
+structure TileData {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY) (s : Tr) where
+  iL : Fin 3
+  iR : Fin 3
+  iW : Fin 3
+  hLR : iL ≠ iR
+  hLW : iL ≠ iW
+  hRW : iR ≠ iW
   a : ℝ
   b : ℝ
-  c : ℝ
-  h : ℝ
+  wx : ℝ
+  wy : ℝ
   hab : a < b
-  hh : 0 < h
-
-namespace FlatTriangle
-
-def lower (T : FlatTriangle) (y : ℝ) : ℝ := T.a + y * ((T.c-T.a)/T.h)
-def upper (T : FlatTriangle) (y : ℝ) : ℝ := T.b + y * ((T.c-T.b)/T.h)
-
-def cell (T : FlatTriangle) : Set Plane :=
-  {p | 0 ≤ p.2 ∧ p.2 ≤ T.h ∧ T.lower p.2 ≤ p.1 ∧ p.1 ≤ T.upper p.2}
-
-def core (T : FlatTriangle) : Set Plane :=
-  {p | 0 < p.2 ∧ p.2 < T.h ∧ T.lower p.2 < p.1 ∧ p.1 < T.upper p.2}
-
-@[simp] theorem lower_zero (T : FlatTriangle) : T.lower 0 = T.a := by simp [lower]
-@[simp] theorem upper_zero (T : FlatTriangle) : T.upper 0 = T.b := by simp [upper]
-
-@[simp] theorem lower_height (T : FlatTriangle) : T.lower T.h = T.c := by
-  dsimp [lower]
-  field_simp [ne_of_gt T.hh] <;> ring
-
-@[simp] theorem upper_height (T : FlatTriangle) : T.upper T.h = T.c := by
-  dsimp [upper]
-  field_simp [ne_of_gt T.hh] <;> ring
-
-theorem lower_affine (T : FlatTriangle) (x y s t : ℝ) (hst : s+t=1) :
-    T.lower (s*x+t*y) = s*T.lower x+t*T.lower y := by
-  dsimp [lower]
-  calc
-    _ = (s+t)*T.a + (s*x+t*y)*((T.c-T.a)/T.h) := by rw [hst]; ring
-    _ = _ := by ring
-
-theorem upper_affine (T : FlatTriangle) (x y s t : ℝ) (hst : s+t=1) :
-    T.upper (s*x+t*y) = s*T.upper x+t*T.upper y := by
-  dsimp [upper]
-  calc
-    _ = (s+t)*T.b + (s*x+t*y)*((T.c-T.b)/T.h) := by rw [hst]; ring
-    _ = _ := by ring
-
-theorem width (T : FlatTriangle) (y : ℝ) :
-    T.upper y-T.lower y = (T.b-T.a)*(1-y/T.h) := by
-  dsimp [lower,upper]
-  ring
-
-theorem cell_convex (T : FlatTriangle) : Convex ℝ T.cell := by
-  intro p hp q hq s t hs ht hst
-  rcases hp with ⟨hp0,hph,hpl,hpr⟩
-  rcases hq with ⟨hq0,hqh,hql,hqr⟩
-  change 0 ≤ s*p.2+t*q.2 ∧ s*p.2+t*q.2 ≤ T.h ∧
-    T.lower (s*p.2+t*q.2) ≤ s*p.1+t*q.1 ∧ s*p.1+t*q.1 ≤ T.upper (s*p.2+t*q.2)
-  rw [T.lower_affine _ _ _ _ hst,T.upper_affine _ _ _ _ hst]
-  refine ⟨add_nonneg (mul_nonneg hs hp0) (mul_nonneg ht hq0), ?_, ?_, ?_⟩
-  · calc
-      s*p.2+t*q.2 ≤ s*T.h+t*T.h := add_le_add (mul_le_mul_of_nonneg_left hph hs)
-        (mul_le_mul_of_nonneg_left hqh ht)
-      _ = T.h := by rw [← add_mul,hst,one_mul]
-  · exact add_le_add (mul_le_mul_of_nonneg_left hpl hs) (mul_le_mul_of_nonneg_left hql ht)
-  · exact add_le_add (mul_le_mul_of_nonneg_left hpr hs) (mul_le_mul_of_nonneg_left hqr ht)
-
-theorem cell_closed (T : FlatTriangle) : IsClosed T.cell := by
-  have hl : Continuous (fun p : Plane => T.lower p.2) := by unfold lower; fun_prop
-  have hr : Continuous (fun p : Plane => T.upper p.2) := by unfold upper; fun_prop
-  exact (isClosed_le continuous_const continuous_snd).inter
-    ((isClosed_le continuous_snd continuous_const).inter
-      ((isClosed_le hl continuous_fst).inter (isClosed_le continuous_fst hr)))
-
-theorem core_open (T : FlatTriangle) : IsOpen T.core := by
-  have hl : Continuous (fun p : Plane => T.lower p.2) := by unfold lower; fun_prop
-  have hr : Continuous (fun p : Plane => T.upper p.2) := by unfold upper; fun_prop
-  exact (isOpen_lt continuous_const continuous_snd).inter
-    ((isOpen_lt continuous_snd continuous_const).inter
-      ((isOpen_lt hl continuous_fst).inter (isOpen_lt continuous_fst hr)))
-
-theorem core_subset_cell (T : FlatTriangle) : T.core ⊆ T.cell := by
-  intro p hp
-  exact ⟨hp.1.le,hp.2.1.le,hp.2.2.1.le,hp.2.2.2.le⟩
-
-theorem core_subset_interior (T : FlatTriangle) : T.core ⊆ interior T.cell := by
-  intro p hp
-  rw [mem_interior_iff_mem_nhds]
-  exact Filter.mem_of_superset (T.core_open.mem_nhds hp) T.core_subset_cell
-
-@[simp] theorem base_slice (T : FlatTriangle) : {x : ℝ | (x,0) ∈ T.cell} = Set.Icc T.a T.b := by
-  ext x
-  simp [cell,le_of_lt T.hh]
-
-theorem horizontal_slice (T : FlatTriangle) (y : ℝ) (hy : 0 ≤ y) (hyh : y ≤ T.h) :
-    {x : ℝ | (x,y) ∈ T.cell} = Set.Icc (T.lower y) (T.upper y) := by
-  ext x
-  simp [cell,hy,hyh]
-
-theorem apex_mem (T : FlatTriangle) : (T.c,T.h) ∈ T.cell := by
-  simp [cell,le_of_lt T.hh]
-
-theorem width_mul (T : FlatTriangle) (y : ℝ) :
-    T.h*(T.upper y-T.lower y) = (T.b-T.a)*(T.h-y) := by
-  dsimp [lower,upper]
-  field_simp [ne_of_gt T.hh] <;> ring
-
-theorem lower_lt_upper (T : FlatTriangle) (y : ℝ) (hy : y < T.h) :
-    T.lower y < T.upper y := by
-  have hp : 0 < (T.b-T.a)*(T.h-y) := mul_pos (sub_pos.mpr T.hab) (sub_pos.mpr hy)
-  have hm := T.width_mul y
-  have hh := T.hh
-  nlinarith
-
-theorem core_nonempty (T : FlatTriangle) : T.core.Nonempty := by
-  have hh := T.hh
-  have hy : T.h/2 < T.h := by linarith
-  have hw := T.lower_lt_upper (T.h/2) hy
-  refine ⟨((T.lower (T.h/2)+T.upper (T.h/2))/2,T.h/2), ?_⟩
-  change 0 < T.h/2 ∧ T.h/2 < T.h ∧
-    T.lower (T.h/2) < (T.lower (T.h/2)+T.upper (T.h/2))/2 ∧
-      (T.lower (T.h/2)+T.upper (T.h/2))/2 < T.upper (T.h/2)
-  exact ⟨by linarith,hy,by linarith,by linarith⟩
-
-end FlatTriangle
-end SupportedTiling
-
-/- Independently written helper module: FrameMetric. -/
-
-namespace SupportedTiling
-
-abbrev EPlane := EuclideanSpace ℝ (Fin 2)
-
-def normSquare (u : EPlane) : ℝ := (u 0)^2+(u 1)^2
-
-def rotate (u p : EPlane) : Plane :=
-  (u 0*p 0+u 1*p 1,-u 1*p 0+u 0*p 1)
-
-def pairDistSquare (p q : Plane) : ℝ := (p.1-q.1)^2+(p.2-q.2)^2
-
-theorem dist_sq_coordinates (p q : EPlane) :
-    dist p q ^ 2 = (p 0-q 0)^2+(p 1-q 1)^2 := by
-  rw [dist_eq_norm,EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_two]
-  rfl
-
-theorem rotate_dist_square (u p q : EPlane) :
-    pairDistSquare (rotate u p) (rotate u q) = normSquare u * dist p q ^ 2 := by
-  rw [dist_sq_coordinates]
-  dsimp [pairDistSquare,rotate,normSquare]
-  ring
-
-theorem normSquare_pos {u : EPlane} (hu : u ≠ 0) : 0 < normSquare u := by
-  have hn : normSquare u ≠ 0 := by
-    intro hz
-    apply hu
-    have h₀ : u 0 = 0 := by dsimp [normSquare] at hz; nlinarith [sq_nonneg (u 0),sq_nonneg (u 1)]
-    have h₁ : u 1 = 0 := by dsimp [normSquare] at hz; nlinarith [sq_nonneg (u 0),sq_nonneg (u 1)]
-    ext i
-    fin_cases i <;> simp [h₀,h₁]
-  have hnn : 0 ≤ normSquare u := add_nonneg (sq_nonneg _) (sq_nonneg _)
-  rcases lt_or_eq_of_le hnn with hp | he
-  · exact hp
-  · exact False.elim (hn he.symm)
-
-end SupportedTiling
-
-/- Independently written helper module: FrameEquiv. -/
-
-namespace SupportedTiling
-
-def rotateLinear (u : EPlane) : EPlane →ₗ[ℝ] Plane where
-  toFun := rotate u
-  map_add' p q := by
-    apply Prod.ext <;> simp [rotate] <;> ring
-  map_smul' s p := by
-    apply Prod.ext <;> simp [rotate] <;> ring
-
-theorem rotate_injective (u : EPlane) (hu : u ≠ 0) : Function.Injective (rotate u) := by
-  intro p q he
-  have hd := rotate_dist_square u p q
-  rw [he] at hd
-  have hz : pairDistSquare (rotate u q) (rotate u q) = 0 := by simp [pairDistSquare]
-  rw [hz] at hd
-  have hs : dist p q ^ 2 = 0 := (mul_eq_zero.mp hd.symm).resolve_left (ne_of_gt (normSquare_pos hu))
-  exact dist_eq_zero.mp ((pow_eq_zero_iff (by decide : 2 ≠ 0)).mp hs)
-
-def rotateEquiv (u : EPlane) (hu : u ≠ 0) : EPlane ≃ₗ[ℝ] Plane :=
-  (rotateLinear u).linearEquivOfInjective (rotate_injective u hu) (by
-    simp [EPlane,Plane,Module.finrank_prod])
-
-@[simp] theorem rotateEquiv_apply (u : EPlane) (hu : u ≠ 0) (p : EPlane) :
-    rotateEquiv u hu p = rotate u p := rfl
-
-def frameEquiv (X Y : EPlane) (hXY : X ≠ Y) : EPlane ≃ᵃ[ℝ] Plane :=
-  (AffineEquiv.constVAdd ℝ EPlane (-X)).trans
-    (rotateEquiv (Y-X) (sub_ne_zero.mpr (Ne.symm hXY))).toAffineEquiv
-
-@[simp] theorem frameEquiv_apply (X Y : EPlane) (hXY : X ≠ Y) (p : EPlane) :
-    frameEquiv X Y hXY p = rotate (Y-X) (p-X) := by
-  change rotate (Y-X) (-X+p) = rotate (Y-X) (p-X)
-  congr 1
-  rw [sub_eq_add_neg,add_comm]
-
-def frameHomeomorph (X Y : EPlane) (hXY : X ≠ Y) : EPlane ≃ₜ Plane :=
-  (Homeomorph.subRight X).trans
-    (rotateEquiv (Y-X) (sub_ne_zero.mpr (Ne.symm hXY))).toContinuousLinearEquiv.toHomeomorph
-
-@[simp] theorem frameHomeomorph_apply (X Y : EPlane) (hXY : X ≠ Y) (p : EPlane) :
-    frameHomeomorph X Y hXY p = frameEquiv X Y hXY p :=
-  (frameEquiv_apply X Y hXY p).symm
-
-theorem frameEquiv_continuous (X Y : EPlane) (hXY : X ≠ Y) :
-    Continuous (frameEquiv X Y hXY) := by
-  change Continuous (fun p => frameEquiv X Y hXY p)
-  have hr := (rotateEquiv (Y-X) (sub_ne_zero.mpr (Ne.symm hXY))).toContinuousLinearEquiv.continuous
-  simpa only [LinearEquiv.coe_toContinuousLinearEquiv',rotateEquiv_apply,Function.comp_def,
-    frameEquiv_apply] using hr.comp (show Continuous (fun p : EPlane => p-X) from
-      continuous_id.sub continuous_const)
-
-theorem frameEquiv_dist_square (X Y : EPlane) (hXY : X ≠ Y) (p q : EPlane) :
-    pairDistSquare (frameEquiv X Y hXY p) (frameEquiv X Y hXY q) =
-      normSquare (Y-X) * dist p q ^ 2 := by
-  simp only [frameEquiv_apply,rotate_dist_square,dist_sub_right]
-
-theorem frameEquiv_left (X Y : EPlane) (hXY : X ≠ Y) :
-    frameEquiv X Y hXY X = (0,0) := by simp [rotate]
-
-theorem frameEquiv_right (X Y : EPlane) (hXY : X ≠ Y) :
-    frameEquiv X Y hXY Y = (normSquare (Y-X),0) := by
-  simp only [frameEquiv_apply]
-  apply Prod.ext <;> dsimp [rotate,normSquare] <;> ring
-
-end SupportedTiling
-
-/- Independently written helper module: CongruenceCounting. -/
-
-open scoped BigOperators
-
-namespace SupportedTiling
-namespace FlatTriangle
-
-def edgeSum (T : FlatTriangle) : ℝ :=
-  (T.b-T.a)^2+(T.c-T.a)^2+(T.c-T.b)^2+2*T.h^2
-
-def areaSquare (T : FlatTriangle) : ℝ := (T.b-T.a)^2*T.h^2
-
-theorem edgeSum_identity (T : FlatTriangle) :
-    2*T.edgeSum = 3*(T.b-T.a)^2+(T.a+T.b-2*T.c)^2+4*T.h^2 := by
-  dsimp [edgeSum]
-  ring
-
-theorem fan_card_le_two {ι : Type*} [Fintype ι] (Ts : ι → FlatTriangle) (c h : ℝ)
-    (hc : ∀ i, (Ts i).c = c) (hh : ∀ i, (Ts i).h = h)
-    (hdis : ∀ i j, i ≠ j → Disjoint (Ts i).core (Ts j).core)
-    (hsum : ∀ i j, (Ts i).edgeSum = (Ts j).edgeSum)
-    (harea : ∀ i j, (Ts i).areaSquare = (Ts j).areaSquare) :
-    Fintype.card ι ≤ 2 := by
-  classical
-  by_contra hsmall
-  have hne : Fintype.card ι ≠ 0 := by intro hz; simp [hz] at hsmall
-  haveI : Nonempty ι := Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero hne)
-  let i₀ : ι := Classical.arbitrary ι
-  have hp : 0 < h := by simpa only [hh i₀] using (Ts i₀).hh
-  have hpn : h ≠ 0 := ne_of_gt hp
-  have hw (i : ι) : (Ts i).b-(Ts i).a = (Ts i₀).b-(Ts i₀).a := by
-    have he := harea i i₀
-    dsimp [areaSquare] at he
-    rw [hh i,hh i₀] at he
-    have hs : ((Ts i).b-(Ts i).a)^2 = ((Ts i₀).b-(Ts i₀).a)^2 :=
-      mul_right_cancel₀ (pow_ne_zero 2 hpn) he
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hs with he | he
-    · exact he
-    · have hi := (Ts i).hab
-      have h0 := (Ts i₀).hab
-      linarith
-  let z : ι → ℝ := fun i => (Ts i).a+(Ts i).b-2*c
-  have hz (i : ι) : (z i)^2 = (z i₀)^2 := by
-    have hi := (Ts i).edgeSum_identity
-    have h0 := (Ts i₀).edgeSum_identity
-    rw [hc i,hh i] at hi
-    rw [hc i₀,hh i₀] at h0
-    have hs := hsum i i₀
-    have hwi := congrArg (fun x : ℝ => x^2) (hw i)
-    dsimp [z]
-    nlinarith
-  have hinj : Function.Injective z := by
-    intro i j he
-    by_contra hij
-    have hi := hw i
-    have hj := hw j
-    dsimp [z] at he
-    have ha : (Ts i).a = (Ts j).a := by linarith
-    have hb : (Ts i).b = (Ts j).b := by linarith
-    have hcore : (Ts i).core = (Ts j).core := by
-      ext p
-      simp only [core,lower,upper,ha,hb,hc i,hc j,hh i,hh j]
-    obtain ⟨p,hpi⟩ := (Ts i).core_nonempty
-    have hpj : p ∈ (Ts j).core := hcore ▸ hpi
-    exact Set.disjoint_left.mp (hdis i j hij) hpi hpj
-  have himage : Finset.univ.image z ⊆ ({z i₀,-z i₀} : Finset ℝ) := by
-    intro x hx
-    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hz i) with he | he
-    · exact Finset.mem_insert.mpr (Or.inl he)
-    · exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr he))
-  have hpair : ({z i₀,-z i₀} : Finset ℝ).card ≤ 2 := by
-    exact Finset.card_le_two
-  have hcard := (Finset.card_le_card himage).trans hpair
-  rw [Finset.card_image_of_injective _ hinj,Finset.card_univ] at hcard
-  exact hsmall hcard
-
-end FlatTriangle
-end SupportedTiling
-
-/- Independently written helper module: CongruenceMetric. -/
-
-open scoped BigOperators
-namespace SupportedTiling
-
-def edgeMoment (n : ℕ) (P : Fin 3 → EPlane) : ℝ :=
-  ∑ i, ∑ j, (dist (P i) (P j)^2)^n
-
-def pairMoment (n : ℕ) (P : Fin 3 → Plane) : ℝ :=
-  ∑ i, ∑ j, pairDistSquare (P i) (P j)^n
-
-theorem double_sum_perm (σ : Equiv.Perm (Fin 3)) (f : Fin 3 → Fin 3 → ℝ) :
-    (∑ i, ∑ j, f (σ i) (σ j)) = ∑ i, ∑ j, f i j := by
-  calc
-    _ = ∑ i, ∑ j, f (σ i) j := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact Equiv.sum_comp σ (f (σ i))
-    _ = _ := Equiv.sum_comp σ (fun i => ∑ j, f i j)
-
-theorem congruent_edgeMoment (n : ℕ) (P Q : Fin 3 → EPlane)
-    (f : EPlane ≃ᵢ EPlane) (σ : Equiv.Perm (Fin 3))
-    (hf : ∀ i, f (P i) = Q (σ i)) : edgeMoment n P = edgeMoment n Q := by
-  unfold edgeMoment
-  calc
-    _ = ∑ i, ∑ j, (dist (Q (σ i)) (Q (σ j))^2)^n := by
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [← hf i,← hf j,f.dist_eq]
-    _ = _ := double_sum_perm σ (fun i j => (dist (Q i) (Q j)^2)^n)
-
-theorem frame_pairMoment (n : ℕ) (P : Fin 3 → EPlane)
-    (X Y : EPlane) (hXY : X ≠ Y) :
-    pairMoment n (fun i => frameEquiv X Y hXY (P i)) =
-      normSquare (Y-X)^n * edgeMoment n P := by
-  simp only [pairMoment,edgeMoment,frameEquiv_dist_square,mul_pow,Finset.mul_sum]
-
-namespace FlatTriangle
-
-def vertices (T : FlatTriangle) : Fin 3 → Plane := ![(T.a,0),(T.b,0),(T.c,T.h)]
-
-theorem pairMoment_one (T : FlatTriangle) : pairMoment 1 T.vertices = 2*T.edgeSum := by
-  norm_num [pairMoment,vertices,Fin.sum_univ_succ,pairDistSquare,edgeSum]
-  ring
-
-theorem heron_moment (T : FlatTriangle) :
-    pairMoment 1 T.vertices ^ 2 - 4*pairMoment 2 T.vertices = 16*T.areaSquare := by
-  norm_num [pairMoment,vertices,Fin.sum_univ_succ,pairDistSquare,areaSquare]
-  ring
-
-theorem same_invariants_of_moments (T U : FlatTriangle)
-    (h₁ : pairMoment 1 T.vertices = pairMoment 1 U.vertices)
-    (h₂ : pairMoment 2 T.vertices = pairMoment 2 U.vertices) :
-    T.edgeSum = U.edgeSum ∧ T.areaSquare = U.areaSquare := by
+  hwy : wy ≠ 0
+  hpL : s.points iL = F.pt a 0
+  hpR : s.points iR = F.pt b 0
+  hpW : s.points iW = F.pt wx wy
+
+noncomputable def mkTileData {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY) (s : Tr)
+    (k : Fin 3) (hsub : segment ℝ (s.points k) (s.points (k + 1)) ⊆ segment ℝ X Y) :
+    TileData F s := by
+  have hk1 : k ≠ k + 1 := by fin_cases k <;> decide
+  have hk2 : k ≠ k + 2 := by fin_cases k <;> decide
+  have hk12 : k + 1 ≠ k + 2 := by fin_cases k <;> decide
+  have hfy0 : F.fy (s.points k) = 0 := F.fy_eq_zero_of_mem_segment (hsub (left_mem_segment ℝ _ _))
+  have hfy1 : F.fy (s.points (k + 1)) = 0 := F.fy_eq_zero_of_mem_segment (hsub (right_mem_segment ℝ _ _))
+  have hfxne : F.fx (s.points k) ≠ F.fx (s.points (k + 1)) := by
+    intro hfx
+    have hpt : s.points k = s.points (k + 1) := by
+      rw [← F.pt_fx_fy (s.points k), ← F.pt_fx_fy (s.points (k + 1)), hfx, hfy0, hfy1]
+    exact hk1 (s.independent.injective hpt)
+  have hfy2 : F.fy (s.points (k + 2)) ≠ 0 := by
+    intro h0
+    set x0 := F.fx (s.points k)
+    set x1 := F.fx (s.points (k + 1))
+    set x2 := F.fx (s.points (k + 2))
+    set t := (x2 - x0) / (x1 - x0)
+    have hdx : x1 - x0 ≠ 0 := sub_ne_zero.mpr hfxne.symm
+    have hpt2 : (1 - t) • s.points k + t • s.points (k + 1) = s.points (k + 2) := by
+      have hcomb : (1 - t) • s.points k + t • s.points (k + 1) =
+          (1 - t) • s.points k + t • s.points (k + 1) + (0 : ℝ) • s.points k := by simp
+      rw [← F.pt_fx_fy ((1 - t) • s.points k + t • s.points (k + 1)), ← F.pt_fx_fy (s.points (k + 2))]
+      congr 1
+      · rw [hcomb, F.fx_comb3 (by ring)]
+        change (1 - t) * x0 + t * x1 + 0 * x0 = x2
+        simp only [t]; field_simp [hdx]; ring
+      · rw [hcomb, F.fy_comb3 (by ring), hfy0, hfy1, h0]; ring
+    let w : Fin 3 → ℝ := fun i => if i = k then 1 - t else if i = k + 1 then t else -1
+    have hall : ∀ i : Fin 3, i = k ∨ i = k + 1 ∨ i = k + 2 := by
+      intro i; fin_cases k <;> fin_cases i <;> simp
+    have hu3 : (Finset.univ : Finset (Fin 3)) = {k, k + 1, k + 2} := by
+      ext i; simp [hall i]
+    have hwsum : ∑ i : Fin 3, w i = 0 := by
+      rw [hu3, Finset.sum_insert (by simp [hk1, hk2]), Finset.sum_insert (by simp [hk12]), Finset.sum_singleton]
+      simp [w, hk1.symm, hk2.symm, hk12.symm]; ring
+    have hwpts : ∑ i : Fin 3, w i • s.points i = 0 := by
+      rw [hu3, Finset.sum_insert (by simp [hk1, hk2]), Finset.sum_insert (by simp [hk12]), Finset.sum_singleton]
+      simp only [w, ite_true, if_neg hk1.symm, if_neg hk2.symm, if_neg hk12.symm, neg_smul, one_smul]
+      rw [← add_assoc, hpt2]; abel
+    have hzero := affineIndependent_iff.mp s.independent Finset.univ w hwsum hwpts (k + 2) (Finset.mem_univ _)
+    simp [w, hk2.symm, hk12.symm] at hzero
+  by_cases hlt : F.fx (s.points k) < F.fx (s.points (k + 1))
+  · exact
+      { iL := k, iR := k + 1, iW := k + 2
+        hLR := hk1, hLW := hk2, hRW := hk12
+        a := F.fx (s.points k), b := F.fx (s.points (k + 1))
+        wx := F.fx (s.points (k + 2)), wy := F.fy (s.points (k + 2))
+        hab := hlt, hwy := hfy2
+        hpL := by rw [← hfy0, F.pt_fx_fy]
+        hpR := by rw [← hfy1, F.pt_fx_fy]
+        hpW := (F.pt_fx_fy _).symm }
+  · have hgt : F.fx (s.points (k + 1)) < F.fx (s.points k) :=
+      lt_of_le_of_ne (not_lt.mp hlt) hfxne.symm
+    exact
+      { iL := k + 1, iR := k, iW := k + 2
+        hLR := hk1.symm, hLW := hk12, hRW := hk2
+        a := F.fx (s.points (k + 1)), b := F.fx (s.points k)
+        wx := F.fx (s.points (k + 2)), wy := F.fy (s.points (k + 2))
+        hab := hgt, hwy := hfy2
+        hpL := by rw [← hfy1, F.pt_fx_fy]
+        hpR := by rw [← hfy0, F.pt_fx_fy]
+        hpW := (F.pt_fx_fy _).symm }
+
+namespace TileData
+variable {X Y : Plane} {hXY : X ≠ Y} {F : Frame X Y hXY} {s : Tr} (td : TileData F s)
+
+theorem mem_closed_of_coords {x y : ℝ}
+    (hW : 0 ≤ y / td.wy)
+    (hL : 0 ≤ ((td.b - x) - (y / td.wy) * (td.b - td.wx)) / (td.b - td.a))
+    (hR : 0 ≤ ((x - td.a) - (y / td.wy) * (td.wx - td.a)) / (td.b - td.a)) :
+    F.pt x y ∈ s.closedInterior := by
+  have hba : td.b - td.a ≠ 0 := sub_ne_zero.mpr td.hab.ne'
+  set cW := y / td.wy
+  set cL := ((td.b - x) - cW * (td.b - td.wx)) / (td.b - td.a)
+  set cR := ((x - td.a) - cW * (td.wx - td.a)) / (td.b - td.a)
+  have hsum : cL + cR + cW = 1 := by simp only [cL, cR]; field_simp; ring
+  have hpt : cL • s.points td.iL + cR • s.points td.iR + cW • s.points td.iW = F.pt x y := by
+    rw [← F.pt_fx_fy (cL • s.points td.iL + cR • s.points td.iR + cW • s.points td.iW)]
+    congr 1
+    · rw [F.fx_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fx_pt, F.fx_pt, F.fx_pt]
+      simp only [cL, cR]; field_simp; ring
+    · rw [F.fy_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fy_pt, F.fy_pt, F.fy_pt]
+      simp only [cW]; field_simp [td.hwy]; ring
+  rw [← hpt]
+  exact mem_closedInterior_of_three s td.hLR td.hLW td.hRW hL hR hW hsum
+
+theorem mem_interior_of_coords {x y : ℝ}
+    (hW : 0 < y / td.wy)
+    (hL : 0 < ((td.b - x) - (y / td.wy) * (td.b - td.wx)) / (td.b - td.a))
+    (hR : 0 < ((x - td.a) - (y / td.wy) * (td.wx - td.a)) / (td.b - td.a)) :
+    F.pt x y ∈ interior s.closedInterior := by
+  have hba : td.b - td.a ≠ 0 := sub_ne_zero.mpr td.hab.ne'
+  set cW := y / td.wy
+  set cL := ((td.b - x) - cW * (td.b - td.wx)) / (td.b - td.a)
+  set cR := ((x - td.a) - cW * (td.wx - td.a)) / (td.b - td.a)
+  have hsum : cL + cR + cW = 1 := by simp only [cL, cR]; field_simp; ring
+  have hpt : cL • s.points td.iL + cR • s.points td.iR + cW • s.points td.iW = F.pt x y := by
+    rw [← F.pt_fx_fy (cL • s.points td.iL + cR • s.points td.iR + cW • s.points td.iW)]
+    congr 1
+    · rw [F.fx_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fx_pt, F.fx_pt, F.fx_pt]
+      simp only [cL, cR]; field_simp; ring
+    · rw [F.fy_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fy_pt, F.fy_pt, F.fy_pt]
+      simp only [cW]; field_simp [td.hwy]; ring
+  rw [← hpt]
+  exact mem_interior_of_three s td.hLR td.hLW td.hRW hL hR hW hsum
+
+theorem coords_of_mem {p : Plane} (hp : p ∈ s.closedInterior) :
+    ∃ cL cR cW : ℝ, 0 ≤ cL ∧ 0 ≤ cR ∧ 0 ≤ cW ∧ cL + cR + cW = 1 ∧
+      F.fx p = cL * td.a + cR * td.b + cW * td.wx ∧ F.fy p = cW * td.wy := by
+  obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hcomb⟩ :=
+    exists_three_of_mem_closedInterior s td.hLR td.hLW td.hRW hp
+  refine ⟨cL, cR, cW, hL, hR, hW, hsum, ?_, ?_⟩
+  · rw [← hcomb, F.fx_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fx_pt, F.fx_pt, F.fx_pt]
+  · rw [← hcomb, F.fy_comb3 hsum, td.hpL, td.hpR, td.hpW, F.fy_pt, F.fy_pt, F.fy_pt]; ring
+
+theorem fy_nonneg_of_pos (hpos : 0 < td.wy) {p : Plane} (hp : p ∈ s.closedInterior) :
+    0 ≤ F.fy p := by
+  obtain ⟨-, -, cW, -, -, hW, -, -, hfy⟩ := td.coords_of_mem hp
+  rw [hfy]; positivity
+
+theorem fy_nonpos_of_neg (hneg : td.wy < 0) {p : Plane} (hp : p ∈ s.closedInterior) :
+    F.fy p ≤ 0 := by
+  obtain ⟨-, -, cW, -, -, hW, -, -, hfy⟩ := td.coords_of_mem hp
+  rw [hfy]; nlinarith
+
+theorem mem_base_of_fy_zero {p : Plane} (hp : p ∈ s.closedInterior) (hy : F.fy p = 0) :
+    td.a ≤ F.fx p ∧ F.fx p ≤ td.b := by
+  obtain ⟨cL, cR, cW, hL, hR, -, hsum, hfx, hfy⟩ := td.coords_of_mem hp
+  have hcW : cW = 0 := (mul_eq_zero.mp (hfy.symm.trans hy)).resolve_right td.hwy
+  rw [hcW] at hsum hfx
+  have hsum' : cL + cR = 1 := by linarith
+  have hfx' : F.fx p = cL * td.a + cR * td.b := by linarith
+  have hba := td.hab.le
   constructor
-  · rw [pairMoment_one,pairMoment_one] at h₁
-    linarith
-  · have ht := T.heron_moment
-    have hu := U.heron_moment
-    rw [h₁,h₂] at ht
-    linarith
+  · have h1 : F.fx p - td.a = cR * (td.b - td.a) := by linear_combination hfx' + td.a * hsum'
+    linarith [mul_nonneg hR (sub_nonneg.mpr hba)]
+  · have h2 : td.b - F.fx p = cL * (td.b - td.a) := by linear_combination -hfx' - td.b * hsum'
+    linarith [mul_nonneg hL (sub_nonneg.mpr hba)]
 
-end FlatTriangle
-end SupportedTiling
-
-/- Independently written helper module: FlatCellHull. -/
-
-open Set
-open scoped BigOperators
-namespace SupportedTiling.FlatTriangle
-
-theorem vertices_mem (T : FlatTriangle) (i : Fin 3) : T.vertices i ∈ T.cell := by
-  fin_cases i
-  · simp [vertices,cell,T.hh.le,T.hab.le]
-  · simp [vertices,cell,T.hh.le,T.hab.le]
-  · exact T.apex_mem
-
-theorem cell_eq_convexHull (T : FlatTriangle) :
-    T.cell = convexHull ℝ (range T.vertices) := by
-  apply Subset.antisymm
-  · intro p hp
-    let wl : ℝ := (T.upper p.2-p.1)/(T.b-T.a)
-    let wr : ℝ := (p.1-T.lower p.2)/(T.b-T.a)
-    let wt : ℝ := p.2/T.h
-    let w : Fin 3 → ℝ := ![wl,wr,wt]
-    have hW : 0 < T.b-T.a := sub_pos.mpr T.hab
-    have hWn := ne_of_gt hW
-    have hhn := ne_of_gt T.hh
-    have hw : ∀ i ∈ (Finset.univ : Finset (Fin 3)), 0 ≤ w i := by
-      intro i _
-      fin_cases i
-      · exact div_nonneg (sub_nonneg.mpr hp.2.2.2) hW.le
-      · exact div_nonneg (sub_nonneg.mpr hp.2.2.1) hW.le
-      · exact div_nonneg hp.1 T.hh.le
-    have hsum : ∑ i ∈ (Finset.univ : Finset (Fin 3)), w i = 1 := by
-      simp [Fin.sum_univ_succ,w]
-      dsimp [wl,wr,wt,lower,upper]
-      field_simp [hWn,hhn]
-      ring
-    have hm := (convex_convexHull ℝ (range T.vertices)).sum_mem hw hsum
-      (fun i _ => subset_convexHull ℝ _ (mem_range_self i))
-    have hid : (∑ i ∈ (Finset.univ : Finset (Fin 3)), w i • T.vertices i) = p := by
-      apply Prod.ext
-      · simp [Fin.sum_univ_succ,w,vertices,wl,wr,wt,lower,upper]
-        field_simp [hWn,hhn]
-        ring
-      · simp [Fin.sum_univ_succ,w,vertices,wl,wr,wt]
-        field_simp [hhn]
-    exact hid ▸ hm
-  · exact convexHull_min (range_subset_iff.mpr T.vertices_mem) T.cell_convex
-
-end SupportedTiling.FlatTriangle
-
-/- Independently written helper module: SliceBase. -/
-
-open Set Filter
-open scoped Topology
-
-namespace SupportedTiling
-namespace FlatTriangle
-
-theorem eventually_core_at_base (T : FlatTriangle) (x : ℝ) (hx : x ∈ Ioo T.a T.b) :
-    ∀ᶠ y in 𝓝[>] (0 : ℝ), (x,y) ∈ T.core := by
-  have hl : ∀ᶠ y in 𝓝 (0 : ℝ), T.lower y < x :=
-    (isOpen_lt (by unfold lower; fun_prop) continuous_const).mem_nhds (by simpa using hx.1)
-  have hr : ∀ᶠ y in 𝓝 (0 : ℝ), x < T.upper y :=
-    (isOpen_lt continuous_const (by unfold upper; fun_prop)).mem_nhds (by simpa using hx.2)
-  have hh : ∀ᶠ y in 𝓝 (0 : ℝ), y < T.h := isOpen_Iio.mem_nhds T.hh
-  have hpos : ∀ᶠ y in 𝓝[>] (0 : ℝ), 0 < y := self_mem_nhdsWithin
-  change ∀ᶠ y in 𝓝[>] (0 : ℝ), 0 < y ∧ y < T.h ∧ T.lower y < x ∧ x < T.upper y
-  exact hpos.and ((hh.filter_mono nhdsWithin_le_nhds).and
-    ((hl.filter_mono nhdsWithin_le_nhds).and (hr.filter_mono nhdsWithin_le_nhds)))
-
-theorem disjoint_base_of_disjoint_core (T U : FlatTriangle) (h : Disjoint T.core U.core) :
-    Disjoint (Ioo T.a T.b) (Ioo U.a U.b) := by
-  apply Set.disjoint_left.mpr
-  intro x hx hxu
-  have he := (T.eventually_core_at_base x hx).and (U.eventually_core_at_base x hxu)
-  obtain ⟨y,hyt,hyu⟩ := he.exists
-  exact Set.disjoint_left.mp h hyt hyu
-
-theorem cell_subset_closure_positive (T : FlatTriangle) :
-    T.cell ⊆ closure (T.cell ∩ {p : Plane | 0 < p.2}) := by
-  intro p hp
-  have hopen : openSegment ℝ (T.c,T.h) p ⊆ T.cell ∩ {q : Plane | 0 < q.2} := by
-    rintro q ⟨s,t,hs,ht,hst,rfl⟩
-    refine ⟨T.cell_convex T.apex_mem hp hs.le ht.le hst, ?_⟩
-    change 0 < s*T.h+t*p.2
-    exact add_pos_of_pos_of_nonneg (mul_pos hs T.hh) (mul_nonneg ht.le hp.1)
-  exact closure_mono hopen (segment_subset_closure_openSegment (right_mem_segment ℝ _ _))
-
-theorem closure_positive_eq (T : FlatTriangle) :
-    closure (T.cell ∩ {p : Plane | 0 < p.2}) = T.cell := by
-  apply Set.Subset.antisymm
-  · exact closure_minimal inter_subset_left T.cell_closed
-  · exact T.cell_subset_closure_positive
-
-end FlatTriangle
-
-theorem horizontal_slice_convex {C : Set Plane} (hC : Convex ℝ C) (y : ℝ) :
-    Convex ℝ {x : ℝ | (x,y) ∈ C} := by
-  intro x hx z hz s t hs ht hst
-  change (s*x+t*z,y) ∈ C
-  have he : s • (x,y)+t • (z,y) = (s*x+t*z,y) := by
-    apply Prod.ext
-    · rfl
-    · change s*y+t*y = y
-      rw [← add_mul,hst,one_mul]
-  rw [← he]
-  exact hC hx hz hs ht hst
-
-end SupportedTiling
-
-/- Independently written helper module: IntervalWidth. -/
-
-open Set MeasureTheory
-open scoped BigOperators
-
-namespace SupportedTiling
-
-theorem interval_union_length {ι : Type*} [Fintype ι] (a b : ι → ℝ)
-    (hab : ∀ i, a i ≤ b i)
-    (hd : ∀ i j, i ≠ j → Disjoint (Ioo (a i) (b i)) (Ioo (a j) (b j))) :
-    volume.real (⋃ i, Icc (a i) (b i)) = ∑ i, (b i-a i) := by
-  classical
-  have haed : Set.Pairwise (↑(Finset.univ : Finset ι))
-      (fun i j => AEDisjoint volume (Icc (a i) (b i)) (Icc (a j) (b j))) := by
-    intro i hi j hj hij
-    exact (hd i j hij).aedisjoint.congr Ioo_ae_eq_Icc.symm Ioo_ae_eq_Icc.symm
-  have hm := measureReal_biUnion_finset₀ (μ := (volume : Measure ℝ))
-    (s := (Finset.univ : Finset ι)) (f := fun i => Icc (a i) (b i)) haed
-    (fun _ _ => measurableSet_Icc.nullMeasurableSet) (fun _ _ => by simp)
-  calc
-    volume.real (⋃ i, Icc (a i) (b i)) = ∑ i, volume.real (Icc (a i) (b i)) := by
-      simpa using hm
-    _ = ∑ i, (b i-a i) := Finset.sum_congr rfl (fun i _ => Real.volume_real_Icc_of_le (hab i))
-
-theorem sum_lengths_of_interval_cover {ι : Type*} [Fintype ι] (a b : ι → ℝ)
-    (hab : ∀ i, a i ≤ b i)
-    (hd : ∀ i j, i ≠ j → Disjoint (Ioo (a i) (b i)) (Ioo (a j) (b j)))
-    (L R : ℝ) (hLR : L ≤ R) (hcover : (⋃ i, Icc (a i) (b i)) = Icc L R) :
-    ∑ i, (b i-a i) = R-L := by
-  have hm := interval_union_length a b hab hd
-  rw [hcover, Real.volume_real_Icc_of_le hLR] at hm
-  exact hm.symm
-
-theorem cover_width_le_sum {ι : Type*} [Fintype ι] (a b : ι → ℝ)
-    (hab : ∀ i, a i ≤ b i) (L R : ℝ) (hLR : L ≤ R)
-    (hcover : Icc L R ⊆ ⋃ i, Icc (a i) (b i)) :
-    R-L ≤ ∑ i, (b i-a i) := by
-  have hu : (volume : Measure ℝ) (⋃ i, Icc (a i) (b i)) ≤
-      ∑ i, (volume : Measure ℝ) (Icc (a i) (b i)) := by
-    simpa only [tsum_fintype] using
-      (measure_iUnion_le (μ := (volume : Measure ℝ)) (fun i => Icc (a i) (b i)))
-  have hm := (measure_mono hcover).trans hu
-  have hnn : 0 ≤ ∑ i, (b i-a i) := Finset.sum_nonneg (fun i _ => sub_nonneg.mpr (hab i))
-  have hs : (∑ i, ENNReal.ofReal (b i-a i)) = ENNReal.ofReal (∑ i, (b i-a i)) :=
-    (ENNReal.ofReal_sum_of_nonneg (fun i _ => sub_nonneg.mpr (hab i))).symm
-  have he : ENNReal.ofReal (R-L) ≤ ENNReal.ofReal (∑ i, (b i-a i)) := by
-    simpa only [Real.volume_Icc, hs] using hm
-  have hr := ENNReal.toReal_mono (by simp : ENNReal.ofReal (∑ i, (b i-a i)) ≠ ⊤) he
-  simpa only [ENNReal.toReal_ofReal (sub_nonneg.mpr hLR), ENNReal.toReal_ofReal hnn] using hr
-
-end SupportedTiling
-
-/- Independently written helper module: FanRigidity. -/
-
-open Set
-open scoped BigOperators
-
-namespace SupportedTiling
-
-def unionCells {ι : Type*} (Ts : ι → FlatTriangle) : Set Plane := ⋃ i, (Ts i).cell
-
-theorem slice_union_eq {ι : Type*} (Ts : ι → FlatTriangle) (y : ℝ)
-    (hy : 0 ≤ y) (hyh : ∀ i, y ≤ (Ts i).h) :
-    {x : ℝ | (x,y) ∈ unionCells Ts} =
-      ⋃ i, Icc ((Ts i).lower y) ((Ts i).upper y) := by
-  ext x
-  simp only [unionCells,Set.mem_iUnion,FlatTriangle.cell,Set.mem_setOf_eq,Set.mem_Icc]
-  constructor
-  · rintro ⟨i,_,_,hl,hr⟩
-    exact ⟨i,hl,hr⟩
-  · rintro ⟨i,hl,hr⟩
-    exact ⟨i,hy,hyh i,hl,hr⟩
-
-theorem base_union_eq {ι : Type*} (Ts : ι → FlatTriangle) :
-    {x : ℝ | (x,0) ∈ unionCells Ts} = ⋃ i, Icc (Ts i).a (Ts i).b := by
-  simpa only [FlatTriangle.lower_zero,FlatTriangle.upper_zero] using
-    slice_union_eq Ts 0 (le_refl 0) (fun i => (Ts i).hh.le)
-
-theorem convex_point_above_base {C : Set Plane} (hC : Convex ℝ C)
-    (a c H y : ℝ) (hH : 0 < H) (hy : 0 ≤ y) (hyH : y ≤ H)
-    (ha : (a,0) ∈ C) (hc : (c,H) ∈ C) :
-    (a+(c-a)*(y/H),y) ∈ C := by
-  have hl : 0 ≤ y/H := div_nonneg hy hH.le
-  have hr : y/H ≤ 1 := (div_le_iff₀ hH).mpr (by simpa using hyH)
-  have he : (1-y/H) • (a,0)+(y/H) • (c,H) = (a+(c-a)*(y/H),y) := by
-    apply Prod.ext
-    · change (1-y/H)*a+(y/H)*c = a+(c-a)*(y/H)
-      ring
-    · change (1-y/H)*0+(y/H)*H = y
-      field_simp [ne_of_gt hH] <;> ring
-  rw [← he]
-  exact hC ha hc (sub_nonneg.mpr hr) hl (by ring)
-
-theorem convex_horizontal_interval {C : Set Plane} (hC : Convex ℝ C)
-    (a b y : ℝ) (hab : a ≤ b) (ha : (a,y) ∈ C) (hb : (b,y) ∈ C) :
-    Icc a b ⊆ {x : ℝ | (x,y) ∈ C} := by
-  have hs := (horizontal_slice_convex hC y).segment_subset ha hb
-  rwa [segment_eq_Icc hab] at hs
-
-theorem height_rigidity {ι : Type*} [Fintype ι] (Ts : ι → FlatTriangle)
-    (hC : Convex ℝ (unionCells Ts)) (L R : ℝ) (hLR : L < R)
-    (hL : (L,0) ∈ unionCells Ts) (hR : (R,0) ∈ unionCells Ts)
-    (hbase : ∑ i, ((Ts i).b-(Ts i).a) = R-L)
-    (iH : ι) (hmax : ∀ i, (Ts i).h ≤ (Ts iH).h)
-    (y : ℝ) (hy : 0 < y) (hsmall : ∀ i, y < (Ts i).h) :
-    ∀ i, (Ts i).h = (Ts iH).h := by
-  classical
-  let H := (Ts iH).h
-  let c := (Ts iH).c
-  let ratio := y/H
-  have hH : 0 < H := (Ts iH).hh
-  have hyl : y < H := hsmall iH
-  have hl : ratio < 1 := (div_lt_iff₀ hH).mpr (by simpa using hyl)
-  have hlen : (R+(c-R)*ratio)-(L+(c-L)*ratio) = (R-L)*(1-ratio) := by ring
-  have hordered : L+(c-L)*ratio ≤ R+(c-R)*ratio := by
-    have hp : 0 < (R-L)*(1-ratio) := mul_pos (sub_pos.mpr hLR) (sub_pos.mpr hl)
-    linarith
-  have htop : (c,H) ∈ unionCells Ts := Set.mem_iUnion.mpr ⟨iH,(Ts iH).apex_mem⟩
-  have hleft := convex_point_above_base hC L c H y hH hy.le hyl.le hL htop
-  have hright := convex_point_above_base hC R c H y hH hy.le hyl.le hR htop
-  have hcover := convex_horizontal_interval hC _ _ _ hordered hleft hright
-  rw [slice_union_eq Ts y hy.le (fun i => (hsmall i).le)] at hcover
-  have hwidth := cover_width_le_sum (fun i => (Ts i).lower y) (fun i => (Ts i).upper y)
-    (fun i => ((Ts i).lower_lt_upper y (hsmall i)).le)
-    (L+(c-L)*ratio) (R+(c-R)*ratio) hordered hcover
-  rw [hlen] at hwidth
-  have hle (i : ι) : (Ts i).upper y-(Ts i).lower y ≤
-      ((Ts i).b-(Ts i).a)*(1-ratio) := by
-    have hd : y/H ≤ y/(Ts i).h :=
-      (div_le_div_iff₀ hH (Ts i).hh).mpr (mul_le_mul_of_nonneg_left (hmax i) hy.le)
-    rw [(Ts i).width]
-    exact mul_le_mul_of_nonneg_left (by dsimp [ratio]; linarith) (sub_nonneg.mpr (Ts i).hab.le)
-  have hsum : (∑ i, ((Ts i).b-(Ts i).a)*(1-ratio)) = (R-L)*(1-ratio) := by
-    rw [← Finset.sum_mul,hbase]
-  intro i
-  by_contra hne
-  have hlt : (Ts i).h < H := by
-    rcases lt_or_eq_of_le (hmax i) with hs | hs
-    · exact hs
-    · exact False.elim (hne hs)
-  have hd : y/H < y/(Ts i).h :=
-    (div_lt_div_iff₀ hH (Ts i).hh).mpr (mul_lt_mul_of_pos_left hlt hy)
-  have hstrict : (Ts i).upper y-(Ts i).lower y < ((Ts i).b-(Ts i).a)*(1-ratio) := by
-    rw [(Ts i).width]
-    apply mul_lt_mul_of_pos_left _ (sub_pos.mpr (Ts i).hab)
-    dsimp [ratio]
-    linarith
-  have ht := Finset.sum_lt_sum (fun j (_ : j ∈ (Finset.univ : Finset ι)) => hle j)
-    ⟨i,Finset.mem_univ i,hstrict⟩
-  rw [hsum] at ht
+theorem slope_le_of_pos (hpos : 0 < td.wy) {x y : ℝ} (hy : 0 < y)
+    (hp : F.pt x y ∈ s.closedInterior) :
+    (x - td.b) / y ≤ (td.wx - td.b) / td.wy := by
+  obtain ⟨cL, cR, cW, hL, -, hW, hsum, hfx, hfy⟩ := td.coords_of_mem hp
+  rw [F.fx_pt] at hfx; rw [F.fy_pt] at hfy
+  have hcW : cW = y / td.wy := by rw [eq_div_iff hpos.ne']; linarith
+  have h1 : x - td.b = cL * (td.a - td.b) + cW * (td.wx - td.b) := by
+    have : cR = 1 - cL - cW := by linarith
+    rw [hfx, this]; ring
+  have h2 : x - td.b ≤ cW * (td.wx - td.b) := by nlinarith [td.hab]
+  rw [hcW] at h2
+  rw [div_le_div_iff₀ hy hpos]
+  have h3 : (x - td.b) * td.wy ≤ y * (td.wx - td.b) := by
+    have := mul_le_mul_of_nonneg_right h2 hpos.le
+    rwa [div_mul_eq_mul_div, div_mul_cancel₀ _ hpos.ne'] at this
   linarith
 
-end SupportedTiling
-
-/- Independently written helper module: FiniteFan. -/
-
-open Set
-open scoped BigOperators
-namespace SupportedTiling
-
-theorem base_endpoints (T : FlatTriangle) : (T.a,0) ∈ T.cell ∧ (T.b,0) ∈ T.cell := by
-  simp [FlatTriangle.cell,T.hh.le,T.hab.le]
-
-theorem convex_base_interval {ι : Type*} [Fintype ι] [Nonempty ι]
-    (Ts : ι → FlatTriangle) (hC : Convex ℝ (unionCells Ts)) :
-    ∃ L R : ℝ, L < R ∧ (L,0) ∈ unionCells Ts ∧ (R,0) ∈ unionCells Ts ∧
-      (⋃ i, Icc (Ts i).a (Ts i).b) = Icc L R := by
-  classical
-  obtain ⟨iL,_,hmin⟩ := Finset.exists_min_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).a) Finset.univ_nonempty
-  obtain ⟨iR,_,hmax⟩ := Finset.exists_max_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).b) Finset.univ_nonempty
-  let L := (Ts iL).a
-  let R := (Ts iR).b
-  have hLR : L < R := (hmin iR (Finset.mem_univ iR)).trans_lt (Ts iR).hab
-  have hL : (L,0) ∈ unionCells Ts := mem_iUnion.mpr ⟨iL,(base_endpoints (Ts iL)).1⟩
-  have hR : (R,0) ∈ unionCells Ts := mem_iUnion.mpr ⟨iR,(base_endpoints (Ts iR)).2⟩
-  refine ⟨L,R,hLR,hL,hR,Subset.antisymm ?_ ?_⟩
-  · intro x hx
-    obtain ⟨i,hi⟩ := mem_iUnion.mp hx
-    exact ⟨(hmin i (Finset.mem_univ i)).trans hi.1,
-      hi.2.trans (hmax i (Finset.mem_univ i))⟩
-  · rw [← base_union_eq Ts]
-    exact convex_horizontal_interval hC L R 0 hLR.le hL hR
-
-theorem apex_slice_union_eq {ι : Type*} (Ts : ι → FlatTriangle)
-    (H : ℝ) (hheight : ∀ i, (Ts i).h = H) :
-    {x : ℝ | (x,H) ∈ unionCells Ts} = ⋃ i, Icc (Ts i).c (Ts i).c := by
-  ext x
-  simp only [unionCells,mem_iUnion,mem_setOf_eq]
-  constructor
-  · rintro ⟨i,hi⟩
-    refine ⟨i,?_⟩
-    rw [← hheight i] at hi
-    exact ⟨by simpa only [FlatTriangle.lower_height] using hi.2.2.1,
-      by simpa only [FlatTriangle.upper_height] using hi.2.2.2⟩
-  · rintro ⟨i,hi⟩
-    refine ⟨i,?_⟩
-    rw [← hheight i]
-    exact ⟨(Ts i).hh.le,le_rfl,
-      by simpa only [FlatTriangle.lower_height] using hi.1,
-      by simpa only [FlatTriangle.upper_height] using hi.2⟩
-
-theorem common_height_common_apex {ι : Type*} [Fintype ι]
-    (Ts : ι → FlatTriangle) (hC : Convex ℝ (unionCells Ts))
-    (H : ℝ) (hheight : ∀ i, (Ts i).h = H) (i₀ : ι) :
-    ∀ i, (Ts i).c = (Ts i₀).c := by
-  intro i
-  have hpoint (j : ι) : ((Ts j).c,H) ∈ unionCells Ts :=
-    mem_iUnion.mpr ⟨j,by rw [← hheight j]; exact (Ts j).apex_mem⟩
-  have hle (j k : ι) (hj : (Ts j).c ≤ (Ts k).c) : (Ts k).c ≤ (Ts j).c := by
-    have hc := convex_horizontal_interval hC _ _ H hj (hpoint j) (hpoint k)
-    rw [apex_slice_union_eq Ts H hheight] at hc
-    have hw := cover_width_le_sum (fun j => (Ts j).c) (fun j => (Ts j).c)
-      (fun _ => le_refl _) _ _ hj hc
-    simp only [sub_self,Finset.sum_const_zero] at hw
-    linarith
-  rcases le_total (Ts i).c (Ts i₀).c with h | h
-  · exact le_antisymm h (hle i i₀ h)
-  · exact le_antisymm (hle i₀ i h) h
-
-theorem convex_disjoint_fan_common_apex {ι : Type*} [Fintype ι] [Nonempty ι]
-    (Ts : ι → FlatTriangle) (hC : Convex ℝ (unionCells Ts))
-    (hdis : ∀ i j, i ≠ j → Disjoint (Ts i).core (Ts j).core) :
-    ∃ c H : ℝ, (∀ i, (Ts i).c = c) ∧ (∀ i, (Ts i).h = H) := by
-  classical
-  obtain ⟨L,R,hLR,hL,hR,hcover⟩ := convex_base_interval Ts hC
-  have hbase := sum_lengths_of_interval_cover (fun i => (Ts i).a) (fun i => (Ts i).b)
-    (fun i => (Ts i).hab.le)
-    (fun i j hij => FlatTriangle.disjoint_base_of_disjoint_core _ _ (hdis i j hij))
-    L R hLR.le hcover
-  obtain ⟨iH,_,hmax⟩ := Finset.exists_max_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).h) Finset.univ_nonempty
-  obtain ⟨im,_,hmin⟩ := Finset.exists_min_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).h) Finset.univ_nonempty
-  have hm := (Ts im).hh
-  have hsmall (i : ι) : (Ts im).h/2 < (Ts i).h := by
-    have hi := hmin i (Finset.mem_univ i)
-    linarith
-  have hh := height_rigidity Ts hC L R hLR hL hR hbase iH
-    (fun i => hmax i (Finset.mem_univ i)) ((Ts im).h/2) (by linarith) hsmall
-  exact ⟨(Ts iH).c,(Ts iH).h,common_height_common_apex Ts hC _ hh iH,hh⟩
-
-theorem convex_disjoint_congruent_fan_card_le_two {ι : Type*} [Fintype ι]
-    (Ts : ι → FlatTriangle) (hC : Convex ℝ (unionCells Ts))
-    (hdis : ∀ i j, i ≠ j → Disjoint (Ts i).core (Ts j).core)
-    (hsum : ∀ i j, (Ts i).edgeSum = (Ts j).edgeSum)
-    (harea : ∀ i j, (Ts i).areaSquare = (Ts j).areaSquare) :
-    Fintype.card ι ≤ 2 := by
-  classical
-  by_cases hne : Nonempty ι
-  · letI := hne
-    obtain ⟨c,H,hc,hh⟩ := convex_disjoint_fan_common_apex Ts hC hdis
-    exact FlatTriangle.fan_card_le_two Ts c H hc hh hdis hsum harea
-  · haveI : IsEmpty ι := not_nonempty_iff.mp hne
-    simp
-
-end SupportedTiling
-
-/- Independently written helper module: SplitConvex. -/
-
-open Set
-namespace SupportedTiling
-
-def reflect (p : Plane) : Plane := (p.1,-p.2)
-
-@[simp] theorem reflect_reflect (p : Plane) : reflect (reflect p) = p := by simp [reflect]
-
-def reflectLinear : Plane →ₗ[ℝ] Plane where
-  toFun := reflect
-  map_add' p q := by apply Prod.ext <;> simp [reflect] <;> ring
-  map_smul' s p := by apply Prod.ext <;> simp [reflect]
-
-theorem reflect_image_twice (S : Set Plane) : reflect '' (reflect '' S) = S := by
-  ext p
-  constructor
-  · rintro ⟨q,⟨r,hr,rfl⟩,rfl⟩
-    simpa using hr
-  · intro hp
-    exact ⟨reflect p,⟨p,hp,rfl⟩,reflect_reflect p⟩
-
-theorem convex_positive : Convex ℝ {p : Plane | 0 < p.2} := by
-  intro p hp q hq s t hs ht hst
-  change 0 < s*p.2+t*q.2
-  by_cases hsp : 0 < s
-  · exact add_pos_of_pos_of_nonneg (mul_pos hsp hp) (mul_nonneg ht hq.le)
-  · have hz : s = 0 := le_antisymm (le_of_not_gt hsp) hs
-    have htz : t = 1 := by linarith
-    simpa [hz,htz] using hq
-
-theorem positive_union_eq {ι κ : Type*} (A : ι → FlatTriangle) (B : κ → FlatTriangle) :
-    (unionCells A ∪ reflect '' unionCells B) ∩ {p : Plane | 0 < p.2} =
-      unionCells A ∩ {p : Plane | 0 < p.2} := by
-  ext p
-  constructor
-  · rintro ⟨h,hp⟩
-    rcases h with h | ⟨q,hq,rfl⟩
-    · exact ⟨h,hp⟩
-    · obtain ⟨i,hi⟩ := mem_iUnion.mp hq
-      have hz := hi.1
-      change 0 < -q.2 at hp
-      linarith
-  · rintro ⟨hp,hpos⟩
-    exact ⟨Or.inl hp,hpos⟩
-
-theorem union_closure_positive {ι : Type*} [Fintype ι] (A : ι → FlatTriangle) :
-    closure (unionCells A ∩ {p : Plane | 0 < p.2}) = unionCells A := by
-  apply Subset.antisymm
-  · exact closure_minimal inter_subset_left (isClosed_iUnion_of_finite (fun i => (A i).cell_closed))
-  · intro p hp
-    obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-    have hs : (A i).cell ∩ {p : Plane | 0 < p.2} ⊆
-        unionCells A ∩ {p : Plane | 0 < p.2} := by
-      rintro q ⟨hq,hpos⟩
-      exact ⟨mem_iUnion.mpr ⟨i,hq⟩,hpos⟩
-    exact closure_mono hs ((A i).cell_subset_closure_positive hi)
-
-theorem upper_fan_convex {ι κ : Type*} [Fintype ι]
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle)
-    (hC : Convex ℝ (unionCells A ∪ reflect '' unionCells B)) :
-    Convex ℝ (unionCells A) := by
-  have hp := (hC.inter convex_positive).closure
-  rw [positive_union_eq A B,union_closure_positive A] at hp
-  exact hp
-
-theorem lower_fan_convex {ι κ : Type*} [Fintype κ]
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle)
-    (hC : Convex ℝ (unionCells A ∪ reflect '' unionCells B)) :
-    Convex ℝ (unionCells B) := by
-  have hr := hC.linear_image reflectLinear
-  have he : reflectLinear '' (unionCells A ∪ reflect '' unionCells B) =
-      unionCells B ∪ reflect '' unionCells A := by
-    change reflect '' (unionCells A ∪ reflect '' unionCells B) = _
-    rw [image_union,reflect_image_twice,union_comm]
-  rw [he] at hr
-  exact upper_fan_convex B A hr
-
-theorem zero_in_closure_positive {C : Set Plane} (hC : Convex ℝ C)
-    (q p : Plane) (hq : q ∈ C) (hp : p ∈ C) (hqpos : 0 < q.2) (hpzero : p.2 = 0) :
-    p ∈ closure (C ∩ {r : Plane | 0 < r.2}) := by
-  have ho : openSegment ℝ q p ⊆ C ∩ {r : Plane | 0 < r.2} := by
-    rintro r ⟨s,t,hs,ht,hst,rfl⟩
-    refine ⟨hC hq hp hs.le ht.le hst,?_⟩
-    change 0 < s*q.2+t*p.2
-    rw [hpzero,mul_zero,add_zero]
-    exact mul_pos hs hqpos
-  exact closure_mono ho (segment_subset_closure_openSegment (right_mem_segment ℝ _ _))
-
-theorem upper_base_eq_global {ι κ : Type*} [Fintype ι] [Nonempty ι]
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle)
-    (hC : Convex ℝ (unionCells A ∪ reflect '' unionCells B)) :
-    {x : ℝ | (x,0) ∈ unionCells A} =
-      {x : ℝ | (x,0) ∈ unionCells A ∪ reflect '' unionCells B} := by
-  ext x
-  constructor
-  · exact Or.inl
-  · intro hx
-    let i := Classical.arbitrary ι
-    have hq : ((A i).c,(A i).h) ∈ unionCells A ∪ reflect '' unionCells B :=
-      Or.inl (mem_iUnion.mpr ⟨i,(A i).apex_mem⟩)
-    have hp := zero_in_closure_positive hC ((A i).c,(A i).h) (x,0) hq hx (A i).hh rfl
-    rw [positive_union_eq A B,union_closure_positive A] at hp
-    exact hp
-
-theorem common_base {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι] [Nonempty κ]
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle)
-    (hC : Convex ℝ (unionCells A ∪ reflect '' unionCells B)) :
-    {x : ℝ | (x,0) ∈ unionCells A} = {x : ℝ | (x,0) ∈ unionCells B} := by
-  have hr := hC.linear_image reflectLinear
-  have he : reflectLinear '' (unionCells A ∪ reflect '' unionCells B) =
-      unionCells B ∪ reflect '' unionCells A := by
-    change reflect '' (unionCells A ∪ reflect '' unionCells B) = _
-    rw [image_union,reflect_image_twice,union_comm]
-  rw [he] at hr
-  rw [upper_base_eq_global A B hC,upper_base_eq_global B A hr]
-  ext x
-  simp only [mem_setOf_eq,mem_union,mem_image]
-  have hz : reflect (x,0) = (x,0) := by simp [reflect]
-  constructor
-  · rintro (h | ⟨q,hq,hqx⟩)
-    · exact Or.inr ⟨(x,0),h,hz⟩
-    · have heq : q = (x,0) := by
-        have := congrArg reflect hqx
-        simpa [hz] using this
-      exact Or.inl (heq ▸ hq)
-  · rintro (h | ⟨q,hq,hqx⟩)
-    · exact Or.inr ⟨(x,0),h,hz⟩
-    · have heq : q = (x,0) := by
-        have := congrArg reflect hqx
-        simpa [hz] using this
-      exact Or.inl (heq ▸ hq)
-
-end SupportedTiling
-
-/- Independently written helper module: SupportedTriangle. -/
-
-open Set
-namespace SupportedTiling
-
-def orientedVertices (up : Bool) (T : FlatTriangle) : Fin 3 → Plane :=
-  if up then T.vertices else fun i => reflect (T.vertices i)
-
-def orientedCell (up : Bool) (T : FlatTriangle) : Set Plane :=
-  if up then T.cell else reflect '' T.cell
-
-theorem nonzero_apex_height (P : Fin 3 → Plane) (hP : AffineIndependent ℝ P)
-    (h₀ : (P 0).2 = 0) (h₁ : (P 1).2 = 0) : (P 2).2 ≠ 0 := by
-  intro hz
-  have hzero : ∀ i, (P i).2 = 0 := by intro i; fin_cases i <;> assumption
-  apply (affineIndependent_iff_not_collinear.mp hP)
-  rw [collinear_iff_exists_forall_eq_smul_vadd]
-  refine ⟨(0,0),(1,0),?_⟩
-  rintro q ⟨i,rfl⟩
-  refine ⟨(P i).1,?_⟩
-  apply Prod.ext <;> simp [hzero]
-
-theorem ordered_flat_representation (P : Fin 3 → Plane)
-    (h₀ : (P 0).2 = 0) (h₁ : (P 1).2 = 0)
-    (hab : (P 0).1 < (P 1).1) (h₂ : (P 2).2 ≠ 0) :
-    ∃ (T : FlatTriangle) (up : Bool), orientedVertices up T = P := by
-  by_cases hp : 0 < (P 2).2
-  · let T : FlatTriangle := ⟨(P 0).1,(P 1).1,(P 2).1,(P 2).2,hab,hp⟩
-    refine ⟨T,true,?_⟩
-    funext i
-    fin_cases i <;> apply Prod.ext <;> simp [orientedVertices,FlatTriangle.vertices,T,h₀,h₁]
-  · have hn : 0 < -(P 2).2 := by
-      have hle := le_of_not_gt hp
-      have hlt : (P 2).2 < 0 := lt_of_le_of_ne hle h₂
-      linarith
-    let T : FlatTriangle := ⟨(P 0).1,(P 1).1,(P 2).1,-(P 2).2,hab,hn⟩
-    refine ⟨T,false,?_⟩
-    funext i
-    fin_cases i <;> apply Prod.ext <;> simp [orientedVertices,FlatTriangle.vertices,T,reflect,h₀,h₁]
-
-theorem flat_representation (P : Fin 3 → Plane) (hP : AffineIndependent ℝ P)
-    (h₀ : (P 0).2 = 0) (h₁ : (P 1).2 = 0) :
-    ∃ (T : FlatTriangle) (up : Bool) (σ : Equiv.Perm (Fin 3)),
-      orientedVertices up T = P ∘ σ := by
-  have hne : (P 0).1 ≠ (P 1).1 := by
-    intro he
-    have hp : P 0 = P 1 := Prod.ext he (h₀.trans h₁.symm)
-    exact (by decide : (0 : Fin 3) ≠ 1) (hP.injective hp)
-  rcases lt_or_gt_of_ne hne with hl | hr
-  · obtain ⟨T,up,he⟩ := ordered_flat_representation P h₀ h₁ hl
-      (nonzero_apex_height P hP h₀ h₁)
-    exact ⟨T,up,Equiv.refl _,he⟩
-  · let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 1
-    have hswap₂ : σ 2 = 2 := by decide
-    have hs₀ : ((P ∘ σ) 0).2 = 0 := by simpa [σ] using h₁
-    have hs₁ : ((P ∘ σ) 1).2 = 0 := by simpa [σ] using h₀
-    have hsord : ((P ∘ σ) 0).1 < ((P ∘ σ) 1).1 := by simpa [σ] using hr
-    have hs₂ : ((P ∘ σ) 2).2 ≠ 0 := by
-      simpa only [Function.comp_apply,hswap₂] using nonzero_apex_height P hP h₀ h₁
-    obtain ⟨T,up,he⟩ := ordered_flat_representation (P ∘ σ) hs₀ hs₁ hsord hs₂
-    exact ⟨T,up,σ,he⟩
-
-theorem orientedCell_eq_convexHull (up : Bool) (T : FlatTriangle) :
-    orientedCell up T = convexHull ℝ (range (orientedVertices up T)) := by
-  cases up
-  · change reflect '' T.cell = convexHull ℝ (range (reflect ∘ T.vertices))
-    rw [T.cell_eq_convexHull]
-    rw [range_comp]
-    exact LinearMap.image_convexHull reflectLinear _
-  · exact T.cell_eq_convexHull
-
-theorem pairDistSquare_reflect (p q : Plane) :
-    pairDistSquare (reflect p) (reflect q) = pairDistSquare p q := by
-  dsimp [pairDistSquare,reflect]
-  ring
-
-theorem pairMoment_oriented (n : ℕ) (up : Bool) (T : FlatTriangle) :
-    pairMoment n (orientedVertices up T) = pairMoment n T.vertices := by
-  cases up <;> simp [pairMoment,orientedVertices,pairDistSquare_reflect]
-
-theorem pairMoment_perm (n : ℕ) (P : Fin 3 → Plane) (σ : Equiv.Perm (Fin 3)) :
-    pairMoment n (P ∘ σ) = pairMoment n P := by
-  exact double_sum_perm σ (fun i j => pairDistSquare (P i) (P j)^n)
-
-theorem core_subset_oriented_interior (up : Bool) (T : FlatTriangle) :
-    (if up then T.core else reflect '' T.core) ⊆ interior (orientedCell up T) := by
-  cases up
-  · have hr : IsOpenMap reflect := by
-      let e : Plane ≃ₜ Plane :=
-        { toFun := reflect, invFun := reflect,
-          left_inv := reflect_reflect, right_inv := reflect_reflect,
-          continuous_toFun := by change Continuous (fun p : Plane => (p.1,-p.2)); fun_prop,
-          continuous_invFun := by change Continuous (fun p : Plane => (p.1,-p.2)); fun_prop }
-      exact e.isOpenMap
-    intro p hp
-    change p ∈ interior (reflect '' T.cell)
-    have hs : reflect '' T.core ⊆ reflect '' interior T.cell := image_mono T.core_subset_interior
-    exact (hr.image_interior_subset T.cell) (hs hp)
-  · exact T.core_subset_interior
-
-end SupportedTiling
-
-/- Independently written helper module: TriangleFrame. -/
-
-open Set
-namespace SupportedTiling
-
-def cyclic (k : Fin 3) : Equiv.Perm (Fin 3) :=
-  Equiv.ofBijective (fun i => k+i) (by fin_cases k <;> decide)
-
-@[simp] theorem cyclic_apply (k i : Fin 3) : cyclic k i = k+i := rfl
-
-theorem frame_segment_zero (X Y : EPlane) (hXY : X ≠ Y)
-    (z : EPlane) (hz : z ∈ segment ℝ X Y) : (frameEquiv X Y hXY z).2 = 0 := by
-  have hm : frameEquiv X Y hXY z ∈ segment ℝ (frameEquiv X Y hXY X) (frameEquiv X Y hXY Y) := by
-    let f := (frameEquiv X Y hXY).toAffineMap
-    have hi : f z ∈ f '' segment ℝ X Y := mem_image_of_mem f hz
-    rw [image_segment ℝ f X Y] at hi
-    exact hi
-  rw [frameEquiv_left,frameEquiv_right] at hm
-  obtain ⟨s,t,_,_,_,he⟩ := hm
-  have h₂ := congrArg Prod.snd he
-  simpa using h₂.symm
-
-theorem frame_supported_triangle (P : Fin 3 → EPlane) (hP : AffineIndependent ℝ P)
-    (X Y : EPlane) (hXY : X ≠ Y) (k : Fin 3)
-    (hedge : segment ℝ (P k) (P (k+1)) ⊆ segment ℝ X Y) :
-    ∃ (T : FlatTriangle) (up : Bool) (σ : Equiv.Perm (Fin 3)),
-      orientedVertices up T = (frameEquiv X Y hXY ∘ P) ∘ σ := by
-  let Q := (frameEquiv X Y hXY ∘ P) ∘ cyclic k
-  have hQ : AffineIndependent ℝ Q :=
-    (hP.map' (frameEquiv X Y hXY).toAffineMap (frameEquiv X Y hXY).injective).comp_embedding
-      (cyclic k).toEmbedding
-  have h₀ : (Q 0).2 = 0 := by
-    apply frame_segment_zero X Y hXY
-    simpa only [cyclic_apply,add_zero] using hedge (left_mem_segment ℝ (P k) (P (k+1)))
-  have h₁ : (Q 1).2 = 0 := by
-    apply frame_segment_zero X Y hXY
-    exact hedge (right_mem_segment ℝ (P k) (P (k+1)))
-  obtain ⟨T,up,σ,he⟩ := flat_representation Q hQ h₀ h₁
-  refine ⟨T,up,σ.trans (cyclic k),?_⟩
-  exact he
-
-theorem frame_cell_eq (s : Affine.Triangle ℝ EPlane)
-    (X Y : EPlane) (hXY : X ≠ Y) (T : FlatTriangle) (up : Bool)
-    (σ : Equiv.Perm (Fin 3))
-    (he : orientedVertices up T = (frameEquiv X Y hXY ∘ s.points) ∘ σ) :
-    orientedCell up T = frameEquiv X Y hXY '' s.closedInterior := by
-  rw [orientedCell_eq_convexHull,he,σ.surjective.range_comp]
-  rw [range_comp]
-  let f := (frameEquiv X Y hXY).toAffineMap
-  change convexHull ℝ (f '' range s.points) = f '' s.closedInterior
-  rw [← f.image_convexHull,s.convexHull_eq_closedInterior]
-
-theorem frame_interior (X Y : EPlane) (hXY : X ≠ Y) (s : Set EPlane) :
-    interior (frameEquiv X Y hXY '' s) = frameEquiv X Y hXY '' interior s := by
-  have he : (frameHomeomorph X Y hXY : EPlane → Plane) = frameEquiv X Y hXY :=
-    funext (frameHomeomorph_apply X Y hXY)
-  have hi := (frameHomeomorph X Y hXY).image_interior s
-  rw [he] at hi
-  exact hi.symm
-
-end SupportedTiling
-
-/- Independently written helper module: FanCentre. -/
-
-open Set
-namespace SupportedTiling.FlatTriangle
-
-theorem equal_width (T U : FlatTriangle) (hh : T.h = U.h)
-    (ha : T.areaSquare = U.areaSquare) : T.b-T.a = U.b-U.a := by
-  unfold areaSquare at ha
-  rw [hh] at ha
-  have hs : (T.b-T.a)^2 = (U.b-U.a)^2 :=
-    mul_right_cancel₀ (pow_ne_zero 2 (ne_of_gt U.hh)) ha
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hs with he | he
-  · exact he
-  · have ht := T.hab
-    have hu := U.hab
-    linarith
-
-theorem opposite_centres (T U : FlatTriangle) (c : ℝ)
-    (hcT : T.c = c) (hcU : U.c = c) (hh : T.h = U.h)
-    (he : T.edgeSum = U.edgeSum) (ha : T.areaSquare = U.areaSquare)
-    (hd : Disjoint T.core U.core) : T.a+T.b+U.a+U.b = 4*c := by
-  have hw := equal_width T U hh ha
-  have ht := T.edgeSum_identity
-  have hu := U.edgeSum_identity
-  rw [hcT,hh] at ht
-  rw [hcU] at hu
-  have hs : (T.a+T.b-2*c)^2 = (U.a+U.b-2*c)^2 := by nlinarith [congrArg (fun x : ℝ => x^2) hw]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hs with hs | hs
-  · have hab : T.a = U.a ∧ T.b = U.b := by constructor <;> linarith
-    have hcore : T.core = U.core := by
-      ext p
-      simp only [core,lower,upper,hab.1,hab.2,hcT,hcU,hh]
-    obtain ⟨p,hp⟩ := T.core_nonempty
-    exact False.elim (Set.disjoint_left.mp hd hp (hcore ▸ hp))
-  · linarith
-
-end FlatTriangle
-
-theorem fan_apex_centered {ι : Type*} [Fintype ι]
-    (Ts : ι → FlatTriangle) (c H : ℝ)
-    (hc : ∀ i, (Ts i).c = c) (hh : ∀ i, (Ts i).h = H)
-    (hdis : ∀ i j, i ≠ j → Disjoint (Ts i).core (Ts j).core)
-    (hsum : ∀ i j, (Ts i).edgeSum = (Ts j).edgeSum)
-    (harea : ∀ i j, (Ts i).areaSquare = (Ts j).areaSquare)
-    (iL iR : ι) (hmin : ∀ i, (Ts iL).a ≤ (Ts i).a)
-    (hmax : ∀ i, (Ts i).b ≤ (Ts iR).b) (hcard : 2 ≤ Fintype.card ι) :
-    (Ts iL).a+(Ts iR).b = 2*c := by
-  classical
-  have hLR : iL ≠ iR := by
-    intro heq
-    obtain ⟨j,hj⟩ := Fintype.exists_ne_of_one_lt_card (show 1 < Fintype.card ι by omega) iL
-    have hd := FlatTriangle.disjoint_base_of_disjoint_core _ _ (hdis iL j (Ne.symm hj))
-    let x := ((Ts j).a+(Ts j).b)/2
-    have hxj : x ∈ Ioo (Ts j).a (Ts j).b := by
-      have h := (Ts j).hab
-      constructor <;> dsimp [x] <;> linarith
-    have hxi : x ∈ Ioo (Ts iL).a (Ts iL).b := by
-      have hl := hmin j
-      have hr := hmax j
-      rw [← heq] at hr
-      constructor <;> linarith [hxj.1,hxj.2]
-    exact Set.disjoint_left.mp hd hxi hxj
-  have hh' : (Ts iL).h = (Ts iR).h := (hh iL).trans (hh iR).symm
-  have hw := FlatTriangle.equal_width _ _ hh' (harea iL iR)
-  have hz := FlatTriangle.opposite_centres _ _ c (hc iL) (hc iR) hh'
-    (hsum iL iR) (harea iL iR) (hdis iL iR hLR)
+theorem slope_ge_of_pos (hpos : 0 < td.wy) {x y : ℝ} (hy : 0 < y)
+    (hp : F.pt x y ∈ s.closedInterior) :
+    (td.wx - td.a) / td.wy ≤ (x - td.a) / y := by
+  obtain ⟨cL, cR, cW, -, hR, hW, hsum, hfx, hfy⟩ := td.coords_of_mem hp
+  rw [F.fx_pt] at hfx; rw [F.fy_pt] at hfy
+  have hcW : cW = y / td.wy := by rw [eq_div_iff hpos.ne']; linarith
+  have h1 : x - td.a = cR * (td.b - td.a) + cW * (td.wx - td.a) := by
+    have : cL = 1 - cR - cW := by linarith
+    rw [hfx, this]; ring
+  have h2 : cW * (td.wx - td.a) ≤ x - td.a := by nlinarith [td.hab]
+  rw [hcW] at h2
+  rw [div_le_div_iff₀ hpos hy]
+  have h3 : y * (td.wx - td.a) ≤ (x - td.a) * td.wy := by
+    have := mul_le_mul_of_nonneg_right h2 hpos.le
+    rwa [div_mul_eq_mul_div, div_mul_cancel₀ _ hpos.ne'] at this
   linarith
 
-end SupportedTiling
+theorem cos_angle_R (hpos : 0 < td.wy) :
+    Real.cos (EuclideanGeometry.angle (s.points td.iL) (s.points td.iR) (s.points td.iW)) =
+      -((td.wx - td.b) / td.wy) / Real.sqrt (((td.wx - td.b) / td.wy) ^ 2 + 1) := by
+  rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle]
+  have hba : 0 < td.b - td.a := sub_pos.mpr td.hab
+  have hinn : ⟪s.points td.iL -ᵥ s.points td.iR, s.points td.iW -ᵥ s.points td.iR⟫ =
+      -(td.b - td.a) * (td.wx - td.b) := by
+    simp only [vsub_eq_sub, F.inner_sub_eq, td.hpL, td.hpR, td.hpW, F.fx_pt, F.fy_pt]
+    ring
+  have hn1 : ‖s.points td.iL -ᵥ s.points td.iR‖ = td.b - td.a := by
+    rw [← dist_eq_norm_vsub]
+    have hsq : dist (s.points td.iL) (s.points td.iR) ^ 2 = (td.b - td.a) ^ 2 := by
+      rw [F.dist_sq_eq, td.hpL, td.hpR, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt]; ring
+    nlinarith [dist_nonneg (x := s.points td.iL) (y := s.points td.iR)]
+  have hn2 : ‖s.points td.iW -ᵥ s.points td.iR‖ =
+      td.wy * Real.sqrt (((td.wx - td.b) / td.wy) ^ 2 + 1) := by
+    rw [← dist_eq_norm_vsub]
+    have hsq : dist (s.points td.iW) (s.points td.iR) ^ 2 =
+        (td.wy * Real.sqrt (((td.wx - td.b) / td.wy) ^ 2 + 1)) ^ 2 := by
+      rw [F.dist_sq_eq, td.hpW, td.hpR, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt, mul_pow,
+        Real.sq_sqrt (by positivity)]
+      field_simp [hpos.ne']; ring
+    have hrhs : 0 ≤ td.wy * Real.sqrt (((td.wx - td.b) / td.wy) ^ 2 + 1) := by positivity
+    nlinarith [dist_nonneg (x := s.points td.iW) (y := s.points td.iR)]
+  rw [hinn, hn1, hn2]
+  have hsqp : Real.sqrt (((td.wx - td.b) / td.wy) ^ 2 + 1) ≠ 0 :=
+    (Real.sqrt_pos.mpr (by positivity)).ne'
+  field_simp [hba.ne', hpos.ne', hsqp]
 
-/- Independently written helper module: CellBounds. -/
+theorem cos_angle_L (hpos : 0 < td.wy) :
+    Real.cos (EuclideanGeometry.angle (s.points td.iR) (s.points td.iL) (s.points td.iW)) =
+      ((td.wx - td.a) / td.wy) / Real.sqrt (((td.wx - td.a) / td.wy) ^ 2 + 1) := by
+  rw [EuclideanGeometry.angle, InnerProductGeometry.cos_angle]
+  have hba : 0 < td.b - td.a := sub_pos.mpr td.hab
+  have hinn : ⟪s.points td.iR -ᵥ s.points td.iL, s.points td.iW -ᵥ s.points td.iL⟫ =
+      (td.b - td.a) * (td.wx - td.a) := by
+    simp only [vsub_eq_sub, F.inner_sub_eq, td.hpL, td.hpR, td.hpW, F.fx_pt, F.fy_pt]
+    ring
+  have hn1 : ‖s.points td.iR -ᵥ s.points td.iL‖ = td.b - td.a := by
+    rw [← dist_eq_norm_vsub]
+    have hsq : dist (s.points td.iR) (s.points td.iL) ^ 2 = (td.b - td.a) ^ 2 := by
+      rw [F.dist_sq_eq, td.hpL, td.hpR, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt]; ring
+    nlinarith [dist_nonneg (x := s.points td.iR) (y := s.points td.iL)]
+  have hn2 : ‖s.points td.iW -ᵥ s.points td.iL‖ =
+      td.wy * Real.sqrt (((td.wx - td.a) / td.wy) ^ 2 + 1) := by
+    rw [← dist_eq_norm_vsub]
+    have hsq : dist (s.points td.iW) (s.points td.iL) ^ 2 =
+        (td.wy * Real.sqrt (((td.wx - td.a) / td.wy) ^ 2 + 1)) ^ 2 := by
+      rw [F.dist_sq_eq, td.hpW, td.hpL, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt, mul_pow,
+        Real.sq_sqrt (by positivity)]
+      field_simp [hpos.ne']; ring
+    have hrhs : 0 ≤ td.wy * Real.sqrt (((td.wx - td.a) / td.wy) ^ 2 + 1) := by positivity
+    nlinarith [dist_nonneg (x := s.points td.iW) (y := s.points td.iL)]
+  rw [hinn, hn1, hn2]
+  have hsqp : Real.sqrt (((td.wx - td.a) / td.wy) ^ 2 + 1) ≠ 0 :=
+    (Real.sqrt_pos.mpr (by positivity)).ne'
+  field_simp [hba.ne', hpos.ne', hsqp]
 
-namespace SupportedTiling.FlatTriangle
+end TileData
 
-theorem lower_difference (T : FlatTriangle) (L y : ℝ) :
-    T.lower y-L = (1-y/T.h)*(T.a-L)+(y/T.h)*(T.c-L) := by
-  dsimp [lower]
-  ring
+/-! ## Flipping the vertical axis (symmetry between upper and lower halves) -/
 
-theorem upper_difference (T : FlatTriangle) (R y : ℝ) :
-    R-T.upper y = (1-y/T.h)*(R-T.b)+(y/T.h)*(R-T.c) := by
-  dsimp [upper]
-  ring
+noncomputable def Frame.flip {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY) :
+    Frame Y X hXY.symm where
+  d := F.d
+  hd := F.hd
+  e1 := -F.e1
+  e2 := -F.e2
+  he1_def := by rw [F.he1_def, ← smul_neg, neg_sub]
+  he1_sq := by simp [F.he1_sq]
+  he2_0 := by simp [F.he2_0]
+  he2_1 := by simp [F.he2_1]
 
-theorem x_bounds (T : FlatTriangle) (L R : ℝ)
-    (ha : L ≤ T.a) (hb : T.b ≤ R) (hcL : L < T.c) (hcR : T.c < R)
-    (p : Plane) (hp : p ∈ T.cell) : L ≤ p.1 ∧ p.1 ≤ R := by
-  have ht : 0 ≤ p.2/T.h := div_nonneg hp.1 T.hh.le
-  have ht' : p.2/T.h ≤ 1 := (div_le_iff₀ T.hh).mpr (by simpa using hp.2.1)
-  have hl : 0 ≤ T.lower p.2-L := by
-    rw [T.lower_difference]
-    exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr ha))
-      (mul_nonneg ht (sub_nonneg.mpr hcL.le))
-  have hr : 0 ≤ R-T.upper p.2 := by
-    rw [T.upper_difference]
-    exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hb))
-      (mul_nonneg ht (sub_nonneg.mpr hcR.le))
-  exact ⟨by linarith [hp.2.2.1],by linarith [hp.2.2.2]⟩
+theorem Frame.fy_flip {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY) (p : Plane) :
+    F.flip.fy p = -F.fy p := by
+  unfold Frame.fy Frame.flip
+  have hY : Y - X = F.d • F.e1 := by
+    rw [F.he1_def, smul_smul, mul_inv_cancel₀ F.hd.ne', one_smul]
+  have hsub : p - Y = (p - X) - F.d • F.e1 := by rw [← hY]; abel
+  rw [hsub, inner_neg_right, inner_sub_left, inner_smul_left, F.he12]
+  simp
 
-theorem left_unique (T : FlatTriangle) (L : ℝ) (ha : L ≤ T.a) (hc : L < T.c)
-    (p : Plane) (hp : p ∈ T.cell) (hx : p.1 = L) : p = (L,0) := by
-  have hy : p.2 = 0 := by
-    rcases eq_or_lt_of_le hp.1 with he | he
-    · exact he.symm
-    · have ht : 0 < p.2/T.h := div_pos he T.hh
-      have ht' : p.2/T.h ≤ 1 := (div_le_iff₀ T.hh).mpr (by simpa using hp.2.1)
-      have hl : 0 < T.lower p.2-L := by
-        rw [T.lower_difference]
-        exact add_pos_of_nonneg_of_pos
-          (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr ha))
-          (mul_pos ht (sub_pos.mpr hc))
-      exact False.elim (by linarith [hp.2.2.1])
-  exact Prod.ext hx hy
+theorem Frame.fx_flip {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY) (p : Plane) :
+    F.flip.fx p = F.d - F.fx p := by
+  unfold Frame.fx Frame.flip
+  have hY : Y - X = F.d • F.e1 := by
+    rw [F.he1_def, smul_smul, mul_inv_cancel₀ F.hd.ne', one_smul]
+  have hsub : p - Y = (p - X) - F.d • F.e1 := by rw [← hY]; abel
+  rw [hsub, inner_neg_right, inner_sub_left, inner_smul_left, F.he11]
+  simp
 
-theorem right_unique (T : FlatTriangle) (R : ℝ) (hb : T.b ≤ R) (hc : T.c < R)
-    (p : Plane) (hp : p ∈ T.cell) (hx : p.1 = R) : p = (R,0) := by
-  have hy : p.2 = 0 := by
-    rcases eq_or_lt_of_le hp.1 with he | he
-    · exact he.symm
-    · have ht : 0 < p.2/T.h := div_pos he T.hh
-      have ht' : p.2/T.h ≤ 1 := (div_le_iff₀ T.hh).mpr (by simpa using hp.2.1)
-      have hr : 0 < R-T.upper p.2 := by
-        rw [T.upper_difference]
-        exact add_pos_of_nonneg_of_pos
-          (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hb))
-          (mul_pos ht (sub_pos.mpr hc))
-      exact False.elim (by linarith [hp.2.2.2])
-  exact Prod.ext hx hy
+/-! ## Core half-plane analysis (applied to `F` for `I+` and `F.flip` for `I-`) -/
 
-theorem top_unique (T : FlatTriangle) (p : Plane) (hp : p ∈ T.cell)
-    (hy : p.2 = T.h) : p = (T.c,T.h) := by
-  have hl := hp.2.2.1
-  have hr := hp.2.2.2
-  rw [hy,T.lower_height] at hl
-  rw [hy,T.upper_height] at hr
-  exact Prod.ext (le_antisymm hr hl) hy
+section HalfPlane
+variable {p : ℕ} {T M : Tr} {Ts : Fin p → Tr}
+  (hc : ∀ i, ∃ (f : Plane ≃ᵢ Plane) (σ : Equiv.Perm (Fin 3)), ∀ k, f ((Ts i).points k) = M.points (σ k))
+  (hd : Pairwise (fun i j => Disjoint (interior (Ts i).closedInterior) (interior (Ts j).closedInterior)))
+  (hu : ⋃ i, (Ts i).closedInterior = T.closedInterior)
+  {X Y : Plane} {hXY : X ≠ Y} (F : Frame X Y hXY)
+  (td : ∀ i : Fin p, TileData F (Ts i))
 
-end SupportedTiling.FlatTriangle
-
-/- Independently written helper module: FanData. -/
-
-open Set
-namespace SupportedTiling
-
-structure FanData {ι : Type*} (Ts : ι → FlatTriangle) where
-  L : ℝ
-  R : ℝ
-  c : ℝ
-  H : ℝ
-  hLR : L < R
-  hH : 0 < H
-  hmid : L+R = 2*c
-  hc : ∀ i, (Ts i).c = c
-  hh : ∀ i, (Ts i).h = H
-  ha : ∀ i, L ≤ (Ts i).a
-  hb : ∀ i, (Ts i).b ≤ R
-  left_mem : (L,0) ∈ unionCells Ts
-  right_mem : (R,0) ∈ unionCells Ts
-  top_mem : (c,H) ∈ unionCells Ts
-
-namespace FanData
-
-theorem c_between {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts) :
-    F.L < F.c ∧ F.c < F.R := by
-  have h := F.hLR
-  have hm := F.hmid
-  constructor <;> linarith
-
-theorem base_bounds {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (x : ℝ) (hx : (x,0) ∈ unionCells Ts) : F.L ≤ x ∧ x ≤ F.R := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hx
-  have hl := hi.2.2.1
-  have hr := hi.2.2.2
-  simp only [FlatTriangle.lower_zero,FlatTriangle.upper_zero] at hl hr
-  exact ⟨(F.ha i).trans hl,hr.trans (F.hb i)⟩
-
-theorem x_bounds {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (p : Plane) (hp : p ∈ unionCells Ts) : F.L ≤ p.1 ∧ p.1 ≤ F.R := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-  have hcL : F.L < (Ts i).c := by rw [F.hc i]; exact F.c_between.1
-  have hcR : (Ts i).c < F.R := by rw [F.hc i]; exact F.c_between.2
-  exact FlatTriangle.x_bounds _ _ _ (F.ha i) (F.hb i) hcL hcR p hi
-
-theorem left_unique {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (p : Plane) (hp : p ∈ unionCells Ts) (hx : p.1 = F.L) : p = (F.L,0) := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-  have hcL : F.L < (Ts i).c := by rw [F.hc i]; exact F.c_between.1
-  exact FlatTriangle.left_unique _ _ (F.ha i) hcL p hi hx
-
-theorem right_unique {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (p : Plane) (hp : p ∈ unionCells Ts) (hx : p.1 = F.R) : p = (F.R,0) := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-  have hcR : (Ts i).c < F.R := by rw [F.hc i]; exact F.c_between.2
-  exact FlatTriangle.right_unique _ _ (F.hb i) hcR p hi hx
-
-theorem y_bounds {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (p : Plane) (hp : p ∈ unionCells Ts) : 0 ≤ p.2 ∧ p.2 ≤ F.H := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-  exact ⟨hi.1,(F.hh i) ▸ hi.2.1⟩
-
-theorem top_unique {ι : Type*} {Ts : ι → FlatTriangle} (F : FanData Ts)
-    (p : Plane) (hp : p ∈ unionCells Ts) (hy : p.2 = F.H) : p = (F.c,F.H) := by
-  obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-  have htop := FlatTriangle.top_unique _ p hi (hy.trans (F.hh i).symm)
-  simpa only [F.hc i,F.hh i] using htop
-
-end FanData
-
-theorem exists_fan_data {ι : Type*} [Fintype ι]
-    (Ts : ι → FlatTriangle) (hC : Convex ℝ (unionCells Ts))
-    (hdis : ∀ i j, i ≠ j → Disjoint (Ts i).core (Ts j).core)
-    (hsum : ∀ i j, (Ts i).edgeSum = (Ts j).edgeSum)
-    (harea : ∀ i j, (Ts i).areaSquare = (Ts j).areaSquare)
-    (hcard : 2 ≤ Fintype.card ι) : Nonempty (FanData Ts) := by
-  classical
-  haveI : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨c,H,hc,hh⟩ := convex_disjoint_fan_common_apex Ts hC hdis
-  obtain ⟨iL,_,hmin⟩ := Finset.exists_min_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).a) Finset.univ_nonempty
-  obtain ⟨iR,_,hmax⟩ := Finset.exists_max_image (Finset.univ : Finset ι)
-    (fun i => (Ts i).b) Finset.univ_nonempty
-  have ha (i : ι) := hmin i (Finset.mem_univ i)
-  have hb (i : ι) := hmax i (Finset.mem_univ i)
-  have hmid := fan_apex_centered Ts c H hc hh hdis hsum harea iL iR ha hb hcard
-  refine ⟨{
-    L := (Ts iL).a
-    R := (Ts iR).b
-    c := c
-    H := H
-    hLR := (ha iR).trans_lt (Ts iR).hab
-    hH := ?_
-    hmid := hmid
-    hc := hc
-    hh := hh
-    ha := ha
-    hb := hb
-    left_mem := mem_iUnion.mpr ⟨iL,(base_endpoints (Ts iL)).1⟩
-    right_mem := mem_iUnion.mpr ⟨iR,(base_endpoints (Ts iR)).2⟩
-    top_mem := ?_ }⟩
-  · simpa only [hh iL] using (Ts iL).hh
-  · exact mem_iUnion.mpr ⟨iL,by rw [← hc iL,← hh iL]; exact (Ts iL).apex_mem⟩
-
-end SupportedTiling
-
-/- Independently written helper module: FourExtremes. -/
-
-open Set
-namespace SupportedTiling
-
-theorem unique_min_extreme {C : Set Plane} {p : Plane} (f : Plane →ₗ[ℝ] ℝ)
-    (hp : p ∈ C) (hmin : ∀ q ∈ C, f p ≤ f q)
-    (huniq : ∀ q ∈ C, f q = f p → q = p) : p ∈ C.extremePoints ℝ := by
-  refine ⟨hp,?_⟩
-  rintro q hq r hr ⟨s,t,hs,ht,hst,he⟩
-  have hf := congrArg f he
-  simp only [map_add,map_smul,smul_eq_mul] at hf
-  apply huniq q hq
-  have hq' := hmin q hq
-  have hr' := hmin r hr
-  have hnt : 0 ≤ t*(f r-f p) := mul_nonneg ht.le (sub_nonneg.mpr hr')
-  by_contra hne
-  have hlt : f p < f q := lt_of_le_of_ne hq' (Ne.symm hne)
-  have hpos : 0 < s*(f q-f p) := mul_pos hs (sub_pos.mpr hlt)
-  have hsum : s*(f q-f p)+t*(f r-f p) = 0 := by
-    calc
-      _ = s*f q+t*f r-(s+t)*f p := by ring
-      _ = 0 := by rw [hf,hst]; ring
-  linarith
-
-theorem no_four_extremes_triangle (v : Fin 3 → Plane) (p : Fin 4 → Plane)
-    (hp : Function.Injective p)
-    (he : ∀ i, p i ∈ (convexHull ℝ (range v)).extremePoints ℝ) : False := by
-  classical
-  have him : (Finset.univ.image p) ⊆ (Finset.univ.image v) := by
-    intro x hx
-    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨j,hj⟩ := extremePoints_convexHull_subset (he i)
-    exact Finset.mem_image.mpr ⟨j,Finset.mem_univ j,hj⟩
-  have hc := (Finset.card_le_card him).trans (Finset.card_image_le)
-  rw [Finset.card_image_of_injective _ hp,Finset.card_univ,Finset.card_univ] at hc
-  norm_num at hc
-
-end SupportedTiling
-
-/- Independently written helper module: GluedFanExtremes. -/
-
-open Set
-namespace SupportedTiling
-
-theorem fanData_same_bounds {ι κ : Type*} {A : ι → FlatTriangle} {B : κ → FlatTriangle}
-    (F : FanData A) (G : FanData B)
-    (hbase : {x : ℝ | (x,0) ∈ unionCells A} = {x : ℝ | (x,0) ∈ unionCells B}) :
-    F.L = G.L ∧ F.R = G.R := by
-  have hLA : (F.L,0) ∈ unionCells B := by
-    change F.L ∈ {x : ℝ | (x,0) ∈ unionCells B}
-    rw [← hbase]
-    exact F.left_mem
-  have hRA : (F.R,0) ∈ unionCells B := by
-    change F.R ∈ {x : ℝ | (x,0) ∈ unionCells B}
-    rw [← hbase]
-    exact F.right_mem
-  have hLB : (G.L,0) ∈ unionCells A := by
-    change G.L ∈ {x : ℝ | (x,0) ∈ unionCells A}
-    rw [hbase]
-    exact G.left_mem
-  have hRB : (G.R,0) ∈ unionCells A := by
-    change G.R ∈ {x : ℝ | (x,0) ∈ unionCells A}
-    rw [hbase]
-    exact G.right_mem
-  exact ⟨le_antisymm (F.base_bounds _ hLB).1 (G.base_bounds _ hLA).1,
-    le_antisymm (G.base_bounds _ hRA).2 (F.base_bounds _ hRB).2⟩
-
-theorem glued_fan_not_triangle {ι κ : Type*}
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle) (F : FanData A) (G : FanData B)
-    (hL : F.L = G.L) (hR : F.R = G.R) (v : Fin 3 → Plane)
-    (hull : unionCells A ∪ reflect '' unionCells B = convexHull ℝ (range v)) : False := by
-  let C := unionCells A ∪ reflect '' unionCells B
-  have hc : F.c = G.c := by linarith [F.hmid,G.hmid]
-  have hxb (p : Plane) (hp : p ∈ C) : F.L ≤ p.1 ∧ p.1 ≤ F.R := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · exact F.x_bounds p hp
-    · change F.L ≤ q.1 ∧ q.1 ≤ F.R
-      rw [hL,hR]
-      exact G.x_bounds q hq
-  have hleft (p : Plane) (hp : p ∈ C) (hx : p.1 = F.L) : p = (F.L,0) := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · exact F.left_unique p hp hx
-    · have he : q = (G.L,0) := G.left_unique q hq (hx.trans hL)
-      rw [he]
-      simp [reflect,← hL]
-  have hright (p : Plane) (hp : p ∈ C) (hx : p.1 = F.R) : p = (F.R,0) := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · exact F.right_unique p hp hx
-    · have he : q = (G.R,0) := G.right_unique q hq (hx.trans hR)
-      rw [he]
-      simp [reflect,← hR]
-  have hyb (p : Plane) (hp : p ∈ C) : -G.H ≤ p.2 ∧ p.2 ≤ F.H := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · have hy := F.y_bounds p hp
-      exact ⟨by linarith [G.hH],hy.2⟩
-    · have hy := G.y_bounds q hq
-      change -G.H ≤ -q.2 ∧ -q.2 ≤ F.H
-      constructor <;> linarith [F.hH]
-  have htop (p : Plane) (hp : p ∈ C) (hy : p.2 = F.H) : p = (F.c,F.H) := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · exact F.top_unique p hp hy
-    · have hyq := (G.y_bounds q hq).1
-      change -q.2 = F.H at hy
-      exact False.elim (by linarith [F.hH])
-  have hbottom (p : Plane) (hp : p ∈ C) (hy : p.2 = -G.H) : p = (F.c,-G.H) := by
-    rcases hp with hp | ⟨q,hq,rfl⟩
-    · have hyq := (F.y_bounds p hp).1
-      exact False.elim (by linarith [G.hH])
-    · have he : q = (G.c,G.H) := G.top_unique q hq (by change -q.2 = -G.H at hy; linarith)
-      rw [he]
-      simp [reflect,← hc]
-  have hLm : (F.L,0) ∈ C := Or.inl F.left_mem
-  have hRm : (F.R,0) ∈ C := Or.inl F.right_mem
-  have hTm : (F.c,F.H) ∈ C := Or.inl F.top_mem
-  have hBm : (F.c,-G.H) ∈ C := Or.inr ⟨(G.c,G.H),G.top_mem,by simp [reflect,← hc]⟩
-  let fx : Plane →ₗ[ℝ] ℝ := LinearMap.fst ℝ ℝ ℝ
-  let fy : Plane →ₗ[ℝ] ℝ := LinearMap.snd ℝ ℝ ℝ
-  have hLe : (F.L,0) ∈ C.extremePoints ℝ := unique_min_extreme fx hLm
-    (fun p hp => (hxb p hp).1) (fun p hp hx => hleft p hp hx)
-  have hRe : (F.R,0) ∈ C.extremePoints ℝ := by
-    apply unique_min_extreme (-fx) hRm
-    · intro p hp
-      change -F.R ≤ -p.1
-      linarith [(hxb p hp).2]
-    · intro p hp hx
-      apply hright p hp
-      change -p.1 = -F.R at hx
+include hd in
+theorem open_base_disjoint {i j : Fin p} (hij : i ≠ j)
+    (hi : 0 < (td i).wy) (hj : 0 < (td j).wy)
+    {x : ℝ} (hxi1 : (td i).a < x) (hxi2 : x < (td i).b)
+    (hxj1 : (td j).a < x) (hxj2 : x < (td j).b) : False := by
+  have hba_i : 0 < (td i).b - (td i).a := sub_pos.mpr (td i).hab
+  have hba_j : 0 < (td j).b - (td j).a := sub_pos.mpr (td j).hab
+  set δ := min (min ((td i).b - x) (x - (td i).a)) (min ((td j).b - x) (x - (td j).a))
+  have hδ : 0 < δ := by positivity
+  set B := max (max (|(td i).b - (td i).wx| / (td i).wy) (|(td i).wx - (td i).a| / (td i).wy))
+               (max (|(td j).b - (td j).wx| / (td j).wy) (|(td j).wx - (td j).a| / (td j).wy)) + 1
+  have hB : 0 < B := by positivity
+  set y := δ / (2 * B)
+  have hy : 0 < y := by positivity
+  have h1 : y / (td i).wy * ((td i).b - (td i).wx) < (td i).b - x := by
+    have hle : (td i).b - (td i).wx ≤ |(td i).b - (td i).wx| := le_abs_self _
+    have hle2 : |(td i).b - (td i).wx| / (td i).wy ≤ B := by
+      have : |(td i).b - (td i).wx| / (td i).wy ≤
+          max (max (|(td i).b - (td i).wx| / (td i).wy) (|(td i).wx - (td i).a| / (td i).wy))
+              (max (|(td j).b - (td j).wx| / (td j).wy) (|(td j).wx - (td j).a| / (td j).wy)) :=
+        le_trans (le_max_left _ _) (le_max_left _ _)
       linarith
-  have hTe : (F.c,F.H) ∈ C.extremePoints ℝ := by
-    apply unique_min_extreme (-fy) hTm
-    · intro p hp
-      change -F.H ≤ -p.2
-      linarith [(hyb p hp).2]
-    · intro p hp hy
-      apply htop p hp
-      change -p.2 = -F.H at hy
+    have hle3 : δ ≤ (td i).b - x := le_trans (min_le_left _ _) (min_le_left _ _)
+    calc y / (td i).wy * ((td i).b - (td i).wx)
+        ≤ y * (|(td i).b - (td i).wx| / (td i).wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy.le) hi.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy.le
+      _ = δ / 2 := by simp only [y]; field_simp [hB.ne']
+      _ < δ := by linarith
+      _ ≤ (td i).b - x := hle3
+  have h2 : y / (td i).wy * ((td i).wx - (td i).a) < x - (td i).a := by
+    have hle : (td i).wx - (td i).a ≤ |(td i).wx - (td i).a| := le_abs_self _
+    have hle2 : |(td i).wx - (td i).a| / (td i).wy ≤ B := by
+      have : |(td i).wx - (td i).a| / (td i).wy ≤
+          max (max (|(td i).b - (td i).wx| / (td i).wy) (|(td i).wx - (td i).a| / (td i).wy))
+              (max (|(td j).b - (td j).wx| / (td j).wy) (|(td j).wx - (td j).a| / (td j).wy)) :=
+        le_trans (le_max_right _ _) (le_max_left _ _)
       linarith
-  have hBe : (F.c,-G.H) ∈ C.extremePoints ℝ := unique_min_extreme fy hBm
-    (fun p hp => (hyb p hp).1) (fun p hp hy => hbottom p hp hy)
-  let pts : Fin 4 → Plane := ![(F.L,0),(F.R,0),(F.c,F.H),(F.c,-G.H)]
-  have hinj : Function.Injective pts := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> try rfl
-    all_goals
-      have hx := congrArg Prod.fst hij
-      have hy := congrArg Prod.snd hij
-      simp [pts] at hx hy
+    have hle3 : δ ≤ x - (td i).a := le_trans (min_le_left _ _) (min_le_right _ _)
+    calc y / (td i).wy * ((td i).wx - (td i).a)
+        ≤ y * (|(td i).wx - (td i).a| / (td i).wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy.le) hi.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy.le
+      _ = δ / 2 := by simp only [y]; field_simp [hB.ne']
+      _ < δ := by linarith
+      _ ≤ x - (td i).a := hle3
+  have h3 : y / (td j).wy * ((td j).b - (td j).wx) < (td j).b - x := by
+    have hle : (td j).b - (td j).wx ≤ |(td j).b - (td j).wx| := le_abs_self _
+    have hle2 : |(td j).b - (td j).wx| / (td j).wy ≤ B := by
+      have : |(td j).b - (td j).wx| / (td j).wy ≤
+          max (max (|(td i).b - (td i).wx| / (td i).wy) (|(td i).wx - (td i).a| / (td i).wy))
+              (max (|(td j).b - (td j).wx| / (td j).wy) (|(td j).wx - (td j).a| / (td j).wy)) :=
+        le_trans (le_max_left _ _) (le_max_right _ _)
+      linarith
+    have hle3 : δ ≤ (td j).b - x := le_trans (min_le_right _ _) (min_le_left _ _)
+    calc y / (td j).wy * ((td j).b - (td j).wx)
+        ≤ y * (|(td j).b - (td j).wx| / (td j).wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy.le) hj.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy.le
+      _ = δ / 2 := by simp only [y]; field_simp [hB.ne']
+      _ < δ := by linarith
+      _ ≤ (td j).b - x := hle3
+  have h4 : y / (td j).wy * ((td j).wx - (td j).a) < x - (td j).a := by
+    have hle : (td j).wx - (td j).a ≤ |(td j).wx - (td j).a| := le_abs_self _
+    have hle2 : |(td j).wx - (td j).a| / (td j).wy ≤ B := by
+      have : |(td j).wx - (td j).a| / (td j).wy ≤
+          max (max (|(td i).b - (td i).wx| / (td i).wy) (|(td i).wx - (td i).a| / (td i).wy))
+              (max (|(td j).b - (td j).wx| / (td j).wy) (|(td j).wx - (td j).a| / (td j).wy)) :=
+        le_trans (le_max_right _ _) (le_max_right _ _)
+      linarith
+    have hle3 : δ ≤ x - (td j).a := le_trans (min_le_right _ _) (min_le_right _ _)
+    calc y / (td j).wy * ((td j).wx - (td j).a)
+        ≤ y * (|(td j).wx - (td j).a| / (td j).wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy.le) hj.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy.le
+      _ = δ / 2 := by simp only [y]; field_simp [hB.ne']
+      _ < δ := by linarith
+      _ ≤ x - (td j).a := hle3
+  have hmi : F.pt x y ∈ interior (Ts i).closedInterior :=
+    (td i).mem_interior_of_coords (div_pos hy hi) (div_pos (by linarith) hba_i) (div_pos (by linarith) hba_i)
+  have hmj : F.pt x y ∈ interior (Ts j).closedInterior :=
+    (td j).mem_interior_of_coords (div_pos hy hj) (div_pos (by linarith) hba_j) (div_pos (by linarith) hba_j)
+  exact Set.disjoint_left.mp (hd hij) hmi hmj
+
+include hd in
+theorem base_disjoint_order {i j : Fin p} (hij : i ≠ j)
+    (hi : 0 < (td i).wy) (hj : 0 < (td j).wy) :
+    (td i).b ≤ (td j).a ∨ (td j).b ≤ (td i).a := by
+  by_contra h
+  push_neg at h
+  set m := (max (td i).a (td j).a + min (td i).b (td j).b) / 2 with hm_def
+  have hlt : max (td i).a (td j).a < min (td i).b (td j).b := by
+    simp only [lt_min_iff, max_lt_iff]
+    exact ⟨⟨(td i).hab, h.1⟩, ⟨h.2, (td j).hab⟩⟩
+  exact open_base_disjoint hd F td hij hi hj (x := m)
+    (by linarith [hm_def, le_max_left (td i).a (td j).a])
+    (by linarith [hm_def, min_le_left (td i).b (td j).b])
+    (by linarith [hm_def, le_max_right (td i).a (td j).a])
+    (by linarith [hm_def, min_le_right (td i).b (td j).b])
+
+theorem upper_half_disk_in_T {x1 x2 wx wy : ℝ} (h1 : F.pt x1 0 ∈ T.closedInterior)
+    (h2 : F.pt x2 0 ∈ T.closedInterior) (hW : F.pt wx wy ∈ T.closedInterior)
+    (hwy : 0 < wy) {v : ℝ} (hv1 : x1 < v) (hv2 : v < x2) :
+    ∃ r > 0, ∀ x y : ℝ, |x - v| < r → 0 < y → y < r → F.pt x y ∈ T.closedInterior := by
+  have h12 : 0 < x2 - x1 := by linarith
+  set δ := min (v - x1) (x2 - v)
+  have hδ : 0 < δ := by positivity
+  set B := max |x2 - wx| |wx - x1| / wy + 2
+  have hB : 0 < B := by positivity
+  set r := min (δ / (2 * B)) (wy / 2)
+  have hr : 0 < r := by positivity
+  refine ⟨r, hr, fun x y hx hy0 hyr => ?_⟩
+  have hTconv : Convex ℝ T.closedInterior := by
+    rw [closedInterior_eq_hull]; exact convex_convexHull ℝ _
+  set cW := y / wy
+  set c1 := ((x2 - x) - cW * (x2 - wx)) / (x2 - x1)
+  set c2 := ((x - x1) - cW * (wx - x1)) / (x2 - x1)
+  have hcW0 : 0 ≤ cW := by positivity
+  have hcW1 : cW ≤ 1 / 2 := by
+    have : y ≤ wy / 2 := le_trans hyr.le (min_le_right _ _)
+    rw [div_le_div_iff₀ hwy (by norm_num : (0 : ℝ) < 2)]; linarith
+  have hxv : |x - v| ≤ δ / (2 * B) := le_trans hx.le (min_le_left _ _)
+  have hyb : y ≤ δ / (2 * B) := le_trans hyr.le (min_le_left _ _)
+  have hB1 : 1 ≤ B := by
+    have : 0 ≤ max |x2 - wx| |wx - x1| / wy := by positivity
+    linarith
+  have hbound1 : cW * (x2 - wx) ≤ δ / 2 := by
+    have hle : x2 - wx ≤ max |x2 - wx| |wx - x1| := le_trans (le_abs_self _) (le_max_left _ _)
+    have hle2 : max |x2 - wx| |wx - x1| / wy ≤ B := by linarith
+    calc cW * (x2 - wx)
+        ≤ y * (max |x2 - wx| |wx - x1| / wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy0.le) hwy.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy0.le
+      _ ≤ (δ / (2 * B)) * B := mul_le_mul_of_nonneg_right hyb hB.le
+      _ = δ / 2 := by field_simp [hB.ne']
+  have hbound2 : cW * (wx - x1) ≤ δ / 2 := by
+    have hle : wx - x1 ≤ max |x2 - wx| |wx - x1| := le_trans (le_abs_self _) (le_max_right _ _)
+    have hle2 : max |x2 - wx| |wx - x1| / wy ≤ B := by linarith
+    calc cW * (wx - x1)
+        ≤ y * (max |x2 - wx| |wx - x1| / wy) := by
+          rw [mul_div_assoc', div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hle hy0.le) hwy.le
+      _ ≤ y * B := mul_le_mul_of_nonneg_left hle2 hy0.le
+      _ ≤ (δ / (2 * B)) * B := mul_le_mul_of_nonneg_right hyb hB.le
+      _ = δ / 2 := by field_simp [hB.ne']
+  have hx2x : δ / 2 ≤ x2 - x := by
+    have h1' : δ ≤ x2 - v := min_le_right _ _
+    have h2' : x - v ≤ δ / 2 := by
+      calc x - v ≤ |x - v| := le_abs_self _
+        _ ≤ δ / (2 * B) := hxv
+        _ ≤ δ / 2 := by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+    linarith
+  have hxx1 : δ / 2 ≤ x - x1 := by
+    have h1' : δ ≤ v - x1 := min_le_left _ _
+    have h2' : v - x ≤ δ / 2 := by
+      calc v - x ≤ |x - v| := by rw [abs_sub_comm]; exact le_abs_self _
+        _ ≤ δ / (2 * B) := hxv
+        _ ≤ δ / 2 := by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+    linarith
+  have hc10 : 0 ≤ c1 := div_nonneg (by linarith) h12.le
+  have hc20 : 0 ≤ c2 := div_nonneg (by linarith) h12.le
+  have hsum : c1 + c2 + cW = 1 := by simp only [c1, c2]; field_simp [h12.ne']; ring
+  have hpt : F.pt x y = c1 • F.pt x1 0 + c2 • F.pt x2 0 + cW • F.pt wx wy := by
+    rw [← F.pt_fx_fy (c1 • F.pt x1 0 + c2 • F.pt x2 0 + cW • F.pt wx wy)]
+    congr 1
+    · rw [F.fx_comb3 hsum, F.fx_pt, F.fx_pt, F.fx_pt]; simp only [c1, c2]; field_simp [h12.ne']; ring
+    · rw [F.fy_comb3 hsum, F.fy_pt, F.fy_pt, F.fy_pt]; simp only [cW]; field_simp [hwy.ne']; ring
+  rw [hpt]
+  have h12sum : 0 < c1 + c2 := by linarith
+  have hmid : (c1 / (c1 + c2)) • F.pt x1 0 + (c2 / (c1 + c2)) • F.pt x2 0 ∈ T.closedInterior :=
+    hTconv h1 h2 (div_nonneg hc10 h12sum.le) (div_nonneg hc20 h12sum.le) (by field_simp [h12sum.ne'])
+  have hfull := hTconv hmid hW h12sum.le hcW0 (by linarith)
+  have heq : (c1 + c2) • ((c1 / (c1 + c2)) • F.pt x1 0 + (c2 / (c1 + c2)) • F.pt x2 0) +
+      cW • F.pt wx wy = c1 • F.pt x1 0 + c2 • F.pt x2 0 + cW • F.pt wx wy := by
+    rw [smul_add, smul_smul, smul_smul, mul_div_cancel₀ _ h12sum.ne', mul_div_cancel₀ _ h12sum.ne']
+  rwa [heq] at hfull
+
+include hu in
+theorem covered_between_pos {x1 x2 wx wy : ℝ}
+    (h1 : F.pt x1 0 ∈ T.closedInterior) (h2 : F.pt x2 0 ∈ T.closedInterior)
+    (hW : F.pt wx wy ∈ T.closedInterior) (hwy : 0 < wy)
+    {v : ℝ} (hv1 : x1 < v) (hv2 : v < x2) :
+    ∃ k : Fin p, 0 < (td k).wy ∧ (td k).a ≤ v ∧ v ≤ (td k).b := by
+  obtain ⟨r, hr, hdisk⟩ := upper_half_disk_in_T F h1 h2 hW hwy hv1 hv2
+  have hcov : ∀ n : ℕ, ∃ k : Fin p, F.pt v (r / (n + 2 : ℝ)) ∈ (Ts k).closedInterior := by
+    intro n
+    have hn0 : (0 : ℝ) < r / (n + 2 : ℝ) := by positivity
+    have hnr : r / (n + 2 : ℝ) < r := by
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < n + 2)]; nlinarith
+    have hmem := hdisk v (r / (n + 2 : ℝ)) (by simp [hr]) hn0 hnr
+    rw [← hu, Set.mem_iUnion] at hmem
+    exact hmem
+  choose f hf using hcov
+  have hinf : ∃ k : Fin p, (f ⁻¹' {k}).Infinite := by
+    by_contra hfin
+    push_neg at hfin
+    have huni : (Set.univ : Set ℕ) = ⋃ k : Fin p, f ⁻¹' {k} := by
+      ext n; simp
+    have hfinU : (Set.univ : Set ℕ).Finite := by
+      rw [huni]; exact Set.finite_iUnion hfin
+    exact Set.infinite_univ hfinU
+  obtain ⟨k, hkinf⟩ := hinf
+  have hky : 0 < (td k).wy := by
+    obtain ⟨n, hn⟩ := hkinf.nonempty
+    have hmem := hf n
+    rw [Set.mem_preimage, Set.mem_singleton_iff] at hn
+    rw [hn] at hmem
+    rcases lt_or_gt_of_ne (td k).hwy with hneg | hpos
+    · have := (td k).fy_nonpos_of_neg hneg hmem
+      rw [F.fy_pt] at this
+      have : (0 : ℝ) < r / (n + 2 : ℝ) := by positivity
+      linarith
+    · exact hpos
+  have hvmem : F.pt v 0 ∈ (Ts k).closedInterior := by
+    have hclosed : IsClosed (Ts k).closedInterior := by
+      rw [closedInterior_eq_hull]
+      exact ((Set.finite_range _).isCompact_convexHull ℝ).isClosed
+    rw [← hclosed.closure_eq, Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (r / ε)
+    obtain ⟨n, hn, hge⟩ := hkinf.exists_gt N
+    refine ⟨F.pt v (r / (n + 2 : ℝ)), ?_, ?_⟩
+    · rw [Set.mem_preimage, Set.mem_singleton_iff] at hn
+      rw [← hn]; exact hf n
+    · have hsq : dist (F.pt v 0) (F.pt v (r / (n + 2 : ℝ))) ^ 2 = (r / (n + 2 : ℝ)) ^ 2 := by
+        rw [F.dist_sq_eq, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt]; ring
+      have hpos' : 0 < r / (n + 2 : ℝ) := by positivity
+      have hdeq : dist (F.pt v 0) (F.pt v (r / (n + 2 : ℝ))) = r / (n + 2 : ℝ) := by
+        nlinarith [dist_nonneg (x := F.pt v 0) (y := F.pt v (r / (n + 2 : ℝ)))]
+      rw [hdeq, div_lt_iff₀ (by positivity : (0 : ℝ) < n + 2)]
+      have hN' : r < (N : ℝ) * ε := (div_lt_iff₀ hε).mp hN
+      have hng : (N : ℝ) < (n : ℝ) := by exact_mod_cast hge
+      nlinarith
+  have hbase := (td k).mem_base_of_fy_zero hvmem (F.fy_pt v 0)
+  rw [F.fx_pt] at hbase
+  exact ⟨k, hky, hbase.1, hbase.2⟩
+
+include hc hd hu in
+theorem junction_vertical {i j : Fin p} (hij : i ≠ j)
+    (hi : 0 < (td i).wy) (hj : 0 < (td j).wy)
+    (hv : (td i).b = (td j).a) :
+    (td i).wx = (td i).b ∧ (td j).wx = (td j).a ∧
+    Real.cos (EuclideanGeometry.angle ((Ts i).points (td i).iL) ((Ts i).points (td i).iR) ((Ts i).points (td i).iW)) = 0 ∧
+    Real.cos (EuclideanGeometry.angle ((Ts j).points (td j).iR) ((Ts j).points (td j).iL) ((Ts j).points (td j).iW)) = 0 := by
+  set v := (td i).b
+  have hva : (td i).a < v := (td i).hab
+  have hvb : v < (td j).b := by rw [hv]; exact (td j).hab
+  have h1 : F.pt (td i).a 0 ∈ T.closedInterior := by
+    rw [← hu]; refine Set.mem_iUnion.mpr ⟨i, ?_⟩
+    rw [← (td i).hpL]
+    exact (mem_closedInterior_iff (Ts i) _).mpr ⟨fun l => if l = (td i).iL then 1 else 0,
+      fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+  have h2 : F.pt (td j).b 0 ∈ T.closedInterior := by
+    rw [← hu]; refine Set.mem_iUnion.mpr ⟨j, ?_⟩
+    rw [← (td j).hpR]
+    exact (mem_closedInterior_iff (Ts j) _).mpr ⟨fun l => if l = (td j).iR then 1 else 0,
+      fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+  have hW : F.pt (td i).wx (td i).wy ∈ T.closedInterior := by
+    rw [← hu]; refine Set.mem_iUnion.mpr ⟨i, ?_⟩
+    rw [← (td i).hpW]
+    exact (mem_closedInterior_iff (Ts i) _).mpr ⟨fun l => if l = (td i).iW then 1 else 0,
+      fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+  obtain ⟨r0, hr0, hdisk⟩ := upper_half_disk_in_T F h1 h2 hW hi hva hvb
+  -- No other tile k ∉ {i, j} with wy > 0 can contain F.pt v 0
+  have hnotV : ∀ k : Fin p, k ≠ i → k ≠ j → 0 < (td k).wy → F.pt v 0 ∉ (Ts k).closedInterior := by
+    intro k hki hkj hkpos hmem
+    have hb := (td k).mem_base_of_fy_zero hmem (F.fy_pt v 0)
+    rw [F.fx_pt] at hb
+    rcases base_disjoint_order hd F td hki hkpos hi with hle | hge
+    · have : (td k).b ≤ (td i).a := hle
+      linarith [td i |>.hab]
+    · rcases base_disjoint_order hd F td hkj hkpos hj with hle' | hge'
+      · have : (td k).b ≤ v := by rw [hv]; exact hle'
+        linarith [td k |>.hab]
+      · linarith [td j |>.hab]
+  -- Hence there is r > 0 so that the upper half-disk around (v, 0) is covered by Ts i ∪ Ts j
+  have hclosed_other : IsClosed (⋃ k ∈ (Finset.univ.filter (fun k : Fin p => k ≠ i ∧ k ≠ j ∧ 0 < (td k).wy)),
+      (Ts k).closedInterior) :=
+    (Finset.finite_toSet _).isClosed_biUnion fun k _ => by
+      rw [closedInterior_eq_hull]
+      exact ((Set.finite_range _).isCompact_convexHull ℝ).isClosed
+  have hV_not_other : F.pt v 0 ∉ ⋃ k ∈ (Finset.univ.filter (fun k : Fin p => k ≠ i ∧ k ≠ j ∧ 0 < (td k).wy)),
+      (Ts k).closedInterior := by
+    simp only [Set.mem_iUnion, Finset.mem_filter, Finset.mem_univ, true_and]
+    rintro ⟨k, ⟨hki, hkj, hkpos⟩, hmem⟩
+    exact hnotV k hki hkj hkpos hmem
+  have hopen := Metric.isOpen_iff.mp hclosed_other.isOpen_compl (F.pt v 0) hV_not_other
+  obtain ⟨ε, hε, hball⟩ := hopen
+  set r := min r0 (ε / 2)
+  have hr : 0 < r := by positivity
+  have hcov2 : ∀ x y : ℝ, |x - v| < r → 0 < y → y < r →
+      F.pt x y ∈ (Ts i).closedInterior ∨ F.pt x y ∈ (Ts j).closedInterior := by
+    intro x y hx hy0 hyr
+    have hT := hdisk x y (lt_of_lt_of_le hx (min_le_left _ _)) hy0 (lt_of_lt_of_le hyr (min_le_left _ _))
+    rw [← hu, Set.mem_iUnion] at hT
+    obtain ⟨k, hk⟩ := hT
+    by_cases hki : k = i
+    · left; rwa [← hki]
+    by_cases hkj : k = j
+    · right; rwa [← hkj]
+    exfalso
+    have hkpos : 0 < (td k).wy := by
+      rcases lt_or_gt_of_ne (td k).hwy with hneg | hpos
+      · have := (td k).fy_nonpos_of_neg hneg hk
+        rw [F.fy_pt] at this; linarith
+      · exact hpos
+    have hdist : dist (F.pt x y) (F.pt v 0) < ε := by
+      have hsq : dist (F.pt x y) (F.pt v 0) ^ 2 < ε ^ 2 := by
+        rw [F.dist_sq_eq, F.fx_pt, F.fx_pt, F.fy_pt, F.fy_pt, sub_zero]
+        have hxr : |x - v| < ε / 2 := lt_of_lt_of_le hx (min_le_right _ _)
+        have hyr' : y < ε / 2 := lt_of_lt_of_le hyr (min_le_right _ _)
+        have hx2 : (x - v) ^ 2 < (ε / 2) ^ 2 := by nlinarith [sq_abs (x - v), abs_nonneg (x - v)]
+        nlinarith
+      nlinarith [dist_nonneg (x := F.pt x y) (y := F.pt v 0)]
+    have hnot := hball hdist
+    apply hnot
+    simp only [Set.mem_iUnion, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨k, ⟨hki, hkj, hkpos⟩, hk⟩
+  -- Compare slopes s1 = (wx_i - v)/wy_i and s2 = (wx_j - v)/wy_j
+  set s1 := ((td i).wx - v) / (td i).wy
+  set s2 := ((td j).wx - v) / (td j).wy
+  have hs_eq : s1 = s2 := by
+    rcases lt_trichotomy s1 s2 with hlt | heq | hgt
+    · -- Gap between s1 and s2: pick slope m = (s1 + s2)/2
       exfalso
-      linarith [F.hLR,F.hH,G.hH]
-  have he : ∀ i, pts i ∈ C.extremePoints ℝ := by
-    intro i
-    fin_cases i
-    · exact hLe
-    · exact hRe
-    · exact hTe
-    · exact hBe
-  change C = convexHull ℝ (range v) at hull
-  rw [hull] at he
-  exact no_four_extremes_triangle v pts hinj he
+      set m := (s1 + s2) / 2 with hm_def
+      set y := r / (2 * (|m| + 1))
+      have hy0 : 0 < y := by positivity
+      have hyr : y < r := by
+        rw [div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * (|m| + 1))]
+        have : 0 ≤ |m| := abs_nonneg m
+        nlinarith
+      have hxr : |v + m * y - v| < r := by
+        rw [add_sub_cancel_left, abs_mul, abs_of_pos hy0]
+        simp only [y]
+        rw [mul_div_assoc', div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * (|m| + 1))]
+        have : 0 ≤ |m| := abs_nonneg m
+        nlinarith
+      rcases hcov2 (v + m * y) y hxr hy0 hyr with hmi | hmj
+      · have hle := (td i).slope_le_of_pos hi hy0 hmi
+        have : (v + m * y - v) / y = m := by field_simp [hy0.ne']; ring
+        change (v + m * y - v) / y ≤ s1 at hle
+        rw [this] at hle; linarith [hm_def]
+      · have hge := (td j).slope_ge_of_pos hj hy0 hmj
+        have : (v + m * y - v) / y = m := by field_simp [hy0.ne']; ring
+        rw [← hv] at hge
+        change s2 ≤ (v + m * y - v) / y at hge
+        rw [this] at hge; linarith [hm_def]
+    · exact heq
+    · -- Overlap between s2 < s1: pick slope m = (s1 + s2)/2 in both interiors!
+      exfalso
+      set m := (s1 + s2) / 2 with hm_def
+      have hba_i : 0 < v - (td i).a := sub_pos.mpr (td i).hab
+      have hba_j : 0 < (td j).b - v := by rw [hv]; exact sub_pos.mpr (td j).hab
+      set C := max (|m| + |s1| + 1) (|m| + |s2| + 1)
+      have hC : 0 < C := by positivity
+      set y := min (min ((td i).wy / 2) ((td j).wy / 2))
+                   (min ((v - (td i).a) / (2 * C)) (((td j).b - v) / (2 * C)))
+      have hy0 : 0 < y := by positivity
+      have hmi : F.pt (v + m * y) y ∈ interior (Ts i).closedInterior := by
+        apply (td i).mem_interior_of_coords (div_pos hy0 hi)
+        · apply div_pos _ hba_i
+          have h1 : (v - (v + m * y)) - y / (td i).wy * (v - (td i).wx) = y * (s1 - m) := by
+            simp only [s1]; field_simp [hi.ne']; ring
+          change 0 < (v - (v + m * y)) - y / (td i).wy * (v - (td i).wx)
+          rw [h1]; nlinarith [hm_def]
+        · apply div_pos _ hba_i
+          have h1 : (v + m * y - (td i).a) - y / (td i).wy * ((td i).wx - (td i).a) =
+              (v - (td i).a) * (1 - y / (td i).wy) + y * (m - s1) := by
+            simp only [s1]; field_simp [hi.ne']; ring
+          rw [h1]
+          have hyi : y / (td i).wy ≤ 1 / 2 := by
+            have : y ≤ (td i).wy / 2 := le_trans (min_le_left _ _) (min_le_left _ _)
+            rw [div_le_div_iff₀ hi (by norm_num : (0 : ℝ) < 2)]; linarith
+          have hstrict : y * (s1 - m) < (v - (td i).a) / 2 := by
+            have hlt1 : s1 - m < C := by
+              have : s1 - m ≤ |m| + |s1| := by linarith [le_abs_self s1, neg_le_abs m]
+              have : |m| + |s1| + 1 ≤ C := le_max_left _ _
+              linarith
+            have hle2 : y ≤ (v - (td i).a) / (2 * C) :=
+              le_trans (min_le_right _ _) (min_le_left _ _)
+            calc y * (s1 - m) < y * C := mul_lt_mul_of_pos_left hlt1 hy0
+              _ ≤ ((v - (td i).a) / (2 * C)) * C := mul_le_mul_of_nonneg_right hle2 hC.le
+              _ = (v - (td i).a) / 2 := by field_simp [hC.ne']
+          nlinarith
+      have hmj : F.pt (v + m * y) y ∈ interior (Ts j).closedInterior := by
+        apply (td j).mem_interior_of_coords (div_pos hy0 hj)
+        · apply div_pos _ (by rw [← hv]; exact hba_j)
+          have h1 : ((td j).b - (v + m * y)) - y / (td j).wy * ((td j).b - (td j).wx) =
+              ((td j).b - v) * (1 - y / (td j).wy) + y * (s2 - m) := by
+            simp only [s2]; field_simp [hj.ne']; ring
+          rw [h1]
+          have hyj : y / (td j).wy ≤ 1 / 2 := by
+            have : y ≤ (td j).wy / 2 := le_trans (min_le_left _ _) (min_le_right _ _)
+            rw [div_le_div_iff₀ hj (by norm_num : (0 : ℝ) < 2)]; linarith
+          have hstrict : y * (m - s2) < ((td j).b - v) / 2 := by
+            have hlt1 : m - s2 < C := by
+              have : m - s2 ≤ |m| + |s2| := by linarith [le_abs_self m, neg_le_abs s2]
+              have : |m| + |s2| + 1 ≤ C := le_max_right _ _
+              linarith
+            have hle2 : y ≤ ((td j).b - v) / (2 * C) :=
+              le_trans (min_le_right _ _) (min_le_right _ _)
+            calc y * (m - s2) < y * C := mul_lt_mul_of_pos_left hlt1 hy0
+              _ ≤ (((td j).b - v) / (2 * C)) * C := mul_le_mul_of_nonneg_right hle2 hC.le
+              _ = ((td j).b - v) / 2 := by field_simp [hC.ne']
+          nlinarith
+        · apply div_pos _ (by rw [← hv]; exact hba_j)
+          have h1 : (v + m * y - v) - y / (td j).wy * ((td j).wx - v) = y * (m - s2) := by
+            simp only [s2]; field_simp [hj.ne']; ring
+          rw [← hv]
+          rw [h1]; nlinarith [hm_def]
+      exact Set.disjoint_left.mp (hd hij) hmi hmj
+  -- Now cos(angle_i at R) + cos(angle_j at L) = 0, so both are 0 and s1 = s2 = 0!
+  have hcos_i := (td i).cos_angle_R hi
+  have hcos_j := (td j).cos_angle_L hj
+  have hsum_cos : Real.cos (EuclideanGeometry.angle ((Ts i).points (td i).iL) ((Ts i).points (td i).iR) ((Ts i).points (td i).iW)) +
+      Real.cos (EuclideanGeometry.angle ((Ts j).points (td j).iR) ((Ts j).points (td j).iL) ((Ts j).points (td j).iW)) = 0 := by
+    rw [hcos_i, hcos_j, ← hv]
+    change -s1 / Real.sqrt (s1 ^ 2 + 1) + s2 / Real.sqrt (s2 ^ 2 + 1) = 0
+    rw [hs_eq]; ring
+  obtain ⟨fi, σi, hfi⟩ := hc i
+  obtain ⟨fj, σj, hfj⟩ := hc j
+  have hciM := cos_angle_of_perm M (Ts i) fi σi hfi (td i).hLR.symm (td i).hRW (td i).hLW
+  have hcjM := cos_angle_of_perm M (Ts j) fj σj hfj (td j).hLR (td j).hLW (td j).hRW
+  rw [hciM, hcjM] at hsum_cos
+  have hzero := (tri_cos_sum_zero_eq_zero M hsum_cos).1
+  rw [← hciM] at hzero
+  have hzero_j : Real.cos (EuclideanGeometry.angle ((Ts j).points (td j).iR) ((Ts j).points (td j).iL) ((Ts j).points (td j).iW)) = 0 := by
+    rw [hcjM, ← (tri_cos_sum_zero_eq_zero M hsum_cos).2, ← hciM, hzero]
+  have hs10 : s1 = 0 := by
+    rw [hcos_i] at hzero
+    change -s1 / Real.sqrt (s1 ^ 2 + 1) = 0 at hzero
+    have hsqp : Real.sqrt (s1 ^ 2 + 1) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+    have := (div_eq_zero_iff.mp hzero).resolve_right hsqp
+    linarith
+  have hs20 : s2 = 0 := hs_eq.symm.trans hs10
+  have hwi : (td i).wx = (td i).b := by
+    have := (div_eq_zero_iff.mp hs10).resolve_right hi.ne'
+    linarith
+  have hwj : (td j).wx = (td j).a := by
+    have := (div_eq_zero_iff.mp hs20).resolve_right hj.ne'
+    linarith
+  exact ⟨hwi, hwj, hzero, hzero_j⟩
 
-end SupportedTiling
+include hc hd hu in
+theorem card_pos_le_two :
+    (Finset.univ.filter (fun i : Fin p => 0 < (td i).wy)).card ≤ 2 := by
+  set S := Finset.univ.filter (fun i : Fin p => 0 < (td i).wy)
+  by_contra hgt
+  push_neg at hgt
+  have hS3 : 3 ≤ S.card := hgt
+  have hSne : S.Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨i0, hi0S, hi0min⟩ := S.exists_min_image (fun i => (td i).a) hSne
+  obtain ⟨iMax, hiMaxS, hiMax⟩ := S.exists_max_image (fun i => (td i).b) hSne
+  have hi0pos : 0 < (td i0).wy := (Finset.mem_filter.mp hi0S).2
+  -- S' = S \ {i0} has card ≥ 2
+  set S' := S.erase i0
+  have hS'2 : 2 ≤ S'.card := by rw [Finset.card_erase_of_mem hi0S]; omega
+  have hS'ne : S'.Nonempty := Finset.card_pos.mp (by omega)
+  have hS'ge : ∀ k ∈ S', (td i0).b ≤ (td k).a := by
+    intro k hk
+    have hkne : k ≠ i0 := (Finset.mem_erase.mp hk).1
+    have hkS : k ∈ S := (Finset.mem_erase.mp hk).2
+    have hkpos : 0 < (td k).wy := (Finset.mem_filter.mp hkS).2
+    have hamin : (td i0).a ≤ (td k).a := hi0min k hkS
+    rcases base_disjoint_order hd F td hkne.symm hi0pos hkpos with hle | hge
+    · exact hle
+    · linarith [(td k).hab]
+  obtain ⟨i1, hi1S', hi1min⟩ := S'.exists_min_image (fun i => (td i).a) hS'ne
+  have hi1ne0 : i1 ≠ i0 := (Finset.mem_erase.mp hi1S').1
+  have hi1S : i1 ∈ S := (Finset.mem_erase.mp hi1S').2
+  have hi1pos : 0 < (td i1).wy := (Finset.mem_filter.mp hi1S).2
+  -- Show (td i0).b = (td i1).a
+  have hb0a1 : (td i0).b = (td i1).a := by
+    apply le_antisymm (hS'ge i1 hi1S')
+    by_contra hlt
+    push_neg at hlt
+    set m := ((td i0).b + (td i1).a) / 2 with hm_def
+    have h1T : F.pt (td i0).a 0 ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i0, ?_⟩
+      rw [← (td i0).hpL]
+      exact (mem_closedInterior_iff (Ts i0) _).mpr ⟨fun l => if l = (td i0).iL then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    have h2T : F.pt (td i1).b 0 ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+      rw [← (td i1).hpR]
+      exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iR then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    have hWT : F.pt (td i0).wx (td i0).wy ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i0, ?_⟩
+      rw [← (td i0).hpW]
+      exact (mem_closedInterior_iff (Ts i0) _).mpr ⟨fun l => if l = (td i0).iW then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F td h1T h2T hWT hi0pos
+      (v := m) (by linarith [hm_def, (td i0).hab]) (by linarith [hm_def, (td i1).hab])
+    have hkS : k ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hkpos⟩
+    by_cases hki0 : k = i0
+    · subst hki0; linarith [hm_def]
+    · have hkS' : k ∈ S' := Finset.mem_erase.mpr ⟨hki0, hkS⟩
+      have := hi1min k hkS'
+      linarith [hm_def]
+  -- S'' = S' \ {i1} is nonempty
+  set S'' := S'.erase i1
+  have hS''ne : S''.Nonempty := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hi1S']; omega)
+  have hS''ge : ∀ k ∈ S'', (td i1).b ≤ (td k).a := by
+    intro k hk
+    have hkne1 : k ≠ i1 := (Finset.mem_erase.mp hk).1
+    have hkS' : k ∈ S' := (Finset.mem_erase.mp hk).2
+    have hkS : k ∈ S := (Finset.mem_erase.mp hkS').2
+    have hkpos : 0 < (td k).wy := (Finset.mem_filter.mp hkS).2
+    have hamin : (td i1).a ≤ (td k).a := hi1min k hkS'
+    rcases base_disjoint_order hd F td hkne1.symm hi1pos hkpos with hle | hge
+    · exact hle
+    · linarith [(td k).hab]
+  obtain ⟨i2, hi2S'', hi2min⟩ := S''.exists_min_image (fun i => (td i).a) hS''ne
+  have hi2ne1 : i2 ≠ i1 := (Finset.mem_erase.mp hi2S'').1
+  have hi2S' : i2 ∈ S' := (Finset.mem_erase.mp hi2S'').2
+  have hi2S : i2 ∈ S := (Finset.mem_erase.mp hi2S').2
+  have hi2pos : 0 < (td i2).wy := (Finset.mem_filter.mp hi2S).2
+  -- Show (td i1).b = (td i2).a
+  have hb1a2 : (td i1).b = (td i2).a := by
+    apply le_antisymm (hS''ge i2 hi2S'')
+    by_contra hlt
+    push_neg at hlt
+    set m := ((td i1).b + (td i2).a) / 2 with hm_def
+    have h1T : F.pt (td i1).a 0 ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+      rw [← (td i1).hpL]
+      exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iL then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    have h2T : F.pt (td i2).b 0 ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i2, ?_⟩
+      rw [← (td i2).hpR]
+      exact (mem_closedInterior_iff (Ts i2) _).mpr ⟨fun l => if l = (td i2).iR then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    have hWT : F.pt (td i1).wx (td i1).wy ∈ T.closedInterior := by
+      rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+      rw [← (td i1).hpW]
+      exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iW then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F td h1T h2T hWT hi1pos
+      (v := m) (by linarith [hm_def, (td i1).hab]) (by linarith [hm_def, (td i2).hab])
+    have hkS : k ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hkpos⟩
+    by_cases hki0 : k = i0
+    · subst hki0; linarith [hm_def, (td i1).hab]
+    · have hkS' : k ∈ S' := Finset.mem_erase.mpr ⟨hki0, hkS⟩
+      by_cases hki1 : k = i1
+      · subst hki1; linarith [hm_def]
+      · have hkS'' : k ∈ S'' := Finset.mem_erase.mpr ⟨hki1, hkS'⟩
+        have := hi2min k hkS''
+        linarith [hm_def]
+  -- Apply junction_vertical to (i0, i1) and (i1, i2): tile i1 has TWO right angles!
+  have hj1 := junction_vertical hc hd hu F td hi1ne0.symm hi0pos hi1pos hb0a1
+  have hj2 := junction_vertical hc hd hu F td hi2ne1.symm hi1pos hi2pos hb1a2
+  obtain ⟨f1, σ1, hf1⟩ := hc i1
+  have hcosL := cos_angle_of_perm M (Ts i1) f1 σ1 hf1 (td i1).hLR (td i1).hLW (td i1).hRW
+  have hcosR := cos_angle_of_perm M (Ts i1) f1 σ1 hf1 (td i1).hLR.symm (td i1).hRW (td i1).hLW
+  rw [hcosL] at hj1
+  rw [hcosR] at hj2
+  exact tri_not_two_right M (fun e => (td i1).hLR (σ1.injective e)) hj1.2.2.2 hj2.2.2.1
 
-/- Independently written helper module: GluedFanCount. -/
+include hc hd hu in
+theorem two_pos_structure (hcard : (Finset.univ.filter (fun i : Fin p => 0 < (td i).wy)).card = 2) :
+    ∃ i1 i2 : Fin p, i1 ≠ i2 ∧ 0 < (td i1).wy ∧ 0 < (td i2).wy ∧
+      (∀ i : Fin p, 0 < (td i).wy ↔ i = i1 ∨ i = i2) ∧
+      (td i1).b = (td i2).a ∧ (td i1).wx = (td i1).b ∧ (td i2).wx = (td i1).b ∧
+      (td i1).wy = (td i2).wy := by
+  set S := Finset.univ.filter (fun i : Fin p => 0 < (td i).wy)
+  obtain ⟨u, v, huv, hSuv⟩ := Finset.card_eq_two.mp hcard
+  have huS : u ∈ S := by rw [hSuv]; simp
+  have hvS : v ∈ S := by rw [hSuv]; simp
+  have hupos : 0 < (td u).wy := (Finset.mem_filter.mp huS).2
+  have hvpos : 0 < (td v).wy := (Finset.mem_filter.mp hvS).2
+  have hpair : ∀ i1 i2 : Fin p, i1 ≠ i2 → S = {i1, i2} → 0 < (td i1).wy → 0 < (td i2).wy →
+      (td i1).b ≤ (td i2).a →
+      ∃ j1 j2 : Fin p, j1 ≠ j2 ∧ 0 < (td j1).wy ∧ 0 < (td j2).wy ∧
+        (∀ i : Fin p, 0 < (td i).wy ↔ i = j1 ∨ i = j2) ∧
+        (td j1).b = (td j2).a ∧ (td j1).wx = (td j1).b ∧ (td j2).wx = (td j1).b ∧
+        (td j1).wy = (td j2).wy := by
+    intro i1 i2 hne hS h1pos h2pos hle
+    have hmemS : ∀ i : Fin p, 0 < (td i).wy ↔ i = i1 ∨ i = i2 := by
+      intro i
+      have : i ∈ S ↔ i ∈ ({i1, i2} : Finset (Fin p)) := by rw [hS]
+      simpa [S] using this
+    have hb1a2 : (td i1).b = (td i2).a := by
+      apply le_antisymm hle
+      by_contra hlt
+      push_neg at hlt
+      set m := ((td i1).b + (td i2).a) / 2 with hm_def
+      have h1T : F.pt (td i1).a 0 ∈ T.closedInterior := by
+        rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+        rw [← (td i1).hpL]
+        exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iL then 1 else 0,
+          fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+      have h2T : F.pt (td i2).b 0 ∈ T.closedInterior := by
+        rw [← hu]; refine Set.mem_iUnion.mpr ⟨i2, ?_⟩
+        rw [← (td i2).hpR]
+        exact (mem_closedInterior_iff (Ts i2) _).mpr ⟨fun l => if l = (td i2).iR then 1 else 0,
+          fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+      have hWT : F.pt (td i1).wx (td i1).wy ∈ T.closedInterior := by
+        rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+        rw [← (td i1).hpW]
+        exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iW then 1 else 0,
+          fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+      obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F td h1T h2T hWT h1pos
+        (v := m) (by linarith [hm_def, (td i1).hab]) (by linarith [hm_def, (td i2).hab])
+      rcases (hmemS k).mp hkpos with hk' | hk' <;> (rw [hk'] at hka hkb; linarith [hm_def])
+    obtain ⟨hw1, hw2, -, -⟩ := junction_vertical hc hd hu F td hne h1pos h2pos hb1a2
+    rw [← hb1a2] at hw2
+    -- Show (td i1).wy = (td i2).wy by convexity of T
+    have hyeq : (td i1).wy = (td i2).wy := by
+      rcases lt_trichotomy (td i1).wy (td i2).wy with hlt | heq | hgt
+      · exfalso
+        -- Pick q = (1-t) * (a1, 0) + t * (b1, wy2) with t in (wy1/wy2, 1)
+        set t := ((td i1).wy / (td i2).wy + 1) / 2 with ht_def
+        have ht0 : 0 < t := by positivity
+        have ht1 : t < 1 := by
+          have : (td i1).wy / (td i2).wy < 1 := (div_lt_one h2pos).mpr hlt
+          linarith [ht_def]
+        have hty : (td i1).wy < t * (td i2).wy := by
+          have : (td i1).wy / (td i2).wy < t := by
+            have : (td i1).wy / (td i2).wy < 1 := (div_lt_one h2pos).mpr hlt
+            linarith [ht_def]
+          rwa [div_lt_iff₀ h2pos] at this
+        have hA : F.pt (td i1).a 0 ∈ T.closedInterior := by
+          rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+          rw [← (td i1).hpL]
+          exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iL then 1 else 0,
+            fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+        have hW2 : F.pt (td i1).b (td i2).wy ∈ T.closedInterior := by
+          rw [← hu]; refine Set.mem_iUnion.mpr ⟨i2, ?_⟩
+          rw [← hw2, ← (td i2).hpW]
+          exact (mem_closedInterior_iff (Ts i2) _).mpr ⟨fun l => if l = (td i2).iW then 1 else 0,
+            fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+        have hqT : (1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy ∈ T.closedInterior := by
+          rw [closedInterior_eq_hull] at hA hW2 ⊢
+          exact (convex_convexHull ℝ _) hA hW2 (by linarith) ht0.le (by ring)
+        have hqfx : F.fx ((1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy) =
+            (1 - t) * (td i1).a + t * (td i1).b := by
+          have hc3 : (1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy =
+              (1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy + (0 : ℝ) • F.pt 0 0 := by simp
+          rw [hc3, F.fx_comb3 (by ring), F.fx_pt, F.fx_pt]; ring
+        have hqfy : F.fy ((1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy) =
+            t * (td i2).wy := by
+          have hc3 : (1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy =
+              (1 - t) • F.pt (td i1).a 0 + t • F.pt (td i1).b (td i2).wy + (0 : ℝ) • F.pt 0 0 := by simp
+          rw [hc3, F.fy_comb3 (by ring), F.fy_pt, F.fy_pt]; ring
+        rw [← hu, Set.mem_iUnion] at hqT
+        obtain ⟨k, hk⟩ := hqT
+        have hkpos : 0 < (td k).wy := by
+          rcases lt_or_gt_of_ne (td k).hwy with hneg | hpos
+          · have := (td k).fy_nonpos_of_neg hneg hk
+            rw [hqfy] at this; nlinarith
+          · exact hpos
+        rcases (hmemS k).mp hkpos with hk' | hk'
+        · rw [hk'] at hk
+          obtain ⟨cL, cR, cW, hL, hR, hW, hsum, -, hfy⟩ := (td i1).coords_of_mem hk
+          rw [hqfy] at hfy; nlinarith
+        · rw [hk'] at hk
+          obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td i2).coords_of_mem hk
+          rw [hqfx, ← hb1a2, hw2] at hfx
+          have h1 : (td i1).b ≤ cL * (td i1).b + cR * (td i2).b + cW * (td i1).b := by
+            have hlt : (td i1).b < (td i2).b := by rw [hb1a2]; exact (td i2).hab
+            have hdiff : cL * (td i1).b + cR * (td i2).b + cW * (td i1).b - (td i1).b =
+                cR * ((td i2).b - (td i1).b) := by linear_combination (td i1).b * hsum
+            linarith [mul_nonneg hR (sub_nonneg.mpr hlt.le)]
+          have h2 : (1 - t) * (td i1).a + t * (td i1).b < (td i1).b := by nlinarith [(td i1).hab]
+          linarith
+      · exact heq
+      · exfalso
+        set t := ((td i2).wy / (td i1).wy + 1) / 2 with ht_def
+        have ht0 : 0 < t := by positivity
+        have ht1 : t < 1 := by
+          have : (td i2).wy / (td i1).wy < 1 := (div_lt_one h1pos).mpr hgt
+          linarith [ht_def]
+        have hty : (td i2).wy < t * (td i1).wy := by
+          have : (td i2).wy / (td i1).wy < t := by
+            have : (td i2).wy / (td i1).wy < 1 := (div_lt_one h1pos).mpr hgt
+            linarith [ht_def]
+          rwa [div_lt_iff₀ h1pos] at this
+        have hB : F.pt (td i2).b 0 ∈ T.closedInterior := by
+          rw [← hu]; refine Set.mem_iUnion.mpr ⟨i2, ?_⟩
+          rw [← (td i2).hpR]
+          exact (mem_closedInterior_iff (Ts i2) _).mpr ⟨fun l => if l = (td i2).iR then 1 else 0,
+            fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+        have hW1 : F.pt (td i1).b (td i1).wy ∈ T.closedInterior := by
+          rw [← hu]; refine Set.mem_iUnion.mpr ⟨i1, ?_⟩
+          rw [← hw1, ← (td i1).hpW]
+          exact (mem_closedInterior_iff (Ts i1) _).mpr ⟨fun l => if l = (td i1).iW then 1 else 0,
+            fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+        have hqT : (1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy ∈ T.closedInterior := by
+          rw [closedInterior_eq_hull] at hB hW1 ⊢
+          exact (convex_convexHull ℝ _) hB hW1 (by linarith) ht0.le (by ring)
+        have hqfx : F.fx ((1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy) =
+            (1 - t) * (td i2).b + t * (td i1).b := by
+          have hc3 : (1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy =
+              (1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy + (0 : ℝ) • F.pt 0 0 := by simp
+          rw [hc3, F.fx_comb3 (by ring), F.fx_pt, F.fx_pt]; ring
+        have hqfy : F.fy ((1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy) =
+            t * (td i1).wy := by
+          have hc3 : (1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy =
+              (1 - t) • F.pt (td i2).b 0 + t • F.pt (td i1).b (td i1).wy + (0 : ℝ) • F.pt 0 0 := by simp
+          rw [hc3, F.fy_comb3 (by ring), F.fy_pt, F.fy_pt]; ring
+        rw [← hu, Set.mem_iUnion] at hqT
+        obtain ⟨k, hk⟩ := hqT
+        have hkpos : 0 < (td k).wy := by
+          rcases lt_or_gt_of_ne (td k).hwy with hneg | hpos
+          · have := (td k).fy_nonpos_of_neg hneg hk
+            rw [hqfy] at this; nlinarith
+          · exact hpos
+        rcases (hmemS k).mp hkpos with hk' | hk'
+        · rw [hk'] at hk
+          obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td i1).coords_of_mem hk
+          rw [hqfx, hw1] at hfx
+          have h1 : cL * (td i1).a + cR * (td i1).b + cW * (td i1).b ≤ (td i1).b := by
+            have hdiff : (td i1).b - (cL * (td i1).a + cR * (td i1).b + cW * (td i1).b) =
+                cL * ((td i1).b - (td i1).a) := by linear_combination -(td i1).b * hsum
+            linarith [mul_nonneg hL (sub_nonneg.mpr (td i1).hab.le)]
+          have h2 : (td i1).b < (1 - t) * (td i2).b + t * (td i1).b := by
+            have := (td i2).hab; rw [← hb1a2] at this; nlinarith
+          linarith
+        · rw [hk'] at hk
+          obtain ⟨cL, cR, cW, hL, hR, hW, hsum, -, hfy⟩ := (td i2).coords_of_mem hk
+          rw [hqfy] at hfy; nlinarith
+    exact ⟨i1, i2, hne, h1pos, h2pos, hmemS, hb1a2, hw1, hw2, hyeq⟩
+  rcases base_disjoint_order hd F td huv hupos hvpos with hle | hge
+  · exact hpair u v huv hSuv hupos hvpos hle
+  · exact hpair v u huv.symm (by rw [hSuv, Finset.pair_comm]) hvpos hupos hge
 
-open Set
-namespace SupportedTiling
+end HalfPlane
 
-theorem glued_fan_card_le_three {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (A : ι → FlatTriangle) (B : κ → FlatTriangle)
-    (hdisA : ∀ i j, i ≠ j → Disjoint (A i).core (A j).core)
-    (hdisB : ∀ i j, i ≠ j → Disjoint (B i).core (B j).core)
-    (hsumA : ∀ i j, (A i).edgeSum = (A j).edgeSum)
-    (hsumB : ∀ i j, (B i).edgeSum = (B j).edgeSum)
-    (hareaA : ∀ i j, (A i).areaSquare = (A j).areaSquare)
-    (hareaB : ∀ i j, (B i).areaSquare = (B j).areaSquare)
-    (v : Fin 3 → Plane)
-    (hull : unionCells A ∪ reflect '' unionCells B = convexHull ℝ (range v)) :
-    Fintype.card ι+Fintype.card κ ≤ 3 := by
-  classical
-  have hC : Convex ℝ (unionCells A ∪ reflect '' unionCells B) := by
-    rw [hull]
-    exact convex_convexHull ℝ _
-  have hA := upper_fan_convex A B hC
-  have hB := lower_fan_convex A B hC
-  have ha := convex_disjoint_congruent_fan_card_le_two A hA hdisA hsumA hareaA
-  have hb := convex_disjoint_congruent_fan_card_le_two B hB hdisB hsumB hareaB
-  by_contra hsmall
-  have hca : 2 ≤ Fintype.card ι := by omega
-  have hcb : 2 ≤ Fintype.card κ := by omega
-  haveI : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
-  haveI : Nonempty κ := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨F⟩ := exists_fan_data A hA hdisA hsumA hareaA hca
-  obtain ⟨G⟩ := exists_fan_data B hB hdisB hsumB hareaB hcb
-  obtain ⟨hL,hR⟩ := fanData_same_bounds F G (common_base A B hC)
-  exact glued_fan_not_triangle A B F G hL hR v hull
+/-! ## Main theorem -/
 
-end SupportedTiling
-
-/- Independently written helper module: SupportedCount. -/
-
-open Set
-namespace SupportedTiling
-
-theorem oriented_union_split {ι : Type*} (Ts : ι → FlatTriangle) (up : ι → Bool) :
-    (⋃ i, orientedCell (up i) (Ts i)) =
-      unionCells (fun i : {i // up i = true} => Ts i) ∪
-      reflect '' unionCells (fun i : {i // ¬up i = true} => Ts i) := by
-  classical
-  ext p
-  constructor
-  · intro hp
-    obtain ⟨i,hi⟩ := mem_iUnion.mp hp
-    by_cases h : up i = true
-    · exact Or.inl (mem_iUnion.mpr ⟨⟨i,h⟩,by simpa [orientedCell,h] using hi⟩)
-    · have hh : p ∈ reflect '' (Ts i).cell := by simpa [orientedCell,h] using hi
-      obtain ⟨q,hq,he⟩ := hh
-      exact Or.inr ⟨q,mem_iUnion.mpr ⟨⟨i,h⟩,hq⟩,he⟩
-  · rintro (h | ⟨q,hq,he⟩)
-    · obtain ⟨i,hi⟩ := mem_iUnion.mp h
-      exact mem_iUnion.mpr ⟨i,by simpa [orientedCell,i.property] using hi⟩
-    · obtain ⟨i,hi⟩ := mem_iUnion.mp hq
-      apply mem_iUnion.mpr
-      refine ⟨i,?_⟩
-      simp only [orientedCell,if_neg i.property]
-      exact ⟨q,hi,he⟩
-
-theorem supported_card_le_three {ι : Type*} [Fintype ι]
-    (Ts : ι → FlatTriangle) (up : ι → Bool)
-    (hdis : ∀ i j, i ≠ j → up i = up j → Disjoint (Ts i).core (Ts j).core)
-    (hsum : ∀ i j, (Ts i).edgeSum = (Ts j).edgeSum)
-    (harea : ∀ i j, (Ts i).areaSquare = (Ts j).areaSquare)
-    (v : Fin 3 → Plane)
-    (hull : (⋃ i, orientedCell (up i) (Ts i)) = convexHull ℝ (range v)) :
-    Fintype.card ι ≤ 3 := by
-  classical
-  let A := fun i : {i // up i = true} => Ts i
-  let B := fun i : {i // ¬up i = true} => Ts i
-  have hda : ∀ i j, i ≠ j → Disjoint (A i).core (A j).core := by
-    intro i j hij
-    exact hdis i j (fun h => hij (Subtype.ext h)) (i.property.trans j.property.symm)
-  have hdb : ∀ i j, i ≠ j → Disjoint (B i).core (B j).core := by
-    intro i j hij
-    have hi : up i = false := by
-      have hi := i.property
-      cases h : up i <;> simp_all
-    have hj : up j = false := by
-      have hj := j.property
-      cases h : up j <;> simp_all
-    exact hdis i j (fun h => hij (Subtype.ext h)) (hi.trans hj.symm)
-  have hh : unionCells A ∪ reflect '' unionCells B = convexHull ℝ (range v) := by
-    rw [← oriented_union_split Ts up]
-    exact hull
-  have hcount := glued_fan_card_le_three A B hda hdb
-    (fun i j => hsum i j) (fun i j => hsum i j)
-    (fun i j => harea i j) (fun i j => harea i j) v hh
-  have hc := Fintype.card_subtype_compl (fun i => up i = true)
-  have hle := Fintype.card_subtype_le (fun i => up i = true)
-  omega
-
-end SupportedTiling
-
-/- Independently written helper module: AllSupportedImpossible. -/
-
-open Set
-namespace SupportedTiling
-
-theorem no_common_edge_segment (p : ℕ) (T M : Affine.Triangle ℝ EPlane)
-    (Ts : Fin p → Affine.Triangle ℝ EPlane) (hp : 3 < p)
-    (hcong : ∀ i, ∃ (f : EPlane ≃ᵢ EPlane) (σ : Equiv.Perm (Fin 3)),
-      ∀ k, f ((Ts i).points k) = M.points (σ k))
-    (hdis : Pairwise (fun i j => Disjoint (interior (Ts i).closedInterior)
-      (interior (Ts j).closedInterior)))
-    (hcover : (⋃ i, (Ts i).closedInterior) = T.closedInterior)
-    (X Y : EPlane) :
-    ¬∀ i, ∃ k : Fin 3, segment ℝ ((Ts i).points k) ((Ts i).points (k+1)) ⊆ segment ℝ X Y := by
-  classical
-  intro hs
+theorem notallsupported : OMA.R_erdos_634_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1 := by
+  intro p T M Ts hp3 hc hd hu X Y hall
+  have h0 : 0 < p := by omega
+  let t0 : Fin p := ⟨0, h0⟩
+  obtain ⟨k0, hk0⟩ := hall t0
   have hXY : X ≠ Y := by
-    intro heq
-    let i : Fin p := ⟨0,by omega⟩
-    obtain ⟨k,hk⟩ := hs i
-    rw [heq,segment_same] at hk
-    have h₀ : (Ts i).points k = Y := hk (left_mem_segment ℝ _ _)
-    have h₁ : (Ts i).points (k+1) = Y := hk (right_mem_segment ℝ _ _)
-    have he : k = k+1 := (Ts i).independent.injective (h₀.trans h₁.symm)
-    have hne : k ≠ k+1 := by fin_cases k <;> decide
-    exact hne he
-  choose k hk using hs
-  have hex (i : Fin p) := frame_supported_triangle (Ts i).points (Ts i).independent
-    X Y hXY (k i) (hk i)
-  choose F up σ hrepr using hex
-  have hcell (i : Fin p) := frame_cell_eq (Ts i) X Y hXY (F i) (up i) (σ i) (hrepr i)
-  have hd (i j : Fin p) (hij : i ≠ j) :
-      Disjoint (interior (orientedCell (up i) (F i))) (interior (orientedCell (up j) (F j))) := by
-    rw [hcell i,hcell j,frame_interior,frame_interior]
-    exact disjoint_image_of_injective (frameEquiv X Y hXY).injective (hdis hij)
-  have hcore (i j : Fin p) (hij : i ≠ j) (hup : up i = up j) :
-      Disjoint (F i).core (F j).core := by
-    have hdo := (hd i j hij).mono (core_subset_oriented_interior (up i) (F i))
-      (core_subset_oriented_interior (up j) (F j))
-    rw [← hup] at hdo
-    by_cases h : up i = true
-    · simpa only [h,if_true] using hdo
-    · have hr : Disjoint (reflect '' (F i).core) (reflect '' (F j).core) := by
-        simpa only [if_neg h] using hdo
-      exact hr.of_image
-  have hmoment (n : ℕ) (i : Fin p) :
-      pairMoment n (F i).vertices = normSquare (Y-X)^n * edgeMoment n M.points := by
-    obtain ⟨f,τ,hf⟩ := hcong i
-    calc
-      _ = pairMoment n (orientedVertices (up i) (F i)) := (pairMoment_oriented n (up i) (F i)).symm
-      _ = pairMoment n ((frameEquiv X Y hXY ∘ (Ts i).points) ∘ σ i) := by rw [hrepr i]
-      _ = pairMoment n (frameEquiv X Y hXY ∘ (Ts i).points) := pairMoment_perm _ _ _
-      _ = normSquare (Y-X)^n * edgeMoment n (Ts i).points := frame_pairMoment n _ X Y hXY
-      _ = _ := by rw [congruent_edgeMoment n _ _ f τ hf]
-  have hinvariants (i j : Fin p) :
-      (F i).edgeSum = (F j).edgeSum ∧ (F i).areaSquare = (F j).areaSquare :=
-    FlatTriangle.same_invariants_of_moments _ _
-      ((hmoment 1 i).trans (hmoment 1 j).symm) ((hmoment 2 i).trans (hmoment 2 j).symm)
-  have hhull : (⋃ i, orientedCell (up i) (F i)) =
-      convexHull ℝ (range (frameEquiv X Y hXY ∘ T.points)) := by
-    calc
-      _ = ⋃ i, frameEquiv X Y hXY '' (Ts i).closedInterior := iUnion_congr hcell
-      _ = frameEquiv X Y hXY '' (⋃ i, (Ts i).closedInterior) := by rw [image_iUnion]
-      _ = frameEquiv X Y hXY '' T.closedInterior := by rw [hcover]
-      _ = _ := by
-        let f := (frameEquiv X Y hXY).toAffineMap
-        change f '' T.closedInterior = convexHull ℝ (range (f ∘ T.points))
-        rw [← T.convexHull_eq_closedInterior,f.image_convexHull,
-          ← range_comp]
-  have hcount := supported_card_le_three F up hcore
-    (fun i j => (hinvariants i j).1) (fun i j => (hinvariants i j).2)
-    (frameEquiv X Y hXY ∘ T.points) hhull
-  simp only [Fintype.card_fin] at hcount
+    intro hXY
+    subst hXY
+    have hpt1 : (Ts t0).points k0 ∈ segment ℝ X X := hk0 (left_mem_segment ℝ _ _)
+    have hpt2 : (Ts t0).points (k0 + 1) ∈ segment ℝ X X := hk0 (right_mem_segment ℝ _ _)
+    rw [segment_same] at hpt1 hpt2
+    have heq : (Ts t0).points k0 = (Ts t0).points (k0 + 1) := hpt1.trans hpt2.symm
+    have := (Ts t0).independent.injective heq
+    fin_cases k0 <;> exact absurd this (by decide)
+  let F := mkFrame hXY
+  choose kpos hkpos using hall
+  let td : ∀ i : Fin p, TileData F (Ts i) := fun i => mkTileData F (Ts i) (kpos i) (hkpos i)
+  let td' : ∀ i : Fin p, TileData F.flip (Ts i) := fun i =>
+    mkTileData F.flip (Ts i) (kpos i) (Set.Subset.trans (hkpos i) (by rw [segment_symm]))
+  have hwy_flip : ∀ i : Fin p, (td' i).wy = -(td i).wy := by
+    intro i
+    dsimp only [td, td', mkTileData]
+    split_ifs <;> exact F.fy_flip _
+  -- Partition Fin p into I+ (wy > 0) and I- (wy < 0, i.e. td'.wy > 0)
+  set Spos := Finset.univ.filter (fun i : Fin p => 0 < (td i).wy)
+  set Sneg := Finset.univ.filter (fun i : Fin p => 0 < (td' i).wy)
+  have hlePos : Spos.card ≤ 2 := card_pos_le_two hc hd hu F td
+  have hleNeg : Sneg.card ≤ 2 := card_pos_le_two hc hd hu F.flip td'
+  have hdisj : Disjoint Spos Sneg := by
+    rw [Finset.disjoint_left]
+    intro i hi1 hi2
+    have h1 : 0 < (td i).wy := (Finset.mem_filter.mp hi1).2
+    have h2 : 0 < (td' i).wy := (Finset.mem_filter.mp hi2).2
+    rw [hwy_flip] at h2; linarith
+  have hunion : Spos ∪ Sneg = Finset.univ := by
+    ext i
+    simp only [Spos, Sneg, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, hwy_flip]
+    rcases lt_or_gt_of_ne (td i).hwy with hlt | hgt
+    · exact iff_of_true (Or.inr (by linarith)) trivial
+    · exact iff_of_true (Or.inl hgt) trivial
+  have hcard_sum : Spos.card + Sneg.card = p := by
+    rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
+  have hcPos : Spos.card = 2 := by omega
+  have hcNeg : Sneg.card = 2 := by omega
+  -- Extract the exact 2-tile structure on both sides
+  obtain ⟨i1, i2, h12, h1pos, h2pos, hmemPos, hb1a2, hw1x, hw2x, hyeqPos⟩ :=
+    two_pos_structure hc hd hu F td hcPos
+  obtain ⟨j1, j2, hj12, hj1pos, hj2pos, hmemNeg, hb1a2', hw1x', hw2x', hyeqNeg⟩ :=
+    two_pos_structure hc hd hu F.flip td' hcNeg
+  -- Convert j1, j2 back into F coordinates (note F.fx_flip reverses x: F.fx p = F.d - F.flip.fx p!)
+  have hmemNeg_F : ∀ i : Fin p, (td i).wy < 0 ↔ i = j1 ∨ i = j2 := by
+    intro i
+    have := hmemNeg i
+    rw [hwy_flip] at this
+    constructor <;> intro h <;> [exact this.mp (by linarith); exact by linarith [this.mpr h]]
+  have hj1_neg : (td j1).wy < 0 := (hmemNeg_F j1).mpr (Or.inl rfl)
+  have hj2_neg : (td j2).wy < 0 := (hmemNeg_F j2).mpr (Or.inr rfl)
+  -- Express j1, j2 base and apex in F coordinates
+  have hflip_pts : ∀ i : Fin p, (td i).a = F.d - (td' i).b ∧ (td i).b = F.d - (td' i).a ∧
+      (td i).wx = F.d - (td' i).wx := by
+    intro i
+    have hwx : (td i).wx = F.d - (td' i).wx := by
+      have h1 : (td' i).wx = F.flip.fx ((Ts i).points (kpos i + 2)) := by
+        dsimp [td', mkTileData]; split_ifs <;> rfl
+      have h2 : (td i).wx = F.fx ((Ts i).points (kpos i + 2)) := by
+        dsimp [td, mkTileData]; split_ifs <;> rfl
+      rw [h1, F.fx_flip, ← h2]; ring
+    have hset : ({(td i).a, (td i).b} : Set ℝ) = {F.d - (td' i).b, F.d - (td' i).a} := by
+      have h1 : ({(td i).a, (td i).b} : Set ℝ) =
+          {F.fx ((Ts i).points (kpos i)), F.fx ((Ts i).points (kpos i + 1))} := by
+        dsimp [td, mkTileData]; split_ifs
+        · rfl
+        · exact Set.pair_comm _ _
+      have h2 : ({(td' i).a, (td' i).b} : Set ℝ) =
+          {F.flip.fx ((Ts i).points (kpos i)), F.flip.fx ((Ts i).points (kpos i + 1))} := by
+        dsimp [td', mkTileData]; split_ifs
+        · rfl
+        · exact Set.pair_comm _ _
+      rw [h1]
+      ext z
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      have h3 : F.d - (td' i).b = F.fx ((Ts i).points (kpos i)) ∨
+          F.d - (td' i).b = F.fx ((Ts i).points (kpos i + 1)) := by
+        have hm : (td' i).b ∈ ({(td' i).a, (td' i).b} : Set ℝ) := by simp
+        rw [h2] at hm
+        rcases hm with e | e <;> [left; right] <;> (rw [e, F.fx_flip]; ring)
+      have h4 : F.d - (td' i).a = F.fx ((Ts i).points (kpos i)) ∨
+          F.d - (td' i).a = F.fx ((Ts i).points (kpos i + 1)) := by
+        have hm : (td' i).a ∈ ({(td' i).a, (td' i).b} : Set ℝ) := by simp
+        rw [h2] at hm
+        rcases hm with e | e <;> [left; right] <;> (rw [e, F.fx_flip]; ring)
+      have hne' : F.d - (td' i).b ≠ F.d - (td' i).a := by linarith [(td' i).hab]
+      rcases h3 with e3 | e3 <;> rcases h4 with e4 | e4
+      · exfalso; exact hne' (e3.trans e4.symm)
+      · rw [e3, e4]
+      · rw [e3, e4]; exact or_comm
+      · exfalso; exact hne' (e3.trans e4.symm)
+    have hlt1 := (td i).hab
+    have hlt2 : F.d - (td' i).b < F.d - (td' i).a := by linarith [(td' i).hab]
+    have ha_mem : (td i).a ∈ ({F.d - (td' i).b, F.d - (td' i).a} : Set ℝ) := by
+      rw [← hset]; simp
+    have hb_mem : (td i).b ∈ ({F.d - (td' i).b, F.d - (td' i).a} : Set ℝ) := by
+      rw [← hset]; simp
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha_mem hb_mem
+    rcases ha_mem with ea | ea <;> rcases hb_mem with eb | eb
+    · linarith
+    · exact ⟨ea, eb, hwx⟩
+    · linarith
+    · linarith
+  -- In F coordinates, j2 is on the LEFT of j1!
+  set xL := (td i1).a
+  set vP := (td i1).b
+  set xR := (td i2).b
+  set hP := (td i1).wy
+  set xL' := (td j2).a
+  set vN := (td j2).b
+  set xR' := (td j1).b
+  set hN := (td' j1).wy -- > 0, so (td j1).wy = (td j2).wy = -hN
+  have h1_lt_vP : xL < vP := (td i1).hab
+  have hvP_lt_2 : vP < xR := by rw [hb1a2]; exact (td i2).hab
+  have h1'_lt_vN : xL' < vN := (td j2).hab
+  have hvN_lt_2' : vN < xR' := by
+    have h1 := (hflip_pts j1).1
+    have h2 := (hflip_pts j2).2.1
+    have h3 : (td j2).b = (td j1).a := by rw [h2, h1, hb1a2']
+    change (td j2).b < xR'
+    rw [h3]; exact (td j1).hab
+  have hj_join : (td j2).b = (td j1).a := by
+    rw [(hflip_pts j2).2.1, (hflip_pts j1).1, hb1a2']
+  have hj1_wx : (td j1).wx = vN := by
+    rw [(hflip_pts j1).2.2, hw1x', hb1a2', ← (hflip_pts j2).2.1]
+  have hj2_wx : (td j2).wx = vN := by
+    rw [(hflip_pts j2).2.2, hw2x', hb1a2', ← (hflip_pts j2).2.1]
+  have hj1_wy : (td j1).wy = -hN := by linarith [hwy_flip j1]
+  have hj2_wy : (td j2).wy = -hN := by linarith [hwy_flip j2, hyeqNeg]
+  -- Show xL = xL' and xR = xR'
+  have hptT : ∀ (i : Fin p), F.pt (td i).a 0 ∈ T.closedInterior ∧
+      F.pt (td i).b 0 ∈ T.closedInterior ∧ F.pt (td i).wx (td i).wy ∈ T.closedInterior := by
+    intro i
+    refine ⟨?_, ?_, ?_⟩
+    · rw [← hu]; refine Set.mem_iUnion.mpr ⟨i, ?_⟩; rw [← (td i).hpL]
+      exact (mem_closedInterior_iff (Ts i) _).mpr ⟨fun l => if l = (td i).iL then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    · rw [← hu]; refine Set.mem_iUnion.mpr ⟨i, ?_⟩; rw [← (td i).hpR]
+      exact (mem_closedInterior_iff (Ts i) _).mpr ⟨fun l => if l = (td i).iR then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+    · rw [← hu]; refine Set.mem_iUnion.mpr ⟨i, ?_⟩; rw [← (td i).hpW]
+      exact (mem_closedInterior_iff (Ts i) _).mpr ⟨fun l => if l = (td i).iW then 1 else 0,
+        fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+  have hxL_eq : xL = xL' := by
+    rcases lt_trichotomy xL xL' with hlt | heq | hgt
+    · exfalso
+      -- In F.flip: F.flip.fx (pt xL 0) = d - xL > d - xL' = (td' j2).b, so gap in I-
+      set m := (xL + min xL' xR) / 2 with hm_def
+      have h1F : F.flip.pt (F.d - xR') 0 ∈ T.closedInterior := by
+        have : F.flip.pt (F.d - xR') 0 = F.pt xR' 0 := by
+          rw [← F.pt_fx_fy (F.flip.pt (F.d - xR') 0)]
+          have h1 := F.fx_flip (F.flip.pt (F.d - xR') 0)
+          have h2 := F.fy_flip (F.flip.pt (F.d - xR') 0)
+          rw [F.flip.fx_pt] at h1; rw [F.flip.fy_pt] at h2
+          congr 1 <;> linarith
+        rw [this]; exact (hptT j1).2.1
+      have h2F : F.flip.pt (F.d - xL) 0 ∈ T.closedInterior := by
+        have : F.flip.pt (F.d - xL) 0 = F.pt xL 0 := by
+          rw [← F.pt_fx_fy (F.flip.pt (F.d - xL) 0)]
+          have h1 := F.fx_flip (F.flip.pt (F.d - xL) 0)
+          have h2 := F.fy_flip (F.flip.pt (F.d - xL) 0)
+          rw [F.flip.fx_pt] at h1; rw [F.flip.fy_pt] at h2
+          congr 1 <;> linarith
+        rw [this]; exact (hptT i1).1
+      have hWF : F.flip.pt (td' j1).wx (td' j1).wy ∈ T.closedInterior := by
+        rw [← hu]; refine Set.mem_iUnion.mpr ⟨j1, ?_⟩; rw [← (td' j1).hpW]
+        exact (mem_closedInterior_iff (Ts j1) _).mpr ⟨fun l => if l = (td' j1).iW then 1 else 0,
+          fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+      obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F.flip td' h1F h2F hWF hj1pos
+        (v := F.d - m) (by linarith [hm_def, min_le_left xL' xR, h1'_lt_vN, hvN_lt_2'])
+        (by linarith [hm_def, lt_min hlt (lt_trans h1_lt_vP hvP_lt_2)])
+      rcases (hmemNeg k).mp hkpos with hk' | hk'
+      · rw [hk'] at hka hkb
+        have := (hflip_pts j1).1; have := (hflip_pts j1).2.1
+        linarith [hm_def, min_le_left xL' xR, h1'_lt_vN, hj_join]
+      · rw [hk'] at hka hkb
+        have := (hflip_pts j2).1; have := (hflip_pts j2).2.1
+        linarith [hm_def, min_le_left xL' xR]
+    · exact heq
+    · exfalso
+      set m := (xL' + min xL xR') / 2 with hm_def
+      obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F td (hptT j2).1 (hptT i2).2.1 (hptT i1).2.2 h1pos
+        (v := m) (by linarith [hm_def, lt_min hgt (lt_trans h1'_lt_vN hvN_lt_2')])
+        (by linarith [hm_def, min_le_left xL xR', h1_lt_vP, hvP_lt_2])
+      rcases (hmemPos k).mp hkpos with hk' | hk'
+      · rw [hk'] at hka hkb; linarith [hm_def, min_le_left xL xR']
+      · rw [hk'] at hka hkb; linarith [hm_def, min_le_left xL xR', hb1a2, h1_lt_vP]
+  have hxR_eq : xR = xR' := by
+    rcases lt_trichotomy xR xR' with hlt | heq | hgt
+    · exfalso
+      set m := (max xR xL' + xR') / 2 with hm_def
+      obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F td (hptT i1).1 (hptT j1).2.1 (hptT i1).2.2 h1pos
+        (v := m) (by linarith [hm_def, le_max_left xR xL', h1_lt_vP, hvP_lt_2])
+        (by linarith [hm_def, max_lt hlt (lt_trans h1'_lt_vN hvN_lt_2')])
+      rcases (hmemPos k).mp hkpos with hk' | hk'
+      · rw [hk'] at hka hkb; linarith [hm_def, le_max_left xR xL', hvP_lt_2]
+      · rw [hk'] at hka hkb; linarith [hm_def, le_max_left xR xL']
+    · exact heq
+    · exfalso
+      set m := (max xR' xL + xR) / 2 with hm_def
+      have h1F : F.flip.pt (F.d - xR) 0 ∈ T.closedInterior := by
+        have : F.flip.pt (F.d - xR) 0 = F.pt xR 0 := by
+          rw [← F.pt_fx_fy (F.flip.pt (F.d - xR) 0)]
+          have h1 := F.fx_flip (F.flip.pt (F.d - xR) 0)
+          have h2 := F.fy_flip (F.flip.pt (F.d - xR) 0)
+          rw [F.flip.fx_pt] at h1; rw [F.flip.fy_pt] at h2
+          congr 1 <;> linarith
+        rw [this]; exact (hptT i2).2.1
+      have h2F : F.flip.pt (F.d - xL') 0 ∈ T.closedInterior := by
+        have : F.flip.pt (F.d - xL') 0 = F.pt xL' 0 := by
+          rw [← F.pt_fx_fy (F.flip.pt (F.d - xL') 0)]
+          have h1 := F.fx_flip (F.flip.pt (F.d - xL') 0)
+          have h2 := F.fy_flip (F.flip.pt (F.d - xL') 0)
+          rw [F.flip.fx_pt] at h1; rw [F.flip.fy_pt] at h2
+          congr 1 <;> linarith
+        rw [this]; exact (hptT j2).1
+      have hWF : F.flip.pt (td' j1).wx (td' j1).wy ∈ T.closedInterior := by
+        rw [← hu]; refine Set.mem_iUnion.mpr ⟨j1, ?_⟩; rw [← (td' j1).hpW]
+        exact (mem_closedInterior_iff (Ts j1) _).mpr ⟨fun l => if l = (td' j1).iW then 1 else 0,
+          fun l => by dsimp only; split_ifs <;> norm_num, by simp, by simp⟩
+      obtain ⟨k, hkpos, hka, hkb⟩ := covered_between_pos hu F.flip td' h1F h2F hWF hj1pos
+        (v := F.d - m) (by linarith [hm_def, max_lt hgt (lt_trans h1_lt_vP hvP_lt_2)])
+        (by linarith [hm_def, le_max_left xR' xL, h1'_lt_vN, hvN_lt_2'])
+      rcases (hmemNeg k).mp hkpos with hk' | hk'
+      · rw [hk'] at hka hkb
+        have := (hflip_pts j1).1; have := (hflip_pts j1).2.1
+        linarith [hm_def, le_max_left xR' xL]
+      · rw [hk'] at hka hkb
+        have := (hflip_pts j2).1; have := (hflip_pts j2).2.1
+        linarith [hm_def, le_max_left xR' xL, hvN_lt_2']
+  -- Now exhibit the 4 distinct strict extreme points of T:
+  -- W+ = (vP, hP), W- = (vN, -hN), A1 = (xL, 0), A2 = (xR, 0)
+  set WP := F.pt vP hP
+  set WN := F.pt vN (-hN)
+  set A1 := F.pt xL 0
+  set A2 := F.pt xR 0
+  have hEvery : ∀ z ∈ T.closedInterior,
+      z ∈ (Ts i1).closedInterior ∨ z ∈ (Ts i2).closedInterior ∨
+      z ∈ (Ts j1).closedInterior ∨ z ∈ (Ts j2).closedInterior := by
+    intro z hz
+    rw [← hu, Set.mem_iUnion] at hz
+    obtain ⟨k, hk⟩ := hz
+    rcases lt_or_gt_of_ne (td k).hwy with hneg | hpos
+    · rcases (hmemNeg_F k).mp hneg with rfl | rfl
+      · exact Or.inr (Or.inr (Or.inl hk))
+      · exact Or.inr (Or.inr (Or.inr hk))
+    · rcases (hmemPos k).mp hpos with rfl | rfl
+      · exact Or.inl hk
+      · exact Or.inr (Or.inl hk)
+  have hWP_mem : WP ∈ ({T.points 0, T.points 1, T.points 2} : Finset Plane) := by
+    apply strict_max_mem_vertices T F.fy (fun hc3 p0 p1 p2 => F.fy_comb3 hc3 p0 p1 p2)
+    · show F.pt vP hP ∈ T.closedInterior; rw [← hw1x]; exact (hptT i1).2.2
+    · intro z hz hne
+      rw [F.fy_pt]
+      rcases hEvery z hz with h | h | h | h
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td i1).coords_of_mem h
+        by_cases hcW1 : cW = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hR0 : cR = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcW1, hL0, hR0, hw1x]
+          show F.pt (0 * (td i1).a + 0 * vP + 1 * vP) (1 * hP) = F.pt vP hP
+          congr 1 <;> ring
+        · have hcWlt : cW < 1 := lt_of_le_of_ne (by linarith) hcW1
+          rw [hfy]; exact mul_lt_of_lt_one_left h1pos hcWlt
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td i2).coords_of_mem h
+        by_cases hcW1 : cW = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hR0 : cR = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcW1, hL0, hR0, hw2x, ← hyeqPos]
+          show F.pt (0 * (td i2).a + 0 * (td i2).b + 1 * vP) (1 * hP) = F.pt vP hP
+          congr 1 <;> ring
+        · have hcWlt : cW < 1 := lt_of_le_of_ne (by linarith) hcW1
+          rw [hfy, ← hyeqPos]; exact mul_lt_of_lt_one_left h1pos hcWlt
+      · linarith [(td j1).fy_nonpos_of_neg hj1_neg h]
+      · linarith [(td j2).fy_nonpos_of_neg hj2_neg h]
+  have hWN_mem : WN ∈ ({T.points 0, T.points 1, T.points 2} : Finset Plane) := by
+    apply strict_max_mem_vertices T (fun p => -F.fy p)
+      (fun hc3 p0 p1 p2 => by rw [F.fy_comb3 hc3]; ring)
+    · show F.pt vN (-hN) ∈ T.closedInterior; rw [← hj1_wx, ← hj1_wy]; exact (hptT j1).2.2
+    · intro z hz hne
+      rw [F.fy_pt, neg_neg]
+      rcases hEvery z hz with h | h | h | h
+      · linarith [(td i1).fy_nonneg_of_pos h1pos h]
+      · linarith [(td i2).fy_nonneg_of_pos h2pos h]
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td j1).coords_of_mem h
+        rw [hj1_wy] at hfy
+        by_cases hcW1 : cW = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hR0 : cR = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcW1, hL0, hR0, hj1_wx]
+          show F.pt (0 * (td j1).a + 0 * (td j1).b + 1 * vN) (1 * -hN) = F.pt vN (-hN)
+          congr 1 <;> ring
+        · have hcWlt : cW < 1 := lt_of_le_of_ne (by linarith) hcW1
+          rw [hfy]; linarith [mul_lt_of_lt_one_left hj1pos hcWlt]
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td j2).coords_of_mem h
+        rw [hj2_wy] at hfy
+        by_cases hcW1 : cW = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hR0 : cR = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcW1, hL0, hR0, hj2_wx]
+          show F.pt (0 * (td j2).a + 0 * (td j2).b + 1 * vN) (1 * -hN) = F.pt vN (-hN)
+          congr 1 <;> ring
+        · have hcWlt : cW < 1 := lt_of_le_of_ne (by linarith) hcW1
+          rw [hfy]; linarith [mul_lt_of_lt_one_left hj1pos hcWlt]
+  have hA1_mem : A1 ∈ ({T.points 0, T.points 1, T.points 2} : Finset Plane) := by
+    apply strict_max_mem_vertices T (fun p => -F.fx p)
+      (fun hc3 p0 p1 p2 => by rw [F.fx_comb3 hc3]; ring)
+    · exact (hptT i1).1
+    · intro z hz hne
+      rw [F.fx_pt]
+      rcases hEvery z hz with h | h | h | h
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td i1).coords_of_mem h
+        rw [hw1x] at hfx
+        by_cases hcL1 : cL = 1
+        · exfalso; apply hne
+          have hR0 : cR = 0 := by linarith
+          have hW0 : cW = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcL1, hR0, hW0]
+          show F.pt (1 * xL + 0 * vP + 0 * vP) (0 * hP) = F.pt xL 0
+          congr 1 <;> ring
+        · have hcLlt : cL < 1 := lt_of_le_of_ne (by linarith) hcL1
+          have hpos' : 0 < (cR + cW) * (vP - xL) := mul_pos (by linarith) (by linarith)
+          have hdiff : F.fx z - xL = (cR + cW) * (vP - xL) := by
+            rw [hfx]; linear_combination xL * hsum
+          linarith
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td i2).coords_of_mem h
+        rw [← hb1a2, hw2x] at hfx
+        have hge : vP ≤ F.fx z := by
+          have : F.fx z - vP = cR * (xR - vP) := by rw [hfx]; linear_combination vP * hsum
+          linarith [mul_nonneg hR (sub_nonneg.mpr hvP_lt_2.le)]
+        linarith
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td j1).coords_of_mem h
+        rw [← hj_join, hj1_wx] at hfx
+        have hge : vN ≤ F.fx z := by
+          have : F.fx z - vN = cR * (xR' - vN) := by rw [hfx]; linear_combination vN * hsum
+          linarith [mul_nonneg hR (sub_nonneg.mpr hvN_lt_2'.le)]
+        linarith [hxL_eq, h1'_lt_vN]
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td j2).coords_of_mem h
+        rw [hj2_wx] at hfx
+        by_cases hcL1 : cL = 1
+        · exfalso; apply hne
+          have hR0 : cR = 0 := by linarith
+          have hW0 : cW = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcL1, hR0, hW0]
+          show F.pt (1 * xL' + 0 * vN + 0 * vN) (0 * (td j2).wy) = F.pt xL 0
+          congr 1
+          · linarith [hxL_eq]
+          · ring
+        · have hcLlt : cL < 1 := lt_of_le_of_ne (by linarith) hcL1
+          have hpos' : 0 < (cR + cW) * (vN - xL') := mul_pos (by linarith) (by linarith)
+          have hdiff : F.fx z - xL' = (cR + cW) * (vN - xL') := by
+            rw [hfx]; linear_combination xL' * hsum
+          linarith [hxL_eq]
+  have hA2_mem : A2 ∈ ({T.points 0, T.points 1, T.points 2} : Finset Plane) := by
+    apply strict_max_mem_vertices T F.fx (fun hc3 p0 p1 p2 => F.fx_comb3 hc3 p0 p1 p2)
+    · exact (hptT i2).2.1
+    · intro z hz hne
+      rw [F.fx_pt]
+      rcases hEvery z hz with h | h | h | h
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td i1).coords_of_mem h
+        rw [hw1x] at hfx
+        have hle : F.fx z ≤ vP := by
+          have : vP - F.fx z = cL * (vP - xL) := by rw [hfx]; linear_combination -vP * hsum
+          linarith [mul_nonneg hL (sub_nonneg.mpr h1_lt_vP.le)]
+        linarith
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td i2).coords_of_mem h
+        rw [← hb1a2, hw2x] at hfx
+        by_cases hcR1 : cR = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hW0 : cW = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcR1, hL0, hW0]
+          show F.pt (0 * vP + 1 * xR + 0 * vP) (0 * (td i2).wy) = F.pt xR 0
+          congr 1 <;> ring
+        · have hcRlt : cR < 1 := lt_of_le_of_ne (by linarith) hcR1
+          have hpos' : 0 < (cL + cW) * (xR - vP) := mul_pos (by linarith) (by linarith)
+          have hdiff : xR - F.fx z = (cL + cW) * (xR - vP) := by
+            rw [hfx]; linear_combination -xR * hsum
+          linarith
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, hfy⟩ := (td j1).coords_of_mem h
+        rw [← hj_join, hj1_wx] at hfx
+        by_cases hcR1 : cR = 1
+        · exfalso; apply hne
+          have hL0 : cL = 0 := by linarith
+          have hW0 : cW = 0 := by linarith
+          rw [← F.pt_fx_fy z, hfx, hfy, hcR1, hL0, hW0]
+          show F.pt (0 * vN + 1 * xR' + 0 * vN) (0 * (td j1).wy) = F.pt xR 0
+          congr 1
+          · linarith [hxR_eq]
+          · ring
+        · have hcRlt : cR < 1 := lt_of_le_of_ne (by linarith) hcR1
+          have hpos' : 0 < (cL + cW) * (xR' - vN) := mul_pos (by linarith) (by linarith)
+          have hdiff : xR' - F.fx z = (cL + cW) * (xR' - vN) := by
+            rw [hfx]; linear_combination -xR' * hsum
+          linarith [hxR_eq]
+      · obtain ⟨cL, cR, cW, hL, hR, hW, hsum, hfx, -⟩ := (td j2).coords_of_mem h
+        rw [hj2_wx] at hfx
+        have hle : F.fx z ≤ vN := by
+          have : vN - F.fx z = cL * (vN - xL') := by rw [hfx]; linear_combination -vN * hsum
+          linarith [mul_nonneg hL (sub_nonneg.mpr h1'_lt_vN.le)]
+        linarith [hxR_eq, hvN_lt_2']
+  -- The 4 points WP, WN, A1, A2 are pairwise distinct, contradicting card ≤ 3!
+  have h1 : WP ≠ WN := fun e => by have := (F.pt_inj e).2; linarith
+  have h2 : WP ≠ A1 := fun e => by have := (F.pt_inj e).2; linarith
+  have h3 : WP ≠ A2 := fun e => by have := (F.pt_inj e).2; linarith
+  have h4 : WN ≠ A1 := fun e => by have := (F.pt_inj e).2; linarith
+  have h5 : WN ≠ A2 := fun e => by have := (F.pt_inj e).2; linarith
+  have h6 : A1 ≠ A2 := fun e => by have := (F.pt_inj e).1; linarith
+  have hsub4 : ({WP, WN, A1, A2} : Finset Plane) ⊆ {T.points 0, T.points 1, T.points 2} := by
+    intro q hq
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl | rfl <;> assumption
+  have hcard4 : ({WP, WN, A1, A2} : Finset Plane).card = 4 := by
+    rw [Finset.card_insert_of_notMem (by simp [h1, h2, h3]),
+        Finset.card_insert_of_notMem (by simp [h4, h5]),
+        Finset.card_pair h6]
+  have hcard3 : ({T.points 0, T.points 1, T.points 2} : Finset Plane).card ≤ 3 :=
+    le_trans (Finset.card_insert_le _ _) (by
+      have := Finset.card_insert_le (T.points 1) ({T.points 2} : Finset Plane)
+      simp at this; omega)
+  have hle43 := Finset.card_le_card hsub4
   omega
 
-end SupportedTiling
+end OMA.E634Leaf4
 
 theorem OMA.solution : OMA.R_erdos_634_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1 :=
-  SupportedTiling.no_common_edge_segment
+  OMA.E634Leaf4.notallsupported
