@@ -14,7 +14,7 @@ private def champion : Machine (Fin 2) (Fin 3) := fun q s =>
   | _,_ => some (some 0, ⟨1,.left⟩)
 private theorem stop : champion.multiStep (Machine.init []) 22 = none := by rfl
 private theorem live : (champion.multiStep (Machine.init []) 21).isSome := by rfl
-theorem witness : OMA.R_BusyBeaver_BB_3_R1.H1 := by
+theorem OMA.solution : OMA.R_BusyBeaver_BB_3_R1.H1 := by
   let C : Candidate 3 :=
     { Γ := Fin 2
       Λ := Fin 3
@@ -28,5 +28,3 @@ theorem witness : OMA.R_BusyBeaver_BB_3_R1.H1 := by
       M_isHalting := (Machine.isHalting_iff_exists_haltsAt champion).mpr ⟨21,stop⟩ }
   refine ⟨C,?_⟩
   exact Machine.haltingNumber_def champion 21 (Option.isSome_iff_exists.mp live) stop
-
-theorem OMA.solution : OMA.R_BusyBeaver_BB_3_R1.H1 := witness
