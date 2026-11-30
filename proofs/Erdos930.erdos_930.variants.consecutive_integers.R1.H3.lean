@@ -17,10 +17,7 @@ private lemma mappedVal {k b p : ℕ} (S : Finset (Fin k)) (a : Fin k → ℕ)
     _ = ∑ j ∈ S.image f, (j + 1).factorization p := by rw [sum_image hinj]
     _ ≤ _ := sum_le_sum_of_subset (by simpa [image_subset_iff, mem_range] using hmap)
 
-private theorem trimCoefficients (n k : ℕ) (a : Fin k → ℕ) (hk : 0 < k)
-    (hdiv : ∀ i, a i ∣ n+1+i.val) (hsmooth : ∀ i p, p.Prime → p ∣ a i → p < k) :
-    ∃ T : Finset (Fin k), k - k.primesBelow.card ≤ T.card ∧
-      (∏ i ∈ T, a i) ∣ (k-1).factorial := by
+theorem OMA.solution : OMA.R_Erdos930_erdos_930_variants_consecutive_integers_R1.H3 := fun n k a hk hdiv hsmooth => by
   classical
   have hne (i : Fin k) : a i ≠ 0 := by
     intro he
@@ -99,6 +96,3 @@ private theorem trimCoefficients (n k : ℕ) (a : Fin k → ℕ) (hk : 0 < k)
       have hP := Nat.prime_of_mem_primeFactors hmem
       exact hp (Nat.mem_primesBelow.mpr ⟨hsmooth i p hP (Nat.dvd_of_mem_primeFactors hmem), hP⟩)
     simp [hz]
-
-
-theorem OMA.solution : OMA.R_Erdos930_erdos_930_variants_consecutive_integers_R1.H3 := trimCoefficients
