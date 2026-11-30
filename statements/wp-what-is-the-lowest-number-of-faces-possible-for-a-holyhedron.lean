@@ -16,10 +16,10 @@ The source records the known examples. None was known until Vinson gave one in 1
 78,585,627 faces; Hatch then gave one with 492 faces; the smallest known construction, due to
 Jaff, has 476 faces. Whether a holyhedron with fewer faces exists is not known.
 
-The question is stated here as the affirmative assertion that the lowest possible number of
-faces is 476, that is, that a 476-face holyhedron exists and that every holyhedron has at least
-476 faces. This is the expected answer; it is open. The lower bound is the open half: 476 faces
-is only the smallest count attained by a known example.
+This is a value question and the source states no conjectured answer, so it is recorded here as
+the open half the source names: whether a holyhedron with fewer than 476 faces exists is not
+known, that is, no holyhedron has fewer than 476 faces. The matching existence half, a 476-face
+construction due to Jaff, is a known result in the source and is deliberately not asserted here.
 
 Conventions:
 * A point of space is an element of `Fin 3 → ℝ`.
@@ -88,12 +88,9 @@ structure Holyhedron where
   /-- The faces cover exactly the boundary of the body. -/
   face_iUnion_eq_frontier : frontier body = ⋃ i, face i
 
-/-- The set of numbers of faces of holyhedra. -/
-def FaceCounts : Set ℕ := {n : ℕ | ∃ H : Holyhedron, H.numFaces = n}
-
-/-- The lowest number of faces of a holyhedron is 476: a 476-face holyhedron exists, and every
-holyhedron has at least 476 faces. -/
-theorem main : IsLeast FaceCounts 476 := by
+/-- No holyhedron has fewer than 476 faces: the smallest construction in the source has 476
+faces, and whether a smaller one exists is open. -/
+theorem main : ∀ H : Holyhedron, 476 ≤ H.numFaces := by
   sorry
 
 end OMA.S_wp_what_is_the_lowest_number_of_faces_possible_for_a_holyhedron
