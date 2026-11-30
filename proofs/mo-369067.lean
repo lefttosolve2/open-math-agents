@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_369067
-
+open Matrix.GeneralLinearGroup
 -- Retains @caa1982's projective-group counterexample from PR #26819.
 -- The gcd-of-exponents and generator-closure APIs shorten the kernel argument.
 
@@ -7,7 +7,7 @@ open OMA.S_mo_369067
 
 /-- The character `g ↦ det(g)^2` of `GL_3(F_7)`. -/
 def chi : GL (Fin 3) (ZMod 7) →* (ZMod 7)ˣ :=
-  (powMonoidHom 2).comp Matrix.GeneralLinearGroup.det
+  (powMonoidHom 2).comp det
 
 lemma units7_pow_six (u : (ZMod 7)ˣ) : u ^ 6 = 1 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
@@ -16,12 +16,12 @@ lemma units7_pow_six (u : (ZMod 7)ˣ) : u ^ 6 = 1 := by
 
 lemma center_le_ker : Subgroup.center (GL (Fin 3) (ZMod 7)) ≤ chi.ker := by
   intro g hg
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hg
+  rw [center_eq_range_scalar] at hg
   obtain ⟨u, rfl⟩ := hg
   rw [MonoidHom.mem_ker]
   simp only [chi, MonoidHom.coe_comp, Function.comp_apply, powMonoidHom_apply]
-  have hdet : Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) u) = u ^ 3 := by
-    ext; simp [Matrix.GeneralLinearGroup.scalar]
+  have hdet : det (scalar (Fin 3) u) = u ^ 3 := by
+    ext; simp [scalar]
   rw [hdet, ← pow_mul]
   exact units7_pow_six u
 
@@ -37,7 +37,7 @@ lemma chi_g3 : chi g3 ≠ 1 := by
   intro this
   simp only [chi, MonoidHom.coe_comp, Function.comp_apply, powMonoidHom_apply] at this
   have hval := congrArg Units.val this
-  simp only [Units.val_pow_eq_pow_val, Matrix.GeneralLinearGroup.val_det_apply, Units.val_one,
+  simp only [Units.val_pow_eq_pow_val, val_det_apply, Units.val_one,
     g3, Matrix.det_fin_three] at hval
   revert hval
   decide
