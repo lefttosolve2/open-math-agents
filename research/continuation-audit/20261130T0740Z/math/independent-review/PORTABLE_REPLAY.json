@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "method": "Byte-preserved reviewer executed against temporary copies in its original relative directory layout",
+  "comparison": "Complete decoded review payloads agree, including all conclusions, exact arithmetic values, scope checks, and input hashes",
+  "reviewed_input_files": 8,
+  "independent_review_script_sha256": "c335fa7d43684206a2426d077250fac332961422cb6d9245f3f515f56df3cedf",
+  "recorded_combined_review_sha256": "3d660f5cd9f4d171a5a043d8a19a16368c6da89e37e2fcaf32e100a0ea1279b8",
+  "runtime": {
+    "python": "3.12.14",
+    "sympy": "1.14.0"
+  },
+  "verdicts": {
+    "Erdos827": "PASS for multiplicity audit and GP63 consequence; GP37 theorem is not refuted or proved",
+    "A086811": "PASS for the stated formal-power obstruction; original sign conjecture remains open"
+  },
+  "symbolic_gp_verdict": "PASS",
+  "original_evidence_modified": false,
+  "lean_checked": false
+}

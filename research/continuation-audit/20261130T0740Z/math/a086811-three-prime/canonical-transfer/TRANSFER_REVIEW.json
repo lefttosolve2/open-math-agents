@@ -1,0 +1,159 @@
+{
+  "analytic_arguments_reviewed": {
+    "canonical_cutoff_extension": "m*primorial(n) differs from M_m only by primes above m with exponent one. Their positive divisor factors cancel exactly against D_n/D_m, including when p>m.",
+    "degree_one": "H_d has zero linear coefficient for every d, so the normalized extension e1=0 covers m=1 without an endpoint substitution into the excluded catalogue formula.",
+    "dyadic_closed_form": "Iterating e_(2m)=e_m/2+O_(2m)-O_m/3 from odd e_u=O_u/3 gives the stated positive intermediate weights and the retained negative endpoint -O_u/(3*2^t).",
+    "dyadic_identity": "For odd r, H_(2r)(x)=H_r(-x). At degree2m the numerator is3*h_r(2m)-h_r(m), and D_(2m)=(3/2)*Dodd_(2m). High-prime stabilization at degree m gives B_(2,m)=O_(2m)-O_m/3.",
+    "local_kernel_counterexample": "The canonical n4,p2 summand r3 has numerator-2, while r1 has numerator1; their weighted total remains B_(2,2)=1/12. A termwise nonnegative-kernel argument fails.",
+    "prime_power_cancellation": "Split divisors of M_n by p-adic exponent; pair each j>=2 term with the j-1 term of e_m/p using C_(p^j*r)(x)=C_(p*r)(x^(p^(j-1))). Only p*H_r+H_(p*r)-H_r(x^p) remains over p*r*D_n.",
+    "primitive_divisor_block": "Subtract m*e_m=sum_{d|m}d*a_d from n*e_n=sum_{d|n}d*a_d. Exactly divisors with v_p(d)=v_p(n) remain; at prime powers this is a single primitive term."
+  },
+  "bound_inputs": {
+    "../canonical-coefficients/CANONICAL_INTERVAL_512.json": "ed1f5d31feec82195f16d89b150ee0f1433c911e189206a6c0896076958dbdfb",
+    "../canonical-coefficients/INDEPENDENT_REVIEW.json": "b0fb8ee3a3dc637b3a7da447ad545f29e329e4ae4f42e5b07067a8359584f300",
+    "CANONICAL_TRANSFER.md": "1f7798e4b5185aadffa6a281dbd345c2d01567244ded70e80107c478adeba3ae",
+    "DYADIC_1024_AUTHOR_PROBE.json": "9499371f236f13693c752c0568531bd93340abfbc82df6895f921392ac135d64",
+    "INDEPENDENT_DYADIC_1024_REVIEW.json": "1d45f23ecaabeb78a729c8512c1cef6b53c3a79944fc758567907ed6ca74ef16",
+    "targeted_dyadic.py": "99ab75d7da1fcb381b5b3af6783bcb30709dd63083d7e98ce9cd34b696b71956"
+  },
+  "dyadic_closed_form_cases": 8,
+  "dyadic_identity_cases": 8,
+  "finite_transfer_cases": [
+    {
+      "m": 1,
+      "n": 2,
+      "p": 2,
+      "value": "1/2"
+    },
+    {
+      "m": 1,
+      "n": 3,
+      "p": 3,
+      "value": "1/6"
+    },
+    {
+      "m": 2,
+      "n": 4,
+      "p": 2,
+      "value": "1/12"
+    },
+    {
+      "m": 1,
+      "n": 5,
+      "p": 5,
+      "value": "1/8"
+    },
+    {
+      "m": 3,
+      "n": 6,
+      "p": 2,
+      "value": "5/24"
+    },
+    {
+      "m": 2,
+      "n": 6,
+      "p": 3,
+      "value": "1/8"
+    },
+    {
+      "m": 1,
+      "n": 7,
+      "p": 7,
+      "value": "1/18"
+    },
+    {
+      "m": 4,
+      "n": 8,
+      "p": 2,
+      "value": "1/8"
+    },
+    {
+      "m": 3,
+      "n": 9,
+      "p": 3,
+      "value": "11/144"
+    },
+    {
+      "m": 5,
+      "n": 10,
+      "p": 2,
+      "value": "21/160"
+    },
+    {
+      "m": 2,
+      "n": 10,
+      "p": 5,
+      "value": "3/32"
+    },
+    {
+      "m": 1,
+      "n": 11,
+      "p": 11,
+      "value": "1/16"
+    },
+    {
+      "m": 6,
+      "n": 12,
+      "p": 2,
+      "value": "9/64"
+    },
+    {
+      "m": 4,
+      "n": 12,
+      "p": 3,
+      "value": "101/576"
+    },
+    {
+      "m": 1,
+      "n": 13,
+      "p": 13,
+      "value": "13/288"
+    },
+    {
+      "m": 7,
+      "n": 14,
+      "p": 2,
+      "value": "53/288"
+    },
+    {
+      "m": 2,
+      "n": 14,
+      "p": 7,
+      "value": "283/2016"
+    },
+    {
+      "m": 5,
+      "n": 15,
+      "p": 3,
+      "value": "1447/20160"
+    },
+    {
+      "m": 3,
+      "n": 15,
+      "p": 5,
+      "value": "323/4032"
+    },
+    {
+      "m": 8,
+      "n": 16,
+      "p": 2,
+      "value": "145/4032"
+    }
+  ],
+  "independent_boundary_reviewer_sha256": "a7610ab496450379fe98eb969732a984014cfbc788e810b9aaedc5a8644db465",
+  "odd_base_cases": 8,
+  "reviewer_sha256": "6f6604ece3711cfd9116da2967158f152fdde362ee564c33b08f34df4cc3c62e",
+  "schema": "canonical-transfer-independent-analytic-review-v1",
+  "scope": "All-index identities are ordinary analytic deductions. Positivity is asserted only on the previously certified interval and at the selected1024 boundary, not at every intervening index or universally. No Lean/kernel/catalogue closure.",
+  "selected_boundary": {
+    "B2_512_strict_lower_bound": "1/54",
+    "B_2_512": "2638066700984653097108841158211071928063146617389833115671650463924358965294277777828064023767567471076478881287763501495129172853838116721888462397148770080741634342428557/140121632889391037018547131451663166292092175463341658531061389044222492458694642545088143280180984076510861798131707118056299949623526027807299539186410836511948800000000000",
+    "e1024_strict_interval": [
+      "2/25",
+      "1/12"
+    ],
+    "e_1024": "11402726645475314758277932461399594959997716849241550134425138842588749323632253095334260545505717339486001784801688631621716078748639808225174752358293128600865987041308557/140121632889391037018547131451663166292092175463341658531061389044222492458694642545088143280180984076510861798131707118056299949623526027807299539186410836511948800000000000",
+    "equals_primitive_a1024": true
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-11-30T07:15:50.793709+00:00",
+  "repository": "tharunekam/open-math-agents",
+  "source_main": "8f25765fb90e6a449159638d3082a1cd62b03583",
+  "observed_failure": {
+    "run_id": 46369490498,
+    "head_sha": "5f6ad4f06bff89441b747a758069a716ffaac40e",
+    "sample_job_id": 141683051469,
+    "shards_failed_before_worker_start": 64,
+    "all_shard_failed_step": "Run actions/cache/restore@v4",
+    "error": "Failed to restore cache entry. Exiting as fail-on-cache-miss is set. Input key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "sample_error_timestamp": "2026-11-30T06:53:31.7247027Z",
+    "current_main_workflow_blobs_equal_failure_head": true,
+    "warm_runs_in_observed_154_run_inventory": 0
+  },
+  "cause": "The batch workflow assumes a shared exact cache exists, but has no dependency on the existing warm workflow. A fork or evicted cache admits every shard, each of which fails before checking a proof.",
+  "change": "Call the existing warm workflow once, require its successful completion before normal/early/fallback shards, and verify exact cache readiness before warm can return success.",
+  "readiness": "After any cache save or warm cache hit, a strict lookup-only restore uses identical paths/key and no fallback keys. An explicit shell assertion requires cache-hit=true, covering action warning-only failure paths.",
+  "preserved": [
+    "all existing proof/checker/sandbox steps and environments",
+    "exact catalog-selected Lean/formal-conjectures cache key",
+    "cache paths",
+    "fail-on-cache-miss in each shard",
+    "all existing trusted build steps and package pins",
+    "read-only permissions",
+    "distinct noncancelling concurrency groups",
+    "early/fallback shard-zero exclusivity"
+  ],
+  "source_refs": [
+    "https://github.com/tharunekam/open-math-agents/actions/runs/46369490498/job/141683051469",
+    "https://github.com/tharunekam/open-math-agents/blob/8f25765fb90e6a449159638d3082a1cd62b03583/tools/batch_check_yml.py",
+    "https://github.com/actions/cache",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+    "https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows"
+  ],
+  "validation": {
+    "workflow_dag_and_parity_tests": 14,
+    "workflow_dag_and_parity_exit": 0,
+    "original_regression_subcases_failed_as_expected": 18,
+    "existing_batch_artifacts_tests": 3,
+    "existing_batch_artifacts_exit": 0,
+    "existing_batch_handover_tests": 1,
+    "existing_batch_handover_exit": 0,
+    "actual_warm_or_batch_run_after_fix_observed": false
+  },
+  "publication_allowlist": [
+    "tools/batch_check_yml.py",
+    ".github/workflows/batch-check.yml",
+    ".github/workflows/warm-lean-cache.yml"
+  ],
+  "files": [
+    {
+      "path": "tools/batch_check_yml.py",
+      "original_git_blob": "c555c25d4a32e21fec7fc96437c624e809620c08",
+      "original_sha256": "bbd038c5d920c9795cdb81754b489a7c7abc356d1c4ab81687758c53b237900b",
+      "candidate_git_blob": "82be931a6c11cbc71b0fd0ccdaeaa06602f658c1",
+      "candidate_sha256": "6046a1dc353dd042d832e0ef1295b548265af506eb4b89eaf258ebbfa9b0ef17"
+    },
+    {
+      "path": ".github/workflows/batch-check.yml",
+      "original_git_blob": "522163cf22e1e0d8c93ad50fe796b2d59aa754bd",
+      "original_sha256": "18454f37e2a661d3624032a4f9b7948fb1e837b74b89975ffebac00ba8fcc433",
+      "candidate_git_blob": "ba50a822e77ef483c76a78040e92c9377e5a07ef",
+      "candidate_sha256": "0bbf7c0f98efdaa56e374ce0c24c850db5cca4fec1c27d943e790dab64f65ec1"
+    },
+    {
+      "path": ".github/workflows/warm-lean-cache.yml",
+      "original_git_blob": "0cc7bc469a0a2ef132a9917635f6cc385a66e54d",
+      "original_sha256": "e72c043d27da879702a17fe59a10b6adca3d45fe60a3e69ce32bef87d89cc909",
+      "candidate_git_blob": "fc87d9af36d250b452dab21959e43af6bc14b4cb",
+      "candidate_sha256": "7a6274b6452fd73d7089511cdd93c32a2139eb681b7ca7fcf3f1f1afb1e1d07b"
+    }
+  ],
+  "patch_sha256": "f05955a49e01b1f9cabf8722659b89145115f87fd37050e668b078b8765ed803",
+  "remote_mutations": false,
+  "next_action": "Independent review, apply only allowlisted three files against refreshed main, inspect the final diff, submit infrastructure PR, then observe the warm readiness gate and shard startup in an actual main workflow run."
+}

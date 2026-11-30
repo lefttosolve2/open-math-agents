@@ -1,0 +1,563 @@
+{
+  "scope": "Exact arithmetic verification only; the fan geometry and marked-count injection are proved in the companion note. No geometric realizability of the sharp numerical coloring is claimed.",
+  "partition_bounds": {
+    "5": {
+      "all_partitions": [
+        {
+          "parts": [
+            5,
+            4
+          ],
+          "energy": 32
+        },
+        {
+          "parts": [
+            5,
+            3,
+            1
+          ],
+          "energy": 26
+        },
+        {
+          "parts": [
+            5,
+            2,
+            2
+          ],
+          "energy": 24
+        },
+        {
+          "parts": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "energy": 22
+        },
+        {
+          "parts": [
+            5,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 20
+        },
+        {
+          "parts": [
+            4,
+            4,
+            1
+          ],
+          "energy": 24
+        },
+        {
+          "parts": [
+            4,
+            3,
+            2
+          ],
+          "energy": 20
+        },
+        {
+          "parts": [
+            4,
+            3,
+            1,
+            1
+          ],
+          "energy": 18
+        },
+        {
+          "parts": [
+            4,
+            2,
+            2,
+            1
+          ],
+          "energy": 16
+        },
+        {
+          "parts": [
+            4,
+            2,
+            1,
+            1,
+            1
+          ],
+          "energy": 14
+        },
+        {
+          "parts": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            3,
+            3
+          ],
+          "energy": 18
+        },
+        {
+          "parts": [
+            3,
+            3,
+            2,
+            1
+          ],
+          "energy": 14
+        },
+        {
+          "parts": [
+            3,
+            3,
+            1,
+            1,
+            1
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "energy": 10
+        },
+        {
+          "parts": [
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 8
+        },
+        {
+          "parts": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 6
+        },
+        {
+          "parts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "energy": 8
+        },
+        {
+          "parts": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1
+          ],
+          "energy": 6
+        },
+        {
+          "parts": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 4
+        },
+        {
+          "parts": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 2
+        },
+        {
+          "parts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 0
+        }
+      ],
+      "maximum": 32,
+      "maximizers": [
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    "6": {
+      "all_partitions": [
+        {
+          "parts": [
+            6,
+            3
+          ],
+          "energy": 36
+        },
+        {
+          "parts": [
+            6,
+            2,
+            1
+          ],
+          "energy": 32
+        },
+        {
+          "parts": [
+            6,
+            1,
+            1,
+            1
+          ],
+          "energy": 30
+        },
+        {
+          "parts": [
+            5,
+            4
+          ],
+          "energy": 32
+        },
+        {
+          "parts": [
+            5,
+            3,
+            1
+          ],
+          "energy": 26
+        },
+        {
+          "parts": [
+            5,
+            2,
+            2
+          ],
+          "energy": 24
+        },
+        {
+          "parts": [
+            5,
+            2,
+            1,
+            1
+          ],
+          "energy": 22
+        },
+        {
+          "parts": [
+            5,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 20
+        },
+        {
+          "parts": [
+            4,
+            4,
+            1
+          ],
+          "energy": 24
+        },
+        {
+          "parts": [
+            4,
+            3,
+            2
+          ],
+          "energy": 20
+        },
+        {
+          "parts": [
+            4,
+            3,
+            1,
+            1
+          ],
+          "energy": 18
+        },
+        {
+          "parts": [
+            4,
+            2,
+            2,
+            1
+          ],
+          "energy": 16
+        },
+        {
+          "parts": [
+            4,
+            2,
+            1,
+            1,
+            1
+          ],
+          "energy": 14
+        },
+        {
+          "parts": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            3,
+            3
+          ],
+          "energy": 18
+        },
+        {
+          "parts": [
+            3,
+            3,
+            2,
+            1
+          ],
+          "energy": 14
+        },
+        {
+          "parts": [
+            3,
+            3,
+            1,
+            1,
+            1
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "energy": 12
+        },
+        {
+          "parts": [
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "energy": 10
+        },
+        {
+          "parts": [
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 8
+        },
+        {
+          "parts": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 6
+        },
+        {
+          "parts": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "energy": 8
+        },
+        {
+          "parts": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1
+          ],
+          "energy": 6
+        },
+        {
+          "parts": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 4
+        },
+        {
+          "parts": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 2
+        },
+        {
+          "parts": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "energy": 0
+        }
+      ],
+      "maximum": 36,
+      "maximizers": [
+        [
+          6,
+          3
+        ]
+      ]
+    }
+  },
+  "graph_only_5_plus_4_coloring": {
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ]
+  },
+  "retained_coefficients": {
+    "F": "-22/3",
+    "x": "-3",
+    "delta": "-400/3",
+    "y": "-4792/3"
+  },
+  "K58_boundary": {
+    "budget_rhs": 18882,
+    "F_at_most": 858,
+    "even_delta_at_most": 46,
+    "y_at_most": 3,
+    "partial_dense_fans_at_most": 16,
+    "saturated_dense_fans_at_least": 42,
+    "W_at_most": 3,
+    "P_at_most": 96,
+    "unrefined_P_cap": 108
+  },
+  "open_bridge": "The marked energy P may count the same unmarked ordered triangle pair more than once. No subtraction from global E1 is licensed without a separate multiplicity argument."
+}

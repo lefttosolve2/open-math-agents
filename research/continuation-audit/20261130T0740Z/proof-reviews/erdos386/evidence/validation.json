@@ -1,0 +1,9 @@
+{
+  "owner_driver_sha256": "77fccaab0360f17a31f19daee1d33bbd5c98b7e20fc6c04283c837aac7d81565",
+  "owner_workflow_sha256": "6015f689f6d76195021c237646d4bd6b3d4edda3cb34e55fe3f226af32e7d645",
+  "parent_reduction_git_blob": "f2d927ee05b287659bb3b02ce45a606f44dba3e2",
+  "request_sha256": "7ac7ac5941bfa12342f030abf88194258a09362e648b64878b7f3738e83dc49c",
+  "status": "validated",
+  "upstream_verifier_commit_in_owner_repository": "e7ef1b98250fda5d75b8dfbcb111e063e2d31bf8",
+  "verification_key": "575bb4e0b045c12a5df945fe6e7e2ab9120bc3c91cbe7216f95b2199f8353ee1"
+}

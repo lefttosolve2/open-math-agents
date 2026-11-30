@@ -1,0 +1,41 @@
+{
+  "E1": 34,
+  "N4": 6,
+  "N5": 5,
+  "N6": 0,
+  "all_six_five_sets_bad": true,
+  "author_modules_imported": false,
+  "bound_inputs": {
+    "GP6_C5_CERTIFICATE.json": "8c90d4954e002a91356c10f73550187f6e41b1aae22888b86a98b096057c7d39",
+    "GP6_C5_SHORTCUT_OBSTRUCTION.md": "5dc2a659be51d430d94fa40ae1b9e34d022284959ae133b35adccef85b2700b1",
+    "certify_gp6_c5.py": "e975cef23cf7c85bdc5fe9f98c0502a5b0d01afde68afb8527150774d4ecda99"
+  },
+  "equal_pairs_checked_by_exact_polynomial_remainder": 11,
+  "five_set_collision_distribution": {
+    "1": 1,
+    "3": 4,
+    "4": 1
+  },
+  "method": "Symbolic rational-function coordinates, determinant formulas, polynomial remainders modulo cubic, rational interval Horner bounds",
+  "minimum_area_absolute_lower_bound": "72324898659522872194084373469160/2478208451814222322530909021792097",
+  "minimum_circle_determinant_absolute_lower_bound": "234580489743716725195624065400092803300172373454502923657683200/3170633521240807786804775882055892378985017052451579415199531057",
+  "minimum_radius_gap": "28937475072917096386511656908055392777614338202882821343631775259/463158755280915503240411928784307252046414412405542241598448615313",
+  "monochromatic_four_sets": 0,
+  "noncollinear_triples": 20,
+  "nonconcyclic_four_sets": 15,
+  "nonprescribed_radius_pairs_separated": 179,
+  "reviewer_sha256": "5451def2834c48743152f740de6ba8ffb993d989de12a8a397fcfdda6eb9c921",
+  "root_existence_and_uniqueness": {
+    "derivative_discriminant": "-63579667436",
+    "interval": [
+      "264294106597979/500000000000000",
+      "528588213195959/1000000000000000"
+    ],
+    "opposite_endpoint_signs": true
+  },
+  "schema": "independent-gp6-c5-review-v1",
+  "scope": "Refutes only the size-independent C5-completion-rainbow shortcut. Not a13-edge or37-point counterexample, not a new best lower bound, and not a Lean proof.",
+  "status": "PASS",
+  "triangle_component_marks_W": 0,
+  "unit_fan_is_exactly_C5": true
+}

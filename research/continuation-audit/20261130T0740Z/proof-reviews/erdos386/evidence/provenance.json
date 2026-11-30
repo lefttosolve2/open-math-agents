@@ -1,0 +1,39 @@
+{
+  "catalog_sha256": "ecb4877fc0a9c2e52f39d7cc76260a4a6370ce9fb2335839422d1422086a357f",
+  "checker_sha256": {
+    "tools/check.sh": "566f63c7c34f4541181ffa8a3a7bd2705dd59641b08555f93875abc3300124a6",
+    "tools/lint.py": "6dcf3edf50353063d982d6f9b54bdfa86bb8ef4772e8df2d0a86ec09302348ee",
+    "tools/oma_audit.lean": "a02f308e18dd140361e4a3f32d2f115dea2b9bcc8d699811cf9dcb8da32b506c"
+  },
+  "fc_manifest_sha256": "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9",
+  "lean_num_threads": "1",
+  "request": {
+    "checker_commit": "e191f84ed55c2358d609a1160837cbc1397e06bd",
+    "checker_repository": "tharunekam/open-math-agents",
+    "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "formal_conjectures_repository": "google-deepmind/formal-conjectures",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "proof_git_blob": "3af10fba1e5bc582b3bc421d902358224bb099f2",
+    "proof_path": "proofs/Erdos386.erdos_386.variants.forall.R1.H1.lean",
+    "proof_sha256": "d7f0fb23af15cf3c80dc03de661054856a62d6e9caeac1b96514f9e1b8f894b2",
+    "purpose": "proof_verification",
+    "request_id": "w01-erdos386-forall-6241d16736a11fba205175f4c8fc59e253c7c576",
+    "schema_version": 1,
+    "source_commit": "6241d16736a11fba205175f4c8fc59e253c7c576",
+    "source_repository": "tharunekam/open-math-agents",
+    "target_id": "Erdos386.erdos_386.variants.forall.R1.H1"
+  },
+  "run_attempt": "1",
+  "run_id": "46369437107",
+  "run_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46369437107",
+  "scope": "fork_ci_verification",
+  "upstream_acceptance_observed": false,
+  "verification_key": "575bb4e0b045c12a5df945fe6e7e2ab9120bc3c91cbe7216f95b2199f8353ee1",
+  "verifier_files_sha256": {
+    ".github/workflows/math-fleet-verify.yml": "4c907dc10c6c7e483b0b95a7ddee02aa364d735c8e47ce41f3bff90956dfec67",
+    "research/math-fleet/verifier/lake-log.py": "5f57b54f98fddf9fa4134c471725fe25e171b8826d1c49c30646940f96d0b8ac",
+    "research/math-fleet/verifier/verify.py": "dc5fc0993d8c14ca58102f4202ea66a728d58436cc58730fa5a1b44be3d5772c"
+  },
+  "workflow_commit": "6241d16736a11fba205175f4c8fc59e253c7c576"
+}

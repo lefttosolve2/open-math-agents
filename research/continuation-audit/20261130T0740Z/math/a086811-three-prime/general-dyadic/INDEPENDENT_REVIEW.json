@@ -1,0 +1,1036 @@
+{
+  "result": "PASS: independent exact arithmetic and consistency review of all-three-odd-primes positivity",
+  "inputs": [
+    {
+      "path": "GENERAL_DYADIC_POSITIVITY.md",
+      "bytes": 13977,
+      "sha256": "5900c1e3f1579c307604be52d55c94716cdd90a2c1807f00c9438f569c01f8e0"
+    },
+    {
+      "path": "general_dyadic.py",
+      "bytes": 9491,
+      "sha256": "c99c8efd78f3d0b15369528139b59a6c3c120cf74c2393272634475add331bd3"
+    },
+    {
+      "path": "GENERAL_DYADIC_CERTIFICATE.json",
+      "bytes": 3202037,
+      "sha256": "b743d4af16254c216f591476561cc6a3413bbb570d1a1e4ecc025030a51eabc8"
+    }
+  ],
+  "review_dependencies": [
+    {
+      "path": "INDEPENDENT_REVIEW.json",
+      "bytes": 3600,
+      "sha256": "990cbe776fb9a4fdf83b80777f7d65a1bbaaaa195a1cc0fc68f14483b400a1dd"
+    },
+    {
+      "path": "dyadic-extension/independent_dyadic_review.py",
+      "bytes": 13975,
+      "sha256": "94196137b8f0b2c655b27ceb460a8880e4a60190d4ae90b3c5246bd118257f19"
+    },
+    {
+      "path": "dyadic-extension/INDEPENDENT_REVIEW.json",
+      "bytes": 5149,
+      "sha256": "edea43379eec9c8866be11e395cda6d0d6e0314456d613e91df59fb540387f59"
+    }
+  ],
+  "author_dependencies": [
+    {
+      "path": "three_prime_positivity.py",
+      "bytes": 9052,
+      "sha256": "a93ea43e9ae0a5c5c1bf943d6e5985e38bd500880ecff4973a6863826a4d8ba3"
+    },
+    {
+      "path": "THREE_PRIME_CERTIFICATE.json",
+      "bytes": 111897,
+      "sha256": "573cc512413db93da7d3748226d87b5912bf22f28206ef239e2797d3508d8be6"
+    },
+    {
+      "path": "THREE_PRIME_POSITIVITY.md",
+      "bytes": 14560,
+      "sha256": "46eebad62a5a46ab65f42c59bb32692f10a76030e4399d61ff9fb9d26d080e6c"
+    },
+    {
+      "path": "dyadic-extension/dyadic_extension.py",
+      "bytes": 9133,
+      "sha256": "e44791b5b38a2815c0faa16235a63be052530d8e959c1e4eed989c35523d4d14"
+    },
+    {
+      "path": "dyadic-extension/DYADIC_CERTIFICATE.json",
+      "bytes": 415606,
+      "sha256": "83d522de542c33278123528845b0673a72d726584da6550dc2211c628abd62d0"
+    },
+    {
+      "path": "dyadic-extension/DYADIC_EXTENSION.md",
+      "bytes": 10467,
+      "sha256": "2710dcaf70ea9efde143f1f079959237ddf40eeea8f560632891b03fbc89a920"
+    }
+  ],
+  "independent_reviewer_sha256": "85c1847c6ac100b854ede7d2ba92b3d7200b6cfab0ef504c07143ef241ba0a71",
+  "methods": [
+    "No author code imported; reused the separately frozen independent arithmetic helper.",
+    "Divisor-sum Ramanujan coefficients with exact Newton recurrences reconstruct every core.",
+    "Exact cyclotomic factor and finite reciprocal-cofactor identities prove the complete periods.",
+    "Kernel values sum actual powers-of-2 divisors instead of the author's signed kernel implementation.",
+    "All divisibility-class minima, first witnesses, candidate counts, and vertex decompositions are compared.",
+    "The unchanged correlated repair reuses its hash-bound full Newton review over all 24 divisors of 420."
+  ],
+  "finite_inventory": {
+    "supports": 19,
+    "valuation_cases": 95,
+    "distinct_squarefree_cores": 69,
+    "class_minima_with_repetitions": 2470,
+    "raw_vertices": 2565,
+    "raw_nonpositive_vertices": 1,
+    "largest_core": 1239,
+    "largest_odd_k_window_endpoint": 3717
+  },
+  "independent_core_construction": {
+    "odd_cores": 69,
+    "largest_core": 1239,
+    "largest_odd_window_endpoint": 3717,
+    "even_and_odd_cores_constructed": 140,
+    "exact_polynomial_and_reciprocal_identities": 280
+  },
+  "raw_case_minima": [
+    {
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "two_valuation": 1,
+      "minimum": "-11/420"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "two_valuation": 2,
+      "minimum": "29/140"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "two_valuation": 3,
+      "minimum": "143/672"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "two_valuation": 4,
+      "minimum": "53/168"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        7
+      ],
+      "two_valuation": 5,
+      "minimum": "1439/4480"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "two_valuation": 1,
+      "minimum": "23/660"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "two_valuation": 2,
+      "minimum": "169/660"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "two_valuation": 3,
+      "minimum": "71/220"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "two_valuation": 4,
+      "minimum": "4007/10560"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        11
+      ],
+      "two_valuation": 5,
+      "minimum": "8131/21120"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "two_valuation": 1,
+      "minimum": "7/390"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "two_valuation": 2,
+      "minimum": "881/3120"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "two_valuation": 3,
+      "minimum": "133/390"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "two_valuation": 4,
+      "minimum": "967/2496"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        13
+      ],
+      "two_valuation": 5,
+      "minimum": "207/520"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        17
+      ],
+      "two_valuation": 1,
+      "minimum": "61/1020"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        17
+      ],
+      "two_valuation": 2,
+      "minimum": "26/85"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        17
+      ],
+      "two_valuation": 3,
+      "minimum": "1477/4080"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        17
+      ],
+      "two_valuation": 4,
+      "minimum": "2283/5440"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        17
+      ],
+      "two_valuation": 5,
+      "minimum": "2767/6528"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        19
+      ],
+      "two_valuation": 1,
+      "minimum": "47/570"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        19
+      ],
+      "two_valuation": 2,
+      "minimum": "229/760"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        19
+      ],
+      "two_valuation": 3,
+      "minimum": "106/285"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        19
+      ],
+      "two_valuation": 4,
+      "minimum": "7799/18240"
+    },
+    {
+      "primes": [
+        3,
+        5,
+        19
+      ],
+      "two_valuation": 5,
+      "minimum": "163/380"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        11
+      ],
+      "two_valuation": 1,
+      "minimum": "233/1848"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        11
+      ],
+      "two_valuation": 2,
+      "minimum": "599/1848"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        11
+      ],
+      "two_valuation": 3,
+      "minimum": "2573/7392"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        11
+      ],
+      "two_valuation": 4,
+      "minimum": "1075/2464"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        11
+      ],
+      "two_valuation": 5,
+      "minimum": "13397/29568"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        13
+      ],
+      "two_valuation": 1,
+      "minimum": "127/1092"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        13
+      ],
+      "two_valuation": 2,
+      "minimum": "115/336"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        13
+      ],
+      "two_valuation": 3,
+      "minimum": "267/728"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        13
+      ],
+      "two_valuation": 4,
+      "minimum": "611/1344"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        13
+      ],
+      "two_valuation": 5,
+      "minimum": "341/728"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        17
+      ],
+      "two_valuation": 1,
+      "minimum": "421/2856"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        17
+      ],
+      "two_valuation": 2,
+      "minimum": "130/357"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        17
+      ],
+      "two_valuation": 3,
+      "minimum": "4409/11424"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        17
+      ],
+      "two_valuation": 4,
+      "minimum": "775/1632"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        17
+      ],
+      "two_valuation": 5,
+      "minimum": "22385/45696"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        19
+      ],
+      "two_valuation": 1,
+      "minimum": "265/1596"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        19
+      ],
+      "two_valuation": 2,
+      "minimum": "565/1596"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        19
+      ],
+      "two_valuation": 3,
+      "minimum": "841/2128"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        19
+      ],
+      "two_valuation": 4,
+      "minimum": "587/1216"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        19
+      ],
+      "two_valuation": 5,
+      "minimum": "8409/17024"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        23
+      ],
+      "two_valuation": 1,
+      "minimum": "697/3864"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        23
+      ],
+      "two_valuation": 2,
+      "minimum": "427/1104"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        23
+      ],
+      "two_valuation": 3,
+      "minimum": "2069/5152"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        23
+      ],
+      "two_valuation": 4,
+      "minimum": "1271/2576"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        23
+      ],
+      "two_valuation": 5,
+      "minimum": "7835/15456"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        29
+      ],
+      "two_valuation": 1,
+      "minimum": "16/87"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        29
+      ],
+      "two_valuation": 2,
+      "minimum": "275/696"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        29
+      ],
+      "two_valuation": 3,
+      "minimum": "193/464"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        29
+      ],
+      "two_valuation": 4,
+      "minimum": "6555/12992"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        29
+      ],
+      "two_valuation": 5,
+      "minimum": "5041/9744"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        31
+      ],
+      "two_valuation": 1,
+      "minimum": "253/1302"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        31
+      ],
+      "two_valuation": 2,
+      "minimum": "587/1488"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        31
+      ],
+      "two_valuation": 3,
+      "minimum": "727/1736"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        31
+      ],
+      "two_valuation": 4,
+      "minimum": "1759/3472"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        31
+      ],
+      "two_valuation": 5,
+      "minimum": "10553/20832"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        37
+      ],
+      "two_valuation": 1,
+      "minimum": "1171/6216"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        37
+      ],
+      "two_valuation": 2,
+      "minimum": "1675/4144"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        37
+      ],
+      "two_valuation": 3,
+      "minimum": "3523/8288"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        37
+      ],
+      "two_valuation": 4,
+      "minimum": "3187/6216"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        37
+      ],
+      "two_valuation": 5,
+      "minimum": "17457/33152"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        41
+      ],
+      "two_valuation": 1,
+      "minimum": "1385/6888"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        41
+      ],
+      "two_valuation": 2,
+      "minimum": "401/984"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        41
+      ],
+      "two_valuation": 3,
+      "minimum": "3939/9184"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        41
+      ],
+      "two_valuation": 4,
+      "minimum": "677/1312"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        41
+      ],
+      "two_valuation": 5,
+      "minimum": "29177/55104"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        43
+      ],
+      "two_valuation": 1,
+      "minimum": "495/2408"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        43
+      ],
+      "two_valuation": 2,
+      "minimum": "5795/14448"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        43
+      ],
+      "two_valuation": 3,
+      "minimum": "1033/2408"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        43
+      ],
+      "two_valuation": 4,
+      "minimum": "29803/57792"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        43
+      ],
+      "two_valuation": 5,
+      "minimum": "639/1204"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        47
+      ],
+      "two_valuation": 1,
+      "minimum": "77/376"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        47
+      ],
+      "two_valuation": 2,
+      "minimum": "931/2256"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        47
+      ],
+      "two_valuation": 3,
+      "minimum": "569/1316"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        47
+      ],
+      "two_valuation": 4,
+      "minimum": "10901/21056"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        47
+      ],
+      "two_valuation": 5,
+      "minimum": "16831/31584"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        53
+      ],
+      "two_valuation": 1,
+      "minimum": "1835/8904"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        53
+      ],
+      "two_valuation": 2,
+      "minimum": "1233/2968"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        53
+      ],
+      "two_valuation": 3,
+      "minimum": "323/742"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        53
+      ],
+      "two_valuation": 4,
+      "minimum": "443/848"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        53
+      ],
+      "two_valuation": 5,
+      "minimum": "1193/2226"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        59
+      ],
+      "two_valuation": 1,
+      "minimum": "263/1239"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        59
+      ],
+      "two_valuation": 2,
+      "minimum": "4121/9912"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        59
+      ],
+      "two_valuation": 3,
+      "minimum": "2887/6608"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        59
+      ],
+      "two_valuation": 4,
+      "minimum": "41591/79296"
+    },
+    {
+      "primes": [
+        3,
+        7,
+        59
+      ],
+      "two_valuation": 5,
+      "minimum": "42547/79296"
+    },
+    {
+      "primes": [
+        3,
+        11,
+        13
+      ],
+      "two_valuation": 1,
+      "minimum": "571/3432"
+    },
+    {
+      "primes": [
+        3,
+        11,
+        13
+      ],
+      "two_valuation": 2,
+      "minimum": "2771/6864"
+    },
+    {
+      "primes": [
+        3,
+        11,
+        13
+      ],
+      "two_valuation": 3,
+      "minimum": "241/528"
+    },
+    {
+      "primes": [
+        3,
+        11,
+        13
+      ],
+      "two_valuation": 4,
+      "minimum": "4647/9152"
+    },
+    {
+      "primes": [
+        3,
+        11,
+        13
+      ],
+      "two_valuation": 5,
+      "minimum": "28745/54912"
+    }
+  ],
+  "critical_repair": {
+    "raw_negative_vertex": "(3,5,7), t=1, BBB=-11/420",
+    "repaired_bound": "3/20",
+    "direct_correlated_minimum": "13/60",
+    "reused_unchanged_frozen_review": true
+  },
+  "minimum_after_repair": "7/390",
+  "generic_anchors": [
+    {
+      "critical_B": "2221/36960",
+      "odd_lower_L": "141/770",
+      "odd_upper_U": "103/120",
+      "primes": [
+        5,
+        7,
+        11
+      ]
+    },
+    {
+      "critical_B": "1/153720",
+      "odd_lower_L": "4811/30744",
+      "odd_upper_U": "169/180",
+      "primes": [
+        3,
+        7,
+        61
+      ]
+    },
+    {
+      "critical_B": "947/59840",
+      "odd_lower_L": "2957/17952",
+      "odd_upper_U": "37/40",
+      "primes": [
+        3,
+        11,
+        17
+      ]
+    }
+  ],
+  "two_prime_base_and_added_prime": {
+    "vertices": 45,
+    "finite_minima": [
+      "3/20",
+      "23/60",
+      "209/480",
+      "59/120",
+      "95/192"
+    ],
+    "odd_lower_bound": "13/120",
+    "odd_upper_bound": "1",
+    "tail_at_t6": "1591/7680",
+    "added_prime_budget_numerator": "3/2",
+    "large_r_lower_bound": "3/220"
+  },
+  "universal_tail_at_t6": "491/53760",
+  "uniform_lower_bound": "1/153720",
+  "manual_consistency_review": {
+    "prime_range_partition": "PASS: every ordered triple is in an anchor range, the added-prime range, or one of the 19 finite supports.",
+    "zero_exponents": "PASS: unused primes can complete a shorter support; all bounds and the convex envelope permit zero exponents.",
+    "generic_monotonicity": "PASS: L increases and U decreases in each coordinate; at positive L the dyadic bound increases with t.",
+    "added_prime_budget": "PASS: all four supports containing r have total absolute budget 3/(2(r-1)); the dyadic absolute weight is below 2.",
+    "degree1_edge": "PASS: only an upper bound is used at the possible degree 1 in the negative term; s_N(1)=0.",
+    "all_degree_and_all_exponent_reduction": "PASS by the unchanged independently reviewed fixed-family kernel and convex-segment arguments, which apply to every odd prime support.",
+    "displayed_tables": "PASS: all 95 finite minima and the three anchor rows agree exactly with the independent computation."
+  },
+  "parent_agent_analytical_review": {
+    "reviewer": "/root",
+    "result": "PASS: independent manual review of the frozen final note found no proof gap.",
+    "checked": [
+      "All-case prime partition and zero-exponent completion",
+      "Exact L/U hypotheses and monotone B anchors",
+      "Degree-1 negative term",
+      "The 3/20 two-prime dyadic base",
+      "The all-positive-degree added-r budget 3/[2(r-1)] and the r>=23 lower bound 3/220"
+    ],
+    "provenance": "Parent-agent review explicitly communicated during this task; its content is recorded here, not represented as a separate proof-assistant certificate."
+  },
+  "scope": {
+    "external_height_bounds": "Dependencies of the already reviewed odd-family proof; no new primary-source claim introduced here.",
+    "full_claim": "Every positive M with at most three distinct odd prime divisors, arbitrary prime exponents, every n>=2: s_M(n)>=1/153720.",
+    "lean_checked": false,
+    "catalogue_problem_closed": false,
+    "four_or_more_odd_primes": "Not covered; the unrestricted sign problem remains open."
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "result": "PASS: arbitrary powers of 2 over the three stated fixed odd supports, all degrees n>=2",
+  "inputs": [
+    {
+      "path": "DYADIC_EXTENSION.md",
+      "bytes": 10467,
+      "sha256": "2710dcaf70ea9efde143f1f079959237ddf40eeea8f560632891b03fbc89a920"
+    },
+    {
+      "path": "dyadic_extension.py",
+      "bytes": 9133,
+      "sha256": "e44791b5b38a2815c0faa16235a63be052530d8e959c1e4eed989c35523d4d14"
+    },
+    {
+      "path": "DYADIC_CERTIFICATE.json",
+      "bytes": 415606,
+      "sha256": "83d522de542c33278123528845b0673a72d726584da6550dc2211c628abd62d0"
+    }
+  ],
+  "parent_review_receipt": {
+    "path": "INDEPENDENT_REVIEW.json",
+    "bytes": 3600,
+    "sha256": "990cbe776fb9a4fdf83b80777f7d65a1bbaaaa195a1cc0fc68f14483b400a1dd"
+  },
+  "independent_reviewer_sha256": "94196137b8f0b2c655b27ceb460a8880e4a60190d4ae90b3c5246bd118257f19",
+  "finite_computation": {
+    "odd_squarefree_cores": 15,
+    "independently_built_even_and_odd_cores": 32,
+    "class_minima": 390,
+    "raw_vertices": 405,
+    "raw_case_minima": [
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "two_valuation": 1,
+        "minimum": "-11/420"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "two_valuation": 2,
+        "minimum": "29/140"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "two_valuation": 3,
+        "minimum": "143/672"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "two_valuation": 4,
+        "minimum": "53/168"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          7
+        ],
+        "two_valuation": 5,
+        "minimum": "1439/4480"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "two_valuation": 1,
+        "minimum": "23/660"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "two_valuation": 2,
+        "minimum": "169/660"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "two_valuation": 3,
+        "minimum": "71/220"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "two_valuation": 4,
+        "minimum": "4007/10560"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          11
+        ],
+        "two_valuation": 5,
+        "minimum": "8131/21120"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "two_valuation": 1,
+        "minimum": "7/390"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "two_valuation": 2,
+        "minimum": "881/3120"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "two_valuation": 3,
+        "minimum": "133/390"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "two_valuation": 4,
+        "minimum": "967/2496"
+      },
+      {
+        "primes": [
+          3,
+          5,
+          13
+        ],
+        "two_valuation": 5,
+        "minimum": "207/520"
+      }
+    ]
+  },
+  "critical_correlated_case": {
+    "method": "Direct Newton coefficient sum s_420(2k), all 24 divisors through degree 630",
+    "candidate_count": 72,
+    "minimum": "13/60",
+    "first_minimizer": 53,
+    "degree1_cancellation_checked_for_divisors": 24,
+    "value_at_k1": "48/35"
+  },
+  "restricted_endpoint_repairs": [
+    {
+      "restricted_prime": 3,
+      "x_upper": "1/3",
+      "interior_vertex": "267/560",
+      "restricted_vertex": "779/2520"
+    },
+    {
+      "restricted_prime": 5,
+      "x_upper": "1/5",
+      "interior_vertex": "65/224",
+      "restricted_vertex": "953/4200"
+    },
+    {
+      "restricted_prime": 7,
+      "x_upper": "1/7",
+      "interior_vertex": "67/360",
+      "restricted_vertex": "229/1470"
+    }
+  ],
+  "convex_boundary_cases_checked": 245,
+  "odd_upper_bound": "5/4",
+  "tail_from_v2_at_least6": "491/53760",
+  "uniform_bound": "1/210",
+  "mathematical_review": {
+    "dyadic_identity": "PASS: actual 2-power divisor sum agrees with the stated saturated signed pairing",
+    "all_degree_window": "PASS: polynomial degree is below D, inverse period is D, and translation by 2D preserves oddness and divisibility classes",
+    "all_exponent_grouping": "PASS: odd prime-power scaling survives simultaneously in every kernel term, allowing the joint I/B classification",
+    "convex_restriction": "PASS: the only raw negative vertex is excluded by an absent boundary or repaired by x_p<=1/p; the remaining all-zero odd valuations use the correlated exact sum",
+    "degree1_edge": "PASS: h_d(1)=0 and the d=1 base is treated separately",
+    "upper_bound_and_tail": "PASS conditional on the reviewed parent height bounds: U decreases with its ordered primes, U(3,5,7)=5/4, and the tail lower bound increases after t=6"
+  },
+  "scope": {
+    "lean_checked": false,
+    "new_catalogue_closure": false,
+    "fixed_families_only": true,
+    "original_general_sign_problem": "remains open"
+  }
+}

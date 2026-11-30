@@ -1,0 +1,117 @@
+name: W04 Green14 conditional terminal 2044
+on:
+  push:
+    branches: [proof-diagnostics/green14-terminal2044-431cf41d]
+permissions:
+  contents: read
+concurrency:
+  group: w04-green14-terminal2044-kernel
+  cancel-in-progress: false
+jobs:
+  verify:
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      PYTHONUNBUFFERED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data
+            statements
+            reductions
+            research/math-fleet/workers/w04/diagnostics
+      - name: Confirm the registered reduction and diagnostic source hashes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object reductions/Green14.W_3_15.R1.H1.R1.H2.R1.H2.R1.lean)" = 3c13ae02855a990d0a05c3d0dac4b8d1aaae58c6
+          cd research/math-fleet/workers/w04/diagnostics
+          sha256sum --check <<'SHA256'
+          188f01ef6bb19ba659912509235b7eab0a3ccc06b0395a94acc628c520f8b4e4  run_kernel_batch.py
+          48082e05e3ecfb5aabebd9b50bb8beb83688dbd238063878d70716651089e92b  run_terminal2044_check.py
+          431cf41d2a49c014d4b383deba3405da85449ea1a325657a3af89aca225928e6  Green15Terminal2044.lean
+          2cc2eb2583caa56dc4cc5cb3cca82ecbce06b5be280cc1f9917866422d5ecc2e  Green15Terminal2044Control.lean
+          97573cd9d517313a04b8788662dc9b0de9b3732178ccec7911a738e056034f3f  guard.lean.txt
+          82e7b89e10e89f0662179ddb21b6042762b732dc60df40ca90bb02d771eb7727  guard-control.lean.txt
+          SHA256
+      - name: Pinned formal-conjectures
+        id: fc
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+          PIN=9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          test "$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')" = "$PIN"
+          echo "commit=$PIN" >> "$GITHUB_OUTPUT"
+          git init -q "$OMA_FC"
+          cd "$OMA_FC"
+          git remote add origin https://github.com/google-deepmind/formal-conjectures
+          git fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: w04-green14-diagnostic-base1802130-v1-${{ steps.fc.outputs.commit }}
+      - name: Lean toolchain and Mathlib cache
+        env:
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          if [ "$HIT" = true ]; then exit 0; fi
+          retry() { for i in 1 2 3 4; do "$@" && return 0; sleep $((i * 20)); done; return 1; }
+          if [ ! -x "$ELAN_HOME/bin/lake" ]; then
+            retry curl -sSfL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+            retry sh /tmp/elan-init.sh -y --default-toolchain none
+          fi
+          cd "$OMA_FC"
+          retry "$ELAN_HOME/bin/lake" exe cache get
+      - name: Build the exact pinned Green14 reduction import
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import os,re,shutil
+          from pathlib import Path
+          dst=Path(os.environ['OMA_FC'])
+          for folder,lib,prefix in [('reductions','OMAReductions','R_'),('statements','OMAStatements','S_')]:
+              (dst/lib).mkdir(exist_ok=True)
+              for source in sorted(Path(folder).glob('*.lean')):
+                  module=prefix+re.sub(r'[^A-Za-z0-9]','_',source.stem)+'.lean'
+                  shutil.copyfile(source,dst/lib/module)
+              lake=dst/'lakefile.toml'
+              text=lake.read_text()
+              if 'name = "'+lib+'"' not in text:
+                  with lake.open('a') as f:
+                      f.write('\n[[lean_lib]]\nname = "'+lib+'"\nglobs = ["'+lib+'.+"]\n')
+          PYCODE
+          cd "$OMA_FC"
+          test "$(git rev-parse HEAD)" = 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          lake env lean --version | tee /mnt/oma/terminal2044-lean-version.txt
+          grep -F 'version 4.33.1,' /mnt/oma/terminal2044-lean-version.txt
+          timeout 1200 lake build OMAReductions.R_Green14_W_3_15_R1_H1_R1_H2_R1_H2_R1
+      - name: Check the evidence control and the ten-premise conditional terminal
+        run: |
+          set -euo pipefail
+          BASE=research/math-fleet/workers/w04/diagnostics
+          python3 "$BASE/run_terminal2044_check.py" "$BASE" "$BASE/run_kernel_batch.py" "$OMA_FC" /mnt/oma/terminal2044-result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: green14-conditional-terminal2044-result
+          if-no-files-found: warn
+          path: |
+            /mnt/oma/terminal2044-result
+            /mnt/oma/terminal2044-lean-version.txt
+      - uses: actions/cache/save@v4
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: w04-green14-diagnostic-base1802130-v1-${{ steps.fc.outputs.commit }}

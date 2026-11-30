@@ -1,0 +1,4 @@
+OMASubmission_2795.lean:52:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]

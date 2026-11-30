@@ -1,0 +1,249 @@
+{
+  "result": "PASS: cold cache creation, exact readiness, reusable warm hit, strict shard restore, and worker startup observed",
+  "repository": "tharunekam/open-math-agents",
+  "pull_request": 31,
+  "merge_commit": "30af27d267d86e8f182232a920600d266c9f4037",
+  "cache_key": "lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "cache_paths": [
+    "/mnt/oma/elan",
+    "/mnt/oma/fc/.lake"
+  ],
+  "worker_snapshot_observed_at_utc": "2026-11-30T07:36:23Z",
+  "cold_warm": {
+    "run_id": 46374073273,
+    "run_attempt": 1,
+    "job_id": 141697390000,
+    "url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073273",
+    "started_at": "2026-11-30T07:29:14Z",
+    "completed_at": "2026-11-30T07:34:17Z",
+    "conclusion": "success",
+    "build_and_save": "success",
+    "exact_readiness_steps": "success",
+    "log_evidence": {
+      "initial_miss": [
+        "2026-11-30T07:29:18.1505402Z Cache not found for input keys: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+      ],
+      "build_finished": [
+        "2026-11-30T07:33:34.5567277Z Build completed successfully (8993 jobs)."
+      ],
+      "saved": [
+        "2026-11-30T07:34:15.6116041Z Cache saved with key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+      ],
+      "exact_hit": [
+        "2026-11-30T07:34:15.8106818Z Cache hit for: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+      ],
+      "readiness_assertion_input": [
+        "2026-11-30T07:34:15.8604212Z   CACHE_HIT: true"
+      ]
+    }
+  },
+  "batch_reusable_warm": {
+    "run_id": 46374073397,
+    "run_attempt": 1,
+    "job_id": 141697392732,
+    "url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397",
+    "started_at": "2026-11-30T07:34:20Z",
+    "completed_at": "2026-11-30T07:34:29Z",
+    "conclusion": "success",
+    "build_and_save": "skipped: exact existing cache hit",
+    "exact_readiness_steps": "success",
+    "referenced_workflow_sha": "30af27d267d86e8f182232a920600d266c9f4037",
+    "log_evidence": {
+      "exact_hits": [
+        "2026-11-30T07:34:26.1667701Z Cache hit for: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+        "2026-11-30T07:34:26.4238896Z Cache hit for: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+      ],
+      "readiness_assertion_input": [
+        "2026-11-30T07:34:26.4423646Z   CACHE_HIT: true"
+      ]
+    }
+  },
+  "batch_shards": {
+    "total_jobs": 64,
+    "status_counts": {
+      "in_progress": 18,
+      "queued": 46
+    },
+    "strict_restore_successes": 16,
+    "worker_start_successes": 14,
+    "failures_observed": 0,
+    "first_active_shard_started_at": "2026-11-30T07:34:31Z",
+    "successful_worker_jobs": [
+      {
+        "job_id": 141699582335,
+        "name": "check (0)",
+        "restore_completed_at": "2026-11-30T07:35:59Z",
+        "worker_start_completed_at": "2026-11-30T07:36:05Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699582335"
+      },
+      {
+        "job_id": 141699583117,
+        "name": "check (5)",
+        "restore_completed_at": "2026-11-30T07:35:27Z",
+        "worker_start_completed_at": "2026-11-30T07:35:34Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583117"
+      },
+      {
+        "job_id": 141699583134,
+        "name": "check (1)",
+        "restore_completed_at": "2026-11-30T07:36:10Z",
+        "worker_start_completed_at": "2026-11-30T07:36:16Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583134"
+      },
+      {
+        "job_id": 141699583151,
+        "name": "check (2)",
+        "restore_completed_at": "2026-11-30T07:36:04Z",
+        "worker_start_completed_at": "2026-11-30T07:36:10Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583151"
+      },
+      {
+        "job_id": 141699583158,
+        "name": "check (3)",
+        "restore_completed_at": "2026-11-30T07:35:32Z",
+        "worker_start_completed_at": "2026-11-30T07:35:39Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583158"
+      },
+      {
+        "job_id": 141699583162,
+        "name": "check (16)",
+        "restore_completed_at": "2026-11-30T07:35:21Z",
+        "worker_start_completed_at": "2026-11-30T07:35:27Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583162"
+      },
+      {
+        "job_id": 141699583170,
+        "name": "check (9)",
+        "restore_completed_at": "2026-11-30T07:36:07Z",
+        "worker_start_completed_at": "2026-11-30T07:36:14Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583170"
+      },
+      {
+        "job_id": 141699583177,
+        "name": "check (14)",
+        "restore_completed_at": "2026-11-30T07:35:46Z",
+        "worker_start_completed_at": "2026-11-30T07:35:53Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583177"
+      },
+      {
+        "job_id": 141699583179,
+        "name": "check (8)",
+        "restore_completed_at": "2026-11-30T07:35:57Z",
+        "worker_start_completed_at": "2026-11-30T07:36:02Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583179"
+      },
+      {
+        "job_id": 141699583184,
+        "name": "check (15)",
+        "restore_completed_at": "2026-11-30T07:36:04Z",
+        "worker_start_completed_at": "2026-11-30T07:36:10Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583184"
+      },
+      {
+        "job_id": 141699583189,
+        "name": "check (23)",
+        "restore_completed_at": "2026-11-30T07:36:03Z",
+        "worker_start_completed_at": "2026-11-30T07:36:09Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583189"
+      },
+      {
+        "job_id": 141699583221,
+        "name": "check (29)",
+        "restore_completed_at": "2026-11-30T07:36:02Z",
+        "worker_start_completed_at": "2026-11-30T07:36:08Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583221"
+      },
+      {
+        "job_id": 141699583222,
+        "name": "check (19)",
+        "restore_completed_at": "2026-11-30T07:35:21Z",
+        "worker_start_completed_at": "2026-11-30T07:35:27Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583222"
+      },
+      {
+        "job_id": 141699583277,
+        "name": "check (4)",
+        "restore_completed_at": "2026-11-30T07:35:45Z",
+        "worker_start_completed_at": "2026-11-30T07:35:52Z",
+        "job_url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374073397/job/141699583277"
+      }
+    ]
+  },
+  "source_validation": "Both merged workflow files are byte-identical to the previously tested candidate files.",
+  "full_batch_run_api_status_at_final_read": "queued",
+  "full_batch_run_conclusion_at_final_read": null,
+  "validation_scope": [
+    "The cache prerequisite and downstream worker startup are validated on the actual merged commit.",
+    "This snapshot does not assert that all 64 shards restored or started; 46 jobs were queued.",
+    "The full 45-minute worker cycle and eventual workflow conclusion were not awaited or claimed.",
+    "A successful worker startup is not an acceptance verdict for any mathematical proof."
+  ],
+  "remote_mutations_by_observer": false,
+  "evidence_files": [
+    {
+      "path": "batch_workflow_30af27d.yml",
+      "bytes": 43063,
+      "sha256": "0bbf7c0f98efdaa56e374ce0c24c850db5cca4fec1c27d943e790dab64f65ec1"
+    },
+    {
+      "path": "job_141697390000_cold_warm.log",
+      "bytes": 64495,
+      "sha256": "de054eaa025ecba58c8f4a38014cb5921981b20366ba9d36fdbf85100d662c1e"
+    },
+    {
+      "path": "job_141697391640_census.log",
+      "bytes": 14001,
+      "sha256": "82895b8770b6af502bedb58628d52cb0de3f3e4e0943b8cdb296397e8d2b3ce1"
+    },
+    {
+      "path": "job_141697392732_reusable_warm.log",
+      "bytes": 17058,
+      "sha256": "16d57d79b73304e3ec2bcffabd34a539334a812e6b771af3956268a2b797f7b5"
+    },
+    {
+      "path": "run_46374073273_build_complete_jobs.json",
+      "bytes": 2443,
+      "sha256": "7ed68eeb27dda75d3eb922d83c310b753daa6292f70c949baf9f81adb5f0df14"
+    },
+    {
+      "path": "run_46374073273_completed.json",
+      "bytes": 13411,
+      "sha256": "b848e6b36c91351d50c28c622e12ee4888cfc98105216ddbd3d94a24e59ab060"
+    },
+    {
+      "path": "run_46374073273_completed_jobs.json",
+      "bytes": 2767,
+      "sha256": "9c77054eff4307d49f35f9503f271cfad2f9ebffc106bf64bde0c248edbdbe48"
+    },
+    {
+      "path": "run_46374073273_initial.json",
+      "bytes": 13409,
+      "sha256": "c1e52a030e12c8287b9600b72be944f6c06a7288df0f51185a38c0fb000a0d23"
+    },
+    {
+      "path": "run_46374073397_cache_restore_jobs_20261130T073448Z.json",
+      "bytes": 461162,
+      "sha256": "cb5afb4cb7700438783db88fee1c9824a5128fa32abbd3bbcc160dcb62f5b754"
+    },
+    {
+      "path": "run_46374073397_initial.json",
+      "bytes": 13587,
+      "sha256": "68b5054f2a3b9de9804ea1962209f69684c36c13c61f11336ba497b1889f7a68"
+    },
+    {
+      "path": "run_46374073397_workers_started.json",
+      "bytes": 13585,
+      "sha256": "9fade80cc875cf7b394502fcce25dd510cd86d69f59bc0fc048bb130a8112845"
+    },
+    {
+      "path": "run_46374073397_workers_started_jobs_20261130T073623Z.json",
+      "bytes": 521120,
+      "sha256": "d94144d964346860d668aec25dd1fef204616a7d9c5c58e420804ad60d966efb"
+    },
+    {
+      "path": "warm_workflow_30af27d.yml",
+      "bytes": 4091,
+      "sha256": "7a6274b6452fd73d7089511cdd93c32a2139eb681b7ca7fcf3f1f1afb1e1d07b"
+    }
+  ]
+}
