@@ -15,8 +15,6 @@ open OMA.S_arxiv_2303_06717
 def exampleSet : Finset (Point 1) :=
   interval 18 ∪ (({20, 21, 23, 24, 29, 30, 32, 33} : Finset ℤ).image fun z _ => z)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem bounds : exampleSet.card = 26 ∧ 3 ≤ (tilings 2 exampleSet).card ∧
     (tilings 2 (interval 26)).card = 2 := by decide +kernel
 
