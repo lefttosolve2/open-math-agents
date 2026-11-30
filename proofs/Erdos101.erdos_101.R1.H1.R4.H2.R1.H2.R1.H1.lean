@@ -320,6 +320,11 @@ theorem marked_rectangles {ι : Type*} (I : Finset ι) (edge : ι → Finset ℝ
 
 end MarkedRectangles
 
+-- uses note #358827
+-- uses note #76352
+-- uses note #65507
+-- uses note #70040
+
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R4_H2_R1_H2_R1.H1 := by
   intro ε hε
   refine ⟨ε^7/(48*(3+ε)^6), by positivity, 0, ?_⟩
