@@ -36,59 +36,12 @@ noncomputable def T (n : ℕ) : ℝ :=
 
 lemma T_eq_sum_psi (n : ℕ) :
     T n = ∑ m ∈ Ioc 0 n, Chebyshev.psi ((n / m : ℕ) : ℝ) := by
-  unfold T
-  have h1 : ∑ k ∈ Ioc 0 n, Real.log (k : ℝ) =
-      ∑ k ∈ Ioc 0 n, ∑ d ∈ k.divisors, Λ d := by
-    refine sum_congr rfl fun k _ => ?_
-    exact (ArithmeticFunction.vonMangoldt_sum (n := k)).symm
-  rw [h1]
-  let S : Finset (ℕ × ℕ) := (Ioc 0 n ×ˢ Ioc 0 n).filter fun p => p.1 * p.2 ≤ n
-  have hlhs : (∑ k ∈ Ioc 0 n, ∑ d ∈ k.divisors, Λ d) = ∑ p ∈ S, Λ p.2 := by
-    rw [sum_sigma']
-    refine sum_nbij (fun q => (q.1 / q.2, q.2)) ?_ ?_ ?_ ?_
-    · intro q hq
-      simp only [mem_sigma, mem_Ioc, Nat.mem_divisors] at hq
-      rcases hq with ⟨⟨hk0, hkn⟩, ⟨hdvd, _⟩⟩
-      have hdpos : 0 < q.2 := Nat.pos_of_dvd_of_pos hdvd hk0
-      have hqpos : 0 < q.1 / q.2 := Nat.div_pos (Nat.le_of_dvd hk0 hdvd) hdpos
-      have hmul : (q.1 / q.2) * q.2 = q.1 := Nat.div_mul_cancel hdvd
-      simp only [S, mem_filter, mem_product, mem_Ioc]
-      exact ⟨⟨⟨hqpos, le_trans (Nat.div_le_self _ _) hkn⟩,
-        ⟨hdpos, le_trans (Nat.le_of_dvd hk0 hdvd) hkn⟩⟩, hmul.symm ▸ hkn⟩
-    · intro q1 hq1 q2 hq2 heq
-      simp only [Finset.mem_coe, mem_sigma, mem_Ioc, Nat.mem_divisors] at hq1 hq2
-      simp only [Prod.mk.injEq] at heq
-      have h2 : q1.2 = q2.2 := heq.2
-      have h1' : q1.1 = q2.1 := by
-        calc q1.1 = (q1.1 / q1.2) * q1.2 := (Nat.div_mul_cancel hq1.2.1).symm
-          _ = (q2.1 / q2.2) * q2.2 := by rw [heq.1, heq.2]
-          _ = q2.1 := Nat.div_mul_cancel hq2.2.1
-      exact Sigma.ext h1' (heq_of_eq h2)
-    · intro p hp
-      simp only [S, Finset.mem_coe, mem_filter, mem_product, mem_Ioc] at hp
-      rcases hp with ⟨⟨⟨hm0, _⟩, ⟨hd0, _⟩⟩, hle⟩
-      refine ⟨⟨p.1 * p.2, p.2⟩, ?_, ?_⟩
-      · simp only [Finset.mem_coe, mem_sigma, mem_Ioc, Nat.mem_divisors]
-        exact ⟨⟨Nat.mul_pos hm0 hd0, hle⟩, ⟨dvd_mul_left p.2 p.1, (Nat.mul_pos hm0 hd0).ne'⟩⟩
-      · exact Prod.ext (Nat.mul_div_cancel p.1 hd0) rfl
-    · intro _ _; rfl
-  have hrhs : (∑ p ∈ S, Λ p.2) = ∑ m ∈ Ioc 0 n, Chebyshev.psi ((n / m : ℕ) : ℝ) := by
-    simp only [S, sum_filter, sum_product]
-    refine sum_congr rfl fun m hm => ?_
-    rw [← sum_filter, Chebyshev.psi, Nat.floor_natCast]
-    refine sum_congr ?_ fun _ _ => rfl
-    ext d
-    simp only [mem_filter, mem_Ioc]
-    have hm0 : 0 < m := (mem_Ioc.1 hm).1
-    constructor
-    · rintro ⟨⟨hd0, _⟩, hle⟩
-      exact ⟨hd0, (Nat.le_div_iff_mul_le hm0).2 (by linarith)⟩
-    · rintro ⟨hd0, hdle⟩
-      have hmul : m * d ≤ n := by
-        have := (Nat.le_div_iff_mul_le hm0).1 hdle
-        linarith
-      exact ⟨⟨hd0, le_trans (Nat.le_mul_of_pos_left d hm0) hmul⟩, hmul⟩
-  rw [hlhs, hrhs]
+  have := sum_Ioc_mul_eq_sum_sum (zeta : ArithmeticFunction ℝ) Λ n
+  rw [mul_comm, vonMangoldt_mul_zeta] at this
+  simp only [log_apply] at this
+  rw [T, this]
+  refine sum_congr rfl fun m hm => ?_
+  simp [Chebyshev.psi, (mem_Ioc.1 hm).1.ne']
 
 lemma T_div_eq_sum_psi (n d : ℕ) (hd : 0 < d) :
     T (n / d) = ∑ m ∈ Ioc 0 n, if d ∣ m then Chebyshev.psi ((n / m : ℕ) : ℝ) else 0 := by
