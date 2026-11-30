@@ -26,11 +26,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_353524.main := by
     have hnj : (n : ℝ) = 2 * j + 1 := by exact_mod_cast hj
     have ha : 0 < ((n : ℝ) * Real.goldenRatio - m) * (Real.goldenRatio - 1) :=
       mul_pos (by linarith) (by linarith)
-    have hb : ((n : ℝ) * Real.goldenRatio - m) * (Real.goldenRatio - 1) < 1 := by
-      have : ((n : ℝ) * Real.goldenRatio - m) * (Real.goldenRatio - 1)
-          < 1 * 1 := by
-        apply mul_lt_mul'' (by linarith) (by linarith) (by linarith) (by linarith)
-      linarith
     push_cast
     constructor <;> nlinarith
   rw [hfl]
