@@ -49,67 +49,42 @@ private theorem firstMissing_lt_of_candidate {s : Finset ℕ} {last c : ℕ}
     rw [heq]
     exact ⟨(missing_spec s).1, x, Finset.mem_insert_of_mem hx, c, Finset.mem_insert_self c s, hxc⟩
 
-private theorem stage_invariants (t : ℕ) :
-    1 ∈ (stage t).1 ∧ (stage t).2 + 1 < 2 * firstMissing (stage t).1 := by
+private theorem stages (t : ℕ) :
+    (∀ x ∈ (stage t).1, x ∈ S) ∧ 1 ∈ (stage t).1 ∧
+    (stage t).2 + 1 < 2 * firstMissing (stage t).1 ∧ t < firstMissing (stage t).1 := by
   induction t with
   | zero =>
-    change 1 ∈ ({1} : Finset ℕ) ∧ 1 + 1 < 2 * firstMissing {1}
     have hm := missing_spec ({1} : Finset ℕ)
-    have hcovered : 1 ∈ covered ({1} : Finset ℕ) := by
-      exact ⟨by decide, 1, by simp, 1, by simp, by decide⟩
-    have hne : firstMissing ({1} : Finset ℕ) ≠ 1 := by
-      intro h
-      rw [h] at hm
-      exact hm.2 hcovered
-    exact ⟨by simp, by omega⟩
+    have h : firstMissing {1} ≠ 1 := by
+      intro e
+      apply hm.2
+      rw [e]
+      exact (show 1 ∈ covered ({1} : Finset ℕ) from
+        ⟨by decide, 1, by simp, 1, by simp, by decide⟩)
+    have hs : 1 ∈ S := ⟨1, by decide, rfl⟩
+    exact ⟨by simpa [stage] using hs, by simp [stage], by change 2 < 2 * firstMissing {1}; omega, hm.1⟩
   | succ t ih =>
+    obtain ⟨hS, one, bound, time⟩ := ih
     let s := (stage t).1
     let c := next s (stage t).2
     have hc : c ∈ candidates s (stage t).2 :=
-      next_mem_candidates ⟨_, one_sub_mem_candidates ih.1 ih.2⟩
-    have hprogress := firstMissing_lt_of_candidate hc
-    have hbound : c ≤ 2 * firstMissing s :=
-      (Finset.mem_Icc.mp (Finset.mem_filter.mp hc).1).2
-    change 1 ∈ insert c s ∧ c + 1 < 2 * firstMissing (insert c s)
-    exact ⟨Finset.mem_insert_of_mem ih.1, by omega⟩
-
-private theorem stage_lt_missing (t : ℕ) : t < firstMissing (stage t).1 := by
-  induction t with
-  | zero => exact (missing_spec _).1
-  | succ t ih =>
-    have h := stage_invariants t
-    have hc := next_mem_candidates ⟨_, one_sub_mem_candidates h.1 h.2⟩
-    have hp : firstMissing (stage t).1 < firstMissing (stage (t + 1)).1 :=
-      firstMissing_lt_of_candidate hc
-    omega
-
-private theorem mem_stage_iff (t x : ℕ) :
-    x ∈ (stage t).1 ↔ ∃ i, i ≤ t ∧ a (i + 1) = x := by
-  induction t with
-  | zero => simp [stage, a, eq_comm]
-  | succ t ih =>
-    change x ∈ insert (a (t + 1 + 1)) (stage t).1 ↔ _
-    rw [Finset.mem_insert, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨t + 1, le_rfl, h.symm⟩
-      · exact ⟨i, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases lt_or_eq_of_le hi with hlt | heq
-      · exact Or.inr ⟨i, by omega, h⟩
-      · exact Or.inl (by simpa only [heq] using h.symm)
-
-private theorem mem_S_of_mem_stage {t x : ℕ} (h : x ∈ (stage t).1) : x ∈ S := by
-  obtain ⟨i, _, hi⟩ := (mem_stage_iff t x).mp h
-  exact ⟨i + 1, by omega, hi⟩
+      next_mem_candidates ⟨_, one_sub_mem_candidates one bound⟩
+    have hp := firstMissing_lt_of_candidate hc
+    have hb := (Finset.mem_Icc.mp (Finset.mem_filter.mp hc).1).2
+    change (∀ x ∈ insert c s, x ∈ S) ∧ 1 ∈ insert c s ∧
+      c + 1 < 2 * firstMissing (insert c s) ∧ t+1 < firstMissing (insert c s)
+    change t < firstMissing s at time
+    refine ⟨?_, Finset.mem_insert_of_mem one, by omega, by omega⟩
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | old
+    · exact ⟨t + 2, by omega, rfl⟩
+    · exact hS x old
 
 end OMA.S_oeis_a193258
 
+open OMA.S_oeis_a193258 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a193258.main := by
-  intro n hn heven
-  obtain ⟨m, hm⟩ := heven
-  have hmpos : 0 < m := by omega
-  obtain ⟨_, x, hx, y, hy, hxy⟩ := OMA.S_oeis_a193258.covered_below_missing
-    hmpos (OMA.S_oeis_a193258.stage_lt_missing m)
-  exact ⟨x, OMA.S_oeis_a193258.mem_S_of_mem_stage hx,
-    y, OMA.S_oeis_a193258.mem_S_of_mem_stage hy, by omega⟩
+  rintro n hn ⟨m, rfl⟩
+  obtain ⟨hs, _, _, hm⟩ := stages m
+  obtain ⟨_, x, hx, y, hy, hxy⟩ := covered_below_missing (by omega : 0 < m) hm
+  exact ⟨x, hs x hx, y, hs y hy, by omega⟩
