@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a300657
-import Mathlib
 
 namespace H
 open ArithmeticFunction
@@ -16,20 +15,17 @@ theorem proper_sum_zero_iff (n : ℕ) (hn : 1 ≤ n) :
     push Not at hc
     obtain ⟨h1, hp⟩ := hc
     have hq := Nat.minFac_prime h1
-    have hmem : Nat.minFac n ∈ n.properDivisors := by
-      rw [Nat.mem_properDivisors]
-      refine ⟨Nat.minFac_dvd n, ?_⟩
-      exact lt_of_le_of_ne (Nat.minFac_le (by omega)) (fun he => hp (he ▸ hq))
+    have hmem : Nat.minFac n ∈ n.properDivisors := by grind only [Nat.mem_properDivisors, Nat.minFac_dvd, Nat.not_prime_iff_minFac_lt]
     have := Finset.single_le_sum (f := fun d => sigma 1 d % d) (fun _ _ => Nat.zero_le _) hmem
     rw [sigma_prime_mod _ hq] at this
     omega
   · rintro (h | h)
     · subst h; simp
-    · rw [Nat.Prime.properDivisors h]; simp
+    · aesop
 end H
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a300657.main := by
   intro n hn
   unfold OMA.S_oeis_a300657.a OMA.S_oeis_a300657.b
   rw [← Nat.cons_self_properDivisors (by omega), Finset.sum_cons, ← H.proper_sum_zero_iff n hn]
-  omega
+  simp
