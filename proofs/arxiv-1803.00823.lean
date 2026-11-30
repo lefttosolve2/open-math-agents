@@ -67,12 +67,8 @@ private theorem tree_evaluate (σ : Perm) (P : Matrix Player Player ℝ) (k : Pl
     (tree σ s h).winProb P k = evaluate weights (P.submatrix σ σ) (σ.symm k) s h := by
   induction s generalizing h with
   | nil =>
-      have heq (w : Player) : (k = σ w) ↔ (w = σ.symm k) := by
-        constructor
-        · intro e
-          rw [e, σ.symm_apply_apply]
-        · intro e
-          rw [e, σ.apply_symm_apply]
+      have heq (w : Player) : (k = σ w) ↔ (w = σ.symm k) :=
+        eq_comm.trans σ.eq_symm_apply.symm
       simp [tree, Tournament.winProb, evaluate, heq, mul_ite]
   | cons g s ih =>
       simp [tree, Tournament.winProb, evaluate, Matrix.submatrix_apply, ih]
@@ -181,16 +177,8 @@ private theorem tournament_symmetric : tournament.Symmetric := by
   congr 1
   refine Fintype.sum_equiv (Equiv.mulLeft τ) _ _ ?_
   intro σ
-  have happly (i : Player) : (Equiv.mulLeft τ σ) i = τ (σ i) := rfl
-  have hmatrix :
-      (P.submatrix τ.symm τ.symm).submatrix (Equiv.mulLeft τ σ) (Equiv.mulLeft τ σ) =
-        P.submatrix σ σ := by
-    ext i j
-    simp only [Matrix.submatrix_apply, happly, Equiv.symm_apply_apply]
-  have hplayer : (Equiv.mulLeft τ σ).symm (τ k) = σ.symm k := by
-    apply (Equiv.mulLeft τ σ).injective
-    simp
-  rw [hmatrix, hplayer]
+  simp [Equiv.coe_mulLeft, Equiv.Perm.mul_def, Matrix.submatrix_submatrix,
+    Function.comp_def]
 
 private def rationalMatrix (i j : Player) : ℚ :=
   if i.val / 2 = j.val / 2 then 1 / 2 else if i.val < j.val then 1 else 0
@@ -252,15 +240,8 @@ private theorem first_probability : tournament.winProb matrix 0 = 17 / 72 := by
 /-- Each of the two arcs out of role 0 must point back to role 0. -/
 private theorem first_lower_bound {x : Player → ℝ} (hx : x ∈ setAStar 4) : 1 / 4 ≤ x 0 := by
   let H : Set (Player → ℝ) := {v | 1 / 4 ≤ v 0}
-  have hconv : Convex ℝ H := by
-    apply convex_iff_add_mem.mpr
-    intro u hu v hv a b ha hb hab
-    change (1 / 4 : ℝ) ≤ u 0 at hu
-    change (1 / 4 : ℝ) ≤ v 0 at hv
-    change (1 / 4 : ℝ) ≤ a * u 0 + b * v 0
-    calc
-      (1 / 4 : ℝ) = a * (1 / 4) + b * (1 / 4) := by linarith
-      _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hu ha) (mul_le_mul_of_nonneg_left hv hb)
+  have hconv : Convex ℝ H :=
+    convex_halfSpace_ge (LinearMap.proj 0).isLinear _
   have hsub : starPoints 4 ⊆ H := by
     intro v hv
     obtain ⟨a, b, hrule, hv⟩ := hv
