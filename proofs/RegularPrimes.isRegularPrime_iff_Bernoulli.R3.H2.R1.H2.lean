@@ -16,14 +16,6 @@ Relative class-number reduction: @Tchikrazi.
 Reuses the infrastructure of Hanan Beer (@hananzlt), PR6541.
 The degree-one boundary is informed by @chris01-dev, R2.H1 (PR2526).
 -/
-section Module0
-noncomputable section
-open NumberField
-open scoped NumberField
-namespace IsPrimitiveRoot
-end IsPrimitiveRoot
-end
-end Module0
 -- Source: KummerCriterion.TotallyRealSubfield.ZetaPrime
 section Module2
 noncomputable section
@@ -44,15 +36,6 @@ end KummerCriterion
 end
 end Module2
 -- Source: FltRegular.NumberTheory.Cyclotomic.UnitLemmas
-section Module3
-variable {p:ℕ} [NeZero p] {K:Type*} [Field K]
-variable {ζ:K} (hζ:IsPrimitiveRoot ζ p)
-open scoped nonZeroDivisors NumberField
-open IsCyclotomicExtension NumberField Polynomial IsCMField
-noncomputable section
-variable [NumberField K] [IsCyclotomicExtension {p} ℚ K]
-end
-end Module3
 -- Source: KummerCriterion.TotallyRealSubfield.Conjugation
 section Module4
 noncomputable section
@@ -89,8 +72,6 @@ section CyclotomicSetup
 variable (p:ℕ) [hp:Fact p.Prime] (hp_odd:p ≠ 2)
   (K:Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K]
 include hp_odd in
-theorem r0:IsCMField K :=
-  Rat.isCMField (S:= {p}) _ ⟨p,by grind [hp.1.two_le]⟩
 noncomputable def h :ℕ:=Fintype.card (ClassGroup (𝓞 K))
 end CyclotomicSetup
 end KummerCriterion
@@ -119,32 +100,7 @@ instance maximalIdealQuotient_charP:CharP (ℤ_[p] ⧸ maximalIdeal ℤ_[p]) p :
     (rc p).symm.injective p
 instance maximalIdealQuotient_finite:Finite (ℤ_[p] ⧸ maximalIdeal ℤ_[p]) :=
   Finite.of_equiv _ (rc p).symm.toEquiv
-noncomputable def r4:ZMod p →*₀ ℤ_[p] :=
-  (Perfection.teichmuller₀ p (maximalIdeal ℤ_[p])).comp <|
-    (PerfectionMap.id p (ℤ_[p] ⧸ maximalIdeal ℤ_[p])).equiv.toRingHom.toMonoidWithZeroHom.comp
-      (rc p).symm.toRingHom.toMonoidWithZeroHom
 variable {p}
-@[simp]
-lemma teichmuller_zero:r4 p 0=0:=map_zero _
-
-@[simp]
-lemma zi (a:ZMod p) : PadicInt.toZMod (r4 p a) = a:=by
-  change PadicInt.toZMod
-    (Perfection.teichmuller₀ p (maximalIdeal ℤ_[p])
-      ((PerfectionMap.id p (ℤ_[p] ⧸ maximalIdeal ℤ_[p])).equiv
-        ((rc p).symm a))) = a
-  rw [PadicInt.toZMod_eq_residueField_comp_residue,RingHom.comp_apply]
-  change PadicInt.residueField (Ideal.Quotient.mk _ _) = a
-  rw [Perfection.mk_teichmuller₀,PerfectionMap.comp_equiv]
-  exact (rc p).apply_symm_apply a
-noncomputable def rp (p:ℕ) [Fact p.Prime] : DirichletCharacter ℤ_[p] p where
-  toFun:=r4 p
-  map_one':=map_one _
-  map_mul':=map_mul _
-  map_nonunit':=fun a ha=> by
-    rw [show a =0 from by_contra fun hne=> ha (isUnit_iff_ne_zero.mpr hne),teichmuller_zero]
-@[simp]
-lemma rI (a:ZMod p) : rp p a=r4 p a:=rfl
 end KummerCriterion
 end
 end Module7
@@ -220,65 +176,9 @@ end KummerCriterion
 end
 end Module8
 -- Source: KummerCriterion.GaussSum.Basic
-section Module9
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section GaussSum
-variable (p:ℕ) [hp:Fact p.Prime]
-end GaussSum
-end KummerCriterion
-end
-end Module9
 -- Source: KummerCriterion.GaussSum.SignInvariant.Trace
-section Module10
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section SignInvariant
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end Module10
 -- Source: KummerCriterion.GaussSum.SignInvariant.Operator
-section Module11
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section SignInvariant
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end Module11
 -- Source: KummerCriterion.GaussSum.SignInvariant.BlockDeterminant
-section Module12
-noncomputable section
-namespace KummerCriterion
-section SignInvariant
-open scoped BigOperators ComplexConjugate
-variable (p:ℕ) [hp:Fact p.Prime]
-
-@[simp] theorem dirichletCharacter_apply_zero (χ:DirichletCharacter ℂ p) :
-    χ (0:ZMod p) = 0:=
-  MulChar.map_zero χ
-
-end SignInvariant
-end KummerCriterion
-noncomputable section
-namespace KummerCriterion
-section SignInvariant
-open scoped BigOperators ComplexConjugate
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end
-end Module12
 -- Source: KummerCriterion.ZetaFactorisation.Basic
 section Module13
 noncomputable section
@@ -318,91 +218,12 @@ end KummerCriterion
 end
 end Module15
 -- Source: KummerCriterion.LValueAtOne.ComplexBounds
-section Module16
-noncomputable section
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-end
-end Module16
 -- Source: KummerCriterion.LValueAtOne.DirichletBounds
-section Module17
-noncomputable section
-open scoped BigOperators Topology
-namespace KummerCriterion
-end KummerCriterion
-end
-end Module17
 -- Source: KummerCriterion.LValueAtOne.Sine
-section Module18
-noncomputable section
-open Filter
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-end
-end Module18
 -- Source: KummerCriterion.LValueAtOne.Odd
-section Module19
-noncomputable section
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-noncomputable section
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-end
-end
-end Module19
 -- Source: KummerCriterion.GaussSum.SignInvariant.Vandermonde
-section Module20
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section SignInvariant
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end Module20
 -- Source: KummerCriterion.GaussSum.SignInvariant.VandermondeScalar
-section Module21
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section SignInvariant
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end Module21
 -- Source: KummerCriterion.GaussSum.SignInvariant.VandermondeEndpoint
-section Module22
-noncomputable section
-namespace KummerCriterion
-open scoped BigOperators ComplexConjugate
-section SignInvariant
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end SignInvariant
-end KummerCriterion
-end
-end Module22
 -- Source: KummerCriterion.GaussSum.SignInvariant.BranchChoice
 section Module23
 noncomputable section
@@ -428,85 +249,17 @@ end KummerCriterion
 end
 end Module24
 -- Source: KummerCriterion.HMinus.KplusPrimeArithmetic
-section Module25
-noncomputable section
-open NumberField
-open NumberField.IsCMField
-open scoped BigOperators Pointwise
-namespace KummerCriterion
-variable (p:ℕ) [hp:Fact p.Prime]
-variable {K:Type*} [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K]
-variable [IsCMField K]
-noncomputable def rP (hp_odd:p ≠ 2) : Gal(K/ℚ) :=by
-  letI:IsCMField K :=r0 (p:=p) (K:=K) hp_odd
-  exact
-    { (complexConj K).toRingEquiv with
-      commutes':=fun q => by
-        exact map_ratCast ((complexConj K).toRingEquiv.toRingHom) q }
-@[simp] private lemma complexConjRat_apply (hp_odd:p ≠ 2) (x:K) :
-    rP (p:=p) (K:=K) hp_odd x =complexConj K x:=by
-  rfl
-end KummerCriterion
-end
-end Module25
-
 
 /- The coefficient-count argument follows Mathlib's DedekindZeta.lean by Xavier Roblot (Apache 2.0). -/
 noncomputable section
 open Filter Ideal NumberField Topology Asymptotics
 open scoped nonZeroDivisors
 
-namespace OMA.KummerEuler
-variable (K : Type*) [Field K] [NumberField K]
-
-end OMA.KummerEuler
-
-
 noncomputable section
 open Filter NumberField IsDedekindDomain Topology
-namespace OMA.KummerEuler
-variable {K : Type*} [Field K] [NumberField K]
-end OMA.KummerEuler
 
 /- Adapted from KummerCriterion (Riccardo Brasca) and Tau Ceti contributors, Apache 2.0. -/
-noncomputable section
-open IsDedekindDomain NumberField
-open scoped Topology nonZeroDivisors
-namespace OMA.KummerEuler
-variable {K : Type*} [Field K] [NumberField K]
-noncomputable def rationalPrimeBelow (𝔭 : HeightOneSpectrum (𝓞 K)) : ℕ :=
-  Ideal.absNorm (Ideal.under ℤ 𝔭.asIdeal)
-
-end OMA.KummerEuler
-namespace KummerCriterion
-variable (K : Type*) [Field K] [NumberField K]
-variable (L : Type*) [Field L] [NumberField L]
-end KummerCriterion
-
-open NumberField IsDedekindDomain
-namespace OMA.KummerEuler
-
-end OMA.KummerEuler
-
-namespace KummerCriterion
-end KummerCriterion
-
-
-
-end
 -- Source: KummerCriterion.ZetaFactorisation.NumberFieldEulerProduct
-section Module26
-noncomputable section
-open NumberField
-open scoped Topology nonZeroDivisors
-namespace KummerCriterion
-section NumberFieldEulerProduct
-variable (L:Type*) [Field L] [NumberField L]
-
-end NumberFieldEulerProduct
-end KummerCriterion
-end
-end Module26
 -- Source: KummerCriterion.ZetaFactorisation.EulerProduct
 section Module27
 noncomputable section
@@ -534,28 +287,7 @@ end KummerCriterion
 end
 end Module28
 -- Source: KummerCriterion.LValueAtOne.Cosine
-section Module29
-noncomputable section
-open Filter
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-end
-end Module29
 -- Source: KummerCriterion.LValueAtOne.Even
-section Module30
-noncomputable section
-open scoped BigOperators Topology
-namespace KummerCriterion
-section LValueAtOne
-variable (p:ℕ) [hp:Fact p.Prime]
-end LValueAtOne
-end KummerCriterion
-end
-end Module30
 -- Source: KummerCriterion.HMinus.LValueReduction.LValues
 section Module31
 noncomputable section
@@ -598,29 +330,6 @@ end KummerCriterion
 end
 end Module33
 -- Source: KummerCriterion.HMinus.LValueReduction.GaussPairing
-section Module34
-noncomputable section
-namespace KummerCriterion
-section GaussSum
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end GaussSum
-end KummerCriterion
-noncomputable section
-open scoped BigOperators
-namespace KummerCriterion
-section PairingDefs
-variable (p:ℕ)
-
-end PairingDefs
-section GaussPairing
-variable (p:ℕ) [hp:Fact p.Prime]
-
-end GaussPairing
-end KummerCriterion
-end
-end
-end Module34
 -- Source: KummerCriterion.HMinus.LValueReduction.GaussProduct
 section Module35
 noncomputable section
@@ -660,9 +369,6 @@ noncomputable section
 open NumberField
 open scoped BigOperators
 namespace KummerCriterion
-section Teichmuller
-variable (p:ℕ) [hp:Fact p.Prime]
-end Teichmuller
 section FinalTeichmuller
 variable (p:ℕ) [hp:Fact p.Prime]
   (K:Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
@@ -674,33 +380,9 @@ end
 end
 end Module36
 -- Source: KummerCriterion.KummerCongruence.VonStaudtClausen
-section Module37
-noncomputable section
-namespace KummerCriterion
-end KummerCriterion
-end
-end Module37
 -- Source: KummerCriterion.KummerCongruence.Voronoi
-section Module38
-noncomputable section
-namespace KummerCriterion
-end KummerCriterion
-end
-end Module38
 -- Source: KummerCriterion.KummerCongruence.Kummer
-section Module39
-noncomputable section
-namespace KummerCriterion
-end KummerCriterion
-end
-end Module39
 -- Source: KummerCriterion.KummerCongruence.Bridge
-section Module40
-noncomputable section
-namespace KummerCriterion
-end KummerCriterion
-end
-end Module40
 -- Source: KummerCriterion.HMinus.PadicCorollaries
 section Module41
 noncomputable section
@@ -717,21 +399,6 @@ end Module41
 open NumberField
 open scoped NumberField
 
-namespace OMAKummerR2H3
-
-end OMAKummerR2H3
-
-
-namespace OMA.RealIndex
-open NumberField KummerCriterion
-open scoped BigOperators
-variable (p : ℕ) [hp : Fact p.Prime]
-
-variable (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
-end OMA.RealIndex
-
-
-
 /-
 Weak reflection through the real cyclotomic-unit index and independence modulo p.
 Reduction and interface adaptation: Hanan Beer (@hananzlt).
@@ -746,24 +413,11 @@ The reused flt-regular history includes Ruben Van de Velde, Chris Birkbeck,
 Andrew Yang, and Kim Morrison. All original Apache-2.0 attribution is retained.
 -/
 
-
 /- # Finite Fourier determinant for real cyclotomic units -/
 -- Adapted from KummerCriterion CyclotomicUnits/DeletedFourier, d6f2d56, Apache-2.0.
 noncomputable section
 
 open scoped BigOperators
-
-namespace KummerCriterion
-namespace CyclotomicUnits
-
-section FiniteGroup
-
-variable {G : Type*} [CommGroup G] [Fintype G]
-
-end FiniteGroup
-
-end CyclotomicUnits
-end KummerCriterion
 
 -- Adapted from KummerCriterion d6f2d56 (Apache-2.0), restricted to the finite quotient.
 namespace KummerCriterion
@@ -774,31 +428,6 @@ variable (p : ℕ) [hp : Fact p.Prime]
 local instance (priority := low) {A : Type*} [Finite A] : Fintype A := Fintype.ofFinite A
 end
 end KummerCriterion
-namespace OMA.RealIndex
-noncomputable section
-open Classical KummerCriterion
-open scoped BigOperators
-variable (p : ℕ) [hp : Fact p.Prime]
-end
-end OMA.RealIndex
-
-namespace OMA.RealIndex
-noncomputable section
-open Classical KummerCriterion KummerCriterion.CyclotomicUnits
-open scoped BigOperators
-variable (p : ℕ) [hp : Fact p.Prime]
-
-end
-end OMA.RealIndex
-
-namespace OMA.RealIndex
-open NumberField KummerCriterion KummerCriterion.CyclotomicUnits
-open scoped BigOperators
-open Classical
-
-end OMA.RealIndex
-
-
 
 namespace OMA.RealIndex
 open NumberField NumberField.IsCMField KummerCriterion
@@ -806,14 +435,6 @@ open scoped NumberField BigOperators
 
 variable (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [NumberField K]
   [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
-
-end OMA.RealIndex
-
-
-namespace OMA.RealIndex
-
-open KummerCriterion
-variable (p : ℕ) [hp : Fact p.Prime]
 
 end OMA.RealIndex
 
@@ -827,7 +448,6 @@ variable (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [NumberField K]
 end
 end OMA.RealIndex
 
-
 namespace OMA.RealIndex
 open NumberField NumberField.IsCMField KummerCriterion
 open scoped NumberField ComplexConjugate
@@ -836,7 +456,6 @@ variable (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [NumberField K]
 
 end OMA.RealIndex
 
-
 namespace OMA.RealIndex
 open NumberField KummerCriterion
 open scoped NumberField
@@ -844,47 +463,6 @@ variable (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [NumberField K]
   [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
 
 end OMA.RealIndex
-
-
-namespace OMA.RealIndex
-open NumberField NumberField.IsCMField KummerCriterion KummerCriterion.CyclotomicUnits Matrix
-open scoped NumberField BigOperators
-open Classical
-
-end OMA.RealIndex
-
-
-namespace OMA.RealIndex
-open NumberField NumberField.IsCMField KummerCriterion
-open scoped NumberField BigOperators
-
-end OMA.RealIndex
-
-
-namespace OMA.KummerPort
-end OMA.KummerPort
-namespace OMA.KummerPort
-open scoped BigOperators
-
-end OMA.KummerPort
-namespace KummerCriterion
-open NumberField
-open scoped BigOperators
-noncomputable section
-variable (p : ℕ) [hp : Fact p.Prime]
-variable (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
-
-end
-end KummerCriterion
-
-
-namespace KummerCriterion
-open NumberField
-open scoped BigOperators
-variable (p : ℕ) [hp : Fact p.Prime]
-variable (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] [IsCMField K]
-end KummerCriterion
-
 
 open NumberField
 open scoped NumberField BigOperators
