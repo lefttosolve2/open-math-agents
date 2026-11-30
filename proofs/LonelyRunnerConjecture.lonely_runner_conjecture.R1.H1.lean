@@ -1,5 +1,4 @@
 import OMAReductions.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1
-import Mathlib.Analysis.Fourier.AddCircleMulti
 
 /-!
 Proof of Step `LonelyRunnerConjecture.lonely_runner_conjecture.R1.H1`:
@@ -13,7 +12,7 @@ noncomputable section
 open scoped ComplexConjugate
 open Set Submodule MeasureTheory UnitAddTorus
 
-private lemma exists_finset_of_mem_span_mFourier {d : ℕ}
+lemma exists_finset_of_mem_span_mFourier {d : ℕ}
     {P : C(UnitAddTorus (Fin d), ℂ)}
     (hP : P ∈ span ℂ (range (mFourier (d := Fin d)))) :
     ∃ (F : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → ℂ),
@@ -24,8 +23,7 @@ private lemma exists_finset_of_mem_span_mFourier {d : ℕ}
     refine ⟨insert 0 {n₀}, fun n => if n = n₀ then 1 else 0, Finset.mem_insert_self 0 {n₀}, fun x => ?_⟩
     rcases eq_or_ne n₀ 0 with rfl | hn0
     · simp
-    · rw [Finset.sum_insert (Finset.notMem_singleton.mpr hn0.symm), Finset.sum_singleton]
-      simp [hn0.symm]
+    · simp
   · refine ⟨{0}, fun _ => 0, Finset.mem_singleton_self 0, fun x => ?_⟩
     simp
   · rintro P₁ P₂ _ _ ⟨F₁, c₁, h0₁, h₁⟩ ⟨F₂, c₂, _, h₂⟩
@@ -35,31 +33,22 @@ private lemma exists_finset_of_mem_span_mFourier {d : ℕ}
     rw [h₁ x, h₂ x]
     simp_rw [add_mul, Finset.sum_add_distrib]
     congr 1
-    · have heq1 : (∑ n ∈ F₁, c₁ n * mFourier n x) =
-          ∑ n ∈ F₁, (if n ∈ F₁ then c₁ n else 0) * mFourier n x := by
-        refine Finset.sum_congr rfl fun n hn => by simp [hn]
-      rw [heq1]
-      exact Finset.sum_subset (Finset.subset_union_left : F₁ ⊆ F₁ ∪ F₂) fun n _ hn1 => by simp [hn1]
-    · have heq2 : (∑ n ∈ F₂, c₂ n * mFourier n x) =
-          ∑ n ∈ F₂, (if n ∈ F₂ then c₂ n else 0) * mFourier n x := by
-        refine Finset.sum_congr rfl fun n hn => by simp [hn]
-      rw [heq2]
-      exact Finset.sum_subset (Finset.subset_union_right : F₂ ⊆ F₁ ∪ F₂) fun n _ hn2 => by simp [hn2]
+    · simp
+    · simp
   · rintro a P₁ _ ⟨F₁, c₁, h0₁, h₁⟩
     refine ⟨F₁, fun n => a * c₁ n, h0₁, fun x => ?_⟩
     change a * P₁ x = _
     rw [h₁ x, Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => by ring
 
-private lemma exists_mFourier_approx {d : ℕ} (fC : C(UnitAddTorus (Fin d), ℂ))
+lemma exists_mFourier_approx {d : ℕ} (fC : C(UnitAddTorus (Fin d), ℂ))
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ (P : C(UnitAddTorus (Fin d), ℂ)) (F : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → ℂ),
       0 ∈ F ∧ ‖P - fC‖ < δ ∧
       ∀ x : UnitAddTorus (Fin d), P x = ∑ n ∈ F, c n * mFourier n x := by
   have h_top : (span ℂ (range (mFourier (d := Fin d)))).topologicalClosure = ⊤ :=
     UnitAddTorus.span_mFourier_closure_eq_top
-  have hfC_mem : fC ∈ (span ℂ (range (mFourier (d := Fin d)))).topologicalClosure := by
-    rw [h_top]; trivial
+  have hfC_mem : fC ∈ (span ℂ (range (mFourier (d := Fin d)))).topologicalClosure := by aesop
   have hfC_cl : (fC : C(UnitAddTorus (Fin d), ℂ)) ∈
       closure ((span ℂ (range (mFourier (d := Fin d)))) : Set C(UnitAddTorus (Fin d), ℂ)) := by
     rwa [← Submodule.topologicalClosure_coe]
@@ -69,12 +58,12 @@ private lemma exists_mFourier_approx {d : ℕ} (fC : C(UnitAddTorus (Fin d), ℂ
   obtain ⟨F, c, h0F, hP_eval⟩ := exists_finset_of_mem_span_mFourier hP_mem
   exact ⟨P, F, c, h0F, hP_norm, hP_eval⟩
 
-private lemma mFourier_eval_add {d : ℕ} (n : Fin d → ℤ) (x y : UnitAddTorus (Fin d)) :
+lemma mFourier_eval_add {d : ℕ} (n : Fin d → ℤ) (x y : UnitAddTorus (Fin d)) :
     mFourier n (x + y) = mFourier n x * mFourier n y := by
   simp only [mFourier, ContinuousMap.coe_mk, Pi.add_apply, fourier_apply, zsmul_add,
     AddCircle.toCircle_add, Circle.coe_mul, Finset.prod_mul_distrib]
 
-private lemma mFourier_eval_nsmul {d : ℕ} (n : Fin d → ℤ) (m : ℕ) (x : UnitAddTorus (Fin d)) :
+lemma mFourier_eval_nsmul {d : ℕ} (n : Fin d → ℤ) (m : ℕ) (x : UnitAddTorus (Fin d)) :
     mFourier n (m • x) = (mFourier n x) ^ m := by
   induction m with
   | zero =>
@@ -82,7 +71,7 @@ private lemma mFourier_eval_nsmul {d : ℕ} (n : Fin d → ℤ) (m : ℕ) (x : U
   | succ m ih =>
     rw [succ_nsmul, mFourier_eval_add, ih, pow_succ]
 
-private lemma mFourier_ray_ne_one {d : ℕ} (e : Fin d → ℝ) (n : Fin d → ℤ)
+lemma mFourier_ray_ne_one {d : ℕ} (e : Fin d → ℝ) (n : Fin d → ℤ)
     (tau : ℝ) (hpos : 0 < |tau * ∑ j : Fin d, (n j : ℝ) * e j|)
     (hlt : |tau * ∑ j : Fin d, (n j : ℝ) * e j| < 1 / 2) :
     mFourier n (fun j : Fin d => ((tau * e j : ℝ) : UnitAddCircle)) ≠ 1 := by
@@ -98,8 +87,7 @@ private lemma mFourier_ray_ne_one {d : ℕ} (e : Fin d → ℝ) (n : Fin d → �
   intro heq
   rw [Complex.exp_eq_one_iff] at heq
   obtain ⟨m, hm⟩ := heq
-  have hpi : (2 * ↑Real.pi * Complex.I : ℂ) ≠ 0 := by
-    simp [Real.pi_ne_zero, Complex.I_ne_zero]
+  have hpi : (2 * ↑Real.pi * Complex.I : ℂ) ≠ 0 := by simp
   have hu_eq : (u : ℂ) = (m : ℂ) := mul_right_cancel₀ hpi hm
   have hu_real : u = (m : ℝ) := by exact_mod_cast hu_eq
   rw [hu_real] at hpos hlt
@@ -111,7 +99,7 @@ private lemma mFourier_ray_ne_one {d : ℕ} (e : Fin d → ℝ) (n : Fin d → �
 
 section HaarTorus
 
-private lemma integral_mFourier_eq_zero {d : ℕ} {n : Fin d → ℤ} (hn : n ≠ 0) :
+lemma integral_mFourier_eq_zero {d : ℕ} {n : Fin d → ℤ} (hn : n ≠ 0) :
     (∫ x : UnitAddTorus (Fin d), mFourier n x) = 0 := by
   have hj : ∃ j : Fin d, n j ≠ 0 := by
     by_contra h
@@ -137,11 +125,10 @@ private lemma integral_mFourier_eq_zero {d : ℕ} {n : Fin d → ℤ} (hn : n �
       ∫ x : UnitAddTorus (Fin d), mFourier n x :=
     integral_add_right_eq_self (fun x => mFourier n x) δ
   simp_rw [hshift, integral_neg] at hint
-  have h2 : (2 : ℂ) * (∫ x : UnitAddTorus (Fin d), mFourier n x) = 0 := by
-    linear_combination -hint
+  have h2 : (2 : ℂ) * (∫ x : UnitAddTorus (Fin d), mFourier n x) = 0 := by grind
   exact (mul_eq_zero.mp h2).resolve_left two_ne_zero
 
-private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependent ℚ e)
+lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependent ℚ e)
     (θ : Fin d → UnitAddCircle) {ε : ℝ} (hε : 0 < ε) :
     ∃ t : ℝ, 0 ≤ t ∧ ∀ j : Fin d, dist ((t * e j : ℝ) : UnitAddCircle) (θ j) < ε := by
   by_contra h_no
@@ -158,18 +145,12 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
   have hf_int : Integrable f_real volume :=
     hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f_real)
   have hf_nonneg : 0 ≤ f_real := fun _ => le_max_left 0 _
-  have hf_theta : f_real θ ≠ 0 := by
-    simp only [f_real, dist_self, sub_zero, max_eq_right hε.le]
-    exact ne_of_gt hε
+  have hf_theta : f_real θ ≠ 0 := by aesop
   let I : ℝ := ∫ x : UnitAddTorus (Fin d), f_real x
   have hI : 0 < I :=
     integral_pos_of_integrable_nonneg_nonzero hf_cont hf_int hf_nonneg hf_theta
   let V : ℝ := (volume : Measure (UnitAddTorus (Fin d))).real univ
-  have hV_pos : 0 < V := by
-    dsimp [V, Measure.real]
-    exact ENNReal.toReal_pos
-      (IsOpen.measure_ne_zero volume isOpen_univ ⟨0, trivial⟩)
-      (measure_ne_top volume univ)
+  have hV_pos : 0 < V := by aesop
   let δ : ℝ := I / (3 * V)
   have hδ_pos : 0 < δ := div_pos hI (by positivity)
   let fC : C(UnitAddTorus (Fin d), ℂ) :=
@@ -183,8 +164,7 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
     rw [integral_finsetSum F (fun n _ => ((mFourier n).continuous.const_mul (c n)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
     rw [← Finset.add_sum_erase F _ h0F]
     have h0 : (∫ x : UnitAddTorus (Fin d), c 0 * mFourier 0 x) = (V : ℂ) * c 0 := by
-      have hm0 : (fun x : UnitAddTorus (Fin d) => c 0 * mFourier 0 x) = fun _ => c 0 := by
-        ext x; simp [mFourier_zero]
+      have hm0 : (fun x : UnitAddTorus (Fin d) => c 0 * mFourier 0 x) = fun _ => c 0 := by simp [mFourier_zero]
       rw [hm0, integral_const]
       simp [V, Complex.real_smul]
     have hS : ∑ n ∈ S, (∫ x : UnitAddTorus (Fin d), c n * mFourier n x) = 0 := by
@@ -202,20 +182,17 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
           refine integral_mono
             (((P - fC).continuous.norm).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
             (integrable_const _) (fun x => ContinuousMap.norm_coe_le_norm (P - fC) x)
-      _ = V * ‖P - fC‖ := by
-          rw [integral_const, smul_eq_mul]
+      _ = V * ‖P - fC‖ := by aesop
   have hc0_gt : 2 * δ < ‖c 0‖ := by
     have hI_norm : ‖(I : ℂ)‖ = I := Complex.norm_of_nonneg hI.le
-    have hVc_norm : ‖(V : ℂ) * c 0‖ = V * ‖c 0‖ := by
-      rw [norm_mul, Complex.norm_of_nonneg hV_pos.le]
+    have hVc_norm : ‖(V : ℂ) * c 0‖ = V * ‖c 0‖ := by aesop
     have htri : ‖(I : ℂ)‖ - ‖(V : ℂ) * c 0‖ ≤ ‖(V : ℂ) * c 0 - (I : ℂ)‖ := by
       rw [norm_sub_rev]
       exact norm_sub_norm_le (I : ℂ) ((V : ℂ) * c 0)
     have hVP : V * ‖P - fC‖ < I / 3 := by
       have := mul_lt_mul_of_pos_left hP_norm hV_pos
-      have hVδ : V * δ = I / 3 := by dsimp [δ]; field_simp [ne_of_gt hV_pos]
+      have hVδ : V * δ = I / 3 := by grind
       linarith
-    have hVc_gt : 2 * I / 3 < V * ‖c 0‖ := by linarith
     have h2δ : 2 * δ = (2 * I / 3) / V := by dsimp [δ]; ring
     rw [h2δ, div_lt_iff₀ hV_pos]
     linarith
@@ -225,15 +202,13 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
     have hn_ne : n ≠ 0 := Finset.ne_of_mem_erase hn
     rw [abs_pos]
     intro h0
-    have hlin : ∑ j : Fin d, (n j : ℚ) • e j = 0 := by
-      simpa [ω, Rat.smul_def] using h0
+    have hlin : ∑ j : Fin d, (n j : ℚ) • e j = 0 := by tauto
     have hall := Fintype.linearIndependent_iff.mp he (fun j => (n j : ℚ)) hlin
     apply hn_ne
     ext j
     exact_mod_cast hall j
   let Mω : ℝ := (∑ n ∈ S, |ω n|) + 1
-  have hMω_pos : 0 < Mω := by
-    refine add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun _ _ => abs_nonneg _) zero_lt_one
+  have hMω_pos : 0 < Mω := by positivity
   let tau : ℝ := 1 / (2 * Mω)
   have htau_pos : 0 < tau := by positivity
   let γ₁ : UnitAddTorus (Fin d) := fun j => ((tau * e j : ℝ) : UnitAddCircle)
@@ -241,19 +216,14 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
   have hz_ne : ∀ n ∈ S, z n ≠ 1 := by
     intro n hn
     apply mFourier_ray_ne_one e n tau
-    · rw [abs_mul, abs_of_pos htau_pos]
-      exact mul_pos htau_pos (hω_pos n hn)
+    · grind
     · rw [abs_mul, abs_of_pos htau_pos]
       have hle : |ω n| ≤ ∑ m ∈ S, |ω m| :=
         Finset.single_le_sum (f := fun m : Fin d → ℤ => |ω m|) (fun _ _ => abs_nonneg _) hn
-      have hltM : |ω n| < Mω := by dsimp [Mω]; linarith
       dsimp [tau]
       rw [one_div_mul_eq_div, div_lt_div_iff₀ (by positivity) (by positivity)]
       linarith
-  have hz_norm : ∀ n : Fin d → ℤ, ‖z n‖ = 1 := by
-    intro n
-    simp only [z, mFourier, ContinuousMap.coe_mk, fourier_apply, norm_prod, Circle.norm_coe,
-      Finset.prod_const_one]
+  have hz_norm : ∀ n : Fin d → ℤ, ‖z n‖ = 1 := by simp [z, mFourier, Circle.norm_coe]
   let B : ℝ := ∑ n ∈ S, ‖c n‖ * (2 / ‖z n - 1‖)
   obtain ⟨N₀, hN₀⟩ := exists_nat_gt (B / δ)
   let N : ℕ := N₀ + 1
@@ -261,7 +231,7 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
   have hBN : B / (N : ℝ) < δ := by
     rw [div_lt_iff₀ hN_pos]
     have hlt' := (div_lt_iff₀ hδ_pos).mp hN₀
-    have hN_ge : (N₀ : ℝ) ≤ (N : ℝ) := by exact_mod_cast Nat.le_succ N₀
+    have hN_ge : (N₀ : ℝ) ≤ (N : ℝ) := by grind
     nlinarith
   let A : ℂ := ((1 / (N : ℝ) : ℝ) : ℂ) * ∑ m ∈ Finset.range N, P (m • γ₁)
   have hγ_eq : ∀ m : ℕ, (m • γ₁ : UnitAddTorus (Fin d)) =
@@ -277,15 +247,11 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
           mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
       _ ≤ (1 / (N : ℝ)) * ∑ _ ∈ Finset.range N, ‖P - fC‖ := by
           refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ => ?_) (by positivity)
-          have hf0 : fC (m • γ₁) = 0 := by
-            simp only [fC, ContinuousMap.coe_mk, Complex.ofReal_eq_zero, f_real, max_eq_left_iff,
-              sub_nonpos, hγ_eq m]
-            exact h_far ((m : ℝ) * tau) (by positivity)
+          have hf0 : fC (m • γ₁) = 0 := by simp_all [fC, f_real]
           have hsub : P (m • γ₁) = (P - fC) (m • γ₁) := by simp [hf0]
           rw [hsub]
           exact ContinuousMap.norm_coe_le_norm (P - fC) (m • γ₁)
-      _ = ‖P - fC‖ := by
-          simp [Finset.sum_const, Finset.card_range, ne_of_gt hN_pos]
+      _ = ‖P - fC‖ := by simp
       _ < δ := hP_norm
   have hA_decomp : A - c 0 = ((1 / (N : ℝ) : ℝ) : ℂ) *
       ∑ n ∈ S, c n * ∑ m ∈ Finset.range N, (z n) ^ m := by
@@ -303,8 +269,7 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
         refine Finset.sum_congr rfl fun m _ => ?_
         exact mFourier_eval_nsmul n m γ₁
     rw [hsum1, mul_add]
-    have hN_inv : ((1 / (N : ℝ) : ℝ) : ℂ) * (N : ℂ) = 1 := by
-      exact_mod_cast one_div_mul_cancel (ne_of_gt hN_pos)
+    have hN_inv : ((1 / (N : ℝ) : ℝ) : ℂ) * (N : ℂ) = 1 := by simp
     linear_combination c 0 * hN_inv
   have hA_tail : ‖A - c 0‖ ≤ B / (N : ℝ) := by
     rw [hA_decomp, norm_mul, Complex.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ)),
@@ -327,7 +292,7 @@ private lemma kronecker_pos {d : ℕ} (e : Fin d → ℝ) (he : LinearIndependen
 
 end HaarTorus
 
-private lemma exists_rat_li_span : ∀ (m : ℕ) (u : Fin m → ℝ),
+lemma exists_rat_li_span : ∀ (m : ℕ) (u : Fin m → ℝ),
     ∃ (d : ℕ) (b : Fin d → ℝ) (q : Fin m → Fin d → ℚ),
       LinearIndependent ℚ b ∧ ∀ i : Fin m, u i = ∑ j : Fin d, (q i j : ℝ) * b j
   | 0, u =>
@@ -338,8 +303,8 @@ private lemma exists_rat_li_span : ∀ (m : ℕ) (u : Fin m → ℝ),
     · obtain ⟨r, hr⟩ := h_mem
       refine ⟨d, b, Fin.snoc q r, hb_li, fun i => ?_⟩
       refine Fin.lastCases ?_ (fun i₀ => ?_) i
-      · simpa [Fin.snoc_last] using hr
-      · simpa [Fin.snoc_castSucc, Fin.init] using hq i₀
+      · aesop
+      · aesop
     · let b' : Fin (d + 1) → ℝ := Fin.snoc b (u (Fin.last m))
       have hb'_li : LinearIndependent ℚ b' := by
         rw [Fintype.linearIndependent_iff]
@@ -354,16 +319,12 @@ private lemma exists_rat_li_span : ∀ (m : ℕ) (u : Fin m → ℝ),
           have hsum_r : (∑ j : Fin d, (g j.castSucc : ℝ) * b j) +
               (g (Fin.last d) : ℝ) * u (Fin.last m) = 0 := by
             simpa [Rat.smul_def] using hg
-          have hu_eq : u (Fin.last m) = -(∑ j : Fin d, (g j.castSucc : ℝ) * b j) / (g (Fin.last d) : ℝ) := by
-            field_simp [hne_r]
-            linarith
+          have hu_eq : u (Fin.last m) = -(∑ j : Fin d, (g j.castSucc : ℝ) * b j) / (g (Fin.last d) : ℝ) := by grind
           rw [hu_eq, neg_div, Finset.sum_div]
           simp only [← Finset.sum_neg_distrib, Rat.cast_div, Rat.cast_neg]
           refine Finset.sum_congr rfl fun j _ => ?_
           ring
-        have hg_init : ∑ j : Fin d, g j.castSucc • b j = 0 := by
-          rw [hlast, zero_smul, add_zero] at hg
-          exact hg
+        have hg_init : ∑ j : Fin d, g j.castSucc • b j = 0 := by aesop
         have hinit := Fintype.linearIndependent_iff.mp hb_li (fun j => g j.castSucc) hg_init
         intro j
         refine Fin.lastCases hlast hinit j
@@ -371,12 +332,11 @@ private lemma exists_rat_li_span : ∀ (m : ℕ) (u : Fin m → ℝ),
         Fin.snoc (fun i₀ => Fin.snoc (q i₀) 0) (Fin.snoc (fun _ => 0) 1)
       refine ⟨d + 1, b', q', hb'_li, fun i => ?_⟩
       refine Fin.lastCases ?_ (fun i₀ => ?_) i
-      · rw [Fin.sum_univ_castSucc]
-        simp [q', b', Fin.snoc_last, Fin.snoc_castSucc]
+      · simp [Fin.sum_univ_castSucc, q', b', Fin.snoc_last, Fin.snoc_castSucc]
       · rw [Fin.sum_univ_castSucc]
         simpa [q', b', Fin.snoc_last, Fin.snoc_castSucc, Fin.init] using hq i₀
 
-private lemma exists_int_coords_over_rat_li {k : ℕ} (v : Fin k → ℝ) :
+lemma exists_int_coords_over_rat_li {k : ℕ} (v : Fin k → ℝ) :
     ∃ (d : ℕ) (e : Fin d → ℝ) (c : Fin k → Fin d → ℤ),
       LinearIndependent ℚ e ∧ ∀ i : Fin k, v i = ∑ j : Fin d, (c i j : ℝ) * e j := by
   obtain ⟨d, b, q, hb_li, hq⟩ := exists_rat_li_span k v
@@ -406,15 +366,12 @@ private lemma exists_int_coords_over_rat_li {k : ℕ} (v : Fin k → ℝ) :
     have hdvd2 : (∏ j' : Fin d, (q i j').den) ∣ D :=
       Finset.dvd_prod_of_mem (fun i' : Fin k => ∏ j' : Fin d, (q i' j').den) (Finset.mem_univ i)
     have hdvd : (q i j).den ∣ D := dvd_trans hdvd1 hdvd2
-    have hmul : (q_div i j : ℚ) * ((q i j).den : ℚ) = (D : ℚ) := by
-      dsimp [q_div]
-      exact_mod_cast Nat.div_mul_cancel hdvd
+    have hmul : (q_div i j : ℚ) * ((q i j).den : ℚ) = (D : ℚ) := by aesop
     have hden_ne : ((q i j).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (q i j).pos)
     apply mul_right_cancel₀ hden_ne
     have hnum : q i j * ((q i j).den : ℚ) = ((q i j).num : ℚ) := Rat.mul_den_eq_num (q i j)
     calc (c i j : ℚ) * ((q i j).den : ℚ)
-        = ((q i j).num : ℚ) * ((q_div i j : ℚ) * ((q i j).den : ℚ)) := by
-          dsimp only [c]; rw [Int.cast_mul, Int.cast_natCast, mul_assoc]
+        = ((q i j).num : ℚ) * ((q_div i j : ℚ) * ((q i j).den : ℚ)) := by simp [c, mul_assoc]
       _ = ((q i j).num : ℚ) * (D : ℚ) := by rw [hmul]
       _ = (D : ℚ) * (q i j * ((q i j).den : ℚ)) := by rw [hnum, mul_comm]
       _ = ((D : ℚ) * q i j) * ((q i j).den : ℚ) := by ring
@@ -426,28 +383,25 @@ private lemma exists_int_coords_over_rat_li {k : ℕ} (v : Fin k → ℝ) :
   dsimp [e]
   field_simp [hD_ne_r]
 
-private lemma unitAddCircle_dist_neg_zero (x : ℝ) :
+lemma unitAddCircle_dist_neg_zero (x : ℝ) :
     dist ((-x : ℝ) : UnitAddCircle) 0 = dist (x : UnitAddCircle) 0 := by
   rw [dist_zero_right, dist_zero_right, QuotientAddGroup.mk_neg, norm_neg]
 
-private lemma unitAddCircle_dist_abs_mul (t x : ℝ) :
+lemma unitAddCircle_dist_abs_mul (t x : ℝ) :
     dist ((t * |x| : ℝ) : UnitAddCircle) 0 = dist ((t * x : ℝ) : UnitAddCircle) 0 := by
   rcases le_or_gt 0 x with hx | hx
   · rw [abs_of_nonneg hx]
   · rw [abs_of_neg hx, mul_neg, unitAddCircle_dist_neg_zero]
 
-private lemma dist_zsmul_unitAddCircle_le (n : ℤ) (x y : UnitAddCircle) :
+lemma dist_zsmul_unitAddCircle_le (n : ℤ) (x y : UnitAddCircle) :
     dist (n • x) (n • y) ≤ |(n : ℝ)| * dist x y := by
   rw [dist_eq_norm, dist_eq_norm, ← zsmul_sub]
   have hnat : ∀ (m : ℕ) (z : UnitAddCircle), ‖m • z‖ ≤ (m : ℝ) * ‖z‖ := fun _ _ => norm_nsmul_le
   rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
-  · have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-    simpa [abs_of_nonneg hm0] using hnat m (x - y)
-  · have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-    rw [neg_zsmul, norm_neg, Int.cast_neg, Int.cast_natCast, abs_neg, abs_of_nonneg hm0]
-    exact hnat m (x - y)
+  · aesop
+  · aesop
 
-private lemma dist_sum_zsmul_le {d : ℕ} (c : Fin d → ℤ) (x y : Fin d → UnitAddCircle) :
+lemma dist_sum_zsmul_le {d : ℕ} (c : Fin d → ℤ) (x y : Fin d → UnitAddCircle) :
     dist (∑ j : Fin d, c j • x j) (∑ j : Fin d, c j • y j) ≤
       ∑ j : Fin d, |(c j : ℝ)| * dist (x j) (y j) := by
   rw [dist_eq_norm, ← Finset.sum_sub_distrib]
@@ -458,14 +412,14 @@ private lemma dist_sum_zsmul_le {d : ℕ} (c : Fin d → ℤ) (x y : Fin d → U
         rw [← dist_eq_norm]
         exact dist_zsmul_unitAddCircle_le (c j) (x j) (y j)
 
-private lemma mk_sum_int_mul {d : ℕ} (c : Fin d → ℤ) (x : Fin d → ℝ) :
+lemma mk_sum_int_mul {d : ℕ} (c : Fin d → ℤ) (x : Fin d → ℝ) :
     ((∑ j : Fin d, (c j : ℝ) * x j : ℝ) : UnitAddCircle) =
       ∑ j : Fin d, c j • ((x j : ℝ) : UnitAddCircle) := by
   rw [QuotientAddGroup.mk_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← QuotientAddGroup.mk_zsmul, zsmul_eq_mul]
 
-private lemma clear_pos_rat_denoms {m : ℕ} (r : Fin m → ℚ) (hr_pos : ∀ i : Fin m, 0 < r i) :
+lemma clear_pos_rat_denoms {m : ℕ} (r : Fin m → ℚ) (hr_pos : ∀ i : Fin m, 0 < r i) :
     ∃ (M : ℕ) (a : Fin m → ℕ), 0 < M ∧ (∀ i : Fin m, 0 < a i) ∧
       ∀ i : Fin m, (a i : ℚ) = (M : ℚ) * r i := by
   let M : ℕ := ∏ i : Fin m, (r i).den
@@ -476,31 +430,26 @@ private lemma clear_pos_rat_denoms {m : ℕ} (r : Fin m → ℚ) (hr_pos : ∀ i
     intro i
     have hdvd : (r i).den ∣ M :=
       Finset.dvd_prod_of_mem (fun i' : Fin m => (r i').den) (Finset.mem_univ i)
-    have hmul : (m_div i : ℚ) * ((r i).den : ℚ) = (M : ℚ) := by
-      dsimp [m_div]
-      exact_mod_cast Nat.div_mul_cancel hdvd
+    have hmul : (m_div i : ℚ) * ((r i).den : ℚ) = (M : ℚ) := by aesop
     have hden_ne : ((r i).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (r i).pos)
     apply mul_right_cancel₀ hden_ne
     have hnum : r i * ((r i).den : ℚ) = ((r i).num : ℚ) := Rat.mul_den_eq_num (r i)
     calc (z i : ℚ) * ((r i).den : ℚ)
-        = ((r i).num : ℚ) * ((m_div i : ℚ) * ((r i).den : ℚ)) := by
-          dsimp only [z]; rw [Int.cast_mul, Int.cast_natCast, mul_assoc]
+        = ((r i).num : ℚ) * ((m_div i : ℚ) * ((r i).den : ℚ)) := by simp [z, mul_assoc]
       _ = ((r i).num : ℚ) * (M : ℚ) := by rw [hmul]
       _ = (M : ℚ) * (r i * ((r i).den : ℚ)) := by rw [hnum, mul_comm]
       _ = ((M : ℚ) * r i) * ((r i).den : ℚ) := by ring
   have hz_pos : ∀ i : Fin m, 0 < z i := by
     intro i
-    have hpos_q : (0 : ℚ) < (z i : ℚ) := by
-      rw [hz_eq i]
-      exact mul_pos (Nat.cast_pos.mpr hM_pos) (hr_pos i)
+    have hpos_q : (0 : ℚ) < (z i : ℚ) := by simp_all
     exact Int.cast_pos.mp hpos_q
   refine ⟨M, fun i => (z i).toNat, hM_pos, fun i => ?_, fun i => ?_⟩
-  · exact Int.pos_iff_toNat_pos.mp (hz_pos i)
+  · grind
   · have htonat : ((z i).toNat : ℤ) = z i := Int.toNat_of_nonneg (hz_pos i).le
     calc (((z i).toNat : ℕ) : ℚ) = ((z i : ℤ) : ℚ) := by exact_mod_cast htonat
       _ = (M : ℚ) * r i := hz_eq i
 
-private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
+theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
     (hv_pos : ∀ i : Fin k, 0 < v i) (hv_mono : StrictMono v)
     (h_int : ∀ (m : ℕ), 1 ≤ m → m ≤ k → ∀ (w : Fin m → ℕ),
       (∀ i : Fin m, 0 < w i) → StrictMono w →
@@ -533,18 +482,12 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       exact Nat.cast_lt.mp hlt_w
     obtain ⟨t', ht'0, ht'⟩ := h_int k (by omega) le_rfl w hw_pos hw_mono
     refine ⟨t' * (M : ℝ) / v i₀, by positivity, fun i => ?_⟩
-    have hmul : t' * (M : ℝ) / v i₀ * v i = t' * (w i : ℝ) := by
-      have h1 : (M : ℝ) * v i = (w i : ℝ) * v i₀ := (hw_real i).symm
-      calc t' * (M : ℝ) / v i₀ * v i = t' * ((M : ℝ) * v i) / v i₀ := by ring
-        _ = t' * ((w i : ℝ) * v i₀) / v i₀ := by rw [h1]
-        _ = t' * (w i : ℝ) := by field_simp [ne_of_gt hv0]
+    have hmul : t' * (M : ℝ) / v i₀ * v i = t' * (w i : ℝ) := by grind
     rw [hmul]
     exact ht' i
   · obtain ⟨d, e, c, he_li, hve⟩ := exists_int_coords_over_rat_li v
     let Csum : ℝ := (∑ i : Fin k, ∑ j : Fin d, |(c i j : ℝ)|) + 1
-    have hCsum_pos : 0 < Csum := by
-      refine add_pos_of_nonneg_of_pos ?_ zero_lt_one
-      exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have hCsum_pos : 0 < Csum := by positivity
     obtain ⟨N₀, hN₀⟩ := exists_nat_gt (2 * Csum / v i₀)
     let N : ℕ := N₀ + 1
     have hN_pos_r : (0 : ℝ) < (N : ℝ) := by positivity
@@ -553,10 +496,8 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       intro j
       have hfl1 : (⌊(N : ℝ) * e j⌋ : ℝ) ≤ (N : ℝ) * e j := Int.floor_le _
       have hfl2 : (N : ℝ) * e j < (⌊(N : ℝ) * e j⌋ : ℝ) + 1 := Int.lt_floor_add_one _
-      have hr_cast : (r j : ℝ) = (⌊(N : ℝ) * e j⌋ : ℝ) / (N : ℝ) := by
-        dsimp [r]; push_cast; rfl
-      have heq : (r j : ℝ) - e j = ((⌊(N : ℝ) * e j⌋ : ℝ) - (N : ℝ) * e j) / (N : ℝ) := by
-        rw [hr_cast]; field_simp [ne_of_gt hN_pos_r]
+      have hr_cast : (r j : ℝ) = (⌊(N : ℝ) * e j⌋ : ℝ) / (N : ℝ) := by aesop
+      have heq : (r j : ℝ) - e j = ((⌊(N : ℝ) * e j⌋ : ℝ) - (N : ℝ) * e j) / (N : ℝ) := by grind
       rw [heq, abs_div, abs_of_pos hN_pos_r]
       refine div_le_div_of_nonneg_right ?_ hN_pos_r.le
       rw [abs_le]
@@ -566,8 +507,7 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       intro i
       have hvi_ge : v i₀ ≤ v i := by
         rcases eq_or_lt_of_le (Nat.zero_le i.val) with h0 | hpos
-        · have hi_eq : i = i₀ := Fin.ext h0.symm
-          rw [hi_eq]
+        · grind
         · exact (hv_mono (by rw [Fin.lt_def]; exact hpos)).le
       have hdiff : |(rStar i : ℝ) - v i| ≤ Csum / (N : ℝ) := by
         have hcast : (rStar i : ℝ) - v i = ∑ j : Fin d, (c i j : ℝ) * ((r j : ℝ) - e j) := by
@@ -579,8 +519,7 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
         rw [hcast]
         calc |∑ j : Fin d, (c i j : ℝ) * ((r j : ℝ) - e j)|
             ≤ ∑ j : Fin d, |(c i j : ℝ) * ((r j : ℝ) - e j)| := Finset.abs_sum_le_sum_abs _ _
-          _ = ∑ j : Fin d, |(c i j : ℝ)| * |(r j : ℝ) - e j| := by
-              refine Finset.sum_congr rfl fun j _ => abs_mul _ _
+          _ = ∑ j : Fin d, |(c i j : ℝ)| * |(r j : ℝ) - e j| := by simp
           _ ≤ ∑ j : Fin d, |(c i j : ℝ)| * (1 / (N : ℝ)) := by
               refine Finset.sum_le_sum fun j _ =>
                 mul_le_mul_of_nonneg_left (hr_approx j) (abs_nonneg _)
@@ -595,11 +534,9 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       have hCN : Csum / (N : ℝ) < v i₀ / 2 := by
         rw [div_lt_div_iff₀ hN_pos_r zero_lt_two]
         have h1 := (div_lt_iff₀ hv0).mp hN₀
-        have h2 : (N₀ : ℝ) < (N : ℝ) := by exact_mod_cast Nat.lt_succ_self N₀
+        have h2 : (N₀ : ℝ) < (N : ℝ) := by grind
         nlinarith
-      have hpos_r : (0 : ℝ) < (rStar i : ℝ) := by
-        have := (abs_le.mp hdiff).1
-        linarith
+      have hpos_r : (0 : ℝ) < (rStar i : ℝ) := by grind
       exact Rat.cast_pos.mp hpos_r
     have hex_col : ∃ (j₀ : Fin d) (i : Fin k),
         (c i j₀ : ℚ) / rStar i ≠ (c i₀ j₀ : ℚ) / rStar i₀ := by
@@ -641,9 +578,7 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       have hlei : q1 ≤ f i_neq := Finset.min'_le Sf (f i_neq) hfi_mem
       rcases lt_or_eq_of_le hle0 with hlt0 | heq0
       · exact ⟨f i₀, hf0_mem, hlt0⟩
-      · refine ⟨f i_neq, hfi_mem, lt_of_le_of_ne hlei ?_⟩
-        intro heqi
-        exact hi_neq (heqi.symm.trans heq0)
+      · grind
     let Sf_gt : Finset ℚ := Sf.filter (fun x => q1 < x)
     have hSf_gt_ne : Sf_gt.Nonempty := by
       obtain ⟨x, hx, hlt⟩ := hex_gt
@@ -725,8 +660,7 @@ private theorem real_to_nat_lrc (k : ℕ) (hk : 2 ≤ k) (v : Fin k → ℝ)
       have h1 : Aset.card ≤ ((Finset.univ.erase i₂).image a).card := Finset.card_le_card hA_sub
       have h2 : ((Finset.univ.erase i₂).image a).card ≤ (Finset.univ.erase i₂).card :=
         Finset.card_image_le
-      have h3 : (Finset.univ.erase i₂).card = k - 1 := by
-        rw [Finset.card_erase_of_mem (Finset.mem_univ i₂), Finset.card_fin]
+      have h3 : (Finset.univ.erase i₂).card = k - 1 := by simp
       omega
     let emb := Aset.orderEmbOfFin rfl
     let w_int : Fin m → ℕ := fun l => emb l
