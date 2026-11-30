@@ -1,30 +1,12 @@
 import OMAStatements.S_mo_58275
 import Mathlib
 
-open scoped BigOperators
 open OMA.S_mo_58275
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_58275.main) := by
-  intro h
-  let P : Matrix (Fin 3) (Fin 3) ℝ :=
-    !![1 / 3, 1 / 3, 1 / 3; 1 / 4, 1 / 4, 1 / 2; 1 / 4, 1 / 4, 1 / 2]
-  let f : Fin 3 → ℝ := ![1, -1, 0]
-  have hp (i j : Fin 3) : 0 < P i j := by
-    fin_cases i <;> fin_cases j <;> norm_num [P, Matrix.cons_val]
-  have hs : rowStochastic P := by
-    refine ⟨fun i j => (hp i j).le, ?_⟩
-    intro i
-    fin_cases i <;> norm_num [P, Fin.sum_univ_succ, Matrix.cons_val]
-  have hi : irreducible P := fun i j => ⟨1, by decide, by simpa using hp i j⟩
-  have ha : aperiodic P := by
-    intro i d hd
-    exact Nat.dvd_one.mp (hd 1 (by decide) (by simpa using hp i i))
-  have hf : f ≠ 0 := by
-    intro he
-    have hz := congrFun he 0
-    norm_num [f] at hz
-  have he (i : Fin 3) : (∑ j, P i j * f j) = 0 * f i := by
-    fin_cases i <;> norm_num [P, f, Fin.sum_univ_succ, Matrix.cons_val]
-  have hm := h 3 P hs hi ha f 0 hf he 0 (show 1 ≤ 2 by decide)
-  norm_num [variance, P, f, pow_two, Matrix.mul_apply, Fin.sum_univ_succ,
-    Matrix.cons_val] at hm
+-- Two states, P = [[1/2,1/2],[1/4,3/4]], f = (2,-1), lam = 1/4: from state 0 the variance drops from 9/4 at t=1 to 135/64 at t=2.
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_58275.main) := fun h => by
+  have p : ∀ i j, 0 < (!![(2:ℝ)⁻¹, 2⁻¹; 4⁻¹, 3/4] ^ 1) i j := by norm_num [Fin.forall_fin_two]
+  have := h 2 _ (by norm_num [rowStochastic, Fin.forall_fin_two]) (fun i j => ⟨1, one_pos, p i j⟩)
+    (fun i d hd => Nat.dvd_one.1 (hd 1 one_pos (p i i))) ![2, -1] 4⁻¹ (ne_of_apply_ne (· 0) (by simp))
+    (by norm_num [Fin.forall_fin_two]) 0 one_le_two
+  norm_num [variance, sq, Matrix.mul_apply] at this
