@@ -1,11 +1,10 @@
 import OMAStatements.S_oeis_a114191
-import Mathlib
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a114191.main := by
   intro S c G hS h0 hc hG n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have K : G * (3 + S) = 4 := by linear_combination 4*hG + G*hc
+  have K : G * (3 + S) = 4 := by grind
   have s : S = 3 - 2*((1-X)*G) :=
     mul_left_cancel₀ (fun q => by
       have := congrArg (coeff 0) q
@@ -23,7 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a114191.main := by
   have g (k : ℕ) : coeff (k+1) S = 2 * (coeff k G - coeff (k+1) G) := by
     have := congrArg (coeff (k+1)) s
     simp [sub_mul] at this
-    linarith
+    grind
   have c := congrArg (coeff (m+1)) o
   simp [add_mul, mul_assoc, coeff_derivative, g] at c ⊢
-  linear_combination (-1/4 : ℚ) * c
+  grind
