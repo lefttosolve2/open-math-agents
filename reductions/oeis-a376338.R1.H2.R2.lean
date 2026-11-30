@@ -8,8 +8,10 @@ Squares give only 49; odd exponents at least three are impossible.
 For an odd prime power with a remaining even exponent, its exponent must
 be divisible by 4 and cannot contain an odd prime dividing p or p−1.
 The odd part of the next number is squarefree, with at least three
-distinct prime factors all exceeding p and congruent to 1 modulo 4,
-and 128 divides p+1.
+distinct prime factors all exceeding p and congruent to 1 modulo 8.
+Moreover 2048 divides p+1. For any s with 2^s dividing the exponent,
+2^(s+1) divides each prime factor minus one, and 2^((s+1)r+1)
+divides p+1, where r is the number of distinct prime factors.
 -/
 
 namespace OMA.R_oeis_a376338_R1_H2_R2
@@ -676,15 +678,192 @@ theorem odd_prime_exponent_constraint {p j l : ℕ} (hp : p.Prime) (hpm : p%4=3)
   exact hl2 ((Nat.dvd_prime_two_le Nat.prime_two hl.two_le).1 hltwo)
 
 
+theorem power_two_dvd_sub_of_pow_add_one {q x s : ℕ} (hq : q.Prime) (hq2 : q≠2)
+    (hd : q∣x^(2^s)+1) : 2^(s+1)∣q-1 := by
+  let : Fact q.Prime := ⟨hq⟩
+  have h2 : (2 : ZMod q) ≠ 0 := by
+    intro he
+    exact hq2 ((Nat.dvd_prime_two_le Nat.prime_two hq.two_le).1
+      ((ZMod.natCast_eq_zero_iff 2 q).1 he))
+  have hx : (x : ZMod q)^(2^s)+1=0 := by
+    have he := (ZMod.natCast_eq_zero_iff (x^(2^s)+1) q).2 hd
+    push_cast at he
+    exact he
+  have hxne : (x : ZMod q)^(2^s)≠1 := by
+    intro he
+    rw [he] at hx
+    norm_num at hx
+    exact h2 hx
+  have hxpow : (x : ZMod q)^(2^(s+1))=1 := by
+    rw [pow_succ 2 s,pow_mul,show (x:ZMod q)^(2^s) = -1 by linear_combination hx]
+    norm_num
+  have hx0 : (x : ZMod q)≠0 := by
+    intro he
+    have hs : (2^s:ℕ)≠0 := pow_ne_zero _ (by decide)
+    simp [he,hs] at hx
+  obtain ⟨t,ht,htord⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hxpow)
+  have hte : t=s+1 := by
+    by_contra! hn
+    have ht_le : t ≤ s := by omega
+    have hdiv : orderOf (x:ZMod q)∣2^s := by rw [htord]; exact Nat.pow_dvd_pow 2 ht_le
+    exact hxne (orderOf_dvd_iff_pow_eq_one.1 hdiv)
+  rw [hte] at htord
+  rw [←htord]
+  exact ZMod.orderOf_dvd_card_sub_one hx0
+
+theorem factor_order_constraint {p a u q s : ℕ} (hq : q.Prime) (hq2 : q≠2)
+    (hu : p^a+1=2*u) (hqu : q∣u) (hs : 2^s∣a) : 2^(s+1)∣q-1 := by
+  obtain ⟨b,hb⟩ := hs
+  apply power_two_dvd_sub_of_pow_add_one (x:=p^b) hq hq2
+  rw [←pow_mul, mul_comm b,←hb,hu]
+  exact dvd_mul_of_dvd_right hqu 2
+
+theorem even_phi_odd_factor {p j u : ℕ} (hp : p.Prime) (hpm : p%4=3)
+    (h : IsTerm (p^(2*j+2))) (hu : p^(2*j+2)+1=2*u) :
+    ∃ v : ℕ, Odd v ∧ (p+1)*v=2*u.totient := by
+  have hp3 : 3≤p := by omega
+  have hp2m : p^2%4=1 := by norm_num [pow_two,Nat.mul_mod,hpm]
+  have huodd : Odd u := by
+    have hpm4 : p^(2*j+2)%4=1 := by
+      rw [show 2*j+2=2*(j+1) by ring]
+      exact odd_pow_mod hp2m (by decide)
+    exact ⟨u/2,by omega⟩
+  let x := p^(2*j+1)
+  have ht := term_nat h
+  rw [show 2*j+2=(2*j+1)+1 by omega,Nat.totient_prime_pow_succ hp (2*j+1),
+    show p^(2*j+1+1)+1=2*u by simpa using hu,
+    Nat.totient_two_mul_of_odd huodd] at ht
+  change x*(p-1)=2*u.totient+2 at ht
+  have hx1 : p+1∣x+1 := by
+    have ho : Odd (2*j+1) := ⟨j,by ring⟩
+    dsimp [x]
+    simpa using ho.nat_add_dvd_pow_add_pow (x:=p) (y:=1)
+  obtain ⟨t,htx⟩ := hx1
+  let v := (p-1)*t-1
+  have htpos : 0<t := by
+    by_contra! hn
+    have : t=0 := by omega
+    simp [this] at htx
+  have hvsub : v+1=(p-1)*t := by
+    have : 0<(p-1)*t := Nat.mul_pos (by omega) htpos
+    dsimp [v]; omega
+  have hvodd : Odd v := by
+    have hpeven : Even (p-1) := ⟨(p-1)/2,by omega⟩
+    have he : Even ((p-1)*t) := hpeven.mul_right t
+    rcases he with ⟨a,ha⟩
+    exact ⟨v/2,by omega⟩
+  have hvφ : (p+1)*v=2*u.totient := by
+    have hrel : (p+1)*(v+1)=(p-1)*(x+1) := by rw [hvsub,htx]; ring
+    have hp_sub : p-1+1=p := by omega
+    nlinarith only [hrel,ht,hp_sub]
+  exact ⟨v,hvodd,hvφ⟩
+
+theorem pow_two_dvd_p_add_one_of_phi {p u n : ℕ}
+    (hv : ∃ v : ℕ, Odd v ∧ (p+1)*v=2*u.totient)
+    (hd : 2^n∣u.totient) : 2^(n+1)∣p+1 := by
+  obtain ⟨v,hvodd,hvφ⟩ := hv
+  have hd2 : 2^(n+1)∣(p+1)*v := by
+    rw [hvφ,pow_succ']
+    exact mul_dvd_mul (dvd_refl 2) hd
+  have hc : Nat.Coprime (2^(n+1)) v := by
+    have hcp : Nat.Coprime 2 v := Nat.prime_two.coprime_iff_not_dvd.2 (by
+      rcases hvodd with ⟨a,ha⟩; omega)
+    exact hcp.pow_left (n+1)
+  exact hc.dvd_of_dvd_mul_right hd2
+
+theorem pow_two_dvd_phi_of_factors {u n : ℕ}
+    (hq : ∀ q ∈ u.primeFactors, 2^n∣q-1) :
+    2^(n*u.primeFactors.card)∣u.totient := by
+  have hprod : (∏ q ∈ u.primeFactors, (2:ℕ)^n) ∣ ∏ q ∈ u.primeFactors,(q-1) := by
+    apply Finset.prod_dvd_prod_of_dvd
+    exact hq
+  rw [Finset.prod_const,←pow_mul] at hprod
+  rw [Nat.totient_eq_div_primeFactors_mul]
+  exact dvd_mul_of_dvd_right hprod _
+
+set_option maxHeartbeats 3000000 in
+theorem strengthened_even_constraints {p j u : ℕ} (hp : p.Prime) (hpm : p%4=3)
+    (h : IsTerm (p^(2*j+2))) (hu : p^(2*j+2)+1=2*u)
+    (hf : Squarefree u) (hc : 3≤u.primeFactors.card) (ha4 : 4∣2*j+2)
+    (hq : ∀ q : ℕ, q.Prime → q∣u → p<q ∧ 4∣q-1) :
+    (∀ q : ℕ, q.Prime → q∣u → p<q ∧ 8∣q-1 ∧
+      (∀ s : ℕ, 2^s∣2*j+2 → 2^(s+1)∣q-1)) ∧
+    (∀ s : ℕ, 2^s∣2*j+2 → 2^((s+1)*u.primeFactors.card+1)∣p+1) ∧
+    2048∣p+1 := by
+  have hp3 : 3≤p := by omega
+  have hv := even_phi_odd_factor hp hpm h hu
+  have hqord (q : ℕ) (hqp : q.Prime) (hqu : q∣u) (s : ℕ) (hs : 2^s∣2*j+2) :
+      2^(s+1)∣q-1 :=
+    factor_order_constraint hqp (by have := (hq q hqp hqu).1; omega) hu hqu hs
+  have hq8 (q : ℕ) (hqp : q.Prime) (hqu : q∣u) : 8∣q-1 :=
+    hqord q hqp hqu 2 ha4
+  have hphi3 : 2^(3*u.primeFactors.card)∣u.totient :=
+    pow_two_dvd_phi_of_factors (fun q hqm =>
+      hq8 q (Nat.prime_of_mem_primeFactors hqm) (Nat.dvd_of_mem_primeFactors hqm))
+  have hbound (s : ℕ) (hs : 2^s∣2*j+2) : 2^((s+1)*u.primeFactors.card+1)∣p+1 :=
+    pow_two_dvd_p_add_one_of_phi hv (pow_two_dvd_phi_of_factors (fun q hqm =>
+      hqord q (Nat.prime_of_mem_primeFactors hqm) (Nat.dvd_of_mem_primeFactors hqm) s hs))
+  refine ⟨fun q hqp hqu => ⟨(hq q hqp hqu).1,hq8 q hqp hqu,hqord q hqp hqu⟩,hbound,?_⟩
+  have h1024 : 1024∣p+1 :=
+    (Nat.pow_dvd_pow 2 (show 10≤(2+1)*u.primeFactors.card+1 by omega)).trans (hbound 2 ha4)
+  by_contra! hn
+  have hnphi : ¬1024∣u.totient := by
+    intro hd
+    exact hn (pow_two_dvd_p_add_one_of_phi (n:=10) hv hd)
+  have hcard3 : u.primeFactors.card=3 := by
+    by_contra! hne
+    have hdd : 1024∣2^(3*u.primeFactors.card) := Nat.pow_dvd_pow 2 (by omega : 10≤3*u.primeFactors.card)
+    exact hnphi (hdd.trans hphi3)
+  have hq16 (q : ℕ) (hqm : q∈u.primeFactors) : ¬16∣q-1 := by
+    intro hd
+    have hprod : (∏ r ∈ u.primeFactors.erase q, (8:ℕ)) ∣
+        ∏ r ∈ u.primeFactors.erase q,(r-1) := by
+      apply Finset.prod_dvd_prod_of_dvd
+      intro r hr
+      have hrm := Finset.mem_of_mem_erase hr
+      exact hq8 r (Nat.prime_of_mem_primeFactors hrm) (Nat.dvd_of_mem_primeFactors hrm)
+    rw [Finset.prod_const,Finset.card_erase_of_mem hqm,hcard3] at hprod
+    have hdiv : 1024∣(q-1)*∏ r ∈ u.primeFactors.erase q,(r-1) := mul_dvd_mul hd hprod
+    rw [Finset.mul_prod_erase _ (fun r : ℕ => r-1) hqm] at hdiv
+    apply hnphi
+    rw [Nat.totient_eq_div_primeFactors_mul]
+    exact dvd_mul_of_dvd_right hdiv _
+  have hqmod (q : ℕ) (hqm : q∈u.primeFactors) : q%16=9 := by
+    have h8 := hq8 q (Nat.prime_of_mem_primeFactors hqm) (Nat.dvd_of_mem_primeFactors hqm)
+    have h16 := hq16 q hqm
+    have := (Nat.prime_of_mem_primeFactors hqm).two_le
+    omega
+  have huc : (u:ZMod 16)=9 := by
+    rw [←Nat.prod_primeFactors_of_squarefree hf,Nat.cast_prod]
+    calc
+      (∏ q ∈ u.primeFactors, (q:ZMod 16)) =
+          ∏ q ∈ u.primeFactors, (9:ZMod 16) := by
+        apply Finset.prod_congr rfl
+        intro q hqm
+        exact (ZMod.natCast_eq_natCast_iff' q 9 16).2 (by simpa using hqmod q hqm)
+      _ = 9 := by rw [Finset.prod_const,hcard3]; decide
+  have humod9 : u%16=9 := by
+    have := (ZMod.natCast_eq_natCast_iff' u 9 16).1 huc
+    simpa using this
+  have hpm32 : p%32=31 := by omega
+  have hp2m32 : p^2%32=1 := by norm_num [pow_two,Nat.mul_mod,hpm32]
+  have hpowmod : p^(2*j+2)%32=1 := by
+    rw [show 2*j+2=2*(j+1) by ring]
+    exact odd_pow_mod hp2m32 (by decide)
+  omega
+
+
 /-- Exclude twice a positive power of a prime congruent to three modulo four. -/
 def H1 : Prop :=
   ∀ p a : ℕ, p.Prime → p % 4 = 3 → 0 < a → ¬ IsTerm (2*p^a)
 
 /-- Exclude the remaining odd prime powers, whose adjacent odd part is highly restricted. -/
 def H2 : Prop :=
-  ∀ p j u : ℕ, p.Prime → p % 4 = 3 → 0 < j → 128 ∣ p+1 → 4 ∣ 2*j+2 →
+  ∀ p j u : ℕ, p.Prime → p % 4 = 3 → 0 < j → 2048 ∣ p+1 → 4 ∣ 2*j+2 →
     p^(2*j+2)+1=2*u → Squarefree u → 3 ≤ u.primeFactors.card →
-    (∀ q : ℕ, q.Prime → q ∣ u → p < q ∧ 4 ∣ q-1) →
+    (∀ q : ℕ, q.Prime → q ∣ u → p < q ∧ 8 ∣ q-1 ∧
+      (∀ s : ℕ, 2^s ∣ 2*j+2 → 2^(s+1) ∣ q-1)) →
+    (∀ s : ℕ, 2^s ∣ 2*j+2 → 2^((s+1)*u.primeFactors.card+1) ∣ p+1) →
     (∀ l : ℕ, l.Prime → l ≠ 2 → l ∣ 2*j+2 → ¬ l ∣ p*(p-1)) →
     ¬ IsTerm (p^(2*j+2))
 
@@ -710,7 +889,8 @@ theorem main : H1 → H2 → OMA.R_oeis_a376338_R1.H2 := by
         have h4 := four_dvd_exp_of_even_residual hp hpm hj hk
         have hl : ∀ l : ℕ, l.Prime → l≠2 → l∣2*j+2 → ¬l∣p*(p-1) :=
           fun l hl hl2 hld => odd_prime_exponent_constraint hp hpm hj hk hl hl2 hld
-        exact False.elim (h2 p j u hp hpm hj h128 h4 hu hf hc hq hl hk)
+        obtain ⟨hqstrong,hbound,h2048⟩ := strengthened_even_constraints hp hpm hk hu hf hc h4 hq
+        exact False.elim (h2 p j u hp hpm hj h2048 h4 hu hf hc hqstrong hbound hl hk)
       · let j := a/2
         have hae : a=2*j+1 := by dsimp [j]; omega
         have hj : 0<j := by dsimp [j]; omega
