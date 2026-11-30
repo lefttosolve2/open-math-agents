@@ -1,5 +1,4 @@
 import OMAReductions.R_Green14_green_14_polynomial_k_eq_3_R1
-import Mathlib
 
 open Real
 -- Step Green14.green_14_polynomial_k_eq_3.R1.H2: hypothesis H2 of reduction Green14.green_14_polynomial_k_eq_3.R1
@@ -42,9 +41,6 @@ theorem not_isBigO_pow (c : ℝ) (hc : 0 < c) (o : ℕ → ℝ) (ho : Tendsto o 
   have h4 : (d : ℝ) + |log C| + 1 ≤ c * (log (r : ℝ)) ^ (1 / 4 : ℝ) := by
     have := mul_le_mul_of_nonneg_left hqr hc.le
     rwa [mul_div_cancel₀ _ hc.ne'] at this
-  have h5 : log r * ((d : ℝ) + |log C| + 1) ≤
-      log r * (c * (log (r : ℝ)) ^ (1 / 4 : ℝ)) :=
-    mul_le_mul_of_nonneg_left h4 hLpos.le
   have h6 : |log C| ≤ log r * |log C| :=
     le_mul_of_one_le_left (abs_nonneg _) hL
   have h7 : c * (log r) ^ (5 / 4 : ℝ) ≤ c * (log r) ^ (4 / 3 - o r) :=
