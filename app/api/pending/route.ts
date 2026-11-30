@@ -5,6 +5,7 @@ import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
 import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
 import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
+import { writeReviewConfirmations } from "@/lib/review-confirmations";
 import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
@@ -46,14 +47,28 @@ function recoveredReasons(kv: PendingKv): Response {
  * those problems out (lib/pendingprs.ts). `prs` lists every open pull request with its author and the state the merger
  * knows (check running, waiting for its verdict, rejected with the reason, labelled for review), and `queue` the checks
  * running and waiting in GitHub's queue: the submission status of each contributor (lib/submissions.ts).
+ * A separate request can publish the vote bot's shortlist of review reports.
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown } } | null;
-  if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; reviewConfirmations?: unknown; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown } } | null;
+  if (!b || typeof b.oidc !== "string" ||
+      (b.reviewConfirmations === undefined && b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
   if (!kv) return json({ error: "kv_unavailable" }, 503);
+  if (b.reviewConfirmations !== undefined) {
+    if (b.recoverReasons !== undefined || b.items !== undefined || b.prs !== undefined || b.queue !== undefined) {
+      return json({ error: "bad_request" }, 400);
+    }
+    try {
+      return await writeReviewConfirmations(kv, b.reviewConfirmations)
+        ? json({ ok: true })
+        : json({ error: "invalid_review_confirmations" }, 400);
+    } catch {
+      return json({ error: "kv_unavailable" }, 503);
+    }
+  }
   if (b.recoverReasons === true) {
     // A new publisher reads this once before replacing its predecessor's list.
     // Never infer a reason's revision from an older snapshot that only recorded the PR number.

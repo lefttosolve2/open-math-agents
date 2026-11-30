@@ -55,6 +55,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CR_PATH = "content/community_review.json"
 SE_PATH = "data/settled_elsewhere/community_reports.json"
 STATE_PATH = os.environ.get("REVIEW_VOTE_STATE", "")
+CONFIRMATIONS_PATH = os.environ.get("REVIEW_CONFIRMATIONS_PATH", "")
+CONFIRMATIONS_LIMIT = 30
 REVISIT_HOURS = float(os.environ.get("REVISIT_HOURS", "6"))
 WRITE_GAP = float(os.environ.get("WRITE_GAP", "1.0"))
 MAX_WRITES = int(os.environ.get("MAX_WRITES", "200"))
@@ -172,6 +174,7 @@ def comment(num, body, cs=None):
 
 
 def process(issue, ids, reviewed):
+    issue.pop("_votes", None)
     num, reporter = issue["number"], issue["user"]["login"]
     labels = {l["name"] for l in issue.get("labels", [])}
     if LABEL not in labels and not DRY:
@@ -261,6 +264,8 @@ def process(issue, ids, reviewed):
             objections.append(login)
     # for the next pass's order (main): confirmations counted now, and whether an objection blocks
     issue["_votes"] = {"c": len(confirms), "b": int(bool(objections)), "n": issue.get("comments", 0)}
+    if CONFIRMATIONS_PATH:
+        issue["_votes"].update(p=pid, uncontested="/object" not in cmds.values())
     hours = (pv.NOW - pv.ts(issue["created_at"])).total_seconds() / 3600
     blockers = []
     if len(confirms) < CONFIRMS:
@@ -398,6 +403,72 @@ def save_state(state):
     os.replace(tmp, STATE_PATH)
 
 
+def confirmation_snapshot(issues, state, decided, now):
+    """List mature, unchanged reports one eligible vote away from a decision."""
+    reports = []
+    seen = set()
+    for issue in sorted(issues, key=lambda i: (i["created_at"], i["number"])):
+        if issue.get("state", "open") != "open":
+            continue
+        num = issue["number"]
+        vote = state.get(str(num), {})
+        pid = vote.get("p")
+        if (not pid or pid in decided or pid in seen or CONFIRMS < 2
+                or vote.get("u") != issue["updated_at"] or vote.get("n") != issue.get("comments")
+                or vote.get("c") != CONFIRMS - 1 or vote.get("b") != 0
+                or vote.get("uncontested") is not True):
+            continue
+        try:
+            receipt_age = now - pv.ts(vote["t"])
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        if not dt.timedelta() <= receipt_age < dt.timedelta(hours=REVISIT_HOURS):
+            continue
+        labels = {label["name"] for label in issue.get("labels", [])}
+        if LABEL not in labels or HOLD in labels:
+            continue
+        opened = pv.ts(issue["created_at"])
+        if opened + dt.timedelta(hours=MIN_OPEN_HOURS) > now:
+            continue
+        reports.append({"issue": num, "problem": pid, "openedAt": opened.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        seen.add(pid)
+        if len(reports) == CONFIRMATIONS_LIMIT:
+            break
+    return {"asOf": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "reports": reports}
+
+
+def save_confirmations(issues, state, recorded=()):
+    if not CONFIRMATIONS_PATH or DRY:
+        return
+    try:
+        decided = set(recorded)
+        for path, keys in (
+            ("content/open_review.json", ("flagged", "known", "confirmed")),
+            (CR_PATH, ("flagged", "known", "checked")),
+            (SE_PATH, ("entries",)),
+        ):
+            with open(os.path.join(ROOT, path), encoding="utf-8") as file:
+                decisions = json.load(file)
+            if not isinstance(decisions, dict):
+                raise ValueError(f"{path}: expected a decision object")
+            for key in keys:
+                group = decisions.get(key, {})
+                if not isinstance(group, dict):
+                    raise ValueError(f"{path}: invalid {key} decisions")
+                decided.update(group)
+        result = confirmation_snapshot(issues, state, decided, pv.NOW)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(f"review confirmations unavailable: {exc}")
+        result = {"asOf": pv.NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "reports": []}
+    tmp = CONFIRMATIONS_PATH + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as file:
+            json.dump(result, file, separators=(",", ":"))
+        os.replace(tmp, CONFIRMATIONS_PATH)
+    except OSError as exc:
+        print(f"cannot save review confirmations: {exc}")
+
+
 def unchanged(issue, st):
     """True when the report needs no new read: same updated_at as when it was last processed, its 24 h window did not
     open since then, and it was read less than REVISIT_HOURS ago (qualifications and maintainer reviews change too)."""
@@ -457,10 +528,12 @@ def main():
           f"{n_now} possibly decidable now (read first)")
     if not found:
         save_state(state)
+        save_confirmations(fresh + labeled, state)
         return
     ids, _ = proposal_check.known_catalogue()
     reviewed = maintainer_reviewed()
     wrote = done = 0
+    recorded = set()
     try:
         for k, it in enumerate(found):
             if MAX_SECONDS and time.monotonic() - start > MAX_SECONDS:
@@ -472,8 +545,14 @@ def main():
                 raise
             except Exception as e:
                 print(f"#{it['number']}: error {e}")
+                state.get(str(it["number"]), {}).pop("uncontested", None)
                 continue
             wrote += r is True
+            pid = it.get("_votes", {}).get("p")
+            if r is True and pid:
+                recorded.add(pid)
+            if r == "retry":
+                state.get(str(it["number"]), {}).pop("uncontested", None)
             if r != "retry":
                 # updated_at as listed: if this pass wrote the tally, the next pass reads the report once more and
                 # finds nothing to change, after which it is skipped until someone touches it
@@ -485,6 +564,7 @@ def main():
     except WriteBudget:
         print(f"write budget of {MAX_WRITES} reached: the rest waits for the next pass")
     save_state(state)
+    save_confirmations(fresh + labeled, state, recorded)
     print(f"{done} reports read, {wrote} recorded, {_writes['n']} writes, {time.monotonic() - start:.0f} s")
     if wrote and not DRY:
         try:

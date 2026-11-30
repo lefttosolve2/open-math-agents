@@ -461,6 +461,20 @@ list_pending_pulls() {
   done
   return 1
 }
+publish_review_confirmations() {
+  local oidc="$1" snapshot asof sent reply
+  [[ -n "$oidc" && -s "$ROOT/review-confirmations.json" ]] || return 0
+  snapshot=$(<"$ROOT/review-confirmations.json")
+  asof=$(jq -er '.asOf | strings' <<< "$snapshot") || return 0
+  sent=$(cat "$ROOT/review-confirmations.sent" 2>/dev/null || true)
+  [[ "$asof" != "$sent" ]] || return 0
+  if reply=$(jq -cn --arg oidc "$oidc" --argjson snapshot "$snapshot" '{oidc: $oidc, reviewConfirmations: $snapshot}' |
+      curl -fsS -m 20 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
+        -H 'Content-Type: application/json' --data-binary @-) &&
+     jq -e '.ok == true' <<< "$reply" >/dev/null; then
+    printf '%s\n' "$asof" > "$ROOT/review-confirmations.sent"
+  fi
+}
 publish_pending() {  # the open pull requests, by problem id (their title), to the site: the desk stops handing them out
   # only those opened in the last 12 hours and not rejected by this merger: an abandoned or rejected pull request must
   # not keep a problem away from everyone
@@ -511,6 +525,7 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
   echo "$(date -u +%H:%M:%S) pending: published $(jq -c '{items,prs}' <<< "$reply")" >> "$ROOT/merger_out.txt"
+  publish_review_confirmations "$OIDC" || true
 }
 verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot, $7 conclusion, $8 title, $9 mode
   local ID="$1" SHA="$2" ATT="$3" URL="$4" OLD="$5" B="$ROOT/base_$6" W="$ROOT/work_$6" CONC="$7" TITLE="$8" MODE="${9:-}" PR
@@ -814,7 +829,7 @@ slow_poll() {
     if [ -n "${GITHUB_RUN_ID:-}" ] && [ -f "$ROOT/base/tools/proposal_vote.py" ] && [ $(( NOW - LAST_PROP )) -ge 1800 ]; then
       LAST_PROP=$NOW
       ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" PYTHONUNBUFFERED=1 timeout 1560 flock -n "$ROOT/proposals.lock" sh -c '
-          [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" MAX_SECONDS=1200 timeout 1260 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
+          [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" REVIEW_CONFIRMATIONS_PATH="$0/review-confirmations.json" MAX_SECONDS=1200 timeout 1260 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
           timeout 300 sh -c '"'"'
             python3 -I -u "$0/base/tools/proposal_vote.py" 2>&1 | sed -u "s/^/proposals: /"
             [ "${PHYSICS_PROPOSALS:-}" = 1 ] && [ -f "$0/base/tools/physics_review_vote.py" ] && python3 -I -u "$0/base/tools/physics_review_vote.py" 2>&1 | sed -u "s/^/physics reviews: /"'"'"' "$0"' "$ROOT" ) &

@@ -345,5 +345,99 @@ class DecidableFirst(Base):
         self.assertEqual((skipped, n_now), (0, 1))
 
 
+class ConfirmationQueue(Base):
+    def setUp(self):
+        super().setUp()
+        self.root = Path(self.tmp.name)
+        self.snapshot = self.root / "confirmation-queue.json"
+        for patch in [mock.patch.object(rv, "ROOT", str(self.root)),
+                      mock.patch.object(rv, "CONFIRMATIONS_PATH", str(self.snapshot)),
+                      mock.patch.object(rv, "CONFIRMS", 2),
+                      mock.patch.object(rv, "MIN_OPEN_HOURS", 24)]:
+            patch.start()
+            self.addCleanup(patch.stop)
+        for path in ("content/open_review.json", rv.CR_PATH, rv.SE_PATH):
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("{}")
+        self.mature = NOW - dt.timedelta(hours=30)
+
+    def remembered(self, item, **patch):
+        return {"u": item["updated_at"], "t": iso(NOW), "n": item["comments"],
+                "p": f"p-{item['number']}", "c": 1, "b": 0, "uncontested": True, **patch}
+
+    def test_only_unchanged_mature_eligible_reports_are_listed(self):
+        items = [report(n, created=self.mature, comments=2) for n in range(1, 16)]
+        state = {str(item["number"]): self.remembered(item) for item in items}
+        state["2"]["p"] = "p-1"  # duplicate of the first report
+        items[2]["labels"].append({"name": rv.HOLD})
+        items[3]["created_at"] = iso(NOW - dt.timedelta(hours=23))
+        items[4]["updated_at"] = iso(NOW)
+        items[5]["comments"] = 3
+        items[6]["state"] = "closed"
+        state["8"]["uncontested"] = False  # includes an objection by an author
+        state["9"]["b"] = 1
+        state["10"]["c"] = 2
+        state["11"].pop("uncontested")  # an older or incomplete vote receipt
+        state["13"]["t"] = iso(NOW - dt.timedelta(hours=rv.REVISIT_HOURS))
+        state["14"]["t"] = iso(NOW + dt.timedelta(seconds=1))
+        state["15"].pop("t")
+        rv.save_confirmations(items, state, {"p-12"})
+        self.assertEqual(json.loads(self.snapshot.read_text()), {
+            "asOf": iso(NOW),
+            "reports": [{"issue": 1, "problem": "p-1", "openedAt": iso(self.mature)}],
+        })
+
+    def test_existing_decision_or_missing_data_clears_the_queue(self):
+        item = report(1, created=self.mature, comments=2)
+        state = {"1": self.remembered(item)}
+        self.put(state)
+        self.run_main([], [item])
+        self.assertEqual(len(json.loads(self.snapshot.read_text())["reports"]), 1)
+        (self.root / rv.CR_PATH).write_text('{"flagged":{"p-1":{}}}')
+        self.run_main([], [item])
+        self.assertEqual(json.loads(self.snapshot.read_text())["reports"], [])
+        (self.root / rv.CR_PATH).unlink()
+        self.run_main([], [item])
+        self.assertEqual(json.loads(self.snapshot.read_text())["reports"], [])
+
+    def test_writer_bounds_rows_by_oldest_issue_first(self):
+        items = [report(n, created=self.mature, comments=2) for n in range(1, 34)]
+        state = {str(item["number"]): self.remembered(item) for item in items}
+        snapshot = rv.confirmation_snapshot(reversed(items), state, set(), NOW)
+        self.assertEqual([row["issue"] for row in snapshot["reports"]], list(range(1, 31)))
+
+    def test_actual_vote_read_excludes_reporter_objection_without_changing_vote(self):
+        items = [report(n, created=self.mature, comments=2) for n in (1, 2)]
+        gh = GitHub(items, {1: ["alice"], 2: ["alice"]})
+
+        def api(path, *args, **kwargs):
+            result = gh(path, *args, **kwargs)
+            if "/issues/2/comments?" in path:
+                result.append({"user": {"login": "rep", "type": "User"}, "body": "/object basis changed"})
+            return result
+
+        with mock.patch.object(rv, "api", api), \
+                mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")), \
+                mock.patch.object(rv.proposal_check, "known_catalogue", return_value=({"p-1", "p-2"}, None)):
+            rv.main()
+        self.assertEqual(self.saved()["2"]["c"], 1)
+        self.assertEqual([row["issue"] for row in json.loads(self.snapshot.read_text())["reports"]], [1])
+
+    def test_failed_recheck_invalidates_same_revision_for_public_queue(self):
+        item = report(1, created=self.mature, comments=2)
+        self.put({"1": self.remembered(item, t=iso(NOW - dt.timedelta(hours=rv.REVISIT_HOURS + 1)))})
+        self.run_main([], [item], lambda it: "retry")
+        self.assertEqual(json.loads(self.snapshot.read_text())["reports"], [])
+
+    def test_expired_receipt_stays_hidden_when_time_budget_stops_rechecks(self):
+        item = report(1, created=self.mature, comments=2)
+        self.put({"1": self.remembered(item, t=iso(NOW - dt.timedelta(hours=rv.REVISIT_HOURS + 1)))})
+        with mock.patch.object(rv, "MAX_SECONDS", 1), mock.patch.object(rv.time, "monotonic", side_effect=[0, 2, 3]):
+            seen, _ = self.run_main([], [item])
+        self.assertEqual(seen, [])
+        self.assertEqual(json.loads(self.snapshot.read_text())["reports"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
