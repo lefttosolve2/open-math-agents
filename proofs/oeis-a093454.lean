@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a093454
 
+-- Shorter replacement: removes unused declarations (integral_iff); the proof is otherwise unchanged.
+
 /-!
 The even factors of n! supply 2^(n/2). For n ≥ 16 this already exceeds
 the largest number in the triangular block. The 2-adic exponent of an LCM
@@ -58,14 +60,6 @@ private theorem large_nonintegral (n : ℕ) (hn : 16 ≤ n) : ¬ n.factorial ∣
   change n/2 ≤ (block n).sup (fun x => x.factorization 2) at high
   omega
 
-/-- The exact five positive indices giving an integer quotient. -/
-theorem integral_iff (n : ℕ) (hn : 1 ≤ n) :
-    n.factorial ∣ blockLcm n ↔ n ∈ ({1,2,3,4,6} : Finset ℕ) := by
-  by_cases small : n < 16
-  · interval_cases n <;> decide
-  · have h := large_nonintegral n (by omega)
-    simp only [h, false_iff, Finset.mem_insert, Finset.mem_singleton]
-    omega
 
 end TriangularBlockLCM
 
