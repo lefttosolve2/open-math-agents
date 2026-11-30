@@ -81,13 +81,6 @@ lemma term (m k : ℕ) :
   have p2 : (2 : ℚ) ^ (m + 2) = 2 ^ m * 4 := by ring
   have p3 : (2 : ℚ) ^ (m + 3) = 2 ^ m * 8 := by ring
   have p4 : (4 : ℚ) ^ (k + 1) = 4 ^ k * 4 := by ring
-  have hk1 : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have hk2 : ((k : ℚ) + 1 + 1) ≠ 0 := by positivity
-  have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  have hm2 : ((m : ℚ) + 2) ≠ 0 := by positivity
-  have hm3 : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have h2k1 : (2 * (k : ℚ) + 1) ≠ 0 := by positivity
-  have h2k2 : (2 * (k : ℚ) + 1 + 1) ≠ 0 := by positivity
   have hv : (4 : ℚ) ^ k ≠ 0 := by positivity
   unfold GG Fq
   rw [cb, e1, n2, n1, r0, r1, r2, p1, p2, p3, p4]
@@ -96,7 +89,7 @@ lemma term (m k : ℕ) :
   generalize (Nat.choose (2 * k) k : ℚ) = c
   generalize ((2 : ℚ) ^ m) = u
   generalize hvv : ((4 : ℚ) ^ k) = v at hv ⊢
-  field_simp
+  field_simp (disch := first | assumption | positivity)
   ring
 
 noncomputable def Aq (m : ℕ) : ℚ := ∑ k ∈ Finset.range (m + 1), Fq m k
@@ -163,9 +156,7 @@ lemma a_cast (n : ℕ) : (a n : ℚ) = Aq n := by
     rw [if_pos (by omega), show 2 * j / 2 = j by omega, cat_cast, hd, Nat.add_sub_cancel_left, pow_add]
     have : (4 : ℚ) ^ j = (2 : ℚ) ^ (2 * j) := by rw [pow_mul]; norm_num
     rw [this]
-    have h2k : (2 : ℚ) ^ (2 * j) ≠ 0 := by positivity
-    have hj1 : ((j : ℚ) + 1) ≠ 0 := by positivity
-    field_simp
+    field_simp (disch := positivity)
   · have hlt : n < 2 * j := by omega
     rw [hg0 (2 * j) hlt, Fq_zero n j hlt]
 
@@ -176,14 +167,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a202856.main := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
   have h := OMA.S_oeis_a202856.rec_A m
   rw [show m + 3 - 1 = m + 2 from rfl, show m + 3 - 2 = m + 1 from rfl, show m + 3 - 3 = m from rfl]
-  have c3 := OMA.S_oeis_a202856.a_cast (m + 3)
-  have c2 := OMA.S_oeis_a202856.a_cast (m + 2)
-  have c1 := OMA.S_oeis_a202856.a_cast (m + 1)
-  have c0 := OMA.S_oeis_a202856.a_cast m
   have : ((((((m + 3 : ℕ) : ℤ)) + 2) ^ 2 * (OMA.S_oeis_a202856.a (m + 3) : ℤ) + 2 * (-3 * ((m + 3 : ℕ) : ℤ) ^ 2 - 5 * ((m + 3 : ℕ) : ℤ) - 1) * (OMA.S_oeis_a202856.a (m + 2) : ℤ)
       - 4 * (((m + 3 : ℕ) : ℤ) - 1) * (((m + 3 : ℕ) : ℤ) - 5) * (OMA.S_oeis_a202856.a (m + 1) : ℤ)
       + 24 * (((m + 3 : ℕ) : ℤ) - 1) * (((m + 3 : ℕ) : ℤ) - 2) * (OMA.S_oeis_a202856.a m : ℤ) : ℤ) : ℚ) = 0 := by
     push_cast
-    rw [c3, c2, c1, c0]
+    simp only [OMA.S_oeis_a202856.a_cast]
     linear_combination h
   exact_mod_cast this
