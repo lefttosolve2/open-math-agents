@@ -1,5 +1,4 @@
 import OMAReductions.R_SkewesNumber_littlewood_pi_minus_li_infinite_sign_changes_R1
-import Mathlib
 
 /-!
 Step SkewesNumber.littlewood_pi_minus_li_infinite_sign_changes.R1.H2
@@ -25,9 +24,7 @@ theorem OMA.solution : OMA.R_SkewesNumber_littlewood_pi_minus_li_infinite_sign_c
     refine ContinuousOn.intervalIntegrable ?_
     rw [Set.uIcc_of_le hab]
     refine ContinuousOn.div continuousOn_const (Real.continuousOn_log.mono ?_) ?_
-    · intro t ht
-      have h0 : (0 : ℝ) < t := by linarith [ht.1]
-      exact Set.mem_compl_singleton_iff.mpr h0.ne'
+    · grind
     · intro t ht
       exact (Real.log_pos (by linarith [ht.1])).ne'
   -- The difference is the integral over the interval from the floor to `x`.
