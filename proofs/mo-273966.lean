@@ -5,7 +5,7 @@ open Finset
 
 open OMA.S_mo_273966
 
-private theorem chooseTop {n s : ℕ} (hs : s ≤ n) (w : Fin n → ℝ) :
+theorem chooseTop {n s : ℕ} (hs : s ≤ n) (w : Fin n → ℝ) :
     ∃ S : Finset (Fin n), S.card = s ∧
       (∀ i ∈ S, ∀ j ∉ S, w j ≤ w i) ∧
       ∀ T : Finset (Fin n), T.card = s → (∑ i ∈ T, w i) ≤ ∑ i ∈ S, w i := by
@@ -21,17 +21,13 @@ private theorem chooseTop {n s : ℕ} (hs : s ≤ n) (w : Fin n → ℝ) :
   intro i hi j hj
   let T := insert j (S.erase i)
   have hj' : j ∉ S.erase i := fun h => hj (erase_subset _ _ h)
-  have hpos : 0 < S.card := card_pos.mpr ⟨i, hi⟩
-  have hT : T.card = s := by
-    change (insert j (S.erase i)).card = s
-    rw [card_insert_of_notMem hj', card_erase_of_mem hi]
-    omega
+  have hT : T.card = s := by grind
   have hsumT : (∑ x ∈ T, w x) = w j + ∑ x ∈ S.erase i, w x := sum_insert hj'
   have hsumS := sum_erase_add (s := S) w hi
   have h := hopt T hT
   linarith
 
-private theorem value_eq {n : ℕ} (v w : Fin n → ℝ) (S : Finset (Fin n)) :
+theorem value_eq {n : ℕ} (v w : Fin n → ℝ) (S : Finset (Fin n)) :
     inheritanceValue v w S = (∑ i, w i) + ∑ i ∈ S, (v i - w i) := by
   have h := sum_sdiff (subset_univ S) (f := w)
   unfold inheritanceValue
@@ -43,4 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_273966.main := by
   obtain ⟨S, hS, hTop, hMax⟩ := chooseTop hk (fun i => v i - w i)
   refine ⟨S, hS, hTop, fun T hT => ?_⟩
   rw [value_eq, value_eq]
-  exact add_le_add_right (hMax T hT) _
+  grind
