@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a027179
 import Mathlib
 
+-- Denominator-positivity simplification: @macneil78.
 namespace OMA.S_oeis_a027179
 
 /- Ratio lemmas for creative-telescoping term proofs (paste inside the helper namespace; needs `import Mathlib`).
@@ -129,14 +130,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a027179.main := by
       aE (q + 1), aO q, aE q]
     rw [cbs (q + 3), cbs (q + 2), cbs (q + 1), cbs q]
     push_cast
-    have h1 : ((q : ℚ) + 1) ≠ 0 := by positivity
-    have h2 : ((q : ℚ) + 2) ≠ 0 := by positivity
-    have h3 : ((q : ℚ) + 3) ≠ 0 := by positivity
-    have h4 : ((q : ℚ) + 4) ≠ 0 := by positivity
-    have h1' : ((q : ℚ) + 1 + 1) ≠ 0 := by positivity
-    have h2' : ((q : ℚ) + 2 + 1) ≠ 0 := by positivity
-    have h3' : ((q : ℚ) + 3 + 1) ≠ 0 := by positivity
-    field_simp
+    field_simp (disch := positivity)
     ring
   · obtain ⟨q, rfl⟩ : ∃ q, k = q + 3 := ⟨k - 3, by omega⟩
     rw [show 2 * (q + 3) + 1 - 1 = 2 * (q + 3) by omega, show 2 * (q + 3) + 1 - 2 = 2 * (q + 2) + 1 by omega,
@@ -148,12 +142,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a027179.main := by
       aO (q + 1), aE (q + 1), aO q]
     rw [cbs (q + 3), cbs (q + 2), cbs (q + 1), cbs q]
     push_cast
-    have h1 : ((q : ℚ) + 1) ≠ 0 := by positivity
-    have h2 : ((q : ℚ) + 2) ≠ 0 := by positivity
-    have h3 : ((q : ℚ) + 3) ≠ 0 := by positivity
-    have h4 : ((q : ℚ) + 4) ≠ 0 := by positivity
-    have h1' : ((q : ℚ) + 1 + 1) ≠ 0 := by positivity
-    have h2' : ((q : ℚ) + 2 + 1) ≠ 0 := by positivity
-    have h3' : ((q : ℚ) + 3 + 1) ≠ 0 := by positivity
-    field_simp
+    field_simp (disch := positivity)
     ring
