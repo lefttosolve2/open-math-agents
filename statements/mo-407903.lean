@@ -25,7 +25,7 @@ def sac (M : VonNeumannAlgebra H) : Set (H →L[ℂ] H) := {h | h ∈ M ∧ -1 �
 def involutions (M : VonNeumannAlgebra H) : Set (H →L[ℂ] H) :=
   {τ | τ ∈ M ∧ star τ = τ ∧ τ * τ = 1}
 
-theorem main (M : VonNeumannAlgebra H) : Set.extremePoints ℝ (sac M) = involutions M := by
+theorem main : ∀ (M : VonNeumannAlgebra H), Set.extremePoints ℝ (sac M) = involutions M := by
   sorry
 
 end OMA.S_mo_407903
