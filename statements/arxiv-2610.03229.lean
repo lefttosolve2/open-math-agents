@@ -4,7 +4,7 @@ import Mathlib
 # Heterogeneous Hegselmann–Krause models: the proximity digraph need not freeze, and convergence need not be pseudo-stable
 
 Source: https://arxiv.org/abs/2610.03229, the counterexamples of the paper (Peter Hegarty,
-Edvin Ognissanti and Edvin Wedin, Non-freezing of the proximity digraph and non-pseudostable
+Damiano Ognissanti and Edvin Wedin, Non-freezing of the proximity digraph and non-pseudostable
 convergence in heterogeneous Hegselmann–Krause models: Counterexamples to conjectures and results
 of Mirtabatabaei and Bullo)
 
