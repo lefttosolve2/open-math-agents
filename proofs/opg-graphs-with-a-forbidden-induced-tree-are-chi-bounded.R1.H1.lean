@@ -3,9 +3,9 @@ import OMAReductions.R_opg_graphs_with_a_forbidden_induced_tree_are_chi_bounded_
 -- Step opg-graphs-with-a-forbidden-induced-tree-are-chi-bounded.R1.H1
 -- Credit: @walterreade
 
-open Classical
-
 namespace OMA_ChiBounded_Tree4
+
+open Classical
 
 /-! ### Section 1: Classification of 4-vertex trees into P4 and K13 -/
 
