@@ -14,9 +14,7 @@ lemma J2_two : J2 2 = 3 := by
 
 lemma phi_nonneg (n e : ℕ) : 0 ≤ phi n e := by
   unfold phi
-  split_ifs
-  · positivity
-  · exact le_refl _
+  positivity
 
 lemma zeta_nonneg (e : ℕ) : 0 ≤ zeta 2 e :=
   tsum_nonneg fun l => mul_nonneg (by positivity) (phi_nonneg _ _)
@@ -26,14 +24,12 @@ lemma phiHat_nonneg (n e : ℕ) : 0 ≤ phiHat n e :=
 
 lemma zeta_eq_zero (e : ℕ) (he : ∀ k : ℕ, e ≠ 2 ^ k) : zeta 2 e = 0 := by
   unfold zeta
-  have : ∀ l : ℕ, (1 / ((2 : ℕ) : ℝ) ^ l) * phi (2 ^ l) e = 0 := by
-    intro l
-    have : ¬ e ∣ 2 ^ l := by
-      intro h
-      obtain ⟨k, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-      exact he k rfl
-    rw [phi, if_neg this, mul_zero]
-  simp only [this, tsum_zero]
+  refine (tsum_congr fun l => ?_).trans tsum_zero
+  have : ¬ e ∣ 2 ^ l := by
+    intro h
+    obtain ⟨k, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
+    exact he k rfl
+  rw [phi, if_neg this, mul_zero]
 
 lemma zeta_one : zeta 2 1 = 4 / 3 := by
   unfold zeta
@@ -79,7 +75,7 @@ lemma phiHat_eq (n e : ℕ) (hn : n ≠ 0) (he : e ∣ n) :
       = if d ∣ n / e then Real.sqrt (J2 e) / n * (d : ℝ) else 0 := by
     intro d hd
     have hdn : d ∣ n := Nat.dvd_of_mem_divisors hd
-    have hd0 : d ≠ 0 := fun h => by subst h; exact hn (Nat.eq_zero_of_zero_dvd hdn)
+    have hd0 : d ≠ 0 := (Nat.pos_of_mem_divisors hd).ne'
     have hiff : e ∣ n / d ↔ d ∣ n / e := by
       rw [Nat.dvd_div_iff_mul_dvd hdn, Nat.dvd_div_iff_mul_dvd he, mul_comm]
     unfold phi
@@ -89,18 +85,8 @@ lemma phiHat_eq (n e : ℕ) (hn : n ≠ 0) (he : e ∣ n) :
       field_simp
     · rw [if_neg (mt hiff.1 h), if_neg h]
   rw [Finset.sum_congr rfl key, ← Finset.sum_filter]
-  have hfil : n.divisors.filter (fun d => d ∣ n / e) = (n / e).divisors := by
-    ext d
-    simp only [Finset.mem_filter, Nat.mem_divisors]
-    have hne : n / e ≠ 0 := by
-      intro h
-      rcases (Nat.div_eq_zero_iff).1 h with h | h
-      · subst h; exact hn (Nat.eq_zero_of_zero_dvd he)
-      · exact absurd (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) he) (not_le.2 h)
-    constructor
-    · rintro ⟨-, h⟩; exact ⟨h, hne⟩
-    · rintro ⟨h, -⟩; exact ⟨⟨h.trans (Nat.div_dvd_of_dvd he), hn⟩, h⟩
-  rw [hfil, ← Finset.mul_sum, ArithmeticFunction.sigma_one_apply]
+  rw [Nat.divisors_filter_dvd_of_dvd hn (Nat.div_dvd_of_dvd he),
+    ← Finset.mul_sum, ArithmeticFunction.sigma_one_apply]
   push_cast
   field_simp
 
