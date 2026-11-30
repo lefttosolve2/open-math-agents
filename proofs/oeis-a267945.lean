@@ -31,8 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267945.main := by
       simpa only [Matrix.cons_val_zero, eval_X, Int.natAbs_natCast] using this
     have h1 : (m ^ k + 2).Prime := by
       have := (hmem 1).2
-      simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.cons_val_fin_one, eval_add,
-        eval_pow, eval_X, eval_C] at this
+      simp [eval_add, eval_pow, eval_X, eval_C] at this
       rw [show (m : ℤ) ^ k + 2 = ((m ^ k + 2 : ℕ) : ℤ) by simp, Int.natAbs_natCast] at this
       exact this
     exact ⟨h1, m, h0, rfl⟩
@@ -42,8 +41,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267945.main := by
     rw [hm.leadingCoeff]
     norm_num
   · intro p hp
-    simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, eval_add, eval_pow, eval_X, eval_C]
+    simp [eval_add, eval_pow, eval_X, eval_C]
     by_cases h3 : p = 3
     · subst h3
       refine ⟨-1, ?_⟩
