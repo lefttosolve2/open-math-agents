@@ -2,8 +2,7 @@ import OMAReductions.R_Erdos59_erdos_59_variants_erdos_frankl_rodl_R1
 open SimpleGraph Filter
 open scoped Classical
 
-theorem bip59 {k : ℕ} (H : SimpleGraph (Fin k)) (hH : ¬ H.IsBipartite) :
-    ∀ᶠ n : ℕ in atTop, (n : ℝ)^2 ≤ 8 * extremalNumber n H := by
+theorem OMA.solution : OMA.R_Erdos59_erdos_59_variants_erdos_frankl_rodl_R1.H3 := fun {k} H hH => by
   classical
   filter_upwards [eventually_ge_atTop 2] with n hn
   let a := n / 2
@@ -27,6 +26,3 @@ theorem bip59 {k : ℕ} (H : SimpleGraph (Fin k)) (hH : ¬ H.IsBipartite) :
   have hprod := Nat.mul_le_mul h₁ h₂
   have : n^2 ≤ 8 * extremalNumber n H := by nlinarith
   exact_mod_cast this
-
-
-theorem OMA.solution : OMA.R_Erdos59_erdos_59_variants_erdos_frankl_rodl_R1.H3 := @bip59
