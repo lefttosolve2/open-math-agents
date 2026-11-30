@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R11_H2_R1_H1_R1
-import Mathlib
 
 /-!
 # Some translate of an initial segment meets A in its average share
@@ -26,10 +25,8 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R11_H2_R1_H1_R1.H
       intro x _
       rw [← Finset.card_filter]
       apply Finset.card_bij (fun t _ => t + (x : ZMod p))
-      · intro t ht
-        exact (Finset.mem_filter.mp ht).2
-      · intro a _ b _ h
-        exact add_right_cancel h
+      · simp
+      · simp
       · intro b hb
         exact ⟨b - x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hb⟩, by simp⟩
     rw [Finset.sum_congr rfl hx, Finset.sum_const, Finset.card_range, smul_eq_mul]
@@ -43,4 +40,4 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R11_H2_R1_H1_R1.H
     exact hxA (Finset.mem_filter.mp hx).2
   have h := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun t _ => hlt t)
   rw [← Finset.mul_sum, hsum, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul] at h
-  exact lt_irrefl _ h
+  omega
