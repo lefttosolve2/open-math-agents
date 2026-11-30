@@ -1,0 +1,628 @@
+{
+  "archive_sha256": "1cb3425405952e78d03c1b008b21e173471c4ca97ed18c7cde1f27a6237f27c0",
+  "artifact_files": {
+    "Combined.lean": {
+      "bytes": 72042,
+      "sha256": "1458c553a1e06eabb03d768613c4543f53b613ce916c19b59f6401f08b74f37f"
+    },
+    "Guard.lean": {
+      "bytes": 15847,
+      "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
+    },
+    "SHA256SUMS": {
+      "bytes": 1130,
+      "sha256": "dad76a9e603e69983bbcc920de7b55121fe968d22b46381c4209a8ca63acdfe1"
+    },
+    "Source.lean": {
+      "bytes": 51658,
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac"
+    },
+    "audit-suffix.lean": {
+      "bytes": 4535,
+      "sha256": "f82b019e4790804d1188a102ec3758164f5845e7297b5cc13c284f689a31fe1a"
+    },
+    "elan-init.sh": {
+      "bytes": 9823,
+      "sha256": "a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53"
+    },
+    "environment-after.json": {
+      "bytes": 891,
+      "sha256": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c"
+    },
+    "environment-before.json": {
+      "bytes": 891,
+      "sha256": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c"
+    },
+    "import-build.log": {
+      "bytes": 42,
+      "sha256": "0107537495e862670c5c48c4a80fb5fef2241f1a0b22029bd1763df610900fbc"
+    },
+    "inputs.json": {
+      "bytes": 4220,
+      "sha256": "238c328159eb14cf0e170ba7e863f3cf733cd95b0f11a9c02f71441f46b22020"
+    },
+    "invocation.json": {
+      "bytes": 317,
+      "sha256": "2cc1fd3c55df0797e0688250d3b75389a36dfd66604ff1153d6975f48ba50a8c"
+    },
+    "manifest.json": {
+      "bytes": 7095,
+      "sha256": "471d313000908b1ee4e993acc5381b988ac800af54a83cf4268a9f6cc26988ff"
+    },
+    "proof.log": {
+      "bytes": 11780,
+      "sha256": "c203f61fcf17d9c7b8f2242307a5228cba110b94656d915d4e4dcb66050b149e"
+    },
+    "result.json": {
+      "bytes": 8091,
+      "sha256": "6e2b15e7e298407fb81030309203ead877700367c2bf855d6880425eadfcc922"
+    },
+    "setup.log": {
+      "bytes": 5200,
+      "sha256": "df2c435ec50d2c4f11bb94608aa346cf6f0cdadae623703a9bc28a8189f8a3ce"
+    }
+  },
+  "artifact_id": 15360390609,
+  "axiom_report_count": 54,
+  "catalog_acceptance": false,
+  "checks": {
+    "actual_compiler_exit_zero": true,
+    "all_fifty_four_exact_reports_in_manifest_order": true,
+    "all_fourteen_recorded_file_hashes": true,
+    "all_nine_dependencies_match_independently_fetched_pin": true,
+    "archive_extraction_byte_identity": true,
+    "authenticated_archive_digest": true,
+    "authenticated_archive_size": true,
+    "authenticated_job_success": true,
+    "authenticated_run_binding": true,
+    "dependencies_unchanged_before_after": true,
+    "exact_combined_assembly": true,
+    "exact_lean_compiler_pin": true,
+    "exact_suffix": true,
+    "guard_identity": true,
+    "hosted_equals_committed_Guard.lean": true,
+    "hosted_equals_committed_Source.lean": true,
+    "hosted_equals_committed_manifest.json": true,
+    "independent_report_parse_matches_result": true,
+    "manifest_identity": true,
+    "no_compiler_errors_in_log": true,
+    "only_permitted_transitive_axioms": true,
+    "remote_committed_blob_Guard.lean": true,
+    "remote_committed_blob_Source.lean": true,
+    "remote_committed_blob_controller-graph-blowup.yml": true,
+    "remote_committed_blob_manifest.json": true,
+    "remote_committed_blob_verify.py": true,
+    "result_identity_and_scope": true,
+    "source_identity": true,
+    "twenty_seven_unique_pairs": true,
+    "verified_eight_helper_prefix_preserved": true,
+    "zip_crc_integrity": true,
+    "zip_unique_regular_safe_names": true
+  },
+  "compiler_invocation": {
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean"
+    ],
+    "assembled_sha256": "1458c553a1e06eabb03d768613c4543f53b613ce916c19b59f6401f08b74f37f",
+    "cwd": "/home/runner/work/open-math-agents/open-math-agents/fc",
+    "exit_code": 0
+  },
+  "environment": {
+    "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "packages": {
+      "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+      "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+      "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+      "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+      "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+      "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+      "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+    },
+    "versions": {
+      "elan": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "lake": "Lake version 5.0.0-src+819816b (Lean version 4.33.1)",
+      "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)"
+    }
+  },
+  "file_bindings": [
+    {
+      "bytes": 51658,
+      "encoding": "utf-8",
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "path": "research/controller-checks/graph-blowup/Source.lean",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/Source.lean"
+    },
+    {
+      "bytes": 15847,
+      "encoding": "utf-8",
+      "git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+      "path": "research/controller-checks/graph-blowup/Guard.lean",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/Guard.lean"
+    },
+    {
+      "bytes": 7095,
+      "encoding": "utf-8",
+      "git_blob": "74e9295618f3a4471ea0b5023455e74e43d5bf04",
+      "path": "research/controller-checks/graph-blowup/manifest.json",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "sha256": "471d313000908b1ee4e993acc5381b988ac800af54a83cf4268a9f6cc26988ff",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/manifest.json"
+    },
+    {
+      "bytes": 10472,
+      "encoding": "utf-8",
+      "git_blob": "7214920fc07ec79d641086321b05e2872091ede8",
+      "path": "research/controller-checks/graph-blowup/verify.py",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "sha256": "14072b1fb159873ed47582103985921fd781b5a0cbd28062d503fda88c0f5812",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/research/controller-checks/graph-blowup/verify.py"
+    },
+    {
+      "bytes": 3997,
+      "encoding": "utf-8",
+      "git_blob": "0f561991a4a7a8655a122feac9b3d1f589d60712",
+      "path": ".github/workflows/controller-graph-blowup.yml",
+      "ref": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+      "sha256": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62",
+      "source_url": "https://github.com/tharunekam/open-math-agents/blob/1d6779ac0d6a8e668b874c0cb2668d9688c6db13/.github/workflows/controller-graph-blowup.yml"
+    }
+  ],
+  "job_id": 141728028379,
+  "new_lean_runs_performed": false,
+  "official_checker_acceptance": false,
+  "parent_conjecture_closed": false,
+  "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "remote_mutations_performed": false,
+  "reports": [
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_preimage"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_image"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetBlowupGuards.guard_independent_color_cover_image"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_comap_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.finite_independent_color_cover_comap_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_add_isolates"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_remove_isolates"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_isolates_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.finite_independent_color_cover_isolates_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.surjective_comap_coloring_exists_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.surjective_comap_cliqueFree_three_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.isolatedExtension_colorable_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.exists_falseTwin_fold"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.independent_color_cover_iso_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.isolated_vertex_induced_decomposition"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.smaller_feasible_base_contradicts_bound"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_false_twins"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.minimizing_cover_pair_normalized"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized"
+    },
+    {
+      "axioms": [],
+      "name": "MathFleetColorCover.identificationGraph_adj_iff"
+    },
+    {
+      "axioms": [],
+      "name": "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.identificationMap_surjective"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationGuards.guard_identificationMap_surjective"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.identificationMap_adj"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationGuards.guard_identificationMap_adj"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.identificationGraph_cliqueFree_three"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.identificationGraph_colorable_pullback"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.exists_identification_graph_of_no_three_walk"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality"
+    },
+    {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "name": "MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality"
+    }
+  ],
+  "reports_without_axioms": [
+    "MathFleetColorCover.identificationGraph_adj_iff",
+    "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff"
+  ],
+  "reviewed_at": "2026-11-30T08:47:01.982229+00:00",
+  "run_attempt": 1,
+  "run_id": 46383504069,
+  "schema_version": 1,
+  "scope": "Authenticated hosted kernel evidence for 27 helper declarations and 27 independent full-type guards",
+  "source_commit": "1d6779ac0d6a8e668b874c0cb2668d9688c6db13",
+  "verdict": "PASS",
+  "warning_count": 13,
+  "worker_or_target_ownership_claimed": false
+}

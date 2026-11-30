@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean"
+  ],
+  "assembled_sha256": "1458c553a1e06eabb03d768613c4543f53b613ce916c19b59f6401f08b74f37f",
+  "cwd": "/home/runner/work/open-math-agents/open-math-agents/fc",
+  "exit_code": 0
+}

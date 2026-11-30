@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "claim": "tau(F,4)=9",
+  "lower_bound": 9,
+  "upper_bound": 9,
+  "proof_kind": "ordinary finite packing certificate and exhaustive upper verification",
+  "kernel_checked": false,
+  "external_minimum_order_result_used": false,
+  "certificate_sha256": "cd4f9e5e5f295cdccdde2f669a35883be44a2984f7d7c06c5ba7df5697a5cc90",
+  "checker_sha256": "92a599b32a080c00012342f0dfd14ae0bdd661c0a5f9b5b52d53f2d23a24a345",
+  "graph": {
+    "vertices": 12,
+    "edges": 22,
+    "triangles": 0,
+    "chromatic_number": 4
+  },
+  "lower_check": {
+    "vertex_subsets_enumerated": 4096,
+    "independent_sets": 155,
+    "maximal_independent_sets": 18,
+    "proper_coloring_apex_rows": 9,
+    "eligible_family_sizes": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "eligible_families_pairwise_disjoint": true,
+    "max_selected_requirements_hit_by_any_independent_set": 1
+  },
+  "upper_check": {
+    "independent_cover_sets": 9,
+    "labelled_three_colorings": 0,
+    "labelled_four_colorings": 30096,
+    "canonical_four_colorings_crosscheck": 1254,
+    "coloring_apex_requirements_checked": 120384,
+    "canonical_symmetry_required_for_verdict": false
+  },
+  "elapsed_seconds": 0.451384
+}

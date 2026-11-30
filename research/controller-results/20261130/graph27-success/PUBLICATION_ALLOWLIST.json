@@ -1,0 +1,152 @@
+{
+  "all_paths_reviewed": true,
+  "bounded_sensitive_pattern_scan": "no matches",
+  "files": [
+    {
+      "bytes": 6415,
+      "path": "research/controller-checks/graph-blowup/README.md",
+      "sha256": "3454d6ac43fd2a2f78c19346445392ae999ea66de2d4b38751fcc23c7507f28d"
+    },
+    {
+      "bytes": 2980,
+      "path": "research/controller-results/20261130/graph27-success/README.md",
+      "sha256": "9a496f657f376373bbe4acfafb59f03c4203d765653c79d2e4cc55d0db253d31"
+    },
+    {
+      "bytes": 468,
+      "path": "research/controller-results/20261130/graph27-success/MERGE_READBACK.json",
+      "sha256": "c85f9d3c23ec99232b5a61de70bfbe66d20e12967f7864bff29375f37a3ba9a3"
+    },
+    {
+      "bytes": 906,
+      "path": "research/controller-results/20261130/graph27-success/VERIFICATION_RECORD.json",
+      "sha256": "82d0b9e8e6aff3530fccec9660c4fde4bd1bdb3f16a6b8d2c30d93a4aa83ca52"
+    },
+    {
+      "bytes": 4093,
+      "path": "research/controller-results/20261130/graph27-success/INDEPENDENT_REVIEW.md",
+      "sha256": "653a039687c8df2982b9eb21f5d9b6ae082bb927da0c8d07efaee557676e10f1"
+    },
+    {
+      "bytes": 18236,
+      "path": "research/controller-results/20261130/graph27-success/INDEPENDENT_REVIEW.json",
+      "sha256": "19d49ac2bdcb80da7f046c3f175287989e14f5c30f6d11803ec65ad02892c0a8"
+    },
+    {
+      "bytes": 7916,
+      "path": "research/controller-results/20261130/graph27-success/INDEPENDENT_RETRIEVAL_BINDINGS.json",
+      "sha256": "43e64c26eb37784fda7628ab910152bcb4e7f09da4d6d6d427e7c8fd146f0f9f"
+    },
+    {
+      "bytes": 8091,
+      "path": "research/controller-results/20261130/graph27-success/result.json",
+      "sha256": "6e2b15e7e298407fb81030309203ead877700367c2bf855d6880425eadfcc922"
+    },
+    {
+      "bytes": 11780,
+      "path": "research/controller-results/20261130/graph27-success/proof.log",
+      "sha256": "c203f61fcf17d9c7b8f2242307a5228cba110b94656d915d4e4dcb66050b149e"
+    },
+    {
+      "bytes": 4220,
+      "path": "research/controller-results/20261130/graph27-success/inputs.json",
+      "sha256": "238c328159eb14cf0e170ba7e863f3cf733cd95b0f11a9c02f71441f46b22020"
+    },
+    {
+      "bytes": 317,
+      "path": "research/controller-results/20261130/graph27-success/invocation.json",
+      "sha256": "2cc1fd3c55df0797e0688250d3b75389a36dfd66604ff1153d6975f48ba50a8c"
+    },
+    {
+      "bytes": 891,
+      "path": "research/controller-results/20261130/graph27-success/environment-before.json",
+      "sha256": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c"
+    },
+    {
+      "bytes": 891,
+      "path": "research/controller-results/20261130/graph27-success/environment-after.json",
+      "sha256": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c"
+    },
+    {
+      "bytes": 7095,
+      "path": "research/controller-results/20261130/graph27-success/manifest.json",
+      "sha256": "471d313000908b1ee4e993acc5381b988ac800af54a83cf4268a9f6cc26988ff"
+    },
+    {
+      "bytes": 42,
+      "path": "research/controller-results/20261130/graph27-success/import-build.log",
+      "sha256": "0107537495e862670c5c48c4a80fb5fef2241f1a0b22029bd1763df610900fbc"
+    },
+    {
+      "bytes": 1130,
+      "path": "research/controller-results/20261130/graph27-success/ARCHIVE_SHA256SUMS.txt",
+      "sha256": "dad76a9e603e69983bbcc920de7b55121fe968d22b46381c4209a8ca63acdfe1"
+    },
+    {
+      "bytes": 1518,
+      "path": "research/controller-results/20261130/exact-cover/README.md",
+      "sha256": "c95905ba85ddfe26ddc6e944bfdfa590b91846d9a68692baa26aca934cddb0ce"
+    },
+    {
+      "bytes": 1822,
+      "path": "research/controller-results/20261130/exact-cover/ROOT_REVIEW.md",
+      "sha256": "c490b91945d517bfa6b7983d852e9c7dea057bf26fa205f6aed796561b639f0b"
+    },
+    {
+      "bytes": 3860,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/README.md",
+      "sha256": "ca67213363be37a8baff43518d2456e30c21a2e4b838eefc810dd9b5c15babd7"
+    },
+    {
+      "bytes": 11224,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/EXACT_COVER_PROOF.md",
+      "sha256": "844c2202fe1510ce13c895843051f62df329a8e9878f19b3a998530b497e0459"
+    },
+    {
+      "bytes": 6428,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/certificate.json",
+      "sha256": "cd4f9e5e5f295cdccdde2f669a35883be44a2984f7d7c06c5ba7df5697a5cc90"
+    },
+    {
+      "bytes": 9091,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/verify_exact_cover.py",
+      "sha256": "92a599b32a080c00012342f0dfd14ae0bdd661c0a5f9b5b52d53f2d23a24a345"
+    },
+    {
+      "bytes": 1240,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/verification_result.json",
+      "sha256": "d9e6ed39125b899b2f75c8713cdf2c095e1d215427add7b4f31006c83b8ab3ee"
+    },
+    {
+      "bytes": 5031,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/manifest.json",
+      "sha256": "f17cbd860dc5074d69b53970e533271f245723b88796be591eaa5158857b0eb3"
+    },
+    {
+      "bytes": 6034,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover/requirement_structure.json",
+      "sha256": "e3f5657c1397b9f3b0a44ce74b6db6e6e57a52505dcf981cdc7a409e7341b3e2"
+    },
+    {
+      "bytes": 6964,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover_review/ORDINARY_LOWER_BOUND.md",
+      "sha256": "589a9be93d80fa0d0a63f957076213f69fb5c2569b3798d0d0bc23cd911371d3"
+    },
+    {
+      "bytes": 4791,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover_review/LOWER_BOUND_CERTIFICATE.json",
+      "sha256": "c9ff5298008de5cd4f7e77b700583607ef21bdd5017d4c9c5cde67d640f2ab43"
+    },
+    {
+      "bytes": 5018,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover_review/verify_structural_lower_bound.py",
+      "sha256": "a0d448d9049f73acc25a8561b2d2c9c592439a734942861492c5ae95b1b576b9"
+    },
+    {
+      "bytes": 2942,
+      "path": "research/controller-results/20261130/exact-cover/graph_exact_cover_review/STRUCTURAL_CHECK.json",
+      "sha256": "e92a95d03fb3fcf1ba3a40652480bc32f8bfbf8eaacf0f21c996666d71f5ff02"
+    }
+  ],
+  "repository": "tharunekam/open-math-agents"
+}

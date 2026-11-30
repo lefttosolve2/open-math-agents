@@ -1,0 +1,181 @@
+{
+  "all_colorings_enumerated": false,
+  "all_vertex_subsets_enumerated": false,
+  "certificate_sha256": "c9ff5298008de5cd4f7e77b700583607ef21bdd5017d4c9c5cde67d640f2ab43",
+  "checker_sha256": "a0d448d9049f73acc25a8561b2d2c9c592439a734942861492c5ae95b1b576b9",
+  "claim": "tau(F,4) >= 9",
+  "external_extremal_result_used": false,
+  "kernel_checked": false,
+  "maximal_independent_sets": 18,
+  "optimizer_used": false,
+  "original_vertex_patterns": 11,
+  "pairwise_disjoint_eligible_families": [
+    [
+      0
+    ],
+    [
+      9
+    ],
+    [
+      11
+    ],
+    [
+      13
+    ],
+    [
+      14
+    ],
+    [
+      17
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      2,
+      7
+    ]
+  ],
+  "proof_kind": "ordinary structural finite certificate; not Lean",
+  "proper_coloring_rows_checked": 9,
+  "status": "PASS",
+  "ten_absent_classification": [
+    {
+      "original_vertices": [],
+      "with_11": {
+        "can_add": 1
+      },
+      "without_11": {
+        "maximal_set_index": 7
+      }
+    },
+    {
+      "original_vertices": [
+        0
+      ],
+      "with_11": {
+        "can_add": 3
+      },
+      "without_11": {
+        "maximal_set_index": 3
+      }
+    },
+    {
+      "original_vertices": [
+        1
+      ],
+      "with_11": {
+        "maximal_set_index": 12
+      },
+      "without_11": {
+        "can_add": 11
+      }
+    },
+    {
+      "original_vertices": [
+        2
+      ],
+      "with_11": {
+        "can_add": 4
+      },
+      "without_11": {
+        "maximal_set_index": 5
+      }
+    },
+    {
+      "original_vertices": [
+        3
+      ],
+      "with_11": {
+        "can_add": 1
+      },
+      "without_11": {
+        "maximal_set_index": 2
+      }
+    },
+    {
+      "original_vertices": [
+        4
+      ],
+      "with_11": {
+        "can_add": 1
+      },
+      "without_11": {
+        "maximal_set_index": 6
+      }
+    },
+    {
+      "original_vertices": [
+        0,
+        2
+      ],
+      "with_11": {
+        "can_add": 10
+      },
+      "without_11": {
+        "maximal_set_index": 0
+      }
+    },
+    {
+      "original_vertices": [
+        0,
+        3
+      ],
+      "with_11": {
+        "maximal_set_index": 8
+      },
+      "without_11": {
+        "maximal_set_index": 1
+      }
+    },
+    {
+      "original_vertices": [
+        1,
+        3
+      ],
+      "with_11": {
+        "maximal_set_index": 9
+      },
+      "without_11": {
+        "can_add": 11
+      }
+    },
+    {
+      "original_vertices": [
+        1,
+        4
+      ],
+      "with_11": {
+        "maximal_set_index": 11
+      },
+      "without_11": {
+        "can_add": 11
+      }
+    },
+    {
+      "original_vertices": [
+        2,
+        4
+      ],
+      "with_11": {
+        "maximal_set_index": 10
+      },
+      "without_11": {
+        "maximal_set_index": 4
+      }
+    }
+  ],
+  "ten_present_maximal_indices": [
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "upper_bound_rechecked": false
+}

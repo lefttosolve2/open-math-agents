@@ -1,0 +1,190 @@
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1375:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1403:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1419:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1515:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1522:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1528:57: warning: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1549:15: warning: Variable name `hxy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hxy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1550:5: warning: Variable name `hN` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hN
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1558:45: warning: Variable name `e` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _e
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1693:15: warning: Variable name `hxy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hxy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1701:15: warning: Variable name `hxy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hxy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1709:15: warning: Variable name `hxy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hxy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1709:29: warning: Variable name `hnonadj` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hnonadj
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'MathFleetColorCover.independent_color_cover_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.independent_color_cover_comap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_add_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_remove_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_isolates_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.surjective_comap_coloring_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.surjective_comap_cliqueFree_three_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolatedExtension_colorable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolatedExtension_cliqueFree_three_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.exists_falseTwin_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.independent_color_cover_iso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolated_vertex_induced_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.smaller_feasible_base_contradicts_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_no_false_twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.identificationGraph_adj_iff' does not depend on any axioms
+'MathFleetIdentificationGuards.guard_identificationGraph_adj_iff' does not depend on any axioms
+'MathFleetColorCover.identificationMap_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIdentificationGuards.guard_identificationMap_surjective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.identificationMap_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIdentificationGuards.guard_identificationMap_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.identificationGraph_cliqueFree_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.identificationGraph_colorable_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.exists_identification_graph_of_no_three_walk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

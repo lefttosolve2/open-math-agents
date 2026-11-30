@@ -1,5 +1,10 @@
 # Structural results for triangle-free chromatic graphs
 
+**Verified and merged:** all 27 helper lemmas and all 27 independent type
+guards passed Lean and independent artifact review. See the verification
+section below and [PR #53](https://github.com/tharunekam/open-math-agents/pull/53).
+
+
 This bundle contains twenty-seven named helper lemmas and twenty-seven
 independent full-type guards. Its first eight lemmas were kernel checked
 and merged in PR #39. The complete verified 19,959-byte first-stage source
@@ -89,17 +94,26 @@ Its actual failure evidence is preserved under
 The follow-up changes only that simplification line. All twenty-seven
 theorem statements and every guard remain unchanged.
 
-At this publication checkpoint, that one-line repair awaits its combined
-hosted check. `COMBINED_INPUT_REVIEW.json`
-binds the exact 27-pair assembly. The already reviewed driver bound of 32,
-source-size bound, compiler/dependency pins, axiom policy, timeout,
-read-only token, and shared verification queue remain in force. A future
-kernel verdict is recorded only after inspecting actual compiler evidence.
+The repaired bundle passed actual hosted Lean run
+[46383504069](https://github.com/tharunekam/open-math-agents/actions/runs/46383504069)
+at commit `1d6779ac0d6a8e668b874c0cb2668d9688c6db13`. All 27 source theorems
+and all 27 full-type guards compiled with exit zero. Every transitive axiom
+report is empty or contains only `propext`, `Classical.choice`, `Quot.sound`.
+Independent artifact review verified exact source and guard identities,
+all recorded checksums, the assembled compilation unit, and unchanged
+pinned dependencies. Repository test run `46383513549` also passed.
+
+[PR #53](https://github.com/tharunekam/open-math-agents/pull/53) merged the
+exact checked source and guards at commit
+`b93a7be5ef40895427fc122814ebf77d0d504e55`; their merged bytes were read back.
+Permanent selected compiler evidence and independent reviews are in
+[the successful verification record](../../controller-results/20261130/graph27-success/README.md).
+The earlier failure records remain available as the implementation history.
 
 ## Scope and remaining work
 
-These are proved or explicitly pending generic helper results, as separated
-by their verification checkpoints. They do not close Erdős 1013's remaining
+All twenty-seven named generic helpers are kernel checked, with their
+verification checkpoints and exact hypotheses recorded above. They do not close Erdős 1013's remaining
 asymptotic estimate or A086811's nonnegativity conjunct. No worker or target
 lease is claimed or modified by this complementary branch.
 
