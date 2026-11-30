@@ -1,379 +1,174 @@
 import FormalConjectures.ErdosProblems.«470»
 
--- Erdős Problem 470, variant prime_gap_imp_inf_prim_weird.
--- Credit: @biondadave
---
--- G. Melfi, On the conditional infiniteness of primitive weird numbers, J. Number Theory 147
--- (2015), 508-514.  Theorem 1 (proved below as melfi, with the size condition
--- a * (a + b) < 2^(k+2)): if 2^(k+2) - a and 2^(k+2) + b are primes with b + 3 < a and
--- a * (a + b) < 2^(k+2), then 2^k * (2^(k+2) - a) * (2^(k+2) + b) is primitive weird.
--- The gap hypothesis p_(n+1) - p_n < sqrt(p_n) / 10 gives, for every large Y, a prime r > Y with
--- 100 (r - Y)^2 < Y (next_prime_close).  Take L = 2^j and X = 4 L^2 = 2^(2j+2): a prime
--- q = X + b above X and a prime r = X - L + t above X - L, with 5 b < L and 5 t < L, so
--- a = L - t satisfies b + 3 < a and a * (a + b) < X.  This gives a primitive weird number at least
--- 2^(2j) for every large j, hence infinitely many.
+-- Melfi (J. Number Theory 147, 2015, Theorem 1): if p = 2^(k+2) - a and q = 2^(k+2) + b are
+-- primes with b + 3 < a and a (a + b) < 2^(k+2), then 2^k p q is primitive weird. The gap
+-- hypothesis gives such primes for every large k.
 
-namespace OMAMelfiGap
+namespace OMA
 
 open Finset
 
 -- The divisors of 2^k sum to 2^(k+1) - 1.
-lemma sum_divisors_two_pow (k : ℕ) : ∑ d ∈ (2 ^ k).divisors, d + 1 = 2 ^ (k + 1) := by
+theorem T (k : ℕ) : ∑ d ∈ (2 ^ k).divisors, d + 1 = 2 ^ (k + 1) := by
   rw [Nat.sum_divisors_prime_pow Nat.prime_two]
   induction k with
   | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, pow_succ 2 (k + 1)]
-    omega
+  | succ k ih => rw [sum_range_succ, pow_succ 2 (k + 1)]; omega
 
-lemma coprime_two_pow_of_prime {k r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : Nat.Coprime (2 ^ k) r :=
-  Nat.Coprime.pow_left _ ((Nat.coprime_primes Nat.prime_two hr).mpr (Ne.symm hr2))
-
--- sigma(2^k * r) for an odd prime r.
-lemma sum_divisors_two_pow_mul_prime (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) :
-    ∑ d ∈ (2 ^ k * r).divisors, d + (r + 1) = 2 ^ (k + 1) * (r + 1) := by
-  rw [Nat.Coprime.sum_divisors_mul (coprime_two_pow_of_prime hr hr2), Nat.Prime.sum_divisors hr]
-  have h := sum_divisors_two_pow k
-  rw [← h]
+-- sigma(2^k m) = (2^(k+1) - 1) sigma(m) for odd m.
+theorem S (k m : ℕ) (h : Odd m) :
+    ∑ d ∈ (2 ^ k * m).divisors, d + ∑ d ∈ m.divisors, d = 2 ^ (k + 1) * ∑ d ∈ m.divisors, d := by
+  rw [Nat.Coprime.sum_divisors_mul (Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 h)), ← T k]
   ring
 
--- sigma(2^k * p * q) for distinct odd primes p, q.
-lemma sum_divisors_two_pow_mul_mul (k p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
-    (hq2 : q ≠ 2) (hpq : p ≠ q) :
-    ∑ d ∈ (2 ^ k * p * q).divisors, d + (p + 1) * (q + 1) = 2 ^ (k + 1) * ((p + 1) * (q + 1)) := by
-  have hcop1 : Nat.Coprime (2 ^ k) (p * q) :=
-    Nat.Coprime.mul_right (coprime_two_pow_of_prime hp hp2) (coprime_two_pow_of_prime hq hq2)
-  have hcop2 : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hpq
-  rw [mul_assoc, Nat.Coprime.sum_divisors_mul hcop1, Nat.Coprime.sum_divisors_mul hcop2,
-    Nat.Prime.sum_divisors hp, Nat.Prime.sum_divisors hq]
-  have h := sum_divisors_two_pow k
-  rw [← h]
-  ring
-
--- 2^k * r is not abundant when r is an odd prime with 2^(k+1) <= r + 1.
-lemma not_abundant_two_pow_mul_prime (k r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2)
-    (hbig : 2 ^ (k + 1) ≤ r + 1) : ¬ (2 ^ k * r).Abundant := by
-  rw [Nat.abundant_iff_sum_divisors, not_lt]
-  have h := sum_divisors_two_pow_mul_prime k r hr hr2
-  have h2 : 2 * (2 ^ k * r) = 2 ^ (k + 1) * r := by ring
-  rw [h2]
+-- 2^k m is not abundant when 2^(k+1) sigma(m) ≤ 2^(k+1) m + sigma(m).
+theorem N (k m : ℕ) (h : Odd m)
+    (H : 2 ^ (k + 1) * ∑ d ∈ m.divisors, d ≤ 2 ^ (k + 1) * m + ∑ d ∈ m.divisors, d) :
+    ¬ (2 ^ k * m).Abundant := by
+  rw [Nat.abundant_iff_sum_divisors]
+  have := S k m h
+  rw [pow_succ] at this H
   nlinarith
 
--- 2^j * p * q is not abundant when p, q are distinct odd primes, both at least 2^(j+2).
-lemma not_abundant_two_pow_mul_mul (j p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
-    (hq2 : q ≠ 2) (hpq : p ≠ q) (hpbig : 2 ^ (j + 2) ≤ p) (hqbig : 2 ^ (j + 2) ≤ q) :
-    ¬ (2 ^ j * p * q).Abundant := by
-  rw [Nat.abundant_iff_sum_divisors, not_lt]
-  have h := sum_divisors_two_pow_mul_mul j p q hp hq hp2 hq2 hpq
-  set m := 2 ^ (j + 1) with hm
-  have h2 : 2 * (2 ^ j * p * q) = m * (p * q) := by rw [hm]; ring
-  have h4 : 2 ^ (j + 2) = 2 * m := by rw [hm]; ring
-  rw [h2]
-  obtain ⟨u, rfl⟩ : ∃ u, p = 2 * m + u := ⟨p - 2 * m, by omega⟩
-  obtain ⟨v, rfl⟩ : ∃ v, q = 2 * m + v := ⟨q - 2 * m, by omega⟩
-  nlinarith [Nat.zero_le (u * v), Nat.zero_le (m * u), Nat.zero_le (m * v), Nat.zero_le m]
-
--- A proper divisor of 2^k * p * q divides one of the three maximal proper divisors.
-lemma dvd_cases (k p q d : ℕ) (hk : 1 ≤ k) (hp : p.Prime) (hq : q.Prime)
-    (hd : d ∈ (2 ^ k * p * q).properDivisors) :
-    d ∣ 2 ^ (k - 1) * p * q ∨ d ∣ 2 ^ k * q ∨ d ∣ 2 ^ k * p := by
-  rw [Nat.mem_properDivisors] at hd
-  obtain ⟨⟨e, he⟩, hlt⟩ := hd
-  have he1 : e ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at he
-    omega
-  have hen : e ∣ 2 ^ k * p * q := ⟨d, by rw [he]; ring⟩
-  have hr := Nat.minFac_prime he1
-  have hrn : e.minFac ∣ 2 ^ k * p * q := (Nat.minFac_dvd e).trans hen
-  have hre := Nat.minFac_dvd e
-  generalize e.minFac = r at hr hrn hre
-  obtain ⟨e', rfl⟩ := hre
-  rcases (Nat.Prime.dvd_mul hr).mp hrn with h | h
-  · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-    · have h2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h)
-      left
-      refine ⟨e', ?_⟩
-      have hk' : 2 ^ k = 2 * 2 ^ (k - 1) := by
-        rw [← pow_succ']
-        congr 1
-        omega
-      rw [h2, hk'] at he
-      have : 2 * (2 ^ (k - 1) * p * q) = 2 * (d * e') := by rw [← mul_assoc, ← mul_assoc, he]; ring
-      omega
-    · have h2 := (Nat.prime_dvd_prime_iff_eq hr hp).mp h
-      right; left
-      refine ⟨e', ?_⟩
-      rw [h2] at he
-      have : p * (2 ^ k * q) = p * (d * e') := by linarith [he]
-      exact Nat.eq_of_mul_eq_mul_left hp.pos this
-  · have h2 := (Nat.prime_dvd_prime_iff_eq hr hq).mp h
-    right; right
-    refine ⟨e', ?_⟩
-    rw [h2] at he
-    have : q * (2 ^ k * p) = q * (d * e') := by linarith [he]
-    exact Nat.eq_of_mul_eq_mul_left hq.pos this
-
--- A set of divisors of 2^k * p * q with sum below p * q sums to A0 + p * B + q * C, where A0 is a
--- sum of distinct divisors of 2^k.
-lemma decomp (k p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (t : Finset ℕ)
-    (ht : t ⊆ (2 ^ k * p * q).divisors) (hsmall : ∑ d ∈ t, d < p * q) :
-    ∃ A0 B C : ℕ, ∑ d ∈ t, d = A0 + p * B + q * C ∧ A0 + 1 ≤ 2 ^ (k + 1) := by
-  have hno : ∀ d ∈ t, p ∣ d → ¬ q ∣ d := by
-    intro d hdt h1 h2
-    have hpqd : p * q ∣ d :=
-      Nat.Coprime.mul_dvd_of_dvd_of_dvd ((Nat.coprime_primes hp hq).mpr hpq) h1 h2
-    have hd0 : 0 < d := Nat.pos_of_mem_divisors (ht hdt)
-    have h3 : p * q ≤ d := Nat.le_of_dvd hd0 hpqd
-    have h4 : d ≤ ∑ d ∈ t, d :=
-      Finset.single_le_sum (f := fun x => x) (fun _ _ => Nat.zero_le _) hdt
-    omega
-  have e1 : ∑ d ∈ t.filter (fun d => p ∣ d), d = p * ∑ d ∈ t.filter (fun d => p ∣ d), d / p := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d hd
-    rw [Finset.mem_filter] at hd
-    exact (Nat.mul_div_cancel' hd.2).symm
-  have e2 : ∑ d ∈ (t.filter (fun d => ¬ p ∣ d)).filter (fun d => q ∣ d), d =
-      q * ∑ d ∈ (t.filter (fun d => ¬ p ∣ d)).filter (fun d => q ∣ d), d / q := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d hd
-    rw [Finset.mem_filter] at hd
-    exact (Nat.mul_div_cancel' hd.2).symm
-  have hsub : (t.filter (fun d => ¬ p ∣ d)).filter (fun d => ¬ q ∣ d) ⊆ (2 ^ k).divisors := by
-    intro d hd
-    simp only [Finset.mem_filter] at hd
-    obtain ⟨⟨hdt, hnp⟩, hnq⟩ := hd
-    have hdn := Nat.dvd_of_mem_divisors (ht hdt)
-    have hcp : Nat.Coprime d p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hnp).symm
-    have hcq : Nat.Coprime d q := ((Nat.Prime.coprime_iff_not_dvd hq).mpr hnq).symm
-    have h1 : d ∣ 2 ^ k * p := Nat.Coprime.dvd_of_dvd_mul_right hcq hdn
-    have h2 : d ∣ 2 ^ k := Nat.Coprime.dvd_of_dvd_mul_right hcp h1
-    exact Nat.mem_divisors.mpr ⟨h2, by positivity⟩
-  refine ⟨∑ d ∈ (t.filter (fun d => ¬ p ∣ d)).filter (fun d => ¬ q ∣ d), d,
-    ∑ d ∈ t.filter (fun d => p ∣ d), d / p,
-    ∑ d ∈ (t.filter (fun d => ¬ p ∣ d)).filter (fun d => q ∣ d), d / q, ?_, ?_⟩
-  · rw [← Finset.sum_filter_add_sum_filter_not t (fun d => p ∣ d),
-      ← Finset.sum_filter_add_sum_filter_not (t.filter (fun d => ¬ p ∣ d)) (fun d => q ∣ d),
-      e1, e2]
+-- Any set of divisors of 2^k p q sums to A + p B + q C with A < 2^(k+1).
+theorem D (k p q : ℕ) (hp : p.Prime) (hq : q.Prime) (t : Finset ℕ)
+    (ht : t ⊆ (2 ^ k * p * q).divisors) :
+    ∃ A B C, ∑ d ∈ t, d = A + p * B + q * C ∧ A < 2 ^ (k + 1) := by
+  obtain ⟨B, hB⟩ : p ∣ ∑ d ∈ t.filter (p ∣ ·), d := dvd_sum fun d h => (mem_filter.1 h).2
+  obtain ⟨C, hC⟩ : q ∣ ∑ d ∈ (t.filter (¬ p ∣ ·)).filter (q ∣ ·), d :=
+    dvd_sum fun d h => (mem_filter.1 h).2
+  refine ⟨∑ d ∈ (t.filter (¬ p ∣ ·)).filter (¬ q ∣ ·), d, B, C, ?_, ?_⟩
+  · rw [← sum_filter_add_sum_filter_not t (p ∣ ·),
+      ← sum_filter_add_sum_filter_not (t.filter (¬ p ∣ ·)) (q ∣ ·), hB, hC]
     ring
-  · calc ∑ d ∈ (t.filter (fun d => ¬ p ∣ d)).filter (fun d => ¬ q ∣ d), d + 1
-        ≤ ∑ d ∈ (2 ^ k).divisors, d + 1 :=
-          Nat.add_le_add_right (Finset.sum_le_sum_of_subset hsub) 1
-      _ = 2 ^ (k + 1) := sum_divisors_two_pow k
+  · refine lt_of_lt_of_le ?_ (T k).le
+    refine Nat.lt_succ_of_le (sum_le_sum_of_subset fun d h => ?_)
+    simp only [mem_filter] at h
+    exact Nat.mem_divisors.2 ⟨(((hp.coprime_iff_not_dvd.2 h.1.2).symm.dvd_of_dvd_mul_right
+      ((hq.coprime_iff_not_dvd.2 h.2).symm.dvd_of_dvd_mul_right
+        (Nat.dvd_of_mem_divisors (ht h.1.1))))), by positivity⟩
 
--- The abundance lies strictly between two consecutive blocks of divisor sums.
-lemma gap (M p q b c A0 B C : ℕ) (hpa : p + (b + 4 + 2 * c) = 2 * M) (hqb : q = 2 * M + b)
-    (hA0 : A0 + 1 ≤ M) (hsize : (b + 4 + 2 * c) * ((b + 4 + 2 * c) + b) < 2 * M)
-    (heq : A0 + p * B + q * C = M * (2 * c + 1) + (b + 3 + 2 * c) * (b + 1)) : False := by
-  have hpq : p ≤ q := by omega
-  rcases Nat.lt_or_ge c (B + C) with h | h
-  swap
-  · have h1 : p * B ≤ q * B := Nat.mul_le_mul_right B hpq
-    have h2 : q * (B + C) ≤ q * c := Nat.mul_le_mul_left q h
-    subst hqb
-    nlinarith
-  · have h1 : p * C ≤ q * C := Nat.mul_le_mul_right C hpq
-    have h2 : p * (c + 1) ≤ p * (B + C) := Nat.mul_le_mul_left p h
-    have e : p * (c + 1) + (b + 4 + 2 * c) * (c + 1) = 2 * M * (c + 1) := by
-      rw [← hpa]; ring
-    nlinarith
+-- The excess falls between two blocks of sums A + p B + q C.
+theorem G (M a b A B C : ℤ) (hA : 0 ≤ A) (hA' : A < M) (hB : 0 ≤ B) (hC : 0 ≤ C)
+    (hb : 0 ≤ b) (h1 : b + 3 < a) (h2 : a * (a + b) < 2 * M) (hh : 2 * (B + C) + b + 4 ≤ a ∨ a ≤ 2 * (B + C) + b + 2)
+    (he : A + (2 * M - a) * B + (2 * M + b) * C = M * (a - b - 3) + (a - 1) * (b + 1)) : False := by
+  rcases hh with h | h
+  · nlinarith [mul_nonneg hB (by linarith : (0:ℤ) ≤ a + b), mul_nonneg (by linarith : (0:ℤ) ≤ a - 2 - (B + C)) (by linarith : (0:ℤ) ≤ b + 1), mul_nonneg (by linarith : (0:ℤ) ≤ M) (by linarith : (0:ℤ) ≤ a - b - 4 - 2 * (B + C))]
+  · nlinarith [mul_nonneg hC (by linarith : (0:ℤ) ≤ a + b), mul_nonneg (by nlinarith : (0:ℤ) ≤ 2 * M - a) (by linarith : (0:ℤ) ≤ 2 * (B + C) + b + 2 - a)]
 
--- Melfi 2015, Theorem 1, in the variables M = 2^(k+1), p = 2M - a, q = 2M + b, a = b + 4 + 2c.
-theorem core (k M p q b c : ℕ) (hM : M = 2 ^ (k + 1)) (hpa : p + (b + 4 + 2 * c) = 2 * M)
-    (hqb : q = 2 * M + b) (hsize : (b + 4 + 2 * c) * ((b + 4 + 2 * c) + b) < 2 * M)
-    (hp : p.Prime) (hq : q.Prime) : Erdos470.PrimitiveWeird (2 ^ k * p * q) := by
-  -- basic size facts
-  have hM2 : 2 ≤ M := by rw [hM]; exact Nat.le_self_pow (by omega) 2
-  have ha : b + 4 + 2 * c < M := by
-    rcases Nat.lt_or_ge (b + 4 + 2 * c) M with h | h
-    · exact h
-    · nlinarith
-  have hk : 1 ≤ k := by
-    rcases Nat.eq_zero_or_pos k with h0 | h0
-    · subst h0
-      simp at hM
-      subst hM
-      nlinarith
-    · exact h0
-  have hpM : M < p := by omega
-  have hqM : 2 * M ≤ q := by omega
+theorem W (k p q a b : ℕ) (hp : p.Prime) (hq : q.Prime) (hpa : p + a = 2 ^ (k + 2))
+    (hqb : q = 2 ^ (k + 2) + b) (h1 : b + 3 < a) (h2 : a * (a + b) < 2 ^ (k + 2)) :
+    Erdos470.PrimitiveWeird (2 ^ k * p * q) := by
+  have hM : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by ring
+  have hK : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+  generalize hm : 2 ^ (k + 1) = M at hM hK
+  rw [hM] at hpa hqb h2
+  have ha : a < M := by nlinarith
+  have hk : k ≠ 0 := by rintro rfl; simp at hK; omega
   have hp2 : p ≠ 2 := by omega
   have hq2 : q ≠ 2 := by omega
-  have hpq : p ≠ q := by omega
-  have hn0 : 2 ^ k * p * q ≠ 0 :=
-    Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) hp.ne_zero) hq.ne_zero
-  have hσ := sum_divisors_two_pow_mul_mul k p q hp hq hp2 hq2 hpq
-  rw [← hM] at hσ
-  have h2n : 2 * (2 ^ k * p * q) = M * (p * q) := by rw [hM]; ring
-  -- the key identity: (p + 1)(q + 1) + abundance = M (p + q + 1)
-  have key : (p + 1) * (q + 1) + (M * (2 * c + 1) + (b + 3 + 2 * c) * (b + 1)) =
-      M * (p + q + 1) := by
-    have hp' : (p : ℤ) = 2 * M - b - 4 - 2 * c := by
-      have := congrArg (fun x : ℕ => (x : ℤ)) hpa
-      push_cast at this
+  have op := hp.odd_of_ne_two hp2
+  have oq := hq.odd_of_ne_two hq2
+  have hσ : ∑ d ∈ (p * q).divisors, d = (p + 1) * (q + 1) := by
+    rw [Nat.Coprime.sum_divisors_mul ((Nat.coprime_primes hp hq).2 (by omega)),
+      hp.sum_divisors, hq.sum_divisors]
+  have hn := S k (p * q) (op.mul oq)
+  rw [hσ, hm, ← mul_assoc] at hn
+  have hE : (∑ d ∈ (2 ^ k * p * q).divisors, d : ℤ) =
+      2 * (2 ^ k * p * q) + M * (a - b - 3) + (a - 1) * (b + 1) := by
+    have e1 := congrArg (Nat.cast : ℕ → ℤ) hn
+    push_cast at e1
+    have e2 : (M : ℤ) = 2 * 2 ^ k := by exact_mod_cast hK
+    have e3 : (p : ℤ) + a = 2 * M := by exact_mod_cast hpa
+    have e4 : (q : ℤ) = 2 * M + b := by exact_mod_cast hqb
+    linear_combination e1 + p * q * e2 + (M - q - 1) * e3 + (a - M - 1) * e4
+  obtain ⟨u, hu⟩ := op
+  obtain ⟨v, hv⟩ := oq
+  refine ⟨⟨?_, fun ⟨_, s, hs, hsum⟩ => ?_⟩, fun d hd hw => ?_⟩
+  · rw [Nat.abundant_iff_sum_divisors]
+    zify
+    rw [hE]
+    have : (0 : ℤ) < M * (a - b - 3) + (a - 1) * (b + 1) := by
+      have : (b : ℤ) + 3 < a := by exact_mod_cast h1
+      nlinarith
+    linarith
+  · obtain ⟨A, B, C, he, hA⟩ := D k p q hp hq _ ((sdiff_subset).trans
+      (Nat.properDivisors_subset_divisors) : (2 ^ k * p * q).properDivisors \ s ⊆ _)
+    have h3 := sum_sdiff hs (f := fun x => x)
+    have h4 := Nat.sum_divisors_eq_sum_properDivisors_add_self (n := 2 ^ k * p * q)
+    rw [hm] at hA
+    have h5 : (A + p * B + q * C : ℤ) = M * (a - b - 3) + (a - 1) * (b + 1) := by
+      zify at h3 h4 he hsum
       linarith
-    have hq' : (q : ℤ) = 2 * M + b := by exact_mod_cast hqb
-    have : ((p : ℤ) + 1) * ((q : ℤ) + 1) + ((M : ℤ) * (2 * c + 1) + (b + 3 + 2 * c) * (b + 1)) =
-        (M : ℤ) * (p + q + 1) := by
-      rw [hp', hq']; ring
-    exact_mod_cast this
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · -- abundant
-    rw [Nat.abundant_iff_sum_divisors, h2n]
-    nlinarith
-  · -- not pseudoperfect
-    rintro ⟨-, s, hs, hsum⟩
-    have hsd := Finset.sum_sdiff hs (f := fun x => x)
-    have hpd := Nat.sum_divisors_eq_sum_properDivisors_add_self (n := 2 ^ k * p * q)
-    set T := ∑ x ∈ (2 ^ k * p * q).properDivisors \ s, x with hT
-    -- T + 2n = sigma(n), so T is the abundance
-    have hTeq : T = M * (2 * c + 1) + (b + 3 + 2 * c) * (b + 1) := by
+    rw [show (p : ℤ) = 2 * M - a by omega, show (q : ℤ) = 2 * M + b by omega] at h5
+    exact G M a b A B C (by positivity) (by exact_mod_cast hA) (by positivity) (by positivity)
+      (by positivity) (by exact_mod_cast h1) (by exact_mod_cast h2) (by omega) h5
+  · obtain ⟨⟨e, he⟩, hlt⟩ := Nat.mem_properDivisors.1 hd
+    obtain ⟨r, hr, hre⟩ := Nat.exists_prime_and_dvd (n := e) (by rintro rfl; omega)
+    have hdr : d * r ∣ 2 ^ k * p * q := he ▸ Nat.mul_dvd_mul_left d hre
+    have hrn : r ∣ 2 ^ k * p * q := (Nat.dvd_mul_left r d).trans hdr
+    rcases (Nat.Prime.dvd_mul hr).1 hrn with h | h
+    · rcases (Nat.Prime.dvd_mul hr).1 h with h | h
+      · obtain rfl := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h)
+        obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+        refine N j (p * q) (Odd.mul ⟨u, hu⟩ ⟨v, hv⟩) ?_ (hw.1.of_dvd
+          (Nat.dvd_of_mul_dvd_mul_right two_pos (by rw [show 2 ^ j * (p * q) * 2 = 2 ^ (j + 1) * p * q by ring]; exact hdr)) (by simp [hp.ne_zero, hq.ne_zero]))
+        rw [hσ]
+        generalize 2 ^ (j + 1) = K at hK ⊢
+        nlinarith
+      · obtain rfl := (Nat.prime_dvd_prime_iff_eq hr hp).1 h
+        refine N k q ⟨v, hv⟩ ?_ (hw.1.of_dvd
+          (Nat.dvd_of_mul_dvd_mul_right hp.pos (by rw [show 2 ^ k * q * r = 2 ^ k * r * q by ring]; exact hdr)) (by simp [hq.ne_zero]))
+        rw [hq.sum_divisors, hm]
+        nlinarith
+    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hr hq).1 h
+      refine N k p ⟨u, hu⟩ ?_ (hw.1.of_dvd (Nat.dvd_of_mul_dvd_mul_right hq.pos hdr) (by simp [hp.ne_zero]))
+      rw [hp.sum_divisors, hm]
       nlinarith
-    have hsmall : T < p * q := by
-      rw [hTeq]
-      nlinarith
-    have htsub : (2 ^ k * p * q).properDivisors \ s ⊆ (2 ^ k * p * q).divisors :=
-      (Finset.sdiff_subset).trans (Nat.properDivisors_subset_divisors)
-    obtain ⟨A0, B, C, hABC, hA0⟩ := decomp k p q hp hq hpq _ htsub hsmall
-    rw [← hM] at hA0
-    exact gap M p q b c A0 B C hpa hqb hA0 hsize (by rw [← hABC, ← hT, hTeq])
-  · -- primitive: every proper divisor is non-abundant
-    intro d hd hw
-    have hab := hw.1
-    rcases dvd_cases k p q d hk hp hq hd with h | h | h
-    · have hk' : k - 1 + 2 = k + 1 := by omega
-      have hnot := not_abundant_two_pow_mul_mul (k - 1) p q hp hq hp2 hq2 hpq
-        (by rw [hk', ← hM]; omega) (by rw [hk', ← hM]; omega)
-      exact hnot (Nat.Abundant.of_dvd hab h
-        (Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) hp.ne_zero) hq.ne_zero))
-    · have hnot := not_abundant_two_pow_mul_prime k q hq hq2 (by rw [← hM]; omega)
-      exact hnot (Nat.Abundant.of_dvd hab h (Nat.mul_ne_zero (by positivity) hq.ne_zero))
-    · have hnot := not_abundant_two_pow_mul_prime k p hp hp2 (by rw [← hM]; omega)
-      exact hnot (Nat.Abundant.of_dvd hab h (Nat.mul_ne_zero (by positivity) hp.ne_zero))
-
--- The statement of step H1 of the reduction Erdos470.erdos_470.parts.ii.R1.
-theorem melfi : ∀ k a b : ℕ, b + 3 < a → a * (a + b) < 2 ^ (k + 2) → (2 ^ (k + 2) - a).Prime →
-    (2 ^ (k + 2) + b).Prime →
-    Erdos470.PrimitiveWeird (2 ^ k * (2 ^ (k + 2) - a) * (2 ^ (k + 2) + b)) := by
-  intro k a b hab hsize hp hq
-  set M := 2 ^ (k + 1) with hM
-  have hX : 2 ^ (k + 2) = 2 * M := by rw [hM]; ring
-  rw [hX] at hsize hp hq ⊢
-  have hM2 : 2 ≤ M := by rw [hM]; exact Nat.le_self_pow (by omega) 2
-  have haM : a < M := by
-    rcases Nat.lt_or_ge a M with h | h
-    · exact h
-    · nlinarith
-  set p := 2 * M - a with hpdef
-  set q := 2 * M + b with hqdef
-  have hpa : p + a = 2 * M := by omega
-  have hp2 : p ≠ 2 := by omega
-  have hq2 : q ≠ 2 := by omega
-  obtain ⟨i, hi⟩ := hp.odd_of_ne_two hp2
-  obtain ⟨j, hj⟩ := hq.odd_of_ne_two hq2
-  obtain ⟨c, hc⟩ : ∃ c, a = b + 4 + 2 * c := ⟨(a - b - 4) / 2, by omega⟩
-  subst hc
-  exact core k M p q b c hM hpa hqdef hsize hp hq
 
 -- From the gap hypothesis: every large Y has a prime r with Y < r and 100 (r - Y)^2 < Y.
-lemma next_prime_close
-    (h : ∀ᶠ n in Filter.atTop, (primeGap n : ℝ) < √ ((Nat.nth Nat.Prime n : ℕ) : ℝ) / 10) :
-    ∃ N1 : ℕ, ∀ Y : ℕ, N1 ≤ Y → ∃ r, r.Prime ∧ Y < r ∧ 100 * (r - Y) ^ 2 < Y := by
-  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp h
-  have hmono : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
-  refine ⟨Nat.nth Nat.Prime N0 + 2, fun Y hY => ?_⟩
-  have hex : ∃ n, Y < Nat.nth Nat.Prime (n + 1) :=
-    ⟨Y, lt_of_lt_of_le (Nat.lt_succ_self Y) (hmono.id_le (Y + 1))⟩
-  classical
-  set n0 := Nat.find hex with hn0def
-  have hn0 : Y < Nat.nth Nat.Prime (n0 + 1) := Nat.find_spec hex
-  have hlow : Nat.nth Nat.Prime n0 ≤ Y := by
-    rcases Nat.eq_zero_or_pos n0 with h0 | h0
-    · rw [h0, Nat.nth_prime_zero_eq_two]
-      omega
-    · obtain ⟨m, hm⟩ : ∃ m, n0 = m + 1 := ⟨n0 - 1, by omega⟩
-      have hmin := Nat.find_min hex (show m < n0 by omega)
-      rw [hm]
-      exact not_lt.mp hmin
-  have hN0n0 : N0 ≤ n0 := by
-    have : Nat.nth Nat.Prime N0 < Nat.nth Nat.Prime (n0 + 1) := by omega
-    have := hmono.lt_iff_lt.mp this
-    omega
-  have hgap := hN0 n0 hN0n0
-  refine ⟨Nat.nth Nat.Prime (n0 + 1), Nat.prime_nth_prime _, hn0, ?_⟩
-  have hle : Nat.nth Nat.Prime (n0 + 1) - Y ≤ primeGap n0 := by
-    unfold primeGap
-    omega
-  have h1 : ((Nat.nth Nat.Prime (n0 + 1) - Y : ℕ) : ℝ) < √ (Y : ℝ) / 10 := by
-    have hc : ((Nat.nth Nat.Prime (n0 + 1) - Y : ℕ) : ℝ) ≤ (primeGap n0 : ℝ) := by
-      exact_mod_cast hle
-    have hs : √ ((Nat.nth Nat.Prime n0 : ℕ) : ℝ) ≤ √ (Y : ℝ) :=
-      Real.sqrt_le_sqrt (by exact_mod_cast hlow)
-    linarith
-  have h0 : (0 : ℝ) ≤ ((Nat.nth Nat.Prime (n0 + 1) - Y : ℕ) : ℝ) := by positivity
-  have h2 : (10 * ((Nat.nth Nat.Prime (n0 + 1) - Y : ℕ) : ℝ)) ^ 2 < (√ (Y : ℝ)) ^ 2 := by
-    have : 10 * ((Nat.nth Nat.Prime (n0 + 1) - Y : ℕ) : ℝ) < √ (Y : ℝ) := by linarith
-    exact pow_lt_pow_left₀ this (by positivity) (by norm_num)
-  rw [Real.sq_sqrt (by positivity)] at h2
-  have h3 : ((100 * (Nat.nth Nat.Prime (n0 + 1) - Y) ^ 2 : ℕ) : ℝ) < (Y : ℝ) := by
-    push_cast
-    nlinarith
-  exact_mod_cast h3
+theorem P (h : ∀ᶠ n in Filter.atTop, (primeGap n : ℝ) < √(n.nth Nat.Prime) / 10) :
+    ∃ N, ∀ Y ≥ N, ∃ r, r.Prime ∧ Y < r ∧ 100 * (r - Y) ^ 2 < Y := by
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 h
+  refine ⟨Nat.nth Nat.Prime N, fun Y hY => ?_⟩
+  have h1 : N < Nat.count Nat.Prime (Y + 1) :=
+    (Nat.lt_nth_iff_count_lt (p := Nat.Prime) Nat.infinite_setOf_prime).2 (by omega)
+  obtain ⟨m, hm⟩ : ∃ m, Nat.count Nat.Prime (Y + 1) = m + 1 := ⟨_, (Nat.succ_pred_eq_of_pos (by omega)).symm⟩
+  have h2 := Nat.nth_lt_of_lt_count (p := Nat.Prime) (show m < Nat.count Nat.Prime (Y + 1) by omega)
+  have h3 := Nat.le_nth_count (p := Nat.Prime) Nat.infinite_setOf_prime (Y + 1)
+  rw [hm] at h3
+  have h4 := hN m (by omega)
+  refine ⟨_, Nat.prime_nth_prime (m + 1), by omega, ?_⟩
+  have h5 : ((10 * primeGap m : ℕ) : ℝ) < √(m.nth Nat.Prime : ℝ) := by push_cast; linarith
+  have h6 : (10 * primeGap m) ^ 2 < m.nth Nat.Prime := by
+    exact_mod_cast (Real.lt_sqrt (by positivity)).1 h5
+  unfold primeGap at h6
+  have h7 : Nat.nth Nat.Prime (m + 1) - Y ≤ Nat.nth Nat.Prime (m + 1) - Nat.nth Nat.Prime m := by omega
+  nlinarith [Nat.pow_le_pow_left h7 2]
 
-theorem gap_imp_infinite
-    (h : ∀ᶠ n in Filter.atTop, (primeGap n : ℝ) < √ ((Nat.nth Nat.Prime n : ℕ) : ℝ) / 10) :
-    Set.Infinite Erdos470.PrimitiveWeird := by
-  obtain ⟨N1, hN1⟩ := next_prime_close h
-  apply Set.infinite_of_not_bddAbove
-  rintro ⟨B, hB⟩
-  set j := B + N1 + 3 with hj
-  set L := 2 ^ j with hL
-  have hjL : j < L := Nat.lt_two_pow_self
-  have hL8 : 8 ≤ L := by
-    rw [hL]
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hX : 2 ^ (2 * j + 2) = 4 * L ^ 2 := by rw [hL]; ring
-  have hLL : L ≤ L ^ 2 := by nlinarith
-  -- the prime above X = 4 L^2
-  obtain ⟨q, hq, hXq, hqb⟩ := hN1 (4 * L ^ 2) (by nlinarith)
-  -- the prime above X - L
-  obtain ⟨r, hr, hYr, hrt⟩ := hN1 (4 * L ^ 2 - L) (by omega)
-  set b := q - 4 * L ^ 2 with hb
-  set t := r - (4 * L ^ 2 - L) with ht
-  have h5b : 5 * b < L := by
-    rcases Nat.lt_or_ge (5 * b) L with h' | h'
-    · exact h'
-    · nlinarith
-  have h5t : 5 * t < L := by
-    rcases Nat.lt_or_ge (5 * t) L with h' | h'
-    · exact h'
-    · have : 4 * L ^ 2 - L ≤ 4 * L ^ 2 := Nat.sub_le _ _
-      nlinarith
-  set a := L - t with ha
-  have hab : b + 3 < a := by omega
-  have hsize : a * (a + b) < 2 ^ (2 * j + 2) := by
-    rw [hX]
-    have h1 : a ≤ L := by omega
-    have h2 : a + b ≤ 2 * L := by omega
-    calc a * (a + b) ≤ L * (2 * L) := Nat.mul_le_mul h1 h2
-      _ < 4 * L ^ 2 := by nlinarith
-  have hpr : 2 ^ (2 * j + 2) - a = r := by rw [hX]; omega
-  have hqr : 2 ^ (2 * j + 2) + b = q := by rw [hX]; omega
-  have hpw := melfi (2 * j) a b hab hsize (by rw [hpr]; exact hr) (by rw [hqr]; exact hq)
-  have hle := hB hpw
-  rw [hpr, hqr] at hle
-  have hbig : 2 ^ (2 * j) ≤ 2 ^ (2 * j) * r * q := by
-    have h1 : 1 ≤ r := hr.one_lt.le
-    have h2 : 1 ≤ q := hq.one_lt.le
-    calc 2 ^ (2 * j) = 2 ^ (2 * j) * 1 * 1 := by ring
-      _ ≤ 2 ^ (2 * j) * r * q := by gcongr
-  have hjj : 2 * j < 2 ^ (2 * j) := Nat.lt_two_pow_self
-  omega
+end OMA
 
-end OMAMelfiGap
-
-theorem OMA.solution : type_of% @Erdos470.erdos_470.variants.prime_gap_imp_inf_prim_weird :=
-  OMAMelfiGap.gap_imp_infinite
+theorem OMA.solution : type_of% @Erdos470.erdos_470.variants.prime_gap_imp_inf_prim_weird := by
+  intro h
+  obtain ⟨N, hN⟩ := OMA.P h
+  refine Set.infinite_of_forall_exists_gt fun B => ?_
+  have hL : B + N + 3 < 2 ^ (B + N + 3) := Nat.lt_two_pow_self
+  generalize hj : B + N + 3 = j at hL
+  have hX : 2 ^ (2 * j + 2) = 4 * (2 ^ j) ^ 2 := by ring
+  have hY : 2 ^ (2 * j) = (2 ^ j) ^ 2 := by ring
+  generalize hl : 2 ^ j = L at hL hX hY
+  have hL2 : L ≤ L ^ 2 := Nat.le_self_pow two_ne_zero L
+  obtain ⟨q, hq, hq1, hq2⟩ := hN (4 * L ^ 2) (by omega)
+  obtain ⟨r, hr, hr1, hr2⟩ := hN (4 * L ^ 2 - L) (by omega)
+  obtain ⟨b, rfl⟩ : ∃ b, q = 4 * L ^ 2 + b := ⟨q - 4 * L ^ 2, by omega⟩
+  obtain ⟨t, rfl⟩ : ∃ t, r = 4 * L ^ 2 - L + t := ⟨r - (4 * L ^ 2 - L), by omega⟩
+  simp only [Nat.add_sub_cancel_left] at hq2 hr2
+  have hb : 5 * b < L := by nlinarith
+  have ht : 5 * t < L := by nlinarith [Nat.sub_le (4 * L ^ 2) L]
+  refine ⟨_, OMA.W (2 * j) _ _ (L - t) b hr hq (by omega) (by omega) (by omega)
+    (by rw [hX]; nlinarith [Nat.sub_le L t, Nat.mul_le_mul (Nat.sub_le L t) (show L - t + b ≤ 2 * L by omega)]), ?_⟩
+  rw [hY]
+  calc B < L := by omega
+    _ ≤ L ^ 2 := hL2
+    _ ≤ L ^ 2 * (4 * L ^ 2 - L + t) := Nat.le_mul_of_pos_right _ (by omega)
+    _ ≤ L ^ 2 * (4 * L ^ 2 - L + t) * (4 * L ^ 2 + b) := Nat.le_mul_of_pos_right _ (by omega)
