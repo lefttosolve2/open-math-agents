@@ -1,0 +1,23 @@
+{
+  "id": "kagome-heisenberg-ground-state-energy",
+  "title": "Ground-state energy per site of the spin-1/2 Heisenberg antiferromagnet on the kagome lattice",
+  "statement": "Let $\\Lambda_L$ be the kagome lattice on an $L\\times L$ torus: $L^2$ three-site unit cells, $3L^2$ sites and $6L^2$ nearest-neighbour bonds. Put a spin $1/2$ on every site, with $\\mathbf S_i=\\tfrac12\\boldsymbol\\sigma_i$, and let\n$$H_L=J\\sum_{\\langle ij\\rangle}\\mathbf S_i\\cdot\\mathbf S_j,\\qquad J=1,$$\nwhere the sum runs over nearest-neighbour bonds, each counted once. Let $E_0(L)$ be the smallest eigenvalue of $H_L$ and\n$$e_0=\\lim_{L\\to\\infty}\\frac{E_0(L)}{3L^2},$$\nthe ground-state energy per site in the thermodynamic limit. The limit exists and does not depend on the boundary conditions, by the standard subadditivity argument for translation-invariant finite-range interactions.\n\nDetermine $e_0$, or narrow its rigorous enclosure. Easy bounds: each of the $2L^2$ triangles has energy at least $-3/4$, so $e_0\\ge-1/2$; a nearest-neighbour singlet covering gives $e_0\\le-3/8$. The best rigorous lower bound we found is $e_0\\ge-0.4752$ (29-site Anderson cluster bound, Raikos, Capponi and Alet 2026). Numerical estimates are near $-0.438$.",
+  "why_open": "The nature of the ground state (gapped $\\mathbb Z_2$ spin liquid, gapless Dirac spin liquid or valence-bond crystal) is still described as highly debated by Raikos, Capponi and Alet (Phys. Rev. B 114, 074410, 2026; arXiv 2602.12998). The energy is known only from numerics: DMRG extrapolations give $-0.4379(3)$ (Yan, Huse and White 2011) and $-0.4386(5)$ (Depenbrock, McCulloch and Schollwöck 2012), and published values range from about $-0.446$ to $-0.429$ (Zhu, Gong and Sheng, Quantum Frontiers 2025; Đurić et al., Phys. Rev. X 15, 011047, 2025). None of these is a rigorous bound for the infinite lattice. Raikos, Capponi and Alet derive $e_0\\ge-0.47519361$ from floating-point exact diagonalisation of a 29-site cluster, following Anderson (1951) and the pyrochlore bounds of Kránitz and Penc (2026). We found no published certified two-sided enclosure of $e_0$ tighter than these bounds.",
+  "references": [
+    "https://arxiv.org/abs/2602.12998",
+    "https://arxiv.org/abs/1011.6114",
+    "https://arxiv.org/abs/1205.4858",
+    "https://arxiv.org/abs/1611.06990",
+    "https://doi.org/10.1007/s44214-025-00084-6",
+    "https://doi.org/10.1103/PhysRevX.15.011047",
+    "https://doi.org/10.1103/PhysRev.83.1260"
+  ],
+  "fields": [
+    "Condensed Matter",
+    "Computational Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "A contributor submits a program and a claim.json with an interval [lo, hi], exact rational endpoints, containing $e_0$: lo from an Anderson-type cluster bound or a semidefinite relaxation whose eigenvalue or dual certificate is checked in exact or interval arithmetic, hi from an explicit state whose energy per site on the infinite lattice is enclosed rigorously. A certified bound is the weakest contract that fits: a DMRG or neural-network estimate is reproducible but does not bound $e_0$.",
+  "quantity": "$e_0=\\lim_{L\\to\\infty}E_0(L)/(3L^2)$, the ground-state energy per site of $H_L=\\sum_{\\langle ij\\rangle}\\mathbf S_i\\cdot\\mathbf S_j$ (nearest-neighbour bonds, each once) for spin $1/2$ with $\\mathbf S=\\boldsymbol\\sigma/2$ on the $L\\times L$ kagome torus, in units of $J=1$.",
+  "proposer": "rpinho"
+}
