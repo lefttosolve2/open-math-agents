@@ -21,10 +21,8 @@ theorem OMA.solution : OMA.R_GapConjecture_gap_conjecture_R1.H1 := by
   have hN' : (1 / Real.log c) ^ 2 ≤ (n : ℝ) := Nat.ceil_le.mp hN
   have hs : 0 ≤ Real.sqrt n := Real.sqrt_nonneg _
   have hsq : Real.sqrt n * Real.sqrt n = n := Real.mul_self_sqrt (Nat.cast_nonneg _)
-  have h1 : 1 / Real.log c ≤ Real.sqrt n := by
-    rw [← Real.sqrt_sq (le_of_lt (one_div_pos.mpr hl))]
-    exact Real.sqrt_le_sqrt hN'
+  have h1 : 1 / Real.log c ≤ Real.sqrt n := by nlinarith
   have h2 : 1 ≤ Real.sqrt n * Real.log c := by
     rw [div_le_iff₀ hl] at h1
-    linarith
-  nlinarith [mul_nonneg hs (sub_nonneg.mpr h2)]
+    omega
+  nlinarith
