@@ -13,11 +13,8 @@ lemma withCoefficients_coeff {A : Type*} [CommRing A] {d : ℕ}
   split_ifs with hk
   · rw [Finset.sum_eq_single ⟨k, hk⟩]
     · simp
-    · intro b _ hb
-      have hne : k ≠ b.val := fun h => hb (Fin.ext h.symm)
-      simp [hne]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
+    · grind
+    · simp
   · apply Finset.sum_eq_zero
     intro b _
     have hne : k ≠ b.val := by omega
@@ -134,8 +131,8 @@ lemma mvPolynomial_eq_zero_of_eval_eq_zero_fin {L : Type*} [CommRing L] [IsDomai
         | add p q hp hq =>
           rw [map_add, map_add, ← hp, ← hq]
         | mul_X p i _ => exact Fin.elim0 i
-      exact he P
-    rw [h0, hP Fin.elim0, map_zero]
+      grind
+    grind
   | n + 1, P, hP => by
     let e : Option (Fin n) ≃ Fin (n + 1) :=
       { toFun := fun o => match o with
@@ -159,7 +156,7 @@ lemma mvPolynomial_eq_zero_of_eval_eq_zero_fin {L : Type*} [CommRing L] [IsDomai
         rw [Set.mem_ofPred_eq, Polynomial.IsRoot.def]
         have hev := MvPolynomial.optionEquivLeft_elim_eval L (Fin n) x y (MvPolynomial.rename e.symm P)
         rw [← hev, MvPolynomial.eval_rename]
-        exact hP _
+        grind
       have := congr_arg (fun p : Polynomial L => p.coeff k) hpoly
       simpa [Polynomial.coeff_map] using this
     have hR : MvPolynomial.rename e.symm P = 0 :=
@@ -174,7 +171,7 @@ lemma mvPolynomial_eq_zero_of_eval_eq_zero {σ L : Type*} [Fintype σ]
     apply mvPolynomial_eq_zero_of_eval_eq_zero_fin
     intro x
     rw [MvPolynomial.eval_rename]
-    exact hP (x ∘ e)
+    grind
   exact (MvPolynomial.renameEquiv L e).injective (by simpa using h0)
 
 /-! ### Primality of monic linear polynomials and variables -/
@@ -188,14 +185,8 @@ lemma irreducible_X_add_C_domain {B : Type*} [CommRing B] [IsDomain B] (c : B) :
     have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
     omega
   · intro a b hab
-    have ha0 : a ≠ 0 := by
-      intro ha
-      rw [ha, zero_mul] at hab
-      exact hm.ne_zero hab
-    have hb0 : b ≠ 0 := by
-      intro hb
-      rw [hb, mul_zero] at hab
-      exact hm.ne_zero hab
+    have ha0 : a ≠ 0 := by grind
+    have hb0 : b ≠ 0 := by grind
     have hdeg : a.natDegree + b.natDegree = 1 := by
       rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hd]
     have hlc : a.leadingCoeff * b.leadingCoeff = 1 := by
@@ -205,16 +196,14 @@ lemma irreducible_X_add_C_domain {B : Type*} [CommRing B] [IsDomain B] (c : B) :
       rw [Polynomial.eq_C_of_natDegree_eq_zero ha]
       refine isUnit_iff_exists_inv.mpr ⟨Polynomial.C b.leadingCoeff, ?_⟩
       rw [← map_mul]
-      have hca : a.coeff 0 = a.leadingCoeff := by
-        rw [Polynomial.leadingCoeff, ha]
+      have hca : a.coeff 0 = a.leadingCoeff := by tauto
       rw [hca, hlc, map_one]
     · right
       have hb : b.natDegree = 0 := by omega
       rw [Polynomial.eq_C_of_natDegree_eq_zero hb]
       refine isUnit_iff_exists_inv.mpr ⟨Polynomial.C a.leadingCoeff, ?_⟩
       rw [← map_mul, mul_comm]
-      have hcb : b.coeff 0 = b.leadingCoeff := by
-        rw [Polynomial.leadingCoeff, hb]
+      have hcb : b.coeff 0 = b.leadingCoeff := by tauto
       rw [hcb, hlc, map_one]
 
 lemma prime_finset_prod_dvd {M ι : Type*} [CommMonoidWithZero M] [IsCancelMulZero M]
@@ -227,9 +216,7 @@ lemma prime_finset_prod_dvd {M ι : Type*} [CommMonoidWithZero M] [IsCancelMulZe
   | insert a s has ih =>
     rw [Finset.prod_insert has]
     obtain ⟨g, hg⟩ := ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
-    have hpa : p a ∣ (∏ i ∈ s, p i) * g := by
-      rw [← hg]
-      exact hf a (Finset.mem_insert_self a s)
+    have hpa : p a ∣ (∏ i ∈ s, p i) * g := by grind
     rcases (hp a).dvd_or_dvd hpa with hprod | hg_dvd
     · exfalso
       obtain ⟨j, hjs, hj⟩ := ((hp a).dvd_finsetProd_iff _).mp hprod
@@ -244,41 +231,38 @@ section FieldCase
 
 variable (K : Type*) [Field K] (r s : ℕ)
 
-private abbrev SrcIdx (r s : ℕ) := Fin (r + 1) ⊕ Fin (s + 1)
-private abbrev SplitIdx (r s : ℕ) := Fin (r + 1) ⊕ Option (Fin s)
+abbrev SrcIdx (r s : ℕ) := Fin (r + 1) ⊕ Fin (s + 1)
+abbrev SplitIdx (r s : ℕ) := Fin (r + 1) ⊕ Option (Fin s)
 
-private noncomputable def splitF : Polynomial (MvPolynomial (SplitIdx r s) K) :=
+noncomputable def splitF : Polynomial (MvPolynomial (SplitIdx r s) K) :=
   withCoefficients (fun i : Fin (r + 1) => MvPolynomial.X (Sum.inl i))
 
-private noncomputable def splitMonicG : Polynomial (MvPolynomial (SplitIdx r s) K) :=
+noncomputable def splitMonicG : Polynomial (MvPolynomial (SplitIdx r s) K) :=
   ∏ j : Fin s, (Polynomial.X - Polynomial.C (MvPolynomial.X (Sum.inr (some j))))
 
-private noncomputable def splitG : Polynomial (MvPolynomial (SplitIdx r s) K) :=
+noncomputable def splitG : Polynomial (MvPolynomial (SplitIdx r s) K) :=
   Polynomial.C (MvPolynomial.X (Sum.inr none)) * splitMonicG K r s
 
-private noncomputable def splitHom :
+noncomputable def splitHom :
     MvPolynomial (SrcIdx r s) K →ₐ[K] MvPolynomial (SplitIdx r s) K :=
   MvPolynomial.aeval fun x =>
     match x with
     | Sum.inl i => MvPolynomial.X (Sum.inl i)
     | Sum.inr j => (splitG K r s).coeff j.val
 
-private noncomputable def rootFactor (j : Fin s) : MvPolynomial (SplitIdx r s) K :=
+noncomputable def rootFactor (j : Fin s) : MvPolynomial (SplitIdx r s) K :=
   (splitF K r s).eval (MvPolynomial.X (Sum.inr (some j)))
 
-private lemma splitMonicG_monic : (splitMonicG K r s).Monic :=
+lemma splitMonicG_monic : (splitMonicG K r s).Monic :=
   Polynomial.monic_prod_of_monic _ _ (fun _ _ => Polynomial.monic_X_sub_C _)
 
-private lemma splitMonicG_natDegree : (splitMonicG K r s).natDegree = s := by
-  unfold splitMonicG
-  rw [Polynomial.natDegree_prod_of_monic _ _ (fun _ _ => Polynomial.monic_X_sub_C _)]
-  simp
+lemma splitMonicG_natDegree : (splitMonicG K r s).natDegree = s := by simp [splitMonicG]
 
-private lemma splitG_natDegree_le : (splitG K r s).natDegree ≤ s := by
+lemma splitG_natDegree_le : (splitG K r s).natDegree ≤ s := by
   unfold splitG
   exact (Polynomial.natDegree_C_mul_le _ _).trans (splitMonicG_natDegree K r s).le
 
-private lemma splitHom_genericResultant :
+lemma splitHom_genericResultant :
     splitHom K r s (genericResultant K r s) =
       (-1 : MvPolynomial (SplitIdx r s) K) ^ (r * s) *
         (MvPolynomial.X (Sum.inr none)) ^ r *
@@ -296,8 +280,7 @@ private lemma splitHom_genericResultant :
   have hFdeg : (splitF K r s).natDegree ≤ r := withCoefficients_natDegree_le _
   let lin : Fin s → Polynomial (MvPolynomial (SplitIdx r s) K) :=
     fun j => Polynomial.X - Polynomial.C (MvPolynomial.X (Sum.inr (some j)))
-  have hlead : (∏ j : Fin s, (lin j).leadingCoeff) ≠ 0 := by
-    simp [lin, Polynomial.leadingCoeff_X_sub_C]
+  have hlead : (∏ j : Fin s, (lin j).leadingCoeff) ≠ 0 := by aesop
   have hprod := Polynomial.resultant_prod_right Finset.univ (splitF K r s) lin r hFdeg hlead
   have hmonic : splitMonicG K r s = ∏ j : Fin s, lin j := rfl
   have hnat : (∏ j : Fin s, lin j).natDegree = s := splitMonicG_natDegree K r s
@@ -317,11 +300,11 @@ private lemma splitHom_genericResultant :
     ← pow_mul]
   ring
 
-private noncomputable def permSplit (σ : Equiv.Perm (Fin s)) :
+noncomputable def permSplit (σ : Equiv.Perm (Fin s)) :
     MvPolynomial (SplitIdx r s) K ≃ₐ[K] MvPolynomial (SplitIdx r s) K :=
   MvPolynomial.renameEquiv K (Equiv.sumCongr (Equiv.refl _) (Equiv.optionCongr σ))
 
-private lemma permSplit_splitG (σ : Equiv.Perm (Fin s)) :
+lemma permSplit_splitG (σ : Equiv.Perm (Fin s)) :
     (splitG K r s).map (permSplit K r s σ).toRingHom = splitG K r s := by
   unfold splitG splitMonicG
   rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_prod]
@@ -333,7 +316,7 @@ private lemma permSplit_splitG (σ : Equiv.Perm (Fin s)) :
   refine Fintype.prod_equiv σ _ _ fun j => ?_
   simp [permSplit]
 
-private lemma permSplit_splitHom (σ : Equiv.Perm (Fin s)) (P : MvPolynomial (SrcIdx r s) K) :
+lemma permSplit_splitHom (σ : Equiv.Perm (Fin s)) (P : MvPolynomial (SrcIdx r s) K) :
     permSplit K r s σ (splitHom K r s P) = splitHom K r s P := by
   have hcomp : (permSplit K r s σ).toAlgHom.comp (splitHom K r s) = splitHom K r s := by
     apply MvPolynomial.algHom_ext
@@ -346,7 +329,7 @@ private lemma permSplit_splitHom (σ : Equiv.Perm (Fin s)) (P : MvPolynomial (Sr
       rw [← Polynomial.coeff_map, permSplit_splitG]
   exact AlgHom.congr_fun hcomp P
 
-private lemma permSplit_rootFactor (σ : Equiv.Perm (Fin s)) (j : Fin s) :
+lemma permSplit_rootFactor (σ : Equiv.Perm (Fin s)) (j : Fin s) :
     permSplit K r s σ (rootFactor K r s j) = rootFactor K r s (σ j) := by
   unfold rootFactor splitF
   change (permSplit K r s σ).toRingHom
@@ -360,7 +343,7 @@ private lemma permSplit_rootFactor (σ : Equiv.Perm (Fin s)) (j : Fin s) :
   rw [hF]
   simp [permSplit]
 
-private lemma splitHom_injective : Function.Injective (splitHom K r s) := by
+lemma splitHom_injective : Function.Injective (splitHom K r s) := by
   rw [injective_iff_map_eq_zero]
   intro P hP
   let L := AlgebraicClosure K
@@ -379,16 +362,13 @@ private lemma splitHom_injective : Function.Injective (splitHom K r s) := by
         apply le_antisymm (withCoefficients_natDegree_le _)
         apply Polynomial.le_natDegree_of_ne_zero
         rw [withCoefficients_coeff, dif_pos (Nat.lt_succ_self s)]
-        exact hbs
+        omega
       have hgx_lc : gx.leadingCoeff = x (Sum.inr ⟨s, Nat.lt_succ_self s⟩) := by
         rw [Polynomial.leadingCoeff, hgx_deg, withCoefficients_coeff, dif_pos (Nat.lt_succ_self s)]
       have hsplits : gx.Splits := IsAlgClosed.splits gx
-      have hcard : gx.roots.card = s := by
-        rw [← hgx_deg]
-        exact Polynomial.splits_iff_card_roots.mp hsplits
+      have hcard : gx.roots.card = s := by simp_all [Polynomial.splits_iff_card_roots.mp]
       let rootsList : List L := gx.roots.toList
-      have hlen : rootsList.length = s := by
-        simp [rootsList, hcard]
+      have hlen : rootsList.length = s := by aesop
       let γ : Fin s → L := fun j => rootsList.get (j.cast hlen.symm)
       have hgx_eq : gx = Polynomial.C (x (Sum.inr ⟨s, Nat.lt_succ_self s⟩)) *
           ∏ j : Fin s, (Polynomial.X - Polynomial.C (γ j)) := by
@@ -400,12 +380,11 @@ private lemma splitHom_injective : Function.Injective (splitHom K r s) := by
           have hl : (List.ofFn γ : Multiset L) = gx.roots := by
             have : List.ofFn γ = rootsList := by
               apply List.ext_get (by simp [hlen])
-              intro i hi1 hi2
-              simp [γ]
+              grind
             rw [this]
             exact Multiset.coe_toList gx.roots
           rw [← hl]
-          simp [Fin.univ_val_map]
+          simp
         have hmult : gx.roots.map (fun a => Polynomial.X - Polynomial.C a) =
             Finset.univ.val.map (fun j : Fin s => Polynomial.X - Polynomial.C (γ j)) := by
           rw [← h1, Multiset.map_map]
@@ -417,9 +396,7 @@ private lemma splitHom_injective : Function.Injective (splitHom K r s) := by
         | Sum.inl i => x (Sum.inl i)
         | Sum.inr none => x (Sum.inr ⟨s, Nat.lt_succ_self s⟩)
         | Sum.inr (some j) => γ j
-      have hev_splitG : (splitG K r s).map (MvPolynomial.eval₂Hom ι y) = gx := by
-        rw [hgx_eq, splitG, splitMonicG, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_prod]
-        simp [y]
+      have hev_splitG : (splitG K r s).map (MvPolynomial.eval₂Hom ι y) = gx := by simp [hgx_eq, splitG, splitMonicG, Polynomial.map_prod, y]
       have hcomp : MvPolynomial.eval x PL = MvPolynomial.eval₂Hom ι y (splitHom K r s P) := by
         have hmap : MvPolynomial.eval x PL = MvPolynomial.eval₂Hom ι x P := by
           simp [PL, MvPolynomial.eval_map]
@@ -441,15 +418,12 @@ private lemma splitHom_injective : Function.Injective (splitHom K r s) := by
               have hc := congr_arg (fun q : Polynomial L => q.coeff j.val) hev_splitG
               rw [Polynomial.coeff_map, withCoefficients_coeff, dif_pos j.isLt] at hc
               exact hc.symm
-        exact hfun P
+        grind
       rw [hcomp, hP, map_zero]
-  have hPL : PL = 0 := by
-    have hXne : (MvPolynomial.X (R := L) (σ := SrcIdx r s) (Sum.inr ⟨s, Nat.lt_succ_self s⟩)) ≠ 0 :=
-      MvPolynomial.X_ne_zero _
-    exact (mul_eq_zero.mp hXPL).resolve_left hXne
+  have hPL : PL = 0 := by aesop
   exact MvPolynomial.map_injective ι hι (by simpa [PL] using hPL)
 
-private lemma prime_rootFactor (j : Fin s) : Prime (rootFactor K r s j) := by
+lemma prime_rootFactor (j : Fin s) : Prime (rootFactor K r s j) := by
   let v0 : SplitIdx r s := Sum.inl ⟨0, Nat.succ_pos r⟩
   let e : MvPolynomial (SplitIdx r s) K ≃ₐ[K]
       Polynomial (MvPolynomial {x : SplitIdx r s // x ≠ v0} K) :=
@@ -485,7 +459,7 @@ private lemma prime_rootFactor (j : Fin s) : Prime (rootFactor K r s j) := by
     (MulEquiv.irreducible_iff e.toMulEquiv).mp hirr
   exact UniqueFactorizationMonoid.irreducible_iff_prime.mp hirr'
 
-private lemma not_dvd_rootFactor (hr : 0 < r) {j k : Fin s} (hjk : j ≠ k) :
+lemma not_dvd_rootFactor (hr : 0 < r) {j k : Fin s} (hjk : j ≠ k) :
     ¬ rootFactor K r s j ∣ rootFactor K r s k := by
   let v0 : SplitIdx r s := Sum.inl ⟨0, Nat.succ_pos r⟩
   let τ := {x : SplitIdx r s // x ≠ v0}
@@ -515,8 +489,7 @@ private lemma not_dvd_rootFactor (hr : 0 < r) {j k : Fin s} (hjk : j ≠ k) :
     rw [map_mul, map_pow, he_ne _ (by simp [v0, Fin.succ_ne_zero]),
       he_ne _ (by simp [v0]), ← map_pow, ← map_mul]
   rintro ⟨q, hq⟩
-  have hqe : e (rootFactor K r s k) = e (rootFactor K r s j) * e q := by
-    rw [hq, map_mul]
+  have hqe : e (rootFactor K r s k) = e (rootFactor K r s j) * e q := by grind
   rw [he_rf k, he_rf j] at hqe
   have heq_ne : e q ≠ 0 := by
     intro h0
@@ -532,15 +505,13 @@ private lemma not_dvd_rootFactor (hr : 0 < r) {j k : Fin s} (hjk : j ≠ k) :
     have h1 := congr_arg Polynomial.leadingCoeff hqe
     rw [(Polynomial.monic_X_add_C (cOf k)).leadingCoeff, Polynomial.leadingCoeff_mul,
       (Polynomial.monic_X_add_C (cOf j)).leadingCoeff, one_mul] at h1
-    exact h1.symm
+    grind
   have heq1 : e q = 1 := by
     rw [Polynomial.eq_C_of_natDegree_eq_zero hdeg]
     have h0 : (e q).coeff 0 = (e q).leadingCoeff := by rw [Polynomial.leadingCoeff, hdeg]
     rw [h0, hlc, map_one]
   rw [heq1, mul_one] at hqe
-  have hck : cOf k = cOf j := by
-    have h0 := congr_arg (fun p => p.coeff 0) hqe
-    simpa using h0
+  have hck : cOf k = cOf j := by simp_all
   let w : τ → K := fun z =>
     match z.1 with
     | Sum.inl i => if i.val = 1 then 1 else 0
@@ -550,29 +521,22 @@ private lemma not_dvd_rootFactor (hr : 0 < r) {j k : Fin s} (hjk : j ≠ k) :
     simp only [cOf, map_sum, map_mul, map_pow, MvPolynomial.eval_X, w]
     rw [Finset.sum_eq_single ⟨0, hr⟩]
     · simp
-    · intro i _ hi
-      have hne : i.val ≠ 0 := fun h => hi (Fin.ext h)
-      simp [hne]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
+    · grind
+    · simp
   have hevk : MvPolynomial.eval w (cOf k) = 0 := by
     simp only [cOf, map_sum, map_mul, map_pow, MvPolynomial.eval_X, w]
     apply Finset.sum_eq_zero
-    intro i _
-    have hkj : k ≠ j := hjk.symm
-    simp [hkj, zero_pow (Nat.succ_ne_zero i.val)]
-  have h01 : (0 : K) = 1 := by
-    rw [← hevk, hck, hevj]
+    grind
+  have h01 : (0 : K) = 1 := by grind
   exact zero_ne_one h01
 
-private lemma prime_bs : Prime (MvPolynomial.X (R := K) (σ := SplitIdx r s) (Sum.inr none)) := by
+lemma prime_bs : Prime (MvPolynomial.X (R := K) (σ := SplitIdx r s) (Sum.inr none)) := by
   let v0 : SplitIdx r s := Sum.inr none
   let e : MvPolynomial (SplitIdx r s) K ≃ₐ[K]
       Polynomial (MvPolynomial {x : SplitIdx r s // x ≠ v0} K) :=
     (MvPolynomial.renameEquiv K (Equiv.optionSubtypeNe v0).symm).trans
       (MvPolynomial.optionEquivLeft K {x : SplitIdx r s // x ≠ v0})
-  have he_v0 : e (MvPolynomial.X v0) = Polynomial.X + Polynomial.C 0 := by
-    simp [e]
+  have he_v0 : e (MvPolynomial.X v0) = Polynomial.X + Polynomial.C 0 := by aesop
   have hirr : Irreducible (e (MvPolynomial.X v0)) := by
     rw [he_v0]
     exact irreducible_X_add_C_domain 0
@@ -602,7 +566,7 @@ lemma irreducible_genericResultant_field (hr : 0 < r) (hs : 0 < s) :
         exact dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ _)) _
       rcases (prime_rootFactor K r s ⟨0, hs⟩).dvd_or_dvd hdvd0 with hP | hQ
       · exact Or.inr (h P Q hPQ hP)
-      · exact Or.inl (h Q P (hPQ.trans (mul_comm P Q)) hQ)
+      · grind
     intro A B hAB hdvd0
     have hall : ∀ j : Fin s, rootFactor K r s j ∣ splitHom K r s A := by
       intro j
@@ -610,7 +574,7 @@ lemma irreducible_genericResultant_field (hr : 0 < r) (hs : 0 < s) :
       refine ⟨permSplit K r s (Equiv.swap ⟨0, hs⟩ j) t, ?_⟩
       have h1 := congr_arg (permSplit K r s (Equiv.swap ⟨0, hs⟩ j)) ht
       rw [permSplit_splitHom, map_mul, permSplit_rootFactor, Equiv.swap_apply_left] at h1
-      exact h1
+      omega
     have hprod_dvd : (∏ j : Fin s, rootFactor K r s j) ∣ splitHom K r s A :=
       prime_finset_prod_dvd (rootFactor K r s) (prime_rootFactor K r s)
         (fun i j hij => not_dvd_rootFactor K r s hr hij) Finset.univ (fun i _ => hall i)
@@ -648,8 +612,7 @@ lemma irreducible_genericResultant_field (hr : 0 < r) (hs : 0 < s) :
     let ui : MvPolynomial (SplitIdx r s) K := ↑(u⁻¹)
     have huinv : splitHom K r s B = ui * (MvPolynomial.X (Sum.inr none)) ^ k := by
       calc
-        splitHom K r s B = splitHom K r s B * ((u : MvPolynomial (SplitIdx r s) K) * ui) := by
-            simp [ui]
+        splitHom K r s B = splitHom K r s B * ((u : MvPolynomial (SplitIdx r s) K) * ui) := by aesop
         _ = (splitHom K r s B * (u : MvPolynomial (SplitIdx r s) K)) * ui := by ring
         _ = (MvPolynomial.X (Sum.inr none)) ^ k * ui := by rw [hu]
         _ = ui * (MvPolynomial.X (Sum.inr none)) ^ k := by ring
@@ -669,7 +632,7 @@ lemma irreducible_genericResultant_field (hr : 0 < r) (hs : 0 < s) :
     have hB_eq : B = MvPolynomial.C c * (MvPolynomial.X (Sum.inr ⟨s, Nat.lt_succ_self s⟩)) ^ k := by
       apply splitHom_injective K r s
       rw [map_mul, map_pow, hbs_img, huinv, huic]
-      simp [splitHom]
+      simp
     cases k with
     | zero =>
       rw [hB_eq, pow_zero, mul_one]
@@ -689,9 +652,7 @@ end FieldCase
 lemma isUnit_of_forall_notMem_prime {R : Type*} [CommRing R] {x : R}
     (hx : ∀ p : PrimeSpectrum R, x ∉ p.asIdeal) : IsUnit x := by
   by_contra hnu
-  have htop : Ideal.span ({x} : Set R) ≠ ⊤ := by
-    rw [ne_eq, Ideal.span_singleton_eq_top]
-    exact hnu
+  have htop : Ideal.span ({x} : Set R) ≠ ⊤ := by aesop
   obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal (Ideal.span ({x} : Set R)) htop
   exact hx ⟨M, hM.isPrime⟩ (hle (Ideal.subset_span (Set.mem_singleton x)))
 
@@ -717,14 +678,6 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
     refine ⟨hne, fun U hU => ?_⟩
     obtain ⟨e, f, hef_mul, hef_add, hUe, hUf⟩ :=
       PrimeSpectrum.exists_mul_eq_zero_add_eq_one_basicOpen_eq_of_isClopen hU
-    have he2 : e * e = e := by
-      have := congr_arg (e * ·) hef_add
-      simp only [mul_add, hef_mul, add_zero, mul_one] at this
-      exact this
-    have hf2 : f * f = f := by
-      have := congr_arg (f * ·) hef_add
-      simp only [mul_add, mul_comm f e, hef_mul, zero_add, mul_one] at this
-      exact this
     set D := genericResultant R r s
     have hfac : D = (MvPolynomial.C e * D + MvPolynomial.C f) *
         (MvPolynomial.C f * D + MvPolynomial.C e) := by
@@ -735,8 +688,7 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
               MvPolynomial.C (e * e + f * f) * D + MvPolynomial.C (f * e) := by
               simp only [map_mul, map_add]
               ring
-        _ = MvPolynomial.C 0 * (D * D) + MvPolynomial.C (e + f) * D + MvPolynomial.C 0 := by
-              rw [hef_mul, mul_comm f e, hef_mul, he2, hf2]
+        _ = MvPolynomial.C 0 * (D * D) + MvPolynomial.C (e + f) * D + MvPolynomial.C 0 := by grind
         _ = D := by rw [hef_add]; simp
     rcases hirr.isUnit_or_isUnit hfac with hu1 | hu2
     · left
@@ -748,9 +700,9 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
       have he0 : e = 0 := by
         obtain ⟨u, hu⟩ := hc
         calc
-          e = e * (f * (u⁻¹ : Rˣ)) := by rw [← hu, Units.mul_inv, mul_one]
+          e = e * (f * (u⁻¹ : Rˣ)) := by aesop
           _ = (e * f) * (u⁻¹ : Rˣ) := by ring
-          _ = 0 := by rw [hef_mul, zero_mul]
+          _ = 0 := by grind
       rw [hUe, he0]
       simp
     · right
@@ -762,12 +714,10 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
       have hf0 : f = 0 := by
         obtain ⟨u, hu⟩ := hc
         calc
-          f = f * (e * (u⁻¹ : Rˣ)) := by rw [← hu, Units.mul_inv, mul_one]
+          f = f * (e * (u⁻¹ : Rˣ)) := by aesop
           _ = (e * f) * (u⁻¹ : Rˣ) := by ring
-          _ = 0 := by rw [hef_mul, zero_mul]
-      have hUc : Uᶜ = ∅ := by
-        rw [hUf, hf0]
-        simp
+          _ = 0 := by grind
+      have hUc : Uᶜ = ∅ := by aesop
       exact Set.compl_empty_iff.mp hUc
   · intro hconn
     have hne : Nonempty (PrimeSpectrum R) := hconn.toNonempty
@@ -786,7 +736,7 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
       have hcPQ : cP * cQ = 0 := by
         have h0 := congr_arg MvPolynomial.constantCoeff hPQ
         rw [map_mul, MvPolynomial.constantCoeff_eq, genericResultant_coeff_zero r s hr] at h0
-        exact h0.symm
+        grind
       have hfiber : ∀ p : PrimeSpectrum R,
           (cP ∉ p.asIdeal ∧ ∀ d ≠ 0, P.coeff d ∈ p.asIdeal) ∨
           (cQ ∉ p.asIdeal ∧ ∀ d ≠ 0, Q.coeff d ∈ p.asIdeal) := by
@@ -809,35 +759,26 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
           · intro hmem
             have h0 : (MvPolynomial.map π P).coeff 0 = 0 := by
               rw [MvPolynomial.coeff_map]
-              exact (hker cP).mpr hmem
+              grind
             rw [h0] at huP
             exact not_isUnit_zero huP.1
-          · intro d hd
-            have hnil := huP.2 d hd
-            rw [MvPolynomial.coeff_map] at hnil
-            exact (hker (P.coeff d)).mp (IsReduced.eq_zero _ hnil)
+          · simp_all [MvPolynomial.coeff_map]
         · right
           rw [MvPolynomial.isUnit_iff] at huQ
           refine ⟨?_, ?_⟩
           · intro hmem
             have h0 : (MvPolynomial.map π Q).coeff 0 = 0 := by
               rw [MvPolynomial.coeff_map]
-              exact (hker cQ).mpr hmem
+              grind
             rw [h0] at huQ
             exact not_isUnit_zero huQ.1
-          · intro d hd
-            have hnil := huQ.2 d hd
-            rw [MvPolynomial.coeff_map] at hnil
-            exact (hker (Q.coeff d)).mp (IsReduced.eq_zero _ hnil)
+          · simp_all [MvPolynomial.coeff_map]
       have hcompl : (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R))ᶜ =
           (PrimeSpectrum.basicOpen cQ : Set (PrimeSpectrum R)) := by
         ext p
         simp only [Set.mem_compl_iff, SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, not_not]
         constructor
-        · intro hcPp
-          rcases hfiber p with ⟨hnot, _⟩ | ⟨hnot, _⟩
-          · exact absurd hcPp hnot
-          · exact hnot
+        · grind
         · intro hcQp
           exact (p.isPrime.mem_or_mem (hcPQ ▸ p.asIdeal.zero_mem)).resolve_right hcQp
       have hclopen : IsClopen (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R)) := by
@@ -848,8 +789,7 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
       · right
         have hQuniv : ∀ p : PrimeSpectrum R, cQ ∉ p.asIdeal := by
           intro p
-          have hp : p ∈ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R))ᶜ := by
-            simp [hempty]
+          have hp : p ∈ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R))ᶜ := by grind
           rw [hcompl] at hp
           exact (PrimeSpectrum.mem_basicOpen cQ p).mp hp
         rw [MvPolynomial.isUnit_iff]
@@ -857,9 +797,7 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
         apply isNilpotent_of_forall_mem_prime
         intro p
         have hcPp : cP ∈ p.asIdeal := by
-          have hp : p ∉ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R)) := by
-            rw [hempty]
-            exact Set.notMem_empty p
+          have hp : p ∉ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R)) := by grind
           simpa [PrimeSpectrum.mem_basicOpen] using hp
         rcases hfiber p with ⟨hnot, _⟩ | ⟨_, hall⟩
         · exact absurd hcPp hnot
@@ -867,18 +805,14 @@ lemma main_proof : ∀ (R : Type*) [CommRing R] (r s : ℕ), 0 < r → 0 < s →
       · left
         have hPuniv : ∀ p : PrimeSpectrum R, cP ∉ p.asIdeal := by
           intro p
-          have hp : p ∈ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R)) := by
-            rw [huniv]
-            trivial
+          have hp : p ∈ (PrimeSpectrum.basicOpen cP : Set (PrimeSpectrum R)) := by grind
           exact (PrimeSpectrum.mem_basicOpen cP p).mp hp
         rw [MvPolynomial.isUnit_iff]
         refine ⟨isUnit_of_forall_notMem_prime hPuniv, fun d hd => ?_⟩
         apply isNilpotent_of_forall_mem_prime
         intro p
         have hcQp : cQ ∈ p.asIdeal := by
-          have hp : p ∉ (PrimeSpectrum.basicOpen cQ : Set (PrimeSpectrum R)) := by
-            rw [← hcompl, huniv, Set.compl_univ]
-            exact Set.notMem_empty p
+          have hp : p ∉ (PrimeSpectrum.basicOpen cQ : Set (PrimeSpectrum R)) := by grind
           simpa [PrimeSpectrum.mem_basicOpen] using hp
         rcases hfiber p with ⟨_, hall⟩ | ⟨hnot, _⟩
         · exact hall d hd
