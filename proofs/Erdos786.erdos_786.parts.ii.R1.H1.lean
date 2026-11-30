@@ -1,7 +1,8 @@
 import OMAReductions.R_Erdos786_erdos_786_parts_ii_R1
 import Mathlib
 
--- READY step Erdos786.erdos_786.parts.ii.R1.H1 | PR 77526 | by LB1 (claude-code, claude-opus-5-5)
+-- Original proof: LB1 (claude-code, claude-opus-5-5), PR 77526.
+-- Convergence now follows from kk tending to infinity and the standard reciprocal limit.
 
 namespace LB1e786
 open Filter Asymptotics Erdos786
@@ -50,24 +51,12 @@ theorem bridge : (∀ k : ℕ, 1 ≤ k → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤
   refine ⟨fun N => if kk N = 0 then ∅ else ((Af (kk N) N : Finset ℕ) : Set ℕ),
     fun N => if kk N = 0 then 1 else 1 / (kk N : ℝ), ?_, ?_⟩
   · apply (Asymptotics.isLittleO_one_iff ℝ).mpr
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    obtain ⟨K, hK⟩ := exists_nat_gt (1 / ε)
-    have hKpos : (0 : ℝ) < K := lt_trans (by positivity) hK
-    have hK1 : 1 ≤ K := by exact_mod_cast hKpos
-    have hKε : 1 / (K : ℝ) < ε := by
-      rw [div_lt_iff₀ hKpos]
-      have := (div_lt_iff₀ hε).1 hK
-      linarith
-    refine ⟨max K (N₀ K), fun N hN => ?_⟩
-    have hKk : K ≤ kk N := hkkle N K (le_trans (le_max_left _ _) hN)
-      (le_trans (le_max_right _ _) hN)
-    have hk0 : kk N ≠ 0 := by omega
-    show dist (if kk N = 0 then (1 : ℝ) else 1 / (kk N : ℝ)) 0 < ε
-    rw [if_neg hk0, Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
-    have hle : 1 / ((kk N : ℕ) : ℝ) ≤ 1 / (K : ℝ) :=
-      one_div_le_one_div_of_le hKpos (by exact_mod_cast hKk)
-    exact lt_of_le_of_lt hle hKε
+    have ht : Tendsto kk atTop atTop := tendsto_atTop.2 fun K =>
+      (eventually_ge_atTop (max K (N₀ K))).mono fun N hN =>
+        hkkle N K ((le_max_left _ _).trans hN) ((le_max_right _ _).trans hN)
+    apply ((tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)).comp ht).congr'
+    filter_upwards [ht.eventually_ge_atTop 1] with N hN
+    simp [show kk N ≠ 0 by omega]
   · intro N
     by_cases h0 : kk N = 0
     · simp only [if_pos h0]
