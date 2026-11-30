@@ -15,17 +15,17 @@ theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
   intro x
   by_contra! hx
   refine hx.not_ge (le_trans (by simp)
-    (card_le_card_of_injOn (fun j => (0, j)) (s := Icc 1 x) ?_ (by simp [Set.InjOn])))
+    (card_le_card_of_injOn (fun j => (0, j)) (s := Icc 1 x) ?_ (by aesop)))
   intro j hj
   simp [rosen_zero] at hj ⊢
   refine ⟨by omega, hj.1, ?_⟩
   rcases j with _ | _ | k
   · omega
   · rw [rosen_one]; omega
-  rw [← st (k + 1) (k + 2) (by omega)]
-  simp only [rosenAux, if_pos]
+  simp [rosen, rosenAux]
   apply Nat.sInf_le
   refine lt_of_le_of_lt (card_le_card fun p hp => ?_) hx
   simp at hp ⊢
   rw [st k _ (by omega), st k _ (by omega)] at hp
   omega
+
