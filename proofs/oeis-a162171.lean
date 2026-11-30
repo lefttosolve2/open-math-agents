@@ -6,8 +6,7 @@ open PowerSeries
 namespace A162171Proof
 
 lemma constCoeff_cos : constantCoeff (PowerSeries.cos ℚ) = 1 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  simp [PowerSeries.cos]
+  norm_num [← coeff_zero_eq_constantCoeff_apply, PowerSeries.cos]
 
 lemma rescale_cos : rescale (-1 : ℚ) (PowerSeries.cos ℚ) = PowerSeries.cos ℚ := by
   ext n
@@ -129,18 +128,12 @@ lemma key (i : ℕ) :
   rw [Finset.sum_congr rfl fun j hj => term_eq i j (by simp at hj; omega)]
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_ite_eq' (Finset.range (i + 1)) i,
     if_pos (by simp)]
-  have hmul : ∑ j ∈ Finset.range (i + 1), coeff j ((X : PowerSeries ℚ) ^ 2 * (PowerSeries.cos ℚ)⁻¹) *
-      coeff (i - j) (PowerSeries.cos ℚ - PowerSeries.sin ℚ) =
-      coeff i ((X : PowerSeries ℚ) ^ 2 * (PowerSeries.cos ℚ)⁻¹ * (PowerSeries.cos ℚ - PowerSeries.sin ℚ)) := by
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun a b => coeff a ((X : PowerSeries ℚ) ^ 2 * (PowerSeries.cos ℚ)⁻¹) *
-        coeff b (PowerSeries.cos ℚ - PowerSeries.sin ℚ))]
-  rw [hmul, ← map_add]
+  rw [← Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun a b => (coeff a _ : ℚ) * coeff b _), ← coeff_mul, ← map_add]
   have hinv := PowerSeries.mul_inv_cancel (PowerSeries.cos ℚ) (by rw [constCoeff_cos]; norm_num)
   have hid : (X : PowerSeries ℚ) ^ 2 * (PowerSeries.cos ℚ)⁻¹ * (PowerSeries.cos ℚ - PowerSeries.sin ℚ) +
       X ^ 2 * PowerSeries.sin ℚ * (PowerSeries.cos ℚ)⁻¹ = X ^ 2 := by
-    calc _ = X ^ 2 * (PowerSeries.cos ℚ * (PowerSeries.cos ℚ)⁻¹) := by ring
-      _ = X ^ 2 := by rw [hinv, mul_one]
+    linear_combination (X ^ 2 : PowerSeries ℚ) * hinv
   rw [hid, coeff_X_pow]
   split_ifs with h
   · subst h; norm_num [Nat.factorial]
