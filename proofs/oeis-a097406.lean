@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a097406
-import Mathlib
 
 /-!
 # OEIS A097406: primitive prime factors of `2^n - 1` are `≡ 1 (mod n)`
@@ -21,18 +20,13 @@ namespace OMA.A097406
 /-- `p ∣ 2^m - 1` iff `2^m = 1` in `ZMod p`. -/
 lemma dvd_iff (p m : ℕ) : p ∣ 2 ^ m - 1 ↔ (2 : ZMod p) ^ m = 1 := by
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub Nat.one_le_two_pow]
-  push_cast
-  exact sub_eq_zero
+  grind
 
 /-- If the order of `2` modulo the prime `p` is `n ≥ 1`, then `p = k n + 1`. -/
 lemma of_order (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime) (ho : orderOf (2 : ZMod p) = n) :
     ∃ k : ℕ, p = k * n + 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := by
-    intro h0
-    have h1 : (2 : ZMod p) ^ n = 1 := by rw [← ho]; exact pow_orderOf_eq_one _
-    rw [h0, zero_pow (by omega)] at h1
-    exact zero_ne_one h1
+  have h2 : (2 : ZMod p) ≠ 0 := by aesop
   obtain ⟨k, hk⟩ : n ∣ p - 1 := ho ▸ ZMod.orderOf_dvd_card_sub_one h2
   exact ⟨k, by have := hp.pos; rw [mul_comm] at hk; omega⟩
 
