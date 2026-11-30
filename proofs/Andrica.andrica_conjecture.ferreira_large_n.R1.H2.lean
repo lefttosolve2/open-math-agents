@@ -6,7 +6,7 @@ two-interval argument of ivillar (PR 5582). The lower endpoint need not
 be prime. Specializing it to a prime gives the square-root gap.
 -/
 
-private theorem prime_in_short_interval {p x : ℕ} (lower : x^2 ≤ p)
+theorem prime_in_short_interval {p x : ℕ} (lower : x^2 ≤ p)
     (upper : p < (x+1)^2)
     (left : ∃ q ∈ Finset.Ioo ((x+1)*x) ((x+1)^2), q.Prime)
     (right : ∃ q ∈ Finset.Ioo ((x+1)^2) ((x+1)*(x+2)), q.Prime) :
@@ -15,8 +15,8 @@ private theorem prime_in_short_interval {p x : ℕ} (lower : x^2 ≤ p)
   obtain ⟨a, ha, pa⟩ := left
   obtain ⟨b, hb, pb⟩ := right
   by_cases h : p ≤ (x+1)*x
-  · exact ⟨a, pa, h.trans_lt ha.1, by nlinarith [ha.2]⟩
-  · exact ⟨b, pb, upper.trans hb.1, by nlinarith [hb.2, lt_of_not_ge h]⟩
+  · grind
+  · grind
 
 theorem OMA.solution : OMA.R_Andrica_andrica_conjecture_ferreira_large_n_R1.H2 := by
   intro X intervals n start
