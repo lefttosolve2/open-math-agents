@@ -11,9 +11,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a067360.main := by
     push_cast
     rw [show 2 * (n + 1 : ℝ) * t = 2 * n * t + 2 * t by ring, Real.sin_add, Real.cos_add,
       Real.sin_two_mul, Real.cos_two_mul, hs]
-    generalize 2 * (n : ℝ) * t = x
-    exact ⟨by linear_combination 17 ^ n * (34 * Real.sin x + 17 / 2 * Real.cos x) * q,
-      by linear_combination 17 ^ n * (34 * Real.cos x - 17 / 2 * Real.sin x) * q⟩
+    grind
   have P (e : ℂ) (he : e ^ 2 = -1) (n : ℕ) : (15 + 8 * e) ^ n = c n + a n * e := by
     induction n with
     | zero => simp [a, c]
