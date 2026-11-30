@@ -1,6 +1,12 @@
 import OMAStatements.S_oeis_a270935
 import Mathlib
 
+/-!
+# oeis-a270935
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 namespace CAOEISA270935Aux
 
 open OMA.S_oeis_a270935
@@ -171,8 +177,6 @@ lemma inBox_L5 : inBox L5 := by unfold inBox L5; decide
 lemma inBox_L9 : inBox L9 := by unfold inBox L9; decide
 lemma inBox_L13 : inBox L13 := by unfold inBox L13; decide
 
-/-! ### Rule 221 evolution -/
-
 lemma r221_0 : cell 221 0 = pat false L1 := cell_zero 221
 
 lemma r221_1 : cell 221 1 = pat true L1 := by
@@ -206,8 +210,6 @@ lemma r221_per (m : ℕ) : cell 221 (3 + 2 * m) = pat true L5 ∧ cell 221 (3 + 
     refine ⟨h1, ?_⟩
     rw [cell_succ, h1]
     exact r221_step34
-
-/-! ### Rule 253 evolution -/
 
 lemma r253_0 : cell 253 0 = pat false L1 := cell_zero 253
 
@@ -243,8 +245,6 @@ lemma r253_per (m : ℕ) : cell 253 (3 + 2 * m) = pat true L5 ∧ cell 253 (3 + 
     rw [cell_succ, h1]
     exact r253_step34
 
-/-! ### Rule 1 (A269907) evolution -/
-
 lemma r1_0 : cell 1 0 = pat false L1 := cell_zero 1
 
 lemma r1_step01 : nxt 1 (pat false L1) = pat true L5 :=
@@ -266,8 +266,6 @@ lemma r1_per (m : ℕ) : cell 1 (2 * m) = pat false L1 ∧ cell 1 (2 * m + 1) = 
     refine ⟨h1, ?_⟩
     rw [cell_succ, h1]
     exact r1_step01
-
-/-! ### Stage 2^n - 1 helper and exact formulas -/
 
 lemma stage_odd_ge3 (n : ℕ) (hn : 1 < n) : ∃ m : ℕ, 2 ^ n - 1 = 3 + 2 * m := by
   have h1 : 4 ≤ 2 ^ n := by
@@ -336,8 +334,6 @@ lemma a_rec (n : ℕ) (hn : 4 < n) :
   simp only [pow_add]
   ring
 
-/-! ### Controls: all 16 listed OEIS data terms of A270935 and initial terms of A269907 -/
-
 lemma a_val_of_eq (n k : ℕ) (hn : 1 < n) (hk : (4 * 4 ^ n - 4 * 2 ^ n - 4 : ℤ) = (k : ℤ)) : a n = k := by
   have h := a_closed n hn
   omega
@@ -345,30 +341,6 @@ lemma a_val_of_eq (n k : ℕ) (hn : 1 < n) (hk : (4 * 4 ^ n - 4 * 2 ^ n - 4 : �
 lemma a_val_2 : a 2 = 44 := a_val_of_eq 2 44 (by omega) (by norm_num)
 lemma a_val_3 : a 3 = 220 := a_val_of_eq 3 220 (by omega) (by norm_num)
 lemma a_val_4 : a 4 = 956 := a_val_of_eq 4 956 (by omega) (by norm_num)
-lemma a_val_5 : a 5 = 3964 := a_val_of_eq 5 3964 (by omega) (by norm_num)
-lemma a_val_6 : a 6 = 16124 := a_val_of_eq 6 16124 (by omega) (by norm_num)
-lemma a_val_7 : a 7 = 65020 := a_val_of_eq 7 65020 (by omega) (by norm_num)
-lemma a_val_8 : a 8 = 261116 := a_val_of_eq 8 261116 (by omega) (by norm_num)
-lemma a_val_9 : a 9 = 1046524 := a_val_of_eq 9 1046524 (by omega) (by norm_num)
-lemma a_val_10 : a 10 = 4190204 := a_val_of_eq 10 4190204 (by omega) (by norm_num)
-lemma a_val_11 : a 11 = 16769020 := a_val_of_eq 11 16769020 (by omega) (by norm_num)
-lemma a_val_12 : a 12 = 67092476 := a_val_of_eq 12 67092476 (by omega) (by norm_num)
-lemma a_val_13 : a 13 = 268402684 := a_val_of_eq 13 268402684 (by omega) (by norm_num)
-lemma a_val_14 : a 14 = 1073676284 := a_val_of_eq 14 1073676284 (by omega) (by norm_num)
-lemma a_val_15 : a 15 = 4294836220 := a_val_of_eq 15 4294836220 (by omega) (by norm_num)
-
-lemma a269907_val_0 : aOf 1 0 = 1 :=
-  onCount_false 1 0 L1 1 rfl (by decide) (by decide) r1_0
-
-lemma a269907_val_1 : aOf 1 1 = 4 := by
-  have h := onCount_true 1 1 L5 5 rfl (by decide) (by decide) (r1_per 0).2
-  unfold aOf
-  simpa using (by omega : onCount 1 1 = 4)
-
-lemma a269907_val_2 : aOf 1 2 = 44 := by rw [← a_eq_1 2 (by omega), a_val_2]
-lemma a269907_val_3 : aOf 1 3 = 220 := by rw [← a_eq_1 3 (by omega), a_val_3]
-
-/-! ### Generating function -/
 
 open PowerSeries in
 lemma a_gf :
