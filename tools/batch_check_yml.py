@@ -42,6 +42,10 @@ concurrency:
   group: batch-check
   cancel-in-progress: false
 jobs:
+  warm:
+    # Build the trusted cache once before admitting any proof-checking shard.
+    # The reusable workflow returns quickly when the exact cache already exists.
+    uses: ./.github/workflows/warm-lean-cache.yml
   census:
     # what the shards must not check again: heads this checker answered (every shard's artifact, whatever the shard
     # count was) and heads check-proof rejected (tools/batch_census.sh)
@@ -67,7 +71,7 @@ jobs:
           path: ${{{{ runner.temp }}}}/bcensus/
           retention-days: 7
   check:
-    needs: census
+    needs: [census, warm]
     runs-on: ubuntu-latest
     timeout-minutes: {JOB_MINUTES + 45}
     strategy:
@@ -182,8 +186,9 @@ TAIL = """      - name: Stop
 """
 
 TRIAL = f"""  early:
-    # Admit one worker alongside the census. It can prepare its sandbox and restore
-    # Lean while the census is queued. No artifact means no worker or shard upload.
+    # Once the cache is ready, admit one worker alongside the census.
+    # No artifact means no worker or shard upload.
+    needs: warm
     if: github.event_name == 'workflow_dispatch' && inputs.early_shard
     runs-on: ubuntu-latest
     timeout-minutes: {JOB_MINUTES + 45}
@@ -198,8 +203,8 @@ TRIAL = f"""  early:
     # A miss releases its runner. The usual worker uses the current census after it
     # succeeds. Once the early worker starts, only it can publish this shard.
     name: check (${{{{ matrix.shard }}}})
-    needs: [census, early]
-    if: ${{{{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}}}
+    needs: [census, early, warm]
+    if: ${{{{ always() && !cancelled() && needs.census.result == 'success' && needs.warm.result == 'success' && needs.early.outputs.started != 'yes' }}}}
     runs-on: ubuntu-latest
     timeout-minutes: {JOB_MINUTES + 45}
     strategy:

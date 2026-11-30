@@ -14,6 +14,7 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
@@ -69,3 +70,22 @@ jobs:
             /mnt/oma/elan
             /mnt/oma/fc/.lake
           key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
+      - name: Verify shared cache readiness
+        id: ready
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
+          lookup-only: true
+          fail-on-cache-miss: true
+      - name: Require an exact shared cache
+        env:
+          CACHE_HIT: ${{ steps.ready.outputs.cache-hit }}
+        run: |
+          # A cache save or lookup can return a warning without failing its step.
+          if [ "$CACHE_HIT" != true ]; then
+            echo "::error::Exact Lean cache is unavailable; batch shards cannot start."
+            exit 1
+          fi
