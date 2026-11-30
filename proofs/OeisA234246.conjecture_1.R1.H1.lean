@@ -15,11 +15,7 @@ theorem pos_of_witness (n k r : ℕ) (hk1 : 1 ≤ k) (hkn : k < n)
     (f := fun k => (let m := k * (n - k).totient + 1
       if ∃ r ≤ m, r * r = m then 1 else 0))
     (fun i _ => Nat.zero_le _) (Finset.mem_Ico.mpr ⟨hk1, hkn⟩))
-  have hrle : r ≤ k * (n - k).totient + 1 := by
-    rw [← hr]
-    rcases Nat.eq_zero_or_pos r with h0 | h0
-    · simp [h0]
-    · exact Nat.le_mul_of_pos_left r h0
+  have hrle : r ≤ k * (n - k).totient + 1 := by nlinarith
   simp only
   rw [if_pos ⟨r, hrle, hr⟩]
   exact Nat.one_pos
@@ -37,11 +33,7 @@ theorem OMA.solution : OMA.R_OeisA234246_conjecture_1_R1.H1 := by
     apply pos_of_witness _ (c ^ 2 * j.totient - 2 * c) (c * j.totient - 1) (by omega) (by omega)
     rw [Nat.add_sub_cancel]
     generalize j.totient = f at hlt ⊢
-    have h2 : 2 ≤ c * f := by
-      by_contra h
-      push_neg at h
-      have : c ^ 2 * f ≤ 2 * c := by nlinarith
-      omega
+    have h2 : 2 ≤ c * f := by nlinarith
     have hle : 2 * c ≤ c ^ 2 * f := hlt.le
     have h1 : 1 ≤ c * f := by omega
     zify [hle, h1]
