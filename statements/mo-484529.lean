@@ -15,7 +15,7 @@ that every direct summand admits a decomposition into indecomposable modules.
 
 namespace OMA.S_mo_484529
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v w
 
@@ -36,7 +36,7 @@ noncomputable def representableLeft (X : C) : C ⥤ ModuleCat.{v} K :=
 def IsCoproductOfRepresentables
     (M : C ⥤ ModuleCat.{v} K) : Prop :=
   ∃ (I : Type v) (x : I → C),
-    Nonempty (M ≅ ⨁ fun i => representableLeft K C (x i))
+    Nonempty (M ≅ ∐ fun i => representableLeft K C (x i))
 
 /-- A module is a direct summand of another module. -/
 def IsDirectSummand (P M : C ⥤ ModuleCat.{v} K) : Prop :=
@@ -46,7 +46,7 @@ def IsDirectSummand (P M : C ⥤ ModuleCat.{v} K) : Prop :=
 def HasIndecomposableDecomposition
     (P : C ⥤ ModuleCat.{v} K) : Prop :=
   ∃ (J : Type v) (Q : J → C ⥤ ModuleCat.{v} K),
-    Nonempty (P ≅ ⨁ Q) ∧ ∀ j, Indecomposable (Q j)
+    Nonempty (P ≅ ∐ Q) ∧ ∀ j, Indecomposable (Q j)
 
 theorem main :
     LocallyFiniteDimensional K C →
