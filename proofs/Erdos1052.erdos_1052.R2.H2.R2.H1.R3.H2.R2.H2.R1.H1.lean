@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H2_R2_H2_R1
-import Mathlib
 -- Step Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R2.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R2.H2.R1
 -- Credit: @weed1231
 
@@ -8,8 +7,8 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H2_R2_H2_R1.H1 
   have hu0 : (∏ q ∈ (2 ^ a * c).primeFactors, (1 + q ^ (2 ^ a * c).factorization q)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun q _ => by positivity
   generalize (∏ q ∈ (2 ^ a * c).primeFactors, (1 + q ^ (2 ^ a * c).factorization q)) = u at hbal hu0 ⊢
-  have hc0 : c ≠ 0 := by rcases hc with ⟨k, rfl⟩; omega
-  have hcodd : ¬ 2 ∣ c := by rcases hc with ⟨k, rfl⟩; omega
+  have hc0 : c ≠ 0 := by grind
+  have hcodd : ¬ 2 ∣ c := by grind
   have hb0 : 2 ^ a * c ≠ 0 := mul_ne_zero (pow_ne_zero _ two_ne_zero) hc0
   have hP1 : (∏ p ∈ S, (1 + p)) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p _ => by positivity
   have hP : (∏ p ∈ S, p) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p hp => (hS p hp).1.ne_zero
@@ -17,8 +16,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H1_R3_H2_R2_H2_R1.H1 
     intro h
     obtain ⟨p, hp, h2p⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime _).1 h
     have e : 2 = p := (Nat.prime_dvd_prime_iff_eq Nat.prime_two (hS p hp).1).1 h2p
-    subst e
-    exact (hS 2 hp).2 (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) c)
+    grind
   have hS1 : (∏ p ∈ S, (1 + p)).factorization 2 = ∑ p ∈ S, (1 + p).factorization 2 := by
     rw [Nat.factorization_prod (fun p _ => by positivity), Finsupp.finsetSum_apply]
   have hv := congrArg (fun x => x.factorization 2) hbal
