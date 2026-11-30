@@ -1,16 +1,37 @@
 import OMAReductions.R_mo_280192_R1
 
-/-!
-Step `mo-280192.R1.H1`: the finite range `2 ≤ k ≤ 4096` of MathOverflow 280192.
+set_option maxHeartbeats 4000000 in
+private def chk : ℕ → ℕ → ℕ → Bool
+  | 0, _, _ => true
+  | n + 1, A, B =>
+      let m := (A - 1) / B + 1
+      decide (A + m ≤ B * m) && chk n (3 * A) (2 * B)
 
-For `k = i + 2` and `m = (3^k - 1) / 2^k + 1`, the least multiple `2^k * m` of `2^k` that is at
-least `3^k` leaves room for `m` itself: `3^k + m ≤ 2^k * m`. Writing `3^k = q * 2^k + r`, this is
-the ideal-Waring condition `q + r < 2^k`. All 4095 cases are checked by evaluation in the Lean
-kernel (`decide +kernel`; the 4095-deep decision procedure needs a larger `maxRecDepth`):
-no `native_decide`, no extra axioms.
--/
+set_option maxHeartbeats 4000000 in
+private lemma chk_sound (n A B : ℕ) (h : chk n A B = true) :
+    ∀ j < n, A * 3 ^ j + ((A * 3 ^ j - 1) / (B * 2 ^ j) + 1) ≤
+      (B * 2 ^ j) * ((A * 3 ^ j - 1) / (B * 2 ^ j) + 1) := by
+  induction n generalizing A B with
+  | zero =>
+      intro j hj
+      omega
+  | succ n ih =>
+      intro j hj
+      simp only [chk, Bool.and_eq_true] at h
+      obtain ⟨h0, hrest⟩ := h
+      cases j with
+      | zero =>
+          simpa using h0
+      | succ j' =>
+          have hj' : j' < n := by omega
+          have hstep := ih (3 * A) (2 * B) hrest j' hj'
+          convert hstep using 2 <;> ring_nf
 
-set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 20000 in
 theorem OMA.solution : OMA.R_mo_280192_R1.H1 := by
-  unfold OMA.R_mo_280192_R1.H1
-  decide +kernel
+  intro i
+  have h := chk_sound 4095 9 4 (by decide) i.val i.isLt
+  have e1 : 9 * 3 ^ i.val = 3 ^ (i.val + 2) := by ring_nf
+  have e2 : 4 * 2 ^ i.val = 2 ^ (i.val + 2) := by ring_nf
+  simpa [e1, e2] using h
