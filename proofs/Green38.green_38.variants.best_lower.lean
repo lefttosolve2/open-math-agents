@@ -1,13 +1,12 @@
 import FormalConjectures.GreensOpenProblems.«38»
 
-/-! The 367 words are from the Appendix of Polak and Schrijver, New lower bound on the Shannon capacity of C₇ from circular graphs, Information Processing Letters 143 (2019). -/
+/-! The 367 words are from the Appendix of Polak and Schrijver, IPL 143 (2019). -/
 
-namespace C7Seed
-open scoped Pointwise
+section
+open Green38 Filter
+open scoped Pointwise Topology
 
--- Polak and Schrijver, IPL 143 (2019), Appendix. Decimal digits give coordinates,
--- read from right to left, so a missing leading zero is retained by the decoder.
-def codes : List ℕ := [
+private def codes : List ℕ := [
     2020, 2112, 2204, 2306, 2461, 2553, 3645, 3040, 3032, 3124, 3226, 3311,
     3403, 14144, 14231, 14323, 14415, 14510, 15602, 15064, 15166, 15251, 15343, 15430,
     15522, 16614, 16016, 16101, 16263, 16355, 16450, 16542, 10636, 10021, 10113, 10205,
@@ -40,167 +39,87 @@ def codes : List ℕ := [
     41246, 42530, 43514, 45641, 50531, 51456, 52400, 52563, 53050, 53142, 53320, 53412,
     56340, 61505, 62425, 64154, 64340, 65105, 66025]
 
-def decode (n : ℕ) (i : Fin 5) : ZMod 7 := ((n / 10^i.val) % 10 : ℕ)
+private def decode (n : ℕ) (i : Fin 5) : ZMod 7 := ((n / 10 ^ i.val) % 10 : ℕ)
+private def sep (x y : Fin 5 → ZMod 7) : Prop := ∃ i : Fin 5, x i - y i ∉ ({-1, 0, 1} : Finset (ZMod 7))
+private instance : Std.Symm sep := ⟨fun _ _ ⟨i, hi⟩ =>
+  ⟨i, (by decide : ∀ a b : ZMod 7, a - b ∉ ({-1, 0, 1} : Finset (ZMod 7)) → b - a ∉ ({-1, 0, 1} : Finset (ZMod 7))) _ _ hi⟩⟩
 
-def separated (x y : Fin 5 → ZMod 7) : Prop :=
-  ∃ i : Fin 5, x i - y i ∉ ({-1,0,1} : Finset (ZMod 7))
+private def far (x y : ℕ) : Bool :=
+  (List.finRange 5).any fun i => let d := (x / 10 ^ i.val % 10 + 7 - y / 10 ^ i.val % 10) % 7; 2 ≤ d && d ≤ 5
 
-instance (x y : Fin 5 → ZMod 7) : Decidable (separated x y) := by
-  unfold separated
-  infer_instance
-
-lemma symm7 : ∀ a b : ZMod 7, a - b ∉ ({-1,0,1} : Finset (ZMod 7)) →
-    b - a ∉ ({-1,0,1} : Finset (ZMod 7)) := by decide
-
-instance : Std.Symm separated := ⟨fun _ _ ⟨i,hi⟩ => ⟨i, symm7 _ _ hi⟩⟩
-
-def words := codes.map decode
-
--- Check decimal digits directly; the correctness bridge below has only 100
--- cases, independently of the length of the code.
-def digitFar (a b : ℕ) : Bool :=
-  let d := (a + 7 - b) % 7
-  2 ≤ d && d ≤ 5
-
-def far (x y : ℕ) : Bool :=
-  (List.finRange 5).any fun i => digitFar (x / 10^i.val % 10) (y / 10^i.val % 10)
-
-theorem digit_sound : ∀ a b : Fin 10, digitFar a b = true →
-    ((a.val : ZMod 7) - (b.val : ZMod 7)) ∉ ({-1,0,1} : Finset (ZMod 7)) := by
-  decide +kernel
-
-lemma far_sound (x y : ℕ) (h : far x y = true) : separated (decode x) (decode y) := by
-  obtain ⟨i, -, h⟩ := List.any_eq_true.mp h
-  exact ⟨i, digit_sound ⟨_, Nat.mod_lt _ (by decide)⟩ ⟨_, Nat.mod_lt _ (by decide)⟩ h⟩
-
-def valid : List ℕ → Bool
+private def valid : List ℕ → Bool
   | [] => true
   | x :: xs => xs.all (far x) && valid xs
 
-lemma valid_sound (xs : List ℕ) (h : valid xs = true) :
-    (xs.map decode).Pairwise separated := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
+private theorem dsound : ∀ a b : Fin 10, (let d := (a.val + 7 - b.val) % 7; 2 ≤ d && d ≤ 5) = true →
+    ((a.val : ZMod 7) - (b.val : ZMod 7)) ∉ ({-1, 0, 1} : Finset (ZMod 7)) := by decide +kernel
+
+private lemma vsound : ∀ xs, valid xs = true → (xs.map decode).Pairwise sep
+  | [], _ => by simp
+  | x :: xs, h => by
     have hx : xs.all (far x) = true ∧ valid xs = true := by simpa [valid] using h
-    apply List.pairwise_cons.mpr
-    refine ⟨?_, ih hx.2⟩
-    intro v hv
-    obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hv
-    exact far_sound x y (List.all_eq_true.mp hx.1 y hy)
+    refine List.pairwise_cons.mpr ⟨fun v hv => ?_, vsound xs hx.2⟩
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hv
+    obtain ⟨i, -, hi⟩ := List.any_eq_true.mp (List.all_eq_true.mp hx.1 y hy)
+    exact ⟨i, dsound ⟨_, Nat.mod_lt _ (by decide)⟩ ⟨_, Nat.mod_lt _ (by decide)⟩ hi⟩
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 4000000 in
-theorem checked : words.Pairwise separated :=
-  valid_sound codes (by decide +kernel)
+private theorem checked : (codes.map decode).Pairwise sep := vsound codes (by decide +kernel)
 
-lemma certificate_of_list (xs : List (Fin 5 → ZMod 7))
-    (hpair : xs.Pairwise separated) (hlen : xs.length = 367) :
-    ∃ A : Finset (Fin 5 → ZMod 7), A.card = 367 ∧ Green38.IntersectsOnlyAtZero A := by
-  have hn : xs.Nodup := hpair.imp (fun {x y} h he => by
-    obtain ⟨i,hi⟩ := h
-    exact hi (by simp [he]))
-  refine ⟨xs.toFinset, (List.toFinset_card_of_nodup hn).trans hlen, ?_⟩
-  intro d hd hclose
-  obtain ⟨x,hx,y,hy,rfl⟩ := Finset.mem_sub.mp hd
-  by_cases h : x = y
-  · simp [h]
-  obtain ⟨i,hi⟩ := hpair.forall (List.mem_toFinset.mp hx) (List.mem_toFinset.mp hy) h
-  exact False.elim (hi (hclose i))
+private lemma vprod {a b m n : ℕ} (ha : a ∈ ValidCardinalities m) (hb : b ∈ ValidCardinalities n) :
+    a * b ∈ ValidCardinalities (m + n) := by
+  classical
+  obtain ⟨A, hA, rfl⟩ := ha; obtain ⟨B, hB, rfl⟩ := hb
+  let pair : ((Fin m → ZMod 7) × (Fin n → ZMod 7)) ↪ (Fin (m + n) → ZMod 7) :=
+    ⟨fun p => Fin.append p.1 p.2, fun ⟨x, y⟩ ⟨x', y'⟩ eq => Prod.ext
+      (funext fun i => by simpa using congrFun eq (Fin.castAdd n i))
+      (funext fun i => by simpa using congrFun eq (Fin.natAdd m i))⟩
+  refine ⟨(A ×ˢ B).map pair, fun z hz close => ?_, by simp⟩
+  obtain ⟨v, hv, w, hw, rfl⟩ := Finset.mem_sub.mp hz
+  obtain ⟨⟨x, y⟩, hxy, rfl⟩ := Finset.mem_map.mp hv; obtain ⟨⟨x', y'⟩, hxy', rfl⟩ := Finset.mem_map.mp hw
+  obtain ⟨hx, hy⟩ := Finset.mem_product.mp hxy; obtain ⟨hx', hy'⟩ := Finset.mem_product.mp hxy'
+  change ∀ i, Fin.append x y i - Fin.append x' y' i ∈ ({-1, 0, 1} : Finset (ZMod 7)) at close
+  have e₁ : x = x' := sub_eq_zero.mp <| hA (x - x') (Finset.mem_sub.mpr ⟨x, hx, x', hx', rfl⟩) fun i => by
+    simpa only [Fin.append_left, Pi.sub_apply] using close (Fin.castAdd n i)
+  have e₂ : y = y' := sub_eq_zero.mp <| hB (y - y') (Finset.mem_sub.mpr ⟨y, hy, y', hy', rfl⟩) fun i => by
+    simpa only [Fin.append_right, Pi.sub_apply] using close (Fin.natAdd m i)
+  subst x' y'; exact sub_self _
+
+private lemma cert_of_list (xs : List (Fin 5 → ZMod 7)) (hp : xs.Pairwise sep) (hl : xs.length = 367) :
+    367 ∈ ValidCardinalities 5 := by
+  have hn : xs.Nodup := hp.imp fun ⟨i, hi⟩ he => hi (by simp [he])
+  refine ⟨xs.toFinset, fun d hd hclose => ?_, (List.toFinset_card_of_nodup hn).trans hl⟩
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hd
+  by_cases h : x = y; · simp [h]
+  obtain ⟨i, hi⟩ := hp.forall (List.mem_toFinset.mp hx) (List.mem_toFinset.mp hy) h
+  exact (hi (hclose i)).elim
 
 set_option maxRecDepth 8000 in
-lemma certificate : ∃ A : Finset (Fin 5 → ZMod 7),
-    A.card = 367 ∧ Green38.IntersectsOnlyAtZero A :=
-  certificate_of_list words checked (by rw [words, List.length_map]; rfl)
+private lemma seed_valid : 367 ∈ ValidCardinalities 5 :=
+  cert_of_list (codes.map decode) checked (by rw [List.length_map]; rfl)
 
-end C7Seed
-
-namespace C7Amplify
-
-open Green38 Filter
-open scoped Pointwise Topology
-
-lemma separate {n : ℕ} {A : Finset (Fin n → ZMod 7)} (h : IntersectsOnlyAtZero A)
-    {x y} (hx : x ∈ A) (hy : y ∈ A)
-    (hxy : ∀ i, x i - y i ∈ ({-1, 0, 1} : Finset (ZMod 7))) : x = y :=
-  sub_eq_zero.mp (h (x-y) (Finset.mem_sub.mpr ⟨x, hx, y, hy, rfl⟩) hxy)
-
-lemma valid_product {a b m n : ℕ} (ha : a ∈ ValidCardinalities m)
-    (hb : b ∈ ValidCardinalities n) : a * b ∈ ValidCardinalities (m+n) := by
-  classical
-  obtain ⟨A, hA, rfl⟩ := ha
-  obtain ⟨B, hB, rfl⟩ := hb
-  let pair : ((Fin m → ZMod 7) × (Fin n → ZMod 7)) ↪ (Fin (m+n) → ZMod 7) :=
-    ⟨fun p => Fin.append p.1 p.2, by
-      rintro ⟨x,y⟩ ⟨x',y'⟩ eq
-      apply Prod.ext
-      · funext i
-        simpa using congrFun eq (Fin.castAdd n i)
-      · funext i
-        simpa using congrFun eq (Fin.natAdd m i)⟩
-  refine ⟨(A ×ˢ B).map pair, ?_, by simp⟩
-  rintro z hz close
-  obtain ⟨v, hv, w, hw, rfl⟩ := Finset.mem_sub.mp hz
-  obtain ⟨⟨x,y⟩, hxy, rfl⟩ := Finset.mem_map.mp hv
-  obtain ⟨⟨x',y'⟩, hxy', rfl⟩ := Finset.mem_map.mp hw
-  obtain ⟨hx,hy⟩ := Finset.mem_product.mp hxy
-  obtain ⟨hx',hy'⟩ := Finset.mem_product.mp hxy'
-  change ∀ i, Fin.append x y i - Fin.append x' y' i ∈ ({-1, 0, 1} : Finset (ZMod 7)) at close
-  have e₁ : x = x' := separate hA hx hx' fun i => by
-    simpa only [Fin.append_left] using close (Fin.castAdd n i)
-  have e₂ : y = y' := separate hB hy hy' fun i => by
-    simpa only [Fin.append_right] using close (Fin.natAdd m i)
-  subst x' y'
-  exact sub_self _
-
-lemma one_valid (n : ℕ) : 1 ∈ ValidCardinalities n := by
-  refine ⟨{0}, ?_, by simp⟩
-  rintro z hz _
-  simpa using hz
-
-lemma powers_valid {a d : ℕ} (ha : a ∈ ValidCardinalities d) (k : ℕ) :
-    a^k ∈ ValidCardinalities (d*k) := by
-  induction k with
-  | zero => simpa using one_valid 0
-  | succ k ih => simpa [Nat.mul_succ, pow_succ] using valid_product ih ha
-
-lemma padded_cardinality {a d : ℕ} (ha : a ∈ ValidCardinalities d) (n : ℕ) :
-    (a : ℝ)^(n/d) ≤ LargestAdmissibleCardinality n := by
-  have h := valid_product (powers_valid ha (n/d)) (one_valid (n%d))
-  rw [mul_one, Nat.div_add_mod] at h
-  change _ ≤ ((sSup (ValidCardinalities n) : ℕ) : ℝ)
-  exact_mod_cast le_csSup green_38.test_bound_above h
-
-lemma capacity_growth {a d : ℕ} (ha : a ∈ ValidCardinalities d) (hd : 0 < d)
-    (C : ℝ) (hC : 1 ≤ C) (hCa : C^d = a) (ε : ℝ) (he : ε ∈ Set.Ioo 0 C) :
-    ∀ᶠ n : ℕ in atTop, (C-ε)^n ≤ LargestAdmissibleCardinality n := by
-  have hCp : 0 < C := lt_of_lt_of_le zero_lt_one hC
-  have hapos : 0 < (a : ℝ) := hCa ▸ pow_pos hCp d
-  have hr : (C-ε)/C < 1 := (div_lt_one hCp).mpr (sub_lt_self _ he.1)
-  have lim := tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (sub_nonneg.mpr he.2.le) hCp.le) hr
-  filter_upwards [lim.eventually_lt_const (inv_pos.mpr hapos)] with n hn
-  have hdim : n ≤ d * (n / d) + d := by
-    have := Nat.mod_lt n hd
-    have := Nat.div_add_mod n d
-    omega
-  have hp : C^n ≤ (a : ℝ)^(n/d) * a := by
-    calc
-      C^n ≤ C^(d*(n/d)+d) := pow_le_pow_right₀ hC hdim
-      _ = _ := by rw [pow_add, pow_mul, hCa]
+theorem OMA.solution : type_of% @Green38.green_38.variants.best_lower := by
+  have hone (n : ℕ) : 1 ∈ ValidCardinalities n := ⟨{0}, fun _ hz _ => by simpa using hz, by simp⟩
+  have hpow (k : ℕ) : 367 ^ k ∈ ValidCardinalities (5 * k) := by
+    induction k with
+    | zero => simpa using hone 0
+    | succ k ih => rw [Nat.mul_succ, pow_succ]; exact vprod ih seed_valid
+  intro ε hε
+  have hC : 1 ≤ C₁ := Real.one_le_rpow (by norm_num) (by norm_num)
+  have hCa : C₁ ^ 5 = (367 : ℝ) := Real.rpow_inv_natCast_pow (by norm_num) (by decide)
+  have hCp : 0 < C₁ := lt_of_lt_of_le zero_lt_one hC
+  have lim := tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (sub_nonneg.mpr hε.2.le) hCp.le)
+    ((div_lt_one hCp).mpr (sub_lt_self _ hε.1))
+  filter_upwards [lim.eventually_lt_const (inv_pos.mpr (by norm_num : (0 : ℝ) < 367))] with n hn
+  have hpad : (367 : ℝ) ^ (n / 5) ≤ LargestAdmissibleCardinality n := by
+    have h := vprod (hpow (n / 5)) (hone (n % 5)); rw [mul_one, Nat.div_add_mod] at h
+    change _ ≤ ((sSup (ValidCardinalities n) : ℕ) : ℝ)
+    exact_mod_cast le_csSup green_38.test_bound_above h
+  have hp : C₁ ^ n ≤ (367 : ℝ) ^ (n / 5) * 367 :=
+    (pow_le_pow_right₀ hC (by omega : n ≤ 5 * (n / 5) + 5)).trans_eq (by rw [pow_add, pow_mul, hCa])
   have small := mul_le_mul_of_nonneg_right hn.le (pow_pos hCp n).le
   rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ hCp.ne')] at small
-  apply (small.trans ?_).trans (padded_cardinality ha n)
-  calc
-    (a : ℝ)⁻¹ * C^n ≤ (a : ℝ)⁻¹ * ((a : ℝ)^(n/d) * a) :=
-      mul_le_mul_of_nonneg_left hp (inv_nonneg.mpr hapos.le)
-    _ = _ := by field_simp
+  exact (small.trans <| (mul_le_mul_of_nonneg_left hp (by norm_num)).trans_eq (by field_simp)).trans hpad
 
-end C7Amplify
-
-open Green38 C7Amplify in
-theorem OMA.solution : type_of% @Green38.green_38.variants.best_lower := by
-  obtain ⟨A, hsize, hA⟩ := C7Seed.certificate
-  intro ε hε
-  apply capacity_growth (a := 367) (d := 5) ⟨A, hA, hsize⟩ (by decide) C₁ _ _ ε hε
-  · exact Real.one_le_rpow (by norm_num) (by norm_num)
-  · exact Real.rpow_inv_natCast_pow (by norm_num : (0 : ℝ) ≤ 367) (by decide : 5 ≠ 0)
+end
