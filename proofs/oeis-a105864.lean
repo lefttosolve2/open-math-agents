@@ -2,12 +2,12 @@ import OMAStatements.S_oeis_a105864
 
 open PowerSeries
 
-private theorem derivative_numeral (m : ℕ) [m.AtLeastTwo] :
+theorem derivative_numeral (m : ℕ) [m.AtLeastTwo] :
     derivative ℚ (no_index (OfNat.ofNat m : ℚ⟦X⟧)) = 0 := by
   rw [← map_ofNat C m]
   exact derivative_C
 
-private theorem coeff_X_derivative (G : ℚ⟦X⟧) (k : ℕ) :
+theorem coeff_X_derivative (G : ℚ⟦X⟧) (k : ℕ) :
     coeff k (X * derivative ℚ G) = (k : ℚ) * coeff k G := by
   cases k with
   | zero => simp
@@ -15,13 +15,11 @@ private theorem coeff_X_derivative (G : ℚ⟦X⟧) (k : ℕ) :
     rw [coeff_succ_X_mul, coeff_derivative, mul_comm]
     simp only [Nat.cast_add, Nat.cast_one]
 
-private theorem series_two_ne_zero : (2 : ℚ⟦X⟧) ≠ 0 := by
+theorem series_two_ne_zero : (2 : ℚ⟦X⟧) ≠ 0 := by
   rw [← map_ofNat C 2]
-  intro h
-  have := congrArg constantCoeff h
-  norm_num at this
+  simp
 
-private theorem generating_function_ode (c : ℚ) (T G : ℚ⟦X⟧)
+theorem generating_function_ode (c : ℚ) (T G : ℚ⟦X⟧)
     (hSq : T ^ 2 * (1 - C c * X ^ 2) = 1 - 4 * X - C c * X ^ 2)
     (hG : 2 * X * G = 1 - T) :
     (X * derivative ℚ G - C 4 * (X * (X * derivative ℚ G)) -
@@ -57,5 +55,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a105864.main := by
   simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega,
     show k + 4 - 3 = k + 1 by omega, show k + 4 - 4 = k by omega] at hc ⊢
   simp only [coeff_X_derivative, coeff_derivative] at hc
-  push_cast at hc ⊢
-  linear_combination hc
+  grind
