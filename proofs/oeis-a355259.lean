@@ -29,7 +29,6 @@ theorem evalP (k n : ℕ) : (P k).eval (n : ℚ) = (A n (k + 1) : ℚ) := by
     Nat.ascFactorial_eq_factorial_mul_choose']
   have e : n + (k + 1) - j - 1 = n + (k + 1 - j) - 1 := by omega
   rw [e]
-  have hf : ((k + 1 - j).factorial : ℚ) ≠ 0 := by positivity
   simp only [Nat.cast_mul]
   field_simp
 
@@ -51,9 +50,7 @@ theorem solve :
       (Lagrange.interpolate (Finset.range (k + 1)) (Nat.cast (R := ℚ))
         (fun m => (A m (k + 1) : ℚ))).eval (n : ℚ) = (A n (k + 1) : ℚ) := by
   intro k n
-  have hinj : Set.InjOn (Nat.cast (R := ℚ)) (Finset.range (k + 1) : Set ℕ) :=
-    Nat.cast_injective.injOn
-  rw [← Lagrange.eq_interpolate_of_eval_eq (r := fun m => (A m (k + 1) : ℚ)) (f := P k) hinj
+  rw [← Lagrange.eq_interpolate_of_eval_eq (r := fun m => (A m (k + 1) : ℚ)) (f := P k) Nat.cast_injective.injOn
     (degP k) (fun i _ => evalP k i)]
   exact evalP k n
 
