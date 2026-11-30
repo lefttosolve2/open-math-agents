@@ -107,44 +107,28 @@ lemma components (hd₄ : ¬ d ≡ 1 [ZMOD 4]) (x : (Q d)) (hx : IsIntegral ℤ 
   · push_cast at hB; linarith
 
 theorem main (hd₄ : ¬ d ≡ 1 [ZMOD 4]) : discr (Q d) = 4 * d := by
-  let w : 𝓞 (Q d) := ⟨QuadraticAlgebra.omega, isIntegral_omega⟩
-  let f : (Fin 2 → ℤ) →ₗ[ℤ] 𝓞 (Q d) := Fintype.linearCombination ℤ ![1, w]
-  have hf_coe : ∀ v, ((f v : 𝓞 (Q d)) : (Q d)) = ⟨v 0, v 1⟩ := by
-    intro v
-    have hw : algebraMap (𝓞 (Q d)) (Q d) w = QuadraticAlgebra.omega := rfl
-    simp [f, Fintype.linearCombination_apply, Fin.sum_univ_two, map_mul, map_intCast, hw]
-    ext <;> simp
-  have hbij : Function.Bijective f := by
-    constructor
-    · intro u v h
-      have := congrArg (fun x : 𝓞 (Q d) => (x : (Q d))) h
-      simp only [hf_coe, mk.injEq] at this
-      funext i; fin_cases i
-      · exact_mod_cast this.1
-      · exact_mod_cast this.2
-    · intro x
-      obtain ⟨m, n, hmn⟩ := components hd₄ (x : (Q d)) x.2
-      refine ⟨![m, n], ?_⟩
-      apply RingOfIntegers.ext
-      rw [hf_coe, hmn]; simp
-  let e := LinearEquiv.ofBijective f hbij
-  let bZ : Module.Basis (Fin 2) ℤ (𝓞 (Q d)) := Module.Basis.ofEquivFun e.symm
-  have hb : ∀ i, ((bZ i : 𝓞 (Q d)) : (Q d)) = basis (d : ℚ) 0 i := by
-    intro i
-    simp only [bZ, Module.Basis.coe_ofEquivFun, LinearEquiv.symm_symm, e,
-      LinearEquiv.ofBijective_apply, hf_coe]
-    fin_cases i <;> ext <;> simp [basis]
-  rw [← discr_eq_discr (Q d) bZ]
-  apply Int.cast_injective (α := ℚ)
-  rw [show ((Algebra.discr ℤ bZ : ℤ) : ℚ) = algebraMap ℤ ℚ (Algebra.discr ℤ bZ) from rfl,
-    ← Algebra.discr_localizationLocalization ℤ (nonZeroDivisors ℤ) (Q d)]
-  have : (bZ.localizationLocalization ℚ (nonZeroDivisors ℤ) (Q d) : Fin 2 → (Q d)) =
-      basis (d : ℚ) 0 := by
-    funext i; rw [Module.Basis.localizationLocalization_apply]; exact hb i
-  rw [this, Algebra.discr_def, Matrix.det_fin_two]
-  simp only [Algebra.traceMatrix_apply, Algebra.traceForm_apply, trace_eq, basis_zero, basis_one]
-  simp
-  ring
+  let c := basis (d : ℚ) 0
+  have hj : ∀ j, IsIntegral ℤ (c j) := fun j => by
+    fin_cases j
+    · simpa [c, basis_zero] using isIntegral_one
+    · simpa [c, basis_one] using isIntegral_omega
+  have hi (x : (Q d)) (hx : IsIntegral ℤ x) (i) : IsIntegral ℤ (c.repr x i) := by
+    obtain ⟨m, n, rfl⟩ := components hd₄ x hx
+    fin_cases i <;> simp only [c, basis] <;> simpa using isIntegral_algebraMap (R := ℤ) (A := ℚ) (x := _)
+  have h : (discr (Q d) : ℚ) = Algebra.discr ℚ c := by
+    rw [coe_discr]
+    refine Algebra.discr_eq_discr_of_toMatrix_coeff_isIntegral _ (fun i j => ?_) fun i j => ?_
+    · let a : 𝓞 (Q d) := ⟨c j, hj j⟩
+      change IsIntegral ℤ ((integralBasis (Q d)).repr (algebraMap _ _ a) i)
+      rw [integralBasis_repr_apply]; exact isIntegral_algebraMap
+    · rw [Module.Basis.toMatrix_apply]
+      rw [integralBasis_apply]
+      exact hi _ (RingOfIntegers.isIntegral_coe _) _
+  rw [Algebra.discr_def, Matrix.det_fin_two] at h
+  simp only [Algebra.traceMatrix_apply, Algebra.traceForm_apply, trace_eq, c, basis_zero, basis_one] at h
+  simp at h
+  have : (discr (Q d) : ℚ) = ((4 * d : ℤ) : ℚ) := by rw [h]; push_cast; ring
+  exact_mod_cast this
 
 end OMAQuadDiscrAux
 
