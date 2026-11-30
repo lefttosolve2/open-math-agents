@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "verdict": "pass_fixed_driver_static_review",
+  "scope": "Read-only review of the fixed-purpose hosted graph-helper checker and workflow; not a kernel verdict or catalog acceptance.",
+  "file_sha256": {
+    "verify.py": "33bf97d2baa1010418349a91c4073c8d7f4db5feb4b4b9fbe1dc6a5dfa7c12f6",
+    "controller-graph-blowup.yml": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62",
+    "Source.lean": "0c84767f7bcbf9545ec89d5ff7f96fb7ccb1cc1ac167185104317946583ea2ba",
+    "Guard.lean": "0b2962db5fe7f37e14bd8116496c5bd068d95faa8db99a1e1526b36965e8727c",
+    "manifest.json": "679faf743196e276916806da82b46e0cf1e544d4265ab882fa278fb126bede13"
+  },
+  "tested_payload_scope": "Four blowup helper declarations and four separately named full-type guards. The controller subsequently proposed an eight-helper combined payload; its final byte identities and semantic review are separate.",
+  "resolved_findings": [
+    {
+      "id": "R1",
+      "issue": "Initial axiom regex accepted report-shaped substrings rather than complete output lines.",
+      "fix_observed": "Full-line matching with re.M and horizontal spacing; embedded warning text and trailing garbage are rejected.",
+      "status": "resolved",
+      "focused_tests_passed": true
+    },
+    {
+      "id": "R2",
+      "issue": "Initial source-reference check accepted string literals and longer identifier prefixes.",
+      "fix_observed": "String literals are forbidden for this fixed bundle and root-qualified source references require identifier boundaries.",
+      "status": "resolved",
+      "focused_tests_passed": true
+    },
+    {
+      "id": "R3",
+      "issue": "Initial comment stripping could hide initialize inside strings or concatenate an extra import past the whitelist.",
+      "fix_observed": "Raw double quotes are rejected and comments are replaced with whitespace/newlines, preserving token boundaries.",
+      "status": "resolved",
+      "focused_tests_passed": true
+    }
+  ],
+  "unresolved_material_findings": [],
+  "input_and_guard_review": [
+    "Repository, push event, branch and actual checkout HEAD are bound to the workflow event.",
+    "Tracked checkout changes are rejected; source and guard must be regular mode-100644 committed blobs matching both Git blob and SHA256.",
+    "A fresh evidence directory is required; assembled source is hashed and rechecked before and after compilation.",
+    "The reviewed four guards spell out all source theorem parameters and hypotheses and directly ascribe each full type to its root-qualified source declaration.",
+    "The appended suffix requests axiom reports for all source declarations and all named guard declarations.",
+    "Missing, extra, duplicate and forbidden-axiom reports are rejected."
+  ],
+  "failure_handling_review": [
+    "Nonzero Lean exit, compilation timeout, mismatched source, bad axiom report or failed post-check environment validation prevents the kernel_checked result.",
+    "Compilation timeout terminates the process group, with a kill fallback.",
+    "Finalization without a completed check records not_verified; the final workflow gate accepts only kernel_checked.",
+    "Earlier failed workflow steps remain failures even though evidence upload and finalization use always()."
+  ],
+  "runtime_and_workflow_review": [
+    "Formal-conjectures commit, Lean toolchain, actual Lean compiler commit and all package checkout revisions are checked.",
+    "Mathlib's expected commit is checked explicitly; tracked changes in the dependency host and package checkouts are rejected.",
+    "Environment identity is revalidated after proof compilation.",
+    "Only the exact trusted cache key is restored; no cache is written by this workflow.",
+    "Permissions are contents:read; checkout credentials are not persisted; no repository ref, worker state or target lease is mutated.",
+    "The shared math-fleet-verify concurrency group serializes with other uses of that group. cancel-in-progress:false avoids cancelling active work; queue:max preserves queued work."
+  ],
+  "local_validation": {
+    "evidence_file": "DRIVER_TEST_RESULTS.json",
+    "focused_cases": 17,
+    "all_passed": true,
+    "end_to_end_prepare": "Real candidate, guards and manifest copied into a fresh small local Git fixture; prepare succeeded and exact assembled bytes plus eight report names were checked.",
+    "negatives": [
+      "Reused evidence directory",
+      "Committed source hash mismatch",
+      "Event/checkout HEAD mismatch",
+      "Executable source input",
+      "Missing, extra and duplicate axiom reports",
+      "Forbidden sorryAx report",
+      "Embedded and trailing report-shaped diagnostic text",
+      "Initializer hidden by string comment markers",
+      "Unpinned import hidden by comment separator",
+      "Source-reference identifier prefix collision"
+    ],
+    "no_check_finalize_status": "not_verified",
+    "lean_executed": false,
+    "remote_mutations_performed": false
+  },
+  "limits": [
+    "This is a fixed reviewed-input workflow, not a general hostile-Lean sandbox or a complete Lean lexer.",
+    "Final combined eight-helper input bytes were not part of the four-helper end-to-end fixture; record their new hashes and complete their semantic review before claiming that exact payload reviewed.",
+    "Historical source_provenance fields in the manifest are not independently fetched or attested by this driver. Its mechanical binding establishes the actual source/guard bytes and event commit.",
+    "No hosted execution, successful compilation or catalog acceptance is established by this static driver review."
+  ]
+}

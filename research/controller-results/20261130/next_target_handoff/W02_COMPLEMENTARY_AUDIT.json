@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "repository": "tharunekam/open-math-agents",
+  "kind": "independent_ordinary_mathematical_audit",
+  "status": "ordinary_proofs_complete_lean_not_claimed",
+  "remote_mutations": 0,
+  "worker_claims": 0,
+  "worker": "w02",
+  "ownership": "Worker w02 remains live; all ten workers occupied at CONTROL revision354. This local complementary audit does not acquire a target or worker.",
+  "sources": [
+    {
+      "local_path": "sources/w02/ColorCoverExactMinimum.lean",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/6da8ace79d098f3a0f1305c2bdd533a93901227b/research/math-fleet/workers/w02/runs/20261130T051825Z/color-cover/ColorCoverExactMinimum.lean",
+      "git_blob": "bf8df4708fb2b379458a2e062a80432a29af78ae",
+      "sha256": "d2f938656c0f4f355a9ca512c64949e9e5011037b76790ee746f0d485e288282",
+      "bytes": 26499
+    },
+    {
+      "local_path": "sources/w02/NEXT.md",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/719c3fae0a23c0bd40618690a619f258349210d5/research/math-fleet/workers/w02/runs/20261130T051825Z/NEXT.md",
+      "git_blob": "ef8bc6d9f9674ca2217ead8d180b9533b0fa907b",
+      "sha256": "6ecfd81d252f6498debff36c05b3b461bf5388870aeccb8ec3d0e8cd563afea0",
+      "bytes": 8730
+    },
+    {
+      "local_path": "sources/w02/COLOR_COVER.md",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/719c3fae0a23c0bd40618690a619f258349210d5/research/math-fleet/workers/w02/runs/20261130T035641Z/remaining_core/next_step/COLOR_COVER.md",
+      "git_blob": "40d0dc94456d688dfce1dee5e89c11d1c29eaa78",
+      "sha256": "9d843c6c7a0e975f0b093415c0830830cd665a30279484892f01c96c8f490b5e",
+      "bytes": 9997
+    },
+    {
+      "local_path": "sources/w02/COVER_EXCESS.md",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/719c3fae0a23c0bd40618690a619f258349210d5/research/math-fleet/workers/w02/runs/20261130T035641Z/remaining_core/cover_bounds/COVER_EXCESS.md",
+      "git_blob": "50e4612ed2127ac27e5079f79e802e6a0f68218b",
+      "sha256": "dd6f4173c286487195b01796f4675b01ee69a297e08c0ce680072cc770a89fd6",
+      "bytes": 6141
+    },
+    {
+      "local_path": "sources/w02/DENSITY_OF_SMALL_OVERHEAD.md",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/719c3fae0a23c0bd40618690a619f258349210d5/research/math-fleet/workers/w02/runs/20261130T035641Z/remaining_core/cover_bounds/DENSITY_OF_SMALL_OVERHEAD.md",
+      "git_blob": "2b967c1987abe44c52de839ac9d5ef3d030ed6f4",
+      "sha256": "ff18be8d425a9d0ca17679a7f3d20feda7ef84c521856a915e9af2262ec33c7b",
+      "bytes": 5845
+    }
+  ],
+  "checked_helper_source": {
+    "git_blob": "bf8df4708fb2b379458a2e062a80432a29af78ae",
+    "commit": "6da8ace79d098f3a0f1305c2bdd533a93901227b",
+    "recorded_kernel_helper_theorems": 19,
+    "independent_kernel_recheck_performed_here": false
+  },
+  "cover_definition": "\u2200 c : G.Coloring (Fin k), \u2200 a : Fin k, \u2203 j : Fin m, \u2200 b : Fin k, b \u2260 a \u2192 \u2203 x, x \u2208 I j \u2227 c x = b",
+  "independent_neighborhood_requirement": "\u2200 j, G.IsIndepSet (I j)",
+  "feasible_counts_definition": "A_k(G) = {m \u2208 \u2115 : there is an independent family I : Fin m \u2192 Set V satisfying the cover definition}",
+  "results": [
+    {
+      "name": "independent_blowup_feasible_count_invariance",
+      "assumptions": [
+        "finite simple graphs G on V and B on W",
+        "q:W\u2192V surjective",
+        "\u2200x y, B.Adj x y \u2194 G.Adj(q x)(q y)"
+      ],
+      "conclusion": "\u2200k m, m\u2208A_k(B) \u2194 m\u2208A_k(G)",
+      "forward_transport": "Full preimages under q; restrict arbitrary B-coloring along a section of q",
+      "reverse_transport": "Images under q; pull arbitrary G-coloring back along q",
+      "ordinary_proof_complete": true,
+      "lean_proof_in_this_audit": false
+    },
+    {
+      "name": "isolated_vertex_feasible_count_invariance",
+      "assumptions": [
+        "finite simple G",
+        "B is G with any finite set of isolated vertices adjoined"
+      ],
+      "conclusion": "\u2200k m, m\u2208A_k(B) \u2194 m\u2208A_k(G)",
+      "forward_transport": "Use original independent sets; restrict colorings",
+      "reverse_transport": "Intersect cover with original vertices; extend input coloring to all isolates using the chosen apex color a",
+      "ordinary_proof_complete": true,
+      "lean_proof_in_this_audit": false
+    },
+    {
+      "name": "minimum_cost_base_restriction",
+      "assumptions": [
+        "k\u22652",
+        "finite triangle-free G with \u03c7(G)=k",
+        "G minimizes |V(G)|+tau(G,k) within that class",
+        "tau is the minimum feasible count, whose existence follows from full neighborhoods"
+      ],
+      "conclusion": "G has no isolated vertices and no distinct false twins",
+      "ordinary_proof_complete": true,
+      "conditional_on_minimum_attainment": true
+    }
+  ],
+  "existing_gap": {
+    "next_formal_helper": "full_neighborhood_extension",
+    "then": [
+      "nonemptiness and attainment of feasible cover counts",
+      "finite exact recurrence"
+    ],
+    "already_has_ordinary_proof": true,
+    "uniform_adjacent_ratio_h2": "unresolved"
+  },
+  "independent_counterexample_check": {
+    "script": "verify_w02_domination_audit.py",
+    "report": "W02_DOMINATION_CHECK.json",
+    "passed": true,
+    "conclusion": "tau(F,4) \u2264 9 < 11 = tau(G,4)",
+    "exact_tau_F_claimed": false,
+    "canonical_G_four_colorings": 520,
+    "canonical_F_four_colorings": 1254,
+    "requirements_checked": 5016,
+    "maximal_G_independent_sets": 16,
+    "strict_domination": "N_F(11)={5,7} \u228a N_F(1)={0,2,5,7}"
+  },
+  "novelty_scope": "Complementary to five read w02 documents and checked helper source; no claim of global novelty or an exact registered target proof.",
+  "formal_delegation": "Definitions and proof sent to verification_setup; any future Lean source and hosted verdict belong to separate root-controlled evidence, not this audit."
+}

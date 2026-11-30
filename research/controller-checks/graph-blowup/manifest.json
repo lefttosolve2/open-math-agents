@@ -1,0 +1,57 @@
+{
+  "claim_scope": "Generic color-cover helper only; no catalog target claim or parent closure.",
+  "declarations": [
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
+      "name": "MathFleetColorCover.independent_color_cover_preimage"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_image",
+      "name": "MathFleetColorCover.independent_color_cover_image"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_add_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_remove_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.independent_color_cover_isolates_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_isolates_iff"
+    }
+  ],
+  "inputs": {
+    "Guard.lean": {
+      "git_blob": "8443af20217695a3b4f8b247e196753cd2c9c450",
+      "sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580"
+    },
+    "Source.lean": {
+      "git_blob": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
+      "sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99"
+    }
+  },
+  "purpose": "independent_graph_helper_review",
+  "schema_version": 1,
+  "source_provenance": {
+    "blowup_prefix_sha256": "0c84767f7bcbf9545ec89d5ff7f96fb7ccb1cc1ac167185104317946583ea2ba",
+    "original_blob": "4e5756f7173762a8205b1b8f1770e816d27b0173",
+    "original_commit": "6da8ace79d098f3a0f1305c2bdd533a93901227b",
+    "original_path": "research/math-fleet/workers/w02/runs/20261130T051825Z/color-cover/ColorCover.lean",
+    "preserved_byte_prefix": true,
+    "repository": "tharunekam/open-math-agents"
+  }
+}

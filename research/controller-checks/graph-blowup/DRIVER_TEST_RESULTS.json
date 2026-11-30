@@ -1,0 +1,125 @@
+{
+  "all_probes_passed": true,
+  "file_sha256": {
+    "Guard.lean": "0b2962db5fe7f37e14bd8116496c5bd068d95faa8db99a1e1526b36965e8727c",
+    "Source.lean": "0c84767f7bcbf9545ec89d5ff7f96fb7ccb1cc1ac167185104317946583ea2ba",
+    "controller-graph-blowup.yml": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62",
+    "manifest.json": "679faf743196e276916806da82b46e0cf1e544d4265ab882fa278fb126bede13",
+    "verify.py": "33bf97d2baa1010418349a91c4073c8d7f4db5feb4b4b9fbe1dc6a5dfa7c12f6"
+  },
+  "lean_executed": false,
+  "probes": [
+    {
+      "case": "prepare_actual_reviewed_source_and_four_named_full_type_guards",
+      "expected_accept": true,
+      "observed_accept": true,
+      "passed": true,
+      "reason": null
+    },
+    {
+      "case": "prepared_assembly_and_eight_report_names_match",
+      "passed": true
+    },
+    {
+      "case": "refuse_reused_evidence_directory",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "evidence directory must be fresh for this run"
+    },
+    {
+      "case": "reject_committed_source_hash_mismatch",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "input identity mismatch"
+    },
+    {
+      "case": "reject_event_checkout_head_mismatch",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "event/checkout mismatch"
+    },
+    {
+      "case": "reject_executable_source_input",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "not a regular committed input"
+    },
+    {
+      "case": "accept_complete_exact_axiom_reports",
+      "expected_accept": true,
+      "observed_accept": true,
+      "passed": true,
+      "reason": null
+    },
+    {
+      "case": "reject_missing_report",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "missing, extra or duplicate axiom report"
+    },
+    {
+      "case": "reject_extra_report",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "missing, extra or duplicate axiom report"
+    },
+    {
+      "case": "reject_duplicate_report",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "missing, extra or duplicate axiom report"
+    },
+    {
+      "case": "reject_sorryAx_report",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "unapproved transitive axiom"
+    },
+    {
+      "case": "reject_report_embedded_in_warning",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "missing, extra or duplicate axiom report"
+    },
+    {
+      "case": "reject_report_with_trailing_garbage",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "missing, extra or duplicate axiom report"
+    },
+    {
+      "case": "reject_initializer_hidden_by_string_comment_markers",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "this fixed proof bundle permits no quoted text or string literals"
+    },
+    {
+      "case": "reject_import_hidden_by_comment_separator",
+      "expected_accept": false,
+      "observed_accept": false,
+      "passed": true,
+      "reason": "only pinned Mathlib imports allowed"
+    },
+    {
+      "case": "exact_source_reference_rejects_prefix_collision",
+      "passed": true
+    },
+    {
+      "case": "finalize_without_check_is_not_verified",
+      "passed": true
+    }
+  ],
+  "remote_mutations": false,
+  "review_scope": "fixed graph helper bundle; source/driver static inspection and focused local input/parser checks only"
+}
