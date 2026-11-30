@@ -1,0 +1,20 @@
+import Mathlib
+
+/-!
+# OEIS A353717: a(n) = index of n in A353709, or -1 if n does not appear there.
+
+Source: https://oeis.org/A353717
+OEIS: "If, as conjectured, A353709 is a permutation of the nonnegative integers,
+then this is the inverse permutation."
+-/
+
+namespace OMA.S_oeis_a353717
+
+def terms : List ℤ := [0,1,2,5,3,13,10,53,4,22,14,56,7,34,17,76,6,9,20,69,24,38,42,86,28,31,49,90,46,185,73,245,8,19,23,26,30,50,94,322,11,102,39,105,70,109,252,549,15,65,98,117,80,83,124,1047,113,225,242,692,249,1209,553]
+
+def a353717 (n : ℕ) : ℤ := terms.getD n (-1)
+
+theorem main : ∀ n < 63, 0 ≤ a353717 n := by
+  sorry
+
+end OMA.S_oeis_a353717
