@@ -1,16 +1,13 @@
 import OMAStatements.S_oeis_a087331
+import Mathlib
 
 /-!
 # A087331: the conjecture a(n) ≡ 0 (mod 3) for n > 2 fails at n = 12
 
-The repdigit `2 * R 32` (thirty-two digits 2, where `R k = (10 ^ k - 1) / 9`) equals
-`2 * 11 * 17 * 73 * 101 * 137 * 353 * 449 * 641 * 1409 * 69857 * 5882353`, so it has exactly
-12 distinct prime factors, and it is `≡ 1 (mod 3)`.
-Every smaller repdigit `d * R k` has a different number of distinct prime factors:
-for `k ≤ 31`, `k ∉ {24, 30}` we bound `ω (R k) ≤ 9` (an explicit list of primes times a
-cofactor coprime to `1000!`, whose prime factors therefore all exceed `1000`), and `ω d ≤ 2`;
-`d * R 24` has at most 11 prime factors, `d * R 30` at least 13, and `R 32` exactly 11.
-Hence `a 12 = 2 * R 32` and `a 12 % 3 = 1`.
+`2 * R 32` (where `R k = (10 ^ k - 1) / 9`) is a repdigit with 12 distinct prime factors.
+Every repdigit `d * R k ≤ 2 * R 32` with 12 distinct prime factors is `≢ 0 (mod 3)`:
+for most `k ≤ 32` the kernel factors `d * R k` directly; for the nine lengths with a large
+prime cofactor we bound `ω (R k) ≤ 9` (explicit primes times a cofactor coprime to `1000!`).
 -/
 
 namespace OMA.P_oeis_a087331
@@ -28,217 +25,67 @@ lemma pf_sub (l : List ℕ) (h : ∀ x ∈ l, x.Prime) : l.prod.primeFactors ⊆
     · exact Or.inr (ih (fun y hy => h y (by simp [hy]))
         (Nat.mem_primeFactors.mpr ⟨hpp, h1, right_ne_zero_of_mul hne⟩))
 
-lemma prod_ne_zero' (l : List ℕ) (h : ∀ x ∈ l, x.Prime) : l.prod ≠ 0 := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    rw [List.prod_cons]
-    exact mul_ne_zero (h x (by simp)).ne_zero (ih (fun y hy => h y (by simp [hy])))
-
-lemma pf_eq (l : List ℕ) (h : ∀ x ∈ l, x.Prime) : l.prod.primeFactors = l.toFinset := by
-  refine Finset.Subset.antisymm (pf_sub l h) ?_
-  intro p hp
-  rw [List.mem_toFinset] at hp
-  exact Nat.mem_primeFactors.mpr ⟨h p hp, List.dvd_prod hp, prod_ne_zero' l h⟩
-
-lemma key (n : ℕ) (l : List ℕ) (c B j : ℕ) (hl : ∀ x ∈ l, x.Prime) (hn : n = l.prod * c)
-    (hc : Nat.Coprime c B.factorial) (hcj : c < (B + 1) ^ (j + 1)) :
-    n.primeFactors.card ≤ l.toFinset.card + j := by
-  by_cases hc0 : c = 0
-  · subst hc0; simp [hn]
-  rw [hn, Nat.primeFactors_mul (prod_ne_zero' l hl) hc0]
-  refine (Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_le_card (pf_sub l hl)) ?_)
-  have hge : ∀ p ∈ c.primeFactors, B + 1 ≤ p := by
-    intro p hp
+lemma key (l : List ℕ) (c j : ℕ) (hl : ∀ x ∈ l, x.Prime) {n : ℕ}
+    (h : n = l.prod * c ∧ c.Coprime (1000).factorial ∧ c < 1001 ^ (j + 1) ∧ l.toFinset.card + j ≤ 9) :
+    n.primeFactors.card ≤ 9 := by
+  obtain ⟨rfl, hc, hcj, hm⟩ := h
+  rcases Nat.eq_zero_or_pos c with rfl | hc0
+  · simp
+  have hge : ∀ p ∈ c.primeFactors, 1001 ≤ p := fun p hp => by
     obtain ⟨hpp, hpd, -⟩ := Nat.mem_primeFactors.mp hp
     by_contra hlt
-    have h1 := (Nat.Coprime.coprime_dvd_left hpd hc).eq_one_of_dvd
-      (Nat.dvd_factorial hpp.pos (by omega))
-    exact hpp.one_lt.ne' h1
-  have h1 : (B + 1) ^ c.primeFactors.card ≤ c :=
-    (Finset.pow_card_le_prod _ _ _ hge).trans
-      (Nat.le_of_dvd (Nat.pos_of_ne_zero hc0) (Nat.prod_primeFactors_dvd c))
-  have hB : 1 < B + 1 := by
-    rcases Nat.eq_zero_or_pos B with rfl | hB
-    · simp at hcj
-      omega
-    · omega
-  have h2 := (Nat.pow_lt_pow_iff_right hB).mp (lt_of_le_of_lt h1 hcj)
+    exact hpp.one_lt.ne' ((Nat.Coprime.coprime_dvd_left hpd hc).eq_one_of_dvd
+      (Nat.dvd_factorial hpp.pos (by omega)))
+  have h2 := (Nat.pow_lt_pow_iff_right (by norm_num)).mp (lt_of_le_of_lt
+    ((Finset.pow_card_le_prod _ _ _ hge).trans (Nat.le_of_dvd hc0 (Nat.prod_primeFactors_dvd c))) hcj)
+  rw [Nat.primeFactors_mul (List.prod_ne_zero fun h0 => Nat.not_prime_zero (hl 0 h0)) hc0.ne']
+  have := (Finset.card_union_le l.prod.primeFactors c.primeFactors).trans
+    (Nat.add_le_add_right (Finset.card_le_card (pf_sub l hl)) _)
   omega
 
-lemma hdig (d : ℕ) (h1 : 1 ≤ d) (h9 : d ≤ 9) : d.primeFactors.card ≤ 2 := by
-  interval_cases d
-  · exact (key _ [] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [2] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [3] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [2, 2] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [5] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [2, 3] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [7] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-  · exact (key _ [2, 2, 2] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans
-      (by decide)
-  · exact (key _ [3, 3] 1 1 0 (by norm_num) (by decide) (by decide) (by decide)).trans (by decide)
-
-lemma hgen (n : ℕ) (hn : n.primeFactors.card ≤ 9) (d : ℕ) (h1 : 1 ≤ d) (h9 : d ≤ 9) :
-    (d * n).primeFactors.card ≤ 11 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · simp
-  rw [Nat.primeFactors_mul (by omega) (by omega)]
-  have := Finset.card_union_le d.primeFactors n.primeFactors
-  have := hdig d h1 h9
-  omega
-
-lemma hall (k : ℕ) (h1 : 1 ≤ k) (h2 : k ≤ 31) (h3 : k ≠ 24) (h4 : k ≠ 30) :
+lemma hall (k : ℕ) (h : k ∈ [17, 19, 23, 25, 26, 27, 28, 29, 31]) :
     ((10 ^ k - 1) / 9).primeFactors.card ≤ 9 := by
-  interval_cases k
-  · exact (key _ [] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [11] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 37] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 101] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [41, 271] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 7, 11, 13, 37] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [239, 4649] 1 1000 0 (by norm_num) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 73, 101, 137] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 3, 37, 333667] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 41, 271, 9091] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [21649, 513239] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 7, 11, 13, 37, 101, 9901] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [53, 79] 265371653 1000 2 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 239, 4649, 909091] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 31, 37, 41, 271, 2906161] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 17, 73, 101, 137, 5882353] 1 1000 0 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [2071723] 5363222357 1000 3 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 3, 7, 11, 13, 19, 37, 52579, 333667] 1 1000 0 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [] 1111111111111111111 1000 6 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 41, 101, 271, 3541, 9091, 27961] 1 1000 0 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 37, 43, 239, 1933, 4649, 10838689] 1 1000 0 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 11, 23, 4093, 8779, 21649, 513239] 1 1000 0 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [] 11111111111111111111111 1000 7 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact absurd rfl h3
-  · exact (key _ [41, 271, 21401, 25601] 182521213001 1000 3 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 53, 79, 859] 280846283204599997 1000 5 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3, 3, 3, 37, 757, 333667] 440334654777631 1000 4 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [11, 29, 101, 239, 281, 4649, 909091] 121499449 1000 2 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact (key _ [3191, 16763, 43037, 62003] 77843839397 1000 3 (by norm_num)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans (by decide)
-  · exact absurd rfl h4
-  · exact (key _ [2791, 6943319] 57336415063790604359 1000 6 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)).trans (by decide)
-
-lemma L24p : ∀ x ∈ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001], Nat.Prime x := by
-  norm_num
-
-lemma r24 (d : ℕ) (h1 : 1 ≤ d) (h9 : d ≤ 9) : (d * ((10 ^ 24 - 1) / 9)).primeFactors.card ≤ 11 := by
-  interval_cases d
-  · exact (key _ ([] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([2] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([3] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([2, 2] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([5] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([2, 3] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([7] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([2, 2, 2] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-  · exact (key _ ([3, 3] ++ [3, 7, 11, 13, 37, 73, 101, 137, 9901, 99990001]) 1 1 0
-      (List.forall_mem_append.mpr ⟨by norm_num, L24p⟩) (by decide +kernel) (by decide)
-      (by decide)).trans (by decide)
-
-lemma r30 (d : ℕ) (h1 : 1 ≤ d) : 13 ≤ (d * ((10 ^ 30 - 1) / 9)).primeFactors.card := by
-  have hR : (10 ^ 30 - 1) / 9 = [3, 7, 11, 13, 31, 37, 41, 211, 241, 271, 2161, 9091, 2906161].prod :=
-    by decide +kernel
-  have hc : ((10 ^ 30 - 1) / 9).primeFactors.card = 13 := by
-    rw [hR, pf_eq _ (by norm_num)]; decide
-  have hsub : ((10 ^ 30 - 1) / 9).primeFactors ⊆ (d * ((10 ^ 30 - 1) / 9)).primeFactors :=
-    Nat.primeFactors_mono (dvd_mul_left _ _) (mul_ne_zero (by omega) (by norm_num))
-  have := Finset.card_le_card hsub
-  omega
-
-lemma r32 : ((10 ^ 32 - 1) / 9).primeFactors.card = 11 := by
-  rw [show (10 ^ 32 - 1) / 9 = [11, 17, 73, 101, 137, 353, 449, 641, 1409, 69857, 5882353].prod
-    by decide +kernel, pf_eq _ (by norm_num)]
-  decide
-
-lemma r32two : (2 * ((10 ^ 32 - 1) / 9)).primeFactors.card = 12 := by
-  rw [show 2 * ((10 ^ 32 - 1) / 9) =
-    [2, 11, 17, 73, 101, 137, 353, 449, 641, 1409, 69857, 5882353].prod by decide +kernel,
-    pf_eq _ (by norm_num)]
-  decide
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact key [2071723] 5363222357 3 (by norm_num) (by decide +kernel)
+  · exact key [] 1111111111111111111 6 (by norm_num) (by decide +kernel)
+  · exact key [] 11111111111111111111111 7 (by norm_num) (by decide +kernel)
+  · exact key [41, 271, 21401, 25601] 182521213001 3 (by norm_num) (by decide +kernel)
+  · exact key [11, 53, 79, 859] 280846283204599997 5 (by norm_num) (by decide +kernel)
+  · exact key [3, 3, 3, 37, 757, 333667] 440334654777631 4 (by norm_num) (by decide +kernel)
+  · exact key [11, 29, 101, 239, 281, 4649, 909091] 121499449 2 (by norm_num) (by decide +kernel)
+  · exact key [3191, 16763, 43037, 62003] 77843839397 3 (by norm_num) (by decide +kernel)
+  · exact key [2791, 6943319] 57336415063790604359 6 (by norm_num) (by decide +kernel)
 
 end OMA.P_oeis_a087331
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
 open OMA.P_oeis_a087331 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a087331.main := by
   intro h
   have h12 := h 12 (by norm_num)
   unfold OMA.S_oeis_a087331.a at h12
-  set S := {m : ℕ | OMA.S_oeis_a087331.IsRepdigit m ∧ m.primeFactors.card = 12} with hS
-  have hmem : 2 * ((10 ^ 32 - 1) / 9) ∈ S :=
-    ⟨⟨2, 32, by norm_num, by norm_num, by norm_num, rfl⟩, r32two⟩
-  have hin : sInf S ∈ S := Nat.sInf_mem ⟨_, hmem⟩
-  have hle : sInf S ≤ 2 * ((10 ^ 32 - 1) / 9) := Nat.sInf_le hmem
-  obtain ⟨⟨d, k, hd1, hd9, hk, heq⟩, hω⟩ := hin
+  have hmem : 2 * ((10 ^ 32 - 1) / 9) ∈
+      {m : ℕ | OMA.S_oeis_a087331.IsRepdigit m ∧ m.primeFactors.card = 12} :=
+    ⟨⟨2, 32, by norm_num, by norm_num, by norm_num, rfl⟩, by decide +kernel⟩
+  obtain ⟨⟨d, k, hd1, hd9, hk, heq⟩, hω⟩ := Nat.sInf_mem ⟨_, hmem⟩
+  have hle := Nat.sInf_le hmem
   rw [heq] at hω hle h12
   have hk32 : k ≤ 32 := by
     by_contra hc
-    replace hc : 33 ≤ k := by omega
-    have e1 : (10 ^ 33 - 1) / 9 ≤ (10 ^ k - 1) / 9 :=
-      Nat.div_le_div_right (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by norm_num) hc) 1)
-    have e2 : (10 ^ k - 1) / 9 ≤ d * ((10 ^ k - 1) / 9) := Nat.le_mul_of_pos_left _ hd1
-    have e3 : ¬ ((10 ^ 33 - 1) / 9 ≤ 2 * ((10 ^ 32 - 1) / 9)) := by decide +kernel
-    exact e3 (e1.trans (e2.trans hle))
-  rcases (show k = 24 ∨ k = 30 ∨ k = 32 ∨ (k ≤ 31 ∧ k ≠ 24 ∧ k ≠ 30) by omega) with
-    rfl | rfl | rfl | ⟨h31, h24, h30⟩
-  · have := r24 d hd1 hd9
+    exact absurd ((Nat.div_le_div_right (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by norm_num)
+      (show 33 ≤ k by omega)) 1)).trans ((Nat.le_mul_of_pos_left _ hd1).trans hle))
+      (by decide +kernel)
+  by_cases hh : k ∈ [17, 19, 23, 25, 26, 27, 28, 29, 31]
+  · have := hall k hh
+    rcases Nat.eq_zero_or_pos ((10 ^ k - 1) / 9) with h0 | h0
+    · simp [h0] at hω
+    rw [Nat.primeFactors_mul (by omega) h0.ne'] at hω
+    have := Finset.card_union_le d.primeFactors ((10 ^ k - 1) / 9).primeFactors
+    have := (by decide +kernel : ∀ d < 10, d.primeFactors.card ≤ 2) d (by omega)
     omega
-  · have := r30 d hd1
-    omega
-  · have hd2 : d ≤ 2 := Nat.le_of_mul_le_mul_right hle (by norm_num)
-    interval_cases d
-    · rw [one_mul, r32] at hω
-      omega
-    · revert h12
-      decide +kernel
-  · have := hgen _ (hall k hk h31 h24 h30) d hd1 hd9
-    omega
+  · exact (by decide +kernel : ∀ k < 33, k ∉ [17, 19, 23, 25, 26, 27, 28, 29, 31] → ∀ d < 10,
+      d * ((10 ^ k - 1) / 9) ≤ 2 * ((10 ^ 32 - 1) / 9) ∧
+      (d * ((10 ^ k - 1) / 9)).primeFactors.card = 12 → d * ((10 ^ k - 1) / 9) % 3 ≠ 0)
+      k (by omega) hh d (by omega) ⟨hle, hω⟩ h12
