@@ -16,9 +16,8 @@ theorem L2 (M b : ℕ) (hb : 0 < b) (hbM : b ≤ M) :
     (10^((M+1).factorial)+1).Coprime b := by
   by_contra h
   obtain ⟨p, hp, hx, hpb⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
-  have he : (M+1).factorial ≠ 0 := Nat.factorial_ne_zero _
   by_cases hten : p ∣ 10
-  · have hpw : p ∣ 10^((M+1).factorial) := hten.trans (dvd_pow_self _ he)
+  · have hpw : p ∣ 10^((M+1).factorial) := hten.trans (dvd_pow_self _ (Nat.factorial_ne_zero _))
     have := Nat.dvd_sub hx hpw
     simp only [Nat.add_sub_cancel_left] at this
     exact hp.not_dvd_one this
@@ -68,16 +67,7 @@ theorem L9 (n x : ℕ) : x ∈ L8 n ↔ ∃ i < n, a i = x := by
   induction n with
   | zero => simp [L8]
   | succ n ih =>
-    change x ∈ a n :: L8 n ↔ _
-    rw [List.mem_cons, ih]
-    constructor
-    · rintro (rfl | ⟨i,hi,rfl⟩)
-      · exact ⟨n, by omega, rfl⟩
-      · exact ⟨i, by omega, rfl⟩
-    · rintro ⟨i,hi,rfl⟩
-      by_cases h : i = n
-      · simp [h]
-      · exact Or.inr ⟨i, by omega, rfl⟩
+    simp [L8, a, ih, le_iff_lt_or_eq, or_and_right, exists_or, eq_comm, or_comm]
 
 end OMA.S_oeis_a083137
 
