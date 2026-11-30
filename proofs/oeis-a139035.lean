@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a139035
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a139035.main := fun p hp => by
   have := Fact.mk hp
@@ -12,4 +11,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a139035.main := fun p hp => by
     rw [Nat.mul_div_cancel _ h0] at this
     rw [show (-4 : ZMod p) = (-2) ^ (m + 2) by rw [pow_add, this.eq_neg_one_of_two_right]; ring, r.pow_iff_coprime (by omega)]
     simp [Nat.coprime_mul_iff_right, Nat.odd_iff]
-  exact ⟨fun h => ⟨h.2, (k h.2).2 (by omega)⟩, fun h => ⟨by have := (k h.1).1 h.2; omega, h.1⟩⟩
+  grind
