@@ -19,10 +19,7 @@ theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H2_R1_
         have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
         have hprod : 0 ≤ β * ((n : ℝ) - 1) * (1 / y - 1) :=
           mul_nonneg (mul_nonneg hβ.le (by linarith)) (by linarith)
-        have e1 : -(β * (n : ℝ)) / y = -(β * n) * (1 / y) := by ring
-        have e2 : -β / y = -β * (1 / y) := by ring
-        rw [e1, e2]
-        nlinarith [hprod]
+        grind
       calc ‖b n‖ * Real.exp (-(β * (n : ℝ)) / y)
           ≤ ‖b n‖ * (C * Real.exp (-(β * (n : ℝ)))) :=
             mul_le_mul_of_nonneg_left hexp (norm_nonneg _)
@@ -34,5 +31,4 @@ theorem OMA.solution : OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H2_R1_
     _ ≤ ∑' n : ℕ, C * (‖b n‖ * Real.exp (-(β * (n : ℝ)))) :=
         Summable.tsum_le_tsum key hsum (hs.mul_left C)
     _ = C * ∑' n : ℕ, ‖b n‖ * Real.exp (-(β * (n : ℝ))) := tsum_mul_left
-    _ = Real.exp β * (∑' n : ℕ, ‖b n‖ * Real.exp (-(β * (n : ℝ)))) * Real.exp (-β / y) := by
-        rw [hC]; ring
+    _ = Real.exp β * (∑' n : ℕ, ‖b n‖ * Real.exp (-(β * (n : ℝ)))) * Real.exp (-β / y) := by ring
