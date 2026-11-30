@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos830_erdos_830_variants_pomerance_R1
-import Mathlib
 
 open Real
 -- Step Erdos830.erdos_830.variants.pomerance.R1.H2: hypothesis H2 of reduction Erdos830.erdos_830.variants.pomerance.R1
@@ -27,7 +26,7 @@ theorem compare : ∀ o : ℝ → ℝ, o =o[atTop] (1 : ℝ → ℝ) → ∀ᶠ 
   filter_upwards [hb, hL.eventually (eventually_ge_atTop 4096),
     hL3.eventually (eventually_ge_atTop 1), eventually_ge_atTop 0] with x h1 h2 h3 h4
   have habs : |o x| ≤ 1 / 4 := by simpa using h1
-  have ho' : -(1 / 4 : ℝ) ≤ o x := by linarith [neg_abs_le (o x)]
+  have ho' : -(1 / 4 : ℝ) ≤ o x := by grind
   have hL0 : (0 : ℝ) < log x := by linarith
   have hroot : nthRoot 3 (log x) = log x ^ (((3 : ℕ) : ℝ)⁻¹) :=
     nthRoot_of_nonneg hL0.le
@@ -44,10 +43,6 @@ theorem compare : ∀ o : ℝ → ℝ, o =o[atTop] (1 : ℝ → ℝ) → ∀ᶠ 
     rw [sqrt_eq_rpow, ← rpow_add hL0]
     congr 1
     norm_num
-  have hpos : 0 ≤ log x ^ (((3 : ℕ) : ℝ)⁻¹) := rpow_nonneg hL0.le _
-  have hcube : log x ^ (((3 : ℕ) : ℝ)⁻¹) ≤ 1 / 4 * sqrt (log x) := by
-    rw [hsplit]
-    nlinarith
   have hs0 : 0 ≤ sqrt (log x * log (log (log x))) := sqrt_nonneg _
   refine mul_le_mul_of_nonneg_left (exp_le_exp.mpr ?_) h4
   rw [hroot]
