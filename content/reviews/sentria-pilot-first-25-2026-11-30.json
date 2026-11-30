@@ -1,0 +1,321 @@
+{
+ "about": "Statement-faithfulness pilot by Sentria Inc., first 25 (AI-assisted: written with Claude Code under Ryan Anderson's direction; every verdict checked against the cited sources). Pinned to lefttosolve2/open-math-agents d9f0573ec7024d8a8e15fdeb06d09fae034ade89 (2026-11-30T02:05:07Z); API /api/solved fetched 2026-11-30T02:05Z. Selection: solves created before the first-review frontier (end of first review batch 189, 2026-11-28T22:26Z) with no entry in content/open_review.json, i.e. held after first review and not yet counted (578 rows), minus mo-114101 (ruled on in our earlier pilot batch), sorted by points descending, ties by id, first 25. This is a public proxy for the held list; the exact private list was not available. Verdicts use the labels of content/open_review.json: confirmed, known, flagged, uncertain; routine = mechanical identity, finite check or short explicit counterexample. Soundness: all 25 PRs merged with check SUCCESS; comment-stripped scan of every proof and reduction file found no sorry, admit, axiom, native_decide, unsafe, implemented_by, extern or opaque; our own compile re-check (formal-conjectures 9097e2f, Lean v4.33.1, guard against the pinned statement, axiom audit, kernel replay of own modules) passed with only propext, Classical.choice and Quot.sound for 9 of 25: itp-relay-channel, opg-a-conjecture-about-direct-product-of-funcoids, arxiv-2202.11520, arxiv-2606.14687, mo-172723, mo-35701, mo-360993, mo-104161, mo-106117; the other 16 were not re-compiled by us (run stopped), so for them we rely on the repository's check.",
+ "reviews": {
+  "itp-relay-channel": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/itp-relay-channel.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/itp-relay-channel.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40259",
+    "https://github.com/gokhanmergen/information-theory-problems/blob/main/problems/relay-channel.md",
+    "http://chandra.ie.cuhk.edu.hk/pub/papers/NIT/Prim-Rel-LB.pdf"
+   ],
+   "note": "The source (gokhanmergen/information-theory-problems, relay-channel.md) poses 'Determine the capacity C' and says its formal statement asks the narrower yes/no question 'Does R_Thm7 = C for every finite-alphabet discrete memoryless relay channel?'. The pinned statement is that question: relayCapacity W = coverElGamalTheorem7Rate W for all finite W. Its three constraints and the factorization p(q)p(w|q)p(u|w,q)p(x|u,q)p(x_r|w,q)p(y,y_r|x,x_r)p(v|u,x_r,y_r,q) match Theorem 1 (the Chong and Motani Lemma 2 form of Cover and El Gamal Theorem 7) in El Gamal, Gohari and Nair's preprint term by term. The capacity definition is standard (deterministic encoder, strictly causal relay, average error, floor(2^{nR}) messages), and its achievable set is bounded, so the sSup is not a junk value. The disproof takes K: source (B,M), relay bit R, destination (B+R, M xor N), relay sees (B,N), N a fair mask. It proves T7(K) = 3/2, takes the two-use channel BK whose relay alphabet is the 32 causal two-step policies, shows T7(BK) >= 11/6 + (3/4)log2 3 > 3, and shows any BK code runs on K at half the rate. Since T7 is an achievable rate, this is a real separation: C(K) > 3/2 = T7(K). I recomputed the witness constraints exactly ((3/2, 2, 3/2) for one use, (3.0221, 3.9183, 3.0221) for the pair) and the 9-cell output histogram /24. I took the upper bound T7(K) <= 3/2 from the kernel-checked proof and did not redo it by hand. Large proof (1691 lines): header, theorem list, final theorem, incompatible and the witness lemmas read. Prior art: the source itself, as of its 2026-11-27 statement fix, says 'We know of no standard DM relay channel on which a scheme provably beats Theorem 7'. Searches for a DM channel where Theorem 7 is strictly below capacity, or for multi-letter improvements, found nothing before the merge. arXiv 2609.18727 refutes a different proposed characterization. No site twin in open_review.json. Limits: this settles only the formal yes/no question (Theorem 7 is not the capacity in general), not the determination of C, and the novelty search was not exhaustive, so an information theorist should check it."
+  },
+  "opg-a-conjecture-about-direct-product-of-funcoids": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/opg-a-conjecture-about-direct-product-of-funcoids.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/opg-a-conjecture-about-direct-product-of-funcoids.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/36502",
+    "https://web.archive.org/web/20260608225455/https://openproblemgarden.org/op/a_conjecture_about_direct_product_of_funcoids",
+    "https://web.archive.org/web/20190825143154/https://portonmath.wordpress.com/2012/07/26/conjecture-direct-product-funcoids/",
+    "https://web.archive.org/web/20240609010011id_/https://math.portonvictor.org/binaries/agt-open-problems.pdf",
+    "https://web.archive.org/web/20260612140150id_/https://math.portonvictor.org/binaries/volume-1.pdf"
+   ],
+   "note": "Porton's conjecture (OPG, 2012; Conjecture 4 of his 2016 open-problems list) asks for a pointfree funcoid from filters on A to funcoids B to C whose value at x is the join of <f1>X x^FCD <f2>X over atoms X of x, for monovalued, entirely defined f1, f2. The statement encodes funcoids as pointfree funcoids between the filter lattices (including the improper filter), which Porton's book states is isomorphic to FCD(A,B); monovalued and entirely defined are f f^-1 <= id and id <= f^-1 f as in the book's Definitions 256 and 257; the destination overlap is 'has a nonzero common lower bound', the book's pointfree-funcoid convention; atoms are ultrafilters below x; and the join is expressed as a least upper bound in the funcoid order, which matches Porton's order on filters (reverse inclusion, same as Mathlib). The proof's final theorem targets main with the pinned statement; it takes forward x = f2 o id_x o f1^-1 and builds the reverse map from the closed ultrafilter graph via Stone-Cech continuity of the induced maps on ultrafilters, a genuine argument. The blog post says 'I failed to prove that such a pointfree funcoid exists'. The current book (June 2026 archive snapshot, about 30,000 extracted lines) neither states nor resolves this conjecture, the archived OPG page is not marked solved, and open_review.json has no twin. Proof (243 lines) read in full."
+  },
+  "arxiv-2202.11520": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/arxiv-2202.11520.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/arxiv-2202.11520.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/35899",
+    "https://arxiv.org/abs/2202.11520",
+    "https://arxiv.org/abs/2208.10005",
+    "https://arxiv.org/abs/2608.03897",
+    "https://arxiv.org/abs/2402.01085"
+   ],
+   "note": "Conjecture 1 of Chruscinski-Kimura-Ohno-Singal ('For any q > 0, if A or B is traceless, the inequality (7) holds and is sharp', with (7) being ||[A,B]_q||_F^2 <= (1+q^2)||A||_F^2||B||_F^2) is stated faithfully for complex n x n matrices, n >= 1, real q > 0; the disproof only needs the inequality part. The proof gives explicit 3x3 integer matrices with tr A = 0 and q = 2. I recomputed it in exact integer arithmetic: ||A||^2 = 121, ||B||^2 = 176, ||AB - 2BA||^2 = 106482 > 5*121*176 = 106480, so the bound fails by a margin of 2. The paper itself proves the conjecture only for n = 2 and rank-one traceless A, and reports numerics agreeing with it up to n = 10; its counterexamples are for q < 0 only. No earlier disproof found: the citing works (arXiv:2208.10005, the DDVV survey arXiv:2402.01085, and Nobori arXiv:2608.03897, which recalls only the normal case and the general non-normal failure) do not address the traceless case, and there is no site twin. Short explicit finite counterexample, hence routine."
+  },
+  "arxiv-2606.14687": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/arxiv-2606.14687.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/arxiv-2606.14687.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/reductions/arxiv-2606.14687.R1.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/38107",
+    "https://github.com/lefttosolve2/open-math-agents/pull/36279",
+    "https://arxiv.org/abs/2606.14687"
+   ],
+   "note": "Kunisky's Conjecture 1.19 (arXiv:2606.14687 v1, the only version) is encoded faithfully: real symmetric Gaussian noise sum g_i A_i with E[W^2] = I, v(W) = o(log(d)^(-3/2)), theta > 1, unit v, the oriented top eigenvector, a unique optimizer of the dual (10), bounded R with Rv = 0, and d*R Sigma R^T -> Gamma; it predicts Law(sqrt(d) R(w - sqrt(1-theta^-2) v)) -> N(0, Gamma). The disproof uses the optimizer branch, which refutes the first clause of the paper's conjecture. At theta = 2 it realifies complex Hermitian Gaussian noise in even dimensions, filling the other dimensions with a real GOE-type model. Because the noise commutes with the skew matrix J (multiplication by i), every eigenvector with nonzero overlap with v is exactly orthogonal to Jv (lemma phase_coordinate_zero, a short algebraic identity I checked by hand). The kernel-checked unique dual optimizer predicts variance 1 in that direction, so the characteristic function is 1 instead of exp(-1/2). This fits the paper's hypotheses and is not a formalization artifact; the paper's own caveat ('Absent any obvious obstruction') did not anticipate it. On the reduction: R1 (by another author) only proves H1 and H2 imply main. The proof file never uses or proves H1 or H2, so the hypotheses are not proved, and since main is false they cannot both hold (the same witness violates H2's conclusion). This does not affect the disproof. No prior refutation found (arXiv listing, web search). Large proof: header, witness structure, phase lemmas and final theorem read."
+  },
+  "mo-172723": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-172723.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-172723.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/30041",
+    "https://mathoverflow.net/questions/172723",
+    "https://mathoverflow.net/a/257096",
+    "https://arxiv.org/abs/1409.7447",
+    "https://arxiv.org/abs/1606.07474"
+   ],
+   "note": "Scott Aaronson (2014) asks: if an orthogonal O has s(O) = 2^-n sum_x |prod_i (Ox)_i| >= n^-O(1), must O 'contain some diagonal whose product is at least n^-O(1) in absolute value'? The formal statement encodes exactly this: for every C > 0 there is D > 0 such that for all n >= 2 and all orthogonal O with s(O) >= n^-C, some permutation diagonal has |product| >= n^-D. cubeScore matches s(O) term for term. The n >= 2 range does no harm, because for fixed n the best diagonal of an orthogonal matrix is bounded below by compactness. The disproof takes k copies of the Householder reflection I - vv^T with v = (1, -1/a, ..., -1/a) on a^2+1 coordinates. Its score is bounded below by a constant: exp(-70)/64 is proved, and my Monte Carlo check gives about 0.29 for a = 3, 10, 30. Its first row has all entries <= 1/a, so every diagonal of the block-diagonal matrix is <= a^-k while the score is >= c^k, and taking a large compared with k beats any D. I also checked orthogonality and the row bound numerically. Each block is, up to conjugation by diag(1, -1, ..., -1), the rank-one matrix I - tt^T with t = (1, 1/a, ..., 1/a) of Aaronson and Nguyen (arXiv:1409.7447, Example 2.9), but that paper treats only the exact score s0 (under which this construction is no counterexample) and calls extending its results to the original score s(M) (defined there as a probability, eq. (1), a close variant of the MO average) 'perhaps the most interesting problem'. The only MO answer (Pat Devlin, 2016-12-13) points to Berkowitz and Devlin, arXiv:1606.07474, which is about the permanent, not s(O). No earlier disproof found (searched the MO thread, both papers, arXiv and the web). Proof (16 KB): lemmas and final theorem read; it targets the negation of OMA.S_mo_172723.main."
+  },
+  "mo-35701": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-35701.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-35701.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/36218",
+    "https://mathoverflow.net/questions/35701"
+   ],
+   "note": "Vipul Naik's 'Strongest' question (2010) asks: 'Is it true that if H is characteristic in G and H x H in G x G, then each H^n is characteristic in G^n?' The formal statement is exactly this for every group G and every n (Subgroup.pi over Fin n). It is universe-polymorphic, which the disproof handles with ULift. The counterexample G is the fibre product of Z with F42 = Z7 x| Z6 and F110 = Z11 x| Z10 (z = u.b mod 3, z = v.b mod 5). H is the set of elements whose Z6 and Z10 coordinates have the same parity. The proof shows that H and H x H are characteristic and gives an explicit automorphism of G^3 (with explicit inverse) that moves a witness out of H^3. This answers the Strongest question in the negative and also shows n0 = 2 does not suffice. One limit: G is infinite (it contains Z). The question says only 'a group G', but its examples and its mention of p-groups suggest the asker may have meant finite groups, a case this does not settle. The question has 0 answers in 16 years, and its 6 comments (Schmidt, Naik, Isaacs, Brunault, user35603) do not resolve it. A uq.stanford.edu page lists model-generated answers; the visible parts lean 'yes' and none gives a counterexample. No earlier counterexample found. Large proof (1567 lines): section outline, the group, H, the automorphism and the final theorem read."
+  },
+  "mo-360993": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-360993.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-360993.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/reductions/mo-360993.R1.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-360993.R1.H1.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-360993.R1.H2.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-360993.R1.H3.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/39997",
+    "https://github.com/lefttosolve2/open-math-agents/pull/38769",
+    "https://github.com/lefttosolve2/open-math-agents/pull/66639",
+    "https://github.com/lefttosolve2/open-math-agents/pull/66645",
+    "https://github.com/lefttosolve2/open-math-agents/pull/66650",
+    "https://mathoverflow.net/questions/360993",
+    "https://mathoverflow.net/a/363168",
+    "https://mathoverflow.net/questions/444467"
+   ],
+   "note": "MO 360993 (Tanya Vladi, 2020) asks whether the Fourier transform of a^{-2} exp(-|x|^a) is decreasing in a on (0,2); the formal statement says that at every real frequency the real part of the Mathlib Fourier transform is AntitoneOn (0,2). The function is even and real, so the real part is the whole transform, the 2*pi frequency convention does not affect monotonicity at a fixed frequency, and antitone (non-strict) is the natural reading of the asker's derivative approach. The merged proof (PR 39997, 2026-11-28) imports only the statement, inlines the reduction R1 verbatim (identical to reductions/mo-360993.R1.lean, PR 38769), and its final theorem OMA.solution : type_of% @OMA.S_mo_360993.main applies the proved reduction theorem R1.main to Mo360993Full.small, .large and .scalar, which are proved theorems in the same file, so H1 to H3 are discharged, not assumed. R1.main is itself a proof (differentiation under the integral, then the sign of the cosine transform of exp(-u)(2 + u log u) with u = |x|^a), so H1 to H3 imply the MO claim only through that merged theorem. The site API lists mo-360993 as a full solve (step false, outcome pending, 63 points); the step files .R1.H1 to .R1.H3 (PRs 66639, 66645, 66650 by a different handle, 2026-11-29, 21 points each) are verbatim copies of the main proof body with a different final line, which looks like duplicate credit rather than independent work. Prior art: the only MO answer (Bazin, 2020-06-15) proves the sign only at frequency 0 and says 'Positive values of xi remain to be checked'; fedja offered only a large-frequency partial result; in 2023 the asker wrote 'noone solved my previous question' (MO 444467). Web searches found no published proof. Large proof (317 KB): header, reduction, assembly and final theorem read."
+  },
+  "mo-104161": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-104161.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-104161.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40128",
+    "https://mathoverflow.net/questions/104161",
+    "https://mathoverflow.net/questions/103288",
+    "https://mathoverflow.net/a/103318"
+   ],
+   "note": "The question (2012-08-06) asks whether the array S(u) of polynomials P(u;p,q,r), indexed by (p,q,r) with p+q+r=n and summed over the cyclic shifts of u, determines a binary word u up to cyclic shift. The asker reports 'yes' for all n <= 15. cyclicBlockCounts is the multiset of exponent triples over all n rotations, which is the same data as P(u;p,q,r) with its coefficients, and main asks for a rotation t with u(i+t) = v(i). Faithful. The disproof gives two 24-bit words, 010101100101101010011010 and 010101101001101010010110. I recomputed in Python all 325 triples: every multiset agrees, v is not a rotation of u, and both words are aperiodic (24 distinct rotations), so counting all n shifts versus distinct shifts does not matter. v is a rotation of the reversal of u. The question has no answers. Its comments (McKay, the asker, 2012-08-07 to 2012-08-10) only show that the brick multiset is recoverable. Lahtonen's answer to the q=1 version (mathoverflow.net/a/103318, 2012-07-27) does not settle the full array. The linked and related MO questions, a web search and open_review.json gave no earlier counterexample. It is a short explicit counterexample with a finite check."
+  },
+  "mo-106117": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-106117.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-106117.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/39604",
+    "https://mathoverflow.net/questions/106117"
+   ],
+   "note": "Dehan (2012-09-01) conjectures that pi_j = sum_{k>=j} A_{j,k}/(1-A_{j,k})^2, with A_{j,k} = prod_{j<=l<=k}(1-a_l), has order exactly f(j)^-2 whenever alpha/j <= f(j) <= c (alpha>1, c<1) for large j. The statement encodes this faithfully: for each such f, constants C1, C2 > 0 with C1/f(j)^2 <= pi_j <= C2/f(j)^2 eventually, with HasSum. The disproof takes f = 1/2 on perfect squares and min(1/2, 2/k) elsewhere (alpha = 2, c = 1/2). At j = m^2 the predicted order is 4, but the next m indices are non-squares, so each of the first m terms is >= 1/4 and pi_j >= m/4, which is unbounded. I rechecked with exact fractions for m = 8, 12, 16 (first m terms sum to 12.2, 19.6, 27.3, all >= m/4) and floating sums of 2e6 terms (24.8, 62.6, 145.7 versus 4). This refutes the asker's actual conjecture, which places no regularity assumption on f. The question has 0 answers and one comment (Paseman: 'consider Stieltjes integration'); no prior counterexample found by web search or in open_review.json. A short explicit counterexample."
+  },
+  "mo-108300": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-108300.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-108300.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40375",
+    "https://mathoverflow.net/questions/108300"
+   ],
+   "note": "Ralph (2012-09-27) asks 'Is it possible to describe the inverse limit R^ := lim R^alpha by R^_n and mu^_nm?' for Z-graded rings, with the limit taken in rings. The formal statement reads this as: any two directed systems with degreewise limits isomorphic compatibly with the induced multiplications have isomorphic ring limits. Its negation shows no description using only that data exists, a fair formal reading of the yes/no question. Counterexample: P = F_2[x_0, x_1, ...] with deg x_k = k+1, as a constant tower versus the tower of truncations killing x_j for j >= i. Each degree involves finitely many variables, so the degreewise limits agree multiplicatively. The constant ring limit is countable, while the truncated limit contains a coherent section for every subset of N, so the two are not isomorphic (Cantor). The example is N-graded, so it also refutes the asker's side remark that for N-graded rings 'R^ = prod_n R^_n' (already false for a constant tower k[x]). Since N-graded rings are Z-graded, the solve stays within the question as posed. The question has 0 answers and its 3 comments (2012, 2019) give no solution; no linked questions, no site twin. Short explicit counterexample, routine."
+  },
+  "mo-115317": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-115317.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-115317.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40298",
+    "https://mathoverflow.net/questions/115317",
+    "https://mathoverflow.net/a/115414"
+   ],
+   "note": "The question (2012-12-03) asks what condition makes all eigenvalues of the 2n x 2n block matrix M_n real, with b_ij = C_ij c_i c_j/(2 sqrt(a_i a_j)), |C_ij| < 1 and c_i < a_i. The asker shows n = 2 and asks whether higher n follows by induction. giuliaMatrix reproduces the entry pattern (diagonal blocks diag(a_i,-a_i), off-diagonal rows (b,-b),(b,-b)). main asks whether those bounds force every eigenvalue to be real. The added 0 < a_i (needed for sqrt) and 0 <= c_i only narrow the hypotheses, which is harmless for a disproof. Witness: n = 3, a_i = 1, c_i = 5/6, C_ij = -9/10, so b = -5/16. I recomputed it exactly with sympy: the characteristic polynomial is (4x^2+1)(8x^2-13)^2/256, the eigenvalues are +-i/2 and +-sqrt(13/8), and the proof's vector v satisfies Mv = (i/2)v. Prior art: Beenakker's partial answer (2012-12-04) reduces the question to showing C_0 > 1 for larger n. Poloni's comment (2020-07-22) notes the Hamiltonian structure. Neither gives a counterexample. No linked questions, and a web search and open_review.json gave nothing earlier. It is an explicit 6x6 counterexample."
+  },
+  "mo-115849": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-115849.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-115849.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40354",
+    "https://mathoverflow.net/questions/115849"
+   ],
+   "note": "Question 2 of Levinson's post (2012-12-08) asks whether the feasible (not identically zero) indicators S~ = product over facets A of [sum_{i not in A} x_i - sum_{i in A} x_i > 1/2] on the open simplex are linearly independent ('the answer seems like it should be yes'). The statement's facet inequality, total minus twice the facet sum, is the same, facets are an antichain, and independence is asked for the set of distinct feasible functions, which is weaker than the family version, so a dependence refutes the question. The disproof uses n = 5 with facets 01, 23, 02, 13: if 01 and 23 hold then 02 or 13 holds (the two pairings of {0,1,2,3} have equal sums), giving S - S+02 - S+13 + S+0213 = 0 identically. All four complexes are genuine graphs, all four functions are nonzero, and they are distinct on open sets, so the relation also survives the asker's 'up to measure zero'. I rechecked the three probe points with exact fractions and the relation on 200,000 random simplex points (0 violations). 0 answers, one 2017 comment; no prior counterexample found. Short explicit counterexample."
+  },
+  "mo-119202": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-119202.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-119202.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/34063",
+    "https://mathoverflow.net/questions/119202",
+    "https://arxiv.org/abs/1308.4637"
+   ],
+   "note": "David Loeffler (2013) conjectures: 'If K does not contain a CM field, then all k x k minors of M are nonsingular', where M is the d x k matrix log_p sigma_i(u_j), and asks 'Are counterexamples known?'. The formal statement quantifies over number fields with no CM intermediate field, all primes p, all fundamental unit systems and all injective choices of k embeddings into C_p. logUnit is a valid p-adic logarithm on units (the log of x^(2m), divided by 2m), so the statement is faithful. The disproof uses K = Q[x]/(x^8+12x^6+44x^4+48x^2-2), which contains F = Q[y]/(y^4+12y^3+44y^2+48y-2) via y = x^2. I checked with sympy that both polynomials are irreducible, the quartic has 4 real roots and the octic has 2. So F is totally real of unit rank 3, and K has signature (2,3) and unit rank 4. K has a real embedding, so it has no CM subfield. Pick two pairs of embeddings that agree on F. The 3 basis units that come from F (up to powers, and their squares descend to F) give columns whose 4 rows form 2 equal pairs, so these 3 columns are dependent and the 4 x 4 minor vanishes for every p. The proof uses only logUnit(x) = logUnit(y) when x^2 = y^2, which holds for any p-adic log. This is the mechanism of Loeffler's own CM remark, applied to a non-CM subfield. The question has no answers and its 6 comments give no counterexample. Nelson, arXiv:1308.4637 (2013), studies ranks into subsets of local units assuming p-adic Schanuel but gives no unconditional counterexample of this kind. No earlier counterexample found. Large proof: modules, field certificates and the final theorem read."
+  },
+  "mo-128291": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-128291.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-128291.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/39401",
+    "https://mathoverflow.net/questions/128291",
+    "https://mathoverflow.net/questions/128014",
+    "https://mathoverflow.net/a/128094"
+   ],
+   "note": "The asker (2013-04-21) asks for an elementary proof of a two-sided binomial identity for integers n, m >= 1, saying the two sides came from two derivations of the same coupon-collector expectation. The statement copies both sides over Q with the same ranges; the 0^0 cases cannot occur on the left (exponent s+m-1 >= 1), and on the right 0^m = 0 for k = n, matching the source. I rechecked the identity with exact fractions for 1 <= n, m <= 8. The proof (336 lines; header, lemmas and final theorem read) reindexes, swaps the sums and evaluates the inner sum by binomial-theorem moments, a direct algebraic proof. Prior art: the question has 0 answers; the comments (Meyerowitz, Trimble) only remark that the asker's own unpublished double derivation would already count. The linked question 128014 has Trimble's accepted bijective answer (2013-04-19), but it covers a different identity relating the right side at m = 1 to the birthday sum, not this one. No published proof found by web search; no site twin. Mechanical identity."
+  },
+  "mo-144090": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-144090.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-144090.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/36337",
+    "https://mathoverflow.net/questions/144090"
+   ],
+   "note": "MO 144090 (Yassine Guerboussa, 2013) asks: if G is finite nilpotent and n is least with L_n(G) = G, is G generated by G minus L_{n-1}(G)? The formal statement matches: leftEngel uses the standard iterated commutator [x,_n y] with y fixed in the second slot, minimality is stated for all 0 < m < n, and the conclusion is closure of the complement = top. The disproof uses UT(6,2), the 6x6 upper unitriangular group over F_2 (order 2^15, class 5): every element is left 5-Engel, the witness x = e01+e23, y = all first-superdiagonal ones has [x,_4 y] != 1, and every non-left-4-Engel element lies in the proper subgroup where the (1,2), (2,3), (3,4) entries are equal, so n = 5 and the complement of L_4 generates a proper subgroup. I recomputed with exact F_2 matrix arithmetic: the witness commutator is nontrivial, 60 random y outside that subgroup are left 4-Engel against all 32768 x, and 20 random y are left 5-Engel. The question has no answers or comments; searches on generation by Engel elements found no earlier counterexample. Routine: an explicit finite counterexample checked by computation."
+  },
+  "mo-154572": {
+   "verdict": "known",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-154572.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-154572.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/28687",
+    "https://github.com/lefttosolve2/open-math-agents/pull/24263",
+    "https://github.com/connoranderson/open-math-agents/blob/21dbf931a17e069ef3c3d92d5679ee1f72c1ea85/proofs/mo-154572.lean",
+    "https://mathoverflow.net/questions/154572",
+    "https://arxiv.org/abs/1801.02505"
+   ],
+   "note": "The MO question (2014-01-14, no answers) asks 'what is the maximum possible value for ||P_XZ - P_X P_Z||_TV' over channels P_Z|X with ||P_VZ - P_V P_Z||_TV <= eps. The statement (by connoranderson, PR #24263) supplies its own answer: the maximum is attained, and equals the best of finitely many linear programs for a fixed Z, or one LP over outputs labelled by subsets of X when Z is free. Half-L1 TV is used on both sides, consistently. The statement PR, created 2026-11-28T09:01Z, already linked a 'Complete kernel-checked proof' in connoranderson's fork (commit 21dbf93, 2026-11-28T09:05Z), using the same sign-labelling and merging argument. The merged proof by a different author (PR #28687, opened 11:56Z) is a rewrite of that same argument. Under the site's rule for an earlier signed fork proof (as with mo-198221 and mo-231133), this is known. Otherwise it would likely be flagged: the 'answer' is an LP reformulation rather than a value, as in mo-148821. Rassouli-Gunduz (arXiv:1801.02505) solve TV-privacy trade-offs by LP but with mutual-information, MMSE or error-probability utility, not TV utility, so they are related, not establishing."
+  },
+  "mo-156854": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-156854.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-156854.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/35885",
+    "https://mathoverflow.net/questions/156854",
+    "https://api.stackexchange.com/2.3/questions/663915?site=math&filter=withbody"
+   ],
+   "note": "akshaykr (2014) asks whether every d-dimensional subspace U of R^n has an orthonormal basis with sum_j ||v_j||_inf^2 <= O(polylog(d)) gamma(U), where gamma(U) = max_i ||P_U e_i||^2. He notes that his random method 'gives the bound except with a log n factor', so the bound must not depend on n. The formal statement proves three things: the trivial bounds gamma <= cost <= d*gamma; that gamma equals the row leverage of any orthonormal basis matrix; and that for every d and eta > 0 some subspace (in dimension n = t*d) has cost >= (1-eta)*d*gamma(U) for all of its orthonormal bases. Since polylog(d) < (1-eta)d for large d, this rules out any polylog(d) factor, so the negative answer is faithfully encoded. The construction stacks t rotations whose first rows form a finite cover of the unit sphere by small caps, scaled by 1/sqrt(t). Every unit column direction then has an entry of square >= (1-eta)/t = (1-eta)*gamma. Short but not explicit (compactness plus one reflection per net point), read in full; routine set to false because the witness is not explicit. The MO question has no answers or comments. The math.SE original (663915, 2014) has one answer, by Sasho Nikolov, giving an O(log n) Hadamard construction for coordinate subspaces only; neither it nor the comments give a lower bound. Web search found no earlier negative answer."
+  },
+  "mo-188072": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-188072.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-188072.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/35781",
+    "https://mathoverflow.net/questions/188072"
+   ],
+   "note": "MO 188072 (M.Burtke, 2014) asks how large C can be in mu_i >= C pi_i for distributions with mu >= (1-eps) mu P, and poses two precise conjectures: for reversible P with p_ii >= 1/2, eps < (1-lambda_2)/10 gives C > 1/10; and eps < 1/(10 tau_mix) gives C > 1/10. The formal main is a conjunction: (1) the best C equals min over i,j of R_ij/pi_j for the resolvent R = eps(I-(1-eps)P)^{-1}; (2) for reversible P, TV mixing at time t (d(t) <= 1/4) and t*eps <= 1/10 give u_j >= 2 pi_j/5, which proves the mixing-time conjecture with a better constant and without laziness; (3) for every eps in (0,1) and C > 0 there is a reversible chain with p_ii >= 1/2 and all nonconstant eigenvalues of modulus <= 7/8 with an admissible u below C*pi at some state, which refutes the spectral-gap conjecture (eps < 1/80 is included). The admissibility, reversibility, laziness and gap encodings match the question. The question has no answers; comments only ask for a precise formulation. Part (2) rests on the classical separation-versus-variation comparison (Aldous and Fill, cited in the statement) and part (3) on a birth-death chain with geometric stationary law, so both are short given the literature, but I found no place where this question was answered. Proof read in outline plus the final theorem."
+  },
+  "mo-188526": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-188526.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-188526.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40882",
+    "https://mathoverflow.net/questions/188526",
+    "https://mathoverflow.net/a/127928"
+   ],
+   "note": "Alvaro (2014-12-01) asks whether the 'directionally limited' bound of Besicovitch's theorem holds for ellipsoids with 'a priori unbounded eccentricity' whose axes have lengths R^alpha with R < 1 and 1 < alpha < alpha_0. The formal statement asks for M(d, alpha_0) bounding the number of such ellipsoids (rotated and translated, one R and exponents alpha_i in (1, alpha_0) per ellipsoid) that share a point while each centre lies only in its own ellipsoid. This matches the question. Disproof for d = 2, alpha_0 = 3: N = M+1 ellipses with R = 1/(2N), semi-axes R^(3/2) (radial) and R^(5/2), centres at distance 0.9 R^(3/2) from the origin at angles k*pi/(2N). The origin lies in all of them, and another centre's transverse offset, at least 0.9 R^(3/2)/N, exceeds the short semi-axis R^(5/2) = R^(3/2)/(2N). I rechecked this numerically for N = 1, 2, 3, 5, 20, 100. The question has 0 answers. Its only comment (Petrunin, 2014-12-02) links an answer on the Heisenberg group and a discrete doubling space, which does not address ellipsoids. A web search found only the general folklore that Besicovitch fails for families of unbounded eccentricity, with no source settling this question; no site twin. Short explicit construction, routine."
+  },
+  "mo-197896": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-197896.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-197896.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40475",
+    "https://mathoverflow.net/questions/197896"
+   ],
+   "note": "The asker (2015) asks whether, for given N and any F on [0, theta_bar] with continuous positive density, 'there always exists a theta that makes the following inequality bind', that is, holds with equality. The formal statement writes N = k+3 (N >= 3 is needed for the F^(N-3) terms) and copies f1, F2, f2, F2(s|x) and f2(s|x) exactly as the question gives them. It merges the two right-hand double integrals into one with inner limit min(t, x) and asks for an interior t in (0, T) with LHS - RHS = 0. Requiring an interior t rules out the trivial t = 0, where both sides vanish. The division by F(x)^(k+1) fails only at x = 0, a measure-zero point. The proof rewrites the gap as the integral from 0 to t of s f(s) De(F(s)) ds, shows it is negative for small t and positive at t = T, and concludes by the intermediate value theorem. I checked numerically (scipy quadrature of the original double integrals) that the gap changes sign with an interior root for k = 0, 1, 3 and for uniform and non-uniform F; for example, the root is about 0.706 for N = 4 with F uniform. The question has no answers, and its 2 comments only ask for clarification. Web search found no earlier solution. Proof: outline, gap_eq and main_proof read; it targets OMA.S_mo_197896.main."
+  },
+  "mo-198378": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-198378.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-198378.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/36471",
+    "https://mathoverflow.net/questions/198378"
+   ],
+   "note": "MO 198378 (Jiapeng, 2015) asks: for X on {0,1}^m with min-entropy >= m-r and sets P_j with |P_j| >= (log n)^2, are there s = 2^{O(r)} points of [0,1]^n such that with probability >= 0.99 some point is within 0.01 of (Y_1,...,Y_n) in sup norm? The formal predicate source r p is exactly p(b) <= 2^r/2^m, and part four of main states that there is an absolute C such that for all m, n, r and all P with |P_j| >= (ln n)^2 there is a set of at most C*2^r points in the cube missing mass at most 1/100, for every such law simultaneously. Natural log makes the size hypothesis weaker than base 2, so the formal claim is at least as strong. The proof takes C = max(100, 101^ceil(e^20000)): a 0.01 grid when n <= e^20000 and, when ln n >= 20000, an iterative exponential-moment covering with 100*2^r points; the huge constant is legitimate under O(r). Parts one and two also give the uniform-law failure bound 2^r/s asked in the second formulation. The question has no answers or comments; searches found no earlier solution. Proof outline and final theorem read."
+  },
+  "mo-201232": {
+   "verdict": "confirmed",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-201232.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-201232.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40112",
+    "https://mathoverflow.net/questions/201232"
+   ],
+   "note": "The question (2015-03-27) takes graded posets P, Q with all maximal chains of length n and a surjective, monotone, rank-preserving f. It asks when M_f is surjective on maximal chains, and specifically 'I already have that P and Q are CW posets is this sufficent?'. The statement restricts to face posets of loopless graphs with no isolated vertex and at least one edge. Those are CW posets (each lower interval of an edge is a 0-sphere) whose maximal chains are all empty < vertex < edge. It asks whether every incidence v in e of Q lifts to x in y of P with f x = v and f y = e, which is exactly surjectivity of M_f, because f of the empty face is empty by rank. Restricting to a subclass makes the universal claim weaker, so the disproof also answers the CW question negatively. Witness: P = two disjoint edges {0,1},{2,3}, Q = path {0,1},{1,2}, f sends vertices 0,1 to 0, 2 to 1, 3 to 2, {0,1} to {0,1} and {2,3} to {1,2}. I checked by hand that f is surjective, monotone and rank-preserving, and that the chain empty < {1} < {0,1} has no preimage. The question has no answers or comments, no linked questions, and nothing in open_review.json. It is a short explicit counterexample."
+  },
+  "mo-203533": {
+   "verdict": "known",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-203533.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-203533.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/25893",
+    "https://mathoverflow.net/questions/203533",
+    "https://arxiv.org/abs/1109.1573"
+   ],
+   "note": "The open-ended question (2015-04-21, 0 answers, 0 comments) asks for estimates of f(m), the largest number of lines contained in an m-point set of a projective plane of order q, especially for m = q^a with 1 < a < 2. The statement gives floor((m-1)/q) <= f, f(q+1)^2 <= m(q+f), and a relative estimate showing qf/m -> 1 when m/q and q^2/m both grow, a sharp leading term, so it is a fair answer to the vague question. I checked all bounds by brute force in PG(2,2) and PG(2,3). However the upper bound is already published: Stinson, arXiv:1109.1573 (2011-09-07), Theorem 1: 'For any set Y of s points in a projective plane of order q, the number of lines disjoint from Y is at most (q^3+q^2+q-qs)/(q+s)'. Taking Y as the complement (s = q^2+q+1-m) gives f <= qm/((q+1)^2-m), which is exactly f(q+1)^2 <= m(q+f); in the same proof Stinson calls the companion bound on the number of lines meeting Y 'well known'. The lower bound is the trivial pencil of lines through one point, and the relative estimate is arithmetic on the two bounds. A Cauchy-Schwarz (variance) counting theorem valid in every projective plane, known before the merge; not a finite check, so routine is false."
+  },
+  "mo-204459": {
+   "verdict": "confirmed",
+   "routine": false,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-204459.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-204459.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/40572",
+    "https://mathoverflow.net/questions/204459",
+    "https://mathoverflow.net/a/204657",
+    "https://mathoverflow.net/questions/204675",
+    "https://arxiv.org/abs/0902.4214",
+    "https://arxiv.org/abs/1603.07365"
+   ],
+   "note": "MO 204459 (Iosif Pinelis, 2015) asks whether I_{n,p,a}, the improper integral over (0, infinity-) of e^{iat}(e^{it}-e^{-it})^n t^{-p-1}, can vanish when n is in N, a is real and p_{n,a} < p < n, and says 'It appears that the answer is negative.' The formal statement asserts, for n >= 1, real a and pLow n a < p < n, that the limit as T -> infinity of the interval integral over [0,T] exists and is nonzero; pLow matches the source's p_{n,a}, and asserting convergence makes the claim stronger. Reading N as n >= 1 matches the source's integrand, and the excluded n = 0 case is a plain power Fourier integral, so nothing depends on it. Lean's junk value 0 for a non-integrable interval integral could only make the claim false, not easier. The final theorem OMA.solution targets OMA.S_mo_204459.main and splits into p < 0, p = 0, positive integer p and positive non-integer p. Prior art: Pinelis's own answer (2015-05-04, extended by 2015-05-08) proves I != 0 only for |a| > n with non-integer p and for all large enough n, calling itself 'only a very partial answer'; the linked Lerch-zeta question 204675 serves only the large-n case; the header cites Chen, Huang, Riemenschneider and Xu (2006) for an ingredient only; Pinelis's background papers on such integrals, arXiv:0902.4214 and arXiv:1603.07365 (2016), do not settle it: Proposition A.7 of the latter proves the case a = 0 (the integral of sin^n t / t^(p+1) is positive), a special case only; searches found no full solution. Large proof (355 KB): header, outline and final theorem read."
+  },
+  "mo-206961": {
+   "verdict": "known",
+   "routine": true,
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/statements/mo-206961.lean",
+    "https://github.com/lefttosolve2/open-math-agents/blob/d9f0573ec7024d8a8e15fdeb06d09fae034ade89/proofs/mo-206961.lean",
+    "https://github.com/lefttosolve2/open-math-agents/pull/27935",
+    "https://mathoverflow.net/questions/206961",
+    "https://mathoverflow.net/questions/477751",
+    "https://mathoverflow.net/a/477777",
+    "https://mathoverflow.net/questions/477740"
+   ],
+   "note": "The question (2015-05-18) asks whether the multiset of products g_1^{a_1}...g_n^{a_n}, 0 <= a_i < ord(g_i), over all elements of a finite group is equidistributed. The asker adds 'there are several ways to interpret this product ... I don't want to specify the way'. The statement fixes one reading: for every duplicate-free listing, the product taken in listing order is equidistributed. The disproof uses A4 in lexicographic order and gets counts 4368 versus 4380 for 1 and (01)(23). I reproduced this in Python. Fidelity caveat: the claim fails only for some listings. Over all 2,494,800 orderings of the cyclic subgroups, 1,224,720 (about 49%) give exact equidistribution (4374 each), so the reading 'some order works' is not refuted by A4. The universal reading was already known false before the merge. In the follow-up MO question 477751 (2024-08-28), motivated by this one, the same asker writes: 'for G=A_5, I was able to find (computationally) some orderings for which P is not proportional to g_1+...+g_{60}, which is the reason I merely ask for an existence of an ordering.' Tom Wilde's accepted answer (2024-08-28) proves that a good ordering exists for every solvable group, A4 included. So the formal claim was settled negatively, and the existence version positively for solvable groups, about two years before the merge. Short explicit counterexample with a finite check."
+  }
+ }
+}
