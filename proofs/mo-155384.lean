@@ -20,9 +20,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_155384.main := by
     refine Finset.sum_congr rfl fun σ _ => congrArg _ ?_
     rw [← Finset.prod_mul_prod_compl σ.supportᶜ fun i => OMA.S_mo_155384.gram z N (σ i) i, compl_compl]
     congr 1
-    · rw [← Finset.prod_const]
-      exact Finset.prod_congr rfl fun i hi => by simp [ent, show σ i = i by simpa using hi]
-    · exact Finset.prod_congr rfl fun i hi => by simp [ent, Perm.mem_support.1 hi]
+    · simp_all [Finset.prod_const, Finset.prod_congr]
+    · simp_all [Finset.prod_congr]
   · let A : Matrix (Fin k) (Fin k) ℂ := fun i j => if i = j then 0 else quotient z r i j
     refine ⟨(-A).charpoly, charpoly_monic _, by simp, fun m => ?_⟩
     rw [eval_charpoly, sub_neg_eq_add]; congr 1; ext i j
