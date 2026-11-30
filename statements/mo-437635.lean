@@ -10,7 +10,12 @@ The source asks: for every odd prime $q \geq 3$, do there exist a prime $p < q$ 
 $x$, $y$ such that $x^2 + p y^2 = q$? It notes that every prime $q \not\equiv -1 \pmod 3$ can be
 written this way (Eisenstein integers together with a parity argument), and that the same game
 for other small primes of class number one gives at least half of the odd primes. The question
-is stated as the affirmative assertion; it is open.
+is stated as the affirmative assertion.
+
+The source's comments record that the literal claim fails at q = 5: the primes below 5 are 2 and 3,
+and neither x^2 + 2y^2 nor x^2 + 3y^2 represents 5. So the statement formalized below is false as
+the source poses it, and the open question is the version restricted to q > 5 (Will Jagy raised
+this in the comments in January 2023). Once this statement lands, a disproof is a few lines.
 
 Conventions:
 * `2 < q` expresses that the prime `q` is odd: a prime is odd exactly when it is not `2`.
