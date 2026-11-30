@@ -1,4 +1,7 @@
 import OMAStatements.S_arxiv_2601_03293
+open Nat
+open Sum
+open Finset
 namespace OMA.P_arxiv_2601_03293
 
 open OMA.S_arxiv_2601_03293
@@ -8,51 +11,51 @@ private lemma indepPoly_eq_of_iso {V W : Type*} [Fintype V] [Fintype W]
     (e : G ≃g H) : indepPoly G = indepPoly H := by
   classical
   unfold indepPoly
-  apply Finset.sum_bij (fun S _ => S.map e.toEquiv.toEmbedding)
+  apply sum_bij (fun S _ => S.map e.toEquiv.toEmbedding)
   · intro S hS
-    rw [Finset.mem_filter] at hS ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
+    rw [mem_filter] at hS ⊢
+    refine ⟨mem_univ _, ?_⟩
     intro u hu v hv hadj
-    rcases Finset.mem_map.mp hu with ⟨a, ha, rfl⟩
-    rcases Finset.mem_map.mp hv with ⟨b, hb, rfl⟩
+    rcases mem_map.mp hu with ⟨a, ha, rfl⟩
+    rcases mem_map.mp hv with ⟨b, hb, rfl⟩
     exact hS.2 a ha b hb (e.map_rel_iff.mp hadj)
   · intro S₁ _ S₂ _ h
     ext a
     constructor
     · intro ha
-      have : e a ∈ S₂.map e.toEquiv.toEmbedding := h ▸ Finset.mem_map.mpr ⟨a, ha, rfl⟩
-      rcases Finset.mem_map.mp this with ⟨b, hb, hba⟩
+      have : e a ∈ S₂.map e.toEquiv.toEmbedding := h ▸ mem_map.mpr ⟨a, ha, rfl⟩
+      rcases mem_map.mp this with ⟨b, hb, hba⟩
       exact (e.injective hba) ▸ hb
     · intro ha
-      have : e a ∈ S₁.map e.toEquiv.toEmbedding := h.symm ▸ Finset.mem_map.mpr ⟨a, ha, rfl⟩
-      rcases Finset.mem_map.mp this with ⟨b, hb, hba⟩
+      have : e a ∈ S₁.map e.toEquiv.toEmbedding := h.symm ▸ mem_map.mpr ⟨a, ha, rfl⟩
+      rcases mem_map.mp this with ⟨b, hb, hba⟩
       exact (e.injective hba) ▸ hb
   · intro T hT
-    rw [Finset.mem_filter] at hT
+    rw [mem_filter] at hT
     refine ⟨T.map e.symm.toEquiv.toEmbedding, ?_, ?_⟩
-    · rw [Finset.mem_filter]
-      refine ⟨Finset.mem_univ _, ?_⟩
+    · rw [mem_filter]
+      refine ⟨mem_univ _, ?_⟩
       intro a ha b hb hadj
-      rcases Finset.mem_map.mp ha with ⟨u, hu, rfl⟩
-      rcases Finset.mem_map.mp hb with ⟨v, hv, rfl⟩
+      rcases mem_map.mp ha with ⟨u, hu, rfl⟩
+      rcases mem_map.mp hb with ⟨v, hv, rfl⟩
       exact hT.2 u hu v hv (e.symm.map_rel_iff.mp hadj)
     · ext u
-      simp only [Finset.mem_map, Equiv.toEmbedding_apply]
+      simp only [mem_map, Equiv.toEmbedding_apply]
       constructor
       · rintro ⟨a, ⟨v, hv, rfl⟩, rfl⟩
         simpa using hv
       · intro hu
         exact ⟨e.symm u, ⟨u, hu, rfl⟩, e.apply_symm_apply u⟩
   · intro S _
-    rw [Finset.card_map]
+    rw [card_map]
 
 private def gp7Map : Fin 7 ⊕ Fin 7 → Fin 7 ⊕ Fin 7
-  | Sum.inl i => Sum.inr ⟨(2 * i.val) % 7, Nat.mod_lt _ (by omega)⟩
-  | Sum.inr i => Sum.inl ⟨(2 * i.val) % 7, Nat.mod_lt _ (by omega)⟩
+  | inl i => inr ⟨(2 * i.val) % 7, mod_lt _ (by omega)⟩
+  | inr i => inl ⟨(2 * i.val) % 7, mod_lt _ (by omega)⟩
 
 private def gp7Inv : Fin 7 ⊕ Fin 7 → Fin 7 ⊕ Fin 7
-  | Sum.inl i => Sum.inr ⟨(4 * i.val) % 7, Nat.mod_lt _ (by omega)⟩
-  | Sum.inr i => Sum.inl ⟨(4 * i.val) % 7, Nat.mod_lt _ (by omega)⟩
+  | inl i => inr ⟨(4 * i.val) % 7, mod_lt _ (by omega)⟩
+  | inr i => inl ⟨(4 * i.val) % 7, mod_lt _ (by omega)⟩
 
 private instance (n k : ℕ) (x y : Fin n ⊕ Fin n) : Decidable ((genPetersen n k).Adj x y) := by
   unfold genPetersen
