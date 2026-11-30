@@ -28,5 +28,5 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_
     iterate 7 apply Finset.mem_union_left
     apply Finset.mem_union_right
     simp)
-  exact (hexcluded (Nat.mod_lcm (b := 34648) (n := 1136) (m := 976) h568 h488)).elim
+  grind
 
