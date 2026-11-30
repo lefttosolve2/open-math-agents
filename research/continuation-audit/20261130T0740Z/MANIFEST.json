@@ -4,15 +4,15 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "b5359fe555022879ba06aa7e187f6b2f2d0001e9",
-  "file_count_excluding_manifest": 107,
-  "total_bytes_excluding_manifest": 6452414,
+  "previous_publication_commit": "057348e0debfffc87c5f89f85cd4acc024de06d7",
+  "file_count_excluding_manifest": 112,
+  "total_bytes_excluding_manifest": 8168525,
   "files": [
     {
       "path": "README.md",
-      "bytes": 10104,
-      "sha256": "1331599a2ed9adb8773355cf8714a99f4a5ae7349e532a926ab619bc2e74600c",
-      "git_blob": "4700b3e691807865d24cb4148890afb6a53c6d0d",
+      "bytes": 11035,
+      "sha256": "e2c1b9906d05897c7a5ffb98c701b7a188d4ecee322655059c9892f3d6c9fc8a",
+      "git_blob": "36c6b4dd4df7c762d578d9d3faa37286a8332572",
       "mode": "100644"
     },
     {
@@ -286,6 +286,41 @@
       "bytes": 13975,
       "sha256": "94196137b8f0b2c655b27ceb460a8880e4a60190d4ae90b3c5246bd118257f19",
       "git_blob": "056b86ace1c1d605ea5f865088419ee15ff35e22",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/four-prime-probe/FOUR_PRIME_CERTIFICATE.json",
+      "bytes": 1647762,
+      "sha256": "cd53e75c0b129a2272be096829d6a963b78281fb67935fae42ceaa199c6979d2",
+      "git_blob": "961492ff00ff82e42e500c7258616a0e103e1595",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/four-prime-probe/FOUR_PRIME_FAMILY.md",
+      "bytes": 11920,
+      "sha256": "cf2f0aa06e84d2764ae03644cc63becd98128aea90cedd98e49d77fe316bd378",
+      "git_blob": "829f6ffbc0f340c9f43fe92677d781f8a913265d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/four-prime-probe/INDEPENDENT_REVIEW.json",
+      "bytes": 25240,
+      "sha256": "41a42dfd161c8a38c31b16b393d6365f348e46106d4ac0ec9911d953d95d8716",
+      "git_blob": "7f4b4e544506e44c7bfd56c0a58c55414e0a3e64",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/four-prime-probe/independent_four_prime_review.py",
+      "bytes": 19733,
+      "sha256": "b25acdbbc4c3f46ca9dfea5e8b9ec64453480437b049c026e29825a82e5b57f6",
+      "git_blob": "5c2282350cfbab7a94694fd9051f8c7f23d202bb",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/four-prime-probe/probe_four_prime.py",
+      "bytes": 10525,
+      "sha256": "907913dd50776e046da048761f5f64e6ece651286e386be9f44c49c36e7fdd65",
+      "git_blob": "ecfd210199f7ef0e5bd8b7fb49d8240a0763aba4",
       "mode": "100644"
     },
     {
