@@ -40,3 +40,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_124919.main := by
       rw [dist_comm B A] at hd
       exact hd
 
+
