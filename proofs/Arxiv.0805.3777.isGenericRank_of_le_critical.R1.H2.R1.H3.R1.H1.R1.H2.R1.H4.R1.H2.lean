@@ -2900,6 +2900,18 @@ theorem family {n b r k : ℕ} (start : Block n n b r le_rfl)
 end TensorSliceBlock
 end
 
+namespace TensorFiniteWindows
+set_option maxHeartbeats 400000 in
+theorem join {P : ℕ→Prop} {s a b : ℕ}
+    (first : ∀j : Fin a,P (s+j.val)) (last : ∀j : Fin b,P ((s+a)+j.val)) :
+    ∀j : Fin (a+b),P (s+j.val) := by
+  intro j
+  by_cases h : j.val<a
+  · exact first ⟨j.val,h⟩
+  · have tail := last ⟨j.val-a,by omega⟩
+    simpa only [show (s+a)+(j.val-a)=s+j.val by omega] using tail
+end TensorFiniteWindows
+
 section
 namespace WideSliceBlockN3P3K0
 open TensorSliceBlock.Numeric
@@ -2995,14 +3007,30 @@ theorem feasible : Feasible (Fin 0) (Fin (0+1)) (Fin 1) (owner (show 3 ≤ 3 by 
   · decide +kernel
   · decide +kernel
   apply onto data 3 3 0 1 (by decide) words quots
-  · change ∀ j : Fin 28, TensorRadix.smallDigits 67108864 32 18 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 18, TensorRadix.smallDigits 67108864 1048576 18 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 18, sparseDot (rowTerms data 3 3 0 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 18, sparseDot (rowTerms data 3 3 0 1 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 18 (words j) = true
+    change ∀ k : Fin 28, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 18 (quots i) = true
+    change ∀ k : Fin 18, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 3 3 0 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 18, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 3 3 0 1 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 18, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
 end WideSliceBlockN3P3K0
 end
 
@@ -3119,14 +3147,42 @@ theorem feasible : Feasible (Fin 1) (Fin (1+1)) (Fin 2) (owner (show 3 ≤ 3 by 
   · decide +kernel
   · decide +kernel
   apply onto data 3 3 1 2 (by decide) words quots
-  · change ∀ j : Fin 38, TensorRadix.smallDigits 67108864 32 30 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 30, TensorRadix.smallDigits 67108864 1048576 30 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 30, sparseDot (rowTerms data 3 3 1 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 30, sparseDot (rowTerms data 3 3 1 2 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 30 (words j) = true
+    change ∀ k : Fin 38, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=19) (b:=19)
+      (TensorFiniteWindows.join (s:=0) (a:=9) (b:=10)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (9+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=19) (a:=9) (b:=10)
+      (show ∀ k : Fin 9, test (19+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (28+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 30 (quots i) = true
+    change ∀ k : Fin 30, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=15) (b:=15)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=15) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (15+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (22+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 3 3 1 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 30, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=15) (b:=15)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=15) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (15+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (22+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 3 3 1 2 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 30, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=15) (b:=15)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=15) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (15+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (22+k.val) from by decide +kernel)))
 end WideSliceBlockN3P3K2
 end
 
@@ -3264,14 +3320,50 @@ theorem feasible : Feasible (Fin 1) (Fin (1+1)) (Fin 2) (owner (show 4 ≤ 4 by 
   · decide +kernel
   · decide +kernel
   apply onto data 4 4 1 2 (by decide) words quots
-  · change ∀ j : Fin 52, TensorRadix.smallDigits 67108864 32 40 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 40, TensorRadix.smallDigits 67108864 1048576 40 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 40, sparseDot (rowTerms data 4 4 1 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 40, sparseDot (rowTerms data 4 4 1 2 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 40 (words j) = true
+    change ∀ k : Fin 52, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=26) (b:=26)
+      (TensorFiniteWindows.join (s:=0) (a:=13) (b:=13)
+      (TensorFiniteWindows.join (s:=0) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (6+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=13) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (13+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (19+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=26) (a:=13) (b:=13)
+      (TensorFiniteWindows.join (s:=26) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (26+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (32+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=39) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (39+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (45+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 40 (quots i) = true
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 4 4 1 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 4 4 1 2 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
 end WideSliceBlockN4P4K1
 end
 
@@ -3436,14 +3528,74 @@ theorem feasible : Feasible (Fin 2) (Fin (2+1)) (Fin 4) (owner (show 4 ≤ 4 by 
   · decide +kernel
   · decide +kernel
   apply onto data 4 4 2 4 (by decide) words quots
-  · change ∀ j : Fin 68, TensorRadix.smallDigits 67108864 32 56 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 56, TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 4 4 2 4 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 4 4 2 4 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 56 (words j) = true
+    change ∀ k : Fin 68, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=34) (b:=34)
+      (TensorFiniteWindows.join (s:=0) (a:=17) (b:=17)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=17) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (17+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (25+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=34) (a:=17) (b:=17)
+      (TensorFiniteWindows.join (s:=34) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (34+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (42+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=51) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (51+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (59+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 4 4 2 4 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 4 4 2 4 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
 end WideSliceBlockN4P4K3
 end
 
@@ -3559,14 +3711,42 @@ theorem feasible : Feasible (Fin 1) (Fin (1+1)) (Fin 0) (owner (show 4 ≤ 5 by 
   · decide +kernel
   · decide +kernel
   apply onto data 5 4 1 0 (by decide) words quots
-  · change ∀ j : Fin 48, TensorRadix.smallDigits 67108864 32 40 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 40, TensorRadix.smallDigits 67108864 1048576 40 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 40, sparseDot (rowTerms data 5 4 1 0 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 40, sparseDot (rowTerms data 5 4 1 0 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 40 (words j) = true
+    change ∀ k : Fin 48, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=24) (b:=24)
+      (TensorFiniteWindows.join (s:=0) (a:=12) (b:=12)
+      (show ∀ k : Fin 12, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 12, test (12+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=24) (a:=12) (b:=12)
+      (show ∀ k : Fin 12, test (24+k.val) from by decide +kernel)
+      (show ∀ k : Fin 12, test (36+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 40 (quots i) = true
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 4 1 0 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 4 1 0 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 40, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
 end WideSliceBlockN5P4K0
 end
 
@@ -3718,14 +3898,74 @@ theorem feasible : Feasible (Fin 2) (Fin (2+1)) (Fin 2) (owner (show 4 ≤ 5 by 
   · decide +kernel
   · decide +kernel
   apply onto data 5 4 2 2 (by decide) words quots
-  · change ∀ j : Fin 64, TensorRadix.smallDigits 67108864 32 56 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 56, TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 5 4 2 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 5 4 2 2 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 56 (words j) = true
+    change ∀ k : Fin 64, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=32) (b:=32)
+      (TensorFiniteWindows.join (s:=0) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=16) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (16+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (24+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=32) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=32) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (32+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (40+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=48) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (48+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (56+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 4 2 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 4 2 2 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
 end WideSliceBlockN5P4K2
 end
 
@@ -3874,14 +4114,62 @@ theorem feasible : Feasible (Fin 1) (Fin (1+1)) (Fin 1) (owner (show 5 ≤ 5 by 
   · decide +kernel
   · decide +kernel
   apply onto data 5 5 1 1 (by decide) words quots
-  · change ∀ j : Fin 64, TensorRadix.smallDigits 67108864 32 50 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 50, TensorRadix.smallDigits 67108864 1048576 50 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 50, sparseDot (rowTerms data 5 5 1 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 50, sparseDot (rowTerms data 5 5 1 1 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 50 (words j) = true
+    change ∀ k : Fin 64, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=32) (b:=32)
+      (TensorFiniteWindows.join (s:=0) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=16) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (16+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (24+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=32) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=32) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (32+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (40+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=48) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (48+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (56+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 50 (quots i) = true
+    change ∀ k : Fin 50, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=25) (b:=25)
+      (TensorFiniteWindows.join (s:=0) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (0+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=12) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (12+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (18+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=25) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (25+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=37) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (37+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (43+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 5 1 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 50, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=25) (b:=25)
+      (TensorFiniteWindows.join (s:=0) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (0+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=12) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (12+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (18+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=25) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (25+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=37) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (37+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (43+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 5 1 1 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 50, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=25) (b:=25)
+      (TensorFiniteWindows.join (s:=0) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (0+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=12) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (12+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (18+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=25) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (25+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=37) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (37+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (43+k.val) from by decide +kernel))))
 end WideSliceBlockN5P5K0
 end
 
@@ -4064,14 +4352,74 @@ theorem feasible : Feasible (Fin 2) (Fin (2+1)) (Fin 3) (owner (show 5 ≤ 5 by 
   · decide +kernel
   · decide +kernel
   apply onto data 5 5 2 3 (by decide) words quots
-  · change ∀ j : Fin 82, TensorRadix.smallDigits 67108864 32 70 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 70, TensorRadix.smallDigits 67108864 1048576 70 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 70, sparseDot (rowTerms data 5 5 2 3 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 70, sparseDot (rowTerms data 5 5 2 3 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 70 (words j) = true
+    change ∀ k : Fin 82, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=41) (b:=41)
+      (TensorFiniteWindows.join (s:=0) (a:=20) (b:=21)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (30+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=41) (a:=20) (b:=21)
+      (TensorFiniteWindows.join (s:=41) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (41+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (51+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=61) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (61+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (71+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 70 (quots i) = true
+    change ∀ k : Fin 70, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=35) (b:=35)
+      (TensorFiniteWindows.join (s:=0) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=17) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (17+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (26+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=35) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=35) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (35+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (43+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=52) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (52+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (61+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 5 2 3 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 70, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=35) (b:=35)
+      (TensorFiniteWindows.join (s:=0) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=17) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (17+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (26+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=35) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=35) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (35+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (43+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=52) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (52+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (61+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 5 5 2 3 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 70, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=35) (b:=35)
+      (TensorFiniteWindows.join (s:=0) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=17) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (17+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (26+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=35) (a:=17) (b:=18)
+      (TensorFiniteWindows.join (s:=35) (a:=8) (b:=9)
+      (show ∀ k : Fin 8, test (35+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (43+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=52) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (52+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (61+k.val) from by decide +kernel))))
 end WideSliceBlockN5P5K2
 end
 
@@ -4222,14 +4570,74 @@ theorem feasible : Feasible (Fin 2) (Fin (2+1)) (Fin 1) (owner (show 4 ≤ 6 by 
   · decide +kernel
   · decide +kernel
   apply onto data 6 4 2 1 (by decide) words quots
-  · change ∀ j : Fin 64, TensorRadix.smallDigits 67108864 32 56 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 56, TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 6 4 2 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 56, sparseDot (rowTerms data 6 4 2 1 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 56 (words j) = true
+    change ∀ k : Fin 64, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=32) (b:=32)
+      (TensorFiniteWindows.join (s:=0) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=0) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (8+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=16) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (16+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (24+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=32) (a:=16) (b:=16)
+      (TensorFiniteWindows.join (s:=32) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (32+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (40+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=48) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (48+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (56+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 56 (quots i) = true
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 4 2 1 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 4 2 1 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 56, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=28) (b:=28)
+      (TensorFiniteWindows.join (s:=0) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=14) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (14+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (21+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=28) (a:=14) (b:=14)
+      (TensorFiniteWindows.join (s:=28) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (28+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (35+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=42) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (49+k.val) from by decide +kernel))))
 end WideSliceBlockN6P4K1
 end
 
@@ -4407,14 +4815,74 @@ theorem feasible : Feasible (Fin 3) (Fin (3+1)) (Fin 3) (owner (show 4 ≤ 6 by 
   · decide +kernel
   · decide +kernel
   apply onto data 6 4 3 3 (by decide) words quots
-  · change ∀ j : Fin 80, TensorRadix.smallDigits 67108864 32 72 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 72, TensorRadix.smallDigits 67108864 1048576 72 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 72, sparseDot (rowTerms data 6 4 3 3 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 72, sparseDot (rowTerms data 6 4 3 3 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 72 (words j) = true
+    change ∀ k : Fin 80, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=40) (b:=40)
+      (TensorFiniteWindows.join (s:=0) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=20) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (20+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (30+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=40) (a:=20) (b:=20)
+      (TensorFiniteWindows.join (s:=40) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (40+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (50+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=60) (a:=10) (b:=10)
+      (show ∀ k : Fin 10, test (60+k.val) from by decide +kernel)
+      (show ∀ k : Fin 10, test (70+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 72 (quots i) = true
+    change ∀ k : Fin 72, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=36) (b:=36)
+      (TensorFiniteWindows.join (s:=0) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=18) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (18+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (27+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=36) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=36) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (36+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (45+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=54) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (63+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 4 3 3 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 72, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=36) (b:=36)
+      (TensorFiniteWindows.join (s:=0) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=18) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (18+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (27+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=36) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=36) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (36+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (45+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=54) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (63+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 4 3 3 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 72, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=36) (b:=36)
+      (TensorFiniteWindows.join (s:=0) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=0) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (9+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=18) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (18+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (27+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=36) (a:=18) (b:=18)
+      (TensorFiniteWindows.join (s:=36) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (36+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (45+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=54) (a:=9) (b:=9)
+      (show ∀ k : Fin 9, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 9, test (63+k.val) from by decide +kernel))))
 end WideSliceBlockN6P4K3
 end
 
@@ -4617,14 +5085,78 @@ theorem feasible : Feasible (Fin 2) (Fin (2+1)) (Fin 2) (owner (show 6 ≤ 6 by 
   · decide +kernel
   · decide +kernel
   apply onto data 6 6 2 2 (by decide) words quots
-  · change ∀ j : Fin 98, TensorRadix.smallDigits 67108864 32 84 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 84, TensorRadix.smallDigits 67108864 1048576 84 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 84, sparseDot (rowTerms data 6 6 2 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 84, sparseDot (rowTerms data 6 6 2 2 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 84 (words j) = true
+    change ∀ k : Fin 98, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=49) (b:=49)
+      (TensorFiniteWindows.join (s:=0) (a:=24) (b:=25)
+      (TensorFiniteWindows.join (s:=0) (a:=12) (b:=12)
+      (show ∀ k : Fin 12, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 12, test (12+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=24) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (24+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=36) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (36+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (42+k.val) from by decide +kernel))))
+      (TensorFiniteWindows.join (s:=49) (a:=24) (b:=25)
+      (TensorFiniteWindows.join (s:=49) (a:=12) (b:=12)
+      (show ∀ k : Fin 12, test (49+k.val) from by decide +kernel)
+      (show ∀ k : Fin 12, test (61+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=73) (a:=12) (b:=13)
+      (show ∀ k : Fin 12, test (73+k.val) from by decide +kernel)
+      (TensorFiniteWindows.join (s:=85) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (85+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (91+k.val) from by decide +kernel)))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 84 (quots i) = true
+    change ∀ k : Fin 84, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=42) (b:=42)
+      (TensorFiniteWindows.join (s:=0) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=21) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (21+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (31+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=42) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=42) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (52+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=63) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (63+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (73+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 6 2 2 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 84, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=42) (b:=42)
+      (TensorFiniteWindows.join (s:=0) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=21) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (21+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (31+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=42) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=42) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (52+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=63) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (63+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (73+k.val) from by decide +kernel))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 6 2 2 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 84, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=42) (b:=42)
+      (TensorFiniteWindows.join (s:=0) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=0) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (10+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=21) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (21+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (31+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=42) (a:=21) (b:=21)
+      (TensorFiniteWindows.join (s:=42) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (42+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (52+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=63) (a:=10) (b:=11)
+      (show ∀ k : Fin 10, test (63+k.val) from by decide +kernel)
+      (show ∀ k : Fin 11, test (73+k.val) from by decide +kernel))))
 end WideSliceBlockN6P6K1
 end
 
@@ -4865,14 +5397,138 @@ theorem feasible : Feasible (Fin 3) (Fin (3+1)) (Fin 5) (owner (show 6 ≤ 6 by 
   · decide +kernel
   · decide +kernel
   apply onto data 6 6 3 5 (by decide) words quots
-  · change ∀ j : Fin 122, TensorRadix.smallDigits 67108864 32 108 (words j) = true
-    decide +kernel
-  · change ∀ i : Fin 108, TensorRadix.smallDigits 67108864 1048576 108 (quots i) = true
-    decide +kernel
-  · change ∀ i : Fin 108, sparseDot (rowTerms data 6 6 3 5 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
-    decide +kernel
-  · change ∀ i : Fin 108, sparseDot (rowTerms data 6 6 3 5 i (by decide)) (fun j => words j.val) = 67108864^i.val+31*quots i
-    decide +kernel
+  · let test (j : ℕ) : Prop := TensorRadix.smallDigits 67108864 32 108 (words j) = true
+    change ∀ k : Fin 122, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=61) (b:=61)
+      (TensorFiniteWindows.join (s:=0) (a:=30) (b:=31)
+      (TensorFiniteWindows.join (s:=0) (a:=15) (b:=15)
+      (TensorFiniteWindows.join (s:=0) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (7+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=15) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (15+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (22+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=30) (a:=15) (b:=16)
+      (TensorFiniteWindows.join (s:=30) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (30+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (37+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=45) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (45+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (53+k.val) from by decide +kernel))))
+      (TensorFiniteWindows.join (s:=61) (a:=30) (b:=31)
+      (TensorFiniteWindows.join (s:=61) (a:=15) (b:=15)
+      (TensorFiniteWindows.join (s:=61) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (61+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (68+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=76) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (76+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (83+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=91) (a:=15) (b:=16)
+      (TensorFiniteWindows.join (s:=91) (a:=7) (b:=8)
+      (show ∀ k : Fin 7, test (91+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (98+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=106) (a:=8) (b:=8)
+      (show ∀ k : Fin 8, test (106+k.val) from by decide +kernel)
+      (show ∀ k : Fin 8, test (114+k.val) from by decide +kernel)))))
+  · let test (i : ℕ) : Prop := TensorRadix.smallDigits 67108864 1048576 108 (quots i) = true
+    change ∀ k : Fin 108, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=54) (b:=54)
+      (TensorFiniteWindows.join (s:=0) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=0) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (6+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=13) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (13+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (20+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=27) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=27) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (27+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (33+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=40) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (40+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (47+k.val) from by decide +kernel))))
+      (TensorFiniteWindows.join (s:=54) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=54) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=54) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (60+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=67) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (67+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (74+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=81) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=81) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (81+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (87+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=94) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (94+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (101+k.val) from by decide +kernel)))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 6 3 5 i (by decide)) (fun _ => 1 : _ → ℕ)*32 < 67108864
+    change ∀ k : Fin 108, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=54) (b:=54)
+      (TensorFiniteWindows.join (s:=0) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=0) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (6+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=13) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (13+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (20+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=27) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=27) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (27+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (33+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=40) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (40+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (47+k.val) from by decide +kernel))))
+      (TensorFiniteWindows.join (s:=54) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=54) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=54) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (60+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=67) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (67+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (74+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=81) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=81) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (81+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (87+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=94) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (94+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (101+k.val) from by decide +kernel)))))
+  · let test (i : ℕ) : Prop := sparseDot (rowTerms data 6 6 3 5 i (by decide)) (fun j => words j.val) = 67108864^i+31*quots i
+    change ∀ k : Fin 108, test k.val
+    simpa only [Nat.zero_add] using (TensorFiniteWindows.join (s:=0) (a:=54) (b:=54)
+      (TensorFiniteWindows.join (s:=0) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=0) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=0) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (0+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (6+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=13) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (13+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (20+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=27) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=27) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (27+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (33+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=40) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (40+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (47+k.val) from by decide +kernel))))
+      (TensorFiniteWindows.join (s:=54) (a:=27) (b:=27)
+      (TensorFiniteWindows.join (s:=54) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=54) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (54+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (60+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=67) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (67+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (74+k.val) from by decide +kernel)))
+      (TensorFiniteWindows.join (s:=81) (a:=13) (b:=14)
+      (TensorFiniteWindows.join (s:=81) (a:=6) (b:=7)
+      (show ∀ k : Fin 6, test (81+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (87+k.val) from by decide +kernel))
+      (TensorFiniteWindows.join (s:=94) (a:=7) (b:=7)
+      (show ∀ k : Fin 7, test (94+k.val) from by decide +kernel)
+      (show ∀ k : Fin 7, test (101+k.val) from by decide +kernel)))))
 end WideSliceBlockN6P6K3
 end
 
