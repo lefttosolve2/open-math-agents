@@ -1,5 +1,4 @@
 import OMAReductions.R_mo_65487_R1
-import Mathlib
 
 /-!
 The parity of the divisor sum.  For an odd prime `p`, `σ(p^k) = 1 + p + ⋯ + p^k` is a sum of
@@ -31,7 +30,6 @@ theorem isSquare_of_odd_sigma : ∀ N : ℕ, Odd N → Odd (sigma 1 N) → IsSqu
     rw [sigma_one_apply_prime_pow hp] at hs
     have hpar := geom_parity p hpodd k
     obtain ⟨t, ht⟩ := hs
-    have hk2 : k % 2 = 0 := by omega
     refine ⟨p ^ (k / 2), ?_⟩
     rw [← pow_add]
     congr 1
@@ -50,7 +48,6 @@ end MO65487H1
 theorem OMA.solution : OMA.R_mo_65487_R1.H1 := by
   intro z hz hzodd hsig
   have hN : Odd (2 * z - 1) := ⟨z - 1, by omega⟩
-  have hs : Odd (ArithmeticFunction.sigma 1 (2 * z - 1)) := by
-    rw [hsig]; exact Nat.odd_mul.mpr ⟨by decide, hzodd⟩
+  have hs : Odd (ArithmeticFunction.sigma 1 (2 * z - 1)) := by grind
   obtain ⟨r, hr⟩ := MO65487H1.isSquare_of_odd_sigma _ hN hs
   exact ⟨r, by rw [hr]; ring⟩
