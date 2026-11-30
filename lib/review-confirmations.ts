@@ -69,4 +69,3 @@ export async function getReviewConfirmations(): Promise<ReviewConfirmations | nu
   const { pendingKv } = await import("@/lib/pendingprs");
   return readReviewConfirmations(pendingKv());
 }
-

@@ -98,4 +98,3 @@ test("the actual authorized POST keeps review storage separate from the contribu
   assert.equal(publicFeed.status, 200);
   assert.equal("reviewConfirmations" in await publicFeed.json(), false);
 });
-
