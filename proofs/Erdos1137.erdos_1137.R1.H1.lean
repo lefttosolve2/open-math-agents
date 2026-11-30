@@ -16,13 +16,10 @@ lemma ratio_le {a b K : ℕ} (hK : 1 ≤ K) (h : K * a ≤ b ^ 2) {ε : ℝ} (h�
     (hKε : 1 < ε * K) : |(a : ℝ) / (b : ℝ) ^ 2 - 0| < ε := by
   rw [sub_zero, abs_of_nonneg (by positivity)]
   rcases Nat.eq_zero_or_pos b with hb | hb
-  · subst hb
-    simp [hε]
+  · aesop
   · have hbR : (0 : ℝ) < (b : ℝ) ^ 2 := by positivity
-    have hKR : (0 : ℝ) < K := by exact_mod_cast hK
     have hR : (K : ℝ) * a ≤ (b : ℝ) ^ 2 := by exact_mod_cast h
     rw [div_lt_iff₀ hbR]
-    have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
     nlinarith
 
 end OMAProof.Erdos1137
@@ -36,8 +33,7 @@ theorem OMA.solution : OMA.R_Erdos1137_erdos_1137_R1.H1 := by
     refine ⟨⌈1 / ε⌉₊ + 1, by omega, ?_⟩
     have h1 := Nat.le_ceil (1 / ε)
     rw [div_le_iff₀ hε] at h1
-    push_cast
-    nlinarith
+    grind
   obtain ⟨X, hX⟩ := hK K hK1
   refine ⟨X, fun x hx => ?_⟩
   obtain ⟨m, hm, hall⟩ := hX x hx
