@@ -2,7 +2,6 @@ import OMAReductions.R_Erdos667_erdos_667_variants_ramsey_bounds_R1_H2_R1
 
 /-! # Integer parameters for the sparse Ramsey construction -/
 -- Credit: @steveDOTdigital
-namespace OMA.RamseyParameters
 open Filter
 
 -- Integer powers leave one full power of t for each strict inequality.
@@ -20,10 +19,7 @@ private lemma edge_exponent (p : ℕ) (hp : 3 ≤ p) :
     nlinarith only [h,sub]
   · omega
 
-private lemma parameters (p : ℕ) (hp : 3 ≤ p) (b : ℝ) (hb : 2/((p:ℝ)+1)<b) :
-    ∃ᶠ n : ℕ in atTop, ∃ B m : ℕ, (3 ≤ p ∧ p ≤ n ∧ 2 ≤ B ∧ 3 ≤ m ∧ m ≤ n ∧
-  64*p^2*n^(p-2) ≤ B^(p.choose 2-1) ∧
-  32*(B : ℝ)*(Real.log n+1) ≤ m) ∧ (m : ℝ) ≤ (n : ℝ)^b := by
+theorem OMA.solution : OMA.R_Erdos667_erdos_667_variants_ramsey_bounds_R1_H2_R1.H2 := fun p hp b hb => by
   have gap : 0 < ((p:ℝ)+1)*b-2 := by
     have h := (div_lt_iff₀ (show 0<(p:ℝ)+1 by positivity)).mp hb
     linarith
@@ -79,7 +75,3 @@ private lemma parameters (p : ℕ) (hp : 3 ≤ p) (b : ℝ) (hb : 2/((p:ℝ)+1)<
     rw [←Real.rpow_natCast_mul (by positivity)]
     rw [←Real.rpow_natCast]
     exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ t by omega)) fR
-
-end OMA.RamseyParameters
-
-theorem OMA.solution : OMA.R_Erdos667_erdos_667_variants_ramsey_bounds_R1_H2_R1.H2 := OMA.RamseyParameters.parameters
