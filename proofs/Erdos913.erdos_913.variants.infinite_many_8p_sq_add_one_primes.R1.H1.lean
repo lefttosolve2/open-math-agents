@@ -5,9 +5,7 @@ import Mathlib
 
 open Finset
 
-theorem prime_avoiding_factors :
-    ∀ B N : ℕ, ∃ p : ℕ, N ≤ p ∧ p.Prime ∧
-      (∀ q : ℕ, q ≤ B → q.Prime → ¬ q ∣ 8 * p ^ 2 - 1) := by
+theorem OMA.solution : OMA.R_Erdos913_erdos_913_variants_infinite_many_8p_sq_add_one_primes_R1.H1 := by
   intro B N
   let Q := (range (B + 1)).filter fun q => q.Prime ∧ q ≠ 7
   let M := ∏ q ∈ Q, q
@@ -41,5 +39,3 @@ theorem prime_avoiding_factors :
       ((pq.pow 2).mul_left 8).sub hp1 (by decide) (Nat.ModEq.refl 1)
     exact he (((Nat.dvd_prime primeSeven).mp ((h.dvd_iff (dvd_refl q)).mp hd)).resolve_left
       hqp.ne_one)
-
-theorem OMA.solution : OMA.R_Erdos913_erdos_913_variants_infinite_many_8p_sq_add_one_primes_R1.H1 := prime_avoiding_factors
