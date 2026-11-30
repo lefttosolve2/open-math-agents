@@ -20,15 +20,8 @@ splits off the last square and transfers the exact tower to A333592.
 namespace B02R2Ballot
 open Finset
 
-def halfCentral (n : ℕ) : ℤ := (2*n+1).choose n
 
-def shiftedSquares (n : ℕ) : ℤ := ∑ j ∈ range (n+1), ((n+j).choose j : ℤ)^2
 
-theorem central_eq_two_half (n : ℕ) :
-    ((2*n+2).choose (n+1) : ℤ)=2*halfCentral n := by
-  rw [show 2*n+2=(2*n+1)+1 by omega, Nat.choose_succ_succ,
-    Nat.choose_symm_half, Nat.cast_add]
-  simp [halfCentral, two_mul]
 end B02R2Ballot
 
 section
@@ -42,22 +35,7 @@ Lean development: Wentao Li, with AI assistance.
 
 namespace B02R2A003161
 
-/-- Cubic supercongruences for a sequence at every prime-power level. -/
-def CubicTower (f : ℕ → ℤ) : Prop :=
-  ∀ (n k p : ℕ), 0 < n → 0 < k → p.Prime → 5 ≤ p →
-    f (n * p ^ k) ≡ f (n * p ^ (k - 1)) [ZMOD (p : ℤ) ^ (3 * k)]
 
-/-- Cancel two modulo a power of a prime at least five. -/
-theorem cancel_two {p e : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {a b : ℤ}
-    (h : 2 * a ≡ 2 * b [ZMOD (p : ℤ) ^ e]) :
-    a ≡ b [ZMOD (p : ℤ) ^ e] := by
-  have hcop : (p ^ e).Coprime 2 :=
-    (Nat.coprime_of_lt_prime (by decide : 2 ≠ 0) (by omega : 2 < p) hp).pow_left e
-  rw [Int.modEq_iff_dvd] at h ⊢
-  rw [← mul_sub] at h
-  apply Int.dvd_of_dvd_mul_right_of_gcd_one h
-  rw [← Nat.cast_pow]
-  exact_mod_cast hcop
 
 
 end B02R2A003161
@@ -983,50 +961,7 @@ theorem prefix_step (N j : ℕ) (hj : 0 < j) :
 /-- Squared prefix products are the integer weights for inverse-square cancellation. -/
 def squareWeight (N j : ℕ) : ℤ := (prefixBinomial N (j - 1) : ℤ) ^ 2
 
-/-- A weight jump retains the needed prime-power divisibility. -/
-theorem squareWeight_step_dvd (p r N j : ℕ) (hp : p.Prime) (hN : 0 < N)
-    (hNr : p ^ r ∣ N) :
-    (p : ℤ) ^ (r - padicValNat p j) ∣ squareWeight N (j + 1) - squareWeight N j := by
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp [squareWeight]
-  have hh : (p : ℤ) ^ (r - padicValNat p j) ∣ (shiftedBinomial N j : ℤ) := by
-    exact_mod_cast shifted_dvd p r N j hp hN hj hNr
-  have heq : squareWeight N (j + 1) - squareWeight N j =
-      (shiftedBinomial N j : ℤ) *
-        ((prefixBinomial N j : ℤ) + (prefixBinomial N (j - 1) : ℤ)) := by
-    simp only [squareWeight, Nat.add_sub_cancel, prefix_step N j hj, Nat.cast_add]
-    ring
-  rw [heq]
-  exact dvd_mul_of_dvd_left hh _
 
-/-- Summation by parts gives the extra factor missing from termwise estimates. -/
-theorem weighted_inverseSquare_dvd (p R r N : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
-    (hrR : r ≤ R) (hN : 0 < N) (hNr : p ^ r ∣ N) :
-    (p : ℤ) ^ r ∣ ∑ j ∈ range N, squareWeight N j * inverseSquare p R j := by
-  have hparts := sum_range_by_parts (squareWeight N) (inverseSquare p R) N
-  simp only [smul_eq_mul] at hparts
-  rw [hparts]
-  apply dvd_sub
-  · exact dvd_mul_of_dvd_right (inverseSquare_prefix_dvd p R r N hp hp5 hrR hNr) _
-  · apply dvd_sum
-    intro j _hj
-    let s := min r (padicValNat p j)
-    have hsR : s ≤ R := le_trans (min_le_left _ _) hrR
-    have hsval : s ≤ padicValNat p j := min_le_right _ _
-    have hsr : s ≤ r := min_le_left _ _
-    have hjpow : p ^ s ∣ j := dvd_trans (pow_dvd_pow p hsval) pow_padicValNat_dvd
-    have hg : (p : ℤ) ^ s ∣ ∑ k ∈ range (j + 1), inverseSquare p R k := by
-      by_cases hs : s = 0
-      · simp [hs]
-      have hpj : p ∣ j := dvd_trans (dvd_pow_self p hs) hjpow
-      rw [sum_range_succ, show inverseSquare p R j = 0 by simp [inverseSquare, hpj], add_zero]
-      exact inverseSquare_prefix_dvd p R s j hp hp5 hsR hjpow
-    have hw := squareWeight_step_dvd p r N j hp hN hNr
-    have he : r - s = r - padicValNat p j := by dsimp [s]; omega
-    rw [← he] at hw
-    have hh := mul_dvd_mul hw hg
-    rw [← pow_add, Nat.sub_add_cancel hsr] at hh
-    exact hh
 
 /-- At unit indices the square is the product of its integer weight and inverse square. -/
 theorem shifted_unit_cast (p R N j : ℕ) (hp : p.Prime) (hj : ¬p ∣ j) :
@@ -1053,37 +988,6 @@ theorem shifted_unit_cast (p R N j : ℕ) (hp : p.Prime) (hj : ¬p ∣ j) :
     invLift_cast p R R j hp le_rfl hj]
   ring
 
-/-- The complete sum over indices prime to `p` vanishes to cubic order. -/
-theorem shifted_units_dvd (p r N : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
-    (hN : 0 < N) (hNr : p ^ r ∣ N) :
-    (p : ℤ) ^ (3 * r) ∣
-      ∑ j ∈ (range N).filter (fun j => ¬p ∣ j), (shiftedBinomial N j : ℤ) ^ 2 := by
-  have hw := weighted_inverseSquare_dvd p (3 * r) r N hp hp5 (by omega) hN hNr
-  have hn : (p : ℤ) ^ r ∣ (N : ℤ) := by exact_mod_cast hNr
-  have hn2 : (p : ℤ) ^ (2 * r) ∣ (N : ℤ) ^ 2 := by
-    rw [Nat.mul_comm 2 r, pow_mul]
-    exact pow_dvd_pow_of_dvd hn 2
-  have hh : (p : ℤ) ^ (3 * r) ∣
-      (N : ℤ) ^ 2 * ∑ j ∈ range N, squareWeight N j * inverseSquare p (3 * r) j := by
-    have hh := mul_dvd_mul hn2 hw
-    rw [← pow_add, show 2 * r + r = 3 * r by omega] at hh
-    exact hh
-  rw [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd] at hh ⊢
-  push_cast at hh ⊢
-  rw [sum_filter]
-  calc
-    (∑ j ∈ range N, if ¬p ∣ j then (shiftedBinomial N j : ZMod (p ^ (3 * r))) ^ 2 else 0) =
-        ∑ j ∈ range N, (N : ZMod (p ^ (3 * r))) ^ 2 *
-          (squareWeight N j : ZMod (p ^ (3 * r))) * (inverseSquare p (3 * r) j : ZMod (p ^ (3 * r))) := by
-      apply sum_congr rfl
-      intro j _hj
-      by_cases hj : p ∣ j
-      · simp [inverseSquare, hj]
-      · simpa only [hj, not_false_eq_true, ↓reduceIte] using shifted_unit_cast p (3 * r) N j hp hj
-    _ = (N : ZMod (p ^ (3 * r))) ^ 2 *
-        ∑ j ∈ range N, (squareWeight N j : ZMod (p ^ (3 * r))) *
-          (inverseSquare p (3 * r) j : ZMod (p ^ (3 * r))) := by rw [mul_sum]; simp only [mul_assoc]
-    _ = 0 := hh
 
 
 end B02R2ShiftedUnits
@@ -1167,41 +1071,6 @@ theorem shifted_scale_dvd (p N j : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hN : 0 <
     right
     omega
 
-/-- Squaring gives cubic precision at every index, including unequal valuations. -/
-theorem shifted_square_scale_dvd (p r N j : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
-    (hN : 0 < N) (hNr : p ^ r ∣ N) :
-    (p : ℤ) ^ (3 * (r + 1)) ∣
-      (shiftedBinomial (N * p) (j * p) : ℤ) ^ 2 - (shiftedBinomial N j : ℤ) ^ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp [shiftedBinomial]
-  let b := padicValNat p (shiftedBinomial N j)
-  let E := 3 + max (padicValNat p N) (padicValNat p j) +
-    2 * min (padicValNat p N) (padicValNat p j)
-  have hD : (p : ℤ) ^ (b + E) ∣
-      (shiftedBinomial (N * p) (j * p) : ℤ) - (shiftedBinomial N j : ℤ) :=
-    shifted_scale_dvd p N j hp hp5 hN
-  have hb : (p : ℤ) ^ b ∣ (shiftedBinomial N j : ℤ) := by
-    exact_mod_cast pow_padicValNat_dvd
-  have hD' := dvd_trans (pow_dvd_pow (p : ℤ) (Nat.le_add_right b E)) hD
-  have hsum : (p : ℤ) ^ b ∣
-      (shiftedBinomial (N * p) (j * p) : ℤ) + (shiftedBinomial N j : ℤ) := by
-    have hh := hD'.add (dvd_mul_of_dvd_right hb 2)
-    have heq : ((shiftedBinomial (N * p) (j * p) : ℤ) - (shiftedBinomial N j : ℤ)) +
-        2 * (shiftedBinomial N j : ℤ) =
-        (shiftedBinomial (N * p) (j * p) : ℤ) + (shiftedBinomial N j : ℤ) := by ring
-    rwa [heq] at hh
-  have hmul := mul_dvd_mul hD hsum
-  rw [← pow_add] at hmul
-  have hbne : shiftedBinomial N j ≠ 0 := Nat.choose_ne_zero (by omega)
-  have hbval := (padicValNat_dvd_iff_le hbne).mp (shifted_dvd p r N j hp hN hj hNr)
-  have hnval := (padicValNat_dvd_iff_le hN.ne').mp hNr
-  have he : 3 * (r + 1) ≤ b + E + b := by dsimp [b, E]; omega
-  have hd := dvd_trans (pow_dvd_pow (p : ℤ) he) hmul
-  have heq : ((shiftedBinomial (N * p) (j * p) : ℤ) - (shiftedBinomial N j : ℤ)) *
-      ((shiftedBinomial (N * p) (j * p) : ℤ) + (shiftedBinomial N j : ℤ)) =
-      (shiftedBinomial (N * p) (j * p) : ℤ) ^ 2 - (shiftedBinomial N j : ℤ) ^ 2 := by ring
-  rwa [heq] at hd
 
 
 end B02R2ShiftedScaling
