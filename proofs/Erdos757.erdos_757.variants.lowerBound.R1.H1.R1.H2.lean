@@ -44,10 +44,9 @@ private lemma forbiddenFour757 {A : Finset ℝ}
       {x | x ∈ [0,a-c,c-a,a-d,d-a,a-b,b-a,c-d,d-c]} := by
     rintro x ⟨t,ht,w,hw,rfl⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht hw
-    simp only [Set.mem_setOf_eq,List.mem_cons,List.mem_singleton]
+    simp only [Set.mem_ofPred_eq, List.mem_cons]
     rcases ht with e|e|e|e <;> rcases hw with g|g|g|g <;> rw [e,g] <;>
       repeat (first | (left; linarith) | right)
-    all_goals linarith
   have listBound (l : List ℝ) : ({t | t ∈ l} : Set ℝ).ncard ≤ l.length := by
     induction l with
     | nil => simp
@@ -68,19 +67,20 @@ theorem OMA.solution : OMA.R_Erdos757_erdos_757_variants_lowerBound_R1_H1_R1.H2 
   rintro ⟨f,k0,k1,k2,k3,k4⟩
   obtain ⟨sub0,ap0⟩ := Finset.mem_filter.mp k0
   have incl0 := Finset.mem_powerset.mp sub0
-  have m0 : middle757 (f 0) (f 1) (f 2) := edgeMiddle757 (f.injective.ne (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide)) ap0
+  have inj (i j : Fin 7) (h : i ≠ j := by decide) : f i ≠ f j := f.injective.ne h
+  have a : middle757 (f 0) (f 1) (f 2) := edgeMiddle757 (inj 0 1) (inj 0 2) (inj 1 2) ap0
   obtain ⟨sub1,ap1⟩ := Finset.mem_filter.mp k1
   have incl1 := Finset.mem_powerset.mp sub1
-  have m1 : middle757 (f 0) (f 3) (f 4) := edgeMiddle757 (f.injective.ne (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide)) ap1
+  have b : middle757 (f 0) (f 3) (f 4) := edgeMiddle757 (inj 0 3) (inj 0 4) (inj 3 4) ap1
   obtain ⟨sub2,ap2⟩ := Finset.mem_filter.mp k2
   have incl2 := Finset.mem_powerset.mp sub2
-  have h2 : middle757 (f 0) (f 5) (f 6) := edgeMiddle757 (f.injective.ne (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide)) ap2
+  have c : middle757 (f 0) (f 5) (f 6) := edgeMiddle757 (inj 0 5) (inj 0 6) (inj 5 6) ap2
   obtain ⟨sub3,ap3⟩ := Finset.mem_filter.mp k3
   have incl3 := Finset.mem_powerset.mp sub3
-  have h3 : middle757 (f 1) (f 3) (f 5) := edgeMiddle757 (f.injective.ne (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide)) ap3
+  have d : middle757 (f 1) (f 3) (f 5) := edgeMiddle757 (inj 1 3) (inj 1 5) (inj 3 5) ap3
   obtain ⟨sub4,ap4⟩ := Finset.mem_filter.mp k4
   have incl4 := Finset.mem_powerset.mp sub4
-  have h4 : middle757 (f 2) (f 4) (f 6) := edgeMiddle757 (f.injective.ne (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide)) ap4
+  have e : middle757 (f 2) (f 4) (f 6) := edgeMiddle757 (inj 2 4) (inj 2 6) (inj 4 6) ap4
   have hf (i : Fin 7) : f i ∈ A := by
     fin_cases i
     · exact incl0 (show f 0 ∈ _ by simp)
@@ -93,188 +93,133 @@ theorem OMA.solution : OMA.R_Erdos757_erdos_757_variants_lowerBound_R1_H1_R1.H2 
   have bad := forbiddenFour757 hcond f hf
   have B (i j u v : Fin 7) (h : [i,j,u,v].Nodup := by decide) (e : f i + f j = f u + f v := by linarith) : False := bad i j u v h e
   have I (i j : Fin 7) (h : i ≠ j := by decide) (e : f i = f j := by linarith) : False := f.injective.ne h e
-  rcases m0 with h0|h0|h0 <;> rcases m1 with h1|h1|h1
-  · exact B 1 2 3 4
-
-  · rcases h2 with h2|h2|h2
-    · exact B 1 2 5 6
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 1
-        · exact I 1 4
-        · exact I 1 6
-      · exact B 0 4 1 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact B 0 2 1 3
-        · exact I 0 3
-        · exact I 1 3
-      · exact B 0 4 1 5
-      · rcases h4 with h4|h4|h4
-        · exact I 0 5
-        · exact B 0 3 4 6
-        · exact I 1 3
-  · rcases h2 with h2|h2|h2
-    · exact B 1 2 5 6
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact B 0 1 2 4
-        · exact I 1 3
-        · exact I 0 5
-      · rcases h4 with h4|h4|h4
-        · exact I 0 3
-        · exact I 1 3
-        · exact B 0 4 3 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
+  rcases d with d|d|d
+  · rcases a with a|a|a
+    · rcases b with b|b|b
+      · exact B 1 2 3 4
+      · rcases c with c|c|c
+        · exact B 1 6 2 3
+        · rcases e with e|e|e
+          · exact I 0 1
+          · exact I 1 4
+          · exact I 1 6
+        · rcases e with e|e|e
+          · exact B 0 2 1 3
+          · exact I 0 3
+          · exact I 1 3
+      · rcases c with c|c|c
+        · exact B 1 6 2 3
+        · rcases e with e|e|e
+          · exact B 0 1 2 4
+          · exact I 1 3
+          · exact I 0 5
+        · exact B 0 1 4 6
+    · exact B 0 2 3 5
+    · rcases e with e|e|e
       · exact B 0 1 4 6
-      · rcases h4 with h4|h4|h4
-        · exact I 2 3
-        · exact I 0 1
-        · exact I 0 3
-      · rcases h4 with h4|h4|h4
-        · exact I 2 5
-        · exact I 0 5
-        · exact I 0 1
-  · rcases h2 with h2|h2|h2
-    · exact B 3 4 5 6
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · rcases h4 with h4|h4|h4
-        · exact I 2 3
-        · exact I 0 3
-        · exact I 3 6
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · rcases h4 with h4|h4|h4
-        · exact I 0 1
-        · exact B 0 1 2 6
-        · exact I 1 3
-      · rcases h4 with h4|h4|h4
-        · exact B 0 1 2 6
-        · exact I 0 5
-        · exact I 1 3
-  · rcases h2 with h2|h2|h2
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · exact B 0 4 1 5
-      · rcases h4 with h4|h4|h4
-        · exact I 2 5
-        · exact I 4 5
-        · exact I 0 5
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · exact B 0 4 1 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · exact B 0 4 1 5
-      · rcases h4 with h4|h4|h4
-        · exact B 0 3 1 6
-        · exact B 0 1 3 6
-        · exact I 0 5
-  · rcases h2 with h2|h2|h2
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · rcases h4 with h4|h4|h4
-        · exact B 0 1 2 4
-        · exact I 1 3
-        · exact I 0 3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 1
-        · exact I 1 3
-        · exact B 0 1 2 4
-    · rcases h3 with h3|h3|h3
-      · exact B 0 2 3 5
-      · rcases h4 with h4|h4|h4
-        · exact B 0 5 1 4
-        · exact I 0 3
-        · exact B 0 1 4 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · exact B 0 1 4 6
-      · rcases h4 with h4|h4|h4
-        · exact B 0 3 1 2
-        · exact I 0 1
-        · exact I 1 4
-      · rcases h4 with h4|h4|h4
-        · exact B 0 5 1 2
-        · exact I 1 6
-        · exact I 0 1
-  · rcases h2 with h2|h2|h2
-    · exact B 3 4 5 6
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 1 3
-        · exact I 0 1
-        · exact B 0 2 1 5
-      · rcases h4 with h4|h4|h4
-        · exact I 1 3
-        · exact B 0 2 1 5
-        · exact I 0 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 3
-        · exact I 1 4
-        · exact I 0 1
+      · rcases b with b|b|b
+        · rcases c with c|c|c
+          · exact I 2 3
+          · exact I 0 1
+          · exact I 1 4
+        · rcases c with c|c|c
+          · exact B 0 2 1 3
+          · exact B 0 4 1 2
+          · exact B 0 1 3 4
+        · exact B 0 3 2 6
+      · rcases c with c|c|c
+        · rcases b with b|b|b
+          · exact I 2 5
+          · exact I 0 1
+          · exact I 1 6
+        · rcases b with b|b|b
+          · exact B 0 2 1 5
+          · exact B 0 6 1 2
+          · exact B 0 3 1 6
+        · exact B 0 5 2 4
+  · rcases b with b|b|b
+    · rcases a with a|a|a
+      · exact B 1 2 3 4
+      · rcases c with c|c|c
+        · exact B 1 4 3 6
+        · rcases e with e|e|e
+          · exact I 2 3
+          · exact I 0 3
+          · exact I 3 6
+        · rcases e with e|e|e
+          · exact I 0 1
+          · exact B 0 1 2 6
+          · exact I 1 3
+      · rcases c with c|c|c
+        · exact B 1 4 3 6
+        · rcases e with e|e|e
+          · exact I 1 3
+          · exact B 0 2 1 5
+          · exact I 0 5
+        · exact B 0 3 2 6
+    · exact B 0 4 1 5
+    · rcases e with e|e|e
+      · rcases a with a|a|a
+        · rcases c with c|c|c
+          · exact I 1 4
+          · exact I 0 3
+          · exact I 2 3
+        · rcases c with c|c|c
+          · exact B 0 1 2 4
+          · exact B 0 5 1 4
+          · exact B 0 3 1 2
+        · exact B 0 1 4 6
       · exact B 0 3 2 6
-      · rcases h4 with h4|h4|h4
-        · exact I 0 5
-        · exact I 4 5
-        · exact I 0 3
-  · rcases h2 with h2|h2|h2
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 1 3
-        · exact B 0 2 1 3
-        · exact I 0 1
-      · exact B 0 4 1 5
-      · rcases h4 with h4|h4|h4
-        · exact I 1 3
-        · exact I 0 3
-        · exact B 0 2 1 3
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 1
-        · exact B 0 4 1 2
-        · exact B 0 6 1 2
-      · exact B 0 4 1 5
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 3
-        · exact B 0 1 3 4
-        · exact I 1 4
-      · exact B 0 4 1 5
-      · rcases h4 with h4|h4|h4
-        · exact I 3 6
-        · exact B 0 1 4 5
-        · exact I 0 3
-  · rcases h2 with h2|h2|h2
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 5
-        · exact I 0 1
-        · exact I 1 6
-      · rcases h4 with h4|h4|h4
-        · exact I 0 3
-        · exact I 0 5
-        · exact I 3 6
-      · exact B 0 5 2 4
-    · rcases h3 with h3|h3|h3
-      · rcases h4 with h4|h4|h4
-        · exact I 0 5
-        · exact I 1 6
-        · exact B 0 3 1 6
-      · rcases h4 with h4|h4|h4
-        · exact I 3 6
-        · exact I 0 5
-        · exact B 0 1 3 6
-      · exact B 0 6 1 3
-    · rcases h3 with h3|h3|h3
-      · exact B 0 1 4 6
-      · exact B 0 3 2 6
+      · rcases c with c|c|c
+        · rcases a with a|a|a
+          · exact I 4 5
+          · exact I 0 3
+          · exact I 3 6
+        · rcases a with a|a|a
+          · exact B 0 4 3 5
+          · exact B 0 1 4 5
+          · exact B 0 1 3 6
+        · exact B 0 5 2 4
+  · rcases c with c|c|c
+    · rcases a with a|a|a
+      · exact B 1 2 5 6
+      · rcases b with b|b|b
+        · exact B 1 6 4 5
+        · rcases e with e|e|e
+          · exact I 2 5
+          · exact I 4 5
+          · exact I 0 5
+        · rcases e with e|e|e
+          · exact I 0 1
+          · exact I 1 3
+          · exact B 0 1 2 4
+      · rcases b with b|b|b
+        · exact B 1 6 4 5
+        · rcases e with e|e|e
+          · exact I 1 3
+          · exact I 0 3
+          · exact B 0 2 1 3
+        · exact B 0 5 2 4
+    · exact B 0 6 1 3
+    · rcases e with e|e|e
+      · rcases a with a|a|a
+        · rcases b with b|b|b
+          · exact I 1 6
+          · exact I 0 5
+          · exact I 2 5
+        · rcases b with b|b|b
+          · exact B 0 1 2 6
+          · exact B 0 3 1 6
+          · exact B 0 5 1 2
+        · exact B 0 1 4 6
+      · rcases b with b|b|b
+        · rcases a with a|a|a
+          · exact I 3 6
+          · exact I 0 5
+          · exact I 4 5
+        · rcases a with a|a|a
+          · exact B 0 3 4 6
+          · exact B 0 1 3 6
+          · exact B 0 1 4 5
+        · exact B 0 3 2 6
       · exact B 0 5 2 4
