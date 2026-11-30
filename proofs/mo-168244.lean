@@ -1,136 +1,93 @@
 import OMAStatements.S_mo_168244
 import Mathlib
 
-
-namespace MO168244
-
 open OMA.S_mo_168244
 
-universe u
+/-!
+Shorter proof of the frame characterization previously formalized by @xor2k.
+Use paths of exact length. The singleton instance of SB supplies a two-way
+edge from any world with a distinct successor, so no descent induction is needed.
+-/
 
-variable {W : Type u} (R : W → W → Prop) (w : W)
-
-/-- Worlds seen by `w` from which `w` is reached in at most `n` steps inside the successors
-of `w`. -/
-def reach : ℕ → Set W
+private def reach {W : Type*} (R : W → W → Prop) (w : W) : ℕ → Set W
   | 0 => {w}
-  | n + 1 => reach n ∪ {v | R w v ∧ ∃ u ∈ reach n, R v u}
+  | n + 1 => {v | R w v ∧ ∃ u ∈ reach R w n, R v u}
 
-lemma reach_succ_sub (n : ℕ) : reach R w n ⊆ reach R w (n + 1) := by
-  intro x hx; exact Or.inl hx
+private noncomputable def depth {W : Type*} (R : W → W → Prop) (w v : W) : ℕ :=
+  sInf {n | v ∈ reach R w n}
 
-lemma reach_mono {m n : ℕ} (h : m ≤ n) : reach R w m ⊆ reach R w n := by
-  induction h with
-  | refl => exact le_rfl
-  | step _ ih => exact ih.trans (reach_succ_sub R w _)
+private theorem depth_zero {W : Type*} {R : W → W → Prop} {w v : W}
+    (hv : ∃ n, v ∈ reach R w n) (hd : depth R w v = 0) : v = w := by
+  have hm : v ∈ reach R w (depth R w v) := Nat.sInf_mem hv
+  simpa [hd, reach] using hm
 
-lemma reach_sub (hw : R w w) (n : ℕ) : ∀ v ∈ reach R w n, R w v := by
-  induction n with
-  | zero => intro v hv; rw [show v = w from hv]; exact hw
-  | succ n ih =>
-    intro v hv
-    rcases hv with hv | hv
-    · exact ih v hv
-    · exact hv.1
-
-/-- The distance of `v` to `w`. -/
-noncomputable def dist (v : W) : ℕ := sInf {n | v ∈ reach R w n}
-
-lemma mem_reach_dist {v : W} (h : ∃ n, v ∈ reach R w n) : v ∈ reach R w (dist R w v) :=
-  Nat.sInf_mem h
-
-lemma not_mem_reach {v : W} {k : ℕ} (hk : k < dist R w v) : v ∉ reach R w k :=
-  Nat.notMem_of_lt_sInf hk
-
-lemma dist_le {v : W} {k : ℕ} (hk : v ∈ reach R w k) : dist R w v ≤ k :=
-  Nat.sInf_le hk
-
-lemma step_down (hw : R w w) {v : W} {n : ℕ} (hv : ∃ k, v ∈ reach R w k) (hd : dist R w v = n + 1) :
-    ∃ u, R w u ∧ R v u ∧ dist R w u = n ∧ ∃ k, u ∈ reach R w k := by
-  have hm := mem_reach_dist R w hv
+private theorem step_down {W : Type*} {R : W → W → Prop} {w v : W} {n : ℕ}
+    (hv : ∃ k, v ∈ reach R w k) (hd : depth R w v = n + 1) :
+    ∃ u, R v u ∧ depth R w u = n := by
+  have hm : v ∈ reach R w (depth R w v) := Nat.sInf_mem hv
   rw [hd] at hm
-  rcases hm with hm | ⟨hwv, u, hu, hvu⟩
-  · exact absurd hm (not_mem_reach R w (by omega))
-  · refine ⟨u, ?_, hvu, ?_, ⟨n, hu⟩⟩
-    · exact reach_sub R w hw n u hu
-    · have h1 : dist R w u ≤ n := dist_le R w hu
-      by_contra hne
-      have h2 : dist R w u < n := lt_of_le_of_ne h1 hne
-      have hu2 := mem_reach_dist R w ⟨n, hu⟩
-      have hv2 : v ∈ reach R w (dist R w u + 1) := Or.inr ⟨hwv, u, hu2, hvu⟩
-      exact not_mem_reach R w (v := v) (k := n) (by omega) (reach_mono R w (by omega) hv2)
-
-lemma dist_zero {v : W} (hv : ∃ k, v ∈ reach R w k) (hd : dist R w v = 0) : v = w := by
-  have hm := mem_reach_dist R w hv
-  rw [hd] at hm
-  exact hm
-
-lemma descend (hw : R w w) (n : ℕ) : ∀ v, (∃ k, v ∈ reach R w k) → R w v → dist R w v = n + 1 →
-    ∃ u, R w u ∧ dist R w u = 1 ∧ ∃ k, u ∈ reach R w k := by
-  induction n with
-  | zero => intro v hv hwv hd; exact ⟨v, hwv, hd, hv⟩
-  | succ n ih =>
-    intro v hv _ hd
-    obtain ⟨u, hwu, _, hdu, hu⟩ := step_down R w hw hv hd
-    exact ih u hu hwu hdu
-
-theorem frame_triv (hT : ValidT R) (hSB : ValidSB R) (hM : ValidM R) :
-    ∀ v, R w v → v = w := by
-  have refl : ∀ x, R x x := fun x => hT {u | R x u} x (fun v h => h)
-  -- every successor of w reaches w
-  have hall : ∀ v, R w v → ∃ k, v ∈ reach R w k := by
-    refine hSB {v | ∃ k, v ∈ reach R w k} w ?_ ⟨0, rfl⟩
-    rintro v hwv ⟨u, hvu, k, hk⟩
-    exact ⟨k + 1, Or.inr ⟨hwv, u, hk, hvu⟩⟩
-  intro w' hww'
-  by_contra hne
-  have hw' := hall w' hww'
-  have hd' : dist R w w' ≠ 0 := fun h => hne (dist_zero R w hw' h)
-  obtain ⟨x, hwx, hdx, hx⟩ := descend R w (refl w) (dist R w w' - 1) w' hw' hww' (by omega)
-  let P : Set W := {u | R w u ∧ Even (dist R w u)}
-  obtain ⟨v, hwv, hv⟩ := hM P w (by
-    intro v hwv
-    have hvr := hall v hwv
-    rcases Nat.even_or_odd (dist R w v) with he | ho
-    · exact ⟨v, refl v, hwv, he⟩
-    · obtain ⟨n, hn⟩ := ho
-      obtain ⟨u, hwu, hvu, hdu, _⟩ := step_down R w (refl w) hvr (n := 2 * n) (by omega)
-      exact ⟨u, hvu, hwu, by rw [hdu]; exact even_two_mul n⟩)
-  have hvr := hall v hwv
-  rcases Nat.even_or_odd (dist R w v) with he | ho
-  · rcases Nat.eq_zero_or_pos (dist R w v) with h0 | hpos
-    · have hvw := dist_zero R w hvr h0
-      subst hvw
-      have := (hv x hwx).2
-      rw [hdx] at this
-      exact absurd this (by decide)
-    · obtain ⟨u, _, hvu, hdu, _⟩ := step_down R w (refl w) hvr (n := dist R w v - 1) (by omega)
-      have h1 := (hv u hvu).2
-      rw [hdu] at h1
-      have h2 : Even (dist R w v - 1 + 1) := by rw [Nat.sub_add_cancel hpos]; exact he
-      exact (Nat.not_even_iff_odd.mpr (Even.add_one h1)) h2
-  · have := (hv v (refl v)).2
-    exact (Nat.not_even_iff_odd.mpr ho) this
-
-end MO168244
+  obtain ⟨hwv, u, hu, hvu⟩ := hm
+  refine ⟨u, hvu, (Nat.sInf_le hu).antisymm (le_of_not_gt ?_)⟩
+  intro h
+  change depth R w u < n at h
+  have hue : ∃ k, u ∈ reach R w k := ⟨n, hu⟩
+  have hu' : u ∈ reach R w (depth R w u) := Nat.sInf_mem hue
+  have hv' : v ∈ reach R w (depth R w u + 1) := ⟨hwv, u, hu', hvu⟩
+  have hle : depth R w v ≤ depth R w u + 1 := Nat.sInf_le hv'
+  omega
 
 theorem OMA.solution : type_of% @OMA.S_mo_168244.main := by
   intro W R
   constructor
-  · rintro ⟨hT, hSB, hM⟩ w v
-    have hrefl : R w w := hT {u | R w u} w (fun v h => h)
-    constructor
-    · exact MO168244.frame_triv R w hT hSB hM v
-    · rintro rfl; exact hrefl
+  · rintro ⟨ht, hs, hm⟩ w v
+    have refl (x : W) : R x x := ht {y | R x y} x fun _ hy => hy
+    refine ⟨fun hwv => ?_, fun h => h ▸ refl w⟩
+    by_contra hne
+    have reachable : ∀ x, R w x → ∃ n, x ∈ reach R w n := by
+      refine hs {x | ∃ n, x ∈ reach R w n} w ?_ ⟨0, rfl⟩
+      rintro x hx ⟨u, hxu, n, hn⟩
+      exact ⟨n + 1, hx, u, hn, hxu⟩
+    obtain ⟨t, hwt, hall⟩ := hm {x | Even (depth R w x)} w (by
+      intro x hx
+      rcases Nat.even_or_odd (depth R w x) with he | ⟨k, hk⟩
+      · exact ⟨x, refl x, he⟩
+      · obtain ⟨u, hxu, hu⟩ := step_down (reachable x hx) (n := 2 * k) (by omega)
+        refine ⟨u, hxu, ?_⟩
+        change Even (depth R w u)
+        rw [hu]
+        exact even_two_mul k)
+    have ht_even : Even (depth R w t) := hall t (refl t)
+    by_cases hz : depth R w t = 0
+    · have htw := depth_zero (reachable t hwt) hz
+      subst t
+      have hback : ∃ x, R w x ∧ R x w ∧ x ≠ w := by
+        by_contra h
+        apply hne
+        exact hs {w} w (by
+          rintro x hx ⟨y, hxy, rfl⟩
+          by_contra hne'
+          exact h ⟨x, hx, hxy, hne'⟩) rfl v hwv
+      obtain ⟨x, hwx, hxw, hxne⟩ := hback
+      have hx : x ∈ reach R w 1 := ⟨hwx, w, rfl, hxw⟩
+      have hlow : depth R w x ≠ 0 := fun h => hxne (depth_zero ⟨1, hx⟩ h)
+      have hhigh : depth R w x ≤ 1 := Nat.sInf_le hx
+      have he : Even (depth R w x) := hall x hwx
+      rw [show depth R w x = 1 by omega] at he
+      norm_num at he
+    · obtain ⟨u, htu, hu⟩ := step_down (reachable t hwt)
+        (n := depth R w t - 1) (by omega)
+      obtain ⟨j, hj⟩ := ht_even
+      obtain ⟨k, hk⟩ : Even (depth R w u) := hall u htu
+      omega
   · intro h
     refine ⟨?_, ?_, ?_⟩
-    · intro P w hw; exact hw w ((h w w).2 rfl)
-    · intro P w _ hwP v hwv
-      rw [(h w v).1 hwv]; exact hwP
     · intro P w hw
-      refine ⟨w, (h w w).2 rfl, ?_⟩
-      intro u hwu
-      obtain ⟨x, hwx, hx⟩ := hw w ((h w w).2 rfl)
-      rw [(h w u).1 hwu]
-      rw [(h w x).1 hwx] at hx
-      exact hx
+      exact hw w ((h w w).2 rfl)
+    · intro P w _ hw v hv
+      rwa [(h w v).1 hv]
+    · intro P w hw
+      have hww := (h w w).2 rfl
+      obtain ⟨x, hx, hp⟩ := hw w hww
+      refine ⟨w, hww, ?_⟩
+      intro v hv
+      rwa [(h w v).1 hv, ← (h w x).1 hx]
