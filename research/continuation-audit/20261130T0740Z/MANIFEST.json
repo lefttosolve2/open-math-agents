@@ -4,15 +4,15 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "bebffd37309208fbfd40b2a90e6ca45ae8f6df44",
-  "file_count_excluding_manifest": 155,
-  "total_bytes_excluding_manifest": 11634869,
+  "previous_publication_commit": "708ae0c670c4011ff97029df7d5ad0dc04bb8137",
+  "file_count_excluding_manifest": 182,
+  "total_bytes_excluding_manifest": 12233735,
   "files": [
     {
       "path": "README.md",
-      "bytes": 16085,
-      "sha256": "581e5823ff52d34f500abf91214e7a6f5ee50ad328489f7f9d89e9cf916029bc",
-      "git_blob": "5c1b1418d75dca485761a2836f6d64e3e4980622",
+      "bytes": 19239,
+      "sha256": "8aee235743fcd643ef1c10af92da725a983dccdd17cb809f8457ebcadfbe42dc",
+      "git_blob": "e02ea8fb674285ff8b00dc300da444cb970d27d5",
       "mode": "100644"
     },
     {
@@ -457,6 +457,55 @@
       "mode": "100644"
     },
     {
+      "path": "math/a086811-three-prime/canonical-transfer/CANONICAL_TRANSFER.md",
+      "bytes": 9960,
+      "sha256": "1f7798e4b5185aadffa6a281dbd345c2d01567244ded70e80107c478adeba3ae",
+      "git_blob": "f03ee8adccc373325adc197f7e802a0e82d016ab",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/DYADIC_1024_AUTHOR_PROBE.json",
+      "bytes": 4233,
+      "sha256": "9499371f236f13693c752c0568531bd93340abfbc82df6895f921392ac135d64",
+      "git_blob": "d2cdb055ab82138bc7bcfbaa35b1c02531c05d3b",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/INDEPENDENT_DYADIC_1024_REVIEW.json",
+      "bytes": 3876,
+      "sha256": "1d45f23ecaabeb78a729c8512c1cef6b53c3a79944fc758567907ed6ca74ef16",
+      "git_blob": "0ae0c7a2cce966802db68c48e5960e8bdc9ebd20",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/TRANSFER_REVIEW.json",
+      "bytes": 5207,
+      "sha256": "ea9d7ba29f7119afc73ba74e3e18e274fef1011ccb083576d3be112cad4717ba",
+      "git_blob": "929cf34c81194c61d8d5258d1e927c586d60703d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/check_transfer_review.py",
+      "bytes": 7246,
+      "sha256": "6f6604ece3711cfd9116da2967158f152fdde362ee564c33b08f34df4cc3c62e",
+      "git_blob": "9c6431da3478129fd676a845514f835d58c4fbd2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/independent_dyadic_boundary.py",
+      "bytes": 5432,
+      "sha256": "a7610ab496450379fe98eb969732a984014cfbc788e810b9aaedc5a8644db465",
+      "git_blob": "ff95c689b298e0463bad8a53c06430a081c01ad0",
+      "mode": "100644"
+    },
+    {
+      "path": "math/a086811-three-prime/canonical-transfer/targeted_dyadic.py",
+      "bytes": 2865,
+      "sha256": "99ab75d7da1fcb381b5b3af6783bcb30709dd63083d7e98ce9cd34b696b71956",
+      "git_blob": "1dd4c775237e37a72ecaabfaa096eb5e748b2619",
+      "mode": "100644"
+    },
+    {
       "path": "math/a086811-three-prime/dyadic-extension/DYADIC_CERTIFICATE.json",
       "bytes": 415606,
       "sha256": "83d522de542c33278123528845b0673a72d726584da6550dc2211c628abd62d0",
@@ -604,6 +653,41 @@
       "mode": "100644"
     },
     {
+      "path": "math/erdos827/c5-test/GP6_C5_CERTIFICATE.json",
+      "bytes": 60475,
+      "sha256": "8c90d4954e002a91356c10f73550187f6e41b1aae22888b86a98b096057c7d39",
+      "git_blob": "c5ab04b78ac7703c869c4474ca277c63562722bc",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/c5-test/GP6_C5_SHORTCUT_OBSTRUCTION.md",
+      "bytes": 5738,
+      "sha256": "5dc2a659be51d430d94fa40ae1b9e34d022284959ae133b35adccef85b2700b1",
+      "git_blob": "eeef40c32314070db7b3b07f000bc47a4f19061c",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/c5-test/INDEPENDENT_REVIEW.json",
+      "bytes": 1942,
+      "sha256": "196feae55f449778e368c66c2a288c4ff390bff12f8abef473d6a3baeb286afb",
+      "git_blob": "e75c66a45a47bd878de1e4c7154c21861d0865be",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/c5-test/certify_gp6_c5.py",
+      "bytes": 9038,
+      "sha256": "e975cef23cf7c85bdc5fe9f98c0502a5b0d01afde68afb8527150774d4ecda99",
+      "git_blob": "c29bf655ac84442e29aa2effe7e4e16f1f567fd8",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/c5-test/independent_gp6_review.py",
+      "bytes": 8340,
+      "sha256": "5451def2834c48743152f740de6ba8ffb993d989de12a8a397fcfdda6eb9c921",
+      "git_blob": "81c0a25db62acf7fdcc7c020ffb2936323d334e2",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/certify_gp_extension.py",
       "bytes": 3777,
       "sha256": "f3218f2f987049360f33ca70d41aa9cf9081835ef07d2da1e248e11cff9c2068",
@@ -618,10 +702,38 @@
       "mode": "100644"
     },
     {
+      "path": "math/erdos827/dense-next/FOUR_CYCLE_FOLLOWUP_CERTIFICATE.json",
+      "bytes": 5941,
+      "sha256": "efad684cae797a2eb248d78f8bffa7848fddc3ff7af70659e9c59a3fd8d783b2",
+      "git_blob": "adcc01b3bfddcb9afe24f2b3c9678a3974b8ba0c",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/FOUR_CYCLE_INDEPENDENT_REVIEW.json",
+      "bytes": 8450,
+      "sha256": "54d811d607ddbb4205670f03222ce340c326c686b5e62c9e3f2f952e8cfbea0f",
+      "git_blob": "190cf34a5904a7d4d316ee5653bd9a5424b4a3a5",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/FOUR_CYCLE_INDEPENDENT_REVIEW.md",
+      "bytes": 10690,
+      "sha256": "38e8ec156ab43f3a8752e168ab7af75236605dab1e1673e4181292a38ef74749",
+      "git_blob": "71a57826f362a6d78914468c664b73ff66f736c8",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/dense-next/INDEPENDENT_REVIEW.json",
       "bytes": 11526,
       "sha256": "3b589420a712ca427d9ec24bb5dffd79ef7da6f519d7e2c988d9597ff341b862",
       "git_blob": "0dc7072ce523526cc903076e3426a8c630d13206",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP.md",
+      "bytes": 8380,
+      "sha256": "7cdf4584ec593d7c0af3946ed9322ac764915f8eee8cc81ffbea9dc255deda25",
+      "git_blob": "cca60abfe39cee27c74be6d411a3979d7a891000",
       "mode": "100644"
     },
     {
@@ -636,6 +748,69 @@
       "bytes": 11729,
       "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b",
       "git_blob": "de42f40e868ae5eea2e5f77d232290d426375bb9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-inputs/GP10_ALL_BAD_CERTIFICATE.json",
+      "bytes": 264144,
+      "sha256": "4554ef9e489193f71ed3b32d8f537f8824d33a74562c3b0f19a2114a599f3013",
+      "git_blob": "456eeff909772b4059d4270971135b9910aa96db",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-inputs/GP10_PRIOR_INDEPENDENT_REVIEW.json",
+      "bytes": 6091,
+      "sha256": "79410e05c4d07c6ddfca11957d5700c4c5a638295500e7479d5c31ccd9898789",
+      "git_blob": "23c4ec25f6eaddf7b5f2f9b3a387a9fc1bb93ed1",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-inputs/GP7_HALL_OBSTRUCTION_CERTIFICATE.json",
+      "bytes": 97286,
+      "sha256": "3a290e76ef94375775586e9ffbf61622635434599bfbdb0acc110023797ca92a",
+      "git_blob": "15d8aa0ec9cfad9c38231e510c75a768b0f09b7d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-inputs/GP7_PRIOR_INDEPENDENT_REVIEW.json",
+      "bytes": 18747,
+      "sha256": "36cff85441d0ab1955e6aca6e6cf8d96a8ae06d6df69841b3696276b3a398b0c",
+      "git_blob": "34c56804a7c6b5624cf6e6468aa2dba770ced54d",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-review-sources/CONIC_INCIDENCE.md",
+      "bytes": 5580,
+      "sha256": "35b4ce90e39ed510ebcce0ec566b4a06995712a281afc481f56b99b4b51d2c25",
+      "git_blob": "914c40005dc124cf3d7841c895f4778b73fee6cf",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-review-sources/GEOMETRIC_FLAG_CAP.md",
+      "bytes": 14430,
+      "sha256": "502f8bfb9e3ccf6e6ab4a7bb84f1db984dd4d488ce09c3ff73331e76ed9d3b1c",
+      "git_blob": "030f78c406b6b2183e7fad94992dce5610958bf2",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-review-sources/MIXED_FIVE_FLAG_BUDGET.md",
+      "bytes": 6270,
+      "sha256": "9677d6547ecaee7d5905db146bfd7b033e10ae90537dffdb1aafefa29f3086e8",
+      "git_blob": "2c55a8f9da0595aa0eea9c5a4ecd689182188bb9",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-review-sources/SOURCE_BINDINGS.json",
+      "bytes": 3313,
+      "sha256": "a3e7234a6ba25f8070d5b41d734c998d09770bc846bcaab4181136fd9a936b19",
+      "git_blob": "5ca865f1ce9665a4044676523fea09073d473e40",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/followup-sources/K58_ENDPOINT.md",
+      "bytes": 1705,
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "git_blob": "d101daa35a079415a16189ddb685aacb44bb13c3",
       "mode": "100644"
     },
     {
@@ -702,10 +877,24 @@
       "mode": "100644"
     },
     {
+      "path": "math/erdos827/dense-next/independent_four_cycle_review.py",
+      "bytes": 14716,
+      "sha256": "5762c3c9dfe047897dc5ce5d00fb1b5bac9fdb116da144bddbb9727b92ebf7ff",
+      "git_blob": "f7b7bd9ae6be31e7c3806ef7d262c9940e624fee",
+      "mode": "100644"
+    },
+    {
       "path": "math/erdos827/dense-next/independent_two_fan_review.py",
       "bytes": 16183,
       "sha256": "fc638b6557a1edb7b7deef41d57f3bb067b2ce89641f87970b669f9aee196413",
       "git_blob": "74ea7af5ec84b5e8f3b39ba2eae6bcc267530671",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/dense-next/verify_four_cycle_followup.py",
+      "bytes": 5617,
+      "sha256": "e964df14f3ba68b556f044eca3d1251bdf829695ef86bcf0bdf71334399f19d4",
+      "git_blob": "e7389af47805793e4706ed0ed87f4ed384091e84",
       "mode": "100644"
     },
     {

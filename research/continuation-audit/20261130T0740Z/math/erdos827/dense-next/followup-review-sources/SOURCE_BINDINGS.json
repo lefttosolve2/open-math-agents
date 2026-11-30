@@ -1,0 +1,55 @@
+{
+  "scope": "Pinned ordinary mathematical premises; fresh fetches of mixed/conic/flag sources, with the unchanged prior endpoint/packing source snapshots. No native checker claim.",
+  "files": [
+    {
+      "local_path": "followup-review-sources/MIXED_FIVE_FLAG_BUDGET.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/geometry/MIXED_FIVE_FLAG_BUDGET.md",
+      "git_blob": "2c55a8f9da0595aa0eea9c5a4ecd689182188bb9",
+      "bytes": 6270,
+      "sha256": "9677d6547ecaee7d5905db146bfd7b033e10ae90537dffdb1aafefa29f3086e8",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/geometry/MIXED_FIVE_FLAG_BUDGET.md"
+    },
+    {
+      "local_path": "followup-review-sources/GEOMETRIC_FLAG_CAP.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round2/h1/GEOMETRIC_FLAG_CAP.md",
+      "git_blob": "030f78c406b6b2183e7fad94992dce5610958bf2",
+      "bytes": 14430,
+      "sha256": "502f8bfb9e3ccf6e6ab4a7bb84f1db984dd4d488ce09c3ff73331e76ed9d3b1c",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/GEOMETRIC_FLAG_CAP.md"
+    },
+    {
+      "local_path": "followup-review-sources/CONIC_INCIDENCE.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/geometry/CONIC_INCIDENCE.md",
+      "git_blob": "914c40005dc124cf3d7841c895f4778b73fee6cf",
+      "bytes": 5580,
+      "sha256": "35b4ce90e39ed510ebcce0ec566b4a06995712a281afc481f56b99b4b51d2c25",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/geometry/CONIC_INCIDENCE.md"
+    },
+    {
+      "local_path": "followup-sources/K58_ENDPOINT.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md",
+      "git_blob": "d101daa35a079415a16189ddb685aacb44bb13c3",
+      "bytes": 1705,
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round3/shadow/K58_ENDPOINT.md"
+    },
+    {
+      "local_path": "independent-sources/PACKING_RESIDUAL.md",
+      "repository": "tharunekam/open-math-agents",
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "repository_path": "research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md",
+      "git_blob": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77",
+      "bytes": 15087,
+      "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e",
+      "url": "https://github.com/tharunekam/open-math-agents/blob/4a70269a65ca7e854b93d099f917d0bc956a30c7/research/erdos827-continuation/round2/h1/PACKING_RESIDUAL.md"
+    }
+  ]
+}

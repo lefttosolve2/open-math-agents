@@ -1,0 +1,223 @@
+{
+  "GP10": {
+    "fan_result": {
+      "fan_four_cycles": 60,
+      "marks": [
+        {
+          "apex": 2,
+          "cross_class_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "ordered_cross_energy": 48,
+          "rings": [
+            [
+              0,
+              1,
+              8,
+              9
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "apex": 3,
+          "cross_class_sizes": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "ordered_cross_energy": 48,
+          "rings": [
+            [
+              0,
+              1,
+              8,
+              9
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        }
+      ],
+      "total_marked_cross_energy": 96
+    },
+    "radii_reconstructed_in_Q_alpha": 120,
+    "ring_centers_in_two_marks": "origin, checked from the exact paired point labels",
+    "triangle_components": 0,
+    "two_pair_four_sets": 10
+  },
+  "GP7": {
+    "fan_result": {
+      "fan_four_cycles": 0,
+      "marks": [],
+      "total_marked_cross_energy": 0
+    },
+    "geometry_premise": "Previously independently certified equality pattern and separation. Taylor/Banach existence and all exclusion intervals were not rerun.",
+    "triangle_components": 0,
+    "two_pair_four_sets": 0
+  },
+  "bound_files": {
+    "FOUR_CYCLE_FOLLOWUP_CERTIFICATE.json": {
+      "bytes": 5941,
+      "sha256": "efad684cae797a2eb248d78f8bffa7848fddc3ff7af70659e9c59a3fd8d783b2"
+    },
+    "FOUR_CYCLE_INDEPENDENT_REVIEW.md": {
+      "bytes": 10690,
+      "sha256": "38e8ec156ab43f3a8752e168ab7af75236605dab1e1673e4181292a38ef74749"
+    },
+    "INDEPENDENT_REVIEW.json": {
+      "bytes": 11526,
+      "sha256": "3b589420a712ca427d9ec24bb5dffd79ef7da6f519d7e2c988d9597ff341b862"
+    },
+    "MULTIPLICITY_AND_FOUR_CYCLE_FOLLOWUP.md": {
+      "bytes": 8380,
+      "sha256": "7cdf4584ec593d7c0af3946ed9322ac764915f8eee8cc81ffbea9dc255deda25"
+    },
+    "TWO_RADIUS_SIX_CYCLE_EXCLUSION.md": {
+      "bytes": 11729,
+      "sha256": "27b631aa385fef066a68b6bc8e1dbc43760c6d880ca8a8fd4605eb41aad1180b"
+    },
+    "followup-inputs/GP10_ALL_BAD_CERTIFICATE.json": {
+      "bytes": 264144,
+      "sha256": "4554ef9e489193f71ed3b32d8f537f8824d33a74562c3b0f19a2114a599f3013"
+    },
+    "followup-inputs/GP10_PRIOR_INDEPENDENT_REVIEW.json": {
+      "bytes": 6091,
+      "sha256": "79410e05c4d07c6ddfca11957d5700c4c5a638295500e7479d5c31ccd9898789"
+    },
+    "followup-inputs/GP7_HALL_OBSTRUCTION_CERTIFICATE.json": {
+      "bytes": 97286,
+      "sha256": "3a290e76ef94375775586e9ffbf61622635434599bfbdb0acc110023797ca92a"
+    },
+    "followup-inputs/GP7_PRIOR_INDEPENDENT_REVIEW.json": {
+      "bytes": 18747,
+      "sha256": "36cff85441d0ab1955e6aca6e6cf8d96a8ae06d6df69841b3696276b3a398b0c"
+    },
+    "followup-review-sources/CONIC_INCIDENCE.md": {
+      "bytes": 5580,
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "git_blob": "914c40005dc124cf3d7841c895f4778b73fee6cf",
+      "sha256": "35b4ce90e39ed510ebcce0ec566b4a06995712a281afc481f56b99b4b51d2c25"
+    },
+    "followup-review-sources/GEOMETRIC_FLAG_CAP.md": {
+      "bytes": 14430,
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "git_blob": "030f78c406b6b2183e7fad94992dce5610958bf2",
+      "sha256": "502f8bfb9e3ccf6e6ab4a7bb84f1db984dd4d488ce09c3ff73331e76ed9d3b1c"
+    },
+    "followup-review-sources/MIXED_FIVE_FLAG_BUDGET.md": {
+      "bytes": 6270,
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "git_blob": "2c55a8f9da0595aa0eea9c5a4ecd689182188bb9",
+      "sha256": "9677d6547ecaee7d5905db146bfd7b033e10ae90537dffdb1aafefa29f3086e8"
+    },
+    "followup-review-sources/SOURCE_BINDINGS.json": {
+      "bytes": 3313,
+      "sha256": "a3e7234a6ba25f8070d5b41d734c998d09770bc846bcaab4181136fd9a936b19"
+    },
+    "followup-sources/K58_ENDPOINT.md": {
+      "bytes": 1705,
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "git_blob": "d101daa35a079415a16189ddb685aacb44bb13c3",
+      "sha256": "469adaae059f34e9c6a5e13ab86385607d974fb471c14ebca7f9439f3cb095a1"
+    },
+    "independent-sources/PACKING_RESIDUAL.md": {
+      "bytes": 15087,
+      "commit": "4a70269a65ca7e854b93d099f917d0bc956a30c7",
+      "git_blob": "3c0f1e53f7d86fff36a023d01a977d5ab2175a77",
+      "sha256": "d0e8c47d780df0611ee765a080da6175bcee08b76318146c214f72e72e37e21e"
+    },
+    "verify_four_cycle_followup.py": {
+      "bytes": 5617,
+      "sha256": "e964df14f3ba68b556f044eca3d1251bdf829695ef86bcf0bdf71334399f19d4"
+    }
+  },
+  "independent_checker_sha256": "5762c3c9dfe047897dc5ce5d00fb1b5bac9fdb116da144bddbb9727b92ebf7ff",
+  "independent_finite_checks": {
+    "K58_nine_ring_bound": {
+      "different_center_pairs_at_least": 18,
+      "improvement_over_degree_only": 468,
+      "marked_energy_at_most": 3564,
+      "same_center_pairs_at_most": 18
+    },
+    "disjoint_endpoint_splits": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "energy_cap7": {
+      "maximum": 86,
+      "partitions": 164
+    },
+    "energy_cap8": {
+      "maximum": 112,
+      "partitions": 186
+    },
+    "full_cross_graphs": {
+      "C8": 72,
+      "total": 90,
+      "two_C4": 18
+    },
+    "mixed_conic_coefficient_cases_through_s37": 374,
+    "nine_ring_center_partitions_checked": 26
+  },
+  "limits": [
+    "No theorem about all possible saturated fan cycle decompositions is obtained; longer-cycle cases remain.",
+    "The 3564 bound assumes the specified K58 nine-C4 branch of a single fan.",
+    "The same parallelogram can contribute at many apices, so x>=4z+c must not be summed over fans without a further multiplicity bound.",
+    "Both P inequalities are upper bounds; no lower coverage of E1 is obtained and no 4W subtraction is justified.",
+    "The GP7 and GP10 examples check definitions, not attainability of the GP37 endpoint or sharpness of the marked bounds.",
+    "No registered H3 closure, official acceptance, or Lean proof is claimed."
+  ],
+  "manual_geometric_checks": [
+    "GP gives a simple fan graph of degree at most two. At a degree-two vertex, adjacent centers are distinct and sum to the shared chord endpoint sum; the diameter degeneracy cannot supply two centers.",
+    "Alternating center cancellation makes every fan C4 a parallelogram. Eight cross edges between two C4 components make every cross degree two; the cycle cancellations force equal sums of the two four-point sets, hence equal centers.",
+    "For two distinct equal-radius triangles and a chosen shared apex, a shared-edge pair admits at most one triangular-component mark and a disjoint-edge pair at most two. Summing gives only P<=4N4+4N5=E1+2N5.",
+    "Two antipodal pairs about one center form a nondegenerate parallelogram in GP. Equal opposite-face areas make the ratio of the two paired circumradii the ratio of the diagonal lengths. Equality would put all four vertices on a circle, excluded by GP.",
+    "Parallelogram centers are unique. For one fixed fan with c C4 components and z same-center component pairs, distinct center clusters therefore give disjoint four-set charges and x>=sum choose(2t_i,2)=4z+c.",
+    "The mixed-conic x bound uses section4 equation(5), its nonnegative slack terms and the exact 5H=2U+V identity. It does not use the later section5 finite conic-size theorem."
+  ],
+  "method": "Independent ordinary geometric/source review, Q(alpha) reconstruction of all GP10 radii, union-find fan reconstruction, full 2-regular K4,4 subgraph enumeration, and dynamic-programming partition counts. No author code imported.",
+  "schema": "erdos827-four-cycle-independent-review-v1",
+  "source_dependency": {
+    "at_K58": {
+      "residual": 3492,
+      "x_upper_bound": 83
+    },
+    "finite_seven_parameter_certificate_needed_for_this_bound": false,
+    "mixed_conic_inequality": "864K>=46620+F+19delta+42x+226y+(4/5)U+V/40",
+    "status": "Pinned ordinary mathematical premise; no claim of new Lean verification.",
+    "x": "d22, the two-pair four-set count; every charged nondegenerate noncyclic parallelogram contributes exactly one such four-set"
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,379 @@
+{
+  "scope": "Exact finite checks supporting ordinary proofs; no claim that K58 or a sharp partition is geometrically realized.",
+  "inputs": {
+    "GP7_HALL_OBSTRUCTION_CERTIFICATE.json": {
+      "sha256": "3a290e76ef94375775586e9ffbf61622635434599bfbdb0acc110023797ca92a"
+    },
+    "GP10_ALL_BAD_CERTIFICATE.json": {
+      "sha256": "4554ef9e489193f71ed3b32d8f537f8824d33a74562c3b0f19a2114a599f3013"
+    }
+  },
+  "cross_energy_partition_bounds": {
+    "7": {
+      "maximum": 86,
+      "partitions_checked": 164,
+      "maximizers": [
+        [
+          7,
+          7,
+          2
+        ]
+      ]
+    },
+    "8": {
+      "maximum": 112,
+      "partitions_checked": 186,
+      "maximizers": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  "nine_ring_center_partitions": [
+    {
+      "parts": [
+        6,
+        3
+      ],
+      "same_center_pairs": 18,
+      "forced_parallelograms": 81
+    },
+    {
+      "parts": [
+        6,
+        2,
+        1
+      ],
+      "same_center_pairs": 16,
+      "forced_parallelograms": 73
+    },
+    {
+      "parts": [
+        6,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 15,
+      "forced_parallelograms": 69
+    },
+    {
+      "parts": [
+        5,
+        4
+      ],
+      "same_center_pairs": 16,
+      "forced_parallelograms": 73
+    },
+    {
+      "parts": [
+        5,
+        3,
+        1
+      ],
+      "same_center_pairs": 13,
+      "forced_parallelograms": 61
+    },
+    {
+      "parts": [
+        5,
+        2,
+        2
+      ],
+      "same_center_pairs": 12,
+      "forced_parallelograms": 57
+    },
+    {
+      "parts": [
+        5,
+        2,
+        1,
+        1
+      ],
+      "same_center_pairs": 11,
+      "forced_parallelograms": 53
+    },
+    {
+      "parts": [
+        5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 10,
+      "forced_parallelograms": 49
+    },
+    {
+      "parts": [
+        4,
+        4,
+        1
+      ],
+      "same_center_pairs": 12,
+      "forced_parallelograms": 57
+    },
+    {
+      "parts": [
+        4,
+        3,
+        2
+      ],
+      "same_center_pairs": 10,
+      "forced_parallelograms": 49
+    },
+    {
+      "parts": [
+        4,
+        3,
+        1,
+        1
+      ],
+      "same_center_pairs": 9,
+      "forced_parallelograms": 45
+    },
+    {
+      "parts": [
+        4,
+        2,
+        2,
+        1
+      ],
+      "same_center_pairs": 8,
+      "forced_parallelograms": 41
+    },
+    {
+      "parts": [
+        4,
+        2,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 7,
+      "forced_parallelograms": 37
+    },
+    {
+      "parts": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 6,
+      "forced_parallelograms": 33
+    },
+    {
+      "parts": [
+        3,
+        3,
+        3
+      ],
+      "same_center_pairs": 9,
+      "forced_parallelograms": 45
+    },
+    {
+      "parts": [
+        3,
+        3,
+        2,
+        1
+      ],
+      "same_center_pairs": 7,
+      "forced_parallelograms": 37
+    },
+    {
+      "parts": [
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 6,
+      "forced_parallelograms": 33
+    },
+    {
+      "parts": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "same_center_pairs": 6,
+      "forced_parallelograms": 33
+    },
+    {
+      "parts": [
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "same_center_pairs": 5,
+      "forced_parallelograms": 29
+    },
+    {
+      "parts": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 4,
+      "forced_parallelograms": 25
+    },
+    {
+      "parts": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 3,
+      "forced_parallelograms": 21
+    },
+    {
+      "parts": [
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "same_center_pairs": 4,
+      "forced_parallelograms": 25
+    },
+    {
+      "parts": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 3,
+      "forced_parallelograms": 21
+    },
+    {
+      "parts": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 2,
+      "forced_parallelograms": 17
+    },
+    {
+      "parts": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 1,
+      "forced_parallelograms": 13
+    },
+    {
+      "parts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "same_center_pairs": 0,
+      "forced_parallelograms": 9
+    }
+  ],
+  "K58_nine_four_cycle_branch": {
+    "x_cap_reused": 83,
+    "same_center_rings_at_most": 6,
+    "different_center_ring_pairs_at_least": 18,
+    "marked_cross_energy_at_most": 3564,
+    "unrefined_bound": 4032,
+    "improvement": 468
+  },
+  "GP7": {
+    "fan_four_cycles": 0,
+    "marks": [],
+    "total_marked_cross_energy": 0
+  },
+  "GP10": {
+    "fan_four_cycles": 60,
+    "marks": [
+      {
+        "apex": 2,
+        "rings": [
+          [
+            0,
+            1,
+            8,
+            9
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "cross_class_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "ordered_cross_energy": 48
+      },
+      {
+        "apex": 3,
+        "rings": [
+          [
+            0,
+            1,
+            8,
+            9
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "cross_class_sizes": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "ordered_cross_energy": 48
+      }
+    ],
+    "total_marked_cross_energy": 96
+  }
+}
