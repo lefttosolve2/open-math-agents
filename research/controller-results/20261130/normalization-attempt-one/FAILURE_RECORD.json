@@ -1,0 +1,18 @@
+{
+  "actual_lean_exit_code": 1,
+  "all_artifact_checksums_verified": true,
+  "artifact_id": 15357118352,
+  "artifact_sha256": "40986301a93731b966cdbfc2ab6bf4f728d3bcedb614a5065310c2529ce9593d",
+  "failure_categories": [
+    "Dependent coloring binder not transported by graph simplification",
+    "Dependent conditional and Sum.elim inverse reductions unfinished",
+    "Unavailable order lemma name",
+    "Colorable definition not explicitly unfolded",
+    "Color binder shadowed deleted vertex inside subtype"
+  ],
+  "job_id": 141711576177,
+  "resolution": "Proof-only repairs preserve all original 19 theorem statements and guards. A new actual full kernel check is required.",
+  "result": "not_verified",
+  "run_id": 46377032260,
+  "source_commit": "6e6eff9197ed7212856a0297e5e5034f878f06aa"
+}

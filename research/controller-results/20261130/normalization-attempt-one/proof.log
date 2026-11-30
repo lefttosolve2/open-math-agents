@@ -1,0 +1,239 @@
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:751:2: error: Type mismatch: After simplification, term
+  finite_independent_color_cover_comap_iff H (fun x => e x) hsurjective k r
+ has type
+  (∃ I,
+      (∀ (j : Fin r), G.IsIndepSet (I j)) ∧
+        ∀ (C : (SimpleGraph.comap (fun x => e x) H).Coloring (Fin k)) (a : Fin k),
+          ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, C x = b) ↔
+    ∃ I,
+      (∀ (j : Fin r), H.IsIndepSet (I j)) ∧
+        ∀ (c : H.Coloring (Fin k)) (a : Fin k), ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, c x = b
+but is expected to have type
+  (∃ I,
+      (∀ (j : Fin r), G.IsIndepSet (I j)) ∧
+        ∀ (c : G.Coloring (Fin k)) (a : Fin k), ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, c x = b) ↔
+    ∃ I,
+      (∀ (j : Fin r), H.IsIndepSet (I j)) ∧
+        ∀ (c : H.Coloring (Fin k)) (a : Fin k), ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, c x = b
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:779:8: error: unsolved goals
+case inr.unit
+V : Type u_isolated_decomposition
+G : SimpleGraph V
+a : V
+hisolated : ∀ (x : V), ¬G.Adj a x
+⊢ (if h : True then Sum.inr () else Sum.inl ⟨a, ⋯⟩) = Sum.inr ()
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:787:8: error: unsolved goals
+case pos
+V : Type u_isolated_decomposition
+G : SimpleGraph V
+a : V
+hisolated : ∀ (x : V), ¬G.Adj a x
+⊢ Sum.elim (fun x => ↑x) (fun x => a) (if h : True then Sum.inr () else Sum.inl ⟨a, ⋯⟩) = a
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:789:8: error: unsolved goals
+case neg
+V : Type u_isolated_decomposition
+G : SimpleGraph V
+a : V
+hisolated : ∀ (x : V), ¬G.Adj a x
+x : V
+h : ¬x = a
+⊢ Sum.elim (fun x => ↑x) (fun x => a) (Sum.inl ⟨x, h⟩) = x
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:783:21: warning: This simp argument is unused:
+  dif_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:788:21: warning: This simp argument is unused:
+  dif_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:864:9: error(lean.unknownIdentifier): Unknown identifier `not_le_of_lt`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:896:4: error: Type mismatch: After simplification, term
+  surjective_comap_coloring_exists_iff D q hq (Fin n)
+ has type
+  Iff (Nonempty (G.Coloring (Fin n))) (Nonempty (D.Coloring (Fin n)))
+but is expected to have type
+  Iff (G.Colorable n) (D.Colorable n)
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:912:4: error: Type mismatch: After simplification, term
+  hcover
+ has type
+  ∃ I,
+    (∀ (j : Fin r), G.IsIndepSet (I j)) ∧
+      ∀ (c : G.Coloring (Fin k)) (a : Fin k), ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, c x = b
+but is expected to have type
+  ∃ I,
+    (∀ (j : Fin r), G.IsIndepSet (I j)) ∧
+      ∀ (C : (SimpleGraph.comap q D).Coloring (Fin k)) (a : Fin k), ∃ j, ∀ (b : Fin k), b ≠ a → ∃ x ∈ I j, C x = b
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:980:33: error: Type mismatch
+  a
+has type
+  Fin k
+of sort `Type` but is expected to have type
+  V
+of sort `Type u_cost`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:986:32: error: Type mismatch
+  a
+has type
+  Fin k
+of sort `Type` but is expected to have type
+  V
+of sort `Type u_cost`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1031:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1059:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1075:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1171:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1178:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1184:57: warning: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1205:15: warning: Variable name `hxy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hxy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1206:5: warning: Variable name `hN` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hN
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:1214:45: warning: Variable name `e` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _e
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'MathFleetColorCover.independent_color_cover_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.independent_color_cover_comap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_add_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_remove_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_isolates_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.surjective_comap_coloring_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.surjective_comap_cliqueFree_three_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolatedExtension_colorable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolatedExtension_cliqueFree_three_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.exists_falseTwin_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.independent_color_cover_iso_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.isolated_vertex_induced_decomposition' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.smaller_feasible_base_contradicts_bound' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_no_false_twins' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.minimizing_cover_pair_normalized' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

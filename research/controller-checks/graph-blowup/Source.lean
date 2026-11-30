@@ -748,9 +748,22 @@ theorem independent_color_cover_iso_iff
   have hcomap : H.comap (fun x : V => e x) = G := by
     ext x y
     exact e.map_adj_iff
-  simpa only [hcomap] using
+  let P : SimpleGraph V → Prop := fun K =>
+    ∃ I : Fin r → Set V,
+      (∀ j : Fin r, K.IsIndepSet (I j)) ∧
+        ∀ c : K.Coloring (Fin k), ∀ a : Fin k,
+          ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
+            ∃ x : V, x ∈ I j ∧ c x = b
+  have htransport : P (H.comap (fun x : V => e x)) = P G :=
+    congrArg P hcomap
+  have hcover :=
     finite_independent_color_cover_comap_iff
       H (fun x : V => e x) hsurjective k r
+  constructor
+  · intro hG
+    exact hcover.mp (Eq.mpr htransport hG)
+  · intro hH
+    exact Eq.mp htransport (hcover.mpr hH)
 
 end MathFleetColorCover
 
@@ -780,13 +793,13 @@ theorem isolated_vertex_induced_decomposition
           change (if h : a = a then
               (Sum.inr () : {z : V // z ≠ a} ⊕ Unit) else Sum.inl ⟨a, h⟩) =
             Sum.inr ()
-          simp only [dif_pos rfl]
+          simp
       right_inv := by
         intro x
         by_cases h : x = a
         · subst x
-          simp only [dif_pos rfl]
-        · simp only [dif_neg h] }
+          simp [Sum.elim]
+        · simp [Sum.elim, h] }
   refine ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩
   rintro (x | w) (y | z)
   · change G.Adj x.1 y.1 ↔ G.Adj x.1 y.1
@@ -861,7 +874,7 @@ theorem smaller_feasible_base_contradicts_bound
   have hcost : m + r ≤ n + r :=
     hmin n H r hHtriangle hHchromatic hHcover
   have horder : m ≤ n := Nat.le_of_add_le_add_right hcost
-  exact (not_le_of_lt hsmall) horder
+  exact Nat.lt_irrefl (Fintype.card V) (Nat.lt_of_lt_of_le hsmall horder)
 
 /-- A minimizing feasible pair has no distinct vertices with equal open neighborhoods. -/
 theorem minimizing_cover_pair_no_false_twins
@@ -893,8 +906,12 @@ theorem minimizing_cover_pair_no_false_twins
     simpa only [hqeq] using htriangle
   have hcolors : ∀ n : ℕ, G.Colorable n ↔ D.Colorable n := by
     intro n
-    simpa only [hqeq] using
-      surjective_comap_coloring_exists_iff D q hq (Fin n)
+    have hcomap : (D.comap q).Colorable n ↔ D.Colorable n := by
+      unfold SimpleGraph.Colorable
+      exact surjective_comap_coloring_exists_iff D q hq (Fin n)
+    exact Eq.mp
+      (congrArg (fun H : SimpleGraph V => H.Colorable n ↔ D.Colorable n) hqeq)
+      hcomap
   have hDle : D.chromaticNumber ≤ G.chromaticNumber :=
     SimpleGraph.chromaticNumber_le_of_forall_imp
       (fun n h => (hcolors n).mp h)
@@ -909,7 +926,16 @@ theorem minimizing_cover_pair_no_false_twins
           ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
             ∃ x : {z : V // z ≠ y}, x ∈ I j ∧ c x = b) := by
     apply (finite_independent_color_cover_comap_iff D q hq k r).mp
-    simpa only [hqeq] using hcover
+    exact Eq.mp
+      (congrArg
+        (fun H : SimpleGraph V =>
+          ∃ I : Fin r → Set V,
+            (∀ j : Fin r, H.IsIndepSet (I j)) ∧
+              ∀ c : H.Coloring (Fin k), ∀ col : Fin k,
+                ∃ j : Fin r, ∀ b : Fin k, b ≠ col →
+                  ∃ w : V, w ∈ I j ∧ c w = b)
+        hqeq.symm)
+      hcover
   have hsmall : Fintype.card {z : V // z ≠ y} < Fintype.card V :=
     Fintype.card_subtype_lt
       (p := fun z : V => z ≠ y) (x := y) (fun h => h rfl)
@@ -937,13 +963,13 @@ theorem minimizing_cover_pair_no_isolated_vertices
       Fintype.card V + r ≤ n + s)) :
     ∀ a : V, ∃ x : V, G.Adj a x := by
   classical
-  intro a
+  intro v0
   by_contra hnone
-  have hisolated : ∀ x : V, ¬ G.Adj a x := by
+  have hisolated : ∀ x : V, ¬ G.Adj v0 x := by
     intro x hax
     exact hnone ⟨x, hax⟩
-  let D : SimpleGraph {x : V // x ≠ a} := G.induce {x : V | x ≠ a}
-  obtain ⟨e⟩ := isolated_vertex_induced_decomposition G a hisolated
+  let D : SimpleGraph {x : V // x ≠ v0} := G.induce {x : V | x ≠ v0}
+  obtain ⟨e⟩ := isolated_vertex_induced_decomposition G v0 hisolated
   have hexttriangle : (isolatedExtension D Unit).CliqueFree 3 :=
     SimpleGraph.CliqueFree.comap ⟨e.toCopy⟩ htriangle
   have hDtriangle : D.CliqueFree 3 :=
@@ -973,21 +999,21 @@ theorem minimizing_cover_pair_no_isolated_vertices
           SimpleGraph.chromaticNumber_eq_iff_colorable_not_colorable.mpr
             ⟨hDcolor, hDnot⟩
         simpa only [Nat.cast_succ] using hDsucc
-  have hextcover : (∃ I : Fin r → Set ({x : V // x ≠ a} ⊕ Unit),
+  have hextcover : (∃ I : Fin r → Set ({x : V // x ≠ v0} ⊕ Unit),
       (∀ j : Fin r, (isolatedExtension D Unit).IsIndepSet (I j)) ∧
-        ∀ c : (isolatedExtension D Unit).Coloring (Fin k), ∀ a : Fin k,
-          ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
-            ∃ x : ({x : V // x ≠ a} ⊕ Unit), x ∈ I j ∧ c x = b) :=
+        ∀ c : (isolatedExtension D Unit).Coloring (Fin k), ∀ col : Fin k,
+          ∃ j : Fin r, ∀ b : Fin k, b ≠ col →
+            ∃ x : ({x : V // x ≠ v0} ⊕ Unit), x ∈ I j ∧ c x = b) :=
     (independent_color_cover_iso_iff (isolatedExtension D Unit) G e k r).mpr hcover
-  have hDcover : (∃ I : Fin r → Set {x : V // x ≠ a},
+  have hDcover : (∃ I : Fin r → Set {x : V // x ≠ v0},
       (∀ j : Fin r, D.IsIndepSet (I j)) ∧
-        ∀ c : D.Coloring (Fin k), ∀ a : Fin k,
-          ∃ j : Fin r, ∀ b : Fin k, b ≠ a →
-            ∃ x : {x : V // x ≠ a}, x ∈ I j ∧ c x = b) :=
+        ∀ c : D.Coloring (Fin k), ∀ col : Fin k,
+          ∃ j : Fin r, ∀ b : Fin k, b ≠ col →
+            ∃ x : {x : V // x ≠ v0}, x ∈ I j ∧ c x = b) :=
     (finite_independent_color_cover_isolates_iff D Unit k r).mp hextcover
-  have hsmall : Fintype.card {x : V // x ≠ a} < Fintype.card V :=
+  have hsmall : Fintype.card {x : V // x ≠ v0} < Fintype.card V :=
     Fintype.card_subtype_lt
-      (p := fun x : V => x ≠ a) (x := a) (fun h => h rfl)
+      (p := fun x : V => x ≠ v0) (x := v0) (fun h => h rfl)
   exact smaller_feasible_base_contradicts_bound D (Fintype.card V) k r
     hsmall hDtriangle hDchromatic hDcover hmin
 
@@ -1019,3 +1045,321 @@ theorem minimizing_cover_pair_normalized
 
 end MathFleetColorCover
 
+
+
+/-!
+# Identifying two nonadjacent vertices
+
+The retained vertex type deletes y. The vertex x represents the pair
+{x,y}; its neighbors are the union of their original neighbors.
+Nonadjacency of x and y supplies looplessness. Every original edge
+maps to an edge, so every coloring of the identified graph pulls back.
+
+A triangle through the merged vertex lifts either to an original
+triangle or to a three-edge walk from x to y. Thus the absence of both
+obstructions ensures that the identified graph is triangle-free.
+
+These helpers impose no finiteness, positive-palette, chromatic-value,
+minimum-attainment, or catalog hypothesis.
+-/
+
+namespace MathFleetColorCover
+
+universe u_ident
+
+/-- The literal adjacency relation after merging y into x. -/
+def identificationAdj {V : Type u_ident}
+    (G : SimpleGraph V) (x y : V) :
+    {z : V // z ≠ y} → {z : V // z ≠ y} → Prop :=
+  fun u v => G.Adj u.val v.val ∨
+    (u.val = x ∧ G.Adj y v.val) ∨
+    (v.val = x ∧ G.Adj u.val y)
+
+/-- Identify two nonadjacent vertices, retaining the type with y deleted. -/
+def identificationGraph {V : Type u_ident}
+    (G : SimpleGraph V) (x y : V) (hnonadj : ¬ G.Adj x y) :
+    SimpleGraph {z : V // z ≠ y} where
+  Adj := identificationAdj G x y
+  symm := ⟨by
+    intro u v h
+    rcases h with h | ⟨hu, h⟩ | ⟨hv, h⟩
+    · exact Or.inl h.symm
+    · exact Or.inr (Or.inr ⟨hu, h.symm⟩)
+    · exact Or.inr (Or.inl ⟨hv, h.symm⟩)
+    ⟩
+  loopless := ⟨by
+    intro u h
+    rcases h with h | ⟨hu, h⟩ | ⟨hu, h⟩
+    · exact G.loopless.irrefl u.val h
+    · apply hnonadj
+      simpa only [hu] using h.symm
+    · apply hnonadj
+      simpa only [hu] using h
+    ⟩
+
+/-- The identified graph has exactly the three displayed adjacency cases. -/
+theorem identificationGraph_adj_iff
+    {V : Type u_ident} (G : SimpleGraph V)
+    (x y : V) (hnonadj : ¬ G.Adj x y)
+    (u v : {z : V // z ≠ y}) :
+    (identificationGraph G x y hnonadj).Adj u v ↔
+      G.Adj u.val v.val ∨
+        (u.val = x ∧ G.Adj y v.val) ∨
+        (v.val = x ∧ G.Adj u.val y) := Iff.rfl
+
+/-- Send y to the retained representative x and fix every other vertex. -/
+noncomputable def identificationMap {V : Type u_ident}
+    (x y : V) (hxy : x ≠ y) : V → {z : V // z ≠ y} := by
+  classical
+  exact fun z => if hz : z = y then ⟨x, hxy⟩ else ⟨z, hz⟩
+
+/-- Every retained vertex is represented by itself. -/
+theorem identificationMap_surjective
+    {V : Type u_ident} (x y : V) (hxy : x ≠ y) :
+    Function.Surjective (identificationMap x y hxy) := by
+  classical
+  intro z
+  refine ⟨z.val, ?_⟩
+  apply Subtype.ext
+  simp only [identificationMap, dif_neg z.property]
+
+/-- Every original edge remains an edge under the identification map. -/
+theorem identificationMap_adj
+    {V : Type u_ident} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    {u v : V} (h : G.Adj u v) :
+    (identificationGraph G x y hnonadj).Adj
+      (identificationMap x y hxy u) (identificationMap x y hxy v) := by
+  classical
+  let q : V → {z : V // z ≠ y} := identificationMap x y hxy
+  have hq_y : (q y).val = x := by
+    simp only [q, identificationMap, dif_pos rfl]
+  have hq_ne (z : V) (hz : z ≠ y) : (q z).val = z := by
+    simp only [q, identificationMap, dif_neg hz]
+  change identificationAdj G x y (q u) (q v)
+  by_cases hu : u = y
+  · subst u
+    by_cases hv : v = y
+    · subst v
+      exact False.elim (G.loopless.irrefl y h)
+    · refine Or.inr (Or.inl ⟨hq_y, ?_⟩)
+      simpa only [hq_ne v hv] using h
+  · by_cases hv : v = y
+    · subst v
+      refine Or.inr (Or.inr ⟨hq_y, ?_⟩)
+      simpa only [hq_ne u hu] using h
+    · apply Or.inl
+      simpa only [hq_ne u hu, hq_ne v hv] using h
+
+/-- No original triangle and no three-edge walk prevent a triangle after merging. -/
+theorem identificationGraph_cliqueFree_three
+    {V : Type u_ident} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    (htriangle : G.CliqueFree 3)
+    (hno : ¬ ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y) :
+    (identificationGraph G x y hnonadj).CliqueFree 3 := by
+  classical
+  let D : SimpleGraph {z : V // z ≠ y} :=
+    identificationGraph G x y hnonadj
+  let X : {z : V // z ≠ y} := ⟨x, hxy⟩
+  have hoff
+      (u v : {z : V // z ≠ y}) (hu : u.val ≠ x) (hv : v.val ≠ x)
+      (h : D.Adj u v) : G.Adj u.val v.val := by
+    rcases h with h | ⟨hu', h⟩ | ⟨hv', h⟩
+    · exact h
+    · exact False.elim (hu hu')
+    · exact False.elim (hv hv')
+  have hcenter
+      (u : {z : V // z ≠ y}) (h : D.Adj X u) :
+      G.Adj x u.val ∨ G.Adj y u.val := by
+    rcases h with h | ⟨hX, h⟩ | ⟨hu, h⟩
+    · exact Or.inl h
+    · exact Or.inr h
+    · exact False.elim (hnonadj h)
+  have hcenter_triangle
+      (u v : {z : V // z ≠ y})
+      (hXu : D.Adj X u) (hXv : D.Adj X v) (huv : D.Adj u v) : False := by
+    have hu : u.val ≠ x := by
+      intro hu
+      have huX : u = X := Subtype.ext hu
+      exact (D.ne_of_adj hXu) huX.symm
+    have hv : v.val ≠ x := by
+      intro hv
+      have hvX : v = X := Subtype.ext hv
+      exact (D.ne_of_adj hXv) hvX.symm
+    have huvG : G.Adj u.val v.val := hoff u v hu hv huv
+    rcases hcenter u hXu with hxu | hyu
+    · rcases hcenter v hXv with hxv | hyv
+      · exact htriangle {x, u.val, v.val}
+          (SimpleGraph.is3Clique_triple_iff.mpr ⟨hxu, hxv, huvG⟩)
+      · exact hno ⟨u.val, v.val, hxu, huvG, hyv.symm⟩
+    · rcases hcenter v hXv with hxv | hyv
+      · exact hno ⟨v.val, u.val, hxv, huvG.symm, hyu.symm⟩
+      · exact htriangle {y, u.val, v.val}
+          (SimpleGraph.is3Clique_triple_iff.mpr ⟨hyu, hyv, huvG⟩)
+  intro s hs
+  obtain ⟨u, v, w, huv, huw, hvw, _⟩ := SimpleGraph.is3Clique_iff.mp hs
+  have huvD : D.Adj u v := huv
+  have huwD : D.Adj u w := huw
+  have hvwD : D.Adj v w := hvw
+  by_cases hu : u.val = x
+  · have huX : u = X := Subtype.ext hu
+    subst u
+    exact hcenter_triangle v w huvD huwD hvwD
+  · by_cases hv : v.val = x
+    · have hvX : v = X := Subtype.ext hv
+      subst v
+      exact hcenter_triangle u w huvD.symm hvwD huwD
+    · by_cases hw : w.val = x
+      · have hwX : w = X := Subtype.ext hw
+        subst w
+        exact hcenter_triangle u v huwD.symm hvwD.symm huvD
+      · exact htriangle {u.val, v.val, w.val}
+          (SimpleGraph.is3Clique_triple_iff.mpr
+            ⟨hoff u v hu hv huvD, hoff u w hu hw huwD, hoff v w hv hw hvwD⟩)
+
+/-- A coloring of the identified graph pulls back for every finite palette. -/
+theorem identificationGraph_colorable_pullback
+    {V : Type u_ident} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    (k : ℕ) (hc : (identificationGraph G x y hnonadj).Colorable k) :
+    G.Colorable k := by
+  rcases hc with ⟨c⟩
+  refine ⟨SimpleGraph.Coloring.mk
+    (fun z => c (identificationMap x y hxy z)) ?_⟩
+  intro u v h
+  exact c.valid (identificationMap_adj G x y hxy hnonadj h)
+
+/-- The smaller retained type supports the graph needed by the minimality argument. -/
+theorem exists_identification_graph_of_no_three_walk
+    {V : Type u_ident} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    (htriangle : G.CliqueFree 3)
+    (hno : ¬ ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y) :
+    ∃ D : SimpleGraph {z : V // z ≠ y},
+      D.CliqueFree 3 ∧ ∀ k : ℕ, D.Colorable k → G.Colorable k := by
+  refine ⟨identificationGraph G x y hnonadj, ?_, ?_⟩
+  · exact identificationGraph_cliqueFree_three G x y hxy hnonadj htriangle hno
+  · intro k hc
+    exact identificationGraph_colorable_pullback G x y hxy hnonadj k hc
+
+end MathFleetColorCover
+
+/-!
+# Three-edge walks forced by strict chromatic order minimality
+
+A triangle-free graph that is not k-colorable, while every strictly
+smaller triangle-free graph is k-colorable, permits no identification
+of distinct nonadjacent vertices that remains triangle-free.
+
+The identification helper shows that an absent three-edge walk makes
+exactly such a smaller graph. Relabel it onto Fin n and apply the
+explicit order-minimality premise. No positive-palette hypothesis,
+minimum-cover premise, or catalog statement is assumed here.
+-/
+
+namespace MathFleetColorCover
+
+universe u_identification_minimal
+
+/--
+Every two distinct nonadjacent vertices of a strictly order-minimal
+non-k-colorable triangle-free graph have a three-edge walk between them.
+-/
+theorem nonadjacent_three_edge_walk_of_order_minimality
+    {V : Type u_identification_minimal}
+    (G : SimpleGraph V) [Fintype V] (k : ℕ)
+    (htriangle : G.CliqueFree 3)
+    (hnot : ¬ G.Colorable k)
+    (hsmall :
+      ∀ n : ℕ, n < Fintype.card V →
+        ∀ H : SimpleGraph (Fin n), H.CliqueFree 3 → H.Colorable k) :
+    ∀ x y : V, x ≠ y → ¬ G.Adj x y →
+      ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y := by
+  classical
+  intro x y hxy hnonadj
+  by_contra hno
+  obtain ⟨D, hDtriangle, hpullback⟩ :=
+    exists_identification_graph_of_no_three_walk
+      G x y hxy hnonadj htriangle hno
+  let n : ℕ := Fintype.card {z : V // z ≠ y}
+  let H : SimpleGraph (Fin n) := D.overFin (n := n) rfl
+  let e : D ≃g H := D.overFinIso (n := n) rfl
+  have hn : n < Fintype.card V :=
+    Fintype.card_subtype_lt
+      (p := fun z : V => z ≠ y) (x := y) (fun h => h rfl)
+  have hHtriangle : H.CliqueFree 3 :=
+    SimpleGraph.CliqueFree.comap ⟨e.symm.toCopy⟩ hDtriangle
+  have hHcolor : H.Colorable k := hsmall n hn H hHtriangle
+  have hDcolor : D.Colorable k :=
+    (SimpleGraph.colorable_congr e).mpr hHcolor
+  exact hnot (hpullback k hDcolor)
+
+end MathFleetColorCover
+
+
+/-!
+# Every two-edge path extends to a five-cycle under order minimality
+
+The witness records five pairwise distinct vertices and the three closing
+edges. Its first two edges are the path hypotheses. The endpoint inequality
+excludes a backtracking walk. No positive-palette hypothesis is needed.
+-/
+
+namespace MathFleetColorCover
+
+universe u_five_cycle
+
+/-- Every two-edge path in the stated order-minimal graph lies on a five-cycle. -/
+theorem two_edge_path_five_cycle_of_order_minimality
+    {V : Type u_five_cycle}
+    (G : SimpleGraph V) [Fintype V] (k : ℕ)
+    (htriangle : G.CliqueFree 3)
+    (hnot : ¬ G.Colorable k)
+    (hsmall :
+      ∀ n : ℕ, n < Fintype.card V →
+        ∀ H : SimpleGraph (Fin n), H.CliqueFree 3 → H.Colorable k)
+    (x z y : V) (hxz : G.Adj x z) (hzy : G.Adj z y) (hxy : x ≠ y) :
+    ∃ a b : V,
+      List.Pairwise (fun u v : V => u ≠ v) [x, z, y, b, a] ∧
+        G.Adj y b ∧ G.Adj b a ∧ G.Adj a x := by
+  classical
+  have hnonadj : ¬ G.Adj x y := by
+    intro h
+    exact htriangle {x, z, y}
+      (SimpleGraph.is3Clique_triple_iff.mpr ⟨hxz, h, hzy⟩)
+  obtain ⟨a, b, hxa, hab, hby⟩ :=
+    nonadjacent_three_edge_walk_of_order_minimality
+      G k htriangle hnot hsmall x y hxy hnonadj
+  have hneq_of_adj {u v : V} (h : G.Adj u v) : u ≠ v := by
+    intro huv
+    subst v
+    exact G.loopless.irrefl u h
+  have hxz_ne : x ≠ z := hneq_of_adj hxz
+  have hxa_ne : x ≠ a := hneq_of_adj hxa
+  have hzy_ne : z ≠ y := hneq_of_adj hzy
+  have hyb_ne : y ≠ b := hneq_of_adj (G.adj_symm hby)
+  have hba_ne : b ≠ a := hneq_of_adj (G.adj_symm hab)
+  have hxb : x ≠ b := by
+    intro h
+    subst b
+    exact hnonadj hby
+  have hya : y ≠ a := by
+    intro h
+    subst a
+    exact hnonadj hxa
+  have hzb : z ≠ b := by
+    intro h
+    subst b
+    exact htriangle {x, a, z}
+      (SimpleGraph.is3Clique_triple_iff.mpr ⟨hxa, hxz, hab⟩)
+  have hza : z ≠ a := by
+    intro h
+    subst a
+    exact htriangle {z, b, y}
+      (SimpleGraph.is3Clique_triple_iff.mpr ⟨hab, hzy, hby⟩)
+  refine ⟨a, b, ?_, G.adj_symm hby, G.adj_symm hab, G.adj_symm hxa⟩
+  simp [List.pairwise_cons, hxz_ne, hxy, hxb, hxa_ne,
+    hzy_ne, hzb, hza, hyb_ne, hya, hba_ne]
+
+end MathFleetColorCover

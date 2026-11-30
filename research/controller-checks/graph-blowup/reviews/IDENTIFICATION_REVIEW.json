@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "verdict": "PASS_MATHEMATICAL_ARGUMENT",
+  "kernel_checked": false,
+  "novelty_claimed": false,
+  "remote_mutations": false,
+  "numerical_search": false,
+  "graph_hypotheses": [
+    "G is a finite simple triangle-free graph",
+    "k is an arbitrary natural number",
+    "G is not k-colorable",
+    "Every triangle-free graph on Fin n with n < cardinality(V(G)) is k-colorable"
+  ],
+  "conclusion": "For every distinct nonadjacent x,y there exist a,b with edges x-a, a-b, b-y.",
+  "proof_mechanism": "Identify x and y. Nonadjacency prevents loops. Every quotient triangle either lifts to an original triangle or gives the forbidden three-edge walk. Color the smaller triangle-free quotient and pull the coloring back along the quotient graph homomorphism.",
+  "corollaries": [
+    {
+      "claim": "G is connected and has diameter at most three",
+      "verdict": "PASS"
+    },
+    {
+      "claim": "Every two-edge path with distinct endpoints is contained in a simple five-cycle",
+      "verdict": "PASS",
+      "qualification": "The statement does not include a backtracking two-edge walk with equal endpoints."
+    }
+  ],
+  "edge_cases": {
+    "empty_graph": "Cannot satisfy non-k-colorability for any k.",
+    "k_zero": "Minimum-order example is the one-vertex graph; the nonadjacent distinct pair clause is vacuous.",
+    "k_one": "Minimum-order example is a single edge; the nonadjacent distinct pair clause is vacuous.",
+    "equal_endpoints": "Must be excluded; a three-edge closed walk would violate triangle freeness."
+  },
+  "minimality_comparison": {
+    "equivalent_finite_condition": "Global minimum order among triangle-free graphs of chromatic number exactly k+1.",
+    "insufficient_condition": "Only vertex-criticality or criticality under proper induced subgraphs.",
+    "fixed_counterexample_to_weakened_condition": "C9 is triangle-free and three-critical, has diameter four, and contains no five-cycle.",
+    "existing_cost_minimizer": "Minimum of vertex count plus cover count does not directly provide the new minimum-vertex-count premise."
+  },
+  "implementation_scope": "Independent audit before implementation. No change to the pending nineteen-helper bundle; the new theorem and ordinary corollaries require separate formal evidence."
+}

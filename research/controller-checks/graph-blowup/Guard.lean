@@ -291,3 +291,101 @@ theorem guard_minimizing_cover_pair_normalized :
 
 end MathFleetMinimizerGuards
 
+
+/-! Named literal-type guards for nonadjacent vertex identification. -/
+
+namespace MathFleetIdentificationGuards
+
+universe u_ident_guard
+
+theorem guard_identificationGraph_adj_iff :
+  (∀ {V : Type u_ident_guard} (G : SimpleGraph V)
+    (x y : V) (hnonadj : ¬ G.Adj x y)
+    (u v : {z : V // z ≠ y}),
+    (MathFleetColorCover.identificationGraph G x y hnonadj).Adj u v ↔
+      G.Adj u.val v.val ∨
+        (u.val = x ∧ G.Adj y v.val) ∨
+        (v.val = x ∧ G.Adj u.val y)) :=
+  @_root_.MathFleetColorCover.identificationGraph_adj_iff
+
+theorem guard_identificationMap_surjective :
+  (∀ {V : Type u_ident_guard} (x y : V) (hxy : x ≠ y),
+    Function.Surjective (MathFleetColorCover.identificationMap x y hxy)) :=
+  @_root_.MathFleetColorCover.identificationMap_surjective
+
+theorem guard_identificationMap_adj :
+  (∀ {V : Type u_ident_guard} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    {u v : V}, G.Adj u v →
+    (MathFleetColorCover.identificationGraph G x y hnonadj).Adj
+      (MathFleetColorCover.identificationMap x y hxy u)
+      (MathFleetColorCover.identificationMap x y hxy v)) :=
+  @_root_.MathFleetColorCover.identificationMap_adj
+
+theorem guard_identificationGraph_cliqueFree_three :
+  (∀ {V : Type u_ident_guard} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y),
+    G.CliqueFree 3 →
+    (¬ ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y) →
+    (MathFleetColorCover.identificationGraph G x y hnonadj).CliqueFree 3) :=
+  @_root_.MathFleetColorCover.identificationGraph_cliqueFree_three
+
+theorem guard_identificationGraph_colorable_pullback :
+  (∀ {V : Type u_ident_guard} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y)
+    (k : ℕ),
+    (MathFleetColorCover.identificationGraph G x y hnonadj).Colorable k →
+      G.Colorable k) :=
+  @_root_.MathFleetColorCover.identificationGraph_colorable_pullback
+
+theorem guard_exists_identification_graph_of_no_three_walk :
+  (∀ {V : Type u_ident_guard} (G : SimpleGraph V)
+    (x y : V) (hxy : x ≠ y) (hnonadj : ¬ G.Adj x y),
+    G.CliqueFree 3 →
+    (¬ ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y) →
+    ∃ D : SimpleGraph {z : V // z ≠ y},
+      D.CliqueFree 3 ∧ ∀ k : ℕ, D.Colorable k → G.Colorable k) :=
+  @_root_.MathFleetColorCover.exists_identification_graph_of_no_three_walk
+
+end MathFleetIdentificationGuards
+
+/-! Independent full-type guard for the strict-order-minimality walk theorem. -/
+
+namespace MathFleetIdentificationMinimalGuards
+
+universe u_identification_guard
+
+theorem guard_nonadjacent_three_edge_walk_of_order_minimality :
+  (∀ {V : Type u_identification_guard}
+    (G : SimpleGraph V) [Fintype V] (k : ℕ),
+    G.CliqueFree 3 →
+    ¬ G.Colorable k →
+    (∀ n : ℕ, n < Fintype.card V →
+      ∀ H : SimpleGraph (Fin n), H.CliqueFree 3 → H.Colorable k) →
+    ∀ x y : V, x ≠ y → ¬ G.Adj x y →
+      ∃ a b : V, G.Adj x a ∧ G.Adj a b ∧ G.Adj b y) :=
+  @_root_.MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality
+
+end MathFleetIdentificationMinimalGuards
+
+
+/-! Independent full-type guard for the five-cycle witness. -/
+
+namespace MathFleetFiveCycleGuards
+
+universe u_five_cycle_guard
+
+theorem guard_two_edge_path_five_cycle_of_order_minimality :
+  (∀ {V : Type u_five_cycle_guard}
+    (G : SimpleGraph V) [Fintype V] (k : ℕ),
+    G.CliqueFree 3 →
+    ¬ G.Colorable k →
+    (∀ n : ℕ, n < Fintype.card V →
+      ∀ H : SimpleGraph (Fin n), H.CliqueFree 3 → H.Colorable k) →
+    ∀ x z y : V, G.Adj x z → G.Adj z y → x ≠ y →
+      ∃ a b : V,
+        List.Pairwise (fun u v : V => u ≠ v) [x, z, y, b, a] ∧
+          G.Adj y b ∧ G.Adj b a ∧ G.Adj a x) :=
+  @_root_.MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality
+
+end MathFleetFiveCycleGuards

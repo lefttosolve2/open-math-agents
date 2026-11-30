@@ -1,5 +1,5 @@
 {
-  "claim_scope": "Nineteen generic helpers including conditional normalization of a minimizing feasible graph/cover pair. No catalog target or parent-conjecture closure.",
+  "claim_scope": "Twenty-seven generic graph helpers: color-cover invariance and conditional cost normalization, plus separate strict-vertex-order three-edge-path and five-cycle results. No catalog acceptance or parent-conjecture closure.",
   "declarations": [
     {
       "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
@@ -76,17 +76,56 @@
     {
       "guard_name": "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized",
       "name": "MathFleetColorCover.minimizing_cover_pair_normalized"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff",
+      "name": "MathFleetColorCover.identificationGraph_adj_iff"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationMap_surjective",
+      "name": "MathFleetColorCover.identificationMap_surjective"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationMap_adj",
+      "name": "MathFleetColorCover.identificationMap_adj"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three",
+      "name": "MathFleetColorCover.identificationGraph_cliqueFree_three"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback",
+      "name": "MathFleetColorCover.identificationGraph_colorable_pullback"
+    },
+    {
+      "guard_name": "MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk",
+      "name": "MathFleetColorCover.exists_identification_graph_of_no_three_walk"
+    },
+    {
+      "guard_name": "MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality",
+      "name": "MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality"
+    },
+    {
+      "guard_name": "MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality",
+      "name": "MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality"
     }
   ],
   "inputs": {
     "Guard.lean": {
-      "git_blob": "14de9b262ed714d6990a2acda40b801ea471a5d8",
-      "sha256": "6f897d1e2c9135d784c7483ae005fc61c74ae80f881a066d3db3e1feca2d7500"
+      "git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+      "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
     },
     "Source.lean": {
-      "git_blob": "34e5347a65c93f9d1cc4bd366c8b37531d5977d8",
-      "sha256": "e6c7cf97e6cc58f127dc2097c5bce786ee57535031a91f989892184d1b34465b"
+      "git_blob": "08534219c708a88662160803134ac1f36f10da89",
+      "sha256": "9f9903d9f81e8c21b2d1d3a9d5c427ca7814f95ec40cf896fd29a70ab36ccc98"
     }
+  },
+  "previous_failed_attempt": {
+    "nineteen_guard_prefix_unchanged": true,
+    "result": "not_verified",
+    "run_id": 46377032260,
+    "source_commit": "6e6eff9197ed7212856a0297e5e5034f878f06aa",
+    "theorem_headers_unchanged": true
   },
   "purpose": "independent_graph_helper_review",
   "schema_version": 1,
