@@ -1,7 +1,7 @@
 import FormalConjectures.ErdosProblems.«709»
 import Mathlib.Logic.Godel.GodelBetaFunction
 
-/-! A digit construction for intervals with no matching of distinct multiples. -/
+/-! Genbox's merged digit construction (PR #2168), followed by a direct binary-log estimate. -/
 
 open Finset Filter Asymptotics
 open Erdos709
@@ -192,66 +192,45 @@ private theorem obstruction (n k : ℕ) (hn : (k+2)^(k+1) ≤ n) :
   rw [pow_succ] at h
   have hpos : 0 < (k+2)^k := pow_pos (by omega) _
   nlinarith
-private theorem eventually_bound : ∀ᶠ n : ℕ in atTop,
-    0 < Real.log (Real.log n) ∧ Real.log n / Real.log (Real.log n) ≤ 4*f n := by
-  have hL := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hLL := Real.tendsto_log_atTop.comp hL
-  filter_upwards [hL.eventually_ge_atTop 2, hLL.eventually_ge_atTop 2,
-    eventually_ge_atTop (1 : ℕ)] with n hL2 hLL2 hn
-  let L := Real.log n
-  change 2 ≤ L at hL2
-  change 2 ≤ Real.log L at hLL2
-  change 0 < Real.log L ∧ L/Real.log L ≤ 4*f n
-  have hpos : 0 < Real.log L := by linarith
-  refine ⟨hpos, ?_⟩
-  let x := L / Real.log L
-  have hx : 1 ≤ x := (le_div_iff₀ hpos).mpr (by
-    have := Real.log_le_sub_one_of_pos (by linarith : 0 < L); linarith)
-  have hxl : x ≤ L/2 := (div_le_div_iff_of_pos_left (by linarith) hpos (by norm_num)).mpr hLL2
-  let k := ⌊x⌋₊-1
-  have hk1 : 1 ≤ ⌊x⌋₊ := (Nat.le_floor_iff (by linarith : 0 ≤ x)).mpr (by simpa using hx)
-  have hk : k+1 = ⌊x⌋₊ := by dsimp [k]; omega
-  have he : ((k+1 : ℕ) : ℝ) ≤ x := hk ▸ Nat.floor_le (by linarith)
-  have hex : x < ((k+1 : ℕ) : ℝ)+1 := hk ▸ Nat.lt_floor_add_one x
-  have hb : ((k+2 : ℕ) : ℝ) ≤ L := by push_cast at *; linarith
-  have hlog : Real.log ((k+2 : ℕ) : ℝ) ≤ Real.log L := Real.log_le_log (by positivity) hb
-  have hp : (k+2)^(k+1) ≤ n := by
-    have hnpos : 0 < (n : ℝ) := by exact_mod_cast hn
-    have aux : (((k+2 : ℕ) : ℝ)^(k+1)) ≤ (n : ℝ) := by
-      apply (Real.log_le_log_iff (by positivity) hnpos).mp
-      rw [Real.log_pow]
-      calc
-        _ ≤ ((k+1 : ℕ) : ℝ) * Real.log L := mul_le_mul_of_nonneg_left hlog (by positivity)
-        _ ≤ x * Real.log L := mul_le_mul_of_nonneg_right he hpos.le
-        _ = L := div_mul_cancel₀ _ hpos.ne'
-    exact_mod_cast aux
-  have hf := obstruction n k hp
-  change x ≤ 4*f n
-  push_cast at hex hf
-  linarith [Nat.cast_nonneg (α := ℝ) k]
-
+/-- A square root of the binary logarithm fits the digit construction directly:
+the alphabet of a word of length `t` has at most `2^t` letters. -/
 theorem weaker : ∃ c > (0 : ℝ), (fun n : ℕ => Real.log n ^ c) =O[atTop] f := by
-  refine ⟨1/2, by norm_num, Asymptotics.isBigO_iff.mpr ⟨8, ?_⟩⟩
-  filter_upwards [eventually_bound, (Real.tendsto_log_atTop.comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 1] with n hn hL
-  let L := Real.log n
-  change 1 ≤ L at hL
-  have hp : 0 < L := by linarith
-  have hs := Real.sqrt_pos.mpr hp
-  have hsq := Real.sq_sqrt hp.le
-  have hlog : Real.log L ≤ 2*Real.sqrt L := by
-    have H := Real.log_le_sub_one_of_pos hs
-    rw [Real.log_sqrt hp.le] at H
-    linarith
-  have haz : Real.sqrt L ≤ 2*(L / Real.log L) := by
-    rw [← mul_div_assoc,le_div_iff₀ hn.1]
-    nlinarith [mul_le_mul_of_nonneg_left hlog hs.le]
-  have hbound : Real.sqrt L ≤ 8 * f n := by linarith [hn.2]
+  refine ⟨1/2, by norm_num, Asymptotics.isBigO_iff.mpr ⟨4, ?_⟩⟩
+  filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
+  let t := (Nat.log 2 n).sqrt
+  have ht : 1 ≤ t := by
+    apply Nat.sqrt_pos.mpr
+    exact Nat.le_log_of_pow_le (by decide) (by simpa using hn)
+  have hbase : ∀ k : ℕ, k + 1 ≤ 2^k := by
+    intro k
+    induction k with
+    | zero => decide
+    | succ k ih => rw [pow_succ]; omega
+  have hlo : (t+1)^t ≤ n := by
+    calc
+      _ ≤ (2^t)^t := Nat.pow_le_pow_left (hbase t) _
+      _ = 2^(t^2) := by rw [← pow_mul, pow_two]
+      _ ≤ n := Nat.pow_le_of_le_log (by omega) (Nat.sqrt_le' (Nat.log 2 n))
+  have hbound := obstruction n (t-1) (by rwa [show t-1+1 = t by omega, show t-1+2 = t+1 by omega])
+  rw [show t-1+1 = t by omega] at hbound
+  have hu : n < 2^((t+1)^2) :=
+    (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).trans_le
+      (Nat.pow_le_pow_right (by decide) (Nat.lt_succ_sqrt' _))
+  have hnp : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hlog := Real.log_lt_log hnp (show (n:ℝ) < (2:ℝ)^((t+1)^2) by exact_mod_cast hu)
+  rw [Real.log_pow] at hlog
+  have hlog2 : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)]
+  have hs : Real.sqrt (Real.log n) ≤ (t:ℝ)+1 := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity, hlog.le.trans ?_⟩
+    push_cast
+    simpa using mul_le_mul_of_nonneg_left hlog2 (sq_nonneg ((t:ℝ)+1))
+  have htr : (1:ℝ) ≤ t := by exact_mod_cast ht
   have hf : 0 ≤ f n := by linarith
-  change ‖L ^ (1/2 : ℝ)‖ ≤ 8 * ‖f n‖
-  rw [← Real.sqrt_eq_rpow, Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _),
-    Real.norm_eq_abs, abs_of_nonneg hf]
-  exact hbound
+  change ‖Real.log n ^ (1/2:ℝ)‖ ≤ 4*‖f n‖
+  rw [← Real.sqrt_eq_rpow, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (Real.sqrt_nonneg _), abs_of_nonneg hf]
+  linarith
 
 end DistinctWindow
 
