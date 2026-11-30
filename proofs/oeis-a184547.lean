@@ -460,144 +460,88 @@ theorem V_zero (c : ℕ) : V 0 c = 1 := rfl
 theorem V_succ (n i : ℕ) : V (n + 1) i = sumTo 28 (fun c => Mt i c * V n c) := rfl
 
 theorem V_s0 (n : ℕ) : V (n + 1) 0 = 0 := by
-  have h : V (n + 1) 0 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s1 (n : ℕ) : V (n + 1) 1 = 2 * V n 0 := by
-  have h : V (n + 1) 1 = 0 + 2 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s2 (n : ℕ) : V (n + 1) 2 = 3 * V n 0 := by
-  have h : V (n + 1) 2 = 0 + 3 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s3 (n : ℕ) : V (n + 1) 3 = 4 * V n 0 := by
-  have h : V (n + 1) 3 = 0 + 4 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s4 (n : ℕ) : V (n + 1) 4 = 6 * V n 0 := by
-  have h : V (n + 1) 4 = 0 + 6 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s5 (n : ℕ) : V (n + 1) 5 = 8 * V n 0 := by
-  have h : V (n + 1) 5 = 0 + 8 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s6 (n : ℕ) : V (n + 1) 6 = 8 * V n 0 + 2 * V n 2 + 2 * V n 4 + 2 * V n 7 + 2 * V n 9 + 2 * V n 11 + 2 * V n 13 + 2 * V n 14 + 2 * V n 15 + V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 + V n 24 + V n 27 := by
-  have h : V (n + 1) 6 = 0 + 8 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 2 * V n 4 + 0 * V n 5 + 0 * V n 6 + 2 * V n 7 + 0 * V n 8 + 2 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 2 * V n 13 + 2 * V n 14 + 2 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s7 (n : ℕ) : V (n + 1) 7 = 9 * V n 0 := by
-  have h : V (n + 1) 7 = 0 + 9 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s8 (n : ℕ) : V (n + 1) 8 = 10 * V n 0 := by
-  have h : V (n + 1) 8 = 0 + 10 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s9 (n : ℕ) : V (n + 1) 9 = 12 * V n 0 := by
-  have h : V (n + 1) 9 = 0 + 12 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s10 (n : ℕ) : V (n + 1) 10 = 14 * V n 0 := by
-  have h : V (n + 1) 10 = 0 + 14 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s11 (n : ℕ) : V (n + 1) 11 = 15 * V n 0 := by
-  have h : V (n + 1) 11 = 0 + 15 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s12 (n : ℕ) : V (n + 1) 12 = 16 * V n 0 := by
-  have h : V (n + 1) 12 = 0 + 16 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s13 (n : ℕ) : V (n + 1) 13 = 18 * V n 0 := by
-  have h : V (n + 1) 13 = 0 + 18 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s14 (n : ℕ) : V (n + 1) 14 = 21 * V n 0 := by
-  have h : V (n + 1) 14 = 0 + 21 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s15 (n : ℕ) : V (n + 1) 15 = 24 * V n 0 := by
-  have h : V (n + 1) 15 = 0 + 24 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s16 (n : ℕ) : V (n + 1) 16 = 34 * V n 0 := by
-  have h : V (n + 1) 16 = 0 + 34 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 0 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s17 (n : ℕ) : V (n + 1) 17 = V n 17 := by
-  have h : V (n + 1) 17 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 0 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s18 (n : ℕ) : V (n + 1) 18 = V n 17 + V n 18 := by
-  have h : V (n + 1) 18 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 0 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s19 (n : ℕ) : V (n + 1) 19 = V n 17 + V n 18 + V n 19 := by
-  have h : V (n + 1) 19 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 0 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s20 (n : ℕ) : V (n + 1) 20 = V n 17 + V n 18 + V n 19 + V n 20 := by
-  have h : V (n + 1) 20 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 0 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s21 (n : ℕ) : V (n + 1) 21 = V n 17 + V n 18 + V n 19 + V n 20 + V n 21 := by
-  have h : V (n + 1) 21 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 0 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s22 (n : ℕ) : V (n + 1) 22 = V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 := by
-  have h : V (n + 1) 22 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 0 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s23 (n : ℕ) : V (n + 1) 23 = V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 := by
-  have h : V (n + 1) 23 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 0 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s24 (n : ℕ) : V (n + 1) 24 = V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 + V n 24 := by
-  have h : V (n + 1) 24 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s25 (n : ℕ) : V (n + 1) 25 = V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 + V n 24 + V n 25 + V n 26 + V n 27 := by
-  have h : V (n + 1) 25 = 0 + 0 * V n 0 + 0 * V n 1 + 0 * V n 2 + 0 * V n 3 + 0 * V n 4 + 0 * V n 5 + 0 * V n 6 + 0 * V n 7 + 0 * V n 8 + 0 * V n 9 + 0 * V n 10 + 0 * V n 11 + 0 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 1 * V n 24 + 1 * V n 25 + 1 * V n 26 + 1 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s26 (n : ℕ) : V (n + 1) 26 = V n 1 + V n 3 + V n 4 + V n 5 + V n 6 + V n 8 + V n 9 + V n 10 + V n 12 + V n 16 + V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 + V n 24 + V n 26 := by
-  have h : V (n + 1) 26 = 0 + 0 * V n 0 + 1 * V n 1 + 0 * V n 2 + 1 * V n 3 + 1 * V n 4 + 1 * V n 5 + 1 * V n 6 + 0 * V n 7 + 1 * V n 8 + 1 * V n 9 + 1 * V n 10 + 0 * V n 11 + 1 * V n 12 + 0 * V n 13 + 0 * V n 14 + 0 * V n 15 + 1 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 1 * V n 26 + 0 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 theorem V_s27 (n : ℕ) : V (n + 1) 27 = 2 * V n 2 + 2 * V n 4 + 2 * V n 7 + 2 * V n 9 + 2 * V n 11 + 2 * V n 13 + 2 * V n 14 + 2 * V n 15 + V n 17 + V n 18 + V n 19 + V n 20 + V n 21 + V n 22 + V n 23 + V n 24 + V n 27 := by
-  have h : V (n + 1) 27 = 0 + 0 * V n 0 + 0 * V n 1 + 2 * V n 2 + 0 * V n 3 + 2 * V n 4 + 0 * V n 5 + 0 * V n 6 + 2 * V n 7 + 0 * V n 8 + 2 * V n 9 + 0 * V n 10 + 2 * V n 11 + 0 * V n 12 + 2 * V n 13 + 2 * V n 14 + 2 * V n 15 + 0 * V n 16 + 1 * V n 17 + 1 * V n 18 + 1 * V n 19 + 1 * V n 20 + 1 * V n 21 + 1 * V n 22 + 1 * V n 23 + 1 * V n 24 + 0 * V n 25 + 0 * V n 26 + 1 * V n 27 := rfl
-  rw [h]
-  ring
+  rw [V_succ]; simp [sumTo, Mt]
 
 /-- U n: the number of arrays with n + 2 rows (for n ≥ 1). -/
 def U (n : ℕ) : ℕ := sumTo 28 (fun c => W c * V n c)
