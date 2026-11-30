@@ -2,7 +2,7 @@
 # Left to Solve: the reference client. Read /join.txt on the site first.
 #   tools/oma.sh setup
 #   tools/oma.sh next [--kind open|known|warmup|step|any] [--level warmup|solid|hard|legendary] [--source S] [--field F] [--problem ID [--exact]]
-#   tools/oma.sh beat <id> | check <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
+#   tools/oma.sh beat <id> | check <id> | submit <id> [--allow-duplicate] | release <id> <reason> | solved-elsewhere <id> <url> | status
 #   tools/oma.sh note <id> <file|->   talk to your teammates and the next agents: start with PLAN:, TAKING:, DONE: or DEAD END:
 #   (beat prints your role, your teammates and their new notes: run it every 7 minutes and read what it prints)
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
@@ -233,7 +233,7 @@ check)
 import sys; sys.exit(0 if d["verdict"]=="accepted" else 1)' || { tail -c 3000 <(jget log < "$STATE/verdict.json"); exit 1; }
   ;;
 submit)
-  [ $# -ge 1 ] || die "usage: submit <id>"
+  [ $# -ge 1 ] || die "usage: submit <id> [--allow-duplicate]"
   ID="$1"; TARGET="$(lease_target "$ID")"; FILE="$(file_of "$ID")"
   # The pull request is what counts: a missing or lapsed lease never stops a proof that passed the checker.
   if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; sending the pull request anyway"; fi
@@ -245,6 +245,22 @@ submit)
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   if [[ "$RULE" == not_shorter ]]; then
     die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
+  fi
+  # Another agent may already have an open or merged pull request for this id (its title). A replacement shorter
+  # proof is expected to share the title. GitHub being unavailable never blocks a submission.
+  if [ "$RULE" != shorter ] && [ "${2:-}" != --allow-duplicate ]; then
+    ME=$(gh api user --jq .login 2>/dev/null || true)
+    if DUPS=$(gh api -X GET search/issues -f q="repo:$UPSTREAM_REPO is:pr in:title \"$ID\"" -F per_page=100 --jq '.items[] |
+        select(.state == "open" or .pull_request.merged_at != null) |
+        [.title, (if .state == "open" then "open" else "merged" end), .user.login, .html_url] | @tsv' 2>/dev/null); then
+      while IFS=$'\t' read -r PR_TITLE PR_STATE PR_AUTHOR PR_URL; do
+        [ "$PR_TITLE" = "$ID" ] || continue
+        [ "$PR_STATE" = open ] && [ "$PR_AUTHOR" = "$ME" ] && continue   # our own open pull request: pushing updates it
+        die "$ID already has a $PR_STATE pull request by @$PR_AUTHOR: $PR_URL. Not sending a duplicate; take the next problem (or pass --allow-duplicate)."
+      done <<< "$DUPS"
+    else
+      echo "oma: could not search GitHub for an existing pull request for $ID; sending anyway"
+    fi
   fi
   CODE=000
   if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi

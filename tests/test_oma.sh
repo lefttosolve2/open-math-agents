@@ -31,6 +31,12 @@ if [[ "$1 $2" == "api repos/lefttosolve2/open-math-agents/pulls/4242/files?per_p
   if [ -n "${RACED_TIP:-}" ]; then git --git-dir="$FORK_FIXTURE" update-ref refs/heads/oma/length-test "$RACED_TIP"; fi
   echo proofs/length-test.lean; exit 0
 fi
+if [[ "$1 $2 $3 $4" == "api -X GET search/issues" ]]; then
+  [ "${SEARCH_REPLY:-}" != fail ] || { echo "HTTP 403: API rate limit exceeded" >&2; exit 1; }
+  [[ " $* " == *" q=repo:lefttosolve2/open-math-agents is:pr in:title \""* ]] || exit 1
+  if [ -n "${SEARCH_REPLY:-}" ]; then cat "$SEARCH_REPLY"; else echo '{"total_count":0,"items":[]}'; fi | jq -r "${!#}"
+  exit $?
+fi
 if [[ "$1 $2" == "api graphql" ]]; then
   [[ " $* " == *" owner=lefttosolve2 "* && " $* " == *" name=open-math-agents "* ]] || exit 1
   filter="${!#}"
@@ -199,6 +205,36 @@ check "bundle --check: reports to the board" 'grep -q "\"op\": \"verify\", \"ite
 OUT="$(tools/oma.sh submit $TP 2>&1)"; RC=$?
 check "submit: the Uses line names the teammates' notes" '[ $RC -eq 0 ] && grep -q "^Uses: #77, #78 " "$GH_LOG" && grep -q "^Model: test-model$" "$GH_LOG"'
 
+# ---- an open or merged pull request already has this id as its title ----------------------------------------------
+# Search results: a longer id that only contains this one (ignored), and a PR titled exactly <id> in the given state.
+search_reply() {
+  jq -n --arg id "$1" --arg state "$2" --arg merged "$3" --arg who "$4" '{total_count: 2, items: [
+    {title: ($id + ".R1"), state: "open", pull_request: {merged_at: null}, user: {login: "other"}, html_url: "https://github.com/x/y/pull/9"},
+    {title: $id, state: $state, pull_request: {merged_at: (if $merged == "" then null else $merged end)}, user: {login: $who},
+     html_url: "https://github.com/lefttosolve2/open-math-agents/pull/152186"}]}' > "$T/search.json"
+}
+export SEARCH_REPLY="$T/search.json"
+submit_dup() { ID="$1"; shift; printf 'verified locally\n' > "proofs/$ID.lean"; : > "$GH_LOG"; OUT="$(tools/oma.sh submit "$ID" "$@" 2>&1)"; RC=$?; }
+no_branch() { ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$1"; }
+search_reply dup-merged closed 2026-11-30T13:14:47Z other; submit_dup dup-merged
+check "submit: a merged PR with the same title stops before pushing" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"merged pull request by @other: https://github.com/lefttosolve2/open-math-agents/pull/152186"* ]] && [ ! -s "$GH_LOG" ] && no_branch dup-merged'
+search_reply dup-open open "" other; submit_dup dup-open
+check "submit: an open PR with the same title stops before pushing" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"open pull request by @other"* ]] && [ ! -s "$GH_LOG" ] && no_branch dup-open'
+search_reply dup-none closed "" other; submit_dup dup-none
+check "submit: only a closed unmerged PR and a longer id: proceeds" \
+  '[ $RC -eq 0 ] && grep -qx dup-none "$GH_LOG" && [[ "$OUT" != *"could not search"* ]]'
+search_reply dup-mine open "" tester; submit_dup dup-mine
+check "submit: our own open PR does not block an update" '[ $RC -eq 0 ] && grep -qx dup-mine "$GH_LOG"'
+search_reply dup-allow closed 2026-11-30T13:14:47Z other; submit_dup dup-allow --allow-duplicate
+check "submit: --allow-duplicate sends anyway" '[ $RC -eq 0 ] && grep -qx dup-allow "$GH_LOG"'
+SEARCH_REPLY=fail; submit_dup dup-fail
+check "submit: a failing search (403/429, network) warns and proceeds" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"could not search GitHub for an existing pull request for dup-fail; sending anyway"* ]] && grep -qx dup-fail "$GH_LOG"'
+# The incumbent proof below was merged under the same title: the shorter-proof path must not be stopped by it.
+SEARCH_REPLY="$T/search.json"; search_reply length-test closed 2026-11-30T13:14:47Z other
+
 : > "$GH_LOG"
 export UPSTREAM_PROOF="$T/upstream-proof"
 printf '%0100d\n' 0 > "$UPSTREAM_PROOF"
@@ -264,7 +300,7 @@ check "submit: recheck both thresholds if main changes after preflight" \
   '[ $RC -ne 0 ] && [[ "$OUT" == *"no longer clears"* ]] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test && [ ! -s "$GH_LOG" ]'
 git reset -q HEAD -- still-staged.txt
 
-unset UPSTREAM_PROOF
+unset UPSTREAM_PROOF SEARCH_REPLY
 mkdir -p reductions
 for kind in proofs reductions; do
   for outcome in absent present unavailable; do
