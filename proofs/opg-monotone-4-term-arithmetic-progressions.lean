@@ -7,77 +7,64 @@ open Classical
 
 /-! ### Part 1: Reverse colexicographic binary order on ℕ -/
 
-private def rlex (m n : ℕ) : Prop :=
+def rlex (m n : ℕ) : Prop :=
   ∃ k : ℕ, (∀ j < k, m.testBit j = n.testBit j) ∧ m.testBit k = true ∧ n.testBit k = false
 
-private lemma rlex_irrefl (m : ℕ) : ¬ rlex m m := by
+lemma rlex_irrefl (m : ℕ) : ¬ rlex m m := by
   rintro ⟨k, _, hm, hn⟩
-  rw [hm] at hn
-  cases hn
+  grind
 
-private lemma rlex_asymm {m n : ℕ} (h1 : rlex m n) : ¬ rlex n m := by
+lemma rlex_asymm {m n : ℕ} (h1 : rlex m n) : ¬ rlex n m := by
   rintro ⟨k2, heq2, hn2, hm2⟩
   rcases h1 with ⟨k1, heq1, hm1, hn1⟩
-  rcases lt_trichotomy k1 k2 with hlt | rfl | hgt
-  · have := heq2 k1 hlt
-    rw [hm1, hn1] at this
-    cases this
-  · rw [hm1] at hm2
-    cases hm2
-  · have := heq1 k2 hgt
-    rw [hm2, hn2] at this
-    cases this
+  grind
 
-private lemma rlex_trans {a b c : ℕ} (h1 : rlex a b) (h2 : rlex b c) : rlex a c := by
+lemma rlex_trans {a b c : ℕ} (h1 : rlex a b) (h2 : rlex b c) : rlex a c := by
   rcases h1 with ⟨k1, heq1, ha1, hb1⟩
   rcases h2 with ⟨k2, heq2, hb2, hc2⟩
   rcases lt_trichotomy k1 k2 with hlt | rfl | hgt
   · refine ⟨k1, fun j hj => (heq1 j hj).trans (heq2 j (lt_trans hj hlt)), ha1, ?_⟩
     rw [← heq2 k1 hlt, hb1]
-  · rw [hb1] at hb2
-    cases hb2
+  · grind
   · refine ⟨k2, fun j hj => (heq1 j (lt_trans hj hgt)).trans (heq2 j hj), ?_, hc2⟩
     rw [heq1 k2 hgt, hb2]
 
-private lemma rlex_total {m n : ℕ} (hne : m ≠ n) : rlex m n ∨ rlex n m := by
+lemma rlex_total {m n : ℕ} (hne : m ≠ n) : rlex m n ∨ rlex n m := by
   have hex : ∃ k : ℕ, m.testBit k ≠ n.testBit k := by
     by_contra h
     push Not at h
     exact hne (Nat.eq_of_testBit_eq h)
   let k := Nat.find hex
-  have hne_k : m.testBit k ≠ n.testBit k := Nat.find_spec hex
-  have hlt : ∀ j < k, m.testBit j = n.testBit j := fun j hj => by
-    by_contra h
-    exact Nat.find_min hex hj h
+  have hlt : ∀ j < k, m.testBit j = n.testBit j := fun j hj => by aesop
   cases hm : m.testBit k <;> cases hn : n.testBit k
-  · exact absurd (hm.trans hn.symm) hne_k
+  · grind
   · exact Or.inr ⟨k, fun j hj => (hlt j hj).symm, hn, hm⟩
   · exact Or.inl ⟨k, hlt, hm, hn⟩
-  · exact absurd (hm.trans hn.symm) hne_k
+  · grind
 
-private lemma rlex_zero {m : ℕ} (hm : m ≠ 0) : rlex m 0 := by
+lemma rlex_zero {m : ℕ} (hm : m ≠ 0) : rlex m 0 := by
   rcases rlex_total hm with h | ⟨k, _, h0, _⟩
   · exact h
   · simp at h0
 
-private lemma rlex_odd_even (x y : ℕ) : rlex (2 * x + 1) (2 * y) := by
+lemma rlex_odd_even (x y : ℕ) : rlex (2 * x + 1) (2 * y) := by
   refine ⟨0, fun j hj => absurd hj (Nat.not_lt_zero j), ?_, ?_⟩
   · simp [Nat.testBit_zero]
   · simp [Nat.testBit_zero]
 
-private lemma testBit_two_mul_add_one (x k : ℕ) :
+lemma testBit_two_mul_add_one (x k : ℕ) :
     (2 * x + 1).testBit (k + 1) = x.testBit k := by
   rw [Nat.testBit_succ]
   have : (2 * x + 1) / 2 = x := by omega
   rw [this]
 
-private lemma testBit_two_mul_succ (x k : ℕ) :
+lemma testBit_two_mul_succ (x k : ℕ) :
     (2 * x).testBit (k + 1) = x.testBit k := by
   rw [Nat.testBit_succ]
   have : (2 * x) / 2 = x := by omega
   rw [this]
 
-private lemma rlex_two_mul (x y : ℕ) : rlex (2 * x) (2 * y) ↔ rlex x y := by
+lemma rlex_two_mul (x y : ℕ) : rlex (2 * x) (2 * y) ↔ rlex x y := by
   constructor
   · rintro ⟨k, heq, hx, hy⟩
     cases k with
@@ -87,8 +74,8 @@ private lemma rlex_two_mul (x y : ℕ) : rlex (2 * x) (2 * y) ↔ rlex x y := by
         refine ⟨k, fun j hj => ?_, ?_, ?_⟩
         · have := heq (j + 1) (Nat.succ_lt_succ hj)
           simpa [testBit_two_mul_succ] using this
-        · simpa [testBit_two_mul_succ] using hx
-        · simpa [testBit_two_mul_succ] using hy
+        · grind
+        · grind
   · rintro ⟨k, heq, hx, hy⟩
     refine ⟨k + 1, fun j hj => ?_, ?_, ?_⟩
     · cases j with
@@ -96,10 +83,10 @@ private lemma rlex_two_mul (x y : ℕ) : rlex (2 * x) (2 * y) ↔ rlex x y := by
       | succ j =>
           simp only [testBit_two_mul_succ]
           exact heq j (Nat.lt_of_succ_lt_succ hj)
-    · simpa [testBit_two_mul_succ] using hx
-    · simpa [testBit_two_mul_succ] using hy
+    · grind
+    · grind
 
-private lemma rlex_two_mul_add_one (x y : ℕ) :
+lemma rlex_two_mul_add_one (x y : ℕ) :
     rlex (2 * x + 1) (2 * y + 1) ↔ rlex x y := by
   constructor
   · rintro ⟨k, heq, hx, hy⟩
@@ -110,8 +97,8 @@ private lemma rlex_two_mul_add_one (x y : ℕ) :
         refine ⟨k, fun j hj => ?_, ?_, ?_⟩
         · have := heq (j + 1) (Nat.succ_lt_succ hj)
           simpa [testBit_two_mul_add_one] using this
-        · simpa [testBit_two_mul_add_one] using hx
-        · simpa [testBit_two_mul_add_one] using hy
+        · grind
+        · grind
   · rintro ⟨k, heq, hx, hy⟩
     refine ⟨k + 1, fun j hj => ?_, ?_, ?_⟩
     · cases j with
@@ -119,10 +106,10 @@ private lemma rlex_two_mul_add_one (x y : ℕ) :
       | succ j =>
           simp only [testBit_two_mul_add_one]
           exact heq j (Nat.lt_of_succ_lt_succ hj)
-    · simpa [testBit_two_mul_add_one] using hx
-    · simpa [testBit_two_mul_add_one] using hy
+    · grind
+    · grind
 
-private lemma rlex_ap_flip :
+lemma rlex_ap_flip :
     ∀ d : ℕ, 0 < d → ∀ a : ℕ, rlex a (a + d) ↔ ¬ rlex (a + d) (a + 2 * d) := by
   intro d
   induction d using Nat.strongRecOn with
@@ -171,10 +158,10 @@ private lemma rlex_ap_flip :
             ← rlex_two_mul_add_one (a / 2 + d / 2) (a / 2 + 2 * (d / 2)), ha1, h1, h2] at h
         exact h
 
-private def Is4AP (a b c d : ℕ) : Prop :=
+def Is4AP (a b c d : ℕ) : Prop :=
   a ≠ b ∧ a + c = 2 * b ∧ b + d = 2 * c
 
-private lemma rlex_no_3ap {a b c : ℕ} (hne : a ≠ b) (hap : a + c = 2 * b) :
+lemma rlex_no_3ap {a b c : ℕ} (hne : a ≠ b) (hap : a + c = 2 * b) :
     ¬ (rlex a b ∧ rlex b c) ∧ ¬ (rlex c b ∧ rlex b a) := by
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · set d := b - a
@@ -184,12 +171,10 @@ private lemma rlex_no_3ap {a b c : ℕ} (hne : a ≠ b) (hap : a + c = 2 * b) :
     rw [hb, hc]
     have hflip := rlex_ap_flip d hd a
     constructor
-    · rintro ⟨h1, h2⟩; exact (hflip.mp h1) h2
+    · grind
     · rintro ⟨h1, h2⟩
       have h3 : ¬ rlex a (a + d) := rlex_asymm h2
-      have h4 : rlex (a + d) (a + 2 * d) := by
-        by_contra hnot
-        exact h3 (hflip.mpr hnot)
+      have h4 : rlex (a + d) (a + 2 * d) := by grind
       exact rlex_asymm h4 h1
   · set d := a - b
     have hd : 0 < d := by omega
@@ -200,13 +185,11 @@ private lemma rlex_no_3ap {a b c : ℕ} (hne : a ≠ b) (hap : a + c = 2 * b) :
     constructor
     · rintro ⟨h1, h2⟩
       have h3 : ¬ rlex c (c + d) := rlex_asymm h2
-      have h4 : rlex (c + d) (c + 2 * d) := by
-        by_contra hnot
-        exact h3 (hflip.mpr hnot)
+      have h4 : rlex (c + d) (c + 2 * d) := by grind
       exact rlex_asymm h4 h1
-    · rintro ⟨h1, h2⟩; exact (hflip.mp h1) h2
+    · grind
 
-private lemma rlex_4ap_iff {a b c d : ℕ} (h : Is4AP a b c d) :
+lemma rlex_4ap_iff {a b c d : ℕ} (h : Is4AP a b c d) :
     rlex a b ↔ rlex c d := by
   rcases h with ⟨hne, habc, hbcd⟩
   rcases lt_or_gt_of_ne hne with hlt | hgt
@@ -242,18 +225,18 @@ private lemma rlex_4ap_iff {a b c d : ℕ} (h : Is4AP a b c d) :
 
 /-! ### Part 2: Completion order and safe finite words -/
 
-private def compLT (P : List ℕ) (x y : ℕ) : Prop :=
+def compLT (P : List ℕ) (x y : ℕ) : Prop :=
   (x ∈ P ∧ y ∈ P ∧ P.idxOf x < P.idxOf y) ∨
   (x ∈ P ∧ y ∉ P) ∨
   (x ∉ P ∧ y ∉ P ∧ rlex x y)
 
-private def Is4APFree (R : ℕ → ℕ → Prop) : Prop :=
+def Is4APFree (R : ℕ → ℕ → Prop) : Prop :=
   ∀ a b c d : ℕ, Is4AP a b c d → ¬ (R a b ∧ R b c ∧ R c d)
 
-private def Safe (P : List ℕ) : Prop :=
+def Safe (P : List ℕ) : Prop :=
   P.Nodup ∧ Is4APFree (compLT P)
 
-private lemma compLT_prefix_left {P Q : List ℕ} (hpre : P <+: Q) {x y : ℕ}
+lemma compLT_prefix_left {P Q : List ℕ} (hpre : P <+: Q) {x y : ℕ}
     (hy : y ∈ P) (hxy : compLT Q x y) : x ∈ P ∧ compLT P x y := by
   rcases hpre with ⟨R, rfl⟩
   have hyQ : y ∈ P ++ R := List.mem_append_left R hy
@@ -272,28 +255,25 @@ private lemma compLT_prefix_left {P Q : List ℕ} (hpre : P <+: Q) {x y : ℕ}
   · exact absurd hyQ hyNot
   · exact absurd hyQ hyNot
 
-private lemma compLT_prefix_right {P Q : List ℕ} (hpre : P <+: Q) {x y : ℕ}
+lemma compLT_prefix_right {P Q : List ℕ} (hpre : P <+: Q) {x y : ℕ}
     (hx : x ∈ P) (hy : y ∉ P) : compLT Q x y := by
   rcases hpre with ⟨R, rfl⟩
   have hxQ : x ∈ P ++ R := List.mem_append_left R hx
   by_cases hyQ : y ∈ P ++ R
-  · refine Or.inl ⟨hxQ, hyQ, ?_⟩
-    rw [List.idxOf_append_of_mem hx, List.idxOf_append_of_notMem hy]
-    have hx_lt : P.idxOf x < P.length := List.idxOf_lt_length_of_mem hx
-    omega
-  · exact Or.inr (Or.inl ⟨hxQ, hyQ⟩)
+  · constructor <;> grind
+  · tauto
 
 /-! ### Part 3: Lemma 1 — Finite sets sorted in reverse rlex order are safe -/
 
-private noncomputable def insertRev (x : ℕ) : List ℕ → List ℕ
+noncomputable def insertRev (x : ℕ) : List ℕ → List ℕ
   | [] => [x]
   | y :: ys => if rlex y x then x :: y :: ys else y :: insertRev x ys
 
-private noncomputable def sortRev : List ℕ → List ℕ
+noncomputable def sortRev : List ℕ → List ℕ
   | [] => []
   | x :: xs => insertRev x (sortRev xs)
 
-private lemma insertRev_perm (x : ℕ) : ∀ xs : List ℕ, (insertRev x xs).Perm (x :: xs)
+lemma insertRev_perm (x : ℕ) : ∀ xs : List ℕ, (insertRev x xs).Perm (x :: xs)
   | [] => List.Perm.refl _
   | y :: ys => by
       unfold insertRev
@@ -301,11 +281,11 @@ private lemma insertRev_perm (x : ℕ) : ∀ xs : List ℕ, (insertRev x xs).Per
       · exact List.Perm.refl _
       · exact ((insertRev_perm x ys).cons y).trans (List.Perm.swap x y ys)
 
-private lemma sortRev_perm : ∀ xs : List ℕ, (sortRev xs).Perm xs
+lemma sortRev_perm : ∀ xs : List ℕ, (sortRev xs).Perm xs
   | [] => List.Perm.refl _
   | x :: xs => (insertRev_perm x _).trans ((sortRev_perm xs).cons x)
 
-private lemma insertRev_pairwise (x : ℕ) :
+lemma insertRev_pairwise (x : ℕ) :
     ∀ {xs : List ℕ}, xs.Nodup → x ∉ xs → xs.Pairwise (fun a b => rlex b a) →
       (insertRev x xs).Pairwise (fun a b => rlex b a)
   | [], _, _, _ => List.pairwise_singleton _ _
@@ -327,7 +307,7 @@ private lemma insertRev_pairwise (x : ℕ) :
         · exact hxy
         · exact hy_all z hzy
 
-private lemma sortRev_pairwise :
+lemma sortRev_pairwise :
     ∀ {xs : List ℕ}, xs.Nodup → (sortRev xs).Pairwise (fun a b => rlex b a)
   | [], _ => List.Pairwise.nil
   | x :: xs, hnd => by
@@ -336,7 +316,7 @@ private lemma sortRev_pairwise :
       exact insertRev_pairwise x (hperm.nodup_iff.mpr hxs_nd)
         (fun h => hxnot (hperm.mem_iff.mp h)) (sortRev_pairwise hxs_nd)
 
-private lemma idxOf_lt_imp_pairwise {P : List ℕ} {R : ℕ → ℕ → Prop}
+lemma idxOf_lt_imp_pairwise {P : List ℕ} {R : ℕ → ℕ → Prop}
     (hpw : P.Pairwise R) {x y : ℕ} (hx : x ∈ P) (hy : y ∈ P)
     (hlt : P.idxOf x < P.idxOf y) : R x y := by
   have hx_lt : P.idxOf x < P.length := List.idxOf_lt_length_of_mem hx
@@ -344,7 +324,7 @@ private lemma idxOf_lt_imp_pairwise {P : List ℕ} {R : ℕ → ℕ → Prop}
   have hget := List.pairwise_iff_getElem.mp hpw (P.idxOf x) (P.idxOf y) hx_lt hy_lt hlt
   rwa [List.getElem_idxOf hx_lt, List.getElem_idxOf hy_lt] at hget
 
-private lemma safe_of_pairwise_rev {P : List ℕ} (hnd : P.Nodup)
+lemma safe_of_pairwise_rev {P : List ℕ} (hnd : P.Nodup)
     (hpw : P.Pairwise (fun a b => rlex b a)) : Safe P := by
   refine ⟨hnd, fun a b c d hap ⟨hab, hbc, hcd⟩ => ?_⟩
   have h1 : ∀ u v, compLT P u v → v ∈ P → u ∈ P := fun u v huv hv => by
@@ -398,64 +378,33 @@ private lemma safe_of_pairwise_rev {P : List ℕ} (hnd : P.Nodup)
 
 /-! ### Part 4: Parity decomposition lemmas for lists -/
 
-private def evenPart (P : List ℕ) : List ℕ :=
+def evenPart (P : List ℕ) : List ℕ :=
   (P.filter (fun x => x % 2 == 0)).map (· / 2)
 
-private def oddPart (P : List ℕ) : List ℕ :=
+def oddPart (P : List ℕ) : List ℕ :=
   (P.filter (fun x => x % 2 == 1)).map (· / 2)
 
-private lemma mem_evenPart (P : List ℕ) (x : ℕ) : x ∈ evenPart P ↔ 2 * x ∈ P := by
+lemma mem_evenPart (P : List ℕ) (x : ℕ) : x ∈ evenPart P ↔ 2 * x ∈ P := by
   simp only [evenPart, List.mem_map, List.mem_filter, beq_iff_eq]
-  constructor
-  · rintro ⟨y, ⟨hyP, hy0⟩, rfl⟩
-    have : 2 * (y / 2) = y := by omega
-    rwa [this]
-  · intro hx
-    exact ⟨2 * x, ⟨hx, by omega⟩, by omega⟩
+  grind
 
-private lemma mem_oddPart (P : List ℕ) (x : ℕ) : x ∈ oddPart P ↔ 2 * x + 1 ∈ P := by
+lemma mem_oddPart (P : List ℕ) (x : ℕ) : x ∈ oddPart P ↔ 2 * x + 1 ∈ P := by
   simp only [oddPart, List.mem_map, List.mem_filter, beq_iff_eq]
-  constructor
-  · rintro ⟨y, ⟨hyP, hy1⟩, rfl⟩
-    have : 2 * (y / 2) + 1 = y := by omega
-    rwa [this]
-  · intro hx
-    exact ⟨2 * x + 1, ⟨hx, by omega⟩, by omega⟩
+  grind
 
-private lemma nodup_evenPart {P : List ℕ} (hnd : P.Nodup) : (evenPart P).Nodup := by
-  unfold evenPart
-  refine List.Nodup.map_on ?_ (hnd.filter _)
-  intro a ha b hb hab
-  simp only [List.mem_filter, beq_iff_eq] at ha hb
-  omega
+lemma nodup_evenPart {P : List ℕ} (hnd : P.Nodup) : (evenPart P).Nodup := by grind [evenPart, List.Nodup.map_on]
 
-private lemma nodup_oddPart {P : List ℕ} (hnd : P.Nodup) : (oddPart P).Nodup := by
-  unfold oddPart
-  refine List.Nodup.map_on ?_ (hnd.filter _)
-  intro a ha b hb hab
-  simp only [List.mem_filter, beq_iff_eq] at ha hb
-  omega
+lemma nodup_oddPart {P : List ℕ} (hnd : P.Nodup) : (oddPart P).Nodup := by grind [oddPart, List.Nodup.map_on]
 
-private lemma idxOf_filter_lt {p : ℕ → Bool} :
+lemma idxOf_filter_lt {p : ℕ → Bool} :
     ∀ (P : List ℕ) {x y : ℕ}, x ∈ P → y ∈ P → p x = true → p y = true →
       ((P.filter p).idxOf x < (P.filter p).idxOf y ↔ P.idxOf x < P.idxOf y)
   | [], _, _, hx, _, _, _ => by simp at hx
   | a :: as, x, y, hx, hy, hpx, hpy => by
       by_cases hxa : a = x
-      · subst hxa
-        simp only [List.filter_cons, hpx, ite_true, List.idxOf_cons_self]
-        by_cases hya : a = y
-        · subst hya; simp
-        · have hyas : y ∈ as := (List.mem_cons.mp hy).resolve_left (Ne.symm hya)
-          simp only [List.idxOf_cons_ne _ hya]
-          have : 0 < (as.filter p).idxOf y + 1 := Nat.succ_pos _
-          have : 0 < as.idxOf y + 1 := Nat.succ_pos _
-          simp
+      · grind
       · by_cases hya : a = y
-        · subst hya
-          simp only [List.filter_cons, hpy, ite_true, List.idxOf_cons_self,
-            List.idxOf_cons_ne _ hxa]
-          simp
+        · grind
         · have hxas : x ∈ as := (List.mem_cons.mp hx).resolve_left (Ne.symm hxa)
           have hyas : y ∈ as := (List.mem_cons.mp hy).resolve_left (Ne.symm hya)
           simp only [List.filter_cons, List.idxOf_cons_ne _ hxa, List.idxOf_cons_ne _ hya]
@@ -465,7 +414,7 @@ private lemma idxOf_filter_lt {p : ℕ → Bool} :
           · simp only [Nat.succ_lt_succ_iff]
             exact idxOf_filter_lt as hxas hyas hpx hpy
 
-private lemma idxOf_map_lt {f : ℕ → ℕ} :
+lemma idxOf_map_lt {f : ℕ → ℕ} :
     ∀ (L : List ℕ) {x y : ℕ}, (∀ a ∈ L, ∀ b ∈ L, f a = f b → a = b) → x ∈ L → y ∈ L →
       ((L.map f).idxOf (f x) < (L.map f).idxOf (f y) ↔ L.idxOf x < L.idxOf y)
   | [], _, _, _, hx, _ => by simp at hx
@@ -475,17 +424,9 @@ private lemma idxOf_map_lt {f : ℕ → ℕ} :
       have hfa_y : f a = f y ↔ a = y :=
         ⟨fun h => hinj a (List.mem_cons_self ..) y hy h, congrArg f⟩
       by_cases hxa : a = x
-      · subst hxa
-        simp only [List.map_cons, List.idxOf_cons_self]
-        by_cases hya : a = y
-        · subst hya; simp
-        · have hfya : f a ≠ f y := fun h => hya (hfa_y.mp h)
-          simp [List.idxOf_cons_ne _ hya, List.idxOf_cons_ne _ hfya]
+      · grind
       · by_cases hya : a = y
-        · subst hya
-          have hfxa : f a ≠ f x := fun h => hxa (hfa_x.mp h)
-          simp [List.map_cons, List.idxOf_cons_self, List.idxOf_cons_ne _ hxa,
-            List.idxOf_cons_ne _ hfxa]
+        · grind
         · have hxas : x ∈ as := (List.mem_cons.mp hx).resolve_left (Ne.symm hxa)
           have hyas : y ∈ as := (List.mem_cons.mp hy).resolve_left (Ne.symm hya)
           have hfxa : f a ≠ f x := fun h => hxa (hfa_x.mp h)
@@ -496,7 +437,7 @@ private lemma idxOf_map_lt {f : ℕ → ℕ} :
             (fun u hu v hv => hinj u (List.mem_cons_of_mem a hu) v (List.mem_cons_of_mem a hv))
             hxas hyas
 
-private lemma compLT_evenPart (P : List ℕ) (x y : ℕ) :
+lemma compLT_evenPart (P : List ℕ) (x y : ℕ) :
     compLT (evenPart P) x y ↔ compLT P (2 * x) (2 * y) := by
   unfold compLT
   rw [mem_evenPart, mem_evenPart, rlex_two_mul]
@@ -530,7 +471,7 @@ private lemma compLT_evenPart (P : List ℕ) (x y : ℕ) :
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
 
-private lemma compLT_oddPart (P : List ℕ) (x y : ℕ) :
+lemma compLT_oddPart (P : List ℕ) (x y : ℕ) :
     compLT (oddPart P) x y ↔ compLT P (2 * x + 1) (2 * y + 1) := by
   unfold compLT
   rw [mem_oddPart, mem_oddPart, rlex_two_mul_add_one]
@@ -564,7 +505,7 @@ private lemma compLT_oddPart (P : List ℕ) (x y : ℕ) :
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
 
-private lemma safe_evenPart {P : List ℕ} (hP : Safe P) : Safe (evenPart P) := by
+lemma safe_evenPart {P : List ℕ} (hP : Safe P) : Safe (evenPart P) := by
   refine ⟨nodup_evenPart hP.1, fun a b c d hap ⟨hab, hbc, hcd⟩ => ?_⟩
   rw [compLT_evenPart] at hab hbc hcd
   have hap2 : Is4AP (2 * a) (2 * b) (2 * c) (2 * d) := by
@@ -572,7 +513,7 @@ private lemma safe_evenPart {P : List ℕ} (hP : Safe P) : Safe (evenPart P) := 
     exact ⟨by omega, by omega, by omega⟩
   exact hP.2 _ _ _ _ hap2 ⟨hab, hbc, hcd⟩
 
-private lemma safe_oddPart {P : List ℕ} (hP : Safe P) : Safe (oddPart P) := by
+lemma safe_oddPart {P : List ℕ} (hP : Safe P) : Safe (oddPart P) := by
   refine ⟨nodup_oddPart hP.1, fun a b c d hap ⟨hab, hbc, hcd⟩ => ?_⟩
   rw [compLT_oddPart] at hab hbc hcd
   have hap2 : Is4AP (2 * a + 1) (2 * b + 1) (2 * c + 1) (2 * d + 1) := by
@@ -580,13 +521,13 @@ private lemma safe_oddPart {P : List ℕ} (hP : Safe P) : Safe (oddPart P) := by
     exact ⟨by omega, by omega, by omega⟩
   exact hP.2 _ _ _ _ hap2 ⟨hab, hbc, hcd⟩
 
-private lemma evenPart_append (A B : List ℕ) : evenPart (A ++ B) = evenPart A ++ evenPart B := by
+lemma evenPart_append (A B : List ℕ) : evenPart (A ++ B) = evenPart A ++ evenPart B := by
   simp [evenPart, List.filter_append, List.map_append]
 
-private lemma oddPart_append (A B : List ℕ) : oddPart (A ++ B) = oddPart A ++ oddPart B := by
+lemma oddPart_append (A B : List ℕ) : oddPart (A ++ B) = oddPart A ++ oddPart B := by
   simp [oddPart, List.filter_append, List.map_append]
 
-private lemma evenPart_map_two_mul (L : List ℕ) : evenPart (L.map (2 * ·)) = L := by
+lemma evenPart_map_two_mul (L : List ℕ) : evenPart (L.map (2 * ·)) = L := by
   induction L with
   | nil => rfl
   | cons x xs ih =>
@@ -597,7 +538,7 @@ private lemma evenPart_map_two_mul (L : List ℕ) : evenPart (L.map (2 * ·)) = 
       have hdiv : 2 * x / 2 = x := by omega
       rw [hdiv, ih]
 
-private lemma oddPart_map_two_mul (L : List ℕ) : oddPart (L.map (2 * ·)) = [] := by
+lemma oddPart_map_two_mul (L : List ℕ) : oddPart (L.map (2 * ·)) = [] := by
   induction L with
   | nil => rfl
   | cons x xs ih =>
@@ -606,7 +547,7 @@ private lemma oddPart_map_two_mul (L : List ℕ) : oddPart (L.map (2 * ·)) = []
       rw [hmod]
       simp [ih]
 
-private lemma oddPart_map_two_mul_add_one (L : List ℕ) : oddPart (L.map (fun x => 2 * x + 1)) = L := by
+lemma oddPart_map_two_mul_add_one (L : List ℕ) : oddPart (L.map (fun x => 2 * x + 1)) = L := by
   induction L with
   | nil => rfl
   | cons x xs ih =>
@@ -617,7 +558,7 @@ private lemma oddPart_map_two_mul_add_one (L : List ℕ) : oddPart (L.map (fun x
       have hdiv : (2 * x + 1) / 2 = x := by omega
       rw [hdiv, ih]
 
-private lemma evenPart_map_two_mul_add_one (L : List ℕ) : evenPart (L.map (fun x => 2 * x + 1)) = [] := by
+lemma evenPart_map_two_mul_add_one (L : List ℕ) : evenPart (L.map (fun x => 2 * x + 1)) = [] := by
   induction L with
   | nil => rfl
   | cons x xs ih =>
@@ -628,7 +569,7 @@ private lemma evenPart_map_two_mul_add_one (L : List ℕ) : evenPart (L.map (fun
 
 /-! ### Part 5: Lemma 2 — Safe extension lemma (Boon Suan Ho, arXiv:2609.12780) -/
 
-private lemma exists_safe_extension :
+lemma exists_safe_extension :
     ∀ m : ℕ, ∀ P : List ℕ, Safe P → (∀ x ∈ P, x ≤ m) → ∀ T : Finset ℕ,
       ∃ Q : List ℕ, Safe Q ∧ P <+: Q ∧ ∀ t ∈ T, t ∈ Q := by
   intro m
@@ -640,9 +581,7 @@ private lemma exists_safe_extension :
       have hQ_perm : Q.Perm S.toList := sortRev_perm S.toList
       have hQ_nd : Q.Nodup := hQ_perm.nodup_iff.mpr S.nodup_toList
       have hQ_pw : Q.Pairwise (fun a b => rlex b a) := sortRev_pairwise S.nodup_toList
-      have hQ_mem : ∀ x, x ∈ Q ↔ x ∈ P ∨ x ∈ T := fun x => by
-        rw [hQ_perm.mem_iff, Finset.mem_toList]
-        simp [S]
+      have hQ_mem : ∀ x, x ∈ Q ↔ x ∈ P ∨ x ∈ T := fun x => by simp [hQ_perm.mem_iff, S]
       have hpre : P <+: Q := by
         cases P with
         | nil => exact List.nil_prefix
@@ -698,8 +637,8 @@ private lemma exists_safe_extension :
               intro x hx
               rcases List.mem_cons.mp hx with rfl | hmem
               · exact le_max_left _ _
-              · exact le_trans (iha x hmem) (le_max_right _ _)
-        exact hgo E
+              · grind
+        grind
       -- Extend odd part with extra targets < h
       let T1 : Finset ℕ := (T.filter (fun t => t % 2 = 1)).image (· / 2) ∪ Finset.range h
       rcases ih P1 hP1_safe hP1_le T1 with ⟨R1, hR1_safe, ⟨O1, hR1_eq⟩, hT1_mem⟩
@@ -711,18 +650,11 @@ private lemma exists_safe_extension :
         have := hR1_safe.1; rw [← hR1_eq, List.nodup_append] at this; exact this.2.1
       have hE0_disj : ∀ x ∈ E0, x ∉ P0 := by
         have := hR0_safe.1; rw [← hR0_eq, List.nodup_append] at this
-        intro x hxE hxP; exact this.2.2 x hxP x hxE rfl
+        grind
       have hO1_disj : ∀ x ∈ O1, x ∉ P1 := by
         have := hR1_safe.1; rw [← hR1_eq, List.nodup_append] at this
-        intro x hxO hxP; exact this.2.2 x hxP x hxO rfl
-      have hE_nd : E.Nodup := hE0_nd.map (fun a b hab => by omega)
-      have hO_nd : O.Nodup := hO1_nd.map (fun a b hab => by omega)
-      have hO_even_odd : ∀ y ∈ O, y % 2 = 1 := by
-        intro y hy
-        rcases List.mem_map.mp hy with ⟨k, _, rfl⟩; omega
-      have hE_even : ∀ x ∈ E, x % 2 = 0 := by
-        intro x hx
-        rcases List.mem_map.mp hx with ⟨k, _, rfl⟩; omega
+        grind
+      have hO_even_odd : ∀ y ∈ O, y % 2 = 1 := by grind
       have hO_notP : ∀ y ∈ O, y ∉ P := by
         intro y hy hyP
         rcases List.mem_map.mp hy with ⟨k, hk, rfl⟩
@@ -734,16 +666,8 @@ private lemma exists_safe_extension :
       have hQ_nd : Q.Nodup := by
         rw [show Q = P ++ (O ++ E) by simp [Q, List.append_assoc], List.nodup_append]
         refine ⟨hP.1, ?_, ?_⟩
-        · rw [List.nodup_append]
-          refine ⟨hO_nd, hE_nd, fun a ha b hb hab => ?_⟩
-          have h1 := hO_even_odd a ha
-          have h2 := hE_even b hb
-          omega
-        · intro a ha b hb hab
-          subst hab
-          rcases List.mem_append.mp hb with hO | hE
-          · exact hO_notP a hO ha
-          · exact hE_notP a hE ha
+        · grind
+        · grind
       have hQ_even : evenPart Q = R0 := by
         simp only [Q, O, E, evenPart_append, evenPart_map_two_mul_add_one, evenPart_map_two_mul,
           List.append_nil, ← hR0_eq, P0]
@@ -769,11 +693,7 @@ private lemma exists_safe_extension :
           have hxQ : x ∈ Q := by simp [Q, hxE]
           refine Or.inl ⟨hyQ, hxQ, ?_⟩
           have hyPO : y ∈ P ++ O := List.mem_append_right P hyO
-          have hxPO : x ∉ P ++ O := by
-            intro hmem
-            rcases List.mem_append.mp hmem with h1 | h2
-            · exact hxP h1
-            · have := hO_even_odd x h2; omega
+          have hxPO : x ∉ P ++ O := by grind
           change (P ++ O ++ E).idxOf y < (P ++ O ++ E).idxOf x
           rw [List.idxOf_append_of_mem hyPO, List.idxOf_append_of_notMem hxPO]
           have := List.idxOf_lt_length_of_mem hyPO
@@ -882,7 +802,7 @@ private lemma exists_safe_extension :
 
 /-! ### Part 6: Constructing the 4AP-free permutation of ℕ and shifting to ℕ+ -/
 
-private lemma safe_nil : Safe [] := by
+lemma safe_nil : Safe [] := by
   refine ⟨List.nodup_nil, fun a b c d hap ⟨hab, hbc, _⟩ => ?_⟩
   rcases hab with ⟨h, _, _⟩ | ⟨h, _⟩ | ⟨_, _, hr1⟩
   · simp at h
@@ -892,7 +812,7 @@ private lemma safe_nil : Safe [] := by
     · simp at h
     · exact (rlex_no_3ap hap.1 hap.2.1).1 ⟨hr1, hr2⟩
 
-private noncomputable def extendOne (P : {L : List ℕ // Safe L}) (n : ℕ) :
+noncomputable def extendOne (P : {L : List ℕ // Safe L}) (n : ℕ) :
     {Q : List ℕ // Safe Q ∧ P.1 <+: Q ∧ n ∈ Q} :=
   let m := P.1.foldr max 0
   have hle : ∀ x ∈ P.1, x ≤ m := by
@@ -904,25 +824,25 @@ private noncomputable def extendOne (P : {L : List ℕ // Safe L}) (n : ℕ) :
           intro x hx
           rcases List.mem_cons.mp hx with rfl | hmem
           · exact le_max_left _ _
-          · exact le_trans (iha x hmem) (le_max_right _ _)
-    exact hgo P.1
+          · grind
+    grind
   let h := exists_safe_extension m P.1 P.2 hle {n}
   ⟨Classical.choose h, (Classical.choose_spec h).1, (Classical.choose_spec h).2.1,
     (Classical.choose_spec h).2.2 n (Finset.mem_singleton_self n)⟩
 
-private noncomputable def stage : ℕ → {L : List ℕ // Safe L}
+noncomputable def stage : ℕ → {L : List ℕ // Safe L}
   | 0 => ⟨[], safe_nil⟩
   | n + 1 =>
       let res := extendOne (stage n) n
       ⟨res.1, res.2.1⟩
 
-private lemma stage_prefix_succ (n : ℕ) : (stage n).1 <+: (stage (n + 1)).1 :=
+lemma stage_prefix_succ (n : ℕ) : (stage n).1 <+: (stage (n + 1)).1 :=
   (extendOne (stage n) n).2.2.1
 
-private lemma mem_stage_succ (n : ℕ) : n ∈ (stage (n + 1)).1 :=
+lemma mem_stage_succ (n : ℕ) : n ∈ (stage (n + 1)).1 :=
   (extendOne (stage n) n).2.2.2
 
-private lemma stage_prefix_mono {m n : ℕ} (h : m ≤ n) : (stage m).1 <+: (stage n).1 := by
+lemma stage_prefix_mono {m n : ℕ} (h : m ≤ n) : (stage m).1 <+: (stage n).1 := by
   induction n with
   | zero =>
       have : m = 0 := Nat.le_zero.mp h
@@ -932,28 +852,28 @@ private lemma stage_prefix_mono {m n : ℕ} (h : m ≤ n) : (stage m).1 <+: (sta
       · exact List.prefix_refl _
       · exact (ih (Nat.le_of_lt_succ hlt)).trans (stage_prefix_succ n)
 
-private lemma mem_stage_of_lt {k n : ℕ} (h : k < n) : k ∈ (stage n).1 :=
+lemma mem_stage_of_lt {k n : ℕ} (h : k < n) : k ∈ (stage n).1 :=
   (stage_prefix_mono h).subset (mem_stage_succ k)
 
-private lemma stage_length_ge (n : ℕ) : n ≤ (stage n).1.length := by
+lemma stage_length_ge (n : ℕ) : n ≤ (stage n).1.length := by
   have hsub : Finset.range n ⊆ (stage n).1.toFinset := by
     intro k hk
     exact List.mem_toFinset.mpr (mem_stage_of_lt (Finset.mem_range.mp hk))
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_range, List.toFinset_card_of_nodup (stage n).2.1] at hcard
-  exact hcard
+  omega
 
-private lemma prefix_getElem {P Q : List ℕ} (hpre : P <+: Q) {i : ℕ} (hi : i < P.length) :
+lemma prefix_getElem {P Q : List ℕ} (hpre : P <+: Q) {i : ℕ} (hi : i < P.length) :
     Q[i]'(lt_of_lt_of_le hi hpre.length_le) = P[i] := by
   rcases hpre with ⟨R, rfl⟩
   exact List.getElem_append_left hi
 
-private lemma prefix_idxOf {P Q : List ℕ} (hpre : P <+: Q) {x : ℕ} (hx : x ∈ P) :
+lemma prefix_idxOf {P Q : List ℕ} (hpre : P <+: Q) {x : ℕ} (hx : x ∈ P) :
     Q.idxOf x = P.idxOf x := by
   rcases hpre with ⟨R, rfl⟩
   exact List.idxOf_append_of_mem hx
 
-private noncomputable def permNat : Equiv.Perm ℕ where
+noncomputable def permNat : Equiv.Perm ℕ where
   toFun i := (stage (i + 1)).1[i]'(Nat.lt_of_lt_of_le (Nat.lt_succ_self i) (stage_length_ge (i + 1)))
   invFun x := (stage (x + 1)).1.idxOf x
   left_inv i := by
@@ -979,10 +899,9 @@ private noncomputable def permNat : Equiv.Perm ℕ where
     have hpre2 : (stage (x + 1)).1 <+: (stage N).1 := stage_prefix_mono (le_max_right _ _)
     have hget1 := prefix_getElem hpre1 hi1
     have hget2 := prefix_getElem hpre2 hi_lt
-    rw [← hget1, hget2]
-    exact List.getElem_idxOf hi_lt
+    grind
 
-private lemma permNat_4ap_free :
+lemma permNat_4ap_free :
     ∀ a b c d : ℕ, Is4AP a b c d →
       ¬ (permNat.symm a < permNat.symm b ∧ permNat.symm b < permNat.symm c ∧
           permNat.symm c < permNat.symm d) := by
@@ -1005,7 +924,7 @@ private lemma permNat_4ap_free :
   rw [hic, hid] at h3
   exact (stage N).2.2 a b c d hap ⟨Or.inl ⟨ha, hb, h1⟩, Or.inl ⟨hb, hc, h2⟩, Or.inl ⟨hc, hd, h3⟩⟩
 
-private def natEquivPNat : ℕ ≃ ℕ+ where
+def natEquivPNat : ℕ ≃ ℕ+ where
   toFun n := ⟨n + 1, Nat.succ_pos n⟩
   invFun p := p.val - 1
   left_inv n := by simp
@@ -1015,10 +934,10 @@ private def natEquivPNat : ℕ ≃ ℕ+ where
     show n - 1 + 1 = n
     omega
 
-private noncomputable def permPNat : Equiv.Perm ℕ+ :=
+noncomputable def permPNat : Equiv.Perm ℕ+ :=
   natEquivPNat.symm.trans (permNat.trans natEquivPNat)
 
-private lemma permPNat_symm_lt (p q : ℕ+) :
+lemma permPNat_symm_lt (p q : ℕ+) :
     permPNat.symm p < permPNat.symm q ↔ permNat.symm (p.val - 1) < permNat.symm (q.val - 1) := by
   change (⟨permNat.symm (p.val - 1) + 1, _⟩ : ℕ+) < ⟨permNat.symm (q.val - 1) + 1, _⟩ ↔ _
   change permNat.symm (p.val - 1) + 1 < permNat.symm (q.val - 1) + 1 ↔ _
