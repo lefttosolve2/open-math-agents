@@ -74,23 +74,10 @@ lemma hcoef (m : ℕ) :
     coeff (m + 3) egf * ((m : ℚ) + 3) - coeff (m + 1) egf * ((m : ℚ) + 1)
       = 3 * coeff (m + 2) egf - 3 * coeff m egf + coeff (m + 1) egf := by
   have h := congrArg (coeff (m + 2)) hg
-  have e1 : (1 - X ^ 2) * (derivative ℚ) egf
-      = (derivative ℚ) egf - X ^ 2 * (derivative ℚ) egf := by ring
-  have e2 : (C 3 - C 3 * X ^ 2 + X) * egf = C 3 * egf - C 3 * (X ^ 2 * egf) + X * egf := by ring
-  have e3 : m + 2 - 2 = m := by omega
-  have hL : coeff (m + 2) ((derivative ℚ) egf - X ^ 2 * (derivative ℚ) egf)
-      = coeff (m + 2 + 1) egf * ((m : ℚ) + 2 + 1) - coeff (m + 1) egf * ((m : ℚ) + 1) := by
-    rw [map_sub, coeff_X_pow_mul', if_pos (by omega), coeff_derivative, coeff_derivative, e3]
-    push_cast
-    ring
-  have hR : coeff (m + 2) (C 3 * egf - C 3 * (X ^ 2 * egf) + X * egf)
-      = 3 * coeff (m + 2) egf - 3 * coeff m egf + coeff (m + 1) egf := by
-    rw [map_add, map_sub, coeff_C_mul, coeff_C_mul, coeff_X_pow_mul', if_pos (by omega),
-      coeff_succ_X_mul, e3]
-  rw [e1, e2, hL, hR] at h
-  have e4 : coeff (m + 2 + 1) egf = coeff (m + 3) egf := rfl
-  rw [e4] at h
-  linarith
+  simp (disch := omega) [sub_mul, add_mul, mul_assoc, coeff_X_pow_mul',
+    coeff_derivative, coeff_succ_X_mul] at h
+  push_cast at h
+  linear_combination h
 
 end A081921
 
