@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R3_H2_R1
-import Mathlib
 
 /-!
 Step Erdos1052.erdos_1052.R2.H2.R1.H3.R3.H2.R1.H1, hypothesis H1 of the pending reduction
@@ -15,13 +14,11 @@ with `p % 4 = 3` this forces `p % 8 = 3`. -/
 lemma mod8_of_dvd (p a : ℕ) (hp : p.Prime) (ha : Odd a) (hd : p ∣ 2 ^ a + 1) (h4 : p % 4 = 3) :
     p % 8 = 3 := by
   have := Fact.mk hp
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    norm_num at h4
+  have hp2 : p ≠ 2 := by omega
   obtain ⟨m, rfl⟩ := ha
   have hz : ((2 ^ (2 * m + 1) + 1 : ℕ) : ZMod p) = 0 := by
     rw [ZMod.natCast_eq_zero_iff]
-    exact hd
+    omega
   push_cast at hz
   have h1 : (2 : ZMod p) ^ (2 * m + 1) = -1 := eq_neg_of_add_eq_zero_left hz
   have hsq : IsSquare (-2 : ZMod p) := by
@@ -39,5 +36,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R3_H2_R1.H1 := by
   by_contra hcon
   have h3 : 2 ^ 3 ∣ 1 + p :=
     (Nat.pow_dvd_pow 2 (show 3 ≤ (1 + p).factorization 2 by omega)).trans (Nat.ordProj_dvd (1 + p) 2)
-  norm_num at h3
   omega
