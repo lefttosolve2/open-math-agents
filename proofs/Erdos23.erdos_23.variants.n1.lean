@@ -1,9 +1,9 @@
 import FormalConjectures.ErdosProblems.«23»
 
-/-! A compact version of the published neighborhood-cut proof. Two monochromatic
-edges must both avoid a vertex and two of its neighbors, so their unordered
-endpoints lie in the same pair. If no vertex has two neighbors, orient each
-matching edge from its smaller endpoint to its larger one. -/
+/-! Refinement of the existing neighborhood-cut proof. The complement of a
+vertex and two of its neighbors has cardinality two. Every monochromatic edge
+in the cut occupies that entire complement. If each vertex has degree at most
+one, orient every matching edge from its smaller endpoint to its larger one. -/
 
 open SimpleGraph
 
@@ -15,20 +15,17 @@ theorem OMA.solution : type_of% @Erdos23.erdos_23.variants.n1 := by
     by_cases H : ∃ v a b, G.Adj v a ∧ G.Adj v b ∧ a ≠ b
     · obtain ⟨v,a,b,ha,hb,hab⟩ := H
       refine ⟨G.Adj v, fun x y z w hxy hx hzw hz => ?_⟩
-      have D : ∀ v a b x y z w : Fin 5, v ≠ a → v ≠ b → a ≠ b → x ≠ y → z ≠ w →
-          ({x,y,z,w} : Finset _) ⊆ ({v,a,b} : Finset _)ᶜ →
-          s(x,y) = s(z,w) := by decide +kernel
-      have off (p q) (h : G.Adj p q) (i : G.Adj v p ↔ G.Adj v q) :
-          p ∉ ({v,a,b} : Finset _) ∧ q ∉ ({v,a,b} : Finset _) := by
+      let t : Finset (Fin 5) := {v,a,b}ᶜ
+      have pair (p q) (h : G.Adj p q) (i : G.Adj v p ↔ G.Adj v q) :
+          s(p,q).toFinset = t := by
+        rw [Sym2.toFinset_mk_eq]
         have n : ¬ G.Adj v p := fun j => hg _ (is3Clique_triple_iff.mpr ⟨j,i.mp j,h⟩)
         have := h.symm
-        simp
+        apply Finset.eq_of_subset_of_card_le <;>
+          simp [t, Finset.insert_subset_iff, Finset.card_compl, ha.ne, hb.ne, hab, h.ne]
         grind
-      have := off x y hxy hx
-      have := off z w hzw hz
-      apply D v a b x y z w ha.ne hb.ne hab hxy.ne hzw.ne
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-      grind
+      exact Sym2.ext fun i => by simp only [← Sym2.mem_toFinset, pair _ _ hxy hx,
+        pair _ _ hzw hz]
     · refine ⟨fun x => ∃ y, G.Adj x y ∧ x < y, fun x y a b h i _ _ => ?_⟩
       have := h.ne
       have := h.symm
