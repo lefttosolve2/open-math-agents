@@ -1,164 +1,149 @@
 import OMAStatements.S_mo_289486
-import Mathlib
 
-namespace OMA.Mo289486Proof
+namespace OMA.P_mo_289486
 
 open Matrix
 
-variable {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+variable {V : Type} [Fintype V] [DecidableEq V]
 
-abbrev W (v u : V) := {w : V // w ≠ v ∧ w ≠ u}
-
-theorem sum_split {v u : V} (hvu : v ≠ u) (F : V → ℝ) :
-    ∑ w, F w = F v + F u + ∑ w : W v u, F w.1 := by
-  have h1 : ∑ w, F w = ∑ w ∈ Finset.univ.filter (fun w => w ≠ v ∧ w ≠ u), F w +
-      ∑ w ∈ Finset.univ.filter (fun w => ¬ (w ≠ v ∧ w ≠ u)), F w :=
-    (Finset.sum_filter_add_sum_filter_not _ _ _).symm
-  have h2 : Finset.univ.filter (fun w => ¬ (w ≠ v ∧ w ≠ u)) = {v, u} := by
-    ext w
+theorem sum_split (p : V → Prop) [DecidablePred p] (v u : V) (huv : u ≠ v)
+    (hp : ∀ z, ¬ p z ↔ z = v ∨ z = u) (f : V → ℝ) :
+    ∑ z, f z = ∑ w : {w // p w}, f w.1 + f v + f u := by
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ p]
+  have h1 : Finset.univ.filter (fun z => ¬ p z) = {v, u} := by
+    ext z
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton]
-    tauto
-  have h3 : ∑ w ∈ Finset.univ.filter (fun w => w ≠ v ∧ w ≠ u), F w =
-      ∑ w : W v u, F w.1 :=
-    Finset.sum_subtype _ (by intro w; simp) F
-  rw [h1, h2, h3, Finset.sum_pair hvu]
-  ring
+    exact hp z
+  rw [h1, Finset.sum_pair huv.symm, add_assoc]
+  congr 1
+  exact Finset.sum_subtype _ (fun z => by simp) f
 
-theorem kerA {M : Matrix V V ℝ} (x : V → ℝ) :
-    x ∈ LinearMap.ker (Matrix.toLin' M) ↔ M *ᵥ x = 0 := by
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply]
-
-theorem key (v u : V) (hN : G.neighborFinset v = {u}) :
+theorem key (G : SimpleGraph V) [DecidableRel G.Adj] (v u : V)
+    (hv : G.neighborFinset v = {u}) :
     Module.finrank ℝ (LinearMap.ker (Matrix.toLin' (G.adjMatrix ℝ))) =
       Module.finrank ℝ (LinearMap.ker (Matrix.toLin'
-        ((G.adjMatrix ℝ).submatrix (fun w : W v u => w.1) (fun w : W v u => w.1)))) := by
-  have hadj : ∀ w, G.Adj v w ↔ w = u := by
-    intro w
-    rw [← SimpleGraph.mem_neighborFinset, hN, Finset.mem_singleton]
-  have hvu : v ≠ u := fun h => by
-    have := (hadj u).mpr rfl
-    rw [h] at this
-    exact G.irrefl this
-  have hAv : ∀ w, G.adjMatrix ℝ v w = if w = u then 1 else 0 := by
-    intro w
-    rw [SimpleGraph.adjMatrix_apply]
-    by_cases h : w = u <;> simp [h, hadj]
-  have hAv' : ∀ w, G.adjMatrix ℝ w v = if w = u then 1 else 0 := by
-    intro w
-    rw [show G.adjMatrix ℝ w v = G.adjMatrix ℝ v w by
-      simp [SimpleGraph.adjMatrix_apply, G.adj_comm]]
-    exact hAv w
+        ((G.adjMatrix ℝ).submatrix (fun w : {w : V // w ≠ v ∧ w ≠ u} => w.1)
+          (fun w : {w : V // w ≠ v ∧ w ≠ u} => w.1)))) := by
+  classical
+  have hadj : ∀ z, G.Adj v z ↔ z = u := fun z => by
+    rw [← G.mem_neighborFinset, hv, Finset.mem_singleton]
+  have hvu : G.Adj v u := (hadj u).2 rfl
+  have huv : u ≠ v := fun h => G.irrefl (h ▸ hvu)
+  set W := {w : V // w ≠ v ∧ w ≠ u}
   set A := G.adjMatrix ℝ with hA
-  set A' := A.submatrix (fun w : W v u => w.1) (fun w : W v u => w.1)
-  have hAuu : A u u = 0 := by simp [hA]
-  -- forward map: restriction
-  have fwd : ∀ x : V → ℝ, A *ᵥ x = 0 → x u = 0 ∧ A' *ᵥ (fun w : W v u => x w.1) = 0 := by
-    intro x hx
-    have hxu : x u = 0 := by
-      have := congrFun hx v
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this
-      rw [sum_split hvu] at this
-      simp only [hAv, if_neg hvu, if_pos rfl] at this
-      have hz : ∑ w : W v u, (if w.1 = u then (1 : ℝ) else 0) * x w.1 = 0 :=
-        Finset.sum_eq_zero fun w _ => by simp [w.2.2]
-      rw [hz] at this
-      norm_num at this
-      linarith
-    refine ⟨hxu, ?_⟩
-    funext w
-    have := congrFun hx w.1
-    simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this ⊢
-    rw [sum_split hvu, hAv' w.1, if_neg w.2.2, hxu] at this
-    simpa [A'] using this
-  -- backward map: extension
-  let ext : (W v u → ℝ) → (V → ℝ) := fun y w =>
-    if h : w ≠ v ∧ w ≠ u then y ⟨w, h⟩
-    else if w = u then 0 else -∑ w' : W v u, A u w'.1 * y w'
-  have ext_val : ∀ y (w : W v u), ext y w.1 = y w := by
-    intro y w
-    simp [ext, w.2.1, w.2.2]
-  have ext_u : ∀ y, ext y u = 0 := by
-    intro y; simp [ext]
-  have ext_v : ∀ y, ext y v = -∑ w' : W v u, A u w'.1 * y w' := by
-    intro y; simp [ext, hvu]
-  have bwd : ∀ y : W v u → ℝ, A' *ᵥ y = 0 → A *ᵥ ext y = 0 := by
-    intro y hy
-    funext w
-    simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
-    rw [sum_split hvu, ext_u, ext_v]
-    simp only [ext_val]
-    by_cases hw : w ≠ v ∧ w ≠ u
-    · have := congrFun hy ⟨w, hw⟩
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this
-      rw [hAv' w, if_neg hw.2]
-      simpa [A'] using this
-    · by_cases hwu : w = u
-      · subst hwu
-        rw [hAv' w, if_pos rfl, hAuu]
-        ring
-      · have hwv : w = v := by tauto
-        subst hwv
-        rw [hAv, hAv, if_neg hvu, if_pos rfl]
-        have hz : ∑ w' : W w u, A w w'.1 * y w' = 0 :=
-          Finset.sum_eq_zero fun w' _ => by rw [hAv, if_neg w'.2.2, zero_mul]
-        rw [hz]
-        simp
-  apply le_antisymm
-  · let f : LinearMap.ker (Matrix.toLin' A) →ₗ[ℝ] LinearMap.ker (Matrix.toLin' A') :=
-      { toFun := fun x => ⟨fun w => x.1 w.1, (kerA _).mpr (fwd x.1 ((kerA _).mp x.2)).2⟩
-        map_add' := by intro a b; rfl
-        map_smul' := by intro c a; rfl }
-    apply LinearMap.finrank_le_finrank_of_injective (f := f)
-    intro a b hab
-    have hab' : ∀ w : W v u, a.1 w.1 = b.1 w.1 := fun w => congrFun (congrArg Subtype.val hab) w
+  set A2 := A.submatrix (fun w : W => w.1) (fun w : W => w.1) with hA2
+  have hp : ∀ z, ¬ (z ≠ v ∧ z ≠ u) ↔ z = v ∨ z = u := fun z => by tauto
+  have split := fun f : V → ℝ => sum_split (fun z => z ≠ v ∧ z ≠ u) v u huv hp f
+  have Aapp : ∀ i j, A i j = if G.Adj i j then 1 else 0 := fun i j => by
+    rw [hA, SimpleGraph.adjMatrix_apply]
+  -- row formulas
+  have row_v : ∀ x : V → ℝ, (A *ᵥ x) v = x u := by
+    intro x
+    simp only [Matrix.mulVec, dotProduct]
+    rw [split]
+    have h0 : ∑ w : W, A v w.1 * x w.1 = 0 := by
+      apply Finset.sum_eq_zero
+      intro w _
+      rw [Aapp, if_neg (fun h => w.2.2 ((hadj w.1).1 h)), zero_mul]
+    rw [h0, Aapp, Aapp, if_neg (G.irrefl (v := v)), if_pos hvu]
+    ring
+  have row_u : ∀ x : V → ℝ, (A *ᵥ x) u = (∑ w : W, A u w.1 * x w.1) + x v := by
+    intro x
+    simp only [Matrix.mulVec, dotProduct]
+    rw [split, Aapp u v, Aapp u u, if_pos hvu.symm, if_neg (G.irrefl (v := u))]
+    ring
+  have row_w : ∀ (x : V → ℝ) (w : W),
+      (A *ᵥ x) w.1 = (A2 *ᵥ (fun w' : W => x w'.1)) w + A w.1 u * x u := by
+    intro x w
+    simp only [Matrix.mulVec, dotProduct]
+    rw [split, Aapp w.1 v, if_neg (fun h => w.2.2 ((hadj w.1).1 h.symm)), zero_mul, add_zero]
+    rfl
+  -- the restriction map
+  let R : LinearMap.ker (Matrix.toLin' A) →ₗ[ℝ] LinearMap.ker (Matrix.toLin' A2) :=
+    { toFun := fun x => ⟨fun w : W => x.1 w.1, by
+        have hx : A *ᵥ x.1 = 0 := by
+          have := x.2
+          rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at this
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+        funext w
+        have hxu : x.1 u = 0 := (row_v x.1).symm.trans (congrFun hx v)
+        have := row_w x.1 w
+        rw [congrFun hx w.1, hxu, mul_zero, add_zero] at this
+        simp only [Pi.zero_apply]
+        exact this.symm⟩
+      map_add' := fun x y => by ext w; rfl
+      map_smul' := fun c x => by ext w; rfl }
+  have hinj : Function.Injective R := by
+    intro x y hxy
+    have hx : A *ᵥ x.1 = 0 := by
+      have := x.2
+      rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    have hy : A *ᵥ y.1 = 0 := by
+      have := y.2
+      rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    have hW : ∀ w : W, x.1 w.1 = y.1 w.1 := fun w => by
+      have := congrArg (fun z => z.1 w) hxy
+      simpa [R] using this
+    have hxu : x.1 u = 0 := (row_v x.1).symm.trans (congrFun hx v)
+    have hyu : y.1 u = 0 := (row_v y.1).symm.trans (congrFun hy v)
+    have hxv := row_u x.1
+    have hyv := row_u y.1
+    rw [congrFun hx u] at hxv
+    rw [congrFun hy u] at hyv
+    have hsum : ∑ w : W, A u w.1 * x.1 w.1 = ∑ w : W, A u w.1 * y.1 w.1 := by
+      apply Finset.sum_congr rfl
+      intro w _
+      rw [hW w]
     apply Subtype.ext
-    have ha := (kerA _).mp a.2
-    have hb := (kerA _).mp b.2
-    have hau := (fwd _ ha).1
-    have hbu := (fwd _ hb).1
-    have hav : a.1 v = b.1 v := by
-      have e1 := congrFun ha u
-      have e2 := congrFun hb u
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at e1 e2
-      rw [sum_split hvu, hAuu, hau] at e1
-      rw [sum_split hvu, hAuu, hbu] at e2
-      have hs : ∑ w : W v u, A u w.1 * a.1 w.1 = ∑ w : W v u, A u w.1 * b.1 w.1 :=
-        Finset.sum_congr rfl fun w _ => by rw [hab' w]
-      have hAuv : A u v = 1 := by rw [hAv', if_pos rfl]
-      rw [hAuv] at e1 e2
-      linarith
-    funext w
-    by_cases hw : w ≠ v ∧ w ≠ u
-    · exact hab' ⟨w, hw⟩
-    · by_cases hwu : w = u
-      · rw [hwu, hau, hbu]
-      · have : w = v := by tauto
-        rw [this, hav]
-  · let g : LinearMap.ker (Matrix.toLin' A') →ₗ[ℝ] LinearMap.ker (Matrix.toLin' A) :=
-      { toFun := fun y => ⟨ext y.1, (kerA _).mpr (bwd y.1 ((kerA _).mp y.2))⟩
-        map_add' := by
-          intro a b
-          apply Subtype.ext
-          funext w
-          simp only [ext, Submodule.coe_add, Pi.add_apply]
-          split_ifs <;> simp [Finset.sum_add_distrib, mul_add] <;> ring
-        map_smul' := by
-          intro c a
-          apply Subtype.ext
-          funext w
-          simp only [ext, SetLike.val_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-          split_ifs <;> simp [Finset.mul_sum]
-          all_goals exact Finset.sum_congr rfl (fun _ _ => by ring) }
-    apply LinearMap.finrank_le_finrank_of_injective (f := g)
-    intro a b hab
+    funext z
+    by_cases hz : z ≠ v ∧ z ≠ u
+    · exact hW ⟨z, hz⟩
+    · rcases (hp z).1 hz with rfl | rfl
+      · simp only [Pi.zero_apply] at hxv hyv
+        linarith
+      · rw [hxu, hyu]
+  have hsurj : Function.Surjective R := by
+    intro y
+    have hy : A2 *ᵥ y.1 = 0 := by
+      have := y.2
+      rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    let x : V → ℝ := fun z =>
+      if h : z ≠ v ∧ z ≠ u then y.1 ⟨z, h⟩ else if z = u then 0 else
+        -(∑ w : W, A u w.1 * y.1 w)
+    have xW : ∀ w : W, x w.1 = y.1 w := fun w => by
+      simp only [x, dif_pos w.2]
+      rfl
+    have xu : x u = 0 := by
+      simp [x]
+    have xv : x v = -(∑ w : W, A u w.1 * y.1 w) := by
+      simp [x, huv.symm]
+    have hx : A *ᵥ x = 0 := by
+      funext z
+      by_cases hz : z ≠ v ∧ z ≠ u
+      · have := row_w x ⟨z, hz⟩
+        rw [xu, mul_zero, add_zero] at this
+        rw [Pi.zero_apply, this]
+        have e : (fun w' : W => x w'.1) = y.1 := funext xW
+        rw [e, hy]
+        rfl
+      · rcases (hp z).1 hz with rfl | rfl
+        · rw [row_v, xu]; rfl
+        · rw [row_u, xv, Pi.zero_apply]
+          have : ∑ w : W, A z w.1 * x w.1 = ∑ w : W, A z w.1 * y.1 w := by
+            apply Finset.sum_congr rfl
+            intro w _
+            rw [xW w]
+          rw [this]
+          ring
+    refine ⟨⟨x, by rw [LinearMap.mem_ker, Matrix.toLin'_apply]; exact hx⟩, ?_⟩
     apply Subtype.ext
     funext w
-    have := congrFun (congrArg Subtype.val hab) w.1
-    simpa [g, ext_val] using this
+    exact xW w
+  exact (LinearEquiv.ofBijective R ⟨hinj, hsurj⟩).finrank_eq
 
-end OMA.Mo289486Proof
+end OMA.P_mo_289486
 
 theorem OMA.solution : type_of% @OMA.S_mo_289486.main := by
-  intro V _ _ G _ v u hN
-  exact OMA.Mo289486Proof.key G v u hN
+  intro V _ _ G _ v u hv
+  exact OMA.P_mo_289486.key G v u hv
