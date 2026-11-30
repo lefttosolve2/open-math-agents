@@ -1353,26 +1353,6 @@ theorem registered_of_fixed_rejections (r156 : PairRejection 156 (finalFloors 15
 
 end OMA.SumDistinct9.N159
 
-namespace OMA.SumDistinct9.N159
-open Finset
-
-/-- Retain two different smaller candidates in the mask obtained after choosing x. -/
-theorem triple_candidates {A : Finset ℕ} {bd : ℕ → ℕ} (c : Ctx A 159 bd) {hi F : ℕ}
-    (st : St A 3 hi F) :
-    ∃ x y z, bd 3 ≤ x ∧ x < hi ∧ bd 2 ≤ y ∧ y < x ∧ bd 1 ≤ z ∧ z < y ∧
-      F.testBit (1450+x) = true ∧
-      (fcommon F (2^x)).testBit (1450+y) = true ∧
-      (fcommon F (2^x)).testBit (1450+z) = true ∧ St A 2 x (fcommon F (2^x)) := by
-  obtain ⟨x, hx, xhi, xfree, sx⟩ := st_step c (by decide : 3 ≤ 8) st
-  obtain ⟨y, hy, yx, yfree, sy⟩ := st_step c (by decide : 2 ≤ 8) sx
-  obtain ⟨z, hz, zy, zfree, _⟩ := st_step c (by decide : 1 ≤ 8) sy
-  change (fcommon (fcommon F (2^x)) (2^y)).testBit (1450+z) = true at zfree
-  rw [fcommon_bit] at zfree
-  simp only [Bool.and_eq_true] at zfree
-  exact ⟨x, y, z, hx, xhi, hy, yx, hz, zy, xfree, yfree, zfree.1.1, sx⟩
-
-end OMA.SumDistinct9.N159
-
 namespace OMA.SumDistinct9
 
 
@@ -1431,47 +1411,6 @@ theorem window_bit (F start size j : Nat) (hj : j<size) :
     (windowBits F start size).testBit j = F.testBit (start+j) := by
   simp [windowBits, Nat.testBit_shiftRight, hj]
 
-def edgeRows (s F : Nat) : Nat :=
-  let w := 2*s+1
-  let pos := windowBits F 1450 (2*s)
-  let dual := windowBits F (1450-s) (2*s)
-  (pos * laneUnit w s) &&& (pos * laneUnit (2*s) s) &&&
-    ((dual * laneUnit (2*s+2) s) >>> s)
-
-theorem edgeRows_bit (s F x y : Nat) (hs : s ≤ 160) (hx : x<s) (hy : y<x)
-    (hyf : (fcommon F (2^x)).testBit (1450+y) = true) :
-    (edgeRows s F).testBit ((2*s+1)*x+y) = true := by
-  change ((F &&& (F*(2^x))) &&& (F/(2^x))).testBit (1450+y) = true at hyf
-  simp only [Nat.testBit_and, Bool.and_eq_true, Nat.testBit_mul_two_pow,
-    Nat.testBit_div_two_pow] at hyf
-  have a : (windowBits F 1450 (2*s) * laneUnit (2*s+1) s).testBit ((2*s+1)*x+y) = true := by
-    rw [lane_bit _ _ _ _ _ (lt_trans (window_lt ..) (Nat.pow_lt_pow_right (by decide) (by omega))) hx (by omega),
-      window_bit _ _ _ _ (by omega)]
-    exact hyf.1.1
-  have b : (windowBits F 1450 (2*s) * laneUnit (2*s) s).testBit ((2*s+1)*x+y) = true := by
-    rw [show (2*s+1)*x+y=2*s*x+(x+y) by ring, lane_bit _ _ _ _ _ (window_lt ..) hx (by omega),
-      window_bit _ _ _ _ (by omega)]
-    simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using hyf.2
-  have d : ((windowBits F (1450-s) (2*s) * laneUnit (2*s+2) s) >>> s).testBit ((2*s+1)*x+y) = true := by
-    rw [Nat.testBit_shiftRight, show s+((2*s+1)*x+y)=(2*s+2)*x+(s+y-x) by
-      have h : (2*s+2)*x=(2*s+1)*x+x := by ring
-      omega, lane_bit _ _ _ _ _ (lt_trans (window_lt ..) (Nat.pow_lt_pow_right (by decide) (by omega))) hx (by omega),
-      window_bit _ _ _ _ (by omega), show 1450-s+(s+y-x)=1450+y-x by omega]
-    simpa [show ¬ 1450+y < x by omega, show x ≤ 1450+y by omega] using hyf.1.2
-  simp [edgeRows, Nat.testBit_and, a, b, d]
-
-
-
-def triBelow (s : Nat) : Nat := packRows (2*s+1) (fun i => 2^i-1) s
-
-theorem triBelow_bit (s x y : Nat) (hx : x<s) (hy : y<x) :
-    (triBelow s).testBit ((2*s+1)*x+y) = true := by
-  unfold triBelow
-  rw [packRows_bit _ _ _ (fun i hi => ?_) hx (by omega), Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
-  · exact hy
-  · have q : 2^i < (2:Nat)^(2*s+1) := Nat.pow_lt_pow_right (by decide) (by omega)
-    exact lt_of_le_of_lt (Nat.sub_le _ _) q
-
 theorem rankWindow_bit {s l y : Nat} (hl : l≤y) (hy : y<s) :
     ((2:Nat)^s - 2^l).testBit y = true := by
   have eq : 2^s - 2^l = (2:Nat)^l * (2^(s-l)-1) := by
@@ -1480,18 +1419,6 @@ theorem rankWindow_bit {s l y : Nat} (hl : l≤y) (hy : y<s) :
     omega
   rw [eq, Nat.testBit_two_pow_mul, Nat.testBit_two_pow_sub_one]
   simp [hl, show y-l < s-l by omega]
-
-def rowFloor (s l : Nat) : Nat := (2^s-l) * laneUnit (2*s+1) s
-
-theorem rowFloor_bit (s l x y : Nat) (hl : l≤y) (hy : y<x) (hx : x<s) :
-    (rowFloor s (2^l)).testBit ((2*s+1)*x+y) = true := by
-  unfold rowFloor
-  have hh : (2:Nat)^s < 2^(2*s+1) := Nat.pow_lt_pow_right (by decide) (by omega)
-  rw [lane_bit _ _ _ _ _ (lt_of_le_of_lt (Nat.sub_le _ _) hh) hx (by omega)]
-  exact rankWindow_bit hl (by omega)
-
-def lowRows (s l F : Nat) : Nat := (edgeRows s F &&& triBelow s) &&& rowFloor s l
-
 
 theorem pack_add_rows (w n : Nat) (a b : Nat → Nat) :
     packRows w a n + packRows w b n = packRows w (fun i => a i+b i) n := by
@@ -1518,17 +1445,6 @@ theorem and_pack_rows (a w n : Nat) (g : Nat → Nat) (hw : 0<w) (hg : ∀ i<n, 
     have h2 := (packRows_lt w n _ hr).trans_le powk
     rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2]
 
-theorem ranked_rows (s l a : Nat) (hl : 0<l) :
-    ∃ f : Nat → Nat, a &&& rowFloor s l = packRows (2*s+1) f s ∧ ∀ i<s, f i<2^s := by
-  let w := 2*s+1
-  let g : Nat → Nat := fun _ => 2^s-l
-  have hg : (2:Nat)^s - l < 2^s := Nat.sub_lt (Nat.two_pow_pos _) hl
-  have hw : (2:Nat)^s ≤ 2^w := Nat.pow_le_pow_right (by decide) (by dsimp [w]; omega)
-  refine ⟨fun i => (a >>> (w*i)) &&& g i, ?_, fun _ _ => lt_of_le_of_lt Nat.and_le_right hg⟩
-  unfold rowFloor
-  rw [mul_laneUnit]
-  exact and_pack_rows a w s g (by dsimp [w];omega) (fun _ _ => hg.trans_le hw)
-
 theorem sub_one_retains (f y z : Nat) (hzy : z<y) (hz : f.testBit z=true) (hy : f.testBit y=true) :
     (f-1).testBit y=true := by
   let t := 2^y
@@ -1545,341 +1461,490 @@ theorem sub_one_retains (f y z : Nat) (hzy : z<y) (hz : f.testBit z=true) (hy : 
   rw [e,Nat.testBit_two_pow_mul_add _ low]
   simpa [t, Nat.testBit_eq_decide_div_mod_eq] using hy
 
-def lowCarryRows (s l1 l2 F : Nat) : Nat :=
-  let a := lowRows s l1 F
-  let ones := (2^s-1) * laneUnit (2*s+1) s
-  (a &&& (a+ones)) &&& rowFloor s l2
-
-def carryFlags (s l1 l2 F opts : Nat) : Nat :=
-  let two := lowCarryRows s l1 l2 F
-  let ones := (2^s-1) * laneUnit (2*s+1) s
-  (((two+ones) >>> s) &&& laneUnit (2*s+1) s) &&& (opts * laneUnit (2*s) s)
-
-theorem carryFlags_good (s l1 l2 x y z F opts : Nat) (hs : s≤160) (hx : x<s) (hyx : y<x)
-    (hzy : z<y) (h1 : l1≤z) (h2 : l2≤y) (hopt : opts<2^s) (hxf : opts.testBit x=true)
-    (hy : (fcommon F (2^x)).testBit (1450+y)=true) (hz : (fcommon F (2^x)).testBit (1450+z)=true) :
-    (carryFlags s (2^l1) (2^l2) F opts).testBit ((2*s+1)*x)=true := by
-  let w := 2*s+1
-  let a := lowRows s (2^l1) F
-  have wide : (2:Nat)^s*2 ≤ 2^w := by
-    rw [←Nat.pow_succ]
-    exact Nat.pow_le_pow_right (by decide) (by dsimp [w]; omega)
-  have low (v : Nat) (hv : v<x) (hl : l1≤v) (hf : (fcommon F (2^x)).testBit (1450+v)=true) :
-      a.testBit (w*x+v) = true := by
-    simp [a,w,lowRows,Nat.testBit_and, edgeRows_bit s F x v hs hx hv hf,
-      triBelow_bit s x v hx hv, rowFloor_bit s l1 x v hl hv hx]
-  have ay := low y hyx (by omega) hy
-  have az := low z (by omega) h1 hz
-  obtain ⟨f, af, small⟩ := ranked_rows s (2^l1) (edgeRows s F &&& triBelow s) (Nat.two_pow_pos _)
-  change a=packRows w f s at af
-  have fw : ∀ i<s, f i<2^w := fun i hi => by have := small i hi; omega
-  have ys : y<s := by omega
-  have yw : y<w := by dsimp [w]; omega
-  have zw : z<w := by dsimp [w]; omega
-  rw [af,packRows_bit w s f fw hx yw] at ay
-  rw [af,packRows_bit w s f fw hx zw] at az
-  let ones := (2^s-1) * laneUnit w s
-  have growSmall (g i : Nat) (hg : g<2^s) : g+(2^s-1)<2^w := by omega
-  have addBit : (a+ones).testBit (w*x+y)=true := by
-    dsimp [ones]
-    rw [af, mul_laneUnit, pack_add_rows, packRows_bit w s _ (fun i hi => growSmall _ i (small i hi)) hx yw]
-    have fp := Nat.ge_two_pow_of_testBit az
-    have tz := Nat.two_pow_pos z
-    have h : f x+(2^s-1) = 2^s+(f x-1) := by have := Nat.two_pow_pos s; omega
-    rw [h,Nat.testBit_two_pow_add_gt ys]
-    exact sub_one_retains _ y z hzy az ay
-  let two := lowCarryRows s (2^l1) (2^l2) F
-  have ty : two.testBit (w*x+y)=true := by
-    change ((a &&& (a+ones)) &&& rowFloor s (2^l2)).testBit (w*x+y)=true
-    simp [Nat.testBit_and, low y hyx (by omega) hy, addBit, w, rowFloor_bit s l2 x y h2 hyx hx]
-  obtain ⟨g,tg,sm⟩ := ranked_rows s (2^l2) (a &&& (a+ones)) (Nat.two_pow_pos _)
-  change two=packRows w g s at tg
-  have gw : ∀ i<s, g i<2^w := fun i hi => by have := sm i hi; omega
-  rw [tg,packRows_bit w s g gw hx yw] at ty
-  have flag : ((two+ones) >>> s).testBit (w*x)=true := by
-    dsimp [ones]
-    rw [Nat.testBit_shiftRight, Nat.add_comm s, tg, mul_laneUnit, pack_add_rows,
-      packRows_bit w s _ (fun i hi => growSmall _ i (sm i hi)) hx (by dsimp [w];omega)]
-    apply Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt
-    · have := Nat.ge_two_pow_of_testBit ty
-      have := Nat.two_pow_pos y
-      have := Nat.two_pow_pos s
-      omega
-    · have := sm x hx
-      rw [Nat.pow_succ]
-      omega
-  have ub : (laneUnit w s).testBit (w*x) = true := by
-    have h := lane_bit 1 w s x 0 (by exact Nat.one_lt_two_pow (by dsimp [w]; omega)) hx (by dsimp [w];omega)
-    simpa using h
-  have ob : (opts * laneUnit (2*s) s).testBit (w*x)=true := by
-    have hlt : 2^s ≤ (2:Nat)^(2*s) := Nat.pow_le_pow_right (by decide) (by omega)
-    rw [show w*x=2*s*x+x by dsimp [w];ring, lane_bit _ _ _ _ _ (lt_of_lt_of_le hopt hlt) hx (by omega)]
-    exact hxf
-  change ((((two+ones) >>> s) &&& laneUnit w s) &&& (opts * laneUnit (2*s) s)).testBit (w*x)=true
-  simp [Nat.testBit_and, flag, ub, ob]
-private theorem land_laneUnit_eq_packRows (w n X : Nat) (hw : 0 < w) :
-    X &&& laneUnit w n =
-      packRows w (fun i => if X.testBit (w*i) then 1 else 0) n := by
-  let f : Nat → Nat := fun i => if X.testBit (w*i) then 1 else 0
-  have h1 : 1 < (2:Nat)^w := Nat.one_lt_two_pow (by omega)
-  have hf : ∀ i < n, f i < 2^w := by
-    intro i _
-    dsimp [f]
-    split <;> omega
-  change X &&& laneUnit w n = packRows w f n
-  apply Nat.eq_of_testBit_eq
-  intro k
-  rw [Nat.testBit_and]
-  by_cases hk : k < w*n
-  · let i := k / w
-    let j := k % w
-    have hi : i < n := (Nat.div_lt_iff_lt_mul hw).2 (by simpa [mul_comm] using hk)
-    have hj : j < w := Nat.mod_lt _ hw
-    have he : w*i+j = k := Nat.div_add_mod k w
-    have hl := packRows_bit w n (fun _ => 1) (fun _ _ => h1) hi hj
-    change (laneUnit w n).testBit (w*i+j) = (1:Nat).testBit j at hl
-    rw [← he, hl, packRows_bit w n f hf hi hj]
-    by_cases hz : j = 0
-    · rw [hz, Nat.add_zero]
-      cases hb : X.testBit (w*i) <;> simp [f, hb]
-    · have hclear : (1:Nat).testBit j = false := by
-        rw [show (1:Nat) = 2^0 by decide, Nat.testBit_two_pow]
-        simp [Ne.symm hz]
-      cases hb : X.testBit (w*i) <;> simp [f, hb, hclear]
-  · have hb : (2:Nat)^(w*n) ≤ 2^k :=
-      Nat.pow_le_pow_right (by decide) (by omega)
-    have hl : (laneUnit w n).testBit k = false :=
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le (packRows_lt w n _ (fun _ _ => h1)) hb)
-    have hr : (packRows w f n).testBit k = false :=
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le (packRows_lt w n f hf) hb)
-    simp [hl, hr]
-
-private theorem packRows_mod_base {m w v : Nat}
-    (hb : (2:Nat)^w ≡ (2:Nat)^v [MOD m]) (f : Nat → Nat) (n : Nat) :
-    packRows w f n ≡ packRows v f n [MOD m] := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hp : (2:Nat)^(w*n) ≡ (2:Nat)^(v*n) [MOD m] := by
-      simpa [pow_mul] using hb.pow n
-    simpa only [packRows] using (hp.mul_right (f n)).add ih
-
-private theorem folded_rows_eq (X s : Nat) :
-    (X &&& laneUnit (2*s+1) s) % (2^(2*s)-1) =
-      packRows 1 (fun i => if X.testBit ((2*s+1)*i) then 1 else 0) s := by
-  by_cases hs : s = 0
-  · simp [hs, laneUnit, packRows]
-  rw [land_laneUnit_eq_packRows _ _ _ (by omega)]
-  have hbase : (2:Nat)^(2*s) ≡ 1 [MOD 2^(2*s)-1] :=
-    Nat.modEq_sub Nat.one_le_two_pow
-  have hb : (2:Nat)^(2*s+1) ≡ (2:Nat)^1 [MOD 2^(2*s)-1] := by
-    simpa [pow_succ] using hbase.mul_right 2
-  let f : Nat → Nat := fun i => if X.testBit ((2*s+1)*i) then 1 else 0
-  have hm := packRows_mod_base hb f s
-  change packRows (2*s+1) f s % (2^(2*s)-1) = packRows 1 f s % (2^(2*s)-1) at hm
-  have hf : ∀ i < s, f i < 2^1 := by
-    intro i _
-    dsimp [f]
-    split <;> decide
-  have hpow : (2:Nat)^(s+1) ≤ 2^(2*s) :=
-    Nat.pow_le_pow_right (by decide) (by omega)
-  rw [pow_succ] at hpow
-  have hl : (2:Nat)^s ≤ 2^(2*s)-1 := by
-    have hp : 0 < (2:Nat)^s := Nat.two_pow_pos _
-    omega
-  have hsmall : packRows 1 f s < 2^(2*s)-1 := by
-    apply lt_of_lt_of_le (packRows_lt 1 s f hf)
-    simpa only [one_mul] using hl
-  rw [Nat.mod_eq_of_lt hsmall] at hm
-  exact hm
-
-theorem folded_rows_bit (X s x : Nat) (hx : x < s) :
-    ((X &&& laneUnit (2*s+1) s) % (2^(2*s)-1)).testBit x =
-      X.testBit ((2*s+1)*x) := by
-  rw [folded_rows_eq]
-  have h := packRows_bit 1 s (fun i => if X.testBit ((2*s+1)*i) then 1 else 0)
-    (by intro i _; split <;> decide) hx (by decide : 0 < 1)
-  simp only [one_mul, Nat.add_zero] at h
-  rw [h]
-  cases X.testBit ((2*s+1)*x) <;> decide
-
-
-def carryRaw (s l1 l2 F : Nat) : Nat :=
-  let two := lowCarryRows s l1 l2 F
-  let ones := (2^s-1) * laneUnit (2*s+1) s
-  (two+ones) >>> s
-
-noncomputable def quick3Size (s l1 l2 l3 p F : Nat) (k : Bool) : Bool :=
-  let raw := carryRaw s l1 l2 F
-  let folded := Nat.mod (Nat.land raw (laneUnit (2*s+1) s)) (Nat.sub (Nat.pow 2 (2*s)) 1)
-  let opts := Nat.land folded (fopts l3 p F)
-  pickK (fun q k' => k2 l1 l2 q (fcommon F q) k') 160 opts k
-
-noncomputable def quick3 (l1 l2 l3 p F : Nat) (k : Bool) : Bool :=
-  if p ≤ 2^64 then quick3Size 64 l1 l2 l3 p F k else
-  if p ≤ 2^96 then quick3Size 96 l1 l2 l3 p F k else
-  if p ≤ 2^128 then quick3Size 128 l1 l2 l3 p F k else
-  if p ≤ 2^160 then quick3Size 160 l1 l2 l3 p F k else
-    k3 l1 l2 l3 p F k
-
-noncomputable def quick4 (l1 l2 l3 l4 : Nat) := levelK (quick3 l1 l2 l3) l4
-noncomputable def quick5 (l1 l2 l3 l4 l5 : Nat) := levelK (quick4 l1 l2 l3 l4) l5
-namespace N159
-
-theorem quick3Size_mono (s l1 l2 l3 : Nat) : Mono (quick3Size s l1 l2 l3) := by
-  intro p F
-  unfold quick3Size
-  apply pickK_true
-  intro b
-  apply k2_mono
-
-theorem quick3_mono (l1 l2 l3 : Nat) : Mono (quick3 l1 l2 l3) := by
-  intro p F
-  unfold quick3
-  split_ifs
-  · exact quick3Size_mono 64 l1 l2 l3 p F
-  · exact quick3Size_mono 96 l1 l2 l3 p F
-  · exact quick3Size_mono 128 l1 l2 l3 p F
-  · exact quick3Size_mono 160 l1 l2 l3 p F
-  · exact k3_mono l1 l2 l3 p F
-
-theorem quick3Size_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd)
-    (hi s F : Nat) (hs : s ≤ 160) (le : hi ≤ s) (st : St A 3 hi F) (k : Bool) :
-    quick3Size s (2^(bd 1)) (2^(bd 2)) (2^(bd 3)) (2^hi) F k = true := by
-  obtain ⟨x,y,z,hx,hxh,hy,hyx,hz,hzy,hf,hyf,hzf,st2⟩ := triple_candidates c st
-  have opt := fopts_bit hx hxh hf
-  let opts := fopts (2^(bd 3)) (2^hi) F
-  have hb : opts < 2^s := by
-    apply lt_of_lt_of_le _ (Nat.pow_le_pow_right (by decide : 0 < 2) le)
-    change (F >>> 1450) &&& (2^hi - 2^(bd 3)) < 2^hi
-    apply lt_of_le_of_lt Nat.and_le_right
-    exact Nat.sub_lt (Nat.two_pow_pos _) (Nat.two_pow_pos _)
-  have flag := carryFlags_good s (bd 1) (bd 2) x y z F opts hs (by omega) hyx hzy hz hy hb opt hyf hzf
-  change (((carryRaw s (2^(bd 1)) (2^(bd 2)) F &&& laneUnit (2*s+1) s) &&&
-    (opts * laneUnit (2*s) s))).testBit ((2*s+1)*x)=true at flag
-  simp only [Nat.testBit_and, Bool.and_eq_true] at flag
-  have bit : (((carryRaw s (2^(bd 1)) (2^(bd 2)) F &&& laneUnit (2*s+1) s) % (2^(2*s)-1)) &&& opts).testBit x=true := by
-    rw [Nat.testBit_and, folded_rows_bit _ s x (by omega)]
-    simp [flag.1.1,opt,opts]
-  unfold quick3Size
-  apply pickK_complete (i := x) (fun _ => k2_mono _ _ _ _) _ _ _ _ bit
-  intro k'
-  exact k2_complete c x _ st2 k'
-
-theorem quick3_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd) :
-    Complete A 3 (quick3 (2^(bd 1)) (2^(bd 2)) (2^(bd 3))) := by
-  intro hi F st k
-  unfold quick3
-  split_ifs with g64 g96 g128 g160
-  · exact quick3Size_complete c hi 64 F (by decide) ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp g64) st k
-  · exact quick3Size_complete c hi 96 F (by decide) ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp g96) st k
-  · exact quick3Size_complete c hi 128 F (by decide) ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp g128) st k
-  · exact quick3Size_complete c hi 160 F (by decide) ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp g160) st k
-  · exact k3_complete c hi F st k
-
-end N159
-
-
-def nativeLow (s l F : Nat) : Nat :=
-  let unit := laneUnit (2*s+1) s
-  let south := laneUnit (2*s) s
-  let north := laneUnit (2*s+2) s
-  let pos := Nat.land (Nat.shiftRight F 1450) (Nat.sub (Nat.pow 2 (2*s)) 1)
-  let dual := Nat.land (Nat.shiftRight F (1450-s)) (Nat.sub (Nat.pow 2 (2*s)) 1)
-  let base := Nat.mul (Nat.land pos (Nat.sub (Nat.pow 2 s) l)) unit
-  let plus := Nat.mul pos south
-  let minus := Nat.shiftRight (Nat.mul dual north) s
-  Nat.land (Nat.land (triBelow s) base) (Nat.land plus minus)
-
-def leanRaw (s l1 l2 F : Nat) : Nat :=
-  let unit := laneUnit (2*s+1) s
-  let high := Nat.shiftLeft unit s
-  let one := Nat.sub high unit
-  let a := nativeLow s l1 F
-  let two := Nat.land (Nat.land a (Nat.add a one)) (Nat.mul (Nat.sub (Nat.pow 2 s) l2) unit)
-  Nat.shiftRight (Nat.add two one) s
-
-noncomputable def tuned3Size (s l1 l2 l3 p F : Nat) (k : Bool) : Bool :=
-  let m := Nat.sub (Nat.pow 2 (2*s)) 1
-  let done := Nat.mod (Nat.land (leanRaw s l1 l2 F) (laneUnit (2*s+1) s)) m
-  pickK (fun q k' => k2 l1 l2 q (fcommon F q) k') 160 (Nat.land done (fopts l3 p F)) k
-
-noncomputable def tuned3 (l1 l2 l3 p F : Nat) (k : Bool) : Bool :=
-  if Nat.ble p (Nat.pow 2 64) then tuned3Size 64 l1 l2 l3 p F k else
-  if Nat.ble p (Nat.pow 2 96) then tuned3Size 96 l1 l2 l3 p F k else
-  if Nat.ble p (Nat.pow 2 128) then tuned3Size 128 l1 l2 l3 p F k else
-  if Nat.ble p (Nat.pow 2 160) then tuned3Size 160 l1 l2 l3 p F k else
-    k3 l1 l2 l3 p F k
-
-noncomputable def tuned4 (l1 l2 l3 l4 : Nat) := levelK (tuned3 l1 l2 l3) l4
-noncomputable def tuned5 (l1 l2 l3 l4 l5 : Nat) := levelK (tuned4 l1 l2 l3 l4) l5
-
 theorem packRows_congr (w n : Nat) (a b : Nat → Nat) (h : ∀ i<n, a i = b i) :
     packRows w a n = packRows w b n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [packRows, packRows, h n (by omega), ih (fun i hi => h i (by omega))]
 
-theorem lane_and (a b w n : Nat) (hw : 0<w) (ha : a<2^w) (hb : b<2^w) :
-    (a * laneUnit w n) &&& (b * laneUnit w n) = (a &&& b) * laneUnit w n := by
-  rw [mul_laneUnit b, and_pack_rows (a*laneUnit w n) w n _ hw (fun _ _ => hb), mul_laneUnit (a &&& b)]
-  apply packRows_congr
-  intro i hi
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_shiftRight]
-  by_cases hj : j<w
-  · rw [lane_bit a w n i j ha hi hj]
-  · have hlt : b<2^j := hb.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
-    simp [Nat.testBit_lt_two_pow hlt]
+end OMA.SumDistinct9
 
-theorem nativeLow_eq (s l F : Nat) : nativeLow s l F = lowRows s l F := by
-  let w := 2*s+1
-  let u := laneUnit w s
-  let pos := windowBits F 1450 (2*s)
-  let dif := windowBits F (1450-s) (2*s)
-  let a := pos*laneUnit (2*s) s
-  let b := (dif * laneUnit (2*s+2) s) >>> s
-  have lo : pos<2^w := (window_lt F 1450 (2*s)).trans_le (Nat.pow_le_pow_right (by decide) (by dsimp [w]; omega))
-  have ro : (2^s-l:Nat)<2^w := (Nat.sub_le _ _).trans_lt (Nat.pow_lt_pow_right (by decide) (by dsimp [w];omega))
-  change ((triBelow s &&& ((pos &&& (2^s-l))*u)) &&& (a &&& b)) =
-    ((((pos*u &&& a) &&& b) &&& triBelow s) &&& ((2^s-l)*u))
-  rw [← lane_and _ _ w s (by dsimp [w]; omega) lo ro]
-  dsimp only [u]
-  ac_rfl
+namespace OMA.SumDistinct9
+open Finset
 
-theorem leanRaw_eq (s l1 l2 F : Nat) : leanRaw s l1 l2 F = carryRaw s l1 l2 F := by
-  let unit := laneUnit (2*s+1) s
-  have one : (unit <<< s) - unit = (2^s-1)*unit := by
-    rw [Nat.shiftLeft_eq, Nat.sub_mul, Nat.one_mul, Nat.mul_comm unit]
-  change ((((nativeLow s l1 F &&& (nativeLow s l1 F + ((unit <<< s)-unit))) &&& rowFloor s l2) +
-       ((unit <<< s)-unit)) >>> s) =
-     ((((lowRows s l1 F &&& (lowRows s l1 F + (2^s-1)*unit)) &&& rowFloor s l2) + (2^s-1)*unit) >>> s)
-  rw [one, nativeLow_eq]
+/-- Each positive remaining value z and the gap y-z retain a free bit.
+The least positive free offset therefore gives a lower bound for both summands of y. -/
+noncomputable def adaptivePair (l p F : Nat) (k : Bool) : Bool :=
+  let pos := Nat.shiftRight F 1450
+  let pool := Nat.land pos (Nat.sub p 2)
+  let neg := Nat.land (Nat.shiftRight F 1290) (Nat.sub (Nat.pow 2 160) 1)
+  let first := Nat.gcd pool (Nat.pow 2 160)
+  let ys := Nat.land (Nat.land pool (Nat.sub p l)) (Nat.sub p (Nat.mul first first))
+  pickK (fun r tailK =>
+    let zs := Nat.land (Nat.land pool (Nat.sub r 2))
+      (Nat.land (Nat.div pos r) (Nat.shiftRight (Nat.mul neg r) 160))
+    Nat.rec (motive := fun _ => Bool) tailK (fun _ _ => true) zs) 160 ys k
 
-theorem tuned3Size_eq (s l1 l2 l3 p F : Nat) (k : Bool) :
-    tuned3Size s l1 l2 l3 p F k = quick3Size s l1 l2 l3 p F k := by
-  unfold tuned3Size quick3Size
-  rw [leanRaw_eq]
+theorem adaptivePair_mono (l : Nat) : Mono (adaptivePair l) := by
+  intro p F
+  unfold adaptivePair
+  apply pickK_true
+  intro q
+  generalize Nat.land _ _ = n
+  cases n <;> rfl
 
-theorem tuned3_eq (l1 l2 l3 p F : Nat) (k : Bool) : tuned3 l1 l2 l3 p F k = quick3 l1 l2 l3 p F k := by
-  simp only [tuned3, quick3, Nat.ble_eq, tuned3Size_eq]
-  rfl
+private theorem gcd_floor_of_bit {v i : Nat} (h : v.testBit i = true) :
+    ∃ t, Nat.gcd v (2^160) = 2^t ∧ t ≤ i := by
+  obtain ⟨t, _, ht⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (Nat.gcd_dvd_right v (2^160))
+  refine ⟨t,ht,?_⟩
+  obtain ⟨u,hu⟩ := Nat.gcd_dvd_left v (2^160)
+  rw [ht] at hu
+  by_contra! e
+  rw [hu, Nat.testBit_two_pow_mul] at h
+  simp [show ¬t ≤ i by omega] at h
+
+theorem sweepPair_bits {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd)
+    {hi F : Nat} (st : St A 2 hi F) :
+    ∃ y z, bd 2 ≤ y ∧ y < hi ∧ y ≤ 159 ∧ 1 ≤ z ∧ z < y ∧
+      F.testBit (1450+y) = true ∧ F.testBit (1450+z) = true ∧
+      F.testBit (1450+(y-z)) = true ∧ F.testBit (1450+z+y) = true ∧
+      F.testBit (1450+z-y) = true := by
+  obtain ⟨B,P,cardB,subB,subP,dis,free,upper⟩ := st
+  have neB : B.Nonempty := card_pos.mp (by omega)
+  let y := B.max' neB
+  have yB : y ∈ B := max'_mem _ _
+  have yP : y ∉ P := disjoint_left.mp dis yB
+  have rB : (B.erase y).card = 1 := by rw [card_erase_of_mem yB, cardB]
+  have neR : (B.erase y).Nonempty := card_pos.mp (by omega)
+  let z := (B.erase y).max' neR
+  have zr : z ∈ B.erase y := max'_mem _ _
+  have zB := (mem_erase.mp zr).2
+  have zP : z ∉ P := disjoint_left.mp dis zB
+  have zy : z < y := lt_of_le_of_ne (le_max' B z zB) (mem_erase.mp zr).1
+  have rz := c.2.2.2 B subB neB (by omega)
+  rw [cardB] at rz
+  have fy : (fcommon F (2^z)).testBit (1450+y) = true :=
+    free_allowed c (insert_subset_iff.mpr ⟨subB zB,subP⟩) (free_insert free zP)
+      (by simp [ne_of_gt zy,yP]) (subB yB)
+  have fz : (fcommon F (2^y)).testBit (1450+z) = true :=
+    free_allowed c (insert_subset_iff.mpr ⟨subB yB,subP⟩) (free_insert free yP)
+      (by simp [ne_of_lt zy,zP]) (subB zB)
+  rw [fcommon_bit] at fy fz
+  simp only [Bool.and_eq_true] at fy fz
+  exact ⟨y,z,rz,upper y yB,(mem_Icc.mp (c.1.1 (subB yB))).2,
+    (mem_Icc.mp (c.1.1 (subB zB))).1,zy,fy.1.1,fz.1.1,
+    (show 1450+(y-z)=1450+y-z by omega) ▸ fy.1.2.2,
+    (show 1450+z+y=y+(1450+z) by omega) ▸ fz.2,fz.1.2.2⟩
+
+theorem adaptivePair_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd) :
+    Complete A 2 (adaptivePair (2^(bd 2))) := by
+  intro hi F state k
+  obtain ⟨y,z,ylo,yhi,y159,zpos,zy,byy,bzz,bdif,bsum,bneg⟩ := sweepPair_bits c state
+  let pool := (F >>> 1450) &&& (2^hi - 2)
+  have pb (j : Nat) (lo : 1 ≤ j) (up : j < hi) (b : F.testBit (1450+j) = true) :
+      pool.testBit j = true := fopts_bit (lo := 1) lo up b
+  have pz := pb z zpos (by omega) bzz
+  have py := pb y (by omega) yhi byy
+  have pd := pb (y-z) (by omega) (by omega) bdif
+  obtain ⟨m,hm,mz⟩ := gcd_floor_of_bit pz
+  obtain ⟨m',hm',md⟩ := gcd_floor_of_bit pd
+  have mm : m=m' := (Nat.pow_right_injective (by decide : 2 ≤ 2)) (hm.symm.trans hm')
+  have cut : (pool.gcd (2^160)) * (pool.gcd (2^160)) = 2^(m+m) := by rw [hm, pow_add]
+  have eligible : ((pool &&& (2^hi-2^(bd 2))) &&& (2^hi - pool.gcd (2^160)*pool.gcd (2^160))).testBit y = true := by
+    rw [cut, Nat.testBit_and, Nat.testBit_and]
+    simp [py,rankWindow_bit (s := hi) ylo yhi,
+      rankWindow_bit (s := hi) (show m+m ≤ y by omega) yhi]
+  let neg := (F >>> 1290) &&& (2^160-1)
+  have nb : neg.testBit (160+z-y) = true := by
+    rw [show neg = (F >>> 1290) &&& (2^160-1) by rfl, Nat.testBit_and,
+      Nat.testBit_two_pow_sub_one,Nat.testBit_shiftRight,show 1290+(160+z-y)=1450+z-y by omega]
+    simp [bneg, show 160+z-y < 160 by omega]
+  unfold adaptivePair
+  apply pickK_complete (i := y) ?_ ?_ _ _ _ eligible
+  · intro r
+    generalize Nat.land _ _ = n
+    cases n <;> rfl
+  · intro k'
+    let zs := (pool &&& (2^y - 2)) &&&
+      (((F >>> 1450) / 2^y) &&& ((neg * 2^y) >>> 160))
+    have zb : zs.testBit z = true := by
+      simp only [zs,Nat.testBit_and,Nat.testBit_div_two_pow,Nat.testBit_shiftRight,
+        Nat.testBit_mul_two_pow]
+      have win : (2^y-2:Nat).testBit z = true := rankWindow_bit (s := y) zpos zy
+      simpa [pz,win,nb,show y ≤ 160+z by omega,Nat.add_assoc] using bsum
+    change Nat.rec (motive := fun _ => Bool) k' (fun _ _ => true) zs = true
+    cases e : zs with
+    | zero => rw [e] at zb; simp at zb
+    | succ n => rfl
+
+end OMA.SumDistinct9
+
+namespace OMA.SumDistinct9
+open Finset
+
+def sweepTriangle (s n : Nat) : Nat :=
+  packRows (s+n+1) (fun i => 2^(s-n+i)-1) n
+
+/-- Row i represents the choice x = s-n+i. The three windows test the offsets y, y+x and y-x. -/
+def sweepRows (s n F : Nat) : Nat :=
+  let a := s-n
+  let w := s+n+1
+  let u := laneUnit w n
+  let pos := Nat.land (Nat.shiftRight F 1450) (Nat.sub (Nat.pow 2 s) 2)
+  let plus := windowBits F (1450+a) (s+n)
+  let dif := windowBits F (1450-s) (s+n)
+  let xy := Nat.land (Nat.mul plus (laneUnit (s+n) n))
+    (Nat.shiftRight (Nat.mul dif (laneUnit (s+n+2) n)) n)
+  Nat.land (Nat.land (Nat.mul pos u) (sweepTriangle s n)) xy
+
+def sweepFlags (s n l F : Nat) : Nat :=
+  let unit := laneUnit (s+n+1) n
+  let ones := Nat.sub (Nat.shiftLeft unit s) unit
+  let row := sweepRows s n F
+  let two := Nat.land (Nat.land row (Nat.add row ones)) (Nat.mul (Nat.sub (Nat.pow 2 s) l) unit)
+  Nat.shiftLeft (Nat.mod (Nat.land (Nat.shiftRight (Nat.add two ones) s) unit)
+    (Nat.sub (Nat.pow 2 (s+n)) 1)) (s-n)
+
+private theorem sweepTriangle_bounds (s n : Nat) (hn : n ≤ s) (i : Nat) (hi : i<n) :
+    2^(s-n+i)-1 < (2:Nat)^s := by
+  have h : 2^(s-n+i) ≤ (2:Nat)^s := Nat.pow_le_pow_right (by decide) (by omega)
+  have e := Nat.two_pow_pos (s-n+i)
+  omega
+
+private theorem sweepRows_small {s n F : Nat} (hn : n ≤ s) :
+    ∃ f : Nat → Nat, sweepRows s n F = packRows (s+n+1) f n ∧ ∀ i<n, f i<2^s := by
+  let w := s+n+1
+  have hw : (2:Nat)^s ≤ 2^w := Nat.pow_le_pow_right (by decide) (by dsimp [w]; omega)
+  let base := (F >>> 1450 &&& 2^s-2) * laneUnit w n
+  let xy := (windowBits F (1450+(s-n)) (s+n) * laneUnit (s+n) n) &&&
+    ((windowBits F (1450-s) (s+n) * laneUnit (s+n+2) n) >>> n)
+  let X := base &&& xy
+  let f := fun i => 2^(s-n+i)-1
+  have fs i (hi : i<n) : f i < 2^s := sweepTriangle_bounds s n hn i hi
+  refine ⟨fun i => (X >>> (w*i)) &&& f i, ?_, fun i hi => lt_of_le_of_lt Nat.and_le_right (fs i hi)⟩
+  have h : sweepRows s n F = X &&& packRows w f n := by
+    change (base &&& packRows w f n) &&& xy = (base &&& xy) &&& packRows w f n
+    ac_rfl
+  rw [h]
+  exact and_pack_rows X w n f (by dsimp [w]; omega) fun i hi => (fs i hi).trans_le hw
+
+private theorem sweepRows_bit {s n x y F : Nat} (hn : n ≤ s) (hs : s ≤ 160)
+    (hx : x<s) (bot : s-n ≤ x) (hy : y<x) (positive : 1 ≤ y)
+    (hf : (fcommon F (2^x)).testBit (1450+y)=true) :
+    (sweepRows s n F).testBit ((s+n+1)*(x-(s-n))+y) = true := by
+  let a := s-n
+  let t := x-a
+  let w := s+n+1
+  have ta : t+a=x := by dsimp [t,a];omega
+  have ts : t<n := by dsimp [t,a];omega
+  have yw : y<w := by dsimp [w];omega
+  have ys : y<s := by omega
+  rw [fcommon_bit] at hf
+  simp only [Bool.and_eq_true] at hf
+  let q := (F >>> 1450) &&& (2^s-2)
+  have qw : q < 2^w := by
+    apply lt_of_le_of_lt Nat.and_le_right
+    exact ((Nat.sub_le _ _).trans_lt (Nat.pow_lt_pow_right (by decide : 1 < (2:Nat)) (by dsimp [w]; omega)))
+  have pq : (q * laneUnit w n).testBit (w*t+y) = true := by
+    rw [lane_bit _ _ _ _ _ qw ts yw]
+    change ((F >>> 1450) &&& (2^s-2)).testBit y = true
+    have rank : ((2:Nat)^s-2).testBit y = true := rankWindow_bit positive ys
+    simp [Nat.testBit_and,Nat.testBit_shiftRight,hf.1.1,rank]
+  have tri : (sweepTriangle s n).testBit (w*t+y) = true := by
+    unfold sweepTriangle
+    have hpow : (2:Nat)^s ≤ 2^w := Nat.pow_le_pow_right (by decide) (by dsimp [w]; omega)
+    rw [packRows_bit w n _ (fun i hi => (sweepTriangle_bounds s n hn i hi).trans_le hpow) ts yw,
+      Nat.testBit_two_pow_sub_one]
+    exact decide_eq_true (by dsimp [a] at ta; omega)
+  have plus : (windowBits F (1450+a) (s+n) * laneUnit (s+n) n).testBit (w*t+y) = true := by
+    rw [show w*t+y = (s+n)*t+(t+y) by dsimp [w];ring,
+      lane_bit _ _ _ _ _ (window_lt ..) ts (by omega), window_bit _ _ _ _ (by omega),
+      show 1450+a+(t+y) = x+(1450+y) by omega]
+    exact hf.2
+  have minus : ((windowBits F (1450-s) (s+n) * laneUnit (s+n+2) n) >>> n).testBit (w*t+y) = true := by
+    have bounds : windowBits F (1450-s) (s+n) < 2^(s+n+2) :=
+      (window_lt ..).trans_le (Nat.pow_le_pow_right (by decide) (by omega))
+    rw [Nat.testBit_shiftRight,show n+(w*t+y) = (s+n+2)*t+(n+y-t) by
+      have e : (s+n+2)*t = w*t+t := by dsimp [w];ring
+      omega, lane_bit _ _ _ _ _ bounds ts (by omega),
+      window_bit _ _ _ _ (by omega), show 1450-s+(n+y-t) = 1450+y-x by dsimp [a] at ta; omega]
+    exact hf.1.2.2
+  change (((q * laneUnit w n) &&& sweepTriangle s n) &&&
+    ((windowBits F (1450+a) (s+n) * laneUnit (s+n) n) &&&
+      ((windowBits F (1450-s) (s+n) * laneUnit (s+n+2) n) >>> n))).testBit (w*t+y) = true
+  simp only [Nat.testBit_and,pq,tri,plus,minus,Bool.true_and]
+
+private theorem sweepFold (X w n i : Nat) (hn : 0<w) (hi : i<n) (hw : n+1 ≤ w) :
+    ((X &&& laneUnit (w+1) n) % (2^w-1)).testBit i = X.testBit ((w+1)*i) := by
+  let f := fun i => if X.testBit ((w+1)*i) then 1 else 0
+  have small (j : Nat) : f j < 2^1 := by dsimp [f];split <;> decide
+  have win := and_pack_rows X (w+1) n (fun _ => 1) (by omega)
+    (fun _ _ => Nat.one_lt_two_pow (by omega))
+  change X &&& laneUnit (w+1) n = _ at win
+  have eqf : X &&& laneUnit (w+1) n = packRows (w+1) f n := by
+    rw [win]
+    apply packRows_congr
+    intro j _
+    change (X >>> ((w+1)*j)) &&& 1 = if X.testBit ((w+1)*j) then 1 else 0
+    rw [Nat.and_one_is_mod]
+    have hbit := Nat.testBit_shiftRight (i := (w+1)*j) X (j := 0)
+    simp only [Nat.testBit_zero,Nat.add_zero] at hbit
+    have modlim := Nat.mod_lt (X >>> ((w+1)*j)) (by decide : 0 < 2)
+    split <;> rename_i hb
+    · rw [hb] at hbit
+      exact of_decide_eq_true hbit
+    · have v := of_decide_eq_false (hbit.trans (Bool.eq_false_iff.mpr hb))
+      omega
+  have same : ∀ k, packRows (w+1) f k ≡ packRows 1 f k [MOD (2^w-1)] := by
+    have h0 : (2:Nat)^w ≡ 1 [MOD (2^w-1)] := Nat.modEq_sub Nat.one_le_two_pow
+    have h1 : (2:Nat)^(w+1) ≡ (2:Nat)^1 [MOD (2^w-1)] := by simpa [pow_succ] using h0.mul_right 2
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      have h2 : (2:Nat)^((w+1)*k) ≡ (2:Nat)^(1*k) [MOD (2^w-1)] := by simpa only [pow_mul] using h1.pow k
+      simpa only [packRows] using (h2.mul_right (f k)).add ih
+  have hm := same n
+  have powlim : (2:Nat)^(n+1) ≤ 2^w := Nat.pow_le_pow_right (by decide) hw
+  rw [pow_succ] at powlim
+  have fit : packRows 1 f n < 2^w-1 := by
+    have bound := packRows_lt 1 n f (fun j _ => small j)
+    simp only [one_mul] at bound
+    omega
+  change packRows (w+1) f n % (2^w-1) = packRows 1 f n % (2^w-1) at hm
+  rw [Nat.mod_eq_of_lt fit] at hm
+  rw [eqf,hm]
+  have bit := packRows_bit 1 n f (fun j _ => small j) hi (by decide : 0<1)
+  simp only [one_mul,Nat.add_zero] at bit
+  rw [bit]
+  cases h : X.testBit ((w+1)*i) <;> simp [f,h]
+
+theorem sweepFlags_bit {s n l x y z F : Nat} (hn : n ≤ s) (hs : s ≤ 160) (hx : x<s)
+    (hb : s-n ≤ x) (hy : y<x) (hz : z<y) (hp : 1 ≤ z) (hl : l ≤ y)
+    (byy : (fcommon F (2^x)).testBit (1450+y) = true)
+    (bzz : (fcommon F (2^x)).testBit (1450+z) = true) : (sweepFlags s n (2^l) F).testBit x = true := by
+  let t := x-(s-n)
+  let w := s+n+1
+  let a := sweepRows s n F
+  let unit := laneUnit w n
+  let ones := (2^s-1)*unit
+  have eqOne : unit <<< s-unit = ones := by
+    rw [Nat.shiftLeft_eq, Nat.mul_comm unit, show ones = (2^s-1)*unit by rfl, Nat.sub_mul, Nat.one_mul]
+  have ht : t<n := by dsimp [t];omega
+  have yw : y<w := by dsimp [w]; omega
+  have zw : z<w := by dsimp [w]; omega
+  have wide : (2:Nat)^s*2 ≤ 2^w := by
+    rw [←Nat.pow_succ]
+    exact Nat.pow_le_pow_right (by decide) (by dsimp [w];omega)
+  have mid : (2:Nat)^s ≤ 2^w := Nat.pow_le_pow_right (by decide) (by dsimp [w];omega)
+  have ys : y<s := by omega
+  have zy := sweepRows_bit hn hs hx hb (by omega : z<x) hp bzz
+  have yy := sweepRows_bit hn hs hx hb hy (by omega : 1≤y) byy
+  change a.testBit (w*t+z) = true at zy
+  change a.testBit (w*t+y) = true at yy
+  obtain ⟨f,af,fs⟩ := sweepRows_small (F := F) hn
+  change a = packRows w f n at af
+  have fw : ∀ i<n, f i<2^w := fun i hi => (fs i hi).trans_le mid
+  have iz := zy
+  have iy := yy
+  rw [af,packRows_bit w n f fw ht zw] at iz
+  rw [af,packRows_bit w n f fw ht yw] at iy
+  have anySmall (g i : Nat) (hg : g<2^s) : g+(2^s-1)<2^w := by omega
+  have carry : (a+ones).testBit (w*t+y) = true := by
+    change (a+(2^s-1)*laneUnit w n).testBit (w*t+y) = true
+    rw [af,mul_laneUnit,pack_add_rows,packRows_bit w n _ (fun i hi => anySmall _ i (fs i hi)) ht yw]
+    have pz := Nat.ge_two_pow_of_testBit iz
+    have tz := Nat.two_pow_pos z
+    have eh : f t+(2^s-1) = 2^s+(f t-1) := by have := Nat.two_pow_pos s; omega
+    rw [eh,Nat.testBit_two_pow_add_gt ys]
+    exact sub_one_retains _ y z hz iz iy
+  let keep := (2^s-2^l)*unit
+  let two := (a &&& (a+ones)) &&& keep
+  have klt : 2^s-2^l < (2:Nat)^s := Nat.sub_lt (Nat.two_pow_pos _) (Nat.two_pow_pos _)
+  have kb : keep.testBit (w*t+y) = true := by
+    change ((2^s-2^l)*laneUnit w n).testBit (w*t+y) = true
+    rw [lane_bit _ _ _ _ _ (klt.trans_le mid) ht yw]
+    exact rankWindow_bit hl ys
+  have ty : two.testBit (w*t+y) = true := by simp [two,Nat.testBit_and,yy,carry,kb]
+  let b := a &&& (a+ones)
+  let g := fun i => (b >>> (w*i)) &&& (2^s-2^l)
+  have tg : two = packRows w g n := by
+    change b &&& ((2^s-2^l)*laneUnit w n) = _
+    rw [mul_laneUnit]
+    exact and_pack_rows b w n _ (by dsimp [w];omega) (fun _ _ => klt.trans_le mid)
+  have gs (i : Nat) : g i < 2^s := lt_of_le_of_lt Nat.and_le_right klt
+  rw [tg,packRows_bit w n g (fun i _ => (gs i).trans_le mid) ht yw] at ty
+  have bit : ((two+ones) >>> s).testBit (w*t) = true := by
+    change ((two+(2^s-1)*laneUnit w n) >>> s).testBit (w*t) = true
+    rw [Nat.testBit_shiftRight,Nat.add_comm s,tg,mul_laneUnit,pack_add_rows,
+      packRows_bit w n _ (fun i _ => anySmall _ i (gs i)) ht (by dsimp [w];omega)]
+    apply Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt
+    · have := Nat.ge_two_pow_of_testBit ty
+      have := Nat.two_pow_pos y
+      have := Nat.two_pow_pos s
+      omega
+    · have := gs t
+      rw [Nat.pow_succ]
+      omega
+  let oldTwo := (a &&& (a+(unit <<< s-unit))) &&& keep
+  change (((((oldTwo+(unit <<< s-unit)) >>> s) &&& unit) % (2^(s+n)-1)) <<< (s-n)).testBit x = true
+  have e2 : oldTwo = two := by simp only [oldTwo,two,eqOne]
+  rw [e2,eqOne]
+  change (((((two+ones) >>> s) &&& laneUnit ((s+n)+1) n) % (2^(s+n)-1)) <<< (s-n)).testBit x = true
+  rw [Nat.testBit_shiftLeft]
+  simp only [hb,decide_true,Bool.true_and]
+  rw [sweepFold _ (s+n) n t (by omega) ht (by omega)]
+  exact bit
+
+end OMA.SumDistinct9
+
+namespace OMA.SumDistinct9
+
+private def sweepTable (s n a plusStart difStart u south north tri ones keep low modulus F : Nat) : Nat :=
+  let pos := Nat.land (Nat.shiftRight F 1450) low
+  let plus := Nat.land (Nat.shiftRight F plusStart) modulus
+  let dif := Nat.land (Nat.shiftRight F difStart) modulus
+  let xy := Nat.land (Nat.mul plus south) (Nat.shiftRight (Nat.mul dif north) n)
+  let row := Nat.land (Nat.land (Nat.mul pos u) tri) xy
+  let two := Nat.land (Nat.land row (Nat.add row ones)) keep
+  Nat.shiftLeft (Nat.mod (Nat.land (Nat.shiftRight (Nat.add two ones) s) u) modulus) a
+
+private structure SweepMasks where
+  unit : Nat
+  south : Nat
+  north : Nat
+  tri : Nat
+  ones : Nat
+  keep : Nat
+  low : Nat
+  modulus : Nat
+
+private def sweepMasks (s n l : Nat) : SweepMasks :=
+  let u := laneUnit (s+n+1) n
+  ⟨u, laneUnit (s+n) n, laneUnit (s+n+2) n, sweepTriangle s n,
+   Nat.sub (Nat.shiftLeft u s) u, Nat.mul (Nat.sub (Nat.pow 2 s) l) u,
+   Nat.sub (Nat.pow 2 s) 2, Nat.sub (Nat.pow 2 (s+n)) 1⟩
+
+private def sweepWithMasks (s n : Nat) (m : SweepMasks) (F : Nat) : Nat :=
+  sweepTable s n (s-n) (1450+(s-n)) (1450-s) m.unit m.south m.north m.tri
+    m.ones m.keep m.low m.modulus F
+
+private theorem sweepTable_eq (s n l F : Nat) :
+    sweepWithMasks s n (sweepMasks s n l) F = sweepFlags s n l F := rfl
+
+private def sweep64Masks := sweepMasks 64 32 (2^16)
+
+def sweep64 (F : Nat) := sweepWithMasks 64 32 sweep64Masks F
+
+private theorem sweep64_eq (F : Nat) : sweep64 F = sweepFlags 64 32 (2^16) F := by
+  unfold sweep64 sweep64Masks
+  exact sweepTable_eq 64 32 (2^16) F
+
+private def sweep96Masks := sweepMasks 96 64 (2^16)
+
+def sweep96 (F : Nat) := sweepWithMasks 96 64 sweep96Masks F
+
+private theorem sweep96_eq (F : Nat) : sweep96 F = sweepFlags 96 64 (2^16) F := by
+  unfold sweep96 sweep96Masks
+  exact sweepTable_eq 96 64 (2^16) F
+
+private def sweep128Masks := sweepMasks 128 96 (2^16)
+
+def sweep128 (F : Nat) := sweepWithMasks 128 96 sweep128Masks F
+
+private theorem sweep128_eq (F : Nat) : sweep128 F = sweepFlags 128 96 (2^16) F := by
+  unfold sweep128 sweep128Masks
+  exact sweepTable_eq 128 96 (2^16) F
+
+private def sweep160Masks := sweepMasks 160 128 (2^16)
+
+def sweep160 (F : Nat) := sweepWithMasks 160 128 sweep160Masks F
+
+private theorem sweep160_eq (F : Nat) : sweep160 F = sweepFlags 160 128 (2^16) F := by
+  unfold sweep160 sweep160Masks
+  exact sweepTable_eq 160 128 (2^16) F
+
+noncomputable def rectify3 (l2 l3 p F flags : Nat) (k : Bool) : Bool :=
+  pickK (fun q tailK => adaptivePair l2 q (fcommon F q) tailK) 160
+    (Nat.land (Nat.lor (Nat.sub (Nat.pow 2 32) 1) flags) (fopts l3 p F)) k
+
+noncomputable def rect3 (l1 l2 l3 p F : Nat) (k : Bool) : Bool :=
+  if Nat.ble (Nat.pow 2 16) l2 then
+    if Nat.ble p (Nat.pow 2 64) then rectify3 l2 l3 p F (sweep64 F) k else
+    if Nat.ble p (Nat.pow 2 96) then rectify3 l2 l3 p F (sweep96 F) k else
+    if Nat.ble p (Nat.pow 2 128) then rectify3 l2 l3 p F (sweep128 F) k else
+    if Nat.ble p (Nat.pow 2 160) then rectify3 l2 l3 p F (sweep160 F) k else
+      k3 l1 l2 l3 p F k
+  else k3 l1 l2 l3 p F k
 
 namespace N159
 
-theorem tuned3_mono (l1 l2 l3 : Nat) : Mono (tuned3 l1 l2 l3) := by
-  intro p F
-  rw [tuned3_eq]
-  exact quick3_mono l1 l2 l3 p F
+private theorem rectify3_mono (l2 l3 p F flags : Nat) : rectify3 l2 l3 p F flags true = true :=
+  pickK_true (fun q => adaptivePair_mono l2 q (fcommon F q)) _ _
 
-theorem tuned3_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd) :
-    Complete A 3 (tuned3 (2^(bd 1)) (2^(bd 2)) (2^(bd 3))) := by
+theorem rect3_mono (l1 l2 l3 : Nat) : Mono (rect3 l1 l2 l3) := by
+  intro p F
+  unfold rect3
+  split_ifs
+  · exact rectify3_mono l2 l3 p F (sweep64 F)
+  · exact rectify3_mono l2 l3 p F (sweep96 F)
+  · exact rectify3_mono l2 l3 p F (sweep128 F)
+  · exact rectify3_mono l2 l3 p F (sweep160 F)
+  · exact k3_mono l1 l2 l3 p F
+  · exact k3_mono l1 l2 l3 p F
+
+private theorem rectify3_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd)
+    {hi F s : Nat} (st : St A 3 hi F) (hs : s ≤ 160) (hhi : hi ≤ s) (h32 : 32 ≤ s)
+    (rank : 16 ≤ bd 2) (k : Bool) :
+    rectify3 (2^(bd 2)) (2^(bd 3)) (2^hi) F (sweepFlags s (s-32) (2^16) F) k = true := by
+  obtain ⟨x,hx,hhi',xf,st2⟩ := st_step c (by decide : 3 ≤ 8) st
+  obtain ⟨y,z,yl,yx,_,pz,zy,byy,bzz,_,_,_⟩ := sweepPair_bits c st2
+  have xbit : ((2^32-1) ||| sweepFlags s (s-32) (2^16) F).testBit x = true := by
+    rw [Nat.testBit_or,Bool.or_eq_true]
+    by_cases low : x<32
+    · left
+      rw [Nat.testBit_two_pow_sub_one]
+      exact decide_eq_true low
+    · right
+      exact sweepFlags_bit (s := s) (n := s-32) (l := 16) (x := x) (y := y) (z := z)
+        (by omega) hs (by omega) (by omega) yx zy pz (by omega) byy bzz
+  unfold rectify3
+  apply pickK_complete (i := x) (fun q => adaptivePair_mono _ q _) (fun k' => adaptivePair_complete c x _ st2 k')
+  change (((2^32-1) ||| sweepFlags s (s-32) (2^16) F) &&& fopts (2^(bd 3)) (2^hi) F).testBit x = true
+  rw [Nat.testBit_and,xbit, fopts_bit hx hhi' xf]
+  rfl
+
+theorem rect3_complete {A : Finset Nat} {bd : Nat → Nat} (c : Ctx A 159 bd) :
+    Complete A 3 (rect3 (2^(bd 1)) (2^(bd 2)) (2^(bd 3))) := by
   intro hi F st k
-  rw [tuned3_eq]
-  exact quick3_complete c hi F st k
+  unfold rect3
+  split_ifs with rank h64 h96 h128 h160
+  · rw [sweep64_eq]
+    exact rectify3_complete c st (s := 64) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp h64)) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp rank)) k
+  · rw [sweep96_eq]
+    exact rectify3_complete c st (s := 96) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp h96)) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp rank)) k
+  · rw [sweep128_eq]
+    exact rectify3_complete c st (s := 128) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp h128)) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp rank)) k
+  · rw [sweep160_eq]
+    exact rectify3_complete c st (s := 160) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp h160)) (by decide)
+      ((pow_le_pow_iff_right₀ (by decide : 1 < (2:Nat))).mp ((Nat.ble_eq ..).mp rank)) k
+  · exact k3_complete c hi F st k
+  · exact k3_complete c hi F st k
 
 end N159
+end OMA.SumDistinct9
+
+namespace OMA.SumDistinct9
+
+noncomputable def rect4 (l1 l2 l3 l4 : Nat) := levelK (rect3 l1 l2 l3) l4
+noncomputable def rect5 (l1 l2 l3 l4 l5 : Nat) := levelK (rect4 l1 l2 l3 l4) l5
 
 end OMA.SumDistinct9
 
@@ -1927,11 +1992,11 @@ namespace OMA.SumDistinct9.N159
 abbrev maskThree (b a : Nat) := fcommon (PairMask b) (Nat.pow 2 a)
 
 noncomputable def searchFive (b : Nat) :=
-  tuned5 (Nat.pow 2 (finalFloors b 1)) (Nat.pow 2 (finalFloors b 2))
+  rect5 (Nat.pow 2 (finalFloors b 1)) (Nat.pow 2 (finalFloors b 2))
     (Nat.pow 2 (finalFloors b 3)) (Nat.pow 2 (finalFloors b 4)) (Nat.pow 2 (finalFloors b 5))
 
 theorem finalFiveMono (b : Nat) : Mono (searchFive b) :=
-  level_mono (level_mono (tuned3_mono (Nat.pow 2 (finalFloors b 1))
+  level_mono (level_mono (rect3_mono (Nat.pow 2 (finalFloors b 1))
     (Nat.pow 2 (finalFloors b 2)) (Nat.pow 2 (finalFloors b 3))) (Nat.pow 2 (finalFloors b 4)))
     (Nat.pow 2 (finalFloors b 5))
 
@@ -1939,9 +2004,9 @@ set_option maxRecDepth 6000 in
 theorem finalFiveComplete {b : Nat} {A : Finset Nat} (ctx : Ctx A 159 (finalFloors b)) :
     Complete A 5 (searchFive b) := by
   let l := fun r => Nat.pow 2 (finalFloors b r)
-  have hm := tuned3_mono (l 1) (l 2) (l 3)
-  have hc : Complete A 4 (tuned4 (l 1) (l 2) (l 3) (l 4)) :=
-    level_complete (j := 3) ctx (by decide) (tuned3_complete ctx) hm
+  have hm := rect3_mono (l 1) (l 2) (l 3)
+  have hc : Complete A 4 (rect4 (l 1) (l 2) (l 3) (l 4)) :=
+    level_complete (j := 3) ctx (by decide) (rect3_complete ctx) hm
   exact level_complete (j := 4) ctx (by decide) hc (level_mono hm (l 4))
 
 noncomputable def scanFourth (b a lo hi : Nat) :=
@@ -1963,7 +2028,7 @@ end OMA.SumDistinct9.N159
 namespace OMA.SumDistinct9.N159
 
 noncomputable def searchFour (b : Nat) :=
-  tuned4 (Nat.pow 2 (finalFloors b 1)) (Nat.pow 2 (finalFloors b 2))
+  rect4 (Nat.pow 2 (finalFloors b 1)) (Nat.pow 2 (finalFloors b 2))
     (Nat.pow 2 (finalFloors b 3)) (Nat.pow 2 (finalFloors b 4))
 
 noncomputable def scanFifth (b a d lo hi : Nat) :=
@@ -1976,10 +2041,10 @@ set_option maxRecDepth 6000 in
 theorem checkedFifth (b a d lo hi : Nat) (h : Holds (scanFifth b a d lo hi = false)) :
     fifthInterval b a d lo hi := by
   let l := fun r => Nat.pow 2 (finalFloors b r)
-  have hm := tuned3_mono (l 1) (l 2) (l 3)
+  have hm := rect3_mono (l 1) (l 2) (l 3)
   refine Region.checked (searchFour b) ?_ (level_mono hm (l 4)) h.out
   intro A ctx
-  exact level_complete (j := 3) ctx (by decide) (tuned3_complete ctx) hm
+  exact level_complete (j := 3) ctx (by decide) (rect3_complete ctx) hm
 
 theorem coverFourth (b a d : Nat) (h : fifthInterval b a d (finalFloors b 5) d) :
     fourthInterval b a d (d+1) := Region.child (by decide) h
