@@ -5,3 +5,4 @@ import OMAStatements.S_oeis_a375265
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a375265.main := fun _ => rfl
+
