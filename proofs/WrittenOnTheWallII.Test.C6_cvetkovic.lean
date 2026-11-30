@@ -1,43 +1,17 @@
 import FormalConjectures.WrittenOnTheWallII.Test
 
--- Problem: Testing Graph Invariants — C6 cvetkovic
--- Upstream: formal-conjectures FormalConjectures/WrittenOnTheWallII/Test.lean:491 (declaration WrittenOnTheWallII.Test.C6_cvetkovic)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-
+/-! Compute the six-cycle spectrum directly from its adjacency matrix. -/
 
 open Polynomial Matrix SimpleGraph WrittenOnTheWallII.Test
 
-namespace OMA
-
-def M6 : Matrix (Fin 6) (Fin 6) ℝ :=
-  !![0, 1, 0, 0, 0, 1;
-     1, 0, 1, 0, 0, 0;
-     0, 1, 0, 1, 0, 0;
-     0, 0, 1, 0, 1, 0;
-     0, 0, 0, 1, 0, 1;
-     1, 0, 0, 0, 1, 0]
-
-lemma adj_eq : C6.adjMatrix ℝ = M6 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [M6, adjMatrix_apply, cycleGraph_adj] <;> decide
-
-lemma L : M6.charpoly = (({2, -2, 1, 1, -1, -1} : Multiset ℝ).map (X - C ·)).prod := by
-  have h : M6.charmatrix =
-      !![X, -1, 0, 0, 0, -1;
-         -1, X, -1, 0, 0, 0;
-         0, -1, X, -1, 0, 0;
-         0, 0, -1, X, -1, 0;
-         0, 0, 0, -1, X, -1;
-         -1, 0, 0, 0, -1, (X : ℝ[X])] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [M6]
-  rw [Matrix.charpoly, h]
-  simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove, map_ofNat]
-  ring
-
-end OMA
-
+set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.C6_cvetkovic := by
+  have h : (C6.adjMatrix ℝ).charpoly =
+      (({2, -2, 1, 1, -1, -1} : Multiset ℝ).map (X - C ·)).prod := by
+    simp [Matrix.charpoly, Matrix.det_succ_row_zero, Fin.sum_univ_succ,
+      Matrix.charmatrix_apply, Fin.succAbove, map_ofNat, adjMatrix_apply, cycleGraph_adj, C6]
+    norm_num [Fin.ext_iff, Fin.val_neg']
+    ring
   unfold cvetkovic
-  rw [OMA.adj_eq, OMA.L, roots_multiset_prod_X_sub_C]
+  rw [h, roots_multiset_prod_X_sub_C]
   simp [Multiset.countP_eq_card_filter, Multiset.filter_singleton]
