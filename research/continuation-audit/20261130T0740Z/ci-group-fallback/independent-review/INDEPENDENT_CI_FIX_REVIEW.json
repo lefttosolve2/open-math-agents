@@ -1,0 +1,34 @@
+{
+  "result": "PASS",
+  "repository": "tharunekam/open-math-agents",
+  "reviewed_files_sha256": {
+    "tools/git_merge.sh": "1c17bb2a6b1dbb5088ec08400434de10cb09c49b9e2d19a15c1ca945035a1c76",
+    "tests/test_group_commits.py": "d80bb0b4d02ffcb372801fdd5b76d095882e0efade4146e4aa268ce9e3f1f49c"
+  },
+  "author_bytes_unchanged": true,
+  "original_case_matrix_unchanged": 41,
+  "baseline_focused_regression": {
+    "expected_failures": 1,
+    "fixture_errors": 0
+  },
+  "candidate_unittest_methods": 5,
+  "independent_predicate_cases": 20,
+  "independent_recovery_cases": 12,
+  "shared_log_privacy": "PASS",
+  "bash_syntax": "PASS",
+  "external_mutations": false,
+  "limitations": [
+    "Full filtered matrix not run successfully in disk-limited runtime; exact-head CI required.",
+    "Recovery replay uses explicit external-call traces, alongside a real local-Git fixture."
+  ],
+  "evidence_sha256": {
+    "BASELINE_TREE_BINDING.json": "10929a6fa020d894e7e4b7d71c6e424097a8eff3efa49bcae7a20608375c4436",
+    "LOCAL_BASELINE_BINDING.json": "ff74afa3fd526943eb62c582a2cb8b915d0de8264e5cc9b67dcf802a4505c3df",
+    "BASELINE_FOCUSED_INDEPENDENT_REPLAY.log": "fff71773ee72a2f26eb484636c4c736e9b3ef627d7c87e695e6e0efe9d5024c3",
+    "FOCUSED_TEST_REPLAY.log": "100eafdde7b4cad3e83b1c834a6df8e2170a5ad0ceb583f1a268dc9679d81984",
+    "INDEPENDENT_POLICY_REPLAY.json": "c847b6e9271d6ddb2dd539e19e84c8227c242b0cb1c1a8853047c258f29d5e49",
+    "independent_policy_review.py": "b6ce651421347b8f9eb023d0a0a9135f10105ed01e8a82460cb491d760277642",
+    "INDEPENDENT_CI_FIX_REVIEW.md": "70f84f114a428ec58f182c1eb1f87bca945b106b3a53125a143e3ba9cc06194a"
+  },
+  "portable_replay": "python independent_policy_review.py --implementation /path/to/checkout/tools/git_merge.sh --receipt /path/to/new-result.json"
+}

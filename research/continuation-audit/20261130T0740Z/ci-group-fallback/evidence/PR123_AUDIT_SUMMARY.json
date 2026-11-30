@@ -1,0 +1,30 @@
+{
+  "added": 92,
+  "all_changed_blobs_match_reviewed_packet": true,
+  "allowed_prefix": "research/continuation-audit/20261130T0740Z/",
+  "base": "a2e84e16313577c6f3c368337a65aff55477d991",
+  "branch_gate_snapshot": {
+    "clean_state_before_failure": true,
+    "mergeable_before_failure": true,
+    "protected": false,
+    "required_status_checks": [],
+    "rulesets": []
+  },
+  "changed_files": 94,
+  "ci": {
+    "conclusion": "failure",
+    "failed_step": "Verify group merge commits",
+    "job": 141790757506,
+    "newer_success_not_observed": true,
+    "run": 46402057022
+  },
+  "head": "61233f7ddf2a10fecc5f7369d67ff6249d9f0620",
+  "modified": 2,
+  "pr": 123,
+  "remote_mutations": false,
+  "repository": "tharunekam/open-math-agents",
+  "source_status": "Historical no-run snapshot superseded by failed exact-head CI; old PR114 success is inapplicable.",
+  "status": "ALLOWLIST_PASS_EXACT_HEAD_CI_FAILED",
+  "workflow_blob": "3510b31b9cea2b59abf5aa9d731747a6d9195c33",
+  "workflow_dispatch": false
+}

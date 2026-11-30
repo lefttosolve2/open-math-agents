@@ -143,6 +143,8 @@ The separately reviewed `math/erdos827/parity-fans/` packet proves that at most 
 
 This theorem rules out the particular earlier inventories assigning a C36 saturated fan to all 37 apices. It does **not** eliminate the numerical alternatives. Eight k=0 apices and twenty-nine k=2 apices retain the listed global counts and K=58, with only 29 apices carrying saturated fans. The two clean-five allocations fit with slack 317 and 225, respectively. Replacing a C36 by C5+C31 also preserves the compared local scalar quantities. The independent review checks the universal proof, binary ranks and integer minors, the exceptional-support argument, and those explicit escape inventories. None supplies a compatible global coloring or Euclidean realization. Additional even-cycle relations and complete geometric compatibility remain to be established.
 
+The subsequent `binary-labels/` assessment adds a constraint on both 29-apex path groupings. In a genuine edge partition of K36 into cycles and exactly eighteen two-edge paths, every vertex occurs as a path endpoint exactly once and must belong to a cycle; otherwise one edge would repeat. Because these inventories have only even cycles, their global even-cycle support space W must have binary rank between 32 and 34. Its even-weight perpendicular code on the eight exceptional apices has dimension between 2 and 4 and minimum distance at least four. Independent enumeration checks all 1,225 two-dimensional codes, the four allowed nonzero-color multiplicity types, and both local graph inventories. The 29 full-fan rows therefore need at least three additional independent thin-cycle relations. An explicit ambient binary space with color counts 29,4,4,0 still satisfies the derived conditions; it does not construct the actual cycle partitions or geometric points. The exact two-edge-path hypothesis is retained, with a K4 longer-path example showing why it cannot simply be dropped.
+
 The original GP37 theorem and H3 remain open in this work. Neither a feasible numerical relaxation nor a small general-position configuration is a counterexample to that theorem.
 
 ### Additional portable replays
@@ -160,6 +162,24 @@ python3 math/erdos827/endpoint-relaxation/independent_endpoint_review.py
 python3 math/erdos827/endpoint-relaxation/next-link/independent_wedge_review.py
 python3 math/erdos827/two-ring-counterexample/independent_gp9_review.py
 python3 math/erdos827/parity-fans/independent_parity_review.py
+python3 math/erdos827/binary-labels/independent_binary_label_review.py
 ```
 
 These new replays use standard-library Python and verify the bound author/source hashes. The mathematical explanations establish the uniform claims; selected finite examples alone are not used as their proofs. All original source files and earlier published certificates are preserved.
+
+
+## CI classification repair found during integration
+
+The first exact-head test of follow-up PR123 failed in the existing group-commit test: an ordinary hook refusal was labeled `policy-refusal` instead of `other-refusal`. The old shell pattern matched any occurrence of the digits 403 in the entire Git diagnostic, including a commit ID or remote path. A real local-Git fixture with `server-403.git` reproduces the mismatch deterministically. The hosted log did not preserve the original complete push diagnostic, so it does not identify which particular incidental substring caused that run's failure.
+
+The separate implementation commit `be55314db15fc81fbf1a3fbc586d3fda7c19bb85` changes only repository-root `tools/git_merge.sh` and `tests/test_group_commits.py`. One silent predicate recognizes explicit HTTP 403 and existing protected-branch/repository-rule messages, and both fallback classification and transport recovery use it. Real refusals, exact-head checks, opt-in controls, the same-tip retry, the no-force rule and bounded shared logging remain enforced. The shell script retains its executable mode. The full original 41-case test matrix is unchanged; the new tests add the deliberate path-digit regression and fifteen genuine/incidental diagnostic cases.
+
+`ci-group-fallback/` preserves the failed exact-head evidence, deterministic baseline failure, five passing focused test methods, actual loopback Git HTTP 403 check, source bindings, patch, and independent review. The separate reviewer exercises twenty diagnostic cases, twelve recovery cases, syntax and shared-log privacy. The original complete matrix could not pass in the local environment because its unchanged 4096-MB disk guard was unmet and bc was absent. Its hosted exact-head run remains the integration gate; the frozen local reviews do not claim that gate had already passed.
+
+The archived notes retain their original isolated-workspace terminology. The repaired implementation is at the repository-root paths above, rather than duplicated as a candidate checkout in this archive. From a checkout containing the repair, the focused production replay is:
+
+```sh
+python3 research/continuation-audit/20261130T0740Z/ci-group-fallback/independent-review/independent_policy_review.py --implementation tools/git_merge.sh
+```
+
+That replay reads the actual supplied files and reports their hashes if a new receipt is requested. Compare those hashes to the frozen candidate manifest when replaying this exact repair. No live worker ownership, registered mathematical target, proof checker, or workflow definition is changed by this fix.

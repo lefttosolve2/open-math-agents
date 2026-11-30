@@ -1,0 +1,19 @@
+{
+  "scope": "Only the two listed implementation/test files differ; baseline-source identity independently bound to failed merge/current main.",
+  "files": [
+    {
+      "path": "tools/git_merge.sh",
+      "bytes": 33307,
+      "sha256": "1c17bb2a6b1dbb5088ec08400434de10cb09c49b9e2d19a15c1ca945035a1c76",
+      "git_blob": "336aadf10899dbaf2c48bacb704fbb7ba0d5e39a"
+    },
+    {
+      "path": "tests/test_group_commits.py",
+      "bytes": 26729,
+      "sha256": "d80bb0b4d02ffcb372801fdd5b76d095882e0efade4146e4aa268ce9e3f1f49c",
+      "git_blob": "96abcf148567b50d6fb67fd7cc9047f3d0a6ccbf"
+    }
+  ],
+  "patch_sha256": "03b67c0f3608b76681015fa643fb0a95e6d8889ef8c2577413988d88a2a1529d",
+  "status": "Frozen for independent review; no remote mutation"
+}

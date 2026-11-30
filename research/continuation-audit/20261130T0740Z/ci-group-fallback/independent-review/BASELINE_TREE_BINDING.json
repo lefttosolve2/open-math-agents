@@ -1,0 +1,76 @@
+{
+  "kind": "independent exact-commit Git tree baseline binding",
+  "repository": "tharunekam/open-math-agents",
+  "synthetic_merge": {
+    "sha": "80a0aa4af9fe905ccf24d1d35044b4f72313fe99",
+    "tree": "06c07eb8ad6866b82b3b0ccc05cfcee08d0532b1",
+    "parents": [
+      "a2e84e16313577c6f3c368337a65aff55477d991",
+      "61233f7ddf2a10fecc5f7369d67ff6249d9f0620"
+    ]
+  },
+  "observed_main": {
+    "sha": "a2e84e16313577c6f3c368337a65aff55477d991",
+    "tree": "dbb456ba2c1189b6414d2c29a0cb08b2f24e6d99"
+  },
+  "merge_subtrees": [
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2d117b7b97b15425724541c73b65527c9354538f"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7b9b5e2428979ed985296e9095d264c2f8d2a72f"
+    }
+  ],
+  "main_subtrees": [
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2d117b7b97b15425724541c73b65527c9354538f"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7b9b5e2428979ed985296e9095d264c2f8d2a72f"
+    }
+  ],
+  "files": [
+    {
+      "path": "tools/git_merge.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "491ca46467a29c0af7f909c23c8ef4b9d44cb9b8",
+      "size": 32747
+    },
+    {
+      "path": "tools/group_commits.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13d6a400d105218d6544164ec006717994100e52",
+      "size": 5489
+    },
+    {
+      "path": "tools/prooflen.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "989a33b2cd9cbda33b76a0ce6d33d7b39129a264",
+      "size": 1726
+    },
+    {
+      "path": "tests/test_group_commits.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9b07b9d8dfc9d20463ff1d77dff3395bad00b25",
+      "size": 24235
+    }
+  ],
+  "conclusion": "The tools and tests subtrees, and all four relevant baseline blobs, are identical at the failed synthetic merge and observed main.",
+  "read_method": "Read-only Git commit and non-recursive Git tree API; no contents endpoint and no remote mutation."
+}

@@ -1,0 +1,7 @@
+{
+  "actual_git_probe": "REAL_GIT_HTTP403.json",
+  "policy_refusal_returncode": 0,
+  "stdout": "",
+  "stderr": "",
+  "passed": true
+}

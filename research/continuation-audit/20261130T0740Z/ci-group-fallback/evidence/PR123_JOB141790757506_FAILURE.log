@@ -1,0 +1,306 @@
+﻿2026-11-30T10:39:33.5033097Z Current runner version: '2.338.2'
+2026-11-30T10:39:33.5055780Z ##[group]Runner Image Provisioner
+2026-11-30T10:39:33.5056558Z Hosted Compute Agent
+2026-11-30T10:39:33.5057055Z Version: 20261111.635
+2026-11-30T10:39:33.5057570Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T10:39:33.5058231Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T10:39:33.5058788Z Worker ID: {2f1d75a5-90f4-40bb-b1f4-f2ce5fd515cb}
+2026-11-30T10:39:33.5059343Z Region: centralus
+2026-11-30T10:39:33.5059856Z Cloud: Azure
+2026-11-30T10:39:33.5060306Z ##[endgroup]
+2026-11-30T10:39:33.5061820Z ##[group]Operating System
+2026-11-30T10:39:33.5062336Z Ubuntu
+2026-11-30T10:39:33.5062753Z 26.04.1
+2026-11-30T10:39:33.5063378Z LTS
+2026-11-30T10:39:33.5063803Z ##[endgroup]
+2026-11-30T10:39:33.5064331Z ##[group]Runner Image
+2026-11-30T10:39:33.5064840Z Image: ubuntu-26.04
+2026-11-30T10:39:33.5065301Z Version: 20261122.9.1
+2026-11-30T10:39:33.5066379Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-30T10:39:33.5067666Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-30T10:39:33.5068446Z ##[endgroup]
+2026-11-30T10:39:33.5069389Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T10:39:33.5070970Z Contents: read
+2026-11-30T10:39:33.5071487Z Metadata: read
+2026-11-30T10:39:33.5072026Z ##[endgroup]
+2026-11-30T10:39:33.5074280Z Secret source: Actions
+2026-11-30T10:39:33.5075104Z Cache mode: write
+2026-11-30T10:39:33.5075711Z Prepare workflow directory
+2026-11-30T10:39:33.5389310Z Prepare all required actions
+2026-11-30T10:39:33.5429953Z Getting action download info
+2026-11-30T10:39:33.7946798Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T10:39:33.9270480Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-30T10:39:34.1096392Z Complete job name: test
+2026-11-30T10:39:34.1874135Z ##[group]Run actions/checkout@v4
+2026-11-30T10:39:34.1874893Z with:
+2026-11-30T10:39:34.1875276Z   repository: tharunekam/open-math-agents
+2026-11-30T10:39:34.1878736Z   token: ***
+2026-11-30T10:39:34.1879091Z   ssh-strict: true
+2026-11-30T10:39:34.1879442Z   ssh-user: git
+2026-11-30T10:39:34.1879797Z   persist-credentials: true
+2026-11-30T10:39:34.1880189Z   clean: true
+2026-11-30T10:39:34.1880553Z   sparse-checkout-cone-mode: true
+2026-11-30T10:39:34.1880967Z   fetch-depth: 1
+2026-11-30T10:39:34.1881318Z   fetch-tags: false
+2026-11-30T10:39:34.1881683Z   show-progress: true
+2026-11-30T10:39:34.1882044Z   lfs: false
+2026-11-30T10:39:34.1882371Z   submodules: false
+2026-11-30T10:39:34.1882728Z   set-safe-directory: true
+2026-11-30T10:39:34.1883254Z   allow-unsafe-pr-checkout: false
+2026-11-30T10:39:34.1883841Z ##[endgroup]
+2026-11-30T10:39:34.3974331Z Syncing repository: tharunekam/open-math-agents
+2026-11-30T10:39:34.3976616Z ##[group]Getting Git version info
+2026-11-30T10:39:34.3977690Z Working directory is '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T10:39:34.3979106Z [command]/usr/bin/git version
+2026-11-30T10:39:34.3985237Z git version 2.56.1
+2026-11-30T10:39:34.4000719Z ##[endgroup]
+2026-11-30T10:39:34.4012165Z Temporarily overriding HOME='/home/runner/work/_temp/22468d1a-91ad-4a01-bafd-52a3ae114729' before making global git config changes
+2026-11-30T10:39:34.4013951Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:39:34.4016191Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T10:39:34.4294023Z Deleting the contents of '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T10:39:34.4297173Z ##[group]Initializing the repository
+2026-11-30T10:39:34.4301720Z [command]/usr/bin/git init /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T10:39:34.4378568Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T10:39:34.4379573Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T10:39:34.4380729Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T10:39:34.4381482Z hint: call:
+2026-11-30T10:39:34.4381872Z hint:
+2026-11-30T10:39:34.4382337Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T10:39:34.4383255Z hint:
+2026-11-30T10:39:34.4384009Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T10:39:34.4385158Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T10:39:34.4386083Z hint:
+2026-11-30T10:39:34.4386636Z hint: 	git branch -m <name>
+2026-11-30T10:39:34.4387241Z hint:
+2026-11-30T10:39:34.4387829Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T10:39:34.4388698Z Initialized empty Git repository in /home/runner/work/open-math-agents/open-math-agents/.git/
+2026-11-30T10:39:34.4395938Z [command]/usr/bin/git remote add origin https://github.com/tharunekam/open-math-agents
+2026-11-30T10:39:34.4445896Z ##[endgroup]
+2026-11-30T10:39:34.4446521Z ##[group]Disabling automatic garbage collection
+2026-11-30T10:39:34.4449024Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T10:39:34.4477542Z ##[endgroup]
+2026-11-30T10:39:34.4478141Z ##[group]Setting up auth
+2026-11-30T10:39:34.4483386Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:39:34.4510938Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:39:34.4852330Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:39:34.4882211Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:39:34.5122009Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T10:39:34.5152554Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T10:39:34.5418538Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T10:39:34.5504968Z ##[endgroup]
+2026-11-30T10:39:34.5506035Z ##[group]Fetching the repository
+2026-11-30T10:39:34.5515471Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +80a0aa4af9fe905ccf24d1d35044b4f72313fe99:refs/remotes/pull/123/merge
+2026-11-30T10:40:01.7943109Z From https://github.com/tharunekam/open-math-agents
+2026-11-30T10:40:01.7944328Z  * [new ref]           80a0aa4af9fe905ccf24d1d35044b4f72313fe99 -> pull/123/merge
+2026-11-30T10:40:01.7947182Z ##[endgroup]
+2026-11-30T10:40:01.7947647Z ##[group]Determining the checkout info
+2026-11-30T10:40:01.7949749Z ##[endgroup]
+2026-11-30T10:40:01.7990526Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T10:40:01.8034920Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T10:40:01.8059377Z ##[group]Checking out the ref
+2026-11-30T10:40:01.8063176Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/123/merge
+2026-11-30T10:40:02.9824391Z Updating files:   7% (4648/63303)
+2026-11-30T10:40:03.0339209Z Updating files:   8% (5065/63303)
+2026-11-30T10:40:03.1362377Z Updating files:   9% (5698/63303)
+2026-11-30T10:40:03.3098655Z Updating files:  10% (6331/63303)
+2026-11-30T10:40:03.3294934Z Updating files:  11% (6964/63303)
+2026-11-30T10:40:03.5221098Z Updating files:  12% (7597/63303)
+2026-11-30T10:40:03.7251240Z Updating files:  13% (8230/63303)
+2026-11-30T10:40:03.8344807Z Updating files:  14% (8863/63303)
+2026-11-30T10:40:03.8754318Z Updating files:  14% (9335/63303)
+2026-11-30T10:40:04.1839013Z Updating files:  15% (9496/63303)
+2026-11-30T10:40:04.3686926Z Updating files:  16% (10129/63303)
+2026-11-30T10:40:04.6029057Z Updating files:  17% (10762/63303)
+2026-11-30T10:40:04.7676886Z Updating files:  18% (11395/63303)
+2026-11-30T10:40:04.8347795Z Updating files:  19% (12028/63303)
+2026-11-30T10:40:04.8891144Z Updating files:  19% (12370/63303)
+2026-11-30T10:40:04.9351633Z Updating files:  20% (12661/63303)
+2026-11-30T10:40:04.9774683Z Updating files:  21% (13294/63303)
+2026-11-30T10:40:05.0240600Z Updating files:  22% (13927/63303)
+2026-11-30T10:40:05.0727509Z Updating files:  23% (14560/63303)
+2026-11-30T10:40:05.1427151Z Updating files:  24% (15193/63303)
+2026-11-30T10:40:05.1976788Z Updating files:  25% (15826/63303)
+2026-11-30T10:40:05.2546451Z Updating files:  26% (16459/63303)
+2026-11-30T10:40:05.2983888Z Updating files:  27% (17092/63303)
+2026-11-30T10:40:05.3406572Z Updating files:  28% (17725/63303)
+2026-11-30T10:40:05.3927965Z Updating files:  29% (18358/63303)
+2026-11-30T10:40:05.4450098Z Updating files:  30% (18991/63303)
+2026-11-30T10:40:05.5138804Z Updating files:  31% (19624/63303)
+2026-11-30T10:40:05.5863904Z Updating files:  32% (20257/63303)
+2026-11-30T10:40:05.6497467Z Updating files:  33% (20890/63303)
+2026-11-30T10:40:05.6956169Z Updating files:  34% (21524/63303)
+2026-11-30T10:40:05.7535980Z Updating files:  35% (22157/63303)
+2026-11-30T10:40:05.7995105Z Updating files:  36% (22790/63303)
+2026-11-30T10:40:05.8342452Z Updating files:  37% (23423/63303)
+2026-11-30T10:40:05.8496371Z Updating files:  37% (23868/63303)
+2026-11-30T10:40:06.0174593Z Updating files:  38% (24056/63303)
+2026-11-30T10:40:06.0751062Z Updating files:  39% (24689/63303)
+2026-11-30T10:40:06.1492416Z Updating files:  40% (25322/63303)
+2026-11-30T10:40:06.2128991Z Updating files:  41% (25955/63303)
+2026-11-30T10:40:06.3412505Z Updating files:  42% (26588/63303)
+2026-11-30T10:40:06.3776426Z Updating files:  43% (27221/63303)
+2026-11-30T10:40:06.4099173Z Updating files:  44% (27854/63303)
+2026-11-30T10:40:06.4956138Z Updating files:  45% (28487/63303)
+2026-11-30T10:40:06.5850816Z Updating files:  46% (29120/63303)
+2026-11-30T10:40:06.6537049Z Updating files:  47% (29753/63303)
+2026-11-30T10:40:06.7053515Z Updating files:  48% (30386/63303)
+2026-11-30T10:40:06.8444111Z Updating files:  49% (31019/63303)
+2026-11-30T10:40:06.8494245Z Updating files:  49% (31600/63303)
+2026-11-30T10:40:06.8903939Z Updating files:  50% (31652/63303)
+2026-11-30T10:40:06.9369609Z Updating files:  51% (32285/63303)
+2026-11-30T10:40:06.9735787Z Updating files:  52% (32918/63303)
+2026-11-30T10:40:07.0145527Z Updating files:  53% (33551/63303)
+2026-11-30T10:40:07.0540874Z Updating files:  54% (34184/63303)
+2026-11-30T10:40:07.0825083Z Updating files:  55% (34817/63303)
+2026-11-30T10:40:07.1321628Z Updating files:  56% (35450/63303)
+2026-11-30T10:40:07.1826821Z Updating files:  57% (36083/63303)
+2026-11-30T10:40:07.2277097Z Updating files:  58% (36716/63303)
+2026-11-30T10:40:07.2840923Z Updating files:  59% (37349/63303)
+2026-11-30T10:40:07.3333304Z Updating files:  60% (37982/63303)
+2026-11-30T10:40:07.3648724Z Updating files:  61% (38615/63303)
+2026-11-30T10:40:07.4217416Z Updating files:  62% (39248/63303)
+2026-11-30T10:40:07.4470389Z Updating files:  63% (39881/63303)
+2026-11-30T10:40:07.4721844Z Updating files:  64% (40514/63303)
+2026-11-30T10:40:07.4952605Z Updating files:  65% (41147/63303)
+2026-11-30T10:40:07.5187832Z Updating files:  66% (41780/63303)
+2026-11-30T10:40:07.5414665Z Updating files:  67% (42414/63303)
+2026-11-30T10:40:07.5645309Z Updating files:  68% (43047/63303)
+2026-11-30T10:40:07.5890527Z Updating files:  69% (43680/63303)
+2026-11-30T10:40:07.6140983Z Updating files:  70% (44313/63303)
+2026-11-30T10:40:07.6376342Z Updating files:  71% (44946/63303)
+2026-11-30T10:40:07.6601498Z Updating files:  72% (45579/63303)
+2026-11-30T10:40:07.6833792Z Updating files:  73% (46212/63303)
+2026-11-30T10:40:07.7066553Z Updating files:  74% (46845/63303)
+2026-11-30T10:40:07.7299500Z Updating files:  75% (47478/63303)
+2026-11-30T10:40:07.7539007Z Updating files:  76% (48111/63303)
+2026-11-30T10:40:07.7785953Z Updating files:  77% (48744/63303)
+2026-11-30T10:40:07.8026148Z Updating files:  78% (49377/63303)
+2026-11-30T10:40:07.8263817Z Updating files:  79% (50010/63303)
+2026-11-30T10:40:07.8340800Z Updating files:  80% (50643/63303)
+2026-11-30T10:40:07.8508598Z Updating files:  80% (50849/63303)
+2026-11-30T10:40:07.8773134Z Updating files:  81% (51276/63303)
+2026-11-30T10:40:07.9034936Z Updating files:  82% (51909/63303)
+2026-11-30T10:40:07.9304630Z Updating files:  83% (52542/63303)
+2026-11-30T10:40:07.9531535Z Updating files:  84% (53175/63303)
+2026-11-30T10:40:07.9787641Z Updating files:  85% (53808/63303)
+2026-11-30T10:40:08.0038133Z Updating files:  86% (54441/63303)
+2026-11-30T10:40:08.0305590Z Updating files:  87% (55074/63303)
+2026-11-30T10:40:08.0565509Z Updating files:  88% (55707/63303)
+2026-11-30T10:40:08.0827810Z Updating files:  89% (56340/63303)
+2026-11-30T10:40:08.1080259Z Updating files:  90% (56973/63303)
+2026-11-30T10:40:08.1328553Z Updating files:  91% (57606/63303)
+2026-11-30T10:40:08.1606099Z Updating files:  92% (58239/63303)
+2026-11-30T10:40:08.1850665Z Updating files:  93% (58872/63303)
+2026-11-30T10:40:08.2098307Z Updating files:  94% (59505/63303)
+2026-11-30T10:40:08.2353387Z Updating files:  95% (60138/63303)
+2026-11-30T10:40:08.2603782Z Updating files:  96% (60771/63303)
+2026-11-30T10:40:08.2845592Z Updating files:  97% (61404/63303)
+2026-11-30T10:40:08.3899185Z Updating files:  98% (62037/63303)
+2026-11-30T10:40:08.4201975Z Updating files:  99% (62670/63303)
+2026-11-30T10:40:08.4202692Z Updating files: 100% (63303/63303)
+2026-11-30T10:40:08.4203178Z Updating files: 100% (63303/63303), done.
+2026-11-30T10:40:08.5029626Z Note: switching to 'refs/remotes/pull/123/merge'.
+2026-11-30T10:40:08.5029882Z 
+2026-11-30T10:40:08.5030081Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-30T10:40:08.5030475Z changes and commit them, and you can discard any commits you make in this
+2026-11-30T10:40:08.5031123Z state without impacting any branches by switching back to a branch.
+2026-11-30T10:40:08.5031357Z 
+2026-11-30T10:40:08.5031510Z If you want to create a new branch to retain commits you create, you may
+2026-11-30T10:40:08.5031866Z do so (now or later) by using -c with the switch command. Example:
+2026-11-30T10:40:08.5032061Z 
+2026-11-30T10:40:08.5032147Z   git switch -c <new-branch-name>
+2026-11-30T10:40:08.5032286Z 
+2026-11-30T10:40:08.5032367Z Or undo this operation with:
+2026-11-30T10:40:08.5032497Z 
+2026-11-30T10:40:08.5032568Z   git switch -
+2026-11-30T10:40:08.5032675Z 
+2026-11-30T10:40:08.5032847Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-30T10:40:08.5033450Z 
+2026-11-30T10:40:08.5033741Z HEAD is now at 80a0aa4a Merge 61233f7ddf2a10fecc5f7369d67ff6249d9f0620 into a2e84e16313577c6f3c368337a65aff55477d991
+2026-11-30T10:40:08.5176967Z ##[endgroup]
+2026-11-30T10:40:08.5441675Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T10:40:08.5468461Z 80a0aa4af9fe905ccf24d1d35044b4f72313fe99
+2026-11-30T10:40:08.5766058Z ##[group]Run actions/setup-node@v4
+2026-11-30T10:40:08.5766338Z with:
+2026-11-30T10:40:08.5766519Z   node-version: 22
+2026-11-30T10:40:08.5766695Z   cache: npm
+2026-11-30T10:40:08.5766875Z   always-auth: false
+2026-11-30T10:40:08.5767059Z   check-latest: false
+2026-11-30T10:40:08.5769245Z   token: ***
+2026-11-30T10:40:08.5769413Z ##[endgroup]
+2026-11-30T10:40:08.7027496Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-11-30T10:40:08.7031732Z (node:2207) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:40:08.7032622Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:40:08.7034784Z ##[group]Environment details
+2026-11-30T10:40:09.0967827Z node: v22.23.5
+2026-11-30T10:40:09.0968294Z npm: 10.9.9
+2026-11-30T10:40:09.0968605Z yarn: 1.22.22
+2026-11-30T10:40:09.0969699Z ##[endgroup]
+2026-11-30T10:40:09.0987169Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+2026-11-30T10:40:09.1940658Z /home/runner/.npm
+2026-11-30T10:40:09.3433514Z Cache hit for: node-cache-Linux-x64-npm-5209095685384eadecba82c2e4d1a398746c766769d72fd5f67be27e1c1b13cf
+2026-11-30T10:40:09.3525090Z (node:2207) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T10:40:10.4975280Z Received 134217728 of 246320862 (54.5%), 127.5 MBs/sec
+2026-11-30T10:40:11.1511705Z Received 246320862 of 246320862 (100.0%), 141.8 MBs/sec
+2026-11-30T10:40:11.1512421Z Cache Size: ~235 MB (246320862 B)
+2026-11-30T10:40:11.1645086Z [command]/usr/bin/tar -xf /home/runner/work/_temp/04755e02-aa33-4dc6-b208-eda350eeff1c/cache.tzst -P -C /home/runner/work/open-math-agents/open-math-agents --use-compress-program unzstd
+2026-11-30T10:40:11.4673247Z Cache restored successfully
+2026-11-30T10:40:11.4778797Z Cache restored from key: node-cache-Linux-x64-npm-5209095685384eadecba82c2e4d1a398746c766769d72fd5f67be27e1c1b13cf
+2026-11-30T10:40:11.5278498Z ##[group]Run npm ci
+2026-11-30T10:40:11.5278793Z [36;1mnpm ci[0m
+2026-11-30T10:40:11.5316089Z shell: /usr/bin/bash -e {0}
+2026-11-30T10:40:11.5316330Z ##[endgroup]
+2026-11-30T10:40:20.0565423Z 
+2026-11-30T10:40:20.0575470Z added 208 packages, and audited 209 packages in 8s
+2026-11-30T10:40:20.0575860Z 
+2026-11-30T10:40:20.0576105Z 38 packages are looking for funding
+2026-11-30T10:40:20.0576505Z   run `npm fund` for details
+2026-11-30T10:40:20.0625104Z 
+2026-11-30T10:40:20.0626009Z 6 vulnerabilities (1 low, 5 moderate)
+2026-11-30T10:40:20.0626692Z 
+2026-11-30T10:40:20.0627245Z To address all issues (including breaking changes), run:
+2026-11-30T10:40:20.0627917Z   npm audit fix --force
+2026-11-30T10:40:20.0628273Z 
+2026-11-30T10:40:20.0628586Z Run `npm audit` for details.
+2026-11-30T10:40:20.1600133Z ##[group]Run python3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py
+2026-11-30T10:40:20.1600933Z [36;1mpython3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py[0m
+2026-11-30T10:40:20.1632669Z shell: /usr/bin/bash -e {0}
+2026-11-30T10:40:20.1632895Z ##[endgroup]
+2026-11-30T10:40:32.8470574Z ..F..
+2026-11-30T10:40:32.8471130Z ======================================================================
+2026-11-30T10:40:32.8472176Z FAIL: test_filtered_group_push_and_ordinary_fallback (__main__.GroupCommitsTest.test_filtered_group_push_and_ordinary_fallback) (count=4, case='refused-group')
+2026-11-30T10:40:32.8473275Z ----------------------------------------------------------------------
+2026-11-30T10:40:32.8473778Z Traceback (most recent call last):
+2026-11-30T10:40:32.8474666Z   File "/home/runner/work/open-math-agents/open-math-agents/tests/test_group_commits.py", line 305, in test_filtered_group_push_and_ordinary_fallback
+2026-11-30T10:40:32.8475474Z     self.assertRegex((root / "merger_out.txt").read_text(),
+2026-11-30T10:40:32.8475958Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T10:40:32.8476632Z                      r"^\d\d:\d\d:\d\d writer fallback: 4/4 individual, slot=1, builder=group, reason=other-refusal\n$")
+2026-11-30T10:40:32.8477387Z                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T10:40:32.8478962Z AssertionError: Regex didn't match: '^\\d\\d:\\d\\d:\\d\\d writer fallback: 4/4 individual, slot=1, builder=group, reason=other-refusal\\n$' not found in '10:40:23 writer fallback: 4/4 individual, slot=1, builder=group, reason=policy-refusal\n'
+2026-11-30T10:40:32.8479954Z 
+2026-11-30T10:40:32.8480268Z ----------------------------------------------------------------------
+2026-11-30T10:40:32.8480711Z Ran 5 tests in 12.631s
+2026-11-30T10:40:32.8480902Z 
+2026-11-30T10:40:32.8481043Z FAILED (failures=1)
+2026-11-30T10:40:32.8590530Z ##[error]Process completed with exit code 1.
+2026-11-30T10:40:32.8712645Z ##[group]Run echo "::error title=failed steps::lint=skipped client=skipped team=skipped badges=skipped build=skipped browser=skipped sweep=skipped"
+2026-11-30T10:40:32.8713850Z [36;1mecho "::error title=failed steps::lint=skipped client=skipped team=skipped badges=skipped build=skipped browser=skipped sweep=skipped"[0m
+2026-11-30T10:40:32.8742731Z shell: /usr/bin/bash -e {0}
+2026-11-30T10:40:32.8743109Z ##[endgroup]
+2026-11-30T10:40:32.8798330Z ##[error]lint=skipped client=skipped team=skipped badges=skipped build=skipped browser=skipped sweep=skipped
+2026-11-30T10:40:32.8895997Z Post job cleanup.
+2026-11-30T10:40:32.9584082Z [command]/usr/bin/git version
+2026-11-30T10:40:32.9618264Z git version 2.56.1
+2026-11-30T10:40:32.9646721Z Temporarily overriding HOME='/home/runner/work/_temp/1b794489-e8d7-4db1-9677-8bb5ba6568a1' before making global git config changes
+2026-11-30T10:40:32.9647447Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:40:32.9650875Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T10:40:32.9684343Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:40:32.9713366Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:40:33.0016666Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:40:33.0041142Z http.https://github.com/.extraheader
+2026-11-30T10:40:33.0049913Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T10:40:33.0079350Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:40:33.0379942Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T10:40:33.0442817Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T10:40:33.0892640Z Cleaning up orphan processes
+2026-11-30T10:40:33.1212368Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -4,16 +4,16 @@
   "repository_path": "research/continuation-audit/20261130T0740Z",
   "base_commit": "124c2087f962fa91f25f89dc626644640f9aa344",
   "scope": "Independent evidence and ordinary mathematical results; no new parent conjecture or catalog closure is claimed.",
-  "previous_publication_commit": "b7c2a368b25ab195337e10806f53b889f5d1bd9b",
+  "previous_publication_commit": "61233f7ddf2a10fecc5f7369d67ff6249d9f0620",
   "integrated_through_merge_commit": "f5e8f051734f0b1a0737824748cdc1f13f071724",
-  "file_count_excluding_manifest": 274,
-  "total_bytes_excluding_manifest": 13570083,
+  "file_count_excluding_manifest": 303,
+  "total_bytes_excluding_manifest": 13714810,
   "files": [
     {
       "path": "README.md",
-      "bytes": 31420,
-      "sha256": "08831eba94ae1ce7e24b94592b68eda9fd7295fa4ca5ab72c7305eeb26bc2ce7",
-      "git_blob": "1eff84d220c4f19b78a7d5203f82dd6fbc97dbc9",
+      "bytes": 35195,
+      "sha256": "d48a21c8afd5359139c4d7536c9a8d4f052c74ca76ec23dd1c37969735c078f7",
+      "git_blob": "9724114ac444fbc8c55908f6d42a65755d7a5380",
       "mode": "100644"
     },
     {
@@ -259,6 +259,160 @@
       "bytes": 10336,
       "sha256": "7d5a3a45dad0f694095da37447cb3dc69262cdd0a899666ae409411fd2fc3d39",
       "git_blob": "72b3f4ce6d46b02686ae4cf5127a0ecbc2767bbf",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/BASELINE_MANIFEST.json",
+      "bytes": 1072,
+      "sha256": "8abf4ad5213755af022b5ee8c0afc461432b467f8c6ba160413591eacb49ce9b",
+      "git_blob": "16fdc08086488033664fa584cd21430920a2ae07",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/CANDIDATE_MANIFEST.json",
+      "bytes": 755,
+      "sha256": "3ebe229557378507d399976242ced42c51dbc30b5c0e05b6cb9fc93f8f35e5b3",
+      "git_blob": "c2e3018f152389a438510f220dbeb45d98e47ffc",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/EVIDENCE_MANIFEST.json",
+      "bytes": 7946,
+      "sha256": "c987d65c467cff4492ca86a140b1c39b85aca5d9fb1668758abe81db64911b32",
+      "git_blob": "fc1bb7dca0a6a441302d7b52ab458583c1abf40e",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/PATCH.diff",
+      "bytes": 6095,
+      "sha256": "03b67c0f3608b76681015fa643fb0a95e6d8889ef8c2577413988d88a2a1529d",
+      "git_blob": "99c09efedbbfa0a482dbbee23cd5c38771fd23d7",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/REPAIR_REVIEW.md",
+      "bytes": 7072,
+      "sha256": "565667f44bd72cb1e135fa034304cedc35acc2394f3427ff4d9c5b00c58ed690",
+      "git_blob": "f7de28e7d4fc338072b779e063222976c0043591",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/BASELINE_FOCUSED_403_PATH.log",
+      "bytes": 883,
+      "sha256": "fe4b728b2506a32c80c4f1d6df9bc2783ab88bb9512ee37b517da4b4b66d778e",
+      "git_blob": "68c99b644d41eb1f2f0a343b51f9cd1a3e9fd655",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/CANDIDATE_FOCUSED_TESTS.log",
+      "bytes": 103,
+      "sha256": "5e6ae0d1bf1981dd488c922dac0689c4c93da1530e87c6f1448f50b14575f14f",
+      "git_blob": "3a01b4f17587896e7e099cb728c5a12b15f84db7",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/EXACT_HEAD_test.yml",
+      "bytes": 3470,
+      "sha256": "b48247a9a9279ddc6379488852b7771134df1285c5fe5a62c52409d9bb0fa8e6",
+      "git_blob": "3510b31b9cea2b59abf5aa9d731747a6d9195c33",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_AUDIT_SUMMARY.json",
+      "bytes": 1006,
+      "sha256": "06571cfc66d55622e0e64ef5639bb22ff7977fd56334edce00d84983ab2df271",
+      "git_blob": "f1267179311fad9f821d682eb52a0e9b6c084f6c",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_FAILURE_SNAPSHOT.json",
+      "bytes": 5273,
+      "sha256": "8beb66fe26c2f654bf2a3e62bad00b5dc140392519834ada61bc2918136889f1",
+      "git_blob": "09ea858d115ae195c11781b800199d5b2de13547",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_JOB141790757506_FAILURE.log",
+      "bytes": 23156,
+      "sha256": "8d6610babfd186767ff2ec490d348d9161c7e90d215fa6a62f63b228ae8395d4",
+      "git_blob": "cfd808da31d509fcdaab641bf24b1c112fb086ae",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/PR123_NO_RUN_SNAPSHOT.json",
+      "bytes": 347,
+      "sha256": "75b9a6992b48f97f925543e76e5c7909156ab468d4f0b440094f65875f2d6c98",
+      "git_blob": "6522430df8f58f9e84d52229acbe48c4481b943b",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/REAL_GIT_HTTP403.json",
+      "bytes": 420,
+      "sha256": "cd51ad35c6144ead6787147b7c984b0eda2f1c0ca9d9f4427df48cdea2931f40",
+      "git_blob": "b65a7a3a2e1f75e03ce7c0802b0fde2a18481dac",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/evidence/REAL_GIT_HTTP403_CLASSIFIER.json",
+      "bytes": 134,
+      "sha256": "421cfb5ad86cc1d964bc04519588b3c59adcc839e9248b33a63be9574a7524e6",
+      "git_blob": "11d5c098c55e23d22751fc0928e96125e3117c2b",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/BASELINE_FOCUSED_INDEPENDENT_REPLAY.log",
+      "bytes": 1203,
+      "sha256": "fff71773ee72a2f26eb484636c4c736e9b3ef627d7c87e695e6e0efe9d5024c3",
+      "git_blob": "9ba0d395a567322df438119831aeed6dd119e3a0",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/BASELINE_TREE_BINDING.json",
+      "bytes": 2097,
+      "sha256": "10929a6fa020d894e7e4b7d71c6e424097a8eff3efa49bcae7a20608375c4436",
+      "git_blob": "63cda23da2e03354800e6355d8ba17fa0a46da59",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/FOCUSED_TEST_REPLAY.log",
+      "bytes": 631,
+      "sha256": "100eafdde7b4cad3e83b1c834a6df8e2170a5ad0ceb583f1a268dc9679d81984",
+      "git_blob": "81c950d8879ad9234c966219d4605dbb23e2774d",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_CI_FIX_REVIEW.json",
+      "bytes": 1787,
+      "sha256": "4800b43a14a0ad0bfc30bb9b6c52bf13e0e6bce59c152bf2ab214a1640bed3c3",
+      "git_blob": "4009e785767f828aba8424fd1febd70b8045e766",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_CI_FIX_REVIEW.md",
+      "bytes": 5670,
+      "sha256": "70f84f114a428ec58f182c1eb1f87bca945b106b3a53125a143e3ba9cc06194a",
+      "git_blob": "97dea8880f4887897e26e8c65d10e7c4cc50b872",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/INDEPENDENT_POLICY_REPLAY.json",
+      "bytes": 4172,
+      "sha256": "c847b6e9271d6ddb2dd539e19e84c8227c242b0cb1c1a8853047c258f29d5e49",
+      "git_blob": "bcb9579500f58a362969ecf38adecdecadbb9521",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/LOCAL_BASELINE_BINDING.json",
+      "bytes": 914,
+      "sha256": "ff74afa3fd526943eb62c582a2cb8b915d0de8264e5cc9b67dcf802a4505c3df",
+      "git_blob": "e423d00468b560622fa66ccab552e6ee9f37db3a",
+      "mode": "100644"
+    },
+    {
+      "path": "ci-group-fallback/independent-review/independent_policy_review.py",
+      "bytes": 9634,
+      "sha256": "b6ce651421347b8f9eb023d0a0a9135f10105ed01e8a82460cb491d760277642",
+      "git_blob": "557fde73abfd60f76a0e3c61a105abb2e965d930",
       "mode": "100644"
     },
     {
@@ -952,6 +1106,55 @@
       "bytes": 3227,
       "sha256": "139a9b8104374ecfe62126b02c15a96888b5c75b5556814b4016aa047563dcb1",
       "git_blob": "44893bc0d72b885e09104ebda372d1748ac27231",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/AUTHOR_MANIFEST.json",
+      "bytes": 1443,
+      "sha256": "f3e1b4428ef020d33f2f2ef9df6aef0512f21a4ea7026af8deba41efc0a19fd8",
+      "git_blob": "e4e7079832eb9a5d6e4d680854405587e99fb47e",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/BINARY_LABEL_ASSESSMENT.md",
+      "bytes": 9691,
+      "sha256": "ef09913a6796d741d9402b904268c2937c388d0f7e16157789c00cec0a724485",
+      "git_blob": "b2a42f2461bae8a0a7537024ed306d13aabe0d47",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/BINARY_LABEL_ASSESSMENT_CERTIFICATE.json",
+      "bytes": 10557,
+      "sha256": "81a9bd4f1d39b90b7b33bc05a54e5d0acea5d7fc04d3d6cff142db31ee15940c",
+      "git_blob": "bfbbf810b5ffb84156f46540a49f623e681cb9ef",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/INDEPENDENT_BINARY_LABEL_REVIEW.json",
+      "bytes": 4795,
+      "sha256": "ab671fc2daa2ab26824c44e76e0a3572babbdc9eb546bcc6f5b48634f6aa60a2",
+      "git_blob": "263e8255f6a988785e5bdf1e5f9171fb43946741",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/INDEPENDENT_BINARY_LABEL_REVIEW.md",
+      "bytes": 10105,
+      "sha256": "f75289a2098829e6850a4a782b2a740d8865e8b3465b623b3e9fd45dcd1b072f",
+      "git_blob": "3cee2a40be99b15351211e9594e02359ce4db49a",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/independent_binary_label_review.py",
+      "bytes": 13217,
+      "sha256": "d1af12edc9ea4f558f6cd98458ddabff6db1cd4c5566769fa28c7b2e3a3f69b5",
+      "git_blob": "cc67fe196c40c6a28ecb985f654e286895eabee4",
+      "mode": "100644"
+    },
+    {
+      "path": "math/erdos827/binary-labels/verify_binary_label_assessment.py",
+      "bytes": 7304,
+      "sha256": "4fbb05cabdbe9126702cefdbfac597edabf708768048b0b75a31312c8bb45a49",
+      "git_blob": "4df6115931dbfb02d4b95c431778560a7281f6a2",
       "mode": "100644"
     },
     {
