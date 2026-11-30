@@ -87,17 +87,11 @@ theorem disproof : ¬ conjecture := by
   have hr : recurrence base := by intro n; rfl
   obtain ⟨c,hc⟩ := H base (by norm_num [base]) (by norm_num [base]) hr
   have hpair : c 1 ≠ 0 ∧ c 2 ≠ 0 ∨ c 4 ≠ 0 ∧ c 5 ≠ 0 := by
-    by_cases h1 : c 1 = 0
-    · right
-      constructor
-      · intro h4; exact hc.2 1 4 (by decide) (by decide) (by decide) (h1.trans h4.symm)
-      · intro h5; exact hc.2 1 5 (by decide) (by decide) (by decide) (h1.trans h5.symm)
-    · by_cases h2 : c 2 = 0
-      · right
-        constructor
-        · intro h4; exact hc.2 2 4 (by decide) (by decide) (by decide) (h2.trans h4.symm)
-        · intro h5; exact hc.2 2 5 (by decide) (by decide) (by decide) (h2.trans h5.symm)
-      · exact Or.inl ⟨h1,h2⟩
+    have h14 := hc.2 1 4 (by decide) (by decide) (by decide)
+    have h15 := hc.2 1 5 (by decide) (by decide) (by decide)
+    have h24 := hc.2 2 4 (by decide) (by decide) (by decide)
+    have h25 := hc.2 2 5 (by decide) (by decide) (by decide)
+    grind only
   rcases hpair with ⟨h1,h2⟩ | ⟨h4,h5⟩
   · let t := c 2 / c 1
     have ht : t ≠ 0 := div_ne_zero h2 h1
