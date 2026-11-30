@@ -7,6 +7,9 @@ in one dimension less. Thus above the base dimension only configurations
 without an axis-parallel edge need an independent bound. The coordinate-level
 rank bound and its equality condition settle every configuration with at most
 2d non-base levels, including all sets with at most three levels per coordinate.
+One coordinate may be omitted from the level count altogether. A pair whose
+projected metric embeds in the line can be contracted. The remaining tests
+only concern lattice samples of exactly 2d+1 points.
 -/
 
 namespace OMA.R_wp_kusner_conjecture_R1_H3_R2
@@ -15,18 +18,20 @@ open OMA.S_wp_kusner_conjecture
 open scoped Classical
 
 def H1 : Prop :=
-  ∀ S : Finset (Fin 5 → ℝ),
+  ∀ S : Finset (Fin 5 → ℝ), S.card = 11 →
+    (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
     (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
-    (∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) → S.card ≤ 10
+    (∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) → False
 
 def H2 : Prop :=
-  ∀ d : ℕ, 6 ≤ d → ∀ S : Finset (Fin d → ℝ),
+  ∀ d : ℕ, 6 ≤ d → ∀ S : Finset (Fin d → ℝ), S.card = 2*d+1 →
+    (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
     (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
     (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin d, ∃ j ≠ i, a j ≠ b j) →
     (∀ i : Fin d, 2*d < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) →
     (∀ i j : Fin d, i ≠ j → ∀ v : (Fin d → ℝ) → ℝ, ∃ x ∈ S, ∃ y ∈ S,
       |v x - v y| ≠ |x i-y i| + |x j-y j|) →
-    S.card ≤ 2 * d
+    False
 
 /-- The sum of distances to a finite nonempty sample on a line cannot take the
 same value at three distinct sample levels. The middle sample gives strict
@@ -243,11 +248,14 @@ lemma ternary_bound {d : ℕ} (hd : 1 ≤ d) (S : Finset (Fin d → ℝ)) (r : �
     _ ≤ ∑ _ : Fin d, 2 := Finset.sum_le_sum fun i _ => by have := ht i; omega
     _ = _ := by simp [Nat.mul_comm]
 
-/-- A single arbitrary coordinate costs only one linear column: in a nonzero
-dependence choose a point of its support minimal on that coordinate. -/
-lemma omit_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
-    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) (i : Fin d) :
-    S.card ≤ 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1) := by
+/-- Each coordinate in E costs only one column if each nonempty subset of S
+has a point which is extreme in every coordinate of E. The choices of minimum
+and maximum may depend on both the coordinate and the subset. -/
+lemma corner_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) (E : Finset (Fin d))
+    (corners : ∀ T : Finset ↥S, T.Nonempty → ∃ y ∈ T, ∀ j ∈ E,
+      (∀ x ∈ T, y.val j ≤ x.val j) ∨ (∀ x ∈ T, x.val j ≤ y.val j)) :
+    S.card ≤ 1 + E.card + ∑ j ∈ Finset.univ \ E, ((S.image (fun x => x j)).card - 1) := by
   classical
   by_cases hr : 0 < r
   swap
@@ -256,45 +264,92 @@ lemma omit_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
   obtain hEmpty | ⟨b, hb⟩ := S.eq_empty_or_nonempty
   · simp [hEmpty]
   let levels (j : Fin d) := S.image (fun x => x j)
-  let J := Finset.univ.erase i
-  let I := Option (Option ((j : ↥J) × ↥((levels j.val).erase (b j.val))))
+  let J := Finset.univ \ E
+  let I := Option (↥E ⊕ ((j : ↥J) × ↥((levels j.val).erase (b j.val))))
   let row (x : S) : I → ℝ := fun k => match k with
     | none => 1
-    | some none => x.val i
-    | some (some ⟨j,t⟩) => if x.val j.val = t.val then 1 else 0
+    | some (Sum.inl i) => x.val i.val
+    | some (Sum.inr ⟨j,t⟩) => if x.val j.val = t.val then 1 else 0
   have li : LinearIndependent ℝ row := by
     refine Fintype.linearIndependent_iff.mpr ?_
     intro c hc z
     by_contra hz
     let T := Finset.univ.filter (fun x : S => c x ≠ 0)
     have hT : T.Nonempty := ⟨z, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hz⟩⟩
-    obtain ⟨y,hy,hmin⟩ := T.exists_min_image (fun x => x.val i) hT
+    obtain ⟨y,hy,extreme⟩ := corners T hT
     have atCol (k : I) : ∑ x, c x * row x k = 0 := by
       simpa [Finset.sum_apply] using congrFun hc k
     have total : ∑ x, c x = 0 := by simpa [row] using atCol none
     apply (Finset.mem_filter.mp hy).2
     apply coefficient_zero S r hr he c y total
     intro j
-    by_cases hj : j = i
-    · subst j
-      have signed (x : S) : c x * |x.val i - y.val i| = c x * (x.val i - y.val i) := by
-        by_cases h : c x = 0
-        · simp [h]
-        · rw [abs_of_nonneg (sub_nonneg.mpr (hmin _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)))]
-      simp_rw [signed, mul_sub]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, total, zero_mul, sub_zero]
-      exact atCol (some none)
+    by_cases hj : j ∈ E
+    · have moment : ∑ x, c x * x.val j = 0 := atCol (some (Sum.inl ⟨j,hj⟩))
+      rcases extreme j hj with low | high
+      · have signed (x : S) : c x * |x.val j - y.val j| = c x * (x.val j - y.val j) := by
+          by_cases h : c x = 0
+          · simp [h]
+          · rw [abs_of_nonneg (sub_nonneg.mpr (low _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)))]
+        simp_rw [signed, mul_sub]
+        rw [Finset.sum_sub_distrib, ← Finset.sum_mul, total, moment]
+        ring
+      · have signed (x : S) : c x * |x.val j - y.val j| = c x * (y.val j - x.val j) := by
+          by_cases h : c x = 0
+          · simp [h]
+          · rw [abs_of_nonpos (sub_nonpos.mpr (high _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)))]
+            ring
+        simp_rw [signed, mul_sub]
+        rw [Finset.sum_sub_distrib, ← Finset.sum_mul, total, moment]
+        ring
     · apply level_fiber_sum S b c j y total
       intro t ht
-      have hj' : j ∈ J := Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩
-      simpa [row, mul_ite] using atCol (some (some ⟨⟨j,hj'⟩,⟨t,ht⟩⟩))
+      have hj' : j ∈ J := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hj⟩
+      simpa [row, mul_ite] using atCol (some (Sum.inr ⟨⟨j,hj'⟩,⟨t,ht⟩⟩))
   have bound := li.fintype_card_le_finrank
   have hm (j : Fin d) : b j ∈ levels j := Finset.mem_image_of_mem _ hb
-  simp only [I, Module.finrank_pi, Fintype.card_option, Fintype.card_sigma, Fintype.card_coe,
+  simp only [I, Module.finrank_pi, Fintype.card_option, Fintype.card_sum, Fintype.card_sigma, Fintype.card_coe,
     Finset.card_erase_of_mem (hm _)] at bound
   rw [Finset.sum_coe_sort J (fun j => (levels j).card - 1)] at bound
-  change S.card ≤ 2 + ∑ j ∈ J, ((levels j).card - 1)
+  change S.card ≤ 1 + E.card + ∑ j ∈ J, ((levels j).card - 1)
   omega
+
+/-- Up to |E|-1 exceptional points may be discarded if the remaining sample
+has a common coordinate extreme in E on every nonempty subset, and every
+coordinate outside E is at most ternary on that sample. -/
+lemma corner_after_deletions {d : ℕ} (S T : Finset (Fin d → ℝ)) (hTS : T ⊆ S)
+    (r : ℝ) (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r)
+    (E : Finset (Fin d)) (hdel : (S \ T).card < E.card)
+    (ht : ∀ j ∉ E, (T.image (fun x => x j)).card ≤ 3)
+    (corners : ∀ U : Finset ↥T, U.Nonempty → ∃ y ∈ U, ∀ j ∈ E,
+      (∀ x ∈ U, y.val j ≤ x.val j) ∨ (∀ x ∈ U, x.val j ≤ y.val j)) :
+    S.card ≤ 2*d := by
+  classical
+  have bound := corner_bound T r (fun x hx y hy => he x (hTS hx) y (hTS hy)) E corners
+  have hsum : (∑ j ∈ Finset.univ \ E, ((T.image (fun x => x j)).card - 1)) ≤
+      ∑ _j ∈ Finset.univ \ E, 2 := Finset.sum_le_sum fun j hj => by
+    have := ht j (Finset.mem_sdiff.mp hj).2
+    omega
+  have card := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ E)
+  have dels := Finset.card_sdiff_add_card_eq_card hTS
+  simp only [Finset.sum_const, nsmul_eq_mul, Nat.cast_id] at hsum
+  simp only [Finset.card_univ,Fintype.card_fin] at card
+  omega
+
+/-- A single arbitrary coordinate costs only one linear column: in a nonzero
+dependence choose a point of its support minimal on that coordinate. -/
+lemma omit_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) (i : Fin d) :
+    S.card ≤ 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1) := by
+  classical
+  have h := corner_bound S r he {i} (by
+    intro T hT
+    obtain ⟨y,hy,hmin⟩ := T.exists_min_image (fun x => x.val i) hT
+    refine ⟨y,hy,?_⟩
+    intro j hj
+    have eq := Finset.mem_singleton.mp hj
+    subst j
+    exact Or.inl hmin)
+  simpa [Finset.sdiff_singleton_eq_erase] using h
 
 lemma one_multilevel_bound {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ)
     (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) (i : Fin d)
@@ -391,7 +446,7 @@ lemma contract_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
       change (∑ k ∈ U, _) + _ + _ = (∑ k ∈ U, _) + _ + _
       rw [sum_eq]
       simp [lift,hij.symm,hv x hx y hy]
-      <;> ring
+      ring
     simpa [f, lift] using h.symm.trans lift_eq
   have inj : Set.InjOn f (S : Set _) := by
     intro x hx y hy eq
@@ -410,25 +465,157 @@ lemma contract_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
     exact (iso x hx y hy).trans (he x hx y hy (fun h => huw (congrArg f h))))
   rwa [Finset.card_image_of_injOn inj] at b
 
+
+/-- A rational-valued additive map can be positive on any prescribed finite set
+of positive reals. In Hamel coordinates the constraints are strict and open. -/
+lemma rational_positive (P : Finset ℝ) (hp : ∀ x ∈ P, 0 < x) :
+    ∃ F : ℝ →ₗ[ℚ] ℚ, ∀ x ∈ P, 0 < F x := by
+  classical
+  let B := Module.Basis.ofVectorSpace ℚ ℝ
+  let K := Module.Basis.ofVectorSpaceIndex ℚ ℝ
+  let eval (v : K → ℝ) (x : ℝ) := B.constr ℚ v x
+  have cont (x : ℝ) : Continuous (fun v => eval v x) := by
+    simp only [eval, Module.Basis.constr_apply, Finsupp.sum]
+    fun_prop
+  let U : Set (K → ℝ) := ⋂ x ∈ P, {v | 0 < eval v x}
+  have ho : IsOpen U := isOpen_biInter_finset fun x _ => isOpen_lt continuous_const (cont x)
+  have id : B.constr ℚ (fun i => B i) = LinearMap.id := by
+    apply B.ext
+    simp
+  have hn : U.Nonempty := by
+    refine ⟨fun i => B i, ?_⟩
+    simp only [U, Set.mem_iInter, Set.mem_ofPred_eq]
+    intro x hx
+    change 0 < B.constr ℚ (fun i => B i) x
+    rw [id]
+    exact hp x hx
+  have hd : DenseRange (Pi.map (fun _ : K => ((↑) : ℚ → ℝ))) :=
+    DenseRange.piMap fun _ => Rat.denseRange_cast
+  obtain ⟨w,hw⟩ := hd.exists_mem_open ho hn
+  refine ⟨B.constr ℚ w, ?_⟩
+  simp only [U, Set.mem_iInter, Set.mem_ofPred_eq] at hw
+  intro x hx
+  have h := hw x hx
+  change 0 < B.constr ℚ (fun i => (w i : ℝ)) x at h
+  rw [Module.Basis.constr_apply, Finsupp.sum] at h ⊢
+  simp only [Rat.smul_def, smul_eq_mul] at h ⊢
+  exact_mod_cast h
+/-- For a finite equilateral family, preserve the signs of all coordinate
+differences under a rational-valued additive map and clear the denominators.
+All transformed distances agree and distinct points remain distinct. -/
+lemma lattice_copy {d : ℕ} (S : Finset (Fin d → ℝ)) (r : ℝ) (hr : 0 < r)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) :
+    ∃ T : Finset (Fin d → ℝ), T.card = S.card ∧
+      (∀ x ∈ T, ∀ i, ∃ z : ℤ, x i = z) ∧
+      ∃ s : ℝ, 0 < s ∧ ∀ x ∈ T, ∀ y ∈ T, x ≠ y → l1dist x y = s := by
+  classical
+  let gap (p : S × S × Fin d) := |p.1.val p.2.2 - p.2.1.val p.2.2|
+  let P := insert r ((Finset.univ.image gap).filter (0 < ·))
+  obtain ⟨F,hF⟩ := rational_positive P (by
+    intro t ht
+    rcases Finset.mem_insert.mp ht with eq | hm
+    · simpa [eq] using hr
+    · exact (Finset.mem_filter.mp hm).2)
+  have Fr := hF r (Finset.mem_insert_self _ _)
+  have keep (x y : S) (i : Fin d) : F |x.val i - y.val i| = |F (x.val i) - F (y.val i)| := by
+    have good (u v : S) (h : v.val i < u.val i) : 0 < F (u.val i - v.val i) := by
+      have eq : gap (u,v,i) = u.val i - v.val i := abs_of_pos (sub_pos.mpr h)
+      apply hF
+      refine Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨?_,sub_pos.mpr h⟩)
+      exact Finset.mem_image.mpr ⟨(u,v,i),Finset.mem_univ _,eq⟩
+    rcases lt_trichotomy (x.val i) (y.val i) with h | h | h
+    · have hp := good y x h
+      rw [map_sub] at hp
+      rw [abs_of_neg (sub_neg.mpr h),map_neg,map_sub,abs_of_neg (by linarith)]
+    · simp [h]
+    · have hp := good x y h
+      rw [map_sub] at hp
+      rw [abs_of_pos (sub_pos.mpr h),map_sub,abs_of_pos hp]
+  let D := ∏ p : S × Fin d, (F (p.1.val p.2)).den
+  have pos : 0 < D := Finset.prod_pos fun p _ => Rat.den_pos _
+  let f (x : Fin d → ℝ) (i : Fin d) : ℝ := (D : ℝ) * (F (x i) : ℝ)
+  have lattice (x : S) (i : Fin d) : ∃ z : ℤ, f x.val i = z := by
+    let q := F (x.val i)
+    have hd : q.den ∣ D := Finset.dvd_prod_of_mem (fun p : S × Fin d => (F (p.1.val p.2)).den)
+      (Finset.mem_univ (x,i))
+    obtain ⟨k,hk⟩ := hd
+    have eq : (D : ℚ)*q = (k : ℚ)*(q.num : ℚ) := by
+      rw [hk, Nat.cast_mul]
+      calc (q.den : ℚ) * (k : ℚ) * q = (k : ℚ) * ((q.den : ℚ)*q) := by ring
+           _ = _ := by rw [Rat.den_mul_eq_num]
+    refine ⟨(k : ℤ)*q.num, ?_⟩
+    change (D : ℝ)*(q : ℝ) = _
+    push_cast
+    exact_mod_cast eq
+  have distEq (x y : S) : l1dist (f x.val) (f y.val) = (D : ℝ) * (F (l1dist x.val y.val) : ℝ) := by
+    unfold l1dist
+    rw [map_sum, Rat.cast_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [keep, Rat.cast_abs, Rat.cast_sub]
+    change |(D : ℝ)*_-(D : ℝ)*_| = _
+    rw [← mul_sub,abs_mul,abs_of_nonneg (Nat.cast_nonneg D)]
+  have spos : 0 < (D : ℝ)*(F r : ℝ) := mul_pos (by exact_mod_cast pos) (by exact_mod_cast Fr)
+  have inj : Set.InjOn f (S : Set _) := by
+    intro x hx y hy eq
+    by_contra ne
+    have hd := distEq ⟨x,hx⟩ ⟨y,hy⟩
+    change l1dist (f x) (f y) = (D : ℝ)*(F (l1dist x y) : ℝ) at hd
+    rw [eq,he x hx y hy ne] at hd
+    simp [l1dist] at hd
+    exact hd.elim (Nat.ne_of_gt pos) (ne_of_gt Fr)
+  refine ⟨S.image f,Finset.card_image_of_injOn inj,?_,(D : ℝ)*(F r : ℝ),spos,?_⟩
+  · intro x hx i
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
+    exact lattice ⟨y,hy⟩ i
+  · intro u hu v hv hne
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hu
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hv
+    have eq := distEq ⟨x,hx⟩ ⟨y,hy⟩
+    change l1dist (f x) (f y) = (D : ℝ)*(F (l1dist x y) : ℝ) at eq
+    rwa [he x hx y hy (fun en => hne (congrArg f en))] at eq
+
+/-- It is enough to exclude lattice witnesses of exactly N+1 points. -/
+lemma lattice_test {d N : ℕ} (hN : 1 ≤ N)
+    (test : ∀ S : Finset (Fin d → ℝ), S.card = N+1 →
+      (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
+      (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) → S.card ≤ N) :
+    ∀ S : Finset (Fin d → ℝ), (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
+      S.card ≤ N := by
+  classical
+  rintro S ⟨r,he⟩
+  by_contra! large
+  obtain ⟨T,sub,hT⟩ := Finset.exists_subset_card_eq (show N+1 ≤ S.card by omega)
+  have eqT : ∀ x ∈ T, ∀ y ∈ T, x ≠ y → l1dist x y = r := fun x hx y hy => he x (sub hx) y (sub hy)
+  have pos : 0 < r := by
+    by_contra hr
+    have := OMA.R_wp_kusner_conjecture_R1.card_le_one_of_nonpos T r (le_of_not_gt hr) eqT
+    omega
+  obtain ⟨U,hcard,lat,s,_,hs⟩ := lattice_copy T r pos eqT
+  have := test U (hcard.trans hT) lat ⟨s,hs⟩
+  omega
+
 theorem main : H1 → H2 → OMA.R_wp_kusner_conjecture_R1.H3 := by
   classical
   intro base generic d hd
   induction d, hd using Nat.le_induction with
   | base =>
-    intro S hS
+    apply lattice_test (by decide)
+    intro S size lat hS
     by_cases high : ∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)
-    · exact base S hS high
+    · exact (base S size lat hS high).elim
     · obtain ⟨r, he⟩ := hS
       push Not at high
       obtain ⟨i,hi⟩ := high
       exact (omit_bound S r he i).trans hi
   | succ n hn ih =>
-    intro S hS
+    apply lattice_test (by omega)
+    intro S size lat hS
     by_cases hg : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin (n+1), ∃ j ≠ i, a j ≠ b j
     · by_cases hcut : ∀ i : Fin (n+1), 2*(n+1) < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)
       · by_cases hpair : ∀ i j : Fin (n+1), i ≠ j → ∀ v : (Fin (n+1) → ℝ) → ℝ,
           ∃ x ∈ S, ∃ y ∈ S, |v x - v y| ≠ |x i-y i| + |x j-y j|
-        · exact generic _ (by omega) S hS hg hcut hpair
+        · exact (generic _ (by omega) S size lat hS hg hcut hpair).elim
         · push Not at hpair
           obtain ⟨i,j,hij,v,hv⟩ := hpair
           obtain ⟨r,he⟩ := hS
