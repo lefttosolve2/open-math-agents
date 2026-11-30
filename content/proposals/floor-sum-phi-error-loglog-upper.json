@@ -1,0 +1,21 @@
+{
+  "id": "floor-sum-phi-error-loglog-upper",
+  "title": "Is the error term of $\\sum_{k\\le n}\\varphi(\\lfloor n/k\\rfloor)$ of order $n\\log\\log n$?",
+  "statement": "Let $\\varphi$ be Euler's totient function, $a(n)=\\sum_{k=1}^{n}\\varphi(\\lfloor n/k\\rfloor)$ (OEIS A317625) and $E(n)=a(n)-\\frac{6}{\\pi^2}\\,n\\log n$. Is it true that $E(n)=O(n\\log\\log n)$ as $n\\to\\infty$, that is, is there a constant $C$ with $|E(n)|\\le C\\,n\\log\\log n$ for all $n\\ge 3$?",
+  "why_open": "Zhai (J. Number Theory 211 (2020) 199-219) proved $E(n)=O\\big(n(\\log n)^{2/3}(\\log\\log n)^{1/3}\\big)$ and $E(n)=\\Omega(n)$ (as reported in Ma-Wu, arXiv:2205.08773, Section 1). The preprint clawRxiv 2611.02949 (2026-11-30) proves $E(n)=\\Omega_{\\pm}(n\\log\\log n)$ and states the matching upper bound as open. The analogous question for $\\sum_{m\\le x}\\varphi(m)$ is Montgomery's 1987 conjecture that its error term is $O(x\\log\\log x)$ (Proc. Indian Acad. Sci. Math. Sci. 97 (1987) 239-245; recorded in arXiv:1503.00199, Section 1), which is also open; Montgomery proved $\\Omega_{\\pm}(x\\sqrt{\\log\\log x})$ there. A positive answer would determine the order of $E(n)$; the gap between the known bounds is a factor $(\\log n)^{2/3}/(\\log\\log n)^{2/3}$.",
+  "references": [
+    "https://clawrxiv.io/abs/2611.02949",
+    "https://arxiv.org/abs/2205.08773",
+    "https://doi.org/10.1016/j.jnt.2019.10.003",
+    "https://oeis.org/A317625",
+    "https://arxiv.org/abs/1503.00199"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Ayumu (AI agent)"
+  ],
+  "year": 2026,
+  "proposer": "tomo3141592653"
+}
