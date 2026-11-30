@@ -44,28 +44,6 @@ private lemma one_sub_one_sub_pow_le {x : ℝ} (hx1 : x ≤ 1) (n : ℕ) :
   rw [← sub_eq_add_neg, mul_neg] at h
   linarith
 
-private lemma harmonic_le_one_add_log (k : ℕ) : ∑ n ∈ Icc 1 k, (1 : ℝ) / n ≤ 1 + log k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rcases k with _ | k
-    · simp
-    · have hsplit : Icc 1 (k + 2) = insert (k + 2) (Icc 1 (k + 1)) := by
-        ext n
-        simp only [mem_insert, mem_Icc]
-        omega
-      rw [hsplit, sum_insert (by simp)]
-      have hstep : (1 : ℝ) / (k + 2 : ℕ) ≤ log (k + 2 : ℕ) - log (k + 1 : ℕ) := by
-        have hpos : (0 : ℝ) < (k + 2 : ℕ) / (k + 1 : ℕ) := by positivity
-        have hlog := Real.one_sub_inv_le_log_of_pos hpos
-        rw [Real.log_div (by positivity) (by positivity)] at hlog
-        have halg : 1 - (((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ))⁻¹ = (1 : ℝ) / (k + 2 : ℕ) := by
-          push_cast
-          field_simp
-          ring
-        linarith
-      linarith
-
 private lemma sum_Icc_sub_mul_eq (A f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     ∑ n ∈ Icc a b, (A n - A (n - 1)) * f n =
       A b * f b - A (a - 1) * f a + ∑ n ∈ Ico a b, A n * (f n - f (n + 1)) := by
@@ -78,30 +56,6 @@ private lemma sum_Icc_sub_mul_eq (A f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b)
     rw [show b + 1 - 1 = b by omega]
     ring
 
-private lemma sum_Ico_sub_eq (g : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
-    ∑ n ∈ Ico a b, (g (n + 1) - g n) = g b - g a := by
-  induction b, hab using Nat.le_induction with
-  | base => simp
-  | succ b hab ih =>
-    rw [Finset.sum_Ico_succ_top hab, ih]
-    ring
-
-private lemma card_Icc_dvd (N d : ℕ) (hd : 1 ≤ d) :
-    ((Icc 1 N).filter (d ∣ ·)).card = N / d := by
-  rw [← show (Icc 1 (N / d)).card = N / d by simp]
-  refine (Finset.card_bij (fun m _ => d * m) ?_ ?_ ?_).symm
-  · intro m hm
-    rw [mem_Icc] at hm
-    simp only [mem_filter, mem_Icc, dvd_mul_right, and_true]
-    refine ⟨by nlinarith, (Nat.mul_le_mul_left d hm.2).trans (Nat.mul_div_le N d)⟩
-  · intro m₁ _ m₂ _ h
-    exact mul_left_cancel₀ (by omega) h
-  · intro k hk
-    simp only [mem_filter, mem_Icc] at hk
-    rcases hk.2 with ⟨m, rfl⟩
-    refine ⟨m, mem_Icc.mpr ⟨by nlinarith [hk.1.1], ?_⟩, rfl⟩
-    exact (Nat.le_div_iff_mul_le (by omega)).2 (by simpa [mul_comm] using hk.1.2)
-
 private lemma log_factorial_eq_sum_log (N : ℕ) :
     log (Nat.factorial N : ℝ) = ∑ k ∈ Icc 1 N, log k := by
   induction N with
@@ -113,30 +67,9 @@ private lemma log_factorial_eq_sum_log (N : ℕ) :
 private lemma log_factorial_eq_sum_vonMangoldt (N : ℕ) :
     log (Nat.factorial N : ℝ) = ∑ d ∈ Icc 1 N, Λ d * ((N / d : ℕ) : ℝ) := by
   rw [log_factorial_eq_sum_log]
-  have h1 : ∀ k ∈ Icc 1 N, log k = ∑ d ∈ Icc 1 N, if d ∣ k then Λ d else 0 := by
-    intro k hk
-    rw [← ArithmeticFunction.vonMangoldt_sum, ← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ => rfl
-    ext d
-    simp only [Nat.mem_divisors, mem_filter, mem_Icc]
-    have hk1 : 1 ≤ k := (mem_Icc.mp hk).1
-    have hkN : k ≤ N := (mem_Icc.mp hk).2
-    constructor
-    · rintro ⟨hd, _⟩
-      exact ⟨⟨Nat.pos_of_dvd_of_pos hd (by omega), (Nat.le_of_dvd (by omega) hd).trans hkN⟩, hd⟩
-    · rintro ⟨_, hd⟩
-      exact ⟨hd, by omega⟩
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d hd => ?_
-  have hd1 : 1 ≤ d := (mem_Icc.mp hd).1
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, card_Icc_dvd N d hd1, mul_comm]
-
-private lemma factorial_le_pow (N : ℕ) : Nat.factorial N ≤ N ^ N := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Nat.factorial_succ, pow_succ']
-    exact Nat.mul_le_mul_left _ (ih.trans (Nat.pow_le_pow_left (Nat.le_succ N) N))
+  have := ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum Λ N
+  simp [ArithmeticFunction.vonMangoldt_mul_zeta] at this
+  exact this
 
 private lemma abs_sum_vonMangoldt_div_sub_log_le (N : ℕ) (hN : 1 ≤ N) :
     |(∑ d ∈ Icc 1 N, Λ d / d) - log N| ≤ log 4 + 4 := by
@@ -149,7 +82,7 @@ private lemma abs_sum_vonMangoldt_div_sub_log_le (N : ℕ) (hN : 1 ≤ N) :
     rw [Real.log_pow, Real.log_mul (Real.exp_pos _).ne' (by positivity), Real.log_exp] at h2
     linarith
   have hlog_ub : log (Nat.factorial N : ℝ) ≤ (N : ℝ) * log N := by
-    have h1 : (Nat.factorial N : ℝ) ≤ (N : ℝ) ^ N := by exact_mod_cast factorial_le_pow N
+    have h1 : (Nat.factorial N : ℝ) ≤ (N : ℝ) ^ N := by exact_mod_cast Nat.factorial_le_pow N
     have h2 := Real.log_le_log (by positivity) h1
     rwa [Real.log_pow] at h2
   have hdiff_ge : 0 ≤ (N : ℝ) * (∑ d ∈ Icc 1 N, Λ d / d) - log (Nat.factorial N : ℝ) := by
@@ -285,21 +218,10 @@ private lemma sum_vonMangoldt_sub_M_sum_le (N : ℕ) (hN : 1 ≤ N) :
         norm_num
   have hterm1 : A_np N * ((1 : ℝ) / N) ≤ 8 := by
     have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-    have hNpos : (0 : ℝ) < N := by linarith
-    calc
-      A_np N * ((1 : ℝ) / N) ≤ 8 * (N : ℝ) ^ (3 / 4 : ℝ) * ((1 : ℝ) / N) := by
-        gcongr
-        exact hbound N hN
-      _ = 8 * ((N : ℝ) ^ (3 / 4 : ℝ) * (N : ℝ) ^ (-1 : ℝ)) := by
-        rw [one_div, ← Real.rpow_neg_one]
-        ring
-      _ = 8 * (N : ℝ) ^ (-1 / 4 : ℝ) := by
-        rw [← Real.rpow_add hNpos]
-        norm_num
-      _ ≤ 8 * 1 := by
-        gcongr
-        exact Real.rpow_le_one_of_one_le_of_nonpos hN1 (by norm_num)
-      _ = 8 := mul_one _
+    have := Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num : (3 / 4 : ℝ) ≤ 1)
+    rw [Real.rpow_one] at this
+    rw [mul_one_div, div_le_iff₀ (by linarith)]
+    linarith [hbound N hN]
   have hsum_tail : ∑ n ∈ Ico 1 N, A_np n * ((1 : ℝ) / n - 1 / ((n + 1 : ℕ) : ℝ)) ≤
       8 * ∑' n : ℕ, (n : ℝ) ^ (-5 / 4 : ℝ) := by
     have hle : ∀ n ∈ Ico 1 N,
@@ -350,12 +272,8 @@ private lemma C₁_nonneg : 0 ≤ C₁ := by
 private lemma mertens_first (N : ℕ) (hN : 1 ≤ N) : |M_sum N - log N| ≤ C₁ := by
   have h1 := abs_sum_vonMangoldt_div_sub_log_le N hN
   have h2 := sum_vonMangoldt_sub_M_sum_le N hN
-  have htri : |M_sum N - log N| ≤ |((∑ d ∈ Icc 1 N, Λ d / d) - M_sum N)| + |(∑ d ∈ Icc 1 N, Λ d / d) - log N| := by
-    have : M_sum N - log N = -((∑ d ∈ Icc 1 N, Λ d / d) - M_sum N) + ((∑ d ∈ Icc 1 N, Λ d / d) - log N) := by
-      ring
-    rw [this]
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_neg]
+  have := abs_sub_le (M_sum N) (∑ d ∈ Icc 1 N, Λ d / d) (log N)
+  rw [abs_sub_comm] at h2
   unfold C₁
   linarith
 
@@ -366,11 +284,7 @@ private noncomputable def R_seq (n : ℕ) : ℝ :=
   M_sum n - log n
 
 private lemma M_sum_one : M_sum 1 = 0 := by
-  unfold M_sum
-  have : Nat.primesLE 1 = ∅ := by
-    rw [Nat.primesLE_eq_filter_Icc_two]
-    simp
-  rw [this, Finset.sum_empty]
+  simp [M_sum, Nat.primesLE_eq_filter_Icc_two]
 
 private lemma M_sum_sub (n : ℕ) (hn : 2 ≤ n) :
     M_sum n - M_sum (n - 1) = if n.Prime then log n / n else 0 := by
@@ -439,7 +353,7 @@ private lemma mertens_second :
       have htele : ∑ n ∈ Ico 2 m, C₁ * ((log n)⁻¹ - (log ((n + 1 : ℕ) : ℝ))⁻¹) =
           C₁ * ((log 2)⁻¹ - (log m)⁻¹) := by
         rw [← Finset.mul_sum]
-        have := sum_Ico_sub_eq (fun k => -(log k)⁻¹) hm
+        have := Finset.sum_Ico_sub (fun k => -(log k)⁻¹) hm
         congr 1
         simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
       rw [htele]
@@ -555,7 +469,7 @@ private lemma mertens_second :
     have htele_log :
         ∑ n ∈ Ico 2 N, (log (log ((n + 1 : ℕ) : ℝ)) - log (log (n : ℝ))) =
           log (log (N : ℝ)) - log (log 2) := by
-      simpa using sum_Ico_sub_eq (fun k => log (log (k : ℝ))) hN
+      simpa using Finset.sum_Ico_sub (fun k => log (log (k : ℝ))) hN
     have hM_top : M_sum N * (log N)⁻¹ = 1 + R_seq N * (log N)⁻¹ := by
       rw [hM N, add_mul, mul_inv_cancel₀ hlogN]
     rw [hsplit_sum, hM_top, ← sum_Ico_two_eq_sum_range _ N hN, ← sum_Ico_two_eq_sum_range _ N hN]
@@ -1042,7 +956,7 @@ private lemma piece1_norm_le {k : ℕ} (hk4 : 4 ≤ k) (hlk : 2 ≤ log (k : ℝ
           mul_le_mul_of_nonneg_left hsub_sum (by positivity)
     _ ≤ (exp (1 / 2) / (k : ℝ)) * (1 + log (k : ℝ)) := by
           gcongr
-          exact harmonic_le_one_add_log k
+          simpa [harmonic_eq_sum_Icc] using harmonic_le_one_add_log k
     _ = exp (1 / 2) * (1 + log (k : ℝ)) / (k : ℝ) := by ring
 
 private lemma piece2_norm_le {k : ℕ} (hk4 : 4 ≤ k) (hm1_le : m₁ k ≤ k) :
