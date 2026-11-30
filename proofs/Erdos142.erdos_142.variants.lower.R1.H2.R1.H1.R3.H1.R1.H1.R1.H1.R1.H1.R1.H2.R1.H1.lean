@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R3_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
-import Mathlib
 
 -- Step Erdos142.erdos_142.variants.lower.R1.H2.R1.H1.R3.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1: hypothesis H1 of reduction Erdos142.erdos_142.variants.lower.R1.H2.R1.H1.R3.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1
 -- Credit: @futurum-dev
@@ -33,11 +32,7 @@ lemma expand_aux {ι : Type*} [Fintype ι] (k : ℕ) (χ : ι → ℂ) (g : ι �
       ≤ ((univ : Finset (Fin k)).powerset.erase ∅).card • (ε / (2 : ℝ) ^ k) := by
     refine (norm_sum_le _ _).trans (Finset.sum_le_card_nsmul _ _ _ (fun t ht => ?_))
     exact hc t (Finset.nonempty_iff_ne_empty.2 (Finset.mem_erase.1 ht).1)
-  have hcard : (((univ : Finset (Fin k)).powerset.erase ∅).card : ℝ) ≤ (2 : ℝ) ^ k := by
-    have h1 : ((univ : Finset (Fin k)).powerset.erase ∅).card ≤ 2 ^ k := by
-      refine (Finset.card_erase_le).trans ?_
-      simp
-    exact_mod_cast h1
+  have hcard : (((univ : Finset (Fin k)).powerset.erase ∅).card : ℝ) ≤ (2 : ℝ) ^ k := by simp
   have hpos : 0 < ε / (2 : ℝ) ^ k := by positivity
   rw [nsmul_eq_mul] at hb
   have h3 : (((univ : Finset (Fin k)).powerset.erase ∅).card : ℝ) * (ε / (2 : ℝ) ^ k)
