@@ -8,9 +8,6 @@ on:
       - research/math-fleet/hosted-coordinator/**
 permissions:
   contents: read
-concurrency:
-  group: math-fleet-coordinator-plan-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   plan:
     if: github.repository == 'tharunekam/open-math-agents' && github.ref == 'refs/heads/research/math-fleet-coordinator-host'
