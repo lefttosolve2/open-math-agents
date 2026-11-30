@@ -65,6 +65,11 @@ class MergerStats(unittest.TestCase):
         self.assertEqual(self.s["queue"], {"first": 300, "last": 290})
         self.assertEqual(self.s["slots_allowed"], [16, 54])
 
+    def test_quantile_is_nearest_rank(self):
+        v = list(range(1, 13))
+        self.assertEqual([ms.quantile(v, q) for q in (0, 0.5, 0.95, 1)], [1, 6, 12, 12])
+        self.assertEqual(ms.quantile([5], 0.95), 5)
+
     def test_empty_input(self):
         s = ms.summarize(ms.parse_vlog(""), [], [])
         self.assertEqual(s["runs"], 0)

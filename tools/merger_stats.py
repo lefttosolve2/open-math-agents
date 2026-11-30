@@ -20,6 +20,7 @@ as midnight.
 """
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -37,7 +38,7 @@ FAILED = "worker failed before a decision"
 def quantile(values, q):
     """Nearest-rank quantile of a non-empty list (q in 0..1)."""
     s = sorted(values)
-    return s[min(len(s) - 1, max(0, int(round(q * (len(s) - 1)))))]
+    return s[min(len(s), max(1, math.ceil(q * len(s)))) - 1]
 
 
 class Clock:
