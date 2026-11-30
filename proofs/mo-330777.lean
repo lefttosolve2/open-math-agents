@@ -4,12 +4,7 @@ import Mathlib
 local instance {K V : Type} [Field K] [AddCommGroup V] [Module K V] :
     LieRing (Module.End K V) := LieRing.ofAssociativeRing
 
-private theorem main :
-    ¬ ∀ (K : Type) [Field K] [IsAlgClosed K] [CharZero K]
-        (V : Type) [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-        (g : LieSubalgebra K (Module.End K V)) (f s n : Module.End K V),
-      f ∈ g → f = s + n → Commute s n → s.IsSemisimple → IsNilpotent n →
-      s ∈ g ∧ n ∈ g := by
+theorem OMA.solution : type_of% @OMA.S_mo_330777.main := by
   intro h
   let N : Module.End ℂ (ℂ × ℂ) :=
     (LinearMap.inl ℂ ℂ ℂ).comp (LinearMap.snd ℂ ℂ ℂ)
@@ -36,5 +31,3 @@ private theorem main :
   have ha₀ : a = 0 := by simpa [J, N] using congrArg Prod.fst he
   have ha₁ : a = 1 := by simpa [J, N] using congrArg Prod.snd he
   exact zero_ne_one (ha₀.symm.trans ha₁)
-
-theorem OMA.solution : type_of% @OMA.S_mo_330777.main := main
