@@ -1,26 +1,20 @@
 import OMAStatements.S_mo_182967
 
-open OMA.S_mo_182967
+/-! Put `x n = (n + c + 1) ^ b`: a summable family of nonnegative reals since `b < -1`. Hence
+`s ↦ ∏ i ∈ s, a * x i` is summable over the finite sets of naturals; its sum is the value of the
+product `∏ (1 + a * x n)`, and summing by cardinality gives the series in `a`. -/
 
 theorem OMA.solution : type_of% @OMA.S_mo_182967.main := by
   intro a b c ha hb hc
-  classical
-  let f := fun n : ℕ => ((n : ℝ) + (c + 1)) ^ b
-  have hpos (n : ℕ) : 0 < (n : ℝ) + (c+1) := by positivity
-  have hf : Summable f := by
-    have h := (Real.summable_one_div_nat_add_rpow (c+1) (-b)).2 (by linarith)
-    simpa [f, abs_of_pos (hpos _), Real.rpow_neg (hpos _).le] using h
-  have hn : Summable (fun n => ‖a * f n‖) := by
-    simpa [f, Real.norm_eq_abs, abs_of_pos ha, abs_of_nonneg (Real.rpow_nonneg (hpos _).le b)] using hf.mul_left a
-  have hs := summable_finsetProd_of_summable_norm hn
-  refine ⟨_, hasProd_one_add_of_hasSum_prod hs.hasSum, ?_⟩
-  have h := hs.hasSum.tsum_fiberwise Finset.card
-  apply h.congr_fun
-  intro k
-  symm
-  change (∑' s : {s : Finset ℕ // s.card = k}, ∏ n ∈ s.val, (a * f n)) = a^k * coefficient b c k
-  unfold coefficient
+  have hp (n : ℕ) : 0 < (n : ℝ) + (c + 1) := by positivity
+  have hs := summable_finsetProd_of_summable_nonneg
+    (fun i => mul_nonneg ha.le (Real.rpow_nonneg (hp i).le b))
+    (Summable.mul_left a (by
+      simpa [abs_of_pos (hp _), Real.rpow_neg (hp _).le] using
+        (Real.summable_one_div_nat_add_rpow (c + 1) (-b)).2 (by linarith)))
+  refine ⟨_, hasProd_one_add_of_hasSum_prod hs.hasSum,
+    (hs.hasSum.tsum_fiberwise Finset.card).congr_fun fun k => ?_⟩
+  unfold OMA.S_mo_182967.coefficient
   rw [← tsum_mul_left]
-  apply tsum_congr
-  intro s
-  rw [Finset.prod_mul_distrib, Finset.prod_const, s.property]
+  exact tsum_congr fun s => by
+    rw [Finset.prod_mul_distrib, Finset.prod_const, show s.1.card = k from s.2]
