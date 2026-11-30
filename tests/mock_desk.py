@@ -39,6 +39,9 @@ class H(BaseHTTPRequestHandler):
                     "file": "statements/opg-x.lean", "skeleton": "import Mathlib\n-- statement skeleton\n", "othersWorking": 0, "instructions": "state it"})
             if pid == "nope":
                 return self.send(404, {"error": "not_found", "hint": "no such problem"})
+            if pid == "Known.p.R1.H2":
+                return self.send(409, {"error": "reported_solved_elsewhere", "hint": "Pending review.",
+                    "url": "https://example.org/preprint?a=1&b=2"})
             if pid == "Crowded.p":   # steered to a step of the crowded problem
                 pid = "Crowded.p.R1.H2"
                 return self.send(200, {"lease": "66666666-6666-6666-6666-666666666666", "points": 3,
