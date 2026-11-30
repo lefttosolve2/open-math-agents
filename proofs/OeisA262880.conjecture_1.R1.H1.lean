@@ -21,11 +21,4 @@ theorem OMA.solution : OMA.R_OeisA262880_conjecture_1_R1.H1 := by
         _ ≤ d ^ 3 := Nat.pow_le_pow_left hd 3
     omega
   refine ⟨2 * s * w + s + w, d ^ 2 * x, d ^ 2 * y, d ^ 2 * z, by positivity, ?_⟩
-  have hTW := hT (2 * s * w + s + w)
-  have hTw := hT w
-  have h8 : 8 * n = 8 * (Nat.triangular (2 * s * w + s + w) + (d ^ 2 * x) ^ 3 +
-      b * (d ^ 2 * y) ^ 3 + c * (d ^ 2 * z) ^ 3) := by
-    zify at he hr hTW hTw hs ⊢
-    linear_combination he + 8 * (d : ℤ) ^ 6 * hr - 4 * hTW + 4 * (d : ℤ) ^ 6 * hTw +
-      ((d : ℤ) ^ 3 + 2 * s + 1) * (2 * w + 1) ^ 2 * hs
-  omega
+  grind
