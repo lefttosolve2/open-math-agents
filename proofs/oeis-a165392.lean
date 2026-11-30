@@ -14,18 +14,18 @@ open OMA.S_oeis_a165392 PowerSeries Finset
 /-! ### Part 1: Geometry and column-cut connectivity on the slanted `2 × n` board -/
 
 /-- Absolute column coordinate `row + offset` of a cell on the slanted `2 × n` board. -/
-def absCol {n : ℕ} (u : Fin 2 × Fin n) : ℕ := u.1.val + u.2.val
+def q0 {n : ℕ} (u : Fin 2 × Fin n) : ℕ := u.1.val + u.2.val
 
-lemma adj_symm {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) : Adj v u := by
+lemma q52 {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) : Adj v u := by
   unfold Adj at h ⊢
   omega
 
-lemma adj_cases {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) :
-    (absCol u = absCol v ∧ u.1 ≠ v.1) ∨
-    (u.1 = v.1 ∧ absCol v = absCol u + 1) ∨
-    (u.1 = v.1 ∧ absCol u = absCol v + 1) := by
+lemma q46 {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) :
+    (q0 u = q0 v ∧ u.1 ≠ v.1) ∨
+    (u.1 = v.1 ∧ q0 v = q0 u + 1) ∨
+    (u.1 = v.1 ∧ q0 u = q0 v + 1) := by
   unfold Adj at h
-  unfold absCol
+  unfold q0
   have hu1 := u.1.isLt
   have hv1 := v.1.isLt
   by_cases h1 : u.1 = v.1
@@ -36,10 +36,10 @@ lemma adj_cases {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) :
     have hne : u.1.val ≠ v.1.val := fun he => h1 (Fin.ext he)
     exact ⟨by omega, h1⟩
 
-lemma adj_of_same_absCol {n : ℕ} {u v : Fin 2 × Fin n}
-    (hc : absCol u = absCol v) (hne : u ≠ v) : Adj u v := by
+lemma q17 {n : ℕ} {u v : Fin 2 × Fin n}
+    (hc : q0 u = q0 v) (hne : u ≠ v) : Adj u v := by
   unfold Adj
-  unfold absCol at hc
+  unfold q0 at hc
   have hu1 := u.1.isLt
   have hv1 := v.1.isLt
   have h1ne : u.1.val ≠ v.1.val := by
@@ -48,72 +48,72 @@ lemma adj_of_same_absCol {n : ℕ} {u v : Fin 2 × Fin n}
     exact Prod.ext (Fin.ext h1) (Fin.ext (by omega))
   omega
 
-lemma adj_step_absCol {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) :
-    absCol v ≤ absCol u + 1 ∧ absCol u ≤ absCol v + 1 := by
-  rcases adj_cases h with ⟨heq, _⟩ | ⟨_, h1⟩ | ⟨_, h1⟩ <;> omega
+lemma q38 {n : ℕ} {u v : Fin 2 × Fin n} (h : Adj u v) :
+    q0 v ≤ q0 u + 1 ∧ q0 u ≤ q0 v + 1 := by
+  rcases q46 h with ⟨heq, _⟩ | ⟨_, h1⟩ | ⟨_, h1⟩ <;> omega
 
-/-- Path crossing lemma: any `Adj`-path from `absCol ≤ m` to `absCol > m` has an edge crossing
+/-- Path crossing lemma: any `Adj`-path from `q0 ≤ m` to `q0 > m` has an edge crossing
 from `m` to `m + 1`. -/
-lemma path_cross_col {n : ℕ} {f : Fin 2 × Fin n → Fin 4} {c : Fin 4} {m : ℕ}
+lemma q40 {n : ℕ} {f : Fin 2 × Fin n → Fin 4} {c : Fin 4} {m : ℕ}
     {u w : Fin 2 × Fin n}
     (hpath : Relation.ReflTransGen (fun x y => Adj x y ∧ f x = c ∧ f y = c) u w)
-    (hu : absCol u ≤ m) (hw : m < absCol w) :
-    ∃ x y : Fin 2 × Fin n, Adj x y ∧ absCol x = m ∧ absCol y = m + 1 ∧ f x = c ∧ f y = c := by
+    (hu : q0 u ≤ m) (hw : m < q0 w) :
+    ∃ x y : Fin 2 × Fin n, Adj x y ∧ q0 x = m ∧ q0 y = m + 1 ∧ f x = c ∧ f y = c := by
   induction hpath with
   | refl => omega
   | @tail b d _ hstep ih =>
-    by_cases hb : m < absCol b
+    by_cases hb : m < q0 b
     · exact ih hb
-    · have hle : absCol b ≤ m := Nat.le_of_not_lt hb
-      have hbd := adj_step_absCol hstep.1
-      have hbm : absCol b = m := by omega
-      have hdm : absCol d = m + 1 := by omega
+    · have hle : q0 b ≤ m := Nat.le_of_not_lt hb
+      have hbd := q38 hstep.1
+      have hbm : q0 b = m := by omega
+      have hdm : q0 d = m + 1 := by omega
       exact ⟨b, d, hstep.1, hbm, hdm, hstep.2.1, hstep.2.2⟩
 
 /-- Column-cut characterization of `ClassConnected` on a slanted `2 × n` board. -/
-lemma classConnected_iff_colCut {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (c : Fin 4) :
+lemma q9 {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (c : Fin 4) :
     ClassConnected f c ↔
       ∀ u w : Fin 2 × Fin n, f u = c → f w = c →
-        ∀ m : ℕ, absCol u ≤ m → m < absCol w →
-          ∃ x y : Fin 2 × Fin n, Adj x y ∧ absCol x = m ∧ absCol y = m + 1 ∧ f x = c ∧ f y = c := by
+        ∀ m : ℕ, q0 u ≤ m → m < q0 w →
+          ∃ x y : Fin 2 × Fin n, Adj x y ∧ q0 x = m ∧ q0 y = m + 1 ∧ f x = c ∧ f y = c := by
   constructor
   · intro hconn u w hu hw m hum hmw
-    exact path_cross_col (hconn u w hu hw) hum hmw
+    exact q40 (hconn u w hu hw) hum hmw
   · intro hcut u w hu hw
     have hdir : ∀ (d : ℕ) (a b : Fin 2 × Fin n),
-        f a = c → f b = c → absCol a ≤ absCol b → absCol b - absCol a = d →
+        f a = c → f b = c → q0 a ≤ q0 b → q0 b - q0 a = d →
         Relation.ReflTransGen (fun x y => Adj x y ∧ f x = c ∧ f y = c) a b := by
       intro d
       induction d with
       | zero =>
         intro a b ha hb hle hsub
-        have heq : absCol a = absCol b := by omega
+        have heq : q0 a = q0 b := by omega
         by_cases hab : a = b
         · subst hab; exact Relation.ReflTransGen.refl
-        · exact Relation.ReflTransGen.single ⟨adj_of_same_absCol heq hab, ha, hb⟩
+        · exact Relation.ReflTransGen.single ⟨q17 heq hab, ha, hb⟩
       | succ d ih =>
         intro a b ha hb hle hsub
-        obtain ⟨x, y, hxy, hxcol, hycol, hfx, hfy⟩ := hcut a b ha hb (absCol a) le_rfl (by omega)
+        obtain ⟨x, y, hxy, hxcol, hycol, hfx, hfy⟩ := hcut a b ha hb (q0 a) le_rfl (by omega)
         have hax : Relation.ReflTransGen (fun p q => Adj p q ∧ f p = c ∧ f q = c) a x := by
           by_cases h : a = x
           · subst h; exact Relation.ReflTransGen.refl
-          · exact Relation.ReflTransGen.single ⟨adj_of_same_absCol hxcol.symm h, ha, hfx⟩
+          · exact Relation.ReflTransGen.single ⟨q17 hxcol.symm h, ha, hfx⟩
         have hyb : Relation.ReflTransGen (fun p q => Adj p q ∧ f p = c ∧ f q = c) y b :=
           ih y b hfy hb (by omega) (by omega)
         exact hax.trans ((Relation.ReflTransGen.single ⟨hxy, hfx, hfy⟩).trans hyb)
-    by_cases hle : absCol u ≤ absCol w
-    · exact hdir (absCol w - absCol u) u w hu hw hle rfl
-    · have hrev := hdir (absCol u - absCol w) w u hw hu (by omega) rfl
+    by_cases hle : q0 u ≤ q0 w
+    · exact hdir (q0 w - q0 u) u w hu hw hle rfl
+    · have hrev := hdir (q0 u - q0 w) w u hw hu (by omega) rfl
       -- Reverse the path using symmetry of `Adj`
       clear hdir hle hu hw
       induction hrev with
       | refl => exact Relation.ReflTransGen.refl
       | @tail b d _ hstep ih =>
-        exact (Relation.ReflTransGen.single ⟨adj_symm hstep.1, hstep.2.2, hstep.2.1⟩).trans ih
+        exact (Relation.ReflTransGen.single ⟨q52 hstep.1, hstep.2.2, hstep.2.1⟩).trans ih
 
 /-! ### Part 2: Exact neighbor sets and `DegOK` characterization for `n = k + 1` (`k ≥ 1`) -/
 
-lemma nbrs_card_le_two_of_subset {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u : Fin 2 × Fin n)
+lemma q5 {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u : Fin 2 × Fin n)
     (S : Finset (Fin 2 × Fin n)) (hS : S.card ≤ 2)
     (hsub : ∀ v, Adj u v → v ∈ S) : SameNbrs f u ≤ 2 := by
   unfold SameNbrs
@@ -121,9 +121,9 @@ lemma nbrs_card_le_two_of_subset {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u : F
       ≤ S.card := Finset.card_le_card (fun v hv => hsub v (mem_filter.mp hv).2.1)
     _ ≤ 2 := hS
 
-lemma deg_topLeft_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
+lemma q32 {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
     SameNbrs f (0, ⟨0, by omega⟩) ≤ 2 := by
-  apply nbrs_card_le_two_of_subset f _ {(0, ⟨1, by omega⟩)} (by simp)
+  apply q5 f _ {(0, ⟨1, by omega⟩)} (by simp)
   intro v hv
   unfold Adj at hv; dsimp at hv
   have hv1 := v.1.isLt
@@ -133,9 +133,9 @@ lemma deg_topLeft_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → 
   simp only [mem_singleton]
   exact Prod.ext h1 h2
 
-lemma deg_botRight_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
+lemma q29 {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
     SameNbrs f (1, ⟨k, by omega⟩) ≤ 2 := by
-  apply nbrs_card_le_two_of_subset f _ {(1, ⟨k - 1, by omega⟩)} (by simp)
+  apply q5 f _ {(1, ⟨k - 1, by omega⟩)} (by simp)
   intro v hv
   unfold Adj at hv; dsimp at hv
   have hv1 := v.1.isLt
@@ -145,9 +145,9 @@ lemma deg_botRight_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) →
   simp only [mem_singleton]
   exact Prod.ext h1 h2
 
-lemma deg_topRight_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
+lemma q30 {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
     SameNbrs f (0, ⟨k, by omega⟩) ≤ 2 := by
-  apply nbrs_card_le_two_of_subset f _ {(0, ⟨k - 1, by omega⟩), (1, ⟨k - 1, by omega⟩)}
+  apply q5 f _ {(0, ⟨k - 1, by omega⟩), (1, ⟨k - 1, by omega⟩)}
     (Finset.card_le_two)
   intro v hv
   unfold Adj at hv; dsimp at hv
@@ -163,9 +163,9 @@ lemma deg_topRight_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) →
     have h2 : v.2 = ⟨k - 1, by omega⟩ := Fin.ext (by dsimp; omega)
     exact Prod.ext h1' h2
 
-lemma deg_botLeft_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
+lemma q18 {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → Fin 4) :
     SameNbrs f (1, ⟨0, by omega⟩) ≤ 2 := by
-  apply nbrs_card_le_two_of_subset f _ {(0, ⟨1, by omega⟩), (1, ⟨1, by omega⟩)}
+  apply q5 f _ {(0, ⟨1, by omega⟩), (1, ⟨1, by omega⟩)}
     (Finset.card_le_two)
   intro v hv
   unfold Adj at hv; dsimp at hv
@@ -181,7 +181,7 @@ lemma deg_botLeft_le_two {k : ℕ} (hk : 1 ≤ k) (f : Fin 2 × Fin (k + 1) → 
     have h2 : v.2 = ⟨1, by omega⟩ := Fin.ext (by dsimp; omega)
     exact Prod.ext h1' h2
 
-lemma deg_three_nbrs_iff {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u a b c : Fin 2 × Fin n)
+lemma q19 {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u a b c : Fin 2 × Fin n)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hnbrs : ∀ v, Adj u v ↔ v = a ∨ v = b ∨ v = c) :
     SameNbrs f u ≤ 2 ↔ ¬ (f a = f u ∧ f b = f u ∧ f c = f u) := by
@@ -216,12 +216,12 @@ lemma deg_three_nbrs_iff {n : ℕ} (f : Fin 2 × Fin n → Fin 4) (u a b c : Fin
     have := Finset.card_lt_card hss
     omega
 
-lemma deg_top_mid_iff {k : ℕ} (f : Fin 2 × Fin (k + 1) → Fin 4) (m : ℕ) (hm : m + 1 < k) :
+lemma q25 {k : ℕ} (f : Fin 2 × Fin (k + 1) → Fin 4) (m : ℕ) (hm : m + 1 < k) :
     SameNbrs f (0, ⟨m + 1, by omega⟩) ≤ 2 ↔
       ¬ (f (0, ⟨m, by omega⟩) = f (0, ⟨m + 1, by omega⟩) ∧
          f (1, ⟨m, by omega⟩) = f (0, ⟨m + 1, by omega⟩) ∧
          f (0, ⟨m + 2, by omega⟩) = f (0, ⟨m + 1, by omega⟩)) := by
-  apply deg_three_nbrs_iff
+  apply q19
   · intro h; have := congrArg Prod.fst h; simp at this
   · intro h; have := congrArg (fun p => p.2.val) h; dsimp at this; omega
   · intro h; have := congrArg Prod.fst h; simp at this
@@ -241,12 +241,12 @@ lemma deg_top_mid_iff {k : ℕ} (f : Fin 2 × Fin (k + 1) → Fin 4) (m : ℕ) (
         exact Or.inr (Or.inl (Prod.ext h1' h2))
     · rintro (rfl | rfl | rfl) <;> dsimp <;> omega
 
-lemma deg_bot_mid_iff {k : ℕ} (f : Fin 2 × Fin (k + 1) → Fin 4) (m : ℕ) (hm0 : 0 < m) (hm : m < k) :
+lemma q12 {k : ℕ} (f : Fin 2 × Fin (k + 1) → Fin 4) (m : ℕ) (hm0 : 0 < m) (hm : m < k) :
     SameNbrs f (1, ⟨m, by omega⟩) ≤ 2 ↔
       ¬ (f (1, ⟨m - 1, by omega⟩) = f (1, ⟨m, by omega⟩) ∧
          f (0, ⟨m + 1, by omega⟩) = f (1, ⟨m, by omega⟩) ∧
          f (1, ⟨m + 1, by omega⟩) = f (1, ⟨m, by omega⟩)) := by
-  apply deg_three_nbrs_iff
+  apply q19
   · intro h; have := congrArg Prod.fst h; simp at this
   · intro h; have := congrArg (fun p => p.2.val) h; dsimp at this; omega
   · intro h; have := congrArg Prod.fst h; simp at this
@@ -274,10 +274,10 @@ abbrev State := Fin 4 × Fin 4 × Bool × Bool × Bool × Bool
 instance instDecidableEqState : DecidableEq State := fun a b =>
   instDecidableEqProd a b
 
-def initState (t1 : Fin 4) : State :=
+def q28 (t1 : Fin 4) : State :=
   (t1, 2, decide (t1 ≠ 0), false, false, false)
 
-def stepState (st : State) (nt nb : Fin 4) : Option State :=
+def q11 (st : State) (nt nb : Fin 4) : Option State :=
   let (t, b, c0, c2, t2, b2) := st
   if t2 && decide (nt = t) then none
   else if b2 && decide (nb = b) then none
@@ -306,39 +306,39 @@ def isAcc (st : State) : Bool :=
   decide (t = 1) && !(b2 && decide (b = 3))
 
 /-- Run the automaton across a rung sequence `r : Fin (m + 1) → Fin 4 × Fin 4`. -/
-def runRungs : ∀ (m : ℕ), (Fin (m + 1) → Fin 4 × Fin 4) → Option State
-  | 0, r => if (r 0).2 = 2 then some (initState (r 0).1) else none
+def q3 : ∀ (m : ℕ), (Fin (m + 1) → Fin 4 × Fin 4) → Option State
+  | 0, r => if (r 0).2 = 2 then some (q28 (r 0).1) else none
   | m + 1, r =>
-    match runRungs m (Fin.init r) with
+    match q3 m (Fin.init r) with
     | none => none
-    | some st => stepState st (r (Fin.last (m + 1))).1 (r (Fin.last (m + 1))).2
+    | some st => q11 st (r (Fin.last (m + 1))).1 (r (Fin.last (m + 1))).2
 
 /-- Reconstruct a slanted `2 × (m + 2)` array from `m + 1` rungs (with `(0,0)=0` and `(1,m+1)=3`). -/
-def ofRungs {m : ℕ} (r : Fin (m + 1) → Fin 4 × Fin 4) : Fin 2 × Fin (m + 2) → Fin 4
+def q16 {m : ℕ} (r : Fin (m + 1) → Fin 4 × Fin 4) : Fin 2 × Fin (m + 2) → Fin 4
   | (⟨0, _⟩, ⟨0, _⟩) => 0
   | (⟨0, _⟩, ⟨j + 1, hj⟩) => (r ⟨j, by omega⟩).1
   | (⟨1, _⟩, ⟨j, hj⟩) =>
     if h : j < m + 1 then (r ⟨j, h⟩).2 else 3
 
 /-- Extract `m + 1` rungs from a slanted `2 × (m + 2)` array. -/
-def toRungs {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) : Fin (m + 1) → Fin 4 × Fin 4 :=
+def q6 {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) : Fin (m + 1) → Fin 4 × Fin 4 :=
   fun j => (f (0, ⟨j.val + 1, by omega⟩), f (1, ⟨j.val, by omega⟩))
 
-lemma toRungs_ofRungs {m : ℕ} (r : Fin (m + 1) → Fin 4 × Fin 4) :
-    toRungs (ofRungs r) = r := by
+lemma q26 {m : ℕ} (r : Fin (m + 1) → Fin 4 × Fin 4) :
+    q6 (q16 r) = r := by
   funext j
-  unfold toRungs ofRungs
+  unfold q6 q16
   ext <;> simp [j.isLt]
 
-lemma ofRungs_toRungs {m : ℕ} {f : Fin 2 × Fin (m + 2) → Fin 4}
+lemma q27 {m : ℕ} {f : Fin 2 × Fin (m + 2) → Fin 4}
     (h00 : f (0, ⟨0, by omega⟩) = 0) (h1e : f (1, ⟨m + 1, by omega⟩) = 3) :
-    ofRungs (toRungs f) = f := by
+    q16 (q6 f) = f := by
   funext ⟨i, j⟩
   match i, j with
-  | ⟨0, _⟩, ⟨0, _⟩ => simp only [ofRungs]; exact h00.symm
-  | ⟨0, _⟩, ⟨j + 1, hj⟩ => simp [ofRungs, toRungs]
+  | ⟨0, _⟩, ⟨0, _⟩ => simp only [q16]; exact h00.symm
+  | ⟨0, _⟩, ⟨j + 1, hj⟩ => simp [q16, q6]
   | ⟨1, _⟩, ⟨j, hj⟩ =>
-    unfold ofRungs toRungs
+    unfold q16 q6
     by_cases h : j < m + 1
     · simp [h]
     · have hje : j = m + 1 := by omega
@@ -346,30 +346,30 @@ lemma ofRungs_toRungs {m : ℕ} {f : Fin 2 × Fin (m + 2) → Fin 4}
       simp [h1e]
 
 /-- Prefix invariant at step `j ≤ m` for a slanted `2 × (m + 2)` array `f`:
-(1) Column-cut connectivity for all pairs with `absCol ≤ j + 1`;
-(2) No color `1` or `3` is already closed at `absCol = j + 1`;
-(3) Degree ≤ 2 at all cells with `absCol ≤ j`;
-(4) `c0`, `c2` record whether colors `0`, `2` occurred at `absCol ≤ j` and not at `j + 1`;
-(5) `t2`, `b2` record whether top/bot at `absCol = j + 1` already has 2 same-color neighbors. -/
-def prefixInv {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) (j : ℕ) (hj : j ≤ m) (st : State) : Prop :=
+(1) Column-cut connectivity for all pairs with `q0 ≤ j + 1`;
+(2) No color `1` or `3` is already closed at `q0 = j + 1`;
+(3) Degree ≤ 2 at all cells with `q0 ≤ j`;
+(4) `c0`, `c2` record whether colors `0`, `2` occurred at `q0 ≤ j` and not at `j + 1`;
+(5) `t2`, `b2` record whether top/bot at `q0 = j + 1` already has 2 same-color neighbors. -/
+def q23 {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) (j : ℕ) (hj : j ≤ m) (st : State) : Prop :=
   let (t, b, c0, c2, t2, b2) := st
   t = f (0, ⟨j + 1, by omega⟩) ∧
   b = f (1, ⟨j, by omega⟩) ∧
-  (c0 = true ↔ (∃ u, absCol u ≤ j ∧ f u = 0) ∧ t ≠ 0 ∧ b ≠ 0) ∧
-  (c2 = true ↔ (∃ u, absCol u ≤ j ∧ f u = 2) ∧ t ≠ 2 ∧ b ≠ 2) ∧
-  (∀ c : Fin 4, (c = 1 ∨ c = 3) → (∃ u, absCol u ≤ j ∧ f u = c) → t = c ∨ b = c) ∧
+  (c0 = true ↔ (∃ u, q0 u ≤ j ∧ f u = 0) ∧ t ≠ 0 ∧ b ≠ 0) ∧
+  (c2 = true ↔ (∃ u, q0 u ≤ j ∧ f u = 2) ∧ t ≠ 2 ∧ b ≠ 2) ∧
+  (∀ c : Fin 4, (c = 1 ∨ c = 3) → (∃ u, q0 u ≤ j ∧ f u = c) → t = c ∨ b = c) ∧
   (t2 = true ↔ f (0, ⟨j, by omega⟩) = t ∧ b = t) ∧
   (b2 = true ↔ ∃ h : 0 < j, f (1, ⟨j - 1, by omega⟩) = b ∧ t = b) ∧
   (∀ c : Fin 4, ∀ u w : Fin 2 × Fin (m + 2),
-    absCol u ≤ j + 1 → absCol w ≤ j + 1 → f u = c → f w = c →
-    ∀ col, absCol u ≤ col → col < absCol w →
-      ∃ x y : Fin 2 × Fin (m + 2), Adj x y ∧ absCol x = col ∧ absCol y = col + 1 ∧ f x = c ∧ f y = c) ∧
-  (∀ u : Fin 2 × Fin (m + 2), absCol u ≤ j → SameNbrs f u ≤ 2)
+    q0 u ≤ j + 1 → q0 w ≤ j + 1 → f u = c → f w = c →
+    ∀ col, q0 u ≤ col → col < q0 w →
+      ∃ x y : Fin 2 × Fin (m + 2), Adj x y ∧ q0 x = col ∧ q0 y = col + 1 ∧ f x = c ∧ f y = c) ∧
+  (∀ u : Fin 2 × Fin (m + 2), q0 u ≤ j → SameNbrs f u ≤ 2)
 
-/-- Helper: cells at `absCol = col + 1` (for `col ≤ m`) are exactly `(0, col+1)` and `(1, col)`. -/
-lemma absCol_eq_succ_iff {m : ℕ} {col : ℕ} (hcol : col ≤ m) (u : Fin 2 × Fin (m + 2)) :
-    absCol u = col + 1 ↔ u = (0, ⟨col + 1, by omega⟩) ∨ u = (1, ⟨col, by omega⟩) := by
-  unfold absCol
+/-- Helper: cells at `q0 = col + 1` (for `col ≤ m`) are exactly `(0, col+1)` and `(1, col)`. -/
+lemma q2 {m : ℕ} {col : ℕ} (hcol : col ≤ m) (u : Fin 2 × Fin (m + 2)) :
+    q0 u = col + 1 ↔ u = (0, ⟨col + 1, by omega⟩) ∨ u = (1, ⟨col, by omega⟩) := by
+  unfold q0
   have hu1 := u.1.isLt; have hu2 := u.2.isLt
   constructor
   · intro h
@@ -378,31 +378,31 @@ lemma absCol_eq_succ_iff {m : ℕ} {col : ℕ} (hcol : col ≤ m) (u : Fin 2 × 
     · exact Or.inr (Prod.ext (Fin.ext (by simp; omega)) (Fin.ext (by dsimp; omega)))
   · rintro (rfl | rfl) <;> dsimp <;> omega
 
-lemma absCol_eq_zero_iff {m : ℕ} (u : Fin 2 × Fin (m + 2)) :
-    absCol u = 0 ↔ u = (0, ⟨0, by omega⟩) := by
-  unfold absCol
+lemma q13 {m : ℕ} (u : Fin 2 × Fin (m + 2)) :
+    q0 u = 0 ↔ u = (0, ⟨0, by omega⟩) := by
+  unfold q0
   constructor
   · intro h; exact Prod.ext (Fin.ext (by simp; omega)) (Fin.ext (by dsimp; omega))
   · rintro rfl; simp
 
-lemma absCol_eq_last_iff {m : ℕ} (u : Fin 2 × Fin (m + 2)) :
-    absCol u = m + 2 ↔ u = (1, ⟨m + 1, by omega⟩) := by
-  unfold absCol
+lemma q20 {m : ℕ} (u : Fin 2 × Fin (m + 2)) :
+    q0 u = m + 2 ↔ u = (1, ⟨m + 1, by omega⟩) := by
+  unfold q0
   have hu1 := u.1.isLt; have hu2 := u.2.isLt
   constructor
   · intro h; exact Prod.ext (Fin.ext (by simp; omega)) (Fin.ext (by dsimp; omega))
   · rintro rfl; dsimp; omega
 
-lemma horiz_edge_iff {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) (c : Fin 4)
+lemma q21 {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) (c : Fin 4)
     (j : ℕ) (hj : j + 1 ≤ m) :
-    (∃ x y : Fin 2 × Fin (m + 2), Adj x y ∧ absCol x = j + 1 ∧ absCol y = j + 2 ∧ f x = c ∧ f y = c) ↔
+    (∃ x y : Fin 2 × Fin (m + 2), Adj x y ∧ q0 x = j + 1 ∧ q0 y = j + 2 ∧ f x = c ∧ f y = c) ↔
       (f (0, ⟨j + 1, by omega⟩) = c ∧ f (0, ⟨j + 2, by omega⟩) = c) ∨
       (f (1, ⟨j, by omega⟩) = c ∧ f (1, ⟨j + 1, by omega⟩) = c) := by
   constructor
   · rintro ⟨x, y, hxy, hx, hy, hfx, hfy⟩
-    rw [absCol_eq_succ_iff (by omega)] at hx
-    rw [absCol_eq_succ_iff (by omega)] at hy
-    rcases adj_cases hxy with ⟨heq, _⟩ | ⟨hrow, _⟩ | ⟨_, hgt⟩
+    rw [q2 (by omega)] at hx
+    rw [q2 (by omega)] at hy
+    rcases q46 hxy with ⟨heq, _⟩ | ⟨hrow, _⟩ | ⟨_, hgt⟩
     · omega
     · rcases hx with hx | hx <;> rcases hy with hy | hy
       · rw [hx] at hfx; rw [hy] at hfy; exact Or.inl ⟨hfx, hfy⟩
@@ -414,22 +414,22 @@ lemma horiz_edge_iff {m : ℕ} (f : Fin 2 × Fin (m + 2) → Fin 4) (c : Fin 4)
     · omega
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
     · exact ⟨(0, ⟨j + 1, by omega⟩), (0, ⟨j + 2, by omega⟩), by unfold Adj; dsimp; omega,
-        by unfold absCol; dsimp; omega, by unfold absCol; dsimp; omega, h1, h2⟩
+        by unfold q0; dsimp; omega, by unfold q0; dsimp; omega, h1, h2⟩
     · exact ⟨(1, ⟨j, by omega⟩), (1, ⟨j + 1, by omega⟩), by unfold Adj; dsimp; omega,
-        by unfold absCol; dsimp; omega, by unfold absCol; dsimp; omega, h1, h2⟩
+        by unfold q0; dsimp; omega, by unfold q0; dsimp; omega, h1, h2⟩
 
-/-- Core induction linking `runRungs` to `prefixInv` for any `f` with `(0, 0) = 0`. -/
-lemma runRungs_iff_prefixInv :
+/-- Core induction linking `q3` to `q23` for any `f` with `(0, 0) = 0`. -/
+lemma q14 :
     ∀ (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4), f (0, ⟨0, by omega⟩) = 0 →
       ∀ (j : ℕ) (hj : j ≤ m) (st : State),
-        runRungs j (fun i : Fin (j + 1) => toRungs f ⟨i.val, by omega⟩) = some st ↔
-          f (1, ⟨0, by omega⟩) = 2 ∧ prefixInv f j hj st := by
+        q3 j (fun i : Fin (j + 1) => q6 f ⟨i.val, by omega⟩) = some st ↔
+          f (1, ⟨0, by omega⟩) = 2 ∧ q23 f j hj st := by
   intro m f hf00 j
   induction j with
   | zero =>
     intro hj st
-    unfold runRungs
-    dsimp [toRungs]
+    unfold q3
+    dsimp [q6]
     constructor
     · intro h
       by_cases h10 : f (1, 0) = 2
@@ -439,7 +439,7 @@ lemma runRungs_iff_prefixInv :
         refine ⟨h10, rfl, h10.symm, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
         · constructor
           · intro hc0
-            refine ⟨⟨(0, ⟨0, by omega⟩), by simp [absCol], hf00⟩, ?_, ?_⟩
+            refine ⟨⟨(0, ⟨0, by omega⟩), by simp [q0], hf00⟩, ?_, ?_⟩
             · simp only [decide_eq_true_eq] at hc0; exact hc0
             · decide
           · rintro ⟨_, hne, _⟩; simp [hne]
@@ -447,7 +447,7 @@ lemma runRungs_iff_prefixInv :
           · intro h; simp at h
           · rintro ⟨_, _, hne⟩; exact False.elim (hne rfl)
         · intro c hc ⟨u, hu, hfu⟩
-          have hu0 : u = (0, ⟨0, by omega⟩) := (absCol_eq_zero_iff u).mp (by omega)
+          have hu0 : u = (0, ⟨0, by omega⟩) := (q13 u).mp (by omega)
           rw [hu0, hf00] at hfu
           rcases hc with rfl | rfl <;> exact absurd hfu (by decide)
         · constructor
@@ -459,27 +459,27 @@ lemma runRungs_iff_prefixInv :
         · intro c u w hu hw hfu hfw col huc hcw
           have hcol0 : col = 0 := by omega
           subst hcol0
-          have hu0 : u = (0, ⟨0, by omega⟩) := (absCol_eq_zero_iff u).mp (by omega)
+          have hu0 : u = (0, ⟨0, by omega⟩) := (q13 u).mp (by omega)
           rw [hu0, hf00] at hfu
           subst hfu
           have hw1 : w = (0, ⟨1, by omega⟩) ∨ w = (1, ⟨0, by omega⟩) :=
-            (absCol_eq_succ_iff (by omega) w).mp (by omega)
+            (q2 (by omega) w).mp (by omega)
           rcases hw1 with hw_eq | hw_eq
           · rw [hw_eq] at hfw
             exact ⟨(0, ⟨0, by omega⟩), (0, ⟨1, by omega⟩), by unfold Adj; simp,
-              by simp [absCol], by simp [absCol], hf00, hfw⟩
+              by simp [q0], by simp [q0], hf00, hfw⟩
           · have h10' : f (1, ⟨0, by omega⟩) = 2 := h10
             rw [hw_eq, h10'] at hfw; exact absurd hfw (by decide)
         · intro u hu
-          have hu0 : u = (0, ⟨0, by omega⟩) := (absCol_eq_zero_iff u).mp (by omega)
+          have hu0 : u = (0, ⟨0, by omega⟩) := (q13 u).mp (by omega)
           rw [hu0]
-          exact deg_topLeft_le_two (by omega) f
+          exact q32 (by omega) f
       · simp only [h10, ↓reduceIte] at h; simp at h
     · rintro ⟨h10, hinv⟩
       rcases st with ⟨t, b, c0, c2, t2, b2⟩
       rcases hinv with ⟨ht, hb, hc0, hc2, _, ht2, hb2, _, _⟩
       simp only [h10, ↓reduceIte, Option.some.injEq]
-      unfold initState
+      unfold q28
       have htb : t = f (0, ⟨1, by omega⟩) := ht
       have hbb : b = 2 := hb.trans h10
       have hc0b : c0 = decide (f (0, ⟨1, by omega⟩) ≠ 0) := by
@@ -488,7 +488,7 @@ lemma runRungs_iff_prefixInv :
         simp only [decide_eq_true_eq, htb, hbb]
         constructor
         · rintro ⟨_, hne, _⟩; exact hne
-        · intro hne; exact ⟨⟨(0, ⟨0, by omega⟩), by simp [absCol], hf00⟩, hne, by decide⟩
+        · intro hne; exact ⟨⟨(0, ⟨0, by omega⟩), by simp [q0], hf00⟩, hne, by decide⟩
       have hc2b : c2 = false := by
         cases hc : c2
         · rfl
@@ -506,30 +506,30 @@ lemma runRungs_iff_prefixInv :
   | succ j ih =>
     intro hj st
     have hjle : j ≤ m := by omega
-    have hinit : Fin.init (fun i : Fin (j + 2) => toRungs f ⟨i.val, by omega⟩) =
-        (fun i : Fin (j + 1) => toRungs f ⟨i.val, by omega⟩) := by
+    have hinit : Fin.init (fun i : Fin (j + 2) => q6 f ⟨i.val, by omega⟩) =
+        (fun i : Fin (j + 1) => q6 f ⟨i.val, by omega⟩) := by
       funext i; simp [Fin.init]
-    unfold runRungs
+    unfold q3
     rw [hinit]
     dsimp only
-    have hlast_r : toRungs f ⟨(Fin.last (j + 1)).val, by omega⟩ =
+    have hlast_r : q6 f ⟨(Fin.last (j + 1)).val, by omega⟩ =
         (f (0, ⟨j + 2, by omega⟩), f (1, ⟨j + 1, by omega⟩)) := by
-      simp [toRungs, Fin.last]
+      simp [q6, Fin.last]
     rw [hlast_r]
     dsimp only
     constructor
     · intro h
-      cases hprev : runRungs j (fun i : Fin (j + 1) => toRungs f ⟨i.val, by omega⟩) with
+      cases hprev : q3 j (fun i : Fin (j + 1) => q6 f ⟨i.val, by omega⟩) with
       | none => rw [hprev] at h; simp at h
       | some pst =>
         rw [hprev] at h
         obtain ⟨h10, hpinv⟩ := (ih hjle pst).mp hprev
         rcases pst with ⟨pt, pb, pc0, pc2, pt2, pb2⟩
         rcases hpinv with ⟨hpt, hpb, hpc0, hpc2, hpc13, hpt2, hpb2, hpconn, hpdeg⟩
-        -- Unpack `stepState`
+        -- Unpack `q11`
         set nt := f (0, ⟨j + 2, by omega⟩)
         set nb := f (1, ⟨j + 1, by omega⟩)
-        unfold stepState at h
+        unfold q11 at h
         dsimp only at h
         by_cases ht2_bad : (pt2 && decide (nt = pt)) = true
         · rw [if_pos ht2_bad] at h; simp at h
@@ -566,21 +566,21 @@ lemma runRungs_iff_prefixInv :
           have hnot_c2 : pc2 = true → nt ≠ 2 ∧ nb ≠ 2 := by
             intro h2; simp only [h2, Bool.true_and, Bool.or_eq_true, decide_eq_true_eq] at hc2_bad
             push Not at hc2_bad; exact hc2_bad
-          -- Helper: existence of `c` in `absCol ≤ j + 1`
-          have hex_le : ∀ c : Fin 4, (∃ u, absCol u ≤ j + 1 ∧ f u = c) ↔
-              (∃ u, absCol u ≤ j ∧ f u = c) ∨ pt = c ∨ pb = c := by
+          -- Helper: existence of `c` in `q0 ≤ j + 1`
+          have hex_le : ∀ c : Fin 4, (∃ u, q0 u ≤ j + 1 ∧ f u = c) ↔
+              (∃ u, q0 u ≤ j ∧ f u = c) ∨ pt = c ∨ pb = c := by
             intro c; constructor
             · rintro ⟨u, hu, hfu⟩
-              by_cases hle : absCol u ≤ j
+              by_cases hle : q0 u ≤ j
               · exact Or.inl ⟨u, hle, hfu⟩
-              · have heq : absCol u = j + 1 := by omega
-                rcases (absCol_eq_succ_iff (by omega) u).mp heq with rfl | rfl
+              · have heq : q0 u = j + 1 := by omega
+                rcases (q2 (by omega) u).mp heq with rfl | rfl
                 · exact Or.inr (Or.inl (hpt.trans hfu))
                 · exact Or.inr (Or.inr (hpb.trans hfu))
             · rintro (⟨u, hu, hfu⟩ | rfl | rfl)
               · exact ⟨u, by omega, hfu⟩
-              · exact ⟨(0, ⟨j + 1, by omega⟩), by simp [absCol], hpt.symm⟩
-              · exact ⟨(1, ⟨j, by omega⟩), by simp [absCol]; omega, hpb.symm⟩
+              · exact ⟨(0, ⟨j + 1, by omega⟩), by simp [q0], hpt.symm⟩
+              · exact ⟨(1, ⟨j, by omega⟩), by simp [q0]; omega, hpb.symm⟩
           -- Helper: if `c ∈ {pt, pb}` and `c ∈ {nt, nb}`, there is a horizontal edge
           have hhoriz_of_mem : ∀ c : Fin 4, (pt = c ∨ pb = c) → (nt = c ∨ nb = c) →
               (pt = c ∧ nt = c) ∨ (pb = c ∧ nb = c) := by
@@ -598,8 +598,8 @@ lemma runRungs_iff_prefixInv :
                 · simp only [hnb, ↓reduceIte, h, decide_eq_true_eq] at hokB
                   exact Or.inl ⟨hokB, h⟩
                 · exact absurd h hnb
-          -- Helper: if `c` occurred at `absCol ≤ j + 1` and also at `j + 2`, then `c ∈ {pt, pb}`
-          have hmem_prev : ∀ c : Fin 4, (∃ u, absCol u ≤ j + 1 ∧ f u = c) → (nt = c ∨ nb = c) →
+          -- Helper: if `c` occurred at `q0 ≤ j + 1` and also at `j + 2`, then `c ∈ {pt, pb}`
+          have hmem_prev : ∀ c : Fin 4, (∃ u, q0 u ≤ j + 1 ∧ f u = c) → (nt = c ∨ nb = c) →
               pt = c ∨ pb = c := by
             intro c hex hn
             rcases (hex_le c).mp hex with hle | h | h
@@ -667,117 +667,117 @@ lemma runRungs_iff_prefixInv :
               fun ⟨_, h1, h2⟩ => ⟨by rw [hpb]; exact h1, h2⟩⟩
           · -- column-cut connectivity up to `j + 2`
             intro c u w hu hw hfu hfw col huc hcw
-            by_cases hwle : absCol w ≤ j + 1
+            by_cases hwle : q0 w ≤ j + 1
             · exact hpconn c u w (by omega) hwle hfu hfw col huc hcw
-            · have hweq : absCol w = j + 2 := by omega
+            · have hweq : q0 w = j + 2 := by omega
               have hwn : nt = c ∨ nb = c := by
-                rcases (absCol_eq_succ_iff (by omega) w).mp hweq with rfl | rfl
+                rcases (q2 (by omega) w).mp hweq with rfl | rfl
                 · exact Or.inl hfw
                 · exact Or.inr hfw
-              have hule : absCol u ≤ j + 1 := by omega
+              have hule : q0 u ≤ j + 1 := by omega
               have hptb : pt = c ∨ pb = c := hmem_prev c ⟨u, hule, hfu⟩ hwn
               by_cases hcol : col = j + 1
               · subst hcol
-                rw [horiz_edge_iff f c j (by omega)]
+                rw [q21 f c j (by omega)]
                 rw [← hpt, ← hpb]
                 exact hhoriz_of_mem c hptb hwn
               · have hcollt : col < j + 1 := by omega
                 rcases hptb with h1 | h2
-                · exact hpconn c u (0, ⟨j + 1, by omega⟩) hule (by simp [absCol]) hfu
-                    (hpt.symm.trans h1) col huc (by simp [absCol]; omega)
-                · exact hpconn c u (1, ⟨j, by omega⟩) hule (by simp [absCol]; omega) hfu
-                    (hpb.symm.trans h2) col huc (by simp [absCol]; omega)
-          · -- degree ≤ 2 for `absCol ≤ j + 1`
+                · exact hpconn c u (0, ⟨j + 1, by omega⟩) hule (by simp [q0]) hfu
+                    (hpt.symm.trans h1) col huc (by simp [q0]; omega)
+                · exact hpconn c u (1, ⟨j, by omega⟩) hule (by simp [q0]; omega) hfu
+                    (hpb.symm.trans h2) col huc (by simp [q0]; omega)
+          · -- degree ≤ 2 for `q0 ≤ j + 1`
             intro u hu
-            by_cases hule : absCol u ≤ j
+            by_cases hule : q0 u ≤ j
             · exact hpdeg u hule
-            · have hueq : absCol u = j + 1 := by omega
-              rcases (absCol_eq_succ_iff (by omega) u).mp hueq with rfl | rfl
-              · rw [deg_top_mid_iff f j (by omega)]
+            · have hueq : q0 u = j + 1 := by omega
+              rcases (q2 (by omega) u).mp hueq with rfl | rfl
+              · rw [q25 f j (by omega)]
                 rintro ⟨h1, h2, h3⟩
                 have ht2t : pt2 = true := hpt2.mpr ⟨by rw [hpt]; exact h1, by rw [hpt, hpb]; exact h2⟩
                 have hntt : nt = pt := by rw [hpt]; exact h3
                 simp [ht2t, hntt] at ht2_bad
               · by_cases hj0 : j = 0
-                · subst hj0; exact deg_botLeft_le_two (by omega) f
-                · rw [deg_bot_mid_iff f j (by omega) (by omega)]
+                · subst hj0; exact q18 (by omega) f
+                · rw [q12 f j (by omega) (by omega)]
                   rintro ⟨h1, h2, h3⟩
                   have hb2t : pb2 = true :=
                     hpb2.mpr ⟨by omega, by rw [hpb]; exact h1, by rw [hpt, hpb]; exact h2⟩
                   have hnbb : nb = pb := by rw [hpb]; exact h3
                   simp [hb2t, hnbb] at hb2_bad
-    · -- Reverse direction: `prefixInv` at `j + 1` implies `runRungs` produces `some st`
+    · -- Reverse direction: `q23` at `j + 1` implies `q3` produces `some st`
       rintro ⟨h10, hinv⟩
       rcases st with ⟨nt, nb, nc0, nc2, nt2, nb2⟩
       rcases hinv with ⟨hnt, hnb, hnc0, hnc2, hnc13, hnt2, hnb2, hnconn, hndeg⟩
       -- Construct the predecessor state `pst` at `j`
       let pt := f (0, ⟨j + 1, by omega⟩)
       let pb := f (1, ⟨j, by omega⟩)
-      let pc0 : Bool := decide ((∃ u, absCol u ≤ j ∧ f u = 0) ∧ pt ≠ 0 ∧ pb ≠ 0)
-      let pc2 : Bool := decide ((∃ u, absCol u ≤ j ∧ f u = 2) ∧ pt ≠ 2 ∧ pb ≠ 2)
+      let pc0 : Bool := decide ((∃ u, q0 u ≤ j ∧ f u = 0) ∧ pt ≠ 0 ∧ pb ≠ 0)
+      let pc2 : Bool := decide ((∃ u, q0 u ≤ j ∧ f u = 2) ∧ pt ≠ 2 ∧ pb ≠ 2)
       let pt2 : Bool := decide (f (0, ⟨j, by omega⟩) = pt ∧ pb = pt)
       let pb2 : Bool := decide (∃ h : 0 < j, f (1, ⟨j - 1, by omega⟩) = pb ∧ pt = pb)
       let pst : State := (pt, pb, pc0, pc2, pt2, pb2)
-      have hpinv : prefixInv f j hjle pst := by
+      have hpinv : q23 f j hjle pst := by
         refine ⟨rfl, rfl, by simp [pc0], by simp [pc2], ?_, by simp [pt2], by simp [pb2], ?_, ?_⟩
         · intro c hc ⟨u, hu, hfu⟩
           have hcl : nt = c ∨ nb = c := hnc13 c hc ⟨u, by omega, hfu⟩
-          have hw : ∃ w, absCol w = j + 2 ∧ f w = c := by
+          have hw : ∃ w, q0 w = j + 2 ∧ f w = c := by
             rcases hcl with h | h
-            · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [absCol], hnt.symm.trans h⟩
-            · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [absCol]; omega, hnb.symm.trans h⟩
+            · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [q0], hnt.symm.trans h⟩
+            · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [q0]; omega, hnb.symm.trans h⟩
           obtain ⟨w, hwc, hfw⟩ := hw
           obtain ⟨x, _, _, hxc, _, hfx, _⟩ := hnconn c u w (by omega) (by omega) hfu hfw
             (j + 1) (by omega) (by omega)
-          rcases (absCol_eq_succ_iff (by omega) x).mp hxc with rfl | rfl
+          rcases (q2 (by omega) x).mp hxc with rfl | rfl
           · exact Or.inl hfx
           · exact Or.inr hfx
         · intro c u w hu hw hfu hfw col huc hcw
           exact hnconn c u w (by omega) (by omega) hfu hfw col huc hcw
         · intro u hu; exact hndeg u (by omega)
-      have hprev : runRungs j (fun i : Fin (j + 1) => toRungs f ⟨i.val, by omega⟩) = some pst :=
+      have hprev : q3 j (fun i : Fin (j + 1) => q6 f ⟨i.val, by omega⟩) = some pst :=
         (ih hjle pst).mpr ⟨h10, hpinv⟩
       rw [hprev]
-      -- Show `stepState pst nt nb = some (nt, nb, nc0, nc2, nt2, nb2)`
+      -- Show `q11 pst nt nb = some (nt, nb, nc0, nc2, nt2, nb2)`
       have hdeg_t : ¬ (pt2 = true ∧ f (0, ⟨j + 2, by omega⟩) = pt) := by
         rintro ⟨ht2, heq⟩
-        have hd := hndeg (0, ⟨j + 1, by omega⟩) (by simp [absCol])
-        rw [deg_top_mid_iff f j (by omega)] at hd
+        have hd := hndeg (0, ⟨j + 1, by omega⟩) (by simp [q0])
+        rw [q25 f j (by omega)] at hd
         simp only [pt2, decide_eq_true_eq] at ht2
         exact hd ⟨ht2.1, ht2.2, heq⟩
       have hdeg_b : ¬ (pb2 = true ∧ f (1, ⟨j + 1, by omega⟩) = pb) := by
         rintro ⟨hb2, heq⟩
         simp only [pb2, decide_eq_true_eq] at hb2
         obtain ⟨hj0, h1, h2⟩ := hb2
-        have hd := hndeg (1, ⟨j, by omega⟩) (by simp [absCol]; omega)
-        rw [deg_bot_mid_iff f j hj0 (by omega)] at hd
+        have hd := hndeg (1, ⟨j, by omega⟩) (by simp [q0]; omega)
+        rw [q12 f j hj0 (by omega)] at hd
         exact hd ⟨h1, h2, heq⟩
       have hno0 : ¬ (pc0 = true ∧ (f (0, ⟨j + 2, by omega⟩) = 0 ∨ f (1, ⟨j + 1, by omega⟩) = 0)) := by
         rintro ⟨hc0, hn0⟩
         simp only [pc0, decide_eq_true_eq] at hc0
         obtain ⟨⟨u, hu, hfu⟩, hpt0, hpb0⟩ := hc0
-        have hw : ∃ w, absCol w = j + 2 ∧ f w = 0 := by
+        have hw : ∃ w, q0 w = j + 2 ∧ f w = 0 := by
           rcases hn0 with h | h
-          · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [absCol], h⟩
-          · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [absCol]; omega, h⟩
+          · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [q0], h⟩
+          · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [q0]; omega, h⟩
         obtain ⟨w, hwc, hfw⟩ := hw
         obtain ⟨x, _, _, hxc, _, hfx, _⟩ := hnconn 0 u w (by omega) (by omega) hfu hfw
           (j + 1) (by omega) (by omega)
-        rcases (absCol_eq_succ_iff (by omega) x).mp hxc with rfl | rfl
+        rcases (q2 (by omega) x).mp hxc with rfl | rfl
         · exact hpt0 hfx
         · exact hpb0 hfx
       have hno2 : ¬ (pc2 = true ∧ (f (0, ⟨j + 2, by omega⟩) = 2 ∨ f (1, ⟨j + 1, by omega⟩) = 2)) := by
         rintro ⟨hc2, hn2⟩
         simp only [pc2, decide_eq_true_eq] at hc2
         obtain ⟨⟨u, hu, hfu⟩, hpt2', hpb2'⟩ := hc2
-        have hw : ∃ w, absCol w = j + 2 ∧ f w = 2 := by
+        have hw : ∃ w, q0 w = j + 2 ∧ f w = 2 := by
           rcases hn2 with h | h
-          · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [absCol], h⟩
-          · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [absCol]; omega, h⟩
+          · exact ⟨(0, ⟨j + 2, by omega⟩), by simp [q0], h⟩
+          · exact ⟨(1, ⟨j + 1, by omega⟩), by simp [q0]; omega, h⟩
         obtain ⟨w, hwc, hfw⟩ := hw
         obtain ⟨x, _, _, hxc, _, hfx, _⟩ := hnconn 2 u w (by omega) (by omega) hfu hfw
           (j + 1) (by omega) (by omega)
-        rcases (absCol_eq_succ_iff (by omega) x).mp hxc with rfl | rfl
+        rcases (q2 (by omega) x).mp hxc with rfl | rfl
         · exact hpt2' hfx
         · exact hpb2' hfx
       have hokT : (if f (0, ⟨j + 2, by omega⟩) = pt then true
@@ -788,9 +788,9 @@ lemma runRungs_iff_prefixInv :
         · by_cases h2 : f (1, ⟨j + 1, by omega⟩) = pt
           · simp only [h1, h2, ↓reduceIte, decide_eq_true_eq]
             have hed := hnconn pt (0, ⟨j + 1, by omega⟩) (1, ⟨j + 1, by omega⟩)
-              (by simp [absCol]) (by simp [absCol]; omega) rfl h2 (j + 1)
-              (by simp [absCol]) (by simp [absCol])
-            rw [horiz_edge_iff f pt j (by omega)] at hed
+              (by simp [q0]) (by simp [q0]; omega) rfl h2 (j + 1)
+              (by simp [q0]) (by simp [q0])
+            rw [q21 f pt j (by omega)] at hed
             rcases hed with ⟨_, hbad⟩ | ⟨hgood, _⟩
             · exact absurd hbad h1
             · exact hgood
@@ -798,7 +798,7 @@ lemma runRungs_iff_prefixInv :
             by_contra h13
             have hpt13 : pt = 1 ∨ pt = 3 :=
               (by decide : ∀ c : Fin 4, ¬(c = 0 ∨ c = 2) → c = 1 ∨ c = 3) pt h13
-            rcases hnc13 pt hpt13 ⟨(0, ⟨j + 1, by omega⟩), by simp [absCol], rfl⟩ with h | h
+            rcases hnc13 pt hpt13 ⟨(0, ⟨j + 1, by omega⟩), by simp [q0], rfl⟩ with h | h
             · exact h1 (hnt.symm.trans h)
             · exact h2 (hnb.symm.trans h)
       have hokB : (if f (1, ⟨j + 1, by omega⟩) = pb then true
@@ -809,9 +809,9 @@ lemma runRungs_iff_prefixInv :
         · by_cases h2 : f (0, ⟨j + 2, by omega⟩) = pb
           · simp only [h1, h2, ↓reduceIte, decide_eq_true_eq]
             have hed := hnconn pb (1, ⟨j, by omega⟩) (0, ⟨j + 2, by omega⟩)
-              (by simp [absCol]; omega) (by simp [absCol]) rfl h2 (j + 1)
-              (by simp [absCol]; omega) (by simp [absCol])
-            rw [horiz_edge_iff f pb j (by omega)] at hed
+              (by simp [q0]; omega) (by simp [q0]) rfl h2 (j + 1)
+              (by simp [q0]; omega) (by simp [q0])
+            rw [q21 f pb j (by omega)] at hed
             rcases hed with ⟨hgood, _⟩ | ⟨_, hbad⟩
             · exact hgood
             · exact absurd hbad h1
@@ -819,10 +819,10 @@ lemma runRungs_iff_prefixInv :
             by_contra h13
             have hpb13 : pb = 1 ∨ pb = 3 :=
               (by decide : ∀ c : Fin 4, ¬(c = 0 ∨ c = 2) → c = 1 ∨ c = 3) pb h13
-            rcases hnc13 pb hpb13 ⟨(1, ⟨j, by omega⟩), by simp [absCol]; omega, rfl⟩ with h | h
+            rcases hnc13 pb hpb13 ⟨(1, ⟨j, by omega⟩), by simp [q0]; omega, rfl⟩ with h | h
             · exact h2 (hnt.symm.trans h)
             · exact h1 (hnb.symm.trans h)
-      unfold stepState
+      unfold q11
       dsimp only [pst]
       have hif1 : (pt2 && decide (f (0, ⟨j + 2, by omega⟩) = pt)) = false := by
         cases h : pt2
@@ -857,16 +857,16 @@ lemma runRungs_iff_prefixInv :
           · have hc0t : pc0 = true := decide_eq_true ⟨⟨u, hu, hfu⟩, hpt0, hpb0⟩
             exact ⟨⟨u, by omega, hfu⟩, fun h1 => hno0 ⟨hc0t, Or.inl h1⟩, fun h2 => hno0 ⟨hc0t, Or.inr h2⟩⟩
           · rcases hptb with h | h
-            · exact ⟨⟨(0, ⟨j + 1, by omega⟩), by simp [absCol], h⟩, h1, h2⟩
-            · exact ⟨⟨(1, ⟨j, by omega⟩), by simp [absCol]; omega, h⟩, h1, h2⟩
+            · exact ⟨⟨(0, ⟨j + 1, by omega⟩), by simp [q0], h⟩, h1, h2⟩
+            · exact ⟨⟨(1, ⟨j, by omega⟩), by simp [q0]; omega, h⟩, h1, h2⟩
         · rintro ⟨⟨u, hu, hfu⟩, h1, h2⟩
           by_cases hptb : pt = 0 ∨ pb = 0
           · exact Or.inr ⟨hptb, h1, h2⟩
           · push Not at hptb
-            have hule : absCol u ≤ j := by
+            have hule : q0 u ≤ j := by
               by_contra hgt
-              have hueq : absCol u = j + 1 := by omega
-              rcases (absCol_eq_succ_iff (by omega) u).mp hueq with rfl | rfl
+              have hueq : q0 u = j + 1 := by omega
+              rcases (q2 (by omega) u).mp hueq with rfl | rfl
               · exact hptb.1 hfu
               · exact hptb.2 hfu
             exact Or.inl ⟨⟨u, hule, hfu⟩, hptb.1, hptb.2⟩
@@ -879,16 +879,16 @@ lemma runRungs_iff_prefixInv :
           · have hc2t : pc2 = true := decide_eq_true ⟨⟨u, hu, hfu⟩, hpt2', hpb2'⟩
             exact ⟨⟨u, by omega, hfu⟩, fun h1 => hno2 ⟨hc2t, Or.inl h1⟩, fun h2 => hno2 ⟨hc2t, Or.inr h2⟩⟩
           · rcases hptb with h | h
-            · exact ⟨⟨(0, ⟨j + 1, by omega⟩), by simp [absCol], h⟩, h1, h2⟩
-            · exact ⟨⟨(1, ⟨j, by omega⟩), by simp [absCol]; omega, h⟩, h1, h2⟩
+            · exact ⟨⟨(0, ⟨j + 1, by omega⟩), by simp [q0], h⟩, h1, h2⟩
+            · exact ⟨⟨(1, ⟨j, by omega⟩), by simp [q0]; omega, h⟩, h1, h2⟩
         · rintro ⟨⟨u, hu, hfu⟩, h1, h2⟩
           by_cases hptb : pt = 2 ∨ pb = 2
           · exact Or.inr ⟨hptb, h1, h2⟩
           · push Not at hptb
-            have hule : absCol u ≤ j := by
+            have hule : q0 u ≤ j := by
               by_contra hgt
-              have hueq : absCol u = j + 1 := by omega
-              rcases (absCol_eq_succ_iff (by omega) u).mp hueq with rfl | rfl
+              have hueq : q0 u = j + 1 := by omega
+              rcases (q2 (by omega) u).mp hueq with rfl | rfl
               · exact hptb.1 hfu
               · exact hptb.2 hfu
             exact Or.inl ⟨⟨u, hule, hfu⟩, hptb.1, hptb.2⟩
@@ -897,13 +897,13 @@ lemma runRungs_iff_prefixInv :
         simp only [decide_eq_true_eq, Nat.add_sub_cancel, pb, hnt, hnb]
         exact ⟨fun ⟨h1, h2⟩ => ⟨Nat.succ_pos j, h1, h2⟩, fun ⟨_, h1, h2⟩ => ⟨h1, h2⟩⟩
 
-/-- Full array equivalence: `IsCounted f` iff `runRungs (toRungs f)` ends in an accepting state
+/-- Full array equivalence: `IsCounted f` iff `q3 (q6 f)` ends in an accepting state
 and the two outer leaves are `0` and `3`. -/
-lemma isCounted_iff_runRungs (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
+lemma q7 (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
     IsCounted f ↔
       f (0, ⟨0, by omega⟩) = 0 ∧ f (1, ⟨m + 1, by omega⟩) = 3 ∧
-      ∃ st : State, runRungs m (toRungs f) = some st ∧ isAcc st = true := by
-  have hfn_eq : (fun i : Fin (m + 1) => toRungs f ⟨i.val, by omega⟩) = toRungs f := by
+      ∃ st : State, q3 m (q6 f) = some st ∧ isAcc st = true := by
+  have hfn_eq : (fun i : Fin (m + 1) => q6 f ⟨i.val, by omega⟩) = q6 f := by
     funext i; rfl
   constructor
   · intro ⟨hconn, hcorn, hdeg⟩
@@ -914,28 +914,28 @@ lemma isCounted_iff_runRungs (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
     refine ⟨hf00, hf1e, ?_⟩
     let pt := f (0, ⟨m + 1, by omega⟩)
     let pb := f (1, ⟨m, by omega⟩)
-    let pc0 : Bool := decide ((∃ u, absCol u ≤ m ∧ f u = 0) ∧ pt ≠ 0 ∧ pb ≠ 0)
-    let pc2 : Bool := decide ((∃ u, absCol u ≤ m ∧ f u = 2) ∧ pt ≠ 2 ∧ pb ≠ 2)
+    let pc0 : Bool := decide ((∃ u, q0 u ≤ m ∧ f u = 0) ∧ pt ≠ 0 ∧ pb ≠ 0)
+    let pc2 : Bool := decide ((∃ u, q0 u ≤ m ∧ f u = 2) ∧ pt ≠ 2 ∧ pb ≠ 2)
     let pt2 : Bool := decide (f (0, ⟨m, by omega⟩) = pt ∧ pb = pt)
     let pb2 : Bool := decide (∃ h : 0 < m, f (1, ⟨m - 1, by omega⟩) = pb ∧ pt = pb)
     let st : State := (pt, pb, pc0, pc2, pt2, pb2)
-    have hinv : prefixInv f m le_rfl st := by
+    have hinv : q23 f m le_rfl st := by
       refine ⟨rfl, rfl, by simp [pc0], by simp [pc2], ?_, by simp [pt2], by simp [pb2], ?_, ?_⟩
       · intro c hc ⟨u, hu, hfu⟩
         rcases hc with rfl | rfl
         · exact Or.inl hf0e
-        · have hcut := (classConnected_iff_colCut f 3).mp (hconn 3)
+        · have hcut := (q9 f 3).mp (hconn 3)
           obtain ⟨x, _, _, hxc, _, hfx, _⟩ := hcut u (1, ⟨m + 1, by omega⟩) hfu hf1e
-            (m + 1) (by omega) (by simp [absCol])
-          rcases (absCol_eq_succ_iff le_rfl x).mp hxc with rfl | rfl
+            (m + 1) (by omega) (by simp [q0])
+          rcases (q2 le_rfl x).mp hxc with rfl | rfl
           · exact Or.inl hfx
           · exact Or.inr hfx
       · intro c u w _ _ hfu hfw col huc hcw
-        exact (classConnected_iff_colCut f c).mp (hconn c) u w hfu hfw col huc hcw
+        exact (q9 f c).mp (hconn c) u w hfu hfw col huc hcw
       · intro u _; exact hdeg u
-    have hrun : runRungs m (toRungs f) = some st := by
+    have hrun : q3 m (q6 f) = some st := by
       rw [← hfn_eq]
-      exact (runRungs_iff_prefixInv m f hf00 m le_rfl st).mpr ⟨hf10, hinv⟩
+      exact (q14 m f hf00 m le_rfl st).mpr ⟨hf10, hinv⟩
     refine ⟨st, hrun, ?_⟩
     unfold isAcc
     simp only [st, Bool.and_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_true_eq,
@@ -945,12 +945,12 @@ lemma isCounted_iff_runRungs (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
       simp only [pb2, decide_eq_false_iff_not]
       rintro ⟨hm0, h1, h2⟩
       have hd := hdeg (1, ⟨m, by omega⟩)
-      rw [deg_bot_mid_iff f m hm0 (by omega)] at hd
+      rw [q12 f m hm0 (by omega)] at hd
       exact hd ⟨h1, h2, hf1e.trans hpb3.symm⟩
     · exact Or.inr hpb3
   · rintro ⟨hf00, hf1e, st, hrun, hacc⟩
     rw [← hfn_eq] at hrun
-    obtain ⟨hf10, hinv⟩ := (runRungs_iff_prefixInv m f hf00 m le_rfl st).mp hrun
+    obtain ⟨hf10, hinv⟩ := (q14 m f hf00 m le_rfl st).mp hrun
     rcases st with ⟨t, b, c0, c2, t2, b2⟩
     rcases hinv with ⟨ht, hb, _, _, hc13, _, hb2, hconn, hdeg⟩
     unfold isAcc at hacc
@@ -959,31 +959,31 @@ lemma isCounted_iff_runRungs (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
     have hf0e : f (0, ⟨m + 1, by omega⟩) = 1 := ht.symm.trans hacc.1
     refine ⟨?_, ?_, ?_⟩
     · intro c
-      rw [classConnected_iff_colCut]
+      rw [q9]
       intro u w hfu hfw col huc hcw
-      have hwmax : absCol w ≤ m + 2 := by unfold absCol; have := w.1.isLt; have := w.2.isLt; omega
-      by_cases hwle : absCol w ≤ m + 1
+      have hwmax : q0 w ≤ m + 2 := by unfold q0; have := w.1.isLt; have := w.2.isLt; omega
+      by_cases hwle : q0 w ≤ m + 1
       · exact hconn c u w (by omega) hwle hfu hfw col huc hcw
-      · have hweq : absCol w = m + 2 := by omega
-        have hwu : w = (1, ⟨m + 1, by omega⟩) := (absCol_eq_last_iff w).mp hweq
+      · have hweq : q0 w = m + 2 := by omega
+        have hwu : w = (1, ⟨m + 1, by omega⟩) := (q20 w).mp hweq
         rw [hwu, hf1e] at hfw
         subst hfw
-        have hule : absCol u ≤ m + 1 := by omega
+        have hule : q0 u ≤ m + 1 := by omega
         have hb3 : f (1, ⟨m, by omega⟩) = 3 := by
-          by_cases hu' : absCol u ≤ m
+          by_cases hu' : q0 u ≤ m
           · rcases hc13 3 (Or.inr rfl) ⟨u, hu', hfu⟩ with h1 | h2
             · rw [ht, hf0e] at h1; exact absurd h1 (by decide)
             · exact hb.symm.trans h2
-          · have hueq : absCol u = m + 1 := by omega
-            rcases (absCol_eq_succ_iff le_rfl u).mp hueq with rfl | rfl
+          · have hueq : q0 u = m + 1 := by omega
+            rcases (q2 le_rfl u).mp hueq with rfl | rfl
             · rw [hf0e] at hfu; exact absurd hfu (by decide)
             · exact hfu
         by_cases hcol : col = m + 1
         · subst hcol
           exact ⟨(1, ⟨m, by omega⟩), (1, ⟨m + 1, by omega⟩), by unfold Adj; dsimp; omega,
-            by simp [absCol]; omega, by simp [absCol]; omega, hb3, hf1e⟩
-        · exact hconn 3 u (1, ⟨m, by omega⟩) hule (by simp [absCol]; omega) hfu hb3 col huc
-            (by simp [absCol]; omega)
+            by simp [q0]; omega, by simp [q0]; omega, hb3, hf1e⟩
+        · exact hconn 3 u (1, ⟨m, by omega⟩) hule (by simp [q0]; omega) hfu hb3 col huc
+            (by simp [q0]; omega)
     · intro u
       have hu1 := u.1.isLt; have hu2 := u.2.isLt
       refine ⟨?_, ?_, ?_, ?_⟩
@@ -996,33 +996,33 @@ lemma isCounted_iff_runRungs (m : ℕ) (f : Fin 2 × Fin (m + 2) → Fin 4) :
         have : u = (1, ⟨m + 1, by omega⟩) := Prod.ext h1 (Fin.ext (by dsimp; omega))
         rw [this, hf1e]
     · intro u
-      have humax : absCol u ≤ m + 2 := by unfold absCol; have := u.1.isLt; have := u.2.isLt; omega
-      by_cases hle : absCol u ≤ m
+      have humax : q0 u ≤ m + 2 := by unfold q0; have := u.1.isLt; have := u.2.isLt; omega
+      by_cases hle : q0 u ≤ m
       · exact hdeg u hle
-      · by_cases heq : absCol u = m + 1
-        · rcases (absCol_eq_succ_iff le_rfl u).mp heq with rfl | rfl
-          · exact deg_topRight_le_two (by omega) f
+      · by_cases heq : q0 u = m + 1
+        · rcases (q2 le_rfl u).mp heq with rfl | rfl
+          · exact q30 (by omega) f
           · by_cases hm0 : m = 0
-            · subst hm0; exact deg_botLeft_le_two (by omega) f
-            · rw [deg_bot_mid_iff f m (by omega) (by omega)]
+            · subst hm0; exact q18 (by omega) f
+            · rw [q12 f m (by omega) (by omega)]
               rintro ⟨h1, h2, h3⟩
               have hb3 : b = 3 := hb.trans (h3.symm.trans hf1e)
               have hb2t : b2 = true := hb2.mpr ⟨by omega, h1.trans hb.symm, ht.trans (h2.trans hb.symm)⟩
               rcases hacc.2 with hbad | hbad
               · rw [hbad] at hb2t; exact Bool.false_ne_true hb2t
               · exact hbad hb3
-        · have hu : u = (1, ⟨m + 1, by omega⟩) := (absCol_eq_last_iff u).mp (by omega)
+        · have hu : u = (1, ⟨m + 1, by omega⟩) := (q20 u).mp (by omega)
           rw [hu]
-          exact deg_botRight_le_two (by omega) f
+          exact q29 (by omega) f
 
 /-! ### Part 4: 20-state co-reachable automaton and closed form -/
 
 /-- Number of length-`(m + 1)` rung sequences ending in state `st`. -/
 def cnt (m : ℕ) (st : State) : ℕ :=
-  ((Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter (fun r => runRungs m r = some st)).card
+  ((Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter (fun r => q3 m r = some st)).card
 
 /-- The 20 co-reachable states of the automaton. -/
-def coreach (i : Fin 20) : State :=
+def q1 (i : Fin 20) : State :=
   match i.val with
   | 0  => (0, 0, false, true, true, false)
   | 1  => (0, 1, false, true, false, false)
@@ -1045,103 +1045,103 @@ def coreach (i : Fin 20) : State :=
   | 18 => (3, 3, true, true, false, false)
   | _  => (3, 3, true, true, true, false)
 
-/-- The 23 reachable states (`coreach 0..19` plus the 3 dead-end states). -/
+/-- The 23 reachable states (`q1 0..19` plus the 3 dead-end states). -/
 def reach (i : Fin 23) : State :=
-  if h : i.val < 20 then coreach ⟨i.val, h⟩
+  if h : i.val < 20 then q1 ⟨i.val, h⟩
   else match i.val - 20 with
   | 0 => (3, 1, true, true, false, false)
   | 1 => (3, 3, true, true, false, true)
   | _ => (3, 3, true, true, true, true)
 
-def reachSet : Finset State := (Finset.univ : Finset (Fin 23)).image reach
+def q22 : Finset State := (Finset.univ : Finset (Fin 23)).image reach
 
-lemma init_mem_reachSet (t1 : Fin 4) : initState t1 ∈ reachSet := by
+lemma q34 (t1 : Fin 4) : q28 t1 ∈ q22 := by
   revert t1; decide
 
-lemma step_mem_reachSet_fast (i : Fin 23) (nt nb : Fin 4) :
-    (match stepState (reach i) nt nb with
+lemma q24 (i : Fin 23) (nt nb : Fin 4) :
+    (match q11 (reach i) nt nb with
     | none => true
-    | some st' => decide (st' ∈ reachSet)) = true := by
+    | some st' => decide (st' ∈ q22)) = true := by
   revert i nt nb; decide
 
-lemma step_mem_reachSet (i : Fin 23) (nt nb : Fin 4) (st' : State)
-    (h : stepState (reach i) nt nb = some st') : st' ∈ reachSet := by
-  have hf := step_mem_reachSet_fast i nt nb
+lemma q35 (i : Fin 23) (nt nb : Fin 4) (st' : State)
+    (h : q11 (reach i) nt nb = some st') : st' ∈ q22 := by
+  have hf := q24 i nt nb
   rw [h] at hf
   exact of_decide_eq_true hf
 
-lemma runRungs_mem_reachSet : ∀ (m : ℕ) (r : Fin (m + 1) → Fin 4 × Fin 4) (st : State),
-    runRungs m r = some st → st ∈ reachSet := by
+lemma q15 : ∀ (m : ℕ) (r : Fin (m + 1) → Fin 4 × Fin 4) (st : State),
+    q3 m r = some st → st ∈ q22 := by
   intro m
   induction m with
   | zero =>
     intro r st h
-    unfold runRungs at h
+    unfold q3 at h
     split_ifs at h with h2
-    simp only [Option.some.injEq] at h; rw [← h]; exact init_mem_reachSet _
+    simp only [Option.some.injEq] at h; rw [← h]; exact q34 _
   | succ m ih =>
     intro r st h
-    unfold runRungs at h
-    cases hp : runRungs m (Fin.init r) with
+    unfold q3 at h
+    cases hp : q3 m (Fin.init r) with
     | none => rw [hp] at h; simp at h
     | some pst =>
       rw [hp] at h
       have hmem := ih (Fin.init r) pst hp
-      simp only [reachSet, mem_image, mem_univ, true_and] at hmem
+      simp only [q22, mem_image, mem_univ, true_and] at hmem
       obtain ⟨i, rfl⟩ := hmem
-      exact step_mem_reachSet i _ _ st h
+      exact q35 i _ _ st h
 
-lemma coreach_inj : Function.Injective coreach := by
+lemma q37 : Function.Injective q1 := by
   decide
 
-lemma reach_acc_mem : ∀ i : Fin 23, isAcc (reach i) = true →
-    reach i ∈ ({coreach 4, coreach 5, coreach 6, coreach 7, coreach 8, coreach 9, coreach 10} : Finset State) := by
+lemma q45 : ∀ i : Fin 23, isAcc (reach i) = true →
+    reach i ∈ ({q1 4, q1 5, q1 6, q1 7, q1 8, q1 9, q1 10} : Finset State) := by
   decide
 
-lemma coreach_acc_true :
-    isAcc (coreach 4) = true ∧ isAcc (coreach 5) = true ∧ isAcc (coreach 6) = true ∧
-    isAcc (coreach 7) = true ∧ isAcc (coreach 8) = true ∧ isAcc (coreach 9) = true ∧
-    isAcc (coreach 10) = true := by
+lemma q36 :
+    isAcc (q1 4) = true ∧ isAcc (q1 5) = true ∧ isAcc (q1 6) = true ∧
+    isAcc (q1 7) = true ∧ isAcc (q1 8) = true ∧ isAcc (q1 9) = true ∧
+    isAcc (q1 10) = true := by
   decide
 
-lemma a_eq_sum_acc (m : ℕ) :
-    a (m + 2) = cnt m (coreach 4) + cnt m (coreach 5) + cnt m (coreach 6) +
-      cnt m (coreach 7) + cnt m (coreach 8) + cnt m (coreach 9) + cnt m (coreach 10) := by
+lemma q8 (m : ℕ) :
+    a (m + 2) = cnt m (q1 4) + cnt m (q1 5) + cnt m (q1 6) +
+      cnt m (q1 7) + cnt m (q1 8) + cnt m (q1 9) + cnt m (q1 10) := by
   classical
   unfold a
   rw [Fintype.card_subtype]
   let accIdx : Finset (Fin 20) := {4, 5, 6, 7, 8, 9, 10}
   have hbij : ((Finset.univ : Finset (Fin 2 × Fin (m + 2) → Fin 4)).filter IsCounted).card =
       ((Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter
-        (fun r => ∃ st, runRungs m r = some st ∧ isAcc st = true)).card := by
-    refine Finset.card_bij (fun f _ => toRungs f) ?_ ?_ ?_
+        (fun r => ∃ st, q3 m r = some st ∧ isAcc st = true)).card := by
+    refine Finset.card_bij (fun f _ => q6 f) ?_ ?_ ?_
     · intro f hf
       simp only [mem_filter, mem_univ, true_and] at hf ⊢
-      exact ((isCounted_iff_runRungs m f).mp hf).2.2
+      exact ((q7 m f).mp hf).2.2
     · intro f₁ hf₁ f₂ hf₂ heq
       simp only [mem_filter, mem_univ, true_and] at hf₁ hf₂
-      obtain ⟨h01, h31, _⟩ := (isCounted_iff_runRungs m f₁).mp hf₁
-      obtain ⟨h02, h32, _⟩ := (isCounted_iff_runRungs m f₂).mp hf₂
-      rw [← ofRungs_toRungs h01 h31, ← ofRungs_toRungs h02 h32, heq]
+      obtain ⟨h01, h31, _⟩ := (q7 m f₁).mp hf₁
+      obtain ⟨h02, h32, _⟩ := (q7 m f₂).mp hf₂
+      rw [← q27 h01 h31, ← q27 h02 h32, heq]
     · intro r hr
       simp only [mem_filter, mem_univ, true_and] at hr
-      refine ⟨ofRungs r, ?_, toRungs_ofRungs r⟩
+      refine ⟨q16 r, ?_, q26 r⟩
       simp only [mem_filter, mem_univ, true_and]
-      rw [isCounted_iff_runRungs, toRungs_ofRungs]
-      exact ⟨by simp [ofRungs], by simp [ofRungs], hr⟩
+      rw [q7, q26]
+      exact ⟨by simp [q16], by simp [q16], hr⟩
   rw [hbij]
   have hpart : (Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter
-      (fun r => ∃ st, runRungs m r = some st ∧ isAcc st = true) =
+      (fun r => ∃ st, q3 m r = some st ∧ isAcc st = true) =
       accIdx.biUnion (fun i =>
-        (Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter (fun r => runRungs m r = some (coreach i))) := by
+        (Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter (fun r => q3 m r = some (q1 i))) := by
     ext r
     simp only [mem_filter, mem_univ, true_and, mem_biUnion]
     constructor
     · rintro ⟨st, hrun, hacc⟩
-      have hmem := runRungs_mem_reachSet m r st hrun
-      simp only [reachSet, mem_image, mem_univ, true_and] at hmem
+      have hmem := q15 m r st hrun
+      simp only [q22, mem_image, mem_univ, true_and] at hmem
       obtain ⟨k, rfl⟩ := hmem
-      have ha := reach_acc_mem k hacc
+      have ha := q45 k hacc
       simp only [mem_insert, mem_singleton] at ha
       rcases ha with h | h | h | h | h | h | h
       · exact ⟨4, by simp [accIdx], h ▸ hrun⟩
@@ -1152,11 +1152,11 @@ lemma a_eq_sum_acc (m : ℕ) :
       · exact ⟨9, by simp [accIdx], h ▸ hrun⟩
       · exact ⟨10, by simp [accIdx], h ▸ hrun⟩
     · rintro ⟨i, hi, hrun⟩
-      have ha : isAcc (coreach i) = true := by
+      have ha : isAcc (q1 i) = true := by
         simp only [accIdx, mem_insert, mem_singleton] at hi
-        obtain ⟨a4, a5, a6, a7, a8, a9, a10⟩ := coreach_acc_true
+        obtain ⟨a4, a5, a6, a7, a8, a9, a10⟩ := q36
         rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
-      exact ⟨coreach i, hrun, ha⟩
+      exact ⟨q1 i, hrun, ha⟩
   rw [hpart, Finset.card_biUnion]
   · simp only [accIdx, cnt]
     rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -1168,7 +1168,7 @@ lemma a_eq_sum_acc (m : ℕ) :
     rw [Finset.disjoint_left]
     intro r hr₁ hr₂
     simp only [mem_filter, mem_univ, true_and] at hr₁ hr₂
-    exact hij (coreach_inj (Option.some.inj (hr₁.symm.trans hr₂)))
+    exact hij (q37 (Option.some.inj (hr₁.symm.trans hr₂)))
 
 /-- Predecessors of each of the 20 co-reachable states. -/
 def preds (i : Fin 20) : Finset (Fin 20) :=
@@ -1194,73 +1194,73 @@ def preds (i : Fin 20) : Finset (Fin 20) :=
   | 18 => {0, 2, 12, 13, 14}
   | _  => {16, 17}
 
-lemma reach_lt20 (k : Fin 23) (hk : k.val < 20) : reach k = coreach ⟨k.val, hk⟩ := by
+lemma q50 (k : Fin 23) (hk : k.val < 20) : reach k = q1 ⟨k.val, hk⟩ := by
   unfold reach; simp [hk]
 
-def coreachIdx (st : State) : Option (Fin 20) :=
-  (List.finRange 20).find? (fun i => decide (coreach i = st))
+def q41 (st : State) : Option (Fin 20) :=
+  (List.finRange 20).find? (fun i => decide (q1 i = st))
 
-lemma coreachIdx_coreach (i : Fin 20) : coreachIdx (coreach i) = some i := by
+lemma q33 (i : Fin 20) : q41 (q1 i) = some i := by
   revert i; decide
 
-lemma preds_spec_fwd_fast (k : Fin 23) (nt nb : Fin 4) :
-    (match stepState (reach k) nt nb with
+lemma q31 (k : Fin 23) (nt nb : Fin 4) :
+    (match q11 (reach k) nt nb with
     | none => true
     | some st' =>
-      match coreachIdx st' with
+      match q41 st' with
       | none => true
       | some i =>
         if hk : k.val < 20 then
-          decide (⟨k.val, hk⟩ ∈ preds i ∧ nt = (coreach i).1 ∧ nb = (coreach i).2.1)
+          decide (⟨k.val, hk⟩ ∈ preds i ∧ nt = (q1 i).1 ∧ nb = (q1 i).2.1)
         else false) = true := by
   revert k nt nb; decide
 
-lemma preds_spec_fwd (k : Fin 23) (i : Fin 20) (nt nb : Fin 4)
-    (h : stepState (reach k) nt nb = some (coreach i)) :
-    ∃ j ∈ preds i, reach k = coreach j ∧ nt = (coreach i).1 ∧ nb = (coreach i).2.1 := by
-  have hf := preds_spec_fwd_fast k nt nb
+lemma q42 (k : Fin 23) (i : Fin 20) (nt nb : Fin 4)
+    (h : q11 (reach k) nt nb = some (q1 i)) :
+    ∃ j ∈ preds i, reach k = q1 j ∧ nt = (q1 i).1 ∧ nb = (q1 i).2.1 := by
+  have hf := q31 k nt nb
   rw [h] at hf
   dsimp only at hf
-  rw [coreachIdx_coreach i] at hf
+  rw [q33 i] at hf
   dsimp only at hf
   split_ifs at hf with hk
   obtain ⟨hmem, hnt, hnb⟩ := of_decide_eq_true hf
-  exact ⟨⟨k.val, hk⟩, hmem, reach_lt20 k hk, hnt, hnb⟩
+  exact ⟨⟨k.val, hk⟩, hmem, q50 k hk, hnt, hnb⟩
 
-lemma preds_spec_bwd (i j : Fin 20) :
-    j ∈ preds i → stepState (coreach j) (coreach i).1 (coreach i).2.1 = some (coreach i) := by
+lemma q43 (i j : Fin 20) :
+    j ∈ preds i → q11 (q1 j) (q1 i).1 (q1 i).2.1 = some (q1 i) := by
   revert i j; decide
 
-lemma cnt_succ (m : ℕ) (i : Fin 20) :
-    cnt (m + 1) (coreach i) = ∑ j ∈ preds i, cnt m (coreach j) := by
+lemma q53 (m : ℕ) (i : Fin 20) :
+    cnt (m + 1) (q1 i) = ∑ j ∈ preds i, cnt m (q1 j) := by
   unfold cnt
   let S := (preds i).biUnion (fun j =>
     ((Finset.univ : Finset (Fin (m + 1) → Fin 4 × Fin 4)).filter
-      (fun r => runRungs m r = some (coreach j))).image
-      (fun r => Fin.snoc (α := fun _ => Fin 4 × Fin 4) r ((coreach i).1, (coreach i).2.1)))
+      (fun r => q3 m r = some (q1 j))).image
+      (fun r => Fin.snoc (α := fun _ => Fin 4 × Fin 4) r ((q1 i).1, (q1 i).2.1)))
   have heq : (Finset.univ : Finset (Fin (m + 2) → Fin 4 × Fin 4)).filter
-      (fun r => runRungs (m + 1) r = some (coreach i)) = S := by
+      (fun r => q3 (m + 1) r = some (q1 i)) = S := by
     ext r
     simp only [S, mem_filter, mem_univ, true_and, mem_biUnion, mem_image]
     constructor
     · intro h
-      unfold runRungs at h
-      cases hp : runRungs m (Fin.init r) with
+      unfold q3 at h
+      cases hp : q3 m (Fin.init r) with
       | none => rw [hp] at h; simp at h
       | some pst =>
         rw [hp] at h
-        have hmem := runRungs_mem_reachSet m (Fin.init r) pst hp
-        simp only [reachSet, mem_image, mem_univ, true_and] at hmem
+        have hmem := q15 m (Fin.init r) pst hp
+        simp only [q22, mem_image, mem_univ, true_and] at hmem
         obtain ⟨k, rfl⟩ := hmem
-        obtain ⟨j, hj, hkj, hnt, hnb⟩ := preds_spec_fwd k i _ _ h
+        obtain ⟨j, hj, hkj, hnt, hnb⟩ := q42 k i _ _ h
         refine ⟨j, hj, Fin.init r, by rw [hp, hkj], ?_⟩
-        have hpair : ((coreach i).1, (coreach i).2.1) = r (Fin.last (m + 1)) :=
+        have hpair : ((q1 i).1, (q1 i).2.1) = r (Fin.last (m + 1)) :=
           Prod.ext hnt.symm hnb.symm
         rw [hpair, Fin.snoc_init_self]
     · rintro ⟨j, hj, u, hu, rfl⟩
-      unfold runRungs
+      unfold q3
       simp only [Fin.init_snoc, Fin.snoc_last, hu]
-      exact preds_spec_bwd i j hj
+      exact q43 i j hj
   rw [heq, Finset.card_biUnion]
   · refine Finset.sum_congr rfl ?_
     intro j _
@@ -1279,32 +1279,32 @@ lemma cnt_succ (m : ℕ) (i : Fin 20) :
       have := congrArg Fin.init hEq
       simpa [Fin.init_snoc] using this.symm
     subst hu
-    exact hne (coreach_inj (Option.some.inj (hu₁.symm.trans hu₂)))
+    exact hne (q37 (Option.some.inj (hu₁.symm.trans hu₂)))
 
-lemma cnt_zero_eq (i : Fin 20) :
-    cnt 0 (coreach i) = if i = 2 ∨ i = 9 ∨ i = 12 ∨ i = 17 then 1 else 0 := by
+lemma q49 (i : Fin 20) :
+    cnt 0 (q1 i) = if i = 2 ∨ i = 9 ∨ i = 12 ∨ i = 17 then 1 else 0 := by
   have h0 : ∀ st : State, cnt 0 st =
       ((Finset.univ : Finset (Fin 4 × Fin 4)).filter
-        (fun p => p.2 = 2 ∧ initState p.1 = st)).card := by
+        (fun p => p.2 = 2 ∧ q28 p.1 = st)).card := by
     intro st
     unfold cnt
     refine Finset.card_bij (fun r _ => r 0) ?_ ?_ ?_
     · intro r hr
       simp only [mem_filter, mem_univ, true_and] at hr ⊢
-      unfold runRungs at hr
+      unfold q3 at hr
       split_ifs at hr with h2
       exact ⟨h2, Option.some.inj hr⟩
     · intro r₁ _ r₂ _ h
       funext k; have hk : k = 0 := Fin.ext (by omega); subst hk; exact h
     · intro p hp
       simp only [mem_filter, mem_univ, true_and] at hp
-      exact ⟨fun _ => p, by simp [runRungs, hp.1, hp.2], rfl⟩
+      exact ⟨fun _ => p, by simp [q3, hp.1, hp.2], rfl⟩
   rw [h0]
   revert i
   decide
 
 /-- Explicit count function for the 20 co-reachable states at step `m` (`n = m + 2`, `k = m + 1`). -/
-def closedCnt (m : ℕ) (i : Fin 20) : ℕ :=
+def q10 (m : ℕ) (i : Fin 20) : ℕ :=
   let k := m + 1
   match m with
   | 0 => if i.val = 2 ∨ i.val = 9 ∨ i.val = 12 ∨ i.val = 17 then 1 else 0
@@ -1339,11 +1339,11 @@ def closedCnt (m : ℕ) (i : Fin 20) : ℕ :=
     | 10 => 4 * k * k - 5 * k - 2
     | _ => 0
 
-lemma closedCnt_step (m : ℕ) (i : Fin 20) :
-    ∑ j ∈ preds i, closedCnt (m + 4) j = closedCnt (m + 5) i := by
+lemma q44 (m : ℕ) (i : Fin 20) :
+    ∑ j ∈ preds i, q10 (m + 4) j = q10 (m + 5) i := by
   fin_cases i
   all_goals
-    simp [preds, closedCnt]
+    simp [preds, q10]
     try omega
   · -- state 10: quadratic
     have hq12 : 5 * (m + 5) + 2 ≤ 4 * (m + 5) * (m + 5) := by nlinarith
@@ -1362,14 +1362,14 @@ lemma closedCnt_step (m : ℕ) (i : Fin 20) :
     zify [hq1, hq2, hq3, hq4, hq5, hq6, hq7, hq8]
     ring
 
-lemma cnt_eq_closedCnt (m : ℕ) : ∀ i : Fin 20, cnt m (coreach i) = closedCnt m i := by
+lemma q4 (m : ℕ) : ∀ i : Fin 20, cnt m (q1 i) = q10 m i := by
   induction m with
   | zero =>
-    intro i; rw [cnt_zero_eq i]; fin_cases i <;> decide
+    intro i; rw [q49 i]; fin_cases i <;> decide
   | succ m ih =>
     intro i
-    rw [cnt_succ]
-    have hsum : ∑ j ∈ preds i, cnt m (coreach j) = ∑ j ∈ preds i, closedCnt m j :=
+    rw [q53]
+    have hsum : ∑ j ∈ preds i, cnt m (q1 j) = ∑ j ∈ preds i, q10 m j :=
       Finset.sum_congr rfl (fun j _ => ih j)
     rw [hsum]
     rcases m with _ | _ | _ | _ | m
@@ -1377,30 +1377,30 @@ lemma cnt_eq_closedCnt (m : ℕ) : ∀ i : Fin 20, cnt m (coreach i) = closedCnt
     · fin_cases i <;> decide
     · fin_cases i <;> decide
     · fin_cases i <;> decide
-    · exact closedCnt_step m i
+    · exact q44 m i
 
 -- Control lemmas matching OEIS A165392 data: 1, 9, 33, 65, 101, 146, 199, 260
-lemma a_two : a 2 = 1 := by rw [a_eq_sum_acc 0]; simp only [cnt_eq_closedCnt]; decide
-lemma a_three : a 3 = 9 := by rw [a_eq_sum_acc 1]; simp only [cnt_eq_closedCnt]; decide
-lemma a_four : a 4 = 33 := by rw [a_eq_sum_acc 2]; simp only [cnt_eq_closedCnt]; decide
-lemma a_five : a 5 = 65 := by rw [a_eq_sum_acc 3]; simp only [cnt_eq_closedCnt]; decide
-lemma a_six : a 6 = 101 := by rw [a_eq_sum_acc 4]; simp only [cnt_eq_closedCnt]; decide
-lemma a_seven : a 7 = 146 := by rw [a_eq_sum_acc 5]; simp only [cnt_eq_closedCnt]; decide
-lemma a_eight : a 8 = 199 := by rw [a_eq_sum_acc 6]; simp only [cnt_eq_closedCnt]; decide
-lemma a_nine : a 9 = 260 := by rw [a_eq_sum_acc 7]; simp only [cnt_eq_closedCnt]; decide
+lemma a_two : a 2 = 1 := by rw [q8 0]; simp only [q4]; decide
+lemma q39 : a 3 = 9 := by rw [q8 1]; simp only [q4]; decide
+lemma q47 : a 4 = 33 := by rw [q8 2]; simp only [q4]; decide
+lemma q48 : a 5 = 65 := by rw [q8 3]; simp only [q4]; decide
+lemma a_six : a 6 = 101 := by rw [q8 4]; simp only [q4]; decide
+lemma q51 : a 7 = 146 := by rw [q8 5]; simp only [q4]; decide
+lemma q54 : a 8 = 199 := by rw [q8 6]; simp only [q4]; decide
+lemma a_nine : a 9 = 260 := by rw [q8 7]; simp only [q4]; decide
 
 lemma a_closed_form (n : ℕ) (hn : 5 < n) :
     (a n : ℤ) = 4 * (n : ℤ) ^ 2 - 7 * (n : ℤ) - 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-  rw [show m + 6 = (m + 4) + 2 by omega, a_eq_sum_acc (m + 4)]
-  simp only [cnt_eq_closedCnt]
-  have e4 : closedCnt (m + 4) 4 = m + 3 := by change m + 4 + 1 - 2 = m + 3; omega
-  have e5 : closedCnt (m + 4) 5 = 3 := rfl
-  have e6 : closedCnt (m + 4) 6 = 2 * m + 6 := by change 2 * (m + 4 + 1) - 4 = 2 * m + 6; omega
-  have e7 : closedCnt (m + 4) 7 = 2 * m + 7 := by change 2 * (m + 4 + 1) - 3 = 2 * m + 7; omega
-  have e8 : closedCnt (m + 4) 8 = 3 := rfl
-  have e9 : closedCnt (m + 4) 9 = m + 6 := by change m + 4 + 1 + 1 = m + 6; omega
-  have e10 : closedCnt (m + 4) 10 = 4 * m * m + 35 * m + 73 := by
+  rw [show m + 6 = (m + 4) + 2 by omega, q8 (m + 4)]
+  simp only [q4]
+  have e4 : q10 (m + 4) 4 = m + 3 := by change m + 4 + 1 - 2 = m + 3; omega
+  have e5 : q10 (m + 4) 5 = 3 := rfl
+  have e6 : q10 (m + 4) 6 = 2 * m + 6 := by change 2 * (m + 4 + 1) - 4 = 2 * m + 6; omega
+  have e7 : q10 (m + 4) 7 = 2 * m + 7 := by change 2 * (m + 4 + 1) - 3 = 2 * m + 7; omega
+  have e8 : q10 (m + 4) 8 = 3 := rfl
+  have e9 : q10 (m + 4) 9 = m + 6 := by change m + 4 + 1 + 1 = m + 6; omega
+  have e10 : q10 (m + 4) 10 = 4 * m * m + 35 * m + 73 := by
     change 4 * (m + 4 + 1) * (m + 4 + 1) - 5 * (m + 4 + 1) - 2 = 4 * m * m + 35 * m + 73
     have hq : 5 * (m + 4 + 1) + 2 ≤ 4 * (m + 4 + 1) * (m + 4 + 1) := by nlinarith
     have hq1 : 5 * (m + 4 + 1) ≤ 4 * (m + 4 + 1) * (m + 4 + 1) := by omega
@@ -1450,12 +1450,12 @@ lemma a_gf :
   · simp [hf_coeff]
   · simp [hf_coeff]
   · simp [hf_coeff, a_two]
-  · simp [hf_coeff, a_two, a_three]; norm_num
-  · simp [hf_coeff, a_two, a_three, a_four]; norm_num
-  · simp [hf_coeff, a_two, a_three, a_four, a_five]; norm_num
-  · simp [hf_coeff, a_three, a_four, a_five, a_six]; norm_num
-  · simp [hf_coeff, a_four, a_five, a_six, a_seven]; norm_num
-  · simp [hf_coeff, a_five, a_six, a_seven, a_eight]; norm_num
+  · simp [hf_coeff, a_two, q39]; norm_num
+  · simp [hf_coeff, a_two, q39, q47]; norm_num
+  · simp [hf_coeff, a_two, q39, q47, q48]; norm_num
+  · simp [hf_coeff, q39, q47, q48, a_six]; norm_num
+  · simp [hf_coeff, q47, q48, a_six, q51]; norm_num
+  · simp [hf_coeff, q48, a_six, q51, q54]; norm_num
   · have h9 : k + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = k + 9 := by omega
     have hrec : (a (k + 9) : ℚ) = 3 * a (k + 8) - 3 * a (k + 7) + a (k + 6) := by
       have := a_recurrence (k + 9) (by omega)
