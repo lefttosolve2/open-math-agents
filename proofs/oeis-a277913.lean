@@ -12,13 +12,7 @@ private lemma qualifies_quadratic (k : ℕ) (hk : 0 < k) :
   have hu : k ^ 2 + 2 * k < (k + 1) ^ 2 := by nlinarith
   refine ⟨by omega, ?_, 1, ?_, one_dvd _⟩
   · rintro ⟨a, ha⟩
-    have hs : a ^ 2 = k ^ 2 + 2 * k := by simpa [pow_two] using ha.symm
-    rcases le_or_gt a k with h | h
-    · have : a ^ 2 ≤ k ^ 2 := by gcongr
-      omega
-    · have hsucc : k + 1 ≤ a := Nat.succ_le_of_lt h
-      have : (k + 1) ^ 2 ≤ a ^ 2 := by gcongr
-      omega
+    exact Nat.not_exists_sq' hl hu ⟨a, by simpa [pow_two] using ha.symm⟩
   · refine ⟨⟨by decide, k + 1, ?_⟩, ?_⟩
     · simp only [one_pow, mul_one]
       ring
@@ -49,9 +43,7 @@ private lemma ratio_le (n : ℕ) :
     change (r + 1) ^ 2 + 2 * (r + 1) ≤ term n at hle
     omega
   have hnext' : (term (n + 1) : ℝ) ≤ ((r : ℝ) + 2) ^ 2 := by
-    have hcast : (term (n + 1) : ℝ) ≤ ((r : ℝ) + 1) ^ 2 + 2 * ((r : ℝ) + 1) := by
-      exact_mod_cast hnext
-    nlinarith only [hcast]
+    exact_mod_cast (hnext.trans (show (r+1)^2+2*(r+1) ≤ (r+2)^2 by nlinarith))
   have hsquare : (r : ℝ) ^ 2 ≤ (term n : ℝ) := by
     exact_mod_cast Nat.sqrt_le' (term n)
   change (term (n + 1) : ℝ) / term n ≤ (1 + 2 / (r : ℝ)) ^ 2
