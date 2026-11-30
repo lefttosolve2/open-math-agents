@@ -48,8 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_258917.main := by
   have hinj : Function.Injective ρ := Function.LeftInverse.injective hψ
   have hrange : LinearMap.range ρ = cotensor ρ (Coalgebra.comul (R := k) (A := H)) := by
     ext x
-    simp only [LinearMap.mem_range, cotensor, LinearMap.mem_ker, LinearMap.sub_apply,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, sub_eq_zero]
+    simp [cotensor, sub_eq_zero]
     constructor
     · rintro ⟨v, rfl⟩
       exact LinearMap.congr_fun hco v
