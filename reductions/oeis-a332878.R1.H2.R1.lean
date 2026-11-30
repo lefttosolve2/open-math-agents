@@ -14,7 +14,7 @@ follows the first term with `Omega = p - 1`.
   Numerically, the record values of `Omega` are attained at `2, 4, 12` and then exactly at the
   powers `2 ^ j`, `j ≥ 4` (checked for the first `6 * 10^5` terms).
 * `H2`: for an odd prime `p`, each `2 * m` with `1 ≤ m < p` and `m` not an odd prime appears
-  before `2 ^ (p - 1)`.
+  no later than `2 ^ (p - 1)`.
 
 From these, the primes come in increasing order, `p` follows exactly `2 ^ (p - 1)`, and after `p`
 the driver is `2` and the least unused even number is `2 * p` (each `2 * q` with `q < p` prime is
@@ -30,10 +30,10 @@ def H1 : Prop :=
     ∃ i, 1 ≤ i ∧ i ≤ n ∧ a i = 2 ^ (p - 1)
 
 /-- For an odd prime `p`, every `2 * m` with `1 ≤ m < p`, `m` not an odd prime, is a term
-before `2 ^ (p - 1)`. -/
+at a position up to that of `2 ^ (p - 1)` (for `p = 3`, `2 * 2 = 2 ^ 2` itself). -/
 def H2 : Prop :=
   ∀ p : ℕ, p.Prime → 2 < p → ∀ k : ℕ, 1 ≤ k → a k = 2 ^ (p - 1) →
-    ∀ m : ℕ, 1 ≤ m → m < p → ¬ (m.Prime ∧ m ≠ 2) → ∃ i, 1 ≤ i ∧ i < k ∧ a i = 2 * m
+    ∀ m : ℕ, 1 ≤ m → m < p → ¬ (m.Prime ∧ m ≠ 2) → ∃ i, 1 ≤ i ∧ i ≤ k ∧ a i = 2 * m
 
 lemma terms_length (k : ℕ) : (terms k).length = k + 1 := by
   induction k with
