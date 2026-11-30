@@ -37,17 +37,15 @@ theorem T_succ (n : ℕ) : T (n + 1) = derivative (R := ℚ) (h * T n) := by
     simp only [Algebra.algebraMap_self, RingHom.id_apply]
     field_simp
   rw [← Finset.sum_congr rfl key, ← Finset.sum_div, Nat.factorial_succ]
-  have h3 : (q.factorial : ℚ) ≠ 0 := by positivity
   push_cast
   field_simp
 
 theorem constCoeff_subst_of (L f : PowerSeries ℚ) (hL : constantCoeff L = 0) :
     constantCoeff (f.subst L) = constantCoeff f := by
-  have hs : HasSubst L := HasSubst.of_constantCoeff_zero' hL
+  have hs := HasSubst.of_constantCoeff_zero' hL
   conv_lhs => rw [eq_X_mul_shift_add_const f]
-  rw [← coe_substAlgHom hs, map_add, map_mul, substAlgHom_X, coe_substAlgHom hs, subst_C]
-  rw [map_add, map_mul, hL, zero_mul, zero_add]
-  exact MvPowerSeries.constantCoeff_C _
+  simp [subst_add hs, subst_mul hs, subst_X hs, hL]
+  rfl
 
 theorem log_mul : derivative (R := ℚ) (log ℚ) * (1 + X) = 1 := by
   rw [deriv_log, mul_add, mul_one]
@@ -67,7 +65,7 @@ theorem main_aux (B : PowerSeries ℚ) (hB : constantCoeff B = 1)
     rw [logOf_eq, derivative_subst hs1]
     simp only [map_sub, derivative_one, sub_zero]
     linear_combination (derivative (R := ℚ) B) * h
-  have hBi : B * B⁻¹ = 1 := PowerSeries.mul_inv_cancel B (by rw [hB]; exact one_ne_zero)
+  have hBi : B * B⁻¹ = 1 := PowerSeries.mul_inv_cancel B (by simp [hB])
   have hL' : derivative (R := ℚ) (logOf B) = 1 + logOf B * B := by
     apply mul_right_cancel₀ (left_ne_zero_of_mul_eq_one hBi)
     rw [hLd, hD]
