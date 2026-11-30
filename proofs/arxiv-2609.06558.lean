@@ -136,24 +136,24 @@ noncomputable def xi : Fin 9 → ℝ × ℝ :=
 noncomputable def tau : Fin 9 → ℝ :=
   ![(89/10000 : ℝ), (89/10000 : ℝ), (89/10000 : ℝ), (103/10000 : ℝ), (103/10000 : ℝ), (103/10000 : ℝ), (37/125 : ℝ), (37/125 : ℝ), (37/125 : ℝ)]
 
-lemma xi0 : xi 0 = ((252/625 : ℝ), (2971/10000 : ℝ)) := rfl
-lemma xi1 : xi 1 = ((727/2500 : ℝ), (252/625 : ℝ)) := rfl
-lemma xi2 : xi 2 = ((2971/10000 : ℝ), (727/2500 : ℝ)) := rfl
-lemma xi3 : xi 3 = ((4003/10000 : ℝ), (3079/10000 : ℝ)) := rfl
-lemma xi4 : xi 4 = ((563/2000 : ℝ), (4003/10000 : ℝ)) := rfl
-lemma xi5 : xi 5 = ((3079/10000 : ℝ), (563/2000 : ℝ)) := rfl
-lemma xi6 : xi 6 = ((253/625 : ℝ), (0 : ℝ)) := rfl
-lemma xi7 : xi 7 = ((187/625 : ℝ), (253/625 : ℝ)) := rfl
-lemma xi8 : xi 8 = ((0 : ℝ), (187/625 : ℝ)) := rfl
-lemma tau0 : tau 0 = (89/10000 : ℝ) := rfl
-lemma tau1 : tau 1 = (89/10000 : ℝ) := rfl
-lemma tau2 : tau 2 = (89/10000 : ℝ) := rfl
-lemma tau3 : tau 3 = (103/10000 : ℝ) := rfl
-lemma tau4 : tau 4 = (103/10000 : ℝ) := rfl
-lemma tau5 : tau 5 = (103/10000 : ℝ) := rfl
-lemma tau6 : tau 6 = (37/125 : ℝ) := rfl
-lemma tau7 : tau 7 = (37/125 : ℝ) := rfl
-lemma tau8 : tau 8 = (37/125 : ℝ) := rfl
+@[simp] lemma xi0 : xi 0 = ((252/625 : ℝ), (2971/10000 : ℝ)) := rfl
+@[simp] lemma xi1 : xi 1 = ((727/2500 : ℝ), (252/625 : ℝ)) := rfl
+@[simp] lemma xi2 : xi 2 = ((2971/10000 : ℝ), (727/2500 : ℝ)) := rfl
+@[simp] lemma xi3 : xi 3 = ((4003/10000 : ℝ), (3079/10000 : ℝ)) := rfl
+@[simp] lemma xi4 : xi 4 = ((563/2000 : ℝ), (4003/10000 : ℝ)) := rfl
+@[simp] lemma xi5 : xi 5 = ((3079/10000 : ℝ), (563/2000 : ℝ)) := rfl
+@[simp] lemma xi6 : xi 6 = ((253/625 : ℝ), (0 : ℝ)) := rfl
+@[simp] lemma xi7 : xi 7 = ((187/625 : ℝ), (253/625 : ℝ)) := rfl
+@[simp] lemma xi8 : xi 8 = ((0 : ℝ), (187/625 : ℝ)) := rfl
+@[simp] lemma tau0 : tau 0 = (89/10000 : ℝ) := rfl
+@[simp] lemma tau1 : tau 1 = (89/10000 : ℝ) := rfl
+@[simp] lemma tau2 : tau 2 = (89/10000 : ℝ) := rfl
+@[simp] lemma tau3 : tau 3 = (103/10000 : ℝ) := rfl
+@[simp] lemma tau4 : tau 4 = (103/10000 : ℝ) := rfl
+@[simp] lemma tau5 : tau 5 = (103/10000 : ℝ) := rfl
+@[simp] lemma tau6 : tau 6 = (37/125 : ℝ) := rfl
+@[simp] lemma tau7 : tau 7 = (37/125 : ℝ) := rfl
+@[simp] lemma tau8 : tau 8 = (37/125 : ℝ) := rfl
 
 lemma tau_pos : ∀ i, 0 < tau i := by
   intro i
@@ -181,65 +181,65 @@ lemma nonsep : IsNonSeparable (fun i => xi i +ᵥ tau i • triangle) := by
       (rel (convex_mem X) (convex_mem Y) (convex_mem Z) a b (hmiss X) (hmiss Y) (hmiss Z)
         (corner_mem X) (corner_mem Y) (corner_mem Z) h0 h1 hP hQ hR (decide_eq_decide.mp h))
   have r0 := R 3 5 0 (12/13 : ℝ) ((2667/6500 : ℝ), (3079/10000 : ℝ)) ((2583/8125 : ℝ), (563/2000 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r1 := R 6 8 0 (211/212 : ℝ) ((53677/132500 : ℝ), (31343/106000 : ℝ)) ((41/132500 : ℝ), (315291/530000 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r2 := R 0 5 6 (12/13 : ℝ) ((4824801/11710000 : ℝ), (2971/10000 : ℝ)) ((931273/2927500 : ℝ), (563/2000 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r3 := R 0 8 3 (113/114 : ℝ) ((8758193/21695000 : ℝ), (6627901/21695000 : ℝ)) ((8954/542375 : ℝ), (1569338/2711875 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r4 := R 3 8 4 (26/37 : ℝ) ((4030447/10068000 : ℝ), (37372579/117460000 : ℝ)) ((407/629250 : ℝ), (4363777/7341250 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r5 := R 4 3 1 (12/13 : ℝ) ((4577/16250 : ℝ), (2667/6500 : ℝ)) ((2603/6500 : ℝ), (2583/8125 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r6 := R 7 6 1 (211/212 : ℝ) ((187/625 : ℝ), (53677/132500 : ℝ)) ((253/625 : ℝ), (41/132500 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r7 := R 1 3 7 (12/13 : ℝ) ((727/2500 : ℝ), (4824801/11710000 : ℝ)) ((4003/10000 : ℝ), (931273/2927500 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r8 := R 1 6 4 (113/114 : ℝ) ((727/2500 : ℝ), (8758193/21695000 : ℝ)) ((253/625 : ℝ), (8954/542375 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r9 := R 4 6 5 (26/37 : ℝ) ((563/2000 : ℝ), (4030447/10068000 : ℝ)) ((253/625 : ℝ), (407/629250 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r10 := R 5 4 2 (12/13 : ℝ) ((3079/10000 : ℝ), (4577/16250 : ℝ)) ((563/2000 : ℝ), (2603/6500 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r11 := R 8 7 2 (211/212 : ℝ) ((31343/106000 : ℝ), (187/625 : ℝ)) ((315291/530000 : ℝ), (253/625 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r12 := R 2 4 8 (12/13 : ℝ) ((2971/10000 : ℝ), (727/2500 : ℝ)) ((563/2000 : ℝ), (4003/10000 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r13 := R 2 7 5 (113/114 : ℝ) ((6627901/21695000 : ℝ), (727/2500 : ℝ)) ((1569338/2711875 : ℝ), (253/625 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   have r14 := R 5 7 3 (26/37 : ℝ) ((37372579/117460000 : ℝ), (563/2000 : ℝ)) ((4363777/7341250 : ℝ), (253/625 : ℝ)) (by norm_num) (by norm_num)
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-    ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
+    ((mem_hom (tau_pos _)).2 (by norm_num))
   obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8⟩ := coloring (decide (a.1 * (xi 0).1 + a.2 * (xi 0).2 < b)) (decide (a.1 * (xi 1).1 + a.2 * (xi 1).2 < b)) (decide (a.1 * (xi 2).1 + a.2 * (xi 2).2 < b)) (decide (a.1 * (xi 3).1 + a.2 * (xi 3).2 < b)) (decide (a.1 * (xi 4).1 + a.2 * (xi 4).2 < b)) (decide (a.1 * (xi 5).1 + a.2 * (xi 5).2 < b)) (decide (a.1 * (xi 6).1 + a.2 * (xi 6).2 < b)) (decide (a.1 * (xi 7).1 + a.2 * (xi 7).2 < b)) (decide (a.1 * (xi 8).1 + a.2 * (xi 8).2 < b)) r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14
   have hall : ∀ k : Fin 9, decide (a.1 * (xi k).1 + a.2 * (xi k).2 < b) =
       decide (a.1 * (xi 0).1 + a.2 * (xi 0).2 < b) := by
@@ -281,9 +281,9 @@ lemma cover_ge {s : ℝ} (hs : s ∈ {s : ℝ | 0 < s ∧ ∃ η : ℝ × ℝ,
   have m : ∀ (k : Fin 9) (p : ℝ × ℝ), p ∈ xi k +ᵥ tau k • triangle →
       η.1 ≤ p.1 ∧ η.2 ≤ p.2 ∧ p.1 + p.2 ≤ η.1 + η.2 + s := fun k p hp =>
     (mem_hom hs0).1 (hcov (Set.mem_iUnion.mpr ⟨k, hp⟩))
-  have m1 := m 8 ((0 : ℝ), (187/625 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-  have m2 := m 6 ((253/625 : ℝ), (0 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
-  have m3 := m 7 ((372/625 : ℝ), (253/625 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num [xi0, xi1, xi2, xi3, xi4, xi5, xi6, xi7, xi8, tau0, tau1, tau2, tau3, tau4, tau5, tau6, tau7, tau8]))
+  have m1 := m 8 ((0 : ℝ), (187/625 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num))
+  have m2 := m 6 ((253/625 : ℝ), (0 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num))
+  have m3 := m 7 ((372/625 : ℝ), (253/625 : ℝ)) ((mem_hom (tau_pos _)).2 (by norm_num))
   norm_num at m1 m2 m3
   linarith [m1.1, m2.2.1, m3.2.2]
 
