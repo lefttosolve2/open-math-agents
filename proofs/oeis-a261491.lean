@@ -88,3 +88,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a261491.main) := by
   rw [hp] at hEven
   have hnot : ¬ Even (7 : Nat) := by norm_num
   exact hnot hEven
+
