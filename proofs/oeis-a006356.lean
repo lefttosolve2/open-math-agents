@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a006356
-import Mathlib.RingTheory.PowerSeries.WellKnown
-import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib
 
 -- First disproof: @eliayousf (#25977). Lean statement: @Assassino9931 (#19428).
 open OMA.S_oeis_a006356 PowerSeries Filter Asymptotics in
