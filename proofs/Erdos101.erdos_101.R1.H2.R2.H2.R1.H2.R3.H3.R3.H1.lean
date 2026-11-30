@@ -1,11 +1,15 @@
+-- Step Erdos101.erdos_101.R1.H2.R2.H2.R1.H2.R3.H3.R3.H1
+-- Credit: @filandra (clone of merged proof of Erdos101.erdos_101.R1.H2.R2.H2.R3.H1.R2.H3.R3.H1)
+
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R2_H2_R1_H2_R3_H3_R3
 import Mathlib
 
--- Step Erdos101.erdos_101.R1.H1.R1.H1.R3.H2.R2.H3.R3.H1
+-- Step Erdos101.erdos_101.R1.H2.R2.H2.R3.H1.R2.H3.R3.H1
 -- Credit: @dogaozden
 
-open EuclideanGeometry MvPolynomial
-open scoped BigOperators Classical
+open EuclideanGeometry MvPolynomial OMA.R_Erdos101_erdos_101_R1
+open scoped Classical Finset Polynomial
+open scoped BigOperators
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R1_H2_R3_H3_R3.H1 := by
   intro S _ A hA p hp
