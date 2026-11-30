@@ -7,17 +7,14 @@ The half-integer descent follows the proof by @grp06.
 
 open OMA.S_oeis_a087664
 
-private def step (x : ℚ) : ℚ := x * (Int.floor x : ℚ)
+def step (x : ℚ) : ℚ := x * (Int.floor x : ℚ)
 
-private def reachesInteger (x : ℚ) : Prop :=
+def reachesInteger (x : ℚ) : Prop :=
   ∃ k : ℕ, ∃ m : ℤ, (step^[k]) x = (m : ℚ)
 
-private theorem floor_half (t : ℕ) : ⌊(t : ℚ) + 1 / 2⌋ = (t : ℤ) := by
-  apply Int.floor_eq_iff.mpr
-  rw [Int.cast_natCast]
-  constructor <;> linarith
+theorem floor_half (t : ℕ) : ⌊(t : ℚ) + 1 / 2⌋ = (t : ℤ) := by norm_num
 
-private theorem descent (j u : ℕ) (odd : Odd u) :
+theorem descent (j u : ℕ) (odd : Odd u) :
     reachesInteger (((2 ^ j * u + 1 : ℕ) : ℚ) + 1 / 2) := by
   induction j generalizing u with
   | zero =>
@@ -38,7 +35,7 @@ private theorem descent (j u : ℕ) (odd : Odd u) :
     push_cast
     ring
 
-private theorem orbit (n k : ℕ) : b n k = (step^[k]) ((n : ℚ) / 4) := by
+theorem orbit (n k : ℕ) : b n k = (step^[k]) ((n : ℚ) / 4) := by
   induction k with
   | zero => rfl
   | succ k ih =>
