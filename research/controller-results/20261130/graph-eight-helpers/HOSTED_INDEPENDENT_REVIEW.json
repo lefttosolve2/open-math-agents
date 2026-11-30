@@ -1,0 +1,230 @@
+{
+  "axiom_reports": {
+    "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "bindings": {
+    "artifact": {
+      "digest": "sha256:60d7a401e02729f9ef0c4840150581d43355f58bbdc5df7e268f7341b5c82767",
+      "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+      "id": 15355683450,
+      "name": "independent-graph-blowup-635b9c654bd865102f8d78b03543a6f6c7afed5c-1",
+      "run_id": 46374628390,
+      "size_in_bytes": 21551
+    },
+    "commit_files": {
+      "Guard.lean": "8443af20217695a3b4f8b247e196753cd2c9c450",
+      "Source.lean": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
+      "controller-graph-blowup.yml": "0f561991a4a7a8655a122feac9b3d1f589d60712",
+      "manifest.json": "b3372ed5382ad5a145b84519f6cbbc5cdc8acf05",
+      "verify.py": "3b3816376ca6a20bdfdee44ffd15bb0b32bbdf58"
+    },
+    "repository": "tharunekam/open-math-agents",
+    "retrieval_urls": [
+      "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374628390",
+      "https://api.github.com/repos/tharunekam/open-math-agents/actions/runs/46374628390/artifacts"
+    ],
+    "run": {
+      "conclusion": "success",
+      "event": "push",
+      "head_branch": "research/controller-checks/graph-blowup-20261130",
+      "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+      "id": 46374628390,
+      "run_attempt": 1,
+      "status": "completed",
+      "url": "https://github.com/tharunekam/open-math-agents/actions/runs/46374628390",
+      "workflow_path": ".github/workflows/controller-graph-blowup.yml"
+    }
+  },
+  "catalog_acceptance": false,
+  "declarations": [
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
+      "name": "MathFleetColorCover.independent_color_cover_preimage"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_image",
+      "name": "MathFleetColorCover.independent_color_cover_image"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_comap_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_add_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates",
+      "name": "MathFleetColorCover.independent_color_cover_remove_isolates"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.independent_color_cover_isolates_iff"
+    },
+    {
+      "guard_name": "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
+      "name": "MathFleetColorCover.finite_independent_color_cover_isolates_iff"
+    }
+  ],
+  "environment": {
+    "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "packages": {
+      "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+      "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+      "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+      "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+      "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+      "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+      "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+    },
+    "versions": {
+      "elan": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "lake": "Lake version 5.0.0-src+819816b (Lean version 4.33.1)",
+      "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)"
+    }
+  },
+  "evidence_sha256": {
+    "Combined.lean": "a25601015c8c5afe2edef265311b3d285348351fc987717341246179a0dedcb0",
+    "Guard.lean": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580",
+    "Source.lean": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99",
+    "audit-suffix.lean": "3d0610956b5dd6ad8693300a27c3bceb2bb5152c26c107ddbc07268048588df4",
+    "elan-init.sh": "a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53",
+    "environment-after.json": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c",
+    "environment-before.json": "cc80d2e0f3e6cdee739f5fbd78531e4e4e3afffb3528156e68e6bfc4a11c080c",
+    "import-build.log": "0107537495e862670c5c48c4a80fb5fef2241f1a0b22029bd1763df610900fbc",
+    "inputs.json": "e4010d064a654913184cc438badfe431de169a5f5ef1401092aae59a86322446",
+    "invocation.json": "e80b84379e7ceab3dbac84ed26c2462772952121316c84f79b41bab673a43f8c",
+    "manifest.json": "f166e7b385e54b464906c99c2bdd81ea7e276487ab7c24c6ad8e9c7a00855bce",
+    "proof.log": "e49b26463cd7c0ca9f555fec3ffe80cad1721c102eec6bdb22f94f5d728a7bdd",
+    "result.json": "bfe4bbabe3282f6fa9effef351aa1f70bae2402e1cecf09c91507def61cc851c",
+    "setup.log": "d9bf155bc3b03b62f01bedf33226053fb9bd3bb28a84601ee6ce0725ce9f7652"
+  },
+  "input_hashes": {
+    "assembled_sha256": "a25601015c8c5afe2edef265311b3d285348351fc987717341246179a0dedcb0",
+    "driver_sha256": "33bf97d2baa1010418349a91c4073c8d7f4db5feb4b4b9fbe1dc6a5dfa7c12f6",
+    "guard_bytes": 6208,
+    "guard_sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580",
+    "manifest_sha256": "f166e7b385e54b464906c99c2bdd81ea7e276487ab7c24c6ad8e9c7a00855bce",
+    "source_bytes": 19959,
+    "source_sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99",
+    "workflow_sha256": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62"
+  },
+  "kernel_rerun": false,
+  "limits": [
+    "This review audited the existing actual hosted run; it did not launch Lean again.",
+    "The result covers the eight listed generic helper declarations and their eight named guards.",
+    "The later isolated-vertex decomposition, false-twin fold, isomorphism transport and minimizer candidates are outside this run.",
+    "No catalog target, ownership state, exact extremal recurrence or parent conjecture is accepted by this helper evidence.",
+    "The unapproved-axiom audit is attached to the named eight helpers and eight guards, rather than every earlier declaration in the source prefix."
+  ],
+  "parent_conjecture_closed": false,
+  "remote_mutations": false,
+  "schema_version": 1,
+  "scope": "Independent verification of existing hosted evidence for eight generic graph helpers and eight exact full-type guards.",
+  "verdict": "PASS",
+  "verified_checks": [
+    "Authenticated run success and exact push head",
+    "Authenticated artifact identity and SHA256 matches local ZIP",
+    "Every archived payload equals extracted local evidence",
+    "All 14 SHA256SUMS entries verify",
+    "Source, guard and manifest Git blobs match the exact remote commit",
+    "Full source and guard hashes match manifest, inputs and result",
+    "Byte-exact reconstruction of Combined.lean and generated audit suffix",
+    "All 16 axiom reports independently parsed in expected order without duplicates",
+    "Every report contains exactly propext, Classical.choice and Quot.sound",
+    "Actual invocation records lake env lean and exit code zero",
+    "Environment before and after identical at pinned Lean, Mathlib and dependency commits",
+    "Committed driver and workflow match the independently reviewed fixed checker",
+    "All eight full-type named guards preserve the literal source quantifiers"
+  ],
+  "warnings": {
+    "count": 3,
+    "kind": "Unused explicitly named hf binders in three full-type guards; compilation succeeds."
+  },
+  "worker_ownership_claimed": false
+}

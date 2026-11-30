@@ -1,64 +1,109 @@
-# Independent graph helper checks
+# Structural results for triangle-free chromatic graphs
 
-This isolated branch develops complementary color-cover lemmas for
-`tharunekam/open-math-agents`. It changes no worker branch, worker or target
-lease, catalog proof, official checker, dependency pin, or runtime trust setting.
+This bundle contains twenty-seven named helper lemmas and twenty-seven
+independent full-type guards. Its first eight lemmas were kernel checked
+and merged in PR #39. The complete verified 19,959-byte first-stage source
+is preserved verbatim as the prefix of the current file.
 
-## Exact mathematical contribution
+## 1. Independent color covers
 
-For a graph `G`, an independent indexed family `I : J → Set V` covers if
-for every proper `k`-coloring and every proposed apex color `a`, some `I j`
-contains a vertex of every color other than `a`.
+A family `I : Fin r → Set V` consists of independent sets and is feasible
+when, for every proper `k`-coloring and every proposed apex color `a`, one
+of its sets contains a vertex of each color other than `a`. Repeated sets
+are permitted; `r` counts indexed clone neighborhoods.
 
-The first four new declarations transport these families through an independent
-blowup `G.comap f`. Preimages lift covers along a surjection; images project
-covers without requiring surjectivity. The resulting equivalence preserves
-the index type and, in its `Fin r` specialization, every feasible clone count.
-No finiteness, positive-palette, triangle-free, or chromatic-number assumptions
-are added. The original checked color-cover source is preserved verbatim as
-a byte prefix; its immutable identity is recorded in `manifest.json`.
+Surjective independent blowups and adjoining isolated vertices preserve
+every feasible count `r`. These are the first eight verified results.
+The source states the predicates literally, including empty-palette cases.
 
-Four further declarations prove the analogous invariance for adjoining any
-type of isolated vertices, using the chosen apex color on all isolates in
-the reverse direction.
+## 2. Minimum graph-plus-cover cost
 
-`Guard.lean` independently writes all eight full types. Each named guard is
-proved by the root-qualified source declaration. The driver appends an axiom
-query for each source theorem and each guard. It accepts only actual Lean
-exit zero with all sixteen expected reports and only `propext`,
-`Classical.choice`, and `Quot.sound` in their transitive axiom sets.
+Suppose a finite triangle-free graph `G` has chromatic number `k` and a
+feasible cover of size `r`. Assume explicitly that
 
-## Verification boundary
+    card V + r ≤ n + s
 
-At initial publication the new source is an uncompiled candidate with two
-independent mathematical/static reviews. The workflow must produce actual
-compiler evidence before any new kernel-check claim. The source and guard
-are bound to Git blobs and SHA-256 digests in the manifest. The workflow
-records the event commit, assembled source, exact compiler version and
-dependency revisions, command, output, exit code, and axiom sets.
+for every triangle-free graph `H` on `Fin n` of chromatic number `k` and
+every feasible cover size `s` of `H`.
 
-The workflow uses the existing `math-fleet-verify` concurrency group without
-cancelling in-progress checks, a read-only token, pinned Actions, pinned Lean
-4.33.1 and Mathlib, and a restore-only dependency cache. It does not write to
-the repository or submit a catalog result. Its verdict is explicitly a
-generic helper verdict, never official catalog acceptance or closure of
-Erdős 1013.
+Then distinct vertices of `G` have distinct open neighborhoods. If `2 ≤ k`,
+every vertex also has a neighbor. The proof deletes a false twin or an
+isolated vertex, preserves the supplied feasible count `r`, and contradicts
+the cost inequality. The lower bound on `k` is needed for the isolated-vertex
+conclusion. No numerical tau, minimum-attainment, or recurrence theorem is
+assumed or introduced.
 
-## Related ordinary results
+Eleven additional lemmas provide coloring and triangle-freeness transport,
+the exact fold and decomposition maps, relabeling onto `Fin n`, and this
+conditional normalization theorem.
 
-The accompanying mathematical audit proves isolated-vertex invariance and
-shows that a minimum-cost triangle-free base of chromatic number at least
-two has neither isolated vertices nor distinct false twins. An exact finite
-counterexample explains why strict neighborhood containment or a retraction
-cannot replace the adjacency equivalence used here.
+## 3. Minimum vertex order and forced paths
 
-The separate cyclotomic audit establishes a negative degree-seven coefficient
-of the full mean's logarithmic derivative. It excludes that stronger
-positivity mechanism and does not refute the original nonnegativity claim.
-The Möller source note resolves a citation gap by distinguishing its signed
-mean formula from its conjectured bound. These ordinary results are preserved
-under `research/controller-results/20261130/`.
+A separate theorem assumes that `G` is finite and triangle-free, is not
+`k`-colorable, and that **every** strictly smaller finite triangle-free
+graph is `k`-colorable. This hypothesis is explicitly stated; it is not
+inferred from the different graph-plus-cover cost hypothesis above.
 
-Completed hosted evidence and subsequent mathematical work will be recorded
-as separate immutable checkpoints. No outstanding parent conjecture is
-marked solved by this branch.
+For any distinct nonadjacent vertices `x,y`, there exist `a,b` with edges
+`x-a`, `a-b`, and `b-y`. Identifying `x` and `y` would otherwise give a
+smaller triangle-free graph whose coloring pulls back to `G`. The proof
+constructs the identified graph explicitly and checks every triangle case.
+
+The final corollary states that every two-edge path with distinct endpoints
+extends to a five-cycle. Its witness is five pairwise distinct vertices
+`[x,z,y,b,a]`, the two supplied path edges, and the three closing edges.
+Both results allow every natural palette size, including zero. Eight
+additional lemmas comprise this identification and path/cycle stage.
+
+The exact statements and proof boundaries are described in the accompanying
+independent reviews. Scoped source checks found no duplicate of the path
+result in the two inspected earlier/current w02 helper files; no claim of
+historical mathematical novelty is made.
+
+## Guards and actual verification
+
+`Guard.lean` independently states every expected type. Its minimum-cost
+guards define their own literal feasible-cover and competitor predicates,
+without using source-side aliases. The identification adjacency-iff guard
+also fixes the exact graph construction. The workflow audits all 27 source
+theorems and all 27 named guards, accepting only actual compiler exit zero
+and the permitted transitive axioms `propext`, `Classical.choice`, and
+`Quot.sound`.
+
+The first eight lemmas passed run `46374628390`; permanent selected evidence
+and an independent artifact audit are under
+`research/controller-results/20261130/graph-eight-helpers/`.
+
+The first nineteen-lemma attempt, run `46377032260`, correctly failed with
+Lean exit one. Its compiler errors concerned dependent equality transport,
+inverse simplifications, an unavailable order lemma, and a shadowed local
+variable. The actual failure evidence is preserved under
+`research/controller-results/20261130/normalization-attempt-one/`.
+The repairs change proof implementations while preserving all nineteen
+theorem statements and guards. They have received independent review.
+
+The expanded twenty-seven-lemma attempt, run `46381042565`, reached Lean
+and reported one remaining dependent conditional in the identification map.
+Its actual failure evidence is preserved under
+`research/controller-results/20261130/graph27-attempt-one/`.
+The follow-up changes only that simplification line. All twenty-seven
+theorem statements and every guard remain unchanged.
+
+At this publication checkpoint, that one-line repair awaits its combined
+hosted check. `COMBINED_INPUT_REVIEW.json`
+binds the exact 27-pair assembly. The already reviewed driver bound of 32,
+source-size bound, compiler/dependency pins, axiom policy, timeout,
+read-only token, and shared verification queue remain in force. A future
+kernel verdict is recorded only after inspecting actual compiler evidence.
+
+## Scope and remaining work
+
+These are proved or explicitly pending generic helper results, as separated
+by their verification checkpoints. They do not close Erdős 1013's remaining
+asymptotic estimate or A086811's nonnegativity conjunct. No worker or target
+lease is claimed or modified by this complementary branch.
+
+The accompanying exact domination example shows why neighborhood containment
+cannot replace equality: its cover cost drops from eleven to at most nine.
+The cyclotomic and Möller-source audits preserve their precise ordinary
+results and leave the general sign claim unresolved.

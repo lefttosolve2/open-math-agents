@@ -113,7 +113,7 @@ def prepare():
     require(manifest["schema_version"] == 1 and manifest["purpose"] == "independent_graph_helper_review", "wrong manifest")
     require(set(manifest["inputs"]) == {"Source.lean", "Guard.lean"}, "unexpected inputs")
     pairs = manifest["declarations"]
-    require(1 <= len(pairs) <= 12, "unbounded declaration list")
+    require(1 <= len(pairs) <= 32, "unbounded declaration list")
     names = [p[k] for p in pairs for k in ("name", "guard_name")]
     require(len(set(names)) == len(names) and all(re.fullmatch(NAME, x) for x in names), "bad or duplicate declaration")
     source = input_bytes("Source.lean", manifest["inputs"]["Source.lean"])

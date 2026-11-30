@@ -1,0 +1,97 @@
+{
+  "axioms": {
+    "MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetBlowupGuards.guard_independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_comap_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_image": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_preimage": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetColorCover.independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "catalog_acceptance": false,
+  "exit_code": 0,
+  "finished_at": "2026-11-30T07:41:36.338464+00:00",
+  "guard_sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580",
+  "head_sha": "635b9c654bd865102f8d78b03543a6f6c7afed5c",
+  "official_checked": false,
+  "parent_conjecture_closed": false,
+  "run_attempt": "1",
+  "run_id": "46374628390",
+  "scope": "named_graph_helper_declarations_and_explicit_guards",
+  "source_sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99",
+  "status": "kernel_checked",
+  "worker_or_target_ownership_claimed": false
+}

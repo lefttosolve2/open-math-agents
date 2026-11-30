@@ -1,0 +1,52 @@
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:563:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:591:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/runner/work/open-math-agents/open-math-agents/graph-evidence/Combined.lean:607:37: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'MathFleetColorCover.independent_color_cover_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetColorCover.independent_color_cover_comap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetBlowupGuards.guard_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetBlowupGuards.guard_finite_independent_color_cover_comap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_add_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_add_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_remove_isolates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_remove_isolates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.independent_color_cover_isolates_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetColorCover.finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

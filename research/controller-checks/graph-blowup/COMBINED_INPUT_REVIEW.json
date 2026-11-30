@@ -1,6 +1,7 @@
 {
-  "assembled_sha256": "a25601015c8c5afe2edef265311b3d285348351fc987717341246179a0dedcb0",
-  "driver_sha256": "33bf97d2baa1010418349a91c4073c8d7f4db5feb4b4b9fbe1dc6a5dfa7c12f6",
+  "assembled_bytes": 72042,
+  "assembled_sha256": "1458c553a1e06eabb03d768613c4543f53b613ce916c19b59f6401f08b74f37f",
+  "driver_sha256": "14072b1fb159873ed47582103985921fd781b5a0cbd28062d503fda88c0f5812",
   "expected_reports": [
     "MathFleetColorCover.independent_color_cover_preimage",
     "MathFleetBlowupGuards.guard_independent_color_cover_preimage",
@@ -17,20 +18,65 @@
     "MathFleetColorCover.independent_color_cover_isolates_iff",
     "MathFleetIsolatesGuards.guard_independent_color_cover_isolates_iff",
     "MathFleetColorCover.finite_independent_color_cover_isolates_iff",
-    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff"
+    "MathFleetIsolatesGuards.guard_finite_independent_color_cover_isolates_iff",
+    "MathFleetColorCover.surjective_comap_coloring_exists_iff",
+    "MathFleetNormalizationGuards.guard_surjective_comap_coloring_exists_iff",
+    "MathFleetColorCover.surjective_comap_cliqueFree_three_iff",
+    "MathFleetNormalizationGuards.guard_surjective_comap_cliqueFree_three_iff",
+    "MathFleetColorCover.isolatedExtension_colorable_iff",
+    "MathFleetNormalizationGuards.guard_isolatedExtension_colorable_iff",
+    "MathFleetColorCover.isolatedExtension_cliqueFree_three_iff",
+    "MathFleetNormalizationGuards.guard_isolatedExtension_cliqueFree_three_iff",
+    "MathFleetColorCover.exists_falseTwin_fold",
+    "MathFleetStructureTwinsGuards.guard_exists_falseTwin_fold",
+    "MathFleetColorCover.independent_color_cover_iso_iff",
+    "MathFleetStructureTwinsGuards.guard_independent_color_cover_iso_iff",
+    "MathFleetColorCover.isolated_vertex_induced_decomposition",
+    "MathFleetIsolatedDecompositionGuards.guard_isolated_vertex_induced_decomposition",
+    "MathFleetColorCover.smaller_feasible_base_contradicts_bound",
+    "MathFleetMinimizerGuards.guard_smaller_feasible_base_contradicts_bound",
+    "MathFleetColorCover.minimizing_cover_pair_no_false_twins",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_false_twins",
+    "MathFleetColorCover.minimizing_cover_pair_no_isolated_vertices",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_no_isolated_vertices",
+    "MathFleetColorCover.minimizing_cover_pair_normalized",
+    "MathFleetMinimizerGuards.guard_minimizing_cover_pair_normalized",
+    "MathFleetColorCover.identificationGraph_adj_iff",
+    "MathFleetIdentificationGuards.guard_identificationGraph_adj_iff",
+    "MathFleetColorCover.identificationMap_surjective",
+    "MathFleetIdentificationGuards.guard_identificationMap_surjective",
+    "MathFleetColorCover.identificationMap_adj",
+    "MathFleetIdentificationGuards.guard_identificationMap_adj",
+    "MathFleetColorCover.identificationGraph_cliqueFree_three",
+    "MathFleetIdentificationGuards.guard_identificationGraph_cliqueFree_three",
+    "MathFleetColorCover.identificationGraph_colorable_pullback",
+    "MathFleetIdentificationGuards.guard_identificationGraph_colorable_pullback",
+    "MathFleetColorCover.exists_identification_graph_of_no_three_walk",
+    "MathFleetIdentificationGuards.guard_exists_identification_graph_of_no_three_walk",
+    "MathFleetColorCover.nonadjacent_three_edge_walk_of_order_minimality",
+    "MathFleetIdentificationMinimalGuards.guard_nonadjacent_three_edge_walk_of_order_minimality",
+    "MathFleetColorCover.two_edge_path_five_cycle_of_order_minimality",
+    "MathFleetFiveCycleGuards.guard_two_edge_path_five_cycle_of_order_minimality"
   ],
-  "input_hashes": {
+  "independent_type_guard_count": 27,
+  "inputs": {
     "Guard.lean": {
-      "git_blob": "8443af20217695a3b4f8b247e196753cd2c9c450",
-      "sha256": "49dde0f47e79df940db12d55e1e90f380e4cc7d7b3bb6d6f759aecc3e7937580"
+      "git_blob": "6ad380018c1e8e14e2d47e152ec0ff3646c779e0",
+      "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
     },
     "Source.lean": {
-      "git_blob": "7d29565d2b1817c82cf57e08db6fded2110dcd8c",
-      "sha256": "1450ef0ca3a539369ca418b0f908b619ee33d7e9f856964cd4f6a7703bf64a99"
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac"
     }
   },
   "lean_executed": false,
-  "manifest_sha256": "f166e7b385e54b464906c99c2bdd81ea7e276487ab7c24c6ad8e9c7a00855bce",
-  "review": "Positive end-to-end preparation of exact final eight-helper payload in a fresh committed Git fixture; each full type separately mathematically reviewed.",
-  "status": "input_binding_and_assembly_passed"
+  "manifest_sha256": "471d313000908b1ee4e993acc5381b988ac800af54a83cf4268a9f6cc26988ff",
+  "previous_compiler_result": "Run 46381042565: actual Lean exit 1, one identificationMap_adj conditional-reduction error. Only that proof line is repaired; all 27 theorem statements and full Guard.lean bytes are unchanged.",
+  "source_helper_count": 27,
+  "status": "exact_static_assembly_and_preservation_checked",
+  "unchanged_all_twenty_seven_guards": true,
+  "unchanged_all_twenty_seven_theorem_headers": true,
+  "unchanged_existing_theorem_headers": true,
+  "unchanged_first_nineteen_guard_prefix": true,
+  "workflow_sha256": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62"
 }
