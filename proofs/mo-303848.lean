@@ -1,78 +1,62 @@
 import OMAStatements.S_mo_303848
+import Mathlib
 
-namespace OMA.P303848
+namespace OMA.P_mo_303848
+open Matrix OMA.S_mo_303848
 
-open Matrix
-
-theorem invol {K : Type} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K)
-    (h : ∃ v : Fin n → K, v ⬝ᵥ v = 1 ∧ A = 1 - (2 : K) • vecMulVec v v) : A * A = 1 := by
+theorem mirror_sq {K : Type} [Field K] {n : ℕ} (a : Matrix (Fin n) (Fin n) K) (h : IsMirror a) :
+    a * a = 1 := by
   obtain ⟨v, hv, rfl⟩ := h
-  have hV : vecMulVec v v * vecMulVec v v = vecMulVec v v := by
-    rw [vecMulVec_mul_vecMulVec, hv, one_smul]
-  simp only [sub_mul, mul_sub, one_mul, mul_one, smul_mul_smul_comm, hV]
-  module
+  rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, smul_mul_smul_comm,
+    vecMulVec_mul_vecMulVec, hv, one_smul]
+  have : (2 : K) • vecMulVec v v + (2 : K) • vecMulVec v v = ((2 : K) * 2) • vecMulVec v v := by
+    rw [← add_smul]; norm_num
+  rw [← this]; abel
 
-theorem refl2 (v : Fin 2 → ℝ) (hv : v ⬝ᵥ v = 1) :
-    ∃ x y : ℝ, x ^ 2 + y ^ 2 = 1 ∧ 1 - (2 : ℝ) • vecMulVec v v = !![x, y; y, -x] := by
-  have h : v 0 ^ 2 + v 1 ^ 2 = 1 := by simpa [dotProduct, Fin.sum_univ_two, sq] using hv
-  refine ⟨1 - 2 * v 0 ^ 2, -2 * v 0 * v 1, by linear_combination (4 * v 0 ^ 2) * h, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vecMulVec_apply, one_apply] <;>
-    first | linear_combination (-2) * h | ring
+theorem mirror_T {K : Type} [Field K] {n : ℕ} (a : Matrix (Fin n) (Fin n) K) (h : IsMirror a) :
+    aᵀ = a := by
+  obtain ⟨v, hv, rfl⟩ := h
+  rw [transpose_sub, transpose_one, transpose_smul, transpose_vecMulVec]
 
-theorem sq_refl (X Y : ℝ) (h : X ^ 2 + Y ^ 2 = 1) :
-    !![X, Y; Y, -X] * !![X, Y; Y, -X] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, one_apply] <;>
-    first | linear_combination h | ring
+theorem mirror_det (a : Matrix (Fin 2) (Fin 2) ℝ) (h : IsMirror a) : a.det = -1 := by
+  obtain ⟨v, hv, rfl⟩ := h
+  simp only [dotProduct, Fin.sum_univ_two] at hv
+  rw [det_fin_two]
+  simp [vecMulVec_apply]
+  nlinarith [hv]
 
-theorem prod3 (x1 y1 x2 y2 x3 y3 : ℝ) :
-    !![x1, y1; y1, -x1] * !![x2, y2; y2, -x2] * !![x3, y3; y3, -x3] =
-      !![(x1 * x2 + y1 * y2) * x3 - (y1 * x2 - x1 * y2) * y3,
-          (x1 * x2 + y1 * y2) * y3 + (y1 * x2 - x1 * y2) * x3;
-         (x1 * x2 + y1 * y2) * y3 + (y1 * x2 - x1 * y2) * x3,
-          -((x1 * x2 + y1 * y2) * x3 - (y1 * x2 - x1 * y2) * y3)] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two] <;> ring
+end OMA.P_mo_303848
 
-theorem part1 (a b c : Matrix (Fin 2) (Fin 2) ℝ)
-    (ha : ∃ v : Fin 2 → ℝ, v ⬝ᵥ v = 1 ∧ a = 1 - (2 : ℝ) • vecMulVec v v)
-    (hb : ∃ v : Fin 2 → ℝ, v ⬝ᵥ v = 1 ∧ b = 1 - (2 : ℝ) • vecMulVec v v)
-    (hc : ∃ v : Fin 2 → ℝ, v ⬝ᵥ v = 1 ∧ c = 1 - (2 : ℝ) • vecMulVec v v) :
-    a * b * c * a * b * c = 1 := by
-  obtain ⟨v1, hv1, rfl⟩ := ha
-  obtain ⟨v2, hv2, rfl⟩ := hb
-  obtain ⟨v3, hv3, rfl⟩ := hc
-  obtain ⟨x1, y1, h1, e1⟩ := refl2 v1 hv1
-  obtain ⟨x2, y2, h2, e2⟩ := refl2 v2 hv2
-  obtain ⟨x3, y3, h3, e3⟩ := refl2 v3 hv3
-  have hassoc : ∀ M N P : Matrix (Fin 2) (Fin 2) ℝ, M * N * P * M * N * P = (M * N * P) * (M * N * P) := by
-    intro M N P
-    simp only [mul_assoc]
-  rw [e1, e2, e3, hassoc, prod3]
-  apply sq_refl
-  linear_combination (x2 ^ 2 + y2 ^ 2) * (x3 ^ 2 + y3 ^ 2) * h1 + (x3 ^ 2 + y3 ^ 2) * h2 + h3
-
-theorem part2 (p : ℕ) [hp : Fact p.Prime] (n : ℕ) : ∃ N : ℕ, 0 < N ∧
-    ∀ a b : Matrix (Fin n) (Fin n) (ZMod p),
-      (∃ v : Fin n → ZMod p, v ⬝ᵥ v = 1 ∧ a = 1 - (2 : ZMod p) • vecMulVec v v) →
-      (∃ v : Fin n → ZMod p, v ⬝ᵥ v = 1 ∧ b = 1 - (2 : ZMod p) • vecMulVec v v) →
-      (a * b) ^ N = 1 := by
-  have : NeZero p := ⟨hp.out.ne_zero⟩
-  refine ⟨Fintype.card (Matrix (Fin n) (Fin n) (ZMod p))ˣ, Fintype.card_pos, ?_⟩
-  intro a b ha hb
-  have h2a := invol a ha
-  have h2b := invol b hb
-  let u : (Matrix (Fin n) (Fin n) (ZMod p))ˣ :=
-    ⟨a * b, b * a, by rw [mul_assoc, ← mul_assoc b, h2b, one_mul, h2a],
-      by rw [mul_assoc, ← mul_assoc a, h2a, one_mul, h2b]⟩
-  have hu : u ^ Fintype.card (Matrix (Fin n) (Fin n) (ZMod p))ˣ = 1 := pow_card_eq_one
-  have h2 := congrArg Units.val hu
-  rw [Units.val_pow_eq_pow_val, Units.val_one] at h2
-  exact h2
-
-end OMA.P303848
-
-theorem OMA.solution : type_of% @OMA.S_mo_303848.main :=
-  ⟨fun a b c ha hb hc => OMA.P303848.part1 a b c ha hb hc,
-    fun p _ n => OMA.P303848.part2 p n⟩
+open Matrix OMA.S_mo_303848 OMA.P_mo_303848 in
+theorem OMA.solution : type_of% @OMA.S_mo_303848.main := by
+  refine ⟨fun a b c ha hb hc => ?_, fun p _ n => ?_⟩
+  · set M := a * b * c with hM
+    have hT : Mᵀ * M = 1 := by
+      rw [hM, transpose_mul, transpose_mul, mirror_T a ha, mirror_T b hb, mirror_T c hc]
+      calc c * (b * a) * (a * b * c) = c * (b * (a * a) * b) * c := by noncomm_ring
+        _ = 1 := by rw [mirror_sq a ha, mul_one, mirror_sq b hb, mul_one, mirror_sq c hc]
+    have hd : M.det = -1 := by
+      rw [hM, det_mul, det_mul, mirror_det a ha, mirror_det b hb, mirror_det c hc]; norm_num
+    have e00 := congrFun (congrFun hT 0) 0
+    have e01 := congrFun (congrFun hT 0) 1
+    have e11 := congrFun (congrFun hT 1) 1
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e11
+    rw [det_fin_two] at hd
+    have hsum : (M 0 0 + M 1 1) ^ 2 + (M 0 1 - M 1 0) ^ 2 = 0 := by nlinarith
+    have h1 : M 0 0 + M 1 1 = 0 := by nlinarith [sq_nonneg (M 0 0 + M 1 1), sq_nonneg (M 0 1 - M 1 0)]
+    have h2 : M 0 1 - M 1 0 = 0 := by nlinarith [sq_nonneg (M 0 0 + M 1 1), sq_nonneg (M 0 1 - M 1 0)]
+    have hMM : M * M = 1 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith
+    calc a * b * c * a * b * c = M * M := by rw [hM]; noncomm_ring
+      _ = 1 := hMM
+  · refine ⟨Fintype.card (Matrix (Fin n) (Fin n) (ZMod p))ˣ, Fintype.card_pos, fun a b ha hb => ?_⟩
+    have haa := mirror_sq a ha
+    have hbb := mirror_sq b hb
+    let ua : (Matrix (Fin n) (Fin n) (ZMod p))ˣ := ⟨a, a, haa, haa⟩
+    let ub : (Matrix (Fin n) (Fin n) (ZMod p))ˣ := ⟨b, b, hbb, hbb⟩
+    have := pow_card_eq_one (G := (Matrix (Fin n) (Fin n) (ZMod p))ˣ) (x := ua * ub)
+    have h2 : ((ua * ub) ^ Fintype.card (Matrix (Fin n) (Fin n) (ZMod p))ˣ).val = 1 := by
+      rw [this]; rfl
+    rw [Units.val_pow_eq_pow_val, Units.val_mul] at h2
+    exact h2
