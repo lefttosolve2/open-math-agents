@@ -1,5 +1,9 @@
 import FormalConjectures.ErdosProblems.«876»
 
+/-! Prefix-sum packing proof that any subset-sum-free infinite set of positive integers has
+natural density 0: shifting the tail `T` by the `k` distinct prefix sums of a `k`-element subset
+`F ⊆ A` produces `k * |T|` pairwise distinct elements in `range (n + ∑ F)`. -/
+
 open Finset Erdos876 Filter
 
 theorem OMA.solution : type_of% @Erdos876.erdos_876.variants.density_zero := by
@@ -13,57 +17,49 @@ theorem OMA.solution : type_of% @Erdos876.erdos_876.variants.density_zero := by
   let S := ∑ a ∈ F, a
   let L := S + 1
   refine ⟨S + k * L + 1, fun n hn => ?_⟩
-  let U := (range n).filter (· ∈ A)
-  let T := U \ range L
+  let T := ((range n).filter (· ∈ A)) \ range L
   let f (p : ℕ × ℕ) := (∑ a ∈ F.filter (· < p.1), a) + p.2
-  have hcoll {i j x y : ℕ} (hi : i ∈ F) (hij : i < j) (hx : x ∈ A) (hy : y ∈ A)
-      (hL : L ≤ y) (he : f (i, x) = f (j, y)) : False := by
+  have hcoll {i j x y} (hi : i ∈ F) (hij : i < j) (hx : x ∈ A) (hy : y ∈ A) (hL : L ≤ y)
+      (he : f (i, x) = f (j, y)) : False := by
     let D := F.filter (· < j) \ F.filter (· < i)
-    have hsub : F.filter (· < i) ⊆ F.filter (· < j) := fun a ha =>
-      mem_filter.mpr ⟨(mem_filter.mp ha).1, (mem_filter.mp ha).2.trans hij⟩
     have hsum : (∑ a ∈ D, a) + ∑ a ∈ F.filter (· < i), a = ∑ a ∈ F.filter (· < j), a :=
-      sum_sdiff hsub
+      sum_sdiff fun a h => mem_filter.mpr ⟨(mem_filter.mp h).1, (mem_filter.mp h).2.trans hij⟩
     have hle : i ≤ ∑ a ∈ D, a :=
-      single_le_sum (f := id) (fun _ _ => Nat.zero_le _) (by simp [D, hi, hij])
+      single_le_sum (f := fun a => a) (fun _ _ => Nat.zero_le _) (by simp [D, hi, hij])
     have hpos := (hs i (hF hi)).1
-    have hD : ∀ a ∈ D, a ∈ F := fun a ha => (mem_filter.mp (mem_sdiff.mp ha).1).1
-    have hlt : ∀ a ∈ F, a < y := fun a ha =>
-      lt_of_le_of_lt (show a ≤ S from single_le_sum (f := id) (fun _ _ => Nat.zero_le _) ha) (by omega)
-    have hny : y ∉ D := fun hm => lt_irrefl y (hlt y (hD y hm))
+    have hlt : ∀ a ∈ F, a < y := fun a h =>
+      lt_of_le_of_lt (single_le_sum (f := fun a => a) (fun _ _ => Nat.zero_le _) h) (by omega)
+    have hD : ∀ a ∈ D, a ∈ F := fun a h => (mem_filter.mp (Finset.mem_sdiff.mp h).1).1
     have hyx : y < x := by dsimp [f] at he; omega
-    refine (hs x hx).2 ⟨insert y D, fun a ha => ?_, by rw [sum_insert hny]; dsimp [f] at he; omega⟩
-    rcases mem_insert.mp ha with rfl | ha
-    · exact ⟨hy, hyx⟩
-    · exact ⟨hF (hD a ha), (hlt a (hD a ha)).trans hyx⟩
+    refine (hs x hx).2 ⟨insert y D, fun a h => ?_, ?_⟩
+    · rcases mem_insert.mp h with rfl | h
+      · exact ⟨hy, hyx⟩
+      · exact ⟨hF (hD a h), (hlt a (hD a h)).trans hyx⟩
+    · rw [sum_insert fun hm => lt_irrefl y (hlt y (hD y hm))]
+      dsimp [f] at he; omega
   have hinj : Set.InjOn f ↑(F ×ˢ T) := by
     rintro ⟨i, x⟩ hix ⟨j, y⟩ hjy he
-    obtain ⟨hi, hx⟩ := mem_product.mp hix
-    obtain ⟨hj, hy⟩ := mem_product.mp hjy
-    have hT : ∀ z ∈ T, z ∈ A ∧ L ≤ z := fun z hz =>
-      ⟨(mem_filter.mp (mem_sdiff.mp hz).1).2, not_lt.mp (mem_range.not.mp (mem_sdiff.mp hz).2)⟩
+    simp only [mem_coe, mem_product, T, Finset.mem_sdiff, mem_filter, mem_range, not_lt] at hix hjy
     rcases lt_trichotomy i j with h | rfl | h
-    · exact (hcoll hi h (hT x hx).1 (hT y hy).1 (hT y hy).2 he).elim
+    · exact (hcoll hix.1 h hix.2.1.2 hjy.2.1.2 hjy.2.2 he).elim
     · simp_all [f]
-    · exact (hcoll hj h (hT y hy).1 (hT x hx).1 (hT x hx).2 he.symm).elim
-  have hsub : (F ×ˢ T).image f ⊆ range (n + S) := by
-    rintro _ hv
-    obtain ⟨⟨i, y⟩, hp, rfl⟩ := mem_image.mp hv
-    have hy : y < n := mem_range.mp (mem_filter.mp (mem_sdiff.mp (mem_product.mp hp).2).1).1
-    have hsF : ∑ a ∈ F.filter (· < i), a ≤ S := sum_le_sum_of_subset (filter_subset _ _)
-    exact mem_range.mpr (by dsimp [f]; omega)
+    · exact (hcoll hjy.1 h hjy.2.1.2 hix.2.1.2 hix.2.2 he.symm).elim
   have hpack : k * T.card ≤ n + S := by
+    have hsub : (F ×ˢ T).image f ⊆ range (n + S) := by
+      rintro _ hv; obtain ⟨⟨i, y⟩, hp, rfl⟩ := mem_image.mp hv
+      simp only [mem_product, T, Finset.mem_sdiff, mem_filter, mem_range] at hp
+      have : ∑ a ∈ F.filter (· < i), a ≤ S := sum_le_sum_of_subset (filter_subset _ _)
+      exact mem_range.mpr (by dsimp [f]; omega)
     simpa [hFc, card_image_of_injOn hinj] using card_le_card hsub
-  have hcard : U.card ≤ T.card + L := by
-    have := card_sdiff_add_card_inter U (range L)
-    have := card_le_card (inter_subset_right (s₁ := U) (s₂ := range L))
+  have hU : (((range n).filter (· ∈ A)) : Set ℕ) = A ∩ Set.Iio n := by ext y; simp [and_comm]
+  have hcard : ((range n).filter (· ∈ A)).card ≤ T.card + L := by
+    have := card_sdiff_add_card_inter ((range n).filter (· ∈ A)) (range L)
+    have := card_le_card (inter_subset_right (s₁ := (range n).filter (· ∈ A)) (s₂ := range L))
     simp only [card_range] at this; dsimp [T]; omega
-  have hU : (U : Set ℕ) = A ∩ Set.Iio n := by ext y; simp [U, and_comm]
   have hle : (k : ℝ) * (A ∩ Set.Iio n).ncard ≤ 2 * n := by
     rw [← hU, Set.ncard_coe_finset]
-    exact_mod_cast (show k * U.card ≤ 2 * n by nlinarith)
+    exact_mod_cast (show k * ((range n).filter (· ∈ A)).card ≤ 2 * n by nlinarith)
   have hpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hk' : 2 < (k : ℝ) * ε := (div_lt_iff₀ hε).mp hk
-  have hkp : (0 : ℝ) < k := by by_contra! h; nlinarith
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity), div_lt_iff₀ hpos]
-  apply lt_of_mul_lt_mul_left (a := (k : ℝ)) _ hkp.le
-  nlinarith [mul_lt_mul_of_pos_right hk' hpos]
+  nlinarith [show (0 : ℝ) < k by nlinarith]
