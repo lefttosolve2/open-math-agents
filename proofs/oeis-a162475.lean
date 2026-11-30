@@ -1,11 +1,10 @@
 import OMAStatements.S_oeis_a162475
-import Mathlib
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a162475.main := by
   intro T G hT h0 hG n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have w : (1-X)^4 - 2*(X*G) = (1-X)^4*T := by linear_combination -hG
+  have w : (1-X)^4 - 2*(X*G) = (1-X)^4*T := by grind
   have h := congrArg (derivative ℚ) hT
   have t := congrArg (derivative ℚ) w
   simp only [← map_ofNat (C (R := ℚ))] at h t
@@ -21,4 +20,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a162475.main := by
   have c := congrArg (coeff (m+6)) E
   simp [mul_add, mul_sub, add_mul, sub_mul, mul_assoc, pow_succ, coeff_derivative, coeff_X,
     coeff_one] at c ⊢
-  linear_combination (-1/4 : ℚ) * c
+  grind
