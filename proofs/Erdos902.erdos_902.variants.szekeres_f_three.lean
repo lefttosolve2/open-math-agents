@@ -1,5 +1,14 @@
 import FormalConjectures.ErdosProblems.«902»
 
+/-!
+# The smallest tournament with property S₃ has 19 vertices
+
+E. and G. Szekeres, On a Problem of Schütte and Erdős, Mathematical Gazette 49
+(1965), 290–293. The lower-bound counting argument and Paley tournament follow
+this repository's proofs by Genbox, Joshua Copeland and jacklarmer. For the
+upper bound we check all ordered triples of the 19 vertices in the Lean kernel.
+-/
+
 open Erdos902 Finset
 open scoped Classical
 
@@ -55,19 +64,15 @@ lemma ml (k m : ℕ) (hm : 0 < m) {V : Type} [Fintype V]
 
 theorem OMA.solution : type_of% @Erdos902.erdos_902.variants.szekeres_f_three := by
   have hpt : paley.IsTournament := ⟨by decide +kernel, by decide +kernel⟩
+  -- A finite certificate over ordered triples, including those with repeated vertices.
   have hpp : HasPropertyS paley 3 := by
-    have hc : ∀ b c : Fin 19, ∃ x, paley.Adj x 0 ∧ paley.Adj x b ∧ paley.Adj x c := by
-      decide +kernel
-    have htr (u v a : Fin 19) : paley.Adj (u + a) v ↔ paley.Adj u (v - a) := by
-      change (v - (u + a)).1 ∈ _ ↔ (v - a - u).1 ∈ _; rw [show v - (u + a) = v - a - u by abel]
     intro A hA
     obtain ⟨a, b, c, _, _, _, rfl⟩ := card_eq_three.1 hA
-    obtain ⟨x, hx0, hxb, hxc⟩ := hc (b - a) (c - a)
-    have hd : ∀ e ∈ ({a, b, c} : Finset (Fin 19)), paley.Adj (x + a) e := fun e he => by
-      simp only [mem_insert, mem_singleton] at he
-      rcases he with rfl | rfl | rfl
-      exacts [(htr ..).2 (by simpa using hx0), (htr ..).2 hxb, (htr ..).2 hxc]
-    exact ⟨x + a, fun hx => hpt.1 _ (hd _ hx), hd⟩
+    have triples : ∀ a b c : Fin 19, ∃ x, paley.Adj x a ∧ paley.Adj x b ∧ paley.Adj x c := by
+      decide +kernel
+    obtain ⟨x, ha, hb, hc⟩ := triples a b c
+    have dominates : ∀ e ∈ ({a, b, c} : Finset (Fin 19)), paley.Adj x e := by simp_all
+    exact ⟨x, fun hx => hpt.1 _ (dominates _ hx), dominates⟩
   have hw : 19 ∈ {m : ℕ | 3 ≤ m ∧ ∃ G : Digraph (Fin m), G.IsTournament ∧ HasPropertyS G 3} :=
     ⟨by decide, paley, hpt, hpp⟩
   refine le_antisymm (Nat.sInf_le hw) (le_csInf ⟨19, hw⟩ ?_)
