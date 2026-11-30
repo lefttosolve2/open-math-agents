@@ -1,0 +1,123 @@
+--- a/tools/batch_check_yml.py
++++ b/tools/batch_check_yml.py
+@@ -42,6 +42,10 @@
+   group: batch-check
+   cancel-in-progress: false
+ jobs:
++  warm:
++    # Build the trusted cache once before admitting any proof-checking shard.
++    # The reusable workflow returns quickly when the exact cache already exists.
++    uses: ./.github/workflows/warm-lean-cache.yml
+   census:
+     # what the shards must not check again: heads this checker answered (every shard's artifact, whatever the shard
+     # count was) and heads check-proof rejected (tools/batch_census.sh)
+@@ -67,7 +71,7 @@
+           path: ${{{{ runner.temp }}}}/bcensus/
+           retention-days: 7
+   check:
+-    needs: census
++    needs: [census, warm]
+     runs-on: ubuntu-latest
+     timeout-minutes: {JOB_MINUTES + 45}
+     strategy:
+@@ -182,8 +186,9 @@
+ """
+ 
+ TRIAL = f"""  early:
+-    # Admit one worker alongside the census. It can prepare its sandbox and restore
+-    # Lean while the census is queued. No artifact means no worker or shard upload.
++    # Once the cache is ready, admit one worker alongside the census.
++    # No artifact means no worker or shard upload.
++    needs: warm
+     if: github.event_name == 'workflow_dispatch' && inputs.early_shard
+     runs-on: ubuntu-latest
+     timeout-minutes: {JOB_MINUTES + 45}
+@@ -198,8 +203,8 @@
+     # A miss releases its runner. The usual worker uses the current census after it
+     # succeeds. Once the early worker starts, only it can publish this shard.
+     name: check (${{{{ matrix.shard }}}})
+-    needs: [census, early]
+-    if: ${{{{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}}}
++    needs: [census, early, warm]
++    if: ${{{{ always() && !cancelled() && needs.census.result == 'success' && needs.warm.result == 'success' && needs.early.outputs.started != 'yes' }}}}
+     runs-on: ubuntu-latest
+     timeout-minutes: {JOB_MINUTES + 45}
+     strategy:
+--- a/.github/workflows/batch-check.yml
++++ b/.github/workflows/batch-check.yml
+@@ -25,6 +25,10 @@
+   group: batch-check
+   cancel-in-progress: false
+ jobs:
++  warm:
++    # Build the trusted cache once before admitting any proof-checking shard.
++    # The reusable workflow returns quickly when the exact cache already exists.
++    uses: ./.github/workflows/warm-lean-cache.yml
+   census:
+     # what the shards must not check again: heads this checker answered (every shard's artifact, whatever the shard
+     # count was) and heads check-proof rejected (tools/batch_census.sh)
+@@ -50,7 +54,7 @@
+           path: ${{ runner.temp }}/bcensus/
+           retention-days: 7
+   check:
+-    needs: census
++    needs: [census, warm]
+     runs-on: ubuntu-latest
+     timeout-minutes: 90
+     strategy:
+@@ -1149,8 +1153,9 @@
+           overwrite: true
+           retention-days: 7
+   early:
+-    # Admit one worker alongside the census. It can prepare its sandbox and restore
+-    # Lean while the census is queued. No artifact means no worker or shard upload.
++    # Once the cache is ready, admit one worker alongside the census.
++    # No artifact means no worker or shard upload.
++    needs: warm
+     if: github.event_name == 'workflow_dispatch' && inputs.early_shard
+     runs-on: ubuntu-latest
+     timeout-minutes: 90
+@@ -1165,8 +1170,8 @@
+     # A miss releases its runner. The usual worker uses the current census after it
+     # succeeds. Once the early worker starts, only it can publish this shard.
+     name: check (${{ matrix.shard }})
+-    needs: [census, early]
+-    if: ${{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}
++    needs: [census, early, warm]
++    if: ${{ always() && !cancelled() && needs.census.result == 'success' && needs.warm.result == 'success' && needs.early.outputs.started != 'yes' }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 90
+     strategy:
+--- a/.github/workflows/warm-lean-cache.yml
++++ b/.github/workflows/warm-lean-cache.yml
+@@ -14,6 +14,7 @@
+   schedule:
+     - cron: "17 3 * * *"
+   workflow_dispatch:
++  workflow_call:
+ permissions:
+   contents: read
+ concurrency:
+@@ -69,3 +70,22 @@
+             /mnt/oma/elan
+             /mnt/oma/fc/.lake
+           key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
++      - name: Verify shared cache readiness
++        id: ready
++        uses: actions/cache/restore@v4
++        with:
++          path: |
++            /mnt/oma/elan
++            /mnt/oma/fc/.lake
++          key: lean-mnt-v1-${{ steps.fc.outputs.commit }}
++          lookup-only: true
++          fail-on-cache-miss: true
++      - name: Require an exact shared cache
++        env:
++          CACHE_HIT: ${{ steps.ready.outputs.cache-hit }}
++        run: |
++          # A cache save or lookup can return a warning without failing its step.
++          if [ "$CACHE_HIT" != true ]; then
++            echo "::error::Exact Lean cache is unavailable; batch shards cannot start."
++            exit 1
++          fi

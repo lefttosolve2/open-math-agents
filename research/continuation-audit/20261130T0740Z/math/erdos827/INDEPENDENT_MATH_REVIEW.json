@@ -1,0 +1,142 @@
+{
+  "reviewer": "workspace_audit",
+  "review_type": "independent ordinary mathematics and exact arithmetic audit",
+  "repository": "tharunekam/open-math-agents",
+  "lean_checked": false,
+  "new_catalog_closure": false,
+  "independent_review_script_sha256": "c335fa7d43684206a2426d077250fac332961422cb6d9245f3f515f56df3cedf",
+  "review": {
+    "verdict": "PASS for multiplicity audit and GP63 consequence; GP37 theorem is not refuted or proved",
+    "inputs": [
+      {
+        "path": "erdos-work/SHARED_EDGE_COUNTING_GAP.md",
+        "bytes": 11376,
+        "sha256": "99162b64074ffb7fea2e86c0a6ede3f429a84c6fcec1f9420cb38be0d7ea0f56"
+      },
+      {
+        "path": "erdos-work/check_shared_edge_multiplicity.py",
+        "bytes": 6009,
+        "sha256": "769b7f8b77c5dbb0d30a4d219f4e1f9767ed9ddc940d47fabda02886e6fef05d"
+      },
+      {
+        "path": "erdos-work/SHARED_EDGE_MULTIPLICITY_AUDIT.json",
+        "bytes": 3227,
+        "sha256": "139a9b8104374ecfe62126b02c15a96888b5c75b5556814b4016aa047563dcb1"
+      },
+      {
+        "path": "erdos-work/certify_gp_extension.py",
+        "bytes": 3777,
+        "sha256": "f3218f2f987049360f33ca70d41aa9cf9081835ef07d2da1e248e11cff9c2068"
+      },
+      {
+        "path": "erdos-work/GP_EXTENSION_POLYNOMIALS.json",
+        "bytes": 21941,
+        "sha256": "1a3a12ca5e4aa2411c39843ea3de243a6a9d2dbaef012524f860643977d02fee"
+      }
+    ],
+    "independent_method": "Circumcenters from linear equations, circle-power tests of fourth points, complete radius grouping, and reconstruction of all bad five-sets from triangle-pair unions",
+    "noncollinear_triples": 7770,
+    "nonconcyclic_four_sets": 66045,
+    "all_equal_radius_pairs": [
+      {
+        "triangles": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ],
+        "radius_squared": "50",
+        "union_size": 4
+      },
+      {
+        "triangles": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ],
+        "radius_squared": "50",
+        "union_size": 4
+      },
+      {
+        "triangles": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ],
+        "radius_squared": "50",
+        "union_size": 5
+      }
+    ],
+    "N4": 2,
+    "N5": 1,
+    "N6": 0,
+    "bad_five_sets": 65,
+    "five_set_collision_sum": 67,
+    "rainbow_witness": [
+      0,
+      1,
+      2,
+      5,
+      6
+    ],
+    "global_bound_arithmetic": {
+      "37": {
+        "N4_upper": 11322,
+        "E1_upper": 815850,
+        "upper": 1517814,
+        "lower": 871794,
+        "lower_minus_upper": -646020
+      },
+      "63": {
+        "N4_upper": 58590,
+        "E1_upper": 7267113,
+        "upper": 13946373,
+        "lower": 14057694,
+        "lower_minus_upper": 111321
+      }
+    },
+    "primary_source_checked": "https://arxiv.org/pdf/1402.6276v1: Section 3, proof of second part of Theorem 1.2, PDF page 3",
+    "scope_checks": [
+      "37-point example refutes generic injectivity of a selected-bad-five-set map",
+      "Example contains rainbow five-sets and does not satisfy the paper's contradiction hypothesis",
+      "An additional structural argument using that stronger hypothesis is not excluded",
+      "No claimed closure of the registered H3 core or Lean acceptance"
+    ]
+  },
+  "symbolic_gp_review": {
+    "verdict": "PASS",
+    "polynomial_identities": 10,
+    "method": "Independent permutation determinant expansion against certificate coefficient arrays",
+    "seed_centers_distinct": 10,
+    "one_seed_three_parabola_power_upper": -118916936,
+    "three_seed_one_parabola_distance_lower": 99201600,
+    "quartic_factorization_verified": true
+  },
+  "mathematical_derivations_checked": [
+    "For n>=5: incidence multiplicity t+(n-4)s, s<=2, s+t<=n-2, hence M<=3n-12.",
+    "Sum over five-sets q=(n-4)N4+N5 and E1=4N4+2N5 by the number of containing five-sets and shared vertices.",
+    "N4<=choose(n,2) floor((n-2)/2), E1<=(n-2)3 choose(n,3), giving strict contradiction at n=63 but not n=37.",
+    "All six general-position cases verified; the cubic-free quartic factorization and both exact bounds are correct.",
+    "Primary arXiv v1 passage supports the attribution to the unsupported distinct-partner step. Existing R1 prior recognition is credited."
+  ]
+}

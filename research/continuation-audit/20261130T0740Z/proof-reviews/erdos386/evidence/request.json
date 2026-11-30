@@ -1,0 +1,17 @@
+{
+  "checker_commit": "e191f84ed55c2358d609a1160837cbc1397e06bd",
+  "checker_repository": "tharunekam/open-math-agents",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "formal_conjectures_repository": "google-deepmind/formal-conjectures",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "proof_git_blob": "3af10fba1e5bc582b3bc421d902358224bb099f2",
+  "proof_path": "proofs/Erdos386.erdos_386.variants.forall.R1.H1.lean",
+  "proof_sha256": "d7f0fb23af15cf3c80dc03de661054856a62d6e9caeac1b96514f9e1b8f894b2",
+  "purpose": "proof_verification",
+  "request_id": "w01-erdos386-forall-6241d16736a11fba205175f4c8fc59e253c7c576",
+  "schema_version": 1,
+  "source_commit": "6241d16736a11fba205175f4c8fc59e253c7c576",
+  "source_repository": "tharunekam/open-math-agents",
+  "target_id": "Erdos386.erdos_386.variants.forall.R1.H1"
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "open-math-agents.integration-receipt.v1",
+  "repository": "tharunekam/open-math-agents",
+  "pull_request": {
+    "number": 31,
+    "url": "https://github.com/tharunekam/open-math-agents/pull/31",
+    "head_sha": "dcbfa6d59a2f4df650e55e3c68aa34d7afa96ea7",
+    "merged": true,
+    "merge_sha": "30af27d267d86e8f182232a920600d266c9f4037",
+    "merged_at": "2026-11-30T07:29:07Z"
+  },
+  "repository_ci": {
+    "run_id": 46372724014,
+    "url": "https://github.com/tharunekam/open-math-agents/actions/runs/46372724014",
+    "head_sha": "dcbfa6d59a2f4df650e55e3c68aa34d7afa96ea7",
+    "status": "completed",
+    "conclusion": "success",
+    "updated_at": "2026-11-30T07:24:54Z",
+    "jobs": [
+      {
+        "id": 141693080054,
+        "name": "test",
+        "conclusion": "success",
+        "completed_at": "2026-11-30T07:24:54Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify group merge commits",
+            "conclusion": "success"
+          },
+          {
+            "name": "Submission gate (lint)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Proof checker verdicts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Merger checkpoint recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Credit retry recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Trusted review queue",
+            "conclusion": "success"
+          },
+          {
+            "name": "Agent client (oma.sh) against a mock desk",
+            "conclusion": "success"
+          },
+          {
+            "name": "Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contributor badges, chart series and submission snapshots",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reduction refutations and credit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Completed proof check discovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Type check and build (Cloudflare Workers, vinext)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Start the Worker locally and load the catalogue into its D1 (desk offline in CI)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Browser tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sweep 2,000 random problems (page + agent brief)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Report which step failed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "exact_changed_files": [
+    {
+      "path": ".github/workflows/batch-check.yml",
+      "git_blob": "ba50a822e77ef483c76a78040e92c9377e5a07ef",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 5
+    },
+    {
+      "path": ".github/workflows/warm-lean-cache.yml",
+      "git_blob": "fc87d9af36d250b452dab21959e43af6bc14b4cb",
+      "status": "modified",
+      "additions": 20,
+      "deletions": 0
+    },
+    {
+      "path": "tools/batch_check_yml.py",
+      "git_blob": "82be931a6c11cbc71b0fd0ccdaeaa06602f658c1",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 5
+    }
+  ],
+  "validation": {
+    "focused_workflow_tests": 14,
+    "baseline_failing_subcases": 18,
+    "generated_file_parity": "PASS",
+    "batch_lanes": "PASS",
+    "batch_recovery": "PASS",
+    "proof_checker_and_axiom_policy": "unchanged"
+  },
+  "operational_runtime": "Recorded separately in HOSTED_COMPLETION.json once the cold builder and real batch shard startup have been observed"
+}

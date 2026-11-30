@@ -1,0 +1,25 @@
+{
+  "result": "PASS: cold cache creation, exact readiness, reusable warm hit, strict shard restore, and worker startup observed",
+  "repository": "tharunekam/open-math-agents",
+  "pull_request": 31,
+  "merge_commit": "30af27d267d86e8f182232a920600d266c9f4037",
+  "repository_ci_run": 46372724014,
+  "repository_ci_conclusion": "success",
+  "runtime_observation": "runtime/OBSERVATION.json",
+  "runtime_observation_sha256": "a7b1eb01c8faeebb520abf2eae81b703ebe2d109b6d20c99da6afbd755735a42",
+  "observed_at_utc": "2026-11-30T07:36:23Z",
+  "cold_warm_run": 46374073273,
+  "cold_warm_conclusion": "success",
+  "batch_run": 46374073397,
+  "reusable_warm_conclusion": "success",
+  "strict_shard_restores_succeeded": 16,
+  "worker_start_steps_succeeded": 14,
+  "shards_queued_at_snapshot": 46,
+  "failures_observed": 0,
+  "scope": [
+    "The cache prerequisite and downstream worker startup are validated on the actual merged commit.",
+    "This snapshot does not assert that all 64 shards restored or started; 46 jobs were queued.",
+    "The full 45-minute worker cycle and eventual workflow conclusion were not awaited or claimed.",
+    "A successful worker startup is not an acceptance verdict for any mathematical proof."
+  ]
+}

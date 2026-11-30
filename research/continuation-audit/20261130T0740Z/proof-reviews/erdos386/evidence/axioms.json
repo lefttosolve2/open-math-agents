@@ -1,0 +1,9 @@
+{
+  "actual_report": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "theorem": "OMA.solution"
+}

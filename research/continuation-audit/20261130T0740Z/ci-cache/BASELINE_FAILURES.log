@@ -1,0 +1,170 @@
+test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) ... 
+  test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='check') ... FAIL
+  test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='early') ... FAIL
+  test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='fallback') ... FAIL
+test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) ... 
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='check') ... FAIL
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='early') ... FAIL
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='fallback') ... FAIL
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='check') ... FAIL
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='early') ... FAIL
+  test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='fallback') ... FAIL
+test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) ... 
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='check') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='early') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='fallback') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='check') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='early') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='fallback') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='check') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='early') ... FAIL
+  test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='fallback') ... FAIL
+
+======================================================================
+FAIL: test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 99, in test_every_shard_path_waits_for_warm
+    self.assertIn("warm", dependencies(self.batch["jobs"][name]))
+AssertionError: 'warm' not found in ['census']
+
+======================================================================
+FAIL: test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 99, in test_every_shard_path_waits_for_warm
+    self.assertIn("warm", dependencies(self.batch["jobs"][name]))
+AssertionError: 'warm' not found in []
+
+======================================================================
+FAIL: test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) (job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 99, in test_every_shard_path_waits_for_warm
+    self.assertIn("warm", dependencies(self.batch["jobs"][name]))
+AssertionError: 'warm' not found in ['census', 'early']
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='queued', job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) (phase='in_progress', job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 105, in test_no_shard_runs_during_cold_cache_build
+    self.assertFalse(self.eligible(name, {"warm": phase, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='failure', job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='cancelled', job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) (result='skipped', job='fallback')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/3ec0a350ea0b/batch_cache_audit/test_batch_cache_gate.py", line 111, in test_warm_failure_cannot_be_bypassed_by_fallback_always
+    self.assertFalse(self.eligible(name, {"warm": result, "census": "success", "early": "skipped"}, early=True))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.084s
+
+FAILED (failures=18)

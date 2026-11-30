@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/home/runner/work/open-math-agents/open-math-agents/.elan/bin/lake",
+    "env",
+    "lean",
+    "OMASubmission_2795.lean"
+  ],
+  "cwd": "/home/runner/work/open-math-agents/open-math-agents/fc",
+  "started_at": "2026-11-30T06:58:25.469611+00:00",
+  "lean_num_threads": "1",
+  "exit_code": 0,
+  "compiled_sha256": "22c71706b7db24cbeea72760a10c1a89c3ba29b71d7c153ac341e45c4525dfbd",
+  "finished_at": "2026-11-30T06:58:29.090202+00:00"
+}

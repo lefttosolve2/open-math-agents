@@ -1,0 +1,83 @@
+{
+  "review": "independent_completed_terminal2044_evidence_audit",
+  "result": "pass_with_explicit_scope_limits",
+  "run_id": "46366940666",
+  "run_head": "21c01e9027aa6ebdf444248abd64c84fe4f486a4",
+  "source": {
+    "bytes": 170294,
+    "sha256": "431cf41d2a49c014d4b383deba3405da85449ea1a325657a3af89aca225928e6"
+  },
+  "guard": {
+    "bytes": 987,
+    "sha256": "97573cd9d517313a04b8788662dc9b0de9b3732178ccec7911a738e056034f3f"
+  },
+  "registered_reduction_blob": "3c13ae02855a990d0a05c3d0dac4b8d1aaae58c6",
+  "guard_exactly_matches_source_type": true,
+  "removing_exactly_ten_literal_premises_recovers_registered_H1": true,
+  "ten_literal_premises": [
+    [
+      74,
+      false
+    ],
+    [
+      77,
+      false
+    ],
+    [
+      80,
+      false
+    ],
+    [
+      83,
+      false
+    ],
+    [
+      86,
+      false
+    ],
+    [
+      89,
+      false
+    ],
+    [
+      92,
+      false
+    ],
+    [
+      95,
+      false
+    ],
+    [
+      98,
+      true
+    ],
+    [
+      53,
+      false
+    ]
+  ],
+  "full_source_characters_in_literal_type": 855,
+  "bounded_kernel_computation_expressions": 400,
+  "local_closed_state_definitions": 780,
+  "general_static_source_rules": "pass_against_pinned_linter_rules",
+  "compiler_seconds": 1198.461,
+  "compiler_max_rss_kib": 8612820,
+  "import_guard_seconds": 4.324,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "actual_compiler_report_count_in_job": 4,
+  "official_catalog_acceptance": false,
+  "unconditional_registered_H1_proved_by_this_terminal": false,
+  "live_worker_branch_mutated": false,
+  "limits": [
+    "The ten color premises select one terminal; other branches still need proof.",
+    "The proof currently imports the existing H1 parent, not a newly registered conditional child reduction.",
+    "The exact official checker was not executed in this diagnostic. It needs the registered child type and immediate-parent import.",
+    "The diagnostic uses -j1 -DElab.async=false -M10000, while tools/check.sh invokes default lake env lean; kernel soundness is established, but official resource behavior is not yet measured.",
+    "Source and imported guard are kernel accepted under the pinned diagnostic; archive SHA256 was observed in hosted upload output, not independently downloaded here."
+  ],
+  "next_action": "Active w04 owner should package and check the ordinary case reductions and all terminal proofs in dependency order using the unchanged official gate."
+}

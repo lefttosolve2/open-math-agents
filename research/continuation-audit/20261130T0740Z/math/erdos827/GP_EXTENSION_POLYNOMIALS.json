@@ -1,0 +1,1080 @@
+{
+  "scope": "Exact algebraic certificates used by SHARED_EDGE_COUNTING_GAP.md; not a Lean/kernel result.",
+  "seed_lines": [
+    {
+      "indices": [
+        0,
+        1
+      ],
+      "slope": "0",
+      "intercept": "0"
+    },
+    {
+      "indices": [
+        0,
+        2
+      ],
+      "vertical_x": 0
+    },
+    {
+      "indices": [
+        0,
+        3
+      ],
+      "slope": "-2",
+      "intercept": "0"
+    },
+    {
+      "indices": [
+        0,
+        4
+      ],
+      "slope": "2",
+      "intercept": "0"
+    },
+    {
+      "indices": [
+        1,
+        2
+      ],
+      "slope": "-1",
+      "intercept": "10"
+    },
+    {
+      "indices": [
+        1,
+        3
+      ],
+      "slope": "3",
+      "intercept": "-30"
+    },
+    {
+      "indices": [
+        1,
+        4
+      ],
+      "slope": "-1/2",
+      "intercept": "5"
+    },
+    {
+      "indices": [
+        2,
+        3
+      ],
+      "slope": "-11/3",
+      "intercept": "10"
+    },
+    {
+      "indices": [
+        2,
+        4
+      ],
+      "slope": "-3",
+      "intercept": "10"
+    },
+    {
+      "indices": [
+        3,
+        4
+      ],
+      "slope": "-4",
+      "intercept": "12"
+    }
+  ],
+  "seed_circles": [
+    {
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "orientation": 100,
+      "center": [
+        "5",
+        "5"
+      ],
+      "radius_squared": "50"
+    },
+    {
+      "indices": [
+        0,
+        1,
+        3
+      ],
+      "orientation": -120,
+      "center": [
+        "5",
+        "-5"
+      ],
+      "radius_squared": "50"
+    },
+    {
+      "indices": [
+        0,
+        1,
+        4
+      ],
+      "orientation": 40,
+      "center": [
+        "5",
+        "0"
+      ],
+      "radius_squared": "25"
+    },
+    {
+      "indices": [
+        0,
+        2,
+        3
+      ],
+      "orientation": -60,
+      "center": [
+        "25",
+        "5"
+      ],
+      "radius_squared": "650"
+    },
+    {
+      "indices": [
+        0,
+        2,
+        4
+      ],
+      "orientation": -20,
+      "center": [
+        "-5",
+        "5"
+      ],
+      "radius_squared": "50"
+    },
+    {
+      "indices": [
+        0,
+        3,
+        4
+      ],
+      "orientation": 48,
+      "center": [
+        "10",
+        "-5/2"
+      ],
+      "radius_squared": "425/4"
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3
+      ],
+      "orientation": 160,
+      "center": [
+        "-5/2",
+        "-5/2"
+      ],
+      "radius_squared": "325/2"
+    },
+    {
+      "indices": [
+        1,
+        2,
+        4
+      ],
+      "orientation": 40,
+      "center": [
+        "10",
+        "10"
+      ],
+      "radius_squared": "100"
+    },
+    {
+      "indices": [
+        1,
+        3,
+        4
+      ],
+      "orientation": -112,
+      "center": [
+        "20/7",
+        "-30/7"
+      ],
+      "radius_squared": "3400/49"
+    },
+    {
+      "indices": [
+        2,
+        3,
+        4
+      ],
+      "orientation": 8,
+      "center": [
+        "-140",
+        "-40"
+      ],
+      "radius_squared": "22100"
+    }
+  ],
+  "two_parabola_two_seed_determinants": [
+    {
+      "seed_indices": [
+        0,
+        1
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "-10*t*u*(t**2*u + t*u**2 + 10)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": -1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": -10
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": -2000
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": -100000
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": -10
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": -6000
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": -900000
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": -40000000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": -2000
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": -900000
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": -120000100
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": -5000010000
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": -100000
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": -40000000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": -5000010000
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": -200001000000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        0,
+        2
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "10*t*u*(t**2 + t*u + u**2 - 9)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": 1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": 10
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": 1000
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": 10
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": 5000
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": 400000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": 10
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": 5000
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": 999910
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": 59991000
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": 1000
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": 400000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": 59991000
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": 2999100000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        0,
+        3
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "-6*t*u*(t**2*u + 2*t**2 + t*u**2 + 2*t*u + 2*u**2 + 32)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": -1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": -6
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": -1212
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": -61200
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": -6
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": -3612
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": -546000
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": -24480000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": -1212
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": -546000
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": -73200192
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": -3072019200
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": -61200
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": -24480000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": -3072019200
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": -123601920000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        0,
+        4
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "-2*t*u*(t - 2)*(u - 2)*(t + u + 2)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": -1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": -2
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": -396
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": -19600
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": -2
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": -1196
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": -178000
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": -7840000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": -396
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": -178000
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": -23600016
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": -976001600
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": -19600
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": -7840000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": -976001600
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": -38800160000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        1,
+        2
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "10*(t**3*u**2 + t**3*u - 10*t**3 + t**2*u**3 + t**2*u**2 - 10*t**2*u + t*u**3 - 10*t*u**2 + t*u + 90*t - 10*u**3 + 90*u + 100)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": 1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": 10
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": 2010
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": 100900
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": 10
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": 6010
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": 904900
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": 40360000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": 2010
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": 904900
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": 120960010
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": 5054001900
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": 100900
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": 40360000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": 5054001900
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": 202600281000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        1,
+        3
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "4*(t**3*u**2 - 3*t**3*u + 30*t**3 + t**2*u**3 - 3*t**2*u**2 + 30*t**2*u - 3*t*u**3 + 30*t*u**2 - 23*t*u + 330*t + 30*u**3 + 330*u - 300)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": 1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": 4
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": 788
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": 38920
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": 4
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": 2388
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": 354120
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": 15568000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": 788
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": 354120
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": 46847908
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": 1935192120
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": 38920
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": 15568000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": 1935192120
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": 76879342800
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        1,
+        4
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "4*(t - 2)*(u - 2)*(2*t**2*u + 5*t**2 + 2*t*u**2 + 9*t*u + 10*t + 5*u**2 + 10*u + 25)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": 1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": 8
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": 1604
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": 80360
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": 8
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": 4804
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": 721960
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": 32144000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": 1604
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": 721960
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": 96384084
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": 4021608360
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": 80360
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": 32144000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": 4021608360
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": 161040832400
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        2,
+        3
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "-2*(3*t**3*u**2 + 11*t**3*u - 30*t**3 + 3*t**2*u**3 + 11*t**2*u**2 - 30*t**2*u + 11*t*u**3 - 30*t*u**2 + 51*t*u + 270*t - 30*u**3 + 270*u + 1500)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": -1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": -6
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": -1222
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": -62140
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": -6
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": -3622
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": -550940
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": -24856000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": -1222
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": -550940
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": -74176102
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": -3128410740
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": -62140
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": -24856000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": -3128410740
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": -126361131000
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        2,
+        4
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "-2*(t - 2)*(u - 2)*(t**2*u + 5*t**2 + t*u**2 + 7*t*u + 10*t + 5*u**2 + 10*u - 25)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": -1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": -2
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": -406
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": -20580
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": -2
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": -1206
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": -182980
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": -8232000
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": -406
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": -182980
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": -24591926
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": -1034792780
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": -20580
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": -8232000
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": -1034792780
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": -41719295800
+        }
+      ]
+    },
+    {
+      "seed_indices": [
+        3,
+        4
+      ],
+      "identity": "det([X,Y,X^2+Y^2,1] at seed_i,seed_j,(t,t^2),(u,u^2)) = (u-t) Q(t,u)",
+      "Q": "4*(t - 2)*(u - 2)*(t**2*u + 6*t**2 + t*u**2 + 8*t*u + 12*t + 6*u**2 + 12*u + 60)",
+      "shift": "t=x+100, u=y+100",
+      "strict_sign_for_x_y_nonnegative": 1,
+      "shifted_coefficients": [
+        {
+          "x_power": 3,
+          "y_power": 2,
+          "coefficient": 4
+        },
+        {
+          "x_power": 3,
+          "y_power": 1,
+          "coefficient": 816
+        },
+        {
+          "x_power": 3,
+          "y_power": 0,
+          "coefficient": 41552
+        },
+        {
+          "x_power": 2,
+          "y_power": 3,
+          "coefficient": 4
+        },
+        {
+          "x_power": 2,
+          "y_power": 2,
+          "coefficient": 2416
+        },
+        {
+          "x_power": 2,
+          "y_power": 1,
+          "coefficient": 367952
+        },
+        {
+          "x_power": 2,
+          "y_power": 0,
+          "coefficient": 16620800
+        },
+        {
+          "x_power": 1,
+          "y_power": 3,
+          "coefficient": 816
+        },
+        {
+          "x_power": 1,
+          "y_power": 2,
+          "coefficient": 367952
+        },
+        {
+          "x_power": 1,
+          "y_power": 1,
+          "coefficient": 49580976
+        },
+        {
+          "x_power": 1,
+          "y_power": 0,
+          "coefficient": 2093137312
+        },
+        {
+          "x_power": 0,
+          "y_power": 3,
+          "coefficient": 41552
+        },
+        {
+          "x_power": 0,
+          "y_power": 2,
+          "coefficient": 16620800
+        },
+        {
+          "x_power": 0,
+          "y_power": 1,
+          "coefficient": 2093137312
+        },
+        {
+          "x_power": 0,
+          "y_power": 0,
+          "coefficient": 84609703360
+        }
+      ]
+    }
+  ],
+  "three_parabola_one_seed_circle_power_upper_bound": -118916936,
+  "one_parabola_three_seed_distance2_lower_bound": 99201600
+}

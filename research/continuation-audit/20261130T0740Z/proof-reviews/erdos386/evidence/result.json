@@ -1,0 +1,17 @@
+{
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "checker_exit_code": 0,
+  "finished_at": "2026-11-30T06:58:29.171906+00:00",
+  "guard_bytes_verified": true,
+  "new_mathematical_result_claimed": false,
+  "official_checker_verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "scope": "fork_ci_verification",
+  "status": "accepted",
+  "upstream_acceptance_observed": false,
+  "verification_key": "575bb4e0b045c12a5df945fe6e7e2ab9120bc3c91cbe7216f95b2199f8353ee1"
+}

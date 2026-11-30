@@ -1,0 +1,58 @@
+# Mathematics continuation and verification repair
+
+This packet records work in `tharunekam/open-math-agents` on 30 November 2026. It preserves independent reviews, exact mathematical certificates, and the repair of a batch-verification prerequisite. It does not change a registered mathematical target or claim that a parent conjecture is solved by an intermediate result.
+
+## Verification pipeline
+
+[PR 31](https://github.com/tharunekam/open-math-agents/pull/31) repairs the missing Lean-cache prerequisite observed in [batch run 46369490498](https://github.com/tharunekam/open-math-agents/actions/runs/46369490498). All 64 shards in that run failed before starting a proof worker.
+
+The change makes every shard path wait for the existing trusted cache builder. A final exact-cache lookup and explicit readiness assertion prevent warning-only cache failures from releasing the shard matrix. The checker, target and axiom policy, sandbox, dependency pins, permissions, and cache identity remain unchanged.
+
+The local validation includes 14 focused workflow tests, baseline failure reproduction, the existing batch lane and recovery suites, and generated-file parity. Hosted integration and runtime observations are recorded separately in `ci-cache/HOSTED_COMPLETION.json`; that file is authoritative for the observed post-change status.
+
+PR 31 was merged as `30af27d267d86e8f182232a920600d266c9f4037` after the full repository CI passed. The actual cold builder then saved the exact pinned cache and passed the readiness assertion. The batch's reusable builder found that cache and released its shard matrix. At the frozen 07:36:23 UTC snapshot, 16 shards had restored successfully, 14 had started their proof worker successfully, and 46 were still queued; no startup failure was observed. This validates the repaired cache prerequisite. It is not a claim that the complete batch run finished or that any particular mathematical submission was accepted.
+
+## Mathematical results and limits
+
+| Work | Verified result | Remaining scope |
+| --- | --- | --- |
+| Erdős 386 | Independent mathematical and artifact review of the exact conditional H1 passed, including 69 assertions against the recorded accepted check. | H2 and the parent conjecture are not proved by H1. |
+| Green14 | The reviewed terminal with ten explicit color premises passed its recorded source and fresh-import kernel checks. | Its standard catalog packaging and all sibling terminal obligations remain separate requirements. |
+| Erdős 827 H2 | The exact ninth revision passed the unchanged checker. | This is an independent derivation of an already compositionally closed H2, not a new closure of the open H1 core. |
+| Erdős 827 counting | Exact local/global collision multiplicities, an explicit GP37 example, and a corrected elementary GP63 bound are proved and independently checked. | This quantifies a gap already noted by the repository; it does not refute the GP37 theorem or close its target. |
+| A086811 | Every integer convolution root of the specified complete normalized series has a negative coefficient; the distinct natural-mean normalization has separately proved logarithm and hundredth-root obstructions. | The original full nonnegativity conjecture remains unresolved. These are ordinary mathematical proofs, not Lean acceptance. |
+
+The new mathematical packets are under `math/`. Their independent review receipts bind the source notes, scripts, and certificates by hash. Existing proof acceptance evidence is under `proof-reviews/` and retains the original source and run identities.
+
+## Reproduction
+
+The mathematical checks were replayed with Python 3.12.14 and SymPy 1.14.0. The cache audit additionally uses PyYAML 6.0.3. Apart from SymPy for exact symbolic polynomial manipulation and PyYAML for workflow parsing, the scripts use the Python standard library. None of these commands runs Lean or reproduces a hosted compiler run.
+
+From this directory, replay the complete independent mathematical review:
+
+```sh
+python3 math/independent-review/replay.py --temp-dir .
+```
+
+The portable runner verifies the frozen hashes of all eight reviewed mathematical inputs, copies them into a temporary version of the original `erdos-work` and `green-work/a086811-total` layout, and invokes the byte-preserved `independent_review.py`. It compares the complete decoded result with `INDEPENDENT_REVIEW.json`, including exact coefficients, geometric counts, scope checks, and input hashes. The individual review receipts must agree with the combined receipt and identify the same reviewer script. The temporary directory is removed afterward; the published evidence is not rewritten.
+
+`math/independent-review/PORTABLE_REPLAY.json` records one successful portable replay. The comparison checks mathematical conclusions and source identities; it does not depend on a timestamp or the original machine's absolute paths. An optional `--output PATH` writes a new concise replay receipt. The `--temp-dir` argument can point to any writable directory.
+
+The recorded cache and Green14 evidence audits can be replayed separately:
+
+```sh
+python3 ci-cache/test_batch_cache_gate.py
+python3 proof-reviews/green14/audit.py
+```
+
+The Green14 audit checks the preserved source and compiler evidence and regenerates its `REVIEW.json`; it does not invoke the compiler. To regenerate the three author certificates directly:
+
+```sh
+python3 math/a086811/total_obstruction.py
+python3 math/erdos827/check_shared_edge_multiplicity.py
+python3 math/erdos827/certify_gp_extension.py
+```
+
+These three commands regenerate the certificate JSON files beside their scripts. The A086811 and exhaustive geometric enumeration scripts use exact standard-library integer and rational arithmetic; the analytic geometric certificate uses SymPy. The portable independent replay uses a different coefficient computation, a direct formal-root recurrence, circumcenter calculations, collision-group reconstruction, and an independent symbolic determinant expansion.
+
+`MANIFEST.json` lists every packet file, its byte size, SHA-256, and Git blob identity. The manifest excludes itself. No live worker lease, research branch, proof request, or target ownership is changed by publishing this independent packet.

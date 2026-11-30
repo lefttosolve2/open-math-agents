@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "/home/runner/work/open-math-agents/open-math-agents/.elan/bin/lake",
+    "build",
+    "OMAReductions.R_Erdos386_erdos_386_variants_forall_R1"
+  ],
+  "cwd": "/home/runner/work/open-math-agents/open-math-agents/fc",
+  "started_at": "2026-11-30T06:54:00.465620+00:00",
+  "lean_num_threads": "1",
+  "exit_code": 0,
+  "finished_at": "2026-11-30T06:58:25.407539+00:00"
+}

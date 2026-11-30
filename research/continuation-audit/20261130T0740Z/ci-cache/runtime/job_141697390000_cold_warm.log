@@ -1,0 +1,654 @@
+﻿2026-11-30T07:29:14.9032585Z Current runner version: '2.338.2'
+2026-11-30T07:29:14.9057471Z ##[group]Runner Image Provisioner
+2026-11-30T07:29:14.9058477Z Hosted Compute Agent
+2026-11-30T07:29:14.9059101Z Version: 20261111.635
+2026-11-30T07:29:14.9059818Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T07:29:14.9060544Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T07:29:14.9061203Z Worker ID: {209455c7-c6a6-464c-9b90-dba7b450db04}
+2026-11-30T07:29:14.9061959Z Region: eastus2
+2026-11-30T07:29:14.9062504Z Cloud: Azure
+2026-11-30T07:29:14.9063373Z ##[endgroup]
+2026-11-30T07:29:14.9065223Z ##[group]Operating System
+2026-11-30T07:29:14.9065852Z Ubuntu
+2026-11-30T07:29:14.9066821Z 26.04.1
+2026-11-30T07:29:14.9067385Z LTS
+2026-11-30T07:29:14.9067991Z ##[endgroup]
+2026-11-30T07:29:14.9068536Z ##[group]Runner Image
+2026-11-30T07:29:14.9069113Z Image: ubuntu-26.04
+2026-11-30T07:29:14.9069742Z Version: 20261122.9.1
+2026-11-30T07:29:14.9070949Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-30T07:29:14.9072562Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-30T07:29:14.9073554Z ##[endgroup]
+2026-11-30T07:29:14.9074708Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T07:29:14.9077411Z Contents: read
+2026-11-30T07:29:14.9078065Z Metadata: read
+2026-11-30T07:29:14.9078619Z ##[endgroup]
+2026-11-30T07:29:14.9080773Z Secret source: Actions
+2026-11-30T07:29:14.9081754Z Cache mode: write
+2026-11-30T07:29:14.9082570Z Prepare workflow directory
+2026-11-30T07:29:14.9468565Z Prepare all required actions
+2026-11-30T07:29:14.9516818Z Getting action download info
+2026-11-30T07:29:15.1012709Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-30T07:29:15.1934566Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-11-30T07:29:15.3607635Z Complete job name: warm
+2026-11-30T07:29:15.4504431Z ##[group]Run actions/checkout@v4
+2026-11-30T07:29:15.4505325Z with:
+2026-11-30T07:29:15.4505759Z   sparse-checkout: data
+2026-11-30T07:29:15.4506471Z   repository: tharunekam/open-math-agents
+2026-11-30T07:29:15.4510454Z   token: ***
+2026-11-30T07:29:15.4510880Z   ssh-strict: true
+2026-11-30T07:29:15.4511307Z   ssh-user: git
+2026-11-30T07:29:15.4511749Z   persist-credentials: true
+2026-11-30T07:29:15.4512227Z   clean: true
+2026-11-30T07:29:15.4512678Z   sparse-checkout-cone-mode: true
+2026-11-30T07:29:15.4513187Z   fetch-depth: 1
+2026-11-30T07:29:15.4513612Z   fetch-tags: false
+2026-11-30T07:29:15.4514046Z   show-progress: true
+2026-11-30T07:29:15.4514487Z   lfs: false
+2026-11-30T07:29:15.4514890Z   submodules: false
+2026-11-30T07:29:15.4515331Z   set-safe-directory: true
+2026-11-30T07:29:15.4515829Z   allow-unsafe-pr-checkout: false
+2026-11-30T07:29:15.4516700Z env:
+2026-11-30T07:29:15.4517128Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:29:15.4517613Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:29:15.4518084Z ##[endgroup]
+2026-11-30T07:29:15.7596840Z Syncing repository: tharunekam/open-math-agents
+2026-11-30T07:29:15.7599915Z ##[group]Getting Git version info
+2026-11-30T07:29:15.7601248Z Working directory is '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T07:29:15.7603296Z [command]/usr/bin/git version
+2026-11-30T07:29:15.7608755Z git version 2.56.1
+2026-11-30T07:29:15.7630759Z ##[endgroup]
+2026-11-30T07:29:15.7644269Z Temporarily overriding HOME='/home/runner/work/_temp/649a6906-6bde-4899-893f-5d90cd0cb518' before making global git config changes
+2026-11-30T07:29:15.7647424Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T07:29:15.7650416Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T07:29:15.7716735Z Deleting the contents of '/home/runner/work/open-math-agents/open-math-agents'
+2026-11-30T07:29:15.7720159Z ##[group]Initializing the repository
+2026-11-30T07:29:15.7723769Z [command]/usr/bin/git init /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T07:29:15.7839137Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T07:29:15.7841791Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T07:29:15.7844142Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T07:29:15.7846168Z hint: call:
+2026-11-30T07:29:15.7847363Z hint:
+2026-11-30T07:29:15.7848725Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T07:29:15.7850245Z hint:
+2026-11-30T07:29:15.7851731Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T07:29:15.7854683Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T07:29:15.7857019Z hint:
+2026-11-30T07:29:15.7858634Z hint: 	git branch -m <name>
+2026-11-30T07:29:15.7860016Z hint:
+2026-11-30T07:29:15.7861769Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T07:29:15.7865244Z Initialized empty Git repository in /home/runner/work/open-math-agents/open-math-agents/.git/
+2026-11-30T07:29:15.7870175Z [command]/usr/bin/git remote add origin https://github.com/tharunekam/open-math-agents
+2026-11-30T07:29:15.7918678Z ##[endgroup]
+2026-11-30T07:29:15.7920990Z ##[group]Disabling automatic garbage collection
+2026-11-30T07:29:15.7922800Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T07:29:15.7952819Z ##[endgroup]
+2026-11-30T07:29:15.7954397Z ##[group]Setting up auth
+2026-11-30T07:29:15.7958938Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:29:15.7991089Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:29:15.8423401Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:29:15.8456818Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:29:15.8727770Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:29:15.8766957Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:29:15.9041810Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T07:29:15.9082228Z ##[endgroup]
+2026-11-30T07:29:15.9084924Z ##[group]Fetching the repository
+2026-11-30T07:29:15.9097287Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +30af27d267d86e8f182232a920600d266c9f4037:refs/remotes/origin/main
+2026-11-30T07:29:16.2842670Z From https://github.com/tharunekam/open-math-agents
+2026-11-30T07:29:16.2844332Z  * [new ref]         30af27d267d86e8f182232a920600d266c9f4037 -> origin/main
+2026-11-30T07:29:16.2849317Z ##[endgroup]
+2026-11-30T07:29:16.2850277Z ##[group]Determining the checkout info
+2026-11-30T07:29:16.2851745Z ##[endgroup]
+2026-11-30T07:29:16.2852669Z ##[group]Setting up sparse checkout
+2026-11-30T07:29:16.2857261Z [command]/usr/bin/git sparse-checkout set data
+2026-11-30T07:29:16.2909903Z ##[endgroup]
+2026-11-30T07:29:16.2910865Z ##[group]Checking out the ref
+2026-11-30T07:29:16.2913533Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-11-30T07:29:17.3380249Z Updating files:  78% (30/38)
+2026-11-30T07:29:17.3384079Z Updating files:  81% (31/38)
+2026-11-30T07:29:17.3384876Z Updating files:  84% (32/38)
+2026-11-30T07:29:17.3389051Z Updating files:  86% (33/38)
+2026-11-30T07:29:17.3389965Z Updating files:  89% (34/38)
+2026-11-30T07:29:17.3394635Z Updating files:  92% (35/38)
+2026-11-30T07:29:17.3395444Z Updating files:  94% (36/38)
+2026-11-30T07:29:17.3395871Z Updating files:  97% (37/38)
+2026-11-30T07:29:17.3396979Z Updating files: 100% (38/38)
+2026-11-30T07:29:17.3397340Z Updating files: 100% (38/38), done.
+2026-11-30T07:29:17.3817806Z Switched to a new branch 'main'
+2026-11-30T07:29:17.3823280Z branch 'main' set up to track 'origin/main'.
+2026-11-30T07:29:17.3845737Z ##[endgroup]
+2026-11-30T07:29:17.3903050Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T07:29:17.3928133Z 30af27d267d86e8f182232a920600d266c9f4037
+2026-11-30T07:29:17.4155100Z ##[group]Run sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+2026-11-30T07:29:17.4155784Z [36;1msudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma[0m
+2026-11-30T07:29:17.4192374Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:29:17.4192714Z env:
+2026-11-30T07:29:17.4192966Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:29:17.4193258Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:29:17.4193527Z ##[endgroup]
+2026-11-30T07:29:17.4613211Z ##[group]Run C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+2026-11-30T07:29:17.4614159Z [36;1mC=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')[0m
+2026-11-30T07:29:17.4614792Z [36;1mecho "commit=$C" >> "$GITHUB_OUTPUT"[0m
+2026-11-30T07:29:17.4615170Z [36;1mgit init -q "$OMA_FC" && cd "$OMA_FC"[0m
+2026-11-30T07:29:17.4615690Z [36;1mgit remote add origin https://github.com/google-deepmind/formal-conjectures[0m
+2026-11-30T07:29:17.4616532Z [36;1mgit fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD[0m
+2026-11-30T07:29:17.4649906Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:29:17.4650242Z env:
+2026-11-30T07:29:17.4650533Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:29:17.4650830Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:29:17.4651099Z ##[endgroup]
+2026-11-30T07:29:17.9646159Z ##[group]Run actions/cache/restore@v4
+2026-11-30T07:29:17.9646700Z with:
+2026-11-30T07:29:17.9646932Z   path: /mnt/oma/elan
+/mnt/oma/fc/.lake
+
+2026-11-30T07:29:17.9647299Z   key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:29:17.9647657Z   lookup-only: true
+2026-11-30T07:29:17.9647892Z   enableCrossOsArchive: false
+2026-11-30T07:29:17.9648165Z   fail-on-cache-miss: false
+2026-11-30T07:29:17.9648406Z env:
+2026-11-30T07:29:17.9648603Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:29:17.9648831Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:29:17.9649039Z ##[endgroup]
+2026-11-30T07:29:18.0734477Z (node:2485) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:29:18.0735447Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:29:18.1505402Z Cache not found for input keys: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:29:18.1623635Z ##[group]Run retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*"; sleep $((i * 20)); done; return 1; }
+2026-11-30T07:29:18.1624443Z [36;1mretry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*"; sleep $((i * 20)); done; return 1; }[0m
+2026-11-30T07:29:18.1625312Z [36;1mretry curl -sSfL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh[0m
+2026-11-30T07:29:18.1625984Z [36;1mretry sh /tmp/elan-init.sh -y --default-toolchain none[0m
+2026-11-30T07:29:18.1626644Z [36;1mcd "$OMA_FC" && retry "$ELAN_HOME/bin/lake" exe cache get[0m
+2026-11-30T07:29:18.1627260Z [36;1m# only the shared libraries: the ~1,900 problem files are built by the check that imports one (seconds each)[0m
+2026-11-30T07:29:18.1627940Z [36;1m"$ELAN_HOME/bin/lake" build FormalConjecturesUtil FormalConjecturesForMathlib[0m
+2026-11-30T07:29:18.1628595Z [36;1m# refuse to save a tree that a check would have to rebuild (it would compile Mathlib, for hours)[0m
+2026-11-30T07:29:18.1629259Z [36;1m"$ELAN_HOME/bin/lake" build --no-build FormalConjecturesUtil FormalConjecturesForMathlib[0m
+2026-11-30T07:29:18.1629751Z [36;1mdu -sh "$ELAN_HOME" "$OMA_FC/.lake"[0m
+2026-11-30T07:29:18.1663205Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:29:18.1663637Z env:
+2026-11-30T07:29:18.1663841Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:29:18.1664075Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:29:18.1664291Z ##[endgroup]
+2026-11-30T07:29:18.2259206Z info: downloading installer
+2026-11-30T07:29:18.8438568Z info: downloading https://releases.lean-lang.org/lean4/v4.33.1/lean-4.33.1-linux.tar.zst
+2026-11-30T07:29:21.2413309Z info: installing /mnt/oma/elan/toolchains/leanprover--lean4---v4.33.1
+2026-11-30T07:29:28.1790143Z info: mathlib: cloning https://github.com/leanprover-community/mathlib4
+2026-11-30T07:29:57.7815688Z info: mathlib: checking out revision '0df444a360eaa60ab8c11dca51a86af692955474'
+2026-11-30T07:30:00.1351812Z info: plausible: cloning https://github.com/leanprover-community/plausible
+2026-11-30T07:30:00.3224106Z info: plausible: checking out revision 'b7eb3304aeae834b12dda98993a37f6a41f6f0bb'
+2026-11-30T07:30:00.3348102Z info: LeanSearchClient: cloning https://github.com/leanprover-community/LeanSearchClient
+2026-11-30T07:30:00.5126063Z info: LeanSearchClient: checking out revision '5f4d51b81cbd3f6b32b156bfad9056621a040404'
+2026-11-30T07:30:00.5243643Z info: importGraph: cloning https://github.com/leanprover-community/import-graph
+2026-11-30T07:30:00.7762157Z info: importGraph: checking out revision '16f02aa7642864af59f1ff0e384a015994db9118'
+2026-11-30T07:30:00.7960069Z info: proofwidgets: cloning https://github.com/leanprover-community/ProofWidgets4
+2026-11-30T07:30:01.1643575Z info: proofwidgets: checking out revision '4be2e3d5087eeb272cf5a8853b8f9dd025ef5957'
+2026-11-30T07:30:01.8217189Z info: aesop: cloning https://github.com/leanprover-community/aesop
+2026-11-30T07:30:02.2389591Z info: aesop: checking out revision '3448c0bcc5ce01b2d1546e483ec3620e32df3d0e'
+2026-11-30T07:30:02.2576768Z info: Qq: cloning https://github.com/leanprover-community/quote4
+2026-11-30T07:30:02.5535403Z info: Qq: checking out revision '92c15be17b7caf78c2ad767ec40f89052d908d81'
+2026-11-30T07:30:02.5659883Z info: batteries: cloning https://github.com/leanprover-community/batteries
+2026-11-30T07:30:04.9734020Z info: batteries: checking out revision '4488d40d070b9700d4d5a6aa342f0d40c31b2a2d'
+2026-11-30T07:30:05.0115381Z info: Cli: cloning https://github.com/leanprover/lean4-cli
+2026-11-30T07:30:05.1945438Z info: Cli: checking out revision '6130a47896ce867c6a4a55373441e59e565bad0f'
+2026-11-30T07:30:05.8107641Z ✔ [5/27] Built Cache.Cli (367ms)
+2026-11-30T07:30:05.9107432Z ✔ [6/27] Built Cache.Lean (499ms)
+2026-11-30T07:30:06.0104725Z ✔ [7/27] Built Cache.Cli:c.o (243ms)
+2026-11-30T07:30:06.1108864Z ✔ [8/27] Built Cache.Infra (560ms)
+2026-11-30T07:30:06.1110113Z ✔ [9/27] Built Cache.Lean:c.o (225ms)
+2026-11-30T07:30:06.3127683Z ✔ [10/27] Built Cache.Infra:c.o (246ms)
+2026-11-30T07:30:06.6116064Z ✔ [11/27] Built Batteries.Tactic.OpenPrivate (1.0s)
+2026-11-30T07:30:08.0130124Z ✔ [12/27] Built Cache.IO (1.5s)
+2026-11-30T07:30:08.0131549Z ✔ [13/27] Built Batteries.Tactic.OpenPrivate:c.o (1.4s)
+2026-11-30T07:30:08.8138710Z ✔ [14/27] Built Cache.Hashing (744ms)
+2026-11-30T07:30:09.5167739Z ✔ [15/27] Built Cache.Hashing:c.o (716ms)
+2026-11-30T07:30:10.1209529Z ✔ [16/27] Built Cache.IO:c.o (2.1s)
+2026-11-30T07:30:10.9217029Z ✔ [17/27] Built Cache.Requests (2.1s)
+2026-11-30T07:30:11.4223300Z ✔ [18/27] Built Cache.Marker (549ms)
+2026-11-30T07:30:11.5223930Z ✔ [19/27] Built Cache.Marker:c.o (126ms)
+2026-11-30T07:30:12.1240294Z ✔ [20/27] Built Cache.Query (713ms)
+2026-11-30T07:30:12.6246019Z ✔ [21/27] Built Cache.Query:c.o (467ms)
+2026-11-30T07:30:13.0250403Z ✔ [22/27] Built Cache.Warning (824ms)
+2026-11-30T07:30:13.2252890Z ✔ [23/27] Built Cache.Warning:c.o (273ms)
+2026-11-30T07:30:14.0260164Z ✔ [24/27] Built Cache.Requests:c.o (3.1s)
+2026-11-30T07:30:14.2262830Z ✔ [25/27] Built Cache.Main (1.2s)
+2026-11-30T07:30:15.1284725Z ✔ [26/27] Built Cache.Main:c.o (967ms)
+2026-11-30T07:30:15.9300906Z ✔ [27/27] Built cache:exe (734ms)
+2026-11-30T07:30:18.4967031Z Current branch: HEAD
+2026-11-30T07:30:18.4967626Z Using cache from origin: (some leanprover-community/mathlib4)
+2026-11-30T07:30:18.4969187Z Attempting to download 8690 file(s) from leanprover-community/mathlib4 cache at https://lakecache.blob.core.windows.net/mathlib4-master
+2026-11-30T07:30:19.0729867Z 
+2026-11-30T07:30:19.1787722Z Downloaded: 1 file(s) [attempted 1/8690 = 0%, 88 KB/s], Decompressed: 0
+2026-11-30T07:30:19.2784713Z Downloaded: 80 file(s) [attempted 80/8690 = 0%, 578 KB/s], Decompressed: 16
+2026-11-30T07:30:19.3788620Z Downloaded: 186 file(s) [attempted 186/8690 = 2%, 485 KB/s], Decompressed: 46
+2026-11-30T07:30:19.4780507Z Downloaded: 304 file(s) [attempted 304/8690 = 3%, 2241 KB/s], Decompressed: 46
+2026-11-30T07:30:19.5817081Z Downloaded: 431 file(s) [attempted 431/8690 = 4%, 1436 KB/s], Decompressed: 46
+2026-11-30T07:30:19.6812932Z Downloaded: 544 file(s) [attempted 544/8690 = 6%, 2497 KB/s], Decompressed: 46
+2026-11-30T07:30:19.7833342Z Downloaded: 678 file(s) [attempted 678/8690 = 7%, 4815 KB/s], Decompressed: 140
+2026-11-30T07:30:19.8877189Z Downloaded: 802 file(s) [attempted 802/8690 = 9%, 1302 KB/s], Decompressed: 140
+2026-11-30T07:30:19.9978072Z Downloaded: 922 file(s) [attempted 922/8690 = 10%, 241 KB/s], Decompressed: 140
+2026-11-30T07:30:20.1010512Z Downloaded: 1049 file(s) [attempted 1049/8690 = 12%, 779 KB/s], Decompressed: 140
+2026-11-30T07:30:20.2007520Z Downloaded: 1171 file(s) [attempted 1171/8690 = 13%, 293 KB/s], Decompressed: 140
+2026-11-30T07:30:20.3047639Z Downloaded: 1282 file(s) [attempted 1282/8690 = 14%, 486 KB/s], Decompressed: 140
+2026-11-30T07:30:20.4064971Z Downloaded: 1402 file(s) [attempted 1402/8690 = 16%, 859 KB/s], Decompressed: 140
+2026-11-30T07:30:20.5093219Z Downloaded: 1524 file(s) [attempted 1524/8690 = 17%, 792 KB/s], Decompressed: 140
+2026-11-30T07:30:20.6132727Z Downloaded: 1651 file(s) [attempted 1651/8690 = 18%, 1930 KB/s], Decompressed: 140
+2026-11-30T07:30:20.7177295Z Downloaded: 1778 file(s) [attempted 1778/8690 = 20%, 222 KB/s], Decompressed: 140
+2026-11-30T07:30:20.8179041Z Downloaded: 1895 file(s) [attempted 1895/8690 = 21%, 3865 KB/s], Decompressed: 140
+2026-11-30T07:30:20.9172581Z Downloaded: 2011 file(s) [attempted 2011/8690 = 23%, 502 KB/s], Decompressed: 140
+2026-11-30T07:30:21.0204501Z Downloaded: 2153 file(s) [attempted 2153/8690 = 24%, 1102 KB/s], Decompressed: 140
+2026-11-30T07:30:21.1211775Z Downloaded: 2271 file(s) [attempted 2271/8690 = 26%, 1659 KB/s], Decompressed: 140
+2026-11-30T07:30:21.2197638Z Downloaded: 2394 file(s) [attempted 2394/8690 = 27%, 276 KB/s], Decompressed: 140
+2026-11-30T07:30:21.3207590Z Downloaded: 2513 file(s) [attempted 2513/8690 = 28%, 1348 KB/s], Decompressed: 140
+2026-11-30T07:30:21.4224545Z Downloaded: 2651 file(s) [attempted 2651/8690 = 30%, 895 KB/s], Decompressed: 140
+2026-11-30T07:30:21.5226189Z Downloaded: 2779 file(s) [attempted 2779/8690 = 31%, 1513 KB/s], Decompressed: 140
+2026-11-30T07:30:21.6245382Z Downloaded: 2901 file(s) [attempted 2901/8690 = 33%, 554 KB/s], Decompressed: 140
+2026-11-30T07:30:21.7263158Z Downloaded: 3021 file(s) [attempted 3021/8690 = 34%, 2844 KB/s], Decompressed: 140
+2026-11-30T07:30:21.8472814Z Downloaded: 3121 file(s) [attempted 3121/8690 = 35%, 3013 KB/s], Decompressed: 140
+2026-11-30T07:30:21.9477865Z Downloaded: 3252 file(s) [attempted 3252/8690 = 37%, 590 KB/s], Decompressed: 580
+2026-11-30T07:30:22.0537572Z Downloaded: 3376 file(s) [attempted 3376/8690 = 38%, 403 KB/s], Decompressed: 580
+2026-11-30T07:30:22.1595912Z Downloaded: 3492 file(s) [attempted 3492/8690 = 40%, 318 KB/s], Decompressed: 580
+2026-11-30T07:30:22.2614394Z Downloaded: 3610 file(s) [attempted 3610/8690 = 41%, 1290 KB/s], Decompressed: 580
+2026-11-30T07:30:22.3619950Z Downloaded: 3732 file(s) [attempted 3732/8690 = 42%, 382 KB/s], Decompressed: 580
+2026-11-30T07:30:22.4626565Z Downloaded: 3857 file(s) [attempted 3857/8690 = 44%, 177 KB/s], Decompressed: 580
+2026-11-30T07:30:22.5649747Z Downloaded: 3992 file(s) [attempted 3992/8690 = 45%, 662 KB/s], Decompressed: 580
+2026-11-30T07:30:22.6677572Z Downloaded: 4116 file(s) [attempted 4116/8690 = 47%, 181 KB/s], Decompressed: 580
+2026-11-30T07:30:22.7667946Z Downloaded: 4250 file(s) [attempted 4250/8690 = 48%, 222 KB/s], Decompressed: 580
+2026-11-30T07:30:22.8676736Z Downloaded: 4370 file(s) [attempted 4370/8690 = 50%, 2857 KB/s], Decompressed: 580
+2026-11-30T07:30:22.9669005Z Downloaded: 4476 file(s) [attempted 4476/8690 = 51%, 1245 KB/s], Decompressed: 580
+2026-11-30T07:30:23.0681656Z Downloaded: 4598 file(s) [attempted 4598/8690 = 52%, 286 KB/s], Decompressed: 580
+2026-11-30T07:30:23.1756999Z Downloaded: 4725 file(s) [attempted 4725/8690 = 54%, 379 KB/s], Decompressed: 580
+2026-11-30T07:30:23.2791052Z Downloaded: 4843 file(s) [attempted 4843/8690 = 55%, 1220 KB/s], Decompressed: 580
+2026-11-30T07:30:23.3832558Z Downloaded: 4958 file(s) [attempted 4958/8690 = 57%, 923 KB/s], Decompressed: 580
+2026-11-30T07:30:23.4858275Z Downloaded: 5071 file(s) [attempted 5071/8690 = 58%, 455 KB/s], Decompressed: 580
+2026-11-30T07:30:23.5848243Z Downloaded: 5200 file(s) [attempted 5200/8690 = 59%, 409 KB/s], Decompressed: 580
+2026-11-30T07:30:23.6897690Z Downloaded: 5333 file(s) [attempted 5333/8690 = 61%, 4591 KB/s], Decompressed: 580
+2026-11-30T07:30:23.7897917Z Downloaded: 5451 file(s) [attempted 5451/8690 = 62%, 1573 KB/s], Decompressed: 580
+2026-11-30T07:30:23.8897529Z Downloaded: 5571 file(s) [attempted 5571/8690 = 64%, 1139 KB/s], Decompressed: 580
+2026-11-30T07:30:24.0027674Z Downloaded: 5709 file(s) [attempted 5709/8690 = 65%, 4678 KB/s], Decompressed: 580
+2026-11-30T07:30:24.0990206Z Downloaded: 5820 file(s) [attempted 5820/8690 = 66%, 95 KB/s], Decompressed: 580
+2026-11-30T07:30:24.2057710Z Downloaded: 5962 file(s) [attempted 5962/8690 = 68%, 466 KB/s], Decompressed: 580
+2026-11-30T07:30:24.3102478Z Downloaded: 6066 file(s) [attempted 6066/8690 = 69%, 1000 KB/s], Decompressed: 580
+2026-11-30T07:30:24.4099881Z Downloaded: 6169 file(s) [attempted 6169/8690 = 70%, 422 KB/s], Decompressed: 580
+2026-11-30T07:30:24.5169622Z Downloaded: 6273 file(s) [attempted 6273/8690 = 72%, 742 KB/s], Decompressed: 580
+2026-11-30T07:30:24.6194837Z Downloaded: 6382 file(s) [attempted 6382/8690 = 73%, 142 KB/s], Decompressed: 580
+2026-11-30T07:30:24.7167429Z Downloaded: 6444 file(s) [attempted 6444/8690 = 74%, 371 KB/s], Decompressed: 580
+2026-11-30T07:30:24.8214985Z Downloaded: 6555 file(s) [attempted 6555/8690 = 75%, 1656 KB/s], Decompressed: 580
+2026-11-30T07:30:24.9189036Z Downloaded: 6671 file(s) [attempted 6671/8690 = 76%, 1703 KB/s], Decompressed: 580
+2026-11-30T07:30:25.0287619Z Downloaded: 6795 file(s) [attempted 6795/8690 = 78%, 1318 KB/s], Decompressed: 580
+2026-11-30T07:30:25.1307663Z Downloaded: 6919 file(s) [attempted 6919/8690 = 79%, 483 KB/s], Decompressed: 580
+2026-11-30T07:30:25.2320540Z Downloaded: 7033 file(s) [attempted 7033/8690 = 80%, 158 KB/s], Decompressed: 580
+2026-11-30T07:30:25.3421217Z Downloaded: 7159 file(s) [attempted 7159/8690 = 82%, 2157 KB/s], Decompressed: 580
+2026-11-30T07:30:25.4347068Z Downloaded: 7286 file(s) [attempted 7286/8690 = 83%, 1902 KB/s], Decompressed: 580
+2026-11-30T07:30:25.5382177Z Downloaded: 7382 file(s) [attempted 7382/8690 = 84%, 3470 KB/s], Decompressed: 580
+2026-11-30T07:30:25.6475342Z Downloaded: 7501 file(s) [attempted 7501/8690 = 86%, 2079 KB/s], Decompressed: 580
+2026-11-30T07:30:25.7466098Z Downloaded: 7619 file(s) [attempted 7619/8690 = 87%, 283 KB/s], Decompressed: 580
+2026-11-30T07:30:25.8467897Z Downloaded: 7748 file(s) [attempted 7748/8690 = 89%, 586 KB/s], Decompressed: 580
+2026-11-30T07:30:25.9506723Z Downloaded: 7877 file(s) [attempted 7877/8690 = 90%, 326 KB/s], Decompressed: 580
+2026-11-30T07:30:26.0500452Z Downloaded: 7974 file(s) [attempted 7974/8690 = 91%, 4936 KB/s], Decompressed: 580
+2026-11-30T07:30:26.1497784Z Downloaded: 8083 file(s) [attempted 8083/8690 = 93%, 868 KB/s], Decompressed: 580
+2026-11-30T07:30:26.2497563Z Downloaded: 8196 file(s) [attempted 8196/8690 = 94%, 313 KB/s], Decompressed: 580
+2026-11-30T07:30:26.3513293Z Downloaded: 8316 file(s) [attempted 8316/8690 = 95%, 2531 KB/s], Decompressed: 580
+2026-11-30T07:30:26.4564533Z Downloaded: 8454 file(s) [attempted 8454/8690 = 97%, 178 KB/s], Decompressed: 580
+2026-11-30T07:30:26.5597707Z Downloaded: 8541 file(s) [attempted 8541/8690 = 98%, 1705 KB/s], Decompressed: 580
+2026-11-30T07:30:26.6317741Z Downloaded: 8678 file(s) [attempted 8678/8690 = 99%, 246 KB/s], Decompressed: 580
+2026-11-30T07:30:26.6318672Z Downloaded: 8690 file(s) [attempted 8690/8690 = 100%, 246 KB/s], Decompressed: 580
+2026-11-30T07:30:49.0608637Z Decompressed 8690 file(s)
+2026-11-30T07:30:49.0609131Z Already decompressed 8690 file(s)
+2026-11-30T07:30:50.1907820Z ✔ [22/38] Built FormalConjecturesForMathlib.Lean.Elab.InfoTree.Util (467ms)
+2026-11-30T07:30:50.4917610Z ✔ [23/38] Built FormalConjecturesUtil.Linters.CopyrightLinter (722ms)
+2026-11-30T07:30:51.0947817Z ✔ [24/38] Built FormalConjecturesUtil.Linters.ImportLinter (1.3s)
+2026-11-30T07:30:51.2925902Z ✔ [26/38] Built FormalConjecturesUtil.Linters.LatexDocstringLinter (1.1s)
+2026-11-30T07:30:51.4937823Z ✔ [27/38] Built FormalConjecturesUtil.Attributes.AMS (1.7s)
+2026-11-30T07:30:51.6946853Z ✔ [28/40] Built FormalConjecturesUtil.Linters.ModuleDocstringLinter (1.2s)
+2026-11-30T07:30:51.8943890Z ✔ [29/68] Built FormalConjecturesUtil.Linters.StubLinter (855ms)
+2026-11-30T07:30:51.9957700Z ✔ [58/229] Built FormalConjecturesForMathlib.Tactic.Linter.Term (708ms)
+2026-11-30T07:30:52.1939596Z ✔ [372/594] Built FormalConjecturesUtil.Linters.NamespaceLinter (701ms)
+2026-11-30T07:30:52.6952110Z ✔ [1520/1771] Built FormalConjecturesUtil.Linters.ExistsImplicationLinter (698ms)
+2026-11-30T07:30:55.0058326Z ✔ [6876/7073] Built FormalConjecturesUtil.Attributes.Basic (3.3s)
+2026-11-30T07:30:56.4029009Z ✔ [7068/7080] Built FormalConjecturesUtil.Linters.CategoryDocstringLinter (1.4s)
+2026-11-30T07:30:56.9026421Z ✔ [7383/7473] Built FormalConjecturesUtil.Linters.CategoryLinter (1.9s)
+2026-11-30T07:30:57.0023416Z ✔ [7469/7632] Built FormalConjecturesUtil.Linters.FormalProofLinter (1.9s)
+2026-11-30T07:30:57.2028363Z ✔ [7807/8030] Built FormalConjecturesUtil.Linters.AMSLinter (2.2s)
+2026-11-30T07:30:58.7107907Z ✔ [8720/8729] Built FormalConjecturesForMathlib.Algebra.GCDMonoid.Finset (1.2s)
+2026-11-30T07:30:58.7157836Z ✔ [8721/8729] Built FormalConjecturesForMathlib.Algebra.GradedMonoid (1.2s)
+2026-11-30T07:30:58.7159614Z ✔ [8722/8729] Built FormalConjecturesForMathlib.Algebra.Group.Action.Pointwise.Set.Basic (1.1s)
+2026-11-30T07:30:59.3107966Z ✔ [8723/8730] Built FormalConjecturesForMathlib.Order.Filter.atTopBot.Finset (1.2s)
+2026-11-30T07:30:59.7114420Z ✔ [8724/8731] Built FormalConjecturesForMathlib.Algebra.Group.Indicator (1.0s)
+2026-11-30T07:31:00.0107953Z ✔ [8725/8731] Built FormalConjecturesForMathlib.Algebra.Group.Pointwise.Finset.Basic (1.3s)
+2026-11-30T07:31:01.3129037Z ✔ [8726/8732] Built FormalConjecturesForMathlib.Algebra.MvPolynomial.PoissonBracket (1.0s)
+2026-11-30T07:31:01.7208046Z ✔ [8727/8733] Built FormalConjecturesForMathlib.Algebra.MvPolynomial.RegularFunction (1.7s)
+2026-11-30T07:31:04.4237939Z ✔ [8728/8733] Built FormalConjecturesForMathlib.Algebra.Polynomial.Algebra (2.8s)
+2026-11-30T07:31:04.6228152Z ✔ [8729/8735] Built FormalConjecturesForMathlib.Algebra.Group.GrowthFunction (4.0s)
+2026-11-30T07:31:05.1233309Z ✔ [8730/8736] Built FormalConjecturesForMathlib.Algebra.Homology.DerivedCategory.Ext.GradedAlgebra (6.4s)
+2026-11-30T07:31:05.3247752Z ✔ [8731/8737] Built FormalConjecturesForMathlib.Algebra.Order.Group.Pointwise.Interval (3.0s)
+2026-11-30T07:31:05.9248040Z ✔ [8732/8738] Built FormalConjecturesForMathlib.Algebra.Polynomial.Basic (1.5s)
+2026-11-30T07:31:06.2257856Z ✔ [8733/8739] Built FormalConjecturesForMathlib.Algebra.Polynomial.HasseDeriv (1.5s)
+2026-11-30T07:31:06.9257692Z ✔ [8734/8742] Built FormalConjecturesForMathlib.Algebra.Polynomial.Irreducible (1.8s)
+2026-11-30T07:31:06.9267309Z ✔ [8735/8742] Built FormalConjecturesForMathlib.Algebra.Powerfree (1.6s)
+2026-11-30T07:31:07.8288103Z ✔ [8736/8743] Built FormalConjecturesForMathlib.Algebra.Ring.PythagorasNumber (1.6s)
+2026-11-30T07:31:08.6317810Z ✔ [8737/8743] Built FormalConjecturesForMathlib.Algebra.QuadraticAlgebra.Instances (2.6s)
+2026-11-30T07:31:09.0297729Z ✔ [8738/8747] Built FormalConjecturesForMathlib.Algebra.WeylAlgebra (2.2s)
+2026-11-30T07:31:09.5301176Z ✔ [8739/8748] Built FormalConjecturesForMathlib.AlgebraicGeometry.EllipticCurve.MinimalDiscriminant (2.6s)
+2026-11-30T07:31:10.0387840Z ✔ [8740/8749] Built FormalConjecturesForMathlib.AlgebraicGeometry.EllipticCurve.Regulator (2.2s)
+2026-11-30T07:31:11.4428232Z ✔ [8741/8749] Built FormalConjecturesForMathlib.AlgebraicGeometry.EllipticCurve.Tamagawa (2.9s)
+2026-11-30T07:31:12.2431598Z ✔ [8742/8750] Built FormalConjecturesForMathlib.FieldTheory.AbsoluteGaloisGroup (3.2s)
+2026-11-30T07:31:12.4447860Z ✔ [8743/8750] Built FormalConjecturesForMathlib.AlgebraicGeometry.ProjectiveSpace (2.0s)
+2026-11-30T07:31:12.7468190Z ✔ [8744/8751] Built FormalConjecturesForMathlib.AlgebraicGeometry.EllipticCurve.GlobalPeriod (2.8s)
+2026-11-30T07:31:14.0487754Z ✔ [8745/8751] Built FormalConjecturesForMathlib.AlgebraicGeometry.VectorBundle (2.6s)
+2026-11-30T07:31:14.3478011Z ✔ [8746/8754] Built FormalConjecturesForMathlib.Analysis.Asymptotics.Basic (2.0s)
+2026-11-30T07:31:15.0468252Z ✔ [8747/8754] Built FormalConjecturesForMathlib.Analysis.Equidistribution.ModOne (2.3s)
+2026-11-30T07:31:15.7497979Z ✔ [8748/8756] Built FormalConjecturesForMathlib.RepresentationTheory.Homological.ContCohomology.Sha (3.3s)
+2026-11-30T07:31:16.0480928Z ✔ [8749/8757] Built FormalConjecturesForMathlib.Topology.Algebra.InfiniteSum.Group (1.7s)
+2026-11-30T07:31:17.2537855Z ✔ [8750/8757] Built FormalConjecturesForMathlib.Topology.Algebra.InfiniteSum.Order (2.1s)
+2026-11-30T07:31:17.4531056Z ✔ [8751/8758] Built FormalConjecturesForMathlib.Analysis.Fourier.SpectralSets (3.5s)
+2026-11-30T07:31:17.7534101Z ✔ [8752/8759] Built FormalConjecturesForMathlib.Analysis.Matrix.Spectrum (1.0s)
+2026-11-30T07:31:19.0546968Z ✔ [8753/8759] Built FormalConjecturesForMathlib.Analysis.Real.Cardinality (1.6s)
+2026-11-30T07:31:19.3601894Z ✔ [8754/8760] Built FormalConjecturesForMathlib.AlgebraicGeometry.EllipticCurve.TateShafarevich (3.3s)
+2026-11-30T07:31:20.4638388Z ✔ [8755/8761] Built FormalConjecturesForMathlib.Analysis.MvPolynomial.MahlerMeasure (3.2s)
+2026-11-30T07:31:20.6637952Z ✔ [8756/8762] Built FormalConjecturesForMathlib.Analysis.HasGaps (2.9s)
+2026-11-30T07:31:21.1768072Z ✔ [8757/8762] Built FormalConjecturesForMathlib.Analysis.SpecialFunctions.AdditiveCharacter (2.1s)
+2026-11-30T07:31:23.1818165Z ✔ [8758/8765] Built FormalConjecturesForMathlib.Analysis.SpecialFunctions.Log.Basic (3.8s)
+2026-11-30T07:31:23.8817953Z ✔ [8759/8766] Built FormalConjecturesForMathlib.Analysis.SpecialFunctions.NthRoot (3.2s)
+2026-11-30T07:31:24.1807967Z ✔ [8760/8767] Built FormalConjecturesForMathlib.Combinatorics.AP.Basic (3.0s)
+2026-11-30T07:31:24.4928073Z ✔ [8761/8768] Built FormalConjecturesForMathlib.Analysis.SpecialFunctions.LogIntegral (4.1s)
+2026-11-30T07:31:24.8938174Z ✔ [8762/8769] Built FormalConjecturesForMathlib.Order.Filter.Cofinite (1.7s)
+2026-11-30T07:31:25.6935109Z ✔ [8763/8769] Built FormalConjecturesForMathlib.Combinatorics.Additive.Convolution (1.8s)
+2026-11-30T07:31:25.8938048Z ✔ [8764/8769] Built FormalConjecturesForMathlib.Combinatorics.Additive.DifferenceBasis (1.3s)
+2026-11-30T07:31:27.0968055Z ✔ [8765/8772] Built FormalConjecturesForMathlib.Combinatorics.Additive.RestrictedSumset (1.3s)
+2026-11-30T07:31:27.1957992Z ✔ [8766/8773] Built FormalConjecturesForMathlib.Combinatorics.Additive.GowersNorm (2.3s)
+2026-11-30T07:31:28.7012360Z ✔ [8767/8774] Built FormalConjecturesForMathlib.Combinatorics.SetFamily.VCDim (1.6s)
+2026-11-30T07:31:29.5049768Z ✔ [8768/8774] Built FormalConjecturesForMathlib.Combinatorics.Additive.Basis (3.8s)
+2026-11-30T07:31:30.9077944Z ✔ [8769/8775] Built FormalConjecturesForMathlib.Combinatorics.Digraph.Tournament (2.2s)
+2026-11-30T07:31:31.2137915Z ✔ [8770/8776] Built FormalConjecturesForMathlib.Combinatorics.Additive.Coset (7.0s)
+2026-11-30T07:31:33.0207966Z ✔ [8771/8776] Built FormalConjecturesForMathlib.Combinatorics.DistinctSubsetProducts (2.1s)
+2026-11-30T07:31:33.1298038Z ✔ [8772/8780] Built FormalConjecturesForMathlib.Combinatorics.Enumerative.Partition.Basic (1.9s)
+2026-11-30T07:31:34.4317960Z ✔ [8773/8782] Built FormalConjecturesForMathlib.Combinatorics.SetFamily.PropertyB (1.3s)
+2026-11-30T07:31:35.0428168Z ✔ [8774/8785] Built FormalConjecturesForMathlib.Combinatorics.Additive.VCDim (5.5s)
+2026-11-30T07:31:35.0431786Z ✔ [8775/8785] Built FormalConjecturesForMathlib.Combinatorics.Hypergraph.Basic (2.1s)
+2026-11-30T07:31:35.9451123Z ✔ [8776/8785] Built FormalConjecturesForMathlib.Combinatorics.LatinSquare (1.5s)
+2026-11-30T07:31:36.8477988Z ✔ [8777/8787] Built FormalConjecturesForMathlib.Combinatorics.Hypergraph.Finite (1.8s)
+2026-11-30T07:31:36.9490134Z ✔ [8778/8787] Built FormalConjecturesForMathlib.Combinatorics.Basic (9.8s)
+2026-11-30T07:31:37.2515712Z ✔ [8779/8787] Built FormalConjecturesForMathlib.Combinatorics.Ramsey (1.4s)
+2026-11-30T07:31:37.5517928Z ✔ [8780/8787] Built FormalConjecturesForMathlib.Combinatorics.LimitObjects.Graphon (2.6s)
+2026-11-30T07:31:38.3539033Z ✔ [8781/8789] Built FormalConjecturesForMathlib.Combinatorics.Hypergraph.Uniform (1.5s)
+2026-11-30T07:31:38.8558237Z ✔ [8782/8789] Built FormalConjecturesForMathlib.Combinatorics.SetFamily.Sunflower (1.3s)
+2026-11-30T07:31:38.9550059Z ✔ [8783/8790] Built FormalConjecturesForMathlib.Combinatorics.Hypergraph.Extremal (2.0s)
+2026-11-30T07:31:39.1552672Z ✔ [8784/8790] Built FormalConjecturesForMathlib.Combinatorics.Roommates (1.8s)
+2026-11-30T07:31:40.5607828Z ✔ [8785/8793] Built FormalConjecturesForMathlib.Combinatorics.Ramsey.Diagonal (2.2s)
+2026-11-30T07:31:40.6598127Z ✔ [8786/8794] Built FormalConjecturesForMathlib.Combinatorics.SetTheory.PartitionRelation (1.6s)
+2026-11-30T07:31:40.7618015Z ✔ [8787/8795] Built FormalConjecturesForMathlib.Data.Set.Triplewise (1.8s)
+2026-11-30T07:31:41.1638226Z ✔ [8788/8796] Built FormalConjecturesForMathlib.Combinatorics.LimitObjects.Tournamenton (2.3s)
+2026-11-30T07:31:41.8688070Z ✔ [8789/8796] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Balanced (1.2s)
+2026-11-30T07:31:42.0698119Z ✔ [8790/8797] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Boundary (1.3s)
+2026-11-30T07:31:42.4698071Z ✔ [8791/8798] Built FormalConjecturesForMathlib.Combinatorics.SetFamily.UnionFree (1.3s)
+2026-11-30T07:31:42.8708090Z ✔ [8792/8799] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Degrees (2.2s)
+2026-11-30T07:31:43.4718095Z ✔ [8793/8800] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Circumference (1.4s)
+2026-11-30T07:31:43.7717808Z ✔ [8794/8801] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Chordal (1.9s)
+2026-11-30T07:31:44.2741519Z ✔ [8795/8803] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Clique (1.9s)
+2026-11-30T07:31:44.2757702Z ✔ [8796/8803] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Coloring.List (1.5s)
+2026-11-30T07:31:45.0748278Z ✔ [8797/8803] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.AnnihilationNumber (1.6s)
+2026-11-30T07:31:45.1742042Z ✔ [8798/8804] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.CompleteGraphEdgeCount (1.3s)
+2026-11-30T07:31:46.4827830Z ✔ [8799/8805] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Connectivity (2.1s)
+2026-11-30T07:31:46.9837826Z ✔ [8800/8807] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Cvetkovic (1.9s)
+2026-11-30T07:31:46.9867232Z ✔ [8801/8807] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Cycle (1.8s)
+2026-11-30T07:31:47.8858149Z ✔ [8802/8808] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.CycleRank (1.4s)
+2026-11-30T07:31:47.9962181Z ✔ [8803/8808] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Coloring.Vertex (3.7s)
+2026-11-30T07:31:48.0987642Z ✔ [8804/8811] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Decomposition (1.1s)
+2026-11-30T07:31:48.3997920Z ✔ [8805/8812] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Degeneracy (1.3s)
+2026-11-30T07:31:49.1017713Z ✔ [8806/8813] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.DiamExtra (1.2s)
+2026-11-30T07:31:49.7047992Z ✔ [8807/8815] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Domination (1.7s)
+2026-11-30T07:31:49.7097286Z ✔ [8808/8815] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.EdgeColouring (1.3s)
+2026-11-30T07:31:50.5048145Z ✔ [8809/8816] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.FractionalAlpha (1.3s)
+2026-11-30T07:31:51.1037781Z ✔ [8810/8817] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.HarmonicIndex (1.4s)
+2026-11-30T07:31:51.2078053Z ✔ [8811/8818] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.VertexDistance (3.1s)
+2026-11-30T07:31:51.8078177Z ✔ [8812/8819] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.FractionalChromaticNumber (2.2s)
+2026-11-30T07:31:52.3080764Z ✔ [8813/8819] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.HomDensity (1.8s)
+2026-11-30T07:31:52.5075108Z ✔ [8814/8819] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Hypercube (1.3s)
+2026-11-30T07:31:53.1087811Z ✔ [8815/8821] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Homogeneous (1.9s)
+2026-11-30T07:31:53.7127808Z ✔ [8816/8824] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Eccentricity (1.9s)
+2026-11-30T07:31:54.0107895Z ✔ [8817/8825] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Independence (1.7s)
+2026-11-30T07:31:54.2106933Z ✔ [8818/8826] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Induced (1.7s)
+2026-11-30T07:31:55.2127896Z ✔ [8819/8827] Built FormalConjecturesForMathlib.Data.Finset.Card (1.5s)
+2026-11-30T07:31:55.4157814Z ✔ [8820/8828] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.LargestInducedTree (2.4s)
+2026-11-30T07:31:56.5207919Z ✔ [8821/8828] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Matching (2.3s)
+2026-11-30T07:31:57.1227866Z ✔ [8822/8829] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Johnson (1.6s)
+2026-11-30T07:31:57.4203720Z ✔ [8823/8829] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.LovaszTheta (3.4s)
+2026-11-30T07:31:57.6229445Z ✔ [8824/8830] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Mycielski (2.4s)
+2026-11-30T07:31:58.0258701Z ✔ [8825/8831] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.PathCover (1.6s)
+2026-11-30T07:31:59.2377787Z ✔ [8826/8832] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Prod (1.6s)
+2026-11-30T07:31:59.3357899Z ✔ [8827/8833] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Petersen (1.9s)
+2026-11-30T07:31:59.5356537Z ✔ [8828/8834] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.QuasiLineGraph (1.5s)
+2026-11-30T07:31:59.7368169Z ✔ [8829/8835] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.InducedTreeNeighborhood (2.6s)
+2026-11-30T07:32:00.6401316Z ✔ [8830/8836] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Ramsey (1.4s)
+2026-11-30T07:32:00.7402276Z ✔ [8831/8837] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Residue (1.5s)
+2026-11-30T07:32:01.0407864Z ✔ [8832/8838] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.SizeRamsey (1.3s)
+2026-11-30T07:32:01.2417899Z ✔ [8833/8839] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Saturation (1.7s)
+2026-11-30T07:32:02.0416824Z ✔ [8834/8842] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.SpanningTree (1.5s)
+2026-11-30T07:32:02.0447642Z ✔ [8835/8842] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.SubgraphIsomorphism (1.2s)
+2026-11-30T07:32:02.4428085Z ✔ [8836/8843] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.Temperature (1.2s)
+2026-11-30T07:32:02.9478991Z ✔ [8837/8844] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.SzegedIndex (1.9s)
+2026-11-30T07:32:03.3538080Z ✔ [8838/8845] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.TotalColouring (1.3s)
+2026-11-30T07:32:03.7514022Z ✔ [8839/8847] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.WellTotallyDominated (1.2s)
+2026-11-30T07:32:04.0520044Z ✔ [8840/8848] Built FormalConjecturesForMathlib.Geometry.Euclidean (1.0s)
+2026-11-30T07:32:04.8527699Z ✔ [8841/8849] Built FormalConjecturesForMathlib.Combinatorics.YoungDiagram (1.1s)
+2026-11-30T07:32:05.1557803Z ✔ [8842/8849] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.WienerIndex (2.2s)
+2026-11-30T07:32:05.3567942Z ✔ [8843/8851] Built FormalConjecturesForMathlib.Computability.AutomaticSequence (1.3s)
+2026-11-30T07:32:06.9627869Z ✔ [8844/8853] Built FormalConjecturesForMathlib.Combinatorics.StableMarriage (3.6s)
+2026-11-30T07:32:06.9636983Z ✔ [8845/8853] Built FormalConjecturesForMathlib.Computability.DFA (1.6s)
+2026-11-30T07:32:07.4625707Z ✔ [8846/8854] Built FormalConjecturesForMathlib.Computability.BitstringEncoding (2.3s)
+2026-11-30T07:32:07.5648416Z ✔ [8847/8855] Built FormalConjecturesForMathlib.Combinatorics.SimpleGraph.UnitDistancePlaneGraph (2.7s)
+2026-11-30T07:32:08.1647624Z ✔ [8848/8856] Built FormalConjecturesForMathlib.Computability.Primrec (1.2s)
+2026-11-30T07:32:08.7643158Z ✔ [8849/8857] Built FormalConjecturesForMathlib.Computability.TuringMachine.PostTuringMachine (1.3s)
+2026-11-30T07:32:08.9648100Z ✔ [8850/8858] Built FormalConjecturesForMathlib.Computability.Complexity (1.4s)
+2026-11-30T07:32:08.9677309Z ✔ [8851/8858] Built FormalConjecturesForMathlib.Data.Bool.Basic (767ms)
+2026-11-30T07:32:09.9696025Z ✔ [8852/8859] Built FormalConjecturesForMathlib.Combinatorics.StableMarriage.Unbalanced (3.0s)
+2026-11-30T07:32:10.2737046Z ✔ [8853/8860] Built FormalConjecturesForMathlib.Data.Finset.Powerset (1.5s)
+2026-11-30T07:32:10.9787716Z ✔ [8854/8861] Built FormalConjecturesForMathlib.Data.Finset.Prod (1.0s)
+2026-11-30T07:32:11.4827933Z ✔ [8855/8864] Built FormalConjecturesForMathlib.Computability.TuringMachine.BusyBeavers (2.5s)
+2026-11-30T07:32:11.4857323Z ✔ [8856/8864] Built FormalConjecturesForMathlib.Data.Finset.ReciprocalSum (1.5s)
+2026-11-30T07:32:11.4870759Z ✔ [8857/8864] Built FormalConjecturesForMathlib.Data.Int.IntermediateValue (1.2s)
+2026-11-30T07:32:11.8847656Z ✔ [8858/8865] Built FormalConjecturesForMathlib.Data.Int.Order.Basic (891ms)
+2026-11-30T07:32:12.2857832Z ✔ [8859/8865] Built FormalConjecturesForMathlib.Data.Nat.Init (780ms)
+2026-11-30T07:32:12.9857850Z ✔ [8860/8866] Built FormalConjecturesForMathlib.Data.Nat.Factorization.Basic (1.5s)
+2026-11-30T07:32:13.2911157Z ✔ [8861/8867] Built FormalConjecturesForMathlib.Data.Nat.Full (1.8s)
+2026-11-30T07:32:14.1920216Z ✔ [8862/8868] Built FormalConjecturesForMathlib.Data.Nat.MaxPrimeFac (1.9s)
+2026-11-30T07:32:14.5957798Z ✔ [8863/8869] Built FormalConjecturesForMathlib.Data.Nat.Prime.Composite (1.3s)
+2026-11-30T07:32:15.2957996Z ✔ [8864/8870] Built FormalConjecturesForMathlib.Data.Nat.Prime.Defs (1.1s)
+2026-11-30T07:32:15.6969219Z ✔ [8865/8871] Built FormalConjecturesForMathlib.Computability.TuringMachine.Notation (3.8s)
+2026-11-30T07:32:15.8998576Z ✔ [8866/8872] Built FormalConjecturesForMathlib.Data.Nat.Prime.Finset (1.3s)
+2026-11-30T07:32:16.1024841Z ✔ [8867/8873] Built FormalConjecturesForMathlib.Data.Nat.PerfectPower (3.0s)
+2026-11-30T07:32:16.4037870Z ✔ [8868/8874] Built FormalConjecturesForMathlib.Data.Nat.Prime.Infinite (1.2s)
+2026-11-30T07:32:17.9077700Z ✔ [8869/8874] Built FormalConjecturesForMathlib.Data.Real.NearestInt (1.4s)
+2026-11-30T07:32:18.1064398Z ✔ [8870/8876] Built FormalConjecturesForMathlib.Data.Nat.Prime.Nth (2.5s)
+2026-11-30T07:32:18.4167555Z ✔ [8871/8878] Built FormalConjecturesForMathlib.Data.Real.Constants (2.4s)
+2026-11-30T07:32:19.0157766Z ✔ [8872/8879] Built FormalConjecturesForMathlib.Data.Nat.Squarefree (3.1s)
+2026-11-30T07:32:19.2257954Z ✔ [8873/8880] Built FormalConjecturesForMathlib.Data.Set.CountUpTo (1.4s)
+2026-11-30T07:32:19.5247877Z ✔ [8874/8881] Built FormalConjecturesForMathlib.Data.Set.Interval (1.4s)
+2026-11-30T07:32:19.8279219Z ✔ [8875/8882] Built FormalConjecturesForMathlib.Order.Interval.Finset.Basic (1.4s)
+2026-11-30T07:32:20.3289198Z ✔ [8876/8883] Built FormalConjecturesForMathlib.Order.Interval.Finset.Nat (1.3s)
+2026-11-30T07:32:20.4307863Z ✔ [8877/8883] Built FormalConjecturesForMathlib.Data.Sym.Sym2 (1.2s)
+2026-11-30T07:32:20.8308103Z ✔ [8878/8884] Built FormalConjecturesForMathlib.Data.ZMod.Fp (1.3s)
+2026-11-30T07:32:21.0307794Z ✔ [8879/8884] Built FormalConjecturesForMathlib.Data.ZMod.PerfectDifferenceSet (1.2s)
+2026-11-30T07:32:22.9420470Z ✔ [8880/8886] Built FormalConjecturesForMathlib.FieldTheory.MvRatFunc.Defs (1.9s)
+2026-11-30T07:32:23.2458162Z ✔ [8881/8890] Built FormalConjecturesForMathlib.Dynamics.SymbolicDynamics.BlockComplexity (2.0s)
+2026-11-30T07:32:24.9578594Z ✔ [8882/8892] Built FormalConjecturesForMathlib.Data.Set.Density (4.5s)
+2026-11-30T07:32:24.9597591Z ✔ [8883/8892] Built FormalConjecturesForMathlib.Geometry.Group.WordProd (2.0s)
+2026-11-30T07:32:25.2577803Z ✔ [8884/8892] Built FormalConjecturesForMathlib.FieldTheory.MilnorKTheory (4.5s)
+2026-11-30T07:32:26.1608207Z ✔ [8885/8892] Built FormalConjecturesForMathlib.Topology.MetricSpace.GromovProduct (2.9s)
+2026-11-30T07:32:26.7697693Z ✔ [8886/8895] Built FormalConjecturesForMathlib.Geometry.Metric (1.8s)
+2026-11-30T07:32:27.1697848Z ✔ [8887/8895] Built FormalConjecturesForMathlib.Geometry.Group.WordMetric (1.8s)
+2026-11-30T07:32:27.8714808Z ✔ [8888/8896] Built FormalConjecturesForMathlib.Geometry.Manifold.LieGroupPresentation (2.9s)
+2026-11-30T07:32:28.4778063Z ✔ [8889/8897] Built FormalConjecturesForMathlib.Logic.Equiv.Fin.Rotate (1.3s)
+2026-11-30T07:32:28.7807927Z ✔ [8890/8898] Built FormalConjecturesForMathlib.Topology.MetricSpace.Hyperbolic (1.0s)
+2026-11-30T07:32:31.0876848Z ✔ [8891/8898] Built FormalConjecturesForMathlib.GroupTheory.DerivedLength (2.6s)
+2026-11-30T07:32:31.1891410Z ✔ [8892/8899] Built FormalConjecturesForMathlib.Geometry.«3d» (3.3s)
+2026-11-30T07:32:32.6957720Z ✔ [8893/8899] Built FormalConjecturesForMathlib.GroupTheory.ElementOrders (1.7s)
+2026-11-30T07:32:33.1957711Z ✔ [8894/8900] Built FormalConjecturesForMathlib.Geometry.Group.Hyperbolic (2.0s)
+2026-11-30T07:32:35.1008104Z ✔ [8895/8901] Built FormalConjecturesForMathlib.GroupTheory.GroupAction.MovedPoints (1.9s)
+2026-11-30T07:32:35.6977771Z ✔ [8896/8902] Built FormalConjecturesForMathlib.GroupTheory.GroupAction.InvolutionFixedPoints (3.0s)
+2026-11-30T07:32:36.7007932Z ✔ [8897/8903] Built FormalConjecturesForMathlib.GroupTheory.GroupAction.OrbitCounts (1.6s)
+2026-11-30T07:32:36.9008109Z ✔ [8898/8904] Built FormalConjecturesForMathlib.Geometry.«2d» (8.1s)
+2026-11-30T07:32:37.3997931Z ✔ [8899/8905] Built FormalConjecturesForMathlib.GroupTheory.GroupAction.TransitivityDegree (1.6s)
+2026-11-30T07:32:38.1997912Z ✔ [8900/8906] Built FormalConjecturesForMathlib.GroupTheory.PrimeDivisors (1.5s)
+2026-11-30T07:32:38.2996048Z ✔ [8901/8907] Built FormalConjecturesForMathlib.GroupTheory.RationalClasses (1.4s)
+2026-11-30T07:32:38.9020516Z ✔ [8902/8908] Built FormalConjecturesForMathlib.GroupTheory.SubgroupCounts (1.6s)
+2026-11-30T07:32:39.9039941Z ✔ [8903/8909] Built FormalConjecturesForMathlib.GroupTheory.Torsion (1.7s)
+2026-11-30T07:32:40.4050227Z ✔ [8904/8910] Built FormalConjecturesForMathlib.LinearAlgebra.AffineSpace.Simplex.Basic (1.4s)
+2026-11-30T07:32:41.6128409Z ✔ [8905/8913] Built FormalConjecturesForMathlib.InformationTheory.FiniteEntropy (3.4s)
+2026-11-30T07:32:41.8117946Z ✔ [8906/8915] Built FormalConjecturesForMathlib.LinearAlgebra.GeneralLinearGroup (1.9s)
+2026-11-30T07:32:42.6108097Z ✔ [8907/8915] Built FormalConjecturesForMathlib.LinearAlgebra.QuadraticForm.UInvariant (2.3s)
+2026-11-30T07:32:43.4127952Z ✔ [8908/8916] Built FormalConjecturesForMathlib.ModelTheory.Encoding (1.8s)
+2026-11-30T07:32:43.6127930Z ✔ [8909/8917] Built FormalConjecturesForMathlib.LinearAlgebra.SpecialLinearGroup (1.8s)
+2026-11-30T07:32:44.4120278Z ✔ [8910/8917] Built FormalConjecturesForMathlib.NumberTheory.AdditionChain (1.8s)
+2026-11-30T07:32:44.6125702Z ✔ [8911/8917] Built FormalConjecturesForMathlib.NumberTheory.AdditiveComplement (1.1s)
+2026-11-30T07:32:44.7137531Z ✔ [8912/8918] Built FormalConjecturesForMathlib.Geometry.OrdinaryLines (18s)
+2026-11-30T07:32:45.7176190Z ✔ [8913/8919] Built FormalConjecturesForMathlib.ModelTheory.Real (2.1s)
+2026-11-30T07:32:46.1159373Z ✔ [8914/8920] Built FormalConjecturesForMathlib.ModelTheory.Decidability (1.7s)
+2026-11-30T07:32:46.2188108Z ✔ [8915/8920] Built FormalConjecturesForMathlib.NumberTheory.AlmostPrime (1.5s)
+2026-11-30T07:32:47.1224376Z ✔ [8916/8922] Built FormalConjecturesForMathlib.NumberTheory.AdditivelyComplete (2.5s)
+2026-11-30T07:32:47.2226073Z ✔ [8917/8926] Built FormalConjecturesForMathlib.NumberTheory.Amicable (1.5s)
+2026-11-30T07:32:48.3327879Z ✔ [8918/8927] Built FormalConjecturesForMathlib.NumberTheory.AntichainPowers (2.2s)
+2026-11-30T07:32:48.8338147Z ✔ [8919/8928] Built FormalConjecturesForMathlib.NumberTheory.ArithmeticFunction.PrimeSeries (2.6s)
+2026-11-30T07:32:48.9315805Z ✔ [8920/8929] Built FormalConjecturesForMathlib.NumberTheory.NormalNumber (1.8s)
+2026-11-30T07:32:50.3358075Z ✔ [8921/8930] Built FormalConjecturesForMathlib.NumberTheory.BeurlingPrimes (1.6s)
+2026-11-30T07:32:53.0408192Z ✔ [8922/8930] Built FormalConjecturesForMathlib.NumberTheory.AutomaticNumber (2.6s)
+2026-11-30T07:32:55.2527834Z ✔ [8923/8931] Built FormalConjecturesForMathlib.NumberTheory.Carmichael (6.3s)
+2026-11-30T07:32:55.9527740Z ✔ [8924/8932] Built FormalConjecturesForMathlib.NumberTheory.CoveringSystem (2.9s)
+2026-11-30T07:32:56.0518968Z ✔ [8925/8933] Built FormalConjecturesForMathlib.NumberTheory.AutomorphicForm.BorelJacquet.Subgroups (7.7s)
+2026-11-30T07:32:57.0547920Z ✔ [8926/8934] Built FormalConjecturesForMathlib.NumberTheory.DiophantineApproximation.ZNumber (1.9s)
+2026-11-30T07:32:57.4569594Z ✔ [8927/8935] Built FormalConjecturesForMathlib.NumberTheory.Divisors (1.4s)
+2026-11-30T07:32:57.7607940Z ✔ [8928/8936] Built FormalConjecturesForMathlib.NumberTheory.DirichletCharacter.Basic (1.9s)
+2026-11-30T07:32:58.1618127Z ✔ [8929/8937] Built FormalConjecturesForMathlib.NumberTheory.AutomorphicForm.BorelJacquet.LieDeriv (11s)
+2026-11-30T07:32:58.9637951Z ✔ [8930/8937] Built FormalConjecturesForMathlib.NumberTheory.Harmonic (1.4s)
+2026-11-30T07:32:59.7697862Z ✔ [8931/8938] Built FormalConjecturesForMathlib.NumberTheory.ExpansionEntropy (2.7s)
+2026-11-30T07:32:59.8689269Z ✔ [8932/8939] Built FormalConjecturesForMathlib.NumberTheory.Lacunary (2.1s)
+2026-11-30T07:32:59.9707856Z ✔ [8933/8940] Built FormalConjecturesForMathlib.NumberTheory.LegendreSymbol.Basic (1.8s)
+2026-11-30T07:33:01.5748249Z ✔ [8934/8941] Built FormalConjecturesForMathlib.NumberTheory.NumberField.FundamentalDiscriminant (1.7s)
+2026-11-30T07:33:01.8821927Z ✔ [8935/8942] Built FormalConjecturesForMathlib.NumberTheory.MultiplicativelyIndependent (2.1s)
+2026-11-30T07:33:01.9837872Z ✔ [8936/8943] Built FormalConjecturesForMathlib.NumberTheory.NumberField.Quadratic (2.0s)
+2026-11-30T07:33:03.1857945Z ✔ [8937/8945] Built FormalConjecturesForMathlib.NumberTheory.NumericalSemigroup (1.6s)
+2026-11-30T07:33:03.1877305Z ✔ [8938/8945] Built FormalConjecturesForMathlib.NumberTheory.PerfectNumber (1.3s)
+2026-11-30T07:33:04.1868382Z ✔ [8939/8946] Built FormalConjecturesForMathlib.NumberTheory.PolygonalNumber (1.1s)
+2026-11-30T07:33:04.4877728Z ✔ [8940/8947] Built FormalConjecturesForMathlib.NumberTheory.PracticalNumbers (1.3s)
+2026-11-30T07:33:04.5869436Z ✔ [8941/8948] Built FormalConjecturesForMathlib.NumberTheory.PisotNumber (2.6s)
+2026-11-30T07:33:05.8917781Z ✔ [8942/8949] Built FormalConjecturesForMathlib.NumberTheory.PrimeGap (1.7s)
+2026-11-30T07:33:06.0927824Z ✔ [8943/8951] Built FormalConjecturesForMathlib.NumberTheory.PrimesInAP (1.6s)
+2026-11-30T07:33:06.0957141Z ✔ [8944/8951] Built FormalConjecturesForMathlib.NumberTheory.Primitive (1.5s)
+2026-11-30T07:33:07.0918169Z ✔ [8945/8952] Built FormalConjecturesForMathlib.NumberTheory.PrimitivePrimeDivisor (1.1s)
+2026-11-30T07:33:07.3920597Z ✔ [8946/8953] Built FormalConjecturesForMathlib.NumberTheory.Refactorable (1.4s)
+2026-11-30T07:33:08.1957994Z ✔ [8947/8954] Built FormalConjecturesForMathlib.NumberTheory.SierpinskiNumber (1.1s)
+2026-11-30T07:33:08.5967842Z ✔ [8948/8955] Built FormalConjecturesForMathlib.NumberTheory.RiemannZetaZeros (2.5s)
+2026-11-30T07:33:09.2025473Z ✔ [8949/8956] Built FormalConjecturesForMathlib.NumberTheory.SmoothScale (1.8s)
+2026-11-30T07:33:09.8026926Z ✔ [8950/8957] Built FormalConjecturesForMathlib.NumberTheory.Untouchable (1.6s)
+2026-11-30T07:33:10.7065947Z ✔ [8951/8958] Built FormalConjecturesForMathlib.Order.Bounds.Basic (945ms)
+2026-11-30T07:33:11.0069421Z ✔ [8952/8959] Built FormalConjecturesForMathlib.NumberTheory.WieferichPrime (1.7s)
+2026-11-30T07:33:11.4078010Z ✔ [8953/8960] Built FormalConjecturesForMathlib.NumberTheory.WallSunSunPrimes (2.8s)
+2026-11-30T07:33:11.9167756Z ✔ [8954/8960] Built FormalConjecturesForMathlib.Order.Nat (1.2s)
+2026-11-30T07:33:12.4227836Z ✔ [8955/8962] Built FormalConjecturesForMathlib.Order.Unimodular (1.4s)
+2026-11-30T07:33:13.1217806Z ✔ [8956/8964] Built FormalConjecturesForMathlib.Probability.FiniteMethod (1.7s)
+2026-11-30T07:33:14.0284026Z ✔ [8957/8967] Built FormalConjecturesForMathlib.RepresentationTheory.CharacterDegree (2.1s)
+2026-11-30T07:33:14.7304360Z ✔ [8958/8969] Built FormalConjecturesForMathlib.RingTheory.Bialgebra.TrivialModule (2.4s)
+2026-11-30T07:33:15.3369725Z ✔ [8959/8969] Built FormalConjecturesForMathlib.RingTheory.Ideal.Defs (1.3s)
+2026-11-30T07:33:15.5362166Z ✔ [8960/8970] Built FormalConjecturesForMathlib.RingTheory.SystemOfParameters (2.4s)
+2026-11-30T07:33:17.6498127Z ✔ [8961/8970] Built FormalConjecturesForMathlib.RingTheory.MvPolynomial.LexPlusPowers (2.1s)
+2026-11-30T07:33:17.7497880Z ✔ [8962/8970] Built FormalConjecturesForMathlib.RingTheory.IntersectionMultiplicity (2.4s)
+2026-11-30T07:33:18.8668071Z ✔ [8963/8971] Built FormalConjecturesForMathlib.RingTheory.Bialgebra.Cohomology (4.1s)
+2026-11-30T07:33:19.1667808Z ✔ [8964/8972] Built FormalConjecturesForMathlib.RingTheory.Ideal.Basic (1.5s)
+2026-11-30T07:33:20.1687753Z ✔ [8965/8973] Built FormalConjecturesForMathlib.RingTheory.CohenMacaulayModule (2.4s)
+2026-11-30T07:33:20.2687872Z ✔ [8966/8973] Built FormalConjecturesForMathlib.RingTheory.Noetherian.Defs (1.4s)
+2026-11-30T07:33:20.8708286Z ✔ [8967/8974] Built FormalConjecturesForMathlib.NumberTheory.AutomorphicForm.BorelJacquet.CenterAction (21s)
+2026-11-30T07:33:21.6737849Z ✔ [8968/8975] Built FormalConjecturesForMathlib.RingTheory.Ideal.Maximal (1.5s)
+2026-11-30T07:33:21.6747428Z ✔ [8969/8975] Built FormalConjecturesForMathlib.RingTheory.Valuation.LocalUniformization (2.5s)
+2026-11-30T07:33:21.8721367Z ✔ [8970/8976] Built FormalConjecturesForMathlib.SetTheory.Cardinal.Arithmetic (1.5s)
+2026-11-30T07:33:22.0747855Z ✔ [8971/8978] Built FormalConjecturesForMathlib.SetTheory.Cardinal.Continuum (1.2s)
+2026-11-30T07:33:22.9757974Z ✔ [8972/8979] Built FormalConjecturesForMathlib.SetTheory.Cardinal.ContinuumHypothesis (1.3s)
+2026-11-30T07:33:23.0847983Z ✔ [8973/8980] Built FormalConjecturesForMathlib.SetTheory.Cardinal.SimpleGraph (1.3s)
+2026-11-30T07:33:23.2841867Z ✔ [8974/8980] Built FormalConjecturesForMathlib.Topology.AbsoluteNeighborhoodRetract (1.2s)
+2026-11-30T07:33:25.0939281Z ✔ [8975/8981] Built FormalConjecturesForMathlib.Topology.CardinalInvariants (1.0s)
+2026-11-30T07:33:25.1979799Z ✔ [8976/8982] Built FormalConjecturesForMathlib.Topology.Algebra.InfiniteSum.Real (2.2s)
+2026-11-30T07:33:25.4987929Z ✔ [8977/8983] Built FormalConjecturesForMathlib.SetTheory.Ordinal.PartitionRelation (2.2s)
+2026-11-30T07:33:26.6046002Z ✔ [8979/8993] Built FormalConjecturesForMathlib.Topology.Discrete (1.5s)
+2026-11-30T07:33:26.6087632Z ✔ [8980/8993] Built FormalConjecturesForMathlib.Topology.GDelta (1.3s)
+2026-11-30T07:33:26.7047407Z ✔ [8981/8993] Built FormalConjecturesForMathlib.Topology.Homogeneous (1.2s)
+2026-11-30T07:33:27.6055294Z ✔ [8982/8993] Built FormalConjecturesUtil.Metadata (933ms)
+2026-11-30T07:33:28.2102897Z ✔ [8983/8993] Built FormalConjecturesForMathlib.Topology.LebesgueCoveringDimension (1.6s)
+2026-11-30T07:33:28.3081185Z ✔ [8984/8993] Built FormalConjecturesForMathlib.Topology.MetricSpace.MetricSeparated (1.7s)
+2026-11-30T07:33:28.7084988Z ✔ [8985/8993] Built FormalConjecturesUtil.Deprecated.Answer (1.1s)
+2026-11-30T07:33:29.1118056Z ✔ [8986/8993] Built FormalConjecturesForMathlib.NumberTheory.AutomorphicForm.BorelJacquet (7.4s)
+2026-11-30T07:33:29.2093965Z ✔ [8987/8993] Built FormalConjecturesUtil.DeclName (1.1s)
+2026-11-30T07:33:29.4096660Z ✔ [8988/8993] Built FormalConjecturesUtil.Linters.CategoryDocstringLinterTest (1.1s)
+2026-11-30T07:33:29.5097186Z ✔ [8989/8993] Built FormalConjecturesUtil.Linters.LatexDocstringLinterTest (813ms)
+2026-11-30T07:33:31.7119138Z ✔ [8990/8993] Built FormalConjecturesForMathlib (2.6s)
+2026-11-30T07:33:34.5144498Z ✔ [8992/8993] Built FormalConjecturesUtil (2.7s)
+2026-11-30T07:33:34.5567277Z Build completed successfully (8993 jobs).
+2026-11-30T07:33:38.2829363Z All targets up-to-date (8993 jobs).
+2026-11-30T07:33:38.3787520Z 2.9G	/mnt/oma/elan
+2026-11-30T07:33:38.8129318Z 7.8G	/mnt/oma/fc/.lake
+2026-11-30T07:33:38.8205243Z ##[group]Run actions/cache/save@v4
+2026-11-30T07:33:38.8205545Z with:
+2026-11-30T07:33:38.8205772Z   path: /mnt/oma/elan
+/mnt/oma/fc/.lake
+
+2026-11-30T07:33:38.8206128Z   key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:33:38.8206755Z   enableCrossOsArchive: false
+2026-11-30T07:33:38.8207011Z env:
+2026-11-30T07:33:38.8207206Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:33:38.8207436Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:33:38.8207672Z ##[endgroup]
+2026-11-30T07:33:38.9301800Z (node:5736) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:33:38.9302736Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:33:38.9527304Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/open-math-agents/open-math-agents --files-from manifest.txt --use-compress-program zstdmt
+2026-11-30T07:34:08.9105520Z (node:5736) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T07:34:09.8933531Z Sent 0 of 3319756767 (0.0%), 0.0 MBs/sec
+2026-11-30T07:34:10.8941604Z Sent 536870912 of 3319756767 (16.2%), 255.9 MBs/sec
+2026-11-30T07:34:11.8988824Z Sent 1342177280 of 3319756767 (40.4%), 426.4 MBs/sec
+2026-11-30T07:34:12.8962162Z Sent 2013265920 of 3319756767 (60.6%), 479.6 MBs/sec
+2026-11-30T07:34:13.8979900Z Sent 2617245696 of 3319756767 (78.8%), 498.7 MBs/sec
+2026-11-30T07:34:14.8985692Z Sent 3154116608 of 3319756767 (95.0%), 500.8 MBs/sec
+2026-11-30T07:34:15.2467243Z Sent 3319756767 of 3319756767 (100.0%), 498.3 MBs/sec
+2026-11-30T07:34:15.6116041Z Cache saved with key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:15.6309215Z ##[group]Run actions/cache/restore@v4
+2026-11-30T07:34:15.6309540Z with:
+2026-11-30T07:34:15.6309782Z   path: /mnt/oma/elan
+/mnt/oma/fc/.lake
+
+2026-11-30T07:34:15.6310145Z   key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:15.6310486Z   lookup-only: true
+2026-11-30T07:34:15.6310715Z   fail-on-cache-miss: true
+2026-11-30T07:34:15.6310965Z   enableCrossOsArchive: false
+2026-11-30T07:34:15.6311210Z env:
+2026-11-30T07:34:15.6311402Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:15.6311628Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:15.6311836Z ##[endgroup]
+2026-11-30T07:34:15.7393259Z (node:5773) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T07:34:15.7394232Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T07:34:15.8106818Z Cache hit for: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:15.8108153Z Lookup only - skipping download
+2026-11-30T07:34:15.8298566Z Cache found and can be restored from key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+2026-11-30T07:34:15.8506396Z ##[group]Run # A cache save or lookup can return a warning without failing its step.
+2026-11-30T07:34:15.8507470Z [36;1m# A cache save or lookup can return a warning without failing its step.[0m
+2026-11-30T07:34:15.8508257Z [36;1mif [ "$CACHE_HIT" != true ]; then[0m
+2026-11-30T07:34:15.8508997Z [36;1m  echo "::error::Exact Lean cache is unavailable; batch shards cannot start."[0m
+2026-11-30T07:34:15.8509915Z [36;1m  exit 1[0m
+2026-11-30T07:34:15.8510271Z [36;1mfi[0m
+2026-11-30T07:34:15.8603219Z shell: /usr/bin/bash -e {0}
+2026-11-30T07:34:15.8603503Z env:
+2026-11-30T07:34:15.8603721Z   ELAN_HOME: /mnt/oma/elan
+2026-11-30T07:34:15.8603980Z   OMA_FC: /mnt/oma/fc
+2026-11-30T07:34:15.8604212Z   CACHE_HIT: true
+2026-11-30T07:34:15.8604431Z ##[endgroup]
+2026-11-30T07:34:15.8782090Z Post job cleanup.
+2026-11-30T07:34:15.9627471Z [command]/usr/bin/git version
+2026-11-30T07:34:15.9669984Z git version 2.56.1
+2026-11-30T07:34:15.9707607Z Temporarily overriding HOME='/home/runner/work/_temp/5de7db2d-1a17-4c79-956d-49c3e568221b' before making global git config changes
+2026-11-30T07:34:15.9708734Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T07:34:15.9712947Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-math-agents/open-math-agents
+2026-11-30T07:34:15.9752913Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T07:34:15.9790341Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T07:34:16.0228975Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T07:34:16.0254955Z http.https://github.com/.extraheader
+2026-11-30T07:34:16.0266031Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T07:34:16.0302893Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T07:34:16.0654322Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T07:34:16.0697336Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T07:34:16.1222534Z Cleaning up orphan processes
+2026-11-30T07:34:16.1773832Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

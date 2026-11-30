@@ -1,0 +1,19 @@
+test_build_and_proof_steps_are_unchanged (__main__.BatchCacheGate.test_build_and_proof_steps_are_unchanged) ... ok
+test_cache_key_paths_and_strict_restore_match_builder (__main__.BatchCacheGate.test_cache_key_paths_and_strict_restore_match_builder) ... ok
+test_census_failure_or_cancellation_still_blocks_fallback (__main__.BatchCacheGate.test_census_failure_or_cancellation_still_blocks_fallback) ... ok
+test_early_worker_and_fallback_do_not_duplicate_shard_zero (__main__.BatchCacheGate.test_early_worker_and_fallback_do_not_duplicate_shard_zero) ... ok
+test_early_worker_can_overlap_census_after_warm (__main__.BatchCacheGate.test_early_worker_can_overlap_census_after_warm) ... ok
+test_every_shard_path_waits_for_warm (__main__.BatchCacheGate.test_every_shard_path_waits_for_warm) ... ok
+test_failed_save_or_missing_lookup_blocks_every_shard (__main__.BatchCacheGate.test_failed_save_or_missing_lookup_blocks_every_shard) ... ok
+test_final_readiness_lookup_is_strict_and_after_save (__main__.BatchCacheGate.test_final_readiness_lookup_is_strict_and_after_save) ... ok
+test_generated_workflow_matches_source (__main__.BatchCacheGate.test_generated_workflow_matches_source) ... ok
+test_no_shard_runs_during_cold_cache_build (__main__.BatchCacheGate.test_no_shard_runs_during_cold_cache_build) ... ok
+test_one_existing_cache_builder_is_called (__main__.BatchCacheGate.test_one_existing_cache_builder_is_called) ... ok
+test_permissions_and_concurrency_remain_read_only_and_separate (__main__.BatchCacheGate.test_permissions_and_concurrency_remain_read_only_and_separate) ... ok
+test_successful_warm_runs_regular_and_fallback_shards (__main__.BatchCacheGate.test_successful_warm_runs_regular_and_fallback_shards) ... ok
+test_warm_failure_cannot_be_bypassed_by_fallback_always (__main__.BatchCacheGate.test_warm_failure_cannot_be_bypassed_by_fallback_always) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.171s
+
+OK

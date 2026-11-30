@@ -1,0 +1,268 @@
+{
+  "axiom_auditor_sha256": "188f01ef6bb19ba659912509235b7eab0a3ccc06b0395a94acc628c520f8b4e4",
+  "color_premises": [
+    [
+      74,
+      false
+    ],
+    [
+      77,
+      false
+    ],
+    [
+      80,
+      false
+    ],
+    [
+      83,
+      false
+    ],
+    [
+      86,
+      false
+    ],
+    [
+      89,
+      false
+    ],
+    [
+      92,
+      false
+    ],
+    [
+      95,
+      false
+    ],
+    [
+      98,
+      true
+    ],
+    [
+      53,
+      false
+    ]
+  ],
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "format": "green14-terminal2044-kernel-v1",
+  "kernel_verified_conditional_terminal": true,
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "modules": [
+    {
+      "augmented_source": {
+        "bytes": 185005,
+        "sha256": "5970cd980c5d725f21742bd2ddfb59531b68d3d1d2a6018a2ba18b1122d09dae"
+      },
+      "declaration": "OMA.solution",
+      "guard": {
+        "bytes": 1022,
+        "sha256": "82e7b89e10e89f0662179ddb21b6042762b732dc60df40ca90bb02d771eb7727"
+      },
+      "import_guard": {
+        "bytes": 1057,
+        "sha256": "ecde2123834036f9759c9627706ab22102e1064b12d33c21972dda20d8198e41"
+      },
+      "kernel_verified": true,
+      "module": "Green15Terminal2044Control",
+      "objects": {
+        "Green15Terminal2044Control.olean": {
+          "bytes": 4382552,
+          "sha256": "78b6cc38b8fcd5b453656d3e9adc97b4202396c0024d8870cb28e85fc2322e23"
+        }
+      },
+      "requires_evidence_for_383_closures": true,
+      "role": "control",
+      "source": {
+        "bytes": 183982,
+        "sha256": "2cc2eb2583caa56dc4cc5cb3cca82ecbce06b5be280cc1f9917866422d5ecc2e"
+      },
+      "stages": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "command": [
+            "/usr/bin/time",
+            "-v",
+            "-o",
+            "/mnt/oma/terminal2044-result/control/source.time",
+            "lake",
+            "env",
+            "lean",
+            "-j1",
+            "-DElab.async=false",
+            "-M10000",
+            "-o",
+            ".lake/build/lib/lean/Green15Terminal2044Control.olean",
+            "Green15Terminal2044Control.lean"
+          ],
+          "elapsed_seconds": 18.457,
+          "exit_code": 0,
+          "finished_utc": "2026-11-30T06:37:39.945+00:00",
+          "log": {
+            "bytes": 153593,
+            "sha256": "f2546c435c0201121875fac3d1c9b9bb55b9b213944a686030c15e0c8dc8ed98"
+          },
+          "resources": {
+            "bytes": 869,
+            "sha256": "fd457e2e4441366593d92ac8f91fd37709684c50711a40a8f4084d5492594a7d"
+          },
+          "stage": "source",
+          "started_utc": "2026-11-30T06:37:21.488+00:00",
+          "timeout_seconds": 300,
+          "verified": true
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "command": [
+            "/usr/bin/time",
+            "-v",
+            "-o",
+            "/mnt/oma/terminal2044-result/control/import-guard.time",
+            "lake",
+            "env",
+            "lean",
+            "-j1",
+            "-DElab.async=false",
+            "-M10000",
+            "Green15Terminal2044ControlGuard.lean"
+          ],
+          "elapsed_seconds": 4.375,
+          "exit_code": 0,
+          "finished_utc": "2026-11-30T06:37:44.338+00:00",
+          "log": {
+            "bytes": 1631,
+            "sha256": "7c8028e7f0f3829ae3b0be48eda5ab5d96359ea3af40da608c145098f6faceb1"
+          },
+          "resources": {
+            "bytes": 804,
+            "sha256": "72d82fbc0da3b259887a6acc77621a4eead9cdc4b4ba8742dba020879baf98ae"
+          },
+          "stage": "import-guard",
+          "started_utc": "2026-11-30T06:37:39.963+00:00",
+          "timeout_seconds": 300,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "augmented_source": {
+        "bytes": 171282,
+        "sha256": "e586ec9db2d541b930d29a5deee0a43d9d93d55be5c9e21fb9cb79e5bcaab7d0"
+      },
+      "declaration": "OMA.solution",
+      "guard": {
+        "bytes": 987,
+        "sha256": "97573cd9d517313a04b8788662dc9b0de9b3732178ccec7911a738e056034f3f"
+      },
+      "import_guard": {
+        "bytes": 1015,
+        "sha256": "e19273ea734171d4930a03b52c2c4531a03b7fd2691db25fa1d6fa4297cc8e29"
+      },
+      "kernel_verified": true,
+      "module": "Green15Terminal2044",
+      "objects": {
+        "Green15Terminal2044.olean": {
+          "bytes": 4170816,
+          "sha256": "9d3c44a50f025d657b8347f895eed8ae698b6f7715741d7e15902a7417d608b2"
+        }
+      },
+      "requires_evidence_for_383_closures": false,
+      "role": "terminal",
+      "source": {
+        "bytes": 170294,
+        "sha256": "431cf41d2a49c014d4b383deba3405da85449ea1a325657a3af89aca225928e6"
+      },
+      "stages": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "command": [
+            "/usr/bin/time",
+            "-v",
+            "-o",
+            "/mnt/oma/terminal2044-result/terminal/source.time",
+            "lake",
+            "env",
+            "lean",
+            "-j1",
+            "-DElab.async=false",
+            "-M10000",
+            "-o",
+            ".lake/build/lib/lean/Green15Terminal2044.olean",
+            "Green15Terminal2044.lean"
+          ],
+          "elapsed_seconds": 1198.461,
+          "exit_code": 0,
+          "finished_utc": "2026-11-30T06:57:42.803+00:00",
+          "log": {
+            "bytes": 147882,
+            "sha256": "7b84db557e1d51a68cbd7ae9e05e7af562b75819b046c138f84c1f4cc090e203"
+          },
+          "resources": {
+            "bytes": 855,
+            "sha256": "69fc556d6d9e5103da8b89e4fffa86d93677d14fb8a397f5002cab7e440c9a69"
+          },
+          "stage": "source",
+          "started_utc": "2026-11-30T06:37:44.342+00:00",
+          "timeout_seconds": 1800,
+          "verified": true
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "command": [
+            "/usr/bin/time",
+            "-v",
+            "-o",
+            "/mnt/oma/terminal2044-result/terminal/import-guard.time",
+            "lake",
+            "env",
+            "lean",
+            "-j1",
+            "-DElab.async=false",
+            "-M10000",
+            "Green15Terminal2044Guard.lean"
+          ],
+          "elapsed_seconds": 4.324,
+          "exit_code": 0,
+          "finished_utc": "2026-11-30T06:57:47.146+00:00",
+          "log": {
+            "bytes": 1520,
+            "sha256": "635471c866096fe2162d178638358a4e025f093fd7a806bdbb214bca9cadfc5a"
+          },
+          "resources": {
+            "bytes": 797,
+            "sha256": "ff4329e5d77d6f8c9bf70b7b2e3b22d44da06ca49624e6b46a60bbaf0a51b009"
+          },
+          "stage": "import-guard",
+          "started_utc": "2026-11-30T06:57:42.822+00:00",
+          "timeout_seconds": 300,
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "official_acceptance": false,
+  "reduction_blob": "3c13ae02855a990d0a05c3d0dac4b8d1aaae58c6",
+  "registered_full_h1_verified": false,
+  "run_head": "21c01e9027aa6ebdf444248abd64c84fe4f486a4",
+  "run_id": "46366940666",
+  "runner": {
+    "bytes": 6497,
+    "sha256": "48082e05e3ecfb5aabebd9b50bb8beb83688dbd238063878d70716651089e92b"
+  },
+  "scope": "One Green14 finite-board terminal with ten explicit literal-color premises.",
+  "terminal_heap": 2044
+}
