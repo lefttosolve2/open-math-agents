@@ -9,7 +9,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a372706.main := by
   intro k _
   split_ifs with h
   · exact isMultiplicative_moebius.map_mul_of_coprime (Nat.Coprime.symm h)
-  · rw [mul_zero]
-    apply moebius_eq_zero_of_not_squarefree
-    intro hs
-    exact h (Nat.squarefree_mul_iff.mp hs).1.symm
+  · simp [moebius, Nat.squarefree_mul_iff, Nat.Coprime, Nat.gcd_comm n k, h]
