@@ -1,16 +1,23 @@
-# The dispatcher creates the lease before launching its worker. The open file
-# descriptor keeps it live until the worker exits, including on a forced exit.
+# Recovery uses a durable queue row even when the ordering trial is off.
+# The open lease keeps the worker visible to the ordering check when enabled.
+prepare_merger_order() {
+  [[ -d "$ORDER_ROWS" ]] || mkdir -p "$ORDER_ROWS" || return 1
+  [[ -n "$ORDER_DIR" && -d "$ORDER_DIR" ]] || ORDER_DIR=$(mktemp -d "$ROOT/merger-order.XXXXXXXX")
+}
+
 reserve_merger_turn() {
+  local key=$2 row=$1
+  [[ "$key" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || return 1
+  prepare_merger_order || return 1
   ORDER_SEQ=$((ORDER_SEQ + 1))
   printf -v OMA_ORDER_TICKET '%s/%012d.lock' "$ORDER_DIR" "$ORDER_SEQ"
   exec {ORDER_FD}>"$OMA_ORDER_TICKET" || return 1
-  local key=$2 row=$1
-  if [[ "$key" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] && flock -x "$ORDER_FD" &&
+  if flock -x "$ORDER_FD" &&
       printf '%s\n' "$row" > "$ORDER_ROWS/.$key.tmp" && mv "$ORDER_ROWS/.$key.tmp" "$ORDER_ROWS/$key"; then
     return 0
   fi
   exec {ORDER_FD}>&-
-  rm -f -- "$OMA_ORDER_TICKET"
+  rm -f -- "$OMA_ORDER_TICKET" "$ORDER_ROWS/.$key.tmp"
   return 1
 }
 finish_ordered_review() {
@@ -19,12 +26,57 @@ finish_ordered_review() {
   if [[ $status == 0 && $ORDER_RETRY == 0 ]]; then
     # Workers finish independently. Only the local receipt snapshot takes an
     # exclusive lock. A failed lock leaves the original row available to retry.
-    ( flock -s -w 30 9 && rm -f -- "$ORDER_ROW" ) 9>> "$ROOT/review-checkpoint.lock"
+    ( flock -s -w 30 9 && rm -f -- "${OMA_WRITER_TURN:-$ORDER_ROW}" "$ORDER_ROW" ) 9>> "$ROOT/review-checkpoint.lock"
   fi
+}
+# A batch row whose trusted verdict file (batch/<id>/verdict.json, written by tools/batch_verdicts.sh) is not on this
+# runner. A cold runner reloads only the verdicts of the last 3 hours before it took over (FLOOR), plus the runs listed
+# in .github/merger-batch-recovery. Any other row was retried for ever: on 30 Nov 2,178 saved rows (about 850 accepted
+# proofs of open PRs) were neither merged nor checked again, since the census skips heads that are still queued.
+# - the head already has its verdict: the row is acknowledged (it only names a verdict; the title comes from the
+#   trusted artifact that produced the row);
+# - the verdict predates FLOOR and no unexpired recovery entry names its run: no artifact can arrive here any more.
+#   The row is dropped and its run marker kept, so the next census lists the head in recheck.tsv and the batch checker
+#   gives it a new verdict (a new row);
+# - otherwise the row stays for a later retry (ORDER_RETRY), as before.
+missing_batch_verdict() {  # $1 row id, $2 head, $3 attempt, $4 url, $5 title
+  local id=$1 sha=$2 att=$3 url=$4 title=$5 pr="" run="" when="" upd="" entry expiry extra now covered=0
+  now=${EPOCHSECONDS:-$(date -u +%s)}
+  if [[ $title =~ ^batch\ \#([1-9][0-9]*)$ ]]; then pr=${BASH_REMATCH[1]}; fi
+  if [[ -n $pr && $sha =~ ^[0-9a-f]{40}$ && ( $id == "b$pr-${sha:0:12}" || $id =~ ^b$pr-${sha:0:12}-r[1-9][0-9]*$ ) ]]; then
+    if [[ -e "$ROOT/done/pr.$pr.$sha" ]]; then
+      echo "$(date -u +%H:%M:%S) #$pr row $id.$att: head already given, saved batch row acknowledged" >> "$ROOT/vlog.txt"
+      return 0
+    fi
+    if [[ $url =~ ^https://github\.com/[^/]+/[^/]+/actions/runs/([1-9][0-9]*)\#pr- ]]; then run=${BASH_REMATCH[1]}; fi
+    if [[ -n ${ORDER_ROW:-} && -r $ORDER_ROW ]]; then IFS=$'\t' read -r _ _ _ _ upd _ < "$ORDER_ROW" || upd=""; fi
+    if [[ $upd =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then when=$(date -u -d "$upd" +%s 2>/dev/null) || when=""; fi
+    if [[ -n $run && $when =~ ^[1-9][0-9]*$ && ${START:-} =~ ^[1-9][0-9]*$ ]] && (( when < START - 10800 )); then
+      if [[ -r "$ROOT/base/.github/merger-batch-recovery" ]]; then
+        while read -r entry expiry extra; do
+          if [[ $entry == "$run" && $expiry =~ ^[1-9][0-9]{9}$ && -z $extra ]] && (( now < expiry )); then covered=1; fi
+        done < "$ROOT/base/.github/merger-batch-recovery"
+      fi
+      if (( ! covered )); then
+        echo "$(date -u +%H:%M:%S) #$pr row $id.$att: batch verdict of $upd (run $run) cannot be reloaded on this runner, left to the census for a new check" >> "$ROOT/vlog.txt"
+        return 0
+      fi
+    fi
+  fi
+  if [[ ! -e "$ROOT/noart/b.$id.$att" ]]; then
+    mkdir -p "$ROOT/noart" && touch "$ROOT/noart/b.$id.$att"
+    echo "$(date -u +%H:%M:%S) row $id.$att: batch verdict not on this runner yet, kept for a retry" >> "$ROOT/vlog.txt"
+  fi
+  # On a fresh runner the saved row can arrive before its trusted artifact.
+  # Let the ordinary batch poll hydrate the artifact and submit the row again.
+  rm -f "$ROOT/done/$id.$att"
+  if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
+  return 0
 }
 ordered_verdict() {
   export OMA_ORDER_TICKET OMA_ORDER_MODE
   ORDER_ROW="$ORDER_ROWS/$1.$3"; ORDER_RETRY=0
+  if [[ -n ${ROOT:-} ]]; then export OMA_WRITER_TURN="$ROOT/writer-turns/$1.$3"; fi
   trap finish_ordered_review EXIT
   verdict "$@"
 }
@@ -33,7 +85,7 @@ review_order_mode() {
   # their settings through completion. Missing or malformed instructions turn it off.
   local mode="" expiry="" rest=""
   OMA_ORDER_MODE=off; ORDER_END=0
-  [ -n "$ORDER_DIR" ] && [[ ${ORDER_BROKEN:-0} != 1 ]] && [ -r "$ROOT/base/.github/merger-review-order" ] || return 0
+  [ -n "$ORDER_DIR" ] && [ -r "$ROOT/base/.github/merger-review-order" ] || return 0
   read -r mode expiry rest < "$ROOT/base/.github/merger-review-order" || return 0
   [[ -z "$rest" ]] || return 0
   if [[ "$mode" = observe && -z "$expiry" ]]; then OMA_ORDER_MODE=observe; fi
