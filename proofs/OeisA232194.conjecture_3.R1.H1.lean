@@ -233,91 +233,91 @@ theorem len39 : w39.length = 24 := rfl
 theorem ok39 : checkList 977 w39 = true := by decide +kernel
 
 theorem chunk {l : List ℕ} {s L n : ℕ} (hok : checkList s l = true) (hlen : l.length = L)
-    (h1 : s ≤ n) (h2 : n < s + L) : ∃ x, good n x = true := by
+    (h1 : s ≤ n := by omega) (h2 : n < s + L := by omega) : ∃ x, good n x = true := by
   obtain ⟨x, hx⟩ := checkList_sound l s hok (n - s) (by omega)
   exact ⟨x, by rwa [show s + (n - s) = n by omega] at hx⟩
 
 /-- Every `n` with `2 ≤ n ≤ 1000` has a checked witness. -/
-theorem cover (n : ℕ) (h1 : 2 ≤ n) (h2 : n ≤ 1000) : ∃ x, good n x = true := by
+theorem cover (n : ℕ) (h1 : 2 ≤ n := by omega) (h2 : n ≤ 1000 := by omega) : ∃ x, good n x = true := by
   by_cases c0 : n < 27
-  · exact chunk ok0 len0 (by omega) (by omega)
+  · exact chunk ok0 len0
   by_cases c1 : n < 52
-  · exact chunk ok1 len1 (by omega) (by omega)
+  · exact chunk ok1 len1
   by_cases c2 : n < 77
-  · exact chunk ok2 len2 (by omega) (by omega)
+  · exact chunk ok2 len2
   by_cases c3 : n < 102
-  · exact chunk ok3 len3 (by omega) (by omega)
+  · exact chunk ok3 len3
   by_cases c4 : n < 127
-  · exact chunk ok4 len4 (by omega) (by omega)
+  · exact chunk ok4 len4
   by_cases c5 : n < 152
-  · exact chunk ok5 len5 (by omega) (by omega)
+  · exact chunk ok5 len5
   by_cases c6 : n < 177
-  · exact chunk ok6 len6 (by omega) (by omega)
+  · exact chunk ok6 len6
   by_cases c7 : n < 202
-  · exact chunk ok7 len7 (by omega) (by omega)
+  · exact chunk ok7 len7
   by_cases c8 : n < 227
-  · exact chunk ok8 len8 (by omega) (by omega)
+  · exact chunk ok8 len8
   by_cases c9 : n < 252
-  · exact chunk ok9 len9 (by omega) (by omega)
+  · exact chunk ok9 len9
   by_cases c10 : n < 277
-  · exact chunk ok10 len10 (by omega) (by omega)
+  · exact chunk ok10 len10
   by_cases c11 : n < 302
-  · exact chunk ok11 len11 (by omega) (by omega)
+  · exact chunk ok11 len11
   by_cases c12 : n < 327
-  · exact chunk ok12 len12 (by omega) (by omega)
+  · exact chunk ok12 len12
   by_cases c13 : n < 352
-  · exact chunk ok13 len13 (by omega) (by omega)
+  · exact chunk ok13 len13
   by_cases c14 : n < 377
-  · exact chunk ok14 len14 (by omega) (by omega)
+  · exact chunk ok14 len14
   by_cases c15 : n < 402
-  · exact chunk ok15 len15 (by omega) (by omega)
+  · exact chunk ok15 len15
   by_cases c16 : n < 427
-  · exact chunk ok16 len16 (by omega) (by omega)
+  · exact chunk ok16 len16
   by_cases c17 : n < 452
-  · exact chunk ok17 len17 (by omega) (by omega)
+  · exact chunk ok17 len17
   by_cases c18 : n < 477
-  · exact chunk ok18 len18 (by omega) (by omega)
+  · exact chunk ok18 len18
   by_cases c19 : n < 502
-  · exact chunk ok19 len19 (by omega) (by omega)
+  · exact chunk ok19 len19
   by_cases c20 : n < 527
-  · exact chunk ok20 len20 (by omega) (by omega)
+  · exact chunk ok20 len20
   by_cases c21 : n < 552
-  · exact chunk ok21 len21 (by omega) (by omega)
+  · exact chunk ok21 len21
   by_cases c22 : n < 577
-  · exact chunk ok22 len22 (by omega) (by omega)
+  · exact chunk ok22 len22
   by_cases c23 : n < 602
-  · exact chunk ok23 len23 (by omega) (by omega)
+  · exact chunk ok23 len23
   by_cases c24 : n < 627
-  · exact chunk ok24 len24 (by omega) (by omega)
+  · exact chunk ok24 len24
   by_cases c25 : n < 652
-  · exact chunk ok25 len25 (by omega) (by omega)
+  · exact chunk ok25 len25
   by_cases c26 : n < 677
-  · exact chunk ok26 len26 (by omega) (by omega)
+  · exact chunk ok26 len26
   by_cases c27 : n < 702
-  · exact chunk ok27 len27 (by omega) (by omega)
+  · exact chunk ok27 len27
   by_cases c28 : n < 727
-  · exact chunk ok28 len28 (by omega) (by omega)
+  · exact chunk ok28 len28
   by_cases c29 : n < 752
-  · exact chunk ok29 len29 (by omega) (by omega)
+  · exact chunk ok29 len29
   by_cases c30 : n < 777
-  · exact chunk ok30 len30 (by omega) (by omega)
+  · exact chunk ok30 len30
   by_cases c31 : n < 802
-  · exact chunk ok31 len31 (by omega) (by omega)
+  · exact chunk ok31 len31
   by_cases c32 : n < 827
-  · exact chunk ok32 len32 (by omega) (by omega)
+  · exact chunk ok32 len32
   by_cases c33 : n < 852
-  · exact chunk ok33 len33 (by omega) (by omega)
+  · exact chunk ok33 len33
   by_cases c34 : n < 877
-  · exact chunk ok34 len34 (by omega) (by omega)
+  · exact chunk ok34 len34
   by_cases c35 : n < 902
-  · exact chunk ok35 len35 (by omega) (by omega)
+  · exact chunk ok35 len35
   by_cases c36 : n < 927
-  · exact chunk ok36 len36 (by omega) (by omega)
+  · exact chunk ok36 len36
   by_cases c37 : n < 952
-  · exact chunk ok37 len37 (by omega) (by omega)
+  · exact chunk ok37 len37
   by_cases c38 : n < 977
-  · exact chunk ok38 len38 (by omega) (by omega)
-  exact chunk ok39 len39 (by omega) (by omega)
+  · exact chunk ok38 len38
+  exact chunk ok39 len39
 
 theorem good_sound (n x : ℕ) (h30 : n ≠ 30) (h54 : n ≠ 54) (h : good n x = true) :
     ∃ x y : ℕ, 0 < x ∧ 0 < y ∧ x + y = n ∧ (n * x + y).Prime ∧ (n * y + x).Prime := by
@@ -334,5 +334,5 @@ theorem OMA.solution : OMA.R_OeisA232194_conjecture_3_R1.H1 := by
   intro n hn hB hne
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
   obtain ⟨h1, h30, h54⟩ := hne
-  obtain ⟨x, hx⟩ := cover n (by omega) (by omega)
+  obtain ⟨x, hx⟩ := cover n
   exact good_sound n x h30 h54 hx
