@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     outputs:
       shards: ${{ steps.p.outputs.shards }}
     steps:
@@ -26,7 +26,7 @@ jobs:
           echo "shards=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"
   audit:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -91,7 +91,7 @@ jobs:
   summary:
     needs: audit
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/download-artifact@v4
         with: { path: parts }

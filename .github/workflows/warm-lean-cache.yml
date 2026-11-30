@@ -24,7 +24,7 @@ env:
   OMA_FC: /mnt/oma/fc
 jobs:
   warm:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

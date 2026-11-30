@@ -22,7 +22,7 @@ permissions:
 # tools/merger_loop.sh), so there is no gap between two mergers while a new job waits in the runner queue.
 jobs:
   merge:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4

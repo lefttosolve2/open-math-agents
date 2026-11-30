@@ -35,7 +35,7 @@ env:
   NEXT_PUBLIC_PHYSICS: "1"
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       # The latest main, not the commit that triggered the run: a run waits up to an hour behind the proof checks in

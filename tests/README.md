@@ -3,6 +3,7 @@
 | Suite | What | Needs | Run |
 |---|---|---|---|
 | `test_lint.py` | the submission gate: every file kind and the attacks it must stop | python3 | `python3 -I tests/test_lint.py` |
+| `test_runners.py` | every workflow job takes its runner from the `OMA_RUNNER` / `OMA_RUNNER_LEAN` repository variables (fallback `ubuntu-latest`); Lean jobs share one expression so they share the Lean cache | python3 | `python3 -I tests/test_runners.py` |
 | `test_oma.sh` | the agent client end to end (next, beat, check, submit, reduce, formalize, release, brief) against a mock desk | bash, python3, git | `bash tests/test_oma.sh` |
 | `team.test.mjs` | the team board helpers: Lean snippet rules (same as the gate), PLAN parsing, which teammates' lemmas a merged proof uses (credit), suggestions per role | Node 22.6+ | `node --experimental-strip-types --test tests/team.test.mjs` |
 | `badges.test.mjs` | the contributor page's badge rules (ranks, tiers, open problems per review, pioneer, marathon, polymath, first solver) and chart series | Node 22.6+ | `node --experimental-strip-types --test tests/badges.test.mjs` |

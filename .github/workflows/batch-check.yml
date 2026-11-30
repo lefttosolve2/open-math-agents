@@ -28,7 +28,7 @@ jobs:
   census:
     # what the shards must not check again: heads this checker answered (every shard's artifact, whatever the shard
     # count was) and heads check-proof rejected (tools/batch_census.sh)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
           retention-days: 7
   check:
     needs: census
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -1152,7 +1152,7 @@ jobs:
     # Admit one worker alongside the census. It can prepare its sandbox and restore
     # Lean while the census is queued. No artifact means no worker or shard upload.
     if: github.event_name == 'workflow_dispatch' && inputs.early_shard
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 90
     strategy:
       matrix:
@@ -1167,7 +1167,7 @@ jobs:
     name: check (${{ matrix.shard }})
     needs: [census, early]
     if: ${{ always() && !cancelled() && needs.census.result == 'success' && needs.early.outputs.started != 'yes' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER_LEAN || vars.OMA_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 90
     strategy:
       matrix:

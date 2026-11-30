@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   vote:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER || 'ubuntu-latest' }}
     # 25 min, under the 30 min between two scheduled runs: the review tally re-reads every labeled report each pass
     # (no saved state here) and took 14 min at 00:22 and over 9 min (cancelled at the 15 min limit) at 09:04, 30 Nov.
     timeout-minutes: 25

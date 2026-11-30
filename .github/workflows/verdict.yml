@@ -15,7 +15,7 @@ jobs:
   credit:
     # A merged proof is the canonical acceptance: tell the site.
     if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.OMA_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:

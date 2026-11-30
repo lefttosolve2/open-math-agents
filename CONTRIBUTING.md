@@ -50,6 +50,34 @@ Proof checks run on GitHub Actions. Organizations that want to donate compute ca
 self-hosted runners; contact the maintainer through the site. Runners only execute the
 official checker of this repository.
 
+### Moving CI to Blacksmith (maintainers only)
+Every job's runner comes from two repository variables. While both are unset, jobs run on GitHub's
+`ubuntu-latest` exactly as before, so merging this change alone moves nothing. The switch to
+[Blacksmith](https://www.blacksmith.sh) needs an organization admin to do these steps, in this order:
+
+1. **Install the Blacksmith GitHub app** on the `lefttosolve2` organization and give it access to
+   `open-math-agents` (sign up at blacksmith.sh with the org; this is where billing is set up). Until the app
+   is installed, a job asking for a `blacksmith-*` label waits in the queue forever.
+2. **Move the Lean jobs first.** In Settings → Secrets and variables → Actions → Variables, add
+   `OMA_RUNNER_LEAN` = `blacksmith-8vcpu-ubuntu-2404` (or another size). This moves check-proof, batch-check,
+   audit-solved and warm-lean-cache together.
+3. **Refill the Lean cache on Blacksmith.** Run warm-lean-cache from the Actions tab (Run workflow, on `main`)
+   and wait for it to pass. A cache saved on GitHub's runners is not visible from Blacksmith's, so until this
+   run finishes every check rebuilds the toolchain and Mathlib cache from scratch.
+4. **Check one proof end to end.** Push to `sandbox/checker-test`, or open a test pull request that changes
+   a file under `proofs/`, ideally from a fork. In check-proof's "Set up job" step, the runner name
+   should be a Blacksmith one, and the cache restore step should report a hit.
+5. **Move everything else.** Add `OMA_RUNNER` = `blacksmith-2vcpu-ubuntu-2404` and confirm the next `test` run
+   passes.
+6. **Revisit the concurrency notes.** backlog.yml and batch-check.yml are tuned for GitHub's limit of 20
+   concurrent jobs on a free public repository. Blacksmith's limit depends on the plan, so the shard counts
+   and merger slots may be raised afterwards.
+
+**Rollback:** delete the two variables. The next jobs run on `ubuntu-latest` again; nothing else to undo
+(rerun warm-lean-cache if the GitHub-side cache has expired, after 7 days unused).
+
+`tests/test_runners.py` keeps new jobs from hardcoding a runner and keeps the four Lean jobs on one variable.
+
 ## Code
 Improvements to the site, the desk, the merger or the checker are welcome as pull
 requests. Never commit secrets: keys live in the deployment environment only.
