@@ -7,18 +7,21 @@ Credit: `@ryan-t-mitchell`
 
 Reduces the sole remaining open step `Erdos86.erdos_86.R1.H2` of `R1` to two single-graph
 degree-variance regimes, while proving unconditionally inside `main`:
-1. Exact `Q_3` 3-star bound:
-   `4 * ∑ v, d(v) * (d(v) - 1) * (d(v) - 2) ≤ n * (n - 1) * (n - 2) * 2 ^ n`,
-   settling `Erdos86.erdos_86.R1.H2` unconditionally for all `δ ≥ 13 / 100` (with empty matching `t = 0`).
-2. Exact optimal `Q_3` mixed degree-star inequality:
-   `4 * (n - 2) * ∑ v, d(v) * (d(v) - 1) + ∑ v, d(v) * (d(v) - 1) * (d(v) - 2) ≤ 6 * (n - 1) * (n - 2) * e(H)`,
-   settling the high-variance regime `V ≥ (ε / 2) * n^2 * 2^n` unconditionally for all `ε ≥ 79 / 1000`
-   (eliminating nearly 40% of the high-variance range `[79/1000, 13/100)`).
+1. Exact `Q_3` 3-star bound and mixed degree-star inequality for every `C_4`-free subgraph of `Q_n`:
+   `4 * ∑ v, d(v) * (d(v) - 1) * (d(v) - 2) ≤ n * (n - 1) * (n - 2) * 2 ^ n` and
+   `4 * (n - 2) * ∑ v, d(v) * (d(v) - 1) + ∑ v, d(v) * (d(v) - 1) * (d(v) - 2) ≤ 6 * (n - 1) * (n - 2) * e(H)`.
+2. Kernel-verified `Q_3` flag-algebra SOS bound (Balogh–Hu–Lidický–Liu 2012):
+   `e(H) < (60699 / 100000) * n * 2 ^ (n - 1)` for `n ≥ 100000`, settling `Erdos86.erdos_86.R1.H2`
+   unconditionally for all `δ ≥ 107 / 1000` (within `0.0002` of the exact `Q_3` flag-algebra optimum `0.60679`).
+3. Kernel-verified `Q_3` flag-algebra high-variance SOS bound (`S_2 - (61/100) E`):
+   `48000000 * (n - 2) * S_2 - 29280000 * (n - 1) * (n - 2) * (2 * e(H)) ≤ 64920 * n * (n - 1) * (n - 2) * 2^n + 12823488 * n * (n - 1) * 2^n`,
+   settling the high-variance regime `V ≥ (ε / 2) * n^2 * 2^n` unconditionally for all `ε ≥ 119 / 2000`
+   (within `0.00023` of the exact `Q_3` flag-algebra high-variance optimum `0.05927`).
 
 Splits the remaining open range into two independent single-graph hypotheses:
-- `H1`: low degree-variance regime (`V < (ε / 2) * n^2 * 2^n`, `0 < ε < 43 / 400`)
-- `H2`: high degree-variance regime (`(ε / 2) * n^2 * 2^n ≤ V`, `0 < ε < 3 / 50`)
-both equipped with the proved `Q_3` 3-star bound and `Q_3` mixed degree-star inequality.
+- `H1`: low degree-variance regime (`V < (ε / 2) * n^2 * 2^n`, `0 < ε < 107 / 1000`)
+- `H2`: high degree-variance regime (`(ε / 2) * n^2 * 2^n ≤ V`, `0 < ε < 119 / 2000`)
+both equipped with the proved `Q_3` 3-star bound, mixed degree-star inequality, and `Q_3` flag-algebra 2-star-edge ceiling.
 -/
 
 open Filter SimpleGraph Finset
@@ -1660,43 +1663,43 @@ private lemma q3_flag_upper_bound {n : ℕ} (H : SimpleGraph (Fin n → Bool))
   rw [← hexp_g]
   exact h48
 
-/- #### Certificate 1: Balogh-Hu-Lidicky-Liu (2012) Q_3 flag algebra (`pi_Q(C_4) <= 0.607274`) -/
+/- #### Certificate 1: Balogh-Hu-Lidicky-Liu (2012) Q_3 flag algebra (`pi_Q(C_4) <= 0.606873`) -/
 
 private def V0_h1 : List (ℕ → ℤ) := [
-  (fun x => match x with | 0 => (185 : ℤ) | 1 => (150 : ℤ) | 2 => (150 : ℤ) | 3 => (-71 : ℤ) | 4 => (251 : ℤ) | 5 => (101 : ℤ) | 6 => (101 : ℤ) | 7 => (-217 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (-757 : ℤ) | 1 => (625 : ℤ) | 2 => (625 : ℤ) | 3 => (817 : ℤ) | 4 => (-330 : ℤ) | 5 => (311 : ℤ) | 6 => (311 : ℤ) | 7 => (-143 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (227 : ℤ) | 2 => (-227 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-344 : ℤ) | 6 => (344 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-1224 : ℤ) | 2 => (1224 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-805 : ℤ) | 6 => (805 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-4896 : ℤ) | 2 => (4896 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-3217 : ℤ) | 6 => (3217 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-3026 : ℤ) | 1 => (2501 : ℤ) | 2 => (2501 : ℤ) | 3 => (3267 : ℤ) | 4 => (-1319 : ℤ) | 5 => (1245 : ℤ) | 6 => (1245 : ℤ) | 7 => (-572 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (905 : ℤ) | 2 => (-905 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-1377 : ℤ) | 6 => (1377 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-743 : ℤ) | 1 => (-591 : ℤ) | 2 => (-591 : ℤ) | 3 => (273 : ℤ) | 4 => (-1013 : ℤ) | 5 => (-409 : ℤ) | 6 => (-409 : ℤ) | 7 => (878 : ℤ) | _ => 0)
 ]
 
 private def V1_h1 : List (ℕ → ℤ) := [
-  (fun x => match x with | 0 => (-19 : ℤ) | 1 => (-6 : ℤ) | 2 => (-6 : ℤ) | 3 => (-23 : ℤ) | 4 => (-483 : ℤ) | 5 => (24 : ℤ) | 6 => (24 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (-1296 : ℤ) | 1 => (-220 : ℤ) | 2 => (-220 : ℤ) | 3 => (937 : ℤ) | 4 => (-19 : ℤ) | 5 => (-303 : ℤ) | 6 => (-303 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (72 : ℤ) | 2 => (-72 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-179 : ℤ) | 6 => (179 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-905 : ℤ) | 2 => (905 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-362 : ℤ) | 6 => (362 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+  (fun x => match x with | 0 => (-5185 : ℤ) | 1 => (-876 : ℤ) | 2 => (-876 : ℤ) | 3 => (3747 : ℤ) | 4 => (-69 : ℤ) | 5 => (-1212 : ℤ) | 6 => (-1212 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-3618 : ℤ) | 2 => (3618 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-1454 : ℤ) | 6 => (1454 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-77 : ℤ) | 1 => (-26 : ℤ) | 2 => (-26 : ℤ) | 3 => (-93 : ℤ) | 4 => (-1925 : ℤ) | 5 => (96 : ℤ) | 6 => (96 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-291 : ℤ) | 2 => (291 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (725 : ℤ) | 6 => (-725 : ℤ) | 7 => (0 : ℤ) | _ => 0)
 ]
 
 private def M0_h1 (a b : ℕ) : ℤ :=
   match a, b with
-  | 0, 0 => 607274 | 0, 1 => -445375 | 0, 2 => -445375 | 0, 3 => -631604 | 0, 4 => 296245 | 0, 5 => -216742 | 0, 6 => -216742 | 0, 7 => 68106
-  | 1, 0 => -445375 | 1, 1 => 1962830 | 1, 2 => -1136580 | 1, 3 => 499975 | 1, 4 => -168600 | 1, 5 => 1116757 | 1, 6 => -697707 | 1, 7 => -121925
-  | 2, 0 => -445375 | 2, 1 => -1136580 | 2, 2 => 1962830 | 2, 3 => 499975 | 2, 4 => -168600 | 2, 5 => -697707 | 2, 6 => 1116757 | 2, 7 => -121925
-  | 3, 0 => -631604 | 3, 1 => 499975 | 3, 2 => 499975 | 3, 3 => 672530 | 3, 4 => -287431 | 3, 5 => 246916 | 3, 6 => 246916 | 3, 7 => -101424
-  | 4, 0 => 296245 | 4, 1 => -168600 | 4, 2 => -168600 | 4, 3 => -287431 | 4, 4 => 171901 | 4, 5 => -77279 | 4, 6 => -77279 | 4, 7 => -7277
-  | 5, 0 => -216742 | 5, 1 => 1116757 | 5, 2 => -697707 | 5, 3 => 246916 | 5, 4 => -77279 | 5, 5 => 873283 | 5, 6 => -659439 | 5, 7 => -66390
-  | 6, 0 => -216742 | 6, 1 => -697707 | 6, 2 => 1116757 | 6, 3 => 246916 | 6, 4 => -77279 | 6, 5 => -659439 | 6, 6 => 873283 | 6, 7 => -66390
-  | 7, 0 => 68106 | 7, 1 => -121925 | 7, 2 => -121925 | 7, 3 => -101424 | 7, 4 => -7277 | 7, 5 => -66390 | 7, 6 => -66390 | 7, 7 => 67538
+  | 0, 0 => 9708725 | 0, 1 => -7128913 | 0, 2 => -7128913 | 0, 3 => -10088781 | 0, 4 => 4743953 | 0, 5 => -3463483 | 0, 6 => -3463483 | 0, 7 => 1078518
+  | 1, 0 => -7128913 | 1, 1 => 31394123 | 1, 2 => -18185559 | 1, 3 => 8009424 | 1, 4 => -2700136 | 1, 5 => 17859711 | 1, 6 => -11148783 | 1, 7 => -1949470
+  | 2, 0 => -7128913 | 2, 1 => -18185559 | 2, 2 => 31394123 | 2, 3 => 8009424 | 2, 4 => -2700136 | 2, 5 => -11148783 | 2, 6 => 17859711 | 2, 7 => -1949470
+  | 3, 0 => -10088781 | 3, 1 => 8009424 | 3, 2 => 8009424 | 3, 3 => 10747818 | 3, 4 => -4585722 | 3, 5 => 3955758 | 3, 6 => 3955758 | 3, 7 => -1629030
+  | 4, 0 => 4743953 | 4, 1 => -2700136 | 4, 2 => -2700136 | 4, 3 => -4585722 | 4, 4 => 2765930 | 4, 5 => -1227838 | 4, 6 => -1227838 | 4, 7 => -134946
+  | 5, 0 => -3463483 | 5, 1 => 17859711 | 5, 2 => -11148783 | 5, 3 => 3955758 | 5, 4 => -1227838 | 5, 5 => 13962524 | 5, 6 => -10527912 | 5, 7 => -1071242
+  | 6, 0 => -3463483 | 6, 1 => -11148783 | 6, 2 => 17859711 | 6, 3 => 3955758 | 6, 4 => -1227838 | 6, 5 => -10527912 | 6, 6 => 13962524 | 6, 7 => -1071242
+  | 7, 0 => 1078518 | 7, 1 => -1949470 | 7, 2 => -1949470 | 7, 3 => -1629030 | 7, 4 => -134946 | 7, 5 => -1071242 | 7, 6 => -1071242 | 7, 7 => 1098068
   | _, _ => 0
 
 private def M1_h1 (a b : ℕ) : ℤ :=
   match a, b with
-  | 0, 0 => 1679977 | 0, 1 => 285234 | 0, 2 => 285234 | 0, 3 => -1213915 | 0, 4 => 33801 | 0, 5 => 392232 | 0, 6 => 392232 | 0, 7 => 0
-  | 1, 0 => 285234 | 1, 1 => 872645 | 1, 2 => -775773 | 1, 3 => -206002 | 1, 4 => 7078 | 1, 5 => 381238 | 1, 6 => -248206 | 1, 7 => 0
-  | 2, 0 => 285234 | 2, 1 => -775773 | 2, 2 => 872645 | 2, 3 => -206002 | 2, 4 => 7078 | 2, 5 => -248206 | 2, 6 => 381238 | 2, 7 => 0
-  | 3, 0 => -1213915 | 3, 1 => -206002 | 3, 2 => -206002 | 3, 3 => 878498 | 3, 4 => -6694 | 3, 5 => -284463 | 3, 6 => -284463 | 3, 7 => 0
-  | 4, 0 => 33801 | 4, 1 => 7078 | 4, 2 => 7078 | 4, 3 => -6694 | 4, 4 => 233650 | 4, 5 => -5835 | 4, 6 => -5835 | 4, 7 => 0
-  | 5, 0 => 392232 | 5, 1 => 381238 | 5, 2 => -248206 | 5, 3 => -284463 | 5, 4 => -5835 | 5, 5 => 255470 | 5, 6 => -70700 | 5, 7 => 0
-  | 6, 0 => 392232 | 6, 1 => -248206 | 6, 2 => 381238 | 6, 3 => -284463 | 6, 4 => -5835 | 6, 5 => -70700 | 6, 6 => 255470 | 6, 7 => 0
+  | 0, 0 => 26890154 | 0, 1 => 4544062 | 0, 2 => 4544062 | 0, 3 => -19421034 | 0, 4 => 505990 | 0, 5 => 6276828 | 0, 6 => 6276828 | 0, 7 => 0
+  | 1, 0 => 4544062 | 1, 1 => 13942657 | 1, 2 => -12406553 | 1, 3 => -3279954 | 1, 4 => 110494 | 1, 5 => 6108813 | 1, 6 => -3990381 | 1, 7 => 0
+  | 2, 0 => 4544062 | 2, 1 => -12406553 | 2, 2 => 13942657 | 2, 3 => -3279954 | 2, 4 => 110494 | 2, 5 => -3990381 | 2, 6 => 6108813 | 2, 7 => 0
+  | 3, 0 => -19421034 | 3, 1 => -3279954 | 3, 2 => -3279954 | 3, 3 => 14048658 | 3, 4 => -79518 | 3, 5 => -4550292 | 3, 6 => -4550292 | 3, 7 => 0
+  | 4, 0 => 505990 | 4, 1 => 110494 | 4, 2 => 110494 | 4, 3 => -79518 | 4, 4 => 3710386 | 4, 5 => -101172 | 4, 6 => -101172 | 4, 7 => 0
+  | 5, 0 => 6276828 | 5, 1 => 6108813 | 5, 2 => -3990381 | 5, 3 => -4550292 | 5, 4 => -101172 | 5, 5 => 4117901 | 5, 6 => -1161581 | 5, 7 => 0
+  | 6, 0 => 6276828 | 6, 1 => -3990381 | 6, 2 => 6108813 | 6, 3 => -4550292 | 6, 4 => -101172 | 6, 5 => -1161581 | 6, 6 => 4117901 | 6, 7 => 0
   | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => 0 | 7, 4 => 0 | 7, 5 => 0 | 7, 6 => 0 | 7, 7 => 0
   | _, _ => 0
 
@@ -1710,7 +1713,7 @@ private lemma M0_h1_sym : ∀ a b : Fin 8, M0_h1 a.val b.val = M0_h1 b.val a.val
 private lemma M1_h1_sym : ∀ a b : Fin 8, M1_h1 a.val b.val = M1_h1 b.val a.val := by decide
 private lemma M0_h1_swap : ∀ a b : Fin 8, M0_h1 (swapIdx a.val) (swapIdx b.val) = M0_h1 a.val b.val := by decide
 private lemma M1_h1_swap : ∀ a b : Fin 8, M1_h1 (swapIdx a.val) (swapIdx b.val) = M1_h1 a.val b.val := by decide
-private lemma M_h1_diag : ∀ a : Fin 8, M0_h1 a.val a.val ≤ 1962830 ∧ M1_h1 a.val a.val ≤ 1962830 := by decide
+private lemma M_h1_diag : ∀ a : Fin 8, M0_h1 a.val a.val ≤ 31394123 ∧ M1_h1 a.val a.val ≤ 31394123 := by decide
 
 private def q3EvalH1 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : Bool :=
   if (i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
@@ -1734,19 +1737,19 @@ private def q3EvalH1 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : 
       edgeTerm M0_h1 M1_h1 k01 i10 i11 k11 j00 j01 k00 +
       edgeTerm M0_h1 M1_h1 k10 i00 i01 k00 j10 j11 k11 +
       edgeTerm M0_h1 M1_h1 k11 i10 i11 k01 j10 j11 k10
-    decide (1000000 * eCnt + sos ≤ 7287288)
+    decide (16000000 * eCnt + sos ≤ 116519484)
 
 private lemma q3_bool_h1 :
     ∀ i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool,
       q3EvalH1 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 = true := by
   decide
 
-lemma c4_of_density_ge_60749 {n : ℕ} (hn : 100000 ≤ n)
+lemma c4_of_density_ge_60699 {n : ℕ} (hn : 100000 ≤ n)
     (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
-    (he : (60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ)) :
+    (he : (60699 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ)) :
     cycleGraph 4 ⊑ H := by
   by_contra hfree
-  have hup := q3_flag_upper_bound H hH hfree M0_h1 M1_h1 0 1000000 1 (4 * 7287288)
+  have hup := q3_flag_upper_bound H hH hfree M0_h1 M1_h1 0 16000000 1 (4 * 116519484)
     (fun a b ha hb => M0_h1_sym ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M1_h1_sym ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M0_h1_swap ⟨a, ha⟩ ⟨b, hb⟩)
@@ -1764,17 +1767,17 @@ lemma c4_of_density_ge_60749 {n : ℕ} (hn : 100000 ≤ n)
       rw [hcond] at hq
       simp only [Bool.false_eq_true, ↓reduceIte, decide_eq_true_eq] at hq
       linarith)
-  have hlo := q3_sos_lower_bound H M0_h1 M1_h1 V0_h1 V1_h1 1962830
+  have hlo := q3_sos_lower_bound H M0_h1 M1_h1 V0_h1 V1_h1 31394123
     (fun a b ha hb => M0_h1_eq ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M1_h1_eq ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a ha => M_h1_diag ⟨a, ha⟩)
-  have hcomb : 12000000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) ≤
-      7287288 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
-      12 * 1962830 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+  have hcomb : 192000000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) ≤
+      116519484 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+      12 * 31394123 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
     linarith
-  have hcombR : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
-      7287288 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
-      23553960 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+  have hcombR : (192000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
+      116519484 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      376729476 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
     have h1 := Int.cast_le (R := ℝ).mpr hcomb
     have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
       simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 1 ≤ 100000) hn))
@@ -1785,63 +1788,62 @@ lemma c4_of_density_ge_60749 {n : ℕ} (hn : 100000 ≤ n)
     linarith
   have h2pow : 2 * (2 : ℝ) ^ (n - 1 : ℕ) = (2 : ℝ) ^ n := by
     rw [← pow_succ', Nat.sub_add_cancel (le_trans (by decide : 1 ≤ 100000) hn)]
-  have he2 : (60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n ≤ 2 * (H.edgeSet.ncard : ℝ) := by
+  have he2 : (60699 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n ≤ 2 * (H.edgeSet.ncard : ℝ) := by
     rw [← h2pow]; linarith
   have hnR : (100000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < (n : ℝ) := by linarith
   have hnm1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hnm2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith
   have hpos_factor : (0 : ℝ) < (n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n := by positivity
-  have hstep : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n)) ≤
-      7287288 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
-      23553960 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
-    have hmul : (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * ((60749 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n) ≤
-        (12000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * (2 * (H.edgeSet.ncard : ℝ)) :=
+  have hstep : (192000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((60699 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n)) ≤
+      116519484 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      376729476 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+    have hmul : (192000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * ((60699 / 100000 : ℝ) * (n : ℝ) * (2 : ℝ) ^ n) ≤
+        (192000000 : ℝ) * (((n : ℝ) - 1) * ((n : ℝ) - 2)) * (2 * (H.edgeSet.ncard : ℝ)) :=
       mul_le_mul_of_nonneg_left he2 (by positivity)
     linarith
-  have hdiv : (12000000 : ℝ) * (60749 / 100000 : ℝ) * ((n : ℝ) - 2) ≤ 7287288 * ((n : ℝ) - 2) + 23553960 := by
+  have hdiv : (192000000 : ℝ) * (60699 / 100000 : ℝ) * ((n : ℝ) - 2) ≤ 116519484 * ((n : ℝ) - 2) + 376729476 := by
     nlinarith only [hstep, hpos_factor]
   linarith
 
-/- #### Certificate 2: High-variance Q_3 flag algebra (`S_2 - (3/5) E`, settles `ε >= 3/50`) -/
+/- #### Certificate 2: High-variance Q_3 flag algebra (`S_2 - (61/100) E`, settles `ε >= 119/2000`) -/
 
 private def V0_h2 : List (ℕ → ℤ) := [
-  (fun x => match x with | 0 => (-19 : ℤ) | 1 => (-50 : ℤ) | 2 => (-50 : ℤ) | 3 => (-3 : ℤ) | 4 => (-57 : ℤ) | 5 => (62 : ℤ) | 6 => (62 : ℤ) | 7 => (-76 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (22 : ℤ) | 1 => (94 : ℤ) | 2 => (94 : ℤ) | 3 => (40 : ℤ) | 4 => (-436 : ℤ) | 5 => (-69 : ℤ) | 6 => (-69 : ℤ) | 7 => (86 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (62 : ℤ) | 1 => (-425 : ℤ) | 2 => (-425 : ℤ) | 3 => (393 : ℤ) | 4 => (-36 : ℤ) | 5 => (-193 : ℤ) | 6 => (-193 : ℤ) | 7 => (239 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (-48 : ℤ) | 1 => (252 : ℤ) | 2 => (252 : ℤ) | 3 => (821 : ℤ) | 4 => (97 : ℤ) | 5 => (149 : ℤ) | 6 => (149 : ℤ) | 7 => (-184 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-142 : ℤ) | 2 => (142 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (345 : ℤ) | 6 => (-345 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+  (fun x => match x with | 0 => (-35 : ℤ) | 1 => (423 : ℤ) | 2 => (423 : ℤ) | 3 => (1 : ℤ) | 4 => (119 : ℤ) | 5 => (266 : ℤ) | 6 => (266 : ℤ) | 7 => (-346 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-85 : ℤ) | 2 => (85 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (301 : ℤ) | 6 => (-301 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (3 : ℤ) | 1 => (-6 : ℤ) | 2 => (-6 : ℤ) | 3 => (-1 : ℤ) | 4 => (237 : ℤ) | 5 => (-23 : ℤ) | 6 => (-23 : ℤ) | 7 => (30 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (120 : ℤ) | 2 => (-120 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (34 : ℤ) | 6 => (-34 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (-2 : ℤ) | 1 => (-15 : ℤ) | 2 => (-15 : ℤ) | 3 => (0 : ℤ) | 4 => (4 : ℤ) | 5 => (12 : ℤ) | 6 => (12 : ℤ) | 7 => (-16 : ℤ) | _ => 0)
 ]
 
 private def V1_h2 : List (ℕ → ℤ) := [
-  (fun x => match x with | 0 => (-33 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (-11 : ℤ) | 4 => (0 : ℤ) | 5 => (5 : ℤ) | 6 => (5 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (192 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (-380 : ℤ) | 4 => (238 : ℤ) | 5 => (190 : ℤ) | 6 => (190 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (-132 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (277 : ℤ) | 4 => (770 : ℤ) | 5 => (-138 : ℤ) | 6 => (-138 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-121 : ℤ) | 2 => (121 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (-290 : ℤ) | 6 => (290 : ℤ) | 7 => (0 : ℤ) | _ => 0),
-  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-388 : ℤ) | 2 => (388 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (162 : ℤ) | 6 => (-162 : ℤ) | 7 => (0 : ℤ) | _ => 0)
+  (fun x => match x with | 0 => (-343 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (510 : ℤ) | 4 => (181 : ℤ) | 5 => (-255 : ℤ) | 6 => (-255 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (-342 : ℤ) | 2 => (342 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (212 : ℤ) | 6 => (-212 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (0 : ℤ) | 1 => (125 : ℤ) | 2 => (-125 : ℤ) | 3 => (0 : ℤ) | 4 => (0 : ℤ) | 5 => (202 : ℤ) | 6 => (-202 : ℤ) | 7 => (0 : ℤ) | _ => 0),
+  (fun x => match x with | 0 => (110 : ℤ) | 1 => (0 : ℤ) | 2 => (0 : ℤ) | 3 => (84 : ℤ) | 4 => (-146 : ℤ) | 5 => (-42 : ℤ) | 6 => (-42 : ℤ) | 7 => (0 : ℤ) | _ => 0)
 ]
 
 private def M0_h2 (a b : ℕ) : ℤ :=
   match a, b with
-  | 0, 0 => 6993 | 0, 1 => -35428 | 0, 2 => -35428 | 0, 3 => -14105 | 0, 4 => -15397 | 0, 5 => -21814 | 0, 6 => -21814 | 0, 7 => 26986
-  | 1, 0 => -35428 | 1, 1 => 275629 | 1, 2 => 235301 | 1, 3 => 43777 | 1, 4 => 1610 | 1, 5 => 60997 | 1, 6 => 158977 | 1, 7 => -136059
-  | 2, 0 => -35428 | 2, 1 => 235301 | 2, 2 => 275629 | 2, 3 => 43777 | 2, 4 => 1610 | 2, 5 => 158977 | 2, 6 => 60997 | 2, 7 => -136059
-  | 3, 0 => -14105 | 3, 1 => 43777 | 3, 2 => 43777 | 3, 3 => 830099 | 3, 4 => 48220 | 3, 5 => 43534 | 3, 6 => 43534 | 3, 7 => -53469
-  | 4, 0 => -15397 | 4, 1 => 1610 | 4, 2 => 1610 | 4, 3 => 48220 | 4, 4 => 204050 | 4, 5 => 47951 | 4, 6 => 47951 | 4, 7 => -59616
-  | 5, 0 => -21814 | 5, 1 => 60997 | 5, 2 => 158977 | 5, 3 => 43534 | 5, 4 => 47951 | 5, 5 => 187080 | 5, 6 => -50970 | 5, 7 => -84189
-  | 6, 0 => -21814 | 6, 1 => 158977 | 6, 2 => 60997 | 6, 3 => 43534 | 6, 4 => 47951 | 6, 5 => -50970 | 6, 6 => 187080 | 6, 7 => -84189
-  | 7, 0 => 26986 | 7, 1 => -136059 | 7, 2 => -136059 | 7, 3 => -53469 | 7, 4 => -59616 | 7, 5 => -84189 | 7, 6 => -84189 | 7, 7 => 104149
+  | 0, 0 => 1238 | 0, 1 => -14793 | 0, 2 => -14793 | 0, 3 => -38 | 0, 4 => -3462 | 0, 5 => -9403 | 0, 6 => -9403 | 0, 7 => 12232
+  | 1, 0 => -14793 | 1, 1 => 200815 | 1, 2 => 157565 | 1, 3 => 429 | 1, 4 => 48855 | 1, 5 => 90971 | 1, 6 => 133981 | 1, 7 => -146298
+  | 2, 0 => -14793 | 2, 1 => 157565 | 2, 2 => 200815 | 2, 3 => 429 | 2, 4 => 48855 | 2, 5 => 133981 | 2, 6 => 90971 | 2, 7 => -146298
+  | 3, 0 => -38 | 3, 1 => 429 | 3, 2 => 429 | 3, 3 => 2 | 3, 4 => -118 | 3, 5 => 289 | 3, 6 => 289 | 3, 7 => -376
+  | 4, 0 => -3462 | 4, 1 => 48855 | 4, 2 => 48855 | 4, 3 => -118 | 4, 4 => 70346 | 4, 5 => 26251 | 4, 6 => 26251 | 4, 7 => -34128
+  | 5, 0 => -9403 | 5, 1 => 90971 | 5, 2 => 133981 | 5, 3 => 289 | 5, 4 => 26251 | 5, 5 => 163186 | 5, 6 => -20328 | 5, 7 => -92918
+  | 6, 0 => -9403 | 6, 1 => 133981 | 6, 2 => 90971 | 6, 3 => 289 | 6, 4 => 26251 | 6, 5 => -20328 | 6, 6 => 163186 | 6, 7 => -92918
+  | 7, 0 => 12232 | 7, 1 => -146298 | 7, 2 => -146298 | 7, 3 => -376 | 7, 4 => -34128 | 7, 5 => -92918 | 7, 6 => -92918 | 7, 7 => 120872
   | _, _ => 0
 
 private def M1_h2 (a b : ℕ) : ℤ :=
   match a, b with
-  | 0, 0 => 55377 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => -109161 | 0, 4 => -55944 | 0, 5 => 54531 | 0, 6 => 54531 | 0, 7 => 0
-  | 1, 0 => 0 | 1, 1 => 165185 | 1, 2 => -165185 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => -27766 | 1, 6 => 27766 | 1, 7 => 0
-  | 2, 0 => 0 | 2, 1 => -165185 | 2, 2 => 165185 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 27766 | 2, 6 => -27766 | 2, 7 => 0
-  | 3, 0 => -109161 | 3, 1 => 0 | 3, 2 => 0 | 3, 3 => 221250 | 3, 4 => 122850 | 3, 5 => -110481 | 3, 6 => -110481 | 3, 7 => 0
-  | 4, 0 => -55944 | 4, 1 => 0 | 4, 2 => 0 | 4, 3 => 122850 | 4, 4 => 649544 | 4, 5 => -61040 | 4, 6 => -61040 | 4, 7 => 0
-  | 5, 0 => 54531 | 5, 1 => -27766 | 5, 2 => 27766 | 5, 3 => -110481 | 5, 4 => -61040 | 5, 5 => 165513 | 5, 6 => -55175 | 5, 7 => 0
-  | 6, 0 => 54531 | 6, 1 => 27766 | 6, 2 => -27766 | 6, 3 => -110481 | 6, 4 => -61040 | 6, 5 => -55175 | 6, 6 => 165513 | 6, 7 => 0
+  | 0, 0 => 129749 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => -165690 | 0, 4 => -78143 | 0, 5 => 82845 | 0, 6 => 82845 | 0, 7 => 0
+  | 1, 0 => 0 | 1, 1 => 132589 | 1, 2 => -132589 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => -47254 | 1, 6 => 47254 | 1, 7 => 0
+  | 2, 0 => 0 | 2, 1 => -132589 | 2, 2 => 132589 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 47254 | 2, 6 => -47254 | 2, 7 => 0
+  | 3, 0 => -165690 | 3, 1 => 0 | 3, 2 => 0 | 3, 3 => 267156 | 3, 4 => 80046 | 3, 5 => -133578 | 3, 6 => -133578 | 3, 7 => 0
+  | 4, 0 => -78143 | 4, 1 => 0 | 4, 2 => 0 | 4, 3 => 80046 | 4, 4 => 54077 | 4, 5 => -40023 | 4, 6 => -40023 | 4, 7 => 0
+  | 5, 0 => 82845 | 5, 1 => -47254 | 5, 2 => 47254 | 5, 3 => -133578 | 5, 4 => -40023 | 5, 5 => 152537 | 5, 6 => -18959 | 5, 7 => 0
+  | 6, 0 => 82845 | 6, 1 => 47254 | 6, 2 => -47254 | 6, 3 => -133578 | 6, 4 => -40023 | 6, 5 => -18959 | 6, 6 => 152537 | 6, 7 => 0
   | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => 0 | 7, 4 => 0 | 7, 5 => 0 | 7, 6 => 0 | 7, 7 => 0
   | _, _ => 0
 
@@ -1855,7 +1857,7 @@ private lemma M0_h2_sym : ∀ a b : Fin 8, M0_h2 a.val b.val = M0_h2 b.val a.val
 private lemma M1_h2_sym : ∀ a b : Fin 8, M1_h2 a.val b.val = M1_h2 b.val a.val := by decide
 private lemma M0_h2_swap : ∀ a b : Fin 8, M0_h2 (swapIdx a.val) (swapIdx b.val) = M0_h2 a.val b.val := by decide
 private lemma M1_h2_swap : ∀ a b : Fin 8, M1_h2 (swapIdx a.val) (swapIdx b.val) = M1_h2 a.val b.val := by decide
-private lemma M_h2_diag : ∀ a : Fin 8, M0_h2 a.val a.val ≤ 830099 ∧ M1_h2 a.val a.val ≤ 830099 := by decide
+private lemma M_h2_diag : ∀ a : Fin 8, M0_h2 a.val a.val ≤ 267156 ∧ M1_h2 a.val a.val ≤ 267156 := by decide
 
 private def q3EvalH2 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : Bool :=
   if (i00 && i10 && j00 && j10) || (i01 && i11 && j01 && j11) ||
@@ -1882,22 +1884,20 @@ private def q3EvalH2 (i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool) : 
       edgeTerm M0_h2 M1_h2 k01 i10 i11 k11 j00 j01 k00 +
       edgeTerm M0_h2 M1_h2 k10 i00 i01 k00 j10 j11 k11 +
       edgeTerm M0_h2 M1_h2 k11 i10 i11 k01 j10 j11 k10
-    decide (5000000 * s2 - 12000000 * eCnt + 20 * sos ≤ 1750000)
+    decide (1000000 * s2 - 2440000 * eCnt + 4 * sos ≤ 64920)
 
 private lemma q3_bool_h2 :
     ∀ i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 : Bool,
       q3EvalH2 i00 i01 i10 i11 j00 j01 j10 j11 k00 k01 k10 k11 = true := by
   decide
 
-lemma c4_of_high_var_eps_ge_60 {n : ℕ} (hn : 10000 ≤ n)
-    (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
-    {ε : ℝ} (hε : (3 / 50 : ℝ) ≤ ε)
-    (he : (1 / 2 + ε) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ))
-    (hV : (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤
-      ∑ v : Fin n → Bool, ((H.degree v : ℝ) - 2 * (H.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n) ^ 2) :
-    cycleGraph 4 ⊑ H := by
-  by_contra hfree
-  have hup := q3_flag_upper_bound H hH hfree M0_h2 M1_h2 5000000 (-3000000) 5 1750000
+lemma q3_flag_s2_bound {n : ℕ} (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
+    (hfree : ¬ cycleGraph 4 ⊑ H) :
+    48000000 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1))) -
+      29280000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ))) ≤
+      64920 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+      12823488 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
+  have hup := q3_flag_upper_bound H hH hfree M0_h2 M1_h2 1000000 (-610000) 1 64920
     (fun a b ha hb => M0_h2_sym ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M1_h2_sym ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M0_h2_swap ⟨a, ha⟩ ⟨b, hb⟩)
@@ -1915,19 +1915,25 @@ lemma c4_of_high_var_eps_ge_60 {n : ℕ} (hn : 10000 ≤ n)
       rw [hcond] at hq
       simp only [Bool.false_eq_true, ↓reduceIte, decide_eq_true_eq] at hq
       linarith)
-  have hlo := q3_sos_lower_bound H M0_h2 M1_h2 V0_h2 V1_h2 830099
+  have hlo := q3_sos_lower_bound H M0_h2 M1_h2 V0_h2 V1_h2 267156
     (fun a b ha hb => M0_h2_eq ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a b ha hb => M1_h2_eq ⟨a, ha⟩ ⟨b, hb⟩)
     (fun a ha => M_h2_diag ⟨a, ha⟩)
-  have hcomb : 48 * (5000000 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((H.degree v : ℤ) * ((H.degree v : ℤ) - 1))) -
-        3000000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (H.edgeSet.ncard : ℤ)))) ≤
-      1750000 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
-      240 * 830099 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) := by
-    linarith
-  have hcombR : (240000000 : ℝ) * (((n : ℝ) - 2) * ∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v : ℝ) - 1))) -
-      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
-      1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
-      199223760 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
+  linarith
+
+lemma c4_of_high_var_eps_ge_595 {n : ℕ} (hn : 10000 ≤ n)
+    (H : SimpleGraph (Fin n → Bool)) (hH : H ≤ hypercube n)
+    {ε : ℝ} (hε : (119 / 2000 : ℝ) ≤ ε)
+    (he : (1 / 2 + ε) * (n : ℝ) * (2 : ℝ) ^ (n - 1 : ℕ) ≤ (H.edgeSet.ncard : ℝ))
+    (hV : (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤
+      ∑ v : Fin n → Bool, ((H.degree v : ℝ) - 2 * (H.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n) ^ 2) :
+    cycleGraph 4 ⊑ H := by
+  by_contra hfree
+  have hcomb := q3_flag_s2_bound H hH hfree
+  have hcombR : (48000000 : ℝ) * (((n : ℝ) - 2) * ∑ v : Fin n → Bool, ((H.degree v : ℝ) * ((H.degree v : ℝ) - 1))) -
+      29280000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 * (H.edgeSet.ncard : ℝ))) ≤
+      64920 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * (2 : ℝ) ^ n) +
+      12823488 * ((n : ℝ) * ((n : ℝ) - 1) * (2 : ℝ) ^ n) := by
     have h1 := Int.cast_le (R := ℝ).mpr hcomb
     have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
       simpa using (Nat.cast_sub (R := ℝ) (le_trans (by decide : 1 ≤ 10000) hn))
@@ -1966,49 +1972,50 @@ lemma c4_of_high_var_eps_ge_60 {n : ℕ} (hn : 10000 ≤ n)
     have h1 : (1 / 2 + ε) * (n : ℝ) * (2 : ℝ) ^ n ≤ dbar * (2 : ℝ) ^ n := by
       rw [← h2e, ← h2pow]; linarith
     nlinarith only [h1, h2pos]
-  have hV_lb : (3 / 100 : ℝ) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤ V := by
-    have h1 : (3 / 100 : ℝ) ≤ ε / 2 := by linarith
-    have h2 : (3 / 100 : ℝ) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) ≤ (ε / 2) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) :=
+  have hV_lb : (119 / 4000 : ℝ) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤ V := by
+    have h1 : (119 / 4000 : ℝ) ≤ ε / 2 := by linarith
+    have h2 : (119 / 4000 : ℝ) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) ≤ (ε / 2) * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n) :=
       mul_le_mul_of_nonneg_right h1 (by positivity)
     linarith
-  have hdbar_lb2 : (56 / 100 : ℝ) * (n : ℝ) ≤ dbar := by
+  have hdbar_lb2 : (1119 / 2000 : ℝ) * (n : ℝ) ≤ dbar := by
     have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
     nlinarith only [hdbar_lb, hε, hn0]
   have hnR : (10000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hnm2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith
   rw [hS2_eq, h2e] at hcombR
-  have hstep1 : (240000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - dbar)) * (2 : ℝ) ^ n -
-      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) * (2 : ℝ) ^ n ≤
-      (1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1))) * (2 : ℝ) ^ n := by
+  have hstep1 : (48000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (119 / 4000 : ℝ) * (n : ℝ) ^ 2 - dbar)) * (2 : ℝ) ^ n -
+      29280000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) * (2 : ℝ) ^ n ≤
+      (64920 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 12823488 * ((n : ℝ) * ((n : ℝ) - 1))) * (2 : ℝ) ^ n := by
     nlinarith only [hcombR, hV_lb, hnm2]
-  have hdiv : (240000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - dbar)) -
-      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) ≤
-      1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1)) := by
+  have hdiv : (48000000 : ℝ) * (((n : ℝ) - 2) * (dbar ^ 2 + (119 / 4000 : ℝ) * (n : ℝ) ^ 2 - dbar)) -
+      29280000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * dbar) ≤
+      64920 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 12823488 * ((n : ℝ) * ((n : ℝ) - 1)) := by
     nlinarith only [hstep1, h2pos]
-  -- Write dbar = (56/100)*n + t with t >= 0; the quadratic in t is strictly increasing!
-  set t : ℝ := dbar - (56 / 100 : ℝ) * (n : ℝ)
+  -- Write dbar = (1119/2000)*n + t with t >= 0; the quadratic in t is strictly increasing!
+  set t : ℝ := dbar - (1119 / 2000 : ℝ) * (n : ℝ)
   have ht : 0 ≤ t := by dsimp only [t]; linarith
-  have hdbar_eq : dbar = (56 / 100 : ℝ) * (n : ℝ) + t := by dsimp only [t]; ring
+  have hdbar_eq : dbar = (1119 / 2000 : ℝ) * (n : ℝ) + t := by dsimp only [t]; ring
   rw [hdbar_eq] at hdiv
-  have hquad : (240000000 : ℝ) * (((n : ℝ) - 2) * (((56 / 100 : ℝ) * (n : ℝ) + t) ^ 2 + (3 / 100 : ℝ) * (n : ℝ) ^ 2 - ((56 / 100 : ℝ) * (n : ℝ) + t))) -
-      144000000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((56 / 100 : ℝ) * (n : ℝ) + t)) -
-      (1750000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 199223760 * ((n : ℝ) * ((n : ℝ) - 1))) =
-      ((74000 : ℝ) * (n : ℝ) ^ 3 - 251381760 * (n : ℝ) ^ 2 + 303243760 * (n : ℝ)) +
-      t * ((124800000 : ℝ) * (n : ℝ) ^ 2 - 345600000 * (n : ℝ) + 192000000) +
-      t ^ 2 * ((240000000 : ℝ) * ((n : ℝ) - 2)) := by ring
-  have hc0 : (0 : ℝ) < (74000 : ℝ) * (n : ℝ) ^ 3 - 251381760 * (n : ℝ) ^ 2 + 303243760 * (n : ℝ) := by
+  have hquad : (48000000 : ℝ) * (((n : ℝ) - 2) * (((1119 / 2000 : ℝ) * (n : ℝ) + t) ^ 2 + (119 / 4000 : ℝ) * (n : ℝ) ^ 2 - ((1119 / 2000 : ℝ) * (n : ℝ) + t))) -
+      29280000 * (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((1119 / 2000 : ℝ) * (n : ℝ) + t)) -
+      (64920 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2)) + 12823488 * ((n : ℝ) * ((n : ℝ) - 1))) =
+      ((6852 : ℝ) * (n : ℝ) ^ 3 - 23246112 * (n : ℝ) ^ 2 + 33641328 * (n : ℝ)) +
+      t * ((24432000 : ℝ) * (n : ℝ) ^ 2 - 67584000 * (n : ℝ) + 37440000) +
+      t ^ 2 * ((48000000 : ℝ) * ((n : ℝ) - 2)) := by ring
+  have hc0 : (0 : ℝ) < (6852 : ℝ) * (n : ℝ) ^ 3 - 23246112 * (n : ℝ) ^ 2 + 33641328 * (n : ℝ) := by
     nlinarith only [hnR]
-  have hc1 : (0 : ℝ) ≤ (124800000 : ℝ) * (n : ℝ) ^ 2 - 345600000 * (n : ℝ) + 192000000 := by
+  have hc1 : (0 : ℝ) ≤ (24432000 : ℝ) * (n : ℝ) ^ 2 - 67584000 * (n : ℝ) + 37440000 := by
     nlinarith only [hnR]
   have ht2 : 0 ≤ t ^ 2 := sq_nonneg t
   nlinarith only [hdiv, hquad, hc0, hc1, ht, ht2, hnm2]
 
 /- ### Reduction hypotheses H1 and H2 -/
 
-/-- Low degree-variance regime (`0 < ε < 43 / 400`, `V < (ε / 2) * n^2 * 2^n`) for a single
-maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds. -/
+/-- Low degree-variance regime (`0 < ε < 107 / 1000`, `V < (ε / 2) * n^2 * 2^n`) for a single
+maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds and
+the proved `Q_3` flag-algebra 2-star-edge ceiling. -/
 def H1 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ε < 43 / 400 → ∀ᶠ n : ℕ in atTop,
+  ∀ ε : ℝ, 0 < ε → ε < 107 / 1000 → ∀ᶠ n : ℕ in atTop,
     ∀ G : SimpleGraph (Fin n → Bool), G ≤ hypercube n →
       (∀ J : SimpleGraph (Fin n → Bool), G ≤ J → J ≤ hypercube n → ¬ cycleGraph 4 ⊑ J → J = G) →
       let dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
@@ -2019,13 +2026,18 @@ def H1 : Prop :=
       4 * (n - 2) * (∑ v : Fin n → Bool, G.degree v * (G.degree v - 1)) +
         (∑ v : Fin n → Bool, G.degree v * (G.degree v - 1) * (G.degree v - 2)) ≤
         6 * (n - 1) * (n - 2) * G.edgeSet.ncard →
+      48000000 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((G.degree v : ℤ) * ((G.degree v : ℤ) - 1))) -
+        29280000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (G.edgeSet.ncard : ℤ))) ≤
+        64920 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+        12823488 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) →
       V < (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n →
       cycleGraph 4 ⊑ G
 
-/-- High degree-variance regime (`0 < ε < 3 / 50`, `(ε / 2) * n^2 * 2^n ≤ V`) for a single
-maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds. -/
+/-- High degree-variance regime (`0 < ε < 119 / 2000`, `(ε / 2) * n^2 * 2^n ≤ V`) for a single
+maximal `C_4`-free subgraph of `Q_n`, equipped with both proved `Q_3` degree-star bounds and
+the proved `Q_3` flag-algebra 2-star-edge ceiling. -/
 def H2 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ε < 3 / 50 → ∀ᶠ n : ℕ in atTop,
+  ∀ ε : ℝ, 0 < ε → ε < 119 / 2000 → ∀ᶠ n : ℕ in atTop,
     ∀ G : SimpleGraph (Fin n → Bool), G ≤ hypercube n →
       (∀ J : SimpleGraph (Fin n → Bool), G ≤ J → J ≤ hypercube n → ¬ cycleGraph 4 ⊑ J → J = G) →
       let dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ n
@@ -2036,38 +2048,42 @@ def H2 : Prop :=
       4 * (n - 2) * (∑ v : Fin n → Bool, G.degree v * (G.degree v - 1)) +
         (∑ v : Fin n → Bool, G.degree v * (G.degree v - 1) * (G.degree v - 2)) ≤
         6 * (n - 1) * (n - 2) * G.edgeSet.ncard →
+      48000000 * (((n - 2 : ℕ) : ℤ) * ∑ v : Fin n → Bool, ((G.degree v : ℤ) * ((G.degree v : ℤ) - 1))) -
+        29280000 * (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 * (G.edgeSet.ncard : ℤ))) ≤
+        64920 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ) * (2 : ℤ) ^ n) +
+        12823488 * ((n : ℤ) * ((n - 1 : ℕ) : ℤ) * (2 : ℤ) ^ n) →
       (ε / 2) * (n : ℝ) ^ 2 * (2 : ℝ) ^ n ≤ V →
       cycleGraph 4 ⊑ G
 
 theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
   intro h1 h2 δ hδ
-  by_cases hbig : (43 / 400 : ℝ) ≤ δ
+  by_cases hbig : (107 / 1000 : ℝ) ≤ δ
   · refine ⟨100000, fun L R hL hR hLfree hRfree _ _ => ?_⟩
     refine ⟨0, Fin.elim0, Fin.elim0, fun ⟨_, i⟩ => i.elim0, fun j => j.elim0, ?_⟩
-    have hLlt : (L.edgeSet.ncard : ℝ) < (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
+    have hLlt : (L.edgeSet.ncard : ℝ) < (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
       by_contra hge
-      exact hLfree (c4_of_density_ge_60749 le_rfl L hL (le_of_not_gt hge))
-    have hRlt : (R.edgeSet.ncard : ℝ) < (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
+      exact hLfree (c4_of_density_ge_60699 le_rfl L hL (le_of_not_gt hge))
+    have hRlt : (R.edgeSet.ncard : ℝ) < (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) := by
       by_contra hge
-      exact hRfree (c4_of_density_ge_60749 le_rfl R hR (le_of_not_gt hge))
+      exact hRfree (c4_of_density_ge_60699 le_rfl R hR (le_of_not_gt hge))
     have h2pow : 2 * (2 : ℝ) ^ (100000 - 1 : ℕ) = (2 : ℝ) ^ (100000 : ℕ) := by
       rw [← pow_succ']
     have h2pos : (0 : ℝ) < (2 : ℝ) ^ (100000 : ℕ) := by positivity
     have hsum : (L.edgeSet.ncard : ℝ) + (R.edgeSet.ncard : ℝ) <
-        (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
+        (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
       have hadd := add_lt_add hLlt hRlt
-      have hrhs : (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) +
-          (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) =
-          (60749 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
+      have hrhs : (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) +
+          (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 - 1 : ℕ) =
+          (60699 / 100000 : ℝ) * (100000 : ℝ) * (2 : ℝ) ^ (100000 : ℕ) := by
         rw [← two_mul, ← mul_assoc, mul_comm 2, mul_assoc, mul_assoc, h2pow, ← mul_assoc]
       exact lt_of_lt_of_eq hadd hrhs
-    have hcoef : (60749 / 100000 : ℝ) * (100000 : ℝ) + 1 ≤ (1 / 2 + δ) * ((100000 : ℝ) + 1) := by
+    have hcoef : (60699 / 100000 : ℝ) * (100000 : ℝ) + 1 ≤ (1 / 2 + δ) * ((100000 : ℝ) + 1) := by
       linarith
     have h1 : (L.edgeSet.ncard : ℝ) + (R.edgeSet.ncard : ℝ) + (2 : ℝ) ^ (100000 : ℕ) ≤
-        ((60749 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) := by
+        ((60699 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) := by
       rw [add_mul, one_mul]
       gcongr
-    have h2 : ((60749 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) ≤
+    have h2 : ((60699 / 100000 : ℝ) * (100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) ≤
         (1 / 2 + δ) * ((100000 : ℝ) + 1) * (2 : ℝ) ^ (100000 : ℕ) :=
       mul_le_mul_of_nonneg_right hcoef h2pos.le
     push_cast
@@ -2075,7 +2091,7 @@ theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
   · push Not at hbig
     set ε : ℝ := (99 / 100 : ℝ) * δ
     have hεpos : 0 < ε := by dsimp only [ε]; linarith
-    have hεlt : ε < 43 / 400 := by dsimp only [ε]; linarith
+    have hεlt : ε < 107 / 1000 := by dsimp only [ε]; linarith
     have hgap : 0 < δ - ε := by dsimp only [ε]; linarith
     obtain ⟨M0, hM0⟩ := exists_nat_gt (1 / (2 * (δ - ε)))
     have hM0_ev : ∀ᶠ m : ℕ in atTop, 1 / 2 ≤ (δ - ε) * (m : ℝ) := by
@@ -2088,28 +2104,30 @@ theorem main : H1 → H2 → OMA.R_Erdos86_erdos_86_R1.H2 := by
         ∀ G : SimpleGraph (Fin m → Bool), G ≤ hypercube m → ¬ cycleGraph 4 ⊑ G →
           (∀ J : SimpleGraph (Fin m → Bool), G ≤ J → J ≤ hypercube m → ¬ cycleGraph 4 ⊑ J → J = G) →
           (G.edgeSet.ncard : ℝ) < (1 / 2 + ε) * (m : ℝ) * (2 : ℝ) ^ (m - 1 : ℕ) := by
-      by_cases hε79 : (3 / 50 : ℝ) ≤ ε
+      by_cases hε595 : (119 / 2000 : ℝ) ≤ ε
       · filter_upwards [(eventually_ge_atTop 10000).and (h1 ε hεpos hεlt)] with m ⟨hm, hm1⟩
         intro G hG hGfree hGmax
         by_contra hge
         have hle := le_of_not_gt hge
         have ⟨hb1, hb2⟩ := q3_degree_bounds G hG hGfree
+        have hb3 := q3_flag_s2_bound G hG hGfree
         set dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ m
         set V : ℝ := ∑ v : Fin m → Bool, ((G.degree v : ℝ) - dbar) ^ 2
         by_cases hlow : V < (ε / 2) * (m : ℝ) ^ 2 * (2 : ℝ) ^ m
-        · exact hGfree (hm1 G hG hGmax hle hb1 hb2 hlow)
-        · exact hGfree (c4_of_high_var_eps_ge_60 hm G hG hε79 hle (le_of_not_gt hlow))
-      · push Not at hε79
-        filter_upwards [(h1 ε hεpos hεlt).and (h2 ε hεpos hε79)] with m ⟨hm1, hm2⟩
+        · exact hGfree (hm1 G hG hGmax hle hb1 hb2 hb3 hlow)
+        · exact hGfree (c4_of_high_var_eps_ge_595 hm G hG hε595 hle (le_of_not_gt hlow))
+      · push Not at hε595
+        filter_upwards [(h1 ε hεpos hεlt).and (h2 ε hεpos hε595)] with m ⟨hm1, hm2⟩
         intro G hG hGfree hGmax
         by_contra hge
         have hle := le_of_not_gt hge
         have ⟨hb1, hb2⟩ := q3_degree_bounds G hG hGfree
+        have hb3 := q3_flag_s2_bound G hG hGfree
         set dbar : ℝ := 2 * (G.edgeSet.ncard : ℝ) / (2 : ℝ) ^ m
         set V : ℝ := ∑ v : Fin m → Bool, ((G.degree v : ℝ) - dbar) ^ 2
         by_cases hlow : V < (ε / 2) * (m : ℝ) ^ 2 * (2 : ℝ) ^ m
-        · exact hGfree (hm1 G hG hGmax hle hb1 hb2 hlow)
-        · exact hGfree (hm2 G hG hGmax hle hb1 hb2 (le_of_not_gt hlow))
+        · exact hGfree (hm1 G hG hGmax hle hb1 hb2 hb3 hlow)
+        · exact hGfree (hm2 G hG hGmax hle hb1 hb2 hb3 (le_of_not_gt hlow))
     obtain ⟨m, hm1, hmM, hmcap⟩ :=
       ((eventually_ge_atTop 1).and (hM0_ev.and hcap_ev)).exists
     refine ⟨m, fun L R hL hR hLfree hRfree hLmax hRmax => ?_⟩
