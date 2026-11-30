@@ -1,10 +1,10 @@
 import OMAStatements.S_oeis_a192250
 import Mathlib
+noncomputable section
 
-namespace A192250Aux
 
 open Polynomial in
-noncomputable def q : ℤ[X] := X ^ 2 - X - 1
+def q : ℤ[X] := X ^ 2 - X - 1
 
 open Polynomial in
 lemma q_monic : q.Monic := by
@@ -18,7 +18,7 @@ lemma q_monic : q.Monic := by
   norm_num
 
 open Polynomial in
-noncomputable def c (k : ℕ) : ℤ := ((X : ℤ[X]) ^ k %ₘ q).coeff 0
+def c (k : ℕ) : ℤ := ((X : ℤ[X]) ^ k %ₘ q).coeff 0
 
 open Polynomial in
 lemma c_rec (k : ℕ) : c (k + 2) = c (k + 1) + c k := by
@@ -29,7 +29,7 @@ lemma c_rec (k : ℕ) : c (k + 2) = c (k + 1) + c k := by
   simp
 
 open Polynomial in
-noncomputable def r (n : ℕ) : ℤ := (OMA.S_oeis_a192250.p n %ₘ q).coeff 0
+def r (n : ℕ) : ℤ := (OMA.S_oeis_a192250.p n %ₘ q).coeff 0
 
 open Polynomial in
 lemma r_succ (n : ℕ) : r (n + 1) = r n + ((n + 1).centralBinom : ℤ) * c (n + 1) := by
@@ -40,21 +40,20 @@ lemma r_succ (n : ℕ) : r (n + 1) = r n + ((n + 1).centralBinom : ℤ) * c (n +
 
 lemma a_eq (n : ℕ) : OMA.S_oeis_a192250.a (n + 1) = r n := rfl
 
-end A192250Aux
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a192250.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
   simp only [show m + 4 - 1 = m + 2 + 1 by omega, show m + 4 - 2 = m + 1 + 1 by omega,
-    show m + 4 - 3 = m + 1 by omega, show m + 4 = m + 3 + 1 by omega, A192250Aux.a_eq]
-  have e1 : A192250Aux.r (m + 1) = A192250Aux.r m +
-      ((m + 1).centralBinom : ℤ) * A192250Aux.c (m + 1) := A192250Aux.r_succ m
-  have e2 : A192250Aux.r (m + 2) = A192250Aux.r (m + 1) +
-      ((m + 2).centralBinom : ℤ) * A192250Aux.c (m + 2) := A192250Aux.r_succ (m + 1)
-  have e3 : A192250Aux.r (m + 3) = A192250Aux.r (m + 2) +
-      ((m + 3).centralBinom : ℤ) * A192250Aux.c (m + 3) := A192250Aux.r_succ (m + 2)
-  have ec : A192250Aux.c (m + 3) = A192250Aux.c (m + 2) + A192250Aux.c (m + 1) :=
-    A192250Aux.c_rec (m + 1)
+    show m + 4 - 3 = m + 1 by omega, show m + 4 = m + 3 + 1 by omega, a_eq]
+  have e1 : r (m + 1) = r m +
+      ((m + 1).centralBinom : ℤ) * c (m + 1) := r_succ m
+  have e2 : r (m + 2) = r (m + 1) +
+      ((m + 2).centralBinom : ℤ) * c (m + 2) := r_succ (m + 1)
+  have e3 : r (m + 3) = r (m + 2) +
+      ((m + 3).centralBinom : ℤ) * c (m + 3) := r_succ (m + 2)
+  have ec : c (m + 3) = c (m + 2) + c (m + 1) :=
+    c_rec (m + 1)
   have k2 : ((m : ℤ) + 2) * ((m + 2).centralBinom : ℤ) =
       2 * (2 * (m : ℤ) + 3) * ((m + 1).centralBinom : ℤ) := by
     have := Nat.succ_mul_centralBinom_succ (m + 1)
@@ -73,5 +72,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192250.main := by
     linear_combination h'
   rw [e3, ec, e2, e1]
   push_cast
-  linear_combination ((m : ℤ) + 2) * (A192250Aux.c (m + 2) + A192250Aux.c (m + 1)) * k3 +
-    2 * (2 * (m : ℤ) + 5) * A192250Aux.c (m + 1) * k2
+  linear_combination ((m : ℤ) + 2) * (c (m + 2) + c (m + 1)) * k3 +
+    2 * (2 * (m : ℤ) + 5) * c (m + 1) * k2
