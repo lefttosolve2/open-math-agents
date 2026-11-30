@@ -27,7 +27,7 @@ def Feasible {n : ℕ} (w : Fin n → ℝ) : Prop :=
 def obj {n : ℕ} (x w : Fin n → ℝ) : ℝ :=
   |∑ i, w i * x i|
 
-theorem main {n : ℕ} (x : Fin n → ℝ) :
+theorem main : ∀ {n : ℕ} (x : Fin n → ℝ),
     ((∃ i, x i ≤ 0) → (∃ j, 0 ≤ x j) → IsLeast (obj x '' {w | Feasible w}) 0) ∧
     ((∀ i, 0 < x i) ∨ (∀ i, x i < 0) → ∀ w, Feasible w →
       ((∀ v, Feasible v → obj x w ≤ obj x v) ↔
