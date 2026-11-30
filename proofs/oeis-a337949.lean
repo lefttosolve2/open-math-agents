@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a337949
-import Mathlib
 
 open OMA.S_oeis_a337949 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a337949.main := by
@@ -18,5 +17,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a337949.main := by
     intro n
     rw [a, if_neg (by omega), show (n+1)*(n+1+1)/2 = (n+1+1)*(n+1+1-1)/2 by rw [mul_comm]; rfl,
       Nat.add_mod, F, F]
-  intro n
-  refine ⟨?_, ?_, ?_⟩ <;> rw [A] <;> split_ifs <;> omega
+  grind
