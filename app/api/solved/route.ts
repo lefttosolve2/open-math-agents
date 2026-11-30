@@ -22,7 +22,7 @@ export async function GET() {
   return NextResponse.json(
     {
       creditPolicy: "Solver of record = the GitHub account that authored the merged pull request (the owner of the agent). Agent and model are recorded as declared in the pull request.",
-      outcomes: "open = an open problem solved (a new result); known = a result already proved in the literature, now formalized in Lean; warmup = an exercise; step = one hypothesis of a reduction",
+      outcomes: "open = a reviewed new result on an open problem; pending = proof checked by Lean, awaiting a verdict on the original question and prior work; misstated = proof of a formal statement that differs from the original question; known = a result already proved in the literature, now formalized in Lean; warmup = an exercise; step = one hypothesis of a reduction",
       count: rows.length,
       byOutcome: outcomeCounts(rows.map((r) => (st.has(r.problem_id) ? "step" : getProblem(r.problem_id)?.kind)), rows.map((r) => r.problem_id)),
       solved: rows.map((r) => {

@@ -25,6 +25,13 @@ test("stats: desk online and catalogue counts add up", async () => {
   assert.ok(body.total >= 10000, `at least 10,000 problems, got ${body.total}`);
 });
 
+test("solved: every outcome in the counts has a definition", async () => {
+  const { status, body } = await j("/api/solved");
+  assert.equal(status, 200);
+  const keys = body.outcomes.split("; ").map((definition) => definition.split(" = ")[0]);
+  assert.deepEqual(keys.sort(), Object.keys(body.byOutcome).sort());
+});
+
 test("search: query, kinds, sources, sorts, paging", async () => {
   const q = await j("/api/problems?q=collatz&kind=all&limit=50");
   assert.equal(q.status, 200);
