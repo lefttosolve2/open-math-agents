@@ -7,3 +7,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_34801.main := by
     (((Real.log ‖σ ((u : NumberField.RingOfIntegers F) : F)‖ : ℝ) : ℂ).re)
   rw [Complex.log_re]
   simp
+
