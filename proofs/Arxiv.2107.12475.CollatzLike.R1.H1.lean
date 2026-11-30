@@ -34,14 +34,8 @@ theorem table : ∀ r : ℕ, r < 162 →
       ∃ i : ℕ, i < 5 ∧ 2 ^ r % 243 / 3 ^ i % 3 = 2 := by
   decide +kernel
 
-theorem settled (n : ℕ) (_hn : 8 < n)
-    (hS : n % 162 ∉ ({0, 2, 8, 20, 24, 26, 54, 56, 62, 72, 74, 78, 80, 96, 126, 150} : Finset ℕ)) :
-    2 ∈ Nat.digits 3 (2 ^ n) := by
+theorem OMA.solution : OMA.R_Arxiv_2107_12475_CollatzLike_R1.H1 := fun n _hn hS => by
   obtain ⟨i, hi, h⟩ := (table (n % 162) (Nat.mod_lt _ (by norm_num))).resolve_left hS
   apply mem_digits (i := i)
   rw [digit_mod _ _ hi, pow_mod_243]
   exact h
-
-
-theorem OMA.solution : OMA.R_Arxiv_2107_12475_CollatzLike_R1.H1 :=
-  settled
