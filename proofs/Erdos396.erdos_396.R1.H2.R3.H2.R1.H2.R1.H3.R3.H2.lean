@@ -20,53 +20,6 @@ theorem mod_eq (p n j : ℕ) (hp : p.Prime) (h : p ^ j ∣ n + 1) : n % p ^ j = 
   rw [hn, Nat.add_mul_mod_self_left]
   exact Nat.mod_eq_of_lt (by omega)
 
-theorem carry (p n j a : ℕ) (hp : p.Prime) (hj : 1 ≤ j) (hja : j ≤ a) (h : p ^ a ∣ n + 1) :
-    p ^ j ≤ 2 * (n % p ^ j) ∧ p ^ j ≤ n + 1 := by
-  have hd := (pow_dvd_pow p hja).trans h
-  rw [mod_eq p n j hp hd]
-  have h2 : 2 ≤ p ^ j := by
-    calc 2 ≤ p := hp.two_le
-      _ = p ^ 1 := (pow_one p).symm
-      _ ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj
-  exact ⟨by omega, Nat.le_of_dvd (Nat.succ_pos n) hd⟩
-
-theorem card_icc (p a n : ℕ) (hp : p.Prime) (hn : 0 < n) (h : p ^ a ∣ n + 1) :
-    a ≤ ((Icc 1 (Nat.log p (2 * n))).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  have hsub : Icc 1 a ⊆ (Icc 1 (Nat.log p (2 * n))).filter fun j => p ^ j ≤ 2 * (n % p ^ j) := by
-    intro j hj
-    rw [Finset.mem_Icc] at hj
-    obtain ⟨c1, c2⟩ := carry p n j a hp hj.1 hj.2 h
-    rw [Finset.mem_filter, Finset.mem_Icc]
-    refine ⟨⟨hj.1, Nat.le_log_of_pow_le hp.one_lt (by omega)⟩, c1⟩
-  have := Finset.card_le_card hsub
-  rw [Nat.card_Icc] at this
-  omega
-
-theorem fact_ge (p a n : ℕ) (hp : p.Prime) (h : p ^ a ∣ n + 1) :
-    a ≤ (Nat.centralBinom n).factorization p := by
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    have h1 : p ^ a ≤ 1 := Nat.le_of_dvd one_pos h
-    rcases Nat.eq_zero_or_pos a with ha | ha
-    · omega
-    · have : p ≤ p ^ a := by
-        calc p = p ^ 1 := (pow_one p).symm
-          _ ≤ p ^ a := Nat.pow_le_pow_right hp.pos ha
-      have := hp.two_le; omega
-  · have hcb : n.centralBinom = Nat.choose (n + n) n := by
-      rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
-    rw [hcb, @Nat.factorization_choose' p n n (Nat.log p (n + n) + 1) hp (Nat.lt_succ_self _)]
-    have hsub : Icc 1 a ⊆ (Ico 1 (Nat.log p (n + n) + 1)).filter
-        (fun i => p ^ i ≤ n % p ^ i + n % p ^ i) := by
-      intro j hj
-      rw [Finset.mem_Icc] at hj
-      obtain ⟨c1, c2⟩ := carry p n j a hp hj.1 hj.2 h
-      rw [Finset.mem_filter, Finset.mem_Ico]
-      refine ⟨⟨hj.1, Nat.lt_succ_of_le (Nat.le_log_of_pow_le hp.one_lt (by omega))⟩, by omega⟩
-    have := Finset.card_le_card hsub
-    rw [Nat.card_Icc] at this
-    omega
-
 theorem digit_ge (p a n : ℕ) (hp : p.Prime) (hn : 0 < n) (h : p ^ a ∣ n + 1) :
     a ≤ ((Finset.Ico 1 (Nat.log p n + 2)).filter fun j => p ≤ 2 * ((n / p ^ (j - 1)) % p)).card := by
   have hsub : Icc 1 a ⊆ (Finset.Ico 1 (Nat.log p n + 2)).filter
