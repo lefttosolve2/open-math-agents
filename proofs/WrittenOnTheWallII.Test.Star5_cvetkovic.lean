@@ -1,5 +1,7 @@
 import FormalConjectures.WrittenOnTheWallII.Test
 
+/-! Factor the star spectrum directly after the rank-two matrix reduction. -/
+
 open SimpleGraph Matrix Polynomial WrittenOnTheWallII.Test
 
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.Star5_cvetkovic := by
@@ -16,21 +18,15 @@ theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.Star5_cvetkovic := by
     ext i j
     rw [Matrix.mul_apply, Fintype.sum_sum_type]
     fin_cases i <;> fin_cases j <;> norm_num [Fin.sum_univ_succ, A, B]
-  have hpoly : (Star5.adjMatrix ℝ).charpoly = X^4 * (X^2 - C 5) := by
+  have hpoly : (Star5.adjMatrix ℝ).charpoly =
+      (({0, 0, 0, 0, Real.sqrt 5, -Real.sqrt 5} : Multiset ℝ).map (X - C ·)).prod := by
     rw [hA, Matrix.charpoly_mul_comm_of_le _ _ (by decide), hB]
     norm_num [Matrix.charpoly, Matrix.charmatrix, Matrix.det_fin_two, Matrix.one_apply]
-    ring
-  have hfactor : (X ^ 2 - C 5 : ℝ[X]) =
-      (X - C (Real.sqrt 5)) * (X - C (-Real.sqrt 5)) := by
-    rw [map_neg]
-    calc
-      _ = X ^ 2 - (C (Real.sqrt 5)) ^ 2 := by rw [← map_pow, Real.sq_sqrt (by norm_num)]
-      _ = _ := by ring
-  have hne : (X - C (Real.sqrt 5)) * (X - C (-Real.sqrt 5)) ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
+    have hs : (C (Real.sqrt 5) : ℝ[X])^2 = C 5 := by norm_num [← map_pow]
+    ring_nf
+    rw [hs]
   unfold cvetkovic
-  rw [hpoly, hfactor, roots_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hne),
-    roots_pow, roots_X, roots_mul hne, roots_X_sub_C, roots_X_sub_C]
+  rw [hpoly, roots_multiset_prod_X_sub_C]
   have hr : 0 < Real.sqrt 5 := by positivity
-  simp [Multiset.countP_eq_card_filter, Multiset.filter_nsmul, Multiset.filter_singleton, hr,
-    hr.le, hr.ne, hr.ne', hr.not_ge, hr.asymm]
+  simp [Multiset.countP_eq_card_filter, Multiset.filter_singleton, hr,
+    hr.ne, hr.ne', hr.asymm]
