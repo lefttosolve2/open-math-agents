@@ -1,5 +1,4 @@
 import OMAReductions.R_oeis_a303233_R1
-import Mathlib.NumberTheory.SumTwoSquares
 -- Credit: @LordMike
 
 theorem oeis303_tri_add (a b m : ℕ) (h : a * (a + 1) / 2 + b * (b + 1) / 2 = m) :
@@ -10,7 +9,6 @@ theorem oeis303_tri_add (a b m : ℕ) (h : a * (a + 1) / 2 + b * (b + 1) / 2 = m
 
 theorem oeis303_of_tri (a b m : ℕ) (h : 2 * m = a * (a + 1) + b * (b + 1)) :
     a * (a + 1) / 2 + b * (b + 1) / 2 = m := by
-  have ha : 2 ∣ a * (a + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self a)
   have hb : 2 ∣ b * (b + 1) := even_iff_two_dvd.mp (Nat.even_mul_succ_self b)
   omega
 
@@ -38,14 +36,10 @@ theorem oeis303_key (m : ℕ) :
   · rintro ⟨x, y, hxy⟩
     rcases Nat.even_or_odd' x with ⟨k, rfl | rfl⟩ <;>
       rcases Nat.even_or_odd' y with ⟨l, rfl | rfl⟩
-    · exfalso
-      ring_nf at hxy
-      omega
+    · grind
     · exact oeis303_aux l k m (by linarith [hxy])
     · exact oeis303_aux k l m (by linarith [hxy])
-    · exfalso
-      ring_nf at hxy
-      omega
+    · grind
 
 theorem OMA.solution : OMA.R_oeis_a303233_R1.H1 := by
   unfold OMA.R_oeis_a303233_R1.H1
@@ -54,8 +48,6 @@ theorem OMA.solution : OMA.R_oeis_a303233_R1.H1 := by
   have hT : (∃ a b : ℕ, a * (a + 1) / 2 + b * (b + 1) / 2 + 2 ^ c + 2 ^ d = n) ↔
       ∃ a b : ℕ, a * (a + 1) / 2 + b * (b + 1) / 2 = n - (2 ^ c + 2 ^ d) := by
     constructor
-    · rintro ⟨a, b, h⟩
-      exact ⟨a, b, by omega⟩
-    · rintro ⟨a, b, h⟩
-      exact ⟨a, b, by omega⟩
+    · grind
+    · grind
   exact (hT.trans (oeis303_key _)).trans Nat.eq_sq_add_sq_iff
