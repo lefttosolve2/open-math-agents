@@ -1,62 +1,45 @@
 import FormalConjectures.Wikipedia.ButsonHadamardMatrix
 
-/-!
-# Butson's prime divisibility theorem
+open Polynomial
 
-The original proof by @TheWaler (#209) groups the products of two orthogonal rows by
-powers of a primitive root. Mathlib's `IsPrimitiveRoot.sum_eq_zero_iff_forall_eq`
-then gives equality of the multiplicities directly. Their sum is the matrix order.
--/
+namespace ButsonHadamardMatrix
 
-open scoped Polynomial
-
-theorem OMA.solution : type_of% @ButsonHadamardMatrix.butson_prime_divisibility := by
-  intro p n hp hn hex
-  rcases hex with ⟨M, _, hpow, horth⟩
-  have hr01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp
-  have hsum_zero : ∑ j : Fin n, M ⟨0, by omega⟩ j * star (M ⟨1, by omega⟩ j) = 0 := by
-    have h01 := congr_fun (congr_fun horth ⟨0, by omega⟩) ⟨1, by omega⟩
-    simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, hr01] using h01
-  set a : Fin n → ℂ := fun j => M ⟨0, by omega⟩ j * star (M ⟨1, by omega⟩ j)
-  have ha_pow : ∀ j : Fin n, a j ^ p = 1 := by
-    intro j
-    change (M ⟨0, by omega⟩ j * star (M ⟨1, by omega⟩ j)) ^ p = 1
-    rw [mul_pow, ← star_pow, hpow ⟨0, by omega⟩ j, hpow ⟨1, by omega⟩ j, star_one, one_mul]
-  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / p)
-  have hζ : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p hp.ne_zero
+theorem solution {p n : ℕ} (hp : p.Prime) (hn : 2 ≤ n)
+    (hex : ∃ M, IsButsonHadamard (n := n) p M) :
+    p ∣ n := by
+  obtain ⟨M, hk, hpow, horth⟩ := hex
+  have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hex_exp : ∀ j : Fin n, ∃ r < p, ζ ^ r = a j :=
-    fun j => hζ.eq_pow_of_pow_eq_one (ha_pow j)
-  choose f hf_lt hf_eq using hex_exp
-  set c : ℕ → ℕ := fun r => (Finset.univ.filter (fun j : Fin n => f j = r)).card
-  have hcard_sum : ∑ r ∈ Finset.range p, c r = n := by
-    have h := Finset.sum_card_fiberwise_eq_card_filter (s := (Finset.univ : Finset (Fin n)))
-      (t := Finset.range p) (g := f)
-    have hfilter : (Finset.univ.filter (fun j : Fin n => f j ∈ Finset.range p)) = Finset.univ := by
-      ext j
-      simp [hf_lt j]
-    rw [hfilter, Finset.card_univ, Fintype.card_fin] at h
-    exact h
-  have hζ_sum : ∑ r ∈ Finset.range p, (c r : ℂ) * ζ ^ r = 0 := by
-    have hmaps : ∀ j ∈ (Finset.univ : Finset (Fin n)), f j ∈ Finset.range p :=
-      fun j _ => Finset.mem_range.mpr (hf_lt j)
-    have hfib := Finset.sum_fiberwise_of_maps_to (s := (Finset.univ : Finset (Fin n)))
-      (t := Finset.range p) (g := f) (f := a) hmaps
-    rw [hsum_zero] at hfib
-    rw [← hfib]
-    refine Finset.sum_congr rfl ?_
-    intro r _
-    have hterm : ∑ j ∈ Finset.univ.filter (fun j : Fin n => f j = r), a j =
-        ∑ _j ∈ Finset.univ.filter (fun j : Fin n => f j = r), ζ ^ r := by
-      refine Finset.sum_congr rfl ?_
-      intro j hj
-      rw [← hf_eq j, (Finset.mem_filter.mp hj).2]
-    rw [hterm, Finset.sum_const, nsmul_eq_mul]
-  have hc : ∀ i j : Fin p, (c i : ℚ) = (c j : ℚ) :=
-    (hζ.sum_eq_zero_iff_forall_eq hp (fun i => (c i : ℚ))).mp (by
-      simpa [← Fin.sum_univ_eq_sum_range] using hζ_sum)
-  have hc_const : ∀ r ∈ Finset.range p, c r = c 0 := by
-    intro r hr
-    exact_mod_cast hc ⟨r, Finset.mem_range.mp hr⟩ ⟨0, hp.pos⟩
-  refine ⟨c 0, ?_⟩
-  rw [← hcard_sum, Finset.sum_congr rfl hc_const, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / p) with hζdef
+  have hζ : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p hp.ne_zero
+  let i0 : Fin n := ⟨0, by omega⟩
+  let i1 : Fin n := ⟨1, by omega⟩
+  have hne : i0 ≠ i1 := by simp [i0, i1, Fin.ext_iff]
+  have hsum : ∑ j, M i0 j * star (M i1 j) = 0 := by
+    have := congr_fun (congr_fun horth i0) i1
+    simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.smul_apply,
+      Matrix.one_apply_ne hne] using this
+  have hz : ∀ j, ∃ a : ℕ, ζ ^ a = M i0 j * star (M i1 j) := by
+    intro j
+    have : (M i0 j * star (M i1 j)) ^ p = 1 := by
+      rw [mul_pow, ← star_pow, hpow, hpow, star_one, mul_one]
+    obtain ⟨a, _, ha⟩ := hζ.eq_pow_of_pow_eq_one this
+    exact ⟨a, ha⟩
+  choose a ha using hz
+  let Q : ℤ[X] := ∑ j : Fin n, X ^ a j
+  have hQ : aeval ζ Q = 0 := by
+    simp only [Q, map_sum, map_pow, aeval_X, ha]
+    exact hsum
+  have hint : IsIntegral ℤ ζ := hζ.isIntegral hp.pos
+  have hdvd : cyclotomic p ℤ ∣ Q := by
+    rw [cyclotomic_eq_minpoly hζ hp.pos]
+    exact minpoly.isIntegrallyClosed_dvd hint hQ
+  obtain ⟨R, hR⟩ := hdvd
+  have h1 : (n : ℤ) = p * R.eval 1 := by
+    have := congr_arg (eval 1) hR
+    simpa [Q, eval_finsetSum, eval_one_cyclotomic_prime] using this
+  exact Int.natCast_dvd_natCast.mp ⟨_, h1⟩
+
+end ButsonHadamardMatrix
+
+theorem OMA.solution : type_of% @ButsonHadamardMatrix.butson_prime_divisibility := @ButsonHadamardMatrix.solution
