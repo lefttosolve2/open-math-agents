@@ -70,3 +70,18 @@ run env FAIL_ALWAYS=success; grep -q "^11	$H1	" "$T/out/rej.tsv" && ! grep -q "^
 grep -q "accepted runs from .* unreadable, skipped" "$T/log"
 ! run env FAIL_ALWAYS=failure; grep -q "cannot list check-proof runs" "$T/log"
 echo "batch census: 15-minute slices, green heads skipped, first census unchanged, slice retries passed."
+
+# With the batch pool primary, the census no longer needs old single-PR jobs.
+run env BATCH_PRIMARY=1
+if grep -Fq 'check-proof.yml/runs' "$T/calls"; then exit 1; fi
+
+# The retiring worker wrote this receipt after its successor's census.
+mkdir -p "$T/worker"
+printf '11\t%s\t200\n' "$H1" > "$T/prev/done.tsv"
+echo '{"pr":11}' > "$T/prev/verdicts.jsonl"
+(cd "$T/prev" && python3 -c 'import zipfile; z=zipfile.ZipFile("prev.zip","w"); [z.write(f) for f in ("done.tsv","verdicts.jsonl")]')
+printf '11\t%s\t100\n' "$H1" > "$T/worker/done.tsv"
+echo '{"pr":12}' > "$T/worker/verdicts.jsonl"
+sed -i 's/name=bcensus/name=bv-0/' "$T/gh"
+PATH="$T/bin:$PATH" FAKE=$T OUT="$T/hand" BC="$T/worker" SHARD=0 REPO=o/r bash "$repo/tools/batch_census.sh" handoff
+[[ $(cat "$T/worker/done.tsv") == "$(printf '11\t%s\t200' "$H1")" && $(wc -l < "$T/worker/verdicts.jsonl") == 2 ]]
