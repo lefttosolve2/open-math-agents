@@ -1,0 +1,142 @@
+name: math-fleet-coordinator-plan
+run-name: "Read-only coordinator plan ${{ github.run_number }}"
+on:
+  push:
+    branches: [research/math-fleet-coordinator-host]
+    paths:
+      - .github/workflows/math-fleet-coordinator-plan.yml
+      - research/math-fleet/hosted-coordinator/**
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'tharunekam/open-math-agents' && github.ref == 'refs/heads/research/math-fleet-coordinator-host'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify sources, test the adapter, and run the original planner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          import tempfile
+          from urllib.parse import quote
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+          REPOSITORY = "tharunekam/open-math-agents"
+          SOURCE_COMMIT = "95e0cd5dde9320d65cb3f833b3f76531f3d1c4ff"
+          SOURCE_PATH = "research/math-fleet/tools/coordination.py"
+          SOURCE_BLOB = "065eb9ba371c29a2939d478e430c22b78ea36a1b"
+          SOURCE_SHA256 = "d21d46667e89f98fc6fae5f2087e22f2c9a054f23297db30f096148efe0a1af0"
+          PREFIX = "research/math-fleet/hosted-coordinator/"
+          commit = os.environ["GITHUB_SHA"]
+          if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY:
+              raise SystemExit("Repository scope mismatch")
+          if os.environ.get("GITHUB_REF") != "refs/heads/research/math-fleet-coordinator-host":
+              raise SystemExit("Runner branch mismatch")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit):
+              raise SystemExit("Invalid immutable event commit")
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise RuntimeError("GitHub API redirects are not permitted")
+
+          opener = build_opener(NoRedirect())
+          def get_file(path, ref):
+              url = "https://api.github.com/repos/" + REPOSITORY + "/contents/" + quote(path, safe="/") + "?ref=" + ref
+              request = Request(url, method="GET", headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "X-GitHub-Api-Version": "2022-11-28",
+              })
+              with opener.open(request, timeout=20) as response:
+                  payload = response.read(2_000_001)
+              if len(payload) > 2_000_000:
+                  raise RuntimeError("Source response exceeds limit")
+              data = json.loads(payload)
+              if data.get("type") != "file" or data.get("path") != path or data.get("encoding") != "base64":
+                  raise RuntimeError("Unexpected source metadata")
+              raw = base64.b64decode("".join(data["content"].splitlines()), validate=True)
+              blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              if blob != data.get("sha"):
+                  raise RuntimeError("Source Git blob mismatch")
+              raw.decode("utf-8")
+              return raw, blob
+
+          with tempfile.TemporaryDirectory(prefix="math-fleet-coordinator-", dir=os.environ["RUNNER_TEMP"]) as tmp:
+              directory = Path(tmp)
+              identities = []
+              request_blob = None
+              for name in ("plan.py", "test_plan.py", "read_receipt.js", "test_read_receipt.js", "request.json"):
+                  raw, blob = get_file(PREFIX + name, commit)
+                  (directory / name).write_bytes(raw)
+                  identities.append({"path": PREFIX + name, "commit": commit, "git_blob": blob,
+                                     "sha256": hashlib.sha256(raw).hexdigest()})
+                  if name == "request.json":
+                      request_blob = blob
+              original, blob = get_file(SOURCE_PATH, SOURCE_COMMIT)
+              if blob != SOURCE_BLOB or hashlib.sha256(original).hexdigest() != SOURCE_SHA256:
+                  raise RuntimeError("Original coordinator pin mismatch")
+              coordinator = directory / "coordination.py"
+              coordinator.write_bytes(original)
+              codec_path = "research/math-fleet/tools/coordinator_worker.js"
+              codec_raw, codec_blob = get_file(codec_path, SOURCE_COMMIT)
+              if codec_blob != "e5d4552f876ef8ea58dec4075c5d2ba22e54e0bb" or hashlib.sha256(codec_raw).hexdigest() != "8092f0bc5a5ed29cf083120fa4d876b712c3f1d60ac9facb5a5d7f1b43f9f622":
+                  raise RuntimeError("Pinned receipt codec mismatch")
+              (directory / "coordinator_worker.js").write_bytes(codec_raw)
+              print("HOSTED_COORDINATOR_SOURCES " + json.dumps(identities, sort_keys=True), flush=True)
+              test_env = {"PATH": os.environ.get("PATH", os.defpath),
+                          "LANG": "C.UTF-8", "GITHUB_SHA": commit}
+              driver_env = {**test_env, "GH_TOKEN": os.environ["GH_TOKEN"],
+                            "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_EVENT_NAME": "push"}
+              subprocess.run([sys.executable, "-I", str(directory / "test_plan.py"),
+                              "--coordinator", str(coordinator)], cwd=directory, env=test_env,
+                             check=True, timeout=120)
+              node_tests = """
+          const fs = require('node:fs'), path = require('node:path');
+          const dir = process.argv[1];
+          for (const name of ['coordinator_worker.js', 'read_receipt.js', 'test_read_receipt.js'])
+            (0, eval)(fs.readFileSync(path.join(dir, name), 'utf8'));
+          const report = runMathFleetReceiptReaderTests(MathFleetWorkerCoordinator,
+            MathFleetReceiptReader, fs.readFileSync(path.join(dir, 'coordination.py'), 'utf8'));
+          console.log('HOSTED_COORDINATOR_READER_TESTS ' + JSON.stringify(report));
+          if (report.failures.length) process.exit(1);
+          """
+              subprocess.run(["node", "-e", node_tests, str(directory)], cwd=directory,
+                             env=test_env, check=True, timeout=30)
+              planned = subprocess.run([sys.executable, "-I", str(directory / "plan.py"),
+                                        "--request", str(directory / "request.json"),
+                                        "--request-commit", commit, "--request-blob", request_blob,
+                                        "--coordinator", str(coordinator)], cwd=directory,
+                                       env=driver_env, capture_output=True, text=True, encoding="utf-8", timeout=120)
+              sys.stdout.write(planned.stdout)
+              sys.stdout.flush()
+              sys.stderr.write(planned.stderr)
+              if planned.returncode:
+                  raise SystemExit(planned.returncode)
+              (directory / "receipt.log").write_text(planned.stdout, encoding="utf-8")
+              node_interop = """
+          const fs = require('node:fs'), path = require('node:path');
+          const dir = process.argv[1];
+          for (const name of ['coordinator_worker.js', 'read_receipt.js'])
+            (0, eval)(fs.readFileSync(path.join(dir, name), 'utf8'));
+          const request = fs.readFileSync(path.join(dir, 'request.json'), 'utf8');
+          const result = MathFleetReceiptReader.decode(fs.readFileSync(path.join(dir, 'receipt.log'), 'utf8'),
+            {now: new Date().toISOString(), expected: {request: {commit: process.env.GITHUB_SHA,
+              sha256: MathFleetWorkerCoordinator.sha256(request)}}}, MathFleetWorkerCoordinator);
+          if (!result.freshness_verified) throw Error('Fresh receipt required for interoperability check');
+          console.log('HOSTED_COORDINATOR_INTEROP ' + JSON.stringify({sha256: result.sha256,
+            outcome: result.receipt.proposal.result.outcome, changed: result.receipt.proposal.result.changed,
+            freshness_verified: result.freshness_verified, remote_write_performed: result.remote_write_performed}));
+          """
+              subprocess.run(["node", "-e", node_interop, str(directory)], cwd=directory,
+                             env=test_env, check=True, timeout=30)
+          PY
