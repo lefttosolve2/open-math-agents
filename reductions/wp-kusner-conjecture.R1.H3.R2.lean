@@ -10,7 +10,8 @@ rank bound and its equality condition settle every configuration with at most
 One coordinate may be omitted from the level count altogether. A pair whose
 projected metric embeds in the line can be contracted. The remaining tests
 only concern samples of exactly 2d+1 lattice points in the box [0,2k]^d,
-with common distance 2k and k at least 2.
+with common distance 2k and k at least 3. The distance-four case is settled
+in every positive dimension by deleting the endpoints of an unequal two-coordinate edge.
 -/
 
 namespace OMA.R_wp_kusner_conjecture_R1_H3_R2
@@ -20,14 +21,14 @@ open scoped Classical
 
 def H1 : Prop :=
   ∀ S : Finset (Fin 5 → ℝ), S.card = 11 →
-    ∀ k : ℕ, 2 ≤ k →
+    ∀ k : ℕ, 3 ≤ k →
     (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
     (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) →
     (∀ i : Fin 5, 10 < 2 + ∑ j ∈ Finset.univ.erase i, ((S.image (fun x => x j)).card - 1)) → False
 
 def H2 : Prop :=
   ∀ d : ℕ, 6 ≤ d → ∀ S : Finset (Fin d → ℝ), S.card = 2*d+1 →
-    ∀ k : ℕ, 2 ≤ k →
+    ∀ k : ℕ, 3 ≤ k →
     (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
     (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) →
     (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ i : Fin d, ∃ j ≠ i, a j ≠ b j) →
@@ -419,13 +420,14 @@ lemma axis_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
 /-- In two coordinates with consistent order (possibly after reversing one),
 the sum of their distances is the absolute difference of a single coordinate.
 Dropping the redundant coordinate gives an isometric copy in dimension n. -/
-lemma contract_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
+lemma contract_image {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
     (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r)
     (i j : Fin (n+1)) (hij : i ≠ j) (v : (Fin (n+1) → ℝ) → ℝ)
     (hv : ∀ x ∈ S, ∀ y ∈ S, |v x - v y| = |x i-y i| + |x j-y j|)
-    (ih : ∀ T : Finset (Fin n → ℝ),
-      (∃ s : ℝ, ∀ x ∈ T, ∀ y ∈ T, x ≠ y → l1dist x y = s) → T.card ≤ 2*n) :
-    S.card ≤ 2*n := by
+    : ∃ U : Finset (Fin n → ℝ), U.card = S.card ∧
+      (∀ x ∈ U, ∀ y ∈ U, x ≠ y → l1dist x y = r) ∧
+      ((∀ x ∈ S, ∀ k, ∃ z : ℤ, x k = z) → (∀ x ∈ S, ∃ z : ℤ, v x = z) →
+        ∀ x ∈ U, ∀ k, ∃ z : ℤ, x k = z) := by
   classical
   let lift (x : Fin (n+1) → ℝ) (k : Fin (n+1)) : ℝ :=
     if k = i then 0 else if k = j then v x else x k
@@ -460,14 +462,207 @@ lemma contract_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
     simp [l1dist] at hz
     change 0 < ∑ i, |x i - y i| at pos
     linarith
-  have b := ih (S.image f) (by
-    refine ⟨r, ?_⟩
-    intro u hu w hw huw
+  refine ⟨S.image f, Finset.card_image_of_injOn inj, ?_, ?_⟩
+  · intro u hu w hw huw
     obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hu
     obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hw
-    exact (iso x hx y hy).trans (he x hx y hy (fun h => huw (congrArg f h))))
-  rwa [Finset.card_image_of_injOn inj] at b
+    exact (iso x hx y hy).trans (he x hx y hy (fun h => huw (congrArg f h)))
+  · intro lat latv u hu k
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hu
+    change ∃ z : ℤ, lift x (i.succAbove k) = z
+    by_cases h : i.succAbove k = j
+    · simpa [lift,Fin.succAbove_ne i k,h,hij.symm] using latv x hx
+    · simpa [lift,Fin.succAbove_ne i k,h] using lat x hx (i.succAbove k)
 
+lemma contract_step {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r)
+    (i j : Fin (n+1)) (hij : i ≠ j) (v : (Fin (n+1) → ℝ) → ℝ)
+    (hv : ∀ x ∈ S, ∀ y ∈ S, |v x - v y| = |x i-y i| + |x j-y j|)
+    (ih : ∀ T : Finset (Fin n → ℝ),
+      (∃ s : ℝ, ∀ x ∈ T, ∀ y ∈ T, x ≠ y → l1dist x y = s) → T.card ≤ 2*n) :
+    S.card ≤ 2*n := by
+  obtain ⟨U,size,eqU,_⟩ := contract_image S r he i j hij v hv
+  exact size ▸ ih U ⟨r,eqU⟩
+
+lemma oriented_dist (a b x y : ℝ) :
+    |(if a ≤ b then x-a else a-x) - (if a ≤ b then y-a else a-y)| = |x-y| := by
+  split
+  · rw [sub_sub_sub_cancel_right]
+  · rw [sub_sub_sub_cancel_left,abs_sub_comm]
+
+lemma oriented_start (a b : ℝ) : (if a ≤ b then a-a else a-a) = 0 := by simp
+lemma oriented_end (a b : ℝ) : (if a ≤ b then b-a else a-b) = |a-b| := by
+  split_ifs with h
+  · rw [abs_of_nonpos (sub_nonpos.mpr h)]; ring
+  · rw [abs_of_nonneg (sub_nonneg.mpr (le_of_not_ge h))]
+
+/-- When the horizontal side A is longer than the vertical side B, every
+point on the bisector lies strictly between the horizontal endpoints. -/
+lemma bisect_inside {A B x t : ℝ} (hB : 0 ≤ B) (hAB : B < A)
+    (e : |x| + |t| = |x-A| + |t-B|) : 0 < x ∧ x < A := by
+  have h1 : |t| ≤ |t-B| + B := by
+    simpa [abs_of_nonneg hB] using abs_sub_le t B 0
+  have h2 : |t-B| ≤ |t| + B := by
+    simpa [abs_of_nonneg hB] using abs_sub_le t 0 B
+  constructor
+  · by_contra! h
+    rw [abs_of_nonpos h,abs_of_nonpos (by linarith : x-A ≤ 0)] at e
+    linarith
+  · by_contra! h
+    rw [abs_of_nonneg (by linarith : 0 ≤ x),abs_of_nonneg (by linarith : 0 ≤ x-A)] at e
+    linarith
+
+lemma bisect_mono {B t u : ℝ} (hB : 0 ≤ B) (htu : t ≤ u) :
+    |t| - |t-B| ≤ |u| - |u-B| := by
+  rcases abs_cases t with ⟨_,_⟩ | ⟨_,_⟩ <;>
+    rcases abs_cases u with ⟨_,_⟩ | ⟨_,_⟩ <;>
+    rcases abs_cases (t-B) with ⟨_,_⟩ | ⟨_,_⟩ <;>
+    rcases abs_cases (u-B) with ⟨_,_⟩ | ⟨_,_⟩ <;> linarith
+
+lemma bisect_distance {A B x t y u : ℝ} (hB : 0 ≤ B) (hAB : B < A)
+    (ex : |x| + |t| = |x-A| + |t-B|) (ey : |y| + |u| = |y-A| + |u-B|) :
+    |(x-t)-(y-u)| = |x-y| + |t-u| := by
+  obtain ⟨hx,hx'⟩ := bisect_inside hB hAB ex
+  obtain ⟨hy,hy'⟩ := bisect_inside hB hAB ey
+  rw [abs_of_pos hx,abs_of_neg (sub_neg.mpr hx')] at ex
+  rw [abs_of_pos hy,abs_of_neg (sub_neg.mpr hy')] at ey
+  rcases le_total t u with h | h
+  · have h' := bisect_mono hB h
+    rw [abs_of_nonpos (sub_nonpos.mpr h), abs_of_nonneg (show 0 ≤ x-y by linarith),
+      abs_of_nonneg (show 0 ≤ (x-t)-(y-u) by linarith)]
+    ring
+  · have h' := bisect_mono hB h
+    rw [abs_of_nonneg (sub_nonneg.mpr h), abs_of_nonpos (show x-y ≤ 0 by linarith),
+      abs_of_nonpos (show (x-t)-(y-u) ≤ 0 by linarith)]
+    ring
+
+/-- Remove the endpoints of a two-coordinate edge with unequal side lengths,
+and embed the remaining equilateral set isometrically in dimension n. -/
+lemma unequal_edge_lattice {n : ℕ} (S : Finset (Fin (n+1) → ℝ)) (r : ℝ)
+    (he : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r)
+    (a b : Fin (n+1) → ℝ) (ha : a ∈ S) (hb : b ∈ S) (hne : a ≠ b)
+    (i j : Fin (n+1)) (hij : i ≠ j) (long : |a j-b j| < |a i-b i|)
+    (rest : ∀ k, k ≠ i → k ≠ j → a k = b k)
+    (lat : ∀ x ∈ S, ∀ k, ∃ z : ℤ, x k = z) :
+    ∃ U : Finset (Fin n → ℝ), U.card = S.card-2 ∧
+      (∀ x ∈ U, ∀ k, ∃ z : ℤ, x k = z) ∧
+      ∀ x ∈ U, ∀ y ∈ U, x ≠ y → l1dist x y = r := by
+  classical
+  let T := (S.erase a).erase b
+  let X (x : Fin (n+1) → ℝ) := if a i ≤ b i then x i-a i else a i-x i
+  let Y (x : Fin (n+1) → ℝ) := if a j ≤ b j then x j-a j else a j-x j
+  have bis (x) (hx : x ∈ T) :
+      |X x| + |Y x| = |X x - (|a i-b i|)| + |Y x - (|a j-b j|)| := by
+    obtain ⟨hxb,hxa,hxs⟩ := Finset.mem_erase.mp hx |>.imp_right Finset.mem_erase.mp
+    have eq := (he x hxs a ha hxa).trans (he x hxs b hb hxb).symm
+    let U := (Finset.univ.erase i).erase j
+    have sumEq : ∑ k ∈ U, |x k-a k| = ∑ k ∈ U, |x k-b k| := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      have h := Finset.mem_erase.mp hk
+      rw [rest k (Finset.mem_erase.mp h.2).1 h.1]
+    have hj : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm,Finset.mem_univ _⟩
+    unfold l1dist at eq
+    rw [← Finset.sum_erase_add _ (fun k => |x k-a k|) (Finset.mem_univ i),
+        ← Finset.sum_erase_add _ (fun k => |x k-b k|) (Finset.mem_univ i),
+        ← Finset.sum_erase_add _ (fun k => |x k-a k|) hj,
+        ← Finset.sum_erase_add _ (fun k => |x k-b k|) hj] at eq
+    change (∑ k ∈ U, _) + _ + _ = (∑ k ∈ U, _) + _ + _ at eq
+    rw [sumEq] at eq
+    have xa := oriented_dist (a i) (b i) (x i) (a i)
+    have xb := oriented_dist (a i) (b i) (x i) (b i)
+    have ya := oriented_dist (a j) (b j) (x j) (a j)
+    have yb := oriented_dist (a j) (b j) (x j) (b j)
+    rw [oriented_start,sub_zero] at xa ya
+    rw [oriented_end] at xb yb
+    dsimp [X,Y]
+    linarith
+  have sub : T ⊆ S := (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
+  obtain ⟨U,sz,ed,ilat⟩ := contract_image T r (fun x hx y hy => he x (sub hx) y (sub hy)) i j hij
+    (fun x => X x-Y x) (by
+      intro x hx y hy
+      exact (bisect_distance (abs_nonneg _) long (bis x hx) (bis y hy)).trans
+        (congrArg₂ (· + ·) (oriented_dist _ _ _ _) (oriented_dist _ _ _ _)))
+  have hb' : b ∈ S.erase a := Finset.mem_erase.mpr ⟨hne.symm,hb⟩
+  refine ⟨U,?_,ilat (fun x hx => lat x (sub hx)) ?_,ed⟩
+  · dsimp [T] at sz
+    rw [Finset.card_erase_of_mem hb',Finset.card_erase_of_mem ha] at sz
+    omega
+  · intro x hx
+    obtain ⟨u,hu⟩ := lat x (sub hx) i
+    obtain ⟨v,hv⟩ := lat x (sub hx) j
+    obtain ⟨p,hp⟩ := lat a ha i
+    obtain ⟨q,hq⟩ := lat a ha j
+    unfold X Y
+    split_ifs <;> rw [hu,hv,hp,hq]
+    all_goals simp only [← Int.cast_sub]; exact ⟨_,rfl⟩
+
+lemma four_lattice_bound {d : ℕ} (hd : 1 ≤ d) :
+    ∀ S : Finset (Fin d → ℝ), (∀ x ∈ S, ∀ i, ∃ z : ℤ, x i = z) →
+      (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 4) → S.card ≤ 2*d := by
+  classical
+  induction d, hd using Nat.le_induction with
+  | base =>
+    intro S _ he
+    exact OMA.R_wp_kusner_conjecture_R1.kusner_one S ⟨4,he⟩
+  | succ n hn ih =>
+    intro S lat he
+    by_cases wide : ∃ a ∈ S, ∃ b ∈ S, ∃ i, 3 ≤ |a i-b i|
+    · obtain ⟨a,ha,b,hb,i,hi⟩ := wide
+      have ne : a ≠ b := by rintro rfl; norm_num at hi
+      let D (k : Fin (n+1)) := |a k-b k|
+      let J := Finset.univ.erase i
+      have hJ : J.Nonempty := by
+        apply Finset.card_pos.mp
+        simp [J,Finset.card_erase_of_mem]; omega
+      obtain ⟨j,hj,hmax⟩ := J.exists_max_image D hJ
+      have sum : (∑ k ∈ J, D k) + D i = 4 := by
+        exact (Finset.sum_erase_add _ D (Finset.mem_univ i)).trans (he a ha b hb ne)
+      have hDj : D j ≤ ∑ k ∈ J, D k := Finset.single_le_sum (f := D) (fun _ _ => abs_nonneg _) hj
+      change 3 ≤ D i at hi
+      have long : D j < D i := by linarith
+      have rest (k : Fin (n+1)) (hki : k ≠ i) (hkj : k ≠ j) : a k = b k := by
+        by_contra hne
+        obtain ⟨u,hu⟩ := lat a ha k
+        obtain ⟨v,hv⟩ := lat b hb k
+        have diff : u ≠ v := by intro h; apply hne; rw [hu,hv,h]
+        have hone : 1 ≤ D k := by
+          change 1 ≤ |a k-b k|
+          rw [hu,hv]
+          exact_mod_cast (show (1:ℤ) ≤ |u-v| by rcases abs_cases (u-v) with h|h <;> omega)
+        have hk : k ∈ J := Finset.mem_erase.mpr ⟨hki,Finset.mem_univ _⟩
+        have hk' : k ∈ J.erase j := Finset.mem_erase.mpr ⟨hkj,hk⟩
+        have hle := Finset.single_le_sum (f := D) (fun _ _ => abs_nonneg _) hk'
+        have hsplit := Finset.sum_erase_add J D hj
+        have hm := hmax k hk
+        linarith
+      obtain ⟨T,sz,latT,eqT⟩ := unequal_edge_lattice S 4 he a b ha hb ne i j
+        (Finset.ne_of_mem_erase hj).symm long rest lat
+      have := ih T latT eqT
+      omega
+    · push Not at wide
+      apply ternary_bound (by omega) S 4 he
+      intro i
+      obtain empty | nonempty := S.eq_empty_or_nonempty
+      · simp [empty]
+      obtain ⟨a,ha,low⟩ := S.exists_min_image (fun x => x i) nonempty
+      obtain ⟨u,hu⟩ := lat a ha i
+      let candidates := Finset.univ.image (fun z : Fin 3 => (u : ℝ) + z.val)
+      have sub : S.image (fun x => x i) ⊆ candidates := by
+        intro t ht
+        obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp ht
+        obtain ⟨v,hv⟩ := lat x hx i
+        have hl := low x hx
+        have w := wide x hx a ha i
+        rw [abs_of_nonneg (sub_nonneg.mpr hl),hv,hu] at w
+        rw [hu,hv] at hl
+        have h0 : u ≤ v := by exact_mod_cast hl
+        have h3 : v-u < 3 := by exact_mod_cast w
+        refine Finset.mem_image.mpr ⟨⟨(v-u).toNat,by omega⟩,Finset.mem_univ _,?_⟩
+        rw [hv]
+        change (u : ℝ) + ((v-u).toNat : ℝ) = (v : ℝ)
+        exact_mod_cast (show u + ((v-u).toNat : ℤ) = v by omega)
+      exact (Finset.card_le_card sub).trans (Finset.card_image_le.trans (by simp))
 
 /-- A rational-valued additive map can be positive on any prescribed finite set
 of positive reals. In Hamel coordinates the constraints are strict and open. -/
@@ -650,7 +845,7 @@ lemma grid_copy {d : ℕ} (S : Finset (Fin d → ℝ)) (hsize : 2 < S.card)
 /-- It is enough to exclude lattice witnesses of exactly N+1 points. -/
 lemma lattice_test {d N : ℕ} (hd : 1 ≤ d) (hN : 2*d ≤ N)
     (test : ∀ S : Finset (Fin d → ℝ), S.card = N+1 →
-      ∀ k : ℕ, 2 ≤ k →
+      ∀ k : ℕ, 3 ≤ k →
       (∀ x ∈ S, ∀ i, ∃ z : Fin (2*k+1), x i = z.val) →
       (∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = 2*(k:ℝ)) → S.card ≤ N) :
     ∀ S : Finset (Fin d → ℝ), (∃ r : ℝ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → l1dist x y = r) →
@@ -666,10 +861,17 @@ lemma lattice_test {d N : ℕ} (hd : 1 ≤ d) (hN : 2*d ≤ N)
     omega
   obtain ⟨U,hcard,lat,s,hpos,hs⟩ := lattice_copy T r pos eqT
   obtain ⟨k,V,hk,hV,grid,eqV⟩ := grid_copy U (by omega) lat s hpos hs
-  by_cases k2 : 2 ≤ k
-  · have := test V (hV.trans (hcard.trans hT)) k k2 grid eqV
+  by_cases k3 : 3 ≤ k
+  · have := test V (hV.trans (hcard.trans hT)) k k3 grid eqV
     omega
-  · have k1 : k = 1 := by omega
+  · by_cases k2 : k = 2
+    · subst k
+      have latV (x) (hx : x ∈ V) (i : Fin d) : ∃ z : ℤ, x i = z := by
+        obtain ⟨z,hz⟩ := grid x hx i
+        exact ⟨(z.val : ℤ),by simpa using hz⟩
+      have h4 := four_lattice_bound hd V latV (by norm_num at eqV; exact eqV)
+      omega
+    have k1 : k = 1 := by omega
     subst k
     have hthree (i : Fin d) : (V.image (fun x => x i)).card ≤ 3 := by
       let vals := Finset.univ.image (fun z : Fin 3 => (z.val : ℝ))
