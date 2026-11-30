@@ -111,11 +111,10 @@ sandbox() {  # $1 work dir
 }
 
 # ---- record a verdict ------------------------------------------------------------------------------------------------
-# Only the fields the merger reads, with their types checked; the pull request and commits come from here, never from
-# the file a check wrote. A fault is retried (up to 3 checks) before it is published.
-record() {  # $1 work dir, $2 PR, $3 merge, $4 head; sets RECORDED=1 once the verdict is kept for publishing
+# The worker supplies the PR, commits and timing. A fault is retried (up to 3 checks) before it is published.
+record() {  # work dir, PR, merge, head, optional start time of this attempt (Unix seconds)
   local W="$1" PR="$2" M="$3" H="$4" OUT V; RECORDED=0
-  OUT=$(BC="$BC" PR="$PR" M="$M" H="$H" WORKER_SECONDS="${5:-}" python3 -I - "$W/verdict.json" <<'PY'
+  OUT=$(BC="$BC" PR="$PR" M="$M" H="$H" WORKER_STARTED="${5:-}" python3 -I - "$W/verdict.json" <<'PY'
 import json, os, sys, time
 try:
     d = json.load(open(sys.argv[1]))
@@ -131,10 +130,12 @@ rechecked = False
 if os.path.isfile(retry):
     with open(retry) as rows:
         rechecked = any(row.split()[:2] == [os.environ["PR"], os.environ["H"]] for row in rows)
-print(json.dumps({"pr": int(os.environ["PR"]), "head": os.environ["H"], "merge": os.environ["M"], "verdict": v,
-                  **({"workerSeconds": int(os.environ["WORKER_SECONDS"])} if os.environ["WORKER_SECONDS"].isdigit() else {}),
+finished = int(time.time())
+start = os.environ["WORKER_STARTED"]
+timing = {"startedAt": int(start), "workerSeconds": finished - int(start)} if start.isdigit() and int(start) <= finished else {}
+print(json.dumps({"pr": int(os.environ["PR"]), "head": os.environ["H"], "merge": os.environ["M"], "verdict": v, **timing,
                   "reason": (s("reason") or "")[:2000], "problem": s("problem"), "kind": s("kind"),
-                  "polarity": s("polarity"), **({"rechecked": True} if rechecked else {}), "t": int(time.time())}, ensure_ascii=False))
+                  "polarity": s("polarity"), **({"rechecked": True} if rechecked else {}), "t": finished}, ensure_ascii=False))
 PY
 )
   [ -n "$OUT" ] || return 0
@@ -552,7 +553,7 @@ worker() {
       SOLO+=("$P $H $M")
       log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
     else
-      record "$W" "$P" "$M" "$H" "$(( EPOCHSECONDS - LANE_T0[$L] ))"
+      record "$W" "$P" "$M" "$H" "${LANE_T0[$L]}"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
     fi
     unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "SHARED_EXTRA[$1]"
@@ -574,7 +575,7 @@ worker() {
       local T0; T0=$(date -u +%s)
       LANE_ITEM[0]="$P $H $M"
       prepare "$BC/w0" "$P" "$M" || sandbox "$BC/w0"
-      record "$BC/w0" "$P" "$M" "$H" "$(( EPOCHSECONDS - T0 ))"; unset "LANE_ITEM[0]"
+      record "$BC/w0" "$P" "$M" "$H" "$T0"; unset "LANE_ITEM[0]"
       log "#$P checked alone in $(( $(date -u +%s) - T0 )) s"; continue
     fi
     local NOW limit=$LANES
@@ -624,7 +625,7 @@ worker() {
     for L in $(seq 1 "$limit"); do [ -z "${LANE_PID[$L]:-}" ] && break; done
     LANE_T0[$L]=$(date -u +%s); LANE_ITEM[$L]="$P $H $M"
     if prepare "$BC/w$L" "$P" "$M"; then
-      record "$BC/w$L" "$P" "$M" "$H"
+      record "$BC/w$L" "$P" "$M" "$H" "${LANE_T0[$L]}"
       log "#$P decided before compiling"; unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
     fi
     if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then

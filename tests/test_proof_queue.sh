@@ -112,4 +112,13 @@ bash "$repo/tools/batch_check.sh" queue "$snapshot"
 grep -q $'\t?$' "$snapshot"
 [[ $(python3 -I "$repo/tools/batch_routes.py" active "$snapshot" 64) == '[]' ]]
 [[ $(plan "$snapshot" "32") == $'shards=[]\nparallelism=32' ]]
+
+# An offline report can join worker and merger records, including quick decisions
+# made during preparation. Timing and identity come from the worker process.
+mkdir -p "$dir/result"
+echo '{"verdict":"rejected","reason":"invalid path","pr":999,"startedAt":1,"t":2}' > "$dir/result/verdict.json"
+start=$(( $(date +%s) - 5 ))
+record "$dir/result" 12 "$merge" "$head" "$start"
+tail -1 "$BC/verdicts.jsonl" | jq -e --arg head "$head" --argjson start "$start" \
+  '.pr == 12 and .head == $head and .startedAt == $start and .t >= $start and .workerSeconds == (.t - .startedAt)' >/dev/null
 echo 'Shared proof queue: routing, revision changes, receipts and recovery passed.'
