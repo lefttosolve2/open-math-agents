@@ -52,492 +52,77 @@ private theorem lucas_factors (n : ℕ) (b : ZMod n) (L : List ℕ)
     exact of_decide_eq_true (List.all_eq_true.mp hshort q hmem)
 
 
-private theorem prime_131032285291 : Nat.Prime 131032285291 := by
-  apply lucas_factors 131032285291 2 [2, 3, 3, 5, 32363, 44987]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_131032285291 : Nat.Prime 131032285291 := lucas_factors _ 2 [2, 3, 3, 5, 32363, 44987] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_6813678835133 : Nat.Prime 6813678835133 := by
-  apply lucas_factors 6813678835133 2 [2, 2, 13, 131032285291]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · exact prime_131032285291
-  · decide +kernel
-  · decide +kernel
+private theorem prime_6813678835133 : Nat.Prime 6813678835133 := lucas_factors _ 2 [2, 2, 13, 131032285291] (by decide +kernel) (by simp [prime_131032285291] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_1827937 : Nat.Prime 1827937 := by
-  apply lucas_factors 1827937 7 [2, 2, 2, 2, 2, 3, 3, 11, 577]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_1827937 : Nat.Prime 1827937 := lucas_factors _ 7 [2, 2, 2, 2, 2, 3, 3, 11, 577] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_1642657 : Nat.Prime 1642657 := by
-  apply lucas_factors 1642657 5 [2, 2, 2, 2, 2, 3, 71, 241]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_1642657 : Nat.Prime 1642657 := lucas_factors _ 5 [2, 2, 2, 2, 2, 3, 71, 241] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_2020468111 : Nat.Prime 2020468111 := by
-  apply lucas_factors 2020468111 15 [2, 3, 5, 41, 1642657]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_1642657
-  · decide +kernel
-  · decide +kernel
+private theorem prime_2020468111 : Nat.Prime 2020468111 := lucas_factors _ 15 [2, 3, 5, 41, 1642657] (by decide +kernel) (by simp [prime_1642657] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_11051587 : Nat.Prime 11051587 := by
-  apply lucas_factors 11051587 2 [2, 3, 3, 3, 7, 13, 13, 173]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_11051587 : Nat.Prime 11051587 := lucas_factors _ 2 [2, 3, 3, 3, 7, 13, 13, 173] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_2084307205027 : Nat.Prime 2084307205027 := by
-  apply lucas_factors 2084307205027 3 [2, 3, 17, 43, 43, 11051587]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_11051587
-  · decide +kernel
-  · decide +kernel
+private theorem prime_2084307205027 : Nat.Prime 2084307205027 := lucas_factors _ 3 [2, 3, 17, 43, 43, 11051587] (by decide +kernel) (by simp [prime_11051587] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_1396485827368091 : Nat.Prime 1396485827368091 := by
-  apply lucas_factors 1396485827368091 2 [2, 5, 67, 2084307205027]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_2084307205027
-  · decide +kernel
-  · decide +kernel
+private theorem prime_1396485827368091 : Nat.Prime 1396485827368091 := lucas_factors _ 2 [2, 5, 67, 2084307205027] (by decide +kernel) (by simp [prime_2084307205027] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_595163623 : Nat.Prime 595163623 := by
-  apply lucas_factors 595163623 3 [2, 3, 6173, 16069]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_595163623 : Nat.Prime 595163623 := lucas_factors _ 3 [2, 3, 6173, 16069] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_2324748392237119 : Nat.Prime 2324748392237119 := by
-  apply lucas_factors 2324748392237119 3 [2, 3, 509, 1279, 595163623]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_595163623
-  · decide +kernel
-  · decide +kernel
+private theorem prime_2324748392237119 : Nat.Prime 2324748392237119 := lucas_factors _ 3 [2, 3, 509, 1279, 595163623] (by decide +kernel) (by simp [prime_595163623] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_6858383112618019943789085627966716441736433191317 : Nat.Prime 6858383112618019943789085627966716441736433191317 := by
-  apply lucas_factors 6858383112618019943789085627966716441736433191317 2 [2, 2, 11, 13, 1827937, 2020468111, 1396485827368091, 2324748392237119]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_1827937
-    · exact prime_2020468111
-    · exact prime_1396485827368091
-    · exact prime_2324748392237119
-  · decide +kernel
-  · decide +kernel
+private theorem prime_6858383112618019943789085627966716441736433191317 : Nat.Prime 6858383112618019943789085627966716441736433191317 := lucas_factors _ 2 [2, 2, 11, 13, 1827937, 2020468111, 1396485827368091, 2324748392237119] (by decide +kernel) (by simp [prime_1827937, prime_2020468111, prime_1396485827368091, prime_2324748392237119] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_876769 : Nat.Prime 876769 := by
-  apply lucas_factors 876769 7 [2, 2, 2, 2, 2, 3, 9133]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_876769 : Nat.Prime 876769 := lucas_factors _ 7 [2, 2, 2, 2, 2, 3, 9133] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_31618624099079 : Nat.Prime 31618624099079 := by
-  apply lucas_factors 31618624099079 17 [2, 1789, 10079, 876769]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_876769
-  · decide +kernel
-  · decide +kernel
+private theorem prime_31618624099079 : Nat.Prime 31618624099079 := lucas_factors _ 17 [2, 1789, 10079, 876769] (by decide +kernel) (by simp [prime_876769] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_10608557 : Nat.Prime 10608557 := by
-  apply lucas_factors 10608557 2 [2, 2, 7, 223, 1699]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_10608557 : Nat.Prime 10608557 := lucas_factors _ 2 [2, 2, 7, 223, 1699] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_100297 : Nat.Prime 100297 := by
-  apply lucas_factors 100297 13 [2, 2, 2, 3, 3, 7, 199]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_100297 : Nat.Prime 100297 := lucas_factors _ 13 [2, 2, 2, 3, 3, 7, 199] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_1604753 : Nat.Prime 1604753 := by
-  apply lucas_factors 1604753 3 [2, 2, 2, 2, 100297]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl
-    · norm_num1
-    · exact prime_100297
-  · decide +kernel
-  · decide +kernel
+private theorem prime_1604753 : Nat.Prime 1604753 := lucas_factors _ 3 [2, 2, 2, 2, 100297] (by decide +kernel) (by simp [prime_100297] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_41723579 : Nat.Prime 41723579 := by
-  apply lucas_factors 41723579 2 [2, 13, 1604753]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · exact prime_1604753
-  · decide +kernel
-  · decide +kernel
+private theorem prime_41723579 : Nat.Prime 41723579 := lucas_factors _ 2 [2, 13, 1604753] (by decide +kernel) (by simp [prime_1604753] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_83447159 : Nat.Prime 83447159 := by
-  apply lucas_factors 83447159 11 [2, 41723579]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl
-    · norm_num1
-    · exact prime_41723579
-  · decide +kernel
-  · decide +kernel
+private theorem prime_83447159 : Nat.Prime 83447159 := lucas_factors _ 11 [2, 41723579] (by decide +kernel) (by simp [prime_41723579] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_25353082741699 : Nat.Prime 25353082741699 := by
-  apply lucas_factors 25353082741699 2 [2, 3, 3, 16879, 83447159]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_83447159
-  · decide +kernel
-  · decide +kernel
+private theorem prime_25353082741699 : Nat.Prime 25353082741699 := lucas_factors _ 2 [2, 3, 3, 16879, 83447159] (by decide +kernel) (by simp [prime_83447159] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_10948139 : Nat.Prime 10948139 := by
-  apply lucas_factors 10948139 2 [2, 23, 29, 29, 283]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_10948139 : Nat.Prime 10948139 := lucas_factors _ 2 [2, 23, 29, 29, 283] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_6130957841 : Nat.Prime 6130957841 := by
-  apply lucas_factors 6130957841 3 [2, 2, 2, 2, 5, 7, 10948139]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_10948139
-  · decide +kernel
-  · decide +kernel
+private theorem prime_6130957841 : Nat.Prime 6130957841 := lucas_factors _ 3 [2, 2, 2, 2, 5, 7, 10948139] (by decide +kernel) (by simp [prime_10948139] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_220714482277 : Nat.Prime 220714482277 := by
-  apply lucas_factors 220714482277 5 [2, 2, 3, 3, 6130957841]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · exact prime_6130957841
-  · decide +kernel
-  · decide +kernel
+private theorem prime_220714482277 : Nat.Prime 220714482277 := lucas_factors _ 5 [2, 2, 3, 3, 6130957841] (by decide +kernel) (by simp [prime_6130957841] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_9243081088796207 : Nat.Prime 9243081088796207 := by
-  apply lucas_factors 9243081088796207 5 [2, 20939, 220714482277]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · exact prime_220714482277
-  · decide +kernel
-  · decide +kernel
+private theorem prime_9243081088796207 : Nat.Prime 9243081088796207 := lucas_factors _ 5 [2, 20939, 220714482277] (by decide +kernel) (by simp [prime_220714482277] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_1057372046781162536274034354686893329625329 : Nat.Prime 1057372046781162536274034354686893329625329 := by
-  apply lucas_factors 1057372046781162536274034354686893329625329 11 [2, 2, 2, 2, 3, 8861, 10608557, 25353082741699, 9243081088796207]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_10608557
-    · exact prime_25353082741699
-    · exact prime_9243081088796207
-  · decide +kernel
-  · decide +kernel
+private theorem prime_1057372046781162536274034354686893329625329 : Nat.Prime 1057372046781162536274034354686893329625329 := lucas_factors _ 11 [2, 2, 2, 2, 3, 8861, 10608557, 25353082741699, 9243081088796207] (by decide +kernel) (by simp [prime_10608557, prime_25353082741699, prime_9243081088796207] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_93461639715357977769163558199606896584051237541638188580280321 : Nat.Prime 93461639715357977769163558199606896584051237541638188580280321 := by
-  apply lucas_factors 93461639715357977769163558199606896584051237541638188580280321 43 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 7, 13, 31618624099079, 1057372046781162536274034354686893329625329]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_31618624099079
-    · exact prime_1057372046781162536274034354686893329625329
-  · decide +kernel
-  · decide +kernel
+private theorem prime_93461639715357977769163558199606896584051237541638188580280321 : Nat.Prime 93461639715357977769163558199606896584051237541638188580280321 := lucas_factors _ 43 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 7, 13, 31618624099079, 1057372046781162536274034354686893329625329] (by decide +kernel) (by simp [prime_31618624099079, prime_1057372046781162536274034354686893329625329] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_92216851 : Nat.Prime 92216851 := by
-  apply lucas_factors 92216851 3 [2, 3, 5, 5, 11, 55889]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_92216851 : Nat.Prime 92216851 := lucas_factors _ 3 [2, 3, 5, 5, 11, 55889] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_4106600808733 : Nat.Prime 4106600808733 := by
-  apply lucas_factors 4106600808733 2 [2, 2, 3, 3, 1237, 92216851]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_92216851
-  · decide +kernel
-  · decide +kernel
+private theorem prime_4106600808733 : Nat.Prime 4106600808733 := lucas_factors _ 2 [2, 2, 3, 3, 1237, 92216851] (by decide +kernel) (by simp [prime_92216851] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_2220842644284984664160257 : Nat.Prime 2220842644284984664160257 := by
-  apply lucas_factors 2220842644284984664160257 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 73, 223, 5407, 4106600808733]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_4106600808733
-  · decide +kernel
-  · decide +kernel
+private theorem prime_2220842644284984664160257 : Nat.Prime 2220842644284984664160257 := lucas_factors _ 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 73, 223, 5407, 4106600808733] (by decide +kernel) (by simp [prime_4106600808733] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_871061 : Nat.Prime 871061 := by
-  apply lucas_factors 871061 2 [2, 2, 5, 97, 449]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_871061 : Nat.Prime 871061 := lucas_factors _ 2 [2, 2, 5, 97, 449] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_172999 : Nat.Prime 172999 := by
-  apply lucas_factors 172999 6 [2, 3, 3, 7, 1373]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_172999 : Nat.Prime 172999 := lucas_factors _ 6 [2, 3, 3, 7, 1373] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_33225817 : Nat.Prime 33225817 := by
-  apply lucas_factors 33225817 5 [2, 2, 2, 3, 13, 109, 977]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_33225817 : Nat.Prime 33225817 := lucas_factors _ 5 [2, 2, 2, 3, 13, 109, 977] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_32131505113872971 : Nat.Prime 32131505113872971 := by
-  apply lucas_factors 32131505113872971 2 [2, 5, 13, 43, 172999, 33225817]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_172999
-    · exact prime_33225817
-  · decide +kernel
-  · decide +kernel
+private theorem prime_32131505113872971 : Nat.Prime 32131505113872971 := lucas_factors _ 2 [2, 5, 13, 43, 172999, 33225817] (by decide +kernel) (by simp [prime_172999, prime_33225817] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_83193881 : Nat.Prime 83193881 := by
-  apply lucas_factors 83193881 3 [2, 2, 2, 5, 7, 11, 27011]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-  · decide +kernel
-  · decide +kernel
+private theorem prime_83193881 : Nat.Prime 83193881 := lucas_factors _ 3 [2, 2, 2, 5, 7, 11, 27011] (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_64457535648081619 : Nat.Prime 64457535648081619 := by
-  apply lucas_factors 64457535648081619 2 [2, 3, 3, 3, 7, 19, 233, 463, 83193881]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_83193881
-  · decide +kernel
-  · decide +kernel
+private theorem prime_64457535648081619 : Nat.Prime 64457535648081619 := lucas_factors _ 2 [2, 3, 3, 3, 7, 19, 233, 463, 83193881] (by decide +kernel) (by simp [prime_83193881] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_34978010634502786713589 : Nat.Prime 34978010634502786713589 := by
-  apply lucas_factors 34978010634502786713589 6 [2, 2, 3, 11, 4111, 64457535648081619]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_64457535648081619
-  · decide +kernel
-  · decide +kernel
+private theorem prime_34978010634502786713589 : Nat.Prime 34978010634502786713589 := lucas_factors _ 6 [2, 2, 3, 11, 4111, 64457535648081619] (by decide +kernel) (by simp [prime_64457535648081619] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
-private theorem prime_272693971663300508935482867377449426442211453531320321 : Nat.Prime 272693971663300508935482867377449426442211453531320321 := by
-  apply lucas_factors 272693971663300508935482867377449426442211453531320321 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7, 29, 67, 871061, 32131505113872971, 34978010634502786713589]
-  · decide +kernel
-  · intro p hp
-    simp only [List.mem_cons,List.not_mem_nil,or_false,or_self_left] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · norm_num1
-    · exact prime_871061
-    · exact prime_32131505113872971
-    · exact prime_34978010634502786713589
-  · decide +kernel
-  · decide +kernel
+private theorem prime_272693971663300508935482867377449426442211453531320321 : Nat.Prime 272693971663300508935482867377449426442211453531320321 := lucas_factors _ 11 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7, 29, 67, 871061, 32131505113872971, 34978010634502786713589] (by decide +kernel) (by simp [prime_871061, prime_32131505113872971, prime_34978010634502786713589] <;> norm_num) (by decide +kernel) (by decide +kernel)
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H3_R1.Erdos1052C22
   (excluded_residue required_divisor component_divisor power_divides prime_F8_1 lift_power_of_two)
