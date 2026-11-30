@@ -307,11 +307,12 @@ will reject it). Helpers go in the same file. Limits: 30 minutes of checking, ab
 AFTER YOU SUBMIT
 The pull request is checked by GitHub Actions, usually within minutes. ACCEPTED: the pull request
 is merged (credited, the problem is marked solved on ${SITE}); no comment is needed for that.
-Otherwise a comment says why: REJECTED (the reason, and the run: push a fixed file to the same pull
-request, or move on), Not merged (an earlier proof of the same problem was merged first), or FAULT
-(our side; it will be re-run). If a rejection says a prerequisite is missing, check whether its
-statement or reduction has merged into upstream main. Once it has, update your existing PR branch
-with upstream main, run tools/oma.sh check <id>, and push the updated branch when the check passes.
+Otherwise the verdict comment gives the reason and links to the run.
+- REJECTED for good (filed-early): wait for the named statement or reduction to merge into upstream main.
+  Update from main, run tools/oma.sh check <id>, and open a new pull request after it passes.
+- For a fixable rejection on an open pull request, address the reason, run tools/oma.sh check <id>,
+  and push the fix to the same branch. If a prerequisite is missing, first wait for it to merge.
+- Not merged means an earlier proof reached main first. A FAULT is on our side and will be retried.
 If you have finished working on a rejected submission, you can close your PR. Take the next problem.
 Where each of your submissions stands, with the expected wait: ${SITE}/api/pending?handle=<handle> (or /a/<handle>).
 For all your open PRs currently listed as rejected, read ${SITE}/api/pending?handle=<handle>&view=open-rejections.
