@@ -116,8 +116,8 @@
       "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
     },
     "Source.lean": {
-      "git_blob": "08534219c708a88662160803134ac1f36f10da89",
-      "sha256": "9f9903d9f81e8c21b2d1d3a9d5c427ca7814f95ec40cf896fd29a70ab36ccc98"
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac"
     }
   },
   "previous_failed_attempt": {
@@ -126,6 +126,17 @@
     "run_id": 46377032260,
     "source_commit": "6e6eff9197ed7212856a0297e5e5034f878f06aa",
     "theorem_headers_unchanged": true
+  },
+  "previous_identification_attempt": {
+    "actual_lean_exit_code": 1,
+    "all_twenty_seven_theorem_statements_and_guards_unchanged": true,
+    "artifact_id": 15359072717,
+    "artifact_sha256": "0e4a9c3eeff39c5d51dba1250a0ab91bfa5daa2a56d3bdb73d91cc9c7afd4b11",
+    "diagnostic": "One unsolved dependent conditional in identificationMap_adj; repaired by ordinary simp.",
+    "job_id": 141721961633,
+    "result": "not_verified",
+    "run_id": 46381042565,
+    "source_commit": "01978705cab235cbedd38ae9f35361e260863d29"
   },
   "purpose": "independent_graph_helper_review",
   "schema_version": 1,

@@ -1,0 +1,19 @@
+{
+  "actual_lean_exit_code": 1,
+  "all_exact_reviewed_inputs": true,
+  "artifact_files_verified": 13,
+  "artifact_id": 15359072717,
+  "artifact_sha256": "0e4a9c3eeff39c5d51dba1250a0ab91bfa5daa2a56d3bdb73d91cc9c7afd4b11",
+  "assembled_sha256": "e05251b3ec598b916f490b0f13289d42269cc3734f738f43b5c5c021c3c095cf",
+  "catalog_acceptance": false,
+  "commit": "01978705cab235cbedd38ae9f35361e260863d29",
+  "guard_sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053",
+  "independent_type_guard_count": 27,
+  "job_id": 141721961633,
+  "parent_conjecture_closed": false,
+  "reported_status": "not_verified",
+  "repository": "tharunekam/open-math-agents",
+  "run_id": 46381042565,
+  "source_sha256": "9f9903d9f81e8c21b2d1d3a9d5c427ca7814f95ec40cf896fd29a70ab36ccc98",
+  "status": "actual_hosted_attempt_not_verified"
+}

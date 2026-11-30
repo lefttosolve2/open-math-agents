@@ -82,8 +82,15 @@ variable. The actual failure evidence is preserved under
 The repairs change proof implementations while preserving all nineteen
 theorem statements and guards. They have received independent review.
 
-At this publication checkpoint, the repaired normalization and new path
-lemmas await their combined hosted check. `COMBINED_INPUT_REVIEW.json`
+The expanded twenty-seven-lemma attempt, run `46381042565`, reached Lean
+and reported one remaining dependent conditional in the identification map.
+Its actual failure evidence is preserved under
+`research/controller-results/20261130/graph27-attempt-one/`.
+The follow-up changes only that simplification line. All twenty-seven
+theorem statements and every guard remain unchanged.
+
+At this publication checkpoint, that one-line repair awaits its combined
+hosted check. `COMBINED_INPUT_REVIEW.json`
 binds the exact 27-pair assembly. The already reviewed driver bound of 32,
 source-size bound, compiler/dependency pins, axiom policy, timeout,
 read-only token, and shared verification queue remain in force. A future

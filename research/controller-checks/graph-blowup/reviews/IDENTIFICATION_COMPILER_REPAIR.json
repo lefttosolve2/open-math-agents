@@ -1,0 +1,33 @@
+{
+  "status": "proof_only_repair_pending_hosted_kernel_rerun",
+  "failure_run_id": 46381042565,
+  "failure_job_id": 141721961633,
+  "repaired_declaration": "MathFleetColorCover.identificationMap_adj",
+  "proof_line_changes": 1,
+  "theorem_headers_unchanged": 6,
+  "guard_unchanged": true,
+  "declaration_manifest_unchanged": true,
+  "remote_mutations": false,
+  "artifacts": {
+    "Extension.lean": {
+      "bytes": 7653,
+      "sha256": "be3c842e28f5ab5191ddc5bd9b4fe331f7a8ec9df300044a0c0c385fa68161a2"
+    },
+    "Source.lean": {
+      "bytes": 7710,
+      "sha256": "e0af6fe6abf559365442602db33116e440091ed457250f934f5476f6ce13bc56"
+    },
+    "Guard.lean": {
+      "bytes": 2419,
+      "sha256": "e653e9675b5939a49c1712531c028040a3a09d5d7fcaf81f88447a302ace5350"
+    },
+    "declaration_manifest.json": {
+      "bytes": 1003,
+      "sha256": "a0eb704a5b0ec8bf077210b56da8e3954c63944a49f8d0d74e78ac49e47b8de0"
+    },
+    "COMPILER_REPAIR.md": {
+      "bytes": 2177,
+      "sha256": "fcdb1635562e7a89b7230073704cd03098159a0a40b2aa5db37176d0d449f8ad"
+    }
+  }
+}

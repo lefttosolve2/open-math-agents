@@ -1,3 +1,7 @@
+Historical first 27-pair candidate review. Its actual run subsequently
+reported one conditional-reduction error; see `ONE_LINE_REPAIR_REVIEW.md`
+for the following candidate and preserved failure evidence.
+
 # Controller review of repairs and the identification chain
 
 Reviewed final source SHA256:

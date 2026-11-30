@@ -1,6 +1,6 @@
 {
-  "assembled_bytes": 72060,
-  "assembled_sha256": "e05251b3ec598b916f490b0f13289d42269cc3734f738f43b5c5c021c3c095cf",
+  "assembled_bytes": 72042,
+  "assembled_sha256": "1458c553a1e06eabb03d768613c4543f53b613ce916c19b59f6401f08b74f37f",
   "driver_sha256": "14072b1fb159873ed47582103985921fd781b5a0cbd28062d503fda88c0f5812",
   "expected_reports": [
     "MathFleetColorCover.independent_color_cover_preimage",
@@ -65,15 +65,17 @@
       "sha256": "4d634eeccd45b84ea8a9c1fd1707b0ad495db84ea398dd15ea88d09113db8053"
     },
     "Source.lean": {
-      "git_blob": "08534219c708a88662160803134ac1f36f10da89",
-      "sha256": "9f9903d9f81e8c21b2d1d3a9d5c427ca7814f95ec40cf896fd29a70ab36ccc98"
+      "git_blob": "c776661ee5b313d3f13c711741d77755604aa716",
+      "sha256": "92794f519daca340efd6fdbdd291167af3020db512c163a242d3c45ef387efac"
     }
   },
   "lean_executed": false,
-  "manifest_sha256": "4c3c3bc1f844709a4204046b4b659823fb9d8dafdf82a58d7e5cf52b37b74e87",
-  "previous_compiler_result": "not_verified; proof implementation repaired without weakening guards",
+  "manifest_sha256": "471d313000908b1ee4e993acc5381b988ac800af54a83cf4268a9f6cc26988ff",
+  "previous_compiler_result": "Run 46381042565: actual Lean exit 1, one identificationMap_adj conditional-reduction error. Only that proof line is repaired; all 27 theorem statements and full Guard.lean bytes are unchanged.",
   "source_helper_count": 27,
   "status": "exact_static_assembly_and_preservation_checked",
+  "unchanged_all_twenty_seven_guards": true,
+  "unchanged_all_twenty_seven_theorem_headers": true,
   "unchanged_existing_theorem_headers": true,
   "unchanged_first_nineteen_guard_prefix": true,
   "workflow_sha256": "850aa8ba4725f2e6b906d1892c25f2b528482b69cfec2a59b6ddc3068a748c62"

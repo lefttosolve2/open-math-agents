@@ -1133,7 +1133,7 @@ theorem identificationMap_adj
   classical
   let q : V → {z : V // z ≠ y} := identificationMap x y hxy
   have hq_y : (q y).val = x := by
-    simp only [q, identificationMap, dif_pos rfl]
+    simp [q, identificationMap]
   have hq_ne (z : V) (hz : z ≠ y) : (q z).val = z := by
     simp only [q, identificationMap, dif_neg hz]
   change identificationAdj G x y (q u) (q v)
