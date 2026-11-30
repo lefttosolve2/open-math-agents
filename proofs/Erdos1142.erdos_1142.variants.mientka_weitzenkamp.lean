@@ -1,288 +1,144 @@
 import FormalConjectures.ErdosProblems.«1142»
 
-/-!
-# Erdős 1142 through 2^44
-
-A qualifying number above a prime-dependent threshold is divisible by that prime
-when the positive powers of two cover its nonzero residues. On each resulting interval,
-write the odd candidates as `(2 * m + 1) * d`, where `d` is their forced odd divisor.
-A bit at position `m` certifies a proper divisor of one of the required prime differences.
-Repeating masks by shifts and taking their union lets the kernel check the entire interval
-with a single equality.
--/
-
-namespace OMA
-
+namespace E1142
 open Erdos1142
 
-private def indexMask (indices : List ℕ) : ℕ :=
-  indices.foldr (fun r mask => (1 <<< r) ||| mask) 0
+private def iMask (L : List ℕ) : ℕ := L.foldr (fun r m => (1 <<< r) ||| m) 0
+private def rMask (d p k : ℕ) : ℕ :=
+  iMask ((List.range p).filter fun r => (List.range k).any fun e => ((2 * r + 1) * d) % p == (2 ^ (e + 1)) % p)
+private def pMask (p m : ℕ) : ℕ → ℕ
+  | 0 => m
+  | t + 1 => let e := pMask p m t; e ||| (e <<< (p * 2 ^ t))
+private def cMask (d top : ℕ) (rules : List (ℕ × ℕ)) : ℕ :=
+  rules.foldr (fun (p, k) m => pMask p (rMask d p k) (top.log2 + 1 - p.log2) ||| m) 0
+private def allCov (m lo hi : ℕ) : Prop := (m >>> lo) &&& ((1 <<< (hi + 1 - lo)) - 1) = (1 <<< (hi + 1 - lo)) - 1
+private instance (m lo hi : ℕ) : Decidable (allCov m lo hi) := by unfold allCov; infer_instance
+private def mkB (k : ℕ) (ps qs : List ℕ) : List (ℕ × ℕ) := ps.map (·, k) ++ qs.map (·, k + 1)
 
-private def residueMask (d p k : ℕ) : ℕ :=
-  indexMask   ((List.range p).filter fun r =>
-    (List.range k).any fun e => ((2 * r + 1) * d) % p == (2 ^ (e + 1)) % p)
+private def b0 := mkB 6 [11, 13, 7, 17] []
+private def b1 := mkB 9 [13, 19, 17, 23, 29, 37, 41, 43, 47] [7]
+private def b2 := mkB 11 [19, 23, 17, 29, 37, 41, 43, 47, 53, 59, 61, 67, 31, 71, 79, 83, 89, 73, 97, 101, 103, 107, 109, 113, 131, 137, 139] [7]
+private def b3 := mkB 17 [29, 23, 37, 41, 47, 43, 53, 59, 61, 67, 71, 79, 83, 97, 101, 103, 31, 107] [17, 7]
+private def b4 := mkB 27 [37, 53, 47, 41, 59, 61, 67, 71, 79, 43, 83, 97, 101, 103, 107, 109, 113] [23, 17, 7]
+private def b5 := mkB 35 [53, 59, 61, 67, 71, 47, 41, 79, 83, 97, 101, 103, 107, 43, 109, 131, 137, 139, 113, 149, 157] [23, 17, 7]
 
-private def periodicMask (p mask : ℕ) : ℕ → ℕ
-  | 0 => mask
-  | t + 1 =>
-    let earlier := periodicMask p mask t
-    earlier ||| (earlier <<< (p * 2 ^ t))
-
-private def coveringMask (d top : ℕ) (rules : List (ℕ × ℕ)) : ℕ :=
-  rules.foldr (fun (p, k) mask =>
-    periodicMask p (residueMask d p k) (top.log2 + 1 - p.log2) ||| mask) 0
-
-private def allCovered (mask lo hi : ℕ) : Prop :=
-  (mask >>> lo) &&& ((1 <<< (hi + 1 - lo)) - 1) = (1 <<< (hi + 1 - lo)) - 1
-
-private instance (mask lo hi : ℕ) : Decidable (allCovered mask lo hi) := by
-  unfold allCovered
-  infer_instance
-
--- Each pair lists a modulus and the highest power of two used with it.
-private def band0 : List (ℕ × ℕ) :=
-  [(11, 6), (13, 6), (7, 6), (17, 6)]
-
-private def band1 : List (ℕ × ℕ) :=
-  [(13, 9), (19, 9), (17, 9), (7, 10), (23, 9), (29, 9), (37, 9), (41, 9),
-    (43, 9), (47, 9)]
-
-private def band2 : List (ℕ × ℕ) :=
-  [(19, 11), (23, 11), (17, 11), (7, 12), (29, 11), (37, 11), (41, 11), (43, 11),
-    (47, 11), (53, 11), (59, 11), (61, 11), (67, 11), (31, 11), (71, 11), (79, 11),
-    (83, 11), (89, 11), (73, 11), (97, 11), (101, 11), (103, 11), (107, 11), (109, 11),
-    (113, 11), (131, 11), (137, 11), (139, 11)]
-
-private def band3 : List (ℕ × ℕ) :=
-  [(29, 17), (23, 17), (17, 18), (37, 17), (7, 18), (41, 17), (47, 17), (43, 17),
-    (53, 17), (59, 17), (61, 17), (67, 17), (71, 17), (79, 17), (83, 17), (97, 17),
-    (101, 17), (103, 17), (31, 17), (107, 17)]
-
-private def band4 : List (ℕ × ℕ) :=
-  [(37, 27), (53, 27), (47, 27), (41, 27), (23, 28), (17, 28), (59, 27), (61, 27),
-    (7, 28), (67, 27), (71, 27), (79, 27), (43, 27), (83, 27), (97, 27), (101, 27),
-    (103, 27), (107, 27), (109, 27), (113, 27)]
-
-private def band5 : List (ℕ × ℕ) :=
-  [(53, 35), (59, 35), (61, 35), (67, 35), (71, 35), (47, 35), (41, 35), (23, 36),
-    (17, 36), (79, 35), (7, 36), (83, 35), (97, 35), (101, 35), (103, 35), (107, 35),
-    (43, 35), (109, 35), (131, 35), (137, 35), (139, 35), (113, 35), (149, 35), (157, 35)]
-
-private lemma indexMask_sound {indices : List ℕ} {r : ℕ}
-    (h : (indexMask indices).testBit r = true) : r ∈ indices := by
-  induction indices with
-  | nil => simp [indexMask] at h
+private lemma iMask_ok {L : List ℕ} {r : ℕ} (h : (iMask L).testBit r = true) : r ∈ L := by
+  induction L with
+  | nil => simp [iMask] at h
   | cons x xs ih =>
-    change ((1 <<< x) ||| indexMask xs).testBit r = true at h
-    simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
-      decide_eq_true_eq] at h
-    exact h.elim (fun he => he ▸ List.mem_cons_self) (fun hxs => List.mem_cons_of_mem _ (ih hxs))
+    change ((1 <<< x) ||| iMask xs).testBit r = true at h
+    simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_eq] at h
+    exact h.elim (fun e => e ▸ List.mem_cons_self) fun hxs => List.mem_cons_of_mem _ (ih hxs)
 
-private lemma periodicMask_sound (p mask : ℕ)
-    (hmask : ∀ r, mask.testBit r = true → r < p) :
-    ∀ t m, (periodicMask p mask t).testBit m = true → mask.testBit (m % p) = true := by
-  intro t
-  induction t with
-  | zero =>
-    intro m h
-    change mask.testBit m = true at h
-    simpa only [Nat.mod_eq_of_lt (hmask m h)] using h
-  | succ t ih =>
-    intro m h
-    simp only [periodicMask, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true,
-      Bool.and_eq_true, decide_eq_true_eq] at h
+private lemma pMask_ok (p m : ℕ) (hm : ∀ r, m.testBit r = true → r < p) :
+    ∀ t k, (pMask p m t).testBit k = true → m.testBit (k % p) = true
+  | 0, k, h => by change m.testBit k = true at h; simpa only [Nat.mod_eq_of_lt (hm k h)] using h
+  | t + 1, k, h => by
+    simp only [pMask, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
     rcases h with h | ⟨hle, h⟩
-    · exact ih m h
-    · have hm : m % p = (m - p * 2 ^ t) % p := by
-        conv_lhs => rw [← Nat.sub_add_cancel hle]
-        exact Nat.add_mul_mod_self_left _ _ _
-      exact hm ▸ ih _ h
+    · exact pMask_ok p m hm t k h
+    · have hk : k % p = (k - p * 2 ^ t) % p := by conv_lhs => rw [← Nat.sub_add_cancel hle]; exact Nat.add_mul_mod_self_left ..
+      exact hk ▸ pMask_ok p m hm t _ h
 
-private lemma not_property_of_residue {n p e : ℕ}
-    (hp : 1 < p) (he : 0 < e) (hl : 2 ^ e + p < n)
-    (hmod : n % p = 2 ^ e % p) : ¬ Erdos1142Prop n := by
-  intro h
-  have hprime := h.2 e he (by omega)
-  have hdvd := Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hmod)
-  rcases hprime.eq_one_or_self_of_dvd p hdvd with h | h <;> omega
+private lemma not_prop {n p e : ℕ} (hp : 1 < p) (he : 0 < e) (hl : 2 ^ e + p < n) (hm : n % p = 2 ^ e % p) : ¬Erdos1142Prop n := fun h => by
+  rcases (h.2 e he (by omega)).eq_one_or_self_of_dvd p (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hm)) with h | h <;> omega
 
-private lemma coveringMask_sound {d top start m : ℕ} {rules : List (ℕ × ℕ)}
-    (hstart : start ≤ (2 * m + 1) * d)
-    (hrules : ∀ r ∈ rules, 1 < r.1 ∧ 2 ^ r.2 + r.1 < start)
-    (hbit : (coveringMask d top rules).testBit m = true) :
-    ¬ Erdos1142Prop ((2 * m + 1) * d) := by
-  induction rules with
-  | nil => simp [coveringMask] at hbit
-  | cons rule rules ih =>
-    obtain ⟨p, k⟩ := rule
-    change (periodicMask p (residueMask d p k) (top.log2 + 1 - p.log2) |||
-      coveringMask d top rules).testBit m = true at hbit
-    rw [Nat.testBit_or, Bool.or_eq_true] at hbit
-    rcases hbit with h | h
-    · have hm := periodicMask_sound p (residueMask d p k) (fun r hr =>
-        List.mem_range.mp (List.mem_filter.mp (indexMask_sound hr)).1) _ _ h
-      have hres := (List.mem_filter.mp (indexMask_sound hm)).2
-      obtain ⟨i, hi, hres⟩ := List.any_eq_true.mp hres
-      obtain ⟨hp, hpk⟩ : 1 < p ∧ 2 ^ k + p < start := hrules (p, k) List.mem_cons_self
-      have hpows : (2 : ℕ) ^ (i + 1) ≤ 2 ^ k :=
-        Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt (List.mem_range.mp hi))
-      refine not_property_of_residue hp (Nat.succ_pos i) (by omega) ?_
-      have hmod : m % p ≡ m [MOD p] := Nat.mod_mod m p
-      have hmd := (hmod.mul_left 2).add_right 1 |>.mul_right d
-      exact hmd.symm.trans (beq_iff_eq.mp hres)
-    · exact ih (fun r hr => hrules r (List.mem_cons_of_mem _ hr)) h
-
-private lemma allCovered_sound {mask lo hi m : ℕ} (h : allCovered mask lo hi)
-    (hlo : lo ≤ m) (hhi : m ≤ hi) : mask.testBit m = true := by
-  unfold allCovered at h
-  have h' := congrArg (fun x => x.testBit (m - lo)) h
-  simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.one_shiftLeft,
-    Nat.testBit_two_pow_sub_one] at h'
-  have hm : m - lo < hi + 1 - lo := by omega
+private lemma allCov_ok {m lo hi k : ℕ} (h : allCov m lo hi) (hlo : lo ≤ k) (hhi : k ≤ hi) : m.testBit k = true := by
+  have h' := congrArg (·.testBit (k - lo)) h
+  simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one] at h'
+  have hm : k - lo < hi + 1 - lo := by omega
   simpa only [hm, decide_true, Bool.and_true, Nat.add_sub_of_le hlo] using h'
 
-private lemma criticalPrime_dvd {n p : ℕ} (h : Erdos1142Prop n) (hp : 1 < p)
-    (hbound : 2 ^ (p - 1) + p < n)
-    (hcover : (List.range p).all (fun r => r == 0 ||
-      (List.range (p - 1)).any (fun e => r == 2 ^ (e + 1) % p)) = true) : p ∣ n := by
-  by_contra hndvd
-  have hnmod : n % p ≠ 0 := fun hz => hndvd (Nat.dvd_of_mod_eq_zero hz)
-  have hzero : (n % p == 0) = false := by simp [hnmod]
-  have hres := List.all_eq_true.mp hcover (n % p) (List.mem_range.mpr (Nat.mod_lt _ (by omega)))
-  simp only [hzero, Bool.false_or] at hres
+private lemma cMask_ok {d top start m : ℕ} {rules : List (ℕ × ℕ)} (hs : start ≤ (2 * m + 1) * d)
+    (hr : ∀ r ∈ rules, 1 < r.1 ∧ 2 ^ r.2 + r.1 < start) (hb : (cMask d top rules).testBit m = true) :
+    ¬Erdos1142Prop ((2 * m + 1) * d) := by
+  induction rules with
+  | nil => simp [cMask] at hb
+  | cons r rs ih =>
+    obtain ⟨p, k⟩ := r
+    change (pMask p (rMask d p k) (top.log2 + 1 - p.log2) ||| cMask d top rs).testBit m = true at hb
+    rw [Nat.testBit_or, Bool.or_eq_true] at hb
+    rcases hb with h | h
+    · have hm := pMask_ok p (rMask d p k) (fun r hr => List.mem_range.mp (List.mem_filter.mp (iMask_ok hr)).1) _ _ h
+      obtain ⟨i, hi, hres⟩ := List.any_eq_true.mp (List.mem_filter.mp (iMask_ok hm)).2
+      obtain ⟨hp, hpk⟩ : 1 < p ∧ 2 ^ k + p < start := hr (p, k) List.mem_cons_self
+      have hpw : (2 : ℕ) ^ (i + 1) ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt (List.mem_range.mp hi))
+      refine not_prop hp (Nat.succ_pos i) (by omega) ?_
+      have hmod : m % p ≡ m [MOD p] := Nat.mod_mod m p
+      exact (((hmod.mul_left 2).add_right 1).mul_right d).symm.trans (beq_iff_eq.mp hres)
+    · exact ih (fun r' hr' => hr r' (List.mem_cons_of_mem _ hr')) h
+
+private lemma crit_dvd {n p : ℕ} (h : Erdos1142Prop n) (hp : 1 < p) (hb : 2 ^ (p - 1) + p < n)
+    (hc : (List.range p).all (fun r => r == 0 || (List.range (p - 1)).any fun e => r == 2 ^ (e + 1) % p) = true) : p ∣ n := by
+  by_contra hnd
+  have hz : (n % p == 0) = false := beq_false_of_ne fun hz => hnd (Nat.dvd_of_mod_eq_zero hz)
+  have hres := List.all_eq_true.mp hc (n % p) (List.mem_range.mpr (Nat.mod_lt _ (by omega)))
+  simp only [hz, Bool.false_or] at hres
   obtain ⟨e, he, hres⟩ := List.any_eq_true.mp hres
-  have hpow : (2 : ℕ) ^ (e + 1) ≤ 2 ^ (p - 1) :=
-    Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt (List.mem_range.mp he))
-  exact not_property_of_residue hp (Nat.succ_pos e) (by omega) (beq_iff_eq.mp hres) h
+  have hpw : (2 : ℕ) ^ (e + 1) ≤ 2 ^ (p - 1) := Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt (List.mem_range.mp he))
+  exact not_prop hp (Nat.succ_pos e) (by omega) (beq_iff_eq.mp hres) h
 
-private lemma no_property_in_band {n d start stop lo hi : ℕ} {rules : List (ℕ × ℕ)}
-    (hstart : start ≤ n) (hstop : n ≤ stop) (hnodd : n % 2 = 1)
-    (hdiv : d ∣ n) (hodd : d % 2 = 1)
-    (hlower : (2 * lo - 1) * d < start) (hupper : stop < (2 * hi + 3) * d)
-    (hrules : ∀ r ∈ rules, 1 < r.1 ∧ 2 ^ r.2 + r.1 < start)
-    (hcover : allCovered (coveringMask d hi rules) lo hi) : ¬ Erdos1142Prop n := by
-  obtain ⟨a, ha⟩ := hdiv
-  have haodd : a % 2 = 1 := by simpa only [ha, Nat.mul_mod, hodd, one_mul, Nat.mod_mod] using hnodd
+private lemma band_ok {n d start stop lo hi : ℕ} {rules : List (ℕ × ℕ)} (hs : start ≤ n) (ht : n ≤ stop)
+    (hn : n % 2 = 1) (hd : d ∣ n) (ho : d % 2 = 1) (hl : (2 * lo - 1) * d < start) (hu : stop < (2 * hi + 3) * d)
+    (hr : ∀ r ∈ rules, 1 < r.1 ∧ 2 ^ r.2 + r.1 < start) (hc : allCov (cMask d hi rules) lo hi) : ¬Erdos1142Prop n := by
+  obtain ⟨a, ha⟩ := hd
+  have hao : a % 2 = 1 := by simpa only [ha, Nat.mul_mod, ho, one_mul, Nat.mod_mod] using hn
   let m := a / 2
-  have hrepr : n = (2 * m + 1) * d := by
-    have : a = 2 * m + 1 := by omega
-    rw [ha, this, Nat.mul_comm]
-  have hlo : lo ≤ m := by
-    by_contra hbad
-    have hle : (2 * m + 1) * d ≤ (2 * lo - 1) * d := Nat.mul_le_mul_right d (by omega)
-    omega
-  have hhi : m ≤ hi := by
-    by_contra hbad
-    have hle : (2 * hi + 3) * d ≤ (2 * m + 1) * d := Nat.mul_le_mul_right d (by omega)
-    omega
-  rw [hrepr] at hstart ⊢
-  exact coveringMask_sound hstart hrules (allCovered_sound hcover hlo hhi)
+  have hrep : n = (2 * m + 1) * d := by have : a = 2 * m + 1 := (by omega); rw [ha, this, Nat.mul_comm]
+  have hlo : lo ≤ m := by by_contra hb; have := Nat.mul_le_mul_right d (show 2 * m + 1 ≤ 2 * lo - 1 by omega); omega
+  have hhi : m ≤ hi := by by_contra hb; have := Nat.mul_le_mul_right d (show 2 * hi + 3 ≤ 2 * m + 1 by omega); omega
+  rw [hrep] at hs ⊢; exact cMask_ok hs hr (allCov_ok hc hlo hhi)
 
-private def examples : List ℕ := [4, 7, 15, 21, 45, 75, 105]
-
-private def smallMask : ℕ := indexMask ((List.range 106).filter fun n =>
-  examples.contains n || (List.range 6).any fun e =>
-    (n == 2 ^ (e + 1) + 1) || [2, 3, 5, 7].any fun p =>
-      decide (2 ^ (e + 1) + p < n) && (n % p == 2 ^ (e + 1) % p))
-
-private lemma small_property {n : ℕ} (hn : n < 106) (h : Erdos1142Prop n) : n ∈ examples := by
-  have hchecked : allCovered smallMask 3 105 := by decide +kernel
-  have hm := (List.mem_filter.mp (indexMask_sound (allCovered_sound hchecked
-    (show 3 ≤ n from h.1) (show n ≤ 105 by omega)))).2
-  rw [Bool.or_eq_true] at hm
-  rcases hm with hg | hb
-  · simpa using hg
-  · obtain ⟨e, _, he⟩ := List.any_eq_true.mp hb
-    rw [Bool.or_eq_true] at he
-    rcases he with he | he
-    · have heq := beq_iff_eq.mp he
-      have hp := h.2 (e + 1) (Nat.succ_pos e) (by omega)
-      have hsub : n - 2 ^ (e + 1) = 1 := by omega
-      simp [hsub] at hp
-    · obtain ⟨p, hp, he⟩ := List.any_eq_true.mp he
-      rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at he
-      have hp' : 1 < p := (show ∀ q ∈ ([2, 3, 5, 7] : List ℕ), 1 < q by decide) p hp
-      exact (not_property_of_residue hp' (Nat.succ_pos e) he.1 he.2 h).elim
+private def exs : List ℕ := [4, 7, 15, 21, 45, 75, 105]
+private def smMask : ℕ := iMask ((List.range 106).filter fun n =>
+  exs.contains n || (List.range 6).any fun e => (n == 2 ^ (e + 1) + 1) ||
+    [2, 3, 5, 7].any fun p => decide (2 ^ (e + 1) + p < n) && (n % p == 2 ^ (e + 1) % p))
 
 set_option maxHeartbeats 600000 in
-private lemma classify {n : ℕ} (hn : n ≤ 2 ^ 44) (h : Erdos1142Prop n) :
-    n ∈ examples := by
-  by_cases hsmall : n < 106
-  · exact small_property hsmall h
+private lemma classify {n : ℕ} (hn : n ≤ 2 ^ 44) (h : Erdos1142Prop n) : n ∈ exs := by
+  by_cases hsm : n < 106
+  · have hck : allCov smMask 3 105 := by decide +kernel
+    have hm := (List.mem_filter.mp (iMask_ok (allCov_ok hck (show 3 ≤ n from h.1) (by omega)))).2
+    rcases Bool.or_eq_true .. |>.mp hm with hg | hb
+    · simpa using hg
+    · obtain ⟨e, _, he⟩ := List.any_eq_true.mp hb
+      rcases Bool.or_eq_true .. |>.mp he with he | he
+      · have heq := beq_iff_eq.mp he; have hp := h.2 (e + 1) (Nat.succ_pos e) (by omega)
+        rw [show n - 2 ^ (e + 1) = 1 by omega] at hp; simp at hp
+      · obtain ⟨p, hp, he⟩ := List.any_eq_true.mp he
+        rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at he
+        exact (not_prop ((show ∀ q ∈ ([2, 3, 5, 7] : List ℕ), 1 < q by decide) p hp) (Nat.succ_pos e) he.1 he.2 h).elim
   exfalso
-  have hodd : n % 2 = 1 := by
+  have ho : n % 2 = 1 := by
     have hp := h.2 1 (by decide) (by simpa using h.1)
-    refine (Nat.Prime.mod_two_eq_one_iff_ne_two hp).2 (by omega) |> fun hmod => ?_
-    simp only [pow_one] at hmod
-    omega
-  have hlarge : 106 ≤ n := Nat.le_of_not_lt hsmall
-  have h3 : 3 ∣ n := criticalPrime_dvd h (by decide) (lt_of_lt_of_le (by decide) hlarge)
-    (by decide +kernel)
-  have h5 : 5 ∣ n := criticalPrime_dvd h (by decide) (lt_of_lt_of_le (by decide) hlarge)
-    (by decide +kernel)
-  have h15 : 15 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h3 h5
-  by_cases hband0 : n ≤ 1035
-  · -- The residue masks on this interval leave the single candidate 465.
-    rcases lt_trichotomy n 465 with hlt | rfl | hgt
-    · exact no_property_in_band (start := 106) (stop := 464) (lo := 4) (hi := 14)
-        (rules := band0) hlarge (Nat.le_of_lt_succ hlt) hodd h15 (by decide) (by decide) (by decide)
-        (by decide +kernel) (by decide +kernel) h
-    · exact not_property_of_residue (p := 11) (e := 8) (by decide) (by decide) (by decide)
-        (by decide) h
-    · exact no_property_in_band (start := 466) (stop := 1035) (lo := 16) (hi := 34)
-        (rules := band0) hgt hband0 hodd h15 (by decide) (by decide) (by decide)
-        (by decide +kernel) (by decide +kernel) h
-  have h11 : 11 ∣ n := criticalPrime_dvd h (by decide) (Nat.lt_of_not_ge hband0)
-    (by decide +kernel)
-  have h165 : 165 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h15 h11
-  by_cases hband1 : n ≤ 4109
-  · exact no_property_in_band (start := 1036) (lo := 3) (hi := 11) (rules := band1)
-      (Nat.lt_of_not_ge hband0) hband1 hodd h165 (by decide) (by decide) (by decide)
-      (by decide +kernel) (by decide +kernel) h
-  have h13 : 13 ∣ n := criticalPrime_dvd h (by decide) (Nat.lt_of_not_ge hband1)
-    (by decide +kernel)
-  have h2145 : 2145 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h165 h13
-  by_cases hband2 : n ≤ 262163
-  · exact no_property_in_band (start := 4110) (lo := 1) (hi := 60) (rules := band2)
-      (Nat.lt_of_not_ge hband1) hband2 hodd h2145 (by decide) (by decide) (by decide)
-      (by decide +kernel) (by decide +kernel) h
-  have h19 : 19 ∣ n := criticalPrime_dvd h (by decide) (Nat.lt_of_not_ge hband2)
-    (by decide +kernel)
-  have h40755 : 40755 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h2145 h19
-  by_cases hband3 : n ≤ 268435485
-  · exact no_property_in_band (start := 262164) (lo := 3) (hi := 3292) (rules := band3)
-      (Nat.lt_of_not_ge hband2) hband3 hodd h40755 (by decide) (by decide) (by decide)
-      (by decide +kernel) (by decide +kernel) h
-  have h29 : 29 ∣ n := criticalPrime_dvd h (by decide) (Nat.lt_of_not_ge hband3)
-    (by decide +kernel)
-  have h1181895 : 1181895 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h40755 h29
-  by_cases hband4 : n ≤ 68719476773
-  · exact no_property_in_band (start := 268435486) (lo := 114) (hi := 29071) (rules := band4)
-      (Nat.lt_of_not_ge hband3) hband4 hodd h1181895 (by decide) (by decide) (by decide)
-      (by decide +kernel) (by decide +kernel) h
-  have h37 : 37 ∣ n := criticalPrime_dvd h (by decide) (Nat.lt_of_not_ge hband4)
-    (by decide +kernel)
-  have h43730115 : 43730115 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h1181895 h37
-  exact no_property_in_band (start := 68719476774) (lo := 786) (hi := 201144) (rules := band5)
-    (Nat.lt_of_not_ge hband4) hn hodd h43730115 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) h
+    have := (Nat.Prime.mod_two_eq_one_iff_ne_two hp).2 (by omega); simp only [pow_one] at this; omega
+  have hl : 106 ≤ n := Nat.le_of_not_lt hsm
+  have h15 : 15 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide)
+    (crit_dvd (p := 3) h (by decide) (by omega) (by decide +kernel)) (crit_dvd (p := 5) h (by decide) (by omega) (by decide +kernel))
+  have step {d p stop start lo hi : ℕ} {rules : List (ℕ × ℕ)} (hd : d ∣ n) (hs : start ≤ n)
+      (ho' : d % 2 = 1) (hl' : (2 * lo - 1) * d < start) (hu' : stop < (2 * hi + 3) * d)
+      (hr : ∀ r ∈ rules, 1 < r.1 ∧ 2 ^ r.2 + r.1 < start) (hc : allCov (cMask d hi rules) lo hi)
+      (hp : 1 < p) (hcp : Nat.Coprime d p) (hb : 2 ^ (p - 1) + p ≤ stop)
+      (hcov : (List.range p).all (fun r => r == 0 || (List.range (p - 1)).any fun e => r == 2 ^ (e + 1) % p) = true) :
+      stop < n ∧ d * p ∣ n := by
+    have hgt : stop < n := by by_contra hle; exact band_ok hs (Nat.le_of_not_lt hle) ho hd ho' hl' hu' hr hc h
+    exact ⟨hgt, hcp.mul_dvd_of_dvd_of_dvd hd (crit_dvd h hp (by omega) hcov)⟩
+  have h1035 : 1035 < n := by
+    by_contra hle; rcases lt_trichotomy n 465 with hlt | rfl | hgt
+    · exact band_ok (start := 106) (stop := 464) (lo := 4) (hi := 14) (rules := b0) hl (by omega) ho h15 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) h
+    · exact not_prop (p := 11) (e := 8) (by decide) (by decide) (by decide) (by decide) h
+    · exact band_ok (start := 466) (stop := 1035) (lo := 16) (hi := 34) (rules := b0) hgt (by omega) ho h15 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) h
+  have h165 : 165 ∣ n := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h15 (crit_dvd (p := 11) h (by decide) (by omega) (by decide +kernel))
+  obtain ⟨h1, d1⟩ := step (p := 11 + 2) (start := 1036) (stop := 4109) (lo := 3) (hi := 11) (rules := b1) h165 h1035 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
+  obtain ⟨h2, d2⟩ := step (p := 19) (start := 4110) (stop := 262163) (lo := 1) (hi := 60) (rules := b2) d1 h1 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
+  obtain ⟨h3, d3⟩ := step (p := 29) (start := 262164) (stop := 268435485) (lo := 3) (hi := 3292) (rules := b3) d2 h2 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
+  obtain ⟨h4, d4⟩ := step (p := 37) (start := 268435486) (stop := 68719476773) (lo := 114) (hi := 29071) (rules := b4) d3 h3 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
+  exact band_ok (start := 68719476774) (lo := 786) (hi := 201144) (rules := b5) h4 hn ho d4 (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel) h
 
-end OMA
+end E1142
 
 theorem OMA.solution : type_of% @Erdos1142.erdos_1142.variants.mientka_weitzenkamp := by
-  ext n
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · intro ⟨hn, h⟩
-    simpa [OMA.examples] using OMA.classify hn h
-  · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-    all_goals
-      refine ⟨by decide, ?_⟩
-      first
-      | exact Erdos1142.erdos_1142.test_4
-      | exact Erdos1142.erdos_1142.test_7
-      | exact Erdos1142.erdos_1142.test_15
-      | exact Erdos1142.erdos_1142.test_21
-      | exact Erdos1142.erdos_1142.test_45
-      | exact Erdos1142.erdos_1142.test_75
-      | exact Erdos1142.erdos_1142.test_105
+  ext n; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  refine ⟨fun ⟨hn, h⟩ => by simpa [E1142.exs] using E1142.classify hn h, ?_⟩
+  rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+  all_goals refine ⟨by decide, ?_⟩; first | exact Erdos1142.erdos_1142.test_4 | exact Erdos1142.erdos_1142.test_7 | exact Erdos1142.erdos_1142.test_15 | exact Erdos1142.erdos_1142.test_21 | exact Erdos1142.erdos_1142.test_45 | exact Erdos1142.erdos_1142.test_75 | exact Erdos1142.erdos_1142.test_105
