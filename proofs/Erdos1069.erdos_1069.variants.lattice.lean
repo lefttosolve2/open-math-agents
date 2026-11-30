@@ -1,66 +1,43 @@
 import FormalConjectures.ErdosProblems.«1069»
 
-/-! Rows and columns are the level sets of the two coordinate projections on the grid. -/
+/-! Shorter proof of the grid lower bound for Erdős Problem 1069. -/
 
 open EuclideanGeometry
-
-private def coords (u : Fin 2 → ℝ) : ℝ² := WithLp.toLp 2 u
-
-private noncomputable abbrev project (i : Fin 2) : ℝ² →ₗ[ℝ] ℝ := EuclideanSpace.projₗ i
-
-private noncomputable def axis (i : Fin 2) (r : ℝ) : AffineSubspace ℝ ℝ² :=
-  AffineSubspace.mk' (coords fun _ => r) (project i).ker
-
-private lemma mem_axis (i : Fin 2) (r : ℝ) (p : ℝ²) : p ∈ axis i r ↔ p i = r := by
-  simp [axis, coords, AffineSubspace.mem_mk', vsub_eq_sub, sub_eq_zero]
-
-private lemma axis_line (i : Fin 2) (r : ℝ) : IsLine (axis i r) := by
-  have surj : Function.Surjective (project i) := fun y => ⟨coords (fun _ => y), rfl⟩
-  have rank := (project i).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr surj, finrank_top, Module.finrank_self,
-    finrank_euclideanSpace, Fintype.card_fin] at rank
-  unfold IsLine axis
-  rw [AffineSubspace.direction_mk']
-  omega
-
-private lemma rev_ne (i : Fin 2) : i.rev ≠ i := by
-  fin_cases i <;> decide
 
 theorem OMA.solution : type_of% @Erdos1069.erdos_1069.variants.lattice := by
   classical
   intro m hm
-  let point (u : Fin 2 → Fin m) := coords (fun i => ((u i).val : ℝ))
-  have hinj : Function.Injective point := by
-    intro u v huv
-    funext i
-    exact Fin.ext (Nat.cast_injective (congrArg (fun p : ℝ² => p i) huv))
-  let grid := Finset.univ.map ⟨point, hinj⟩
-  refine ⟨grid, by simp [grid], ?_⟩
-  let line (u : Fin 2 × Fin m) := axis u.1 u.2.val
-  have linj : Function.Injective line := by
+  let ax (i : Fin 2) (r : ℝ) : AffineSubspace ℝ ℝ² :=
+    AffineSubspace.mk' (WithLp.toLp 2 fun _ => r) (EuclideanSpace.projₗ i).ker
+  have hmem (i : Fin 2) (r : ℝ) (p : ℝ²) : p ∈ ax i r ↔ p i = r := by
+    simp [ax, AffineSubspace.mem_mk', vsub_eq_sub, sub_eq_zero]
+  have hline (i : Fin 2) (r : ℝ) : IsLine (ax i r) := by
+    have rk := (EuclideanSpace.projₗ i (𝕜 := ℝ) (ι := Fin 2)).finrank_range_add_finrank_ker
+    rw [LinearMap.range_eq_top.mpr fun y => ⟨WithLp.toLp 2 fun _ => y, rfl⟩,
+      finrank_top, Module.finrank_self, finrank_euclideanSpace, Fintype.card_fin] at rk
+    unfold IsLine ax; rw [AffineSubspace.direction_mk']; omega
+  let pt (u : Fin 2 → Fin m) : ℝ² := WithLp.toLp 2 fun i => ((u i).1 : ℝ)
+  have pinj : Function.Injective pt := fun u v h => funext fun i =>
+    Fin.ext (Nat.cast_injective (congrArg (fun p : ℝ² => p i) h))
+  let G := Finset.univ.map ⟨pt, pinj⟩
+  refine ⟨G, by simp [G], ?_⟩
+  let L (u : Fin 2 × Fin m) := ax u.1 u.2.1
+  have linj : Function.Injective L := by
     rintro ⟨i, u⟩ ⟨j, v⟩ h
-    have test (y : ℝ) : (if j = i then (u.val : ℝ) else y) = (v.val : ℝ) := by
-      let p := coords (fun t => if t = i then (u.val : ℝ) else y)
-      have hu : p ∈ line (i, u) := (mem_axis i _ p).mpr (by simp [p, coords])
-      have hv : p ∈ line (j, v) := h ▸ hu
-      exact (mem_axis j _ p).mp hv
-    have hv : (u.val : ℝ) = v.val := by simpa using test u.val
-    refine Prod.ext ?_ (Fin.ext (by exact_mod_cast hv))
-    by_contra hij
-    have he := test (v.val + 1)
-    simp [Ne.symm hij] at he
-  have subset : Set.range line ⊆ Erdos1069.richLines grid m := by
+    have t (y : ℝ) : (if j = i then (u.1 : ℝ) else y) = v.1 := by
+      let p : ℝ² := WithLp.toLp 2 fun k => if k = i then (u.1 : ℝ) else y
+      exact (hmem j _ p).mp ((show ax i _ = ax j _ from h) ▸ (hmem i _ p).mpr (by simp [p]))
+    refine Prod.ext (by_contra fun hij => by simpa [Ne.symm hij] using t (v.1 + 1))
+      (Fin.ext (Nat.cast_injective (R := ℝ) (by simpa using t u.1)))
+  have hsub : Set.range L ⊆ Erdos1069.richLines G m := by
     rintro _ ⟨⟨i, u⟩, rfl⟩
-    refine ⟨axis_line _ _, ?_⟩
+    refine ⟨hline _ _, ?_⟩
     let row (v : Fin m) (j : Fin 2) := if j = i then u else v
-    have rinj : Function.Injective row := by
-      intro v w h
-      simpa [row, rev_ne] using congrFun h i.rev
-    have included : Set.range (point ∘ row) ⊆ (grid : Set ℝ²) ∩ (line (i, u) : Set ℝ²) := by
-      rintro _ ⟨v, rfl⟩
-      exact ⟨Finset.mem_map_of_mem _ (Finset.mem_univ (row v)),
-        (mem_axis i _ _).mpr (by simp [point, row, coords, PiLp.toLp_apply])⟩
-    simpa [Set.ncard_range_of_injective (hinj.comp rinj), Nat.card_eq_fintype_card] using
-      Set.ncard_le_ncard included ((Finset.finite_toSet grid).inter_of_left _)
+    have rinj : Function.Injective row := fun v w h => by
+      simpa [row, show i.rev ≠ i by fin_cases i <;> decide] using congrFun h i.rev
+    have inc : Set.range (pt ∘ row) ⊆ (G : Set ℝ²) ∩ (L (i, u) : Set ℝ²) := by
+      rintro _ ⟨v, rfl⟩; simp [G, L, hmem, pt, row]
+    simpa [Set.ncard_range_of_injective (pinj.comp rinj), Nat.card_eq_fintype_card] using
+      Set.ncard_le_ncard inc ((Finset.finite_toSet G).inter_of_left _)
   simpa [Set.ncard_range_of_injective linj, Nat.card_eq_fintype_card] using
-    Set.ncard_le_ncard subset (Erdos1069.richLines_finite grid hm)
+    Set.ncard_le_ncard hsub (Erdos1069.richLines_finite G hm)
