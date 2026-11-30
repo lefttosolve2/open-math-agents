@@ -540,10 +540,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
     if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
-      # On a fresh runner the saved row can arrive before its trusted artifact.
-      # Let the ordinary batch poll hydrate the artifact and submit the row again.
-      rm -f "$ROOT/done/$ID.$ATT"
-      if [[ -n ${ORDER_ROW:-} ]]; then ORDER_RETRY=1; fi
+      missing_batch_verdict "$ID" "$SHA" "$ATT" "$URL" "$TITLE"   # tools/merger_order.sh: retry, acknowledge or release
       return 0
     fi
     cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
@@ -705,7 +702,7 @@ fast_poll() {
 }
 slow_poll() {
   local LAST_WRITER_RECEIPTS=0
-  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 LAST_DEPLOY=0 LAST_BCHK=0 DEP="" DCH=0 N="" P="" SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0
+  local LAST_SCAN=0 LAST_BATCH=0 LAST_OLD=0 OLDJOBS=1 LAST_CREDIT=0 LAST_SUCC=0 LAST_DEPLOY=0 LAST_BCHK=0 DEP="" DCH=0 N="" P="" SUCC_N="" LAST_LAT=0 LAT="" LATS="" LATC="" REQ_SHA="" CPID="" NOW REM B LAST_PROP=0 LAST_BACKLOG_COPY=0 LAST_REDO=0
   while [ "$(date -u +%s)" -lt "$END" ]; do
     NOW=$(date -u +%s)
     if [ $(( NOW - LAST_SCAN )) -ge 600 ]; then LAST_SCAN=$NOW; scan 10800 | spool; fi
@@ -779,6 +776,8 @@ slow_poll() {
       REQ_SHA=$(sha1sum base/tools/requeue.tsv | cut -d' ' -f1); grep -v '^#' base/tools/requeue.tsv | spool
       echo "merger: requeued $(grep -vc '^#' base/tools/requeue.tsv) runs"
     fi
+    # heads listed in base/.github/merger-redo.tsv: their verdict is given again, once (tools/merger_order.sh)
+    if [ -s base/.github/merger-redo.tsv ] && [ $(( NOW - LAST_REDO )) -ge 60 ]; then LAST_REDO=$NOW; release_redo_heads "$NOW"; fi
     if (( NOW - LAST_WRITER_RECEIPTS >= 120 )) &&
        [[ -r "$ROOT/base/.github/merger-writer-receipts" || -s "$ROOT/writer-receipt.cursor" ]]; then
       LAST_WRITER_RECEIPTS=$NOW
