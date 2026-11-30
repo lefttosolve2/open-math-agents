@@ -15,81 +15,81 @@ namespace Erdos3
 
 open scoped BigOperators
 
-noncomputable def orderedProductTail {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+noncomputable def q3 {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   ∏ j, if i < j then x j else 1
 
-theorem orderedProductTail_zero {n : ℕ} (x : Fin (n + 1) → ℝ) :
-    orderedProductTail x 0 = ∏ j : Fin n, x j.succ := by
-  simp [orderedProductTail, Fin.prod_univ_succ]
+theorem q40 {n : ℕ} (x : Fin (n + 1) → ℝ) :
+    q3 x 0 = ∏ j : Fin n, x j.succ := by
+  simp [q3, Fin.prod_univ_succ]
 
-theorem orderedProductTail_succ {n : ℕ} (x : Fin (n + 1) → ℝ) (i : Fin n) :
-    orderedProductTail x i.succ = orderedProductTail (fun j => x j.succ) i := by
-  simp [orderedProductTail, Fin.prod_univ_succ]
+theorem q41 {n : ℕ} (x : Fin (n + 1) → ℝ) (i : Fin n) :
+    q3 x i.succ = q3 (fun j => x j.succ) i := by
+  simp [q3, Fin.prod_univ_succ]
 
-theorem orderedProduct_telescope (n : ℕ) (x : Fin n → ℝ) (c : ℝ) :
-    (∏ i, x i) - c ^ n = ∑ i, c ^ i.val * (x i - c) * orderedProductTail x i := by
+theorem q38 (n : ℕ) (x : Fin n → ℝ) (c : ℝ) :
+    (∏ i, x i) - c ^ n = ∑ i, c ^ i.val * (x i - c) * q3 x i := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Fin.prod_univ_succ, Fin.sum_univ_succ, orderedProductTail_zero]
+    rw [Fin.prod_univ_succ, Fin.sum_univ_succ, q40]
     simp only [Fin.val_zero, pow_zero, one_mul]
-    have hsum : (∑ i : Fin n, c ^ i.succ.val * (x i.succ - c) * orderedProductTail x i.succ) =
-        c * (∑ i : Fin n, c ^ i.val * (x i.succ - c) * orderedProductTail (fun j => x j.succ) i) := by
+    have hsum : (∑ i : Fin n, c ^ i.succ.val * (x i.succ - c) * q3 x i.succ) =
+        c * (∑ i : Fin n, c ^ i.val * (x i.succ - c) * q3 (fun j => x j.succ) i) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
-      rw [orderedProductTail_succ, Fin.val_succ, pow_succ]
+      rw [q41, Fin.val_succ, pow_succ]
       ring
     rw [hsum, ← ih (fun j => x j.succ), pow_succ]
     ring
 
-noncomputable def axisProduct {G : Type*} [Add G] {n : ℕ}
+noncomputable def q15 {G : Type*} [Add G] {n : ℕ}
     (f : Fin n → G → ℝ) (t : Fin n → G) (y : G) : ℝ := ∏ i, f i (y + t i)
 
-noncomputable def axisSuffix {G : Type*} [Add G] {n : ℕ}
+noncomputable def q7 {G : Type*} [Add G] {n : ℕ}
     (f : Fin n → G → ℝ) (t : Fin n → G) (i : Fin n) (y : G) : ℝ :=
-  orderedProductTail (fun j => f j (y + t j)) i
+  q3 (fun j => f j (y + t j)) i
 
-theorem axisSuffix_update {G : Type*} [Add G] {n : ℕ}
+theorem q55 {G : Type*} [Add G] {n : ℕ}
     (f : Fin n → G → ℝ) (t : Fin n → G) (i : Fin n) (a y : G) :
-    axisSuffix f (Function.update t i a) i y = axisSuffix f t i y := by
+    q7 f (Function.update t i a) i y = q7 f t i y := by
   classical
-  unfold axisSuffix orderedProductTail
+  unfold q7 q3
   apply Finset.prod_congr rfl
   intro j _
   by_cases hij : i < j
   · simp only [hij, ite_true, Function.update_of_ne (ne_of_gt hij)]
   · simp only [hij, ite_false]
 
-theorem axisProduct_nonneg {G : Type*} [Add G] {n : ℕ}
+theorem q52 {G : Type*} [Add G] {n : ℕ}
     (f : Fin n → G → ℝ) (hf : ∀ i y, 0 ≤ f i y) (t : Fin n → G) (y : G) :
-    0 ≤ axisProduct f t y := Finset.prod_nonneg (fun i _ => hf i _)
+    0 ≤ q15 f t y := Finset.prod_nonneg (fun i _ => hf i _)
 
-theorem axisSuffix_nonneg {G : Type*} [Add G] {n : ℕ}
+theorem q56 {G : Type*} [Add G] {n : ℕ}
     (f : Fin n → G → ℝ) (hf : ∀ i y, 0 ≤ f i y) (t : Fin n → G) (i : Fin n) (y : G) :
-    0 ≤ axisSuffix f t i y := by
-  unfold axisSuffix orderedProductTail
+    0 ≤ q7 f t i y := by
+  unfold q7 q3
   apply Finset.prod_nonneg
   intro j _
   split_ifs
   · exact hf j _
   · exact zero_le_one
 
-theorem axisProduct_le_exp {G : Type*} [Add G] {n : ℕ} {p : ℝ}
+theorem q53 {G : Type*} [Add G] {n : ℕ} {p : ℝ}
     (f : Fin n → G → ℝ) (hf : ∀ i y, 0 ≤ f i y ∧ f i y ≤ Real.exp p)
-    (t : Fin n → G) (y : G) : axisProduct f t y ≤ Real.exp ((n : ℝ) * p) := by
+    (t : Fin n → G) (y : G) : q15 f t y ≤ Real.exp ((n : ℝ) * p) := by
   calc
     _ ≤ ∏ _i : Fin n, Real.exp p :=
       Finset.prod_le_prod (fun index _ => (hf index _).1) (fun index _ => (hf index _).2)
     _ = _ := by simp [Real.exp_nat_mul]
 
-theorem axisSuffix_le_exp {G : Type*} [Add G] {n : ℕ} {p : ℝ} (hp : 0 ≤ p)
+theorem q57 {G : Type*} [Add G] {n : ℕ} {p : ℝ} (hp : 0 ≤ p)
     (f : Fin n → G → ℝ) (hf : ∀ i y, 0 ≤ f i y ∧ f i y ≤ Real.exp p)
-    (t : Fin n → G) (i : Fin n) (y : G) : axisSuffix f t i y ≤ Real.exp ((n : ℝ) * p) := by
+    (t : Fin n → G) (i : Fin n) (y : G) : q7 f t i y ≤ Real.exp ((n : ℝ) * p) := by
   have h1 : 1 ≤ Real.exp p := Real.one_le_exp_iff.mpr hp
   calc
     _ ≤ ∏ _j : Fin n, Real.exp p := by
-      unfold axisSuffix orderedProductTail
+      unfold q7 q3
       apply Finset.prod_le_prod
       · intro j _
         split_ifs
@@ -115,7 +115,7 @@ section
 
 namespace Erdos3
 
-theorem le_power_budget {p : ℝ} (hp : 0 ≤ p) {a : ℕ} (ha : 1 ≤ a) :
+theorem q18 {p : ℝ} (hp : 0 ≤ p) {a : ℕ} (ha : 1 ≤ a) :
     p ≤ (p + 2) ^ a := by
   have hbase : (1 : ℝ) ≤ p + 2 := by linarith
   calc
@@ -136,7 +136,7 @@ section
 
 namespace Erdos3
 
-theorem exists_natPolynomial_eval_budget (P : Polynomial ℕ) :
+theorem q23 (P : Polynomial ℕ) :
     ∃ N : ℕ, 2 ≤ N ∧ ∀ p : ℝ, 0 ≤ p →
       P.eval₂ (Nat.castRingHom ℝ) p ≤ (p + N) ^ N := by
   let N := P.eval 1 + P.natDegree + 2
@@ -182,7 +182,7 @@ namespace Erdos3
 
 open scoped BigOperators Classical
 
-theorem expect_dependent_fin_cons {n : ℕ} {X : Fin (n+1) → Type*}
+theorem q36 {n : ℕ} {X : Fin (n+1) → Type*}
     [∀ i, Fintype (X i)] {M : Type*} [AddCommMonoid M] [Module ℚ≥0 M]
     (F : (∀ i, X i) → M) :
     (𝔼 x, F x) = 𝔼 a : X 0, 𝔼 y : ∀ i : Fin n, X i.succ, F (Fin.cons a y) := by
@@ -210,10 +210,10 @@ section
 
 namespace Erdos3
 
-theorem shifted_power_le_fixed_base {p : ℝ} (hp : 0 ≤ p) (C : ℕ) (hC : 2 ≤ C) :
+theorem q32 {p : ℝ} (hp : 0 ≤ p) (C : ℕ) (hC : 2 ≤ C) :
     (p + C) ^ C ≤ (p + 2) ^ ((C + 1) * C) := by
   have hbase : 0 ≤ p + 2 := by linarith
-  have hpTerm : p ≤ (p + 2) ^ C := le_power_budget hp (by omega)
+  have hpTerm : p ≤ (p + 2) ^ C := q18 hp (by omega)
   have htwo : (C : ℝ) ≤ (2 : ℝ) ^ C := by
     exact_mod_cast (show C < 2 ^ C from Nat.lt_two_pow_self).le
   have hCTerm : (C : ℝ) ≤ (p + 2) ^ C :=
@@ -228,13 +228,13 @@ theorem shifted_power_le_fixed_base {p : ℝ} (hp : 0 ≤ p) (C : ℕ) (hC : 2 �
     _ ≤ ((p + 2) ^ (C + 1)) ^ C := pow_le_pow_left₀ (by positivity) hsum C
     _ = _ := (pow_mul _ _ _).symm
 
-theorem exists_natPolynomial_fixed_power_budget (P : Polynomial ℕ) :
+theorem q6 (P : Polynomial ℕ) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ p : ℝ, 0 ≤ p →
       P.eval₂ (Nat.castRingHom ℝ) p ≤ (p + 2) ^ C := by
-  obtain ⟨C, hC, hbound⟩ := exists_natPolynomial_eval_budget P
+  obtain ⟨C, hC, hbound⟩ := q23 P
   refine ⟨(C + 1) * C, by nlinarith, ?_⟩
   intro p hp
-  exact (hbound p hp).trans (shifted_power_le_fixed_base hp C hC)
+  exact (hbound p hp).trans (q32 hp C hC)
 
 end Erdos3
 
@@ -252,7 +252,7 @@ namespace Erdos3
 
 open scoped BigOperators
 
-theorem expect_split_coordinate {I G : Type*} [Fintype I] [DecidableEq I] [Fintype G]
+theorem q42 {I G : Type*} [Fintype I] [DecidableEq I] [Fintype G]
     (i : I) (F : (I → G) → ℝ) :
     (𝔼 t, F t) = 𝔼 z : ({j : I // j ≠ i} → G),
       𝔼 a : G, F ((Equiv.funSplitAt i G).symm (a, z)) := by
@@ -267,7 +267,7 @@ theorem expect_split_coordinate {I G : Type*} [Fintype I] [DecidableEq I] [Finty
         (fun a z => F ((Equiv.funSplitAt i G).symm (a, z)))
     _ = _ := Finset.expect_comm _ _ _
 
-theorem expect_neg_membership {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
+theorem q47 {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
     (E : Finset G) :
     (𝔼 a : G, if -a ∈ E then (1 : ℝ) else 0) = (E.card : ℝ) / Fintype.card G := by
   classical
@@ -279,14 +279,14 @@ theorem expect_neg_membership {G : Type*} [AddGroup G] [Fintype G] [DecidableEq 
       rfl
     _ = _ := by simp [Fintype.expect_eq_sum_div_card, Finset.sum_ite_mem]
 
-theorem conditional_neg_coordinate_bad_mean {I G : Type*}
+theorem q19 {I G : Type*}
     [Fintype I] [DecidableEq I] [AddGroup G] [Fintype G] [DecidableEq G]
     (i : I) (E : (I → G) → Finset G) {delta : ℝ}
     (hE : ∀ t, ((E t).card : ℝ) ≤ delta * (Fintype.card G : ℝ))
     (hindependent : ∀ t a, E (Function.update t i a) = E t) :
     (𝔼 t : I → G, if -(t i) ∈ E t then (1 : ℝ) else 0) ≤ delta := by
   classical
-  rw [expect_split_coordinate i]
+  rw [q42 i]
   apply (Finset.expect_le_expect (fun z _ => ?_)).trans_eq (Finset.expect_const Finset.univ_nonempty delta)
   let e := Equiv.funSplitAt i G
   have hupdate (a : G) : Function.update (e.symm (0, z)) i a = e.symm (a, z) := by
@@ -302,11 +302,11 @@ theorem conditional_neg_coordinate_bad_mean {I G : Type*}
     simp [e, Equiv.funSplitAt, Equiv.piSplitAt]
   change (𝔼 a : G, if -(e.symm (a, z) i) ∈ E (e.symm (a, z)) then (1 : ℝ) else 0) ≤ delta
   simp_rw [hval, heq]
-  rw [expect_neg_membership]
+  rw [q47]
   apply (div_le_iff₀ (by exact_mod_cast Fintype.card_pos : (0 : ℝ) < Fintype.card G)).mpr
   exact hE _
 
-theorem finite_union_indicator_mean_le {I X : Type*} [Fintype I] [Fintype X]
+theorem q28 {I X : Type*} [Fintype I] [Fintype X]
     (bad : I → X → Prop) [∀ i, DecidablePred (bad i)] {delta : ℝ}
     (hbad : ∀ i, (𝔼 x, if bad i x then (1 : ℝ) else 0) ≤ delta) :
     (𝔼 x, if ∃ i, bad i x then (1 : ℝ) else 0) ≤ (Fintype.card I : ℝ) * delta := by
@@ -341,7 +341,7 @@ namespace Erdos3
 
 open scoped BigOperators
 
-theorem exists_coordinate_exception_union {I G : Type*} [Fintype I] [DecidableEq I]
+theorem q22 {I G : Type*} [Fintype I] [DecidableEq I]
     [AddGroup G] [Fintype G] [DecidableEq G]
     (E : I → (I → G) → Finset G) {delta : ℝ}
     (hE : ∀ i t, ((E i t).card : ℝ) ≤ delta * Fintype.card G)
@@ -351,8 +351,8 @@ theorem exists_coordinate_exception_union {I G : Type*} [Fintype I] [DecidableEq
       ∀ t, t ∉ S → ∀ i, -(t i) ∉ E i t := by
   classical
   let S : Finset (I → G) := Finset.univ.filter (fun t => ∃ i, -(t i) ∈ E i t)
-  have hmean := finite_union_indicator_mean_le (fun i t => -(t i) ∈ E i t)
-    (fun i => conditional_neg_coordinate_bad_mean i (E i) (hE i) (hindependent i))
+  have hmean := q28 (fun i t => -(t i) ∈ E i t)
+    (fun i => q19 i (E i) (hE i) (hindependent i))
   have hid : (𝔼 t : I → G, if ∃ i, -(t i) ∈ E i t then (1 : ℝ) else 0) =
       (S.card : ℝ) / Fintype.card (I → G) := by
     simp [Fintype.expect_eq_sum_div_card, S]
@@ -378,40 +378,40 @@ namespace Erdos3
 
 open scoped BigOperators
 
-noncomputable def normalizedAxisProduct {G : Type*} [Add G] {n : ℕ}
-    (f : Fin n → G → ℝ) (t : Fin n → G) (c : ℝ) (y : G) : ℝ := axisProduct f t y / c ^ n
+noncomputable def q1 {G : Type*} [Add G] {n : ℕ}
+    (f : Fin n → G → ℝ) (t : Fin n → G) (c : ℝ) (y : G) : ℝ := q15 f t y / c ^ n
 
-theorem orderedProduct_normalized_telescope (n : ℕ) (x : Fin n → ℝ) (c : ℝ) (hc : c ≠ 0) :
+theorem q20 (n : ℕ) (x : Fin n → ℝ) (c : ℝ) (hc : c ≠ 0) :
     (∏ i, x i) / c ^ n - 1 =
-      ∑ i, (c ^ i.val / c ^ n) * (x i - c) * orderedProductTail x i := by
+      ∑ i, (c ^ i.val / c ^ n) * (x i - c) * q3 x i := by
   calc
     _ = ((∏ i, x i) - c ^ n) / c ^ n := by rw [sub_div, div_self (pow_ne_zero n hc)]
-    _ = (∑ i, c ^ i.val * (x i - c) * orderedProductTail x i) / c ^ n := by
-      rw [orderedProduct_telescope]
+    _ = (∑ i, c ^ i.val * (x i - c) * q3 x i) / c ^ n := by
+      rw [q38]
     _ = _ := by
       rw [Finset.sum_div]
       apply Finset.sum_congr rfl
       intro i _
       ring
 
-theorem normalizedAxisProduct_tested_le {G : Type*} [Add G] [Fintype G] {n : ℕ}
+theorem q26 {G : Type*} [Add G] [Fintype G] {n : ℕ}
     (f : Fin n → G → ℝ) (t : Fin n → G) (c : ℝ) (hc : 1 ≤ c)
     (T : G → ℝ) {error : ℝ} (herror : 0 ≤ error)
-    (hinsert : ∀ i, (𝔼 y, (f i (y + t i) - c) * axisSuffix f t i y * T y) ≤ error) :
-    (𝔼 y, (normalizedAxisProduct f t c y - 1) * T y) ≤ (n : ℝ) * error := by
+    (hinsert : ∀ i, (𝔼 y, (f i (y + t i) - c) * q7 f t i y * T y) ≤ error) :
+    (𝔼 y, (q1 f t c y - 1) * T y) ≤ (n : ℝ) * error := by
   have hc0 : 0 < c := by linarith
-  have hpoint (y) : (normalizedAxisProduct f t c y - 1) * T y =
-      ∑ i, (c ^ i.val / c ^ n) * ((f i (y + t i) - c) * axisSuffix f t i y * T y) := by
-    rw [normalizedAxisProduct, axisProduct, orderedProduct_normalized_telescope n _ c hc0.ne', Finset.sum_mul]
+  have hpoint (y) : (q1 f t c y - 1) * T y =
+      ∑ i, (c ^ i.val / c ^ n) * ((f i (y + t i) - c) * q7 f t i y * T y) := by
+    rw [q1, q15, q20 n _ c hc0.ne', Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro i _
     change (c ^ i.val / c ^ n) * (f i (y + t i) - c) *
-      orderedProductTail (fun j => f j (y + t j)) i * T y = _
-    unfold axisSuffix
+      q3 (fun j => f j (y + t j)) i * T y = _
+    unfold q7
     ring
   calc
     _ = ∑ i, (c ^ i.val / c ^ n) *
-        (𝔼 y, (f i (y + t i) - c) * axisSuffix f t i y * T y) := by
+        (𝔼 y, (f i (y + t i) - c) * q7 f t i y * T y) := by
       simp only [hpoint, Finset.expect_sum_comm, ← Finset.mul_expect]
     _ ≤ ∑ _i : Fin n, error := by
       apply Finset.sum_le_sum
@@ -423,13 +423,13 @@ theorem normalizedAxisProduct_tested_le {G : Type*} [Add G] [Fintype G] {n : ℕ
         (mul_le_of_le_one_left herror hcoeff1)
     _ = _ := by simp
 
-theorem normalizedAxisProduct_bounds {G : Type*} [Add G] {n : ℕ} {p c : ℝ}
+theorem q29 {G : Type*} [Add G] {n : ℕ} {p c : ℝ}
     (f : Fin n → G → ℝ) (hf : ∀ i y, 0 ≤ f i y ∧ f i y ≤ Real.exp p)
     (t : Fin n → G) (hc : 1 ≤ c) (y : G) :
-    0 ≤ normalizedAxisProduct f t c y ∧ normalizedAxisProduct f t c y ≤ Real.exp ((n : ℝ) * p) := by
-  have hnonneg := axisProduct_nonneg f (fun i y => (hf i y).1) t y
+    0 ≤ q1 f t c y ∧ q1 f t c y ≤ Real.exp ((n : ℝ) * p) := by
+  have hnonneg := q52 f (fun i y => (hf i y).1) t y
   refine ⟨div_nonneg hnonneg (pow_nonneg (by linarith) _), ?_⟩
-  exact (div_le_self hnonneg (one_le_pow₀ hc)).trans (axisProduct_le_exp f hf t y)
+  exact (div_le_self hnonneg (one_le_pow₀ hc)).trans (q53 f hf t y)
 
 end Erdos3
 
@@ -446,39 +446,39 @@ namespace Erdos142Axis
 open OAI.Erdos3 Real Set
 open scoped BigOperators
 
-abbrev Tests := (N : ℕ) → [NeZero N] → ℕ → ℝ → (ZMod N → ℝ) → Prop
+abbrev q43 := (N : ℕ) → [NeZero N] → ℕ → ℝ → (ZMod N → ℝ) → Prop
 
-def compare (T : Tests) (s N : ℕ) [NeZero N] (p e : ℝ) (f g : ZMod N → ℝ) : Prop :=
+def q13 (T : q43) (s N : ℕ) [NeZero N] (p e : ℝ) (f g : ZMod N → ℝ) : Prop :=
   ∀ v, T N s p v → (𝔼 x, (f x-g x)*v x) ≤ e
 
-def Increasing (T : Tests) : Prop :=
+def q33 (T : q43) : Prop :=
   ∀ (N : ℕ) [NeZero N] s p q v, p ≤ q → T N s p v → T N s q v
 
-def Shift (T : Tests) : Prop :=
+def q61 (T : q43) : Prop :=
  ∀ s : ℕ, 1 ≤ s → ∀ ε ∈ Ioo (0:ℝ) 1, ∃ C : ℕ, 2 ≤ C ∧ ∀ (N : ℕ) [NeZero N] p, 2 ≤ p → Odd N → exp ((p+2)^C) ≤ N →
   ∀ (f J : ZMod N → ℝ) (g : ℝ), (∀ x, f x ∈ Icc 0 (exp p)) → (∀ x, J x ∈ Icc 0 (exp p)) → g ∈ Icc 1 (exp p) →
-  compare T s N ((p+2)^C) (exp (-((p+2)^C))) f (fun _ => g) → ∃ E : Finset (ZMod N), (E.card:ℝ) ≤ exp (-p)*N ∧ ∀ h ∉ E, ∀ v,
+  q13 T s N ((p+2)^C) (exp (-((p+2)^C))) f (fun _ => g) → ∃ E : Finset (ZMod N), (E.card:ℝ) ≤ exp (-p)*N ∧ ∀ h ∉ E, ∀ v,
   T N (s-1) p v → (𝔼 x, (f x-(1+ε)*g)*J (x+h)*v (h+x)) ≤ exp (-p)
 
-theorem weaken (T : Tests) (mono : Increasing T) {s N : ℕ} [NeZero N]
-    {p q e d : ℝ} {f g : ZMod N → ℝ} (h : compare T s N p e f g)
-    (hq : q ≤ p) (he : e ≤ d) : compare T s N q d f g :=
+theorem q54 (T : q43) (mono : q33 T) {s N : ℕ} [NeZero N]
+    {p q e d : ℝ} {f g : ZMod N → ℝ} (h : q13 T s N p e f g)
+    (hq : q ≤ p) (he : e ≤ d) : q13 T s N q d f g :=
   fun v hv => (h v (mono N s q p v hq hv)).trans he
 
-theorem oneAxisFromShift (T : Tests) (shift : Shift T) (s : ℕ) (hs : 1 ≤ s)
+theorem q58 (T : q43) (shift : q61 T) (s : ℕ) (hs : 1 ≤ s)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {N n : ℕ} [NeZero N] {p r g : ℝ},
       0 ≤ p → 2 ≤ r → p ≤ r → (n : ℝ) * p ≤ r → 1 ≤ g → g ≤ Real.exp r →
       Odd N → Real.exp ((r + 2) ^ C) ≤ N →
       ∀ f : Fin n → ZMod N → ℝ, (∀ i x, 0 ≤ f i x ∧ f i x ≤ Real.exp p) →
-      (∀ i, compare T s N ((r + 2) ^ C)
+      (∀ i, q13 T s N ((r + 2) ^ C)
         (Real.exp (-((r + 2) ^ C))) (f i) (fun _ => g)) →
       ∃ S : Finset (Fin n → ZMod N),
         (S.card : ℝ) ≤ (n : ℝ) * Real.exp (-r) * (N : ℝ) ^ n ∧
-        (∀ t y, 0 ≤ normalizedAxisProduct f t ((1 + epsilon) * g) y ∧
-          normalizedAxisProduct f t ((1 + epsilon) * g) y ≤ Real.exp ((n : ℝ) * p)) ∧
-        ∀ t, t ∉ S → compare T (s - 1) N r
-          ((n : ℝ) * Real.exp (-r)) (normalizedAxisProduct f t ((1 + epsilon) * g)) (fun _ => 1) := by
+        (∀ t y, 0 ≤ q1 f t ((1 + epsilon) * g) y ∧
+          q1 f t ((1 + epsilon) * g) y ≤ Real.exp ((n : ℝ) * p)) ∧
+        ∀ t, t ∉ S → q13 T (s - 1) N r
+          ((n : ℝ) * Real.exp (-r)) (q1 f t ((1 + epsilon) * g)) (fun _ => 1) := by
   classical
   obtain ⟨C, hC, hshift⟩ := shift s hs epsilon ⟨hepsilon,hepsilon1⟩
   refine ⟨C, hC, ?_⟩
@@ -493,13 +493,13 @@ theorem oneAxisFromShift (T : Tests) (shift : Shift T) (s : ℕ) (hs : 1 ≤ s)
   have hex (i : Fin n) (t : Fin n → ZMod N) :
       ∃ E : Finset (ZMod N), (E.card : ℝ) ≤ Real.exp (-r) * N ∧
         ∀ h ∉ E, ∀ v, T N (s-1) r v →
-          (𝔼 x, (f i x-c)*axisSuffix f t i (x+h)*v (h+x)) ≤ Real.exp (-r) := by
-    apply hshift N r hr hodd hN (f i) (axisSuffix f t i) g
+          (𝔼 x, (f i x-c)*q7 f t i (x+h)*v (h+x)) ≤ Real.exp (-r) := by
+    apply hshift N r hr hodd hN (f i) (q7 f t i) g
     · intro x
       exact ⟨(hf i x).1,(hf i x).2.trans (Real.exp_le_exp.mpr hpr)⟩
     · intro x
-      exact ⟨axisSuffix_nonneg f (fun j y => (hf j y).1) t i x,
-        (axisSuffix_le_exp hp f hf t i x).trans (Real.exp_le_exp.mpr hnpr)⟩
+      exact ⟨q56 f (fun j y => (hf j y).1) t i x,
+        (q57 hp f hf t i x).trans (Real.exp_le_exp.mpr hnpr)⟩
     · exact ⟨hg,hgb⟩
     · exact hcompare i
   choose E hE hbound using hex
@@ -509,45 +509,45 @@ theorem oneAxisFromShift (T : Tests) (shift : Shift T) (s : ℕ) (hs : 1 ≤ s)
     simpa only [A, ZMod.card] using hE i (Function.update t i 0)
   have hAi (i) (t) (a : ZMod N) : A i (Function.update t i a) = A i t := by
     simp only [A, Function.update_idem]
-  obtain ⟨S, hS, hgood⟩ := exists_coordinate_exception_union A hA hAi
+  obtain ⟨S, hS, hgood⟩ := q22 A hA hAi
   refine ⟨S, ?_, ?_, ?_⟩
   · simpa only [Fintype.card_fin, Fintype.card_fun, ZMod.card, Nat.cast_pow] using hS
   · intro t y
-    exact normalizedAxisProduct_bounds f hf t hc y
+    exact q29 f hf t hc y
   · intro t ht U hU
-    apply normalizedAxisProduct_tested_le f t c hc U (Real.exp_nonneg (-r))
+    apply q26 f t c hc U (Real.exp_nonneg (-r))
     intro i
     have hi := hgood t ht i
     have hb := hbound i (Function.update t i 0)
-    have hJ : axisSuffix f (Function.update t i 0) i = axisSuffix f t i := by
+    have hJ : q7 f (Function.update t i 0) i = q7 f t i := by
       funext y
-      exact axisSuffix_update f t i 0 y
+      exact q55 f t i 0 y
     rw [hJ] at hb
     have hcorr := hb (-(t i)) hi U hU
-    have heq : (𝔼 y, (f i (y + t i) - c) * axisSuffix f t i y * U y) =
-        𝔼 x, (f i x - c) * axisSuffix f t i (x + -(t i)) * U (-(t i) + x) := by
+    have heq : (𝔼 y, (f i (y + t i) - c) * q7 f t i y * U y) =
+        𝔼 x, (f i x - c) * q7 f t i (x + -(t i)) * U (-(t i) + x) := by
       apply Fintype.expect_equiv (Equiv.addRight (t i))
       intro y
       simp [add_assoc, add_comm]
     exact heq.trans_le hcorr
 
-theorem polynomialFromShift (T : Tests) (mono : Increasing T) (shift : Shift T) (s : ℕ) (hs : 1 ≤ s)
+theorem q50 (T : q43) (mono : q33 T) (shift : q61 T) (s : ℕ) (hs : 1 ≤ s)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {N n : ℕ} [NeZero N] {p L g : ℝ},
       2 ≤ p → 2 ≤ L → (n : ℝ) ≤ p → 1 ≤ g → g ≤ Real.exp p →
       Odd N → Real.exp ((p + L + 2) ^ C) ≤ N →
       ∀ f : Fin n → ZMod N → ℝ, (∀ i x, 0 ≤ f i x ∧ f i x ≤ Real.exp p) →
-      (∀ i, compare T s N ((p + L + 2) ^ C)
+      (∀ i, q13 T s N ((p + L + 2) ^ C)
         (Real.exp (-((p + L + 2) ^ C))) (f i) (fun _ => g)) →
       ∃ S : Finset (Fin n → ZMod N),
         (S.card : ℝ) ≤ Real.exp (-L) * (N : ℝ) ^ n ∧
-        (∀ t y, 0 ≤ normalizedAxisProduct f t ((1 + epsilon) * g) y ∧
-          normalizedAxisProduct f t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
-        ∀ t, t ∉ S → compare T (s - 1) N L (Real.exp (-L))
-          (normalizedAxisProduct f t ((1 + epsilon) * g)) (fun _ => 1) := by
-  obtain ⟨c, _, hcompress⟩ := oneAxisFromShift T shift s hs hepsilon hepsilon1
+        (∀ t y, 0 ≤ q1 f t ((1 + epsilon) * g) y ∧
+          q1 f t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
+        ∀ t, t ∉ S → q13 T (s - 1) N L (Real.exp (-L))
+          (q1 f t ((1 + epsilon) * g)) (fun _ => 1) := by
+  obtain ⟨c, _, hcompress⟩ := q58 T shift s hs hepsilon hepsilon1
   let Y : Polynomial ℕ := Polynomial.X
-  obtain ⟨C, hC, hbudget⟩ := exists_natPolynomial_fixed_power_budget (((Y + 2) ^ 2 + 2) ^ c)
+  obtain ⟨C, hC, hbudget⟩ := q6 (((Y + 2) ^ 2 + 2) ^ c)
   refine ⟨C, hC, ?_⟩
   intro N n _ p L g hp hL hn hg hgb hodd hN f hf hcompare
   let r := (p + L + 2) ^ 2
@@ -563,7 +563,7 @@ theorem polynomialFromShift (T : Tests) (mono : Increasing T) (shift : Shift T) 
     simpa [Y, r, Polynomial.eval₂_pow] using hbudget (p + L) (by linarith)
   obtain ⟨S, hS, hcap, hgood⟩ := hcompress hp0 (hp.trans hpr) hpr (hnp.trans hp2) hg
     (hgb.trans (Real.exp_le_exp.mpr hpr)) hodd ((Real.exp_le_exp.mpr hcost).trans hN) f hf
-    (fun i => weaken T mono (hcompare i) hcost
+    (fun i => q54 T mono (hcompare i) hcost
       (Real.exp_le_exp.mpr (neg_le_neg hcost)))
   have hnexp : (n : ℝ) ≤ Real.exp p := hn.trans (by linarith [Real.add_one_le_exp p])
   have herr : (n : ℝ) * Real.exp (-r) ≤ Real.exp (-L) := by
@@ -575,24 +575,24 @@ theorem polynomialFromShift (T : Tests) (mono : Increasing T) (shift : Shift T) 
   · intro t y
     exact ⟨(hcap t y).1, (hcap t y).2.trans (Real.exp_le_exp.mpr hnp)⟩
   · intro t ht
-    exact weaken T mono (hgood t ht) hLr herr
+    exact q54 T mono (hgood t ht) hLr herr
 
-theorem simultaneousFromShift (T : Tests) (mono : Increasing T) (shift : Shift T) (s : ℕ) (hs : 1 ≤ s)
+theorem q48 (T : q43) (mono : q33 T) (shift : q61 T) (s : ℕ) (hs : 1 ≤ s)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {I : Type*} [Fintype I] {N n : ℕ} [NeZero N] {p L g : ℝ},
       2 ≤ p → 2 ≤ L → (n : ℝ) ≤ p → 1 ≤ g → g ≤ Real.exp p →
       Odd N → Real.exp ((p + L + 2) ^ C) ≤ N →
       ∀ f : I → Fin n → ZMod N → ℝ, (∀ i j x, 0 ≤ f i j x ∧ f i j x ≤ Real.exp p) →
-      (∀ i j, compare T s N ((p + L + 2) ^ C)
+      (∀ i j, q13 T s N ((p + L + 2) ^ C)
         (Real.exp (-((p + L + 2) ^ C))) (f i j) (fun _ => g)) →
       ∃ S : Finset (Fin n → ZMod N),
         (S.card : ℝ) ≤ (Fintype.card I : ℝ) * Real.exp (-L) * (N : ℝ) ^ n ∧
-        (∀ i t y, 0 ≤ normalizedAxisProduct (f i) t ((1 + epsilon) * g) y ∧
-          normalizedAxisProduct (f i) t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
-        ∀ t, t ∉ S → ∀ i, compare T (s - 1) N L (Real.exp (-L))
-          (normalizedAxisProduct (f i) t ((1 + epsilon) * g)) (fun _ => 1) := by
+        (∀ i t y, 0 ≤ q1 (f i) t ((1 + epsilon) * g) y ∧
+          q1 (f i) t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
+        ∀ t, t ∉ S → ∀ i, q13 T (s - 1) N L (Real.exp (-L))
+          (q1 (f i) t ((1 + epsilon) * g)) (fun _ => 1) := by
   classical
-  obtain ⟨C, hC, hcompress⟩ := polynomialFromShift T mono shift s hs hepsilon hepsilon1
+  obtain ⟨C, hC, hcompress⟩ := q50 T mono shift s hs hepsilon hepsilon1
   refine ⟨C, hC, ?_⟩
   intro I _ N n _ p L g hp hL hn hg hgb hodd hN f hf hcompare
   have hex (i : I) := hcompress hp hL hn hg hgb hodd hN (f i) (hf i) (hcompare i)
@@ -621,7 +621,7 @@ namespace Erdos3
 
 open scoped BigOperators
 
-theorem expect_le_of_exceptional_set {X : Type*} [Fintype X] [Nonempty X]
+theorem q30 {X : Type*} [Fintype X] [Nonempty X]
     (E : Finset X) (F : X → ℝ) {A B delta : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hE : (E.card : ℝ) ≤ delta * Fintype.card X)
     (hbound : ∀ x, F x ≤ B) (hgood : ∀ x, x ∉ E → F x ≤ A) :
@@ -659,7 +659,7 @@ namespace Erdos3.FixedDensity
 
 open scoped BigOperators
 
-noncomputable def mean {α : Type*} [Fintype α] (f : α → ℝ) : ℝ :=
+noncomputable def q62 {α : Type*} [Fintype α] (f : α → ℝ) : ℝ :=
   𝔼 x, f x
 
 end Erdos3.FixedDensity
@@ -676,10 +676,10 @@ theorem prod_mean
     {ι β : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype β] [Nonempty β]
     (F : ι → β → ℝ) :
-    (∏ i, mean (F i)) =
-      mean (fun y : ι → β => ∏ i, F i (y i)) := by
+    (∏ i, q62 (F i)) =
+      q62 (fun y : ι → β => ∏ i, F i (y i)) := by
   classical
-  simp_rw [mean, Fintype.expect_eq_sum_div_card]
+  simp_rw [q62, Fintype.expect_eq_sum_div_card]
   rw [Finset.prod_div_distrib, Fintype.prod_sum]
   simp
 
@@ -697,7 +697,7 @@ section
 
 namespace Erdos3
 
-theorem positiveGrid_normalization_bound {g b : ℝ} (hg : 0 ≤ g) (hb : 1 ≤ b)
+theorem q24 {g b : ℝ} (hg : 0 ≤ g) (hb : 1 ≤ b)
     (s V W : ℕ) (hWV : W ≤ V) :
     (b * g) ^ V * (b ^ (s + 1)) ^ W ≤ (g * b ^ (s + 2)) ^ V := by
   calc
@@ -710,7 +710,7 @@ theorem positiveGrid_normalization_bound {g b : ℝ} (hg : 0 ≤ g) (hb : 1 ≤ 
       rw [show s + 2 = (s + 1) + 1 by omega, pow_succ]
       ring
 
-theorem positiveGrid_compression_errors {q L B R T c : ℝ} (V W : ℕ)
+theorem q27 {q L B R T c : ℝ} (V W : ℕ)
     (hq : 1 ≤ q) (hV : (V : ℝ) * q ≤ B) (hWV : W ≤ V)
     (hc : 0 ≤ c) (hcb : c ≤ Real.exp (2 * q))
     (hR : L + 2 * B + 2 ≤ R) (hRT : R ≤ T) :
@@ -747,10 +747,10 @@ theorem positiveGrid_compression_errors {q L B R T c : ℝ} (V W : ℕ)
     _ = Real.exp (2 + 2 * B - R) := by rw [← Real.exp_add]; congr 1; ring
     _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
 
-theorem exists_positiveGrid_base_budget {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+theorem q12 {epsilon : ℝ} (hepsilon : 0 < epsilon) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {p : ℝ}, 2 ≤ p → Real.exp (-((p + 2) ^ C)) ≤ epsilon := by
   obtain ⟨a, ha⟩ := exists_nat_ge (-Real.log epsilon)
-  obtain ⟨C, hC, hbudget⟩ := exists_natPolynomial_fixed_power_budget (Polynomial.C a)
+  obtain ⟨C, hC, hbudget⟩ := q6 (Polynomial.C a)
   refine ⟨C, hC, ?_⟩
   intro p hp
   have haP : (a : ℝ) ≤ (p + 2) ^ C := by simpa using hbudget p (by linarith)
@@ -769,44 +769,44 @@ namespace Erdos3
 
 open scoped BigOperators
 
-abbrev PositiveGridVertex {j : ℕ} (a : Fin j → ℕ) := ∀ i, Fin (a i)
+abbrev q2 {j : ℕ} (a : Fin j → ℕ) := ∀ i, Fin (a i)
 
-abbrev PositiveGridShifts {j : ℕ} (a : Fin j → ℕ) (G : Type*) := ∀ i, Fin (a i) → G
+abbrev q8 {j : ℕ} (a : Fin j → ℕ) (G : Type*) := ∀ i, Fin (a i) → G
 
-def positiveGridVolume {j : ℕ} (a : Fin j → ℕ) : ℕ := ∏ i, a i
+def q0 {j : ℕ} (a : Fin j → ℕ) : ℕ := ∏ i, a i
 
-noncomputable def positiveGridProduct {j : ℕ} (a : Fin j → ℕ) {G : Type*} [AddCommMonoid G]
-    (f : PositiveGridVertex a → G → ℝ) (t : PositiveGridShifts a G) : ℝ :=
+noncomputable def q4 {j : ℕ} (a : Fin j → ℕ) {G : Type*} [AddCommMonoid G]
+    (f : q2 a → G → ℝ) (t : q8 a G) : ℝ :=
   ∏ b, f b (∑ i, t i (b i))
 
-noncomputable def positiveGridMean {j : ℕ} (a : Fin j → ℕ) {G : Type*}
-    [AddCommMonoid G] [Fintype G] (f : PositiveGridVertex a → G → ℝ) : ℝ :=
-  𝔼 t, positiveGridProduct a f t
+noncomputable def q5 {j : ℕ} (a : Fin j → ℕ) {G : Type*}
+    [AddCommMonoid G] [Fintype G] (f : q2 a → G → ℝ) : ℝ :=
+  𝔼 t, q4 a f t
 
-theorem positiveGridVertex_card {j : ℕ} (a : Fin j → ℕ) :
-    Fintype.card (PositiveGridVertex a) = positiveGridVolume a := by
-  simp [PositiveGridVertex, positiveGridVolume, Fintype.card_pi]
+theorem q10 {j : ℕ} (a : Fin j → ℕ) :
+    Fintype.card (q2 a) = q0 a := by
+  simp [q2, q0, Fintype.card_pi]
 
-theorem positiveGridVolume_succ {j : ℕ} (a : Fin (j + 1) → ℕ) :
-    positiveGridVolume a = a 0 * positiveGridVolume (fun i => a i.succ) := by
+theorem q16 {j : ℕ} (a : Fin (j + 1) → ℕ) :
+    q0 a = a 0 * q0 (fun i => a i.succ) := by
   exact Fin.prod_univ_succ a
 
-theorem positiveGridVolume_le {j : ℕ} (a : Fin j → ℕ) {p : ℝ}
-    (ha : ∀ i, (a i : ℝ) ≤ p) : (positiveGridVolume a : ℝ) ≤ p ^ j := by
+theorem q49 {j : ℕ} (a : Fin j → ℕ) {p : ℝ}
+    (ha : ∀ i, (a i : ℝ) ≤ p) : (q0 a : ℝ) ≤ p ^ j := by
   calc
-    _ = ∏ i, (a i : ℝ) := by simp [positiveGridVolume]
+    _ = ∏ i, (a i : ℝ) := by simp [q0]
     _ ≤ ∏ _i : Fin j, p := Finset.prod_le_prod (fun i _ => Nat.cast_nonneg _) (fun i _ => ha i)
     _ = _ := by simp
 
-theorem positiveGridProduct_le_exp {j : ℕ} (a : Fin j → ℕ) {G : Type*} [AddCommMonoid G]
-    {p : ℝ} (f : PositiveGridVertex a → G → ℝ)
+theorem q34 {j : ℕ} (a : Fin j → ℕ) {G : Type*} [AddCommMonoid G]
+    {p : ℝ} (f : q2 a → G → ℝ)
     (hf : ∀ b x, 0 ≤ f b x ∧ f b x ≤ Real.exp p) (t) :
-    positiveGridProduct a f t ≤ Real.exp ((positiveGridVolume a : ℝ) * p) := by
+    q4 a f t ≤ Real.exp ((q0 a : ℝ) * p) := by
   calc
-    _ ≤ ∏ _b : PositiveGridVertex a, Real.exp p :=
+    _ ≤ ∏ _b : q2 a, Real.exp p :=
       Finset.prod_le_prod (fun b _ => (hf b _).1) (fun b _ => (hf b _).2)
     _ = _ := by
-      rw [Finset.prod_const, Finset.card_univ, positiveGridVertex_card, Real.exp_nat_mul]
+      rw [Finset.prod_const, Finset.card_univ, q10, Real.exp_nat_mul]
 
 end Erdos3
 
@@ -818,7 +818,7 @@ namespace Erdos3
 
 open scoped BigOperators
 
-theorem prod_dependent_fin_cons {j : ℕ} {X : Fin (j + 1) → Type*} [∀ i, Fintype (X i)]
+theorem q17 {j : ℕ} {X : Fin (j + 1) → Type*} [∀ i, Fintype (X i)]
     {M : Type*} [CommMonoid M] (F : (∀ i, X i) → M) :
     (∏ x, F x) = ∏ y : ∀ i : Fin j, X i.succ, ∏ a : X 0, F (Fin.cons a y) := by
   calc
@@ -829,45 +829,45 @@ theorem prod_dependent_fin_cons {j : ℕ} {X : Fin (j + 1) → Type*} [∀ i, Fi
       simp
     _ = _ := by rw [Fintype.prod_prod_type, Finset.prod_comm]
 
-noncomputable def positiveGridFiber {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*} [Add G]
-    (f : PositiveGridVertex a → G → ℝ) (t : Fin (a 0) → G) (c : ℝ)
-    (b : PositiveGridVertex (fun i => a i.succ)) : G → ℝ :=
-  normalizedAxisProduct (fun i => f (Fin.cons i b)) t c
+noncomputable def q11 {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*} [Add G]
+    (f : q2 a → G → ℝ) (t : Fin (a 0) → G) (c : ℝ)
+    (b : q2 (fun i => a i.succ)) : G → ℝ :=
+  q1 (fun i => f (Fin.cons i b)) t c
 
-theorem positiveGridProduct_cons {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
-    [AddCommMonoid G] (f : PositiveGridVertex a → G → ℝ) (t : Fin (a 0) → G)
-    (u : PositiveGridShifts (fun i => a i.succ) G) {c : ℝ} (hc : c ≠ 0) :
-    positiveGridProduct a f (Fin.cons t u) = c ^ positiveGridVolume a *
-      positiveGridProduct (fun i => a i.succ) (positiveGridFiber a f t c) u := by
-  have heq (b : PositiveGridVertex (fun i => a i.succ)) :
-      (∏ i : Fin (a 0), f (Fin.cons i b) (∑ k, (Fin.cons t u : PositiveGridShifts a G) k ((Fin.cons i b : PositiveGridVertex a) k))) =
-        c ^ a 0 * positiveGridFiber a f t c b (∑ k, u k (b k)) := by
-    simp only [positiveGridFiber, normalizedAxisProduct, axisProduct, Fin.sum_univ_succ,
+theorem q39 {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
+    [AddCommMonoid G] (f : q2 a → G → ℝ) (t : Fin (a 0) → G)
+    (u : q8 (fun i => a i.succ) G) {c : ℝ} (hc : c ≠ 0) :
+    q4 a f (Fin.cons t u) = c ^ q0 a *
+      q4 (fun i => a i.succ) (q11 a f t c) u := by
+  have heq (b : q2 (fun i => a i.succ)) :
+      (∏ i : Fin (a 0), f (Fin.cons i b) (∑ k, (Fin.cons t u : q8 a G) k ((Fin.cons i b : q2 a) k))) =
+        c ^ a 0 * q11 a f t c b (∑ k, u k (b k)) := by
+    simp only [q11, q1, q15, Fin.sum_univ_succ,
       Fin.cons_zero, Fin.cons_succ]
     rw [mul_div_cancel₀ _ (pow_ne_zero _ hc)]
     apply Finset.prod_congr rfl
     intro i _
     exact congrArg (f (Fin.cons i b)) (add_comm _ _)
-  unfold positiveGridProduct
-  rw [prod_dependent_fin_cons]
+  unfold q4
+  rw [q17]
   simp_rw [heq]
   rw [Finset.prod_mul_distrib]
-  simp only [Finset.prod_const, Finset.card_univ, positiveGridVertex_card]
-  rw [← pow_mul, positiveGridVolume_succ]
+  simp only [Finset.prod_const, Finset.card_univ, q10]
+  rw [← pow_mul, q16]
 
-theorem positiveGridMean_first_axis {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
-    [AddCommMonoid G] [Fintype G] (f : PositiveGridVertex a → G → ℝ) :
-    positiveGridMean a f = 𝔼 t : Fin (a 0) → G,
-      𝔼 u : PositiveGridShifts (fun i => a i.succ) G,
-        positiveGridProduct a f (Fin.cons t u) := by
-  exact expect_dependent_fin_cons (fun t => positiveGridProduct a f t)
+theorem q14 {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
+    [AddCommMonoid G] [Fintype G] (f : q2 a → G → ℝ) :
+    q5 a f = 𝔼 t : Fin (a 0) → G,
+      𝔼 u : q8 (fun i => a i.succ) G,
+        q4 a f (Fin.cons t u) := by
+  exact q36 (fun t => q4 a f t)
 
-theorem positiveGridMean_fiber {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
-    [AddCommMonoid G] [Fintype G] (f : PositiveGridVertex a → G → ℝ)
+theorem q45 {j : ℕ} (a : Fin (j + 1) → ℕ) {G : Type*}
+    [AddCommMonoid G] [Fintype G] (f : q2 a → G → ℝ)
     (t : Fin (a 0) → G) {c : ℝ} (hc : c ≠ 0) :
-    (𝔼 u : PositiveGridShifts (fun i => a i.succ) G, positiveGridProduct a f (Fin.cons t u)) =
-      c ^ positiveGridVolume a * positiveGridMean (fun i => a i.succ) (positiveGridFiber a f t c) := by
-  simp only [positiveGridProduct_cons a f t _ hc, positiveGridMean, Finset.mul_expect]
+    (𝔼 u : q8 (fun i => a i.succ) G, q4 a f (Fin.cons t u)) =
+      c ^ q0 a * q5 (fun i => a i.succ) (q11 a f t c) := by
+  simp only [q39 a f t _ hc, q5, Finset.mul_expect]
 
 end Erdos3
 
@@ -879,20 +879,20 @@ namespace Erdos3
 
 open scoped BigOperators
 
-theorem positiveGridProduct_one_axis (a : Fin 1 → ℕ) {G : Type*} [AddCommMonoid G]
-    (f : PositiveGridVertex a → G → ℝ) (t : PositiveGridShifts a G) :
-    positiveGridProduct a f t =
+theorem q31 (a : Fin 1 → ℕ) {G : Type*} [AddCommMonoid G]
+    (f : q2 a → G → ℝ) (t : q8 a G) :
+    q4 a f t =
       ∏ i : Fin (a 0), f (Fin.cons i (fun j => Fin.elim0 j)) (t 0 i) := by
-  unfold positiveGridProduct
-  rw [prod_dependent_fin_cons, Fintype.prod_subsingleton _ (fun i => Fin.elim0 i)]
+  unfold q4
+  rw [q17, Fintype.prod_subsingleton _ (fun i => Fin.elim0 i)]
   simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.sum_univ_zero, add_zero]
 
-theorem positiveGridMean_one_axis (a : Fin 1 → ℕ) {G : Type*}
-    [AddCommMonoid G] [Fintype G] (f : PositiveGridVertex a → G → ℝ) :
-    positiveGridMean a f =
+theorem q37 (a : Fin 1 → ℕ) {G : Type*}
+    [AddCommMonoid G] [Fintype G] (f : q2 a → G → ℝ) :
+    q5 a f =
       ∏ i : Fin (a 0), (𝔼 x, f (Fin.cons i (fun j => Fin.elim0 j)) x) := by
-  rw [positiveGridMean_first_axis]
-  simp only [positiveGridProduct_one_axis, Fin.cons_zero, Fintype.expect_const]
+  rw [q14]
+  simp only [q31, Fin.cons_zero, Fintype.expect_const]
   exact (FixedDensity.prod_mean (fun i x => f (Fin.cons i (fun j => Fin.elim0 j)) x)).symm
 
 end Erdos3
@@ -909,17 +909,17 @@ namespace Erdos142GridInduction
 open OAI.Erdos3
 open scoped BigOperators
 
-abbrev Comparison := (s N : ℕ) → [inst : NeZero N] → ℝ → ℝ → (ZMod N → ℝ) → (ZMod N → ℝ) → Prop
+abbrev q9 := (s N : ℕ) → [inst : NeZero N] → ℝ → ℝ → (ZMod N → ℝ) → (ZMod N → ℝ) → Prop
 
-def MeanLaw (U : Comparison) : Prop :=
+def q25 (U : q9) : Prop :=
   ∀ {s N : ℕ} [NeZero N] {P e g : ℝ} {f : ZMod N → ℝ},
     U s N P e f (fun _ => g) → 2 ≤ P → (𝔼 x, f x) ≤ g + e
 
-def BudgetLaw (U : Comparison) : Prop :=
+def q44 (U : q9) : Prop :=
   ∀ {s N : ℕ} [NeZero N] {P Q e d : ℝ} {f g : ZMod N → ℝ},
     U s N P e f g → Q ≤ P → e ≤ d → U s N Q d f g
 
-def AxisSupply (U : Comparison) : Prop := ∀ (s : ℕ) (hs : 1 ≤ s)
+def q21 (U : q9) : Prop := ∀ (s : ℕ) (hs : 1 ≤ s)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1),
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {I : Type} [Fintype I] {N n : ℕ} [NeZero N] {p L g : ℝ},
       2 ≤ p → 2 ≤ L → (n : ℝ) ≤ p → 1 ≤ g → g ≤ Real.exp p →
@@ -929,17 +929,17 @@ def AxisSupply (U : Comparison) : Prop := ∀ (s : ℕ) (hs : 1 ≤ s)
         (Real.exp (-((p + L + 2) ^ C))) (f i j) (fun _ => g)) →
       ∃ S : Finset (Fin n → ZMod N),
         (S.card : ℝ) ≤ (Fintype.card I : ℝ) * Real.exp (-L) * (N : ℝ) ^ n ∧
-        (∀ i t y, 0 ≤ normalizedAxisProduct (f i) t ((1 + epsilon) * g) y ∧
-          normalizedAxisProduct (f i) t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
+        (∀ i t y, 0 ≤ q1 (f i) t ((1 + epsilon) * g) y ∧
+          q1 (f i) t ((1 + epsilon) * g) y ≤ Real.exp (p ^ 2)) ∧
         ∀ t, t ∉ S → ∀ i, U (s - 1) N L (Real.exp (-L))
-          (normalizedAxisProduct (f i) t ((1 + epsilon) * g)) (fun _ => 1)
+          (q1 (f i) t ((1 + epsilon) * g)) (fun _ => 1)
 
-theorem oneAxis (U : Comparison) (means : MeanLaw U) (a : Fin 1 → ℕ) {N s : ℕ} [NeZero N]
-    {P error g : ℝ} (hP : 2 ≤ P) (f : PositiveGridVertex a → ZMod N → ℝ)
+theorem q64 (U : q9) (means : q25 U) (a : Fin 1 → ℕ) {N s : ℕ} [NeZero N]
+    {P error g : ℝ} (hP : 2 ≤ P) (f : q2 a → ZMod N → ℝ)
     (hf : ∀ b x, 0 ≤ f b x)
     (hcompare : ∀ b, U s N P error (f b) (fun _ => g)) :
-    positiveGridMean a f ≤ (g + error) ^ positiveGridVolume a := by
-  rw [positiveGridMean_one_axis]
+    q5 a f ≤ (g + error) ^ q0 a := by
+  rw [q37]
   calc
     _ ≤ ∏ _i : Fin (a 0), (g + error) := by
       apply Finset.prod_le_prod
@@ -947,59 +947,59 @@ theorem oneAxis (U : Comparison) (means : MeanLaw U) (a : Fin 1 → ℕ) {N s : 
         exact Finset.expect_nonneg (fun x _ => hf _ x)
       · intro i _
         exact means (hcompare _) hP
-    _ = _ := by simp [positiveGridVolume]
+    _ = _ := by simp [q0]
 
-def Estimate (U : Comparison) (s : ℕ) (epsilon : ℝ) (C : ℕ) : Prop :=
+def q35 (U : q9) (s : ℕ) (epsilon : ℝ) (C : ℕ) : Prop :=
   ∀ {N j : ℕ} [NeZero N] {p L g : ℝ}, 2 ≤ p → 2 ≤ L → 1 ≤ g → g ≤ Real.exp p →
     Odd N → Real.exp ((p + L + 2) ^ C) ≤ N → 1 ≤ j → j ≤ s + 1 →
     ∀ a : Fin j → ℕ, (∀ i, 1 ≤ a i ∧ (a i : ℝ) ≤ p) →
-    ∀ f : PositiveGridVertex a → ZMod N → ℝ,
+    ∀ f : q2 a → ZMod N → ℝ,
     (∀ b x, 0 ≤ f b x ∧ f b x ≤ Real.exp p) →
     (∀ b, U s N ((p + L + 2) ^ C)
       (Real.exp (-((p + L + 2) ^ C))) (f b) (fun _ => g)) →
-    positiveGridMean a f ≤ (g * (1 + epsilon) ^ (s + 1)) ^ positiveGridVolume a + Real.exp (-L)
+    q5 a f ≤ (g * (1 + epsilon) ^ (s + 1)) ^ q0 a + Real.exp (-L)
 
-theorem oneAxisSlack (U : Comparison) (means : MeanLaw U) (a : Fin 1 → ℕ) {N s : ℕ} [NeZero N]
+theorem q46 (U : q9) (means : q25 U) (a : Fin 1 → ℕ) {N s : ℕ} [NeZero N]
     {P error epsilon g : ℝ} (hP : 2 ≤ P) (hepsilon : 0 ≤ epsilon) (hg : 1 ≤ g)
-    (herror0 : 0 ≤ error) (herror : error ≤ epsilon) (f : PositiveGridVertex a → ZMod N → ℝ)
+    (herror0 : 0 ≤ error) (herror : error ≤ epsilon) (f : q2 a → ZMod N → ℝ)
     (hf : ∀ b x, 0 ≤ f b x)
     (hcompare : ∀ b, U s N P error (f b) (fun _ => g)) :
-    positiveGridMean a f ≤ (g * (1 + epsilon)) ^ positiveGridVolume a := by
-  have hmean := oneAxis U means a hP f hf hcompare
+    q5 a f ≤ (g * (1 + epsilon)) ^ q0 a := by
+  have hmean := q64 U means a hP f hf hcompare
   apply hmean.trans
   apply pow_le_pow_left₀ (by linarith : 0 ≤ g + error)
   nlinarith [mul_nonneg hepsilon (sub_nonneg.mpr hg)]
 
-theorem zeroAxis (U : Comparison) (means : MeanLaw U) {epsilon : ℝ} (hepsilon : 0 < epsilon) :
-    ∃ C : ℕ, 2 ≤ C ∧ Estimate U 0 epsilon C := by
-  obtain ⟨C, hC, hbase⟩ := exists_positiveGrid_base_budget hepsilon
+theorem q63 (U : q9) (means : q25 U) {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∃ C : ℕ, 2 ≤ C ∧ q35 U 0 epsilon C := by
+  obtain ⟨C, hC, hbase⟩ := q12 hepsilon
   refine ⟨C, hC, ?_⟩
   intro N j _ p L g hp hL hg _ _ _ hj hj1 a _ f hf hcompare
   have hjeq : j = 1 := by omega
   subst j
   have hP : 2 ≤ (p + L + 2) ^ C :=
-    (by linarith : 2 ≤ p + L).trans (le_power_budget (by linarith) (by omega))
-  have h := oneAxisSlack U means a hP hepsilon.le hg (Real.exp_nonneg _) (hbase (by linarith)) f
+    (by linarith : 2 ≤ p + L).trans (q18 (by linarith) (by omega))
+  have h := q46 U means a hP hepsilon.le hg (Real.exp_nonneg _) (hbase (by linarith)) f
     (fun b x => (hf b x).1) hcompare
   simpa only [zero_add, pow_one] using h.trans (le_add_of_nonneg_right (Real.exp_nonneg (-L)))
 
-theorem compressionFromAxis (U : Comparison) (axis : AxisSupply U) (s : ℕ) (hs : 1 ≤ s)
+theorem q51 (U : q9) (axis : q21 U) (s : ℕ) (hs : 1 ≤ s)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {j N : ℕ} [NeZero N] {p L g A : ℝ},
       2 ≤ p → 2 ≤ L → 1 ≤ g → g ≤ Real.exp p → 0 ≤ A → Odd N →
       Real.exp ((p + L + 2) ^ C) ≤ N →
       ∀ (a : Fin (j + 1) → ℕ), (a 0 : ℝ) ≤ p →
-      ∀ f : PositiveGridVertex a → ZMod N → ℝ,
+      ∀ f : q2 a → ZMod N → ℝ,
       (∀ b x, 0 ≤ f b x ∧ f b x ≤ Real.exp p) →
       (∀ b, U s N ((p + L + 2) ^ C)
         (Real.exp (-((p + L + 2) ^ C))) (f b) (fun _ => g)) →
-      (∀ h : PositiveGridVertex (fun i => a i.succ) → ZMod N → ℝ,
+      (∀ h : q2 (fun i => a i.succ) → ZMod N → ℝ,
         (∀ b x, 0 ≤ h b x ∧ h b x ≤ Real.exp (p ^ 2)) →
         (∀ b, U (s - 1) N L (Real.exp (-L)) (h b) (fun _ => 1)) →
-        positiveGridMean (fun i => a i.succ) h ≤ A) →
-      positiveGridMean a f ≤ ((1 + epsilon) * g) ^ positiveGridVolume a * A +
-        Real.exp ((positiveGridVolume a : ℝ) * p) *
-          (positiveGridVolume (fun i => a i.succ) : ℝ) * Real.exp (-L) := by
+        q5 (fun i => a i.succ) h ≤ A) →
+      q5 a f ≤ ((1 + epsilon) * g) ^ q0 a * A +
+        Real.exp ((q0 a : ℝ) * p) *
+          (q0 (fun i => a i.succ) : ℝ) * Real.exp (-L) := by
   classical
   obtain ⟨C, hC, hcompress⟩ := axis s hs hepsilon hepsilon1
   refine ⟨C, hC, ?_⟩
@@ -1010,41 +1010,41 @@ theorem compressionFromAxis (U : Comparison) (axis : AxisSupply U) (s : ℕ) (hs
     (fun b i => f (Fin.cons i b)) (fun b i => hf (Fin.cons i b))
     (fun b i => hcompare (Fin.cons i b))
   have hSc : (S.card : ℝ) ≤
-      ((positiveGridVolume (fun i => a i.succ) : ℝ) * Real.exp (-L)) *
+      ((q0 (fun i => a i.succ) : ℝ) * Real.exp (-L)) *
         Fintype.card (Fin (a 0) → ZMod N) := by
-    simpa only [positiveGridVertex_card, Fintype.card_fun, Fintype.card_fin, ZMod.card,
+    simpa only [q10, Fintype.card_fun, Fintype.card_fin, ZMod.card,
       Nat.cast_pow] using hS
   let F : (Fin (a 0) → ZMod N) → ℝ := fun t =>
-    𝔼 u : PositiveGridShifts (fun i => a i.succ) (ZMod N), positiveGridProduct a f (Fin.cons t u)
-  have hbound (t) : F t ≤ Real.exp ((positiveGridVolume a : ℝ) * p) := by
-    exact (Finset.expect_le_expect (fun u _ => positiveGridProduct_le_exp a f hf _)).trans_eq
+    𝔼 u : q8 (fun i => a i.succ) (ZMod N), q4 a f (Fin.cons t u)
+  have hbound (t) : F t ≤ Real.exp ((q0 a : ℝ) * p) := by
+    exact (Finset.expect_le_expect (fun u _ => q34 a f hf _)).trans_eq
       (Fintype.expect_const _)
-  have hgoodF (t) (ht : t ∉ S) : F t ≤ c ^ positiveGridVolume a * A := by
+  have hgoodF (t) (ht : t ∉ S) : F t ≤ c ^ q0 a * A := by
     dsimp only [F]
-    rw [positiveGridMean_fiber a f t hc.ne']
+    rw [q45 a f t hc.ne']
     apply mul_le_mul_of_nonneg_left _ (pow_nonneg hc.le _)
     apply htail
     · exact fun b x => hcap b t x
     · exact hgood t ht
-  rw [positiveGridMean_first_axis]
-  have hresult := expect_le_of_exceptional_set S F (mul_nonneg (pow_nonneg hc.le _) hA)
+  rw [q14]
+  have hresult := q30 S F (mul_nonneg (pow_nonneg hc.le _) hA)
     (Real.exp_nonneg _) hSc hbound hgoodF
   simpa only [F, c, mul_assoc] using hresult
 
-theorem stepFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U) (axis : AxisSupply U) (s cPrevious : ℕ) {epsilon : ℝ}
+theorem q60 (U : q9) (means : q25 U) (budget : q44 U) (axis : q21 U) (s cPrevious : ℕ) {epsilon : ℝ}
     (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1)
-    (hprevious : Estimate U s epsilon cPrevious) :
-    ∃ C : ℕ, 2 ≤ C ∧ Estimate U (s + 1) epsilon C := by
-  obtain ⟨cBase, _, hsmall⟩ := exists_positiveGrid_base_budget hepsilon
+    (hprevious : q35 U s epsilon cPrevious) :
+    ∃ C : ℕ, 2 ≤ C ∧ q35 U (s + 1) epsilon C := by
+  obtain ⟨cBase, _, hsmall⟩ := q12 hepsilon
   obtain ⟨cCompression, _, hcompression⟩ :=
-    compressionFromAxis U axis (s + 1) (by omega) hepsilon hepsilon1
+    q51 U axis (s + 1) (by omega) hepsilon hepsilon1
   let X : Polynomial ℕ := Polynomial.X
   let RP := X + 4 * X ^ (s + 3) + 4
   let QP := (X ^ 2 + RP + 2) ^ cPrevious
   let TP := QP + RP
   let PP := (X + TP + 2) ^ cCompression
   obtain ⟨C, hC, hbudget⟩ :=
-    exists_natPolynomial_fixed_power_budget (PP + QP + (X + 2) ^ cBase + 2)
+    q6 (PP + QP + (X + 2) ^ cBase + 2)
   refine ⟨C, hC, ?_⟩
   intro N j _ p L g hp hL hg hgb hodd hN hjpos hj a ha f hf hcompare
   let q := p + L
@@ -1071,7 +1071,7 @@ theorem stepFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U)
   have hcostBase : (q + 2) ^ cBase ≤ (q + 2) ^ C := by linarith
   have hQT : Q ≤ T := by dsimp [T]; linarith
   have hRT : R ≤ T := by dsimp [T]; linarith
-  have hinput : 2 ≤ (q + 2) ^ C := hq.trans (le_power_budget hq0 (by omega))
+  have hinput : 2 ≤ (q + 2) ^ C := hq.trans (q18 hq0 (by omega))
   have hsmallC : Real.exp (-((q + 2) ^ C)) ≤ epsilon :=
     (Real.exp_le_exp.mpr (neg_le_neg hcostBase)).trans (hsmall hq)
   have hg0 : 0 ≤ g := by linarith
@@ -1079,28 +1079,28 @@ theorem stepFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U)
   have hb0 : 0 ≤ 1 + epsilon := by linarith
   by_cases hjone : j = 1
   · subst j
-    have hmean := oneAxisSlack U means a hinput hepsilon.le hg
+    have hmean := q46 U means a hinput hepsilon.le hg
       (Real.exp_nonneg _) hsmallC f (fun b x => (hf b x).1) hcompare
     have hbase : g * (1 + epsilon) ≤ g * (1 + epsilon) ^ (s + 2) := by
       apply mul_le_mul_of_nonneg_left _ hg0
       simpa only [pow_one] using pow_le_pow_right₀ hb (show 1 ≤ s + 2 by omega)
     calc
-      _ ≤ (g * (1 + epsilon)) ^ positiveGridVolume a := hmean
-      _ ≤ (g * (1 + epsilon) ^ (s + 2)) ^ positiveGridVolume a :=
+      _ ≤ (g * (1 + epsilon)) ^ q0 a := hmean
+      _ ≤ (g * (1 + epsilon) ^ (s + 2)) ^ q0 a :=
         pow_le_pow_left₀ (mul_nonneg hg0 hb0) hbase _
       _ ≤ _ := le_add_of_nonneg_right (Real.exp_nonneg (-L))
   · obtain ⟨k, rfl⟩ : ∃ k, j = k + 2 := ⟨j - 2, by omega⟩
-    let V := positiveGridVolume a
-    let W := positiveGridVolume (fun i => a i.succ)
+    let V := q0 a
+    let W := q0 (fun i => a i.succ)
     let c := (1 + epsilon) * g
     let A := ((1 + epsilon) ^ (s + 1)) ^ W + Real.exp (-R)
     have hA : 0 ≤ A := add_nonneg (pow_nonneg (pow_nonneg hb0 _) _) (Real.exp_nonneg _)
     have hqSquare : q ≤ q ^ 2 := by nlinarith
     have hqSquare2 : 2 ≤ q ^ 2 := hq.trans hqSquare
-    have htail : ∀ h : PositiveGridVertex (fun i => a i.succ) → ZMod N → ℝ,
+    have htail : ∀ h : q2 (fun i => a i.succ) → ZMod N → ℝ,
         (∀ b x, 0 ≤ h b x ∧ h b x ≤ Real.exp (q ^ 2)) →
         (∀ b, U ((s + 1) - 1) N T (Real.exp (-T)) (h b) (fun _ => 1)) →
-        positiveGridMean (fun i => a i.succ) h ≤ A := by
+        q5 (fun i => a i.succ) h ≤ A := by
       intro h hcap htest
       have hh := hprevious hqSquare2 hR (le_refl (1 : ℝ))
         (Real.one_le_exp (by positivity : 0 ≤ q ^ 2)) hodd
@@ -1119,10 +1119,10 @@ theorem stepFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U)
       calc
         W = 1 * W := by omega
         _ ≤ a 0 * W := Nat.mul_le_mul_right W (ha 0).1
-        _ = V := (positiveGridVolume_succ a).symm
+        _ = V := (q16 a).symm
     have hV : (V : ℝ) * q ≤ B := by
       have hvolume : (V : ℝ) ≤ q ^ (s + 2) :=
-        (positiveGridVolume_le a (fun i => (ha i).2.trans hpq)).trans
+        (q49 a (fun i => (ha i).2.trans hpq)).trans
           (pow_le_pow_right₀ hq1 hj)
       calc
         _ ≤ q ^ (s + 2) * q := mul_le_mul_of_nonneg_right hvolume hq0
@@ -1134,25 +1134,25 @@ theorem stepFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U)
         _ ≤ Real.exp q * Real.exp q :=
           mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp q]) (Real.exp_nonneg _)
         _ = _ := by rw [← Real.exp_add]; congr 1; ring
-    have herr := positiveGrid_compression_errors V W hq1 hV hWV hc0 hcb
+    have herr := q27 V W hq1 hV hWV hc0 hcb
       (show L + 2 * B + 2 ≤ R by dsimp [R]; linarith) hRT
-    have hmain := positiveGrid_normalization_bound hg0 hb s V W hWV
+    have hmain := q24 hg0 hb s V W hWV
     calc
-      positiveGridMean a f ≤ c ^ V * A + Real.exp ((V : ℝ) * q) * (W : ℝ) * Real.exp (-T) := hgrid
+      q5 a f ≤ c ^ V * A + Real.exp ((V : ℝ) * q) * (W : ℝ) * Real.exp (-T) := hgrid
       _ = c ^ V * ((1 + epsilon) ^ (s + 1)) ^ W +
           (c ^ V * Real.exp (-R) + Real.exp ((V : ℝ) * q) * (W : ℝ) * Real.exp (-T)) := by
         dsimp [A]
         ring
       _ ≤ (g * (1 + epsilon) ^ (s + 2)) ^ V + Real.exp (-L) := add_le_add hmain herr
 
-theorem estimateFromAxis (U : Comparison) (means : MeanLaw U) (budget : BudgetLaw U) (axis : AxisSupply U) (s : ℕ) {epsilon : ℝ}
+theorem q59 (U : q9) (means : q25 U) (budget : q44 U) (axis : q21 U) (s : ℕ) {epsilon : ℝ}
     (hepsilon : 0 < epsilon) (hepsilon1 : epsilon < 1) :
-    ∃ C : ℕ, 2 ≤ C ∧ Estimate U s epsilon C := by
+    ∃ C : ℕ, 2 ≤ C ∧ q35 U s epsilon C := by
   induction s with
-  | zero => exact zeroAxis U means hepsilon
+  | zero => exact q63 U means hepsilon
   | succ s ih =>
     obtain ⟨cPrevious, _, hprevious⟩ := ih
-    exact stepFromAxis U means budget axis s cPrevious hepsilon hepsilon1 hprevious
+    exact q60 U means budget axis s cPrevious hepsilon hepsilon1 hprevious
 
 end Erdos142GridInduction
 end
@@ -1167,17 +1167,17 @@ open scoped BigOperators
 theorem grid : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := by
   intro T cmp laws k hk ε he B₀ hB L hL
   obtain ⟨one,mono,shift⟩ := laws
-  let U : Comparison := compare T
-  have means : MeanLaw U := by
+  let U : q9 := q13 T
+  have means : q25 U := by
     intro s N _ p e g f h hP
     have v := h (fun _ => 1) (one N s p hP)
     simp only [mul_one,Finset.expect_sub_distrib,Fintype.expect_const] at v
     linarith
-  have budgets : BudgetLaw U := fun h hq he => weaken T mono h hq he
-  have axes : AxisSupply U := fun s hs _ h h1 => simultaneousFromShift T mono shift s hs h h1
-  obtain ⟨Cgrid,_,est⟩ := estimateFromAxis U means budgets axes (k-2) he.1 he.2
+  have budgets : q44 U := fun h hq he => q54 T mono h hq he
+  have axes : q21 U := fun s hs _ h h1 => q48 T mono shift s hs h h1
+  obtain ⟨Cgrid,_,est⟩ := q59 U means budgets axes (k-2) he.1 he.2
   obtain ⟨A,hA⟩ := exists_nat_ge B₀
-  obtain ⟨D,_,bd⟩ := exists_natPolynomial_fixed_power_budget
+  obtain ⟨D,_,bd⟩ := q6
     ((Polynomial.C A * (Polynomial.X+1) + Polynomial.C L + 2)^Cgrid)
   refine ⟨D,?_⟩
   intro p hp N _ hodd hN F hf tests j hj hjk d hd choice
@@ -1189,7 +1189,7 @@ theorem grid : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1_R1_H1_R
   have hp' := hp.trans hpp
   have hcost : (p'+(L:ℝ)+2)^Cgrid ≤ (2+p)^D := by
     simpa [p',Polynomial.eval₂_pow,add_comm p 2] using bd p (by linarith)
-  let v := fun b : PositiveGridVertex d => fun x : ZMod N => if choice b then F x else 1
+  let v := fun b : q2 d => fun x : ZMod N => if choice b then F x else 1
   have hgb : 1+ε ≤ exp p' := by linarith [Real.add_one_le_exp p',he.2]
   have res := est hp' (show (2:ℝ) ≤ L by exact_mod_cast hL) (show 1 ≤ 1+ε by linarith [he.1]) hgb hodd
     ((exp_le_exp.mpr hcost).trans hN) hj (show j ≤ k-2+1 by omega)
@@ -1201,7 +1201,7 @@ theorem grid : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1_R1_H1_R
       split
       · exact ⟨(hf x).1,(hf x).2.trans (exp_le_exp.mpr hpp)⟩
       · exact ⟨zero_le_one,one_le_exp (by linarith)⟩)
-    (fun b => weaken T mono (tests (choice b)) hcost (exp_le_exp.mpr (neg_le_neg hcost)))
+    (fun b => q54 T mono (tests (choice b)) hcost (exp_le_exp.mpr (neg_le_neg hcost)))
   have heq : (1+ε)*(1+ε)^(k-2+1) = (1+ε)^k := by
     calc
       _ = (1+ε)^((k-2+1)+1) := (pow_succ' _ _).symm
