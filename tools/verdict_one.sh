@@ -184,23 +184,36 @@ case "$VERDICT" in
       else exit 1
       fi
     fi
+    # A timed-out older writer may have released its live lease. Its saved
+    # turn remains until the original trusted review makes a decision.
+    if [[ -n ${OMA_WRITER_TURN:-} && -d ${OMA_WRITER_TURN%/*} ]] &&
+       ! python3 -I base/tools/merger_turn.py writer "${OMA_WRITER_TURN%/*}" "$PR" "$FPATH"; then
+      echo "waiting for an older checked writer on $FPATH"
+      exit 1
+    fi
     if jq -e '.labels | map(.name) | index("needs-human-review")' pr.json >/dev/null; then
       gh api -X DELETE "repos/$REPO/issues/$PR/labels/needs-human-review" >/dev/null 2>&1 || true
     fi
     {
       MERGED=0; API_CONFIRMED=0; API_PENDING=0; GMRC=1; OUT=""
-      gitmerge() { PR="$PR" HEAD_SHA="$HEAD_SHA" FPATH="$FPATH" MODE="$MODE" TITLE="$(jq -r '.title // ""' pr.json)" bash base/tools/git_merge.sh 2> git_merge.log; }
+      gitmerge() {
+        local ready=no
+        jq -e '.draft == false' pr.json >/dev/null && ready=yes
+        PR="$PR" HEAD_SHA="$HEAD_SHA" FPATH="$FPATH" MODE="$MODE" OMA_WRITER_READY="$ready" \
+          TITLE="$(jq -r '.title // ""' pr.json)" bash base/tools/git_merge.sh 2> git_merge.log
+      }
       # Merge by git first while tools/merge_by_git is on main (delete that one file to go back to the merge API):
       # tools/git_merge.sh pushes one commit on main that adds exactly the checked file of the pinned head, with the
       # head as second parent so GitHub marks the pull request merged, after the duplicate and shortest-proof rules
       # against main at push time. No API call, where the merge API costs one or two and refuses some pull requests.
       # A direct git merge is its own success notice. Exit 2 from the git helper means a rule says no (handled
-      # below); any other failure falls back to the merge API.
+      # below); exit 3 defers to the durable writer; other failures fall back to the merge API.
       if [ "$FILE_ON_MAIN" = 1 ]; then
         GMRC=2  # This new path already exists in the trusted, freshly fetched main.
       elif [ -f base/tools/merge_by_git ] && [ -f base/tools/git_merge.sh ]; then
         tick premerge; if GM="$(gitmerge)"; then MERGED=1; MERGE_SHA="$GM"; echo "merged by git: $GM"; else GMRC=$?; echo "git merge ($GMRC): $(tail -c 300 git_merge.log)"; fi
       fi
+      if [ "$GMRC" = 3 ]; then exit 1; fi  # The original review row stays available after a deferred grouped push.
       if [ "$MERGED" = 0 ] && [ "$GMRC" != 2 ]; then
       # Many verdicts merge at once: GitHub refuses a merge when main moved a moment before ("Base branch
       # was modified"). That is a race, not a rejection: retry with a random pause, a few times.
@@ -217,14 +230,14 @@ case "$VERDICT" in
           fi
           break
         elif printf '%s' "$OUT" | grep -q "not accessible by integration" && OUT="$(gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then
-          # the squash commit's sha from git (no API call; the REST answer can lag behind a GraphQL merge)
-          MERGE_SHA="$(git -C base fetch -q --depth 100 origin main 2>/dev/null && git -C base log -100 --format='%H %s' FETCH_HEAD | grep -m1 -E " \(#$PR\)\$" | cut -d' ' -f1 || true)"
-          # gh pr merge can also succeed for a queued request. Verify the merged SHA or the live PR
-          # before publishing a notice or crediting it. Do not mistake a delayed update for a duplicate.
-          if [ -n "$MERGE_SHA" ]; then
+          # gh pr merge can also queue the request. Only the merged PR gives us
+          # the checked head's squash commit; another commit can name this PR in its subject.
+          if CURRENT=$(gh api "repos/$REPO/pulls/$PR") &&
+             MERGE_SHA=$(jq -er --argjson number "$PR" --arg head "$HEAD_SHA" '
+               select(.number == $number and .state == "closed" and .merged == true and .head.sha == $head and .base.ref == "main")
+               | .merge_commit_sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$CURRENT"); then
             MERGED=1; API_CONFIRMED=1
-          elif CURRENT=$(gh api "repos/$REPO/pulls/$PR") && jq -e --arg sha "$HEAD_SHA" '.merged == true and .head.sha == $sha and .base.ref == "main"' <<< "$CURRENT" >/dev/null; then
-            MERGED=1; API_CONFIRMED=1; MERGE_SHA=$(jq -r '.merge_commit_sha // empty' <<< "$CURRENT")
+            printf '%s\n' "$CURRENT" > pr.json
           else
             API_PENDING=1; OUT="GitHub has not confirmed the merge"
             echo "$PR" >> "${CREDIT_RETRY_FILE:-/dev/null}"
@@ -241,10 +254,18 @@ case "$VERDICT" in
         if GM="$(gitmerge)"; then MERGED=1; MERGE_SHA="$GM"; echo "merged by git: $GM"; else GMRC=$?; echo "git merge ($GMRC): $(tail -c 300 git_merge.log)"; fi
       fi
       fi
+      if [ "$GMRC" = 3 ]; then exit 1; fi
       if [ "$MERGED" = 1 ]; then
         tick merged
         # A merge made with GITHUB_TOKEN triggers no other workflow, so credit it here.
-        CREDIT_FILES=files.json CREDIT_PR=pr.json MERGE_SHA="${MERGE_SHA:-}" bash base/tools/credit.sh "$PR" || true
+        if [[ -e writer-receipt.flag && -n ${CREDIT_RETRY_FILE:-} ]]; then
+          CREDIT_FILES=files.json CREDIT_PR=pr.json MERGE_SHA="$MERGE_SHA" bash base/tools/credit.sh "$PR" > credit-result.txt || true
+          if jq -e '.ok == true' credit-result.txt >/dev/null 2>&1; then
+            printf 'done %s %s %s\n' "$PR" "$HEAD_SHA" "$MERGE_SHA" >> "${CREDIT_RETRY_FILE%/*}/credit_attempts.log"
+          fi
+        else
+          CREDIT_FILES=files.json CREDIT_PR=pr.json MERGE_SHA="${MERGE_SHA:-}" bash base/tools/credit.sh "$PR" || true
+        fi
         if [ "$API_CONFIRMED" = 1 ]; then
           if [ "$MODE" = replace ]; then
             MSG="Merged the shorter proof of \`$PID\` ($NEWLEN counted characters, previously $OLDLEN)."
@@ -310,7 +331,12 @@ case "$VERDICT" in
     # check, and every rejection (batch ones too) shows its reason on the site (reason.txt), without a comment.
     # (Batch rejections used to wait for a later pass; they came back every 90 s and took most of the slots.)
     if comment_gate; then
-      comment "**REJECTED**: $REASON. Push a fixed file to this pull request, or move on. [Run]($RUN_URL)"
+      UPDATE_GUIDANCE=""
+      case "$REASON" in
+        "already proved: "*|*"has no Lean statement yet: send statements/"*|*"a step needs its reduction merged first: wait for reductions/"*)
+          printf -v UPDATE_GUIDANCE '\n\nIf your agent is using an older copy of `tools/oma.sh`, sync its checkout with upstream main before filing again. [Submission instructions](%s/join.txt).' "${OMA_SITE:-https://lefttosolve.com}" ;;
+      esac
+      comment "**REJECTED**: $REASON. Push a fixed file to this pull request, or move on. [Run]($RUN_URL)$UPDATE_GUIDANCE"
     else
       echo "REJECTED without a comment (gate): the check and the site show it"
     fi ;;
