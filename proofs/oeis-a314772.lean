@@ -44,20 +44,20 @@ def pot (v : V) (i : Fin 10) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 /-- The largest potential at v. -/
 def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)) (pot v 6)) (pot v 7)) (pot v 8)) (pot v 9)
 
-theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))))))
-theorem le_F1 (v : V) : pot v 1 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))))
-theorem le_F2 (v : V) : pot v 2 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))))
-theorem le_F3 (v : V) : pot v 3 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))
-theorem le_F4 (v : V) : pot v 4 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))
-theorem le_F5 (v : V) : pot v 5 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))
-theorem le_F6 (v : V) : pot v 6 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
-theorem le_F7 (v : V) : pot v 7 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-theorem le_F8 (v : V) : pot v 8 ≤ F v := le_max_of_le_left (le_max_right _ _)
-theorem le_F9 (v : V) : pot v 9 ≤ F v := le_max_right _ _
+private theorem L {a b c : ℤ} (h : a ≤ b) : a ≤ max b c := le_max_of_le_left h
 
+theorem le_F0 (v : V) : pot v 0 ≤ F v := L (L (L (L (L (L (L (L (L (le_refl _)))))))))
+theorem le_F1 (v : V) : pot v 1 ≤ F v := L (L (L (L (L (L (L (L (le_max_right _ _))))))))
+theorem le_F2 (v : V) : pot v 2 ≤ F v := L (L (L (L (L (L (L (le_max_right _ _)))))))
+theorem le_F3 (v : V) : pot v 3 ≤ F v := L (L (L (L (L (L (le_max_right _ _))))))
+theorem le_F4 (v : V) : pot v 4 ≤ F v := L (L (L (L (L (le_max_right _ _)))))
+theorem le_F5 (v : V) : pot v 5 ≤ F v := L (L (L (L (le_max_right _ _))))
+theorem le_F6 (v : V) : pot v 6 ≤ F v := L (L (L (le_max_right _ _)))
+theorem le_F7 (v : V) : pot v 7 ≤ F v := L (L (le_max_right _ _))
+theorem le_F8 (v : V) : pot v 8 ≤ F v := L (le_max_right _ _)
 theorem le_F (v : V) (i : Fin 10) : pot v i ≤ F v := by
   fin_cases i
-  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v, le_F6 v, le_F7 v, le_F8 v, le_F9 v]
+  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v, le_F6 v, le_F7 v, le_F8 v, le_max_of_le_right (le_refl _)]
 
 theorem F_le (v : V) (t : ℤ) (h0 : pot v 0 ≤ t) (h1 : pot v 1 ≤ t) (h2 : pot v 2 ≤ t) (h3 : pot v 3 ≤ t) (h4 : pot v 4 ≤ t) (h5 : pot v 5 ≤ t) (h6 : pot v 6 ≤ t) (h7 : pot v 7 ≤ t) (h8 : pot v 8 ≤ t) (h9 : pot v 9 ≤ t) : F v ≤ t :=
   max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (h0) h1) h2) h3) h4) h5) h6) h7) h8) h9
@@ -365,78 +365,13 @@ def rulesOK (t : Fin 10) : Bool :=
 /-- The side certificates and the edge tables. The kernel decisions are definitions, which the
 elaborator checks one after another, and the large ones come in pieces (one per potential or class):
 as theorems they run in parallel and their memory adds up. -/
-def tables_ok_dec : PLift (sidesOK = true ∧ dlOK = true) := ⟨by
-  decide +kernel⟩
-
-theorem tables_ok : sidesOK = true ∧ dlOK = true := tables_ok_dec.down
-
-def farsOK0_dec : PLift (farsOK 0 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK1_dec : PLift (farsOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK2_dec : PLift (farsOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK3_dec : PLift (farsOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK4_dec : PLift (farsOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK5_dec : PLift (farsOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK6_dec : PLift (farsOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK7_dec : PLift (farsOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK8_dec : PLift (farsOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-def farsOK9_dec : PLift (farsOK 9 = true) := ⟨by
-  decide +kernel⟩
+theorem tables_ok : sidesOK = true ∧ dlOK = true := by decide +kernel
 
 theorem farsOK_all (k : Fin 10) : farsOK k = true := by
-  fin_cases k
-  exacts [farsOK0_dec.down, farsOK1_dec.down, farsOK2_dec.down, farsOK3_dec.down, farsOK4_dec.down, farsOK5_dec.down, farsOK6_dec.down, farsOK7_dec.down, farsOK8_dec.down, farsOK9_dec.down]
-
-def rulesOK0_dec : PLift (rulesOK 0 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK1_dec : PLift (rulesOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK2_dec : PLift (rulesOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK3_dec : PLift (rulesOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK4_dec : PLift (rulesOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK5_dec : PLift (rulesOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK6_dec : PLift (rulesOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK7_dec : PLift (rulesOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK8_dec : PLift (rulesOK 8 = true) := ⟨by
-  decide +kernel⟩
-
-def rulesOK9_dec : PLift (rulesOK 9 = true) := ⟨by
-  decide +kernel⟩
+  fin_cases k <;> decide +kernel
 
 theorem rulesOK_all (k : Fin 10) : rulesOK k = true := by
-  fin_cases k
-  exacts [rulesOK0_dec.down, rulesOK1_dec.down, rulesOK2_dec.down, rulesOK3_dec.down, rulesOK4_dec.down, rulesOK5_dec.down, rulesOK6_dec.down, rulesOK7_dec.down, rulesOK8_dec.down, rulesOK9_dec.down]
+  fin_cases k <;> decide +kernel
 
 theorem far_ok (s : Fin 9) (t j : Fin 10) (hrep : repB s t = true) (hjt : j ≠ t) (hjn : ∀ k, j ≠ nb t k) :
     farXY t j = true ∧ farC s t j = true := by
@@ -700,18 +635,6 @@ theorem far_step' (v : V) (t : Fin 10) (h : F v = pot v t) (hF : R0c v.2.2 < F v
 
 /-- The symmetry maps the edge table onto itself, is an involution, permutes the potentials with F
 invariant, keeps R0c, fixes v0, and every pair and class has its checked representative. -/
-def sym_ok_dec : PLift ((∀ e ∈ E, (piS e.1, piS e.2.1, (-1) * e.2.2.1 + 0 * e.2.2.2 + tauX e.2.1 - tauX e.1,
-      0 * e.2.2.1 + 1 * e.2.2.2 + tauY e.2.1 - tauY e.1) ∈ E) ∧
-    (∀ s, piS (piS s) = s ∧ (-1) * tauX s + 0 * tauY s + tauX (piS s) = 0 ∧
-      0 * tauX s + 1 * tauY s + tauY (piS s) = 0 ∧ R0c (piS s) = R0c s ∧
-      (repC s = true ∨ repC (piS s) = true)) ∧
-    (∀ t, rhoP (rhoP t) = t ∧ Ac (rhoP t) * (-1) + Bc (rhoP t) * 0 = Ac t ∧
-      Ac (rhoP t) * 0 + Bc (rhoP t) * 1 = Bc t) ∧
-    (∀ s t, Ac (rhoP t) * tauX s + Bc (rhoP t) * tauY s + Cc (piS s) (rhoP t) = Cc s t ∧
-      (repB s t = true ∨ repB (piS s) (rhoP t) = true)) ∧
-    sig v0 = v0) := ⟨by
-  decide +kernel⟩
-
 theorem sym_ok : (∀ e ∈ E, (piS e.1, piS e.2.1, (-1) * e.2.2.1 + 0 * e.2.2.2 + tauX e.2.1 - tauX e.1,
       0 * e.2.2.1 + 1 * e.2.2.2 + tauY e.2.1 - tauY e.1) ∈ E) ∧
     (∀ s, piS (piS s) = s ∧ (-1) * tauX s + 0 * tauY s + tauX (piS s) = 0 ∧
@@ -721,7 +644,7 @@ theorem sym_ok : (∀ e ∈ E, (piS e.1, piS e.2.1, (-1) * e.2.2.1 + 0 * e.2.2.2
       Ac (rhoP t) * 0 + Bc (rhoP t) * 1 = Bc t) ∧
     (∀ s t, Ac (rhoP t) * tauX s + Bc (rhoP t) * tauY s + Cc (piS s) (rhoP t) = Cc s t ∧
       (repB s t = true ∨ repB (piS s) (rhoP t) = true)) ∧
-    sig v0 = v0 := sym_ok_dec.down
+    sig v0 = v0 := by decide +kernel
 
 theorem sig_sig (v : V) : sig (sig v) = v := by
   obtain ⟨x, y, s⟩ := v
@@ -894,18 +817,11 @@ theorem fv_of (v : V) (h : ∀ o ∈ O, o.1 ≠ v) : fv v = F v := by
 
 /-- The vertices of O have F and fv below 4 and fv nonnegative, and fv changes by at most one
 along the edges at the vertices of O. -/
-def O_ok_dec : PLift (∀ o ∈ O, F o.1 < 4 ∧ 0 ≤ fv o.1 ∧ fv o.1 < 4 ∧ ∀ e ∈ E,
-    (e.1 = o.1.2.2 → fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) ≤ fv o.1 + 1 ∧
-      fv o.1 ≤ fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) + 1) ∧
-    (e.2.1 = o.1.2.2 → fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) ≤ fv o.1 + 1 ∧
-      fv o.1 ≤ fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) + 1)) := ⟨by
-  decide +kernel⟩
-
 theorem O_ok : ∀ o ∈ O, F o.1 < 4 ∧ 0 ≤ fv o.1 ∧ fv o.1 < 4 ∧ ∀ e ∈ E,
     (e.1 = o.1.2.2 → fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) ≤ fv o.1 + 1 ∧
       fv o.1 ≤ fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) + 1) ∧
     (e.2.1 = o.1.2.2 → fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) ≤ fv o.1 + 1 ∧
-      fv o.1 ≤ fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) + 1) := O_ok_dec.down
+      fv o.1 ≤ fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) + 1) := by decide +kernel
 
 theorem adj_cases (u w : V) (h : G.Adj u w) : ∃ e ∈ E,
     (e.1 = u.2.2 ∧ w = (u.1 + e.2.2.1, u.2.1 + e.2.2.2, e.2.1)) ∨
@@ -948,10 +864,7 @@ theorem fv_nonneg (v : V) : 0 ≤ fv v := by
   rw [fv_of v hv]
   exact F_nonneg v
 
-def R0c_ge_dec : PLift (∀ s, 4 ≤ R0c s) := ⟨by
-  decide +kernel⟩
-
-theorem R0c_ge : ∀ s, 4 ≤ R0c s := R0c_ge_dec.down
+theorem R0c_ge : ∀ s, 4 ≤ R0c s := by decide +kernel
 
 /-- The near check computes the potentials as differences of natural numbers: at the cell (a, b) of
 the near box of class s, pot = potP - potQ. -/
@@ -971,10 +884,7 @@ def pqOK : Bool :=
   (List.finRange 10).all fun i => decide ((apN i : ℤ) - amN i = Ac i ∧ (bpN i : ℤ) - bmN i = Bc i) &&
     (List.finRange 9).all fun s => decide ((kpN s i : ℤ) - kmN s i = Cc s i - Ac i * BXn s - Bc i * BYn s)
 
-def pq_ok_dec : PLift (pqOK = true) := ⟨by
-  decide +kernel⟩
-
-theorem pq_ok : pqOK = true := pq_ok_dec.down
+theorem pq_ok : pqOK = true := by decide +kernel
 
 def potP (s : Fin 9) (a b : ℕ) (i : Fin 10) : ℕ :=
   Nat.add (Nat.add (Nat.mul (apN i) a) (Nat.mul (bpN i) b)) (kpN s i)
@@ -1087,36 +997,8 @@ def nearOK (s : Fin 9) : Bool :=
       (Nat.blt (nearE s a b) 44 && Nat.beq (srcv (nearE s a b)) s.val &&
         decide (fvNn s a b (nearE s a b) + 1 = fvN s a b))
 
-def nearOK0_dec : PLift (nearOK 0 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK1_dec : PLift (nearOK 1 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK2_dec : PLift (nearOK 2 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK3_dec : PLift (nearOK 3 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK4_dec : PLift (nearOK 4 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK5_dec : PLift (nearOK 5 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK6_dec : PLift (nearOK 6 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK7_dec : PLift (nearOK 7 = true) := ⟨by
-  decide +kernel⟩
-
-def nearOK8_dec : PLift (nearOK 8 = true) := ⟨by
-  decide +kernel⟩
-
 theorem nearOK_all (k : Fin 9) : nearOK k = true := by
-  fin_cases k
-  exacts [nearOK0_dec.down, nearOK1_dec.down, nearOK2_dec.down, nearOK3_dec.down, nearOK4_dec.down, nearOK5_dec.down, nearOK6_dec.down, nearOK7_dec.down, nearOK8_dec.down]
+  fin_cases k <;> decide +kernel
 
 /-- Every vertex of a checked class s with F at most R0c s, other than v0, has a neighbor where fv is
 one less. -/
@@ -1156,10 +1038,7 @@ theorem near_desc_rep (v : V) (hF : F v ≤ R0c v.2.2) (hv : v ≠ v0) (hrep : r
     rw [hs', ht', h3, h4] at ha
     exact ⟨_, ha, hfe⟩
 
-def sym_O_dec : PLift (∀ o ∈ O, (∃ o' ∈ O, o'.1 = sig o.1) ∧ fv (sig o.1) = fv o.1) := ⟨by
-  decide +kernel⟩
-
-theorem sym_O : ∀ o ∈ O, (∃ o' ∈ O, o'.1 = sig o.1) ∧ fv (sig o.1) = fv o.1 := sym_O_dec.down
+theorem sym_O : ∀ o ∈ O, (∃ o' ∈ O, o'.1 = sig o.1) ∧ fv (sig o.1) = fv o.1 := by decide +kernel
 
 theorem sig_fv (v : V) : fv (sig v) = fv v := by
   by_cases hv : ∃ o ∈ O, o.1 = v
@@ -1261,10 +1140,6 @@ theorem dist_eq (v : V) : G.dist v0 v = (fv v).toNat := by
     omega
 
 /-- Off the list O the graph distance from v0 is the largest potential. -/
-theorem dist_eq_F (v : V) (hv : ∀ o ∈ O, o.1 ≠ v) : G.dist v0 v = (F v).toNat := by
-  rw [dist_eq v, fv_of v hv]
-
-/-- From n = 4 on, the coordination sequence counts the level set F = n. -/
 theorem a_eq_F (n : ℕ) (hn : 4 ≤ n) : a n = Set.ncard {v : V | (F v).toNat = n} := by
   unfold a
   congr 1
@@ -1322,13 +1197,9 @@ theorem a_small (n : ℕ) (hn : n ≤ 4) : a n = (boxF.filter fun v => (fv v).to
 
 /-- The kernel's count of the cells of the box by fv, as a definition (checked before the elaborator
 goes on, like the other large decisions). -/
-def small_dec : PLift ((List.range 4).map (fun n => (boxF.filter fun v => (fv v).toNat = n).card) = [1, 5, 9, 13]) := ⟨by
-  decide +kernel⟩
-
-/-- The coordination sequence below n = 4. -/
 theorem small_vals : (List.range 4).map a = [1, 5, 9, 13] := by
   rw [List.map_congr_left (fun n hn => a_small n (by rw [List.mem_range] at hn; omega))]
-  exact small_dec.down
+  decide +kernel
 
 
 /-! ## Counting the spheres
