@@ -1,5 +1,4 @@
 import OMAReductions.R_mse_468037_R1_H2_R1
-import Mathlib
 
 open ArithmeticFunction
 
@@ -21,11 +20,8 @@ theorem OMA.solution : OMA.R_mse_468037_R1_H2_R1.H1 := by
     rw [sigma_one_apply_prime_pow hp, Finset.sum_range_succ']
     refine ⟨∑ i ∈ Finset.range (N.factorization 101), 101 ^ i, ?_⟩
     rw [Finset.mul_sum, pow_zero, add_comm]
-    congr 1
-    exact Finset.sum_congr rfl (fun i _ => by ring)
+    ring
   have hG : sigma 1 N = sigma 1 M + 101 * (X * sigma 1 M) := by
     rw [← hsplit, isMultiplicative_sigma.map_mul_of_coprime hcop, hX]
     ring
-  have h2 : 101 ∣ sigma 1 N := by rw [hσ]; exact Dvd.dvd.mul_left h101 2
-  rw [hG] at h2
-  exact (Nat.dvd_add_left (dvd_mul_right 101 _)).mp h2
+  omega
