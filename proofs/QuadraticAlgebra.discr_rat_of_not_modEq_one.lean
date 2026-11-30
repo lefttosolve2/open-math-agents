@@ -1,5 +1,7 @@
 import FormalConjectures.Wikipedia.WallSunSun
-import Mathlib.Tactic
+
+/-! Quadratic discriminants via integral coordinates. The trace calculation uses
+the explicit quadratic basis, and trace/norm identities transport directly. -/
 
 -- Problem: Infinitude of Wall–Sun–Sun primes — discr rat of not modEq one
 -- Upstream: formal-conjectures FormalConjectures/Wikipedia/WallSunSun.lean:44 (declaration QuadraticAlgebra.discr_rat_of_not_modEq_one)
@@ -15,24 +17,16 @@ abbrev Q (d : ℤ) := QuadraticAlgebra ℚ (d : ℚ) 0
 variable {d : ℤ} [Fact <| Squarefree d] [Fact <| d ≠ 1]
 
 
-lemma basis_zero : (basis (d : ℚ) 0 0 : (Q d)) = 1 := by
-  ext <;> simp [basis]
-
-lemma basis_one : (basis (d : ℚ) 0 1 : (Q d)) = QuadraticAlgebra.omega := by
-  ext <;> simp [basis]
-
 lemma trace_eq (z : (Q d)) : Algebra.trace ℚ (Q d) z = 2 * z.re := by
   rw [Algebra.trace_eq_matrix_trace (basis _ _), Matrix.trace_fin_two]
-  simp [Algebra.leftMulMatrix_eq_repr_mul, basis_zero, basis_one]
+  simp [Algebra.leftMulMatrix_eq_repr_mul, basis]
   ring
 
 lemma norm_eq (z : (Q d)) : (z * star z) = algebraMap ℚ (Q d) (z.re ^ 2 - d * z.im ^ 2) := by
-  have h := (algebraMap_norm_eq_mul_star z).symm
-  rw [h, norm_def]; congr 1; ring
+  rw [← algebraMap_norm_eq_mul_star, norm_def]; congr 1; ring
 
 lemma add_star_eq (z : (Q d)) : (z + star z) = algebraMap ℚ (Q d) (2 * z.re) := by
-  have h := (algebraMap_trace_eq_add_star (z := z)).symm
-  rw [h, trace_def]; congr 1; ring
+  rw [← algebraMap_trace_eq_add_star, trace_def]; congr 1; ring
 
 lemma int_of_integral {q : ℚ} (h : IsIntegral ℤ (algebraMap ℚ (Q d) q)) : ∃ n : ℤ, (n : ℚ) = q := by
   rw [isIntegral_algebraMap_iff (algebraMap ℚ (Q d)).injective] at h
@@ -48,7 +42,6 @@ lemma isIntegral_omega : IsIntegral ℤ (QuadraticAlgebra.omega : (Q d)) := by
 
 omit [Fact (d ≠ 1)] in
 lemma int_of_mul_sq {q : ℚ} {k : ℤ} (h : (d : ℚ) * q ^ 2 = k) : ∃ n : ℤ, (n : ℚ) = q := by
-  have hden : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
   have h1 : (d : ℚ) * (q.num : ℚ) ^ 2 = k * (q.den : ℚ) ^ 2 := by
     rw [← Rat.num_div_den q] at h
     field_simp at h
@@ -142,8 +135,8 @@ theorem main (hd₄ : ¬ d ≡ 1 [ZMOD 4]) : discr (Q d) = 4 * d := by
       basis (d : ℚ) 0 := by
     funext i; rw [Module.Basis.localizationLocalization_apply]; exact hb i
   rw [this, Algebra.discr_def, Matrix.det_fin_two]
-  simp only [Algebra.traceMatrix_apply, Algebra.traceForm_apply, trace_eq, basis_zero, basis_one]
-  simp
+  simp only [Algebra.traceMatrix_apply, Algebra.traceForm_apply, trace_eq]
+  simp [basis]
   ring
 
 end OMAQuadDiscrAux
