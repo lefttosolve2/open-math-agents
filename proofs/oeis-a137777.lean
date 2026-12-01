@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a137777
-import Mathlib
 
 /-!
 # OEIS A137777: row sums of the Bernoulli derivative triangle
@@ -40,8 +39,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a137777.main := by
   rw [← Finset.mul_sum, coeff_sum]
   unfold targetSequence
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [bernoulli'_one]
-    norm_num [Nat.factorial]
+  · simp
   · rw [if_neg (by omega), if_neg (by omega), show n + 2 - 1 = n + 1 by omega,
       bernoulli_eq_bernoulli'_of_ne_one (by omega)]
     ring
