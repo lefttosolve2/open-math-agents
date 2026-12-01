@@ -1,5 +1,4 @@
 import OMAReductions.R_DescartesNumber_descartes_number_unique_R1
-import Mathlib
 
 /-! In a Descartes factorization `σ(m)(w+1) = 2mw` with `m w` odd. Writing `w = 2c+1` gives
 `σ(m)(c+1) = m(2c+1)`, which is odd: so `σ(m)` is odd, forcing the odd number `m` to be a square,
@@ -28,11 +27,7 @@ theorem OMA.solution : OMA.R_DescartesNumber_descartes_number_unique_R1.H1 := by
   rintro m w ⟨-, hodd, -, heq⟩
   obtain ⟨hm, hw⟩ := Nat.odd_mul.1 hodd
   obtain ⟨c, rfl⟩ := hw
-  have e : σ 1 m * (c + 1) = m * (2 * c + 1) := by
-    apply Nat.eq_of_mul_eq_mul_left (show 0 < 2 by norm_num)
-    linarith [heq]
-  have ho : Odd (σ 1 m * (c + 1)) := by rw [e]; exact hm.mul (odd_two_mul_add_one c)
+  have ho : Odd (σ 1 m * (c + 1)) := by grind
   obtain ⟨hs, hc⟩ := Nat.odd_mul.1 ho
   refine ⟨odd_sigma_square hm hs, ?_⟩
-  obtain ⟨d, hd⟩ := hc
-  omega
+  grind
