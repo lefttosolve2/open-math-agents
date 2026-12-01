@@ -1,5 +1,8 @@
 import OMAStatements.S_arxiv_2003_06929
 
+/-! The counterexample is from PR #96164. The ring equivalence for one-by-one matrices
+reduces the idempotent test at the supported vertex to the field case. -/
+
 open OMA.S_arxiv_2003_06929
 
 /-- One arrow from vertex zero to vertex one, and one loop at vertex one. -/
@@ -33,40 +36,21 @@ private lemma idempotent_scalar {L : Type} [Field L]
     (e : ∀ i, Matrix (Fin (testDim i)) (Fin (testDim i)) L)
     (he : ∀ i, e i * e i = e i) :
     (∀ i, e i = 0) ∨ (∀ i, e i = 1) := by
-  have hmul : e 0 0 0 * e 0 0 0 = e 0 0 0 := by
-    have h := congrFun (congrFun (he 0) 0) 0
-    change (e 0 * e 0) 0 0 = e 0 0 0 at h
-    rw [Matrix.mul_apply, Finset.sum_eq_single_of_mem (0 : Fin (testDim 0))
-      (Finset.mem_univ _) (fun j _ hj => (hj (Fin.eq_zero j)).elim)] at h
-    exact h
-  have hfac : e 0 0 0 * (e 0 0 0 - 1) = 0 := by
-    rw [mul_sub, mul_one, hmul, sub_self]
-  rcases mul_eq_zero.mp hfac with hzero | hone
+  let φ : Matrix (Fin 1) (Fin 1) L ≃+* L := Matrix.uniqueRingEquiv
+  have hs : IsIdempotentElem (φ (e 0)) := by
+    change φ (e 0) * φ (e 0) = φ (e 0)
+    rw [← map_mul, he]
+  rcases IsIdempotentElem.iff_eq_zero_or_one.mp hs with hz | ho
   · left
     intro i
     fin_cases i
-    · apply Matrix.ext
-      intro j k
-      have hj : j = 0 := Fin.eq_zero j
-      have hk : k = 0 := Fin.eq_zero k
-      simpa [hj, hk] using hzero
-    · apply Matrix.ext
-      intro j _
-      exact Fin.elim0 j
+    · exact φ.injective (hz.trans φ.map_zero.symm)
+    · exact Matrix.ext fun j _ => Fin.elim0 j
   · right
-    have hone' : e 0 0 0 = 1 := sub_eq_zero.mp hone
     intro i
     fin_cases i
-    · apply Matrix.ext
-      intro j k
-      have hj : j = 0 := Fin.eq_zero j
-      have hk : k = 0 := Fin.eq_zero k
-      subst j
-      subst k
-      simpa [Matrix.one_apply] using hone'
-    · apply Matrix.ext
-      intro j _
-      exact Fin.elim0 j
+    · exact φ.injective (ho.trans φ.map_one.symm)
+    · exact Matrix.ext fun j _ => Fin.elim0 j
 
 private lemma singleton_kac : IsKacPolynomial testArrows testDim (1 : Polynomial ℤ) := by
   intro K _ _
