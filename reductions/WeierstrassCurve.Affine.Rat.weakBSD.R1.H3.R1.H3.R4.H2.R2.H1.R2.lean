@@ -49,6 +49,6 @@ theorem main : H1 → H2 →
   obtain ⟨hDn, hDsucc⟩ := hM1 n (le_trans (le_max_left M1 M2) hn)
   obtain ⟨hsn, hssucc⟩ := hM2 n (le_trans (le_max_right M1 M2) hn)
   refine ⟨mul_ne_zero hDn hsn, ?_⟩
-  rw [hDsucc, hssucc, mul_assoc]
+  exact (congrArg₂ (· * ·) hDsucc hssucc).trans (mul_assoc _ _ _)
 
 end OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1_H3_R4_H2_R2_H1_R2
