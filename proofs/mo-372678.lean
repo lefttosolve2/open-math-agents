@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_372678
-import Mathlib
+-- oma: refreshed
 
-open OMA.S_mo_372678
-
-theorem OMA.solution : type_of% @OMA.S_mo_372678.main := by
-  decide +kernel
+theorem OMA.solution : type_of% @OMA.S_mo_372678.main := by decide +kernel
+-- oma: re-armed for check-proof (#149114) 1796156354
