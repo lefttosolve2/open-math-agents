@@ -47,6 +47,13 @@ Load on GitHub: every closed proof pull request starts a (skipped) run of verdic
 so prefer small --limit runs, --no-comment with a pinned notice, and quiet hours. Run it with a token of its own
 (GH_TOKEN) so the sweep does not spend the merger's API budget.
 
+--git-reads REMOTE reads pull requests and live main through git instead of the REST API: the heads of the
+preselected pull requests are fetched from REMOTE (refs/pull/<n>/head, FETCH_CHUNK per git fetch), their changed
+files are the diff from the merge base with live main, their text is read from the fetched head, and live main is
+REMOTE's main, fetched again at most every LIVE_REFRESH seconds. Git traffic does not count against the API budget:
+a candidate that is kept costs no call, and a close costs only its own reads and write. Without it every candidate
+costs one to three calls and every close about eight more.
+
 Finding the pull request that added a file walks main's history (seconds per candidate on a large history). Build
 the changed-path index once in --base to make it fast: git commit-graph write --reachable --changed-paths
 
@@ -54,9 +61,10 @@ Exit status 1 when a run stopped early (listing failed, rate limited, hold list 
 a stop at --limit.
 
 Usage: REPO=owner/name python3 -I tools/sweep_dead.py --base <checkout of main> [--ref HEAD] [--apply] [--limit 200]
-       [--no-comment] [--max-pages N] [--newest-first] [--thorough]
+       [--no-comment] [--max-pages N] [--newest-first] [--thorough] [--git-reads REMOTE]
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -353,8 +361,18 @@ def main_delta(ref, live):
     return _main_delta[key]
 
 
+def protected_paths(path):
+    """The files whose change on main since --ref could change the decision on path."""
+    protected = {path, HOLD_FILE}
+    if path.startswith("proofs/"):
+        protected.update((*REVIEW_FILES, PROOFLEN_FILE, *parents_of(path[len("proofs/"):-len(".lean")])))
+    return protected
+
+
 def main_still_agrees(ref, n, path):
     """Check a complete bounded comparison. GitHub caps the first page at 250 commits and 300 files."""
+    if GIT["remote"]:
+        return git_main_still_agrees(ref, n, path)
     live = live_main()
     if live == ref:
         return True
@@ -369,9 +387,7 @@ def main_still_agrees(ref, n, path):
             or type(ahead) is not int or not 0 < ahead == len(commits) <= 250 or len(files) >= 300):
         return False
 
-    protected = {path, HOLD_FILE}
-    if path.startswith("proofs/"):
-        protected.update((*REVIEW_FILES, PROOFLEN_FILE, *parents_of(path[len("proofs/"):-len(".lean")])))
+    protected = protected_paths(path)
     for item in files:
         if (not isinstance(item, dict) or not isinstance(item.get("filename"), str)
                 or item["filename"] in protected
@@ -385,6 +401,144 @@ def main_still_agrees(ref, n, path):
         if landing_pr(msg.splitlines()[0].strip()) == n:
             return False
     return True
+
+
+GIT = {"remote": None, "base": None, "fetched": {}, "live": None, "live_at": 0.0}
+LIVE_REFRESH = 60.0
+FETCH_CHUNK = 100
+PR_REF = "refs/sweep/pull/{n}"
+LIVE_REF = "refs/sweep/main"
+STATUS = {"A": "added", "M": "modified", "D": "removed", "T": "changed"}
+
+
+def git_ok(*args, timeout=600):
+    """stdout of a git command in --base, or None when it fails (a failed read is a doubt, never a decision)."""
+    try:
+        r = subprocess.run(["git", "-C", GIT["base"], *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def prefetch(numbers):
+    """Fetch refs/pull/<n>/head of the numbers not fetched yet, FETCH_CHUNK per git fetch; record each head."""
+    todo = [n for n in dict.fromkeys(numbers) if isinstance(n, int) and n not in GIT["fetched"]]
+    for i in range(0, len(todo), FETCH_CHUNK):
+        chunk = todo[i:i + FETCH_CHUNK]
+        specs = [f"+refs/pull/{n}/head:{PR_REF.format(n=n)}" for n in chunk]
+        fetch = ("fetch", "-q", "--no-tags", "--no-write-fetch-head", GIT["remote"])
+        if git_ok(*fetch, *specs) is None:
+            for spec in specs:          # one missing ref fails the whole command: fetch the chunk one by one
+                git_ok(*fetch, spec)
+        for n in chunk:
+            out = git_ok("rev-parse", "-q", "--verify", PR_REF.format(n=n) + "^{commit}")
+            GIT["fetched"][n] = out.strip() if out else None
+
+
+def git_live():
+    """Live main: REMOTE's main, fetched again once LIVE_REFRESH seconds have passed."""
+    if GIT["live"] is None or time.monotonic() - GIT["live_at"] >= LIVE_REFRESH:
+        if git_ok("fetch", "-q", "--no-tags", "--no-write-fetch-head", GIT["remote"],
+                  f"+refs/heads/main:{LIVE_REF}") is None:
+            raise Doubt(f"cannot fetch main from {GIT['remote']}")
+        out = git_ok("rev-parse", "-q", "--verify", LIVE_REF + "^{commit}")
+        if not out or not re.fullmatch(r"[a-f0-9]{40}", out.strip()):
+            raise Doubt("cannot read the fetched main")
+        GIT["live"], GIT["live_at"] = out.strip(), time.monotonic()
+    return GIT["live"]
+
+
+def git_main_still_agrees(ref, n, path):
+    """As main_still_agrees, from git: ref is an ancestor of live main, no protected path changed since, and no
+    first-parent commit since is pull request n's own."""
+    live = git_live()
+    if live == ref:
+        return True
+    if git_ok("merge-base", "--is-ancestor", ref, live) is None:
+        return False
+    names = git_ok("diff", "--name-only", "--no-renames", "-z", ref, live)
+    subjects = git_ok("log", "--first-parent", "--format=%s", f"{ref}..{live}")
+    if names is None or subjects is None:
+        return False
+    if protected_paths(path) & set(filter(None, names.split("\0"))):
+        return False
+    return all(landing_pr(line.strip()) != n for line in subjects.splitlines())
+
+
+def pr_files(n, sha):
+    """The changed files of pull request n at head sha, as the API lists them ([{filename, status}])."""
+    if not GIT["remote"]:
+        return gh(f"repos/{REPO}/pulls/{n}/files?per_page=100", expect=list)
+    if n not in GIT["fetched"]:
+        prefetch([n])
+    head = GIT["fetched"].get(n)
+    if head != sha:
+        raise Doubt(f"fetched head {head} is not the listed head {sha}")
+    base = git_ok("merge-base", git_live(), sha)
+    out = git_ok("diff", "--name-status", "--no-renames", "-z", base.strip(), sha) if base else None
+    if out is None:
+        raise Doubt("cannot diff the pull request against main")
+    fields = out.split("\0")
+    if fields and fields[-1] == "":
+        fields.pop()
+    if len(fields) % 2:
+        raise Doubt("unexpected git diff output")
+    return [{"filename": fields[i + 1], "status": STATUS.get(fields[i], fields[i])}
+            for i in range(0, len(fields), 2)]
+
+
+def pr_text(path, sha):
+    if not GIT["remote"]:
+        return contents(path, sha)
+    out = git_ok("show", f"{sha}:{path}")
+    if out is None:
+        raise Doubt(f"cannot read {path} at {sha}")
+    return out
+
+
+def live_text(path):
+    if not GIT["remote"]:
+        return contents(path, "main")
+    out = git_ok("show", f"{git_live()}:{path}")
+    if out is None:
+        raise Doubt(f"{path} is not on live main")
+    return out
+
+
+def wants_files(pr, files_on_main, thorough):
+    """The title preselection of judge(): pull requests whose file list is read."""
+    tid = title_id(pr.get("title") or "")
+    return thorough or bool(tid and any(f"{d}/{tid}.lean" in files_on_main
+                                        for d in ("proofs", "statements", "reductions")))
+
+
+class Ahead:
+    """The listing, with a look at the next pull requests (to fetch their heads in one git fetch)."""
+
+    def __init__(self, it):
+        self.it, self.buf, self.err = it, collections.deque(), None
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.buf:
+            return self.buf.popleft()
+        if self.err:   # a listing error met while looking ahead comes out here, in its place
+            err, self.err = self.err, None
+            raise err
+        return next(self.it)
+
+    def peek(self, k):
+        while len(self.buf) < k and not self.err:
+            try:
+                self.buf.append(next(self.it))
+            except StopIteration:
+                break
+            except (Doubt, RateLimited) as e:
+                self.err = e
+        return list(self.buf)[:k]
 
 
 def judge(pr, files_on_main, base, ref, thorough):
@@ -402,11 +556,9 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "skip", "", "not into main"
     if pr.get("author_association") in STAFF:
         return "skip", "", "maintainer's pull request"
-    tid = title_id(title)
-    if not thorough and not (tid and any(f"{d}/{tid}.lean" in files_on_main
-                                         for d in ("proofs", "statements", "reductions"))):
+    if not wants_files(pr, files_on_main, thorough):
         return "none", "", "title names no file on main"
-    files = gh(f"repos/{REPO}/pulls/{n}/files?per_page=100", expect=list)
+    files = pr_files(n, pr_head(pr))
     if len(files) != 1 or not isinstance(files[0], dict):
         return "keep", "", f"{len(files)} changed files"
     path, status = files[0].get("filename", ""), files[0].get("status")
@@ -442,7 +594,7 @@ def judge(pr, files_on_main, base, ref, thorough):
             after = changed_after(base, ref, path, parent)
             if after is None or after:
                 return "keep", path, f"{parent} changed after the proof on main landed (or unknown): left for a person"
-        submitted = contents(path, sha)
+        submitted = pr_text(path, sha)
         local = git_out(base, "show", f"{ref}:{path}")
         if not local or not local.strip() or not submitted.strip():
             return "keep", path, "empty or unreadable file"
@@ -453,7 +605,7 @@ def judge(pr, files_on_main, base, ref, thorough):
         if not res.startswith("not_shorter "):
             return "keep", path, f"shorter replacement ({res})"
         # main moves: the decision is taken against the proof on main now, as the merger takes it
-        live = contents(path, "main")
+        live = live_text(path)
         if not live.strip():
             return "keep", path, "empty file on main"
         if live == submitted:
@@ -466,8 +618,8 @@ def judge(pr, files_on_main, base, ref, thorough):
         return "dead", path, res
     if status != "added":
         return "keep", path, f"status {status}, left for the merger"
-    submitted = contents(path, sha)
-    live = contents(path, "main")
+    submitted = pr_text(path, sha)
+    live = live_text(path)
     if not submitted.strip() or not live.strip():
         return "keep", path, "empty or unreadable file"
     if live == submitted:
@@ -626,18 +778,25 @@ def main(argv=None):
     ap.add_argument("--newest-first", action="store_true", help="newest pull requests first (default oldest)")
     ap.add_argument("--thorough", action="store_true", help="read the file list of every pull request, not only "
                     "those whose title names a file on main")
+    ap.add_argument("--git-reads", metavar="REMOTE", help="read pull requests and live main through git from REMOTE "
+                    "(e.g. origin) instead of the REST API")
     a = ap.parse_args(argv)
     _main_delta.clear()
     COMPARE_BASE["path"] = a.base
+    GIT.update(remote=a.git_reads, base=a.base, fetched={}, live=None, live_at=0.0)
     shallow = is_shallow(a.base)
     if a.apply and shallow:
         ap.error("--base is a shallow clone: git fetch --unshallow first (the pull request that added a file is "
                  "read from main's history)")
     refsha = (git_out(a.base, "rev-parse", "--verify", a.ref + "^{commit}") or "").strip()
     try:  # files, holds and "(#N)" come from --ref: it must be main or behind it, never a branch beside it
-        live = live_main()
-        cmp = main_delta(refsha, live) if refsha and refsha != live else {}
-        ok_ref = refsha == live or cmp.get("status") == "ahead"
+        if GIT["remote"]:
+            live = git_live()
+            ok_ref = bool(refsha) and (refsha == live or git_ok("merge-base", "--is-ancestor", refsha, live) is not None)
+        else:
+            live = live_main()
+            cmp = main_delta(refsha, live) if refsha and refsha != live else {}
+            ok_ref = refsha == live or cmp.get("status") == "ahead"
     except (Doubt, RateLimited) as e:
         print(f"cannot verify --ref against main: {e.args[0]}", file=sys.stderr)
         return {"stopped: main could not be verified": 1}
@@ -674,6 +833,7 @@ def main(argv=None):
         except RateLimited as e:
             print(f"listing stopped: {e.args[0]}", file=sys.stderr)
             return {"stopped: rate limited": 1}
+    listing = Ahead(listing)
     while True:
         try:
             pr = next(listing)
@@ -692,6 +852,9 @@ def main(argv=None):
             break
         n, path = pr.get("number"), ""
         head = pr_head(pr)
+        if GIT["remote"] and n not in GIT["fetched"] and wants_files(pr, on_main, a.thorough):
+            # this head and the next preselected ones in one git fetch
+            prefetch([n, *(p.get("number") for p in listing.peek(FETCH_CHUNK - 1) if wants_files(p, on_main, a.thorough))])
         try:
             decision, path, reason = judge(pr, on_main, a.base, refsha, a.thorough)
             if decision == "dead" and a.apply:
