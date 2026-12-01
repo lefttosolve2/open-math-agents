@@ -70,6 +70,19 @@ class MergerStats(unittest.TestCase):
         self.assertEqual([ms.quantile(v, q) for q in (0, 0.5, 0.95, 1)], [1, 6, 12, 12])
         self.assertEqual(ms.quantile([5], 0.95), 5)
 
+    def test_held_lines_are_not_runs(self):
+        vlog = VLOG + ("00:00:30 #79735 run b79735-777357dc6acf.3: held: statement mo-23916 is flagged "
+                       "(content/open_review.json on main), no verdict yet\n"
+                       "00:00:40 #79735 run b79735-777357dc6acf.3: held: statement mo-23916 is flagged "
+                       "(content/open_review.json on main), no verdict yet\n"
+                       "00:00:50 #97042 run b97042-457f06d0a793.3: held (tools/merger_hold.txt), no verdict yet\n")
+        s = ms.summarize(ms.parse_vlog(vlog), self.samples, self.pace)
+        self.assertEqual(s["runs"], 5)                           # unchanged: holds are not verdict runs
+        self.assertEqual(s["outcomes"]["other exit"], 2)
+        self.assertEqual(s["held"], {"lines": 3, "prs": 2})
+        self.assertNotIn("(no detail)", dict(s["failure_causes"]))
+        self.assertIn("held, not runs", ms.render(s))
+
     def test_empty_input(self):
         s = ms.summarize(ms.parse_vlog(""), [], [])
         self.assertEqual(s["runs"], 0)

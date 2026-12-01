@@ -33,6 +33,9 @@ GROUP = re.compile(r"group commit: (\d+) merges fetch=([\d.]+)s build=([\d.]+)s 
 BUDGET = re.compile(r"^(\d\d):(\d\d):(\d\d) budget \(.*?\): core (\d+), graphql (\d+), queue (\d+), busy (\d+|\?)/(\d+)")
 PACE = re.compile(r"^(\d\d):(\d\d):(\d\d) budget pace: (\d+) calls/min, .*slots allowed (\d+)")
 FAILED = "worker failed before a decision"
+# a hold, logged on every pass and not a verdict run: "held (tools/merger_hold.txt), no verdict yet" or
+# "held: statement <id> is flagged (...), no verdict yet" (merger_loop.sh)
+HELD = re.compile(r"held(?::| \()")
 
 
 def quantile(values, q):
@@ -65,6 +68,10 @@ def parse_vlog(text):
         if m:
             h, mi, s, pr, run, rest = m.groups()
             t = clock(h, mi, s)
+            if HELD.match(rest):
+                records.append({"t": t, "pr": int(pr), "run": run, "held": True})
+                current = None
+                continue
             if rest.startswith(FAILED):
                 records.append({"t": t, "pr": int(pr), "run": run, "failed_early": True})
                 current = None
@@ -81,7 +88,7 @@ def parse_vlog(text):
             if stripped and not stripped.startswith("Tphases="):
                 current["errors"].append(stripped)
     for r in records:
-        if r.get("failed_early"):
+        if r.get("failed_early") or r.get("held"):
             continue
         text = r.pop("text")
         p = PHASES.search(text)
@@ -119,7 +126,7 @@ def parse_status(text):
 
 def summarize(records, samples, pace):
     out = {}
-    runs = [r for r in records if not r.get("failed_early")]
+    runs = [r for r in records if not r.get("failed_early") and not r.get("held")]
     out["runs"] = len(runs)
     out["outcomes"] = {
         "exit 0": sum(r["ok"] for r in runs),
@@ -127,6 +134,11 @@ def summarize(records, samples, pace):
         "other exit": sum(1 for r in runs if not r["ok"] and not r["rejected"]),
         # each such line follows a run of its own that is also counted under "other exit"
         "of which retained for retry": sum(1 for r in records if r.get("failed_early")),
+    }
+    held = [r for r in records if r.get("held")]
+    out["held"] = {"lines": len(held), "prs": len({r["pr"] for r in held})}
+    out["outcomes"] = {
+        **out["outcomes"],
     }
     errs = Counter()
     for r in runs:
@@ -164,7 +176,7 @@ def summarize(records, samples, pace):
     else:
         out["group_commits"] = None
         out["merges_per_hour"] = []
-    stamps = [r["t"] for r in records]
+    stamps = [r["t"] for r in records if not r.get("held")] or [r["t"] for r in records]
     out["window"] = [min(stamps), max(stamps)] if stamps else None
     busy = [s for s in samples if s["busy"] is not None]
     if busy:
@@ -198,6 +210,10 @@ def render(s):
     if s["window"]:
         lines.append("window %s - %s UTC, %d verdict runs" % (hms(s["window"][0]), hms(s["window"][1]), s["runs"]))
     lines.append("outcomes: " + ", ".join("%s %d" % kv for kv in s["outcomes"].items()))
+    if s["held"]["lines"]:
+        lines.append("held, not runs (merger_hold.txt or flagged statements, logged on every pass): %d lines for %d pull "
+                     "requests"
+                     % (s["held"]["lines"], s["held"]["prs"]))
     if s["failure_causes"]:
         lines.append("failure causes (non-zero exit, not REJECTED):")
         lines += ["  %4d  %s" % (n, c) for c, n in s["failure_causes"]]
