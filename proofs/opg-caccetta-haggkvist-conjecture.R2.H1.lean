@@ -39,19 +39,13 @@ theorem OMA.solution : OMA.R_opg_caccetta_haggkvist_conjecture_R2.H1 := by
     have h1 : Fintype.card V * r ≤
         ∑ a : V, ((Finset.univ : Finset V).bipartiteAbove G.Adj a).card := by
       rw [← Finset.card_univ, ← smul_eq_mul, ← Finset.sum_const]
-      refine Finset.sum_le_sum (fun a _ => ?_)
-      have hd := hdeg a
-      unfold outdegree at hd
-      simpa [Finset.bipartiteAbove] using hd
+      exact Finset.sum_le_sum fun a _ => hdeg a
     have h2 : ∑ b : V, ((Finset.univ : Finset V).bipartiteBelow G.Adj b).card ≤
         Fintype.card V * (r - 1) := by
       rw [← Finset.card_univ, ← smul_eq_mul, ← Finset.sum_const]
       refine Finset.sum_le_sum (fun b _ => ?_)
       have hb := hin b
-      have hb' : ((Finset.univ : Finset V).bipartiteBelow G.Adj b).card =
-          (Finset.univ.filter (fun v => G.Adj v b)).card := by
-        simp [Finset.bipartiteBelow]
-      rw [hb']
+      change (Finset.univ.filter (fun v => G.Adj v b)).card ≤ r-1
       omega
     have h3 : Fintype.card V * (r - 1) < Fintype.card V * r :=
       (Nat.mul_lt_mul_left hpos).mpr (by omega)
@@ -60,18 +54,12 @@ theorem OMA.solution : OMA.R_opg_caccetta_haggkvist_conjecture_R2.H1 := by
   have hlt : r < Fintype.card V := by
     have hsub : (Finset.univ.filter (fun w => G.Adj u w)) ⊆ Finset.univ.erase u := by
       intro w hw
-      rw [Finset.mem_filter] at hw
-      rw [Finset.mem_erase]
-      refine ⟨?_, Finset.mem_univ w⟩
-      rintro rfl
-      exact hloop _ hw.2
+      exact Finset.mem_erase.mpr ⟨fun eq => hloop u (eq ▸ (Finset.mem_filter.mp hw).2), Finset.mem_univ _⟩
     have hc := Finset.card_le_card hsub
     rw [Finset.card_erase_of_mem (Finset.mem_univ u), Finset.card_univ] at hc
     have hd := hdeg u
     unfold outdegree at hd
     omega
-  have h0 : finRotate 2 (0 : Fin 2) = 1 := by decide
-  have h1 : finRotate 2 (1 : Fin 2) = 0 := by decide
   refine ⟨2, ?_, le_refl 2, ![u, v], ?_, ?_⟩
   · refine Nat.succ_le_of_lt (Nat.lt_ceil.mpr ?_)
     have hrq : (0 : ℚ) < (r : ℚ) := by exact_mod_cast hr
@@ -79,8 +67,4 @@ theorem OMA.solution : OMA.R_opg_caccetta_haggkvist_conjecture_R2.H1 := by
     exact_mod_cast hlt
   · intro i j h
     fin_cases i <;> fin_cases j <;> simp_all
-  · refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-    · rw [h0]
-      exact huv
-    · rw [h1]
-      exact hvu
+  · exact Fin.forall_fin_two.mpr ⟨huv,hvu⟩
