@@ -19,32 +19,30 @@ has `totalDegree` sum `2 < 3` and defines an injective map `F : K^3 -> K^3`
 in characteristic 2), so `F '' X` and `F '' Xᶜ` are disjoint.
 -/
 
-namespace MO363158Disproof
-
 open Polynomial
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
-private abbrev R0 := Polynomial (ZMod 2)
-private abbrev F1 := FractionRing R0
-private abbrev R1 := Polynomial F1
-private abbrev K := FractionRing R1
+noncomputable abbrev R0 := Polynomial (ZMod 2)
+noncomputable abbrev F1 := FractionRing R0
+noncomputable abbrev R1 := Polynomial F1
+noncomputable abbrev K := FractionRing R1
 
-private lemma two_eq_zero_ZMod2 : (2 : ZMod 2) = 0 := rfl
+lemma two_eq_zero_ZMod2 : (2 : ZMod 2) = 0 := rfl
 
-private lemma two_eq_zero_R0 : (2 : R0) = 0 := by
+lemma two_eq_zero_R0 : (2 : R0) = 0 := by
   rw [← map_ofNat (Polynomial.C : ZMod 2 →+* R0) 2, two_eq_zero_ZMod2, map_zero]
 
-private lemma two_eq_zero_F1 : (2 : F1) = 0 := by
+lemma two_eq_zero_F1 : (2 : F1) = 0 := by
   rw [← map_ofNat (algebraMap R0 F1) 2, two_eq_zero_R0, map_zero]
 
-private lemma two_eq_zero_R1 : (2 : R1) = 0 := by
+lemma two_eq_zero_R1 : (2 : R1) = 0 := by
   rw [← map_ofNat (Polynomial.C : F1 →+* R1) 2, two_eq_zero_F1, map_zero]
 
-private lemma two_eq_zero_K : (2 : K) = 0 := by
+lemma two_eq_zero_K : (2 : K) = 0 := by
   rw [← map_ofNat (algebraMap R1 K) 2, two_eq_zero_R1, map_zero]
 
-private lemma sq_add_X_mul_sq_eq_zero {F : Type*} [Field F] (P Q : Polynomial F)
+lemma sq_add_X_mul_sq_eq_zero {F : Type*} [Field F] (P Q : Polynomial F)
     (h : P ^ 2 + Polynomial.X * Q ^ 2 = 0) : P = 0 ∧ Q = 0 := by
   by_cases hQ : Q = 0
   · subst hQ
@@ -65,9 +63,9 @@ private lemma sq_add_X_mul_sq_eq_zero {F : Type*} [Field F] (P Q : Polynomial F)
       Polynomial.natDegree_X, Polynomial.natDegree_pow] at hdeg
     omega
 
-private noncomputable def uF1 : F1 := algebraMap R0 F1 Polynomial.X
+noncomputable def uF1 : F1 := algebraMap R0 F1 Polynomial.X
 
-private lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b = 0 := by
+lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b = 0 := by
   obtain ⟨A, D1, hD1, rfl⟩ := IsFractionRing.div_surjective (A := R0) a
   obtain ⟨B, D2, hD2, rfl⟩ := IsFractionRing.div_surjective (A := R0) b
   have hD10 : D1 ≠ 0 := nonZeroDivisors.ne_zero hD1
@@ -95,7 +93,7 @@ private lemma F1_sq_indep (a b : F1) (h : a ^ 2 + uF1 * b ^ 2 = 0) : a = 0 ∧ b
   subst hA0 hB0
   simp
 
-private lemma coeff_sq_R1 (P : R1) :
+lemma coeff_sq_R1 (P : R1) :
     ∀ k : ℕ, (P ^ 2).coeff (2 * k + 1) = 0 ∧ (P ^ 2).coeff (2 * k) = (P.coeff k) ^ 2 := by
   refine Polynomial.induction_on' P ?_ ?_
   · intro p q hp hq k
@@ -127,7 +125,7 @@ private lemma coeff_sq_R1 (P : R1) :
       · omega
       · simp
 
-private lemma R1_sq_indep (A B C : R1)
+lemma R1_sq_indep (A B C : R1)
     (h : A ^ 2 + Polynomial.C uF1 * B ^ 2 + Polynomial.X * C ^ 2 = 0) :
     A = 0 ∧ B = 0 ∧ C = 0 := by
   have hC : C = 0 := by
@@ -150,10 +148,10 @@ private lemma R1_sq_indep (A B C : R1)
     exact ⟨Polynomial.ext fun k => (hall k).1, Polynomial.ext fun k => (hall k).2⟩
   exact ⟨hAB.1, hAB.2, rfl⟩
 
-private noncomputable def uK : K := algebraMap R1 K (Polynomial.C uF1)
-private noncomputable def vK : K := algebraMap R1 K Polynomial.X
+noncomputable def uK : K := algebraMap R1 K (Polynomial.C uF1)
+noncomputable def vK : K := algebraMap R1 K Polynomial.X
 
-private lemma K_sq_indep (a b c : K) (h : a ^ 2 + uK * b ^ 2 + vK * c ^ 2 = 0) :
+lemma K_sq_indep (a b c : K) (h : a ^ 2 + uK * b ^ 2 + vK * c ^ 2 = 0) :
     a = 0 ∧ b = 0 ∧ c = 0 := by
   obtain ⟨A, D1, hD1, rfl⟩ := IsFractionRing.div_surjective (A := R1) a
   obtain ⟨B, D2, hD2, rfl⟩ := IsFractionRing.div_surjective (A := R1) b
@@ -192,13 +190,13 @@ private lemma K_sq_indep (a b c : K) (h : a ^ 2 + uK * b ^ 2 + vK * c ^ 2 = 0) :
   subst hA0 hB0 hC0
   simp
 
-private lemma K_sq_add_sq (x y : K) : (x - y) ^ 2 = x ^ 2 + y ^ 2 := by
+lemma K_sq_add_sq (x y : K) : (x - y) ^ 2 = x ^ 2 + y ^ 2 := by
   have h2 : (2 : K) = 0 := two_eq_zero_K
   calc
     (x - y) ^ 2 = x ^ 2 - 2 * x * y + y ^ 2 := by ring
     _ = x ^ 2 + y ^ 2 := by rw [h2]; ring
 
-private lemma K_add_eq_zero_iff (x y : K) : x + y = 0 ↔ x = y := by
+lemma K_add_eq_zero_iff (x y : K) : x + y = 0 ↔ x = y := by
   have h2 : (2 : K) = 0 := two_eq_zero_K
   constructor
   · intro h
@@ -210,13 +208,11 @@ private lemma K_add_eq_zero_iff (x y : K) : x + y = 0 ↔ x = y := by
     subst h
     rw [← two_mul, h2, zero_mul]
 
-end MO363158Disproof
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_363158.main) := by
   intro hmain
-  let K := ULift MO363158Disproof.K
-  let u : K := ULift.up MO363158Disproof.uK
-  let v : K := ULift.up MO363158Disproof.vK
+  let K := ULift K
+  let u : K := ULift.up uK
+  let v : K := ULift.up vK
   let forms : Fin 3 → (Fin 3 → K) →ₗ[K] K := fun i =>
     { toFun := fun x => x i
       map_add' := fun _ _ => rfl
@@ -245,27 +241,27 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_363158.main) := by
       intro z
       simp [F, P, p0]
     rw [heval y, heval x] at h0
-    have h0' : (y 0).down ^ 2 + MO363158Disproof.uK * (y 1).down ^ 2 +
-        MO363158Disproof.vK * (y 2).down ^ 2 =
-        (x 0).down ^ 2 + MO363158Disproof.uK * (x 1).down ^ 2 +
-        MO363158Disproof.vK * (x 2).down ^ 2 :=
+    have h0' : (y 0).down ^ 2 + uK * (y 1).down ^ 2 +
+        vK * (y 2).down ^ 2 =
+        (x 0).down ^ 2 + uK * (x 1).down ^ 2 +
+        vK * (x 2).down ^ 2 :=
       congr_arg ULift.down h0
     have hdiff : ((x 0).down - (y 0).down) ^ 2 +
-        MO363158Disproof.uK * ((x 1).down - (y 1).down) ^ 2 +
-        MO363158Disproof.vK * ((x 2).down - (y 2).down) ^ 2 = 0 := by
-      rw [MO363158Disproof.K_sq_add_sq, MO363158Disproof.K_sq_add_sq,
-        MO363158Disproof.K_sq_add_sq]
-      have hadd := (MO363158Disproof.K_add_eq_zero_iff _ _).mpr h0'.symm
+        uK * ((x 1).down - (y 1).down) ^ 2 +
+        vK * ((x 2).down - (y 2).down) ^ 2 = 0 := by
+      rw [K_sq_add_sq, K_sq_add_sq,
+        K_sq_add_sq]
+      have hadd := (K_add_eq_zero_iff _ _).mpr h0'.symm
       calc
         (x 0).down ^ 2 + (y 0).down ^ 2 +
-            MO363158Disproof.uK * ((x 1).down ^ 2 + (y 1).down ^ 2) +
-            MO363158Disproof.vK * ((x 2).down ^ 2 + (y 2).down ^ 2) =
-            ((x 0).down ^ 2 + MO363158Disproof.uK * (x 1).down ^ 2 +
-              MO363158Disproof.vK * (x 2).down ^ 2) +
-            ((y 0).down ^ 2 + MO363158Disproof.uK * (y 1).down ^ 2 +
-              MO363158Disproof.vK * (y 2).down ^ 2) := by ring
+            uK * ((x 1).down ^ 2 + (y 1).down ^ 2) +
+            vK * ((x 2).down ^ 2 + (y 2).down ^ 2) =
+            ((x 0).down ^ 2 + uK * (x 1).down ^ 2 +
+              vK * (x 2).down ^ 2) +
+            ((y 0).down ^ 2 + uK * (y 1).down ^ 2 +
+              vK * (y 2).down ^ 2) := by ring
         _ = 0 := hadd
-    obtain ⟨h00, h11, h22⟩ := MO363158Disproof.K_sq_indep _ _ _ hdiff
+    obtain ⟨h00, h11, h22⟩ := K_sq_indep _ _ _ hdiff
     have hxy : x = y := by
       funext i
       fin_cases i
