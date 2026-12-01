@@ -297,12 +297,6 @@ def residueEquiv (h : Function.Surjective (constant ι)) :
 def uniformizer (x : K) (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
     ring ι := ofPower ι PowerSeries.X x hx
 
-theorem uniformizer_ne_zero (x : K)
-    (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
-    uniformizer ι x hx ≠ 0 := by
-  intro hzero
-  exact (PowerSeries.X_ne_zero (R := ℂ))
-    (by simpa [uniformizer] using congrArg (toPower ι) hzero)
 
 theorem uniformizer_residue_zero (h : Function.Surjective (constant ι)) (x : K)
     (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
@@ -340,47 +334,10 @@ theorem liftX_eq :
 
 def parameter : intRing L := uniformizer _ (baseLift L RatFunc.X) (liftX_eq L)
 
-theorem parameter_ne_zero : parameter L ≠ 0 := uniformizer_ne_zero _ _ (liftX_eq L)
 
 theorem parameter_residue_zero : IsLocalRing.residue (intRing L) (parameter L) = 0 :=
   uniformizer_residue_zero _ (intRing_constant_surjective L) _ (liftX_eq L)
 
-theorem parameter_nonunit : ¬ IsUnit (parameter L) := by
-  intro h
-  have hu := h.map (IsLocalRing.residue (intRing L))
-  rw [parameter_residue_zero] at hu
-  exact not_isUnit_zero hu
-
-@[simp] theorem parameter_algebraMap :
-    algebraMap (intRing L) L (parameter L) = baseLift L RatFunc.X := rfl
-
-instance : Algebra (intRing L) (PowerSeries ℂ) := (toPower (fieldEmbedding L)).toAlgebra
-
-instance : Algebra (intRing L) (LaurentSeries ℂ) :=
-  ((fieldEmbedding L).comp (intRing L).toSubring.subtype).toAlgebra
-
-instance : IsScalarTower (intRing L) L (LaurentSeries ℂ) :=
-  IsScalarTower.of_algebraMap_eq (R := intRing L) (S := L) (A := LaurentSeries ℂ) fun _ => rfl
-
-instance : IsScalarTower (intRing L) (PowerSeries ℂ) (LaurentSeries ℂ) :=
-  IsScalarTower.of_algebraMap_eq fun x => (toPower_coe (fieldEmbedding L) x).symm
-
-instance : IsLocalHom (algebraMap (intRing L) (PowerSeries ℂ)) where
-  map_nonunit x hx := by
-    by_contra h
-    have hm : x ∈ IsLocalRing.maximalIdeal (intRing L) := h
-    rw [← IsLocalRing.ker_eq_maximalIdeal (constant (fieldEmbedding L))
-      (intRing_constant_surjective L),
-      RingHom.mem_ker] at hm
-    have hu := hx.map (PowerSeries.constantCoeff (R := ℂ))
-    change IsUnit (constant (fieldEmbedding L) x) at hu
-    exact not_isUnit_zero (hm ▸ hu)
-
-instance : Module.FaithfullyFlat (intRing L) (PowerSeries ℂ) := by
-  have : Module.Flat (intRing L) (PowerSeries ℂ) := by
-    rw [Module.Flat.flat_iff_torsion_eq_bot_of_isBezout, ← Submodule.isTorsionFree_iff_torsion_eq_bot]
-    exact Module.isTorsionFree_iff_algebraMap_injective.mpr (toPower_injective (fieldEmbedding L))
-  exact Module.FaithfullyFlat.of_flat_of_isLocalHom
 
 theorem intRing_intersection (z : PowerSeries ℂ)
     (hz : algebraMap (PowerSeries ℂ) (LaurentSeries ℂ) z ∈
