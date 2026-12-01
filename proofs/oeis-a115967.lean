@@ -1,13 +1,11 @@
 import OMAStatements.S_oeis_a115967
-import Mathlib
 
 open PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a115967.main := by
   intro S G hS h0 hG n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have s : (3-8*X-12*X^2)*G - 1 = S + S := by linear_combination (2*S+1)*hG - 4*G*hS
-  have hL : ((3-8*X-12*X^2)*G - 1)^2 = 4*(1-2*X-3*X^2) := by
-    linear_combination 4*hS + ((3-8*X-12*X^2)*G - 1 + 2*S)*s
+  have s : (3-8*X-12*X^2)*G - 1 = S + S := by grind
+  have hL : ((3-8*X-12*X^2)*G - 1)^2 = 4*(1-2*X-3*X^2) := by grind
   have h := congrArg (derivative ℚ) hL
   simp only [← map_ofNat (C (R := ℚ))] at h
   simp [Derivation.leibniz, pow_succ] at h
