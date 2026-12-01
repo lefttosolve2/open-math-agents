@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a094926
--- oeis-a094926: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
 
 /-!
 # The hexagonal spiral asymptotics, OEIS A094926 and A094925
@@ -110,12 +108,8 @@ private theorem inj_pos : Function.Injective pos := by
   rw [hr] at hs
   omega
 
-
 /- Recover the shell and the traversal order of the neighbor program. -/
-/-- The expanded triangle after r rings, in axial lattice coordinates. -/
-private def inside (r u v : ℤ) : Prop :=
-  -r ≤ u ∧ u ≤ r+1 ∧ -r ≤ v ∧ v ≤ r+1 ∧ -r ≤ u+v ∧ u+v ≤ r+1
-
+/- Exclude short chords other than the predecessor edge. -/
 private theorem gap_side (r s t : ℤ) (_hr : 0 ≤ r) (hs : 0 ≤ s) (ht : t ≤ 6*r+2)
     (h : s+1<t) (ha : corner r s ∈ neighbors (corner r t)) : r ≤ t-s := by
   rw [adjacent_iff] at ha
@@ -155,7 +149,6 @@ private theorem gap {i j : ℕ} (hij : i+1<j) (ha : pos i ∈ neighbors (pos j))
   unfold ix at he ht
   have result : (layer j:ℤ) ≤ (j:ℤ)-i := by nlinarith [Nat.cast_nonneg (α:=ℤ) (layer i)]
   omega
-
 
 /- Normalize the recurrence and bound its nonnegative additional terms. -/
 private noncomputable def q : ℝ := (Real.sqrt 5-1)/2
@@ -251,7 +244,6 @@ private theorem err_le (seed : Bool) (n : ℕ) : error seed n ≤ 6*q^(layer (n+
       simp only [sum_const,nsmul_eq_mul]
       have hc : ((older n).card:ℝ) ≤ 6 := by exact_mod_cast older_card n
       nlinarith only [mul_le_mul_of_nonneg_right hc (mul_nonneg hp hm)]
-
 
 /- The layer weights and the absolute first differences are summable. -/
 private noncomputable def weight (n : ℕ) : ℝ := 6*q^(layer (n+1))
@@ -380,7 +372,6 @@ theorem finish : type_of% @OMA.S_oeis_a094926.main := by
   have hp : 0<phi := by unfold phi; positivity
   refine ⟨limit false,c/phi,div_pos hc hp,?_⟩
   simpa only [pow_succ,div_mul_eq_div_div] using h.div_const phi
-
 
 /- A bound on a tail of weights gives a numerical enclosure. -/
 end HexSpiral
