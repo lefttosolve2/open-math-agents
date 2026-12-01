@@ -60,7 +60,7 @@ statement_batched() {
 }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
 check_upstream_submission() {
-  local file="$1" dependency check_dependency=false check_file=true proof=false result attempt
+  local file="$1" dependency check_dependency=false check_file=true proof=false result attempt err
   case "$file" in
     proofs/*) proof=true ;;
     reductions/*) check_file=false ;;
@@ -80,6 +80,7 @@ print(d.get("prerequisite") or "")' "$file" < "$STATE/verdict.json") || return 1
 
   # Use the contributor's token and the canonical main ref for both lookups.
   for attempt in 1 2 3; do
+    err="$STATE/preflight.err"
     result=$(gh api graphql -f query='query($owner:String!, $name:String!, $path:String!, $parent:String!, $checkParent:Boolean!, $checkFile:Boolean!, $proof:Boolean!) {
       repository(owner:$owner,name:$name) {
         main:ref(qualifiedName:"refs/heads/main") { target { oid } }
@@ -99,7 +100,8 @@ print(d.get("prerequisite") or "")' "$file" < "$STATE/verdict.json") || return 1
         elif $proof and .object.__typename == \"Blob\"
           and (.object.isTruncated == true or .object.text == null)
           and (.main.target.oid | test(\"^[0-9a-f]{40}$\")) then \"git:\" + .main.target.oid
-        else empty end" 2>/dev/null) || result=""
+        else empty end" 2>"$err") || result=""
+    if [[ -z "$result" ]] && grep -qE 'gh auth login|HTTP 401' "$err"; then rm -f "$err"; echo unauthenticated; return; fi
     case "$result" in
       wait) printf 'wait %s\n' "$dependency"; return ;;
       clear|duplicate) printf '%s\n' "$result"; return ;;
@@ -656,6 +658,7 @@ submit)
   if [[ "$PREFLIGHT" == "wait "* ]]; then
     die "Your file passed locally. Wait for ${PREFLIGHT#wait } to merge into upstream main, then run tools/oma.sh submit $ID again. Do not open the pull request before: a proof filed before its statement or reduction is on main is rejected for good and closed."
   fi
+  if [[ "$PREFLIGHT" == unauthenticated ]]; then die "gh is not signed in: ask your owner to run gh auth login"; fi
   read -r RULE NEWLEN OLDLEN <<< "$PREFLIGHT"
   BR=$(submission_branch "$ID")
   if [[ "$RULE" == git ]]; then
