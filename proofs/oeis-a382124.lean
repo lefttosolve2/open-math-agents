@@ -10,20 +10,20 @@ namespace OMA.P_oeis_a382124
 open OMA.S_oeis_a382124
 
 /-- Cauchy convolution of two sequences over `ℚ`. -/
-private def convQ (f g : ℕ → ℚ) (n : ℕ) : ℚ :=
+private def cq (f g : ℕ → ℚ) (n : ℕ) : ℚ :=
   ∑ i ∈ Finset.range (n + 1), f i * g (n - i)
 
 /-- Cauchy convolution of two sequences over `ℕ`. -/
-private def convN (f g : ℕ → ℕ) (n : ℕ) : ℕ :=
+private def cn (f g : ℕ → ℕ) (n : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (n + 1), f i * g (n - i)
 
-private lemma convQ_cast (f g : ℕ → ℕ) (n : ℕ) :
-    convQ (fun k => (f k : ℚ)) (fun k => (g k : ℚ)) n = (convN f g n : ℚ) := by
-  unfold convQ convN
+private lemma cqc2 (f g : ℕ → ℕ) (n : ℕ) :
+    cq (fun k => (f k : ℚ)) (fun k => (g k : ℚ)) n = (cn f g n : ℚ) := by
+  unfold cq cn
   push_cast
   rfl
 
-private lemma expLogSeq_succ_Icc (u : ℕ → ℚ) (n : ℕ) :
+private lemma esI (u : ℕ → ℚ) (n : ℕ) :
     expLogSeq u (n + 1) =
       (∑ k ∈ Finset.Icc 1 (n + 1), u k * expLogSeq u (n + 1 - k)) / ((n + 1 : ℕ) : ℚ) := by
   rw [expLogSeq]
@@ -37,7 +37,7 @@ private lemma expLogSeq_succ_Icc (u : ℕ → ℚ) (n : ℕ) :
     rw [show n + 1 - (k + 1) = n - k by omega]
 
 /-- `expLogSeq u n` only depends on `u k` for `1 ≤ k ≤ n`. -/
-private lemma expLogSeq_congr {u v : ℕ → ℚ} (n : ℕ)
+private lemma ecg {u v : ℕ → ℚ} (n : ℕ)
     (h : ∀ k, 1 ≤ k → k ≤ n → u k = v k) :
     expLogSeq u n = expLogSeq v n := by
   induction n using Nat.strong_induction_on with
@@ -45,17 +45,17 @@ private lemma expLogSeq_congr {u v : ℕ → ℚ} (n : ℕ)
     cases n with
     | zero => simp [expLogSeq]
     | succ m =>
-      rw [expLogSeq_succ_Icc, expLogSeq_succ_Icc]
+      rw [esI, esI]
       congr 1
       apply Finset.sum_congr rfl
       intro k hk
       rw [Finset.mem_Icc] at hk
       rw [h k hk.1 hk.2, ih (m + 1 - k) (by omega) (fun j hj1 hj2 => h j hj1 (by omega))]
 
-/-- Helper for `expLogSeq_conv`: shifting the `k`-weighted sum. -/
-private lemma sum_weighted_conv (u : ℕ → ℚ) (g : ℕ → ℚ) (n : ℕ) :
+/-- Helper for `ecv`: shifting the `k`-weighted sum. -/
+private lemma swc (u : ℕ → ℚ) (g : ℕ → ℚ) (n : ℕ) :
     ∑ i ∈ Finset.range (n + 1), ((i : ℚ) * expLogSeq u i) * g (n - i) =
-      ∑ k ∈ Finset.Icc 1 n, u k * convQ (expLogSeq u) g (n - k) := by
+      ∑ k ∈ Finset.Icc 1 n, u k * cq (expLogSeq u) g (n - k) := by
   have h1 : ∑ i ∈ Finset.range (n + 1), ((i : ℚ) * expLogSeq u i) * g (n - i) =
       ∑ i ∈ Finset.Icc 1 n,
         (∑ k ∈ Finset.Icc 1 i, u k * expLogSeq u (i - k)) * g (n - i) := by
@@ -73,7 +73,7 @@ private lemma sum_weighted_conv (u : ℕ → ℚ) (g : ℕ → ℚ) (n : ℕ) :
       simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
       have hmul : ((m + 1 : ℕ) : ℚ) * expLogSeq u (m + 1) =
           ∑ k ∈ Finset.Icc 1 (m + 1), u k * expLogSeq u (m + 1 - k) := by
-        rw [expLogSeq_succ_Icc]
+        rw [esI]
         have hnz : ((m + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
         field_simp
       rw [hmul]
@@ -95,7 +95,7 @@ private lemma sum_weighted_conv (u : ℕ → ℚ) (g : ℕ → ℚ) (n : ℕ) :
   have hfilt : (Finset.Icc 1 n).filter (fun i => k ≤ i) = Finset.Icc k n := by
     ext i; simp only [Finset.mem_filter, Finset.mem_Icc]; omega
   rw [hfilt]
-  unfold convQ
+  unfold cq
   rw [Finset.mul_sum]
   symm
   apply Finset.sum_bij (fun r _ => k + r)
@@ -108,8 +108,8 @@ private lemma sum_weighted_conv (u : ℕ → ℚ) (g : ℕ → ℚ) (n : ℕ) :
     rw [show k + r - k = r by omega, show n - (k + r) = n - k - r by omega]
     ring
 
-private lemma convQ_comm (f g : ℕ → ℚ) (n : ℕ) : convQ f g n = convQ g f n := by
-  unfold convQ
+private lemma cqc (f g : ℕ → ℚ) (n : ℕ) : cq f g n = cq g f n := by
+  unfold cq
   apply Finset.sum_bij (fun i _ => n - i)
   · intro i hi; rw [Finset.mem_range] at hi ⊢; omega
   · intro i1 h1 i2 h2 heq; rw [Finset.mem_range] at h1 h2; omega
@@ -119,22 +119,22 @@ private lemma convQ_comm (f g : ℕ → ℚ) (n : ℕ) : convQ f g n = convQ g f
     rw [show n - (n - i) = i by omega, mul_comm]
 
 /-- Key multiplication identity for `expLogSeq`:
-`convQ (expLogSeq u) (expLogSeq v) = expLogSeq (u + v)`. -/
-private lemma expLogSeq_conv (u v : ℕ → ℚ) :
-    ∀ n : ℕ, convQ (expLogSeq u) (expLogSeq v) n = expLogSeq (fun k => u k + v k) n := by
+`cq (expLogSeq u) (expLogSeq v) = expLogSeq (u + v)`. -/
+private lemma ecv (u v : ℕ → ℚ) :
+    ∀ n : ℕ, cq (expLogSeq u) (expLogSeq v) n = expLogSeq (fun k => u k + v k) n := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => simp [convQ, expLogSeq]
+    | zero => simp [cq, expLogSeq]
     | succ m =>
       have hnz : ((m + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      suffices hmul : ((m + 1 : ℕ) : ℚ) * convQ (expLogSeq u) (expLogSeq v) (m + 1) =
+      suffices hmul : ((m + 1 : ℕ) : ℚ) * cq (expLogSeq u) (expLogSeq v) (m + 1) =
           ∑ k ∈ Finset.Icc 1 (m + 1), (u k + v k) * expLogSeq (fun j => u j + v j) (m + 1 - k) by
-        rw [expLogSeq_succ_Icc]
+        rw [esI]
         rw [eq_div_iff hnz, mul_comm]
         exact hmul
-      have hsplit : ((m + 1 : ℕ) : ℚ) * convQ (expLogSeq u) (expLogSeq v) (m + 1) =
+      have hsplit : ((m + 1 : ℕ) : ℚ) * cq (expLogSeq u) (expLogSeq v) (m + 1) =
           (∑ i ∈ Finset.range (m + 2), ((i : ℚ) * expLogSeq u i) * expLogSeq v (m + 1 - i)) +
           (∑ i ∈ Finset.range (m + 2), ((i : ℚ) * expLogSeq v i) * expLogSeq u (m + 1 - i)) := by
         have hrev : ∑ i ∈ Finset.range (m + 2), ((i : ℚ) * expLogSeq v i) * expLogSeq u (m + 1 - i) =
@@ -147,7 +147,7 @@ private lemma expLogSeq_conv (u v : ℕ → ℚ) :
           · intro i hi; rw [Finset.mem_range] at hi
             rw [show m + 1 - (m + 1 - i) = i by omega]; ring
         rw [hrev, ← Finset.sum_add_distrib]
-        unfold convQ
+        unfold cq
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro i hi
@@ -159,17 +159,17 @@ private lemma expLogSeq_conv (u v : ℕ → ℚ) :
                 rw [hadd]
           _ = ((i : ℚ) * expLogSeq u i) * expLogSeq v (m + 1 - i) +
                 expLogSeq u i * (((m + 1 - i : ℕ) : ℚ) * expLogSeq v (m + 1 - i)) := by ring
-      rw [hsplit, sum_weighted_conv u (expLogSeq v) (m + 1), sum_weighted_conv v (expLogSeq u) (m + 1)]
+      rw [hsplit, swc u (expLogSeq v) (m + 1), swc v (expLogSeq u) (m + 1)]
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro k hk
       rw [Finset.mem_Icc] at hk
-      rw [convQ_comm (expLogSeq v) (expLogSeq u) (m + 1 - k)]
+      rw [cqc (expLogSeq v) (expLogSeq u) (m + 1 - k)]
       rw [ih (m + 1 - k) (by omega)]
       ring
 
 /-- Indicator sequence `1_{d ∣ n}` is `expLogSeq` of `k ↦ if d ∣ k then d else 0`. -/
-private lemma expLogSeq_dvd_ind (d : ℕ) (hd : 1 ≤ d) :
+private lemma edi (d : ℕ) (hd : 1 ≤ d) :
     ∀ n : ℕ, expLogSeq (fun k => if d ∣ k then (d : ℚ) else 0) n = if d ∣ n then 1 else 0 := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -177,7 +177,7 @@ private lemma expLogSeq_dvd_ind (d : ℕ) (hd : 1 ≤ d) :
     cases n with
     | zero => simp [expLogSeq]
     | succ m =>
-      rw [expLogSeq_succ_Icc]
+      rw [esI]
       have hnz : ((m + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       rw [div_eq_iff hnz]
       have hsub : ∑ k ∈ Finset.Icc 1 (m + 1),
@@ -234,7 +234,7 @@ private lemma expLogSeq_dvd_ind (d : ℕ) (hd : 1 ≤ d) :
         · simp [hdk]
 
 /-- Iterated integer-valued `expLogSeq` for `c * d * 1_{d ∣ k}`. -/
-private lemma expLogSeq_nat_single (d c : ℕ) (hd : 1 ≤ d) :
+private lemma ens (d c : ℕ) (hd : 1 ≤ d) :
     ∃ f : ℕ → ℕ, ∀ n, expLogSeq (fun k => if d ∣ k then ((d * c : ℕ) : ℚ) else 0) n = (f n : ℚ) := by
   induction c with
   | zero =>
@@ -248,26 +248,26 @@ private lemma expLogSeq_nat_single (d c : ℕ) (hd : 1 ≤ d) :
         simp [expLogSeq]
   | succ c ih =>
     rcases ih with ⟨f, hf⟩
-    refine ⟨convN f (fun n => if d ∣ n then 1 else 0), ?_⟩
+    refine ⟨cn f (fun n => if d ∣ n then 1 else 0), ?_⟩
     intro n
-    rw [← convQ_cast]
-    have h1 : convQ (fun k => (f k : ℚ)) (fun k => ((if d ∣ k then 1 else 0 : ℕ) : ℚ)) n =
-        convQ (expLogSeq (fun k => if d ∣ k then ((d * c : ℕ) : ℚ) else 0))
+    rw [← cqc2]
+    have h1 : cq (fun k => (f k : ℚ)) (fun k => ((if d ∣ k then 1 else 0 : ℕ) : ℚ)) n =
+        cq (expLogSeq (fun k => if d ∣ k then ((d * c : ℕ) : ℚ) else 0))
               (expLogSeq (fun k => if d ∣ k then (d : ℚ) else 0)) n := by
-      unfold convQ
+      unfold cq
       apply Finset.sum_congr rfl
       intro i _
-      rw [hf i, expLogSeq_dvd_ind d hd (n - i)]
+      rw [hf i, edi d hd (n - i)]
       by_cases hdiv : d ∣ n - i <;> simp [hdiv]
-    rw [h1, expLogSeq_conv]
-    apply expLogSeq_congr n
+    rw [h1, ecv]
+    apply ecg n
     intro k _ _
     by_cases hdk : d ∣ k
     · simp only [if_pos hdk]; push_cast; ring
     · simp [hdk]
 
 /-- Any finite Euler product with `ℕ` exponents has `ℕ` coefficients. -/
-private lemma expLogSeq_euler_nat (c : ℕ → ℕ) (N : ℕ) :
+private lemma een (c : ℕ → ℕ) (N : ℕ) :
     ∃ f : ℕ → ℕ, ∀ n,
       expLogSeq (fun k => ∑ d ∈ Finset.Icc 1 N, if d ∣ k then ((d * c d : ℕ) : ℚ) else 0) n = (f n : ℚ) := by
   induction N with
@@ -279,19 +279,19 @@ private lemma expLogSeq_euler_nat (c : ℕ → ℕ) (N : ℕ) :
     | succ m => simp [expLogSeq]
   | succ N ih =>
     rcases ih with ⟨f, hf⟩
-    rcases expLogSeq_nat_single (N + 1) (c (N + 1)) (by omega) with ⟨g, hg⟩
-    refine ⟨convN f g, ?_⟩
+    rcases ens (N + 1) (c (N + 1)) (by omega) with ⟨g, hg⟩
+    refine ⟨cn f g, ?_⟩
     intro n
-    rw [← convQ_cast]
-    have h1 : convQ (fun k => (f k : ℚ)) (fun k => (g k : ℚ)) n =
-        convQ (expLogSeq (fun k => ∑ d ∈ Finset.Icc 1 N, if d ∣ k then ((d * c d : ℕ) : ℚ) else 0))
+    rw [← cqc2]
+    have h1 : cq (fun k => (f k : ℚ)) (fun k => (g k : ℚ)) n =
+        cq (expLogSeq (fun k => ∑ d ∈ Finset.Icc 1 N, if d ∣ k then ((d * c d : ℕ) : ℚ) else 0))
               (expLogSeq (fun k => if N + 1 ∣ k then (((N + 1) * c (N + 1) : ℕ) : ℚ) else 0)) n := by
-      unfold convQ
+      unfold cq
       apply Finset.sum_congr rfl
       intro i _
       rw [hf i, hg (n - i)]
-    rw [h1, expLogSeq_conv]
-    apply expLogSeq_congr n
+    rw [h1, ecv]
+    apply ecg n
     intro k _ _
     have hIcc : Finset.Icc 1 (N + 1) = insert (N + 1) (Finset.Icc 1 N) := by
       ext d; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
@@ -299,46 +299,46 @@ private lemma expLogSeq_euler_nat (c : ℕ → ℕ) (N : ℕ) :
     rw [hIcc, Finset.sum_insert hnot, add_comm]
 
 /-- Prime-power Euler exponent `c_{p^k}` for `A382124`. -/
-private def cPP (p k : ℕ) : ℕ :=
+private def cpp2 (p k : ℕ) : ℕ :=
   if k = 0 then 1
   else if p = 2 then 2 ^ (k + 1) - 1
   else (∑ i ∈ Finset.range (k + 1), p ^ i) + (∑ i ∈ Finset.range k, p ^ i)
 
 /-- Explicit multiplicative Euler exponent `c(n)` for `A382124`. -/
-private def cSeq (n : ℕ) : ℕ :=
-  if n = 0 then 0 else ∏ p ∈ n.primeFactors, cPP p (n.factorization p)
+private def cs (n : ℕ) : ℕ :=
+  if n = 0 then 0 else ∏ p ∈ n.primeFactors, cpp2 p (n.factorization p)
 
-private lemma sigma_eq_arith (n : ℕ) : sigma n = ArithmeticFunction.sigma 1 n := by
+private lemma sea (n : ℕ) : sigma n = ArithmeticFunction.sigma 1 n := by
   unfold sigma; simp [ArithmeticFunction.sigma_apply]
 
-private lemma sigma_prime_pow (p k : ℕ) (hp : p.Prime) :
+private lemma spp (p k : ℕ) (hp : p.Prime) :
     sigma (p ^ k) = ∑ i ∈ Finset.range (k + 1), p ^ i := by
-  rw [sigma_eq_arith]
+  rw [sea]
   simpa using ArithmeticFunction.sigma_apply_prime_pow (k := 1) hp (i := k)
 
-private lemma sigma_two_pow (k : ℕ) : sigma (2 ^ k) = 2 ^ (k + 1) - 1 := by
-  rw [sigma_prime_pow 2 k Nat.prime_two]
+private lemma stp (k : ℕ) : sigma (2 ^ k) = 2 ^ (k + 1) - 1 := by
+  rw [spp 2 k Nat.prime_two]
   have h : (∑ i ∈ Finset.range (k + 1), 2 ^ i) + 1 = 2 ^ (k + 1) := by
     induction k with
     | zero => simp
     | succ k ih => rw [Finset.sum_range_succ]; omega
   omega
 
-private lemma cSeq_one : cSeq 1 = 1 := by simp [cSeq]
+private lemma cs1 : cs 1 = 1 := by simp [cs]
 
-private lemma cSeq_prime_pow (p k : ℕ) (hp : p.Prime) :
-    cSeq (p ^ k) = cPP p k := by
+private lemma cpp (p k : ℕ) (hp : p.Prime) :
+    cs (p ^ k) = cpp2 p k := by
   cases k with
-  | zero => simp [cSeq, cPP]
+  | zero => simp [cs, cpp2]
   | succ k' =>
-    unfold cSeq
+    unfold cs
     have hnz : p ^ (k' + 1) ≠ 0 := pow_ne_zero _ hp.ne_zero
     rw [if_neg hnz, Nat.primeFactors_pow p (by omega), hp.primeFactors, Finset.prod_singleton,
         hp.factorization_pow, Finsupp.single_eq_same]
 
-private lemma cSeq_mul_coprime {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hcop : Nat.Coprime a b) :
-    cSeq (a * b) = cSeq a * cSeq b := by
-  unfold cSeq
+private lemma cmc {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hcop : Nat.Coprime a b) :
+    cs (a * b) = cs a * cs b := by
+  unfold cs
   rw [if_neg (mul_ne_zero ha hb), if_neg ha, if_neg hb]
   rw [Nat.primeFactors_mul ha hb, Finset.prod_union hcop.disjoint_primeFactors]
   congr 1
@@ -357,20 +357,20 @@ private lemma cSeq_mul_coprime {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hcop :
       exact hnp (by simpa [Nat.support_factorization] using Finsupp.mem_support_iff.mpr hne)
     rw [Nat.factorization_mul ha hb, Finsupp.coe_add, Pi.add_apply, hfa, zero_add]
 
-private lemma sum_div_two_pow (k : ℕ) :
-    3 * (∑ d ∈ (2 ^ k).divisors, d * cSeq d) = sigma (2 ^ k) * sigma (2 * 2 ^ k) := by
+private lemma sdt (k : ℕ) :
+    3 * (∑ d ∈ (2 ^ k).divisors, d * cs d) = sigma (2 ^ k) * sigma (2 * 2 ^ k) := by
   rw [Nat.divisors_prime_pow Nat.prime_two, Finset.sum_map]
   simp only [Function.Embedding.coeFn_mk]
-  have h1 : ∀ m : ℕ, ∑ j ∈ Finset.range (m + 1), 2 ^ j * cSeq (2 ^ j) =
-      ∑ j ∈ Finset.range (m + 1), 2 ^ j * cPP 2 j := fun m =>
-    Finset.sum_congr rfl (fun j _ => by rw [cSeq_prime_pow 2 j Nat.prime_two])
-  rw [h1 k, show 2 * 2 ^ k = 2 ^ (k + 1) by ring, sigma_two_pow k, sigma_two_pow (k + 1)]
+  have h1 : ∀ m : ℕ, ∑ j ∈ Finset.range (m + 1), 2 ^ j * cs (2 ^ j) =
+      ∑ j ∈ Finset.range (m + 1), 2 ^ j * cpp2 2 j := fun m =>
+    Finset.sum_congr rfl (fun j _ => by rw [cpp 2 j Nat.prime_two])
+  rw [h1 k, show 2 * 2 ^ k = 2 ^ (k + 1) by ring, stp k, stp (k + 1)]
   clear h1
   induction k with
-  | zero => simp [cPP]
+  | zero => simp [cpp2]
   | succ k ih =>
     rw [Finset.sum_range_succ, mul_add, ih]
-    have hcpp : cPP 2 (k + 1) = 2 ^ (k + 2) - 1 := by simp [cPP]
+    have hcpp : cpp2 2 (k + 1) = 2 ^ (k + 2) - 1 := by simp [cpp2]
     rw [hcpp]
     have hge1 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ _ (by decide)
     have hge2 : 1 ≤ 2 ^ (k + 2) := Nat.one_le_pow _ _ (by decide)
@@ -378,40 +378,40 @@ private lemma sum_div_two_pow (k : ℕ) :
     zify [hge1, hge2, hge3]
     ring
 
-private lemma sum_div_odd_prime_pow (p k : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
-    3 * (∑ d ∈ (p ^ k).divisors, d * cSeq d) = sigma (p ^ k) * sigma (2 * p ^ k) := by
+private lemma sdo (p k : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
+    3 * (∑ d ∈ (p ^ k).divisors, d * cs d) = sigma (p ^ k) * sigma (2 * p ^ k) := by
   have hcop2 : Nat.Coprime 2 (p ^ k) :=
     (Nat.prime_two.coprime_iff_not_dvd.mpr (fun hd => hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp hd).symm)).pow_right k
   have hsig2 : sigma (2 * p ^ k) = 3 * sigma (p ^ k) := by
-    rw [sigma_eq_arith, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2,
-        ← sigma_eq_arith, ← sigma_eq_arith]
+    rw [sea, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2,
+        ← sea, ← sea]
     have hs2 : sigma 2 = 3 := by decide
     rw [hs2]
   rw [hsig2]
-  suffices hsq : ∑ d ∈ (p ^ k).divisors, d * cSeq d = sigma (p ^ k) ^ 2 by
+  suffices hsq : ∑ d ∈ (p ^ k).divisors, d * cs d = sigma (p ^ k) ^ 2 by
     rw [hsq]; ring
   rw [Nat.divisors_prime_pow hp, Finset.sum_map]
   simp only [Function.Embedding.coeFn_mk]
-  have h1 : ∑ j ∈ Finset.range (k + 1), p ^ j * cSeq (p ^ j) =
-      ∑ j ∈ Finset.range (k + 1), p ^ j * cPP p j :=
-    Finset.sum_congr rfl (fun j _ => by rw [cSeq_prime_pow p j hp])
+  have h1 : ∑ j ∈ Finset.range (k + 1), p ^ j * cs (p ^ j) =
+      ∑ j ∈ Finset.range (k + 1), p ^ j * cpp2 p j :=
+    Finset.sum_congr rfl (fun j _ => by rw [cpp p j hp])
   rw [h1]
   clear hcop2 hsig2 h1
   induction k with
   | zero =>
-    rw [sigma_prime_pow p 0 hp]
-    simp [cPP]
+    rw [spp p 0 hp]
+    simp [cpp2]
   | succ k ih =>
-    rw [Finset.sum_range_succ, ih, sigma_prime_pow p (k + 1) hp, sigma_prime_pow p k hp]
-    have hcpp : cPP p (k + 1) =
+    rw [Finset.sum_range_succ, ih, spp p (k + 1) hp, spp p k hp]
+    have hcpp : cpp2 p (k + 1) =
         (∑ i ∈ Finset.range (k + 2), p ^ i) + (∑ i ∈ Finset.range (k + 1), p ^ i) := by
-      simp [cPP, hp2]
+      simp [cpp2, hp2]
     rw [hcpp, Finset.sum_range_succ (fun i => p ^ i) (k + 1)]
     ring
 
-/-- Core identity: `3 * ∑_{d ∣ n} d * cSeq d = σ(n) * σ(2n)` for every `n ≥ 1`. -/
-private lemma three_mul_sum_div_cSeq :
-    ∀ n : ℕ, 1 ≤ n → 3 * (∑ d ∈ n.divisors, d * cSeq d) = sigma n * sigma (2 * n) := by
+/-- Core identity: `3 * ∑_{d ∣ n} d * cs d = σ(n) * σ(2n)` for every `n ≥ 1`. -/
+private lemma tmc :
+    ∀ n : ℕ, 1 ≤ n → 3 * (∑ d ∈ n.divisors, d * cs d) = sigma n * sigma (2 * n) := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -420,7 +420,7 @@ private lemma three_mul_sum_div_cSeq :
     · subst hn1
       have h1 : sigma 1 = 1 := by decide
       have h2 : sigma 2 = 3 := by decide
-      simp [cSeq_one, h1, h2]
+      simp [cs1, h1, h2]
     · set p := n.minFac
       have hp : p.Prime := Nat.minFac_prime hn1
       set k := n.factorization p
@@ -449,17 +449,17 @@ private lemma three_mul_sum_div_cSeq :
       · have hnpk : n = p ^ k := by rw [← hnm, hm1, mul_one]
         rw [hnpk]
         by_cases hp2 : p = 2
-        · rw [hp2]; exact sum_div_two_pow k
-        · exact sum_div_odd_prime_pow p k hp hp2
+        · rw [hp2]; exact sdt k
+        · exact sdo p k hp hp2
       · have hpk_gt1 : 1 < p ^ k := one_lt_pow₀ hp.one_lt (by omega)
         have hm2 : 2 ≤ m := by omega
         have hpk_lt : p ^ k < n := by nlinarith
         have hm_lt : m < n := by nlinarith
         have h1 := ih (p ^ k) hpk_lt (by omega)
         have h2 := ih m hm_lt hm_pos
-        -- Multiplicativity of sum_{d|n} d * cSeq d
-        have hsum_mul : ∑ d ∈ n.divisors, d * cSeq d =
-            (∑ d ∈ (p ^ k).divisors, d * cSeq d) * (∑ d ∈ m.divisors, d * cSeq d) := by
+        -- Multiplicativity of sum_{d|n} d * cs d
+        have hsum_mul : ∑ d ∈ n.divisors, d * cs d =
+            (∑ d ∈ (p ^ k).divisors, d * cs d) * (∑ d ∈ m.divisors, d * cs d) := by
           have hdiv_eq : (p ^ k * m).divisors =
               ((p ^ k).divisors ×ˢ m.divisors).image (fun x => x.1 * x.2) := by
             ext d
@@ -484,7 +484,7 @@ private lemma three_mul_sum_div_cSeq :
             have hb0 : b ≠ 0 := (Nat.pos_of_mem_divisors hb).ne'
             have hcop_ab : Nat.Coprime a b :=
               hcop.coprime_dvd_left (Nat.dvd_of_mem_divisors ha) |>.coprime_dvd_right (Nat.dvd_of_mem_divisors hb)
-            rw [cSeq_mul_coprime ha0 hb0 hcop_ab]; ring
+            rw [cmc ha0 hb0 hcop_ab]; ring
           · intro x hx y hy hxy
             dsimp only at hxy
             simp only [Finset.mem_coe, Finset.mem_product] at hx hy
@@ -502,8 +502,8 @@ private lemma three_mul_sum_div_cSeq :
             exact Prod.ext heq1 heq2
         -- Multiplicativity of sigma(n) * sigma(2n) / 3: either p = 2 or m is odd or p^k is odd
         have hsig_n : sigma n = sigma (p ^ k) * sigma m := by
-          rw [← hnm, sigma_eq_arith, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
-              ← sigma_eq_arith, ← sigma_eq_arith]
+          rw [← hnm, sea, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop,
+              ← sea, ← sea]
         by_cases hp2 : p = 2
         · -- Then m is odd, so gcd(2, m) = 1 and gcd(2 * p^k, m) = 1
           have hcop2m : Nat.Coprime 2 m := by
@@ -511,17 +511,17 @@ private lemma three_mul_sum_div_cSeq :
             exact hcop'.coprime_dvd_left (dvd_pow_self 2 (by omega))
           have hcop_2pkm : Nat.Coprime (2 * p ^ k) m := hcop2m.mul_left hcop
           have hsig_2n : sigma (2 * n) = sigma (2 * p ^ k) * sigma m := by
-            rw [← hnm, show 2 * (p ^ k * m) = (2 * p ^ k) * m by ring, sigma_eq_arith,
+            rw [← hnm, show 2 * (p ^ k * m) = (2 * p ^ k) * m by ring, sea,
                 ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop_2pkm,
-                ← sigma_eq_arith, ← sigma_eq_arith]
+                ← sea, ← sea]
           have hsig_2m : sigma (2 * m) = 3 * sigma m := by
-            rw [sigma_eq_arith, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2m,
-                ← sigma_eq_arith, ← sigma_eq_arith, (by decide : sigma 2 = 3)]
+            rw [sea, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2m,
+                ← sea, ← sea, (by decide : sigma 2 = 3)]
           rw [hsum_mul, hsig_n, hsig_2n]
           rw [hsig_2m] at h2
-          have h2' : ∑ d ∈ m.divisors, d * cSeq d = sigma m * sigma m := by linarith
-          calc 3 * ((∑ d ∈ (p ^ k).divisors, d * cSeq d) * (∑ d ∈ m.divisors, d * cSeq d))
-              = (3 * ∑ d ∈ (p ^ k).divisors, d * cSeq d) * (∑ d ∈ m.divisors, d * cSeq d) := by ring
+          have h2' : ∑ d ∈ m.divisors, d * cs d = sigma m * sigma m := by linarith
+          calc 3 * ((∑ d ∈ (p ^ k).divisors, d * cs d) * (∑ d ∈ m.divisors, d * cs d))
+              = (3 * ∑ d ∈ (p ^ k).divisors, d * cs d) * (∑ d ∈ m.divisors, d * cs d) := by ring
             _ = (sigma (p ^ k) * sigma (2 * p ^ k)) * (sigma m * sigma m) := by rw [h1, h2']
             _ = (sigma (p ^ k) * sigma m) * (sigma (2 * p ^ k) * sigma m) := by ring
         · -- Then p is odd, so gcd(2, p^k) = 1 and gcd(p^k, 2 * m) = 1
@@ -529,30 +529,30 @@ private lemma three_mul_sum_div_cSeq :
             (Nat.prime_two.coprime_iff_not_dvd.mpr (fun hd => hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp hd).symm)).pow_right k
           have hcop_pk2m : Nat.Coprime (p ^ k) (2 * m) := hcop2pk.symm.mul_right hcop
           have hsig_2n : sigma (2 * n) = sigma (p ^ k) * sigma (2 * m) := by
-            rw [← hnm, show 2 * (p ^ k * m) = p ^ k * (2 * m) by ring, sigma_eq_arith,
+            rw [← hnm, show 2 * (p ^ k * m) = p ^ k * (2 * m) by ring, sea,
                 ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop_pk2m,
-                ← sigma_eq_arith, ← sigma_eq_arith]
+                ← sea, ← sea]
           have hsig_2pk : sigma (2 * p ^ k) = 3 * sigma (p ^ k) := by
-            rw [sigma_eq_arith, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2pk,
-                ← sigma_eq_arith, ← sigma_eq_arith, (by decide : sigma 2 = 3)]
+            rw [sea, ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop2pk,
+                ← sea, ← sea, (by decide : sigma 2 = 3)]
           rw [hsum_mul, hsig_n, hsig_2n]
           rw [hsig_2pk] at h1
-          have h1' : ∑ d ∈ (p ^ k).divisors, d * cSeq d = sigma (p ^ k) * sigma (p ^ k) := by linarith
-          calc 3 * ((∑ d ∈ (p ^ k).divisors, d * cSeq d) * (∑ d ∈ m.divisors, d * cSeq d))
-              = (∑ d ∈ (p ^ k).divisors, d * cSeq d) * (3 * ∑ d ∈ m.divisors, d * cSeq d) := by ring
+          have h1' : ∑ d ∈ (p ^ k).divisors, d * cs d = sigma (p ^ k) * sigma (p ^ k) := by linarith
+          calc 3 * ((∑ d ∈ (p ^ k).divisors, d * cs d) * (∑ d ∈ m.divisors, d * cs d))
+              = (∑ d ∈ (p ^ k).divisors, d * cs d) * (3 * ∑ d ∈ m.divisors, d * cs d) := by ring
             _ = (sigma (p ^ k) * sigma (p ^ k)) * (sigma m * sigma (2 * m)) := by rw [h1', h2]
             _ = (sigma (p ^ k) * sigma m) * (sigma (p ^ k) * sigma (2 * m)) := by ring
 
 /-- Every term `a382124 n` is a natural number. -/
-private lemma a382124_is_nat (n : ℕ) : ∃ m : ℕ, a382124 n = (m : ℚ) := by
-  rcases expLogSeq_euler_nat cSeq n with ⟨f, hf⟩
+private lemma ain (n : ℕ) : ∃ m : ℕ, a382124 n = (m : ℚ) := by
+  rcases een cs n with ⟨f, hf⟩
   refine ⟨f n, ?_⟩
   rw [← hf n]
   unfold a382124
-  apply expLogSeq_congr n
+  apply ecg n
   intro k hk1 hkn
-  have hsum_eq : (∑ d ∈ Finset.Icc 1 n, if d ∣ k then ((d * cSeq d : ℕ) : ℚ) else 0) =
-      ((∑ d ∈ k.divisors, d * cSeq d : ℕ) : ℚ) := by
+  have hsum_eq : (∑ d ∈ Finset.Icc 1 n, if d ∣ k then ((d * cs d : ℕ) : ℚ) else 0) =
+      ((∑ d ∈ k.divisors, d * cs d : ℕ) : ℚ) := by
     rw [← Finset.sum_filter]
     have hfilt : (Finset.Icc 1 n).filter (fun d => d ∣ k) = k.divisors := by
       ext d
@@ -567,30 +567,30 @@ private lemma a382124_is_nat (n : ℕ) : ∃ m : ℕ, a382124 n = (m : ℚ) := b
     push_cast
     rfl
   rw [hsum_eq]
-  have h3 := three_mul_sum_div_cSeq k hk1
-  have h3q : (3 : ℚ) * ((∑ d ∈ k.divisors, d * cSeq d : ℕ) : ℚ) =
+  have h3 := tmc k hk1
+  have h3q : (3 : ℚ) * ((∑ d ∈ k.divisors, d * cs d : ℕ) : ℚ) =
       ((sigma k * sigma (2 * k) : ℕ) : ℚ) := by exact_mod_cast h3
   linarith
 
 /-- `a382125` is the triple Cauchy convolution of `a382124`. -/
-private lemma a382125_eq_cube (n : ℕ) :
-    a382125 n = convQ (convQ a382124 a382124) a382124 n := by
+private lemma aec (n : ℕ) :
+    a382125 n = cq (cq a382124 a382124) a382124 n := by
   set u : ℕ → ℚ := fun k => ((sigma k * sigma (2 * k) : ℕ) : ℚ) / 3
   have ha : a382124 = expLogSeq u := rfl
-  have hinner : convQ (expLogSeq u) (expLogSeq u) = expLogSeq (fun k => u k + u k) :=
-    funext (expLogSeq_conv u u)
-  rw [ha, hinner, expLogSeq_conv]
+  have hinner : cq (expLogSeq u) (expLogSeq u) = expLogSeq (fun k => u k + u k) :=
+    funext (ecv u u)
+  rw [ha, hinner, ecv]
   unfold a382125
-  apply expLogSeq_congr n
+  apply ecg n
   intro k _ _
   simp only [u]
   ring
 
 /-- Polynomial Frobenius mod 3 gives the triple convolution congruences! -/
-private lemma triple_convN_zmod3 (z : ℕ → ℕ) (n : ℕ) :
-    ((convN (convN z z) z (3 * n) : ℕ) : ZMod 3) = (z n : ZMod 3) ∧
-    ((convN (convN z z) z (3 * n + 1) : ℕ) : ZMod 3) = 0 ∧
-    ((convN (convN z z) z (3 * n + 2) : ℕ) : ZMod 3) = 0 := by
+private lemma tcz (z : ℕ → ℕ) (n : ℕ) :
+    ((cn (cn z z) z (3 * n) : ℕ) : ZMod 3) = (z n : ZMod 3) ∧
+    ((cn (cn z z) z (3 * n + 1) : ℕ) : ZMod 3) = 0 ∧
+    ((cn (cn z z) z (3 * n + 2) : ℕ) : ZMod 3) = 0 := by
   set N : ℕ := 3 * n + 2
   set P : Polynomial (ZMod 3) :=
     ∑ m ∈ Finset.range (N + 1), Polynomial.C (z m : ZMod 3) * Polynomial.X ^ m
@@ -601,22 +601,22 @@ private lemma triple_convN_zmod3 (z : ℕ → ℕ) (n : ℕ) :
     · simp
     · intro m _ hne; simp [hne.symm]
     · intro hnot; exact absurd (Finset.mem_range.mpr (by omega)) hnot
-  have hP2coeff : ∀ k ≤ N, (P * P).coeff k = ((convN z z k : ℕ) : ZMod 3) := by
+  have hP2coeff : ∀ k ≤ N, (P * P).coeff k = ((cn z z k : ℕ) : ZMod 3) := by
     intro k hk
     rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => P.coeff i * P.coeff j)]
-    unfold convN
+    unfold cn
     push_cast
     apply Finset.sum_congr rfl
     intro i hi
     rw [Finset.mem_range] at hi
     rw [hPcoeff i (by omega), hPcoeff (k - i) (by omega)]
-  have hP3coeff : ∀ k ≤ N, (P ^ 3).coeff k = ((convN (convN z z) z k : ℕ) : ZMod 3) := by
+  have hP3coeff : ∀ k ≤ N, (P ^ 3).coeff k = ((cn (cn z z) z k : ℕ) : ZMod 3) := by
     intro k hk
     rw [show P ^ 3 = (P * P) * P by ring, Polynomial.coeff_mul,
         Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => (P * P).coeff i * P.coeff j)]
-    have hR : ((convN (convN z z) z k : ℕ) : ZMod 3) =
-        ∑ i ∈ Finset.range (k + 1), ((convN z z i : ℕ) : ZMod 3) * (z (k - i) : ZMod 3) := by
-      simp only [convN, Nat.cast_sum, Nat.cast_mul]
+    have hR : ((cn (cn z z) z k : ℕ) : ZMod 3) =
+        ∑ i ∈ Finset.range (k + 1), ((cn z z i : ℕ) : ZMod 3) * (z (k - i) : ZMod 3) := by
+      simp only [cn, Nat.cast_sum, Nat.cast_mul]
     rw [hR]
     apply Finset.sum_congr rfl
     intro i hi
@@ -663,31 +663,31 @@ private lemma triple_convN_zmod3 (z : ℕ → ℕ) (n : ℕ) :
     have hc : ¬(3 ∣ 3 * n + 2 ∧ (3 * n + 2) / 3 ≤ N) := fun h => by omega
     rw [if_neg hc]
 
-private lemma nat_cast_rat_num_den (m : ℕ) :
+private lemma ncr (m : ℕ) :
     ((m : ℚ)).den = 1 ∧ ((m : ℚ)).num = (m : ℤ) := by
   have hd : ((m : ℚ)).den = 1 := by simp
   have hn : (((m : ℚ)).num : ℚ) = (m : ℚ) := Rat.coe_int_num_of_den_eq_one hd
   exact ⟨hd, by exact_mod_cast hn⟩
 
-private lemma prove_main :
+private lemma pm :
     ∀ n : ℕ,
       (a382124 n).den = 1 ∧ (a382125 (3 * n)).den = 1 ∧
       (a382124 n).num % 3 = (a382125 (3 * n)).num % 3 := by
-  choose z hz using a382124_is_nat
+  choose z hz using ain
   intro n
   have ha : a382124 n = (z n : ℚ) := hz n
-  have hb : a382125 (3 * n) = ((convN (convN z z) z (3 * n) : ℕ) : ℚ) := by
-    rw [a382125_eq_cube (3 * n)]
+  have hb : a382125 (3 * n) = ((cn (cn z z) z (3 * n) : ℕ) : ℚ) := by
+    rw [aec (3 * n)]
     have hfun : a382124 = fun k => (z k : ℚ) := funext hz
     rw [hfun]
-    have h1 : convQ (fun k => (z k : ℚ)) (fun k => (z k : ℚ)) = fun k => (convN z z k : ℚ) :=
-      funext (convQ_cast z z)
-    rw [h1, convQ_cast]
-  rw [ha, hb, (nat_cast_rat_num_den _).1, (nat_cast_rat_num_den _).1,
-      (nat_cast_rat_num_den _).2, (nat_cast_rat_num_den _).2]
+    have h1 : cq (fun k => (z k : ℚ)) (fun k => (z k : ℚ)) = fun k => (cn z z k : ℚ) :=
+      funext (cqc2 z z)
+    rw [h1, cqc2]
+  rw [ha, hb, (ncr _).1, (ncr _).1,
+      (ncr _).2, (ncr _).2]
   refine ⟨rfl, rfl, ?_⟩
-  have hzmod := (triple_convN_zmod3 z n).1
-  have hmod : (convN (convN z z) z (3 * n)) % 3 = z n % 3 := by
+  have hzmod := (tcz z n).1
+  have hmod : (cn (cn z z) z (3 * n)) % 3 = z n % 3 := by
     have h1 := congrArg ZMod.val hzmod
     simpa [ZMod.val_natCast] using h1
   exact_mod_cast hmod.symm
@@ -695,4 +695,4 @@ private lemma prove_main :
 end OMA.P_oeis_a382124
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a382124.main :=
-  OMA.P_oeis_a382124.prove_main
+  OMA.P_oeis_a382124.pm
