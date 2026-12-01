@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a367191
-import Mathlib
 
 -- Problem: A367191: a(n) is the largest positive number k such that k^2 + k*n + n^2 is a perfect
 -- square, or 0 if no such k exists.
@@ -49,10 +48,7 @@ theorem bound_four (K M s : ℤ) (hK : 0 < K) (hM : 0 ≤ M) (hs : 0 ≤ s)
     by_contra hne
     obtain ⟨u, hu⟩ : ∃ u : ℤ, M = K + 2 * u + 1 := ⟨(M - K) / 2, by omega⟩
     rw [hu] at h
-    have h3 : 2 * (2 * u ^ 2 + 2 * u * K + K + 2 * u) + 1
-        = 2 * (2 * s * K + 2 * K + 8 * s ^ 2 + 16 * s + 8) := by
-      linear_combination (-1 : ℤ) * h
-    omega
+    grind
   have h1 : 0 ≤ (M - K - (2 * s + 2)) - 2 := by omega
   have h2 : 0 ≤ (M + K + (2 * s + 2)) + 2 := by linarith
   nlinarith [mul_nonneg h1 h2]
@@ -97,10 +93,7 @@ theorem isValue_of (n a : ℕ)
     rintro k ⟨hk, m, hm⟩
     have := hub k m hk hm
     omega
-  · left
-    refine ⟨⟨hpos, hex⟩, ?_⟩
-    rintro k ⟨hk, m, hm⟩
-    exact hub k m hk hm
+  · aesop
 
 end OMA.A367191
 
@@ -113,34 +106,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a367191.main := by
     refine ⟨s * (3 * s + 4), ?_, ?_, ?_, ?_⟩
     · exact OMA.A367191.isValue_of _ _ (fun k m hk h => OMA.A367191.ub_four s k m hk h)
         ⟨3 * s ^ 2 + 6 * s + 4, by ring⟩
-    · intro _
-      push_cast
-      ring
-    · intro h
-      omega
-    · intro h
-      omega
+    · grind
+    · omega
+    · omega
   · -- n = 4 t + 2
     obtain ⟨t, rfl⟩ : ∃ t, n = 4 * t + 2 := ⟨n / 4, by omega⟩
     refine ⟨2 * t * (3 * t + 2), ?_, ?_, ?_, ?_⟩
     · exact OMA.A367191.isValue_of _ _ (fun k m hk h => OMA.A367191.ub_two t k m hk h)
         ⟨6 * t ^ 2 + 6 * t + 2, by ring⟩
-    · intro h
-      omega
-    · intro h
-      omega
-    · intro _
-      push_cast
-      ring
+    · omega
+    · omega
+    · grind
   · -- n = 2 t + 1
     obtain ⟨t, rfl⟩ : ∃ t, n = 2 * t + 1 := ⟨n / 2, by omega⟩
     refine ⟨t * (3 * t + 2), ?_, ?_, ?_, ?_⟩
     · exact OMA.A367191.isValue_of _ _ (fun k m hk h => OMA.A367191.ub_odd t k m hk h)
         ⟨3 * t ^ 2 + 3 * t + 1, by ring⟩
-    · intro h
-      omega
-    · intro _
-      push_cast
-      ring
-    · intro h
-      omega
+    · omega
+    · grind
+    · omega
