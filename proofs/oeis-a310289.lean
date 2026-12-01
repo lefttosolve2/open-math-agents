@@ -7,15 +7,10 @@ namespace OMA.S_oeis_a310289
 
 
 
-/-- The vertex of class s in the cell (x, y) of the translation lattice is (x, y, s). -/
 abbrev V := ℤ × ℤ × Fin 9
 
-/-- Field k of the B-bit fields packed in the natural number T, as stored. The table accessors call
-the kernel's natural number primitives directly: through the operators' type-class instances the
-kernel decisions take more memory. -/
 def tgetN (T B k : ℕ) : ℕ := Nat.mod (Nat.shiftRight T (Nat.mul B k)) (Nat.pow 2 B)
 
-/-- Field k of the B-bit fields packed in T, each stored as value + off. -/
 def tget (T B off k : ℕ) : ℤ := Int.subNatNat (tgetN T B k) off
 
 def CcT (s : ℕ) : ℕ :=
@@ -31,17 +26,14 @@ def CcT (s : ℕ) : ℕ :=
   | 8 => 513713870677
   | _ => 0
 
-/-- The potential t is Ac t * x + Bc t * y + Cc s t at (x, y, s) (packed tables). -/
 def Ac (i : Fin 10) : ℤ := tget 367114566005 4 8 i.val
 
 def Bc (i : Fin 10) : ℤ := tget 596139074630 4 8 i.val
 
 def Cc (s : Fin 9) (i : Fin 10) : ℤ := tget (CcT s.val) 4 8 i.val
 
-/-- The potential t at v. -/
 def pot (v : V) (i : Fin 10) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 
-/-- The largest potential at v. -/
 def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)) (pot v 6)) (pot v 7)) (pot v 8)) (pot v 9)
 
 theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))))))
@@ -72,19 +64,14 @@ theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = po
 theorem exists_F (v : V) : ∃ i, F v = pot v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩) ⟨6, rfl⟩) ⟨7, rfl⟩) ⟨8, rfl⟩) ⟨9, rfl⟩
 
-/-- The level of class s beyond which the far argument runs (the near box of class s covers the rest). -/
 def R0N (s : Fin 9) : ℕ := tgetN 41231686057 4 s.val
 
 def R0c (s : Fin 9) : ℤ := (R0N s : ℤ)
 
-/-- The pairs (class s, potential t) and the classes whose rule, far, side and near checks are made;
-the others follow by the symmetry sig. -/
 def repB (s : Fin 9) (t : Fin 10) : Bool := decide (tgetN 656446721203136865494400543 1 (s.val * 10 + t.val) = 1)
 
 def repC (s : Fin 9) : Bool := decide (tgetN 319 1 s.val = 1)
 
-/-- A symmetry of order 2 of the graph that fixes v0 and permutes the potentials:
-(x, y, s) ↦ (1 x + 0 y + tauX s, 0 x + (-1) y + tauY s, piS s), and potential t goes to rhoP t. -/
 def piS (s : Fin 9) : Fin 9 := ⟨tgetN 34987063056 4 s.val % 9, Nat.mod_lt _ (by norm_num)⟩
 
 def tauX (s : Fin 9) : ℤ := tget 36650387592 4 8 s.val
@@ -96,10 +83,8 @@ def rhoP (t : Fin 10) : Fin 10 := ⟨tgetN 618780710520 4 t.val % 10, Nat.mod_lt
 def sig (v : V) : V :=
   (1 * v.1 + 0 * v.2.1 + tauX v.2.2, 0 * v.1 + (-1) * v.2.1 + tauY v.2.2, piS v.2.2)
 
-/-- The change of the potential j along the edge e. -/
 def dl (e : Fin 9 × Fin 9 × ℤ × ℤ) (j : Fin 10) : ℤ := Ac j * e.2.2.1 + Bc j * e.2.2.2 + Cc e.2.1 j - Cc e.1 j
 
-/-- Along an edge e the potential j changes by dl e j. -/
 theorem shift (x y : ℤ) (e : Fin 9 × Fin 9 × ℤ × ℤ) (j : Fin 10) :
     pot (x + e.2.2.1, y + e.2.2.2, e.2.1) j = pot (x, y, e.1) j + dl e j := by
   simp only [pot, dl]
@@ -111,8 +96,6 @@ theorem bound_of {r f b : ℤ} (hr : r < f) (hf : f = b) : r + 1 ≤ b := by ome
 
 theorem not_pair2 {a b : ℤ} (h : ¬ a ≤ b + (-2)) : b ≤ a + 1 := by omega
 
-/-- Three facts pot a_k ≤ pot b_k + t_k and a bound r ≤ pot i0 at (x, y, s), with multipliers
-whose x and y parts cancel and whose constants add up to a positive number, cannot hold together. -/
 theorem farkas (x y : ℤ) (s : Fin 9) (a1 b1 a2 b2 a3 b3 i0 : Fin 10) (t1 t2 t3 r l1 l2 l3 l0 : ℤ)
     (hc : 0 ≤ l1 ∧ 0 ≤ l2 ∧ 0 ≤ l3 ∧ 0 ≤ l0 ∧
       l1 * (Ac a1 - Ac b1) + l2 * (Ac a2 - Ac b2) + l3 * (Ac a3 - Ac b3) - l0 * Ac i0 = 0 ∧
@@ -133,31 +116,22 @@ theorem farkas (x y : ℤ) (s : Fin 9) (a1 b1 a2 b2 a3 b3 i0 : Fin 10) (t1 t2 t3
   simp only [pot] at e1 e2 e3 e0
   nlinarith [e1, e2, e3, e0, hx', hy', hk]
 
-/-- The neighbor slots of potential t: slots 0 and 1 on the side of the previous potentials and
-slots 2 and 3 on the side of the next ones, nearest first; unused slots hold t itself. -/
 def nb (t : Fin 10) (k : Fin 4) : Fin 10 :=
   ⟨(tget 825496364750223879328017494777994392052920484105 4 0 (t.val * 4 + k.val)).toNat % 10, Nat.mod_lt _ (by norm_num)⟩
 
-/-- The slot k of t holds another potential. -/
 def real (t : Fin 10) (k : Fin 4) : Bool := decide (nb t k ≠ t)
 
-/-- The potential t is a facet: a slot on each side cannot both come within 1 of t beyond R0c. -/
 def facetB (t : Fin 10) : Bool := decide (tget 495 1 0 t.val = 1)
 
-/-- The potential j is neither t nor in a slot of t. -/
 def nonadj (t j : Fin 10) : Bool :=
   decide (j ≠ t) && decide (j ≠ nb t 0) && decide (j ≠ nb t 1) && decide (j ≠ nb t 2) && decide (j ≠ nb t 3)
 
-/-- Certificates of the far facts, the same for every class: for maximal potential t and a potential
-j that is not a neighbor of t, the fields k1, k2, m1, m2, m0, mj of entry t * 10 + j give the facts
-pot k1 ≤ pot t, pot k2 ≤ pot t, R0c s + 1 ≤ pot t and pot t ≤ pot j + 1 with multipliers m1, m2, m0, mj. -/
 def fd (t j : Fin 10) (f : ℕ) : ℤ := tget 2592948070776861252424657397584662940238632094478103165051387703754954586051478445537195168911434884067840518680967337399342325537467790248278778733102530334214068212551152170484260234384465583499434315193426824917371878862750745354296858053810037304049099444339148064853743247837140244833989376966938226410742393023268871988376716618646978059580804517564574808776060076541439476247340431480806148256586566965717486420994822867213472785873593117088996749727043326274814944912605329148611932366612162488099221842576450699796950567164896850926719298405632141231955944019615545661595461150719194876228624602959854094772885093333041030248535071957088819975668980162056829948257614119937124509634769572859999630758786798477816061302068409908489218704348976939988570403348183322052130732677007890880652155764370655084908320563754908766766089871942827850346371371923519782311182864749319094999125455751118797573251982269868240466387990186266572054717443848737265916162574776959776351089486468513976371452385647880213315520594242239734310714281427591268166569329483589125103519509171052611616 6 32 ((t.val * 10 + j.val) * 6 + f)
 
 def fk1 (t j : Fin 10) : Fin 10 := ⟨(fd t j 0).toNat % 10, Nat.mod_lt _ (by norm_num)⟩
 
 def fk2 (t j : Fin 10) : Fin 10 := ⟨(fd t j 1).toNat % 10, Nat.mod_lt _ (by norm_num)⟩
 
-/-- The x and y parts of the far certificate of (t, j) cancel. -/
 def farXY (t j : Fin 10) : Bool :=
   decide (0 ≤ fd t j 2 ∧ 0 ≤ fd t j 3 ∧ 0 ≤ fd t j 5 ∧ 0 ≤ fd t j 4 ∧
     fd t j 2 * (Ac (fk1 t j) - Ac t) + fd t j 3 * (Ac (fk2 t j) - Ac t) + fd t j 5 * (Ac t - Ac j) -
@@ -165,16 +139,13 @@ def farXY (t j : Fin 10) : Bool :=
     fd t j 2 * (Bc (fk1 t j) - Bc t) + fd t j 3 * (Bc (fk2 t j) - Bc t) + fd t j 5 * (Bc t - Bc j) -
       fd t j 4 * Bc t = 0)
 
-/-- The constants of the far certificate of (t, j) at class s add up to a positive number. -/
 def farC (s : Fin 9) (t j : Fin 10) : Bool :=
   decide (0 < fd t j 2 * (Cc s (fk1 t j) - Cc s t - 0) + fd t j 3 * (Cc s (fk2 t j) - Cc s t - 0) +
     fd t j 5 * (Cc s t - Cc s j - 1) + fd t j 4 * (R0c s + 1 - Cc s t))
 
-/-- The far certificates of the maximal potential t are valid. -/
 def farsOK (t : Fin 10) : Bool :=
   (List.finRange 10).all fun j => !nonadj t j || (farXY t j && (List.finRange 9).all fun s => !repB s t || farC s t j)
 
-/-- Beyond F = R0c s, a potential that is not a neighbor of a maximal potential t has slack at least 2. -/
 theorem far (s : Fin 9) (t j : Fin 10) (hxy : farXY t j = true) (hc0 : farC s t j = true) (x y : ℤ)
     (h : F (x, y, s) = pot (x, y, s) t) (hF : R0c s < F (x, y, s)) :
     pot (x, y, s) j ≤ pot (x, y, s) t + (-2) := by
@@ -184,9 +155,6 @@ theorem far (s : Fin 9) (t j : Fin 10) (hxy : farXY t j = true) (hc0 : farC s t 
     ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2.1, q.2.2.2.2.2, of_decide_eq_true hc0⟩
     (pair_of (le_F _ _) h) (pair_of (le_F _ _) h) (not_pair2 hc) (bound_of hF h)
 
-/-- Certificates of the side facts, the same for every class: for a facet t, entry i of t, for the
-slots (0, 2), (0, 3), (1, 2), (1, 3), has fields k, mk, mL, mR, m0 for the facts pot k ≤ pot t,
-pot t ≤ pot (left slot) + 1, pot t ≤ pot (right slot) + 1 and R0c s + 1 ≤ pot t. -/
 def sd (t : Fin 10) (i f : ℕ) : ℤ := tget 5530367004832347462959613156438719022252411931383399294419484658147889496440320529508106258311396798923617025373144591036919543502297520061480271708856392588005367327757449145772079240240340960970537427096555235688647838688258275178999824987652530332284773591730761143701850268342486534922881595042320 5 16 ((t.val * 4 + i) * 5 + f)
 
 def sk (t : Fin 10) (i : ℕ) : Fin 10 := ⟨(sd t i 0).toNat % 10, Nat.mod_lt _ (by norm_num)⟩
@@ -205,12 +173,10 @@ def sideC (s : Fin 9) (t : Fin 10) (kl kr : Fin 4) (i : ℕ) : Bool :=
 def sideOK (t : Fin 10) (kl kr : Fin 4) (i : ℕ) : Bool :=
   !(real t kl && real t kr) || (sideXY t kl kr i && (List.finRange 9).all fun s => !repB s t || sideC s t kl kr i)
 
-/-- All side certificates are valid. -/
 def sidesOK : Bool :=
   (List.finRange 10).all fun t =>
     !facetB t || (sideOK t 0 2 0 && sideOK t 0 3 1 && sideOK t 1 2 2 && sideOK t 1 3 3)
 
-/-- Beyond F = R0c s, a facet t has no slot on each side within 1 of it. -/
 theorem side (s : Fin 9) (t : Fin 10) (kl kr : Fin 4) (i : ℕ) (hxy : sideXY t kl kr i = true)
     (hc0 : sideC s t kl kr i = true) (x y : ℤ) (hL : pot (x, y, s) t ≤ pot (x, y, s) (nb t kl) + 1)
     (hR : pot (x, y, s) t ≤ pot (x, y, s) (nb t kr) + 1) (h : F (x, y, s) = pot (x, y, s) t)
@@ -220,8 +186,6 @@ theorem side (s : Fin 9) (t : Fin 10) (kl kr : Fin 4) (i : ℕ) (hxy : sideXY t 
     (sd t i 4) ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2.1, q.2.2.2.2.2, of_decide_eq_true hc0⟩
     (pair_of (le_F _ _) h) hL hR (bound_of hF h)
 
-/-- The edges of E by position p: source and target class, cell offset, and the potential changes dl
-(entry p * 10 + j). -/
 def srcv (p : ℕ) : ℕ := tgetN 11893730683933113775218432623137950171992064 4 p
 
 def tgtv (p : ℕ) : ℕ := tgetN 10307900616941190063983878923336910546011729 4 p
@@ -232,23 +196,18 @@ def dxv (p : ℕ) : ℤ := tget 11894071054916591876407680188079467376707448 4 8
 
 def dyv (p : ℕ) : ℤ := tget 11893730772549665675490438778561995798448248 4 8 p
 
-/-- dlv p j + 8, as a natural number (the rule checks compare naturals). -/
 def dlvN (p : ℕ) (j : Fin 10) : ℕ := tgetN 18118771286192688405232669693850208732059570426751425341748595679497902350279074539813316744479113312344614456444280441612684130517741897812035803166357570918585721939197220829658176990861865038811557067293422912882498653819117514891404109210317150387844829784371716628484527497137721282525396046771612250388255950874956685998414401094192158557685447891768428152164047623575310353826571863842510833258006860721751193496131596157819255 4 (p * 10 + j.val)
 
 def dlv (p : ℕ) (j : Fin 10) : ℤ := (dlvN p j : ℤ) - 8
 
-/-- The edge tables agree with the edges of a list l from position p on, every edge moves, and every
-potential changes by at most one along every edge. -/
 def dlOKl : List (Fin 9 × Fin 9 × ℤ × ℤ) → ℕ → Bool
   | [], _ => true
   | e :: l, p => decide (srcv p = e.1.val ∧ tgtv p = e.2.1.val ∧ dxv p = e.2.2.1 ∧ dyv p = e.2.2.2 ∧
         (e.2.2.1 ≠ 0 ∨ e.2.2.2 ≠ 0 ∨ e.1 ≠ e.2.1)) &&
       ((List.finRange 10).all fun j => decide (dlv p j = dl e j ∧ dl e j ≤ 1 ∧ -dl e j ≤ 1)) && dlOKl l (p + 1)
 
-/-- The edge tables agree with E. -/
 def dlOK : Bool := dlOKl E 0
 
-/-- The slack class of a slack d ≥ 0: 2 when d ≥ 2, else d. -/
 def scl (d : ℤ) : Fin 3 := if 2 ≤ d then 2 else if d = 1 then 1 else 0
 
 theorem scl_le (d : ℤ) (hd : 0 ≤ d) : ((scl d).val : ℤ) ≤ d := by
@@ -265,8 +224,6 @@ theorem scl_eq (d : ℤ) (hd : 0 ≤ d) (h1 : (scl d).val ≤ 1) : d = (scl d).v
   unfold scl at *
   split_ifs at * <;> omega
 
-/-- The pattern (c0, c1, c2, c3) of slack classes of the slots of t can occur beyond R0c: unused
-slots have class 0, and a facet has no slot on each side of class at most 1. -/
 def padOK (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
   (real t 0 || decide (c0 = 0)) && (real t 1 || decide (c1 = 0)) && (real t 2 || decide (c2 = 0)) &&
     (real t 3 || decide (c3 = 0))
@@ -278,93 +235,82 @@ def closeR (t : Fin 10) (c2 c3 : ℕ) : Bool := (real t 2 && decide (c2 ≤ 1)) 
 def adm (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
   padOK t c0 c1 c2 c3 && (!facetB t || !closeL t c0 c1 || !closeR t c2 c3)
 
-/-- Descent rules beyond F = R0c s, one word of 28 bits per class s, potential t and admissible
-pattern (c0, c1, c2, c3), at position POFF t + (the rank of the pattern among the admissible patterns
-of t): kind 0 names an edge by its position in E; kind 1 is a Farkas certificate: multipliers m1, m2,
-m3 of the slot facts of slots k1, k2, k3 (slack ≥ c for a multiplier ≥ 0, slack ≤ c for a negative
-multiplier, where c ≤ 1) and l0 ≥ 0 of the bound R0c s + 1 ≤ pot t, whose x and y parts cancel and
-whose constants add up to a positive number; kind 2 is a line of slot k1 without lattice points
-(modulus l0). Fields from bit 0: kind (2 bits), edge position (6), k1, k2, k3 (2 each), m1, m2, m3
-(4 each, stored as value + 8), l0 (2). -/
-def ruleT (s : ℕ) : ℕ :=
-  match s with
-  | 0 => 99436459978466434564096920034702290480077880191476123394796258555358576588179280797841669006757233951435572873226897781072376772123187439205276702960694506793535933072222634259780522204151380047378192912907558590530379872009456137207613765543062659763049874794876270367318128904099296581442807505684718652550208308274310574645617898083588682950148937992914826541590770517612861764169252712521095362278553825313607053860201906558217513062952321583967202126067139281762426048159504201285632
-  | 1 => 99436504440883077293550905383099026464031885205695388270467796123297708855189406830804960000675316540863147737445342554292794581594106020316856581299911216169403242567618416588743834636726563681496132195477750195862678427500790302244675608282925847951908307215104537686880015602964782681943974645890184027884493822684835827268971107707292348227017804951047584698937595949536816832574198975645513691725037367464763518606742225833016559194354664182840083801051425674015722249525193158557716
-  | 2 => 99436548903299720023004890731495762447985890219914653146079914902172903939241505517465207598565740759711897768706944253458165597297293226482167159523799648312424174700588411013871960353888403285103013729132586027549513776373796891346388501566726687938607718213285830916954599542485858104222530458202774373532938592474989954475763120086157107323367847730812775395037219938537045340808352065164973364048697974657690779310954942398279914813845052851427255912375940138862569350604017033675266
-  | 3 => 99436604481320523434822372416991682427928396487688734240632200118931858533655395947262703144786760639709656297631847742843595077768691997542794376328658320003389548277764793991228344823050505940116683222633878378192821563891519641137401257851222458585630967536446914714926485556166291958359555709242264100268828504630732136257854970240033590224107793996072917094318788477071077864547831710758674169207196122052311402106858723226344194965131913076858572116371112224651978899357814264823848
-  | 4 => 99436615596924684117185868754090866423916897741243550459542657162283649452538174035679705770789031923423047330278382355287534947433730809722603428126193997942609057139729575509032023486042746393404259400305133746474547847882447602978154141874927058497189118108312821502209057439465820420838574290713811185830578160967140587129108423897534515328500895466366546917842411234236003872607840923645534977482610992176336375197874549590301201773530412576898771308112935879050579401765909401043000
-  | 5 => 99436682290549648211366846776685970399847905262573444658083725715636821328826091232296738894164426299247631586105491028890535507573464392922859544175366864918523760905732089385806551355547990769778820336846193667774253803666532646363988197636302556453409929659310472271827029930056416541239061567464385723924377324127475693764982279035792335890204948071240156351706251638868095767652985734437676399100055501333997161404449753269034104178823309330895383717750192056960732086594152714862664
-  | 6 => 99436459978466434564096920034702290480077880191476123394796258555358576588179280797841669006757233951435572873226897781072376772123187439205276702960694506793535933072222634259780522204151380047378192912907558590530379872009456137207613765543062659762642891490572062363413967899720943357523820773703276465526110559492920167691967324092666476533978916630448735438491757890342357039068601661116667717830770479961620399546313606891649218569746436973892709071110911965489510476509541686181888
-  | 7 => 99436459978466434564096920034702290480077880191476123394796258555358576588179280797841669006757233951435572873226897781072376772123187439205276702960694506793535933072222634259780522204151380047378192912907558590530379872009456137207613765543062659762642891490572062363413967899720943357523820773703276465526110559492920167691967324092666476533978916630448735438491757890342357039068601661116667717830770479961620399546313606891649218569746436973892709071110911965489510476509541686181888
-  | 8 => 99436815677799576399728802821876178351709920305230242399930883942615885992428179627185753038829915030264085917916005379278452601404429428959166360481836200848560216655095642829498239419903074552580630598387730375545620959719150916111706054301609856866979397797303591837218841164437019123508645733058887070857854166065227002520979345600891812770415927065574599363834742158356731459039988897982233611176745719438976414880480226594157866368800731979555414903657248748191750988803911169736836
-  | _ => 0
+def cv (c0 c1 c2 c3 : ℕ) (k : Fin 4) : ℕ :=
+  if k.val = 0 then c0 else if k.val = 1 then c1 else if k.val = 2 then c2 else c3
 
-def rword (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : ℕ :=
-  tgetN (ruleT s.val) 28 (Nat.add (tgetN 895264317694058816 6 t.val) (tgetN 650557212750267116677091687183996953177527761286267287404137087967152798875770576621929837119060310966947670039330481740408643608896329646099023059343514241876135629082383129380153670932726265706239833193469055377629906773730583161709112404348927079164090897302906847586658703642441020477439982314521674776503024202345665426839065215173213438954699893384480738351909065094658668910116362965504228952312772270248636897012170605620934968661073413731734706668908281614981184676672373668641447593136125878540327852923920394029953334139071164187257512950429462237242825785565012212063642048011281277159321116564837687430027881159097643297963654589406059910296219140155455656512207602422092373780767814964564027388177864468517620095219091890719485985338100459855170600573308063471919486683356875791485134414313934136573524494931260021586225531466695065822275539170012627530092281258405343496917280926929518592 4
-    (Nat.add (Nat.add (Nat.add (Nat.add (Nat.mul t.val 81) c0) (Nat.mul 3 c1)) (Nat.mul 9 c2)) (Nat.mul 27 c3))))
-
-/-- The field of B bits from bit o of the word w. -/
-def fld (w o B : ℕ) : ℕ := Nat.mod (Nat.shiftRight w o) (Nat.pow 2 B)
-
-def rk (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : ℕ := fld (rword s t c0 c1 c2 c3) 0 2
-
-def re (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : ℕ := fld (rword s t c0 c1 c2 c3) 2 6
-
-def rsl (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) (i : ℕ) : Fin 4 :=
-  ⟨fld (rword s t c0 c1 c2 c3) (Nat.add 8 (Nat.mul 2 i)) 2 % 4, Nat.mod_lt _ (by norm_num)⟩
-
-def rm (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) (i : ℕ) : ℤ := Int.subNatNat (fld (rword s t c0 c1 c2 c3) (Nat.add 14 (Nat.mul 4 i)) 4) 8
-
-def rl0 (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : ℤ := Int.ofNat (fld (rword s t c0 c1 c2 c3) 26 2)
-
-/-- The class of slot k in the pattern (c0, c1, c2, c3). -/
-def cv (c0 c1 c2 c3 : ℕ) (k : Fin 4) : ℕ := if k.val = 0 then c0 else if k.val = 1 then c1 else if k.val = 2 then c2 else c3
-
-/-- The slack of the slot k below t in x and y, and its constant: pot t - pot (nb t k) at (x, y, s)
-is dA t k * x + dB t k * y + dC s t k. -/
 def dA (t : Fin 10) (k : Fin 4) : ℤ := Ac t - Ac (nb t k)
-
 def dB (t : Fin 10) (k : Fin 4) : ℤ := Bc t - Bc (nb t k)
-
 def dC (s : Fin 9) (t : Fin 10) (k : Fin 4) : ℤ := Cc s t - Cc s (nb t k)
 
-/-- Kind 0: the edge at position re descends from class s for this pattern. -/
+def tri (a b c : ℤ × ℤ × ℤ) (sg : ℤ) : Bool :=
+  let m1 := sg * (b.1 * c.2.1 - b.2.1 * c.1)
+  let m2 := sg * (c.1 * a.2.1 - c.2.1 * a.1)
+  let m3 := sg * (a.1 * b.2.1 - a.2.1 * b.1)
+  decide (0 ≤ m1 ∧ 0 ≤ m2 ∧ 0 ≤ m3 ∧ 0 < m1 * a.2.2 + m2 * b.2.2 + m3 * c.2.2)
+
+theorem tri_contra (x y : ℤ) (a b c : ℤ × ℤ × ℤ) (sg : ℤ) (ht : tri a b c sg = true)
+    (ha : a.1 * x + a.2.1 * y + a.2.2 ≤ 0) (hb : b.1 * x + b.2.1 * y + b.2.2 ≤ 0)
+    (hc : c.1 * x + c.2.1 * y + c.2.2 ≤ 0) : False := by
+  unfold tri at ht; simp only [decide_eq_true_eq] at ht
+  obtain ⟨m1, m2, m3, hp⟩ := ht
+  have e1 := mul_nonpos_of_nonneg_of_nonpos m1 ha
+  have e2 := mul_nonpos_of_nonneg_of_nonpos m2 hb
+  have e3 := mul_nonpos_of_nonneg_of_nonpos m3 hc
+  have hid : sg * (b.1 * c.2.1 - b.2.1 * c.1) * (a.1 * x + a.2.1 * y + a.2.2) +
+      sg * (c.1 * a.2.1 - c.2.1 * a.1) * (b.1 * x + b.2.1 * y + b.2.2) +
+      sg * (a.1 * b.2.1 - a.2.1 * b.1) * (c.1 * x + c.2.1 * y + c.2.2) =
+      sg * (b.1 * c.2.1 - b.2.1 * c.1) * a.2.2 + sg * (c.1 * a.2.1 - c.2.1 * a.1) * b.2.2 +
+        sg * (a.1 * b.2.1 - a.2.1 * b.1) * c.2.2 := by ring
+  linarith
+
+def tri2 (a b c : ℤ × ℤ × ℤ) : Bool := tri a b c 1 || tri a b c (-1)
+
+theorem tri2_contra (x y : ℤ) (a b c : ℤ × ℤ × ℤ) (ht : tri2 a b c = true)
+    (ha : a.1 * x + a.2.1 * y + a.2.2 ≤ 0) (hb : b.1 * x + b.2.1 * y + b.2.2 ≤ 0)
+    (hc : c.1 * x + c.2.1 * y + c.2.2 ≤ 0) : False := by
+  unfold tri2 at ht; simp only [Bool.or_eq_true] at ht
+  rcases ht with h | h
+  · exact tri_contra x y a b c 1 h ha hb hc
+  · exact tri_contra x y a b c (-1) h ha hb hc
+
+def slotV (s : Fin 9) (t : Fin 10) (c : ℕ) (k : Fin 4) (sg : ℤ) : ℤ × ℤ × ℤ :=
+  (-sg * dA t k, -sg * dB t k, sg * ((c : ℤ) - dC s t k))
+
+theorem slotV_le (x y : ℤ) (s : Fin 9) (t : Fin 10) (c : ℕ) (k : Fin 4) (sg : ℤ)
+    (hq : sg * (c : ℤ) ≤ sg * (pot (x, y, s) t - pot (x, y, s) (nb t k))) :
+    (slotV s t c k sg).1 * x + (slotV s t c k sg).2.1 * y + (slotV s t c k sg).2.2 ≤ 0 := by
+  have hid : (slotV s t c k sg).1 * x + (slotV s t c k sg).2.1 * y + (slotV s t c k sg).2.2 =
+      sg * (c : ℤ) - sg * (pot (x, y, s) t - pot (x, y, s) (nb t k)) := by
+    simp only [slotV, pot, dA, dB, dC]; ring
+  linarith
+
 def ok0 (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
-  Nat.blt (re s t c0 c1 c2 c3) 36 && Nat.beq (srcv (re s t c0 c1 c2 c3)) s.val && Nat.ble (Nat.add (dlvN (re s t c0 c1 c2 c3) t) 1) 8 &&
-    Nat.ble (Nat.add (dlvN (re s t c0 c1 c2 c3) (nb t 0)) 1) (Nat.add c0 8) &&
-    Nat.ble (Nat.add (dlvN (re s t c0 c1 c2 c3) (nb t 1)) 1) (Nat.add c1 8) &&
-    Nat.ble (Nat.add (dlvN (re s t c0 c1 c2 c3) (nb t 2)) 1) (Nat.add c2 8) &&
-    Nat.ble (Nat.add (dlvN (re s t c0 c1 c2 c3) (nb t 3)) 1) (Nat.add c3 8)
+  (List.range 36).any fun p =>
+    Nat.beq (srcv p) s.val && Nat.ble (Nat.add (dlvN p t) 1) 8 &&
+      Nat.ble (Nat.add (dlvN p (nb t 0)) 1) (Nat.add c0 8) &&
+      Nat.ble (Nat.add (dlvN p (nb t 1)) 1) (Nat.add c1 8) &&
+      Nat.ble (Nat.add (dlvN p (nb t 2)) 1) (Nat.add c2 8) &&
+      Nat.ble (Nat.add (dlvN p (nb t 3)) 1) (Nat.add c3 8)
 
-/-- Kind 1: the Farkas certificate over the slot facts and the bound is valid. -/
-def ok1 (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
-    decide (0 ≤ rl0 s t c0 c1 c2 c3 ∧
-      (rm s t c0 c1 c2 c3 0 < 0 → cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 0) ≤ 1) ∧ (rm s t c0 c1 c2 c3 1 < 0 → cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 1) ≤ 1) ∧
-      (rm s t c0 c1 c2 c3 2 < 0 → cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 2) ≤ 1) ∧
-      rm s t c0 c1 c2 c3 0 * dA t (rsl s t c0 c1 c2 c3 0) + rm s t c0 c1 c2 c3 1 * dA t (rsl s t c0 c1 c2 c3 1) + rm s t c0 c1 c2 c3 2 * dA t (rsl s t c0 c1 c2 c3 2) +
-        rl0 s t c0 c1 c2 c3 * Ac t = 0 ∧
-      rm s t c0 c1 c2 c3 0 * dB t (rsl s t c0 c1 c2 c3 0) + rm s t c0 c1 c2 c3 1 * dB t (rsl s t c0 c1 c2 c3 1) + rm s t c0 c1 c2 c3 2 * dB t (rsl s t c0 c1 c2 c3 2) +
-        rl0 s t c0 c1 c2 c3 * Bc t = 0 ∧
-      0 < rm s t c0 c1 c2 c3 0 * ((cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 0) : ℤ) - dC s t (rsl s t c0 c1 c2 c3 0)) +
-        rm s t c0 c1 c2 c3 1 * ((cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 1) : ℤ) - dC s t (rsl s t c0 c1 c2 c3 1)) +
-        rm s t c0 c1 c2 c3 2 * ((cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 2) : ℤ) - dC s t (rsl s t c0 c1 c2 c3 2)) + rl0 s t c0 c1 c2 c3 * (R0c s + 1 - Cc s t))
-
-/-- Kind 2: the line of slot k1 has no lattice points. -/
 def ok2 (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
-  decide (cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 0) ≤ 1 ∧ rl0 s t c0 c1 c2 c3 ∣ dA t (rsl s t c0 c1 c2 c3 0) ∧ rl0 s t c0 c1 c2 c3 ∣ dB t (rsl s t c0 c1 c2 c3 0) ∧
-    ¬ rl0 s t c0 c1 c2 c3 ∣ (cv c0 c1 c2 c3 (rsl s t c0 c1 c2 c3 0) : ℤ) - dC s t (rsl s t c0 c1 c2 c3 0))
+  (List.finRange 4).any fun k =>
+    decide (cv c0 c1 c2 c3 k ≤ 1 ∧
+      ¬ (Int.gcd (dA t k) (dB t k) : ℤ) ∣ (cv c0 c1 c2 c3 k : ℤ) - dC s t k)
+
+def ok1 (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
+  (List.finRange 4).any fun k1 => (List.finRange 4).any fun k2 =>
+    ([1, -1] : List ℤ).any fun s1 => ([1, -1] : List ℤ).any fun s2 =>
+      decide ((s1 < 0 → cv c0 c1 c2 c3 k1 ≤ 1) ∧ (s2 < 0 → cv c0 c1 c2 c3 k2 ≤ 1)) &&
+        tri2 (slotV s t (cv c0 c1 c2 c3 k1) k1 s1) (slotV s t (cv c0 c1 c2 c3 k2) k2 s2)
+          (-Ac t, -Bc t, R0c s + 1 - Cc s t)
 
 def ruleOK (s : Fin 9) (t : Fin 10) (c0 c1 c2 c3 : ℕ) : Bool :=
-  if rk s t c0 c1 c2 c3 = 0 then ok0 s t c0 c1 c2 c3 else if rk s t c0 c1 c2 c3 = 1 then ok1 s t c0 c1 c2 c3 else if rk s t c0 c1 c2 c3 = 2 then ok2 s t c0 c1 c2 c3 else false
+  ok0 s t c0 c1 c2 c3 || ok2 s t c0 c1 c2 c3 || ok1 s t c0 c1 c2 c3
 
-/-- Every pattern of slack classes that can occur at the maximal potential t has a valid rule. -/
 def rulesOK (t : Fin 10) : Bool :=
   (List.range 3).all fun c0 => (List.range 3).all fun c1 => (List.range 3).all fun c2 => (List.range 3).all fun c3 =>
     !adm t c0 c1 c2 c3 || (List.finRange 9).all fun s => !repB s t || ruleOK s t c0 c1 c2 c3
 
-/-- The side certificates and the edge tables. The kernel decisions are definitions, which the
-elaborator checks one after another, and the large ones come in pieces (one per potential or class):
-as theorems they run in parallel and their memory adds up. -/
 def tables_ok_dec : PLift (sidesOK = true ∧ dlOK = true) := ⟨by
   decide +kernel⟩
 
@@ -506,7 +452,6 @@ theorem dlOKl_spec : ∀ (l : List (Fin 9 × Fin 9 × ℤ × ℤ)) (p : ℕ), dl
 theorem E_len : E.length = 36 := by
   decide +kernel
 
-/-- The edge at position p of E, read from the tables. -/
 theorem edge_of (p : ℕ) (hp : p < 36) : ∃ e ∈ E, e.1.val = srcv p ∧ e.2.1.val = tgtv p ∧
     e.2.2.1 = dxv p ∧ e.2.2.2 = dyv p ∧ ∀ j, dlv p j = dl e j := by
   have hp' : p < E.length := E_len ▸ hp
@@ -563,8 +508,6 @@ theorem step_down (v w : V) (hadj : G.Adj v w) (h : ∀ j, pot w j ≤ F v - 1) 
   have hl := lip w v hadj.symm
   omega
 
-/-- Slot facts m * c ≤ m * slack for three slots and the bound R0c s + 1 ≤ pot t, with multipliers
-whose x and y parts cancel and whose constants add up to a positive number, cannot hold together. -/
 theorem farkas_slot (x y : ℤ) (s : Fin 9) (t : Fin 10) (k1 k2 k3 : Fin 4) (c1 c2 c3 m1 m2 m3 l0 : ℤ)
     (hl0 : 0 ≤ l0)
     (ha : m1 * dA t k1 + m2 * dA t k2 + m3 * dA t k3 + l0 * Ac t = 0)
@@ -584,7 +527,6 @@ theorem dvd_contra (x y : ℤ) (a b c g : ℤ) (ha : g ∣ a) (hb : g ∣ b) (hc
     False :=
   hc (e ▸ dvd_add (dvd_mul_of_dvd_left ha x) (dvd_mul_of_dvd_left hb y))
 
-/-- Beyond F = R0c s every vertex of class s has a neighbor where F is one less. -/
 theorem far_step (s : Fin 9) (t : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x, y, s) t)
     (hF : R0c s < F (x, y, s)) (hrep : repB s t = true) : ∃ w, G.Adj (x, y, s) w ∧ F w + 1 = F (x, y, s) := by
   have p : ∀ k, 0 ≤ pot (x, y, s) t - pot (x, y, s) (nb t k) := fun k => by
@@ -642,64 +584,52 @@ theorem far_step (s : Fin 9) (t : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x,
       exact side s t 1 3 3 hxy hc0 x y (by have := e 1 hl1; omega) (by have := e 3 hr1; omega) h hF
   have hv := rule_ok s t (c 0) (c 1) (c 2) (c 3) hrep (c3 0) (c3 1) (c3 2) (c3 3) hadm
   unfold ruleOK at hv
-  split_ifs at hv with k0 k1 k2
-  · -- an edge that descends
-    simp only [ok0, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.ble_eq, Nat.add_eq, and_assoc] at hv
-    obtain ⟨hlen, hsrc, hdiN, hd0, hd1, hd2, hd3⟩ := hv
-    have hdi : dlv (re s t (c 0) (c 1) (c 2) (c 3)) t ≤ -1 := by
-      unfold dlv
-      omega
-    have hd' : ∀ k, dlvN (re s t (c 0) (c 1) (c 2) (c 3)) (nb t k) + 1 ≤ c k + 8 := by
-      intro k
-      fin_cases k
-      exacts [hd0, hd1, hd2, hd3]
-    have hdk : ∀ k, dlv (re s t (c 0) (c 1) (c 2) (c 3)) (nb t k) ≤ (c k : ℤ) - 1 := fun k => by
-      have := hd' k
-      unfold dlv
-      omega
-    obtain ⟨e, hmem, hs1, -, -, -, hdl⟩ := edge_of _ hlen
-    rw [hdl] at hdi
-    simp only [hdl] at hdk
-    have hs' : e.1 = s := Fin.ext (hs1.trans hsrc)
-    have ha := adj_of_mem e hmem x y
-    rw [hs'] at ha
+  simp only [Bool.or_eq_true] at hv
+  rcases hv with (hv0 | hv2) | hv1
+  · obtain ⟨p_idx, hp_mem, hp_ok⟩ := List.any_eq_true.1 hv0
+    have hlen : p_idx < 36 := List.mem_range.1 hp_mem
+    simp only [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq, Nat.add_eq, and_assoc] at hp_ok
+    obtain ⟨hsrc, hdiN, hd0, hd1, hd2, hd3⟩ := hp_ok
+    have hdi : dlv p_idx t ≤ -1 := by unfold dlv; omega
+    have hd' : ∀ k, dlvN p_idx (nb t k) + 1 ≤ c k + 8 := by
+      intro k; fin_cases k; exacts [hd0, hd1, hd2, hd3]
+    have hdk : ∀ k, dlv p_idx (nb t k) ≤ (c k : ℤ) - 1 := fun k => by
+      have := hd' k; unfold dlv; omega
+    obtain ⟨ed, hmem, hs1, -, -, -, hdl⟩ := edge_of _ hlen
+    rw [hdl] at hdi; simp only [hdl] at hdk
+    have hs' : ed.1 = s := Fin.ext (hs1.trans hsrc)
+    have ha := adj_of_mem ed hmem x y; rw [hs'] at ha
     refine ⟨_, ha, step_down _ _ ha (fun j => ?_)⟩
-    have hsh := shift x y e j
-    rw [hs'] at hsh
-    rw [hsh]
-    have hst := (E_step e hmem j).1
-    have hj := le_F (x, y, s) j
+    have hsh := shift x y ed j; rw [hs'] at hsh; rw [hsh]
+    have hst := (E_step ed hmem j).1; have hj := le_F (x, y, s) j
     by_cases hjt : j = t
-    · subst hjt
-      omega
+    · subst hjt; omega
     by_cases hjn : ∃ k, j = nb t k
-    · obtain ⟨k, rfl⟩ := hjn
-      have := hdk k
-      have := q k
-      omega
+    · obtain ⟨k, rfl⟩ := hjn; have := hdk k; have := q k; omega
     push Not at hjn
     have hf := far_ok s t j hrep hjt hjn
-    have := far s t j hf.1 hf.2 x y h hF
-    omega
-  · -- a Farkas certificate over the slot facts and the bound
-    simp only [ok1, decide_eq_true_eq, hcv] at hv
-    obtain ⟨hl0, hn1, hn2, hn3, ha, hb, hcc⟩ := hv
-    exact (farkas_slot x y s t _ _ _ _ _ _ _ _ _ _ hl0 ha hb hcc (hs _ _ hn1) (hs _ _ hn2) (hs _ _ hn3)
-      (h ▸ hF)).elim
-  · -- a line without lattice points
-    simp only [ok2, decide_eq_true_eq, hcv] at hv
-    obtain ⟨hc1, ha, hb, hcc⟩ := hv
-    have e1 := e _ hc1
-    simp only [pot] at e1
-    exact (dvd_contra x y _ _ _ _ ha hb hcc (by simp only [dA, dB, dC]; linear_combination e1)).elim
+    have := far s t j hf.1 hf.2 x y h hF; omega
+  · obtain ⟨k, -, hk_ok⟩ := List.any_eq_true.1 hv2
+    simp only [decide_eq_true_eq, hcv] at hk_ok
+    obtain ⟨hc1, hnd⟩ := hk_ok
+    have e1 := e k hc1; simp only [pot] at e1
+    exact (dvd_contra x y _ _ _ _ (Int.gcd_dvd_left _ _) (Int.gcd_dvd_right _ _) hnd
+      (by simp only [dA, dB, dC]; linear_combination e1)).elim
+  · simp only [ok1, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, hcv] at hv1
+    obtain ⟨k1, -, k2, -, s1, -, s2, -, ⟨hn1, hn2⟩, htri⟩ := hv1
+    have hr0 : (-Ac t) * x + (-Bc t) * y + (R0c s + 1 - Cc s t) ≤ 0 := by
+      have hFp : R0c s + 1 ≤ pot (x, y, s) t := by omega
+      have hid : (-Ac t) * x + (-Bc t) * y + (R0c s + 1 - Cc s t) = R0c s + 1 - pot (x, y, s) t := by
+        simp only [pot]; ring
+      linarith
+    exact (tri2_contra x y _ _ _ htri (slotV_le x y s t _ k1 s1 (hs s1 k1 hn1))
+      (slotV_le x y s t _ k2 s2 (hs s2 k2 hn2)) hr0).elim
 
 theorem far_step' (v : V) (t : Fin 10) (h : F v = pot v t) (hF : R0c v.2.2 < F v) (hrep : repB v.2.2 t = true) :
     ∃ w, G.Adj v w ∧ F w + 1 = F v := by
   obtain ⟨x, y, s⟩ := v
   exact far_step s t x y h hF hrep
 
-/-- The symmetry maps the edge table onto itself, is an involution, permutes the potentials with F
-invariant, keeps R0c, fixes v0, and every pair and class has its checked representative. -/
 def sym_ok_dec : PLift ((∀ e ∈ E, (piS e.1, piS e.2.1, 1 * e.2.2.1 + 0 * e.2.2.2 + tauX e.2.1 - tauX e.1,
       0 * e.2.2.1 + (-1) * e.2.2.2 + tauY e.2.1 - tauY e.1) ∈ E) ∧
     (∀ s, piS (piS s) = s ∧ 1 * tauX s + 0 * tauY s + tauX (piS s) = 0 ∧
@@ -784,9 +714,6 @@ theorem far_desc (v : V) (hF : R0c v.2.2 < F v) : ∃ w, G.Adj v w ∧ F w + 1 =
       rw [sig_F] at he
       exact he
 
-/-- Three bounds pot a_k ≤ t and one linear fact px x + py y + q ≤ 0 at (x, y, s), with
-multipliers whose x and y parts cancel and whose constants add up to a positive number, cannot
-hold together. -/
 theorem farkas_ub (x y : ℤ) (s : Fin 9) (a1 a2 a3 : Fin 10) (t l1 l2 l3 px py q lq : ℤ)
     (hc : 0 ≤ l1 ∧ 0 ≤ l2 ∧ 0 ≤ l3 ∧ 0 ≤ lq ∧
       l1 * Ac a1 + l2 * Ac a2 + l3 * Ac a3 + lq * px = 0 ∧
@@ -804,7 +731,6 @@ theorem farkas_ub (x y : ℤ) (s : Fin 9) (a1 a2 a3 : Fin 10) (t l1 l2 l3 px py 
   simp only [pot] at e1 e2 e3
   nlinarith [e1, e2, e3, e4, hx', hy', hk]
 
-/-- The near box of class s: the cells |x| ≤ BXn s, |y| ≤ BYn s hold its vertices with F ≤ R0c s. -/
 def BXn (s : Fin 9) : ℕ := tgetN 261886 2 s.val
 
 def BYn (s : Fin 9) : ℕ := tgetN 175802 2 s.val
@@ -836,7 +762,6 @@ theorem sb_c3 : ∀ s : Fin 9, 0 < 3 * (Cc s 6 - (7)) + 1 * (Cc s 9 - (7)) + 0 *
 theorem nn_c : ∀ s : Fin 9, 0 < 3 * (Cc s 4 - (-1)) + 3 * (Cc s 9 - (-1)) + 0 * (Cc s 0 - (-1)) + 0 * (0) := by
   decide +kernel
 
-/-- Every vertex of class s with F at most R0c s lies in the near box of class s. -/
 theorem near_box (x y : ℤ) (s : Fin 9) (hF : F (x, y, s) ≤ R0c s) :
     -(BXn s : ℤ) ≤ x ∧ x ≤ BXn s ∧ -(BYn s : ℤ) ≤ y ∧ y ≤ BYn s := by
   have u := fun k => (le_F (x, y, s) k).trans hF
@@ -846,7 +771,6 @@ theorem near_box (x y : ℤ) (s : Fin 9) (hF : F (x, y, s) ≤ R0c s) :
   · exact farkas_ub x y s 1 2 0 (R0c s) 1 1 0 (0) (1) ((BYn s : ℤ) + 1) 8 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, nb_c2 s⟩ (u _) (u _) (u _) (by omega)
   · exact farkas_ub x y s 6 8 0 (R0c s) 3 1 0 (0) (-1) ((BYn s : ℤ) + 1) 14 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, nb_c3 s⟩ (u _) (u _) (u _) (by omega)
 
-/-- Every vertex with F at most 7 lies in the cells |x| ≤ 2, |y| ≤ 2. -/
 theorem small_box (x y : ℤ) (s : Fin 9) (hF : F (x, y, s) ≤ 7) :
     -2 ≤ x ∧ x ≤ 2 ∧ -2 ≤ y ∧ y ≤ 2 := by
   have u := fun k => (le_F (x, y, s) k).trans hF
@@ -862,7 +786,6 @@ theorem F_nonneg (v : V) : 0 ≤ F v := by
   have u := fun k => (le_F (x, y, s) k).trans (show F (x, y, s) ≤ -1 by omega)
   exact farkas_ub x y s 4 9 0 (-1) 3 3 0 (0) (0) (0) 0 ⟨by norm_num, by norm_num, by norm_num, by norm_num, by decide +kernel, by decide +kernel, nn_c s⟩ (u _) (u _) (u _) (by norm_num)
 
-/-- The vertices near v0 where the graph distance is not the largest potential, with the distance. -/
 def O : List (V × ℤ) :=
   [((0, 0, 0), 0),
     (((-1), (-1), 5), 1),
@@ -879,10 +802,8 @@ def O : List (V × ℤ) :=
     ((1, 0, 0), 4),
     ((1, 0, 1), 5)]
 
-/-- The cells (x, y) of the vertices of O. -/
 def obox (x y : ℤ) : Bool := decide ((-1) ≤ x ∧ x ≤ 1 ∧ (-1) ≤ y ∧ y ≤ 0)
 
-/-- The distance formula: the value listed in O, and the largest potential off O. -/
 def fv (v : V) : ℤ :=
   if obox v.1 v.2.1 then ((O.find? fun o => decide (o.1 = v)).map Prod.snd).getD (F v) else F v
 
@@ -900,8 +821,6 @@ theorem fv_of (v : V) (h : ∀ o ∈ O, o.1 ≠ v) : fv v = F v := by
   · simp [hn]
   · rfl
 
-/-- The vertex o of O has F and fv below 7 and fv nonnegative, and fv changes by at most one
-along the edges at o. -/
 def OokB (o : V × ℤ) : Bool :=
   decide (F o.1 < 7 ∧ 0 ≤ fv o.1 ∧ fv o.1 < 7) && E.all fun e =>
     (!decide (e.1 = o.1.2.2) || decide (fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) ≤ fv o.1 + 1 ∧
@@ -909,7 +828,6 @@ def OokB (o : V × ℤ) : Bool :=
     (!decide (e.2.1 = o.1.2.2) || decide (fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) ≤ fv o.1 + 1 ∧
       fv o.1 ≤ fv (o.1.1 - e.2.2.1, o.1.2.1 - e.2.2.2, e.1) + 1))
 
-/-- The check of entry k of O, one definition per entry. -/
 def Ook (k : ℕ) : Bool := OokB (O.getD k ((0, 0, 0), 0))
 
 def Ook0_dec : PLift (Ook 0 = true) := ⟨by
@@ -961,8 +879,6 @@ theorem Ook_all (k : Fin 14) : Ook k = true := by
 theorem O_len : O.length = 14 := by
   decide +kernel
 
-/-- The vertices of O have F and fv below 7 and fv nonnegative, and fv changes by at most one
-along the edges at the vertices of O. -/
 theorem O_ok : ∀ o ∈ O, F o.1 < 7 ∧ 0 ≤ fv o.1 ∧ fv o.1 < 7 ∧ ∀ e ∈ E,
     (e.1 = o.1.2.2 → fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) ≤ fv o.1 + 1 ∧
       fv o.1 ≤ fv (o.1.1 + e.2.2.1, o.1.2.1 + e.2.2.2, e.2.1) + 1) ∧
@@ -1027,8 +943,6 @@ def R0c_ge_dec : PLift (∀ s, 7 ≤ R0c s) := ⟨by
 
 theorem R0c_ge : ∀ s, 7 ≤ R0c s := R0c_ge_dec.down
 
-/-- The near check computes the potentials as differences of natural numbers: at the cell (a, b) of
-the near box of class s, pot = potP - potQ. -/
 def apN (i : Fin 10) : ℕ := tgetN 374336 3 i.val
 
 def amN (i : Fin 10) : ℕ := tgetN 455081995 3 i.val
@@ -1067,7 +981,6 @@ theorem potPQ_val (s : Fin 9) (a b : ℕ) (i : Fin 10) :
   push_cast
   linear_combination (a : ℤ) * hA + (b : ℤ) * hB + hK'
 
-/-- The larger of the differences p.1 - p.2 and q.1 - q.2, as a pair. -/
 def pmax (p q : ℕ × ℕ) : ℕ × ℕ := cond (Nat.ble (Nat.add p.1 q.2) (Nat.add q.1 p.2)) q p
 
 theorem pmax_val (p q : ℕ × ℕ) :
@@ -1082,8 +995,6 @@ theorem pmax_val (p q : ℕ × ℕ) :
     simp only [cond_true, Nat.add_eq] at h' ⊢
     omega
 
-/-- F at the cell (a, b) of the near box of class s, and at the end of the edge at position p from
-there, as pairs. -/
 def FP (s : Fin 9) (a b : ℕ) : ℕ × ℕ :=
   pmax (pmax (pmax (pmax (pmax (pmax (pmax (pmax (pmax ((potP s a b 0, potQ s a b 0)) (potP s a b 1, potQ s a b 1)) (potP s a b 2, potQ s a b 2)) (potP s a b 3, potQ s a b 3)) (potP s a b 4, potQ s a b 4)) (potP s a b 5, potQ s a b 5)) (potP s a b 6, potQ s a b 6)) (potP s a b 7, potQ s a b 7)) (potP s a b 8, potQ s a b 8)) (potP s a b 9, potQ s a b 9)
 
@@ -1112,8 +1023,6 @@ theorem FPn_val (s : Fin 9) (a b p : ℕ) (hp : p < 36) (hs : srcv p = s.val) :
     ring
   simp only [FPn, F, pmax_val, key]
 
-/-- fv at the cell (a, b) of the near box of class s, and at the end of the edge at position p from
-there: by the pairs off the cells of O. -/
 def fvN (s : Fin 9) (a b : ℕ) : ℤ :=
   if obox ((a : ℤ) - BXn s) ((b : ℤ) - BYn s) then fv ((a : ℤ) - BXn s, (b : ℤ) - BYn s, s)
   else Int.subNatNat (FP s a b).1 (FP s a b).2
@@ -1136,8 +1045,6 @@ theorem fvNn_eq (s : Fin 9) (a b p : ℕ) (hp : p < 36) (hs : srcv p = s.val) :
   · rfl
   · rw [fv_out _ _ _ h, ← FPn_val s a b p hp hs, Int.subNatNat_eq_coe]
 
-/-- For each class s and each cell of its near box with F at most R0c s, other than v0, the position
-in E of an edge along which fv decreases. -/
 def nearT (s : ℕ) : ℕ :=
   match s with
   | 0 => 354063823880174013282592985512942839529472
@@ -1153,7 +1060,6 @@ def nearT (s : ℕ) : ℕ :=
 
 def nearE (s : Fin 9) (a b : ℕ) : ℕ := tgetN (nearT s.val) 6 (a * (2 * BYn s + 1) + b)
 
-/-- The near check of class s. -/
 def nearOK (s : Fin 9) : Bool :=
   !repC s || (List.range (2 * BXn s + 1)).all fun a => (List.range (2 * BYn s + 1)).all fun b =>
     Nat.blt (Nat.add (R0N s) (FP s a b).2) (FP s a b).1 ||
@@ -1192,8 +1098,6 @@ theorem nearOK_all (k : Fin 9) : nearOK k = true := by
   fin_cases k
   exacts [nearOK0_dec.down, nearOK1_dec.down, nearOK2_dec.down, nearOK3_dec.down, nearOK4_dec.down, nearOK5_dec.down, nearOK6_dec.down, nearOK7_dec.down, nearOK8_dec.down]
 
-/-- Every vertex of a checked class s with F at most R0c s, other than v0, has a neighbor where fv is
-one less. -/
 theorem near_desc_rep (v : V) (hF : F v ≤ R0c v.2.2) (hv : v ≠ v0) (hrep : repC v.2.2 = true) :
     ∃ w, G.Adj v w ∧ fv w + 1 = fv v := by
   obtain ⟨x, y, s⟩ := v
@@ -1230,7 +1134,6 @@ theorem near_desc_rep (v : V) (hF : F v ≤ R0c v.2.2) (hv : v ≠ v0) (hrep : r
     rw [hs', ht', h3, h4] at ha
     exact ⟨_, ha, hfe⟩
 
-/-- The image of entry k of O under sig is in O, with the same fv; one definition per entry. -/
 def symOk (k : ℕ) : Bool :=
   O.any (fun o' => decide (o'.1 = sig (O.getD k ((0, 0, 0), 0)).1)) &&
     decide (fv (sig (O.getD k ((0, 0, 0), 0)).1) = fv (O.getD k ((0, 0, 0), 0)).1)
@@ -1372,7 +1275,6 @@ theorem dist_eq_of_potential {W : Type*} (H : SimpleGraph W) (w0 : W) (f : W →
     have := low w0 q
     omega
 
-/-- The graph distance from v0 is fv: the value listed in O, and the largest potential off O. -/
 theorem dist_eq (v : V) : G.dist v0 v = (fv v).toNat := by
   apply dist_eq_of_potential G v0 (fun v => (fv v).toNat)
   · show (fv v0).toNat = 0
@@ -1390,11 +1292,9 @@ theorem dist_eq (v : V) : G.dist v0 v = (fv v).toNat := by
     show (fv w).toNat + 1 = (fv v).toNat
     omega
 
-/-- Off the list O the graph distance from v0 is the largest potential. -/
 theorem dist_eq_F (v : V) (hv : ∀ o ∈ O, o.1 ≠ v) : G.dist v0 v = (F v).toNat := by
   rw [dist_eq v, fv_of v hv]
 
-/-- From n = 7 on, the coordination sequence counts the level set F = n. -/
 theorem a_eq_F (n : ℕ) (hn : 7 ≤ n) : a n = Set.ncard {v : V | (F v).toNat = n} := by
   unfold a
   congr 1
@@ -1408,7 +1308,6 @@ theorem a_eq_F (n : ℕ) (hn : 7 ≤ n) : a n = Set.ncard {v : V | (F v).toNat =
   push Not at hv
   rw [fv_of v hv]
 
-/-- The cells |x| ≤ 2, |y| ≤ 2 of class s. -/
 def boxS (s : Fin 9) : Finset V :=
   (Finset.range 5 ×ˢ Finset.range 5).map
     ⟨fun p => ((p.1 : ℤ) - 2, (p.2 : ℤ) - 2, s), fun a b h => by
@@ -1441,7 +1340,6 @@ theorem mem_boxS (v : V) (h : (fv v).toNat ≤ 7) : v ∈ boxS v.2.2 := by
     rw [Prod.mk.injEq, Prod.mk.injEq]
     exact ⟨by omega, by omega, rfl⟩
 
-/-- Up to n = 7, a n counts the cells of the boxes where fv = n. -/
 theorem a_small (n : ℕ) (hn : n ≤ 7) : a n = ∑ s : Fin 9, ((boxS s).filter fun v => (fv v).toNat = n).card := by
   have hd : ((Finset.univ : Finset (Fin 9)) : Set (Fin 9)).PairwiseDisjoint
       fun s => (boxS s).filter fun v => (fv v).toNat = n := by
@@ -1462,10 +1360,8 @@ theorem a_small (n : ℕ) (hn : n ≤ 7) : a n = ∑ s : Fin 9, ((boxS s).filter
   · rintro ⟨s, -, hs⟩
     exact (Finset.mem_filter.1 hs).2
 
-/-- The number of vertices of class s at distance n, for n < 7. -/
 def smallT (s : Fin 9) (n : ℕ) : ℕ := tgetN 417270042017642857602194773123571369007216292371009519617 3 (Nat.add (Nat.mul s.val 7) n)
 
-/-- The kernel's count of the cells of the box of class s by fv. -/
 def smallOK (s : Fin 9) : Bool :=
   (List.range 7).all fun n => decide (((boxS s).filter fun v => (fv v).toNat = n).card = smallT s n)
 
@@ -1500,7 +1396,6 @@ theorem smallOK_all (k : Fin 9) : smallOK k = true := by
   fin_cases k
   exacts [smallOK0_dec.down, smallOK1_dec.down, smallOK2_dec.down, smallOK3_dec.down, smallOK4_dec.down, smallOK5_dec.down, smallOK6_dec.down, smallOK7_dec.down, smallOK8_dec.down]
 
-/-- The coordination sequence below n = 7. -/
 theorem small_vals : (List.range 7).map a = [1, 3, 8, 13, 14, 19, 26] := by
   have hc : ∀ n ∈ List.range 7, a n = ∑ s : Fin 9, smallT s n := by
     intro n hn
@@ -1515,26 +1410,10 @@ theorem small_vals : (List.range 7).map a = [1, 3, 8, 13, 14, 19, 26] := by
   decide +kernel
 
 
-/-! ## Counting the spheres
-
-The sphere F = n splits into pieces: class s and the first facet i attaining the maximum. The
-gradient of facet i is gc i times the primitive vector (Ap i, Bp i), so the points of class s with
-pot_i = n lie on the line Ap i x + Bp i y = c with c = lev s i n, and only when gc i divides
-n - Cc s i. That line is par s i c u = (al i c + Bp i u, be i c - Ap i u), and potential j is
-ka i j c + Dm i j u + Cc s j there (`pot_par`). The previous facet bounds u from above, the next one
-from below, and for n ≥ 7 the other facets lie below by Farkas certificates (`certG_ok`,
-`certC_ok`). So each piece is an interval of integers (`piece_eq`), the sphere size is a sum of floor
-quotients (`cnt_eq_S`), and shifting n by 60 moves every quotient by an integer (`inner_shift`,
-`S_shift`). The kernel checks run over natural numbers in loops by the recursor of ℕ (`allR`,
-`sumR`, `maxR`), on tables packed into natural numbers (`ctabN`). The section lives in the namespace
-`Count`; `gf`, `recur`, `controls`, `a_step` and `a_closed` are restated after it. -/
-
 namespace Count
 
-/-- Field k of the B-bit fields packed in T. -/
 def ctabN (T B k : ℕ) : ℕ := Nat.mod (Nat.shiftRight T (Nat.mul B k)) (Nat.pow 2 B)
 
-/-- f 0 && ... && f (n - 1), by the recursor of ℕ: the kernel's cheapest loop. -/
 noncomputable def allR (n : ℕ) (f : ℕ → Bool) : Bool := Nat.rec true (fun k acc => f k && acc) n
 
 theorem allR_iff (n : ℕ) (f : ℕ → Bool) : allR n f = true ↔ ∀ k, k < n → f k = true := by
@@ -1551,7 +1430,6 @@ theorem allR_iff (n : ℕ) (f : ℕ → Bool) : allR n f = true ↔ ∀ k, k < n
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun k hk => h k (Nat.lt_succ_of_lt hk)⟩
 
-/-- f 0 + ... + f (n - 1), by the recursor of ℕ. -/
 noncomputable def sumR (n : ℕ) (f : ℕ → ℕ) : ℕ := Nat.rec 0 (fun k acc => Nat.add (f k) acc) n
 
 theorem sumR_eq (n : ℕ) (f : ℕ → ℕ) : sumR n f = ∑ k ∈ Finset.range n, f k := by
@@ -1561,7 +1439,6 @@ theorem sumR_eq (n : ℕ) (f : ℕ → ℕ) : sumR n f = ∑ k ∈ Finset.range 
     show Nat.add (f n) (sumR n f) = _
     rw [Finset.sum_range_succ, ← ih, Nat.add_eq, Nat.add_comm]
 
-/-- The largest of f 0, ..., f (n - 1), and 0 for n = 0, by the recursor of ℕ. -/
 noncomputable def maxR (n : ℕ) (f : ℕ → ℕ) : ℕ :=
   Nat.rec 0 (fun k acc => cond (Nat.ble (f k) acc) acc (f k)) n
 
@@ -1595,7 +1472,6 @@ theorem nmod (x y : ℕ) : Nat.mod x y = x % y := rfl
 
 theorem ndiv (x y : ℕ) : Nat.div x y = x / y := rfl
 
-/-- f a && ... && f (a + w - 1): one piece of a kernel check. -/
 noncomputable def allI (a w : ℕ) (f : ℕ → Bool) : Bool := allR w fun t => f (Nat.add a t)
 
 theorem allI_get (a w : ℕ) (f : ℕ → Bool) (h : allI a w f = true) (k : ℕ) (h1 : a ≤ k)
@@ -1603,7 +1479,6 @@ theorem allI_get (a w : ℕ) (f : ℕ → Bool) (h : allI a w f = true) (k : ℕ
   have := (allR_iff _ _).1 h (k - a) (by omega)
   rwa [Nat.add_eq, Nat.add_sub_cancel' h1] at this
 
-/-- The potential tables of the distance part as natural numbers. -/
 def AW (i : ℕ) : ℕ := tgetN 367114566005 4 i
 
 def BW (i : ℕ) : ℕ := tgetN 596139074630 4 i
@@ -1651,7 +1526,6 @@ def primK : PLift (∀ i : Fin 10, Ac i = gc i * Ap i ∧ Bc i = gc i * Bp i ∧
 
 theorem prim : ∀ i : Fin 10, Ac i = gc i * Ap i ∧ Bc i = gc i * Bp i ∧ 0 < gc i ∧ al i * Ap i + be i * Bp i = 1 := primK.down
 
-/-- Potential j changes by Dm i j along the line of facet i, per lattice step. -/
 def Dm (i j : Fin 10) : ℤ := Ac j * Bp i - Bc j * Ap i
 
 def ka (i j : Fin 10) : ℤ := Ac j * al i + Bc j * be i
@@ -1661,7 +1535,6 @@ def orientK : PLift (∀ i : Fin 10, 0 < Dm i (i - 1) ∧ Dm i (i + 1) < 0) :=
 
 theorem orient : ∀ i : Fin 10, 0 < Dm i (i - 1) ∧ Dm i (i + 1) < 0 := orientK.down
 
-/-- The point with parameter u on the line Ap i x + Bp i y = c, in class s. -/
 def par (s : Fin 9) (i : Fin 10) (c u : ℤ) : V :=
   (al i * c + Bp i * u, be i * c - Ap i * u, s)
 
@@ -1697,7 +1570,6 @@ theorem par_inj (s : Fin 9) (i : Fin 10) (c : ℤ) : Function.Injective (par s i
     linear_combination (al i) * h2 + (be i) * h1
   linarith
 
-/-- Some facet attains the maximum. -/
 theorem F_attained (v : V) : ∃ k : Fin 10, pot v k = F v := by
   by_contra hne
   have h : ∀ k, pot v k ≤ F v - 1 := fun k => by
@@ -1707,7 +1579,6 @@ theorem F_attained (v : V) : ∃ k : Fin 10, pot v k = F v := by
   have := F_le v (F v - 1) (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7) (h 8) (h 9)
   omega
 
-/-- The first facet attaining the maximum. -/
 noncomputable def fi (v : V) : Fin 10 := Fin.find (fun k => pot v k = F v) (F_attained v)
 
 theorem fi_spec (v : V) : pot v (fi v) = F v ∧ ∀ j, j < fi v → pot v j < F v :=
@@ -1728,8 +1599,6 @@ theorem fi_iff (v : V) (i : Fin 10) : fi v = i ↔ pot v i = F v ∧ ∀ j, j < 
 theorem ite01 (c : Prop) [Decidable c] : (0 : ℤ) ≤ (if c then 1 else 0) ∧ (if c then 1 else 0 : ℤ) ≤ 1 := by
   split_ifs <;> norm_num
 
-/-- On the sphere F = n, the first maximal facet is i exactly when potential i is n and every
-potential j is at most n - [j < i]. -/
 theorem piece_iff (v : V) (i : Fin 10) (n : ℤ) :
     (F v = n ∧ fi v = i) ↔ (pot v i = n ∧ ∀ j, pot v j ≤ n - (if j < i then 1 else 0)) := by
   rw [fi_iff]
@@ -1749,7 +1618,6 @@ theorem piece_iff (v : V) (i : Fin 10) (n : ℤ) :
     rw [if_pos hj] at this
     omega
 
-/-- The previous and the next facet around the growth polygon, and [i - 1 < i], [i + 1 < i]. -/
 def prevF (i : ℕ) : ℕ := Nat.mod (Nat.add i 9) 10
 
 def nextF (i : ℕ) : ℕ := Nat.mod (Nat.add i 1) 10
@@ -1768,10 +1636,6 @@ def fin_nextK : PLift (∀ i : Fin 10, (i + 1).val = nextF i.val ∧ (if i + 1 <
 
 theorem fin_next : ∀ i : Fin 10, (i + 1).val = nextF i.val ∧ (if i + 1 < i then (1 : ℤ) else 0) = (ekV i.val : ℤ) := fin_nextK.down
 
-/-! The Farkas multipliers (cf1, cf2, cf3, cf0) of the facet pair (i, j): cf1 times
-(pot_(i-1) ≤ pot_i - [i-1 < i]) plus cf2 times (pot_(i+1) ≤ pot_i - [i+1 < i]) plus cf3 times
-(pot_i ≤ pot_j) plus cf0 times (7 ≤ pot_i) is a contradiction, for every class. -/
-
 def cf1V (k : ℕ) : ℕ := ctabN 26917620171801678162540362749915072927129991792449316979055308325786535722686733805176320 3 k
 
 def cf2V (k : ℕ) : ℕ := ctabN 1790898551451896168037885841591128564929797858320534892548826164786002139616721254336 3 k
@@ -1788,8 +1652,6 @@ def cf3 (i j : Fin 10) : ℤ := (cf3V (j.val + 10 * i.val) : ℤ)
 
 def cf0 (i j : Fin 10) : ℤ := (cf0V (j.val + 10 * i.val) : ℤ)
 
-/-- The class-independent part of the certificate of (i, j): nonnegative multipliers whose
-combination of the gradients vanishes. -/
 def certG (i j : Fin 10) : Prop :=
   let h := i - 1
   let k := i + 1
@@ -1797,7 +1659,6 @@ def certG (i j : Fin 10) : Prop :=
     cf1 i j * (Ac h - Ac i) + cf2 i j * (Ac k - Ac i) + cf3 i j * (Ac i - Ac j) - cf0 i j * Ac i = 0 ∧
     cf1 i j * (Bc h - Bc i) + cf2 i j * (Bc k - Bc i) + cf3 i j * (Bc i - Bc j) - cf0 i j * Bc i = 0
 
-/-- The part of the certificate of (i, j) for class s: the combination of the constants is positive. -/
 def certC (s : Fin 9) (i j : Fin 10) : Prop :=
   let h := i - 1
   let k := i + 1
@@ -1805,17 +1666,14 @@ def certC (s : Fin 9) (i j : Fin 10) : Prop :=
     cf2 i j * (Cc s k - Cc s i + (if k < i then 1 else 0)) + cf3 i j * (Cc s i - Cc s j) +
     cf0 i j * (7 - Cc s i)
 
-/-- j is i or a neighbour of i around the growth polygon. -/
 def nearB (i j : ℕ) : Bool := Nat.beq j i || Nat.beq j (nextF i) || Nat.beq j (prevF i)
 
-/-- certG in natural numbers: Ac = AW - 8, Bc = BW - 8, the negative terms moved across. -/
 def certGN (i j : ℕ) : Bool :=
   Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 10 i))) (AW (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 10 i))) (AW (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (AW i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 10 i))) 8))
       (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 10 i))) (cf2V (Nat.add j (Nat.mul 10 i)))) (cf0V (Nat.add j (Nat.mul 10 i)))) (AW i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (AW j))) &&
     Nat.beq (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 10 i))) (BW (prevF i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 10 i))) (BW (nextF i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (BW i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 10 i))) 8))
       (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 10 i))) (cf2V (Nat.add j (Nat.mul 10 i)))) (cf0V (Nat.add j (Nat.mul 10 i)))) (BW i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (BW j)))
 
-/-- certC in natural numbers: Cc = CW - 8, the negative terms moved across. -/
 def certCN (s i j : ℕ) : Bool :=
   Nat.blt (Nat.add (Nat.mul (Nat.add (Nat.add (cf1V (Nat.add j (Nat.mul 10 i))) (cf2V (Nat.add j (Nat.mul 10 i)))) (cf0V (Nat.add j (Nat.mul 10 i)))) (CW s i)) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (CW s j)))
     (Nat.add (Nat.add (Nat.add (Nat.mul (cf1V (Nat.add j (Nat.mul 10 i))) (Nat.add (CW s (prevF i)) (ehV i))) (Nat.mul (cf2V (Nat.add j (Nat.mul 10 i))) (Nat.add (CW s (nextF i)) (ekV i)))) (Nat.mul (cf3V (Nat.add j (Nat.mul 10 i))) (CW s i))) (Nat.mul (cf0V (Nat.add j (Nat.mul 10 i))) 15))
@@ -1823,10 +1681,7 @@ def certCN (s i j : ℕ) : Bool :=
 def certGK : PLift ((allR 10 fun i => allR 10 fun j => nearB i j || certGN i j) = true) :=
   ⟨by decide +kernel⟩
 
-/-- The constant parts of the certificates for class s. -/
 noncomputable def certS (s : ℕ) : Bool := allR 10 fun i => allR 10 fun j => nearB i j || certCN s i j
-
-/-! The constant parts, checked by the kernel in pieces of consecutive classes. -/
 
 def certCK0 : PLift (allI 0 9 certS = true) :=
   ⟨by decide +kernel⟩
@@ -1849,8 +1704,6 @@ theorem near_false (i j : Fin 10) (e1 : j ≠ i - 1) (e2 : j ≠ i) (e3 : j ≠ 
   rw [nearB, beq_ff _ _ n1, beq_ff _ _ n2, beq_ff _ _ n3]
   rfl
 
-/-- The gradient parts of the certificates hold in the integers: the natural-number check moved
-across. -/
 theorem certG_ok (i j : Fin 10) (e1 : j ≠ i - 1) (e2 : j ≠ i) (e3 : j ≠ i + 1) : certG i j := by
   obtain ⟨a1, -⟩ := fin_prev i
   obtain ⟨b1, -⟩ := fin_next i
@@ -1865,8 +1718,6 @@ theorem certG_ok (i j : Fin 10) (e1 : j ≠ i - 1) (e2 : j ≠ i) (e3 : j ≠ i 
   refine ⟨by positivity, by positivity, by positivity, by positivity, by linear_combination cA,
     by linear_combination cB⟩
 
-/-- The constant parts of the certificates hold in the integers: the natural-number check moved
-across. -/
 theorem certC_ok (s : Fin 9) (i j : Fin 10) (e1 : j ≠ i - 1) (e2 : j ≠ i) (e3 : j ≠ i + 1) :
     certC s i j := by
   obtain ⟨a1, a2⟩ := fin_prev i
@@ -1900,14 +1751,12 @@ theorem farkas4 (v : V) (h i k j : Fin 10) (e1 e2 r l1 l2 l3 l0 : ℤ)
     linear_combination v.1 * hx + v.2.1 * hy
   linarith
 
-/-- The level of the line of facet i through the points of class s with pot_i = n. -/
 def lev (s : Fin 9) (i : Fin 10) (n : ℤ) : ℤ := (n - Cc s i) / gc i
 
 theorem lev_mul (s : Fin 9) (i : Fin 10) (n : ℤ) (hd : (n - Cc s i) % gc i = 0) :
     gc i * lev s i n = n - Cc s i :=
   Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hd)
 
-/-- The bound R in Dm i j * u ≤ R that says pot_j ≤ n - [j < i] on the piece (s, i). -/
 def Rb (s : Fin 9) (i j : Fin 10) (n : ℤ) : ℤ :=
   n - (if j < i then 1 else 0) - ka i j * lev s i n - Cc s j
 
@@ -1945,7 +1794,6 @@ theorem pot_par_self (s : Fin 9) (i : Fin 10) (n u : ℤ) (hd : (n - Cc s i) % g
   rw [pot_par, ka_self, Dm_self, lev_mul s i n hd]
   ring
 
-/-- From n = 7 on, the points of the interval [lo, hi] are the piece. -/
 theorem par_piece (s : Fin 9) (i : Fin 10) (n u : ℤ) (hn : 7 ≤ n)
     (hd : (n - Cc s i) % gc i = 0) (h1 : lo s i n ≤ u) (h2 : u ≤ hi s i n) :
     ∀ j, pot (par s i (lev s i n) u) j ≤ n - (if j < i then 1 else 0) := by
@@ -1970,7 +1818,6 @@ theorem par_piece (s : Fin 9) (i : Fin 10) (n u : ℤ) (hn : 7 ≤ n)
   exact farkas4 (par s i (lev s i n) u) (i - 1) i (i + 1) j _ _ 7 _ _ _ _ ⟨c1, c2, c3, c0⟩ cx cy cc
     (by rw [hi']; exact hh) (by rw [hi']; exact hk) f3 (by rw [hi']; exact hn)
 
-/-- The class constants lie in [-4, 4]: a natural-number check. -/
 def cbK : PLift ((allR 9 fun s => allR 10 fun i => Nat.ble (CW s i) 12 && Nat.ble 8 (Nat.add (CW s i) 4)) = true) :=
   ⟨by decide +kernel⟩
 
@@ -1980,12 +1827,9 @@ theorem Cbound (s : Fin 9) (j : Fin 10) : -4 ≤ Cc s j ∧ Cc s j ≤ 4 := by
   rw [C_W]
   omega
 
-/-- The box that holds the sphere F = n. -/
 noncomputable def Bx (n : ℤ) : Finset V :=
   Finset.Icc (-(1 * n + 4)) (1 * n + 4) ×ˢ
     (Finset.Icc (-(1 * n + 4)) (1 * n + 4) ×ˢ Finset.univ)
-
-/-! Weighted pairs of facets whose gradients add up to a multiple of an axis direction. -/
 
 def box_pairsK : PLift (1 * Ac 3 + 1 * Ac 5 = 6 ∧ 1 * Bc 3 + 1 * Bc 5 = 0 ∧
     1 * Ac 0 + 1 * Ac 8 = (-6) ∧ 1 * Bc 0 + 1 * Bc 8 = 0 ∧
@@ -1998,7 +1842,6 @@ theorem box_pairs : 1 * Ac 3 + 1 * Ac 5 = 6 ∧ 1 * Bc 3 + 1 * Bc 5 = 0 ∧
     1 * Ac 6 + 1 * Ac 7 = 0 ∧ 1 * Bc 6 + 1 * Bc 7 = 8 ∧
     1 * Ac 1 + 1 * Ac 2 = 0 ∧ 1 * Bc 1 + 1 * Bc 2 = (-8) := box_pairsK.down
 
-/-- Each weighted pair of facets bounds one coordinate by F. -/
 theorem coord_le (x y : ℤ) (s : Fin 9) :
     6 * x ≤ 2 * F (x, y, s) + 8 ∧
     6 * (-x) ≤ 2 * F (x, y, s) + 8 ∧
@@ -2042,7 +1885,6 @@ theorem mem_Bx (v : V) (n : ℤ) (h : F v ≤ n) : v ∈ Bx n := by
   simp only [Bx, Finset.mem_product, Finset.mem_Icc, Finset.mem_univ, and_true]
   omega
 
-/-- The piece of the sphere F = n with class s and first maximal facet i. -/
 noncomputable def PF (s : Fin 9) (i : Fin 10) (n : ℤ) : Finset V :=
   (Bx n).filter (fun v => v.2.2 = s ∧ F v = n ∧ fi v = i)
 
@@ -2076,7 +1918,6 @@ theorem piece_eq (s : Fin 9) (i : Fin 10) (n : ℤ) (hn : 7 ≤ n) :
     apply hd
     rw [← hs, ← h1, pot_lev, Int.add_sub_cancel, Int.mul_emod_right]
 
-/-- The length of the piece (s, i) at level n, as an integer. -/
 def inner (s : Fin 9) (i : Fin 10) (n : ℤ) : ℤ :=
   if (n - Cc s i) % gc i = 0 then hi s i n + 1 - lo s i n else 0
 
@@ -2087,7 +1928,6 @@ theorem card_piece (s : Fin 9) (i : Fin 10) (n : ℤ) (hn : 7 ≤ n) :
   · rw [Finset.card_image_of_injective _ (par_inj s i _), Int.card_Icc]
   · rfl
 
-/-- The number of points with F = n. -/
 noncomputable def cnt (n : ℤ) : ℕ := Set.ncard {v : V | F v = n}
 
 theorem cnt_eq_card (n : ℤ) : cnt n = ((Bx n).filter (fun v => F v = n)).card := by
@@ -2112,10 +1952,7 @@ theorem cnt_eq_sum (n : ℤ) : cnt n = ∑ p : Fin 9 × Fin 10, (PF p.1 p.2 n).c
   · rintro ⟨h1, h2, h3⟩
     exact ⟨h2, by rw [h1, h3]⟩
 
-/-- The closed form of the sphere size: the sum of the piece lengths. -/
 def S (n : ℤ) : ℤ := ∑ p : Fin 9 × Fin 10, inner p.1 p.2 n
-
-/-! Shifting n by 60 = gc i * Lq i moves each quotient of a piece length by an integer. -/
 
 def LqV (k : ℕ) : ℕ := ctabN 377444539527581500 6 k
 
@@ -2161,7 +1998,6 @@ theorem inner_shift (s : Fin 9) (i : Fin 10) (n : ℤ) :
     ring
   · ring
 
-/-- The growth of S over one period. -/
 def Gs (n : ℤ) : ℤ :=
   ∑ q : Fin 9 × Fin 10, (if (n - Cc q.1 q.2) % gc q.2 = 0 then mh q.2 + mk q.2 else 0)
 
@@ -2174,13 +2010,6 @@ theorem Gs_periodic (x q : ℤ) : Gs (x + 60 * q) = Gs x := by
   have e : x + 60 * q - Cc r.1 r.2 = (x - Cc r.1 r.2) + gc r.2 * (Lq r.2 * q) := by
     linear_combination q * (shift_ok r.2).1
   rw [e, Int.add_mul_emod_self_left]
-
-/-! ## The period in natural numbers
-
-On the line of facet i a piece length is (uh i c + vh)/dh i + (uk i c + vk)/dk i + 1 at level c. From
-the window start, n = 7 + r with r < 60: the level is QQ - 0 + tauN with tauN = (PP + r) / gc i, on
-the levels with gc i ∣ PP + r, and the two numerators plus dh i WH, dk i WK are the natural numbers
-numH, numK (`piece_facts`, `inner_nat`). -/
 
 def uhPV (k : ℕ) : ℕ := ctabN 32800 2 k
 
@@ -2221,7 +2050,6 @@ def WH (s i : ℕ) : ℕ := ctabN 9314443725238213326814075904179788073995479981
 
 def WK (s i : ℕ) : ℕ := ctabN 7453878157352569897178617961347674178933976812380936061173452363685274958583465867536855570832100069215744 4 (Nat.add i (Nat.mul 10 s))
 
-/-- The constants of every piece at the window start, a natural-number check. -/
 noncomputable def pieceOK : Bool :=
   allR 9 fun s => allR 10 fun i =>
     Nat.blt (PP s i) (gcV i) &&
@@ -2264,8 +2092,6 @@ theorem piece_facts (s : Fin 9) (i : Fin 10) :
       show dk i = ((dkV i.val : ℕ) : ℤ) from rfl]
     linear_combination c4
 
-/-- Piece (s, i) at n = 7 + r: the level step, whether the level has points, the two numerators
-shifted by WH and WK, and the length plus WH + WK. -/
 def tauN (s i r : ℕ) : ℕ := Nat.div (Nat.add (PP s i) r) (gcV i)
 
 def divN (s i r : ℕ) : Bool := Nat.beq (Nat.mod (Nat.add (PP s i) r) (gcV i)) 0
@@ -2280,7 +2106,6 @@ def lenN (s i r : ℕ) : ℕ := Nat.add (Nat.add (Nat.div (numH s i r) (dhV i)) 
 
 def wN (s i : ℕ) : ℕ := Nat.add (WH s i) (WK s i)
 
-/-- The length of piece (s, i) at 7 + r from its natural-number form. -/
 def innerZ (s i r : ℕ) : ℤ := if divN s i r = true then (lenN s i r : ℤ) - (wN s i : ℤ) else 0
 
 theorem ediv_shift (X : ℤ) (N W d : ℕ) (hd : 0 < d) (h : X + d * W = N) :
@@ -2363,10 +2188,8 @@ def tblV (k : ℕ) : ℕ := ctabN 1964986856015792335635758276309878691603316961
 
 def initV (k : ℕ) : ℕ := ctabN 28569935969 5 k
 
-/-- The step of the closed form at residue t mod 60. -/
 def dv (t : ℕ) : ℕ := dtabV (t % 60)
 
-/-- The sequence in closed form: b(n + 60) = b(n) + dv (n - 7) for n ≥ 7. -/
 def b (n : ℕ) : ℕ :=
   if n < 7 then initV n else dv (n - 7) * ((n - 7) / 60) + tblV ((n - 7) % 60)
 
@@ -2382,23 +2205,18 @@ theorem b_shift (n : ℕ) (hn : 7 ≤ n) : b (n + 60) = b n + 1 * dv (n - 7) := 
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 60)]
   ring
 
-/-- b on the residue class of 7 + j mod 60. -/
 theorem b_res (k j : ℕ) (hj : j < 60) : b (60 * k + (7 + j)) = dv j * k + tblV j := by
   rw [b, if_neg (show ¬ (60 * k + (7 + j) < 7) by omega),
     show 60 * k + (7 + j) - 7 = j + 60 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 60), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
   ring
 
-/-- The window at n = 7 + r: every piece length is nonnegative, the closed form agrees with b, and
-the growth over 60 terms agrees with the steps. -/
 noncomputable def periodR (r : ℕ) : Bool :=
   (allR 9 fun s => allR 10 fun i => !divN s i r || Nat.ble (wN s i) (lenN s i r)) &&
     Nat.beq (sumR 9 fun s => sumR 10 fun i => cond (divN s i r) (Nat.sub (lenN s i r) (wN s i)) 0)
       (b (Nat.add 7 r)) &&
     Nat.beq (sumR 9 fun s => sumR 10 fun i => cond (divN s i r) (mhkV i) 0)
       (Nat.mul 1 (dv (Nat.add 0 r)))
-
-/-! The window n = 7, ..., 66, checked by the kernel in pieces of consecutive levels. -/
 
 def periodK0 : PLift (allI 0 16 periodR = true) :=
   ⟨by decide +kernel⟩
@@ -2463,7 +2281,6 @@ theorem Gs_window (r : ℕ) (hr : r < 60) : Gs ((7 : ℤ) + r) = ((1 * dv (0 + r
       exact Bool.noConfusion this), hd]
     rfl
 
-/-- Every piece length is nonnegative from n = 7 on: checked on one period, then shifted. -/
 theorem inner_nonneg (s : Fin 9) (i : Fin 10) (n : ℤ) (hn : 7 ≤ n) : 0 ≤ inner s i n := by
   obtain ⟨t, rfl⟩ : ∃ t : ℕ, n = 7 + t := ⟨(n - 7).toNat, by omega⟩
   induction t using Nat.strong_induction_on with
@@ -2486,7 +2303,6 @@ theorem cnt_eq_S (n : ℤ) (hn : 7 ≤ n) : (cnt n : ℤ) = S n := by
   rw [card_piece p.1 p.2 n hn]
   exact Int.toNat_of_nonneg (inner_nonneg p.1 p.2 n hn)
 
-/-- The growth of b over 60 terms is that of S, from the window by periodicity. -/
 theorem grow (n : ℕ) (hn : 7 ≤ n) : (1 : ℤ) * (dv (n - 7) : ℤ) = Gs n := by
   have hr : (n - 7) % 60 < 60 := Nat.mod_lt _ (by norm_num)
   have e1 : (n : ℤ) = ((7 : ℤ) + (((n - 7) % 60 : ℕ) : ℤ)) + 60 * (((n - 7) / 60 : ℕ) : ℤ) := by
@@ -2516,14 +2332,6 @@ theorem S_eq_b (n : ℕ) (hn : 7 ≤ n) : S n = b n := by
       push_cast
       linarith
 
-/-! ## The coordination sequence
-
-`a n` counts the level set F = n from n = 7 on (`a_eq_cnt`, from `a_eq_F`), and `small_vals`
-lists the terms below 7. The terms from 7 to 6 are counted in the box, those from 7 on
-are S(n), and all agree with the closed form b (`a_eq_b`). The step from n to n + 60, the closed form
-per residue (`a_closed`), the controls, the recurrence and the g.f. follow, their base cases checked by
-the kernel on b. -/
-
 theorem a_eq_cnt (n : ℕ) (hn : 7 ≤ n) : a n = cnt n := by
   rw [a_eq_F n hn, cnt]
   congr 1
@@ -2545,7 +2353,6 @@ theorem a_lt_R0 (n : ℕ) (hn : n < 7) : a n = b n := by
     exact smallR0K.down.symm
   exact List.map_inj_left.1 h n (List.mem_range.2 hn)
 
-/-- The coordination sequence in closed form. -/
 theorem a_eq_b (n : ℕ) : a n = b n := by
   rcases (show n < 7 ∨ 7 ≤ n by omega) with h | h
   · exact a_lt_R0 n h
@@ -2562,281 +2369,6 @@ theorem dv_const : ∀ t : ℕ, dv t = 252 := by
   intro t
   rw [dv]
   exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 60) = a(n) + 252 for n ≥ 7. -/
-theorem a_step (n : ℕ) (hn : 7 ≤ n) : a (n + 60) = a n + 252 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
-/-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
-per residue on each piece. -/
-
-def closedK0 : PLift (dv 0 = 252 ∧ tblV 0 = 29 ∧ dv 1 = 252 ∧ tblV 1 = 34 ∧ dv 2 = 252 ∧ tblV 2 = 37 ∧ dv 3 = 252 ∧ tblV 3 = 41 ∧ dv 4 = 252 ∧ tblV 4 = 48 ∧ dv 5 = 252 ∧ tblV 5 = 51 ∧ dv 6 = 252 ∧ tblV 6 = 53 ∧ dv 7 = 252 ∧ tblV 7 = 58) :=
-  ⟨by decide +kernel⟩
-
-def closedK1 : PLift (dv 8 = 252 ∧ tblV 8 = 65 ∧ dv 9 = 252 ∧ tblV 9 = 67 ∧ dv 10 = 252 ∧ tblV 10 = 70 ∧ dv 11 = 252 ∧ tblV 11 = 77 ∧ dv 12 = 252 ∧ tblV 12 = 79 ∧ dv 13 = 252 ∧ tblV 13 = 84 ∧ dv 14 = 252 ∧ tblV 14 = 89 ∧ dv 15 = 252 ∧ tblV 15 = 91) :=
-  ⟨by decide +kernel⟩
-
-def closedK2 : PLift (dv 16 = 252 ∧ tblV 16 = 98 ∧ dv 17 = 252 ∧ tblV 17 = 101 ∧ dv 18 = 252 ∧ tblV 18 = 103 ∧ dv 19 = 252 ∧ tblV 19 = 110 ∧ dv 20 = 252 ∧ tblV 20 = 115 ∧ dv 21 = 252 ∧ tblV 21 = 117 ∧ dv 22 = 252 ∧ tblV 22 = 120 ∧ dv 23 = 252 ∧ tblV 23 = 127) :=
-  ⟨by decide +kernel⟩
-
-def closedK3 : PLift (dv 24 = 252 ∧ tblV 24 = 131 ∧ dv 25 = 252 ∧ tblV 25 = 134 ∧ dv 26 = 252 ∧ tblV 26 = 139 ∧ dv 27 = 252 ∧ tblV 27 = 141 ∧ dv 28 = 252 ∧ tblV 28 = 148 ∧ dv 29 = 252 ∧ tblV 29 = 153 ∧ dv 30 = 252 ∧ tblV 30 = 153 ∧ dv 31 = 252 ∧ tblV 31 = 160) :=
-  ⟨by decide +kernel⟩
-
-def closedK4 : PLift (dv 32 = 252 ∧ tblV 32 = 165 ∧ dv 33 = 252 ∧ tblV 33 = 167 ∧ dv 34 = 252 ∧ tblV 34 = 172 ∧ dv 35 = 252 ∧ tblV 35 = 177 ∧ dv 36 = 252 ∧ tblV 36 = 181 ∧ dv 37 = 252 ∧ tblV 37 = 184 ∧ dv 38 = 252 ∧ tblV 38 = 189 ∧ dv 39 = 252 ∧ tblV 39 = 193) :=
-  ⟨by decide +kernel⟩
-
-def closedK5 : PLift (dv 40 = 252 ∧ tblV 40 = 198 ∧ dv 41 = 252 ∧ tblV 41 = 203 ∧ dv 42 = 252 ∧ tblV 42 = 203 ∧ dv 43 = 252 ∧ tblV 43 = 210 ∧ dv 44 = 252 ∧ tblV 44 = 217 ∧ dv 45 = 252 ∧ tblV 45 = 217 ∧ dv 46 = 252 ∧ tblV 46 = 222 ∧ dv 47 = 252 ∧ tblV 47 = 227) :=
-  ⟨by decide +kernel⟩
-
-def closedK6 : PLift (dv 48 = 252 ∧ tblV 48 = 231 ∧ dv 49 = 252 ∧ tblV 49 = 236 ∧ dv 50 = 252 ∧ tblV 50 = 239 ∧ dv 51 = 252 ∧ tblV 51 = 243 ∧ dv 52 = 252 ∧ tblV 52 = 248 ∧ dv 53 = 252 ∧ tblV 53 = 253 ∧ dv 54 = 252 ∧ tblV 54 = 255 ∧ dv 55 = 252 ∧ tblV 55 = 260) :=
-  ⟨by decide +kernel⟩
-
-def closedK7 : PLift (dv 56 = 252 ∧ tblV 56 = 267 ∧ dv 57 = 252 ∧ tblV 57 = 267 ∧ dv 58 = 252 ∧ tblV 58 = 272 ∧ dv 59 = 252 ∧ tblV 59 = 279) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (60 * k + 7) = 252 * k + 29 ∧
-    a (60 * k + 8) = 252 * k + 34 ∧
-    a (60 * k + 9) = 252 * k + 37 ∧
-    a (60 * k + 10) = 252 * k + 41 ∧
-    a (60 * k + 11) = 252 * k + 48 ∧
-    a (60 * k + 12) = 252 * k + 51 ∧
-    a (60 * k + 13) = 252 * k + 53 ∧
-    a (60 * k + 14) = 252 * k + 58 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 7 = 60 * k + (7 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 60 * k + 8 = 60 * k + (7 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 60 * k + 9 = 60 * k + (7 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 60 * k + 10 = 60 * k + (7 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 60 * k + 11 = 60 * k + (7 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 60 * k + 12 = 60 * k + (7 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-  · rw [show 60 * k + 13 = 60 * k + (7 + 6) from rfl, b_res k 6 (by decide), c12, c13]
-  · rw [show 60 * k + 14 = 60 * k + (7 + 7) from rfl, b_res k 7 (by decide), c14, c15]
-
-theorem a_closed1 (k : ℕ) :
-    a (60 * k + 15) = 252 * k + 65 ∧
-    a (60 * k + 16) = 252 * k + 67 ∧
-    a (60 * k + 17) = 252 * k + 70 ∧
-    a (60 * k + 18) = 252 * k + 77 ∧
-    a (60 * k + 19) = 252 * k + 79 ∧
-    a (60 * k + 20) = 252 * k + 84 ∧
-    a (60 * k + 21) = 252 * k + 89 ∧
-    a (60 * k + 22) = 252 * k + 91 := by
-  obtain ⟨c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31⟩ := closedK1.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 15 = 60 * k + (7 + 8) from rfl, b_res k 8 (by decide), c16, c17]
-  · rw [show 60 * k + 16 = 60 * k + (7 + 9) from rfl, b_res k 9 (by decide), c18, c19]
-  · rw [show 60 * k + 17 = 60 * k + (7 + 10) from rfl, b_res k 10 (by decide), c20, c21]
-  · rw [show 60 * k + 18 = 60 * k + (7 + 11) from rfl, b_res k 11 (by decide), c22, c23]
-  · rw [show 60 * k + 19 = 60 * k + (7 + 12) from rfl, b_res k 12 (by decide), c24, c25]
-  · rw [show 60 * k + 20 = 60 * k + (7 + 13) from rfl, b_res k 13 (by decide), c26, c27]
-  · rw [show 60 * k + 21 = 60 * k + (7 + 14) from rfl, b_res k 14 (by decide), c28, c29]
-  · rw [show 60 * k + 22 = 60 * k + (7 + 15) from rfl, b_res k 15 (by decide), c30, c31]
-
-theorem a_closed2 (k : ℕ) :
-    a (60 * k + 23) = 252 * k + 98 ∧
-    a (60 * k + 24) = 252 * k + 101 ∧
-    a (60 * k + 25) = 252 * k + 103 ∧
-    a (60 * k + 26) = 252 * k + 110 ∧
-    a (60 * k + 27) = 252 * k + 115 ∧
-    a (60 * k + 28) = 252 * k + 117 ∧
-    a (60 * k + 29) = 252 * k + 120 ∧
-    a (60 * k + 30) = 252 * k + 127 := by
-  obtain ⟨c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47⟩ := closedK2.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 23 = 60 * k + (7 + 16) from rfl, b_res k 16 (by decide), c32, c33]
-  · rw [show 60 * k + 24 = 60 * k + (7 + 17) from rfl, b_res k 17 (by decide), c34, c35]
-  · rw [show 60 * k + 25 = 60 * k + (7 + 18) from rfl, b_res k 18 (by decide), c36, c37]
-  · rw [show 60 * k + 26 = 60 * k + (7 + 19) from rfl, b_res k 19 (by decide), c38, c39]
-  · rw [show 60 * k + 27 = 60 * k + (7 + 20) from rfl, b_res k 20 (by decide), c40, c41]
-  · rw [show 60 * k + 28 = 60 * k + (7 + 21) from rfl, b_res k 21 (by decide), c42, c43]
-  · rw [show 60 * k + 29 = 60 * k + (7 + 22) from rfl, b_res k 22 (by decide), c44, c45]
-  · rw [show 60 * k + 30 = 60 * k + (7 + 23) from rfl, b_res k 23 (by decide), c46, c47]
-
-theorem a_closed3 (k : ℕ) :
-    a (60 * k + 31) = 252 * k + 131 ∧
-    a (60 * k + 32) = 252 * k + 134 ∧
-    a (60 * k + 33) = 252 * k + 139 ∧
-    a (60 * k + 34) = 252 * k + 141 ∧
-    a (60 * k + 35) = 252 * k + 148 ∧
-    a (60 * k + 36) = 252 * k + 153 ∧
-    a (60 * k + 37) = 252 * k + 153 ∧
-    a (60 * k + 38) = 252 * k + 160 := by
-  obtain ⟨c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63⟩ := closedK3.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 31 = 60 * k + (7 + 24) from rfl, b_res k 24 (by decide), c48, c49]
-  · rw [show 60 * k + 32 = 60 * k + (7 + 25) from rfl, b_res k 25 (by decide), c50, c51]
-  · rw [show 60 * k + 33 = 60 * k + (7 + 26) from rfl, b_res k 26 (by decide), c52, c53]
-  · rw [show 60 * k + 34 = 60 * k + (7 + 27) from rfl, b_res k 27 (by decide), c54, c55]
-  · rw [show 60 * k + 35 = 60 * k + (7 + 28) from rfl, b_res k 28 (by decide), c56, c57]
-  · rw [show 60 * k + 36 = 60 * k + (7 + 29) from rfl, b_res k 29 (by decide), c58, c59]
-  · rw [show 60 * k + 37 = 60 * k + (7 + 30) from rfl, b_res k 30 (by decide), c60, c61]
-  · rw [show 60 * k + 38 = 60 * k + (7 + 31) from rfl, b_res k 31 (by decide), c62, c63]
-
-theorem a_closed4 (k : ℕ) :
-    a (60 * k + 39) = 252 * k + 165 ∧
-    a (60 * k + 40) = 252 * k + 167 ∧
-    a (60 * k + 41) = 252 * k + 172 ∧
-    a (60 * k + 42) = 252 * k + 177 ∧
-    a (60 * k + 43) = 252 * k + 181 ∧
-    a (60 * k + 44) = 252 * k + 184 ∧
-    a (60 * k + 45) = 252 * k + 189 ∧
-    a (60 * k + 46) = 252 * k + 193 := by
-  obtain ⟨c64, c65, c66, c67, c68, c69, c70, c71, c72, c73, c74, c75, c76, c77, c78, c79⟩ := closedK4.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 39 = 60 * k + (7 + 32) from rfl, b_res k 32 (by decide), c64, c65]
-  · rw [show 60 * k + 40 = 60 * k + (7 + 33) from rfl, b_res k 33 (by decide), c66, c67]
-  · rw [show 60 * k + 41 = 60 * k + (7 + 34) from rfl, b_res k 34 (by decide), c68, c69]
-  · rw [show 60 * k + 42 = 60 * k + (7 + 35) from rfl, b_res k 35 (by decide), c70, c71]
-  · rw [show 60 * k + 43 = 60 * k + (7 + 36) from rfl, b_res k 36 (by decide), c72, c73]
-  · rw [show 60 * k + 44 = 60 * k + (7 + 37) from rfl, b_res k 37 (by decide), c74, c75]
-  · rw [show 60 * k + 45 = 60 * k + (7 + 38) from rfl, b_res k 38 (by decide), c76, c77]
-  · rw [show 60 * k + 46 = 60 * k + (7 + 39) from rfl, b_res k 39 (by decide), c78, c79]
-
-theorem a_closed5 (k : ℕ) :
-    a (60 * k + 47) = 252 * k + 198 ∧
-    a (60 * k + 48) = 252 * k + 203 ∧
-    a (60 * k + 49) = 252 * k + 203 ∧
-    a (60 * k + 50) = 252 * k + 210 ∧
-    a (60 * k + 51) = 252 * k + 217 ∧
-    a (60 * k + 52) = 252 * k + 217 ∧
-    a (60 * k + 53) = 252 * k + 222 ∧
-    a (60 * k + 54) = 252 * k + 227 := by
-  obtain ⟨c80, c81, c82, c83, c84, c85, c86, c87, c88, c89, c90, c91, c92, c93, c94, c95⟩ := closedK5.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 47 = 60 * k + (7 + 40) from rfl, b_res k 40 (by decide), c80, c81]
-  · rw [show 60 * k + 48 = 60 * k + (7 + 41) from rfl, b_res k 41 (by decide), c82, c83]
-  · rw [show 60 * k + 49 = 60 * k + (7 + 42) from rfl, b_res k 42 (by decide), c84, c85]
-  · rw [show 60 * k + 50 = 60 * k + (7 + 43) from rfl, b_res k 43 (by decide), c86, c87]
-  · rw [show 60 * k + 51 = 60 * k + (7 + 44) from rfl, b_res k 44 (by decide), c88, c89]
-  · rw [show 60 * k + 52 = 60 * k + (7 + 45) from rfl, b_res k 45 (by decide), c90, c91]
-  · rw [show 60 * k + 53 = 60 * k + (7 + 46) from rfl, b_res k 46 (by decide), c92, c93]
-  · rw [show 60 * k + 54 = 60 * k + (7 + 47) from rfl, b_res k 47 (by decide), c94, c95]
-
-theorem a_closed6 (k : ℕ) :
-    a (60 * k + 55) = 252 * k + 231 ∧
-    a (60 * k + 56) = 252 * k + 236 ∧
-    a (60 * k + 57) = 252 * k + 239 ∧
-    a (60 * k + 58) = 252 * k + 243 ∧
-    a (60 * k + 59) = 252 * k + 248 ∧
-    a (60 * k + 60) = 252 * k + 253 ∧
-    a (60 * k + 61) = 252 * k + 255 ∧
-    a (60 * k + 62) = 252 * k + 260 := by
-  obtain ⟨c96, c97, c98, c99, c100, c101, c102, c103, c104, c105, c106, c107, c108, c109, c110, c111⟩ := closedK6.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 55 = 60 * k + (7 + 48) from rfl, b_res k 48 (by decide), c96, c97]
-  · rw [show 60 * k + 56 = 60 * k + (7 + 49) from rfl, b_res k 49 (by decide), c98, c99]
-  · rw [show 60 * k + 57 = 60 * k + (7 + 50) from rfl, b_res k 50 (by decide), c100, c101]
-  · rw [show 60 * k + 58 = 60 * k + (7 + 51) from rfl, b_res k 51 (by decide), c102, c103]
-  · rw [show 60 * k + 59 = 60 * k + (7 + 52) from rfl, b_res k 52 (by decide), c104, c105]
-  · rw [show 60 * k + 60 = 60 * k + (7 + 53) from rfl, b_res k 53 (by decide), c106, c107]
-  · rw [show 60 * k + 61 = 60 * k + (7 + 54) from rfl, b_res k 54 (by decide), c108, c109]
-  · rw [show 60 * k + 62 = 60 * k + (7 + 55) from rfl, b_res k 55 (by decide), c110, c111]
-
-theorem a_closed7 (k : ℕ) :
-    a (60 * k + 63) = 252 * k + 267 ∧
-    a (60 * k + 64) = 252 * k + 267 ∧
-    a (60 * k + 65) = 252 * k + 272 ∧
-    a (60 * k + 66) = 252 * k + 279 := by
-  obtain ⟨c112, c113, c114, c115, c116, c117, c118, c119⟩ := closedK7.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show 60 * k + 63 = 60 * k + (7 + 56) from rfl, b_res k 56 (by decide), c112, c113]
-  · rw [show 60 * k + 64 = 60 * k + (7 + 57) from rfl, b_res k 57 (by decide), c114, c115]
-  · rw [show 60 * k + 65 = 60 * k + (7 + 58) from rfl, b_res k 58 (by decide), c116, c117]
-  · rw [show 60 * k + 66 = 60 * k + (7 + 59) from rfl, b_res k 59 (by decide), c118, c119]
-
-/-- The closed form per residue of n mod 60, for n ≥ 7. -/
-theorem a_closed (k : ℕ) :
-    a (60 * k + 7) = 252 * k + 29 ∧
-    a (60 * k + 8) = 252 * k + 34 ∧
-    a (60 * k + 9) = 252 * k + 37 ∧
-    a (60 * k + 10) = 252 * k + 41 ∧
-    a (60 * k + 11) = 252 * k + 48 ∧
-    a (60 * k + 12) = 252 * k + 51 ∧
-    a (60 * k + 13) = 252 * k + 53 ∧
-    a (60 * k + 14) = 252 * k + 58 ∧
-    a (60 * k + 15) = 252 * k + 65 ∧
-    a (60 * k + 16) = 252 * k + 67 ∧
-    a (60 * k + 17) = 252 * k + 70 ∧
-    a (60 * k + 18) = 252 * k + 77 ∧
-    a (60 * k + 19) = 252 * k + 79 ∧
-    a (60 * k + 20) = 252 * k + 84 ∧
-    a (60 * k + 21) = 252 * k + 89 ∧
-    a (60 * k + 22) = 252 * k + 91 ∧
-    a (60 * k + 23) = 252 * k + 98 ∧
-    a (60 * k + 24) = 252 * k + 101 ∧
-    a (60 * k + 25) = 252 * k + 103 ∧
-    a (60 * k + 26) = 252 * k + 110 ∧
-    a (60 * k + 27) = 252 * k + 115 ∧
-    a (60 * k + 28) = 252 * k + 117 ∧
-    a (60 * k + 29) = 252 * k + 120 ∧
-    a (60 * k + 30) = 252 * k + 127 ∧
-    a (60 * k + 31) = 252 * k + 131 ∧
-    a (60 * k + 32) = 252 * k + 134 ∧
-    a (60 * k + 33) = 252 * k + 139 ∧
-    a (60 * k + 34) = 252 * k + 141 ∧
-    a (60 * k + 35) = 252 * k + 148 ∧
-    a (60 * k + 36) = 252 * k + 153 ∧
-    a (60 * k + 37) = 252 * k + 153 ∧
-    a (60 * k + 38) = 252 * k + 160 ∧
-    a (60 * k + 39) = 252 * k + 165 ∧
-    a (60 * k + 40) = 252 * k + 167 ∧
-    a (60 * k + 41) = 252 * k + 172 ∧
-    a (60 * k + 42) = 252 * k + 177 ∧
-    a (60 * k + 43) = 252 * k + 181 ∧
-    a (60 * k + 44) = 252 * k + 184 ∧
-    a (60 * k + 45) = 252 * k + 189 ∧
-    a (60 * k + 46) = 252 * k + 193 ∧
-    a (60 * k + 47) = 252 * k + 198 ∧
-    a (60 * k + 48) = 252 * k + 203 ∧
-    a (60 * k + 49) = 252 * k + 203 ∧
-    a (60 * k + 50) = 252 * k + 210 ∧
-    a (60 * k + 51) = 252 * k + 217 ∧
-    a (60 * k + 52) = 252 * k + 217 ∧
-    a (60 * k + 53) = 252 * k + 222 ∧
-    a (60 * k + 54) = 252 * k + 227 ∧
-    a (60 * k + 55) = 252 * k + 231 ∧
-    a (60 * k + 56) = 252 * k + 236 ∧
-    a (60 * k + 57) = 252 * k + 239 ∧
-    a (60 * k + 58) = 252 * k + 243 ∧
-    a (60 * k + 59) = 252 * k + 248 ∧
-    a (60 * k + 60) = 252 * k + 253 ∧
-    a (60 * k + 61) = 252 * k + 255 ∧
-    a (60 * k + 62) = 252 * k + 260 ∧
-    a (60 * k + 63) = 252 * k + 267 ∧
-    a (60 * k + 64) = 252 * k + 267 ∧
-    a (60 * k + 65) = 252 * k + 272 ∧
-    a (60 * k + 66) = 252 * k + 279 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩ := a_closed0 k
-  obtain ⟨x8, x9, x10, x11, x12, x13, x14, x15⟩ := a_closed1 k
-  obtain ⟨x16, x17, x18, x19, x20, x21, x22, x23⟩ := a_closed2 k
-  obtain ⟨x24, x25, x26, x27, x28, x29, x30, x31⟩ := a_closed3 k
-  obtain ⟨x32, x33, x34, x35, x36, x37, x38, x39⟩ := a_closed4 k
-  obtain ⟨x40, x41, x42, x43, x44, x45, x46, x47⟩ := a_closed5 k
-  obtain ⟨x48, x49, x50, x51, x52, x53, x54, x55⟩ := a_closed6 k
-  obtain ⟨x56, x57, x58, x59⟩ := a_closed7 k
-  exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36, x37, x38, x39, x40, x41, x42, x43, x44, x45, x46, x47, x48, x49, x50, x51, x52, x53, x54, x55, x56, x57, x58, x59⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 3, 8, 13, 14, 19, 26, 29, 34, 37, 41, 48, 51, 53, 58, 65, 67, 70, 77, 79, 84, 89, 91, 98, 101, 103, 110, 115, 117, 120, 127, 131, 134, 139, 141, 148, 153, 153, 160, 165, 167, 172, 177, 181, 184, 189, 193, 198, 203, 203]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 3, 8, 13, 14, 19, 26, 29, 34, 37, 41, 48, 51, 53, 58, 65, 67, 70, 77, 79, 84, 89, 91, 98, 101, 103, 110, 115, 117, 120, 127, 131, 134, 139, 141, 148, 153, 153, 160, 165, 167, 172, 177, 181, 184, 189, 193, 198, 203, 203] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
-
-/-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
-
 def drec_baseK : PLift (∀ t : ℕ, t < 60 → dv (t + 10) + dv (t + 8) + dv (t + 2) + dv (t + 0) = dv (t + 7) + 2 * dv (t + 5) + dv (t + 3)) :=
   ⟨by decide +kernel⟩
 
@@ -2849,8 +2381,6 @@ theorem drec (t : ℕ) : (dv (t + 10) : ℤ) = -(dv (t + 8) : ℤ) + (dv (t + 7)
   have h := congrArg (Nat.cast : ℕ → ℤ) (drec_base (t % 60) (Nat.mod_lt _ (by norm_num)))
   push_cast at h
   linarith
-
-/-! The recurrence on its first 60 terms, by the kernel (negative terms moved across). -/
 
 def recur_baseK : PLift (∀ q : ℕ, q < 60 → b (q + 17) + b (q + 15) + b (q + 9) + b (q + 7) = b (q + 14) + 2 * b (q + 12) + b (q + 10)) :=
   ⟨by decide +kernel⟩
@@ -2905,7 +2435,6 @@ theorem b_recur (q : ℕ) : (b (q + 17) : ℤ) = -b (q + 15) + b (q + 14) + 2 * 
       show (b (v + 77) : ℤ) = -b (v + 75) + b (v + 74) + 2 * b (v + 72) + b (v + 70) - b (v + 69) - b (v + 67)
       linear_combination s17 - (-1) * s15 - (1) * s14 - (2) * s12 - (1) * s10 - (-1) * s9 - (-1) * s7 + h0 + hd
 
-/-- The recurrence. -/
 theorem recur : ∀ n : ℕ, 16 < n → (a n : ℤ) = -a (n - 2) + a (n - 3) + 2 * a (n - 5) + a (n - 7) - a (n - 8) - a (n - 10) := by
   intro n hn
   obtain ⟨q, rfl⟩ : ∃ q, n = q + 17 := ⟨n - 17, by omega⟩
@@ -2913,7 +2442,6 @@ theorem recur : ∀ n : ℕ, 16 < n → (a n : ℤ) = -a (n - 2) + a (n - 3) + 2
   simp only [a_eq_b]
   exact b_recur q
 
-/-- b (n - k) for k ≤ n, and [n = j]: the shapes of the coefficients of the g.f. -/
 def bk (n k : ℕ) : ℕ := cond (Nat.ble k n) (b (Nat.sub n k)) 0
 
 def ind (n j : ℕ) : ℕ := cond (Nat.beq n j) 1 0
@@ -2937,8 +2465,6 @@ theorem cast_ind (n j : ℕ) : ((ind n j : ℕ) : ℚ) = if n = j then 1 else 0 
   · rw [if_neg h, beq_ff _ _ h]
     simp
 
-/-- The coefficients of A * DEN and NUM agree below 17, in natural numbers (negative terms moved
-across). -/
 def gfL (n : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (b n) (bk n 2)) (bk n 8)) (bk n 10)) (Nat.mul 2 (ind n 13))) (Nat.mul 2 (ind n 14))) (ind n 15)) (ind n 16)
 
 def gfR (n : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (bk n 3) (Nat.mul 2 (bk n 5))) (bk n 7)) (ind n 0)) (Nat.mul 3 (ind n 1))) (Nat.mul 9 (ind n 2))) (Nat.mul 15 (ind n 3))) (Nat.mul 19 (ind n 4))) (Nat.mul 22 (ind n 5))) (Nat.mul 21 (ind n 6))) (Nat.mul 17 (ind n 7))) (Nat.mul 13 (ind n 8))) (Nat.mul 7 (ind n 9))) (Nat.mul 4 (ind n 10))) (ind n 11)
@@ -2946,7 +2472,6 @@ def gfR (n : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.add (Nat.add (Nat.add 
 def gfK : PLift ((allR 17 fun n => Nat.beq (gfL n) (gfR n)) = true) :=
   ⟨by decide +kernel⟩
 
-/-- The coefficient identity of the g.f. below 17, from the kernel check. -/
 theorem gf_low (n : ℕ) (hn : n < 17) :
     1 * (b (n) : ℚ) + 1 * (if 2 ≤ n then (b (n - 2) : ℚ) else 0) - 1 * (if 3 ≤ n then (b (n - 3) : ℚ) else 0) - 2 * (if 5 ≤ n then (b (n - 5) : ℚ) else 0) - 1 * (if 7 ≤ n then (b (n - 7) : ℚ) else 0) + 1 * (if 8 ≤ n then (b (n - 8) : ℚ) else 0) + 1 * (if 10 ≤ n then (b (n - 10) : ℚ) else 0) =
       (if n = 0 then (1 : ℚ) else 0) * 1 + (if n = 1 then (1 : ℚ) else 0) * 3 + (if n = 2 then (1 : ℚ) else 0) * 9 + (if n = 3 then (1 : ℚ) else 0) * 15 + (if n = 4 then (1 : ℚ) else 0) * 19 + (if n = 5 then (1 : ℚ) else 0) * 22 + (if n = 6 then (1 : ℚ) else 0) * 21 + (if n = 7 then (1 : ℚ) else 0) * 17 + (if n = 8 then (1 : ℚ) else 0) * 13 + (if n = 9 then (1 : ℚ) else 0) * 7 + (if n = 10 then (1 : ℚ) else 0) * 4 + (if n = 11 then (1 : ℚ) else 0) * 1 - (if n = 13 then (1 : ℚ) else 0) * 2 - (if n = 14 then (1 : ℚ) else 0) * 2 - (if n = 15 then (1 : ℚ) else 0) * 1 - (if n = 16 then (1 : ℚ) else 0) * 1 := by
@@ -2957,7 +2482,6 @@ theorem gf_low (n : ℕ) (hn : n < 17) :
     Nat.cast_zero, cast_bk, cast_ind] at hq
   linarith
 
-/-- The coefficient identity of the g.f. from 17 on, from the recurrence. -/
 theorem gf_high (q : ℕ) :
     1 * (b (q + 17) : ℚ) + 1 * (if 2 ≤ q + 17 then (b (q + 17 - 2) : ℚ) else 0) - 1 * (if 3 ≤ q + 17 then (b (q + 17 - 3) : ℚ) else 0) - 2 * (if 5 ≤ q + 17 then (b (q + 17 - 5) : ℚ) else 0) - 1 * (if 7 ≤ q + 17 then (b (q + 17 - 7) : ℚ) else 0) + 1 * (if 8 ≤ q + 17 then (b (q + 17 - 8) : ℚ) else 0) + 1 * (if 10 ≤ q + 17 then (b (q + 17 - 10) : ℚ) else 0) =
       (if q + 17 = 0 then (1 : ℚ) else 0) * 1 + (if q + 17 = 1 then (1 : ℚ) else 0) * 3 + (if q + 17 = 2 then (1 : ℚ) else 0) * 9 + (if q + 17 = 3 then (1 : ℚ) else 0) * 15 + (if q + 17 = 4 then (1 : ℚ) else 0) * 19 + (if q + 17 = 5 then (1 : ℚ) else 0) * 22 + (if q + 17 = 6 then (1 : ℚ) else 0) * 21 + (if q + 17 = 7 then (1 : ℚ) else 0) * 17 + (if q + 17 = 8 then (1 : ℚ) else 0) * 13 + (if q + 17 = 9 then (1 : ℚ) else 0) * 7 + (if q + 17 = 10 then (1 : ℚ) else 0) * 4 + (if q + 17 = 11 then (1 : ℚ) else 0) * 1 - (if q + 17 = 13 then (1 : ℚ) else 0) * 2 - (if q + 17 = 14 then (1 : ℚ) else 0) * 2 - (if q + 17 = 15 then (1 : ℚ) else 0) * 1 - (if q + 17 = 16 then (1 : ℚ) else 0) * 1 := by
@@ -2968,19 +2492,16 @@ theorem gf_high (q : ℕ) :
   linear_combination (1) * hq
 
 open PowerSeries in
-/-- The denominator times A, as a sum of monomials. -/
 theorem gf_den (A : ℚ⟦X⟧) : A * (X ^ 10 + X ^ 8 - X ^ 7 - 2 * X ^ 5 - X ^ 3 + X ^ 2 + 1) = C 1 * A + C 1 * (A * X ^ 2) - C 1 * (A * X ^ 3) - C 2 * (A * X ^ 5) - C 1 * (A * X ^ 7) + C 1 * (A * X ^ 8) + C 1 * (A * X ^ 10) := by
   simp only [map_ofNat, map_one]
   ring
 
 open PowerSeries in
-/-- The numerator as a sum of monomials. -/
 theorem gf_num : (-X ^ 16 - X ^ 15 - 2 * X ^ 14 - 2 * X ^ 13 + X ^ 11 + 4 * X ^ 10 + 7 * X ^ 9 + 13 * X ^ 8 + 17 * X ^ 7 + 21 * X ^ 6 + 22 * X ^ 5 + 19 * X ^ 4 + 15 * X ^ 3 + 9 * X ^ 2 + 3 * X + 1 : ℚ⟦X⟧) = X ^ 0 * C 1 + X ^ 1 * C 3 + X ^ 2 * C 9 + X ^ 3 * C 15 + X ^ 4 * C 19 + X ^ 5 * C 22 + X ^ 6 * C 21 + X ^ 7 * C 17 + X ^ 8 * C 13 + X ^ 9 * C 7 + X ^ 10 * C 4 + X ^ 11 * C 1 - X ^ 13 * C 2 - X ^ 14 * C 2 - X ^ 15 * C 1 - X ^ 16 * C 1 := by
   simp only [map_ofNat, map_one]
   ring
 
 open PowerSeries in
-/-- The generating function. -/
 theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 + X ^ 8 - X ^ 7 - 2 * X ^ 5 - X ^ 3 + X ^ 2 + 1) =
       -X ^ 16 - X ^ 15 - 2 * X ^ 14 - 2 * X ^ 13 + X ^ 11 + 4 * X ^ 10 + 7 * X ^ 9 + 13 * X ^ 8 + 17 * X ^ 7 + 21 * X ^ 6 + 22 * X ^ 5 + 19 * X ^ 4 + 15 * X ^ 3 + 9 * X ^ 2 + 3 * X + 1 := by
   set A : ℚ⟦X⟧ := PowerSeries.mk (fun n => (a n : ℚ)) with hA
@@ -2994,94 +2515,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 + X ^ 8 - X ^ 7 - 2
     linarith [gf_high q]
 
 end Count
-
-open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 + X ^ 8 - X ^ 7 - 2 * X ^ 5 - X ^ 3 + X ^ 2 + 1) =
-      -X ^ 16 - X ^ 15 - 2 * X ^ 14 - 2 * X ^ 13 + X ^ 11 + 4 * X ^ 10 + 7 * X ^ 9 + 13 * X ^ 8 + 17 * X ^ 7 + 21 * X ^ 6 + 22 * X ^ 5 + 19 * X ^ 4 + 15 * X ^ 3 + 9 * X ^ 2 + 3 * X + 1 := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 16 < n → (a n : ℤ) = -a (n - 2) + a (n - 3) + 2 * a (n - 5) + a (n - 7) - a (n - 8) - a (n - 10) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 3, 8, 13, 14, 19, 26, 29, 34, 37, 41, 48, 51, 53, 58, 65, 67, 70, 77, 79, 84, 89, 91, 98, 101, 103, 110, 115, 117, 120, 127, 131, 134, 139, 141, 148, 153, 153, 160, 165, 167, 172, 177, 181, 184, 189, 193, 198, 203, 203] := Count.controls
-
-/-- The step a(n + 60) = a(n) + 252 for n ≥ 7. -/
-theorem a_step (n : ℕ) (hn : 7 ≤ n) : a (n + 60) = a n + 252 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 60, for n ≥ 7. -/
-theorem a_closed (k : ℕ) :
-    a (60 * k + 7) = 252 * k + 29 ∧
-    a (60 * k + 8) = 252 * k + 34 ∧
-    a (60 * k + 9) = 252 * k + 37 ∧
-    a (60 * k + 10) = 252 * k + 41 ∧
-    a (60 * k + 11) = 252 * k + 48 ∧
-    a (60 * k + 12) = 252 * k + 51 ∧
-    a (60 * k + 13) = 252 * k + 53 ∧
-    a (60 * k + 14) = 252 * k + 58 ∧
-    a (60 * k + 15) = 252 * k + 65 ∧
-    a (60 * k + 16) = 252 * k + 67 ∧
-    a (60 * k + 17) = 252 * k + 70 ∧
-    a (60 * k + 18) = 252 * k + 77 ∧
-    a (60 * k + 19) = 252 * k + 79 ∧
-    a (60 * k + 20) = 252 * k + 84 ∧
-    a (60 * k + 21) = 252 * k + 89 ∧
-    a (60 * k + 22) = 252 * k + 91 ∧
-    a (60 * k + 23) = 252 * k + 98 ∧
-    a (60 * k + 24) = 252 * k + 101 ∧
-    a (60 * k + 25) = 252 * k + 103 ∧
-    a (60 * k + 26) = 252 * k + 110 ∧
-    a (60 * k + 27) = 252 * k + 115 ∧
-    a (60 * k + 28) = 252 * k + 117 ∧
-    a (60 * k + 29) = 252 * k + 120 ∧
-    a (60 * k + 30) = 252 * k + 127 ∧
-    a (60 * k + 31) = 252 * k + 131 ∧
-    a (60 * k + 32) = 252 * k + 134 ∧
-    a (60 * k + 33) = 252 * k + 139 ∧
-    a (60 * k + 34) = 252 * k + 141 ∧
-    a (60 * k + 35) = 252 * k + 148 ∧
-    a (60 * k + 36) = 252 * k + 153 ∧
-    a (60 * k + 37) = 252 * k + 153 ∧
-    a (60 * k + 38) = 252 * k + 160 ∧
-    a (60 * k + 39) = 252 * k + 165 ∧
-    a (60 * k + 40) = 252 * k + 167 ∧
-    a (60 * k + 41) = 252 * k + 172 ∧
-    a (60 * k + 42) = 252 * k + 177 ∧
-    a (60 * k + 43) = 252 * k + 181 ∧
-    a (60 * k + 44) = 252 * k + 184 ∧
-    a (60 * k + 45) = 252 * k + 189 ∧
-    a (60 * k + 46) = 252 * k + 193 ∧
-    a (60 * k + 47) = 252 * k + 198 ∧
-    a (60 * k + 48) = 252 * k + 203 ∧
-    a (60 * k + 49) = 252 * k + 203 ∧
-    a (60 * k + 50) = 252 * k + 210 ∧
-    a (60 * k + 51) = 252 * k + 217 ∧
-    a (60 * k + 52) = 252 * k + 217 ∧
-    a (60 * k + 53) = 252 * k + 222 ∧
-    a (60 * k + 54) = 252 * k + 227 ∧
-    a (60 * k + 55) = 252 * k + 231 ∧
-    a (60 * k + 56) = 252 * k + 236 ∧
-    a (60 * k + 57) = 252 * k + 239 ∧
-    a (60 * k + 58) = 252 * k + 243 ∧
-    a (60 * k + 59) = 252 * k + 248 ∧
-    a (60 * k + 60) = 252 * k + 253 ∧
-    a (60 * k + 61) = 252 * k + 255 ∧
-    a (60 * k + 62) = 252 * k + 260 ∧
-    a (60 * k + 63) = 252 * k + 267 ∧
-    a (60 * k + 64) = 252 * k + 267 ∧
-    a (60 * k + 65) = 252 * k + 272 ∧
-    a (60 * k + 66) = 252 * k + 279 := Count.a_closed k
-
-open PowerSeries in
-/-- main of the statement, word for word. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 10 + X ^ 8 - X ^ 7 - 2 * X ^ 5 - X ^ 3 + X ^ 2 + 1) =
-      -X ^ 16 - X ^ 15 - 2 * X ^ 14 - 2 * X ^ 13 + X ^ 11 + 4 * X ^ 10 + 7 * X ^ 9 + 13 * X ^ 8 + 17 * X ^ 7 + 21 * X ^ 6 + 22 * X ^ 5 + 19 * X ^ 4 + 15 * X ^ 3 + 9 * X ^ 2 + 3 * X + 1 ∧
-    ∀ n : ℕ, 16 < n → (a n : ℤ) = -a (n - 2) + a (n - 3) + 2 * a (n - 5) + a (n - 7) - a (n - 8) - a (n - 10) :=
-  ⟨gf, recur⟩
-
 end OMA.S_oeis_a310289
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a310289.main :=
-  OMA.S_oeis_a310289.conjecture
+  ⟨OMA.S_oeis_a310289.Count.gf, OMA.S_oeis_a310289.Count.recur⟩
