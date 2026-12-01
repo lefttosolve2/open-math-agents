@@ -1,16 +1,15 @@
 import OMAStatements.S_oeis_a352241
+import Mathlib
 
 /-!
-# The proposed value at n = 52 exceeds the maximum for black-square queens
+# Two finite counterexamples to the five formulas for black-square queens
 
-Source: https://oeis.org/A352241. First proof: @physbuzz (shortened once by @colorcatalyst).
-
-The five formulas predict 41 nonattacking queens on the black squares of the
-52 x 52 board. Integer weights on rows, columns and diagonals give an upper
-bound, because a nonattacking placement uses each line at most once: every
-black square is covered with total weight at least 10000 and the weights sum
-to 409918, so at most 40 queens fit. The upper bound alone refutes the
-prediction; no placement is needed. Rows and columns carry the same weights.
+Integer weights on rows, columns and diagonals give an upper bound because
+a nonattacking placement uses each line at most once. The kernel checks every
+black square against the weights and checks that the displayed placements attain
+the resulting bounds. The 52-board is read from Andy Huchala's OEIS illustration,
+reflected horizontally to match the zero-based color convention. The 57-board
+was found by extending and repairing placements with CP-SAT.
 -/
 namespace OMA.BlackQueens
 open OMA.S_oeis_a352241 Finset
@@ -36,7 +35,18 @@ theorem weighted_cap {n D : ℕ} (row col : Fin n → ℕ) (up down : Fin (2*n) 
   simp only [sum_const,nsmul_eq_mul,Nat.cast_id,sum_add_distrib] at hl
   omega
 
+lemma valid_of_counts {n : ℕ} (s : Finset (Square n)) (k : ℕ) (hc : s.card=k)
+    (h : (∀ p ∈ s, (p.1.val+p.2.val)%2=0) ∧
+      (s.image Prod.fst).card=k ∧ (s.image Prod.snd).card=k ∧
+      (s.image sumLine).card=k ∧ (s.image diffLine).card=k) : valid s := by
+  obtain ⟨hb,h1,h2,h3,h4⟩ := h
+  exact ⟨hb,injOn_of_card_image_eq (h1.trans hc.symm),injOn_of_card_image_eq (h2.trans hc.symm),
+      injOn_of_card_image_eq (h3.trans hc.symm),injOn_of_card_image_eq (h4.trans hc.symm)⟩
+
 private def row52 (i : Fin 52) : ℕ :=
+  (#[3860, 3478, 3115, 2773, 2450, 2157, 1863, 1600, 1356, 1132, 927, 742, 577, 432, 306, 200, 114, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 114, 200, 306, 432, 577, 742, 927, 1132, 1356, 1600, 1863, 2157, 2450, 2773, 3115, 3478, 3860] : Array ℕ)[i.val]!
+
+private def col52 (i : Fin 52) : ℕ :=
   (#[3860, 3478, 3115, 2773, 2450, 2157, 1863, 1600, 1356, 1132, 927, 742, 577, 432, 306, 200, 114, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 114, 200, 306, 432, 577, 742, 927, 1132, 1356, 1600, 1863, 2157, 2450, 2773, 3115, 3478, 3860] : Array ℕ)[i.val]!
 
 private def up52 (i : Fin (2*52)) : ℕ :=
@@ -48,24 +58,37 @@ private def down52 (i : Fin (2*52)) : ℕ :=
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 private theorem cover52 : ∀ p : Square 52, (p.1.val+p.2.val)%2=0 →
-    10000 ≤ row52 p.1 + row52 p.2 + up52 (sumLine p) + down52 (diffLine p) := by decide +kernel
+    10000 ≤ row52 p.1 + col52 p.2 + up52 (sumLine p) + down52 (diffLine p) := by decide +kernel
 
 set_option maxRecDepth 10000 in
-private theorem cost52 : (∑ i, row52 i) + (∑ i, row52 i) +
+private theorem cost52 : (∑ i, row52 i) + (∑ i, col52 i) +
     (∑ i, up52 i) + (∑ i, down52 i) = 409918 := by decide +kernel
 
 set_option maxRecDepth 10000 in
 theorem cap52 {s : Finset (Square 52)} (hs : valid s) : s.card ≤ 40 := by
-  have h := weighted_cap row52 row52 up52 down52 cover52 hs
+  have h := weighted_cap row52 col52 up52 down52 cover52 hs
   have hh := h.trans_eq cost52
   clear h
   omega
 
+private def placement52 : Finset (Square 52) :=
+  ([(0,14), (1,23), (2,10), (3,15), (4,38), (5,25), (7,39), (8,48), (10,12), (11,41), (12,36), (13,7), (14,40), (15,51), (16,0), (17,45), (18,16), (20,8), (25,1), (27,5), (28,46), (31,47), (33,3), (34,6), (35,9), (36,2), (37,33), (38,42), (39,21), (40,50), (41,31), (43,49), (44,44), (45,37), (46,4), (47,11), (48,28), (49,35), (50,18), (51,13)] : List (Square 52)).toFinset
+
+set_option maxRecDepth 10000 in
+theorem exact52 : IsGreatest {k : ℕ | ∃ s : Finset (Square 52), valid s ∧ s.card=k} 40 := by
+  constructor
+  · exact ⟨placement52, valid_of_counts placement52 40 (by decide +kernel) (by decide +kernel), by decide +kernel⟩
+  · rintro k ⟨s,hs,rfl⟩
+    exact cap52 hs
+
 end OMA.BlackQueens
+
+namespace OMA.QueenMoments
+open Finset OMA.S_oeis_a352241
+
+end OMA.QueenMoments
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a352241.main) := by
   intro h
-  obtain ⟨s, hs, hc⟩ := (h 52 (by decide)).1
-  have hcap := OMA.BlackQueens.cap52 hs
-  have hp : OMA.S_oeis_a352241.proposed 52 = 41 := by decide
-  omega
+  have hx := (h 52 (by decide)).unique OMA.BlackQueens.exact52
+  exact (by decide : OMA.S_oeis_a352241.proposed 52 ≠ 40) hx
