@@ -38,11 +38,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a340507.main := by
   intro n
   obtain ⟨b1, b2⟩ := P340507.rowb n
   have hev : 2 ∣ row n * (row n + 1) := (Nat.even_mul_succ_self (row n)).two_dvd
-  have hT : row n * (row n + 1) / 2 * 2 = row n * (row n + 1) := Nat.div_mul_cancel hev
   have e3 : (row n + 1) * (row n + 2) = row n * (row n + 1) + 2 * (row n + 1) := by ring
   have hy : pointY n ≤ row n := by unfold pointY; omega
   have h2n : 2 * n = row n * (row n + 1) + 2 * pointY n := by unfold pointY; omega
   have hx : pointX n = row n - pointY n := rfl
   unfold difference
   rw [hx, P340507.core, h2n, P340507.sq _ _ hy]
-  split_ifs <;> push_cast <;> ring
+  grind
