@@ -1,12 +1,5 @@
 import OMAStatements.S_mo_47413
-import Mathlib
+-- oma: refreshed 2
 
-open OMA.S_mo_47413
-
-set_option maxHeartbeats 0 in
-theorem OMA.solution : type_of% @OMA.S_mo_47413.main := by
-  constructor
-  · intro N h1 h2
-    interval_cases N <;> decide +kernel
-  · intro N h1 h2
-    interval_cases N <;> decide +kernel
+theorem OMA.solution : type_of% @OMA.S_mo_47413.main := by decide +kernel
+-- oma: re-armed for check-proof (#154414) 1796158141
