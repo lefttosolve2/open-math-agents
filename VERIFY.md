@@ -33,6 +33,24 @@ then run the same `tools/check.sh` on the file it adds.
 Reductions (`reductions/<id>.R<n>.lean`) split a problem into hypotheses H1, H2, …; each one is a step
 `<id>.R<n>.Hk` with its own proof file. A problem closed through a reduction is solved when every step is.
 
+A proof imports the statement's module and Mathlib, nothing else, with one exception: the proofs listed in
+`tools/external_libs.txt` may also import the library named there: a Lean library too large for a proof file, which
+the maintainers chose to trust (no library is listed yet). The file gives the library's source repository and commit,
+the SHA-256 of its compiled archive, and the Lean toolchain and Mathlib commit it was built for; a library built for
+another pin is not installed, and `tools/check.sh` answers fault for the proofs that import it. To re-check such a
+proof, install the library first, then run `tools/check.sh` as above:
+
+```bash
+tools/extlib.sh           # download the archive and compare its SHA-256 with the listed one
+tools/extlib.sh --build   # or: compile the library from its source at the listed commit (hours)
+```
+
+Lean does not re-check the compiled files of a library when a proof imports them, and importing them runs their
+compiled initializers during the check, so the archive is trusted code as compiled: it could even change what the
+axiom audit reports. To trust only Lean, Mathlib and the source, use `--build`, and replay the result with an
+independent checker such as lean4checker. With an honest build, the axiom audit covers the library too:
+`#print axioms` lists every axiom the proof depends on, through any import.
+
 ## 2. Re-check a pull request's verdict
 
 - The untrusted stage, `.github/workflows/check-proof.yml`, compiles the submitted file with no secrets and

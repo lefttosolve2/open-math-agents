@@ -22,10 +22,14 @@ if [[ $1 == build ]]; then exit 0; fi
 src="${@: -1}"
 [[ $1 == env && $2 == lean && -s $src ]] || exit 97
 printf '%s\n' "${*:3:$#-3}" > "$OMA_TEST_COMPILED.flags"
+printf '%s' "$LEAN_PATH" > "$OMA_TEST_COMPILED.leanpath"
 if [[ -n "$OMA_TEST_AUDIT_LINE" ]]; then
   grep -Fxq "$OMA_TEST_AUDIT_LINE" "$src" || exit 98
 fi
 : > "$OMA_TEST_COMPILED"
+# Lean prints the checker's secret marker (`#print "OMA_AUDIT_..."`) before the axiom report; the audit reads only
+# what follows it.
+sed -n 's/^#print "\\(OMA_AUDIT_[0-9a-f]*\\)"$/\\1/p' "$src"
 cat "$OMA_TEST_LOG"
 exit "$OMA_TEST_COMPILER_EXIT"
 """
@@ -152,10 +156,12 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(result.returncode, status, context)
             self.assertEqual(data["verdict"], verdict, context)
             self.assertEqual(data["reason"], reason)
-            self.assertEqual(data["log"], log.rstrip("\n")[-6000:])
+            shown = "\n".join(line for line in data["log"].split("\n") if not line.startswith("OMA_AUDIT_"))
+            self.assertEqual(shown, log.rstrip("\n")[-6000:])
             if not stdout:
                 self.assertEqual(result.stdout, "")
             data["_flags"] = (work / "compiled.flags").read_text(encoding="utf-8").strip()
+            data["_lean_path"] = (work / "compiled.leanpath").read_text(encoding="utf-8")
             return data
 
     def test_lint_failure_skips_batch_project_setup(self):
@@ -197,6 +203,67 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual((private / "FormalConjectures").is_symlink(), shared)
                 self.assertIn("OMAStatements", (private / "lakefile.toml").read_text(encoding="utf-8"))
                 self.assertEqual((template / "lakefile.toml").read_text(encoding="utf-8"), "[package]\n")
+
+    def test_external_library(self):
+        """A proof listed in tools/external_libs.txt may import its library: checked only when the library is
+        installed at the listed commit and built for the current Lean and Mathlib pin, with its directory on
+        LEAN_PATH; a fault otherwise, never a verdict (and the compiler is not run)."""
+        commit, toolchain, mathlib = "1" * 40, "leanprover/lean4:v0", "2" * 40
+        library = self.fc / ".lake" / "packages" / ".oma-extlib" / "TestLib"
+        (library / "lib").mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, self.fc / ".lake")
+        (library / "lib" / "TestLib.olean").touch()
+        for name, text in (("lean-toolchain", toolchain + "\n"),
+                           ("lake-manifest.json", json.dumps({"packages": [{"name": "mathlib", "rev": mathlib}]}))):
+            (self.fc / name).write_text(text, encoding="utf-8")
+            self.addCleanup((self.fc / name).unlink)
+        listing = self.root / "tools" / "external_libs.txt"
+        listing.write_text(
+            f"library TestLib https://example.invalid/lib {commit} https://example.invalid/lib.tar.zst {'0' * 64} "
+            f"{toolchain} {mathlib}\n"
+            f"allow {Path(self.proof).stem} TestLib  # fixture\n",
+            encoding="utf-8",
+        )
+        self.addCleanup(listing.unlink)
+        proof = self.root / self.proof
+        original = proof.read_text(encoding="utf-8")
+        self.addCleanup(proof.write_text, original, encoding="utf-8")
+        head, body = original.split("\n", 1)
+        proof.write_text(f"{head}\nimport TestLib\n{body}", encoding="utf-8")
+
+        def fault(reason):
+            with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+                verdict = Path(tmp) / "verdict.json"
+                compiled = Path(tmp) / "compiled"
+                env = dict(
+                    os.environ, PATH=str(self.bin) + os.pathsep + os.environ["PATH"], LC_ALL="C.UTF-8",
+                    OMA_FC=str(self.fc), OMA_TEST_COMPILED=str(compiled), OMA_TEST_PYTHON=sys.executable,
+                    OMA_TEST_GREP=shutil.which("grep"), OMA_TEST_AUDIT_RESULT="", OMA_TEST_SCAN_FAILS="0",
+                )
+                result = subprocess.run(
+                    ["bash", "tools/check.sh", self.proof, str(verdict.relative_to(self.root))],
+                    cwd=self.root, env=env, capture_output=True, text=True, encoding="utf-8", timeout=20,
+                )
+                data = json.loads(verdict.read_text(encoding="utf-8"))
+                self.assertEqual((result.returncode, data["verdict"]), (2, "fault"), data)
+                self.assertIn(reason, data["reason"])
+                self.assertFalse(compiled.exists())
+
+        fault("external library TestLib is not installed")
+        (library / "COMMIT").write_text(commit + "\n", encoding="utf-8")
+        fault("was built for Lean")  # installed, but no record of the pin it was built for
+        (library / "PIN").write_text(f"{toolchain} {mathlib}\n", encoding="utf-8")
+        data = self.check(ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)
+        self.assertEqual(data["extlib"], "TestLib")
+        self.assertEqual(data["_lean_path"].split(os.pathsep)[0], str(library / "lib"))
+        # the catalogue moves to another Lean: the old build must not be used, and must not read as "does not compile"
+        (self.fc / "lean-toolchain").write_text("leanprover/lean4:v1\n", encoding="utf-8")
+        fault("was built for Lean")
+
+    def test_no_external_library_leaves_lean_path_alone(self):
+        data = self.check(ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)
+        self.assertNotIn("extlib", data)
+        self.assertEqual(data["_lean_path"], os.environ.get("LEAN_PATH", ""))
 
     def test_long_clean_log(self):
         self.check(LONG_WARNINGS + ALLOWED_AXIOMS, 0, "accepted", ACCEPTED)

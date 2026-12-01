@@ -1,0 +1,19 @@
+# External Lean libraries that a proof may import besides Mathlib, and the proofs that may import them.
+# Everything else in the check is unchanged: the same lint, sandbox, time limit, statement guard and axiom audit.
+#
+#   library <Module> <repository> <commit> <archive url> <sha256 of the archive> <lean toolchain> <mathlib commit>
+#       One prebuilt library. <Module> is the single module a proof imports. The archive holds its .olean files
+#       (and those of the modules it imports), built from <repository> at <commit> with the Lean toolchain and the
+#       Mathlib commit given on the line, which must be those of the pinned formal-conjectures: otherwise
+#       tools/extlib.sh refuses to install it and tools/check.sh answers fault, never a verdict. tools/extlib.sh
+#       installs it (download and hash check, or --build to compile it from the source instead).
+#   allow <proof id> <Module>
+#       proofs/<proof id>.lean may have the line "import <Module>" after its first import.
+#
+# A library is trusted code: importing it runs its compiled initializers and makes its elaborators and macros live
+# during the check, so a tampered archive could forge a verdict. Add one only after reviewing its source, preferably
+# with an archive built by a workflow of this repository (tools/extlib.sh --build), and checked with lean4checker or
+# a comparator. An "allow" line decides that a problem or step may be closed with the library, and so who is
+# credited: add it only after deciding that the result should be credited rather than recorded as known.
+#
+# No library is listed yet.

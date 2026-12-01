@@ -224,6 +224,33 @@ extra2.write_text(json.dumps({"rows": [[secondary]]}))
 lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
      True, name="statement from the secondary catalog")
 
+# ---- external libraries (tools/external_libs.txt) ------------------------------------------------
+EXT_PROOF = f"import {P['module']}\nimport TestLib\n\ntheorem OMA.solution : type_of% @{P['decl']} := by\n  exact?\n"
+lint(PF, EXT_PROOF, False, "only Mathlib imports", "extlib: no list, the import is refused")
+EXT_LIST = test_tools / "external_libs.txt"
+LIB_LINE = (f"library TestLib https://example.invalid/lib {'1' * 40} https://example.invalid/lib.tar.zst {'0' * 64} "
+            f"leanprover/lean4:v0 {'2' * 40}\n")
+EXT_LIST.write_text(LIB_LINE + f"allow {P['id']} TestLib  # fixture\n", encoding="utf-8")
+ext = lint(PF, EXT_PROOF, True, name="extlib: a listed proof may import its library")
+if ext.get("extlib") != "TestLib":
+    print("FAIL extlib: lint reports the library", ext)
+    failures += 1
+if "extlib" in lint(PF, GOOD_PROOF, True, name="extlib: a listed proof need not import it"):
+    print("FAIL extlib: reported without the import")
+    failures += 1
+lint(PF, EXT_PROOF.replace("import TestLib", "import TestLib.Inner"), False, "only Mathlib imports", "extlib: only the listed module, not one below it")
+lint(PF, EXT_PROOF.replace("import TestLib", "import TestLib\nimport Other"), False, "only Mathlib imports", "extlib: no second library")
+lint(PF, EXT_PROOF + "\naxiom cheat : False\n", False, "axiom", "extlib: every other rule still applies")
+EXT_LIST.write_text(LIB_LINE + "allow Some.other.problem TestLib\n", encoding="utf-8")
+lint(PF, EXT_PROOF, False, "only Mathlib imports", "extlib: listed for another proof only")
+EXT_LIST.write_text(f"allow {P['id']} TestLib\n", encoding="utf-8")
+lint(PF, EXT_PROOF, False, "only Mathlib imports", "extlib: allowed without a library line")
+EXT_LIST.write_text(LIB_LINE.replace("TestLib", "LeanEvil") + f"allow {P['id']} LeanEvil\n", encoding="utf-8")
+lint(PF, EXT_PROOF.replace("import TestLib", "import LeanEvil"), False, "only Mathlib imports", "extlib: a reserved prefix is never a library")
+EXT_LIST.write_text(LIB_LINE + f"allow {RED} TestLib\n", encoding="utf-8")
+lint(RF, GOOD_RED.replace(f"import {P['module']}\n", f"import {P['module']}\nimport TestLib\n"), False, "only Mathlib imports", "extlib: never for a reduction")
+EXT_LIST.unlink()
+
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")
 sys.exit(1 if failures else 0)

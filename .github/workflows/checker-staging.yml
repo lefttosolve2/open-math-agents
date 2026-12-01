@@ -6,6 +6,8 @@ on:
       - .github/workflows/checker-staging.yml
       - .github/workflows/check-proof.yml
       - tools/check.sh
+      - tools/extlib.sh
+      - tools/external_libs.txt
       - tools/lint.py
       - tools/oma_stage.lean
       - tools/proof_checkout.py

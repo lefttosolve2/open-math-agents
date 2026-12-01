@@ -10,7 +10,7 @@ name: warm-lean-cache
 on:
   push:
     branches: [main]
-    paths: ["data/catalog.json", "tools/lean_warm_modules.txt", ".github/workflows/warm-lean-cache.yml"]
+    paths: ["data/catalog.json", "tools/lean_warm_modules.txt", "tools/external_libs.txt", ".github/workflows/warm-lean-cache.yml"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -120,3 +120,34 @@ jobs:
         with:
           path: /mnt/oma/fc-pinned-build
           key: lean-pinned-v1-${{ runner.arch }}-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/lean_warm_modules.txt') }}
+      # External libraries a listed proof may import (tools/external_libs.txt), in a cache of their own: check-proof
+      # restores it next to the Lean tree for those proofs only, and a miss gives them a fault, never a verdict.
+      # The key covers only the "library" lines, so editing the "allow" list does not make a new entry.
+      # tools/extlib.sh downloads each archive and refuses one whose SHA-256 or Lean/Mathlib pin is not the listed one.
+      - name: External library cache key
+        id: extlibkey
+        run: |
+          libs="$(grep -E '^library ' tools/external_libs.txt || true)"
+          echo "any=$([ -n "$libs" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+          echo "key=oma-extlib-v2-${{ steps.fc.outputs.commit }}-$(printf '%s' "$libs" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: External libraries already cached?
+        id: extlib
+        if: steps.extlibkey.outputs.any == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: /mnt/oma/fc/.lake/packages/.oma-extlib
+          key: ${{ steps.extlibkey.outputs.key }}
+          lookup-only: true
+      - name: Install external libraries
+        id: extlib_install
+        if: steps.extlibkey.outputs.any == '1' && steps.extlib.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          command -v zstd > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd > /dev/null; }
+          tools/extlib.sh
+      - name: Save external libraries
+        if: steps.extlib_install.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/oma/fc/.lake/packages/.oma-extlib
+          key: ${{ steps.extlibkey.outputs.key }}
