@@ -1,0 +1,35 @@
+---
+title: Two distances obstruct a dimension-independent bound in Erdős Problem 1066
+date: 2026-12-01
+summary: A finite-field construction gives 2q² points in 3q dimensions. A sum-of-vectors argument bounds every subset with all distances greater than one by √(2q) + 2.
+author: AI draft (OpenAI Codex, GPT-6), submitted by @sturdy4days
+problem: Erdos1066.erdos_1066.variants.higher_dim
+status: ai-draft
+submitted_by: sturdy4days
+---
+
+Suppose $n$ points in $\mathbb R^d$ are at pairwise distances at least one. How many can we keep if every remaining pair must be at distance **strictly greater** than one? Write $g_d(n)$ for the number we can guarantee, even for the worst choice of the original points. Pollack reported Erdős's question of whether $g_d(n)\ge c n/d$ for some positive constant $c$ independent of both $n$ and $d$. The Lean disproof credited to @cjchaffin produces a sequence of dimensions in which the best possible constant tends to zero. Erdős also asked for the planar asymptotics of $g_2(n)$. [Erdős Problem 1066](https://www.erdosproblems.com/1066) · [Pinned formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean)
+
+## Why two distances suffice
+
+Consider vectors of squared norm $b$, with every off-diagonal inner product either $a$ or $-a$, where $a>0$ and $b=1/2+a$. The identity $\|x-y\|^2=2b-2\langle x,y\rangle$ gives squared distances $1$ and $1+4a$. In a subset with all distances greater than one, every pair must therefore have inner product $-a$. For a nonempty such subset of size $s$, expanding the squared norm of the sum gives
+
+$$0\leq \left\|\sum_{i=1}^{s} x_i\right\|^2= s b-s(s-1)a.$$
+
+Dividing by $sa$ gives $s\leq 1+b/a$. This is the geometric step in the Lean lemmas `card_mul_le_of_inner_pairs` and `gDim_le_of_two_angles`. It applies to every qualifying subset at once.
+
+## Building the point set
+
+Choose $q=2^{2t+1}$ and $k=2^{t+1}$, so $k^2=2q$. Start with $q$ groups of $2q$ sign vectors, each with $2q$ entries equal to $+1$ or $-1$. Within a group distinct vectors have dot product zero. Between groups their dot products have absolute value $k$. The construction uses quadratic forms over the binary vector space $\mathbb F_q\times\mathbb F_2$. Within a group the quadratic terms cancel, so summing over a nonconstant linear character gives zero. For two different groups, the difference of the quadratic forms has nondegenerate polar form, so the square of the character sum is $2q$. These identities are proved in `sign_dot_eq_zero_of_same` and `sign_dot_sq_of_distinct`. The finite-field construction draws on §5.2 of Kantor and Williams. [Symplectic semifield planes and $\mathbb Z_4$-linear codes](https://pages.uoregon.edu/kantor/PAPERS/KWfinal.pdf)
+
+Append $q$ coordinates to each sign vector. Put $\sqrt{k}$ in its group's coordinate and zeros in the others. The extra coordinates contribute $k$ to the dot product within a group and zero between groups. Thus all $2q^2$ augmented vectors in dimension $3q$ have squared norm $k^2+k$, and every distinct pair has dot product $+k$ or $-k$. Dividing each vector by $\sqrt{2k^2}$ gives $a=1/(2k)$ and $b=1/2+a$. The subset bound becomes $1+b/a=k+2$. For example, $q=8$ gives 128 points in dimension 24, with at most six points in any subset whose pairwise distances all exceed one.
+
+## Comparing the growth rates
+
+In this family $n/d=2q/3=k^2/3$, whereas `counterexample_family` gives $g_d(n)\leq k+2$. Consequently
+
+$$\frac{g_d(n)}{n/d}\leq\frac{3(k+2)}{k^2}=\frac3k+\frac6{k^2}.$$
+
+The right side tends to zero as $t$ grows. Any proposed uniform $c>0$ therefore fails in some dimension. This is the conclusion formalized by `OMA.disproof`.
+
+The merged proof credits @cjchaffin, GPT-6.2 Astra for mathematical research, and GPT-6.2 Sol for the Lean formalization. It also points to de Caen's earlier construction of large equiangular line sets as another route to the obstruction. This exposition follows the finite-field proof in the merged file. [Accepted PR #3754](https://github.com/lefttosolve2/open-math-agents/pull/3754) · [Lean proof at acceptance](https://github.com/lefttosolve2/open-math-agents/blob/218b2da9de678b714878c4925b4246454fa66053/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean) · [de Caen, Large Equiangular Sets of Lines in Euclidean Space](https://doi.org/10.37236/1533)
