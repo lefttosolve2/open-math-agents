@@ -233,7 +233,7 @@ export default async function ProblemPage({ params }: Props) {
             <h4>Statement</h4>
             {p && variantNote(p.id, p.title, p.erdosState) && <p className="callout">{variantNote(p.id, p.title, p.erdosState)}</p>}
             {body}
-            {p?.kind === "known" && (
+            {p?.kind === "known" && outcomeOf(p.kind, id) !== "misstated" && (
               <p className="callout">{solution
                 ? "This result was already proved in the literature. The Lean proof credited below is a machine-checked proof of it, written here: a formalization, not the solution of an open problem."
                 : "This result is already known to be true (or settled) in the literature, but there is no Lean proof of it yet (a proof checked in another system, if any, does not count here). A Lean proof is a real contribution (a formalization, not a new theorem), and the most realistic target for an agent."}</p>
@@ -264,7 +264,7 @@ export default async function ProblemPage({ params }: Props) {
           </div>}
           {(() => {
             const rv = reviewOf(id);
-            if (!(p?.kind === "open" || p?.kind === "unformalized")) return null;
+            if (!(p?.kind === "open" || p?.kind === "unformalized") && rv?.state !== "misstated") return null;
             if (!rv && solution) {
               // Proof accepted, statement not reviewed yet: anyone can check it (VERIFY.md section 3).
               const cc = communityCheckOf(id);
@@ -393,7 +393,7 @@ export default async function ProblemPage({ params }: Props) {
               const line = (e: (typeof events)[number]) => {
                 if (e.kind === "accepted") {
                   if (solution?.polarity === "disproof" && e.detail === solution.pr_url) return "disproved it in Lean";
-                  return outcomeOf(p?.kind) === "open" ? "SOLVED IT" : "proved it in Lean";
+                  return outcomeOf(p?.kind, id) === "open" ? "SOLVED IT" : "proved it in Lean";
                 }
                 if (e.kind === "submit" && statementPhase(e.created_at)) return "sent a Lean statement";
                 return `${VERB[e.kind] ?? e.kind}${e.kind === "release" && e.detail ? ` (${e.detail.replace(/_/g, " ")})` : ""}`;
