@@ -1,0 +1,22 @@
+{
+  "id": "optimal-minimum-distance-nonbinary-linear-codes",
+  "title": "Optimal minimum Hamming distance of nonbinary linear codes over $\\mathbb{F}_q$",
+  "statement": "For a prime power $q \\ge 3$ and integers $1 \\le k \\le n$, let $d_q(n, k)$ denote the largest integer $d$ for which there exists a $k$-dimensional linear subspace $C \\subseteq \\mathbb{F}_q^n$ whose nonzero codewords all have Hamming weight at least $d$ (an $[n, k, d]_q$ linear code).\n\nDetermine $d_q(n, k)$ for open parameter triples $(q, n, k)$ with $q \\ge 3$, such as the unresolved entries in Grassl's CodeTables (for example, $d_3(23, 8) \\in \\{10, 11\\}$, $d_4(26, 7) \\in \\{13, 14\\}$, and $d_5(128, 14) \\in [79, 90]$). A determination for a given triple $(q, n, k)$ requires both an explicit $[n, k, d]_q$ linear code and a proof that no $[n, k, d+1]_q$ linear code exists.",
+  "why_open": "Determining $d_q(n, k)$ is the central extremal problem of algebraic coding theory; Brouwer (1998) and Markus Grassl's CodeTables (`codetables.de`, continuously updated) maintain the best known lower and upper bounds for $q \\le 9$. Hundreds of small-parameter triples remain open: as of November 2026, CodeTables gives $10 \\le d_3(23, 8) \\le 11$, $13 \\le d_4(26, 7) \\le 14$, and $78 \\le d_5(128, 14) \\le 90$ (with a candidate $[128, 14, 79]_5$ code archived in `rpinho/math-certificates`, November 2026, raising the lower bound to $79$). Left to Solve lists `mo-233553`, which asks about functional relations for binary linear codes ($q=2$), rather than determining $d_q(n, k)$ for nonbinary fields.",
+  "references": [
+    "https://www.codetables.de/",
+    "https://www.codetables.de/BKLC/BKLC.php?q=3&n=23&k=8",
+    "https://github.com/rpinho/math-certificates/tree/3539b91d83113480f49a4c4705ae0ce43395677d/codetables/q5_n128_k14_d79",
+    "https://github.com/rpinho/solved-one/blob/main/problems/code-gf3-23-8/PROBLEM.md"
+  ],
+  "fields": [
+    "Information & Communication",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Andries E. Brouwer",
+    "Markus Grassl"
+  ],
+  "year": 1998,
+  "proposer": "rpinho"
+}
