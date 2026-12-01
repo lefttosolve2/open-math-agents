@@ -1,0 +1,21 @@
+{
+  "id": "max-rook-placements-permutation-grids",
+  "title": "Maximum number of non-attacking rook placements on $n \\times n$ permutation grids",
+  "statement": "Given a permutation $w \\in S_n$, form the $n \\times n$ permutation crossword grid $\\operatorname{Grid}(w)$ by shading cell $(i, w(i))$ black for each $1 \\le i \\le n$ and leaving the remaining $n^2 - n$ cells white. An across word is a maximal contiguous horizontal run of white cells, and a down word is a maximal contiguous vertical run of white cells. A complete non-attacking rook placement on $\\operatorname{Grid}(w)$ is a set of white cells that intersects every across word and every down word in exactly one cell. Let $r(w)$ denote the number of complete non-attacking rook placements on $\\operatorname{Grid}(w)$, and let $M(n) = \\max_{w \\in S_n} r(w)$.\n\nDetermine $M(n)$ and characterize the maximizing permutations $w \\in S_n$ for all $n \\ge 1$.",
+  "why_open": "Joel Brewster Lewis and Robert Won introduced non-attacking rook placements on crossword and permutation grids in arXiv:2609.03081v1 (September 2026, Section 3.4) and asked which permutations maximize $r(w)$. Their Conjecture 3.14 predicted that the maximum is always attained by a single-shell layered permutation of shape $(m, 1, \\dots, 1, m)$. However, Conjecture 3.14 was disproved at $n = 17$ in September 2026 (ArtificialZeng) and independently confirmed in November 2026 (`RESULTS.jsonl`): the two-shell layered permutation of shape $(5, 3, 1, 3, 5)$ gives $104{,}476{,}798{,}194{,}769$ placements, strictly beating the single-shell maximum $103{,}460{,}138{,}813{,}701$ at $m = 5$ (and similarly at $n = 18$), while exhaustive search proves $M(n)$ through $n = 14$ ($M(14) = 10{,}353{,}226{,}769$). Determining $M(n)$ and the true structure of maximizing permutations for $n \\ge 15$ remains open.",
+  "references": [
+    "https://arxiv.org/abs/2609.03081",
+    "https://arxiv.org/html/2609.03081v1",
+    "https://github.com/rpinho/solved-one/blob/main/problems/lewis-won-rooks-15/PROBLEM.md",
+    "https://github.com/rpinho/solved-one/blob/main/problems/lewis-won-rooks-17/PROBLEM.md"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Joel Brewster Lewis",
+    "Robert Won"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
