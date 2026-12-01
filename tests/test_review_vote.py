@@ -69,7 +69,7 @@ class Base(unittest.TestCase):
         fake = FakeApi(fresh, labeled)
         seen = []
 
-        def proc(it, ids, reviewed):
+        def proc(it, ids, reviewed, registries):
             seen.append(it["number"])
             return process(it) if process else None
         with mock.patch.object(rv, "api", fake), mock.patch.object(rv, "process", proc):
@@ -417,6 +417,52 @@ class GroupedCommits(Base):
         self.assertEqual(sorted(gh.closed()), [f"repos/{rv.REPO}/issues/{n}" for n in (11, 12, 13)])
         self.assertFalse([c for c in gh.calls if c[0] == "PUT"], "no contents-API write any more")
         self.assertEqual(set(self.saved()), {"11", "12", "13"})
+
+    def test_shared_registry_is_read_once_between_commits(self):
+        gh = GitHub(self.ready, self.votes)
+        with mock.patch.object(rv, "api", gh):
+            rv.main()
+        reads = [path for method, path in gh.calls if method == "GET" and "/contents/" in path]
+        self.assertEqual(reads, [f"repos/{rv.REPO}/contents/{rv.CR_PATH}?ref=main"])
+        self.assertEqual(len(gh.closed()), 3)
+
+    def test_registry_hit_is_confirmed_before_closing(self):
+        files = {rv.CR_PATH: {"flagged": {"p-11": {"issue": 11}}}}
+        gh = GitHub(self.ready, self.votes, files=files)
+        cache = {}
+        with mock.patch.object(rv, "api", gh):
+            rv.registry_for_report(rv.CR_PATH, "p-12", cache)
+            gh.files[rv.CR_PATH] = {"flagged": {"p-11": {"issue": 999}}}
+            self.assertEqual(rv.registry_for_report(rv.CR_PATH, "p-11", cache)["flagged"]["p-11"]["issue"], 999)
+
+    def test_contents_throttle_uses_git_data_and_still_preserves_prior_findings(self):
+        existing = {"flagged": {"p-12": {"issue": 888}}}
+        gh = GitHub(self.ready, self.votes, files={rv.CR_PATH: existing})
+
+        def throttled(path, *args, **kwargs):
+            if path.endswith(rv.CR_PATH + "?ref=main"):
+                raise RuntimeError("gh: haproxy queue timeout (HTTP 429)")
+            return gh(path, *args, **kwargs)
+
+        with mock.patch.object(rv, "api", throttled):
+            rv.main()
+        self.assertEqual(gh.files[rv.CR_PATH]["flagged"]["p-12"], {"issue": 888})
+        self.assertEqual(set(gh.closed()), {f"repos/{rv.REPO}/issues/11", f"repos/{rv.REPO}/issues/13"})
+
+    def test_unreadable_proof_is_retried_before_classifying_as_settled_elsewhere(self):
+        item = report(14, created=NOW - dt.timedelta(hours=40), comments=3, finding=rv.KIND_SETTLED)
+        gh = GitHub([item], {14: ["alice", "bob"]})
+
+        def unavailable(path, *args, **kwargs):
+            if "/contents/proofs/" in path:
+                raise RuntimeError("gh: Server Error (HTTP 502)")
+            return gh(path, *args, **kwargs)
+
+        with mock.patch.object(rv, "api", unavailable):
+            rv.main()
+        self.assertEqual(gh.commits, [])
+        self.assertEqual(gh.closed(), [])
+        self.assertNotIn("14", self.saved())
 
     def test_one_finding_keeps_the_old_message(self):
         gh = GitHub(self.ready[:1], self.votes)
