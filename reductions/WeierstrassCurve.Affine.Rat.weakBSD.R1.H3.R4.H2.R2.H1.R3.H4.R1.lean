@@ -66,12 +66,12 @@ def H3 : Prop :=
 
 theorem main : H1 → H2 → H3 →
     OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R4_H2_R2_H1_R3.H4 := by
-  intro h1 h2 h3 A B hdisc hprim hroot L d hL hord
+  intro h1 h2 h3 A B hdisc hprim hroot
   classical
   by_cases hA : A = 0
-  · exact h1 A B hdisc hprim hroot hA L d hL hord
+  · exact h1 A B hdisc hprim hroot hA
   · rcases lt_or_gt_of_ne hdisc with hneg | hpos
-    · exact h3 A B hdisc hprim hroot hA hneg L d hL hord
-    · exact h2 A B hdisc hprim hroot hA hpos L d hL hord
+    · exact h3 A B hdisc hprim hroot hA hneg
+    · exact h2 A B hdisc hprim hroot hA hpos
 
 end OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R4_H2_R2_H1_R3_H4_R1
