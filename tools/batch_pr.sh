@@ -211,21 +211,32 @@ case "${1:-}" in
     git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { echo "cannot fetch main" >&2; exit 1; }
     markers=$(timeout 60 git -C "$WS" ls-remote origin 'refs/tags/batch-credit/*') || { echo "cannot read the credit markers" >&2; exit 1; }
     now=$(date +%s)
-    git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 168 )) hours ago" --format='%ct %s' refs/batch/main |
-      while read -r ct subject; do
-        n=$(sed -nE 's/^\[batch\] [0-9]+ files from @[^ ]+ \(#([0-9]+)\)$/\1/p' <<< "$subject")
-        [[ $n =~ ^[1-9][0-9]*$ ]] || continue
-        grep -qE "[[:space:]]refs/tags/batch-credit/paid/$n\$" <<< "$markers" && continue
-        # ok/<PR>/<due>: credited at merge but for held files, the earliest due then (the latest marker counts)
-        due=$(sed -nE "s#.*[[:space:]]refs/tags/batch-credit/ok/$n/([0-9]+)\$#\1#p" <<< "$markers" | sort -n | tail -1)
-        ok=0; [[ -n $due ]] && ok=1
-        (( ok && due > now )) && continue   # nothing of it is due yet
-        printf '%s %s\n' "$n" "$ok"
-      done | sort -un -k1,1 |
-      while read -r n ok; do
-        (( $(date +%s) < ${SWEEP_DEADLINE:-9999999999} )) || break   # the loop's end
-        BC="$BC.$n" CREDIT_ONLY=1 SWEEP=1 SWEEP_SKIP_NONHELD=$ok bash "$0" "$n" || true
-      done
+    # Ask Git for batch messages before formatting them. Scanning every commit in shell used to start a sed for
+    # every proof on main. Read remote receipts once, keeping the latest due time for each batch.
+    candidates=$(git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 168 )) hours ago" --grep='^\[batch\] ' --format='%s' refs/batch/main |
+      awk -v now="$now" '
+        FILENAME != "-" {
+          receipt = $2
+          if (sub(/^refs\/tags\/batch-credit\//, "", receipt)) {
+            count = split(receipt, ref, "/")
+            pr = ref[2]
+            if (pr ~ /^[1-9][0-9]*$/) {
+              if (ref[1] == "paid" && count == 2) paid[pr] = 1
+              if (ref[1] == "ok" && count == 3 && ref[3] ~ /^[0-9]+$/ && (!(pr in due) || ref[3]+0 > due[pr]))
+                due[pr] = ref[3]+0
+            }
+          }
+          next
+        }
+        /^\[batch\] [0-9]+ files from @[^ ]+ \(#[1-9][0-9]*\)$/ {
+          pr = substr($NF, 3, length($NF)-3)
+          if (!(pr in paid) && (!(pr in due) || due[pr] <= now)) print pr, (pr in due) + 0
+        }' <(printf '%s\n' "$markers") - | sort -un -k1,1) || { echo "cannot list batches for credit" >&2; exit 1; }
+    while read -r n ok; do
+      [[ -n $n ]] || continue
+      (( $(date +%s) < ${SWEEP_DEADLINE:-9999999999} )) || break
+      BC="$BC.$n" CREDIT_ONLY=1 SWEEP=1 SWEEP_SKIP_NONHELD=$ok bash "$0" "$n" || true
+    done <<< "$candidates"
     exit 0 ;;
 esac
 PR="${1:?pull request number, --queue or --sweep}"
