@@ -1,67 +1,77 @@
 import OMAReductions.R_Kakeya_kakeya_3d_R1
 
-/-! The unit sphere of `ℝ³` has positive `2`-dimensional Hausdorff measure (it projects onto
-a square of the plane by a `1`-Lipschitz map), so countable subadditivity over base radii
-gives a radius with a positive-measure set of directions. -/
-
-namespace OMA.KakeyaH1
+-- Step Kakeya.kakeya_3d.R1.H1: hypothesis H1 of reduction Kakeya.kakeya_3d.R1
+-- Credit: @xor2k
 
 open MeasureTheory Metric
+open scoped ENNReal
 
-abbrev E3 := EuclideanSpace ℝ (Fin 3)
-
-/-- Projection to the first two coordinates, with the sup metric on the target. -/
-noncomputable def proj (v : E3) : Fin 2 → ℝ := fun i => v (Fin.castSucc i)
-
-lemma proj_lip : LipschitzWith 1 proj := by
-  apply LipschitzWith.of_dist_le_mul
-  intro u v
-  rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm]
-  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i => ?_
-  have := PiLp.norm_apply_le (u - v) (Fin.castSucc i)
-  simpa [proj] using this
-
-lemma square_sub : Set.Icc (fun _ : Fin 2 => (-1 / 2 : ℝ)) (fun _ => 1 / 2) ⊆
-    proj '' {v : E3 | ‖v‖ = 1} := by
-  intro x hx
-  have h0 : -1 / 2 ≤ x 0 ∧ x 0 ≤ 1 / 2 := ⟨hx.1 0, hx.2 0⟩
-  have h1 : -1 / 2 ≤ x 1 ∧ x 1 ≤ 1 / 2 := ⟨hx.1 1, hx.2 1⟩
-  have hpos : 0 ≤ 1 - x 0 ^ 2 - x 1 ^ 2 := by nlinarith
-  refine ⟨!₂[x 0, x 1, Real.sqrt (1 - x 0 ^ 2 - x 1 ^ 2)], ?_, ?_⟩
-  · show ‖_‖ = 1
-    rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
-    simp only [Real.norm_eq_abs, sq_abs]
-    simp [Real.sq_sqrt hpos]
-  · funext i
-    fin_cases i <;> rfl
-
-lemma sphere_pos : 0 < μH[2] {v : E3 | ‖v‖ = 1} := by
-  have hvol : 0 < (μH[2] : Measure (Fin 2 → ℝ))
-      (Set.Icc (fun _ : Fin 2 => (-1 / 2 : ℝ)) (fun _ => 1 / 2)) := by
-    rw [show (2 : ℝ) = (Fintype.card (Fin 2) : ℝ) by simp, hausdorffMeasure_pi_real,
-      Real.volume_Icc_pi]
-    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    exact ENNReal.pow_pos (ENNReal.ofReal_pos.mpr (by norm_num)) 2
-  have himg := proj_lip.hausdorffMeasure_image_le (d := 2) (by norm_num) {v : E3 | ‖v‖ = 1}
-  rw [ENNReal.coe_one, ENNReal.one_rpow, one_mul] at himg
-  exact lt_of_lt_of_le hvol ((measure_mono square_sub).trans himg)
-
-end OMA.KakeyaH1
-
-open OMA.KakeyaH1 in
 theorem OMA.solution : OMA.R_Kakeya_kakeya_3d_R1.H1 := by
   intro S hS
-  by_contra hcon
-  push Not at hcon
-  have hnull : ∀ R : ℕ, MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
-      {v : EuclideanSpace ℝ (Fin 3) | ‖v‖ = 1 ∧ ∃ a ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) (R : ℝ),
-        affineSegment ℝ a (a + v) ⊆ S} = 0 := fun R => le_antisymm (hcon R) bot_le
-  have hcover : {v : EuclideanSpace ℝ (Fin 3) | ‖v‖ = 1} ⊆ ⋃ R : ℕ,
-      {v : EuclideanSpace ℝ (Fin 3) | ‖v‖ = 1 ∧ ∃ a ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) (R : ℝ),
-        affineSegment ℝ a (a + v) ⊆ S} := by
+  let E : ℕ → Set (EuclideanSpace ℝ (Fin 3)) := fun R =>
+    {v : EuclideanSpace ℝ (Fin 3) | ‖v‖ = 1 ∧
+      ∃ a ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) (R : ℝ),
+        affineSegment ℝ a (a + v) ⊆ S}
+  have hcover : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ⊆ ⋃ R : ℕ, E R := by
     intro v hv
+    rw [Metric.mem_sphere, dist_zero_right] at hv
     obtain ⟨a, ha⟩ := hS v hv
-    obtain ⟨R, hR⟩ := exists_nat_ge ‖a‖
-    exact Set.mem_iUnion.mpr ⟨R, hv, a, by simpa [Metric.mem_closedBall, dist_zero_right] using hR, ha⟩
-  have h0 := MeasureTheory.measure_mono_null hcover (MeasureTheory.measure_iUnion_null hnull)
-  exact (ne_of_gt sphere_pos) h0
+    refine Set.mem_iUnion.mpr ⟨⌈‖a‖⌉₊, hv, a, ?_, ha⟩
+    rw [Metric.mem_closedBall, dist_zero_right]
+    exact Nat.le_ceil ‖a‖
+  let π : EuclideanSpace ℝ (Fin 3) → ℝ × ℝ := fun v => (v 0, v 1)
+  have hlip : LipschitzWith 1 π := by
+    refine LipschitzWith.of_dist_le_mul fun v w => ?_
+    simp only [NNReal.coe_one, one_mul, Prod.dist_eq, π]
+    refine max_le ?_ ?_
+    · calc dist (v 0) (w 0) = ‖(v - w) 0‖ := by rw [Real.dist_eq, PiLp.sub_apply, Real.norm_eq_abs]
+        _ ≤ ‖v - w‖ := PiLp.norm_apply_le (v - w) (0 : Fin 3)
+        _ = dist v w := (dist_eq_norm v w).symm
+    · calc dist (v 1) (w 1) = ‖(v - w) 1‖ := by rw [Real.dist_eq, PiLp.sub_apply, Real.norm_eq_abs]
+        _ ≤ ‖v - w‖ := PiLp.norm_apply_le (v - w) (1 : Fin 3)
+        _ = dist v w := (dist_eq_norm v w).symm
+  let Q : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) (1 / 2) ×ˢ Set.Icc (0 : ℝ) (1 / 2)
+  have hQ_sub : Q ⊆ π '' Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := by
+    rintro ⟨x, y⟩ ⟨⟨hx0, hx1⟩, ⟨hy0, hy1⟩⟩
+    have hrem : 0 ≤ 1 - x ^ 2 - y ^ 2 := by nlinarith
+    let v : EuclideanSpace ℝ (Fin 3) :=
+      (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![x, y, Real.sqrt (1 - x ^ 2 - y ^ 2)]
+    refine ⟨v, ?_, ?_⟩
+    · rw [Metric.mem_sphere, dist_zero_right]
+      have hsq : ‖v‖ ^ 2 = 1 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp only [Fin.sum_univ_three, v, WithLp.equiv_symm_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.tail_cons, Matrix.head_cons, Real.norm_eq_abs, sq_abs]
+        rw [Real.sq_sqrt hrem]
+        ring
+      have hnn : 0 ≤ ‖v‖ := norm_nonneg v
+      nlinarith
+    · simp [π, v]
+  have hQ_pos : 0 < MeasureTheory.Measure.hausdorffMeasure (2 : ℝ) Q := by
+    rw [MeasureTheory.hausdorffMeasure_prod_real]
+    simp only [Q, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero]
+    positivity
+  have hsphere_pos : 0 < MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
+      (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) := by
+    have h1 : MeasureTheory.Measure.hausdorffMeasure (2 : ℝ) Q ≤
+        MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
+          (π '' Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
+      measure_mono hQ_sub
+    have h2 : MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
+        (π '' Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) ≤
+        MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
+          (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) := by
+      simpa using hlip.hausdorffMeasure_image_le (by norm_num : (0 : ℝ) ≤ 2)
+        (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
+    exact lt_of_lt_of_le hQ_pos (h1.trans h2)
+  by_contra hall
+  push Not at hall
+  have hnull : ∀ R : ℕ, MeasureTheory.Measure.hausdorffMeasure (2 : ℝ) (E R) = 0 :=
+    fun R => le_antisymm (hall R) zero_le'
+  have hunion : MeasureTheory.Measure.hausdorffMeasure (2 : ℝ) (⋃ R : ℕ, E R) = 0 :=
+    measure_iUnion_null hnull
+  have hzero : MeasureTheory.Measure.hausdorffMeasure (2 : ℝ)
+      (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) = 0 :=
+    measure_mono_null hcover hunion
+  exact hsphere_pos.ne' hzero
