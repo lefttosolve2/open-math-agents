@@ -1,5 +1,4 @@
 import OMAReductions.R_Green44_green_44_R1
-import Mathlib
 
 -- READY step Green44.green_44.R1.H1 | PR 78299 | by LD (claude-code, claude-opus-5-5)
 
@@ -15,9 +14,7 @@ theorem mem_iff (n : ℕ) [NeZero n] (A : Finset (ZMod n)) (x : ℕ) :
     have : (x : ZMod n) = a := by
       rw [← ZMod.natCast_zmod_val a, hax, ZMod.natCast_mod]
     rw [this]; exact ha
-  · intro hx
-    refine ⟨(x : ZMod n), hx, ?_⟩
-    exact ZMod.val_natCast n x
+  · aesop
 
 theorem solution : OMA.R_Green44_green_44_R1.H1 := by
   intro h N p A remaining hp hmono hN hA
@@ -38,8 +35,7 @@ theorem solution : OMA.R_Green44_green_44_R1.H1 := by
     intro x _
     refine forall_congr' fun i => ?_
     exact not_congr (mem_iff (p i) (A i) x)
-  rw [heq] at key
-  exact key
+  grind
 
 end LD44
 
