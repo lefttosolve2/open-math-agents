@@ -8,7 +8,7 @@ open Finset OMA.S_oeis_a146123
 
 abbrev Pt (n : ℕ) := Fin n × Fin n
 
-def winSet (n r t : ℕ) : Finset (Pt n) :=
+def q17 (n r t : ℕ) : Finset (Pt n) :=
   univ.filter fun p : Pt n =>
     r ≤ p.1.val ∧ p.1.val < r + (n - 3) ∧ t ≤ p.2.val ∧ p.2.val < t + (n - 3)
 
@@ -19,21 +19,21 @@ def GoodNb (n : ℕ) (s : Finset (Pt n)) : Prop :=
   ∀ p : Pt n, ∃ q : Pt n, Adj p q ∧ (q ∈ s ↔ p ∈ s)
 
 def ValidH2 (n : ℕ) (s : Finset (Pt n)) : Prop :=
-  (∀ t ≤ 3, (winSet n 0 t ∩ s).card = 4 ∧
+  (∀ t ≤ 3, (q17 n 0 t ∩ s).card = 4 ∧
     ∀ i < 3, (rowSet n s i t).card = (rowSet n s (i + (n - 3)) t).card) ∧
   GoodNb n s
 
 def ValidFull (n : ℕ) (s : Finset (Pt n)) : Prop :=
-  (∀ r ≤ 3, ∀ t ≤ 3, (winSet n r t ∩ s).card = 4) ∧ GoodNb n s
+  (∀ r ≤ 3, ∀ t ≤ 3, (q17 n r t ∩ s).card = 4) ∧ GoodNb n s
 
 private lemma winSet_shift {n : ℕ} (_hn : 4 ≤ n) (s : Finset (Pt n)) (r t : ℕ) :
-    (winSet n (r + 1) t ∩ s).card + (rowSet n s r t).card =
-    (winSet n r t ∩ s).card + (rowSet n s (r + (n - 3)) t).card := by
+    (q17 n (r + 1) t ∩ s).card + (rowSet n s r t).card =
+    (q17 n r t ∩ s).card + (rowSet n s (r + (n - 3)) t).card := by
   let mid := s.filter fun p : Pt n =>
     r < p.1.val ∧ p.1.val < r + (n - 3) ∧ t ≤ p.2.val ∧ p.2.val < t + (n - 3)
-  have h1 : winSet n r t ∩ s = mid ∪ rowSet n s r t := by
+  have h1 : q17 n r t ∩ s = mid ∪ rowSet n s r t := by
     ext p
-    simp only [winSet, rowSet, mid, mem_inter, mem_union, mem_filter, mem_univ, true_and]
+    simp only [q17, rowSet, mid, mem_inter, mem_union, mem_filter, mem_univ, true_and]
     constructor
     · rintro ⟨⟨hr1, hr2, ht1, ht2⟩, hps⟩
       by_cases heq : p.1.val = r
@@ -42,9 +42,9 @@ private lemma winSet_shift {n : ℕ} (_hn : 4 ≤ n) (s : Finset (Pt n)) (r t : 
     · rintro (⟨hps, hr1, hr2, ht1, ht2⟩ | ⟨hps, rfl, ht1, ht2⟩)
       · exact ⟨⟨by omega, hr2, ht1, ht2⟩, hps⟩
       · exact ⟨⟨le_rfl, by omega, ht1, ht2⟩, hps⟩
-  have h2 : winSet n (r + 1) t ∩ s = mid ∪ rowSet n s (r + (n - 3)) t := by
+  have h2 : q17 n (r + 1) t ∩ s = mid ∪ rowSet n s (r + (n - 3)) t := by
     ext p
-    simp only [winSet, rowSet, mid, mem_inter, mem_union, mem_filter, mem_univ, true_and]
+    simp only [q17, rowSet, mid, mem_inter, mem_union, mem_filter, mem_univ, true_and]
     constructor
     · rintro ⟨⟨hr1, hr2, ht1, ht2⟩, hps⟩
       by_cases heq : p.1.val = r + (n - 3)
@@ -82,158 +82,158 @@ lemma validH2_iff_validFull {n : ℕ} (hn : 4 ≤ n) (s : Finset (Pt n)) :
 
 /-! ### Symmetry operations and the no-noncorner-isolated-zero theorem for `7 ≤ n` -/
 
-def IsCorner (n : ℕ) (p : Pt n) : Prop :=
+def q99 (n : ℕ) (p : Pt n) : Prop :=
   (p.1.val = 0 ∨ p.1.val = n - 1) ∧ (p.2.val = 0 ∨ p.2.val = n - 1)
 
-def ValidOnesCorners (n : ℕ) (s : Finset (Pt n)) : Prop :=
-  (∀ r ≤ 3, ∀ t ≤ 3, (winSet n r t ∩ s).card = 4) ∧
+def q11 (n : ℕ) (s : Finset (Pt n)) : Prop :=
+  (∀ r ≤ 3, ∀ t ≤ 3, (q17 n r t ∩ s).card = 4) ∧
   (∀ p ∈ s, ∃ q ∈ s, Adj p q) ∧
-  (∀ p : Pt n, IsCorner n p → p ∉ s → ∃ q : Pt n, Adj p q ∧ q ∉ s)
+  (∀ p : Pt n, q99 n p → p ∉ s → ∃ q : Pt n, Adj p q ∧ q ∉ s)
 
-private def revFin {n : ℕ} (x : Fin n) : Fin n :=
+private def q61 {n : ℕ} (x : Fin n) : Fin n :=
   ⟨n - 1 - x.val, by omega⟩
 
-private lemma revFin_involutive {n : ℕ} (x : Fin n) : revFin (revFin x) = x := by
-  ext; simp [revFin]; omega
+private lemma q6 {n : ℕ} (x : Fin n) : q61 (q61 x) = x := by
+  ext; simp [q61]; omega
 
-private def flipRPt {n : ℕ} (p : Pt n) : Pt n := (revFin p.1, p.2)
-private def flipCPt {n : ℕ} (p : Pt n) : Pt n := (p.1, revFin p.2)
-def swapPt {n : ℕ} (p : Pt n) : Pt n := (p.2, p.1)
+private def q15 {n : ℕ} (p : Pt n) : Pt n := (q61 p.1, p.2)
+private def q27 {n : ℕ} (p : Pt n) : Pt n := (p.1, q61 p.2)
+def q47 {n : ℕ} (p : Pt n) : Pt n := (p.2, p.1)
 
-def mapBoard {n : ℕ} (f : Pt n ≃ Pt n) (s : Finset (Pt n)) : Finset (Pt n) :=
+def q8 {n : ℕ} (f : Pt n ≃ Pt n) (s : Finset (Pt n)) : Finset (Pt n) :=
   s.map f.toEmbedding
 
-private def flipREquiv (n : ℕ) : Pt n ≃ Pt n where
-  toFun := flipRPt
-  invFun := flipRPt
-  left_inv p := by ext <;> simp [flipRPt, revFin_involutive]
-  right_inv p := by ext <;> simp [flipRPt, revFin_involutive]
+private def q38 (n : ℕ) : Pt n ≃ Pt n where
+  toFun := q15
+  invFun := q15
+  left_inv p := by ext <;> simp [q15, q6]
+  right_inv p := by ext <;> simp [q15, q6]
 
-private def flipCEquiv (n : ℕ) : Pt n ≃ Pt n where
-  toFun := flipCPt
-  invFun := flipCPt
-  left_inv p := by ext <;> simp [flipCPt, revFin_involutive]
-  right_inv p := by ext <;> simp [flipCPt, revFin_involutive]
+private def q54 (n : ℕ) : Pt n ≃ Pt n where
+  toFun := q27
+  invFun := q27
+  left_inv p := by ext <;> simp [q27, q6]
+  right_inv p := by ext <;> simp [q27, q6]
 
-def swapEquiv (n : ℕ) : Pt n ≃ Pt n where
-  toFun := swapPt
-  invFun := swapPt
+def q31 (n : ℕ) : Pt n ≃ Pt n where
+  toFun := q47
+  invFun := q47
   left_inv p := by ext <;> rfl
   right_inv p := by ext <;> rfl
 
-private lemma adj_flipR {n : ℕ} {p q : Pt n} : Adj (flipRPt p) (flipRPt q) ↔ Adj p q := by
+private lemma adj_flipR {n : ℕ} {p q : Pt n} : Adj (q15 p) (q15 q) ↔ Adj p q := by
   have hp := p.1.isLt; have hq := q.1.isLt
   constructor <;> intro h
   · rcases h with ⟨h1, h2⟩ | ⟨h1, h2 | h2⟩
     · refine Or.inl ⟨?_, h2⟩
-      have := congrArg revFin h1; simpa [flipRPt, revFin_involutive] using this
-    · simp only [flipRPt, revFin] at h1 h2; exact Or.inr ⟨h1, Or.inr (by omega)⟩
-    · simp only [flipRPt, revFin] at h1 h2; exact Or.inr ⟨h1, Or.inl (by omega)⟩
+      have := congrArg q61 h1; simpa [q15, q6] using this
+    · simp only [q15, q61] at h1 h2; exact Or.inr ⟨h1, Or.inr (by omega)⟩
+    · simp only [q15, q61] at h1 h2; exact Or.inr ⟨h1, Or.inl (by omega)⟩
   · rcases h with ⟨h1, h2⟩ | ⟨h1, h2 | h2⟩
-    · exact Or.inl ⟨by simp [flipRPt, h1], h2⟩
-    · exact Or.inr ⟨h1, Or.inr (by simp [flipRPt, revFin]; omega)⟩
-    · exact Or.inr ⟨h1, Or.inl (by simp [flipRPt, revFin]; omega)⟩
+    · exact Or.inl ⟨by simp [q15, h1], h2⟩
+    · exact Or.inr ⟨h1, Or.inr (by simp [q15, q61]; omega)⟩
+    · exact Or.inr ⟨h1, Or.inl (by simp [q15, q61]; omega)⟩
 
-private lemma adj_flipC {n : ℕ} {p q : Pt n} : Adj (flipCPt p) (flipCPt q) ↔ Adj p q := by
+private lemma adj_flipC {n : ℕ} {p q : Pt n} : Adj (q27 p) (q27 q) ↔ Adj p q := by
   have hp := p.2.isLt; have hq := q.2.isLt
   constructor <;> intro h
   · rcases h with ⟨h1, h2 | h2⟩ | ⟨h1, h2⟩
-    · simp only [flipCPt, revFin] at h1 h2; exact Or.inl ⟨h1, Or.inr (by omega)⟩
-    · simp only [flipCPt, revFin] at h1 h2; exact Or.inl ⟨h1, Or.inl (by omega)⟩
+    · simp only [q27, q61] at h1 h2; exact Or.inl ⟨h1, Or.inr (by omega)⟩
+    · simp only [q27, q61] at h1 h2; exact Or.inl ⟨h1, Or.inl (by omega)⟩
     · refine Or.inr ⟨?_, h2⟩
-      have := congrArg revFin h1; simpa [flipCPt, revFin_involutive] using this
+      have := congrArg q61 h1; simpa [q27, q6] using this
   · rcases h with ⟨h1, h2 | h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨h1, Or.inr (by simp [flipCPt, revFin]; omega)⟩
-    · exact Or.inl ⟨h1, Or.inl (by simp [flipCPt, revFin]; omega)⟩
-    · exact Or.inr ⟨by simp [flipCPt, h1], h2⟩
+    · exact Or.inl ⟨h1, Or.inr (by simp [q27, q61]; omega)⟩
+    · exact Or.inl ⟨h1, Or.inl (by simp [q27, q61]; omega)⟩
+    · exact Or.inr ⟨by simp [q27, h1], h2⟩
 
-private lemma adj_swap {n : ℕ} {p q : Pt n} : Adj (swapPt p) (swapPt q) ↔ Adj p q := by
-  unfold Adj swapPt; exact Or.comm
+private lemma adj_swap {n : ℕ} {p q : Pt n} : Adj (q47 p) (q47 q) ↔ Adj p q := by
+  unfold Adj q47; exact Or.comm
 
 private lemma validOnesCorners_flipR {n : ℕ} (hn : 4 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) : ValidOnesCorners n (mapBoard (flipREquiv n) s) := by
+    (hs : q11 n s) : q11 n (q8 (q38 n) s) := by
   refine ⟨fun r hr t ht => ?_, ?_, ?_⟩
-  · have hbij : winSet n r t ∩ mapBoard (flipREquiv n) s =
-        mapBoard (flipREquiv n) (winSet n (3 - r) t ∩ s) := by
+  · have hbij : q17 n r t ∩ q8 (q38 n) s =
+        q8 (q38 n) (q17 n (3 - r) t ∩ s) := by
       ext p
-      simp only [winSet, mapBoard, flipREquiv, Equiv.coe_fn_symm_mk,
+      simp only [q17, q8, q38, Equiv.coe_fn_symm_mk,
         mem_inter, mem_filter, mem_univ, true_and, mem_map_equiv]
       have hp := p.1.isLt
-      simp only [flipRPt, revFin]
+      simp only [q15, q61]
       constructor <;> rintro ⟨⟨hr1, hr2, ht1, ht2⟩, hps⟩ <;>
         exact ⟨⟨by omega, by omega, ht1, ht2⟩, hps⟩
-    rw [hbij, mapBoard, card_map]
+    rw [hbij, q8, card_map]
     exact hs.1 (3 - r) (by omega) t ht
   · intro p hp
-    simp only [mapBoard, mem_map_equiv, flipREquiv, Equiv.coe_fn_symm_mk] at hp
-    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (flipRPt p) hp
-    refine ⟨flipRPt q, ?_, ?_⟩
-    · simp [mapBoard, flipREquiv, flipRPt, revFin_involutive, hqs]
-    · rw [← adj_flipR] at hadj; simpa [flipRPt, revFin_involutive] using hadj
+    simp only [q8, mem_map_equiv, q38, Equiv.coe_fn_symm_mk] at hp
+    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (q15 p) hp
+    refine ⟨q15 q, ?_, ?_⟩
+    · simp [q8, q38, q15, q6, hqs]
+    · rw [← adj_flipR] at hadj; simpa [q15, q6] using hadj
   · intro p hcor hp
-    have hcor' : IsCorner n (flipRPt p) := by
-      have := p.1.isLt; simp only [IsCorner, flipRPt, revFin] at hcor ⊢; omega
-    have hp' : flipRPt p ∉ s := by simpa [mapBoard, flipREquiv] using hp
-    obtain ⟨q, hadj, hq⟩ := hs.2.2 (flipRPt p) hcor' hp'
-    refine ⟨flipRPt q, ?_, ?_⟩
-    · rw [← adj_flipR] at hadj; simpa [flipRPt, revFin_involutive] using hadj
-    · simpa [mapBoard, flipREquiv, flipRPt, revFin_involutive] using hq
+    have hcor' : q99 n (q15 p) := by
+      have := p.1.isLt; simp only [q99, q15, q61] at hcor ⊢; omega
+    have hp' : q15 p ∉ s := by simpa [q8, q38] using hp
+    obtain ⟨q, hadj, hq⟩ := hs.2.2 (q15 p) hcor' hp'
+    refine ⟨q15 q, ?_, ?_⟩
+    · rw [← adj_flipR] at hadj; simpa [q15, q6] using hadj
+    · simpa [q8, q38, q15, q6] using hq
 
 private lemma validOnesCorners_flipC {n : ℕ} (hn : 4 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) : ValidOnesCorners n (mapBoard (flipCEquiv n) s) := by
+    (hs : q11 n s) : q11 n (q8 (q54 n) s) := by
   refine ⟨fun r hr t ht => ?_, ?_, ?_⟩
-  · have hbij : winSet n r t ∩ mapBoard (flipCEquiv n) s =
-        mapBoard (flipCEquiv n) (winSet n r (3 - t) ∩ s) := by
+  · have hbij : q17 n r t ∩ q8 (q54 n) s =
+        q8 (q54 n) (q17 n r (3 - t) ∩ s) := by
       ext p
-      simp only [winSet, mapBoard, flipCEquiv, Equiv.coe_fn_symm_mk,
+      simp only [q17, q8, q54, Equiv.coe_fn_symm_mk,
         mem_inter, mem_filter, mem_univ, true_and, mem_map_equiv]
       have hp := p.2.isLt
-      simp only [flipCPt, revFin]
+      simp only [q27, q61]
       constructor <;> rintro ⟨⟨hr1, hr2, ht1, ht2⟩, hps⟩ <;>
         exact ⟨⟨hr1, hr2, by omega, by omega⟩, hps⟩
-    rw [hbij, mapBoard, card_map]
+    rw [hbij, q8, card_map]
     exact hs.1 r hr (3 - t) (by omega)
   · intro p hp
-    simp only [mapBoard, mem_map_equiv, flipCEquiv, Equiv.coe_fn_symm_mk] at hp
-    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (flipCPt p) hp
-    refine ⟨flipCPt q, ?_, ?_⟩
-    · simp [mapBoard, flipCEquiv, flipCPt, revFin_involutive, hqs]
-    · rw [← adj_flipC] at hadj; simpa [flipCPt, revFin_involutive] using hadj
+    simp only [q8, mem_map_equiv, q54, Equiv.coe_fn_symm_mk] at hp
+    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (q27 p) hp
+    refine ⟨q27 q, ?_, ?_⟩
+    · simp [q8, q54, q27, q6, hqs]
+    · rw [← adj_flipC] at hadj; simpa [q27, q6] using hadj
   · intro p hcor hp
-    have hcor' : IsCorner n (flipCPt p) := by
-      have := p.2.isLt; simp only [IsCorner, flipCPt, revFin] at hcor ⊢; omega
-    have hp' : flipCPt p ∉ s := by simpa [mapBoard, flipCEquiv] using hp
-    obtain ⟨q, hadj, hq⟩ := hs.2.2 (flipCPt p) hcor' hp'
-    refine ⟨flipCPt q, ?_, ?_⟩
-    · rw [← adj_flipC] at hadj; simpa [flipCPt, revFin_involutive] using hadj
-    · simpa [mapBoard, flipCEquiv, flipCPt, revFin_involutive] using hq
+    have hcor' : q99 n (q27 p) := by
+      have := p.2.isLt; simp only [q99, q27, q61] at hcor ⊢; omega
+    have hp' : q27 p ∉ s := by simpa [q8, q54] using hp
+    obtain ⟨q, hadj, hq⟩ := hs.2.2 (q27 p) hcor' hp'
+    refine ⟨q27 q, ?_, ?_⟩
+    · rw [← adj_flipC] at hadj; simpa [q27, q6] using hadj
+    · simpa [q8, q54, q27, q6] using hq
 
-lemma validOnesCorners_swap {n : ℕ} {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) : ValidOnesCorners n (mapBoard (swapEquiv n) s) := by
+lemma q80 {n : ℕ} {s : Finset (Pt n)}
+    (hs : q11 n s) : q11 n (q8 (q31 n) s) := by
   refine ⟨fun r hr t ht => ?_, ?_, ?_⟩
-  · have hbij : winSet n r t ∩ mapBoard (swapEquiv n) s =
-        mapBoard (swapEquiv n) (winSet n t r ∩ s) := by
+  · have hbij : q17 n r t ∩ q8 (q31 n) s =
+        q8 (q31 n) (q17 n t r ∩ s) := by
       ext p
-      simp only [winSet, mapBoard, swapEquiv, Equiv.coe_fn_symm_mk,
-        mem_inter, mem_filter, mem_univ, true_and, mem_map_equiv, swapPt]
+      simp only [q17, q8, q31, Equiv.coe_fn_symm_mk,
+        mem_inter, mem_filter, mem_univ, true_and, mem_map_equiv, q47]
       tauto
-    rw [hbij, mapBoard, card_map]
+    rw [hbij, q8, card_map]
     exact hs.1 t ht r hr
   · intro p hp
-    simp only [mapBoard, mem_map_equiv, swapEquiv, Equiv.coe_fn_symm_mk] at hp
-    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (swapPt p) hp
-    refine ⟨swapPt q, ?_, ?_⟩
-    · simp [mapBoard, swapEquiv, swapPt, hqs]
-    · exact adj_swap.mp (by simpa [swapPt] using hadj)
+    simp only [q8, mem_map_equiv, q31, Equiv.coe_fn_symm_mk] at hp
+    obtain ⟨q, hqs, hadj⟩ := hs.2.1 (q47 p) hp
+    refine ⟨q47 q, ?_, ?_⟩
+    · simp [q8, q31, q47, hqs]
+    · exact adj_swap.mp (by simpa [q47] using hadj)
   · intro p hcor hp
-    have hcor' : IsCorner n (swapPt p) := hcor.symm
-    have hp' : swapPt p ∉ s := by simpa [mapBoard, swapEquiv] using hp
-    obtain ⟨q, hadj, hq⟩ := hs.2.2 (swapPt p) hcor' hp'
-    refine ⟨swapPt q, adj_swap.mp (by simpa [swapPt] using hadj), ?_⟩
-    simpa [mapBoard, swapEquiv, swapPt] using hq
+    have hcor' : q99 n (q47 p) := hcor.symm
+    have hp' : q47 p ∉ s := by simpa [q8, q31] using hp
+    obtain ⟨q, hadj, hq⟩ := hs.2.2 (q47 p) hcor' hp'
+    refine ⟨q47 q, adj_swap.mp (by simpa [q47] using hadj), ?_⟩
+    simpa [q8, q31, q47] using hq
 
 private lemma no_interior_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) {i j : ℕ}
+    (hs : q11 n s) {i j : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i + 2 < n) (hj1 : 1 ≤ j) (hj2 : j + 1 < n)
     (hp0 : ((⟨i, by omega⟩, ⟨j, by omega⟩) : Pt n) ∉ s)
     (hall : ∀ q : Pt n, Adj (⟨i, by omega⟩, ⟨j, by omega⟩) q → q ∈ s) : False := by
@@ -253,13 +253,13 @@ private lemma no_interior_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
     · simp only [mem_singleton, pL, pR, Prod.ext_iff, Fin.ext_iff]; omega
     · simp only [mem_insert, mem_singleton, pD, pL, pR, Prod.ext_iff, Fin.ext_iff]; omega
     · simp only [mem_insert, mem_singleton, pU, pD, pL, pR, Prod.ext_iff, Fin.ext_iff]; omega
-  have hsub : four ⊆ winSet n r t ∩ s := by
+  have hsub : four ⊆ q17 n r t ∩ s := by
     intro x hx
     simp only [four, mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl <;>
       refine mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _, ?_⟩, by assumption⟩ <;>
       simp only [pU, pD, pL, pR, r, t] <;> omega
-  have heq : winSet n r t ∩ s = four :=
+  have heq : q17 n r t ∩ s = four :=
     (eq_of_subset_of_card_le hsub (by rw [hs.1 r (by omega) t (by omega), hcard4])).symm
   obtain ⟨q, hqs, hadj⟩ := hs.2.1 pD hD
   have hqp : q.1.val ≠ i ∨ q.2.val ≠ j := by
@@ -270,7 +270,7 @@ private lemma no_interior_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
       (q.2.val = j ∧ (i + 1 + 1 = q.1.val ∨ q.1.val + 1 = i + 1)) := by
     rcases hadj with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩ <;>
       simp only [pD, Fin.ext_iff] at h1 h2 <;> omega
-  have hqw : q ∈ winSet n r t := by
+  have hqw : q ∈ q17 n r t := by
     refine mem_filter.mpr ⟨mem_univ _, ?_⟩
     simp only [r, t]; omega
   have hqf : q ∈ four := heq ▸ mem_inter.mpr ⟨hqw, hqs⟩
@@ -279,7 +279,7 @@ private lemma no_interior_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
     simp only [pU, pD, pL, pR] at hqp hq_adj <;> omega
 
 private lemma no_interior_iso_zero {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) {p : Pt n}
+    (hs : q11 n s) {p : Pt n}
     (hi : 0 < p.1.val ∧ p.1.val < n - 1) (hj : 0 < p.2.val ∧ p.2.val < n - 1)
     (hps : p ∉ s) (hall : ∀ q : Pt n, Adj p q → q ∈ s) : False := by
   have hp1 := p.1.isLt; have hp2 := p.2.isLt
@@ -288,21 +288,21 @@ private lemma no_interior_iso_zero {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
   · exact no_interior_iso_zero_base hn hs (i := p.1.val) (j := p.2.val)
       hi.1 hi2 hj.1 hij.2 hps hall
   · have hs' := validOnesCorners_flipR (by omega) hs
-    have hp0' : flipRPt p ∉ mapBoard (flipREquiv n) s := by
-      simpa [mapBoard, flipREquiv, flipRPt, revFin_involutive] using hps
-    have hall' : ∀ q : Pt n, Adj (flipRPt p) q → q ∈ mapBoard (flipREquiv n) s := by
+    have hp0' : q15 p ∉ q8 (q38 n) s := by
+      simpa [q8, q38, q15, q6] using hps
+    have hall' : ∀ q : Pt n, Adj (q15 p) q → q ∈ q8 (q38 n) s := by
       intro q hadj
-      have hadj0 : Adj p (flipRPt q) := by
-        rw [← adj_flipR]; simpa [flipRPt, revFin_involutive] using hadj
-      simpa [mapBoard, flipREquiv, flipRPt, revFin_involutive] using hall (flipRPt q) hadj0
+      have hadj0 : Adj p (q15 q) := by
+        rw [← adj_flipR]; simpa [q15, q6] using hadj
+      simpa [q8, q38, q15, q6] using hall (q15 q) hadj0
     exact no_interior_iso_zero_base hn hs'
       (i := n - 1 - p.1.val) (j := p.2.val)
       (by omega) (by omega) hj.1 hij.2
-      (by simpa [flipRPt, revFin] using hp0')
-      (by simpa [flipRPt, revFin] using hall')
+      (by simpa [q15, q61] using hp0')
+      (by simpa [q15, q61] using hall')
 
 private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) {j : ℕ} (hj1 : 1 ≤ j) (hj2 : j + 2 < n)
+    (hs : q11 n s) {j : ℕ} (hj1 : 1 ≤ j) (hj2 : j + 2 < n)
     (hp0 : ((⟨0, by omega⟩, ⟨j, by omega⟩) : Pt n) ∉ s)
     (hall : ∀ q : Pt n, Adj (⟨0, by omega⟩, ⟨j, by omega⟩) q → q ∈ s) : False := by
   let qL : Pt n := (⟨0, by omega⟩, ⟨j - 1, by omega⟩)
@@ -326,7 +326,7 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
     · simp only [mem_singleton, qD, Prod.ext_iff, Fin.ext_iff]; omega
     · simp only [mem_insert, mem_singleton, qR, qD, Prod.ext_iff, Fin.ext_iff]; omega
     · simp only [mem_insert, mem_singleton, qL, qR, qD, Prod.ext_iff, Fin.ext_iff]; omega
-  have hsub : four ⊆ winSet n 0 t ∩ s := by
+  have hsub : four ⊆ q17 n 0 t ∩ s := by
     intro x hx
     simp only [four, mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl
@@ -334,7 +334,7 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
     · exact mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _, by simp [qR, t]; omega⟩, hR⟩
     · exact mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _, by simp [qD, t]; omega⟩, hD⟩
     · exact mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _, by simp [t]; omega⟩, hzs⟩
-  have heq : winSet n 0 t ∩ s = four :=
+  have heq : q17 n 0 t ∩ s = four :=
     (eq_of_subset_of_card_le hsub (by rw [hs.1 0 (by omega) t (by omega), hcard4])).symm
   rcases hz_cases with ⟨hz1, hz2⟩ | ⟨hz1, hz2⟩
   · obtain ⟨w, hws, hadjD⟩ := hs.2.1 qD hD
@@ -346,7 +346,7 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
         (w.2.val = j ∧ (1 + 1 = w.1.val ∨ w.1.val + 1 = 1)) := by
       rcases hadjD with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩ <;>
         simp only [qD, Fin.ext_iff] at h1 h2 <;> omega
-    have hww : w ∈ winSet n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
+    have hww : w ∈ q17 n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
     have hwf : w ∈ four := heq ▸ mem_inter.mpr ⟨hww, hws⟩
     simp only [four, mem_insert, mem_singleton] at hwf
     rcases hwf with rfl | rfl | rfl | rfl <;>
@@ -363,7 +363,7 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
     by_cases hj_ge2 : 2 ≤ j
     · have hw_coord : w.1.val = 0 ∧ w.2.val = j - 2 := by
         by_contra hnot
-        have hww : w ∈ winSet n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
+        have hww : w ∈ q17 n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
         have hwf : w ∈ four := heq ▸ mem_inter.mpr ⟨hww, hws⟩
         simp only [four, mem_insert, mem_singleton] at hwf
         rcases hwf with rfl | rfl | rfl | rfl <;>
@@ -374,7 +374,7 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
         simp only [four, mem_insert, mem_singleton, qL, qR, qD, Prod.ext_iff, Fin.ext_iff]
         omega
       have hcard5 : five.card = 5 := by rw [card_insert_of_notMem hw_not_four, hcard4]
-      have hsub5 : five ⊆ winSet n 0 t2 ∩ s := by
+      have hsub5 : five ⊆ q17 n 0 t2 ∩ s := by
         intro x hx
         simp only [five, four, mem_insert, mem_singleton] at hx
         rcases hx with rfl | rfl | rfl | rfl | rfl
@@ -386,14 +386,14 @@ private lemma no_top_edge_iso_zero_base {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt
       have hle := card_le_card hsub5
       rw [hcard5, hs.1 0 (by omega) t2 (by omega)] at hle
       omega
-    · have hww : w ∈ winSet n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
+    · have hww : w ∈ q17 n 0 t := mem_filter.mpr ⟨mem_univ _, by simp only [t]; omega⟩
       have hwf : w ∈ four := heq ▸ mem_inter.mpr ⟨hww, hws⟩
       simp only [four, mem_insert, mem_singleton] at hwf
       rcases hwf with rfl | rfl | rfl | rfl <;>
         (try simp only [qL, qR, qD] at hwp hw_adj) <;> omega
 
 private lemma no_top_edge_iso_zero {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) {p : Pt n}
+    (hs : q11 n s) {p : Pt n}
     (hi0 : p.1.val = 0) (hj : 0 < p.2.val ∧ p.2.val < n - 1)
     (hps : p ∉ s) (hall : ∀ q : Pt n, Adj p q → q ∈ s) : False := by
   have hp2 := p.2.isLt
@@ -402,38 +402,38 @@ private lemma no_top_edge_iso_zero {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
   · exact no_top_edge_iso_zero_base hn hs (by omega) hj2
       (hp_eq ▸ hps) (fun q hq => hall q (hp_eq.symm ▸ hq))
   · have hs' := validOnesCorners_flipC (by omega) hs
-    have hp0' : flipCPt p ∉ mapBoard (flipCEquiv n) s := by
-      simpa [mapBoard, flipCEquiv, flipCPt, revFin_involutive] using hps
-    have hall' : ∀ q : Pt n, Adj (flipCPt p) q → q ∈ mapBoard (flipCEquiv n) s := by
+    have hp0' : q27 p ∉ q8 (q54 n) s := by
+      simpa [q8, q54, q27, q6] using hps
+    have hall' : ∀ q : Pt n, Adj (q27 p) q → q ∈ q8 (q54 n) s := by
       intro q hadj
-      have hadj0 : Adj p (flipCPt q) := by
-        rw [← adj_flipC]; simpa [flipCPt, revFin_involutive] using hadj
-      simpa [mapBoard, flipCEquiv, flipCPt, revFin_involutive] using hall (flipCPt q) hadj0
-    have hfp : flipCPt p = (⟨0, by omega⟩, ⟨n - 1 - p.2.val, by omega⟩) := by
-      ext <;> simp [flipCPt, revFin, hi0]
+      have hadj0 : Adj p (q27 q) := by
+        rw [← adj_flipC]; simpa [q27, q6] using hadj
+      simpa [q8, q54, q27, q6] using hall (q27 q) hadj0
+    have hfp : q27 p = (⟨0, by omega⟩, ⟨n - 1 - p.2.val, by omega⟩) := by
+      ext <;> simp [q27, q61, hi0]
     exact no_top_edge_iso_zero_base hn hs'
       (j := n - 1 - p.2.val) (by omega) (by omega)
       (hfp ▸ hp0') (fun q hq => hall' q (hfp.symm ▸ hq))
 
 private lemma no_horiz_edge_iso_zero {n : ℕ} (hn : 7 ≤ n) {s : Finset (Pt n)}
-    (hs : ValidOnesCorners n s) {p : Pt n}
+    (hs : q11 n s) {p : Pt n}
     (hi : p.1.val = 0 ∨ p.1.val = n - 1) (hj : 0 < p.2.val ∧ p.2.val < n - 1)
     (hps : p ∉ s) (hall : ∀ q : Pt n, Adj p q → q ∈ s) : False := by
   rcases hi with hi0 | hin1
   · exact no_top_edge_iso_zero hn hs hi0 hj hps hall
   · have hs' := validOnesCorners_flipR (by omega) hs
-    have hp0' : flipRPt p ∉ mapBoard (flipREquiv n) s := by
-      simpa [mapBoard, flipREquiv, flipRPt, revFin_involutive] using hps
-    have hall' : ∀ q : Pt n, Adj (flipRPt p) q → q ∈ mapBoard (flipREquiv n) s := by
+    have hp0' : q15 p ∉ q8 (q38 n) s := by
+      simpa [q8, q38, q15, q6] using hps
+    have hall' : ∀ q : Pt n, Adj (q15 p) q → q ∈ q8 (q38 n) s := by
       intro q hadj
-      have hadj0 : Adj p (flipRPt q) := by
-        rw [← adj_flipR]; simpa [flipRPt, revFin_involutive] using hadj
-      simpa [mapBoard, flipREquiv, flipRPt, revFin_involutive] using hall (flipRPt q) hadj0
+      have hadj0 : Adj p (q15 q) := by
+        rw [← adj_flipR]; simpa [q15, q6] using hadj
+      simpa [q8, q38, q15, q6] using hall (q15 q) hadj0
     exact no_top_edge_iso_zero hn hs'
-      (by simp [flipRPt, revFin, hin1]) (by simpa [flipRPt] using hj) hp0' hall'
+      (by simp [q15, q61, hin1]) (by simpa [q15] using hj) hp0' hall'
 
 lemma validFull_iff_onesCorners {n : ℕ} (hn : 7 ≤ n) (s : Finset (Pt n)) :
-    ValidFull n s ↔ ValidOnesCorners n s := by
+    ValidFull n s ↔ q11 n s := by
   constructor
   · rintro ⟨hw, hg⟩
     refine ⟨hw, fun p hp => ?_, fun p _ hp => ?_⟩
@@ -444,7 +444,7 @@ lemma validFull_iff_onesCorners {n : ℕ} (hn : 7 ≤ n) (s : Finset (Pt n)) :
     by_cases hps : p ∈ s
     · obtain ⟨q, hqs, hadj⟩ := hs.2.1 p hps
       exact ⟨q, hadj, iff_of_true hqs hps⟩
-    · by_cases hcor : IsCorner n p
+    · by_cases hcor : q99 n p
       · obtain ⟨q, hadj, hq⟩ := hs.2.2 p hcor hps
         exact ⟨q, hadj, iff_of_false hq hps⟩
       · by_contra hno
@@ -454,30 +454,30 @@ lemma validFull_iff_onesCorners {n : ℕ} (hn : 7 ≤ n) (s : Finset (Pt n)) :
         by_cases hi_in : 0 < p.1.val ∧ p.1.val < n - 1
         · by_cases hj_in : 0 < p.2.val ∧ p.2.val < n - 1
           · exact no_interior_iso_zero hn hs hi_in hj_in hps hall
-          · have hs' := validOnesCorners_swap hs
-            have hp0' : swapPt p ∉ mapBoard (swapEquiv n) s := by
-              simpa [mapBoard, swapEquiv, swapPt] using hps
-            have hall' : ∀ q : Pt n, Adj (swapPt p) q → q ∈ mapBoard (swapEquiv n) s := by
+          · have hs' := q80 hs
+            have hp0' : q47 p ∉ q8 (q31 n) s := by
+              simpa [q8, q31, q47] using hps
+            have hall' : ∀ q : Pt n, Adj (q47 p) q → q ∈ q8 (q31 n) s := by
               intro q hadj
-              have hadj0 : Adj p (swapPt q) := adj_swap.mp (by simpa [swapPt] using hadj)
-              simpa [mapBoard, swapEquiv, swapPt] using hall (swapPt q) hadj0
+              have hadj0 : Adj p (q47 q) := adj_swap.mp (by simpa [q47] using hadj)
+              simpa [q8, q31, q47] using hall (q47 q) hadj0
             exact no_horiz_edge_iso_zero hn hs'
-              (by simp [swapPt]; omega) (by simpa [swapPt] using hi_in) hp0' hall'
+              (by simp [q47]; omega) (by simpa [q47] using hi_in) hp0' hall'
         · have hj_in : 0 < p.2.val ∧ p.2.val < n - 1 := by
-            simp only [IsCorner] at hcor; omega
+            simp only [q99] at hcor; omega
           exact no_horiz_edge_iso_zero hn hs (by omega) hj_in hps hall
 
 /-! ### Active middle row/column bound `k + l ≤ 8` -/
 
-def midRows (n : ℕ) (s : Finset (Pt n)) : Finset (Fin (n - 6)) :=
+def q21 (n : ℕ) (s : Finset (Pt n)) : Finset (Fin (n - 6)) :=
   univ.filter fun u : Fin (n - 6) => ∃ j : Fin n, (⟨3 + u.val, by omega⟩, j) ∈ s
 
-def midCols (n : ℕ) (s : Finset (Pt n)) : Finset (Fin (n - 6)) :=
+def q22 (n : ℕ) (s : Finset (Pt n)) : Finset (Fin (n - 6)) :=
   univ.filter fun v : Fin (n - 6) => ∃ i : Fin n, (i, ⟨3 + v.val, by omega⟩) ∈ s
 
 lemma active_sum_le_eight {n : ℕ} (hn : 6 ≤ n) {s : Finset (Pt n)}
-    (hw : ∀ r ≤ 3, ∀ t ≤ 3, (winSet n r t ∩ s).card = 4) :
-    (midRows n s).card + (midCols n s).card ≤ 8 := by
+    (hw : ∀ r ≤ 3, ∀ t ≤ 3, (q17 n r t ∩ s).card = 4) :
+    (q21 n s).card + (q22 n s).card ≤ 8 := by
   let wtR (i : Fin n) : ℕ := if 3 ≤ i.val ∧ i.val < n - 3 then 2 else 1
   let wtC (j : Fin n) : ℕ := if 3 ≤ j.val ∧ j.val < n - 3 then 2 else 1
   have hwt_sum : ∑ p ∈ s, wtR p.1 * wtC p.2 = 16 := by
@@ -485,53 +485,53 @@ lemma active_sum_le_eight {n : ℕ} (hn : 6 ≤ n) {s : Finset (Pt n)}
     have h03 := hw 0 (by omega) 3 (by omega)
     have h30 := hw 3 (by omega) 0 (by omega)
     have h33 := hw 3 (by omega) 3 (by omega)
-    have hcard_ind (r t : ℕ) : (winSet n r t ∩ s).card =
-        ∑ p ∈ s, if p ∈ winSet n r t then 1 else 0 := by
+    have hcard_ind (r t : ℕ) : (q17 n r t ∩ s).card =
+        ∑ p ∈ s, if p ∈ q17 n r t then 1 else 0 := by
       rw [inter_comm, ← filter_mem_eq_inter, card_eq_sum_ones, sum_filter]
     rw [hcard_ind] at h00 h03 h30 h33
     have hpt (p : Pt n) : wtR p.1 * wtC p.2 =
-        (if p ∈ winSet n 0 0 then 1 else 0) + (if p ∈ winSet n 0 3 then 1 else 0) +
-        (if p ∈ winSet n 3 0 then 1 else 0) + (if p ∈ winSet n 3 3 then 1 else 0) := by
+        (if p ∈ q17 n 0 0 then 1 else 0) + (if p ∈ q17 n 0 3 then 1 else 0) +
+        (if p ∈ q17 n 3 0 then 1 else 0) + (if p ∈ q17 n 3 3 then 1 else 0) := by
       have hp1 := p.1.isLt; have hp2 := p.2.isLt
-      simp only [wtR, wtC, winSet, mem_filter, mem_univ, true_and]
+      simp only [wtR, wtC, q17, mem_filter, mem_univ, true_and]
       by_cases hr1 : p.1.val < n - 3 <;> by_cases hr2 : 3 ≤ p.1.val <;>
         by_cases hc1 : p.2.val < n - 3 <;> by_cases hc2 : 3 ≤ p.2.val <;>
         simp [hr1, hr2, hc1, hc2, show 3 + (n - 3) = n by omega] <;> omega
     calc ∑ p ∈ s, wtR p.1 * wtC p.2
-      _ = ∑ p ∈ s, ((if p ∈ winSet n 0 0 then 1 else 0) + (if p ∈ winSet n 0 3 then 1 else 0) +
-            (if p ∈ winSet n 3 0 then 1 else 0) + (if p ∈ winSet n 3 3 then 1 else 0)) :=
+      _ = ∑ p ∈ s, ((if p ∈ q17 n 0 0 then 1 else 0) + (if p ∈ q17 n 0 3 then 1 else 0) +
+            (if p ∈ q17 n 3 0 then 1 else 0) + (if p ∈ q17 n 3 3 then 1 else 0)) :=
           sum_congr rfl fun p _ => hpt p
-      _ = (∑ p ∈ s, if p ∈ winSet n 0 0 then 1 else 0) +
-          (∑ p ∈ s, if p ∈ winSet n 0 3 then 1 else 0) +
-          (∑ p ∈ s, if p ∈ winSet n 3 0 then 1 else 0) +
-          (∑ p ∈ s, if p ∈ winSet n 3 3 then 1 else 0) := by
+      _ = (∑ p ∈ s, if p ∈ q17 n 0 0 then 1 else 0) +
+          (∑ p ∈ s, if p ∈ q17 n 0 3 then 1 else 0) +
+          (∑ p ∈ s, if p ∈ q17 n 3 0 then 1 else 0) +
+          (∑ p ∈ s, if p ∈ q17 n 3 3 then 1 else 0) := by
           simp only [sum_add_distrib]
       _ = 16 := by omega
   let sMidR := s.filter fun p => 3 ≤ p.1.val ∧ p.1.val < n - 3
   let sMidC := s.filter fun p => 3 ≤ p.2.val ∧ p.2.val < n - 3
-  have hcardR : (midRows n s).card ≤ sMidR.card := by
+  have hcardR : (q21 n s).card ≤ sMidR.card := by
     by_cases hm6 : n = 6
-    · subst hm6; simp [midRows]
+    · subst hm6; simp [q21]
     · let f : Pt n → Fin (n - 6) := fun p =>
         if _ : 3 ≤ p.1.val ∧ p.1.val < n - 3 then ⟨p.1.val - 3, by omega⟩ else ⟨0, by omega⟩
-      have f_surj : midRows n s ⊆ sMidR.image f := by
+      have f_surj : q21 n s ⊆ sMidR.image f := by
         intro u hu
         have hu_lt := u.isLt
-        simp only [midRows, mem_filter, mem_univ, true_and] at hu
+        simp only [q21, mem_filter, mem_univ, true_and] at hu
         obtain ⟨j, hj⟩ := hu
         refine mem_image.mpr ⟨(⟨3 + u.val, by omega⟩, j), ?_, ?_⟩
         · simp only [sMidR, mem_filter]; exact ⟨hj, by omega, by omega⟩
         · ext; simp [f, show 3 ≤ 3 + u.val ∧ 3 + u.val < n - 3 by omega]
       exact (card_le_card f_surj).trans card_image_le
-  have hcardC : (midCols n s).card ≤ sMidC.card := by
+  have hcardC : (q22 n s).card ≤ sMidC.card := by
     by_cases hm6 : n = 6
-    · subst hm6; simp [midCols]
+    · subst hm6; simp [q22]
     · let f : Pt n → Fin (n - 6) := fun p =>
         if _ : 3 ≤ p.2.val ∧ p.2.val < n - 3 then ⟨p.2.val - 3, by omega⟩ else ⟨0, by omega⟩
-      have f_surj : midCols n s ⊆ sMidC.image f := by
+      have f_surj : q22 n s ⊆ sMidC.image f := by
         intro v hv
         have hv_lt := v.isLt
-        simp only [midCols, mem_filter, mem_univ, true_and] at hv
+        simp only [q22, mem_filter, mem_univ, true_and] at hv
         obtain ⟨i, hi⟩ := hv
         refine mem_image.mpr ⟨(i, ⟨3 + v.val, by omega⟩), ?_, ?_⟩
         · simp only [sMidC, mem_filter]; exact ⟨hi, by omega, by omega⟩
@@ -549,28 +549,28 @@ lemma active_sum_le_eight {n : ℕ} (hn : 6 ≤ n) {s : Finset (Pt n)}
   omega
 
 
-/-! ### Axis lifting via `liftVal : ℕ → ℕ` and gap vectors -/
+/-! ### Axis lifting via `q10 : ℕ → ℕ` and gap vectors -/
 
-def liftVal (n k : ℕ) (e : Fin k ↪o Fin (n - 6)) (x : ℕ) : ℕ :=
+def q10 (n k : ℕ) (e : Fin k ↪o Fin (n - 6)) (x : ℕ) : ℕ :=
   if hx1 : x < 3 then x
   else if hx2 : x < 3 + k then 3 + (e ⟨x - 3, by omega⟩).val
   else n - 3 + (x - (3 + k))
 
 lemma liftVal_lt {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) {x : ℕ} (hx : x < 6 + k) :
-    liftVal n k e x < n := by
-  unfold liftVal
+    q10 n k e x < n := by
+  unfold q10
   split_ifs with h1 h2
   · omega
   · have := (e ⟨x - 3, by omega⟩).isLt; omega
   · omega
 
-def liftCoord (n k : ℕ) (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) (x : Fin (6 + k)) : Fin n :=
-  ⟨liftVal n k e x.val, liftVal_lt hn e x.isLt⟩
+def q84 (n k : ℕ) (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) (x : Fin (6 + k)) : Fin n :=
+  ⟨q10 n k e x.val, liftVal_lt hn e x.isLt⟩
 
-lemma liftVal_strictMono {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6))
+lemma q74 {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6))
     {a b : ℕ} (hab : a < b) (hb : b < 6 + k) :
-    liftVal n k e a < liftVal n k e b := by
-  unfold liftVal
+    q10 n k e a < q10 n k e b := by
+  unfold q10
   split_ifs with ha1 hb1 hb2 ha2
   · omega
   · omega
@@ -585,148 +585,148 @@ lemma liftVal_strictMono {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6))
   · omega
   · omega
 
-lemma liftCoord_strictMono {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) :
-    StrictMono (liftCoord n k hn e) :=
-  fun _ b hab => liftVal_strictMono hn e hab b.isLt
+lemma q82 {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) :
+    StrictMono (q84 n k hn e) :=
+  fun _ b hab => q74 hn e hab b.isLt
 
-def liftEmb (n k : ℕ) (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) : Fin (6 + k) ↪o Fin n :=
-  OrderEmbedding.ofStrictMono (liftCoord n k hn e) (liftCoord_strictMono hn e)
+def q14 (n k : ℕ) (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6)) : Fin (6 + k) ↪o Fin n :=
+  OrderEmbedding.ofStrictMono (q84 n k hn e) (q82 hn e)
 
-def seamGapNat (m k : ℕ) (e : Fin k ↪o Fin m) (g : ℕ) : ℕ :=
+def q66 (m k : ℕ) (e : Fin k ↪o Fin m) (g : ℕ) : ℕ :=
   (if h : g < k then (e ⟨g, h⟩).val else m) -
   (if _ : g = 0 then 0 else if h1 : g - 1 < k then (e ⟨g - 1, h1⟩).val + 1 else 0)
 
-def seamGap (m k : ℕ) (e : Fin k ↪o Fin m) (g : Fin (k + 1)) : ℕ :=
-  seamGapNat m k e g.val
+def q34 (m k : ℕ) (e : Fin k ↪o Fin m) (g : Fin (k + 1)) : ℕ :=
+  q66 m k e g.val
 
-lemma liftCoord_consec_iff {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6))
+lemma q63 {n k : ℕ} (hn : 6 ≤ n) (e : Fin k ↪o Fin (n - 6))
     (x y : Fin (6 + k)) :
-    (liftCoord n k hn e x).val + 1 = (liftCoord n k hn e y).val ↔
+    (q84 n k hn e x).val + 1 = (q84 n k hn e y).val ↔
       x.val + 1 = y.val ∧
-        (∀ g : Fin (k + 1), x.val = 2 + g.val → seamGap (n - 6) k e g = 0) := by
+        (∀ g : Fin (k + 1), x.val = 2 + g.val → q34 (n - 6) k e g = 0) := by
   have hx := x.isLt; have hy := y.isLt
-  simp only [liftCoord]
+  simp only [q84]
   constructor
   · intro hcon
     have hxy : x.val < y.val := by
       by_contra hge
       rcases eq_or_lt_of_le (not_lt.mp hge) with heq | hlt
       · rw [heq] at hcon; omega
-      · have := liftVal_strictMono hn e hlt hx; omega
+      · have := q74 hn e hlt hx; omega
     have hxy1 : x.val + 1 = y.val := by
       by_contra hne
-      have h1 := liftVal_strictMono hn e (show x.val < x.val + 1 by omega) (by omega)
-      have h2 := liftVal_strictMono hn e (show x.val + 1 < y.val by omega) hy
+      have h1 := q74 hn e (show x.val < x.val + 1 by omega) (by omega)
+      have h2 := q74 hn e (show x.val + 1 < y.val by omega) hy
       omega
     refine ⟨hxy1, fun g hxg => ?_⟩
     have hg := g.isLt
-    simp only [seamGap, seamGapNat]
+    simp only [q34, q66]
     by_cases hg0 : g.val = 0
     · by_cases hgk : g.val < k
-      · have hy_val : liftVal n k e y.val = 3 + (e ⟨g.val, hgk⟩).val := by
-          unfold liftVal
+      · have hy_val : q10 n k e y.val = 3 + (e ⟨g.val, hgk⟩).val := by
+          unfold q10
           rw [dif_neg (by omega), dif_pos (by omega)]
           exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
-        have hx_val : liftVal n k e x.val = 2 := by
-          unfold liftVal; rw [dif_pos (by omega)]; omega
+        have hx_val : q10 n k e x.val = 2 := by
+          unfold q10; rw [dif_pos (by omega)]; omega
         rw [hx_val, hy_val] at hcon
         rw [dif_pos hgk, dif_pos hg0]
         omega
-      · have hy_val : liftVal n k e y.val = n - 3 := by
-          unfold liftVal; rw [dif_neg (by omega), dif_neg (by omega)]; omega
-        have hx_val : liftVal n k e x.val = 2 := by
-          unfold liftVal; rw [dif_pos (by omega)]; omega
+      · have hy_val : q10 n k e y.val = n - 3 := by
+          unfold q10; rw [dif_neg (by omega), dif_neg (by omega)]; omega
+        have hx_val : q10 n k e x.val = 2 := by
+          unfold q10; rw [dif_pos (by omega)]; omega
         rw [hx_val, hy_val] at hcon
         rw [dif_neg hgk, dif_pos hg0]
         omega
     · have hg1k : g.val - 1 < k := by omega
-      have hx_val : liftVal n k e x.val = 3 + (e ⟨g.val - 1, hg1k⟩).val := by
-        unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
+      have hx_val : q10 n k e x.val = 3 + (e ⟨g.val - 1, hg1k⟩).val := by
+        unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
         exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
       by_cases hgk : g.val < k
-      · have hy_val : liftVal n k e y.val = 3 + (e ⟨g.val, hgk⟩).val := by
-          unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
+      · have hy_val : q10 n k e y.val = 3 + (e ⟨g.val, hgk⟩).val := by
+          unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
           exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
         rw [hx_val, hy_val] at hcon
         rw [dif_pos hgk, dif_neg hg0, dif_pos hg1k]
         omega
-      · have hy_val : liftVal n k e y.val = n - 3 := by
-          unfold liftVal; rw [dif_neg (by omega), dif_neg (by omega)]; omega
+      · have hy_val : q10 n k e y.val = n - 3 := by
+          unfold q10; rw [dif_neg (by omega), dif_neg (by omega)]; omega
         rw [hx_val, hy_val] at hcon
         rw [dif_neg hgk, dif_neg hg0, dif_pos hg1k]
         omega
   · rintro ⟨hxy1, hgap⟩
     by_cases hx01 : x.val < 2
-    · unfold liftVal; rw [dif_pos (by omega), dif_pos (by omega)]; omega
+    · unfold q10; rw [dif_pos (by omega), dif_pos (by omega)]; omega
     · by_cases hx_hi : 3 + k ≤ x.val
-      · unfold liftVal
+      · unfold q10
         rw [dif_neg (by omega), dif_neg (by omega), dif_neg (by omega), dif_neg (by omega)]; omega
       · let g : Fin (k + 1) := ⟨x.val - 2, by omega⟩
         have hg0_eq := hgap g (by simp [g]; omega)
-        simp only [seamGap, seamGapNat, g] at hg0_eq
+        simp only [q34, q66, g] at hg0_eq
         by_cases hg0 : x.val - 2 = 0
-        · have hx_val : liftVal n k e x.val = 2 := by
-            unfold liftVal; rw [dif_pos (by omega)]; omega
+        · have hx_val : q10 n k e x.val = 2 := by
+            unfold q10; rw [dif_pos (by omega)]; omega
           rw [hx_val]
           by_cases hgk : x.val - 2 < k
           · rw [dif_pos hgk, dif_pos hg0] at hg0_eq
-            have hy_val : liftVal n k e y.val = 3 + (e ⟨x.val - 2, hgk⟩).val := by
-              unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
+            have hy_val : q10 n k e y.val = 3 + (e ⟨x.val - 2, hgk⟩).val := by
+              unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
               exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
             rw [hy_val]; omega
           · rw [dif_neg hgk, dif_pos hg0] at hg0_eq
-            have hy_val : liftVal n k e y.val = n - 3 := by
-              unfold liftVal; rw [dif_neg (by omega), dif_neg (by omega)]; omega
+            have hy_val : q10 n k e y.val = n - 3 := by
+              unfold q10; rw [dif_neg (by omega), dif_neg (by omega)]; omega
             rw [hy_val]; omega
         · have hg1k : x.val - 2 - 1 < k := by omega
-          have hx_val : liftVal n k e x.val = 3 + (e ⟨x.val - 2 - 1, hg1k⟩).val := by
-            unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
+          have hx_val : q10 n k e x.val = 3 + (e ⟨x.val - 2 - 1, hg1k⟩).val := by
+            unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
             exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
           rw [hx_val]
           by_cases hgk : x.val - 2 < k
           · rw [dif_pos hgk, dif_neg hg0, dif_pos hg1k] at hg0_eq
             have hmono : (e ⟨x.val - 2 - 1, hg1k⟩).val < (e ⟨x.val - 2, hgk⟩).val :=
               e.strictMono (by simp [Fin.lt_def]; omega)
-            have hy_val : liftVal n k e y.val = 3 + (e ⟨x.val - 2, hgk⟩).val := by
-              unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
+            have hy_val : q10 n k e y.val = 3 + (e ⟨x.val - 2, hgk⟩).val := by
+              unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
               exact congrArg (fun u => 3 + (e u).val) (Fin.ext (by dsimp; omega))
             rw [hy_val]; omega
           · rw [dif_neg hgk, dif_neg hg0, dif_pos hg1k] at hg0_eq
             have he_lt := (e ⟨x.val - 2 - 1, hg1k⟩).isLt
-            have hy_val : liftVal n k e y.val = n - 3 := by
-              unfold liftVal; rw [dif_neg (by omega), dif_neg (by omega)]; omega
+            have hy_val : q10 n k e y.val = n - 3 := by
+              unfold q10; rw [dif_neg (by omega), dif_neg (by omega)]; omega
             rw [hy_val]; omega
 
 /-! ### Bijection between `Fin k ↪o Fin m` and gap vectors -/
 
-def gapCoordVal {k : ℕ} (g : Fin (k + 1) → ℕ) (u : ℕ) : ℕ :=
+def q44 {k : ℕ} (g : Fin (k + 1) → ℕ) (u : ℕ) : ℕ :=
   u + ∑ i : Fin (k + 1), if i.val ≤ u then g i else 0
 
 lemma gapCoordVal_lt {m k : ℕ} (_hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
     (hg : ∑ i, g i = m - k) {u : ℕ} (hu : u < k) :
-    gapCoordVal g u < m := by
-  unfold gapCoordVal
+    q44 g u < m := by
+  unfold q44
   have hsub : ∑ i : Fin (k + 1), (if i.val ≤ u then g i else 0) ≤ ∑ i, g i :=
     sum_le_sum fun i _ => by split_ifs <;> omega
   omega
 
 lemma gapCoordVal_strictMono {k : ℕ} (g : Fin (k + 1) → ℕ) {a b : ℕ} (hab : a < b) :
-    gapCoordVal g a < gapCoordVal g b := by
-  unfold gapCoordVal
+    q44 g a < q44 g b := by
+  unfold q44
   have hle : ∑ i : Fin (k + 1), (if i.val ≤ a then g i else 0) ≤
       ∑ i : Fin (k + 1), (if i.val ≤ b then g i else 0) :=
     sum_le_sum fun i _ => by split_ifs <;> omega
   omega
 
-def embOfGaps {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ) (hg : ∑ i, g i = m - k) :
+def q122 {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ) (hg : ∑ i, g i = m - k) :
     Fin k ↪o Fin m :=
   OrderEmbedding.ofStrictMono
-    (fun u : Fin k => ⟨gapCoordVal g u.val, gapCoordVal_lt hkm g hg u.isLt⟩)
+    (fun u : Fin k => ⟨q44 g u.val, gapCoordVal_lt hkm g hg u.isLt⟩)
     (fun _ _ hab => gapCoordVal_strictMono g hab)
 
 @[simp] lemma embOfGaps_val {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
     (hg : ∑ i, g i = m - k) (u : Fin k) :
-    (embOfGaps hkm g hg u).val = gapCoordVal g u.val := rfl
+    (q122 hkm g hg u).val = q44 g u.val := rfl
 
 private lemma emb_id_le {m k : ℕ} (e : Fin k ↪o Fin m) :
     ∀ r (hr : r < k), r ≤ (e ⟨r, hr⟩).val := by
@@ -741,25 +741,25 @@ private lemma emb_id_le {m k : ℕ} (e : Fin k ↪o Fin m) :
     omega
 
 lemma seamGap_sum {m k : ℕ} (e : Fin k ↪o Fin m) :
-    ∑ i : Fin (k + 1), seamGap m k e i = m - k := by
+    ∑ i : Fin (k + 1), q34 m k e i = m - k := by
   have hkm : k ≤ m := by
     have := Fintype.card_le_of_injective e e.injective; simpa using this
-  unfold seamGap
-  rw [Fin.sum_univ_eq_sum_range (seamGapNat m k e)]
+  unfold q34
+  rw [Fin.sum_univ_eq_sum_range (q66 m k e)]
   suffices htel : ∀ r ≤ k,
-      (∑ t ∈ range (r + 1), seamGapNat m k e t) =
+      (∑ t ∈ range (r + 1), q66 m k e t) =
         (if hr : r < k then (e ⟨r, hr⟩).val else m) - r by
     simpa [Nat.lt_irrefl] using htel k le_rfl
   intro r hr
   induction r with
   | zero =>
-    simp [seamGapNat]
+    simp [q66]
   | succ r ih =>
     rw [sum_range_succ, ih (by omega)]
     have hrk : r < k := by omega
     have hle_r : r ≤ (e ⟨r, hrk⟩).val := emb_id_le e r hrk
     rw [dif_pos hrk]
-    unfold seamGapNat
+    unfold q66
     simp only [Nat.succ_ne_zero, ↓reduceDIte, Nat.add_sub_cancel, hrk]
     by_cases hr1k : r + 1 < k
     · rw [dif_pos hr1k]
@@ -772,14 +772,14 @@ lemma seamGap_sum {m k : ℕ} (e : Fin k ↪o Fin m) :
 
 lemma seamGap_embOfGaps {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
     (hg : ∑ i, g i = m - k) :
-    seamGap m k (embOfGaps hkm g hg) = g := by
+    q34 m k (q122 hkm g hg) = g := by
   ext x
   have hx := x.isLt
-  simp only [seamGap, seamGapNat, embOfGaps_val]
+  simp only [q34, q66, embOfGaps_val]
   by_cases hx0 : x.val = 0
   · by_cases hxk : x.val < k
     · rw [dif_pos hxk, dif_pos hx0, tsub_zero]
-      simp only [gapCoordVal, hx0, zero_add]
+      simp only [q44, hx0, zero_add]
       have hsum0 : (∑ i : Fin (k + 1), if i.val ≤ 0 then g i else 0) = g ⟨0, by omega⟩ := by
         rw [← sum_filter]
         have hf : univ.filter (fun i : Fin (k + 1) => i.val ≤ 0) = {⟨0, by omega⟩} := by
@@ -794,7 +794,7 @@ lemma seamGap_embOfGaps {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
   · have hx1k : x.val - 1 < k := by omega
     by_cases hxk : x.val < k
     · rw [dif_pos hxk, dif_neg hx0, dif_pos hx1k]
-      simp only [gapCoordVal]
+      simp only [q44]
       have hdiff : (∑ i : Fin (k + 1), if i.val ≤ x.val then g i else 0) =
           (∑ i : Fin (k + 1), if i.val ≤ x.val - 1 then g i else 0) + g x := by
         have hpt : ∀ i : Fin (k + 1),
@@ -808,7 +808,7 @@ lemma seamGap_embOfGaps {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
         simp_rw [hpt]; rw [sum_add_distrib, sum_ite_eq' univ x]; simp
       rw [hdiff]; omega
     · rw [dif_neg hxk, dif_neg hx0, dif_pos hx1k]
-      simp only [gapCoordVal]
+      simp only [q44]
       have hall : (∑ i : Fin (k + 1), if i.val ≤ x.val - 1 then g i else 0) + g x = m - k := by
         rw [← hg]
         have hpt : ∀ i : Fin (k + 1),
@@ -824,32 +824,32 @@ lemma seamGap_embOfGaps {m k : ℕ} (hkm : k ≤ m) (g : Fin (k + 1) → ℕ)
       omega
 
 lemma embOfGaps_seamGap {m k : ℕ} (hkm : k ≤ m) (e : Fin k ↪o Fin m) :
-    embOfGaps hkm (seamGap m k e) (seamGap_sum e) = e := by
+    q122 hkm (q34 m k e) (seamGap_sum e) = e := by
   ext u
   rw [embOfGaps_val]
-  suffices hpref : ∀ r (hr : r < k), gapCoordVal (seamGap m k e) r = (e ⟨r, hr⟩).val from
+  suffices hpref : ∀ r (hr : r < k), q44 (q34 m k e) r = (e ⟨r, hr⟩).val from
     hpref u.val u.isLt
   intro r hr
-  unfold gapCoordVal
+  unfold q44
   induction r with
   | zero =>
-    have hsum0 : (∑ i : Fin (k + 1), if i.val ≤ 0 then seamGap m k e i else 0) =
-        seamGap m k e ⟨0, by omega⟩ := by
+    have hsum0 : (∑ i : Fin (k + 1), if i.val ≤ 0 then q34 m k e i else 0) =
+        q34 m k e ⟨0, by omega⟩ := by
       rw [← sum_filter]
       have hf : univ.filter (fun i : Fin (k + 1) => i.val ≤ 0) = {⟨0, by omega⟩} := by
         ext i; simp only [mem_filter, mem_univ, true_and, mem_singleton, Fin.ext_iff]; omega
       rw [hf, sum_singleton]
     rw [hsum0]
-    simp [seamGap, seamGapNat, hr]
+    simp [q34, q66, hr]
   | succ r ih =>
     let idx1 : Fin (k + 1) := ⟨r + 1, by omega⟩
-    have hsplit : (∑ i : Fin (k + 1), if i.val ≤ r + 1 then seamGap m k e i else 0) =
-        (∑ i : Fin (k + 1), if i.val ≤ r then seamGap m k e i else 0) +
-          seamGap m k e idx1 := by
+    have hsplit : (∑ i : Fin (k + 1), if i.val ≤ r + 1 then q34 m k e i else 0) =
+        (∑ i : Fin (k + 1), if i.val ≤ r then q34 m k e i else 0) +
+          q34 m k e idx1 := by
       have hpt : ∀ i : Fin (k + 1),
-          (if i.val ≤ r + 1 then seamGap m k e i else 0) =
-            (if i.val ≤ r then seamGap m k e i else 0) +
-              (if i = idx1 then seamGap m k e idx1 else 0) := by
+          (if i.val ≤ r + 1 then q34 m k e i else 0) =
+            (if i.val ≤ r then q34 m k e i else 0) +
+              (if i = idx1 then q34 m k e idx1 else 0) := by
         intro i
         by_cases hix : i = idx1
         · subst hix; simp [idx1]
@@ -860,11 +860,11 @@ lemma embOfGaps_seamGap {m k : ℕ} (hkm : k ≤ m) (e : Fin k ↪o Fin m) :
     have ih0 := ih (by omega)
     have hlt : (e ⟨r, by omega⟩).val < (e ⟨r + 1, hr⟩).val :=
       e.strictMono (by simp [Fin.lt_def])
-    have hsg : seamGap m k e idx1 = (e ⟨r + 1, hr⟩).val - ((e ⟨r, by omega⟩).val + 1) := by
-      simp [seamGap, seamGapNat, idx1, hr, show r < k by omega]
+    have hsg : q34 m k e idx1 = (e ⟨r + 1, hr⟩).val - ((e ⟨r, by omega⟩).val + 1) := by
+      simp [q34, q66, idx1, hr, show r < k by omega]
     rw [hsg]; omega
 
-/-! ### Stars-and-bars count `waysFormula` via bounded vectors `Fin r → Fin (B + 1)` -/
+/-! ### Stars-and-bars count `q45` via bounded vectors `Fin r → Fin (B + 1)` -/
 
 def binom : ℕ → ℕ → ℕ
   | _, 0 => 1
@@ -880,7 +880,7 @@ private lemma binom_self : ∀ n : ℕ, binom n n = 1
   | 0 => rfl
   | n + 1 => by simp [binom, binom_self n, binom_lt (Nat.lt_succ_self n)]
 
-def waysFormula (S z : ℕ) : ℕ :=
+def q45 (S z : ℕ) : ℕ :=
   match z with
   | 0 => if S = 0 then 1 else 0
   | zp + 1 => if S < zp + 1 then 0 else binom (S - 1) zp
@@ -892,7 +892,7 @@ private lemma filter_succ_card {r : ℕ} (P : Fin (r + 1) → Bool) :
 
 lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
     Nat.card { g : Fin r → ℕ // (∑ i, g i = S) ∧ ∀ i, decide (0 < g i) = P i } =
-      waysFormula S (univ.filter fun i => P i = true).card := by
+      q45 S (univ.filter fun i => P i = true).card := by
   -- First note every such subtype is Finite via embedding into Fin r → Fin (S + 1)
   have mkFin : ∀ {n T : ℕ} (Q : Fin n → Bool),
       Finite { g : Fin n → ℕ // (∑ i, g i = T) ∧ ∀ i, decide (0 < g i) = Q i } := by
@@ -907,7 +907,7 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
     exact congrArg Fin.val (congrFun hxy i)
   suffices hind : ∀ tot r S (h : r + S ≤ tot) (P : Fin r → Bool),
       Nat.card { g : Fin r → ℕ // (∑ i, g i = S) ∧ ∀ i, decide (0 < g i) = P i } =
-        waysFormula S (univ.filter fun i => P i = true).card from
+        q45 S (univ.filter fun i => P i = true).card from
     hind (r + S) r S le_rfl P
   intro tot
   induction tot with
@@ -916,7 +916,7 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
     have hr0 : r = 0 := by omega
     have hS0 : S = 0 := by omega
     subst hr0 hS0
-    simp only [waysFormula, filter_eq_empty_iff.mpr (fun i _ => Fin.elim0 i), card_empty, ↓reduceIte]
+    simp only [q45, filter_eq_empty_iff.mpr (fun i _ => Fin.elim0 i), card_empty, ↓reduceIte]
     rw [Nat.card_eq_one_iff_exists]
     refine ⟨⟨Fin.elim0, by simp, fun i => Fin.elim0 i⟩, fun ⟨g, _⟩ => Subtype.ext ?_⟩
     ext i; exact Fin.elim0 i
@@ -924,7 +924,7 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
     intro r S h P
     cases r with
     | zero =>
-      simp only [waysFormula, filter_eq_empty_iff.mpr (fun i _ => Fin.elim0 i), card_empty]
+      simp only [q45, filter_eq_empty_iff.mpr (fun i _ => Fin.elim0 i), card_empty]
       split_ifs with hS0
       · subst hS0
         rw [Nat.card_eq_one_iff_exists]
@@ -944,7 +944,7 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
         | zero =>
           rw [hcardP]
           set z' := (univ.filter fun i : Fin r => P' i = true).card
-          have hwf : waysFormula 0 (z' + 1) = 0 := by simp [waysFormula]
+          have hwf : q45 0 (z' + 1) = 0 := by simp [q45]
           rw [hwf, Nat.card_eq_zero]
           refine Or.inl ⟨fun ⟨g, hg, hp⟩ => ?_⟩
           have hg0 : 0 < g 0 := of_decide_eq_true ((hp 0).trans hP0)
@@ -1013,13 +1013,13 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
           cases z' with
           | zero =>
             cases S with
-            | zero => simp [waysFormula, binom]
-            | succ S' => simp [waysFormula, binom]
+            | zero => simp [q45, binom]
+            | succ S' => simp [q45, binom]
           | succ zp =>
             cases S with
-            | zero => simp [waysFormula]
+            | zero => simp [q45]
             | succ S' =>
-              simp only [waysFormula, Nat.add_sub_cancel]
+              simp only [q45, Nat.add_sub_cancel]
               by_cases h1 : S' + 1 < zp + 1
               · rw [if_pos h1, if_pos (by omega), if_pos (by omega)]
               · by_cases h2 : S' = zp
@@ -1054,35 +1054,35 @@ lemma posVec_card (r S : ℕ) (P : Fin r → Bool) :
 
 def M8 : Nat := 0x8888888888888888
 def M3 : Nat := 0x3333333333333333
-def TARGET16 : Nat := 0x4444444444444444
+def q93 : Nat := 0x4444444444444444
 def MASK64 : Nat := 0xFFFFFFFFFFFFFFFF
 
-def withNat {α : Type} (x : Nat) (k : Nat → α) : α :=
+def q32 {α : Type} (x : Nat) (k : Nat → α) : α :=
   match x with
   | 0 => k 0
   | p + 1 => k (p + 1)
 
-def revForceNats : List Nat → List Nat → List Nat
+def q85 : List Nat → List Nat → List Nat
   | [], acc => acc
   | x :: xs, acc =>
     match x with
-    | 0 => revForceNats xs (0 :: acc)
-    | p + 1 => revForceNats xs ((p + 1) :: acc)
+    | 0 => q85 xs (0 :: acc)
+    | p + 1 => q85 xs ((p + 1) :: acc)
 
 def withNatList {α : Type} (xs : List Nat) (k : List Nat → α) : α :=
-  match revForceNats (revForceNats xs []) [] with
+  match q85 (q85 xs []) [] with
   | [] => k []
   | h :: t => k (h :: t)
 
-def revForcePairs : List (Nat × Nat) → List (Nat × Nat) → List (Nat × Nat)
+def q94 : List (Nat × Nat) → List (Nat × Nat) → List (Nat × Nat)
   | [], acc => acc
   | (a, b) :: xs, acc =>
-    withNat a fun a1 =>
-    withNat b fun b1 =>
-    revForcePairs xs ((a1, b1) :: acc)
+    q32 a fun a1 =>
+    q32 b fun b1 =>
+    q94 xs ((a1, b1) :: acc)
 
-def withPairList {α : Type} (xs : List (Nat × Nat)) (k : List (Nat × Nat) → α) : α :=
-  match revForcePairs (revForcePairs xs []) [] with
+def q100 {α : Type} (xs : List (Nat × Nat)) (k : List (Nat × Nat) → α) : α :=
+  match q94 (q94 xs []) [] with
   | [] => k []
   | h :: t => k (h :: t)
 
@@ -1092,7 +1092,7 @@ def pop64 (x : Nat) : Nat :=
   let x3 := (x2 + (x2 >>> 4)) &&& 0x0F0F0F0F0F0F0F0F
   ((x3 * 0x0101010101010101) >>> 56) &&& 0xFF
 
-def pop128 (x : Nat) : Nat :=
+def q75 (x : Nat) : Nat :=
   match Nat.beq (x >>> 64) 0 with
   | true => pop64 x
   | false => pop64 (x &&& MASK64) + pop64 (x >>> 64)
@@ -1117,38 +1117,38 @@ def ctz128 (x : Nat) : Nat :=
   | false => ctz64 lo
   | true => 64 + ctz64 (x >>> 64)
 
-inductive ArrTree (α : Type) where
-  | leaf : α → ArrTree α
-  | node : ArrTree α → ArrTree α → ArrTree α
+inductive q23 (α : Type) where
+  | leaf : α → q23 α
+  | node : q23 α → q23 α → q23 α
 
-def ArrTree.get {α : Type} (dflt : α) : Nat → ArrTree α → Nat → α
+def q23.get {α : Type} (dflt : α) : Nat → q23 α → Nat → α
   | _, .leaf v, _ => v
   | 0, .node _ _, _ => dflt
   | d + 1, .node l r, idx =>
     match Nat.beq (idx &&& 1) 0 with
-    | true => ArrTree.get dflt d l (idx >>> 1)
-    | false => ArrTree.get dflt d r (idx >>> 1)
+    | true => q23.get dflt d l (idx >>> 1)
+    | false => q23.get dflt d r (idx >>> 1)
 
-def buildArrTree {α : Type} (f : Nat → α) : Nat → Nat → Nat → ArrTree α
+def q59 {α : Type} (f : Nat → α) : Nat → Nat → Nat → q23 α
   | 0, base, _ => .leaf (f base)
   | d + 1, base, stride =>
-    .node (buildArrTree f d base (stride * 2)) (buildArrTree f d (base + stride) (stride * 2))
+    .node (q59 f d base (stride * 2)) (q59 f d (base + stride) (stride * 2))
 
-def strictArrTree {v : Type} (dflt : v) (fv : v → Bool × v) : ArrTree v → Bool × ArrTree v
+def q79 {v : Type} (dflt : v) (fv : v → Bool × v) : q23 v → Bool × q23 v
   | .leaf val =>
     match fv val with
     | (true, val1) => (true, .leaf val1)
     | (false, _) => (false, .leaf dflt)
   | .node l r =>
-    match strictArrTree dflt fv l with
+    match q79 dflt fv l with
     | (false, _) => (false, .leaf dflt)
     | (true, l1) =>
-      match strictArrTree dflt fv r with
+      match q79 dflt fv r with
       | (false, _) => (false, .leaf dflt)
       | (true, r1) => (true, .node l1 r1)
 
-def withStrictArrTree {v α : Type} (dflt : v) (fv : v → Bool × v) (t : ArrTree v) (k : ArrTree v → α) : α :=
-  match strictArrTree dflt fv t with
+def q53 {v α : Type} (dflt : v) (fv : v → Bool × v) (t : q23 v) (k : q23 v → α) : α :=
+  match q79 dflt fv t with
   | (true, t1) => k t1
   | (false, _) => k (.leaf dflt)
 
@@ -1158,58 +1158,58 @@ def fvNat (x : Nat) : Bool × Nat :=
 def fvPair (p : Nat × Nat) : Bool × (Nat × Nat) :=
   match p with
   | (a, b) =>
-    withNat a fun a1 =>
-    withNat b fun b1 =>
+    q32 a fun a1 =>
+    q32 b fun b1 =>
     (true, (a1, b1))
 
-@[simp] lemma withNat_eq {α : Type} (x : Nat) (k : Nat → α) : withNat x k = k x := by
+@[simp] lemma withNat_eq {α : Type} (x : Nat) (k : Nat → α) : q32 x k = k x := by
   cases x <;> rfl
 
-lemma revForceNats_eq (xs acc : List Nat) : revForceNats xs acc = xs.reverse ++ acc := by
+lemma revForceNats_eq (xs acc : List Nat) : q85 xs acc = xs.reverse ++ acc := by
   induction xs generalizing acc with
   | nil => rfl
-  | cons x xs ih => cases x <;> simp [revForceNats, ih]
+  | cons x xs ih => cases x <;> simp [q85, ih]
 
 @[simp] lemma withNatList_eq {α : Type} (xs : List Nat) (k : List Nat → α) :
     withNatList xs k = k xs := by
   unfold withNatList; rw [revForceNats_eq, revForceNats_eq]; simp; cases xs <;> rfl
 
-lemma revForcePairs_eq (xs acc : List (Nat × Nat)) : revForcePairs xs acc = xs.reverse ++ acc := by
+lemma revForcePairs_eq (xs acc : List (Nat × Nat)) : q94 xs acc = xs.reverse ++ acc := by
   induction xs generalizing acc with
   | nil => rfl
-  | cons p xs ih => rcases p with ⟨a, b⟩; simp [revForcePairs, ih]
+  | cons p xs ih => rcases p with ⟨a, b⟩; simp [q94, ih]
 
 @[simp] lemma withPairList_eq {α : Type} (xs : List (Nat × Nat)) (k : List (Nat × Nat) → α) :
-    withPairList xs k = k xs := by
-  unfold withPairList; rw [revForcePairs_eq, revForcePairs_eq]; simp; cases xs <;> rfl
+    q100 xs k = k xs := by
+  unfold q100; rw [revForcePairs_eq, revForcePairs_eq]; simp; cases xs <;> rfl
 
 lemma strictArrTree_id {v : Type} (dflt : v) (fv : v → Bool × v)
-    (hfv : ∀ x, fv x = (true, x)) (t : ArrTree v) :
-    strictArrTree dflt fv t = (true, t) := by
+    (hfv : ∀ x, fv x = (true, x)) (t : q23 v) :
+    q79 dflt fv t = (true, t) := by
   induction t with
-  | leaf val => simp [strictArrTree, hfv]
-  | node l r ihl ihr => simp [strictArrTree, ihl, ihr]
+  | leaf val => simp [q79, hfv]
+  | node l r ihl ihr => simp [q79, ihl, ihr]
 
 @[simp] lemma fvNat_eq (x : Nat) : fvNat x = (true, x) := by cases x <;> rfl
 @[simp] lemma fvPair_eq (p : Nat × Nat) : fvPair p = (true, p) := by rcases p with ⟨a, b⟩; simp [fvPair]
 
-@[simp] lemma withStrictArrTree_nat {α : Type} (t : ArrTree Nat) (k : ArrTree Nat → α) :
-    withStrictArrTree 0 fvNat t k = k t := by
-  simp [withStrictArrTree, strictArrTree_id 0 fvNat fvNat_eq]
+@[simp] lemma withStrictArrTree_nat {α : Type} (t : q23 Nat) (k : q23 Nat → α) :
+    q53 0 fvNat t k = k t := by
+  simp [q53, strictArrTree_id 0 fvNat fvNat_eq]
 
-@[simp] lemma withStrictArrTree_pair {α : Type} (t : ArrTree (Nat × Nat)) (k : ArrTree (Nat × Nat) → α) :
-    withStrictArrTree (0, 0) fvPair t k = k t := by
-  simp [withStrictArrTree, strictArrTree_id (0, 0) fvPair fvPair_eq]
+@[simp] lemma withStrictArrTree_pair {α : Type} (t : q23 (Nat × Nat)) (k : q23 (Nat × Nat) → α) :
+    q53 (0, 0) fvPair t k = k t := by
+  simp [q53, strictArrTree_id (0, 0) fvPair fvPair_eq]
 
-lemma ArrTree.get_buildArrTree {α : Type} (dflt : α) (f : Nat → α) (d base stride idx : Nat)
+lemma q23.get_buildArrTree {α : Type} (dflt : α) (f : Nat → α) (d base stride idx : Nat)
     (hidx : idx < 2 ^ d) :
-    ArrTree.get dflt d (buildArrTree f d base stride) idx = f (base + idx * stride) := by
+    q23.get dflt d (q59 f d base stride) idx = f (base + idx * stride) := by
   induction d generalizing base stride idx with
   | zero =>
     have hi0 : idx = 0 := by omega
-    subst hi0; simp [buildArrTree, ArrTree.get]
+    subst hi0; simp [q59, q23.get]
   | succ d ih =>
-    simp only [buildArrTree, ArrTree.get]
+    simp only [q59, q23.get]
     have hdiv : idx / 2 < 2 ^ d := by rw [Nat.pow_succ] at hidx; omega
     rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow _ 1]
     by_cases hm0 : idx % 2 = 0
@@ -1225,9 +1225,9 @@ lemma ArrTree.get_buildArrTree {α : Type} (dflt : α) (f : Nat → α) (d base 
       conv_rhs => rw [hidx_eq]
       ring
 
-/-! ### Bitwise lemmas: `testBit` of `lo + 2^k * hi`, `lsb_spec`, and `pop128_eq` -/
+/-! ### Bitwise lemmas: `testBit` of `lo + 2^k * hi`, `q110`, and `pop128_eq` -/
 
-lemma testBit_add_mul_two_pow {lo hi k : ℕ} (hlo : lo < 2 ^ k) (j : ℕ) :
+lemma q30 {lo hi k : ℕ} (hlo : lo < 2 ^ k) (j : ℕ) :
     (lo + 2 ^ k * hi).testBit j = if j < k then lo.testBit j else hi.testBit (j - k) := by
   simp only [Nat.testBit_eq_decide_div_mod_eq]
   by_cases hjk : j < k
@@ -1263,7 +1263,7 @@ private lemma exists_two_pow_mul_odd : ∀ x : ℕ, x ≠ 0 → ∃ q m : ℕ, x
         _ = 2 * (2 ^ q * (2 * m + 1)) := by rw [hqm]
         _ = 2 ^ (q + 1) * (2 * m + 1) := by ring
 
-lemma lsb_spec {av : ℕ} (hav0 : av ≠ 0) (hav : av < 2 ^ 128) :
+lemma q110 {av : ℕ} (hav0 : av ≠ 0) (hav : av < 2 ^ 128) :
     let prev := av &&& (av - 1)
     let lsb := av - prev
     let q := ctz128 lsb
@@ -1281,10 +1281,10 @@ lemma lsb_spec {av : ℕ} (hav0 : av ≠ 0) (hav : av < 2 ^ 128) :
     apply Nat.eq_of_testBit_eq
     intro j
     rw [Nat.testBit_and, hav1_split, hav_split,
-      testBit_add_mul_two_pow (by rw [Nat.pow_succ]; omega),
-      testBit_add_mul_two_pow (by rw [Nat.pow_succ]; omega),
+      q30 (by rw [Nat.pow_succ]; omega),
+      q30 (by rw [Nat.pow_succ]; omega),
       show 2 ^ (q + 1) * m = 0 + 2 ^ (q + 1) * m by omega,
-      testBit_add_mul_two_pow (Nat.two_pow_pos (q + 1))]
+      q30 (Nat.two_pow_pos (q + 1))]
     by_cases hj : j < q + 1
     · simp only [hj, ↓reduceIte, Nat.zero_testBit]
       by_cases hjq : j = q
@@ -1298,15 +1298,15 @@ lemma lsb_spec {av : ℕ} (hav0 : av ≠ 0) (hav : av < 2 ^ 128) :
   have hctz : ctz128 (av - (av &&& (av - 1))) = q := by
     rw [hlsb_eq]; exact ctz128_two_pow ⟨q, hq128⟩
   have htb_q : av.testBit q = true := by
-    rw [hav_split, testBit_add_mul_two_pow (by rw [Nat.pow_succ]; omega)]
+    rw [hav_split, q30 (by rw [Nat.pow_succ]; omega)]
     simp [Nat.testBit_two_pow_self]
   have hxor : 2 ^ (q + 1) * m = av ^^^ (1 <<< q) := by
     apply Nat.eq_of_testBit_eq
     intro j
     rw [Nat.testBit_xor, hav_split,
-      testBit_add_mul_two_pow (by rw [Nat.pow_succ]; omega),
+      q30 (by rw [Nat.pow_succ]; omega),
       show 2 ^ (q + 1) * m = 0 + 2 ^ (q + 1) * m by omega,
-      testBit_add_mul_two_pow (Nat.two_pow_pos (q + 1)),
+      q30 (Nat.two_pow_pos (q + 1)),
       Nat.one_shiftLeft, Nat.testBit_two_pow]
     by_cases hj : j < q + 1
     · simp only [hj, ↓reduceIte, Nat.zero_testBit]
@@ -1317,14 +1317,14 @@ lemma lsb_spec {av : ℕ} (hav0 : av ≠ 0) (hav : av < 2 ^ 128) :
   rw [hctz, hlsb_eq, hprev_eq, ← hxor]
   exact ⟨hq128, rfl, htb_q, rfl, by omega⟩
 
-/-! ### `pop64` and `pop128` via fast byte decomposition (`linarith` + `ring`) -/
+/-! ### `pop64` and `q75` via fast byte decomposition (`linarith` + `ring`) -/
 
-def bitCard (N x : ℕ) : ℕ :=
+def q3 (N x : ℕ) : ℕ :=
   ((range N).filter fun i => x.testBit i = true).card
 
-lemma bitCard_split {N1 N2 x : ℕ} :
-    bitCard (N1 + N2) x = bitCard N1 (x % 2 ^ N1) + bitCard N2 (x / 2 ^ N1) := by
-  unfold bitCard
+lemma q50 {N1 N2 x : ℕ} :
+    q3 (N1 + N2) x = q3 N1 (x % 2 ^ N1) + q3 N2 (x / 2 ^ N1) := by
+  unfold q3
   have hsplit : range (N1 + N2) = range N1 ∪ (range N2).map (addLeftEmbedding N1) := by
     ext i; simp only [mem_range, mem_union, mem_map, addLeftEmbedding_apply]
     exact ⟨fun hi => if h1 : i < N1 then Or.inl h1 else Or.inr ⟨i - N1, by omega, by omega⟩,
@@ -1344,44 +1344,68 @@ lemma bitCard_split {N1 N2 x : ℕ} :
 private def pack8 (b0 b1 b2 b3 b4 b5 b6 b7 : ℕ) : ℕ :=
   b0 + 256 * (b1 + 256 * (b2 + 256 * (b3 + 256 * (b4 + 256 * (b5 + 256 * (b6 + 256 * b7))))))
 
-private lemma byteAt_pack8 {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
-    (h0 : b0 < 256) (h1 : b1 < 256) (h2 : b2 < 256) (h3 : b3 < 256)
-    (h4 : b4 < 256) (h5 : b5 < 256) (h6 : b6 < 256) (_h7 : b7 < 256) (j : ℕ) :
-    (pack8 b0 b1 b2 b3 b4 b5 b6 b7).testBit j =
-      if j < 8 then b0.testBit j
-      else if j < 16 then b1.testBit (j - 8)
-      else if j < 24 then b2.testBit (j - 16)
-      else if j < 32 then b3.testBit (j - 24)
-      else if j < 40 then b4.testBit (j - 32)
-      else if j < 48 then b5.testBit (j - 40)
-      else if j < 56 then b6.testBit (j - 48)
-      else b7.testBit (j - 56) := by
-  unfold pack8
-  have p8 : (256 : ℕ) = 2 ^ 8 := by norm_num
-  simp only [p8]
-  by_cases h_8 : j < 8
-  · rw [if_pos h_8, testBit_add_mul_two_pow h0, if_pos h_8]
-  · rw [if_neg h_8, testBit_add_mul_two_pow h0, if_neg h_8]
-    by_cases h_16 : j < 16
-    · rw [if_pos h_16, testBit_add_mul_two_pow h1, if_pos (by omega)]
-    · rw [if_neg h_16, testBit_add_mul_two_pow h1, if_neg (by omega)]
-      by_cases h_24 : j < 24
-      · rw [if_pos h_24, testBit_add_mul_two_pow h2, if_pos (by omega)]; congr 1
-      · rw [if_neg h_24, testBit_add_mul_two_pow h2, if_neg (by omega)]
-        by_cases h_32 : j < 32
-        · rw [if_pos h_32, testBit_add_mul_two_pow h3, if_pos (by omega)]; congr 1
-        · rw [if_neg h_32, testBit_add_mul_two_pow h3, if_neg (by omega)]
-          by_cases h_40 : j < 40
-          · rw [if_pos h_40, testBit_add_mul_two_pow h4, if_pos (by omega)]; congr 1
-          · rw [if_neg h_40, testBit_add_mul_two_pow h4, if_neg (by omega)]
-            by_cases h_48 : j < 48
-            · rw [if_pos h_48, testBit_add_mul_two_pow h5, if_pos (by omega)]; congr 1
-            · rw [if_neg h_48, testBit_add_mul_two_pow h5, if_neg (by omega)]
-              by_cases h_56 : j < 56
-              · rw [if_pos h_56, testBit_add_mul_two_pow h6, if_pos (by omega)]; congr 1
-              · rw [if_neg h_56, testBit_add_mul_two_pow h6, if_neg (by omega)]; congr 1
+private def goB : ℕ → (ℕ → ℕ) → ℕ
+  | 0, _ => 0
+  | n + 1, f => f 0 + 256 * goB n (fun i => f (i + 1))
 
-private lemma shr_and_pack8 {s m b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
+private lemma testBit_goB : ∀ (n : ℕ) (f : ℕ → ℕ),
+    (∀ i, i < n → f i < 256) → ∀ j, n ≤ 8 →
+      (goB n f).testBit j =
+        if j < 8 * n then (f (j / 8)).testBit (j % 8) else false
+  | 0, _, _, j, _ => by
+      simp [goB, show ¬ j < 0 by omega]
+  | n + 1, f, hf, j, hn => by
+      have hf0 : f 0 < 256 := hf 0 (by omega)
+      rw [goB, show (256 : ℕ) = 2 ^ 8 by decide, q30 hf0]
+      have ih := testBit_goB n (fun i => f (i + 1)) (fun i hi => hf (i + 1) (by omega))
+      by_cases hj : j < 8
+      · have hlt : j < 8 * (n + 1) := by omega
+        simp [hj, hlt, Nat.div_eq_of_lt hj, Nat.mod_eq_of_lt hj]
+      · rw [if_neg hj, ih (j - 8) (by omega)]
+        by_cases hlt : j < 8 * (n + 1)
+        · have hlt' : j - 8 < 8 * n := by omega
+          rw [if_pos hlt, if_pos hlt']
+          have hdiv : (j - 8) / 8 + 1 = j / 8 := by omega
+          have hmod : (j - 8) % 8 = j % 8 := by omega
+          simp [hdiv, hmod]
+        · rw [if_neg hlt, if_neg (show ¬ j - 8 < 8 * n by omega)]
+
+private def nth8 (b0 b1 b2 b3 b4 b5 b6 b7 q : ℕ) : ℕ :=
+  match q with
+  | 0 => b0 | 1 => b1 | 2 => b2 | 3 => b3 | 4 => b4 | 5 => b5 | 6 => b6 | _ => b7
+
+private lemma pack8_eq_go (b0 b1 b2 b3 b4 b5 b6 b7 : ℕ) :
+    pack8 b0 b1 b2 b3 b4 b5 b6 b7 = goB 8 (nth8 b0 b1 b2 b3 b4 b5 b6 b7) := by
+  simp [pack8, goB, nth8]
+
+private lemma nth8_lt {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
+    (h0 : b0 < 256) (h1 : b1 < 256) (h2 : b2 < 256) (h3 : b3 < 256)
+    (h4 : b4 < 256) (h5 : b5 < 256) (h6 : b6 < 256) (h7 : b7 < 256)
+    {i : ℕ} (hi : i < 8) : nth8 b0 b1 b2 b3 b4 b5 b6 b7 i < 256 := by
+  interval_cases i <;> simp [nth8, h0, h1, h2, h3, h4, h5, h6, h7]
+
+private lemma q124 {b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
+    (h0 : b0 < 256) (h1 : b1 < 256) (h2 : b2 < 256) (h3 : b3 < 256)
+    (h4 : b4 < 256) (h5 : b5 < 256) (h6 : b6 < 256) (h7 : b7 < 256) (j : ℕ) :
+    (pack8 b0 b1 b2 b3 b4 b5 b6 b7).testBit j =
+      if j < 64 then (nth8 b0 b1 b2 b3 b4 b5 b6 b7 (j / 8)).testBit (j % 8) else false := by
+  rw [pack8_eq_go]
+  simpa using testBit_goB 8 (nth8 b0 b1 b2 b3 b4 b5 b6 b7)
+    (fun i hi => nth8_lt h0 h1 h2 h3 h4 h5 h6 h7 hi) j (by omega)
+
+private lemma nth8_hom (φ : ℕ → ℕ) (b0 b1 b2 b3 b4 b5 b6 b7 q : ℕ) :
+    nth8 (φ b0) (φ b1) (φ b2) (φ b3) (φ b4) (φ b5) (φ b6) (φ b7) q =
+      φ (nth8 b0 b1 b2 b3 b4 b5 b6 b7 q) := by
+  match q with
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => rfl
+  | _ + 8 => rfl
+
+private lemma nth8_const (m q : ℕ) : nth8 m m m m m m m m q = m := by
+  match q with
+  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => rfl
+  | _ + 8 => rfl
+
+private lemma q108 {s m b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
     (hs : s ≤ 4) (hm : m < 2 ^ (8 - s))
     (h0 : b0 < 256) (h1 : b1 < 256) (h2 : b2 < 256) (h3 : b3 < 256)
     (h4 : b4 < 256) (h5 : b5 < 256) (h6 : b6 < 256) (h7 : b7 < 256) :
@@ -1391,77 +1415,48 @@ private lemma shr_and_pack8 {s m b0 b1 b2 b3 b4 b5 b6 b7 : ℕ}
   have hm256 : m < 256 := lt_of_lt_of_le hm (by
     have := Nat.pow_le_pow_right (n := 2) (by omega) (show 8 - s ≤ 8 by omega)
     norm_num at this; exact this)
-  have hc (b : ℕ) : (b >>> s) &&& m < 256 := lt_of_le_of_lt Nat.and_le_right hm256
+  have hc (b : ℕ) (_hb : b < 256) : (b >>> s) &&& m < 256 :=
+    lt_of_le_of_lt Nat.and_le_right hm256
   apply Nat.eq_of_testBit_eq; intro j
   rw [Nat.testBit_and, Nat.testBit_shiftRight,
-    byteAt_pack8 h0 h1 h2 h3 h4 h5 h6 h7 (s + j),
-    byteAt_pack8 hm256 hm256 hm256 hm256 hm256 hm256 hm256 hm256 j,
-    byteAt_pack8 (hc b0) (hc b1) (hc b2) (hc b3) (hc b4) (hc b5) (hc b6) (hc b7) j]
+    q124 h0 h1 h2 h3 h4 h5 h6 h7 (s + j),
+    q124 hm256 hm256 hm256 hm256 hm256 hm256 hm256 hm256 j,
+    q124 (hc b0 h0) (hc b1 h1) (hc b2 h2) (hc b3 h3)
+      (hc b4 h4) (hc b5 h5) (hc b6 h6) (hc b7 h7) j]
   have hm_hi (k : ℕ) (hk : 8 - s ≤ k) : m.testBit k = false :=
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega) hk))
-  by_cases hj8 : j < 8
-  · by_cases htop : 8 - s ≤ j
-    · simp [hj8, hm_hi j htop, Nat.testBit_and]
-    · simp [hj8, show s + j < 8 by omega, Nat.testBit_and, Nat.testBit_shiftRight]
-  · by_cases hj16 : j < 16
-    · by_cases htop : 8 - s ≤ j - 8
-      · simp [hj8, hj16, hm_hi (j - 8) htop, Nat.testBit_and]
-      · simp [hj8, hj16, show ¬ s + j < 8 by omega, show s + j < 16 by omega,
-          Nat.testBit_and, Nat.testBit_shiftRight, show s + (j - 8) = s + j - 8 by omega]
-    · by_cases hj24 : j < 24
-      · by_cases htop : 8 - s ≤ j - 16
-        · simp [hj8, hj16, hj24, hm_hi (j - 16) htop, Nat.testBit_and]
-        · simp [hj8, hj16, hj24, show ¬ s + j < 8 by omega, show ¬ s + j < 16 by omega,
-            show s + j < 24 by omega, Nat.testBit_and, Nat.testBit_shiftRight,
-            show s + (j - 16) = s + j - 16 by omega]
-      · by_cases hj32 : j < 32
-        · by_cases htop : 8 - s ≤ j - 24
-          · simp [hj8, hj16, hj24, hj32, hm_hi (j - 24) htop, Nat.testBit_and]
-          · simp [hj8, hj16, hj24, hj32, show ¬ s + j < 8 by omega, show ¬ s + j < 16 by omega,
-              show ¬ s + j < 24 by omega, show s + j < 32 by omega, Nat.testBit_and,
-              Nat.testBit_shiftRight, show s + (j - 24) = s + j - 24 by omega]
-        · by_cases hj40 : j < 40
-          · by_cases htop : 8 - s ≤ j - 32
-            · simp [hj8, hj16, hj24, hj32, hj40, hm_hi (j - 32) htop, Nat.testBit_and]
-            · simp [hj8, hj16, hj24, hj32, hj40, show ¬ s + j < 8 by omega,
-                show ¬ s + j < 16 by omega, show ¬ s + j < 24 by omega, show ¬ s + j < 32 by omega,
-                show s + j < 40 by omega, Nat.testBit_and, Nat.testBit_shiftRight,
-                show s + (j - 32) = s + j - 32 by omega]
-          · by_cases hj48 : j < 48
-            · by_cases htop : 8 - s ≤ j - 40
-              · simp [hj8, hj16, hj24, hj32, hj40, hj48, hm_hi (j - 40) htop, Nat.testBit_and]
-              · simp [hj8, hj16, hj24, hj32, hj40, hj48, show ¬ s + j < 8 by omega,
-                  show ¬ s + j < 16 by omega, show ¬ s + j < 24 by omega, show ¬ s + j < 32 by omega,
-                  show ¬ s + j < 40 by omega, show s + j < 48 by omega, Nat.testBit_and,
-                  Nat.testBit_shiftRight, show s + (j - 40) = s + j - 40 by omega]
-            · by_cases hj56 : j < 56
-              · by_cases htop : 8 - s ≤ j - 48
-                · simp [hj8, hj16, hj24, hj32, hj40, hj48, hj56, hm_hi (j - 48) htop, Nat.testBit_and]
-                · simp [hj8, hj16, hj24, hj32, hj40, hj48, hj56, show ¬ s + j < 8 by omega,
-                    show ¬ s + j < 16 by omega, show ¬ s + j < 24 by omega, show ¬ s + j < 32 by omega,
-                    show ¬ s + j < 40 by omega, show ¬ s + j < 48 by omega, show s + j < 56 by omega,
-                    Nat.testBit_and, Nat.testBit_shiftRight, show s + (j - 48) = s + j - 48 by omega]
-              · by_cases htop : 8 - s ≤ j - 56
-                · simp [hj8, hj16, hj24, hj32, hj40, hj48, hj56, hm_hi (j - 56) htop, Nat.testBit_and]
-                · simp [hj8, hj16, hj24, hj32, hj40, hj48, hj56, show ¬ s + j < 8 by omega,
-                    show ¬ s + j < 16 by omega, show ¬ s + j < 24 by omega, show ¬ s + j < 32 by omega,
-                    show ¬ s + j < 40 by omega, show ¬ s + j < 48 by omega, show ¬ s + j < 56 by omega,
-                    Nat.testBit_and, Nat.testBit_shiftRight, show s + (j - 56) = s + j - 56 by omega]
+  by_cases hj : j < 64
+  · have hsj : s + j < 72 := by omega
+    by_cases hsj64 : s + j < 64
+    · rw [if_pos hsj64, if_pos hj, if_pos hj]
+      have hsame : (s + j) / 8 = j / 8 ∨ 8 - s ≤ j % 8 := by omega
+      rcases hsame with hdiv | htop
+      · have hmod : (s + j) % 8 = j % 8 + s := by omega
+        rw [hdiv, hmod, nth8_const, nth8_hom (fun b => (b >>> s) &&& m)]
+        rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.add_comm]
+      · rw [nth8_const, nth8_hom (fun b => (b >>> s) &&& m), Nat.testBit_and,
+          Nat.testBit_shiftRight, hm_hi _ htop, Bool.and_false, Bool.and_false]
+    · have htop : 8 - s ≤ j % 8 := by omega
+      rw [if_neg hsj64, if_pos hj, if_pos hj, nth8_hom (fun b => (b >>> s) &&& m),
+        Nat.testBit_and, Nat.testBit_shiftRight, hm_hi _ htop, Bool.and_false, Bool.false_and]
+  · have hsj : ¬ s + j < 64 := by omega
+    rw [if_neg hj, if_neg hsj, if_neg hj, Bool.false_and]
 
-private def eOfByte (b : ℕ) : ℕ :=
+
+private def q101 (b : ℕ) : ℕ :=
   let d := b - ((b >>> 1) &&& 0x55)
   (d &&& 0x33) + ((d >>> 2) &&& 0x33)
 
-private lemma byte_swar_spec : ∀ b : Fin 256,
+private lemma q51 : ∀ b : Fin 256,
     let c := (b.val >>> 1) &&& 0x55
     let d := b.val - c
-    let e := eOfByte b.val
+    let e := q101 b.val
     c ≤ b.val ∧ d < 256 ∧ e < 256 ∧ e / 16 ≤ 4 ∧ e % 16 ≤ 4 ∧
-      ((e &&& 0x0F) + ((e >>> 4) &&& 0x0F)) = bitCard 8 b.val ∧ bitCard 8 b.val ≤ 8 := by
+      ((e &&& 0x0F) + ((e >>> 4) &&& 0x0F)) = q3 8 b.val ∧ q3 8 b.val ≤ 8 := by
   decide +kernel
 
-private lemma e_pair_spec : ∀ (b : Fin 256) (eh_lo : Fin 5),
-    let e := eOfByte b.val
+private lemma q72 : ∀ (b : Fin 256) (eh_lo : Fin 5),
+    let e := q101 b.val
     let v := e + (e / 16) + eh_lo.val * 16
     v < 256 ∧ (v &&& 0x0F) = (e &&& 0x0F) + ((e >>> 4) &&& 0x0F) := by
   decide +kernel
@@ -1534,7 +1529,7 @@ private lemma pack8_mul_sum {p0 p1 p2 p3 p4 p5 p6 p7 : ℕ}
   rw [hprod, Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt hrem_lt, zero_add,
     show (256 : ℕ) = 2 ^ 8 by norm_num, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hS_lt]
 
-lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
+lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = q3 64 x := by
   let b0 := x % 256; let b1 := (x / 256) % 256
   let b2 := (x / 256 ^ 2) % 256; let b3 := (x / 256 ^ 3) % 256
   let b4 := (x / 256 ^ 4) % 256; let b5 := (x / 256 ^ 5) % 256
@@ -1548,10 +1543,10 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
   have hb6 : b6 < 256 := Nat.mod_lt _ (by decide)
   have hb7 : b7 < 256 := Nat.mod_lt _ (by decide)
   have hx_pack : x = pack8 b0 b1 b2 b3 b4 b5 b6 b7 := pack8_decomp x hx
-  have s0 := byte_swar_spec ⟨b0, hb0⟩; have s1 := byte_swar_spec ⟨b1, hb1⟩
-  have s2 := byte_swar_spec ⟨b2, hb2⟩; have s3 := byte_swar_spec ⟨b3, hb3⟩
-  have s4 := byte_swar_spec ⟨b4, hb4⟩; have s5 := byte_swar_spec ⟨b5, hb5⟩
-  have s6 := byte_swar_spec ⟨b6, hb6⟩; have s7 := byte_swar_spec ⟨b7, hb7⟩
+  have s0 := q51 ⟨b0, hb0⟩; have s1 := q51 ⟨b1, hb1⟩
+  have s2 := q51 ⟨b2, hb2⟩; have s3 := q51 ⟨b3, hb3⟩
+  have s4 := q51 ⟨b4, hb4⟩; have s5 := q51 ⟨b5, hb5⟩
+  have s6 := q51 ⟨b6, hb6⟩; have s7 := q51 ⟨b7, hb7⟩
   dsimp only at s0 s1 s2 s3 s4 s5 s6 s7
   unfold pop64
   have hm55 : (0x5555555555555555 : ℕ) = pack8 0x55 0x55 0x55 0x55 0x55 0x55 0x55 0x55 := by decide
@@ -1561,7 +1556,7 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
       pack8 ((b0 >>> 1) &&& 0x55) ((b1 >>> 1) &&& 0x55) ((b2 >>> 1) &&& 0x55) ((b3 >>> 1) &&& 0x55)
             ((b4 >>> 1) &&& 0x55) ((b5 >>> 1) &&& 0x55) ((b6 >>> 1) &&& 0x55) ((b7 >>> 1) &&& 0x55) := by
     rw [hx_pack, hm55]
-    exact shr_and_pack8 (by decide) (by decide) hb0 hb1 hb2 hb3 hb4 hb5 hb6 hb7
+    exact q108 (by decide) (by decide) hb0 hb1 hb2 hb3 hb4 hb5 hb6 hb7
   let d0 := b0 - ((b0 >>> 1) &&& 0x55); let d1 := b1 - ((b1 >>> 1) &&& 0x55)
   let d2 := b2 - ((b2 >>> 1) &&& 0x55); let d3 := b3 - ((b3 >>> 1) &&& 0x55)
   let d4 := b4 - ((b4 >>> 1) &&& 0x55); let d5 := b5 - ((b5 >>> 1) &&& 0x55)
@@ -1573,31 +1568,31 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
       pack8 (d0 &&& 0x33) (d1 &&& 0x33) (d2 &&& 0x33) (d3 &&& 0x33)
             (d4 &&& 0x33) (d5 &&& 0x33) (d6 &&& 0x33) (d7 &&& 0x33) := by
     rw [hm33]
-    have h := shr_and_pack8 (s := 0) (m := 0x33) (by decide) (by decide)
+    have h := q108 (s := 0) (m := 0x33) (by decide) (by decide)
       s0.2.1 s1.2.1 s2.2.1 s3.2.1 s4.2.1 s5.2.1 s6.2.1 s7.2.1
     simpa [Nat.shiftRight_zero] using h
   have step2b : ((pack8 d0 d1 d2 d3 d4 d5 d6 d7) >>> 2) &&& 0x3333333333333333 =
       pack8 ((d0 >>> 2) &&& 0x33) ((d1 >>> 2) &&& 0x33) ((d2 >>> 2) &&& 0x33) ((d3 >>> 2) &&& 0x33)
             ((d4 >>> 2) &&& 0x33) ((d5 >>> 2) &&& 0x33) ((d6 >>> 2) &&& 0x33) ((d7 >>> 2) &&& 0x33) := by
     rw [hm33]
-    exact shr_and_pack8 (by decide) (by decide)
+    exact q108 (by decide) (by decide)
       s0.2.1 s1.2.1 s2.2.1 s3.2.1 s4.2.1 s5.2.1 s6.2.1 s7.2.1
-  let e0 := eOfByte b0; let e1 := eOfByte b1; let e2 := eOfByte b2; let e3 := eOfByte b3
-  let e4 := eOfByte b4; let e5 := eOfByte b5; let e6 := eOfByte b6; let e7 := eOfByte b7
+  let e0 := q101 b0; let e1 := q101 b1; let e2 := q101 b2; let e3 := q101 b3
+  let e4 := q101 b4; let e5 := q101 b5; let e6 := q101 b6; let e7 := q101 b7
   have hx2 : ((x - ((x >>> 1) &&& 0x5555555555555555)) &&& 0x3333333333333333) +
       (((x - ((x >>> 1) &&& 0x5555555555555555)) >>> 2) &&& 0x3333333333333333) =
       pack8 e0 e1 e2 e3 e4 e5 e6 e7 := by
     rw [hx1, step2a, step2b]
-    unfold pack8 e0 e1 e2 e3 e4 e5 e6 e7 eOfByte d0 d1 d2 d3 d4 d5 d6 d7; ring
+    unfold pack8 e0 e1 e2 e3 e4 e5 e6 e7 q101 d0 d1 d2 d3 d4 d5 d6 d7; ring
   have hshr4 : (pack8 e0 e1 e2 e3 e4 e5 e6 e7) >>> 4 = _ := pack8_shr4
-  have n0 := e_pair_spec ⟨b0, hb0⟩ ⟨e1 % 16, Nat.lt_succ_of_le s1.2.2.2.2.1⟩
-  have n1 := e_pair_spec ⟨b1, hb1⟩ ⟨e2 % 16, Nat.lt_succ_of_le s2.2.2.2.2.1⟩
-  have n2 := e_pair_spec ⟨b2, hb2⟩ ⟨e3 % 16, Nat.lt_succ_of_le s3.2.2.2.2.1⟩
-  have n3 := e_pair_spec ⟨b3, hb3⟩ ⟨e4 % 16, Nat.lt_succ_of_le s4.2.2.2.2.1⟩
-  have n4 := e_pair_spec ⟨b4, hb4⟩ ⟨e5 % 16, Nat.lt_succ_of_le s5.2.2.2.2.1⟩
-  have n5 := e_pair_spec ⟨b5, hb5⟩ ⟨e6 % 16, Nat.lt_succ_of_le s6.2.2.2.2.1⟩
-  have n6 := e_pair_spec ⟨b6, hb6⟩ ⟨e7 % 16, Nat.lt_succ_of_le s7.2.2.2.2.1⟩
-  have n7 := e_pair_spec ⟨b7, hb7⟩ ⟨0, by decide⟩
+  have n0 := q72 ⟨b0, hb0⟩ ⟨e1 % 16, Nat.lt_succ_of_le s1.2.2.2.2.1⟩
+  have n1 := q72 ⟨b1, hb1⟩ ⟨e2 % 16, Nat.lt_succ_of_le s2.2.2.2.2.1⟩
+  have n2 := q72 ⟨b2, hb2⟩ ⟨e3 % 16, Nat.lt_succ_of_le s3.2.2.2.2.1⟩
+  have n3 := q72 ⟨b3, hb3⟩ ⟨e4 % 16, Nat.lt_succ_of_le s4.2.2.2.2.1⟩
+  have n4 := q72 ⟨b4, hb4⟩ ⟨e5 % 16, Nat.lt_succ_of_le s5.2.2.2.2.1⟩
+  have n5 := q72 ⟨b5, hb5⟩ ⟨e6 % 16, Nat.lt_succ_of_le s6.2.2.2.2.1⟩
+  have n6 := q72 ⟨b6, hb6⟩ ⟨e7 % 16, Nat.lt_succ_of_le s7.2.2.2.2.1⟩
+  have n7 := q72 ⟨b7, hb7⟩ ⟨0, by decide⟩
   dsimp only at n0 n1 n2 n3 n4 n5 n6 n7
   rw [zero_mul, add_zero] at n7
   let v0 := e0 + e0 / 16 + (e1 % 16) * 16
@@ -1612,25 +1607,25 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
       pack8 v0 v1 v2 v3 v4 v5 v6 v7 := by
     rw [hshr4]; unfold pack8 v0 v1 v2 v3 v4 v5 v6 v7; ring
   have hx3 : (pack8 v0 v1 v2 v3 v4 v5 v6 v7) &&& 0x0F0F0F0F0F0F0F0F =
-      pack8 (bitCard 8 b0) (bitCard 8 b1) (bitCard 8 b2) (bitCard 8 b3)
-            (bitCard 8 b4) (bitCard 8 b5) (bitCard 8 b6) (bitCard 8 b7) := by
+      pack8 (q3 8 b0) (q3 8 b1) (q3 8 b2) (q3 8 b3)
+            (q3 8 b4) (q3 8 b5) (q3 8 b6) (q3 8 b7) := by
     rw [hm0F]
-    have h := shr_and_pack8 (s := 0) (m := 0x0F) (by decide) (by decide)
+    have h := q108 (s := 0) (m := 0x0F) (by decide) (by decide)
       n0.1 n1.1 n2.1 n3.1 n4.1 n5.1 n6.1 n7.1
     simp only [Nat.shiftRight_zero] at h
     rw [h, n0.2, n1.2, n2.2, n3.2, n4.2, n5.2, n6.2, n7.2,
       s0.2.2.2.2.2.1, s1.2.2.2.2.2.1, s2.2.2.2.2.2.1, s3.2.2.2.2.2.1,
       s4.2.2.2.2.2.1, s5.2.2.2.2.2.1, s6.2.2.2.2.2.1, s7.2.2.2.2.2.1]
-  have hbit64 : bitCard 64 x =
-      bitCard 8 b0 + bitCard 8 b1 + bitCard 8 b2 + bitCard 8 b3 +
-      bitCard 8 b4 + bitCard 8 b5 + bitCard 8 b6 + bitCard 8 b7 := by
-    rw [show (64 : ℕ) = 8 + 56 by rfl, bitCard_split,
-      show (56 : ℕ) = 8 + 48 by rfl, bitCard_split,
-      show (48 : ℕ) = 8 + 40 by rfl, bitCard_split,
-      show (40 : ℕ) = 8 + 32 by rfl, bitCard_split,
-      show (32 : ℕ) = 8 + 24 by rfl, bitCard_split,
-      show (24 : ℕ) = 8 + 16 by rfl, bitCard_split,
-      show (16 : ℕ) = 8 + 8 by rfl, bitCard_split]
+  have hbit64 : q3 64 x =
+      q3 8 b0 + q3 8 b1 + q3 8 b2 + q3 8 b3 +
+      q3 8 b4 + q3 8 b5 + q3 8 b6 + q3 8 b7 := by
+    rw [show (64 : ℕ) = 8 + 56 by rfl, q50,
+      show (56 : ℕ) = 8 + 48 by rfl, q50,
+      show (48 : ℕ) = 8 + 40 by rfl, q50,
+      show (40 : ℕ) = 8 + 32 by rfl, q50,
+      show (32 : ℕ) = 8 + 24 by rfl, q50,
+      show (24 : ℕ) = 8 + 16 by rfl, q50,
+      show (16 : ℕ) = 8 + 8 by rfl, q50]
     have e_b0 : x % 2 ^ 8 = b0 := rfl
     have e_b1 : (x / 2 ^ 8) % 2 ^ 8 = b1 := rfl
     have e_b2 : ((x / 2 ^ 8) / 2 ^ 8) % 2 ^ 8 = b2 := by simp [b2, Nat.div_div_eq_div_mul]
@@ -1651,15 +1646,15 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = bitCard 64 x := by
     s4.2.2.2.2.2.2 s5.2.2.2.2.2.2 s6.2.2.2.2.2.2 s7.2.2.2.2.2.2
 
 lemma pop128_eq {N x : ℕ} (hN : N ≤ 128) (hx : x < 2 ^ N) :
-    pop128 x = bitCard N x := by
+    q75 x = q3 N x := by
   have hx128 : x < 2 ^ 128 := lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hN)
-  have hcard128 : bitCard 128 x = bitCard N x := by
+  have hcard128 : q3 128 x = q3 N x := by
     have hsplit : 128 = N + (128 - N) := by omega
-    rw [hsplit, bitCard_split, Nat.mod_eq_of_lt hx, Nat.div_eq_of_lt hx]
-    have hz : bitCard (128 - N) 0 = 0 := by simp [bitCard]
+    rw [hsplit, q50, Nat.mod_eq_of_lt hx, Nat.div_eq_of_lt hx]
+    have hz : q3 (128 - N) 0 = 0 := by simp [q3]
     omega
-  rw [← hcard128, show (128 : ℕ) = 64 + 64 by rfl, bitCard_split]
-  unfold pop128
+  rw [← hcard128, show (128 : ℕ) = 64 + 64 by rfl, q50]
+  unfold q75
   have hsh : x >>> 64 = x / 2 ^ 64 := Nat.shiftRight_eq_div_pow x 64
   have hlo : x &&& MASK64 = x % 2 ^ 64 := by
     rw [show MASK64 = 2 ^ 64 - 1 by decide, Nat.and_two_pow_sub_one_eq_mod]
@@ -1672,7 +1667,7 @@ lemma pop128_eq {N x : ℕ} (hN : N ≤ 128) (hx : x < 2 ^ N) :
       omega
     dsimp only
     rw [pop64_eq hx64, Nat.mod_eq_of_lt hx64, hdiv0]
-    have hz : bitCard 64 0 = 0 := by simp [bitCard]
+    have hz : q3 64 0 = 0 := by simp [q3]
     omega
   | false =>
     have hdiv_lt : x / 2 ^ 64 < 2 ^ 64 :=
@@ -1681,41 +1676,41 @@ lemma pop128_eq {N x : ℕ} (hN : N ≤ 128) (hx : x < 2 ^ N) :
     rw [hlo, hsh, pop64_eq (Nat.mod_lt x (by positivity)), pop64_eq hdiv_lt]
 
 
-def MASK128 : Nat := 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+def q86 : Nat := 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
 /-! ### Grid mask builders and SWAR search definitions -/
 
-def mkRowMaskGo (w row : Nat) : Nat → Nat → Nat → Nat
+def q46 (w row : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
-  | c + 1, j, acc => mkRowMaskGo w row c (j + 1) (acc ||| (1 <<< (row * w + j)))
+  | c + 1, j, acc => q46 w row c (j + 1) (acc ||| (1 <<< (row * w + j)))
 
-def mkColMaskGo (w col : Nat) : Nat → Nat → Nat → Nat
+def q60 (w col : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
-  | r + 1, i, acc => mkColMaskGo w col r (i + 1) (acc ||| (1 <<< (i * w + col)))
+  | r + 1, i, acc => q60 w col r (i + 1) (acc ||| (1 <<< (i * w + col)))
 
-def mkWinMaskR (w r0 c0 cLen : Nat) : Nat → Nat → Nat → Nat
+def q62 (w r0 c0 cLen : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | rk + 1, i, acc =>
-    let rowBits := mkRowMaskGo w i cLen c0 0
-    mkWinMaskR w r0 c0 cLen rk (i + 1) (acc ||| rowBits)
+    let rowBits := q46 w i cLen c0 0
+    q62 w r0 c0 cLen rk (i + 1) (acc ||| rowBits)
 
-def cellWincGoC (k l i j r0 : Nat) : Nat → Nat → Nat → Nat
+def q111 (k l i j r0 : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | ck + 1, c0, acc =>
     let acc1 := match Nat.ble c0 j && Nat.blt j (c0 + 3 + l) with
       | true => acc ||| (1 <<< ((r0 * 4 + c0) * 4))
       | false => acc
-    cellWincGoC k l i j r0 ck (c0 + 1) acc1
+    q111 k l i j r0 ck (c0 + 1) acc1
 
-def cellWincGoR (k l i j : Nat) : Nat → Nat → Nat → Nat
+def q97 (k l i j : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | rk + 1, r0, acc =>
     let acc1 := match Nat.ble r0 i && Nat.blt i (r0 + 3 + k) with
-      | true => cellWincGoC k l i j r0 4 0 acc
+      | true => q111 k l i j r0 4 0 acc
       | false => acc
-    cellWincGoR k l i j rk (r0 + 1) acc1
+    q97 k l i j rk (r0 + 1) acc1
 
-def cellEntry (l k q : Nat) : Nat × Nat :=
+def q42 (l k q : Nat) : Nat × Nat :=
   let h := 6 + k
   let w := 6 + l
   match Nat.blt q (h * w) with
@@ -1723,65 +1718,65 @@ def cellEntry (l k q : Nat) : Nat × Nat :=
   | true =>
     let i := q / w
     let j := q % w
-    let wq := cellWincGoR k l i j 4 0 0
+    let wq := q97 k l i j 4 0 0
     let bU := match Nat.blt 0 i with | true => 1 <<< ((i - 1) * w + j) | false => 0
     let bD := match Nat.blt (i + 1) h with | true => 1 <<< ((i + 1) * w + j) | false => 0
     let bL := match Nat.blt 0 j with | true => 1 <<< (i * w + (j - 1)) | false => 0
     let bR := match Nat.blt (j + 1) w with | true => 1 <<< (i * w + (j + 1)) | false => 0
     (wq, bU ||| bD ||| bL ||| bR)
 
-def mkNotRightMask (h w : Nat) : Nat → Nat → Nat
+def q18 (h w : Nat) : Nat → Nat → Nat
   | 0, acc => acc
-  | i + 1, acc => mkNotRightMask h w i (acc ||| mkRowMaskGo w i (w - 1) 0 0)
+  | i + 1, acc => q18 h w i (acc ||| q46 w i (w - 1) 0 0)
 
-def mkAllowDownOne (h w allM rgap : Nat) : Nat → Nat → Nat → Nat
+def q33 (h w allM rgap : Nat) : Nat → Nat → Nat → Nat
   | 0, _, cut => allM ^^^ cut
   | gk + 1, g, cut =>
     let cut1 := match Nat.beq ((rgap >>> g) &&& 1) 1 with
-      | true => cut ||| mkRowMaskGo w (2 + g) w 0 0
+      | true => cut ||| q46 w (2 + g) w 0 0
       | false => cut
-    mkAllowDownOne h w allM rgap gk (g + 1) cut1
+    q33 h w allM rgap gk (g + 1) cut1
 
-def mkAllowDownList (h w k allM : Nat) : Nat → List (Nat × Nat) → List (Nat × Nat)
+def q55 (h w k allM : Nat) : Nat → List (Nat × Nat) → List (Nat × Nat)
   | 0, acc => acc
   | rg + 1, acc =>
     let zr := pop64 rg
-    let ad := mkAllowDownOne h w allM rg (k + 1) 0 0
-    mkAllowDownList h w k allM rg ((zr, ad) :: acc)
+    let ad := q33 h w allM rg (k + 1) 0 0
+    q55 h w k allM rg ((zr, ad) :: acc)
 
-def mkAllowRightOne (h w notR cgap : Nat) : Nat → Nat → Nat → Nat
+def q29 (h w notR cgap : Nat) : Nat → Nat → Nat → Nat
   | 0, _, cut => notR &&& (notR ^^^ (notR &&& cut))
   | gk + 1, g, cut =>
     let cut1 := match Nat.beq ((cgap >>> g) &&& 1) 1 with
-      | true => cut ||| mkColMaskGo w (2 + g) h 0 0
+      | true => cut ||| q60 w (2 + g) h 0 0
       | false => cut
-    mkAllowRightOne h w notR cgap gk (g + 1) cut1
+    q29 h w notR cgap gk (g + 1) cut1
 
-def mkAllowRightList (h w l notR : Nat) : Nat → List (Nat × Nat) → List (Nat × Nat)
+def q49 (h w l notR : Nat) : Nat → List (Nat × Nat) → List (Nat × Nat)
   | 0, acc => acc
   | cg + 1, acc =>
     let zc := pop64 cg
-    let ar := mkAllowRightOne h w notR cg (l + 1) 0 0
-    mkAllowRightList h w l notR cg ((zc, ar) :: acc)
+    let ar := q29 h w notR cg (l + 1) 0 0
+    q49 h w l notR cg ((zc, ar) :: acc)
 
-def mkReqRows (w : Nat) : Nat → Nat → List Nat
+def q87 (w : Nat) : Nat → Nat → List Nat
   | 0, _ => []
-  | rk + 1, i => mkRowMaskGo w i w 0 0 :: mkReqRows w rk (i + 1)
+  | rk + 1, i => q46 w i w 0 0 :: q87 w rk (i + 1)
 
-def mkReqCols (h w : Nat) : Nat → Nat → List Nat
+def q88 (h w : Nat) : Nat → Nat → List Nat
   | 0, _ => []
-  | ck + 1, j => mkColMaskGo w j h 0 0 :: mkReqCols h w ck (j + 1)
+  | ck + 1, j => q60 w j h 0 0 :: q88 h w ck (j + 1)
 
 def appendL {α : Type} : List α → List α → List α
   | [], ys => ys
   | x :: xs, ys => x :: appendL xs ys
 
-def mkWinListGo (w k l : Nat) : Nat → Nat → List (Nat × Nat)
+def q98 (w k l : Nat) : Nat → Nat → List (Nat × Nat)
   | 0, _ => []
   | wk + 1, wi =>
     let r0 := wi / 4
     let c0 := wi % 4
-    (wi * 4, mkWinMaskR w r0 c0 (3 + l) (3 + k) r0 0) :: mkWinListGo w k l wk (wi + 1)
+    (wi * 4, q62 w r0 c0 (3 + l) (3 + k) r0 0) :: q98 w k l wk (wi + 1)
 
 structure SWARCtx where
   h : Nat
@@ -1789,32 +1784,32 @@ structure SWARCtx where
   allMask : Nat
   notRight6 : Nat
   mode6 : Bool
-  cellTree : ArrTree (Nat × Nat)
-  winTree : ArrTree Nat
+  cellTree : q23 (Nat × Nat)
+  winTree : q23 Nat
   winList : List (Nat × Nat)
   reqMasks : List Nat
   allowR : List (Nat × Nat)
   allowD : List (Nat × Nat)
 
-def withSWARCtx {α : Type} (l k : Nat) (mode6 : Bool) (cont : SWARCtx → α) : α :=
-  withNat (6 + k) fun h =>
-  withNat (6 + l) fun w =>
-  withNat ((1 <<< (h * w)) - 1) fun allM =>
-  withNat (mkNotRightMask h w h 0) fun notR =>
-  withStrictArrTree (0, 0) fvPair (buildArrTree (cellEntry l k) 7 0 1) fun cTree =>
-  let winFn := fun wi => mkWinMaskR w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
-  withStrictArrTree 0 fvNat (buildArrTree winFn 4 0 1) fun wTree =>
-  withPairList (mkWinListGo w k l 16 0) fun wList =>
-  withNatList (appendL (mkReqRows w k 3) (mkReqCols h w l 3)) fun rList =>
-  withPairList (mkAllowRightList h w l notR (1 <<< (l + 1)) []) fun arList =>
-  withPairList (mkAllowDownList h w k allM (1 <<< (k + 1)) []) fun adList =>
+def q112 {α : Type} (l k : Nat) (mode6 : Bool) (cont : SWARCtx → α) : α :=
+  q32 (6 + k) fun h =>
+  q32 (6 + l) fun w =>
+  q32 ((1 <<< (h * w)) - 1) fun allM =>
+  q32 (q18 h w h 0) fun notR =>
+  q53 (0, 0) fvPair (q59 (q42 l k) 7 0 1) fun cTree =>
+  let winFn := fun wi => q62 w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
+  q53 0 fvNat (q59 winFn 4 0 1) fun wTree =>
+  q100 (q98 w k l 16 0) fun wList =>
+  withNatList (appendL (q87 w k 3) (q88 h w l 3)) fun rList =>
+  q100 (q49 h w l notR (1 <<< (l + 1)) []) fun arList =>
+  q100 (q55 h w k allM (1 <<< (k + 1)) []) fun adList =>
   cont {
     h := h, w := w, allMask := allM, notRight6 := notR, mode6 := mode6,
     cellTree := cTree, winTree := wTree, winList := wList, reqMasks := rList,
     allowR := arList, allowD := adList
   }
 
-def forbidHit4 : Nat → Nat → ArrTree Nat → Nat → Nat
+def q106 : Nat → Nat → q23 Nat → Nat → Nat
   | 0, _, _, nf => nf
   | fuel + 1, hit4, winTree, nf =>
     match Nat.beq hit4 0 with
@@ -1823,21 +1818,21 @@ def forbidHit4 : Nat → Nat → ArrTree Nat → Nat → Nat
       let prev := hit4 &&& (hit4 - 1)
       let lsb := hit4 - prev
       let wi := ctz64 lsb >>> 2
-      withNat (nf ||| ArrTree.get 0 4 winTree wi) fun nf1 =>
-      forbidHit4 fuel prev winTree nf1
+      q32 (nf ||| q23.get 0 4 winTree wi) fun nf1 =>
+      q106 fuel prev winTree nf1
 
 def addCell {α : Type} (ctx : SWARCtx) (chosen forb wsum isoMask q lsb : Nat)
     (cont : Nat → Nat → Nat → Nat → α) : α :=
-  let (wq, nbm_q) := ArrTree.get (0, 0) 7 ctx.cellTree q
-  withNat (wsum + wq) fun nw =>
-  let hit4 := nw &&& TARGET16 &&& (TARGET16 ^^^ (wsum &&& TARGET16))
-  withNat (forbidHit4 16 hit4 ctx.winTree (forb ||| lsb)) fun nf =>
+  let (wq, nbm_q) := q23.get (0, 0) 7 ctx.cellTree q
+  q32 (wsum + wq) fun nw =>
+  let hit4 := nw &&& q93 &&& (q93 ^^^ (wsum &&& q93))
+  q32 (q106 16 hit4 ctx.winTree (forb ||| lsb)) fun nf =>
   let addIso := match Nat.beq (chosen &&& nbm_q) 0 with | true => lsb | false => 0
-  withNat ((isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| addIso) fun niso =>
-  withNat (chosen ||| lsb) fun nc =>
+  q32 ((isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| addIso) fun niso =>
+  q32 (chosen ||| lsb) fun nc =>
   cont nc nf nw niso
 
-def findIsoSWAR (ctx : SWARCtx) (notForb : Nat) : Nat → Nat → Nat → Nat → Nat × Nat
+def q64 (ctx : SWARCtx) (notForb : Nat) : Nat → Nat → Nat → Nat → Nat × Nat
   | 0, _, bestAv, bestLen => (bestAv, bestLen)
   | fuel + 1, tmp, bestAv, bestLen =>
     match Nat.beq tmp 0 with
@@ -1845,94 +1840,94 @@ def findIsoSWAR (ctx : SWARCtx) (notForb : Nat) : Nat → Nat → Nat → Nat �
     | false =>
       let prev := tmp &&& (tmp - 1)
       let p := ctz128 (tmp - prev)
-      let (_, nbm_p) := ArrTree.get (0, 0) 7 ctx.cellTree p
-      withNat (nbm_p &&& notForb) fun av =>
+      let (_, nbm_p) := q23.get (0, 0) 7 ctx.cellTree p
+      q32 (nbm_p &&& notForb) fun av =>
       match Nat.beq av 0 with
       | true => (0, 0)
       | false =>
         match Nat.beq (av &&& (av - 1)) 0 with
         | true => (av, 1)
         | false =>
-          withNat (pop128 av) fun c =>
+          q32 (q75 av) fun c =>
           match Nat.blt c bestLen with
-          | true => findIsoSWAR ctx notForb fuel prev av c
-          | false => findIsoSWAR ctx notForb fuel prev bestAv bestLen
+          | true => q64 ctx notForb fuel prev av c
+          | false => q64 ctx notForb fuel prev bestAv bestLen
 
-def findReqSWAR (chosen notForb : Nat) : List Nat → Nat → Nat → Nat × Nat
+def q73 (chosen notForb : Nat) : List Nat → Nat → Nat → Nat × Nat
   | [], bestAv, bestTake => (bestAv, bestTake)
   | rm :: rest, bestAv, bestTake =>
     match Nat.beq (chosen &&& rm) 0 with
-    | false => findReqSWAR chosen notForb rest bestAv bestTake
+    | false => q73 chosen notForb rest bestAv bestTake
     | true =>
-      withNat (rm &&& notForb) fun av =>
+      q32 (rm &&& notForb) fun av =>
       match Nat.beq av 0 with
       | true => (0, 0)
       | false =>
         match Nat.beq (av &&& (av - 1)) 0 with
         | true => (av, 1)
         | false =>
-          withNat (pop128 av) fun c =>
+          q32 (q75 av) fun c =>
           match Nat.blt c bestTake with
-          | true => findReqSWAR chosen notForb rest av c
-          | false => findReqSWAR chosen notForb rest bestAv bestTake
+          | true => q73 chosen notForb rest av c
+          | false => q73 chosen notForb rest bestAv bestTake
 
-def findWinSWAR (notForb wsum : Nat) : List (Nat × Nat) → Nat → Nat → Nat × Nat
+def q65 (notForb wsum : Nat) : List (Nat × Nat) → Nat → Nat → Nat × Nat
   | [], bestAv, bestTake => (bestAv, bestTake)
   | (sh, wm) :: rest, bestAv, bestTake =>
     let cnt := (wsum >>> sh) &&& 15
     match Nat.blt cnt 4 with
-    | false => findWinSWAR notForb wsum rest bestAv bestTake
+    | false => q65 notForb wsum rest bestAv bestTake
     | true =>
       let need := 4 - cnt
-      withNat (wm &&& notForb) fun av =>
-      withNat (pop128 av) fun c =>
+      q32 (wm &&& notForb) fun av =>
+      q32 (q75 av) fun c =>
       match Nat.blt c need with
       | true => (0, 0)
       | false =>
-        withNat (c - need + 1) fun tk =>
+        q32 (c - need + 1) fun tk =>
         match Nat.beq tk 1 with
         | true => (av, 1)
         | false =>
           match Nat.blt tk bestTake with
-          | true => findWinSWAR notForb wsum rest av tk
-          | false => findWinSWAR notForb wsum rest bestAv bestTake
+          | true => q65 notForb wsum rest av tk
+          | false => q65 notForb wsum rest bestAv bestTake
 
-def checkReqAll (chosen : Nat) : List Nat → Bool
+def q83 (chosen : Nat) : List Nat → Bool
   | [] => true
   | rm :: rest =>
     match Nat.beq (chosen &&& rm) 0 with
     | true => false
-    | false => checkReqAll chosen rest
+    | false => q83 chosen rest
 
-def checkCorners (h w chosen : Nat) : Bool :=
+def q89 (h w chosen : Nat) : Bool :=
   let c0 := !(Nat.beq (chosen &&& 1) 0 && Nat.beq ((chosen >>> 1) &&& 1) 1 && Nat.beq ((chosen >>> w) &&& 1) 1)
   let c1 := !(Nat.beq ((chosen >>> (w - 1)) &&& 1) 0 && Nat.beq ((chosen >>> (w - 2)) &&& 1) 1 && Nat.beq ((chosen >>> (2 * w - 1)) &&& 1) 1)
   let c2 := !(Nat.beq ((chosen >>> ((h - 1) * w)) &&& 1) 0 && Nat.beq ((chosen >>> ((h - 1) * w + 1)) &&& 1) 1 && Nat.beq ((chosen >>> ((h - 2) * w)) &&& 1) 1)
   let c3 := !(Nat.beq ((chosen >>> (h * w - 1)) &&& 1) 0 && Nat.beq ((chosen >>> (h * w - 2)) &&& 1) 1 && Nat.beq ((chosen >>> ((h - 1) * w - 1)) &&& 1) 1)
   c0 && c1 && c2 && c3
 
-def evalAllowD (w vpBase needV zc : Nat) : List (Nat × Nat) → Nat → Nat
+def q20 (w vpBase needV zc : Nat) : List (Nat × Nat) → Nat → Nat
   | [], acc => acc
   | (zr, ad) :: rest, acc =>
     let vp := vpBase &&& ad
     let hasV := vp ||| (vp <<< w)
     match Nat.beq (needV &&& (needV ^^^ (needV &&& hasV))) 0 with
-    | false => evalAllowD w vpBase needV zc rest acc
+    | false => q20 w vpBase needV zc rest acc
     | true =>
       match acc + (1 <<< (128 * (zr * 6 + zc))) with
-      | 0 => evalAllowD w vpBase needV zc rest 0
-      | p + 1 => evalAllowD w vpBase needV zc rest (p + 1)
+      | 0 => q20 w vpBase needV zc rest 0
+      | p + 1 => q20 w vpBase needV zc rest (p + 1)
 
-def evalAllowR (w chosen vpBase hpBase : Nat) (allowD : List (Nat × Nat)) : List (Nat × Nat) → Nat → Nat
+def q36 (w chosen vpBase hpBase : Nat) (allowD : List (Nat × Nat)) : List (Nat × Nat) → Nat → Nat
   | [], acc => acc
   | (zc, ar) :: rest, acc =>
     let hp := hpBase &&& ar
     let hasH := hp ||| (hp <<< 1)
-    withNat (chosen &&& (chosen ^^^ (chosen &&& hasH))) fun needV =>
-    withNat (evalAllowD w vpBase needV zc allowD acc) fun acc1 =>
-    evalAllowR w chosen vpBase hpBase allowD rest acc1
+    q32 (chosen &&& (chosen ^^^ (chosen &&& hasH))) fun needV =>
+    q32 (q20 w vpBase needV zc allowD acc) fun acc1 =>
+    q36 w chosen vpBase hpBase allowD rest acc1
 
-def evalLeaf (ctx : SWARCtx) (chosen acc : Nat) : Nat :=
+def q37 (ctx : SWARCtx) (chosen acc : Nat) : Nat :=
   match ctx.mode6 with
   | true =>
     let comp := ctx.allMask ^^^ chosen
@@ -1943,11 +1938,11 @@ def evalLeaf (ctx : SWARCtx) (chosen acc : Nat) : Nat :=
     | true => match acc + 1 with | 0 => 0 | p + 1 => p + 1
     | false => acc
   | false =>
-    withNat (chosen &&& (chosen >>> ctx.w)) fun vpBase =>
-    withNat (chosen &&& (chosen >>> 1)) fun hpBase =>
-    evalAllowR ctx.w chosen vpBase hpBase ctx.allowD ctx.allowR acc
+    q32 (chosen &&& (chosen >>> ctx.w)) fun vpBase =>
+    q32 (chosen &&& (chosen >>> 1)) fun hpBase =>
+    q36 ctx.w chosen vpBase hpBase ctx.allowD ctx.allowR acc
 
-def branchBits (ctx : SWARCtx) (step : Nat → Nat → Nat → Nat → Nat → Nat)
+def q76 (ctx : SWARCtx) (step : Nat → Nat → Nat → Nat → Nat → Nat)
     (chosen wsum isoMask : Nat) : Nat → Nat → Nat → Nat → Nat
   | 0, _, _, acc => acc
   | k + 1, av, fcur, acc =>
@@ -1955,90 +1950,90 @@ def branchBits (ctx : SWARCtx) (step : Nat → Nat → Nat → Nat → Nat → N
     | true => acc
     | false =>
       let prev := av &&& (av - 1)
-      withNat (av - prev) fun lsb =>
+      q32 (av - prev) fun lsb =>
       let q := ctz128 lsb
       addCell ctx chosen fcur wsum isoMask q lsb fun nc nf nw niso =>
-      withNat (step nc nf nw niso acc) fun acc1 =>
-      withNat (fcur ||| lsb) fun nfcur =>
-      branchBits ctx step chosen wsum isoMask k prev nfcur acc1
+      q32 (step nc nf nw niso acc) fun acc1 =>
+      q32 (fcur ||| lsb) fun nfcur =>
+      q76 ctx step chosen wsum isoMask k prev nfcur acc1
 
-def swarSearch (ctx : SWARCtx) : Nat → Nat → Nat → Nat → Nat → Nat → Nat
+def q56 (ctx : SWARCtx) : Nat → Nat → Nat → Nat → Nat → Nat → Nat
   | 0, _, _, _, _, acc => acc
   | fuel + 1, chosen, forb, wsum, isoMask, acc =>
-    withNat (ctx.allMask ^^^ forb) fun notForb =>
+    q32 (ctx.allMask ^^^ forb) fun notForb =>
     match Nat.beq isoMask 0 with
     | false =>
-      match findIsoSWAR ctx notForb 16 isoMask 0 999 with
+      match q64 ctx notForb 16 isoMask 0 999 with
       | (_, 0) => acc
-      | (bAv, bLen) => branchBits ctx (swarSearch ctx fuel) chosen wsum isoMask bLen bAv forb acc
+      | (bAv, bLen) => q76 ctx (q56 ctx fuel) chosen wsum isoMask bLen bAv forb acc
     | true =>
-      match Nat.beq wsum TARGET16 with
+      match Nat.beq wsum q93 with
       | true =>
-        match checkReqAll chosen ctx.reqMasks && checkCorners ctx.h ctx.w chosen with
-        | true => evalLeaf ctx chosen acc
+        match q83 chosen ctx.reqMasks && q89 ctx.h ctx.w chosen with
+        | true => q37 ctx chosen acc
         | false => acc
       | false =>
-        match findReqSWAR chosen notForb ctx.reqMasks 0 999 with
+        match q73 chosen notForb ctx.reqMasks 0 999 with
         | (_, 0) => acc
-        | (av1, 1) => branchBits ctx (swarSearch ctx fuel) chosen wsum isoMask 1 av1 forb acc
+        | (av1, 1) => q76 ctx (q56 ctx fuel) chosen wsum isoMask 1 av1 forb acc
         | (avR, tkR) =>
-          match findWinSWAR notForb wsum ctx.winList avR tkR with
+          match q65 notForb wsum ctx.winList avR tkR with
           | (_, 0) => acc
-          | (bAv, bTk) => branchBits ctx (swarSearch ctx fuel) chosen wsum isoMask bTk bAv forb acc
+          | (bAv, bTk) => q76 ctx (q56 ctx fuel) chosen wsum isoMask bTk bAv forb acc
 
-def count6Fast : Nat :=
-  withSWARCtx 0 0 true fun ctx =>
-  swarSearch ctx 128 0 0 0 0 0
+def q117 : Nat :=
+  q112 0 0 true fun ctx =>
+  q56 ctx 128 0 0 0 0 0
 
-def klPacked (l k : Nat) : Nat :=
-  withSWARCtx l k false fun ctx =>
-  swarSearch ctx 128 0 0 0 0 0
+def q7 (l k : Nat) : Nat :=
+  q112 l k false fun ctx =>
+  q56 ctx 128 0 0 0 0 0
 
-/-! ### Generic slot packing `packSlots W M f` -/
+/-! ### Generic slot packing `q12 W M f` -/
 
-def packSlots (W M : ℕ) (f : ℕ → ℕ) : ℕ :=
+def q12 (W M : ℕ) (f : ℕ → ℕ) : ℕ :=
   ∑ m ∈ range M, f m * 2 ^ (W * m)
 
-lemma packSlots_zero (W M : ℕ) : packSlots W M (fun _ => 0) = 0 := by
-  simp [packSlots]
+lemma packSlots_zero (W M : ℕ) : q12 W M (fun _ => 0) = 0 := by
+  simp [q12]
 
 lemma packSlots_add (W M : ℕ) (f g : ℕ → ℕ) :
-    packSlots W M f + packSlots W M g = packSlots W M (fun m => f m + g m) := by
-  simp only [packSlots, ← sum_add_distrib, add_mul]
+    q12 W M f + q12 W M g = q12 W M (fun m => f m + g m) := by
+  simp only [q12, ← sum_add_distrib, add_mul]
 
-lemma packSlots_sum {ι : Type*} (W M : ℕ) (s : Finset ι) (g : ι → ℕ → ℕ) :
-    (∑ x ∈ s, packSlots W M (g x)) = packSlots W M (fun m => ∑ x ∈ s, g x m) := by
+lemma q121 {ι : Type*} (W M : ℕ) (s : Finset ι) (g : ι → ℕ → ℕ) :
+    (∑ x ∈ s, q12 W M (g x)) = q12 W M (fun m => ∑ x ∈ s, g x m) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [packSlots]
+  | empty => simp [q12]
   | insert a s ha ih =>
     rw [sum_insert ha, ih, packSlots_add]
     congr 1; ext m; rw [sum_insert ha]
 
-lemma packSlots_lt {W M : ℕ} {f : ℕ → ℕ} (hf : ∀ m < M, f m < 2 ^ W) :
-    packSlots W M f < 2 ^ (W * M) := by
+lemma q116 {W M : ℕ} {f : ℕ → ℕ} (hf : ∀ m < M, f m < 2 ^ W) :
+    q12 W M f < 2 ^ (W * M) := by
   induction M with
-  | zero => simp [packSlots]
+  | zero => simp [q12]
   | succ M ih =>
-    rw [packSlots, sum_range_succ, mul_add, mul_one, pow_add]
+    rw [q12, sum_range_succ, mul_add, mul_one, pow_add]
     have ih0 := ih (fun m hm => hf m (by omega))
     have hfM := hf M (Nat.lt_succ_self M)
-    calc packSlots W M f + f M * 2 ^ (W * M)
+    calc q12 W M f + f M * 2 ^ (W * M)
       _ < 2 ^ (W * M) + f M * 2 ^ (W * M) := by omega
       _ = (1 + f M) * 2 ^ (W * M) := by ring
       _ ≤ 2 ^ W * 2 ^ (W * M) := Nat.mul_le_mul_right _ (by omega)
       _ = 2 ^ (W * M) * 2 ^ W := mul_comm _ _
 
-lemma extract_packSlots {W M : ℕ} {f : ℕ → ℕ} (hf : ∀ m < M, f m < 2 ^ W)
+lemma q39 {W M : ℕ} {f : ℕ → ℕ} (hf : ∀ m < M, f m < 2 ^ W)
     {idx : ℕ} (hidx : idx < M) :
-    ((packSlots W M f >>> (W * idx)) &&& (2 ^ W - 1)) = f idx := by
+    ((q12 W M f >>> (W * idx)) &&& (2 ^ W - 1)) = f idx := by
   rw [Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
   induction M with
   | zero => omega
   | succ M ih =>
-    have hlo : packSlots W M f < 2 ^ (W * M) := packSlots_lt (fun m hm => hf m (by omega))
-    rw [packSlots, sum_range_succ]
-    change (packSlots W M f + f M * 2 ^ (W * M)) / 2 ^ (W * idx) % 2 ^ W = f idx
+    have hlo : q12 W M f < 2 ^ (W * M) := q116 (fun m hm => hf m (by omega))
+    rw [q12, sum_range_succ]
+    change (q12 W M f + f M * 2 ^ (W * M)) / 2 ^ (W * idx) % 2 ^ W = f idx
     by_cases heq : idx = M
     · subst heq
       rw [mul_comm (f idx), Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
@@ -2057,22 +2052,22 @@ lemma extract_packSlots {W M : ℕ} {f : ℕ → ℕ} (hf : ∀ m < M, f m < 2 ^
       rw [hpow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.add_mul_mod_self_left]
       exact ih (fun m hm => hf m (by omega)) hlt
 
-lemma testBit_packSlots4 {f : ℕ → ℕ} (hf : ∀ m < 16, f m < 16) (b : ℕ) :
-    (packSlots 4 16 f).testBit b = (decide (b < 64) && (f (b / 4)).testBit (b % 4)) := by
+lemma q77 {f : ℕ → ℕ} (hf : ∀ m < 16, f m < 16) (b : ℕ) :
+    (q12 4 16 f).testBit b = (decide (b < 64) && (f (b / 4)).testBit (b % 4)) := by
   by_cases hb : b < 64
   · have hlt16 : b / 4 < 16 := by omega
     have hr4 : b % 4 < 4 := Nat.mod_lt _ (by decide)
     have hb_eq : b = 4 * (b / 4) + b % 4 := by omega
-    have hex := extract_packSlots (W := 4) (M := 16) (by simpa using hf) hlt16
+    have hex := q39 (W := 4) (M := 16) (by simpa using hf) hlt16
     rw [decide_eq_true hb, Bool.true_and, ← hex]
     conv_lhs => rw [hb_eq, ← Nat.testBit_shiftRight]
     rw [Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow, decide_eq_true hr4, Bool.true_and]
   · rw [decide_eq_false hb, Bool.false_and]
-    have hlt64 : packSlots 4 16 f < 2 ^ 64 := by
-      simpa using packSlots_lt (W := 4) (M := 16) (by simpa using hf)
+    have hlt64 : q12 4 16 f < 2 ^ 64 := by
+      simpa using q116 (W := 4) (M := 16) (by simpa using hf)
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hlt64 (Nat.pow_le_pow_right (by omega) (by omega)))
 
-lemma target16_eq_packSlots : TARGET16 = packSlots 4 16 (fun _ => 4) := by decide
+lemma q81 : q93 = q12 4 16 (fun _ => 4) := by decide
 
 @[simp] lemma nat_blt_eq (a b : ℕ) : Nat.blt a b = decide (a < b) := by
   cases h : Nat.blt a b
@@ -2086,14 +2081,14 @@ lemma target16_eq_packSlots : TARGET16 = packSlots 4 16 (fun _ => 4) := by decid
 
 /-! ### BitCard helper lemmas -/
 
-lemma bitCard_le (N x : ℕ) : bitCard N x ≤ N :=
+lemma q118 (N x : ℕ) : q3 N x ≤ N :=
   (card_filter_le _ _).trans (by simp)
 
-lemma bitCard_zero (N : ℕ) : bitCard N 0 = 0 := by simp [bitCard]
+lemma q78 (N : ℕ) : q3 N 0 = 0 := by simp [q3]
 
-lemma bitCard_xor_bit {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = true) :
-    bitCard N x = bitCard N (x ^^^ (1 <<< q)) + 1 := by
-  unfold bitCard
+lemma q95 {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = true) :
+    q3 N x = q3 N (x ^^^ (1 <<< q)) + 1 := by
+  unfold q3
   have hmem : q ∈ (range N).filter (fun i => x.testBit i = true) :=
     mem_filter.mpr ⟨mem_range.mpr hq, hxq⟩
   have herase : ((range N).filter fun i => (x ^^^ (1 <<< q)).testBit i = true) =
@@ -2108,8 +2103,8 @@ lemma bitCard_xor_bit {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = true) :
   have hpos : 0 < ((range N).filter fun i => x.testBit i = true).card := card_pos.mpr ⟨q, hmem⟩
   omega
 
-lemma bitCard_or_bit {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = false) :
-    bitCard N (x ||| (1 <<< q)) = bitCard N x + 1 := by
+lemma q119 {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = false) :
+    q3 N (x ||| (1 <<< q)) = q3 N x + 1 := by
   have htop : (x ||| (1 <<< q)).testBit q = true := by
     simp [Nat.testBit_or, Nat.one_shiftLeft]
   have hxor : (x ||| (1 <<< q)) ^^^ (1 <<< q) = x := by
@@ -2118,11 +2113,11 @@ lemma bitCard_or_bit {N x q : ℕ} (hq : q < N) (hxq : x.testBit q = false) :
     by_cases hiq : q = i
     · subst hiq; simp [hxq]
     · simp [hiq]
-  rw [bitCard_xor_bit hq htop, hxor]
+  rw [q95 hq htop, hxor]
 
 lemma bitCard_disjoint_or {N a b : ℕ} (hab : a &&& b = 0) :
-    bitCard N (a ||| b) = bitCard N a + bitCard N b := by
-  unfold bitCard
+    q3 N (a ||| b) = q3 N a + q3 N b := by
+  unfold q3
   have hdisj : Disjoint ((range N).filter fun i => a.testBit i = true)
       ((range N).filter fun i => b.testBit i = true) := by
     rw [disjoint_left]; intro i ha hb
@@ -2135,7 +2130,7 @@ lemma bitCard_disjoint_or {N a b : ℕ} (hab : a &&& b = 0) :
   tauto
 
 lemma bitCard_mono {N a b : ℕ} (hsub : ∀ i < N, a.testBit i = true → b.testBit i = true) :
-    bitCard N a ≤ bitCard N b := by
+    q3 N a ≤ q3 N b := by
   apply card_le_card
   intro i hi
   simp only [mem_filter, mem_range] at hi ⊢
@@ -2143,7 +2138,7 @@ lemma bitCard_mono {N a b : ℕ} (hsub : ∀ i < N, a.testBit i = true → b.tes
 
 lemma eq_of_submask_of_bitCard_eq {N a b : ℕ} (ha : a < 2 ^ N) (hb : b < 2 ^ N)
     (hsub : ∀ i < N, a.testBit i = true → b.testBit i = true)
-    (hcard : bitCard N b ≤ bitCard N a) : a = b := by
+    (hcard : q3 N b ≤ q3 N a) : a = b := by
   have hfsub : ((range N).filter fun i => a.testBit i = true) ⊆
       ((range N).filter fun i => b.testBit i = true) := by
     intro i hi; simp only [mem_filter, mem_range] at hi ⊢; exact ⟨hi.1, hsub i hi.1 hi.2⟩
@@ -2156,7 +2151,7 @@ lemma eq_of_submask_of_bitCard_eq {N a b : ℕ} (ha : a < 2 ^ N) (hb : b < 2 ^ N
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) (by omega))),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hb (Nat.pow_le_pow_right (by omega) (by omega)))]
 
-lemma lt_two_pow_of_testBit {N x : ℕ} (h : ∀ i, N ≤ i → x.testBit i = false) : x < 2 ^ N := by
+lemma q16 {N x : ℕ} (h : ∀ i, N ≤ i → x.testBit i = false) : x < 2 ^ N := by
   by_contra hge
   have hpos : 0 < 2 ^ N := Nat.two_pow_pos N
   have hx0 : x ≠ 0 := by omega
@@ -2167,26 +2162,26 @@ lemma lt_two_pow_of_testBit {N x : ℕ} (h : ∀ i, N ≤ i → x.testBit i = fa
 
 /-! ### Grid mask `testBit` characterizations -/
 
-lemma testBit_mkRowMaskGo (w row c j acc p : ℕ) :
-    (mkRowMaskGo w row c j acc).testBit p =
+lemma q68 (w row c j acc p : ℕ) :
+    (q46 w row c j acc).testBit p =
       (acc.testBit p || decide (row * w + j ≤ p ∧ p < row * w + j + c)) := by
   induction c generalizing j acc with
-  | zero => simp [mkRowMaskGo]
+  | zero => simp [q46]
   | succ c ih =>
-    simp only [mkRowMaskGo, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_assoc]
+    simp only [q46, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_assoc]
     congr 1
     rw [← Bool.decide_or]
     exact decide_eq_decide.mpr (by omega)
 
 lemma testBit_mkColMaskGo (w col r i acc p : ℕ) :
-    (mkColMaskGo w col r i acc).testBit p = true ↔
+    (q60 w col r i acc).testBit p = true ↔
       acc.testBit p = true ∨ ∃ u, i ≤ u ∧ u < i + r ∧ p = u * w + col := by
   induction r generalizing i acc with
   | zero =>
-    simp only [mkColMaskGo]
+    simp only [q60]
     exact ⟨fun h => Or.inl h, fun h => h.elim id (by rintro ⟨u, _, _, _⟩; omega)⟩
   | succ r ih =>
-    simp only [mkColMaskGo, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
+    simp only [q60, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
       Bool.or_eq_true, decide_eq_true_eq, or_assoc]
     refine or_congr_right ⟨?_, ?_⟩
     · rintro (h | ⟨u, hu1, hu2, rfl⟩)
@@ -2198,15 +2193,15 @@ lemma testBit_mkColMaskGo (w col r i acc p : ℕ) :
       · exact Or.inr ⟨u, by omega, by omega, rfl⟩
 
 lemma testBit_mkWinMaskR (w r0 c0 cLen rk i acc p : ℕ) :
-    (mkWinMaskR w r0 c0 cLen rk i acc).testBit p = true ↔
+    (q62 w r0 c0 cLen rk i acc).testBit p = true ↔
       acc.testBit p = true ∨
         ∃ u, i ≤ u ∧ u < i + rk ∧ u * w + c0 ≤ p ∧ p < u * w + c0 + cLen := by
   induction rk generalizing i acc with
   | zero =>
-    simp only [mkWinMaskR]
+    simp only [q62]
     exact ⟨fun h => Or.inl h, fun h => h.elim id (by rintro ⟨u, _, _, _⟩; omega)⟩
   | succ rk ih =>
-    simp only [mkWinMaskR, ih, Nat.testBit_or, testBit_mkRowMaskGo, Nat.zero_testBit,
+    simp only [q62, ih, Nat.testBit_or, q68, Nat.zero_testBit,
       Bool.false_or, Bool.or_eq_true, decide_eq_true_eq, or_assoc]
     refine or_congr_right ⟨?_, ?_⟩
     · rintro (⟨h1, h2⟩ | ⟨u, hu1, hu2, h1, h2⟩)
@@ -2217,17 +2212,17 @@ lemma testBit_mkWinMaskR (w r0 c0 cLen rk i acc p : ℕ) :
       · subst hui; exact Or.inl ⟨h1, h2⟩
       · exact Or.inr ⟨u, by omega, by omega, h1, h2⟩
 
-def inSkelWin (k l wi i j : ℕ) : Prop :=
+def q40 (k l wi i j : ℕ) : Prop :=
   wi / 4 ≤ i ∧ i < wi / 4 + 3 + k ∧ wi % 4 ≤ j ∧ j < wi % 4 + 3 + l
 
-instance (k l wi i j : ℕ) : Decidable (inSkelWin k l wi i j) := by
-  unfold inSkelWin; infer_instance
+instance (k l wi i j : ℕ) : Decidable (q40 k l wi i j) := by
+  unfold q40; infer_instance
 
-lemma testBit_winMask {k l wi p : ℕ} (_hwi : wi < 16) :
+lemma q57 {k l wi p : ℕ} (_hwi : wi < 16) :
     let w := 6 + l
     let h := 6 + k
-    (mkWinMaskR w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0).testBit p =
-      decide (p < h * w ∧ inSkelWin k l wi (p / w) (p % w)) := by
+    (q62 w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0).testBit p =
+      decide (p < h * w ∧ q40 k l wi (p / w) (p % w)) := by
   intro w h
   rw [Bool.eq_iff_iff, testBit_mkWinMaskR, decide_eq_true_iff]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or]
@@ -2254,21 +2249,21 @@ lemma testBit_winMask {k l wi p : ℕ} (_hwi : wi < 16) :
     · have := Nat.div_add_mod p w; linarith
 
 lemma winMask_lt {k l wi : ℕ} (hwi : wi < 16) :
-    mkWinMaskR (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0 < 2 ^ ((6 + k) * (6 + l)) := by
-  apply lt_two_pow_of_testBit; intro p hp
-  rw [testBit_winMask hwi]
+    q62 (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0 < 2 ^ ((6 + k) * (6 + l)) := by
+  apply q16; intro p hp
+  rw [q57 hwi]
   exact decide_eq_false (by omega)
 
 private lemma testBit_cellWincGoC (k l i j r0 ck c0 acc b : ℕ) :
-    (cellWincGoC k l i j r0 ck c0 acc).testBit b = true ↔
+    (q111 k l i j r0 ck c0 acc).testBit b = true ↔
       acc.testBit b = true ∨
         ∃ c, c0 ≤ c ∧ c < c0 + ck ∧ c ≤ j ∧ j < c + 3 + l ∧ b = (r0 * 4 + c) * 4 := by
   induction ck generalizing c0 acc with
   | zero =>
-    simp only [cellWincGoC]
+    simp only [q111]
     exact ⟨fun h => Or.inl h, fun h => h.elim id (by rintro ⟨c, _, _, _⟩; omega)⟩
   | succ ck ih =>
-    unfold cellWincGoC
+    unfold q111
     simp only [nat_ble_eq, nat_blt_eq, ← Bool.decide_and]
     by_cases hj : c0 ≤ j ∧ j < c0 + 3 + l
     · simp only [decide_eq_true hj, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
@@ -2289,16 +2284,16 @@ private lemma testBit_cellWincGoC (k l i j r0 ck c0 acc b : ℕ) :
         exact ⟨c, by omega, by omega, hc3, hc4, rfl⟩
 
 private lemma testBit_cellWincGoR (k l i j rk r0 acc b : ℕ) :
-    (cellWincGoR k l i j rk r0 acc).testBit b = true ↔
+    (q97 k l i j rk r0 acc).testBit b = true ↔
       acc.testBit b = true ∨
         ∃ r c, r0 ≤ r ∧ r < r0 + rk ∧ r ≤ i ∧ i < r + 3 + k ∧
           c < 4 ∧ c ≤ j ∧ j < c + 3 + l ∧ b = (r * 4 + c) * 4 := by
   induction rk generalizing r0 acc with
   | zero =>
-    simp only [cellWincGoR]
+    simp only [q97]
     exact ⟨fun h => Or.inl h, fun h => h.elim id (by rintro ⟨r, _, _, _, _⟩; omega)⟩
   | succ rk ih =>
-    unfold cellWincGoR
+    unfold q97
     simp only [nat_ble_eq, nat_blt_eq, ← Bool.decide_and]
     by_cases hi : r0 ≤ i ∧ i < r0 + 3 + k
     · simp only [decide_eq_true hi, ih, testBit_cellWincGoC, or_assoc]
@@ -2319,15 +2314,15 @@ private lemma testBit_cellWincGoR (k l i j rk r0 acc b : ℕ) :
         exact ⟨r, c, by omega, by omega, hr3, hr4, hc2, hc3, hc4, rfl⟩
 
 lemma cellWinc_eq_packSlots (k l i j : ℕ) :
-    cellWincGoR k l i j 4 0 0 =
-      packSlots 4 16 (fun wi => if inSkelWin k l wi i j then 1 else 0) := by
+    q97 k l i j 4 0 0 =
+      q12 4 16 (fun wi => if q40 k l wi i j then 1 else 0) := by
   apply Nat.eq_of_testBit_eq; intro b
-  rw [Bool.eq_iff_iff, testBit_cellWincGoR, testBit_packSlots4 (fun m _ => by split_ifs <;> omega)]
+  rw [Bool.eq_iff_iff, testBit_cellWincGoR, q77 (fun m _ => by split_ifs <;> omega)]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or, Bool.and_eq_true, decide_eq_true_eq]
   by_cases hb : b < 64
   · by_cases hmod : b % 4 = 0
-    · have h1 : (if inSkelWin k l (b / 4) i j then 1 else 0).testBit (b % 4) =
-          decide (inSkelWin k l (b / 4) i j) := by
+    · have h1 : (if q40 k l (b / 4) i j then 1 else 0).testBit (b % 4) =
+          decide (q40 k l (b / 4) i j) := by
         rw [hmod]; split_ifs with h <;> simp [h]
       rw [h1, decide_eq_true_iff]
       refine ⟨?_, ?_⟩
@@ -2337,7 +2332,7 @@ lemma cellWinc_eq_packSlots (k l i j : ℕ) :
         exact ⟨by omega, by omega, by omega, by omega, by omega⟩
       · rintro ⟨_, hw⟩
         exact ⟨b / 4 / 4, b / 4 % 4, Nat.zero_le _, by omega, hw.1, hw.2.1, by omega, hw.2.2.1, hw.2.2.2, by omega⟩
-    · have h0 : (if inSkelWin k l (b / 4) i j then 1 else 0).testBit (b % 4) = false := by
+    · have h0 : (if q40 k l (b / 4) i j then 1 else 0).testBit (b % 4) = false := by
         have hr : b % 4 = 1 ∨ b % 4 = 2 ∨ b % 4 = 3 := by omega
         rcases hr with h | h | h <;> rw [h] <;> split_ifs <;> decide
       simp only [h0, Bool.false_eq_true, and_false, iff_false]
@@ -2345,26 +2340,26 @@ lemma cellWinc_eq_packSlots (k l i j : ℕ) :
   · simp only [hb, false_and, iff_false]
     rintro ⟨r, c, _, hr2, _, _, hc2, _, _, rfl⟩; omega
 
-def GridAdj (w q p : ℕ) : Prop :=
+def q35 (w q p : ℕ) : Prop :=
   (q / w = p / w ∧ (q % w + 1 = p % w ∨ p % w + 1 = q % w)) ∨
   (q % w = p % w ∧ (q / w + 1 = p / w ∨ p / w + 1 = q / w))
 
-instance (w q p : ℕ) : Decidable (GridAdj w q p) := by unfold GridAdj; infer_instance
+instance (w q p : ℕ) : Decidable (q35 w q p) := by unfold q35; infer_instance
 
-lemma GridAdj_symm {w q p : ℕ} : GridAdj w q p ↔ GridAdj w p q := by
-  unfold GridAdj; tauto
+lemma GridAdj_symm {w q p : ℕ} : q35 w q p ↔ q35 w p q := by
+  unfold q35; tauto
 
-lemma GridAdj_irrefl (w q : ℕ) : ¬ GridAdj w q q := by
-  unfold GridAdj; omega
+lemma GridAdj_irrefl (w q : ℕ) : ¬ q35 w q q := by
+  unfold q35; omega
 
-lemma cellEntry_spec {l k q : ℕ} (hq : q < (6 + k) * (6 + l)) :
+lemma q102 {l k q : ℕ} (hq : q < (6 + k) * (6 + l)) :
     let h := 6 + k
     let w := 6 + l
-    (cellEntry l k q).1 = packSlots 4 16 (fun wi => if inSkelWin k l wi (q / w) (q % w) then 1 else 0) ∧
-    (cellEntry l k q).2 < 2 ^ (h * w) ∧
-    ∀ p, ((cellEntry l k q).2).testBit p = decide (p < h * w ∧ GridAdj w q p) := by
+    (q42 l k q).1 = q12 4 16 (fun wi => if q40 k l wi (q / w) (q % w) then 1 else 0) ∧
+    (q42 l k q).2 < 2 ^ (h * w) ∧
+    ∀ p, ((q42 l k q).2).testBit p = decide (p < h * w ∧ q35 w q p) := by
   intro h w
-  unfold cellEntry
+  unfold q42
   dsimp only
   have hlt_b : Nat.blt q ((6 + k) * (6 + l)) = true := Nat.blt_eq.mpr hq
   rw [hlt_b]
@@ -2373,7 +2368,7 @@ lemma cellEntry_spec {l k q : ℕ} (hq : q < (6 + k) * (6 + l)) :
       (match Nat.blt (q / w + 1) h with | true => 1 <<< ((q / w + 1) * w + q % w) | false => 0) |||
       (match Nat.blt 0 (q % w) with | true => 1 <<< (q / w * w + (q % w - 1)) | false => 0) |||
       (match Nat.blt (q % w + 1) w with | true => 1 <<< (q / w * w + (q % w + 1)) | false => 0)).testBit p =
-      decide (p < h * w ∧ GridAdj w q p) := by
+      decide (p < h * w ∧ q35 w q p) := by
     intro p
     have hw_pos : 0 < w := by omega
     have hqw_lt : q / w < h := Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact hq)
@@ -2424,87 +2419,87 @@ lemma cellEntry_spec {l k q : ℕ} (hq : q < (6 + k) * (6 + l)) :
       · exact Or.inl (Or.inl (Or.inr ⟨by omega, by conv_lhs => rw [hp_eq, ← hdr, ← hmc]⟩))
       · exact Or.inl (Or.inl (Or.inl ⟨by rw [← hdr]; exact Nat.succ_pos _, by rw [← hdr, Nat.add_sub_cancel, hmc, ← hp_eq]⟩))
   exact ⟨cellWinc_eq_packSlots k l (q / w) (q % w),
-    lt_two_pow_of_testBit (fun p hp => by rw [htb p]; exact decide_eq_false (by omega)),
+    q16 (fun p hp => by rw [htb p]; exact decide_eq_false (by omega)),
     htb⟩
 
 /-! ### Pure `SWARCtx` and `swarSearch_sound` -/
 
-def pureCtx (l k : Nat) (mode6 : Bool) : SWARCtx :=
+def q19 (l k : Nat) (mode6 : Bool) : SWARCtx :=
   let h := 6 + k
   let w := 6 + l
   let allM := (1 <<< (h * w)) - 1
-  let notR := mkNotRightMask h w h 0
-  let winFn := fun wi => mkWinMaskR w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
+  let notR := q18 h w h 0
+  let winFn := fun wi => q62 w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
   { h := h, w := w, allMask := allM, notRight6 := notR, mode6 := mode6,
-    cellTree := buildArrTree (cellEntry l k) 7 0 1,
-    winTree := buildArrTree winFn 4 0 1,
-    winList := mkWinListGo w k l 16 0,
-    reqMasks := appendL (mkReqRows w k 3) (mkReqCols h w l 3),
-    allowR := mkAllowRightList h w l notR (1 <<< (l + 1)) [],
-    allowD := mkAllowDownList h w k allM (1 <<< (k + 1)) [] }
+    cellTree := q59 (q42 l k) 7 0 1,
+    winTree := q59 winFn 4 0 1,
+    winList := q98 w k l 16 0,
+    reqMasks := appendL (q87 w k 3) (q88 h w l 3),
+    allowR := q49 h w l notR (1 <<< (l + 1)) [],
+    allowD := q55 h w k allM (1 <<< (k + 1)) [] }
 
 lemma withSWARCtx_eq {α : Type} (l k : Nat) (mode6 : Bool) (cont : SWARCtx → α) :
-    withSWARCtx l k mode6 cont = cont (pureCtx l k mode6) := by
-  simp [withSWARCtx, pureCtx]
+    q112 l k mode6 cont = cont (q19 l k mode6) := by
+  simp [q112, q19]
 
-def winMaskOf (l k wi : ℕ) : ℕ :=
-  mkWinMaskR (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
+def q4 (l k wi : ℕ) : ℕ :=
+  q62 (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
 
 lemma testBit_winMaskOf {l k wi p : ℕ} (hwi : wi < 16) :
-    (winMaskOf l k wi).testBit p =
-      decide (p < (6 + k) * (6 + l) ∧ inSkelWin k l wi (p / (6 + l)) (p % (6 + l))) :=
-  testBit_winMask (k := k) (l := l) hwi
+    (q4 l k wi).testBit p =
+      decide (p < (6 + k) * (6 + l) ∧ q40 k l wi (p / (6 + l)) (p % (6 + l))) :=
+  q57 (k := k) (l := l) hwi
 
-def nbmOf (l k q : ℕ) : ℕ := (cellEntry l k q).2
+def nbmOf (l k q : ℕ) : ℕ := (q42 l k q).2
 
-def ValidSkel (l k : ℕ) (mode6 : Bool) (S : ℕ) : Prop :=
-  let ctx := pureCtx l k mode6
+def q90 (l k : ℕ) (mode6 : Bool) (S : ℕ) : Prop :=
+  let ctx := q19 l k mode6
   let N := (6 + k) * (6 + l)
   S < 2 ^ N ∧
-  (∀ wi < 16, bitCard N (S &&& winMaskOf l k wi) = 4) ∧
+  (∀ wi < 16, q3 N (S &&& q4 l k wi) = 4) ∧
   (∀ q < N, S.testBit q = true → (S &&& nbmOf l k q) ≠ 0) ∧
   (∀ rm ∈ ctx.reqMasks, (S &&& rm) ≠ 0) ∧
-  checkCorners (6 + k) (6 + l) S = true
+  q89 (6 + k) (6 + l) S = true
 
 open Classical in
 noncomputable def ValidSet (l k : ℕ) (mode6 : Bool) (chosen forb : ℕ) : Finset ℕ :=
   (range (2 ^ ((6 + k) * (6 + l)))).filter fun S =>
-    ValidSkel l k mode6 S ∧ (S &&& forb) = chosen
+    q90 l k mode6 S ∧ (S &&& forb) = chosen
 
 lemma evalAllowD_linear (w vpBase needV zc : ℕ) (list : List (Nat × Nat)) (acc : ℕ) :
-    evalAllowD w vpBase needV zc list acc = acc + evalAllowD w vpBase needV zc list 0 := by
+    q20 w vpBase needV zc list acc = acc + q20 w vpBase needV zc list 0 := by
   induction list generalizing acc with
-  | nil => simp [evalAllowD]
+  | nil => simp [q20]
   | cons hd tl ih =>
     rcases hd with ⟨zr, ad⟩
-    unfold evalAllowD
+    unfold q20
     dsimp only
     cases hbeq : Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
     | false => exact ih acc
     | true =>
       dsimp only
       have hm (x : ℕ) : (match x with
-          | 0 => evalAllowD w vpBase needV zc tl 0
-          | p + 1 => evalAllowD w vpBase needV zc tl (p + 1)) = evalAllowD w vpBase needV zc tl x := by
+          | 0 => q20 w vpBase needV zc tl 0
+          | p + 1 => q20 w vpBase needV zc tl (p + 1)) = q20 w vpBase needV zc tl x := by
         cases x <;> rfl
       rw [hm, hm, ih (acc + _), ih (0 + _)]
       omega
 
 lemma evalAllowR_linear (w chosen vpBase hpBase : ℕ) (allowD list : List (Nat × Nat)) (acc : ℕ) :
-    evalAllowR w chosen vpBase hpBase allowD list acc =
-      acc + evalAllowR w chosen vpBase hpBase allowD list 0 := by
+    q36 w chosen vpBase hpBase allowD list acc =
+      acc + q36 w chosen vpBase hpBase allowD list 0 := by
   induction list generalizing acc with
-  | nil => simp [evalAllowR]
+  | nil => simp [q36]
   | cons hd tl ih =>
     rcases hd with ⟨zc, ar⟩
-    simp only [evalAllowR, withNat_eq]
-    rw [ih (evalAllowD _ _ _ _ _ acc), ih (evalAllowD _ _ _ _ _ 0),
+    simp only [q36, withNat_eq]
+    rw [ih (q20 _ _ _ _ _ acc), ih (q20 _ _ _ _ _ 0),
       evalAllowD_linear _ _ _ _ _ acc]
     omega
 
 lemma evalLeaf_linear (ctx : SWARCtx) (chosen acc : ℕ) :
-    evalLeaf ctx chosen acc = acc + evalLeaf ctx chosen 0 := by
-  unfold evalLeaf
+    q37 ctx chosen acc = acc + q37 ctx chosen 0 := by
+  unfold q37
   cases ctx.mode6 with
   | true =>
     dsimp only
@@ -2517,41 +2512,41 @@ lemma evalLeaf_linear (ctx : SWARCtx) (chosen acc : ℕ) :
 lemma ctz64_two_pow : ∀ b : Fin 64, ctz64 (1 <<< b.val) = b.val := by
   decide +kernel
 
-private lemma forbidHit4_spec {fuel hit4 nf : ℕ} {winTree : ArrTree Nat}
-    (hhit : hit4 < 2 ^ 64) (hcard : bitCard 64 hit4 ≤ fuel) (z : ℕ) :
-    (forbidHit4 fuel hit4 winTree nf).testBit z = true ↔
+private lemma forbidHit4_spec {fuel hit4 nf : ℕ} {winTree : q23 Nat}
+    (hhit : hit4 < 2 ^ 64) (hcard : q3 64 hit4 ≤ fuel) (z : ℕ) :
+    (q106 fuel hit4 winTree nf).testBit z = true ↔
       nf.testBit z = true ∨ ∃ b < 64, hit4.testBit b = true ∧
-        (ArrTree.get 0 4 winTree (b / 4)).testBit z = true := by
+        (q23.get 0 4 winTree (b / 4)).testBit z = true := by
   induction fuel generalizing hit4 nf with
   | zero =>
     have h0 : hit4 = 0 := by
       by_contra hne
-      obtain ⟨_, _, htb, _, _⟩ := lsb_spec hne (lt_of_lt_of_le hhit (by decide))
+      obtain ⟨_, _, htb, _, _⟩ := q110 hne (lt_of_lt_of_le hhit (by decide))
       set b := ctz128 (hit4 - (hit4 &&& (hit4 - 1)))
       have hb64 : b < 64 := by
         by_contra hge
         have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hhit (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
         rw [this] at htb; cases htb
-      have hpos : 0 < bitCard 64 hit4 := card_pos.mpr ⟨b, mem_filter.mpr ⟨mem_range.mpr hb64, htb⟩⟩
+      have hpos : 0 < q3 64 hit4 := card_pos.mpr ⟨b, mem_filter.mpr ⟨mem_range.mpr hb64, htb⟩⟩
       omega
-    subst h0; simp [forbidHit4]
+    subst h0; simp [q106]
   | succ fuel ih =>
-    unfold forbidHit4
+    unfold q106
     cases hbeq : Nat.beq hit4 0 with
     | true =>
       have h0 := Nat.eq_of_beq_eq_true hbeq
       subst h0; simp
     | false =>
       have hne := Nat.ne_of_beq_eq_false hbeq
-      obtain ⟨_, hlsb, htb0, hprev, hprev_lt⟩ := lsb_spec hne (lt_of_lt_of_le hhit (by decide))
+      obtain ⟨_, hlsb, htb0, hprev, hprev_lt⟩ := q110 hne (lt_of_lt_of_le hhit (by decide))
       set b0 := ctz128 (hit4 - (hit4 &&& (hit4 - 1))) with hb0_def
       have hb64 : b0 < 64 := by
         by_contra hge
         have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hhit (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
         rw [this] at htb0; cases htb0
       have hprev64 : hit4 &&& (hit4 - 1) < 2 ^ 64 := lt_of_lt_of_le hprev_lt hhit.le
-      have hcard_prev : bitCard 64 (hit4 &&& (hit4 - 1)) ≤ fuel := by
-        have := bitCard_xor_bit hb64 htb0
+      have hcard_prev : q3 64 (hit4 &&& (hit4 - 1)) ≤ fuel := by
+        have := q95 hb64 htb0
         rw [← hprev] at this; omega
       have hwi : ctz64 (hit4 - (hit4 &&& (hit4 - 1))) >>> 2 = b0 / 4 := by
         rw [hlsb, ctz64_two_pow ⟨b0, hb64⟩, Nat.shiftRight_eq_div_pow]
@@ -2573,46 +2568,46 @@ private lemma forbidHit4_spec {fuel hit4 nf : ℕ} {winTree : ArrTree Nat}
             decide_eq_false hne', Bool.xor_false]
           exact hhit_b
 
-def StateInv (l k : ℕ) (chosen forb wsum isoMask : ℕ) : Prop :=
+def q52 (l k : ℕ) (chosen forb wsum isoMask : ℕ) : Prop :=
   let N := (6 + k) * (6 + l)
   chosen < 2 ^ N ∧
   forb < 2 ^ N ∧
   (chosen &&& forb) = chosen ∧
-  (∀ wi < 16, bitCard N (chosen &&& winMaskOf l k wi) ≤ 4) ∧
-  wsum = packSlots 4 16 (fun wi => bitCard N (chosen &&& winMaskOf l k wi)) ∧
-  (∀ wi < 16, bitCard N (chosen &&& winMaskOf l k wi) = 4 →
-    (winMaskOf l k wi &&& forb) = winMaskOf l k wi) ∧
+  (∀ wi < 16, q3 N (chosen &&& q4 l k wi) ≤ 4) ∧
+  wsum = q12 4 16 (fun wi => q3 N (chosen &&& q4 l k wi)) ∧
+  (∀ wi < 16, q3 N (chosen &&& q4 l k wi) = 4 →
+    (q4 l k wi &&& forb) = q4 l k wi) ∧
   isoMask < 2 ^ N ∧
   (∀ p < N, isoMask.testBit p = decide (chosen.testBit p = true ∧ (chosen &&& nbmOf l k p) = 0))
 
-lemma reqMasks_lt {l k : ℕ} {rm : ℕ} {mode6 : Bool} (hrm : rm ∈ (pureCtx l k mode6).reqMasks) :
+lemma reqMasks_lt {l k : ℕ} {rm : ℕ} {mode6 : Bool} (hrm : rm ∈ (q19 l k mode6).reqMasks) :
     rm < 2 ^ ((6 + k) * (6 + l)) := by
   have appendL_eq {α : Type} (xs ys : List α) : appendL xs ys = xs ++ ys := by
     induction xs with | nil => rfl | cons x xs ih => simp [appendL, ih]
-  simp only [pureCtx, appendL_eq, List.mem_append] at hrm
+  simp only [q19, appendL_eq, List.mem_append] at hrm
   rcases hrm with hrow | hcol
-  · have haux : ∀ rk i, i + rk ≤ 6 + k → rm ∈ mkReqRows (6 + l) rk i → rm < 2 ^ ((6 + k) * (6 + l)) := by
+  · have haux : ∀ rk i, i + rk ≤ 6 + k → rm ∈ q87 (6 + l) rk i → rm < 2 ^ ((6 + k) * (6 + l)) := by
       intro rk
       induction rk with
-      | zero => simp [mkReqRows]
+      | zero => simp [q87]
       | succ rk ih =>
-        intro i hi hm; simp only [mkReqRows, List.mem_cons] at hm
+        intro i hi hm; simp only [q87, List.mem_cons] at hm
         rcases hm with rfl | hm
-        · apply lt_two_pow_of_testBit; intro p hp
-          rw [testBit_mkRowMaskGo, Nat.zero_testBit, Bool.false_or]
+        · apply q16; intro p hp
+          rw [q68, Nat.zero_testBit, Bool.false_or]
           exact decide_eq_false (by
             have : (i + 1) * (6 + l) ≤ (6 + k) * (6 + l) := Nat.mul_le_mul_right _ (by omega)
             rw [add_mul, one_mul] at this; omega)
         · exact ih (i + 1) (by omega) hm
     exact haux k 3 (by omega) hrow
-  · have haux : ∀ ck j, j + ck ≤ 6 + l → rm ∈ mkReqCols (6 + k) (6 + l) ck j → rm < 2 ^ ((6 + k) * (6 + l)) := by
+  · have haux : ∀ ck j, j + ck ≤ 6 + l → rm ∈ q88 (6 + k) (6 + l) ck j → rm < 2 ^ ((6 + k) * (6 + l)) := by
       intro ck
       induction ck with
-      | zero => simp [mkReqCols]
+      | zero => simp [q88]
       | succ ck ih =>
-        intro j hj hm; simp only [mkReqCols, List.mem_cons] at hm
+        intro j hj hm; simp only [q88, List.mem_cons] at hm
         rcases hm with rfl | hm
-        · apply lt_two_pow_of_testBit; intro p hp
+        · apply q16; intro p hp
           rw [Bool.eq_false_iff]
           intro htb
           rw [testBit_mkColMaskGo, Nat.zero_testBit] at htb
@@ -2625,33 +2620,33 @@ lemma reqMasks_lt {l k : ℕ} {rm : ℕ} {mode6 : Bool} (hrm : rm ∈ (pureCtx l
 
 lemma winList_spec (l k : ℕ) :
     ∀ wk wi, wi + wk = 16 →
-      mkWinListGo (6 + l) k l wk wi =
-        (List.range wk).map (fun t => ((wi + t) * 4, winMaskOf l k (wi + t))) := by
+      q98 (6 + l) k l wk wi =
+        (List.range wk).map (fun t => ((wi + t) * 4, q4 l k (wi + t))) := by
   intro wk
   induction wk with
-  | zero => simp [mkWinListGo]
+  | zero => simp [q98]
   | succ wk ih =>
     intro wi hwi
-    rw [mkWinListGo, List.range_succ_eq_map, List.map_cons, List.map_map, ih (wi + 1) (by omega)]
-    simp only [add_zero, winMaskOf]
+    rw [q98, List.range_succ_eq_map, List.map_cons, List.map_map, ih (wi + 1) (by omega)]
+    simp only [add_zero, q4]
     congr 1; apply List.map_congr_left
     intro t _; simp [Function.comp_apply, show wi + 1 + t = wi + (t + 1) by omega]
 
 lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     {chosen forb wsum isoMask q : ℕ}
-    (hinv : StateInv l k chosen forb wsum isoMask)
+    (hinv : q52 l k chosen forb wsum isoMask)
     (hq : q < (6 + k) * (6 + l))
     (hfq : forb.testBit q = false) :
-    let ctx := pureCtx l k mode6
+    let ctx := q19 l k mode6
     addCell ctx chosen forb wsum isoMask q (1 <<< q) (fun nc nf nw niso =>
-      StateInv l k nc nf nw niso ∧
-      bitCard ((6 + k) * (6 + l)) nc = bitCard ((6 + k) * (6 + l)) chosen + 1 ∧
+      q52 l k nc nf nw niso ∧
+      q3 ((6 + k) * (6 + l)) nc = q3 ((6 + k) * (6 + l)) chosen + 1 ∧
       ValidSet l k mode6 nc nf =
         (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true)) := by
   intro ctx
-  unfold StateInv at hinv
+  unfold q52 at hinv
   dsimp only at hinv ⊢
-  obtain ⟨hwq_eq, hnbm_lt, hnbm_tb⟩ := cellEntry_spec (l := l) (k := k) hq
+  obtain ⟨hwq_eq, hnbm_lt, hnbm_tb⟩ := q102 (l := l) (k := k) hq
   set N := (6 + k) * (6 + l) with hN_def
   obtain ⟨hch_lt, hfb_lt, hsub_cf, hcnt_le, hwsum_eq, hwin4, hiso_lt, hiso_spec⟩ := hinv
   have hcq : chosen.testBit q = false := by
@@ -2659,51 +2654,51 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     have : (chosen &&& forb).testBit q = true := by rw [hsub_cf]; exact hct
     rw [Nat.testBit_and, hfq, Bool.and_false] at this; cases this
   unfold addCell
-  have hget_cell : ArrTree.get (0, 0) 7 ctx.cellTree q = cellEntry l k q := by
-    have := ArrTree.get_buildArrTree (0, 0) (cellEntry l k) 7 0 1 q (by omega)
-    simpa [ctx, pureCtx] using this
+  have hget_cell : q23.get (0, 0) 7 ctx.cellTree q = q42 l k q := by
+    have := q23.get_buildArrTree (0, 0) (q42 l k) 7 0 1 q (by omega)
+    simpa [ctx, q19] using this
   rw [hget_cell]
   simp only [withNat_eq]
   let nc := chosen ||| (1 <<< q)
-  have hnc_lt : nc < 2 ^ N := lt_two_pow_of_testBit fun i hi => by
+  have hnc_lt : nc < 2 ^ N := q16 fun i hi => by
     simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hch_lt (Nat.pow_le_pow_right (by omega) hi)),
       Bool.false_or, decide_eq_false (show q ≠ i by omega)]
-  have hnc_card : bitCard N nc = bitCard N chosen + 1 := bitCard_or_bit hq hcq
+  have hnc_card : q3 N nc = q3 N chosen + 1 := q119 hq hcq
   -- Window count update
   have hwin_nc : ∀ wi < 16,
-      bitCard N (nc &&& winMaskOf l k wi) =
-        bitCard N (chosen &&& winMaskOf l k wi) +
-          (if inSkelWin k l wi (q / (6 + l)) (q % (6 + l)) then 1 else 0) ∧
-      bitCard N (nc &&& winMaskOf l k wi) ≤ 4 := by
+      q3 N (nc &&& q4 l k wi) =
+        q3 N (chosen &&& q4 l k wi) +
+          (if q40 k l wi (q / (6 + l)) (q % (6 + l)) then 1 else 0) ∧
+      q3 N (nc &&& q4 l k wi) ≤ 4 := by
     intro wi hwi
-    have htb_wm := testBit_winMask (k := k) (l := l) hwi (p := q)
+    have htb_wm := q57 (k := k) (l := l) hwi (p := q)
     dsimp only at htb_wm
     rw [← hN_def] at htb_wm
     simp only [hq, true_and] at htb_wm
-    by_cases hin : inSkelWin k l wi (q / (6 + l)) (q % (6 + l))
-    · have hwm_q : (winMaskOf l k wi).testBit q = true := by
-        unfold winMaskOf; rw [htb_wm, decide_eq_true hin]
-      have hlt4 : bitCard N (chosen &&& winMaskOf l k wi) < 4 := by
+    by_cases hin : q40 k l wi (q / (6 + l)) (q % (6 + l))
+    · have hwm_q : (q4 l k wi).testBit q = true := by
+        unfold q4; rw [htb_wm, decide_eq_true hin]
+      have hlt4 : q3 N (chosen &&& q4 l k wi) < 4 := by
         have hle := hcnt_le wi hwi
         by_contra hge
-        have heq4 : bitCard N (chosen &&& winMaskOf l k wi) = 4 := by omega
+        have heq4 : q3 N (chosen &&& q4 l k wi) = 4 := by omega
         have hfb_wm := hwin4 wi hwi heq4
-        have : (winMaskOf l k wi &&& forb).testBit q = true := by rw [hfb_wm]; exact hwm_q
+        have : (q4 l k wi &&& forb).testBit q = true := by rw [hfb_wm]; exact hwm_q
         rw [Nat.testBit_and, hfq, Bool.and_false] at this; cases this
-      have hand_or : nc &&& winMaskOf l k wi = (chosen &&& winMaskOf l k wi) ||| (1 <<< q) := by
+      have hand_or : nc &&& q4 l k wi = (chosen &&& q4 l k wi) ||| (1 <<< q) := by
         apply Nat.eq_of_testBit_eq; intro j
         simp only [nc, Nat.testBit_and, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
         by_cases hjq : q = j
         · subst hjq; simp [hwm_q]
         · simp [hjq]
-      have hcw_q : (chosen &&& winMaskOf l k wi).testBit q = false := by
+      have hcw_q : (chosen &&& q4 l k wi).testBit q = false := by
         rw [Nat.testBit_and, hcq, Bool.false_and]
-      rw [hand_or, bitCard_or_bit hq hcw_q, if_pos hin]
+      rw [hand_or, q119 hq hcw_q, if_pos hin]
       exact ⟨rfl, by omega⟩
-    · have hwm_q : (winMaskOf l k wi).testBit q = false := by
-        unfold winMaskOf; rw [htb_wm, decide_eq_false hin]
-      have hand_eq : nc &&& winMaskOf l k wi = chosen &&& winMaskOf l k wi := by
+    · have hwm_q : (q4 l k wi).testBit q = false := by
+        unfold q4; rw [htb_wm, decide_eq_false hin]
+      have hand_eq : nc &&& q4 l k wi = chosen &&& q4 l k wi := by
         apply Nat.eq_of_testBit_eq; intro j
         simp only [nc, Nat.testBit_and, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
         by_cases hjq : q = j
@@ -2711,25 +2706,25 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
         · simp [hjq]
       rw [hand_eq, if_neg hin]
       exact ⟨by omega, hcnt_le wi hwi⟩
-  have hnw_eq : wsum + (cellEntry l k q).1 =
-      packSlots 4 16 (fun wi => bitCard N (nc &&& winMaskOf l k wi)) := by
+  have hnw_eq : wsum + (q42 l k q).1 =
+      q12 4 16 (fun wi => q3 N (nc &&& q4 l k wi)) := by
     rw [hwsum_eq, hwq_eq, packSlots_add]
-    unfold packSlots
+    unfold q12
     refine sum_congr rfl fun wi hwi => ?_
     dsimp only
     rw [(hwin_nc wi (mem_range.mp hwi)).1]
-  -- Analyze hit4 and forbidHit4
-  let nw := wsum + (cellEntry l k q).1
-  let hit4 := nw &&& TARGET16 &&& (TARGET16 ^^^ (wsum &&& TARGET16))
+  -- Analyze hit4 and q106
+  let nw := wsum + (q42 l k q).1
+  let hit4 := nw &&& q93 &&& (q93 ^^^ (wsum &&& q93))
   have hhit_tb : ∀ b, hit4.testBit b =
-      decide (b < 64 ∧ b % 4 = 2 ∧ bitCard N (nc &&& winMaskOf l k (b / 4)) = 4 ∧
-        bitCard N (chosen &&& winMaskOf l k (b / 4)) < 4) := by
+      decide (b < 64 ∧ b % 4 = 2 ∧ q3 N (nc &&& q4 l k (b / 4)) = 4 ∧
+        q3 N (chosen &&& q4 l k (b / 4)) < 4) := by
     intro b
-    simp only [hit4, nw, hnw_eq, hwsum_eq, target16_eq_packSlots,
+    simp only [hit4, nw, hnw_eq, hwsum_eq, q81,
       Nat.testBit_and, Nat.testBit_xor]
-    rw [testBit_packSlots4 (fun m hm => lt_of_le_of_lt (hwin_nc m hm).2 (by omega)),
-      testBit_packSlots4 (fun _ _ => by omega),
-      testBit_packSlots4 (fun m hm => lt_of_le_of_lt (hcnt_le m hm) (by omega))]
+    rw [q77 (fun m hm => lt_of_le_of_lt (hwin_nc m hm).2 (by omega)),
+      q77 (fun _ _ => by omega),
+      q77 (fun m hm => lt_of_le_of_lt (hcnt_le m hm) (by omega))]
     by_cases hb : b < 64
     · have hwi : b / 4 < 16 := by omega
       have hle_nc := (hwin_nc (b / 4) hwi).2
@@ -2744,30 +2739,30 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
           rcases hc with rfl | rfl | rfl | rfl | rfl <;> decide
         rw [hr2, tb2 _ hle_nc, tb2 _ hle_ch]
         simp only [hb, true_and, decide_true, Bool.and_true]
-        by_cases hnc4 : bitCard N (nc &&& winMaskOf l k (b / 4)) = 4 <;>
-          by_cases hch4 : bitCard N (chosen &&& winMaskOf l k (b / 4)) = 4 <;>
-          simp [hnc4, hch4, show bitCard N (chosen &&& winMaskOf l k (b / 4)) < 4 ↔
-            bitCard N (chosen &&& winMaskOf l k (b / 4)) ≠ 4 by omega]
+        by_cases hnc4 : q3 N (nc &&& q4 l k (b / 4)) = 4 <;>
+          by_cases hch4 : q3 N (chosen &&& q4 l k (b / 4)) = 4 <;>
+          simp [hnc4, hch4, show q3 N (chosen &&& q4 l k (b / 4)) < 4 ↔
+            q3 N (chosen &&& q4 l k (b / 4)) ≠ 4 by omega]
       · simp [hb, hr2]
     · simp [hb]
-  have hhit_lt : hit4 < 2 ^ 64 := lt_two_pow_of_testBit fun b hb => by
+  have hhit_lt : hit4 < 2 ^ 64 := q16 fun b hb => by
     rw [hhit_tb b]; exact decide_eq_false (by omega)
-  have hhit_card : bitCard 64 hit4 ≤ 16 := by
+  have hhit_card : q3 64 hit4 ≤ 16 := by
     have hsub_map : ((range 64).filter fun b => hit4.testBit b = true) ⊆
         (range 16).image (fun wi => 4 * wi + 2) := by
       intro b hb
       simp only [mem_filter, mem_range, hhit_tb, decide_eq_true_eq] at hb
       exact mem_image.mpr ⟨b / 4, mem_range.mpr (by omega), by omega⟩
     exact (card_le_card hsub_map).trans (card_image_le.trans (by simp))
-  let nf := forbidHit4 16 hit4 ctx.winTree (forb ||| (1 <<< q))
-  have hget_win : ∀ wi < 16, ArrTree.get 0 4 ctx.winTree wi = winMaskOf l k wi := by
+  let nf := q106 16 hit4 ctx.winTree (forb ||| (1 <<< q))
+  have hget_win : ∀ wi < 16, q23.get 0 4 ctx.winTree wi = q4 l k wi := by
     intro wi hwi
-    have := ArrTree.get_buildArrTree 0
-      (fun wi => mkWinMaskR (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0) 4 0 1 wi hwi
-    simpa [ctx, pureCtx, winMaskOf] using this
+    have := q23.get_buildArrTree 0
+      (fun wi => q62 (6 + l) (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0) 4 0 1 wi hwi
+    simpa [ctx, q19, q4] using this
   have hnf_tb : ∀ z, (nf.testBit z = true ↔ forb.testBit z = true ∨ q = z ∨
-      ∃ wi < 16, bitCard N (nc &&& winMaskOf l k wi) = 4 ∧
-        bitCard N (chosen &&& winMaskOf l k wi) < 4 ∧ (winMaskOf l k wi).testBit z = true) := by
+      ∃ wi < 16, q3 N (nc &&& q4 l k wi) = 4 ∧
+        q3 N (chosen &&& q4 l k wi) < 4 ∧ (q4 l k wi).testBit z = true) := by
     intro z
     rw [forbidHit4_spec hhit_lt hhit_card z]
     simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
@@ -2782,14 +2777,14 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
       · rw [hhit_tb, decide_eq_true_iff]
         refine ⟨by omega, by omega, ?_, ?_⟩ <;> simpa [show (4 * wi + 2) / 4 = wi by omega]
       · simpa [show (4 * wi + 2) / 4 = wi by omega, hget_win wi hwi] using htz
-  have hnf_lt : nf < 2 ^ N := lt_two_pow_of_testBit fun z hz => by
+  have hnf_lt : nf < 2 ^ N := q16 fun z hz => by
     rw [Bool.eq_false_iff]; intro htz
     rw [hnf_tb z] at htz
     rcases htz with hfz | rfl | ⟨wi, hwi, _, _, hwm_z⟩
     · have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hfb_lt (Nat.pow_le_pow_right (by omega) hz))
       rw [this] at hfz; cases hfz
     · omega
-    · have hwm_lt : winMaskOf l k wi < 2 ^ N := by rw [hN_def]; exact winMask_lt hwi
+    · have hwm_lt : q4 l k wi < 2 ^ N := by rw [hN_def]; exact winMask_lt hwi
       have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hwm_lt (Nat.pow_le_pow_right (by omega) hz))
       rw [this] at hwm_z; cases hwm_z
   have hsub_nc_nf : (nc &&& nf) = nc := by
@@ -2805,29 +2800,29 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
       · left; have : (chosen &&& forb).testBit z = true := by rw [hsub_cf]; exact hcz
         rw [Nat.testBit_and] at this; exact (Bool.and_eq_true _ _).mp this |>.2
       · right; left; rfl
-  have hwin4_nf : ∀ wi < 16, bitCard N (nc &&& winMaskOf l k wi) = 4 →
-      (winMaskOf l k wi &&& nf) = winMaskOf l k wi := by
+  have hwin4_nf : ∀ wi < 16, q3 N (nc &&& q4 l k wi) = 4 →
+      (q4 l k wi &&& nf) = q4 l k wi := by
     intro wi hwi h4
     apply Nat.eq_of_testBit_eq; intro z
     rw [Nat.testBit_and]
-    cases hwm_z : (winMaskOf l k wi).testBit z with
+    cases hwm_z : (q4 l k wi).testBit z with
     | false => simp
     | true =>
       simp only [Bool.true_and, hnf_tb z]
-      by_cases hch4 : bitCard N (chosen &&& winMaskOf l k wi) = 4
+      by_cases hch4 : q3 N (chosen &&& q4 l k wi) = 4
       · left
         have := hwin4 wi hwi hch4
-        have h1 : (winMaskOf l k wi &&& forb).testBit z = true := by rw [this]; exact hwm_z
+        have h1 : (q4 l k wi &&& forb).testBit z = true := by rw [this]; exact hwm_z
         rw [Nat.testBit_and] at h1; exact (Bool.and_eq_true _ _).mp h1 |>.2
       · right; right
         exact ⟨wi, hwi, h4, lt_of_le_of_ne (hcnt_le wi hwi) hch4, hwm_z⟩
   -- Analyze niso
-  let nbm_q := (cellEntry l k q).2
+  let nbm_q := (q42 l k q).2
   let addIso := match Nat.beq (chosen &&& nbm_q) 0 with | true => 1 <<< q | false => 0
   let niso := (isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| addIso
   have hallM_tb : ∀ z, ctx.allMask.testBit z = decide (z < N) := by
     intro z
-    simp only [ctx, pureCtx, Nat.one_shiftLeft, ← hN_def]
+    simp only [ctx, q19, Nat.one_shiftLeft, ← hN_def]
     exact Nat.testBit_two_pow_sub_one N z
   have hniso_tb : ∀ p < N,
       niso.testBit p = decide (nc.testBit p = true ∧ (nc &&& nbmOf l k p) = 0) := by
@@ -2861,10 +2856,10 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
           simp [Nat.one_shiftLeft, show q ≠ p from fun h => hpq h.symm]
       have hnc_p : nc.testBit p = chosen.testBit p := by
         simp [nc, Nat.testBit_or, Nat.one_shiftLeft, show q ≠ p from fun h => hpq h.symm]
-      obtain ⟨_, _, hnbm_p_tb⟩ := cellEntry_spec (l := l) (k := k) (by rw [← hN_def]; exact hp)
+      obtain ⟨_, _, hnbm_p_tb⟩ := q102 (l := l) (k := k) (by rw [← hN_def]; exact hp)
       rw [← hN_def] at hnbm_p_tb
       have hsym : nbm_q.testBit p = (nbmOf l k p).testBit q := by
-        change (cellEntry l k q).2.testBit p = (cellEntry l k p).2.testBit q
+        change (q42 l k q).2.testBit p = (q42 l k p).2.testBit q
         rw [hnbm_tb p, hnbm_p_tb q]
         exact decide_eq_decide.mpr ⟨fun h => ⟨hq, GridAdj_symm.mp h.2⟩,
           fun h => ⟨hp, GridAdj_symm.mp h.2⟩⟩
@@ -2885,7 +2880,7 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
           · subst hqz; rw [← hsym, hadj]; simp
           · simp [hqz]
         rw [hnc_nbm]
-  have hniso_lt : niso < 2 ^ N := lt_two_pow_of_testBit fun z hz => by
+  have hniso_lt : niso < 2 ^ N := q16 fun z hz => by
     simp only [niso, Nat.testBit_or, Nat.testBit_and]
     have hi_z : isoMask.testBit z = false :=
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hiso_lt (Nat.pow_le_pow_right (by omega) hz))
@@ -2893,8 +2888,8 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
       unfold addIso; cases Nat.beq (chosen &&& nbm_q) 0 <;>
         simp [Nat.one_shiftLeft, show q ≠ z by omega]
     simp [hi_z, ha_z]
-  have hinv_nc : StateInv l k nc nf nw niso := by
-    unfold StateInv; dsimp only; rw [← hN_def]
+  have hinv_nc : q52 l k nc nf nw niso := by
+    unfold q52; dsimp only; rw [← hN_def]
     exact ⟨hnc_lt, hnf_lt, hsub_nc_nf, fun wi hwi => (hwin_nc wi hwi).2, hnw_eq, hwin4_nf,
       hniso_lt, hniso_tb⟩
   refine ⟨hinv_nc, hnc_card, ?_⟩
@@ -2960,9 +2955,9 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
             decide_eq_false hzq, Bool.or_false]
           exact h1
         · simp [Nat.testBit_or, Nat.one_shiftLeft, hSq]
-        · have hSw4 : bitCard N (S &&& winMaskOf l k wi) = 4 := by
+        · have hSw4 : q3 N (S &&& q4 l k wi) = 4 := by
             have := hvalid.2.1 wi hwi; rwa [← hN_def] at this
-          have heq_wm : nc &&& winMaskOf l k wi = S &&& winMaskOf l k wi := by
+          have heq_wm : nc &&& q4 l k wi = S &&& q4 l k wi := by
             apply eq_of_submask_of_bitCard_eq
               (lt_of_le_of_lt Nat.and_le_left hnc_lt)
               (lt_of_le_of_lt Nat.and_le_left hS_lt)
@@ -2971,7 +2966,7 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
               obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hnj
               exact Bool.and_eq_true _ _ |>.mpr ⟨hnc_sub_S j hj h1, h2⟩
             · omega
-          have h1 : (nc &&& winMaskOf l k wi).testBit z = (S &&& winMaskOf l k wi).testBit z := by
+          have h1 : (nc &&& q4 l k wi).testBit z = (S &&& q4 l k wi).testBit z := by
             rw [heq_wm]
           rw [Nat.testBit_and, Nat.testBit_and, hwm_z, Bool.and_true, Bool.and_true] at h1
           exact h1.symm
@@ -2980,30 +2975,30 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
         Bool.and_false,
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hnc_lt (Nat.pow_le_pow_right (by omega) (by omega)))]
 
-/-! ### `takeLsbs` and `branchBits_spec` -/
+/-! ### `q26` and `branchBits_spec` -/
 
-def takeLsbs : ℕ → ℕ → ℕ
+def q26 : ℕ → ℕ → ℕ
   | 0, _ => 0
   | tk + 1, av =>
     if av = 0 then 0
     else
       let prev := av &&& (av - 1)
-      (av - prev) ||| takeLsbs tk prev
+      (av - prev) ||| q26 tk prev
 
 lemma takeLsbs_spec {N tk av : ℕ} (hN : N ≤ 128) (hav : av < 2 ^ N) :
-    takeLsbs tk av < 2 ^ N ∧
-    (∀ z, (takeLsbs tk av).testBit z = true → av.testBit z = true) ∧
-    bitCard N (takeLsbs tk av) = min tk (bitCard N av) := by
+    q26 tk av < 2 ^ N ∧
+    (∀ z, (q26 tk av).testBit z = true → av.testBit z = true) ∧
+    q3 N (q26 tk av) = min tk (q3 N av) := by
   induction tk generalizing av with
   | zero =>
-    simp [takeLsbs, bitCard_zero]
+    simp [q26, q78]
   | succ tk ih =>
-    unfold takeLsbs
+    unfold q26
     by_cases hav0 : av = 0
-    · subst hav0; simp [bitCard_zero]
+    · subst hav0; simp [q78]
     · rw [if_neg hav0]
       obtain ⟨_, hlsb, htb_q, hprev, hprev_lt⟩ :=
-        lsb_spec hav0 (lt_of_lt_of_le hav (Nat.pow_le_pow_right (by omega) hN))
+        q110 hav0 (lt_of_lt_of_le hav (Nat.pow_le_pow_right (by omega) hN))
       set q := ctz128 (av - (av &&& (av - 1)))
       have hqN : q < N := by
         by_contra hge
@@ -3015,12 +3010,12 @@ lemma takeLsbs_spec {N tk av : ℕ} (hN : N ≤ 128) (hav : av < 2 ^ N) :
       rw [hlsb]
       have hprev_q : (av &&& (av - 1)).testBit q = false := by
         rw [hprev, Nat.testBit_xor, htb_q, Nat.one_shiftLeft, Nat.testBit_two_pow_self]; rfl
-      have htl_q : (takeLsbs tk (av &&& (av - 1))).testBit q = false := by
+      have htl_q : (q26 tk (av &&& (av - 1))).testBit q = false := by
         by_contra hct; simp only [Bool.not_eq_false] at hct
         have := htl_sub q hct; rw [hprev_q] at this; cases this
-      have hor_comm : (1 <<< q) ||| takeLsbs tk (av &&& (av - 1)) =
-          takeLsbs tk (av &&& (av - 1)) ||| (1 <<< q) := Nat.lor_comm _ _
-      refine ⟨lt_two_pow_of_testBit fun z hz => ?_, fun z hz => ?_, ?_⟩
+      have hor_comm : (1 <<< q) ||| q26 tk (av &&& (av - 1)) =
+          q26 tk (av &&& (av - 1)) ||| (1 <<< q) := Nat.lor_comm _ _
+      refine ⟨q16 fun z hz => ?_, fun z hz => ?_, ?_⟩
       · rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
           decide_eq_false (show q ≠ z by omega), Bool.false_or]
         exact Nat.testBit_lt_two_pow (lt_of_lt_of_le htl_lt (Nat.pow_le_pow_right (by omega) hz))
@@ -3033,31 +3028,31 @@ lemma takeLsbs_spec {N tk av : ℕ} (hN : N ≤ 128) (hav : av < 2 ^ N) :
           by_cases hqz : q = z
           · subst hqz; exact htb_q
           · rwa [decide_eq_false hqz, Bool.xor_false] at hpz
-      · rw [hor_comm, bitCard_or_bit hqN htl_q, htl_card]
-        have hav_card : bitCard N av = bitCard N (av &&& (av - 1)) + 1 := by
-          rw [hprev]; exact bitCard_xor_bit hqN htb_q
+      · rw [hor_comm, q119 hqN htl_q, htl_card]
+        have hav_card : q3 N av = q3 N (av &&& (av - 1)) + 1 := by
+          rw [hprev]; exact q95 hqN htb_q
         omega
 
 lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     {step : Nat → Nat → Nat → Nat → Nat → Nat}
     {chosen forb wsum isoMask tk av acc : ℕ}
     (hstep : ∀ nc nf nw niso acc0,
-      StateInv l k nc nf nw niso →
-      bitCard ((6 + k) * (6 + l)) nc = bitCard ((6 + k) * (6 + l)) chosen + 1 →
+      q52 l k nc nf nw niso →
+      q3 ((6 + k) * (6 + l)) nc = q3 ((6 + k) * (6 + l)) chosen + 1 →
       step nc nf nw niso acc0 =
-        acc0 + ∑ S ∈ ValidSet l k mode6 nc nf, evalLeaf (pureCtx l k mode6) S 0)
-    (hinv : StateInv l k chosen forb wsum isoMask)
+        acc0 + ∑ S ∈ ValidSet l k mode6 nc nf, q37 (q19 l k mode6) S 0)
+    (hinv : q52 l k chosen forb wsum isoMask)
     (hav_lt : av < 2 ^ ((6 + k) * (6 + l)))
     (hav_disj : av &&& forb = 0) :
-    branchBits (pureCtx l k mode6) step chosen wsum isoMask tk av forb acc =
-      acc + ∑ S ∈ (ValidSet l k mode6 chosen forb).filter (fun S => (S &&& takeLsbs tk av) ≠ 0),
-        evalLeaf (pureCtx l k mode6) S 0 := by
+    q76 (q19 l k mode6) step chosen wsum isoMask tk av forb acc =
+      acc + ∑ S ∈ (ValidSet l k mode6 chosen forb).filter (fun S => (S &&& q26 tk av) ≠ 0),
+        q37 (q19 l k mode6) S 0 := by
   set N := (6 + k) * (6 + l) with hN_def
   induction tk generalizing av forb acc with
   | zero =>
-    simp [branchBits, takeLsbs]
+    simp [q76, q26]
   | succ tk ih =>
-    unfold branchBits takeLsbs
+    unfold q76 q26
     cases hbeq : Nat.beq av 0 with
     | true =>
       have hav0 := Nat.eq_of_beq_eq_true hbeq
@@ -3066,7 +3061,7 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
       have hav0 := Nat.ne_of_beq_eq_false hbeq
       rw [if_neg hav0]
       obtain ⟨_, hlsb, htb_q, hprev, hprev_lt⟩ :=
-        lsb_spec hav0 (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
+        q110 hav0 (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
       set q := ctz128 (av - (av &&& (av - 1))) with hq_def
       have hqN : q < N := by
         by_contra hge
@@ -3087,26 +3082,26 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
         (by rw [← hN_def]; exact hqN) hfq
       dsimp only at hadd
       rw [← hN_def] at hadd
-      let ctx := pureCtx l k mode6
+      let ctx := q19 l k mode6
       have hadd_cont : ∀ (P : ℕ → ℕ → ℕ → ℕ → Prop) (f : ℕ → ℕ → ℕ → ℕ → ℕ),
           addCell ctx chosen forb wsum isoMask q (1 <<< q) P →
           (∀ nc nf nw niso, P nc nf nw niso → f nc nf nw niso =
             acc + (∑ S ∈ (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true),
-              evalLeaf ctx S 0) +
+              q37 ctx S 0) +
             (∑ S ∈ (ValidSet l k mode6 chosen (forb ||| (1 <<< q))).filter
-              (fun S => (S &&& takeLsbs tk (av &&& (av - 1))) ≠ 0), evalLeaf ctx S 0)) →
+              (fun S => (S &&& q26 tk (av &&& (av - 1))) ≠ 0), q37 ctx S 0)) →
           addCell ctx chosen forb wsum isoMask q (1 <<< q) f =
             acc + (∑ S ∈ (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true),
-              evalLeaf ctx S 0) +
+              q37 ctx S 0) +
             (∑ S ∈ (ValidSet l k mode6 chosen (forb ||| (1 <<< q))).filter
-              (fun S => (S &&& takeLsbs tk (av &&& (av - 1))) ≠ 0), evalLeaf ctx S 0) := by
+              (fun S => (S &&& q26 tk (av &&& (av - 1))) ≠ 0), q37 ctx S 0) := by
         intro P f hP hf
         simp only [addCell, withNat_eq] at hP ⊢
         exact hf _ _ _ _ hP
-      have hinv_nfcur : StateInv l k chosen (forb ||| (1 <<< q)) wsum isoMask := by
-        unfold StateInv at hinv ⊢; dsimp only at hinv ⊢; rw [← hN_def] at hinv ⊢
+      have hinv_nfcur : q52 l k chosen (forb ||| (1 <<< q)) wsum isoMask := by
+        unfold q52 at hinv ⊢; dsimp only at hinv ⊢; rw [← hN_def] at hinv ⊢
         obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hinv
-        refine ⟨h1, lt_two_pow_of_testBit fun z hz => ?_, ?_, h4, h5, fun wi hwi hw4 => ?_, h7, h8⟩
+        refine ⟨h1, q16 fun z hz => ?_, ?_, h4, h5, fun wi hwi hw4 => ?_, h7, h8⟩
         · simp [Nat.testBit_or, Nat.one_shiftLeft,
             Nat.testBit_lt_two_pow (lt_of_lt_of_le h2 (Nat.pow_le_pow_right (by omega) hz)),
             show q ≠ z by omega]
@@ -3121,10 +3116,10 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
         · have hw_fb := h6 wi hwi hw4
           apply Nat.eq_of_testBit_eq; intro z
           simp only [Nat.testBit_and, Nat.testBit_or]
-          cases hwz : (winMaskOf l k wi).testBit z with
+          cases hwz : (q4 l k wi).testBit z with
           | false => simp
           | true =>
-            have hfz : (winMaskOf l k wi &&& forb).testBit z = true := by rw [hw_fb]; exact hwz
+            have hfz : (q4 l k wi &&& forb).testBit z = true := by rw [hw_fb]; exact hwz
             rw [Nat.testBit_and, hwz, Bool.true_and] at hfz
             simp [hfz]
       have hprev_ltN : av &&& (av - 1) < 2 ^ N := lt_of_lt_of_le hprev_lt hav_lt.le
@@ -3160,7 +3155,7 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
         congr 1
         let V := ValidSet l k mode6 chosen forb
         let A := V.filter (fun S => S.testBit q = true)
-        let B := V.filter (fun S => S.testBit q = false ∧ (S &&& takeLsbs tk (av &&& (av - 1))) ≠ 0)
+        let B := V.filter (fun S => S.testBit q = false ∧ (S &&& q26 tk (av &&& (av - 1))) ≠ 0)
         have hdisj : Disjoint A B := by
           rw [disjoint_left]; intro S hA hB
           simp only [A, B, mem_filter] at hA hB
@@ -3172,12 +3167,12 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
         refine ⟨?_, ?_⟩
         · rintro (⟨hV, hSq⟩ | ⟨hV, _, hne⟩)
           · refine ⟨hV, fun h0 => ?_⟩
-            have : (S &&& ((1 <<< q) ||| takeLsbs tk (av &&& (av - 1)))).testBit q = true := by
+            have : (S &&& ((1 <<< q) ||| q26 tk (av &&& (av - 1)))).testBit q = true := by
               simp [Nat.testBit_and, Nat.testBit_or, Nat.one_shiftLeft, hSq]
             rw [h0] at this; simp at this
           · refine ⟨hV, fun h0 => hne ?_⟩
             apply Nat.eq_of_testBit_eq; intro z
-            have : (S &&& ((1 <<< q) ||| takeLsbs tk (av &&& (av - 1)))).testBit z = false := by
+            have : (S &&& ((1 <<< q) ||| q26 tk (av &&& (av - 1)))).testBit z = false := by
               rw [h0]; simp
             simp only [Nat.testBit_and, Nat.testBit_or, Bool.and_or_distrib_left, Bool.or_eq_false_iff] at this
             simpa [Nat.testBit_and] using this.2
@@ -3190,47 +3185,47 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
             simp only [Nat.testBit_and, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
             by_cases hqz : q = z
             · subst hqz; simp [hSq]
-            · have : (S &&& takeLsbs tk (av &&& (av - 1))).testBit z = false := by rw [h0]; simp
+            · have : (S &&& q26 tk (av &&& (av - 1))).testBit z = false := by rw [h0]; simp
               rw [Nat.testBit_and] at this
               simp [hqz, this]
       · intro nc nf nw niso ⟨hinv1, hcard1, hv1⟩
         rw [ih hinv_nfcur hprev_disj hprev_ltN, hstep nc nf nw niso acc hinv1 hcard1, hv1]
 
-/-! ### `IsGoodBranch` and MRV selector specifications -/
+/-! ### `q28` and MRV selector specifications -/
 
-def IsGoodBranch (l k : ℕ) (mode6 : Bool) (chosen forb bAv bTk : ℕ) : Prop :=
+def q28 (l k : ℕ) (mode6 : Bool) (chosen forb bAv bTk : ℕ) : Prop :=
   0 < bTk ∧ bAv < 2 ^ ((6 + k) * (6 + l)) ∧ bAv &&& forb = 0 ∧
-  ∀ S ∈ ValidSet l k mode6 chosen forb, (S &&& takeLsbs bTk bAv) ≠ 0
+  ∀ S ∈ ValidSet l k mode6 chosen forb, (S &&& q26 bTk bAv) ≠ 0
 
-private lemma takeLsbs_full {N av tk : ℕ} (hN : N ≤ 128) (hav : av < 2 ^ N)
-    (htk : bitCard N av ≤ tk) : takeLsbs tk av = av := by
+private lemma q109 {N av tk : ℕ} (hN : N ≤ 128) (hav : av < 2 ^ N)
+    (htk : q3 N av ≤ tk) : q26 tk av = av := by
   obtain ⟨hlt, hsub, hcard⟩ := takeLsbs_spec hN hav
   exact eq_of_submask_of_bitCard_eq hlt hav (fun z _ hz => hsub z hz) (by omega)
 
 private lemma single_bit_card_one {N av : ℕ} (hN : N ≤ 128) (hav0 : av ≠ 0)
-    (hav : av < 2 ^ N) (hprev0 : av &&& (av - 1) = 0) : bitCard N av = 1 := by
+    (hav : av < 2 ^ N) (hprev0 : av &&& (av - 1) = 0) : q3 N av = 1 := by
   obtain ⟨_, _, htb_q, hprev, _⟩ :=
-    lsb_spec hav0 (lt_of_lt_of_le hav (Nat.pow_le_pow_right (by omega) hN))
+    q110 hav0 (lt_of_lt_of_le hav (Nat.pow_le_pow_right (by omega) hN))
   set q := ctz128 (av - (av &&& (av - 1)))
   have hqN : q < N := by
     by_contra hge
     have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hav (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
     rw [this] at htb_q; cases htb_q
-  rw [bitCard_xor_bit hqN htb_q, ← hprev, hprev0, bitCard_zero]
+  rw [q95 hqN htb_q, ← hprev, hprev0, q78]
 
 private lemma mask_must_intersect_notForb {N chosen forb m : ℕ} {l k : ℕ} {mode6 : Bool}
     (hN_eq : N = (6 + k) * (6 + l))
     (hm_lt : m < 2 ^ N)
     (hcm : chosen &&& m = 0) :
-    let notForb := ((pureCtx l k mode6).allMask ^^^ forb)
+    let notForb := ((q19 l k mode6).allMask ^^^ forb)
     (m &&& notForb) < 2 ^ N ∧
     (m &&& notForb) &&& forb = 0 ∧
     ∀ S ∈ ValidSet l k mode6 chosen forb, (S &&& m) ≠ 0 → (S &&& (m &&& notForb)) ≠ 0 := by
   intro notForb
   subst hN_eq
   set N := (6 + k) * (6 + l) with hN_def
-  have hallM_tb : ∀ z, (pureCtx l k mode6).allMask.testBit z = decide (z < N) := by
-    intro z; simp only [pureCtx, Nat.one_shiftLeft, ← hN_def]
+  have hallM_tb : ∀ z, (q19 l k mode6).allMask.testBit z = decide (z < N) := by
+    intro z; simp only [q19, Nat.one_shiftLeft, ← hN_def]
     exact Nat.testBit_two_pow_sub_one N z
   refine ⟨lt_of_le_of_lt Nat.and_le_left hm_lt, ?_, ?_⟩
   · apply Nat.eq_of_testBit_eq; intro z
@@ -3263,24 +3258,24 @@ private lemma mask_must_intersect_notForb {N chosen forb m : ℕ} {l k : ℕ} {m
 
 lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     {chosen forb wsum isoMask : ℕ}
-    (hinv : StateInv l k chosen forb wsum isoMask)
+    (hinv : q52 l k chosen forb wsum isoMask)
     (hiso_ne : isoMask ≠ 0) :
-    let ctx := pureCtx l k mode6
+    let ctx := q19 l k mode6
     let notForb := ctx.allMask ^^^ forb
-    let res := findIsoSWAR ctx notForb 16 isoMask 0 999
+    let res := q64 ctx notForb 16 isoMask 0 999
     (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
-      IsGoodBranch l k mode6 chosen forb res.1 res.2 := by
+      q28 l k mode6 chosen forb res.1 res.2 := by
   intro ctx notForb
-  unfold StateInv at hinv; dsimp only at hinv
+  unfold q52 at hinv; dsimp only at hinv
   set N := (6 + k) * (6 + l) with hN_def
   suffices haux : ∀ fuel tmp bestAv bestLen,
       tmp < 2 ^ N →
       (∀ z, tmp.testBit z = true → isoMask.testBit z = true) →
-      (IsGoodBranch l k mode6 chosen forb bestAv bestLen ∨
+      (q28 l k mode6 chosen forb bestAv bestLen ∨
         (bestLen = 999 ∧ tmp ≠ 0 ∧ 0 < fuel)) →
-      let res := findIsoSWAR ctx notForb fuel tmp bestAv bestLen
+      let res := q64 ctx notForb fuel tmp bestAv bestLen
       (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
-        IsGoodBranch l k mode6 chosen forb res.1 res.2 from
+        q28 l k mode6 chosen forb res.1 res.2 from
     haux 16 isoMask 0 999 hinv.2.2.2.2.2.2.1 (fun _ h => h) (Or.inr ⟨rfl, hiso_ne, by omega⟩)
   intro fuel
   induction fuel with
@@ -3291,7 +3286,7 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     · omega
   | succ fuel ih =>
     intro tmp bestAv bestLen htmp_lt htmp_sub hpre
-    unfold findIsoSWAR
+    unfold q64
     cases hbeq : Nat.beq tmp 0 with
     | true =>
       have ht0 := Nat.eq_of_beq_eq_true hbeq
@@ -3301,7 +3296,7 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     | false =>
       have ht_ne := Nat.ne_of_beq_eq_false hbeq
       obtain ⟨_, _, htb_p, hprev, hprev_lt⟩ :=
-        lsb_spec ht_ne (lt_of_lt_of_le htmp_lt (Nat.pow_le_pow_right (by omega) (by omega)))
+        q110 ht_ne (lt_of_lt_of_le htmp_lt (Nat.pow_le_pow_right (by omega) (by omega)))
       set p := ctz128 (tmp - (tmp &&& (tmp - 1))) with hp_def
       have hpN : p < N := by
         by_contra hge
@@ -3310,13 +3305,13 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
       have hiso_p : isoMask.testBit p = true := htmp_sub p htb_p
       rw [hinv.2.2.2.2.2.2.2 p hpN, decide_eq_true_iff] at hiso_p
       obtain ⟨hcp, hcn0⟩ := hiso_p
-      have hget_p : ArrTree.get (0, 0) 7 ctx.cellTree p = cellEntry l k p := by
-        have := ArrTree.get_buildArrTree (0, 0) (cellEntry l k) 7 0 1 p (by omega)
-        simpa [ctx, pureCtx] using this
+      have hget_p : q23.get (0, 0) 7 ctx.cellTree p = q42 l k p := by
+        have := q23.get_buildArrTree (0, 0) (q42 l k) 7 0 1 p (by omega)
+        simpa [ctx, q19] using this
       dsimp only
       rw [← hp_def, hget_p]
       simp only [withNat_eq]
-      obtain ⟨_, hnbm_lt, _⟩ := cellEntry_spec (l := l) (k := k) (by rw [← hN_def]; exact hpN)
+      obtain ⟨_, hnbm_lt, _⟩ := q102 (l := l) (k := k) (by rw [← hN_def]; exact hpN)
       rw [← hN_def] at hnbm_lt
       obtain ⟨hav_lt, hav_disj, hav_inter⟩ :=
         mask_must_intersect_notForb (chosen := chosen) (forb := forb) (m := nbmOf l k p)
@@ -3336,10 +3331,10 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
           match Nat.beq (av &&& (av - 1)) 0 with
           | true => (av, 1)
           | false =>
-            match Nat.blt (pop128 av) bestLen with
-            | true => findIsoSWAR ctx notForb fuel (tmp &&& (tmp - 1)) av (pop128 av)
-            | false => findIsoSWAR ctx notForb fuel (tmp &&& (tmp - 1)) bestAv bestLen
-        (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨ IsGoodBranch l k mode6 chosen forb res.1 res.2)
+            match Nat.blt (q75 av) bestLen with
+            | true => q64 ctx notForb fuel (tmp &&& (tmp - 1)) av (q75 av)
+            | false => q64 ctx notForb fuel (tmp &&& (tmp - 1)) bestAv bestLen
+        (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨ q28 l k mode6 chosen forb res.1 res.2)
       cases hav0_b : Nat.beq av 0 with
       | true =>
         dsimp only
@@ -3362,15 +3357,15 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
           dsimp only
           have hcard1 := single_bit_card_one (N := N) (by omega) hav_ne hav_lt (Nat.eq_of_beq_eq_true h1_b)
           refine Or.inr ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS => ?_⟩
-          rw [takeLsbs_full (N := N) (by omega) hav_lt (by omega)]
+          rw [q109 (N := N) (by omega) hav_lt (by omega)]
           exact hav_inter S hS (hS_nbm S hS)
         | false =>
           dsimp only
-          have hpop : pop128 av = bitCard N av := pop128_eq (by omega) hav_lt
-          have hgood_av : IsGoodBranch l k mode6 chosen forb av (pop128 av) := by
-            have hpos : 0 < bitCard N av := by
+          have hpop : q75 av = q3 N av := pop128_eq (by omega) hav_lt
+          have hgood_av : q28 l k mode6 chosen forb av (q75 av) := by
+            have hpos : 0 < q3 N av := by
               obtain ⟨_, _, htb0, _, _⟩ :=
-                lsb_spec hav_ne (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
+                q110 hav_ne (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
               set q0 := ctz128 (av - (av &&& (av - 1)))
               have hq0N : q0 < N := by
                 by_contra hge
@@ -3378,38 +3373,38 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
                 rw [this] at htb0; cases htb0
               exact card_pos.mpr ⟨q0, mem_filter.mpr ⟨mem_range.mpr hq0N, htb0⟩⟩
             refine ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS => ?_⟩
-            rw [takeLsbs_full (N := N) (by omega) hav_lt (by omega)]
+            rw [q109 (N := N) (by omega) hav_lt (by omega)]
             exact hav_inter S hS (hS_nbm S hS)
-          cases hblt : Nat.blt (pop128 av) bestLen with
+          cases hblt : Nat.blt (q75 av) bestLen with
           | true =>
-            exact ih (tmp &&& (tmp - 1)) av (pop128 av)
+            exact ih (tmp &&& (tmp - 1)) av (q75 av)
               (lt_of_lt_of_le hprev_lt htmp_lt.le) hprev_sub (Or.inl hgood_av)
           | false =>
             rcases hpre with hgood_best | ⟨hb999, _, _⟩
             · exact ih (tmp &&& (tmp - 1)) bestAv bestLen
                 (lt_of_lt_of_le hprev_lt htmp_lt.le) hprev_sub (Or.inl hgood_best)
             · exfalso
-              have hleN : pop128 av ≤ 100 := by rw [hpop]; exact (bitCard_le N av).trans hN
+              have hleN : q75 av ≤ 100 := by rw [hpop]; exact (q118 N av).trans hN
               rw [hb999, nat_blt_eq] at hblt
               simp only [decide_eq_false_iff_not] at hblt; omega
 
 lemma findReqSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     {chosen forb : ℕ} :
-    let ctx := pureCtx l k mode6
+    let ctx := q19 l k mode6
     let notForb := ctx.allMask ^^^ forb
-    let res := findReqSWAR chosen notForb ctx.reqMasks 0 999
+    let res := q73 chosen notForb ctx.reqMasks 0 999
     (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
       res.2 = 999 ∨
-      IsGoodBranch l k mode6 chosen forb res.1 res.2 := by
+      q28 l k mode6 chosen forb res.1 res.2 := by
   intro ctx notForb
   set N := (6 + k) * (6 + l) with hN_def
   suffices haux : ∀ rlist bestAv bestTake,
       (∀ rm ∈ rlist, rm ∈ ctx.reqMasks) →
-      (bestTake = 999 ∨ IsGoodBranch l k mode6 chosen forb bestAv bestTake) →
-      let res := findReqSWAR chosen notForb rlist bestAv bestTake
+      (bestTake = 999 ∨ q28 l k mode6 chosen forb bestAv bestTake) →
+      let res := q73 chosen notForb rlist bestAv bestTake
       (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
         res.2 = 999 ∨
-        IsGoodBranch l k mode6 chosen forb res.1 res.2 from
+        q28 l k mode6 chosen forb res.1 res.2 from
     haux ctx.reqMasks 0 999 (fun _ h => h) (Or.inl rfl)
   intro rlist
   induction rlist with
@@ -3420,7 +3415,7 @@ lemma findReqSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     · exact Or.inr (Or.inr hgood)
   | cons rm rest ih =>
     intro bestAv bestTake hsub hpre
-    unfold findReqSWAR
+    unfold q73
     cases hcm_b : Nat.beq (chosen &&& rm) 0 with
     | false =>
       exact ih bestAv bestTake (fun x hx => hsub x (List.mem_cons_of_mem _ hx)) hpre
@@ -3451,15 +3446,15 @@ lemma findReqSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
           dsimp only
           have hcard1 := single_bit_card_one (N := N) (by omega) hav_ne hav_lt (Nat.eq_of_beq_eq_true h1_b)
           refine Or.inr (Or.inr ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS => ?_⟩)
-          rw [takeLsbs_full (N := N) (by omega) hav_lt (by omega)]
+          rw [q109 (N := N) (by omega) hav_lt (by omega)]
           exact hav_inter S hS (hS_rm S hS)
         | false =>
           dsimp only
-          have hpop : pop128 av = bitCard N av := pop128_eq (by omega) hav_lt
-          have hgood_av : IsGoodBranch l k mode6 chosen forb av (pop128 av) := by
-            have hpos : 0 < bitCard N av := by
+          have hpop : q75 av = q3 N av := pop128_eq (by omega) hav_lt
+          have hgood_av : q28 l k mode6 chosen forb av (q75 av) := by
+            have hpos : 0 < q3 N av := by
               obtain ⟨_, _, htb0, _, _⟩ :=
-                lsb_spec hav_ne (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
+                q110 hav_ne (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
               set q0 := ctz128 (av - (av &&& (av - 1)))
               have hq0N : q0 < N := by
                 by_contra hge
@@ -3467,55 +3462,55 @@ lemma findReqSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
                 rw [this] at htb0; cases htb0
               exact card_pos.mpr ⟨q0, mem_filter.mpr ⟨mem_range.mpr hq0N, htb0⟩⟩
             refine ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS => ?_⟩
-            rw [takeLsbs_full (N := N) (by omega) hav_lt (by omega)]
+            rw [q109 (N := N) (by omega) hav_lt (by omega)]
             exact hav_inter S hS (hS_rm S hS)
-          cases Nat.blt (pop128 av) bestTake with
+          cases Nat.blt (q75 av) bestTake with
           | true =>
-            exact ih av (pop128 av) (fun x hx => hsub x (List.mem_cons_of_mem _ hx)) (Or.inr hgood_av)
+            exact ih av (q75 av) (fun x hx => hsub x (List.mem_cons_of_mem _ hx)) (Or.inr hgood_av)
           | false =>
             exact ih bestAv bestTake (fun x hx => hsub x (List.mem_cons_of_mem _ hx)) hpre
 
 lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     {chosen forb wsum isoMask avR tkR : ℕ}
-    (hinv : StateInv l k chosen forb wsum isoMask)
-    (hw_ne : wsum ≠ TARGET16)
-    (hpreR : tkR = 999 ∨ IsGoodBranch l k mode6 chosen forb avR tkR) :
-    let ctx := pureCtx l k mode6
+    (hinv : q52 l k chosen forb wsum isoMask)
+    (hw_ne : wsum ≠ q93)
+    (hpreR : tkR = 999 ∨ q28 l k mode6 chosen forb avR tkR) :
+    let ctx := q19 l k mode6
     let notForb := ctx.allMask ^^^ forb
-    let res := findWinSWAR notForb wsum ctx.winList avR tkR
+    let res := q65 notForb wsum ctx.winList avR tkR
     (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
-      IsGoodBranch l k mode6 chosen forb res.1 res.2 := by
+      q28 l k mode6 chosen forb res.1 res.2 := by
   intro ctx notForb
-  unfold StateInv at hinv; dsimp only at hinv
+  unfold q52 at hinv; dsimp only at hinv
   set N := (6 + k) * (6 + l) with hN_def
   have hex_lt4 : ∃ wi < 16, ((wsum >>> (wi * 4)) &&& 15) < 4 := by
     by_contra hall
     push Not at hall
     apply hw_ne
-    rw [hinv.2.2.2.2.1, target16_eq_packSlots]
-    unfold packSlots
+    rw [hinv.2.2.2.2.1, q81]
+    unfold q12
     refine sum_congr rfl fun wi hwi => ?_
     dsimp only
     have hwi16 := mem_range.mp hwi
-    have hex := extract_packSlots (W := 4) (M := 16)
-      (f := fun m => bitCard N (chosen &&& winMaskOf l k m))
+    have hex := q39 (W := 4) (M := 16)
+      (f := fun m => q3 N (chosen &&& q4 l k m))
       (fun m hm => lt_of_le_of_lt (hinv.2.2.2.1 m hm) (by omega)) hwi16
     have hge4 := hall wi hwi16
     rw [hinv.2.2.2.2.1, mul_comm wi 4, show (15 : ℕ) = 2 ^ 4 - 1 by decide, hex] at hge4
     have hle4 := hinv.2.2.2.1 wi hwi16
-    have : bitCard N (chosen &&& winMaskOf l k wi) = 4 := by omega
+    have : q3 N (chosen &&& q4 l k wi) = 4 := by omega
     rw [this]
-  have hwlist_eq : ctx.winList = (List.range 16).map (fun wi => (wi * 4, winMaskOf l k wi)) := by
+  have hwlist_eq : ctx.winList = (List.range 16).map (fun wi => (wi * 4, q4 l k wi)) := by
     have := winList_spec l k 16 0 rfl
-    simpa [ctx, pureCtx] using this
+    simpa [ctx, q19] using this
   suffices haux : ∀ wlist bestAv bestTake,
-      (∀ p ∈ wlist, ∃ wi < 16, p = (wi * 4, winMaskOf l k wi)) →
-      (IsGoodBranch l k mode6 chosen forb bestAv bestTake ∨
-        (bestTake = 999 ∧ ∃ wi < 16, (wi * 4, winMaskOf l k wi) ∈ wlist ∧
+      (∀ p ∈ wlist, ∃ wi < 16, p = (wi * 4, q4 l k wi)) →
+      (q28 l k mode6 chosen forb bestAv bestTake ∨
+        (bestTake = 999 ∧ ∃ wi < 16, (wi * 4, q4 l k wi) ∈ wlist ∧
           ((wsum >>> (wi * 4)) &&& 15) < 4)) →
-      let res := findWinSWAR notForb wsum wlist bestAv bestTake
+      let res := q65 notForb wsum wlist bestAv bestTake
       (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
-        IsGoodBranch l k mode6 chosen forb res.1 res.2 by
+        q28 l k mode6 chosen forb res.1 res.2 by
     apply haux ctx.winList avR tkR
     · intro p hp; rw [hwlist_eq, List.mem_map] at hp
       obtain ⟨wi, hwi, rfl⟩ := hp
@@ -3537,13 +3532,13 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     rcases hd with ⟨sh, wm⟩
     obtain ⟨wi, hwi, hpair⟩ := hmem_all (sh, wm) List.mem_cons_self
     cases hpair
-    unfold findWinSWAR
+    unfold q65
     dsimp only
     simp only [withNat_eq]
     set cnt := (wsum >>> (wi * 4)) &&& 15 with hcnt_def
-    have hcnt_eq : cnt = bitCard N (chosen &&& winMaskOf l k wi) := by
-      have hex := extract_packSlots (W := 4) (M := 16)
-        (f := fun m => bitCard N (chosen &&& winMaskOf l k m))
+    have hcnt_eq : cnt = q3 N (chosen &&& q4 l k wi) := by
+      have hex := q39 (W := 4) (M := 16)
+        (f := fun m => q3 N (chosen &&& q4 l k m))
         (fun m hm => lt_of_le_of_lt (hinv.2.2.2.1 m hm) (by omega)) hwi
       simpa [cnt, hinv.2.2.2.2.1, mul_comm 4 wi, show (2 ^ 4 - 1 : ℕ) = 15 by decide] using hex
     cases hlt4_b : Nat.blt cnt 4 with
@@ -3561,10 +3556,10 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     | true =>
       dsimp only
       have hcnt_lt4 : cnt < 4 := Nat.blt_eq.mp hlt4_b
-      set av := winMaskOf l k wi &&& notForb with hav_def
-      have hwm_lt : winMaskOf l k wi < 2 ^ N := by rw [hN_def]; exact winMask_lt hwi
+      set av := q4 l k wi &&& notForb with hav_def
+      have hwm_lt : q4 l k wi < 2 ^ N := by rw [hN_def]; exact winMask_lt hwi
       have hallM_tb : ∀ z, ctx.allMask.testBit z = decide (z < N) := by
-        intro z; simp only [ctx, pureCtx, Nat.one_shiftLeft, ← hN_def]
+        intro z; simp only [ctx, q19, Nat.one_shiftLeft, ← hN_def]
         exact Nat.testBit_two_pow_sub_one N z
       have hav_lt : av < 2 ^ N := lt_of_le_of_lt Nat.and_le_left hwm_lt
       have hav_disj : av &&& forb = 0 := by
@@ -3572,17 +3567,17 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
         by_cases hz : z < N
         · simp only [av, notForb, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit,
             hallM_tb z, decide_eq_true hz]
-          cases forb.testBit z <;> cases (winMaskOf l k wi).testBit z <;> rfl
-        · have hwm_z : (winMaskOf l k wi).testBit z = false :=
+          cases forb.testBit z <;> cases (q4 l k wi).testBit z <;> rfl
+        · have hwm_z : (q4 l k wi).testBit z = false :=
             Nat.testBit_lt_two_pow (lt_of_lt_of_le hwm_lt (Nat.pow_le_pow_right (by omega) (by omega)))
           simp [av, Nat.testBit_and, hwm_z]
-      have hpop : pop128 av = bitCard N av := pop128_eq (by omega) hav_lt
+      have hpop : q75 av = q3 N av := pop128_eq (by omega) hav_lt
       have hS_split : ∀ S ∈ ValidSet l k mode6 chosen forb,
-          bitCard N (S &&& winMaskOf l k wi) = cnt + bitCard N (S &&& av) := by
+          q3 N (S &&& q4 l k wi) = cnt + q3 N (S &&& av) := by
         intro S hS
         simp only [ValidSet, mem_filter, mem_range, ← hN_def] at hS
         obtain ⟨hS_lt, _, hS_fb⟩ := hS
-        have heq_or : S &&& winMaskOf l k wi = (chosen &&& winMaskOf l k wi) ||| (S &&& av) := by
+        have heq_or : S &&& q4 l k wi = (chosen &&& q4 l k wi) ||| (S &&& av) := by
           apply Nat.eq_of_testBit_eq; intro z
           by_cases hz : z < N
           · by_cases hfz : forb.testBit z = true
@@ -3598,78 +3593,78 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
                 rw [Nat.testBit_and, hfz] at this; simp at this
               simp [av, notForb, Nat.testBit_and, Nat.testBit_or, Nat.testBit_xor,
                 hallM_tb z, hz, hfz, hcz]
-          · have hwm_z : (winMaskOf l k wi).testBit z = false :=
+          · have hwm_z : (q4 l k wi).testBit z = false :=
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hwm_lt (Nat.pow_le_pow_right (by omega) (by omega)))
             simp [av, Nat.testBit_and, Nat.testBit_or, hwm_z]
-        have hdisj_or : (chosen &&& winMaskOf l k wi) &&& (S &&& av) = 0 := by
+        have hdisj_or : (chosen &&& q4 l k wi) &&& (S &&& av) = 0 := by
           apply Nat.eq_of_testBit_eq; intro z
           by_cases hz : z < N
           · simp only [av, notForb, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit,
               hallM_tb z, decide_eq_true hz]
             cases hfz : forb.testBit z with
             | true =>
-              cases chosen.testBit z <;> cases (winMaskOf l k wi).testBit z <;> cases S.testBit z <;> rfl
+              cases chosen.testBit z <;> cases (q4 l k wi).testBit z <;> cases S.testBit z <;> rfl
             | false =>
               have hcz : chosen.testBit z = false := by
                 by_contra hct; simp only [Bool.not_eq_false] at hct
                 have : (chosen &&& forb).testBit z = true := by rw [hinv.2.2.1]; exact hct
                 rw [Nat.testBit_and, hfz] at this; simp at this
               simp [hcz]
-          · have hwm_z : (winMaskOf l k wi).testBit z = false :=
+          · have hwm_z : (q4 l k wi).testBit z = false :=
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hwm_lt (Nat.pow_le_pow_right (by omega) (by omega)))
             simp [av, Nat.testBit_and, hwm_z]
         rw [heq_or, bitCard_disjoint_or hdisj_or, ← hcnt_eq]
-      cases hneed_b : Nat.blt (pop128 av) (4 - cnt) with
+      cases hneed_b : Nat.blt (q75 av) (4 - cnt) with
       | true =>
         dsimp only
-        have hc_lt : bitCard N av < 4 - cnt := by rw [← hpop]; exact Nat.blt_eq.mp hneed_b
+        have hc_lt : q3 N av < 4 - cnt := by rw [← hpop]; exact Nat.blt_eq.mp hneed_b
         refine Or.inl ⟨rfl, eq_empty_iff_forall_notMem.mpr fun S hS => ?_⟩
-        have h4 : bitCard N (S &&& winMaskOf l k wi) = 4 := by
+        have h4 : q3 N (S &&& q4 l k wi) = 4 := by
           simp only [ValidSet, mem_filter] at hS
           have := hS.2.1.2.1 wi hwi; rwa [← hN_def] at this
-        have hle_av : bitCard N (S &&& av) ≤ bitCard N av :=
+        have hle_av : q3 N (S &&& av) ≤ q3 N av :=
           bitCard_mono fun z _ hz => by rw [Nat.testBit_and] at hz; exact (Bool.and_eq_true _ _).mp hz |>.2
         have hsp := hS_split S hS
         omega
       | false =>
         dsimp only
-        have hc_ge : 4 - cnt ≤ bitCard N av := by
+        have hc_ge : 4 - cnt ≤ q3 N av := by
           simp [nat_blt_eq, hpop] at hneed_b; omega
-        set tk := pop128 av - (4 - cnt) + 1 with htk_def
-        have hgood_tk : IsGoodBranch l k mode6 chosen forb av tk := by
+        set tk := q75 av - (4 - cnt) + 1 with htk_def
+        have hgood_tk : q28 l k mode6 chosen forb av tk := by
           refine ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS h0 => ?_⟩
-          have h4 : bitCard N (S &&& winMaskOf l k wi) = 4 := by
+          have h4 : q3 N (S &&& q4 l k wi) = 4 := by
             simp only [ValidSet, mem_filter] at hS
             have := hS.2.1.2.1 wi hwi; rwa [← hN_def] at this
           have hsp := hS_split S hS
           obtain ⟨_, htl_sub, htl_card⟩ := takeLsbs_spec (N := N) (by omega) hav_lt (tk := tk)
-          let rem := av ^^^ takeLsbs tk av
-          have hrem_disj : takeLsbs tk av &&& rem = 0 := by
+          let rem := av ^^^ q26 tk av
+          have hrem_disj : q26 tk av &&& rem = 0 := by
             apply Nat.eq_of_testBit_eq; intro z
             simp only [rem, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
-            cases htz : (takeLsbs tk av).testBit z with
+            cases htz : (q26 tk av).testBit z with
             | false => simp
             | true => simp [htl_sub z htz]
-          have hav_or : av = takeLsbs tk av ||| rem := by
+          have hav_or : av = q26 tk av ||| rem := by
             apply Nat.eq_of_testBit_eq; intro z
             simp only [rem, Nat.testBit_or, Nat.testBit_xor]
-            cases htz : (takeLsbs tk av).testBit z with
+            cases htz : (q26 tk av).testBit z with
             | false => simp
             | true => simp [htl_sub z htz]
-          have hcard_rem : bitCard N av = bitCard N (takeLsbs tk av) + bitCard N rem := by
+          have hcard_rem : q3 N av = q3 N (q26 tk av) + q3 N rem := by
             conv_lhs => rw [hav_or]
             exact bitCard_disjoint_or hrem_disj
-          have hSav_sub : bitCard N (S &&& av) ≤ bitCard N rem := by
+          have hSav_sub : q3 N (S &&& av) ≤ q3 N rem := by
             apply bitCard_mono; intro z _ hz
             rw [Nat.testBit_and] at hz
             obtain ⟨hSz, havz⟩ := (Bool.and_eq_true _ _).mp hz
-            have hntz : (takeLsbs tk av).testBit z = false := by
+            have hntz : (q26 tk av).testBit z = false := by
               by_contra hct; simp only [Bool.not_eq_false] at hct
-              have : (S &&& takeLsbs tk av).testBit z = true := by
+              have : (S &&& q26 tk av).testBit z = true := by
                 rw [Nat.testBit_and, hSz, hct]; rfl
               rw [h0] at this; simp at this
             simp [rem, Nat.testBit_xor, havz, hntz]
-          have htk_val : tk = bitCard N av - (4 - cnt) + 1 := by rw [htk_def, hpop]
+          have htk_val : tk = q3 N av - (4 - cnt) + 1 := by rw [htk_def, hpop]
           omega
         cases htk1_b : Nat.beq tk 1 with
         | true =>
@@ -3689,15 +3684,15 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
                 (Or.inl hgood_best)
             · exfalso
               have htk_le : tk ≤ 100 := by
-                have := (bitCard_le N av).trans hN; rw [htk_def, hpop]; omega
+                have := (q118 N av).trans hN; rw [htk_def, hpop]; omega
               simp [hb999, nat_blt_eq] at hblt; omega
 
 private lemma checkReqAll_spec (chosen : ℕ) (rlist : List Nat) :
-    checkReqAll chosen rlist = decide (∀ rm ∈ rlist, (chosen &&& rm) ≠ 0) := by
+    q83 chosen rlist = decide (∀ rm ∈ rlist, (chosen &&& rm) ≠ 0) := by
   induction rlist with
-  | nil => simp [checkReqAll]
+  | nil => simp [q83]
   | cons rm rest ih =>
-    unfold checkReqAll
+    unfold q83
     cases hbeq : Nat.beq (chosen &&& rm) 0 with
     | true =>
       have h0 := Nat.eq_of_beq_eq_true hbeq
@@ -3710,14 +3705,14 @@ private lemma checkReqAll_spec (chosen : ℕ) (rlist : List Nat) :
       · exact h x hx'
 
 private lemma corner_wins_cover {l k p : ℕ} (hp : p < (6 + k) * (6 + l)) :
-    (winMaskOf l k 0).testBit p = true ∨ (winMaskOf l k 3).testBit p = true ∨
-    (winMaskOf l k 12).testBit p = true ∨ (winMaskOf l k 15).testBit p = true := by
+    (q4 l k 0).testBit p = true ∨ (q4 l k 3).testBit p = true ∨
+    (q4 l k 12).testBit p = true ∨ (q4 l k 15).testBit p = true := by
   have hw_pos : 0 < 6 + l := by omega
   have hi_lt : p / (6 + l) < 6 + k := Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact hp)
   have hj_lt : p % (6 + l) < 6 + l := Nat.mod_lt p hw_pos
-  simp only [winMaskOf, testBit_winMask (by decide : 0 < 16), testBit_winMask (by decide : 3 < 16),
-    testBit_winMask (by decide : 12 < 16), testBit_winMask (by decide : 15 < 16),
-    decide_eq_true_eq, hp, true_and, inSkelWin]
+  simp only [q4, q57 (by decide : 0 < 16), q57 (by decide : 3 < 16),
+    q57 (by decide : 12 < 16), q57 (by decide : 15 < 16),
+    decide_eq_true_eq, hp, true_and, q40]
   generalize p / (6 + l) = iq at hi_lt ⊢
   generalize p % (6 + l) = jq at hj_lt ⊢
   by_cases hi : iq < 3 + k <;> by_cases hj : jq < 3 + l
@@ -3728,36 +3723,36 @@ private lemma corner_wins_cover {l k p : ℕ} (hp : p < (6 + k) * (6 + l)) :
 
 theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : Bool) :
     ∀ fuel chosen forb wsum isoMask acc,
-      StateInv l k chosen forb wsum isoMask →
-      (6 + k) * (6 + l) + 1 ≤ bitCard ((6 + k) * (6 + l)) chosen + fuel →
-      swarSearch (pureCtx l k mode6) fuel chosen forb wsum isoMask acc =
-        acc + ∑ S ∈ ValidSet l k mode6 chosen forb, evalLeaf (pureCtx l k mode6) S 0 := by
+      q52 l k chosen forb wsum isoMask →
+      (6 + k) * (6 + l) + 1 ≤ q3 ((6 + k) * (6 + l)) chosen + fuel →
+      q56 (q19 l k mode6) fuel chosen forb wsum isoMask acc =
+        acc + ∑ S ∈ ValidSet l k mode6 chosen forb, q37 (q19 l k mode6) S 0 := by
   set N := (6 + k) * (6 + l) with hN_def
-  set ctx := pureCtx l k mode6 with hctx_def
+  set ctx := q19 l k mode6 with hctx_def
   intro fuel
   induction fuel with
   | zero =>
     intro chosen _ _ _ _ _ hfuel
     exfalso
-    have := bitCard_le N chosen
+    have := q118 N chosen
     omega
   | succ fuel ih =>
     intro chosen forb wsum isoMask acc hinv hfuel
     have hstep : ∀ nc nf nw niso acc0,
-        StateInv l k nc nf nw niso →
-        bitCard ((6 + k) * (6 + l)) nc = bitCard ((6 + k) * (6 + l)) chosen + 1 →
-        swarSearch (pureCtx l k mode6) fuel nc nf nw niso acc0 =
-          acc0 + ∑ S ∈ ValidSet l k mode6 nc nf, evalLeaf (pureCtx l k mode6) S 0 := by
+        q52 l k nc nf nw niso →
+        q3 ((6 + k) * (6 + l)) nc = q3 ((6 + k) * (6 + l)) chosen + 1 →
+        q56 (q19 l k mode6) fuel nc nf nw niso acc0 =
+          acc0 + ∑ S ∈ ValidSet l k mode6 nc nf, q37 (q19 l k mode6) S 0 := by
       intro nc nf nw niso acc0 hinv1 hcard1
       rw [← hN_def] at hcard1
       exact ih nc nf nw niso acc0 hinv1 (by omega)
-    have hgood_run : ∀ bAv bTk, IsGoodBranch l k mode6 chosen forb bAv bTk →
-        branchBits ctx (swarSearch ctx fuel) chosen wsum isoMask bTk bAv forb acc =
-          acc + ∑ S ∈ ValidSet l k mode6 chosen forb, evalLeaf ctx S 0 := by
+    have hgood_run : ∀ bAv bTk, q28 l k mode6 chosen forb bAv bTk →
+        q76 ctx (q56 ctx fuel) chosen wsum isoMask bTk bAv forb acc =
+          acc + ∑ S ∈ ValidSet l k mode6 chosen forb, q37 ctx S 0 := by
       intro bAv bTk ⟨_, hb_lt, hb_disj, hb_all⟩
       rw [hctx_def, branchBits_spec (by rw [← hN_def]; exact hN) hstep hinv hb_lt hb_disj,
         filter_true_of_mem hb_all]
-    unfold swarSearch
+    unfold q56
     simp only [withNat_eq]
     cases hiso_b : Nat.beq isoMask 0 with
     | false =>
@@ -3766,7 +3761,7 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
       have hres := findIsoSWAR_spec (mode6 := mode6) (by rw [← hN_def]; exact hN) hinv hiso_ne
       dsimp only at hres
       rw [← hctx_def] at hres
-      rcases h : findIsoSWAR ctx (ctx.allMask ^^^ forb) 16 isoMask 0 999 with ⟨bAv, bLen⟩
+      rcases h : q64 ctx (ctx.allMask ^^^ forb) 16 isoMask 0 999 with ⟨bAv, bLen⟩
       rw [h] at hres
       cases bLen with
       | zero =>
@@ -3780,35 +3775,35 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
     | true =>
       dsimp only
       have hiso0 := Nat.eq_of_beq_eq_true hiso_b
-      cases hw_b : Nat.beq wsum TARGET16 with
+      cases hw_b : Nat.beq wsum q93 with
       | true =>
         dsimp only
         have hinv0 := hinv
-        unfold StateInv at hinv0; dsimp only at hinv0; rw [← hN_def] at hinv0
+        unfold q52 at hinv0; dsimp only at hinv0; rw [← hN_def] at hinv0
         have hw_eq := Nat.eq_of_beq_eq_true hw_b
-        have hall4 : ∀ wi < 16, bitCard N (chosen &&& winMaskOf l k wi) = 4 := by
+        have hall4 : ∀ wi < 16, q3 N (chosen &&& q4 l k wi) = 4 := by
           intro wi hwi
-          have hex1 := extract_packSlots (W := 4) (M := 16)
-            (f := fun m => bitCard N (chosen &&& winMaskOf l k m))
+          have hex1 := q39 (W := 4) (M := 16)
+            (f := fun m => q3 N (chosen &&& q4 l k m))
             (fun m hm => lt_of_le_of_lt (hinv0.2.2.2.1 m hm) (by omega)) hwi
-          have hex2 := extract_packSlots (W := 4) (M := 16) (f := fun _ => 4)
+          have hex2 := q39 (W := 4) (M := 16) (f := fun _ => 4)
             (fun _ _ => by omega) hwi
-          rw [← hinv0.2.2.2.2.1, hw_eq, target16_eq_packSlots, hex2] at hex1
+          rw [← hinv0.2.2.2.2.1, hw_eq, q81, hex2] at hex1
           exact hex1.symm
         have hforb_all : ∀ p < N, forb.testBit p = true := by
           intro p hp
           rcases corner_wins_cover (by rw [← hN_def]; exact hp) with h0 | h3 | h12 | h15
           · have h1 := hinv0.2.2.2.2.2.1 0 (by decide) (hall4 0 (by decide))
-            have h2 : (winMaskOf l k 0 &&& forb).testBit p = true := by rw [h1]; exact h0
+            have h2 : (q4 l k 0 &&& forb).testBit p = true := by rw [h1]; exact h0
             rw [Nat.testBit_and] at h2; exact (Bool.and_eq_true _ _).mp h2 |>.2
           · have h1 := hinv0.2.2.2.2.2.1 3 (by decide) (hall4 3 (by decide))
-            have h2 : (winMaskOf l k 3 &&& forb).testBit p = true := by rw [h1]; exact h3
+            have h2 : (q4 l k 3 &&& forb).testBit p = true := by rw [h1]; exact h3
             rw [Nat.testBit_and] at h2; exact (Bool.and_eq_true _ _).mp h2 |>.2
           · have h1 := hinv0.2.2.2.2.2.1 12 (by decide) (hall4 12 (by decide))
-            have h2 : (winMaskOf l k 12 &&& forb).testBit p = true := by rw [h1]; exact h12
+            have h2 : (q4 l k 12 &&& forb).testBit p = true := by rw [h1]; exact h12
             rw [Nat.testBit_and] at h2; exact (Bool.and_eq_true _ _).mp h2 |>.2
           · have h1 := hinv0.2.2.2.2.2.1 15 (by decide) (hall4 15 (by decide))
-            have h2 : (winMaskOf l k 15 &&& forb).testBit p = true := by rw [h1]; exact h15
+            have h2 : (q4 l k 15 &&& forb).testBit p = true := by rw [h1]; exact h15
             rw [Nat.testBit_and] at h2; exact (Bool.and_eq_true _ _).mp h2 |>.2
         have hS_eq_ch : ∀ S < 2 ^ N, (S &&& forb) = chosen ↔ S = chosen := by
           intro S hS
@@ -3824,14 +3819,14 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
           have h1 := hinv0.2.2.2.2.2.2.2 q hq
           rw [hiso0, Nat.zero_testBit] at h1
           simp [hcq, h0] at h1
-        cases hchk : (checkReqAll chosen ctx.reqMasks && checkCorners ctx.h ctx.w chosen) with
+        cases hchk : (q83 chosen ctx.reqMasks && q89 ctx.h ctx.w chosen) with
         | true =>
           dsimp only
           obtain ⟨hreq_b, hcor_b⟩ := (Bool.and_eq_true _ _).mp hchk
           rw [checkReqAll_spec, decide_eq_true_iff] at hreq_b
-          have hv_ch : ValidSkel l k mode6 chosen := by
-            unfold ValidSkel; dsimp only; rw [← hN_def, ← hctx_def]
-            exact ⟨hinv0.1, hall4, hno_iso, hreq_b, by simpa [ctx, pureCtx] using hcor_b⟩
+          have hv_ch : q90 l k mode6 chosen := by
+            unfold q90; dsimp only; rw [← hN_def, ← hctx_def]
+            exact ⟨hinv0.1, hall4, hno_iso, hreq_b, by simpa [ctx, q19] using hcor_b⟩
           have hV_eq : ValidSet l k mode6 chosen forb = {chosen} := by
             ext S
             simp only [ValidSet, mem_filter, mem_range, mem_singleton, ← hN_def]
@@ -3847,9 +3842,9 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
             simp only [ValidSet, mem_filter, mem_range, ← hN_def] at hS
             have hSc := (hS_eq_ch S hS.1).mp hS.2.2
             subst hSc
-            have htrue : (checkReqAll S ctx.reqMasks && checkCorners ctx.h ctx.w S) = true := by
+            have htrue : (q83 S ctx.reqMasks && q89 ctx.h ctx.w S) = true := by
               rw [Bool.and_eq_true, checkReqAll_spec, decide_eq_true_iff]
-              exact ⟨by rw [hctx_def]; exact hS.2.1.2.2.2.1, by simpa [ctx, pureCtx] using hS.2.1.2.2.2.2⟩
+              exact ⟨by rw [hctx_def]; exact hS.2.1.2.2.2.1, by simpa [ctx, q19] using hS.2.1.2.2.2.2⟩
             rw [htrue] at hchk; cases hchk
           simp [hV_emp]
       | false =>
@@ -3859,7 +3854,7 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
           (chosen := chosen) (forb := forb) (by rw [← hN_def]; exact hN)
         dsimp only at hreq_res
         rw [← hctx_def] at hreq_res
-        rcases hr : findReqSWAR chosen (ctx.allMask ^^^ forb) ctx.reqMasks 0 999 with ⟨avR, tkR⟩
+        rcases hr : q73 chosen (ctx.allMask ^^^ forb) ctx.reqMasks 0 999 with ⟨avR, tkR⟩
         rw [hr] at hreq_res
         cases tkR with
         | zero =>
@@ -3875,10 +3870,10 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
             · omega
             · exact hgood_run avR 1 hgood
           | succ tkR'' =>
-            change (match findWinSWAR (ctx.allMask ^^^ forb) wsum ctx.winList avR (tkR'' + 1 + 1) with
+            change (match q65 (ctx.allMask ^^^ forb) wsum ctx.winList avR (tkR'' + 1 + 1) with
               | (_, 0) => acc
-              | (bAv, bTk) => branchBits ctx (swarSearch ctx fuel) chosen wsum isoMask bTk bAv forb acc) = _
-            have hpreR : tkR'' + 1 + 1 = 999 ∨ IsGoodBranch l k mode6 chosen forb avR (tkR'' + 1 + 1) := by
+              | (bAv, bTk) => q76 ctx (q56 ctx fuel) chosen wsum isoMask bTk bAv forb acc) = _
+            have hpreR : tkR'' + 1 + 1 = 999 ∨ q28 l k mode6 chosen forb avR (tkR'' + 1 + 1) := by
               rcases hreq_res with ⟨h0, _⟩ | h999 | hgood
               · omega
               · exact Or.inl h999
@@ -3886,7 +3881,7 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
             have hwin_res := findWinSWAR_spec (mode6 := mode6) (by rw [← hN_def]; exact hN) hinv hw_ne hpreR
             dsimp only at hwin_res
             rw [← hctx_def] at hwin_res
-            rcases hw : findWinSWAR (ctx.allMask ^^^ forb) wsum ctx.winList avR (tkR'' + 1 + 1) with ⟨bAv, bTk⟩
+            rcases hw : q65 (ctx.allMask ^^^ forb) wsum ctx.winList avR (tkR'' + 1 + 1) with ⟨bAv, bTk⟩
             rw [hw] at hwin_res
             cases bTk with
             | zero =>
@@ -3898,34 +3893,34 @@ theorem swarSearch_sound {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : B
               · omega
               · exact hgood_run bAv (bTk' + 1) hgood
 
-lemma stateInv_zero (l k : ℕ) : StateInv l k 0 0 0 0 := by
+lemma stateInv_zero (l k : ℕ) : q52 l k 0 0 0 0 := by
   refine ⟨Nat.two_pow_pos _, Nat.two_pow_pos _, rfl, fun _ _ => ?_, ?_, fun _ _ h => ?_,
     Nat.two_pow_pos _, fun _ _ => ?_⟩
-  · rw [Nat.zero_and, bitCard_zero]; omega
-  · simp [packSlots, bitCard_zero]
-  · rw [Nat.zero_and, bitCard_zero] at h; omega
+  · rw [Nat.zero_and, q78]; omega
+  · simp [q12, q78]
+  · rw [Nat.zero_and, q78] at h; omega
   · simp
 
 lemma withSWARCtx_search_eq_sum {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) (mode6 : Bool) :
-    withSWARCtx l k mode6 (fun ctx => swarSearch ctx 128 0 0 0 0 0) =
-      ∑ S ∈ ValidSet l k mode6 0 0, evalLeaf (pureCtx l k mode6) S 0 :=
-  (withSWARCtx_eq l k mode6 (fun ctx => swarSearch ctx 128 0 0 0 0 0)).trans
+    q112 l k mode6 (fun ctx => q56 ctx 128 0 0 0 0 0) =
+      ∑ S ∈ ValidSet l k mode6 0 0, q37 (q19 l k mode6) S 0 :=
+  (withSWARCtx_eq l k mode6 (fun ctx => q56 ctx 128 0 0 0 0 0)).trans
     ((swarSearch_sound hN mode6 128 0 0 0 0 0 (stateInv_zero l k)
-      (by rw [bitCard_zero]; omega)).trans (zero_add _))
+      (by rw [q78]; omega)).trans (zero_add _))
 
 theorem count6Fast_eq_sum :
-    count6Fast = ∑ S ∈ ValidSet 0 0 true 0 0, evalLeaf (pureCtx 0 0 true) S 0 :=
+    q117 = ∑ S ∈ ValidSet 0 0 true 0 0, q37 (q19 0 0 true) S 0 :=
   withSWARCtx_search_eq_sum (l := 0) (k := 0) (Nat.le_of_ble_eq_true rfl) true
 
 theorem klPacked_eq_sum {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) :
-    klPacked l k = ∑ S ∈ ValidSet l k false 0 0, evalLeaf (pureCtx l k false) S 0 :=
+    q7 l k = ∑ S ∈ ValidSet l k false 0 0, q37 (q19 l k false) S 0 :=
   withSWARCtx_search_eq_sum hN false
 
-/-! ### Specifications of `checkCorners`, `reqMasks`, `evalLeaf`, and `klPacked_extract` -/
+/-! ### Specifications of `q89`, `reqMasks`, `q37`, and `klPacked_extract` -/
 
 lemma bitCard_eq_of_lt {N M x : ℕ} (hNM : N ≤ M) (hx : x < 2 ^ N) :
-    bitCard M x = bitCard N x := by
-  unfold bitCard
+    q3 M x = q3 N x := by
+  unfold q3
   congr 1; ext i
   simp only [mem_filter, mem_range]
   refine ⟨fun ⟨_, ht⟩ => ⟨?_, ht⟩, fun ⟨hi, ht⟩ => ⟨lt_of_lt_of_le hi hNM, ht⟩⟩
@@ -3933,7 +3928,7 @@ lemma bitCard_eq_of_lt {N M x : ℕ} (hNM : N ≤ M) (hx : x < 2 ^ N) :
   have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
   rw [this] at ht; cases ht
 
-lemma shr_and_one_beq_one (x g : ℕ) : Nat.beq ((x >>> g) &&& 1) 1 = x.testBit g := by
+lemma q58 (x g : ℕ) : Nat.beq ((x >>> g) &&& 1) 1 = x.testBit g := by
   have h01 : (x >>> g) &&& 1 = 0 ∨ (x >>> g) &&& 1 = 1 := by
     have := @Nat.and_le_right (x >>> g) 1; omega
   have htb : ((x >>> g) &&& 1).testBit 0 = x.testBit g := by
@@ -3951,25 +3946,25 @@ lemma shr_and_one_beq_zero (x g : ℕ) : Nat.beq ((x >>> g) &&& 1) 0 = !x.testBi
   · rw [h0] at htb ⊢; rw [← htb]; rfl
   · rw [h1] at htb ⊢; rw [← htb]; rfl
 
-private lemma corner_bool (a b c : Bool) :
+private lemma q120 (a b c : Bool) :
     ((!(!a && b && c)) = true) ↔ ¬(a = false ∧ b = true ∧ c = true) := by
   cases a <;> cases b <;> cases c <;> decide
 
 lemma checkCorners_spec (h w S : ℕ) :
-    checkCorners h w S = true ↔
+    q89 h w S = true ↔
       ¬(S.testBit 0 = false ∧ S.testBit 1 = true ∧ S.testBit w = true) ∧
       ¬(S.testBit (w - 1) = false ∧ S.testBit (w - 2) = true ∧ S.testBit (2 * w - 1) = true) ∧
       ¬(S.testBit ((h - 1) * w) = false ∧ S.testBit ((h - 1) * w + 1) = true ∧ S.testBit ((h - 2) * w) = true) ∧
       ¬(S.testBit (h * w - 1) = false ∧ S.testBit (h * w - 2) = true ∧ S.testBit ((h - 1) * w - 1) = true) := by
-  unfold checkCorners
+  unfold q89
   have hz0 : S &&& 1 = (S >>> 0) &&& 1 := by simp
   rw [hz0]
-  simp only [shr_and_one_beq_zero, shr_and_one_beq_one, Bool.and_eq_true, and_assoc]
-  rw [corner_bool, corner_bool, corner_bool, corner_bool]
+  simp only [shr_and_one_beq_zero, q58, Bool.and_eq_true, and_assoc]
+  rw [q120, q120, q120, q120]
 
-private lemma testBit_fullRow {w r p : ℕ} (hw : 0 < w) :
-    (mkRowMaskGo w r w 0 0).testBit p = decide (p / w = r) := by
-  rw [testBit_mkRowMaskGo, Nat.zero_testBit, Bool.false_or, add_zero]
+private lemma q114 {w r p : ℕ} (hw : 0 < w) :
+    (q46 w r w 0 0).testBit p = decide (p / w = r) := by
+  rw [q68, Nat.zero_testBit, Bool.false_or, add_zero]
   refine decide_eq_decide.mpr ⟨fun ⟨h1, h2⟩ => ?_, fun h => ?_⟩
   · have hlt : p < w * (r + 1) := by rw [mul_comm, add_mul, one_mul]; omega
     exact le_antisymm (Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul hlt))
@@ -3980,8 +3975,8 @@ private lemma testBit_fullRow {w r p : ℕ} (hw : 0 < w) :
     rw [mul_comm] at hdiv
     exact ⟨by omega, by omega⟩
 
-private lemma testBit_fullCol {h w col p : ℕ} (_hw : 0 < w) (hcol : col < w) :
-    (mkColMaskGo w col h 0 0).testBit p = decide (p < h * w ∧ p % w = col) := by
+private lemma q115 {h w col p : ℕ} (_hw : 0 < w) (hcol : col < w) :
+    (q60 w col h 0 0).testBit p = decide (p < h * w ∧ p % w = col) := by
   rw [Bool.eq_iff_iff, testBit_mkColMaskGo, decide_eq_true_iff]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or, zero_le, true_and, zero_add]
   refine ⟨?_, ?_⟩
@@ -3996,29 +3991,29 @@ private lemma testBit_fullCol {h w col p : ℕ} (_hw : 0 < w) (hcol : col < w) :
     omega
 
 lemma reqMasks_spec {l k S : ℕ} {mode6 : Bool} (_hS : S < 2 ^ ((6 + k) * (6 + l))) :
-    (∀ rm ∈ (pureCtx l k mode6).reqMasks, (S &&& rm) ≠ 0) ↔
+    (∀ rm ∈ (q19 l k mode6).reqMasks, (S &&& rm) ≠ 0) ↔
       (∀ i, 3 ≤ i → i < 3 + k → ∃ j < 6 + l, S.testBit (i * (6 + l) + j) = true) ∧
       (∀ j, 3 ≤ j → j < 3 + l → ∃ i < 6 + k, S.testBit (i * (6 + l) + j) = true) := by
   have hw : 0 < 6 + l := by omega
   have appendL_eq {α : Type} (xs ys : List α) : appendL xs ys = xs ++ ys := by
     induction xs with | nil => rfl | cons x xs ih => simp [appendL, ih]
-  have hrows : ∀ rk i0, mkReqRows (6 + l) rk i0 = (List.range rk).map (fun t => mkRowMaskGo (6 + l) (i0 + t) (6 + l) 0 0) := by
+  have hrows : ∀ rk i0, q87 (6 + l) rk i0 = (List.range rk).map (fun t => q46 (6 + l) (i0 + t) (6 + l) 0 0) := by
     intro rk; induction rk with
-    | zero => simp [mkReqRows]
+    | zero => simp [q87]
     | succ rk ih =>
       intro i0
-      rw [mkReqRows, List.range_succ_eq_map, List.map_cons, List.map_map, ih (i0 + 1)]
+      rw [q87, List.range_succ_eq_map, List.map_cons, List.map_map, ih (i0 + 1)]
       simp only [add_zero]; congr 1; apply List.map_congr_left
       intro t _; simp [Function.comp_apply, show i0 + 1 + t = i0 + (t + 1) by omega]
-  have hcols : ∀ ck j0, mkReqCols (6 + k) (6 + l) ck j0 = (List.range ck).map (fun t => mkColMaskGo (6 + l) (j0 + t) (6 + k) 0 0) := by
+  have hcols : ∀ ck j0, q88 (6 + k) (6 + l) ck j0 = (List.range ck).map (fun t => q60 (6 + l) (j0 + t) (6 + k) 0 0) := by
     intro ck; induction ck with
-    | zero => simp [mkReqCols]
+    | zero => simp [q88]
     | succ ck ih =>
       intro j0
-      rw [mkReqCols, List.range_succ_eq_map, List.map_cons, List.map_map, ih (j0 + 1)]
+      rw [q88, List.range_succ_eq_map, List.map_cons, List.map_map, ih (j0 + 1)]
       simp only [add_zero]; congr 1; apply List.map_congr_left
       intro t _; simp [Function.comp_apply, show j0 + 1 + t = j0 + (t + 1) by omega]
-  simp only [pureCtx, appendL_eq, hrows, hcols, List.mem_append, List.mem_map, List.mem_range]
+  simp only [q19, appendL_eq, hrows, hcols, List.mem_append, List.mem_map, List.mem_range]
   have hne_iff (rm : ℕ) : (S &&& rm) ≠ 0 ↔ ∃ p, S.testBit p = true ∧ rm.testBit p = true := by
     constructor
     · intro hne
@@ -4034,40 +4029,40 @@ lemma reqMasks_spec {l k S : ℕ} {mode6 : Bool} (_hS : S < 2 ^ ((6 + k) * (6 + 
   constructor
   · intro hall
     refine ⟨fun i hi1 hi2 => ?_, fun j hj1 hj2 => ?_⟩
-    · have hm := hall (mkRowMaskGo (6 + l) i (6 + l) 0 0) (Or.inl ⟨i - 3, by omega, by simp [show 3 + (i - 3) = i by omega]⟩)
+    · have hm := hall (q46 (6 + l) i (6 + l) 0 0) (Or.inl ⟨i - 3, by omega, by simp [show 3 + (i - 3) = i by omega]⟩)
       obtain ⟨p, hSp, hrmp⟩ := (hne_iff _).mp hm
-      rw [testBit_fullRow hw, decide_eq_true_iff] at hrmp
+      rw [q114 hw, decide_eq_true_iff] at hrmp
       refine ⟨p % (6 + l), Nat.mod_lt p hw, ?_⟩
       have hdiv := Nat.div_add_mod p (6 + l)
       rw [hrmp, mul_comm] at hdiv; rwa [hdiv]
     · have hjl : j < 6 + l := by omega
-      have hm := hall (mkColMaskGo (6 + l) j (6 + k) 0 0) (Or.inr ⟨j - 3, by omega, by simp [show 3 + (j - 3) = j by omega]⟩)
+      have hm := hall (q60 (6 + l) j (6 + k) 0 0) (Or.inr ⟨j - 3, by omega, by simp [show 3 + (j - 3) = j by omega]⟩)
       obtain ⟨p, hSp, hrmp⟩ := (hne_iff _).mp hm
-      rw [testBit_fullCol hw hjl, decide_eq_true_iff] at hrmp
+      rw [q115 hw hjl, decide_eq_true_iff] at hrmp
       refine ⟨p / (6 + l), Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact hrmp.1), ?_⟩
       have hdiv := Nat.div_add_mod p (6 + l)
       rw [hrmp.2, mul_comm] at hdiv; rwa [hdiv]
   · rintro ⟨hR, hC⟩ rm (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩)
     · obtain ⟨j, hj, hSj⟩ := hR (3 + t) (by omega) (by omega)
       refine (hne_iff _).mpr ⟨(3 + t) * (6 + l) + j, hSj, ?_⟩
-      rw [testBit_fullRow hw, decide_eq_true_iff, mul_comm, Nat.mul_add_div hw, Nat.div_eq_of_lt hj, add_zero]
+      rw [q114 hw, decide_eq_true_iff, mul_comm, Nat.mul_add_div hw, Nat.div_eq_of_lt hj, add_zero]
     · obtain ⟨i, hi, hSi⟩ := hC (3 + t) (by omega) (by omega)
       have h3t : 3 + t < 6 + l := by omega
       refine (hne_iff _).mpr ⟨i * (6 + l) + (3 + t), hSi, ?_⟩
-      rw [testBit_fullCol hw h3t, decide_eq_true_iff]
+      rw [q115 hw h3t, decide_eq_true_iff]
       have hle : (i + 1) * (6 + l) ≤ (6 + k) * (6 + l) := Nat.mul_le_mul_right (6 + l) hi
       rw [add_mul, one_mul] at hle
       exact ⟨by omega, by rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt h3t]⟩
 
 private lemma testBit_mkNotRightMask (h w r acc p : ℕ) :
-    (mkNotRightMask h w r acc).testBit p = true ↔
+    (q18 h w r acc).testBit p = true ↔
       acc.testBit p = true ∨ ∃ i < r, i * w ≤ p ∧ p < i * w + (w - 1) := by
   induction r generalizing acc with
   | zero =>
-    simp only [mkNotRightMask]
+    simp only [q18]
     exact ⟨fun h => Or.inl h, fun h => h.elim id (by rintro ⟨i, hi, _⟩; omega)⟩
   | succ r ih =>
-    simp only [mkNotRightMask, ih, Nat.testBit_or, testBit_mkRowMaskGo, Nat.zero_testBit,
+    simp only [q18, ih, Nat.testBit_or, q68, Nat.zero_testBit,
       Bool.false_or, add_zero, Bool.or_eq_true, decide_eq_true_eq, or_assoc]
     refine or_congr_right ⟨?_, ?_⟩
     · rintro (⟨h1, h2⟩ | ⟨i, hi, h1, h2⟩)
@@ -4078,8 +4073,8 @@ private lemma testBit_mkNotRightMask (h w r acc p : ℕ) :
       · subst hir; exact Or.inl ⟨h1, h2⟩
       · exact Or.inr ⟨i, by omega, h1, h2⟩
 
-lemma testBit_notRight (h w p : ℕ) (hw : 0 < w) :
-    (mkNotRightMask h w h 0).testBit p = decide (p < h * w ∧ p % w < w - 1) := by
+lemma q107 (h w p : ℕ) (hw : 0 < w) :
+    (q18 h w h 0).testBit p = decide (p < h * w ∧ p % w < w - 1) := by
   rw [Bool.eq_iff_iff, testBit_mkNotRightMask, decide_eq_true_iff]
   simp only [Nat.zero_testBit, Bool.false_eq_true, false_or]
   refine ⟨?_, ?_⟩
@@ -4097,7 +4092,7 @@ lemma testBit_notRight (h w p : ℕ) (hw : 0 < w) :
     · have := Nat.div_add_mod p w; rw [mul_comm] at this; omega
     · have := Nat.div_add_mod p w; rw [mul_comm] at this; omega
 
-private lemma and_xor_and_eq_zero_iff (a b : ℕ) :
+private lemma q70 (a b : ℕ) :
     (a &&& (a ^^^ (a &&& b)) = 0) ↔ ∀ q, a.testBit q = true → b.testBit q = true := by
   constructor
   · intro h0 q ha
@@ -4113,20 +4108,20 @@ private lemma and_xor_and_eq_zero_iff (a b : ℕ) :
     | false => simp
     | true => simp [h q ha]
 
-private lemma testBit_and_xor_and (a b q : ℕ) :
+private lemma q92 (a b q : ℕ) :
     (a &&& (a ^^^ (a &&& b))).testBit q = (a.testBit q && !b.testBit q) := by
   rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and]
   cases a.testBit q <;> cases b.testBit q <;> rfl
 
 open Classical in
 lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
-    evalLeaf (pureCtx 0 0 true) S 0 =
-      if ∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false
+    q37 (q19 0 0 true) S 0 =
+      if ∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false
       then 1 else 0 := by
-  unfold evalLeaf
+  unfold q37
   change (let comp := ((1 <<< 36) - 1) ^^^ S
     let vp := comp &&& (comp >>> 6)
-    let hp6 := comp &&& (comp >>> 1) &&& mkNotRightMask 6 6 6 0
+    let hp6 := comp &&& (comp >>> 1) &&& q18 6 6 6 0
     let hasNb := vp ||| (vp <<< 6) ||| hp6 ||| (hp6 <<< 1)
     match Nat.beq (comp &&& (comp ^^^ (comp &&& hasNb))) 0 with
     | true => 1
@@ -4134,7 +4129,7 @@ lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
   dsimp only
   set comp := ((1 <<< 36) - 1) ^^^ S
   set vp := comp &&& (comp >>> 6)
-  set hp6 := comp &&& (comp >>> 1) &&& mkNotRightMask 6 6 6 0
+  set hp6 := comp &&& (comp >>> 1) &&& q18 6 6 6 0
   set hasNb := vp ||| (vp <<< 6) ||| hp6 ||| (hp6 <<< 1)
   have hcomp_tb : ∀ q, comp.testBit q = decide (q < 36 ∧ S.testBit q = false) := by
     intro q
@@ -4145,12 +4140,12 @@ lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hS (Nat.pow_le_pow_right (by omega) (by omega)))
       simp [hq, hSq]
   have hiff : (∀ q, comp.testBit q = true → hasNb.testBit q = true) ↔
-      (∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false) := by
+      (∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false) := by
     constructor
     · intro hall q hq hSq
       have hnb := hall q (by rw [hcomp_tb, decide_eq_true_iff]; exact ⟨hq, hSq⟩)
       simp only [hasNb, vp, hp6, Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftRight,
-        Nat.testBit_shiftLeft, testBit_notRight 6 6 _ (by omega), hcomp_tb,
+        Nat.testBit_shiftLeft, q107 6 6 _ (by omega), hcomp_tb,
         Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hnb
       rcases hnb with (((⟨⟨_, _⟩, ⟨hq6, hS6⟩⟩ | ⟨hge6, ⟨_, hSm6⟩, ⟨_, _⟩⟩) |
           ⟨⟨⟨_, _⟩, ⟨_, hS1⟩⟩, ⟨_, hmod5⟩⟩) | ⟨hge1, ⟨⟨⟨_, hSm1⟩, ⟨_, _⟩⟩, ⟨_, hmod5'⟩⟩⟩)
@@ -4162,7 +4157,7 @@ lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
       rw [hcomp_tb, decide_eq_true_iff] at hcq
       obtain ⟨p, hpb, hadj, hSp⟩ := hall q hcq.1 hcq.2
       simp only [hasNb, vp, hp6, Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftRight,
-        Nat.testBit_shiftLeft, testBit_notRight 6 6 _ (by omega), hcomp_tb,
+        Nat.testBit_shiftLeft, q107 6 6 _ (by omega), hcomp_tb,
         Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
       rcases hadj with ⟨hdr, hmc | hmc⟩ | ⟨hmc, hdr | hdr⟩
       · have hpq1 : p = 1 + q := by omega
@@ -4182,10 +4177,10 @@ lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
           by rw [Nat.add_sub_cancel, show 6 + p = p + 6 by omega]; exact hcq⟩))
   cases hbeq : Nat.beq (comp &&& (comp ^^^ (comp &&& hasNb))) 0 with
   | true =>
-    have h0 := (and_xor_and_eq_zero_iff _ _).mp (Nat.eq_of_beq_eq_true hbeq)
+    have h0 := (q70 _ _).mp (Nat.eq_of_beq_eq_true hbeq)
     rw [if_pos (hiff.mp h0)]
   | false =>
-    have hne := fun h => Nat.ne_of_beq_eq_false hbeq ((and_xor_and_eq_zero_iff _ _).mpr h)
+    have hne := fun h => Nat.ne_of_beq_eq_false hbeq ((q70 _ _).mpr h)
     rw [if_neg (fun h => hne (hiff.mpr h))]
 
 def SeamAdj (l k rg cg q p : ℕ) : Prop :=
@@ -4197,39 +4192,39 @@ def SeamAdj (l k rg cg q p : ℕ) : Prop :=
     ((q / w + 1 = p / w ∧ (2 ≤ q / w → q / w < 3 + k → rg.testBit (q / w - 2) = false)) ∨
      (p / w + 1 = q / w ∧ (2 ≤ p / w → p / w < 3 + k → rg.testBit (p / w - 2) = false))))
 
-def SeamOk (l k S rg cg : ℕ) : Prop :=
+def q48 (l k S rg cg : ℕ) : Prop :=
   let N := (6 + k) * (6 + l)
   ∀ q < N, S.testBit q = true → ∃ p < N, S.testBit p = true ∧ SeamAdj l k rg cg q p
 
 open Classical in
 noncomputable def skelPairTerm (l k S rg cg m : ℕ) : ℕ :=
-  if SeamOk l k S rg cg ∧ bitCard (k + 1) rg * 6 + bitCard (l + 1) cg = m then 1 else 0
+  if q48 l k S rg cg ∧ q3 (k + 1) rg * 6 + q3 (l + 1) cg = m then 1 else 0
 
 noncomputable def skelSlot (l k S m : ℕ) : ℕ :=
   ∑ cg ∈ range (2 ^ (l + 1)), ∑ rg ∈ range (2 ^ (k + 1)), skelPairTerm l k S rg cg m
 
 private lemma testBit_mkAllowDownOne {h w allM rg : ℕ} (hw : 0 < w) :
     ∀ gk g cut p,
-      (mkAllowDownOne h w allM rg gk g cut).testBit p =
+      (q33 h w allM rg gk g cut).testBit p =
         (allM.testBit p ^^ (cut.testBit p ||
           decide (2 + g ≤ p / w ∧ p / w < 2 + g + gk ∧ rg.testBit (p / w - 2) = true))) := by
   intro gk
   induction gk with
   | zero =>
     intro g cut p
-    simp only [mkAllowDownOne]
+    simp only [q33]
     have hf : decide (2 + g ≤ p / w ∧ p / w < 2 + g + 0 ∧ rg.testBit (p / w - 2) = true) = false :=
       decide_eq_false (by omega)
     rw [hf, Bool.or_false, Nat.testBit_xor]
   | succ gk ih =>
     intro g cut p
-    unfold mkAllowDownOne
-    rw [shr_and_one_beq_one]
+    unfold q33
+    rw [q58]
     have hcut1 : (match rg.testBit g with
-        | true => cut ||| mkRowMaskGo w (2 + g) w 0 0
+        | true => cut ||| q46 w (2 + g) w 0 0
         | false => cut).testBit p =
         (cut.testBit p || (rg.testBit g && decide (p / w = 2 + g))) := by
-      cases rg.testBit g <;> simp [Nat.testBit_or, testBit_fullRow hw]
+      cases rg.testBit g <;> simp [Nat.testBit_or, q114 hw]
     rw [ih (g + 1) _ p, hcut1, Bool.or_assoc]
     congr 2
     by_cases heq : p / w = 2 + g
@@ -4247,7 +4242,7 @@ private lemma testBit_mkAllowDownOne {h w allM rg : ℕ} (hw : 0 < w) :
 lemma testBit_allowDown (l k rg p : ℕ) :
     let h := 6 + k
     let w := 6 + l
-    (mkAllowDownOne h w ((1 <<< (h * w)) - 1) rg (k + 1) 0 0).testBit p =
+    (q33 h w ((1 <<< (h * w)) - 1) rg (k + 1) 0 0).testBit p =
       decide (p < h * w ∧ (2 ≤ p / w → p / w < 3 + k → rg.testBit (p / w - 2) = false)) := by
   intro h w
   have hw : 0 < w := by omega
@@ -4277,27 +4272,27 @@ lemma testBit_allowDown (l k rg p : ℕ) :
 
 private lemma testBit_mkAllowRightOne {h w notR cg : ℕ} (hw : 0 < w) :
     ∀ gk g cut p, 2 + g + gk ≤ w →
-      (mkAllowRightOne h w notR cg gk g cut).testBit p =
+      (q29 h w notR cg gk g cut).testBit p =
         (notR.testBit p && !(cut.testBit p ||
           decide (p < h * w ∧ 2 + g ≤ p % w ∧ p % w < 2 + g + gk ∧ cg.testBit (p % w - 2) = true))) := by
   intro gk
   induction gk with
   | zero =>
     intro g cut p _
-    simp only [mkAllowRightOne, testBit_and_xor_and]
+    simp only [q29, q92]
     have hf : decide (p < h * w ∧ 2 + g ≤ p % w ∧ p % w < 2 + g + 0 ∧ cg.testBit (p % w - 2) = true) = false :=
       decide_eq_false (by omega)
     rw [hf, Bool.or_false]
   | succ gk ih =>
     intro g cut p hle
-    unfold mkAllowRightOne
-    rw [shr_and_one_beq_one]
+    unfold q29
+    rw [q58]
     have h2g : 2 + g < w := by omega
     have hcut1 : (match cg.testBit g with
-        | true => cut ||| mkColMaskGo w (2 + g) h 0 0
+        | true => cut ||| q60 w (2 + g) h 0 0
         | false => cut).testBit p =
         (cut.testBit p || (cg.testBit g && decide (p < h * w ∧ p % w = 2 + g))) := by
-      cases cg.testBit g <;> simp [Nat.testBit_or, testBit_fullCol hw h2g]
+      cases cg.testBit g <;> simp [Nat.testBit_or, q115 hw h2g]
     rw [ih (g + 1) _ p (by omega), hcut1, Bool.or_assoc]
     congr 3
     by_cases hp : p < h * w
@@ -4319,13 +4314,13 @@ private lemma testBit_mkAllowRightOne {h w notR cg : ℕ} (hw : 0 < w) :
 lemma testBit_allowRight (l k cg p : ℕ) :
     let h := 6 + k
     let w := 6 + l
-    (mkAllowRightOne h w (mkNotRightMask h w h 0) cg (l + 1) 0 0).testBit p =
+    (q29 h w (q18 h w h 0) cg (l + 1) 0 0).testBit p =
       decide (p < h * w ∧ p % w < w - 1 ∧
         (2 ≤ p % w → p % w < 3 + l → cg.testBit (p % w - 2) = false)) := by
   intro h w
   have hw : 0 < w := by omega
   rw [testBit_mkAllowRightOne hw _ _ _ _ (by omega), Nat.zero_testBit, Bool.false_or,
-    testBit_notRight h w p hw]
+    q107 h w p hw]
   by_cases hnr : p < h * w ∧ p % w < w - 1
   · rw [decide_eq_true hnr, Bool.true_and]
     by_cases hcut : 2 ≤ p % w ∧ p % w < 3 + l ∧ cg.testBit (p % w - 2) = true
@@ -4343,91 +4338,91 @@ lemma testBit_allowRight (l k cg p : ℕ) :
     symm; exact decide_eq_false (fun h => hnr ⟨h.1, h.2.1⟩)
 
 private lemma mkAllowDownList_eq (h w k allM n : ℕ) (acc : List (Nat × Nat)) :
-    mkAllowDownList h w k allM n acc =
-      ((List.range n).map fun rg => (pop64 rg, mkAllowDownOne h w allM rg (k + 1) 0 0)) ++ acc := by
+    q55 h w k allM n acc =
+      ((List.range n).map fun rg => (pop64 rg, q33 h w allM rg (k + 1) 0 0)) ++ acc := by
   induction n generalizing acc with
-  | zero => simp [mkAllowDownList]
+  | zero => simp [q55]
   | succ n ih =>
-    rw [mkAllowDownList, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
+    rw [q55, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
     rfl
 
 private lemma mkAllowRightList_eq (h w l notR n : ℕ) (acc : List (Nat × Nat)) :
-    mkAllowRightList h w l notR n acc =
-      ((List.range n).map fun cg => (pop64 cg, mkAllowRightOne h w notR cg (l + 1) 0 0)) ++ acc := by
+    q49 h w l notR n acc =
+      ((List.range n).map fun cg => (pop64 cg, q29 h w notR cg (l + 1) 0 0)) ++ acc := by
   induction n generalizing acc with
-  | zero => simp [mkAllowRightList]
+  | zero => simp [q49]
   | succ n ih =>
-    rw [mkAllowRightList, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
+    rw [q49, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
     rfl
 
 private lemma evalAllowD_append (w vpBase needV zc : ℕ) (l1 l2 : List (Nat × Nat)) (acc : ℕ) :
-    evalAllowD w vpBase needV zc (l1 ++ l2) acc =
-      evalAllowD w vpBase needV zc l2 (evalAllowD w vpBase needV zc l1 acc) := by
+    q20 w vpBase needV zc (l1 ++ l2) acc =
+      q20 w vpBase needV zc l2 (q20 w vpBase needV zc l1 acc) := by
   induction l1 generalizing acc with
   | nil => rfl
   | cons hd tl ih =>
     rcases hd with ⟨zr, ad⟩
-    simp only [List.cons_append, evalAllowD]
+    simp only [List.cons_append, q20]
     cases Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
     | false => exact ih acc
     | true =>
       cases acc + (1 <<< (128 * (zr * 6 + zc))) <;> exact ih _
 
 private lemma evalAllowR_append (w chosen vpBase hpBase : ℕ) (allowD l1 l2 : List (Nat × Nat)) (acc : ℕ) :
-    evalAllowR w chosen vpBase hpBase allowD (l1 ++ l2) acc =
-      evalAllowR w chosen vpBase hpBase allowD l2 (evalAllowR w chosen vpBase hpBase allowD l1 acc) := by
+    q36 w chosen vpBase hpBase allowD (l1 ++ l2) acc =
+      q36 w chosen vpBase hpBase allowD l2 (q36 w chosen vpBase hpBase allowD l1 acc) := by
   induction l1 generalizing acc with
   | nil => rfl
   | cons hd tl ih =>
     rcases hd with ⟨zc, ar⟩
-    simp only [List.cons_append, evalAllowR, withNat_eq]
+    simp only [List.cons_append, q36, withNat_eq]
     exact ih _
 
 private lemma evalAllowD_map_range (w vpBase needV zc M : ℕ) (f : ℕ → Nat × Nat) :
-    evalAllowD w vpBase needV zc ((List.range M).map f) 0 =
-      ∑ rg ∈ range M, evalAllowD w vpBase needV zc [f rg] 0 := by
+    q20 w vpBase needV zc ((List.range M).map f) 0 =
+      ∑ rg ∈ range M, q20 w vpBase needV zc [f rg] 0 := by
   induction M with
-  | zero => simp [evalAllowD]
+  | zero => simp [q20]
   | succ M ih =>
     rw [List.range_succ, List.map_append, List.map_singleton, evalAllowD_append,
       evalAllowD_linear _ _ _ _ [f M], ih, sum_range_succ]
 
 private lemma evalAllowR_map_range (w chosen vpBase hpBase M : ℕ) (allowD : List (Nat × Nat)) (f : ℕ → Nat × Nat) :
-    evalAllowR w chosen vpBase hpBase allowD ((List.range M).map f) 0 =
-      ∑ cg ∈ range M, evalAllowR w chosen vpBase hpBase allowD [f cg] 0 := by
+    q36 w chosen vpBase hpBase allowD ((List.range M).map f) 0 =
+      ∑ cg ∈ range M, q36 w chosen vpBase hpBase allowD [f cg] 0 := by
   induction M with
-  | zero => simp [evalAllowR]
+  | zero => simp [q36]
   | succ M ih =>
     rw [List.range_succ, List.map_append, List.map_singleton, evalAllowR_append,
       evalAllowR_linear _ _ _ _ _ [f M], ih, sum_range_succ]
 
 private lemma evalLeaf_skel_hleaf (l k S : ℕ) :
-    evalLeaf (pureCtx l k false) S 0 =
-      evalAllowR (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
+    q37 (q19 l k false) S 0 =
+      q36 (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
         ((List.range (2 ^ (k + 1))).map fun rg =>
-          (pop64 rg, mkAllowDownOne (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
+          (pop64 rg, q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
         ((List.range (2 ^ (l + 1))).map fun cg =>
-          (pop64 cg, mkAllowRightOne (6 + k) (6 + l) (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)) 0 := by
-  change (withNat (S &&& (S >>> (6 + l))) fun vpBase =>
-    withNat (S &&& (S >>> 1)) fun hpBase =>
-    evalAllowR (6 + l) S vpBase hpBase
-      (mkAllowDownList (6 + k) (6 + l) k ((1 <<< ((6 + k) * (6 + l))) - 1) (1 <<< (k + 1)) [])
-      (mkAllowRightList (6 + k) (6 + l) l (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) (1 <<< (l + 1)) []) 0) = _
+          (pop64 cg, q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)) 0 := by
+  change (q32 (S &&& (S >>> (6 + l))) fun vpBase =>
+    q32 (S &&& (S >>> 1)) fun hpBase =>
+    q36 (6 + l) S vpBase hpBase
+      (q55 (6 + k) (6 + l) k ((1 <<< ((6 + k) * (6 + l))) - 1) (1 <<< (k + 1)) [])
+      (q49 (6 + k) (6 + l) l (q18 (6 + k) (6 + l) (6 + k) 0) (1 <<< (l + 1)) []) 0) = _
   rw [withNat_eq, withNat_eq, mkAllowDownList_eq, mkAllowRightList_eq,
     List.append_nil, List.append_nil, Nat.one_shiftLeft (k + 1), Nat.one_shiftLeft (l + 1)]
 
 private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 + l))) :
-    let ar := mkAllowRightOne (6 + k) (6 + l) (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
-    let ad := mkAllowDownOne (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
+    let ar := q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
+    let ad := q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
     let hp := (S &&& (S >>> 1)) &&& ar
     let hasH := hp ||| (hp <<< 1)
     let needV := S &&& (S ^^^ (S &&& hasH))
     let vp := (S &&& (S >>> (6 + l))) &&& ad
     let hasV := vp ||| (vp <<< (6 + l))
-    (needV &&& (needV ^^^ (needV &&& hasV)) = 0) ↔ SeamOk l k S rg cg := by
+    (needV &&& (needV ^^^ (needV &&& hasV)) = 0) ↔ q48 l k S rg cg := by
   have hw : 0 < 6 + l := by omega
-  set ar := mkAllowRightOne (6 + k) (6 + l) (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
-  set ad := mkAllowDownOne (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
+  set ar := q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
+  set ad := q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
   set hp := (S &&& (S >>> 1)) &&& ar
   set hasH := hp ||| (hp <<< 1)
   set needV := S &&& (S ^^^ (S &&& hasH))
@@ -4473,8 +4468,8 @@ private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 
     · have hSuw : S.testBit (u + (6 + l)) = false :=
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hS (Nat.pow_le_pow_right (by omega) (by omega)))
       simp [hSuw, h1]
-  change (needV &&& (needV ^^^ (needV &&& hasV)) = 0) ↔ SeamOk l k S rg cg
-  rw [and_xor_and_eq_zero_iff]
+  change (needV &&& (needV ^^^ (needV &&& hasV)) = 0) ↔ q48 l k S rg cg
+  rw [q70]
   have hcoord (u v : ℕ) (hv : v < 6 + l) : (u * (6 + l) + v) / (6 + l) = u ∧ (u * (6 + l) + v) % (6 + l) = v :=
     ⟨by rw [mul_comm, Nat.mul_add_div hw, Nat.div_eq_of_lt hv, add_zero],
      by rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hv]⟩
@@ -4498,7 +4493,7 @@ private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 
         refine ⟨p, by omega, hSm1, Or.inl ⟨by rw [hp1_eq, hd1], Or.inr ⟨by rw [hp1_eq, hm1], hcg_ok⟩⟩⟩
     · simp only [Bool.not_eq_true] at hh
       have hnv : needV.testBit q = true := by
-        rw [show needV = S &&& (S ^^^ (S &&& hasH)) from rfl, testBit_and_xor_and, hSq, hh]; rfl
+        rw [show needV = S &&& (S ^^^ (S &&& hasH)) from rfl, q92, hSq, hh]; rfl
       have hv := hall q hnv
       simp only [hasV, Nat.testBit_or, Nat.testBit_shiftLeft, hvp_tb,
         Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hv
@@ -4515,7 +4510,7 @@ private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 
         have hpw_eq : q = (p / (6 + l) + 1) * (6 + l) + p % (6 + l) := by rw [add_mul, one_mul]; omega
         refine ⟨p, by omega, hSmw, Or.inr ⟨by rw [hpw_eq, hm1], Or.inr ⟨by rw [hpw_eq, hd1], hrg_ok⟩⟩⟩
   · intro hok q hnv
-    simp only [needV, testBit_and_xor_and, Bool.and_eq_true, Bool.not_eq_true'] at hnv
+    simp only [needV, q92, Bool.and_eq_true, Bool.not_eq_true'] at hnv
     obtain ⟨hSq, hh_f⟩ := hnv
     have hqN : q < (6 + k) * (6 + l) := by
       by_contra hge
@@ -4560,14 +4555,14 @@ private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 
 
 open Classical in
 private lemma skelPairTerm_packSlots {W M l k S rg cg : ℕ}
-    (hs : bitCard (k + 1) rg * 6 + bitCard (l + 1) cg < M) :
-    packSlots W M (skelPairTerm l k S rg cg) =
-      if SeamOk l k S rg cg then 2 ^ (W * (bitCard (k + 1) rg * 6 + bitCard (l + 1) cg)) else 0 := by
-  unfold packSlots
-  by_cases hP : SeamOk l k S rg cg
+    (hs : q3 (k + 1) rg * 6 + q3 (l + 1) cg < M) :
+    q12 W M (skelPairTerm l k S rg cg) =
+      if q48 l k S rg cg then 2 ^ (W * (q3 (k + 1) rg * 6 + q3 (l + 1) cg)) else 0 := by
+  unfold q12
+  by_cases hP : q48 l k S rg cg
   · rw [if_pos hP]
     have hfn : ∀ m, skelPairTerm l k S rg cg m * 2 ^ (W * m) =
-        if bitCard (k + 1) rg * 6 + bitCard (l + 1) cg = m then 2 ^ (W * m) else 0 := by
+        if q3 (k + 1) rg * 6 + q3 (l + 1) cg = m then 2 ^ (W * m) else 0 := by
       intro m; simp [skelPairTerm, hP]
     simp_rw [hfn]
     rw [sum_ite_eq, if_pos (mem_range.mpr hs)]
@@ -4575,16 +4570,16 @@ private lemma skelPairTerm_packSlots {W M l k S rg cg : ℕ}
     simp [skelPairTerm, hP]
 
 private lemma stepA_pop {n x : ℕ} (hn : n ≤ 64) (hx : x < 2 ^ n) :
-    pop64 x = bitCard n x := by
+    pop64 x = q3 n x := by
   rw [pop64_eq (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hn)),
     bitCard_eq_of_lt hn hx]
 
 private lemma evalAllowD_singleton (w vpBase needV zc zr ad : ℕ) :
-    evalAllowD w vpBase needV zc [(zr, ad)] 0 =
+    q20 w vpBase needV zc [(zr, ad)] 0 =
       match Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
       | false => 0
       | true => 2 ^ (128 * (zr * 6 + zc)) := by
-  unfold evalAllowD
+  unfold q20
   dsimp only
   cases Nat.beq _ 0 with
   | false => rfl
@@ -4597,65 +4592,65 @@ private lemma evalAllowD_singleton (w vpBase needV zc zr ad : ℕ) :
 open Classical in
 private lemma stepB_inner {l k S rg cg : ℕ} (hl : l ≤ 4) (hk : k ≤ 8)
     (hS : S < 2 ^ ((6 + k) * (6 + l))) (hcg : cg < 2 ^ (l + 1)) (hrg : rg < 2 ^ (k + 1)) :
-    let ar := mkAllowRightOne (6 + k) (6 + l) (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
-    let ad := mkAllowDownOne (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
+    let ar := q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
+    let ad := q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
     let hp := (S &&& (S >>> 1)) &&& ar
     let hasH := hp ||| (hp <<< 1)
     let needV := S &&& (S ^^^ (S &&& hasH))
-    evalAllowD (6 + l) (S &&& (S >>> (6 + l))) needV (pop64 cg) [(pop64 rg, ad)] 0 =
-      packSlots 128 60 (skelPairTerm l k S rg cg) := by
+    q20 (6 + l) (S &&& (S >>> (6 + l))) needV (pop64 cg) [(pop64 rg, ad)] 0 =
+      q12 128 60 (skelPairTerm l k S rg cg) := by
   intro ar ad hp hasH needV
-  have hzc_eq : pop64 cg = bitCard (l + 1) cg := stepA_pop (by omega) hcg
-  have hzr_eq : pop64 rg = bitCard (k + 1) rg := stepA_pop (by omega) hrg
-  have hslot_lt : bitCard (k + 1) rg * 6 + bitCard (l + 1) cg < 60 := by
-    have := bitCard_le (k + 1) rg; have := bitCard_le (l + 1) cg; omega
+  have hzc_eq : pop64 cg = q3 (l + 1) cg := stepA_pop (by omega) hcg
+  have hzr_eq : pop64 rg = q3 (k + 1) rg := stepA_pop (by omega) hrg
+  have hslot_lt : q3 (k + 1) rg * 6 + q3 (l + 1) cg < 60 := by
+    have := q118 (k + 1) rg; have := q118 (l + 1) cg; omega
   have hok_iff := evalLeaf_skel_hok (rg := rg) (cg := cg) hS
   dsimp only at hok_iff
-  refine (?_ : _ = if SeamOk l k S rg cg then 2 ^ (128 * (bitCard (k + 1) rg * 6 + bitCard (l + 1) cg)) else 0).trans
+  refine (?_ : _ = if q48 l k S rg cg then 2 ^ (128 * (q3 (k + 1) rg * 6 + q3 (l + 1) cg)) else 0).trans
     (skelPairTerm_packSlots (W := 128) hslot_lt).symm
   rw [evalAllowD_singleton, hzc_eq, hzr_eq]
   cases hbeq : Nat.beq _ 0 with
   | false =>
-    have hnot : ¬SeamOk l k S rg cg :=
+    have hnot : ¬q48 l k S rg cg :=
       fun h => Nat.ne_of_beq_eq_false hbeq (hok_iff.mpr h)
     rw [if_neg hnot]
   | true =>
-    have hok : SeamOk l k S rg cg := hok_iff.mp (Nat.eq_of_beq_eq_true hbeq)
+    have hok : q48 l k S rg cg := hok_iff.mp (Nat.eq_of_beq_eq_true hbeq)
     rw [if_pos hok]
 
 lemma evalLeaf_skel {l k S : ℕ} (hl : l ≤ 4) (hk : k ≤ 8) (hS : S < 2 ^ ((6 + k) * (6 + l))) :
-    evalLeaf (pureCtx l k false) S 0 = packSlots 128 60 (skelSlot l k S) := by
+    q37 (q19 l k false) S 0 = q12 128 60 (skelSlot l k S) := by
   have h1 := (evalLeaf_skel_hleaf l k S).trans (evalAllowR_map_range _ _ _ _ _ _ _)
   have hsingle : ∀ cg ∈ range (2 ^ (l + 1)),
-      evalAllowR (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
+      q36 (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
         ((List.range (2 ^ (k + 1))).map fun rg =>
-          (pop64 rg, mkAllowDownOne (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
-        [(pop64 cg, mkAllowRightOne (6 + k) (6 + l) (mkNotRightMask (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)] 0 =
-      packSlots 128 60 (fun m => ∑ rg ∈ range (2 ^ (k + 1)), skelPairTerm l k S rg cg m) := by
+          (pop64 rg, q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
+        [(pop64 cg, q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)] 0 =
+      q12 128 60 (fun m => ∑ rg ∈ range (2 ^ (k + 1)), skelPairTerm l k S rg cg m) := by
     intro cg hcg
-    simp only [evalAllowR, withNat_eq]
+    simp only [q36, withNat_eq]
     refine (evalAllowD_map_range _ _ _ _ _ _).trans ?_
     exact (sum_congr rfl fun rg hrg =>
-      stepB_inner hl hk hS (mem_range.mp hcg) (mem_range.mp hrg)).trans (packSlots_sum 128 60 _ _)
-  exact h1.trans ((sum_congr rfl hsingle).trans (packSlots_sum 128 60 _ _))
+      stepB_inner hl hk hS (mem_range.mp hcg) (mem_range.mp hrg)).trans (q121 128 60 _ _)
+  exact h1.trans ((sum_congr rfl hsingle).trans (q121 128 60 _ _))
 
 open Classical in
 theorem klPacked_extract {l k zr zc : ℕ} (hl : l ≤ 4) (hk : k ≤ 8 - l)
     (hzr : zr ≤ k + 1) (hzc : zc ≤ l + 1) :
-    ((klPacked l k >>> (128 * (zr * 6 + zc))) &&& MASK128) =
+    ((q7 l k >>> (128 * (zr * 6 + zc))) &&& q86) =
       ∑ S ∈ ValidSet l k false 0 0, skelSlot l k S (zr * 6 + zc) := by
-  have hmask : MASK128 = 2 ^ 128 - 1 := by decide +kernel
+  have hmask : q86 = 2 ^ 128 - 1 := by decide +kernel
   have hkl : k + l ≤ 8 := by omega
   have hN : (6 + k) * (6 + l) ≤ 100 := by nlinarith
   have hk8 : k ≤ 8 := by omega
   have hleaf_eq : ∀ S ∈ ValidSet l k false 0 0,
-      evalLeaf (pureCtx l k false) S 0 = packSlots 128 60 (skelSlot l k S) := by
+      q37 (q19 l k false) S 0 = q12 128 60 (skelSlot l k S) := by
     intro S hS
     simp only [ValidSet, mem_filter, mem_range] at hS
     exact evalLeaf_skel hl hk8 hS.1
-  have hsum_eq : klPacked l k =
-      packSlots 128 60 (fun m => ∑ S ∈ ValidSet l k false 0 0, skelSlot l k S m) :=
-    (klPacked_eq_sum hN).trans ((sum_congr rfl hleaf_eq).trans (packSlots_sum _ _ _ _))
+  have hsum_eq : q7 l k =
+      q12 128 60 (fun m => ∑ S ∈ ValidSet l k false 0 0, skelSlot l k S m) :=
+    (klPacked_eq_sum hN).trans ((sum_congr rfl hleaf_eq).trans (q121 _ _ _ _))
   have hslot_lt : zr * 6 + zc < 60 := by omega
   have hbd : ∀ m < 60, (∑ S ∈ ValidSet l k false 0 0, skelSlot l k S m) < 2 ^ 128 := by
     intro m _
@@ -4691,60 +4686,60 @@ theorem klPacked_extract {l k zr zc : ℕ} (hl : l ≤ 4) (hk : k ≤ 8 - l)
     have h3 : 2 ^ 100 * 2 ^ 10 < 2 ^ 128 := by norm_num
     exact lt_of_le_of_lt (h1.trans h2) h3
   exact (congrArg₂ (fun x y => (x >>> (128 * (zr * 6 + zc))) &&& y) hsum_eq hmask).trans
-    (extract_packSlots (W := 128) (M := 60)
+    (q39 (W := 128) (M := 60)
       (f := fun m => ∑ S ∈ ValidSet l k false 0 0, skelSlot l k S m) hbd hslot_lt)
 
 lemma ValidSkel_iff (l k : ℕ) (mode6 : Bool) (S : ℕ) :
-    ValidSkel l k mode6 S ↔
+    q90 l k mode6 S ↔
       S < 2 ^ ((6 + k) * (6 + l)) ∧
-      (∀ wi < 16, bitCard ((6 + k) * (6 + l)) (S &&& winMaskOf l k wi) = 4) ∧
+      (∀ wi < 16, q3 ((6 + k) * (6 + l)) (S &&& q4 l k wi) = 4) ∧
       (∀ q < (6 + k) * (6 + l), S.testBit q = true →
-        ∃ p < (6 + k) * (6 + l), GridAdj (6 + l) q p ∧ S.testBit p = true) ∧
+        ∃ p < (6 + k) * (6 + l), q35 (6 + l) q p ∧ S.testBit p = true) ∧
       ((∀ i, 3 ≤ i → i < 3 + k → ∃ j < 6 + l, S.testBit (i * (6 + l) + j) = true) ∧
        (∀ j, 3 ≤ j → j < 3 + l → ∃ i < 6 + k, S.testBit (i * (6 + l) + j) = true)) ∧
       (¬(S.testBit 0 = false ∧ S.testBit 1 = true ∧ S.testBit (6 + l) = true) ∧
        ¬(S.testBit ((6 + l) - 1) = false ∧ S.testBit ((6 + l) - 2) = true ∧ S.testBit (2 * (6 + l) - 1) = true) ∧
        ¬(S.testBit (((6 + k) - 1) * (6 + l)) = false ∧ S.testBit (((6 + k) - 1) * (6 + l) + 1) = true ∧ S.testBit (((6 + k) - 2) * (6 + l)) = true) ∧
        ¬(S.testBit ((6 + k) * (6 + l) - 1) = false ∧ S.testBit ((6 + k) * (6 + l) - 2) = true ∧ S.testBit (((6 + k) - 1) * (6 + l) - 1) = true)) := by
-  unfold ValidSkel
+  unfold q90
   dsimp only
   refine and_congr_right fun hS => and_congr_right fun _ => ?_
   rw [reqMasks_spec hS, checkCorners_spec]
   refine and_congr_left fun _ => forall₂_congr fun q hq => imp_congr_right fun _ => ?_
-  obtain ⟨_, _, htb⟩ := cellEntry_spec (l := l) (k := k) hq
+  obtain ⟨_, _, htb⟩ := q102 (l := l) (k := k) hq
   unfold nbmOf
   constructor
   · intro hne
     by_contra hall; push Not at hall; apply hne
     apply Nat.eq_of_testBit_eq; intro p
     rw [Nat.testBit_and, htb p, Nat.zero_testBit]
-    by_cases hp : p < (6 + k) * (6 + l) ∧ GridAdj (6 + l) q p
+    by_cases hp : p < (6 + k) * (6 + l) ∧ q35 (6 + l) q p
     · rw [decide_eq_true hp, Bool.and_true]
       exact eq_false_of_ne_true (hall p hp.1 hp.2)
     · rw [decide_eq_false hp, Bool.and_false]
   · rintro ⟨p, hp, hadj, hSp⟩ h0
-    have : (S &&& (cellEntry l k q).2).testBit p = true := by
+    have : (S &&& (q42 l k q).2).testBit p = true := by
       rw [Nat.testBit_and, hSp, htb p, decide_eq_true ⟨hp, hadj⟩]; rfl
     rw [h0] at this; simp at this
 
 open Classical in
 theorem count6Fast_eq_card :
-    count6Fast =
+    q117 =
       ((range (2 ^ 36)).filter fun S =>
-        ValidSkel 0 0 true S ∧
-        (∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false)).card := by
+        q90 0 0 true S ∧
+        (∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false)).card := by
   rw [count6Fast_eq_sum]
   have hleaf : ∀ S ∈ ValidSet 0 0 true 0 0,
-      evalLeaf (pureCtx 0 0 true) S 0 =
-        if ∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false then 1 else 0 := by
+      q37 (q19 0 0 true) S 0 =
+        if ∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false then 1 else 0 := by
     intro S hS
     simp only [ValidSet, mem_filter, mem_range] at hS
     exact evalLeaf_mode6 hS.1
   have hf_eq : ((range (2 ^ 36)).filter fun S =>
-        ValidSkel 0 0 true S ∧
-        (∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false)) =
+        q90 0 0 true S ∧
+        (∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false)) =
       ((ValidSet 0 0 true 0 0).filter fun S =>
-        ∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false) := by
+        ∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false) := by
     ext S
     simp only [ValidSet, mem_filter, Nat.and_zero, and_true, and_assoc]
   rw [sum_congr rfl hleaf, hf_eq, card_eq_sum_ones, sum_filter]
@@ -4753,7 +4748,7 @@ theorem count6Fast_eq_card :
 
 /-! ### Expansion formulas and rectangular grid mask bijections -/
 
-def waysExpand (m k z : Nat) : Nat :=
+def q5 (m k z : Nat) : Nat :=
   match Nat.blt m k with
   | true => 0
   | false =>
@@ -4768,31 +4763,31 @@ def waysExpand (m k z : Nat) : Nat :=
 def sumZc (m l wr zr packed : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | cnt + 1, zc, acc =>
-    let wc := waysExpand m l zc
-    let term := ((packed >>> (128 * (zr * 6 + zc))) &&& MASK128) * wr * wc
+    let wc := q5 m l zc
+    let term := ((packed >>> (128 * (zr * 6 + zc))) &&& q86) * wr * wc
     sumZc m l wr zr packed cnt (zc + 1) (acc + term)
 
 def sumZr (m l k packed : Nat) : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | cnt + 1, zr, acc =>
-    let wr := waysExpand m k zr
+    let wr := q5 m k zr
     let sub := sumZc m l wr zr packed (l + 2) 0 0
     sumZr m l k packed cnt (zr + 1) (acc + sub)
 
-def expandKL (m l k packed : Nat) : Nat :=
+def q25 (m l k packed : Nat) : Nat :=
   let mult := match Nat.beq l k with | true => 1 | false => 2
   mult * sumZr m l k packed (k + 2) 0 0
 
-def fastCount (n : Nat) : Nat :=
-  if n = 6 then count6Fast
-  else expandKL (n - 6) 0 0 (klPacked 0 0) + expandKL (n - 6) 0 1 (klPacked 0 1) + expandKL (n - 6) 0 2 (klPacked 0 2) + expandKL (n - 6) 0 3 (klPacked 0 3) + expandKL (n - 6) 0 4 (klPacked 0 4) + expandKL (n - 6) 0 5 (klPacked 0 5) + expandKL (n - 6) 0 6 (klPacked 0 6) + expandKL (n - 6) 0 7 (klPacked 0 7) + expandKL (n - 6) 0 8 (klPacked 0 8) + expandKL (n - 6) 1 1 (klPacked 1 1) + expandKL (n - 6) 1 2 (klPacked 1 2) + expandKL (n - 6) 1 3 (klPacked 1 3) + expandKL (n - 6) 1 4 (klPacked 1 4) + expandKL (n - 6) 1 5 (klPacked 1 5) + expandKL (n - 6) 1 6 (klPacked 1 6) + expandKL (n - 6) 1 7 (klPacked 1 7) + expandKL (n - 6) 2 2 (klPacked 2 2) + expandKL (n - 6) 2 3 (klPacked 2 3) + expandKL (n - 6) 2 4 (klPacked 2 4) + expandKL (n - 6) 2 5 (klPacked 2 5) + expandKL (n - 6) 2 6 (klPacked 2 6) + expandKL (n - 6) 3 3 (klPacked 3 3) + expandKL (n - 6) 3 4 (klPacked 3 4) + expandKL (n - 6) 3 5 (klPacked 3 5) + expandKL (n - 6) 4 4 (klPacked 4 4)
+def q123 (n : Nat) : Nat :=
+  if n = 6 then q117
+  else q25 (n - 6) 0 0 (q7 0 0) + q25 (n - 6) 0 1 (q7 0 1) + q25 (n - 6) 0 2 (q7 0 2) + q25 (n - 6) 0 3 (q7 0 3) + q25 (n - 6) 0 4 (q7 0 4) + q25 (n - 6) 0 5 (q7 0 5) + q25 (n - 6) 0 6 (q7 0 6) + q25 (n - 6) 0 7 (q7 0 7) + q25 (n - 6) 0 8 (q7 0 8) + q25 (n - 6) 1 1 (q7 1 1) + q25 (n - 6) 1 2 (q7 1 2) + q25 (n - 6) 1 3 (q7 1 3) + q25 (n - 6) 1 4 (q7 1 4) + q25 (n - 6) 1 5 (q7 1 5) + q25 (n - 6) 1 6 (q7 1 6) + q25 (n - 6) 1 7 (q7 1 7) + q25 (n - 6) 2 2 (q7 2 2) + q25 (n - 6) 2 3 (q7 2 3) + q25 (n - 6) 2 4 (q7 2 4) + q25 (n - 6) 2 5 (q7 2 5) + q25 (n - 6) 2 6 (q7 2 6) + q25 (n - 6) 3 3 (q7 3 3) + q25 (n - 6) 3 4 (q7 3 4) + q25 (n - 6) 3 5 (q7 3 5) + q25 (n - 6) 4 4 (q7 4 4)
 
-lemma waysExpand_of_lt {m k z : ℕ} (h : m < k) : waysExpand m k z = 0 := by
-  unfold waysExpand; rw [Nat.blt_eq.mpr h]
+lemma waysExpand_of_lt {m k z : ℕ} (h : m < k) : q5 m k z = 0 := by
+  unfold q5; rw [Nat.blt_eq.mpr h]
 
 lemma waysExpand_eq_formula {m k z : ℕ} (h : k ≤ m) :
-    waysExpand m k z = waysFormula (m - k) z := by
-  unfold waysExpand waysFormula
+    q5 m k z = q45 (m - k) z := by
+  unfold q5 q45
   rw [nat_blt_eq, decide_eq_false (by omega)]
   dsimp only
   cases z with
@@ -4812,7 +4807,7 @@ private lemma sumZc_eq (m l wr zr packed : ℕ) :
     ∀ cnt zc0 acc,
       sumZc m l wr zr packed cnt zc0 acc =
         acc + ∑ t ∈ range cnt,
-          ((packed >>> (128 * (zr * 6 + (zc0 + t)))) &&& MASK128) * wr * waysExpand m l (zc0 + t) := by
+          ((packed >>> (128 * (zr * 6 + (zc0 + t)))) &&& q86) * wr * q5 m l (zc0 + t) := by
   intro cnt
   induction cnt with
   | zero => simp [sumZc]
@@ -4820,9 +4815,9 @@ private lemma sumZc_eq (m l wr zr packed : ℕ) :
     intro zc0 acc
     rw [sumZc, ih, sum_range_succ', add_zero]
     have hs : (∑ t ∈ range cnt,
-        ((packed >>> (128 * (zr * 6 + (zc0 + 1 + t)))) &&& MASK128) * wr * waysExpand m l (zc0 + 1 + t)) =
+        ((packed >>> (128 * (zr * 6 + (zc0 + 1 + t)))) &&& q86) * wr * q5 m l (zc0 + 1 + t)) =
       ∑ t ∈ range cnt,
-        ((packed >>> (128 * (zr * 6 + (zc0 + (t + 1))))) &&& MASK128) * wr * waysExpand m l (zc0 + (t + 1)) := by
+        ((packed >>> (128 * (zr * 6 + (zc0 + (t + 1))))) &&& q86) * wr * q5 m l (zc0 + (t + 1)) := by
       refine sum_congr rfl fun t _ => ?_
       rw [show zc0 + 1 + t = zc0 + (t + 1) by omega]
     rw [hs]; omega
@@ -4830,12 +4825,12 @@ private lemma sumZc_eq (m l wr zr packed : ℕ) :
 lemma sumZr_eq (m l k packed : ℕ) :
     sumZr m l k packed (k + 2) 0 0 =
       ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-        ((packed >>> (128 * (zr * 6 + zc))) &&& MASK128) * waysExpand m k zr * waysExpand m l zc := by
+        ((packed >>> (128 * (zr * 6 + zc))) &&& q86) * q5 m k zr * q5 m l zc := by
   suffices h : ∀ cnt zr0 acc,
       sumZr m l k packed cnt zr0 acc =
         acc + ∑ r ∈ range cnt, ∑ zc ∈ range (l + 2),
-          ((packed >>> (128 * ((zr0 + r) * 6 + zc))) &&& MASK128) *
-            waysExpand m k (zr0 + r) * waysExpand m l zc by
+          ((packed >>> (128 * ((zr0 + r) * 6 + zc))) &&& q86) *
+            q5 m k (zr0 + r) * q5 m l zc by
     simpa using h (k + 2) 0 0
   intro cnt
   induction cnt with
@@ -4844,20 +4839,20 @@ lemma sumZr_eq (m l k packed : ℕ) :
     intro zr0 acc
     rw [sumZr, ih, sumZc_eq, zero_add]
     have hs : (∑ r ∈ range cnt, ∑ zc ∈ range (l + 2),
-        ((packed >>> (128 * ((zr0 + 1 + r) * 6 + zc))) &&& MASK128) *
-          waysExpand m k (zr0 + 1 + r) * waysExpand m l zc) =
+        ((packed >>> (128 * ((zr0 + 1 + r) * 6 + zc))) &&& q86) *
+          q5 m k (zr0 + 1 + r) * q5 m l zc) =
       ∑ r ∈ range cnt, ∑ zc ∈ range (l + 2),
-        ((packed >>> (128 * ((zr0 + (r + 1)) * 6 + zc))) &&& MASK128) *
-          waysExpand m k (zr0 + (r + 1)) * waysExpand m l zc := by
+        ((packed >>> (128 * ((zr0 + (r + 1)) * 6 + zc))) &&& q86) *
+          q5 m k (zr0 + (r + 1)) * q5 m l zc := by
       refine sum_congr rfl fun r _ => sum_congr rfl fun zc _ => ?_
       rw [show zr0 + 1 + r = zr0 + (r + 1) by omega]
     have h0 : (∑ t ∈ range (l + 2),
-        ((packed >>> (128 * (zr0 * 6 + (0 + t)))) &&& MASK128) * waysExpand m k zr0 * waysExpand m l (0 + t)) =
+        ((packed >>> (128 * (zr0 * 6 + (0 + t)))) &&& q86) * q5 m k zr0 * q5 m l (0 + t)) =
       ∑ zc ∈ range (l + 2),
-        ((packed >>> (128 * (zr0 * 6 + zc))) &&& MASK128) * waysExpand m k zr0 * waysExpand m l zc := by
+        ((packed >>> (128 * (zr0 * 6 + zc))) &&& q86) * q5 m k zr0 * q5 m l zc := by
       simp
     rw [hs, h0, sum_range_succ' (fun r => ∑ zc ∈ range (l + 2),
-      ((packed >>> (128 * ((zr0 + r) * 6 + zc))) &&& MASK128) * waysExpand m k (zr0 + r) * waysExpand m l zc), add_zero]
+      ((packed >>> (128 * ((zr0 + r) * 6 + zc))) &&& q86) * q5 m k (zr0 + r) * q5 m l zc), add_zero]
     omega
 
 def decPt {h w : ℕ} (hw : 0 < w) (q : ℕ) (hq : q < h * w) : Fin h × Fin w :=
@@ -4868,27 +4863,27 @@ lemma enc_lt {h w : ℕ} (p : Fin h × Fin w) : p.1.val * w + p.2.val < h * w :=
   have hp2 := p.2.isLt
   rw [add_mul, one_mul] at hle; omega
 
-lemma decPt_enc {h w : ℕ} (hw : 0 < w) (p : Fin h × Fin w) :
+lemma q71 {h w : ℕ} (hw : 0 < w) (p : Fin h × Fin w) :
     decPt hw (p.1.val * w + p.2.val) (enc_lt p) = p := by
   ext <;> simp only [decPt]
   · rw [mul_comm, Nat.mul_add_div hw, Nat.div_eq_of_lt p.2.isLt, add_zero]
   · rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt p.2.isLt]
 
-lemma enc_decPt {h w : ℕ} (hw : 0 < w) {q : ℕ} (hq : q < h * w) :
+lemma q43 {h w : ℕ} (hw : 0 < w) {q : ℕ} (hq : q < h * w) :
     (decPt hw q hq).1.val * w + (decPt hw q hq).2.val = q := by
   simp only [decPt]
   have := Nat.div_add_mod q w; rw [mul_comm] at this; exact this
 
-def setOfMask (h w S : ℕ) : Finset (Fin h × Fin w) :=
+def q13 (h w S : ℕ) : Finset (Fin h × Fin w) :=
   univ.filter fun p => S.testBit (p.1.val * w + p.2.val) = true
 
 open Classical in
 noncomputable def maskOfSet {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w)) : ℕ :=
-  packSlots 1 (h * w) (fun q => if hq : q < h * w then if decPt hw q hq ∈ s then 1 else 0 else 0)
+  q12 1 (h * w) (fun q => if hq : q < h * w then if decPt hw q hq ∈ s then 1 else 0 else 0)
 
-lemma maskOfSet_lt {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w)) :
+lemma q127 {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w)) :
     maskOfSet hw s < 2 ^ (h * w) := by
-  have h := packSlots_lt (W := 1) (M := h * w)
+  have h := q116 (W := 1) (M := h * w)
     (f := fun q => by classical exact if hq : q < h * w then if decPt hw q hq ∈ s then 1 else 0 else 0)
     (fun q _ => by split_ifs <;> omega)
   rwa [one_mul] at h
@@ -4897,53 +4892,53 @@ lemma testBit_maskOfSet {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w))
     {q : ℕ} (hq : q < h * w) :
     (maskOfSet hw s).testBit q = decide (decPt hw q hq ∈ s) := by
   classical
-  have hex := extract_packSlots (W := 1) (M := h * w)
+  have hex := q39 (W := 1) (M := h * w)
     (f := fun u => if hu : u < h * w then if decPt hw u hu ∈ s then 1 else 0 else 0)
     (fun u _ => by split_ifs <;> omega) hq
   change ((maskOfSet hw s >>> (1 * q)) &&& (2 ^ 1 - 1)) = _ at hex
   rw [one_mul, show 2 ^ 1 - 1 = 1 from rfl, dif_pos hq] at hex
-  rw [← shr_and_one_beq_one, hex]
+  rw [← q58, hex]
   by_cases hm : decPt hw q hq ∈ s
   · rw [if_pos hm, decide_eq_true hm]; rfl
   · rw [if_neg hm, decide_eq_false hm]; rfl
 
-lemma setOfMask_maskOfSet {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w)) :
-    setOfMask h w (maskOfSet hw s) = s := by
+lemma q69 {h w : ℕ} (hw : 0 < w) (s : Finset (Fin h × Fin w)) :
+    q13 h w (maskOfSet hw s) = s := by
   ext p
-  simp only [setOfMask, mem_filter, mem_univ, true_and]
-  rw [testBit_maskOfSet hw s (enc_lt p), decPt_enc, decide_eq_true_iff]
+  simp only [q13, mem_filter, mem_univ, true_and]
+  rw [testBit_maskOfSet hw s (enc_lt p), q71, decide_eq_true_iff]
 
 lemma maskOfSet_setOfMask {h w : ℕ} (hw : 0 < w) {S : ℕ} (hS : S < 2 ^ (h * w)) :
-    maskOfSet hw (setOfMask h w S) = S := by
+    maskOfSet hw (q13 h w S) = S := by
   apply Nat.eq_of_testBit_eq; intro q
   by_cases hq : q < h * w
   · rw [testBit_maskOfSet hw _ hq]
-    simp only [setOfMask, mem_filter, mem_univ, true_and, enc_decPt hw hq]
+    simp only [q13, mem_filter, mem_univ, true_and, q43 hw hq]
     cases S.testBit q <;> rfl
-  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (maskOfSet_lt hw _) (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hq))),
+  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (q127 hw _) (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hq))),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hS (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hq)))]
 
-lemma winCard_setOfMask {l k wi S : ℕ} (hwi : wi < 16) :
-    bitCard ((6 + k) * (6 + l)) (S &&& winMaskOf l k wi) =
-      ((univ.filter fun p : Fin (6 + k) × Fin (6 + l) => inSkelWin k l wi p.1.val p.2.val) ∩
-        setOfMask (6 + k) (6 + l) S).card := by
+lemma q103 {l k wi S : ℕ} (hwi : wi < 16) :
+    q3 ((6 + k) * (6 + l)) (S &&& q4 l k wi) =
+      ((univ.filter fun p : Fin (6 + k) × Fin (6 + l) => q40 k l wi p.1.val p.2.val) ∩
+        q13 (6 + k) (6 + l) S).card := by
   have hw : 0 < 6 + l := by omega
-  unfold bitCard
+  unfold q3
   refine card_bij (fun q hq => decPt hw q (mem_range.mp (mem_filter.mp hq).1)) ?_ ?_ ?_
   · intro q hq
     simp only [mem_filter, mem_range, Nat.testBit_and, testBit_winMaskOf hwi,
       Bool.and_eq_true, decide_eq_true_eq] at hq
-    simp only [mem_inter, mem_filter, mem_univ, true_and, setOfMask, enc_decPt hw hq.1]
+    simp only [mem_inter, mem_filter, mem_univ, true_and, q13, q43 hw hq.1]
     exact ⟨hq.2.2.2, hq.2.1⟩
   · intro q1 hq1 q2 hq2 heq
-    have h1 := enc_decPt hw (mem_range.mp (mem_filter.mp hq1).1)
-    have h2 := enc_decPt hw (mem_range.mp (mem_filter.mp hq2).1)
+    have h1 := q43 hw (mem_range.mp (mem_filter.mp hq1).1)
+    have h2 := q43 hw (mem_range.mp (mem_filter.mp hq2).1)
     rw [heq] at h1; omega
   · intro p hp
-    simp only [mem_inter, mem_filter, mem_univ, true_and, setOfMask] at hp
-    refine ⟨p.1.val * (6 + l) + p.2.val, ?_, decPt_enc hw p⟩
+    simp only [mem_inter, mem_filter, mem_univ, true_and, q13] at hp
+    refine ⟨p.1.val * (6 + l) + p.2.val, ?_, q71 hw p⟩
     have hlt := enc_lt p
-    have hd_eq := decPt_enc hw p
+    have hd_eq := q71 hw p
     have hdiv : (p.1.val * (6 + l) + p.2.val) / (6 + l) = p.1.val :=
       congrArg (fun x => x.1.val) hd_eq
     have hmod : (p.1.val * (6 + l) + p.2.val) % (6 + l) = p.2.val :=
@@ -4952,14 +4947,14 @@ lemma winCard_setOfMask {l k wi S : ℕ} (hwi : wi < 16) :
       Bool.and_eq_true, decide_eq_true_eq, hdiv, hmod]
     exact ⟨hlt, hp.2, hlt, hp.1⟩
 
-lemma adj_iff_gridAdj6 (p p' : Pt 6) :
-    Adj p p' ↔ GridAdj 6 (p.1.val * 6 + p.2.val) (p'.1.val * 6 + p'.2.val) := by
+lemma q91 (p p' : Pt 6) :
+    Adj p p' ↔ q35 6 (p.1.val * 6 + p.2.val) (p'.1.val * 6 + p'.2.val) := by
   have hw : 0 < 6 := by omega
-  have hd1 : (p.1.val * 6 + p.2.val) / 6 = p.1.val := congrArg (fun x => x.1.val) (decPt_enc hw p)
-  have hm1 : (p.1.val * 6 + p.2.val) % 6 = p.2.val := congrArg (fun x => x.2.val) (decPt_enc hw p)
-  have hd2 : (p'.1.val * 6 + p'.2.val) / 6 = p'.1.val := congrArg (fun x => x.1.val) (decPt_enc hw p')
-  have hm2 : (p'.1.val * 6 + p'.2.val) % 6 = p'.2.val := congrArg (fun x => x.2.val) (decPt_enc hw p')
-  unfold Adj GridAdj
+  have hd1 : (p.1.val * 6 + p.2.val) / 6 = p.1.val := congrArg (fun x => x.1.val) (q71 hw p)
+  have hm1 : (p.1.val * 6 + p.2.val) % 6 = p.2.val := congrArg (fun x => x.2.val) (q71 hw p)
+  have hd2 : (p'.1.val * 6 + p'.2.val) / 6 = p'.1.val := congrArg (fun x => x.1.val) (q71 hw p')
+  have hm2 : (p'.1.val * 6 + p'.2.val) % 6 = p'.2.val := congrArg (fun x => x.2.val) (q71 hw p')
+  unfold Adj q35
   rw [hd1, hm1, hd2, hm2, Fin.ext_iff, Fin.ext_iff]
 
 /-! ### Case `n = 6` -/
@@ -4970,42 +4965,42 @@ lemma natCard_subtype_eq_filter {α : Type*} [Fintype α] (P : α → Prop) :
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 lemma validH2_six_iff_mask {S : ℕ} (hS : S < 2 ^ 36) :
-    ValidH2 6 (setOfMask 6 6 S) ↔
-      ValidSkel 0 0 true S ∧
-      (∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false) := by
+    ValidH2 6 (q13 6 6 S) ↔
+      q90 0 0 true S ∧
+      (∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false) := by
   have hw : 0 < 6 := by omega
   rw [validH2_iff_validFull (by omega), ValidSkel_iff]
   constructor
   · rintro ⟨hwin, hgood⟩
-    have hwin16 : ∀ wi < 16, bitCard 36 (S &&& winMaskOf 0 0 wi) = 4 := by
+    have hwin16 : ∀ wi < 16, q3 36 (S &&& q4 0 0 wi) = 4 := by
       intro wi hwi
-      change bitCard ((6 + 0) * (6 + 0)) (S &&& winMaskOf 0 0 wi) = 4
-      rw [winCard_setOfMask hwi]
+      change q3 ((6 + 0) * (6 + 0)) (S &&& q4 0 0 wi) = 4
+      rw [q103 hwi]
       have hrt := hwin (wi / 4) (by omega) (wi % 4) (by omega)
       convert hrt using 2
-      simp only [winSet, inSkelWin]
-    have h1 : ∀ q < 36, S.testBit q = true → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = true := by
+      simp only [q17, q40]
+    have h1 : ∀ q < 36, S.testBit q = true → ∃ p < 36, q35 6 q p ∧ S.testBit p = true := by
       intro q hq hSq
       let pt := decPt (h := 6) hw q hq
-      have hmem : pt ∈ setOfMask 6 6 S := by
-        simp [setOfMask, pt, enc_decPt (h := 6) hw hq, hSq]
+      have hmem : pt ∈ q13 6 6 S := by
+        simp [q13, pt, q43 (h := 6) hw hq, hSq]
       obtain ⟨pt', hadj, hiff⟩ := hgood pt
-      have hmem' : pt' ∈ setOfMask 6 6 S := hiff.mpr hmem
-      simp only [setOfMask, mem_filter, mem_univ, true_and] at hmem'
+      have hmem' : pt' ∈ q13 6 6 S := hiff.mpr hmem
+      simp only [q13, mem_filter, mem_univ, true_and] at hmem'
       refine ⟨pt'.1.val * 6 + pt'.2.val, enc_lt pt', ?_, hmem'⟩
-      have hadj' := (adj_iff_gridAdj6 pt pt').mp hadj
-      rwa [enc_decPt (h := 6) hw hq] at hadj'
-    have h0 : ∀ q < 36, S.testBit q = false → ∃ p < 36, GridAdj 6 q p ∧ S.testBit p = false := by
+      have hadj' := (q91 pt pt').mp hadj
+      rwa [q43 (h := 6) hw hq] at hadj'
+    have h0 : ∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false := by
       intro q hq hSq
       let pt := decPt (h := 6) hw q hq
-      have hnmem : pt ∉ setOfMask 6 6 S := by
-        simp [setOfMask, pt, enc_decPt (h := 6) hw hq, hSq]
+      have hnmem : pt ∉ q13 6 6 S := by
+        simp [q13, pt, q43 (h := 6) hw hq, hSq]
       obtain ⟨pt', hadj, hiff⟩ := hgood pt
-      have hnmem' : pt' ∉ setOfMask 6 6 S := fun hm => hnmem (hiff.mp hm)
-      simp only [setOfMask, mem_filter, mem_univ, true_and, Bool.not_eq_true] at hnmem'
+      have hnmem' : pt' ∉ q13 6 6 S := fun hm => hnmem (hiff.mp hm)
+      simp only [q13, mem_filter, mem_univ, true_and, Bool.not_eq_true] at hnmem'
       refine ⟨pt'.1.val * 6 + pt'.2.val, enc_lt pt', ?_, hnmem'⟩
-      have hadj' := (adj_iff_gridAdj6 pt pt').mp hadj
-      rwa [enc_decPt (h := 6) hw hq] at hadj'
+      have hadj' := (q91 pt pt').mp hadj
+      rwa [q43 (h := 6) hw hq] at hadj'
     have hcor : ¬(S.testBit 0 = false ∧ S.testBit 1 = true ∧ S.testBit 6 = true) ∧
         ¬(S.testBit 5 = false ∧ S.testBit 4 = true ∧ S.testBit 11 = true) ∧
         ¬(S.testBit 30 = false ∧ S.testBit 31 = true ∧ S.testBit 24 = true) ∧
@@ -5013,61 +5008,61 @@ lemma validH2_six_iff_mask {S : ℕ} (hS : S < 2 ^ 36) :
       refine ⟨?_, ?_, ?_, ?_⟩
       · rintro ⟨hc0, hc1, hc2⟩
         obtain ⟨p, hp, hadj, hSp⟩ := h0 0 (by omega) hc0
-        have hp_cases : p = 1 ∨ p = 6 := by unfold GridAdj at hadj; omega
+        have hp_cases : p = 1 ∨ p = 6 := by unfold q35 at hadj; omega
         rcases hp_cases with rfl | rfl <;> simp_all
       · rintro ⟨hc0, hc1, hc2⟩
         obtain ⟨p, hp, hadj, hSp⟩ := h0 5 (by omega) hc0
-        have hp_cases : p = 4 ∨ p = 11 := by unfold GridAdj at hadj; omega
+        have hp_cases : p = 4 ∨ p = 11 := by unfold q35 at hadj; omega
         rcases hp_cases with rfl | rfl <;> simp_all
       · rintro ⟨hc0, hc1, hc2⟩
         obtain ⟨p, hp, hadj, hSp⟩ := h0 30 (by omega) hc0
-        have hp_cases : p = 31 ∨ p = 24 := by unfold GridAdj at hadj; omega
+        have hp_cases : p = 31 ∨ p = 24 := by unfold q35 at hadj; omega
         rcases hp_cases with rfl | rfl <;> simp_all
       · rintro ⟨hc0, hc1, hc2⟩
         obtain ⟨p, hp, hadj, hSp⟩ := h0 35 (by omega) hc0
-        have hp_cases : p = 34 ∨ p = 29 := by unfold GridAdj at hadj; omega
+        have hp_cases : p = 34 ∨ p = 29 := by unfold q35 at hadj; omega
         rcases hp_cases with rfl | rfl <;> simp_all
     exact ⟨⟨hS, hwin16, h1, ⟨fun i h1 h2 => by omega, fun j h1 h2 => by omega⟩, hcor⟩, h0⟩
   · rintro ⟨⟨_, hwin16, h1, _, _⟩, h0⟩
     refine ⟨fun r hr t ht => ?_, fun pt => ?_⟩
     · have hwi : r * 4 + t < 16 := by omega
       have hcard := hwin16 (r * 4 + t) hwi
-      change bitCard ((6 + 0) * (6 + 0)) (S &&& winMaskOf 0 0 (r * 4 + t)) = 4 at hcard
-      rw [winCard_setOfMask hwi] at hcard
+      change q3 ((6 + 0) * (6 + 0)) (S &&& q4 0 0 (r * 4 + t)) = 4 at hcard
+      rw [q103 hwi] at hcard
       have hdr : (r * 4 + t) / 4 = r := by omega
       have hdt : (r * 4 + t) % 4 = t := by omega
       convert hcard using 2
-      simp only [winSet, inSkelWin, hdr, hdt]
-    · by_cases hmem : pt ∈ setOfMask 6 6 S
+      simp only [q17, q40, hdr, hdt]
+    · by_cases hmem : pt ∈ q13 6 6 S
       · have hSq : S.testBit (pt.1.val * 6 + pt.2.val) = true := by
-          simpa [setOfMask] using hmem
+          simpa [q13] using hmem
         obtain ⟨p, hp, hadj, hSp⟩ := h1 _ (enc_lt pt) hSq
         refine ⟨decPt (h := 6) hw p hp, ?_, iff_of_true ?_ hmem⟩
-        · rw [adj_iff_gridAdj6, enc_decPt (h := 6) hw hp]; exact hadj
-        · simp [setOfMask, enc_decPt (h := 6) hw hp, hSp]
+        · rw [q91, q43 (h := 6) hw hp]; exact hadj
+        · simp [q13, q43 (h := 6) hw hp, hSp]
       · have hSq : S.testBit (pt.1.val * 6 + pt.2.val) = false := by
-          simpa [setOfMask] using hmem
+          simpa [q13] using hmem
         obtain ⟨p, hp, hadj, hSp⟩ := h0 _ (enc_lt pt) hSq
         refine ⟨decPt (h := 6) hw p hp, ?_, iff_of_false ?_ hmem⟩
-        · rw [adj_iff_gridAdj6, enc_decPt (h := 6) hw hp]; exact hadj
-        · simp [setOfMask, enc_decPt (h := 6) hw hp, hSp]
+        · rw [q91, q43 (h := 6) hw hp]; exact hadj
+        · simp [q13, q43 (h := 6) hw hp, hSp]
 
 open Classical in
-theorem card_validH2_six : Nat.card { s : Finset (Pt 6) // ValidH2 6 s } = count6Fast := by
+theorem card_validH2_six : Nat.card { s : Finset (Pt 6) // ValidH2 6 s } = q117 := by
   rw [natCard_subtype_eq_filter, count6Fast_eq_card]
   have hw : 0 < 6 := by omega
   refine card_bij (fun s _ => maskOfSet hw s) ?_ ?_ ?_
   · intro s hs
     simp only [mem_filter, mem_univ, true_and] at hs
-    have hlt : maskOfSet hw s < 2 ^ 36 := maskOfSet_lt hw s
-    rw [← setOfMask_maskOfSet hw s, validH2_six_iff_mask hlt] at hs
+    have hlt : maskOfSet hw s < 2 ^ 36 := q127 hw s
+    rw [← q69 hw s, validH2_six_iff_mask hlt] at hs
     simp only [mem_filter, mem_range]; exact ⟨hlt, hs⟩
   · intro s1 _ s2 _ heq
-    have := congrArg (setOfMask 6 6) heq
-    rwa [setOfMask_maskOfSet, setOfMask_maskOfSet] at this
+    have := congrArg (q13 6 6) heq
+    rwa [q69, q69] at this
   · intro S hS
     simp only [mem_filter, mem_range] at hS
-    refine ⟨setOfMask 6 6 S, ?_, maskOfSet_setOfMask hw hS.1⟩
+    refine ⟨q13 6 6 S, ?_, maskOfSet_setOfMask hw hS.1⟩
     rw [mem_filter]
     exact ⟨mem_univ _, (validH2_six_iff_mask hS.1).mpr hS.2⟩
 
@@ -5076,53 +5071,53 @@ theorem card_validH2_six : Nat.card { s : Finset (Pt 6) // ValidH2 6 s } = count
 open Classical in
 noncomputable def countKL (n l k : ℕ) : ℕ :=
   (univ.filter fun s : Finset (Pt n) =>
-    ValidOnesCorners n s ∧ (midCols n s).card = l ∧ (midRows n s).card = k).card
+    q11 n s ∧ (q22 n s).card = l ∧ (q21 n s).card = k).card
 
-private lemma mapBoard_swap_involutive {n : ℕ} (s : Finset (Pt n)) :
-    mapBoard (swapEquiv n) (mapBoard (swapEquiv n) s) = s := by
-  ext p; simp [mapBoard, swapEquiv, swapPt]
+private lemma q67 {n : ℕ} (s : Finset (Pt n)) :
+    q8 (q31 n) (q8 (q31 n) s) = s := by
+  ext p; simp [q8, q31, q47]
 
 private lemma midRows_swap {n : ℕ} (s : Finset (Pt n)) :
-    midRows n (mapBoard (swapEquiv n) s) = midCols n s := by
+    q21 n (q8 (q31 n) s) = q22 n s := by
   ext u
-  simp only [midRows, midCols, mapBoard, swapEquiv, mem_filter, mem_univ, true_and,
-    mem_map_equiv, Equiv.coe_fn_symm_mk, swapPt]
+  simp only [q21, q22, q8, q31, mem_filter, mem_univ, true_and,
+    mem_map_equiv, Equiv.coe_fn_symm_mk, q47]
 
 private lemma midCols_swap {n : ℕ} (s : Finset (Pt n)) :
-    midCols n (mapBoard (swapEquiv n) s) = midRows n s := by
+    q22 n (q8 (q31 n) s) = q21 n s := by
   ext v
-  simp only [midRows, midCols, mapBoard, swapEquiv, mem_filter, mem_univ, true_and,
-    mem_map_equiv, Equiv.coe_fn_symm_mk, swapPt]
+  simp only [q21, q22, q8, q31, mem_filter, mem_univ, true_and,
+    mem_map_equiv, Equiv.coe_fn_symm_mk, q47]
 
 lemma countKL_symm (n l k : ℕ) : countKL n k l = countKL n l k := by
   classical
   unfold countKL
-  refine card_bij (fun s _ => mapBoard (swapEquiv n) s) ?_ ?_ ?_
+  refine card_bij (fun s _ => q8 (q31 n) s) ?_ ?_ ?_
   · intro s hs
     simp only [mem_filter, mem_univ, true_and] at hs ⊢
-    exact ⟨validOnesCorners_swap hs.1, by rw [midCols_swap, hs.2.2], by rw [midRows_swap, hs.2.1]⟩
+    exact ⟨q80 hs.1, by rw [midCols_swap, hs.2.2], by rw [midRows_swap, hs.2.1]⟩
   · intro s1 _ s2 _ heq
-    have := congrArg (mapBoard (swapEquiv n)) heq
-    rwa [mapBoard_swap_involutive, mapBoard_swap_involutive] at this
+    have := congrArg (q8 (q31 n)) heq
+    rwa [q67, q67] at this
   · intro s hs
     simp only [mem_filter, mem_univ, true_and] at hs
-    refine ⟨mapBoard (swapEquiv n) s, ?_, mapBoard_swap_involutive s⟩
+    refine ⟨q8 (q31 n) s, ?_, q67 s⟩
     simp only [mem_filter, mem_univ, true_and]
-    exact ⟨validOnesCorners_swap hs.1, by rw [midCols_swap, hs.2.2], by rw [midRows_swap, hs.2.1]⟩
+    exact ⟨q80 hs.1, by rw [midCols_swap, hs.2.2], by rw [midRows_swap, hs.2.1]⟩
 
 lemma validOnesCorners_sum_triangle {n : ℕ} (hn : 7 ≤ n) :
-    (by classical exact (univ.filter (ValidOnesCorners n)).card) =
+    (by classical exact (univ.filter (q11 n)).card) =
       ∑ p ∈ (range 9 ×ˢ range 9).filter (fun p => p.1 + p.2 ≤ 8), countKL n p.1 p.2 := by
   classical
   let tri := (range 9 ×ˢ range 9).filter (fun p : ℕ × ℕ => p.1 + p.2 ≤ 8)
-  have hpart : univ.filter (ValidOnesCorners n) =
+  have hpart : univ.filter (q11 n) =
       tri.biUnion (fun p => univ.filter fun s : Finset (Pt n) =>
-        ValidOnesCorners n s ∧ (midCols n s).card = p.1 ∧ (midRows n s).card = p.2) := by
+        q11 n s ∧ (q22 n s).card = p.1 ∧ (q21 n s).card = p.2) := by
     ext s
     simp only [mem_filter, mem_univ, true_and, mem_biUnion, tri, mem_product, mem_range]
     refine ⟨fun hs => ?_, fun ⟨_, _, hs, _, _⟩ => hs⟩
     have hsum := active_sum_le_eight (by omega) hs.1
-    exact ⟨((midCols n s).card, (midRows n s).card),
+    exact ⟨((q22 n s).card, (q21 n s).card),
       ⟨⟨by omega, by omega⟩, by omega⟩, hs, rfl, rfl⟩
   rw [hpart, card_biUnion]
   · rfl
@@ -5152,7 +5147,7 @@ private lemma sum_triangle_symm (f : ℕ → ℕ → ℕ) (hf : ∀ l k, f k l =
 
 /-! ### Order embeddings ↔ subsets `powersetCard k univ` and `gapMask` fibers -/
 
-private lemma orderEmb_eq_of_map_eq {m k : ℕ} (e1 e2 : Fin k ↪o Fin m)
+private lemma q41 {m k : ℕ} (e1 e2 : Fin k ↪o Fin m)
     (heq : univ.map e1.toEmbedding = univ.map e2.toEmbedding) : e1 = e2 := by
   have hle_dir : ∀ (a b : Fin k ↪o Fin m),
       univ.map a.toEmbedding = univ.map b.toEmbedding → ∀ i : Fin k, b i ≤ a i := by
@@ -5185,7 +5180,7 @@ private lemma orderEmb_eq_of_map_eq {m k : ℕ} (e1 e2 : Fin k ↪o Fin m)
     exact b.le_iff_le.mpr (Fin.le_def.mpr hij)
   exact DFunLike.ext e1 e2 fun i => le_antisymm (hle_dir e2 e1 heq.symm i) (hle_dir e1 e2 heq i)
 
-private lemma map_orderEmbOfFin_eq {m k : ℕ} (A : Finset (Fin m)) (hA : A.card = k) :
+private lemma q9 {m k : ℕ} (A : Finset (Fin m)) (hA : A.card = k) :
     univ.map (A.orderEmbOfFin hA).toEmbedding = A := by
   apply eq_of_subset_of_card_le
   · intro x hx
@@ -5195,30 +5190,30 @@ private lemma map_orderEmbOfFin_eq {m k : ℕ} (A : Finset (Fin m)) (hA : A.card
 
 open Classical in
 noncomputable def gapMask (m k : ℕ) (e : Fin k ↪o Fin m) : ℕ :=
-  packSlots 1 (k + 1) (fun g => if hg : g < k + 1 then if 0 < seamGap m k e ⟨g, hg⟩ then 1 else 0 else 0)
+  q12 1 (k + 1) (fun g => if hg : g < k + 1 then if 0 < q34 m k e ⟨g, hg⟩ then 1 else 0 else 0)
 
 lemma gapMask_lt (m k : ℕ) (e : Fin k ↪o Fin m) : gapMask m k e < 2 ^ (k + 1) := by
-  have h := packSlots_lt (W := 1) (M := k + 1)
-    (f := fun g => by classical exact if hg : g < k + 1 then if 0 < seamGap m k e ⟨g, hg⟩ then 1 else 0 else 0)
+  have h := q116 (W := 1) (M := k + 1)
+    (f := fun g => by classical exact if hg : g < k + 1 then if 0 < q34 m k e ⟨g, hg⟩ then 1 else 0 else 0)
     (fun g _ => by split_ifs <;> omega)
   rwa [one_mul] at h
 
-lemma testBit_gapMask (m k : ℕ) (e : Fin k ↪o Fin m) (g : Fin (k + 1)) :
-    (gapMask m k e).testBit g.val = decide (0 < seamGap m k e g) := by
+lemma q96 (m k : ℕ) (e : Fin k ↪o Fin m) (g : Fin (k + 1)) :
+    (gapMask m k e).testBit g.val = decide (0 < q34 m k e g) := by
   classical
-  have hex := extract_packSlots (W := 1) (M := k + 1)
-    (f := fun u => if hu : u < k + 1 then if 0 < seamGap m k e ⟨u, hu⟩ then 1 else 0 else 0)
+  have hex := q39 (W := 1) (M := k + 1)
+    (f := fun u => if hu : u < k + 1 then if 0 < q34 m k e ⟨u, hu⟩ then 1 else 0 else 0)
     (fun u _ => by split_ifs <;> omega) g.isLt
   change ((gapMask m k e >>> (1 * g.val)) &&& (2 ^ 1 - 1)) = _ at hex
   rw [one_mul, show 2 ^ 1 - 1 = 1 from rfl, dif_pos g.isLt] at hex
-  rw [← shr_and_one_beq_one, hex]
-  by_cases hp : 0 < seamGap m k e g
+  rw [← q58, hex]
+  by_cases hp : 0 < q34 m k e g
   · rw [if_pos hp, decide_eq_true hp]; rfl
   · rw [if_neg hp, decide_eq_false hp]; rfl
 
 lemma bitCard_eq_fin_filter (r x : ℕ) :
-    (univ.filter fun i : Fin r => x.testBit i.val = true).card = bitCard r x := by
-  unfold bitCard
+    (univ.filter fun i : Fin r => x.testBit i.val = true).card = q3 r x := by
+  unfold q3
   refine card_bij (fun i _ => i.val) ?_ ?_ ?_
   · intro i hi; simp only [mem_filter, mem_univ, true_and] at hi; exact mem_filter.mpr ⟨mem_range.mpr i.isLt, hi⟩
   · intro i1 _ i2 _ h; exact Fin.ext h
@@ -5228,7 +5223,7 @@ lemma bitCard_eq_fin_filter (r x : ℕ) :
 lemma card_sets_with_gapMask {m k rg : ℕ} (hkm : k ≤ m) (hrg : rg < 2 ^ (k + 1)) :
     (by classical exact ((powersetCard k (univ : Finset (Fin m))).filter fun A =>
       if hA : A.card = k then gapMask m k (A.orderEmbOfFin hA) = rg else False).card) =
-    waysExpand m k (bitCard (k + 1) rg) := by
+    q5 m k (q3 (k + 1) rg) := by
   classical
   let F := (powersetCard k (univ : Finset (Fin m))).filter fun A =>
     if hA : A.card = k then gapMask m k (A.orderEmbOfFin hA) = rg else False
@@ -5240,74 +5235,74 @@ lemma card_sets_with_gapMask {m k rg : ℕ} (hkm : k ≤ m) (hrg : rg < 2 ^ (k +
         have hmem := mem_filter.mp hAF
         have hA : A.card = k := (mem_powersetCard.mp hmem.1).2
         have hgm : gapMask m k (A.orderEmbOfFin hA) = rg := by simpa [dif_pos hA] using hmem.2
-        refine ⟨seamGap m k (A.orderEmbOfFin hA), seamGap_sum _, fun i => ?_⟩
-        rw [← testBit_gapMask, hgm]
+        refine ⟨q34 m k (A.orderEmbOfFin hA), seamGap_sum _, fun i => ?_⟩
+        rw [← q96, hgm]
       invFun := fun ⟨g, hg_sum, hg_pos⟩ => by
-        let e := embOfGaps hkm g hg_sum
+        let e := q122 hkm g hg_sum
         let A := univ.map e.toEmbedding
         have hA : A.card = k := by simp [A]
         refine ⟨A, mem_filter.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, hA⟩, ?_⟩⟩
         rw [dif_pos hA]
         have he_eq : A.orderEmbOfFin hA = e :=
-          orderEmb_eq_of_map_eq _ _ (map_orderEmbOfFin_eq A hA)
+          q41 _ _ (q9 A hA)
         rw [he_eq]
         apply Nat.eq_of_testBit_eq; intro u
         by_cases hu : u < k + 1
-        · rw [testBit_gapMask m k e ⟨u, hu⟩, seamGap_embOfGaps hkm g hg_sum]
+        · rw [q96 m k e ⟨u, hu⟩, seamGap_embOfGaps hkm g hg_sum]
           exact hg_pos ⟨u, hu⟩
         · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (gapMask_lt m k e) (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hu))),
             Nat.testBit_lt_two_pow (lt_of_lt_of_le hrg (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hu)))]
       left_inv := fun ⟨A, hAF⟩ => by
         have hA : A.card = k := (mem_powersetCard.mp (mem_filter.mp hAF).1).2
         ext x; dsimp only
-        rw [embOfGaps_seamGap hkm (A.orderEmbOfFin hA), map_orderEmbOfFin_eq A hA]
+        rw [embOfGaps_seamGap hkm (A.orderEmbOfFin hA), q9 A hA]
       right_inv := fun ⟨g, hg_sum, _⟩ => by
         ext i; dsimp only
-        let e := embOfGaps hkm g hg_sum
+        let e := q122 hkm g hg_sum
         let A := univ.map e.toEmbedding
         have hA : A.card = k := by simp [A]
         have he_eq : A.orderEmbOfFin hA = e :=
-          orderEmb_eq_of_map_eq _ _ (map_orderEmbOfFin_eq A hA)
-        change seamGap m k (A.orderEmbOfFin hA) i = g i
+          q41 _ _ (q9 A hA)
+        change q34 m k (A.orderEmbOfFin hA) i = g i
         rw [he_eq, seamGap_embOfGaps hkm g hg_sum] }
   change F.card = _
   rw [hcard_F, Nat.card_congr hequiv, posVec_card, waysExpand_eq_formula hkm, bitCard_eq_fin_filter]
 
 /-! ### Lifting skeletons `(S, A_r, A_c)` to `n × n` boards (`7 ≤ n`) -/
 
-def liftBoard {n l k : ℕ} (hn : 6 ≤ n) (er : Fin k ↪o Fin (n - 6)) (ec : Fin l ↪o Fin (n - 6))
+def q24 {n l k : ℕ} (hn : 6 ≤ n) (er : Fin k ↪o Fin (n - 6)) (ec : Fin l ↪o Fin (n - 6))
     (S : ℕ) : Finset (Pt n) :=
-  (setOfMask (6 + k) (6 + l) S).map
-    ((liftEmb n k hn er).toEmbedding.prodMap (liftEmb n l hn ec).toEmbedding)
+  (q13 (6 + k) (6 + l) S).map
+    ((q14 n k hn er).toEmbedding.prodMap (q14 n l hn ec).toEmbedding)
 
 @[simp] private lemma prodMap_liftEmb_apply {n l k : ℕ} (hn : 6 ≤ n)
     (er : Fin k ↪o Fin (n - 6)) (ec : Fin l ↪o Fin (n - 6))
     (p : Fin (6 + k) × Fin (6 + l)) :
-    ((liftEmb n k hn er).toEmbedding.prodMap (liftEmb n l hn ec).toEmbedding) p =
-      (liftEmb n k hn er p.1, liftEmb n l hn ec p.2) := rfl
+    ((q14 n k hn er).toEmbedding.prodMap (q14 n l hn ec).toEmbedding) p =
+      (q14 n k hn er p.1, q14 n l hn ec p.2) := rfl
 
 @[simp] private lemma liftEmb_val {n k : ℕ} (hn : 6 ≤ n)
     (e : Fin k ↪o Fin (n - 6)) (x : Fin (6 + k)) :
-    (liftEmb n k hn e x).val = liftVal n k e x.val := rfl
+    (q14 n k hn e x).val = q10 n k e x.val := rfl
 
 @[simp] private lemma liftEmb_toEmb_val {n k : ℕ} (hn : 6 ≤ n)
     (e : Fin k ↪o Fin (n - 6)) (x : Fin (6 + k)) :
-    (liftEmb n k hn e).toEmbedding x = liftEmb n k hn e x := rfl
+    (q14 n k hn e).toEmbedding x = q14 n k hn e x := rfl
 
-private lemma liftVal_in_win {n k r : ℕ} (hn : 7 ≤ n) (hr : r ≤ 3)
+private lemma q104 {n k r : ℕ} (hn : 7 ≤ n) (hr : r ≤ 3)
     (e : Fin k ↪o Fin (n - 6)) (x : Fin (6 + k)) :
-    (r ≤ liftVal n k e x.val ∧ liftVal n k e x.val < r + (n - 3)) ↔
+    (r ≤ q10 n k e x.val ∧ q10 n k e x.val < r + (n - 3)) ↔
       (r ≤ x.val ∧ x.val < r + 3 + k) := by
   have hx := x.isLt
-  unfold liftVal
+  unfold q10
   split_ifs with h1 h2
   · omega
   · have := (e ⟨x.val - 3, by omega⟩).isLt; omega
   · omega
 
 private lemma seamAdj_imp_gridAdj {l k rg cg q p : ℕ} (h : SeamAdj l k rg cg q p) :
-    GridAdj (6 + l) q p := by
-  unfold SeamAdj at h; unfold GridAdj
+    q35 (6 + l) q p := by
+  unfold SeamAdj at h; unfold q35
   rcases h with ⟨h1, ⟨h2, _⟩ | ⟨h2, _⟩⟩ | ⟨h1, ⟨h2, _⟩ | ⟨h2, _⟩⟩
   · exact Or.inl ⟨h1, Or.inl h2⟩
   · exact Or.inl ⟨h1, Or.inr h2⟩
@@ -5317,101 +5312,101 @@ private lemma seamAdj_imp_gridAdj {l k rg cg q p : ℕ} (h : SeamAdj l k rg cg q
 private lemma liftPt_adj_iff {n l k : ℕ} (hn : 6 ≤ n)
     (er : Fin k ↪o Fin (n - 6)) (ec : Fin l ↪o Fin (n - 6))
     (p1 p2 : Fin (6 + k) × Fin (6 + l)) :
-    Adj (liftEmb n k hn er p1.1, liftEmb n l hn ec p1.2)
-        (liftEmb n k hn er p2.1, liftEmb n l hn ec p2.2) ↔
+    Adj (q14 n k hn er p1.1, q14 n l hn ec p1.2)
+        (q14 n k hn er p2.1, q14 n l hn ec p2.2) ↔
       SeamAdj l k (gapMask (n - 6) k er) (gapMask (n - 6) l ec)
         (p1.1.val * (6 + l) + p1.2.val) (p2.1.val * (6 + l) + p2.2.val) := by
   have hw : 0 < 6 + l := by omega
   have hd1 : (p1.1.val * (6 + l) + p1.2.val) / (6 + l) = p1.1.val :=
-    congrArg (fun x => x.1.val) (decPt_enc hw p1)
+    congrArg (fun x => x.1.val) (q71 hw p1)
   have hm1 : (p1.1.val * (6 + l) + p1.2.val) % (6 + l) = p1.2.val :=
-    congrArg (fun x => x.2.val) (decPt_enc hw p1)
+    congrArg (fun x => x.2.val) (q71 hw p1)
   have hd2 : (p2.1.val * (6 + l) + p2.2.val) / (6 + l) = p2.1.val :=
-    congrArg (fun x => x.1.val) (decPt_enc hw p2)
+    congrArg (fun x => x.1.val) (q71 hw p2)
   have hm2 : (p2.1.val * (6 + l) + p2.2.val) % (6 + l) = p2.2.val :=
-    congrArg (fun x => x.2.val) (decPt_enc hw p2)
+    congrArg (fun x => x.2.val) (q71 hw p2)
   unfold Adj SeamAdj
-  dsimp only [liftEmb, OrderEmbedding.coe_ofStrictMono]
-  rw [hd1, hm1, hd2, hm2, (liftCoord_strictMono hn er).injective.eq_iff,
-    (liftCoord_strictMono hn ec).injective.eq_iff,
-    liftCoord_consec_iff hn ec p1.2 p2.2, liftCoord_consec_iff hn ec p2.2 p1.2,
-    liftCoord_consec_iff hn er p1.1 p2.1, liftCoord_consec_iff hn er p2.1 p1.1]
+  dsimp only [q14, OrderEmbedding.coe_ofStrictMono]
+  rw [hd1, hm1, hd2, hm2, (q82 hn er).injective.eq_iff,
+    (q82 hn ec).injective.eq_iff,
+    q63 hn ec p1.2 p2.2, q63 hn ec p2.2 p1.2,
+    q63 hn er p1.1 p2.1, q63 hn er p2.1 p1.1]
   have hseam {m r : ℕ} (e : Fin r ↪o Fin m) (u : ℕ) :
-      (∀ g : Fin (r + 1), u = 2 + g.val → seamGap m r e g = 0) ↔
+      (∀ g : Fin (r + 1), u = 2 + g.val → q34 m r e g = 0) ↔
         (2 ≤ u → u < 3 + r → (gapMask m r e).testBit (u - 2) = false) := by
     constructor
     · intro hg hge hlt
       let g : Fin (r + 1) := ⟨u - 2, by omega⟩
       have h0 := hg g (by simp [g]; omega)
-      have htb := testBit_gapMask m r e g
+      have htb := q96 m r e g
       simpa [g, h0] using htb
     · intro htb g hgu
       have h1 := htb (by omega) (by have := g.isLt; omega)
       have hsub : u - 2 = g.val := by omega
-      rw [hsub, testBit_gapMask m r e g] at h1
+      rw [hsub, q96 m r e g] at h1
       simpa using h1
   rw [hseam ec p1.2.val, hseam ec p2.2.val, hseam er p1.1.val, hseam er p2.1.val,
     Fin.ext_iff, Fin.ext_iff]
 
 lemma liftBoard_valid_iff {n l k S : ℕ} (hn : 7 ≤ n) (hS : S < 2 ^ ((6 + k) * (6 + l)))
     (er : Fin k ↪o Fin (n - 6)) (ec : Fin l ↪o Fin (n - 6)) :
-    (ValidOnesCorners n (liftBoard (by omega) er ec S) ∧
-      midRows n (liftBoard (by omega) er ec S) = univ.map er.toEmbedding ∧
-      midCols n (liftBoard (by omega) er ec S) = univ.map ec.toEmbedding) ↔
-      ValidSkel l k false S ∧ SeamOk l k S (gapMask (n - 6) k er) (gapMask (n - 6) l ec) := by
+    (q11 n (q24 (by omega) er ec S) ∧
+      q21 n (q24 (by omega) er ec S) = univ.map er.toEmbedding ∧
+      q22 n (q24 (by omega) er ec S) = univ.map ec.toEmbedding) ↔
+      q90 l k false S ∧ q48 l k S (gapMask (n - 6) k er) (gapMask (n - 6) l ec) := by
   have hn6 : 6 ≤ n := by omega
   have hw : 0 < 6 + l := by omega
   let embP : Fin (6 + k) × Fin (6 + l) ↪ Pt n :=
-    (liftEmb n k hn6 er).toEmbedding.prodMap (liftEmb n l hn6 ec).toEmbedding
+    (q14 n k hn6 er).toEmbedding.prodMap (q14 n l hn6 ec).toEmbedding
   have hborderR (t : ℕ) (ht : t < 3) :
-      liftEmb n k hn6 er ⟨t, by omega⟩ = ⟨t, by omega⟩ := by
-    ext; simp [liftEmb, liftCoord, liftVal, ht]
+      q14 n k hn6 er ⟨t, by omega⟩ = ⟨t, by omega⟩ := by
+    ext; simp [q14, q84, q10, ht]
   have hborderR_hi (t : ℕ) (ht : t < 3) :
-      liftEmb n k hn6 er ⟨3 + k + t, by omega⟩ = ⟨n - 3 + t, by omega⟩ := by
-    ext; simp only [liftEmb, OrderEmbedding.coe_ofStrictMono, liftCoord, liftVal]
+      q14 n k hn6 er ⟨3 + k + t, by omega⟩ = ⟨n - 3 + t, by omega⟩ := by
+    ext; simp only [q14, OrderEmbedding.coe_ofStrictMono, q84, q10]
     rw [dif_neg (by omega), dif_neg (by omega)]; omega
   have hborderC (t : ℕ) (ht : t < 3) :
-      liftEmb n l hn6 ec ⟨t, by omega⟩ = ⟨t, by omega⟩ := by
-    ext; simp [liftEmb, liftCoord, liftVal, ht]
+      q14 n l hn6 ec ⟨t, by omega⟩ = ⟨t, by omega⟩ := by
+    ext; simp [q14, q84, q10, ht]
   have hborderC_hi (t : ℕ) (ht : t < 3) :
-      liftEmb n l hn6 ec ⟨3 + l + t, by omega⟩ = ⟨n - 3 + t, by omega⟩ := by
-    ext; simp only [liftEmb, OrderEmbedding.coe_ofStrictMono, liftCoord, liftVal]
+      q14 n l hn6 ec ⟨3 + l + t, by omega⟩ = ⟨n - 3 + t, by omega⟩ := by
+    ext; simp only [q14, OrderEmbedding.coe_ofStrictMono, q84, q10]
     rw [dif_neg (by omega), dif_neg (by omega)]; omega
   have hmem_border (a : ℕ) (ha : a < 6 + k) (b : ℕ) (hb : b < 6 + l) :
-      embP (⟨a, ha⟩, ⟨b, hb⟩) ∈ liftBoard hn6 er ec S ↔ S.testBit (a * (6 + l) + b) = true := by
-    simp [liftBoard, embP, setOfMask]
+      embP (⟨a, ha⟩, ⟨b, hb⟩) ∈ q24 hn6 er ec S ↔ S.testBit (a * (6 + l) + b) = true := by
+    simp [q24, embP, q13]
   -- Equivalence of the 5 clauses:
-  have hwin_iff : (∀ r ≤ 3, ∀ t ≤ 3, (winSet n r t ∩ liftBoard hn6 er ec S).card = 4) ↔
-      (∀ wi < 16, bitCard ((6 + k) * (6 + l)) (S &&& winMaskOf l k wi) = 4) := by
+  have hwin_iff : (∀ r ≤ 3, ∀ t ≤ 3, (q17 n r t ∩ q24 hn6 er ec S).card = 4) ↔
+      (∀ wi < 16, q3 ((6 + k) * (6 + l)) (S &&& q4 l k wi) = 4) := by
     have hcard_rt (r t : ℕ) (hr : r ≤ 3) (ht : t ≤ 3) :
-        (winSet n r t ∩ liftBoard hn6 er ec S).card =
-          bitCard ((6 + k) * (6 + l)) (S &&& winMaskOf l k (r * 4 + t)) := by
+        (q17 n r t ∩ q24 hn6 er ec S).card =
+          q3 ((6 + k) * (6 + l)) (S &&& q4 l k (r * 4 + t)) := by
       have hwi : r * 4 + t < 16 := by omega
-      rw [winCard_setOfMask hwi]
-      have hmap : winSet n r t ∩ liftBoard hn6 er ec S =
+      rw [q103 hwi]
+      have hmap : q17 n r t ∩ q24 hn6 er ec S =
           ((univ.filter fun p : Fin (6 + k) × Fin (6 + l) =>
-              inSkelWin k l (r * 4 + t) p.1.val p.2.val) ∩
-            setOfMask (6 + k) (6 + l) S).map embP := by
+              q40 k l (r * 4 + t) p.1.val p.2.val) ∩
+            q13 (6 + k) (6 + l) S).map embP := by
         ext pt
-        simp only [liftBoard, mem_inter, mem_map, mem_filter, mem_univ, true_and]
+        simp only [q24, mem_inter, mem_map, mem_filter, mem_univ, true_and]
         constructor
         · rintro ⟨hpt_w, p0, hp0_S, rfl⟩
           refine ⟨p0, ⟨?_, hp0_S⟩, rfl⟩
-          simp only [winSet, mem_filter, mem_univ, true_and, prodMap_liftEmb_apply, liftEmb_val] at hpt_w
-          have hrw1 := liftVal_in_win hn hr er p0.1
-          have hrw2 := liftVal_in_win hn ht ec p0.2
+          simp only [q17, mem_filter, mem_univ, true_and, prodMap_liftEmb_apply, liftEmb_val] at hpt_w
+          have hrw1 := q104 hn hr er p0.1
+          have hrw2 := q104 hn ht ec p0.2
           have hdr : (r * 4 + t) / 4 = r := by omega
           have hdt : (r * 4 + t) % 4 = t := by omega
-          simp only [inSkelWin, hdr, hdt]; omega
+          simp only [q40, hdr, hdt]; omega
         · rintro ⟨p0, ⟨hp0_w, hp0_S⟩, rfl⟩
           refine ⟨?_, p0, hp0_S, rfl⟩
           dsimp only [embP]
-          simp only [winSet, mem_filter, mem_univ, true_and, prodMap_liftEmb_apply, liftEmb_val]
-          have hrw1 := liftVal_in_win hn hr er p0.1
-          have hrw2 := liftVal_in_win hn ht ec p0.2
+          simp only [q17, mem_filter, mem_univ, true_and, prodMap_liftEmb_apply, liftEmb_val]
+          have hrw1 := q104 hn hr er p0.1
+          have hrw2 := q104 hn ht ec p0.2
           have hdr : (r * 4 + t) / 4 = r := by omega
           have hdt : (r * 4 + t) % 4 = t := by omega
-          simp only [inSkelWin, hdr, hdt] at hp0_w; omega
+          simp only [q40, hdr, hdt] at hp0_w; omega
       rw [hmap, card_map]
     constructor
     · intro hw16 wi hwi
@@ -5421,133 +5416,133 @@ lemma liftBoard_valid_iff {n l k S : ℕ} (hn : 7 ≤ n) (hS : S < 2 ^ ((6 + k) 
     · intro hw16 r hr t ht
       rw [hcard_rt r t hr ht]
       exact hw16 (r * 4 + t) (by omega)
-  have hmidR_iff : (midRows n (liftBoard hn6 er ec S) = univ.map er.toEmbedding) ↔
+  have hmidR_iff : (q21 n (q24 hn6 er ec S) = univ.map er.toEmbedding) ↔
       (∀ i, 3 ≤ i → i < 3 + k → ∃ j < 6 + l, S.testBit (i * (6 + l) + j) = true) := by
-    have hsub : midRows n (liftBoard hn6 er ec S) ⊆ univ.map er.toEmbedding := by
+    have hsub : q21 n (q24 hn6 er ec S) ⊆ univ.map er.toEmbedding := by
       intro u hu
       have hu_lt := u.isLt
-      simp only [midRows, mem_filter, mem_univ, true_and] at hu
+      simp only [q21, mem_filter, mem_univ, true_and] at hu
       obtain ⟨j', hj'⟩ := hu
       obtain ⟨p0, _, hp0_eq⟩ := mem_map.mp hj'
-      have h1 : liftVal n k er p0.1.val = 3 + u.val := by
+      have h1 : q10 n k er p0.1.val = 3 + u.val := by
         have := congrArg (fun x => x.1.val) hp0_eq
         simpa [prodMap_liftEmb_apply, liftEmb_val] using this
       have hp01 := p0.1.isLt
-      unfold liftVal at h1
+      unfold q10 at h1
       split_ifs at h1 with hlt1 hlt2
       · omega
       · exact mem_map.mpr ⟨⟨p0.1.val - 3, by omega⟩, mem_univ _, Fin.ext (by change (er _).val = u.val; omega)⟩
       · omega
     constructor
     · intro heq i hi1 hi2
-      have hmem : er ⟨i - 3, by omega⟩ ∈ midRows n (liftBoard hn6 er ec S) := by
+      have hmem : er ⟨i - 3, by omega⟩ ∈ q21 n (q24 hn6 er ec S) := by
         rw [heq]; exact mem_map_of_mem _ (mem_univ _)
-      simp only [midRows, mem_filter, mem_univ, true_and] at hmem
+      simp only [q21, mem_filter, mem_univ, true_and] at hmem
       obtain ⟨j', hj'⟩ := hmem
       obtain ⟨p0, hSp0, hp0_eq⟩ := mem_map.mp hj'
-      simp only [setOfMask, mem_filter, mem_univ, true_and] at hSp0
-      have h1 : liftEmb n k hn6 er p0.1 = liftEmb n k hn6 er ⟨i, by omega⟩ := by
+      simp only [q13, mem_filter, mem_univ, true_and] at hSp0
+      have h1 : q14 n k hn6 er p0.1 = q14 n k hn6 er ⟨i, by omega⟩ := by
         ext; rw [liftEmb_val, liftEmb_val]; dsimp only
-        have hl1 : liftVal n k er p0.1.val = 3 + (er ⟨i - 3, by omega⟩).val := by
+        have hl1 : q10 n k er p0.1.val = 3 + (er ⟨i - 3, by omega⟩).val := by
           have := congrArg (fun x => x.1.val) hp0_eq
           simpa [prodMap_liftEmb_apply, liftEmb_val] using this
-        rw [hl1]; unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
-      have hp01_eq : p0.1.val = i := congrArg Fin.val ((liftEmb n k hn6 er).injective h1)
+        rw [hl1]; unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
+      have hp01_eq : p0.1.val = i := congrArg Fin.val ((q14 n k hn6 er).injective h1)
       exact ⟨p0.2.val, p0.2.isLt, by rwa [← hp01_eq]⟩
     · intro hall
       apply Subset.antisymm hsub
       intro u hu
       obtain ⟨v, _, rfl⟩ := mem_map.mp hu
       obtain ⟨j, hj, hSj⟩ := hall (3 + v.val) (by omega) (by omega)
-      simp only [midRows, mem_filter, mem_univ, true_and]
-      refine ⟨liftEmb n l hn6 ec ⟨j, hj⟩, mem_map.mpr ⟨(⟨3 + v.val, by omega⟩, ⟨j, hj⟩), ?_, ?_⟩⟩
-      · simp [setOfMask, hSj]
+      simp only [q21, mem_filter, mem_univ, true_and]
+      refine ⟨q14 n l hn6 ec ⟨j, hj⟩, mem_map.mpr ⟨(⟨3 + v.val, by omega⟩, ⟨j, hj⟩), ?_, ?_⟩⟩
+      · simp [q13, hSj]
       · rw [prodMap_liftEmb_apply]
         refine Prod.ext (Fin.ext ?_) rfl
         rw [liftEmb_val]; dsimp only
-        unfold liftVal
+        unfold q10
         rw [dif_neg (by omega), dif_pos (by omega)]
         exact congrArg (fun z => 3 + (er z).val) (Fin.ext (by dsimp; omega))
-  have hmidC_iff : (midCols n (liftBoard hn6 er ec S) = univ.map ec.toEmbedding) ↔
+  have hmidC_iff : (q22 n (q24 hn6 er ec S) = univ.map ec.toEmbedding) ↔
       (∀ j, 3 ≤ j → j < 3 + l → ∃ i < 6 + k, S.testBit (i * (6 + l) + j) = true) := by
-    have hsub : midCols n (liftBoard hn6 er ec S) ⊆ univ.map ec.toEmbedding := by
+    have hsub : q22 n (q24 hn6 er ec S) ⊆ univ.map ec.toEmbedding := by
       intro u hu
       have hu_lt := u.isLt
-      simp only [midCols, mem_filter, mem_univ, true_and] at hu
+      simp only [q22, mem_filter, mem_univ, true_and] at hu
       obtain ⟨i', hi'⟩ := hu
       obtain ⟨p0, _, hp0_eq⟩ := mem_map.mp hi'
-      have h1 : liftVal n l ec p0.2.val = 3 + u.val := by
+      have h1 : q10 n l ec p0.2.val = 3 + u.val := by
         have := congrArg (fun x => x.2.val) hp0_eq
         simpa [prodMap_liftEmb_apply, liftEmb_val] using this
       have hp02 := p0.2.isLt
-      unfold liftVal at h1
+      unfold q10 at h1
       split_ifs at h1 with hlt1 hlt2
       · omega
       · exact mem_map.mpr ⟨⟨p0.2.val - 3, by omega⟩, mem_univ _, Fin.ext (by change (ec _).val = u.val; omega)⟩
       · omega
     constructor
     · intro heq j hj1 hj2
-      have hmem : ec ⟨j - 3, by omega⟩ ∈ midCols n (liftBoard hn6 er ec S) := by
+      have hmem : ec ⟨j - 3, by omega⟩ ∈ q22 n (q24 hn6 er ec S) := by
         rw [heq]; exact mem_map_of_mem _ (mem_univ _)
-      simp only [midCols, mem_filter, mem_univ, true_and] at hmem
+      simp only [q22, mem_filter, mem_univ, true_and] at hmem
       obtain ⟨i', hi'⟩ := hmem
       obtain ⟨p0, hSp0, hp0_eq⟩ := mem_map.mp hi'
-      simp only [setOfMask, mem_filter, mem_univ, true_and] at hSp0
-      have h1 : liftEmb n l hn6 ec p0.2 = liftEmb n l hn6 ec ⟨j, by omega⟩ := by
+      simp only [q13, mem_filter, mem_univ, true_and] at hSp0
+      have h1 : q14 n l hn6 ec p0.2 = q14 n l hn6 ec ⟨j, by omega⟩ := by
         ext; rw [liftEmb_val, liftEmb_val]; dsimp only
-        have hl1 : liftVal n l ec p0.2.val = 3 + (ec ⟨j - 3, by omega⟩).val := by
+        have hl1 : q10 n l ec p0.2.val = 3 + (ec ⟨j - 3, by omega⟩).val := by
           have := congrArg (fun x => x.2.val) hp0_eq
           simpa [prodMap_liftEmb_apply, liftEmb_val] using this
-        rw [hl1]; unfold liftVal; rw [dif_neg (by omega), dif_pos (by omega)]
-      have hp02_eq : p0.2.val = j := congrArg Fin.val ((liftEmb n l hn6 ec).injective h1)
+        rw [hl1]; unfold q10; rw [dif_neg (by omega), dif_pos (by omega)]
+      have hp02_eq : p0.2.val = j := congrArg Fin.val ((q14 n l hn6 ec).injective h1)
       exact ⟨p0.1.val, p0.1.isLt, by rwa [← hp02_eq]⟩
     · intro hall
       apply Subset.antisymm hsub
       intro u hu
       obtain ⟨v, _, rfl⟩ := mem_map.mp hu
       obtain ⟨i, hi, hSi⟩ := hall (3 + v.val) (by omega) (by omega)
-      simp only [midCols, mem_filter, mem_univ, true_and]
-      refine ⟨liftEmb n k hn6 er ⟨i, hi⟩, mem_map.mpr ⟨(⟨i, hi⟩, ⟨3 + v.val, by omega⟩), ?_, ?_⟩⟩
-      · simp [setOfMask, hSi]
+      simp only [q22, mem_filter, mem_univ, true_and]
+      refine ⟨q14 n k hn6 er ⟨i, hi⟩, mem_map.mpr ⟨(⟨i, hi⟩, ⟨3 + v.val, by omega⟩), ?_, ?_⟩⟩
+      · simp [q13, hSi]
       · rw [prodMap_liftEmb_apply]
         refine Prod.ext rfl (Fin.ext ?_)
         rw [liftEmb_val]; dsimp only
-        unfold liftVal
+        unfold q10
         rw [dif_neg (by omega), dif_pos (by omega)]
         exact congrArg (fun z => 3 + (ec z).val) (Fin.ext (by dsimp; omega))
-  have h1_iff : (∀ p ∈ liftBoard hn6 er ec S, ∃ q ∈ liftBoard hn6 er ec S, Adj p q) ↔
-      SeamOk l k S (gapMask (n - 6) k er) (gapMask (n - 6) l ec) := by
+  have h1_iff : (∀ p ∈ q24 hn6 er ec S, ∃ q ∈ q24 hn6 er ec S, Adj p q) ↔
+      q48 l k S (gapMask (n - 6) k er) (gapMask (n - 6) l ec) := by
     constructor
     · intro h1 q hq hSq
       let p1 := decPt hw q hq
-      have hp1_mem : embP p1 ∈ liftBoard hn6 er ec S :=
-        mem_map_of_mem _ (by simp [setOfMask, p1, enc_decPt hw hq, hSq])
+      have hp1_mem : embP p1 ∈ q24 hn6 er ec S :=
+        mem_map_of_mem _ (by simp [q13, p1, q43 hw hq, hSq])
       obtain ⟨pt2, hpt2_mem, hadj⟩ := h1 _ hp1_mem
       obtain ⟨p2, hp2_S, rfl⟩ := mem_map.mp hpt2_mem
-      simp only [setOfMask, mem_filter, mem_univ, true_and] at hp2_S
+      simp only [q13, mem_filter, mem_univ, true_and] at hp2_S
       refine ⟨p2.1.val * (6 + l) + p2.2.val, enc_lt p2, hp2_S, ?_⟩
       have hsadj := (liftPt_adj_iff hn6 er ec p1 p2).mp hadj
-      rwa [enc_decPt hw hq] at hsadj
+      rwa [q43 hw hq] at hsadj
     · intro hok pt1 hpt1
       obtain ⟨p1, hp1_S, rfl⟩ := mem_map.mp hpt1
-      simp only [setOfMask, mem_filter, mem_univ, true_and] at hp1_S
+      simp only [q13, mem_filter, mem_univ, true_and] at hp1_S
       obtain ⟨q2, hq2, hSq2, hsadj⟩ := hok _ (enc_lt p1) hp1_S
       let p2 := decPt hw q2 hq2
       refine ⟨embP p2, mem_map_of_mem _ ?_, ?_⟩
-      · simp [setOfMask, p2, enc_decPt hw hq2, hSq2]
+      · simp [q13, p2, q43 hw hq2, hSq2]
       · apply (liftPt_adj_iff hn6 er ec p1 p2).mpr
-        rwa [enc_decPt hw hq2]
-  have hcor_iff : (∀ p : Pt n, IsCorner n p → p ∉ liftBoard hn6 er ec S →
-        ∃ q : Pt n, Adj p q ∧ q ∉ liftBoard hn6 er ec S) ↔
+        rwa [q43 hw hq2]
+  have hcor_iff : (∀ p : Pt n, q99 n p → p ∉ q24 hn6 er ec S →
+        ∃ q : Pt n, Adj p q ∧ q ∉ q24 hn6 er ec S) ↔
       (¬(S.testBit 0 = false ∧ S.testBit 1 = true ∧ S.testBit (6 + l) = true) ∧
        ¬(S.testBit ((6 + l) - 1) = false ∧ S.testBit ((6 + l) - 2) = true ∧ S.testBit (2 * (6 + l) - 1) = true) ∧
        ¬(S.testBit (((6 + k) - 1) * (6 + l)) = false ∧ S.testBit (((6 + k) - 1) * (6 + l) + 1) = true ∧ S.testBit (((6 + k) - 2) * (6 + l)) = true) ∧
        ¬(S.testBit ((6 + k) * (6 + l) - 1) = false ∧ S.testBit ((6 + k) * (6 + l) - 2) = true ∧ S.testBit (((6 + k) - 1) * (6 + l) - 1) = true)) := by
     have hb (a : ℕ) (ha : a < 6 + k) (b : ℕ) (hb : b < 6 + l)
         (a' : ℕ) (ha' : a' < n) (b' : ℕ) (hb' : b' < n)
-        (hr_eq : liftEmb n k hn6 er ⟨a, ha⟩ = ⟨a', ha'⟩)
-        (hc_eq : liftEmb n l hn6 ec ⟨b, hb⟩ = ⟨b', hb'⟩) :
-        ((⟨a', ha'⟩, ⟨b', hb'⟩) : Pt n) ∈ liftBoard hn6 er ec S ↔
+        (hr_eq : q14 n k hn6 er ⟨a, ha⟩ = ⟨a', ha'⟩)
+        (hc_eq : q14 n l hn6 ec ⟨b, hb⟩ = ⟨b', hb'⟩) :
+        ((⟨a', ha'⟩, ⟨b', hb'⟩) : Pt n) ∈ q24 hn6 er ec S ↔
           S.testBit (a * (6 + l) + b) = true := by
       have hpt : ((⟨a', ha'⟩, ⟨b', hb'⟩) : Pt n) = embP (⟨a, ha⟩, ⟨b, hb⟩) := by
         ext <;> [exact congrArg Fin.val hr_eq.symm; exact congrArg Fin.val hc_eq.symm]
@@ -5659,7 +5654,7 @@ lemma liftBoard_valid_iff {n l k S : ℕ} (hn : 7 ≤ n) (hS : S < 2 ^ ((6 + k) 
             cases hb2 : S.testBit (((6 + k) - 1) * (6 + l) - 1) <;> [rfl; exact absurd ⟨h0, h1, hb2⟩ hc3]
           exact ⟨(⟨n - 2, by omega⟩, ⟨n - 1, by omega⟩), Or.inr ⟨rfl, Or.inr (by dsimp; omega)⟩, by rw [ch1w, h2]; simp⟩
         · exact ⟨(⟨n - 1, by omega⟩, ⟨n - 2, by omega⟩), Or.inl ⟨rfl, Or.inr (by dsimp; omega)⟩, by rw [chw1]; simpa using h1⟩
-  rw [ValidOnesCorners, ValidSkel_iff, hwin_iff, h1_iff, hcor_iff, hmidR_iff, hmidC_iff]
+  rw [q11, ValidSkel_iff, hwin_iff, h1_iff, hcor_iff, hmidR_iff, hmidC_iff]
   constructor
   · rintro ⟨⟨hw4, hok, hcor⟩, hmR, hmC⟩
     refine ⟨⟨hS, hw4, ?_, ⟨hmR, hmC⟩, hcor⟩, hok⟩
@@ -5670,7 +5665,7 @@ lemma liftBoard_valid_iff {n l k S : ℕ} (hn : 7 ≤ n) (hS : S < 2 ^ ((6 + k) 
     exact ⟨⟨hw4, hok, hcor⟩, hmR, hmC⟩
 
 lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8 - l) :
-    countKL n l k = sumZr (n - 6) l k (klPacked l k) (k + 2) 0 0 := by
+    countKL n l k = sumZr (n - 6) l k (q7 l k) (k + 2) 0 0 := by
   classical
   set m := n - 6 with hm_def
   rw [sumZr_eq]
@@ -5678,8 +5673,8 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
   · have h0_lhs : countKL n l k = 0 := by
       unfold countKL; rw [card_eq_zero, filter_eq_empty_iff]
       intro s _ ⟨_, _, hrk⟩
-      have hle : (midRows n s).card ≤ m := by
-        simpa [hm_def] using card_le_univ (midRows n s)
+      have hle : (q21 n s).card ≤ m := by
+        simpa [hm_def] using card_le_univ (q21 n s)
       omega
     rw [h0_lhs]; symm; apply sum_eq_zero; intro zr _; apply sum_eq_zero; intro zc _
     rw [waysExpand_of_lt hlt_k, mul_zero, zero_mul]
@@ -5687,8 +5682,8 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
     · have h0_lhs : countKL n l k = 0 := by
         unfold countKL; rw [card_eq_zero, filter_eq_empty_iff]
         intro s _ ⟨_, hcl, _⟩
-        have hle : (midCols n s).card ≤ m := by
-          simpa [hm_def] using card_le_univ (midCols n s)
+        have hle : (q22 n s).card ≤ m := by
+          simpa [hm_def] using card_le_univ (q22 n s)
         omega
       rw [h0_lhs]; symm; apply sum_eq_zero; intro zr _; apply sum_eq_zero; intro zc _
       rw [waysExpand_of_lt hlt_l, mul_zero]
@@ -5698,55 +5693,55 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
       have hw : 0 < 6 + l := by omega
       -- Biject valid boards in countKL n l k with valid triples (S, Ar, Ac)
       have hlift_self (s : Finset (Pt n))
-          (hAr : (midRows n s).card = k) (hAc : (midCols n s).card = l) :
-          liftBoard hn6 ((midRows n s).orderEmbOfFin hAr) ((midCols n s).orderEmbOfFin hAc)
+          (hAr : (q21 n s).card = k) (hAc : (q22 n s).card = l) :
+          q24 hn6 ((q21 n s).orderEmbOfFin hAr) ((q22 n s).orderEmbOfFin hAc)
             (maskOfSet hw (univ.filter fun p : Fin (6 + k) × Fin (6 + l) =>
-              (liftEmb n k hn6 ((midRows n s).orderEmbOfFin hAr) p.1,
-               liftEmb n l hn6 ((midCols n s).orderEmbOfFin hAc) p.2) ∈ s)) = s := by
-        let er := (midRows n s).orderEmbOfFin hAr
-        let ec := (midCols n s).orderEmbOfFin hAc
+              (q14 n k hn6 ((q21 n s).orderEmbOfFin hAr) p.1,
+               q14 n l hn6 ((q22 n s).orderEmbOfFin hAc) p.2) ∈ s)) = s := by
+        let er := (q21 n s).orderEmbOfFin hAr
+        let ec := (q22 n s).orderEmbOfFin hAc
         ext pt
-        simp only [liftBoard, setOfMask_maskOfSet hw _, mem_map, mem_filter, mem_univ,
+        simp only [q24, q69 hw _, mem_map, mem_filter, mem_univ,
           true_and, prodMap_liftEmb_apply]
         refine ⟨fun ⟨p0, hp0, hpeq⟩ => hpeq ▸ hp0, fun hpt => ?_⟩
-        have hx : ∃ x : Fin (6 + k), liftEmb n k hn6 er x = pt.1 := by
+        have hx : ∃ x : Fin (6 + k), q14 n k hn6 er x = pt.1 := by
           have h1 := pt.1.isLt
           by_cases hlo : pt.1.val < 3
-          · exact ⟨⟨pt.1.val, by omega⟩, Fin.ext (by simp [liftEmb_val, liftVal, hlo])⟩
+          · exact ⟨⟨pt.1.val, by omega⟩, Fin.ext (by simp [liftEmb_val, q10, hlo])⟩
           · by_cases hhi : n - 3 ≤ pt.1.val
             · refine ⟨⟨3 + k + (pt.1.val - (n - 3)), by omega⟩, Fin.ext ?_⟩
-              rw [liftEmb_val]; dsimp only; unfold liftVal
+              rw [liftEmb_val]; dsimp only; unfold q10
               rw [dif_neg (by omega), dif_neg (by omega)]; omega
-            · have hmid : (⟨pt.1.val - 3, by omega⟩ : Fin m) ∈ midRows n s := by
-                simp only [midRows, mem_filter, mem_univ, true_and]
+            · have hmid : (⟨pt.1.val - 3, by omega⟩ : Fin m) ∈ q21 n s := by
+                simp only [q21, mem_filter, mem_univ, true_and]
                 have hpt_eq : ((⟨3 + (pt.1.val - 3), by omega⟩, pt.2) : Pt n) = pt :=
                   Prod.ext (Fin.ext (by dsimp; omega)) rfl
                 exact ⟨pt.2, by rwa [hpt_eq]⟩
-              rw [← map_orderEmbOfFin_eq (midRows n s) hAr] at hmid
+              rw [← q9 (q21 n s) hAr] at hmid
               obtain ⟨u, _, hu_eq⟩ := mem_map.mp hmid
               refine ⟨⟨3 + u.val, by omega⟩, Fin.ext ?_⟩
-              rw [liftEmb_val]; dsimp only; unfold liftVal
+              rw [liftEmb_val]; dsimp only; unfold q10
               rw [dif_neg (by omega), dif_pos (by omega)]
               have hval : (er u).val = pt.1.val - 3 := congrArg Fin.val hu_eq
               have heq_u : (⟨3 + u.val - 3, by omega⟩ : Fin k) = u := Fin.ext (by dsimp; omega)
               rw [heq_u, hval]; omega
-        have hy : ∃ y : Fin (6 + l), liftEmb n l hn6 ec y = pt.2 := by
+        have hy : ∃ y : Fin (6 + l), q14 n l hn6 ec y = pt.2 := by
           have h2 := pt.2.isLt
           by_cases hlo : pt.2.val < 3
-          · exact ⟨⟨pt.2.val, by omega⟩, Fin.ext (by simp [liftEmb_val, liftVal, hlo])⟩
+          · exact ⟨⟨pt.2.val, by omega⟩, Fin.ext (by simp [liftEmb_val, q10, hlo])⟩
           · by_cases hhi : n - 3 ≤ pt.2.val
             · refine ⟨⟨3 + l + (pt.2.val - (n - 3)), by omega⟩, Fin.ext ?_⟩
-              rw [liftEmb_val]; dsimp only; unfold liftVal
+              rw [liftEmb_val]; dsimp only; unfold q10
               rw [dif_neg (by omega), dif_neg (by omega)]; omega
-            · have hmid : (⟨pt.2.val - 3, by omega⟩ : Fin m) ∈ midCols n s := by
-                simp only [midCols, mem_filter, mem_univ, true_and]
+            · have hmid : (⟨pt.2.val - 3, by omega⟩ : Fin m) ∈ q22 n s := by
+                simp only [q22, mem_filter, mem_univ, true_and]
                 have hpt_eq : ((pt.1, ⟨3 + (pt.2.val - 3), by omega⟩) : Pt n) = pt :=
                   Prod.ext rfl (Fin.ext (by dsimp; omega))
                 exact ⟨pt.1, by rwa [hpt_eq]⟩
-              rw [← map_orderEmbOfFin_eq (midCols n s) hAc] at hmid
+              rw [← q9 (q22 n s) hAc] at hmid
               obtain ⟨v, _, hv_eq⟩ := mem_map.mp hmid
               refine ⟨⟨3 + v.val, by omega⟩, Fin.ext ?_⟩
-              rw [liftEmb_val]; dsimp only; unfold liftVal
+              rw [liftEmb_val]; dsimp only; unfold q10
               rw [dif_neg (by omega), dif_pos (by omega)]
               have hval : (ec v).val = pt.2.val - 3 := congrArg Fin.val hv_eq
               have heq_v : (⟨3 + v.val - 3, by omega⟩ : Fin l) = v := Fin.ext (by dsimp; omega)
@@ -5758,7 +5753,7 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
       let V := ValidSet l k false 0 0
       let Triples := (V ×ˢ (PR ×ˢ PC)).filter fun t =>
         if h : t.2.1.card = k ∧ t.2.2.card = l then
-          SeamOk l k t.1
+          q48 l k t.1
             (gapMask m k (t.2.1.orderEmbOfFin h.1))
             (gapMask m l (t.2.2.orderEmbOfFin h.2))
         else False
@@ -5766,29 +5761,29 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
         unfold countKL
         refine card_bij
           (fun s hs => by
-            let Ar := midRows n s
-            let Ac := midCols n s
+            let Ar := q21 n s
+            let Ac := q22 n s
             have hAr : Ar.card = k := (mem_filter.mp hs).2.2.2
             have hAc : Ac.card = l := (mem_filter.mp hs).2.2.1
             let er := Ar.orderEmbOfFin hAr
             let ec := Ac.orderEmbOfFin hAc
             let s0 := univ.filter fun p : Fin (6 + k) × Fin (6 + l) =>
-              (liftEmb n k hn6 er p.1, liftEmb n l hn6 ec p.2) ∈ s
+              (q14 n k hn6 er p.1, q14 n l hn6 ec p.2) ∈ s
             exact (maskOfSet hw s0, (Ar, Ac)))
           ?_ ?_ ?_
         · intro s hs
           simp only [mem_filter, mem_univ, true_and] at hs
           obtain ⟨hvoc, hAc, hAr⟩ := hs
-          let er := (midRows n s).orderEmbOfFin hAr
-          let ec := (midCols n s).orderEmbOfFin hAc
+          let er := (q21 n s).orderEmbOfFin hAr
+          let ec := (q22 n s).orderEmbOfFin hAc
           let s0 := univ.filter fun p : Fin (6 + k) × Fin (6 + l) =>
-            (liftEmb n k hn6 er p.1, liftEmb n l hn6 ec p.2) ∈ s
-          have hS_lt := maskOfSet_lt hw s0
+            (q14 n k hn6 er p.1, q14 n l hn6 ec p.2) ∈ s
+          have hS_lt := q127 hw s0
           have hlift_eq := hlift_self s hAr hAc
           have hv_iff := (liftBoard_valid_iff hn hS_lt er ec).mp
             ⟨by rwa [hlift_eq],
-             by rw [hlift_eq]; exact (map_orderEmbOfFin_eq _ hAr).symm,
-             by rw [hlift_eq]; exact (map_orderEmbOfFin_eq _ hAc).symm⟩
+             by rw [hlift_eq]; exact (q9 _ hAr).symm,
+             by rw [hlift_eq]; exact (q9 _ hAc).symm⟩
           simp only [Triples, V, ValidSet, PR, PC, mem_filter, mem_product, mem_range,
             mem_powersetCard, subset_univ, true_and, Nat.and_zero, and_true]
           rw [dif_pos ⟨hAr, hAc⟩]
@@ -5796,16 +5791,16 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
         · intro s1 hs1 s2 hs2 heq
           simp only [Prod.mk.injEq] at heq
           obtain ⟨hS_eq, hAr_eq, hAc_eq⟩ := heq
-          have hAr1 : (midRows n s1).card = k := (mem_filter.mp hs1).2.2.2
-          have hAc1 : (midCols n s1).card = l := (mem_filter.mp hs1).2.2.1
-          have hAr2 : (midRows n s2).card = k := (mem_filter.mp hs2).2.2.2
-          have hAc2 : (midCols n s2).card = l := (mem_filter.mp hs2).2.2.1
-          have her_eq : (midRows n s1).orderEmbOfFin hAr1 = (midRows n s2).orderEmbOfFin hAr2 := by
-            apply orderEmb_eq_of_map_eq
-            rw [map_orderEmbOfFin_eq, map_orderEmbOfFin_eq, hAr_eq]
-          have hec_eq : (midCols n s1).orderEmbOfFin hAc1 = (midCols n s2).orderEmbOfFin hAc2 := by
-            apply orderEmb_eq_of_map_eq
-            rw [map_orderEmbOfFin_eq, map_orderEmbOfFin_eq, hAc_eq]
+          have hAr1 : (q21 n s1).card = k := (mem_filter.mp hs1).2.2.2
+          have hAc1 : (q22 n s1).card = l := (mem_filter.mp hs1).2.2.1
+          have hAr2 : (q21 n s2).card = k := (mem_filter.mp hs2).2.2.2
+          have hAc2 : (q22 n s2).card = l := (mem_filter.mp hs2).2.2.1
+          have her_eq : (q21 n s1).orderEmbOfFin hAr1 = (q21 n s2).orderEmbOfFin hAr2 := by
+            apply q41
+            rw [q9, q9, hAr_eq]
+          have hec_eq : (q22 n s1).orderEmbOfFin hAc1 = (q22 n s2).orderEmbOfFin hAc2 := by
+            apply q41
+            rw [q9, q9, hAc_eq]
           rw [← hlift_self s1 hAr1 hAc1, ← hlift_self s2 hAr2 hAc2, hS_eq, her_eq, hec_eq]
         · intro ⟨S, Ar, Ac⟩ ht
           simp only [Triples, V, ValidSet, PR, PC, mem_filter, mem_product, mem_range,
@@ -5814,27 +5809,27 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
           rw [dif_pos ⟨hAr, hAc⟩] at hok
           let er := Ar.orderEmbOfFin hAr
           let ec := Ac.orderEmbOfFin hAc
-          let s := liftBoard hn6 er ec S
+          let s := q24 hn6 er ec S
           obtain ⟨hvoc, hmR, hmC⟩ := (liftBoard_valid_iff hn hS_lt er ec).mpr ⟨hvS, hok⟩
-          rw [map_orderEmbOfFin_eq Ar hAr] at hmR
-          rw [map_orderEmbOfFin_eq Ac hAc] at hmC
-          have hs_mem : s ∈ univ.filter fun s => ValidOnesCorners n s ∧ (midCols n s).card = l ∧ (midRows n s).card = k :=
+          rw [q9 Ar hAr] at hmR
+          rw [q9 Ac hAc] at hmC
+          have hs_mem : s ∈ univ.filter fun s => q11 n s ∧ (q22 n s).card = l ∧ (q21 n s).card = k :=
             mem_filter.mpr ⟨mem_univ _, hvoc, by rw [hmC, hAc], by rw [hmR, hAr]⟩
           refine ⟨s, hs_mem, ?_⟩
-          have her' : (midRows n s).orderEmbOfFin (by rw [hmR]; exact hAr) = er :=
-            orderEmb_eq_of_map_eq _ _ (by rw [map_orderEmbOfFin_eq, map_orderEmbOfFin_eq, hmR])
-          have hec' : (midCols n s).orderEmbOfFin (by rw [hmC]; exact hAc) = ec :=
-            orderEmb_eq_of_map_eq _ _ (by rw [map_orderEmbOfFin_eq, map_orderEmbOfFin_eq, hmC])
+          have her' : (q21 n s).orderEmbOfFin (by rw [hmR]; exact hAr) = er :=
+            q41 _ _ (by rw [q9, q9, hmR])
+          have hec' : (q22 n s).orderEmbOfFin (by rw [hmC]; exact hAc) = ec :=
+            q41 _ _ (by rw [q9, q9, hmC])
           have hs0 : (univ.filter fun p : Fin (6 + k) × Fin (6 + l) =>
-              (liftEmb n k hn6 ((midRows n s).orderEmbOfFin (by rw [hmR]; exact hAr)) p.1,
-               liftEmb n l hn6 ((midCols n s).orderEmbOfFin (by rw [hmC]; exact hAc)) p.2) ∈ s) =
-              setOfMask (6 + k) (6 + l) S := by
+              (q14 n k hn6 ((q21 n s).orderEmbOfFin (by rw [hmR]; exact hAr)) p.1,
+               q14 n l hn6 ((q22 n s).orderEmbOfFin (by rw [hmC]; exact hAc)) p.2) ∈ s) =
+              q13 (6 + k) (6 + l) S := by
             rw [her', hec']
             ext p
-            simp only [s, liftBoard, mem_filter, mem_univ, true_and, mem_map, prodMap_liftEmb_apply]
+            simp only [s, q24, mem_filter, mem_univ, true_and, mem_map, prodMap_liftEmb_apply]
             refine ⟨fun ⟨p', hp', heq⟩ => ?_, fun hp => ⟨p, hp, rfl⟩⟩
-            have h1 := (liftEmb n k hn6 er).injective (congrArg Prod.fst heq)
-            have h2 := (liftEmb n l hn6 ec).injective (congrArg Prod.snd heq)
+            have h1 := (q14 n k hn6 er).injective (congrArg Prod.fst heq)
+            have h2 := (q14 n l hn6 ec).injective (congrArg Prod.snd heq)
             have hp_eq : p' = p := Prod.ext h1 h2
             rwa [← hp_eq]
           refine Prod.ext ?_ (Prod.ext hmR hmC)
@@ -5845,11 +5840,11 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
       have hexp_prod : ∀ S ∈ V,
           (∑ y ∈ PR ×ˢ PC,
             if (if h : (S, y).2.1.card = k ∧ (S, y).2.2.card = l then
-              SeamOk l k (S, y).1 (gapMask m k ((S, y).2.1.orderEmbOfFin h.1)) (gapMask m l ((S, y).2.2.orderEmbOfFin h.2))
+              q48 l k (S, y).1 (gapMask m k ((S, y).2.1.orderEmbOfFin h.1)) (gapMask m l ((S, y).2.2.orderEmbOfFin h.2))
             else False) then 1 else 0) =
           ∑ Ar ∈ PR, ∑ Ac ∈ PC,
             if (if h : Ar.card = k ∧ Ac.card = l then
-              SeamOk l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
+              q48 l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
             else False) then 1 else 0 := by
         intro S _; rw [sum_product]
       rw [sum_congr rfl hexp_prod]
@@ -5857,10 +5852,10 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
       have hfactor_S : ∀ S ∈ V,
           (∑ Ar ∈ PR, ∑ Ac ∈ PC,
             if (if h : Ar.card = k ∧ Ac.card = l then
-              SeamOk l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
+              q48 l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
             else False) then 1 else 0) =
           ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-            skelSlot l k S (zr * 6 + zc) * waysExpand m k zr * waysExpand m l zc := by
+            skelSlot l k S (zr * 6 + zc) * q5 m k zr * q5 m l zc := by
         intro S _
         have hPR_part : ∀ f : Finset (Fin m) → ℕ,
             (∑ Ar ∈ PR, f Ar) =
@@ -5905,19 +5900,19 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
             (∑ Ar ∈ PR.filter (fun A => if hA : A.card = k then gapMask m k (A.orderEmbOfFin hA) = rg else False),
               ∑ Ac ∈ PC,
                 if (if h : Ar.card = k ∧ Ac.card = l then
-                  SeamOk l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
+                  q48 l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
                 else False) then 1 else 0) =
             ∑ cg ∈ range (2 ^ (l + 1)),
-              (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0) := by
+              (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0) := by
           intro rg hrg
           have hrg_lt := mem_range.mp hrg
           have hAr_const : ∀ Ar ∈ PR.filter (fun A => if hA : A.card = k then gapMask m k (A.orderEmbOfFin hA) = rg else False),
               (∑ Ac ∈ PC,
                 if (if h : Ar.card = k ∧ Ac.card = l then
-                  SeamOk l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
+                  q48 l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
                 else False) then 1 else 0) =
               ∑ cg ∈ range (2 ^ (l + 1)),
-                if SeamOk l k S rg cg then waysExpand m l (bitCard (l + 1) cg) else 0 := by
+                if q48 l k S rg cg then q5 m l (q3 (l + 1) cg) else 0 := by
             intro Ar hAr_mem
             simp only [mem_filter] at hAr_mem
             have hAr_card := (mem_powersetCard.mp hAr_mem.1).2
@@ -5927,16 +5922,16 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
             have hcg_lt := mem_range.mp hcg
             have hAc_const : ∀ Ac ∈ PC.filter (fun A => if hA : A.card = l then gapMask m l (A.orderEmbOfFin hA) = cg else False),
                 (if (if h : Ar.card = k ∧ Ac.card = l then
-                  SeamOk l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
+                  q48 l k S (gapMask m k (Ar.orderEmbOfFin h.1)) (gapMask m l (Ac.orderEmbOfFin h.2))
                 else False) then 1 else 0) =
-                if SeamOk l k S rg cg then 1 else 0 := by
+                if q48 l k S rg cg then 1 else 0 := by
               intro Ac hAc_mem
               simp only [mem_filter] at hAc_mem
               have hAc_card := (mem_powersetCard.mp hAc_mem.1).2
               have hcg_eq : gapMask m l (Ac.orderEmbOfFin hAc_card) = cg := by simpa [dif_pos hAc_card] using hAc_mem.2
               simp only [dif_pos (And.intro hAr_card hAc_card), hrg_eq, hcg_eq]
             rw [sum_congr rfl hAc_const, sum_const]
-            change (PC.filter _).card * (if SeamOk l k S rg cg then 1 else 0) = _
+            change (PC.filter _).card * (if q48 l k S rg cg then 1 else 0) = _
             rw [card_sets_with_gapMask hlm hcg_lt]
             split_ifs <;> simp
           rw [sum_congr rfl hAr_const, sum_const]
@@ -5947,49 +5942,49 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
         rw [sum_congr rfl hstep1, sum_comm]
         -- Partition (cg, rg) by (zr, zc) ∈ range (k + 2) × range (l + 2)
         have hzc_part : ∀ cg ∈ range (2 ^ (l + 1)), ∀ rg ∈ range (2 ^ (k + 1)),
-            (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0) =
+            (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0) =
             ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-              skelPairTerm l k S rg cg (zr * 6 + zc) * waysExpand m k zr * waysExpand m l zc := by
+              skelPairTerm l k S rg cg (zr * 6 + zc) * q5 m k zr * q5 m l zc := by
           intro cg _ rg _
-          have hzr_le : bitCard (k + 1) rg < k + 2 := by
-            unfold bitCard
+          have hzr_le : q3 (k + 1) rg < k + 2 := by
+            unfold q3
             have := card_filter_le (range (k + 1)) (fun i => rg.testBit i = true)
             rw [card_range] at this; omega
-          have hzc_le : bitCard (l + 1) cg < l + 2 := by
-            unfold bitCard
+          have hzc_le : q3 (l + 1) cg < l + 2 := by
+            unfold q3
             have := card_filter_le (range (l + 1)) (fun i => cg.testBit i = true)
             rw [card_range] at this; omega
           have hterm_eq : ∀ zr ∈ range (k + 2), ∀ zc ∈ range (l + 2),
-              skelPairTerm l k S rg cg (zr * 6 + zc) * waysExpand m k zr * waysExpand m l zc =
-                if zr = bitCard (k + 1) rg ∧ zc = bitCard (l + 1) cg then
-                  (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0)
+              skelPairTerm l k S rg cg (zr * 6 + zc) * q5 m k zr * q5 m l zc =
+                if zr = q3 (k + 1) rg ∧ zc = q3 (l + 1) cg then
+                  (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0)
                 else 0 := by
             intro zr hzr zc hzc
             have hzc_lt6 : zc < 6 := by have := mem_range.mp hzc; omega
-            have hbc_lt6 : bitCard (l + 1) cg < 6 := by omega
-            have hinj_slot : (bitCard (k + 1) rg * 6 + bitCard (l + 1) cg = zr * 6 + zc) ↔
-                (zr = bitCard (k + 1) rg ∧ zc = bitCard (l + 1) cg) := by omega
+            have hbc_lt6 : q3 (l + 1) cg < 6 := by omega
+            have hinj_slot : (q3 (k + 1) rg * 6 + q3 (l + 1) cg = zr * 6 + zc) ↔
+                (zr = q3 (k + 1) rg ∧ zc = q3 (l + 1) cg) := by omega
             unfold skelPairTerm
             simp only [hinj_slot]
-            by_cases hpair : zr = bitCard (k + 1) rg ∧ zc = bitCard (l + 1) cg
+            by_cases hpair : zr = q3 (k + 1) rg ∧ zc = q3 (l + 1) cg
             · rcases hpair with ⟨rfl, rfl⟩
-              by_cases hok : SeamOk l k S rg cg <;> simp [hok]
+              by_cases hok : q48 l k S rg cg <;> simp [hok]
             · simp [hpair]
           trans (∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-              if zr = bitCard (k + 1) rg ∧ zc = bitCard (l + 1) cg then
-                (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0)
+              if zr = q3 (k + 1) rg ∧ zc = q3 (l + 1) cg then
+                (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0)
               else 0)
           · symm
             have hin : ∀ zr ∈ range (k + 2),
                 (∑ zc ∈ range (l + 2),
-                  if zr = bitCard (k + 1) rg ∧ zc = bitCard (l + 1) cg then
-                    (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0)
+                  if zr = q3 (k + 1) rg ∧ zc = q3 (l + 1) cg then
+                    (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0)
                   else 0) =
-                if zr = bitCard (k + 1) rg then
-                  (if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0)
+                if zr = q3 (k + 1) rg then
+                  (if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0)
                 else 0 := by
               intro zr _
-              by_cases hzr_eq : zr = bitCard (k + 1) rg
+              by_cases hzr_eq : zr = q3 (k + 1) rg
               · subst hzr_eq
                 simp only [true_and, ↓reduceIte]
                 rw [sum_ite_eq', if_pos (mem_range.mpr hzc_le)]
@@ -5997,14 +5992,14 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
             rw [sum_congr rfl hin, sum_ite_eq', if_pos (mem_range.mpr hzr_le)]
           · exact sum_congr rfl fun zr hzr => (sum_congr rfl fun zc hzc => (hterm_eq zr hzr zc hzc).symm)
         calc (∑ cg ∈ range (2 ^ (l + 1)), ∑ rg ∈ range (2 ^ (k + 1)),
-              if SeamOk l k S rg cg then waysExpand m k (bitCard (k + 1) rg) * waysExpand m l (bitCard (l + 1) cg) else 0)
+              if q48 l k S rg cg then q5 m k (q3 (k + 1) rg) * q5 m l (q3 (l + 1) cg) else 0)
             = ∑ cg ∈ range (2 ^ (l + 1)), ∑ rg ∈ range (2 ^ (k + 1)),
                 ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-                  skelPairTerm l k S rg cg (zr * 6 + zc) * waysExpand m k zr * waysExpand m l zc :=
+                  skelPairTerm l k S rg cg (zr * 6 + zc) * q5 m k zr * q5 m l zc :=
               sum_congr rfl fun cg hcg => sum_congr rfl fun rg hrg => hzc_part cg hcg rg hrg
           _ = ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
                 (∑ cg ∈ range (2 ^ (l + 1)), ∑ rg ∈ range (2 ^ (k + 1)),
-                  skelPairTerm l k S rg cg (zr * 6 + zc)) * waysExpand m k zr * waysExpand m l zc := by
+                  skelPairTerm l k S rg cg (zr * 6 + zc)) * q5 m k zr * q5 m l zc := by
               conv_lhs =>
                 arg 2; ext cg
                 rw [sum_comm]
@@ -6016,7 +6011,7 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
               refine sum_congr rfl fun zc _ => ?_
               simp only [sum_mul]
           _ = ∑ zr ∈ range (k + 2), ∑ zc ∈ range (l + 2),
-                skelSlot l k S (zr * 6 + zc) * waysExpand m k zr * waysExpand m l zc := rfl
+                skelSlot l k S (zr * 6 + zc) * q5 m k zr * q5 m l zc := rfl
       rw [sum_congr rfl hfactor_S, sum_comm]
       refine sum_congr rfl fun zr hzr => ?_
       rw [sum_comm]
@@ -6026,25 +6021,25 @@ lemma countKL_eq_sumZr {n l k : ℕ} (hn : 7 ≤ n) (hl : l ≤ 4) (hk : k ≤ 8
       rw [← sum_mul, ← sum_mul, ← klPacked_extract hl hk hzr_le hzc_le]
 
 theorem card_validH2_eq_fastCount {n : ℕ} (h6 : 6 ≤ n) (h16 : n ≤ 16) :
-    Nat.card { s : Finset (Pt n) // ValidH2 n s } = fastCount n := by
+    Nat.card { s : Finset (Pt n) // ValidH2 n s } = q123 n := by
   by_cases hn6 : n = 6
   · subst hn6
-    unfold fastCount
+    unfold q123
     rw [if_pos rfl]
     exact card_validH2_six
   · have hn7 : 7 ≤ n := by omega
-    unfold fastCount
+    unfold q123
     rw [if_neg hn6]
     classical
-    have heq_f : univ.filter (ValidH2 n) = univ.filter (ValidOnesCorners n) := by
+    have heq_f : univ.filter (ValidH2 n) = univ.filter (q11 n) := by
       ext s
       simp only [mem_filter, mem_univ, true_and]
       exact (validH2_iff_validFull (by omega) s).trans (validFull_iff_onesCorners hn7 s)
     rw [natCard_subtype_eq_filter, heq_f, validOnesCorners_sum_triangle hn7,
       sum_triangle_symm (countKL n) (countKL_symm n)]
     have ckl {l k : ℕ} (hl : l ≤ 4) (hk : k ≤ 8 - l) :
-        (if l = k then 1 else 2) * countKL n l k = expandKL (n - 6) l k (klPacked l k) := by
-      unfold expandKL
+        (if l = k then 1 else 2) * countKL n l k = q25 (n - 6) l k (q7 l k) := by
+      unfold q25
       rw [countKL_eq_sumZr hn7 hl hk]
       by_cases hlk : l = k
       · subst hlk; simp
@@ -6054,10 +6049,10 @@ theorem card_validH2_eq_fastCount {n : ℕ} (h6 : 6 ≤ n) (h16 : n ≤ 16) :
           · exact absurd (Nat.eq_of_beq_eq_true h) hlk
         rw [if_neg hlk, hbeq]
     have h1x {l k : ℕ} (hl : l ≤ 4) (hkl : l = k) (hk : k ≤ 8 - l) :
-        1 * countKL n l k = expandKL (n - 6) l k (klPacked l k) := by
+        1 * countKL n l k = q25 (n - 6) l k (q7 l k) := by
       simpa [hkl] using ckl hl hk
     have h2x {l k : ℕ} (hl : l ≤ 4) (hkl : l ≠ k) (hk : k ≤ 8 - l) :
-        2 * countKL n l k = expandKL (n - 6) l k (klPacked l k) := by
+        2 * countKL n l k = q25 (n - 6) l k (q7 l k) := by
       simpa [hkl] using ckl hl hk
     rw [h1x (by omega) rfl (by omega),
         h2x (by omega) (by omega) (by omega),
@@ -6086,116 +6081,120 @@ theorem card_validH2_eq_fastCount {n : ℕ} (h6 : 6 ≤ n) (h16 : n ≤ 16) :
         h1x (by omega) rfl (by omega)]
 
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 400000000 in
-theorem cert_6 : count6Fast = 540 := by decide +kernel
+def P : List (ℕ × ℕ) → ℕ
+  | [] => 0
+  | (i, v) :: t => (v <<< (128 * i)) + P t
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_0 : klPacked 0 0 = 0x158000000000000000000000000000001ea00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ea0000000000000000000000000000029c := by decide +kernel
+theorem cert_6 : q117 = 540 := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_1 : klPacked 0 1 = 0x18e000000000000000000000000000001fe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005c4000000000000000000000000000007a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004910000000000000000000000000000060f := by decide +kernel
+theorem cert_0_0 : q7 0 0 = P [(0,668), (1,490), (6,490), (7,344)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_2 : klPacked 0 2 = 0x15a0000000000000000000000000000017e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000085d00000000000000000000000000000a8a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0a0000000000000000000000000000128a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007070000000000000000000000000000097e := by decide +kernel
+theorem cert_0_1 : q7 0 1 = P [(0,1551), (1,1169), (6,1952), (7,1476), (12,510), (13,398)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_3 : klPacked 0 3 = 0x9000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054000000000000000000000000000000692000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000115c00000000000000000000000000001668000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000157400000000000000000000000000001b9e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c800000000000000000000000000000b38 := by decide +kernel
+theorem cert_0_2 : q7 0 2 = P [(0,2430), (1,1799), (6,4746), (7,3594), (12,2698), (13,2141), (18,382), (19,346)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_4 : klPacked 0 4 = 0x240000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000001fb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b1100000000000000000000000000000d4d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a2b00000000000000000000000000001f27000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000192f00000000000000000000000000001d9f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000889000000000000000000000000000009ee := by decide +kernel
+theorem cert_0_3 : q7 0 3 = P [(0,2872), (1,2248), (6,7070), (7,5492), (12,5736), (13,4444), (18,1682), (19,1344), (24,144), (25,144)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_5 : klPacked 0 5 = 0x2c40000000000000000000000000000033c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dc000000000000000000000000000000f9c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000018fe00000000000000000000000000001bc200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013cc000000000000000000000000000015a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005ca0000000000000000000000000000063e := by decide +kernel
+theorem cert_0_4 : q7 0 4 = P [(0,2542), (1,2185), (6,7583), (7,6447), (12,7975), (13,6699), (18,3405), (19,2833), (24,507), (25,432), (30,36), (31,36)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_6 : klPacked 0 6 = 0xc0000000000000000000000000000000cc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050a000000000000000000000000000005400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000da000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001224000000000000000000000000000012780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bd000000000000000000000000000000bf4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030200000000000000000000000000000308 := by decide +kernel
+theorem cert_0_5 : q7 0 5 = P [(0,1598), (1,1482), (6,5536), (7,5068), (12,7106), (13,6398), (18,3996), (19,3520), (24,828), (25,708)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_7 : klPacked 0 7 = 0xfc000000000000000000000000000000fc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003f0000000000000000000000000000003f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005e8000000000000000000000000000005e800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003f0000000000000000000000000000003f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fc000000000000000000000000000000fc := by decide +kernel
+theorem cert_0_6 : q7 0 6 = P [(0,776), (1,770), (6,3060), (7,3024), (12,4728), (13,4644), (18,3584), (19,3488), (24,1344), (25,1290), (30,204), (31,192)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_0_8 : klPacked 0 8 = 0x5a0000000000000000000000000000005a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c2000000000000000000000000000001c200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003840000000000000000000000000000038400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003840000000000000000000000000000038400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c2000000000000000000000000000001c2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005a0000000000000000000000000000005a := by decide +kernel
+theorem cert_0_7 : q7 0 7 = P [(0,252), (1,252), (6,1008), (7,1008), (12,1512), (13,1512), (18,1008), (19,1008), (24,252), (25,252)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_1 : klPacked 1 1 = 0x80000000000000000000000000000001ce0000000000000000000000000000017f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ce00000000000000000000000000000810000000000000000000000000000006c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017f000000000000000000000000000006c80000000000000000000000000000059e := by decide +kernel
+theorem cert_0_8 : q7 0 8 = P [(0,90), (1,90), (6,450), (7,450), (12,900), (13,900), (18,900), (19,900), (24,450), (25,450), (30,90), (31,90)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_2 : klPacked 1 2 = 0x38000000000000000000000000000000b40000000000000000000000000000009c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001af0000000000000000000000000000059200000000000000000000000000000443000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002d200000000000000000000000000000a24000000000000000000000000000007b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015b000000000000000000000000000005460000000000000000000000000000040b := by decide +kernel
+theorem cert_1_1 : q7 1 1 = P [(0,1438), (1,1736), (2,383), (6,1736), (7,2064), (8,462), (12,383), (13,462), (14,128)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_3 : klPacked 1 3 = 0xc000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000118000000000000000000000000000001040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011e000000000000000000000000000005460000000000000000000000000000044c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b80000000000000000000000000000078c000000000000000000000000000005ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c60000000000000000000000000000035200000000000000000000000000000292 := by decide +kernel
+theorem cert_1_2 : q7 1 2 = P [(0,1035), (1,1350), (2,347), (6,1970), (7,2596), (8,722), (12,1091), (13,1426), (14,431), (18,156), (19,180), (20,56)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_4 : klPacked 1 4 = 0xc000000000000000000000000000000360000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af0000000000000000000000000000025a000000000000000000000000000001ab000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001d70000000000000000000000000000061e00000000000000000000000000000447000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001d100000000000000000000000000000606000000000000000000000000000004350000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009d0000000000000000000000000000020c0000000000000000000000000000016f := by decide +kernel
+theorem cert_1_3 : q7 1 3 = P [(0,658), (1,850), (2,198), (6,1516), (7,1932), (8,440), (12,1100), (13,1350), (14,286), (18,260), (19,280), (20,44), (24,18), (25,12)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_5 : klPacked 1 5 = 0x180000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000c8000000000000000000000000000000a40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c000000000000000000000000000001cc000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c000000000000000000000000000001a000000000000000000000000000000134000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000008400000000000000000000000000000060 := by decide +kernel
+theorem cert_1_4 : q7 1 4 = P [(0,367), (1,524), (2,157), (6,1077), (7,1542), (8,465), (12,1095), (13,1566), (14,471), (18,427), (19,602), (20,175), (24,42), (25,54), (26,12)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_6 : klPacked 1 6 = 0x12000000000000000000000000000000300000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048000000000000000000000000000000c40000000000000000000000000000007c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c0000000000000000000000000000012c000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000048000000000000000000000000000000cc00000000000000000000000000000084000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000003400000000000000000000000000000022 := by decide +kernel
+theorem cert_1_5 : q7 1 5 = P [(0,96), (1,132), (2,36), (6,308), (7,416), (8,108), (12,352), (13,460), (14,108), (18,164), (19,200), (20,36), (24,24), (25,24)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_1_7 : klPacked 1 7 = 0x0 := by decide +kernel
+theorem cert_1_6 : q7 1 6 = P [(0,34), (1,52), (2,18), (6,132), (7,204), (8,72), (12,192), (13,300), (14,108), (18,124), (19,196), (20,72), (24,30), (25,48), (26,18)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_2_2 : klPacked 2 2 = 0x1000000000000000000000000000000091000000000000000000000000000000f200000000000000000000000000000071000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091000000000000000000000000000003b6000000000000000000000000000005dd000000000000000000000000000002b80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f2000000000000000000000000000005dd0000000000000000000000000000094400000000000000000000000000000459000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000071000000000000000000000000000002b80000000000000000000000000000045900000000000000000000000000000212 := by decide +kernel
+theorem cert_1_7 : q7 1 7 = 0 := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_2_3 : klPacked 2 3 = 0xc000000000000000000000000000000180000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000052000000000000000000000000000000a40000000000000000000000000000005200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000018a000000000000000000000000000002d6000000000000000000000000000001660000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000340000000000000000000000000000024e000000000000000000000000000004240000000000000000000000000000020a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000010a000000000000000000000000000001da000000000000000000000000000000ea := by decide +kernel
+theorem cert_2_2 : q7 2 2 = P [(0,530), (1,1113), (2,696), (3,113), (6,1113), (7,2372), (8,1501), (9,242), (12,696), (13,1501), (14,950), (15,145), (18,113), (19,242), (20,145), (21,16)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_2_4 : klPacked 2 4 = 0x1a000000000000000000000000000000cc0000000000000000000000000000014a0000000000000000000000000000009800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004e00000000000000000000000000000264000000000000000000000000000003e2000000000000000000000000000001cc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004e00000000000000000000000000000264000000000000000000000000000003e6000000000000000000000000000001d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000cc0000000000000000000000000000014e0000000000000000000000000000009c := by decide +kernel
+theorem cert_2_3 : q7 2 3 = P [(0,234), (1,474), (2,266), (3,26), (6,522), (7,1060), (8,590), (9,52), (12,358), (13,726), (14,394), (15,26), (18,82), (19,164), (20,82), (24,12), (25,24), (26,12)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_2_5 : klPacked 2 5 = 0x1200000000000000000000000000000024000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004800000000000000000000000000000090000000000000000000000000000000480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c000000000000000000000000000000d80000000000000000000000000000006c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000480000000000000000000000000000009000000000000000000000000000000048000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000002400000000000000000000000000000012 := by decide +kernel
+theorem cert_2_4 : q7 2 4 = P [(0,156), (1,334), (2,204), (3,26), (6,464), (7,998), (8,612), (9,78), (12,460), (13,994), (14,612), (15,78), (18,152), (19,330), (20,204), (21,26)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_2_6 : klPacked 2 6 = 0x0 := by decide +kernel
+theorem cert_2_5 : q7 2 5 = P [(0,18), (1,36), (2,18), (6,72), (7,144), (8,72), (12,108), (13,216), (14,108), (18,72), (19,144), (20,72), (24,18), (25,36), (26,18)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_3_3 : klPacked 3 3 = 0x40000000000000000000000000000000c0000000000000000000000000000000c0000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000050000000000000000000000000000000800000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000080000000000000000000000000000000e4000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000003c0000000000000000000000000000007000000000000000000000000000000038 := by decide +kernel
+theorem cert_2_6 : q7 2 6 = 0 := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_3_4 : klPacked 3 4 = 0x24000000000000000000000000000000480000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000e00000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000074000000000000000000000000000000e800000000000000000000000000000074000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000005000000000000000000000000000000028 := by decide +kernel
+theorem cert_3_3 : q7 3 3 = P [(0,56), (1,112), (2,60), (3,4), (6,112), (7,228), (8,128), (9,12), (12,60), (13,128), (14,80), (15,12), (18,4), (19,12), (20,12), (21,4)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_3_5 : klPacked 3 5 = 0x0 := by decide +kernel
+theorem cert_3_4 : q7 3 4 = P [(0,40), (1,80), (2,40), (6,116), (7,232), (8,116), (12,112), (13,224), (14,112), (18,36), (19,72), (20,36)] := by decide +kernel
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
-theorem cert_4_4 : klPacked 4 4 = 0x240000000000000000000000000000006c0000000000000000000000000000006c0000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c00000000000000000000000000000144000000000000000000000000000001440000000000000000000000000000006c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c00000000000000000000000000000144000000000000000000000000000001440000000000000000000000000000006c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000006c0000000000000000000000000000006c00000000000000000000000000000024 := by decide +kernel
+theorem cert_3_5 : q7 3 5 = 0 := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+theorem cert_4_4 : q7 4 4 = P [(0,36), (1,108), (2,108), (3,36), (6,108), (7,324), (8,324), (9,108), (12,108), (13,324), (14,324), (15,108), (18,36), (19,108), (20,108), (21,36)] := by decide +kernel
 
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
 theorem fastCount_table (n : Nat) (h6 : 6 ≤ n) (h16 : n ≤ 16) :
-    fastCount n = ([540, 4120, 12188, 31000, 67216, 129464, 228136, 375388, 585140, 873076, 1256644] : List Nat).getD (n - 6) 0 := by
-  unfold fastCount
+    q123 n = ([540, 4120, 12188, 31000, 67216, 129464, 228136, 375388, 585140, 873076, 1256644] : List Nat).getD (n - 6) 0 := by
+  unfold q123
   rw [cert_6, cert_0_0, cert_0_1, cert_0_2, cert_0_3, cert_0_4, cert_0_5, cert_0_6, cert_0_7, cert_0_8, cert_1_1, cert_1_2, cert_1_3, cert_1_4, cert_1_5, cert_1_6, cert_1_7, cert_2_2, cert_2_3, cert_2_4, cert_2_5, cert_2_6, cert_3_3, cert_3_4, cert_3_5, cert_4_4]
   have hcases : n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = 10 ∨ n = 11 ∨ n = 12 ∨ n = 13 ∨ n = 14 ∨ n = 15 ∨ n = 16 := by omega
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
