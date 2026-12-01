@@ -150,26 +150,6 @@ private lemma bdryFull_comp_bdryFull (I : Type) (n : ℕ) :
   funext k
   exact congrArg σ (succAbove_succAbove_castLT i j hij k)
 
-private lemma bdryOrd_comp_bdryOrd (I : Type) [LinearOrder I] (n : ℕ) :
-    (bdryOrd I n).comp (bdryOrd I (n + 1)) = 0 := by
-  apply chainAddHom_ext
-  intro σ
-  simp only [AddMonoidHom.comp_apply, AddMonoidHom.zero_apply, bdryOrd, chainHom_single,
-    one_smul, map_sum, map_zsmul]
-  refine alternating_sum_eq_zero
-    (fun j i => Finsupp.single ((Fin.succAboveOrderEmb i).trans
-      ((Fin.succAboveOrderEmb j).trans σ)) (1 : ℤ)) ?_
-  intro i j hij
-  congr 1
-  ext k
-  exact congrArg σ (succAbove_succAbove_castLT i j hij k)
-
-private lemma augFull_comp_inclOrd (I : Type) [LinearOrder I] :
-    (augFull I).comp (inclOrd I 0) = augOrd I := by
-  apply chainAddHom_ext
-  intro σ
-  simp [augFull, augOrd, inclOrd, chainHom_single]
-
 private lemma bdryFull_comp_inclOrd (I : Type) [LinearOrder I] (n : ℕ) :
     (bdryFull I n).comp (inclOrd I (n + 1)) = (inclOrd I n).comp (bdryOrd I n) := by
   apply chainAddHom_ext
@@ -190,26 +170,6 @@ private noncomputable def zsmulHom {A M : Type} [AddCommGroup A] [AddCommGroup M
 
 private noncomputable def coneFull {I : Type} (m : I) (n : ℕ) : KFull I n →+ KFull I (n + 1) :=
   chainHom fun σ => Finsupp.single (Fin.cons m σ) 1
-
-private lemma bdryFull_comp_coneFull_zero {I : Type} (m : I) (z : KFull I 0) :
-    bdryFull I 0 (coneFull m 0 z) =
-      z - (augFull I z) • Finsupp.single (fun _ : Fin 1 => m) 1 := by
-  have hhom : (bdryFull I 0).comp (coneFull m 0) =
-      AddMonoidHom.id (KFull I 0) -
-        zsmulHom (augFull I) (Finsupp.single (fun _ : Fin 1 => m) 1) := by
-    apply chainAddHom_ext
-    intro σ
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.sub_apply, AddMonoidHom.id_apply,
-      zsmulHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, coneFull, bdryFull, augFull,
-      chainHom_single, one_smul]
-    rw [Fin.sum_univ_two]
-    have h1 : (Fin.cons m σ) ∘ (1 : Fin 2).succAbove = fun _ : Fin 1 => m := by
-      ext k
-      fin_cases k
-      rfl
-    simp [h1, sub_eq_add_neg]
-  have hz := congrArg (fun f : KFull I 0 →+ KFull I 0 => f z) hhom
-  exact hz
 
 private lemma bdryFull_comp_coneFull_succ {I : Type} (m : I) (n : ℕ) (z : KFull I (n + 1)) :
     bdryFull I (n + 1) (coneFull m (n + 1) z) + coneFull m n (bdryFull I n z) = z := by
@@ -841,15 +801,6 @@ private lemma dualHom_id {X I A : Type} [TopologicalSpace X]
   · intro habs
     exact absurd (Finset.mem_attach _ _) habs
 
-private lemma dualHom_zero {X I A B : Type} [TopologicalSpace X]
-    (U : I → Opens (TopCat.of X)) (F : (TopCat.of X).Presheaf AddCommGrpCat.{0})
-    {m n : ℕ} (toA : A → Fin (m + 1) → I) (toB : B → Fin (n + 1) → I)
-    (hZ : ∀ a b, b ∈ ((0 : (A →₀ ℤ) →+ (B →₀ ℤ)) (Finsupp.single a 1)).support →
-      Set.range (toB b) ⊆ Set.range (toA a)) :
-    dualHom U F toA toB 0 hZ = 0 := by
-  ext α a
-  simp [dualHom]
-
 private lemma dualHom_add {X I A B : Type} [TopologicalSpace X]
     (U : I → Opens (TopCat.of X)) (F : (TopCat.of X).Presheaf AddCommGrpCat.{0})
     {m n : ℕ} (toA : A → Fin (m + 1) → I) (toB : B → Fin (n + 1) → I)
@@ -1159,34 +1110,36 @@ end Dualize
 
 end OMA.P_mo_65529
 
+
+open OMA.P_mo_65529
 theorem OMA.solution : type_of% @OMA.S_mo_65529.main := by
   intro X I _ _ U F n
   let toFull : (Fin (n + 1) → I) → Fin (n + 1) → I := id
   let toOrd : (Fin (n + 1) ↪o I) → Fin (n + 1) → I := fun τ => (τ : Fin (n + 1) → I)
   let ι : CechOrd X I U F n →+ CechFull X I U F n :=
-    OMA.P_mo_65529.dualHom U F toFull toOrd (OMA.P_mo_65529.ordRetract n)
-      (OMA.P_mo_65529.ordRetract_range n)
+    dualHom U F toFull toOrd (ordRetract n)
+      (ordRetract_range n)
   have hpi_iota : (cechRestrict X I U F n).comp ι = AddMonoidHom.id (CechOrd X I U F n) := by
-    have hcomp := OMA.P_mo_65529.dualHom_comp U F toOrd toFull toOrd
-      (OMA.P_mo_65529.inclOrd I n) (OMA.P_mo_65529.ordRetract n)
-      OMA.P_mo_65529.inclOrd_range
-      (OMA.P_mo_65529.ordRetract_range n)
+    have hcomp := dualHom_comp U F toOrd toFull toOrd
+      (inclOrd I n) (ordRetract n)
+      inclOrd_range
+      (ordRetract_range n)
       (fun a b hb => by
-        rw [OMA.P_mo_65529.ordRetract_comp_inclOrd n] at hb
+        rw [ordRetract_comp_inclOrd n] at hb
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
-    rw [OMA.P_mo_65529.dualHom_inclOrd] at hcomp
+    rw [dualHom_inclOrd] at hcomp
     rw [← hcomp]
-    have hcongr := OMA.P_mo_65529.dualHom_congr U F toOrd toOrd
-      (OMA.P_mo_65529.ordRetract_comp_inclOrd n)
+    have hcongr := dualHom_congr U F toOrd toOrd
+      (ordRetract_comp_inclOrd n)
       (fun a b hb => by
-        rw [OMA.P_mo_65529.ordRetract_comp_inclOrd n] at hb
+        rw [ordRetract_comp_inclOrd n] at hb
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
       (fun a b hb => by
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
-    rw [hcongr, OMA.P_mo_65529.dualHom_id]
+    rw [hcongr, dualHom_id]
   have hsurj : Function.Surjective (cechRestrictCohom X I U F n) := by
     intro y
     obtain ⟨⟨β, hβ⟩, rfl⟩ := QuotientAddGroup.mk_surjective y
@@ -1194,34 +1147,34 @@ theorem OMA.solution : type_of% @OMA.S_mo_65529.main := by
       rw [AddMonoidHom.mem_ker]
       let toFull1 : (Fin (n + 2) → I) → Fin (n + 2) → I := id
       let toOrd1 : (Fin (n + 2) ↪o I) → Fin (n + 2) → I := fun τ => (τ : Fin (n + 2) → I)
-      have hcomm1 := OMA.P_mo_65529.dualHom_comp U F toFull1 toFull toOrd
-        (OMA.P_mo_65529.bdryFull I n) (OMA.P_mo_65529.ordRetract n)
-        (OMA.P_mo_65529.bdryFull_range) (OMA.P_mo_65529.ordRetract_range n)
-        (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.ordRetract n)
-          (Set.range a) (OMA.P_mo_65529.ordRetract_range n) _
-          (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
-      rw [OMA.P_mo_65529.dualHom_bdryFull] at hcomm1
-      have hcomm2 := OMA.P_mo_65529.dualHom_comp U F toFull1 toOrd1 toOrd
-        (OMA.P_mo_65529.ordRetract (n + 1)) (OMA.P_mo_65529.bdryOrd I n)
-        (OMA.P_mo_65529.ordRetract_range (n + 1)) (OMA.P_mo_65529.bdryOrd_range)
-        (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryOrd I n)
-          (Set.range a) (OMA.P_mo_65529.bdryOrd_range) _
-          (OMA.P_mo_65529.ordRetract_range (n + 1) a) b hb)
-      have hcongr := OMA.P_mo_65529.dualHom_congr U F toFull1 toOrd
-        (OMA.P_mo_65529.ordRetract_comm n)
-        (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryOrd I n)
-          (Set.range a) (OMA.P_mo_65529.bdryOrd_range) _
-          (OMA.P_mo_65529.ordRetract_range (n + 1) a) b hb)
-        (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.ordRetract n)
-          (Set.range a) (OMA.P_mo_65529.ordRetract_range n) _
-          (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
+      have hcomm1 := dualHom_comp U F toFull1 toFull toOrd
+        (bdryFull I n) (ordRetract n)
+        (bdryFull_range) (ordRetract_range n)
+        (fun a b hb => map_support_range_subset (ordRetract n)
+          (Set.range a) (ordRetract_range n) _
+          (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
+      rw [dualHom_bdryFull] at hcomm1
+      have hcomm2 := dualHom_comp U F toFull1 toOrd1 toOrd
+        (ordRetract (n + 1)) (bdryOrd I n)
+        (ordRetract_range (n + 1)) (bdryOrd_range)
+        (fun a b hb => map_support_range_subset (bdryOrd I n)
+          (Set.range a) (bdryOrd_range) _
+          (ordRetract_range (n + 1) a) b hb)
+      have hcongr := dualHom_congr U F toFull1 toOrd
+        (ordRetract_comm n)
+        (fun a b hb => map_support_range_subset (bdryOrd I n)
+          (Set.range a) (bdryOrd_range) _
+          (ordRetract_range (n + 1) a) b hb)
+        (fun a b hb => map_support_range_subset (ordRetract n)
+          (Set.range a) (ordRetract_range n) _
+          (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
       have heq := hcomm1.symm.trans (hcongr.symm.trans hcomm2)
       have hval := congrArg (fun f : CechOrd X I U F n →+ CechFull X I U F (n + 1) => f β) heq
       rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply] at hval
       rw [hval]
-      have hbdry_zero : OMA.P_mo_65529.dualHom U F toOrd1 toOrd (OMA.P_mo_65529.bdryOrd I n)
-          OMA.P_mo_65529.bdryOrd_range β = 0 := by
-        rw [OMA.P_mo_65529.dualHom_bdryOrd]
+      have hbdry_zero : dualHom U F toOrd1 toOrd (bdryOrd I n)
+          bdryOrd_range β = 0 := by
+        rw [dualHom_bdryOrd]
         exact AddMonoidHom.mem_ker.mp hβ
       rw [hbdry_zero, map_zero]
     refine ⟨QuotientAddGroup.mk ⟨ι β, hιβ⟩, ?_⟩
@@ -1242,25 +1195,25 @@ theorem OMA.solution : type_of% @OMA.S_mo_65529.main := by
   | zero =>
     change cechRestrictCocycle X I U F 0 ⟨α, hα⟩ = 0 at hx
     have hα0 : cechRestrict X I U F 0 α = 0 := congrArg Subtype.val hx
-    have hid := OMA.P_mo_65529.dualHom_comp U F toFull toOrd toFull
-      (OMA.P_mo_65529.ordRetract 0) (OMA.P_mo_65529.inclOrd I 0)
-      (OMA.P_mo_65529.ordRetract_range 0)
-      OMA.P_mo_65529.inclOrd_range
+    have hid := dualHom_comp U F toFull toOrd toFull
+      (ordRetract 0) (inclOrd I 0)
+      (ordRetract_range 0)
+      inclOrd_range
       (fun a b hb => by
-        rw [OMA.P_mo_65529.inclOrd_comp_ordRetract_zero] at hb
+        rw [inclOrd_comp_ordRetract_zero] at hb
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
-    rw [OMA.P_mo_65529.dualHom_inclOrd] at hid
-    have hcongr := OMA.P_mo_65529.dualHom_congr U F toFull toFull
-      (OMA.P_mo_65529.inclOrd_comp_ordRetract_zero (I := I))
+    rw [dualHom_inclOrd] at hid
+    have hcongr := dualHom_congr U F toFull toFull
+      (inclOrd_comp_ordRetract_zero (I := I))
       (fun a b hb => by
-        rw [OMA.P_mo_65529.inclOrd_comp_ordRetract_zero] at hb
+        rw [inclOrd_comp_ordRetract_zero] at hb
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
       (fun a b hb => by
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
-    rw [hcongr, OMA.P_mo_65529.dualHom_id] at hid
+    rw [hcongr, dualHom_id] at hid
     have hα_zero : α = 0 := by
       have hval := congrArg (fun f : CechFull X I U F 0 →+ CechFull X I U F 0 => f α) hid
       simp only [AddMonoidHom.comp_apply] at hval
@@ -1274,105 +1227,105 @@ theorem OMA.solution : type_of% @OMA.S_mo_65529.main := by
     let toFull2 : (Fin (m + 3) → I) → Fin (m + 3) → I := id
     let toOrd0 : (Fin (m + 1) ↪o I) → Fin (m + 1) → I := fun τ => (τ : Fin (m + 1) → I)
     let ι0 : CechOrd X I U F m →+ CechFull X I U F m :=
-      OMA.P_mo_65529.dualHom U F toFull0 toOrd0 (OMA.P_mo_65529.ordRetract m)
-        (OMA.P_mo_65529.ordRetract_range m)
-    have hcomm1 := OMA.P_mo_65529.dualHom_comp U F toFull toFull0 toOrd0
-      (OMA.P_mo_65529.bdryFull I m) (OMA.P_mo_65529.ordRetract m)
-      (OMA.P_mo_65529.bdryFull_range) (OMA.P_mo_65529.ordRetract_range m)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.ordRetract m)
-        (Set.range a) (OMA.P_mo_65529.ordRetract_range m) _
-        (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
-    rw [OMA.P_mo_65529.dualHom_bdryFull] at hcomm1
-    have hcomm2 := OMA.P_mo_65529.dualHom_comp U F toFull toOrd toOrd0
-      (OMA.P_mo_65529.ordRetract (m + 1)) (OMA.P_mo_65529.bdryOrd I m)
-      (OMA.P_mo_65529.ordRetract_range (m + 1)) (OMA.P_mo_65529.bdryOrd_range)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryOrd I m)
-        (Set.range a) (OMA.P_mo_65529.bdryOrd_range) _
-        (OMA.P_mo_65529.ordRetract_range (m + 1) a) b hb)
-    rw [OMA.P_mo_65529.dualHom_bdryOrd] at hcomm2
-    have hcongr := OMA.P_mo_65529.dualHom_congr U F toFull toOrd0
-      (OMA.P_mo_65529.ordRetract_comm m)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryOrd I m)
-        (Set.range a) (OMA.P_mo_65529.bdryOrd_range) _
-        (OMA.P_mo_65529.ordRetract_range (m + 1) a) b hb)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.ordRetract m)
-        (Set.range a) (OMA.P_mo_65529.ordRetract_range m) _
-        (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
+      dualHom U F toFull0 toOrd0 (ordRetract m)
+        (ordRetract_range m)
+    have hcomm1 := dualHom_comp U F toFull toFull0 toOrd0
+      (bdryFull I m) (ordRetract m)
+      (bdryFull_range) (ordRetract_range m)
+      (fun a b hb => map_support_range_subset (ordRetract m)
+        (Set.range a) (ordRetract_range m) _
+        (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
+    rw [dualHom_bdryFull] at hcomm1
+    have hcomm2 := dualHom_comp U F toFull toOrd toOrd0
+      (ordRetract (m + 1)) (bdryOrd I m)
+      (ordRetract_range (m + 1)) (bdryOrd_range)
+      (fun a b hb => map_support_range_subset (bdryOrd I m)
+        (Set.range a) (bdryOrd_range) _
+        (ordRetract_range (m + 1) a) b hb)
+    rw [dualHom_bdryOrd] at hcomm2
+    have hcongr := dualHom_congr U F toFull toOrd0
+      (ordRetract_comm m)
+      (fun a b hb => map_support_range_subset (bdryOrd I m)
+        (Set.range a) (bdryOrd_range) _
+        (ordRetract_range (m + 1) a) b hb)
+      (fun a b hb => map_support_range_subset (ordRetract m)
+        (Set.range a) (ordRetract_range m) _
+        (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
     have hd_iota := hcomm1.symm.trans (hcongr.symm.trans hcomm2)
     have hι_res : ι (cechRestrict X I U F (m + 1) α) = dFull X I U F m (ι0 γ) := by
       rw [← hγ']
       exact (congrArg (fun f : CechOrd X I U F m →+ CechFull X I U F (m + 1) => f γ)
         hd_iota).symm
     let H0 : CechFull X I U F (m + 1) →+ CechFull X I U F m :=
-      OMA.P_mo_65529.dualHom U F toFull0 toFull (OMA.P_mo_65529.chainHomotopy m)
-        (OMA.P_mo_65529.chainHomotopy_range m)
-    have hA1 := OMA.P_mo_65529.dualHom_comp U F toFull toFull2 toFull
-      (OMA.P_mo_65529.chainHomotopy (m + 1)) (OMA.P_mo_65529.bdryFull I (m + 1))
-      (OMA.P_mo_65529.chainHomotopy_range (m + 1)) (OMA.P_mo_65529.bdryFull_range)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryFull I (m + 1))
-        (Set.range a) (OMA.P_mo_65529.bdryFull_range) _
-        (OMA.P_mo_65529.chainHomotopy_range (m + 1) a) b hb)
-    rw [OMA.P_mo_65529.dualHom_bdryFull] at hA1
-    have hA2 := OMA.P_mo_65529.dualHom_comp U F toFull toFull0 toFull
-      (OMA.P_mo_65529.bdryFull I m) (OMA.P_mo_65529.chainHomotopy m)
-      (OMA.P_mo_65529.bdryFull_range) (OMA.P_mo_65529.chainHomotopy_range m)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.chainHomotopy m)
-        (Set.range a) (OMA.P_mo_65529.chainHomotopy_range m) _
-        (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
-    rw [OMA.P_mo_65529.dualHom_bdryFull] at hA2
-    have hB := OMA.P_mo_65529.dualHom_comp U F toFull toOrd toFull
-      (OMA.P_mo_65529.ordRetract (m + 1)) (OMA.P_mo_65529.inclOrd I (m + 1))
-      (OMA.P_mo_65529.ordRetract_range (m + 1))
-      OMA.P_mo_65529.inclOrd_range
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.inclOrd I (m + 1))
-        (Set.range a) OMA.P_mo_65529.inclOrd_range
-        _ (OMA.P_mo_65529.ordRetract_range (m + 1) a) b hb)
-    rw [OMA.P_mo_65529.dualHom_inclOrd] at hB
-    have hL_range : ∀ a b, b ∈ (((OMA.P_mo_65529.bdryFull I (m + 1)).comp
-        (OMA.P_mo_65529.chainHomotopy (m + 1)) +
-        (OMA.P_mo_65529.chainHomotopy m).comp (OMA.P_mo_65529.bdryFull I m))
+      dualHom U F toFull0 toFull (chainHomotopy m)
+        (chainHomotopy_range m)
+    have hA1 := dualHom_comp U F toFull toFull2 toFull
+      (chainHomotopy (m + 1)) (bdryFull I (m + 1))
+      (chainHomotopy_range (m + 1)) (bdryFull_range)
+      (fun a b hb => map_support_range_subset (bdryFull I (m + 1))
+        (Set.range a) (bdryFull_range) _
+        (chainHomotopy_range (m + 1) a) b hb)
+    rw [dualHom_bdryFull] at hA1
+    have hA2 := dualHom_comp U F toFull toFull0 toFull
+      (bdryFull I m) (chainHomotopy m)
+      (bdryFull_range) (chainHomotopy_range m)
+      (fun a b hb => map_support_range_subset (chainHomotopy m)
+        (Set.range a) (chainHomotopy_range m) _
+        (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
+    rw [dualHom_bdryFull] at hA2
+    have hB := dualHom_comp U F toFull toOrd toFull
+      (ordRetract (m + 1)) (inclOrd I (m + 1))
+      (ordRetract_range (m + 1))
+      inclOrd_range
+      (fun a b hb => map_support_range_subset (inclOrd I (m + 1))
+        (Set.range a) inclOrd_range
+        _ (ordRetract_range (m + 1) a) b hb)
+    rw [dualHom_inclOrd] at hB
+    have hL_range : ∀ a b, b ∈ (((bdryFull I (m + 1)).comp
+        (chainHomotopy (m + 1)) +
+        (chainHomotopy m).comp (bdryFull I m))
         (Finsupp.single a 1)).support → Set.range (toFull b) ⊆ Set.range (toFull a) := by
       intro a b hb
       rcases Finset.mem_union.mp (Finsupp.support_add hb) with hb1 | hb2
-      · exact OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryFull I (m + 1))
-          (Set.range a) (OMA.P_mo_65529.bdryFull_range) _
-          (OMA.P_mo_65529.chainHomotopy_range (m + 1) a) b hb1
-      · exact OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.chainHomotopy m)
-          (Set.range a) (OMA.P_mo_65529.chainHomotopy_range m) _
-          (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb2
-    have hR_range : ∀ a b, b ∈ ((AddMonoidHom.id (OMA.P_mo_65529.KFull I (m + 1)) -
-        (OMA.P_mo_65529.inclOrd I (m + 1)).comp (OMA.P_mo_65529.ordRetract (m + 1)))
+      · exact map_support_range_subset (bdryFull I (m + 1))
+          (Set.range a) (bdryFull_range) _
+          (chainHomotopy_range (m + 1) a) b hb1
+      · exact map_support_range_subset (chainHomotopy m)
+          (Set.range a) (chainHomotopy_range m) _
+          (fun ρ hρ => bdryFull_range a ρ hρ) b hb2
+    have hR_range : ∀ a b, b ∈ ((AddMonoidHom.id (KFull I (m + 1)) -
+        (inclOrd I (m + 1)).comp (ordRetract (m + 1)))
         (Finsupp.single a 1)).support → Set.range (toFull b) ⊆ Set.range (toFull a) := by
       intro a b hb
       rcases Finset.mem_union.mp (Finsupp.support_sub hb) with hb1 | hb2
       · have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb1)
         rw [hmem]
-      · exact OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.inclOrd I (m + 1))
-          (Set.range a) OMA.P_mo_65529.inclOrd_range
-          _ (OMA.P_mo_65529.ordRetract_range (m + 1) a) b hb2
-    have hadd := OMA.P_mo_65529.dualHom_add U F toFull toFull
-      ((OMA.P_mo_65529.bdryFull I (m + 1)).comp (OMA.P_mo_65529.chainHomotopy (m + 1)))
-      ((OMA.P_mo_65529.chainHomotopy m).comp (OMA.P_mo_65529.bdryFull I m))
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.bdryFull I (m + 1))
-        (Set.range a) (OMA.P_mo_65529.bdryFull_range) _
-        (OMA.P_mo_65529.chainHomotopy_range (m + 1) a) b hb)
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.chainHomotopy m)
-        (Set.range a) (OMA.P_mo_65529.chainHomotopy_range m) _
-        (fun ρ hρ => OMA.P_mo_65529.bdryFull_range a ρ hρ) b hb)
+      · exact map_support_range_subset (inclOrd I (m + 1))
+          (Set.range a) inclOrd_range
+          _ (ordRetract_range (m + 1) a) b hb2
+    have hadd := dualHom_add U F toFull toFull
+      ((bdryFull I (m + 1)).comp (chainHomotopy (m + 1)))
+      ((chainHomotopy m).comp (bdryFull I m))
+      (fun a b hb => map_support_range_subset (bdryFull I (m + 1))
+        (Set.range a) (bdryFull_range) _
+        (chainHomotopy_range (m + 1) a) b hb)
+      (fun a b hb => map_support_range_subset (chainHomotopy m)
+        (Set.range a) (chainHomotopy_range m) _
+        (fun ρ hρ => bdryFull_range a ρ hρ) b hb)
       hL_range
-    have hsub := OMA.P_mo_65529.dualHom_sub U F toFull toFull
+    have hsub := dualHom_sub U F toFull toFull
       (AddMonoidHom.id _)
-      ((OMA.P_mo_65529.inclOrd I (m + 1)).comp (OMA.P_mo_65529.ordRetract (m + 1)))
+      ((inclOrd I (m + 1)).comp (ordRetract (m + 1)))
       (fun a b hb => by
         have hmem := Finset.mem_singleton.mp (Finsupp.support_single_subset hb)
         rw [hmem])
-      (fun a b hb => OMA.P_mo_65529.map_support_range_subset (OMA.P_mo_65529.inclOrd I (m + 1))
-        (Set.range a) OMA.P_mo_65529.inclOrd_range
-        _ (OMA.P_mo_65529.ordRetract_range (m + 1) a) b hb)
+      (fun a b hb => map_support_range_subset (inclOrd I (m + 1))
+        (Set.range a) inclOrd_range
+        _ (ordRetract_range (m + 1) a) b hb)
       hR_range
-    have hcongr_htpy := OMA.P_mo_65529.dualHom_congr U F toFull toFull
-      (OMA.P_mo_65529.chainHomotopy_eq m) hL_range hR_range
-    rw [hadd, hA1, hA2, hsub, OMA.P_mo_65529.dualHom_id, hB] at hcongr_htpy
+    have hcongr_htpy := dualHom_congr U F toFull toFull
+      (chainHomotopy_eq m) hL_range hR_range
+    rw [hadd, hA1, hA2, hsub, dualHom_id, hB] at hcongr_htpy
     have hval := congrArg (fun f : CechFull X I U F (m + 1) →+ CechFull X I U F (m + 1) => f α)
       hcongr_htpy
     simp only [AddMonoidHom.add_apply, AddMonoidHom.sub_apply,
