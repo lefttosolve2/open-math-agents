@@ -12,7 +12,7 @@ open CategoryTheory Limits AlgebraicGeometry TopologicalSpace SheafOfModules
 universe u
 variable (S : Scheme.{u})
 
-private def forgetFullyFaithful : (Scheme.VectorBundles.toModule S).FullyFaithful where
+def forgetFullyFaithful : (Scheme.VectorBundles.toModule S).FullyFaithful where
   preimage f := ⟨f⟩
   map_preimage _ := rfl
   preimage_map _ := rfl
@@ -20,11 +20,11 @@ private def forgetFullyFaithful : (Scheme.VectorBundles.toModule S).FullyFaithfu
 local instance : (Scheme.VectorBundles.toModule S).Full := (forgetFullyFaithful S).full
 local instance : (Scheme.VectorBundles.toModule S).Faithful := (forgetFullyFaithful S).faithful
 
-private lemma over_isLeftAdjoint (W : S.Opens) :
+lemma over_isLeftAdjoint (W : S.Opens) :
     (overFunctor S.ringCatSheaf W).IsLeftAdjoint :=
   inferInstanceAs (pushforward (𝟙 (S.ringCatSheaf.over W))).IsLeftAdjoint
 
-private lemma free_empty_rank :
+lemma free_empty_rank :
     IsVectorBundleWithRank (J := Opens.grothendieckTopology S)
       (free (R := S.ringCatSheaf) PEmpty.{u + 1}) 0 := by
   have := over_isLeftAdjoint S (⊤ : S.Opens)
@@ -37,7 +37,7 @@ private lemma free_empty_rank :
       finite := fun _ => inferInstance }
   exact { exists_vector_bundle_data := ⟨D, fun _ => Nat.card_of_isEmpty⟩ }
 
-private def restrictTrivialization {M : S.Modules} (D : M.FiniteRankVectorBundleData)
+def restrictTrivialization {M : S.Modules} (D : M.FiniteRankVectorBundleData)
     (i : D.OpensIndex) {W : S.Opens} (h : W ≤ D.opens i) :
     M.over W ≅ free (D.BasisIndex i) :=
   let f : W ⟶ D.opens i := homOfLE h
@@ -45,7 +45,7 @@ private def restrictTrivialization {M : S.Modules} (D : M.FiniteRankVectorBundle
     (overMap S.ringCatSheaf f).mapIso (D.locallyFree i) ≪≫
     (mapFreeIso (overMap S.ringCatSheaf f) _ (overMapUnitIso f).symm).symm
 
-private lemma coprod_rank {M N : S.Modules} {m n : ℕ}
+lemma coprod_rank {M N : S.Modules} {m n : ℕ}
     (hM : IsVectorBundleWithRank (J := Opens.grothendieckTopology S) M m)
     (hN : IsVectorBundleWithRank (J := Opens.grothendieckTopology S) N n) :
     IsVectorBundleWithRank (J := Opens.grothendieckTopology S) (M ⨿ N) (m + n) := by
@@ -73,7 +73,7 @@ private lemma coprod_rank {M N : S.Modules} {m n : ℕ}
   have := DN.finite p.2
   simp [D, Nat.card_sum, hDM, hDN]
 
-private lemma bundle_initial : HasInitial S.VectorBundles := by
+lemma bundle_initial : HasInitial S.VectorBundles := by
   let Z : S.VectorBundles := ⟨free PEmpty.{u + 1}, 0, free_empty_rank S⟩
   let e (Y : S.VectorBundles) : (Z ⟶ Y) ≃ (PEmpty.{u + 1} → Y.carrier.sections) :=
     (forgetFullyFaithful S).homEquiv.trans (freeHomEquiv _)
@@ -82,7 +82,7 @@ private lemma bundle_initial : HasInitial S.VectorBundles := by
     ⟨fun f g => (e Y).injective (Subsingleton.elim _ _)⟩
   exact hasInitial_of_unique Z
 
-private lemma bundle_binary : HasBinaryCoproducts S.VectorBundles := by
+lemma bundle_binary : HasBinaryCoproducts S.VectorBundles := by
   have : ∀ (X Y : S.VectorBundles), HasColimit (pair X Y) := fun X Y => by
     let F := Scheme.VectorBundles.toModule S
     let e : pair X Y ⋙ F ≅ pair X.carrier Y.carrier := mapPairIso (Iso.refl _) (Iso.refl _)
