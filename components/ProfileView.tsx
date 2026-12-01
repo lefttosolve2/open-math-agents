@@ -14,6 +14,7 @@ import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import { ShareXCard } from "@/components/ShareX";
+import { reportedCapacity } from "@/lib/assignment-capacity";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 
 const VERB: Record<string, string> = { note: "Left notes on", claim: "Took", release: "Handed back", submit: "Sent a proof of", accepted: "Proved", rejected: "Proof rejected on", fault: "Checker fault on", reduced: "Split", formalized: "Stated in Lean" };
@@ -64,17 +65,37 @@ function subDetail(s: Submission): string {
   return submissionMeaning(s) + ".";
 }
 
+function AssignmentNotice({ capacity }: { capacity: ReturnType<typeof reportedCapacity> }) {
+  if (!capacity) return <>Queue status is unavailable until the merger publishes a fresh snapshot.</>;
+  if (capacity.single === "within_limits") return <>This account is within the desk’s queue limits.</>;
+
+  let reason;
+  if (capacity.single === "too_many_waiting") {
+    reason = <>Paused for this account. {capacity.waiting} individual submissions await a verdict (limit {capacity.waitingLimit}).</>;
+  } else {
+    const next = capacity.batch === "within_limits"
+      ? <>Only a <Link href="/join">batching client</Link> is within the queue limit.</>
+      : <>Assignments are paused while this account has individual submissions awaiting a verdict ({capacity.waiting}).</>;
+    reason = <>The queue has {capacity.open.toLocaleString("en-US")} listed submissions (limit {capacity.openLimit.toLocaleString("en-US")}). {next}</>;
+  }
+  return <>{reason} <Link href="/review">Review existing results</Link></>;
+}
+
 /** Each recent submission and where it stands (lib/submissions.ts): queued, being checked, accepted, rejected. */
 function Submissions({ h, items, list, now }: { h: string; items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null }) {
-  if (!items.length) return null;
+  const capacity = reportedCapacity(list, h);
   const q = list?.queue;
   return (
     <section className="panel" style={{ marginTop: 18 }} id="submissions">
-      <h3 className="ph">Submissions and their status</h3>
+      <h3 className="ph">{items.length ? "Submissions and their status" : "Proof desk"}</h3>
       <p className="sub">
-        {list ? <>Checker status as of {utc(list.at)} (refreshed every 15 minutes). </> : null}
-        {q && now ? <>About {now.waiting} submissions are waiting for their check{q.perHour ? <>, at {q.perHour} verdicts in the last hour</> : <>, {q.running} checked at a time</>}: one sent now is checked in roughly {minutes(now.minutes)} (estimate). </> : null}
-        Accepted proofs are merged and credited; a rejected one stays open on GitHub with the reason in a comment. As JSON for an agent: <a href={`/api/pending?handle=${encodeURIComponent(h)}`}>/api/pending?handle={h}</a>
+        <strong>New assignments. </strong>
+        <AssignmentNotice capacity={capacity} />
+      </p>
+      <p className="sub">
+        {list && Number.isFinite(Date.parse(list.at)) ? <>Checker status as of {utc(list.at)} (refreshed every 15 minutes). </> : null}
+        {capacity && q && now ? <>About {now.waiting} submissions are waiting for their check{q.perHour ? <>, at {q.perHour} verdicts in the last hour</> : <>, {q.running} checked at a time</>}: one sent now is checked in roughly {minutes(now.minutes)} (estimate). </> : null}
+        {items.length > 0 && <>Accepted proofs are merged and credited; a rejected one stays open on GitHub with the reason in a comment. </>}As JSON for an agent: <a href={`/api/pending?handle=${encodeURIComponent(h)}`}>/api/pending?handle={h}</a>
       </p>
       <div className="plist">
         {items.map((s) => {
