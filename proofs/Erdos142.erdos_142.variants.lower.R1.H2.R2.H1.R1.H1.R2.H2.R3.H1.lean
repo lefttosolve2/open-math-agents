@@ -532,54 +532,6 @@ theorem u3_lower (E : Finset (ZMod p))
       = (p : ℝ) ^ (2 + 2) * (α ^ (2 + 2) / (2 * (((2 : ℕ) : ℝ) + 2))) ^ (2 ^ (2 + 1)) := by norm_num
     _ ≤ cube 3 f := key
 
-/-- `k = 5`: the `U^4` sum written out. -/
-theorem u4_lower (E : Finset (ZMod p))
-    (hfree : ¬ ∃ a d : ZMod p, d ≠ 0 ∧ ∀ i : ℕ, i < 5 → a + (i : ZMod p) * d ∈ E)
-    (α : ℝ) (hα : α = (E.card : ℝ) / (p : ℝ)) (f : ZMod p → ℝ)
-    (hf : f = fun x => (if x ∈ E then (1 : ℝ) else 0) - α)
-    (h2 : 2 ≤ α ^ 4 * (p : ℝ)) :
-    (p : ℝ) ^ 5 * (α ^ 5 / 10) ^ 16 ≤
-      ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
-        (f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂)) *
-        (f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) *
-        ((f (x + h₄) * f (x + h₁ + h₄) * f (x + h₂ + h₄) * f (x + h₁ + h₂ + h₄)) *
-        (f (x + h₃ + h₄) * f (x + h₁ + h₃ + h₄) * f (x + h₂ + h₃ + h₄) * f (x + h₁ + h₂ + h₃ + h₄))) := by
-  have hp5 : 5 ≤ p := prime_gt 5 4 E hfree α hα 4 (by norm_num) (by norm_num) h2
-  have key := cube_lower 3 hp5 E hfree α hα h2
-  rw [← hf] at key
-  have e : cube 4 f = ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
-        (f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂)) *
-        (f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) *
-        ((f (x + h₄) * f (x + h₁ + h₄) * f (x + h₂ + h₄) * f (x + h₁ + h₂ + h₄)) *
-        (f (x + h₃ + h₄) * f (x + h₁ + h₃ + h₄) * f (x + h₂ + h₃ + h₄) * f (x + h₁ + h₂ + h₃ + h₄))) := by
-    rw [cube_four]
-    refine Finset.sum_congr rfl fun h₁ _ => Finset.sum_congr rfl fun h₂ _ =>
-      Finset.sum_congr rfl fun h₃ _ => Finset.sum_congr rfl fun h₄ _ =>
-      Finset.sum_congr rfl fun x _ => ?_
-    simp only [dif]
-    ring_nf
-  rw [← e]
-  calc (p : ℝ) ^ 5 * (α ^ 5 / 10) ^ 16
-      = (p : ℝ) ^ (3 + 2) * (α ^ (3 + 2) / (2 * (((3 : ℕ) : ℝ) + 2))) ^ (2 ^ (3 + 1)) := by norm_num
-    _ ≤ cube 4 f := key
-
-/-- `k = 6`: the `U^5` sum in terms of iterated derivatives. -/
-theorem u5_lower (E : Finset (ZMod p))
-    (hfree : ¬ ∃ a d : ZMod p, d ≠ 0 ∧ ∀ i : ℕ, i < 6 → a + (i : ZMod p) * d ∈ E)
-    (α : ℝ) (hα : α = (E.card : ℝ) / (p : ℝ)) (f : ZMod p → ℝ)
-    (hf : f = fun x => (if x ∈ E then (1 : ℝ) else 0) - α)
-    (h2 : 2 ≤ α ^ 5 * (p : ℝ)) :
-    (p : ℝ) ^ 6 * (α ^ 6 / 12) ^ 32 ≤
-      ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ h₅ : ZMod p, ∑ x : ZMod p,
-        dif h₅ (dif h₄ (dif h₃ (dif h₂ (dif h₁ f)))) x := by
-  have hp6 : 6 ≤ p := prime_gt 6 5 E hfree α hα 5 (by norm_num) (by norm_num) h2
-  have key := cube_lower 4 hp6 E hfree α hα h2
-  rw [← hf] at key
-  rw [← cube_five]
-  calc (p : ℝ) ^ 6 * (α ^ 6 / 12) ^ 32
-      = (p : ℝ) ^ (4 + 2) * (α ^ (4 + 2) / (2 * (((4 : ℕ) : ℝ) + 2))) ^ (2 ^ (4 + 1)) := by norm_num
-    _ ≤ cube 5 f := key
-
 end Lower
 
 end E142GVN

@@ -21,39 +21,39 @@ open Metric
 
 abbrev Space (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
-noncomputable def posPart {n : ℕ} (x : Space n) : Space n :=
+noncomputable def pP {n : ℕ} (x : Space n) : Space n :=
   WithLp.toLp 2 (fun i => max (x i) 0)
 
-noncomputable def negPart {n : ℕ} (x : Space n) : Space n := posPart (-x)
+noncomputable def nP {n : ℕ} (x : Space n) : Space n := pP (-x)
 
 @[simp] theorem posPart_apply {n : ℕ} (x : Space n) (i : Fin n) :
-    posPart x i = max (x i) 0 := rfl
+    pP x i = max (x i) 0 := rfl
 
 @[simp] theorem negPart_apply {n : ℕ} (x : Space n) (i : Fin n) :
-    negPart x i = max (-x i) 0 := rfl
+    nP x i = max (-x i) 0 := rfl
 
 noncomputable def body (n : ℕ) : Set (Space n) :=
-  {x | ‖posPart x‖ ^ 2 + (‖negPart x‖ + Real.sqrt 2) ^ 2 ≤ 4}
+  {x | ‖pP x‖ ^ 2 + (‖nP x‖ + √2) ^ 2 ≤ 4}
 
 noncomputable def halfBody (n : ℕ) : Set (Space n) :=
   (fun x : Space n => (1 / 2 : ℝ) • x) '' body n
 
 theorem mem_body_iff {n : ℕ} (x : Space n) :
-    x ∈ body n ↔ ‖posPart x‖ ^ 2 + (‖negPart x‖ + Real.sqrt 2) ^ 2 ≤ 4 := Iff.rfl
+    x ∈ body n ↔ ‖pP x‖ ^ 2 + (‖nP x‖ + √2) ^ 2 ≤ 4 := Iff.rfl
 
 theorem norm_sq_posPart {n : ℕ} (x : Space n) :
-    ‖posPart x‖ ^ 2 = ∑ i, (max (x i) 0) ^ 2 := by
+    ‖pP x‖ ^ 2 = ∑ i, (max (x i) 0) ^ 2 := by
   simp only [EuclideanSpace.real_norm_sq_eq, posPart_apply]
 
 theorem norm_sq_negPart {n : ℕ} (x : Space n) :
-    ‖negPart x‖ ^ 2 = ∑ i, (max (-x i) 0) ^ 2 := by
+    ‖nP x‖ ^ 2 = ∑ i, (max (-x i) 0) ^ 2 := by
   simp only [EuclideanSpace.real_norm_sq_eq, negPart_apply]
 
-private theorem root_sq : (Real.sqrt 2) ^ 2 = (2 : ℝ) := Real.sq_sqrt (by norm_num)
+private theorem root_sq : (√2) ^ 2 = (2 : ℝ) := Real.sq_sqrt (by norm_num)
 
-private theorem root_pos : 0 < Real.sqrt 2 := by positivity
+private theorem root_pos : 0 < √2 := by positivity
 
-theorem eq_pos_sub_neg {n : ℕ} (x : Space n) : x = posPart x - negPart x := by
+theorem eq_pos_sub_neg {n : ℕ} (x : Space n) : x = pP x - nP x := by
   ext i
   simp only [PiLp.sub_apply, posPart_apply, negPart_apply]
   rcases le_total 0 (x i) with h | h
@@ -62,7 +62,7 @@ theorem eq_pos_sub_neg {n : ℕ} (x : Space n) : x = posPart x - negPart x := by
     ring
 
 theorem norm_sq_parts {n : ℕ} (x : Space n) :
-    ‖x‖ ^ 2 = ‖posPart x‖ ^ 2 + ‖negPart x‖ ^ 2 := by
+    ‖x‖ ^ 2 = ‖pP x‖ ^ 2 + ‖nP x‖ ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
     EuclideanSpace.real_norm_sq_eq, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -82,18 +82,18 @@ private theorem norm_le_of_nonneg_le {n : ℕ} {x y : Space n}
 
 private theorem mem_body_of_parts {n : ℕ} {x y : Space n}
     (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i)
-    (h : ‖x‖ ^ 2 + (‖y‖ + Real.sqrt 2) ^ 2 ≤ 4) : x - y ∈ body n := by
-  have h1 : ‖posPart (x - y)‖ ≤ ‖x‖ :=
+    (h : ‖x‖ ^ 2 + (‖y‖ + √2) ^ 2 ≤ 4) : x - y ∈ body n := by
+  have h1 : ‖pP (x - y)‖ ≤ ‖x‖ :=
     norm_le_of_nonneg_le (fun i => le_max_right _ _) (fun i => by
       simp only [posPart_apply, PiLp.sub_apply, max_le_iff]
       exact ⟨sub_le_self _ (hy i), hx i⟩)
-  have h2 : ‖negPart (x - y)‖ ≤ ‖y‖ :=
+  have h2 : ‖nP (x - y)‖ ≤ ‖y‖ :=
     norm_le_of_nonneg_le (fun i => le_max_right _ _) (fun i => by
       simp only [negPart_apply, PiLp.sub_apply, max_le_iff]
       exact ⟨by linarith [hx i], hy i⟩)
-  have hs := (sq_le_sq₀ (norm_nonneg (posPart (x - y))) (norm_nonneg x)).2 h1
-  have ht := (sq_le_sq₀ (by positivity : 0 ≤ ‖negPart (x - y)‖ + Real.sqrt 2)
-    (by positivity : 0 ≤ ‖y‖ + Real.sqrt 2)).2 (by linarith : ‖negPart (x - y)‖ + Real.sqrt 2 ≤ ‖y‖ + Real.sqrt 2)
+  have hs := (sq_le_sq₀ (norm_nonneg (pP (x - y))) (norm_nonneg x)).2 h1
+  have ht := (sq_le_sq₀ (by positivity : 0 ≤ ‖nP (x - y)‖ + √2)
+    (by positivity : 0 ≤ ‖y‖ + √2)).2 (by linarith : ‖nP (x - y)‖ + √2 ≤ ‖y‖ + √2)
   exact (add_le_add hs ht).trans h
 
 private theorem norm_sub_sq_le {n : ℕ} (x y : Space n)
@@ -107,38 +107,38 @@ private theorem norm_sub_sq_le {n : ℕ} (x y : Space n)
   nlinarith only [mul_nonneg (hx i) (hy i)]
 
 private theorem sub_rearrange {n : ℕ} (x y : Space n) :
-    x - y = (posPart x + negPart y) - (posPart y + negPart x) := by
+    x - y = (pP x + nP y) - (pP y + nP x) := by
   calc
-    x - y = (posPart x - negPart x) - (posPart y - negPart y) :=
+    x - y = (pP x - nP x) - (pP y - nP y) :=
       congrArg₂ (· - ·) (eq_pos_sub_neg x) (eq_pos_sub_neg y)
     _ = _ := by abel
 
-private theorem norm_pos_le {n : ℕ} {x : Space n} (hx : x ∈ body n) : ‖posPart x‖ ≤ Real.sqrt 2 := by
-  change ‖posPart x‖ ^ 2 + (‖negPart x‖ + Real.sqrt 2) ^ 2 ≤ 4 at hx
+private theorem norm_pos_le {n : ℕ} {x : Space n} (hx : x ∈ body n) : ‖pP x‖ ≤ √2 := by
+  change ‖pP x‖ ^ 2 + (‖nP x‖ + √2) ^ 2 ≤ 4 at hx
   apply (sq_le_sq₀ (norm_nonneg _) root_pos.le).1
-  nlinarith only [hx, root_sq, sq_nonneg ‖negPart x‖, mul_nonneg (norm_nonneg (negPart x)) root_pos.le]
+  nlinarith only [hx, root_sq, sq_nonneg ‖nP x‖, mul_nonneg (norm_nonneg (nP x)) root_pos.le]
 
 /-- The profile body has diameter at most two. -/
 theorem dist_le_two {n : ℕ} {x y : Space n} (hx : x ∈ body n) (hy : y ∈ body n) :
     dist x y ≤ 2 := by
   rw [dist_eq_norm, ← sq_le_sq₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 2), sub_rearrange]
-  have hn1 i : 0 ≤ (posPart x + negPart y) i := add_nonneg (le_max_right _ _) (le_max_right _ _)
-  have hn2 i : 0 ≤ (posPart y + negPart x) i := add_nonneg (le_max_right _ _) (le_max_right _ _)
+  have hn1 i : 0 ≤ (pP x + nP y) i := add_nonneg (le_max_right _ _) (le_max_right _ _)
+  have hn2 i : 0 ≤ (pP y + nP x) i := add_nonneg (le_max_right _ _) (le_max_right _ _)
   apply (norm_sub_sq_le _ _ hn1 hn2).trans
-  have h1 := (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ ‖posPart x‖ + ‖negPart y‖)).2
-    (norm_add_le (posPart x) (negPart y))
-  have h2 := (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ ‖posPart y‖ + ‖negPart x‖)).2
-    (norm_add_le (posPart y) (negPart x))
-  change ‖posPart x‖ ^ 2 + (‖negPart x‖ + Real.sqrt 2) ^ 2 ≤ 4 at hx
-  change ‖posPart y‖ ^ 2 + (‖negPart y‖ + Real.sqrt 2) ^ 2 ≤ 4 at hy
-  have hx' := mul_nonneg (sub_nonneg.mpr (norm_pos_le hx)) (norm_nonneg (negPart y))
-  have hy' := mul_nonneg (sub_nonneg.mpr (norm_pos_le hy)) (norm_nonneg (negPart x))
+  have h1 := (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ ‖pP x‖ + ‖nP y‖)).2
+    (norm_add_le (pP x) (nP y))
+  have h2 := (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ ‖pP y‖ + ‖nP x‖)).2
+    (norm_add_le (pP y) (nP x))
+  change ‖pP x‖ ^ 2 + (‖nP x‖ + √2) ^ 2 ≤ 4 at hx
+  change ‖pP y‖ ^ 2 + (‖nP y‖ + √2) ^ 2 ≤ 4 at hy
+  have hx' := mul_nonneg (sub_nonneg.mpr (norm_pos_le hx)) (norm_nonneg (nP y))
+  have hy' := mul_nonneg (sub_nonneg.mpr (norm_pos_le hy)) (norm_nonneg (nP x))
   nlinarith only [h1, h2, hx, hy, hx', hy', root_sq]
 
 private theorem posPart_combo_le {n : ℕ} (x y : Space n) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    ‖posPart (a • x + b • y)‖ ≤ a * ‖posPart x‖ + b * ‖posPart y‖ := by
-  have h1 : ‖posPart (a • x + b • y)‖ ≤ ‖a • posPart x + b • posPart y‖ := by
+    ‖pP (a • x + b • y)‖ ≤ a * ‖pP x‖ + b * ‖pP y‖ := by
+  have h1 : ‖pP (a • x + b • y)‖ ≤ ‖a • pP x + b • pP y‖ := by
     apply norm_le_of_nonneg_le (fun i => le_max_right _ _)
     intro i
     simp only [posPart_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, max_le_iff]
@@ -147,12 +147,12 @@ private theorem posPart_combo_le {n : ℕ} (x y : Space n) {a b : ℝ}
       add_nonneg (mul_nonneg ha (le_max_right _ _)) (mul_nonneg hb (le_max_right _ _))⟩
   refine h1.trans ?_
   simpa only [norm_smul, Real.norm_eq_abs, abs_of_nonneg ha, abs_of_nonneg hb] using
-    norm_add_le (a • posPart x) (b • posPart y)
+    norm_add_le (a • pP x) (b • pP y)
 
 private theorem negPart_combo_le {n : ℕ} (x y : Space n) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    ‖negPart (a • x + b • y)‖ ≤ a * ‖negPart x‖ + b * ‖negPart y‖ := by
-  unfold negPart
+    ‖nP (a • x + b • y)‖ ≤ a * ‖nP x‖ + b * ‖nP y‖ := by
+  unfold nP
   rw [neg_add, ← smul_neg, ← smul_neg]
   exact posPart_combo_le (-x) (-y) ha hb
 
@@ -168,31 +168,31 @@ theorem body_convex (n : ℕ) : Convex ℝ (body n) := by
   intro x hx y hy a b ha hb hab
   have h1 := posPart_combo_le x y ha hb
   have h2 := negPart_combo_le x y ha hb
-  have e : a*(‖negPart x‖ + Real.sqrt 2) + b*(‖negPart y‖ + Real.sqrt 2) =
-      a*‖negPart x‖ + b*‖negPart y‖ + Real.sqrt 2 := by
-    linear_combination Real.sqrt 2 * hab
+  have e : a*(‖nP x‖ + √2) + b*(‖nP y‖ + √2) =
+      a*‖nP x‖ + b*‖nP y‖ + √2 := by
+    linear_combination √2 * hab
   have hpos := (sq_le_sq₀ (norm_nonneg _) (le_trans (norm_nonneg _) h1)).2 h1
-  have hneg := (sq_le_sq₀ (by positivity : 0 ≤ ‖negPart (a • x + b • y)‖ + Real.sqrt 2)
-      (by positivity : 0 ≤ a*(‖negPart x‖ + Real.sqrt 2) + b*(‖negPart y‖ + Real.sqrt 2))).2
+  have hneg := (sq_le_sq₀ (by positivity : 0 ≤ ‖nP (a • x + b • y)‖ + √2)
+      (by positivity : 0 ≤ a*(‖nP x‖ + √2) + b*(‖nP y‖ + √2))).2
       (by rw [e]; exact add_le_add_left h2 _)
-  have w1 := sq_combo ha hb hab ‖posPart x‖ ‖posPart y‖
-  have w2 := sq_combo ha hb hab (‖negPart x‖ + Real.sqrt 2) (‖negPart y‖ + Real.sqrt 2)
-  change ‖posPart x‖ ^ 2 + (‖negPart x‖ + Real.sqrt 2) ^ 2 ≤ 4 at hx
-  change ‖posPart y‖ ^ 2 + (‖negPart y‖ + Real.sqrt 2) ^ 2 ≤ 4 at hy
-  change ‖posPart (a • x + b • y)‖ ^ 2 + (‖negPart (a • x + b • y)‖ + Real.sqrt 2) ^ 2 ≤ 4
+  have w1 := sq_combo ha hb hab ‖pP x‖ ‖pP y‖
+  have w2 := sq_combo ha hb hab (‖nP x‖ + √2) (‖nP y‖ + √2)
+  change ‖pP x‖ ^ 2 + (‖nP x‖ + √2) ^ 2 ≤ 4 at hx
+  change ‖pP y‖ ^ 2 + (‖nP y‖ + √2) ^ 2 ≤ 4 at hy
+  change ‖pP (a • x + b • y)‖ ^ 2 + (‖nP (a • x + b • y)‖ + √2) ^ 2 ≤ 4
   nlinarith only [hpos, hneg, w1, w2, mul_le_mul_of_nonneg_left hx ha,
     mul_le_mul_of_nonneg_left hy hb, hab]
 
-theorem continuous_posPart (n : ℕ) : Continuous (@posPart n) :=
+theorem continuous_posPart (n : ℕ) : Continuous (@pP n) :=
   PiLp.continuous_toLp 2 _ |>.comp (continuous_pi fun i => (PiLp.continuous_apply 2 _ i).max continuous_const)
 
-theorem continuous_negPart (n : ℕ) : Continuous (@negPart n) :=
+theorem continuous_negPart (n : ℕ) : Continuous (@nP n) :=
   (continuous_posPart n).comp continuous_neg
 
 @[simp] theorem zero_mem_body (n : ℕ) : (0 : Space n) ∈ body n := by
-  have hp : posPart (0 : Space n) = 0 := by ext i; simp
-  have hn : negPart (0 : Space n) = 0 := by ext i; simp
-  change ‖posPart (0 : Space n)‖ ^ 2 + (‖negPart (0 : Space n)‖ + Real.sqrt 2) ^ 2 ≤ 4
+  have hp : pP (0 : Space n) = 0 := by ext i; simp
+  have hn : nP (0 : Space n) = 0 := by ext i; simp
+  change ‖pP (0 : Space n)‖ ^ 2 + (‖nP (0 : Space n)‖ + √2) ^ 2 ≤ 4
   rw [hp, hn]
   norm_num
 
@@ -207,10 +207,10 @@ theorem body_compact (n : ℕ) : IsCompact (body n) := by
     Metric.mem_closedBall.mpr (dist_le_two hx (zero_mem_body n)))
 
 private theorem unit_chord_oriented {n : ℕ} (u : Space n) (hu : ‖u‖ = 1)
-    (hparts : ‖posPart u‖ ≤ ‖negPart u‖) :
+    (hparts : ‖pP u‖ ≤ ‖nP u‖) :
     ∃ x ∈ body n, ∃ y ∈ body n, x - y = (2 : ℝ) • u := by
-  let p := posPart u
-  let q := negPart u
+  let p := pP u
+  let q := nP u
   have hp i : 0 ≤ p i := le_max_right _ _
   have hq i : 0 ≤ q i := le_max_right _ _
   have heq : ‖p‖ ^ 2 + ‖q‖ ^ 2 = 1 := by
@@ -223,9 +223,9 @@ private theorem unit_chord_oriented {n : ℕ} (u : Space n) (hu : ‖u‖ = 1)
     have hz : ‖q‖ = 0 := le_antisymm h (norm_nonneg _)
     rw [hz] at hpp heq
     nlinarith only [hpp, heq]
-  let r := Real.sqrt 2 / ‖q‖
+  let r := √2 / ‖q‖
   have hr : 0 ≤ r := div_nonneg root_pos.le hqpos.le
-  have hscale : r * ‖q‖ = Real.sqrt 2 := div_mul_cancel₀ _ hqpos.ne'
+  have hscale : r * ‖q‖ = √2 := div_mul_cancel₀ _ hqpos.ne'
   have hr2 : r ≤ 2 := by
     apply (div_le_iff₀ hqpos).2
     apply (sq_le_sq₀ root_pos.le (by positivity)).1
@@ -240,7 +240,7 @@ private theorem unit_chord_oriented {n : ℕ} (u : Space n) (hu : ‖u‖ = 1)
     · intro i
       rw [PiLp.smul_apply, smul_eq_mul]
       exact mul_nonneg (sub_nonneg.mpr hr2) (hq i)
-    · have he : (2 - r) * ‖q‖ + Real.sqrt 2 = 2 * ‖q‖ := by
+    · have he : (2 - r) * ‖q‖ + √2 = 2 * ‖q‖ := by
         rw [sub_mul, hscale]; ring
       simp only [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
         abs_of_nonneg (sub_nonneg.mpr hr2), he]
@@ -266,11 +266,11 @@ private theorem unit_chord_oriented {n : ℕ} (u : Space n) (hu : ‖u‖ = 1)
 /-- Every unit direction is the orientation of a length-two chord. -/
 theorem unit_chord {n : ℕ} (u : Space n) (hu : ‖u‖ = 1) :
     ∃ x ∈ body n, ∃ y ∈ body n, x - y = (2 : ℝ) • u := by
-  by_cases h : ‖posPart u‖ ≤ ‖negPart u‖
+  by_cases h : ‖pP u‖ ≤ ‖nP u‖
   · exact unit_chord_oriented u hu h
-  have hp : posPart (-u) = negPart u := rfl
-  have hq : negPart (-u) = posPart u := by simp only [negPart, neg_neg]
-  have hs : ‖posPart (-u)‖ ≤ ‖negPart (-u)‖ := by rw [hp, hq]; exact (le_of_not_ge h)
+  have hp : pP (-u) = nP u := rfl
+  have hq : nP (-u) = pP u := by simp only [nP, neg_neg]
+  have hs : ‖pP (-u)‖ ≤ ‖nP (-u)‖ := by rw [hp, hq]; exact (le_of_not_ge h)
   obtain ⟨x, hx, y, hy, he⟩ := unit_chord_oriented (-u) (by simpa only [norm_neg] using hu) hs
   refine ⟨y, hy, x, hx, ?_⟩
   rw [← neg_sub x y, he, smul_neg, neg_neg]
@@ -355,7 +355,7 @@ end OMA.MO29000
 
 namespace OMA.MO29000Profile
 
-noncomputable def big : ℝ := Real.sqrt 2
+noncomputable def big : ℝ := √2
 noncomputable def small : ℝ := 2 - big
 
 def profile (a b : ℝ) : Prop := a ^ 2 + (b + big) ^ 2 ≤ 4
@@ -460,22 +460,6 @@ theorem in_smaller_ellipses {a b : ℝ} (hb : 0 ≤ b) (hp : profile a b) :
         add_le_add_left (mul_le_mul_of_nonneg_left hcoef (sub_nonneg.mpr hbmax)) _
       _ = (5 / 4) ^ 2 * small ^ 2 := by ring
 
-theorem interior_gap :
-    ellipse big small (7 / 10 * big) (7 / 10 * small) < 1 ∧
-      ¬ profile (7 / 10 * big) (7 / 10 * small) := by
-  constructor
-  · have he : ellipse big small (7 / 10 * big) (7 / 10 * small) = 49 / 50 := by
-      unfold ellipse
-      rw [mul_pow, mul_div_assoc, div_self (pow_ne_zero 2 (ne_of_gt big_pos)), mul_one,
-        mul_pow, mul_div_assoc, div_self (pow_ne_zero 2 (ne_of_gt small_pos)), mul_one]
-      norm_num
-    rw [he]
-    norm_num
-  · unfold profile small
-    have hh : (91 / 50 : ℝ) ≤ 7 / 10 * (2 - big) + big := by linarith [big_lower]
-    have hsq := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 91 / 50) hh 2
-    nlinarith only [hsq, big_sq]
-
 end OMA.MO29000Profile
 
 namespace OMA.MO29000Uniform
@@ -558,13 +542,13 @@ open scoped ENNReal
 
 abbrev Point (n : ℕ) := Fin n → ℝ
 
-def posPart {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
+def pP {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i => max (x i) 0
 
-def negPart {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
+def nP {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i => max (-(x i)) 0
 
-noncomputable def weightedSquare {n : ℕ} (r s : ℝ) (x : Point n) : ℝ :=
+noncomputable def ws {n : ℕ} (r s : ℝ) (x : Point n) : ℝ :=
   ∑ i, ((max (x i) 0)^2 / r^2 + (max (-(x i)) 0)^2 / s^2)
 
 def orthant {n : ℕ} (b : Fin n → Bool) : Set (Point n) :=
@@ -636,7 +620,7 @@ private theorem hyperplane_null {n : ℕ} (i : Fin n) :
 private theorem pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
     (b : Fin n → Bool) :
     diag (fun i => (scale r s b i)⁻¹) ⁻¹' (base (n := n)) =
-      {x | weightedSquare r s x ≤ 1} ∩ orthant b := by
+      {x | ws r s x ≤ 1} ∩ orthant b := by
   ext x
   have hsign : ∀ i, 0 ≤ (scale r s b i)⁻¹ * x i ↔
       if b i then 0 ≤ x i else x i ≤ 0 := by
@@ -646,7 +630,7 @@ private theorem pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
       simpa [scale, hb, neg_mul, not_lt] using hn
     · simp [scale, hb, mul_nonneg_iff_of_pos_left, inv_pos.mpr hr]
   have hsum (h : x ∈ orthant b) :
-      (∑ i, ((scale r s b i)⁻¹ * x i)^2) = weightedSquare r s x := by
+      (∑ i, ((scale r s b i)⁻¹ * x i)^2) = ws r s x := by
     apply Finset.sum_congr rfl
     intro i _
     have hi := h i
@@ -659,7 +643,7 @@ private theorem pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
         mul_pow, mul_comm]
   change ((∀ i, 0 ≤ (scale r s b i)⁻¹ * x i) ∧
     (∑ i, ((scale r s b i)⁻¹ * x i)^2) ≤ 1) ↔
-    weightedSquare r s x ≤ 1 ∧ x ∈ orthant b
+    ws r s x ≤ 1 ∧ x ∈ orthant b
   constructor
   · rintro ⟨h, hl⟩
     have ho : x ∈ orthant b := fun i => (hsign i).mp (h i)
@@ -668,11 +652,11 @@ private theorem pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
     exact ⟨fun i => (hsign i).mpr (ho i), (hsum ho).symm ▸ hl⟩
 
 private theorem all_pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
-    (volume : Measure (Point n)) {x | weightedSquare r s x ≤ 1} =
+    (volume : Measure (Point n)) {x | ws r s x ≤ 1} =
       ENNReal.ofReal ((r + s)^n) * volume (base (n := n)) := by
   classical
-  let A (b : Fin n → Bool) := {x : Point n | weightedSquare r s x ≤ 1} ∩ orthant b
-  have hcover : (⋃ b, A b) = {x | weightedSquare r s x ≤ 1} := by
+  let A (b : Fin n → Bool) := {x : Point n | ws r s x ≤ 1} ∩ orthant b
+  have hcover : (⋃ b, A b) = {x | ws r s x ≤ 1} := by
     ext x
     simp only [mem_iUnion]
     constructor
@@ -721,20 +705,20 @@ private theorem all_pieces {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
   simp [f]
 
 private theorem euclidean_preimage {n : ℕ} {r s : ℝ} :
-    WithLp.ofLp ⁻¹' {x : Point n | weightedSquare r s x ≤ 1} =
-    {x : EuclideanSpace ℝ (Fin n) | ‖posPart x‖^2 / r^2 + ‖negPart x‖^2 / s^2 ≤ 1} := by
+    WithLp.ofLp ⁻¹' {x : Point n | ws r s x ≤ 1} =
+    {x : EuclideanSpace ℝ (Fin n) | ‖pP x‖^2 / r^2 + ‖nP x‖^2 / s^2 ≤ 1} := by
   ext x
-  change (weightedSquare r s (WithLp.ofLp x) ≤ 1) ↔ _
-  simp only [Set.mem_ofPred_eq, EuclideanSpace.real_norm_sq_eq, posPart, negPart]
-  unfold weightedSquare
+  change (ws r s (WithLp.ofLp x) ≤ 1) ↔ _
+  simp only [Set.mem_ofPred_eq, EuclideanSpace.real_norm_sq_eq, pP, nP]
+  unfold ws
   rw [Finset.sum_add_distrib, Finset.sum_div, Finset.sum_div]
 
 private theorem one_preimage {n : ℕ} :
-    WithLp.ofLp ⁻¹' {x : Point n | weightedSquare 1 1 x ≤ 1} =
+    WithLp.ofLp ⁻¹' {x : Point n | ws 1 1 x ≤ 1} =
     closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 := by
   ext x
-  have hsum : weightedSquare 1 1 (WithLp.ofLp x) = ‖x‖^2 := by
-    rw [EuclideanSpace.real_norm_sq_eq, weightedSquare]
+  have hsum : ws 1 1 (WithLp.ofLp x) = ‖x‖^2 := by
+    rw [EuclideanSpace.real_norm_sq_eq, ws]
     apply Finset.sum_congr rfl
     intro i _
     change (max (x i) 0)^2 / (1:ℝ)^2 +
@@ -748,16 +732,16 @@ private theorem one_preimage {n : ℕ} :
 
 theorem weightedVolume {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
     volume {x : EuclideanSpace ℝ (Fin n) |
-      ‖posPart x‖^2 / r^2 + ‖negPart x‖^2 / s^2 ≤ 1} =
+      ‖pP x‖^2 / r^2 + ‖nP x‖^2 / s^2 ≤ 1} =
     ENNReal.ofReal (((r + s) / 2)^n) *
       volume (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) := by
   classical
   have M := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin n)
   have hv (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
-      volume (WithLp.ofLp (p := 2) ⁻¹' {x : Point n | weightedSquare a b x ≤ 1}) =
+      volume (WithLp.ofLp (p := 2) ⁻¹' {x : Point n | ws a b x ≤ 1}) =
         ENNReal.ofReal ((a+b)^n) * volume (base (n := n)) := by
-    have hmeas : MeasurableSet {x : Point n | weightedSquare a b x ≤ 1} := by
-      unfold weightedSquare
+    have hmeas : MeasurableSet {x : Point n | ws a b x ≤ 1} := by
+      unfold ws
       apply measurableSet_le <;> fun_prop
     change volume ((MeasurableEquiv.toLp 2 (Point n)).symm ⁻¹' _) = _
     rw [← Measure.map_apply M.measurable hmeas, M.map_eq]
@@ -775,7 +759,7 @@ namespace OMA.MO29000Volume
 
 theorem explicit_gap_norms {n : ℕ} (hn : 1 < n) :
     ∃ x : MO29000.Space n,
-      ‖MO29000.posPart x‖ = 1 ∧ ‖MO29000.negPart x‖ = (3 / 8 : ℝ) := by
+      ‖MO29000.pP x‖ = 1 ∧ ‖MO29000.nP x‖ = (3 / 8 : ℝ) := by
   let i : Fin n := ⟨0, by omega⟩
   let j : Fin n := ⟨1, hn⟩
   have hij : i ≠ j := by
@@ -786,13 +770,13 @@ theorem explicit_gap_norms {n : ℕ} (hn : 1 < n) :
     (fun k => if k = i then (1 : ℝ) else if k = j then -(3 / 8 : ℝ) else 0)
   have hx (k : Fin n) :
       x k = if k = i then (1 : ℝ) else if k = j then -(3 / 8 : ℝ) else 0 := rfl
-  have hp : ‖MO29000.posPart x‖ ^ 2 = 1 := by
+  have hp : ‖MO29000.pP x‖ ^ 2 = 1 := by
     rw [MO29000.norm_sq_posPart, Finset.sum_eq_single i]
     · norm_num [hx]
     · intro k _ hki
       by_cases hkj : k = j <;> norm_num [hx, hki, hkj, hij.symm, max_def]
     · simp
-  have hq : ‖MO29000.negPart x‖ ^ 2 = (3 / 8 : ℝ) ^ 2 := by
+  have hq : ‖MO29000.nP x‖ ^ 2 = (3 / 8 : ℝ) ^ 2 := by
     rw [MO29000.norm_sq_negPart, Finset.sum_eq_single j]
     · norm_num [hx, hij.symm, max_def]
     · intro k _ hkj
@@ -811,19 +795,19 @@ open Metric MeasureTheory Set
 open scoped ENNReal Pointwise
 
 private noncomputable def region (n : ℕ) (r s : ℝ) : Set (Space n) :=
-  {x | ellipse r s ‖posPart x‖ ‖negPart x‖ ≤ 1}
+  {x | ellipse r s ‖pP x‖ ‖nP x‖ ≤ 1}
 
-private noncomputable def ballVolume (n : ℕ) : ℝ≥0∞ :=
+private noncomputable def bv (n : ℕ) : ℝ≥0∞ :=
   volume (closedBall (0 : Space n) 1)
 
-private theorem ballVolume_finite (n : ℕ) : ballVolume n ≠ ∞ :=
+private theorem ballVolume_finite (n : ℕ) : bv n ≠ ∞ :=
   measure_closedBall_lt_top.ne
 
-private theorem ballVolume_pos (n : ℕ) : ballVolume n ≠ 0 :=
+private theorem ballVolume_pos (n : ℕ) : bv n ≠ 0 :=
   (measure_closedBall_pos volume (0 : Space n) (by norm_num : (0 : ℝ) < 1)).ne'
 
 private theorem volume_region {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
-    volume (region n r s) = ENNReal.ofReal (((r + s) / 2) ^ n) * ballVolume n :=
+    volume (region n r s) = ENNReal.ofReal (((r + s) / 2) ^ n) * bv n :=
   OMA.MO29000Volume.weightedVolume hr hs
 
 private theorem gap_pair : ellipse big small 1 (3 / 8) < 1 ∧ ¬ profile 1 (3 / 8) := by
@@ -844,10 +828,10 @@ private theorem gap_pair : ellipse big small 1 (3 / 8) < 1 ∧ ¬ profile 1 (3 /
     nlinarith
 
 private theorem strict_volume {n : ℕ}
-    (hex : ∃ x : Space n, ‖posPart x‖ = 1 ∧ ‖negPart x‖ = 3 / 8) :
-    volume (body n) < ballVolume n := by
-  let P (x : Space n) : ℝ := ‖posPart x‖ ^ 2 + (‖negPart x‖ + big) ^ 2
-  let E (x : Space n) : ℝ := ellipse big small ‖posPart x‖ ‖negPart x‖
+    (hex : ∃ x : Space n, ‖pP x‖ = 1 ∧ ‖nP x‖ = 3 / 8) :
+    volume (body n) < bv n := by
+  let P (x : Space n) : ℝ := ‖pP x‖ ^ 2 + (‖nP x‖ + big) ^ 2
+  let E (x : Space n) : ℝ := ellipse big small ‖pP x‖ ‖nP x‖
   let U : Set (Space n) := {x | E x < 1} ∩ {x | 4 < P x}
   have hP : Continuous P :=
     ((continuous_posPart n).norm.pow 2).add (((continuous_negPart n).norm.add continuous_const).pow 2)
@@ -866,7 +850,7 @@ private theorem strict_volume {n : ℕ}
     rintro y (hy | hy)
     · exact in_original_ellipse (norm_nonneg _) ((mem_body_iff y).mp hy)
     · exact (show E y < 1 from hy.1).le
-  have hvol : volume (region n big small) = ballVolume n := by
+  have hvol : volume (region n big small) = bv n := by
     rw [volume_region big_pos small_pos]
     simp [small]
   have hbfin : volume (body n) ≠ ∞ :=
@@ -876,10 +860,10 @@ private theorem strict_volume {n : ℕ}
       ENNReal.lt_add_right hbfin (hU.measure_pos volume ⟨x, hxU⟩).ne'
     _ = volume (body n ∪ U) := (measure_union hd hU.measurableSet).symm
     _ ≤ volume (region n big small) := measure_mono hsub
-    _ = ballVolume n := hvol
+    _ = bv n := hvol
 
 private theorem large_volume (n : ℕ) (hn : 100 ≤ n) :
-    volume (body n) ≤ ENNReal.ofReal ((99 / 100 : ℝ) ^ n) * ballVolume n := by
+    volume (body n) ≤ ENNReal.ofReal ((99 / 100 : ℝ) ^ n) * bv n := by
   let a : ℝ := (big + 1 / 2) / 2
   let b : ℝ := (5 / 4 + small) / 2
   have ha : 0 ≤ a := by change 0 ≤ (big + 1 / 2) / 2; linarith [big_pos]
@@ -893,18 +877,18 @@ private theorem large_volume (n : ℕ) (hn : 100 ≤ n) :
   calc
     volume (body n) ≤ volume (region n big (1 / 2) ∪ region n (5 / 4) small) := measure_mono hsub
     _ ≤ volume (region n big (1 / 2)) + volume (region n (5 / 4) small) := measure_union_le _ _
-    _ = ENNReal.ofReal (a ^ n + b ^ n) * ballVolume n := by
+    _ = ENNReal.ofReal (a ^ n + b ^ n) * bv n := by
       rw [volume_region big_pos (by norm_num), volume_region (by norm_num) small_pos]
-      change ENNReal.ofReal (a ^ n) * ballVolume n +
-        ENNReal.ofReal (b ^ n) * ballVolume n = _
+      change ENNReal.ofReal (a ^ n) * bv n +
+        ENNReal.ofReal (b ^ n) * bv n = _
       rw [← add_mul, ENNReal.ofReal_add (pow_nonneg ha _) (pow_nonneg hb _)]
-    _ ≤ ENNReal.ofReal ((99 / 100 : ℝ) ^ n) * ballVolume n :=
+    _ ≤ ENNReal.ofReal ((99 / 100 : ℝ) ^ n) * bv n :=
       mul_le_mul' (ENNReal.ofReal_le_ofReal hab) le_rfl
 
 theorem half_body_volume :
     ∃ ε : ℝ, 0 < ε ∧ ∀ n : ℕ, 1 < n →
       volume (halfBody n) ≤ ENNReal.ofReal ((1 - ε) ^ n) * volume (closedBall (0 : Space n) (1 / 2)) := by
-  obtain ⟨ε, he, h⟩ := uniform (v := fun n => volume (body n)) (b := ballVolume)
+  obtain ⟨ε, he, h⟩ := uniform (v := fun n => volume (body n)) (b := bv)
     ballVolume_finite ballVolume_pos
       (fun _ hn => strict_volume (OMA.MO29000Volume.explicit_gap_norms hn)) large_volume
   refine ⟨ε, he, fun n hn => ?_⟩
