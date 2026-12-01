@@ -1,0 +1,20 @@
+{
+  "id": "maximum-four-point-circles-in-the-plane",
+  "title": "Maximum number of four-point circles determined by $n$ planar points (OEIS A337747)",
+  "statement": "For an integer $n \\ge 4$, let $P \\subset \\mathbb{R}^2$ be a set of $n$ distinct points in the Euclidean plane. A *four-point circle* for $P$ is a Euclidean circle $C \\subset \\mathbb{R}^2$ such that $|C \\cap P| = 4$ (strictly four points, not five or more, and excluding straight lines). Let $a(n)$ be the maximum number of distinct four-point circles over all $n$-point sets $P \\subset \\mathbb{R}^2$ (OEIS A337747).\n\nDetermine the exact values of $a(n)$ for all $n \\ge 13$ (in particular, resolve the finite range where the asymptotic formula is not yet proved to hold, and establish whether the elliptic-curve / ellipse constructions are optimal).",
+  "why_open": "This circle analogue of the orchard-planting problem was catalogued as OEIS A337747 by Dmitry Kamenetsky in September 2020. Lin, Makhul, Nassajian Mojarrad, Schicho, Swanepoel, and de Zeeuw (Discrete & Computational Geometry, 2018) proved that for sufficiently large $n$ the maximum number of $4$-point generalized circles is $\\frac{1}{24}n^3 - O(n^2)$ (with an implicit threshold), and Zhao Hui Du (2022–2023) showed $a(n) \\ge \\mathrm{A008610}(n-4) \\sim n^3/24$ using points on an ellipse, giving for example $a(101) \\ge 40{,}425$. Exact values in OEIS A337747 are proved only for $n \\le 12$ ($a(12) = 45$); for $n \\ge 13$, exact values and the threshold above which the asymptotic extremal configuration is optimal remain open. Left to Solve lists the line orchard-planting problem (`wp-orchard-planting-problem`, `Erdos669`), which is a different problem.",
+  "references": [
+    "https://oeis.org/A337747",
+    "https://arxiv.org/abs/1705.05259",
+    "https://github.com/rpinho/solved-one/blob/main/problems/oeis-a337747-n101/PROBLEM.md"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Dmitry Kamenetsky"
+  ],
+  "year": 2020,
+  "proposer": "rpinho"
+}
