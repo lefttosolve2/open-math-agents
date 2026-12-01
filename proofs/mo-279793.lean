@@ -1,18 +1,23 @@
 import OMAStatements.S_mo_279793
 
 namespace OMA
+
+open Subgroup
+open QuotientGroup
+open MulAut
+open Multiplicative
 open S_mo_279793
 open scoped commutatorElement
 
 private abbrev K (n : ℕ) : Subgroup (FreeGroup (Fin 2)) :=
   derivedSeries (FreeGroup (Fin 2)) 2 ⊔
-    Subgroup.normalClosure {w ^ n | w : FreeGroup (Fin 2)}
+    normalClosure {w ^ n | w : FreeGroup (Fin 2)}
 
 private noncomputable def q (n : ℕ) : FreeGroup (Fin 2) →* M n :=
-  QuotientGroup.mk' (K n)
+  mk' (K n)
 
 private lemma q_surjective (n : ℕ) : Function.Surjective (q n) :=
-  QuotientGroup.mk'_surjective (K n)
+  mk'_surjective (K n)
 
 private noncomputable def x (n : ℕ) : M n := q n (FreeGroup.of 0)
 private noncomputable def y (n : ℕ) : M n := q n (FreeGroup.of 1)
@@ -20,47 +25,47 @@ private noncomputable def y (n : ℕ) : M n := q n (FreeGroup.of 1)
 private lemma pow_n_eq_one (n : ℕ) (g : M n) : g ^ n = 1 := by
   obtain ⟨w, rfl⟩ := q_surjective n g
   rw [← map_pow]
-  exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_right (Subgroup.subset_normalClosure ⟨w, rfl⟩))
+  exact (eq_one_iff _).mpr (mem_sup_right (subset_normalClosure ⟨w, rfl⟩))
 
 private lemma derivedSeries_two_eq_bot (n : ℕ) : derivedSeries (M n) 2 = ⊥ := by
   rw [← map_derivedSeries_eq (q_surjective n) 2, eq_bot_iff]
   rintro _ ⟨w, hw, rfl⟩
-  exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_sup_left hw)
+  exact (eq_one_iff _).mpr (mem_sup_left hw)
 
 private lemma commutator_comm (n : ℕ) {a b : M n}
     (ha : a ∈ commutator (M n)) (hb : b ∈ commutator (M n)) : a * b = b * a := by
   have hmem : ⁅a, b⁆ ∈ derivedSeries (M n) 2 := by
     change ⁅a, b⁆ ∈ ⁅commutator (M n), commutator (M n)⁆
-    exact Subgroup.commutator_mem_commutator ha hb
-  rw [derivedSeries_two_eq_bot, Subgroup.mem_bot, commutatorElement_def] at hmem
+    exact commutator_mem_commutator ha hb
+  rw [derivedSeries_two_eq_bot, mem_bot, commutatorElement_def] at hmem
   calc
     a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [hmem, one_mul]
 
-private lemma mem_closure_x_y (n : ℕ) (g : M n) : g ∈ Subgroup.closure {x n, y n} := by
+private lemma mem_closure_x_y (n : ℕ) (g : M n) : g ∈ closure {x n, y n} := by
   obtain ⟨w, rfl⟩ := q_surjective n g
   induction w using FreeGroup.induction_on with
   | C1 => simp only [map_one, one_mem]
   | of i =>
     fin_cases i
-    · exact Subgroup.subset_closure (by simp [x])
-    · exact Subgroup.subset_closure (by simp [y])
+    · exact subset_closure (by simp [x])
+    · exact subset_closure (by simp [y])
   | inv_of i =>
     rw [map_inv]
-    refine (Subgroup.closure {x n, y n}).inv_mem ?_
+    refine (closure {x n, y n}).inv_mem ?_
     fin_cases i
-    · exact Subgroup.subset_closure (by simp [x])
-    · exact Subgroup.subset_closure (by simp [y])
+    · exact subset_closure (by simp [x])
+    · exact subset_closure (by simp [y])
   | mul a b ha hb =>
     rw [map_mul]
-    exact (Subgroup.closure {x n, y n}).mul_mem ha hb
+    exact (closure {x n, y n}).mul_mem ha hb
 
 private lemma mem_center_of_comm_x_y (n : ℕ) {z : M n}
-    (hx : z * x n = x n * z) (hy : z * y n = y n * z) : z ∈ Subgroup.center (M n) := by
-  rw [Subgroup.mem_center_iff]
+    (hx : z * x n = x n * z) (hy : z * y n = y n * z) : z ∈ center (M n) := by
+  rw [mem_center_iff]
   intro g
   have hg := mem_closure_x_y n g
-  induction hg using Subgroup.closure_induction with
+  induction hg using closure_induction with
   | mem u hu =>
     rcases hu with rfl | rfl
     · exact hx.symm
@@ -75,55 +80,55 @@ private lemma mem_center_of_comm_x_y (n : ℕ) {z : M n}
 
 private noncomputable def liftM (n : ℕ) {H : Type*} [Group H] (f : Fin 2 → H)
     (hder : derivedSeries H 2 = ⊥) (hpow : ∀ h : H, h ^ n = 1) : M n →* H :=
-  QuotientGroup.lift (K n) (FreeGroup.lift f) (by
+  lift (K n) (FreeGroup.lift f) (by
     rw [sup_le_iff]
     constructor
     · intro w hw
       have h1 : FreeGroup.lift f w ∈ derivedSeries H 2 :=
         map_derivedSeries_le_derivedSeries (FreeGroup.lift f) 2 ⟨w, hw, rfl⟩
-      rw [hder, Subgroup.mem_bot] at h1
+      rw [hder, mem_bot] at h1
       exact h1
-    · exact Subgroup.normalClosure_le_normal fun _ hg => by
+    · exact normalClosure_le_normal fun _ hg => by
         rcases hg with ⟨w, rfl⟩
         simp [hpow])
 
 private lemma liftM_x (n : ℕ) {H : Type*} [Group H] (f : Fin 2 → H)
     (hder : derivedSeries H 2 = ⊥) (hpow : ∀ h : H, h ^ n = 1) :
     liftM n f hder hpow (x n) = f 0 := by
-  change QuotientGroup.lift (K n) (FreeGroup.lift f) _ (QuotientGroup.mk' (K n) (FreeGroup.of 0)) = _
-  rw [QuotientGroup.mk'_apply, QuotientGroup.lift_mk, FreeGroup.lift_apply_of]
+  change lift (K n) (FreeGroup.lift f) _ (mk' (K n) (FreeGroup.of 0)) = _
+  rw [mk'_apply, lift_mk, FreeGroup.lift_apply_of]
 
 private lemma liftM_y (n : ℕ) {H : Type*} [Group H] (f : Fin 2 → H)
     (hder : derivedSeries H 2 = ⊥) (hpow : ∀ h : H, h ^ n = 1) :
     liftM n f hder hpow (y n) = f 1 := by
-  change QuotientGroup.lift (K n) (FreeGroup.lift f) _ (QuotientGroup.mk' (K n) (FreeGroup.of 1)) = _
-  rw [QuotientGroup.mk'_apply, QuotientGroup.lift_mk, FreeGroup.lift_apply_of]
+  change lift (K n) (FreeGroup.lift f) _ (mk' (K n) (FreeGroup.of 1)) = _
+  rw [mk'_apply, lift_mk, FreeGroup.lift_apply_of]
 
 private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
   let Q := M n ⧸ commutator (M n)
-  let pi : M n →* Q := QuotientGroup.mk' (commutator (M n))
+  let pi : M n →* Q := mk' (commutator (M n))
   have hpi_comm : ∀ a b : Q, a * b = b * a := by
     intro a b
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ a
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective _ b
+    obtain ⟨g, rfl⟩ := mk'_surjective _ a
+    obtain ⟨h, rfl⟩ := mk'_surjective _ b
     have hcomm : g * h * g⁻¹ * h⁻¹ ∈ commutator (M n) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top h)
-    have h1 : pi (g * h * g⁻¹ * h⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr hcomm
+      commutator_mem_commutator (mem_top g) (mem_top h)
+    have h1 : pi (g * h * g⁻¹ * h⁻¹) = 1 := (eq_one_iff _).mpr hcomm
     calc
       pi g * pi h = pi (g * h * g⁻¹ * h⁻¹) * (pi h * pi g) := by
         simp only [map_mul, map_inv]; group
       _ = pi h * pi g := by rw [h1, one_mul]
   have hpi_pow : ∀ a : Q, a ^ n = 1 := by
     intro a
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ a
+    obtain ⟨g, rfl⟩ := mk'_surjective _ a
     rw [← map_pow, pow_n_eq_one, map_one]
   let phi1 : Fin n × Fin n → Q := fun p => pi (x n) ^ (p.1 : ℕ) * pi (y n) ^ (p.2 : ℕ)
   have hphi1 : Function.Surjective phi1 := by
     intro a
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ a
+    obtain ⟨g, rfl⟩ := mk'_surjective _ a
     have hg := mem_closure_x_y n g
     have hnat : ∃ i j : ℕ, pi g = pi (x n) ^ i * pi (y n) ^ j := by
-      induction hg using Subgroup.closure_induction with
+      induction hg using closure_induction with
       | mem u hu =>
         rcases hu with rfl | rfl
         · exact ⟨1, 0, by simp⟩
@@ -180,13 +185,13 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
   have : Finite Q := Finite.of_surjective phi1 hphi1
   let c0 : M n := x n * y n * (x n)⁻¹ * (y n)⁻¹
   have hc0 : c0 ∈ commutator (M n) :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+    commutator_mem_commutator (mem_top _) (mem_top _)
   let sec : Q → M n := Quotient.out
   have hconj_eq : ∀ g : M n, g * c0 * g⁻¹ = sec (pi g) * c0 * (sec (pi g))⁻¹ := by
     intro g
     have hq : pi (sec (pi g)) = pi g := Quotient.out_eq (pi g)
     have hd : (sec (pi g))⁻¹ * g ∈ commutator (M n) := by
-      rw [← QuotientGroup.eq_one_iff]
+      rw [← eq_one_iff]
       change pi ((sec (pi g))⁻¹ * g) = 1
       rw [map_mul, map_inv, hq, inv_mul_cancel]
     set d := (sec (pi g))⁻¹ * g
@@ -200,19 +205,19 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
           = sec (pi g) * (d * c0 * d⁻¹) * (sec (pi g))⁻¹ := by group
       _ = sec (pi g) * c0 * (sec (pi g))⁻¹ := by rw [hdc]
   let S : Set (M n) := Set.range fun r : Q => sec r * c0 * (sec r)⁻¹
-  have hcomm_eq : commutator (M n) = Subgroup.closure S := by
+  have hcomm_eq : commutator (M n) = closure S := by
     apply le_antisymm
-    · let N : Subgroup (M n) := Subgroup.closure S
+    · let N : Subgroup (M n) := closure S
       have hN_normal : N.Normal := by
         constructor
         intro z hz g
-        induction hz using Subgroup.closure_induction with
+        induction hz using closure_induction with
         | mem u hu =>
           rcases hu with ⟨r, rfl⟩
           have h1 : g * (sec r * c0 * (sec r)⁻¹) * g⁻¹ = (g * sec r) * c0 * (g * sec r)⁻¹ := by
             group
           rw [h1, hconj_eq (g * sec r)]
-          exact Subgroup.subset_closure ⟨pi (g * sec r), rfl⟩
+          exact subset_closure ⟨pi (g * sec r), rfl⟩
         | one => simp
         | mul a b _ _ ha hb =>
           have h1 : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
@@ -223,25 +228,25 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
           rw [h1]
           exact N.inv_mem ha
       have hcomm_quot : ∀ a b : M n ⧸ N, a * b = b * a := by
-        let qN : M n →* M n ⧸ N := QuotientGroup.mk' N
+        let qN : M n →* M n ⧸ N := mk' N
         have hxy : qN (x n) * qN (y n) = qN (y n) * qN (x n) := by
           have hc0N : c0 ∈ N := by
             have hc0_eq : c0 = (1 : M n) * c0 * (1 : M n)⁻¹ := by group
             rw [hc0_eq, hconj_eq 1]
-            exact Subgroup.subset_closure ⟨pi 1, rfl⟩
-          have h1 : qN c0 = 1 := (QuotientGroup.eq_one_iff _).mpr hc0N
+            exact subset_closure ⟨pi 1, rfl⟩
+          have h1 : qN c0 = 1 := (eq_one_iff _).mpr hc0N
           calc
             qN (x n) * qN (y n) = qN c0 * (qN (y n) * qN (x n)) := by
               simp only [c0, map_mul, map_inv]; group
             _ = qN (y n) * qN (x n) := by rw [h1, one_mul]
         intro a b
-        obtain ⟨ga, rfl⟩ := QuotientGroup.mk'_surjective _ a
-        obtain ⟨gb, rfl⟩ := QuotientGroup.mk'_surjective _ b
+        obtain ⟨ga, rfl⟩ := mk'_surjective _ a
+        obtain ⟨gb, rfl⟩ := mk'_surjective _ b
         have hga := mem_closure_x_y n ga
-        have hgb : ∀ w : M n, w ∈ Subgroup.closure {x n, y n} →
+        have hgb : ∀ w : M n, w ∈ closure {x n, y n} →
             qN (x n) * qN w = qN w * qN (x n) ∧ qN (y n) * qN w = qN w * qN (y n) := by
           intro w hw
-          induction hw using Subgroup.closure_induction with
+          induction hw using closure_induction with
           | mem u hu =>
             rcases hu with rfl | rfl
             · exact ⟨rfl, hxy.symm⟩
@@ -273,7 +278,7 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
                   rw [map_inv]; group
                 _ = (qN u)⁻¹ * (qN (y n) * qN u) * (qN u)⁻¹ := by rw [hu.2]
                 _ = qN u⁻¹ * qN (y n) := by rw [map_inv]; group
-        induction hga using Subgroup.closure_induction with
+        induction hga using closure_induction with
         | mem u hu =>
           rcases hu with rfl | rfl
           · exact (hgb gb (mem_closure_x_y n gb)).1
@@ -291,39 +296,39 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
             qN u⁻¹ * qN gb = (qN u)⁻¹ * (qN gb * qN u) * (qN u)⁻¹ := by rw [map_inv]; group
             _ = (qN u)⁻¹ * (qN u * qN gb) * (qN u)⁻¹ := by rw [hu]
             _ = qN gb * qN u⁻¹ := by rw [map_inv]; group
-      rw [_root_.commutator_eq_closure, Subgroup.closure_le]
+      rw [_root_.commutator_eq_closure, closure_le]
       rintro _ ⟨a, b, rfl⟩
       rw [commutatorElement_def]
       change a * b * a⁻¹ * b⁻¹ ∈ N
-      rw [← QuotientGroup.eq_one_iff (N := N)]
-      have hc := hcomm_quot (QuotientGroup.mk' N a) (QuotientGroup.mk' N b)
+      rw [← eq_one_iff (N := N)]
+      have hc := hcomm_quot (mk' N a) (mk' N b)
       calc
-        QuotientGroup.mk' N (a * b * a⁻¹ * b⁻¹)
-            = (QuotientGroup.mk' N a * QuotientGroup.mk' N b) *
-                (QuotientGroup.mk' N a)⁻¹ * (QuotientGroup.mk' N b)⁻¹ := by
+        mk' N (a * b * a⁻¹ * b⁻¹)
+            = (mk' N a * mk' N b) *
+                (mk' N a)⁻¹ * (mk' N b)⁻¹ := by
               simp [map_mul, map_inv]
-        _ = (QuotientGroup.mk' N b * QuotientGroup.mk' N a) *
-                (QuotientGroup.mk' N a)⁻¹ * (QuotientGroup.mk' N b)⁻¹ := by rw [hc]
+        _ = (mk' N b * mk' N a) *
+                (mk' N a)⁻¹ * (mk' N b)⁻¹ := by rw [hc]
         _ = 1 := by group
-    · rw [Subgroup.closure_le]
+    · rw [closure_le]
       rintro _ ⟨r, rfl⟩
-      exact (Subgroup.commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem c0 hc0 (sec r)
+      exact (commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem c0 hc0 (sec r)
   let : CommGroup (commutator (M n)) :=
     { (inferInstance : Group (commutator (M n))) with
       mul_comm := fun a b => Subtype.ext (commutator_comm n a.2 b.2) }
   let : Fintype Q := Fintype.ofFinite Q
   let gen : Q → commutator (M n) := fun r =>
-    ⟨sec r * c0 * (sec r)⁻¹, (Subgroup.commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem c0 hc0 (sec r)⟩
+    ⟨sec r * c0 * (sec r)⁻¹, (commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem c0 hc0 (sec r)⟩
   let psi : (Q → Fin n) → commutator (M n) := fun f => ∏ r : Q, gen r ^ (f r : ℕ)
   have hgen_pow : ∀ r : Q, gen r ^ n = 1 := fun r => by
     ext; simp [gen, pow_n_eq_one]
   have hpsi : Function.Surjective psi := by
     intro ⟨c, hc⟩
-    have hc' : c ∈ Subgroup.closure S := hcomm_eq ▸ hc
-    have hmem : ∀ (u : M n) (hu : u ∈ Subgroup.closure S),
+    have hc' : c ∈ closure S := hcomm_eq ▸ hc
+    have hmem : ∀ (u : M n) (hu : u ∈ closure S),
         ∃ f : Q → Fin n, psi f = ⟨u, hcomm_eq.symm ▸ hu⟩ := by
       intro u hu
-      induction hu using Subgroup.closure_induction with
+      induction hu using closure_induction with
       | mem z hz =>
         rcases hz with ⟨r0, rfl⟩
         classical
@@ -350,7 +355,7 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
         obtain ⟨fa, hfa⟩ := iha
         obtain ⟨fb, hfb⟩ := ihb
         refine ⟨fun r => ⟨((fa r : ℕ) + (fb r : ℕ)) % n, Nat.mod_lt _ hn⟩, ?_⟩
-        have hmul : (⟨a * b, hcomm_eq.symm ▸ (Subgroup.closure S).mul_mem ha hb⟩ : commutator (M n)) =
+        have hmul : (⟨a * b, hcomm_eq.symm ▸ (closure S).mul_mem ha hb⟩ : commutator (M n)) =
             ⟨a, hcomm_eq.symm ▸ ha⟩ * ⟨b, hcomm_eq.symm ▸ hb⟩ := rfl
         rw [hmul, ← hfa, ← hfb]
         dsimp only [psi]
@@ -362,7 +367,7 @@ private lemma finite_M (n : ℕ) (hn : 1 ≤ n) : Finite (M n) := by
       | inv a ha iha =>
         obtain ⟨fa, hfa⟩ := iha
         refine ⟨fun r => ⟨((fa r : ℕ) * (n - 1)) % n, Nat.mod_lt _ hn⟩, ?_⟩
-        have hinv : (⟨a⁻¹, hcomm_eq.symm ▸ (Subgroup.closure S).inv_mem ha⟩ : commutator (M n)) =
+        have hinv : (⟨a⁻¹, hcomm_eq.symm ▸ (closure S).inv_mem ha⟩ : commutator (M n)) =
             (⟨a, hcomm_eq.symm ▸ ha⟩ : commutator (M n))⁻¹ := rfl
         rw [hinv, ← hfa]
         have hmul1 : psi (fun r => ⟨((fa r : ℕ) * (n - 1)) % n, Nat.mod_lt _ hn⟩) * psi fa = 1 := by
@@ -386,28 +391,28 @@ private lemma nontrivial_M (n : ℕ) (hn : 2 ≤ n) : Nontrivial (M n) := by
   have : NeZero n := ⟨by omega⟩
   have : Nontrivial (ZMod n) := ZMod.nontrivial_iff.mpr (by omega)
   let phi : M n →* Multiplicative (ZMod n) :=
-    liftM n (fun i => if i = 0 then Multiplicative.ofAdd 1 else Multiplicative.ofAdd 0)
+    liftM n (fun i => if i = 0 then ofAdd 1 else ofAdd 0)
       (by
-        rw [derivedSeries_succ, derivedSeries_one, Subgroup.commutator_eq_bot_iff_le_centralizer]
+        rw [derivedSeries_succ, derivedSeries_one, commutator_eq_bot_iff_le_centralizer]
         intro a _ b _
         exact mul_comm b a)
       (fun h => by
-        obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective h
-        change Multiplicative.ofAdd (n • a) = 1
+        obtain ⟨a, rfl⟩ := ofAdd.surjective h
+        change ofAdd (n • a) = 1
         rw [nsmul_eq_mul, (ZMod.natCast_eq_zero_iff n n).mpr dvd_rfl, zero_mul]
         rfl)
   refine ⟨⟨x n, 1, fun h => ?_⟩⟩
   have h1 : phi (x n) = phi 1 := congrArg phi h
-  have h2 : phi (x n) = Multiplicative.ofAdd (1 : ZMod n) := by
+  have h2 : phi (x n) = ofAdd (1 : ZMod n) := by
     dsimp [phi]
     rw [liftM_x]
     rfl
   rw [map_one] at h1
   rw [h2] at h1
-  exact one_ne_zero (Multiplicative.ofAdd.injective (h1.trans rfl))
+  exact one_ne_zero (ofAdd.injective (h1.trans rfl))
 
 private lemma center_ne_bot_of_prime_pow (n : ℕ) (hn : 2 ≤ n) (hpp : IsPrimePow n) :
-    Subgroup.center (M n) ≠ ⊥ := by
+    center (M n) ≠ ⊥ := by
   rw [isPrimePow_nat_iff] at hpp
   obtain ⟨p, k, hp, _, hpk⟩ := hpp
   have : Fact p.Prime := ⟨hp⟩
@@ -416,7 +421,7 @@ private lemma center_ne_bot_of_prime_pow (n : ℕ) (hn : 2 ≤ n) (hpp : IsPrime
   have hpG : IsPGroup p (M n) :=
     IsPGroup.of_pow (n := k) (fun g => ⟨1, by simpa [hpk] using pow_n_eq_one n g⟩)
   have hnt := hpG.center_nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt
+  exact (nontrivial_iff_ne_bot _).mp hnt
 
 private structure Heis (p : ℕ) where
   a : ZMod p
@@ -481,21 +486,21 @@ private lemma heis_pow_p (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (u : Heis p) :
 
 private lemma heis_derived_two (p : ℕ) : derivedSeries (Heis p) 2 = ⊥ := by
   let proj : Heis p →* Multiplicative (ZMod p × ZMod p) :=
-    { toFun := fun u => Multiplicative.ofAdd (u.a, u.b)
+    { toFun := fun u => ofAdd (u.a, u.b)
       map_one' := rfl
       map_mul' := fun u v => rfl }
   have hcomm_ker : commutator (Heis p) ≤ proj.ker := by
-    rw [_root_.commutator_eq_closure, Subgroup.closure_le]
+    rw [_root_.commutator_eq_closure, closure_le]
     rintro _ ⟨u, v, rfl⟩
     rw [commutatorElement_def]
     change proj (u * v * u⁻¹ * v⁻¹) = 1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_comm (proj u) (proj v)]
     group
-  rw [derivedSeries_succ, derivedSeries_one, Subgroup.commutator_eq_bot_iff_le_centralizer]
+  rw [derivedSeries_succ, derivedSeries_one, commutator_eq_bot_iff_le_centralizer]
   intro u hu v hv
   have huv : u ∈ proj.ker := hcomm_ker hu
-  have hua : u.a = 0 := congrArg Prod.fst (Multiplicative.ofAdd.injective huv)
-  have hub : u.b = 0 := congrArg Prod.snd (Multiplicative.ofAdd.injective huv)
+  have hua : u.a = 0 := congrArg Prod.fst (ofAdd.injective huv)
+  have hub : u.b = 0 := congrArg Prod.snd (ofAdd.injective huv)
   rw [heis_mul, heis_mul]
   apply heis_ext
   · simp [hua]
@@ -540,7 +545,7 @@ private noncomputable def sylowA (n p e : ℕ) : Subgroup (M n) where
 private lemma sylowA_normal (n p e : ℕ) : (sylowA n p e).Normal := by
   constructor
   intro a ha g
-  refine ⟨(Subgroup.commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem a ha.1 g, ?_⟩
+  refine ⟨(commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem a ha.1 g, ?_⟩
   rw [conj_pow, ha.2, mul_one, mul_inv_cancel]
 
 private noncomputable def conjA (n p e : ℕ) : M n →* MulAut (sylowA n p e) where
@@ -554,7 +559,7 @@ private noncomputable def conjA (n p e : ℕ) : M n →* MulAut (sylowA n p e) w
   map_mul' g h := by ext a; simp [mul_assoc]
 
 private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬IsPrimePow n) :
-    Subgroup.center (M n) ≠ ⊥ := by
+    center (M n) ≠ ⊥ := by
   obtain ⟨p, hp, hp2, hpdvd⟩ := odd_prime_factor_of_not_prime_pow n hn hnpp
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (M n) := finite_M n (by omega)
@@ -578,7 +583,7 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
     dsimp [pi]; rw [liftM_y]; rfl
   let cxy : M n := x n * y n * (x n)⁻¹ * (y n)⁻¹
   have hcxy_comm : cxy ∈ commutator (M n) :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+    commutator_mem_commutator (mem_top _) (mem_top _)
   have hpi_cxy : pi cxy = ⟨0, 0, 1⟩ := by
     simp only [cxy, map_mul, map_inv, hpi_x, hpi_y, heis_mul, heis_inv, XH, YH]
     apply heis_ext <;> ring
@@ -593,9 +598,9 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
   have hconjA_comm : ∀ g h : M n, ∀ a : A, cA (g * h) a = cA (h * g) a := by
     intro g h a
     have hd : g * h * g⁻¹ * h⁻¹ ∈ commutator (M n) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top h)
+      commutator_mem_commutator (mem_top g) (mem_top h)
     have hha : h * g * a.1 * (h * g)⁻¹ ∈ commutator (M n) :=
-      (Subgroup.commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem a.1 a.2.1 (h * g)
+      (commutator_normal (⊤ : Subgroup (M n)) ⊤).conj_mem a.1 a.2.1 (h * g)
     ext
     dsimp [cA, conjA]
     have hcomm := commutator_comm n hd hha
@@ -621,7 +626,7 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
       rw [map_prod]
       refine Finset.prod_congr rfl fun j _ => ?_
       change (cA u) (cA (u ^ (i : ℕ) * v ^ (j : ℕ)) c0) = _
-      rw [← MulAut.mul_apply, ← map_mul]
+      rw [← mul_apply, ← map_mul]
       have hpow_i : u * u ^ (i : ℕ) = u ^ ((i + 1 : Fin m) : ℕ) := by
         rw [Fin.val_add, Fin.val_one', ← pow_succ']
         conv_lhs => rw [← Nat.div_add_mod ((i : ℕ) + 1) m, pow_add, pow_mul, hu_pow, one_pow,
@@ -642,9 +647,9 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
         cA (u ^ (i : ℕ) * v ^ ((j + 1 : Fin m) : ℕ)) c0 := by
       intro j
       change (cA v) (cA (u ^ (i : ℕ) * v ^ (j : ℕ)) c0) = _
-      rw [← MulAut.mul_apply, ← map_mul, ← mul_assoc]
-      rw [map_mul, MulAut.mul_apply, hconjA_comm v (u ^ (i : ℕ)),
-        ← MulAut.mul_apply, ← map_mul, mul_assoc]
+      rw [← mul_apply, ← map_mul, ← mul_assoc]
+      rw [map_mul, mul_apply, hconjA_comm v (u ^ (i : ℕ)),
+        ← mul_apply, ← map_mul, mul_assoc]
       have hpow_j : v * v ^ (j : ℕ) = v ^ ((j + 1 : Fin m) : ℕ) := by
         rw [Fin.val_add, Fin.val_one', ← pow_succ']
         conv_lhs => rw [← Nat.div_add_mod ((j : ℕ) + 1) m, pow_add, pow_mul, hv_pow, one_pow,
@@ -707,9 +712,9 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
   have hB_stab : ∀ g ∈ ({x n, y n} : Set (M n)), ∀ b : B, cA g b.1 ∈ B := by
     intro g hg b
     have hgu : cA g (cA u b.1) = cA u (cA g b.1) := by
-      rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul, hconjA_comm g u]
+      rw [← mul_apply, ← map_mul, ← mul_apply, ← map_mul, hconjA_comm g u]
     have hgv : cA g (cA v b.1) = cA v (cA g b.1) := by
-      rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul, hconjA_comm g v]
+      rw [← mul_apply, ← map_mul, ← mul_apply, ← map_mul, hconjA_comm g v]
     have hbu : cA u b.1 = b.1 := b.2.1
     have hbv : cA v b.1 = b.1 := b.2.2
     refine ⟨?_, ?_⟩
@@ -720,9 +725,9 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
   have hB_stab_inv : ∀ g ∈ ({x n, y n} : Set (M n)), ∀ b : B, cA g⁻¹ b.1 ∈ B := by
     intro g hg b
     have hgu : cA g⁻¹ (cA u b.1) = cA u (cA g⁻¹ b.1) := by
-      rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul, hconjA_comm g⁻¹ u]
+      rw [← mul_apply, ← map_mul, ← mul_apply, ← map_mul, hconjA_comm g⁻¹ u]
     have hgv : cA g⁻¹ (cA v b.1) = cA v (cA g⁻¹ b.1) := by
-      rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul, hconjA_comm g⁻¹ v]
+      rw [← mul_apply, ← map_mul, ← mul_apply, ← map_mul, hconjA_comm g⁻¹ v]
     have hbu : cA u b.1 = b.1 := b.2.1
     have hbv : cA v b.1 = b.1 := b.2.2
     refine ⟨?_, ?_⟩
@@ -735,17 +740,17 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
       invFun := fun b => ⟨cA g⁻¹ b.1, hB_stab_inv g hg b⟩
       left_inv := fun b => Subtype.ext (by
         change (cA g⁻¹) ((cA g) b.1) = b.1
-        rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one, MulAut.one_apply])
+        rw [← mul_apply, ← map_mul, inv_mul_cancel, map_one, one_apply])
       right_inv := fun b => Subtype.ext (by
         change (cA g) ((cA g⁻¹) b.1) = b.1
-        rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply])
+        rw [← mul_apply, ← map_mul, mul_inv_cancel, map_one, one_apply])
       map_mul' := fun b1 b2 => Subtype.ext (map_mul (cA g) b1.1 b2.1) }
   let sx : MulAut B := restrictB (x n) (by simp)
   let sy : MulAut B := restrictB (y n) (by simp)
   have hsxy : sx * sy = sy * sx := by
     ext b
     dsimp [sx, sy, restrictB]
-    rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul]
+    rw [← mul_apply, ← map_mul, ← mul_apply, ← map_mul]
     exact congrArg Subtype.val (hconjA_comm (x n) (y n) b.1)
   have hsx_pow : sx ^ (p ^ e) = 1 := by
     ext b
@@ -753,10 +758,10 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', MulAut.mul_apply, pow_succ', map_mul, MulAut.mul_apply]
+        rw [pow_succ', mul_apply, pow_succ', map_mul, mul_apply]
         change cA (x n) ((sx ^ k) b).1 = cA (x n) (cA (x n ^ k) b.1)
         rw [ih]
-    rw [hpow, MulAut.one_apply]
+    rw [hpow, one_apply]
     exact congrArg Subtype.val b.2.1
   have hsy_pow : sy ^ (p ^ e) = 1 := by
     ext b
@@ -764,16 +769,16 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', MulAut.mul_apply, pow_succ', map_mul, MulAut.mul_apply]
+        rw [pow_succ', mul_apply, pow_succ', map_mul, mul_apply]
         change cA (y n) ((sy ^ k) b).1 = cA (y n) (cA (y n ^ k) b.1)
         rw [ih]
-    rw [hpow, MulAut.one_apply]
+    rw [hpow, one_apply]
     exact congrArg Subtype.val b.2.2
-  let P : Subgroup (MulAut B) := Subgroup.closure {sx, sy}
+  let P : Subgroup (MulAut B) := closure {sx, sy}
   have hP_comm : ∀ α ∈ P, ∀ β ∈ P, α * β = β * α := by
     have hgen_comm : ∀ α ∈ P, α * sx = sx * α ∧ α * sy = sy * α := by
       intro α hα
-      induction hα using Subgroup.closure_induction with
+      induction hα using closure_induction with
       | mem z hz =>
         rcases hz with rfl | rfl
         · exact ⟨rfl, hsxy⟩
@@ -790,7 +795,7 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
             _ = a⁻¹ * (a * sy) * a⁻¹ := by rw [← ha.2]
             _ = sy * a⁻¹ := by group⟩
     intro α hα β hβ
-    induction hβ using Subgroup.closure_induction with
+    induction hβ using closure_induction with
     | mem z hz =>
       rcases hz with rfl | rfl
       · exact (hgen_comm α hα).1
@@ -804,8 +809,8 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
         _ = a⁻¹ * α := by group
   have hpP : IsPGroup p P := by
     refine IsPGroup.of_pow (n := e) (fun ⟨σ, hσ⟩ => ⟨1, Subtype.ext ?_⟩)
-    simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-    induction hσ using Subgroup.closure_induction with
+    simp only [pow_one, coe_pow, OneMemClass.coe_one]
+    induction hσ using closure_induction with
     | mem z hz =>
       rcases hz with rfl | rfl
       · exact hsx_pow
@@ -823,12 +828,12 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
     hpP.exists_fixed_point_of_prime_dvd_card_of_fixed_point B hdvdB
       (a := (1 : B)) (fun (σ : P) => σ.1.map_one)
   have hzx : x n * z.1.1 * (x n)⁻¹ = z.1.1 := by
-    have hfix := hz_fix ⟨sx, Subgroup.subset_closure (by simp)⟩
+    have hfix := hz_fix ⟨sx, subset_closure (by simp)⟩
     exact congrArg (fun t : B => t.1.1) hfix
   have hzy : y n * z.1.1 * (y n)⁻¹ = z.1.1 := by
-    have hfix := hz_fix ⟨sy, Subgroup.subset_closure (by simp)⟩
+    have hfix := hz_fix ⟨sy, subset_closure (by simp)⟩
     exact congrArg (fun t : B => t.1.1) hfix
-  have hz_center : z.1.1 ∈ Subgroup.center (M n) :=
+  have hz_center : z.1.1 ∈ center (M n) :=
     mem_center_of_comm_x_y n
       (by calc z.1.1 * x n = (x n * z.1.1 * (x n)⁻¹) * x n := by rw [hzx]
         _ = x n * z.1.1 := by group)
@@ -836,7 +841,7 @@ private lemma center_ne_bot_of_not_prime_pow (n : ℕ) (hn : 2 ≤ n) (hnpp : ¬
         _ = y n * z.1.1 := by group)
   have hz_ne1 : z.1.1 ≠ 1 := fun h => hz_ne (by ext; exact h.symm)
   intro hbot
-  rw [hbot, Subgroup.mem_bot] at hz_center
+  rw [hbot, mem_bot] at hz_center
   exact hz_ne1 hz_center
 
 end OMA
