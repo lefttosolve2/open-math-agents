@@ -2721,40 +2721,45 @@ private theorem odd_of_single_factor {z r : ℕ} (hr : r.Prime) (hz : 0<z) (d : 
   have two : ¬2≤z.factorization r := fun h => dd ((hr.pow_dvd_iff_le_factorization hz.ne').mpr h)
   exact Nat.odd_iff.mpr (by omega)
 
-/-- A single pair on the sixth-power circle and two primes of simple
-valuation certify both possible orientations of its legs. -/
-private theorem sixth_circle_certificate {p m X Y U V R S : ℕ} (hp : p.Prime) (op : p ≠ 2)
-    (circle : 0<X ∧ 0<Y ∧ ¬p ∣ X ∧ X^2+Y^2=(p^6)^2)
+/-- Simple prime factors of the two legs on the circle of radius p^(2k)
+certify both orientations against a direction of radius p^m. -/
+private theorem prime_power_circle_certificate {p k m X Y U V R S : ℕ} (hp : p.Prime) (op : p ≠ 2)
+    (hk : 0<k) (circle : 0<X ∧ 0<Y ∧ ¬p ∣ X ∧ X^2+Y^2=(p^(k*2))^2)
     (base : 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2)
     (first : R.Prime ∧ R%2=1 ∧ R ∣ X ∧ ¬R^2 ∣ X ∧ ¬R ∣ U ∧ ¬R ∣ V ∧ ¬(R:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)
     (second : S.Prime ∧ S%2=1 ∧ S ∣ Y ∧ ¬S^2 ∣ Y ∧ ¬S ∣ U ∧ ¬S ∣ V ∧ 2 ∣ Y)
-    (z w : ℕ) (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^3)^2)^2) :
+    (z w : ℕ) (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^k)^2)^2) :
     ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
       Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2) := by
   obtain ⟨hx,hy,px,xy⟩ := circle
   obtain ⟨hv,hu,cu,uv⟩ := base
-  have t : z^2+w^2=(p^6)^2 := by simpa only [← pow_mul] using tri
-  have pz := prime_circle_unit hp (by decide : 0<6) co t
+  have t : z^2+w^2=(p^(k*2))^2 := by simpa only [pow_mul] using tri
+  have pz := prime_circle_unit hp (by omega : 0<k*2) co t
   rcases prime_power_leg_pair_unique hp op pz px hz hw hx hy t xy with ⟨rfl,_⟩|⟨rfl,_⟩
   · obtain ⟨pr,od,d,dd,ru,rv,dif⟩ := first
     exact ⟨_,_,R,hv,hu,cu,uv,pr,Nat.odd_iff.mpr od,odd_of_single_factor pr hz d dd,ru,rv,fun _ => dif⟩
   · obtain ⟨pr,od,d,dd,su,sv,ev⟩ := second
     exact ⟨_,_,S,hv,hu,cu,uv,pr,Nat.odd_iff.mpr od,odd_of_single_factor pr hz d dd,su,sv,fun h => (h ev).elim⟩
 
-private theorem primitive_cubic_from_certificates {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (hg : a^2+b^2+c^2=(p^3*q)^2)
-    (witness : ∀ m : ℕ, m=1 ∨ m=2 → ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^3)^2)^2 →
+private theorem primitive_from_circle_certificates {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hk : 0<k) (small : k≤7) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1)
+    (hg : a^2+b^2+c^2=(p^k*q)^2)
+    (witness : ∀ m : ℕ, 0 < m → m < k → ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^k)^2)^2 →
       ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
         Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
   by_cases ne : p=q
   · subst q
-    exact no_prime_power_body hp 4 _ _ _ box (by simpa only [pow_succ p 3] using hg)
-  have hit := prime_power_times_prime_hits hp hq ne (by decide) box prim hg
+    exact no_prime_power_body hp (k+1) _ _ _ box (by simpa only [pow_succ] using hg)
+  have hit := prime_power_times_prime_hits hp hq ne hk box prim hg
   obtain ⟨u,v,w,sm,co,dw,_,diag⟩ := orient_divisible_edge hp box prim hit hg
-  obtain ⟨qu,qv,full⟩ := partial_edge_small_exponent hp hq ne (by decide) (by decide) sm co dw diag
-  by_cases two : p^2 ∣ w
-  · exact exclude_edge_from_witness hp hq ne (by decide : 0<2) (by decide : 0<1) rfl sm co two full qu qv diag (witness 1 (Or.inl rfl))
-  · exact exclude_edge_from_witness hp hq ne (by decide : 0<1) (by decide : 0<2) rfl sm co (by simpa using dw) two qu qv diag (witness 2 (Or.inr rfl))
+  obtain ⟨qu,qv,full⟩ := partial_edge_small_exponent hp hq ne hk small sm co dw diag
+  let t := w.factorization p
+  have valuation (j : ℕ) : p^j ∣ w ↔ j≤t := hp.pow_dvd_iff_le_factorization sm.2.2.1.ne'
+  have ht : 0<t := (valuation 1).mp (by simpa using dw)
+  have lt : t<k := lt_of_not_ge (fun h => full ((valuation k).mpr h))
+  exact exclude_edge_from_witness hp hq ne ht (by omega : 0<k-t) (by omega) sm co
+    ((valuation t).mpr le_rfl) (fun h => (Nat.not_succ_le_self t) ((valuation (t+1)).mp h))
+    qu qv diag (witness (k-t) (by omega) (by omega))
 
 private theorem gaussian_re_cube (g : GaussianInt) : (g^3).re=g.re*(g.re^2-3*g.im^2) := by
   rw [pow_succ g 2,Zsqrtd.re_mul,gaussian_re_double,gaussian_im_double]; ring
@@ -2831,7 +2836,8 @@ theorem no_prime_cubic_or_fourth_times_prime {p q k a b c : ℕ} (hp : p.Prime) 
   have p4 := diagonal_prime_mod_four (i := k) (j := 1) hp hq box (by simpa using hg)
   have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
       (e : x^2+y^2+z^2=(p^3*q)^2) : False :=
-    primitive_cubic_from_certificates hp hq sm co e (fun _ hm _ _ => cubic_circle_witness hp p4 hm)
+    primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+      (fun _ _ _ _ _ => cubic_circle_witness hp p4 (by omega))
   rcases hk with rfl|rfl
   · obtain ⟨x,y,z,k,l,sm,co,hk,k3,hl,l1,e⟩ := primitive_two_prime_subbox (i := 3) (j := 1) hp hq box (by simpa using hg)
     have one : l=1 := by omega
@@ -2845,6 +2851,31 @@ theorem no_prime_cubic_or_fourth_times_prime {p q k a b c : ℕ} (hp : p.Prime) 
     exact cubic sm co e
 
 set_option maxRecDepth 4000 in
+/-- No perfect cuboid, at any scale, has body diagonal 5^5 times a prime. -/
+theorem no_five_fifth_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (5^5*q)^2 := by
+  intro hg
+  have hp : Nat.Prime 5 := by decide
+  obtain ⟨x,y,z,k,l,sm,co,hk,k5,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 5) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 by omega) with rfl|rfl|lower|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm e
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm e
+  apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+  intro m hm lt
+  -- The absolute legs of (3+4i)^10 have simple factors 479 and 19 respectively.
+  -- Compare with the absolute legs of (3+4i)^m for each residual exponent.
+  rcases (show m=1 ∨ m=2 ∨ m=3 ∨ m=4 by omega) with rfl|rfl|rfl|rfl
+  · apply prime_power_circle_certificate (X := 9653287) (Y := 1476984) (R := 479) (S := 19) (U := 3) (V := 4) <;> decide
+  · apply prime_power_circle_certificate (X := 9653287) (Y := 1476984) (R := 479) (S := 19) (U := 7) (V := 24) <;> decide
+  · apply prime_power_circle_certificate (X := 9653287) (Y := 1476984) (R := 479) (S := 19) (U := 117) (V := 44) <;> decide
+  · apply prime_power_circle_certificate (X := 9653287) (Y := 1476984) (R := 479) (S := 19) (U := 527) (V := 336) <;> decide
+
+set_option maxRecDepth 4000 in
 /-- For the first three primes equal to one modulo four the cubic and
 fourth-power families are excluded even after arbitrary scaling. -/
 theorem no_small_prime_cubic_or_fourth {p q k a b c : ℕ} (sp : p=5 ∨ p=13 ∨ p=17) (hq : q.Prime)
@@ -2853,18 +2884,19 @@ theorem no_small_prime_cubic_or_fourth {p q k a b c : ℕ} (sp : p=5 ∨ p=13 �
   have hp : p.Prime := by rcases sp with rfl|rfl|rfl <;> decide
   have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
       (diag : x^2+y^2+z^2=(p^3*q)^2) : False := by
-    apply primitive_cubic_from_certificates hp hq sm co diag
-    intro m hm
+    apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co diag
+    intro m hm lt
+    have cases : m=1 ∨ m=2 := by omega
     rcases sp with rfl|rfl|rfl
-    · rcases hm with rfl|rfl
-      · apply sixth_circle_certificate (X := 11753) (Y := 10296) (U := 3) (V := 4) (R := 23) (S := 11) <;> decide
-      · apply sixth_circle_certificate (X := 11753) (Y := 10296) (U := 7) (V := 24) (R := 23) (S := 11) <;> decide
-    · rcases hm with rfl|rfl
-      · apply sixth_circle_certificate (X := 3455641) (Y := 3369960) (U := 5) (V := 12) (R := 71) (S := 11) <;> decide
-      · apply sixth_circle_certificate (X := 3455641) (Y := 3369960) (U := 119) (V := 120) (R := 71) (S := 11) <;> decide
-    · rcases hm with rfl|rfl
-      · apply sixth_circle_certificate (X := 23647519) (Y := 4839120) (U := 15) (V := 8) (R := 191) (S := 11) <;> decide
-      · apply sixth_circle_certificate (X := 23647519) (Y := 4839120) (U := 161) (V := 240) (R := 191) (S := 11) <;> decide
+    · rcases cases with rfl|rfl
+      · apply prime_power_circle_certificate (X := 11753) (Y := 10296) (U := 3) (V := 4) (R := 23) (S := 11) <;> decide
+      · apply prime_power_circle_certificate (X := 11753) (Y := 10296) (U := 7) (V := 24) (R := 23) (S := 11) <;> decide
+    · rcases cases with rfl|rfl
+      · apply prime_power_circle_certificate (X := 3455641) (Y := 3369960) (U := 5) (V := 12) (R := 71) (S := 11) <;> decide
+      · apply prime_power_circle_certificate (X := 3455641) (Y := 3369960) (U := 119) (V := 120) (R := 71) (S := 11) <;> decide
+    · rcases cases with rfl|rfl
+      · apply prime_power_circle_certificate (X := 23647519) (Y := 4839120) (U := 15) (V := 8) (R := 191) (S := 11) <;> decide
+      · apply prime_power_circle_certificate (X := 23647519) (Y := 4839120) (U := 161) (V := 240) (R := 191) (S := 11) <;> decide
   rcases hk with rfl|rfl
   · obtain ⟨x,y,z,k,l,sm,co,hk,k3,hl,l1,e⟩ := primitive_two_prime_subbox (i := 3) (j := 1) hp hq box (by simpa using hg)
     have one : l=1 := by omega
