@@ -1,7 +1,4 @@
 import OMAStatements.S_mo_107539
-import Mathlib
-
-namespace OMA.P_mo_107539
 
 open FirstOrder OMA.S_mo_107539
 
@@ -32,8 +29,7 @@ private theorem rationalHolds (K : Type) [Field K] :
   simp [CountableSentence.Holds, rationalSentence, Language.Formula.realize_equal,
     realizeNat, realizeInt, Prod.exists]
 
-theorem main : ∃ s : CountableSentence,
-    ∀ (K : Type) [Field K] [CharZero K], s.Holds K ↔ Nonempty (ℚ ≃+* K) := by
+theorem OMA.solution : type_of% @OMA.S_mo_107539.main := by
   refine ⟨rationalSentence, ?_⟩
   intro K _ _
   rw [rationalHolds]
@@ -50,15 +46,8 @@ theorem main : ∃ s : CountableSentence,
     obtain ⟨q, rfl⟩ := e.surjective x
     have hd : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
     have heq : (q.den : ℚ) * q = (q.num : ℚ) := by
-      simpa [mul_comm] using ((div_eq_iff hd).mp q.num_div_den).symm
+      exact (mul_comm _ _).trans (((div_eq_iff hd).mp q.num_div_den).symm)
     refine ⟨q.num, q.den - 1, ?_⟩
     have hden : q.den - 1 + 1 = q.den := by have := q.den_pos; omega
     rw [hden]
-    have hmap := congrArg (fun z : ℚ => e z) heq
-    change e ((q.den : ℚ) * q) = e (q.num : ℚ) at hmap
-    rw [map_mul, map_natCast, map_intCast] at hmap
-    exact hmap
-
-end OMA.P_mo_107539
-
-theorem OMA.solution : type_of% @OMA.S_mo_107539.main := OMA.P_mo_107539.main
+    simpa only [map_mul, map_natCast, map_intCast] using congrArg (fun z : ℚ => e z) heq
