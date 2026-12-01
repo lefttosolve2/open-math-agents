@@ -3,7 +3,19 @@ import Mathlib
 
 namespace GenVN
 
-open Finset Real
+
+instance neZeroOfFactPrime (q : ℕ) [Fact q.Prime] : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
+
+/-- The 4-term pattern sum. -/
+def Ψ {q : ℕ} [NeZero q] (g₀ g₁ g₂ f : ZMod q → ℝ) (u₀ u₁ u₂ u₃ : ZMod q) : ℝ :=
+  ∑ x : ZMod q, ∑ d : ZMod q,
+    g₀ (x + u₀ * d) * g₁ (x + u₁ * d) * g₂ (x + u₂ * d) * f (x + u₃ * d)
+
+/-- The 4-term `U^3` sum over `ZMod q`. -/
+def Φ {q : ℕ} [NeZero q] (f : ZMod q → ℝ) : ℝ :=
+  ∑ x : ZMod q, ∑ a : ZMod q, ∑ b : ZMod q, ∑ c : ZMod q,
+    f x * f (x + a) * f (x + b) * f (x + a + b) *
+    f (x + c) * f (x + a + c) * f (x + b + c) * f (x + a + b + c)
 
 /-- One-step Cauchy-Schwarz elimination of a bounded factor `g i x` from a linear-form sum on `ZMod q`. -/
 lemma elim_one_factor {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
@@ -59,24 +71,18 @@ lemma elim_one_factor {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
 
 lemma abs_mul_le_one {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
   rw [abs_mul]
-  calc |a| * |b| ≤ 1 * 1 := mul_le_mul ha hb (abs_nonneg _) zero_le_one
-    _ = 1 := one_mul 1
+  nlinarith [abs_nonneg a, abs_nonneg b]
 
 /-- Generalized von Neumann `U^3` inequality for 4-term linear patterns on `ZMod q` (`q` prime). -/
 lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
     (h0 : u₃ - u₀ ≠ 0) (h1 : u₃ - u₁ ≠ 0) (h2 : u₃ - u₂ ≠ 0)
     (g₀ g₁ g₂ f : ZMod q → ℝ)
     (hg₀ : ∀ x, |g₀ x| ≤ 1) (hg₁ : ∀ x, |g₁ x| ≤ 1) (hg₂ : ∀ x, |g₂ x| ≤ 1) :
-    (∑ x : ZMod q, ∑ d : ZMod q,
-        g₀ (x + u₀ * d) * g₁ (x + u₁ * d) * g₂ (x + u₂ * d) * f (x + u₃ * d)) ^ 8 ≤
+    (Ψ g₀ g₁ g₂ f u₀ u₁ u₂ u₃) ^ 8 ≤
       (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-          f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-          f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by
-  haveI : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
+        Φ f := by
   have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
-  let T : ℝ := ∑ x : ZMod q, ∑ d : ZMod q,
-    g₀ (x + u₀ * d) * g₁ (x + u₁ * d) * g₂ (x + u₂ * d) * f (x + u₃ * d)
+  let T : ℝ := Ψ g₀ g₁ g₂ f u₀ u₁ u₂ u₃
   -- Step 1: Shift x ↦ x - u₀ * d and eliminate g₀
   let G₁ (h₁ x : ZMod q) : ℝ := g₁ x * g₁ (x + (u₁ - u₀) * h₁)
   let G₂ (h₁ x : ZMod q) : ℝ := g₂ x * g₂ (x + (u₂ - u₀) * h₁)
@@ -87,7 +93,7 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
     have hT : T = ∑ _i : Unit, ∑ x : ZMod q, ∑ d : ZMod q,
         g₀ x * (g₁ (x + (u₁ - u₀) * d) * g₂ (x + (u₂ - u₀) * d) * f (x + (u₃ - u₀) * d)) := by
       simp only [Finset.univ_unique, Finset.sum_singleton]
-      dsimp only [T]
+      dsimp only [T, Ψ]
       rw [Finset.sum_comm]
       trans ∑ d : ZMod q, ∑ x : ZMod q,
           g₀ x * (g₁ (x + (u₁ - u₀) * d) * g₂ (x + (u₂ - u₀) * d) * f (x + (u₃ - u₀) * d))
@@ -194,9 +200,7 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       rw [b3]
     rwa [hEq] at hel
   -- Step 4: Evaluate S₃ = q * U^3(f) by reindexing x and scaling h₁, h₂, h₃ by units
-  have hS₃ : S₃ = (q : ℝ) * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-      f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-      f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by
+  have hS₃ : S₃ = (q : ℝ) * Φ f := by
     have hd_drop : S₃ = (q : ℝ) * ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q,
         F₃ h₁ h₂ h₃ x := by
       dsimp only [S₃]
@@ -238,10 +242,9 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       ring
     rw [hre]
     -- Move x to outermost sum
-    trans ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃)
+    trans Φ f
     · symm
+      dsimp only [Φ]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun k₁ _ => ?_
       rw [Finset.sum_comm]
@@ -264,16 +267,11 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       _ ≤ (q : ℝ) ^ 8 * ((q : ℝ) ^ 3 * S₃) := mul_le_mul_of_nonneg_left hStep3 (by positivity)
       _ = (q : ℝ) ^ 11 * S₃ := by ring
   rw [hS₃] at hT8
-  calc T ^ 8 ≤ (q : ℝ) ^ 11 * ((q : ℝ) * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃)) := hT8
-    _ = (q : ℝ) ^ 12 * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by ring
+  calc T ^ 8 ≤ (q : ℝ) ^ 11 * ((q : ℝ) * Φ f) := hT8
+    _ = (q : ℝ) ^ 12 * Φ f := by ring
 
 lemma zmod_nat_ne_zero {q : ℕ} [Fact q.Prime] {m : ℕ} (hm0 : 0 < m) (hmq : m < q) :
     (m : ZMod q) ≠ 0 := by
-  haveI : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
   intro h
   have hval := congrArg ZMod.val h
   rw [ZMod.val_natCast_of_lt hmq, ZMod.val_zero] at hval
@@ -286,10 +284,7 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
     let f : ZMod q → ℝ := fun x => (if x ∈ E then (1 : ℝ) else 0) - α
     ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 ≤
       (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  have : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
+        Φ f := by
   have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
   intro α f
   let ind : ZMod q → ℝ := fun x => if x ∈ E then (1 : ℝ) else 0
@@ -365,18 +360,13 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
       rw [h0, h1, h2, h3]
       ring
     rw [hcomb, hlast, add_zero]
-  let U3 : ℝ := ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-    f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-    f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)
+  let U3 : ℝ := Φ f
   have h1ne : (1 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 1) (by omega) (by omega)
-    simpa using h
+    simpa using zmod_nat_ne_zero (m := 1) (by omega) (by omega)
   have h2ne : (2 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 2) (by omega) (by omega)
-    simpa using h
+    simpa using zmod_nat_ne_zero (m := 2) (by omega) (by omega)
   have h3ne : (3 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 3) (by omega) (by omega)
-    simpa using h
+    simpa using zmod_nat_ne_zero (m := 3) (by omega) (by omega)
   have hA0 : A0 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
     gvN_4 q 1 2 3 0
       (by simp [h1ne]) (by simp [h2ne]) (by simp [h3ne])
@@ -413,9 +403,9 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
     have m1 : |A1| ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
     have m2 : |A2| ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
     linarith
+  have hpow : ∀ x : ℝ, |x| ^ 8 = x ^ 8 := fun x => by
+    rw [show (8 : ℕ) = 2 * 4 by norm_num, pow_mul, sq_abs, pow_mul]
   have hM8 : M ^ 8 ≤ (q : ℝ) ^ 12 * U3 := by
-    have hpow : ∀ x : ℝ, |x| ^ 8 = x ^ 8 := fun x => by
-      rw [show |x| ^ 8 = (|x| ^ 2) ^ 4 by ring, sq_abs]; ring
     rcases le_total |A1| |A2| with h12 | h21
     · have hmax2 : max |A1| |A2| = |A2| := max_eq_right h12
       rcases le_total |A0| |A2| with h02 | h20
@@ -431,11 +421,7 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
         rw [hM_eq, hpow]; exact hA0
   have h8 : ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 ≤ (3 * M) ^ 8 := by
     have hle : |(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ≤ 3 * M := le_trans habs_le hsum_le
-    have hp := pow_le_pow_left₀ (abs_nonneg _) hle 8
-    rwa [show |(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ^ 8 =
-        (|(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ^ 2) ^ 4 by ring, sq_abs,
-      show (((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 2) ^ 4 =
-        ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 by ring] at hp
+    simpa only [hpow] using pow_le_pow_left₀ (abs_nonneg _) hle 8
   calc ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8
       ≤ (3 * M) ^ 8 := h8
     _ = (3 : ℝ) ^ 8 * M ^ 8 := by ring
