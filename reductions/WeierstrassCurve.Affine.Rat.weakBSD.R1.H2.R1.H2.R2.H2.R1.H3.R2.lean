@@ -45,7 +45,7 @@ theorem main : H1 → H2 →
   obtain ⟨n, hn⟩ := h2 E L r hL hr hr2
   refine ⟨n, fun y hy ↦ ?_⟩
   have h2n1 : 2 ^ (n + 1) • y = 0 := by
-    rw [pow_succ', mul_nsmul, hy, hx2]
+    rw [pow_succ', mul_smul, hy, hx2]
   have hzero : 2 ^ n • y = 0 := hn y ⟨n + 1, h2n1⟩
   rw [hy] at hzero
   exact hx0 hzero
