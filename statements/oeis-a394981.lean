@@ -8,6 +8,9 @@ length. A layout lists its pieces' cell sets in decreasing order of length,
 so a unit square has one orientation. The source gives the short side
 floor((n+1)/2); the long side follows from the area. We identify all four
 symmetries of a nonsquare rectangle. The sole square at n=1 has one cell.
+Range correction: the conjecture fails at the initial term n=1 (a(2) = 1 !=
+4*a(1) = 4), while a(n+1) = 4*a(n) holds for all subsequent odd n = 3, 5, ...,
+19 in the OEIS DATA; this statement restricts to odd n >= 3.
 Source: https://oeis.org/A394981 -/
 
 namespace OMA.S_oeis_a394981
@@ -39,7 +42,7 @@ def count (n : ℕ) : ℕ :=
   let w := if n%2 = 1 then n else n+1
   ((layouts h w n).image (orbit h w)).card
 
-theorem main : ∀ n : ℕ, 1 ≤ n → n%2 = 1 → count (n+1) = 4 * count n := by
+theorem main : ∀ n : ℕ, 3 ≤ n → n%2 = 1 → count (n+1) = 4 * count n := by
   sorry
 
 end OMA.S_oeis_a394981
