@@ -32,14 +32,16 @@ private lemma P {p m : ℕ} (hp : p.Prime) (hd : p ∣ m) (hw : ω m = 1) : ∃ 
   obtain rfl := (Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow hd)
   exact ⟨_, rfl⟩
 
+private lemma Q {m : ℕ} (h : 1 < m) : 0 < ω m ∧ 0 < ω (m + 1) ∧ 0 < ω (m + 2) := by
+  refine ⟨?_, ?_, ?_⟩ <;> exact cardDistinctFactors_pos.mpr (by omega)
+
 private lemma S {a b : ℕ} (h : 2 ^ a < 2 ^ b) : 2 * 2 ^ a ≤ 2 ^ b := by
   rw [← pow_succ']
   exact Nat.pow_le_pow_right (by norm_num) ((Nat.pow_lt_pow_iff_right (by norm_num)).1 h)
 
 private lemma B {m : ℕ} (hm : 2 ≤ m) (h : ω m + ω (m + 1) < 3) :
     ∃ a : ℕ, m ≤ 2 ^ a ∧ 2 ^ a ≤ m + 1 := by
-  have := cardDistinctFactors_pos.mpr (show 1 < m by omega)
-  have := cardDistinctFactors_pos.mpr (show 1 < m + 1 by omega)
+  have := Q (show 1 < m by omega)
   by_cases he : 2 ∣ m
   · obtain ⟨a, ha⟩ := P Nat.prime_two he (by omega : ω m = 1)
     exact ⟨a, by omega, by omega⟩
@@ -48,9 +50,7 @@ private lemma B {m : ℕ} (hm : 2 ≤ m) (h : ω m + ω (m + 1) < 3) :
 
 private lemma TR (m : ℕ) (hm : 32 ≤ m) : 4 ≤ ω m + ω (m + 1) + ω (m + 2) := by
   by_contra! h
-  have := cardDistinctFactors_pos.mpr (show 1 < m by omega)
-  have := cardDistinctFactors_pos.mpr (show 1 < m + 1 by omega)
-  have := cardDistinctFactors_pos.mpr (show 1 < m + 2 by omega)
+  have := Q (show 1 < m by omega)
   by_cases he : 2 ∣ m
   · obtain ⟨a,ha⟩ := P Nat.prime_two he (by omega : ω m = 1)
     obtain ⟨b,hb⟩ := P Nat.prime_two (by omega : 2 ∣ m+2) (by omega : ω (m+2)=1)
@@ -60,12 +60,12 @@ private lemma TR (m : ℕ) (hm : 32 ≤ m) : 4 ≤ ω m + ω (m + 1) + ω (m + 2
   have ha4 : 4 ≤ a := by
     by_contra! hs
     interval_cases a <;> omega
-  have h16 := M16 ha4
+  have := M16 ha4
   rcases M2 a with hmod | hmod
   · obtain ⟨b,hb⟩ := P Nat.prime_three (by omega : 3 ∣ m) (by omega : ω m=1)
     rcases M3 b with hh | hh | hh | hh <;> omega
   · obtain ⟨b,hb⟩ := P Nat.prime_three (by omega : 3 ∣ m+2) (by omega : ω (m+2)=1)
-    have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 5) (Nat.dvd_of_mod_eq_zero (show 2 ^ a % 5 = 0 by rcases M3 b with hh | hh | hh | hh <;> omega))
+    have := Nat.prime_five.dvd_of_dvd_pow (Nat.dvd_of_mod_eq_zero (show 2 ^ a % 5 = 0 by rcases M3 b with hh | hh | hh | hh <;> omega))
     omega
 
 private def T (n k : ℕ) := ∑ i ∈ range k, ω (n+i)
@@ -74,16 +74,15 @@ private lemma CB (k n : ℕ) (hn : 32 ≤ n) (hs : k ≤ n) : k + (k-1)/2 ≤ T 
   induction k using Nat.strong_induction_on generalizing n with
   | h k ih =>
     by_cases hsmall : k < 4
-    · have := cardDistinctFactors_pos.mpr (show 1 < n by omega)
-      have := cardDistinctFactors_pos.mpr (show 1 < n + 1 by omega)
+    · have := Q (show 1 < n by omega)
       have := TR n hn
       interval_cases k <;> simp [T, sum_range_succ] <;> omega
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-    have hi := ih j (by omega) (n+2) (by omega) (by omega)
-    have hi' := ih j (by omega) n hn (by omega)
-    have r : T n (j+2) = T n j + ω (n+j) + ω (n+j+1) := by
+    have := ih j (by omega) (n+2) (by omega) (by omega)
+    have := ih j (by omega) n hn (by omega)
+    have : T n (j+2) = T n j + ω (n+j) + ω (n+j+1) := by
       simp [T, sum_range_succ, Nat.add_assoc]
-    have l : T n (j+2) = ω n + ω (n+1) + T (n+2) j := by
+    have : T n (j+2) = ω n + ω (n+1) + T (n+2) j := by
       simp [T, sum_range_succ', add_comm, add_left_comm, add_assoc]
     by_cases hg : 3 ≤ ω n + ω (n+1)
     · omega
@@ -109,10 +108,9 @@ theorem OMA.solution : type_of% @Erdos890.erdos_890.variants.liminf_lower_bound 
   filter_upwards [eventually_ge_atTop (max 32 k)] with n hn
   have h := CB k n ((le_max_left _ _).trans hn) ((le_max_right _ _).trans hn)
   have := PB k
-  have hreal : (k : ℝ) + (π k : ℝ) - 1 ≤ ∑ i ∈ range k, (ω (n+i) : ℝ) := by
-    have h' : (k : ℝ) + (π k : ℝ) ≤ (∑ i ∈ range k, (ω (n+i) : ℝ)) + 1 := by
-      exact_mod_cast (by unfold T at h; omega)
-    linarith
+  have hreal : (k : ℝ) + π k - 1 ≤ ∑ i ∈ range k, (ω (n+i) : ℝ) := by
+    linarith [show (k : ℝ) + π k ≤ (∑ i ∈ range k, (ω (n+i) : ℝ)) + 1 by
+      exact_mod_cast (by unfold T at h; omega)]
   simp only [← Nat.cast_sum] at hreal ⊢
   simpa only [EReal.coe_sub, EReal.coe_add, EReal.coe_one, EReal.coe_natCast] using
     (EReal.coe_le_coe_iff.mpr hreal)
