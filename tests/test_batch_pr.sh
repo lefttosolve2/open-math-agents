@@ -370,4 +370,5 @@ run || rc=$?
 unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive"
 [[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "head moved between attempts: rc $rc"
 jq -r .body "$fx/comment.json" | grep -qF 'changed while it was checked' || fail "moved-between-attempts report"
+bash "$here/tests/test_batch_credit_queue.sh"
 echo "batch pull requests: all checks passed"
