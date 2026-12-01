@@ -754,41 +754,41 @@ private theorem force_31 {P : Finset ℕ} (hV : ValidP P)
   · by_cases h127 : 127 ∈ P
     · exact reject_leaf hV [3, 5, 7, 19, 37, 127] [13, 31] 262
         [(7, 1777), (37, 8287), (127, 1777)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
     · exact reject_leaf hV [3, 5, 7, 19, 37] [13, 31, 127] 85
         [(7, 223), (37, 8287)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
   · by_cases h127 : 127 ∈ P
     · exact reject_leaf hV [3, 5, 7, 19, 127] [13, 31, 37] 32
         [(7, 223), (19, 151), (127, 1777)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
     · exact reject_leaf hV [3, 5, 7, 19] [13, 31, 37, 127] 25
         [(7, 223), (19, 151)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
 
 private theorem force_223 {P : Finset ℕ} (hV : ValidP P)
     (h3 : 3 ∈ P) (h5 : 5 ∈ P) (h7 : 7 ∈ P) (h13 : 13 ∉ P) (h19 : 19 ∈ P) (h31 : 31 ∈ P) :
@@ -799,70 +799,70 @@ private theorem force_223 {P : Finset ℕ} (hV : ValidP P)
     · by_cases h1213 : 1213 ∈ P
       · exact reject_leaf hV [3, 5, 7, 19, 31, 433, 607, 1213] [13, 223] 557
           [(433, 3463), (1213, 130000)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
       · exact reject_leaf hV [3, 5, 7, 19, 31, 433, 607] [13, 223, 1213] 381
           [(433, 3463), (607, 19423)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
     · exact reject_leaf hV [3, 5, 7, 19, 31, 433] [13, 223, 607] 234
         [(19, 16453), (433, 3463)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
   · by_cases h607 : 607 ∈ P
     · by_cases h991 : 991 ∈ P
       · exact reject_leaf hV [3, 5, 7, 19, 31, 607, 991] [13, 223, 433] 254
           [(7, 3583), (607, 1213), (991, 7927)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
       · exact reject_leaf hV [3, 5, 7, 19, 31, 607] [13, 223, 433, 991] 202
           [(7, 3583), (31, 3967), (607, 1213)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
     · by_cases h991 : 991 ∈ P
       · exact reject_leaf hV [3, 5, 7, 19, 31, 991] [13, 223, 433, 607] 179
           [(7, 1063), (19, 1063), (991, 7927)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
       · exact reject_leaf hV [3, 5, 7, 19, 31] [13, 223, 433, 607, 991] 151
           [(7, 1063), (19, 1063), (31, 3967)] [4111, 8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
 
 private theorem force_607_or_991 {P : Finset ℕ} (hV : ValidP P)
     (h3 : 3 ∈ P) (h5 : 5 ∈ P) (h7 : 7 ∈ P) (h13 : 13 ∉ P) (h19 : 19 ∈ P)
@@ -876,49 +876,49 @@ private theorem force_607_or_991 {P : Finset ℕ} (hV : ValidP P)
       · by_cases h7933 : 7933 ∈ P
         · exact reject_leaf hV [3, 5, 7, 19, 31, 223, 1783, 3967, 4111, 7933] [13, 607, 991] 1093
             [(19, 19531), (1783, 130000), (4111, 8221), (7933, 63463)] [8191, 16447]
-            (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+            (by intro p hp; simp at hp
                 rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-            (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+            (by intro p hp; simp at hp
                 rcases hp with rfl | rfl | rfl <;> assumption)
             (by decide)
-            (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-            (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+            (by simp [beta]; norm_num)
+            (by simp [beta, B, tailConst]; norm_num)
         · exact reject_leaf hV [3, 5, 7, 19, 31, 223, 1783, 3967, 4111] [13, 607, 991, 7933] 961
             [(19, 19531), (1783, 130000), (3967, 126943), (4111, 8221)] [8191, 16447]
-            (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+            (by intro p hp; simp at hp
                 rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-            (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+            (by intro p hp; simp at hp
                 rcases hp with rfl | rfl | rfl | rfl <;> assumption)
             (by decide)
-            (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-            (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+            (by simp [beta]; norm_num)
+            (by simp [beta, B, tailConst]; norm_num)
       · exact reject_leaf hV [3, 5, 7, 19, 31, 223, 1783, 3967] [13, 607, 991, 4111] 778
           [(19, 19531), (1783, 130000), (3967, 7933)] [8191, 16447]
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-          (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+          (by intro p hp; simp at hp
               rcases hp with rfl | rfl | rfl | rfl <;> assumption)
           (by decide)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-          (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+          (by simp [beta]; norm_num)
+          (by simp [beta, B, tailConst]; norm_num)
     · exact reject_leaf hV [3, 5, 7, 19, 31, 223, 1783] [13, 607, 991, 3967] 650
         [(19, 19531), (31, 63487), (1783, 130000)] [4111, 8191, 16447]
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-        (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        (by intro p hp; simp at hp
             rcases hp with rfl | rfl | rfl | rfl <;> assumption)
         (by decide)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-        (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+        (by simp [beta]; norm_num)
+        (by simp [beta, B, tailConst]; norm_num)
   · exact reject_leaf hV [3, 5, 7, 19, 31, 223] [13, 607, 991, 1783] 476
       [(19, 19531), (31, 3967), (223, 130000)] [4111, 8191, 16447]
-      (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      (by intro p hp; simp at hp
           rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-      (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      (by intro p hp; simp at hp
           rcases hp with rfl | rfl | rfl | rfl <;> assumption)
       (by decide)
-      (by simp only [List.map, List.prod_cons, List.prod_nil, beta]; norm_num)
-      (by simp only [List.map, List.prod_cons, List.prod_nil, beta, B, tailConst]; norm_num)
+      (by simp [beta]; norm_num)
+      (by simp [beta, B, tailConst]; norm_num)
 
 end Erdos1052H1Support
 
