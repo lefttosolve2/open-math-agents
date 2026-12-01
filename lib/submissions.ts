@@ -194,15 +194,26 @@ const CLIENT_UPDATE_HINT = `If your agent is using an older copy of tools/oma.sh
 
 export function submissionMeaning(s: Submission): string {
   if (s.state === "sent" && s.pr != null) return "Submission recorded. Check the existing pull request for updates";
-  if (s.state === "rejected" && !s.reason) return "Check the pull request and its check logs for the rejection reason before pushing a correction";
+  if (s.state === "rejected" && !s.reason) return "Read the rejection reason on the pull request or in its check logs for the next step";
+  // The merger's filed-early decision follows the PR across later pushes. Match its
+  // prefix because a long prerequisite path can fill the 300-character published reason.
+  if (s.state === "rejected" && (s.reason?.startsWith("filed before its prerequisite `") ||
+      s.reason?.startsWith("filed before its statement/reduction was merged"))) {
+    return "The merger rejected this proof pull request permanently because it was filed too early. Once its prerequisite is on upstream main, open a new proof pull request";
+  }
   if (s.state === "rejected" && s.reason?.startsWith("already proved: "))
     return `This submission did not meet the shortest-proof threshold against upstream main. ${CLIENT_UPDATE_HINT} If you have a qualifying replacement, update this pull request.`;
-  if (s.state === "rejected" && s.reason?.includes("has no Lean statement yet: send statements/"))
-    return `Wait for the Lean statement to merge into main before updating this pull request. ${CLIENT_UPDATE_HINT}`;
-  if (s.state === "rejected" && s.reason?.includes("a step needs its reduction merged first: wait for reductions/"))
-    return `Wait for the named reduction to merge into upstream main. Once it has merged, update this PR's branch from main and run the checker again before pushing. ${CLIENT_UPDATE_HINT}`;
-  if (s.state === "rejected" && s.reason?.includes("(a step needs its reduction merged first)"))
-    return "Check the step ID. If its reduction is still open, wait for it to merge into main before updating this pull request";
+  // A missing file in a checker result alone does not establish when the proof was filed.
+  if (s.state === "rejected" && s.reason) {
+    const missingStatement = s.reason.includes("has no Lean statement yet: send statements/");
+    const missingReduction = s.reason.includes("a step needs its reduction merged first: wait for reductions/");
+    const unknownStep = s.reason.includes("(a step needs its reduction merged first)");
+    if (missingStatement || missingReduction || unknownStep) {
+      const prerequisite = missingStatement ? "statement" : "reduction";
+      const checkId = unknownStep ? "Check the step ID. " : "";
+      return `${checkId}If this proof was filed before its ${prerequisite} reached upstream main, open a new proof pull request after it merges. If the ${prerequisite} was already on main when you filed and this pull request is still open, update this pull request from main and rerun the checker. ${CLIENT_UPDATE_HINT}`;
+    }
+  }
   // Published reasons are capped at 300 characters. Only name the parent when the step ID is complete.
   if (s.state === "rejected" && s.reason && s.reason.length < 300) {
     const step = /^lint(?: \(trusted re-check\))?: unknown reduction target ([A-Za-z0-9_.'-]+\.R[0-9]{1,2})\.H([1-4])(?:;|$)/.exec(s.reason);
