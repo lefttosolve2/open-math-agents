@@ -6,20 +6,20 @@ open Set Metric MeasureTheory OMA.S_mo_134407
 
 /-! ### Section 1: Elementary planar coordinates, determinant, volume, and convex geometry -/
 
-private lemma mkPlane_zero (x y : ℝ) : (mkPlane x y).ofLp 0 = x := rfl
-private lemma mkPlane_one (x y : ℝ) : (mkPlane x y).ofLp 1 = y := rfl
+private lemma q0 (x y : ℝ) : (mkPlane x y).ofLp 0 = x := rfl
+private lemma q3 (x y : ℝ) : (mkPlane x y).ofLp 1 = y := rfl
 
-private lemma plane_inner_eq (x y : Plane) :
+private lemma q4 (x y : Plane) :
     inner ℝ x y = x.ofLp 0 * y.ofLp 0 + x.ofLp 1 * y.ofLp 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, Fin.sum_univ_two, mul_comm]
 
-private lemma plane_norm_sq (x : Plane) :
+private lemma q5 (x : Plane) :
     ‖x‖ ^ 2 = (x.ofLp 0) ^ 2 + (x.ofLp 1) ^ 2 := by
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
   simp [Fin.sum_univ_two]
 
-private lemma plane_ext {x y : Plane} (h0 : x.ofLp 0 = y.ofLp 0) (h1 : x.ofLp 1 = y.ofLp 1) :
+private lemma q6 {x y : Plane} (h0 : x.ofLp 0 = y.ofLp 0) (h1 : x.ofLp 1 = y.ofLp 1) :
     x = y := by
   apply (EuclideanSpace.equiv (Fin 2) ℝ).injective
   ext i
@@ -27,131 +27,131 @@ private lemma plane_ext {x y : Plane} (h0 : x.ofLp 0 = y.ofLp 0) (h1 : x.ofLp 1 
   · exact h0
   · exact h1
 
-private noncomputable def planeDet (u v : Plane) : ℝ :=
+private noncomputable def q7 (u v : Plane) : ℝ :=
   u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0
 
-private lemma planeDet_abs_le (u v : Plane) :
-    |planeDet u v| ≤ ‖u‖ * ‖v‖ := by
-  have hsq : (planeDet u v) ^ 2 ≤ (‖u‖ * ‖v‖) ^ 2 := by
-    rw [mul_pow, plane_norm_sq u, plane_norm_sq v]
-    unfold planeDet
+private lemma q8 (u v : Plane) :
+    |q7 u v| ≤ ‖u‖ * ‖v‖ := by
+  have hsq : (q7 u v) ^ 2 ≤ (‖u‖ * ‖v‖) ^ 2 := by
+    rw [mul_pow, q5 u, q5 v]
+    unfold q7
     nlinarith [sq_nonneg (u.ofLp 0 * v.ofLp 0 + u.ofLp 1 * v.ofLp 1)]
   exact abs_le_of_sq_le_sq hsq (mul_nonneg (norm_nonneg u) (norm_nonneg v))
 
-private lemma closedBall_subset_triangle {A B C : Plane}
-    (hD : 0 < planeDet (B - A) (C - A)) :
+private lemma q9 {A B C : Plane}
+    (hD : 0 < q7 (B - A) (C - A)) :
     let a := ‖B - C‖
     let b := ‖C - A‖
     let c := ‖A - B‖
     let I := (a / (a + b + c)) • A + (b / (a + b + c)) • B + (c / (a + b + c)) • C
-    Metric.closedBall I (planeDet (B - A) (C - A) / (a + b + c)) ⊆
+    Metric.closedBall I (q7 (B - A) (C - A) / (a + b + c)) ⊆
       convexHull ℝ ({A, B, C} : Set Plane) := by
   intro a b c I
   have ha_pos : 0 < a := by
     dsimp only [a]
     rw [norm_pos_iff, sub_ne_zero]
     intro hBC; subst hBC
-    have : planeDet (B - A) (B - A) = 0 := by unfold planeDet; ring
+    have : q7 (B - A) (B - A) = 0 := by unfold q7; ring
     linarith
   have hb_pos : 0 < b := by
     dsimp only [b]
     rw [norm_pos_iff, sub_ne_zero]
     intro hCA; subst hCA
-    have : planeDet (B - C) (C - C) = 0 := by unfold planeDet; simp
+    have : q7 (B - C) (C - C) = 0 := by unfold q7; simp
     linarith
   have hc_pos : 0 < c := by
     dsimp only [c]
     rw [norm_pos_iff, sub_ne_zero]
     intro hAB; subst hAB
-    have : planeDet (A - A) (C - A) = 0 := by unfold planeDet; simp
+    have : q7 (A - A) (C - A) = 0 := by unfold q7; simp
     linarith
   set P : ℝ := a + b + c
   have hP_pos : 0 < P := by positivity
-  set D : ℝ := planeDet (B - A) (C - A)
+  set D : ℝ := q7 (B - A) (C - A)
   set r : ℝ := D / P
   intro x hx
   rw [Metric.mem_closedBall, dist_eq_norm] at hx
   -- Signed areas of sub-triangles (x, B, C), (x, C, A), (x, A, B)
-  have hdet_I_AB : planeDet (B - A) (I - A) = c * r := by
+  have hdet_I_AB : q7 (B - A) (I - A) = c * r := by
     have hIA : I - A = (b / P) • (B - A) + (c / P) • (C - A) := by
       dsimp only [I]
-      apply plane_ext <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
+      apply q6 <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
     rw [hIA]
-    unfold planeDet
+    unfold q7
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     have hcalc : (B - A).ofLp 0 * (b / P * (B - A).ofLp 1 + c / P * (C - A).ofLp 1) -
         (B - A).ofLp 1 * (b / P * (B - A).ofLp 0 + c / P * (C - A).ofLp 0) =
-        c * (planeDet (B - A) (C - A) / P) := by
-      unfold planeDet; field_simp [hP_pos.ne']; ring
+        c * (q7 (B - A) (C - A) / P) := by
+      unfold q7; field_simp [hP_pos.ne']; ring
     exact hcalc
-  have hdet_I_BC : planeDet (C - B) (I - B) = a * r := by
+  have hdet_I_BC : q7 (C - B) (I - B) = a * r := by
     have hIB : I - B = (a / P) • (A - B) + (c / P) • (C - B) := by
       dsimp only [I]
-      apply plane_ext <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
+      apply q6 <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
     rw [hIB]
-    unfold planeDet
+    unfold q7
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     have hcalc : (C - B).ofLp 0 * (a / P * (A - B).ofLp 1 + c / P * (C - B).ofLp 1) -
         (C - B).ofLp 1 * (a / P * (A - B).ofLp 0 + c / P * (C - B).ofLp 0) =
-        a * (planeDet (B - A) (C - A) / P) := by
-      unfold planeDet; simp; field_simp [hP_pos.ne']; ring
+        a * (q7 (B - A) (C - A) / P) := by
+      unfold q7; simp; field_simp [hP_pos.ne']; ring
     exact hcalc
-  have hdet_I_CA : planeDet (A - C) (I - C) = b * r := by
+  have hdet_I_CA : q7 (A - C) (I - C) = b * r := by
     have hIC : I - C = (a / P) • (A - C) + (b / P) • (B - C) := by
       dsimp only [I]
-      apply plane_ext <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
+      apply q6 <;> simp [P] <;> field_simp [hP_pos.ne'] <;> ring
     rw [hIC]
-    unfold planeDet
+    unfold q7
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     have hcalc : (A - C).ofLp 0 * (a / P * (A - C).ofLp 1 + b / P * (B - C).ofLp 1) -
         (A - C).ofLp 1 * (a / P * (A - C).ofLp 0 + b / P * (B - C).ofLp 0) =
-        b * (planeDet (B - A) (C - A) / P) := by
-      unfold planeDet; simp; field_simp [hP_pos.ne']; ring
+        b * (q7 (B - A) (C - A) / P) := by
+      unfold q7; simp; field_simp [hP_pos.ne']; ring
     exact hcalc
-  have h1 : 0 ≤ planeDet (B - A) (x - A) := by
-    have hsplit : planeDet (B - A) (x - A) = planeDet (B - A) (I - A) + planeDet (B - A) (x - I) := by
-      unfold planeDet; simp; ring
-    have hbd := planeDet_abs_le (B - A) (x - I)
+  have h1 : 0 ≤ q7 (B - A) (x - A) := by
+    have hsplit : q7 (B - A) (x - A) = q7 (B - A) (I - A) + q7 (B - A) (x - I) := by
+      unfold q7; simp; ring
+    have hbd := q8 (B - A) (x - I)
     have hnorm : ‖B - A‖ = c := by dsimp only [c]; rw [norm_sub_rev]
     rw [hnorm] at hbd
-    have hle : |planeDet (B - A) (x - I)| ≤ c * r :=
+    have hle : |q7 (B - A) (x - I)| ≤ c * r :=
       le_trans hbd (mul_le_mul_of_nonneg_left hx hc_pos.le)
     linarith [(abs_le.mp hle).1]
-  have h2 : 0 ≤ planeDet (C - B) (x - B) := by
-    have hsplit : planeDet (C - B) (x - B) = planeDet (C - B) (I - B) + planeDet (C - B) (x - I) := by
-      unfold planeDet; simp; ring
-    have hbd := planeDet_abs_le (C - B) (x - I)
+  have h2 : 0 ≤ q7 (C - B) (x - B) := by
+    have hsplit : q7 (C - B) (x - B) = q7 (C - B) (I - B) + q7 (C - B) (x - I) := by
+      unfold q7; simp; ring
+    have hbd := q8 (C - B) (x - I)
     have hnorm : ‖C - B‖ = a := by dsimp only [a]; rw [norm_sub_rev]
     rw [hnorm] at hbd
-    have hle : |planeDet (C - B) (x - I)| ≤ a * r :=
+    have hle : |q7 (C - B) (x - I)| ≤ a * r :=
       le_trans hbd (mul_le_mul_of_nonneg_left hx ha_pos.le)
     linarith [(abs_le.mp hle).1]
-  have h3 : 0 ≤ planeDet (A - C) (x - C) := by
-    have hsplit : planeDet (A - C) (x - C) = planeDet (A - C) (I - C) + planeDet (A - C) (x - I) := by
-      unfold planeDet; simp; ring
-    have hbd := planeDet_abs_le (A - C) (x - I)
+  have h3 : 0 ≤ q7 (A - C) (x - C) := by
+    have hsplit : q7 (A - C) (x - C) = q7 (A - C) (I - C) + q7 (A - C) (x - I) := by
+      unfold q7; simp; ring
+    have hbd := q8 (A - C) (x - I)
     have hnorm : ‖A - C‖ = b := by dsimp only [b]; rw [norm_sub_rev]
     rw [hnorm] at hbd
-    have hle : |planeDet (A - C) (x - I)| ≤ b * r :=
+    have hle : |q7 (A - C) (x - I)| ≤ b * r :=
       le_trans hbd (mul_le_mul_of_nonneg_left hx hb_pos.le)
     linarith [(abs_le.mp hle).1]
   -- Barycentric coordinates of x in triangle ABC
-  set α : ℝ := planeDet (C - B) (x - B) / D
-  set β : ℝ := planeDet (A - C) (x - C) / D
-  set γ : ℝ := planeDet (B - A) (x - A) / D
+  set α : ℝ := q7 (C - B) (x - B) / D
+  set β : ℝ := q7 (A - C) (x - C) / D
+  set γ : ℝ := q7 (B - A) (x - A) / D
   have hα : 0 ≤ α := div_nonneg h2 hD.le
   have hβ : 0 ≤ β := div_nonneg h3 hD.le
   have hγ : 0 ≤ γ := div_nonneg h1 hD.le
   have hsum : α + β + γ = 1 := by
     dsimp only [α, β, γ]
     field_simp [hD.ne']
-    dsimp only [D]; unfold planeDet; simp; ring
+    dsimp only [D]; unfold q7; simp; ring
   have hcomb : α • A + β • B + γ • C = x := by
-    apply plane_ext <;>
+    apply q6 <;>
     · dsimp only [α, β, γ]
       simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       field_simp [hD.ne']
-      dsimp only [D]; unfold planeDet; simp; ring
+      dsimp only [D]; unfold q7; simp; ring
   rw [mem_convexHull_iff_exists_fintype]
   refine ⟨Fin 3, inferInstance, ![α, β, γ], ![A, B, C], ?_, ?_, ?_, ?_⟩
   · intro i; fin_cases i <;> simpa using ‹_›
@@ -159,7 +159,7 @@ private lemma closedBall_subset_triangle {A B C : Plane}
   · intro i; fin_cases i <;> simp
   · simp [Fin.sum_univ_three, hcomb]
 
-private lemma volume_closedBall_plane (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
+private lemma w0 (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.closedBall x r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
   rw [EuclideanSpace.volume_closedBall]
   simp only [Fintype.card_fin, Nat.cast_ofNat]
@@ -169,7 +169,7 @@ private lemma volume_closedBall_plane (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
   rw [hgam, div_one, Real.sq_sqrt Real.pi_pos.le]
   rw [← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_mul (sq_nonneg r), mul_comm]
 
-private lemma volume_ball_plane (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
+private lemma w1 (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.ball x r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
   rw [EuclideanSpace.volume_ball]
   simp only [Fintype.card_fin, Nat.cast_ofNat]
@@ -179,7 +179,7 @@ private lemma volume_ball_plane (x : Plane) {r : ℝ} (hr : 0 ≤ r) :
   rw [hgam, div_one, Real.sq_sqrt Real.pi_pos.le]
   rw [← ENNReal.ofReal_pow hr, ← ENNReal.ofReal_mul (sq_nonneg r), mul_comm]
 
-private lemma isCompact_convexHull_plane {S : Set Plane} (hS : IsCompact S) :
+private lemma w2 {S : Set Plane} (hS : IsCompact S) :
     IsCompact (convexHull ℝ S) := by
   by_cases hne : S.Nonempty
   · obtain ⟨s0, hs0⟩ := hne
@@ -301,7 +301,7 @@ private lemma isCompact_convexHull_plane {S : Set Plane} (hS : IsCompact S) :
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, convexHull_empty]
     exact isCompact_empty
 
-private lemma mem_interior_segment_of_mem_interior {K : Set Plane} (hconv : Convex ℝ K)
+private lemma w3 {K : Set Plane} (hconv : Convex ℝ K)
     {p q : Plane} (hp : p ∈ interior K) (hq : q ∈ K) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) :
     (1 - t) • p + t • q ∈ interior K := by
   rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hp ⊢
@@ -324,7 +324,7 @@ private lemma mem_interior_segment_of_mem_interior {K : Set Plane} (hconv : Conv
   rw [hy_eq]
   exact hconv (hball hz_ball) hq h1mt.le ht0 (by ring)
 
-private lemma closure_interior_eq_of_convex_closed {K : Set Plane}
+private lemma w4 {K : Set Plane}
     (hclosed : IsClosed K) (hconv : Convex ℝ K) (hint : (interior K).Nonempty) :
     closure (interior K) = K := by
   refine Subset.antisymm (closure_minimal interior_subset hclosed) fun q hq => ?_
@@ -341,7 +341,7 @@ private lemma closure_interior_eq_of_convex_closed {K : Set Plane}
     have hx_int : x ∈ interior K := by
       have h1 : (1 - (1 - s)) • p + (1 - s) • q = x := by dsimp only [x]; congr 1; ring
       rw [← h1]
-      exact mem_interior_segment_of_mem_interior hconv hp hq (by linarith) (by linarith)
+      exact w3 hconv hp hq (by linarith) (by linarith)
     refine ⟨x, hx_int, ?_⟩
     rw [dist_eq_norm]
     have hdiff : q - x = s • (q - p) := by
@@ -353,7 +353,7 @@ private lemma closure_interior_eq_of_convex_closed {K : Set Plane}
       _ = ε / 2 := by field_simp [hpos.ne']
       _ < ε := by linarith
 
-private lemma supportFn_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
+private lemma w5 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
     ∃ x ∈ S, inner ℝ x u = supportFn S u ∧ ∀ y ∈ S, inner ℝ y u ≤ inner ℝ x u := by
   have hcont : Continuous (fun x : Plane => inner ℝ x u) := continuous_id.inner continuous_const
   obtain ⟨x, hxS, hmax⟩ := hcomp.exists_isMaxOn hne hcont.continuousOn
@@ -363,17 +363,17 @@ private lemma supportFn_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.
   · exact le_csSup ⟨inner ℝ x u, by rintro _ ⟨y, hy, rfl⟩; exact hmax hy⟩ ⟨x, hxS, rfl⟩
   · exact csSup_le (hne.image _) (by rintro _ ⟨y, hy, rfl⟩; exact hmax hy)
 
-private lemma inner_le_supportFn {S : Set Plane} (hcomp : IsCompact S) (u : Plane) {x : Plane}
+private lemma w6 {S : Set Plane} (hcomp : IsCompact S) (u : Plane) {x : Plane}
     (hx : x ∈ S) : inner ℝ x u ≤ supportFn S u := by
-  obtain ⟨m, _, hm_eq, hm_max⟩ := supportFn_attained hcomp ⟨x, hx⟩ u
+  obtain ⟨m, _, hm_eq, hm_max⟩ := w5 hcomp ⟨x, hx⟩ u
   rw [← hm_eq]
   exact hm_max x hx
 
-private lemma supportFn_convexHull {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
+private lemma w7 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
     supportFn (convexHull ℝ S) u = supportFn S u := by
-  have hK_comp : IsCompact (convexHull ℝ S) := isCompact_convexHull_plane hcomp
-  obtain ⟨xS, hxS, hS_eq, hS_max⟩ := supportFn_attained hcomp hne u
-  obtain ⟨xK, hxK, hK_eq, _⟩ := supportFn_attained hK_comp (hne.mono (subset_convexHull ℝ S)) u
+  have hK_comp : IsCompact (convexHull ℝ S) := w2 hcomp
+  obtain ⟨xS, hxS, hS_eq, hS_max⟩ := w5 hcomp hne u
+  obtain ⟨xK, hxK, hK_eq, _⟩ := w5 hK_comp (hne.mono (subset_convexHull ℝ S)) u
   refine le_antisymm ?_ ?_
   · rw [← hK_eq, ← hS_eq]
     rw [mem_convexHull_iff_exists_fintype] at hxK
@@ -387,23 +387,23 @@ private lemma supportFn_convexHull {S : Set Plane} (hcomp : IsCompact S) (hne : 
       _ = (∑ i : ι, w i) * inner ℝ xS u := (Finset.sum_mul _ _ _).symm
       _ = inner ℝ xS u := by rw [hw_sum, one_mul]
   · rw [← hS_eq]
-    exact inner_le_supportFn hK_comp u (subset_convexHull ℝ S hxS)
+    exact w6 hK_comp u (subset_convexHull ℝ S hxS)
 
-private lemma widthIn_convexHull {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
+private lemma w8 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
     widthIn (convexHull ℝ S) u = widthIn S u := by
   unfold widthIn
-  rw [supportFn_convexHull hcomp hne u, supportFn_convexHull hcomp hne (-u)]
+  rw [w7 hcomp hne u, w7 hcomp hne (-u)]
 
-private lemma widthIn_nonneg {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
+private lemma w9 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) (u : Plane) :
     0 ≤ widthIn S u := by
   obtain ⟨x, hx⟩ := hne
-  have h1 := inner_le_supportFn hcomp u hx
-  have h2 := inner_le_supportFn hcomp (-u) hx
+  have h1 := w6 hcomp u hx
+  have h2 := w6 hcomp (-u) hx
   rw [inner_neg_right] at h2
   unfold widthIn
   linarith
 
-private lemma supportFn_continuous {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
+private lemma e1 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
     Continuous (supportFn S) := by
   obtain ⟨R, hR⟩ := hcomp.isBounded.subset_closedBall (0 : Plane)
   have hR_nn : 0 ≤ max R 0 := le_max_right R 0
@@ -412,8 +412,8 @@ private lemma supportFn_continuous {S : Set Plane} (hcomp : IsCompact S) (hne : 
   rw [Real.dist_eq, abs_lt]
   have hle : ∀ u₁ u₂ : Plane, supportFn S u₁ - supportFn S u₂ ≤ max R 0 * ‖u₁ - u₂‖ := by
     intro u₁ u₂
-    obtain ⟨x, hxS, hx_eq, _⟩ := supportFn_attained hcomp hne u₁
-    have h2 := inner_le_supportFn hcomp u₂ hxS
+    obtain ⟨x, hxS, hx_eq, _⟩ := w5 hcomp hne u₁
+    have h2 := w6 hcomp u₂ hxS
     have hx_norm : ‖x‖ ≤ max R 0 := by
       have := hR hxS
       rw [Metric.mem_closedBall, dist_zero_right] at this
@@ -436,20 +436,20 @@ private lemma supportFn_continuous {S : Set Plane} (hcomp : IsCompact S) (hne : 
     linarith
   constructor <;> linarith
 
-private lemma widthIn_continuous {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
+private lemma e3 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
     Continuous (widthIn S) :=
-  (supportFn_continuous hcomp hne).add ((supportFn_continuous hcomp hne).comp continuous_neg)
+  (e1 hcomp hne).add ((e1 hcomp hne).comp continuous_neg)
 
 private lemma sphere_nonempty_plane : (Metric.sphere (0 : Plane) 1).Nonempty := by
   refine ⟨mkPlane 1 0, ?_⟩
   rw [Metric.mem_sphere, dist_zero_right]
-  have hsq : ‖mkPlane 1 0‖ ^ 2 = 1 := by rw [plane_norm_sq]; simp [mkPlane_zero, mkPlane_one]
+  have hsq : ‖mkPlane 1 0‖ ^ 2 = 1 := by rw [q5]; simp [q0, q3]
   nlinarith [norm_nonneg (mkPlane 1 0)]
 
-private lemma minWidth_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
+private lemma e4 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
     ∃ u : Plane, ‖u‖ = 1 ∧ widthIn S u = minWidth S ∧ ∀ v : Plane, ‖v‖ = 1 → minWidth S ≤ widthIn S v := by
   have hsph : IsCompact (Metric.sphere (0 : Plane) 1) := isCompact_sphere 0 1
-  obtain ⟨u, hu, hmin⟩ := hsph.exists_isMinOn sphere_nonempty_plane (widthIn_continuous hcomp hne).continuousOn
+  obtain ⟨u, hu, hmin⟩ := hsph.exists_isMinOn sphere_nonempty_plane (e3 hcomp hne).continuousOn
   have hu_norm : ‖u‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using hu
   have heq : widthIn S u = minWidth S := by
     unfold minWidth
@@ -460,10 +460,10 @@ private lemma minWidth_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.N
   rw [← heq]
   exact hmin (by simpa [Metric.mem_sphere, dist_zero_right] using hv)
 
-private lemma maxWidth_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
+private lemma e5 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
     ∃ u : Plane, ‖u‖ = 1 ∧ widthIn S u = maxWidth S ∧ ∀ v : Plane, ‖v‖ = 1 → widthIn S v ≤ maxWidth S := by
   have hsph : IsCompact (Metric.sphere (0 : Plane) 1) := isCompact_sphere 0 1
-  obtain ⟨u, hu, hmax⟩ := hsph.exists_isMaxOn sphere_nonempty_plane (widthIn_continuous hcomp hne).continuousOn
+  obtain ⟨u, hu, hmax⟩ := hsph.exists_isMaxOn sphere_nonempty_plane (e3 hcomp hne).continuousOn
   have hu_norm : ‖u‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using hu
   have heq : widthIn S u = maxWidth S := by
     unfold maxWidth
@@ -474,14 +474,14 @@ private lemma maxWidth_attained {S : Set Plane} (hcomp : IsCompact S) (hne : S.N
   rw [← heq]
   exact hmax (by simpa [Metric.mem_sphere, dist_zero_right] using hv)
 
-private lemma dist_le_maxWidth {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty)
+private lemma e6 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty)
     {x y : Plane} (hx : x ∈ S) (hy : y ∈ S) :
     dist x y ≤ maxWidth S := by
-  obtain ⟨u0, hu0, _, hmax_le⟩ := maxWidth_attained hcomp hne
+  obtain ⟨u0, hu0, _, hmax_le⟩ := e5 hcomp hne
   rw [dist_eq_norm]
   by_cases hxy : x = y
   · subst hxy; rw [sub_self, norm_zero]
-    exact le_trans (widthIn_nonneg hcomp hne u0) (hmax_le u0 hu0)
+    exact le_trans (w9 hcomp hne u0) (hmax_le u0 hu0)
   · have hpos : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
     let u : Plane := ‖x - y‖⁻¹ • (x - y)
     have hu : ‖u‖ = 1 := by
@@ -496,18 +496,18 @@ private lemma dist_le_maxWidth {S : Set Plane} (hcomp : IsCompact S) (hne : S.No
     calc
       inner ℝ x u + inner ℝ y (-u)
           ≤ supportFn S u + supportFn S (-u) :=
-            add_le_add (inner_le_supportFn hcomp u hx) (inner_le_supportFn hcomp (-u) hy)
+            add_le_add (w6 hcomp u hx) (w6 hcomp (-u) hy)
       _ = widthIn S u := rfl
       _ ≤ maxWidth S := hmax_le u hu
 
-private lemma diam_eq_maxWidth {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
+private lemma e7 {S : Set Plane} (hcomp : IsCompact S) (hne : S.Nonempty) :
     Metric.diam S = maxWidth S := by
-  obtain ⟨u, hu, hu_eq, _⟩ := maxWidth_attained hcomp hne
-  have hmax_nn : 0 ≤ maxWidth S := by rw [← hu_eq]; exact widthIn_nonneg hcomp hne u
+  obtain ⟨u, hu, hu_eq, _⟩ := e5 hcomp hne
+  have hmax_nn : 0 ≤ maxWidth S := by rw [← hu_eq]; exact w9 hcomp hne u
   refine le_antisymm ?_ ?_
-  · exact Metric.diam_le_of_forall_dist_le hmax_nn fun x hx y hy => dist_le_maxWidth hcomp hne hx hy
-  · obtain ⟨x, hxS, hx_eq, _⟩ := supportFn_attained hcomp hne u
-    obtain ⟨y, hyS, hy_eq, _⟩ := supportFn_attained hcomp hne (-u)
+  · exact Metric.diam_le_of_forall_dist_le hmax_nn fun x hx y hy => e6 hcomp hne hx hy
+  · obtain ⟨x, hxS, hx_eq, _⟩ := w5 hcomp hne u
+    obtain ⟨y, hyS, hy_eq, _⟩ := w5 hcomp hne (-u)
     have hdist : maxWidth S ≤ dist x y := by
       rw [← hu_eq, widthIn, ← hx_eq, ← hy_eq, inner_neg_right, ← sub_eq_add_neg,
         ← inner_sub_left, dist_eq_norm]
@@ -516,19 +516,19 @@ private lemma diam_eq_maxWidth {S : Set Plane} (hcomp : IsCompact S) (hne : S.No
         _ = ‖x - y‖ := by rw [hu, mul_one]
     exact le_trans hdist (Metric.dist_le_diam_of_mem hcomp.isBounded hxS hyS)
 
-private lemma exists_inscribed_ball_of_widths {K : Set Plane}
+private lemma e8 {K : Set Plane}
     (hcomp : IsCompact K) (hconv : Convex ℝ K) (hne : K.Nonempty) (hmin : 0 < minWidth K) :
     ∃ c : Plane, Metric.closedBall c ((minWidth K) ^ 2 / (6 * maxWidth K)) ⊆ K := by
-  obtain ⟨_, _, _, hmin_le⟩ := minWidth_attained hcomp hne
-  obtain ⟨u0, hu0, _, hmax_le⟩ := maxWidth_attained hcomp hne
+  obtain ⟨_, _, _, hmin_le⟩ := e4 hcomp hne
+  obtain ⟨u0, hu0, _, hmax_le⟩ := e5 hcomp hne
   have hmax_pos : 0 < maxWidth K := lt_of_lt_of_le hmin (le_trans (hmin_le u0 hu0) (hmax_le u0 hu0))
   -- Step 1: extreme points A, B along e0 = (1, 0)
   let e0 : Plane := mkPlane 1 0
   have he0 : ‖e0‖ = 1 := by
-    have hsq : ‖e0‖ ^ 2 = 1 := by rw [plane_norm_sq]; simp [e0, mkPlane_zero, mkPlane_one]
+    have hsq : ‖e0‖ ^ 2 = 1 := by rw [q5]; simp [e0, q0, q3]
     nlinarith [norm_nonneg e0]
-  obtain ⟨B, hBK, hB_eq, _⟩ := supportFn_attained hcomp hne e0
-  obtain ⟨A, hAK, hA_eq, _⟩ := supportFn_attained hcomp hne (-e0)
+  obtain ⟨B, hBK, hB_eq, _⟩ := w5 hcomp hne e0
+  obtain ⟨A, hAK, hA_eq, _⟩ := w5 hcomp hne (-e0)
   have hAB_ge : minWidth K ≤ ‖B - A‖ := by
     have hw : minWidth K ≤ widthIn K e0 := hmin_le e0 he0
     have hinner : inner ℝ (B - A) e0 = widthIn K e0 := by
@@ -547,18 +547,18 @@ private lemma exists_inscribed_ball_of_widths {K : Set Plane}
       inv_mul_cancel₀ hAB_pos.ne']
   have hvperp_norm : ‖vperp‖ = 1 := by
     have hsq : ‖vperp‖ ^ 2 = 1 := by
-      rw [plane_norm_sq]; simp only [vperp, mkPlane_zero, mkPlane_one, neg_sq]
+      rw [q5]; simp only [vperp, q0, q3, neg_sq]
       have hvsq : ‖v‖ ^ 2 = 1 := by rw [hv_norm]; norm_num
-      rw [plane_norm_sq] at hvsq; linarith
+      rw [q5] at hvsq; linarith
     nlinarith [norm_nonneg vperp]
-  have hdet_eq : ∀ q : Plane, planeDet (B - A) (q - A) = ‖B - A‖ * inner ℝ (q - A) vperp := by
+  have hdet_eq : ∀ q : Plane, q7 (B - A) (q - A) = ‖B - A‖ * inner ℝ (q - A) vperp := by
     intro q
-    rw [plane_inner_eq]
-    unfold planeDet
-    simp only [vperp, mkPlane_zero, mkPlane_one, v, PiLp.smul_apply, smul_eq_mul]
+    rw [q4]
+    unfold q7
+    simp only [vperp, q0, q3, v, PiLp.smul_apply, smul_eq_mul]
     field_simp [hAB_pos.ne']; ring
-  obtain ⟨q2, hq2K, hq2_eq, _⟩ := supportFn_attained hcomp hne vperp
-  obtain ⟨q1, hq1K, hq1_eq, _⟩ := supportFn_attained hcomp hne (-vperp)
+  obtain ⟨q2, hq2K, hq2_eq, _⟩ := w5 hcomp hne vperp
+  obtain ⟨q1, hq1K, hq1_eq, _⟩ := w5 hcomp hne (-vperp)
   have hq_span : minWidth K ≤ inner ℝ (q2 - A) vperp + inner ℝ (A - q1) vperp := by
     have hw : minWidth K ≤ widthIn K vperp := hmin_le vperp hvperp_norm
     have h1 : inner ℝ (q2 - A) vperp + inner ℝ (A - q1) vperp = widthIn K vperp := by
@@ -568,7 +568,7 @@ private lemma exists_inscribed_ball_of_widths {K : Set Plane}
     linarith
   -- Step 3: pick triangle P1, P2, P3 ∈ K with det(P2 - P1, P3 - P1) ≥ (minWidth K)^2 / 2
   have htri : ∃ P1 P2 P3 : Plane, P1 ∈ K ∧ P2 ∈ K ∧ P3 ∈ K ∧
-      (minWidth K) ^ 2 / 2 ≤ planeDet (P2 - P1) (P3 - P1) := by
+      (minWidth K) ^ 2 / 2 ≤ q7 (P2 - P1) (P3 - P1) := by
     by_cases hhalf : minWidth K / 2 ≤ inner ℝ (q2 - A) vperp
     · refine ⟨A, B, q2, hAK, hBK, hq2K, ?_⟩
       rw [hdet_eq q2]
@@ -576,34 +576,34 @@ private lemma exists_inscribed_ball_of_widths {K : Set Plane}
     · push Not at hhalf
       have hhalf2 : minWidth K / 2 ≤ inner ℝ (A - q1) vperp := by linarith
       refine ⟨B, A, q1, hBK, hAK, hq1K, ?_⟩
-      have hdet_swap : planeDet (A - B) (q1 - B) = ‖B - A‖ * inner ℝ (A - q1) vperp := by
+      have hdet_swap : q7 (A - B) (q1 - B) = ‖B - A‖ * inner ℝ (A - q1) vperp := by
         have hperp : inner ℝ (B - A) vperp = 0 := by
-          rw [plane_inner_eq]; simp only [vperp, mkPlane_zero, mkPlane_one, v, PiLp.smul_apply, smul_eq_mul]
+          rw [q4]; simp only [vperp, q0, q3, v, PiLp.smul_apply, smul_eq_mul]
           ring
-        have h1 : planeDet (A - B) (q1 - B) = planeDet (B - A) (A - q1) := by
-          unfold planeDet; simp; ring
-        have h2 : planeDet (B - A) (A - q1) = ‖B - A‖ * inner ℝ (A - q1) vperp := by
-          rw [plane_inner_eq]; unfold planeDet
-          simp only [vperp, mkPlane_zero, mkPlane_one, v, PiLp.smul_apply, smul_eq_mul]
+        have h1 : q7 (A - B) (q1 - B) = q7 (B - A) (A - q1) := by
+          unfold q7; simp; ring
+        have h2 : q7 (B - A) (A - q1) = ‖B - A‖ * inner ℝ (A - q1) vperp := by
+          rw [q4]; unfold q7
+          simp only [vperp, q0, q3, v, PiLp.smul_apply, smul_eq_mul]
           field_simp [hAB_pos.ne']; ring
         rw [h1, h2]
       rw [hdet_swap]
       nlinarith
   rcases htri with ⟨P1, P2, P3, hP1, hP2, hP3, hD_ge⟩
-  have hD_pos : 0 < planeDet (P2 - P1) (P3 - P1) := lt_of_lt_of_le (by positivity) hD_ge
+  have hD_pos : 0 < q7 (P2 - P1) (P3 - P1) := lt_of_lt_of_le (by positivity) hD_ge
   let a := ‖P2 - P3‖
   let b := ‖P3 - P1‖
   let c := ‖P1 - P2‖
   let I := (a / (a + b + c)) • P1 + (b / (a + b + c)) • P2 + (c / (a + b + c)) • P3
-  have hball_tri := closedBall_subset_triangle hD_pos
+  have hball_tri := q9 hD_pos
   have hperim_le : a + b + c ≤ 3 * maxWidth K := by
-    have ha : a ≤ maxWidth K := by simpa [a, dist_eq_norm] using dist_le_maxWidth hcomp hne hP2 hP3
-    have hb : b ≤ maxWidth K := by simpa [b, dist_eq_norm] using dist_le_maxWidth hcomp hne hP3 hP1
-    have hc : c ≤ maxWidth K := by simpa [c, dist_eq_norm] using dist_le_maxWidth hcomp hne hP1 hP2
+    have ha : a ≤ maxWidth K := by simpa [a, dist_eq_norm] using e6 hcomp hne hP2 hP3
+    have hb : b ≤ maxWidth K := by simpa [b, dist_eq_norm] using e6 hcomp hne hP3 hP1
+    have hc : c ≤ maxWidth K := by simpa [c, dist_eq_norm] using e6 hcomp hne hP1 hP2
     linarith
   have hperim_pos : 0 < a + b + c := by
-    have hD_le : planeDet (P2 - P1) (P3 - P1) ≤ ‖P2 - P1‖ * ‖P3 - P1‖ :=
-      le_trans (le_abs_self _) (planeDet_abs_le _ _)
+    have hD_le : q7 (P2 - P1) (P3 - P1) ≤ ‖P2 - P1‖ * ‖P3 - P1‖ :=
+      le_trans (le_abs_self _) (q8 _ _)
     have hP21 : 0 < ‖P2 - P1‖ := by
       by_contra hle; push Not at hle
       have : ‖P2 - P1‖ = 0 := le_antisymm hle (norm_nonneg _)
@@ -612,20 +612,20 @@ private lemma exists_inscribed_ball_of_widths {K : Set Plane}
     have ha_nn : 0 ≤ a := norm_nonneg _
     have hb_nn : 0 ≤ b := norm_nonneg _
     linarith
-  have hr_le : (minWidth K) ^ 2 / (6 * maxWidth K) ≤ planeDet (P2 - P1) (P3 - P1) / (a + b + c) := by
+  have hr_le : (minWidth K) ^ 2 / (6 * maxWidth K) ≤ q7 (P2 - P1) (P3 - P1) / (a + b + c) := by
     rw [div_le_div_iff₀ (by positivity) hperim_pos]
     calc
       (minWidth K) ^ 2 * (a + b + c)
           ≤ (minWidth K) ^ 2 * (3 * maxWidth K) := mul_le_mul_of_nonneg_left hperim_le (sq_nonneg _)
       _ = ((minWidth K) ^ 2 / 2) * (6 * maxWidth K) := by ring
-      _ ≤ planeDet (P2 - P1) (P3 - P1) * (6 * maxWidth K) :=
+      _ ≤ q7 (P2 - P1) (P3 - P1) * (6 * maxWidth K) :=
             mul_le_mul_of_nonneg_right hD_ge (by positivity)
   have hsub_K : convexHull ℝ ({P1, P2, P3} : Set Plane) ⊆ K :=
     convexHull_min (by intro x hx; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
                        rcases hx with rfl | rfl | rfl <;> assumption) hconv
   exact ⟨I, Subset.trans (Metric.closedBall_subset_closedBall hr_le) (Subset.trans hball_tri hsub_K)⟩
 
-private lemma exists_supporting_unit_of_mem_frontier {K : Set Plane}
+private lemma e9 {K : Set Plane}
     (hcomp : IsCompact K) (hconv : Convex ℝ K) (hint : (interior K).Nonempty)
     {z : Plane} (hz : z ∈ frontier K) :
     ∃ u : Plane, ‖u‖ = 1 ∧ inner ℝ z u = supportFn K u := by
@@ -657,7 +657,7 @@ private lemma exists_supporting_unit_of_mem_frontier {K : Set Plane}
   have hu : ‖u‖ = 1 := by
     dsimp only [u]; rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hv_pos),
       inv_mul_cancel₀ hv_pos.ne']
-  have hcl := closure_interior_eq_of_convex_closed hcomp.isClosed hconv hint
+  have hcl := w4 hcomp.isClosed hconv hint
   have hle_K : ∀ x ∈ K, inner ℝ x v ≤ c := by
     intro x hx
     rw [← hcl] at hx
@@ -667,8 +667,8 @@ private lemma exists_supporting_unit_of_mem_frontier {K : Set Plane}
   have hz_ge : c ≤ inner ℝ z v := by rw [← hφ_eq' z]; exact hge z (Set.mem_singleton z)
   have hz_eq : inner ℝ z v = c := le_antisymm (hle_K z hzK) hz_ge
   refine ⟨u, hu, ?_⟩
-  refine le_antisymm (inner_le_supportFn hcomp u hzK) ?_
-  obtain ⟨m, hmK, hm_eq, _⟩ := supportFn_attained hcomp ⟨z, hzK⟩ u
+  refine le_antisymm (w6 hcomp u hzK) ?_
+  obtain ⟨m, hmK, hm_eq, _⟩ := w5 hcomp ⟨z, hzK⟩ u
   rw [← hm_eq]
   dsimp only [u]
   rw [real_inner_smul_right, real_inner_smul_right]
@@ -677,17 +677,17 @@ private lemma exists_supporting_unit_of_mem_frontier {K : Set Plane}
 
 /-! ### Section 2: Part 1 — Constant-width sets: strict convexity, exposed boundary, and inradius -/
 
-private lemma constantWidth_opposite_eq {K : Set Plane} {w : ℝ} (hcw : HasConstantWidth K w)
+private lemma r0 {K : Set Plane} {w : ℝ} (hcw : HasConstantWidth K w)
     {u x y : Plane} (hu : ‖u‖ = 1) (hxK : x ∈ K) (hyK : y ∈ K)
     (hx : inner ℝ x u = supportFn K u) (hy : inner ℝ y (-u) = supportFn K (-u)) :
     x - y = w • u := by
   obtain ⟨hw_pos, hcomp, hne, hwidth⟩ := hcw
   have hmax : maxWidth K = w := by
-    obtain ⟨v, hv, hv_eq, _⟩ := maxWidth_attained hcomp hne
+    obtain ⟨v, hv, hv_eq, _⟩ := e5 hcomp hne
     rw [← hv_eq, hwidth v hv]
   have hnorm_le : ‖x - y‖ ≤ w := by
     rw [← hmax, ← dist_eq_norm]
-    exact dist_le_maxWidth hcomp hne hxK hyK
+    exact e6 hcomp hne hxK hyK
   have hinner : inner ℝ (x - y) u = w := by
     rw [inner_sub_left, hx, ← hwidth u hu, widthIn]
     rw [inner_neg_right] at hy; linarith
@@ -700,7 +700,7 @@ private lemma constantWidth_opposite_eq {K : Set Plane} {w : ℝ} (hcw : HasCons
     exact sq_eq_zero_iff.mp hsq0
   exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
 
-private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWidth S w) :
+private lemma r1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWidth S w) :
     let K := convexHull ℝ S
     HasConstantWidth K w ∧
     Metric.diam K = w ∧
@@ -710,23 +710,23 @@ private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWi
     (∃ c : Plane, Metric.closedBall c (w / 6) ⊆ K) := by
   intro K
   obtain ⟨hw_pos, hS_comp, hS_ne, hS_width⟩ := hcw
-  have hK_comp : IsCompact K := isCompact_convexHull_plane hS_comp
+  have hK_comp : IsCompact K := w2 hS_comp
   have hK_conv : Convex ℝ K := convex_convexHull ℝ S
   have hK_ne : K.Nonempty := hS_ne.mono (subset_convexHull ℝ S)
   have hK_cw : HasConstantWidth K w := by
     refine ⟨hw_pos, hK_comp, hK_ne, fun u hu => ?_⟩
-    rw [widthIn_convexHull hS_comp hS_ne u]
+    rw [w8 hS_comp hS_ne u]
     exact hS_width u hu
   have hK_min : minWidth K = w := by
-    obtain ⟨u, hu, hu_eq, _⟩ := minWidth_attained hK_comp hK_ne
+    obtain ⟨u, hu, hu_eq, _⟩ := e4 hK_comp hK_ne
     rw [← hu_eq, hK_cw.2.2.2 u hu]
   have hK_max : maxWidth K = w := by
-    obtain ⟨u, hu, hu_eq, _⟩ := maxWidth_attained hK_comp hK_ne
+    obtain ⟨u, hu, hu_eq, _⟩ := e5 hK_comp hK_ne
     rw [← hu_eq, hK_cw.2.2.2 u hu]
   have hK_diam : Metric.diam K = w := by
-    rw [diam_eq_maxWidth hK_comp hK_ne, hK_max]
+    rw [e7 hK_comp hK_ne, hK_max]
   have hK_ball : ∃ c : Plane, Metric.closedBall c (w / 6) ⊆ K := by
-    obtain ⟨c, hc⟩ := exists_inscribed_ball_of_widths hK_comp hK_conv hK_ne (by rw [hK_min]; exact hw_pos)
+    obtain ⟨c, hc⟩ := e8 hK_comp hK_conv hK_ne (by rw [hK_min]; exact hw_pos)
     have hrad : (minWidth K) ^ 2 / (6 * maxWidth K) = w / 6 := by
       rw [hK_min, hK_max]; field_simp [hw_pos.ne']
     rw [hrad] at hc
@@ -737,12 +737,12 @@ private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWi
     exact Subset.trans Metric.ball_subset_closedBall hc
   have hK_uniq : ∀ u : Plane, ‖u‖ = 1 → ∃! x : Plane, x ∈ K ∧ inner ℝ x u = supportFn K u := by
     intro u hu
-    obtain ⟨x, hxK, hx_eq, _⟩ := supportFn_attained hK_comp hK_ne u
-    obtain ⟨y, hyK, hy_eq, _⟩ := supportFn_attained hK_comp hK_ne (-u)
+    obtain ⟨x, hxK, hx_eq, _⟩ := w5 hK_comp hK_ne u
+    obtain ⟨y, hyK, hy_eq, _⟩ := w5 hK_comp hK_ne (-u)
     refine ⟨x, ⟨hxK, hx_eq⟩, ?_⟩
     rintro x' ⟨hx'K, hx'_eq⟩
-    have h1 := constantWidth_opposite_eq hK_cw hu hx'K hyK hx'_eq hy_eq
-    have h2 := constantWidth_opposite_eq hK_cw hu hxK hyK hx_eq hy_eq
+    have h1 := r0 hK_cw hu hx'K hyK hx'_eq hy_eq
+    have h2 := r0 hK_cw hu hxK hyK hx_eq hy_eq
     have : x' - y = x - y := h1.trans h2.symm
     exact sub_left_inj.mp this
   have hK_strict : IsStrictlyConvexBody K := by
@@ -753,9 +753,9 @@ private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWi
     have hm_fr : m ∈ frontier K := by
       rw [frontier, hK_comp.isClosed.closure_eq]
       exact ⟨hmK, hnot⟩
-    obtain ⟨u, hu, hm_eq⟩ := exists_supporting_unit_of_mem_frontier hK_comp hK_conv hK_int hm_fr
-    have ha_le : inner ℝ a u ≤ supportFn K u := inner_le_supportFn hK_comp u ha
-    have hb_le : inner ℝ b u ≤ supportFn K u := inner_le_supportFn hK_comp u hb
+    obtain ⟨u, hu, hm_eq⟩ := e9 hK_comp hK_conv hK_int hm_fr
+    have ha_le : inner ℝ a u ≤ supportFn K u := w6 hK_comp u ha
+    have hb_le : inner ℝ b u ≤ supportFn K u := w6 hK_comp u hb
     have hm_comb : (1 - t) * inner ℝ a u + t * inner ℝ b u = supportFn K u := by
       rw [← hm_eq]
       dsimp only [m]
@@ -767,9 +767,9 @@ private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWi
   have hK_fr_sub : frontier K ⊆ S := by
     intro z hz
     have hzK : z ∈ K := by rw [frontier, hK_comp.isClosed.closure_eq] at hz; exact hz.1
-    obtain ⟨u, hu, hz_eq⟩ := exists_supporting_unit_of_mem_frontier hK_comp hK_conv hK_int hz
-    obtain ⟨xS, hxS, hxS_eq, _⟩ := supportFn_attained hS_comp hS_ne u
-    rw [← supportFn_convexHull hS_comp hS_ne u] at hxS_eq
+    obtain ⟨u, hu, hz_eq⟩ := e9 hK_comp hK_conv hK_int hz
+    obtain ⟨xS, hxS, hxS_eq, _⟩ := w5 hS_comp hS_ne u
+    rw [← w7 hS_comp hS_ne u] at hxS_eq
     obtain ⟨x0, _, hx0_uniq⟩ := hK_uniq u hu
     have hzx : z = xS :=
       (hx0_uniq z ⟨hzK, hz_eq⟩).trans (hx0_uniq xS ⟨subset_convexHull ℝ S hxS, hxS_eq⟩).symm
@@ -778,16 +778,16 @@ private lemma constantWidth_part1 (S : Set Plane) (w : ℝ) (hcw : HasConstantWi
 
 /-! ### Section 3: Part 2 — Automatic convexity of simply connected constant-width shapes -/
 
-private noncomputable def unitRay (t : ℝ) : Plane :=
+private noncomputable def r2 (t : ℝ) : Plane :=
   mkPlane (Real.cos (2 * Real.pi * t)) (Real.sin (2 * Real.pi * t))
 
-private lemma unitRay_norm (t : ℝ) : ‖unitRay t‖ = 1 := by
-  have hsq : ‖unitRay t‖ ^ 2 = 1 := by
-    rw [plane_norm_sq]; simp only [unitRay, mkPlane_zero, mkPlane_one]
+private lemma r3 (t : ℝ) : ‖r2 t‖ = 1 := by
+  have hsq : ‖r2 t‖ ^ 2 = 1 := by
+    rw [q5]; simp only [r2, q0, q3]
     exact Real.cos_sq_add_sin_sq _
-  nlinarith [norm_nonneg (unitRay t)]
+  nlinarith [norm_nonneg (r2 t)]
 
-private lemma unitRay_continuous : Continuous unitRay := by
+private lemma unitRay_continuous : Continuous r2 := by
   have h1 : Continuous (fun t : ℝ => ![Real.cos (2 * Real.pi * t), Real.sin (2 * Real.pi * t)]) := by
     refine continuous_pi fun i => ?_
     fin_cases i
@@ -795,116 +795,116 @@ private lemma unitRay_continuous : Continuous unitRay := by
     · exact Real.continuous_sin.comp (continuous_const.mul continuous_id)
   exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp h1
 
-private noncomputable def radialRadius (K : Set Plane) (p : Plane) (t : ℝ) : ℝ :=
-  sSup {s : ℝ | 0 ≤ s ∧ p + s • unitRay t ∈ K}
+private noncomputable def r4 (K : Set Plane) (p : Plane) (t : ℝ) : ℝ :=
+  sSup {s : ℝ | 0 ≤ s ∧ p + s • r2 t ∈ K}
 
-private lemma radial_radius_props {K : Set Plane} (hcomp : IsCompact K) (hconv : Convex ℝ K)
+private lemma r5 {K : Set Plane} (hcomp : IsCompact K) (hconv : Convex ℝ K)
     {p : Plane} (hp : p ∈ interior K) :
-    Continuous (radialRadius K p) ∧
-    (∀ t : ℝ, 0 < radialRadius K p t) ∧
-    (∀ t : ℝ, p + radialRadius K p t • unitRay t ∈ frontier K) ∧
-    radialRadius K p 1 = radialRadius K p 0 := by
+    Continuous (r4 K p) ∧
+    (∀ t : ℝ, 0 < r4 K p t) ∧
+    (∀ t : ℝ, p + r4 K p t • r2 t ∈ frontier K) ∧
+    r4 K p 1 = r4 K p 0 := by
   obtain ⟨r, hr_pos, hball_p⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hp)
   obtain ⟨R, hR_sub⟩ := hcomp.isBounded.subset_closedBall p
-  have hne_set : ∀ t : ℝ, {s : ℝ | 0 ≤ s ∧ p + s • unitRay t ∈ K}.Nonempty := fun t =>
+  have hne_set : ∀ t : ℝ, {s : ℝ | 0 ≤ s ∧ p + s • r2 t ∈ K}.Nonempty := fun t =>
     ⟨r / 2, by positivity, hball_p (by
       rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-        abs_of_pos (by positivity), unitRay_norm, mul_one]; linarith)⟩
-  have hbdd_set : ∀ t : ℝ, BddAbove {s : ℝ | 0 ≤ s ∧ p + s • unitRay t ∈ K} := fun t => by
+        abs_of_pos (by positivity), r3, mul_one]; linarith)⟩
+  have hbdd_set : ∀ t : ℝ, BddAbove {s : ℝ | 0 ≤ s ∧ p + s • r2 t ∈ K} := fun t => by
     refine ⟨R, fun s hs => ?_⟩
     have hmem := hR_sub hs.2
     rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-      abs_of_nonneg hs.1, unitRay_norm, mul_one] at hmem
+      abs_of_nonneg hs.1, r3, mul_one] at hmem
     exact hmem
-  have hρ_ge : ∀ t : ℝ, r / 2 ≤ radialRadius K p t := fun t =>
+  have hρ_ge : ∀ t : ℝ, r / 2 ≤ r4 K p t := fun t =>
     le_csSup (hbdd_set t) ⟨by positivity, hball_p (by
       rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-        abs_of_pos (by positivity), unitRay_norm, mul_one]; linarith)⟩
-  have hρ_pos : ∀ t : ℝ, 0 < radialRadius K p t := fun t => lt_of_lt_of_le (by positivity) (hρ_ge t)
-  have hρ_mem : ∀ t : ℝ, p + radialRadius K p t • unitRay t ∈ K := by
+        abs_of_pos (by positivity), r3, mul_one]; linarith)⟩
+  have hρ_pos : ∀ t : ℝ, 0 < r4 K p t := fun t => lt_of_lt_of_le (by positivity) (hρ_ge t)
+  have hρ_mem : ∀ t : ℝ, p + r4 K p t • r2 t ∈ K := by
     intro t
-    have hcont_s : Continuous (fun s : ℝ => p + s • unitRay t) :=
+    have hcont_s : Continuous (fun s : ℝ => p + s • r2 t) :=
       Continuous.add continuous_const (Continuous.smul continuous_id continuous_const)
-    have hclosed : IsClosed {s : ℝ | 0 ≤ s ∧ p + s • unitRay t ∈ K} :=
+    have hclosed : IsClosed {s : ℝ | 0 ≤ s ∧ p + s • r2 t ∈ K} :=
       (isClosed_le continuous_const continuous_id).inter (hcomp.isClosed.preimage hcont_s)
     exact (hclosed.csSup_mem (hne_set t) (hbdd_set t)).2
-  have hρ_fr : ∀ t : ℝ, p + radialRadius K p t • unitRay t ∈ frontier K := by
+  have hρ_fr : ∀ t : ℝ, p + r4 K p t • r2 t ∈ frontier K := by
     intro t
     rw [frontier, hcomp.isClosed.closure_eq]
     refine ⟨hρ_mem t, fun hint => ?_⟩
     obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hint)
-    have hmem : p + (radialRadius K p t + δ / 2) • unitRay t ∈ K := by
+    have hmem : p + (r4 K p t + δ / 2) • r2 t ∈ K := by
       apply hδ_ball
       rw [Metric.mem_ball, dist_eq_norm]
-      have hdiff : (p + (radialRadius K p t + δ / 2) • unitRay t) -
-          (p + radialRadius K p t • unitRay t) = (δ / 2) • unitRay t := by module
-      rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity), unitRay_norm, mul_one]
+      have hdiff : (p + (r4 K p t + δ / 2) • r2 t) -
+          (p + r4 K p t • r2 t) = (δ / 2) • r2 t := by module
+      rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity), r3, mul_one]
       linarith
-    have hle : radialRadius K p t + δ / 2 ≤ radialRadius K p t :=
+    have hle : r4 K p t + δ / 2 ≤ r4 K p t :=
       le_csSup (hbdd_set t) ⟨by linarith [hρ_pos t], hmem⟩
     linarith
-  have hρ_10 : radialRadius K p 1 = radialRadius K p 0 := by
-    unfold radialRadius
-    have hu : unitRay 1 = unitRay 0 := by
-      apply plane_ext <;> simp [unitRay, mkPlane_zero, mkPlane_one, Real.cos_two_pi, Real.sin_two_pi]
+  have hρ_10 : r4 K p 1 = r4 K p 0 := by
+    unfold r4
+    have hu : r2 1 = r2 0 := by
+      apply q6 <;> simp [r2, q0, q3, Real.cos_two_pi, Real.sin_two_pi]
     rw [hu]
-  have hρ_cont : Continuous (radialRadius K p) := by
+  have hρ_cont : Continuous (r4 K p) := by
     rw [continuous_iff_continuousAt]
     intro t
     rw [Metric.continuousAt_iff]
     intro ε hε
-    set sUp : ℝ := radialRadius K p t + ε / 2
+    set sUp : ℝ := r4 K p t + ε / 2
     have hsUp_nn : 0 ≤ sUp := by dsimp only [sUp]; linarith [hρ_pos t]
-    have hUp_not : p + sUp • unitRay t ∉ K := by
+    have hUp_not : p + sUp • r2 t ∉ K := by
       intro hmem
-      have hle : sUp ≤ radialRadius K p t := le_csSup (hbdd_set t) ⟨hsUp_nn, hmem⟩
+      have hle : sUp ≤ r4 K p t := le_csSup (hbdd_set t) ⟨hsUp_nn, hmem⟩
       dsimp only [sUp] at hle; linarith
-    have hray_cont : ∀ s : ℝ, Continuous (fun x : ℝ => p + s • unitRay x) := fun s =>
+    have hray_cont : ∀ s : ℝ, Continuous (fun x : ℝ => p + s • r2 x) := fun s =>
       (continuous_const_add p).comp (unitRay_continuous.const_smul s)
-    have hUp_open : IsOpen ((fun x : ℝ => p + sUp • unitRay x) ⁻¹' Kᶜ) :=
+    have hUp_open : IsOpen ((fun x : ℝ => p + sUp • r2 x) ⁻¹' Kᶜ) :=
       hcomp.isClosed.isOpen_compl.preimage (hray_cont sUp)
     obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := Metric.isOpen_iff.mp hUp_open t hUp_not
-    set sLo : ℝ := max (r / 4) (radialRadius K p t - ε / 2)
-    have hsLo_lt : sLo < radialRadius K p t := max_lt (by linarith [hρ_ge t]) (by linarith)
+    set sLo : ℝ := max (r / 4) (r4 K p t - ε / 2)
+    have hsLo_lt : sLo < r4 K p t := max_lt (by linarith [hρ_ge t]) (by linarith)
     have hsLo_nn : 0 ≤ sLo := le_trans (by positivity) (le_max_left _ _)
-    have hLo_int : p + sLo • unitRay t ∈ interior K := by
-      set θ : ℝ := sLo / radialRadius K p t
+    have hLo_int : p + sLo • r2 t ∈ interior K := by
+      set θ : ℝ := sLo / r4 K p t
       have hθ0 : 0 ≤ θ := div_nonneg hsLo_nn (hρ_pos t).le
       have hθ1 : θ < 1 := (div_lt_one (hρ_pos t)).mpr hsLo_lt
-      have heq : (1 - θ) • p + θ • (p + radialRadius K p t • unitRay t) = p + sLo • unitRay t := by
+      have heq : (1 - θ) • p + θ • (p + r4 K p t • r2 t) = p + sLo • r2 t := by
         rw [smul_add, smul_smul, ← add_assoc, ← add_smul, sub_add_cancel, one_smul]
         congr 2; dsimp only [θ]; field_simp [(hρ_pos t).ne']
       rw [← heq]
-      exact mem_interior_segment_of_mem_interior hconv hp (hρ_mem t) hθ0 hθ1
-    have hLo_open : IsOpen ((fun x : ℝ => p + sLo • unitRay x) ⁻¹' interior K) :=
+      exact w3 hconv hp (hρ_mem t) hθ0 hθ1
+    have hLo_open : IsOpen ((fun x : ℝ => p + sLo • r2 x) ⁻¹' interior K) :=
       isOpen_interior.preimage (hray_cont sLo)
     obtain ⟨δ₂, hδ₂_pos, hδ₂⟩ := Metric.isOpen_iff.mp hLo_open t hLo_int
     refine ⟨min δ₁ δ₂, lt_min hδ₁_pos hδ₂_pos, fun x hx => ?_⟩
     have hx1 : x ∈ Metric.ball t δ₁ := Metric.ball_subset_ball (min_le_left _ _) hx
     have hx2 : x ∈ Metric.ball t δ₂ := Metric.ball_subset_ball (min_le_right _ _) hx
-    have hlo : sLo ≤ radialRadius K p x := le_csSup (hbdd_set x) ⟨hsLo_nn, interior_subset (hδ₂ hx2)⟩
-    have hup : radialRadius K p x ≤ sUp := by
+    have hlo : sLo ≤ r4 K p x := le_csSup (hbdd_set x) ⟨hsLo_nn, interior_subset (hδ₂ hx2)⟩
+    have hup : r4 K p x ≤ sUp := by
       by_contra hgt; push Not at hgt
-      have hsUp_in : p + sUp • unitRay x ∈ K := by
-        set θ : ℝ := sUp / radialRadius K p x
+      have hsUp_in : p + sUp • r2 x ∈ K := by
+        set θ : ℝ := sUp / r4 K p x
         have hθ0 : 0 ≤ θ := div_nonneg hsUp_nn (hρ_pos x).le
         have hθ1 : θ ≤ 1 := (div_le_one (hρ_pos x)).mpr hgt.le
-        have heq : (1 - θ) • p + θ • (p + radialRadius K p x • unitRay x) = p + sUp • unitRay x := by
+        have heq : (1 - θ) • p + θ • (p + r4 K p x • r2 x) = p + sUp • r2 x := by
           rw [smul_add, smul_smul, ← add_assoc, ← add_smul, sub_add_cancel, one_smul]
           congr 2; dsimp only [θ]; field_simp [(hρ_pos x).ne']
         rw [← heq]
         exact hconv (interior_subset hp) (hρ_mem x) (by linarith) hθ0 (by ring)
       exact hδ₁ hx1 hsUp_in
     rw [Real.dist_eq, abs_lt]
-    have hge_lo : radialRadius K p t - ε / 2 ≤ sLo := le_max_right _ _
+    have hge_lo : r4 K p t - ε / 2 ≤ sLo := le_max_right _ _
     dsimp only [sUp] at hup
     constructor <;> linarith
   exact ⟨hρ_cont, hρ_pos, hρ_fr, hρ_10⟩
 
-private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
+private lemma r6 (S : Set Plane) (w : ℝ)
     (hcw : HasConstantWidth S w) (hsc : SimplyConnectedSpace S) :
     S = convexHull ℝ S ∧ IsStrictlyConvexBody S := by
-  obtain ⟨hK_cw, _, hK_strict, _, hK_fr_sub, _⟩ := constantWidth_part1 S w hcw
+  obtain ⟨hK_cw, _, hK_strict, _, hK_fr_sub, _⟩ := r1 S w hcw
   set K := convexHull ℝ S
   have hS_eq : S = K := by
     refine Subset.antisymm (subset_convexHull ℝ S) ?_
@@ -918,18 +918,18 @@ private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
         exact ⟨hpK, hnotInt⟩
       exact hpNotS (hK_fr_sub hpFr)
     -- Radial boundary loop γ : Path x₀ x₀ inside S
-    obtain ⟨hρ_cont, hρ_pos, hρ_fr, hρ_10⟩ := radial_radius_props hK_strict.1 hK_strict.2.1 hpInt
-    let x₀ : S := ⟨p + radialRadius K p 0 • unitRay 0, hK_fr_sub (hρ_fr 0)⟩
+    obtain ⟨hρ_cont, hρ_pos, hρ_fr, hρ_10⟩ := r5 hK_strict.1 hK_strict.2.1 hpInt
+    let x₀ : S := ⟨p + r4 K p 0 • r2 0, hK_fr_sub (hρ_fr 0)⟩
     let γ : Path x₀ x₀ :=
-      { toFun := fun t => ⟨p + radialRadius K p t.1 • unitRay t.1, hK_fr_sub (hρ_fr t.1)⟩
+      { toFun := fun t => ⟨p + r4 K p t.1 • r2 t.1, hK_fr_sub (hρ_fr t.1)⟩
         continuous_toFun := Continuous.subtype_mk
           (continuous_const.add ((hρ_cont.comp continuous_subtype_val).smul
             (unitRay_continuous.comp continuous_subtype_val))) _
         source' := rfl
         target' := Subtype.ext (by
-          change p + radialRadius K p 1 • unitRay 1 = p + radialRadius K p 0 • unitRay 0
-          have hu : unitRay 1 = unitRay 0 := by
-            apply plane_ext <;> simp [unitRay, mkPlane_zero, mkPlane_one, Real.cos_two_pi, Real.sin_two_pi]
+          change p + r4 K p 1 • r2 1 = p + r4 K p 0 • r2 0
+          have hu : r2 1 = r2 0 := by
+            apply q6 <;> simp [r2, q0, q3, Real.cos_two_pi, Real.sin_two_pi]
           rw [hρ_10, hu]) }
     -- Radial projection π : C(S, Circle)
     have hnorm_pos : ∀ x : S, 0 < ‖x.1 - p‖ := fun x =>
@@ -945,7 +945,7 @@ private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
         have hre : (π_complex x).re = (x.1 - p).ofLp 0 / ‖x.1 - p‖ := by simp [π_complex]
         have him : (π_complex x).im = (x.1 - p).ofLp 1 / ‖x.1 - p‖ := by simp [π_complex]
         rw [hre, him]
-        have hnsq := plane_norm_sq (x.1 - p)
+        have hnsq := q5 (x.1 - p)
         field_simp [hpos.ne']
         nlinarith
       nlinarith [norm_nonneg (π_complex x)]
@@ -967,15 +967,15 @@ private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
       intro t
       apply Subtype.ext
       rw [Circle.coe_exp, Complex.exp_mul_I]
-      have hdiff : (γ t).1 - p = radialRadius K p t.1 • unitRay t.1 := by simp [γ]
-      have hnorm : ‖(γ t).1 - p‖ = radialRadius K p t.1 := by
-        rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_pos (hρ_pos t.1), unitRay_norm, mul_one]
+      have hdiff : (γ t).1 - p = r4 K p t.1 • r2 t.1 := by simp [γ]
+      have hnorm : ‖(γ t).1 - p‖ = r4 K p t.1 := by
+        rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_pos (hρ_pos t.1), r3, mul_one]
       apply Complex.ext
       · change (π_complex (γ t)).re =
           (Complex.cos ((2 * Real.pi * t.1 : ℝ) : ℂ) + Complex.sin ((2 * Real.pi * t.1 : ℝ) : ℂ) * Complex.I).re
         have hre : (π_complex (γ t)).re = ((γ t).1 - p).ofLp 0 / ‖(γ t).1 - p‖ := by simp [π_complex]
         rw [hre, hnorm, hdiff]
-        simp only [PiLp.smul_apply, smul_eq_mul, unitRay, mkPlane_zero, Complex.add_re,
+        simp only [PiLp.smul_apply, smul_eq_mul, r2, q0, Complex.add_re,
           Complex.mul_re, Complex.I_re, Complex.I_im, mul_zero, mul_one, Complex.cos_ofReal_re,
           Complex.sin_ofReal_im, sub_zero]
         field_simp [(hρ_pos t.1).ne']; ring
@@ -983,7 +983,7 @@ private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
           (Complex.cos ((2 * Real.pi * t.1 : ℝ) : ℂ) + Complex.sin ((2 * Real.pi * t.1 : ℝ) : ℂ) * Complex.I).im
         have him : (π_complex (γ t)).im = ((γ t).1 - p).ofLp 1 / ‖(γ t).1 - p‖ := by simp [π_complex]
         rw [him, hnorm, hdiff]
-        simp only [PiLp.smul_apply, smul_eq_mul, unitRay, mkPlane_one, Complex.add_im,
+        simp only [PiLp.smul_apply, smul_eq_mul, r2, q3, Complex.add_im,
           Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, Complex.cos_ofReal_im,
           Complex.sin_ofReal_re, zero_add, add_zero]
         field_simp [(hρ_pos t.1).ne']
@@ -1053,14 +1053,14 @@ private lemma simplyConnected_constantWidth_convex (S : Set Plane) (w : ℝ)
 
 /-! ### Section 4: Part 3 — Two-tile contact lemma and uniform-area local finiteness -/
 
-private lemma strictlyConvex_two_tile_contact {K₁ K₂ : Set Plane}
+private lemma r7 {K₁ K₂ : Set Plane}
     (h1 : IsStrictlyConvexBody K₁) (h2 : IsStrictlyConvexBody K₂)
     (hdisj : Disjoint (interior K₁) (interior K₂)) :
     (K₁ ∩ K₂).Subsingleton := by
   obtain ⟨φ, c, hlt, hge⟩ := geometric_hahn_banach_open h1.2.1.interior isOpen_interior
     h2.2.1.interior hdisj
-  have hcl1 := closure_interior_eq_of_convex_closed h1.1.isClosed h1.2.1 h1.2.2.1
-  have hcl2 := closure_interior_eq_of_convex_closed h2.1.isClosed h2.2.1 h2.2.2.1
+  have hcl1 := w4 h1.1.isClosed h1.2.1 h1.2.2.1
+  have hcl2 := w4 h2.1.isClosed h2.2.1 h2.2.2.1
   have hle1 : ∀ x ∈ K₁, φ x ≤ c := fun x hx => by
     rw [← hcl1] at hx
     exact closure_minimal (fun y hy => (hlt y hy).le) (isClosed_le φ.continuous continuous_const) hx
@@ -1077,13 +1077,13 @@ private lemma strictlyConvex_two_tile_contact {K₁ K₂ : Set Plane}
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, ha_eq, hb_eq] at hm_lt
   linarith
 
-private lemma strictlyConvex_widths_pos {K : Set Plane} (hK : IsStrictlyConvexBody K) :
+private lemma r8 {K : Set Plane} (hK : IsStrictlyConvexBody K) :
     0 < minWidth K ∧ 0 < maxWidth K ∧ minWidth K ≤ maxWidth K := by
   obtain ⟨p, hp⟩ := hK.2.2.1
   obtain ⟨r, hr_pos, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hp)
   have hne : K.Nonempty := ⟨p, interior_subset hp⟩
-  obtain ⟨u, hu, hu_eq, _⟩ := minWidth_attained hK.1 hne
-  obtain ⟨_, _, _, hmax_le⟩ := maxWidth_attained hK.1 hne
+  obtain ⟨u, hu, hu_eq, _⟩ := e4 hK.1 hne
+  obtain ⟨_, _, _, hmax_le⟩ := e5 hK.1 hne
   have hmin_pos : 0 < minWidth K := by
     rw [← hu_eq, widthIn]
     have hp1 : p + (r / 2) • u ∈ K := hball (by
@@ -1092,8 +1092,8 @@ private lemma strictlyConvex_widths_pos {K : Set Plane} (hK : IsStrictlyConvexBo
     have hp2 : p + (r / 2) • (-u) ∈ K := hball (by
       rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
         abs_of_pos (by positivity), norm_neg, hu, mul_one]; linarith)
-    have h1 := inner_le_supportFn hK.1 u hp1
-    have h2 := inner_le_supportFn hK.1 (-u) hp2
+    have h1 := w6 hK.1 u hp1
+    have h2 := w6 hK.1 (-u) hp2
     rw [inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hu] at h1
     rw [inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq, norm_neg, hu,
       inner_neg_right] at h2
@@ -1101,7 +1101,7 @@ private lemma strictlyConvex_widths_pos {K : Set Plane} (hK : IsStrictlyConvexBo
   have hle : minWidth K ≤ maxWidth K := by rw [← hu_eq]; exact hmax_le u hu
   exact ⟨hmin_pos, lt_of_lt_of_le hmin_pos hle, hle⟩
 
-private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane) (ε ρ : ℝ)
+private lemma r9 (ι : Type) (K : ι → Set Plane) (ε ρ : ℝ)
     (hε : 0 < ε) (hρ : 0 < ρ)
     (hK : ∀ i, IsStrictlyConvexBody (K i))
     (hvol : ∀ i, ENNReal.ofReal ε ≤ volume (K i))
@@ -1129,16 +1129,16 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
         Metric.ball z δ ⊆ Metric.closedBall x₀ (R + 2 * r₀) := by
     intro i ⟨q, hqK, hqB⟩
     have hKi := hK i
-    obtain ⟨hmin_pos, hmax_pos, hle⟩ := strictlyConvex_widths_pos hKi
+    obtain ⟨hmin_pos, hmax_pos, hle⟩ := r8 hKi
     have hne : (K i).Nonempty := ⟨q, hqK⟩
     -- Lower bound maxWidth (K i) ≥ w₀ from volume (K i) ≥ ε
     have hmax_ge : w₀ ≤ maxWidth (K i) := by
       have hsub : K i ⊆ Metric.closedBall q (maxWidth (K i)) := fun y hy => by
         rw [Metric.mem_closedBall]
-        exact dist_le_maxWidth hKi.1 hne hy hqK
+        exact e6 hKi.1 hne hy hqK
       have hv1 : ENNReal.ofReal ε ≤ volume (Metric.closedBall q (maxWidth (K i))) :=
         le_trans (hvol i) (measure_mono hsub)
-      rw [volume_closedBall_plane q hmax_pos.le] at hv1
+      rw [w0 q hmax_pos.le] at hv1
       have hreal : ε ≤ Real.pi * (maxWidth (K i)) ^ 2 :=
         (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hv1
       have hdiv : ε / Real.pi ≤ (maxWidth (K i)) ^ 2 := (div_le_iff₀ Real.pi_pos).mpr (by linarith)
@@ -1147,7 +1147,7 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
         _ ≤ Real.sqrt ((maxWidth (K i)) ^ 2) := Real.sqrt_le_sqrt hdiv
         _ = maxWidth (K i) := Real.sqrt_sq hmax_pos.le
     -- Inscribed ball closedBall c r_in ⊆ K i with r_in ≥ (ρ'^2 / 6) * maxWidth (K i)
-    obtain ⟨c, hc_ball⟩ := exists_inscribed_ball_of_widths hKi.1 hKi.2.1 hne hmin_pos
+    obtain ⟨c, hc_ball⟩ := e8 hKi.1 hKi.2.1 hne hmin_pos
     set r_in : ℝ := (minWidth (K i)) ^ 2 / (6 * maxWidth (K i))
     have hmin_ge : ρ' * maxWidth (K i) ≤ minWidth (K i) :=
       (le_div_iff₀ hmax_pos).mp (hround' i)
@@ -1205,7 +1205,7 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
       rw [Metric.mem_closedBall, dist_eq_norm] at hqB ⊢
       have hcK : c ∈ K i := hc_ball (Metric.mem_closedBall_self (by positivity))
       have hcq : ‖c - q‖ ≤ maxWidth (K i) := by
-        rw [← dist_eq_norm]; exact dist_le_maxWidth hKi.1 hne hcK hqK
+        rw [← dist_eq_norm]; exact e6 hKi.1 hne hcK hqK
       have hzq : ‖z - q‖ = lam * ‖c - q‖ := by
         have hdiff : z - q = lam • (c - q) := by dsimp only [z]; module
         rw [hdiff, norm_smul, Real.norm_eq_abs, abs_of_pos hlam_pos]
@@ -1235,7 +1235,7 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
       volume (interior (K i) ∩ Metric.closedBall x₀ (R + 2 * r₀)) := by
     intro i hi
     obtain ⟨z, hz1, hz2⟩ := hball_in i (hF_sub hi)
-    rw [← volume_ball_plane z hδ_pos.le]
+    rw [← w1 z hδ_pos.le]
     exact measure_mono (Set.subset_inter hz1 hz2)
   have htot : (F.card : ENNReal) * ENNReal.ofReal (Real.pi * δ ^ 2) ≤
       ENNReal.ofReal (Real.pi * (R + 2 * r₀) ^ 2) := by
@@ -1246,7 +1246,7 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
             Finset.sum_le_sum hterm_ge
       _ ≤ volume (Metric.closedBall x₀ (R + 2 * r₀)) := hsum_le
       _ = ENNReal.ofReal (Real.pi * (R + 2 * r₀) ^ 2) :=
-            volume_closedBall_plane x₀ (by positivity)
+            w0 x₀ (by positivity)
   rw [hF_card, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg N)] at htot
   have hreal := (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp htot
   have hreal2 : (N : ℝ) * δ ^ 2 ≤ (R + 2 * r₀) ^ 2 := by nlinarith [Real.pi_pos]
@@ -1255,23 +1255,23 @@ private lemma strictlyConvex_local_finiteness (ι : Type) (K : ι → Set Plane)
 
 /-! ### Section 5: Parts 4 & 5a — Main impossibility theorems -/
 
-private lemma frontier_infinite_of_strictlyConvex {K : Set Plane} (hK : IsStrictlyConvexBody K) :
+private lemma t0 {K : Set Plane} (hK : IsStrictlyConvexBody K) :
     (frontier K).Infinite := by
   obtain ⟨p, hp⟩ := hK.2.2.1
-  obtain ⟨_, hρ_pos, hρ_fr, _⟩ := radial_radius_props hK.1 hK.2.1 hp
-  let g : ℝ → Plane := fun t => p + radialRadius K p t • unitRay t
+  obtain ⟨_, hρ_pos, hρ_fr, _⟩ := r5 hK.1 hK.2.1 hp
+  let g : ℝ → Plane := fun t => p + r4 K p t • r2 t
   have hg_maps : Set.MapsTo g (Set.Icc (0 : ℝ) (1 / 2)) (frontier K) := fun t _ => hρ_fr t
   have hg_inj : Set.InjOn g (Set.Icc (0 : ℝ) (1 / 2)) := by
     intro t₁ ht₁ t₂ ht₂ heq
-    have hdiff : radialRadius K p t₁ • unitRay t₁ = radialRadius K p t₂ • unitRay t₂ := add_left_cancel heq
+    have hdiff : r4 K p t₁ • r2 t₁ = r4 K p t₂ • r2 t₂ := add_left_cancel heq
     have hnorm := congrArg norm hdiff
     rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (hρ_pos t₁),
-      abs_of_pos (hρ_pos t₂), unitRay_norm, unitRay_norm, mul_one, mul_one] at hnorm
+      abs_of_pos (hρ_pos t₂), r3, r3, mul_one, mul_one] at hnorm
     rw [hnorm] at hdiff
-    have hu : unitRay t₁ = unitRay t₂ := smul_right_injective Plane (hρ_pos t₂).ne' hdiff
+    have hu : r2 t₁ = r2 t₂ := smul_right_injective Plane (hρ_pos t₂).ne' hdiff
     have hcos : Real.cos (2 * Real.pi * t₁) = Real.cos (2 * Real.pi * t₂) := by
       have := congrArg (fun v : Plane => v.ofLp 0) hu
-      simpa [unitRay, mkPlane_zero] using this
+      simpa [r2, q0] using this
     have ht1_mem : 2 * Real.pi * t₁ ∈ Set.Icc (0 : ℝ) Real.pi :=
       ⟨by nlinarith [ht₁.1, Real.pi_pos], by nlinarith [ht₁.2, Real.pi_pos]⟩
     have ht2_mem : 2 * Real.pi * t₂ ∈ Set.Icc (0 : ℝ) Real.pi :=
@@ -1281,7 +1281,7 @@ private lemma frontier_infinite_of_strictlyConvex {K : Set Plane} (hK : IsStrict
   exact (Set.Icc_infinite (by norm_num : (0 : ℝ) < 1 / 2)).image hg_inj |>.mono
     (Set.image_subset_iff.mpr hg_maps)
 
-private lemma no_tiling_strictlyConvex :
+private lemma t1 :
     ¬ ∃ (ι : Type) (K : ι → Set Plane) (ε ρ : ℝ),
       0 < ε ∧ 0 < ρ ∧
       (∀ i, IsStrictlyConvexBody (K i)) ∧
@@ -1297,7 +1297,7 @@ private lemma no_tiling_strictlyConvex :
   have hR_pos : 0 < R := by positivity
   have hKi₀_sub : K i₀ ⊆ Metric.closedBall (0 : Plane) (max R0 0) :=
     Subset.trans hR0 (Metric.closedBall_subset_closedBall (le_max_left R0 0))
-  have hloc := strictlyConvex_local_finiteness ι K ε ρ hε hρ hK hvol hround hdisj 0 R hR_pos
+  have hloc := r9 ι K ε ρ hε hρ hK hvol hround hdisj 0 R hR_pos
   let J : Set ι := {j : ι | (K j ∩ Metric.closedBall (0 : Plane) R).Nonempty} \ {i₀}
   have hJ_fin : J.Finite := hloc.sdiff
   have hU_closed : IsClosed (⋃ j ∈ J, K j) :=
@@ -1337,11 +1337,11 @@ private lemma no_tiling_strictlyConvex :
     exact Set.mem_biUnion hjJ ⟨hpK, hpj⟩
   have hfr_fin : (frontier (K i₀)).Finite :=
     (hJ_fin.biUnion fun j hj =>
-      (strictlyConvex_two_tile_contact (hK i₀) (hK j)
+      (r7 (hK i₀) (hK j)
         (hdisj (Ne.symm (Set.mem_singleton_iff.not.mp hj.2)))).finite).subset hfr_sub
-  exact frontier_infinite_of_strictlyConvex (hK i₀) hfr_fin
+  exact t0 (hK i₀) hfr_fin
 
-private lemma no_tiling_manholes :
+private lemma t2 :
     ¬ ∃ (ι : Type) (S : ι → Set Plane) (ε : ℝ),
       0 < ε ∧
       (∀ i, ∃ w : ℝ, HasConstantWidth (S i) w) ∧
@@ -1350,64 +1350,64 @@ private lemma no_tiling_manholes :
       (⋃ i, S i) = Set.univ ∧
       Pairwise (fun i j => Disjoint (interior (S i)) (interior (S j))) := by
   rintro ⟨ι, S, ε, hε, hcw, hsc, hvol, hcov, hdisj⟩
-  apply no_tiling_strictlyConvex
+  apply t1
   refine ⟨ι, S, ε, 1, hε, one_pos, ?_, hvol, ?_, hcov, hdisj⟩
   · intro i
     obtain ⟨w, hw⟩ := hcw i
-    exact (simplyConnected_constantWidth_convex (S i) w hw (hsc i)).2
+    exact (r6 (S i) w hw (hsc i)).2
   · intro i
     obtain ⟨w, hw⟩ := hcw i
     have hmin : minWidth (S i) = w := by
-      obtain ⟨u, hu, hu_eq, _⟩ := minWidth_attained hw.2.1 hw.2.2.1
+      obtain ⟨u, hu, hu_eq, _⟩ := e4 hw.2.1 hw.2.2.1
       rw [← hu_eq, hw.2.2.2 u hu]
     have hmax : maxWidth (S i) = w := by
-      obtain ⟨u, hu, hu_eq, _⟩ := maxWidth_attained hw.2.1 hw.2.2.1
+      obtain ⟨u, hu, hu_eq, _⟩ := e5 hw.2.1 hw.2.2.1
       rw [← hu_eq, hw.2.2.2 u hu]
     rw [roundness, hmin, hmax, div_self hw.1.ne']
 
 /-! ### Section 6: Part 5b — Regular hexagon tiling and exact roundness √3 / 2 -/
 
-private lemma hexN1_norm : ‖hexN1‖ = 1 := by
+private lemma t3 : ‖hexN1‖ = 1 := by
   have hsq : ‖hexN1‖ ^ 2 = 1 := by
-    rw [plane_norm_sq]; simp [hexN1, mkPlane_zero, mkPlane_one]
+    rw [q5]; simp [hexN1, q0, q3]
   nlinarith [norm_nonneg hexN1]
 
-private lemma hexN2_norm : ‖hexN2‖ = 1 := by
+private lemma t4 : ‖hexN2‖ = 1 := by
   have hsq : ‖hexN2‖ ^ 2 = 1 := by
-    rw [plane_norm_sq]; simp only [hexN2, mkPlane_zero, mkPlane_one]
+    rw [q5]; simp only [hexN2, q0, q3]
     have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
     nlinarith
   nlinarith [norm_nonneg hexN2]
 
-private lemma hexN3_norm : ‖hexN3‖ = 1 := by
+private lemma t5 : ‖hexN3‖ = 1 := by
   have hsq : ‖hexN3‖ ^ 2 = 1 := by
-    rw [plane_norm_sq]; simp only [hexN3, mkPlane_zero, mkPlane_one]
+    rw [q5]; simp only [hexN3, q0, q3]
     have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
     nlinarith
   nlinarith [norm_nonneg hexN3]
 
-private lemma hexN3_eq : hexN3 = hexN2 - hexN1 := by
-  apply plane_ext
-  · simp [hexN1, hexN2, hexN3, mkPlane_zero]; ring
-  · simp [hexN1, hexN2, hexN3, mkPlane_one]
+private lemma t6 : hexN3 = hexN2 - hexN1 := by
+  apply q6
+  · simp [hexN1, hexN2, hexN3, q0]; ring
+  · simp [hexN1, hexN2, hexN3, q3]
 
-private lemma hex_inner_12 : inner ℝ hexN1 hexN2 = 1 / 2 := by
-  rw [plane_inner_eq]; simp [hexN1, hexN2, mkPlane_zero, mkPlane_one]
+private lemma t7 : inner ℝ hexN1 hexN2 = 1 / 2 := by
+  rw [q4]; simp [hexN1, hexN2, q0, q3]
 
-private lemma regHex_norm_le {x : Plane} (hx : x ∈ regHex) :
+private lemma t8 {x : Plane} (hx : x ∈ regHex) :
     ‖x‖ ≤ 2 / Real.sqrt 3 := by
   rcases hx with ⟨h1, h2, h3⟩
   set u1 : ℝ := inner ℝ x hexN1
   set u2 : ℝ := inner ℝ x hexN2
   set u3 : ℝ := inner ℝ x hexN3
   have hu_rel : u3 = u2 - u1 := by
-    dsimp only [u1, u2, u3]; rw [hexN3_eq, inner_sub_right]
+    dsimp only [u1, u2, u3]; rw [t6, inner_sub_right]
   have hu1_eq : u1 = u2 - u3 := by linarith
   have hx0 : x.ofLp 0 = u1 := by
-    dsimp only [u1]; rw [plane_inner_eq]; simp [hexN1, mkPlane_zero, mkPlane_one]
+    dsimp only [u1]; rw [q4]; simp [hexN1, q0, q3]
   have hx1 : Real.sqrt 3 * x.ofLp 1 = u2 + u3 := by
-    dsimp only [u2, u3]; rw [plane_inner_eq, plane_inner_eq]
-    simp [hexN2, hexN3, mkPlane_zero, mkPlane_one]; ring
+    dsimp only [u2, u3]; rw [q4, q4]
+    simp [hexN2, hexN3, q0, q3]; ring
   have h3sq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have h3pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   have h1sq : u1 ^ 2 ≤ 1 := by nlinarith [abs_le.mp h1]
@@ -1422,7 +1422,7 @@ private lemma regHex_norm_le {x : Plane} (hx : x ∈ regHex) :
       have : (u2 - u3) ^ 2 = u1 ^ 2 := by rw [hu1_eq]
       nlinarith
   have hnorm3 : 3 * ‖x‖ ^ 2 ≤ 4 := by
-    rw [plane_norm_sq, hx0]
+    rw [q5, hx0]
     have hx1sq : 3 * (x.ofLp 1) ^ 2 = (u2 + u3) ^ 2 := by
       calc
         3 * (x.ofLp 1) ^ 2 = (Real.sqrt 3 * x.ofLp 1) ^ 2 := by rw [mul_pow, h3sq]
@@ -1433,13 +1433,13 @@ private lemma regHex_norm_le {x : Plane} (hx : x ∈ regHex) :
     rw [div_pow, h3sq]; linarith
   nlinarith [norm_nonneg x, div_nonneg (by norm_num : (0 : ℝ) ≤ 2) h3pos.le]
 
-private lemma closedBall_one_subset_regHex : Metric.closedBall (0 : Plane) 1 ⊆ regHex := by
+private lemma t9 : Metric.closedBall (0 : Plane) 1 ⊆ regHex := by
   intro x hx
   rw [Metric.mem_closedBall, dist_zero_right] at hx
   refine ⟨?_, ?_, ?_⟩
-  · exact le_trans (abs_real_inner_le_norm x hexN1) (by rw [hexN1_norm, mul_one]; exact hx)
-  · exact le_trans (abs_real_inner_le_norm x hexN2) (by rw [hexN2_norm, mul_one]; exact hx)
-  · exact le_trans (abs_real_inner_le_norm x hexN3) (by rw [hexN3_norm, mul_one]; exact hx)
+  · exact le_trans (abs_real_inner_le_norm x hexN1) (by rw [t3, mul_one]; exact hx)
+  · exact le_trans (abs_real_inner_le_norm x hexN2) (by rw [t4, mul_one]; exact hx)
+  · exact le_trans (abs_real_inner_le_norm x hexN3) (by rw [t5, mul_one]; exact hx)
 
 private lemma regHex_convex : Convex ℝ regHex := by
   intro x hx y hy a b ha hb hab
@@ -1472,7 +1472,7 @@ private lemma regHex_convex : Convex ℝ regHex := by
             (mul_le_mul_of_nonneg_left hy.2.2 hb)
       _ = 1 := by linarith
 
-private lemma regHex_compact : IsCompact regHex := by
+private lemma y0 : IsCompact regHex := by
   have hclosed : IsClosed regHex := by
     have h1 : IsClosed {x : Plane | |inner ℝ x hexN1| ≤ 1} :=
       isClosed_le (continuous_abs.comp (continuous_id.inner continuous_const)) continuous_const
@@ -1482,13 +1482,13 @@ private lemma regHex_compact : IsCompact regHex := by
       isClosed_le (continuous_abs.comp (continuous_id.inner continuous_const)) continuous_const
     exact h1.inter (h2.inter h3)
   have hsub : regHex ⊆ Metric.closedBall (0 : Plane) (2 / Real.sqrt 3) := fun x hx => by
-    rw [Metric.mem_closedBall, dist_zero_right]; exact regHex_norm_le hx
+    rw [Metric.mem_closedBall, dist_zero_right]; exact t8 hx
   exact (isCompact_closedBall (0 : Plane) (2 / Real.sqrt 3)).of_isClosed_subset hclosed hsub
 
-private lemma regHex_simplyConnected : SimplyConnectedSpace regHex := by
+private lemma y1 : SimplyConnectedSpace regHex := by
   rw [simply_connected_iff_paths_homotopic']
   refine ⟨?_, ?_⟩
-  · have hne : regHex.Nonempty := ⟨0, closedBall_one_subset_regHex (Metric.mem_closedBall_self zero_le_one)⟩
+  · have hne : regHex.Nonempty := ⟨0, t9 (Metric.mem_closedBall_self zero_le_one)⟩
     have hpc : IsPathConnected regHex := regHex_convex.isPathConnected hne
     exact isPathConnected_iff_pathConnectedSpace.mp hpc
   · intro x y p₁ p₂
@@ -1512,76 +1512,76 @@ private lemma regHex_simplyConnected : SimplyConnectedSpace regHex := by
           change (1 - s.1) • (p₁ 1).1 + s.1 • (p₂ 1).1 = (p₁ 1).1
           rw [p₁.target, p₂.target]; module }⟩
 
-private lemma regHex_volume_ge_one : ENNReal.ofReal 1 ≤ volume regHex := by
+private lemma y2 : ENNReal.ofReal 1 ≤ volume regHex := by
   calc
     ENNReal.ofReal 1 ≤ ENNReal.ofReal (Real.pi * 1 ^ 2) :=
       ENNReal.ofReal_le_ofReal (by linarith [Real.pi_gt_three])
-    _ = volume (Metric.closedBall (0 : Plane) 1) := (volume_closedBall_plane 0 zero_le_one).symm
-    _ ≤ volume regHex := measure_mono closedBall_one_subset_regHex
+    _ = volume (Metric.closedBall (0 : Plane) 1) := (w0 0 zero_le_one).symm
+    _ ≤ volume regHex := measure_mono t9
 
 private lemma regHex_widths :
     minWidth regHex = 2 ∧ maxWidth regHex = 4 / Real.sqrt 3 ∧
       roundness regHex = Real.sqrt 3 / 2 := by
-  have hne : regHex.Nonempty := ⟨0, closedBall_one_subset_regHex (Metric.mem_closedBall_self zero_le_one)⟩
+  have hne : regHex.Nonempty := ⟨0, t9 (Metric.mem_closedBall_self zero_le_one)⟩
   have h3pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   -- minWidth regHex = 2
   have hmin : minWidth regHex = 2 := by
-    obtain ⟨u, hu, hu_eq, hmin_le⟩ := minWidth_attained regHex_compact hne
+    obtain ⟨u, hu, hu_eq, hmin_le⟩ := e4 y0 hne
     refine le_antisymm ?_ ?_
     · calc
-        minWidth regHex ≤ widthIn regHex hexN1 := hmin_le hexN1 hexN1_norm
+        minWidth regHex ≤ widthIn regHex hexN1 := hmin_le hexN1 t3
         _ ≤ 2 := by
             unfold widthIn
-            obtain ⟨x, hx, hx_eq, _⟩ := supportFn_attained regHex_compact hne hexN1
-            obtain ⟨y, hy, hy_eq, _⟩ := supportFn_attained regHex_compact hne (-hexN1)
+            obtain ⟨x, hx, hx_eq, _⟩ := w5 y0 hne hexN1
+            obtain ⟨y, hy, hy_eq, _⟩ := w5 y0 hne (-hexN1)
             rw [← hx_eq, ← hy_eq, inner_neg_right]
             linarith [(abs_le.mp hx.1).2, (abs_le.mp hy.1).1]
     · rw [← hu_eq, widthIn]
-      have hu_mem : u ∈ regHex := closedBall_one_subset_regHex (by
+      have hu_mem : u ∈ regHex := t9 (by
         rw [Metric.mem_closedBall, dist_zero_right, hu])
-      have hnu_mem : -u ∈ regHex := closedBall_one_subset_regHex (by
+      have hnu_mem : -u ∈ regHex := t9 (by
         rw [Metric.mem_closedBall, dist_zero_right, norm_neg, hu])
-      have h1 := inner_le_supportFn regHex_compact u hu_mem
-      have h2 := inner_le_supportFn regHex_compact (-u) hnu_mem
+      have h1 := w6 y0 u hu_mem
+      have h2 := w6 y0 (-u) hnu_mem
       rw [real_inner_self_eq_norm_sq, hu] at h1
       rw [real_inner_self_eq_norm_sq, norm_neg, hu] at h2
       linarith
   -- maxWidth regHex = 4 / √3
   have hmax : maxWidth regHex = 4 / Real.sqrt 3 := by
-    obtain ⟨u, hu, hu_eq, hmax_le⟩ := maxWidth_attained regHex_compact hne
+    obtain ⟨u, hu, hu_eq, hmax_le⟩ := e5 y0 hne
     refine le_antisymm ?_ ?_
     · rw [← hu_eq, widthIn]
-      obtain ⟨x, hx, hx_eq, _⟩ := supportFn_attained regHex_compact hne u
-      obtain ⟨y, hy, hy_eq, _⟩ := supportFn_attained regHex_compact hne (-u)
+      obtain ⟨x, hx, hx_eq, _⟩ := w5 y0 hne u
+      obtain ⟨y, hy, hy_eq, _⟩ := w5 y0 hne (-u)
       rw [← hx_eq, ← hy_eq]
       have h1 : inner ℝ x u ≤ 2 / Real.sqrt 3 :=
-        le_trans (real_inner_le_norm x u) (by rw [hu, mul_one]; exact regHex_norm_le hx)
+        le_trans (real_inner_le_norm x u) (by rw [hu, mul_one]; exact t8 hx)
       have h2 : inner ℝ y (-u) ≤ 2 / Real.sqrt 3 :=
-        le_trans (real_inner_le_norm y (-u)) (by rw [norm_neg, hu, mul_one]; exact regHex_norm_le hy)
+        le_trans (real_inner_le_norm y (-u)) (by rw [norm_neg, hu, mul_one]; exact t8 hy)
       have h4 : 2 / Real.sqrt 3 + 2 / Real.sqrt 3 = 4 / Real.sqrt 3 := by ring
       linarith
     · let e2 : Plane := mkPlane 0 1
       have he2 : ‖e2‖ = 1 := by
-        have hsq : ‖e2‖ ^ 2 = 1 := by rw [plane_norm_sq]; simp [e2, mkPlane_zero, mkPlane_one]
+        have hsq : ‖e2‖ ^ 2 = 1 := by rw [q5]; simp [e2, q0, q3]
         nlinarith [norm_nonneg e2]
       let vtop : Plane := mkPlane 0 (2 / Real.sqrt 3)
       have hvtop_mem : vtop ∈ regHex := by
         refine ⟨?_, ?_, ?_⟩
-        · rw [plane_inner_eq]; simp [vtop, hexN1, mkPlane_zero, mkPlane_one]
-        · rw [plane_inner_eq]; simp only [vtop, hexN2, mkPlane_zero, mkPlane_one, zero_mul, zero_add]
+        · rw [q4]; simp [vtop, hexN1, q0, q3]
+        · rw [q4]; simp only [vtop, hexN2, q0, q3, zero_mul, zero_add]
           have : 2 / Real.sqrt 3 * (Real.sqrt 3 / 2) = 1 := by field_simp [h3pos.ne']
           rw [this, abs_one]
-        · rw [plane_inner_eq]; simp only [vtop, hexN3, mkPlane_zero, mkPlane_one, zero_mul, zero_add]
+        · rw [q4]; simp only [vtop, hexN3, q0, q3, zero_mul, zero_add]
           have : 2 / Real.sqrt 3 * (Real.sqrt 3 / 2) = 1 := by field_simp [h3pos.ne']
           rw [this, abs_one]
       have hvbot_mem : -vtop ∈ regHex := by
         refine ⟨?_, ?_, ?_⟩ <;>
         · rw [inner_neg_left, abs_neg]
           first | exact hvtop_mem.1 | exact hvtop_mem.2.1 | exact hvtop_mem.2.2
-      have h1 := inner_le_supportFn regHex_compact e2 hvtop_mem
-      have h2 := inner_le_supportFn regHex_compact (-e2) hvbot_mem
+      have h1 := w6 y0 e2 hvtop_mem
+      have h2 := w6 y0 (-e2) hvbot_mem
       have hi1 : inner ℝ vtop e2 = 2 / Real.sqrt 3 := by
-        rw [plane_inner_eq]; simp [vtop, e2, mkPlane_zero, mkPlane_one]
+        rw [q4]; simp [vtop, e2, q0, q3]
       have hi2 : inner ℝ (-vtop) (-e2) = 2 / Real.sqrt 3 := by
         rw [inner_neg_left, inner_neg_right, neg_neg, hi1]
       have hw_ge : 4 / Real.sqrt 3 ≤ widthIn regHex e2 := by
@@ -1595,21 +1595,21 @@ private lemma regHex_widths :
     ring
   exact ⟨hmin, hmax, hround⟩
 
-private lemma hexCenter_norm_sq (z : ℤ × ℤ) :
+private lemma y3 (z : ℤ × ℤ) :
     ‖hexCenter z‖ ^ 2 = 4 * ((z.1 : ℝ) ^ 2 + (z.1 : ℝ) * (z.2 : ℝ) + (z.2 : ℝ) ^ 2) := by
   unfold hexCenter
   rw [norm_add_sq_real, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
-    hexN1_norm, hexN2_norm, mul_one, mul_one, sq_abs, sq_abs,
-    real_inner_smul_left, real_inner_smul_right, hex_inner_12]
+    t3, t4, mul_one, mul_one, sq_abs, sq_abs,
+    real_inner_smul_left, real_inner_smul_right, t7]
   ring
 
-private lemma hexCenter_sub (z₁ z₂ : ℤ × ℤ) :
+private lemma y4 (z₁ z₂ : ℤ × ℤ) :
     hexCenter z₁ - hexCenter z₂ = hexCenter (z₁.1 - z₂.1, z₁.2 - z₂.2) := by
   unfold hexCenter
   push_cast
   module
 
-private lemma hex_voronoi_strict {x : Plane} (hx : x ∈ interior regHex) {a b : ℤ}
+private lemma y5 {x : Plane} (hx : x ∈ interior regHex) {a b : ℤ}
     (hab : (a, b) ≠ (0, 0)) :
     ‖x‖ ^ 2 < ‖x - hexCenter (a, b)‖ ^ 2 := by
   -- Strict interior inequalities |inner x hexN_k| < 1
@@ -1628,15 +1628,15 @@ private lemma hex_voronoi_strict {x : Plane} (hx : x ∈ interior regHex) {a b :
     rw [inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hn] at h2
     rw [abs_lt]
     constructor <;> linarith
-  have hu1 : |inner ℝ x hexN1| < 1 := hlt hexN1 hexN1_norm (fun y hy => hy.1)
-  have hu2 : |inner ℝ x hexN2| < 1 := hlt hexN2 hexN2_norm (fun y hy => hy.2.1)
-  have hu3 : |inner ℝ x hexN3| < 1 := hlt hexN3 hexN3_norm (fun y hy => hy.2.2)
+  have hu1 : |inner ℝ x hexN1| < 1 := hlt hexN1 t3 (fun y hy => hy.1)
+  have hu2 : |inner ℝ x hexN2| < 1 := hlt hexN2 t4 (fun y hy => hy.2.1)
+  have hu3 : |inner ℝ x hexN3| < 1 := hlt hexN3 t5 (fun y hy => hy.2.2)
   set u1 : ℝ := inner ℝ x hexN1
   set u2 : ℝ := inner ℝ x hexN2
-  have hu3_eq : inner ℝ x hexN3 = u2 - u1 := by rw [hexN3_eq, inner_sub_right]
+  have hu3_eq : inner ℝ x hexN3 = u2 - u1 := by rw [t6, inner_sub_right]
   rw [hu3_eq] at hu3
   -- Reduce to 2 * inner x (hexCenter (a, b)) < ‖hexCenter (a, b)‖^2
-  rw [norm_sub_sq_real, hexCenter_norm_sq]
+  rw [norm_sub_sq_real, y3]
   have hinner : inner ℝ x (hexCenter (a, b)) = 2 * ((a : ℝ) * u1 + (b : ℝ) * u2) := by
     unfold hexCenter
     rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
@@ -1713,7 +1713,7 @@ private lemma hex_voronoi_strict {x : Plane} (hx : x ∈ interior regHex) {a b :
     push_cast at hneg
     linarith
 
-private lemma hexTile_cover : (⋃ z : ℤ × ℤ, hexTile z) = Set.univ := by
+private lemma y6 : (⋃ z : ℤ × ℤ, hexTile z) = Set.univ := by
   ext x
   simp only [Set.mem_univ, iff_true, Set.mem_iUnion]
   -- Only finitely many lattice points z satisfy ‖x - hexCenter z‖ ≤ ‖x‖
@@ -1759,7 +1759,7 @@ private lemma hexTile_cover : (⋃ z : ℤ × ℤ, hexTile z) = Set.univ := by
             have : (N : ℝ) ^ 2 < (z.2 : ℝ) ^ 2 := by nlinarith [sq_abs (z.2 : ℝ)]
             nlinarith
         have hnorm_sq : (N : ℝ) ^ 2 < ‖hexCenter z‖ ^ 2 := by
-          rw [hexCenter_norm_sq]
+          rw [y3]
           have h1 : 4 * ((z.1 : ℝ) ^ 2 + (z.1 : ℝ) * (z.2 : ℝ) + (z.2 : ℝ) ^ 2) =
               ((z.1 : ℝ) + 2 * (z.2 : ℝ)) ^ 2 + 3 * (z.1 : ℝ) ^ 2 := by ring
           have h2 : 4 * ((z.1 : ℝ) ^ 2 + (z.1 : ℝ) * (z.2 : ℝ) + (z.2 : ℝ) ^ 2) =
@@ -1794,34 +1794,34 @@ private lemma hexTile_cover : (⋃ z : ℤ × ℤ, hexTile z) = Set.univ := by
   have hy_hex : y ∈ regHex := by
     refine ⟨?_, ?_, ?_⟩
     · rw [abs_le]
-      have hp := hstep (1, 0) (by rw [hexCenter_norm_sq]; norm_num)
-      have hm := hstep (-1, 0) (by rw [hexCenter_norm_sq]; norm_num)
+      have hp := hstep (1, 0) (by rw [y3]; norm_num)
+      have hm := hstep (-1, 0) (by rw [y3]; norm_num)
       have hc1 : hexCenter (1, 0) = (2 : ℝ) • hexN1 := by unfold hexCenter; simp
       have hc2 : hexCenter (-1, 0) = (-2 : ℝ) • hexN1 := by unfold hexCenter; simp
       rw [hc1, real_inner_smul_right] at hp
       rw [hc2, real_inner_smul_right] at hm
       constructor <;> linarith
     · rw [abs_le]
-      have hp := hstep (0, 1) (by rw [hexCenter_norm_sq]; norm_num)
-      have hm := hstep (0, -1) (by rw [hexCenter_norm_sq]; norm_num)
+      have hp := hstep (0, 1) (by rw [y3]; norm_num)
+      have hm := hstep (0, -1) (by rw [y3]; norm_num)
       have hc1 : hexCenter (0, 1) = (2 : ℝ) • hexN2 := by unfold hexCenter; simp
       have hc2 : hexCenter (0, -1) = (-2 : ℝ) • hexN2 := by unfold hexCenter; simp
       rw [hc1, real_inner_smul_right] at hp
       rw [hc2, real_inner_smul_right] at hm
       constructor <;> linarith
     · rw [abs_le]
-      have hp := hstep (-1, 1) (by rw [hexCenter_norm_sq]; norm_num)
-      have hm := hstep (1, -1) (by rw [hexCenter_norm_sq]; norm_num)
+      have hp := hstep (-1, 1) (by rw [y3]; norm_num)
+      have hm := hstep (1, -1) (by rw [y3]; norm_num)
       have hc1 : hexCenter (-1, 1) = (2 : ℝ) • hexN3 := by
-        rw [hexN3_eq]; unfold hexCenter; push_cast; module
+        rw [t6]; unfold hexCenter; push_cast; module
       have hc2 : hexCenter (1, -1) = (-2 : ℝ) • hexN3 := by
-        rw [hexN3_eq]; unfold hexCenter; push_cast; module
+        rw [t6]; unfold hexCenter; push_cast; module
       rw [hc1, real_inner_smul_right] at hp
       rw [hc2, real_inner_smul_right] at hm
       constructor <;> linarith
   exact ⟨z₀, y, hy_hex, sub_add_cancel x (hexCenter z₀)⟩
 
-private lemma hexTile_disjoint_interiors :
+private lemma y7 :
     Pairwise (fun z₁ z₂ : ℤ × ℤ => Disjoint (interior (hexTile z₁)) (interior (hexTile z₂))) := by
   intro z₁ z₂ hne
   rw [Set.disjoint_left]
@@ -1840,19 +1840,19 @@ private lemma hexTile_disjoint_interiors :
     have hmem : x - hexCenter z₂ ∈ (fun y : Plane => y + hexCenter z₂) ⁻¹' interior (hexTile z₂) := by
       simpa [sub_add_cancel] using hx2
     exact (preimage_interior_subset_interior_preimage hcont).trans (by rw [heq]) hmem
-  have hlt1 := hex_voronoi_strict h1 (a := z₂.1 - z₁.1) (b := z₂.2 - z₁.2)
+  have hlt1 := y5 h1 (a := z₂.1 - z₁.1) (b := z₂.2 - z₁.2)
     (fun h => hne (Prod.ext (by have := congrArg Prod.fst h; omega) (by have := congrArg Prod.snd h; omega)))
-  have hlt2 := hex_voronoi_strict h2 (a := z₁.1 - z₂.1) (b := z₁.2 - z₂.2)
+  have hlt2 := y5 h2 (a := z₁.1 - z₂.1) (b := z₁.2 - z₂.2)
     (fun h => hne (Prod.ext (by have := congrArg Prod.fst h; omega) (by have := congrArg Prod.snd h; omega)))
   have heq1 : (x - hexCenter z₁) - hexCenter (z₂.1 - z₁.1, z₂.2 - z₁.2) = x - hexCenter z₂ := by
-    rw [← hexCenter_sub]; abel
+    rw [← y4]; abel
   have heq2 : (x - hexCenter z₂) - hexCenter (z₁.1 - z₂.1, z₁.2 - z₂.2) = x - hexCenter z₁ := by
-    rw [← hexCenter_sub]; abel
+    rw [← y4]; abel
   rw [heq1] at hlt1
   rw [heq2] at hlt2
   linarith
 
-private lemma hexTile_volume_ge_one (z : ℤ × ℤ) : ENNReal.ofReal 1 ≤ volume (hexTile z) := by
+private lemma y8 (z : ℤ × ℤ) : ENNReal.ofReal 1 ≤ volume (hexTile z) := by
   have heq : hexTile z = (fun y : Plane => y + (-hexCenter z)) ⁻¹' regHex := by
     ext y
     simp only [hexTile, Set.mem_image, Set.mem_preimage]
@@ -1860,9 +1860,9 @@ private lemma hexTile_volume_ge_one (z : ℤ × ℤ) : ENNReal.ofReal 1 ≤ volu
     · rintro ⟨w, hw, rfl⟩; simpa using hw
     · intro hy; exact ⟨y + (-hexCenter z), hy, by abel⟩
   rw [heq, MeasureTheory.measure_preimage_add_right]
-  exact regHex_volume_ge_one
+  exact y2
 
-private lemma widthIn_translate (S : Set Plane) (hcomp : IsCompact S) (hne : S.Nonempty)
+private lemma y9 (S : Set Plane) (hcomp : IsCompact S) (hne : S.Nonempty)
     (c u : Plane) :
     widthIn ((fun x : Plane => x + c) '' S) u = widthIn S u := by
   have hcomp' : IsCompact ((fun x : Plane => x + c) '' S) :=
@@ -1870,22 +1870,22 @@ private lemma widthIn_translate (S : Set Plane) (hcomp : IsCompact S) (hne : S.N
   have hne' : ((fun x : Plane => x + c) '' S).Nonempty := hne.image _
   have hsupp : ∀ v : Plane, supportFn ((fun x : Plane => x + c) '' S) v = supportFn S v + inner ℝ c v := by
     intro v
-    obtain ⟨x, hxS, hx_eq, hx_max⟩ := supportFn_attained hcomp hne v
-    obtain ⟨y, hy', hy_eq, hy_max⟩ := supportFn_attained hcomp' hne' v
+    obtain ⟨x, hxS, hx_eq, hx_max⟩ := w5 hcomp hne v
+    obtain ⟨y, hy', hy_eq, hy_max⟩ := w5 hcomp' hne' v
     rcases hy' with ⟨x', hx'S, rfl⟩
     refine le_antisymm ?_ ?_
     · rw [← hy_eq, ← hx_eq, inner_add_left]
       exact add_le_add (hx_max x' hx'S) le_rfl
     · rw [← hx_eq, ← inner_add_left]
-      exact inner_le_supportFn hcomp' v ⟨x, hxS, rfl⟩
+      exact w6 hcomp' v ⟨x, hxS, rfl⟩
   unfold widthIn
   rw [hsupp u, hsupp (-u), inner_neg_right]
   ring
 
-private lemma hexTile_roundness (z : ℤ × ℤ) : roundness (hexTile z) = Real.sqrt 3 / 2 := by
-  have hne : regHex.Nonempty := ⟨0, closedBall_one_subset_regHex (Metric.mem_closedBall_self zero_le_one)⟩
+private lemma u4 (z : ℤ × ℤ) : roundness (hexTile z) = Real.sqrt 3 / 2 := by
+  have hne : regHex.Nonempty := ⟨0, t9 (Metric.mem_closedBall_self zero_le_one)⟩
   have hw : ∀ u : Plane, widthIn (hexTile z) u = widthIn regHex u := fun u =>
-    widthIn_translate regHex regHex_compact hne (hexCenter z) u
+    y9 regHex y0 hne (hexCenter z) u
   have hmin : minWidth (hexTile z) = minWidth regHex := by
     unfold minWidth; congr 1; ext r; simp only [Set.mem_image, hw]
   have hmax : maxWidth (hexTile z) = maxWidth regHex := by
@@ -1898,12 +1898,12 @@ end OMA.P_mo_134407
 open OMA.S_mo_134407 OMA.P_mo_134407 in
 theorem OMA.solution : type_of% @OMA.S_mo_134407.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact constantWidth_part1
-  · exact simplyConnected_constantWidth_convex
-  · intro K₁ K₂ h1 h2 hdisj; exact strictlyConvex_two_tile_contact h1 h2 hdisj
-  · exact strictlyConvex_local_finiteness
-  · exact no_tiling_manholes
-  · exact no_tiling_strictlyConvex
-  · exact ⟨regHex_compact, regHex_convex, regHex_simplyConnected, regHex_volume_ge_one,
+  · exact r1
+  · exact r6
+  · intro K₁ K₂ h1 h2 hdisj; exact r7 h1 h2 hdisj
+  · exact r9
+  · exact t2
+  · exact t1
+  · exact ⟨y0, regHex_convex, y1, y2,
       regHex_widths.1, regHex_widths.2.1, regHex_widths.2.2,
-      hexTile_cover, hexTile_disjoint_interiors, hexTile_volume_ge_one, hexTile_roundness⟩
+      y6, y7, y8, u4⟩
