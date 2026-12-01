@@ -1722,7 +1722,7 @@ private theorem prime_circle_unit {p k x y : ℕ} (hp : p.Prime) (hk : 0<k) (co 
 private theorem exclude_edge_from_witness {p q i t m a b c : ℕ} (hp : p.Prime) (hq : q.Prime) (ne : p ≠ q)
     (ht : 0<t) (hm : 0 < m) (parts : i=t+m) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (dc : p^t ∣ c)
     (exactc : ¬p^(t+1) ∣ c) (qa : ¬q ∣ a) (qb : ¬q ∣ b) (hg : a^2+b^2+c^2=(p^i*q)^2)
-    (witness : ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^i)^2)^2 →
+    (witness : ∀ z w : ℕ, (p%8 ≠ 1 → 2 ∣ z) → 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^i)^2)^2 →
       ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
         Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
   have g : a^2+b^2+c^2=(p^i*q^1)^2 := by simpa using hg
@@ -1742,7 +1742,12 @@ private theorem exclude_edge_from_witness {p q i t m a b c : ℕ} (hp : p.Prime)
     exact hp.not_dvd_one (x1 ▸ px)
   have qx := prime_circle_unit hq (by decide) co tri
   have zw := prime_circle_primitive (k := i*2) hp (by omega) pz (by simpa only [pow_mul] using nw)
-  obtain ⟨U,V,r,hV,hU,coU,uv,pr,ro,oval,rU,rV,diff⟩ := witness z w hz zw.2 zw.1 nw
+  have evenLeg : p%8 ≠ 1 → 2 ∣ z := by
+    intro h
+    apply parz.mpr
+    by_contra oc
+    exact h (odd_edge_prime_mod_eight hp hq ne it (by decide) ht box prim dc qa qb oc g)
+  obtain ⟨U,V,r,hV,hU,coU,uv,pr,ro,oval,rU,rV,diff⟩ := witness z w evenLeg hz zw.2 zw.1 nw
   obtain ⟨rx,rc⟩ := shared_odd_valuation hx hz pr fact oval
   have rq : r ≠ q := fun e => qx (e ▸ rx)
   have rp : r ≠ p := by
@@ -1778,7 +1783,7 @@ theorem no_half_valuation_edge {p q t a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
     (ht : 0<t) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (dc : p^t ∣ c)
     (exactc : ¬p^(t+1) ∣ c) (qa : ¬q ∣ a) (qb : ¬q ∣ b) (hg : a^2+b^2+c^2=(p^(2*t)*q)^2) : False := by
   apply exclude_edge_from_witness hp hq ne ht ht (by omega) box prim dc exactc qa qb hg
-  intro z w hz hw co tri
+  intro z w _ hz hw co tri
   have eq : (p^(2*t))^2=(p^t)^4 := by rw [mul_comm 2 t,pow_mul]; ring
   obtain ⟨U,V,r,hV,lt,cp,uv,pr,ro,oval,rU,rV,diff⟩ := fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
   exact ⟨U,V,r,hV,hV.trans lt,cp,uv,pr,ro,oval,rU,rV,fun even d => diff even ((cast_difference_dvd lt.le).mpr d)⟩
@@ -1789,7 +1794,7 @@ theorem no_three_quarter_valuation_edge {p q m a b c : ℕ} (hp : p.Prime) (hq :
     (hm : 0 < m) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (dc : p^(3*m) ∣ c)
     (exactc : ¬p^(3*m+1) ∣ c) (qa : ¬q ∣ a) (qb : ¬q ∣ b) (hg : a^2+b^2+c^2=(p^(4*m)*q)^2) : False := by
   apply exclude_edge_from_witness hp hq ne (by omega : 0<3*m) hm (by omega) box prim dc exactc qa qb hg
-  intro z w hz hw co tri
+  intro z w _ hz hw co tri
   have eq : (p^(4*m))^2=((p^m)^2)^4 := by rw [mul_comm 4 m,pow_mul]; ring
   obtain ⟨K,L,r,hl,lt,ck,kl,pr,ro,oval,rK,rL,_⟩ := fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
   obtain ⟨U,V,hV,lt',cu,uv,_,shape⟩ := primitive_circle_parameters (hl.trans lt) hl ck kl
@@ -1886,7 +1891,7 @@ theorem no_quarter_valuation_edge {p q m a b c : ℕ} (hp : p.Prime) (hq : q.Pri
   have p4 := diagonal_prime_mod_four (i := 4*m) (j := 1) hp hq box (by simpa using hg)
   have op : p ≠ 2 := by omega
   apply exclude_edge_from_witness hp hq ne hm (by omega : 0<3*m) (by omega) box prim dc exactc qa qb hg
-  intro z w hz hw co tri
+  intro z w _ hz hw co tri
   have eq : (p^(4*m))^2=((p^m)^2)^4 := by rw [mul_comm 4 m,pow_mul]; ring
   obtain ⟨K,L,r,hl,lt,ck,kl,pr,ro,oval,rK,rL,_⟩ := fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
   obtain ⟨U,V,hV,lt',cu,uv,_,shape⟩ := primitive_circle_parameters (hl.trans lt) hl ck kl
@@ -2744,7 +2749,7 @@ private theorem prime_power_circle_certificate {p k m X Y U V R S : ℕ} (hp : p
 private theorem primitive_from_circle_certificates {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hk : 0<k) (small : k≤7) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1)
     (hg : a^2+b^2+c^2=(p^k*q)^2)
-    (witness : ∀ m : ℕ, 0 < m → m < k → ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^k)^2)^2 →
+    (witness : ∀ m : ℕ, 0 < m → m < k → ∀ z w : ℕ, (p%8 ≠ 1 → 2 ∣ z) → 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^k)^2)^2 →
       ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
         Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
   by_cases ne : p=q
@@ -2884,6 +2889,74 @@ private theorem quintic_factor_prime {A B D H : ℤ} (bh : B=5*D)
   · rw [show 5*A^4-10*A^2*B^2+B^4=5*H by rw [hh,bh]; ring]
     exact d5h
 
+private theorem quintic_even_circle_witness {p m z w : ℕ} (hp : p.Prime)
+    (cls : p%40=13 ∨ p%40=37) (hm : 0 < m) (lt : m < 5) (ez : 2 ∣ z)
+    (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^5)^2)^2) :
+    ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
+      Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2) := by
+  obtain ⟨g,pu,norm⟩ := gaussian_prime_direction hp (by omega)
+  have op : p ≠ 2 := by omega
+  have pair {k : ℕ} (hk : 0<k) := gaussian_power_leg_pair hp op (by decide : 0<1) g pu (by simpa using norm) hk
+  let A := (g^2).re
+  let B := (g^2).im
+  obtain ⟨_,_,unitA,cp,_⟩ := pair (by decide : 0<2)
+  change ¬p ∣ A.natAbs at unitA
+  change A.natAbs.Coprime B.natAbs at cp
+  have p5 : (p:ZMod 5) ≠ 0 := fun e => by have := (ZMod.natCast_eq_zero_iff p 5).mp e; omega
+  have five : (5:ℤ) ∣ g.re*g.im := by
+    have e := congrArg (fun n : ℤ => (n:ZMod 5)) norm
+    have tab : ∀ u v h : ZMod 5, h ≠ 0 → u^2+v^2=h^2 → u*v=0 := by decide
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).mp
+    rw [Int.cast_mul]
+    exact tab _ _ (p:ZMod 5) p5 (by simpa only [Int.cast_add,Int.cast_pow,Int.cast_natCast] using e)
+  obtain ⟨d,hd⟩ := five
+  let D := 2*d
+  have bh : B=5*D := by
+    change (g^2).im=5*(2*d)
+    rw [gaussian_im_double,mul_assoc,hd]; ring
+  have evenD : Even D := ⟨d,by dsimp [D]; ring⟩
+  have twoB : (2:ℤ) ∣ B := ⟨5*d,by rw [bh]; dsimp [D]; ring⟩
+  have oddA : Odd A := by
+    have miss : ¬(2:ℤ) ∣ A := by
+      intro h
+      have da : 2 ∣ A.natAbs := (Int.natAbs_dvd_natAbs (a := (2:ℤ))).mpr h
+      have db : 2 ∣ B.natAbs := (Int.natAbs_dvd_natAbs (a := (2:ℤ))).mpr twoB
+      exact Nat.prime_two.not_dvd_one (cp.gcd_eq_one ▸ Nat.dvd_gcd da db : 2 ∣ 1)
+    exact ⟨A/2,by omega⟩
+  let H := A^4-50*A^2*D^2+125*D^4
+  have oddH : Odd H.natAbs := (((oddA.pow (n := 4)).sub_even
+    ((evenD.pow_of_ne_zero (by decide : 2 ≠ 0)).mul_left (50*A^2))).add_even
+    ((evenD.pow_of_ne_zero (by decide : 4 ≠ 0)).mul_left 125)).natAbs
+  have factor : 5*H=5*A^4-10*A^2*B^2+B^4 := by rw [bh]; dsimp [H]; ring
+  have normAB : A^2+B^2=((p:ℤ)^2)^2 := by dsimp only [A,B]; rw [gaussian_power_norm,norm]
+  have ab : (A:ZMod p)^2+(B:ZMod p)^2=0 := by
+    have e := congrArg (fun n : ℤ => (n:ZMod p)) normAB
+    simpa only [Int.cast_add,Int.cast_pow,Int.cast_natCast,ZMod.natCast_self,zero_pow two_ne_zero] using e
+  have residue : (5:ZMod p)*(H:ZMod p)=16*(A:ZMod p)^4 := by
+    have f := congrArg (fun n : ℤ => (n:ZMod p)) factor
+    push_cast at f
+    linear_combination f + ((B:ZMod p)^2-11*(A:ZMod p)^2)*ab
+  have ns := quintic_factor_nonsquare hp cls A H (fun e => unitA (Int.natAbs_dvd_natAbs.mpr e)) residue
+  obtain ⟨r,pr,ro,val,rA,rB,divides⟩ := quintic_factor_prime (H := H) bh rfl cp oddH ns
+  obtain ⟨missRe,missIm⟩ := quintic_factor_misses_small_powers pr ro g divides rA rB m hm lt
+  have im5 (x : GaussianInt) : (x^5).im=x.im*(5*x.re^4-10*x.re^2*x.im^2+x.im^4) := by
+    rw [show x^5=x^2*x^3 by rw [← pow_add],Zsqrtd.im_mul,gaussian_re_double,gaussian_im_double,gaussian_re_cube,gaussian_im_cube]
+    ring
+  have im10 : (g^10).im=B*(5*H) := by rw [show g^10=(g^2)^5 by rw [← pow_mul],im5,factor]
+  have evenIm : 2 ∣ (g^10).im.natAbs := by
+    apply (Int.natAbs_dvd_natAbs (a := (2:ℤ)) (b := (g^10).im)).mpr
+    rw [im10]; exact dvd_mul_of_dvd_left twoB _
+  obtain ⟨hr,hi,unit10,_,n10⟩ := pair (by decide : 0<10)
+  have t : z^2+w^2=(p^10)^2 := by simpa only [← pow_mul] using tri
+  have pz := prime_circle_unit hp (by decide : 0<10) co t
+  have leg : z=(g^10).im.natAbs := by
+    rcases prime_power_leg_pair_unique hp op pz unit10 hz hw hr hi t n10 with h|h
+    · have ew : 2 ∣ w := h.2.symm ▸ evenIm
+      exact (Nat.prime_two.not_dvd_one (co ▸ Nat.dvd_gcd ez ew : 2 ∣ 1)).elim
+    · exact h.1
+  obtain ⟨hu,hv,_,cu,uv⟩ := pair hm
+  exact ⟨_,_,r,hv,hu,cu,by simpa only [one_mul] using uv,pr,ro,by rwa [leg,im10],missRe,missIm,fun h => (h ez).elim⟩
+
 /-- Both residual radii in the cubic case admit a prime of odd valuation
 in the chosen sixth-power leg, with the required nonvanishing residues. -/
 private theorem cubic_circle_witness {p m z w : ℕ} (hp : p.Prime) (p4 : p%4=1) (hm : m=1 ∨ m=2)
@@ -2954,7 +3027,7 @@ theorem no_prime_cubic_or_fourth_times_prime {p q k a b c : ℕ} (hp : p.Prime) 
   have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
       (e : x^2+y^2+z^2=(p^3*q)^2) : False :=
     primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
-      (fun _ _ _ _ _ => cubic_circle_witness hp p4 (by omega))
+      (fun _ _ _ _ _ _ => cubic_circle_witness hp p4 (by omega))
   rcases hk with rfl|rfl
   · obtain ⟨x,y,z,k,l,sm,co,hk,k3,hl,l1,e⟩ := primitive_two_prime_subbox (i := 3) (j := 1) hp hq box (by simpa using hg)
     have one : l=1 := by omega
@@ -2966,6 +3039,24 @@ theorem no_prime_cubic_or_fourth_times_prime {p q k a b c : ℕ} (hp : p.Prime) 
     · exact cubic sm co e
   · obtain ⟨x,y,z,sm,co,e⟩ := fourth_power_times_prime_descent hp hq box hg
     exact cubic sm co e
+
+/-- For primes congruent to 13 or 37 modulo 40, no perfect cuboid at any scale
+has body diagonal p^5 times a prime. -/
+theorem no_fifth_power_times_prime_of_mod_forty {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (cls : p%40=13 ∨ p%40=37) (box : IsPerfectCuboid a b c) : a^2+b^2+c^2 ≠ (p^5*q)^2 := by
+  intro hg
+  obtain ⟨x,y,z,k,l,sm,co,hk,k5,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 5) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 by omega) with rfl|rfl|lower|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm e
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm e
+  apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+  intro m hm lt u v parity
+  exact quintic_even_circle_witness hp cls hm lt (parity (by omega))
 
 set_option maxRecDepth 4000 in
 /-- No perfect cuboid, at any scale, has body diagonal 5^5 times a prime. -/
@@ -2983,7 +3074,7 @@ theorem no_five_fifth_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : Is
   · exact no_prime_square_times_prime hp hq sm e
   · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm e
   apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
-  intro m hm lt
+  intro m hm lt z w _
   -- The absolute legs of (3+4i)^10 have simple factors 479 and 19 respectively.
   -- Compare with the absolute legs of (3+4i)^m for each residual exponent.
   rcases (show m=1 ∨ m=2 ∨ m=3 ∨ m=4 by omega) with rfl|rfl|rfl|rfl
@@ -3002,7 +3093,7 @@ theorem no_small_prime_cubic_or_fourth {p q k a b c : ℕ} (sp : p=5 ∨ p=13 �
   have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
       (diag : x^2+y^2+z^2=(p^3*q)^2) : False := by
     apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co diag
-    intro m hm lt
+    intro m hm lt z w _
     have cases : m=1 ∨ m=2 := by omega
     rcases sp with rfl|rfl|rfl
     · rcases cases with rfl|rfl
