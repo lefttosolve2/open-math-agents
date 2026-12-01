@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a210627
-import Mathlib
 
 open OMA.S_oeis_a210627
 
@@ -29,14 +28,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a210627.main := by
   congr 1
   set g : ℕ → ℤ := fun k => (k : ℤ) ^ (m + 4 - 3) * ((m + 4).choose k : ℤ) *
     ((-1) ^ k * (9 * (k : ℤ) ^ 2 - 32 * k + 24) + (k : ℤ) ^ 2) with hg
-  have hIcc : Finset.Icc 4 (m + 4) = Finset.Ico 4 (m + 4 + 1) := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_Ico]; omega
+  have hIcc : Finset.Icc 4 (m + 4) = Finset.Ico 4 (m + 4 + 1) := by grind
   rw [hIcc]
   have hsplit := Finset.sum_range_add_sum_Ico g (show 4 ≤ m + 4 + 1 by omega)
-  have h4 : ∑ k ∈ Finset.range 4, g k = 0 := by
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, hg]
-    simp only [show m + 4 - 3 = m + 1 by omega]
-    norm_num
+  have h4 : ∑ k ∈ Finset.range 4, g k = 0 := by tauto
   rw [h4, zero_add] at hsplit
   rw [hsplit]
   -- the alternating part vanishes
