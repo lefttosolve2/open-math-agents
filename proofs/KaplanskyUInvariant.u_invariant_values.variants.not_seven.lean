@@ -32,48 +32,45 @@ section Pfister
 variable {F : Type} [Field F]
 
 /-- The 2-fold Pfister form `⟨1, u, v, u * v⟩` on `Fin 4 → F`. -/
-private def pf4 (u v : F) (x : Fin 4 → F) : F :=
+def pf4 (u v : F) (x : Fin 4 → F) : F :=
   x 0 ^ 2 + u * x 1 ^ 2 + v * x 2 ^ 2 + u * v * x 3 ^ 2
 
 /-- Multiplication in the quaternion algebra `(-u, -v / F)`. -/
-private def qmul (u v : F) (a b : Fin 4 → F) : Fin 4 → F :=
+def qmul (u v : F) (a b : Fin 4 → F) : Fin 4 → F :=
   ![a 0 * b 0 - u * a 1 * b 1 - v * a 2 * b 2 - u * v * a 3 * b 3,
     a 0 * b 1 + a 1 * b 0 + v * a 2 * b 3 - v * a 3 * b 2,
     a 0 * b 2 - u * a 1 * b 3 + a 2 * b 0 + u * a 3 * b 1,
     a 0 * b 3 + a 1 * b 2 - a 2 * b 1 + a 3 * b 0]
 
 /-- Conjugation in the quaternion algebra `(-u, -v / F)`. -/
-private def qconj (a : Fin 4 → F) : Fin 4 → F :=
+def qconj (a : Fin 4 → F) : Fin 4 → F :=
   ![a 0, -a 1, -a 2, -a 3]
 
-private lemma pf4_qconj (u v : F) (a : Fin 4 → F) : pf4 u v (qconj a) = pf4 u v a := by
-  simp only [pf4, qconj, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-  ring
+lemma pf4_qconj (u v : F) (a : Fin 4 → F) : pf4 u v (qconj a) = pf4 u v a := by simp [pf4, qconj, Matrix.tail_cons]
 
-private lemma pf4_qmul (u v : F) (a b : Fin 4 → F) :
+lemma pf4_qmul (u v : F) (a b : Fin 4 → F) :
     pf4 u v (qmul u v a b) = pf4 u v a * pf4 u v b := by
   simp only [pf4, qmul, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
   ring
 
-private lemma pf4_smul (u v c : F) (a : Fin 4 → F) :
+lemma pf4_smul (u v c : F) (a : Fin 4 → F) :
     pf4 u v (c • a) = c ^ 2 * pf4 u v a := by
   simp only [pf4, Pi.smul_apply, smul_eq_mul]
   ring
 
-private lemma qmul_conj_left (u v : F) (p x : Fin 4 → F) :
+lemma qmul_conj_left (u v : F) (p x : Fin 4 → F) :
     qmul u v (qconj p) (qmul u v p x) = (pf4 u v p) • x := by
   funext i
   fin_cases i <;> simp [qmul, qconj, pf4] <;> ring
 
-private lemma qmul_conj_right (u v : F) (p x : Fin 4 → F) :
+lemma qmul_conj_right (u v : F) (p x : Fin 4 → F) :
     qmul u v p (qmul u v (qconj p) x) = (pf4 u v p) • x := by
   funext i
   fin_cases i <;> simp [qmul, qconj, pf4] <;> ring
 
 /-- Left multiplication by `p` as a linear equivalence when `pf4 u v p = s ≠ 0`. -/
-private def qmulEquiv (u v s : F) (hs : s ≠ 0) (p : Fin 4 → F) (hp : pf4 u v p = s) :
+def qmulEquiv (u v s : F) (hs : s ≠ 0) (p : Fin 4 → F) (hp : pf4 u v p = s) :
     (Fin 4 → F) ≃ₗ[F] (Fin 4 → F) where
   toFun := qmul u v p
   map_add' x y := by
@@ -98,7 +95,7 @@ private def qmulEquiv (u v s : F) (hs : s ≠ 0) (p : Fin 4 → F) (hp : pf4 u v
 
 /-- If every 8-dimensional diagonal form over `F` is isotropic, then every 2-fold Pfister form
 `pf4 u v` with `u, v ≠ 0` is universal. -/
-private lemma pf4_universal [NeZero (2 : F)]
+lemma pf4_universal [NeZero (2 : F)]
     (h8 : ∀ w : Fin 8 → F, ∃ z : Fin 8 → F, z ≠ 0 ∧ weightedSumSquares F w z = 0)
     {u v : F} (hu : u ≠ 0) (hv : v ≠ 0) (c : F) :
     ∃ x : Fin 4 → F, pf4 u v x = c := by
@@ -116,11 +113,7 @@ private lemma pf4_universal [NeZero (2 : F)]
       · exact hu
       · exact hv
       · exact mul_ne_zero hu hv
-    have hpf4_eq : ∀ x : Fin 4 → F, pf4 u v x = ∑ i : Fin 4, w4 i * x i ^ 2 := by
-      intro x
-      simp only [pf4, w4, Fin.sum_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-      ring
+    have hpf4_eq : ∀ x : Fin 4 → F, pf4 u v x = ∑ i : Fin 4, w4 i * x i ^ 2 := by simp [pf4, w4, Fin.sum_univ_four]
     let e : Fin 4 → F := Pi.single k (1 : F)
     let t : F := (c - pf4 u v e) / (2 * w4 k * a k)
     refine ⟨t • a + e, ?_⟩
@@ -135,7 +128,7 @@ private lemma pf4_universal [NeZero (2 : F)]
       rw [Finset.sum_eq_single k]
       · simp [e]
       · intro i _ hi; simp [e, hi]
-      · intro hk'; exact absurd (Finset.mem_univ k) hk'
+      · simp
     rw [hexp, ha_eq, mul_zero, zero_add, hcross]
     simp only [t]
     field_simp [hden]
@@ -156,11 +149,11 @@ private lemma pf4_universal [NeZero (2 : F)]
         Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] at hz_eq
       simp only [pf4, a, b, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-      linear_combination hz_eq
+      grind
     have hb_ne : b ≠ 0 := by
       intro hb0
       have hpb0 : pf4 u v b = 0 := by simp [pf4, hb0]
-      have hpa0 : pf4 u v a = 0 := by rw [hpb0, mul_zero, sub_zero] at hrel; exact hrel
+      have hpa0 : pf4 u v a = 0 := by grind
       have ha0 : a = 0 := by_contra fun ha_ne => hiso a ha_ne hpa0
       apply hz_ne
       funext i
@@ -188,7 +181,7 @@ variable {F : Type} [Field F] [NeZero (2 : F)]
 
 /-- 1-dimensional Witt cancellation via a Householder reflection:
 if `a * t² + Q₁ x ≅ a * t² + Q₂ y` with `a ≠ 0`, then `Q₁ ≅ Q₂`. -/
-private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F V₁]
+lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F V₁]
     [AddCommGroup V₂] [Module F V₂]
     (Q₁ : QuadraticForm F V₁) (Q₂ : QuadraticForm F V₂)
     (a : F) (ha : a ≠ 0)
@@ -199,23 +192,17 @@ private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F 
     (a • (QuadraticMap.sq (R := F))).prod Q₁
   let Q2t : QuadraticForm F (F × V₂) :=
     (a • (QuadraticMap.sq (R := F))).prod Q₂
-  have hQ1t : ∀ p : F × V₁, Q1t p = a * p.1 ^ 2 + Q₁ p.2 := by
-    intro p; simp [Q1t, _root_.sq]
-  have hQ2t : ∀ q : F × V₂, Q2t q = a * q.1 ^ 2 + Q₂ q.2 := by
-    intro q; simp [Q2t, _root_.sq]
+  have hQ1t : ∀ p : F × V₁, Q1t p = a * p.1 ^ 2 + Q₁ p.2 := by simp [Q1t, _root_.sq]
+  have hQ2t : ∀ q : F × V₂, Q2t q = a * q.1 ^ 2 + Q₂ q.2 := by aesop
   have hEt : ∀ p : F × V₁, Q2t (E p) = Q1t p := fun p => by rw [hQ2t, hQ1t, hE]
   let B2 := QuadraticMap.polarBilin Q2t
-  have hB2_add : ∀ x y : F × V₂, Q2t (x + y) = Q2t x + Q2t y + B2 x y := fun x y => by
-    simp only [B2, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
-    ring
+  have hB2_add : ∀ x y : F × V₂, Q2t (x + y) = Q2t x + Q2t y + B2 x y := fun x y => by simp [B2, QuadraticMap.polar]
   have hB2_diag : ∀ z : F × V₂, B2 z z = 2 * Q2t z := fun z => by
     simp only [B2, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
     have h2z : z + z = (2 : F) • z := by rw [two_smul]
     rw [h2z, QuadraticMap.map_smul Q2t, smul_eq_mul]
     ring
-  have hB2_symm : ∀ x y : F × V₂, B2 x y = B2 y x := fun x y => by
-    simp only [B2, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, add_comm]
-    ring
+  have hB2_symm : ∀ x y : F × V₂, B2 x y = B2 y x := fun x y => by grind
   let e1 : F × V₁ := (1, 0)
   let e2 : F × V₂ := (1, 0)
   let w : F × V₂ := E e1
@@ -226,7 +213,7 @@ private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F 
     have h2 := hB2_add e2 (-w)
     rw [QuadraticMap.map_neg Q2t, map_neg] at h2
     rw [sub_eq_add_neg]
-    linear_combination h1 + h2 + 2 * hQe2 + 2 * hQw
+    grind
   have h4a : (4 : F) * a ≠ 0 := by
     have h2 : (2 : F) ≠ 0 := NeZero.ne (2 : F)
     have h4 : (4 : F) = 2 * 2 := by ring
@@ -234,29 +221,19 @@ private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F 
     exact mul_ne_zero (mul_ne_zero h2 h2) ha
   have hsign : ∃ ε : F, ε ^ 2 = 1 ∧ Q2t (e2 - ε • w) ≠ 0 := by
     by_cases hp : Q2t (e2 + w) ≠ 0
-    · refine ⟨-1, by ring, ?_⟩
-      simpa [sub_eq_add_neg] using hp
-    · push Not at hp
-      refine ⟨1, by ring, ?_⟩
-      rw [one_smul]
-      intro hm
-      rw [hp, hm, add_zero] at hpar
-      exact h4a hpar.symm
+    · aesop
+    · aesop
   obtain ⟨ε, hε2, hu_ne⟩ := hsign
   have hε_mul : ε * ε = 1 := by simpa [_root_.sq] using hε2
   let u : F × V₂ := e2 - ε • w
   have hu_ne' : Q2t u ≠ 0 := hu_ne
   let R : (F × V₂) →ₗ[F] (F × V₂) :=
     LinearMap.id - ((Q2t u)⁻¹ • (B2 u)).smulRight u
-  have hR_apply : ∀ z : F × V₂, R z = z - (B2 u z / Q2t u) • u := by
-    intro z
-    simp only [R, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
-      LinearMap.smul_apply, smul_eq_mul, div_eq_inv_mul]
+  have hR_apply : ∀ z : F × V₂, R z = z - (B2 u z / Q2t u) • u := by simp [R, smul_eq_mul, div_eq_inv_mul]
   have hR_inv : ∀ z : F × V₂, R (R z) = z := by
     intro z
     rw [hR_apply, hR_apply, map_sub (B2 u), map_smul (B2 u), smul_eq_mul, hB2_diag]
-    have hcoeff : (B2 u z - B2 u z / Q2t u * (2 * Q2t u)) / Q2t u = -(B2 u z / Q2t u) := by
-      field_simp [hu_ne']; ring
+    have hcoeff : (B2 u z - B2 u z / Q2t u * (2 * Q2t u)) / Q2t u = -(B2 u z / Q2t u) := by grind
     rw [hcoeff, neg_smul, sub_neg_eq_add, sub_add_cancel]
   have hR_iso : ∀ z : F × V₂, Q2t (R z) = Q2t z := by
     intro z
@@ -271,13 +248,10 @@ private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F 
         hε_mul, one_mul, hQe2, hQw, map_neg (B2 e2), map_smul (B2 e2), smul_eq_mul]
       ring
     have hBuw : B2 u w = B2 e2 w - 2 * ε * a := by
-      have h1 : B2 (e2 - ε • w) w = B2 e2 w - ε * B2 w w := by
-        simp only [map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
+      have h1 : B2 (e2 - ε • w) w = B2 e2 w - ε * B2 w w := by simp
       rw [show u = e2 - ε • w from rfl, h1, hB2_diag, hQw]
       ring
-    have hratio : B2 u w / Q2t u = -ε := by
-      rw [div_eq_iff hu_ne', hQu, hBuw]
-      linear_combination (-B2 e2 w) * hε2
+    have hratio : B2 u w / Q2t u = -ε := by grind
     rw [hR_apply, hratio, neg_smul, sub_neg_eq_add]
     simp only [u, smul_sub, smul_smul, hε_mul, one_smul]
     abel
@@ -285,12 +259,10 @@ private lemma witt_cancel_one {V₁ V₂ : Type*} [AddCommGroup V₁] [Module F 
     LinearEquiv.ofLinearMap R R (LinearMap.ext hR_inv) (LinearMap.ext hR_inv)
   let S_equiv : (F × V₂) ≃ₗ[F] (F × V₂) :=
     { toFun := fun z => ε • R_equiv z
-      map_add' := fun x y => by rw [map_add, smul_add]
+      map_add' := fun x y => by simp
       map_smul' := fun c x => by rw [map_smul, smul_comm]; rfl
       invFun := fun z => ε • R_equiv.symm z
-      left_inv := fun z => by
-        change ε • R (ε • R z) = z
-        rw [map_smul, smul_smul, hε_mul, one_smul, hR_inv]
+      left_inv := fun z => by simp_all [smul_smul]
       right_inv := fun z => by
         change ε • R (ε • R z) = z
         rw [map_smul, smul_smul, hε_mul, one_smul, hR_inv] }
@@ -379,9 +351,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
   obtain ⟨w, ⟨e⟩⟩ := Q.equivalent_weightedSumSquares
   have hQ0 : (weightedSumSquares F w).Anisotropic := by
     intro v hv
-    have h0 : Q (e.symm v) = 0 := by
-      rw [← e.map_app (e.symm v)]
-      simpa using hv
+    have h0 : Q (e.symm v) = 0 := by aesop
     simpa using hQ _ h0
   have hm : Module.finrank F (Fin 7 → F) = 7 := by simp
   generalize Module.finrank F (Fin 7 → F) = m at w hQ0 hm
@@ -399,25 +369,12 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
   have hz_sum : ∑ i : Fin 7, w i * z i.castSucc ^ 2 + d * z 7 ^ 2 = 0 := by
     have hw₈ : ∀ i : Fin 7, w₈ i.castSucc = w i := fun i => by fin_cases i <;> rfl
     have hw₈_7 : w₈ (Fin.last 7) = d := rfl
-    have hlast : z (Fin.last 7) = z 7 := rfl
     rw [weightedSumSquares_apply, Fin.sum_univ_castSucc] at hz_eq
     simp only [smul_eq_mul] at hz_eq
-    rw [hw₈_7, hlast] at hz_eq
-    have hsum7 : ∑ i : Fin 7, w₈ i.castSucc * (z i.castSucc * z i.castSucc) =
-        ∑ i : Fin 7, w i * z i.castSucc ^ 2 :=
-      Finset.sum_congr rfl fun i _ => by rw [hw₈]; ring
-    rw [hsum7] at hz_eq
-    linear_combination hz_eq
+    grind
   have hz7 : z 7 ≠ 0 := by
     intro hz7_0
-    have hz'_eq : weightedSumSquares F w (fun i : Fin 7 => z i.castSucc) = 0 := by
-      simp only [weightedSumSquares_apply, smul_eq_mul]
-      have hsum7' : ∑ x : Fin 7, w x * (z x.castSucc * z x.castSucc) =
-          ∑ i : Fin 7, w i * z i.castSucc ^ 2 :=
-        Finset.sum_congr rfl fun i _ => by ring
-      rw [hsum7']
-      rw [hz7_0] at hz_sum
-      linear_combination hz_sum
+    have hz'_eq : weightedSumSquares F w (fun i : Fin 7 => z i.castSucc) = 0 := by grind [weightedSumSquares_apply, smul_eq_mul]
     have hz'_0 := hQ0 _ hz'_eq
     apply hz_ne
     funext i
@@ -438,9 +395,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun i _ => ?_
       field_simp [hz7]
-    have hnum : ∑ i : Fin 7, w i * z i.castSucc ^ 2 = (-d) * z 7 ^ 2 := by
-      linear_combination hz_sum
-    exact mul_right_cancel₀ (pow_ne_zero 2 hz7) (hmul.trans hnum)
+    grind
   -- Step 3: Split off the orthogonal complement W of v₀ and compute det
   let φ : (Fin 7 → F) →ₗ[F] F :=
     { toFun := fun x => ∑ i : Fin 7, w i * v₀ i * x i
@@ -451,8 +406,8 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
   have hφv₀ : φ v₀ = -d := by
     have : φ v₀ = weightedSumSquares F w v₀ := by
       simp only [φ, LinearMap.coe_mk, AddHom.coe_mk, weightedSumSquares_apply, smul_eq_mul]
-      refine Finset.sum_congr rfl fun i _ => by ring
-    rw [this, hv₀]
+      ring
+    grind
   have hφ_surj : Function.Surjective φ := by
     intro c
     refine ⟨(c / (-d)) • v₀, ?_⟩
@@ -463,9 +418,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
     have hr : LinearMap.range φ = ⊤ := LinearMap.range_eq_top.mpr hφ_surj
     rw [hr, finrank_top, Module.finrank_self] at h
     have h7 : Module.finrank F (Fin 7 → F) = 7 := by simp
-    rw [h7] at h
-    change 1 + Module.finrank F W = 7 at h
-    omega
+    linarith
   have hQ_orth : ∀ t : F, ∀ y ∈ W,
       weightedSumSquares F w (t • v₀ + y) = (-d) * t ^ 2 + weightedSumSquares F w y := by
     intro t y hy
@@ -525,7 +478,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
     have hwy : W.subtype (eW.symm (fun j : Fin 6 => x j.succ)) = 0 := by
       have : E x = (x 0) • v₀ + W.subtype (eW.symm (fun j : Fin 6 => x j.succ)) := rfl
       rw [hx0, zero_smul, zero_add] at this
-      exact this.symm.trans hx
+      grind
     have heW0 : eW.symm (fun j : Fin 6 => x j.succ) = 0 := Subtype.ext hwy
     have hxrest : (fun j : Fin 6 => x j.succ) = 0 := by
       have := congrArg eW heW0
@@ -545,7 +498,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
         LinearMap.toMatrix'_id]
     have hdet_mul := congrArg Matrix.det hM_mul
     rw [Matrix.det_mul, Matrix.det_one] at hdet_mul
-    exact left_ne_zero_of_mul_eq_one hdet_mul
+    grind
   have hgram : M.transpose * Matrix.diagonal w * M = Matrix.diagonal w₂ := by
     have hpol : ∀ x y : Fin 7 → F,
         ∑ k : Fin 7, w k * E x k * E y k = ∑ k : Fin 7, w₂ k * x k * y k := by
@@ -576,7 +529,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
     have hij := hpol (Pi.single i (1 : F)) (Pi.single j (1 : F))
     have hM_col : ∀ a k : Fin 7, E (Pi.single a (1 : F)) k = M k a := by
       intro a k
-      simp [M, LinearMap.toMatrix'_apply]
+      simp [M]
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply]
     have hL' : (∑ x : Fin 7, (∑ x_1 : Fin 7, M x_1 i *
         (if x_1 = x then w x_1 else 0)) * M x j) =
@@ -591,7 +544,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
       · by_cases h : i = j <;> simp [h]
       · intro k _ hk; simp [Pi.single_apply, hk]
       · intro hi; exact absurd (Finset.mem_univ i) hi
-    rw [hL', hR', hij]
+    grind
   have hdet_gram := congrArg Matrix.det hgram
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_diagonal,
     Matrix.det_diagonal] at hdet_gram
@@ -600,21 +553,13 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
     simp [Fin.prod_univ_seven, w₂, mul_assoc]
   rw [hprod_w, hprod_w2] at hdet_gram
   set c₀ := M.det
-  have hp_sq : p 0 * p 1 * p 2 * p 3 * p 4 * p 5 = -(c₀ ^ 2) := by
-    have h1 : d * (p 0 * p 1 * p 2 * p 3 * p 4 * p 5) = d * (-(c₀ ^ 2)) := by
-      linear_combination hdet_gram
-    exact mul_left_cancel₀ hd h1
   -- Step 4: Rescale to anisotropic ⟨1, b₀, b₁, b₂, b₃, b₄, b₅⟩ with b₀...b₅ = -t²
   let b : Fin 6 → F := fun i => p i / (-d)
   set t : F := c₀ / d ^ 3
   have ht : t ≠ 0 := div_ne_zero hc₀ (pow_ne_zero 3 hd)
   have hb_prod : b 0 * b 1 * b 2 * b 3 * b 4 * b 5 = -(t ^ 2) := by
     simp only [b, t]
-    have h6 : (-d) ^ 6 = d ^ 6 := by ring
-    calc p 0 / (-d) * (p 1 / (-d)) * (p 2 / (-d)) * (p 3 / (-d)) * (p 4 / (-d)) * (p 5 / (-d))
-        = (p 0 * p 1 * p 2 * p 3 * p 4 * p 5) / (-d) ^ 6 := by ring
-      _ = -(c₀ ^ 2) / d ^ 6 := by rw [hp_sq, h6]
-      _ = -((c₀ / d ^ 3) ^ 2) := by ring
+    grind
   have hb_ne : ∀ i : Fin 6, b i ≠ 0 := by
     intro i hi
     have h0 : b 0 * b 1 * b 2 * b 3 * b 4 * b 5 = 0 := by
@@ -625,8 +570,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
       · change b 3 = 0 at hi; simp [hi]
       · change b 4 = 0 at hi; simp [hi]
       · change b 5 = 0 at hi; simp [hi]
-    rw [hb_prod] at h0
-    exact neg_ne_zero.mpr (pow_ne_zero 2 ht) h0
+    grind
   let γ : QuadraticForm F (Fin 6 → F) := weightedSumSquares F b
   have h1γ_aniso : ∀ (x₀ : F) (y : Fin 6 → F), x₀ ^ 2 + γ y = 0 → x₀ = 0 ∧ y = 0 := by
     intro x₀ y hxy
@@ -643,7 +587,7 @@ theorem OMA.solution : type_of% @KaplanskyUInvariant.u_invariant_values.variants
         · ring
         · refine Finset.sum_congr rfl fun j _ => ?_
           field_simp [neg_ne_zero.mpr hd]
-      rw [hrew, hxy, mul_zero]
+      grind
     have hx0 : x = 0 := hE_inj ((hQ0 _ hQx).trans (map_zero E).symm)
     refine ⟨by simpa [x] using congr_fun hx0 0, ?_⟩
     funext j
