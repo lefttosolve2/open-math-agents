@@ -17,17 +17,17 @@ namespace OMA.SquareMarkedH1
 
 open Finset CriticalLastSlice.TwoPlanes
 
-private lemma stdAddChar_zero (k : ℕ) [NeZero k] :
+private lemma q23 (k : ℕ) [NeZero k] :
     (ZMod.stdAddChar (0 : ZMod k) : ℂ) = 1 :=
   AddChar.map_zero_eq_one ZMod.stdAddChar
 
-private def finEquivZMod (a : ℕ) [NeZero a] : Fin a ≃ ZMod a where
+private def q22 (a : ℕ) [NeZero a] : Fin a ≃ ZMod a where
   toFun i := (i.val : ZMod a)
   invFun z := ⟨z.val, z.val_lt⟩
   left_inv i := Fin.ext (ZMod.val_natCast_of_lt i.isLt)
   right_inv z := ZMod.natCast_zmod_val z
 
-private theorem from_character_fiber (a : ℕ) (ha : 4 ≤ a) [NeZero a]
+private theorem q21 (a : ℕ) (ha : 4 ≤ a) [NeZero a]
     (edge : Fin a × Fin a → Prop) [DecidablePred edge]
     (hcard : (Finset.univ.filter edge).card = 3 * a)
     (hfiber : ∀ (s : ZMod a) (w : Fin a × Fin a → ℂ),
@@ -66,7 +66,7 @@ private theorem from_character_fiber (a : ℕ) (ha : 4 ≤ a) [NeZero a]
     dsimp [r]
     omega
   let ep : P ≃ Fin r := (Fintype.equivFin P).trans (finCongr hPcard)
-  let eqv : Fin a ≃ ZMod a := finEquivZMod a
+  let eqv : Fin a ≃ ZMod a := q22 a
   let mark : Fin a ↪ Fin r := (eqv.toEmbedding.trans Function.Embedding.inr).trans ep.toEmbedding
   let afn : Fin a → ZMod a := fun i => (i.val : ZMod a)
   let bfn : Fin a → ZMod a := fun j => (j.val : ZMod a)
@@ -80,7 +80,7 @@ private theorem from_character_fiber (a : ℕ) (ha : 4 ≤ a) [NeZero a]
   · intro t
     simp only [x, mark, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
       Function.Embedding.inr_apply, Equiv.symm_apply_apply, X, Sum.elim_inr, afn, Nat.cast_zero,
-      mul_zero, stdAddChar_zero, ne_eq, one_ne_zero, not_false_eq_true]
+      mul_zero, q23, ne_eq, one_ne_zero, not_false_eq_true]
   · intro F prods rows cols total
     let G : ZMod a → Fin a × Fin a → ℂ := fun t ij => F (eqv.symm t) ij
     have hG : G = 0 := by
@@ -106,7 +106,7 @@ private theorem from_character_fiber (a : ℕ) (ha : 4 ≤ a) [NeZero a]
     simpa only [G, Equiv.symm_apply_apply, Pi.zero_apply] using ht
 
 -- Case 1: Odd a >= 5
-private theorem case_odd (a : ℕ) (ha : 4 ≤ a) (hodd : Odd a) :
+private theorem q20 (a : ℕ) (ha : 4 ≤ a) (hodd : Odd a) :
     let r := (a - 1) * (a - 1) - 1
     ∃ mark : Fin a ↪ Fin r, ∃ x : Fin r → Fin a → ℂ, ∃ y : Fin r → Fin a → ℂ,
       (∀ t, x (mark t) ⟨0, by omega⟩ ≠ 0) ∧
@@ -116,7 +116,7 @@ private theorem case_odd (a : ℕ) (ha : 4 ≤ a) (hodd : Odd a) :
         (∀ t j, ∑ i, x (mark t) i * F t (i, j) = 0) → (∑ t, F t) = 0 → F = 0 := by
   classical
   let _ : NeZero a := ⟨by omega⟩
-  let eqv : Fin a ≃ ZMod a := finEquivZMod a
+  let eqv : Fin a ≃ ZMod a := q22 a
   have heqv_val (i : Fin a) : eqv i = (i.val : ZMod a) := rfl
   let edgeZ : ZMod a × ZMod a → Prop := fun p => p.2 = p.1 ∨ p.2 = p.1 + 1 ∨ p.2 = p.1 + 2
   let edge : Fin a × Fin a → Prop := fun ij => edgeZ (eqv ij.1, eqv ij.2)
@@ -141,25 +141,25 @@ private theorem case_odd (a : ℕ) (ha : 4 ≤ a) (hodd : Odd a) :
         Fintype.card {p : ZMod a × ZMod a // edgeZ p} :=
       Fintype.card_congr (Equiv.subtypeEquiv (eqv.prodCongr eqv) fun _ => Iff.rfl)
     rw [← Fintype.card_subtype, hE, hZ]
-  refine from_character_fiber a ha edge hcard ?_
-  intro s w hoff hrow hcol hcolor hvan
+  refine q21 a ha edge hcard ?_
+  intro s w g1 g2 g3 g4 hvan
   let wZ : ZMod a × ZMod a → ℂ := fun p => w (eqv.symm p.1, eqv.symm p.2)
   have hwZ : wZ = 0 := by
     apply square_color_detects (by omega) hodd s wZ
     · intro p hp
-      exact hoff (eqv.symm p.1, eqv.symm p.2) (by simpa only [edge, Equiv.apply_symm_apply] using hp)
+      exact g1 (eqv.symm p.1, eqv.symm p.2) (by simpa only [edge, Equiv.apply_symm_apply] using hp)
     · intro i
-      have h := hrow (eqv.symm i)
+      have h := g2 (eqv.symm i)
       dsimp only [wZ]
       rw [eqv.symm.sum_comp (fun j => w (eqv.symm i, j))]
       exact h
     · intro j
-      have h := hcol (eqv.symm j)
+      have h := g3 (eqv.symm j)
       dsimp only [wZ]
       rw [eqv.symm.sum_comp (fun i => w (i, eqv.symm j))]
       exact h
     · intro c
-      have h := hcolor c
+      have h := g4 c
       rw [← (eqv.symm.prodCongr eqv.symm).sum_comp] at h
       convert h using 2 with p
       rcases p with ⟨p1, p2⟩
@@ -173,12 +173,12 @@ private theorem case_odd (a : ℕ) (ha : 4 ≤ a) (hodd : Odd a) :
   simpa only [wZ, Equiv.symm_apply_apply, Pi.zero_apply] using h
 
 -- Case 2: a = 4
-private def edge4 (ij : Fin 4 × Fin 4) : Prop :=
+private def q31 (ij : Fin 4 × Fin 4) : Prop :=
   ij.1.val = 1 ∨ ij.1.val = 3 ∨ ij.2.val = 0 ∨ ij.2.val = 1
 
-private instance : DecidablePred edge4 := fun _ => inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _))
+private instance : DecidablePred q31 := fun _ => inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _))
 
-private theorem case_four :
+private theorem q19 :
     let r := (4 - 1) * (4 - 1) - 1
     ∃ mark : Fin 4 ↪ Fin r, ∃ x : Fin r → Fin 4 → ℂ, ∃ y : Fin r → Fin 4 → ℂ,
       (∀ t, x (mark t) ⟨0, by omega⟩ ≠ 0) ∧
@@ -186,51 +186,51 @@ private theorem case_four :
         (∀ t s, ∑ ij : Fin 4 × Fin 4, (x s ij.1 * y s ij.2) * F t ij = 0) →
         (∀ t i, ∑ j, y (mark t) j * F t (i, j) = 0) →
         (∀ t j, ∑ i, x (mark t) i * F t (i, j) = 0) → (∑ t, F t) = 0 → F = 0 := by
-  refine from_character_fiber 4 (by omega) edge4 (by decide) ?_
-  intro s w hoff hrow hcol hcolor hvan
-  have w02 : w (0, 2) = 0 := hoff (0, 2) (by decide)
-  have w03 : w (0, 3) = 0 := hoff (0, 3) (by decide)
-  have w22 : w (2, 2) = 0 := hoff (2, 2) (by decide)
-  have w23 : w (2, 3) = 0 := hoff (2, 3) (by decide)
+  refine q21 4 (by omega) q31 (by decide) ?_
+  intro s w g1 g2 g3 g4 hvan
+  have w02 : w (0, 2) = 0 := g1 (0, 2) (by decide)
+  have w03 : w (0, 3) = 0 := g1 (0, 3) (by decide)
+  have w22 : w (2, 2) = 0 := g1 (2, 2) (by decide)
+  have w23 : w (2, 3) = 0 := g1 (2, 3) (by decide)
   have r0 : w (0, 0) + w (0, 1) = 0 := by
-    have h := hrow 0; simp [Fin.sum_univ_four, w02, w03] at h; exact h
+    have h := g2 0; simp [Fin.sum_univ_four, w02, w03] at h; exact h
   have r1 : w (1, 0) + w (1, 1) + w (1, 2) + w (1, 3) = 0 := by
-    have h := hrow 1; simp [Fin.sum_univ_four] at h; linear_combination h
+    have h := g2 1; simp [Fin.sum_univ_four] at h; linear_combination h
   have r2 : w (2, 0) + w (2, 1) = 0 := by
-    have h := hrow 2; simp [Fin.sum_univ_four, w22, w23] at h; exact h
+    have h := g2 2; simp [Fin.sum_univ_four, w22, w23] at h; exact h
   have r3 : w (3, 0) + w (3, 1) + w (3, 2) + w (3, 3) = 0 := by
-    have h := hrow 3; simp [Fin.sum_univ_four] at h; linear_combination h
+    have h := g2 3; simp [Fin.sum_univ_four] at h; linear_combination h
   have c0 : w (0, 0) + w (1, 0) + w (2, 0) + w (3, 0) = 0 := by
-    have h := hcol 0; simp [Fin.sum_univ_four] at h; linear_combination h
+    have h := g3 0; simp [Fin.sum_univ_four] at h; linear_combination h
   have c1 : w (0, 1) + w (1, 1) + w (2, 1) + w (3, 1) = 0 := by
-    have h := hcol 1; simp [Fin.sum_univ_four] at h; linear_combination h
+    have h := g3 1; simp [Fin.sum_univ_four] at h; linear_combination h
   have c2 : w (1, 2) + w (3, 2) = 0 := by
-    have h := hcol 2; simp [Fin.sum_univ_four, w02, w22] at h; exact h
+    have h := g3 2; simp [Fin.sum_univ_four, w02, w22] at h; exact h
   have c3 : w (1, 3) + w (3, 3) = 0 := by
-    have h := hcol 3; simp [Fin.sum_univ_four, w03, w23] at h; exact h
+    have h := g3 3; simp [Fin.sum_univ_four, w03, w23] at h; exact h
   have k0 : w (0, 0) + w (1, 3) + w (3, 1) = 0 := by
-    have h := hcolor 0
+    have h := g4 0
     rw [Fintype.sum_prod_type] at h
     simp only [Fin.sum_univ_four] at h
     repeat (first | rw [if_pos (by decide)] at h | rw [if_neg (by decide)] at h)
     simp only [w22, add_zero, zero_add] at h
     linear_combination h
   have k1 : w (0, 1) + w (1, 0) + w (3, 2) = 0 := by
-    have h := hcolor 1
+    have h := g4 1
     rw [Fintype.sum_prod_type] at h
     simp only [Fin.sum_univ_four] at h
     repeat (first | rw [if_pos (by decide)] at h | rw [if_neg (by decide)] at h)
     simp only [w23, add_zero, zero_add] at h
     linear_combination h
   have k2 : w (1, 1) + w (2, 0) + w (3, 3) = 0 := by
-    have h := hcolor 2
+    have h := g4 2
     rw [Fintype.sum_prod_type] at h
     simp only [Fin.sum_univ_four] at h
     repeat (first | rw [if_pos (by decide)] at h | rw [if_neg (by decide)] at h)
     simp only [w02, add_zero, zero_add] at h
     linear_combination h
   have k3 : w (1, 2) + w (2, 1) + w (3, 0) = 0 := by
-    have h := hcolor 3
+    have h := g4 3
     rw [Fintype.sum_prod_type] at h
     simp only [Fin.sum_univ_four] at h
     repeat (first | rw [if_pos (by decide)] at h | rw [if_neg (by decide)] at h)
@@ -279,27 +279,27 @@ private theorem case_four :
   · change w (3, 3) = 0; linear_combination c3 - (h10_13 - hq)
 
 -- Case 3: Even a = 2 * m >= 6, factored into small fast lemmas
-private def edgeEven (m : ℕ) (ij : Fin (2 * m) × Fin (2 * m)) : Prop :=
+private def q8 (m : ℕ) (ij : Fin (2 * m) × Fin (2 * m)) : Prop :=
   (ij.2.val = ij.1.val + 1 ∨ (ij.1.val + 1 = 2 * m ∧ ij.2.val = 0)) ∨
   (ij.1.val ≠ m - 2 ∧ (ij.2.val = ij.1.val + 2 ∨ ij.1.val + 2 = 2 * m + ij.2.val)) ∨
   (1 ≤ ij.1.val ∧ ij.1.val ≤ m ∧ ij.2.val + 1 = ij.1.val) ∨
   (m ≤ ij.1.val ∧ ij.2.val = ij.1.val) ∨
   (ij.1.val = 0 ∧ ij.2.val = 2 * m - 2)
 
-private instance (m : ℕ) : DecidablePred (edgeEven m) :=
+private instance (m : ℕ) : DecidablePred (q8 m) :=
   fun _ => inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _ ∨ _))
 
-private lemma mod_eq_sub_of_lt {n x : ℕ} (h1 : n ≤ x) (h2 : x < 2 * n) : x % n = x - n := by
+private lemma q10 {n x : ℕ} (h1 : n ≤ x) (h2 : x < 2 * n) : x % n = x - n := by
   rw [Nat.mod_eq_sub_mod h1, Nat.mod_eq_of_lt (by omega)]
 
-private lemma mod_eq_iff_two {n x c : ℕ} (hx : x < 2 * n) (hc : c < n) :
+private lemma q9 {n x c : ℕ} (hx : x < 2 * n) (hc : c < n) :
     x % n = c ↔ x = c ∨ x = n + c := by
   by_cases h : x < n
   · rw [Nat.mod_eq_of_lt h]; omega
-  · rw [mod_eq_sub_of_lt (by omega) hx]; omega
+  · rw [q10 (by omega) hx]; omega
 
-private lemma edgeEven_card (m : ℕ) (hm : 3 ≤ m) :
-    (Finset.univ.filter (edgeEven m)).card = 3 * (2 * m) := by
+private lemma q7 (m : ℕ) (q : 3 ≤ m) :
+    (Finset.univ.filter (q8 m)).card = 3 * (2 * m) := by
   classical
   let sB : Finset (Fin (2 * m) × Fin (2 * m)) :=
     Finset.univ.image (fun i : Fin (2 * m) => (i, ⟨(i.val + 1) % (2 * m), Nat.mod_lt _ (by omega)⟩))
@@ -319,21 +319,21 @@ private lemma edgeEven_card (m : ℕ) (hm : 3 ≤ m) :
     simp only [sB, Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq, Fin.ext_iff]
     constructor
     · rintro ⟨i', hi, hj⟩
-      have h := (mod_eq_iff_two (n := 2 * m) (x := i'.val + 1) (c := j.val) (by omega) j.isLt).mp hj
+      have h := (q9 (n := 2 * m) (x := i'.val + 1) (c := j.val) (by omega) j.isLt).mp hj
       omega
     · intro h
       refine ⟨i, rfl, ?_⟩
-      exact (mod_eq_iff_two (n := 2 * m) (x := i.val + 1) (c := j.val) (by omega) j.isLt).mpr (by omega)
+      exact (q9 (n := 2 * m) (x := i.val + 1) (c := j.val) (by omega) j.isLt).mpr (by omega)
   have hC_iff (i j : Fin (2 * m)) :
       (i, j) ∈ sC ↔ i.val ≠ m - 2 ∧ (j.val = i.val + 2 ∨ i.val + 2 = 2 * m + j.val) := by
     simp only [sC, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq, Fin.ext_iff]
     constructor
     · rintro ⟨i', hne, hi, hj⟩
-      have h := (mod_eq_iff_two (n := 2 * m) (x := i'.val + 2) (c := j.val) (by omega) j.isLt).mp hj
+      have h := (q9 (n := 2 * m) (x := i'.val + 2) (c := j.val) (by omega) j.isLt).mp hj
       exact ⟨by omega, by omega⟩
     · rintro ⟨hne, h⟩
       refine ⟨i, hne, rfl, ?_⟩
-      exact (mod_eq_iff_two (n := 2 * m) (x := i.val + 2) (c := j.val) (by omega) j.isLt).mpr (by omega)
+      exact (q9 (n := 2 * m) (x := i.val + 2) (c := j.val) (by omega) j.isLt).mpr (by omega)
   have hD_iff (i j : Fin (2 * m)) :
       (i, j) ∈ sD ↔ 1 ≤ i.val ∧ i.val ≤ m ∧ j.val + 1 = i.val := by
     simp only [sD, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq, Fin.ext_iff]
@@ -349,9 +349,9 @@ private lemma edgeEven_card (m : ℕ) (hm : 3 ≤ m) :
   have hE_iff (i j : Fin (2 * m)) :
       (i, j) ∈ sE ↔ i.val = 0 ∧ j.val = 2 * m - 2 := by
     simp only [sE, Finset.mem_singleton, Prod.mk.injEq, Fin.ext_iff]
-  have hunion : Finset.univ.filter (edgeEven m) = sB ∪ sC ∪ sD ∪ sA ∪ sE := by
+  have hunion : Finset.univ.filter (q8 m) = sB ∪ sC ∪ sD ∪ sA ∪ sE := by
     ext ⟨i, j⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, edgeEven, Finset.mem_union,
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, q8, Finset.mem_union,
       hB_iff, hC_iff, hD_iff, hA_iff, hE_iff]
     tauto
   have dBC : Disjoint sB sC := Finset.disjoint_left.mpr fun ⟨i, j⟩ h1 h2 => by
@@ -414,443 +414,443 @@ private lemma edgeEven_card (m : ℕ) (hm : 3 ≤ m) :
     Finset.card_union_of_disjoint dBCD, Finset.card_union_of_disjoint dBC, cB, cC, cD, cA, cE]
   omega
 
-private lemma sum_eq_three {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
+private lemma q11 {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
     (a b c : I) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hoff : ∀ x, x ≠ a → x ≠ b → x ≠ c → f x = 0) :
+    (g1 : ∀ x, x ≠ a → x ≠ b → x ≠ c → f x = 0) :
     ∑ x, f x = f a + f b + f c := by
   have hsub : ∀ x ∈ Finset.univ, x ∉ ({a, b, c} : Finset I) → f x = 0 := by
     intro x _ hx
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-    exact hoff x hx.1 hx.2.1 hx.2.2
+    exact g1 x hx.1 hx.2.1 hx.2.2
   rw [← Finset.sum_subset (Finset.subset_univ {a, b, c}) hsub]
   simp [Finset.sum_insert, hab, hac, hbc, add_assoc]
 
-private lemma sum_eq_two {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
+private lemma q12 {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
     (a b : I) (hab : a ≠ b)
-    (hoff : ∀ x, x ≠ a → x ≠ b → f x = 0) :
+    (g1 : ∀ x, x ≠ a → x ≠ b → f x = 0) :
     ∑ x, f x = f a + f b := by
   have hsub : ∀ x ∈ Finset.univ, x ∉ ({a, b} : Finset I) → f x = 0 := by
     intro x _ hx
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-    exact hoff x hx.1 hx.2
+    exact g1 x hx.1 hx.2
   rw [← Finset.sum_subset (Finset.subset_univ {a, b}) hsub]
   simp [Finset.sum_insert, hab]
 
-private lemma sum_eq_four {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
+private lemma q13 {I : Type*} [Fintype I] [DecidableEq I] (f : I → ℂ)
     (a b c d : I) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    (hoff : ∀ x, x ≠ a → x ≠ b → x ≠ c → x ≠ d → f x = 0) :
+    (g1 : ∀ x, x ≠ a → x ≠ b → x ≠ c → x ≠ d → f x = 0) :
     ∑ x, f x = f a + f b + f c + f d := by
   have hsub : ∀ x ∈ Finset.univ, x ∉ ({a, b, c, d} : Finset I) → f x = 0 := by
     intro x _ hx
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-    exact hoff x hx.1 hx.2.1 hx.2.2.1 hx.2.2.2
+    exact g1 x hx.1 hx.2.1 hx.2.2.1 hx.2.2.2
   rw [← Finset.sum_subset (Finset.subset_univ {a, b, c, d}) hsub]
   simp [Finset.sum_insert, hab, hac, had, hbc, hbd, hcd, add_assoc]
 
-private def eIdx (m : ℕ) (hm : 3 ≤ m) (k : ℕ) : Fin (2 * m) :=
+private def q5 (m : ℕ) (q : 3 ≤ m) (k : ℕ) : Fin (2 * m) :=
   ⟨k % (2 * m), Nat.mod_lt _ (by omega)⟩
 
-private lemma eIdx_lt {m : ℕ} (hm : 3 ≤ m) {k : ℕ} (hk : k < 2 * m) :
-    (eIdx m hm k).val = k := Nat.mod_eq_of_lt hk
+private lemma q4 {m : ℕ} (q : 3 ≤ m) {k : ℕ} (hk : k < 2 * m) :
+    (q5 m q k).val = k := Nat.mod_eq_of_lt hk
 
-private lemma eIdx_sub {m : ℕ} (hm : 3 ≤ m) {k : ℕ} (h1 : 2 * m ≤ k) (h2 : k < 4 * m) :
-    (eIdx m hm k).val = k - 2 * m := mod_eq_sub_of_lt h1 (by omega)
+private lemma q3 {m : ℕ} (q : 3 ≤ m) {k : ℕ} (h1 : 2 * m ≤ k) (h2 : k < 4 * m) :
+    (q5 m q k).val = k - 2 * m := q10 h1 (by omega)
 
-private lemma eIdx_val_cases {m : ℕ} (hm : 3 ≤ m) (k : ℕ) (hk : k < 4 * m) :
-    (k < 2 * m ∧ (eIdx m hm k).val = k) ∨ (2 * m ≤ k ∧ (eIdx m hm k).val = k - 2 * m) := by
+private lemma q1 {m : ℕ} (q : 3 ≤ m) (k : ℕ) (hk : k < 4 * m) :
+    (k < 2 * m ∧ (q5 m q k).val = k) ∨ (2 * m ≤ k ∧ (q5 m q k).val = k - 2 * m) := by
   by_cases h : k < 2 * m
-  · exact Or.inl ⟨h, eIdx_lt hm h⟩
-  · exact Or.inr ⟨by omega, eIdx_sub hm (by omega) hk⟩
+  · exact Or.inl ⟨h, q4 q h⟩
+  · exact Or.inr ⟨by omega, q3 q (by omega) hk⟩
 
-private lemma eIdx_eq_add {m : ℕ} (hm : 3 ≤ m) {x y : ℕ} (h : x = y + 2 * m) :
-    eIdx m hm x = eIdx m hm y := by
-  ext; simp [eIdx, h]
+private lemma q2 {m : ℕ} (q : 3 ≤ m) {x y : ℕ} (h : x = y + 2 * m) :
+    q5 m q x = q5 m q y := by
+  ext; simp [q5, h]
 
-private lemma zmod_add_eq_even {m : ℕ} (hm : 3 ≤ m) (i j : Fin (2 * m)) (c : ℕ) (hc : c < 2 * m) :
+private lemma q6 {m : ℕ} (q : 3 ≤ m) (i j : Fin (2 * m)) (c : ℕ) (hc : c < 2 * m) :
     ((i.val : ZMod (2 * m)) + (j.val : ZMod (2 * m)) = (c : ZMod (2 * m))) ↔
       i.val + j.val = c ∨ i.val + j.val = 2 * m + c := by
   let _ : NeZero (2 * m) := ⟨by omega⟩
   rw [← Nat.cast_add, ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hc]
-  exact mod_eq_iff_two (by omega) hc
+  exact q9 (by omega) hc
 
-private def eB (m : ℕ) (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
-  w (eIdx m hm k, eIdx m hm (k + 1))
+private def q26 (m : ℕ) (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
+  w (q5 m q k, q5 m q (k + 1))
 
-private def eC (m : ℕ) (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
-  w (eIdx m hm k, eIdx m hm (k + 2))
+private def q27 (m : ℕ) (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
+  w (q5 m q k, q5 m q (k + 2))
 
-private def eD (m : ℕ) (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
-  w (eIdx m hm k, eIdx m hm (k - 1))
+private def q28 (m : ℕ) (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
+  w (q5 m q k, q5 m q (k - 1))
 
-private def eA (m : ℕ) (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
-  w (eIdx m hm k, eIdx m hm k)
+private def q29 (m : ℕ) (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) : ℂ :=
+  w (q5 m q k, q5 m q k)
 
-private def eEx (m : ℕ) (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) : ℂ :=
-  w (eIdx m hm 0, eIdx m hm (2 * m - 2))
+private def q30 (m : ℕ) (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) : ℂ :=
+  w (q5 m q 0, q5 m q (2 * m - 2))
 
-private lemma eB_per {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) :
-    eB m hm w (k + 2 * m) = eB m hm w k := by
-  simp only [eB, eIdx, Nat.add_mod_right, show k + 2 * m + 1 = (k + 1) + 2 * m by omega]
+private lemma q24 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) :
+    q26 m q w (k + 2 * m) = q26 m q w k := by
+  simp only [q26, q5, Nat.add_mod_right, show k + 2 * m + 1 = (k + 1) + 2 * m by omega]
 
-private lemma eC_per {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) :
-    eC m hm w (k + 2 * m) = eC m hm w k := by
-  simp only [eC, eIdx, Nat.add_mod_right, show k + 2 * m + 2 = (k + 2) + 2 * m by omega]
+private lemma q25 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ) (k : ℕ) :
+    q27 m q w (k + 2 * m) = q27 m q w k := by
+  simp only [q27, q5, Nat.add_mod_right, show k + 2 * m + 2 = (k + 2) + 2 * m by omega]
 
 -- Part 3a: Row equations
-private lemma even_row_eqs {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
-    (hoff : ∀ ij, ¬edgeEven m ij → w ij = 0)
-    (hrow : ∀ i, ∑ j, w (i, j) = 0) :
-    (eB m hm w 0 + eC m hm w 0 + eEx m hm w = 0) ∧
-    (∀ i, 1 ≤ i → i ≤ m - 1 → i ≠ m - 2 → eD m hm w i + eB m hm w i + eC m hm w i = 0) ∧
-    (eD m hm w (m - 2) + eB m hm w (m - 2) = 0) ∧
-    (eA m hm w m + eD m hm w m + eB m hm w m + eC m hm w m = 0) ∧
-    (∀ i, m + 1 ≤ i → i ≤ 2 * m - 1 → eA m hm w i + eB m hm w i + eC m hm w i = 0) := by
+private lemma q14 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
+    (g1 : ∀ ij, ¬q8 m ij → w ij = 0)
+    (g2 : ∀ i, ∑ j, w (i, j) = 0) :
+    (q26 m q w 0 + q27 m q w 0 + q30 m q w = 0) ∧
+    (∀ i, 1 ≤ i → i ≤ m - 1 → i ≠ m - 2 → q28 m q w i + q26 m q w i + q27 m q w i = 0) ∧
+    (q28 m q w (m - 2) + q26 m q w (m - 2) = 0) ∧
+    (q29 m q w m + q28 m q w m + q26 m q w m + q27 m q w m = 0) ∧
+    (∀ i, m + 1 ≤ i → i ≤ 2 * m - 1 → q29 m q w i + q26 m q w i + q27 m q w i = 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have h := hrow (eIdx m hm 0)
-    have hs := sum_eq_three (fun j => w (eIdx m hm 0, j))
-      (eIdx m hm 1) (eIdx m hm 2) (eIdx m hm (2 * m - 2))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun j h1 h2 h3 => hoff (eIdx m hm 0, j) (by
-        have h1' : j.val ≠ 1 := fun e => h1 (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have h2' : j.val ≠ 2 := fun e => h2 (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have h3' : j.val ≠ 2 * m - 2 := fun e => h3 (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show 0 < 2 * m by omega)]; omega))
+  · have h := g2 (q5 m q 0)
+    have hs := q11 (fun j => w (q5 m q 0, j))
+      (q5 m q 1) (q5 m q 2) (q5 m q (2 * m - 2))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun j h1 h2 h3 => g1 (q5 m q 0, j) (by
+        have h1' : j.val ≠ 1 := fun e => h1 (Fin.ext (by rw [e, q4 q (by omega)]))
+        have h2' : j.val ≠ 2 := fun e => h2 (Fin.ext (by rw [e, q4 q (by omega)]))
+        have h3' : j.val ≠ 2 * m - 2 := fun e => h3 (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show 0 < 2 * m by omega)]; omega))
     rw [hs] at h; exact h
   · intro i h1 h2 hne
-    have h := hrow (eIdx m hm i)
-    have hs := sum_eq_three (fun j => w (eIdx m hm i, j))
-      (eIdx m hm (i - 1)) (eIdx m hm (i + 1)) (eIdx m hm (i + 2))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun j ha hb hc => hoff (eIdx m hm i, j) (by
-        have ha' : j.val ≠ i - 1 := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : j.val ≠ i + 1 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hc' : j.val ≠ i + 2 := fun e => hc (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show i < 2 * m by omega)]; omega))
+    have h := g2 (q5 m q i)
+    have hs := q11 (fun j => w (q5 m q i, j))
+      (q5 m q (i - 1)) (q5 m q (i + 1)) (q5 m q (i + 2))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun j ha hb hc => g1 (q5 m q i, j) (by
+        have ha' : j.val ≠ i - 1 := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : j.val ≠ i + 1 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hc' : j.val ≠ i + 2 := fun e => hc (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show i < 2 * m by omega)]; omega))
     rw [hs] at h; exact h
-  · have h := hrow (eIdx m hm (m - 2))
-    have hs := sum_eq_two (fun j => w (eIdx m hm (m - 2), j))
-      (eIdx m hm (m - 3)) (eIdx m hm (m - 1))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun j ha hb => hoff (eIdx m hm (m - 2), j) (by
-        have ha' : j.val ≠ m - 3 := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : j.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show m - 2 < 2 * m by omega)]; omega))
+  · have h := g2 (q5 m q (m - 2))
+    have hs := q12 (fun j => w (q5 m q (m - 2), j))
+      (q5 m q (m - 3)) (q5 m q (m - 1))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun j ha hb => g1 (q5 m q (m - 2), j) (by
+        have ha' : j.val ≠ m - 3 := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : j.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show m - 2 < 2 * m by omega)]; omega))
     rw [hs] at h
-    have e1 : eIdx m hm (m - 2 - 1) = eIdx m hm (m - 3) := congrArg (eIdx m hm) (by omega)
-    have e2 : eIdx m hm (m - 2 + 1) = eIdx m hm (m - 1) := congrArg (eIdx m hm) (by omega)
-    simpa only [eD, eB, e1, e2] using h
-  · have h := hrow (eIdx m hm m)
-    have hs := sum_eq_four (fun j => w (eIdx m hm m, j))
-      (eIdx m hm m) (eIdx m hm (m - 1)) (eIdx m hm (m + 1)) (eIdx m hm (m + 2))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun j ha hb hc hd => hoff (eIdx m hm m, j) (by
-        have ha' : j.val ≠ m := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : j.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hc' : j.val ≠ m + 1 := fun e => hc (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hd' : j.val ≠ m + 2 := fun e => hd (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show m < 2 * m by omega)]; omega))
+    have e1 : q5 m q (m - 2 - 1) = q5 m q (m - 3) := congrArg (q5 m q) (by omega)
+    have e2 : q5 m q (m - 2 + 1) = q5 m q (m - 1) := congrArg (q5 m q) (by omega)
+    simpa only [q28, q26, e1, e2] using h
+  · have h := g2 (q5 m q m)
+    have hs := q13 (fun j => w (q5 m q m, j))
+      (q5 m q m) (q5 m q (m - 1)) (q5 m q (m + 1)) (q5 m q (m + 2))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun j ha hb hc hd => g1 (q5 m q m, j) (by
+        have ha' : j.val ≠ m := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : j.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hc' : j.val ≠ m + 1 := fun e => hc (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hd' : j.val ≠ m + 2 := fun e => hd (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show m < 2 * m by omega)]; omega))
     rw [hs] at h; exact h
   · intro i h1 h2
-    have h := hrow (eIdx m hm i)
-    have hs := sum_eq_three (fun j => w (eIdx m hm i, j))
-      (eIdx m hm i) (eIdx m hm (i + 1)) (eIdx m hm (i + 2))
+    have h := g2 (q5 m q i)
+    have hs := q11 (fun j => w (q5 m q i, j))
+      (q5 m q i) (q5 m q (i + 1)) (q5 m q (i + 2))
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [eIdx_lt hm (by omega), h'] at this <;> omega)
+          rcases q1 q (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [q4 q (by omega), h'] at this <;> omega)
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (i + 2) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [eIdx_lt hm (by omega), h'] at this <;> omega)
+          rcases q1 q (i + 2) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [q4 q (by omega), h'] at this <;> omega)
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-          rcases eIdx_val_cases hm (i + 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
+          rcases q1 q (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+          rcases q1 q (i + 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
             rw [h', h''] at this <;> omega)
-      (fun j ha hb hc => hoff (eIdx m hm i, j) (by
-        have ha' : j.val ≠ (eIdx m hm i).val := fun e => ha (Fin.ext e)
-        have hb' : j.val ≠ (eIdx m hm (i + 1)).val := fun e => hb (Fin.ext e)
-        have hc' : j.val ≠ (eIdx m hm (i + 2)).val := fun e => hc (Fin.ext e)
-        rw [eIdx_lt hm (by omega)] at ha'
-        rcases eIdx_val_cases hm (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-        rcases eIdx_val_cases hm (i + 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
+      (fun j ha hb hc => g1 (q5 m q i, j) (by
+        have ha' : j.val ≠ (q5 m q i).val := fun e => ha (Fin.ext e)
+        have hb' : j.val ≠ (q5 m q (i + 1)).val := fun e => hb (Fin.ext e)
+        have hc' : j.val ≠ (q5 m q (i + 2)).val := fun e => hc (Fin.ext e)
+        rw [q4 q (by omega)] at ha'
+        rcases q1 q (i + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+        rcases q1 q (i + 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
         · rw [h'] at hb'; rw [h''] at hc'
-          simp only [edgeEven, eIdx_lt hm (show i < 2 * m by omega)]; omega))
+          simp only [q8, q4 q (show i < 2 * m by omega)]; omega))
     rw [hs] at h; exact h
 
 -- Part 3b: Column equations
-private lemma even_col_eqs {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
-    (hoff : ∀ ij, ¬edgeEven m ij → w ij = 0)
-    (hcol : ∀ j, ∑ i, w (i, j) = 0) :
-    (∀ j, j ≤ m - 1 → eD m hm w (j + 1) + eB m hm w (j + 2 * m - 1) + eC m hm w (j + 2 * m - 2) = 0) ∧
-    (eA m hm w m + eB m hm w (m - 1) = 0) ∧
+private lemma q15 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
+    (g1 : ∀ ij, ¬q8 m ij → w ij = 0)
+    (g3 : ∀ j, ∑ i, w (i, j) = 0) :
+    (∀ j, j ≤ m - 1 → q28 m q w (j + 1) + q26 m q w (j + 2 * m - 1) + q27 m q w (j + 2 * m - 2) = 0) ∧
+    (q29 m q w m + q26 m q w (m - 1) = 0) ∧
     (∀ j, m + 1 ≤ j → j ≤ 2 * m - 1 → j ≠ 2 * m - 2 →
-      eA m hm w j + eB m hm w (j - 1) + eC m hm w (j - 2) = 0) ∧
-    (eA m hm w (2 * m - 2) + eB m hm w (2 * m - 3) + eC m hm w (2 * m - 4) + eEx m hm w = 0) := by
+      q29 m q w j + q26 m q w (j - 1) + q27 m q w (j - 2) = 0) ∧
+    (q29 m q w (2 * m - 2) + q26 m q w (2 * m - 3) + q27 m q w (2 * m - 4) + q30 m q w = 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro j hj
-    have h := hcol (eIdx m hm j)
-    have hs := sum_eq_three (fun i => w (i, eIdx m hm j))
-      (eIdx m hm (j + 1)) (eIdx m hm (j + 2 * m - 1)) (eIdx m hm (j + 2 * m - 2))
+    have h := g3 (q5 m q j)
+    have hs := q11 (fun i => w (i, q5 m q j))
+      (q5 m q (j + 1)) (q5 m q (j + 2 * m - 1)) (q5 m q (j + 2 * m - 2))
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [eIdx_lt hm (by omega), h'] at this <;> omega)
+          rcases q1 q (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [q4 q (by omega), h'] at this <;> omega)
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (j + 2 * m - 2) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [eIdx_lt hm (by omega), h'] at this <;> omega)
+          rcases q1 q (j + 2 * m - 2) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [q4 q (by omega), h'] at this <;> omega)
       (by intro e; have := congrArg Fin.val e
-          rcases eIdx_val_cases hm (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-          rcases eIdx_val_cases hm (j + 2 * m - 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
+          rcases q1 q (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+          rcases q1 q (j + 2 * m - 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
             rw [h', h''] at this <;> omega)
-      (fun i ha hb hc => hoff (i, eIdx m hm j) (by
-        have ha' : i.val ≠ (eIdx m hm (j + 1)).val := fun e => ha (Fin.ext e)
-        have hb' : i.val ≠ (eIdx m hm (j + 2 * m - 1)).val := fun e => hb (Fin.ext e)
-        have hc' : i.val ≠ (eIdx m hm (j + 2 * m - 2)).val := fun e => hc (Fin.ext e)
-        rw [eIdx_lt hm (by omega)] at ha'
-        rcases eIdx_val_cases hm (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-        rcases eIdx_val_cases hm (j + 2 * m - 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
+      (fun i ha hb hc => g1 (i, q5 m q j) (by
+        have ha' : i.val ≠ (q5 m q (j + 1)).val := fun e => ha (Fin.ext e)
+        have hb' : i.val ≠ (q5 m q (j + 2 * m - 1)).val := fun e => hb (Fin.ext e)
+        have hc' : i.val ≠ (q5 m q (j + 2 * m - 2)).val := fun e => hc (Fin.ext e)
+        rw [q4 q (by omega)] at ha'
+        rcases q1 q (j + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+        rcases q1 q (j + 2 * m - 2) (by omega) with ⟨_, h''⟩ | ⟨_, h''⟩ <;>
         · rw [h'] at hb'; rw [h''] at hc'
-          simp only [edgeEven, eIdx_lt hm (show j < 2 * m by omega)]; omega))
+          simp only [q8, q4 q (show j < 2 * m by omega)]; omega))
     rw [hs] at h
-    have e1 : eIdx m hm (j + 1 - 1) = eIdx m hm j := congrArg (eIdx m hm) (by omega)
-    have e2 : eIdx m hm (j + 2 * m - 1 + 1) = eIdx m hm j := eIdx_eq_add hm (by omega)
-    have e3 : eIdx m hm (j + 2 * m - 2 + 2) = eIdx m hm j := eIdx_eq_add hm (by omega)
-    simpa only [eD, eB, eC, e1, e2, e3] using h
-  · have h := hcol (eIdx m hm m)
-    have hs := sum_eq_two (fun i => w (i, eIdx m hm m)) (eIdx m hm m) (eIdx m hm (m - 1))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun i ha hb => hoff (i, eIdx m hm m) (by
-        have ha' : i.val ≠ m := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : i.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show m < 2 * m by omega)]; omega))
+    have e1 : q5 m q (j + 1 - 1) = q5 m q j := congrArg (q5 m q) (by omega)
+    have e2 : q5 m q (j + 2 * m - 1 + 1) = q5 m q j := q2 q (by omega)
+    have e3 : q5 m q (j + 2 * m - 2 + 2) = q5 m q j := q2 q (by omega)
+    simpa only [q28, q26, q27, e1, e2, e3] using h
+  · have h := g3 (q5 m q m)
+    have hs := q12 (fun i => w (i, q5 m q m)) (q5 m q m) (q5 m q (m - 1))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun i ha hb => g1 (i, q5 m q m) (by
+        have ha' : i.val ≠ m := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : i.val ≠ m - 1 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show m < 2 * m by omega)]; omega))
     rw [hs] at h
-    have e1 : eIdx m hm (m - 1 + 1) = eIdx m hm m := congrArg (eIdx m hm) (by omega)
-    simpa only [eA, eB, e1] using h
+    have e1 : q5 m q (m - 1 + 1) = q5 m q m := congrArg (q5 m q) (by omega)
+    simpa only [q29, q26, e1] using h
   · intro j h1 h2 hne
-    have h := hcol (eIdx m hm j)
-    have hs := sum_eq_three (fun i => w (i, eIdx m hm j))
-      (eIdx m hm j) (eIdx m hm (j - 1)) (eIdx m hm (j - 2))
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun i ha hb hc => hoff (i, eIdx m hm j) (by
-        have ha' : i.val ≠ j := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : i.val ≠ j - 1 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hc' : i.val ≠ j - 2 := fun e => hc (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show j < 2 * m by omega)]; omega))
+    have h := g3 (q5 m q j)
+    have hs := q11 (fun i => w (i, q5 m q j))
+      (q5 m q j) (q5 m q (j - 1)) (q5 m q (j - 2))
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun i ha hb hc => g1 (i, q5 m q j) (by
+        have ha' : i.val ≠ j := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : i.val ≠ j - 1 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hc' : i.val ≠ j - 2 := fun e => hc (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show j < 2 * m by omega)]; omega))
     rw [hs] at h
-    have e1 : eIdx m hm (j - 1 + 1) = eIdx m hm j := congrArg (eIdx m hm) (by omega)
-    have e2 : eIdx m hm (j - 2 + 2) = eIdx m hm j := congrArg (eIdx m hm) (by omega)
-    simpa only [eA, eB, eC, e1, e2] using h
-  · have h := hcol (eIdx m hm (2 * m - 2))
-    have hs := sum_eq_four (fun i => w (i, eIdx m hm (2 * m - 2)))
-      (eIdx m hm (2 * m - 2)) (eIdx m hm (2 * m - 3)) (eIdx m hm (2 * m - 4)) (eIdx m hm 0)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (by intro e; have := congrArg Fin.val e; rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
-      (fun i ha hb hc hd => hoff (i, eIdx m hm (2 * m - 2)) (by
-        have ha' : i.val ≠ 2 * m - 2 := fun e => ha (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hb' : i.val ≠ 2 * m - 3 := fun e => hb (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hc' : i.val ≠ 2 * m - 4 := fun e => hc (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        have hd' : i.val ≠ 0 := fun e => hd (Fin.ext (by rw [e, eIdx_lt hm (by omega)]))
-        simp only [edgeEven, eIdx_lt hm (show 2 * m - 2 < 2 * m by omega)]; omega))
+    have e1 : q5 m q (j - 1 + 1) = q5 m q j := congrArg (q5 m q) (by omega)
+    have e2 : q5 m q (j - 2 + 2) = q5 m q j := congrArg (q5 m q) (by omega)
+    simpa only [q29, q26, q27, e1, e2] using h
+  · have h := g3 (q5 m q (2 * m - 2))
+    have hs := q13 (fun i => w (i, q5 m q (2 * m - 2)))
+      (q5 m q (2 * m - 2)) (q5 m q (2 * m - 3)) (q5 m q (2 * m - 4)) (q5 m q 0)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (by intro e; have := congrArg Fin.val e; rw [q4 q (by omega), q4 q (by omega)] at this; omega)
+      (fun i ha hb hc hd => g1 (i, q5 m q (2 * m - 2)) (by
+        have ha' : i.val ≠ 2 * m - 2 := fun e => ha (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hb' : i.val ≠ 2 * m - 3 := fun e => hb (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hc' : i.val ≠ 2 * m - 4 := fun e => hc (Fin.ext (by rw [e, q4 q (by omega)]))
+        have hd' : i.val ≠ 0 := fun e => hd (Fin.ext (by rw [e, q4 q (by omega)]))
+        simp only [q8, q4 q (show 2 * m - 2 < 2 * m by omega)]; omega))
     rw [hs] at h
-    have e1 : eIdx m hm (2 * m - 3 + 1) = eIdx m hm (2 * m - 2) := congrArg (eIdx m hm) (by omega)
-    have e2 : eIdx m hm (2 * m - 4 + 2) = eIdx m hm (2 * m - 2) := congrArg (eIdx m hm) (by omega)
-    simpa only [eA, eB, eC, eEx, e1, e2] using h
+    have e1 : q5 m q (2 * m - 3 + 1) = q5 m q (2 * m - 2) := congrArg (q5 m q) (by omega)
+    have e2 : q5 m q (2 * m - 4 + 2) = q5 m q (2 * m - 2) := congrArg (q5 m q) (by omega)
+    simpa only [q29, q26, q27, q30, e1, e2] using h
 
 -- Part 3c: Color equations
-private lemma even_color_eqs {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
-    (hoff : ∀ ij, ¬edgeEven m ij → w ij = 0)
-    (hcolor : ∀ c : ZMod (2 * m), (∑ ij : Fin (2 * m) × Fin (2 * m),
+private lemma q16 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
+    (g1 : ∀ ij, ¬q8 m ij → w ij = 0)
+    (g4 : ∀ c : ZMod (2 * m), (∑ ij : Fin (2 * m) × Fin (2 * m),
       if (ij.1.val : ZMod (2 * m)) + (ij.2.val : ZMod (2 * m)) = c then w ij else 0) = 0) :
-    (∀ t, t ≤ m - 1 → eB m hm w t + eB m hm w (t + m) + eD m hm w (t + 1) = 0) ∧
-    (∀ t, t ≤ m - 2 → eC m hm w (t + 2 * m - 1) + eC m hm w (t + m - 1) + eA m hm w (t + m) = 0) ∧
-    (eEx m hm w + eC m hm w (2 * m - 2) + eA m hm w (2 * m - 1) = 0) := by
+    (∀ t, t ≤ m - 1 → q26 m q w t + q26 m q w (t + m) + q28 m q w (t + 1) = 0) ∧
+    (∀ t, t ≤ m - 2 → q27 m q w (t + 2 * m - 1) + q27 m q w (t + m - 1) + q29 m q w (t + m) = 0) ∧
+    (q30 m q w + q27 m q w (2 * m - 2) + q29 m q w (2 * m - 1) = 0) := by
   classical
   refine ⟨?_, ?_, ?_⟩
   · intro t ht
-    have h := hcolor ((2 * t + 1 : ℕ) : ZMod (2 * m))
-    have hs := sum_eq_three
+    have h := g4 ((2 * t + 1 : ℕ) : ZMod (2 * m))
+    have hs := q11
       (fun ij : Fin (2 * m) × Fin (2 * m) =>
         if (ij.1.val : ZMod (2 * m)) + (ij.2.val : ZMod (2 * m)) = ((2 * t + 1 : ℕ) : ZMod (2 * m))
         then w ij else 0)
-      (eIdx m hm t, eIdx m hm (t + 1)) (eIdx m hm (t + m), eIdx m hm (t + m + 1))
-      (eIdx m hm (t + 1), eIdx m hm t)
+      (q5 m q t, q5 m q (t + 1)) (q5 m q (t + m), q5 m q (t + m + 1))
+      (q5 m q (t + 1), q5 m q t)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (fun ij ha hb hc => by
         split_ifs with hcond
-        · apply hoff ij
-          rw [zmod_add_eq_even hm ij.1 ij.2 (2 * t + 1) (by omega)] at hcond
+        · apply g1 ij
+          rw [q6 q ij.1 ij.2 (2 * t + 1) (by omega)] at hcond
           have ha' : ij.1.val ≠ t ∨ ij.2.val ≠ t + 1 := by
             by_contra h'; push Not at h'
-            exact ha (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
+            exact ha (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
           have hc' : ij.1.val ≠ t + 1 ∨ ij.2.val ≠ t := by
             by_contra h'; push Not at h'
-            exact hc (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
-          have hb' : ij.1.val ≠ t + m ∨ ij.2.val ≠ (eIdx m hm (t + m + 1)).val := by
+            exact hc (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
+          have hb' : ij.1.val ≠ t + m ∨ ij.2.val ≠ (q5 m q (t + m + 1)).val := by
             by_contra h'; push Not at h'
-            exact hb (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)])) (Fin.ext h'.2))
-          rcases eIdx_val_cases hm (t + m + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-          · rw [h'] at hb'; simp only [edgeEven]; omega
+            exact hb (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)])) (Fin.ext h'.2))
+          rcases q1 q (t + m + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+          · rw [h'] at hb'; simp only [q8]; omega
         · rfl)
     rw [hs] at h
-    have c1 : ((eIdx m hm t).val : ZMod (2 * m)) + ((eIdx m hm (t + 1)).val : ZMod (2 * m)) =
+    have c1 : ((q5 m q t).val : ZMod (2 * m)) + ((q5 m q (t + 1)).val : ZMod (2 * m)) =
         ((2 * t + 1 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t + 1) (by omega), eIdx_lt hm (by omega), eIdx_lt hm (by omega)]
+      rw [q6 q _ _ (2 * t + 1) (by omega), q4 q (by omega), q4 q (by omega)]
       omega
-    have c2 : ((eIdx m hm (t + m)).val : ZMod (2 * m)) + ((eIdx m hm (t + m + 1)).val : ZMod (2 * m)) =
+    have c2 : ((q5 m q (t + m)).val : ZMod (2 * m)) + ((q5 m q (t + m + 1)).val : ZMod (2 * m)) =
         ((2 * t + 1 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t + 1) (by omega), eIdx_lt hm (k := t + m) (by omega)]
-      rcases eIdx_val_cases hm (t + m + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> rw [h'] <;> omega
-    have c3 : ((eIdx m hm (t + 1)).val : ZMod (2 * m)) + ((eIdx m hm t).val : ZMod (2 * m)) =
+      rw [q6 q _ _ (2 * t + 1) (by omega), q4 q (k := t + m) (by omega)]
+      rcases q1 q (t + m + 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> rw [h'] <;> omega
+    have c3 : ((q5 m q (t + 1)).val : ZMod (2 * m)) + ((q5 m q t).val : ZMod (2 * m)) =
         ((2 * t + 1 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t + 1) (by omega), eIdx_lt hm (by omega), eIdx_lt hm (by omega)]
+      rw [q6 q _ _ (2 * t + 1) (by omega), q4 q (by omega), q4 q (by omega)]
       omega
     simp only [c1, c2, c3, ↓reduceIte] at h
-    have e3 : eIdx m hm (t + 1 - 1) = eIdx m hm t := congrArg (eIdx m hm) (by omega)
-    simpa only [eB, eD, e3] using h
+    have e3 : q5 m q (t + 1 - 1) = q5 m q t := congrArg (q5 m q) (by omega)
+    simpa only [q26, q28, e3] using h
   · intro t ht
-    have h := hcolor ((2 * t : ℕ) : ZMod (2 * m))
-    have hs := sum_eq_three
+    have h := g4 ((2 * t : ℕ) : ZMod (2 * m))
+    have hs := q11
       (fun ij : Fin (2 * m) × Fin (2 * m) =>
         if (ij.1.val : ZMod (2 * m)) + (ij.2.val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m))
         then w ij else 0)
-      (eIdx m hm (t + 2 * m - 1), eIdx m hm (t + 1))
-      (eIdx m hm (t + m - 1), eIdx m hm (t + m + 1))
-      (eIdx m hm (t + m), eIdx m hm (t + m))
+      (q5 m q (t + 2 * m - 1), q5 m q (t + 1))
+      (q5 m q (t + m - 1), q5 m q (t + m + 1))
+      (q5 m q (t + m), q5 m q (t + m))
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rcases eIdx_val_cases hm (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [h', eIdx_lt hm (by omega)] at this <;> omega)
+          rcases q1 q (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [h', q4 q (by omega)] at this <;> omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rcases eIdx_val_cases hm (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-            rw [h', eIdx_lt hm (by omega)] at this <;> omega)
+          rcases q1 q (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+            rw [h', q4 q (by omega)] at this <;> omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (fun ij ha hb hc => by
         split_ifs with hcond
-        · apply hoff ij
-          rw [zmod_add_eq_even hm ij.1 ij.2 (2 * t) (by omega)] at hcond
-          have ha' : ij.1.val ≠ (eIdx m hm (t + 2 * m - 1)).val ∨ ij.2.val ≠ t + 1 := by
+        · apply g1 ij
+          rw [q6 q ij.1 ij.2 (2 * t) (by omega)] at hcond
+          have ha' : ij.1.val ≠ (q5 m q (t + 2 * m - 1)).val ∨ ij.2.val ≠ t + 1 := by
             by_contra h'; push Not at h'
-            exact ha (Prod.ext (Fin.ext h'.1) (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
+            exact ha (Prod.ext (Fin.ext h'.1) (Fin.ext (by rw [h'.2, q4 q (by omega)])))
           have hb' : ij.1.val ≠ t + m - 1 ∨ ij.2.val ≠ t + m + 1 := by
             by_contra h'; push Not at h'
-            exact hb (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
+            exact hb (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
           have hc' : ij.1.val ≠ t + m ∨ ij.2.val ≠ t + m := by
             by_contra h'; push Not at h'
-            exact hc (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
-          rcases eIdx_val_cases hm (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
-          · rw [h'] at ha'; simp only [edgeEven]; omega
+            exact hc (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
+          rcases q1 q (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;>
+          · rw [h'] at ha'; simp only [q8]; omega
         · rfl)
     rw [hs] at h
-    have c1 : ((eIdx m hm (t + 2 * m - 1)).val : ZMod (2 * m)) +
-        ((eIdx m hm (t + 1)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t) (by omega), eIdx_lt hm (k := t + 1) (by omega)]
-      rcases eIdx_val_cases hm (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> rw [h'] <;> omega
-    have c2 : ((eIdx m hm (t + m - 1)).val : ZMod (2 * m)) +
-        ((eIdx m hm (t + m + 1)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t) (by omega),
-        eIdx_lt hm (k := t + m - 1) (by omega), eIdx_lt hm (k := t + m + 1) (by omega)]
+    have c1 : ((q5 m q (t + 2 * m - 1)).val : ZMod (2 * m)) +
+        ((q5 m q (t + 1)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
+      rw [q6 q _ _ (2 * t) (by omega), q4 q (k := t + 1) (by omega)]
+      rcases q1 q (t + 2 * m - 1) (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> rw [h'] <;> omega
+    have c2 : ((q5 m q (t + m - 1)).val : ZMod (2 * m)) +
+        ((q5 m q (t + m + 1)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
+      rw [q6 q _ _ (2 * t) (by omega),
+        q4 q (k := t + m - 1) (by omega), q4 q (k := t + m + 1) (by omega)]
       omega
-    have c3 : ((eIdx m hm (t + m)).val : ZMod (2 * m)) +
-        ((eIdx m hm (t + m)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * t) (by omega), eIdx_lt hm (k := t + m) (by omega)]
+    have c3 : ((q5 m q (t + m)).val : ZMod (2 * m)) +
+        ((q5 m q (t + m)).val : ZMod (2 * m)) = ((2 * t : ℕ) : ZMod (2 * m)) := by
+      rw [q6 q _ _ (2 * t) (by omega), q4 q (k := t + m) (by omega)]
       omega
     simp only [c1, c2, c3, ↓reduceIte] at h
-    have e1 : eIdx m hm (t + 2 * m - 1 + 2) = eIdx m hm (t + 1) := eIdx_eq_add hm (by omega)
-    have e2 : eIdx m hm (t + m - 1 + 2) = eIdx m hm (t + m + 1) := congrArg (eIdx m hm) (by omega)
-    simpa only [eC, eA, e1, e2] using h
-  · have h := hcolor ((2 * m - 2 : ℕ) : ZMod (2 * m))
-    have hs := sum_eq_three
+    have e1 : q5 m q (t + 2 * m - 1 + 2) = q5 m q (t + 1) := q2 q (by omega)
+    have e2 : q5 m q (t + m - 1 + 2) = q5 m q (t + m + 1) := congrArg (q5 m q) (by omega)
+    simpa only [q27, q29, e1, e2] using h
+  · have h := g4 ((2 * m - 2 : ℕ) : ZMod (2 * m))
+    have hs := q11
       (fun ij : Fin (2 * m) × Fin (2 * m) =>
         if (ij.1.val : ZMod (2 * m)) + (ij.2.val : ZMod (2 * m)) = ((2 * m - 2 : ℕ) : ZMod (2 * m))
         then w ij else 0)
-      (eIdx m hm 0, eIdx m hm (2 * m - 2)) (eIdx m hm (2 * m - 2), eIdx m hm 0)
-      (eIdx m hm (2 * m - 1), eIdx m hm (2 * m - 1))
+      (q5 m q 0, q5 m q (2 * m - 2)) (q5 m q (2 * m - 2), q5 m q 0)
+      (q5 m q (2 * m - 1), q5 m q (2 * m - 1))
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (by intro e; have := congrArg (fun p => p.1.val) e
-          rw [eIdx_lt hm (by omega), eIdx_lt hm (by omega)] at this; omega)
+          rw [q4 q (by omega), q4 q (by omega)] at this; omega)
       (fun ij ha hb hc => by
         split_ifs with hcond
-        · apply hoff ij
-          rw [zmod_add_eq_even hm ij.1 ij.2 (2 * m - 2) (by omega)] at hcond
+        · apply g1 ij
+          rw [q6 q ij.1 ij.2 (2 * m - 2) (by omega)] at hcond
           have ha' : ij.1.val ≠ 0 ∨ ij.2.val ≠ 2 * m - 2 := by
             by_contra h'; push Not at h'
-            exact ha (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
+            exact ha (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
           have hb' : ij.1.val ≠ 2 * m - 2 ∨ ij.2.val ≠ 0 := by
             by_contra h'; push Not at h'
-            exact hb (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
+            exact hb (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
           have hc' : ij.1.val ≠ 2 * m - 1 ∨ ij.2.val ≠ 2 * m - 1 := by
             by_contra h'; push Not at h'
-            exact hc (Prod.ext (Fin.ext (by rw [h'.1, eIdx_lt hm (by omega)]))
-                               (Fin.ext (by rw [h'.2, eIdx_lt hm (by omega)])))
-          simp only [edgeEven]; omega
+            exact hc (Prod.ext (Fin.ext (by rw [h'.1, q4 q (by omega)]))
+                               (Fin.ext (by rw [h'.2, q4 q (by omega)])))
+          simp only [q8]; omega
         · rfl)
     rw [hs] at h
-    have c1 : ((eIdx m hm 0).val : ZMod (2 * m)) + ((eIdx m hm (2 * m - 2)).val : ZMod (2 * m)) =
+    have c1 : ((q5 m q 0).val : ZMod (2 * m)) + ((q5 m q (2 * m - 2)).val : ZMod (2 * m)) =
         ((2 * m - 2 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * m - 2) (by omega),
-        eIdx_lt hm (k := 0) (by omega), eIdx_lt hm (k := 2 * m - 2) (by omega)]
+      rw [q6 q _ _ (2 * m - 2) (by omega),
+        q4 q (k := 0) (by omega), q4 q (k := 2 * m - 2) (by omega)]
       omega
-    have c2 : ((eIdx m hm (2 * m - 2)).val : ZMod (2 * m)) + ((eIdx m hm 0).val : ZMod (2 * m)) =
+    have c2 : ((q5 m q (2 * m - 2)).val : ZMod (2 * m)) + ((q5 m q 0).val : ZMod (2 * m)) =
         ((2 * m - 2 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * m - 2) (by omega),
-        eIdx_lt hm (k := 2 * m - 2) (by omega), eIdx_lt hm (k := 0) (by omega)]
+      rw [q6 q _ _ (2 * m - 2) (by omega),
+        q4 q (k := 2 * m - 2) (by omega), q4 q (k := 0) (by omega)]
       omega
-    have c3 : ((eIdx m hm (2 * m - 1)).val : ZMod (2 * m)) + ((eIdx m hm (2 * m - 1)).val : ZMod (2 * m)) =
+    have c3 : ((q5 m q (2 * m - 1)).val : ZMod (2 * m)) + ((q5 m q (2 * m - 1)).val : ZMod (2 * m)) =
         ((2 * m - 2 : ℕ) : ZMod (2 * m)) := by
-      rw [zmod_add_eq_even hm _ _ (2 * m - 2) (by omega), eIdx_lt hm (k := 2 * m - 1) (by omega)]
+      rw [q6 q _ _ (2 * m - 2) (by omega), q4 q (k := 2 * m - 1) (by omega)]
       omega
     simp only [c1, c2, c3, ↓reduceIte] at h
-    have e2 : eIdx m hm (2 * m - 2 + 2) = eIdx m hm 0 := eIdx_eq_add hm (by omega)
-    simpa only [eEx, eC, eA, e2] using h
+    have e2 : q5 m q (2 * m - 2 + 2) = q5 m q 0 := q2 q (by omega)
+    simpa only [q30, q27, q29, e2] using h
 
 -- Part 3d: Solve A, D, B, C in terms of alpha = ex and beta = A m
-private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
-    (hoff : ∀ ij, ¬edgeEven m ij → w ij = 0)
-    (hrow : ∀ i, ∑ j, w (i, j) = 0)
-    (hcol : ∀ j, ∑ i, w (i, j) = 0)
-    (hcolor : ∀ c : ZMod (2 * m), (∑ ij : Fin (2 * m) × Fin (2 * m),
+private lemma q17 {m : ℕ} (q : 3 ≤ m) (w : Fin (2 * m) × Fin (2 * m) → ℂ)
+    (g1 : ∀ ij, ¬q8 m ij → w ij = 0)
+    (g2 : ∀ i, ∑ j, w (i, j) = 0)
+    (g3 : ∀ j, ∑ i, w (i, j) = 0)
+    (g4 : ∀ c : ZMod (2 * m), (∑ ij : Fin (2 * m) × Fin (2 * m),
       if (ij.1.val : ZMod (2 * m)) + (ij.2.val : ZMod (2 * m)) = c then w ij else 0) = 0) :
-    let α := eEx m hm w
-    let β := eA m hm w m
-    (∀ j, m ≤ j → j ≤ 2 * m - 1 → eA m hm w j = β) ∧
-    (eD m hm w m = α + β) ∧
-    (eD m hm w (m - 1) = α + β) ∧
-    (∀ t, 1 ≤ t → t ≤ m - 2 → eD m hm w t = 2 * α + β) := by
-  obtain ⟨hrow0, hrow_mid, hrow_m2, hrow_m, hrow_hi⟩ := even_row_eqs hm w hoff hrow
-  obtain ⟨hcol_lo, hcol_m, hcol_hi, hcol_2m2⟩ := even_col_eqs hm w hoff hcol
-  obtain ⟨hodd_col, heven_col, heven_col_last⟩ := even_color_eqs hm w hoff hcolor
-  set B := eB m hm w
-  set C := eC m hm w
-  set D := eD m hm w
-  set A := eA m hm w
-  set ex := eEx m hm w
+    let α := q30 m q w
+    let β := q29 m q w m
+    (∀ j, m ≤ j → j ≤ 2 * m - 1 → q29 m q w j = β) ∧
+    (q28 m q w m = α + β) ∧
+    (q28 m q w (m - 1) = α + β) ∧
+    (∀ t, 1 ≤ t → t ≤ m - 2 → q28 m q w t = 2 * α + β) := by
+  obtain ⟨hrow0, hrow_mid, hrow_m2, hrow_m, hrow_hi⟩ := q14 q w g1 g2
+  obtain ⟨hcol_lo, hcol_m, hcol_hi, hcol_2m2⟩ := q15 q w g1 g3
+  obtain ⟨hodd_col, heven_col, heven_col_last⟩ := q16 q w g1 g4
+  set B := q26 m q w
+  set C := q27 m q w
+  set D := q28 m q w
+  set A := q29 m q w
+  set ex := q30 m q w
   have hRP_mid (t : ℕ) (h1 : 1 ≤ t) (h2 : t ≤ m - 3) :
       D t - D (t + 1) + A (t + m) - A (t + m + 1) = 0 := by
     have hr1 := hrow_mid t h1 (by omega) (by omega)
@@ -858,7 +858,7 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
     have ho := hodd_col t (by omega)
     have he := heven_col (t + 1) (by omega)
     have he1 : C (t + 1 + 2 * m - 1) = C t := by
-      dsimp only [C]; rw [show t + 1 + 2 * m - 1 = t + 2 * m by omega, eC_per]
+      dsimp only [C]; rw [show t + 1 + 2 * m - 1 = t + 2 * m by omega, q25]
     have he2 : C (t + 1 + m - 1) = C (t + m) := by congr 1; omega
     have he3 : A (t + 1 + m) = A (t + m + 1) := by congr 1; omega
     rw [he1, he2, he3] at he
@@ -883,7 +883,7 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
     have ho := hodd_col (t - 1) (by omega)
     have he := heven_col (t - 1) (by omega)
     have eb1 : B (t + 2 * m - 1) = B (t - 1) := by
-      dsimp only [B]; rw [show t + 2 * m - 1 = (t - 1) + 2 * m by omega, eB_per]
+      dsimp only [B]; rw [show t + 2 * m - 1 = (t - 1) + 2 * m by omega, q24]
     have ec1 : C (t + 2 * m - 2) = C (t - 1 + 2 * m - 1) := by congr 1; omega
     have eb2 : B (t + m - 1) = B (t - 1 + m) := by congr 1; omega
     have ec2 : C (t + m - 2) = C (t - 1 + m - 1) := by congr 1; omega
@@ -897,7 +897,7 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
     have he := heven_col (m - 3) (by omega)
     have ed1 : D (m - 2 + 1) = D (m - 1) := by congr 1; omega
     have eb1 : B (m - 2 + 2 * m - 1) = B (m - 3) := by
-      dsimp only [B]; rw [show m - 2 + 2 * m - 1 = (m - 3) + 2 * m by omega, eB_per]
+      dsimp only [B]; rw [show m - 2 + 2 * m - 1 = (m - 3) + 2 * m by omega, q24]
     have ec1 : C (m - 2 + 2 * m - 2) = C (m - 3 + 2 * m - 1) := by congr 1; omega
     have eb2 : B (m - 3 + m) = B (2 * m - 3) := by congr 1; omega
     have ec2 : C (m - 3 + m - 1) = C (2 * m - 4) := by congr 1; omega
@@ -912,7 +912,7 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
     have he := heven_col (m - 2) (by omega)
     have ed1 : D (m - 1 + 1) = D m := by congr 1; omega
     have eb1 : B (m - 1 + 2 * m - 1) = B (m - 2) := by
-      dsimp only [B]; rw [show m - 1 + 2 * m - 1 = (m - 2) + 2 * m by omega, eB_per]
+      dsimp only [B]; rw [show m - 1 + 2 * m - 1 = (m - 2) + 2 * m by omega, q24]
     have ec1 : C (m - 1 + 2 * m - 2) = C (m - 2 + 2 * m - 1) := by congr 1; omega
     have eb2 : B (2 * m - 1 - 1) = B (m - 2 + m) := by congr 1; omega
     have ec2 : C (2 * m - 1 - 2) = C (m - 2 + m - 1) := by congr 1; omega
@@ -951,11 +951,11 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
   have hδ0 : δ = 0 := by
     have hlast := hA_lin (m - 1) (le_refl _)
     rw [show m - 1 + m = 2 * m - 1 by omega] at hlast
-    have hmδ : (m : ℂ) * δ = 0 := by
+    have qδ : (m : ℂ) * δ = 0 := by
       have hcast : ((m - 1 : ℕ) : ℂ) + 1 = (m : ℂ) := by
         rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]; ring
       linear_combination -hlast - hA_wrap - congrArg (· * δ) hcast
-    exact (mul_eq_zero.mp hmδ).resolve_left (Nat.cast_ne_zero.mpr (by omega))
+    exact (mul_eq_zero.mp qδ).resolve_left (Nat.cast_ne_zero.mpr (by omega))
   let β : ℂ := A m
   let α : ℂ := ex
   have hA_eq (j : ℕ) (h1 : m ≤ j) (h2 : j ≤ 2 * m - 1) : A j = β := by
@@ -1038,7 +1038,7 @@ private lemma even_solve_AD {m : ℕ} (hm : 3 ≤ m) (w : Fin (2 * m) × Fin (2 
   linear_combination hD_lo t h1 h2 + hd_eq
 
 -- Part 3e: Finish even fiber detection
-private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
+private theorem q18 (m : ℕ) (q : 3 ≤ m) :
     let a := 2 * m
     let r := (a - 1) * (a - 1) - 1
     ∃ mark : Fin a ↪ Fin r, ∃ x : Fin r → Fin a → ℂ, ∃ y : Fin r → Fin a → ℂ,
@@ -1049,22 +1049,22 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
         (∀ t j, ∑ i, x (mark t) i * F t (i, j) = 0) → (∑ t, F t) = 0 → F = 0 := by
   classical
   let _ : NeZero (2 * m) := ⟨by omega⟩
-  refine from_character_fiber (2 * m) (by omega) (edgeEven m) (edgeEven_card m hm) ?_
-  intro s w hoff hrow hcol hcolor hvan
-  obtain ⟨hrow0, hrow_mid, hrow_m2, hrow_m, hrow_hi⟩ := even_row_eqs hm w hoff hrow
-  obtain ⟨_, hcol_m, hcol_hi, _⟩ := even_col_eqs hm w hoff hcol
-  obtain ⟨hodd_col, heven_col, heven_col_last⟩ := even_color_eqs hm w hoff hcolor
-  obtain ⟨hA_eq, hDm, hDm1, hD_lo⟩ := even_solve_AD hm w hoff hrow hcol hcolor
-  let B := eB m hm w
-  let C := eC m hm w
-  let D := eD m hm w
-  let A := eA m hm w
-  let α : ℂ := eEx m hm w
-  let β : ℂ := eA m hm w m
+  refine q21 (2 * m) (by omega) (q8 m) (q7 m q) ?_
+  intro s w g1 g2 g3 g4 hvan
+  obtain ⟨hrow0, hrow_mid, hrow_m2, hrow_m, hrow_hi⟩ := q14 q w g1 g2
+  obtain ⟨_, hcol_m, hcol_hi, _⟩ := q15 q w g1 g3
+  obtain ⟨hodd_col, heven_col, heven_col_last⟩ := q16 q w g1 g4
+  obtain ⟨hA_eq, hDm, hDm1, hD_lo⟩ := q17 q w g1 g2 g3 g4
+  let B := q26 m q w
+  let C := q27 m q w
+  let D := q28 m q w
+  let A := q29 m q w
+  let α : ℂ := q30 m q w
+  let β : ℂ := q29 m q w m
   have hC_miss : C (m - 2) = 0 := by
-    apply hoff
-    simp only [edgeEven, eIdx_lt hm (show m - 2 < 2 * m by omega),
-      eIdx_lt hm (show m - 2 + 2 < 2 * m by omega)]
+    apply g1
+    simp only [q8, q4 q (show m - 2 < 2 * m by omega),
+      q4 q (show m - 2 + 2 < 2 * m by omega)]
     omega
   have hBm1 : B (m - 1) = -β := by linear_combination hcol_m
   have hB2m1 : B (2 * m - 1) = -α := by
@@ -1114,9 +1114,9 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
       hA_eq (2 * m - 3) (by omega) (by omega) - hC2m3
   have hvan_nat (i j : ℕ) (hi : i < 2 * m) (hj : j < 2 * m)
       (hcol_s : i + j = s.val ∨ i + j = 2 * m + s.val) :
-      w (eIdx m hm i, eIdx m hm j) = 0 := by
-    apply hvan (eIdx m hm i, eIdx m hm j)
-    rw [← ZMod.natCast_zmod_val s, zmod_add_eq_even hm _ _ s.val s.val_lt, eIdx_lt hm hi, eIdx_lt hm hj]
+      w (q5 m q i, q5 m q j) = 0 := by
+    apply hvan (q5 m q i, q5 m q j)
+    rw [← ZMod.natCast_zmod_val s, q6 q _ _ s.val s.val_lt, q4 q hi, q4 q hj]
     exact hcol_s
   have hαβ : α = 0 ∧ β = 0 := by
     let sv : ℕ := s.val
@@ -1130,8 +1130,8 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
       · exact hvan_nat 0 (2 * m - 2) (by omega) (by omega) (by omega)
       · have hC0 : C (t + m - 1) = 0 := by
           have h1 := hvan_nat (t + m - 1) (t + m + 1) (by omega) (by omega) (by omega)
-          have e : eIdx m hm (t + m - 1 + 2) = eIdx m hm (t + m + 1) := congrArg (eIdx m hm) (by omega)
-          simpa only [C, eC, e] using h1
+          have e : q5 m q (t + m - 1 + 2) = q5 m q (t + m + 1) := congrArg (q5 m q) (by omega)
+          simpa only [C, q27, e] using h1
         by_cases ht0 : t = 0
         · rw [ht0, show 0 + m - 1 = m - 1 by omega] at hC0
           linear_combination -hC0 + hCm1
@@ -1141,19 +1141,19 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
           · linear_combination (-hC0 + hC_hi (t + m - 1) (by omega) (by omega) - hβ) / 2
     · have hD0 : D (t + 1) = 0 := by
         have h1 := hvan_nat (t + 1) t (by omega) (by omega) (by omega)
-        have e : eIdx m hm (t + 1 - 1) = eIdx m hm t := congrArg (eIdx m hm) (by omega)
-        simpa only [D, eD, e] using h1
+        have e : q5 m q (t + 1 - 1) = q5 m q t := congrArg (q5 m q) (by omega)
+        simpa only [D, q28, e] using h1
       have hB_van (i : ℕ) (hi : i < 2 * m)
-          (hsum : i + (eIdx m hm (i + 1)).val = sv ∨ i + (eIdx m hm (i + 1)).val = 2 * m + sv) :
+          (hsum : i + (q5 m q (i + 1)).val = sv ∨ i + (q5 m q (i + 1)).val = 2 * m + sv) :
           B i = 0 := by
-        have h1 := hvan_nat i (eIdx m hm (i + 1)).val hi (eIdx m hm (i + 1)).isLt hsum
-        have e : eIdx m hm (eIdx m hm (i + 1)).val = eIdx m hm (i + 1) := by ext; simp [eIdx]
-        simpa only [B, eB, e] using h1
+        have h1 := hvan_nat i (q5 m q (i + 1)).val hi (q5 m q (i + 1)).isLt hsum
+        have e : q5 m q (q5 m q (i + 1)).val = q5 m q (i + 1) := by ext; simp [q5]
+        simpa only [B, q26, e] using h1
       have hα : α = 0 := by
         by_cases ht0 : t = 0
-        · have hB0 : B 0 = 0 := hB_van 0 (by omega) (by rw [eIdx_lt hm (by omega)]; omega)
+        · have hB0 : B 0 = 0 := hB_van 0 (by omega) (by rw [q4 q (by omega)]; omega)
           have he1 := heven_col 1 (by omega)
-          rw [show 1 + 2 * m - 1 = 0 + 2 * m by omega, eC_per,
+          rw [show 1 + 2 * m - 1 = 0 + 2 * m by omega, q25,
             show 1 + m - 1 = m by omega, show 1 + m = m + 1 by omega] at he1
           have ha1 := hA_eq (m + 1) (by omega) (by omega)
           by_cases hm3 : m = 3
@@ -1164,15 +1164,15 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
               linear_combination he1 - hC_hi m (by omega) (by omega) - ha1
             linear_combination (hrow0 - hB0 - hC0) / 3
         · by_cases htm1 : t = m - 1
-          · have hBm := hB_van (2 * m - 1) (by omega) (by rw [eIdx_sub hm (by omega) (by omega)]; omega)
+          · have hBm := hB_van (2 * m - 1) (by omega) (by rw [q3 q (by omega) (by omega)]; omega)
             linear_combination -hBm + hB2m1
           · by_cases htm2 : t = m - 2
-            · have hBm := hB_van (2 * m - 2) (by omega) (by rw [eIdx_lt hm (by omega)]; omega)
+            · have hBm := hB_van (2 * m - 2) (by omega) (by rw [q4 q (by omega)]; omega)
               linear_combination hBm - hB2m2
             · by_cases htm3 : t = m - 3
-              · have hBm := hB_van (2 * m - 3) (by omega) (by rw [eIdx_lt hm (by omega)]; omega)
+              · have hBm := hB_van (2 * m - 3) (by omega) (by rw [q4 q (by omega)]; omega)
                 linear_combination hBm - hB2m3_eq (by omega)
-              · have hBm := hB_van (t + m) (by omega) (by rw [eIdx_lt hm (by omega)]; omega)
+              · have hBm := hB_van (t + m) (by omega) (by rw [q4 q (by omega)]; omega)
                 linear_combination (hBm - hB_hi (t + m) (by omega) (by omega)) / 2
       refine ⟨hα, ?_⟩
       by_cases htm1 : t + 1 ≤ m - 2
@@ -1206,7 +1206,7 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
     · by_cases hm2 : i = m - 2
       · rw [hm2]; exact hC_miss
       · have he := heven_col (i + 1) (by omega)
-        rw [show i + 1 + 2 * m - 1 = i + 2 * m by omega, eC_per,
+        rw [show i + 1 + 2 * m - 1 = i + 2 * m by omega, q25,
           show i + 1 + m - 1 = i + m by omega, show i + 1 + m = i + m + 1 by omega] at he
         linear_combination he - hC_upper (i + m) (by omega) (by omega) -
           hA0 (i + m + 1) (by omega) (by omega)
@@ -1225,46 +1225,46 @@ private theorem case_even (m : ℕ) (hm : 3 ≤ m) :
         · linear_combination hrow_hi i (by omega) hi - hA0 i (by omega) hi - hC0 i hi
   funext ⟨i, j⟩
   rw [Pi.zero_apply]
-  by_cases he : edgeEven m (i, j)
-  · dsimp only [edgeEven] at he
+  by_cases he : q8 m (i, j)
+  · dsimp only [q8] at he
     rcases he with hB | ⟨_, hC⟩ | ⟨h1, h2, hD⟩ | ⟨h1, hA⟩ | ⟨h1, h2⟩
     · have := hB0 i.val (by omega)
-      have e1 : eIdx m hm i.val = i := Fin.ext (eIdx_lt hm i.isLt)
-      have e2 : eIdx m hm (i.val + 1) = j := Fin.ext (by
+      have e1 : q5 m q i.val = i := Fin.ext (q4 q i.isLt)
+      have e2 : q5 m q (i.val + 1) = j := Fin.ext (by
         rcases hB with h | ⟨h1, h2⟩
-        · rw [eIdx_lt hm (by omega), h]
-        · rw [eIdx_sub hm (by omega) (by omega)]; omega)
-      simpa only [B, eB, e1, e2] using this
+        · rw [q4 q (by omega), h]
+        · rw [q3 q (by omega) (by omega)]; omega)
+      simpa only [B, q26, e1, e2] using this
     · have := hC0 i.val (by omega)
-      have e1 : eIdx m hm i.val = i := Fin.ext (eIdx_lt hm i.isLt)
-      have e2 : eIdx m hm (i.val + 2) = j := Fin.ext (by
+      have e1 : q5 m q i.val = i := Fin.ext (q4 q i.isLt)
+      have e2 : q5 m q (i.val + 2) = j := Fin.ext (by
         rcases hC with h | h
-        · rw [eIdx_lt hm (by omega), h]
-        · rw [eIdx_sub hm (by omega) (by omega)]; omega)
-      simpa only [C, eC, e1, e2] using this
+        · rw [q4 q (by omega), h]
+        · rw [q3 q (by omega) (by omega)]; omega)
+      simpa only [C, q27, e1, e2] using this
     · have := hD0 i.val h1 h2
-      have e1 : eIdx m hm i.val = i := Fin.ext (eIdx_lt hm i.isLt)
-      have e2 : eIdx m hm (i.val - 1) = j := Fin.ext (by rw [eIdx_lt hm (by omega)]; omega)
-      simpa only [D, eD, e1, e2] using this
+      have e1 : q5 m q i.val = i := Fin.ext (q4 q i.isLt)
+      have e2 : q5 m q (i.val - 1) = j := Fin.ext (by rw [q4 q (by omega)]; omega)
+      simpa only [D, q28, e1, e2] using this
     · have := hA0 i.val h1 (by omega)
-      have e1 : eIdx m hm i.val = i := Fin.ext (eIdx_lt hm i.isLt)
+      have e1 : q5 m q i.val = i := Fin.ext (q4 q i.isLt)
       have e2 : i = j := Fin.ext hA.symm
-      simpa only [A, eA, e1, ← e2] using this
-    · have e1 : eIdx m hm 0 = i := Fin.ext (by rw [eIdx_lt hm (by omega)]; omega)
-      have e2 : eIdx m hm (2 * m - 2) = j := Fin.ext (by rw [eIdx_lt hm (by omega)]; omega)
-      simpa only [α, eEx, e1, e2] using hα
-  · exact hoff (i, j) he
+      simpa only [A, q29, e1, ← e2] using this
+    · have e1 : q5 m q 0 = i := Fin.ext (by rw [q4 q (by omega)]; omega)
+      have e2 : q5 m q (2 * m - 2) = j := Fin.ext (by rw [q4 q (by omega)]; omega)
+      simpa only [α, q30, e1, e2] using hα
+  · exact g1 (i, j) he
 
 end OMA.SquareMarkedH1
 
 theorem OMA.solution :
     OMA.R_Arxiv_0805_3777_isGenericRank_of_le_critical_R1_H2_R1_H3_R1_H2_R1_H1_R1_H2_R1.H1 := by
   intro a ha
-  rcases Nat.even_or_odd a with ⟨m, hm⟩ | hodd
+  rcases Nat.even_or_odd a with ⟨m, q⟩ | hodd
   · have hm2 : a = 2 * m := by omega
     subst hm2
     by_cases h2 : m = 2
     · subst h2
-      exact OMA.SquareMarkedH1.case_four
-    · exact OMA.SquareMarkedH1.case_even m (by omega)
-  · exact OMA.SquareMarkedH1.case_odd a ha hodd
+      exact OMA.SquareMarkedH1.q19
+    · exact OMA.SquareMarkedH1.q18 m (by omega)
+  · exact OMA.SquareMarkedH1.q20 a ha hodd
