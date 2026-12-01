@@ -182,6 +182,12 @@ echo 'Passed merger queue selection, fallback and checkpoint checks.'
   echo 'use 4102444800' > "$control"
   rank_ordinary_review_rows
   compare_ranks
+  # A listed PR goes first for both readers; a longer number and a comment are not matches.
+  printf '%s\n' "$check" "$batch" "$(row 1108 "$SHA_B" success 'check-proof #11')" > all.tsv
+  printf '110, 999 # 11\n10' > base/tools/merger_priority.txt
+  compare_ranks
+  awk -F '\t' '($2 == 10 && $1 == 0) {listed++} ($2 == 11 && $1 == 1) {ordinary++}
+              END {exit !(listed == 2 && ordinary == 1 && NR == 3)}' next.tsv
   printf '104\t%s\t1\turl\twhen\taction_required\told title\n' "$SHA_B" >> all.tsv
   compare_ranks
   [[ -f done/104.1 ]]

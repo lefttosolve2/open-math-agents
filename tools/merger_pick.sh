@@ -132,15 +132,20 @@ rank_ordinary_review_rows() {
   [[ -r $control && ! -s pending.txt ]] || return 1
   read -r mode expiry extra < "$control" || return 1
   [[ $mode == use && -z $extra && $expiry =~ ^[1-9][0-9]{9}$ ]] && (( NOW < expiry )) || return 1
-  python3 -I "$ROOT/base/tools/merger_rank.py" > next.tsv && [[ ! -s pending.txt ]]
+  python3 -I "$ROOT/base/tools/merger_rank.py" "$@" > next.tsv && [[ ! -s pending.txt ]]
 }
 
 rank_merger_queue() {
-  rank_ordinary_review_rows && return 0
-  local ID SHA ATT URL UPD CONC TITLE MODE N P PRIO=" "
-  # tools/merger_priority.txt: PRs served in the P=0 lane (still by PR number); only ids no other queued PR touches
-  [ -s "$ROOT/base/tools/merger_priority.txt" ] && PRIO=" $(sed 's/#.*//; s/[^0-9]/ /g' "$ROOT/base/tools/merger_priority.txt" | tr -s ' \n' '  ') "
-  : > next.tsv || return 1
+  local ID SHA ATT URL UPD CONC TITLE MODE N P number
+  local -a ids
+  local -A priority=()
+  # Parse the maintainer list once per pass. Only exact decimal strings receive priority.
+  if [[ -s $ROOT/base/tools/merger_priority.txt ]]; then
+    while read -ra ids || [[ -n ${ids[0]:-} ]]; do
+      for number in "${ids[@]}"; do priority[$number]=1; done
+    done < <(sed 's/#.*//; s/[^0-9]/ /g' "$ROOT/base/tools/merger_priority.txt")
+  fi
+  rank_ordinary_review_rows "${!priority[@]}" && return 0
   while IFS=$'\t' read -r ID SHA ATT URL UPD CONC TITLE MODE; do
     [ -n "$ID" ] || continue
     [ -n "$CONC" ] || { echo "$ID" >> watch.txt; continue; }   # not finished yet
@@ -153,7 +158,7 @@ rank_merger_queue() {
     # rejections and faults first: they merge nothing, so the filing order does not apply to them, and their authors
     # should hear at once; accepted runs stay oldest pull request first
     P=1; [ "$CONC" = success ] || [ -n "${MODE:-}" ] || P=0
-    [[ $PRIO == *" $N "* ]] && P=0
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$P" "$N" "$ID" "$SHA" "$ATT" "$URL" "$UPD" "$CONC" "$TITLE" "${MODE:-}" >> next.tsv || return 1
-  done < all.tsv
+    [[ -n ${priority[$N]:-} ]] && P=0
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$P" "$N" "$ID" "$SHA" "$ATT" "$URL" "$UPD" "$CONC" "$TITLE" "${MODE:-}" || return 1
+  done < all.tsv > next.tsv
 }

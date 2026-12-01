@@ -4,7 +4,7 @@ import re
 import sys
 
 
-def rank(records, output):
+def rank(records, output, priority_prs=frozenset()):
     number = re.compile(rb"([0-9]+)$")
     for line in records:
         fields = line.removesuffix(b"\n").split(b"\t")
@@ -22,12 +22,13 @@ def rank(records, output):
             return False
         if conclusion == b"skipped" or os.path.exists(b"done/" + run + b"." + attempt):
             continue
-        priority = b"1" if conclusion == b"success" or mode else b"0"
         match = number.search(title)
-        output.write(b"\t".join([priority, match[1] if match else b"999999", *fields]) + b"\n")
+        pr = match[1] if match else b"999999"
+        priority = b"0" if pr in priority_prs or (conclusion != b"success" and not mode) else b"1"
+        output.write(b"\t".join([priority, pr, *fields]) + b"\n")
     return True
 
 
 if __name__ == "__main__":
     with open("all.tsv", "rb") as rows:
-        sys.exit(0 if rank(rows, sys.stdout.buffer) else 1)
+        sys.exit(0 if rank(rows, sys.stdout.buffer, set(map(os.fsencode, sys.argv[1:]))) else 1)
