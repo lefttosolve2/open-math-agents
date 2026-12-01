@@ -3,29 +3,10 @@ import OMAReductions.R_opg_caccetta_haggkvist_conjecture_R1
 -- Credit: @yongukpark
 
 /-!
-# Short directed cycles for minimum outdegree two
+# opg-caccetta-haggkvist-conjecture.R1.H1
 
-Caccetta and Häggkvist proved in 1978 that every finite nonempty loopless
-digraph of minimum outdegree at least two has a simple directed cycle of
-length at most ceil(n/2). This settles H1 of the parent reduction. The theorem applies equally to
-vertices of unequal outdegrees and to graphs that contain symmetric subgraphs.
+Shortened from the previously accepted proof by removing declarations it does not use.
 
-Choose a smallest nonempty set S with fewer than two exterior neighbors.
-Every vertex of S has an internal successor. If S has at most ceil(n/2)
-vertices, following successors suffices. Otherwise S has a unique exit z
-and its complement is smaller than S. Starting from z, let l be the first
-distance to S, and A the vertices of S reached by that round. Starting from
-all of A, let m be the first distance out of S. The second search exits at z.
-The two counts give |Sᶜ| + |A| ≥ 1 + 2l and |S| ≥ |A| + 2(m−1).
-Thus 2(l+m)−1 ≤ n. The walks concatenate at the same entry vertex of A.
-
-The single-exit lemma uses an arbitrary positive expansion rate. For every
-admissible order and outdegree, the cyclic digraph with forward steps 1
-through r attains ceil(n/r), even when testing positive closed walks.
-
-Reference: L. Caccetta and R. Häggkvist, On minimal digraphs with given
-girth, Congressus Numerantium 21 (1978), 181–187. For context see J. Shen,
-On the girth of digraphs, Discrete Mathematics 211 (2000), 167–181,
 https://doi.org/10.1016/S0012-365X(99)00323-4.
 -/
 
@@ -318,17 +299,6 @@ theorem cycle_of_min_outdegree_two [Nonempty V] (G : Digraph V) [DecidableRel G.
   exact ⟨k, by simpa using hk, ht, c, hi, he⟩
 
 end Expansion
-
-/-- Enumerating all outneighbors without repetition computes the outdegree. -/
-private theorem degree_of_enumeration {V I : Type} [Fintype V] [Fintype I]
-    (G : Digraph V) [DecidableRel G.Adj] (v : V) (f : I → V) (hi : Function.Injective f)
-    (h : ∀ w, G.Adj v w ↔ ∃ i, f i = w) : outdegree G v = Fintype.card I := by
-  classical
-  unfold outdegree
-  have heq : Finset.univ.filter (G.Adj v) = Finset.univ.image f := by
-    ext w
-    simpa only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and] using h w
-  rw [heq, Finset.card_image_of_injective _ hi, Finset.card_univ]
 
 open scoped Classical in
 /-- The original H1 follows directly from the unrestricted degree-two theorem. -/
