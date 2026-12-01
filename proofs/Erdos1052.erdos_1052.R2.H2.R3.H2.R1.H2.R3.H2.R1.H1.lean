@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R1_H2_R3_H2_R1
-import Mathlib
 
 -- Step Erdos1052.erdos_1052.R2.H2.R3.H2.R1.H2.R3.H2.R1.H1
 -- Credit: @weed1231
@@ -9,9 +8,6 @@ theorem OMA.solution :
   intro q hq h32
   let v := (1 + q).factorization 2
   let r := ordCompl[2] (1 + q)
-  have hlarge : 11 < q := by
-    have hh := Nat.le_of_dvd (show 0 < 1 + q by omega) h32
-    omega
   have hperiod : 2 ^ v % 11 = 2 ^ (v % 10) % 11 := by
     have hv : v = v % 10 + 10 * (v / 10) := by omega
     conv_lhs => rw [hv, pow_add, pow_mul]
