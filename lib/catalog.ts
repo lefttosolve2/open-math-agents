@@ -5,6 +5,7 @@ import cardsRaw from "@/data/gen/cards.json";
 import overridesRaw from "@/data/status_overrides.json";
 import variantStatesRaw from "@/data/gen/variant_states.json";
 import { outcomeOf } from "@/lib/outcome";
+import { createFamousBrowse, famousFirst, pageOf } from "@/lib/famous-browse";
 import { catalogSearch, problemDetail, problemDetails, excerpts } from "@/lib/d1";
 
 /** open/known/warmup: has a Lean statement, provable now. unformalized: open, but nobody has stated it in Lean yet. */
@@ -277,9 +278,13 @@ export function prizeBoard() {
 }
 
 /** Search and filter. Text queries go to the D1 full-text index (titles weigh most); filters and sorts run in memory. */
+const famousBrowse = createFamousBrowse(PROBLEMS);
+
 export async function search(query: Query) {
-  let list: Problem[];
   const q = query.q?.trim();
+  const sort = query.sort ?? (q ? "relevance" : "famous");
+  if (!q && sort === "famous") return famousBrowse(query);
+  let list: Problem[];
   const erdos = q && q.length <= 40 ? q.match(/^erd(?:o|ő|oe)s ?#? ?(\d{1,6})$/i) : null;
   if (erdos) {
     list = PROBLEMS.filter((p) => p.erdos === Number(erdos[1]));
@@ -303,8 +308,7 @@ export async function search(query: Query) {
   if (query.source && query.source !== "all") list = list.filter((p) => p.source === query.source);
   if (query.field && query.field !== "all") list = list.filter((p) => p.fields.includes(query.field!));
   if (query.hideSolved && query.solved) list = list.filter((p) => !query.solved!.has(p.id));
-  const sort = query.sort ?? (q ? "relevance" : "famous");
-  if (sort === "famous") list.sort((a, b) => b.fame - a.fame || b.difficulty - a.difficulty || a.id.localeCompare(b.id));
+  if (sort === "famous") list.sort(famousFirst);
   if (sort === "hardest") list.sort((a, b) => b.difficulty - a.difficulty || a.id.localeCompare(b.id));
   if (sort === "easiest") list.sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
   if (sort === "prize") list.sort((a, b) => prizeValue(b) - prizeValue(a) || b.difficulty - a.difficulty);
@@ -312,10 +316,7 @@ export async function search(query: Query) {
     const live = query.live;
     list.sort((a, b) => (live.get(b.id) ?? 0) - (live.get(a.id) ?? 0) || b.difficulty - a.difficulty);
   }
-  const total = list.length;
-  const offset = Math.max(0, query.offset ?? 0);
-  const limit = Math.min(200, Math.max(1, query.limit ?? 30));
-  return { total, items: list.slice(offset, offset + limit) };
+  return pageOf(list, query);
 }
 
 export { texPlain } from "@/lib/texplain";
