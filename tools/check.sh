@@ -165,7 +165,7 @@ esac
 if [ "$TYPE" = "statement" ]; then
   # A statement keeps exactly one sorry (the body of main); the only question a machine can answer is
   # whether it elaborates. Whether it says what the problem says is decided by a person.
-  emit accepted "the statement compiles; it now needs a human review of the translation" "$LOG"; exit 0
+  emit accepted "the statement compiles (reviewers check its agreement with the source separately)" "$LOG"; exit 0
 fi
 # Stream the full log to avoid the per-argument size limit. Decode it the same
 # way Python decoded argv.

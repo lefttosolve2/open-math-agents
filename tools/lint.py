@@ -9,7 +9,7 @@ Four kinds of file:
   proofs/<X>.R<n>.H<k>.lean     proves or refutes step H<k> of the merged reduction reductions/<X>.R<n>.lean
   reductions/<X>.R<n>.lean      splits X (a problem or a step) into 2 to 4 hypotheses H1..Hk with H1 → … → Hk → X
   statements/<id>.lean          states, for the first time, a problem that had no Lean statement (data/extra.json);
-                                compiles with exactly one sorry (the body of main); merged only after human review
+                                compiles with exactly one sorry (the body of main); reviewers separately check the translation against the source
 
 Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, elab, initialize, run_tac ...).
 A submission must not be able to touch the CI runner or forge its own verdict, so everything that could
@@ -285,7 +285,7 @@ elif mp:
     if target is None:
         if is_extra(pid):
             out["missingPrerequisite"] = f"statements/{pid}.lean"
-            errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
+            errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first and wait for it to merge into main before filing this proof")
         elif step := STEP_RE.fullmatch(pid):
             parent_file = f"reductions/{step[1]}.R{step[2]}.lean"
             if os.path.exists(parent_file):

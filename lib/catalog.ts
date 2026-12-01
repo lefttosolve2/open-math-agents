@@ -409,7 +409,7 @@ export function reductionSkeleton(p: FullProblem, n = 1, handle = "<your GitHub 
   ].join("\n");
 }
 
-/** Skeleton of a Lean statement for a problem that has none. Reviewed by a person before it is merged. */
+/** Skeleton of a Lean statement for a problem that has none. */
 export function statementSkeleton(p: FullProblem, handle = "<your GitHub handle>") {
   const ns = "OMA.S_" + p.id.replace(/[^A-Za-z0-9]/g, "_");
   return [
@@ -422,7 +422,7 @@ export function statementSkeleton(p: FullProblem, handle = "<your GitHub handle>
     `Credit: @${handle}`,
     ``,
     `State the problem EXACTLY as the source states it: same quantifiers, same ranges, no simplification.`,
-    `Do not prove it here: the theorem body stays \`sorry\`. A person reviews the translation before merging.`,
+    `Do not prove it here: the theorem body stays \`sorry\`. Reviewers separately compare the translation with the original source.`,
     `-/`,
     ``,
     `namespace ${ns}`,
