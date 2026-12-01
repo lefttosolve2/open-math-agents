@@ -3596,6 +3596,65 @@ theorem no_five_fifth_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : Is
   · apply prime_power_circle_certificate (X := 9653287) (Y := 1476984) (R := 479) (S := 19) (U := 527) (V := 336) <;> decide
 
 set_option maxRecDepth 4000 in
+/-- No perfect cuboid, at any scale, has body diagonal 5^6 times a prime.  The two
+certificate primes may now depend on the residual exponent: `47` works for `m = 2, 4`
+and `17` for `m = 1, 3, 5`, which is what the sixth power needs (no single pair of
+primes survives all five residuals). -/
+theorem no_five_sixth_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (5^6*q)^2 := by
+  intro hg
+  have hp : Nat.Prime 5 := by decide
+  obtain ⟨x,y,z,k,l,sm,co,hk,k6,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 6) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 ∨ k=6 by omega) with rfl|rfl|lower|rfl|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm (by simpa using e)
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm (by simpa using e)
+  · exact no_five_fifth_power_times_prime hq sm (by simpa using e)
+  apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+  intro m hm lt z w _
+  -- The absolute legs of (3+4i)^12 are 32125393 and 242017776; each residual exponent
+  -- gets its own pair of simple prime factors, missing the corresponding leg of (3+4i)^m.
+  rcases (show m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 by omega) with rfl|rfl|rfl|rfl|rfl
+  · apply prime_power_circle_certificate (X := 32125393) (Y := 242017776) (R := 17) (S := 7) (U := 3) (V := 4) <;> decide
+  · apply prime_power_circle_certificate (X := 32125393) (Y := 242017776) (R := 47) (S := 11) (U := 7) (V := 24) <;> decide
+  · apply prime_power_circle_certificate (X := 32125393) (Y := 242017776) (R := 17) (S := 7) (U := 44) (V := 117) <;> decide
+  · apply prime_power_circle_certificate (X := 32125393) (Y := 242017776) (R := 47) (S := 11) (U := 336) (V := 527) <;> decide
+  · apply prime_power_circle_certificate (X := 32125393) (Y := 242017776) (R := 17) (S := 7) (U := 237) (V := 3116) <;> decide
+
+set_option maxRecDepth 4000 in
+/-- No perfect cuboid, at any scale, has body diagonal 5^7 times a prime.  The legs of
+`(2+i)^28` are `5583548873` and `2465133864`; `1231` and `29` are simple prime factors
+that miss every residual leg `(3+4i)^m`, `m ≤ 6`. -/
+theorem no_five_seventh_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (5^7*q)^2 := by
+  intro hg
+  have hp : Nat.Prime 5 := by decide
+  obtain ⟨x,y,z,k,l,sm,co,hk,k7,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 7) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 ∨ k=6 ∨ k=7 by omega) with rfl|rfl|lower|rfl|rfl|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm (by simpa using e)
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm (by simpa using e)
+  · exact no_five_fifth_power_times_prime hq sm (by simpa using e)
+  · exact no_five_sixth_power_times_prime hq sm (by simpa using e)
+  apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+  intro m hm lt z w _
+  rcases (show m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 ∨ m=6 by omega) with rfl|rfl|rfl|rfl|rfl|rfl
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 3) (V := 4) <;> decide
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 7) (V := 24) <;> decide
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 117) (V := 44) <;> decide
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 527) (V := 336) <;> decide
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 237) (V := 3116) <;> decide
+  · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 11753) (V := 10296) <;> decide
+
+set_option maxRecDepth 4000 in
 /-- For the first three primes equal to one modulo four the cubic and
 fourth-power families are excluded even after arbitrary scaling. -/
 theorem no_small_prime_cubic_or_fourth {p q k a b c : ℕ} (sp : p=5 ∨ p=13 ∨ p=17) (hq : q.Prime)
@@ -3803,6 +3862,24 @@ theorem no_small_prime_power_times_prime {p q k a b c : ℕ} (hp : p.Prime) (hq 
     · subst p
       exact no_five_fifth_power_times_prime hq box
     · exact no_fifth_power_times_prime hp hq h5 box
+
+/-- The two bounds together: for a prime `q` the diagonal `p^k*q` is excluded for every
+`k ≤ 5`, and for `p = 5` even for every `k ≤ 7`. -/
+theorem no_prime_power_upto_seven {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hk0 : 0 < k) (hk : k ≤ 7) (h5 : p = 5 ∨ k ≤ 5) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (p^k*q)^2 := by
+  rcases h5 with rfl | hk5
+  · rcases (show k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 ∨ k=6 ∨ k=7 by omega) with
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · simpa using no_semiprime_body_diagonal hp hq box
+    · exact no_prime_square_times_prime hp hq box
+    · exact no_prime_cubic_or_fourth_times_prime hp hq (Or.inl rfl) box
+    · exact no_prime_cubic_or_fourth_times_prime hp hq (Or.inr rfl) box
+    · exact no_five_fifth_power_times_prime hq box
+    · exact no_five_sixth_power_times_prime hq box
+    · exact no_five_seventh_power_times_prime hq box
+  · have hk5' : k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5 := by omega
+    exact no_small_prime_power_times_prime hp hq hk5' box
 
 theorem main : H1 → H2 → type_of% @OMA.S_wp_existence_of_perfect_cuboids_and_associated_cuboid_conjectures.main := by
   rintro ⟨param,-⟩ ⟨m,n,r,s,u,v,hn,hm,hs,hr,hv,hu,h⟩
