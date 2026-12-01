@@ -122,7 +122,7 @@ theorem cost_binary_start_reduction (δ : ℝ) (hδ' : δ ≤ 1 / 12)
         exact ⟨3 :: t, .layer ht,
           cost_gap_of_triple_probability p hp (by linarith) b t hgap⟩
 
-private theorem small_probability_three_layers (p : ℝ) (hp : 0 ≤ p)
+private theorem q1 (p : ℝ) (hp : 0 ≤ p)
     (hp' : p < 1 / 1000) :
     p ^ 2 + costFrom p 1 [3, 3, 3] ≤ 1 / 8 := by
   have hq : -1 ≤ 1 - p := by linarith
@@ -148,7 +148,7 @@ theorem cost_binary_start_small
   refine cost_binary_start_reduction (1 / 1000) (by norm_num) hband ?_ ?_ b hb p hp
     (by linarith)
   · intro p hp hp'
-    have h := small_probability_three_layers p hp hp'
+    have h := q1 p hp hp'
     have h₂ : (1 - p) ^ 2 ≤ 1 := by
       simpa using pow_le_pow_left₀ (show 0 ≤ 1 - p by linarith)
         (show 1 - p ≤ 1 by linarith) 2
@@ -158,7 +158,7 @@ theorem cost_binary_start_small
       linarith
     linarith only [h, hlower]
   · intro p hp hp'
-    have h := small_probability_three_layers p hp hp'
+    have h := q1 p hp hp'
     have hpow (n : ℕ) : (1 - p) ^ n ≤ 1 := by
       simpa using pow_le_pow_left₀ (show 0 ≤ 1 - p by linarith)
         (show 1 - p ≤ 1 by linarith) n
@@ -168,39 +168,39 @@ theorem cost_binary_start_small
       linarith [hpow 2, hpow 8]
     linarith only [h, hlower]
 
-private def costCalc {R : Type*} [Field R] (p : R) (size : ℕ) : List ℕ → R
+private def q2 {R : Type*} [Field R] (p : R) (size : ℕ) : List ℕ → R
   | [] => 1 / (size : R)
   | r :: rest => (1 - (1 - p) ^ (size * r)) / (size : R) +
-      costCalc p (size * r) rest
+      q2 p (size * r) rest
 
-private def slopeCalc {R : Type*} [Field R] (p : R) (size : ℕ) : List ℕ → R
+private def q3 {R : Type*} [Field R] (p : R) (size : ℕ) : List ℕ → R
   | [] => 0
   | r :: rest => (r : R) * (1 - p) ^ (size * r - 1) +
-      slopeCalc p (size * r) rest
+      q3 p (size * r) rest
 
-private theorem costCalc_real (p : ℝ) (size : ℕ) (s : List ℕ) :
-    costCalc p size s = costFrom p size s := by
+private theorem q4 (p : ℝ) (size : ℕ) (s : List ℕ) :
+    q2 p size s = costFrom p size s := by
   induction s generalizing size with
   | nil => rfl
-  | cons r rest ih => rw [costCalc, costFrom, ih]
+  | cons r rest ih => rw [q2, costFrom, ih]
 
-private theorem costCalc_cast (p : ℚ) (size : ℕ) (s : List ℕ) :
-    ((costCalc p size s : ℚ) : ℝ) = costCalc (p : ℝ) size s := by
+private theorem q5 (p : ℚ) (size : ℕ) (s : List ℕ) :
+    ((q2 p size s : ℚ) : ℝ) = q2 (p : ℝ) size s := by
   induction s generalizing size with
-  | nil => simp [costCalc]
-  | cons r rest ih => simp [costCalc, ← ih]
+  | nil => simp [q2]
+  | cons r rest ih => simp [q2, ← ih]
 
-private theorem slopeCalc_cast (p : ℚ) (size : ℕ) (s : List ℕ) :
-    ((slopeCalc p size s : ℚ) : ℝ) = slopeCalc (p : ℝ) size s := by
+private theorem q6 (p : ℚ) (size : ℕ) (s : List ℕ) :
+    ((q3 p size s : ℚ) : ℝ) = q3 (p : ℝ) size s := by
   induction s generalizing size with
-  | nil => simp [slopeCalc]
-  | cons r rest ih => simp [slopeCalc, ← ih]
+  | nil => simp [q3]
+  | cons r rest ih => simp [q3, ← ih]
 
-private theorem hasDeriv_costCalc (p : ℝ) (size : ℕ) (s : List ℕ) (hsize : 0 < size)
+private theorem q7 (p : ℝ) (size : ℕ) (s : List ℕ) (hsize : 0 < size)
     (hs : ∀ r ∈ s, 0 < r) :
-    HasDerivAt (fun x : ℝ => costCalc x size s) (slopeCalc p size s) p := by
+    HasDerivAt (fun x : ℝ => q2 x size s) (q3 p size s) p := by
   induction s generalizing size with
-  | nil => simpa only [costCalc, slopeCalc] using hasDerivAt_const p (1 / (size : ℝ))
+  | nil => simpa only [q2, q3] using hasDerivAt_const p (1 / (size : ℝ))
   | cons r rest ih =>
       have hr : 0 < r := hs r (by simp)
       have hrest : ∀ x ∈ rest, 0 < x := fun x hx => hs x (List.mem_cons_of_mem _ hx)
@@ -213,41 +213,41 @@ private theorem hasDeriv_costCalc (p : ℝ) (size : ℕ) (s : List ℕ) (hsize :
       have hder : ((size : ℝ) * r * (1 - p) ^ (size * r - 1)) / size =
           (r : ℝ) * (1 - p) ^ (size * r - 1) := by
         field_simp
-      simpa only [costCalc, slopeCalc, Pi.add_def, Pi.sub_def, Pi.pow_apply,
+      simpa only [q2, q3, Pi.add_def, Pi.sub_def, Pi.pow_apply,
         zero_sub, mul_neg, mul_one, neg_neg, Nat.cast_mul, hder] using hd'
 
-private theorem slopeCalc_antitone (l u : ℝ) (hlu : l ≤ u) (hu : u ≤ 1)
+private theorem q8 (l u : ℝ) (hlu : l ≤ u) (hu : u ≤ 1)
     (size : ℕ) (s : List ℕ) :
-    slopeCalc u size s ≤ slopeCalc l size s := by
+    q3 u size s ≤ q3 l size s := by
   induction s generalizing size with
-  | nil => simp [slopeCalc]
+  | nil => simp [q3]
   | cons r rest ih =>
-      rw [slopeCalc, slopeCalc]
+      rw [q3, q3]
       apply add_le_add _ (ih (size * r))
       exact mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (by linarith) (by linarith) _) (Nat.cast_nonneg r)
 
-private def cellPass (z l u : ℚ) (b t : List ℕ) : Bool :=
-  decide (0 ≤ costCalc l 1 b - costCalc l 1 t - z * l ^ 2 +
-    min 0 (slopeCalc u 1 b - slopeCalc l 1 t - (2 * z) * u) * (u - l))
+private def q9 (z l u : ℚ) (b t : List ℕ) : Bool :=
+  decide (0 ≤ q2 l 1 b - q2 l 1 t - z * l ^ 2 +
+    min 0 (q3 u 1 b - q3 l 1 t - (2 * z) * u) * (u - l))
 
-private theorem cost_gap_cell (z l u : ℚ) (hz : 0 ≤ z) (b t : List ℕ)
+private theorem q10 (z l u : ℚ) (hz : 0 ≤ z) (b t : List ℕ)
     (hb : ∀ r ∈ b, 0 < r) (ht : ∀ r ∈ t, 0 < r)
-    (hpass : cellPass z l u b t = true)
+    (hpass : q9 z l u b t = true)
     (p : ℝ) (hl : (l : ℝ) ≤ p) (hu : p ≤ (u : ℝ)) (hu₁ : (u : ℝ) ≤ 1) :
     (z : ℝ) * p ^ 2 ≤ costFrom p 1 b - costFrom p 1 t := by
   let m : ℝ :=
-    min 0 (slopeCalc (u : ℝ) 1 b - slopeCalc (l : ℝ) 1 t - (2 * (z : ℝ)) * (u : ℝ))
-  let f := fun x : ℝ => costCalc x 1 b - costCalc x 1 t - (z : ℝ) * x ^ 2
+    min 0 (q3 (u : ℝ) 1 b - q3 (l : ℝ) 1 t - (2 * (z : ℝ)) * (u : ℝ))
+  let f := fun x : ℝ => q2 x 1 b - q2 x 1 t - (z : ℝ) * x ^ 2
   have hf (x : ℝ) :
-      HasDerivAt f (slopeCalc x 1 b - slopeCalc x 1 t - (2 * (z : ℝ)) * x) x := by
+      HasDerivAt f (q3 x 1 b - q3 x 1 t - (2 * (z : ℝ)) * x) x := by
     have hpoly : HasDerivAt (fun y : ℝ => (z : ℝ) * y ^ 2) ((2 * (z : ℝ)) * x) x := by
       simpa only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one,
         mul_one, ← mul_assoc, mul_comm (z : ℝ) 2] using
         ((hasDerivAt_id x).pow 2).const_mul (z : ℝ)
-    have h := ((hasDeriv_costCalc x 1 b Nat.one_pos hb).sub
-      (hasDeriv_costCalc x 1 t Nat.one_pos ht)).sub hpoly
-    have hf' : f = (((fun y => costCalc y 1 b) - (fun y => costCalc y 1 t)) -
+    have h := ((q7 x 1 b Nat.one_pos hb).sub
+      (q7 x 1 t Nat.one_pos ht)).sub hpoly
+    have hf' : f = (((fun y => q2 y 1 b) - (fun y => q2 y 1 t)) -
         (fun y : ℝ => (z : ℝ) * y ^ 2)) := by
       funext y
       simp [f, Pi.sub_def]
@@ -258,8 +258,8 @@ private theorem cost_gap_cell (z l u : ℚ) (hz : 0 ≤ z) (b t : List ℕ)
     have hr := interior_subset hx
     rw [(hf x).deriv]
     apply (min_le_right _ _).trans
-    have hb' := slopeCalc_antitone x u hr.2 hu₁ 1 b
-    have ht' := slopeCalc_antitone l x hr.1 (hr.2.trans hu₁) 1 t
+    have hb' := q8 x u hr.2 hu₁ 1 b
+    have ht' := q8 l x hr.1 (hr.2.trans hu₁) 1 t
     have hz' : 0 ≤ (z : ℝ) := by exact_mod_cast hz
     linarith [mul_le_mul_of_nonneg_left hr.2 (show 0 ≤ 2 * (z : ℝ) by positivity)]
   have hdiff : Differentiable ℝ f := fun x => (hf x).differentiableAt
@@ -271,23 +271,23 @@ private theorem cost_gap_cell (z l u : ℚ) (hz : 0 ≤ z) (b t : List ℕ)
   have hpass' := of_decide_eq_true hpass
   have hbase : 0 ≤ f l + m * ((u : ℝ) - l) := by
     dsimp [f, m]
-    rw [← costCalc_cast, ← costCalc_cast, ← slopeCalc_cast, ← slopeCalc_cast]
+    rw [← q5, ← q5, ← q6, ← q6]
     exact_mod_cast hpass'
-  rw [← costCalc_real, ← costCalc_real]
+  rw [← q4, ← q4]
   dsimp [f] at hstep hbase
   linarith only [hstep, hbase, hmul]
 
-private def binaryCases : List (List ℕ) :=
+private def q11 : List (List ℕ) :=
   (List.range 6).map (fun k => 2 :: List.replicate k 3) ++
   (List.range 5).map (fun k => 2 :: (List.replicate k 3 ++ [4]))
 
-private def ternaryCases : List (List ℕ) :=
+private def q12 : List (List ℕ) :=
   [[3, 3, 3, 3, 3], [3, 3, 3, 3, 3, 3], [3, 3, 3, 3, 4]]
 
-private theorem binaryCases_pos (b : List ℕ) (hb : b ∈ binaryCases) :
+private theorem q13 (b : List ℕ) (hb : b ∈ q11) :
     ∀ r ∈ b, 0 < r := by
   intro r hr
-  simp only [binaryCases, List.mem_append, List.mem_map, List.mem_range] at hb
+  simp only [q11, List.mem_append, List.mem_map, List.mem_range] at hb
   rcases hb with ⟨k, _, rfl⟩ | ⟨k, _, rfl⟩
   · rcases List.mem_cons.mp hr with rfl | hr
     · decide
@@ -298,18 +298,18 @@ private theorem binaryCases_pos (b : List ℕ) (hb : b ∈ binaryCases) :
       · simp [List.eq_of_mem_replicate hr]
       · simp [List.mem_singleton.mp hr]
 
-private def cellPoint (i : ℕ) : ℚ := ((32 + i : ℕ) : ℚ) / 32000
+private def q14 (i : ℕ) : ℚ := ((32 + i : ℕ) : ℚ) / 32000
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 20000000 in
-private theorem bandPass :
-    (List.range 65).all (fun i => binaryCases.all (fun b =>
-      ternaryCases.any (fun t => cellPass 1 (cellPoint i) (cellPoint (i + 1)) b t))) = true := by
+private theorem q15 :
+    (List.range 65).all (fun i => q11.all (fun b =>
+      q12.any (fun t => q9 1 (q14 i) (q14 (i + 1)) b t))) = true := by
   decide +kernel
 
-private theorem cost_binary_cases_band (p : ℝ) (hp : 1 / 1000 ≤ p)
-    (hp' : p ≤ 3 / 1000) (b : List ℕ) (hb : b ∈ binaryCases) :
-    ∃ t : List ℕ, t ∈ ternaryCases ∧
+private theorem q16 (p : ℝ) (hp : 1 / 1000 ≤ p)
+    (hp' : p ≤ 3 / 1000) (b : List ℕ) (hb : b ∈ q11) :
+    ∃ t : List ℕ, t ∈ q12 ∧
       p ^ 2 ≤ costFrom p 1 b - costFrom p 1 t := by
   let u := 32000 * p - 32
   have hu₀ : 0 ≤ u := by dsimp [u]; linarith
@@ -319,20 +319,20 @@ private theorem cost_binary_cases_band (p : ℝ) (hp : 1 / 1000 ≤ p)
   have hi₁ : u < (i : ℝ) + 1 := Nat.lt_floor_add_one u
   have hi₂ : i < 65 := by exact_mod_cast (show (i : ℝ) < 65 by linarith)
   have himem : i ∈ List.range 65 := List.mem_range.mpr hi₂
-  have hi := List.all_eq_true.mp bandPass i himem
+  have hi := List.all_eq_true.mp q15 i himem
   obtain ⟨t, ht, hpass⟩ := List.any_eq_true.mp (List.all_eq_true.mp hi b hb)
   have htpos : ∀ r ∈ t, 0 < r := by
     have ht' : t = [3, 3, 3, 3, 3] ∨ t = [3, 3, 3, 3, 3, 3] ∨
-        t = [3, 3, 3, 3, 4] := by simpa [ternaryCases] using ht
+        t = [3, 3, 3, 3, 4] := by simpa [q12] using ht
     rcases ht' with rfl | rfl | rfl <;> decide
-  have hl : (cellPoint i : ℝ) ≤ p := by simp [cellPoint]; dsimp [u] at hi₀; linarith
-  have hu : p ≤ (cellPoint (i + 1) : ℝ) := by simp [cellPoint]; dsimp [u] at hi₁; linarith
-  have hu' : (cellPoint (i + 1) : ℝ) ≤ 1 := by simp [cellPoint]; linarith
+  have hl : (q14 i : ℝ) ≤ p := by simp [q14]; dsimp [u] at hi₀; linarith
+  have hu : p ≤ (q14 (i + 1) : ℝ) := by simp [q14]; dsimp [u] at hi₁; linarith
+  have hu' : (q14 (i + 1) : ℝ) ≤ 1 := by simp [q14]; linarith
   refine ⟨t, ht, ?_⟩
   simpa only [Rat.cast_one, one_mul] using
-    cost_gap_cell 1 _ _ (by norm_num) b t (binaryCases_pos b hb) htpos hpass p hl hu hu'
+    q10 1 _ _ (by norm_num) b t (q13 b hb) htpos hpass p hl hu hu'
 
-private theorem cost_append (p : ℝ) (size : ℕ) (a b : List ℕ) :
+private theorem q17 (p : ℝ) (size : ℕ) (a b : List ℕ) :
     costFrom p size (a ++ b) =
       costFrom p size a + (costFrom p (size * a.prod) b - 1 / ((size * a.prod : ℕ) : ℝ)) := by
   induction a generalizing size with
@@ -341,7 +341,7 @@ private theorem cost_append (p : ℝ) (size : ℕ) (a b : List ℕ) :
       simp only [List.cons_append, costFrom, List.prod_cons, ih, Nat.mul_assoc]
       ring
 
-private theorem cost_long_suffix (p : ℝ) (hp : 1 / 1000 ≤ p) (hp' : p ≤ 1)
+private theorem q18 (p : ℝ) (hp : 1 / 1000 ≤ p) (hp' : p ≤ 1)
     (size : ℕ) (hsize : 486 ≤ size) (ls : List ℕ) (hls : ∀ r ∈ ls, r = 3 ∨ r = 4) :
     1 / (size : ℝ) ≤ costFrom p size ls := by
   induction ls generalizing size with
@@ -375,7 +375,7 @@ private theorem cost_long_suffix (p : ℝ) (hp : 1 / 1000 ≤ p) (hp' : p ≤ 1)
       rw [costFrom]
       exact hdiv.trans (add_le_add_right (ih (size * r) hl hrest) _)
 
-private theorem binaryStart_shape (b : List ℕ) (hb : CandidateTail b) :
+private theorem q19 (b : List ℕ) (hb : CandidateTail b) :
     ∃ k : ℕ, b = List.replicate k 3 ∨ b = List.replicate k 3 ++ [4] := by
   induction hb with
   | single => exact ⟨0, Or.inl rfl⟩
@@ -385,17 +385,17 @@ private theorem binaryStart_shape (b : List ℕ) (hb : CandidateTail b) :
       · exact ⟨k + 1, Or.inl (by rw [hk, List.replicate_succ])⟩
       · exact ⟨k + 1, Or.inr (by rw [hk, List.replicate_succ, List.cons_append])⟩
 
-private theorem cost_binary_truncate (p : ℝ) (hp : 1 / 1000 ≤ p) (hp' : p ≤ 1)
+private theorem q20 (p : ℝ) (hp : 1 / 1000 ≤ p) (hp' : p ≤ 1)
     (b : List ℕ) (hb : CandidateTail b) :
-    ∃ a : List ℕ, a ∈ binaryCases ∧ costFrom p 1 a ≤ costFrom p 1 (2 :: b) := by
+    ∃ a : List ℕ, a ∈ q11 ∧ costFrom p 1 a ≤ costFrom p 1 (2 :: b) := by
   let a := 2 :: List.replicate 5 3
-  have ha : a ∈ binaryCases := by decide
+  have ha : a ∈ q11 := by decide
   have hprod : a.prod = 486 := by decide
   have hlong (suffix : List ℕ) (hs : ∀ r ∈ suffix, r = 3 ∨ r = 4) :
       costFrom p 1 a ≤ costFrom p 1 (a ++ suffix) := by
-    rw [cost_append, Nat.one_mul, hprod]
-    linarith only [cost_long_suffix p hp hp' 486 le_rfl suffix hs]
-  obtain ⟨k, hk | hk⟩ := binaryStart_shape b hb
+    rw [q17, Nat.one_mul, hprod]
+    linarith only [q18 p hp hp' 486 le_rfl suffix hs]
+  obtain ⟨k, hk | hk⟩ := q19 b hb
   · by_cases h : k < 6
     · exact ⟨2 :: b, by
         rw [hk]
@@ -429,8 +429,8 @@ theorem cost_binary_start_dominated_small
       p ^ 2 ≤ costFrom p 1 (2 :: b) - costFrom p 1 (3 :: t) := by
   refine cost_binary_start_small ?_ b hb p hp hp'
   intro q hq hq' s hs
-  obtain ⟨a, ha, hcost⟩ := cost_binary_truncate q hq (by linarith) s hs
-  obtain ⟨t, ht, hgap⟩ := cost_binary_cases_band q hq (by linarith) a ha
+  obtain ⟨a, ha, hcost⟩ := q20 q hq (by linarith) s hs
+  obtain ⟨t, ht, hgap⟩ := q16 q hq (by linarith) a ha
   have hdom (x : List ℕ) (he : t = 3 :: x) (hx : CandidateTail x) :
       ∃ t : List ℕ, CandidateTail t ∧
         q ^ 2 ≤ costFrom q 1 (2 :: s) - costFrom q 1 (3 :: t) := by
@@ -438,7 +438,7 @@ theorem cost_binary_start_dominated_small
     rw [he] at hgap
     linarith only [hgap, hcost]
   have ht' : t = [3, 3, 3, 3, 3] ∨ t = [3, 3, 3, 3, 3, 3] ∨
-      t = [3, 3, 3, 3, 4] := by simpa [ternaryCases] using ht
+      t = [3, 3, 3, 3, 4] := by simpa [q12] using ht
   rcases ht' with ht | ht | ht
   · exact hdom _ ht (by repeat first | apply CandidateTail.single | apply CandidateTail.four | apply CandidateTail.layer)
   · exact hdom _ ht (by repeat first | apply CandidateTail.single | apply CandidateTail.four | apply CandidateTail.layer)
@@ -447,7 +447,7 @@ theorem cost_binary_start_dominated_small
 def Preferred (s : List ℕ) : Prop :=
   s = [4] ∨ ∃ t, CandidateTail t ∧ s = 3 :: t
 
-private theorem candidateTail_bounds (t : List ℕ) (ht : CandidateTail t) :
+private theorem q21 (t : List ℕ) (ht : CandidateTail t) :
     ∀ r ∈ t, 2 ≤ r := by
   induction ht with
   | single => simp
@@ -458,15 +458,15 @@ private theorem candidateTail_bounds (t : List ℕ) (ht : CandidateTail t) :
     · decide
     · exact ih r hr
 
-private theorem preferred_bounds (t : List ℕ) (ht : Preferred t) : ∀ r ∈ t, 2 ≤ r := by
+private theorem q22 (t : List ℕ) (ht : Preferred t) : ∀ r ∈ t, 2 ≤ r := by
   intro r hr
   rcases ht with rfl | ⟨tail, htail, rfl⟩
   · simp [List.mem_singleton.mp hr]
   · rcases List.mem_cons.mp hr with rfl | hr
     · decide
-    · exact candidateTail_bounds tail htail r hr
+    · exact q21 tail htail r hr
 
-private theorem candidateTail_replicate (k : ℕ) :
+private theorem q23 (k : ℕ) :
     CandidateTail (List.replicate k 3) ∧ CandidateTail (List.replicate k 3 ++ [4]) := by
   induction k with
   | zero => exact ⟨.single, .four⟩
@@ -474,61 +474,61 @@ private theorem candidateTail_replicate (k : ℕ) :
     simpa only [List.replicate_succ, List.cons_append] using
       And.intro (CandidateTail.layer ih.1) (CandidateTail.layer ih.2)
 
-private def highTernaryCases : List (List ℕ) :=
+private def q24 : List (List ℕ) :=
   (List.range 6).map (fun k => 3 :: List.replicate k 3) ++
   (List.range 5).map (fun k => List.replicate k 3 ++ [4])
 
-private theorem highTernaryCases_preferred (t : List ℕ) (ht : t ∈ highTernaryCases) :
+private theorem q25 (t : List ℕ) (ht : t ∈ q24) :
     Preferred t := by
-  simp only [highTernaryCases, List.mem_append, List.mem_map, List.mem_range] at ht
+  simp only [q24, List.mem_append, List.mem_map, List.mem_range] at ht
   rcases ht with ⟨k, _, rfl⟩ | ⟨k, _, rfl⟩
-  · exact Or.inr ⟨_, (candidateTail_replicate k).1, rfl⟩
+  · exact Or.inr ⟨_, (q23 k).1, rfl⟩
   · cases k with
     | zero => exact Or.inl rfl
-    | succ k => exact Or.inr ⟨_, (candidateTail_replicate k).2, by
+    | succ k => exact Or.inr ⟨_, (q23 k).2, by
         rw [List.replicate_succ, List.cons_append]⟩
 
-private def highPoint (i : ℕ) : ℚ := (i : ℚ) / 100000
+private def q26 (i : ℕ) : ℚ := (i : ℚ) / 100000
 
-private def highEndpoints : List ℕ :=
+private def q27 : List ℕ :=
   [353, 392, 419, 436, 575, 812, 996, 1135, 1236, 1304, 1754,
    2483, 3049, 3482, 3806, 5341, 7692, 9541, 11044, 17848, 26148, 31000]
 
-private def highChecks (start : ℕ) : List ℕ → Bool
+private def q28 (start : ℕ) : List ℕ → Bool
   | [] => true
   | stop :: rest =>
       decide (stop ≤ 100000) &&
-      binaryCases.all (fun b => highTernaryCases.any (fun t =>
-        cellPass (1 / 100) (highPoint start) (highPoint stop) b t)) &&
-      highChecks stop rest
+      q11.all (fun b => q24.any (fun t =>
+        q9 (1 / 100) (q26 start) (q26 stop) b t)) &&
+      q28 stop rest
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 20000000 in
-private theorem highChecks_pass : highChecks 300 highEndpoints = true := by
+private theorem q29 : q28 300 q27 = true := by
   decide +kernel
 
-private theorem highChecks_cover (start : ℕ) (endpoints : List ℕ)
-    (hcert : highChecks start endpoints = true)
-    (p : ℝ) (hp : (highPoint start : ℝ) ≤ p)
-    (hp' : p < (highPoint (endpoints.foldl (fun _ next => next) start) : ℝ))
-    (b : List ℕ) (hb : b ∈ binaryCases) :
+private theorem q30 (start : ℕ) (endpoints : List ℕ)
+    (hcert : q28 start endpoints = true)
+    (p : ℝ) (hp : (q26 start : ℝ) ≤ p)
+    (hp' : p < (q26 (endpoints.foldl (fun _ next => next) start) : ℝ))
+    (b : List ℕ) (hb : b ∈ q11) :
     ∃ t : List ℕ, Preferred t ∧ (1 / 100 : ℝ) * p ^ 2 ≤
       costFrom p 1 b - costFrom p 1 t := by
   induction endpoints generalizing start with
   | nil =>
     exact False.elim (not_lt_of_ge hp hp')
   | cons stop rest ih =>
-    simp only [highChecks, Bool.and_eq_true] at hcert
-    by_cases h : p ≤ (highPoint stop : ℝ)
+    simp only [q28, Bool.and_eq_true] at hcert
+    by_cases h : p ≤ (q26 stop : ℝ)
     · have hstop := of_decide_eq_true hcert.1.1
       have hstop' : (stop : ℝ) ≤ 100000 := by exact_mod_cast hstop
-      have hstop'' : (highPoint stop : ℝ) ≤ 1 := by simp [highPoint]; linarith
+      have hstop'' : (q26 stop : ℝ) ≤ 1 := by simp [q26]; linarith
       obtain ⟨t, ht, hpass⟩ := List.any_eq_true.mp (List.all_eq_true.mp hcert.1.2 b hb)
-      have ht' := highTernaryCases_preferred t ht
+      have ht' := q25 t ht
       refine ⟨t, ht', ?_⟩
       simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-        cost_gap_cell (1 / 100) _ _ (by norm_num) b t (binaryCases_pos b hb)
-          (fun r hr => by have := preferred_bounds t ht' r hr; omega)
+        q10 (1 / 100) _ _ (by norm_num) b t (q13 b hb)
+          (fun r hr => by have := q22 t ht' r hr; omega)
           hpass p hp h hstop''
     · exact ih stop hcert.2 (le_of_lt (lt_of_not_ge h)) hp'
 
@@ -540,16 +540,16 @@ theorem cost_binary_start_dominated (b : List ℕ) (hb : CandidateTail b)
   by_cases h : p ≤ 3 / 1000
   · obtain ⟨t, ht, hgap⟩ := cost_binary_start_dominated_small b hb p hp.le h
     exact ⟨3 :: t, Or.inr ⟨t, ht, rfl⟩, by nlinarith only [hgap, pow_pos hp 2]⟩
-  · have hp₀ : (highPoint 300 : ℝ) ≤ p := by
-      simpa [highPoint] using (show (300 : ℝ) / 100000 ≤ p by linarith)
-    have hp₁ : p < (highPoint (highEndpoints.foldl (fun _ next => next) 300) : ℝ) := by
-      norm_num [highEndpoints, highPoint]
+  · have hp₀ : (q26 300 : ℝ) ≤ p := by
+      simpa [q26] using (show (300 : ℝ) / 100000 ≤ p by linarith)
+    have hp₁ : p < (q26 (q27.foldl (fun _ next => next) 300) : ℝ) := by
+      norm_num [q27, q26]
       linarith
-    obtain ⟨a, ha, hcost⟩ := cost_binary_truncate p (by linarith) (by linarith) b hb
-    obtain ⟨t, ht, hgap⟩ := highChecks_cover 300 highEndpoints highChecks_pass p hp₀ hp₁ a ha
+    obtain ⟨a, ha, hcost⟩ := q20 p (by linarith) (by linarith) b hb
+    obtain ⟨t, ht, hgap⟩ := q30 300 q27 q29 p hp₀ hp₁ a ha
     exact ⟨t, ht, by nlinarith only [hgap, hcost, pow_pos hp 2]⟩
 
-private theorem threshold_complement_cube :
+private theorem q31 :
     ((3 : ℝ) ^ (-(1 / 3 : ℝ))) ^ (3 : ℕ) = 1 / 3 := by
   rw [← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 3)]
   norm_num [Real.rpow_neg_one, one_div]
@@ -558,12 +558,12 @@ theorem threshold_lt_31_percent : threshold < 31 / 100 := by
   have hr : 0 ≤ (3 : ℝ) ^ (-(1 / 3 : ℝ)) := by positivity
   have hq : (69 / 100 : ℝ) < (3 : ℝ) ^ (-(1 / 3 : ℝ)) := by
     apply lt_of_pow_lt_pow_left₀ 3 hr
-    rw [threshold_complement_cube]
+    rw [q31]
     norm_num
   unfold threshold
   linarith
 
-private theorem pow_le_reciprocal_of_cube (q : ℝ) (hq : 0 ≤ q) (hq₃ : q ^ 3 ≤ 1 / 3)
+private theorem q32 (q : ℝ) (hq : 0 ≤ q) (hq₃ : q ^ 3 ≤ 1 / 3)
     (n : ℕ) (hn : 2 ≤ n) : q ^ n ≤ 1 / (n : ℝ) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -595,7 +595,7 @@ private theorem pow_le_reciprocal_of_cube (q : ℝ) (hq : 0 ≤ q) (hq₃ : q ^ 
           have hn₀ : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
           exact one_div_le_one_div_of_le hn₀ (by linarith)
 
-private theorem no_pool_cost_le (p : ℝ) (hp : 0 ≤ 1 - p) (hp' : 1 - p ≤ 1)
+private theorem q33 (p : ℝ) (hp : 0 ≤ 1 - p) (hp' : 1 - p ≤ 1)
     (h_cube : (1 - p) ^ 3 ≤ 1 / 3)
     (size : ℕ) (hsize : 1 ≤ size) (s : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r) :
     1 / (size : ℝ) ≤ costFrom p size s := by
@@ -607,7 +607,7 @@ private theorem no_pool_cost_le (p : ℝ) (hp : 0 ≤ 1 - p) (hp' : 1 - p ≤ 1)
     have hpow : (1 - p) ^ (size * r) ≤ 1 / (r : ℝ) := calc
       _ ≤ (1 - p) ^ r := pow_le_pow_of_le_one hp hp' (by
         simpa using Nat.mul_le_mul_right r hsize)
-      _ ≤ _ := pow_le_reciprocal_of_cube _ hp h_cube r hr
+      _ ≤ _ := q32 _ hp h_cube r hr
     have hsum : 1 ≤ (1 - (1 - p) ^ (size * r)) + 1 / (r : ℝ) := by linarith
     have hdiv := div_le_div_of_nonneg_right hsum (Nat.cast_nonneg (α := ℝ) size)
     rw [add_div, ← div_mul_eq_div_div_swap, ← Nat.cast_mul] at hdiv
@@ -622,14 +622,14 @@ theorem no_pool_optimal : ∀ p : ℝ, threshold ≤ p → p ≤ 1 → Optimal p
     linarith
   have hq₀ : 0 ≤ 1 - p := by linarith
   have hcube := pow_le_pow_left₀ hq₀ hq 3
-  rw [threshold_complement_cube] at hcube
+  rw [q31] at hcube
   have hq₁ : 1 - p ≤ 1 :=
     (pow_le_pow_iff_left₀ hq₀ zero_le_one (by decide : 3 ≠ 0)).mp (by
       rw [one_pow]; linarith)
   refine ⟨by simp, ?_⟩
-  exact fun s hs => no_pool_cost_le p hq₀ hq₁ hcube 1 le_rfl s hs
+  exact fun s hs => q33 p hq₀ hq₁ hcube 1 le_rfl s hs
 
-private theorem eventual_power_bound (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
+private theorem q34 (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
     ∃ n : ℕ, ∀ m : ℕ, n ≤ m → (m : ℝ) * (1 - p) ^ m ≤ 1 := by
   have hlimit : Filter.Tendsto (fun m : ℕ => (m : ℝ) * Real.exp (-p * m))
       Filter.atTop (nhds 0) := by
@@ -644,7 +644,7 @@ private theorem eventual_power_bound (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
   rw [← Real.exp_nat_mul, mul_comm (m : ℝ)] at hpow
   exact (mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg m)).trans (hn m hm).le
 
-private theorem oversized_step_bound (p : ℝ) (size r : ℕ)
+private theorem q35 (p : ℝ) (size r : ℕ)
     (hsize : 1 ≤ size) (hr : 2 ≤ r)
     (hpower : ((size * r : ℕ) : ℝ) * (1 - p) ^ (size * r) ≤ 1) :
     1 / (size : ℝ) ≤ (1 - (1 - p) ^ (size * r)) / (size : ℝ) +
@@ -663,7 +663,7 @@ private theorem oversized_step_bound (p : ℝ) (size r : ℕ)
   have hdiv := div_le_div_of_nonneg_right hsum (Nat.cast_nonneg (α := ℝ) size)
   rwa [add_div, ← div_mul_eq_div_div_swap, ← Nat.cast_mul] at hdiv
 
-private theorem oversized_suffix (p : ℝ) (n : ℕ)
+private theorem q36 (p : ℝ) (n : ℕ)
     (hpower : ∀ m : ℕ, n ≤ m → (m : ℝ) * (1 - p) ^ m ≤ 1)
     (size : ℕ) (hsize : 1 ≤ size) (s : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r)
     (hfirst : ∀ r, s.head? = some r → n ≤ size * r) :
@@ -685,10 +685,10 @@ private theorem oversized_suffix (p : ℝ) (n : ℕ)
       have := hrest t hmem
       exact hn.trans (by simpa using Nat.mul_le_mul_left (size * r) (show 1 ≤ t by omega))
     rw [costFrom]
-    exact (oversized_step_bound p size r hsize hr (hpower (size * r) hn)).trans
+    exact (q35 p size r hsize hr (hpower (size * r) hn)).trans
       (add_le_add_right (ih (size * r) hsize' hrest hfirst') _)
 
-private theorem truncate_admissible (p : ℝ) (n : ℕ)
+private theorem q37 (p : ℝ) (n : ℕ)
     (hpower : ∀ m : ℕ, n ≤ m → (m : ℝ) * (1 - p) ^ m ≤ 1)
     (size : ℕ) (hsize : 1 ≤ size) (hcap : size ≤ n) (s : List ℕ)
     (hs : ∀ r ∈ s, 2 ≤ r) :
@@ -709,13 +709,13 @@ private theorem truncate_admissible (p : ℝ) (n : ℕ)
         · exact ht x hx
       · simpa only [costFrom] using add_le_add_right hle
           ((1 - (1 - p) ^ (size * r)) / (size : ℝ))
-    · refine ⟨[], by simp, by simpa, oversized_suffix p n hpower size hsize _ hs ?_⟩
+    · refine ⟨[], by simp, by simpa, q36 p n hpower size hsize _ hs ?_⟩
       intro t ht
       have he : r = t := Option.some.inj ht
       subst t
       omega
 
-private theorem length_le_prod_of_valid (s : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r) :
+private theorem q38 (s : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r) :
     s.length + 1 ≤ s.prod := by
   induction s with
   | nil => decide
@@ -726,12 +726,12 @@ private theorem length_le_prod_of_valid (s : List ℕ) (hs : ∀ r ∈ s, 2 ≤ 
     simp only [List.length_cons, List.prod_cons]
     nlinarith
 
-private theorem finite_capped_strategies (n : ℕ) :
+private theorem q39 (n : ℕ) :
     {s : List ℕ | (∀ r ∈ s, 2 ≤ r) ∧ s.prod ≤ n}.Finite := by
   refine ((List.finite_length_le (Fin (n + 1)) n).image (List.map Fin.val)).subset ?_
   intro s hs
   have hlen : s.length ≤ n := (Nat.le_succ _).trans
-    ((length_le_prod_of_valid s hs.1).trans hs.2)
+    ((q38 s hs.1).trans hs.2)
   have hfactor (xs : List ℕ) (hx : ∀ r ∈ xs, 2 ≤ r) {a : ℕ} (ha : a ∈ xs) :
       a ≤ xs.prod := by
     induction xs with
@@ -741,7 +741,7 @@ private theorem finite_capped_strategies (n : ℕ) :
       have hrest : ∀ r ∈ rest, 2 ≤ r := fun r hr => hx r (List.mem_cons_of_mem _ hr)
       rw [List.prod_cons]
       rcases List.mem_cons.mp ha with rfl | h
-      · have hl := length_le_prod_of_valid rest hrest
+      · have hl := q38 rest hrest
         nlinarith
       · have hl := ih hrest h
         nlinarith
@@ -753,26 +753,26 @@ private theorem finite_capped_strategies (n : ℕ) :
 /-- A finite search contains a global minimizer at every positive prevalence. -/
 theorem exists_optimal_strategy (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) :
     ∃ s : List ℕ, Optimal p s := by
-  obtain ⟨n, hn⟩ := eventual_power_bound p hp hp'
+  obtain ⟨n, hn⟩ := q34 p hp hp'
   let cap := max n 1
   have hcap : 1 ≤ cap := le_max_right _ _
   let S := {s : List ℕ | (∀ r ∈ s, 2 ≤ r) ∧ s.prod ≤ cap}
   obtain ⟨s, hs, hm⟩ := Set.exists_min_image S (costFrom p 1)
-    (finite_capped_strategies cap) ⟨[], by simpa [S]⟩
+    (q39 cap) ⟨[], by simpa [S]⟩
   refine ⟨s, hs.1, ?_⟩
   intro t ht
   have hc (m : ℕ) (hm : cap ≤ m) := hn m ((le_max_left n 1).trans hm)
-  obtain ⟨u, hu, hu', huv⟩ := truncate_admissible p cap hc 1 le_rfl hcap t ht
+  obtain ⟨u, hu, hu', huv⟩ := q37 p cap hc 1 le_rfl hcap t ht
   exact (hm u ⟨hu, by simpa using hu'⟩).trans huv
 
-private theorem cost_append_single (p : ℝ) (size : ℕ) (s : List ℕ) (r : ℕ) :
+private theorem q40 (p : ℝ) (size : ℕ) (s : List ℕ) (r : ℕ) :
     costFrom p size (s ++ [r]) = costFrom p size s +
       (1 / (r : ℝ) - ((1 - p) ^ (size * s.prod)) ^ r) / ((size * s.prod : ℕ) : ℝ) := by
-  rw [cost_append]
+  rw [q17]
   simp only [costFrom, Nat.cast_mul, div_mul_eq_div_div_swap, pow_mul]
   ring
 
-private theorem cubic_cost_gap (x : ℝ) (hx : 0 ≤ x) :
+private theorem q41 (x : ℝ) (hx : 0 ≤ x) :
     1 / (3 : ℝ) - x ^ 3 < 1 / 2 - x ^ 2 := by
   have h := mul_nonneg (sq_nonneg (x - 2 / 3)) (show 0 ≤ x + 1 / 3 by linarith)
   nlinarith only [h]
@@ -787,15 +787,15 @@ theorem last_two_not_optimal (p : ℝ) (hp : p ≤ 1) (s : List ℕ) :
     · exact hs r hr
     · simp [List.mem_singleton.mp hr]
   have hm : (0 : ℝ) < s.prod := by
-    exact_mod_cast (show 0 < s.prod by have := length_le_prod_of_valid s hs; omega)
+    exact_mod_cast (show 0 < s.prod by have := q38 s hs; omega)
   have hlt := div_lt_div_of_pos_right
-    (cubic_cost_gap ((1 - p) ^ s.prod) (pow_nonneg (sub_nonneg.mpr hp) _)) hm
+    (q41 ((1 - p) ^ s.prod) (pow_nonneg (sub_nonneg.mpr hp) _)) hm
   have hle := h.2 (s ++ [3]) hvalid
-  rw [cost_append_single, cost_append_single] at hle
+  rw [q40, q40] at hle
   simp only [Nat.one_mul, Nat.cast_ofNat] at hle
   linarith only [hle, hlt]
 
-private theorem fourth_power_lt (r : ℕ) (hr : 5 ≤ r) : (r : ℝ) ^ 4 < (4 : ℝ) ^ r := by
+private theorem q42 (r : ℕ) (hr : 5 ≤ r) : (r : ℝ) ^ 4 < (4 : ℝ) ^ r := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr
   induction k with
   | zero => norm_num
@@ -814,7 +814,7 @@ private theorem fourth_power_lt (r : ℕ) (hr : 5 ≤ r) : (r : ℝ) ^ 4 < (4 : 
         rw [mul_comm 4]
         exact mul_lt_mul_of_pos_right (ih (by omega)) (by norm_num)
 
-private theorem large_last_gap (x : ℝ) (hx : 0 ≤ x) (r : ℕ) (hr : 5 ≤ r)
+private theorem q43 (x : ℝ) (hx : 0 ≤ x) (r : ℕ) (hr : 5 ≤ r)
     (hl : 1 / (r : ℝ) ≤ x ^ r) (hu : (x ^ r) ^ 3 ≤ 1 / 3) :
     1 / (4 : ℝ) - x ^ 4 < 1 / (r : ℝ) - x ^ r := by
   let a : ℝ := 4 / (r : ℝ)
@@ -840,7 +840,7 @@ private theorem large_last_gap (x : ℝ) (hx : 0 ≤ x) (r : ℕ) (hr : 5 ≤ r)
     rw [← Real.rpow_mul_natCast hl₀.le]
     have he : a * (r : ℝ) = 4 := by dsimp [a]; field_simp
     rw [he, Real.rpow_ofNat, one_div_pow, one_div_pow]
-    exact one_div_lt_one_div_of_lt (by positivity) (fourth_power_lt r hr)
+    exact one_div_lt_one_div_of_lt (by positivity) (q42 r hr)
   have hupper : c + 1 / 20 < c ^ (4 / 5 : ℝ) := by
     apply lt_of_pow_lt_pow_left₀ 5 (Real.rpow_nonneg hc.le _)
     rw [← Real.rpow_mul_natCast hc.le]
@@ -871,7 +871,7 @@ private theorem large_last_gap (x : ℝ) (hx : 0 ≤ x) (r : ℕ) (hr : 5 ≤ r)
   dsimp [z] at hfinal
   linarith
 
-private theorem valid_append (s t : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r)
+private theorem q44 (s t : List ℕ) (hs : ∀ r ∈ s, 2 ≤ r)
     (ht : ∀ r ∈ t, 2 ≤ r) : ∀ r ∈ s ++ t, 2 ≤ r := by
   intro r hr
   exact (List.mem_append.mp hr).elim (hs r) (ht r)
@@ -890,20 +890,20 @@ theorem optimal_last_multiplier (p : ℝ) (hp : p ≤ 1) (s : List ℕ) (r : ℕ
     subst r
     exact last_two_not_optimal p hp s h
   have hsize : (0 : ℝ) < s.prod := by
-    exact_mod_cast (show 0 < s.prod by have := length_le_prod_of_valid s hs; omega)
+    exact_mod_cast (show 0 < s.prod by have := q38 s hs; omega)
   let x := (1 - p) ^ s.prod
   have hdel := h.2 s hs
-  rw [cost_append_single, Nat.one_mul] at hdel
+  rw [q40, Nat.one_mul] at hdel
   have hdel' : (1 / (r : ℝ) - x ^ r) / (s.prod : ℝ) ≤ 0 := by
     dsimp [x]
     linarith only [hdel]
   have hl : 1 / (r : ℝ) ≤ x ^ r := sub_nonpos.mp (by
     simpa only [zero_mul] using (div_le_iff₀ hsize).mp hdel')
-  have happ := h.2 ((s ++ [r]) ++ [3]) (valid_append _ _ h.1 (by decide))
-  rw [cost_append_single p 1 (s ++ [r]) 3, Nat.one_mul] at happ
+  have happ := h.2 ((s ++ [r]) ++ [3]) (q44 _ _ h.1 (by decide))
+  rw [q40 p 1 (s ++ [r]) 3, Nat.one_mul] at happ
   have hsize' : (0 : ℝ) < (s ++ [r]).prod := by
     exact_mod_cast (show 0 < (s ++ [r]).prod by
-      have := length_le_prod_of_valid (s ++ [r]) h.1
+      have := q38 (s ++ [r]) h.1
       omega)
   have happ' : 0 ≤ (1 / (3 : ℝ) - ((1 - p) ^ (s ++ [r]).prod) ^ (3 : ℕ)) /
       ((s ++ [r]).prod : ℝ) := by linarith only [happ]
@@ -911,14 +911,14 @@ theorem optimal_last_multiplier (p : ℝ) (hp : p ≤ 1) (s : List ℕ) (r : ℕ
   rw [zero_mul] at hnum
   have hu := sub_nonneg.mp hnum
   simp only [List.prod_append, List.prod_cons, List.prod_nil, Nat.mul_one, pow_mul] at hu
-  have hnew := h.2 (s ++ [4]) (valid_append _ _ hs (by decide))
-  rw [cost_append_single, cost_append_single, Nat.one_mul] at hnew
+  have hnew := h.2 (s ++ [4]) (q44 _ _ hs (by decide))
+  rw [q40, q40, Nat.one_mul] at hnew
   have hlt := div_lt_div_of_pos_right
-    (large_last_gap x (pow_nonneg (sub_nonneg.mpr hp) _) r hr₅ hl hu) hsize
+    (q43 x (pow_nonneg (sub_nonneg.mpr hp) _) r hr₅ hl hu) hsize
   dsimp [x] at hlt
   linarith only [hnew, hlt]
 
-private theorem adjacent_root_gap (a : ℕ) (ha : a = 2 ∨ a = 3 ∨ a = 4)
+private theorem q45 (a : ℕ) (ha : a = 2 ∨ a = 3 ∨ a = 4)
     (x : ℝ) (hx : 0 ≤ x) (hx' : x < 1) (hz : 1 / 4 ≤ x ^ (a * (a + 1))) :
     1 - x ^ (a * (a + 1)) <
       ((a * (a + 1) : ℕ) : ℝ) * (x ^ a - x ^ (a + 1)) := by
@@ -975,7 +975,7 @@ private theorem adjacent_root_gap (a : ℕ) (ha : a = 2 ∨ a = 3 ∨ a = 4)
     linarith only [show (1 - x) ^ 2 * (base + rest) =
         20 * (x ^ 4 - x ^ 5) - (1 - x ^ 20) by dsimp [base, rest]; ring, hp]
 
-private theorem adjacent_exponent_gap (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
+private theorem q46 (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
     (a : ℕ) (ha : a = 2 ∨ a = 3 ∨ a = 4) :
     (1 - z) * (1 / (a : ℝ) - 1 / ((a : ℝ) + 1)) <
       z ^ (1 / ((a : ℝ) + 1)) - z ^ (1 / (a : ℝ)) := by
@@ -998,7 +998,7 @@ private theorem adjacent_exponent_gap (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
   rw [hn, div_mul_eq_div_div, div_self ha₀.ne'] at hxa
   rw [Nat.cast_add, Nat.cast_one, hn, div_mul_eq_div_div_swap,
     div_self (show (a : ℝ) + 1 ≠ 0 by positivity)] at hxb
-  have hroot := adjacent_root_gap a ha x hx hx' (by change 1 / 4 ≤ x ^ n; rwa [hxn])
+  have hroot := q45 a ha x hx hx' (by change 1 / 4 ≤ x ^ n; rwa [hxn])
   change 1 - x ^ n < (n : ℝ) * (x ^ a - x ^ (a + 1)) at hroot
   rw [hxn, hxa, hxb] at hroot
   have hid : 1 / (a : ℝ) - 1 / ((a : ℝ) + 1) = 1 / (n : ℝ) := by
@@ -1008,7 +1008,7 @@ private theorem adjacent_exponent_gap (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
   rw [hid, mul_one_div]
   exact (div_lt_iff₀ hn₀).2 (by simpa only [mul_comm] using hroot)
 
-private theorem exponent_swap_gap (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
+private theorem q47 (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
     (a b : ℕ) (ha : a = 2 ∨ a = 3 ∨ a = 4) (hab : a < b) :
     (1 - z) * (1 / (a : ℝ) - 1 / (b : ℝ)) <
       z ^ (1 / (b : ℝ)) - z ^ (1 / (a : ℝ)) := by
@@ -1028,10 +1028,10 @@ private theorem exponent_swap_gap (z : ℝ) (hz : 1 / 4 ≤ z) (hz' : z < 1)
   change (z ^ w - z ^ u) / (w - u) ≤ (z ^ v - z ^ u) / (v - u) at hsec
   rw [← neg_sub u w, ← neg_sub u v, div_neg, div_neg, neg_le_neg_iff] at hsec
   have hadj : 1 - z < (z ^ v - z ^ u) / (u - v) :=
-    (lt_div_iff₀ (sub_pos.mpr hvu)).2 (adjacent_exponent_gap z hz hz' a ha)
+    (lt_div_iff₀ (sub_pos.mpr hvu)).2 (q46 z hz hz' a ha)
   exact (lt_div_iff₀ (sub_pos.mpr hwu')).mp (hadj.trans_le hsec)
 
-private theorem cost_swap (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (size a b : ℕ)
+private theorem q48 (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (size a b : ℕ)
     (hsize : 0 < size) (ha : a = 2 ∨ a = 3 ∨ a = 4) (hab : a < b)
     (tail : List ℕ) (hz : 1 / 4 ≤ (1 - p) ^ (size * a * b)) :
     costFrom p size (a :: b :: tail) < costFrom p size (b :: a :: tail) := by
@@ -1062,7 +1062,7 @@ private theorem cost_swap (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (size a b : ℕ
     rw [← Real.rpow_natCast_mul hx, Nat.cast_mul]
     rw [show (a : ℝ) * (b : ℝ) * (1 / (a : ℝ)) = b by field_simp]
     rw [Real.rpow_natCast]
-  have hgap := exponent_swap_gap z hz hz' a b ha hab
+  have hgap := q47 z hz hz' a b ha hab
   rw [hbpow, hapow] at hgap
   have hcomm : size * b * a = size * a * b := Nat.mul_right_comm size b a
   have hcost : (size : ℝ) *
@@ -1081,7 +1081,7 @@ private theorem cost_swap (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (size a b : ℕ
   have := (mul_pos_iff_of_pos_left hsz₀).mp hpos
   linarith
 
-private theorem optimal_total_survival (p : ℝ) (s : List ℕ) (he : s ≠ [])
+private theorem q49 (p : ℝ) (s : List ℕ) (he : s ≠ [])
     (hp : p ≤ 1) (h : Optimal p s) :
     1 / 4 ≤ (1 - p) ^ s.prod := by
   let t := s.dropLast
@@ -1093,9 +1093,9 @@ private theorem optimal_total_survival (p : ℝ) (s : List ℕ) (he : s ≠ [])
   have ht : ∀ v ∈ t, 2 ≤ v := fun v hv => h.1 v (List.mem_append_left _ hv)
   have hr := optimal_last_multiplier p hp t r h
   have hm : (0 : ℝ) < t.prod := by
-    exact_mod_cast (show 0 < t.prod by have := length_le_prod_of_valid t ht; omega)
+    exact_mod_cast (show 0 < t.prod by have := q38 t ht; omega)
   have hraw := h.2 t ht
-  rw [cost_append_single, Nat.one_mul] at hraw
+  rw [q40, Nat.one_mul] at hraw
   have hdiv : (1 / (r : ℝ) - ((1 - p) ^ t.prod) ^ r) / (t.prod : ℝ) ≤ 0 := by linarith
   have hn := (div_le_iff₀ hm).1 hdiv
   rw [zero_mul] at hn
@@ -1112,18 +1112,18 @@ theorem optimal_adjacent_order (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1)
   have hpref : ∀ v ∈ pre, 2 ≤ v := fun v hv => h.1 v (List.mem_append_left _ hv)
   have htail : ∀ v ∈ tail, 2 ≤ v := fun v hv => h.1 v (by simp [hv])
   have hpre : 0 < pre.prod := by
-    have := length_le_prod_of_valid pre hpref
+    have := q38 pre hpref
     omega
   have ht : 1 ≤ tail.prod := by
-    have := length_le_prod_of_valid tail htail
+    have := q38 tail htail
     omega
-  have hpow := optimal_total_survival p (pre ++ b :: a :: tail) (by simp) hp' h
+  have hpow := q49 p (pre ++ b :: a :: tail) (by simp) hp' h
   have hbound : 1 / 4 ≤ (1 - p) ^ (pre.prod * a * b) := by
     refine hpow.trans (pow_le_pow_of_le_one (sub_nonneg.mpr hp') (by linarith) ?_)
     simp only [List.prod_append, List.prod_cons]
     rw [← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_right_comm pre.prod b a]
     simpa using Nat.mul_le_mul_left (pre.prod * a * b) ht
-  have hg := cost_swap p hp hp' pre.prod a b hpre hcases hn tail hbound
+  have hg := q48 p hp hp' pre.prod a b hpre hcases hn tail hbound
   have hnew : ∀ v ∈ pre ++ a :: b :: tail, 2 ≤ v := by
     intro v hv
     apply h.1 v
@@ -1134,11 +1134,11 @@ theorem optimal_adjacent_order (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1)
     · exact Or.inr (Or.inl hb)
     · exact Or.inr (Or.inr (Or.inr ht))
   have hc := h.2 (pre ++ a :: b :: tail) hnew
-  rw [cost_append, cost_append] at hc
+  rw [q17, q17] at hc
   simp only [Nat.one_mul] at hc
   linarith only [hc, hg]
 
-private theorem sorted_bounded_of_last (s : List ℕ)
+private theorem q50 (s : List ℕ)
     (hrel : ∀ pre tail a b, s = pre ++ a :: b :: tail → b ≤ 4 → a ≤ b)
     (hlast : ∀ pre r, s = pre ++ [r] → r ≤ 4) :
     s.Pairwise (· ≤ ·) ∧ ∀ r ∈ s, r ≤ 4 := by
@@ -1166,7 +1166,7 @@ private theorem sorted_bounded_of_last (s : List ℕ)
 
 theorem optimal_sorted (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1)
     (s : List ℕ) (h : Optimal p s) : s.Pairwise (· ≤ ·) ∧ ∀ r ∈ s, r ≤ 4 := by
-  apply sorted_bounded_of_last
+  apply q50
   · intro pre tail a b he hb
     exact optimal_adjacent_order p hp hp' pre tail a b hb (he ▸ h)
   · intro pre r he
@@ -1182,7 +1182,7 @@ theorem optimal_no_adjacent_twos (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre tai
     · decide
     · exact h.1 r (by simp [hr])
   have hsize : 0 < pre.prod := by
-    have := length_le_prod_of_valid pre (fun r hr => h.1 r (List.mem_append_left _ hr))
+    have := q38 pre (fun r hr => h.1 r (List.mem_append_left _ hr))
     omega
   let x := (1 - p) ^ pre.prod
   have hx : 0 ≤ x := pow_nonneg (sub_nonneg.mpr hp') _
@@ -1192,7 +1192,7 @@ theorem optimal_no_adjacent_twos (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre tai
   have hsq : 0 < (1 - x ^ 2) ^ 2 :=
     pow_pos (sub_pos.mpr (by simpa using pow_lt_pow_left₀ hx' hx (by decide : 2 ≠ 0))) 2
   have hc := h.2 (pre ++ 4 :: tail) hvalid
-  rw [cost_append, cost_append] at hc
+  rw [q17, q17] at hc
   simp only [Nat.one_mul] at hc
   have hle : costFrom p pre.prod (2 :: 2 :: tail) ≤ costFrom p pre.prod (4 :: tail) := by
     linarith only [hc]
@@ -1213,7 +1213,7 @@ theorem optimal_no_adjacent_twos (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre tai
   rw [hid] at hn
   linarith
 
-private theorem cube_complement_bound (u : ℝ) (hl : 7 / 10 ≤ u) (hu : u ≤ 17 / 20) :
+private theorem q51 (u : ℝ) (hl : 7 / 10 ≤ u) (hu : u ≤ 17 / 20) :
     (1 : ℝ) / 12 < u ^ 3 * (1 - u) := by
   have hs (l r : ℝ) (hl₀ : 0 ≤ l) (hr₁ : r ≤ 1)
       (hl : l ≤ u) (hr : u ≤ r) (h : 1 / 12 < l ^ 3 * (1 - r)) :
@@ -1228,28 +1228,28 @@ private theorem cube_complement_bound (u : ℝ) (hl : 7 / 10 ≤ u) (hu : u ≤ 
   · exact hs (4 / 5) (83 / 100) (by norm_num) (by norm_num) (by linarith) h₃ (by norm_num)
   exact hs (83 / 100) (17 / 20) (by norm_num) (by norm_num) (by linarith) hu (by norm_num)
 
-private def shortPoint (k : ℕ) : ℚ := (k : ℚ) / 200
+private def q52 (k : ℕ) : ℚ := (k : ℚ) / 200
 
-private theorem shortPass : (List.range 8).all (fun k =>
-    cellPass 1 (shortPoint k) (shortPoint (k + 1)) [4, 4] [3, 3, 3]) = true := by
+private theorem q53 : (List.range 8).all (fun k =>
+    q9 1 (q52 k) (q52 (k + 1)) [4, 4] [3, 3, 3]) = true := by
   decide +kernel
 
-private theorem four_four_cost_gap (p : ℝ) (hp : 0 < p) (hp' : p < 1 / 25) :
+private theorem q54 (p : ℝ) (hp : 0 < p) (hp' : p < 1 / 25) :
     costFrom p 1 [3, 3, 3] < costFrom p 1 [4, 4] := by
   let k := ⌊200 * p⌋₊
   have hl : (k : ℝ) ≤ 200 * p := Nat.floor_le (by positivity)
   have hu : 200 * p < (k : ℝ) + 1 := Nat.lt_floor_add_one _
   have hk : k < 8 := by exact_mod_cast (show (k : ℝ) < 8 by linarith)
-  have hpass := List.all_eq_true.mp shortPass k (List.mem_range.mpr hk)
-  have hleft : (shortPoint k : ℝ) ≤ p := by simp [shortPoint]; linarith
-  have hright : p ≤ (shortPoint (k + 1) : ℝ) := by simp [shortPoint]; linarith
-  have hu' : (shortPoint (k + 1) : ℝ) ≤ 1 := by simp [shortPoint]; linarith
-  have hgap := cost_gap_cell 1 _ _ (by norm_num) [4, 4] [3, 3, 3]
+  have hpass := List.all_eq_true.mp q53 k (List.mem_range.mpr hk)
+  have hleft : (q52 k : ℝ) ≤ p := by simp [q52]; linarith
+  have hright : p ≤ (q52 (k + 1) : ℝ) := by simp [q52]; linarith
+  have hu' : (q52 (k + 1) : ℝ) ≤ 1 := by simp [q52]; linarith
+  have hgap := q10 1 _ _ (by norm_num) [4, 4] [3, 3, 3]
     (by decide) (by decide) hpass p hleft hright hu'
   simp only [Rat.cast_one, one_mul] at hgap
   linarith only [hgap, pow_pos hp 2]
 
-private theorem cost_scale (p : ℝ) (m size : ℕ) (s : List ℕ) :
+private theorem q55 (p : ℝ) (m size : ℕ) (s : List ℕ) :
     costFrom p (m * size) s =
       costFrom (1 - (1 - p) ^ m) size s / (m : ℝ) := by
   induction s generalizing size with
@@ -1266,14 +1266,14 @@ theorem optimal_no_final_fours (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre : Lis
   let x := (1 - p) ^ m
   let u := x ^ 4
   have hpre : ∀ v ∈ pre, 2 ≤ v := fun v hv => h.1 v (List.mem_append_left _ hv)
-  have hm : 0 < m := by have := length_le_prod_of_valid pre hpre; dsimp [m]; omega
+  have hm : 0 < m := by have := q38 pre hpre; dsimp [m]; omega
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hx : 0 ≤ x := pow_nonneg (sub_nonneg.mpr hp') _
   have hx' : x < 1 := by
     have hq : 1 - p < 1 := by linarith
     simpa only [x, one_pow] using pow_lt_pow_left₀ hq (sub_nonneg.mpr hp') hm.ne'
   have hu₀ : 0 ≤ u := pow_nonneg hx _
-  have htotal := optimal_total_survival p (pre ++ [4, 4]) (by simp) hp' h
+  have htotal := q49 p (pre ++ [4, 4]) (by simp) hp' h
   have h₄ : 1 / 4 ≤ u ^ 4 := by
     simpa only [List.prod_append, List.prod_cons, List.prod_nil, Nat.mul_one,
       pow_mul, m, u, x] using htotal
@@ -1281,9 +1281,9 @@ theorem optimal_no_final_fours (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre : Lis
     (pow_le_pow_iff_left₀ (by norm_num) hu₀ (by decide : 4 ≠ 0)).mp
       ((by norm_num : (7 / 10 : ℝ) ^ (4 : ℕ) ≤ 1 / 4).trans h₄)
   have hb := h.2 ((pre ++ [4]) ++ [3])
-    (valid_append _ _ (valid_append _ _ hpre (by decide)) (by decide))
+    (q44 _ _ (q44 _ _ hpre (by decide)) (by decide))
   rw [show pre ++ [4, 4] = (pre ++ [4]) ++ [4] by simp] at hb
-  rw [cost_append_single p 1 (pre ++ [4]) 4, cost_append_single p 1 (pre ++ [4]) 3] at hb
+  rw [q40 p 1 (pre ++ [4]) 4, q40 p 1 (pre ++ [4]) 3] at hb
   simp only [Nat.one_mul, Nat.cast_ofNat] at hb
   let n := (pre ++ [4]).prod
   have hn : n = m * 4 := by simp [n, m]
@@ -1297,22 +1297,22 @@ theorem optimal_no_final_fours (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1) (pre : Lis
   have hcost := (div_le_div_iff_of_pos_right hn₀).mp hdiv
   have hu₂ : 17 / 20 < u := by
     by_contra! hl
-    have hbad := cube_complement_bound u hu₁ hl
+    have hbad := q51 u hu₁ hl
     nlinarith only [hcost, hbad]
   have hx₀ : 24 / 25 < x :=
     (pow_lt_pow_iff_left₀ (by norm_num) hx (by decide : 4 ≠ 0)).mp
       ((by norm_num : (24 / 25 : ℝ) ^ (4 : ℕ) ≤ 17 / 20).trans_lt hu₂)
-  have hgap := four_four_cost_gap (1 - x) (by linarith) (by linarith)
-  have hc := h.2 (pre ++ [3, 3, 3]) (valid_append _ _ hpre (by decide))
-  rw [cost_append, cost_append] at hc
+  have hgap := q54 (1 - x) (by linarith) (by linarith)
+  have hc := h.2 (pre ++ [3, 3, 3]) (q44 _ _ hpre (by decide))
+  rw [q17, q17] at hc
   simp only [Nat.one_mul] at hc
   have hle : costFrom p m [4, 4] ≤ costFrom p m [3, 3, 3] := by dsimp [m]; linarith only [hc]
   have hloc (s : List ℕ) : costFrom p m s = costFrom (1 - x) 1 s / (m : ℝ) := by
-    simpa only [Nat.mul_one, x] using cost_scale p m 1 s
+    simpa only [Nat.mul_one, x] using q55 p m 1 s
   rw [hloc, hloc] at hle
   exact not_lt_of_ge ((div_le_div_iff_of_pos_right hm').mp hle) hgap
 
-private theorem candidate_tail_of_sorted (s : List ℕ)
+private theorem q56 (s : List ℕ)
     (hs : s.Pairwise (· ≤ ·)) (hb : ∀ r ∈ s, 3 ≤ r ∧ r ≤ 4)
     (hfour : ∀ pre : List ℕ, s ≠ pre ++ [4, 4]) : CandidateTail s := by
   induction s with
@@ -1366,12 +1366,12 @@ theorem optimal_strategy_shape (p : ℝ) (hp : 0 < p) (hp' : p ≤ 1)
           rcases List.mem_cons.mp hx with rfl | hx
           · exact ha'
           · exact ha'.trans ((List.pairwise_cons.mp (List.pairwise_cons.mp hs).2).1 x hx)
-      have ht := candidate_tail_of_sorted rest (List.pairwise_cons.mp hs).2
+      have ht := q56 rest (List.pairwise_cons.mp hs).2
         (fun x hx => ⟨hrest x hx, hcap x (List.mem_cons_of_mem _ hx)⟩)
         (fun pre he => hfour (2 :: pre) (by simp [he]))
       exact Or.inr (Or.inr ⟨rest, ht, rfl⟩)
     · have hr₃ : 3 ≤ r := by omega
-      have ht := candidate_tail_of_sorted (r :: rest) hs (fun x hx => by
+      have ht := q56 (r :: rest) hs (fun x hx => by
         have hu := hcap x hx
         rcases List.mem_cons.mp hx with rfl | hx
         · exact ⟨hr₃, hu⟩
@@ -1386,16 +1386,16 @@ theorem preferred_iff (s : List ℕ) :
   constructor
   · rintro (rfl | ⟨t, ht, rfl⟩)
     · exact ⟨0, Or.inr rfl⟩
-    · obtain ⟨k, hk | hk⟩ := binaryStart_shape t ht
+    · obtain ⟨k, hk | hk⟩ := q19 t ht
       · exact ⟨k, Or.inl (by rw [hk, allThree, List.replicate_succ])⟩
       · refine ⟨k + 1, Or.inr ?_⟩
         simp only [outerFour, Nat.add_sub_cancel, hk, List.replicate_succ, List.cons_append]
   · rintro ⟨k, rfl | rfl⟩
-    · exact Or.inr ⟨_, (candidateTail_replicate k).1, by rw [allThree, List.replicate_succ]⟩
+    · exact Or.inr ⟨_, (q23 k).1, by rw [allThree, List.replicate_succ]⟩
     · cases k with
       | zero => exact Or.inl rfl
       | succ k =>
-        exact Or.inr ⟨_, (candidateTail_replicate k).2, by
+        exact Or.inr ⟨_, (q23 k).2, by
           simp only [outerFour, Nat.add_sub_cancel, List.replicate_succ, List.cons_append]⟩
 
 /-- The four-family theorem for minimizers, together with the certified binary
@@ -1411,14 +1411,14 @@ theorem exists_optimal_preferred_of_shape (p : ℝ) (hp : 0 < p) (hp' : p < thre
       unfold threshold at hp'
       linarith
     have hcube := pow_lt_pow_left₀ hq (by positivity) (by decide : 3 ≠ 0)
-    rw [threshold_complement_cube] at hcube
+    rw [q31] at hcube
     have hle := hs.2 [3] (by decide)
     norm_num [costFrom] at hle
     exfalso
     linarith
   · exact ⟨s, hs', hs⟩
   · obtain ⟨t, ht, hlt⟩ := cost_binary_start_dominated b hb p hp hp31
-    exact False.elim (not_lt_of_ge (hs.2 t (preferred_bounds t ht)) hlt)
+    exact False.elim (not_lt_of_ge (hs.2 t (q22 t ht)) hlt)
 
 /-- This is the optimum-family assertion of the original conjecture.
 The statement on the desk also asks for the transition equations and intervals. -/
@@ -1429,44 +1429,44 @@ theorem exists_optimal_preferred (p : ℝ) (hp : 0 < p) (hp' : p ≤ threshold) 
     exact optimal_strategy_shape p hp (by linarith [threshold_lt_31_percent])
   · have hnil := no_pool_optimal threshold le_rfl (by linarith [threshold_lt_31_percent])
     have hcost : costFrom threshold 1 [3] = costFrom threshold 1 [] := by
-      norm_num [costFrom, threshold, threshold_complement_cube]
+      norm_num [costFrom, threshold, q31]
     refine ⟨[3], Or.inr ⟨[], .single, rfl⟩, by decide, ?_⟩
     rw [hcost]
     exact hnil.2
 
-private noncomputable def lambdaGap (x : ℝ) : ℝ := 1 / 12 + x ^ 4 - x ^ 3
+private noncomputable def q57 (x : ℝ) : ℝ := 1 / 12 + x ^ 4 - x ^ 3
 
-private noncomputable def rhoGap (x : ℝ) : ℝ := 7 / 36 + x ^ 4 - x ^ 3 - x ^ 9 / 3
+private noncomputable def q58 (x : ℝ) : ℝ := 7 / 36 + x ^ 4 - x ^ 3 - x ^ 9 / 3
 
-private theorem lambda_gap_mono : StrictMonoOn lambdaGap (Set.Icc (3 / 4) 1) := by
+private theorem q59 : StrictMonoOn q57 (Set.Icc (3 / 4) 1) := by
   apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
-    (show Continuous lambdaGap by unfold lambdaGap; fun_prop).continuousOn
+    (show Continuous q57 by unfold q57; fun_prop).continuousOn
   intro x hx
   rw [interior_Icc] at hx
-  have hf : HasDerivAt lambdaGap (4 * x ^ 3 - 3 * x ^ 2) x := by
+  have hf : HasDerivAt q57 (4 * x ^ 3 - 3 * x ^ 2) x := by
     have h := (((hasDerivAt_id x).pow 4).const_add ((1 : ℝ) / 12)).sub
       ((hasDerivAt_id x).pow 3)
-    have hfun : lambdaGap = ((fun y : ℝ => 1 / 12 + (id ^ (4 : ℕ)) y) - id ^ (3 : ℕ)) := by
+    have hfun : q57 = ((fun y : ℝ => 1 / 12 + (id ^ (4 : ℕ)) y) - id ^ (3 : ℕ)) := by
       funext y
-      simp [lambdaGap]
+      simp [q57]
     rw [hfun]
     simpa only [Nat.cast_ofNat, Nat.reduceSub, mul_one, id_eq] using h
   rw [hf.deriv, show (4 * x ^ 3 - 3 * x ^ 2) = x ^ 2 * (4 * x - 3) by ring]
   have h₀ : 0 < x := by linarith [hx.1]
   exact mul_pos (pow_pos h₀ 2) (by linarith [hx.1])
 
-private theorem rho_gap_antitone : StrictAntiOn rhoGap (Set.Icc 0 1) := by
+private theorem q60 : StrictAntiOn q58 (Set.Icc 0 1) := by
   apply strictAntiOn_of_deriv_neg (convex_Icc _ _)
-    (show Continuous rhoGap by unfold rhoGap; fun_prop).continuousOn
+    (show Continuous q58 by unfold q58; fun_prop).continuousOn
   intro x hx
   rw [interior_Icc] at hx
-  have hf : HasDerivAt rhoGap (4 * x ^ 3 - 3 * x ^ 2 - 3 * x ^ 8) x := by
+  have hf : HasDerivAt q58 (4 * x ^ 3 - 3 * x ^ 2 - 3 * x ^ 8) x := by
     have h := ((((hasDerivAt_id x).pow 4).const_add ((7 : ℝ) / 36)).sub
       ((hasDerivAt_id x).pow 3)).sub (((hasDerivAt_id x).pow 9).div_const 3)
-    have hfun : rhoGap = (((fun y : ℝ => 7 / 36 + (id ^ (4 : ℕ)) y) - id ^ (3 : ℕ)) -
+    have hfun : q58 = (((fun y : ℝ => 7 / 36 + (id ^ (4 : ℕ)) y) - id ^ (3 : ℕ)) -
         (fun y : ℝ => (id ^ (9 : ℕ)) y / 3)) := by
       funext y
-      simp [rhoGap, Pi.sub_def]
+      simp [q58, Pi.sub_def]
     rw [hfun]
     have he : 9 * x ^ 8 / 3 = 3 * x ^ 8 := by ring
     simpa only [Nat.cast_ofNat, Nat.reduceSub, mul_one, id_eq, he] using h
@@ -1484,72 +1484,72 @@ private theorem rho_gap_antitone : StrictAntiOn rhoGap (Set.Icc 0 1) := by
       linarith only [hx.2, h₆]
   exact mul_neg_of_pos_of_neg (pow_pos hx.1 _) hc
 
-private theorem lambda_root : ∃ x : ℝ, x ∈ Set.Icc (87 / 100) (88 / 100) ∧ lambdaGap x = 0 := by
+private theorem q61 : ∃ x : ℝ, x ∈ Set.Icc (87 / 100) (88 / 100) ∧ q57 x = 0 := by
   exact intermediate_value_Icc (by norm_num : (87 / 100 : ℝ) ≤ 88 / 100)
-    (show Continuous lambdaGap by unfold lambdaGap; fun_prop).continuousOn
-    (show 0 ∈ Set.Icc (lambdaGap (87 / 100)) (lambdaGap (88 / 100)) by
-      norm_num [lambdaGap])
+    (show Continuous q57 by unfold q57; fun_prop).continuousOn
+    (show 0 ∈ Set.Icc (q57 (87 / 100)) (q57 (88 / 100)) by
+      norm_num [q57])
 
-private theorem rho_root : ∃ x : ℝ, x ∈ Set.Icc (89 / 100) (9 / 10) ∧ rhoGap x = 0 := by
+private theorem q62 : ∃ x : ℝ, x ∈ Set.Icc (89 / 100) (9 / 10) ∧ q58 x = 0 := by
   exact intermediate_value_Icc' (by norm_num : (89 / 100 : ℝ) ≤ 9 / 10)
-    (show Continuous rhoGap by unfold rhoGap; fun_prop).continuousOn
-    (show 0 ∈ Set.Icc (rhoGap (9 / 10)) (rhoGap (89 / 100)) by
-      norm_num [rhoGap])
+    (show Continuous q58 by unfold q58; fun_prop).continuousOn
+    (show 0 ∈ Set.Icc (q58 (9 / 10)) (q58 (89 / 100)) by
+      norm_num [q58])
 
-private noncomputable def survival (p : ℝ) (k : ℕ) : ℝ := (1 - p) ^ (3 ^ k : ℕ)
+private noncomputable def q63 (p : ℝ) (k : ℕ) : ℝ := (1 - p) ^ (3 ^ k : ℕ)
 
-private noncomputable abbrev atThree (p : ℝ) (k : ℕ) := costFrom p 1 (allThree k)
+private noncomputable abbrev q64 (p : ℝ) (k : ℕ) := costFrom p 1 (allThree k)
 
-private noncomputable abbrev atFour (p : ℝ) (k : ℕ) := costFrom p 1 (outerFour (k + 1))
+private noncomputable abbrev q65 (p : ℝ) (k : ℕ) := costFrom p 1 (outerFour (k + 1))
 
-private theorem survival_succ (p : ℝ) (k : ℕ) : survival p (k + 1) = survival p k ^ 3 := by
-  unfold survival
+private theorem q66 (p : ℝ) (k : ℕ) : q63 p (k + 1) = q63 p k ^ 3 := by
+  unfold q63
   rw [pow_succ (3 : ℕ) k, pow_mul]
 
-private theorem survival_antitone (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) :
-    Antitone (survival p) :=
+private theorem q67 (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) :
+    Antitone (q63 p) :=
   fun i j hij => pow_le_pow_of_le_one (by linarith) (by linarith)
     (Nat.pow_le_pow_right (by decide) hij)
 
-private theorem allThree_prod (k : ℕ) : (allThree k).prod = 3 ^ k := by
+private theorem q68 (k : ℕ) : (allThree k).prod = 3 ^ k := by
   simp [allThree]
 
-private theorem atThree_step (p : ℝ) (k : ℕ) :
-    atThree p (k + 1) = atThree p k +
-      (1 / 3 - survival p k ^ 3) / (3 : ℝ) ^ k := by
+private theorem q69 (p : ℝ) (k : ℕ) :
+    q64 p (k + 1) = q64 p k +
+      (1 / 3 - q63 p k ^ 3) / (3 : ℝ) ^ k := by
   change costFrom p 1 (allThree (k + 1)) = _
   rw [show allThree (k + 1) = allThree k ++ [3] by simp [allThree, List.replicate_add]]
-  rw [cost_append_single, Nat.one_mul, allThree_prod]
-  simp [survival]
+  rw [q40, Nat.one_mul, q68]
+  simp [q63]
 
-private theorem atFour_step (p : ℝ) (k : ℕ) :
-    atFour p k = atThree p k +
-      (1 / 4 - survival p k ^ 4) / (3 : ℝ) ^ k := by
+private theorem q70 (p : ℝ) (k : ℕ) :
+    q65 p k = q64 p k +
+      (1 / 4 - q63 p k ^ 4) / (3 : ℝ) ^ k := by
   change costFrom p 1 (outerFour (k + 1)) = _
   rw [show outerFour (k + 1) = allThree k ++ [4] by simp [outerFour, allThree]]
-  rw [cost_append_single, Nat.one_mul, allThree_prod]
-  simp [survival]
+  rw [q40, Nat.one_mul, q68]
+  simp [q63]
 
-private theorem atThree_atFour_gap (p : ℝ) (k : ℕ) :
-    atThree p (k + 1) - atFour p k = lambdaGap (survival p k) / (3 : ℝ) ^ k := by
-  rw [atThree_step, atFour_step]
-  dsimp [lambdaGap]
+private theorem q71 (p : ℝ) (k : ℕ) :
+    q64 p (k + 1) - q65 p k = q57 (q63 p k) / (3 : ℝ) ^ k := by
+  rw [q69, q70]
+  dsimp [q57]
   ring
 
-private theorem atTwoThree_atFour_gap (p : ℝ) (k : ℕ) :
-    atThree p (k + 2) - atFour p k = rhoGap (survival p k) / (3 : ℝ) ^ k := by
-  rw [show k + 2 = (k + 1) + 1 by omega, atThree_step p (k + 1),
-    atThree_step p k, atFour_step, survival_succ, pow_succ (3 : ℝ) k]
-  dsimp [rhoGap]
+private theorem q72 (p : ℝ) (k : ℕ) :
+    q64 p (k + 2) - q65 p k = q58 (q63 p k) / (3 : ℝ) ^ k := by
+  rw [show k + 2 = (k + 1) + 1 by omega, q69 p (k + 1),
+    q69 p k, q70, q66, pow_succ (3 : ℝ) k]
+  dsimp [q58]
   field_simp
   ring
 
-private noncomputable def criticalSurvival : ℝ := (3 : ℝ) ^ (-(1 / 3 : ℝ))
+private noncomputable def q73 : ℝ := (3 : ℝ) ^ (-(1 / 3 : ℝ))
 
-private theorem criticalSurvival_bounds :
-    (69 : ℝ) / 100 < criticalSurvival ∧ criticalSurvival < 7 / 10 := by
-  have hc : 0 ≤ criticalSurvival := by unfold criticalSurvival; positivity
-  have hcube : criticalSurvival ^ 3 = 1 / 3 := threshold_complement_cube
+private theorem q74 :
+    (69 : ℝ) / 100 < q73 ∧ q73 < 7 / 10 := by
+  have hc : 0 ≤ q73 := by unfold q73; positivity
+  have hcube : q73 ^ 3 = 1 / 3 := q31
   constructor
   · apply (pow_lt_pow_iff_left₀ (by norm_num) hc (by decide : 3 ≠ 0)).mp
     rw [hcube]
@@ -1558,21 +1558,21 @@ private theorem criticalSurvival_bounds :
     rw [hcube]
     norm_num
 
-private theorem criticalSurvival_four : criticalSurvival ^ 4 ≤ 1 / 4 := by
-  have h := criticalSurvival_bounds.2
-  rw [show (4 : ℕ) = 3 + 1 by decide, pow_succ, show criticalSurvival ^ 3 = 1 / 3
-    from threshold_complement_cube]
+private theorem q75 : q73 ^ 4 ≤ 1 / 4 := by
+  have h := q74.2
+  rw [show (4 : ℕ) = 3 + 1 by decide, pow_succ, show q73 ^ 3 = 1 / 3
+    from q31]
   linarith
 
-private theorem lambdaGap_from_below (L x : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
-    (hzero : lambdaGap L = 0) (hx : criticalSurvival ≤ x) (hx' : x ≤ L) :
-    lambdaGap x ≤ 0 := by
+private theorem q76 (L x : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
+    (hzero : q57 L = 0) (hx : q73 ≤ x) (hx' : x ≤ L) :
+    q57 x ≤ 0 := by
   by_cases hi : 3 / 4 ≤ x
   · have hx1 : x ≤ 1 := hx'.trans (hL.2.trans (by norm_num))
     have hL1 : L ≤ 1 := hL.2.trans (by norm_num)
-    exact (lambda_gap_mono.monotoneOn ⟨hi, hx1⟩
+    exact (q59.monotoneOn ⟨hi, hx1⟩
       ⟨hi.trans hx', hL1⟩ hx').trans (le_of_eq hzero)
-  · have hx₀ := criticalSurvival_bounds.1.le.trans hx
+  · have hx₀ := q74.1.le.trans hx
     have ht : 1 / 12 ≤ x ^ 3 * (1 - x) := by
       by_cases hb : x ≤ 74 / 100
       · have h₁ := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 69 / 100) hx₀ 3
@@ -1583,19 +1583,19 @@ private theorem lambdaGap_from_below (L x : ℝ) (hL : L ∈ Set.Icc (87 / 100) 
         have h₂ : (1 : ℝ) - 3 / 4 ≤ 1 - x := by linarith
         exact (by norm_num : (1 : ℝ) / 12 ≤ (74 / 100) ^ 3 * (1 - 3 / 4)).trans
           (mul_le_mul h₁ h₂ (by norm_num) (pow_nonneg (by linarith) _))
-    unfold lambdaGap
+    unfold q57
     nlinarith only [ht]
 
-private theorem lambdaGap_from_above (L x : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
-    (hzero : lambdaGap L = 0) (hx : L ≤ x) (hx' : x ≤ 1) : 0 ≤ lambdaGap x := by
+private theorem q77 (L x : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
+    (hzero : q57 L = 0) (hx : L ≤ x) (hx' : x ≤ 1) : 0 ≤ q57 x := by
   have h : (3 : ℝ) / 4 ≤ L := (by norm_num : (3 : ℝ) / 4 ≤ 87 / 100).trans hL.1
   rw [← hzero]
-  exact lambda_gap_mono.monotoneOn ⟨h, hx.trans hx'⟩ ⟨h.trans hx, hx'⟩ hx
+  exact q59.monotoneOn ⟨h, hx.trans hx'⟩ ⟨h.trans hx, hx'⟩ hx
 
-private noncomputable def cut (x : ℝ) (k : ℕ) : ℝ := 1 - x ^ (1 / ((3 ^ k : ℕ) : ℝ))
+private noncomputable def q78 (x : ℝ) (k : ℕ) : ℝ := 1 - x ^ (1 / ((3 ^ k : ℕ) : ℝ))
 
-private theorem cut_range (x : ℝ) (hx : 0 < x) (hx' : x < 1) (k : ℕ) :
-    0 < cut x k ∧ cut x k < 1 := by
+private theorem q79 (x : ℝ) (hx : 0 < x) (hx' : x < 1) (k : ℕ) :
+    0 < q78 x k ∧ q78 x k < 1 := by
   have hd : (0 : ℝ) < ((3 ^ k : ℕ) : ℝ) := by positivity
   let a := 1 / ((3 ^ k : ℕ) : ℝ)
   have ha : 0 < a := by positivity
@@ -1605,160 +1605,160 @@ private theorem cut_range (x : ℝ) (hx : 0 < x) (hx' : x < 1) (k : ℕ) :
   change 0 < 1 - x ^ a ∧ 1 - x ^ a < 1
   exact ⟨by linarith, by linarith⟩
 
-private theorem survival_cut (x : ℝ) (hx : 0 ≤ x) (k : ℕ) : survival (cut x k) k = x := by
+private theorem q80 (x : ℝ) (hx : 0 ≤ x) (k : ℕ) : q63 (q78 x k) k = x := by
   have hpow : (((3 ^ k : ℕ) : ℝ)) ≠ 0 := by positivity
-  rw [survival, cut, sub_sub_cancel, ← Real.rpow_mul_natCast hx, one_div_mul_cancel hpow,
+  rw [q63, q78, sub_sub_cancel, ← Real.rpow_mul_natCast hx, one_div_mul_cancel hpow,
     Real.rpow_one]
 
-private theorem survival_le_iff (p q : ℝ) (hp : p ≤ 1) (hq : q ≤ 1) (k : ℕ) :
-    survival p k ≤ survival q k ↔ q ≤ p := by
-  rw [survival, survival, pow_le_pow_iff_left₀ (by linarith : 0 ≤ 1 - p)
+private theorem q81 (p q : ℝ) (hp : p ≤ 1) (hq : q ≤ 1) (k : ℕ) :
+    q63 p k ≤ q63 q k ↔ q ≤ p := by
+  rw [q63, q63, pow_le_pow_iff_left₀ (by linarith : 0 ≤ 1 - p)
     (by linarith : 0 ≤ 1 - q) (by positivity : (3 ^ k : ℕ) ≠ 0)]
   constructor <;> intro h <;> linarith
 
-private theorem cut_order (x y : ℝ) (hx : 0 ≤ x) (hxy : x < y) (k : ℕ) : cut y k < cut x k := by
+private theorem q82 (x y : ℝ) (hx : 0 ≤ x) (hxy : x < y) (k : ℕ) : q78 y k < q78 x k := by
   have hd : (0 : ℝ) < ((3 ^ k : ℕ) : ℝ) := by positivity
   exact sub_lt_sub_left (Real.rpow_lt_rpow hx hxy (by positivity)) _
 
-private theorem survival_mem (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ) :
-    survival p k ∈ Set.Icc 0 1 := by
-  unfold survival
+private theorem q83 (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ) :
+    q63 p k ∈ Set.Icc 0 1 := by
+  unfold q63
   exact ⟨pow_nonneg (by linarith) _, pow_le_one₀ (by linarith) (by linarith)⟩
 
-private theorem atThree_before (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ)
-    (h : criticalSurvival ≤ survival p k) (i : ℕ) (hi : i ≤ k + 1) :
-    atThree p (k + 1) ≤ atThree p i := by
-  have hm : AntitoneOn (atThree p) (Set.Iic (k + 1)) := by
+private theorem q84 (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ)
+    (h : q73 ≤ q63 p k) (i : ℕ) (hi : i ≤ k + 1) :
+    q64 p (k + 1) ≤ q64 p i := by
+  have hm : AntitoneOn (q64 p) (Set.Iic (k + 1)) := by
     apply antitoneOn_of_add_one_le Set.ordConnected_Iic
     intro j _ _ hj
     have hj' : j ≤ k := by have : j + 1 ≤ k + 1 := hj; omega
-    have hs := h.trans (survival_antitone p hp hp' hj')
-    have hc : 1 / 3 ≤ survival p j ^ 3 := by
-      simpa only [threshold_complement_cube, criticalSurvival] using
-        pow_le_pow_left₀ (show 0 ≤ criticalSurvival by linarith [criticalSurvival_bounds.1]) hs 3
-    rw [atThree_step]
+    have hs := h.trans (q67 p hp hp' hj')
+    have hc : 1 / 3 ≤ q63 p j ^ 3 := by
+      simpa only [q31, q73] using
+        pow_le_pow_left₀ (show 0 ≤ q73 by linarith [q74.1]) hs 3
+    rw [q69]
     have hz := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hc) (by positivity : 0 ≤ (3 : ℝ)^j)
     linarith
   exact hm (Set.mem_Iic.mpr hi) (Set.mem_Iic.mpr le_rfl) hi
 
-private theorem atThree_after (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ)
-    (h : survival p k ≤ criticalSurvival) (i : ℕ) (hi : k ≤ i) :
-    atThree p k ≤ atThree p i := by
-  have hm : MonotoneOn (atThree p) (Set.Ici k) := by
+private theorem q85 (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (k : ℕ)
+    (h : q63 p k ≤ q73) (i : ℕ) (hi : k ≤ i) :
+    q64 p k ≤ q64 p i := by
+  have hm : MonotoneOn (q64 p) (Set.Ici k) := by
     apply monotoneOn_of_le_add_one Set.ordConnected_Ici
     intro j _ hj _
-    have hs := (survival_antitone p hp hp' (show k ≤ j from hj)).trans h
-    have hc : survival p j ^ 3 ≤ 1 / 3 := by
-      simpa only [threshold_complement_cube, criticalSurvival] using
-        pow_le_pow_left₀ (survival_mem p hp hp' j).1 hs 3
-    rw [atThree_step]
+    have hs := (q67 p hp hp' (show k ≤ j from hj)).trans h
+    have hc : q63 p j ^ 3 ≤ 1 / 3 := by
+      simpa only [q31, q73] using
+        pow_le_pow_left₀ (q83 p hp hp' j).1 hs 3
+    rw [q69]
     have hz := div_nonneg (sub_nonneg.mpr hc) (by positivity : 0 ≤ (3 : ℝ)^j)
     linarith
   exact hm (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hi) hi
 
-private theorem atFour_ge_min (L p : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
-    (hzero : lambdaGap L = 0) (hp : 0 ≤ p) (hp' : p ≤ 1)
-    (i : ℕ) (hi : survival p i ≤ L) :
-    min (atThree p i) (atThree p (i + 1)) ≤ atFour p i := by
-  by_cases h : criticalSurvival ≤ survival p i
-  · have hg := lambdaGap_from_below L _ hL hzero h hi
-    have hdiff := atThree_atFour_gap p i
+private theorem q86 (L p : ℝ) (hL : L ∈ Set.Icc (87 / 100) (88 / 100))
+    (hzero : q57 L = 0) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (i : ℕ) (hi : q63 p i ≤ L) :
+    min (q64 p i) (q64 p (i + 1)) ≤ q65 p i := by
+  by_cases h : q73 ≤ q63 p i
+  · have hg := q76 L _ hL hzero h hi
+    have hdiff := q71 p i
     have hsign := div_nonpos_of_nonpos_of_nonneg hg (by positivity : 0 ≤ (3 : ℝ)^i)
     rw [← hdiff] at hsign
     exact (min_le_right _ _).trans (sub_nonpos.mp hsign)
-  · have hfour := (pow_le_pow_left₀ (survival_mem p hp hp' i).1
-      (lt_of_not_ge h).le 4).trans criticalSurvival_four
+  · have hfour := (pow_le_pow_left₀ (q83 p hp hp' i).1
+      (lt_of_not_ge h).le 4).trans q75
     have hsign := div_nonneg (sub_nonneg.mpr hfour) (by positivity : 0 ≤ (3 : ℝ)^i)
-    rw [atFour_step]
+    rw [q70]
     exact (min_le_left _ _).trans (le_add_of_nonneg_right hsign)
 
-private theorem atFour_earlier (R p : ℝ) (hR : R ∈ Set.Icc (89 / 100) (9 / 10))
-    (hzero : rhoGap R = 0) (hp : 0 ≤ p) (hp' : p ≤ 1)
-    (i k : ℕ) (hik : i < k) (hk : R ^ 3 ≤ survival p k) :
-    atThree p (i + 2) ≤ atFour p i := by
-  have hpow : R ^ 3 ≤ survival p i ^ 3 := by
-    rw [← survival_succ]
-    exact hk.trans (survival_antitone p hp hp' (by omega : i + 1 ≤ k))
+private theorem q87 (R p : ℝ) (hR : R ∈ Set.Icc (89 / 100) (9 / 10))
+    (hzero : q58 R = 0) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (i k : ℕ) (hik : i < k) (hk : R ^ 3 ≤ q63 p k) :
+    q64 p (i + 2) ≤ q65 p i := by
+  have hpow : R ^ 3 ≤ q63 p i ^ 3 := by
+    rw [← q66]
+    exact hk.trans (q67 p hp hp' (by omega : i + 1 ≤ k))
   have hR₀ : 0 ≤ R := by linarith [hR.1]
-  have hs := survival_mem p hp hp' i
+  have hs := q83 p hp hp' i
   have he := (pow_le_pow_iff_left₀ hR₀ hs.1 (by decide : 3 ≠ 0)).mp hpow
-  have hg := rho_gap_antitone.antitoneOn ⟨hR₀, hR.2.trans (by norm_num)⟩ hs he
+  have hg := q60.antitoneOn ⟨hR₀, hR.2.trans (by norm_num)⟩ hs he
   rw [hzero] at hg
   have hsign := div_nonpos_of_nonpos_of_nonneg hg (by positivity : 0 ≤ (3 : ℝ)^i)
-  rw [← atTwoThree_atFour_gap] at hsign
+  rw [← q72] at hsign
   exact sub_nonpos.mp hsign
 
-private theorem minimum_atThree (L R p : ℝ) (k : ℕ)
-    (hL : L ∈ Set.Icc (87 / 100) (88 / 100)) (hlambda : lambdaGap L = 0)
-    (hR : R ∈ Set.Icc (89 / 100) (9 / 10)) (hρ : rhoGap R = 0)
+private theorem q88 (L R p : ℝ) (k : ℕ)
+    (hL : L ∈ Set.Icc (87 / 100) (88 / 100)) (hlambda : q57 L = 0)
+    (hR : R ∈ Set.Icc (89 / 100) (9 / 10)) (hρ : q58 R = 0)
     (hp : 0 ≤ p) (hp' : p ≤ 1)
-    (hk : criticalSurvival ≤ survival p k) (hk' : survival p k ≤ L)
-    (hprev : k = 0 ∨ R ^ 3 ≤ survival p k) :
-    (∀ i, atThree p (k + 1) ≤ atThree p i) ∧
-      ∀ i, atThree p (k + 1) ≤ atFour p i := by
-  have hafter : survival p (k + 1) ≤ criticalSurvival := by
-    rw [survival_succ]
-    have h := pow_le_pow_left₀ (survival_mem p hp hp' k).1
+    (hk : q73 ≤ q63 p k) (hk' : q63 p k ≤ L)
+    (hprev : k = 0 ∨ R ^ 3 ≤ q63 p k) :
+    (∀ i, q64 p (k + 1) ≤ q64 p i) ∧
+      ∀ i, q64 p (k + 1) ≤ q65 p i := by
+  have hafter : q63 p (k + 1) ≤ q73 := by
+    rw [q66]
+    have h := pow_le_pow_left₀ (q83 p hp hp' k).1
       (hk'.trans hL.2) 3
     norm_num at h
-    linarith [criticalSurvival_bounds.1]
-  have ht (i : ℕ) : atThree p (k + 1) ≤ atThree p i := by
+    linarith [q74.1]
+  have ht (i : ℕ) : q64 p (k + 1) ≤ q64 p i := by
     by_cases hi : i ≤ k + 1
-    · exact atThree_before p hp hp' k hk i hi
-    · exact atThree_after p hp hp' (k + 1) hafter i (by omega)
+    · exact q84 p hp hp' k hk i hi
+    · exact q85 p hp hp' (k + 1) hafter i (by omega)
   refine ⟨ht, fun i => ?_⟩
   by_cases hi : i < k
-  · have hpv : R ^ 3 ≤ survival p k := hprev.resolve_left (by omega)
-    exact (ht (i + 2)).trans (atFour_earlier R p hR hρ hp hp' i k hi hpv)
-  · have hi' : survival p i ≤ L := (survival_antitone p hp hp' (by omega : k ≤ i)).trans hk'
-    exact (le_min (ht i) (ht (i + 1))).trans (atFour_ge_min L p hL hlambda hp hp' i hi')
+  · have hpv : R ^ 3 ≤ q63 p k := hprev.resolve_left (by omega)
+    exact (ht (i + 2)).trans (q87 R p hR hρ hp hp' i k hi hpv)
+  · have hi' : q63 p i ≤ L := (q67 p hp hp' (by omega : k ≤ i)).trans hk'
+    exact (le_min (ht i) (ht (i + 1))).trans (q86 L p hL hlambda hp hp' i hi')
 
-private theorem minimum_atFour (L R p : ℝ) (k : ℕ)
-    (hL : L ∈ Set.Icc (87 / 100) (88 / 100)) (hlambda : lambdaGap L = 0)
-    (hR : R ∈ Set.Icc (89 / 100) (9 / 10)) (hρ : rhoGap R = 0)
-    (hp : 0 ≤ p) (hp' : p ≤ 1) (hk : L ≤ survival p k) (hk' : survival p k ≤ R) :
-    (∀ i, atFour p k ≤ atThree p i) ∧ ∀ i, atFour p k ≤ atFour p i := by
+private theorem q89 (L R p : ℝ) (k : ℕ)
+    (hL : L ∈ Set.Icc (87 / 100) (88 / 100)) (hlambda : q57 L = 0)
+    (hR : R ∈ Set.Icc (89 / 100) (9 / 10)) (hρ : q58 R = 0)
+    (hp : 0 ≤ p) (hp' : p ≤ 1) (hk : L ≤ q63 p k) (hk' : q63 p k ≤ R) :
+    (∀ i, q65 p k ≤ q64 p i) ∧ ∀ i, q65 p k ≤ q65 p i := by
   have hR₀ : 0 ≤ R := by linarith [hR.1]
   have hRpow : R ^ 3 ≤ L := by
     have h := pow_le_pow_left₀ hR₀ hR.2 3
     norm_num at h
     linarith [hL.1]
-  have hs := survival_mem p hp hp' k
-  have hg := lambdaGap_from_above L _ hL hlambda hk hs.2
+  have hs := q83 p hp hp' k
+  have hg := q77 L _ hL hlambda hk hs.2
   have hsg := div_nonneg hg (by positivity : 0 ≤ (3 : ℝ)^k)
-  rw [← atThree_atFour_gap] at hsg
-  have hfirst : atFour p k ≤ atThree p (k + 1) := sub_nonneg.mp hsg
-  have hsecond : atFour p k ≤ atThree p (k + 2) := by
-    have h := rho_gap_antitone.antitoneOn hs ⟨hR₀, hR.2.trans (by norm_num)⟩ hk'
+  rw [← q71] at hsg
+  have hfirst : q65 p k ≤ q64 p (k + 1) := sub_nonneg.mp hsg
+  have hsecond : q65 p k ≤ q64 p (k + 2) := by
+    have h := q60.antitoneOn hs ⟨hR₀, hR.2.trans (by norm_num)⟩ hk'
     rw [hρ] at h
     have hsign := div_nonneg h (by positivity : 0 ≤ (3 : ℝ)^k)
-    rw [← atTwoThree_atFour_gap] at hsign
+    rw [← q72] at hsign
     exact sub_nonneg.mp hsign
-  have hc : criticalSurvival ≤ survival p k := by linarith [criticalSurvival_bounds.2, hL.1]
-  have hafter : survival p (k + 2) ≤ criticalSurvival := by
-    rw [show k + 2 = (k + 1) + 1 by omega, survival_succ, survival_succ, ← pow_mul]
-    change survival p k ^ (9 : ℕ) ≤ criticalSurvival
+  have hc : q73 ≤ q63 p k := by linarith [q74.2, hL.1]
+  have hafter : q63 p (k + 2) ≤ q73 := by
+    rw [show k + 2 = (k + 1) + 1 by omega, q66, q66, ← pow_mul]
+    change q63 p k ^ (9 : ℕ) ≤ q73
     have h := pow_le_pow_left₀ hs.1 (hk'.trans hR.2) (3 * 3)
     norm_num at h
-    linarith [criticalSurvival_bounds.1]
-  have ht (i : ℕ) : atFour p k ≤ atThree p i := by
+    linarith [q74.1]
+  have ht (i : ℕ) : q65 p k ≤ q64 p i := by
     by_cases hi : i ≤ k + 1
-    · exact hfirst.trans (atThree_before p hp hp' k hc i hi)
-    · exact hsecond.trans (atThree_after p hp hp' (k + 2) hafter i (by omega))
+    · exact hfirst.trans (q84 p hp hp' k hc i hi)
+    · exact hsecond.trans (q85 p hp hp' (k + 2) hafter i (by omega))
   refine ⟨ht, fun i => ?_⟩
   rcases lt_trichotomy i k with hi | rfl | hi
-  · exact (ht (i + 2)).trans (atFour_earlier R p hR hρ hp hp' i k hi (hRpow.trans hk))
+  · exact (ht (i + 2)).trans (q87 R p hR hρ hp hp' i k hi (hRpow.trans hk))
   · exact le_rfl
-  · have hi' : survival p i ≤ L := by
-      have h := survival_antitone p hp hp' (by omega : k + 1 ≤ i)
-      rw [survival_succ] at h
+  · have hi' : q63 p i ≤ L := by
+      have h := q67 p hp hp' (by omega : k + 1 ≤ i)
+      rw [q66] at h
       exact h.trans ((pow_le_pow_left₀ hs.1 hk' 3).trans hRpow)
-    exact (le_min (ht i) (ht (i + 1))).trans (atFour_ge_min L p hL hlambda hp hp' i hi')
+    exact (le_min (ht i) (ht (i + 1))).trans (q86 L p hL hlambda hp hp' i hi')
 
 open Filter
 open scoped Topology
 
-private theorem cut_tendsto (x : ℝ) (hx : 0 < x) : Tendsto (cut x) atTop (𝓝 0) := by
+private theorem q90 (x : ℝ) (hx : 0 < x) : Tendsto (q78 x) atTop (𝓝 0) := by
   have hd : Tendsto (fun k : ℕ => (1 : ℝ) / ((3 ^ k : ℕ) : ℝ)) atTop (𝓝 0) := by
     simpa only [Nat.cast_pow, Nat.cast_ofNat, one_div_pow] using
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 3)
@@ -1770,112 +1770,112 @@ private theorem cut_tendsto (x : ℝ) (hx : 0 < x) : Tendsto (cut x) atTop (𝓝
   change Tendsto (fun k : ℕ => 1 - x ^ (1 / ((3 ^ k : ℕ) : ℝ))) atTop (𝓝 0)
   simpa [Function.comp_def, Real.rpow_zero] using h
 
-private theorem optimal_of_preferred_minimum (p : ℝ) (hp : 0 < p) (hp' : p ≤ threshold)
+private theorem q91 (p : ℝ) (hp : 0 < p) (hp' : p ≤ threshold)
     (s : List ℕ) (hs : Preferred s)
-    (ha : ∀ i, costFrom p 1 s ≤ atThree p i)
-    (hb : ∀ i, costFrom p 1 s ≤ atFour p i) : Optimal p s := by
+    (ha : ∀ i, costFrom p 1 s ≤ q64 p i)
+    (hb : ∀ i, costFrom p 1 s ≤ q65 p i) : Optimal p s := by
   obtain ⟨u, hu, huopt⟩ := exists_optimal_preferred p hp hp'
   have hsu : costFrom p 1 s ≤ costFrom p 1 u := by
     obtain ⟨k, rfl | rfl⟩ := (preferred_iff u).1 hu
     · exact ha (k + 1)
     · exact hb k
-  exact ⟨preferred_bounds s hs, fun t ht => hsu.trans (huopt.2 t ht)⟩
+  exact ⟨q22 s hs, fun t ht => hsu.trans (huopt.2 t ht)⟩
 
 theorem prove_main : type_of% @main := by
   refine ⟨no_pool_optimal, ?_⟩
-  obtain ⟨L, hL, hlambda⟩ := lambda_root
-  obtain ⟨R, hR, hρ⟩ := rho_root
+  obtain ⟨L, hL, hlambda⟩ := q61
+  obtain ⟨R, hR, hρ⟩ := q62
   have hLp : 0 < L := by linarith [hL.1]
   have hL1 : L < 1 := by linarith [hL.2]
   have hRp : 0 < R := by linarith [hR.1]
   have hR1 : R < 1 := by linarith [hR.2]
   have hLR : L < R := by linarith [hL.2, hR.1]
-  have hR3 : criticalSurvival ≤ R ^ 3 ∧ R ^ 3 < L := by
+  have hR3 : q73 ≤ R ^ 3 ∧ R ^ 3 < L := by
     have hl := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 89 / 100) hR.1 3
     have hu := pow_le_pow_left₀ hRp.le hR.2 3
     norm_num at hl hu
-    exact ⟨by linarith [criticalSurvival_bounds.2], by linarith [hL.1]⟩
+    exact ⟨by linarith [q74.2], by linarith [hL.1]⟩
   let rho : ℕ → ℝ := fun
     | 0 => threshold
-    | k + 1 => cut R k
-  let lam : ℕ → ℝ := fun k => cut L (k - 1)
-  have hanchor (k : ℕ) : survival (rho k) k =
-      if k = 0 then criticalSurvival else R ^ 3 := by
+    | k + 1 => q78 R k
+  let lam : ℕ → ℝ := fun k => q78 L (k - 1)
+  have hanchor (k : ℕ) : q63 (rho k) k =
+      if k = 0 then q73 else R ^ 3 := by
     cases k with
-    | zero => simp [rho, survival, threshold, criticalSurvival]
+    | zero => simp [rho, q63, threshold, q73]
     | succ k =>
-      have h : survival (cut R k) (k + 1) = R ^ 3 := by
-        rw [survival_succ, survival_cut R hRp.le]
+      have h : q63 (q78 R k) (k + 1) = R ^ 3 := by
+        rw [q66, q80 R hRp.le]
       simpa [rho] using h
   have hρc (k : ℕ) : rho k ≤ threshold := by
     cases k with
     | zero => rfl
     | succ k =>
-      change cut R k ≤ threshold
-      have h1 := (cut_range R hRp hR1 k).2
+      change q78 R k ≤ threshold
+      have h1 := (q79 R hRp hR1 k).2
       have h2 : threshold ≤ 1 := by linarith [threshold_lt_31_percent]
-      apply (survival_le_iff threshold (cut R k) h2 h1.le k).1
-      rw [survival_cut R hRp.le]
-      have hbase : survival threshold 0 = criticalSurvival := by
-        simp [survival, threshold, criticalSurvival]
+      apply (q81 threshold (q78 R k) h2 h1.le k).1
+      rw [q80 R hRp.le]
+      have hbase : q63 threshold 0 = q73 := by
+        simp [q63, threshold, q73]
       have hcrit : (0 : ℝ) ≤ threshold := by
-        change 0 ≤ 1 - criticalSurvival
-        linarith [criticalSurvival_bounds.2]
-      exact (survival_antitone threshold hcrit h2 (Nat.zero_le k)).trans
-        (by rw [hbase]; linarith [criticalSurvival_bounds.2, hR.1])
+        change 0 ≤ 1 - q73
+        linarith [q74.2]
+      exact (q67 threshold hcrit h2 (Nat.zero_le k)).trans
+        (by rw [hbase]; linarith [q74.2, hR.1])
   have ht : Tendsto rho atTop (𝓝 0) := by
     apply (tendsto_add_atTop_iff_nat (f := rho) 1).1
-    exact cut_tendsto R hRp
+    exact q90 R hRp
   refine ⟨rho, lam, rfl, ht, fun k => ?_⟩
-  have hlp : 0 < lam (k + 1) := (cut_range L hLp hL1 k).1
-  have hlambda1 : lam (k + 1) < 1 := (cut_range L hLp hL1 k).2
-  have hρp : 0 < rho (k + 1) := (cut_range R hRp hR1 k).1
+  have hlp : 0 < lam (k + 1) := (q79 L hLp hL1 k).1
+  have hlambda1 : lam (k + 1) < 1 := (q79 L hLp hL1 k).2
+  have hρp : 0 < rho (k + 1) := (q79 R hRp hR1 k).1
   have hρ1 (j : ℕ) : rho j ≤ 1 := (hρc j).trans threshold_lt_31_percent.le |>.trans (by norm_num)
-  have hsmall : rho (k + 1) < lam (k + 1) := cut_order L R hLp.le hLR k
-  have hsurvL : survival (lam (k + 1)) k = L := survival_cut L hLp.le k
-  have hsurvR : survival (rho (k + 1)) k = R := survival_cut R hRp.le k
+  have hsmall : rho (k + 1) < lam (k + 1) := q82 L R hLp.le hLR k
+  have hsurvL : q63 (lam (k + 1)) k = L := q80 L hLp.le k
+  have hsurvR : q63 (rho (k + 1)) k = R := q80 R hRp.le k
   have hbig : lam (k + 1) < rho k := by
     by_contra! hn
-    have h := (survival_le_iff (lam (k + 1)) (rho k) hlambda1.le (hρ1 k) k).2 hn
+    have h := (q81 (lam (k + 1)) (rho k) hlambda1.le (hρ1 k) k).2 hn
     rw [hsurvL, hanchor] at h
     split at h
-    · linarith [criticalSurvival_bounds.2, hL.1]
+    · linarith [q74.2, hL.1]
     · exact not_le_of_gt hR3.2 h
   refine ⟨hρp, hsmall, hbig, ?_, ?_, ?_, ?_⟩
-  · have h := atThree_atFour_gap (lam (k + 1)) k
+  · have h := q71 (lam (k + 1)) k
     rw [hsurvL, hlambda, zero_div] at h
     exact sub_eq_zero.mp h
-  · have h := atTwoThree_atFour_gap (rho (k + 1)) k
+  · have h := q72 (rho (k + 1)) k
     rw [hsurvR, hρ, zero_div] at h
     exact sub_eq_zero.mp h
   · intro p hp₀ hp₁
     have hp : 0 < p := hlp.trans_le hp₀
     have htop : p ≤ threshold := hp₁.trans (hρc k)
     have hp' : p ≤ 1 := hp₁.trans (hρ1 k)
-    have hlo := (survival_le_iff (rho k) p (hρ1 k) hp' k).2 hp₁
-    have hhi := (survival_le_iff p (lam (k + 1)) hp' hlambda1.le k).2 hp₀
+    have hlo := (q81 (rho k) p (hρ1 k) hp' k).2 hp₁
+    have hhi := (q81 p (lam (k + 1)) hp' hlambda1.le k).2 hp₀
     rw [hsurvL] at hhi
     rw [hanchor] at hlo
-    have hcrit : criticalSurvival ≤ survival p k := by
+    have hcrit : q73 ≤ q63 p k := by
       split at hlo
       · exact hlo
       · exact hR3.1.trans hlo
-    have hprev : k = 0 ∨ R ^ 3 ≤ survival p k := by
+    have hprev : k = 0 ∨ R ^ 3 ≤ q63 p k := by
       split at hlo
       · exact Or.inl ‹k = 0›
       · exact Or.inr hlo
-    obtain ⟨ha, hb⟩ := minimum_atThree L R p k hL hlambda hR hρ hp.le hp' hcrit hhi hprev
-    exact optimal_of_preferred_minimum p hp htop _ ((preferred_iff _).2 ⟨k, Or.inl rfl⟩) ha hb
+    obtain ⟨ha, hb⟩ := q88 L R p k hL hlambda hR hρ hp.le hp' hcrit hhi hprev
+    exact q91 p hp htop _ ((preferred_iff _).2 ⟨k, Or.inl rfl⟩) ha hb
   · intro p hp₀ hp₁
     have hp : 0 < p := hρp.trans_le hp₀
     have htop : p ≤ threshold := hp₁.trans (hbig.le.trans (hρc k))
     have hp' : p ≤ 1 := hp₁.trans hlambda1.le
-    have hlo := (survival_le_iff (lam (k + 1)) p hlambda1.le hp' k).2 hp₁
-    have hhi := (survival_le_iff p (rho (k + 1)) hp' (hρ1 (k + 1)) k).2 hp₀
+    have hlo := (q81 (lam (k + 1)) p hlambda1.le hp' k).2 hp₁
+    have hhi := (q81 p (rho (k + 1)) hp' (hρ1 (k + 1)) k).2 hp₀
     rw [hsurvL] at hlo
     rw [hsurvR] at hhi
-    obtain ⟨ha, hb⟩ := minimum_atFour L R p k hL hlambda hR hρ hp.le hp' hlo hhi
-    exact optimal_of_preferred_minimum p hp htop _ ((preferred_iff _).2 ⟨k, Or.inr rfl⟩) ha hb
+    obtain ⟨ha, hb⟩ := q89 L R p k hL hlambda hR hρ hp.le hp' hlo hhi
+    exact q91 p hp htop _ ((preferred_iff _).2 ⟨k, Or.inr rfl⟩) ha hb
 
 end OMA.S_arxiv_2005_13650
 
