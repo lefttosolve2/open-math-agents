@@ -59,72 +59,7 @@ theorem isSum3Sq_of_core
         rwa [show ((k : ℤ)) ^ 2 * (m : ℤ) = ((n : ℕ) : ℤ) by
           rw [← hmk]; push_cast; ring] at this
 end ThreeSquares
-namespace Dirichlet
-
 open Finset Function
-
-theorem exists_prime_with_residues (n : ℕ) (hn : Squarefree n)
-    (hodd : ¬ 2 ∣ n) (hpos : 0 < n) (c : ZMod 8) (hc : IsUnit c)
-    (b : ∀ i : n.primeFactors, ZMod (i : ℕ)) (hb : ∀ i, b i ≠ 0) (N₀ : ℕ) :
-    ∃ q : ℕ, q.Prime ∧ N₀ < q ∧ (q : ZMod 8) = c ∧
-      ∀ i : n.primeFactors, (q : ZMod (i : ℕ)) = b i := by
-  classical
-  have hprime : ∀ i : n.primeFactors, Nat.Prime (i : ℕ) := fun i =>
-    Nat.prime_of_mem_primeFactors i.2
-  set a : n.primeFactors → ℕ := fun i => (i : ℕ) with ha
-  have hprod : ∏ i, a i = n := by
-    rw [ha]
-    calc (∏ i : n.primeFactors, ((i : ℕ) : ℕ))
-        = ∏ p ∈ n.primeFactors, p :=
-          Finset.prod_coe_sort n.primeFactors (fun p => p)
-      _ = n := Nat.prod_primeFactors_of_squarefree hn
-  have hcop : Pairwise (Nat.Coprime on a) := by
-    intro i j hij
-    have hne : (i : ℕ) ≠ (j : ℕ) := fun hc' => hij (Subtype.ext hc')
-    exact (Nat.coprime_primes (hprime i) (hprime j)).mpr hne
-  have h8P : Nat.Coprime 8 (∏ i, a i) := by
-    rw [hprod]
-    have h2 : Nat.Coprime 2 n := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd
-    have := h2.pow_left 3
-    norm_num at this
-    exact this
-  haveI : NeZero (8 * ∏ i, a i) :=
-    ⟨by rw [hprod]; exact Nat.mul_ne_zero (by norm_num) hpos.ne'⟩
-  set eP := ZMod.prodEquivPi a hcop with heP
-  set e2 := ZMod.chineseRemainder h8P with he2
-  set β : ZMod (∏ i, a i) := eP.symm b with hβ
-  set α : ZMod (8 * ∏ i, a i) := e2.symm (c, β) with hα
-  have hunitβ : IsUnit β := by
-    refine IsUnit.map eP.symm ?_
-    rw [Pi.isUnit_iff]
-    intro i
-    haveI : Fact (Nat.Prime (i : ℕ)) := ⟨hprime i⟩
-    exact isUnit_iff_ne_zero.mpr (hb i)
-  have hunitα : IsUnit α := by
-    refine IsUnit.map e2.symm ?_
-    rw [Prod.isUnit_iff]
-    exact ⟨hc, hunitβ⟩
-  obtain ⟨q, hqgt, hqp, hqeq⟩ :=
-    Nat.forall_exists_prime_gt_and_eq_mod hunitα N₀
-  refine ⟨q, hqp, hqgt, ?_, ?_⟩
-  all_goals
-    have hsplit : ((q : ZMod 8), (q : ZMod (∏ i, a i))) = (c, β) := by
-      have h1 : e2 ((q : ℕ) : ZMod (8 * ∏ i, a i)) = (c, β) := by
-        rw [hqeq, hα, RingEquiv.apply_symm_apply]
-      rw [map_natCast] at h1
-      rw [← h1, Prod.ext_iff]
-      exact ⟨(Prod.fst_natCast q).symm, (Prod.snd_natCast q).symm⟩
-  · exact (Prod.mk.injEq _ _ _ _).mp hsplit |>.1
-  · intro i
-    have hβq : (q : ZMod (∏ i, a i)) = β :=
-      (Prod.mk.injEq _ _ _ _).mp hsplit |>.2
-    have h2 : eP ((q : ℕ) : ZMod (∏ i, a i)) = b := by
-      rw [hβq, hβ, RingEquiv.apply_symm_apply]
-    rw [map_natCast] at h2
-    have := congrFun h2 i
-    simpa using this
-
-end Dirichlet
 
 namespace Ankeny
 
@@ -408,13 +343,16 @@ theorem core_of_minkowski_point
     exact_mod_cast congrArg (Nat.cast : ℕ → ℤ) hXY
   linarith [hv, hvXY]
 
+private lemma coprime_two {m : ℕ} (h : ¬ 2 ∣ m) : Nat.Coprime 2 m :=
+  (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h
+
 theorem exists_prime_delta (m₀ : ℕ) (hm₀ : 0 < m₀) (hodd : ¬ 2 ∣ m₀)
     (δ : ℕ) (hδ : δ = 1 ∨ δ = 2) (r : ℕ) (hr : r = 1 ∨ r = 5) (N₀ : ℕ) :
     ∃ q : ℕ, q.Prime ∧ N₀ < q ∧ q % 8 = r ∧ (m₀ : ℤ) ∣ (δ : ℤ) * q + 1 := by
   haveI : NeZero m₀ := ⟨hm₀.ne'⟩
   haveI : NeZero (8 * m₀) := ⟨by positivity⟩
   have h8m : Nat.Coprime 8 m₀ := by
-    have h2 : Nat.Coprime 2 m₀ := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd
+    have h2 : Nat.Coprime 2 m₀ := coprime_two hodd
     have h8 := h2.pow_left 3
     norm_num at h8
     exact h8
@@ -423,7 +361,7 @@ theorem exists_prime_delta (m₀ : ℕ) (hm₀ : 0 < m₀) (hodd : ¬ 2 ∣ m₀
     · simp
     · rw [Nat.cast_ofNat]
       refine (ZMod.isUnit_iff_coprime 2 m₀).mpr ?_
-      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd
+      exact coprime_two hodd
   have hru : IsUnit ((r : ℕ) : ZMod 8) := by
     rcases hr with h1 | h1 <;> subst h1
     · simp
@@ -486,7 +424,7 @@ theorem jacobi_chain_odd {m : ℕ} (hm2 : m % 2 = 1)
     rcases hδcase with ⟨h6, _⟩ | ⟨h6, _⟩ <;> subst h6
     · simp
     · have hcop : Nat.Coprime 2 m :=
-        (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega)
+        coprime_two (by omega)
       simpa [Int.gcd] using hcop
   have h4 : J(((δ : ℕ) : ℤ) | m) * J(((q : ℕ) : ℤ) | m) = J((-1 : ℤ) | m) := by
     rw [← jacobiSym.mul_left]
@@ -606,7 +544,7 @@ theorem exists_b_h' {m q : ℕ} [Fact q.Prime] (hqodd : q % 2 = 1)
     have hcop : IsCoprime (2 : ℤ) (q : ℤ) := by
       rw [Int.isCoprime_iff_gcd_eq_one]
       have hc : Nat.Coprime 2 q :=
-        (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega)
+        coprime_two (by omega)
       simpa [Int.gcd] using hc
     obtain ⟨h', hh'⟩ := hcop.mul_dvd h2b hqb
     refine ⟨b, h', ?_⟩
@@ -654,7 +592,7 @@ theorem exists_ankeny_data {m : ℕ} (hm : 0 < m)
     have hδm : Nat.Coprime δN m := by
       rcases hδN12 with h1 | h1 <;> rw [h1]
       · exact Nat.coprime_one_left m
-      · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega)
+      · exact coprime_two (by omega)
     have hcm : IsCoprime ((δN : ℤ) * q) ((m : ℕ) : ℤ) := by
       rw [Int.isCoprime_iff_gcd_eq_one]
       have hcast : ((δN : ℤ) * q) = (((δN * q : ℕ)) : ℤ) := by push_cast; ring
@@ -711,7 +649,7 @@ theorem exists_ankeny_data {m : ℕ} (hm : 0 < m)
       have hcop2 : IsCoprime (2 : ℤ) ((m / 2 : ℕ) : ℤ) := by
         rw [Int.isCoprime_iff_gcd_eq_one,
           show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, Int.gcd_natCast_natCast]
-        exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by omega)
+        exact coprime_two (by omega)
       have hmul := hcop2.mul_dvd h2d hres'
       have hmcast : ((m : ℕ) : ℤ) = 2 * ((m / 2 : ℕ) : ℤ) := by
         push_cast
