@@ -12,7 +12,7 @@ namespace OMA.P_mo_400956
 
 open OMA.S_mo_400956
 
-private lemma sum_two_ite {n : ℕ} {R : Type*} [CommRing R] (a b : Fin n) (hab : a ≠ b)
+private lemma H {n : ℕ} {R : Type*} [CommRing R] (a b : Fin n) (hab : a ≠ b)
     (c1 c2 : R) (f : Fin n → R) :
     (∑ r : Fin n, (if r = a then c1 else if r = b then c2 else 0) * f r) =
       c1 * f a + c2 * f b := by
@@ -27,109 +27,109 @@ private lemma sum_two_ite {n : ℕ} {R : Type*} [CommRing R] (a b : Fin n) (hab 
       · simp [ha, hb]
   simp_rw [h1, Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
 
-private def gramA (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+private def Q (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => if i = j then 2 else if i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 then -1 else 0
 
-private lemma gramA_submatrix_zero (n : ℕ) :
-    (gramA (n + 1)).submatrix Fin.succ (0 : Fin (n + 1)).succAbove = gramA n := by
+private lemma o (n : ℕ) :
+    (Q (n + 1)).submatrix Fin.succ (0 : Fin (n + 1)).succAbove = Q n := by
   ext i j
-  simp [gramA, Fin.succAbove_zero]
+  simp [Q, Fin.succAbove_zero]
 
-private lemma det_gramA (n : ℕ) : (gramA n).det = (n : ℝ) + 1 := by
+private lemma Q4 (n : ℕ) : (Q n).det = (n : ℝ) + 1 := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases n with _ | _ | n
-    · simp [gramA]
-    · simp [gramA]; norm_num
-    · rw [Matrix.det_succ_row_zero (gramA (n + 2))]
-      have h0 : (-1 : ℝ) ^ (0 : ℕ) * gramA (n + 2) 0 0 *
-          ((gramA (n + 2)).submatrix Fin.succ (0 : Fin (n + 2)).succAbove).det =
+    · simp [Q]
+    · simp [Q]; norm_num
+    · rw [Matrix.det_succ_row_zero (Q (n + 2))]
+      have h0 : (-1 : ℝ) ^ (0 : ℕ) * Q (n + 2) 0 0 *
+          ((Q (n + 2)).submatrix Fin.succ (0 : Fin (n + 2)).succAbove).det =
           2 * ((n : ℝ) + 2) := by
-        rw [gramA_submatrix_zero (n + 1), ih (n + 1) (by omega)]
-        simp [gramA]
+        rw [o (n + 1), ih (n + 1) (by omega)]
+        simp [Q]
         ring
-      have h1 : (-1 : ℝ) ^ (1 : ℕ) * gramA (n + 2) 0 1 *
-          ((gramA (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove).det =
+      have h1 : (-1 : ℝ) ^ (1 : ℕ) * Q (n + 2) 0 1 *
+          ((Q (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove).det =
           -((n : ℝ) + 1) := by
         let B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-          (gramA (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove
+          (Q (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove
         have hBdet : B.det = -((n : ℝ) + 1) := by
           rw [Matrix.det_succ_column_zero B]
           have hB0 : (-1 : ℝ) ^ (0 : ℕ) * B 0 0 *
               (B.submatrix (0 : Fin (n + 1)).succAbove Fin.succ).det = -((n : ℝ) + 1) := by
-            have hBsub : B.submatrix (0 : Fin (n + 1)).succAbove Fin.succ = gramA n := by
+            have hBsub : B.submatrix (0 : Fin (n + 1)).succAbove Fin.succ = Q n := by
               ext i j
-              simp only [B, gramA, Matrix.submatrix_apply, Matrix.of_apply, Fin.succAbove_zero,
+              simp only [B, Q, Matrix.submatrix_apply, Matrix.of_apply, Fin.succAbove_zero,
                 Fin.succAbove]
               split_ifs <;> simp_all [Fin.ext_iff]
             rw [hBsub, ih n (by omega)]
-            have hB00 : B 0 0 = -1 := by simp [B, gramA, Fin.succAbove]
+            have hB00 : B 0 0 = -1 := by simp [B, Q, Fin.succAbove]
             rw [hB00]
             ring
           have hBr : ∀ r : Fin n, (-1 : ℝ) ^ (r.succ : ℕ) * B r.succ 0 *
               (B.submatrix r.succ.succAbove Fin.succ).det = 0 := by
             intro r
-            have hBr0 : B r.succ 0 = 0 := by simp [B, gramA, Fin.succAbove]
+            have hBr0 : B r.succ 0 = 0 := by simp [B, Q, Fin.succAbove]
             rw [hBr0, mul_zero, zero_mul]
           rw [Fin.sum_univ_succ, Finset.sum_eq_zero (fun r _ => hBr r), add_zero]
           exact hB0
-        have hg01 : gramA (n + 2) 0 1 = -1 := by simp [gramA, Fin.ext_iff]
-        change (-1 : ℝ) ^ (1 : ℕ) * gramA (n + 2) 0 1 * B.det = -((n : ℝ) + 1)
+        have hg01 : Q (n + 2) 0 1 = -1 := by simp [Q, Fin.ext_iff]
+        change (-1 : ℝ) ^ (1 : ℕ) * Q (n + 2) 0 1 * B.det = -((n : ℝ) + 1)
         rw [hg01, hBdet]
         ring
-      have hr : ∀ j : Fin n, (-1 : ℝ) ^ (j.succ.succ : ℕ) * gramA (n + 2) 0 j.succ.succ *
-          ((gramA (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det = 0 := by
+      have hr : ∀ j : Fin n, (-1 : ℝ) ^ (j.succ.succ : ℕ) * Q (n + 2) 0 j.succ.succ *
+          ((Q (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det = 0 := by
         intro j
-        have hg : gramA (n + 2) 0 j.succ.succ = 0 := by simp [gramA, Fin.ext_iff]
+        have hg : Q (n + 2) 0 j.succ.succ = 0 := by simp [Q, Fin.ext_iff]
         rw [hg, mul_zero, zero_mul]
       rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
       have hsum : ∑ j : Fin n, (-1 : ℝ) ^ ((j.succ.succ : Fin (n + 2)) : ℕ) *
-          gramA (n + 2) 0 j.succ.succ *
-          ((gramA (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det = 0 :=
+          Q (n + 2) 0 j.succ.succ *
+          ((Q (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det = 0 :=
         Finset.sum_eq_zero fun j _ => hr j
       calc
-        (-1 : ℝ) ^ (0 : ℕ) * gramA (n + 2) 0 0 *
-            ((gramA (n + 2)).submatrix Fin.succ (0 : Fin (n + 2)).succAbove).det +
-          ((-1 : ℝ) ^ (1 : ℕ) * gramA (n + 2) 0 1 *
-            ((gramA (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove).det +
-          ∑ j : Fin n, (-1 : ℝ) ^ ((j.succ.succ : Fin (n + 2)) : ℕ) * gramA (n + 2) 0 j.succ.succ *
-            ((gramA (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det)
+        (-1 : ℝ) ^ (0 : ℕ) * Q (n + 2) 0 0 *
+            ((Q (n + 2)).submatrix Fin.succ (0 : Fin (n + 2)).succAbove).det +
+          ((-1 : ℝ) ^ (1 : ℕ) * Q (n + 2) 0 1 *
+            ((Q (n + 2)).submatrix Fin.succ (1 : Fin (n + 2)).succAbove).det +
+          ∑ j : Fin n, (-1 : ℝ) ^ ((j.succ.succ : Fin (n + 2)) : ℕ) * Q (n + 2) 0 j.succ.succ *
+            ((Q (n + 2)).submatrix Fin.succ j.succ.succ.succAbove).det)
           = 2 * ((n : ℝ) + 2) + (-((n : ℝ) + 1) + 0) := by rw [h0, h1, hsum]
         _ = (↑(n + 2) : ℝ) + 1 := by push_cast; ring
 
-private noncomputable def vecA (n : ℕ) (i : Fin n) : EuclideanSpace ℝ (Fin (n + 1)) :=
+private noncomputable def C (n : ℕ) (i : Fin n) : EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 fun k : Fin (n + 1) =>
     if k = ⟨i.1, by omega⟩ then 1 else if k = ⟨i.1 + 1, by omega⟩ then -1 else 0
 
-private lemma vecA_mem (n : ℕ) (i : Fin n) : vecA n i ∈ rootA n := by
+private lemma K (n : ℕ) (i : Fin n) : C n i ∈ rootA n := by
   refine ⟨fun k => if k = ⟨i.1, by omega⟩ then 1 else if k = ⟨i.1 + 1, by omega⟩ then -1 else 0,
-    fun k => by simp [vecA], ?_⟩
+    fun k => by simp [C], ?_⟩
   have hne : (⟨i.1, by omega⟩ : Fin (n + 1)) ≠ ⟨i.1 + 1, by omega⟩ := by simp [Fin.ext_iff]
-  have h := sum_two_ite ⟨i.1, by omega⟩ ⟨i.1 + 1, by omega⟩ hne (1 : ℤ) (-1) (fun _ => 1)
+  have h := H ⟨i.1, by omega⟩ ⟨i.1 + 1, by omega⟩ hne (1 : ℤ) (-1) (fun _ => 1)
   simpa using h
 
-private lemma inner_vecA (n : ℕ) (i j : Fin n) :
-    @inner ℝ _ _ (vecA n i) (vecA n j) = gramA n i j := by
+private lemma S (n : ℕ) (i j : Fin n) :
+    @inner ℝ _ _ (C n i) (C n j) = Q n i j := by
   rw [PiLp.inner_apply]
   have hne : (⟨i.1, by omega⟩ : Fin (n + 1)) ≠ ⟨i.1 + 1, by omega⟩ := by simp [Fin.ext_iff]
-  have hpt : ∀ k : Fin (n + 1), inner ℝ ((vecA n i).ofLp k) ((vecA n j).ofLp k) =
+  have hpt : ∀ k : Fin (n + 1), inner ℝ ((C n i).ofLp k) ((C n j).ofLp k) =
       (if k = ⟨i.1, by omega⟩ then (1 : ℝ) else if k = ⟨i.1 + 1, by omega⟩ then -1 else 0) *
-      ((vecA n j).ofLp k) := by
+      ((C n j).ofLp k) := by
     intro k
-    simp [vecA, RCLike.inner_apply, mul_comm]
-  simp_rw [hpt, sum_two_ite ⟨i.1, by omega⟩ ⟨i.1 + 1, by omega⟩ hne (1 : ℝ) (-1)]
-  simp only [vecA, PiLp.toLp_apply, gramA, Matrix.of_apply, Fin.ext_iff]
+    simp [C, RCLike.inner_apply, mul_comm]
+  simp_rw [hpt, H ⟨i.1, by omega⟩ ⟨i.1 + 1, by omega⟩ hne (1 : ℝ) (-1)]
+  simp only [C, PiLp.toLp_apply, Q, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;> simp_all <;> try omega
   · ring
 
-private def matD (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+private def G (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun r j =>
     if hj : j.1 + 1 < n then
       if r = j then 1 else if r = ⟨j.1 + 1, hj⟩ then -1 else 0
     else
       if r.1 + 2 = n then 1 else if r.1 + 1 = n then 1 else 0
 
-private lemma det_matD (n : ℕ) (hn : 2 ≤ n) : (matD n).det = 2 := by
+private lemma T (n : ℕ) (hn : 2 ≤ n) : (G n).det = 2 := by
   let L : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i r => if r ≤ i then 1 else 0
   have hL_tri : L.IsLowerTriangular := fun i r hir => by
     have hlt : i < r := hir
@@ -137,12 +137,12 @@ private lemma det_matD (n : ℕ) (hn : 2 ≤ n) : (matD n).det = 2 := by
   have hL_det : L.det = 1 := by
     rw [Matrix.det_of_isLowerTriangular L hL_tri]
     exact Finset.prod_eq_one fun i _ => by simp [L]
-  let U := L * matD n
+  let U := L * G n
   have hU_entry : ∀ i j : Fin n, U i j =
       if j.1 + 1 < n then (if i = j then 1 else 0)
       else (if i.1 + 2 = n then 1 else if i.1 + 1 = n then 2 else 0) := by
     intro i j
-    simp only [U, Matrix.mul_apply, L, matD, Matrix.of_apply]
+    simp only [U, Matrix.mul_apply, L, G, Matrix.of_apply]
     by_cases hj : j.1 + 1 < n
     · simp only [hj, ↓reduceDIte, ↓reduceIte]
       have hne : j ≠ ⟨j.1 + 1, hj⟩ := by simp [Fin.ext_iff]
@@ -150,7 +150,7 @@ private lemma det_matD (n : ℕ) (hn : 2 ≤ n) : (matD n).det = 2 := by
           (if r ≤ i then (1 : ℝ) else 0) * (if r = j then 1 else if r = ⟨j.1 + 1, hj⟩ then -1 else 0) =
           (if r = j then (1 : ℝ) else if r = ⟨j.1 + 1, hj⟩ then -1 else 0) *
             (if r ≤ i then 1 else 0) := fun r => mul_comm _ _
-      simp_rw [hpt, sum_two_ite j ⟨j.1 + 1, hj⟩ hne (1 : ℝ) (-1) (fun r => if r ≤ i then 1 else 0)]
+      simp_rw [hpt, H j ⟨j.1 + 1, hj⟩ hne (1 : ℝ) (-1) (fun r => if r ≤ i then 1 else 0)]
       by_cases hij : i = j
       · subst hij; simp [Fin.le_def]
       · simp only [Fin.ext_iff, Fin.le_def] at hij ⊢
@@ -168,7 +168,7 @@ private lemma det_matD (n : ℕ) (hn : 2 ≤ n) : (matD n).det = 2 := by
         have h1 : (r.1 + 2 = n) ↔ (r = ⟨n - 2, by omega⟩) := by simp [Fin.ext_iff]; omega
         have h2 : (r.1 + 1 = n) ↔ (r = ⟨n - 1, by omega⟩) := by simp [Fin.ext_iff]; omega
         simp [h1, h2]
-      simp_rw [hpt, sum_two_ite ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ hne (1 : ℝ) 1
+      simp_rw [hpt, H ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ hne (1 : ℝ) 1
         (fun r => if r ≤ i then 1 else 0)]
       simp only [Fin.le_def]
       split_ifs <;> norm_num <;> omega
@@ -192,21 +192,21 @@ private lemma det_matD (n : ℕ) (hn : 2 ≤ n) : (matD n).det = 2 := by
       have hlt := i.isLt
       rw [if_neg (by intro h; apply hi; exact Fin.ext (by dsimp; omega))]
     · intro h; exact absurd (Finset.mem_univ _) h
-  have hmul : U.det = L.det * (matD n).det := Matrix.det_mul L (matD n)
+  have hmul : U.det = L.det * (G n).det := Matrix.det_mul L (G n)
   rw [hU_det, hL_det, one_mul] at hmul
   exact hmul.symm
 
-private noncomputable def vecD (n : ℕ) (j : Fin n) : EuclideanSpace ℝ (Fin n) :=
-  WithLp.toLp 2 fun r : Fin n => matD n r j
+private noncomputable def X (n : ℕ) (j : Fin n) : EuclideanSpace ℝ (Fin n) :=
+  WithLp.toLp 2 fun r : Fin n => G n r j
 
-private lemma vecD_mem (n : ℕ) (hn : 2 ≤ n) (j : Fin n) : vecD n j ∈ rootD n := by
+private lemma I (n : ℕ) (hn : 2 ≤ n) (j : Fin n) : X n j ∈ rootD n := by
   let x : Fin n → ℤ := fun r =>
     if hj : j.1 + 1 < n then
       if r = j then 1 else if r = ⟨j.1 + 1, hj⟩ then -1 else 0
     else
       if r = ⟨n - 2, by omega⟩ then 1 else if r = ⟨n - 1, by omega⟩ then 1 else 0
   refine ⟨x, fun r => ?_, ?_⟩
-  · simp only [vecD, matD, Matrix.of_apply, PiLp.toLp_apply, x]
+  · simp only [X, G, Matrix.of_apply, PiLp.toLp_apply, x]
     by_cases hj : j.1 + 1 < n
     · simp only [hj, ↓reduceDIte]
       split_ifs <;> simp
@@ -220,21 +220,21 @@ private lemma vecD_mem (n : ℕ) (hn : 2 ≤ n) (j : Fin n) : vecD n j ∈ rootD
           (if r = j then (1 : ℤ) else if r = ⟨j.1 + 1, hj⟩ then -1 else 0) * 1 := by
         intro r; simp [x, hj]
       have hne : j ≠ ⟨j.1 + 1, hj⟩ := by simp [Fin.ext_iff]
-      simp_rw [hx, sum_two_ite j ⟨j.1 + 1, hj⟩ hne (1 : ℤ) (-1) (fun _ => 1)]
+      simp_rw [hx, H j ⟨j.1 + 1, hj⟩ hne (1 : ℤ) (-1) (fun _ => 1)]
       simp
     · have hx : ∀ r : Fin n, x r =
           (if r = ⟨n - 2, by omega⟩ then (1 : ℤ) else if r = ⟨n - 1, by omega⟩ then 1 else 0) * 1 := by
         intro r; simp [x, hj]
       have hne : (⟨n - 2, by omega⟩ : Fin n) ≠ ⟨n - 1, by omega⟩ := by simp [Fin.ext_iff]; omega
-      simp_rw [hx, sum_two_ite ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ hne (1 : ℤ) 1 (fun _ => 1)]
+      simp_rw [hx, H ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ hne (1 : ℤ) 1 (fun _ => 1)]
       exact ⟨1, by ring⟩
 
-private lemma span_vecD_eq_rootD (n : ℕ) (hn : 2 ≤ n) :
-    Submodule.span ℤ (Set.range (vecD n)) = rootD n := by
+private lemma O (n : ℕ) (hn : 2 ≤ n) :
+    Submodule.span ℤ (Set.range (X n)) = rootD n := by
   apply le_antisymm
   · rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    exact vecD_mem n hn j
+    exact I n hn j
   · rintro v ⟨x, hx, heven⟩
     rw [Submodule.mem_span_range_iff_exists_fun]
     rcases heven with ⟨s, hs⟩
@@ -243,18 +243,18 @@ private lemma span_vecD_eq_rootD (n : ℕ) (hn : 2 ≤ n) :
       if j.1 + 2 < n then pref j else if j.1 + 2 = n then pref j - s else s
     refine ⟨c, ?_⟩
     ext r
-    have hsum_coord : (∑ j : Fin n, c j • vecD n j).ofLp r =
-        ∑ j : Fin n, (c j : ℝ) * matD n r j := by
-      simp [vecD, Finset.sum_apply]
+    have hsum_coord : (∑ j : Fin n, c j • X n j).ofLp r =
+        ∑ j : Fin n, (c j : ℝ) * G n r j := by
+      simp [X, Finset.sum_apply]
     rw [hsum_coord, hx r]
     let d_z : Fin n → ℤ := fun j =>
       if hj : j.1 + 1 < n then
         if r = j then 1 else if r = ⟨j.1 + 1, hj⟩ then -1 else 0
       else
         if r.1 + 2 = n then 1 else if r.1 + 1 = n then 1 else 0
-    have hmat_z : ∀ j : Fin n, (c j : ℝ) * matD n r j = ((c j * d_z j : ℤ) : ℝ) := by
+    have hmat_z : ∀ j : Fin n, (c j : ℝ) * G n r j = ((c j * d_z j : ℤ) : ℝ) := by
       intro j
-      simp only [matD, Matrix.of_apply, d_z]
+      simp only [G, Matrix.of_apply, d_z]
       by_cases hj : j.1 + 1 < n <;> simp [hj]
     simp_rw [hmat_z]
     norm_cast
@@ -415,7 +415,7 @@ private lemma span_vecD_eq_rootD (n : ℕ) (hn : 2 ≤ n) :
       rw [hcp, hclast, hprev, hrx]
       linarith
 
-private lemma isSquare_of_mul_sq_eq_sq {m y z : ℕ} (hy : y ≠ 0) (h : m * y ^ 2 = z ^ 2) :
+private lemma W {m y z : ℕ} (hy : y ≠ 0) (h : m * y ^ 2 = z ^ 2) :
     IsSquare m := by
   by_cases hm : m = 0
   · subst hm; exact ⟨0, by simp⟩
@@ -449,34 +449,34 @@ private lemma isSquare_of_mul_sq_eq_sq {m y z : ℕ} (hy : y ≠ 0) (h : m * y ^
   rw [Finset.prod_congr rfl hpow]
   exact (Nat.prod_factorization_pow_eq_self hm).symm
 
-private noncomputable def scaledLattice (n k m : ℕ) :
+private noncomputable def F (n k m : ℕ) :
     Submodule ℤ (EuclideanSpace ℝ (Fin n)) :=
-  Submodule.span ℤ (Set.range fun j : Fin n => (1 / ((m : ℝ) * ((k : ℝ) + 1))) • vecD n j)
+  Submodule.span ℤ (Set.range fun j : Fin n => (1 / ((m : ℝ) * ((k : ℝ) + 1))) • X n j)
 
-private lemma scaledLattice_fullRank (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) :
-    IsFullRankLattice n (scaledLattice n k m) := by
+private lemma l (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) :
+    IsFullRankLattice n (F n k m) := by
   let s : ℝ := 1 / ((m : ℝ) * ((k : ℝ) + 1))
   have hs : s ≠ 0 := by positivity
-  let A : Matrix (Fin n) (Fin n) ℝ := s • matD n
+  let A : Matrix (Fin n) (Fin n) ℝ := s • G n
   have hAdet : A.det = s ^ n * 2 := by
-    rw [Matrix.det_smul, det_matD n hn, Fintype.card_fin]
+    rw [Matrix.det_smul, T n hn, Fintype.card_fin]
   have hunit : IsUnit A.det := by
     rw [hAdet]
     exact IsUnit.mk0 _ (mul_ne_zero (pow_ne_zero n hs) (by norm_num))
   let e0 := PiLp.basisFun 2 ℝ (Fin n)
   let b := e0.map (Matrix.toLinearEquiv e0 A hunit)
   refine ⟨b, ?_⟩
-  have hb : ∀ j : Fin n, b j = s • vecD n j := by
+  have hb : ∀ j : Fin n, b j = s • X n j := by
     intro j
     ext r
     simp only [b, Module.Basis.map_apply, Matrix.toLinearEquiv_apply, Matrix.toLin_apply,
       e0, PiLp.basisFun_apply]
-    simp [A, vecD, Matrix.mulVec, dotProduct, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
+    simp [A, X, Matrix.mulVec, dotProduct, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single r]
     · simp
     · intro i _ hir; simp [hir]
     · intro hr; exact absurd (Finset.mem_univ r) hr
-  simp only [scaledLattice]
+  simp only [F]
   congr 1
   ext v
   simp only [Set.mem_range]
@@ -485,15 +485,15 @@ private lemma scaledLattice_fullRank (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m)
   · rintro ⟨j, rfl⟩; exact ⟨j, hb j⟩
   · rintro ⟨j, rfl⟩; exact ⟨j, (hb j).symm⟩
 
-private lemma rootD_le_scaledLattice (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) :
-    rootD n ≤ scaledLattice n k m := by
-  rw [← span_vecD_eq_rootD n hn, Submodule.span_le]
+private lemma N (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) :
+    rootD n ≤ F n k m := by
+  rw [← O n hn, Submodule.span_le]
   rintro _ ⟨j, rfl⟩
-  have hmem : (1 / ((m : ℝ) * ((k : ℝ) + 1))) • vecD n j ∈ scaledLattice n k m :=
+  have hmem : (1 / ((m : ℝ) * ((k : ℝ) + 1))) • X n j ∈ F n k m :=
     Submodule.subset_span ⟨j, rfl⟩
-  have hsmul := (scaledLattice n k m).smul_mem ((m * (k + 1) : ℕ) : ℤ) hmem
-  have heq : (((m * (k + 1) : ℕ) : ℤ) • ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • vecD n j)) =
-      vecD n j := by
+  have hsmul := (F n k m).smul_mem ((m * (k + 1) : ℕ) : ℤ) hmem
+  have heq : (((m * (k + 1) : ℕ) : ℤ) • ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • X n j)) =
+      X n j := by
     rw [← Int.cast_smul_eq_zsmul ℝ, smul_smul]
     have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
     have hne : (m : ℝ) * ((k : ℝ) + 1) ≠ 0 := by positivity
@@ -502,20 +502,20 @@ private lemma rootD_le_scaledLattice (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m)
     rw [h1, one_smul]
   rwa [heq] at hsmul
 
-private noncomputable def alpha (n k : ℕ) (i : Fin n) : EuclideanSpace ℝ (Fin n) :=
-  if i.1 + 1 < n then vecD n i
+private noncomputable def E (n k : ℕ) (i : Fin n) : EuclideanSpace ℝ (Fin n) :=
+  if i.1 + 1 < n then X n i
   else WithLp.toLp 2 fun r : Fin n =>
     if r.1 + 1 < n then 1 / ((k : ℝ) + 1) else ((k : ℝ) + 2) / ((k : ℝ) + 1)
 
-private lemma alpha_mem_scaledLattice (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m)
+private lemma g (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m)
     (hsq : n + 1 = k * k) (i : Fin n) :
-    alpha n k i ∈ scaledLattice n k m := by
+    E n k i ∈ F n k m := by
   by_cases hi : i.1 + 1 < n
-  · simp only [alpha, hi, ↓reduceIte]
-    exact rootD_le_scaledLattice n k m hn hm (vecD_mem n hn i)
-  · have h_scaled_mem : (((k : ℝ) + 1) • alpha n k i) ∈ rootD n := by
+  · simp only [E, hi, ↓reduceIte]
+    exact N n k m hn hm (I n hn i)
+  · have h_scaled_mem : (((k : ℝ) + 1) • E n k i) ∈ rootD n := by
       refine ⟨fun r => if r.1 + 1 < n then 1 else (k : ℤ) + 2, fun r => ?_, ?_⟩
-      · simp only [alpha, hi, ↓reduceIte, PiLp.smul_apply, smul_eq_mul]
+      · simp only [E, hi, ↓reduceIte, PiLp.smul_apply, smul_eq_mul]
         have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
         split_ifs <;> field_simp [hk1] <;> push_cast <;> ring
       · have hsum : (∑ r : Fin n, (if r.1 + 1 < n then (1 : ℤ) else (k : ℤ) + 2)) =
@@ -540,19 +540,19 @@ private lemma alpha_mem_scaledLattice (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m
         rcases Int.even_or_odd (k : ℤ) with ⟨t, ht⟩ | ⟨t, ht⟩
         · exact ⟨t * (k + 1), by rw [ht]; ring⟩
         · exact ⟨k * (t + 1), by rw [ht]; ring⟩
-    rw [← span_vecD_eq_rootD n hn, Submodule.mem_span_range_iff_exists_fun] at h_scaled_mem
+    rw [← O n hn, Submodule.mem_span_range_iff_exists_fun] at h_scaled_mem
     rcases h_scaled_mem with ⟨c, hc⟩
-    have h_eq : alpha n k i = ∑ j : Fin n, ((m : ℤ) * c j) •
-        ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • vecD n j) := by
+    have h_eq : E n k i = ∑ j : Fin n, ((m : ℤ) * c j) •
+        ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • X n j) := by
       have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
       have hm1 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       calc
-        alpha n k i = (1 / ((k : ℝ) + 1)) • (((k : ℝ) + 1) • alpha n k i) := by
+        E n k i = (1 / ((k : ℝ) + 1)) • (((k : ℝ) + 1) • E n k i) := by
             rw [smul_smul, one_div_mul_cancel hk1, one_smul]
-        _ = (1 / ((k : ℝ) + 1)) • (∑ j : Fin n, c j • vecD n j) := by rw [hc]
-        _ = ∑ j : Fin n, (1 / ((k : ℝ) + 1)) • (c j • vecD n j) := Finset.smul_sum
+        _ = (1 / ((k : ℝ) + 1)) • (∑ j : Fin n, c j • X n j) := by rw [hc]
+        _ = ∑ j : Fin n, (1 / ((k : ℝ) + 1)) • (c j • X n j) := Finset.smul_sum
         _ = ∑ j : Fin n, ((m : ℤ) * c j) •
-              ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • vecD n j) := by
+              ((1 / ((m : ℝ) * ((k : ℝ) + 1))) • X n j) := by
             refine Finset.sum_congr rfl fun j _ => ?_
             rw [← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ, smul_smul, smul_smul]
             congr 1
@@ -560,33 +560,33 @@ private lemma alpha_mem_scaledLattice (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m
             field_simp [hk1, hm1]
     rw [h_eq]
     exact Submodule.sum_mem _ fun j _ =>
-      (scaledLattice n k m).smul_mem _ (Submodule.subset_span ⟨j, rfl⟩)
+      (F n k m).smul_mem _ (Submodule.subset_span ⟨j, rfl⟩)
 
-private lemma inner_alpha_lt (n : ℕ) (i : Fin n) (hi : i.1 + 1 < n) (w : EuclideanSpace ℝ (Fin n)) :
-    @inner ℝ _ _ (vecD n i) w = w.ofLp i - w.ofLp ⟨i.1 + 1, hi⟩ := by
+private lemma M (n : ℕ) (i : Fin n) (hi : i.1 + 1 < n) (w : EuclideanSpace ℝ (Fin n)) :
+    @inner ℝ _ _ (X n i) w = w.ofLp i - w.ofLp ⟨i.1 + 1, hi⟩ := by
   rw [PiLp.inner_apply]
   have hne : i ≠ ⟨i.1 + 1, hi⟩ := by simp [Fin.ext_iff]
-  have hpt : ∀ r : Fin n, inner ℝ ((vecD n i).ofLp r) (w.ofLp r) =
+  have hpt : ∀ r : Fin n, inner ℝ ((X n i).ofLp r) (w.ofLp r) =
       (if r = i then (1 : ℝ) else if r = ⟨i.1 + 1, hi⟩ then -1 else 0) * w.ofLp r := by
     intro r
-    simp [vecD, matD, hi, RCLike.inner_apply, mul_comm]
-  simp_rw [hpt, sum_two_ite i ⟨i.1 + 1, hi⟩ hne (1 : ℝ) (-1)]
+    simp [X, G, hi, RCLike.inner_apply, mul_comm]
+  simp_rw [hpt, H i ⟨i.1 + 1, hi⟩ hne (1 : ℝ) (-1)]
   ring
 
-private lemma inner_alpha (n k : ℕ) (hn : 2 ≤ n) (hsq : n + 1 = k * k) (i j : Fin n) :
-    @inner ℝ _ _ (alpha n k i) (alpha n k j) = gramA n i j := by
+private lemma Q2 (n k : ℕ) (hn : 2 ≤ n) (hsq : n + 1 = k * k) (i j : Fin n) :
+    @inner ℝ _ _ (E n k i) (E n k j) = Q n i j := by
   have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
   have hsq_r : (n : ℝ) + 1 = (k : ℝ) * (k : ℝ) := by exact_mod_cast hsq
   by_cases hi : i.1 + 1 < n <;> by_cases hj : j.1 + 1 < n
-  · simp only [alpha, hi, hj, ↓reduceIte]
-    rw [inner_alpha_lt n i hi]
-    simp only [vecD, matD, Matrix.of_apply, PiLp.toLp_apply, hj, ↓reduceDIte,
-      gramA, Fin.ext_iff]
+  · simp only [E, hi, hj, ↓reduceIte]
+    rw [M n i hi]
+    simp only [X, G, Matrix.of_apply, PiLp.toLp_apply, hj, ↓reduceDIte,
+      Q, Fin.ext_iff]
     split_ifs <;> simp_all <;> try omega
     · ring
-  · simp only [alpha, hi, hj, ↓reduceIte]
-    rw [inner_alpha_lt n i hi]
-    simp only [gramA, Matrix.of_apply, Fin.ext_iff]
+  · simp only [E, hi, hj, ↓reduceIte]
+    rw [M n i hi]
+    simp only [Q, Matrix.of_apply, Fin.ext_iff]
     have hj_val : j.1 = n - 1 := by omega
     by_cases h2 : i.1 + 1 = n - 1
     · have hne : i.1 ≠ j.1 := by omega
@@ -599,9 +599,9 @@ private lemma inner_alpha (n k : ℕ) (hn : 2 ≤ n) (hsq : n + 1 = k * k) (i j 
       have hne1 : ¬ i.1 + 1 = j.1 := by omega
       have hne2 : ¬ j.1 + 1 = i.1 := by omega
       simp [hi, hb, hne, hne1, hne2]
-  · simp only [alpha, hi, hj, ↓reduceIte]
-    rw [real_inner_comm, inner_alpha_lt n j hj]
-    simp only [gramA, Matrix.of_apply, Fin.ext_iff]
+  · simp only [E, hi, hj, ↓reduceIte]
+    rw [real_inner_comm, M n j hj]
+    simp only [Q, Matrix.of_apply, Fin.ext_iff]
     have hi_val : i.1 = n - 1 := by omega
     by_cases h2 : j.1 + 1 = n - 1
     · have hne : i.1 ≠ j.1 := by omega
@@ -617,7 +617,7 @@ private lemma inner_alpha (n k : ℕ) (hn : 2 ≤ n) (hsq : n + 1 = k * k) (i j 
       simp [hj, hb, hne, hne1, hne2]
   · have hij : i = j := Fin.ext (by omega)
     subst hij
-    simp only [alpha, hi, ↓reduceIte, PiLp.inner_apply]
+    simp only [E, hi, ↓reduceIte, PiLp.inner_apply]
     have hpt : ∀ r : Fin n,
         inner ℝ ((WithLp.toLp 2 fun r : Fin n =>
           if r.1 + 1 < n then 1 / ((k : ℝ) + 1) else ((k : ℝ) + 2) / ((k : ℝ) + 1)).ofLp r)
@@ -641,56 +641,56 @@ private lemma inner_alpha (n k : ℕ) (hn : 2 ≤ n) (hsq : n + 1 = k * k) (i j 
         Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _),
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [hrest, Nat.cast_sub (by omega)]
-    simp only [Nat.cast_one, gramA, Matrix.of_apply, ↓reduceIte]
+    simp only [Nat.cast_one, Q, Matrix.of_apply, ↓reduceIte]
     field_simp [hk1]
     nlinarith [hsq_r]
 
-private noncomputable def coordA {n : ℕ} (u : rootA n) (i : Fin n) : ℤ :=
+private noncomputable def Y {n : ℕ} (u : rootA n) (i : Fin n) : ℤ :=
   ∑ r ∈ Finset.univ.filter (fun r : Fin (n + 1) => r.1 ≤ i.1), (Classical.choose u.2) r
 
-private lemma coordA_spec {n : ℕ} (u : rootA n) :
+private lemma J {n : ℕ} (u : rootA n) :
     (∀ r : Fin (n + 1), (u : EuclideanSpace ℝ (Fin (n + 1))).ofLp r = (Classical.choose u.2) r) ∧
       ∑ r : Fin (n + 1), (Classical.choose u.2) r = 0 :=
   Classical.choose_spec u.2
 
-private lemma coordA_add {n : ℕ} (u v : rootA n) (i : Fin n) :
-    coordA (u + v) i = coordA u i + coordA v i := by
-  simp only [coordA, ← Finset.sum_add_distrib]
+private lemma Q3 {n : ℕ} (u v : rootA n) (i : Fin n) :
+    Y (u + v) i = Y u i + Y v i := by
+  simp only [Y, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun r _ => ?_
-  have h1 := (coordA_spec (u + v)).1 r
-  have h2 := (coordA_spec u).1 r
-  have h3 := (coordA_spec v).1 r
+  have h1 := (J (u + v)).1 r
+  have h2 := (J u).1 r
+  have h3 := (J v).1 r
   change ((u : EuclideanSpace ℝ (Fin (n + 1))) + (v : EuclideanSpace ℝ (Fin (n + 1)))).ofLp r = _ at h1
   rw [PiLp.add_apply, h2, h3] at h1
   exact Int.cast_injective (by push_cast; exact h1.symm)
 
-private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
-    ∑ i : Fin n, coordA u i • vecA n i = (u : EuclideanSpace ℝ (Fin (n + 1))) := by
+private lemma P {n : ℕ} (u : rootA n) :
+    ∑ i : Fin n, Y u i • C n i = (u : EuclideanSpace ℝ (Fin (n + 1))) := by
   ext r
-  have hsum_coord : (∑ i : Fin n, coordA u i • vecA n i).ofLp r =
-      ∑ i : Fin n, (coordA u i : ℝ) * (vecA n i).ofLp r := by
+  have hsum_coord : (∑ i : Fin n, Y u i • C n i).ofLp r =
+      ∑ i : Fin n, (Y u i : ℝ) * (C n i).ofLp r := by
     simp [Finset.sum_apply]
-  rw [hsum_coord, (coordA_spec u).1 r]
-  have hxsum : ∑ q : Fin (n + 1), (Classical.choose u.2) q = 0 := (coordA_spec u).2
-  have hpt : ∀ i : Fin n, (coordA u i : ℝ) * (vecA n i).ofLp r =
-      ((coordA u i * (if r.1 = i.1 then (1 : ℤ) else if r.1 = i.1 + 1 then -1 else 0) : ℤ) : ℝ) := by
+  rw [hsum_coord, (J u).1 r]
+  have hxsum : ∑ q : Fin (n + 1), (Classical.choose u.2) q = 0 := (J u).2
+  have hpt : ∀ i : Fin n, (Y u i : ℝ) * (C n i).ofLp r =
+      ((Y u i * (if r.1 = i.1 then (1 : ℤ) else if r.1 = i.1 + 1 then -1 else 0) : ℤ) : ℝ) := by
     intro i
-    have hvec : (vecA n i).ofLp r =
+    have hvec : (C n i).ofLp r =
         if r.1 = i.1 then (1 : ℝ) else if r.1 = i.1 + 1 then -1 else 0 := by
-      simp only [vecA, PiLp.toLp_apply, Fin.ext_iff]
+      simp only [C, PiLp.toLp_apply, Fin.ext_iff]
     rw [hvec]
     split_ifs <;> push_cast <;> ring
   simp_rw [hpt]
   rw [← Int.cast_sum]
   congr 1
   have hterm : ∀ i : Fin n,
-      coordA u i * (if r.1 = i.1 then (1 : ℤ) else if r.1 = i.1 + 1 then -1 else 0) =
-      (if i.1 = r.1 then coordA u i else 0) - (if i.1 + 1 = r.1 then coordA u i else 0) := by
+      Y u i * (if r.1 = i.1 then (1 : ℤ) else if r.1 = i.1 + 1 then -1 else 0) =
+      (if i.1 = r.1 then Y u i else 0) - (if i.1 + 1 = r.1 then Y u i else 0) := by
     intro i
     by_cases h1 : r.1 = i.1 <;> by_cases h2 : r.1 = i.1 + 1 <;> (simp [h1, h2]; try omega)
   rw [Finset.sum_congr rfl fun i _ => hterm i, Finset.sum_sub_distrib]
-  have hS1 : (∑ i : Fin n, if i.1 = r.1 then coordA u i else 0) =
-      if hr : r.1 < n then coordA u ⟨r.1, hr⟩ else 0 := by
+  have hS1 : (∑ i : Fin n, if i.1 = r.1 then Y u i else 0) =
+      if hr : r.1 < n then Y u ⟨r.1, hr⟩ else 0 := by
     by_cases hr : r.1 < n
     · rw [dif_pos hr, Finset.sum_eq_single ⟨r.1, hr⟩]
       · simp
@@ -698,8 +698,8 @@ private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
       · intro h; exact absurd (Finset.mem_univ _) h
     · rw [dif_neg hr, Finset.sum_eq_zero]
       intro i _; rw [if_neg]; omega
-  have hS2 : (∑ i : Fin n, if i.1 + 1 = r.1 then coordA u i else 0) =
-      if hr : 0 < r.1 then coordA u ⟨r.1 - 1, by omega⟩ else 0 := by
+  have hS2 : (∑ i : Fin n, if i.1 + 1 = r.1 then Y u i else 0) =
+      if hr : 0 < r.1 then Y u ⟨r.1 - 1, by omega⟩ else 0 := by
     by_cases hr : 0 < r.1
     · rw [dif_pos hr, Finset.sum_eq_single ⟨r.1 - 1, by omega⟩]
       · simp; omega
@@ -713,7 +713,7 @@ private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
     subst hreq
     by_cases hn0 : n = 0
     · subst hn0; simp at hxsum; exact hxsum.symm
-    · simp only [Nat.pos_of_ne_zero hn0, ↓reduceDIte, lt_self_iff_false, sub_zero, coordA]
+    · simp only [Nat.pos_of_ne_zero hn0, ↓reduceDIte, lt_self_iff_false, sub_zero, Y]
       have hf : (Finset.univ.filter fun q : Fin (n + 1) => q.1 ≤ 0) = {⟨0, Nat.succ_pos n⟩} := by
         ext q
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
@@ -722,7 +722,7 @@ private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
   · by_cases hrn : r.1 < n
     · have hrpos : 0 < r.1 := Nat.pos_of_ne_zero hr0
       rw [dif_pos hrn, dif_pos hrpos]
-      simp only [coordA]
+      simp only [Y]
       have hsub : (Finset.univ.filter fun q : Fin (n + 1) => q.1 ≤ r.1) =
           insert r (Finset.univ.filter fun q : Fin (n + 1) => q.1 ≤ r.1 - 1) := by
         ext q
@@ -733,7 +733,7 @@ private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
     · have hreq : r = ⟨n, by omega⟩ := Fin.ext (by dsimp; omega)
       have hrpos : 0 < r.1 := by omega
       rw [dif_neg hrn, dif_pos hrpos, zero_sub]
-      simp only [coordA]
+      simp only [Y]
       rw [← Finset.add_sum_erase Finset.univ (Classical.choose u.2)
         (Finset.mem_univ (⟨n, by omega⟩ : Fin (n + 1)))] at hxsum
       have hr_eq : r.1 = n := by have := r.isLt; omega
@@ -748,48 +748,48 @@ private lemma sum_coordA_vecA {n : ℕ} (u : rootA n) :
       rw [hreq] at hxsum ⊢
       linarith
 
-private lemma alpha_embed_rootA (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hsq : n + 1 = k * k) :
-    ContainsIsometric (rootA n) (scaledLattice n k m) := by
-  have hmem : ∀ i : Fin n, alpha n k i ∈ scaledLattice n k m :=
-    fun i => alpha_mem_scaledLattice n k m hn hm hsq i
-  let φ : rootA n →+ scaledLattice n k m :=
-    { toFun := fun u => ∑ i : Fin n, coordA u i • ⟨alpha n k i, hmem i⟩
+private lemma Q1 (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hsq : n + 1 = k * k) :
+    ContainsIsometric (rootA n) (F n k m) := by
+  have hmem : ∀ i : Fin n, E n k i ∈ F n k m :=
+    fun i => g n k m hn hm hsq i
+  let φ : rootA n →+ F n k m :=
+    { toFun := fun u => ∑ i : Fin n, Y u i • ⟨E n k i, hmem i⟩
       map_zero' := by
         ext r
         simp only [ZeroMemClass.coe_zero]
-        have hz : ∀ i : Fin n, coordA (0 : rootA n) i = 0 := by
+        have hz : ∀ i : Fin n, Y (0 : rootA n) i = 0 := by
           intro i
-          simp only [coordA]
+          simp only [Y]
           refine Finset.sum_eq_zero fun q _ => ?_
-          have hq := (coordA_spec (0 : rootA n)).1 q
+          have hq := (J (0 : rootA n)).1 q
           simp only [ZeroMemClass.coe_zero, PiLp.zero_apply] at hq
           exact_mod_cast hq.symm
         simp [hz]
       map_add' := fun u v => by
         ext r
-        have hsum_add : (↑(∑ i : Fin n, coordA (u + v) i •
-            (⟨alpha n k i, hmem i⟩ : scaledLattice n k m)) : EuclideanSpace ℝ (Fin n)) =
-            ↑(∑ i : Fin n, (coordA u i • (⟨alpha n k i, hmem i⟩ : scaledLattice n k m) +
-              coordA v i • (⟨alpha n k i, hmem i⟩ : scaledLattice n k m))) := by
+        have hsum_add : (↑(∑ i : Fin n, Y (u + v) i •
+            (⟨E n k i, hmem i⟩ : F n k m)) : EuclideanSpace ℝ (Fin n)) =
+            ↑(∑ i : Fin n, (Y u i • (⟨E n k i, hmem i⟩ : F n k m) +
+              Y v i • (⟨E n k i, hmem i⟩ : F n k m))) := by
           simp only [AddSubmonoidClass.coe_finsetSum, Submodule.coe_add, SetLike.val_smul]
           simp only [← Int.cast_smul_eq_zsmul ℝ]
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [coordA_add]
+          rw [Q3]
           push_cast
           rw [add_smul]
         rw [Finset.sum_add_distrib] at hsum_add
         simpa [Submodule.coe_add] using congrArg (fun w : EuclideanSpace ℝ (Fin n) => w.ofLp r)
           hsum_add }
   refine ⟨φ, fun u v => ?_⟩
-  have h1 : (φ u : EuclideanSpace ℝ (Fin n)) = ∑ i : Fin n, (coordA u i : ℝ) • alpha n k i := by
+  have h1 : (φ u : EuclideanSpace ℝ (Fin n)) = ∑ i : Fin n, (Y u i : ℝ) • E n k i := by
     simp [φ, ← Int.cast_smul_eq_zsmul ℝ]
-  have h2 : (φ v : EuclideanSpace ℝ (Fin n)) = ∑ j : Fin n, (coordA v j : ℝ) • alpha n k j := by
+  have h2 : (φ v : EuclideanSpace ℝ (Fin n)) = ∑ j : Fin n, (Y v j : ℝ) • E n k j := by
     simp [φ, ← Int.cast_smul_eq_zsmul ℝ]
-  have hu : (u : EuclideanSpace ℝ (Fin (n + 1))) = ∑ i : Fin n, (coordA u i : ℝ) • vecA n i := by
-    rw [← sum_coordA_vecA u]
+  have hu : (u : EuclideanSpace ℝ (Fin (n + 1))) = ∑ i : Fin n, (Y u i : ℝ) • C n i := by
+    rw [← P u]
     simp [← Int.cast_smul_eq_zsmul ℝ]
-  have hv : (v : EuclideanSpace ℝ (Fin (n + 1))) = ∑ j : Fin n, (coordA v j : ℝ) • vecA n j := by
-    rw [← sum_coordA_vecA v]
+  have hv : (v : EuclideanSpace ℝ (Fin (n + 1))) = ∑ j : Fin n, (Y v j : ℝ) • C n j := by
+    rw [← P v]
     simp [← Int.cast_smul_eq_zsmul ℝ]
   rw [h1, h2, hu, hv, sum_inner, sum_inner]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -797,40 +797,40 @@ private lemma alpha_embed_rootA (n k m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hsq
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right]
   simp only [conj_trivial]
-  rw [inner_alpha n k hn hsq i j, inner_vecA n i j]
+  rw [Q2 n k hn hsq i j, S n i j]
 
-private lemma scaledLattice_injective (n k : ℕ) (hn : 2 ≤ n) :
-    Function.Injective (fun m : ℕ => scaledLattice n k (m + 1)) := by
+private lemma d (n k : ℕ) (hn : 2 ≤ n) :
+    Function.Injective (fun m : ℕ => F n k (m + 1)) := by
   intro m1 m2 heq
-  have h_le : ∀ a b : ℕ, scaledLattice n k (a + 1) = scaledLattice n k (b + 1) → b ≤ a := by
+  have h_le : ∀ a b : ℕ, F n k (a + 1) = F n k (b + 1) → b ≤ a := by
     intro a b hab
-    have hv : (1 / (((b + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • vecD n ⟨0, by omega⟩ ∈
-        scaledLattice n k (a + 1) := by
+    have hv : (1 / (((b + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • X n ⟨0, by omega⟩ ∈
+        F n k (a + 1) := by
       rw [hab]
       exact Submodule.subset_span ⟨⟨0, by omega⟩, rfl⟩
-    rw [scaledLattice, Submodule.mem_span_range_iff_exists_fun] at hv
+    rw [F, Submodule.mem_span_range_iff_exists_fun] at hv
     rcases hv with ⟨c, hc⟩
     have h0 := congrArg (fun w : EuclideanSpace ℝ (Fin n) => w.ofLp ⟨0, by omega⟩) hc
-    have hsum : (∑ j : Fin n, c j • (1 / (((a + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • vecD n j).ofLp
+    have hsum : (∑ j : Fin n, c j • (1 / (((a + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • X n j).ofLp
         ⟨0, by omega⟩ =
         ∑ j : Fin n, (c j : ℝ) * (1 / (((a + 1 : ℕ) : ℝ) * ((k : ℝ) + 1)) *
-          (vecD n j).ofLp ⟨0, by omega⟩) := by
+          (X n j).ofLp ⟨0, by omega⟩) := by
       simp [Finset.sum_apply, smul_eq_mul]
       refine Finset.sum_congr rfl fun j _ => by ring
     rw [hsum] at h0
-    have hd0 : ((1 / (((b + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • vecD n ⟨0, by omega⟩).ofLp
+    have hd0 : ((1 / (((b + 1 : ℕ) : ℝ) * ((k : ℝ) + 1))) • X n ⟨0, by omega⟩).ofLp
         ⟨0, by omega⟩ = 1 / (((b + 1 : ℕ) : ℝ) * ((k : ℝ) + 1)) := by
       have h01 : (0 : ℕ) + 1 < n := by omega
-      simp [vecD, matD, h01]
+      simp [X, G, h01]
     rw [hd0] at h0
-    have hint_j : ∀ j : Fin n, ∃ z : ℤ, (vecD n j).ofLp ⟨0, by omega⟩ = (z : ℝ) := by
+    have hint_j : ∀ j : Fin n, ∃ z : ℤ, (X n j).ofLp ⟨0, by omega⟩ = (z : ℝ) := by
       intro j
-      rcases vecD_mem n hn j with ⟨x, hx, _⟩
+      rcases I n hn j with ⟨x, hx, _⟩
       exact ⟨x ⟨0, by omega⟩, hx ⟨0, by omega⟩⟩
     choose z hz using hint_j
     let Z : ℤ := ∑ j : Fin n, c j * z j
     have hZ : (∑ j : Fin n, (c j : ℝ) * (1 / (((a + 1 : ℕ) : ℝ) * ((k : ℝ) + 1)) *
-        (vecD n j).ofLp ⟨0, by omega⟩)) =
+        (X n j).ofLp ⟨0, by omega⟩)) =
         (Z : ℝ) / (((a + 1 : ℕ) : ℝ) * ((k : ℝ) + 1)) := by
       simp only [Z, hz]
       push_cast
@@ -853,13 +853,13 @@ private lemma scaledLattice_injective (n k : ℕ) (hn : 2 ≤ n) :
     omega
   exact le_antisymm (h_le m2 m1 heq.symm) (h_le m1 m2 heq)
 
-private lemma inner_vecD_eq_gramD (n : ℕ) (i j : Fin n) :
-    @inner ℝ _ _ (vecD n i) (vecD n j) = ((matD n).transpose * matD n) i j := by
+private lemma Q0 (n : ℕ) (i j : Fin n) :
+    @inner ℝ _ _ (X n i) (X n j) = ((G n).transpose * G n) i j := by
   rw [PiLp.inner_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun r _ => ?_
-  simp [vecD, Matrix.transpose_apply, RCLike.inner_apply, mul_comm]
+  simp [X, Matrix.transpose_apply, RCLike.inner_apply, mul_comm]
 
-private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
+private lemma V (n : ℕ) (hn : 2 ≤ n)
     (L : Submodule ℤ (EuclideanSpace ℝ (Fin n)))
     (hL : IsFullRankLattice n L)
     (hA : ContainsIsometric (rootA n) L)
@@ -869,14 +869,14 @@ private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
   rcases hA with ⟨φA, hφA⟩
   rcases hD with ⟨φD, hφD⟩
   have hrepA : ∀ i : Fin n, ∃ c : Fin n → ℤ,
-      ∑ r : Fin n, c r • b r = (φA ⟨vecA n i, vecA_mem n i⟩ : EuclideanSpace ℝ (Fin n)) := by
+      ∑ r : Fin n, c r • b r = (φA ⟨C n i, K n i⟩ : EuclideanSpace ℝ (Fin n)) := by
     intro i
-    have hmem := (φA ⟨vecA n i, vecA_mem n i⟩).2
+    have hmem := (φA ⟨C n i, K n i⟩).2
     rwa [Submodule.mem_span_range_iff_exists_fun] at hmem
   have hrepD : ∀ j : Fin n, ∃ c : Fin n → ℤ,
-      ∑ r : Fin n, c r • b r = (φD ⟨vecD n j, vecD_mem n hn j⟩ : EuclideanSpace ℝ (Fin n)) := by
+      ∑ r : Fin n, c r • b r = (φD ⟨X n j, I n hn j⟩ : EuclideanSpace ℝ (Fin n)) := by
     intro j
-    have hmem := (φD ⟨vecD n j, vecD_mem n hn j⟩).2
+    have hmem := (φD ⟨X n j, I n hn j⟩).2
     rwa [Submodule.mem_span_range_iff_exists_fun] at hmem
   choose cA hcA using hrepA
   choose cD hcD using hrepD
@@ -885,9 +885,9 @@ private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
   let Gb : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun r s => @inner ℝ _ _ (b r) (b s)
   let CAr : Matrix (Fin n) (Fin n) ℝ := CA.map Int.cast
   let CDr : Matrix (Fin n) (Fin n) ℝ := CD.map Int.cast
-  have hGA : gramA n = CAr.transpose * Gb * CAr := by
+  have hGA : Q n = CAr.transpose * Gb * CAr := by
     ext i j
-    rw [← inner_vecA n i j, ← hφA ⟨vecA n i, vecA_mem n i⟩ ⟨vecA n j, vecA_mem n j⟩,
+    rw [← S n i j, ← hφA ⟨C n i, K n i⟩ ⟨C n j, K n j⟩,
       ← hcA i, ← hcA j]
     simp only [← Int.cast_smul_eq_zsmul ℝ, sum_inner, inner_sum, inner_smul_left, inner_smul_right,
       conj_trivial, Matrix.mul_apply, Matrix.transpose_apply, CAr, CA, Gb, Matrix.map_apply,
@@ -896,10 +896,10 @@ private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun s _ => by ring
-  have hGD : (matD n).transpose * matD n = CDr.transpose * Gb * CDr := by
+  have hGD : (G n).transpose * G n = CDr.transpose * Gb * CDr := by
     ext i j
-    rw [← inner_vecD_eq_gramD n i j,
-      ← hφD ⟨vecD n i, vecD_mem n hn i⟩ ⟨vecD n j, vecD_mem n hn j⟩,
+    rw [← Q0 n i j,
+      ← hφD ⟨X n i, I n hn i⟩ ⟨X n j, I n hn j⟩,
       ← hcD i, ← hcD j]
     simp only [← Int.cast_smul_eq_zsmul ℝ, sum_inner, inner_sum, inner_smul_left, inner_smul_right,
       conj_trivial, Matrix.mul_apply, Matrix.transpose_apply, CDr, CD, Gb, Matrix.map_apply,
@@ -910,13 +910,13 @@ private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
     refine Finset.sum_congr rfl fun s _ => by ring
   have hdetA : ((n : ℝ) + 1) = (CA.det : ℝ) ^ 2 * Gb.det := by
     have h1 := congrArg Matrix.det hGA
-    rw [det_gramA n, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at h1
+    rw [Q4 n, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at h1
     have hmap : CAr.det = (CA.det : ℝ) := ((Int.castRingHom ℝ).map_det CA).symm
     rw [hmap] at h1
     linarith [show (CA.det : ℝ) * Gb.det * (CA.det : ℝ) = (CA.det : ℝ) ^ 2 * Gb.det by ring]
   have hdetD : (4 : ℝ) = (CD.det : ℝ) ^ 2 * Gb.det := by
     have h1 := congrArg Matrix.det hGD
-    rw [Matrix.det_mul, Matrix.det_transpose, det_matD n hn, Matrix.det_mul, Matrix.det_mul,
+    rw [Matrix.det_mul, Matrix.det_transpose, T n hn, Matrix.det_mul, Matrix.det_mul,
       Matrix.det_transpose] at h1
     have hmap : CDr.det = (CD.det : ℝ) := ((Int.castRingHom ℝ).map_det CD).symm
     rw [hmap] at h1
@@ -937,7 +937,7 @@ private lemma containsIsometric_both_implies_isSquare (n : ℕ) (hn : 2 ≤ n)
     have h1 := congrArg Int.natAbs hmulZ
     rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_pow, Int.natAbs_natCast] at h1
     exact h1
-  exact isSquare_of_mul_sq_eq_sq (Int.natAbs_ne_zero.mpr hCD_ne) hmulN
+  exact W (Int.natAbs_ne_zero.mpr hCD_ne) hmulN
 
 end OMA.P_mo_400956
 
@@ -951,12 +951,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_400956.main := by
         ContainsIsometric (rootD n) L} := by
     rintro ⟨k, hk⟩
     have hsq : n + 1 = k * k := hk
-    refine Set.infinite_of_injective_forall_mem (scaledLattice_injective n k hn) fun m => ?_
-    refine ⟨scaledLattice_fullRank n k (m + 1) hn (by omega),
-      alpha_embed_rootA n k (m + 1) hn (by omega) hsq,
-      ⟨Submodule.inclusion (rootD_le_scaledLattice n k (m + 1) hn (by omega)), fun _ _ => rfl⟩⟩
+    refine Set.infinite_of_injective_forall_mem (d n k hn) fun m => ?_
+    refine ⟨l n k (m + 1) hn (by omega),
+      Q1 n k (m + 1) hn (by omega) hsq,
+      ⟨Submodule.inclusion (N n k (m + 1) hn (by omega)), fun _ _ => rfl⟩⟩
   refine ⟨⟨?_, fun hsq => ?_⟩, hinf⟩
   · rintro ⟨L, hL, hA, hD⟩
-    exact containsIsometric_both_implies_isSquare n hn L hL hA hD
+    exact V n hn L hL hA hD
   · rcases (hinf hsq).nonempty with ⟨L, hL⟩
     exact ⟨L, hL⟩

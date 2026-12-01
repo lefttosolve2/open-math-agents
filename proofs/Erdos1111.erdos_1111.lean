@@ -50,7 +50,7 @@ def Cut {r : ℕ} (F : Fin r → Fin r → Prop) : Prop :=
 
 /-- Two opposite families of ordered pairs without a strictly increasing
 pair of left and right endpoints have a cut through every edge of one family. -/
-theorem cut_alternative {r : ℕ} (F H : Fin r → Fin r → Prop)
+theorem A2 {r : ℕ} (F H : Fin r → Fin r → Prop)
     (hord : ∀ i j, F i j ∨ H i j → i < j)
     (hFH : ∀ i j k l, F i j → H k l → i < k → j < l → False)
     (hHF : ∀ i j k l, H i j → F k l → i < k → j < l → False) :
@@ -93,33 +93,33 @@ variable {V : Type*} {r : ℕ}
 noncomputable def mass (b : V → Fin r) (X : Set V) (i : Fin r) : ℕ :=
   Nat.card {v : V // v ∈ X ∧ b v = i}
 
-def Strong (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) (i j : Fin r) : Prop :=
+def Q7 (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) (i j : Fin r) : Prop :=
   i < j ∧ w i j < mass b X i ∧ w i j < mass b X j
 
-def Later {r : ℕ} (i j k l : Fin r) : Prop := j < l ∨ (j = l ∧ k < i)
+def B3 {r : ℕ} (i j k l : Fin r) : Prop := j < l ∨ (j = l ∧ k < i)
 
-/-- Mixing and separation of consecutive thresholds imply that strong pairs
+/-- X4 and separation of consecutive thresholds imply that strong pairs
 on opposite anticomplete sets cannot increase in both endpoints. -/
-theorem no_cross {G : SimpleGraph V} {b : V → Fin r} {w m : Fin r → Fin r → ℕ}
-    (ordered : ∀ i j k l, i < j → k < l → Later i j k l → m k l ≤ w i j + 1)
+theorem C2 {G : SimpleGraph V} {b : V → Fin r} {w m : Fin r → Fin r → ℕ}
+    (ordered : ∀ i j k l, i < j → k < l → B3 i j k l → m k l ≤ w i j + 1)
     (mix : ∀ (A B : Set V) i j, i < j → m i j ≤ mass b A i → m i j ≤ mass b B j →
       ∃ a ∈ A, ∃ z ∈ B, G.Adj a z)
     {A B : Set V} (h : Anti G A B) (i j k l : Fin r)
-    (ha : Strong b w A i j) (hb : Strong b w B k l) (hik : i < k) (hjl : j < l) : False := by
+    (ha : Q7 b w A i j) (hb : Q7 b w B k l) (hik : i < k) (hjl : j < l) : False := by
   have hil := hik.trans hb.1
   have h1 := ordered i j i l ha.1 hil (Or.inl hjl)
   have h2 := ordered k l i l hb.1 hil (Or.inr ⟨rfl, hik⟩)
   obtain ⟨a, hA, z, hB, hadj⟩ := mix A B i l hil (h1.trans ha.2.1) (h2.trans hb.2.2)
   exact h.2 a hA z hB hadj
 
-def WeakGraph (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) :
+def Z9 (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) :
     SimpleGraph X where
-  Adj u v := G.Adj u.val v.val ∧ ¬ Strong b w X (b u) (b v) ∧ ¬ Strong b w X (b v) (b u)
+  Adj u v := G.Adj u.val v.val ∧ ¬ Q7 b w X (b u) (b v) ∧ ¬ Q7 b w X (b v) (b u)
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-theorem color_of_cut (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V)
-    (q : ℕ) (weak : (WeakGraph G b w X).Colorable q) (hc : Cut (Strong b w X)) :
+theorem Y2 (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V)
+    (q : ℕ) (weak : (Z9 G b w X).Colorable q) (hc : Cut (Q7 b w X)) :
     (G.induce X).Colorable (2*q) := by
   classical
   obtain ⟨s, hs⟩ := hc
@@ -129,7 +129,7 @@ theorem color_of_cut (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r 
     intro x y hxy he
     have hside : ((b x).val ≤ s) ↔ ((b y).val ≤ s) := by
       simpa [color] using congrArg Prod.fst he
-    have hweak : (WeakGraph G b w X).Adj x y := by
+    have hweak : (Z9 G b w X).Adj x y := by
       refine ⟨hxy, fun h => ?_, fun h => ?_⟩
       · obtain ⟨hx, hy⟩ := hs _ _ h
         exact (not_lt_of_ge (hside.mp hx)) hy
@@ -138,16 +138,16 @@ theorem color_of_cut (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r 
     exact c.valid hweak (congrArg Prod.snd he))
   simpa using C.colorable
 
-theorem six_color_side {G : SimpleGraph V} (b : V → Fin r) (w m : Fin r → Fin r → ℕ)
-    (ordered : ∀ i j k l, i < j → k < l → Later i j k l → m k l ≤ w i j + 1)
+theorem A7 {G : SimpleGraph V} (b : V → Fin r) (w m : Fin r → Fin r → ℕ)
+    (ordered : ∀ i j k l, i < j → k < l → B3 i j k l → m k l ≤ w i j + 1)
     (mix : ∀ (A B : Set V) i j, i < j → m i j ≤ mass b A i → m i j ≤ mass b B j →
       ∃ a ∈ A, ∃ z ∈ B, G.Adj a z)
-    (weak : ∀ X, (WeakGraph G b w X).Colorable 3)
+    (weak : ∀ X, (Z9 G b w X).Colorable 3)
     {A B : Set V} (h : Anti G A B) : (G.induce A).Colorable 6 ∨ (G.induce B).Colorable 6 := by
   have h' : Anti G B A := ⟨h.1.symm, fun z hz a ha e => h.2 a ha z hz e.symm⟩
-  have hc := cut_alternative (Strong b w A) (Strong b w B)
-    (fun _ _ hh => hh.elim And.left And.left) (no_cross ordered mix h) (no_cross ordered mix h')
-  exact hc.imp (color_of_cut G b w A 3 (weak A)) (color_of_cut G b w B 3 (weak B))
+  have hc := A2 (Q7 b w A) (Q7 b w B)
+    (fun _ _ hh => hh.elim And.left And.left) (C2 ordered mix h) (C2 ordered mix h')
+  exact hc.imp (Y2 G b w A 3 (weak A)) (Y2 G b w B 3 (weak B))
 
 end Erdos1111Blocks
 end
@@ -157,15 +157,15 @@ open SimpleGraph Finset Erdos1111Blocks
 namespace Erdos1111Sparsity
 variable {V : Type*}
 
-noncomputable def neighbors (G : SimpleGraph V) (X : Finset V) (v : V) : Finset V := by
+noncomputable def Q3 (G : SimpleGraph V) (X : Finset V) (v : V) : Finset V := by
   classical exact X.filter (G.Adj v)
 
-lemma mem_neighbors {G : SimpleGraph V} {X : Finset V} {v y : V} :
-    y ∈ neighbors G X v ↔ y ∈ X ∧ G.Adj v y := by classical simp [neighbors]
+lemma Q5 {G : SimpleGraph V} {X : Finset V} {v y : V} :
+    y ∈ Q3 G X v ↔ y ∈ X ∧ G.Adj v y := by classical simp [Q3]
 
 /-- Greedy extension from smaller vertex sets. -/
-theorem greedy (G : SimpleGraph V) (q : ℕ) (hq : 0 < q) (X : Finset V)
-    (sparse : ∀ Y ⊆ X, Y.Nonempty → ∃ v ∈ Y, (neighbors G Y v).card < q) :
+theorem D4 (G : SimpleGraph V) (q : ℕ) (hq : 0 < q) (X : Finset V)
+    (sparse : ∀ Y ⊆ X, Y.Nonempty → ∃ v ∈ Y, (Q3 G Y v).card < q) :
     ∃ f : V → Fin q, ∀ u ∈ X, ∀ v ∈ X, G.Adj u v → f u ≠ f v := by
   classical
   induction X using Finset.strongInductionOn
@@ -175,7 +175,7 @@ theorem greedy (G : SimpleGraph V) (q : ℕ) (hq : 0 < q) (X : Finset V)
   obtain ⟨v,hv,hd⟩ := sparse X (Subset.rfl) hX
   obtain ⟨f,hf⟩ := ih (X.erase v) (erase_ssubset hv)
     (fun Y hY => sparse Y (hY.trans (erase_subset _ _)))
-  have hcard : ((neighbors G X v).image f).card < (univ : Finset (Fin q)).card := by
+  have hcard : ((Q3 G X v).image f).card < (univ : Finset (Fin q)).card := by
     simpa only [card_univ, Fintype.card_fin] using lt_of_le_of_lt card_image_le hd
   obtain ⟨c,_,hc⟩ := exists_mem_notMem_of_card_lt_card hcard
   refine ⟨Function.update f v c, ?_⟩
@@ -183,62 +183,62 @@ theorem greedy (G : SimpleGraph V) (q : ℕ) (hq : 0 < q) (X : Finset V)
   by_cases he : x = v
   · subst x
     rw [Function.update_self, Function.update_of_ne hxy.ne.symm]
-    exact fun eq => hc (eq ▸ mem_image_of_mem f (mem_neighbors.mpr ⟨hy,hxy⟩))
+    exact fun eq => hc (eq ▸ mem_image_of_mem f (Q5.mpr ⟨hy,hxy⟩))
   · by_cases he' : y = v
     · subst y
       rw [Function.update_of_ne he, Function.update_self]
-      exact fun eq => hc (eq ▸ mem_image_of_mem f (mem_neighbors.mpr ⟨hx,hxy.symm⟩))
+      exact fun eq => hc (eq ▸ mem_image_of_mem f (Q5.mpr ⟨hx,hxy.symm⟩))
     · rw [Function.update_of_ne he, Function.update_of_ne he']
       exact hf x (mem_erase.mpr ⟨he,hx⟩) y (mem_erase.mpr ⟨he',hy⟩) hxy
 
-def WeakAmbient {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) :
+def Q2 {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) (X : Set V) :
     SimpleGraph V where
-  Adj u v := G.Adj u v ∧ ¬ Strong b w X (b u) (b v) ∧ ¬ Strong b w X (b v) (b u)
+  Adj u v := G.Adj u v ∧ ¬ Q7 b w X (b u) (b v) ∧ ¬ Q7 b w X (b v) (b u)
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-theorem mass_mono [Finite V] {r : ℕ} (b : V → Fin r) {X Y : Set V} (h : X ⊆ Y) (i : Fin r) :
+theorem Y4 [Finite V] {r : ℕ} (b : V → Fin r) {X Y : Set V} (h : X ⊆ Y) (i : Fin r) :
     mass b X i ≤ mass b Y i := by
   let f : {v : V // v ∈ X ∧ b v = i} → {v : V // v ∈ Y ∧ b v = i} :=
     fun x => ⟨x.val,h x.property.1,x.property.2⟩
   exact Nat.card_le_card_of_injective f (fun x y e => Subtype.ext (congrArg (fun z : {v : V // v ∈ Y ∧ b v = i} => z.val) e))
 
-lemma strong_mono [Finite V] {r : ℕ} {b : V → Fin r} {w} {X Y : Set V} (h : X ⊆ Y) {i j}
-    (hs : Strong b w X i j) : Strong b w Y i j :=
-  ⟨hs.1,lt_of_lt_of_le hs.2.1 (mass_mono b h i),lt_of_lt_of_le hs.2.2 (mass_mono b h j)⟩
+lemma Y6 [Finite V] {r : ℕ} {b : V → Fin r} {w} {X Y : Set V} (h : X ⊆ Y) {i j}
+    (hs : Q7 b w X i j) : Q7 b w Y i j :=
+  ⟨hs.1,lt_of_lt_of_le hs.2.1 (Y4 b h i),lt_of_lt_of_le hs.2.2 (Y4 b h j)⟩
 
 /-- Ordered-edge version of condition (S) of Liu and Meng. Each weak edge
 contributes exactly twice, once at each endpoint. -/
 def Sparse [Fintype V] {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ) :
     Prop := ∀ Y : Finset V, Y.Nonempty →
-      (∑ v ∈ Y, (neighbors (WeakAmbient G b w (Y : Set V)) Y v).card) < 3*Y.card
+      (∑ v ∈ Y, (Q3 (Q2 G b w (Y : Set V)) Y v).card) < 3*Y.card
 
-theorem weak_three_colorable [Fintype V] {r : ℕ} {G : SimpleGraph V} {b : V → Fin r} {w}
-    (h : Sparse G b w) (X : Set V) : (WeakGraph G b w X).Colorable 3 := by
+theorem Z5 [Fintype V] {r : ℕ} {G : SimpleGraph V} {b : V → Fin r} {w}
+    (h : Sparse G b w) (X : Set V) : (Z9 G b w X).Colorable 3 := by
   classical
-  have hs : ∀ Y ⊆ X.toFinset, Y.Nonempty → ∃ v ∈ Y, (neighbors (WeakAmbient G b w X) Y v).card < 3 := by
+  have hs : ∀ Y ⊆ X.toFinset, Y.Nonempty → ∃ v ∈ Y, (Q3 (Q2 G b w X) Y v).card < 3 := by
     intro Y hY ne
     have sub : (Y : Set V) ⊆ X := fun v hv => Set.mem_toFinset.mp (hY hv)
     by_contra! hbad
-    have hh : 3 * Y.card ≤ ∑ v ∈ Y, (neighbors (WeakAmbient G b w (Y : Set V)) Y v).card := by
+    have hh : 3 * Y.card ≤ ∑ v ∈ Y, (Q3 (Q2 G b w (Y : Set V)) Y v).card := by
       calc
         3 * Y.card = ∑ _ ∈ Y, 3 := by simp [Nat.mul_comm]
         _ ≤ _ := sum_le_sum fun v hv => le_trans (hbad v hv) (card_le_card (by
           intro a ha
-          obtain ⟨hay,he,h₁,h₂⟩ := mem_neighbors.mp ha
-          exact mem_neighbors.mpr ⟨hay,he,fun k => h₁ (strong_mono sub k),fun k => h₂ (strong_mono sub k)⟩))
+          obtain ⟨hay,he,h₁,h₂⟩ := Q5.mp ha
+          exact Q5.mpr ⟨hay,he,fun k => h₁ (Y6 sub k),fun k => h₂ (Y6 sub k)⟩))
     exact (h Y ne).not_ge hh
-  obtain ⟨f,hf⟩ := greedy (WeakAmbient G b w X) 3 (by decide) _ hs
+  obtain ⟨f,hf⟩ := D4 (Q2 G b w X) 3 (by decide) _ hs
   exact ⟨Coloring.mk (fun x => f x.val) (fun {x y} e =>
     hf x.val (Set.mem_toFinset.mpr x.property) y.val (Set.mem_toFinset.mpr y.property) e)⟩
 
-theorem six_color_of_sparse [Fintype V] {r : ℕ} {G : SimpleGraph V}
+theorem X0 [Fintype V] {r : ℕ} {G : SimpleGraph V}
     (b : V → Fin r) (w m : Fin r → Fin r → ℕ)
-    (ordered : ∀ i j k l, i < j → k < l → Later i j k l → m k l ≤ w i j + 1)
+    (ordered : ∀ i j k l, i < j → k < l → B3 i j k l → m k l ≤ w i j + 1)
     (mix : ∀ (A B : Set V) i j, i < j → m i j ≤ mass b A i → m i j ≤ mass b B j →
       ∃ a ∈ A, ∃ z ∈ B, G.Adj a z) (h : Sparse G b w)
     {A B : Set V} (hab : Anti G A B) : (G.induce A).Colorable 6 ∨ (G.induce B).Colorable 6 :=
-  six_color_side b w m ordered mix (weak_three_colorable h) hab
+  A7 b w m ordered mix (Z5 h) hab
 
 end Erdos1111Sparsity
 end
@@ -248,10 +248,10 @@ open SimpleGraph Erdos1111Blocks
 namespace Erdos1111Transfer
 variable {V : Type*} {G : SimpleGraph V}
 
-def OneSide (G : SimpleGraph V) (n : ℕ) : Prop :=
+def C0 (G : SimpleGraph V) (n : ℕ) : Prop :=
   ∀ A B, Anti G A B → (G.induce A).Colorable n ∨ (G.induce B).Colorable n
 
-theorem oneSide_induce {n : ℕ} (h : OneSide G n) (S : Set V) : OneSide (G.induce S) n := by
+theorem A8 {n : ℕ} (h : C0 G n) (S : Set V) : C0 (G.induce S) n := by
   intro A B hAB
   let f : S → V := Subtype.val
   have him : Anti G (f '' A) (f '' B) := by
@@ -274,27 +274,27 @@ section
 open SimpleGraph Finset Erdos1111Blocks Erdos1111Sparsity Erdos1111Transfer
 namespace Erdos1111Endgame
 
-def Mixing {V : Type*} {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (m : Fin r → Fin r → ℕ) :=
+def X4 {V : Type*} {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (m : Fin r → Fin r → ℕ) :=
   ∀ (A B : Set V) i j, i < j → m i j ≤ mass b A i → m i j ≤ mass b B j →
     ∃ a ∈ A, ∃ z ∈ B, G.Adj a z
 
 variable {V : Type*} [Fintype V] {r : ℕ}
 omit [Fintype V] in
-lemma mass_filter (b : V → Fin r) (I : Finset V) (i : Fin r) :
+lemma Z0 (b : V → Fin r) (I : Finset V) (i : Fin r) :
     mass b (I : Set V) i = (I.filter (fun v => b v = i)).card := by
   classical
   let e : {v : V // v ∈ (I : Set V) ∧ b v = i} ≃ ↥(I.filter (fun v => b v = i)) :=
     Equiv.subtypeEquivRight (fun v => by simp)
   exact (Nat.card_congr e).trans (Nat.card_eq_fintype_card.trans (Fintype.card_coe _))
 omit [Fintype V] in
-lemma card_eq_sum_mass (b : V → Fin r) (I : Finset V) :
+lemma Y5 (b : V → Fin r) (I : Finset V) :
     I.card = ∑ i, mass b (I : Set V) i := by
   classical
-  simp_rw [mass_filter]
+  simp_rw [Z0]
   exact card_eq_sum_card_fiberwise (fun _ _ => mem_univ _)
 
-theorem independent_bound {G : SimpleGraph V} (b : V → Fin r) (m : Fin r → Fin r → ℕ)
-    (mix : Mixing G b m) (n t : ℕ) (blocks : ∀ i, mass b Set.univ i ≤ n)
+theorem Y0 {G : SimpleGraph V} (b : V → Fin r) (m : Fin r → Fin r → ℕ)
+    (mix : X4 G b m) (n t : ℕ) (blocks : ∀ i, mass b Set.univ i ≤ n)
     (cutoff : ∀ i j, i < j → m i j ≤ t) (I : Finset V)
     (ind : ∀ x ∈ I, ∀ y ∈ I, ¬ G.Adj x y) : I.card ≤ n+r*t := by
   classical
@@ -303,14 +303,14 @@ theorem independent_bound {G : SimpleGraph V} (b : V → Fin r) (m : Fin r → F
     intro i j hij hi hj
     obtain ⟨x,hx,y,hy,e⟩ := mix I I i j hij ((cutoff i j hij).trans hi) ((cutoff i j hij).trans hj)
     exact ind x hx y hy e
-  rw [card_eq_sum_mass b I]
+  rw [Y5 b I]
   by_cases h : ∃ i, t ≤ a i
   · obtain ⟨i,hi⟩ := h
     have point : ∀ j, a j ≤ (if j = i then n else 0) + t := by
       intro j
       by_cases e : j = i
       · subst j
-        have hc := (mass_mono b (Set.subset_univ (I : Set V)) i).trans (blocks i)
+        have hc := (Y4 b (Set.subset_univ (I : Set V)) i).trans (blocks i)
         simpa [a] using le_trans hc (Nat.le_add_right n t)
       · have : ¬ t ≤ a j := by
           intro hj
@@ -326,7 +326,7 @@ theorem independent_bound {G : SimpleGraph V} (b : V → Fin r) (m : Fin r → F
     simpa [a] using bound.trans (by simp)
 
 omit [Fintype V] in
-theorem size_of_colorable {G : SimpleGraph V} (S : Finset V) (q K : ℕ)
+theorem X6 {G : SimpleGraph V} (S : Finset V) (q K : ℕ)
     (bound : ∀ I : Finset V, (∀ x ∈ I, ∀ y ∈ I, ¬ G.Adj x y) → I.card ≤ K)
     (hc : (G.induce (S : Set V)).Colorable q) : S.card ≤ q*K := by
   classical
@@ -353,14 +353,14 @@ theorem size_of_colorable {G : SimpleGraph V} (S : Finset V) (q K : ℕ)
   have h := (le_of_eq he).trans (sum_le_sum (s := univ) fun j _ => ha j)
   simpa using h
 
-noncomputable def triangles (G : SimpleGraph V) : Finset (Finset V) := by
+noncomputable def Q0 (G : SimpleGraph V) : Finset (Finset V) := by
   classical exact univ.filter (G.IsNClique 3)
 
 /-- Delete at most one vertex per triangle, counting collisions only once. -/
-theorem clear_triangles (G : SimpleGraph V) :
-    ∃ S : Finset V, Fintype.card V ≤ S.card + (triangles G).card ∧ (G.induce (S : Set V)).CliqueFree 3 := by
+theorem A4 (G : SimpleGraph V) :
+    ∃ S : Finset V, Fintype.card V ≤ S.card + (Q0 G).card ∧ (G.induce (S : Set V)).CliqueFree 3 := by
   classical
-  let T := triangles G
+  let T := Q0 G
   have hne (s : ↥T) : s.val.Nonempty := by
     have h := (mem_filter.mp s.property).2
     have h3 : s.val.card = 3 := (show G.IsNClique 3 s.val from h).2
@@ -369,10 +369,10 @@ theorem clear_triangles (G : SimpleGraph V) :
   let S := univ \ bad
   refine ⟨S, ?_, ?_⟩
   · have h1 := card_sdiff_add_card_eq_card (show bad ⊆ (univ : Finset V) from subset_univ _)
-    have h2 : bad.card ≤ (triangles G).card := by
+    have h2 : bad.card ≤ (Q0 G).card := by
       simpa [bad,T] using (card_image_le (s := (univ : Finset ↥T)) (f := fun s : ↥T => (hne s).choose))
     simp only [card_univ] at h1
-    change Fintype.card V ≤ (univ \ bad).card + (triangles G).card
+    change Fintype.card V ≤ (univ \ bad).card + (Q0 G).card
     omega
   · intro s hs
     let z := s.map (Function.Embedding.subtype (· ∈ S))
@@ -384,19 +384,19 @@ theorem clear_triangles (G : SimpleGraph V) :
     exact (mem_sdiff.mp v.property).2 (ev.symm ▸ hbad)
 
 /-- A single remaining finite existence statement of the random-block type.
-The block size is r*t. All conditions concern the unmodified graph. -/
-def BlockRealization : Prop :=
+The block size is r*t. All conditions concern the unmodified Q1. -/
+def Q8 : Prop :=
   ∀ d : ℕ, let r := 2*d+2
     ∃ t : ℕ, 0 < t ∧
     ∃ G : SimpleGraph (Fin r × Fin (r*t)), ∃ w m : Fin r → Fin r → ℕ,
-      (∀ i j k l, i < j → k < l → Later i j k l → m k l ≤ w i j + 1) ∧
-      (∀ i j, i < j → m i j ≤ t) ∧ Mixing G Prod.fst m ∧ Sparse G Prod.fst w ∧
-      (triangles G).card ≤ r*t
+      (∀ i j k l, i < j → k < l → B3 i j k l → m k l ≤ w i j + 1) ∧
+      (∀ i j, i < j → m i j ≤ t) ∧ X4 G Prod.fst m ∧ Sparse G Prod.fst w ∧
+      (Q0 G).card ≤ r*t
 
-theorem counterexamples (sample : BlockRealization) (d : ℕ) :
+theorem A3 (sample : Q8) (d : ℕ) :
     ∃ N : ℕ, ∃ S : Finset (Fin (2*d+2) × Fin N),
       ∃ H : SimpleGraph (S : Set (Fin (2*d+2) × Fin N)),
-      H.CliqueFree 3 ∧ (d : ℕ∞) ≤ H.chromaticNumber ∧ OneSide H 6 := by
+      H.CliqueFree 3 ∧ (d : ℕ∞) ≤ H.chromaticNumber ∧ C0 H 6 := by
   classical
   let r := 2*d+2
   obtain ⟨t,ht,G,w,m,order,cutoff,mix,hs,htri⟩ := sample d
@@ -408,26 +408,26 @@ theorem counterexamples (sample : BlockRealization) (d : ℕ) :
       intro x y he
       exact Subtype.ext (Prod.ext (x.property.2.trans y.property.2.symm) he)
     simpa [mass] using Nat.card_le_card_of_injective f hf
-  obtain ⟨S,hsize,hfree⟩ := clear_triangles G
+  obtain ⟨S,hsize,hfree⟩ := A4 G
   refine ⟨n,S,G.induce (S : Set _),hfree,?_,
-    oneSide_induce (fun _ _ h => six_color_of_sparse Prod.fst w m order mix hs h) _⟩
+    A8 (fun _ _ h => X0 Prod.fst w m order mix hs h) _⟩
   cases d with
   | zero => simp
   | succ a =>
     apply Erdos640Reduction.high_iff_not_colorable.mpr
     intro hc
-    have hsmall := size_of_colorable S a (n+r*t)
-      (independent_bound Prod.fst m mix n t blocks cutoff) hc
-    have hsize' : r*n ≤ S.card + (triangles G).card := by simpa [r,n] using hsize
-    change (triangles G).card ≤ n at htri
+    have hsmall := X6 S a (n+r*t)
+      (Y0 Prod.fst m mix n t blocks cutoff) hc
+    have hsize' : r*n ≤ S.card + (Q0 G).card := by simpa [r,n] using hsize
+    change (Q0 G).card ≤ n at htri
     have hh : r*n ≤ a*(n+n)+n := hsize'.trans (Nat.add_le_add hsmall htri)
     dsimp [r] at hh
     simp only [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.two_mul] at hh
     omega
 
 /-- The quantifiers and inequalities of the upstream declaration, in every
-vertex universe. The graph witnessing failure is transported from Type 0. -/
-theorem disproof_of_realization (sample : BlockRealization) :
+vertex universe. The Q1 witnessing failure is transported from Type 0. -/
+theorem disproof_of_realization (sample : Q8) :
     ¬ (∀ t c : ℕ, 1 ≤ t → 1 ≤ c → ∃ d : ℕ, 1 ≤ d ∧
       ∀ (W : Type*) [Finite W] (G : SimpleGraph W),
         (d : ℕ∞) ≤ G.chromaticNumber → G.CliqueFree t →
@@ -437,7 +437,7 @@ theorem disproof_of_realization (sample : BlockRealization) :
   classical
   intro hall
   obtain ⟨d,_,hd⟩ := hall 3 7 (by decide) (by decide)
-  obtain ⟨N,S,H,hfree,hchi,hside⟩ := counterexamples sample d
+  obtain ⟨N,S,H,hfree,hchi,hside⟩ := A3 sample d
   let e : ULift ↥S ≃ ↥S := Equiv.ulift
   let I := Iso.comap e H
   obtain ⟨A,B,hab,ha,hb⟩ := hd _ (H.comap e) (hchi.trans_eq (chromaticNumber_congr I).symm)
@@ -467,23 +467,23 @@ namespace Erdos1111Sampling
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-- An independent bit for each possible edge, with edge-specific weights. -/
-def weight (p : E → Bool → ℝ≥0) (x : E → Bool) : ℝ≥0 := ∏ e, p e (x e)
+def Q6 (p : E → Bool → ℝ≥0) (x : E → Bool) : ℝ≥0 := ∏ e, p e (x e)
 
 noncomputable def prob (p : E → Bool → ℝ≥0) (A : (E → Bool) → Prop) : ℝ≥0 := by
-  classical exact ∑ x, if A x then weight p x else 0
+  classical exact ∑ x, if A x then Q6 p x else 0
 
-theorem expectation_product (p f : E → Bool → ℝ≥0) :
-    (∑ x, weight p x * ∏ e, f e (x e)) =
+theorem X1 (p f : E → Bool → ℝ≥0) :
+    (∑ x, Q6 p x * ∏ e, f e (x e)) =
       ∏ e, (p e false * f e false + p e true * f e true) := by
   classical
-  simp only [weight, ← prod_mul_distrib]
+  simp only [Q6, ← prod_mul_distrib]
   have h := prod_univ_sum (ι := E) (fun _ => (univ : Finset Bool))
     (fun e j => p e j * f e j)
   rw [Fintype.piFinset_univ] at h
   simpa only [Fintype.sum_bool, add_comm] using h.symm
 
 /-- Exact probability that every edge in S takes a specified value. -/
-theorem cylinder (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem Y1 (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (S : Finset E) (b : Bool) :
     prob p (fun x => ∀ e ∈ S, x e = b) = ∏ e ∈ S, p e b := by
   classical
@@ -498,18 +498,18 @@ theorem cylinder (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e tru
       if e ∈ S then p e b else 1 := by
     by_cases he : e ∈ S <;> cases b <;> simp [f,he,norm]
   calc
-    _ = ∑ x, weight p x * ∏ e, f e (x e) := by
+    _ = ∑ x, Q6 p x * ∏ e, f e (x e) := by
       unfold prob
       apply sum_congr rfl
       intro x _
       by_cases h : ∀ e ∈ S, x e = b <;> simp [event,h]
-    _ = _ := by simpa only [localFactor,prod_ite_mem_eq] using expectation_product p f
+    _ = _ := by simpa only [localFactor,prod_ite_mem_eq] using X1 p f
 
-theorem probability_one (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1) :
-    (∑ x, weight p x) = 1 := by
-  simpa [prob] using cylinder p norm ∅ false
+theorem A0 (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1) :
+    (∑ x, Q6 p x) = 1 := by
+  simpa [prob] using Y1 p norm ∅ false
 
-theorem union_bound {J : Type*} (p : E → Bool → ℝ≥0) (J₀ : Finset J)
+theorem Q9 {J : Type*} (p : E → Bool → ℝ≥0) (J₀ : Finset J)
     (A : J → (E → Bool) → Prop) :
     prob p (fun x => ∃ j ∈ J₀, A j x) ≤ ∑ j ∈ J₀, prob p (A j) := by
   classical
@@ -519,13 +519,13 @@ theorem union_bound {J : Type*} (p : E → Bool → ℝ≥0) (J₀ : Finset J)
   intro x _
   split_ifs with hx
   · obtain ⟨j,hj,ha⟩ := hx
-    exact le_trans (by simp [ha] : weight p x ≤ (if A j x then weight p x else 0))
-      (single_le_sum (f := fun j => if A j x then weight p x else 0) (fun _ _ => zero_le) hj)
+    exact le_trans (by simp [ha] : Q6 p x ≤ (if A j x then Q6 p x else 0))
+      (single_le_sum (f := fun j => if A j x then Q6 p x else 0) (fun _ _ => zero_le) hj)
   · exact zero_le
 
 /-- The weak-edge upper-tail estimate before simplifying the elementary
 symmetric polynomial. The edge probabilities need not be equal. -/
-theorem weak_edge_tail (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem A6 (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (W : Finset E) (q : ℕ) :
     prob p (fun x => q ≤ (W.filter (fun e => x e = true)).card) ≤
       ∑ T ∈ W.powersetCard q, ∏ e ∈ T, p e true := by
@@ -541,15 +541,15 @@ theorem weak_edge_tail (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p
       obtain ⟨hsub,rfl⟩ := mem_powersetCard.mp hT
       exact card_le_card fun e he => mem_filter.mpr ⟨hsub he,ht e he⟩
   simp_rw [event]
-  exact (union_bound p (W.powersetCard q) (fun T x => ∀ e ∈ T, x e = true)).trans
-    (le_of_eq (sum_congr rfl fun T _ => cylinder p norm T true))
+  exact (Q9 p (W.powersetCard q) (fun T x => ∀ e ∈ T, x e = true)).trans
+    (le_of_eq (sum_congr rfl fun T _ => Y1 p norm T true))
 
 /-- Elementary symmetric polynomials of edge probabilities. -/
 def elem (a : E → ℝ≥0) (W : Finset E) (q : ℕ) : ℝ≥0 :=
   ∑ T ∈ W.powersetCard q, ∏ e ∈ T, a e
 
 omit [Fintype E] in
-theorem elem_insert (a : E → ℝ≥0) (W : Finset E) {v : E} (hv : v ∉ W) (q : ℕ) :
+theorem C3 (a : E → ℝ≥0) (W : Finset E) {v : E} (hv : v ∉ W) (q : ℕ) :
     elem a (insert v W) (q+1) = elem a W (q+1) + a v * elem a W q := by
   classical
   have avoid {T : Finset E} {k} (h : T ∈ W.powersetCard k) : v ∉ T :=
@@ -570,7 +570,7 @@ theorem elem_insert (a : E → ℝ≥0) (W : Finset E) {v : E} (hv : v ∉ W) (q
     simpa [erase_insert (avoid hA),erase_insert (avoid hB)] using heq
 
 omit [Fintype E] in
-theorem factorial_elem_bound (a : E → ℝ≥0) (W : Finset E) (q : ℕ) :
+theorem Z7 (a : E → ℝ≥0) (W : Finset E) (q : ℕ) :
     (q.factorial : ℝ≥0) * elem a W q ≤ (∑ e ∈ W, a e)^q := by
   classical
   induction W using Finset.induction_on generalizing q with
@@ -582,7 +582,7 @@ theorem factorial_elem_bound (a : E → ℝ≥0) (W : Finset E) (q : ℕ) :
     cases q with
     | zero => simp [elem]
     | succ q =>
-      rw [elem_insert a W hv, sum_insert hv]
+      rw [C3 a W hv, sum_insert hv]
       let U := ∑ e ∈ W, a e
       calc
         _ = ((q+1).factorial : ℝ≥0) * elem a W (q+1) +
@@ -597,11 +597,11 @@ theorem factorial_elem_bound (a : E → ℝ≥0) (W : Finset E) (q : ℕ) :
             (pow_add_mul_le_add_pow (a := U) (b := a v) zero_le zero_le (q+1))
 
 /-- The factorial-moment inequality used for the sparse weak edges in Lemma 3. -/
-theorem factorial_tail (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem B2 (p : E → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (W : Finset E) (q : ℕ) :
     (q.factorial : ℝ≥0) * prob p (fun x => q ≤ (W.filter (fun e => x e = true)).card) ≤
       (∑ e ∈ W, p e true)^q :=
-  (mul_le_mul_of_nonneg_left (weak_edge_tail p norm W q) zero_le).trans (factorial_elem_bound _ _ _)
+  (mul_le_mul_of_nonneg_left (A6 p norm W q) zero_le).trans (Z7 _ _ _)
 
 end Erdos1111Sampling
 end
@@ -614,23 +614,23 @@ noncomputable section
 namespace Erdos1111RandomGraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-def graph (x : Sym2 V → Bool) : SimpleGraph V := fromEdgeSet {e | x e = true}
+def Q1 (x : Sym2 V → Bool) : SimpleGraph V := fromEdgeSet {e | x e = true}
 
-def cross (A B : Finset V) := (A ×ˢ B).image (fun z => s(z.1,z.2))
+def Y8 (A B : Finset V) := (A ×ˢ B).image (fun z => s(z.1,z.2))
 
 omit [Fintype V] in
-theorem cross_card (A B : Finset V) (h : Disjoint A B) : (cross A B).card = A.card * B.card := by
-  rw [cross, card_image_of_injOn, card_product]
+theorem C7 (A B : Finset V) (h : Disjoint A B) : (Y8 A B).card = A.card * B.card := by
+  rw [Y8, card_image_of_injOn, card_product]
   rintro ⟨a,b⟩ hab ⟨c,d⟩ hcd e
   obtain ⟨ea,eb⟩ | ⟨ea,_⟩ := Sym2.eq_iff.mp e
   · exact Prod.ext ea eb
   · exact False.elim (disjoint_left.mp h (mem_product.mp hab).1 (ea.symm ▸ (mem_product.mp hcd).2))
 
-theorem missing_rectangle (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem X9 (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (A B : Finset V) (h : Disjoint A B) :
-    prob p (fun x => ∀ a ∈ A, ∀ b ∈ B, ¬ (graph x).Adj a b) = ∏ e ∈ cross A B, p e false := by
+    prob p (fun x => ∀ a ∈ A, ∀ b ∈ B, ¬ (Q1 x).Adj a b) = ∏ e ∈ Y8 A B, p e false := by
   classical
-  rw [← cylinder p norm]
+  rw [← Y1 p norm]
   congr 1
   funext x
   apply propext
@@ -648,14 +648,14 @@ theorem missing_rectangle (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e f
     have hf := hc s(a,b) (mem_image_of_mem (fun z : V × V => s(z.1,z.2)) hmem)
     exact Bool.false_ne_true (hf.symm.trans e.1)
 
-theorem triangle_probability (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem Z6 (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    prob p (fun x => (graph x).IsClique ({a,b,c} : Set V)) =
+    prob p (fun x => (Q1 x).IsClique ({a,b,c} : Set V)) =
       p s(a,b) true * p s(a,c) true * p s(b,c) true := by
   classical
   let T : Finset (Sym2 V) := {s(a,b),s(a,c),s(b,c)}
-  have hprob := cylinder p norm T true
-  have hmem (x : Sym2 V → Bool) : (graph x).IsClique ({a,b,c} : Set V) ↔ ∀ e ∈ T, x e = true := by
+  have hprob := Y1 p norm T true
+  have hmem (x : Sym2 V → Bool) : (Q1 x).IsClique ({a,b,c} : Set V) ↔ ∀ e ∈ T, x e = true := by
     constructor
     · intro hh e he
       simp only [T, mem_insert, mem_singleton] at he
@@ -664,9 +664,9 @@ theorem triangle_probability (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p 
       · exact (hh (by simp) (by simp) hac).1
       · exact (hh (by simp) (by simp) hbc).1
     · intro hh
-      have ab : (graph x).Adj a b := ⟨hh _ (by simp [T]),hab⟩
-      have ac : (graph x).Adj a c := ⟨hh _ (by simp [T]),hac⟩
-      have bc : (graph x).Adj b c := ⟨hh _ (by simp [T]),hbc⟩
+      have ab : (Q1 x).Adj a b := ⟨hh _ (by simp [T]),hab⟩
+      have ac : (Q1 x).Adj a c := ⟨hh _ (by simp [T]),hac⟩
+      have bc : (Q1 x).Adj b c := ⟨hh _ (by simp [T]),hbc⟩
       intro u hu v hv hn
       simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hu hv
       rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
@@ -678,18 +678,18 @@ theorem triangle_probability (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p 
   have e₃ : s(a,c) ≠ s(b,c) := by simp [Sym2.eq_iff, hab, hac, hbc]
   simp [T,e₁,e₂,e₃,mul_assoc]
 
-/-- Relate the expected number of triangles directly to its graph definition. -/
-theorem expected_triangles (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+/-- Relate the expected number of Q0 directly to its Q1 definition. -/
+theorem X3 (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (D : ℝ≥0) (hp : ∀ e, p e true ≤ D) :
-    (∑ x, weight p x * ((triangles (graph x)).card : ℝ≥0)) ≤
+    (∑ x, Q6 p x * ((Q0 (Q1 x)).card : ℝ≥0)) ≤
       ((Fintype.card V).choose 3 : ℝ≥0) * D^3 := by
   classical
   let T := (univ : Finset V).powersetCard 3
-  have hcount (x : Sym2 V → Bool) : triangles (graph x) = T.filter (fun s : Finset V => (graph x).IsClique (s : Set V)) := by
+  have hcount (x : Sym2 V → Bool) : Q0 (Q1 x) = T.filter (fun s : Finset V => (Q1 x).IsClique (s : Set V)) := by
     ext s
-    simp [triangles,T,isNClique_iff,and_comm]
-  have hexp (x : Sym2 V → Bool) : weight p x * ((triangles (graph x)).card : ℝ≥0) =
-      ∑ s ∈ T, if (graph x).IsClique (s : Set V) then weight p x else 0 := by
+    simp [Q0,T,isNClique_iff,and_comm]
+  have hexp (x : Sym2 V → Bool) : Q6 p x * ((Q0 (Q1 x)).card : ℝ≥0) =
+      ∑ s ∈ T, if (Q1 x).IsClique (s : Set V) then Q6 p x else 0 := by
     rw [hcount, ← sum_filter]
     simp [mul_comm]
   simp_rw [hexp]
@@ -700,27 +700,27 @@ theorem expected_triangles (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e 
       intro s hs
       obtain ⟨a,b,c,hab,hac,hbc,rfl⟩ := card_eq_three.mp (mem_powersetCard.mp hs).2
       let A : Set V := (({a,b,c} : Finset V) : Set V)
-      have he : (∑ x, if (graph x).IsClique A then weight p x else 0) =
-          prob p (fun x => (graph x).IsClique A) := by
+      have he : (∑ x, if (Q1 x).IsClique A then Q6 p x else 0) =
+          prob p (fun x => (Q1 x).IsClique A) := by
         unfold prob
         apply sum_congr rfl
         intro x _
-        by_cases h : (graph x).IsClique A <;> simp [h]
+        by_cases h : (Q1 x).IsClique A <;> simp [h]
       rw [he]
       dsimp only [A]
       simp only [coe_insert,coe_singleton]
-      rw [triangle_probability p norm hab hac hbc]
+      rw [Z6 p norm hab hac hbc]
       calc
         _ ≤ D*D*D := mul_le_mul' (mul_le_mul' (hp _) (hp _)) (hp _)
         _ = D^3 := by ring
     _ = _ := by simp [T,card_powersetCard]
 
-theorem triangle_tail (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem B4 (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (D : ℝ≥0) (hp : ∀ e, p e true ≤ D) (n : ℕ) :
-    (n+1 : ℕ) * prob p (fun x => n < (triangles (graph x)).card) ≤
+    (n+1 : ℕ) * prob p (fun x => n < (Q0 (Q1 x)).card) ≤
       ((Fintype.card V).choose 3 : ℝ≥0) * D^3 := by
   classical
-  apply le_trans _ (expected_triangles p norm D hp)
+  apply le_trans _ (X3 p norm D hp)
   unfold prob
   rw [mul_sum]
   apply sum_le_sum
@@ -733,63 +733,63 @@ theorem triangle_tail (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false
 open Erdos1111Blocks Erdos1111Sparsity
 
 /-- For a fixed candidate vertex set, the weak-pair test is determined
-before edges are sampled. Extend the induced weak graph by isolated vertices. -/
-def internalWeak {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ)
+before edges are sampled. Extend the induced weak Q1 by isolated vertices. -/
+def Z3 {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ)
     (Y : Finset V) : SimpleGraph V where
-  Adj u v := u ∈ Y ∧ v ∈ Y ∧ (WeakAmbient G b w (Y : Set V)).Adj u v
+  Adj u v := u ∈ Y ∧ v ∈ Y ∧ (Q2 G b w (Y : Set V)).Adj u v
   symm := ⟨fun _ _ h => ⟨h.2.1,h.1,h.2.2.symm⟩⟩
   loopless := ⟨fun _ h => h.2.2.ne rfl⟩
 
-noncomputable def slots {r : ℕ} (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) :
+noncomputable def X2 {r : ℕ} (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) :
     Finset (Sym2 V) := by
-  classical exact (internalWeak ⊤ b w Y).edgeFinset
+  classical exact (Z3 ⊤ b w Y).edgeFinset
 
-noncomputable def weakDegreeSum {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ)
-    (Y : Finset V) : ℕ := ∑ v ∈ Y, (neighbors (WeakAmbient G b w (Y : Set V)) Y v).card
+noncomputable def Q4 {r : ℕ} (G : SimpleGraph V) (b : V → Fin r) (w : Fin r → Fin r → ℕ)
+    (Y : Finset V) : ℕ := ∑ v ∈ Y, (Q3 (Q2 G b w (Y : Set V)) Y v).card
 
-theorem degreeSum_slots {r : ℕ} (x : Sym2 V → Bool) (b : V → Fin r)
+theorem A1 {r : ℕ} (x : Sym2 V → Bool) (b : V → Fin r)
     (w : Fin r → Fin r → ℕ) (Y : Finset V) :
-    weakDegreeSum (graph x) b w Y = 2*((slots b w Y).filter (fun e => x e = true)).card := by
+    Q4 (Q1 x) b w Y = 2*((X2 b w Y).filter (fun e => x e = true)).card := by
   classical
-  let K := internalWeak (graph x) b w Y
+  let K := Z3 (Q1 x) b w Y
   have hdeg (v : V) : K.degree v =
-      if v ∈ Y then (neighbors (WeakAmbient (graph x) b w (Y : Set V)) Y v).card else 0 := by
+      if v ∈ Y then (Q3 (Q2 (Q1 x) b w (Y : Set V)) Y v).card else 0 := by
     rw [← card_neighborFinset_eq_degree]
     by_cases hv : v ∈ Y
     · rw [if_pos hv]
       congr 1
       ext z
-      rw [mem_neighborFinset,mem_neighbors]; change (_ ∧ _ ∧ _) ↔ _; simp [hv]
+      rw [mem_neighborFinset,Q5]; change (_ ∧ _ ∧ _) ↔ _; simp [hv]
     · rw [if_neg hv, card_eq_zero]
       ext z
       rw [mem_neighborFinset]; change (_ ∧ _ ∧ _) ↔ _; simp [hv]
-  have he : K.edgeFinset = (slots b w Y).filter (fun e => x e = true) := by
+  have he : K.edgeFinset = (X2 b w Y).filter (fun e => x e = true) := by
     ext e
     induction e using Sym2.ind with
     | _ a z =>
-      simp only [slots,mem_filter,mem_edgeFinset,mem_edgeSet]
+      simp only [X2,mem_filter,mem_edgeFinset,mem_edgeSet]
       change (a ∈ Y ∧ z ∈ Y ∧ (x s(a,z) = true ∧ a ≠ z) ∧ _) ↔
         (a ∈ Y ∧ z ∈ Y ∧ (a ≠ z) ∧ _) ∧ x s(a,z) = true
       tauto
   have hh := K.sum_degrees_eq_twice_card_edges
   simp_rw [hdeg,he] at hh
-  simpa only [←sum_filter,filter_mem_eq_inter,univ_inter,weakDegreeSum] using hh
+  simpa only [←sum_filter,filter_mem_eq_inter,univ_inter,Q4] using hh
 
 /-- Exact connection between condition (S) and the independent-edge
 factorial bound, for each of the vertex sets occurring in the union bound. -/
-theorem weak_failure {r : ℕ} (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
+theorem B7 {r : ℕ} (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1)
     (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) :
     let q := (3*Y.card+1)/2
-    (q.factorial : ℝ≥0)*prob p (fun x => 3*Y.card ≤ weakDegreeSum (graph x) b w Y) ≤
-      (∑ e ∈ slots b w Y, p e true)^q := by
+    (q.factorial : ℝ≥0)*prob p (fun x => 3*Y.card ≤ Q4 (Q1 x) b w Y) ≤
+      (∑ e ∈ X2 b w Y, p e true)^q := by
   dsimp only
   have h (x : Sym2 V → Bool) :
-      (3*Y.card ≤ weakDegreeSum (graph x) b w Y) ↔
-      (3*Y.card+1)/2 ≤ ((slots b w Y).filter (fun e => x e = true)).card := by
-    rw [degreeSum_slots]
+      (3*Y.card ≤ Q4 (Q1 x) b w Y) ↔
+      (3*Y.card+1)/2 ≤ ((X2 b w Y).filter (fun e => x e = true)).card := by
+    rw [A1]
     omega
   simp_rw [h]
-  exact factorial_tail p norm _ _
+  exact B2 p norm _ _
 
 end Erdos1111RandomGraph
 end
@@ -798,7 +798,7 @@ end
 section
 namespace Erdos1111Estimates
 /-- The elementary factorial estimate required by both union bounds. -/
-theorem factorial_bound (k : ℕ) : (k : ℝ)^k ≤ 3^k * k.factorial := by
+theorem Z4 (k : ℕ) : (k : ℝ)^k ≤ 3^k * k.factorial := by
   have h := Real.pow_div_factorial_le_exp (x := (k : ℝ)) (Nat.cast_nonneg k) k
   have he : Real.exp (k : ℝ) ≤ 3^k := by
     simpa only [← Real.exp_nat_mul, mul_one] using
@@ -814,7 +814,7 @@ theorem weak_interpolation (D u m : ℝ) (hu : 0 ≤ u) (hum : u ≤ m)
     _ ≤ 1*u^3 := mul_le_mul_of_nonneg_right hsmall (by positivity)
     _ ≤ _ := by simpa using pow_le_pow_left₀ hu hum 3
 
-theorem sparse_union_term (N m q : ℕ) (hm : 0 < m) (hmq : m ≤ q) (hq : 4*m ≤ 3*q)
+theorem X5 (N m q : ℕ) (hm : 0 < m) (hmq : m ≤ q) (hq : 4*m ≤ 3*q)
     (y P μ : ℝ) (hy : 0 < y) (hy' : y ≤ 1) (hP : 0 ≤ P) (hμ : 0 ≤ μ)
     (hscale : (N : ℝ)*y^4 = m) (hmean : 48*μ ≤ (q : ℝ)*y^3)
     (htail : (q.factorial : ℝ) * P ≤ μ^q) :
@@ -826,7 +826,7 @@ theorem sparse_union_term (N m q : ℕ) (hm : 0 < m) (hmq : m ≤ q) (hq : 4*m �
   have hqbound : P ≤ (y^3/16)^q := by
     apply (le_of_mul_le_mul_left (a := (q : ℝ)^q) _ (by positivity))
     calc
-      _ ≤ (3^q * (q.factorial : ℝ))*P := mul_le_mul_of_nonneg_right (factorial_bound q) hP
+      _ ≤ (3^q * (q.factorial : ℝ))*P := mul_le_mul_of_nonneg_right (Z4 q) hP
       _ ≤ 3^q * μ^q := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left htail (by positivity)
       _ = (3*μ)^q := (mul_pow ..).symm
       _ ≤ ((q : ℝ)*(y^3/16))^q := pow_le_pow_left₀ (by positivity) (by linarith) q
@@ -839,7 +839,7 @@ theorem sparse_union_term (N m q : ℕ) (hm : 0 < m) (hmq : m ≤ q) (hq : 4*m �
     apply le_of_mul_le_mul_right (a := (m.factorial : ℝ)) _ hfm
     calc
       _ = (N.choose m : ℝ)*m.factorial*(y^4)^m := by rw [pow_mul]; ring
-      _ ≤ _ := h1.trans (factorial_bound m)
+      _ ≤ _ := h1.trans (Z4 m)
   have hyp : y^(3*q) ≤ y^(4*m) := pow_le_pow_of_le_one hy.le hy' hq
   have h16 : (1/16 : ℝ)^q ≤ (1/16 : ℝ)^m :=
     pow_le_pow_of_le_one (by norm_num) (by norm_num) hmq
@@ -861,8 +861,8 @@ noncomputable section
 namespace Erdos1111Union
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- A finite geometric budget independent of the number of vertices. -/
-theorem budget (N : ℕ) : (∑ k ∈ range N, (3/16 : ℝ)^(k+1)) ≤ 3/13 := by
+/-- A finite geometric D5 independent of the number of vertices. -/
+theorem D5 (N : ℕ) : (∑ k ∈ range N, (3/16 : ℝ)^(k+1)) ≤ 3/13 := by
   have h : (∑ k ∈ range N, (3/16 : ℝ)^(k+1)) = (3/13)*(1-(3/16 : ℝ)^N) := by
     induction N with
     | zero => simp
@@ -873,31 +873,31 @@ theorem budget (N : ℕ) : (∑ k ∈ range N, (3/16 : ℝ)^(k+1)) ≤ 3/13 := b
 
 /-- If the Liu–Meng mean bound is available for each nonempty vertex set,
 all the weak-sparsity failures together have probability at most 3/13. -/
-theorem probability_not_sparse {r : ℕ} (p : Sym2 V → Bool → ℝ≥0)
+theorem Z2 {r : ℕ} (p : Sym2 V → Bool → ℝ≥0)
     (norm : ∀ e, p e false + p e true = 1) (b : V → Fin r) (w : Fin r → Fin r → ℕ)
     (mean : ∀ Y : Finset V, Y.Nonempty → ∃ y : ℝ, 0 < y ∧ y ≤ 1 ∧
       (Fintype.card V : ℝ)*y^4 = Y.card ∧
-      48*((∑ e ∈ slots b w Y, p e true : ℝ≥0) : ℝ) ≤ (( (3*Y.card+1)/2 : ℕ) : ℝ)*y^3) :
-    (prob p (fun x => ¬ Erdos1111Sparsity.Sparse (graph x) b w) : ℝ) ≤ 3/13 := by
+      48*((∑ e ∈ X2 b w Y, p e true : ℝ≥0) : ℝ) ≤ (( (3*Y.card+1)/2 : ℕ) : ℝ)*y^3) :
+    (prob p (fun x => ¬ Erdos1111Sparsity.Sparse (Q1 x) b w) : ℝ) ≤ 3/13 := by
   classical
   let N := Fintype.card V
-  let bad (Y : Finset V) (x : Sym2 V → Bool) := 3*Y.card ≤ weakDegreeSum (graph x) b w Y
+  let bad (Y : Finset V) (x : Sym2 V → Bool) := 3*Y.card ≤ Q4 (Q1 x) b w Y
   let sets (m : ℕ) := (univ : Finset V).powersetCard m
   have hsingle (Y : Finset V) (hne : Y.Nonempty) :
       (N.choose Y.card : ℝ) * (prob p (bad Y) : ℝ) ≤ (3/16 : ℝ)^Y.card := by
     obtain ⟨y,hy,hy',hs,hm⟩ := mean Y hne
     let q := (3*Y.card+1)/2
-    have ht := weak_failure p norm b w Y
+    have ht := B7 p norm b w Y
     have ht' : (q.factorial : ℝ) * (prob p (bad Y) : ℝ) ≤
-        ((∑ e ∈ slots b w Y, p e true : ℝ≥0) : ℝ)^q := by exact_mod_cast ht
-    exact sparse_union_term N Y.card q (card_pos.mpr hne) (by dsimp [q];omega)
+        ((∑ e ∈ X2 b w Y, p e true : ℝ≥0) : ℝ)^q := by exact_mod_cast ht
+    exact X5 N Y.card q (card_pos.mpr hne) (by dsimp [q];omega)
       (by dsimp [q];omega) y _ _ hy hy' (by positivity) (by positivity) hs hm ht'
   let someBad (m : ℕ) (x : Sym2 V → Bool) := ∃ Y ∈ sets m, bad Y x
   have hclass (m : ℕ) (hm : 0 < m) (hmN : m ≤ N) :
       (prob p (someBad m) : ℝ) ≤ (3/16 : ℝ)^m := by
     have hcount : (sets m).card = N.choose m := by simp [sets,N,card_powersetCard]
     have hc : (0 : ℝ) < N.choose m := by exact_mod_cast Nat.choose_pos hmN
-    have hu := union_bound p (sets m) bad
+    have hu := Q9 p (sets m) bad
     have hreal : (prob p (someBad m) : ℝ) ≤ ∑ Y ∈ sets m, (prob p (bad Y) : ℝ) := by exact_mod_cast hu
     apply hreal.trans
     calc
@@ -911,7 +911,7 @@ theorem probability_not_sparse {r : ℕ} (p : Sym2 V → Bool → ℝ≥0)
       _ = _ := by
         simp only [sum_const,nsmul_eq_mul,hcount]
         field_simp
-  have hevent (x : Sym2 V → Bool) : (¬ Erdos1111Sparsity.Sparse (graph x) b w) ↔
+  have hevent (x : Sym2 V → Bool) : (¬ Erdos1111Sparsity.Sparse (Q1 x) b w) ↔
       ∃ k ∈ range N, someBad (k+1) x := by
     constructor
     · intro h
@@ -925,10 +925,10 @@ theorem probability_not_sparse {r : ℕ} (p : Sym2 V → Bool → ℝ≥0)
       have hcard := (mem_powersetCard.mp hY).2
       exact (hs Y (card_pos.mp (by omega))).not_ge hb
   simp_rw [hevent]
-  have hu := union_bound p (range N) (fun k => someBad (k+1))
+  have hu := Q9 p (range N) (fun k => someBad (k+1))
   have hu' : ((prob p (fun x => ∃ k ∈ range N, someBad (k+1) x)) : ℝ) ≤
       ∑ k ∈ range N, (prob p (someBad (k+1)) : ℝ) := by exact_mod_cast hu
-  exact hu'.trans ((sum_le_sum (fun k hk => hclass (k+1) (by omega) (mem_range.mp hk))).trans (budget N))
+  exact hu'.trans ((sum_le_sum (fun k hk => hclass (k+1) (by omega) (mem_range.mp hk))).trans (D5 N))
 
 end Erdos1111Union
 end
@@ -941,7 +941,7 @@ open scoped NNReal
 namespace Erdos1111Densities
 variable {V : Type*} [Fintype V] [DecidableEq V] {r : ℕ}
 
-lemma ordered_rep (b : V → Fin r) (e : Sym2 V) :
+lemma Y7 (b : V → Fin r) (e : Sym2 V) :
     ∃ z : V × V, s(z.1,z.2) = e ∧ b z.1 ≤ b z.2 := by
   induction e using Sym2.ind with
   | _ a c =>
@@ -949,50 +949,50 @@ lemma ordered_rep (b : V → Fin r) (e : Sym2 V) :
     · exact ⟨(a,c),rfl,h⟩
     · exact ⟨(c,a),Sym2.eq_swap,h⟩
 
-def ends (b : V → Fin r) (e : Sym2 V) : V × V := (ordered_rep b e).choose
+def ends (b : V → Fin r) (e : Sym2 V) : V × V := (Y7 b e).choose
 def key (b : V → Fin r) (e : Sym2 V) : Fin r × Fin r := (b (ends b e).1,b (ends b e).2)
-lemma ends_spec (b : V → Fin r) (e : Sym2 V) :
-    s((ends b e).1,(ends b e).2) = e ∧ (key b e).1 ≤ (key b e).2 := (ordered_rep b e).choose_spec
+lemma Z8 (b : V → Fin r) (e : Sym2 V) :
+    s((ends b e).1,(ends b e).2) = e ∧ (key b e).1 ≤ (key b e).2 := (Y7 b e).choose_spec
 
-lemma key_mk (b : V → Fin r) {a c : V} (h : b a < b c) : key b s(a,c) = (b a,b c) := by
-  obtain ⟨he,hle⟩ := ends_spec b s(a,c)
+lemma D3 (b : V → Fin r) {a c : V} (h : b a < b c) : key b s(a,c) = (b a,b c) := by
+  obtain ⟨he,hle⟩ := Z8 b s(a,c)
   change b _ ≤ b _ at hle
   rcases Sym2.eq_iff.mp he with he | he
   · exact Prod.ext (congrArg b he.1) (congrArg b he.2)
   · rw [he.1,he.2] at hle
     exact (not_le_of_gt h hle).elim
 
-def fiber (b : V → Fin r) (Y : Finset V) (i : Fin r) := Y.filter (fun v => b v = i)
-def group (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) (ij : Fin r × Fin r) :=
-  (slots b w Y).filter (fun e => key b e = ij)
+def B6 (b : V → Fin r) (Y : Finset V) (i : Fin r) := Y.filter (fun v => b v = i)
+def B1 (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) (ij : Fin r × Fin r) :=
+  (X2 b w Y).filter (fun e => key b e = ij)
 
-lemma group_info (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V)
-    (ij : Fin r × Fin r) {e : Sym2 V} (h : e ∈ group b w Y ij) :
-    ends b e ∈ fiber b Y ij.1 ×ˢ fiber b Y ij.2 ∧ ¬ Strong b w (Y : Set V) ij.1 ij.2 := by
+lemma B0 (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V)
+    (ij : Fin r × Fin r) {e : Sym2 V} (h : e ∈ B1 b w Y ij) :
+    ends b e ∈ B6 b Y ij.1 ×ˢ B6 b Y ij.2 ∧ ¬ Q7 b w (Y : Set V) ij.1 ij.2 := by
   classical
   obtain ⟨hslot,heq⟩ := mem_filter.mp h
-  obtain ⟨ee,_⟩ := ends_spec b e
+  obtain ⟨ee,_⟩ := Z8 b e
   rw [←ee] at hslot
-  change _ ∈ (internalWeak (⊤ : SimpleGraph V) b w Y).edgeFinset at hslot
+  change _ ∈ (Z3 (⊤ : SimpleGraph V) b w Y).edgeFinset at hslot
   have had := mem_edgeFinset.mp hslot
-  change _ ∈ Y ∧ _ ∈ Y ∧ _ ∧ ¬Strong _ _ _ _ _ ∧ _ at had
+  change _ ∈ Y ∧ _ ∈ Y ∧ _ ∧ ¬Q7 _ _ _ _ _ ∧ _ at had
   have h₁ : b (ends b e).1 = ij.1 := congrArg Prod.fst heq
   have h₂ : b (ends b e).2 = ij.2 := congrArg Prod.snd heq
   exact ⟨mem_product.mpr ⟨mem_filter.mpr ⟨had.1,h₁⟩,mem_filter.mpr ⟨had.2.1,h₂⟩⟩,
     h₁ ▸ h₂ ▸ had.2.2.2.1⟩
 
-theorem group_size (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) (ij : Fin r × Fin r) :
-    (group b w Y ij).card ≤ (fiber b Y ij.1).card*(fiber b Y ij.2).card := by
+theorem C5 (b : V → Fin r) (w : Fin r → Fin r → ℕ) (Y : Finset V) (ij : Fin r × Fin r) :
+    (B1 b w Y ij).card ≤ (B6 b Y ij.1).card*(B6 b Y ij.2).card := by
   classical
   rw [←card_product]
   apply card_le_card_of_injOn (ends b)
-  · exact fun e he => (group_info b w Y ij he).1
+  · exact fun e he => (B0 b w Y ij he).1
   · intro e he e' he' h
-    exact (ends_spec b e).1.symm.trans ((congrArg (fun z : V × V => s(z.1,z.2)) h).trans (ends_spec b e').1)
+    exact (Z8 b e).1.symm.trans ((congrArg (fun z : V × V => s(z.1,z.2)) h).trans (Z8 b e').1)
 
 /-- Real form of a block-pair contribution. The sizes u and v are counts,
-the cube y^3 is the fourth-root scale from the union bound. -/
-theorem pair_mean (R n M d u v y : ℝ) (hR : 1 ≤ R) (hn : 0 < n) (hd : 48*R^3 ≤ d)
+the cube y^3 is the fourth-root X7 from the union bound. -/
+theorem C8 (R n M d u v y : ℝ) (hR : 1 ≤ R) (hn : 0 < n) (hd : 48*R^3 ≤ d)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (huM : u ≤ M) (hvM : v ≤ M) (hy : 0 ≤ y)
     (hscale : R*n*y^4 = M) (hweak : d^8*u ≤ n ∨ d^8*v ≤ n) :
     48*R^2*((u*v)*(d/n)) ≤ M*y^3 := by
@@ -1031,28 +1031,28 @@ theorem pair_mean (R n M d u v y : ℝ) (hR : 1 ≤ R) (hn : 0 < n) (hd : 48*R^3
 
 /-- The expected weak-edge contribution of all block pairs, with a
 deliberately coarse r² count that the initial density absorbs. -/
-theorem total_mean (b : V → Fin r) (D : Fin r → Fin r → ℕ) (n : ℕ) (hr : 1 ≤ r)
+theorem C4 (b : V → Fin r) (D : Fin r → Fin r → ℕ) (n : ℕ) (hr : 1 ≤ r)
     (hn : 0 < n) (Dmin : ∀ i j, i < j → 48*r^3 ≤ D i j)
     (p : Sym2 V → ℝ≥0)
     (mass_eq : ∀ e, (p e : ℝ) = if (key b e).1 < (key b e).2 then
       (D (key b e).1 (key b e).2 : ℝ)/n else 0)
     (Y : Finset V) (y : ℝ) (hy : 0 ≤ y) (hscale : (r : ℝ)*n*y^4 = Y.card) :
-    48*((∑ e ∈ slots b (fun i j => n/(D i j)^8) Y, p e : ℝ≥0) : ℝ) ≤
+    48*((∑ e ∈ X2 b (fun i j => n/(D i j)^8) Y, p e : ℝ≥0) : ℝ) ≤
       (((3*Y.card+1)/2 : ℕ) : ℝ)*y^3 := by
   classical
   let w (i j : Fin r) := n/(D i j)^8
-  let W := slots b w Y
+  let W := X2 b w Y
   have hR : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   have one (ij : Fin r × Fin r) : 48*(r : ℝ)^2 *
-      (∑ e ∈ group b w Y ij, (p e : ℝ)) ≤ (Y.card : ℝ)*y^3 := by
-    by_cases hne : (group b w Y ij).Nonempty
+      (∑ e ∈ B1 b w Y ij, (p e : ℝ)) ≤ (Y.card : ℝ)*y^3 := by
+    by_cases hne : (B1 b w Y ij).Nonempty
     swap
     · rw [not_nonempty_iff_eq_empty.mp hne]; simp; positivity
     obtain ⟨e,he⟩ := hne
     have keyE := (mem_filter.mp he).2
-    have nstrong := (group_info b w Y ij he).2
-    have hconst : ∀ a ∈ group b w Y ij, (p a : ℝ) =
+    have nstrong := (B0 b w Y ij he).2
+    have hconst : ∀ a ∈ B1 b w Y ij, (p a : ℝ) =
         if ij.1 < ij.2 then (D ij.1 ij.2 : ℝ)/n else 0 := by
       intro a ha
       rw [mass_eq,show key b a = ij from (mem_filter.mp ha).2]
@@ -1061,26 +1061,26 @@ theorem total_mean (b : V → Fin r) (D : Fin r → Fin r → ℕ) (n : ℕ) (hr
     swap
     · rw [if_neg hij]; simp; positivity
     rw [if_pos hij]
-    let u := (fiber b Y ij.1).card
-    let v := (fiber b Y ij.2).card
+    let u := (B6 b Y ij.1).card
+    let v := (B6 b Y ij.2).card
     have hu : u ≤ Y.card := card_le_card (filter_subset _ _)
     have hv : v ≤ Y.card := card_le_card (filter_subset _ _)
     have ho : u ≤ w ij.1 ij.2 ∨ v ≤ w ij.1 ij.2 := by
       by_contra! h
-      exact nstrong ⟨hij, by rw [mass_filter]; exact h.1, by rw [mass_filter];exact h.2⟩
+      exact nstrong ⟨hij, by rw [Z0]; exact h.1, by rw [Z0];exact h.2⟩
     have hw (z : ℕ) (hz : z ≤ w ij.1 ij.2) : (D ij.1 ij.2 : ℝ)^8*z ≤ n := by
       have h : (D ij.1 ij.2)^8*z ≤ n :=
         (Nat.mul_le_mul_left _ hz).trans (Nat.mul_div_le _ _)
       exact_mod_cast h
-    have hgroup : ((group b w Y ij).card : ℝ) ≤ (u : ℝ)*v := by exact_mod_cast group_size b w Y ij
+    have hgroup : ((B1 b w Y ij).card : ℝ) ≤ (u : ℝ)*v := by exact_mod_cast C5 b w Y ij
     calc
       _ ≤ 48*(r : ℝ)^2*((u*v)*((D ij.1 ij.2 : ℝ)/n)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hgroup (by positivity)) (by positivity)
-      _ ≤ _ := pair_mean _ _ _ _ _ _ _ hR hN (by exact_mod_cast Dmin _ _ hij)
+      _ ≤ _ := C8 _ _ _ _ _ _ _ hR hN (by exact_mod_cast Dmin _ _ hij)
         (by positivity) (by positivity) (by exact_mod_cast hu) (by exact_mod_cast hv) hy hscale
         (ho.imp (hw u) (hw v))
   have hsum := sum_le_sum (s := (univ : Finset (Fin r × Fin r))) fun ij _ => one ij
-  have hf : (∑ ij : Fin r × Fin r, ∑ e ∈ group b w Y ij, (p e : ℝ)) =
+  have hf : (∑ ij : Fin r × Fin r, ∑ e ∈ B1 b w Y ij, (p e : ℝ)) =
       ∑ e ∈ W, (p e : ℝ) := sum_fiberwise_of_maps_to (fun _ _ => mem_univ _) _
   rw [←mul_sum,hf] at hsum
   simp only [sum_const,card_univ,Fintype.card_prod,Fintype.card_fin,nsmul_eq_mul,Nat.cast_mul] at hsum
@@ -1106,9 +1106,9 @@ open scoped NNReal
 namespace Erdos1111Mixing
 variable {V : Type*} [Fintype V] [DecidableEq V] {r : ℕ}
 
-theorem prob_eq_zero (p : Sym2 V → Bool → ℝ≥0) {B : (Sym2 V → Bool) → Prop}
+theorem B8 (p : Sym2 V → Bool → ℝ≥0) {B : (Sym2 V → Bool) → Prop}
     (h : ∀ x, ¬ B x) : prob p B = 0 := by classical simp [prob,h]
-theorem prob_mono (p : Sym2 V → Bool → ℝ≥0) {A B : (Sym2 V → Bool) → Prop}
+theorem B5 (p : Sym2 V → Bool → ℝ≥0) {A B : (Sym2 V → Bool) → Prop}
     (h : ∀ x, A x → B x) : prob p A ≤ prob p B := by
   classical
   unfold prob
@@ -1120,27 +1120,27 @@ theorem prob_mono (p : Sym2 V → Bool → ℝ≥0) {A B : (Sym2 V → Bool) →
 
 /-- Counting candidate rectangles in the entire host costs at most r² 4^N.
 This coarse count suffices because the starting density can depend on r. -/
-theorem mixing_failure (b : V → Fin r) (m : Fin r → Fin r → ℕ)
+theorem A9 (b : V → Fin r) (m : Fin r → Fin r → ℕ)
     (p : Sym2 V → Bool → ℝ≥0) (norm : ∀ e, p e false + p e true = 1) (ε : ℝ≥0)
     (miss : ∀ i j, i < j → ∀ U B : Finset V,
       (∀ a ∈ U, b a = i) → (∀ a ∈ B, b a = j) → m i j ≤ U.card → m i j ≤ B.card →
-      (∏ e ∈ cross U B, p e false) ≤ ε) :
-    prob p (fun x => ¬ Mixing (graph x) b m) ≤
+      (∏ e ∈ Y8 U B, p e false) ≤ ε) :
+    prob p (fun x => ¬ X4 (Q1 x) b m) ≤
       ((r : ℝ≥0)^2 * 4^(Fintype.card V)) * ε := by
   classical
   let J := (Fin r × Fin r) × Finset V × Finset V
   let elig (z : J) := z.1.1 < z.1.2 ∧ (∀ a ∈ z.2.1, b a = z.1.1) ∧
     (∀ a ∈ z.2.2, b a = z.1.2) ∧ m z.1.1 z.1.2 ≤ z.2.1.card ∧ m z.1.1 z.1.2 ≤ z.2.2.card
   let event (z : J) (x : Sym2 V → Bool) := elig z ∧
-    ∀ a ∈ z.2.1, ∀ c ∈ z.2.2, ¬(graph x).Adj a c
-  have cover (x : Sym2 V → Bool) (h : ¬ Mixing (graph x) b m) : ∃ z ∈ (univ : Finset J), event z x := by
-    unfold Mixing at h
+    ∀ a ∈ z.2.1, ∀ c ∈ z.2.2, ¬(Q1 x).Adj a c
+  have cover (x : Sym2 V → Bool) (h : ¬ X4 (Q1 x) b m) : ∃ z ∈ (univ : Finset J), event z x := by
+    unfold X4 at h
     push Not at h
     obtain ⟨A,B,i,j,hij,hi,hj,hn⟩ := h
     let U := A.toFinset.filter (fun v => b v = i)
     let W := B.toFinset.filter (fun v => b v = j)
     have hk (X : Set V) (k : Fin r) : mass b X k = (X.toFinset.filter (fun v => b v = k)).card := by
-      convert mass_filter b X.toFinset k using 1
+      convert Z0 b X.toFinset k using 1
       simp
     exact ⟨((i,j),U,W),mem_univ _,⟨hij,fun _ h => (mem_filter.mp h).2,
       fun _ h => (mem_filter.mp h).2, (hk A i) ▸ hi, (hk B j) ▸ hj⟩,
@@ -1151,12 +1151,12 @@ theorem mixing_failure (b : V → Fin r) (m : Fin r → Fin r → ℕ)
     · obtain ⟨hij,hU,hW,hmU,hmW⟩ := h
       have hd : Disjoint z.2.1 z.2.2 := Finset.disjoint_left.mpr
         (fun a ha hb => hij.ne ((hU a ha).symm.trans (hW a hb)))
-      have hle := prob_mono p (fun x (hx : event z x) => hx.2)
-      exact hle.trans ((missing_rectangle p norm _ _ hd).le.trans (miss _ _ hij _ _ hU hW hmU hmW))
-    · rw [prob_eq_zero p (fun _ h' => h h'.1)]
+      have hle := B5 p (fun x (hx : event z x) => hx.2)
+      exact hle.trans ((X9 p norm _ _ hd).le.trans (miss _ _ hij _ _ hU hW hmU hmW))
+    · rw [B8 p (fun _ h' => h h'.1)]
       exact zero_le
-  apply (prob_mono p cover).trans
-  apply (union_bound p (univ : Finset J) event).trans
+  apply (B5 p cover).trans
+  apply (Q9 p (univ : Finset J) event).trans
   calc
     _ ≤ ∑ _ : J, ε := sum_le_sum (fun z _ => small z)
     _ = _ := by
@@ -1165,7 +1165,7 @@ theorem mixing_failure (b : V → Fin r) (m : Fin r → Fin r → ℕ)
       rw [← mul_pow]; norm_num [pow_two]
 
 /-- Simple finite replacement for the asymptotic mixing estimate. -/
-theorem no_edge_exp_bound (P : ℝ) (hP : 0 ≤ P) (h₁ : P ≤ 1) (L N : ℕ)
+theorem X8 (P : ℝ) (hP : 0 ≤ P) (h₁ : P ≤ 1) (L N : ℕ)
     (h : 4*(N : ℝ) ≤ P*L) : (1-P)^L ≤ (1/16 : ℝ)^N := by
   calc
     _ ≤ (Real.exp (-P))^L := pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg P) L
@@ -1183,7 +1183,7 @@ theorem no_edge_exp_bound (P : ℝ) (hP : 0 ≤ P) (h₁ : P ≤ 1) (L N : ℕ)
       rw [←one_div]
       exact one_div_le_one_div_of_le (by norm_num) h₄
 
-lemma count_rectangles_budget (r N : ℕ) (hr : r*r ≤ N) (hN : 0 < N) :
+lemma Z1 (r N : ℕ) (hr : r*r ≤ N) (hN : 0 < N) :
     ((r : ℝ)^2 * 4^N)*(1/16 : ℝ)^N ≤ 1/4 := by
   have power (k : ℕ) : 4*(k+1) ≤ 4^(k+1) := by
     induction k with
@@ -1208,13 +1208,13 @@ open Erdos1111Blocks
 variable {r : ℕ}
 def rank (i j : Fin r) := j.val * r + (r - 1 - i.val)
 def base (r : ℕ) := 48*r^3 + 4*r + 2
-def scale (r h : ℕ) := (base r)^(25^h)
-def z (i j : Fin r) := scale r (rank i j)
+def X7 (r h : ℕ) := (base r)^(25^h)
+def z (i j : Fin r) := X7 r (rank i j)
 def D (i j : Fin r) := (z i j)^3
-def Dmax (r : ℕ) := (scale r (r*r))^3
-def width (r : ℕ) := 4*r^3*(Dmax r)^3+2
+def Dmax (r : ℕ) := (X7 r (r*r))^3
+def C9 (r : ℕ) := 4*r^3*(Dmax r)^3+2
 
-theorem rank_lt {i j k l : Fin r} (h : Later i j k l) : rank i j < rank k l := by
+theorem D1 {i j k l : Fin r} (h : B3 i j k l) : rank i j < rank k l := by
   have hi := i.isLt
   have hj := j.isLt
   have hk := k.isLt
@@ -1228,45 +1228,45 @@ theorem rank_lt {i j k l : Fin r} (h : Later i j k l) : rank i j < rank k l := b
     unfold rank
     omega
 
-theorem rank_bdd (i j : Fin r) : rank i j ≤ r*r := by
+theorem D0 (i j : Fin r) : rank i j ≤ r*r := by
   have h := Nat.mul_le_mul_right r (show j.val+1 ≤ r from j.isLt)
   rw [Nat.add_mul,one_mul] at h
   unfold rank
   omega
 
-theorem base_lb (r h : ℕ) : base r ≤ scale r h := by
+theorem A5 (r h : ℕ) : base r ≤ X7 r h := by
   have hpos : 0 < 25^h := Nat.pow_pos (by decide)
-  simpa only [scale,pow_one] using Nat.pow_le_pow_right (by unfold base;omega : 0 < base r) hpos
+  simpa only [X7,pow_one] using Nat.pow_le_pow_right (by unfold base;omega : 0 < base r) hpos
 
-theorem z_gap {i j k l : Fin r} (h : Later i j k l) : D i j ^8 ≤ z k l := by
-  have hrank := rank_lt h
+theorem D6 {i j k l : Fin r} (h : B3 i j k l) : D i j ^8 ≤ z k l := by
+  have hrank := D1 h
   have he := Nat.pow_le_pow_right (by decide : 0 < 25) (show rank i j+1 ≤ rank k l from hrank)
   rw [pow_succ] at he
   have h24 : 25^(rank i j)*3*8 ≤ 25^(rank k l) := by omega
-  simp only [D,z,scale,←pow_mul]
+  simp only [D,z,X7,←pow_mul]
   exact Nat.pow_le_pow_right (by unfold base;omega) h24
 
-theorem d_bdd (i j : Fin r) : D i j ≤ Dmax r := by
-  unfold D Dmax z scale
+theorem D2 (i j : Fin r) : D i j ≤ Dmax r := by
+  unfold D Dmax z X7
   exact Nat.pow_le_pow_left (Nat.pow_le_pow_right (by unfold base;omega)
-    (Nat.pow_le_pow_right (by decide) (rank_bdd i j))) _
+    (Nat.pow_le_pow_right (by decide) (D0 i j))) _
 
-theorem density_lb (i j : Fin r) : 48*r^3 ≤ D i j := by
+theorem C6 (i j : Fin r) : 48*r^3 ≤ D i j := by
   have a : 48*r^3 ≤ base r := by unfold base;omega
-  have b : base r ≤ z i j := base_lb r _
+  have b : base r ≤ z i j := A5 r _
   have hp : 0 < z i j := Nat.lt_of_lt_of_le (by unfold base;omega : 0 < base r) b
   apply (a.trans b).trans
   simpa only [D,pow_one] using Nat.pow_le_pow_right hp (by decide : 1 ≤ 3)
 
-theorem threshold_order (n : ℕ) {i j k l : Fin r} (h : Later i j k l) :
+theorem Y9 (n : ℕ) {i j k l : Fin r} (h : B3 i j k l) :
     n / z k l + 1 ≤ n / (D i j)^8 + 1 := by
-  have hp : 0 < z i j := by have h := base_lb r (rank i j); unfold base at h;exact Nat.lt_of_lt_of_le (by omega) h
-  exact Nat.add_le_add_right (Nat.div_le_div_left (z_gap h) (Nat.pow_pos (Nat.pow_pos hp))) 1
+  have hp : 0 < z i j := by have h := A5 r (rank i j); unfold base at h;exact Nat.lt_of_lt_of_le (by omega) h
+  exact Nat.add_le_add_right (Nat.div_le_div_left (D6 h) (Nat.pow_pos (Nat.pow_pos hp))) 1
 
-theorem threshold_cutoff (i j : Fin r) (t : ℕ) (ht : 2 ≤ t) :
+theorem Y3 (i j : Fin r) (t : ℕ) (ht : 2 ≤ t) :
     r*t / z i j + 1 ≤ t := by
   have hr : 0 < r := Nat.zero_lt_of_lt i.isLt
-  have zz : 2*r ≤ z i j := by have h := base_lb r (rank i j); unfold base at h; change 2*r ≤ scale r _;omega
+  have zz : 2*r ≤ z i j := by have h := A5 r (rank i j); unfold base at h; change 2*r ≤ X7 r _;omega
   have hh : r*t/z i j ≤ r*t/(2*r) := Nat.div_le_div_left zz (by omega)
   have heq : r*t / (2*r) = t/2 := by
     rw [Nat.mul_comm 2 r, ←Nat.div_div_eq_div_mul, Nat.mul_div_cancel_left _ hr]
@@ -1283,7 +1283,7 @@ open Erdos1111Densities Erdos1111Union Erdos1111Mixing Erdos1111Parameters Erdos
 open scoped NNReal
 namespace Erdos1111Realization
 
-lemma fourth_scale {N m : ℕ} (hm : 0 < m) (h : m ≤ N) :
+lemma B9 {N m : ℕ} (hm : 0 < m) (h : m ≤ N) :
     ∃ y : ℝ, 0 < y ∧ y ≤ 1 ∧ (N : ℝ)*y^4 = m := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hN : (0 : ℝ) < N := by exact_mod_cast lt_of_lt_of_le hm h
@@ -1297,7 +1297,7 @@ lemma fourth_scale {N m : ℕ} (hm : 0 < m) (h : m ≤ N) :
       rw [show (4 : ℕ) = 2*2 by decide,pow_mul,h₂,Real.sq_sqrt ha.le]
     rw [h₄]; dsimp [a]; field_simp
 
-lemma obtain_good {E : Type*} [Fintype E] [DecidableEq E] (p : E → Bool → ℝ≥0)
+lemma C1 {E : Type*} [Fintype E] [DecidableEq E] (p : E → Bool → ℝ≥0)
     (norm : ∀ e, p e false + p e true = 1) (A B C : (E → Bool) → Prop)
     (hA : (prob p A : ℝ) ≤ 1/4) (hB : (prob p B : ℝ) ≤ 3/13)
     (hC : (prob p C : ℝ) ≤ 1/4) : ∃ x, ¬ A x ∧ ¬ B x ∧ ¬ C x := by
@@ -1310,32 +1310,32 @@ lemma obtain_good {E : Type*} [Fintype E] [DecidableEq E] (p : E → Bool → �
     by_cases hb : B x
     · exact ⟨1,mem_univ _,hb⟩
     exact ⟨2,mem_univ _,h x ha hb⟩
-  have hu := union_bound p (univ : Finset (Fin 3)) event
+  have hu := Q9 p (univ : Finset (Fin 3)) event
   have htotal : prob p (fun x => ∃ j ∈ (univ : Finset (Fin 3)), event j x) = 1 := by
     unfold prob
     calc
-      _ = ∑ x, weight p x := sum_congr rfl (fun x _ => if_pos (hall x))
-      _ = 1 := probability_one p norm
+      _ = ∑ x, Q6 p x := sum_congr rfl (fun x _ => if_pos (hall x))
+      _ = 1 := A0 p norm
   rw [htotal,Fin.sum_univ_three] at hu
   have hreal : (1 : ℝ) ≤ prob p A + (prob p B : ℝ) + prob p C := by exact_mod_cast hu
   linarith
 
-theorem realization : BlockRealization := by
+theorem realization : Q8 := by
   classical
   intro d₀
   let r := 2*d₀+2
-  let t := width r
+  let t := C9 r
   let n := r*t
   let N := r*n
   let V := Fin r × Fin n
   let b : V → Fin r := Prod.fst
   have hr : 1 ≤ r := by dsimp [r];omega
-  have ht : 2 ≤ t := by dsimp [t,width];omega
+  have ht : 2 ≤ t := by dsimp [t,C9];omega
   have hn : 0 < n := Nat.mul_pos hr (by omega)
   have hN : 0 < N := Nat.mul_pos hr hn
   have hcard : Fintype.card V = N := by simp [V,N]
   have dpos : 0 < Dmax r := by
-    dsimp [Dmax,scale,base]; positivity
+    dsimp [Dmax,X7,base]; positivity
   have hdBound : Dmax r ≤ n := by
     change Dmax r ≤ r*(4*r^3*Dmax r^3+2)
     have hpow : Dmax r ≤ Dmax r^3 := by simpa only [pow_one] using Nat.pow_le_pow_right dpos (by decide : 1≤3)
@@ -1349,7 +1349,7 @@ theorem realization : BlockRealization := by
     (D (key b e).1 (key b e).2 : ℝ≥0)/n else 0
   have raw_le (e : Sym2 V) : raw e ≤ (Dmax r : ℝ≥0)/n := by
     dsimp only [raw];split_ifs
-    · exact div_le_div_of_nonneg_right (by exact_mod_cast d_bdd _ _) zero_le
+    · exact div_le_div_of_nonneg_right (by exact_mod_cast D2 _ _) zero_le
     · exact zero_le
   have raw_one (e : Sym2 V) : raw e ≤ 1 := (raw_le e).trans <|
     (div_le_one (by exact_mod_cast hn)).mpr (by exact_mod_cast hdBound)
@@ -1357,52 +1357,52 @@ theorem realization : BlockRealization := by
   have norm (e : Sym2 V) : p e false+p e true = 1 := by simp [p,tsub_add_cancel_of_le (raw_one e)]
   let w (i j : Fin r) := n/(D i j)^8
   let m (i j : Fin r) := n/z i j+1
-  have hweak : (prob p (fun x => ¬ Sparse (graph x) b w) : ℝ) ≤ 3/13 := by
-    apply probability_not_sparse p norm b w
+  have hweak : (prob p (fun x => ¬ Sparse (Q1 x) b w) : ℝ) ≤ 3/13 := by
+    apply Z2 p norm b w
     intro Y hY
     have hmax : Y.card ≤ N := hcard ▸ card_le_univ Y
-    obtain ⟨y,hy,hy',hs⟩ := fourth_scale (card_pos.mpr hY) hmax
+    obtain ⟨y,hy,hy',hs⟩ := B9 (card_pos.mpr hY) hmax
     refine ⟨y,hy,hy',hcard ▸ hs,?_⟩
-    apply total_mean b D n hr hn (fun _ _ _ => density_lb _ _) raw
+    apply C4 b D n hr hn (fun _ _ _ => C6 _ _) raw
       (fun e => by dsimp [raw];split_ifs <;> simp) _ y hy.le
     exact_mod_cast (by simpa only [N,Nat.cast_mul] using hs : (r : ℝ)*n*y^4 = Y.card)
-  have htri : (prob p (fun x => n < (triangles (graph x)).card) : ℝ) ≤ 1/4 := by
-    have H := triangle_tail p norm ((Dmax r : ℝ≥0)/n) raw_le n
+  have htri : (prob p (fun x => n < (Q0 (Q1 x)).card) : ℝ) ≤ 1/4 := by
+    have H := B4 p norm ((Dmax r : ℝ≥0)/n) raw_le n
     have cc : (Fintype.card V).choose 3 ≤ N^3 := hcard ▸ Nat.choose_le_pow _ _
-    have H' : ((n+1 : ℕ) : ℝ)*(prob p (fun x => n < (triangles (graph x)).card) : ℝ) ≤
+    have H' : ((n+1 : ℕ) : ℝ)*(prob p (fun x => n < (Q0 (Q1 x)).card) : ℝ) ≤
         (N : ℝ)^3*((Dmax r : ℝ)/n)^3 := by
-      have H₁ : ((n+1 : ℕ) : ℝ)*(prob p (fun x => n < (triangles (graph x)).card) : ℝ) ≤
+      have H₁ : ((n+1 : ℕ) : ℝ)*(prob p (fun x => n < (Q0 (Q1 x)).card) : ℝ) ≤
         ((Fintype.card V).choose 3 : ℝ)*((Dmax r : ℝ)/n)^3 := by exact_mod_cast H
       exact H₁.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast cc) (by positivity))
     have he : (N : ℝ)^3*((Dmax r : ℝ)/n)^3 = (r : ℝ)^3*(Dmax r : ℝ)^3 := by
       dsimp [N];push_cast;field_simp
     rw [he] at H'
     have sw : 4*r^3*(Dmax r)^3 ≤ n := by
-      have h1 : 4*r^3*(Dmax r)^3 ≤ t := by dsimp [t,width];omega
+      have h1 : 4*r^3*(Dmax r)^3 ≤ t := by dsimp [t,C9];omega
       exact h1.trans (by change t ≤ r*t; simpa using Nat.mul_le_mul_right t hr)
     have sw' : 4*(r : ℝ)^3*(Dmax r : ℝ)^3 ≤ n := by exact_mod_cast sw
     apply (mul_le_mul_iff_right₀ (by positivity : 0 < ((n+1 : ℕ) : ℝ))).mp
     push_cast at H' ⊢
     linarith
-  have hmix : (prob p (fun x => ¬ Mixing (graph x) b m) : ℝ) ≤ 1/4 := by
+  have hmix : (prob p (fun x => ¬ X4 (Q1 x) b m) : ℝ) ≤ 1/4 := by
     let ε : ℝ≥0 := (1/16)^N
     have he (i j : Fin r) (hij : i < j) (U W : Finset V)
         (hU : ∀ a ∈ U, b a = i) (hW : ∀ a ∈ W, b a = j)
         (u : m i j ≤ U.card) (v : m i j ≤ W.card) :
-        (∏ e ∈ cross U W, p e false) ≤ ε := by
+        (∏ e ∈ Y8 U W, p e false) ≤ ε := by
       have hd : Disjoint U W := Finset.disjoint_left.mpr
         (fun a ha hb => hij.ne ((hU a ha).symm.trans (hW a hb)))
-      have pv (e : Sym2 V) (he : e ∈ cross U W) : raw e = (D i j : ℝ≥0)/n := by
+      have pv (e : Sym2 V) (he : e ∈ Y8 U W) : raw e = (D i j : ℝ≥0)/n := by
         obtain ⟨⟨a,c⟩,hac,rfl⟩ := mem_image.mp he
         obtain ⟨ha,hc⟩ := mem_product.mp hac
         have hb : b a < b c := (hU a ha).symm ▸ (hW c hc).symm ▸ hij
-        simp [raw,key_mk b hb,hU a ha,hW c hc,hij]
-      have hconst : (∏ e ∈ cross U W, p e false) = (1-(D i j : ℝ≥0)/n)^((cross U W).card) :=
+        simp [raw,D3 b hb,hU a ha,hW c hc,hij]
+      have hconst : (∏ e ∈ Y8 U W, p e false) = (1-(D i j : ℝ≥0)/n)^((Y8 U W).card) :=
         prod_eq_pow_card (fun e he => by simp [p,pv e he])
-      rw [hconst,cross_card U W hd]
+      rw [hconst,C7 U W hd]
       have hd1 : (D i j : ℝ≥0)/n ≤ 1 := (div_le_one (by exact_mod_cast hn)).mpr
-        (by exact_mod_cast (d_bdd i j).trans hdBound)
-      have zs : 4*r ≤ z i j := by have H := base_lb r (rank i j);unfold base at H; change 4*r ≤ scale r _;omega
+        (by exact_mod_cast (D2 i j).trans hdBound)
+      have zs : 4*r ≤ z i j := by have H := A5 r (rank i j);unfold base at H; change 4*r ≤ X7 r _;omega
       have hzp : 0 < z i j := by omega
       have hU' := (Nat.div_lt_iff_lt_mul hzp).mp (show n/z i j < U.card from u)
       have hW' := (Nat.div_lt_iff_lt_mul hzp).mp (show n/z i j < W.card from v)
@@ -1412,7 +1412,7 @@ theorem realization : BlockRealization := by
           _ ≤ z i j*((U.card*z i j)*(W.card*z i j)) :=
             Nat.mul_le_mul_left _ (Nat.mul_le_mul hU'.le hW'.le)
           _ = _ := by unfold D;ring
-      have H := no_edge_exp_bound ((D i j : ℝ)/n) (by positivity) (by exact_mod_cast hd1) (U.card*W.card) N
+      have H := X8 ((D i j : ℝ)/n) (by positivity) (by exact_mod_cast hd1) (U.card*W.card) N
         (by
           rw [div_mul_eq_mul_div, le_div_iff₀ (by exact_mod_cast hn : 0 < (n : ℝ))]
           dsimp [N]
@@ -1421,17 +1421,17 @@ theorem realization : BlockRealization := by
       apply NNReal.coe_le_coe.mp
       simpa only [NNReal.coe_pow,NNReal.coe_sub hd1,NNReal.coe_one,NNReal.coe_div,
         NNReal.coe_natCast,ε,NNReal.coe_ofNat] using H
-    have H := mixing_failure b m p norm ε he
-    have H₁ : (prob p (fun x => ¬ Mixing (graph x) b m) : ℝ) ≤
+    have H := A9 b m p norm ε he
+    have H₁ : (prob p (fun x => ¬ X4 (Q1 x) b m) : ℝ) ≤
         ((r : ℝ)^2*4^N)*(1/16 : ℝ)^N := by
       rw [hcard] at H
       exact_mod_cast H
-    exact H₁.trans (count_rectangles_budget _ _ (Nat.mul_le_mul_left _ (by
+    exact H₁.trans (Z1 _ _ (Nat.mul_le_mul_left _ (by
       change r ≤ r*t
       simpa using Nat.mul_le_mul_left r (show 1 ≤ t by omega))) hN)
-  obtain ⟨x,h₁,h₂,h₃⟩ := obtain_good p norm _ _ _ hmix hweak htri
-  exact ⟨t,by omega,graph x,w,m, fun _ _ _ _ _ _ h => threshold_order _ h,
-    fun i j _ => threshold_cutoff i j t ht,Classical.not_not.mp h₁,
+  obtain ⟨x,h₁,h₂,h₃⟩ := C1 p norm _ _ _ hmix hweak htri
+  exact ⟨t,by omega,Q1 x,w,m, fun _ _ _ _ _ _ h => Y9 _ h,
+    fun i j _ => Y3 i j t ht,Classical.not_not.mp h₁,
     Classical.not_not.mp h₂,Nat.le_of_not_gt h₃⟩
 
 end Erdos1111Realization
