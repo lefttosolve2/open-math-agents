@@ -45,6 +45,19 @@ MODULE="$(field imports)"; THM="$(field theorem)"
 WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
+# A proof that lint allowed to import an external library (tools/external_libs.txt): the library must be installed at
+# the listed commit (tools/extlib.sh), under .lake/packages so that the batch sandbox sees it read-only like Mathlib.
+# Its directory goes on LEAN_PATH, which `lake env` keeps after the project's own paths: it adds modules, it cannot
+# shadow one of Mathlib or formal-conjectures.
+EXTLIB="$(python3 -I -c 'import json,sys;print(json.loads(sys.argv[1]).get("extlib") or "")' "$LINT")"
+if [ -n "$EXTLIB" ]; then
+  EXTDIR="$FC/.lake/packages/.oma-extlib/$EXTLIB"
+  EXTWANT="$(awk -v m="$EXTLIB" '{ sub(/#.*/, "") } $1 == "library" && $2 == m && NF == 6 { print $4; exit }' "$ROOT/tools/external_libs.txt")"
+  if [ -z "$EXTWANT" ] || [ "$(cat "$EXTDIR/COMMIT" 2>/dev/null)" != "$EXTWANT" ] || [ ! -f "$EXTDIR/lib/$EXTLIB.olean" ]; then
+    emit fault "external library $EXTLIB is not installed at the commit in tools/external_libs.txt (run tools/extlib.sh)"; exit 2
+  fi
+  export LEAN_PATH="$EXTDIR/lib${LEAN_PATH:+:$LEAN_PATH}"
+fi
 cd "$FC"
 configure_library() {
   local source="$ROOT/$1" library=$2

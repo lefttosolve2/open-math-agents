@@ -1,0 +1,47 @@
+# External Lean libraries that a proof may import besides Mathlib, and the proofs that may import them.
+# Everything else in the check is unchanged: the same lint, sandbox, time limit, statement guard and axiom audit.
+#
+#   library <Module> <repository> <commit> <archive url> <sha256 of the archive>
+#       One prebuilt library. <Module> is the single module a proof imports. The archive holds its .olean files
+#       (and those of the modules it imports), built from <repository> at <commit> with the Lean toolchain and
+#       Mathlib commit of the pinned formal-conjectures. tools/extlib.sh installs it (download and hash check,
+#       or --build to compile it from the source instead).
+#   allow <proof id> <Module>
+#       proofs/<proof id>.lean may have the line "import <Module>" after its first import.
+#
+# Add a library only for a result that is kernel-checked elsewhere and that catalogue statements depend on;
+# add an "allow" line only for a problem or step whose statement the library's theorems settle.
+
+# The Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions (Levent Alpöge, with
+# Claude; compact edition lsernau/grh-lean@72fead1), ported to this pin. Theorems: riemannHypothesis,
+# riemannZeta_eq_zero_re, LFunction_ne_zero_of_half_lt_re, LFunction_eq_zero_re, LFunction_eq_zero_re_of_isPrimitive.
+library GRHPort https://github.com/luizfneves404/grh-port 88a692271d095487f7baff924376d13a45ad551d https://github.com/luizfneves404/grh-port/releases/download/oleans-88a692271d09/grh-port-oleans.tar.zst SHA256_PENDING
+
+# statement is RiemannHypothesis
+allow DensityHypothesis.density_hypothesis_zeta_zeros.R1.H1 GRHPort
+allow Erdos233.erdos_233.variants.upper_bound_unconditional.R1.H1 GRHPort
+allow Erdos462.erdos_462.R1.H1 GRHPort
+allow Mills.mem_Ioo.R1.H1 GRHPort
+allow OeisA38098.conjecture1.R1.H1 GRHPort
+allow RiemannHypothesis.lagarias_criterion_rhs.R1.H1 GRHPort
+allow RiemannHypothesis.li_criterion_rhs.R1.H1 GRHPort
+allow RiemannHypothesis.weil_positivity_criterion_rhs.R1.H1 GRHPort
+allow riemannZeta.simple_prop_one_hundred.R1.H1 GRHPort
+allow wp-find-the-value-of-the-de-bruijn-newman-constant.R1.H2 GRHPort
+# statement is a Dirichlet GRH form
+allow DirichletCharacter.simple_prop_one_hundred.R1.H1 GRHPort
+allow ERH.extended_riemann_hypothesis.R2.H2 GRHPort
+allow ERH.extended_riemann_hypothesis.R2.H3.R1.H2 GRHPort
+allow Erdos770.erdos_770.parts.iii.R2.H1 GRHPort
+allow Erdos985.erdos_985.R1.H1 GRHPort
+allow Erdos985.erdos_985.R2.H2 GRHPort
+allow Idoneal.idoneal_numbers_completeness.R1.H1 GRHPort
+# statement has RH as its conclusion, or its negation as a hypothesis
+allow RiemannHypothesis.robin_criterion.R1.H2 GRHPort
+allow RiemannHypothesis.lagarias_criterion.R1.H2 GRHPort
+allow RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1 GRHPort
+allow RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1 GRHPort
+allow RiemannHypothesis.lagarias_criterion.R1.H2.R1.H1.R1.H1.R1.H1 GRHPort
+# whole problems
+allow mo-141757 GRHPort
+allow oeis-a360807 GRHPort

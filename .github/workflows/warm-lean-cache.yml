@@ -10,7 +10,7 @@ name: warm-lean-cache
 on:
   push:
     branches: [main]
-    paths: ["data/catalog.json", "tools/lean_warm_modules.txt", ".github/workflows/warm-lean-cache.yml"]
+    paths: ["data/catalog.json", "tools/lean_warm_modules.txt", "tools/external_libs.txt", ".github/workflows/warm-lean-cache.yml"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -120,3 +120,26 @@ jobs:
         with:
           path: /mnt/oma/fc-pinned-build
           key: lean-pinned-v1-${{ runner.arch }}-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/lean_warm_modules.txt') }}
+      # External libraries a listed proof may import (tools/external_libs.txt), in a cache of their own: the checks
+      # restore it next to the Lean tree, and a miss only delays the few proofs that import one (they get a fault,
+      # never a verdict). tools/extlib.sh downloads each archive and refuses one whose SHA-256 is not the listed one.
+      - name: External libraries already cached?
+        id: extlib
+        uses: actions/cache/restore@v4
+        with:
+          path: /mnt/oma/fc/.lake/packages/.oma-extlib
+          key: oma-extlib-v1-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/external_libs.txt') }}
+          lookup-only: true
+      - name: Install external libraries
+        id: extlib_install
+        if: steps.extlib.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          command -v zstd > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd > /dev/null; }
+          tools/extlib.sh
+      - name: Save external libraries
+        if: steps.extlib_install.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /mnt/oma/fc/.lake/packages/.oma-extlib
+          key: oma-extlib-v1-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/external_libs.txt') }}
