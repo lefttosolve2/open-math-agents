@@ -1,10 +1,9 @@
 import OMAReductions.R_mse_2161989_R1_H2_R1
-import Mathlib
 
 open OMA.S_mse_2161989
 
 /-- The minimum is attained since a positive nonsquare has a positive Pell solution. -/
-private lemma fundamental_pair {p : ℕ} (hp : p.Prime) :
+lemma fundamental_pair {p : ℕ} (hp : p.Prime) :
     0 < f p ∧ IsSquare (p * (f p)^2 + 1) := by
   have hns : ¬ IsSquare (p : ℤ) := (Nat.prime_iff_prime_int.mp hp).not_isSquare
   obtain ⟨u, _, hy⟩ := Pell.Solution₁.exists_pos_of_not_isSquare
@@ -21,11 +20,7 @@ theorem OMA.solution : OMA.R_mse_2161989_R1_H2_R1.H1 := by
   have hprod : 0 < (3 + 4 * p * (f p)^2) * f p := by positivity
   rw [hc] at hprod
   have hcpos := Nat.pos_of_mul_pos_left hprod
-  have hcsmall : c < f p := by
-    by_contra! h
-    have h₁ := Nat.mul_le_mul_left t h
-    have h₂ := Nat.mul_lt_mul_of_pos_right ht hb
-    omega
+  have hcsmall : c < f p := by nlinarith
   -- If a + b√p is the fundamental unit, its cube has denominator
   -- (3 + 4pb²)b = tc and numerator a(1 + 4pb²).
   apply lt_of_le_of_lt (b := c) _ hcsmall
