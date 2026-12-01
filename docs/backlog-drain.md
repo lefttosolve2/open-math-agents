@@ -1,7 +1,8 @@
 # Backlog drain: implementation and staged rollout
 
-Status: implementation draft. Do not mark ready until the deployment and Linux
-integration gates below pass. This does not claim that a code merge can remove
+Status: implementation draft. Do not mark ready until Linux integration and
+policy review pass. Production deployment and capacity canaries remain gated
+after an approved shadow-mode merge. This does not claim that a code merge can remove
 GitHub's capacity limits, or that every mathematical submission is eligible.
 
 ## Goal and policy
@@ -109,8 +110,10 @@ credit ledger remains keyed to the original PR and publication receipt.
 
 The shipped terminal control is **shadow**, with no closure mutations. Expiry is
 December 8, 2026 22:00 UTC. Renew it deliberately if review happens later. The
-dedicated publisher is not enabled automatically. These gates are part of making
-this draft ready; code and operational configuration must be reviewed together.
+dedicated publisher is not enabled automatically. Review the code and operational
+configuration together. Gate 1 is required before marking ready; production
+gates can run after an approved shadow-mode merge and must pass before changing
+terminal mode to use or widening publisher capacity.
 
 1. **Verify the implementation.** Pass the new terminal and feedback suites,
    the merger checkpoint/pending/restart suites, CLI batching tests, publication
