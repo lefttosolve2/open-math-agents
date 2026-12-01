@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R4
-import Mathlib
 
-private lemma no_carry_of_small_digits {p n : ℕ} (hp : p.Prime)
+lemma no_carry_of_small_digits {p n : ℕ} (hp : p.Prime)
     (hsmall : ∀ d : ℕ, 2 * ((n / p ^ d) % p) < p) :
     ∀ j : ℕ, 2 * (n % p ^ j) < p ^ j := by
   intro j
@@ -23,10 +22,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R4.H2 := by
   by_contra! hsmall
   have hnc := no_carry_of_small_digits hp hsmall j
   have hq : 0 < p ^ j := pow_pos hp.pos j
-  have h2n : 2 * n = p ^ j * (2 * (n / p ^ j)) + 2 * (n % p ^ j) := by
-    calc 2 * n
-        = 2 * (p ^ j * (n / p ^ j) + n % p ^ j) := by rw [Nat.div_add_mod]
-      _ = p ^ j * (2 * (n / p ^ j)) + 2 * (n % p ^ j) := by ring
+  have h2n : 2 * n = p ^ j * (2 * (n / p ^ j)) + 2 * (n % p ^ j) := by grind [Nat.div_add_mod]
   have hquot : (2 * n) / p ^ j = 2 * (n / p ^ j) + (2 * (n % p ^ j)) / p ^ j := by
     rw [h2n, Nat.mul_add_div hq]
   rw [Nat.div_eq_of_lt hnc, add_zero] at hquot
