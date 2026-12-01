@@ -26,23 +26,8 @@ private lemma witnesses_subset :
   refine Finset.mem_filter.mpr ?_
   simp only [witnesses, Finset.mem_insert, Finset.mem_singleton] at hrs
   rcases hrs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
-  · exact ⟨by decide, by dsimp only; norm_num⟩
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    exact ⟨by decide, by dsimp only; norm_num⟩
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a072348.main) := by
   intro hmain
