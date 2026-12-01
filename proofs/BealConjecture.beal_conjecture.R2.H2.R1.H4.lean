@@ -81,9 +81,6 @@ theorem norm_mul (x y : Cubic) : norm (x * y) = norm x * norm y := by
   ring
 
 theorem norm_one : norm 1 = 1 := rfl
-theorem norm_zero : norm 0 = 0 := rfl
-theorem norm_scalar (z : ℤ) : norm (scalar z) = z ^ 3 := by simp [norm, scalar]
-
 def adj (x : Cubic) : Cubic :=
   ⟨x.a ^ 2 - 2 * x.b * x.c, 2 * x.c ^ 2 - x.a * x.b, x.b ^ 2 - x.a * x.c⟩
 
@@ -212,13 +209,13 @@ private theorem bound {I J K : Box} (hg : good I J K) {x y z : ℚ}
     (hx : I.contains x) (hy : J.contains y) (hz : K.contains z) :
     |form x y z| < 216 := by
   have hp := Box.contains_mul (Box.contains_mul hx hy) hz
-  have cube_mono : Monotone (fun v : ℚ => v ^ 3) := (by decide : Odd 3).strictMono_pow.monotone
+  have q0 : Monotone (fun v : ℚ => v ^ 3) := (by decide : Odd 3).strictMono_pow.monotone
   rcases hg with ⟨hl, hh⟩
   apply abs_lt.mpr
   dsimp [form]
   constructor
-  · linarith only [cube_mono hx.1, cube_mono hy.1, cube_mono hz.1, hp.2, hl]
-  · linarith only [cube_mono hx.2, cube_mono hy.2, cube_mono hz.2, hp.1, hh]
+  · linarith only [q0 hx.1, q0 hy.1, q0 hz.1, hp.2, hl]
+  · linarith only [q0 hx.2, q0 hy.2, q0 hz.2, hp.1, hh]
 
 theorem round (x y z : ℚ) : ∃ a b c : ℤ, |form (x - a) (y - b) (z - c)| < 1 := by
   obtain ⟨n, i, hi⟩ := choose_cell x
@@ -227,9 +224,9 @@ theorem round (x y z : ℚ) : ∃ a b c : ℤ, |form (x - a) (y - b) (z - c)| < 
   obtain ⟨u, v, w, h⟩ := cells_cover i j k
   refine ⟨n + u.val, m + v.val, l + w.val, ?_⟩
   have hb := bound h (shifted_cell hi u) (shifted_cell hj v) (shifted_cell hk w)
-  have scale (A B C : ℚ) : form (6 * A) (6 * B) (6 * C) = 216 * form A B C := by
+  have q0 (A B C : ℚ) : form (6 * A) (6 * B) (6 * C) = 216 * form A B C := by
     dsimp [form]; ring
-  rw [scale, abs_mul] at hb
+  rw [q0, abs_mul] at hb
   norm_num at hb
   push_cast
   exact hb
@@ -359,7 +356,7 @@ theorem unit_in_interval (u : Cubicˣ) (hl : 1 ≤ realValue (u : Cubic))
   have hQ : 0 ≤ Q := by
     dsimp only [Q]
     nlinarith only [sq_nonneg (A - B), sq_nonneg (A - C), sq_nonneg (B - C)]
-  have norm1 : norm x = 1 := by
+  have q1 : norm x = 1 := by
     rcases unit_norm u with h | h
     · exact h
     · change norm x = -1 at h
@@ -367,27 +364,27 @@ theorem unit_in_interval (u : Cubicˣ) (hl : 1 ≤ realValue (u : Cubic))
       norm_num at hN
       nlinarith [mul_nonneg (show 0 ≤ S by linarith [hs.1]) hQ]
   have hQ' : Q ≤ 1 := by
-    rw [norm1, Int.cast_one] at hN
+    rw [q1, Int.cast_one] at hN
     nlinarith [mul_nonneg (show 0 ≤ S - 1 by linarith [hs.1]) hQ]
-  have coeff (D E F : ℝ) (hS : S = D + E + F) (hq : Q = D ^ 2 + E ^ 2 + F ^ 2 - D * E - D * F - E * F) :
+  have q0 (D E F : ℝ) (hS : S = D + E + F) (hq : Q = D ^ 2 + E ^ 2 + F ^ 2 - D * E - D * F - E * F) :
       (3 * D - S) ^ 2 ≤ 2 ^ 2 := by
     rw [hS]
     rw [hq] at hQ'
     nlinarith only [hQ', sq_nonneg (E - F)]
-  have aa := coeff A B C rfl rfl
-  have bb := coeff B A C (by dsimp [S]; ring) (by dsimp [Q]; ring)
-  have cc := coeff C A B (by dsimp [S]; ring) (by dsimp [Q]; ring)
+  have aa := q0 A B C rfl rfl
+  have bb := q0 B A C (by dsimp [S]; ring) (by dsimp [Q]; ring)
+  have cc := q0 C A B (by dsimp [S]; ring) (by dsimp [Q]; ring)
   have ha := coord_choices x.a 1 S le_rfl hs (by simpa [A] using aa)
   have hb := coord_choices x.b root S root_bounds.1.le hs bb
   have hc := coord_choices x.c (root ^ 2) S (by nlinarith [root_bounds.1, sq_nonneg (root - 1)]) hs cc
   change realValue x < realValue (epsilon : Cubic) at hh
   have hval : realValue x = (x.a : ℝ) + x.b * root + x.c * root ^ 2 := rfl
   rw [epsilon_value, hval] at hh
-  dsimp only [norm] at norm1
+  dsimp only [norm] at q1
   apply Units.ext
   change x = 1
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hc with hc | hc <;>
-    first | exact ext ha hb hc | solve | norm_num [ha, hb, hc] at norm1 | simp [ha, hb, hc] at hh
+    first | exact ext ha hb hc | solve | norm_num [ha, hb, hc] at q1 | simp [ha, hb, hc] at hh
 
 private theorem realValue_zpow (u : Cubicˣ) (n : ℤ) :
     realValue ((u ^ n : Cubicˣ) : Cubic) = realValue (u : Cubic) ^ n := by
@@ -432,12 +429,12 @@ theorem unit_mod_23 (v : Cubicˣ) :
   obtain ⟨n, hn | hn⟩ := all_units v
   · let r : ℕ := (n % 23).toNat
     have hr0 : 0 ≤ n % 23 := Int.emod_nonneg n (by decide)
-    have hr23 : n % 23 < 23 := Int.emod_lt_of_pos n (by decide)
-    have hr_lt : r < 23 := by omega
+    have q0 : n % 23 < 23 := Int.emod_lt_of_pos n (by decide)
+    have q1 : r < 23 := by omega
     have hnr : n = (r : ℤ) + (n / 23) * 23 := by
       dsimp [r]
       omega
-    refine ⟨⟨r, hr_lt⟩, epsilon⁻¹ ^ (n / 23), ?_⟩
+    refine ⟨⟨r, q1⟩, epsilon⁻¹ ^ (n / 23), ?_⟩
     have hsplit : epsilon⁻¹ ^ n = epsilon⁻¹ ^ r * (epsilon⁻¹ ^ (n / 23)) ^ 23 := by
       conv_lhs => rw [hnr]
       rw [zpow_add, zpow_mul]
@@ -445,12 +442,12 @@ theorem unit_mod_23 (v : Cubicˣ) :
     exact hn.trans hsplit
   · let r : ℕ := (n % 23).toNat
     have hr0 : 0 ≤ n % 23 := Int.emod_nonneg n (by decide)
-    have hr23 : n % 23 < 23 := Int.emod_lt_of_pos n (by decide)
-    have hr_lt : r < 23 := by omega
+    have q0 : n % 23 < 23 := Int.emod_lt_of_pos n (by decide)
+    have q1 : r < 23 := by omega
     have hnr : n = (r : ℤ) + (n / 23) * 23 := by
       dsimp [r]
       omega
-    refine ⟨⟨r, hr_lt⟩, -(epsilon⁻¹ ^ (n / 23)), ?_⟩
+    refine ⟨⟨r, q1⟩, -(epsilon⁻¹ ^ (n / 23)), ?_⟩
     have hsplit : -(epsilon⁻¹ ^ n) = epsilon⁻¹ ^ r * (-(epsilon⁻¹ ^ (n / 23))) ^ 23 := by
       rw [(by decide : Odd 23).neg_pow, mul_neg]
       congr 1
@@ -469,8 +466,8 @@ private theorem unit_mod_squares (v : Cubicˣ) : ∃ w : Cubicˣ,
     congr 1
     omega
   refine ⟨w, ?_⟩
-  have modtwo : m % 2 = 0 ∨ m % 2 = 1 := by omega
-  rcases modtwo with e | e <;> rw [he, e] at hm
+  have q0 : m % 2 = 0 ∨ m % 2 = 1 := by omega
+  rcases q0 with e | e <;> rw [he, e] at hm
   · simp only [zpow_zero, one_mul] at hm
     exact hm.imp_right Or.inl
   · simp only [zpow_one] at hm
@@ -492,8 +489,8 @@ theorem integral_square {x y v : Cubic} (rel : IsRelPrime x y)
   · let z := w * (t : Cubic)
     have hz : -(z ^ 2) = x := by
       simpa only [z, mul_pow, h, Units.val_neg, Units.val_pow_eq_pow_val, mul_neg] using hw
-    have normneg (a : Cubic) : norm (-a) = -norm a := by simp [norm, neg_a, neg_b, neg_c]; ring
-    rw [← hz, normneg, pow_two, norm_mul] at pos
+    have q0 (a : Cubic) : norm (-a) = -norm a := by simp [norm, neg_a, neg_b, neg_c]; ring
+    rw [← hz, q0, pow_two, norm_mul] at pos
     nlinarith [sq_nonneg (norm z)]
   · let z := w * (t : Cubic)
     have hz : ((epsilon⁻¹ : Cubicˣ) : Cubic) * z ^ 2 = x := by
@@ -516,7 +513,7 @@ theorem coprime_three_of_cube_add_pow {a b : ℤ} {q j n : ℕ} (hn : 2 ≤ n)
     IsCoprime (3 : ℤ) b := by
   apply (show Prime (3 : ℤ) by norm_num).irreducible.coprime_iff_not_dvd.mpr
   intro db
-  have nine : (9 : ℤ) ∣ b ^ n :=
+  have q1 : (9 : ℤ) ∣ b ^ n :=
     (show (9 : ℤ) = 3 ^ 2 by norm_num) ▸
       (pow_dvd_pow_of_dvd db 2).trans (pow_dvd_pow b hn)
   have eqn : a ^ 3 + b ^ n = 2 ^ j * ((2 : ℤ) ^ q) ^ 3 := by
@@ -525,12 +522,12 @@ theorem coprime_three_of_cube_add_pow {a b : ℤ} {q j n : ℕ} (hn : 2 ≤ n)
   have tab : ∀ x y : ZMod 9, x ^ 3 = 2 * y ^ 3 ∨ x ^ 3 = 4 * y ^ 3 → y ^ 3 = 0 := by
     decide +kernel
   have he := congrArg (fun w : ℤ => (w : ZMod 9)) eqn
-  have zero := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr nine
+  have zero := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr q1
   push_cast at he zero
   rw [zero, add_zero] at he
   have : Fact (1 < 9) := ⟨by decide⟩
-  have htwo : IsUnit (2 : ZMod 9) := ⟨⟨2, 5, by decide, by decide⟩, rfl⟩
-  exact ((htwo.pow q).pow 3).ne_zero (tab _ _ (by
+  have q0 : IsUnit (2 : ZMod 9) := ⟨⟨2, 5, by decide, by decide⟩, rfl⟩
+  exact ((q0.pow q).pow 3).ne_zero (tab _ _ (by
     rcases hj with rfl | rfl
     · exact Or.inl (by simpa using he)
     · exact Or.inr (by simpa only [show (2 : ZMod 9) ^ 2 = 4 by decide] using he)))
@@ -574,78 +571,78 @@ theorem sieve_cond {p e q j : ℕ} [hp : Fact p.Prime] (hpe : 23 * e = p - 1)
     (hx : (⟨-a, if j = 1 then (2 : ℤ) ^ q else 0, if j = 2 then (2 : ℤ) ^ q else 0⟩ : Cubic) =
       ((epsilon⁻¹ : Cubicˣ) : Cubic) ^ i.val * w ^ 23)
     (r : ZMod p) (rNat : ℕ) (hrNat : (rNat : ZMod p) = r) (hr : r ^ 3 = 2) :
-    let tNat := (-(a : ZMod p) * ((2 : ZMod p) ^ q)⁻¹).val
-    let v := modPow (tNat + rNat ^ j) e p
+    let k4 := (-(a : ZMod p) * ((2 : ZMod p) ^ q)⁻¹).val
+    let v := modPow (k4 + rNat ^ j) e p
     let g2 := modPow 2 e p
     let c := modPow (rNat + p - 1) e p
-    tNat < p ∧ (v = 0 ∨ (modPow g2 (q % 23) p * v) % p = modPow c i.val p) := by
+    k4 < p ∧ (v = 0 ∨ (modPow g2 (q % 23) p * v) % p = modPow c i.val p) := by
   have hp1 : 1 < p := hp.out.one_lt
   have h2q : (2 : ZMod p) ^ q ≠ 0 := pow_ne_zero q hp2
   let t : ZMod p := -(a : ZMod p) * ((2 : ZMod p) ^ q)⁻¹
   refine ⟨t.val_lt, ?_⟩
   have ht : (t.val : ZMod p) = t := ZMod.natCast_zmod_val t
   let f := evalMod p r hr
-  have hcancel : (2 : ZMod p) ^ q * t = -(a : ZMod p) := by
+  have q3 : (2 : ZMod p) ^ q * t = -(a : ZMod p) := by
     dsimp [t]
     rw [mul_comm (-(a : ZMod p)) _, ← mul_assoc, mul_inv_cancel₀ h2q, one_mul]
-  have hfx_lhs : f ⟨-a, if j = 1 then (2 : ℤ) ^ q else 0, if j = 2 then (2 : ℤ) ^ q else 0⟩ =
+  have q6 : f ⟨-a, if j = 1 then (2 : ℤ) ^ q else 0, if j = 2 then (2 : ℤ) ^ q else 0⟩ =
       (2 : ZMod p) ^ q * (t + r ^ j) := by
     dsimp [f, evalMod]
     rcases hj with rfl | rfl
     · simp only [↓reduceIte, Int.cast_neg, Int.cast_pow, Int.cast_ofNat, Int.cast_zero,
         show (1 : ℕ) = 2 ↔ False by decide, zero_mul, add_zero, pow_one]
-      linear_combination -hcancel
+      linear_combination -q3
     · simp only [show (2 : ℕ) = 1 ↔ False by decide, ↓reduceIte, Int.cast_neg, Int.cast_zero,
         zero_mul, add_zero, Int.cast_pow, Int.cast_ofNat]
-      linear_combination -hcancel
-  have hfx_rhs : f (((epsilon⁻¹ : Cubicˣ) : Cubic) ^ i.val * w ^ 23) =
+      linear_combination -q3
+  have q7 : f (((epsilon⁻¹ : Cubicˣ) : Cubic) ^ i.val * w ^ 23) =
       (r - 1) ^ i.val * (f w) ^ 23 := by
     rw [map_mul, map_pow, map_pow, evalMod_epsInv]
   have hfx : (2 : ZMod p) ^ q * (t + r ^ j) = (r - 1) ^ i.val * (f w) ^ 23 := by
-    rw [← hfx_lhs, ← hfx_rhs, hx]
+    rw [← q6, ← q7, hx]
   have hpow := congrArg (fun z : ZMod p => z ^ e) hfx
   rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, hpe] at hpow
   have h2p : (2 : ZMod p) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hp2
-  have h2mod : ((2 : ZMod p) ^ e) ^ q = ((2 : ZMod p) ^ e) ^ (q % 23) := by
+  have q0 : ((2 : ZMod p) ^ e) ^ q = ((2 : ZMod p) ^ e) ^ (q % 23) := by
     conv_lhs => rw [← Nat.div_add_mod q 23, pow_add, pow_mul]
     have h23 : ((2 : ZMod p) ^ e) ^ 23 = 1 := by
       rw [← pow_mul, Nat.mul_comm e 23, hpe]
       exact h2p
     rw [h23, one_pow, one_mul]
-  have h2q_comm : (2 : ZMod p) ^ (q * e) = ((2 : ZMod p) ^ e) ^ (q % 23) := by
-    rw [Nat.mul_comm q e, pow_mul, h2mod]
-  rw [h2q_comm] at hpow
-  have hv_cast : ((modPow (t.val + rNat ^ j) e p : ℕ) : ZMod p) = (t + r ^ j) ^ e := by
+  have q1 : (2 : ZMod p) ^ (q * e) = ((2 : ZMod p) ^ e) ^ (q % 23) := by
+    rw [Nat.mul_comm q e, pow_mul, q0]
+  rw [q1] at hpow
+  have k3 : ((modPow (t.val + rNat ^ j) e p : ℕ) : ZMod p) = (t + r ^ j) ^ e := by
     rw [modPow_cast, Nat.cast_add, Nat.cast_pow, ht, hrNat]
-  have hg2_cast : ((modPow (modPow 2 e p) (q % 23) p : ℕ) : ZMod p) = ((2 : ZMod p) ^ e) ^ (q % 23) := by
+  have q8 : ((modPow (modPow 2 e p) (q % 23) p : ℕ) : ZMod p) = ((2 : ZMod p) ^ e) ^ (q % 23) := by
     rw [modPow_cast, modPow_cast, Nat.cast_ofNat]
-  have hc_cast : ((modPow (modPow (rNat + p - 1) e p) i.val p : ℕ) : ZMod p) =
+  have q2 : ((modPow (modPow (rNat + p - 1) e p) i.val p : ℕ) : ZMod p) =
       ((r - 1) ^ e) ^ i.val := by
     rw [modPow_cast, modPow_cast]
-    have hrm1 : ((rNat + p - 1 : ℕ) : ZMod p) = r - 1 := by
-      have hp1le : 1 ≤ rNat + p := by omega
-      rw [Nat.cast_sub hp1le, Nat.cast_add, ZMod.natCast_self, add_zero, hrNat, Nat.cast_one]
-    rw [hrm1, ← pow_mul, Nat.mul_comm e i.val, pow_mul]
+    have k2 : ((rNat + p - 1 : ℕ) : ZMod p) = r - 1 := by
+      have k1 : 1 ≤ rNat + p := by omega
+      rw [Nat.cast_sub k1, Nat.cast_add, ZMod.natCast_self, add_zero, hrNat, Nat.cast_one]
+    rw [k2, ← pow_mul, Nat.mul_comm e i.val, pow_mul]
   by_cases hfw : f w = 0
-  · have hepos : 0 < p - 1 := by
+  · have q4 : 0 < p - 1 := by
       have := hp.out.two_le
       omega
-    rw [hfw, zero_pow hepos.ne', mul_zero] at hpow
-    have hg_ne : ((2 : ZMod p) ^ e) ^ (q % 23) ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hp2)
-    have hte : (t + r ^ j) ^ e = 0 := (mul_eq_zero.mp hpow).resolve_left hg_ne
+    rw [hfw, zero_pow q4.ne', mul_zero] at hpow
+    have q9 : ((2 : ZMod p) ^ e) ^ (q % 23) ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hp2)
+    have hte : (t + r ^ j) ^ e = 0 := (mul_eq_zero.mp hpow).resolve_left q9
     left
-    have hvz := congrArg ZMod.val (hv_cast.trans hte)
+    have hvz := congrArg ZMod.val (k3.trans hte)
     rw [ZMod.val_natCast_of_lt (modPow_lt hp1), ZMod.val_zero] at hvz
     exact hvz
-  · have hfwp : (f w) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hfw
-    rw [hfwp, mul_one] at hpow
+  · have q5 : (f w) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hfw
+    rw [q5, mul_one] at hpow
     right
-    have hlhs : (((modPow (modPow 2 e p) (q % 23) p * modPow (t.val + rNat ^ j) e p) % p : ℕ) : ZMod p) =
+    have k0 : (((modPow (modPow 2 e p) (q % 23) p * modPow (t.val + rNat ^ j) e p) % p : ℕ) : ZMod p) =
         ((modPow (modPow (rNat + p - 1) e p) i.val p : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_mod, Nat.cast_mul, hg2_cast, hv_cast, hc_cast]
+      rw [ZMod.natCast_mod, Nat.cast_mul, q8, k3, q2]
       rw [← pow_mul (r - 1) e i.val, Nat.mul_comm e i.val]
       exact hpow
-    have hval := congrArg ZMod.val hlhs
+    have hval := congrArg ZMod.val k0
     rwa [ZMod.val_natCast_of_lt (Nat.mod_lt _ (by omega)),
       ZMod.val_natCast_of_lt (modPow_lt hp1)] at hval
 
@@ -691,13 +688,13 @@ theorem checkRows_sound {p e r0 r1 r2 j : ℕ} {pairs : List (ℕ × ℕ)}
   rw [List.all_eq_true] at h
   have ht' := h t (List.mem_range.mpr ht)
   rw [List.all_eq_true] at ht'
-  have hrow := ht' _ (List.mem_map_of_mem hp)
-  dsimp [buildRows] at hrow
+  have q0 := ht' _ (List.mem_map_of_mem hp)
+  dsimp [buildRows] at q0
   simp only [Bool.not_eq_true', Bool.and_eq_false_eq_eq_false_or_eq_false,
-    Bool.or_eq_false_iff, beq_eq_false_iff_ne] at hrow
+    Bool.or_eq_false_iff, beq_eq_false_iff_ne] at q0
   intro ⟨h0, h1, h2⟩
-  rcases hrow with (hrow | ⟨h2a, h2b⟩)
-  · rcases hrow with ⟨h0a, h0b⟩ | ⟨h1a, h1b⟩
+  rcases q0 with (q0 | ⟨h2a, h2b⟩)
+  · rcases q0 with ⟨h0a, h0b⟩ | ⟨h1a, h1b⟩
     · exact h0.elim h0a h0b
     · exact h1.elim h1a h1b
   · exact h2.elim h2a h2b
@@ -783,7 +780,7 @@ private theorem sieve_j1 {a : ℤ} {q : ℕ} {i : Fin 23} {w : Cubic}
       refine ⟨mem_allPairs i.isLt (Nat.mod_lt q (by decide)), ?_⟩
       exact Bool.eq_false_iff.mpr (fun hc => hnot (List.contains_iff_mem.mp hc))
     exact checkRows_sound check_277_1 c0.1 hmem ⟨c0.2, c1.2, c2.2⟩
-  have h691 : (i.val, q % 23) ∈ L1_691 := by
+  have q1 : (i.val, q % 23) ∈ L1_691 := by
     let _ := p691_prime
     have c0 := sieve_cond (p := 691) (e := 30) (by decide) (by decide) (Or.inl rfl) hx'
       (94 : ZMod 691) 94 rfl (by decide)
@@ -797,7 +794,7 @@ private theorem sieve_j1 {a : ℤ} {q : ℕ} {i : Fin 23} {w : Cubic}
       refine ⟨h277, ?_⟩
       exact Bool.eq_false_iff.mpr (fun hc => hnot (List.contains_iff_mem.mp hc))
     exact checkRows_sound check_691_1 c0.1 hmem ⟨c0.2, c1.2, c2.2⟩
-  have h1657 : (i.val, q % 23) ∉ bad1_1657 := by
+  have q0 : (i.val, q % 23) ∉ bad1_1657 := by
     let _ := p1657_prime
     have c0 := sieve_cond (p := 1657) (e := 72) (by decide) (by decide) (Or.inl rfl) hx'
       (49 : ZMod 1657) 49 rfl (by decide)
@@ -807,14 +804,14 @@ private theorem sieve_j1 {a : ℤ} {q : ℕ} {i : Fin 23} {w : Cubic}
       (1492 : ZMod 1657) 1492 rfl (by decide)
     intro hmem
     exact checkRows_sound check_1657_1 c0.1 hmem ⟨c0.2, c1.2, c2.2⟩
-  rcases (by simpa [L1_691] using h691 : (i.val, q % 23) = (0, 15) ∨
+  rcases (by simpa [L1_691] using q1 : (i.val, q % 23) = (0, 15) ∨
       (i.val, q % 23) = (1, 0) ∨ (i.val, q % 23) = (3, 2) ∨
       (i.val, q % 23) = (7, 19) ∨ (i.val, q % 23) = (16, 14)) with h | h | h | h | h
   · rw [h]; simp
   · rw [h]; simp
-  · exact absurd (by rw [h]; simp [bad1_1657]) h1657
-  · exact absurd (by rw [h]; simp [bad1_1657]) h1657
-  · exact absurd (by rw [h]; simp [bad1_1657]) h1657
+  · exact absurd (by rw [h]; simp [bad1_1657]) q0
+  · exact absurd (by rw [h]; simp [bad1_1657]) q0
+  · exact absurd (by rw [h]; simp [bad1_1657]) q0
 
 private theorem sieve_j2 {a : ℤ} {q : ℕ} {i : Fin 23} {w : Cubic}
     (hx : (⟨-a, 0, (2 : ℤ) ^ q⟩ : Cubic) =
@@ -909,9 +906,9 @@ theorem solve_part1 {a b : ℤ} {k : ℕ} (hcop : IsCoprime a b) (heq : a ^ 3 + 
       rw [hj1, pow_one, hs_2q, ha_sc, sub_eq_add_neg]
       apply ext <;> simp [alpha, scalar, add_a, add_b, add_c, neg_a, neg_b, neg_c, mul_a, mul_b, mul_c]
     rw [hxform] at hxw
-    have hsieve := sieve_j1 hxw
-    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hsieve
-    rcases hsieve with ⟨_, hq15⟩ | ⟨_, hq0⟩
+    have q0 := sieve_j1 hxw
+    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at q0
+    rcases q0 with ⟨_, hq15⟩ | ⟨_, hq0⟩
     · right; left
       refine ⟨(3 * (q / 23) + 2), ?_⟩
       omega
@@ -922,9 +919,9 @@ theorem solve_part1 {a b : ℤ} {k : ℕ} (hcop : IsCoprime a b) (heq : a ^ 3 + 
       rw [hj2, ha2, hs_2q, ha_sc, sub_eq_add_neg]
       apply ext <;> simp [scalar, add_a, add_b, add_c, neg_a, neg_b, neg_c, mul_a, mul_b, mul_c]
     rw [hxform] at hxw
-    have hsieve := sieve_j2 hxw
-    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hsieve
-    rcases hsieve with ⟨_, hq7⟩ | ⟨_, hq7⟩
+    have q0 := sieve_j2 hxw
+    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at q0
+    rcases q0 with ⟨_, hq7⟩ | ⟨_, hq7⟩
     · right; left
       refine ⟨(3 * (q / 23) + 1), ?_⟩
       omega
@@ -982,8 +979,8 @@ private theorem cube_gap_valuation_neg {m h k : ℕ} (hm : 0 < m) (hgap : m ^ 3 
   have hmul : (2 ^ (2 * s)) ^ 3 ∣ m ^ 3 := by
     rw [← pow_mul, show 2 * s * 3 = 2 * (3 * s) by omega, f]
     exact dvd_mul_right _ _
-  have hdvd : 2 ^ (2 * s) ∣ m := Nat.pow_dvd_pow_iff (by omega) |>.mp hmul
-  obtain ⟨q, rfl⟩ := hdvd
+  have q0 : 2 ^ (2 * s) ∣ m := Nat.pow_dvd_pow_iff (by omega) |>.mp hmul
+  obtain ⟨q, rfl⟩ := q0
   have hq : q ^ 3 = z := by
     apply Nat.mul_left_cancel (pow_pos (Nat.two_pow_pos (2 * s)) 3)
     rw [← mul_pow, f, ← pow_mul, show 2 * s * 3 = 2 * (3 * s) by omega]
@@ -993,21 +990,21 @@ private theorem cube_gap_valuation_neg {m h k : ℕ} (hm : 0 < m) (hgap : m ^ 3 
     subst this; norm_num at hq; exact nz hq.symm
   have hqp1 : q ^ 3 + 1 = 2 ^ (k - 2 * (3 * s)) := by dsimp [z] at hq; omega
   have hfac : (q + 1) * (q ^ 2 - q + 1) = 2 ^ (k - 2 * (3 * s)) := by
-    have hqle : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
-    zify [hqle]
+    have q3 : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
+    zify [q3]
     linarith
-  have hdvd_odd : q ^ 2 - q + 1 ∣ 2 ^ (k - 2 * (3 * s)) :=
+  have q1 : q ^ 2 - q + 1 ∣ 2 ^ (k - 2 * (3 * s)) :=
     ⟨q + 1, by rw [mul_comm (q ^ 2 - q + 1) (q + 1)]; exact hfac.symm⟩
-  obtain ⟨e, _, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd_odd
+  obtain ⟨e, _, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp q1
   have hodd : (q ^ 2 - q + 1) % 2 = 1 := by
-    have hqle : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
+    have q3 : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
     have hqmod : ((q ^ 2 - q + 1 : ℕ) : ℤ) % 2 = 1 := by
-      rw [Nat.cast_add, Nat.cast_sub hqle, Nat.cast_pow, Nat.cast_one]
+      rw [Nat.cast_add, Nat.cast_sub q3, Nat.cast_pow, Nat.cast_one]
       rcases Int.emod_two_eq_zero_or_one (q : ℤ) with hq0 | hq1
       · obtain ⟨u, hu⟩ := Int.dvd_of_emod_eq_zero hq0
         rw [hu]; ring_nf; omega
-      · have hqeq : (q : ℤ) = 2 * ((q : ℤ) / 2) + 1 := by omega
-        rw [hqeq]; ring_nf; omega
+      · have q2 : (q : ℤ) = 2 * ((q : ℤ) / 2) + 1 := by omega
+        rw [q2]; ring_nf; omega
     omega
   have he0 : e = 0 := by
     by_contra hne
@@ -1015,7 +1012,7 @@ private theorem cube_gap_valuation_neg {m h k : ℕ} (hm : 0 < m) (hgap : m ^ 3 
     omega
   rw [he0, pow_zero] at he
   have hq1 : q = 1 := by
-    have hqle : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
+    have q3 : q ≤ q ^ 2 := Nat.le_self_pow (by decide) q
     have hqq : q ^ 2 = q := by omega
     have : q * q = q * 1 := by simpa [sq] using hqq
     exact Nat.mul_left_cancel hqpos this
@@ -1040,14 +1037,14 @@ theorem solve_part2_not_three {a b : ℤ} {k : ℕ} (ha : Odd a) (hb : Odd b)
       intro p pp pa pb
       have hpa : (p : ℤ) ∣ a := Int.natCast_dvd.mpr pa
       have hpb : (p : ℤ) ∣ b := Int.natCast_dvd.mpr pb
-      have hp2k : (p : ℤ) ∣ (2 : ℤ) ^ k := by
+      have k9 : (p : ℤ) ∣ (2 : ℤ) ^ k := by
         rw [← heq]
         exact dvd_add (dvd_pow hpa (by decide)) (dvd_pow hpb (by decide))
-      have hp2 : p ∣ 2 ^ k := Int.natCast_dvd_natCast.mp hp2k
-      have hp2' : p ∣ 2 := pp.dvd_of_dvd_pow hp2
-      have hp_eq : p = 2 := (Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp hp2'
+      have hp2 : p ∣ 2 ^ k := Int.natCast_dvd_natCast.mp k9
+      have k8 : p ∣ 2 := pp.dvd_of_dvd_pow hp2
+      have j0 : p = 2 := (Nat.prime_dvd_prime_iff_eq pp Nat.prime_two).mp k8
       exact False.elim (by
-        have : 2 ∣ a.natAbs := hp_eq ▸ pa
+        have : 2 ∣ a.natAbs := j0 ▸ pa
         obtain ⟨m, hm⟩ := ha
         omega)
     exact Int.isCoprime_iff_nat_coprime.mpr h2
@@ -1083,8 +1080,8 @@ theorem solve_part2_not_three {a b : ℤ} {k : ℕ} (ha : Odd a) (hb : Odd b)
     · rw [hj2, ha2, hs_2q, ha_sc, sub_eq_add_neg]
       apply ext <;> simp [scalar, add_a, add_b, add_c, neg_a, neg_b, neg_c, mul_a, mul_b, mul_c]
   have hb_pos : 0 < b ^ 2 := by
-    have hb_ne : b ≠ 0 := fun h => by obtain ⟨m, hm⟩ := hb; omega
-    exact sq_pos_of_ne_zero hb_ne
+    have k1 : b ≠ 0 := fun h => by obtain ⟨m, hm⟩ := hb; omega
+    exact sq_pos_of_ne_zero k1
   have hpos : 0 < CubicRing.norm x := by
     rw [hxform, CubicRing.norm]
     rcases hj with hj1 | hj2
@@ -1149,106 +1146,106 @@ theorem solve_part2_not_three {a b : ℤ} {k : ℕ} (ha : Odd a) (hb : Odd b)
     dsimp [T] at e3; linarith only [e3]
   have eB : B ^ 2 = A ^ 3 + (2 : ℤ) ^ k := by
     dsimp [A, B]; linear_combination S ^ 2 * ht + S * hs + hn
-  have dvdA : B ∣ A ^ 2 := ⟨2 * w.a, by linarith only [eA]⟩
-  have dvdA3 : B ∣ A ^ 3 := dvdA.trans (pow_dvd_pow A (by decide : 2 ≤ 3))
-  have dvdB : B ∣ (2 : ℤ) ^ k := by
+  have q0 : B ∣ A ^ 2 := ⟨2 * w.a, by linarith only [eA]⟩
+  have q1 : B ∣ A ^ 3 := q0.trans (pow_dvd_pow A (by decide : 2 ≤ 3))
+  have q2 : B ∣ (2 : ℤ) ^ k := by
     rw [show (2 : ℤ) ^ k = B ^ 2 - A ^ 3 by omega]
-    exact dvd_sub (dvd_pow_self _ (by decide : 2 ≠ 0)) dvdA3
+    exact dvd_sub (dvd_pow_self _ (by decide : 2 ≠ 0)) q1
   have nd : B.natAbs ∣ (2 : ℕ) ^ k := by
-    simpa only [Int.natAbs_pow, show (2 : ℤ).natAbs = 2 by decide] using (Int.natAbs_dvd_natAbs.mpr dvdB)
+    simpa only [Int.natAbs_pow, show (2 : ℤ).natAbs = 2 by decide] using (Int.natAbs_dvd_natAbs.mpr q2)
   obtain ⟨h, _, bh⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp nd
   have b2 : B ^ 2 = (2 : ℤ) ^ (2 * h) := by
     have n : (B.natAbs : ℤ) ^ 2 = B ^ 2 := by rw [Int.natCast_natAbs, sq_abs]
     rw [← n, bh]
     push_cast
     rw [← pow_mul, Nat.mul_comm]
-  have hBne : B ≠ 0 := by
+  have q7 : B ≠ 0 := by
     intro h0; rw [h0, Int.natAbs_zero] at bh; exact (Nat.two_pow_pos h).ne' bh.symm
   rcases lt_trichotomy (2 * h) k with hlt | heq2 | hgt
-  · have hlt2 : (2 : ℤ) ^ (2 * h) < (2 : ℤ) ^ k := by
+  · have k4 : (2 : ℤ) ^ (2 * h) < (2 : ℤ) ^ k := by
       exact_mod_cast Nat.pow_lt_pow_right (by decide : 1 < 2) hlt
-    have hAneg : A ^ 3 < 0 := by linarith [b2, eB, hlt2]
+    have hAneg : A ^ 3 < 0 := by linarith [b2, eB, k4]
     have hA_lt : A < 0 := by nlinarith [sq_nonneg A]
     let M := (-A).toNat
-    have hMeq : (M : ℤ) = -A := Int.toNat_of_nonneg (by omega)
+    have q8 : (M : ℤ) = -A := Int.toNat_of_nonneg (by omega)
     have hMpos : 0 < M := by omega
     have hgap : M ^ 3 + 2 ^ (2 * h) = 2 ^ k := by
       zify
-      rw [hMeq, show (-A) ^ 3 = -(A ^ 3) by ring]
+      rw [q8, show (-A) ^ 3 = -(A ^ 3) by ring]
       linarith only [eB, b2]
     obtain ⟨_, s, rfl, hM⟩ := cube_gap_valuation_neg hMpos hgap
-    have hk_eq : k = 6 * s + 1 := by
+    have k3 : k = 6 * s + 1 := by
       rw [hM, ← pow_mul, show 2 * s * 3 = 6 * s by omega,
         show 2 * (3 * s) = 6 * s by omega, show (2 ^ (6 * s) : ℕ) + 2 ^ (6 * s) = 2 ^ (6 * s + 1) by
           rw [pow_succ]; omega] at hgap
       exact (Nat.pow_right_inj (by decide : 1 < 2)).mp hgap.symm
     have hs_pos : 1 ≤ s := by omega
     have hAe : A.natAbs = 2 ^ (2 * s) := by omega
-    have hnat : 2 * w.a.natAbs * B.natAbs = A.natAbs ^ 2 := by
+    have k7 : 2 * w.a.natAbs * B.natAbs = A.natAbs ^ 2 := by
       have := congrArg Int.natAbs eA
       simpa only [Int.natAbs_mul, Int.natAbs_pow, show (2 : ℤ).natAbs = 2 by decide] using this
-    rw [bh, hAe, ← pow_mul, show 2 * s * 2 = 4 * s by omega] at hnat
-    have ha0_eq : 2 * w.a.natAbs = 2 ^ s := by
+    rw [bh, hAe, ← pow_mul, show 2 * s * 2 = 4 * s by omega] at k7
+    have q9 : 2 * w.a.natAbs = 2 ^ s := by
       apply Nat.mul_right_cancel (Nat.two_pow_pos (3 * s))
-      rw [hnat, ← pow_add, show s + 3 * s = 4 * s by omega]
+      rw [k7, ← pow_add, show s + 3 * s = 4 * s by omega]
     have hs1 : s = 1 := by
       by_contra hne
       have hs2 : 2 ≤ s := by omega
-      have h2wa : 2 ∣ w.a.natAbs := by
+      have q3 : 2 ∣ w.a.natAbs := by
         have hdiv : 2 * 2 ∣ 2 * w.a.natAbs := by
-          rw [ha0_eq, show s = 2 + (s - 2) by omega, pow_add]
+          rw [q9, show s = 2 + (s - 2) by omega, pow_add]
           exact dvd_mul_right _ _
         exact (Nat.mul_dvd_mul_iff_left (by decide : 0 < 2)).mp hdiv
-      have h2waZ : (2 : ℤ) ∣ w.a := Int.natCast_dvd.mpr h2wa
+      have q4 : (2 : ℤ) ∣ w.a := Int.natCast_dvd.mpr q3
       have h2a : (2 : ℤ) ∣ a := by
         rw [show a = -(w.a ^ 2 + 4 * w.b * w.c) by omega]
-        exact (dvd_add (dvd_pow h2waZ (by decide)) ⟨2 * w.b * w.c, by ring⟩).neg_right
+        exact (dvd_add (dvd_pow q4 (by decide)) ⟨2 * w.b * w.c, by ring⟩).neg_right
       obtain ⟨m, hm⟩ := ha
       omega
     subst hs1
-    have hwa_sq : w.a ^ 2 = 1 := by
+    have j1 : w.a ^ 2 = 1 := by
       have : w.a.natAbs = 1 := by omega
       have : w.a = 1 ∨ w.a = -1 := by omega
       rcases this with h1 | h1 <;> simp [h1]
     have hA4 : A = -4 := by omega
-    have ha17 : a = -17 := by
+    have k0 : a = -17 := by
       dsimp [T, A] at ht hA4
       rw [show (3 * w.a) ^ 2 = 9 * w.a ^ 2 by ring] at ht
-      linarith only [ht, hA4, hwa_sq]
+      linarith only [ht, hA4, j1]
     have hb2 : b ^ 2 = 71 ^ 2 := by
-      rw [ha17, hk_eq] at heq
+      rw [k0, k3] at heq
       norm_num at heq
       linarith only [heq]
-    have hbnat : b.natAbs = 71 := by
+    have k2 : b.natAbs = 71 := by
       have hbn2 : b.natAbs ^ 2 = 71 ^ 2 := by
         exact_mod_cast (by rw [Int.natCast_natAbs, sq_abs, hb2] : (b.natAbs : ℤ) ^ 2 = 71 ^ 2)
       by_contra hne
       rcases (by omega : b.natAbs ≤ 70 ∨ 72 ≤ b.natAbs) with h1 | h1
       · have hle := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hle]
       · have hge := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hge]
-    exact ⟨ha17, hbnat, hk_eq⟩
+    exact ⟨k0, k2, k3⟩
   · rw [← heq2, b2] at eB
     have hA0 : A = 0 := by nlinarith only [show A ^ 3 = 0 by linarith only [eB], sq_nonneg A]
     rw [hA0, show (0 : ℤ) ^ 2 = 0 by rfl, mul_eq_zero] at eA
     rcases eA with hwa0 | hB0
-    · have hwaz : w.a = 0 := by omega
-      rw [hwaz] at hwa
+    · have j2 : w.a = 0 := by omega
+      rw [j2] at hwa
       obtain ⟨m, hm⟩ := ha
       have hwa' : 4 * (w.b * w.c) = -(2 * m + 1) := by linarith only [hwa, hm]
       omega
-    · exact (hBne hB0).elim
-  · have hlt2 : (2 : ℤ) ^ k < (2 : ℤ) ^ (2 * h) := by
+    · exact (q7 hB0).elim
+  · have k4 : (2 : ℤ) ^ k < (2 : ℤ) ^ (2 * h) := by
       exact_mod_cast Nat.pow_lt_pow_right (by decide : 1 < 2) hgt
-    have hApos : 0 < A ^ 3 := by linarith only [b2, eB, hlt2]
-    have hA_gt : 0 < A := by nlinarith only [hApos, sq_nonneg A]
+    have q6 : 0 < A ^ 3 := by linarith only [b2, eB, k4]
+    have q5 : 0 < A := by nlinarith only [q6, sq_nonneg A]
     let m := A.toNat
-    have hmeq : (m : ℤ) = A := Int.toNat_of_nonneg hA_gt.le
-    have hmpos : 0 < m := by omega
+    have k5 : (m : ℤ) = A := Int.toNat_of_nonneg q5.le
+    have k6 : 0 < m := by omega
     have hgap : m ^ 3 + 2 ^ k = 2 ^ (2 * h) := by
       zify
-      rw [hmeq]
+      rw [k5]
       linarith only [eB, b2]
-    exact (hk3 (cube_gap_valuation hmpos hgap)).elim
+    exact (hk3 (cube_gap_valuation k6 hgap)).elim
 
 end Part2NotThree
 
@@ -1325,14 +1322,14 @@ private theorem division (x y : Zsqrtd 2) (hy : y ≠ 0) :
   have hhi : 4 * ((x - y * q).norm * s) ≤ (m : ℤ) ^ 2 := by
     rw [h]
     nlinarith [rb, sq_nonneg (e.im - m * e.im.bdiv m)]
-  have habs : 4 * |(x - y * q).norm * s| ≤ 2 * (m : ℤ) ^ 2 := by
+  have q0 : 4 * |(x - y * q).norm * s| ≤ 2 * (m : ℤ) ^ 2 := by
     rcases abs_choice ((x - y * q).norm * s) with hs_eq | hs_eq <;> rw [hs_eq] <;>
       linarith only [hlo, hhi]
   have hm2 : 0 < (m : ℤ) ^ 2 := sq_pos_of_pos (by exact_mod_cast hm0)
   have hlt : |(x - y * q).norm| * |s| < |s| * |s| := by
     rw [← abs_mul, show |s| * |s| = (m : ℤ) ^ 2 by
       dsimp [m]; rw [← Int.natCast_natAbs s]; ring]
-    linarith only [habs, hm2]
+    linarith only [q0, hm2]
   exact (mul_lt_mul_iff_of_pos_right (abs_pos.mpr hs0)).mp hlt
 
 noncomputable def quotient (x y : Zsqrtd 2) : Zsqrtd 2 :=
@@ -1402,7 +1399,7 @@ theorem unit_in_interval2 (u : (Zsqrtd 2)ˣ) (hl : 1 ≤ val2 (u : Zsqrtd 2))
     have hvs : |val2 (star x)| ≤ 1 := by nlinarith [abs_nonneg (val2 (star x))]
     exact abs_le.mp hvs
   rw [eps2_val] at hh
-  have hvx_val : val2 x = x.re + x.im * rt2 := rfl
+  have q0 : val2 x = x.re + x.im * rt2 := rfl
   have hvs_val : val2 (star x) = x.re - x.im * rt2 := by simp [val2]; ring
   have hre : (0 : ℝ) ≤ 2 * x.re ∧ 2 * (x.re : ℝ) < 7 / 2 := by
     have := rt2_bounds
@@ -1410,13 +1407,13 @@ theorem unit_in_interval2 (u : (Zsqrtd 2)ˣ) (hl : 1 ≤ val2 (u : Zsqrtd 2))
   have him : (0 : ℝ) ≤ 2 * (x.im : ℝ) * rt2 ∧ 2 * (x.im : ℝ) * rt2 < 7 / 2 := by
     have := rt2_bounds
     constructor <;> linarith
-  have hxre : x.re = 0 ∨ x.re = 1 := by
+  have q2 : x.re = 0 ∨ x.re = 1 := by
     have h0 : (0 : ℝ) ≤ x.re := by linarith
     have h2 : (x.re : ℝ) < 2 := by linarith
     have : (0 : ℤ) ≤ x.re := by exact_mod_cast h0
     have : x.re < 2 := by exact_mod_cast h2
     omega
-  have hxim : x.im = 0 ∨ x.im = 1 := by
+  have q1 : x.im = 0 ∨ x.im = 1 := by
     have := rt2_bounds
     have h0 : (0 : ℝ) ≤ x.im := by nlinarith
     have h2 : (x.im : ℝ) < 2 := by nlinarith
@@ -1425,11 +1422,11 @@ theorem unit_in_interval2 (u : (Zsqrtd 2)ˣ) (hl : 1 ≤ val2 (u : Zsqrtd 2))
     omega
   apply Units.ext
   change x = 1
-  rcases hxre with hre0 | hre1 <;> rcases hxim with him0 | him1
+  rcases q2 with hre0 | hre1 <;> rcases q1 with him0 | him1
   · exfalso; simp [norm_def, hre0, him0] at hnorm
   · exfalso; simp [norm_def, hre0, him1] at hnorm
   · exact Zsqrtd.ext hre1 him0
-  · exfalso; rw [hvx_val, hre1, him1] at hh; push_cast at hh; linarith
+  · exfalso; rw [q0, hre1, him1] at hh; push_cast at hh; linarith
 
 private theorem val2_zpow (u : (Zsqrtd 2)ˣ) (n : ℤ) :
     val2 ((u ^ n : (Zsqrtd 2)ˣ) : Zsqrtd 2) = val2 (u : Zsqrtd 2) ^ n := by
@@ -1566,8 +1563,6 @@ def etaInv : Thue := ⟨17, 3, 5⟩
 
 def etaUnit : Thueˣ := ⟨eta, etaInv, by decide, by decide⟩
 
-theorem eta_mul_inv : eta * etaInv = 1 := by decide
-theorem inv_mul_eta : etaInv * eta = 1 := by decide
 theorem norm_w0 : norm w0 = 2 := by decide
 theorem norm_eta : norm eta = 1 := by decide
 
@@ -1648,81 +1643,81 @@ theorem unit_in_interval_thue (u : Thueˣ) (hn : norm (u : Thue) = 1)
   let M : ℝ := x.b - t * x.c
   let Q : ℝ := L ^ 2 + (3 * t ^ 2 + 12) / 4 * M ^ 2
   have hNQ : realVal x * Q = (norm x : ℝ) := realVal_mul_Q x
-  have hQnn : 0 ≤ Q := by dsimp [Q]; positivity
+  have q2 : 0 ≤ Q := by dsimp [Q]; positivity
   have hQ1 : Q ≤ 1 := by
     rw [hn, Int.cast_one] at hNQ
-    nlinarith only [hl, hQnn, hNQ]
+    nlinarith only [hl, q2, hNQ]
   have hM2 : M ^ 2 ≤ 1 / 3 := by
     dsimp [Q] at hQ1
     have ht3 : 3 ≤ (3 * t ^ 2 + 12) / 4 := by nlinarith only [sq_nonneg t]
     nlinarith only [hQ1, ht3, sq_nonneg L, sq_nonneg M]
-  have hMabs : -1 ≤ M ∧ M ≤ 1 := by
+  have q1 : -1 ≤ M ∧ M ≤ 1 := by
     constructor <;> nlinarith only [hM2]
   have hL2 : L ^ 2 ≤ 1 := by
     dsimp [Q] at hQ1
     nlinarith only [hQ1, show 0 ≤ (3 * t ^ 2 + 12) / 4 * M ^ 2 by positivity]
-  have hLabs : -1 ≤ L ∧ L ≤ 1 := by
+  have q0 : -1 ≤ L ∧ L ≤ 1 := by
     constructor <;> nlinarith only [hL2]
-  have hval_hi : realVal x < 21 := by
+  have j0 : realVal x < 21 := by
     have he : realVal etaInv < 21 := by
       dsimp [realVal, etaInv]
       push_cast
       nlinarith only [ht.1, ht.2]
     exact hh.trans he
-  have hval_eq : realVal x = (x.a : ℝ) + t * x.b + t ^ 2 * x.c := by
+  have k9 : realVal x = (x.a : ℝ) + t * x.b + t ^ 2 * x.c := by
     dsimp [realVal]; ring
-  have hlin : realVal x - L = (3 / 2 * t) * M + (3 * t ^ 2 + 3) * x.c := by
-    dsimp [L, M]; rw [hval_eq]; ring
-  have hcoef_lo : (4 : ℝ) ≤ 3 * t ^ 2 + 3 := by nlinarith only [ht.1]
-  have hlo' : (-1 : ℝ) < x.c := by
-    have htm_hi : (3 / 2 * t) * M ≤ 3 / 2 * t := by nlinarith only [ht.1, hMabs.2]
+  have q9 : realVal x - L = (3 / 2 * t) * M + (3 * t ^ 2 + 3) * x.c := by
+    dsimp [L, M]; rw [k9]; ring
+  have q7 : (4 : ℝ) ≤ 3 * t ^ 2 + 3 := by nlinarith only [ht.1]
+  have k0 : (-1 : ℝ) < x.c := by
+    have k5 : (3 / 2 * t) * M ≤ 3 / 2 * t := by nlinarith only [ht.1, q1.2]
     have h1 : 0 ≤ (3 * t ^ 2 + 3) * x.c + 3 / 2 * t := by
       have hlx : 1 ≤ realVal x := hl
-      linarith only [hlx, hLabs.2, hlin, htm_hi]
-    have ht_hi : 3 / 2 * t < 4 := by linarith only [ht.2]
-    nlinarith only [h1, hcoef_lo, ht_hi]
-  have hc_hi : (x.c : ℝ) < 6 := by
-    have htm_lo : -(3 / 2 * t) ≤ (3 / 2 * t) * M := by nlinarith only [ht.1, hMabs.1]
-    have htm_lo' : (-1 : ℝ) ≤ (3 / 2 * t) * M := by linarith only [htm_lo, ht.2]
+      linarith only [hlx, q0.2, q9, k5]
+    have k4 : 3 / 2 * t < 4 := by linarith only [ht.2]
+    nlinarith only [h1, q7, k4]
+  have q5 : (x.c : ℝ) < 6 := by
+    have k6 : -(3 / 2 * t) ≤ (3 / 2 * t) * M := by nlinarith only [ht.1, q1.1]
+    have k7 : (-1 : ℝ) ≤ (3 / 2 * t) * M := by linarith only [k6, ht.2]
     have h1 : (3 * t ^ 2 + 3) * x.c < 23 := by
-      linarith only [hval_hi, hLabs.1, hlin, htm_lo']
-    nlinarith only [h1, hcoef_lo]
-  have hc_int : 0 ≤ x.c ∧ x.c ≤ 5 := by
-    have hloI : -1 < x.c := by exact_mod_cast hlo'
-    have hhiI : x.c < 6 := by exact_mod_cast hc_hi
+      linarith only [j0, q0.1, q9, k7]
+    nlinarith only [h1, q7]
+  have q6 : 0 ≤ x.c ∧ x.c ≤ 5 := by
+    have hloI : -1 < x.c := by exact_mod_cast k0
+    have hhiI : x.c < 6 := by exact_mod_cast q5
     omega
-  have hcR : (0 : ℝ) ≤ x.c ∧ (x.c : ℝ) ≤ 5 := ⟨by exact_mod_cast hc_int.1, by exact_mod_cast hc_int.2⟩
-  have hb_int : -1 ≤ x.b ∧ x.b ≤ 4 := by
-    have h1 : (-2 : ℝ) < x.b := by dsimp [M] at hMabs; nlinarith only [hMabs.1, ht.1, hcR.1]
-    have h2 : (x.b : ℝ) < 5 := by dsimp [M] at hMabs; nlinarith only [hMabs.2, ht.1, ht.2, hcR.1, hcR.2]
+  have hcR : (0 : ℝ) ≤ x.c ∧ (x.c : ℝ) ≤ 5 := ⟨by exact_mod_cast q6.1, by exact_mod_cast q6.2⟩
+  have q4 : -1 ≤ x.b ∧ x.b ≤ 4 := by
+    have h1 : (-2 : ℝ) < x.b := by dsimp [M] at q1; nlinarith only [q1.1, ht.1, hcR.1]
+    have h2 : (x.b : ℝ) < 5 := by dsimp [M] at q1; nlinarith only [q1.2, ht.1, ht.2, hcR.1, hcR.2]
     have h1I : -2 < x.b := by exact_mod_cast h1
     have h2I : x.b < 5 := by exact_mod_cast h2
     omega
-  have hbR : (-1 : ℝ) ≤ x.b ∧ (x.b : ℝ) ≤ 4 := ⟨by exact_mod_cast hb_int.1, by exact_mod_cast hb_int.2⟩
-  have ha_int : -2 ≤ x.a ∧ x.a ≤ 20 := by
-    have ht2_pos : 0 ≤ t ^ 2 / 2 + 3 := by positivity
-    have ht2_hi : t ^ 2 / 2 + 3 ≤ 4 := by nlinarith only [ht.1, ht.2]
+  have hbR : (-1 : ℝ) ≤ x.b ∧ (x.b : ℝ) ≤ 4 := ⟨by exact_mod_cast q4.1, by exact_mod_cast q4.2⟩
+  have q3 : -2 ≤ x.a ∧ x.a ≤ 20 := by
+    have k3 : 0 ≤ t ^ 2 / 2 + 3 := by positivity
+    have k1 : t ^ 2 / 2 + 3 ≤ 4 := by nlinarith only [ht.1, ht.2]
     have h1 : (-3 : ℝ) < x.a := by
-      dsimp [L] at hLabs
-      nlinarith only [hLabs.1, ht.1, ht.2, hbR.1, hbR.2, hcR.1, ht2_pos]
+      dsimp [L] at q0
+      nlinarith only [q0.1, ht.1, ht.2, hbR.1, hbR.2, hcR.1, k3]
     have h2 : (x.a : ℝ) < 21 := by
-      dsimp [L] at hLabs
-      nlinarith only [hLabs.2, ht.1, ht.2, hbR.1, hbR.2, hcR.2, ht2_hi]
+      dsimp [L] at q0
+      nlinarith only [q0.2, ht.1, ht.2, hbR.1, hbR.2, hcR.2, k1]
     have h1I : -3 < x.a := by exact_mod_cast h1
     have h2I : x.a < 21 := by exact_mod_cast h2
     omega
-  have hv980 : 980 ≤ 1000 * x.a + 596 * x.b + 355 * x.c := by
-    have ht2_lo : (355 / 1000 : ℝ) ≤ t ^ 2 := by nlinarith only [ht.1]
-    have ht2_hi : t ^ 2 ≤ 357 / 1000 := by nlinarith only [ht.1, ht.2]
+  have k8 : 980 ≤ 1000 * x.a + 596 * x.b + 355 * x.c := by
+    have k2 : (355 / 1000 : ℝ) ≤ t ^ 2 := by nlinarith only [ht.1]
+    have k1 : t ^ 2 ≤ 357 / 1000 := by nlinarith only [ht.1, ht.2]
     have h1 : (1000 : ℝ) ≤ 1000 * realVal x := by
       have hlx : 1 ≤ realVal x := hl
       linarith only [hlx]
-    have hdiff : 1000 * realVal x - (1000 * x.a + 596 * x.b + 355 * x.c) ≤ 14 := by
-      rw [hval_eq]
-      nlinarith only [ht.1, ht.2, ht2_lo, ht2_hi, hbR.1, hbR.2, hcR.1, hcR.2]
-    have hR : (980 : ℝ) < 1000 * x.a + 596 * x.b + 355 * x.c := by linarith only [h1, hdiff]
+    have q8 : 1000 * realVal x - (1000 * x.a + 596 * x.b + 355 * x.c) ≤ 14 := by
+      rw [k9]
+      nlinarith only [ht.1, ht.2, k2, k1, hbR.1, hbR.2, hcR.1, hcR.2]
+    have hR : (980 : ℝ) < 1000 * x.a + 596 * x.b + 355 * x.c := by linarith only [h1, q8]
     exact_mod_cast hR.le
-  rcases box_sound ha_int hb_int hc_int hn hv980 with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
+  rcases box_sound q3 q4 q6 hn k8 with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
   · apply Units.ext
     change x = 1
     exact ext h1 h2 h3
@@ -1740,7 +1735,7 @@ private theorem realVal_zpow (u : Thueˣ) (n : ℤ) :
 
 theorem all_norm_one_units (u : Thueˣ) (hn : norm (u : Thue) = 1) :
     ∃ n : ℤ, (u : Thue) = (etaUnit ^ n : Thueˣ) := by
-  have hu_pos : 0 < realVal (u : Thue) := by
+  have q0 : 0 < realVal (u : Thue) := by
     have hNQ := realVal_mul_Q (u : Thue)
     rw [hn, Int.cast_one] at hNQ
     have hnn : 0 ≤ (((u : Thue).a - thue_root / 2 * (u : Thue).b - (thue_root ^ 2 / 2 + 3) * (u : Thue).c) ^ 2 +
@@ -1749,7 +1744,7 @@ theorem all_norm_one_units (u : Thueˣ) (hn : norm (u : Thue) = 1) :
     have : realVal (u : Thue) ≤ 0 := by linarith
     nlinarith only [this, hnn, hNQ]
   have hegt : 1 < realVal (etaUnit⁻¹ : Thueˣ) := etaInv_gt_one
-  obtain ⟨m, hm, hm'⟩ := exists_mem_Ico_zpow hu_pos hegt
+  obtain ⟨m, hm, hm'⟩ := exists_mem_Ico_zpow q0 hegt
   let v : Thueˣ := u / etaUnit⁻¹ ^ m
   have epos : 0 < realVal ((etaUnit⁻¹ : Thueˣ) : Thue) := lt_trans zero_lt_one hegt
   have vp : realVal (v : Thue) = realVal (u : Thue) / realVal ((etaUnit⁻¹ : Thueˣ) : Thue) ^ m := by
@@ -1786,13 +1781,7 @@ theorem all_norm_one_units (u : Thueˣ) (hn : norm (u : Thue) = 1) :
 def delta : Thue := ⟨8, -11, -5⟩
 def deltaInv : Thue := ⟨2392, 425, 713⟩
 
-theorem eta_cube : eta ^ 3 = 1 + 3 * delta := by decide
-theorem etaInv_cube : etaInv ^ 3 = 1 + 3 * deltaInv := by decide
-
 def scaleT (k : ℤ) (x : Thue) : Thue := ⟨k * x.a, k * x.b, k * x.c⟩
-
-theorem scaleT_eq (k : ℤ) (x : Thue) : scaleT k x = scalar k * x := by
-  apply ext <;> simp [scaleT, scalar, mul_a, mul_b, mul_c]
 
 theorem three_pow_expansion (d : Thue) : ∀ v : ℕ,
     ∃ d' : Thue, (1 + scalar 3 * d) ^ (3 ^ v) = 1 + scalar (3 ^ (v + 1)) * d' ∧
@@ -1805,7 +1794,7 @@ theorem three_pow_expansion (d : Thue) : ∀ v : ℕ,
     obtain ⟨d', hd', ha, hb, hc⟩ := ih
     let s3 := (3 : ℤ) ^ (v + 1)
     let x := scalar s3 * d'
-    have hcube : (1 + x) ^ 3 = 1 + scalar 3 * x + scalar 3 * x ^ 2 + x ^ 3 := by
+    have q0 : (1 + x) ^ 3 = 1 + scalar 3 * x + scalar 3 * x ^ 2 + x ^ 3 := by
       have h3 : (3 : Thue) = scalar 3 := by decide
       rw [← h3]; ring
     let d'' := d' + scalar s3 * d' ^ 2 + scalar (3 ^ (2 * v + 1)) * d' ^ 3
@@ -1813,7 +1802,7 @@ theorem three_pow_expansion (d : Thue) : ∀ v : ℕ,
         1 + scalar (3 ^ (v + 1 + 1)) * d'' := by
       rw [pow_succ, pow_mul, hd']
       change (1 + x) ^ 3 = 1 + scalar (3 ^ (v + 2)) * d''
-      rw [hcube]
+      rw [q0]
       dsimp [x, d'', s3]
       rw [mul_pow, mul_pow, scalar_pow, scalar_pow]
       rw [← mul_assoc (scalar 3) (scalar (3 ^ (v + 1))) d',
@@ -1828,14 +1817,14 @@ theorem three_pow_expansion (d : Thue) : ∀ v : ℕ,
         ← scalar_mul (3 ^ (v + 2)) (3 ^ (2 * v + 1)),
         mul_assoc (scalar (3 ^ (v + 2))), mul_assoc (scalar (3 ^ (v + 2)))]
       ring
-    have hmul3 (m : ℤ) (z : Thue) (hm : 3 ∣ m) :
+    have q1 (m : ℤ) (z : Thue) (hm : 3 ∣ m) :
         (scalar m * z).a % 3 = 0 ∧ (scalar m * z).b % 3 = 0 ∧ (scalar m * z).c % 3 = 0 := by
       obtain ⟨t, rfl⟩ := hm
       simp [scalar, mul_a, mul_b, mul_c, Int.mul_emod]
     have hm1 : (3 : ℤ) ∣ s3 := dvd_pow_self 3 (by omega)
     have hm2 : (3 : ℤ) ∣ 3 ^ (2 * v + 1) := dvd_pow_self 3 (by omega)
-    have h1 := hmul3 s3 (d' ^ 2) hm1
-    have h2 := hmul3 (3 ^ (2 * v + 1)) (d' ^ 3) hm2
+    have h1 := q1 s3 (d' ^ 2) hm1
+    have h2 := q1 (3 ^ (2 * v + 1)) (d' ^ 3) hm2
     refine ⟨d'', hpow, ?_, ?_, ?_⟩ <;>
       simp only [d'', add_a, add_b, add_c] <;> omega
 
@@ -1885,13 +1874,56 @@ theorem three_pow_part {m : ℕ} (hm : 0 < m) :
     omega
   exact ⟨v, u0, hm_eq, hu0_pos, hu0_ndvd⟩
 
-theorem mod3_mul_c (x y : Thue) :
-    (x * y).c % 3 = (x.a * y.c + x.b * y.b + x.c * y.a) % 3 := by
-  rw [mul_c]
-  have h : x.a * y.c + x.b * y.b + x.c * y.a - 3 * x.c * y.c =
-      (x.a * y.c + x.b * y.b + x.c * y.a) - 3 * (x.c * y.c) := by ring
-  rw [h]
-  omega
+private lemma descent_contra {n : ℤ} {D : Thue} {M : ℕ}
+    (hD : D = delta ∨ D = deltaInv) (hMpos : 0 < M)
+    (hpow : ((etaUnit ^ n : Thueˣ) : Thue) = (1 + scalar 3 * D) ^ M)
+    (hc0 : (w0 * ((etaUnit ^ n : Thueˣ) : Thue)).c = 0) : False := by
+  obtain ⟨v, u0, q0, hu0_pos, hu0_ndvd⟩ := three_pow_part hMpos
+  obtain ⟨d', hd', ha', hb', hc'⟩ := three_pow_expansion D v
+  obtain ⟨rem, q6⟩ := pow_u0_expansion (by omega : 1 ≤ v + 1) d' u0
+  have q3 : ((etaUnit ^ n : Thueˣ) : Thue) =
+      1 + scalar (3 ^ (v + 1) * u0) * d' + scalar (3 ^ (v + 2)) * rem := by
+    rw [hpow, q0, pow_mul, hd']
+    exact q6
+  rw [q3, mul_add, mul_add, mul_one, add_c, add_c] at hc0
+  have q1 : w0.c = 0 := rfl
+  have q4 (z : Thue) (s : ℤ) : (w0 * (scalar s * z)).c = s * z.b := by
+    simp only [w0, scalar, mul_a, mul_b, mul_c]; ring
+  rw [q1, q4, q4, zero_add] at hc0
+  have hdiv : (3 : ℤ) ^ (v + 2) ∣ 3 ^ (v + 1) * u0 * d'.b := by
+    refine ⟨-rem.b, by linarith⟩
+  have q2 : (3 : ℤ) ∣ (u0 : ℤ) * d'.b := by
+    have hpos : (0 : ℤ) < 3 ^ (v + 1) := by positivity
+    rw [pow_succ] at hdiv
+    rw [mul_assoc (3 ^ (v + 1)) (u0 : ℤ) d'.b] at hdiv
+    exact (mul_dvd_mul_iff_left hpos.ne').mp hdiv
+  have q5 : Prime (3 : ℤ) := Int.prime_iff_natAbs_prime.mpr Nat.prime_three
+  rcases q5.dvd_or_dvd q2 with h3u | h3d
+  · exact hu0_ndvd (Int.natCast_dvd_natCast.mp h3u)
+  · have hmod : d'.b % 3 = 1 ∨ d'.b % 3 = 2 := by
+      rcases hD with rfl | rfl
+      · left; rw [hb']; decide
+      · right; rw [hb']; decide
+    omega
+
+
+private lemma eta2_mod (u : ℕ) (D r' : Thue) (hD : D = delta ∨ D = deltaInv) :
+    (w0 * eta ^ 2 * (scalar (u : ℤ) * D + scalar 3 * r')).c % 3 = 0 := by
+  have hw2 : w0 * eta ^ 2 = ⟨-8, 17, -6⟩ := by decide
+  have hc2 : (w0 * eta ^ 2 * (scalar 3 * r')).c % 3 = 0 := by
+    simp only [hw2, scalar, mul_a, mul_b, mul_c]
+    ring_nf
+    omega
+  have hc1 : (w0 * eta ^ 2 * (scalar (u : ℤ) * D)).c % 3 = 0 := by
+    rcases hD with rfl | rfl
+    · simp only [hw2, delta, scalar, mul_a, mul_b, mul_c]
+      ring_nf
+      omega
+    · simp only [hw2, deltaInv, scalar, mul_a, mul_b, mul_c]
+      ring_nf
+      omega
+  rw [mul_add, add_c, Int.add_emod, hc1, hc2]
+  decide
 
 theorem skolem_3adic {n k0 b' : ℤ} (h : w0 * (etaUnit ^ n : Thueˣ) = ⟨2 * k0, -b', 0⟩) :
     n = 0 := by
@@ -1903,58 +1935,36 @@ theorem skolem_3adic {n k0 b' : ℤ} (h : w0 * (etaUnit ^ n : Thueˣ) = ⟨2 * k
   have hsplit : (etaUnit ^ n : Thueˣ) = etaUnit ^ r * (etaUnit ^ (3 : ℤ)) ^ m := by
     conv_lhs => rw [hnm]
     rw [zpow_add, zpow_natCast, zpow_mul]
-  have heta3_pos : ((etaUnit ^ (3 : ℤ) : Thueˣ) : Thue) = 1 + scalar 3 * delta := by
+  have q1 : ((etaUnit ^ (3 : ℤ) : Thueˣ) : Thue) = 1 + scalar 3 * delta := by
     change eta ^ 3 = 1 + scalar 3 * delta
     decide
-  have heta3_neg : (((etaUnit ^ (3 : ℤ))⁻¹ : Thueˣ) : Thue) = 1 + scalar 3 * deltaInv := by
+  have q0 : (((etaUnit ^ (3 : ℤ))⁻¹ : Thueˣ) : Thue) = 1 + scalar 3 * deltaInv := by
     change etaInv ^ 3 = 1 + scalar 3 * deltaInv
     decide
   have hc0 : (w0 * ((etaUnit ^ n : Thueˣ) : Thue)).c = 0 := by rw [h]
-  have hm_congr : ∀ z : ℤ, ∃ q : Thue, ((etaUnit ^ (3 : ℤ)) ^ z : Thueˣ) = 1 + scalar 3 * q ∧
+  have q3 : ∀ z : ℤ, ∃ q : Thue, ((etaUnit ^ (3 : ℤ)) ^ z : Thueˣ) = 1 + scalar 3 * q ∧
       (w0 * eta ^ 2 * q).c % 3 = 0 := by
     intro z
     rcases le_or_gt 0 z with hz | hz
     · obtain ⟨u, rfl⟩ := Int.eq_ofNat_of_zero_le hz
       have h1 : (((etaUnit ^ (3 : ℤ)) ^ (u : ℤ) : Thueˣ) : Thue) = (1 + scalar 3 * delta) ^ u := by
-        rw [zpow_natCast, Units.val_pow_eq_pow_val, heta3_pos]
+        rw [zpow_natCast, Units.val_pow_eq_pow_val, q1]
       obtain ⟨r', hr'⟩ := pow_u0_expansion (by decide : 1 ≤ 1) delta u
       rw [pow_one] at hr'
       refine ⟨scalar (u : ℤ) * delta + scalar 3 * r', ?_, ?_⟩
       · rw [h1, hr', show (3 : ℤ) ^ (1 + 1) = 3 * 3 by decide, ← scalar_mul 3 3, ← scalar_mul 3 (u : ℤ)]
         ring
-      · have hw2 : w0 * eta ^ 2 = ⟨-8, 17, -6⟩ := by decide
-        have hd : delta = ⟨8, -11, -5⟩ := rfl
-        have hc1 : (w0 * eta ^ 2 * (scalar (u : ℤ) * delta)).c % 3 = 0 := by
-          simp only [hw2, hd, scalar, mul_a, mul_b, mul_c]
-          ring_nf
-          omega
-        have hc2 : (w0 * eta ^ 2 * (scalar 3 * r')).c % 3 = 0 := by
-          simp only [hw2, scalar, mul_a, mul_b, mul_c]
-          ring_nf
-          omega
-        rw [mul_add, add_c, Int.add_emod, hc1, hc2]
-        decide
+      · exact eta2_mod u delta r' (Or.inl rfl)
     · obtain ⟨u, hu⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ -z by omega)
       have h1 : (((etaUnit ^ (3 : ℤ)) ^ z : Thueˣ) : Thue) = (1 + scalar 3 * deltaInv) ^ u := by
         have hzu : z = -(u : ℤ) := by omega
-        rw [hzu, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val, heta3_neg]
+        rw [hzu, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val, q0]
       obtain ⟨r', hr'⟩ := pow_u0_expansion (by decide : 1 ≤ 1) deltaInv u
       rw [pow_one] at hr'
       refine ⟨scalar (u : ℤ) * deltaInv + scalar 3 * r', ?_, ?_⟩
       · rw [h1, hr', show (3 : ℤ) ^ (1 + 1) = 3 * 3 by decide, ← scalar_mul 3 3, ← scalar_mul 3 (u : ℤ)]
         ring
-      · have hw2 : w0 * eta ^ 2 = ⟨-8, 17, -6⟩ := by decide
-        have hdi : deltaInv = ⟨2392, 425, 713⟩ := rfl
-        have hc1 : (w0 * eta ^ 2 * (scalar (u : ℤ) * deltaInv)).c % 3 = 0 := by
-          simp only [hw2, hdi, scalar, mul_a, mul_b, mul_c]
-          ring_nf
-          omega
-        have hc2 : (w0 * eta ^ 2 * (scalar 3 * r')).c % 3 = 0 := by
-          simp only [hw2, scalar, mul_a, mul_b, mul_c]
-          ring_nf
-          omega
-        rw [mul_add, add_c, Int.add_emod, hc1, hc2]
-        decide
+      · exact eta2_mod u deltaInv r' (Or.inr rfl)
   rcases (show r = 0 ∨ r = 1 ∨ r = 2 by omega) with hr0' | hr1' | hr2'
   · by_contra hne
     have hm0 : m ≠ 0 := by omega
@@ -1962,82 +1972,37 @@ theorem skolem_3adic {n k0 b' : ℤ} (h : w0 * (etaUnit ^ n : Thueˣ) = ⟨2 * k
     · let M := (-m).toNat
       have hM : (M : ℤ) = -m := Int.toNat_of_nonneg (by omega)
       have hMpos : 0 < M := by omega
-      obtain ⟨v, u0, hM_eq, hu0_pos, hu0_ndvd⟩ := three_pow_part hMpos
-      have hpow_m : ((etaUnit ^ n : Thueˣ) : Thue) = (1 + scalar 3 * deltaInv) ^ M := by
+      have q4 : ((etaUnit ^ n : Thueˣ) : Thue) = (1 + scalar 3 * deltaInv) ^ M := by
         have hn' : n = 3 * (-(M : ℤ)) := by omega
         rw [hn', zpow_mul, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
         change (((etaUnit ^ (3 : ℤ))⁻¹ : Thueˣ) : Thue) ^ M = _
-        rw [heta3_neg]
-      obtain ⟨d', hd', ha', hb', hc'⟩ := three_pow_expansion deltaInv v
-      obtain ⟨rem, hrem⟩ := pow_u0_expansion (by omega : 1 ≤ v + 1) d' u0
-      have heta_eq : ((etaUnit ^ n : Thueˣ) : Thue) =
-          1 + scalar (3 ^ (v + 1) * u0) * d' + scalar (3 ^ (v + 2)) * rem := by
-        rw [hpow_m, hM_eq, pow_mul, hd']
-        exact hrem
-      rw [heta_eq, mul_add, mul_add, mul_one, add_c, add_c] at hc0
-      have hc_w0 : w0.c = 0 := rfl
-      have hmul_w0 (z : Thue) (s : ℤ) : (w0 * (scalar s * z)).c = s * z.b := by
-        simp only [w0, scalar, mul_a, mul_b, mul_c]; ring
-      rw [hc_w0, hmul_w0, hmul_w0, zero_add] at hc0
-      have hdiv : (3 : ℤ) ^ (v + 2) ∣ 3 ^ (v + 1) * u0 * d'.b := by
-        refine ⟨-rem.b, by linarith⟩
-      have hdiv' : (3 : ℤ) ∣ (u0 : ℤ) * d'.b := by
-        have hpos : (0 : ℤ) < 3 ^ (v + 1) := by positivity
-        rw [pow_succ] at hdiv
-        rw [mul_assoc (3 ^ (v + 1)) (u0 : ℤ) d'.b] at hdiv
-        exact (mul_dvd_mul_iff_left hpos.ne').mp hdiv
-      have hprime3 : Prime (3 : ℤ) := Int.prime_iff_natAbs_prime.mpr Nat.prime_three
-      rcases hprime3.dvd_or_dvd hdiv' with h3u | h3d
-      · exact hu0_ndvd (Int.natCast_dvd_natCast.mp h3u)
-      · have hmod : d'.b % 3 = 2 := by rw [hb']; decide
-        omega
+        rw [q0]
+      exact descent_contra (Or.inr rfl) hMpos q4 hc0
     · let M := m.toNat
       have hM : (M : ℤ) = m := Int.toNat_of_nonneg (by omega)
       have hMpos : 0 < M := by omega
-      obtain ⟨v, u0, hM_eq, hu0_pos, hu0_ndvd⟩ := three_pow_part hMpos
-      have hpow_m : ((etaUnit ^ n : Thueˣ) : Thue) = (1 + scalar 3 * delta) ^ M := by
+      have q4 : ((etaUnit ^ n : Thueˣ) : Thue) = (1 + scalar 3 * delta) ^ M := by
         have hn' : n = 3 * (M : ℤ) := by omega
-        rw [hn', zpow_mul, zpow_natCast, Units.val_pow_eq_pow_val, heta3_pos]
-      obtain ⟨d', hd', ha', hb', hc'⟩ := three_pow_expansion delta v
-      obtain ⟨rem, hrem⟩ := pow_u0_expansion (by omega : 1 ≤ v + 1) d' u0
-      have heta_eq : ((etaUnit ^ n : Thueˣ) : Thue) =
-          1 + scalar (3 ^ (v + 1) * u0) * d' + scalar (3 ^ (v + 2)) * rem := by
-        rw [hpow_m, hM_eq, pow_mul, hd']
-        exact hrem
-      rw [heta_eq, mul_add, mul_add, mul_one, add_c, add_c] at hc0
-      have hc_w0 : w0.c = 0 := rfl
-      have hmul_w0 (z : Thue) (s : ℤ) : (w0 * (scalar s * z)).c = s * z.b := by
-        simp only [w0, scalar, mul_a, mul_b, mul_c]; ring
-      rw [hc_w0, hmul_w0, hmul_w0, zero_add] at hc0
-      have hdiv : (3 : ℤ) ^ (v + 2) ∣ 3 ^ (v + 1) * u0 * d'.b := by
-        refine ⟨-rem.b, by linarith⟩
-      have hdiv' : (3 : ℤ) ∣ (u0 : ℤ) * d'.b := by
-        have hpos : (0 : ℤ) < 3 ^ (v + 1) := by positivity
-        rw [pow_succ] at hdiv
-        rw [mul_assoc (3 ^ (v + 1)) (u0 : ℤ) d'.b] at hdiv
-        exact (mul_dvd_mul_iff_left hpos.ne').mp hdiv
-      have hprime3 : Prime (3 : ℤ) := Int.prime_iff_natAbs_prime.mpr Nat.prime_three
-      rcases hprime3.dvd_or_dvd hdiv' with h3u | h3d
-      · exact hu0_ndvd (Int.natCast_dvd_natCast.mp h3u)
-      · have hmod : d'.b % 3 = 1 := by rw [hb']; decide
-        omega
-  · obtain ⟨q, hq, _⟩ := hm_congr m
-    have hfull : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = w0 * eta + scalar 3 * (w0 * eta * q) := by
+        rw [hn', zpow_mul, zpow_natCast, Units.val_pow_eq_pow_val, q1]
+      exact descent_contra (Or.inl rfl) hMpos q4 hc0
+
+  · obtain ⟨q, hq, _⟩ := q3 m
+    have q2 : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = w0 * eta + scalar 3 * (w0 * eta * q) := by
       rw [hsplit, Units.val_mul, hr1', pow_one, hq]
       change w0 * ((eta : Thue) * (1 + scalar 3 * q)) = _
       ring
-    rw [hfull, add_c] at hc0
+    rw [q2, add_c] at hc0
     have hc1 : (w0 * eta).c = -1 := by decide
     have hc2 : (scalar 3 * (w0 * eta * q)).c = 3 * (w0 * eta * q).c := by
       rw [scalar, mul_c]; ring
     rw [hc1, hc2] at hc0
     omega
-  · obtain ⟨q, hq, hqmod⟩ := hm_congr m
-    have hfull : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = w0 * eta ^ 2 + scalar 3 * (w0 * eta ^ 2 * q) := by
+  · obtain ⟨q, hq, hqmod⟩ := q3 m
+    have q2 : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = w0 * eta ^ 2 + scalar 3 * (w0 * eta ^ 2 * q) := by
       rw [hsplit, Units.val_mul, hr2', hq]
       change w0 * (eta ^ 2 * (1 + scalar 3 * q)) = _
       ring
-    rw [hfull, add_c] at hc0
+    rw [q2, add_c] at hc0
     have hc1 : (w0 * eta ^ 2).c = -6 := by decide
     have hc2 : (scalar 3 * (w0 * eta ^ 2 * q)).c = 3 * (w0 * eta ^ 2 * q).c := by
       rw [scalar, mul_c]; ring
@@ -2094,34 +2059,34 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
     have : (q.natAbs : ℤ) = q := by rw [Int.natCast_natAbs, abs_of_nonneg hqpos.le]
     rw [← this, hy]; push_cast; rfl
   have hbm : Odd (b ^ 2) := hb.pow
-  have hdq_odd : Odd (d * q) := hmul ▸ hbm
+  have q6 : Odd (d * q) := hmul ▸ hbm
   have hxodd : Odd x := by
-    have hdo : Odd d := odd_of_mul_odd hdq_odd
+    have hdo : Odd d := odd_of_mul_odd q6
     have hxm : (x ^ 2 : ℕ) % 2 = 1 := by
       have h1 : (x : ℤ) ^ 2 % 2 = 1 := by rw [← hdx]; exact Int.odd_iff.mp hdo
       exact_mod_cast h1
     exact odd_of_sq_odd hxm
   have hyodd : Odd y := by
-    have hqo : Odd q := odd_of_mul_odd ((mul_comm d q).symm ▸ hdq_odd)
+    have hqo : Odd q := odd_of_mul_odd ((mul_comm d q).symm ▸ q6)
     have hym : (y ^ 2 : ℕ) % 2 = 1 := by
       have h1 : (y : ℤ) ^ 2 % 2 = 1 := by rw [← hqy]; exact Int.odd_iff.mp hqo
       exact_mod_cast h1
     exact odd_of_sq_odd hym
-  have ha_eq : a = (2 : ℤ) ^ t - (x : ℤ) ^ 2 := by linarith only [hdx]
-  have hidentity : (2 * (y : ℤ)) ^ 2 - (2 * (x : ℤ) ^ 2 - 3 * (2 : ℤ) ^ t) ^ 2 = 3 * (2 : ℤ) ^ (2 * t) := by
-    have hqsub : 4 * q = 4 * (x : ℤ) ^ 4 - 12 * (2 : ℤ) ^ t * (x : ℤ) ^ 2 + 12 * (2 : ℤ) ^ (2 * t) := by
-      dsimp [q]; rw [ha_eq, h22]; ring
-    rw [hqy, h22] at hqsub
+  have q3 : a = (2 : ℤ) ^ t - (x : ℤ) ^ 2 := by linarith only [hdx]
+  have k0 : (2 * (y : ℤ)) ^ 2 - (2 * (x : ℤ) ^ 2 - 3 * (2 : ℤ) ^ t) ^ 2 = 3 * (2 : ℤ) ^ (2 * t) := by
+    have k3 : 4 * q = 4 * (x : ℤ) ^ 4 - 12 * (2 : ℤ) ^ t * (x : ℤ) ^ 2 + 12 * (2 : ℤ) ^ (2 * t) := by
+      dsimp [q]; rw [q3, h22]; ring
+    rw [hqy, h22] at k3
     rw [h22]
-    linear_combination hqsub
+    linear_combination k3
   by_cases ht1 : t = 1
   · subst ht1
     obtain ⟨m, hm⟩ := hxodd
     have h4 : (2 * (x : ℤ) ^ 2 - 3 * 2 ^ 1) = 4 * (2 * (m : ℤ) ^ 2 + 2 * m - 1) := by
       rw [hm]; push_cast; ring
-    rw [h4] at hidentity
-    norm_num at hidentity
-    have hy4 : (y : ℤ) ^ 2 = 4 * (2 * (m : ℤ) ^ 2 + 2 * m - 1) ^ 2 + 3 := by linarith only [hidentity]
+    rw [h4] at k0
+    norm_num at k0
+    have hy4 : (y : ℤ) ^ 2 = 4 * (2 * (m : ℤ) ^ 2 + 2 * m - 1) ^ 2 + 3 := by linarith only [k0]
     obtain ⟨k, rfl⟩ := hyodd
     push_cast at hy4
     ring_nf at hy4
@@ -2129,76 +2094,76 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
   · have ht2 : 2 ≤ t := by omega
     let u1 : ℤ := (y : ℤ) - (x : ℤ) ^ 2 + 3 * (2 : ℤ) ^ (t - 1)
     let u2 : ℤ := (y : ℤ) + (x : ℤ) ^ 2 - 3 * (2 : ℤ) ^ (t - 1)
-    have hu_sum : u1 + u2 = 2 * (y : ℤ) := by dsimp [u1, u2]; ring
-    have hu_prod' : 4 * (u1 * u2) = 3 * (2 : ℤ) ^ (2 * t) := by
+    have k6 : u1 + u2 = 2 * (y : ℤ) := by dsimp [u1, u2]; ring
+    have k4 : 4 * (u1 * u2) = 3 * (2 : ℤ) ^ (2 * t) := by
       have h2t : (2 : ℤ) ^ t = 2 * (2 : ℤ) ^ (t - 1) := by
         conv_lhs => rw [show t = (t - 1) + 1 by omega, pow_succ]
         ring
       dsimp [u1, u2]
-      rw [← hidentity, h2t]
+      rw [← k0, h2t]
       ring
-    have hu_prod'' : u1 * u2 = 3 * (2 : ℤ) ^ (2 * t - 2) := by
-      have h22t : (2 : ℤ) ^ (2 * t) = 4 * (2 : ℤ) ^ (2 * t - 2) := by
+    have k5 : u1 * u2 = 3 * (2 : ℤ) ^ (2 * t - 2) := by
+      have q1 : (2 : ℤ) ^ (2 * t) = 4 * (2 : ℤ) ^ (2 * t - 2) := by
         conv_lhs => rw [show 2 * t = (2 * t - 2) + 2 by omega, pow_add]
         ring
-      rw [h22t] at hu_prod'
-      linarith only [hu_prod']
-    have hypos : 0 < (y : ℤ) := by exact_mod_cast hyodd.pos
+      rw [q1] at k4
+      linarith only [k4]
+    have j7 : 0 < (y : ℤ) := by exact_mod_cast hyodd.pos
     have hupos1 : 0 < u1 := by
-      have hprod : 0 < u1 * u2 := by rw [hu_prod'']; positivity
-      nlinarith only [hprod, hu_sum, hypos]
+      have hprod : 0 < u1 * u2 := by rw [k5]; positivity
+      nlinarith only [hprod, k6, j7]
     have hupos2 : 0 < u2 := by
-      have hprod : 0 < u1 * u2 := by rw [hu_prod'']; positivity
-      nlinarith only [hprod, hu_sum, hypos]
-    have heven_prod : (2 : ℤ) ∣ u1 * u2 := by
-      rw [hu_prod'', show 2 * t - 2 = (2 * t - 3) + 1 by omega, pow_succ]
+      have hprod : 0 < u1 * u2 := by rw [k5]; positivity
+      nlinarith only [hprod, k6, j7]
+    have q8 : (2 : ℤ) ∣ u1 * u2 := by
+      rw [k5, show 2 * t - 2 = (2 * t - 3) + 1 by omega, pow_succ]
       exact ⟨3 * (2 : ℤ) ^ (2 * t - 3), by ring⟩
-    have heven_both : (2 : ℤ) ∣ u1 ∧ (2 : ℤ) ∣ u2 := by
-      have h2u : 2 ∣ u1 ∨ 2 ∣ u2 := Int.prime_two.dvd_or_dvd heven_prod
+    have q7 : (2 : ℤ) ∣ u1 ∧ (2 : ℤ) ∣ u2 := by
+      have h2u : 2 ∣ u1 ∨ 2 ∣ u2 := Int.prime_two.dvd_or_dvd q8
       rcases h2u with h1 | h2
       · exact ⟨h1, by
-          have : u2 = 2 * (y : ℤ) - u1 := by linarith [hu_sum]
+          have : u2 = 2 * (y : ℤ) - u1 := by linarith [k6]
           rw [this]; exact dvd_sub ⟨y, rfl⟩ h1⟩
       · exact ⟨by
-          have : u1 = 2 * (y : ℤ) - u2 := by linarith [hu_sum]
+          have : u1 = 2 * (y : ℤ) - u2 := by linarith [k6]
           rw [this]; exact dvd_sub ⟨y, rfl⟩ h2, h2⟩
-    obtain ⟨v1Z, hv1Z⟩ := heven_both.1
-    obtain ⟨v2Z, hv2Z⟩ := heven_both.2
+    obtain ⟨v1Z, k7⟩ := q7.1
+    obtain ⟨v2Z, k9⟩ := q7.2
     let v1 := v1Z.toNat
     let v2 := v2Z.toNat
-    have hv1pos : 0 < v1 := by omega
-    have hv2pos : 0 < v2 := by omega
+    have k8 : 0 < v1 := by omega
+    have j0 : 0 < v2 := by omega
     have hv_sum : v1 + v2 = y := by omega
-    have hv_diff : (v2 : ℤ) - (v1 : ℤ) = (x : ℤ) ^ 2 - 3 * (2 : ℤ) ^ (t - 1) := by
-      dsimp [u1, u2] at hv1Z hv2Z
+    have j1 : (v2 : ℤ) - (v1 : ℤ) = (x : ℤ) ^ 2 - 3 * (2 : ℤ) ^ (t - 1) := by
+      dsimp [u1, u2] at k7 k9
       omega
     by_cases ht2' : t = 2
     · subst ht2'
-      have hv_prod : v1 * v2 = 3 := by
+      have j2 : v1 * v2 = 3 := by
         zify
         rw [show (v1 : ℤ) = v1Z by omega, show (v2 : ℤ) = v2Z by omega]
-        rw [hv1Z, hv2Z] at hu_prod''
-        norm_num at hu_prod''
-        linarith only [hu_prod'']
-      have hcases2 : (v1 = 1 ∧ v2 = 3) ∨ (v1 = 3 ∧ v2 = 1) := by
-        have hv1le : v1 ≤ 3 := by nlinarith only [hv_prod, hv2pos]
-        have hv2le : v2 ≤ 3 := by nlinarith only [hv_prod, hv1pos]
+        rw [k7, k9] at k5
+        norm_num at k5
+        linarith only [k5]
+      have q5 : (v1 = 1 ∧ v2 = 3) ∨ (v1 = 3 ∧ v2 = 1) := by
+        have hv1le : v1 ≤ 3 := by nlinarith only [j2, j0]
+        have hv2le : v2 ≤ 3 := by nlinarith only [j2, k8]
         interval_cases v1 <;> interval_cases v2 <;> simp_all
       obtain ⟨k, rfl⟩ := hyodd
-      rcases hcases2 with ⟨hv1e, hv2e⟩ | ⟨hv1e, hv2e⟩ <;> omega
+      rcases q5 with ⟨hv1e, hv2e⟩ | ⟨hv1e, hv2e⟩ <;> omega
     · have ht3 : 3 ≤ t := by omega
-      have hv_prod : v1 * v2 = 3 * 2 ^ (2 * t - 4) := by
+      have j2 : v1 * v2 = 3 * 2 ^ (2 * t - 4) := by
         zify
         rw [show (v1 : ℤ) = v1Z by omega, show (v2 : ℤ) = v2Z by omega]
-        have h22' : (2 : ℤ) ^ (2 * t - 2) = 4 * (2 : ℤ) ^ (2 * t - 4) := by
+        have q0 : (2 : ℤ) ^ (2 * t - 2) = 4 * (2 : ℤ) ^ (2 * t - 4) := by
           conv_lhs => rw [show 2 * t - 2 = (2 * t - 4) + 2 by omega, pow_add]
           ring
-        rw [h22', hv1Z, hv2Z] at hu_prod''
-        linarith only [hu_prod'']
-      have hpar : v1 % 2 = 1 ∨ v2 % 2 = 1 := by
+        rw [q0, k7, k9] at k5
+        linarith only [k5]
+      have k1 : v1 % 2 = 1 ∨ v2 % 2 = 1 := by
         obtain ⟨k, hk⟩ := hyodd
         omega
-      have hfactor : ∀ {u w : ℕ}, u * w = 3 * 2 ^ (2 * t - 4) → u % 2 = 1 →
+      have q9 : ∀ {u w : ℕ}, u * w = 3 * 2 ^ (2 * t - 4) → u % 2 = 1 →
           u = 1 ∨ u = 3 := by
         intro u w huw huo
         have hud : u ∣ 3 * 2 ^ (2 * t - 4) := ⟨w, huw.symm⟩
@@ -2207,20 +2172,20 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
         have hu3 : u ∣ 3 := hcop.dvd_of_dvd_mul_right hud
         have : u ≤ 3 := Nat.le_of_dvd (by decide) hu3
         interval_cases u <;> simp_all
-      have hcases : (v1 = 1 ∧ v2 = 3 * 2 ^ (2 * t - 4)) ∨
+      have q4 : (v1 = 1 ∧ v2 = 3 * 2 ^ (2 * t - 4)) ∨
           (v1 = 3 ∧ v2 = 2 ^ (2 * t - 4)) ∨
           (v2 = 1 ∧ v1 = 3 * 2 ^ (2 * t - 4)) ∨
           (v2 = 3 ∧ v1 = 2 ^ (2 * t - 4)) := by
-        rcases hpar with h1 | h2
-        · rcases hfactor hv_prod h1 with hv1e | hv1e
-          · left; exact ⟨hv1e, by rw [hv1e, one_mul] at hv_prod; exact hv_prod⟩
-          · right; left; exact ⟨hv1e, by rw [hv1e] at hv_prod; omega⟩
-        · rcases hfactor (by rw [mul_comm]; exact hv_prod) h2 with hv2e | hv2e
-          · right; right; left; exact ⟨hv2e, by rw [hv2e, mul_one] at hv_prod; exact hv_prod⟩
-          · right; right; right; exact ⟨hv2e, by rw [hv2e] at hv_prod; omega⟩
-      rcases hcases with ⟨hv1e, hv2⟩ | ⟨hv1e, hv2⟩ | ⟨hv2e, hv1⟩ | ⟨hv2e, hv1⟩
-      · have hxsq : (x : ℤ) ^ 2 = 3 * (2 : ℤ) ^ (2 * t - 4) + 3 * (2 : ℤ) ^ (t - 1) - 1 := by
-          rw [hv1e, hv2] at hv_diff; push_cast at hv_diff; linarith only [hv_diff]
+        rcases k1 with h1 | h2
+        · rcases q9 j2 h1 with hv1e | hv1e
+          · left; exact ⟨hv1e, by rw [hv1e, one_mul] at j2; exact j2⟩
+          · right; left; exact ⟨hv1e, by rw [hv1e] at j2; omega⟩
+        · rcases q9 (by rw [mul_comm]; exact j2) h2 with hv2e | hv2e
+          · right; right; left; exact ⟨hv2e, by rw [hv2e, mul_one] at j2; exact j2⟩
+          · right; right; right; exact ⟨hv2e, by rw [hv2e] at j2; omega⟩
+      rcases q4 with ⟨hv1e, hv2⟩ | ⟨hv1e, hv2⟩ | ⟨hv2e, hv1⟩ | ⟨hv2e, hv1⟩
+      · have j5 : (x : ℤ) ^ 2 = 3 * (2 : ℤ) ^ (2 * t - 4) + 3 * (2 : ℤ) ^ (t - 1) - 1 := by
+          rw [hv1e, hv2] at j1; push_cast at j1; linarith only [j1]
         have h4a : (4 : ℤ) ∣ (2 : ℤ) ^ (2 * t - 4) := by
           simpa only [show (2 : ℤ) ^ 2 = 4 by norm_num] using pow_dvd_pow (2 : ℤ) (by omega : 2 ≤ 2 * t - 4)
         have h4b : (4 : ℤ) ∣ (2 : ℤ) ^ (t - 1) := by
@@ -2228,22 +2193,22 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
         obtain ⟨u, hu⟩ := h4a
         obtain ⟨v, hv⟩ := h4b
         obtain ⟨m, hm⟩ := hxodd
-        have hxsq' : ((2 * m + 1 : ℕ) : ℤ) ^ 2 = 4 * (3 * u + 3 * v) - 1 := by
-          rw [← hm, hxsq, hu, hv]; ring
-        push_cast at hxsq'
-        ring_nf at hxsq'
+        have j6 : ((2 * m + 1 : ℕ) : ℤ) ^ 2 = 4 * (3 * u + 3 * v) - 1 := by
+          rw [← hm, j5, hu, hv]; ring
+        push_cast at j6
+        ring_nf at j6
         omega
-      · have hxsq : (x : ℤ) ^ 2 = (2 : ℤ) ^ (2 * t - 4) + 3 * (2 : ℤ) ^ (t - 1) - 3 := by
-          rw [hv1e, hv2] at hv_diff; push_cast at hv_diff; linarith only [hv_diff]
+      · have j5 : (x : ℤ) ^ 2 = (2 : ℤ) ^ (2 * t - 4) + 3 * (2 : ℤ) ^ (t - 1) - 3 := by
+          rw [hv1e, hv2] at j1; push_cast at j1; linarith only [j1]
         by_cases ht3' : t = 3
-        · subst ht3'; norm_num at hxsq
+        · subst ht3'; norm_num at j5
           have hxr : x ≤ 3 ∨ 4 ≤ x := by omega
           rcases hxr with hx3 | hx4
-          · interval_cases x <;> norm_num at hxsq
+          · interval_cases x <;> norm_num at j5
           · have : (16 : ℤ) ≤ (x : ℤ) ^ 2 := by
-              have hx4' : (4 : ℤ) ≤ x := by exact_mod_cast hx4
-              nlinarith only [hx4']
-            linarith only [hxsq, this]
+              have j3 : (4 : ℤ) ≤ x := by exact_mod_cast hx4
+              nlinarith only [j3]
+            linarith only [j5, this]
         · have ht4 : 4 ≤ t := by omega
           have h8a : (8 : ℤ) ∣ (2 : ℤ) ^ (2 * t - 4) := by
             simpa only [show (2 : ℤ) ^ 3 = 8 by norm_num] using pow_dvd_pow (2 : ℤ) (by omega : 3 ≤ 2 * t - 4)
@@ -2260,20 +2225,20 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
               rw [hk]; ring_nf; omega
             · have hm_eq : (m : ℤ) = 2 * (m / 2) + 1 := by omega
               rw [hm_eq]; ring_nf; omega
-          have hxsq' : (2 * (m : ℤ) + 1) ^ 2 = 8 * (u + 3 * v) - 3 := by
+          have j6 : (2 * (m : ℤ) + 1) ^ 2 = 8 * (u + 3 * v) - 3 := by
             have hxm : (x : ℤ) = 2 * (m : ℤ) + 1 := by exact_mod_cast hm
-            rw [hxm] at hxsq
-            rw [hxsq, hu, hv]; ring
+            rw [hxm] at j5
+            rw [j5, hu, hv]; ring
           omega
-      · have hxsq : (x : ℤ) ^ 2 = 1 + 3 * (2 : ℤ) ^ (t - 1) - 3 * (2 : ℤ) ^ (2 * t - 4) := by
-          rw [hv2e, hv1] at hv_diff; push_cast at hv_diff; linarith only [hv_diff]
+      · have j5 : (x : ℤ) ^ 2 = 1 + 3 * (2 : ℤ) ^ (t - 1) - 3 * (2 : ℤ) ^ (2 * t - 4) := by
+          rw [hv2e, hv1] at j1; push_cast at j1; linarith only [j1]
         by_cases ht3' : t = 3
-        · subst ht3'; norm_num at hxsq
+        · subst ht3'; norm_num at j5
           have hx1 : x = 1 := by
-            rcases hxsq with hx1 | hx1
+            rcases j5 with hx1 | hx1
             · exact hx1
             · omega
-          have ha7 : a = 7 := by rw [ha_eq, hx1]; norm_num
+          have ha7 : a = 7 := by rw [q3, hx1]; norm_num
           have hb2 : b ^ 2 = 13 ^ 2 := by rw [ha7] at heq; norm_num at heq; linarith only [heq]
           have hbn : b.natAbs = 13 := by
             have hbn2 : b.natAbs ^ 2 = 13 ^ 2 := by
@@ -2284,7 +2249,7 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
             · have hge := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hge]
           exact ⟨ha7, hbn, rfl⟩
         · have ht4 : 4 ≤ t := by omega
-          have hpow_le : (2 : ℤ) ^ t ≤ (2 : ℤ) ^ (2 * t - 4) :=
+          have k2 : (2 : ℤ) ^ t ≤ (2 : ℤ) ^ (2 * t - 4) :=
             pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) (by omega)
           have h2t : (2 : ℤ) ^ t = 2 * (2 : ℤ) ^ (t - 1) := by
             conv_lhs => rw [show t = (t - 1) + 1 by omega, pow_succ]
@@ -2292,35 +2257,116 @@ private theorem solve_g1 {a b : ℤ} {t : ℕ} (ht : 0 < t) (ha : Odd a) (hb : O
           have h8 : (8 : ℤ) ≤ (2 : ℤ) ^ (t - 1) := by
             simpa only [show (2 : ℤ) ^ 3 = 8 by norm_num] using
               pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) (by omega : 3 ≤ t - 1)
-          have hxpos2 : 0 < (x : ℤ) ^ 2 := sq_pos_of_ne_zero (show (x : ℤ) ≠ 0 by exact_mod_cast hxodd.pos.ne')
-          linarith only [hxsq, hpow_le, h2t, h8, hxpos2]
-      · have hxsq : (x : ℤ) ^ 2 = 3 + 3 * (2 : ℤ) ^ (t - 1) - (2 : ℤ) ^ (2 * t - 4) := by
-          rw [hv2e, hv1] at hv_diff; push_cast at hv_diff; linarith only [hv_diff]
+          have j4 : 0 < (x : ℤ) ^ 2 := sq_pos_of_ne_zero (show (x : ℤ) ≠ 0 by exact_mod_cast hxodd.pos.ne')
+          linarith only [j5, k2, h2t, h8, j4]
+      · have j5 : (x : ℤ) ^ 2 = 3 + 3 * (2 : ℤ) ^ (t - 1) - (2 : ℤ) ^ (2 * t - 4) := by
+          rw [hv2e, hv1] at j1; push_cast at j1; linarith only [j1]
         by_cases ht3' : t = 3
-        · subst ht3'; norm_num at hxsq
+        · subst ht3'; norm_num at j5
           have hxr : x ≤ 3 ∨ 4 ≤ x := by omega
           rcases hxr with hx3 | hx4
-          · interval_cases x <;> norm_num at hxsq
-          · have hx4' : (4 : ℤ) ≤ x := by exact_mod_cast hx4
-            nlinarith only [hxsq, hx4']
+          · interval_cases x <;> norm_num at j5
+          · have j3 : (4 : ℤ) ≤ x := by exact_mod_cast hx4
+            nlinarith only [j5, j3]
         by_cases ht4' : t = 4
-        · subst ht4'; norm_num at hxsq
+        · subst ht4'; norm_num at j5
           have hxr : x ≤ 3 ∨ 4 ≤ x := by omega
           rcases hxr with hx3 | hx4
-          · interval_cases x <;> norm_num at hxsq
-          · have hx4' : (4 : ℤ) ≤ x := by exact_mod_cast hx4
-            nlinarith only [hxsq, hx4']
+          · interval_cases x <;> norm_num at j5
+          · have j3 : (4 : ℤ) ≤ x := by exact_mod_cast hx4
+            nlinarith only [j5, j3]
         · have ht5 : 5 ≤ t := by omega
-          have hpow_le : (2 : ℤ) ^ (t + 1) ≤ (2 : ℤ) ^ (2 * t - 4) :=
+          have k2 : (2 : ℤ) ^ (t + 1) ≤ (2 : ℤ) ^ (2 * t - 4) :=
             pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) (by omega)
-          have h2t1 : (2 : ℤ) ^ (t + 1) = 4 * (2 : ℤ) ^ (t - 1) := by
+          have q2 : (2 : ℤ) ^ (t + 1) = 4 * (2 : ℤ) ^ (t - 1) := by
             conv_lhs => rw [show t + 1 = (t - 1) + 2 by omega, pow_add]
             ring
           have h16 : (16 : ℤ) ≤ (2 : ℤ) ^ (t - 1) := by
             simpa only [show (2 : ℤ) ^ 4 = 16 by norm_num] using
               pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) (by omega : 4 ≤ t - 1)
-          have hxpos2 : 0 < (x : ℤ) ^ 2 := sq_pos_of_ne_zero (show (x : ℤ) ≠ 0 by exact_mod_cast hxodd.pos.ne')
-          linarith only [hxsq, hpow_le, h2t1, h16, hxpos2]
+          have j4 : 0 < (x : ℤ) ^ 2 := sq_pos_of_ne_zero (show (x : ℤ) ≠ 0 by exact_mod_cast hxodd.pos.ne')
+          linarith only [j5, k2, q2, h16, j4]
+
+private lemma solve_k3_finish {a b c : ℤ} {w' : Zsqrtd 2}
+    (hcodd : Odd c) (hca : c = -a)
+    (hc_eq : c = 2 * w'.im ^ 2 - w'.re ^ 2)
+    (him : 2 = (w'.re ^ 3 + 6 * w'.re * w'.im ^ 2) + (3 * w'.re ^ 2 * w'.im + 2 * w'.im ^ 3))
+    (heq : a ^ 3 + b ^ 2 = 8) : a = -1 ∧ b.natAbs = 3 := by
+  let z : ℤ := w'.re + w'.im
+  let b' : ℤ := w'.im
+  have q6 : z ^ 3 + 3 * z * b' ^ 2 - 2 * b' ^ 3 = 2 := by
+    dsimp [z, b']; linarith
+  have hwre_odd : Odd w'.re := by
+    obtain ⟨m, hm⟩ := hcodd
+    rw [Int.odd_iff]
+    have : w'.re ^ 2 % 2 = 1 := by omega
+    rcases Int.emod_two_eq_zero_or_one w'.re with h0 | h1
+    · obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero h0
+      rw [hk] at this; ring_nf at this; omega
+    · exact h1
+  have k2 : (2 : ℤ) ∣ z := by
+    rcases Int.emod_two_eq_zero_or_one z with hz0 | hz1
+    · exact Int.dvd_of_emod_eq_zero hz0
+    · exfalso
+      have hb'0 : b' % 2 = 0 := by
+        have : w'.re = z - b' := by dsimp [z, b']; ring
+        obtain ⟨m, hm⟩ := hwre_odd
+        omega
+      have k1 : z = 2 * (z / 2) + 1 := by omega
+      have q2 : b' = 2 * (b' / 2) := by omega
+      rw [k1, q2] at q6
+      ring_nf at q6
+      omega
+  obtain ⟨k0, hk0⟩ := k2
+  let u0 : Thue := ⟨3 * k0 - b', 0, k0⟩
+  have hfac : w0 * u0 = ⟨2 * k0, -b', 0⟩ := by
+    apply ThueRing.ext <;> simp [w0, u0, ThueRing.mul_a, ThueRing.mul_b, ThueRing.mul_c]
+  have q4 : ThueRing.norm ⟨2 * k0, -b', 0⟩ = 2 := by
+    rw [← hk0, ← q6]
+    simp [ThueRing.norm]
+    ring
+  have q5 : ThueRing.norm u0 = 1 := by
+    have hn := congrArg ThueRing.norm hfac
+    rw [ThueRing.norm_mul, norm_w0, q4] at hn
+    omega
+  have q7 : u0 * ThueRing.adj u0 = 1 := by
+    rw [ThueRing.mul_adj, q5]
+    rfl
+  let k3 : Thueˣ := ⟨u0, ThueRing.adj u0, q7, by rw [mul_comm, q7]⟩
+  obtain ⟨n, hn⟩ := ThueRing.all_norm_one_units k3 q5
+  have hwn : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = ⟨2 * k0, -b', 0⟩ := by
+    rw [← hn]
+    exact hfac
+  have hn0 := skolem_3adic hwn
+  rw [hn0, zpow_zero, Units.val_one, mul_one] at hwn
+  have q3 : 2 * k0 = 0 := (congrArg Thue.a hwn).symm
+  have q1 : -b' = 1 := (congrArg Thue.b hwn).symm
+  have q9 : w'.re = 1 := by dsimp [z, b'] at hk0 q3 q1; omega
+  have q8 : w'.im = -1 := by dsimp [b'] at q1; omega
+  have hc1 : c = 1 := by rw [hc_eq, q9, q8]; norm_num
+  have q0 : a = -1 := by omega
+  have hb2 : b ^ 2 = 9 := by rw [q0] at heq; linarith
+  have hbn : b.natAbs = 3 := by
+    have hbn2 : b.natAbs ^ 2 = 3 ^ 2 := by
+      exact_mod_cast (by rw [Int.natCast_natAbs, sq_abs, hb2]; norm_num : (b.natAbs : ℤ) ^ 2 = 3 ^ 2)
+    by_contra hne
+    rcases (by omega : b.natAbs ≤ 2 ∨ 4 ≤ b.natAbs) with h1 | h1
+    · have hle := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hle]
+    · have hge := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hge]
+  exact ⟨q0, hbn⟩
+
+
+private lemma norm_eq_of_cube {c : ℤ} {w : Zsqrtd 2} (h : c ^ 3 = (-w.norm) ^ 3) :
+    c = 2 * w.im ^ 2 - w.re ^ 2 := by
+  have hnw : c = -w.norm := by
+    rcases lt_trichotomy c (-w.norm) with hlt | heq' | hgt
+    · exfalso; have q1 : c ^ 3 < (-w.norm) ^ 3 := (by decide : Odd 3).strictMono_pow hlt
+      linarith only [h, q1]
+    · exact heq'
+    · exfalso; have q0 : (-w.norm) ^ 3 < c ^ 3 := (by decide : Odd 3).strictMono_pow hgt
+      linarith only [h, q0]
+  rw [Zsqrtd.norm_def] at hnw
+  linarith only [hnw]
 
 private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b ^ 2 = 8) :
     a = -1 ∧ b.natAbs = 3 := by
@@ -2348,7 +2394,7 @@ private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b 
     have hbc : b ^ 2 - 8 = c ^ 3 := by dsimp [c]; linarith
     let x2 : Zsqrtd 2 := ⟨b, 2⟩
     let y2 : Zsqrtd 2 := ⟨b, -2⟩
-    have hprod2 : x2 * y2 = (c : Zsqrtd 2) ^ 3 := by
+    have q8 : x2 * y2 = (c : Zsqrtd 2) ^ 3 := by
       have hc3 : (c : Zsqrtd 2) ^ 3 = ((c ^ 3 : ℤ) : Zsqrtd 2) := by push_cast; rfl
       rw [hc3]
       apply Zsqrtd.ext
@@ -2356,26 +2402,26 @@ private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b 
         linarith only [hbc]
       · change b * -2 + 2 * b = 0
         ring
-    have hc_cop2 : IsCoprime c (2 : ℤ) := by
+    have q0 : IsCoprime c (2 : ℤ) := by
       apply IsCoprime.symm
       apply Int.prime_two.irreducible.coprime_iff_not_dvd.mpr
       intro h2
       obtain ⟨m, hm⟩ := hcodd
       omega
-    have hicp2 : IsCoprime ((c : Zsqrtd 2) ^ 3) ((2 : Zsqrtd 2) ^ 5) := by
-      have h := ((hc_cop2.pow_left (m := 3)).pow_right (n := 5)).map (Int.castRingHom (Zsqrtd 2))
+    have q5 : IsCoprime ((c : Zsqrtd 2) ^ 3) ((2 : Zsqrtd 2) ^ 5) := by
+      have h := ((q0.pow_left (m := 3)).pow_right (n := 5)).map (Int.castRingHom (Zsqrtd 2))
       simpa only [eq_intCast, Int.cast_pow, Int.cast_ofNat] using h
-    have hdiff2 : (x2 - y2) * ⟨0, 4⟩ = (2 : Zsqrtd 2) ^ 5 := by
+    have q2 : (x2 - y2) * ⟨0, 4⟩ = (2 : Zsqrtd 2) ^ 5 := by
       have h25 : (2 : Zsqrtd 2) ^ 5 = ((32 : ℤ) : Zsqrtd 2) := by push_cast; rfl
       rw [h25]
       apply Zsqrtd.ext <;> simp [x2, y2, Zsqrtd.re_mul, Zsqrtd.im_mul]
-    have hrel2 : IsRelPrime x2 y2 := by
+    have q9 : IsRelPrime x2 y2 := by
       intro d hd1 hd2
-      apply hicp2.isRelPrime
-      · rw [← hprod2]; exact hd1.trans (dvd_mul_right _ _)
-      · rw [← hdiff2]; exact (dvd_sub hd1 hd2).trans (dvd_mul_right _ _)
+      apply q5.isRelPrime
+      · rw [← q8]; exact hd1.trans (dvd_mul_right _ _)
+      · rw [← q2]; exact (dvd_sub hd1 hd2).trans (dvd_mul_right _ _)
     let _ := IsBezout.toGCDDomain (Zsqrtd 2)
-    obtain ⟨w, u, hw⟩ := exists_associated_pow_of_mul_eq_pow (gcd_isUnit_iff_isRelPrime.mpr hrel2) hprod2
+    obtain ⟨w, u, hw⟩ := exists_associated_pow_of_mul_eq_pow (gcd_isUnit_iff_isRelPrime.mpr q9) q8
     obtain ⟨t, ht0 | ht1 | htm1⟩ := unit_mod_cubes2 u
     · let w' : Zsqrtd 2 := w * (t : Zsqrtd 2)
       have hxw : x2 = w' ^ 3 := by
@@ -2386,8 +2432,8 @@ private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b 
       have hnorm : w'.norm ^ 3 = c ^ 3 := by
         have h1 := congrArg Sqrt2Ring.normHom2 hxw
         rw [map_pow] at h1
-        have hx2n : Sqrt2Ring.normHom2 x2 = c ^ 3 := by simp [Sqrt2Ring.normHom2, x2, Zsqrtd.norm_def]; linarith
-        rw [hx2n] at h1
+        have k2 : Sqrt2Ring.normHom2 x2 = c ^ 3 := by simp [Sqrt2Ring.normHom2, x2, Zsqrtd.norm_def]; linarith
+        rw [k2] at h1
         exact h1.symm
       have hwn : w'.norm = c := by
         rcases lt_trichotomy w'.norm c with hlt | heq' | hgt
@@ -2412,12 +2458,12 @@ private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b 
         have : 1 ≤ w'.re ^ 2 := by
           obtain ⟨m, hm⟩ := hwre_odd
           rw [hm]
-          have hmne : (2 * m + 1 : ℤ) ≠ 0 := by omega
-          have hpos2 : 0 < (2 * m + 1) ^ 2 := sq_pos_of_ne_zero hmne
-          linarith only [hpos2]
+          have q6 : (2 * m + 1 : ℤ) ≠ 0 := by omega
+          have q7 : 0 < (2 * m + 1) ^ 2 := sq_pos_of_ne_zero q6
+          linarith only [q7]
         nlinarith only [this, sq_nonneg w'.im]
-      have hdvd2 : 3 * w'.re ^ 2 + 2 * w'.im ^ 2 ∣ 2 := ⟨w'.im, by linarith⟩
-      have hle2 : 3 * w'.re ^ 2 + 2 * w'.im ^ 2 ≤ 2 := Int.le_of_dvd (by decide) hdvd2
+      have q3 : 3 * w'.re ^ 2 + 2 * w'.im ^ 2 ∣ 2 := ⟨w'.im, by linarith⟩
+      have hle2 : 3 * w'.re ^ 2 + 2 * w'.im ^ 2 ≤ 2 := Int.le_of_dvd (by decide) q3
       omega
     · let w' : Zsqrtd 2 := w * (t : Zsqrtd 2)
       have hxw : x2 = (eps2 : Zsqrtd 2) * w' ^ 3 := by
@@ -2425,178 +2471,40 @@ private theorem solve_k3 {a b : ℤ} (ha : Odd a) (hb : Odd b) (heq : a ^ 3 + b 
       have hc_eq : c = 2 * w'.im ^ 2 - w'.re ^ 2 := by
         have h1 := congrArg Sqrt2Ring.normHom2 hxw
         rw [map_mul, map_pow] at h1
-        have heps : Sqrt2Ring.normHom2 (eps2 : Zsqrtd 2) = -1 := by decide
-        have hx2n : Sqrt2Ring.normHom2 x2 = c ^ 3 := by simp [Sqrt2Ring.normHom2, x2, Zsqrtd.norm_def]; linarith
-        rw [heps, hx2n] at h1
-        have hcub : c ^ 3 = (-w'.norm) ^ 3 := by change c ^ 3 = (-Sqrt2Ring.normHom2 w') ^ 3; linarith
-        have hnw : c = -w'.norm := by
-          rcases lt_trichotomy c (-w'.norm) with hlt | heq' | hgt
-          · exfalso; have hlt3 : c ^ 3 < (-w'.norm) ^ 3 := (by decide : Odd 3).strictMono_pow hlt
-            linarith only [hcub, hlt3]
-          · exact heq'
-          · exfalso; have hgt3 : (-w'.norm) ^ 3 < c ^ 3 := (by decide : Odd 3).strictMono_pow hgt
-            linarith only [hcub, hgt3]
-        rw [Zsqrtd.norm_def] at hnw
-        linarith only [hnw]
+        have q4 : Sqrt2Ring.normHom2 (eps2 : Zsqrtd 2) = -1 := by decide
+        have k2 : Sqrt2Ring.normHom2 x2 = c ^ 3 := by simp [Sqrt2Ring.normHom2, x2, Zsqrtd.norm_def]; linarith
+        rw [q4, k2] at h1
+        have q1 : c ^ 3 = (-w'.norm) ^ 3 := by change c ^ 3 = (-Sqrt2Ring.normHom2 w') ^ 3; linarith
+        exact norm_eq_of_cube q1
       have him : 2 = (w'.re ^ 3 + 6 * w'.re * w'.im ^ 2) + (3 * w'.re ^ 2 * w'.im + 2 * w'.im ^ 3) := by
         have h1 := congrArg Zsqrtd.im hxw
         simp only [x2, eps2, pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul] at h1
         linarith
-      let z : ℤ := w'.re + w'.im
-      let b' : ℤ := w'.im
-      have hthue : z ^ 3 + 3 * z * b' ^ 2 - 2 * b' ^ 3 = 2 := by
-        dsimp [z, b']; linarith
-      have hwre_odd : Odd w'.re := by
-        obtain ⟨m, hm⟩ := hcodd
-        rw [Int.odd_iff]
-        have : w'.re ^ 2 % 2 = 1 := by omega
-        rcases Int.emod_two_eq_zero_or_one w'.re with h0 | h1
-        · obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero h0
-          rw [hk] at this; ring_nf at this; omega
-        · exact h1
-      have hz_even : (2 : ℤ) ∣ z := by
-        rcases Int.emod_two_eq_zero_or_one z with hz0 | hz1
-        · exact Int.dvd_of_emod_eq_zero hz0
-        · exfalso
-          have hb'0 : b' % 2 = 0 := by
-            have : w'.re = z - b' := by dsimp [z, b']; ring
-            obtain ⟨m, hm⟩ := hwre_odd
-            omega
-          have hz_eq : z = 2 * (z / 2) + 1 := by omega
-          have hb_eq : b' = 2 * (b' / 2) := by omega
-          rw [hz_eq, hb_eq] at hthue
-          ring_nf at hthue
-          omega
-      obtain ⟨k0, hk0⟩ := hz_even
-      let u0 : Thue := ⟨3 * k0 - b', 0, k0⟩
-      have hfac : w0 * u0 = ⟨2 * k0, -b', 0⟩ := by
-        apply ThueRing.ext <;> simp [w0, u0, ThueRing.mul_a, ThueRing.mul_b, ThueRing.mul_c]
-      have hnorm2 : ThueRing.norm ⟨2 * k0, -b', 0⟩ = 2 := by
-        rw [← hk0, ← hthue]
-        simp [ThueRing.norm]
-        ring
-      have hnorm_u0 : ThueRing.norm u0 = 1 := by
-        have hn := congrArg ThueRing.norm hfac
-        rw [ThueRing.norm_mul, norm_w0, hnorm2] at hn
-        omega
-      have hu0_inv : u0 * ThueRing.adj u0 = 1 := by
-        rw [ThueRing.mul_adj, hnorm_u0]
-        rfl
-      let uUnit : Thueˣ := ⟨u0, ThueRing.adj u0, hu0_inv, by rw [mul_comm, hu0_inv]⟩
-      obtain ⟨n, hn⟩ := ThueRing.all_norm_one_units uUnit hnorm_u0
-      have hwn : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = ⟨2 * k0, -b', 0⟩ := by
-        rw [← hn]
-        exact hfac
-      have hn0 := skolem_3adic hwn
-      rw [hn0, zpow_zero, Units.val_one, mul_one] at hwn
-      have hk0_eq : 2 * k0 = 0 := (congrArg Thue.a hwn).symm
-      have hb'_eq : -b' = 1 := (congrArg Thue.b hwn).symm
-      have hvre : w'.re = 1 := by dsimp [z, b'] at hk0 hk0_eq hb'_eq; omega
-      have hvim : w'.im = -1 := by dsimp [b'] at hb'_eq; omega
-      have hc1 : c = 1 := by rw [hc_eq, hvre, hvim]; norm_num
-      have ha_neg : a = -1 := by dsimp [c] at hc1; omega
-      have hb2 : b ^ 2 = 9 := by rw [ha_neg] at heq; linarith
-      have hbn : b.natAbs = 3 := by
-        have hbn2 : b.natAbs ^ 2 = 3 ^ 2 := by
-          exact_mod_cast (by rw [Int.natCast_natAbs, sq_abs, hb2]; norm_num : (b.natAbs : ℤ) ^ 2 = 3 ^ 2)
-        by_contra hne
-        rcases (by omega : b.natAbs ≤ 2 ∨ 4 ≤ b.natAbs) with h1 | h1
-        · have hle := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hle]
-        · have hge := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hge]
-      exact ⟨ha_neg, hbn⟩
+      exact solve_k3_finish hcodd (by rfl) hc_eq him heq
     · -- r = -1: conjugate! star x2 = y2 = ⟨b, -2⟩, star (eps2⁻¹) = -eps2
       let w' : Zsqrtd 2 := star (w * (t : Zsqrtd 2))
       have hxw : (⟨-b, 2⟩ : Zsqrtd 2) = (eps2 : Zsqrtd 2) * w' ^ 3 := by
         have h1 := congrArg star (show x2 = (eps2⁻¹ : (Zsqrtd 2)ˣ) * (w * (t : Zsqrtd 2)) ^ 3 by
           rw [← hw, htm1, Units.val_mul, Units.val_pow_eq_pow_val]; ring)
         rw [star_mul, star_pow, mul_comm] at h1
-        have hst_x2 : star x2 = -⟨-b, 2⟩ := by ext <;> simp [x2]
-        have hst_eps : star ((eps2⁻¹ : (Zsqrtd 2)ˣ) : Zsqrtd 2) = -(eps2 : Zsqrtd 2) := by decide
-        rw [hst_x2, hst_eps] at h1
+        have k1 : star x2 = -⟨-b, 2⟩ := by ext <;> simp [x2]
+        have k0 : star ((eps2⁻¹ : (Zsqrtd 2)ˣ) : Zsqrtd 2) = -(eps2 : Zsqrtd 2) := by decide
+        rw [k1, k0] at h1
         change -⟨-b, 2⟩ = -(eps2 : Zsqrtd 2) * w' ^ 3 at h1
         linear_combination -h1
       have hc_eq : c = 2 * w'.im ^ 2 - w'.re ^ 2 := by
         have h1 := congrArg Sqrt2Ring.normHom2 hxw
         rw [map_mul, map_pow] at h1
-        have heps : Sqrt2Ring.normHom2 (eps2 : Zsqrtd 2) = -1 := by decide
+        have q4 : Sqrt2Ring.normHom2 (eps2 : Zsqrtd 2) = -1 := by decide
         have hxn : Sqrt2Ring.normHom2 (⟨-b, 2⟩ : Zsqrtd 2) = c ^ 3 := by simp [Sqrt2Ring.normHom2, Zsqrtd.norm_def]; linarith
-        rw [heps, hxn] at h1
-        have hcub : c ^ 3 = (-w'.norm) ^ 3 := by change c ^ 3 = (-Sqrt2Ring.normHom2 w') ^ 3; linarith
-        have hnw : c = -w'.norm := by
-          rcases lt_trichotomy c (-w'.norm) with hlt | heq' | hgt
-          · exfalso; have hlt3 : c ^ 3 < (-w'.norm) ^ 3 := (by decide : Odd 3).strictMono_pow hlt
-            linarith only [hcub, hlt3]
-          · exact heq'
-          · exfalso; have hgt3 : (-w'.norm) ^ 3 < c ^ 3 := (by decide : Odd 3).strictMono_pow hgt
-            linarith only [hcub, hgt3]
-        rw [Zsqrtd.norm_def] at hnw
-        linarith only [hnw]
+        rw [q4, hxn] at h1
+        have q1 : c ^ 3 = (-w'.norm) ^ 3 := by change c ^ 3 = (-Sqrt2Ring.normHom2 w') ^ 3; linarith
+        exact norm_eq_of_cube q1
       have him : 2 = (w'.re ^ 3 + 6 * w'.re * w'.im ^ 2) + (3 * w'.re ^ 2 * w'.im + 2 * w'.im ^ 3) := by
         have h1 := congrArg Zsqrtd.im hxw
         simp only [eps2, pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul] at h1
         linarith
-      let z : ℤ := w'.re + w'.im
-      let b' : ℤ := w'.im
-      have hthue : z ^ 3 + 3 * z * b' ^ 2 - 2 * b' ^ 3 = 2 := by
-        dsimp [z, b']; linarith
-      have hwre_odd : Odd w'.re := by
-        obtain ⟨m, hm⟩ := hcodd
-        rw [Int.odd_iff]
-        have : w'.re ^ 2 % 2 = 1 := by omega
-        rcases Int.emod_two_eq_zero_or_one w'.re with h0 | h1
-        · obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero h0
-          rw [hk] at this; ring_nf at this; omega
-        · exact h1
-      have hz_even : (2 : ℤ) ∣ z := by
-        rcases Int.emod_two_eq_zero_or_one z with hz0 | hz1
-        · exact Int.dvd_of_emod_eq_zero hz0
-        · exfalso
-          have hb'0 : b' % 2 = 0 := by
-            have : w'.re = z - b' := by dsimp [z, b']; ring
-            obtain ⟨m, hm⟩ := hwre_odd
-            omega
-          have hz_eq : z = 2 * (z / 2) + 1 := by omega
-          have hb_eq : b' = 2 * (b' / 2) := by omega
-          rw [hz_eq, hb_eq] at hthue
-          ring_nf at hthue
-          omega
-      obtain ⟨k0, hk0⟩ := hz_even
-      let u0 : Thue := ⟨3 * k0 - b', 0, k0⟩
-      have hfac : w0 * u0 = ⟨2 * k0, -b', 0⟩ := by
-        apply ThueRing.ext <;> simp [w0, u0, ThueRing.mul_a, ThueRing.mul_b, ThueRing.mul_c]
-      have hnorm2 : ThueRing.norm ⟨2 * k0, -b', 0⟩ = 2 := by
-        rw [← hk0, ← hthue]
-        simp [ThueRing.norm]
-        ring
-      have hnorm_u0 : ThueRing.norm u0 = 1 := by
-        have hn := congrArg ThueRing.norm hfac
-        rw [ThueRing.norm_mul, norm_w0, hnorm2] at hn
-        omega
-      have hu0_inv : u0 * ThueRing.adj u0 = 1 := by
-        rw [ThueRing.mul_adj, hnorm_u0]
-        rfl
-      let uUnit : Thueˣ := ⟨u0, ThueRing.adj u0, hu0_inv, by rw [mul_comm, hu0_inv]⟩
-      obtain ⟨n, hn⟩ := ThueRing.all_norm_one_units uUnit hnorm_u0
-      have hwn : w0 * ((etaUnit ^ n : Thueˣ) : Thue) = ⟨2 * k0, -b', 0⟩ := by
-        rw [← hn]
-        exact hfac
-      have hn0 := skolem_3adic hwn
-      rw [hn0, zpow_zero, Units.val_one, mul_one] at hwn
-      have hk0_eq : 2 * k0 = 0 := (congrArg Thue.a hwn).symm
-      have hb'_eq : -b' = 1 := (congrArg Thue.b hwn).symm
-      have hvre : w'.re = 1 := by dsimp [z, b'] at hk0 hk0_eq hb'_eq; omega
-      have hvim : w'.im = -1 := by dsimp [b'] at hb'_eq; omega
-      have hc1 : c = 1 := by rw [hc_eq, hvre, hvim]; norm_num
-      have ha_neg : a = -1 := by dsimp [c] at hc1; omega
-      have hb2 : b ^ 2 = 9 := by rw [ha_neg] at heq; linarith
-      have hbn : b.natAbs = 3 := by
-        have hbn2 : b.natAbs ^ 2 = 3 ^ 2 := by
-          exact_mod_cast (by rw [Int.natCast_natAbs, sq_abs, hb2]; norm_num : (b.natAbs : ℤ) ^ 2 = 3 ^ 2)
-        by_contra hne
-        rcases (by omega : b.natAbs ≤ 2 ∨ 4 ≤ b.natAbs) with h1 | h1
-        · have hle := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hle]
-        · have hge := Nat.pow_le_pow_left h1 2; linarith only [hbn2, hge]
-      exact ⟨ha_neg, hbn⟩
+      exact solve_k3_finish hcodd (by rfl) hc_eq him heq
 
 theorem solve_part2_three {a b : ℤ} {t : ℕ} (ha : Odd a) (hb : Odd b) (ht : 0 < t)
     (heq : a ^ 3 + b ^ 2 = (2 : ℤ) ^ (3 * t)) :
@@ -2617,23 +2525,23 @@ theorem solve_part2_three {a b : ℤ} {t : ℕ} (ha : Odd a) (hb : Odd b) (ht : 
     let g := Nat.gcd d.natAbs q.natAbs
     have hgd : (g : ℤ) ∣ d := Int.natCast_dvd.mpr (Nat.gcd_dvd_left _ _)
     have hgq : (g : ℤ) ∣ q := Int.natCast_dvd.mpr (Nat.gcd_dvd_right _ _)
-    have hrel : q = d ^ 2 - 3 * (2 : ℤ) ^ t * d + 3 * (2 : ℤ) ^ (2 * t) := by
+    have k4 : q = d ^ 2 - 3 * (2 : ℤ) ^ t * d + 3 * (2 : ℤ) ^ (2 * t) := by
       dsimp [d, q]; rw [h22]; ring
-    have hg3p : (g : ℤ) ∣ 3 * (2 : ℤ) ^ (2 * t) := by
-      have : 3 * (2 : ℤ) ^ (2 * t) = q - (d ^ 2 - 3 * (2 : ℤ) ^ t * d) := by linarith only [hrel]
+    have q8 : (g : ℤ) ∣ 3 * (2 : ℤ) ^ (2 * t) := by
+      have : 3 * (2 : ℤ) ^ (2 * t) = q - (d ^ 2 - 3 * (2 : ℤ) ^ t * d) := by linarith only [k4]
       rw [this]
       exact dvd_sub hgq (dvd_sub (dvd_pow hgd (by decide)) (dvd_mul_of_dvd_right hgd _))
     have hgo : g % 2 = 1 := by
-      have hgnd : g ∣ d.natAbs := Nat.gcd_dvd_left _ _
+      have k0 : g ∣ d.natAbs := Nat.gcd_dvd_left _ _
       obtain ⟨m, hm⟩ := hdo
       have hdn : d.natAbs % 2 = 1 := by omega
       rcases Nat.mod_two_eq_zero_or_one g with h0 | h1
-      · exfalso; have : 2 ∣ d.natAbs := (Nat.dvd_of_mod_eq_zero h0).trans hgnd; omega
+      · exfalso; have : 2 ∣ d.natAbs := (Nat.dvd_of_mod_eq_zero h0).trans k0; omega
       · exact h1
     have hg3 : g ∣ 3 := by
       have hcop : Nat.Coprime g (2 ^ (2 * t)) :=
         (Nat.coprime_two_right.mpr (Nat.odd_iff.mpr hgo)).pow_right _
-      exact hcop.dvd_of_dvd_mul_right (Int.natCast_dvd_natCast.mp hg3p)
+      exact hcop.dvd_of_dvd_mul_right (Int.natCast_dvd_natCast.mp q8)
     have : g = 1 ∨ g = 3 := by
       have : g ≤ 3 := Nat.le_of_dvd (by decide) hg3
       interval_cases g <;> simp_all
@@ -2655,25 +2563,25 @@ theorem solve_part2_three {a b : ℤ} {t : ℕ} (ha : Odd a) (hb : Odd b) (ht : 
       let d1 := d.natAbs / 3
       let q1 := q.natAbs / 3
       let b1 := b.natAbs / 3
-      have hd_nat : d.natAbs = 3 * d1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3d)).symm
-      have hq_nat : q.natAbs = 3 * q1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3q)).symm
-      have hb_nat : b.natAbs = 3 * b1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3b)).symm
-      have hcop1 : d1.Coprime q1 := by
-        have hgcd : Nat.gcd (3 * d1) (3 * q1) = 3 := by rw [← hd_nat, ← hq_nat]; exact hg3eq
-        rw [Nat.gcd_mul_left] at hgcd
-        exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3) hgcd
-      have hprod1 : d1 * q1 = b1 ^ 2 := by
+      have q7 : d.natAbs = 3 * d1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3d)).symm
+      have k3 : q.natAbs = 3 * q1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3q)).symm
+      have q4 : b.natAbs = 3 * b1 := (Nat.mul_div_cancel' (Int.natCast_dvd.mp h3b)).symm
+      have q5 : d1.Coprime q1 := by
+        have q9 : Nat.gcd (3 * d1) (3 * q1) = 3 := by rw [← q7, ← k3]; exact hg3eq
+        rw [Nat.gcd_mul_left] at q9
+        exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3) q9
+      have k1 : d1 * q1 = b1 ^ 2 := by
         have hnat_mul : d.natAbs * q.natAbs = b.natAbs ^ 2 := by
           zify; rw [abs_of_nonneg hdpos.le, abs_of_nonneg hqpos.le, sq_abs, hmul]
-        rw [hd_nat, hq_nat, hb_nat] at hnat_mul
+        rw [q7, k3, q4] at hnat_mul
         nlinarith only [hnat_mul]
       have get {u v : ℕ} (c : u.Coprime v) (prod : u * v = b1 ^ 2) : ∃ w : ℕ, u = w ^ 2 :=
         exists_eq_pow_of_mul_eq_pow (gcd_isUnit_iff_isRelPrime.mpr (Nat.coprime_iff_isRelPrime.mp c)) prod
-      obtain ⟨x, hx⟩ := get hcop1 hprod1
-      obtain ⟨y, hy⟩ := get hcop1.symm ((Nat.mul_comm _ _).trans hprod1)
+      obtain ⟨x, hx⟩ := get q5 k1
+      obtain ⟨y, hy⟩ := get q5.symm ((Nat.mul_comm _ _).trans k1)
       have hxodd : x % 2 = 1 := by
         have hdn : d.natAbs % 2 = 1 := by obtain ⟨m, hm⟩ := hdo; omega
-        rw [hd_nat, hx] at hdn
+        rw [q7, hx] at hdn
         rcases Nat.mod_two_eq_zero_or_one x with h0 | h1
         · obtain ⟨k, rfl⟩ := Nat.dvd_of_mod_eq_zero h0
           have hk : (2 * k) ^ 2 = 2 * (2 * k ^ 2) := by ring
@@ -2683,7 +2591,7 @@ theorem solve_part2_three {a b : ℤ} {t : ℕ} (ha : Odd a) (hb : Odd b) (ht : 
       have hyodd : y % 2 = 1 := by
         have hqo : Odd q := odd_of_mul_odd ((mul_comm d q).symm ▸ (hmul ▸ hb.pow))
         have hqn : q.natAbs % 2 = 1 := by obtain ⟨m, hm⟩ := hqo; omega
-        rw [hq_nat, hy] at hqn
+        rw [k3, hy] at hqn
         rcases Nat.mod_two_eq_zero_or_one y with h0 | h1
         · obtain ⟨k, rfl⟩ := Nat.dvd_of_mod_eq_zero h0
           have hk : (2 * k) ^ 2 = 2 * (2 * k ^ 2) := by ring
@@ -2691,36 +2599,36 @@ theorem solve_part2_three {a b : ℤ} {t : ℕ} (ha : Odd a) (hb : Odd b) (ht : 
           omega
         · exact h1
       have hd4 : d % 4 = 3 := by
-        have hd3x : d = 3 * (x : ℤ) ^ 2 := by
+        have q6 : d = 3 * (x : ℤ) ^ 2 := by
           have h1 : (d.natAbs : ℤ) = d := by rw [Int.natCast_natAbs, abs_of_nonneg hdpos.le]
-          rw [← h1, hd_nat, hx]; push_cast; rfl
+          rw [← h1, q7, hx]; push_cast; rfl
         have hxm : ∃ m : ℤ, (x : ℤ) = 2 * m + 1 := ⟨(x / 2 : ℕ), by omega⟩
         obtain ⟨m, hm⟩ := hxm
-        rw [hm] at hd3x
-        have : d = 4 * (3 * m * (m + 1)) + 3 := by linarith only [hd3x]
+        rw [hm] at q6
+        have : d = 4 * (3 * m * (m + 1)) + 3 := by linarith only [q6]
         omega
       have hq4 : q % 4 = 3 := by
-        have hq3y : q = 3 * (y : ℤ) ^ 2 := by
+        have k2 : q = 3 * (y : ℤ) ^ 2 := by
           have h1 : (q.natAbs : ℤ) = q := by rw [Int.natCast_natAbs, abs_of_nonneg hqpos.le]
-          rw [← h1, hq_nat, hy]; push_cast; rfl
+          rw [← h1, k3, hy]; push_cast; rfl
         have hym : ∃ m : ℤ, (y : ℤ) = 2 * m + 1 := ⟨(y / 2 : ℕ), by omega⟩
         obtain ⟨m, hm⟩ := hym
-        rw [hm] at hq3y
+        rw [hm] at k2
         have : q = 4 * (3 * m * (m + 1)) + 3 := by linarith
         omega
-      have h2t4 : (4 : ℤ) ∣ (2 : ℤ) ^ t := by
+      have q2 : (4 : ℤ) ∣ (2 : ℤ) ^ t := by
         simpa only [show (2 : ℤ) ^ 2 = 4 by norm_num] using pow_dvd_pow (2 : ℤ) ht2
-      have h22t4 : (4 : ℤ) ∣ (2 : ℤ) ^ (2 * t) := by
+      have q0 : (4 : ℤ) ∣ (2 : ℤ) ^ (2 * t) := by
         simpa only [show (2 : ℤ) ^ 2 = 4 by norm_num] using pow_dvd_pow (2 : ℤ) (by omega : 2 ≤ 2 * t)
       have ha4 : a % 4 = 1 := by
-        obtain ⟨u, hu⟩ := h2t4
+        obtain ⟨u, hu⟩ := q2
         dsimp [d] at hd4
         omega
       have hq1 : q % 4 = 1 := by
-        obtain ⟨u, hu⟩ := h2t4
-        obtain ⟨v, hv⟩ := h22t4
-        have ha_eq4 : ∃ k, a = 4 * k + 1 := ⟨a / 4, by omega⟩
-        obtain ⟨k, hk⟩ := ha_eq4
+        obtain ⟨u, hu⟩ := q2
+        obtain ⟨v, hv⟩ := q0
+        have q3 : ∃ k, a = 4 * k + 1 := ⟨a / 4, by omega⟩
+        obtain ⟨k, hk⟩ := q3
         dsimp [q]
         rw [hu, hv, hk]
         ring_nf
