@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a097204
-import Mathlib
 
 def OMA.v (n : ℕ) : ℤ := ∑ k ∈ Finset.range (n + 1), (n.descFactorial k : ℤ)
 
@@ -15,5 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a097204.main := by
       Nat.cast_one, ← mul_sum]
   intro n hn
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  simp only [Nat.add_sub_cancel, A, V, Nat.cast_add, Nat.cast_ofNat, Nat.reduceSubDiff]
-  ring
+  grind
