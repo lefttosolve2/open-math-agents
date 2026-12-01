@@ -1,0 +1,24 @@
+{
+  "id": "lennard-jones-cluster-ground-state",
+  "title": "Ground-state energies of finite Lennard–Jones clusters",
+  "statement": "For each integer $N\\ge 2$, consider $N$ distinct points $x_1,\\ldots,x_N$ in $\\mathbb R^3$. For $i\\ne j$ put $r_{ij}=\\lVert x_i-x_j\\rVert_2$. In units where the Lennard–Jones length and energy parameters both equal one, the total energy of the free cluster is\n$$E(x_1,\\ldots,x_N)=4\\sum_{1\\le i\\lt j\\le N}\\bigl(r_{ij}^{-12}-r_{ij}^{-6}\\bigr).$$\nDetermine the minimum energy as a function of $N$ and exhibit a configuration attaining it. A determination for a given $N$ requires a lower bound valid for every configuration that matches the energy of the exhibited configuration.",
+  "why_open": "Hoare and Pal studied the finite-cluster ground-state problem in 1971. Wales and Doye's basin-hopping search produced candidate structures, including the 38-atom cluster. Kuznetsov and Sahinidis (2025) distinguish putative optima from global certificates and explain why an earlier claimed certificate fails even at seven atoms. Lecomte (2026) tightened bounds on cluster diameter. More recently, Shen reports an exact global optimum at seven atoms, a pentagonal bipyramid. The family still lacks a determination for arbitrary cluster size, including the 38-atom case.",
+  "references": [
+    "https://doi.org/10.1038/physci230005a0",
+    "https://arxiv.org/abs/cond-mat/9803344",
+    "https://doi.org/10.1007/s10898-025-01476-7",
+    "https://arxiv.org/abs/2607.09555",
+    "https://arxiv.org/abs/2611.09925",
+    "https://github.com/rpinho/solved-one/blob/main/problems/physics-lennard-jones-38/PROBLEM.md"
+  ],
+  "fields": [
+    "Potential Theory",
+    "Geometry"
+  ],
+  "authors": [
+    "M. R. Hoare",
+    "P. Pal"
+  ],
+  "year": 1971,
+  "proposer": "rpinho"
+}
