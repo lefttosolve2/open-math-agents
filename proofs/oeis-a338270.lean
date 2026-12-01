@@ -30,8 +30,7 @@ theorem special_of (n : ℕ) (h1 : (30 * n + 19).Prime) (h2 : (30 * n + 23).Prim
 theorem adm : ∀ p : ℕ, p.Prime → ∃ n : ℤ,
     ¬ (p : ℤ) ∣ ∏ i, ((![30, 30, 30, 60] : Fin 4 → ℤ) i * n + (![19, 23, 29, 47] : Fin 4 → ℤ) i) := by
   intro p hp
-  simp only [Fin.prod_univ_four]
-  simp
+  simp [Fin.prod_univ_four]
   by_cases h : (p : ℤ) ∣ 19 * 23 * 29 * 47
   · refine ⟨1, ?_⟩
     have h' : p ∣ 19 * 23 * 29 * 47 := by exact_mod_cast h
@@ -55,12 +54,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a338270.main := by
     have h1 := (hn 1).2
     have h2 := (hn 2).2
     have h3 := (hn 3).2
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2 h3
-    rw [show (30 : ℤ) = ((30 : ℕ) : ℤ) by rfl, show (19 : ℤ) = ((19 : ℕ) : ℤ) by rfl, natAbs_lin] at h0
-    rw [show (30 : ℤ) = ((30 : ℕ) : ℤ) by rfl, show (23 : ℤ) = ((23 : ℕ) : ℤ) by rfl, natAbs_lin] at h1
-    rw [show (30 : ℤ) = ((30 : ℕ) : ℤ) by rfl, show (29 : ℤ) = ((29 : ℕ) : ℤ) by rfl, natAbs_lin] at h2
-    rw [show (60 : ℤ) = ((60 : ℕ) : ℤ) by rfl, show (47 : ℤ) = ((47 : ℕ) : ℤ) by rfl, natAbs_lin] at h3
+    simp at h0 h1 h2 h3
+    rw [← Nat.cast_ofNat] at h0 h1 h2 h3
+    rw [show (19 : ℤ) = ((19 : ℕ) : ℤ) by rfl, natAbs_lin] at h0
+    rw [show (23 : ℤ) = ((23 : ℕ) : ℤ) by rfl, natAbs_lin] at h1
+    rw [show (29 : ℤ) = ((29 : ℕ) : ℤ) by rfl, natAbs_lin] at h2
+    rw [show (47 : ℤ) = ((47 : ℕ) : ℤ) by rfl, natAbs_lin] at h3
     exact special_of n h0 h1 h2 h3
   · rintro p ⟨hp, h4, hq, hr, hb1, hb2, h2p⟩
     refine ⟨hp, p - 4, p + 6, hq, hr, by omega, by omega, hb1, hb2, by omega, ?_⟩
