@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos931_erdos_931_variants_additional_condition_R1
-import Mathlib
 
 /-!
 A pair in the set with n₁ > N would have a prime dividing exactly one of the two products,
@@ -13,10 +12,7 @@ theorem OMA.solution : OMA.R_Erdos931_erdos_931_variants_additional_condition_R1
   rintro ⟨n₁, n₂⟩ ⟨h1, h2, h3⟩
   simp only [Set.mem_prod, Set.mem_Iic]
   by_contra hcon
-  have hn₁ : N < n₁ := by
-    by_contra hle
-    apply hcon
-    constructor <;> omega
+  have hn₁ : N < n₁ := by omega
   obtain ⟨p, hp, hne⟩ := hN n₁ n₂ hn₁ h1 h2
   apply hne
   have key : ∀ n k : ℕ, (∃ i ∈ Finset.Icc 1 k, p ∣ n + i) ↔
@@ -28,6 +24,5 @@ theorem OMA.solution : OMA.R_Erdos931_erdos_931_variants_additional_condition_R1
       refine ⟨hp, hx, Finset.prod_ne_zero_iff.mpr fun i hi => ?_⟩
       have := Finset.mem_Icc.mp hi
       omega
-    · rintro ⟨-, hx, -⟩
-      exact hx
-  rw [key, key, h3]
+    · grind
+  grind
