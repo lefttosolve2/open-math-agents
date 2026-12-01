@@ -246,45 +246,34 @@ namespace LeanPool.Vizing
 variable {V : Type*} [DecidableEq V] {C : Type*}
 
 /-- A partial proper edge colouring of `G` with colours in `C`. -/
-structure PEC (G : SimpleGraph V) (C : Type*) where
+structure z43 (G : SimpleGraph V) (C : Type*) where
   /-- The colour of the edge `u v`, if it is coloured. -/
   col : V → V → Option C
   col_symm : ∀ u v, col u v = col v u
   col_adj : ∀ {u v γ}, col u v = some γ → G.Adj u v
   col_proper : ∀ {u v w γ}, col u v = some γ → col u w = some γ → v = w
 
-namespace PEC
+namespace z43
 
 variable {G : SimpleGraph V}
 
 /-- A colour is free at a vertex if no edge at that vertex carries it. -/
-def IsFree (c : PEC G C) (v : V) (γ : C) : Prop := ∀ u, c.col v u ≠ some γ
+def z40 (c : z43 G C) (v : V) (γ : C) : Prop := ∀ u, c.col v u ≠ some γ
 
 /-- `c'` colours at least the edges that `c` colours. -/
-def Extends (c c' : PEC G C) : Prop := ∀ u v, c.col u v ≠ none → c'.col u v ≠ none
+def z38 (c c' : z43 G C) : Prop := ∀ u v, c.col u v ≠ none → c'.col u v ≠ none
 
 omit [DecidableEq V] in
-lemma Extends.rfl' (c : PEC G C) : Extends c c := fun _ _ h => h
+lemma z38.trans {c₁ c₂ c₃ : z43 G C} (h₁ : z38 c₁ c₂) (h₂ : z38 c₂ c₃) :
+    z38 c₁ c₃ := fun u v h => h₂ u v (h₁ u v h)
 
 omit [DecidableEq V] in
-lemma Extends.trans {c₁ c₂ c₃ : PEC G C} (h₁ : Extends c₁ c₂) (h₂ : Extends c₂ c₃) :
-    Extends c₁ c₃ := fun u v h => h₂ u v (h₁ u v h)
-
-omit [DecidableEq V] in
-lemma col_self (c : PEC G C) (u : V) : c.col u u = none := by
-  cases h : c.col u u with
-  | none => rfl
-  | some γ => exact absurd (c.col_adj h) (G.irrefl)
-
-omit [DecidableEq V] in
-/-- At every vertex there is a free colour, provided there are more colours than the maximum
-degree. -/
-lemma exists_free [Fintype V] [Fintype C] [DecidableRel G.Adj] (c : PEC G C)
+lemma z30 [Fintype V] [Fintype C] [DecidableRel G.Adj] (c : z43 G C)
     (hcard : G.maxDegree < Fintype.card C)
-    (v : V) : ∃ γ, c.IsFree v γ := by
+    (v : V) : ∃ γ, c.z40 v γ := by
   by_contra hcon
   push Not at hcon
-  simp only [IsFree, not_forall, not_not] at hcon
+  simp only [z40, not_forall, not_not] at hcon
   choose g hg using hcon
   have hginj : Set.InjOn g (univ : Finset C) := by
     intro γ₁ _ γ₂ _ h
@@ -300,32 +289,28 @@ lemma exists_free [Fintype V] [Fintype C] [DecidableRel G.Adj] (c : PEC G C)
 /- ### Updating a single edge -/
 
 /-- Change the colour of the edge `x y` (in both directions) to `o`. -/
-def updFun (f : V → V → Option C) (x y : V) (o : Option C) : V → V → Option C :=
+def z39 (f : V → V → Option C) (x y : V) (o : Option C) : V → V → Option C :=
   fun u v => if (u = x ∧ v = y) ∨ (u = y ∧ v = x) then o else f u v
 
-lemma updFun_of_ne {f : V → V → Option C} {x y u v : V} (o : Option C)
-    (h : ¬((u = x ∧ v = y) ∨ (u = y ∧ v = x))) : updFun f x y o u v = f u v := if_neg h
+lemma z26 {f : V → V → Option C} {x y u v : V} (o : Option C)
+    (h : ¬((u = x ∧ v = y) ∨ (u = y ∧ v = x))) : z39 f x y o u v = f u v := if_neg h
 
-@[simp] lemma updFun_left {f : V → V → Option C} {x y : V} (o : Option C) :
-    updFun f x y o x y = o := if_pos (Or.inl ⟨rfl, rfl⟩)
+@[simp] lemma z31 {f : V → V → Option C} {x y : V} (o : Option C) :
+    z39 f x y o x y = o := if_pos (Or.inl ⟨rfl, rfl⟩)
 
-@[simp] lemma updFun_right {f : V → V → Option C} {x y : V} (o : Option C) :
-    updFun f x y o y x = o := if_pos (Or.inr ⟨rfl, rfl⟩)
-
-/-- Colour the (possibly already coloured) edge `x y` with a colour free at both endpoints. -/
-def setEdge (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
-    (hx : c.IsFree x γ) (hy : c.IsFree y γ) : PEC G C where
-  col := updFun c.col x y (some γ)
+def z37 (c : z43 G C) {x y : V} (γ : C) (hadj : G.Adj x y)
+    (hx : c.z40 x γ) (hy : c.z40 y γ) : z43 G C where
+  col := z39 c.col x y (some γ)
   col_symm := by
     intro u v
-    unfold updFun
+    unfold z39
     by_cases h : (u = x ∧ v = y) ∨ (u = y ∧ v = x)
     · rw [if_pos h, if_pos (by tauto)]
     · rw [if_neg h, if_neg (by tauto)]
       exact c.col_symm u v
   col_adj := by
     intro u v δ h
-    unfold updFun at h
+    unfold z39 at h
     by_cases hc : (u = x ∧ v = y) ∨ (u = y ∧ v = x)
     · rcases hc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact hadj
@@ -333,18 +318,18 @@ def setEdge (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
     · rw [if_neg hc] at h
       exact c.col_adj h
   col_proper := by
-    have key : ∀ u v δ, updFun c.col x y (some γ) u v = some δ →
+    have key : ∀ u v δ, z39 c.col x y (some γ) u v = some δ →
         ((u = x ∧ v = y) ∨ (u = y ∧ v = x)) ∨ c.col u v = some δ := by
       intro u v δ h
-      unfold updFun at h
+      unfold z39 at h
       by_cases hc : (u = x ∧ v = y) ∨ (u = y ∧ v = x)
       · exact Or.inl hc
       · rw [if_neg hc] at h
         exact Or.inr h
-    have hcol : ∀ u v δ, updFun c.col x y (some γ) u v = some δ →
+    have hcol : ∀ u v δ, z39 c.col x y (some γ) u v = some δ →
         (((u = x ∧ v = y) ∨ (u = y ∧ v = x)) → δ = γ) := by
       intro u v δ h hc
-      unfold updFun at h
+      unfold z39 at h
       rw [if_pos hc] at h
       exact (Option.some_injective _ h).symm
     intro u v w δ h1 h2
@@ -363,32 +348,32 @@ def setEdge (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
       · exact absurd hc1 (hy v)
     · exact c.col_proper hc1 hc2
 
-@[simp] lemma setEdge_col (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
-    (hx : c.IsFree x γ) (hy : c.IsFree y γ) :
-    (c.setEdge γ hadj hx hy).col = updFun c.col x y (some γ) := rfl
+@[simp] lemma z29 (c : z43 G C) {x y : V} (γ : C) (hadj : G.Adj x y)
+    (hx : c.z40 x γ) (hy : c.z40 y γ) :
+    (c.z37 γ hadj hx hy).col = z39 c.col x y (some γ) := rfl
 
-lemma setEdge_col_of_ne_left (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
-    (hx : c.IsFree x γ) (hy : c.IsFree y γ) {w : V} (hwx : w ≠ x) (hwy : w ≠ y) (u : V) :
-    (c.setEdge γ hadj hx hy).col w u = c.col w u :=
-  updFun_of_ne _ (by tauto)
+lemma z7 (c : z43 G C) {x y : V} (γ : C) (hadj : G.Adj x y)
+    (hx : c.z40 x γ) (hy : c.z40 y γ) {w : V} (hwx : w ≠ x) (hwy : w ≠ y) (u : V) :
+    (c.z37 γ hadj hx hy).col w u = c.col w u :=
+  z26 _ (by tauto)
 
-lemma isFree_setEdge_of_ne (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
-    (hx : c.IsFree x γ) (hy : c.IsFree y γ) {w : V} (hwx : w ≠ x) (hwy : w ≠ y) (δ : C) :
-    (c.setEdge γ hadj hx hy).IsFree w δ ↔ c.IsFree w δ := by
+lemma z9 (c : z43 G C) {x y : V} (γ : C) (hadj : G.Adj x y)
+    (hx : c.z40 x γ) (hy : c.z40 y γ) {w : V} (hwx : w ≠ x) (hwy : w ≠ y) (δ : C) :
+    (c.z37 γ hadj hx hy).z40 w δ ↔ c.z40 w δ := by
   constructor <;> intro h u hu
-  · exact h u (by rw [c.setEdge_col_of_ne_left γ hadj hx hy hwx hwy u]; exact hu)
-  · rw [c.setEdge_col_of_ne_left γ hadj hx hy hwx hwy u] at hu
+  · exact h u (by rw [c.z7 γ hadj hx hy hwx hwy u]; exact hu)
+  · rw [c.z7 γ hadj hx hy hwx hwy u] at hu
     exact h u hu
 
-lemma extends_setEdge (c : PEC G C) {x y : V} (γ : C) (hadj : G.Adj x y)
-    (hx : c.IsFree x γ) (hy : c.IsFree y γ) : Extends c (c.setEdge γ hadj hx hy) := by
+lemma z19 (c : z43 G C) {x y : V} (γ : C) (hadj : G.Adj x y)
+    (hx : c.z40 x γ) (hy : c.z40 y γ) : z38 c (c.z37 γ hadj hx hy) := by
   intro u v h
-  simp only [setEdge_col, updFun]
+  simp only [z29, z39]
   split
   · exact Option.some_ne_none _
   · exact h
 
-end PEC
+end z43
 
 end LeanPool.Vizing
 end
@@ -421,7 +406,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 omit [DecidableEq V] in
 /-- Degrees can only drop when passing to the induced graph on a connected component. -/
-lemma degree_toSimpleGraph_le {H : SimpleGraph V} [DecidableRel H.Adj]
+lemma z6 {H : SimpleGraph V} [DecidableRel H.Adj]
     (Cp : H.ConnectedComponent)
     [∀ z : ↥Cp, Fintype (Cp.toSimpleGraph.neighborSet z)] (z : ↥Cp) :
     Cp.toSimpleGraph.degree z ≤ H.degree z.1 := by
@@ -437,7 +422,7 @@ lemma degree_toSimpleGraph_le {H : SimpleGraph V} [DecidableRel H.Adj]
 omit [DecidableEq V] in
 /-- In a graph of maximum degree at most `2`, no connected component contains three distinct
 vertices of degree at most `1`. -/
-theorem no_three_endpoints {H : SimpleGraph V} [DecidableRel H.Adj]
+theorem z13 {H : SimpleGraph V} [DecidableRel H.Adj]
     (hdeg : ∀ z, H.degree z ≤ 2) {u v w : V} (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
     (hu : H.degree u ≤ 1) (hv : H.degree v ≤ 1) (hw : H.degree w ≤ 1)
     (h1 : H.Reachable u v) (h2 : H.Reachable u w) : False := by
@@ -451,7 +436,7 @@ theorem no_three_endpoints {H : SimpleGraph V} [DecidableRel H.Adj]
   set u' : ↥Cp := ⟨u, humem⟩ with hu'
   set v' : ↥Cp := ⟨v, hvmem⟩ with hv'
   set w' : ↥Cp := ⟨w, hwmem⟩ with hw'
-  have hdegK : ∀ z : ↥Cp, K.degree z ≤ H.degree z.1 := fun z => degree_toSimpleGraph_le Cp z
+  have hdegK : ∀ z : ↥Cp, K.degree z ≤ H.degree z.1 := fun z => z6 Cp z
   set N := Fintype.card ↥Cp with hN
   set T : Finset ↥Cp := {u', v', w'} with hT
   have hTcard : T.card = 3 := by
@@ -516,13 +501,13 @@ open SimpleGraph Finset
 
 namespace LeanPool.Vizing
 
-namespace PEC
+namespace z43
 
 variable {V : Type*} {C : Type*}
   {G : SimpleGraph V}
 
 /-- The subgraph consisting of the edges coloured `a` or `b`. -/
-def kempeGraph (c : PEC G C) (a b : C) : SimpleGraph V where
+def z33 (c : z43 G C) (a b : C) : SimpleGraph V where
   Adj u v := u ≠ v ∧ (c.col u v = some a ∨ c.col u v = some b)
   symm.symm := by
     rintro u v ⟨h1, h2⟩
@@ -530,19 +515,19 @@ def kempeGraph (c : PEC G C) (a b : C) : SimpleGraph V where
     rwa [c.col_symm v u]
   loopless := ⟨fun v h => h.1 rfl⟩
 
-lemma kempeGraph_adj {c : PEC G C} {a b : C} {u v : V} :
-    (c.kempeGraph a b).Adj u v ↔ u ≠ v ∧ (c.col u v = some a ∨ c.col u v = some b) := Iff.rfl
+lemma z22 {c : z43 G C} {a b : C} {u v : V} :
+    (c.z33 a b).Adj u v ↔ u ≠ v ∧ (c.col u v = some a ∨ c.col u v = some b) := Iff.rfl
 
-lemma kempeGraph_adj_of_col {c : PEC G C} {a b : C} {u v : V}
-    (h : c.col u v = some a ∨ c.col u v = some b) : (c.kempeGraph a b).Adj u v := by
+lemma z8 {c : z43 G C} {a b : C} {u v : V}
+    (h : c.col u v = some a ∨ c.col u v = some b) : (c.z33 a b).Adj u v := by
   refine ⟨?_, h⟩
   rcases h with h | h <;> exact (c.col_adj h).ne
 
 /-- Reachability in the Kempe graph propagates along edges coloured `a` or `b`. -/
-lemma reachable_of_col {c : PEC G C} {a b : C} {x u v : V}
-    (hu : (c.kempeGraph a b).Reachable x u)
-    (h : c.col u v = some a ∨ c.col u v = some b) : (c.kempeGraph a b).Reachable x v :=
-  hu.trans (kempeGraph_adj_of_col h).reachable
+lemma z18 {c : z43 G C} {a b : C} {x u v : V}
+    (hu : (c.z33 a b).Reachable x u)
+    (h : c.col u v = some a ∨ c.col u v = some b) : (c.z33 a b).Reachable x v :=
+  hu.trans (z8 h).reachable
 
 section
 
@@ -550,16 +535,16 @@ variable [DecidableEq C]
 
 open Classical in
 /-- The colour function after swapping `a` and `b` on the Kempe component of `x`. -/
-noncomputable def kempeSwapFun (c : PEC G C) (a b : C) (x : V) : V → V → Option C :=
-  fun u v => if (c.kempeGraph a b).Reachable x u ∧ (c.kempeGraph a b).Reachable x v
+noncomputable def z27 (c : z43 G C) (a b : C) (x : V) : V → V → Option C :=
+  fun u v => if (c.z33 a b).Reachable x u ∧ (c.z33 a b).Reachable x v
     then (c.col u v).map (Equiv.swap a b) else c.col u v
 
-lemma kempeSwapFun_of_reachable (c : PEC G C) (a b : C) {x u : V}
-    (hu : (c.kempeGraph a b).Reachable x u) (v : V) :
-    c.kempeSwapFun a b x u v = (c.col u v).map (Equiv.swap a b) := by
+lemma z5 (c : z43 G C) (a b : C) {x u : V}
+    (hu : (c.z33 a b).Reachable x u) (v : V) :
+    c.z27 a b x u v = (c.col u v).map (Equiv.swap a b) := by
   classical
-  unfold kempeSwapFun
-  by_cases hv : (c.kempeGraph a b).Reachable x v
+  unfold z27
+  by_cases hv : (c.z33 a b).Reachable x v
   · rw [if_pos ⟨hu, hv⟩]
   · rw [if_neg (by tauto)]
     cases h : c.col u v with
@@ -567,51 +552,51 @@ lemma kempeSwapFun_of_reachable (c : PEC G C) (a b : C) {x u : V}
     | some γ =>
       have hγa : γ ≠ a := by
         rintro rfl
-        exact hv (reachable_of_col hu (Or.inl h))
+        exact hv (z18 hu (Or.inl h))
       have hγb : γ ≠ b := by
         rintro rfl
-        exact hv (reachable_of_col hu (Or.inr h))
+        exact hv (z18 hu (Or.inr h))
       simp [Equiv.swap_apply_of_ne_of_ne hγa hγb]
 
-lemma kempeSwapFun_of_not_reachable (c : PEC G C) (a b : C) {x u : V}
-    (hu : ¬ (c.kempeGraph a b).Reachable x u) (v : V) :
-    c.kempeSwapFun a b x u v = c.col u v := by
+lemma z1 (c : z43 G C) (a b : C) {x u : V}
+    (hu : ¬ (c.z33 a b).Reachable x u) (v : V) :
+    c.z27 a b x u v = c.col u v := by
   classical
-  unfold kempeSwapFun
+  unfold z27
   rw [if_neg (by tauto)]
 
-lemma kempeSwapFun_isSome (c : PEC G C) (a b : C) (x u v : V) :
-    (c.kempeSwapFun a b x u v = none) ↔ (c.col u v = none) := by
+lemma z11 (c : z43 G C) (a b : C) (x u v : V) :
+    (c.z27 a b x u v = none) ↔ (c.col u v = none) := by
   classical
-  by_cases hu : (c.kempeGraph a b).Reachable x u
-  · rw [kempeSwapFun_of_reachable c a b hu v]
+  by_cases hu : (c.z33 a b).Reachable x u
+  · rw [z5 c a b hu v]
     cases c.col u v <;> simp
-  · rw [kempeSwapFun_of_not_reachable c a b hu v]
+  · rw [z1 c a b hu v]
 
 /-- Swapping the colours `a` and `b` on the Kempe component of `x`. -/
-noncomputable def kempeSwap (c : PEC G C) (a b : C) (x : V) : PEC G C where
-  col := c.kempeSwapFun a b x
+noncomputable def z36 (c : z43 G C) (a b : C) (x : V) : z43 G C where
+  col := c.z27 a b x
   col_symm := by
     classical
     intro u v
-    unfold kempeSwapFun
-    by_cases h : (c.kempeGraph a b).Reachable x u ∧ (c.kempeGraph a b).Reachable x v
+    unfold z27
+    by_cases h : (c.z33 a b).Reachable x u ∧ (c.z33 a b).Reachable x v
     · rw [if_pos h, if_pos ⟨h.2, h.1⟩, c.col_symm u v]
     · rw [if_neg h, if_neg (fun hh => h ⟨hh.2, hh.1⟩), c.col_symm u v]
   col_adj := by
     intro u v γ h
-    by_cases hu : (c.kempeGraph a b).Reachable x u
-    · rw [kempeSwapFun_of_reachable c a b hu v] at h
+    by_cases hu : (c.z33 a b).Reachable x u
+    · rw [z5 c a b hu v] at h
       cases hc : c.col u v with
       | none => rw [hc] at h; simp at h
       | some δ => exact c.col_adj hc
-    · rw [kempeSwapFun_of_not_reachable c a b hu v] at h
+    · rw [z1 c a b hu v] at h
       exact c.col_adj h
   col_proper := by
     intro u v w γ h1 h2
-    by_cases hu : (c.kempeGraph a b).Reachable x u
-    · rw [kempeSwapFun_of_reachable c a b hu v] at h1
-      rw [kempeSwapFun_of_reachable c a b hu w] at h2
+    by_cases hu : (c.z33 a b).Reachable x u
+    · rw [z5 c a b hu v] at h1
+      rw [z5 c a b hu w] at h2
       cases hcv : c.col u v with
       | none => rw [hcv] at h1; simp at h1
       | some δ =>
@@ -624,29 +609,29 @@ noncomputable def kempeSwap (c : PEC G C) (a b : C) (x : V) : PEC G C where
           have : δ = ε := (Equiv.swap a b).injective (by
             rw [Option.some_injective _ h1, Option.some_injective _ h2])
           exact c.col_proper hcv (this ▸ hcw)
-    · rw [kempeSwapFun_of_not_reachable c a b hu v] at h1
-      rw [kempeSwapFun_of_not_reachable c a b hu w] at h2
+    · rw [z1 c a b hu v] at h1
+      rw [z1 c a b hu w] at h2
       exact c.col_proper h1 h2
 
-@[simp] lemma kempeSwap_col (c : PEC G C) (a b : C) (x : V) :
-    (c.kempeSwap a b x).col = c.kempeSwapFun a b x := rfl
+@[simp] lemma z23 (c : z43 G C) (a b : C) (x : V) :
+    (c.z36 a b x).col = c.z27 a b x := rfl
 
-lemma extends_kempeSwap (c : PEC G C) (a b : C) (x : V) : Extends c (c.kempeSwap a b x) := by
+lemma z17 (c : z43 G C) (a b : C) (x : V) : z38 c (c.z36 a b x) := by
   intro u v h
-  rw [kempeSwap_col, ne_eq, kempeSwapFun_isSome]
+  rw [z23, ne_eq, z11]
   exact h
 
 /-- On the Kempe component the free colours get swapped. -/
-lemma isFree_kempeSwap_of_reachable (c : PEC G C) (a b : C) {x v : V}
-    (hv : (c.kempeGraph a b).Reachable x v) (γ : C) :
-    (c.kempeSwap a b x).IsFree v γ ↔ c.IsFree v (Equiv.swap a b γ) := by
+lemma z2 (c : z43 G C) (a b : C) {x v : V}
+    (hv : (c.z33 a b).Reachable x v) (γ : C) :
+    (c.z36 a b x).z40 v γ ↔ c.z40 v (Equiv.swap a b γ) := by
   constructor
   · intro h u hu
     refine h u ?_
-    rw [kempeSwap_col, kempeSwapFun_of_reachable c a b hv u, hu]
+    rw [z23, z5 c a b hv u, hu]
     simp
   · intro h u hu
-    rw [kempeSwap_col, kempeSwapFun_of_reachable c a b hv u] at hu
+    rw [z23, z5 c a b hv u] at hu
     cases hc : c.col v u with
     | none => rw [hc] at hu; simp at hu
     | some δ =>
@@ -657,14 +642,14 @@ lemma isFree_kempeSwap_of_reachable (c : PEC G C) (a b : C) {x v : V}
       simp
 
 /-- Off the Kempe component the free colours are unchanged. -/
-lemma isFree_kempeSwap_of_not_reachable (c : PEC G C) (a b : C) {x v : V}
-    (hv : ¬ (c.kempeGraph a b).Reachable x v) (γ : C) :
-    (c.kempeSwap a b x).IsFree v γ ↔ c.IsFree v γ := by
+lemma z0 (c : z43 G C) (a b : C) {x v : V}
+    (hv : ¬ (c.z33 a b).Reachable x v) (γ : C) :
+    (c.z36 a b x).z40 v γ ↔ c.z40 v γ := by
   constructor
   · intro h u hu
-    exact h u (by rw [kempeSwap_col, kempeSwapFun_of_not_reachable c a b hv u]; exact hu)
+    exact h u (by rw [z23, z1 c a b hv u]; exact hu)
   · intro h u hu
-    rw [kempeSwap_col, kempeSwapFun_of_not_reachable c a b hv u] at hu
+    rw [z23, z1 c a b hv u] at hu
     exact h u hu
 
 end
@@ -673,44 +658,44 @@ end
 
 variable [Fintype V]
 
-lemma kempe_degree_le_two (c : PEC G C) (a b : C) [DecidableRel (c.kempeGraph a b).Adj] (v : V) :
-    (c.kempeGraph a b).degree v ≤ 2 := by
+lemma z10 (c : z43 G C) (a b : C) [DecidableRel (c.z33 a b).Adj] (v : V) :
+    (c.z33 a b).degree v ≤ 2 := by
   classical
   rw [← card_neighborFinset_eq_degree]
-  have hsub : (c.kempeGraph a b).neighborFinset v ⊆
-      ((c.kempeGraph a b).neighborFinset v).filter (fun u => c.col v u = some a) ∪
-      ((c.kempeGraph a b).neighborFinset v).filter (fun u => c.col v u = some b) := by
+  have hsub : (c.z33 a b).neighborFinset v ⊆
+      ((c.z33 a b).neighborFinset v).filter (fun u => c.col v u = some a) ∪
+      ((c.z33 a b).neighborFinset v).filter (fun u => c.col v u = some b) := by
     intro u hu
     have hu' := hu
-    rw [mem_neighborFinset, kempeGraph_adj] at hu'
+    rw [mem_neighborFinset, z22] at hu'
     rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
     rcases hu'.2 with h | h
     · exact Or.inl ⟨hu, h⟩
     · exact Or.inr ⟨hu, h⟩
-  have hcarda : (((c.kempeGraph a b).neighborFinset v).filter
+  have hcarda : (((c.z33 a b).neighborFinset v).filter
       (fun u => c.col v u = some a)).card ≤ 1 := by
     rw [Finset.card_le_one]
     intro p hp q hq
     rw [Finset.mem_filter] at hp hq
     exact c.col_proper hp.2 hq.2
-  have hcardb : (((c.kempeGraph a b).neighborFinset v).filter
+  have hcardb : (((c.z33 a b).neighborFinset v).filter
       (fun u => c.col v u = some b)).card ≤ 1 := by
     rw [Finset.card_le_one]
     intro p hp q hq
     rw [Finset.mem_filter] at hp hq
     exact c.col_proper hp.2 hq.2
-  calc ((c.kempeGraph a b).neighborFinset v).card
+  calc ((c.z33 a b).neighborFinset v).card
       ≤ _ := Finset.card_le_card hsub
     _ ≤ _ := Finset.card_union_le _ _
     _ ≤ 2 := by omega
 
-lemma kempe_degree_le_one_of_isFree (c : PEC G C) {a b : C} [DecidableRel (c.kempeGraph a b).Adj]
-    {v : V} {γ : C} (hγ : γ = a ∨ γ = b) (hfree : c.IsFree v γ) :
-    (c.kempeGraph a b).degree v ≤ 1 := by
+lemma z3 (c : z43 G C) {a b : C} [DecidableRel (c.z33 a b).Adj]
+    {v : V} {γ : C} (hγ : γ = a ∨ γ = b) (hfree : c.z40 v γ) :
+    (c.z33 a b).degree v ≤ 1 := by
   classical
   rw [← card_neighborFinset_eq_degree, Finset.card_le_one]
   intro p hp q hq
-  rw [mem_neighborFinset, kempeGraph_adj] at hp hq
+  rw [mem_neighborFinset, z22] at hp hq
   rcases hγ with rfl | rfl
   · rcases hp.2 with h | h
     · exact absurd h (hfree p)
@@ -723,7 +708,7 @@ lemma kempe_degree_le_one_of_isFree (c : PEC G C) {a b : C} [DecidableRel (c.kem
       · exact absurd h' (hfree q)
     · exact absurd h (hfree p)
 
-end PEC
+end z43
 
 end LeanPool.Vizing
 
@@ -751,22 +736,22 @@ open SimpleGraph Finset
 
 namespace LeanPool.Vizing
 
-namespace PEC
+namespace z43
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {C : Type*} [DecidableEq C]
   {G : SimpleGraph V}
 
 /-- `f 0, …, f n` is a fan at `x` for the uncoloured edge `x y`. -/
-structure IsFan (c : PEC G C) (x y : V) (n : ℕ) (f : ℕ → V) : Prop where
+structure z42 (c : z43 G C) (x y : V) (n : ℕ) (f : ℕ → V) : Prop where
   start : f 0 = y
   uncoloured : c.col x y = none
   adj : ∀ i ≤ n, G.Adj x (f i)
   inj : ∀ i ≤ n, ∀ j ≤ n, f i = f j → i = j
-  step : ∀ i < n, ∃ γ, c.col x (f (i + 1)) = some γ ∧ c.IsFree (f i) γ
+  step : ∀ i < n, ∃ γ, c.col x (f (i + 1)) = some γ ∧ c.z40 (f i) γ
 
 omit [DecidableEq V] [DecidableEq C] in
 /-- A fan has at most `Fintype.card V` vertices. -/
-lemma IsFan.length_le {c : PEC G C} {x y : V} {n : ℕ} {f : ℕ → V} (h : c.IsFan x y n f) :
+lemma z42.length_le {c : z43 G C} {x y : V} {n : ℕ} {f : ℕ → V} (h : c.z42 x y n f) :
     n ≤ Fintype.card V := by
   classical
   have hcard : (Finset.range (n + 1)).card ≤ (Finset.univ : Finset V).card := by
@@ -780,8 +765,8 @@ lemma IsFan.length_le {c : PEC G C} {x y : V} {n : ℕ} {f : ℕ → V} (h : c.I
 omit [Fintype V] [DecidableEq V] [DecidableEq C] in
 /-- Rotating a fan: if some colour `b` is free both at `x` and at the last vertex of the fan,
 then the uncoloured edge `x y` can be coloured (after recolouring the fan edges). -/
-lemma fan_rotate (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : PEC G C) (b : C), c.IsFan x y n f →
-    c.IsFree x b → c.IsFree (f n) b → ∃ c' : PEC G C, Extends c c' ∧ c'.col x y ≠ none := by
+lemma z34 (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : z43 G C) (b : C), c.z42 x y n f →
+    c.z40 x b → c.z40 (f n) b → ∃ c' : z43 G C, z38 c c' ∧ c'.col x y ≠ none := by
   classical
   intro n
   induction n with
@@ -789,9 +774,9 @@ lemma fan_rotate (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : PEC G C) (b : C)
     intro c b hf hbx hbn
     have hy : y = f 0 := hf.start.symm
     subst hy
-    refine ⟨c.setEdge b (hf.adj 0 le_rfl) hbx hbn, c.extends_setEdge b (hf.adj 0 le_rfl) hbx hbn,
+    refine ⟨c.z37 b (hf.adj 0 le_rfl) hbx hbn, c.z19 b (hf.adj 0 le_rfl) hbx hbn,
       ?_⟩
-    rw [setEdge_col, updFun_left]
+    rw [z29, z31]
     exact Option.some_ne_none _
   | succ n ih =>
     intro c b hf hbx hbn
@@ -802,13 +787,13 @@ lemma fan_rotate (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : PEC G C) (b : C)
       intro i hi hcon
       have := hf.inj i (by omega) (n + 1) le_rfl hcon
       omega
-    set c1 := c.setEdge b hadj hbx hbn with hc1
+    set c1 := c.z37 b hadj hbx hbn with hc1
     have hcolne : ∀ w u, w ≠ x → w ≠ f (n + 1) → c1.col w u = c.col w u := fun w u hw hw' =>
-      c.setEdge_col_of_ne_left b hadj hbx hbn hw hw' u
+      c.z7 b hadj hbx hbn hw hw' u
     have hcolx : ∀ u, u ≠ f (n + 1) → c1.col x u = c.col x u := by
       intro u hu
-      rw [hc1, setEdge_col]
-      exact updFun_of_ne _ (by
+      rw [hc1, z29]
+      exact z26 _ (by
         rintro (⟨-, h⟩ | ⟨h, -⟩)
         · exact hu h
         · exact hadj.ne h)
@@ -816,7 +801,7 @@ lemma fan_rotate (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : PEC G C) (b : C)
       rintro rfl
       exact hbx _ hγ
     -- the fan of length `n` survives the recolouring of the last fan edge
-    have hfan1 : c1.IsFan x y n f := by
+    have hfan1 : c1.z42 x y n f := by
       refine ⟨hf.start, ?_, fun i hi => hf.adj i (by omega),
         fun i hi j hj hij => hf.inj i (by omega) j (by omega) hij, ?_⟩
       · rw [← hf.start, hcolx (f 0) (hnelast 0 (by omega))]
@@ -827,33 +812,33 @@ lemma fan_rotate (x y : V) (f : ℕ → V) : ∀ (n : ℕ) (c : PEC G C) (b : C)
         refine ⟨δ, ?_, ?_⟩
         · rw [hcolx (f (i + 1)) (hnelast (i + 1) (by omega))]
           exact hδ
-        · rw [hc1, c.isFree_setEdge_of_ne b hadj hbx hbn (hnex i (by omega))
+        · rw [hc1, c.z9 b hadj hbx hbn (hnex i (by omega))
             (hnelast i (by omega)) δ]
           exact hδfree
-    have hγx : c1.IsFree x γ := by
+    have hγx : c1.z40 x γ := by
       intro u hu
       by_cases hcase : u = f (n + 1)
       · subst hcase
-        rw [hc1, setEdge_col, updFun_left] at hu
+        rw [hc1, z29, z31] at hu
         exact hbγ (Option.some_injective _ hu)
       · rw [hcolx u hcase] at hu
         exact hcase (c.col_proper hu hγ)
-    have hγn : c1.IsFree (f n) γ := by
-      rw [hc1, c.isFree_setEdge_of_ne b hadj hbx hbn (hnex n (by omega))
+    have hγn : c1.z40 (f n) γ := by
+      rw [hc1, c.z9 b hadj hbx hbn (hnex n (by omega))
         (hnelast n le_rfl) γ]
       exact hγfree
     obtain ⟨c', hext, hcol'⟩ := ih c1 γ hfan1 hγx hγn
-    exact ⟨c', (c.extends_setEdge b hadj hbx hbn).trans hext, hcol'⟩
+    exact ⟨c', (c.z19 b hadj hbx hbn).trans hext, hcol'⟩
 
 omit [Fintype V] [DecidableEq V] [DecidableEq C] in
 /-- Existence of a maximal fan. -/
-lemma exists_maximal_fan [Finite V] (c : PEC G C) {x y : V}
+lemma z14 [Finite V] (c : z43 G C) {x y : V}
     (hadj : G.Adj x y) (hnone : c.col x y = none) :
-    ∃ (n : ℕ) (f : ℕ → V), c.IsFan x y n f ∧
-      ∀ (m : ℕ) (g : ℕ → V), c.IsFan x y m g → m ≤ n := by
+    ∃ (n : ℕ) (f : ℕ → V), c.z42 x y n f ∧
+      ∀ (m : ℕ) (g : ℕ → V), c.z42 x y m g → m ≤ n := by
   classical
   let : Fintype V := Fintype.ofFinite V
-  set P : ℕ → Prop := fun n => ∃ g : ℕ → V, c.IsFan x y n g with hP
+  set P : ℕ → Prop := fun n => ∃ g : ℕ → V, c.z42 x y n g with hP
   have hP0 : P 0 := by
     refine ⟨fun _ => y, rfl, hnone, fun i _ => hadj, ?_, ?_⟩
     · intro i hi j hj _
@@ -868,7 +853,7 @@ lemma exists_maximal_fan [Finite V] (c : PEC G C) {x y : V}
   push Not at hcon
   exact Nat.findGreatest_is_greatest hcon hg.length_le ⟨g, hg⟩
 
-end PEC
+end z43
 
 end LeanPool.Vizing
 
@@ -895,7 +880,7 @@ open SimpleGraph Finset
 
 namespace LeanPool.Vizing
 
-namespace PEC
+namespace z43
 
 variable {V : Type*} {C : Type*}
   {G : SimpleGraph V}
@@ -906,48 +891,48 @@ variable [DecidableEq C]
 
 /-- A fan survives a Kempe interchange of `a` and `b` (where `a` is free at `x`) up to the first
 index at which the fan edge is coloured `b` and the interchange separates `f i` from `x`. -/
-lemma isFan_kempeSwap (c : PEC G C) {x y : V} {n : ℕ} {f : ℕ → V} (hfan : c.IsFan x y n f)
-    {a b : C} (ha : c.IsFree x a) (w : V) {m : ℕ} (hm : m ≤ n)
+lemma z20 (c : z43 G C) {x y : V} {n : ℕ} {f : ℕ → V} (hfan : c.z42 x y n f)
+    {a b : C} (ha : c.z40 x a) (w : V) {m : ℕ} (hm : m ≤ n)
     (hbreak : ∀ i < m, c.col x (f (i + 1)) = some b →
-      ((c.kempeGraph a b).Reachable w (f i) ↔ (c.kempeGraph a b).Reachable w x)) :
-    (c.kempeSwap a b w).IsFan x y m f := by
+      ((c.z33 a b).Reachable w (f i) ↔ (c.z33 a b).Reachable w x)) :
+    (c.z36 a b w).z42 x y m f := by
   classical
   refine ⟨hfan.start, ?_, fun i hi => hfan.adj i (hi.trans hm),
     fun i hi j hj hij => hfan.inj i (hi.trans hm) j (hj.trans hm) hij, ?_⟩
-  · by_cases hxw : (c.kempeGraph a b).Reachable w x
-    · rw [kempeSwap_col, kempeSwapFun_of_reachable c a b hxw y, hfan.uncoloured]
+  · by_cases hxw : (c.z33 a b).Reachable w x
+    · rw [z23, z5 c a b hxw y, hfan.uncoloured]
       rfl
-    · rw [kempeSwap_col, kempeSwapFun_of_not_reachable c a b hxw y]
+    · rw [z23, z1 c a b hxw y]
       exact hfan.uncoloured
   · intro i hi
     obtain ⟨γ, hγ, hγfree⟩ := hfan.step i (hi.trans_le hm)
     have hγa : γ ≠ a := by
       rintro rfl
       exact ha _ hγ
-    by_cases hxw : (c.kempeGraph a b).Reachable w x
+    by_cases hxw : (c.z33 a b).Reachable w x
     · refine ⟨Equiv.swap a b γ, ?_, ?_⟩
-      · rw [kempeSwap_col, kempeSwapFun_of_reachable c a b hxw (f (i + 1)), hγ]
+      · rw [z23, z5 c a b hxw (f (i + 1)), hγ]
         rfl
-      · by_cases hiw : (c.kempeGraph a b).Reachable w (f i)
-        · rw [isFree_kempeSwap_of_reachable c a b hiw]
+      · by_cases hiw : (c.z33 a b).Reachable w (f i)
+        · rw [z2 c a b hiw]
           simpa using hγfree
         · have hγb : γ ≠ b := by
             rintro rfl
             exact hiw ((hbreak i hi hγ).2 hxw)
-          rw [isFree_kempeSwap_of_not_reachable c a b hiw,
+          rw [z0 c a b hiw,
             Equiv.swap_apply_of_ne_of_ne hγa hγb]
           exact hγfree
     · refine ⟨γ, ?_, ?_⟩
-      · rw [kempeSwap_col, kempeSwapFun_of_not_reachable c a b hxw (f (i + 1))]
+      · rw [z23, z1 c a b hxw (f (i + 1))]
         exact hγ
-      · by_cases hiw : (c.kempeGraph a b).Reachable w (f i)
+      · by_cases hiw : (c.z33 a b).Reachable w (f i)
         · have hγb : γ ≠ b := by
             rintro rfl
             exact hxw ((hbreak i hi hγ).1 hiw)
-          rw [isFree_kempeSwap_of_reachable c a b hiw,
+          rw [z2 c a b hiw,
             Equiv.swap_apply_of_ne_of_ne hγa hγb]
           exact hγfree
-        · rw [isFree_kempeSwap_of_not_reachable c a b hiw]
+        · rw [z0 c a b hiw]
           exact hγfree
 
 end
@@ -955,17 +940,17 @@ end
 variable [Fintype V] [Fintype C]
 
 /-- **Vizing's extension step.** -/
-theorem vizing_step [DecidableRel G.Adj] (c : PEC G C) (hcard : G.maxDegree < Fintype.card C)
+theorem z28 [DecidableRel G.Adj] (c : z43 G C) (hcard : G.maxDegree < Fintype.card C)
     {x y : V} (hadj : G.Adj x y) (hnone : c.col x y = none) :
-    ∃ c' : PEC G C, Extends c c' ∧ c'.col x y ≠ none := by
+    ∃ c' : z43 G C, z38 c c' ∧ c'.col x y ≠ none := by
   classical
-  obtain ⟨n, f, hfan, hmax⟩ := c.exists_maximal_fan hadj hnone
-  obtain ⟨a, ha⟩ := c.exists_free hcard x
-  obtain ⟨b, hb⟩ := c.exists_free hcard (f n)
-  by_cases han : c.IsFree (f n) a
-  · exact fan_rotate x y f n c a hfan ha han
-  by_cases hbx : c.IsFree x b
-  · exact fan_rotate x y f n c b hfan hbx hb
+  obtain ⟨n, f, hfan, hmax⟩ := c.z14 hadj hnone
+  obtain ⟨a, ha⟩ := c.z30 hcard x
+  obtain ⟨b, hb⟩ := c.z30 hcard (f n)
+  by_cases han : c.z40 (f n) a
+  · exact z34 x y f n c a hfan ha han
+  by_cases hbx : c.z40 x b
+  · exact z34 x y f n c b hfan hbx hb
   -- `b` is used at `x`, on an edge of the fan
   obtain ⟨z, hz⟩ : ∃ z, c.col x z = some b := by
     by_contra hcon
@@ -978,7 +963,7 @@ theorem vizing_step [DecidableRel G.Adj] (c : PEC G C) (hcard : G.maxDegree < Fi
     set g : ℕ → V := fun i => if i = n + 1 then z else f i with hg
     have hgi : ∀ i, i ≤ n → g i = f i := fun i hi => if_neg (by omega)
     have hgn1 : g (n + 1) = z := if_pos rfl
-    have hgfan : c.IsFan x y (n + 1) g := by
+    have hgfan : c.z42 x y (n + 1) g := by
       refine ⟨by rw [hgi 0 (by omega)]; exact hfan.start, hfan.uncoloured, ?_, ?_, ?_⟩
       · intro i hi
         rcases Nat.lt_or_ge i (n + 1) with h | h
@@ -1022,7 +1007,7 @@ theorem vizing_step [DecidableRel G.Adj] (c : PEC G C) (hcard : G.maxDegree < Fi
     simp at hz
   obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
   have hbxcol : c.col x (f (j + 1)) = some b := by rw [hiz]; exact hz
-  have hbj : c.IsFree (f j) b := by
+  have hbj : c.z40 (f j) b := by
     obtain ⟨γ, hγ, hγfree⟩ := hfan.step j (by omega)
     have hγb : γ = b := Option.some_injective _ (by rw [← hγ, hbxcol])
     rw [← hγb]
@@ -1033,61 +1018,61 @@ theorem vizing_step [DecidableRel G.Adj] (c : PEC G C) (hcard : G.maxDegree < Fi
     intro h
     have := hfan.inj n le_rfl j (by omega) h
     omega
-  have hdeg2 : ∀ v, (c.kempeGraph a b).degree v ≤ 2 := c.kempe_degree_le_two a b
-  have hdegx : (c.kempeGraph a b).degree x ≤ 1 :=
-    c.kempe_degree_le_one_of_isFree (Or.inl rfl) ha
-  have hdegn : (c.kempeGraph a b).degree (f n) ≤ 1 :=
-    c.kempe_degree_le_one_of_isFree (Or.inr rfl) hb
-  have hdegj : (c.kempeGraph a b).degree (f j) ≤ 1 :=
-    c.kempe_degree_le_one_of_isFree (Or.inr rfl) hbj
-  by_cases hRn : (c.kempeGraph a b).Reachable x (f n)
+  have hdeg2 : ∀ v, (c.z33 a b).degree v ≤ 2 := c.z10 a b
+  have hdegx : (c.z33 a b).degree x ≤ 1 :=
+    c.z3 (Or.inl rfl) ha
+  have hdegn : (c.z33 a b).degree (f n) ≤ 1 :=
+    c.z3 (Or.inr rfl) hb
+  have hdegj : (c.z33 a b).degree (f j) ≤ 1 :=
+    c.z3 (Or.inr rfl) hbj
+  by_cases hRn : (c.z33 a b).Reachable x (f n)
   · -- the Kempe chain from `x` ends at `f n`; interchange on the component of `f j` instead
-    have hRj : ¬ (c.kempeGraph a b).Reachable x (f j) := fun hRj =>
-      no_three_endpoints hdeg2 hxfn hxfj hfnfj hdegx hdegn hdegj hRn hRj
-    have hxnotR : ¬ (c.kempeGraph a b).Reachable (f j) x := fun h => hRj h.symm
-    have hfan2 : (c.kempeSwap a b (f j)).IsFan x y j f := by
-      refine c.isFan_kempeSwap hfan ha (f j) (by omega) ?_
+    have hRj : ¬ (c.z33 a b).Reachable x (f j) := fun hRj =>
+      z13 hdeg2 hxfn hxfj hfnfj hdegx hdegn hdegj hRn hRj
+    have hxnotR : ¬ (c.z33 a b).Reachable (f j) x := fun h => hRj h.symm
+    have hfan2 : (c.z36 a b (f j)).z42 x y j f := by
+      refine c.z20 hfan ha (f j) (by omega) ?_
       intro i' hi' hcol
       exfalso
       have h1 : f (i' + 1) = f (j + 1) := c.col_proper hcol hbxcol
       have h2 := hfan.inj (i' + 1) (by omega) (j + 1) (by omega) h1
       omega
-    have hax : (c.kempeSwap a b (f j)).IsFree x a :=
-      (isFree_kempeSwap_of_not_reachable c a b hxnotR a).2 ha
-    have hajfree : (c.kempeSwap a b (f j)).IsFree (f j) a :=
-      (isFree_kempeSwap_of_reachable c a b (Reachable.refl _) a).2 (by simpa using hbj)
-    obtain ⟨c', hext, hcol'⟩ := fan_rotate x y f j _ a hfan2 hax hajfree
-    exact ⟨c', (c.extends_kempeSwap a b (f j)).trans hext, hcol'⟩
+    have hax : (c.z36 a b (f j)).z40 x a :=
+      (z0 c a b hxnotR a).2 ha
+    have hajfree : (c.z36 a b (f j)).z40 (f j) a :=
+      (z2 c a b (Reachable.refl _) a).2 (by simpa using hbj)
+    obtain ⟨c', hext, hcol'⟩ := z34 x y f j _ a hfan2 hax hajfree
+    exact ⟨c', (c.z17 a b (f j)).trans hext, hcol'⟩
   · -- interchange on the component of `x`
-    have hxR : (c.kempeGraph a b).Reachable x x := Reachable.refl x
-    have hbx1 : (c.kempeSwap a b x).IsFree x b :=
-      (isFree_kempeSwap_of_reachable c a b hxR b).2 (by simpa using ha)
-    by_cases hRj : (c.kempeGraph a b).Reachable x (f j)
-    · have hfan2 : (c.kempeSwap a b x).IsFan x y n f := by
-        refine c.isFan_kempeSwap hfan ha x le_rfl ?_
+    have hxR : (c.z33 a b).Reachable x x := Reachable.refl x
+    have hbx1 : (c.z36 a b x).z40 x b :=
+      (z2 c a b hxR b).2 (by simpa using ha)
+    by_cases hRj : (c.z33 a b).Reachable x (f j)
+    · have hfan2 : (c.z36 a b x).z42 x y n f := by
+        refine c.z20 hfan ha x le_rfl ?_
         intro i' hi' hcol
         have h1 : f (i' + 1) = f (j + 1) := c.col_proper hcol hbxcol
         have h2 := hfan.inj (i' + 1) (by omega) (j + 1) (by omega) h1
         have h3 : i' = j := by omega
         subst h3
         exact ⟨fun _ => hxR, fun _ => hRj⟩
-      have hbn1 : (c.kempeSwap a b x).IsFree (f n) b :=
-        (isFree_kempeSwap_of_not_reachable c a b hRn b).2 hb
-      obtain ⟨c', hext, hcol'⟩ := fan_rotate x y f n _ b hfan2 hbx1 hbn1
-      exact ⟨c', (c.extends_kempeSwap a b x).trans hext, hcol'⟩
-    · have hfan2 : (c.kempeSwap a b x).IsFan x y j f := by
-        refine c.isFan_kempeSwap hfan ha x (by omega) ?_
+      have hbn1 : (c.z36 a b x).z40 (f n) b :=
+        (z0 c a b hRn b).2 hb
+      obtain ⟨c', hext, hcol'⟩ := z34 x y f n _ b hfan2 hbx1 hbn1
+      exact ⟨c', (c.z17 a b x).trans hext, hcol'⟩
+    · have hfan2 : (c.z36 a b x).z42 x y j f := by
+        refine c.z20 hfan ha x (by omega) ?_
         intro i' hi' hcol
         exfalso
         have h1 : f (i' + 1) = f (j + 1) := c.col_proper hcol hbxcol
         have h2 := hfan.inj (i' + 1) (by omega) (j + 1) (by omega) h1
         omega
-      have hbj1 : (c.kempeSwap a b x).IsFree (f j) b :=
-        (isFree_kempeSwap_of_not_reachable c a b hRj b).2 hbj
-      obtain ⟨c', hext, hcol'⟩ := fan_rotate x y f j _ b hfan2 hbx1 hbj1
-      exact ⟨c', (c.extends_kempeSwap a b x).trans hext, hcol'⟩
+      have hbj1 : (c.z36 a b x).z40 (f j) b :=
+        (z0 c a b hRj b).2 hbj
+      obtain ⟨c', hext, hcol'⟩ := z34 x y f j _ b hfan2 hbx1 hbj1
+      exact ⟨c', (c.z17 a b x).trans hext, hcol'⟩
 
-end PEC
+end z43
 
 end LeanPool.Vizing
 
@@ -1115,42 +1100,42 @@ open SimpleGraph Finset
 
 namespace LeanPool.Vizing
 
-namespace PEC
+namespace z43
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {C : Type*} [Fintype C] [DecidableEq C]
   {G : SimpleGraph V}
 
 /-- The colouring that colours nothing. -/
-def empty (G : SimpleGraph V) (C : Type*) : PEC G C where
+def z41 (G : SimpleGraph V) (C : Type*) : z43 G C where
   col := fun _ _ => none
   col_symm := fun _ _ => rfl
   col_adj := by intro u v γ h; exact absurd h (by simp)
   col_proper := by intro u v w γ h; exact absurd h (by simp)
 
 /-- The set of (ordered) uncoloured edges. -/
-noncomputable def uncoloured [DecidableRel G.Adj] (c : PEC G C) : Finset (V × V) :=
+noncomputable def uncoloured [DecidableRel G.Adj] (c : z43 G C) : Finset (V × V) :=
   {p ∈ (Finset.univ : Finset (V × V)) | G.Adj p.1 p.2 ∧ c.col p.1 p.2 = none}
 
 omit [DecidableEq V] [Fintype C] [DecidableEq C] in
-lemma mem_uncoloured [DecidableRel G.Adj] (c : PEC G C) (p : V × V) :
+lemma z21 [DecidableRel G.Adj] (c : z43 G C) (p : V × V) :
     p ∈ c.uncoloured ↔ G.Adj p.1 p.2 ∧ c.col p.1 p.2 = none := by
   classical
   simp [uncoloured]
 
 omit [DecidableEq V] [DecidableEq C] in
 /-- Every graph has a proper edge colouring with more than `Δ` colours. -/
-theorem exists_total [DecidableRel G.Adj] (hcard : G.maxDegree < Fintype.card C) :
-    ∃ c : PEC G C, ∀ u v, G.Adj u v → c.col u v ≠ none := by
+theorem z25 [DecidableRel G.Adj] (hcard : G.maxDegree < Fintype.card C) :
+    ∃ c : z43 G C, ∀ u v, G.Adj u v → c.col u v ≠ none := by
   classical
-  suffices H : ∀ (k : ℕ) (c : PEC G C), c.uncoloured.card ≤ k →
-      ∃ c' : PEC G C, ∀ u v, G.Adj u v → c'.col u v ≠ none by
-    exact H (empty G C).uncoloured.card (empty G C) le_rfl
+  suffices H : ∀ (k : ℕ) (c : z43 G C), c.uncoloured.card ≤ k →
+      ∃ c' : z43 G C, ∀ u v, G.Adj u v → c'.col u v ≠ none by
+    exact H (z41 G C).uncoloured.card (z41 G C) le_rfl
   intro k
   induction k with
   | zero =>
     intro c hk
     refine ⟨c, fun u v huv hcol => ?_⟩
-    have hmem : (u, v) ∈ c.uncoloured := (c.mem_uncoloured (u, v)).2 ⟨huv, hcol⟩
+    have hmem : (u, v) ∈ c.uncoloured := (c.z21 (u, v)).2 ⟨huv, hcol⟩
     have := Finset.card_pos.2 ⟨_, hmem⟩
     omega
   | succ k ih =>
@@ -1159,17 +1144,17 @@ theorem exists_total [DecidableRel G.Adj] (hcard : G.maxDegree < Fintype.card C)
     · exact ⟨c, hall⟩
     · push Not at hall
       obtain ⟨x, y, hadj, hnone⟩ := hall
-      obtain ⟨c1, hext, hc1⟩ := vizing_step c hcard hadj (by simpa using hnone)
+      obtain ⟨c1, hext, hc1⟩ := z28 c hcard hadj (by simpa using hnone)
       refine ih c1 ?_
       have hsub : c1.uncoloured ⊆ c.uncoloured := by
         intro p hp
-        rw [mem_uncoloured] at hp ⊢
+        rw [z21] at hp ⊢
         refine ⟨hp.1, ?_⟩
         by_contra hcon
         exact (hext p.1 p.2 hcon) hp.2
-      have hxy : (x, y) ∈ c.uncoloured := (c.mem_uncoloured (x, y)).2 ⟨hadj, by simpa using hnone⟩
+      have hxy : (x, y) ∈ c.uncoloured := (c.z21 (x, y)).2 ⟨hadj, by simpa using hnone⟩
       have hxy' : (x, y) ∉ c1.uncoloured := by
-        rw [mem_uncoloured]
+        rw [z21]
         rintro ⟨-, h⟩
         exact hc1 h
       have hlt : c1.uncoloured.card < c.uncoloured.card :=
@@ -1179,18 +1164,18 @@ theorem exists_total [DecidableRel G.Adj] (hcard : G.maxDegree < Fintype.card C)
 /- ### From total colourings to colourings of the line graph -/
 
 /-- The optional colour on an unordered pair. -/
-def edgeOption (c : PEC G C) (e : Sym2 V) : Option C :=
+def z32 (c : z43 G C) (e : Sym2 V) : Option C :=
   Sym2.lift ⟨c.col, c.col_symm⟩ e
 
 omit [Fintype V] [DecidableEq V] [Fintype C] [DecidableEq C] in
-@[simp] lemma edgeOption_mk (c : PEC G C) (u v : V) :
-    c.edgeOption s(u, v) = c.col u v := rfl
+@[simp] lemma z24 (c : z43 G C) (u v : V) :
+    c.z32 s(u, v) = c.col u v := rfl
 
 omit [Fintype V] [DecidableEq V] [Fintype C] [DecidableEq C] in
 /-- Totality supplies a colour on every actual edge, even for an empty palette. -/
-lemma edgeOption_ne_none (c : PEC G C)
+lemma z15 (c : z43 G C)
     (htot : ∀ u v, G.Adj u v → c.col u v ≠ none) (e : G.edgeSet) :
-    c.edgeOption e.1 ≠ none := by
+    c.z32 e.1 ≠ none := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.inductionOn with
   | hf u v =>
@@ -1198,44 +1183,44 @@ lemma edgeOption_ne_none (c : PEC G C)
     exact htot u v he
 
 /-- The colour of an actual edge, extracted from totality without a default colour. -/
-noncomputable def edgeColor (c : PEC G C)
+noncomputable def z35 (c : z43 G C)
     (htot : ∀ u v, G.Adj u v → c.col u v ≠ none) (e : G.edgeSet) : C :=
-  Classical.choose (Option.ne_none_iff_exists'.mp (c.edgeOption_ne_none htot e))
+  Classical.choose (Option.ne_none_iff_exists'.mp (c.z15 htot e))
 
 omit [Fintype V] [DecidableEq V] [Fintype C] [DecidableEq C] in
-lemma edgeOption_eq_some_edgeColor (c : PEC G C)
+lemma z4 (c : z43 G C)
     (htot : ∀ u v, G.Adj u v → c.col u v ≠ none) (e : G.edgeSet) :
-    c.edgeOption e.1 = some (c.edgeColor htot e) :=
-  Classical.choose_spec (Option.ne_none_iff_exists'.mp (c.edgeOption_ne_none htot e))
+    c.z32 e.1 = some (c.z35 htot e) :=
+  Classical.choose_spec (Option.ne_none_iff_exists'.mp (c.z15 htot e))
 
 /-- A total proper partial colouring gives a colouring of the line graph. -/
-noncomputable def lineGraphColoring (c : PEC G C)
+noncomputable def z16 (c : z43 G C)
     (htot : ∀ u v, G.Adj u v → c.col u v ≠ none) : (G.lineGraph).Coloring C :=
-  Coloring.mk (c.edgeColor htot) (by
+  Coloring.mk (c.z35 htot) (by
     rintro ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ hadj
     rw [lineGraph_adj_iff_exists] at hadj
     obtain ⟨hne, v, hv₁, hv₂⟩ := hadj
     obtain ⟨u, rfl⟩ := Sym2.mem_iff_exists.1 hv₁
     obtain ⟨w, rfl⟩ := Sym2.mem_iff_exists.1 hv₂
     intro hcol
-    have hγ := c.edgeOption_eq_some_edgeColor htot ⟨s(v, u), he₁⟩
-    have hδ := c.edgeOption_eq_some_edgeColor htot ⟨s(v, w), he₂⟩
-    simp only [edgeOption_mk] at hγ hδ
+    have hγ := c.z4 htot ⟨s(v, u), he₁⟩
+    have hδ := c.z4 htot ⟨s(v, w), he₂⟩
+    simp only [z24] at hγ hδ
     rw [← hcol] at hδ
     have huw : u = w := c.col_proper hγ hδ
     subst huw
     exact hne (Subtype.ext rfl))
 
-end PEC
+end z43
 
 /-- **Vizing's theorem (upper bound)**: the line graph of a finite simple graph `G` is
 `(Δ(G) + 1)`-colourable, i.e. `G` has a proper edge colouring with `Δ(G) + 1` colours. -/
-theorem lineGraph_colorable {V : Type*} [Fintype V] (G : SimpleGraph V)
+theorem z12 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : (G.lineGraph).Colorable (G.maxDegree + 1) := by
   classical
-  obtain ⟨c, hc⟩ := PEC.exists_total (G := G) (C := Fin (G.maxDegree + 1))
+  obtain ⟨c, hc⟩ := z43.z25 (G := G) (C := Fin (G.maxDegree + 1))
     (by simp)
-  exact ⟨c.lineGraphColoring hc⟩
+  exact ⟨c.z16 hc⟩
 
 end LeanPool.Vizing
 
@@ -1245,5 +1230,5 @@ end
 -- Credit: @grp06
 theorem OMA.solution : OMA.R_TotalColoringConjecture_total_coloring_conjecture_variants_molloy_reed_R2.H1 := by
   intro V _ _ G _
-  obtain ⟨c⟩ := LeanPool.Vizing.lineGraph_colorable G
+  obtain ⟨c⟩ := LeanPool.Vizing.z12 G
   exact ⟨c, fun a b hab hv => c.valid (SimpleGraph.lineGraph_adj_iff_exists.mpr ⟨hab, hv⟩)⟩
