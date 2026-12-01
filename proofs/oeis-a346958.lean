@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a346958
-import Mathlib
 
 -- Problem: A346958: a(n) is the minimal number of cubes required to make a void of volume n.
 -- Upstream: formal-conjectures statements/oeis-a346958.lean:0 (declaration OMA.S_oeis_a346958.main)
@@ -23,10 +22,10 @@ The file has three parts.
 
 A nonempty finite `T` in `Z^2` with `b` outside neighbours has `b >= 4` and
 `8 |T| + 4 b <= b^2 + 8`, that is `(b - 2)^2 >= 8 |T| - 4`.
-* Split `T` by the parity of `x + y` into `Te`, `To`. Neighbours of even cells are odd and
-  conversely, so `|T| + b >= max (|To|, |nb Te|) + max (|Te|, |nb To|)`, `nb A` the set of the
+* Split `T` by the parity of `x + y` into `E`, `O`. Neighbours of even cells are odd and
+  conversely, so `|T| + b >= max (|O|, |nb E|) + max (|E|, |nb O|)`, `nb A` the set of the
   four neighbours of the cells of `A`.
-* `sumset_bound`: `|nb A| >= |A| + r + s + 1` with `r`, `s` the numbers of occupied diagonals
+* `ssb`: `|nb A| >= |A| + r + s + 1` with `r`, `s` the numbers of occupied diagonals
   `x + y = const`, `x - y = const`, and `|A| <= r s`; because
   `nb A = (A + {e1, e2}) + {0, -(e1 + e2)}` and each of the two sums adds a cell on every
   diagonal it meets (`shift_gain`, `spread`).
@@ -56,6 +55,30 @@ with `b >= 4`, `8 s z + 4 b <= b^2 + 8` when `s z > 0`. `H2_proof`: under these 
 boundary lies in `B_(m+1)` minus `B_m`. `lower`: the slicing step, which feeds Parts 1 and 2
 through the two statements `H1`, `H2` (kept as definitions; both are proved above).
 -/
+
+namespace OMA.A346958Main
+
+/-- The vertex isoperimetric inequality of `Z^2`: a nonempty finite set `T` with `b` outside
+cells adjacent to it satisfies `b >= 4` and `8 |T| + 4 b <= b^2 + 8`. -/
+def H1 : Prop :=
+  ∀ T : Finset (ℤ × ℤ), T.Nonempty →
+    4 ≤ ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ∧
+    8 * T.card + 4 * ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ≤
+      ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ^ 2 + 8
+
+/-- The sequence inequality: `s z` cells in slice `z`, `n z` cells of the closed neighbourhood in
+slice `z`; the constraints are those produced by slicing and by `H1`. -/
+def H2 : Prop :=
+  ∀ (m L : ℕ) (s n : ℤ → ℕ),
+    (∀ z : ℤ, s z ≠ 0 → -(L : ℤ) < z ∧ z < (L : ℤ)) →
+    (∀ z : ℤ, s (z - 1) ≤ n z) →
+    (∀ z : ℤ, s (z + 1) ≤ n z) →
+    (∀ z : ℤ, 0 < s z → ∃ b : ℕ, 4 ≤ b ∧ 8 * s z + 4 * b ≤ b ^ 2 + 8 ∧ s z + b ≤ n z) →
+    ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), s z = (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) / 3 →
+    (2 * m + 3) * (2 * (m + 1) ^ 2 + 2 * (m + 1) + 3) / 3 ≤
+      ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), n z
+
+end OMA.A346958Main
 
 namespace OMA.A346958H1
 
@@ -159,7 +182,7 @@ theorem mem_nb_abs (A : Finset (ℤ × ℤ)) (q : ℤ × ℤ) :
 
 /-- The neighbours of a nonempty finite set `A` of cells: with `r` occupied diagonals `x + y` and
 `s` occupied diagonals `x - y`, there are at least `|A| + r + s + 1` of them, and `|A| ≤ r s`. -/
-theorem sumset_bound (A : Finset (ℤ × ℤ)) (hA : A.Nonempty) :
+theorem ssb (A : Finset (ℤ × ℤ)) (hA : A.Nonempty) :
     ∃ r s : ℕ, A.card ≤ r * s ∧ A.card + r + s + 1 ≤ (nb A).card := by
   classical
   refine ⟨(A.image (fun p : ℤ × ℤ => p.1 + p.2)).card,
@@ -256,7 +279,7 @@ theorem core1 (c P b : ℤ) (hc : 1 ≤ c) (hP : 2 ≤ P) (hP2 : 4 * c ≤ P ^ 2
     nlinarith [sq_nonneg (c + P - 5),
       mul_nonneg (sub_nonneg.2 hb) (by linarith : (0 : ℤ) ≤ b + (c + P + 1) - 4)]
 
-theorem core2 (a c P P' Bq : ℤ) (_ha : 1 ≤ a) (_hc : 1 ≤ c) (hP' : 2 ≤ P') (hPP : P' ≤ P)
+theorem core2 (a c P P' Bq : ℤ) (hP' : 2 ≤ P') (hPP : P' ≤ P)
     (h1 : 4 * a ≤ P ^ 2) (h2 : 4 * c ≤ P' ^ 2) (hB1 : P + P' ≤ Bq)
     (hB2 : a - c + P - 1 ≤ Bq) : 8 * (a + c) - 4 ≤ Bq ^ 2 := by
   rcases le_or_gt P (P' + 2) with h | h
@@ -296,8 +319,8 @@ theorem arith (a c no ne b : ℕ) (hac : 1 ≤ a + c) (h1 : c ≤ no) (h2 : a �
       obtain ⟨P', p1', p2', p3'⟩ := amgm c r' s' ne hc e1' e2'
       have k : 8 * ((a : ℤ) + c) - 4 ≤ ((b : ℤ) - 2) ^ 2 := by
         rcases le_total P' P with h | h
-        · exact core2 a c P P' (b - 2) (by omega) (by omega) p1' h p2 p2' (by omega) (by omega)
-        · have := core2 c a P' P (b - 2) (by omega) (by omega) p1 h p2' p2 (by omega) (by omega)
+        · exact core2 a c P P' (b - 2) p1' h p2 p2' (by omega) (by omega)
+        · have := core2 c a P' P (b - 2) p1 h p2' p2 (by omega) (by omega)
           linarith
       refine ⟨by omega, ?_⟩
       zify
@@ -305,10 +328,7 @@ theorem arith (a c no ne b : ℕ) (hac : 1 ≤ a + c) (h1 : c ≤ no) (h2 : a �
 
 /-- The vertex isoperimetric inequality of `Z^2` for the l1 metric, in the form of hypothesis
 `OMA.A346958Main.H1` used in Part 3. -/
-theorem H1_proof : ∀ T : Finset (ℤ × ℤ), T.Nonempty →
-    4 ≤ ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ∧
-    8 * T.card + 4 * ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ≤
-      ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ^ 2 + 8 := by
+theorem H1_proof : OMA.A346958Main.H1 := by
   classical
   intro T hT
   have hS : {q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1} = ↑(nb T \ T) := by
@@ -320,11 +340,13 @@ theorem H1_proof : ∀ T : Finset (ℤ × ℤ), T.Nonempty →
   have hN : (T ∪ nb T).card = T.card + (nb T \ T).card := by
     rw [← Finset.card_union_of_disjoint Finset.disjoint_sdiff, Finset.union_sdiff_self_eq_union]
   generalize (nb T \ T).card = b at hN ⊢
-  have hac : (T.filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0)).card +
-      (T.filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0)).card = T.card :=
-    Finset.card_filter_add_card_filter_not _
-  have hsplit : ((T ∪ nb T).filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0)).card +
-      ((T ∪ nb T).filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0)).card = (T ∪ nb T).card :=
+  let P : ℤ × ℤ → Prop := fun p => (p.1 + p.2) % 2 = 0
+  let U : Finset (ℤ × ℤ) := T ∪ nb T
+  have hU : U.card = T.card + b := hN
+  let E : Finset (ℤ × ℤ) := T.filter P
+  let O : Finset (ℤ × ℤ) := T.filter (fun p => ¬ P p)
+  have hac : E.card + O.card = T.card := Finset.card_filter_add_card_filter_not _
+  have hsp : (U.filter P).card + (U.filter (fun p => ¬ P p)).card = U.card :=
     Finset.card_filter_add_card_filter_not _
   have hpar : ∀ (A : Finset (ℤ × ℤ)) (q : ℤ × ℤ), q ∈ nb A →
       ∃ p ∈ A, ((q.1 + q.2) % 2 = 0 ↔ ¬ (p.1 + p.2) % 2 = 0) := by
@@ -333,54 +355,48 @@ theorem H1_proof : ∀ T : Finset (ℤ × ℤ), T.Nonempty →
     obtain ⟨p, hp, h⟩ := hq
     refine ⟨p, hp, ?_⟩
     rcases h with rfl | rfl | rfl | rfl <;> simp <;> omega
-  have hmono : ∀ A : Finset (ℤ × ℤ), A ⊆ T → nb A ⊆ nb T := by
+  have hmn : ∀ A : Finset (ℤ × ℤ), A ⊆ T → nb A ⊆ nb T := by
     intro A hAT q hq
     rw [mem_nb] at hq ⊢
     obtain ⟨p, hp, h⟩ := hq
     exact ⟨p, hAT hp, h⟩
-  have hodd : T.filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0) ∪
-      nb (T.filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0)) ⊆
-      (T ∪ nb T).filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0) := by
+  have ho : O ∪ nb E ⊆ U.filter (fun p => ¬ P p) := by
     intro q hq
     rw [Finset.mem_filter]
     rcases Finset.mem_union.1 hq with h | h
     · rw [Finset.mem_filter] at h
       exact ⟨Finset.mem_union_left _ h.1, h.2⟩
-    · refine ⟨Finset.mem_union_right _ (hmono _ (Finset.filter_subset _ _) h), ?_⟩
+    · refine ⟨Finset.mem_union_right _ (hmn _ (Finset.filter_subset _ _) h), ?_⟩
       obtain ⟨p, hp, hiff⟩ := hpar _ q h
       rw [Finset.mem_filter] at hp
       intro h0
       exact (hiff.1 h0) hp.2
-  have heven : T.filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0) ∪
-      nb (T.filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0)) ⊆
-      (T ∪ nb T).filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0) := by
+  have hv : E ∪ nb O ⊆ U.filter P := by
     intro q hq
     rw [Finset.mem_filter]
     rcases Finset.mem_union.1 hq with h | h
     · rw [Finset.mem_filter] at h
       exact ⟨Finset.mem_union_left _ h.1, h.2⟩
-    · refine ⟨Finset.mem_union_right _ (hmono _ (Finset.filter_subset _ _) h), ?_⟩
+    · refine ⟨Finset.mem_union_right _ (hmn _ (Finset.filter_subset _ _) h), ?_⟩
       obtain ⟨p, hp, hiff⟩ := hpar _ q h
       rw [Finset.mem_filter] at hp
       exact hiff.2 hp.2
-  have c1 := Finset.card_le_card hodd
-  have c2 := Finset.card_le_card heven
-  generalize T.filter (fun p : ℤ × ℤ => (p.1 + p.2) % 2 = 0) = Te at hac c1 c2
-  generalize T.filter (fun p : ℤ × ℤ => ¬ (p.1 + p.2) % 2 = 0) = To at hac c1 c2
-  have d1 : To.card ≤ (To ∪ nb Te).card := Finset.card_le_card Finset.subset_union_left
-  have d2 : (nb Te).card ≤ (To ∪ nb Te).card := Finset.card_le_card Finset.subset_union_right
-  have d3 : Te.card ≤ (Te ∪ nb To).card := Finset.card_le_card Finset.subset_union_left
-  have d4 : (nb To).card ≤ (Te ∪ nb To).card := Finset.card_le_card Finset.subset_union_right
+  have c1 := Finset.card_le_card ho
+  have c2 := Finset.card_le_card hv
   have hpos : 1 ≤ T.card := Finset.card_pos.2 hT
-  have s1 : 0 < Te.card → ∃ r s : ℕ, Te.card ≤ r * s ∧ Te.card + r + s + 1 ≤ (To ∪ nb Te).card := by
+  have d1 : O.card ≤ (O ∪ nb E).card := Finset.card_le_card Finset.subset_union_left
+  have d2 : (nb E).card ≤ (O ∪ nb E).card := Finset.card_le_card Finset.subset_union_right
+  have d3 : E.card ≤ (E ∪ nb O).card := Finset.card_le_card Finset.subset_union_left
+  have d4 : (nb O).card ≤ (E ∪ nb O).card := Finset.card_le_card Finset.subset_union_right
+  have s1 : 0 < E.card → ∃ r s : ℕ, E.card ≤ r * s ∧ E.card + r + s + 1 ≤ (O ∪ nb E).card := by
     intro h
-    obtain ⟨r, s, e1, e2⟩ := sumset_bound Te (Finset.card_pos.1 h)
+    obtain ⟨r, s, e1, e2⟩ := ssb E (Finset.card_pos.1 h)
     exact ⟨r, s, e1, e2.trans d2⟩
-  have s2 : 0 < To.card → ∃ r s : ℕ, To.card ≤ r * s ∧ To.card + r + s + 1 ≤ (Te ∪ nb To).card := by
+  have s2 : 0 < O.card → ∃ r s : ℕ, O.card ≤ r * s ∧ O.card + r + s + 1 ≤ (E ∪ nb O).card := by
     intro h
-    obtain ⟨r, s, e1, e2⟩ := sumset_bound To (Finset.card_pos.1 h)
+    obtain ⟨r, s, e1, e2⟩ := ssb O (Finset.card_pos.1 h)
     exact ⟨r, s, e1, e2.trans d4⟩
-  have fin := arith Te.card To.card (To ∪ nb Te).card (Te ∪ nb To).card b (by omega) d1 d3 s1 s2
+  have fin := arith E.card O.card (O ∪ nb E).card (E ∪ nb O).card b (by omega) d1 d3 s1 s2
     (by omega)
   rw [← hac]
   exact fin
@@ -479,6 +495,8 @@ theorem sig_mono (a b : ℕ) (h : a ≤ b) : 2 * a ^ 2 + 2 * a + 1 ≤ 2 * b ^ 2
   have h2 := Nat.pow_le_pow_left h 2
   omega
 
+theorem sig1 (k : ℕ) : 2 * (k + 1) ^ 2 + 2 * (k + 1) + 1 = 2 * k ^ 2 + 2 * k + 1 + (4 * k + 4) := by ring
+
 /-- One more row: cost `c`, volume `g` at most the cost below it and at most `((c-2)^2+4)/8`. -/
 theorem step (Y W c g : ℕ) (hI : Inv Y W) (hgY : g ≤ Y)
     (hg : g = 0 ∨ (4 ≤ c ∧ 8 * g + 4 * c ≤ c ^ 2 + 8)) : Inv (Y + c) (W + g) := by
@@ -499,25 +517,24 @@ theorem step (Y W c g : ℕ) (hI : Inv Y W) (hgY : g ≤ Y)
           by_contra hcon
           have hk : k + 1 ≤ j + 2 := by omega
           have h1 := sig_mono (k + 1) (j + 2) hk
-          have e1 : 2 * (k + 1) ^ 2 + 2 * (k + 1) + 1 = 2 * k ^ 2 + 2 * k + 1 + (4 * k + 4) := by ring
+          have e1 := sig1 k
           have e2 : 2 * (j + 2) ^ 2 + 2 * (j + 2) + 1 = 2 * j ^ 2 + 2 * j + 1 + (8 * j + 12) := by
             ring
           omega
         refine ⟨k, e', hk1, hk2, ?_⟩
         have hW3 := node_bound j e W he hW
         have hg3 : g ≤ 2 * j ^ 2 + 2 * j + 1 + (4 * j + 4) := by omega
-        have hmono := G_mono (j + 2) k hkj
+        have hmn := G_mono (j + 2) k hkj
         have eq1 : (j + 2) * (2 * (j + 2) ^ 2 + 1) = (j + 1) * (2 * (j + 1) ^ 2 + 1) +
             3 * (2 * j ^ 2 + 2 * j + 1 + (4 * j + 4)) := by ring
         have h3 : 3 * (W + g) ≤ k * (2 * k ^ 2 + 1) := by linarith
         have h4 := Nat.mul_le_mul_left (4 * (k + 1)) h3
-        have eq2 : 4 * (k + 1) * (3 * (W + g)) = 12 * (k + 1) * (W + g) := by ring
         have eq3 : 0 ≤ 3 * e' * (2 * k ^ 2 + 2 * k + 1) := Nat.zero_le _
         linarith
       · -- the next bracket
         obtain ⟨e2, he2⟩ : ∃ e2, e + c = 4 * j + 4 + e2 := ⟨e + c - (4 * j + 4), by omega⟩
         refine ⟨j + 1, e2, ?_, by omega, ?_⟩
-        · have e1 : 2 * (j + 1) ^ 2 + 2 * (j + 1) + 1 = 2 * j ^ 2 + 2 * j + 1 + (4 * j + 4) := by ring
+        · have e1 := sig1 j
           omega
         · have star : (j + 2) * e * (2 * j ^ 2 + 2 * j + 1) + 4 * (j + 1) * (j + 2) * g ≤
               4 * (j + 1) * (j + 2) * (2 * j ^ 2 + 2 * j + 1) +
@@ -569,8 +586,7 @@ theorem inv_le (X W k0 : ℕ) (h : Inv X W) (hX : X ≤ 2 * k0 ^ 2 + 2 * k0 + 1)
       have h2 : k = k0 := by
         by_contra hne
         have h3 := sig_mono (k0 + 1) k (by omega)
-        have e1 : 2 * (k0 + 1) ^ 2 + 2 * (k0 + 1) + 1 = 2 * k0 ^ 2 + 2 * k0 + 1 + (4 * k0 + 4) := by
-          ring
+        have e1 := sig1 k0
         omega
       subst h2
       have he0 : e = 0 := by omega
@@ -593,13 +609,11 @@ theorem inv_mid (X W k0 x : ℕ) (h : Inv X W) (hX : X = 2 * k0 ^ 2 + 2 * k0 + 1
       · have h2 : k = k0 := by
           rcases Nat.lt_trichotomy k k0 with hlt | heq | hgt
           · have h3 := sig_mono (k + 1) k0 hlt
-            have e1 : 2 * (k + 1) ^ 2 + 2 * (k + 1) + 1 = 2 * k ^ 2 + 2 * k + 1 + (4 * k + 4) := by
-              ring
+            have e1 := sig1 k
             omega
           · exact heq
           · have h3 := sig_mono (k0 + 1) k hgt
-            have e1 : 2 * (k0 + 1) ^ 2 + 2 * (k0 + 1) + 1 =
-                2 * k0 ^ 2 + 2 * k0 + 1 + (4 * k0 + 4) := by ring
+            have e1 := sig1 k0
             omega
         subst h2
         have : e = x := by omega
@@ -611,7 +625,7 @@ theorem inv_mid (X W k0 x : ℕ) (h : Inv X W) (hX : X = 2 * k0 ^ 2 + 2 * k0 + 1
       nlinarith [Nat.mul_le_mul_left (4 * (k0 + 1)) this]
 
 /-- Rows `0, ..., k-1` of a profile that starts at `0`. -/
-theorem prefix_inv (u c : ℕ → ℕ) (h0 : u 0 = 0) (hstep : ∀ i, u (i + 1) ≤ u i + c i)
+theorem prefix_inv (u c : ℕ → ℕ) (h0 : u 0 = 0) (hst : ∀ i, u (i + 1) ≤ u i + c i)
     (hrow : ∀ i, u i = 0 ∨ (4 ≤ c i ∧ 8 * u i + 4 * c i ≤ c i ^ 2 + 8)) (k : ℕ) :
     u k ≤ ∑ i ∈ Finset.range k, c i ∧
       Inv (∑ i ∈ Finset.range k, c i) (∑ i ∈ Finset.range k, u i) := by
@@ -619,7 +633,7 @@ theorem prefix_inv (u c : ℕ → ℕ) (h0 : u 0 = 0) (hstep : ∀ i, u (i + 1) 
   | zero => exact ⟨by simp [h0], Or.inl ⟨by simp, by simp⟩⟩
   | succ k ih =>
     rw [Finset.sum_range_succ, Finset.sum_range_succ]
-    exact ⟨by have := hstep k; omega, step _ _ _ _ ih.2 ih.1 (hrow k)⟩
+    exact ⟨by have := hst k; omega, step _ _ _ _ ih.2 ih.1 (hrow k)⟩
 
 theorem cost_mono (t c c' : ℕ) (hc : 4 ≤ c) (hcc : c ≤ c') (h : 8 * t + 4 * c ≤ c ^ 2 + 8) :
     8 * t + 4 * c' ≤ c' ^ 2 + 8 := by
@@ -743,14 +757,7 @@ theorem V_dvd (m : ℕ) : 3 ∣ (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) := by
     exact Dvd.dvd.add ih (Dvd.intro _ rfl)
 
 /-- The sequence inequality, in the form `OMA.A346958Main.H2` used in Part 3. -/
-theorem H2_proof : ∀ (m L : ℕ) (s n : ℤ → ℕ),
-    (∀ z : ℤ, s z ≠ 0 → -(L : ℤ) < z ∧ z < (L : ℤ)) →
-    (∀ z : ℤ, s (z - 1) ≤ n z) →
-    (∀ z : ℤ, s (z + 1) ≤ n z) →
-    (∀ z : ℤ, 0 < s z → ∃ b : ℕ, 4 ≤ b ∧ 8 * s z + 4 * b ≤ b ^ 2 + 8 ∧ s z + b ≤ n z) →
-    ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), s z = (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) / 3 →
-    (2 * m + 3) * (2 * (m + 1) ^ 2 + 2 * (m + 1) + 3) / 3 ≤
-      ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), n z := by
+theorem H2_proof : OMA.A346958Main.H2 := by
   intro m L s n hsupp hdn hup hrow hsum
   have hns : ∀ z, s z ≤ n z := by
     intro z
@@ -834,44 +841,10 @@ namespace OMA.A346958Main
 
 open OMA.S_oeis_a346958
 
-/-- The vertex isoperimetric inequality of `Z^2`: a nonempty finite set `T` with `b` outside
-cells adjacent to it satisfies `b >= 4` and `8 |T| + 4 b <= b^2 + 8`. -/
-def H1 : Prop :=
-  ∀ T : Finset (ℤ × ℤ), T.Nonempty →
-    4 ≤ ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ∧
-    8 * T.card + 4 * ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ≤
-      ({q : ℤ × ℤ | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1}).ncard ^ 2 + 8
-
-/-- The sequence inequality: `s z` cells in slice `z`, `n z` cells of the closed neighbourhood in
-slice `z`; the constraints are those produced by slicing and by `H1`. -/
-def H2 : Prop :=
-  ∀ (m L : ℕ) (s n : ℤ → ℕ),
-    (∀ z : ℤ, s z ≠ 0 → -(L : ℤ) < z ∧ z < (L : ℤ)) →
-    (∀ z : ℤ, s (z - 1) ≤ n z) →
-    (∀ z : ℤ, s (z + 1) ≤ n z) →
-    (∀ z : ℤ, 0 < s z → ∃ b : ℕ, 4 ≤ b ∧ 8 * s z + 4 * b ≤ b ^ 2 + 8 ∧ s z + b ≤ n z) →
-    ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), s z = (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) / 3 →
-    (2 * m + 3) * (2 * (m + 1) ^ 2 + 2 * (m + 1) + 3) / 3 ≤
-      ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), n z
-
--- Arithmetic of `V m`.
-theorem V_id (m : ℕ) : (2 * m + 3) * (2 * (m + 1) ^ 2 + 2 * (m + 1) + 3) =
-    (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) + 3 * (4 * (m + 1) ^ 2 + 2) := by ring
-
-theorem V_dvd (m : ℕ) : 3 ∣ (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) := by
-  induction m with
-  | zero => norm_num
-  | succ k ih =>
-    have h := V_id k
-    have e : (2 * (k + 1) + 1) * (2 * (k + 1) ^ 2 + 2 * (k + 1) + 3) =
-        (2 * k + 1) * (2 * k ^ 2 + 2 * k + 3) + 3 * (4 * (k + 1) ^ 2 + 2) := by ring
-    rw [e]
-    exact Dvd.dvd.add ih (Dvd.intro _ rfl)
-
 theorem V_succ (m : ℕ) : (2 * m + 3) * (2 * (m + 1) ^ 2 + 2 * (m + 1) + 3) / 3 =
     (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) / 3 + (4 * (m + 1) ^ 2 + 2) := by
-  rw [V_id]
-  obtain ⟨c, hc⟩ := V_dvd m
+  rw [OMA.A346958H2.V_id]
+  obtain ⟨c, hc⟩ := OMA.A346958H2.V_dvd m
   rw [hc]
   omega
 
@@ -1095,28 +1068,26 @@ theorem lower (hH1 : H1) (hH2 : H2) (m : ℕ) (S : Finset (ℤ × ℤ × ℤ))
     (hS : S.card = (2 * m + 1) * (2 * m ^ 2 + 2 * m + 3) / 3) :
     4 * (m + 1) ^ 2 + 2 ≤ boundarySize S := by
   classical
-  set K : ℕ := ∑ p ∈ S, (p.1.natAbs + p.2.1.natAbs + p.2.2.natAbs) with hK
-  have hKp : ∀ p ∈ S, p.1.natAbs + p.2.1.natAbs + p.2.2.natAbs ≤ K := fun p hp =>
+  set K : ℕ := ∑ p ∈ S, (p.1.natAbs + p.2.1.natAbs + p.2.2.natAbs)
+  have hkp : ∀ p ∈ S, p.1.natAbs + p.2.1.natAbs + p.2.2.natAbs ≤ K := fun p hp =>
     Finset.single_le_sum (f := fun p : ℤ × ℤ × ℤ => p.1.natAbs + p.2.1.natAbs + p.2.2.natAbs)
       (fun _ _ => Nat.zero_le _) hp
-  set Bd : Set (ℤ × ℤ × ℤ) := {q | q ∉ S ∧ ∃ p ∈ S, Adj p q} with hBd
-  have hBdK : ∀ q ∈ Bd, q.1.natAbs + q.2.1.natAbs + q.2.2.natAbs ≤ K + 1 := by
+  set Bd : Set (ℤ × ℤ × ℤ) := {q | q ∉ S ∧ ∃ p ∈ S, Adj p q}
+  have hbk : ∀ q ∈ Bd, q.1.natAbs + q.2.1.natAbs + q.2.2.natAbs ≤ K + 1 := by
     rintro q ⟨_, p, hp, hadj⟩
-    have := hKp p hp
+    have := hkp p hp
     unfold Adj at hadj
     simp only [← Int.natCast_natAbs] at hadj
     omega
   have hfin : Bd.Finite := by
-    apply Set.Finite.subset (Finset.finite_toSet
-      ((Finset.Icc (-((K + 1 : ℕ) : ℤ)) ((K + 1 : ℕ) : ℤ)) ×ˢ
-        ((Finset.Icc (-((K + 1 : ℕ) : ℤ)) ((K + 1 : ℕ) : ℤ)) ×ˢ
-          (Finset.Icc (-((K + 1 : ℕ) : ℤ)) ((K + 1 : ℕ) : ℤ)))))
+    let I : Finset ℤ := Finset.Icc (-((K + 1 : ℕ) : ℤ)) ((K + 1 : ℕ) : ℤ)
+    apply Set.Finite.subset (Finset.finite_toSet (I ×ˢ (I ×ˢ I)))
     intro q hq
-    have := hBdK q hq
-    simp only [Finset.coe_product, Finset.coe_Icc, Set.mem_prod, Set.mem_Icc]
+    have := hbk q hq
+    simp only [I, Finset.coe_product, Finset.coe_Icc, Set.mem_prod, Set.mem_Icc]
     omega
   set N : Finset (ℤ × ℤ × ℤ) := S ∪ hfin.toFinset with hN
-  have hNmem : ∀ q, q ∈ N ↔ q ∈ S ∨ q ∈ Bd := by
+  have hnm : ∀ q, q ∈ N ↔ q ∈ S ∨ q ∈ Bd := by
     intro q
     rw [hN, Finset.mem_union, Set.Finite.mem_toFinset]
   have hdisj : Disjoint S hfin.toFinset := by
@@ -1124,52 +1095,41 @@ theorem lower (hH1 : H1) (hH2 : H2) (m : ℕ) (S : Finset (ℤ × ℤ × ℤ))
     intro p hp hp'
     rw [Set.Finite.mem_toFinset] at hp'
     exact hp'.1 hp
-  have hNcard : N.card = S.card + boundarySize S := by
+  have hnc : N.card = S.card + boundarySize S := by
     rw [hN, Finset.card_union_of_disjoint hdisj]
     congr 1
     unfold boundarySize
     exact (Set.ncard_eq_toFinset_card Bd hfin).symm
-  set L : ℕ := K + 2 with hL
-  set s : ℤ → ℕ := fun z => (S.filter (fun p => p.2.2 = z)).card with hs
-  set n : ℤ → ℕ := fun z => (N.filter (fun p => p.2.2 = z)).card with hn
+  set L : ℕ := K + 2
+  set s : ℤ → ℕ := fun z => (S.filter (fun p => p.2.2 = z)).card
+  set n : ℤ → ℕ := fun z => (N.filter (fun p => p.2.2 = z)).card
   have h1 : ∀ z : ℤ, s z ≠ 0 → -(L : ℤ) < z ∧ z < (L : ℤ) := by
     intro z hz
     obtain ⟨p, hp⟩ := Finset.card_ne_zero.mp hz
     rw [Finset.mem_filter] at hp
-    have h := hKp p hp.1
+    have h := hkp p hp.1
     have h' := hp.2
     omega
-  have h2 : ∀ z : ℤ, s (z - 1) ≤ n z := by
-    intro z
-    apply Finset.card_le_card_of_injOn (fun p : ℤ × ℤ × ℤ => (p.1, p.2.1, p.2.2 + 1))
+  have hst : ∀ d : ℤ, (d = 1 ∨ d = -1) → ∀ z : ℤ, s (z - d) ≤ n z := by
+    intro d hd z
+    apply Finset.card_le_card_of_injOn (fun p : ℤ × ℤ × ℤ => (p.1, p.2.1, p.2.2 + d))
     · intro p hp
       rw [Finset.mem_coe, Finset.mem_filter] at hp
-      rw [Finset.mem_coe, Finset.mem_filter, hNmem]
+      rw [Finset.mem_coe, Finset.mem_filter, hnm]
       refine ⟨?_, by simp only; omega⟩
-      by_cases hq : (p.1, p.2.1, p.2.2 + 1) ∈ S
+      by_cases hq : (p.1, p.2.1, p.2.2 + d) ∈ S
       · exact Or.inl hq
-      · exact Or.inr ⟨hq, p, hp.1, by simp [Adj]⟩
+      · exact Or.inr ⟨hq, p, hp.1, by rcases hd with rfl | rfl <;> simp [Adj]⟩
     · intro p _ q _ hpq
       simp only [Prod.mk.injEq] at hpq
       exact Prod.ext hpq.1 (Prod.ext hpq.2.1 (by omega))
-  have h3 : ∀ z : ℤ, s (z + 1) ≤ n z := by
-    intro z
-    apply Finset.card_le_card_of_injOn (fun p : ℤ × ℤ × ℤ => (p.1, p.2.1, p.2.2 - 1))
-    · intro p hp
-      rw [Finset.mem_coe, Finset.mem_filter] at hp
-      rw [Finset.mem_coe, Finset.mem_filter, hNmem]
-      refine ⟨?_, by simp only; omega⟩
-      by_cases hq : (p.1, p.2.1, p.2.2 - 1) ∈ S
-      · exact Or.inl hq
-      · exact Or.inr ⟨hq, p, hp.1, by simp [Adj]⟩
-    · intro p _ q _ hpq
-      simp only [Prod.mk.injEq] at hpq
-      exact Prod.ext hpq.1 (Prod.ext hpq.2.1 (by omega))
+  have h2 := hst 1 (Or.inl rfl)
+  have h3 := hst (-1) (Or.inr rfl)
   have h4 : ∀ z : ℤ, 0 < s z →
       ∃ b : ℕ, 4 ≤ b ∧ 8 * s z + 4 * b ≤ b ^ 2 + 8 ∧ s z + b ≤ n z := by
     intro z hz
     set T : Finset (ℤ × ℤ) := (S.filter (fun p => p.2.2 = z)).image (fun p => (p.1, p.2.1)) with hT
-    have hTmem : ∀ t : ℤ × ℤ, t ∈ T ↔ (t.1, t.2, z) ∈ S := by
+    have htm : ∀ t : ℤ × ℤ, t ∈ T ↔ (t.1, t.2, z) ∈ S := by
       intro t
       rw [hT, Finset.mem_image]
       constructor
@@ -1180,7 +1140,7 @@ theorem lower (hH1 : H1) (hH2 : H2) (m : ℕ) (S : Finset (ℤ × ℤ × ℤ))
         exact hp.1
       · intro h
         exact ⟨(t.1, t.2, z), by rw [Finset.mem_filter]; exact ⟨h, rfl⟩, rfl⟩
-    have hTcard : T.card = s z := by
+    have htc : T.card = s z := by
       rw [hT]
       apply Finset.card_image_of_injOn
       intro p hp q hq hpq
@@ -1188,17 +1148,18 @@ theorem lower (hH1 : H1) (hH2 : H2) (m : ℕ) (S : Finset (ℤ × ℤ × ℤ))
       simp only [Prod.mk.injEq] at hpq
       exact Prod.ext hpq.1 (Prod.ext hpq.2 (hp.2.trans hq.2.symm))
     have hTne : T.Nonempty := by
-      rw [← Finset.card_pos, hTcard]
+      rw [← Finset.card_pos, htc]
       exact hz
     obtain ⟨hb4, hbineq⟩ := hH1 T hTne
-    set Bd2 : Set (ℤ × ℤ) := {q | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1} with hBd2
-    have hfin2 : Bd2.Finite := Set.finite_of_ncard_pos (by omega)
-    refine ⟨Bd2.ncard, hb4, by rw [← hTcard]; exact hbineq, ?_⟩
+    set bd2 : Set (ℤ × ℤ) := {q | q ∉ T ∧ ∃ p ∈ T, |p.1 - q.1| + |p.2 - q.2| = 1} with hb2
+    have hf2 : bd2.Finite := Set.finite_of_ncard_pos (by omega)
+    set B3 : Finset (ℤ × ℤ × ℤ) := hf2.toFinset.image (fun q : ℤ × ℤ => (q.1, q.2, z)) with hB3
+    refine ⟨bd2.ncard, hb4, by rw [← htc]; exact hbineq, ?_⟩
     have hsubN : (S.filter (fun p => p.2.2 = z)) ∪
-        hfin2.toFinset.image (fun q : ℤ × ℤ => (q.1, q.2, z)) ⊆ N.filter (fun p => p.2.2 = z) := by
+        B3 ⊆ N.filter (fun p => p.2.2 = z) := by
       intro p hp
       rw [Finset.mem_union] at hp
-      rw [Finset.mem_filter, hNmem]
+      rw [Finset.mem_filter, hnm]
       rcases hp with hp | hp
       · rw [Finset.mem_filter] at hp
         exact ⟨Or.inl hp.1, hp.2⟩
@@ -1206,49 +1167,49 @@ theorem lower (hH1 : H1) (hH2 : H2) (m : ℕ) (S : Finset (ℤ × ℤ × ℤ))
         obtain ⟨q, hq, rfl⟩ := hp
         rw [Set.Finite.mem_toFinset] at hq
         obtain ⟨hqT, t, ht, hadj⟩ := hq
-        refine ⟨Or.inr ⟨?_, (t.1, t.2, z), (hTmem t).1 ht, ?_⟩, rfl⟩
+        refine ⟨Or.inr ⟨?_, (t.1, t.2, z), (htm t).1 ht, ?_⟩, rfl⟩
         · intro h
-          exact hqT ((hTmem q).2 h)
+          exact hqT ((htm q).2 h)
         · simpa [Adj] using hadj
     have hdisj2 : Disjoint (S.filter (fun p => p.2.2 = z))
-        (hfin2.toFinset.image (fun q : ℤ × ℤ => (q.1, q.2, z))) := by
+        (B3) := by
       rw [Finset.disjoint_left]
       intro p hp hp'
-      rw [Finset.mem_image] at hp'
+      rw [hB3, Finset.mem_image] at hp'
       obtain ⟨q, hq, rfl⟩ := hp'
       rw [Set.Finite.mem_toFinset] at hq
       rw [Finset.mem_filter] at hp
-      exact hq.1 ((hTmem q).2 hp.1)
-    have hcard2 : (hfin2.toFinset.image (fun q : ℤ × ℤ => (q.1, q.2, z))).card = Bd2.ncard := by
-      rw [Finset.card_image_of_injective]
-      · exact (Set.ncard_eq_toFinset_card Bd2 hfin2).symm
+      exact hq.1 ((htm q).2 hp.1)
+    have hcard2 : (B3).card = bd2.ncard := by
+      rw [hB3, Finset.card_image_of_injective]
+      · exact (Set.ncard_eq_toFinset_card bd2 hf2).symm
       · intro a b h
         simp only [Prod.mk.injEq] at h
         exact Prod.ext h.1 h.2.1
-    calc s z + Bd2.ncard = ((S.filter (fun p => p.2.2 = z)) ∪
-          hfin2.toFinset.image (fun q : ℤ × ℤ => (q.1, q.2, z))).card := by
+    calc s z + bd2.ncard = ((S.filter (fun p => p.2.2 = z)) ∪
+          B3).card := by
           rw [Finset.card_union_of_disjoint hdisj2, hcard2]
       _ ≤ n z := Finset.card_le_card hsubN
   have hsum_s : ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), s z = S.card := by
     symm
     apply Finset.card_eq_sum_card_fiberwise
     intro p hp
-    have := hKp p hp
+    have := hkp p hp
     simp only [Finset.coe_Icc, Set.mem_Icc]
     omega
   have hsum_n : ∑ z ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), n z = N.card := by
     symm
     apply Finset.card_eq_sum_card_fiberwise
     intro p hp
-    rw [Finset.mem_coe, hNmem] at hp
+    rw [Finset.mem_coe, hnm] at hp
     simp only [Finset.coe_Icc, Set.mem_Icc]
     rcases hp with hp | hp
-    · have := hKp p hp
+    · have := hkp p hp
       omega
-    · have := hBdK p hp
+    · have := hbk p hp
       omega
   have hfinal := hH2 m L s n h1 h2 h3 h4 (by rw [hsum_s, hS])
-  rw [hsum_n, hNcard, hS, V_succ] at hfinal
+  rw [hsum_n, hnc, hS, V_succ] at hfinal
   omega
 
 theorem main : H1 → H2 → type_of% @OMA.S_oeis_a346958.main := by
