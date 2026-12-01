@@ -1,0 +1,306 @@
+import OMAStatements.S_arxiv_2604_00822
+
+/-!
+# Superspecial parameters of the genus-two family with `S_3` symmetry: the `C_3` quotient
+
+Source: R. Ando, S. Harashita, *The Lang-Trotter conjecture on average for genus-2 curves with
+`S_3` reduced automorphism group*, arXiv:2604.00822, Theorem A.
+
+The curve is `C_t : y^2 = x (x - 1) (x - t) (x - (t - 1) / t) (x - 1 / (1 - t))` over `ZMod p`.
+A parameter `t` is admissible when `t ≠ 0`, `t ≠ 1` and `t ^ 2 - t + 1 ≠ 0`.
+
+## What this file proves with no hypothesis
+
+The map `g : t ↦ 1 / (1 - t)` has order three. It sends `t` to `1 / (1 - t)`, then to
+`(t - 1) / t`, then back to `t`.
+
+* `curvePolynomial_rot`: `g` does not change the polynomial of the curve. The three roots
+  `t`, `(t - 1) / t`, `1 / (1 - t)` are only put in a different order.
+* `hasZero_rot`: so `g` keeps the condition that the Cartier-Manin matrix is zero.
+* `rot_admissible`: `g` keeps admissible parameters and has no fixed admissible parameter.
+* `fiber_cases`: the function `s(t) = t + (t - 1) / t + 1 / (1 - t)` takes the same value at
+  two parameters only when they are in the same orbit of `g`. The three numbers in an orbit
+  are the roots of the cubic `x^3 - s x^2 + (s - 3) x + 1`.
+* `card_eq_three_mul_card_orbits`: for each condition that `g` keeps, the number of admissible
+  parameters with the condition is three times the number of values of `s` on them.
+* `three_dvd_superspecialCount`: the count of Theorem A is divisible by three.
+* `superspecialCount_eq`: the count of Theorem A is three times the number of values of `s`
+  on the superspecial admissible parameters.
+
+## The two hypotheses
+
+* `H1` is Proposition 2.6 of the paper (from Ibukiyama, Katsura and Oort) with
+  Proposition 3.3: `C_t` is superspecial exactly when the Legendre curve
+  `y^2 = x (x - 1) (x - L)` with `L = (1 - t) (t + r)^2`, `r^2 = t^2 - t + 1`, is
+  supersingular. This Legendre curve is a quotient of `C_t` by an involution. The two signs
+  of `r` give two quotient curves, and Proposition 3.3 says that they are 3-isogenous, so one
+  sign is sufficient. Supersingular is written as: the coefficient of `x^(p - 1)` in
+  `(x (x - 1) (x - L))^((p - 1) / 2)` is zero. The number `r` can be outside `ZMod p`, so `r`
+  and `L` are in the algebraic closure.
+* `H2` is the class number count for the Legendre quotient curves (Sections 4 to 7 of the
+  paper: Deuring's lifting theorem and the roots modulo `p` of the Hilbert class polynomials
+  of discriminant `-p` and `-3p`). It counts the values of `s` on the admissible parameters
+  with a supersingular quotient curve: `h(-3p) / 2` when `p % 4 = 1`, zero when `p % 12 = 7`,
+  `h(-p)` when `p % 12 = 11`.
+
+`main` proves Theorem A from `H1` and `H2`. `H1` moves the count from the genus-two curve to
+the elliptic curve. `card_eq_three_mul_card_orbits` supplies the factor three. `H2` supplies
+the class numbers.
+-/
+
+namespace OMA.R_arxiv_2604_00822_R1
+
+open OMA.S_arxiv_2604_00822 Polynomial
+
+/-- Propositions 2.6 and 3.3 of the paper: for an admissible parameter `t`, the Cartier-Manin
+matrix of `C_t` is zero exactly when the Hasse invariant of the Legendre curve with parameter
+`(1 - t) (t + r)^2`, `r^2 = t^2 - t + 1`, is zero for one of the two values of `r`. -/
+def H1 : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ t : ZMod p, t ≠ 0 → t ≠ 1 → t ^ 2 - t + 1 ≠ 0 →
+    (HasZeroCartierManinMatrix p t ↔
+      ∃ r : AlgebraicClosure (ZMod p),
+        r ^ 2 = algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) (t ^ 2 - t + 1) ∧
+        (((X : Polynomial (AlgebraicClosure (ZMod p))) * (X - 1) *
+          (X - C ((1 - algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) t) *
+            (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) t + r) ^ 2))) ^ ((p - 1) / 2)).coeff
+          (p - 1) = 0)
+
+/-- The class number count for the Legendre quotient curves. `n` is the number of values of
+`s(t) = t + (t - 1) / t + 1 / (1 - t)` on the admissible parameters `t` for which the Legendre
+curve with parameter `(1 - t) (t + r)^2`, `r^2 = t^2 - t + 1`, is supersingular. -/
+def H2 : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ n : ℕ,
+    n = Nat.card {s : ZMod p // ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧
+      (∃ r : AlgebraicClosure (ZMod p),
+        r ^ 2 = algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) (t ^ 2 - t + 1) ∧
+        (((X : Polynomial (AlgebraicClosure (ZMod p))) * (X - 1) *
+          (X - C ((1 - algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) t) *
+            (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) t + r) ^ 2))) ^ ((p - 1) / 2)).coeff
+          (p - 1) = 0) ∧
+      t + (t - 1) / t + (1 - t)⁻¹ = s} →
+    (p % 4 = 1 → 2 * n = formClassNumber (-3 * (p : ℤ))) ∧
+    (p % 12 = 7 → n = 0) ∧
+    (p % 12 = 11 → n = formClassNumber (-(p : ℤ)))
+
+/-- The map `g : t ↦ 1 / (1 - t)` applied to `1 / (1 - t)`: the two other roots of the curve
+polynomial of `g t` are `t` and `(t - 1) / t`. -/
+theorem rot_formulas {F : Type*} [Field F] (t : F) (ht0 : t ≠ 0) (ht1 : t ≠ 1) :
+    ((1 - t)⁻¹ - 1) / (1 - t)⁻¹ = t ∧ (1 - (1 - t)⁻¹)⁻¹ = (t - 1) / t := by
+  have ht1' : (1 : F) - t ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
+  have hb : (1 - t)⁻¹ * (1 - t) = 1 := inv_mul_cancel₀ ht1'
+  constructor
+  · rw [div_eq_iff (inv_ne_zero ht1')]
+    linear_combination hb
+  · apply inv_eq_of_mul_eq_one_right
+    rw [mul_div_assoc', div_eq_iff ht0]
+    linear_combination hb
+
+/-- `g` keeps admissible parameters, and no admissible parameter is fixed by `g`. -/
+theorem rot_admissible {F : Type*} [Field F] (t : F) (ht0 : t ≠ 0) (ht1 : t ≠ 1)
+    (hN : t ^ 2 - t + 1 ≠ 0) :
+    (1 - t)⁻¹ ≠ 0 ∧ (1 - t)⁻¹ ≠ 1 ∧ (1 - t)⁻¹ ^ 2 - (1 - t)⁻¹ + 1 ≠ 0 ∧ (1 - t)⁻¹ ≠ t := by
+  have ht1' : (1 : F) - t ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
+  have hb : (1 - t)⁻¹ * (1 - t) = 1 := inv_mul_cancel₀ ht1'
+  refine ⟨inv_ne_zero ht1', ?_, ?_, ?_⟩
+  · intro h
+    rw [h, one_mul] at hb
+    exact ht0 (by linear_combination -hb)
+  · intro h
+    apply hN
+    have h2 : ((1 - t)⁻¹ ^ 2 - (1 - t)⁻¹ + 1) * (1 - t) ^ 2 = t ^ 2 - t + 1 := by
+      linear_combination ((1 - t)⁻¹ * (1 - t) + 1 - (1 - t)) * hb
+    rw [h, zero_mul] at h2
+    exact h2.symm
+  · intro h
+    apply hN
+    rw [h] at hb
+    linear_combination -hb
+
+/-- The function `s(t) = t + (t - 1) / t + 1 / (1 - t)` has the same value at `t` and `g t`. -/
+theorem rot_invariant {F : Type*} [Field F] (t : F) (ht0 : t ≠ 0) (ht1 : t ≠ 1) :
+    (1 - t)⁻¹ + ((1 - t)⁻¹ - 1) / (1 - t)⁻¹ + (1 - (1 - t)⁻¹)⁻¹ =
+      t + (t - 1) / t + (1 - t)⁻¹ := by
+  obtain ⟨h1, h2⟩ := rot_formulas t ht0 ht1
+  rw [h1, h2]
+  ring
+
+/-- If `s(x) = s(t)` then `x` is in the orbit of `t`. The proof shows that `x` is a root of
+`(X - t) (X - 1 / (1 - t)) (X - (t - 1) / t) = X^3 - s X^2 + (s - 3) X + 1`. -/
+theorem fiber_cases {F : Type*} [Field F] (t x : F) (ht0 : t ≠ 0) (ht1 : t ≠ 1) (hx0 : x ≠ 0)
+    (hx1 : x ≠ 1)
+    (hs : x + (x - 1) / x + (1 - x)⁻¹ = t + (t - 1) / t + (1 - t)⁻¹) :
+    x = t ∨ x = (1 - t)⁻¹ ∨ x = (t - 1) / t := by
+  have ht1' : (1 : F) - t ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
+  have hx1' : (1 : F) - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx1)
+  have ha : (t - 1) / t * t = t - 1 := div_mul_cancel₀ _ ht0
+  have hb : (1 - t)⁻¹ * (1 - t) = 1 := inv_mul_cancel₀ ht1'
+  have hax : (x - 1) / x * x = x - 1 := div_mul_cancel₀ _ hx0
+  have hbx : (1 - x)⁻¹ * (1 - x) = 1 := inv_mul_cancel₀ hx1'
+  have hab : (t - 1) / t * (1 - t)⁻¹ = (t - 1) / t - 1 := by
+    apply mul_right_cancel₀ ht1'
+    linear_combination ((t - 1) / t) * hb + ha
+  have e1 : (x - t) * (x - (1 - t)⁻¹) * (x - (t - 1) / t) =
+      x ^ 3 - (t + (t - 1) / t + (1 - t)⁻¹) * x ^ 2 +
+        (t + (t - 1) / t + (1 - t)⁻¹ - 3) * x + 1 := by
+    linear_combination x * ha - x * hb + x * hab - t * hab - ha
+  have e2 : x ^ 3 - (x + (x - 1) / x + (1 - x)⁻¹) * x ^ 2 +
+      (x + (x - 1) / x + (1 - x)⁻¹ - 3) * x + 1 = 0 := by
+    linear_combination (1 - x) * hax + x * hbx
+  rw [← hs, e2] at e1
+  rcases mul_eq_zero.mp e1 with h | h
+  · rcases mul_eq_zero.mp h with h | h
+    · exact Or.inl (sub_eq_zero.mp h)
+    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
+  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
+
+/-- `g` does not change the polynomial of the curve. -/
+theorem curvePolynomial_rot (p : ℕ) [Fact p.Prime] (t : ZMod p) (ht0 : t ≠ 0) (ht1 : t ≠ 1) :
+    curvePolynomial p ((1 - t)⁻¹) = curvePolynomial p t := by
+  obtain ⟨h1, h2⟩ := rot_formulas t ht0 ht1
+  unfold curvePolynomial
+  rw [h1, h2]
+  ring
+
+/-- `g` keeps the condition that the Cartier-Manin matrix is zero. -/
+theorem hasZero_rot (p : ℕ) [Fact p.Prime] (t : ZMod p) (ht0 : t ≠ 0) (ht1 : t ≠ 1) :
+    HasZeroCartierManinMatrix p ((1 - t)⁻¹) ↔ HasZeroCartierManinMatrix p t := by
+  unfold HasZeroCartierManinMatrix
+  rw [curvePolynomial_rot p t ht0 ht1]
+
+/-- The cardinality of a subtype, from a finite set with the same elements. -/
+theorem natCard_subtype_eq {α : Type*} (A : Finset α) (P : α → Prop) (h : ∀ x, x ∈ A ↔ P x) :
+    Nat.card {x // P x} = A.card := by
+  have e : {x // P x} ≃ {x // x ∈ A} := Equiv.subtypeEquivRight (fun x => (h x).symm)
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+
+/-- The orbit count. Let `Q` be a condition that `g` keeps. Then the number of admissible
+parameters with `Q` is three times the number of values of `s` on them. -/
+theorem card_eq_three_mul_card_orbits (p : ℕ) [Fact p.Prime] (Q : ZMod p → Prop)
+    (hQ : ∀ t : ZMod p, t ≠ 0 → t ≠ 1 → (Q ((1 - t)⁻¹) ↔ Q t)) :
+    Nat.card {t : ZMod p // t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t} =
+      3 * Nat.card {s : ZMod p // ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t ∧
+        t + (t - 1) / t + (1 - t)⁻¹ = s} := by
+  classical
+  obtain ⟨A, hA⟩ : ∃ A : Finset (ZMod p),
+      ∀ t, t ∈ A ↔ (t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t) :=
+    ⟨Finset.univ.filter (fun t => t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t), fun t => by
+      rw [Finset.mem_filter]
+      exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ t, h⟩⟩⟩
+  obtain ⟨φ, hφ⟩ : ∃ φ : ZMod p → ZMod p, ∀ t, φ t = t + (t - 1) / t + (1 - t)⁻¹ :=
+    ⟨fun t => t + (t - 1) / t + (1 - t)⁻¹, fun _ => rfl⟩
+  have hfib : ∀ s ∈ A.image φ, (A.filter (fun x => φ x = s)).card = 3 := by
+    intro s hs
+    obtain ⟨t, htA, rfl⟩ := Finset.mem_image.mp hs
+    obtain ⟨ht0, ht1, hN, hQt⟩ := (hA t).mp htA
+    obtain ⟨hb0, hb1, hbN, hbt⟩ := rot_admissible t ht0 ht1 hN
+    obtain ⟨-, hf2⟩ := rot_formulas t ht0 ht1
+    obtain ⟨ha0, ha1, haN, hab⟩ := rot_admissible ((1 - t)⁻¹) hb0 hb1 hbN
+    rw [hf2] at ha0 ha1 haN hab
+    have hat : (t - 1) / t ≠ t := by
+      intro h
+      apply hN
+      have ha : (t - 1) / t * t = t - 1 := div_mul_cancel₀ _ ht0
+      rw [h] at ha
+      linear_combination ha
+    have hQb : Q ((1 - t)⁻¹) := (hQ t ht0 ht1).mpr hQt
+    have hQa : Q ((1 - (1 - t)⁻¹)⁻¹) := (hQ _ hb0 hb1).mpr hQb
+    rw [hf2] at hQa
+    have hφb : φ ((1 - t)⁻¹) = φ t := by
+      simp only [hφ]
+      exact rot_invariant t ht0 ht1
+    have hφa' : φ ((1 - (1 - t)⁻¹)⁻¹) = φ ((1 - t)⁻¹) := by
+      simp only [hφ]
+      exact rot_invariant _ hb0 hb1
+    rw [hf2] at hφa'
+    have hφa : φ ((t - 1) / t) = φ t := hφa'.trans hφb
+    have hfiber : A.filter (fun x => φ x = φ t) = {t, (1 - t)⁻¹, (t - 1) / t} := by
+      ext x
+      rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro ⟨hxA, hx⟩
+        obtain ⟨hx0, hx1, -, -⟩ := (hA x).mp hxA
+        simp only [hφ] at hx
+        exact fiber_cases t x ht0 ht1 hx0 hx1 hx
+      · rintro (h | h | h)
+        · rw [h]
+          exact ⟨htA, rfl⟩
+        · rw [h]
+          exact ⟨(hA _).mpr ⟨hb0, hb1, hbN, hQb⟩, hφb⟩
+        · rw [h]
+          exact ⟨(hA _).mpr ⟨ha0, ha1, haN, hQa⟩, hφa⟩
+    rw [hfiber]
+    exact Finset.card_eq_three.mpr
+      ⟨t, (1 - t)⁻¹, (t - 1) / t, Ne.symm hbt, Ne.symm hat, Ne.symm hab, rfl⟩
+  have hcard : A.card = (A.image φ).card * 3 := by
+    rw [Finset.card_eq_sum_card_image φ A]
+    exact Finset.sum_const_nat hfib
+  have hB : ∀ s, s ∈ A.image φ ↔ ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t ∧
+      t + (t - 1) / t + (1 - t)⁻¹ = s := by
+    intro s
+    rw [Finset.mem_image]
+    constructor
+    · rintro ⟨t, htA, hts⟩
+      obtain ⟨h0, h1, hN, hq⟩ := (hA t).mp htA
+      rw [hφ] at hts
+      exact ⟨t, h0, h1, hN, hq, hts⟩
+    · rintro ⟨t, h0, h1, hN, hq, hts⟩
+      refine ⟨t, (hA t).mpr ⟨h0, h1, hN, hq⟩, ?_⟩
+      rw [hφ]
+      exact hts
+  have e1 := natCard_subtype_eq A (fun t => t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t) hA
+  have e2 := natCard_subtype_eq (A.image φ) (fun s => ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧
+    t ^ 2 - t + 1 ≠ 0 ∧ Q t ∧ t + (t - 1) / t + (1 - t)⁻¹ = s) hB
+  exact e1.trans (hcard.trans ((Nat.mul_comm _ _).trans (congrArg (fun n => 3 * n) e2.symm)))
+
+/-- The count of Theorem A is three times the number of values of `s` on the superspecial
+admissible parameters. -/
+theorem superspecialCount_eq (p : ℕ) [Fact p.Prime] :
+    superspecialCount p =
+      3 * Nat.card {s : ZMod p // ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧
+        HasZeroCartierManinMatrix p t ∧ t + (t - 1) / t + (1 - t)⁻¹ = s} :=
+  card_eq_three_mul_card_orbits p (HasZeroCartierManinMatrix p)
+    (fun t ht0 ht1 => hasZero_rot p t ht0 ht1)
+
+/-- The count of Theorem A is divisible by three. -/
+theorem three_dvd_superspecialCount (p : ℕ) [Fact p.Prime] : 3 ∣ superspecialCount p :=
+  ⟨_, superspecialCount_eq p⟩
+
+/-- The number of values of `s` does not change when the condition is replaced by an
+equivalent condition on admissible parameters. -/
+theorem orbit_card_congr (p : ℕ) [Fact p.Prime] (Q Q' : ZMod p → Prop)
+    (h : ∀ t : ZMod p, t ≠ 0 → t ≠ 1 → t ^ 2 - t + 1 ≠ 0 → (Q t ↔ Q' t)) :
+    Nat.card {s : ZMod p // ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q t ∧
+        t + (t - 1) / t + (1 - t)⁻¹ = s} =
+      Nat.card {s : ZMod p // ∃ t : ZMod p, t ≠ 0 ∧ t ≠ 1 ∧ t ^ 2 - t + 1 ≠ 0 ∧ Q' t ∧
+        t + (t - 1) / t + (1 - t)⁻¹ = s} := by
+  apply Nat.card_congr
+  apply Equiv.subtypeEquivRight
+  intro s
+  constructor
+  · rintro ⟨t, h0, h1, hN, hq, hs⟩
+    exact ⟨t, h0, h1, hN, (h t h0 h1 hN).mp hq, hs⟩
+  · rintro ⟨t, h0, h1, hN, hq, hs⟩
+    exact ⟨t, h0, h1, hN, (h t h0 h1 hN).mpr hq, hs⟩
+
+/-- The last step: from `c = 3 n` and the three values of `n` to the three values of `c`. -/
+theorem assemble (c n u v p : ℕ) (hc : c = 3 * n) (ha : p % 4 = 1 → 2 * n = u)
+    (hb : p % 12 = 7 → n = 0) (hd : p % 12 = 11 → n = v) :
+    (p % 4 = 1 → 2 * c = 3 * u) ∧ (p % 12 = 7 → c = 0) ∧ (p % 12 = 11 → c = 3 * v) := by
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · have h3 := ha h
+    omega
+  · have h3 := hb h
+    omega
+  · have h3 := hd h
+    omega
+
+/-- Theorem A from Propositions 2.6 and 3.3 (`H1`) and the class number count for the Legendre
+quotient curves (`H2`). -/
+theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2604_00822.main := by
+  intro h1 h2 p _ hp
+  have hc := orbit_card_congr p _ _ (h1 p hp)
+  obtain ⟨ha, hb, hd⟩ := h2 p hp _ rfl
+  exact assemble _ _ _ _ p ((superspecialCount_eq p).trans (congrArg (fun n => 3 * n) hc))
+    ha hb hd
+
+end OMA.R_arxiv_2604_00822_R1
