@@ -29,15 +29,14 @@ open SimpleGraph Finset
 
 /- ### Section 1: Ordering vertices by degree and basic degree-sequence properties -/
 
-private lemma exists_vertex_ordering {α : Type*} [Fintype α] [DecidableEq α]
+lemma exists_vertex_ordering {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj] :
     ∃ ord : Fin (Fintype.card α) ≃ α,
       ∀ i : Fin (Fintype.card α), G.degree (ord i) = (degreeSequence G).getD i.1 0 := by
   let L : List α := Finset.univ.toList.mergeSort (fun u v => G.degree u ≤ G.degree v)
   have hperm : L.Perm Finset.univ.toList := List.mergeSort_perm _ _
   have hnodup : L.Nodup := hperm.nodup_iff.mpr (Finset.nodup_toList Finset.univ)
-  have hlen : L.length = Fintype.card α := by
-    rw [hperm.length_eq, Finset.length_toList, Finset.card_univ]
+  have hlen : L.length = Fintype.card α := by aesop
   have hsorted : (L.map (fun v => G.degree v)).Pairwise (· ≤ ·) := by
     have hp := List.pairwise_mergeSort (le := fun u v : α => decide (G.degree u ≤ G.degree v))
       (fun a b c hab hbc => by
@@ -47,8 +46,7 @@ private lemma exists_vertex_ordering {α : Type*} [Fintype α] [DecidableEq α]
         simp only [Bool.or_eq_true, decide_eq_true_eq]
         exact le_total _ _)
       Finset.univ.toList
-    rw [List.pairwise_map]
-    exact hp.imp fun h => by simpa using h
+    grind
   have hdeg_eq : L.map (fun v => G.degree v) = degreeSequence G := by
     have hperm_deg : (L.map (fun v => G.degree v)).Perm (degreeSequence G) := by
       have h1 : (L.map (fun v => G.degree v)).Perm (Finset.univ.toList.map (fun v => G.degree v)) :=
@@ -67,20 +65,20 @@ private lemma exists_vertex_ordering {α : Type*} [Fintype α] [DecidableEq α]
     have hfin_eq : (⟨i.1, by omega⟩ : Fin L.length) = ⟨j.1, by omega⟩ :=
       (List.nodup_iff_injective_getElem.mp hnodup)
         (show L[i.1]'(by omega) = L[j.1]'(by omega) from hij)
-    exact Fin.ext (congrArg (Fin.val : Fin L.length → ℕ) hfin_eq)
+    grind
   refine ⟨Equiv.ofBijective f hbij, fun i => ?_⟩
   change G.degree L[i.1] = (degreeSequence G).getD i.1 0
   rw [← hdeg_eq, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem (by rw [List.length_map, hlen]; exact i.2)]
   simp
 
-private lemma degreeSequence_length {α : Type*} [Fintype α] [DecidableEq α]
+lemma degreeSequence_length {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj] :
     (degreeSequence G).length = Fintype.card α := by
   unfold degreeSequence
   rw [Multiset.length_sort, Multiset.card_map, Finset.card_val, Finset.card_univ]
 
-private lemma degreeSequence_count_le {α : Type*} [Fintype α] [DecidableEq α]
+lemma degreeSequence_count_le {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj]
     (h₂ : degreeSequenceMultiplicity G = 2) (x : ℕ) :
     (degreeSequence G).count x ≤ 2 := by
@@ -93,16 +91,14 @@ private lemma degreeSequence_count_le {α : Type*} [Fintype α] [DecidableEq α]
     have hM2 : M = 2 := by
       have h := h₂
       unfold degreeSequenceMultiplicity at h
-      change (List.max? (ds.map (fun d => ds.count d))).getD 0 = 2 at h
-      rw [hmax] at h
-      simpa using h
+      grind
     have hle : ds.count x ≤ M := (List.max?_eq_some_iff.mp hmax).2 _ hmem
     change ds.count x ≤ 2
     omega
   · rw [List.count_eq_zero_of_not_mem hx]
     omega
 
-private lemma card_ge_two_of_mult_two {α : Type*} [Fintype α] [DecidableEq α]
+lemma card_ge_two_of_mult_two {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (h_conn : G.Connected) [DecidableRel G.Adj]
     (h₂ : degreeSequenceMultiplicity G = 2) :
     2 ≤ Fintype.card α := by
@@ -120,7 +116,7 @@ private lemma card_ge_two_of_mult_two {α : Type*} [Fintype α] [DecidableEq α]
     | cons _ _ =>
       simp [hds] at hlen
 
-private lemma degreeSequence_mono {α : Type*} [Fintype α] [DecidableEq α]
+lemma degreeSequence_mono {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj] {i j : ℕ}
     (hij : i ≤ j) (hj : j < Fintype.card α) :
     (degreeSequence G).getD i 0 ≤ (degreeSequence G).getD j 0 := by
@@ -133,15 +129,13 @@ private lemma degreeSequence_mono {α : Type*} [Fintype α] [DecidableEq α]
   · have hp : (degreeSequence G).Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
     exact (List.pairwise_iff_getElem.mp hp) i j hi hj' hlt
 
-private lemma degreeSequence_step {α : Type*} [Fintype α] [DecidableEq α]
+lemma degreeSequence_step {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj]
     (h₂ : degreeSequenceMultiplicity G = 2) {k : ℕ} (hk : k + 2 < Fintype.card α) :
     (degreeSequence G).getD k 0 + 1 ≤ (degreeSequence G).getD (k + 2) 0 := by
   have hle01 := degreeSequence_mono G (show k ≤ k + 1 by omega) (by omega)
   have hle12 := degreeSequence_mono G (show k + 1 ≤ k + 2 by omega) hk
   by_contra hlt
-  have heq02 : (degreeSequence G).getD (k + 2) 0 = (degreeSequence G).getD k 0 := by omega
-  have heq01 : (degreeSequence G).getD (k + 1) 0 = (degreeSequence G).getD k 0 := by omega
   set x := (degreeSequence G).getD k 0
   have hlen : (degreeSequence G).length = Fintype.card α := degreeSequence_length G
   have hcount_ge : 3 ≤ (degreeSequence G).count x := by
@@ -150,20 +144,11 @@ private lemma degreeSequence_step {α : Type*} [Fintype α] [DecidableEq α]
     let i2 : Fin (degreeSequence G).length := ⟨k + 2, by omega⟩
     have hs := List.map_getElem_sublist (l := degreeSequence G)
       (is := [i0, i1, i2]) (by simp [i0, i1, i2])
-    have h0 : (degreeSequence G)[k] = x := by
-      rw [← List.getD_eq_getElem _ _ (show k < (degreeSequence G).length by omega)]
-    have h1 : (degreeSequence G)[k + 1] = x := by
-      rw [← List.getD_eq_getElem _ _ (show k + 1 < (degreeSequence G).length by omega)]
-      exact heq01
-    have h2 : (degreeSequence G)[k + 2] = x := by
-      rw [← List.getD_eq_getElem _ _ (show k + 2 < (degreeSequence G).length by omega)]
-      exact heq02
-    apply List.replicate_sublist_iff.mp
-    simpa [i0, i1, i2, h0, h1, h2] using hs
+    grind
   have hcount_le := degreeSequence_count_le G h₂ x
   omega
 
-private lemma minDegree_eq_getD_zero {α : Type*} [Fintype α] [DecidableEq α]
+lemma minDegree_eq_getD_zero {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (h_conn : G.Connected) [DecidableRel G.Adj] :
     G.minDegree = (degreeSequence G).getD 0 0 := by
   have hpos : 0 < Fintype.card α := Fintype.card_pos_iff.mpr h_conn.nonempty
@@ -179,7 +164,7 @@ private lemma minDegree_eq_getD_zero {α : Type*} [Fintype α] [DecidableEq α]
     exact degreeSequence_mono G (Nat.zero_le _) i.2
   omega
 
-private lemma telescope_excess {a : ℕ → ℕ} {N : ℕ}
+lemma telescope_excess {a : ℕ → ℕ} {N : ℕ}
     (hstep : ∀ k, k + 2 < N → a k + 1 ≤ a (k + 2)) :
     ∀ r k, k + 2 * r < N →
       a (k + 2 * r) = a k + r + ∑ j ∈ Finset.range r, (a (k + 2 * j + 2) - a (k + 2 * j) - 1) := by
@@ -197,7 +182,7 @@ private lemma telescope_excess {a : ℕ → ℕ} {N : ℕ}
     rw [hidx]
     omega
 
-private lemma zero_of_double_sum {δ : ℕ → ℕ} {s t k : ℕ}
+lemma zero_of_double_sum {δ : ℕ → ℕ} {s t k : ℕ}
     (hsum : (∑ i ∈ Finset.range s, ∑ j ∈ Finset.range t, δ (i + 2 * j)) = 0)
     (ht : 0 < t) (hs : 2 ≤ s ∨ t = 1) (hk : k < s + 2 * (t - 1)) : δ k = 0 := by
   by_cases hkS : k < s
@@ -215,7 +200,7 @@ private lemma zero_of_double_sum {δ : ℕ → ℕ} {s t k : ℕ}
 
 /- ### Section 2: Partition degree identity and Mantel's theorem with equality -/
 
-private lemma sum_deg_partition {α : Type*} [Fintype α] [DecidableEq α]
+lemma sum_deg_partition {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj]
     (S T : Finset α) (hdisj : Disjoint S T) (hunion : S ∪ T = Finset.univ) :
     (∑ v ∈ T, G.degree v) + 2 * (G.induce (S : Set α)).edgeFinset.card =
@@ -263,7 +248,7 @@ private lemma sum_deg_partition {α : Type*} [Fintype α] [DecidableEq α]
     simp_rw [hdeg_split, Finset.sum_add_distrib, hind_sum S]
   omega
 
-private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
+lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
     (H : SimpleGraph β) [DecidableRel H.Adj] (hH : H.CliqueFree 3) :
     H.edgeFinset.card ≤ (Fintype.card β) ^ 2 / 4 ∧
       (1 ≤ Fintype.card β → H.edgeFinset.card = (Fintype.card β) ^ 2 / 4 →
@@ -276,9 +261,7 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
       have : IsEmpty β := Fintype.card_eq_zero_iff.mp ht0
       have : H.edgeFinset = ∅ := by
         rw [Finset.eq_empty_iff_forall_notMem]
-        intro e _
-        induction e using Sym2.ind with
-        | _ u _ => exact IsEmpty.elim ‹IsEmpty β› u
+        simp
       simp [this]
     exact ⟨by simp [hE0], fun h => by omega⟩
   have hne : (Finset.univ : Finset β).Nonempty :=
@@ -309,7 +292,7 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
     rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro v hv
     rw [Finset.mem_inter, mem_neighborFinset] at hv
-    exact hA_indep u hu v hv.2 hv.1
+    grind
   have hAB_eq : ∑ u ∈ A, (H.neighborFinset u ∩ B).card =
       ∑ b ∈ B, (H.neighborFinset b ∩ A).card := by
     have h1 : ∀ v : β, ∀ C : Finset β,
@@ -326,15 +309,14 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
   have h2E : 2 * H.edgeFinset.card = 2 * pBA + pBB := by
     rw [← H.sum_degrees_eq_twice_card_edges, ← hunion, Finset.sum_union hdisj]
     simp_rw [hdeg_split, Finset.sum_add_distrib, hAA, zero_add, hAB_eq]
-    change pBA + (pBA + pBB) = 2 * pBA + pBB
-    omega
+    ring
   have hsumB : ∑ b ∈ B, H.degree b = pBA + pBB := by
     simp_rw [hdeg_split, Finset.sum_add_distrib]
     rfl
   have hsumB_le : ∑ b ∈ B, H.degree b ≤ B.card * A.card := by
     calc ∑ b ∈ B, H.degree b
         ≤ ∑ _b ∈ B, H.degree x := Finset.sum_le_sum fun b _ => hx_max b (Finset.mem_univ b)
-      _ = B.card * A.card := by rw [Finset.sum_const, smul_eq_mul, hAcard]
+      _ = B.card * A.card := by simp_all
   have hprod_le : B.card * A.card ≤ (Fintype.card β) ^ 2 / 4 := by
     have h4 : 4 * (B.card * A.card) ≤ (Fintype.card β) ^ 2 := by
       zify at hBcard ⊢
@@ -344,15 +326,13 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
   refine ⟨hE_le, fun _ hE_eq => ?_⟩
   have hpBB0 : pBB = 0 := by omega
   have hsumB_eq : ∑ b ∈ B, H.degree b = B.card * A.card := by omega
-  have hprod_eq : B.card * A.card = (Fintype.card β) ^ 2 / 4 := by omega
   have hB_indep : ∀ b₁ ∈ B, ∀ b₂ ∈ B, ¬ H.Adj b₁ b₂ := by
     intro b₁ hb₁ b₂ hb₂ hadj
     have h0 : (H.neighborFinset b₁ ∩ B).card = 0 :=
       (Finset.sum_eq_zero_iff.mp hpBB0) b₁ hb₁
     have hmem : b₂ ∈ H.neighborFinset b₁ ∩ B :=
       Finset.mem_inter.mpr ⟨(mem_neighborFinset H b₁ b₂).mpr hadj, hb₂⟩
-    have hpos : 0 < (H.neighborFinset b₁ ∩ B).card := Finset.card_pos.mpr ⟨b₂, hmem⟩
-    omega
+    grind
   have hdegB_eq : ∀ b ∈ B, H.degree b = A.card := by
     have hsum_eq' : ∑ b ∈ B, H.degree b = ∑ _b ∈ B, A.card := by
       rw [hsumB_eq, Finset.sum_const, smul_eq_mul]
@@ -374,24 +354,24 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
     have hdiff : (2 : ℤ) * A.card - Fintype.card β ≥ 2 := by omega
     have h4 : 4 * (B.card * A.card) + 4 ≤ (Fintype.card β) ^ 2 := by
       zify at hBcard ⊢
-      nlinarith [sq_nonneg ((2 : ℤ) * A.card - Fintype.card β - 2)]
+      nlinarith
     omega
   have hB_le : B.card ≤ (Fintype.card β + 1) / 2 := by
     by_contra hgt
     have hdiff : (2 : ℤ) * B.card - Fintype.card β ≥ 2 := by omega
     have h4 : 4 * (B.card * A.card) + 4 ≤ (Fintype.card β) ^ 2 := by
       zify at hBcard ⊢
-      nlinarith [sq_nonneg ((2 : ℤ) * B.card - Fintype.card β - 2)]
+      nlinarith
     omega
   refine ⟨A, B, hdisj, hunion, hA_le, hB_le, fun u v => ?_⟩
   constructor
   · intro huv
     have hu : u ∈ A ∨ u ∈ B := by
-      have : u ∈ A ∪ B := by rw [hunion]; exact Finset.mem_univ u
-      exact Finset.mem_union.mp this
+      have : u ∈ A ∪ B := by grind
+      grind
     have hv : v ∈ A ∨ v ∈ B := by
-      have : v ∈ A ∪ B := by rw [hunion]; exact Finset.mem_univ v
-      exact Finset.mem_union.mp this
+      have : v ∈ A ∪ B := by grind
+      grind
     rcases hu with huA | huB <;> rcases hv with hvA | hvB
     · exact absurd huv (hA_indep u huA v hvA)
     · exact Or.inl ⟨huA, hvB⟩
@@ -401,12 +381,12 @@ private lemma mantel_bound_and_eq {β : Type*} [Fintype β] [DecidableEq β]
     · exact (hB_adj_all v hvB u huA).symm
     · exact hB_adj_all u huB v hvA
 
-private lemma cliqueFree_induce {α : Type*} [DecidableEq α]
+lemma cliqueFree_induce {α : Type*} [DecidableEq α]
     (G : SimpleGraph α) {n : ℕ} (h : G.CliqueFree n) (T : Finset α) :
     (G.induce (T : Set α)).CliqueFree n := by
   exact SimpleGraph.CliqueFree.comap ⟨SimpleGraph.Copy.induce G (T : Set α)⟩ h
 
-private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [DecidableEq α]
+lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj] (h₁ : G.CliqueFree 3)
     (S T : Finset α) (hdisj : Disjoint S T) (hunion : S ∪ T = Finset.univ)
     (hT_pos : 1 ≤ T.card)
@@ -420,26 +400,14 @@ private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [Decida
       (by rw [hcardT]; exact heT)
   let A : Finset α := A'.image Subtype.val
   let B : Finset α := B'.image Subtype.val
-  have hA_card : A.card ≤ (T.card + 1) / 2 := by
-    rw [Finset.card_image_of_injective _ Subtype.val_injective]
-    simpa [hcardT] using hA_le
-  have hB_card : B.card ≤ (T.card + 1) / 2 := by
-    rw [Finset.card_image_of_injective _ Subtype.val_injective]
-    simpa [hcardT] using hB_le
-  have hA_sub : A ⊆ T := by
-    intro v hv
-    obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hv
-    exact u.2
-  have hB_sub : B ⊆ T := by
-    intro v hv
-    obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hv
-    exact u.2
+  have hA_card : A.card ≤ (T.card + 1) / 2 := by grind
+  have hB_card : B.card ≤ (T.card + 1) / 2 := by grind
+  have hA_sub : A ⊆ T := by grind
+  have hB_sub : B ⊆ T := by grind
   have hT_split : ∀ v ∈ T, (v ∈ A ∧ v ∉ B) ∨ (v ∈ B ∧ v ∉ A) := by
     intro v hv
     let v' : { x : α // x ∈ T } := ⟨v, hv⟩
-    have hv' : v' ∈ A' ∨ v' ∈ B' := by
-      have : v' ∈ A' ∪ B' := by rw [hAB_union]; exact Finset.mem_univ v'
-      exact Finset.mem_union.mp this
+    have hv' : v' ∈ A' ∨ v' ∈ B' := by simp [hAB_union, Finset.mem_union.mp]
     rcases hv' with hA' | hB'
     · left
       refine ⟨Finset.mem_image.mpr ⟨v', hA', rfl⟩, ?_⟩
@@ -455,22 +423,7 @@ private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [Decida
       have : w' = v' := Subtype.ext hweq
       subst this
       exact Finset.disjoint_left.mp hAB_disj hwA' hB'
-  have hAB_adj' : ∀ u ∈ T, ∀ v ∈ T, G.Adj u v ↔ (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A) := by
-    intro u hu v hv
-    have h := hAB_adj ⟨u, hu⟩ ⟨v, hv⟩
-    have mem_img : ∀ (X' : Finset ↥(T : Set α)) (x : α) (hx : x ∈ T),
-        (⟨x, hx⟩ : ↥(T : Set α)) ∈ X' ↔ x ∈ X'.image Subtype.val := by
-      intro X' x hx
-      refine ⟨fun hX => Finset.mem_image.mpr ⟨⟨x, hx⟩, hX, rfl⟩, fun hX => ?_⟩
-      obtain ⟨w, hw, hweq⟩ := Finset.mem_image.mp hX
-      have : w = ⟨x, hx⟩ := Subtype.ext hweq
-      rwa [← this]
-    have huA : (⟨u, hu⟩ : ↥(T : Set α)) ∈ A' ↔ u ∈ A := mem_img A' u hu
-    have huB : (⟨u, hu⟩ : ↥(T : Set α)) ∈ B' ↔ u ∈ B := mem_img B' u hu
-    have hvA : (⟨v, hv⟩ : ↥(T : Set α)) ∈ A' ↔ v ∈ A := mem_img A' v hv
-    have hvB : (⟨v, hv⟩ : ↥(T : Set α)) ∈ B' ↔ v ∈ B := mem_img B' v hv
-    rw [← huA, ← huB, ← hvA, ← hvB]
-    exact h
+  have hAB_adj' : ∀ u ∈ T, ∀ v ∈ T, G.Adj u v ↔ (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A) := by aesop
   have hS_indep : ∀ u ∈ S, ∀ v ∈ S, ¬ G.Adj u v := by
     intro u hu v hv huv
     have hmem : s((⟨u, hu⟩ : { x : α // x ∈ S }), ⟨v, hv⟩) ∈
@@ -491,23 +444,17 @@ private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [Decida
       else if ∃ a ∈ A, G.Adj v a then 1 else 0
     refine ⟨SimpleGraph.Coloring.mk col ?_⟩
     intro u v huv
-    have hu_ST : u ∈ S ∨ u ∈ T := by
-      have : u ∈ S ∪ T := by rw [hunion]; exact Finset.mem_univ u
-      exact Finset.mem_union.mp this
-    have hv_ST : v ∈ S ∨ v ∈ T := by
-      have : v ∈ S ∪ T := by rw [hunion]; exact Finset.mem_univ v
-      exact Finset.mem_union.mp this
+    have hu_ST : u ∈ S ∨ u ∈ T := by simp [hunion, Finset.mem_union.mp]
+    have hv_ST : v ∈ S ∨ v ∈ T := by simp [hunion, Finset.mem_union.mp]
     rcases hu_ST with huS | huT <;> rcases hv_ST with hvS | hvT
-    · exact absurd huv (hS_indep u huS v hvS)
+    · grind
     · have huA : u ∉ A := fun h => Finset.disjoint_left.mp hdisj huS (hA_sub h)
       have huB : u ∉ B := fun h => Finset.disjoint_left.mp hdisj huS (hB_sub h)
       rcases hT_split v hvT with ⟨hvA, _⟩ | ⟨hvB, hvA⟩
       · have hex : ∃ a ∈ A, G.Adj u a := ⟨v, hvA, huv⟩
         simp only [col, huA, huB, hvA, hex, ↓reduceIte]
         decide
-      · have hno : ¬ ∃ a ∈ A, G.Adj u a := fun hex => hS_not_both u huS ⟨hex, ⟨v, hvB, huv⟩⟩
-        simp only [col, huA, huB, hvA, hvB, hno, ↓reduceIte]
-        decide
+      · grind
     · have hvA : v ∉ A := fun h => Finset.disjoint_left.mp hdisj hvS (hA_sub h)
       have hvB : v ∉ B := fun h => Finset.disjoint_left.mp hdisj hvS (hB_sub h)
       rcases hT_split u huT with ⟨huA, _⟩ | ⟨huB, huA⟩
@@ -517,29 +464,13 @@ private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [Decida
       · have hno : ¬ ∃ a ∈ A, G.Adj v a := fun hex => hS_not_both v hvS ⟨hex, ⟨u, huB, huv.symm⟩⟩
         simp only [col, huA, huB, hvA, hvB, hno, ↓reduceIte]
         decide
-    · rcases (hAB_adj' u huT v hvT).mp huv with ⟨huA, hvB⟩ | ⟨huB, hvA⟩
-      · have hvA : v ∉ A := by
-          rcases hT_split v hvT with ⟨_, h⟩ | ⟨_, h⟩
-          · exact absurd hvB h
-          · exact h
-        simp only [col, huA, hvA, hvB, ↓reduceIte]
-        decide
-      · have huA : u ∉ A := by
-          rcases hT_split u huT with ⟨_, h⟩ | ⟨_, h⟩
-          · exact absurd huB h
-          · exact h
-        simp only [col, huA, huB, hvA, ↓reduceIte]
-        decide
+    · grind
   · intro s hs
     have hnb_sub_T : G.neighborFinset s ⊆ T := by
       intro u hu
       have hsu : G.Adj s u := (mem_neighborFinset G s u).mp hu
-      have hu_ST : u ∈ S ∨ u ∈ T := by
-        have : u ∈ S ∪ T := by rw [hunion]; exact Finset.mem_univ u
-        exact Finset.mem_union.mp this
-      rcases hu_ST with huS | huT
-      · exact absurd hsu (hS_indep s hs u huS)
-      · exact huT
+      have hu_ST : u ∈ S ∨ u ∈ T := by simp [hunion, Finset.mem_union.mp]
+      grind
     by_cases hexA : ∃ a ∈ A, G.Adj s a
     · have hsubA : G.neighborFinset s ⊆ A := by
         intro u hu
@@ -556,7 +487,7 @@ private lemma bipartite_and_S_deg_of_mantel_eq {α : Type*} [Fintype α] [Decida
         · exact huB
       exact le_trans (Finset.card_le_card hsubB) hB_card
 
-private lemma mantel_ineq_induced {α : Type*} [Fintype α] [DecidableEq α]
+lemma mantel_ineq_induced {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) [DecidableRel G.Adj] (h₁ : G.CliqueFree 3) (T : Finset α) :
     (G.induce (T : Set α)).edgeFinset.card ≤ T.card ^ 2 / 4 := by
   have hT_tf : (G.induce (T : Set α)).CliqueFree 3 := cliqueFree_induce G h₁ T
@@ -588,11 +519,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
     Theorem1EFSProof.telescope_excess ha_step
   have hcompact_of_δ : (∀ k, k + 2 < N → δ k = 0) → SimpleGraph.HasCompactdegreeSequence G := by
     intro hδ k hk
-    have h1 := ha_step k hk
-    have h0 := hδ k hk
-    dsimp only [δ] at h0
-    change a (k + 2) = a k + 1
-    omega
+    grind
   have hmin_eq : G.minDegree = a 0 := Theorem1EFSProof.minDegree_eq_getD_zero G h_conn
   have hsplit_setup : ∀ s : ℕ, s ≤ N →
       ∃ S T : Finset α, Disjoint S T ∧ S ∪ T = Finset.univ ∧
@@ -609,24 +536,18 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hvS
       obtain ⟨j, hj, hjeq⟩ := Finset.mem_image.mp hvT
       have hij : j = i := ord.injective hjeq
-      subst hij
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
-      omega
+      grind
     have hunion : S ∪ T = Finset.univ := by
       ext v
       simp only [Finset.mem_union, Finset.mem_univ, iff_true]
       by_cases hlt : (ord.symm v).1 < s
-      · left
-        exact Finset.mem_image.mpr ⟨ord.symm v, by simp [hlt], Equiv.apply_symm_apply _ _⟩
-      · right
-        exact Finset.mem_image.mpr ⟨ord.symm v, by simp [show s ≤ (ord.symm v).1 by omega],
-          Equiv.apply_symm_apply _ _⟩
+      · grind
+      · grind
     have hScard : S.card = s := by
       rw [Finset.card_image_of_injective _ ord.injective, Fin.card_filter_val_lt, min_eq_right hs]
     have hTcard : T.card = N - s := by
       have h := Finset.card_union_of_disjoint hdisj
-      rw [hunion, Finset.card_univ, hScard] at h
-      omega
+      grind
     have hSsum : ∑ v ∈ S, G.degree v = ∑ i ∈ Finset.range s, a i := by
       rw [Finset.sum_image (fun _ _ _ _ h => ord.injective h)]
       refine Finset.sum_bij (fun i _ => i.1)
@@ -655,7 +576,6 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
   have hmod : N = 4 * n ∨ N = 4 * n + 1 ∨ N = 4 * n + 2 ∨ N = 4 * n + 3 := by omega
   rcases hmod with hN0 | hN1 | hN2_case | hN3
   · -- Case N = 4 * n (n ≥ 1)
-    have hn1 : 1 ≤ n := by omega
     obtain ⟨S, T, hdisj, hunion, hScard, hTcard, hSmem, hSsum, hTsum⟩ :=
       hsplit_setup (2 * n) (by omega)
     have hTcard' : T.card = 2 * n := by omega
@@ -663,8 +583,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
     have hmantel := Theorem1EFSProof.mantel_ineq_induced G h₁ T
     have hmantel_val : T.card ^ 2 / 4 = n * n := by
       rw [hTcard']
-      have : (2 * n) ^ 2 = 4 * (n * n) := by ring
-      rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
+      grind
     have hTsum' : ∑ v ∈ T, G.degree v =
         (∑ i ∈ Finset.range (2 * n), a i) + 2 * n * n +
           ∑ i ∈ Finset.range (2 * n), ∑ j ∈ Finset.range n, δ (i + 2 * j) := by
@@ -692,21 +611,14 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
       rw [hmin_eq]
       have htopS_le : a (2 * n - 1) ≤ n := by
         have hmem : ord ⟨2 * n - 1, by omega⟩ ∈ S := hSmem ⟨2 * n - 1, by omega⟩ (by dsimp; omega)
-        have hdeg := hSdeg _ hmem
-        rw [hord ⟨2 * n - 1, by omega⟩, hTcard'] at hdeg
-        change a (2 * n - 1) ≤ (2 * n + 1) / 2 at hdeg
-        omega
+        grind
       have htopS_ge : a 1 + (n - 1) ≤ a (2 * n - 1) := by
-        have ht := htele (n - 1) 1 (by omega)
         have hidx : 1 + 2 * (n - 1) = 2 * n - 1 := by omega
-        rw [hidx] at ht
-        omega
+        grind
       have h01 : a 0 ≤ a 1 := ha_mono 0 1 (by omega) (by omega)
-      have h0pos : 1 ≤ a 0 := ha_pos 0 (by omega)
-      omega
+      grind
     exact ⟨hbip, hmin1, hcompact_of_δ hδ0⟩
   · -- Case N = 4 * n + 1: impossible
-    have hn1 : 1 ≤ n := by omega
     obtain ⟨S, T, hdisj, hunion, hScard, hTcard, _, hSsum, hTsum⟩ :=
       hsplit_setup (2 * n) (by omega)
     have hTcard' : T.card = 2 * n + 1 := by omega
@@ -714,9 +626,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
     have hmantel := Theorem1EFSProof.mantel_ineq_induced G h₁ T
     have hmantel_val : T.card ^ 2 / 4 = n * n + n := by
       rw [hTcard']
-      have : (2 * n + 1) ^ 2 = 4 * (n * n + n) + 1 := by ring
-      rw [this]
-      omega
+      grind
     have hTsum_ge : (∑ i ∈ Finset.range (2 * n), a i) + 2 * n * n + (2 * n + 1) ≤
         ∑ v ∈ T, G.degree v := by
       rw [hTsum, show N - 2 * n = 2 * n + 1 by omega, Finset.sum_range_succ]
@@ -733,9 +643,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
           _ ≤ ∑ i ∈ Finset.range (2 * n), a (i + 2 * n) := Finset.sum_le_sum hterm
       have hlast : 2 * n + 1 ≤ a (2 * n + 2 * n) := by
         have h1 := htele (2 * n) 0 (by omega)
-        rw [show 0 + 2 * (2 * n) = 2 * n + 2 * n by omega] at h1
-        have h0 := ha_pos 0 (by omega)
-        omega
+        grind
       omega
     have hmul : 2 * n * n = 2 * (n * n) := by ring
     rw [hSsum] at hpart
@@ -755,22 +663,15 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
       have hbip : G.IsBipartite := by
         refine ⟨SimpleGraph.Coloring.mk (fun v => Fin.cast hN2eq (ord.symm v)) ?_⟩
         intro u v huv heq
-        have : ord.symm u = ord.symm v := by
-          apply Fin.ext
-          have := congrArg Fin.val heq
-          simpa using this
+        have : ord.symm u = ord.symm v := by simp_all
         exact G.ne_of_adj huv (ord.symm.injective this)
       have hmin1 : G.minDegree = 1 := by
         rw [hmin_eq]
         change (SimpleGraph.degreeSequence G).getD (⟨0, by omega⟩ : Fin N).1 0 = 1
         rw [← hord ⟨0, by omega⟩, hdeg_all]
-      have hcomp : SimpleGraph.HasCompactdegreeSequence G := by
-        intro k hk
-        change k + 2 < N at hk
-        omega
+      have hcomp : SimpleGraph.HasCompactdegreeSequence G := by grind
       exact ⟨hbip, hmin1, hcomp⟩
     · -- Subcase N = 4 * n + 2 with n ≥ 1
-      have hn1 : 1 ≤ n := by omega
       obtain ⟨S, T, hdisj, hunion, hScard, hTcard, hSmem, hSsum, hTsum⟩ :=
         hsplit_setup (2 * n + 1) (by omega)
       have hTcard' : T.card = 2 * n + 1 := by omega
@@ -778,9 +679,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
       have hmantel := Theorem1EFSProof.mantel_ineq_induced G h₁ T
       have hmantel_val : T.card ^ 2 / 4 = n * n + n := by
         rw [hTcard']
-        have : (2 * n + 1) ^ 2 = 4 * (n * n + n) + 1 := by ring
-        rw [this]
-        omega
+        grind
       have hTsum' : ∑ v ∈ T, G.degree v =
           a (2 * n + 1) +
             ((∑ i ∈ Finset.range (2 * n), a i) + 2 * n * (n + 1) +
@@ -816,16 +715,8 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
         rw [hmin_eq]
         have htopS_le : a (2 * n) ≤ n + 1 := by
           have hmem : ord ⟨2 * n, by omega⟩ ∈ S := hSmem ⟨2 * n, by omega⟩ (by dsimp; omega)
-          have hdeg := hSdeg _ hmem
-          rw [hord ⟨2 * n, by omega⟩, hTcard'] at hdeg
-          change a (2 * n) ≤ (2 * n + 1 + 1) / 2 at hdeg
-          omega
-        have htopS_ge : a 0 + n ≤ a (2 * n) := by
-          have ht := htele n 0 (by omega)
-          rw [zero_add] at ht
-          omega
-        have h0pos : 1 ≤ a 0 := ha_pos 0 (by omega)
-        omega
+          grind
+        grind
       exact ⟨hbip, hmin1, hcompact_of_δ hδ0⟩
   · -- Case N = 4 * n + 3
     obtain ⟨S, T, hdisj, hunion, hScard, hTcard, _, hSsum, hTsum⟩ :=
@@ -835,8 +726,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
     have hmantel := Theorem1EFSProof.mantel_ineq_induced G h₁ T
     have hmantel_val : T.card ^ 2 / 4 = (n + 1) * (n + 1) := by
       rw [hTcard']
-      have : (2 * n + 2) ^ 2 = 4 * ((n + 1) * (n + 1)) := by ring
-      rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
+      grind
     have hTsum' : ∑ v ∈ T, G.degree v =
         a (2 * n + 1) +
           ((∑ i ∈ Finset.range (2 * n + 1), a i) + (2 * n + 1) * (n + 1) +
@@ -853,11 +743,7 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
         exact htele (n + 1) i (by omega)
       rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_add_distrib,
         Finset.sum_const, Finset.card_range, smul_eq_mul]
-    have ha_mid : a (2 * n + 1) = a 1 + n + ∑ j ∈ Finset.range n, δ (1 + 2 * j) := by
-      have hidx : 2 * n + 1 = 1 + 2 * n := by ring
-      rw [hidx]
-      exact htele n 1 (by omega)
-    have h1pos : 1 ≤ a 1 := ha_pos 1 (by omega)
+    have ha_mid : a (2 * n + 1) = a 1 + n + ∑ j ∈ Finset.range n, δ (1 + 2 * j) := by grind
     have h01 : a 0 ≤ a 1 := ha_mono 0 1 (by omega) (by omega)
     have h0pos : 1 ≤ a 0 := ha_pos 0 (by omega)
     have halg : (2 * n + 1) * (n + 1) + (n + 1) = 2 * ((n + 1) * (n + 1)) := by ring
@@ -873,7 +759,5 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem1 := by
       exact Theorem1EFSProof.zero_of_double_sum hδ_sum0 (by omega) (by omega) (by omega)
     obtain ⟨hbip, _⟩ := Theorem1EFSProof.bipartite_and_S_deg_of_mantel_eq G h₁ S T
       hdisj hunion (by omega) heS0 heT_eq
-    have hmin1 : G.minDegree = 1 := by
-      rw [hmin_eq]
-      omega
+    have hmin1 : G.minDegree = 1 := by omega
     exact ⟨hbip, hmin1, hcompact_of_δ hδ0⟩
