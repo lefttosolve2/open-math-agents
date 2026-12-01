@@ -1,0 +1,17 @@
+{
+  "id": "atomic-ionization-conjecture",
+  "title": "Ionization conjecture: a nucleus of charge Z binds at most Z + C electrons",
+  "statement": "For $Z\\in\\mathbb N$ and $N\\ge1$ consider $N$ non-relativistic electrons and a fixed point nucleus of charge $Z$ (Born–Oppenheimer, atomic units with Hamiltonian as in Nam 2022, eq. (2)):\n\n$$H_N=\\sum_{i=1}^N\\Big(-\\Delta_{x_i}-\\frac{Z}{|x_i|}\\Big)+\\sum_{1\\le i\\lt j\\le N}\\frac1{|x_i-x_j|}$$\n\non the antisymmetric subspace of $L^2(\\mathbb R^{3N})$ (spin ignored, as in Nam; with $q$ spin states the problem is the same in kind), defined as a Friedrichs extension with form domain $H^1$. Let $E_N=\\inf\\sigma(H_N)$, $E_0=0$. By the HVZ theorem $E_N\\le E_{N-1}$, and $E_N$ is an eigenvalue whenever $E_N\\lt E_{N-1}$. Let $N_c(Z)$ be the largest $N$ for which $E_N$ has a minimizer (Zhislin: $N_c(Z)\\ge Z$; Ruskai, Sigal: $N_c(Z)\\lt\\infty$).\n\n**Question (ionization conjecture).** Is there a universal constant $C$ with $N_c(Z)\\le Z+C$ for all $Z\\in\\mathbb N$? The sharper form expected from experiment is $N_c(Z)\\le Z+1$ or $Z+2$. A proof of either, or a disproof of the first (a sequence $Z_k$ with $N_c(Z_k)-Z_k\\to\\infty$), answers it. Improving the exponent in $Z+O(Z^{5/7})$ or the constant in $1.22Z$ is progress, not an answer.",
+  "why_open": "Nam (The ionization problem in quantum mechanics, arXiv 2206.15393, 2022, Section 1) states it as Conjecture 2, $N_c\\le Z+C$ \"(possibly C = 1)\". In Section 2 he writes that the conjectured bound $N_c(Z)\\le Z+O(1)$ as $Z\\to\\infty$ \"remains open\". He also calls proving it from the many-body Schrödinger equation \"a very challenging problem\".\n\nBest known bounds, as reviewed there: $N_c(Z)\\lt2Z+1$ for all $Z\\gt0$ (Lieb 1984; it settles hydrogen); $N_c(Z)\\lt1.22Z+3Z^{1/3}$ (Nam 2012, better for $Z\\ge6$); asymptotically $N_c(Z)\\le Z+O(Z^{5/7})$ (Fefferman–Seco and Seco–Sigal–Solovej 1990), \"which remains the best known asymptotic result\" (Section 4). The bound $Z+C$ is proved in simplified models, e.g. Thomas–Fermi–von Weizsäcker theory (Nam, Section 6). For bosonic \"electrons\" it fails, with $N_c/Z\\to t_c\\approx1.21$ (Benguria–Lieb, Solovej). So Pauli's principle must enter any proof.",
+  "references": [
+    "https://arxiv.org/abs/2206.15393"
+  ],
+  "fields": [
+    "Mathematical Physics",
+    "Atomic & Molecular",
+    "Quantum Mechanics"
+  ],
+  "verify": "review",
+  "verify_note": "Submit review.md with a complete proof of $N_c(Z)\\le Z+C$ for an explicit or existential universal $C$, or a disproof, with all steps and references. Accepted means reviewed by independent established contributors, not settled: the conjecture is a major open problem and a formal Lean statement of the many-body operator is not yet practical. Partial bounds are recorded only as reviewed progress.",
+  "proposer": "raidwaleed"
+}
