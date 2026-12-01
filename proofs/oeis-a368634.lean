@@ -76,26 +76,6 @@ lemma a_succ (n : ℕ) :
     a (n + 1) = (if Even (n + 1) then 2 else 1) * conv2 a n :=
   a_of_pos (Nat.succ_pos _)
 
-theorem a_1 : a 1 = 1 := by
-  rw [show 1 = 0 + 1 from rfl, a_succ]
-  norm_num [conv2, a_zero]
-
-theorem a_2 : a 2 = 4 := by
-  rw [show 2 = 1 + 1 from rfl, a_succ]
-  norm_num [conv2, Finset.sum_range_succ, a_zero, a_1]
-
-theorem a_3 : a 3 = 9 := by
-  rw [show 3 = 2 + 1 from rfl, a_succ]
-  norm_num [conv2, Finset.sum_range_succ, a_zero, a_1, a_2]
-
-theorem a_4 : a 4 = 52 := by
-  rw [show 4 = 3 + 1 from rfl, a_succ]
-  norm_num [conv2, Finset.sum_range_succ, a_zero, a_1, a_2, a_3]
-
-theorem a_5 : a 5 = 138 := by
-  rw [show 5 = 4 + 1 from rfl, a_succ]
-  norm_num [conv2, Finset.sum_range_succ, a_zero, a_1, a_2, a_3, a_4]
-
 lemma a_succ_mod2_odd (n : ℕ) (h : Odd (n + 1)) :
     (a (n + 1) : ZMod 2) =
       ∑ k ∈ range (n + 1), (a k : ZMod 2) * (a (n - k) : ZMod 2) := by
@@ -217,22 +197,6 @@ $\mathbb{Q}[[x]]$. `rescale (-1)` is the substitution $x\mapsto -x$. -/
 def SatisfiesHanna (F : ℚ⟦X⟧) : Prop :=
   F = 1 + X * ((1 / 2 : ℚ) • ((3 : ℚ) • F ^ 2 - (rescale (-1) F) ^ 2))
 
-lemma rescale_neg_one_eq_subst (F : ℚ⟦X⟧) :
-    rescale (-1) F = subst (-X) F := by
-  simpa using rescale_eq_subst (-1 : ℚ) F
-
-/-- The rescaling formulation is exactly substitution of $-x$ in the original equation. -/
-theorem satisfiesHanna_iff_subst (F : ℚ⟦X⟧) :
-    SatisfiesHanna F ↔
-      F = 1 + X * ((1 / 2 : ℚ) • ((3 : ℚ) • F ^ 2 - (subst (-X) F) ^ 2)) := by
-  simp only [SatisfiesHanna, rescale_neg_one_eq_subst]
-
-/-- The generating function constructed from the natural-number recurrence. -/
-noncomputable def recurrenceSeries : ℚ⟦X⟧ := mk fun n => (a n : ℚ)
-
-lemma coeff_recurrenceSeries (n : ℕ) : coeff n recurrenceSeries = (a n : ℚ) := by
-  simp [recurrenceSeries, coeff_mk]
-
 lemma coeff_sq (F : ℚ⟦X⟧) (n : ℕ) :
     coeff n (F ^ 2) = ∑ k ∈ range (n + 1), coeff k F * coeff (n - k) F := by
   rw [pow_two, coeff_mul]
@@ -281,15 +245,6 @@ theorem satisfiesHanna_iff_coeff (F : ℚ⟦X⟧) :
     | zero => simpa using h0
     | succ n => exact (hs n).trans (coeff_hanna_rhs_succ F n).symm
 
-/-- The old recurrence constructs a solution of the original OEIS equation. -/
-theorem recurrenceSeries_satisfiesHanna : SatisfiesHanna recurrenceSeries := by
-  rw [satisfiesHanna_iff_coeff]
-  constructor
-  · simp [coeff_recurrenceSeries, a_zero]
-  · intro n
-    simp only [coeff_recurrenceSeries, a_succ, conv2, Nat.cast_mul, Nat.cast_sum]
-    split_ifs <;> norm_num
-
 /-- Every rational solution has exactly the coefficients of the old recurrence. -/
 theorem coeff_eq_a_of_satisfiesHanna {F : ℚ⟦X⟧} (hF : SatisfiesHanna F) (n : ℕ) :
     coeff n F = (a n : ℚ) := by
@@ -309,82 +264,6 @@ theorem coeff_eq_a_of_satisfiesHanna {F : ℚ⟦X⟧} (hF : SatisfiesHanna F) (n
       rw [hsum, a_succ, Nat.cast_mul]
       split_ifs <;> norm_num
 
-/-- The equation has a unique solution over the rationals; integrality is a conclusion. -/
-theorem satisfiesHanna_iff_eq_recurrenceSeries (F : ℚ⟦X⟧) :
-    SatisfiesHanna F ↔ F = recurrenceSeries := by
-  constructor
-  · intro hF
-    exact PowerSeries.ext fun n =>
-      (coeff_eq_a_of_satisfiesHanna hF n).trans (coeff_recurrenceSeries n).symm
-  · rintro rfl
-    exact recurrenceSeries_satisfiesHanna
-
-theorem existsUnique_satisfiesHanna : ∃! F : ℚ⟦X⟧, SatisfiesHanna F := by
-  exact ⟨recurrenceSeries, recurrenceSeries_satisfiesHanna,
-    fun F hF => (satisfiesHanna_iff_eq_recurrenceSeries F).mp hF⟩
-
-/-- The sequence defined by the unique solution of the OEIS generating-function equation. -/
-noncomputable def oeisSeries : ℚ⟦X⟧ := existsUnique_satisfiesHanna.exists.choose
-
-theorem oeisSeries_satisfiesHanna : SatisfiesHanna oeisSeries :=
-  existsUnique_satisfiesHanna.exists.choose_spec
-
-/-- Every coefficient of the OEIS-defined series is a natural number. -/
-theorem oeisSeries_coeff_eq_a (n : ℕ) : coeff n oeisSeries = (a n : ℚ) :=
-  coeff_eq_a_of_satisfiesHanna oeisSeries_satisfiesHanna n
-
-/-- Natural-number coefficients of the OEIS-defined series. -/
-noncomputable def oeisCoeff (n : ℕ) : ℕ :=
-  (show ∃ m : ℕ, coeff n oeisSeries = (m : ℚ) from ⟨a n, oeisSeries_coeff_eq_a n⟩).choose
-
-theorem cast_oeisCoeff (n : ℕ) : (oeisCoeff n : ℚ) = coeff n oeisSeries := by
-  exact (Exists.choose_spec (show ∃ m : ℕ, coeff n oeisSeries = (m : ℚ) from
-    ⟨a n, oeisSeries_coeff_eq_a n⟩)).symm
-
-theorem oeisCoeff_eq_a (n : ℕ) : oeisCoeff n = a n := by
-  exact_mod_cast (cast_oeisCoeff n).trans (oeisSeries_coeff_eq_a n)
-
-theorem oeisCoeff_initial :
-    oeisCoeff 0 = 1 ∧ oeisCoeff 1 = 1 ∧ oeisCoeff 2 = 4 ∧
-      oeisCoeff 3 = 9 ∧ oeisCoeff 4 = 52 ∧ oeisCoeff 5 = 138 := by
-  simp [oeisCoeff_eq_a, a_zero, a_1, a_2, a_3, a_4, a_5]
-
-/-- The coefficients of the series defined by the original OEIS equation are odd
-exactly at $n=2^k-1$, including $n=0$. -/
-theorem oeisCoeff_odd_iff_mersenne (n : ℕ) :
-    Odd (oeisCoeff n) ↔ ∃ k : ℕ, n + 1 = 2 ^ k := by
-  rw [oeisCoeff_eq_a]
-  exact a_odd_iff_mersenne n
-
-/-- Hanna's conjecture for the sequence defined by the original generating-function equation:
-$a(n)$ is odd when $n=2^k-1$ for $k\geq0$ and even elsewhere. -/
-theorem oeis_parity (n : ℕ) :
-    (Odd (oeisCoeff n) ↔ ∃ k : ℕ, n = 2 ^ k - 1) ∧
-      (Even (oeisCoeff n) ↔ ¬ ∃ k : ℕ, n = 2 ^ k - 1) := by
-  have ho : Odd (oeisCoeff n) ↔ ∃ k : ℕ, n = 2 ^ k - 1 :=
-    (oeisCoeff_odd_iff_mersenne n).trans (isMersenne_iff_eq_pow_sub_one n)
-  exact ⟨ho, by simpa only [not_odd_iff_even] using not_congr ho⟩
-
-/-- Every solution of the original equation has natural-number coefficients with
-Hanna's parity pattern. No integrality or recurrence hypothesis is assumed. -/
-theorem hanna_parity {F : ℚ⟦X⟧} (hF : SatisfiesHanna F) (n : ℕ) :
-    ∃ m : ℕ, coeff n F = (m : ℚ) ∧ (Odd m ↔ ∃ k : ℕ, n + 1 = 2 ^ k) := by
-  exact ⟨a n, coeff_eq_a_of_satisfiesHanna hF n, a_odd_iff_mersenne n⟩
-
-/-- Every rational series satisfying the source equation, written using literal
-substitution of $-x$, has natural coefficients and exactly Hanna's parity pattern. -/
-theorem original_equation_parity {F : ℚ⟦X⟧}
-    (hF : F = 1 + X * ((1 / 2 : ℚ) • ((3 : ℚ) • F ^ 2 - (subst (-X) F) ^ 2)))
-    (n : ℕ) :
-    ∃ m : ℕ, coeff n F = (m : ℚ) ∧
-      (Odd m ↔ ∃ k : ℕ, n = 2 ^ k - 1) ∧
-      (Even m ↔ ¬ ∃ k : ℕ, n = 2 ^ k - 1) := by
-  have h := (satisfiesHanna_iff_subst F).mpr hF
-  refine ⟨oeisCoeff n, ?_, oeis_parity n⟩
-  rw [oeisCoeff_eq_a]
-  exact coeff_eq_a_of_satisfiesHanna h n
-
-
 end A368634
 
 namespace OeisA368634
@@ -400,14 +279,6 @@ def a : ℕ → ℕ :=
     else
       let b : ℕ → ℕ := fun m => if h : m < n then ih m h else 0
       (if Even n then 2 else 1) * conv2 b (n - 1)
-
-/-- The submitted recurrence is definitionally the proved recurrence. -/
-theorem a_eq_proved (n : ℕ) : a n = A368634.a n := rfl
-
-/-- Hanna's parity conjecture, including index zero. -/
-theorem conjecture (n : ℕ) : Odd (a n) ↔ ∃ k : ℕ, n = 2 ^ k - 1 := by
-  rw [a_eq_proved]
-  exact (A368634.a_odd_iff_mersenne n).trans (A368634.isMersenne_iff_eq_pow_sub_one n)
 
 end OeisA368634
 
