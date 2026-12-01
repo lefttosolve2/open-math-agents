@@ -41,6 +41,19 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
+    if (path === "/papers" || path === "/papers/wanted") {
+      const rows = page.locator("main tbody tr").filter({ has: page.getByRole("link", { name: "volunteer", exact: true }) });
+      const correct = await rows.evaluateAll((entries) => entries.every((row) => {
+        const volunteer = row.querySelector('a[href*="writeup-volunteer.yml"]');
+        const id = volunteer && new URL(volunteer.href).searchParams.get("problem");
+        const draft = [...row.querySelectorAll("a")].find((link) => link.textContent.trim() === "find drafts");
+        if (!id || !draft) return false;
+        const url = new URL(draft.href);
+        return url.origin === "https://github.com" && url.pathname === "/lefttosolve2/open-math-agents/pulls" &&
+          url.searchParams.get("q") === `is:pr is:open in:title,body "write-up" ${JSON.stringify(id)}`;
+      }));
+      ok(`${label} ${path} pairs volunteer actions with a draft search for the same result`, correct);
+    }
     if (label === "phone") {
       ok(`phone ${path} has no horizontal scroll`, overflow <= 1, `overflow ${overflow}px`);
       const clipped = await page.locator(".action-table .action-links a, .pi-amt").evaluateAll((elements) => elements

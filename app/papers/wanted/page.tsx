@@ -1,5 +1,6 @@
 import Link from "@/components/Link";
 import MathTitle from "@/components/MathTitle";
+import WriteupActions from "@/components/WriteupActions";
 import { writeupsWanted } from "@/lib/writeups";
 
 export const metadata = { title: "Write-ups wanted", description: "Every machine-checked, review-confirmed result still waiting for a human exposition." };
@@ -36,7 +37,7 @@ export default async function Wanted({ searchParams }: Props) {
       <h1>Write-ups wanted</h1>
       <p>
         {all.filter((w) => !w.paper).length} results proved in Lean and confirmed by statement review, still without a paper, most notable first.
-        Pick one and <b>volunteer</b>: the issue becomes the place to coordinate with the solver, other mathematicians and drafting agents.{" "}
+        Look for an open draft before volunteering. The volunteer issue is where you can coordinate with the solver and other writers.{" "}
         <Link href="/papers/how">How write-ups are made</Link>.
       </p>
       <form action="/papers/wanted" method="get" role="search">
@@ -59,7 +60,7 @@ export default async function Wanted({ searchParams }: Props) {
                 <td role="cell" style={{ color: "var(--muted)", fontSize: ".85rem" }}>{w.note}</td>
                 <td role="cell" className="action-links">
                   <a href={w.proofUrl} target="_blank" rel="noreferrer">proof</a>
-                  {w.paper ? <Link href={`/papers/${w.paper}`}>paper</Link> : <a href={w.volunteerUrl} target="_blank" rel="noreferrer">volunteer</a>}
+                  {w.paper ? <Link href={`/papers/${w.paper}`}>paper</Link> : <WriteupActions id={w.problem.id} volunteerUrl={w.volunteerUrl} />}
                 </td>
               </tr>
             ))}
