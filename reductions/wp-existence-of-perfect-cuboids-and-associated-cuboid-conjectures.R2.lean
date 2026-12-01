@@ -1484,6 +1484,18 @@ private theorem shared_odd_valuation {x z c r : ℕ} (hx : 0<x) (hz : 0<z) (hr :
     omega
   exact ⟨hit,hr.dvd_of_dvd_pow (fact ▸ dvd_mul_of_dvd_left hit _)⟩
 
+private theorem odd_nonsquare_witness {n : ℕ} (hn : n ≠ 0) (odd : Odd n) (nonsq : ¬IsSquare n) :
+    ∃ r : ℕ, r.Prime ∧ Odd r ∧ r ∣ n ∧ Odd (n.factorization r) := by
+  by_contra none
+  apply nonsq
+  rw [Nat.prod_primeFactors_pow_factorization hn]
+  apply Finset.isSquare_prod
+  intro r hr
+  have d := Nat.dvd_of_mem_primeFactors hr
+  have even : Even (n.factorization r) := Nat.not_odd_iff_even.mp fun o =>
+    none ⟨r,Nat.prime_of_mem_primeFactors hr,odd.of_dvd_nat d,d,o⟩
+  exact even.isSquare_pow r
+
 private theorem odd_leg_difference_witness {U V H : ℕ} (hV : 0<V) (lt : V<U)
     (tri : U^2+V^2=H^2) (odd : Odd (U^2-V^2)) :
     ∃ r : ℕ, r.Prime ∧ Odd r ∧ r ∣ U^2-V^2 ∧ Odd ((U^2-V^2).factorization r) := by
@@ -1501,15 +1513,7 @@ private theorem odd_leg_difference_witness {U V H : ℕ} (hV : 0<V) (lt : V<U)
     have h0 : H ≠ 0 := by rintro rfl; simp at tri; omega
     exact FermatDescent.not_F (x := (U:ℤ)) (y := (V:ℤ)) (z := ((H*W:ℕ):ℤ))
       (by exact_mod_cast hV.ne') (by exact_mod_cast (mul_ne_zero h0 w0)) (by exact_mod_cast prod)
-  by_contra none
-  apply nonsq
-  rw [Nat.prod_primeFactors_pow_factorization hn]
-  apply Finset.isSquare_prod
-  intro r hr
-  have d := Nat.dvd_of_mem_primeFactors hr
-  have even : Even (n.factorization r) := Nat.not_odd_iff_even.mp fun o =>
-    none ⟨r,Nat.prime_of_mem_primeFactors hr,odd.of_dvd_nat d,d,o⟩
-  exact even.isSquare_pow r
+  exact odd_nonsquare_witness hn odd nonsq
 
 /-- The coordinates of a primitive positive circle point determine coprime
 Euclidean parameters. The larger parameter is recorded first. -/
@@ -1637,7 +1641,7 @@ theorem remove_prime_power_from_circle {p k A B q : ℕ} {U V : ℤ} (hp : p.Pri
 
 private theorem obstruct_circle_composition {q r A U V x y : ℕ} {u v : ℤ} (hq : q.Prime)
     (oq : q ≠ 2) (pr : r.Prime) (ro : Odd r) (rq : r ≠ q) (qA : ¬q ∣ A) (rA : r ∣ A) (rx : r ∣ x)
-    (rU : ¬r ∣ U) (rV : ¬r ∣ V) (lt : V<U) (diff : ¬2 ∣ x → ¬r ∣ U^2-V^2)
+    (rU : ¬r ∣ U) (rV : ¬r ∣ V) (diff : ¬2 ∣ x → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)
     (hx : 0<x) (hy : 0<y) (co : x.gcd y=1) (tri : x^2+y^2=(q^2)^2)
     (ea : (A:ℤ)=(U:ℤ)*u+(V:ℤ)*v) (uv : u^2+v^2=(q:ℤ)^2) : False := by
   letI : Fact r.Prime := ⟨pr⟩
@@ -1693,8 +1697,9 @@ private theorem obstruct_circle_composition {q r A U V x y : ℕ} {u v : ℤ} (h
     rw [s] at sqr
     have eq := mul_right_cancel₀ (pow_ne_zero 2 vn) sqr
     apply diff even
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    rw [Nat.cast_sub (Nat.pow_le_pow_left lt.le 2),Nat.cast_pow,Nat.cast_pow,eq,sub_self]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    push_cast
+    rw [eq,sub_self]
 
 private theorem prime_circle_primitive {p k x y : ℕ} (hp : p.Prime) (hk : 0<k) (px : ¬p ∣ x)
     (tri : x^2+y^2=(p^k)^2) : x.gcd y=1 ∧ 0<y := by
@@ -1718,8 +1723,8 @@ private theorem exclude_edge_from_witness {p q i t m a b c : ℕ} (hp : p.Prime)
     (ht : 0<t) (hm : 0 < m) (parts : i=t+m) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (dc : p^t ∣ c)
     (exactc : ¬p^(t+1) ∣ c) (qa : ¬q ∣ a) (qb : ¬q ∣ b) (hg : a^2+b^2+c^2=(p^i*q)^2)
     (witness : ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^i)^2)^2 →
-      ∃ U V r : ℕ, 0<V ∧ V<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
-        Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬r ∣ U^2-V^2)) : False := by
+      ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
+        Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
   have g : a^2+b^2+c^2=(p^i*q^1)^2 := by simpa using hg
   have q4 := diagonal_prime_mod_four hq hp box (by simpa [mul_comm] using g : a^2+b^2+c^2=(q^1*p^i)^2)
   have p4 := diagonal_prime_mod_four hp hq box g
@@ -1737,7 +1742,7 @@ private theorem exclude_edge_from_witness {p q i t m a b c : ℕ} (hp : p.Prime)
     exact hp.not_dvd_one (x1 ▸ px)
   have qx := prime_circle_unit hq (by decide) co tri
   have zw := prime_circle_primitive (k := i*2) hp (by omega) pz (by simpa only [pow_mul] using nw)
-  obtain ⟨U,V,r,hV,lt,coU,uv,pr,ro,oval,rU,rV,diff⟩ := witness z w hz zw.2 zw.1 nw
+  obtain ⟨U,V,r,hV,hU,coU,uv,pr,ro,oval,rU,rV,diff⟩ := witness z w hz zw.2 zw.1 nw
   obtain ⟨rx,rc⟩ := shared_odd_valuation hx hz pr fact oval
   have rq : r ≠ q := fun e => qx (e ▸ rx)
   have rp : r ≠ p := by
@@ -1756,12 +1761,16 @@ private theorem exclude_edge_from_witness {p q i t m a b c : ℕ} (hp : p.Prime)
     have ps : ¬p ∣ S := fun h => pA (es ▸ dvd_mul_of_dvd_right h _)
     have rs := (pr.dvd_mul.mp (es ▸ rA : r ∣ q*S)).resolve_left (fun h => rq ((Nat.prime_dvd_prime_iff_eq pr hq).mp h))
     have positive := Nat.pos_of_mul_pos_left (es ▸ Nat.pos_of_mul_pos_left (ea ▸ box.2.2.1) : 0<q*S)
-    have legs := prime_power_leg_pair_unique hp op ps pu positive (prime_circle_primitive hp hm ps st).2 (hV.trans lt) hV st uv
+    have legs := prime_power_leg_pair_unique hp op ps pu positive (prime_circle_primitive hp hm ps st).2 hU hV st uv
     exact legs.elim (fun h => rU (h.1 ▸ rs)) (fun h => rV (h.1 ▸ rs))
   · obtain ⟨u,v,lin,norm⟩ := remove_prime_power_from_circle (U := (U:ℤ)) (V := (V:ℤ)) hp op (by exact_mod_cast pu)
       pA (by exact_mod_cast uv) ab
-    exact obstruct_circle_composition hq oq pr ro rq qA rA rx rU rV lt
+    exact obstruct_circle_composition hq oq pr ro rq qA rA rx rU rV
       (fun no => diff (fun e => no (par.mpr (parz.mp e)))) hx hy co tri lin norm
+
+private theorem cast_difference_dvd {r U V : ℕ} (lt : V≤U) :
+    r ∣ U^2-V^2 ↔ (r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2 := by
+  rw [← Int.natCast_dvd_natCast,Nat.cast_sub (Nat.pow_le_pow_left lt 2),Nat.cast_pow,Nat.cast_pow]
 
 /-- If q misses the other edges of a primitive box of diagonal p^(2t) q,
 the exceptional edge cannot have p-adic valuation exactly t. -/
@@ -1771,7 +1780,8 @@ theorem no_half_valuation_edge {p q t a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
   apply exclude_edge_from_witness hp hq ne ht ht (by omega) box prim dc exactc qa qb hg
   intro z w hz hw co tri
   have eq : (p^(2*t))^2=(p^t)^4 := by rw [mul_comm 2 t,pow_mul]; ring
-  exact fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
+  obtain ⟨U,V,r,hV,lt,cp,uv,pr,ro,oval,rU,rV,diff⟩ := fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
+  exact ⟨U,V,r,hV,hV.trans lt,cp,uv,pr,ro,oval,rU,rV,fun even d => diff even ((cast_difference_dvd lt.le).mpr d)⟩
 
 /-- If the valuations are three quarters of the exponent, halving the
 circle once more preserves the required nonvanishing residues. -/
@@ -1787,9 +1797,9 @@ theorem no_three_quarter_valuation_edge {p q m a b c : ℕ} (hp : p.Prime) (hq :
     rcases shape with ⟨k,l⟩|⟨l,k⟩
     · exact ⟨k ▸ rK,l ▸ rL⟩
     · exact ⟨l ▸ rL,k ▸ rK⟩
-  exact ⟨U,V,r,hV,lt',cu,uv,pr,ro,oval,
+  exact ⟨U,V,r,hV,hV.trans lt',cu,uv,pr,ro,oval,
     fun du => both.2 (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right du 2) V),
-    fun dv => both.2 (dvd_mul_of_dvd_right dv _),fun _ => both.1⟩
+    fun dv => both.2 (dvd_mul_of_dvd_right dv _),fun _ d => both.1 ((cast_difference_dvd lt'.le).mpr d)⟩
 
 private theorem gaussian_power_norm (a : GaussianInt) (n : ℕ) :
     (a^n).re^2+(a^n).im^2=(a.re^2+a.im^2)^n := by
@@ -1853,6 +1863,71 @@ private theorem gaussian_cube_residues {r : ℕ} (hr : r.Prime) (a : GaussianInt
   exact ⟨fun d => miss (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right d _) _) _),
     fun d => miss (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right d _) _),fun d => miss (dvd_mul_of_dvd_right d _)⟩
 
+private theorem gaussian_power_leg_pair {p m : ℕ} (hp : p.Prime) (op : p ≠ 2) (hm : 0 < m)
+    (a : GaussianInt) (pu : ¬(p:ℤ) ∣ a.re) (eq : a.re^2+a.im^2=((p:ℤ)^m)^2) {k : ℕ} (hk : 0<k) :
+    0<(a^k).re.natAbs ∧ 0<(a^k).im.natAbs ∧ ¬p ∣ (a^k).re.natAbs ∧
+    (a^k).re.natAbs.gcd (a^k).im.natAbs=1 ∧ (a^k).re.natAbs^2+(a^k).im.natAbs^2=(p^(m*k))^2 := by
+  have dz : (p:ℤ) ∣ a.re^2+a.im^2 := eq ▸ (dvd_pow_self _ hm.ne').trans (dvd_pow_self _ two_ne_zero)
+  obtain ⟨ur,ui⟩ := gaussian_prime_power_units hp op a pu dz hk
+  have pr : ¬p ∣ (a^k).re.natAbs := fun d => ur (Int.natAbs_dvd_natAbs.mp d)
+  have pi : ¬p ∣ (a^k).im.natAbs := fun d => ui (Int.natAbs_dvd_natAbs.mp d)
+  have norm : (a^k).re.natAbs^2+(a^k).im.natAbs^2=(p^(m*k))^2 := by
+    zify
+    simp only [sq_abs,gaussian_power_norm,eq,pow_mul]
+    ring
+  exact ⟨Nat.pos_of_ne_zero (fun e => pr (e ▸ dvd_zero _)),Nat.pos_of_ne_zero (fun e => pi (e ▸ dvd_zero _)),pr,
+    (prime_circle_primitive hp (Nat.mul_pos hm hk) pr norm).1,norm⟩
+
+/-- For valuation one quarter of the exponent, the residual direction is
+the cube of a primitive Gaussian direction. -/
+theorem no_quarter_valuation_edge {p q m a b c : ℕ} (hp : p.Prime) (hq : q.Prime) (ne : p ≠ q)
+    (hm : 0 < m) (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (dc : p^m ∣ c)
+    (exactc : ¬p^(m+1) ∣ c) (qa : ¬q ∣ a) (qb : ¬q ∣ b) (hg : a^2+b^2+c^2=(p^(4*m)*q)^2) : False := by
+  have p4 := diagonal_prime_mod_four (i := 4*m) (j := 1) hp hq box (by simpa using hg)
+  have op : p ≠ 2 := by omega
+  apply exclude_edge_from_witness hp hq ne hm (by omega : 0<3*m) (by omega) box prim dc exactc qa qb hg
+  intro z w hz hw co tri
+  have eq : (p^(4*m))^2=((p^m)^2)^4 := by rw [mul_comm 4 m,pow_mul]; ring
+  obtain ⟨K,L,r,hl,lt,ck,kl,pr,ro,oval,rK,rL,_⟩ := fourth_power_circle_witness hz hw co (by rwa [eq] at tri)
+  obtain ⟨U,V,hV,lt',cu,uv,_,shape⟩ := primitive_circle_parameters (hl.trans lt) hl ck kl
+  let g : GaussianInt := ⟨U,V⟩
+  have norm : g.re^2+g.im^2=((p:ℤ)^m)^2 := by dsimp [g]; exact_mod_cast uv
+  have pu : ¬(p:ℤ) ∣ g.re := by dsimp [g]; exact_mod_cast prime_circle_unit hp hm cu uv
+  obtain ⟨ur8,ui8,pr8,_,norm8⟩ := gaussian_power_leg_pair hp op hm g pu norm (by decide : 0<8)
+  have tri8 : z^2+w^2=(p^(m*8))^2 := by convert tri using 2 <;> rw [← pow_mul] <;> congr 1 <;> omega
+  have pz := prime_circle_unit hp (by omega : 0 < m*8) co tri8
+  have rz : r ∣ z := by by_contra d; rw [Nat.factorization_eq_zero_of_not_dvd d] at oval; exact Nat.not_odd_zero oval
+  have rp : r ≠ p := fun e => pz (e ▸ rz)
+  have rn : ¬(r:ℤ) ∣ g.re^2+g.im^2 := by
+    rw [norm]
+    intro d
+    have rr := Nat.prime_iff_prime_int.mp pr
+    exact rp ((Nat.prime_dvd_prime_iff_eq pr hp).mp (by exact_mod_cast rr.dvd_of_dvd_pow (rr.dvd_of_dvd_pow d)))
+  have high : (r:ℤ) ∣ (g^16).im := by
+    rw [show 16=8*2 by decide,pow_mul,gaussian_im_double]
+    rcases prime_power_leg_pair_unique hp op pz pr8 hz hw ur8 ui8 tri8 norm8 with ⟨er,_⟩|⟨ei,_⟩
+    · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (Int.natAbs_dvd_natAbs.mp (er ▸ rz)) 2) _
+    · exact dvd_mul_of_dvd_right (Int.natAbs_dvd_natAbs.mp (ei ▸ rz)) _
+  have both : ¬r ∣ U^2-V^2 ∧ ¬r ∣ 2*U*V := by
+    rcases shape with ⟨k,l⟩|⟨l,k⟩
+    · exact ⟨k ▸ rK,l ▸ rL⟩
+    · exact ⟨l ▸ rL,k ▸ rK⟩
+  have four : ¬(r:ℤ) ∣ (g^4).im := by
+    rw [show 4=2*2 by decide,pow_mul,gaussian_im_double,gaussian_re_double,gaussian_im_double]
+    intro d
+    have rr := Nat.prime_iff_prime_int.mp pr
+    rcases rr.dvd_mul.mp d with d|d
+    · rcases rr.dvd_mul.mp d with d|d
+      · have h2 := (Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp (by exact_mod_cast d)
+        have odd := Nat.odd_iff.mp ro
+        omega
+      · exact both.1 ((cast_difference_dvd lt'.le).mpr d)
+    · exact both.2 (by dsimp [g] at d; exact_mod_cast d)
+  obtain ⟨nr,ni,nd⟩ := gaussian_cube_residues pr g rn four high
+  obtain ⟨ur,ui,_,cp,n⟩ := gaussian_power_leg_pair hp op hm g pu norm (by decide : 0<3)
+  exact ⟨_,_,r,ui,ur,cp,by rwa [mul_comm 3 m],pr,ro,oval,fun d => nr (Int.natAbs_dvd_natAbs.mp d),
+    fun d => ni (Int.natAbs_dvd_natAbs.mp d),fun _ d => nd (by simpa only [Int.natCast_natAbs,sq_abs] using d)⟩
+
 /-- For primitive exponent at most seven, the exceptional edge receives
 only part of the p-power and q misses both other edges. -/
 theorem partial_edge_small_exponent {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime) (ne : p ≠ q)
@@ -1889,6 +1964,918 @@ theorem no_prime_square_times_prime {p q a b c : ℕ} (hp : p.Prime) (hq : q.Pri
   obtain ⟨u,v,w,sm,prim,dw,_,diag⟩ := orient_divisible_edge hp small pr hit eqn
   obtain ⟨qu,qv,notFull⟩ := partial_edge_small_exponent hp hq ne (by decide) (by decide) sm prim dw diag
   exact no_half_valuation_edge (t := 1) hp hq ne (by decide) sm prim (by simpa using dw) notFull qu qv diag
+
+/-- A primitive perfect cuboid cannot have body diagonal p⁴q. -/
+theorem no_primitive_fourth_power_times_prime {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) : a^2+b^2+c^2 ≠ (p^4*q)^2 := by
+  intro hg
+  by_cases e : p=q
+  · subst q
+    exact no_prime_power_body hp 5 _ _ _ box (by simpa only [pow_succ p 4] using hg)
+  have ne : p ≠ q := e
+  have hit := prime_power_times_prime_hits hp hq ne (by decide) box prim hg
+  obtain ⟨u,v,w,sm,co,dw,_,diag⟩ := orient_divisible_edge hp box prim hit hg
+  obtain ⟨qu,qv,full⟩ := partial_edge_small_exponent hp hq ne (by decide) (by decide) sm co dw diag
+  by_cases two : p^2 ∣ w
+  · by_cases three : p^3 ∣ w
+    · exact no_three_quarter_valuation_edge (m := 1) hp hq ne (by decide) sm co three full qu qv diag
+    · exact no_half_valuation_edge (t := 2) hp hq ne (by decide) sm co two three qu qv diag
+  · exact no_quarter_valuation_edge (m := 1) hp hq ne (by decide) sm co (by simpa using dw) two qu qv diag
+
+/-- Any scaled counterexample at exponent four descends to a primitive
+counterexample with exponent exactly three. -/
+theorem fourth_power_times_prime_descent {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (box : IsPerfectCuboid a b c) (hg : a^2+b^2+c^2=(p^4*q)^2) :
+    ∃ x y z : ℕ, IsPerfectCuboid x y z ∧ x.gcd (y.gcd z)=1 ∧ x^2+y^2+z^2=(p^3*q)^2 := by
+  obtain ⟨x,y,z,k,l,sm,co,hk,k4,hl,l1,eq⟩ := primitive_two_prime_subbox (i := 4) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at eq
+  rcases (show k=1 ∨ k=2 ∨ k=3 ∨ k=4 by omega) with rfl|rfl|rfl|rfl
+  · exact (no_semiprime_body_diagonal hp hq sm (by simpa using eq)).elim
+  · exact (no_prime_square_times_prime hp hq sm eq).elim
+  · exact ⟨x,y,z,sm,co,eq⟩
+  · exact (no_primitive_fourth_power_times_prime hp hq sm co eq).elim
+
+namespace EulerCubes
+
+-- Euler descent from Erdos672.erdos_672.variants.oblath.R1.H2 by @aqron7.
+open NumberField IsCyclotomicExtension.Rat.Three
+
+theorem lemma_L {s t b : ℤ} (hc : IsCoprime s (3 * t)) (hpar : Odd (s + t))
+    (hb : s ^ 2 + 3 * t ^ 2 = b ^ 3) :
+    ∃ u v : ℤ, s = u ^ 3 - 9 * u * v ^ 2 ∧ t = 3 * u ^ 2 * v - 3 * v ^ 3 := by
+  let K3 := CyclotomicField 3 ℚ
+
+  letI oma_ne3 : NeZero ((3 : ℕ) : ℚ) := ⟨by norm_num⟩
+
+  letI oma_cyc3 : IsCyclotomicExtension {3} ℚ K3 := CyclotomicField.isCyclotomicExtension 3 ℚ
+
+  letI oma_pid : IsPrincipalIdealRing (𝓞 K3) := IsCyclotomicExtension.Rat.three_pid K3
+
+  have hζ3 : IsPrimitiveRoot (IsCyclotomicExtension.zeta 3 ℚ K3) 3 :=
+    IsCyclotomicExtension.zeta_spec 3 ℚ K3
+
+
+  let ω : 𝓞 K3 := hζ3.toInteger
+
+  have ω_sq : ω ^ 2 = -ω - 1 := eta_sq hζ3
+
+  have ω_cube : ω ^ 3 = 1 := hζ3.toInteger_cube_eq_one
+
+
+  have coord_zero {a b : ℤ} (h : (a : 𝓞 K3) + b * ω = 0) : a = 0 ∧ b = 0 := by
+    have hn : ((a ^ 2 - a * b + b ^ 2 : ℤ) : 𝓞 K3) = 0 := by
+      have : ((a ^ 2 - a * b + b ^ 2 : ℤ) : 𝓞 K3) = ((a : 𝓞 K3) + b * ω) * (a + b * ω ^ 2) := by
+        push_cast
+        linear_combination (-(b : 𝓞 K3) ^ 2 * ω - (a : 𝓞 K3) * b + (b : 𝓞 K3) ^ 2) * ω_sq
+      rw [this, h, zero_mul]
+    have hz : a ^ 2 - a * b + b ^ 2 = 0 := by exact_mod_cast hn
+    constructor <;> nlinarith [sq_nonneg (a - b), sq_nonneg a, sq_nonneg b]
+
+  have coord_eq {a b c d : ℤ} (h : (a : 𝓞 K3) + b * ω = c + d * ω) : a = c ∧ b = d := by
+    have := coord_zero (a := a - c) (b := b - d) (by push_cast; linear_combination h)
+    omega
+
+
+  have exists_coord (x : 𝓞 K3) : ∃ a b : ℤ, x = a + b * ω := by
+    obtain ⟨f, rfl⟩ := hζ3.integralPowerBasis.exists_eq_aeval' x
+    rw [IsPrimitiveRoot.integralPowerBasis_gen]
+    induction f using Polynomial.induction_on' with
+    | add p q hp hq =>
+      obtain ⟨a, b, ha⟩ := hp
+      obtain ⟨c, d, hc⟩ := hq
+      exact ⟨a + c, b + d, by rw [map_add, ha, hc]; push_cast; ring⟩
+    | monomial n c =>
+      rw [Polynomial.aeval_monomial]
+      induction n with
+      | zero => exact ⟨c, 0, by simp⟩
+      | succ n ih =>
+        obtain ⟨a, b, hab⟩ := ih
+        refine ⟨-b, a - b, ?_⟩
+        rw [pow_succ, ← mul_assoc, hab]
+        push_cast
+        linear_combination (b : 𝓞 K3) * ω_sq
+
+
+  let r3 : 𝓞 K3 := 1 + 2 * ω
+
+  have r3_sq : r3 ^ 2 = -3 := by
+    linear_combination 4 * ω_sq
+  set ρ : 𝓞 K3 := s + t * r3 with hρ
+  set ρ' : 𝓞 K3 := s - t * r3 with hρ'
+  have hprod : ρ * ρ' = (b : 𝓞 K3) ^ 3 := by
+    have : ((s ^ 2 + 3 * t ^ 2 : ℤ) : 𝓞 K3) = ((b ^ 3 : ℤ) : 𝓞 K3) := by rw [hb]
+    push_cast at this
+    rw [← this, hρ, hρ']
+    linear_combination (-(t : 𝓞 K3) ^ 2) * r3_sq
+  -- coprimality of ρ and ρ'
+  have hcop : IsCoprime ρ ρ' := by
+    have h3 : IsCoprime s 3 := hc.of_mul_right_left
+    have ht : IsCoprime s t := hc.of_mul_right_right
+    have hA : IsCoprime (s ^ 2 + 3 * t ^ 2) s := by
+      have : IsCoprime (3 * t ^ 2) s := (h3.mul_right ht.pow_right).symm
+      have e : s ^ 2 + 3 * t ^ 2 = 3 * t ^ 2 + s * s := by ring
+      rw [e]; exact this.add_mul_left_left s
+    have hB : IsCoprime (s ^ 2 + 3 * t ^ 2) 2 := by
+      obtain ⟨k, hk⟩ := hpar
+      refine ⟨1, -(2 * k ^ 2 + 2 * k - 2 * k * t - t + 2 * t ^ 2), ?_⟩
+      have : s = 2 * k + 1 - t := by omega
+      rw [this]; ring
+    obtain ⟨A, B, hAB⟩ := hA.mul_right hB
+    refine ⟨A * ρ' + B, B, ?_⟩
+    have : ((A * (s ^ 2 + 3 * t ^ 2) + B * (s * 2) : ℤ) : 𝓞 K3) = 1 := by rw [hAB]; simp
+    push_cast at this
+    rw [← this, hρ, hρ']
+    linear_combination (-(A : 𝓞 K3) * (t : 𝓞 K3) ^ 2) * r3_sq
+  obtain ⟨γ0, u0, hu0⟩ := exists_associated_pow_of_mul_eq_pow' hcop hprod
+  -- ρ = ± ω ^ k * γ0 ^ 3
+  have hunit : ∃ k ∈ ({0, 1, 2} : Finset ℕ), ∃ γ1 : 𝓞 K3, ρ = ω ^ k * γ1 ^ 3 := by
+    have hm := Units.mem hζ3 u0
+    have e : ((IsPrimitiveRoot.isUnit (hζ3.toInteger_isPrimitiveRoot) (by decide)).unit :
+      𝓞 K3) = ω := rfl
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hm
+    rcases hm with h | h | h | h | h | h <;> subst h
+    · exact ⟨0, by simp, γ0, by rw [← hu0]; simp⟩
+    · exact ⟨0, by simp, -γ0, by rw [← hu0]; simp; ring⟩
+    · exact ⟨1, by simp, γ0, by rw [← hu0]; simp [e]; ring⟩
+    · exact ⟨1, by simp, -γ0, by rw [← hu0]; simp [e]; ring⟩
+    · exact ⟨2, by simp, γ0, by rw [← hu0]; simp [e]; ring⟩
+    · exact ⟨2, by simp, -γ0, by rw [← hu0]; simp [e]; ring⟩
+  obtain ⟨k, hk, γ1, hγ1⟩ := hunit
+  -- normalise γ1 to have even ω-coordinate
+  obtain ⟨c, d, hcd⟩ := exists_coord γ1
+  have hnorm : ∃ u v : ℤ, γ1 ^ 3 = (u + v * r3) ^ 3 := by
+    rcases Int.even_or_odd d with ⟨v, hv⟩ | hd
+    · exact ⟨c - v, v, by rw [hcd, hv]; push_cast; ring⟩
+    · rcases Int.even_or_odd c with ⟨w, hw⟩ | hco
+      · -- ω^2 γ1 = (d - c) + (-c) ω, and -c is even
+        refine ⟨d - c + w, -w, ?_⟩
+        have : γ1 ^ 3 = (ω ^ 2 * γ1) ^ 3 := by
+          rw [mul_pow, ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, ω_cube]; ring
+        rw [this, hcd, hw]
+        push_cast
+        have e2 : ω ^ 2 * ((c : 𝓞 K3) + d * ω) = (d - c) + (-c) * ω := by
+          linear_combination (c : 𝓞 K3) * ω_sq + (d : 𝓞 K3) * ω_cube
+        rw [hw] at e2; push_cast at e2
+        rw [e2]; ring
+      · -- ω γ1 = -d + (c - d) ω, and c - d is even
+        obtain ⟨w, hw⟩ : Even (c - d) := by
+          rcases hco with ⟨i, hi⟩; rcases hd with ⟨j, hj⟩; exact ⟨i - j, by omega⟩
+        refine ⟨-d - w, w, ?_⟩
+        have : γ1 ^ 3 = (ω * γ1) ^ 3 := by rw [mul_pow, ω_cube, one_mul]
+        rw [this, hcd]
+        have e1 : ω * ((c : 𝓞 K3) + d * ω) = -d + ((c - d : ℤ) : 𝓞 K3) * ω := by
+          push_cast; linear_combination (d : 𝓞 K3) * ω_sq
+        rw [e1, hw]; push_cast; ring
+  obtain ⟨u, v, huv⟩ := hnorm
+  rw [huv] at hγ1
+  set P := u ^ 3 - 9 * u * v ^ 2 with hP
+  set Q := 3 * u ^ 2 * v - 3 * v ^ 3 with hQ
+  have hcube : ((u : 𝓞 K3) + v * r3) ^ 3 = P + Q * r3 := by
+    rw [hP, hQ]; push_cast
+    linear_combination (3 * (u : 𝓞 K3) * v ^ 2 + (v : 𝓞 K3) ^ 3 * r3) * r3_sq
+  rw [hcube] at hγ1
+  -- compare coordinates in each case
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hk
+  rcases hk with rfl | rfl | rfl
+  · refine ⟨u, v, ?_⟩
+    have h0 : ((s + t : ℤ) : 𝓞 K3) + ((2 * t : ℤ) : 𝓞 K3) * ω
+        = ((P + Q : ℤ) : 𝓞 K3) + ((2 * Q : ℤ) : 𝓞 K3) * ω := by
+      push_cast; linear_combination hγ1
+    have := coord_eq h0
+    constructor <;> omega
+  · exfalso
+    have h0 : ((s + t : ℤ) : 𝓞 K3) + ((2 * t : ℤ) : 𝓞 K3) * ω
+        = ((-2 * Q : ℤ) : 𝓞 K3) + ((P - Q : ℤ) : 𝓞 K3) * ω := by
+      push_cast; linear_combination hγ1 + 2 * (Q : 𝓞 K3) * ω_sq
+    have := coord_eq h0
+    obtain ⟨k, hk⟩ := hpar
+    omega
+  · exfalso
+    have h0 : ((s + t : ℤ) : 𝓞 K3) + ((2 * t : ℤ) : 𝓞 K3) * ω
+        = ((Q - P : ℤ) : 𝓞 K3) + ((-(P + Q) : ℤ) : 𝓞 K3) * ω := by
+      push_cast; linear_combination hγ1 + ((P : 𝓞 K3) + Q) * ω_sq + 2 * (Q : 𝓞 K3) * ω_cube
+    have := coord_eq h0
+    obtain ⟨k, hk⟩ := hpar
+    omega
+
+/-- If `u ^ 3 - 9 u v ^ 2 + 3 u ^ 2 v - 3 v ^ 3` is odd then `u + v` is odd. -/
+lemma odd_add_of_odd_PQ {u v : ℤ}
+    (h : Odd (u ^ 3 - 9 * u * v ^ 2 + (3 * u ^ 2 * v - 3 * v ^ 3))) : Odd (u + v) := by
+  rcases Int.even_or_odd (u + v) with ⟨m, hm⟩ | ho
+  · exfalso
+    have hu : u = 2 * m - v := by omega
+    rw [← Int.not_even_iff_odd] at h
+    apply h
+    exact ⟨4 * m ^ 3 - 12 * m * v ^ 2 + 4 * v ^ 3, by rw [hu]; ring⟩
+  · exact ho
+
+lemma isCoprime_two_of_odd {n : ℤ} (h : Odd n) : IsCoprime n 2 := by
+  obtain ⟨k, rfl⟩ := h
+  exact ⟨1, -k, by ring⟩
+
+lemma cube_left {a b c : ℤ} (h : IsCoprime a b) (habc : a * b = c ^ 3) : ∃ d, a = d ^ 3 :=
+  Int.eq_pow_of_mul_eq_pow_odd_left h (by decide) habc
+
+lemma natAbs_le_of_mul {a b : ℤ} (hb : b ≠ 0) : a.natAbs ≤ (a * b).natAbs := by
+  rw [Int.natAbs_mul]
+  exact Nat.le_mul_of_pos_right _ (Int.natAbs_pos.mpr hb)
+
+theorem euler_aux (n : ℕ) : ∀ x y z : ℤ, z.natAbs = n → x ^ 3 + y ^ 3 = 2 * z ^ 3 → x ≠ y →
+    z ≠ 0 → False := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro x y z hn h hxy hz
+  have ih' : ∀ a b c : ℤ, a ^ 3 + b ^ 3 = 2 * c ^ 3 → a ≠ b → c ≠ 0 →
+      c.natAbs < z.natAbs → False :=
+    fun a b c h1 h2 h3 h4 => ih _ (hn ▸ h4) a b c rfl h1 h2 h3
+  clear ih hn
+  -- Step A: x and y coprime
+  have hcop : IsCoprime x y := by
+    rw [Int.isCoprime_iff_gcd_eq_one]
+    by_contra hg
+    obtain ⟨p, hp, hpx, hpy⟩ := Nat.Prime.not_coprime_iff_dvd.mp hg
+    obtain ⟨x1, rfl⟩ := Int.natCast_dvd.mpr hpx
+    obtain ⟨y1, rfl⟩ := Int.natCast_dvd.mpr hpy
+    have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+    have hpz : (p : ℤ) ∣ z := by
+      have h3 : (p : ℤ) ^ 3 ∣ 2 * z ^ 3 := ⟨x1 ^ 3 + y1 ^ 3, by rw [← h]; ring⟩
+      have hpp : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+      rcases hpp.dvd_or_dvd (dvd_trans (dvd_pow_self _ (by norm_num)) h3) with h2 | h2
+      · -- p ∣ 2, so p = 2
+        have hp2 : p = 2 := by
+          have : p ∣ 2 := by exact_mod_cast h2
+          exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this
+        subst hp2
+        obtain ⟨k, hk⟩ := h3
+        push_cast at hk ⊢
+        have : (2 : ℤ) ∣ z ^ 3 := ⟨2 * k, by linarith⟩
+        exact Int.prime_two.dvd_of_dvd_pow this
+      · exact hpp.dvd_of_dvd_pow h2
+    obtain ⟨z1, rfl⟩ := hpz
+    have h1 : x1 ^ 3 + y1 ^ 3 = 2 * z1 ^ 3 := by
+      have hp3 : (p : ℤ) ^ 3 ≠ 0 := pow_ne_zero _ hp0
+      apply mul_left_cancel₀ hp3
+      linear_combination h
+    apply ih' x1 y1 z1 h1 (fun e => hxy (by rw [e])) (fun e => hz (by rw [e, mul_zero]))
+    have hz1 : z1.natAbs ≠ 0 := by
+      intro h0; apply hz; simp [Int.natAbs_eq_zero.mp h0]
+    rw [Int.natAbs_mul, Int.natAbs_natCast]
+    exact lt_mul_left (Nat.pos_of_ne_zero hz1) hp.one_lt
+  -- Step B: x, y odd; write x = s + t, y = s - t
+  have hxy_even : Even (x + y) := by
+    have h2 : Even (x ^ 3 + y ^ 3) := ⟨z ^ 3, by rw [h]; ring⟩
+    rw [Int.even_add, Int.even_pow' (by norm_num), Int.even_pow' (by norm_num)] at h2
+    rw [Int.even_add]; exact h2
+  obtain ⟨s, hs⟩ := hxy_even
+  have hxodd : Odd x := by
+    rcases Int.even_or_odd x with hx | hx
+    · exfalso
+      have hy : Even y := by
+        obtain ⟨r, hr⟩ := hx
+        exact ⟨s - r, by omega⟩
+      have h2 := Int.isCoprime_iff_gcd_eq_one.mp hcop
+      have : (2 : ℤ) ∣ (Int.gcd x y : ℤ) := Int.dvd_coe_gcd hx.two_dvd hy.two_dvd
+      rw [h2] at this; norm_num at this
+    · exact hx
+  set t := x - s with ht
+  have hx' : x = s + t := by omega
+  have hy' : y = s - t := by omega
+  have hpar : Odd (s + t) := by rw [← hx']; exact hxodd
+  have ht0 : t ≠ 0 := by intro h0; apply hxy; omega
+  have heq : s * (s ^ 2 + 3 * t ^ 2) = z ^ 3 := by
+    have : (s + t) ^ 3 + (s - t) ^ 3 = 2 * z ^ 3 := by rw [← hx', ← hy']; exact h
+    linarith [this]
+  have hs0 : s ≠ 0 := by
+    intro h0; apply hz; rw [h0, zero_mul] at heq; exact pow_eq_zero_iff (by norm_num) |>.mp heq.symm
+  have hst : IsCoprime s t := by
+    obtain ⟨a, b, hab⟩ := hcop
+    exact ⟨a + b, a - b, by rw [← hab, hx', hy']; ring⟩
+  have hM3 : 3 ≤ (s ^ 2 + 3 * t ^ 2).natAbs := by
+    have : 0 < t ^ 2 := by positivity
+    have : 3 ≤ s ^ 2 + 3 * t ^ 2 := by nlinarith [sq_nonneg s]
+    omega
+  by_cases h3s : (3 : ℤ) ∣ s
+  · -- Case 2: 3 ∣ s
+    obtain ⟨s', rfl⟩ := h3s
+    have h3t : IsCoprime t 3 := by
+      rw [isCoprime_comm, Prime.coprime_iff_not_dvd Int.prime_three]
+      intro h3; exact Int.prime_three.not_isUnit (hst.isUnit_of_dvd' (dvd_mul_right 3 s') h3)
+    have hs't : IsCoprime s' t := hst.of_mul_left_right
+    have h3z : (3 : ℤ) ∣ z := by
+      apply Int.prime_three.dvd_of_dvd_pow (n := 3)
+      exact ⟨s' * (9 * s' ^ 2 + 3 * t ^ 2), by rw [← heq]; ring⟩
+    obtain ⟨w, rfl⟩ := h3z
+    set M := t ^ 2 + 3 * s' ^ 2 with hM
+    have hw : s' * M = 3 * w ^ 3 := by
+      have : 27 * (s' * M) = 27 * (3 * w ^ 3) := by rw [hM]; linear_combination 3 * heq
+      linarith
+    have hM3' : ¬ (3 : ℤ) ∣ M := by
+      intro h3
+      have : (3 : ℤ) ∣ t ^ 2 := by
+        have := dvd_sub h3 (dvd_mul_right 3 (s' ^ 2)); rwa [hM, add_sub_cancel_right] at this
+      have := Int.prime_three.dvd_of_dvd_pow this
+      exact Int.prime_three.not_isUnit (h3t.isUnit_of_dvd' this (dvd_refl 3))
+    have h3s' : (3 : ℤ) ∣ s' := by
+      rcases Int.prime_three.dvd_or_dvd (⟨w ^ 3, hw⟩ : (3 : ℤ) ∣ s' * M) with h | h
+      · exact h
+      · exact absurd h hM3'
+    obtain ⟨s'', rfl⟩ := h3s'
+    have hw' : s'' * M = w ^ 3 := by linarith [hw]
+    have hs''M : IsCoprime s'' M := by
+      have : IsCoprime s'' t := hs't.of_mul_left_right
+      have h1 : IsCoprime s'' (t ^ 2) := this.pow_right
+      have e : M = t ^ 2 + s'' * (27 * s'') := by rw [hM]; ring
+      rw [e]; exact h1.add_mul_left_right _
+    obtain ⟨c, hc⟩ := cube_left hs''M hw'
+    obtain ⟨b, hb⟩ := cube_left hs''M.symm (by rw [mul_comm]; exact hw')
+    have hL1 : IsCoprime t (3 * (3 * s'')) := h3t.mul_right hs't.symm
+    have hL2 : Odd (t + 3 * s'') := by
+      have : t + 3 * s'' = 3 * (3 * s'') + t - 2 * (3 * s'') := by ring
+      rw [this]
+      obtain ⟨k, hk⟩ := hpar
+      exact ⟨k - 3 * s'', by omega⟩
+    obtain ⟨u, v, hu, hv⟩ := lemma_L hL1 hL2 (by have := hb; rw [hM] at this; exact this)
+    have hvc : v * ((u - v) * (u + v)) = c ^ 3 := by
+      rw [← hc]
+      have : 3 * (v * ((u - v) * (u + v))) = 3 * s'' := by linear_combination -hv
+      omega
+    have huv : IsCoprime u v := by
+      have h1 : IsCoprime t (3 * s'') := hs't.symm
+      rw [hu, hv] at h1
+      have e1 : u ^ 3 - 9 * u * v ^ 2 = u * (u ^ 2 - 9 * v ^ 2) := by ring
+      have e2 : 3 * u ^ 2 * v - 3 * v ^ 3 = v * (3 * u ^ 2 - 3 * v ^ 2) := by ring
+      rw [e1, e2] at h1
+      exact h1.of_mul_left_left.of_mul_right_left
+    have hodd : Odd (u + v) := by
+      have h1 := hL2
+      rw [hu, hv] at h1
+      exact odd_add_of_odd_PQ h1
+    have hvm : IsCoprime v (u - v) := by
+      have e : u - v = u + v * (-1) := by ring
+      rw [e]; exact huv.symm.add_mul_left_right _
+    have hvp : IsCoprime v (u + v) := by
+      have e : u + v = u + v * 1 := by ring
+      rw [e]; exact huv.symm.add_mul_left_right _
+    have hmp : IsCoprime (u - v) (u + v) := by
+      have h2 : IsCoprime (u - v) 2 := isCoprime_two_of_odd (by
+        obtain ⟨k, hk⟩ := hodd; exact ⟨k - v, by omega⟩)
+      have h2v : IsCoprime (u - v) (2 * v) := h2.mul_right hvm.symm
+      have e : u + v = 2 * v + (u - v) * 1 := by ring
+      rw [e]; exact h2v.add_mul_left_right _
+    obtain ⟨γ, hγ⟩ := cube_left (hvm.mul_right hvp) hvc
+    obtain ⟨α, hα⟩ := cube_left (hmp.mul_right hvm.symm) (by rw [← hvc]; ring)
+    obtain ⟨β, hβ⟩ := cube_left (hmp.symm.mul_right hvp.symm) (by rw [← hvc]; ring)
+    have hv0 : v ≠ 0 := by
+      intro h0; apply hs0; rw [h0] at hv; linarith [hv]
+    have hu0 : u ≠ 0 := by
+      intro h0; apply ht0; rw [hu, h0]; ring
+    have hγ0 : γ ≠ 0 := by rintro rfl; apply hv0; rw [hγ]; ring
+    apply ih' β (-α) γ (by linear_combination -hβ + hα + 2 * hγ) ?_ hγ0 ?_
+    · intro e
+      apply hu0
+      have : β ^ 3 = -(α ^ 3) := by rw [e]; ring
+      linarith [hα, hβ, this]
+    · -- |γ| ≤ |c| ≤ |w| < 3 |w| = |z|
+      have hc0 : c ≠ 0 := by
+        rintro rfl; apply hs0; rw [hc]; ring
+      have hγc : γ.natAbs ^ 3 ≤ c.natAbs ^ 3 := by
+        rw [← Int.natAbs_pow, ← Int.natAbs_pow, ← hγ, ← hvc]
+        have hm : (u - v) * (u + v) ≠ 0 := by
+          intro h0; apply hc0; have := hvc; rw [h0, mul_zero] at this
+          exact pow_eq_zero_iff (by norm_num) |>.mp this.symm
+        exact natAbs_le_of_mul hm
+      have hγc' : γ.natAbs ≤ c.natAbs :=
+        (Nat.pow_le_pow_iff_left (by norm_num)).mp hγc
+      have hb0 : b ≠ 0 := by
+        rintro rfl; have : M = 0 := by rw [hb]; ring
+        rw [hM] at this; nlinarith [sq_pos_of_ne_zero ht0, sq_nonneg s'']
+      have hwcb : w ^ 3 = (c * b) ^ 3 := by rw [mul_pow, ← hc, ← hb, hw']
+      have hw : w.natAbs = c.natAbs * b.natAbs := by
+        rw [← Int.natAbs_mul]
+        have := congrArg Int.natAbs hwcb
+        rw [Int.natAbs_pow, Int.natAbs_pow] at this
+        exact Nat.pow_left_injective (by norm_num) this
+      have hb1 : 1 ≤ b.natAbs := Int.natAbs_pos.mpr hb0
+      rw [Int.natAbs_mul]
+      norm_num
+      nlinarith [Int.natAbs_pos.mpr hc0]
+  · -- Case 1: 3 ∤ s
+    have h3 : IsCoprime s 3 := by
+      rw [isCoprime_comm, Prime.coprime_iff_not_dvd Int.prime_three]; exact h3s
+    have hL1 : IsCoprime s (3 * t) := h3.mul_right hst
+    have hsM : IsCoprime s (s ^ 2 + 3 * t ^ 2) := by
+      have : IsCoprime s (3 * t ^ 2) := h3.mul_right hst.pow_right
+      have e : s ^ 2 + 3 * t ^ 2 = 3 * t ^ 2 + s * s := by ring
+      rw [e]; exact this.add_mul_left_right _
+    obtain ⟨a, ha⟩ := cube_left hsM heq
+    obtain ⟨b, hb⟩ := cube_left hsM.symm (by rw [mul_comm]; exact heq)
+    obtain ⟨u, v, hu, hv⟩ := lemma_L hL1 hpar hb
+    have huv : IsCoprime u v := by
+      have h1 := hst
+      rw [hu, hv] at h1
+      have e1 : u ^ 3 - 9 * u * v ^ 2 = u * (u ^ 2 - 9 * v ^ 2) := by ring
+      have e2 : 3 * u ^ 2 * v - 3 * v ^ 3 = v * (3 * u ^ 2 - 3 * v ^ 2) := by ring
+      rw [e1, e2] at h1
+      exact h1.of_mul_left_left.of_mul_right_left
+    have hu3 : IsCoprime u 3 := by
+      have h1 := h3
+      rw [hu, show u ^ 3 - 9 * u * v ^ 2 = u * (u ^ 2 - 9 * v ^ 2) by ring] at h1
+      exact h1.of_mul_left_left
+    have hodd : Odd (u + v) := by
+      apply odd_add_of_odd_PQ; rw [← hu, ← hv]; exact hpar
+    have hsfac : s = u * ((u - 3 * v) * (u + 3 * v)) := by rw [hu]; ring
+    have hu3v : IsCoprime u (3 * v) := hu3.mul_right huv
+    have hum : IsCoprime u (u - 3 * v) := by
+      have e : u - 3 * v = -(3 * v) + u * 1 := by ring
+      rw [e]; exact hu3v.neg_right.add_mul_left_right _
+    have hup : IsCoprime u (u + 3 * v) := by
+      have e : u + 3 * v = 3 * v + u * 1 := by ring
+      rw [e]; exact hu3v.add_mul_left_right _
+    have hmp : IsCoprime (u - 3 * v) (u + 3 * v) := by
+      have h2 : IsCoprime (u - 3 * v) 2 := isCoprime_two_of_odd (by
+        obtain ⟨k, hk⟩ := hodd; exact ⟨k - 2 * v, by omega⟩)
+      have h3' : IsCoprime (u - 3 * v) 3 := by
+        have e : u - 3 * v = u + 3 * (-v) := by ring
+        rw [e]; exact (hu3.symm.add_mul_left_right _).symm
+      have hv' : IsCoprime (u - 3 * v) v := by
+        have e : u - 3 * v = u + v * (-3) := by ring
+        rw [e]; exact (huv.symm.add_mul_left_right _).symm
+      have h6 : IsCoprime (u - 3 * v) (6 * v) := by
+        have := (h2.mul_right h3').mul_right hv'
+        convert this using 2; ring
+      have e : u + 3 * v = 6 * v + (u - 3 * v) * 1 := by ring
+      rw [e]; exact h6.add_mul_left_right _
+    rw [hsfac] at ha
+    obtain ⟨α, hα⟩ := cube_left (hum.mul_right hup) ha
+    obtain ⟨β, hβ⟩ := cube_left (hmp.mul_right hum.symm) (by rw [← ha]; ring)
+    obtain ⟨γ, hγ⟩ := cube_left (hmp.symm.mul_right hup.symm) (by rw [← ha]; ring)
+    have hu0 : u ≠ 0 := by intro h0; apply hs0; rw [hsfac, h0, zero_mul]
+    have hv0 : v ≠ 0 := by intro h0; apply ht0; rw [hv, h0]; ring
+    have hα0 : α ≠ 0 := by rintro rfl; apply hu0; rw [hα]; ring
+    apply ih' β γ α (by linear_combination -hβ - hγ + 2 * hα) ?_ hα0 ?_
+    · intro e; apply hv0
+      have : β ^ 3 = γ ^ 3 := by rw [e]
+      linarith [hβ, hγ, this]
+    · -- |α|^3 = |u| ≤ |s| < |z|^3
+      have hm : (u - 3 * v) * (u + 3 * v) ≠ 0 := by
+        intro h0; apply hs0; rw [hsfac, h0, mul_zero]
+      have h1 : α.natAbs ^ 3 ≤ s.natAbs := by
+        rw [← Int.natAbs_pow, ← hα, hsfac]; exact natAbs_le_of_mul hm
+      have h2 : z.natAbs ^ 3 = s.natAbs * (s ^ 2 + 3 * t ^ 2).natAbs := by
+        rw [← Int.natAbs_pow, ← heq, Int.natAbs_mul]
+      have hs1 : 1 ≤ s.natAbs := Int.natAbs_pos.mpr hs0
+      have h3' : α.natAbs ^ 3 < z.natAbs ^ 3 := by rw [h2]; nlinarith
+      exact (Nat.pow_lt_pow_iff_left (by norm_num)).mp h3'
+
+/-- Euler: `x ^ 3 + y ^ 3 = 2 z ^ 3` forces `x = y` or `z = 0`. -/
+theorem euler_cubes (x y z : ℤ) (h : x ^ 3 + y ^ 3 = 2 * z ^ 3) : x = y ∨ z = 0 := by
+  by_contra hc
+  push_neg at hc
+  exact euler_aux _ x y z rfl h hc.1 hc.2
+
+end EulerCubes
+
+/-- Clearing the denominators in the map from Y² = X³ + 1 to three
+cubes in arithmetic progression forces the positive coordinate X to be two. -/
+private theorem sextic_plus_cube {u d N : ℕ} (hu : 0<u) (hd : 0<d) (hn : 0<N) (eq : N^2=d^3+u^6) : d=2*u^2 := by
+  have e : (N:ℤ)^2=(d:ℤ)^3+(u:ℤ)^6 := by exact_mod_cast eq
+  let L : ℤ := 9*(u:ℤ)^3*(d:ℤ)^3
+  let M : ℤ := (N:ℤ)*((d:ℤ)^3-8*(u:ℤ)^6)
+  let S : ℤ := 3*(u:ℤ)*d*((d:ℤ)^3+4*(u:ℤ)^6)
+  have ap : (L+M)^3+(L-M)^3=2*S^3 := by
+    dsimp [L,M,S]
+    linear_combination 54*(u:ℤ)^3*(d:ℤ)^3*((d:ℤ)^3-8*(u:ℤ)^6)^2*e
+  have sn : S ≠ 0 := by dsimp [S]; positivity
+  have same := (EulerCubes.euler_cubes _ _ _ ap).resolve_right sn
+  have zm : M=0 := by omega
+  have nz : (N:ℤ) ≠ 0 := by exact_mod_cast hn.ne'
+  have pow := (mul_eq_zero.mp zm).resolve_left nz
+  have de : (d:ℤ)^3=(2*(u:ℤ)^2)^3 := by linear_combination pow
+  exact (Nat.pow_left_inj (by decide : 3 ≠ 0)).mp (by exact_mod_cast de)
+
+/-- Splitting the two factors of P²-W² selects a square factor, since
+their product is three times a square and the factors are coprime. -/
+private theorem square_factor_of_three {f d H : ℕ} (co : f.Coprime d) (eq : f*d=3*H^2) :
+    IsSquare f ∨ IsSquare d := by
+  have extract {a b : ℕ} (cp : a.Coprime b) (eq : a*b=3*H^2) (h : 3 ∣ b) : IsSquare a := by
+    obtain ⟨v,rfl⟩ := h
+    have e : a*v=H^2 := by nlinarith only [eq]
+    obtain ⟨u,eu⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr (cp.of_dvd_right (dvd_mul_left v 3))) e
+    exact ⟨u,by simpa only [sq] using eu⟩
+  rcases Nat.prime_three.dvd_mul.mp (eq ▸ dvd_mul_right 3 (H^2) : 3 ∣ f*d) with h|h
+  · exact Or.inr (extract co.symm (by simpa only [mul_comm d f] using eq) h)
+  · exact Or.inl (extract co eq h)
+
+private theorem positive_square_of_abs_cubic_factor {A B : ℕ} (ha : Odd A) (hb : Even B)
+    (hs : IsSquare (((A:ℤ)^2-3*(B:ℤ)^2).natAbs)) : ∃ w : ℕ, 0<w ∧ (A:ℤ)^2-3*(B:ℤ)^2=(w:ℤ)^2 := by
+  obtain ⟨w,eq⟩ := hs
+  have s := congrArg (fun n : ℕ => (n:ℤ)) eq
+  change (((A:ℤ)^2-3*(B:ℤ)^2).natAbs:ℤ)=((w*w:ℕ):ℤ) at s
+  rw [Int.natCast_natAbs,Nat.cast_mul,← sq] at s
+  have alt : (A:ℤ)^2-3*(B:ℤ)^2=(w:ℤ)^2 ∨ (A:ℤ)^2-3*(B:ℤ)^2= -(w:ℤ)^2 := by
+    rcases le_total 0 ((A:ℤ)^2-3*(B:ℤ)^2) with h|h
+    · exact Or.inl ((abs_of_nonneg h).symm.trans s)
+    · exact Or.inr (by rw [abs_of_nonpos h] at s; linarith only [s])
+  have az : (A:ZMod 4)^2=1 := by
+    obtain ⟨v,h⟩ := ha
+    rw [h]; push_cast
+    exact (show ∀ t : ZMod 4, (2*t+1)^2=1 by decide) _
+  have bz : (B:ZMod 4)^2=0 := by
+    obtain ⟨v,h⟩ := hb
+    rw [h]; push_cast
+    exact (show ∀ t : ZMod 4, (t+t)^2=0 by decide) _
+  rcases alt with plus|minus
+  · have wp : 0<w := by
+      by_contra! le
+      have e := congrArg (fun x : ℤ => (x:ZMod 4)) plus
+      push_cast at e
+      rw [az,bz,show w=0 by omega] at e
+      norm_num at e
+      exact (by decide : (1:ZMod 4) ≠ 0) e
+    exact ⟨w,wp,plus⟩
+  · have e := congrArg (fun x : ℤ => (x:ZMod 4)) minus
+    push_cast at e
+    rw [az,bz] at e
+    exact ((show ∀ t : ZMod 4, (1:ZMod 4)-3*0 ≠ -t^2 by decide) _ e).elim
+
+/-- The odd coordinate of a cubed primitive Gaussian direction has a
+nonsquare factor. A square would give two primitive leg pairs on the same
+prime-power circle with even legs B and 2B. -/
+theorem cubic_real_factor_nonsquare {p k A B : ℕ} (hp : p.Prime) (op : p ≠ 2) (hk : 0<k)
+    (ha : Odd A) (hb : Even B) (pos : 0<B) (co : A.gcd B=1) (tri : A^2+B^2=(p^k)^2) :
+    ¬IsSquare (((A:ℤ)^2-3*(B:ℤ)^2).natAbs) := by
+    intro hs
+    obtain ⟨w,wp,plus⟩ := positive_square_of_abs_cubic_factor ha hb hs
+    have tri' : (2*B)^2+w^2=(p^k)^2 := by
+      zify at tri ⊢
+      nlinarith only [tri,plus]
+    have pb := prime_circle_unit hp hk (co := (Nat.gcd_comm B A).trans co) (by simpa only [add_comm] using tri)
+    have p2b : ¬p ∣ 2*B := by simpa only [hp.dvd_mul,Nat.prime_dvd_prime_iff_eq hp Nat.prime_two,not_or] using And.intro op pb
+    have ap : 0<A := by obtain ⟨j,h⟩ := ha; omega
+    rcases prime_power_leg_pair_unique hp op p2b pb (by omega) wp pos ap tri' (by simpa only [add_comm] using tri) with h|h
+    · omega
+    · obtain ⟨j,hj⟩ := ha; omega
+
+/-- At primes congruent to two modulo three a nonzero square cannot be
+minus three times a nonzero square. -/
+private theorem inert_three_form {p : ℕ} (hp : p.Prime) (op : p ≠ 2) (h3 : p%3=2)
+    (W H : ZMod p) (hu : H ≠ 0) : W^2+3*H^2 ≠ 0 := by
+  letI : Fact p.Prime := ⟨hp⟩
+  intro eq
+  have two : (2:ZMod p) ≠ 0 := fun e => op ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+    ((ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using e)))
+  have three : (3:ZMod p) ≠ 0 := by
+    intro e
+    have same := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp ((ZMod.natCast_eq_zero_iff 3 p).mp (by simpa using e))
+    omega
+  let t := (W-H)/(2*H)
+  have quad : t^2+t+1=0 := by
+    dsimp [t]
+    field_simp [two,hu]
+    linear_combination eq
+  have cube : t^3=1 := by linear_combination (t-1)*quad
+  have sz : t^2=t := calc
+    t^2 = t^(3*(p/3)+2) := by rw [pow_add,pow_mul,cube,one_pow,one_mul]
+    _ = t^p := congrArg (fun k : ℕ => t^k) (by omega)
+    _ = t := ZMod.pow_card t
+  have split : t*(t-1)=0 := by linear_combination sz
+  rcases mul_eq_zero.mp split with h|h
+  · simp [h] at cube
+  · have h1 : t=1 := sub_eq_zero.mp h
+    rw [h1] at quad
+    exact three (by linear_combination quad)
+
+/-- The even coordinate of the cube has a nonsquare factor after
+removing the three in B = 3H, for every inert prime p. -/
+theorem cubic_imag_factor_nonsquare_of_inert {p k A H : ℕ} (hp : p.Prime) (op : p ≠ 2) (h3 : p%3=2) (hk : 0<k)
+    (ha : Odd A) (hh : Even H) (co : A.gcd (3*H)=1) (tri : A^2+(3*H)^2=(p^k)^2) :
+    ¬IsSquare (((A:ℤ)^2-3*(H:ℤ)^2).natAbs) := by
+  intro hs
+  obtain ⟨w,_,plus⟩ := positive_square_of_abs_cubic_factor ha hh hs
+  have ph := prime_circle_unit hp hk (co := (Nat.gcd_comm (3*H) A).trans co) (by simpa only [add_comm] using tri)
+  have unit : ¬p ∣ 2*H := by
+    intro d
+    rcases hp.dvd_mul.mp d with d|d
+    · exact op ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp d)
+    · exact ph (dvd_mul_of_dvd_right d 3)
+  have n : (w:ℤ)^2+3*((2*H:ℕ):ℤ)^2=((p:ℤ)^k)^2 := by
+    zify at tri
+    push_cast
+    linear_combination tri-plus
+  have e := congrArg (fun x : ℤ => (x:ZMod p)) n
+  push_cast at e
+  rw [ZMod.natCast_self,zero_pow hk.ne'] at e
+  apply inert_three_form hp op h3 (w:ZMod p) ((2*H:ℕ):ZMod p) (fun h => unit ((ZMod.natCast_eq_zero_iff _ _).mp h))
+  simpa using e
+
+/-- On the circle of radius p² the imaginary cubic factor is a nonsquare
+for every odd prime other than three. -/
+theorem cubic_imag_factor_nonsquare {p A H : ℕ} (hp : p.Prime) (op : p ≠ 2) (p3 : p ≠ 3)
+    (ha : Odd A) (hh : Even H) (hH : 0<H) (co : A.gcd (3*H)=1) (tri : A^2+(3*H)^2=(p^2)^2) :
+    ¬IsSquare (((A:ℤ)^2-3*(H:ℤ)^2).natAbs) := by
+  intro hs
+  obtain ⟨w,wp,plus⟩ := positive_square_of_abs_cubic_factor ha hh hs
+  have norm : w^2+12*H^2=(p^2)^2 := by
+    zify at tri ⊢
+    linear_combination tri-plus
+  have pw : ¬p ∣ w := by
+    intro dw
+    have D := (Nat.dvd_add_right (dvd_pow dw two_ne_zero)).mp
+      (norm ▸ (dvd_pow_self p two_ne_zero).trans (dvd_pow_self _ two_ne_zero) : p ∣ w^2+12*H^2)
+    rcases hp.dvd_mul.mp D with d|d
+    · have ns : Nat.Coprime p 12 := by
+        rw [show 12=2^2*3 by decide,Nat.coprime_mul_iff_right]
+        exact ⟨((Nat.coprime_primes hp Nat.prime_two).mpr op).pow_right 2,(Nat.coprime_primes hp Nat.prime_three).mpr p3⟩
+      exact (hp.coprime_iff_not_dvd.mp ns) d
+    · have ph := prime_circle_unit hp (by decide : 0<2) (co := (Nat.gcd_comm (3*H) A).trans co) (by simpa only [add_comm] using tri)
+      exact ph (dvd_mul_of_dvd_right (hp.dvd_of_dvd_pow d) 3)
+  have lt : w<p^2 := (Nat.pow_lt_pow_iff_left two_ne_zero).mp (by nlinarith only [norm,sq_pos_of_pos hH])
+  have po : (p^2)%2=1 := Nat.odd_iff.mp (hp.odd_of_ne_two op).pow
+  have wo : w%2=1 := by
+    by_contra e
+    have we : 2 ∣ w := by omega
+    have div := dvd_add (dvd_pow we two_ne_zero) (dvd_mul_of_dvd_left (by decide : 2 ∣ 12) (H^2))
+    rw [norm] at div
+    exact (show ¬2 ∣ p^2 by omega) (Nat.prime_two.dvd_of_dvd_pow div)
+  let d := (p^2-w)/2
+  let f := d+w
+  have sum : f+d=p^2 := by dsimp [f,d]; omega
+  have fd : f*d=3*H^2 := by
+    rw [← sum] at norm
+    dsimp [f] at norm ⊢
+    nlinarith only [norm]
+  have pos : 0<f ∧ 0<d := by
+    have := Nat.mul_pos (by decide : 0<3) (sq_pos_of_pos hH)
+    rw [← fd] at this
+    exact ⟨Nat.pos_of_ne_zero (fun e => by simp [e] at this),Nat.pos_of_ne_zero (fun e => by simp [e] at this)⟩
+  have cp : f.Coprime d := by
+    have l := Nat.gcd_dvd_left f d
+    have r := Nat.gcd_dvd_right f d
+    have dw : f.gcd d ∣ w := (Nat.dvd_add_right r).mp l
+    exact Nat.dvd_one.mp (((hp.coprime_iff_not_dvd.mpr pw).pow_left 2).gcd_eq_one ▸ Nat.dvd_gcd (sum ▸ dvd_add l r) dw : f.gcd d ∣ 1)
+  have cubic : (p*A)^2=f^3+d^3 := by
+    calc
+      (p*A)^2 = (f+d)*((p^2)^2-9*H^2) := by
+        rw [sum,mul_pow,← tri,show (3*H)^2=9*H^2 by ring,Nat.add_sub_cancel]
+      _ = f^3+d^3 := by
+        have h : (p^2)^2-9*H^2+9*H^2=(p^2)^2 := Nat.sub_add_cancel (by nlinarith only [tri,sq_nonneg A])
+        rw [← sum] at h ⊢
+        nlinarith only [congrArg (fun v : ℕ => (f+d)*v) h,congrArg (fun v : ℕ => 3*(f+d)*v) fd]
+  have absurdSquare {a b : ℕ} (pa : 0<a) (pb : 0<b) (s : a+b=p^2) (n : (p*A)^2=a^3+b^3) (hsq : IsSquare a) : False := by
+    obtain ⟨u,eu⟩ := hsq
+    have aeq : a=u^2 := by simpa only [sq] using eu
+    have up : 0<u := by by_contra! e; simp [show u=0 by omega] at aeq; omega
+    have ap : 0<A := by obtain ⟨j,hj⟩ := ha; omega
+    have b2 := sextic_plus_cube up pb (Nat.mul_pos hp.pos ap) (by rw [n,aeq]; ring)
+    have dd : 3 ∣ p^2 := ⟨a,by rw [← s,b2,← aeq]; ring⟩
+    exact p3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (Nat.prime_three.dvd_of_dvd_pow dd)).symm
+  rcases square_factor_of_three cp fd with h|h
+  · exact absurdSquare pos.1 pos.2 sum cubic h
+  · exact absurdSquare pos.2 pos.1 (by omega) (by simpa only [add_comm] using cubic) h
+
+private theorem gaussian_prime_direction {p : ℕ} (hp : p.Prime) (p4 : p%4=1) :
+    ∃ g : GaussianInt, ¬(p:ℤ) ∣ g.re ∧ g.re^2+g.im^2=(p:ℤ)^2 := by
+  letI : Fact p.Prime := ⟨hp⟩
+  obtain ⟨a,b,ab⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
+  have pa : ¬p ∣ a := by
+    intro d
+    by_cases z : a=0
+    · exact hp.prime.not_isSquare ⟨b,by simpa only [z,zero_pow two_ne_zero,zero_add,sq] using ab.symm⟩
+    · have le := Nat.le_of_dvd (Nat.pos_of_ne_zero z) d
+      have pp := hp.one_lt
+      nlinarith only [Nat.pow_le_pow_left le 2,ab,sq_nonneg b,show p<p^2 by nlinarith]
+  let v : GaussianInt := ⟨a,b⟩
+  have eq : v.re^2+v.im^2=(p:ℤ) := by dsimp [v]; exact_mod_cast ab
+  have pu : ¬(p:ℤ) ∣ v.re := by dsimp [v]; exact_mod_cast pa
+  exact ⟨v^2,(gaussian_prime_power_units hp (by omega) v pu (eq ▸ dvd_refl _) (by decide : 0<2)).1,
+    by rw [gaussian_power_norm,eq]⟩
+
+private theorem cubic_factor_prime {A H : ℕ} (ha : Odd A) (he : Even H) (cp : A.Coprime (3*H))
+    (ns : ¬IsSquare (((A:ℤ)^2-3*(H:ℤ)^2).natAbs)) : ∃ r : ℕ, r.Prime ∧ Odd r ∧
+      Odd ((((A:ℤ)^2-3*(H:ℤ)^2).natAbs).factorization r) ∧ ¬r ∣ A ∧ ¬r ∣ 3*H ∧ (r:ℤ) ∣ (A:ℤ)^2-3*(H:ℤ)^2 := by
+  have oz : Odd (A:ℤ) := by obtain ⟨k,eq⟩ := ha; exact ⟨k,by exact_mod_cast eq⟩
+  have ez : Even (H:ℤ) := by obtain ⟨k,eq⟩ := he; exact ⟨k,by exact_mod_cast eq⟩
+  have odd := ((oz.pow (n := 2)).sub_even ((ez.pow_of_ne_zero two_ne_zero).mul_left 3)).natAbs
+  obtain ⟨r,pr,ro,d,val⟩ := odd_nonsquare_witness (n := ((A:ℤ)^2-3*(H:ℤ)^2).natAbs) (fun e => ns (by rw [e]; exact ⟨0,rfl⟩)) odd ns
+  have di : (r:ℤ) ∣ (A:ℤ)^2-3*(H:ℤ)^2 := Int.natAbs_dvd_natAbs.mp d
+  have zero := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr di
+  push_cast at zero
+  letI : Fact r.Prime := ⟨pr⟩
+  have clean (a : r ∣ A) (b : r ∣ 3*H) := pr.not_dvd_one (cp.gcd_eq_one ▸ Nat.dvd_gcd a b : r ∣ 1)
+  have unit : ¬r ∣ 3*H := by
+    intro e
+    have zz := (ZMod.natCast_eq_zero_iff _ _).mpr e
+    push_cast at zz
+    have s : (A:ZMod r)^2=0 := by linear_combination zero+(H:ZMod r)*zz
+    exact clean ((ZMod.natCast_eq_zero_iff _ _).mp (pow_eq_zero_iff two_ne_zero |>.mp s)) e
+  refine ⟨r,pr,ro,val,?_,unit,di⟩
+  intro ar
+  rw [(ZMod.natCast_eq_zero_iff _ _).mpr ar] at zero
+  have h : (3:ZMod r)*(H:ZMod r)^2=0 := by linear_combination -zero
+  apply unit
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  push_cast
+  rcases mul_eq_zero.mp h with d|d
+  · rw [d,zero_mul]
+  · rw [pow_eq_zero_iff two_ne_zero |>.mp d,mul_zero]
+
+private theorem extend_odd_valuation {a n r : ℕ} (unit : ¬r ∣ a) (n0 : n ≠ 0) (odd : Odd (n.factorization r)) :
+    Odd ((a*n).factorization r) := by
+  have a0 : a ≠ 0 := fun h => unit (h ▸ dvd_zero _)
+  simpa only [Nat.factorization_mul a0 n0,Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd unit,zero_add] using odd
+
+private theorem cubic_orientation_prime {p A B H z : ℕ} (hp : p.Prime) (op : p ≠ 2) (p3 : p ≠ 3)
+    (ha : Odd A) (he : Even H) (hH : 0<H) (bh : B=3*H) (cp : A.Coprime B) (tri : A^2+B^2=(p^2)^2)
+    (leg : z=A*((A:ℤ)^2-3*(B:ℤ)^2).natAbs ∨ z=3*B*((A:ℤ)^2-3*(H:ℤ)^2).natAbs) :
+    ∃ r : ℕ, r.Prime ∧ Odd r ∧ Odd (z.factorization r) ∧ ¬r ∣ A ∧ ¬r ∣ B ∧
+      (¬2 ∣ z → ¬(r:ℤ) ∣ (A:ℤ)^2-(B:ℤ)^2) := by
+  have eb : Even B := bh ▸ he.mul_left 3
+  have pb : 0<B := bh ▸ Nat.mul_pos (by decide) hH
+  have three : 3 ∣ B := ⟨H,bh⟩
+  rcases leg with rfl|rfl
+  · have ns := cubic_real_factor_nonsquare hp op (by decide : 0<2) ha eb pb cp tri
+    obtain ⟨r,pr,ro,v,rA,r3B,fac⟩ := cubic_factor_prime ha eb (Nat.coprime_mul_iff_right.mpr ⟨cp.of_dvd_right three,cp⟩) ns
+    have rB : ¬r ∣ B := fun d => r3B (dvd_mul_of_dvd_right d 3)
+    refine ⟨r,pr,ro,extend_odd_valuation (n := ((A:ℤ)^2-3*(B:ℤ)^2).natAbs) rA (fun e => ns (by rw [e]; exact ⟨0,rfl⟩)) v,rA,rB,?_⟩
+    intro _ d
+    have delta : ((A:ℤ)^2-(B:ℤ)^2)-((A:ℤ)^2-3*(B:ℤ)^2)=2*(B:ℤ)^2 := by ring
+    have h := delta ▸ dvd_sub d fac
+    have rr := Nat.prime_iff_prime_int.mp pr
+    rcases rr.dvd_mul.mp h with r2|rb
+    · have e := (Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp (by exact_mod_cast r2)
+      exact (by decide : ¬Odd (2:ℕ)) (e ▸ ro)
+    · exact rB (by exact_mod_cast rr.dvd_of_dvd_pow rb)
+  · have ns := cubic_imag_factor_nonsquare hp op p3 ha he hH (bh ▸ cp) (bh ▸ tri)
+    obtain ⟨r,pr,ro,v,rA,r3H,_⟩ := cubic_factor_prime ha he (bh ▸ cp) ns
+    have rB : ¬r ∣ B := bh.symm ▸ r3H
+    have r3B : ¬r ∣ 3*B := fun d => (pr.dvd_mul.mp d).elim (fun h => rB (h.trans three)) rB
+    exact ⟨r,pr,ro,extend_odd_valuation (n := ((A:ℤ)^2-3*(H:ℤ)^2).natAbs) r3B (fun e => ns (by rw [e]; exact ⟨0,rfl⟩)) v,rA,rB,
+      fun h => (h (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right eb.two_dvd 3) _)).elim⟩
+
+/-- A prime dividing a positive integer exactly once supplies an odd valuation. -/
+private theorem odd_of_single_factor {z r : ℕ} (hr : r.Prime) (hz : 0<z) (d : r ∣ z) (dd : ¬r^2 ∣ z) :
+    Odd (z.factorization r) := by
+  have one := (hr.pow_dvd_iff_le_factorization (k := 1) hz.ne').mp (by simpa using d)
+  have two : ¬2≤z.factorization r := fun h => dd ((hr.pow_dvd_iff_le_factorization hz.ne').mpr h)
+  exact Nat.odd_iff.mpr (by omega)
+
+/-- A single pair on the sixth-power circle and two primes of simple
+valuation certify both possible orientations of its legs. -/
+private theorem sixth_circle_certificate {p m X Y U V R S : ℕ} (hp : p.Prime) (op : p ≠ 2)
+    (circle : 0<X ∧ 0<Y ∧ ¬p ∣ X ∧ X^2+Y^2=(p^6)^2)
+    (base : 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2)
+    (first : R.Prime ∧ R%2=1 ∧ R ∣ X ∧ ¬R^2 ∣ X ∧ ¬R ∣ U ∧ ¬R ∣ V ∧ ¬(R:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)
+    (second : S.Prime ∧ S%2=1 ∧ S ∣ Y ∧ ¬S^2 ∣ Y ∧ ¬S ∣ U ∧ ¬S ∣ V ∧ 2 ∣ Y)
+    (z w : ℕ) (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^3)^2)^2) :
+    ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
+      Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2) := by
+  obtain ⟨hx,hy,px,xy⟩ := circle
+  obtain ⟨hv,hu,cu,uv⟩ := base
+  have t : z^2+w^2=(p^6)^2 := by simpa only [← pow_mul] using tri
+  have pz := prime_circle_unit hp (by decide : 0<6) co t
+  rcases prime_power_leg_pair_unique hp op pz px hz hw hx hy t xy with ⟨rfl,_⟩|⟨rfl,_⟩
+  · obtain ⟨pr,od,d,dd,ru,rv,dif⟩ := first
+    exact ⟨_,_,R,hv,hu,cu,uv,pr,Nat.odd_iff.mpr od,odd_of_single_factor pr hz d dd,ru,rv,fun _ => dif⟩
+  · obtain ⟨pr,od,d,dd,su,sv,ev⟩ := second
+    exact ⟨_,_,S,hv,hu,cu,uv,pr,Nat.odd_iff.mpr od,odd_of_single_factor pr hz d dd,su,sv,fun h => (h ev).elim⟩
+
+private theorem primitive_cubic_from_certificates {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (hg : a^2+b^2+c^2=(p^3*q)^2)
+    (witness : ∀ m : ℕ, m=1 ∨ m=2 → ∀ z w : ℕ, 0<z → 0<w → z.gcd w=1 → z^2+w^2=((p^3)^2)^2 →
+      ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
+        Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
+  by_cases ne : p=q
+  · subst q
+    exact no_prime_power_body hp 4 _ _ _ box (by simpa only [pow_succ p 3] using hg)
+  have hit := prime_power_times_prime_hits hp hq ne (by decide) box prim hg
+  obtain ⟨u,v,w,sm,co,dw,_,diag⟩ := orient_divisible_edge hp box prim hit hg
+  obtain ⟨qu,qv,full⟩ := partial_edge_small_exponent hp hq ne (by decide) (by decide) sm co dw diag
+  by_cases two : p^2 ∣ w
+  · exact exclude_edge_from_witness hp hq ne (by decide : 0<2) (by decide : 0<1) rfl sm co two full qu qv diag (witness 1 (Or.inl rfl))
+  · exact exclude_edge_from_witness hp hq ne (by decide : 0<1) (by decide : 0<2) rfl sm co (by simpa using dw) two qu qv diag (witness 2 (Or.inr rfl))
+
+private theorem gaussian_re_cube (g : GaussianInt) : (g^3).re=g.re*(g.re^2-3*g.im^2) := by
+  rw [pow_succ g 2,Zsqrtd.re_mul,gaussian_re_double,gaussian_im_double]; ring
+
+private theorem gaussian_im_cube (g : GaussianInt) : (g^3).im=g.im*(3*g.re^2-g.im^2) := by
+  rw [pow_succ g 2,Zsqrtd.im_mul,gaussian_re_double,gaussian_im_double]; ring
+
+/-- Both residual radii in the cubic case admit a prime of odd valuation
+in the chosen sixth-power leg, with the required nonvanishing residues. -/
+private theorem cubic_circle_witness {p m z w : ℕ} (hp : p.Prime) (p4 : p%4=1) (hm : m=1 ∨ m=2)
+    (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^3)^2)^2) :
+    ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
+      Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2) := by
+  have op : p ≠ 2 := by omega
+  have p3 : p ≠ 3 := by omega
+  obtain ⟨g,pu,norm⟩ := gaussian_prime_direction hp p4
+  have pair {k : ℕ} (hk : 0<k) := gaussian_power_leg_pair hp op (by decide : 0<1) g pu (by simpa using norm) hk
+  obtain ⟨hu,hv,_,c1,n1⟩ := pair (by decide : 0<1)
+  simp only [pow_one,one_mul] at hu hv c1 n1
+  let A := (g^2).re.natAbs
+  let B := (g^2).im.natAbs
+  obtain ⟨hA,hB,_,c2,n2⟩ := pair (by decide : 0<2)
+  change 0<A at hA
+  change 0<B at hB
+  change A.Coprime B at c2
+  change A^2+B^2=(p^2)^2 at n2
+  have asq : (A:ℤ)^2=(g^2).re^2 := by simp [A]
+  have bsq : (B:ℤ)^2=(g^2).im^2 := by simp [B]
+  have bim : B=2*g.re.natAbs*g.im.natAbs := by simp [B,gaussian_im_double,Int.natAbs_mul]
+  have db : 2 ∣ B := ⟨_,by rw [bim,mul_assoc]⟩
+  have ha : Odd A := Nat.odd_iff.mpr (by
+    by_contra ne
+    have da : 2 ∣ A := by omega
+    exact Nat.prime_two.not_dvd_one (c2.gcd_eq_one ▸ Nat.dvd_gcd da db : 2 ∣ 1))
+  have three : 3 ∣ B := by
+    have e := congrArg (fun n : ℕ => (n:ZMod 3)) n1
+    push_cast at e
+    have tab : ∀ u v h : ZMod 3, u^2+v^2=h^2 → u*v=0 := by decide
+    have zero := tab _ _ _ e
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    rw [bim,mul_assoc]; push_cast; rw [zero,mul_zero]
+  obtain ⟨H,bh⟩ := three
+  have he : Even H := ⟨H/2,by omega⟩
+  have hH : 0<H := by omega
+  have re : (g^6).re.natAbs=A*((A:ℤ)^2-3*(B:ℤ)^2).natAbs := by
+    rw [show 6=2*3 by decide,pow_mul,gaussian_re_cube,Int.natAbs_mul,asq,bsq]
+  have im : (g^6).im.natAbs=3*B*((A:ℤ)^2-3*(H:ℤ)^2).natAbs := by
+    have eq : 3*(g^2).re^2-(g^2).im^2=3*((A:ℤ)^2-3*(H:ℤ)^2) := by rw [← asq,← bsq,bh]; push_cast; ring
+    rw [show 6=2*3 by decide,pow_mul,gaussian_im_cube,Int.natAbs_mul,eq,Int.natAbs_mul]
+    change B*(3*_) = _
+    ring
+  obtain ⟨hr6,hi6,unit6,_,n6⟩ := pair (by decide : 0<6)
+  have t : z^2+w^2=(p^6)^2 := by simpa only [← pow_mul] using tri
+  have pz := prime_circle_unit hp (by decide : 0<6) co t
+  have legs := prime_power_leg_pair_unique hp op pz unit6 hz hw hr6 hi6 t n6
+  obtain ⟨r,pr,ro,oval,rA,rB,diff⟩ := cubic_orientation_prime hp op p3 ha he hH bh c2 n2
+    (legs.elim (fun h => Or.inl (h.1.trans re)) (fun h => Or.inr (h.1.trans im)))
+  rcases hm with rfl|rfl
+  · refine ⟨_,_,r,hv,hu,c1,by simpa using n1,pr,ro,oval,?_,?_,?_⟩
+    · exact fun d => rB (bim ▸ dvd_mul_of_dvd_left (dvd_mul_of_dvd_right d 2) _)
+    · exact fun d => rB (bim ▸ dvd_mul_of_dvd_right d _)
+    · intro _ d
+      apply rA
+      apply (Int.natAbs_dvd_natAbs (a := (r:ℤ)) (b := (g^2).re)).mpr
+      rw [gaussian_re_double]
+      simpa only [Int.natCast_natAbs,sq_abs] using d
+  · exact ⟨A,B,r,hB,hA,c2,n2,pr,ro,oval,rA,rB,diff⟩
+
+/-- For any two primes, neither p³q nor p⁴q can be a body diagonal,
+including when the three edges have a common scale factor. -/
+theorem no_prime_cubic_or_fourth_times_prime {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hk : k=3 ∨ k=4) (box : IsPerfectCuboid a b c) : a^2+b^2+c^2 ≠ (p^k*q)^2 := by
+  intro hg
+  have p4 := diagonal_prime_mod_four (i := k) (j := 1) hp hq box (by simpa using hg)
+  have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
+      (e : x^2+y^2+z^2=(p^3*q)^2) : False :=
+    primitive_cubic_from_certificates hp hq sm co e (fun _ hm _ _ => cubic_circle_witness hp p4 hm)
+  rcases hk with rfl|rfl
+  · obtain ⟨x,y,z,k,l,sm,co,hk,k3,hl,l1,e⟩ := primitive_two_prime_subbox (i := 3) (j := 1) hp hq box (by simpa using hg)
+    have one : l=1 := by omega
+    subst l
+    rw [pow_one] at e
+    rcases (show k=1 ∨ k=2 ∨ k=3 by omega) with rfl|rfl|rfl
+    · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+    · exact no_prime_square_times_prime hp hq sm e
+    · exact cubic sm co e
+  · obtain ⟨x,y,z,sm,co,e⟩ := fourth_power_times_prime_descent hp hq box hg
+    exact cubic sm co e
+
+set_option maxRecDepth 4000 in
+/-- For the first three primes equal to one modulo four the cubic and
+fourth-power families are excluded even after arbitrary scaling. -/
+theorem no_small_prime_cubic_or_fourth {p q k a b c : ℕ} (sp : p=5 ∨ p=13 ∨ p=17) (hq : q.Prime)
+    (hk : k=3 ∨ k=4) (box : IsPerfectCuboid a b c) : a^2+b^2+c^2 ≠ (p^k*q)^2 := by
+  intro hg
+  have hp : p.Prime := by rcases sp with rfl|rfl|rfl <;> decide
+  have cubic {x y z : ℕ} (sm : IsPerfectCuboid x y z) (co : x.gcd (y.gcd z)=1)
+      (diag : x^2+y^2+z^2=(p^3*q)^2) : False := by
+    apply primitive_cubic_from_certificates hp hq sm co diag
+    intro m hm
+    rcases sp with rfl|rfl|rfl
+    · rcases hm with rfl|rfl
+      · apply sixth_circle_certificate (X := 11753) (Y := 10296) (U := 3) (V := 4) (R := 23) (S := 11) <;> decide
+      · apply sixth_circle_certificate (X := 11753) (Y := 10296) (U := 7) (V := 24) (R := 23) (S := 11) <;> decide
+    · rcases hm with rfl|rfl
+      · apply sixth_circle_certificate (X := 3455641) (Y := 3369960) (U := 5) (V := 12) (R := 71) (S := 11) <;> decide
+      · apply sixth_circle_certificate (X := 3455641) (Y := 3369960) (U := 119) (V := 120) (R := 71) (S := 11) <;> decide
+    · rcases hm with rfl|rfl
+      · apply sixth_circle_certificate (X := 23647519) (Y := 4839120) (U := 15) (V := 8) (R := 191) (S := 11) <;> decide
+      · apply sixth_circle_certificate (X := 23647519) (Y := 4839120) (U := 161) (V := 240) (R := 191) (S := 11) <;> decide
+  rcases hk with rfl|rfl
+  · obtain ⟨x,y,z,k,l,sm,co,hk,k3,hl,l1,e⟩ := primitive_two_prime_subbox (i := 3) (j := 1) hp hq box (by simpa using hg)
+    have one : l=1 := by omega
+    subst l
+    rw [pow_one] at e
+    rcases (show k=1 ∨ k=2 ∨ k=3 by omega) with rfl|rfl|rfl
+    · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+    · exact no_prime_square_times_prime hp hq sm e
+    · exact cubic sm co e
+  · obtain ⟨x,y,z,sm,co,e⟩ := fourth_power_times_prime_descent hp hq box hg
+    exact cubic sm co e
 
 private theorem remove_five_from_circle {A B q : ℕ} (unit : ¬5 ∣ A) (eqn : A^2+B^2=(5*q)^2) :
     ∃ u v : ℤ, (A:ℤ)=3*u+4*v ∧ u^2+v^2=(q:ℤ)^2 := by
