@@ -3048,10 +3048,42 @@ private theorem quintic_factor_nonsquare {p : ℕ} (hp : p.Prime)
   rw [show (5:ZMod p)=16*(A:ZMod p)^4/(H:ZMod p) from (eq_div_iff nz).2 eq]
   exact (show IsSquare (16*(A:ZMod p)^4) from ⟨4*(A:ZMod p)^2,by ring⟩).div signed
 
+private theorem natAbs_isSquare_of_isSquare_of_mod_eight {n : ℤ} (h8 : n % 8 = 1) :
+    IsSquare n.natAbs → IsSquare n := by
+  rintro ⟨t, ht⟩
+  have ht' : (n.natAbs : ℤ) = (t : ℤ)^2 := by
+    rw [ht]
+    push_cast
+    ring
+  have h8dvd : (8:ℤ) ∣ n-1 := by
+    rw [Int.dvd_iff_emod_eq_zero, Int.sub_emod, h8]
+    norm_num
+  rcases Int.natAbs_eq n with hn|hn
+  · refine ⟨(t:ℤ), ?_⟩
+    rw [hn, ht']
+    ring
+  · exfalso
+    have hdvd : (8:ℤ) ∣ (t:ℤ)^2+1 := by
+      have h := h8dvd
+      rw [show n-1 = -((t:ℤ)^2+1) by rw [hn, ht']; ring] at h
+      exact dvd_neg.mp h
+    have h4 : (4:ℤ) ∣ (t:ℤ)^2+1 := (by norm_num : (4:ℤ) ∣ 8).trans hdvd
+    rcases Int.even_or_odd t with he|ho
+    · obtain ⟨s, hs⟩ := he
+      have hsq : (4:ℤ) ∣ (t:ℤ)^2 := by
+        rw [hs]
+        exact ⟨(s:ℤ)^2, by ring⟩
+      obtain ⟨c, hc⟩ := Int.dvd_sub h4 hsq
+      omega
+    · have ht4 : (t:ℤ)^2 % 4 = 1 := Int.sq_mod_four_eq_one_of_odd ho
+      have hmod : ((t:ℤ)^2+1) % 4 = 0 := Int.dvd_iff_emod_eq_zero.mp h4
+      rw [Int.add_emod, ht4] at hmod
+      norm_num at hmod
+
 private theorem quintic_factor_misses_small_powers {r : ℕ} (hr : r.Prime) (ho : Odd r) (g : GaussianInt) :
     let A := (g^2).re
     let B := (g^2).im
-    (r:ℤ) ∣ 5*A^4-10*A^2*B^2+B^4 → ¬r ∣ A.natAbs → ¬r ∣ B.natAbs →
+    ((r:ℤ) ∣ 5*A^4-10*A^2*B^2+B^4 ∨ (r:ℤ) ∣ A^4-10*A^2*B^2+5*B^4) → ¬r ∣ A.natAbs → ¬r ∣ B.natAbs →
     ∀ m : ℕ, 0 < m → m < 5 → (¬r ∣ (g^m).re.natAbs) ∧ (¬r ∣ (g^m).im.natAbs) := by
   intro A B hG hA hB m hm hlt
   letI : Fact r.Prime := ⟨hr⟩
@@ -3067,18 +3099,28 @@ private theorem quintic_factor_misses_small_powers {r : ℕ} (hr : r.Prime) (ho 
     have d := (ZMod.natCast_eq_zero_iff 2 r).mp (by simpa using e)
     have eq := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp d
     exact (by decide : ¬Odd (2:ℕ)) (eq ▸ ho)
-  have H : 5*a^4-10*a^2*b^2+b^4=0 := by
-    have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).mpr hG
-    push_cast at h
-    exact h
+  have hGz : (5*a^4-10*a^2*b^2+b^4=0) ∨ (a^4-10*a^2*b^2+5*b^4=0) := by
+    rcases hG with h|h
+    · left
+      have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).mpr h
+      push_cast at this
+      exact this
+    · right
+      have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).mpr h
+      push_cast at this
+      exact this
   have cube : 3*a^2-b^2 ≠ 0 := by
     intro e
     apply pow_ne_zero 4 (mul_ne_zero two ha)
-    linear_combination (7*a^2-b^2)*e-H
+    rcases hGz with h|h
+    · linear_combination (7*a^2-b^2)*e-h
+    · linear_combination (5*a^2+5*b^2)*e+h
   have fourth : a^2-b^2 ≠ 0 := by
     intro e
     apply pow_ne_zero 2 (mul_ne_zero two (pow_ne_zero 2 ha))
-    linear_combination (9*a^2-b^2)*e-H
+    rcases hGz with h|h
+    · linear_combination (9*a^2-b^2)*e-h
+    · linear_combination (5*a^2-5*b^2)*e-h
   have both (z : GaussianInt) (h : ((z^2).im:ZMod r) ≠ 0) : (¬r ∣ z.re.natAbs) ∧ (¬r ∣ z.im.natAbs) := by
     rw [gaussian_im_double] at h
     push_cast at h
@@ -3135,12 +3177,124 @@ private theorem quintic_factor_prime {A B D H : ℤ} (bh : B=5*D)
   · rw [show 5*A^4-10*A^2*B^2+B^4=5*H by rw [hh,bh]; ring]
     exact d5h
 
-private theorem quintic_even_circle_witness {p m z w : ℕ} (hp : p.Prime)
-    (cls : p%40=13 ∨ p%40=37) (hm : 0 < m) (lt : m < 5) (ez : 2 ∣ z)
-    (hz : 0<z) (hw : 0<w) (co : z.gcd w=1) (tri : z^2+w^2=((p^5)^2)^2) :
+private theorem quintic_real_factor_prime {p : ℕ} {A B : ℤ} (hp : p.Prime) (hp5 : p ≠ 5)
+    (cp : A.natAbs.Coprime B.natAbs)
+    (odd : Odd (A^4-10*A^2*B^2+5*B^4).natAbs)
+    (ns : ¬IsSquare (A^4-10*A^2*B^2+5*B^4).natAbs)
+    (norm : A^2+B^2=(p:ℤ)^4) (five : (5:ℤ) ∣ B) :
+    ∃ r : ℕ, r.Prime ∧ Odd r ∧ Odd ((A^4-10*A^2*B^2+5*B^4).natAbs.factorization r) ∧
+      ¬r ∣ A.natAbs ∧ ¬r ∣ B.natAbs ∧ (r:ℤ) ∣ A^4-10*A^2*B^2+5*B^4 := by
+  let F := A^4-10*A^2*B^2+5*B^4
+  have h0 : F.natAbs ≠ 0 := fun e => Nat.not_odd_zero (e ▸ odd)
+  obtain ⟨r,pr,ro,d,v⟩ := odd_nonsquare_witness h0 odd ns
+  have absDvd (x : ℤ) : r ∣ x.natAbs ↔ (r:ℤ) ∣ x := Int.natAbs_dvd_natAbs (a := (r:ℤ)) (b := x)
+  have ri := Nat.prime_iff_prime_int.mp pr
+  have dF : (r:ℤ) ∣ F := (absDvd F).mp d
+  have common (a : r ∣ A.natAbs) (b : r ∣ B.natAbs) : False :=
+    pr.not_dvd_one (cp.gcd_eq_one ▸ Nat.dvd_gcd a b : r ∣ 1)
+  have fiveA : ¬(5:ℤ) ∣ A := by
+    intro h5A
+    have h25 : (25:ℤ) ∣ (p:ℤ)^4 := by
+      rw [← norm]
+      apply dvd_add
+      · obtain ⟨k,hk⟩ := h5A
+        exact ⟨k^2, by rw [hk]; ring⟩
+      · obtain ⟨k,hk⟩ := five
+        exact ⟨k^2, by rw [hk]; ring⟩
+    have h5p : (5:ℤ) ∣ (p:ℤ) := by
+      apply (Nat.prime_iff_prime_int.mp (by decide : Nat.Prime 5)).dvd_of_dvd_pow
+      exact (by norm_num : (5:ℤ) ∣ 25).trans h25
+    have h5pn : (5:ℕ) ∣ p := by exact_mod_cast h5p
+    exact hp5 ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) hp).mp h5pn).symm
+  have rB : ¬r ∣ B.natAbs := by
+    intro b
+    apply common _ b
+    apply (absDvd A).mpr
+    apply ri.dvd_of_dvd_pow (n := 4)
+    rw [show A^4=F+B^2*(10*A^2-5*B^2) by dsimp [F]; ring]
+    have hBB : (r:ℤ) ∣ B^2 := by
+      simpa [pow_two] using dvd_mul_of_dvd_left ((absDvd B).mp b) B
+    exact dvd_add dF (dvd_mul_of_dvd_left hBB (10*A^2-5*B^2))
+  have rA : ¬r ∣ A.natAbs := by
+    intro a
+    have ha : (r:ℤ) ∣ A := (absDvd A).mp a
+    have h5B4 : (r:ℤ) ∣ 5*B^4 := by
+      rw [show 5*B^4=F-A^4+10*A^2*B^2 by dsimp [F]; ring]
+      have h10 : (r:ℤ) ∣ 10*A^2*B^2 := by
+        have h := dvd_mul_of_dvd_right (dvd_pow ha (by decide : (2:ℕ) ≠ 0)) (10:ℤ)
+        have h' := dvd_mul_of_dvd_left h (B^2)
+        simpa [mul_comm, mul_left_comm, mul_assoc] using h'
+      exact dvd_add (dvd_sub dF (dvd_pow ha (by decide : (4:ℕ) ≠ 0))) h10
+    rcases ri.dvd_mul.mp h5B4 with h5|hb4
+    · have r5 : r = 5 := (Nat.prime_dvd_prime_iff_eq pr (by decide : Nat.Prime 5)).mp (by exact_mod_cast h5)
+      rw [r5] at ha
+      exact fiveA ha
+    · exact rB ((absDvd B).mpr (ri.dvd_of_dvd_pow hb4))
+  exact ⟨r,pr,ro,v,rA,rB,dF⟩
+
+private theorem quintic_real_power_nonzero {r : ℕ} (hr : r.Prime) (ho : Odd r)
+    (h : GaussianInt) (ha : ¬(r:ℤ) ∣ h.re) (hb : ¬(r:ℤ) ∣ h.im)
+    (hf : (r:ℤ) ∣ h.re^4-10*h.re^2*h.im^2+5*h.im^4) :
+    ∀ m : ℕ, 0 < m → m < 5 → ¬(r:ℤ) ∣ (h^m).re := by
+  letI : Fact r.Prime := ⟨hr⟩
+  let a : ZMod r := h.re
+  let b : ZMod r := h.im
+  have zero (z : ℤ) : (z:ZMod r)=0 ↔ (r:ℤ) ∣ z :=
+    ZMod.intCast_zmod_eq_zero_iff_dvd z r
+  have ha' : a ≠ 0 := fun e => ha ((zero h.re).mp e)
+  have hb' : b ≠ 0 := fun e => hb ((zero h.im).mp e)
+  have two : (2:ZMod r) ≠ 0 := by
+    intro e
+    have d := (ZMod.natCast_eq_zero_iff 2 r).mp (by simpa using e)
+    have eq := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp d
+    exact (by decide : ¬Odd (2:ℕ)) (eq ▸ ho)
+  have H : a^4-10*a^2*b^2+5*b^4=0 := by
+    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).mpr hf
+    push_cast at hz
+    exact hz
+  have cubeR : a^2-3*b^2 ≠ 0 := by
+    intro e
+    apply pow_ne_zero 4 (mul_ne_zero two hb')
+    linear_combination (a^2-7*b^2)*e-H
+  have fourth : a^2-b^2 ≠ 0 := by
+    intro e
+    apply pow_ne_zero 2 (mul_ne_zero two (pow_ne_zero 2 ha'))
+    linear_combination (5*a^2-5*b^2)*e-H
+  intro m hm hlt
+  interval_cases m
+  · simpa only [pow_one] using ha
+  · intro e
+    have e' : ((h^2).re : ZMod r)=0 := (zero _).mpr e
+    rw [gaussian_re_double] at e'
+    push_cast at e'
+    exact fourth e'
+  · intro e
+    have e' : ((h^3).re : ZMod r)=0 := (zero _).mpr e
+    rw [gaussian_re_cube] at e'
+    push_cast at e'
+    exact mul_ne_zero ha' cubeR e'
+  · intro e
+    have e' : ((h^4).re : ZMod r)=0 := (zero _).mpr e
+    have h4re : (h^4).re = h.re^4-6*h.re^2*h.im^2+h.im^4 := by
+      rw [show (4:ℕ)=2*2 by decide, pow_mul, gaussian_re_double, gaussian_re_double, gaussian_im_double]
+      ring
+    rw [h4re] at e'
+    push_cast at e'
+    have four : (4:ZMod r) ≠ 0 := by
+      have hh : (4:ZMod r) = 2*2 := by norm_num
+      rw [hh]
+      exact mul_ne_zero two two
+    have key : (4:ZMod r)*b^2*(a^2-b^2) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero four (pow_ne_zero 2 hb')) fourth
+    apply key
+    linear_combination e' - H
+
+private theorem quintic_circle_witness {p m z w : ℕ} (hp : p.Prime) (hp5 : p ≠ 5) (p4 : p % 4 = 1)
+    (hm : 0 < m) (lt : m < 5) (hz : 0<z) (hw : 0<w) (co : z.gcd w=1)
+    (tri : z^2+w^2=((p^5)^2)^2) :
     ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(p^m)^2 ∧ r.Prime ∧ Odd r ∧
       Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2) := by
-  obtain ⟨g,pu,norm⟩ := gaussian_prime_direction hp (by omega)
+  obtain ⟨g,pu,norm⟩ := gaussian_prime_direction hp p4
   have op : p ≠ 2 := by omega
   have pair {k : ℕ} (hk : 0<k) := gaussian_power_leg_pair hp op (by decide : 0<1) g pu (by simpa using norm) hk
   let A := (g^2).re
@@ -3148,7 +3302,9 @@ private theorem quintic_even_circle_witness {p m z w : ℕ} (hp : p.Prime)
   obtain ⟨_,_,unitA,cp,_⟩ := pair (by decide : 0<2)
   change ¬p ∣ A.natAbs at unitA
   change A.natAbs.Coprime B.natAbs at cp
-  have p5 : (p:ZMod 5) ≠ 0 := fun e => by have := (ZMod.natCast_eq_zero_iff p 5).mp e; omega
+  have p5 : (p:ZMod 5) ≠ 0 := fun e => by
+    exact hp5 ((Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) hp).mp
+      ((ZMod.natCast_eq_zero_iff p 5).mp e)).symm
   have five : (5:ℤ) ∣ g.re*g.im := by
     have e := congrArg (fun n : ℤ => (n:ZMod 5)) norm
     have tab : ∀ u v h : ZMod 5, h ≠ 0 → u^2+v^2=h^2 → u*v=0 := by decide
@@ -3162,29 +3318,84 @@ private theorem quintic_even_circle_witness {p m z w : ℕ} (hp : p.Prime)
     rw [gaussian_im_double,mul_assoc,hd]; ring
   have evenD : Even D := ⟨d,by dsimp [D]; ring⟩
   have twoB : (2:ℤ) ∣ B := ⟨5*d,by rw [bh]; dsimp [D]; ring⟩
+  have evenB : Even B := even_iff_two_dvd.mpr twoB
   have oddA : Odd A := by
     have miss : ¬(2:ℤ) ∣ A := by
       intro h
       have da : 2 ∣ A.natAbs := (Int.natAbs_dvd_natAbs (a := (2:ℤ))).mpr h
       have db : 2 ∣ B.natAbs := (Int.natAbs_dvd_natAbs (a := (2:ℤ))).mpr twoB
       exact Nat.prime_two.not_dvd_one (cp.gcd_eq_one ▸ Nat.dvd_gcd da db : 2 ∣ 1)
-    exact ⟨A/2,by omega⟩
+    rwa [← Int.not_even_iff_odd, even_iff_two_dvd]
   let H := A^4-50*A^2*D^2+125*D^4
+  let F := A^4-10*A^2*B^2+5*B^4
+  have normAB : A^2+B^2=((p:ℤ)^2)^2 := by dsimp only [A,B]; rw [gaussian_power_norm,norm]
+  have hA0 : A ≠ 0 := by
+    intro hzero
+    rw [hzero] at oddA
+    obtain ⟨k,hk⟩ := oddA
+    omega
+  have hB0 : B ≠ 0 := by
+    intro hBzero
+    have hAA : A.natAbs = 1 := by simpa [hBzero] using cp.gcd_eq_one
+    have hA2 : A^2 = 1 := by
+      rw [← sq_abs, ← Int.natCast_natAbs, hAA]
+      norm_num
+    have hp4 : (p:ℤ)^4 = 1 := by
+      rw [show (p:ℤ)^4 = ((p:ℤ)^2)^2 by ring, ← normAB, hA2, hBzero]
+      norm_num
+    have hp4n : p^4 = 1 := by exact_mod_cast hp4
+    have hle : 2^4 ≤ p^4 := Nat.pow_le_pow_left hp.two_le 4
+    rw [hp4n] at hle
+    norm_num at hle
+  have hD0 : D ≠ 0 := by
+    intro h
+    apply hB0
+    rw [bh,h]; ring
   have oddH : Odd H.natAbs := (((oddA.pow (n := 4)).sub_even
     ((evenD.pow_of_ne_zero (by decide : 2 ≠ 0)).mul_left (50*A^2))).add_even
     ((evenD.pow_of_ne_zero (by decide : 4 ≠ 0)).mul_left 125)).natAbs
+  have oddF : Odd F.natAbs := by
+    dsimp [F]
+    exact (((oddA.pow (n := 4)).sub_even
+      ((evenB.pow_of_ne_zero (by decide : 2 ≠ 0)).mul_left (10*A^2))).add_even
+      ((evenB.pow_of_ne_zero (by decide : 4 ≠ 0)).mul_left 5)).natAbs
   have factor : 5*H=5*A^4-10*A^2*B^2+B^4 := by rw [bh]; dsimp [H]; ring
-  have normAB : A^2+B^2=((p:ℤ)^2)^2 := by dsimp only [A,B]; rw [gaussian_power_norm,norm]
-  have ab : (A:ZMod p)^2+(B:ZMod p)^2=0 := by
-    have e := congrArg (fun n : ℤ => (n:ZMod p)) normAB
-    simpa only [Int.cast_add,Int.cast_pow,Int.cast_natCast,ZMod.natCast_self,zero_pow two_ne_zero] using e
-  have residue : (5:ZMod p)*(H:ZMod p)=16*(A:ZMod p)^4 := by
-    have f := congrArg (fun n : ℤ => (n:ZMod p)) factor
-    push_cast at f
-    linear_combination f + ((B:ZMod p)^2-11*(A:ZMod p)^2)*ab
-  have ns := quintic_factor_nonsquare hp cls A H (fun e => unitA (Int.natAbs_dvd_natAbs.mpr e)) residue
-  obtain ⟨r,pr,ro,val,rA,rB,divides⟩ := quintic_factor_prime (H := H) bh rfl cp oddH ns
-  obtain ⟨missRe,missIm⟩ := quintic_factor_misses_small_powers pr ro g divides rA rB m hm lt
+  have hH8 : H % 8 = 1 := by
+    have hzm : (H : ZMod 8) = 1 := by
+      dsimp [H]
+      obtain ⟨a, ha⟩ := oddA
+      obtain ⟨e, he⟩ := evenD
+      have key : ∀ a d : ZMod 8,
+          ((2:ZMod 8)*a+1)^4 - 50*((2:ZMod 8)*a+1)^2*(d+d)^2
+            + 125*(d+d)^4 = 1 := by decide
+      rw [ha, he]
+      push_cast
+      exact key _ _
+    exact (ZMod.intCast_eq_intCast_iff' H 1 8).mp hzm
+  have hF8 : F % 8 = 1 := by
+    have hzm : (F : ZMod 8) = 1 := by
+      dsimp [F]
+      obtain ⟨a, ha⟩ := oddA
+      obtain ⟨b, hb⟩ := evenB
+      have key : ∀ a b : ZMod 8,
+          ((2:ZMod 8)*a+1)^4 - 10*((2:ZMod 8)*a+1)^2*(b+b)^2
+            + 5*(b+b)^4 = 1 := by decide
+      rw [ha, hb]
+      push_cast
+      exact key _ _
+    exact (ZMod.intCast_eq_intCast_iff' F 1 8).mp hzm
+  have nsH : ¬IsSquare H.natAbs := by
+    intro hs
+    have nsH0 : ¬IsSquare H := by
+      rw [show H = A^4-10*(5:ℤ)*A^2*D^2+5*(5:ℤ)^2*D^4 by dsimp [H]]
+      exact quintic_quartic_not_square hA0 hD0 (Or.inr rfl)
+    exact nsH0 (natAbs_isSquare_of_isSquare_of_mod_eight hH8 hs)
+  have nsF : ¬IsSquare F.natAbs := by
+    intro hs
+    have nsF0 : ¬IsSquare F := by
+      rw [show F = A^4-10*(1:ℤ)*A^2*B^2+5*(1:ℤ)^2*B^4 by dsimp [F]]
+      exact quintic_quartic_not_square hA0 hB0 (Or.inl rfl)
+    exact nsF0 (natAbs_isSquare_of_isSquare_of_mod_eight hF8 hs)
   have im5 (x : GaussianInt) : (x^5).im=x.im*(5*x.re^4-10*x.re^2*x.im^2+x.im^4) := by
     rw [show x^5=x^2*x^3 by rw [← pow_add],Zsqrtd.im_mul,gaussian_re_double,gaussian_im_double,gaussian_re_cube,gaussian_im_cube]
     ring
@@ -3195,13 +3406,47 @@ private theorem quintic_even_circle_witness {p m z w : ℕ} (hp : p.Prime)
   obtain ⟨hr,hi,unit10,_,n10⟩ := pair (by decide : 0<10)
   have t : z^2+w^2=(p^10)^2 := by simpa only [← pow_mul] using tri
   have pz := prime_circle_unit hp (by decide : 0<10) co t
-  have leg : z=(g^10).im.natAbs := by
-    rcases prime_power_leg_pair_unique hp op pz unit10 hz hw hr hi t n10 with h|h
-    · have ew : 2 ∣ w := h.2.symm ▸ evenIm
-      exact (Nat.prime_two.not_dvd_one (co ▸ Nat.dvd_gcd ez ew : 2 ∣ 1)).elim
-    · exact h.1
-  obtain ⟨hu,hv,_,cu,uv⟩ := pair hm
-  exact ⟨_,_,r,hv,hu,cu,by simpa only [one_mul] using uv,pr,ro,by rwa [leg,im10],missRe,missIm,fun h => (h ez).elim⟩
+  by_cases hz2 : 2 ∣ z
+  · obtain ⟨r,pr,ro,val,rA,rB,divides⟩ := quintic_factor_prime (H := H) bh rfl cp oddH nsH
+    obtain ⟨missRe,missIm⟩ := quintic_factor_misses_small_powers pr ro g (Or.inl divides) rA rB m hm lt
+    have leg : z=(g^10).im.natAbs := by
+      rcases prime_power_leg_pair_unique hp op pz unit10 hz hw hr hi t n10 with h|h
+      · have ew : 2 ∣ w := h.2.symm ▸ evenIm
+        exact (Nat.prime_two.not_dvd_one (co ▸ Nat.dvd_gcd hz2 ew : 2 ∣ 1)).elim
+      · exact h.1
+    obtain ⟨hu,hv,_,cu,uv⟩ := pair hm
+    exact ⟨_,_,r,hv,hu,cu,by simpa only [one_mul] using uv,pr,ro,by rwa [leg,im10],missRe,missIm,fun h => (h hz2).elim⟩
+  · have re5 (x : GaussianInt) : (x^5).re=x.re*(x.re^4-10*x.re^2*x.im^2+5*x.im^4) := by
+      rw [show x^5=x^2*x^3 by rw [← pow_add],Zsqrtd.re_mul,gaussian_re_double,gaussian_im_double,gaussian_re_cube,gaussian_im_cube]
+      ring
+    have re10 : (g^10).re=A*F := by
+      rw [show g^10=(g^2)^5 by rw [← pow_mul],re5]
+    have leg : z=(g^10).re.natAbs := by
+      rcases prime_power_leg_pair_unique hp op pz unit10 hz hw hr hi t n10 with h|h
+      · exact h.1
+      · have : 2 ∣ z := h.1.symm ▸ evenIm
+        exact (hz2 this).elim
+    have oddRe : Odd (g^10).re.natAbs := by
+      rw [re10, Int.natAbs_mul]
+      exact oddA.natAbs.mul oddF
+    have norm4 : A^2+B^2=(p:ℤ)^4 := by rw [normAB]; ring
+    have fiveB : (5:ℤ) ∣ B := ⟨D,bh⟩
+    obtain ⟨r,pr,ro,valF,rA,rB,dividesF⟩ := quintic_real_factor_prime hp hp5 cp oddF nsF norm4 fiveB
+    obtain ⟨missRe,missIm⟩ := quintic_factor_misses_small_powers pr ro g (Or.inr dividesF) rA rB m hm lt
+    have hF0 : F.natAbs ≠ 0 := fun e => Nat.not_odd_zero (e ▸ oddF)
+    have hval : Odd (z.factorization r) := by
+      rw [leg, re10, Int.natAbs_mul]
+      exact extend_odd_valuation rA hF0 valF
+    have absDvd (x : ℤ) : r ∣ x.natAbs ↔ (r:ℤ) ∣ x := Int.natAbs_dvd_natAbs (a := (r:ℤ)) (b := x)
+    have ha : ¬(r:ℤ) ∣ (g^2).re := fun e => rA ((absDvd A).mpr e)
+    have hb : ¬(r:ℤ) ∣ (g^2).im := fun e => rB ((absDvd B).mpr e)
+    obtain ⟨hu,hv,_,cu,uv⟩ := pair hm
+    have hEq : ((((g^m).re.natAbs : ℤ)^2-((g^m).im.natAbs:ℤ)^2)) = ((g^2)^m).re := by
+      have hpoweq : (g^m)^2 = (g^2)^m := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+      rw [← hpoweq, gaussian_re_double]
+      simp only [Int.natCast_natAbs, sq_abs]
+    exact ⟨_,_,r,hv,hu,cu,by simpa only [one_mul] using uv,pr,ro,hval,missRe,missIm,
+      fun _ d => (quintic_real_power_nonzero pr ro (g^2) ha hb dividesF m hm lt) (by rwa [hEq] at d)⟩
 
 /-- Both residual radii in the cubic case admit a prime of odd valuation
 in the chosen sixth-power leg, with the required nonvanishing residues. -/
@@ -3300,9 +3545,30 @@ theorem no_fifth_power_times_prime_of_mod_forty {p q a b c : ℕ} (hp : p.Prime)
   · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
   · exact no_prime_square_times_prime hp hq sm e
   · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm e
+  have hp5 : p ≠ 5 := by omega
+  have p4 := diagonal_prime_mod_four (i := 5) (j := 1) hp hq box (by simpa using hg)
   apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
-  intro m hm lt u v parity
-  exact quintic_even_circle_witness hp cls hm lt (parity (by omega))
+  intro m hm lt z w _
+  exact quintic_circle_witness hp hp5 p4 hm lt
+
+/-- For every prime p not equal to 5, no perfect cuboid at any scale has body
+diagonal p^5 times a prime.  This removes the modulo-40 restriction. -/
+theorem no_fifth_power_times_prime {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp5 : p ≠ 5) (box : IsPerfectCuboid a b c) : a^2+b^2+c^2 ≠ (p^5*q)^2 := by
+  intro hg
+  have p4 := diagonal_prime_mod_four (i := 5) (j := 1) hp hq box (by simpa using hg)
+  obtain ⟨x,y,z,k,l,sm,co,hk,k5,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 5) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 by omega) with rfl|rfl|lower|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm e
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm e
+  apply primitive_from_circle_certificates hp hq (by decide) (by decide) sm co e
+  intro m hm lt z w _
+  exact quintic_circle_witness hp hp5 p4 hm lt
 
 set_option maxRecDepth 4000 in
 /-- No perfect cuboid, at any scale, has body diagonal 5^5 times a prime. -/
@@ -3521,6 +3787,22 @@ theorem slopes_from_cuboid {a b c : ℕ} (box : IsPerfectCuboid a b c) : H2 := b
   apply Nat.eq_of_mul_eq_mul_left (pow_pos hg₀ 2)
   rw [Nat.mul_add,← mul_pow,← mul_pow,← mul_pow,hA,hB,hD]
   simp only [mul_pow,← Nat.add_mul,hd]
+
+set_option maxRecDepth 4000 in
+/-- Collecting the five exponent cases: a body diagonal of the shape `p^k*q` with `p`,`q`
+prime and `1 ≤ k ≤ 5` cannot occur, at any scale. -/
+theorem no_small_prime_power_times_prime {p q k a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hk : k=1 ∨ k=2 ∨ k=3 ∨ k=4 ∨ k=5) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (p^k*q)^2 := by
+  rcases hk with rfl|rfl|rfl|rfl|rfl
+  · simpa using no_semiprime_body_diagonal hp hq box
+  · exact no_prime_square_times_prime hp hq box
+  · exact no_prime_cubic_or_fourth_times_prime hp hq (Or.inl rfl) box
+  · exact no_prime_cubic_or_fourth_times_prime hp hq (Or.inr rfl) box
+  · by_cases h5 : p = 5
+    · subst p
+      exact no_five_fifth_power_times_prime hq box
+    · exact no_fifth_power_times_prime hp hq h5 box
 
 theorem main : H1 → H2 → type_of% @OMA.S_wp_existence_of_perfect_cuboids_and_associated_cuboid_conjectures.main := by
   rintro ⟨param,-⟩ ⟨m,n,r,s,u,v,hn,hm,hs,hr,hv,hu,h⟩
