@@ -440,89 +440,15 @@ private theorem unit_cert {t : ℝ} (hg : GeometryAt t) (he : defect t = 0)
     (i j : Fin 10) (hj : j ∈ neigh i) :
     sqDist (reflect (points t i)) (points t j) = 1 := by
   have ⟨h7_5, h7_6⟩ := leftPointReflected_dist hg.good7.1 hg.good7.2
-  change sqDist (reflect (points t 6)) (points t 4) = 1 at h7_5
-  change sqDist (reflect (points t 6)) (points t 5) = 1 at h7_6
   have ⟨h8_4, h8_6⟩ := leftPointReflected_dist hg.good8.1 hg.good8.2
-  change sqDist (reflect (points t 7)) (points t 3) = 1 at h8_4
-  change sqDist (reflect (points t 7)) (points t 5) = 1 at h8_6
   have ⟨h9_4, h9_5⟩ := leftPointReflected_dist hg.good9.1 hg.good9.2
-  change sqDist (reflect (points t 8)) (points t 3) = 1 at h9_4
-  change sqDist (reflect (points t 8)) (points t 4) = 1 at h9_5
   have ⟨h1_6, h1_9⟩ := leftPointReflected_dist hg.good1.1 hg.good1.2
-  change sqDist (reflect (points t 0)) (points t 5) = 1 at h1_6
-  change sqDist (reflect (points t 0)) (points t 8) = 1 at h1_9
   have ⟨h2_5, h2_8⟩ := leftPointReflected_dist hg.good2.1 hg.good2.2
-  change sqDist (reflect (points t 1)) (points t 4) = 1 at h2_5
-  change sqDist (reflect (points t 1)) (points t 7) = 1 at h2_8
   have ⟨h3_4, h3_7⟩ := leftPointReflected_dist hg.good3.1 hg.good3.2
-  change sqDist (reflect (points t 2)) (points t 3) = 1 at h3_4
-  change sqDist (reflect (points t 2)) (points t 6) = 1 at h3_7
   have ⟨h10_1, h10_2⟩ := leftPointReflected_dist hg.good10.1 hg.good10.2
-  change sqDist (reflect (points t 9)) (points t 0) = 1 at h10_1
-  change sqDist (reflect (points t 9)) (points t 1) = 1 at h10_2
   have h10_3 : sqDist (reflect (points t 9)) (points t 2) = 1 := sub_eq_zero.mp he
-  fin_cases i
-  · change j ∈ ({5, 8, 9} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact h1_6
-    · exact h1_9
-    · exact (unit_reverse h10_1)
-  · change j ∈ ({4, 7, 9} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact h2_5
-    · exact h2_8
-    · exact (unit_reverse h10_2)
-  · change j ∈ ({3, 6, 9} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact h3_4
-    · exact h3_7
-    · exact (unit_reverse h10_3)
-  · change j ∈ ({2, 7, 8} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h3_4)
-    · exact (unit_reverse h8_4)
-    · exact (unit_reverse h9_4)
-  · change j ∈ ({1, 6, 8} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h2_5)
-    · exact (unit_reverse h7_5)
-    · exact (unit_reverse h9_5)
-  · change j ∈ ({0, 6, 7} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h1_6)
-    · exact (unit_reverse h7_6)
-    · exact (unit_reverse h8_6)
-  · change j ∈ ({2, 4, 5} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h3_7)
-    · exact h7_5
-    · exact h7_6
-  · change j ∈ ({1, 3, 5} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h2_8)
-    · exact h8_4
-    · exact h8_6
-  · change j ∈ ({0, 3, 4} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact (unit_reverse h1_9)
-    · exact h9_4
-    · exact h9_5
-  · change j ∈ ({0, 1, 2} : Finset (Fin 10)) at hj
-    simp only [mem_insert, mem_singleton] at hj
-    rcases hj with rfl | rfl | rfl
-    · exact h10_1
-    · exact h10_2
-    · exact h10_3
-
+  fin_cases i <;> fin_cases j <;> simp [neigh] at hj
+  all_goals rcases hj with rfl | rfl | rfl <;> (first | assumption | exact unit_reverse (by assumption))
 private noncomputable def emb (p : RPoint) : ℝ² := !₂[p.1,p.2]
 
 private theorem dist_sq_emb (p q : RPoint) : dist (emb p) (emb q)^2 = sqDist p q := by
