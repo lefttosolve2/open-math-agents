@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import io
 import json
+import re
 import os
 import subprocess
 import sys
@@ -686,6 +687,154 @@ class GitCompareTest(unittest.TestCase):
         self.assertIsNone(sd.compare_git(self.ref, "f" * 40))   # no origin to fetch from: None, the API answers
         sd.COMPARE_BASE.clear()
         self.assertIsNone(sd.compare_git(self.ref, self.live))
+
+
+class GitReadsTest(unittest.TestCase):
+    """--git-reads origin: pull requests and live main are read through git from a real remote with refs/pull/N/head;
+    the API is used only for the listing and the close itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        SweepTest.setUpClass.__func__(cls)                     # the same main history as SweepTest, in cls.base
+        cls.remote = os.path.join(cls.tmp.name + "-remote.git")
+        subprocess.run(["git", "clone", "-q", "--bare", cls.base, cls.remote], check=True, capture_output=True)
+        cls.git("remote", "add", "origin", cls.remote)
+        cls.main = cls.git("rev-parse", "HEAD")
+        cls.seed = cls.git("rev-list", "--max-parents=0", "HEAD")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+        subprocess.run(["rm", "-rf", cls.remote], check=False)
+
+    @classmethod
+    def git(cls, *args, env=None, inp=None):
+        return subprocess.run(["git", "-C", cls.base, *args], check=True, capture_output=True, text=True,
+                              input=inp, env={**os.environ, **(env or {})}).stdout.strip()
+
+    def commit_on(self, parent, files, msg="x"):
+        """A commit with parent + files (path -> text, None removes), not on any branch of the checkout."""
+        idx = os.path.join(self.tmp.name, "idx")
+        env = {"GIT_INDEX_FILE": idx}
+        self.git("read-tree", parent, env=env)
+        for path, text in files.items():
+            if text is None:
+                self.git("update-index", "--force-remove", path, env=env)
+            else:
+                blob = self.git("hash-object", "-w", "--stdin", inp=text)
+                self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
+        tree = self.git("write-tree", env=env)
+        return self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", tree, "-p", parent, "-m", msg)
+
+    def pr(self, n, files, parent=None, push=True, title=None):
+        sha = self.commit_on(parent or self.seed, files)
+        if push:
+            subprocess.run(["git", "-C", self.base, "push", "-q", "-f", self.remote, f"{sha}:refs/pull/{n}/head"],
+                           check=True, capture_output=True)
+        path = next(iter(files))
+        self.gh.add(n, path, "unused in git mode", title=title, nfiles=len(files))
+        self.gh.prs[n]["head"]["sha"] = sha
+        return sha
+
+    def setUp(self):
+        self.gh = FakeGitHub()
+        self.gh.anchor = self.main
+        for p in (mock.patch.object(sd, "_run", self.gh), mock.patch.object(sd.time, "sleep"),
+                  mock.patch.object(sd, "WRITE_GAP", 0), mock.patch.object(sd, "REPO", "o/r")):
+            p.start()
+            self.addCleanup(p.stop)
+        subprocess.run(["git", "-C", self.base, "push", "-q", "-f", self.remote, f"{self.main}:refs/heads/main"],
+                       check=True, capture_output=True)
+
+    def sweep(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            counts = sd.main(["--base", self.base, "--git-reads", self.remote, *args])
+        self.report, self.err = out.getvalue(), err.getvalue()
+        return counts
+
+    def reads(self):
+        """API calls other than the listing, the pull request reads around a close, and the writes."""
+        return [c for c in self.gh.calls if not c[1].startswith("repos/o/r/pulls?")
+                and not (c[0] == "GET" and re.fullmatch(r"repos/o/r/pulls/\d+", c[1])) and c[0] == "GET"]
+
+    def test_dead_proof_closed_with_no_read_calls(self):
+        # a stale fork (based on the seed, before #50 added proofs/E.lean) adds E again, not shorter
+        self.pr(101, {"proofs/E.lean": "-- mine\n" + SOL})
+        counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed"), 1, self.report + self.err)
+        self.assertEqual(self.reads(), [])            # no files, contents, compare or main-ref call
+        self.assertFalse([c for c in self.gh.calls if "/files" in c[1] or "/contents/" in c[1]])
+
+    def test_shorter_replacement_kept(self):
+        self.pr(102, {"proofs/E.lean": SHORT})
+        self.sweep("--apply")
+        self.assertEqual([w for w in self.gh.writes if w[0] == "PATCH"], [])
+        self.assertIn("shorter replacement", self.report)
+
+    def test_two_files_kept(self):
+        self.pr(103, {"proofs/E.lean": "-- mine\n" + SOL, "notes.txt": "x"})
+        self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("2 changed files", self.report)
+
+    def test_modified_on_a_fresh_base_kept(self):
+        # based on current main, the same path shows as modified (a repair, or an attempt to replace)
+        self.pr(104, {"proofs/E.lean": "-- mine\n" + SOL}, parent=self.main)
+        self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("status modified", self.report)
+
+    def test_listed_head_differs_from_fetched_kept(self):
+        self.pr(105, {"proofs/E.lean": "-- mine\n" + SOL})
+        self.gh.prs[105]["head"]["sha"] = "0" * 40         # pushed to again after the listing
+        self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("doubt", self.report)
+
+    def test_missing_ref_does_not_block_its_chunk(self):
+        self.pr(106, {"proofs/E.lean": "-- one\n" + SOL}, push=False)     # no refs/pull/106/head on the remote
+        self.pr(107, {"proofs/E.lean": "-- two\n" + SOL})
+        self.sweep("--apply")
+        self.assertEqual(self.gh.prs[106]["state"], "open")
+        self.assertEqual(self.gh.prs[107]["state"], "closed")
+
+    def test_heads_fetched_in_one_git_fetch(self):
+        for n in range(110, 116):
+            self.pr(n, {"proofs/E.lean": f"-- {n}\n" + SOL})
+        real = sd.git_ok
+        fetches = []
+
+        def counting(*args, **kw):
+            if args and args[0] == "fetch" and any("refs/pull/" in a for a in args):
+                fetches.append(args)
+            return real(*args, **kw)
+        with mock.patch.object(sd, "git_ok", counting):
+            counts = self.sweep("--apply")
+        self.assertEqual(counts.get("closed"), 6)
+        self.assertEqual(len(fetches), 1)
+
+    def test_live_main_moved_on_a_protected_path_kept(self):
+        self.pr(108, {"proofs/E.lean": "-- mine\n" + SOL})
+        moved = self.commit_on(self.main, {"tools/merger_hold.txt": "# held\n9007\n108\n"})
+        subprocess.run(["git", "-C", self.base, "push", "-q", "-f", self.remote, f"{moved}:refs/heads/main"],
+                       check=True, capture_output=True)
+        self.sweep("--apply")
+        self.assertEqual(self.gh.writes, [])
+        self.assertIn("main changed", self.report)
+
+    def test_live_main_moved_elsewhere_still_closes(self):
+        self.pr(109, {"proofs/E.lean": "-- mine\n" + SOL})
+        moved = self.commit_on(self.main, {"proofs/Z.lean": SOL}, msg="proof: Z (#900)")
+        subprocess.run(["git", "-C", self.base, "push", "-q", "-f", self.remote, f"{moved}:refs/heads/main"],
+                       check=True, capture_output=True)
+        self.assertEqual(self.sweep("--apply").get("closed"), 1, self.report + self.err)
+
+    def test_ref_beside_live_main_stops(self):
+        beside = self.commit_on(self.seed, {"README": "a branch beside main"})
+        subprocess.run(["git", "-C", self.base, "push", "-q", "-f", self.remote, f"{beside}:refs/heads/main"],
+                       check=True, capture_output=True)
+        self.assertEqual(self.sweep("--apply"), {"stopped: --ref not on main": 1})
 
 
 if __name__ == "__main__":

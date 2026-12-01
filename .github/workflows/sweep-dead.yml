@@ -38,8 +38,11 @@ jobs:
           LIMIT: ${{ inputs.limit || '150' }}
           APPLY: ${{ github.event_name == 'schedule' && 'true' || inputs.apply }}
         run: |
-          args=(--base base --limit "$LIMIT" --no-comment)
+          # pull requests and live main are read through git (no API call for a candidate that is kept)
+          args=(--base base --limit "$LIMIT" --no-comment --git-reads origin)
           [[ "$APPLY" == true ]] && args+=(--apply)
+          # pipefail: a sweep that stops early (exit 1) must fail the step, not hide behind tee's exit 0
+          set -o pipefail
           python3 -I base/tools/sweep_dead.py "${args[@]}" | tee sweep-report.txt
       - uses: actions/upload-artifact@v4
         if: always()
