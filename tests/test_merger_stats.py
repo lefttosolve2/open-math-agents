@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -94,8 +95,8 @@ class MergerStats(unittest.TestCase):
         tmp = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".merger_stats_tmp")
         os.makedirs(tmp, exist_ok=True)
         v, st = os.path.join(tmp, "vlog.txt"), os.path.join(tmp, "status.txt")
-        open(v, "w").write(VLOG)
-        open(st, "w").write(STATUS)
+        Path(v).write_text(VLOG)
+        Path(st).write_text(STATUS)
         try:
             out = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "merger_stats.py"),
                                   "--vlog", v, "--status", st], capture_output=True, text=True, check=True).stdout
