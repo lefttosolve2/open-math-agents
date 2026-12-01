@@ -1,7 +1,7 @@
 import FormalConjectures.Wikipedia.MeanValueProblem
 import Mathlib
 
-/-! A polynomial counterexample constructed from a cubic lemniscate. -/
+/-! A polynomial q15 constructed from a cubic lemniscate. -/
 
 open Polynomial Filter Set Metric
 open scoped Topology NNReal BigOperators
@@ -10,106 +10,106 @@ namespace MVPProof
 
 noncomputable section
 
-private def s : ℝ := Real.sqrt 1297
-private def b : ℂ := 36 * Complex.I
-private def a : ℂ := 13 / 12 + 3 * Complex.I
-private def q : ℂ[X] := (X ^ 3 + C b) * C (s : ℂ)⁻¹
-private def D (z : ℂ) : ℂ := 1 + b * z ^ 3
-private def α : ℂ := b / (s : ℂ)
-private def g (u : ℂ) : ℂ := Complex.exp (-(1 / 3 : ℂ) * Complex.log (1 + α * u))
-private def V (z : ℂ) : ℂ :=
+def s : ℝ := Real.sqrt 1297
+def b : ℂ := 36 * Complex.I
+def a : ℂ := 13 / 12 + 3 * Complex.I
+def q : ℂ[X] := (X ^ 3 + C b) * C (s : ℂ)⁻¹
+def D (z : ℂ) : ℂ := 1 + b * z ^ 3
+def α : ℂ := b / (s : ℂ)
+def g (u : ℂ) : ℂ := Complex.exp (-(1 / 3 : ℂ) * Complex.log (1 + α * u))
+def V (z : ℂ) : ℂ :=
   Complex.exp ((1 / 3 : ℂ) * Complex.log (D 1 / 1297)) * g (q.eval z)
-private def W (z : ℂ) : ℂ := z * V z
-private def Wd (z : ℂ) : ℂ := V z / D z
-private def K : Set ℂ := {z | ‖q.eval z‖ ≤ 1}
+def W (z : ℂ) : ℂ := z * V z
+def Wd (z : ℂ) : ℂ := V z / D z
+def K : Set ℂ := {z | ‖q.eval z‖ ≤ 1}
 
-private lemma s_sq : s ^ 2 = 1297 := Real.sq_sqrt (by norm_num)
-private lemma s_pos : 0 < s := Real.sqrt_pos.2 (by norm_num)
-private lemma s_gt : 36 < s := by nlinarith [s_sq, s_pos]
-private lemma s_ne : (s : ℂ) ≠ 0 := by exact_mod_cast s_pos.ne'
-private lemma cs_sq : (s : ℂ) ^ 2 = 1297 := by exact_mod_cast s_sq
+lemma q26 : s ^ 2 = 1297 := Real.sq_sqrt (by norm_num)
+lemma q5 : 0 < s := Real.sqrt_pos.2 (by norm_num)
+lemma q60 : 36 < s := by nlinarith [q26, q5]
+lemma q61 : (s : ℂ) ≠ 0 := by exact_mod_cast q5.ne'
+lemma q56 : (s : ℂ) ^ 2 = 1297 := by exact_mod_cast q26
 
-private lemma b_sq : b ^ 2 = -1296 := by
+lemma q66 : b ^ 2 = -1296 := by
   simp [b, mul_pow, Complex.I_sq]
   norm_num
 
-private lemma b_norm : ‖b‖ = 36 := by norm_num [b, norm_mul]
+lemma q28 : ‖b‖ = 36 := by norm_num [b, norm_mul]
 
-private lemma Db_norm : ‖1 + b‖ = s := by
+lemma q36 : ‖1 + b‖ = s := by
   have h : ‖1 + b‖ ^ 2 = 1297 := by
     norm_num [Complex.sq_norm, Complex.normSq_apply, b, Complex.mul_re, Complex.mul_im]
-  nlinarith [s_sq, s_pos, norm_nonneg (1 + b)]
+  nlinarith [q26, q5, norm_nonneg (1 + b)]
 
-private lemma q_eval (z : ℂ) : q.eval z = (z ^ 3 + b) / (s : ℂ) := by
+lemma q31 (z : ℂ) : q.eval z = (z ^ 3 + b) / (s : ℂ) := by
   simp [q, div_eq_mul_inv]
 
-private lemma qd_eval (z : ℂ) : q.derivative.eval z = 3 * z ^ 2 / (s : ℂ) := by
+lemma q34 (z : ℂ) : q.derivative.eval z = 3 * z ^ 2 / (s : ℂ) := by
   simp [q, derivative_mul, div_eq_mul_inv]
   ring
 
-private lemma q_norm (z : ℂ) : ‖q.eval z‖ = ‖z ^ 3 + b‖ / s := by
-  rw [q_eval, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos s_pos]
+lemma q12 (z : ℂ) : ‖q.eval z‖ = ‖z ^ 3 + b‖ / s := by
+  rw [q31, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos q5]
 
-private lemma q_one : ‖q.eval 1‖ = 1 := by
-  simp [q_norm, Db_norm, s_pos.ne']
+lemma q27 : ‖q.eval 1‖ = 1 := by
+  simp [q12, q36, q5.ne']
 
-private lemma q_a : ‖q.eval a‖ < 1 := by
-  rw [q_norm, div_lt_one s_pos]
+lemma q_a : ‖q.eval a‖ < 1 := by
+  rw [q12, div_lt_one q5]
   have h : ‖a ^ 3 + b‖ ^ 2 < 1297 := by
     rw [Complex.sq_norm]
     norm_num [Complex.normSq_apply, a, b, pow_succ,
       div_eq_mul_inv, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
       Complex.inv_re, Complex.inv_im, Complex.normSq_apply]
-  nlinarith [norm_nonneg (a ^ 3 + b), s_sq, s_pos]
+  nlinarith [norm_nonneg (a ^ 3 + b), q26, q5]
 
-private lemma D_id (z : ℂ) : 1 + α * q.eval z = D z / 1297 := by
-  have hs : (s : ℂ) * (s : ℂ) = 1297 := by simpa [pow_two] using cs_sq
-  rw [α, q_eval, D, div_mul_div_comm, hs]
-  linear_combination b_sq / 1297
+lemma q55 (z : ℂ) : 1 + α * q.eval z = D z / 1297 := by
+  have hs : (s : ℂ) * (s : ℂ) = 1297 := by simpa [pow_two] using q56
+  rw [α, q31, D, div_mul_div_comm, hs]
+  linear_combination q66 / 1297
 
-private lemma α_norm : ‖α‖ = 36 / s := by
-  rw [α, norm_div, b_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos s_pos]
+lemma q58 : ‖α‖ = 36 / s := by
+  rw [α, norm_div, q28, Complex.norm_real, Real.norm_eq_abs, abs_of_pos q5]
 
-private lemma radius_gt : (1 : ℝ) < s / 36 := by
+lemma q1 : (1 : ℝ) < s / 36 := by
   rw [lt_div_iff₀ (by norm_num : (0 : ℝ) < 36)]
-  simpa using s_gt
+  simpa using q60
 
-private lemma slit (u : ℂ) (hu : ‖u‖ < s / 36) : 1 + α * u ∈ Complex.slitPlane := by
+lemma q54 (u : ℂ) (hu : ‖u‖ < s / 36) : 1 + α * u ∈ Complex.slitPlane := by
   have hn : ‖α * u‖ < 1 := by
-    rw [norm_mul, α_norm]
+    rw [norm_mul, q58]
     calc
       36 / s * ‖u‖ < 36 / s * (s / 36) :=
-        mul_lt_mul_of_pos_left hu (div_pos (by norm_num) s_pos)
-      _ = 1 := by field_simp [s_pos.ne']
+        mul_lt_mul_of_pos_left hu (div_pos (by norm_num) q5)
+      _ = 1 := by field_simp [q5.ne']
   have hr := (abs_le.mp (Complex.abs_re_le_norm (α * u))).1
   apply Complex.mem_slitPlane_iff.mpr
   left
   simp only [Complex.add_re, Complex.one_re]
   linarith
 
-private lemma D_ne (z : ℂ) (hz : ‖q.eval z‖ < s / 36) : D z ≠ 0 := by
-  have h := Complex.slitPlane_ne_zero (slit _ hz)
-  rw [D_id] at h
+lemma q19 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) : D z ≠ 0 := by
+  have h := Complex.slitPlane_ne_zero (q54 _ hz)
+  rw [q55] at h
   exact fun e => h (by simp [e])
 
-private lemma V_ne (z : ℂ) : V z ≠ 0 := by
+lemma q67 (z : ℂ) : V z ≠ 0 := by
   unfold V g
   exact mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
 
-private lemma W_one : W 1 = 1 := by
-  simp only [W, V, g, D_id, one_mul]
+lemma q37 : W 1 = 1 := by
+  simp only [W, V, g, q55, one_mul]
   rw [← Complex.exp_add]
   rw [show (1 / 3 : ℂ) * Complex.log (D 1 / 1297) +
     -(1 / 3 : ℂ) * Complex.log (D 1 / 1297) = 0 by ring, Complex.exp_zero]
 
-private lemma W_cube (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
+lemma q44 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
     W z ^ 3 = (1 + b) * z ^ 3 / D z := by
-  have hd := D_ne z hz
-  have hd1 : D 1 ≠ 0 := D_ne 1 (q_one ▸ radius_gt)
+  have hd := q19 z hz
+  have hd1 : D 1 ≠ 0 := q19 1 (q27 ▸ q1)
   have h1 : D 1 / 1297 ≠ 0 := div_ne_zero hd1 (by norm_num)
   have h2 : D z / 1297 ≠ 0 := div_ne_zero hd (by norm_num)
   unfold W V g
-  rw [D_id, mul_pow, mul_pow, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul]
+  rw [q55, mul_pow, mul_pow, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul]
   push_cast
   rw [show (3 : ℂ) * (1 / 3 * Complex.log (D 1 / 1297)) =
       Complex.log (D 1 / 1297) by ring,
@@ -119,126 +119,126 @@ private lemma W_cube (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
   simp only [D, one_pow, mul_one] at *
   field_simp
 
-private lemma norm_identity (v : ℂ) :
+lemma q11 (v : ℂ) :
     ‖1 + b * v‖ ^ 2 - 1297 * ‖v‖ ^ 2 = 1297 - ‖v + b‖ ^ 2 := by
   simp [Complex.sq_norm, Complex.normSq_apply, b, Complex.mul_re, Complex.mul_im,
     Complex.add_re, Complex.add_im]
   ring
 
-private lemma W_norm_cube (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
+lemma q14 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
     ‖W z‖ ^ 3 = s * ‖z‖ ^ 3 / ‖D z‖ := by
-  rw [← norm_pow, W_cube z hz, norm_div, norm_mul, Db_norm, norm_pow]
+  rw [← norm_pow, q44 z hz, norm_div, norm_mul, q36, norm_pow]
 
-private lemma W_norm_le (z : ℂ) (hz : z ∈ K) : ‖W z‖ ≤ 1 := by
+lemma q8 (z : ℂ) (hz : z ∈ K) : ‖W z‖ ≤ 1 := by
   have hq : ‖q.eval z‖ ≤ 1 := hz
-  have hr := hq.trans_lt radius_gt
-  have hn := norm_identity (z ^ 3)
+  have hr := hq.trans_lt q1
+  have hn := q11 (z ^ 3)
   rw [norm_pow] at hn
   change ‖D z‖ ^ 2 - 1297 * (‖z‖ ^ 3) ^ 2 = 1297 - ‖z ^ 3 + b‖ ^ 2 at hn
   have hb : ‖z ^ 3 + b‖ ≤ s := by
-    rwa [q_norm, div_le_one s_pos] at hq
+    rwa [q12, div_le_one q5] at hq
   have hD : s * ‖z‖ ^ 3 ≤ ‖D z‖ := by
     have hh : (s * ‖z‖ ^ 3) ^ 2 ≤ ‖D z‖ ^ 2 := by
-      rw [mul_pow, s_sq]
+      rw [mul_pow, q26]
       have hl := pow_le_pow_left₀ (norm_nonneg _) hb 2
-      rw [s_sq] at hl
+      rw [q26] at hl
       linarith only [hn, hl]
     exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) hh
   have hh : ‖W z‖ ^ 3 ≤ 1 ^ 3 := by
-    rw [W_norm_cube z hr, one_pow, div_le_one (norm_pos_iff.mpr (D_ne z hr))]
+    rw [q14 z hr, one_pow, div_le_one (norm_pos_iff.mpr (q19 z hr))]
     exact hD
   exact le_of_pow_le_pow_left₀ (by decide : (3 : ℕ) ≠ 0) (by norm_num) hh
 
-private lemma W_norm_eq (z : ℂ) (hz : ‖q.eval z‖ = 1) : ‖W z‖ = 1 := by
-  have hr : ‖q.eval z‖ < s / 36 := hz ▸ radius_gt
-  have hb : ‖z ^ 3 + b‖ = s := by rwa [q_norm, div_eq_iff s_pos.ne', one_mul] at hz
-  have hn := norm_identity (z ^ 3)
-  rw [norm_pow, hb, s_sq, sub_self] at hn
+lemma q38 (z : ℂ) (hz : ‖q.eval z‖ = 1) : ‖W z‖ = 1 := by
+  have hr : ‖q.eval z‖ < s / 36 := hz ▸ q1
+  have hb : ‖z ^ 3 + b‖ = s := by rwa [q12, div_eq_iff q5.ne', one_mul] at hz
+  have hn := q11 (z ^ 3)
+  rw [norm_pow, hb, q26, sub_self] at hn
   change ‖D z‖ ^ 2 - 1297 * (‖z‖ ^ 3) ^ 2 = 0 at hn
   have hD : ‖D z‖ = s * ‖z‖ ^ 3 := by
     have hh : ‖D z‖ ^ 2 = (s * ‖z‖ ^ 3) ^ 2 := by
-      rw [mul_pow, s_sq]
+      rw [mul_pow, q26]
       linarith
-    exact pow_left_inj₀ (norm_nonneg _) (mul_nonneg s_pos.le (by positivity)) two_ne_zero |>.mp hh
-  have hp := W_norm_cube z hr
-  rw [← hD, div_self (norm_ne_zero_iff.mpr (D_ne z hr))] at hp
+    exact pow_left_inj₀ (norm_nonneg _) (mul_nonneg q5.le (by positivity)) two_ne_zero |>.mp hh
+  have hp := q14 z hr
+  rw [← hD, div_self (norm_ne_zero_iff.mpr (q19 z hr))] at hp
   exact (pow_left_inj₀ (norm_nonneg _) zero_le_one (by decide : (3 : ℕ) ≠ 0)).mp
     (by simpa using hp)
 
-private lemma W_norm_a : ‖W a‖ < 1 := by
-  have hr := q_a.trans radius_gt
-  have hb := (div_lt_one s_pos).1 ((q_norm a) ▸ q_a)
-  have hn := norm_identity (a ^ 3)
+lemma q29 : ‖W a‖ < 1 := by
+  have hr := q_a.trans q1
+  have hb := (div_lt_one q5).1 ((q12 a) ▸ q_a)
+  have hn := q11 (a ^ 3)
   rw [norm_pow] at hn
   change ‖D a‖ ^ 2 - 1297 * (‖a‖ ^ 3) ^ 2 = 1297 - ‖a ^ 3 + b‖ ^ 2 at hn
   have hD : s * ‖a‖ ^ 3 < ‖D a‖ := by
     have hh : (s * ‖a‖ ^ 3) ^ 2 < ‖D a‖ ^ 2 := by
-      rw [mul_pow, s_sq]
+      rw [mul_pow, q26]
       have hl := pow_lt_pow_left₀ hb (norm_nonneg _) two_ne_zero
-      rw [s_sq] at hl
+      rw [q26] at hl
       linarith only [hn, hl]
     by_contra! h
     exact hh.not_ge (pow_le_pow_left₀ (norm_nonneg _) h 2)
-  have hp := W_norm_cube a hr
+  have hp := q14 a hr
   by_contra! h
   have := pow_le_pow_left₀ zero_le_one h 3
   rw [one_pow] at this
   rw [hp] at this
-  exact ((div_lt_one (norm_pos_iff.mpr (D_ne a hr))).2 hD).not_ge this
+  exact ((div_lt_one (norm_pos_iff.mpr (q19 a hr))).2 hD).not_ge this
 
-private lemma W_inj_one (z : ℂ) (hz : z ∈ K) (hw : W z = 1) : z = 1 := by
+lemma q39 (z : ℂ) (hz : z ∈ K) (hw : W z = 1) : z = 1 := by
   have hq : ‖q.eval z‖ ≤ 1 := hz
-  have hr := hq.trans_lt radius_gt
-  have h := W_cube z hr
-  rw [hw, one_pow, eq_div_iff (D_ne z hr), one_mul, D] at h
+  have hr := hq.trans_lt q1
+  have h := q44 z hr
+  rw [hw, one_pow, eq_div_iff (q19 z hr), one_mul, D] at h
   have hz3 : z ^ 3 = 1 := by linear_combination -h
-  have he : q.eval z = q.eval 1 := by simp [q_eval, hz3]
+  have he : q.eval z = q.eval 1 := by simp [q31, hz3]
   have hv : V z = V 1 := by simp only [V, he]
-  have hv1 : V 1 = 1 := by simpa [W] using W_one
+  have hv1 : V 1 = 1 := by simpa [W] using q37
   simpa [W, hv, hv1] using hw
 
-private lemma hasDeriv_g (u : ℂ) (hu : ‖u‖ < s / 36) :
+lemma q9 (u : ℂ) (hu : ‖u‖ < s / 36) :
     HasDerivAt g (g u * (-(1 / 3 : ℂ) * ((1 + α * u)⁻¹ * α))) u := by
-  have hl := (Complex.hasDerivAt_log (slit u hu)).comp u
+  have hl := (Complex.hasDerivAt_log (q54 u hu)).comp u
     (((hasDerivAt_id u).const_mul α).const_add 1)
   have he : HasDerivAt g _ u := (hl.const_mul (-(1 / 3 : ℂ))).cexp
   change HasDerivAt g
     (g u * (-(1 / 3 : ℂ) * ((1 + α * u)⁻¹ * (α * 1)))) u at he
   rwa [mul_one] at he
 
-private lemma hasDeriv_V (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
+lemma q16 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
     HasDerivAt V (-V z * (b * z ^ 2) / D z) z := by
-  have hh : HasDerivAt V _ z := ((hasDeriv_g _ hz).comp z (q.hasDerivAt z)).const_mul
+  have hh : HasDerivAt V _ z := ((q9 _ hz).comp z (q.hasDerivAt z)).const_mul
     (Complex.exp ((1 / 3 : ℂ) * Complex.log (D 1 / 1297)))
   convert hh using 1
-  rw [qd_eval, D_id, α]
-  have hD := D_ne z hz
+  rw [q34, q55, α]
+  have hD := q19 z hz
   unfold V
   simp only [← div_eq_mul_inv, ← mul_assoc]
-  field_simp [s_ne, hD]
-  rw [cs_sq]
+  field_simp [q61, hD]
+  rw [q56]
   ring
 
-private lemma hasDeriv_W (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
+lemma q10 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
     HasDerivAt W (Wd z) z := by
-  have hh : HasDerivAt W _ z := (hasDerivAt_id z).mul (hasDeriv_V z hz)
+  have hh : HasDerivAt W _ z := (hasDerivAt_id z).mul (q16 z hz)
   convert hh using 1
   change Wd z = 1 * V z + z * (-V z * (b * z ^ 2) / D z)
   unfold Wd
-  have hD := D_ne z hz
+  have hD := q19 z hz
   field_simp [hD]
   unfold D
   ring
 
-private lemma compact_q (R : ℝ) : IsCompact {z : ℂ | ‖q.eval z‖ ≤ R} := by
+lemma q3 (R : ℝ) : IsCompact {z : ℂ | ‖q.eval z‖ ≤ R} := by
   apply Metric.isCompact_of_isClosed_isBounded
   · exact isClosed_le (by fun_prop) continuous_const
   · apply (Metric.isBounded_closedBall (x := (0 : ℂ)) (r := max 1 (R * s + 36))).subset
     intro z hz
     have hq : ‖q.eval z‖ ≤ R := hz
-    have hb : ‖z ^ 3 + b‖ ≤ R * s := (div_le_iff₀ s_pos).1 (q_norm z ▸ hq)
+    have hb : ‖z ^ 3 + b‖ ≤ R * s := (div_le_iff₀ q5).1 (q12 z ▸ hq)
     have hn := norm_sub_le (z ^ 3 + b) b
-    rw [add_sub_cancel_right, norm_pow, b_norm] at hn
+    rw [add_sub_cancel_right, norm_pow, q28] at hn
     rw [Metric.mem_closedBall, dist_zero_right]
     by_cases h : ‖z‖ ≤ 1
     · exact h.trans (le_max_left _ _)
@@ -246,7 +246,7 @@ private lemma compact_q (R : ℝ) : IsCompact {z : ℂ | ‖q.eval z‖ ≤ R} :
         simpa using (pow_le_pow_right₀ (le_of_not_ge h) (show 1 ≤ 3 by decide))
       exact hp.trans (le_max_of_le_right (by linarith))
 
-private lemma compact_lower {S : Set ℂ} {u : ℂ → ℝ} (hS : IsCompact S)
+lemma q2 {S : Set ℂ} {u : ℂ → ℝ} (hS : IsCompact S)
     (hu : ContinuousOn u S) (hp : ∀ z ∈ S, 0 < u z) :
     ∃ m : ℝ, 0 < m ∧ ∀ z ∈ S, m ≤ u z := by
   rcases S.eq_empty_or_nonempty with rfl | h
@@ -254,64 +254,64 @@ private lemma compact_lower {S : Set ℂ} {u : ℂ → ℝ} (hS : IsCompact S)
   obtain ⟨z, hz, hm⟩ := hS.exists_isMinOn h hu
   exact ⟨u z, hp z hz, fun _ hw => hm hw⟩
 
-private lemma compact_upper {S : Set ℂ} {u : ℂ → ℝ} (hS : IsCompact S)
+lemma q7 {S : Set ℂ} {u : ℂ → ℝ} (hS : IsCompact S)
     (hu : ContinuousOn u S) : ∃ M : ℝ, 0 < M ∧ ∀ z ∈ S, u z ≤ M := by
   obtain ⟨M, hM⟩ := hS.bddAbove_image hu
   refine ⟨max 1 M, lt_of_lt_of_le zero_lt_one (le_max_left _ _), fun z hz => ?_⟩
   exact (hM (mem_image_of_mem u hz)).trans (le_max_right _ _)
 
-private lemma Wd_ne (z : ℂ) (hz : z ∈ K) : Wd z ≠ 0 :=
-  div_ne_zero (V_ne z) (D_ne z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt))
+lemma q63 (z : ℂ) (hz : z ∈ K) : Wd z ≠ 0 :=
+  div_ne_zero (q67 z) (q19 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1))
 
-private lemma V_one : V 1 = 1 := by simpa [W] using W_one
+lemma q57 : V 1 = 1 := by simpa [W] using q37
 
 /- Pull back the inverse-coordinate expression to the lemniscate. -/
-private def J (z : ℂ) : ℂ := (z - a) * Wd z
+def J (z : ℂ) : ℂ := (z - a) * Wd z
 
-private lemma hasDeriv_D (z : ℂ) : HasDerivAt D (3 * b * z ^ 2) z := by
+lemma q33 (z : ℂ) : HasDerivAt D (3 * b * z ^ 2) z := by
   have h : HasDerivAt D _ z := (((hasDerivAt_id z).pow 3).const_mul b).const_add 1
   convert h using 1
   simp
   ring
 
-private lemma hasDeriv_Wd (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
+lemma q13 (z : ℂ) (hz : ‖q.eval z‖ < s / 36) :
     HasDerivAt Wd (-4 * b * z ^ 2 * V z / D z ^ 2) z := by
-  have h : HasDerivAt Wd _ z := (hasDeriv_V z hz).div (hasDeriv_D z) (D_ne z hz)
+  have h : HasDerivAt Wd _ z := (q16 z hz).div (q33 z) (q19 z hz)
   convert h using 1
-  field_simp [D_ne z hz]
+  field_simp [q19 z hz]
   ring
 
-private lemma Wd_one : Wd 1 = (1 + b)⁻¹ := by
-  simp [Wd, V_one, D, one_div]
+lemma q43 : Wd 1 = (1 + b)⁻¹ := by
+  simp [Wd, q57, D, one_div]
 
-private lemma J_one : J 1 = -(1 / 12 : ℂ) := by
-  have hn := D_ne 1 (q_one ▸ radius_gt)
+lemma q65 : J 1 = -(1 / 12 : ℂ) := by
+  have hn := q19 1 (q27 ▸ q1)
   simp only [D, one_pow, mul_one] at hn
-  rw [J, Wd_one, ← div_eq_mul_inv]
+  rw [J, q43, ← div_eq_mul_inv]
   apply (div_eq_iff hn).2
   unfold a b
   ring
 
-private def j : ℂ := 1 + 12 * Complex.I
+def j : ℂ := 1 + 12 * Complex.I
 
-private lemma hasDeriv_J_one : HasDerivAt J (j * Wd 1) 1 := by
+lemma q24 : HasDerivAt J (j * Wd 1) 1 := by
   have h : HasDerivAt J _ 1 :=
-    ((hasDerivAt_id (1 : ℂ)).sub_const a).mul (hasDeriv_Wd 1 (q_one ▸ radius_gt))
+    ((hasDerivAt_id (1 : ℂ)).sub_const a).mul (q13 1 (q27 ▸ q1))
   convert h using 1
-  simp only [id_eq, V_one, D, one_pow, mul_one, one_mul, Wd_one]
-  have hb : 1 + b ≠ 0 := by simpa [D] using D_ne 1 (q_one ▸ radius_gt)
+  simp only [id_eq, q57, D, one_pow, mul_one, one_mul, q43]
+  have hb : 1 + b ≠ 0 := by simpa [D] using q19 1 (q27 ▸ q1)
   field_simp [hb]
   unfold j a b
   ring
 
-private lemma local_J :
+lemma q48 :
     ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℂ, dist z 1 < δ →
       ‖J z - J 1 - j * (W z - 1)‖ ≤ (1 / 4 : ℝ) * ‖W z - 1‖ := by
-  have hw := hasDeriv_W 1 (q_one ▸ radius_gt)
-  have hpos : 0 < ‖Wd 1‖ := norm_pos_iff.mpr (Wd_ne 1 (q_one.le))
+  have hw := q10 1 (q27 ▸ q1)
+  have hpos : 0 < ‖Wd 1‖ := norm_pos_iff.mpr (q63 1 (q27.le))
   have he : HasDerivAt (fun z => J z - j * (W z - 1)) 0 1 := by
     have h : HasDerivAt (fun z => J z - j * (W z - 1)) _ 1 :=
-      hasDeriv_J_one.sub ((hw.sub_const 1).const_mul j)
+      q24.sub ((hw.sub_const 1).const_mul j)
     rwa [sub_self] at h
   have hw' := hw.isLittleO.bound (half_pos hpos)
   have he' := he.isLittleO.bound (show 0 < ‖Wd 1‖ / 8 by positivity)
@@ -321,21 +321,21 @@ private lemma local_J :
   obtain ⟨h₁, h₂⟩ := hball (show z ∈ ball 1 δ from hz)
   have ht := norm_sub_norm_le ((z - 1) * Wd 1) (W z - 1)
   rw [norm_mul, norm_sub_rev ((z - 1) * Wd 1)] at ht
-  simp only [W_one, smul_eq_mul] at h₁
-  simp only [W_one, sub_self, mul_zero, sub_zero, smul_zero] at h₂
+  simp only [q37, smul_eq_mul] at h₁
+  simp only [q37, sub_self, mul_zero, sub_zero, smul_zero] at h₂
   rw [show J z - J 1 - j * (W z - 1) = J z - j * (W z - 1) - J 1 by ring]
   nlinarith only [h₁, h₂, ht]
 
-private def N (ε : ℝ) (z : ℂ) : ℂ :=
+def N (ε : ℝ) (z : ℂ) : ℂ :=
   -(1 - (ε : ℂ)) * (W z - 1) ^ 2 + (ε : ℂ) ^ 2 * W z +
     (ε * (2 - ε) : ℝ) * J z
 
-private lemma disk_re (w : ℂ) (hw : ‖w‖ ≤ 1) : (w - 1).re ≤ 0 := by
+lemma q50 (w : ℂ) (hw : ‖w‖ ≤ 1) : (w - 1).re ≤ 0 := by
   have h := (abs_le.mp (Complex.abs_re_le_norm w)).2
   simp only [Complex.sub_re, Complex.one_re]
   linarith
 
-private lemma local_N_ne (ε : ℝ) (hε : 0 < ε) (ht : ε < 1 / 10) (z : ℂ)
+lemma q32 (ε : ℝ) (hε : 0 < ε) (ht : ε < 1 / 10) (z : ℂ)
     (hw : ‖W z‖ ≤ 1)
     (hJ : ‖J z - J 1 - j * (W z - 1)‖ ≤ (1 / 4 : ℝ) * ‖W z - 1‖) :
     N ε z ≠ 0 := by
@@ -349,7 +349,7 @@ private lemma local_N_ne (ε : ℝ) (hε : 0 < ε) (ht : ε < 1 / 10) (z : ℂ)
     nlinarith [mul_pos hε (show 0 < 2 - 13 * ε by linarith)]
   have hR : ‖R‖ ≤ (1 / 4 : ℝ) * ‖x‖ := hJ
   have hW : W z = 1 + x := by dsimp [x]; ring
-  have hJz : J z = -(1 / 12 : ℂ) + j * x + R := by dsimp [R]; rw [J_one]; ring
+  have hJz : J z = -(1 / 12 : ℂ) + j * x + R := by dsimp [R]; rw [q65]; ring
   intro hN
   have heq : (1 - (ε : ℂ)) * x ^ 2 + (A : ℂ) =
       (t : ℂ) * (j * x + R) + (ε : ℂ) ^ 2 * x := by
@@ -369,7 +369,7 @@ private lemma local_N_ne (ε : ℝ) (hε : 0 < ε) (ht : ε < 1 / 10) (z : ℂ)
       (t : ℂ) * (j + R / x) + (ε : ℂ) ^ 2 := by
     field_simp [hx]
     linear_combination heq
-  have hxr : x.re ≤ 0 := disk_re _ hw
+  have hxr : x.re ≤ 0 := q50 _ hw
   have hxi : x⁻¹.re ≤ 0 := by
     rw [Complex.inv_re]
     exact div_nonpos_of_nonpos_of_nonneg hxr (Complex.normSq_nonneg _)
@@ -389,29 +389,29 @@ private lemma local_N_ne (ε : ℝ) (hε : 0 < ε) (ht : ε < 1 / 10) (z : ℂ)
   have hright := add_pos_of_pos_of_nonneg (mul_pos htpos hp) (sq_nonneg ε)
   linarith only [hre, hleft, hright]
 
-private lemma small_N :
+lemma q47 :
     ∃ ε : ℝ, 0 < ε ∧ ε < 1 / 10 ∧ ‖W a‖ < 1 - ε ∧ ∀ z ∈ K, N ε z ≠ 0 := by
-  have hK : IsCompact K := compact_q 1
+  have hK : IsCompact K := q3 1
   have hV : ContinuousOn V K := fun z hz =>
-    (hasDeriv_V z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)).continuousAt.continuousWithinAt
+    (q16 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)).continuousAt.continuousWithinAt
   have hD : Continuous D := by unfold D; fun_prop
   have hWd : ContinuousOn Wd K := hV.div hD.continuousOn fun z hz =>
-    D_ne z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)
+    q19 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)
   have hJ : ContinuousOn J K := (show ContinuousOn (fun z : ℂ => z - a) K by fun_prop).mul hWd
   have hW : ContinuousOn W K := continuous_id.continuousOn.mul hV
-  obtain ⟨δ, hδ, hloc⟩ := local_J
+  obtain ⟨δ, hδ, hloc⟩ := q48
   let S := K ∩ (ball (1 : ℂ) δ)ᶜ
   have hS : IsCompact S := hK.inter_right isOpen_ball.isClosed_compl
-  obtain ⟨m, hm, hml⟩ := compact_lower hS
+  obtain ⟨m, hm, hml⟩ := q2 hS
     ((hW.mono inter_subset_left).sub continuous_const.continuousOn).norm (by
       intro z hz
       apply norm_pos_iff.mpr
       intro he
-      have hz1 := W_inj_one z hz.1 (sub_eq_zero.mp he)
+      have hz1 := q39 z hz.1 (sub_eq_zero.mp he)
       exact hz.2 (hz1 ▸ mem_ball_self hδ))
-  obtain ⟨M, hM, hMb⟩ := compact_upper hK hJ.norm
+  obtain ⟨M, hM, hMb⟩ := q7 hK hJ.norm
   let eta := min (1 / 10) (min (1 - ‖W a‖) (m ^ 2 / (4 * (1 + 2 * M))))
-  have heta : 0 < eta := lt_min (by norm_num) (lt_min (by linarith [W_norm_a]) (by positivity))
+  have heta : 0 < eta := lt_min (by norm_num) (lt_min (by linarith [q29]) (by positivity))
   obtain ⟨ε, hε, hεη⟩ := exists_between heta
   have ht : ε < 1 / 10 := hεη.trans_le (min_le_left _ _)
   have ha : ε < 1 - ‖W a‖ := hεη.trans_le ((min_le_right _ _).trans (min_le_left _ _))
@@ -419,7 +419,7 @@ private lemma small_N :
     hεη.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   refine ⟨ε, hε, ht, by linarith, fun z hz => ?_⟩
   by_cases hzδ : z ∈ ball (1 : ℂ) δ
-  · exact local_N_ne ε hε ht z (W_norm_le z hz) (hloc z hzδ)
+  · exact q32 ε hε ht z (q8 z hz) (hloc z hzδ)
   intro hN
   have hx : m ≤ ‖W z - 1‖ := hml z ⟨hz, hzδ⟩
   have heq : (1 - (ε : ℂ)) * (W z - 1) ^ 2 =
@@ -434,7 +434,7 @@ private lemma small_N :
     abs_of_pos (show 0 < 2 - ε by linarith)] at hn
   have hl := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hx 2)
     (show 0 ≤ 1 - ε by linarith)
-  have hr₁ := mul_le_of_le_one_right (sq_nonneg ε) (W_norm_le z hz)
+  have hr₁ := mul_le_of_le_one_right (sq_nonneg ε) (q8 z hz)
   have hr₂ := mul_le_mul_of_nonneg_left (hMb z hz)
     (mul_nonneg hε.le (show 0 ≤ 2 - ε by linarith))
   have he' := (lt_div_iff₀ (show 0 < 4 * (1 + 2 * M) by positivity)).1 he
@@ -443,67 +443,67 @@ private lemma small_N :
   have hs := mul_pos (show 0 < 3 / 4 - ε by linarith) (sq_pos_of_pos hm)
   nlinarith only [hn, hl, hr₁, hr₂, he', hp, hq, hs]
 
-private def B (r : ℝ) (w : ℂ) : ℂ := (w - (r : ℂ)) / (1 - (r : ℂ) * w)
-private def Bd (r : ℝ) (w : ℂ) : ℂ := (1 - (r : ℂ) ^ 2) / (1 - (r : ℂ) * w) ^ 2
+def B (r : ℝ) (w : ℂ) : ℂ := (w - (r : ℂ)) / (1 - (r : ℂ) * w)
+def Bd (r : ℝ) (w : ℂ) : ℂ := (1 - (r : ℂ) ^ 2) / (1 - (r : ℂ) * w) ^ 2
 
-private lemma B_den (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : r * ‖w‖ < 1) :
+lemma q25 (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : r * ‖w‖ < 1) :
     1 - (r : ℂ) * w ≠ 0 := by
   intro he
   have h := congrArg norm (sub_eq_zero.mp he)
   simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr] at h
   linarith
 
-private lemma hasDeriv_B (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : r * ‖w‖ < 1) :
+lemma q17 (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : r * ‖w‖ < 1) :
     HasDerivAt (B r) (Bd r w) w := by
   have h : HasDerivAt (B r) _ w := ((hasDerivAt_id w).sub_const (r : ℂ)).div
-    (((hasDerivAt_id w).const_mul (r : ℂ)).const_sub 1) (B_den r hr w hw)
+    (((hasDerivAt_id w).const_mul (r : ℂ)).const_sub 1) (q25 r hr w hw)
   convert h using 1
   unfold Bd
   congr 1
   simp
   ring
 
-private lemma B_id (r : ℝ) (w : ℂ) :
+lemma q62 (r : ℝ) (w : ℂ) :
     ‖1 - (r : ℂ) * w‖ ^ 2 - ‖w - (r : ℂ)‖ ^ 2 =
       (1 - r ^ 2) * (1 - ‖w‖ ^ 2) := by
   simp [Complex.sq_norm, Complex.normSq_apply, Complex.mul_re, Complex.mul_im,
     Complex.sub_re, Complex.sub_im]
   ring
 
-private lemma B_norm_eq (r : ℝ) (hr : 0 < r) (hr' : r < 1) (w : ℂ) (hw : ‖w‖ = 1) :
+lemma q41 (r : ℝ) (hr : 0 < r) (hr' : r < 1) (w : ℂ) (hw : ‖w‖ = 1) :
     ‖B r w‖ = 1 := by
-  have h := B_id r w
+  have h := q62 r w
   rw [hw] at h
   have he : ‖w - (r : ℂ)‖ = ‖1 - (r : ℂ) * w‖ :=
     (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp (by linarith)
-  have hd := B_den r hr w (by simpa [hw] using hr')
+  have hd := q25 r hr w (by simpa [hw] using hr')
   rw [B, norm_div, he, div_self (norm_ne_zero_iff.mpr hd)]
 
-private lemma B_norm_lt (r : ℝ) (hr : 0 < r) (hr' : r < 1) (w : ℂ) (hw : ‖w‖ < 1) :
+lemma q40 (r : ℝ) (hr : 0 < r) (hr' : r < 1) (w : ℂ) (hw : ‖w‖ < 1) :
     ‖B r w‖ < 1 := by
-  have hd := B_den r hr w (by nlinarith [mul_pos hr (sub_pos.mpr hw)])
+  have hd := q25 r hr w (by nlinarith [mul_pos hr (sub_pos.mpr hw)])
   rw [B, norm_div, div_lt_one (norm_pos_iff.mpr hd)]
   have hp := mul_pos (show 0 < 1 - r ^ 2 by nlinarith) (show 0 < 1 - ‖w‖ ^ 2 by
     nlinarith [norm_nonneg w])
-  have hn := B_id r w
+  have hn := q62 r w
   by_contra! he
   have hh := pow_le_pow_left₀ (norm_nonneg _) he 2
   linarith only [hp, hn, hh]
 
-private def H (r : ℝ) (z : ℂ) : ℂ := B r (W z)
-private def Hd (r : ℝ) (z : ℂ) : ℂ := Bd r (W z) * Wd z
+def H (r : ℝ) (z : ℂ) : ℂ := B r (W z)
+def Hd (r : ℝ) (z : ℂ) : ℂ := Bd r (W z) * Wd z
 
-private lemma H_deriv (r : ℝ) (hr : 0 < r) (hr' : r < 1) (z : ℂ) (hz : z ∈ K) :
+lemma q53 (r : ℝ) (hr : 0 < r) (hr' : r < 1) (z : ℂ) (hz : z ∈ K) :
     HasDerivAt (H r) (Hd r z) z :=
-  (hasDeriv_B r hr (W z) ((mul_le_of_le_one_right hr.le (W_norm_le z hz)).trans_lt hr')).comp z
-    (hasDeriv_W z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt))
+  (q17 r hr (W z) ((mul_le_of_le_one_right hr.le (q8 z hz)).trans_lt hr')).comp z
+    (q10 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1))
 
-private lemma H_nonzero_model (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 10)
+lemma q22 (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 10)
     (hN : ∀ z ∈ K, N ε z ≠ 0) (z : ℂ) (hz : z ∈ K) :
     H (1 - ε) z + (z - a) * Hd (1 - ε) z ≠ 0 := by
   have hr : 0 < 1 - ε := by linarith
-  have hd := B_den (1 - ε) hr (W z)
-    ((mul_le_of_le_one_right hr.le (W_norm_le z hz)).trans_lt (by linarith))
+  have hd := q25 (1 - ε) hr (W z)
+    ((mul_le_of_le_one_right hr.le (q8 z hz)).trans_lt (by linarith))
   have he : H (1 - ε) z + (z - a) * Hd (1 - ε) z =
     N ε z / (1 - ((1 - ε : ℝ) : ℂ) * W z) ^ 2 := by
     have hd' : 1 - (1 - (ε : ℂ)) * W z ≠ 0 := by exact_mod_cast hd
@@ -515,7 +515,7 @@ private lemma H_nonzero_model (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 10)
   exact div_ne_zero (hN z hz) (pow_ne_zero _ hd)
 
 /- Integrate Taylor polynomials of the derivative to control both uniform errors. -/
-private lemma disk_polys {f fd : ℂ → ℂ} {ρ R : ℝ≥0} (hρ : 0 < ρ) (hR : ρ < R)
+lemma q23 {f fd : ℂ → ℂ} {ρ R : ℝ≥0} (hρ : 0 < ρ) (hR : ρ < R)
     (hf : ∀ z ∈ closedBall (0 : ℂ) (ρ : ℝ), HasDerivAt f (fd z) z)
     (hd : DifferentiableOn ℂ fd (closedBall 0 (R : ℝ))) :
     ∃ p : ℕ → ℂ[X],
@@ -568,17 +568,17 @@ private lemma disk_polys {f fd : ℂ → ℂ} {ρ R : ℝ≥0} (hρ : 0 < ρ) (h
     ε / (2 * (ρ : ℝ)) * (ρ : ℝ) = ε / 2 := by field_simp [hρ'.ne']
     _ < ε := by linarith
 
-private lemma uniform_fixed {S : Set ℂ} (f : ℂ → ℂ) :
+lemma q6 {S : Set ℂ} (f : ℂ → ℂ) :
     TendstoUniformlyOn (fun (_ : ℕ) z => f z) f atTop S :=
   Metric.tendstoUniformlyOn_iff.2 fun ε hε =>
     Eventually.of_forall fun _ _ _ => by simpa using hε
 
-private lemma uniform_prod {S : Set ℂ} {F G : ℕ → ℂ → ℂ} {f g₁ : ℂ → ℂ}
+lemma q4 {S : Set ℂ} {F G : ℕ → ℂ → ℂ} {f g₁ : ℂ → ℂ}
     (hS : IsCompact S) (hf : ContinuousOn f S) (hg : ContinuousOn g₁ S)
     (hF : TendstoUniformlyOn F f atTop S) (hG : TendstoUniformlyOn G g₁ atTop S) :
     TendstoUniformlyOn (fun n z => F n z * G n z) (fun z => f z * g₁ z) atTop S := by
-  obtain ⟨M, hM, hb⟩ := compact_upper hS hf.norm
-  obtain ⟨L, hL, hc⟩ := compact_upper hS hg.norm
+  obtain ⟨M, hM, hb⟩ := q7 hS hf.norm
+  obtain ⟨L, hL, hc⟩ := q7 hS hg.norm
   refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => ?_
   let δ := min 1 (ε / (M + L + 1))
   have hδ : 0 < δ := lt_min zero_lt_one (div_pos hε (by positivity))
@@ -604,7 +604,7 @@ private lemma uniform_prod {S : Set ℂ} {F G : ℕ → ℂ → ℂ} {f g₁ : �
       ((mul_le_mul_of_nonneg_left hGn (norm_nonneg _)).trans_lt (mul_lt_mul_of_pos_right h₁ (by positivity)))
     _ ≤ ε := by linarith only [hd₂]
 
-private lemma uniform_comp {S T : Set ℂ} {F : ℕ → ℂ → ℂ} {f : ℂ → ℂ}
+lemma q18 {S T : Set ℂ} {F : ℕ → ℂ → ℂ} {f : ℂ → ℂ}
     {G : ℕ → ℂ → ℂ} {g₁ : ℂ → ℂ}
     (hT : IsCompact T) (hg : ContinuousOn g₁ T)
     (hf : ∀ z ∈ S, f z ∈ T)
@@ -619,39 +619,39 @@ private lemma uniform_comp {S T : Set ℂ} {F : ℕ → ℂ → ℂ} {f : ℂ �
   exact (dist_triangle _ (g₁ (F n z)) _).trans_lt (by
     linarith [hn z hz, ho (F n z) (hp z hz)])
 
-private def Gd (u : ℂ) : ℂ := g u * (-(1 / 3 : ℂ) * ((1 + α * u)⁻¹ * α))
+def Gd (u : ℂ) : ℂ := g u * (-(1 / 3 : ℂ) * ((1 + α * u)⁻¹ * α))
 
-private lemma g_polys :
+lemma q49 :
     ∃ p : ℕ → ℂ[X],
       TendstoUniformlyOn (fun n z => (p n).eval z) g atTop (closedBall 0 1) ∧
       TendstoUniformlyOn (fun n z => (p n).derivative.eval z) Gd atTop (closedBall 0 1) := by
-  obtain ⟨r, hr, hr'⟩ := exists_between radius_gt
+  obtain ⟨r, hr, hr'⟩ := exists_between q1
   let R : ℝ≥0 := ⟨r, zero_le_one.trans hr.le⟩
   have hR : (1 : ℝ≥0) < R := hr
-  apply disk_polys (by norm_num : (0 : ℝ≥0) < 1) hR
+  apply q23 (by norm_num : (0 : ℝ≥0) < 1) hR
   · intro u hu
-    apply hasDeriv_g
+    apply q9
     have h : ‖u‖ ≤ 1 := by simpa [Metric.mem_closedBall] using hu
-    exact h.trans_lt radius_gt
+    exact h.trans_lt q1
   · intro u hu
     have h : ‖u‖ ≤ r := by
       change dist u (0 : ℂ) ≤ r at hu
       simpa only [dist_zero_right] using hu
-    have hg := hasDeriv_g u (h.trans_lt hr')
+    have hg := q9 u (h.trans_lt hr')
     have hi : DifferentiableAt ℂ (fun z : ℂ => (1 + α * z)⁻¹) u :=
-      DifferentiableAt.inv (by fun_prop) (Complex.slitPlane_ne_zero (slit u (h.trans_lt hr')))
+      DifferentiableAt.inv (by fun_prop) (Complex.slitPlane_ne_zero (q54 u (h.trans_lt hr')))
     unfold Gd
     exact (hg.differentiableAt.mul
       ((hi.mul (differentiableAt_const α)).const_mul _)).differentiableWithinAt
 
-private lemma W_polys :
+lemma q51 :
     ∃ p : ℕ → ℂ[X],
       TendstoUniformlyOn (fun n z => (p n).eval z) W atTop K ∧
       TendstoUniformlyOn (fun n z => (p n).derivative.eval z) Wd atTop K := by
-  obtain ⟨p, hp, hpd⟩ := g_polys
+  obtain ⟨p, hp, hpd⟩ := q49
   let c := Complex.exp ((1 / 3 : ℂ) * Complex.log (D 1 / 1297))
   let P n := C c * X * (p n).comp q
-  have hK : IsCompact K := compact_q 1
+  have hK : IsCompact K := q3 1
   have hq : K ⊆ (fun z => q.eval z) ⁻¹' closedBall (0 : ℂ) 1 := by
     intro z hz
     simpa [Metric.mem_closedBall] using (show ‖q.eval z‖ ≤ 1 from hz)
@@ -659,29 +659,29 @@ private lemma W_polys :
   have hd := (hpd.comp (fun z => q.eval z)).mono hq
   have hgc : ContinuousOn (fun z => g (q.eval z)) K := by
     intro z hz
-    have hg' := hasDeriv_g (q.eval z) ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)
+    have hg' := q9 (q.eval z) ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)
     exact (hg'.comp z (q.hasDerivAt z)).continuousAt.continuousWithinAt
   have hgd : ContinuousOn (fun z => Gd (q.eval z)) K := by
     unfold Gd
     refine hgc.mul (continuous_const.continuousOn.mul
       ((ContinuousOn.inv₀ (by fun_prop) (fun z hz => ?_)).mul continuous_const.continuousOn))
-    exact Complex.slitPlane_ne_zero (slit _ ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt))
+    exact Complex.slitPlane_ne_zero (q54 _ ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1))
   have hcx : Continuous (fun z : ℂ => c * z) := by fun_prop
-  have H₁ := uniform_prod hK hcx.continuousOn hgc (uniform_fixed _) hg
-  have H₂ := uniform_prod hK q.derivative.continuous.continuousOn hgd (uniform_fixed _) hd
-  have H₃ := uniform_prod hK hcx.continuousOn
-    (q.derivative.continuous.continuousOn.mul hgd) (uniform_fixed _) H₂
-  have H₄ := uniform_prod hK (show ContinuousOn (fun _ : ℂ => c) K from continuous_const.continuousOn) hgc (uniform_fixed _) hg
+  have H₁ := q4 hK hcx.continuousOn hgc (q6 _) hg
+  have H₂ := q4 hK q.derivative.continuous.continuousOn hgd (q6 _) hd
+  have H₃ := q4 hK hcx.continuousOn
+    (q.derivative.continuous.continuousOn.mul hgd) (q6 _) H₂
+  have H₄ := q4 hK (show ContinuousOn (fun _ : ℂ => c) K from continuous_const.continuousOn) hgc (q6 _) hg
   refine ⟨P, ?_, ?_⟩
   · exact (H₁.congr (Eventually.of_forall fun n z _ => by simp [P, Function.comp_apply])).congr_right
       (fun z _ => by simp [W, V, c]; ring)
   · refine ((H₄.add H₃).congr (Eventually.of_forall fun n z _ => ?_)).congr_right ?_
     · simp [P, derivative_mul, derivative_comp, Function.comp_apply]
     · intro z hz
-      have hz' := (show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt
+      have hz' := (show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1
       have H : HasDerivAt W (c * g (q.eval z) +
           c * z * (q.derivative.eval z * Gd (q.eval z))) z := by
-        have hg' := hasDeriv_g (q.eval z) hz'
+        have hg' := q9 (q.eval z) hz'
         have he := ((hasDerivAt_id z).const_mul c).mul (hg'.comp z (q.hasDerivAt z))
         have hw : (fun z => c * z * g (q.eval z)) = W := by
           funext y
@@ -690,9 +690,9 @@ private lemma W_polys :
         change HasDerivAt (fun z => c * z * g (q.eval z)) _ z at he
         rw [hw] at he
         exact he.congr_deriv (by simp only [Gd, Function.comp_apply, id_eq, mul_one]; ring)
-      exact H.unique (hasDeriv_W z hz')
+      exact H.unique (q10 z hz')
 
-private lemma H_polys (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+lemma q52 (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
     ∃ p : ℕ → ℂ[X],
       TendstoUniformlyOn (fun n z => (p n).eval z) (H r) atTop K ∧
       TendstoUniformlyOn (fun n z => (p n).derivative.eval z) (Hd r) atTop K := by
@@ -710,13 +710,13 @@ private lemma H_polys (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
     intro z hz
     apply ContinuousAt.continuousWithinAt
     apply ContinuousAt.div (by fun_prop) (by fun_prop)
-    exact pow_ne_zero _ (B_den r hr z (hw z (by simpa [Metric.mem_closedBall] using hz)))
-  obtain ⟨p, hp, hd⟩ := disk_polys (show 0 < ρ from zero_lt_one.trans ht)
+    exact pow_ne_zero _ (q25 r hr z (hw z (by simpa [Metric.mem_closedBall] using hz)))
+  obtain ⟨p, hp, hd⟩ := q23 (show 0 < ρ from zero_lt_one.trans ht)
     (show ρ < R₀ from hR) (f := B r) (fd := Bd r) (by
       intro z hz
       change dist z (0 : ℂ) ≤ t at hz
       rw [dist_zero_right] at hz
-      exact hasDeriv_B r hr z (hw z (hz.trans hR.le)))
+      exact q17 r hr z (hw z (hz.trans hR.le)))
     (by
       intro z hz
       change dist z (0 : ℂ) ≤ R at hz
@@ -724,63 +724,63 @@ private lemma H_polys (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
       apply DifferentiableAt.differentiableWithinAt
       unfold Bd
       exact DifferentiableAt.div (by fun_prop) (by fun_prop)
-        (pow_ne_zero _ (B_den r hr z (hw z hz))))
-  obtain ⟨P, hP, hPd⟩ := W_polys
+        (pow_ne_zero _ (q25 r hr z (hw z hz))))
+  obtain ⟨P, hP, hPd⟩ := q51
   have hW : ∀ z ∈ K, W z ∈ T := fun z hz => by
-    simpa [T, Metric.mem_closedBall] using (W_norm_le z hz).trans ht.le
+    simpa [T, Metric.mem_closedBall] using (q8 z hz).trans ht.le
   have he : ∀ᶠ n in atTop, ∀ z ∈ K, (P n).eval z ∈ T := by
     filter_upwards [Metric.tendstoUniformlyOn_iff.1 hP (t - 1) (sub_pos.mpr ht)] with n hn z hz
     have hh := norm_sub_norm_le ((P n).eval z) (W z)
     rw [norm_sub_rev] at hh
     have h := hn z hz
     rw [dist_eq_norm] at h
-    have hl : ‖(P n).eval z‖ ≤ t := by linarith [W_norm_le z hz]
+    have hl : ‖(P n).eval z‖ ≤ t := by linarith [q8 z hz]
     simpa [T, Metric.mem_closedBall] using hl
   have hBc : ContinuousOn (B r) T := fun z hz =>
-    (hasDeriv_B r hr z (hw z ((show ‖z‖ ≤ t by simpa [T, Metric.mem_closedBall] using hz).trans hR.le))).continuousAt.continuousWithinAt
+    (q17 r hr z (hw z ((show ‖z‖ ≤ t by simpa [T, Metric.mem_closedBall] using hz).trans hR.le))).continuousAt.continuousWithinAt
   have hBdc : ContinuousOn (Bd r) T := hBd.mono (closedBall_subset_closedBall hR.le)
-  have hK : IsCompact K := compact_q 1
+  have hK : IsCompact K := q3 1
   have hWc : ContinuousOn W K := fun z hz =>
-    (hasDeriv_W z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)).continuousAt.continuousWithinAt
+    (q10 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)).continuousAt.continuousWithinAt
   have hWdc : ContinuousOn Wd K := fun z hz =>
-    (hasDeriv_Wd z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)).continuousAt.continuousWithinAt
+    (q13 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)).continuousAt.continuousWithinAt
   refine ⟨fun n => (p n).comp (P n), ?_, ?_⟩
-  · exact (uniform_comp hT hBc hW he hP hp).congr (Eventually.of_forall fun n z _ => by simp)
-  · have hU := uniform_comp hT hBdc hW he hP hd
-    exact (uniform_prod hK hWdc (hBdc.comp hWc hW) hPd hU).congr
+  · exact (q18 hT hBc hW he hP hp).congr (Eventually.of_forall fun n z _ => by simp)
+  · have hU := q18 hT hBdc hW he hP hd
+    exact (q4 hK hWdc (hBdc.comp hWc hW) hPd hU).congr
       (Eventually.of_forall fun n z _ => by simp [derivative_comp])
       |>.congr_right (fun z _ => mul_comm _ _)
 
-private lemma model_polynomial :
+lemma q20 :
     ∃ G : ℂ[X], G.eval a = 1 ∧
       (∀ z ∈ K, ((X - C a) * G).derivative.eval z ≠ 0) ∧
       (∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < ‖G.eval z‖) := by
-  obtain ⟨ε, hε, hε', _, hN⟩ := small_N
+  obtain ⟨ε, hε, hε', _, hN⟩ := q47
   let r := 1 - ε
   have hr : 0 < r := by dsimp [r]; linarith
   have hr' : r < 1 := by dsimp [r]; linarith
-  have hK : IsCompact K := compact_q 1
+  have hK : IsCompact K := q3 1
   have ha : a ∈ K := q_a.le
-  have hnc := H_nonzero_model ε hε hε' hN
+  have hnc := q22 ε hε hε' hN
   have hH : ContinuousOn (H r) K := fun z hz =>
-    (H_deriv r hr hr' z hz).continuousAt.continuousWithinAt
+    (q53 r hr hr' z hz).continuousAt.continuousWithinAt
   have hHd : ContinuousOn (Hd r) K := by
     unfold Hd Bd
     have hW : ContinuousOn W K := fun z hz =>
-      (hasDeriv_W z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)).continuousAt.continuousWithinAt
+      (q10 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)).continuousAt.continuousWithinAt
     have hWd : ContinuousOn Wd K := fun z hz =>
-      (hasDeriv_Wd z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt radius_gt)).continuousAt.continuousWithinAt
+      (q13 z ((show ‖q.eval z‖ ≤ 1 from hz).trans_lt q1)).continuousAt.continuousWithinAt
     exact (continuous_const.continuousOn.div ((continuous_const.continuousOn.sub
       (continuous_const.continuousOn.mul hW)).pow 2) (fun z hz => pow_ne_zero _
-        (B_den r hr _ ((mul_le_of_le_one_right hr.le (W_norm_le z hz)).trans_lt hr')))).mul hWd
-  obtain ⟨m, hm, hmin⟩ := compact_lower hK (hH.add
+        (q25 r hr _ ((mul_le_of_le_one_right hr.le (q8 z hz)).trans_lt hr')))).mul hWd
+  obtain ⟨m, hm, hmin⟩ := q2 hK (hH.add
     ((show ContinuousOn (fun z : ℂ => z - a) K by fun_prop).mul hHd)).norm
     (fun z hz => norm_pos_iff.mpr (hnc z hz))
   have ha₀ : 0 < ‖H r a‖ := norm_pos_iff.mpr (by simpa using hnc a ha)
-  have ha₁ : ‖H r a‖ < 1 := B_norm_lt r hr hr' _ W_norm_a
-  obtain ⟨p, hp, hd⟩ := H_polys r hr hr'
-  have hu := hp.add (uniform_prod hK (show ContinuousOn (fun z : ℂ => z - a) K by fun_prop)
-    hHd (uniform_fixed _) hd)
+  have ha₁ : ‖H r a‖ < 1 := q40 r hr hr' _ q29
+  obtain ⟨p, hp, hd⟩ := q52 r hr hr'
+  have hu := hp.add (q4 hK (show ContinuousOn (fun z : ℂ => z - a) K by fun_prop)
+    hHd (q6 _) hd)
   let δ := min (‖H r a‖ / 2) ((1 - ‖H r a‖) / 3)
   have hδ : 0 < δ := lt_min (half_pos ha₀) (div_pos (sub_pos.mpr ha₁) (by norm_num))
   obtain ⟨n, hn, hn'⟩ := ((Metric.tendstoUniformlyOn_iff.1 hp δ hδ).and
@@ -803,7 +803,7 @@ private lemma model_polynomial :
   · intro z hz
     have hbz := hn z hz.le
     rw [dist_eq_norm] at hbz
-    have hB : ‖H r z‖ = 1 := B_norm_eq r hr hr' _ (W_norm_eq z hz)
+    have hB : ‖H r z‖ = 1 := q41 r hr hr' _ (q38 z hz)
     have h₁ := norm_sub_norm_le (H r z) ((p n).eval z)
     have h₂ := norm_sub_norm_le ((p n).eval a) (H r a)
     rw [norm_sub_rev] at h₂
@@ -811,26 +811,26 @@ private lemma model_polynomial :
     rw [lt_div_iff₀ (norm_pos_iff.mpr ha'), one_mul]
     linarith [min_le_right (‖H r a‖ / 2) ((1 - ‖H r a‖) / 3)]
 
-private lemma q_size (z : ℂ) : ‖z‖ ^ 3 ≤ s * ‖q.eval z‖ + 36 := by
+lemma q59 (z : ℂ) : ‖z‖ ^ 3 ≤ s * ‖q.eval z‖ + 36 := by
   have h := norm_sub_le (z ^ 3 + b) b
-  rw [add_sub_cancel_right, norm_pow, b_norm] at h
+  rw [add_sub_cancel_right, norm_pow, q28] at h
   have he : s * ‖q.eval z‖ = ‖z ^ 3 + b‖ := by
-    rw [q_norm]
-    field_simp [s_pos.ne']
+    rw [q12]
+    field_simp [q5.ne']
   rwa [he]
 
-private lemma derivative_lower (t : ℝ) (ht : 36 / s < t) :
+lemma q21 (t : ℝ) (ht : 36 / s < t) :
     ∃ μ : ℝ, 0 < μ ∧ ∀ z : ℂ, t ≤ ‖q.eval z‖ → μ ≤ ‖q.derivative.eval z‖ := by
-  have hts : 36 < t * s := (div_lt_iff₀ s_pos).1 ht
+  have hts : 36 < t * s := (div_lt_iff₀ q5).1 ht
   let l := min 1 (t * s - 36)
   have hl : 0 < l := lt_min zero_lt_one (sub_pos.mpr hts)
-  refine ⟨3 * l ^ 2 / s, div_pos (mul_pos (by norm_num) (sq_pos_of_pos hl)) s_pos, ?_⟩
+  refine ⟨3 * l ^ 2 / s, div_pos (mul_pos (by norm_num) (sq_pos_of_pos hl)) q5, ?_⟩
   intro z hz
   have hq : s * t ≤ ‖z ^ 3 + b‖ := by
-    rw [q_norm, le_div_iff₀ s_pos] at hz
+    rw [q12, le_div_iff₀ q5] at hz
     simpa only [mul_comm] using hz
   have hu := norm_add_le (z ^ 3) b
-  rw [norm_pow, b_norm] at hu
+  rw [norm_pow, q28] at hu
   have hzl : l ≤ ‖z‖ := by
     by_contra! hn
     have hz1 : ‖z‖ ≤ 1 := hn.le.trans (min_le_left _ _)
@@ -839,17 +839,17 @@ private lemma derivative_lower (t : ℝ) (ht : 36 / s < t) :
         mul_nonneg (sq_nonneg ‖z‖) (sub_nonneg.mpr hz1)]
     have hb : l ≤ t * s - 36 := min_le_right _ _
     linarith
-  rw [qd_eval, norm_div, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos s_pos]
+  rw [q34, norm_div, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos q5]
   have hthree : ‖(3 : ℂ)‖ = 3 := by norm_num
-  rw [hthree, div_le_div_iff_of_pos_right s_pos]
+  rw [hthree, div_le_div_iff_of_pos_right q5]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hl.le hzl 2) (by norm_num)
 
-private lemma eval_growth (p : ℂ[X]) :
+lemma q30 (p : ℂ[X]) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ z : ℂ, 1 ≤ ‖q.eval z‖ →
       ‖p.eval z‖ ≤ C₀ * ‖q.eval z‖ ^ p.natDegree := by
   let d := p.natDegree
   let L := s + 36
-  have hL : 1 ≤ L := by dsimp [L]; linarith [s_gt]
+  have hL : 1 ≤ L := by dsimp [L]; linarith [q60]
   let M := ∑ i ∈ Finset.range (d + 1), ‖p.coeff i‖
   have hM : 0 ≤ M := Finset.sum_nonneg (fun _ _ => norm_nonneg _)
   refine ⟨1 + M * L ^ d, by positivity, fun z hz => ?_⟩
@@ -860,7 +860,7 @@ private lemma eval_growth (p : ℂ[X]) :
     · exact h.trans hLv
     have h₁ : ‖z‖ ≤ ‖z‖ ^ 3 := by
       simpa using pow_le_pow_right₀ (le_of_not_ge h) (show 1 ≤ (3 : ℕ) by decide)
-    refine h₁.trans ((q_size z).trans ?_)
+    refine h₁.trans ((q59 z).trans ?_)
     change s * v + 36 ≤ (s + 36) * v
     linarith
   rw [Polynomial.eval_eq_sum_range]
@@ -877,22 +877,22 @@ private lemma eval_growth (p : ℂ[X]) :
     _ ≤ (1 + M * L ^ d) * v ^ d :=
       mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (norm_nonneg _) _)
 
-private lemma collar (G : ℂ[X]) (hG : ∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < ‖G.eval z‖) :
+lemma q42 (G : ℂ[X]) (hG : ∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < ‖G.eval z‖) :
     ∃ L δ : ℝ, 0 < L ∧ 0 < δ ∧ δ < 1 / 2 ∧
       ‖q.eval a‖ < 1 - δ ∧ 36 / s < 1 - δ ∧
       ∀ z : ℂ, 1 - δ ≤ ‖q.eval z‖ → ‖q.eval z‖ ≤ 1 + δ → 1 + L ≤ ‖G.eval z‖ := by
   let S : Set ℂ := {z | ‖q.eval z‖ = 1}
   have hS : IsCompact S := by
-    apply (compact_q 2).of_isClosed_subset (isClosed_eq (by fun_prop) continuous_const)
+    apply (q3 2).of_isClosed_subset (isClosed_eq (by fun_prop) continuous_const)
     intro z hz
     change ‖q.eval z‖ = 1 at hz
     change ‖q.eval z‖ ≤ 2
     linarith
-  obtain ⟨m, hm, hmb⟩ := compact_lower hS
+  obtain ⟨m, hm, hmb⟩ := q2 hS
     (u := fun z => ‖G.eval z‖ - 1) (by fun_prop) (fun z hz => sub_pos.mpr (hG z hz))
   let T : Set ℂ := {z | ‖q.eval z‖ ≤ 2} ∩ {z | ‖G.eval z‖ ≤ 1 + m / 2}
-  have hT : IsCompact T := (compact_q 2).inter_right (isClosed_le (by fun_prop) continuous_const)
-  obtain ⟨η, hη, he⟩ := compact_lower hT (u := fun z => |‖q.eval z‖ - 1|) (by fun_prop) (by
+  have hT : IsCompact T := (q3 2).inter_right (isClosed_le (by fun_prop) continuous_const)
+  obtain ⟨η, hη, he⟩ := q2 hT (u := fun z => |‖q.eval z‖ - 1|) (by fun_prop) (by
     intro z hz
     apply abs_pos.mpr
     intro hh
@@ -900,7 +900,7 @@ private lemma collar (G : ℂ[X]) (hG : ∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < 
     have h := hmb z hh'
     have hz' : ‖G.eval z‖ ≤ 1 + m / 2 := hz.2
     linarith)
-  have hq0 : 36 / s < 1 := (div_lt_one s_pos).2 s_gt
+  have hq0 : 36 / s < 1 := (div_lt_one q5).2 q60
   let d := min η (min (1 / 2) (min (1 - ‖q.eval a‖) (1 - 36 / s)))
   have hd : 0 < d := lt_min hη (lt_min (by norm_num) (lt_min (sub_pos.mpr q_a) (sub_pos.mpr hq0)))
   obtain ⟨δ, hδ, hδd⟩ := exists_between hd
@@ -916,15 +916,15 @@ private lemma collar (G : ℂ[X]) (hG : ∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < 
   have hw : |‖q.eval z‖ - 1| ≤ δ := abs_le.mpr ⟨by linarith, by linarith⟩
   exact hδη.not_ge ((he z hzT).trans hw)
 
-private def P (f : ℂ[X]) (k : ℕ) : ℂ[X] :=
+def P (f : ℂ[X]) (k : ℕ) : ℂ[X] :=
   f + (q ^ (k + 1) - C (q.eval a ^ (k + 1))) * C (((k + 1 : ℕ) : ℂ)⁻¹)
 
-private lemma P_eval (f : ℂ[X]) (k : ℕ) (z : ℂ) :
+lemma q45 (f : ℂ[X]) (k : ℕ) (z : ℂ) :
     (P f k).eval z = f.eval z + (q.eval z ^ (k + 1) - q.eval a ^ (k + 1)) /
       ((k + 1 : ℕ) : ℂ) := by
   simp [P, div_eq_mul_inv]
 
-private lemma P_deriv (f : ℂ[X]) (k : ℕ) (z : ℂ) :
+lemma q35 (f : ℂ[X]) (k : ℕ) (z : ℂ) :
     (P f k).derivative.eval z = f.derivative.eval z + q.eval z ^ k * q.derivative.eval z := by
   have hk : ((k : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
   simp only [P, derivative_add, derivative_mul, derivative_C, mul_zero, add_zero, derivative_sub,
@@ -932,11 +932,11 @@ private lemma P_deriv (f : ℂ[X]) (k : ℕ) (z : ℂ) :
   congr 1
   field_simp [hk]
 
-private lemma P_deg (f : ℂ[X]) (k : ℕ) (hk : f.natDegree ≤ k) :
+lemma q64 (f : ℂ[X]) (k : ℕ) (hk : f.natDegree ≤ k) :
     2 ≤ (P f k).degree := by
   have hq : q.natDegree = 3 := by
     unfold q
-    rw [natDegree_mul_C (inv_ne_zero s_ne), natDegree_X_pow_add_C]
+    rw [natDegree_mul_C (inv_ne_zero q61), natDegree_X_pow_add_C]
   have hq0 : q ≠ 0 := fun he => by simp [he] at hq
   have hp : (q ^ (k + 1)).natDegree = (k + 1) * 3 := by
     rw [natDegree_pow' (pow_ne_zero _ (leadingCoeff_ne_zero.mpr hq0)), hq]
@@ -958,8 +958,8 @@ private lemma P_deg (f : ℂ[X]) (k : ℕ) (hk : f.natDegree ≤ k) :
   rw [degree_eq_natDegree hP₀, hP]
   exact_mod_cast (show 2 ≤ (k + 1) * 3 by omega)
 
-/- High powers force the critical points into a collar of the lemniscate. -/
-private lemma transfer (G : ℂ[X]) (ha : G.eval a = 1)
+/- High powers force the critical points into a q42 of the lemniscate. -/
+lemma q46 (G : ℂ[X]) (ha : G.eval a = 1)
     (hf : ∀ z ∈ K, ((X - C a) * G).derivative.eval z ≠ 0)
     (hG : ∀ z : ℂ, ‖q.eval z‖ = 1 → 1 < ‖G.eval z‖) :
     ∃ p : ℂ[X], 2 ≤ p.degree ∧ ∀ z : ℂ, p.derivative.eval z = 0 →
@@ -967,19 +967,19 @@ private lemma transfer (G : ℂ[X]) (ha : G.eval a = 1)
   let f := (X - C a) * G
   have hfa : f.eval a = 0 := by simp [f]
   have hfda : f.derivative.eval a = 1 := by simp [f, derivative_mul, ha]
-  have hK : IsCompact K := compact_q 1
-  obtain ⟨L, δ, hL, hδ, hδ₂, hδa, hδ₀, hcoll⟩ := collar G hG
-  obtain ⟨μ, hμ, hμb⟩ := derivative_lower (1 - δ) hδ₀
-  obtain ⟨m, hm, hmb⟩ := compact_lower hK
+  have hK : IsCompact K := q3 1
+  obtain ⟨L, δ, hL, hδ, hδ₂, hδa, hδ₀, hcoll⟩ := q42 G hG
+  obtain ⟨μ, hμ, hμb⟩ := q21 (1 - δ) hδ₀
+  obtain ⟨m, hm, hmb⟩ := q2 hK
     (u := fun z => ‖f.derivative.eval z‖) f.derivative.continuous.norm.continuousOn
     (fun z hz => norm_pos_iff.mpr (hf z hz))
-  obtain ⟨Q, hQ, hQb⟩ := compact_upper hK q.derivative.continuous.norm.continuousOn
-  obtain ⟨F, hF, hFb⟩ := compact_upper (compact_q 2) f.derivative.continuous.norm.continuousOn
-  obtain ⟨C₀, _, hC₀⟩ := eval_growth f.derivative
+  obtain ⟨Q, hQ, hQb⟩ := q7 hK q.derivative.continuous.norm.continuousOn
+  obtain ⟨F, hF, hFb⟩ := q7 (q3 2) f.derivative.continuous.norm.continuousOn
+  obtain ⟨C₀, _, hC₀⟩ := q30 f.derivative
   let d := f.derivative.natDegree
   let S : Set ℂ := {z | ‖q.eval z‖ ≤ 2} ∩ {z | 1 - δ ≤ ‖q.eval z‖}
-  have hS : IsCompact S := (compact_q 2).inter_right (isClosed_le continuous_const (by fun_prop))
-  obtain ⟨A, hA, hAb⟩ := compact_lower hS (u := fun z => ‖a - z‖)
+  have hS : IsCompact S := (q3 2).inter_right (isClosed_le continuous_const (by fun_prop))
+  obtain ⟨A, hA, hAb⟩ := q2 hS (u := fun z => ‖a - z‖)
     (by fun_prop) (by
       intro z hz
       apply norm_pos_iff.mpr
@@ -1010,9 +1010,9 @@ private lemma transfer (G : ℂ[X]) (ha : G.eval a = 1)
       pow_le_pow_left₀ (norm_nonneg _) hz k
     exact (mul_le_mul hb (hQb z hzK) (norm_nonneg _)
       (pow_nonneg (by linarith : 0 ≤ 1 - δ) _)).trans_lt hn₁
-  refine ⟨p, P_deg f k (by dsimp [k]; omega), fun z hz => ?_⟩
+  refine ⟨p, q64 f k (by dsimp [k]; omega), fun z hz => ?_⟩
   have hroot : f.derivative.eval z + q.eval z ^ k * q.derivative.eval z = 0 := by
-    simpa only [p, P_deriv] using hz
+    simpa only [p, q35] using hz
   have heq : q.eval z ^ k * q.derivative.eval z = -f.derivative.eval z :=
     eq_neg_of_add_eq_zero_right hroot
   have hnorm := congrArg norm heq
@@ -1059,15 +1059,15 @@ private lemma transfer (G : ℂ[X]) (ha : G.eval a = 1)
     have hnle : (n : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast (show n ≤ k + 1 by dsimp [k]; omega)
     exact (div_lt_iff₀ hkc).2 ((div_lt_iff₀ hla).1 (hn₃.trans_le hnle) |>.trans_eq (mul_comm _ _))
   have herror : ‖p.eval z - f.eval z‖ < L / 4 * A := by
-    simp only [p, P_eval, add_sub_cancel_left, norm_div]
+    simp only [p, q45, add_sub_cancel_left, norm_div]
     have hcast : ‖((k + 1 : ℕ) : ℂ)‖ = ((k + 1 : ℕ) : ℝ) := by
       rw [← Complex.ofReal_natCast, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hkc.le]
     rw [hcast]
     exact (div_le_div_of_nonneg_right ((norm_sub_le _ _).trans
       (add_le_add hqz hqa)) hkc.le).trans_lt hpn
-  have hpa : p.eval a = 0 := by simp [p, P_eval, hfa]
+  have hpa : p.eval a = 0 := by simp [p, q45, hfa]
   have hpda : ‖p.derivative.eval a‖ < 1 + L / 4 := by
-    rw [show p = P f k from rfl, P_deriv, hfda]
+    rw [show p = P f k from rfl, q35, hfda]
     exact (norm_add_le _ _).trans_lt (by
       rw [norm_one]
       exact add_lt_add_right ((hsmall a hδa.le).trans_le (min_le_right _ _)) 1)
@@ -1083,11 +1083,11 @@ private lemma transfer (G : ℂ[X]) (ha : G.eval a = 1)
     nlinarith only [hbound, hval, herr, mul_pos hL hdza]
   exact hpda.trans hratio
 
-lemma counterexample :
+lemma q15 :
     ∃ p : ℂ[X], 2 ≤ p.degree ∧ ∃ z : ℂ, ∀ c : ℂ, p.derivative.eval c = 0 →
       ‖p.derivative.eval z‖ < ‖p.eval z - p.eval c‖ / ‖z - c‖ := by
-  obtain ⟨G, ha, hf, hG⟩ := model_polynomial
-  obtain ⟨p, hdeg, hp⟩ := transfer G ha hf hG
+  obtain ⟨G, ha, hf, hG⟩ := q20
+  obtain ⟨p, hdeg, hp⟩ := q46 G ha hf hG
   exact ⟨p, hdeg, a, hp⟩
 
 end
@@ -1096,6 +1096,6 @@ end MVPProof
 
 theorem OMA.disproof : ¬ (type_of% @MeanValueProblem.mean_value_problem) := by
   intro h
-  obtain ⟨p, hdeg, z, hp⟩ := MVPProof.counterexample
+  obtain ⟨p, hdeg, z, hp⟩ := MVPProof.q15
   obtain ⟨c, hc, hle⟩ := h p hdeg z 1
   exact (hp c hc).not_ge hle
