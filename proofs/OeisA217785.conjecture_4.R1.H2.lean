@@ -1,8 +1,4 @@
 import OMAReductions.R_OeisA217785_conjecture_4_R1
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.CharP.Lemmas
 
 /-!
 # Proof of `OeisA217785.conjecture_4.R1.H2`
@@ -30,7 +26,7 @@ namespace OeisA217785Conjecture4R1H2Proof
 
 open Polynomial Finset
 
-private lemma polyS_mul_X_sub_one_sq (n : ℕ) :
+lemma polyS_mul_X_sub_one_sq (n : ℕ) :
     (X - 1) ^ 2 * OeisA217785.polyS n =
       C ((n : ℤ) + 1) * X ^ (n + 2) - C ((n : ℤ) + 2) * X ^ (n + 1) + 1 := by
   induction n with
@@ -48,23 +44,16 @@ private lemma polyS_mul_X_sub_one_sq (n : ℕ) :
     simp only [map_add, map_one, map_ofNat]
     ring
 
-private lemma coeff_polyS (n j : ℕ) :
+lemma coeff_polyS (n j : ℕ) :
     (OeisA217785.polyS n).coeff j = if j ≤ n then (j : ℤ) + 1 else 0 := by
   unfold OeisA217785.polyS
   rw [finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   split_ifs with hj
-  · rw [Finset.sum_eq_single j]
-    · simp
-    · intro b _ hb
-      rw [if_neg (Ne.symm hb)]
-    · intro hnot
-      exact absurd (Finset.mem_range.mpr (by omega)) hnot
-  · refine Finset.sum_eq_zero fun b hb => ?_
-    have hlt : b < n + 1 := Finset.mem_range.mp hb
-    rw [if_neg (by omega)]
+  · aesop
+  · aesop
 
-private lemma eval_one_polyS (n : ℕ) :
+lemma eval_one_polyS (n : ℕ) :
     2 * (OeisA217785.polyS n).eval 1 = ((n : ℤ) + 1) * ((n : ℤ) + 2) := by
   induction n with
   | zero =>
@@ -79,11 +68,11 @@ private lemma eval_one_polyS (n : ℕ) :
     push_cast
     ring
 
-private lemma eval_zero_polyS (n : ℕ) : (OeisA217785.polyS n).eval 0 = 1 := by
+lemma eval_zero_polyS (n : ℕ) : (OeisA217785.polyS n).eval 0 = 1 := by
   rw [← Polynomial.coeff_zero_eq_eval_zero, coeff_polyS]
   simp
 
-private lemma not_irreducible_of_root_of_one_lt_natDegree {F : Type*} [Field F]
+lemma not_irreducible_of_root_of_one_lt_natDegree {F : Type*} [Field F]
     {f : F[X]} (hdeg : 1 < f.natDegree) (hroot : f.eval 1 = 0) : ¬ Irreducible f := by
   intro hirr
   have hdvd : (X - 1 : F[X]) ∣ f := by
@@ -102,7 +91,7 @@ private lemma not_irreducible_of_root_of_one_lt_natDegree {F : Type*} [Field F]
     have hdeg1 : (X - 1 : F[X]).natDegree = 1 := natDegree_X_sub_C 1
     omega
 
-private lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
+lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
     let n := 8 * k * (k + 1)
     ¬ Irreducible (Polynomial.map (Int.castRingHom (ZMod 2)) (OeisA217785.polyS n)) := by
   intro n
@@ -113,8 +102,7 @@ private lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
     have hq2 : q * q = ∑ j ∈ range (m + 1), (X : (ZMod 2)[X]) ^ (2 * j) := by
       rw [← sq]
       dsimp only [q]
-      have h2zero : (2 : (ZMod 2)[X]) = 0 := by
-        rw [← map_ofNat (C : ZMod 2 →+* (ZMod 2)[X]) 2, show (2 : ZMod 2) = 0 by decide, map_zero]
+      have h2zero : (2 : (ZMod 2)[X]) = 0 := by grind
       have hsq_sum : ∀ r : ℕ, (∑ j ∈ range r, (X : (ZMod 2)[X]) ^ j) ^ 2 =
           ∑ j ∈ range r, (X : (ZMod 2)[X]) ^ (2 * j) := by
         intro r
@@ -127,7 +115,7 @@ private lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
                   2 * ((∑ j ∈ range r, (X : (ZMod 2)[X]) ^ j) * X ^ r) := by ring
             _ = (∑ j ∈ range r, (X : (ZMod 2)[X]) ^ (2 * j)) + X ^ (2 * r) := by
                 rw [ih, h2zero, zero_mul, add_zero, ← pow_mul, mul_comm]
-      exact hsq_sum (m + 1)
+      grind
     rw [hq2]
     ext r
     rw [coeff_map, coeff_polyS, finsetSum_coeff]
@@ -145,9 +133,8 @@ private lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
           push_cast
           have hchar2 : (2 : ZMod 2) = 0 := by decide
           rw [hchar2, zero_mul, zero_add]
-        · intro b _ hb
-          rw [if_neg (by omega)]
-        · intro hnot; exact absurd ht hnot
+        · grind
+        · grind
       · have hsum0 : ∑ b ∈ range (m + 1), (if 2 * t + 1 = 2 * b then (1 : ZMod 2) else 0) = 0 :=
           Finset.sum_eq_zero fun b _ => if_neg (by omega)
         rw [hsum0]
@@ -157,45 +144,26 @@ private lemma case_p_eq_two (k : ℕ) (hk : 0 < k) :
         push_cast
         have hchar2 : (2 : ZMod 2) = 0 := by decide
         rw [hchar2, zero_mul]
-    · rw [if_neg (by omega), map_zero]
-      symm
-      refine Finset.sum_eq_zero fun b hb => ?_
-      have := Finset.mem_range.mp hb
-      rw [if_neg (by omega)]
+    · grind [map_zero, Finset.sum_eq_zero]
   intro hirr
   rw [hsq] at hirr
   have hunit : IsUnit q := by
     rcases hirr.isUnit_or_isUnit rfl with h | h <;> exact h
   have hdeg0 : q.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hunit
-  have hcoeffm : q.coeff m = 1 := by
-    dsimp only [q]
-    rw [finsetSum_coeff]
-    simp only [coeff_X_pow]
-    rw [Finset.sum_eq_single m]
-    · simp
-    · intro b _ hb; rw [if_neg hb.symm]
-    · intro hnot; exact absurd (Finset.mem_range.mpr (by omega)) hnot
+  have hcoeffm : q.coeff m = 1 := by aesop
   have hge : m ≤ q.natDegree := Polynomial.le_natDegree_of_ne_zero (by rw [hcoeffm]; decide)
-  have hm : 8 ≤ m := by dsimp [m]; nlinarith
+  have hm : 8 ≤ m := by grind
   omega
 
-private lemma prod_sub_pairs_sq {K : Type*} [CommRing K] {n : ℕ} (a : Fin n → K) :
+lemma prod_sub_pairs_sq {K : Type*} [CommRing K] {n : ℕ} (a : Fin n → K) :
     (∏ i : Fin n, ∏ j ∈ Finset.univ.erase i, (a i - a j)) =
       (-1 : K) ^ (n * (n - 1) / 2) *
         (∏ i : Fin n, ∏ j ∈ Finset.univ.filter (fun j : Fin n => i < j), (a i - a j)) ^ 2 := by
   -- Express as product over ordered pairs (i, j) with i ≠ j, split into i < j and j < i
   let P_lt : Finset (Fin n × Fin n) := Finset.univ.filter (fun p => p.1 < p.2)
   let P_gt : Finset (Fin n × Fin n) := Finset.univ.filter (fun p => p.2 < p.1)
-  have hdisj : Disjoint P_lt P_gt := by
-    rw [Finset.disjoint_left]
-    intro p hp1 hp2
-    have h1 := (Finset.mem_filter.mp hp1).2
-    have h2 := (Finset.mem_filter.mp hp2).2
-    exact lt_asymm h1 h2
-  have hunion : P_lt ∪ P_gt = Finset.univ.filter (fun p : Fin n × Fin n => p.1 ≠ p.2) := by
-    ext ⟨i, j⟩
-    simp only [P_lt, P_gt, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-      ne_iff_lt_or_gt]
+  have hdisj : Disjoint P_lt P_gt := by grind [Finset.disjoint_left]
+  have hunion : P_lt ∪ P_gt = Finset.univ.filter (fun p : Fin n × Fin n => p.1 ≠ p.2) := by grind
   have hlhs : (∏ i : Fin n, ∏ j ∈ Finset.univ.erase i, (a i - a j)) =
       ∏ p ∈ P_lt ∪ P_gt, (a p.1 - a p.2) := by
     rw [hunion]
@@ -222,17 +190,13 @@ private lemma prod_sub_pairs_sq {K : Type*} [CommRing K] {n : ℕ} (a : Fin n �
       (-1 : K) ^ P_lt.card * ∏ p ∈ P_lt, (a p.1 - a p.2) := by
     have hbij : ∏ p ∈ P_gt, (a p.1 - a p.2) = ∏ p ∈ P_lt, (-(a p.1 - a p.2)) := by
       refine Finset.prod_nbij Prod.swap ?_ ?_ ?_ ?_
-      · intro p hp
-        simp only [P_gt, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-        exact hp
-      · intro p₁ _ p₂ _ h
-        exact Prod.swap_injective h
+      · grind
+      · simp
       · intro p hp
         refine ⟨p.swap, ?_, Prod.swap_swap p⟩
         simp only [Finset.mem_coe, P_gt, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
         exact hp
-      · intro p _
-        simp [Prod.swap]
+      · simp
     rw [hbij, Finset.prod_neg]
   have hcard : P_lt.card = n * (n - 1) / 2 := by
     have h2card : P_lt.card + P_gt.card = n * n - n := by
@@ -251,17 +215,17 @@ private lemma prod_sub_pairs_sq {K : Type*} [CommRing K] {n : ℕ} (a : Fin n �
           ext ⟨i, j⟩
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Prod.mk.injEq]
           constructor
-          · rintro rfl; exact ⟨i, rfl, rfl⟩
+          · simp
           · rintro ⟨k, rfl, rfl⟩; rfl
         rw [this, Finset.card_image_of_injective _ (fun x y h => (Prod.mk.inj h).1),
           Finset.card_univ, Fintype.card_fin]
-      rw [hdiag]
+      omega
     have heq_card : P_lt.card = P_gt.card := by
       refine Finset.card_nbij Prod.swap ?_ ?_ ?_
       · intro p hp
         simp only [Finset.mem_coe, P_gt, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
         exact hp
-      · intro p₁ _ p₂ _ h; exact Prod.swap_injective h
+      · simp
       · intro p hp
         refine ⟨p.swap, ?_, Prod.swap_swap p⟩
         simp only [Finset.mem_coe, P_gt, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
@@ -274,7 +238,7 @@ private lemma prod_sub_pairs_sq {K : Type*} [CommRing K] {n : ℕ} (a : Fin n �
   rw [hlhs, Finset.prod_union hdisj, hgt_eq, hlt_eq, hcard]
   ring
 
-private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < n)
+lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < n)
     (φ : K →+* K) (a : Fin n → K)
     (hshift : ∀ j : Fin n, φ (a j) = a ⟨(j.val + 1) % n, Nat.mod_lt _ hn⟩) :
     φ (∏ i : Fin n, ∏ j ∈ Finset.univ.filter (fun j : Fin n => i < j), (a i - a j)) =
@@ -316,8 +280,6 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
              by rw [Nat.mod_eq_of_lt h1lt]; omega⟩
     · intro p₁ hp₁ p₂ hp₂ heq
       simp only [Finset.mem_coe, P1, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp₁ hp₂
-      have hlt1 : p₁.1.val < p₁.2.val := hp₁.1
-      have hlt2 : p₂.1.val < p₂.2.val := hp₂.1
       have h1a : p₁.1.val + 1 < n := by omega
       have h1b : p₁.2.val + 1 < n := hp₁.2
       have h2a : p₂.1.val + 1 < n := by omega
@@ -330,13 +292,11 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
       have hlt : q.1.val < q.2.val := hq.1
       have hq1 : 0 < q.1.val := hq.2
       refine ⟨(⟨q.1.val - 1, by omega⟩, ⟨q.2.val - 1, by omega⟩), ?_, ?_⟩
-      · simp only [Finset.mem_coe, P1, P_lt, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨by change q.1.val - 1 < q.2.val - 1; omega, by omega⟩
+      · grind
       · ext
         · dsimp only; rw [show q.1.val - 1 + 1 = q.1.val by omega, Nat.mod_eq_of_lt q.1.isLt]
         · dsimp only; rw [show q.2.val - 1 + 1 = q.2.val by omega, Nat.mod_eq_of_lt q.2.isLt]
-    · intro p _
-      rw [map_sub, hshift, hshift]
+    · grind
   have h2 : ∏ p ∈ P2, φ (a p.1 - a p.2) = (-1 : K) ^ Q2.card * ∏ q ∈ Q2, (a q.1 - a q.2) := by
     have hbij : ∏ p ∈ P2, φ (a p.1 - a p.2) = ∏ q ∈ Q2, (-(a q.1 - a q.2)) := by
       refine Finset.prod_nbij
@@ -351,8 +311,6 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
                by omega⟩
       · intro p₁ hp₁ p₂ hp₂ heq
         simp only [Finset.mem_coe, P2, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp₁ hp₂
-        have hlt1 : p₁.1.val < p₁.2.val := hp₁.1
-        have hlt2 : p₂.1.val < p₂.2.val := hp₂.1
         have h1 : p₁.1.val + 1 < n := by omega
         have h2' : p₂.1.val + 1 < n := by omega
         simp only [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2', Prod.mk.injEq, Fin.mk.injEq] at heq
@@ -360,10 +318,8 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
       · intro q hq
         simp only [Finset.mem_coe, Q2, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hq
         have hq1 : q.1.val = 0 := by omega
-        have hq2 : 0 < q.2.val := by have : q.1.val < q.2.val := hq.1; omega
         refine ⟨(⟨q.2.val - 1, by omega⟩, ⟨n - 1, by omega⟩), ?_, ?_⟩
-        · simp only [Finset.mem_coe, P2, P_lt, Finset.mem_filter, Finset.mem_univ, true_and]
-          exact ⟨by change q.2.val - 1 < n - 1; omega, by omega⟩
+        · grind
         · ext
           · exact hq1.symm
           · dsimp only; rw [show q.2.val - 1 + 1 = q.2.val by omega, Nat.mod_eq_of_lt q.2.isLt]
@@ -371,7 +327,7 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
         simp only [P2, P_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hp
         have hp2 : p.2.val + 1 = n := by omega
         rw [map_sub, hshift, hshift]
-        have hmod : (p.2.val + 1) % n = 0 := by rw [hp2, Nat.mod_self]
+        have hmod : (p.2.val + 1) % n = 0 := by simp_all
         have hfin : (⟨(p.2.val + 1) % n, Nat.mod_lt _ hn⟩ : Fin n) = ⟨0, hn⟩ := Fin.ext hmod
         rw [hfin]
         ring
@@ -379,24 +335,14 @@ private lemma frobenius_delta_sign {K : Type*} [CommRing K] {n : ℕ} (hn : 0 < 
   have hQ2_card : Q2.card = n - 1 := by
     have hbij : Q2 = (Finset.univ.filter (fun j : Fin n => 0 < j.val)).image (fun j => (⟨0, hn⟩, j)) := by
       ext ⟨i, j⟩
-      simp only [Q2, P_lt, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-        Prod.mk.injEq]
-      constructor
-      · rintro ⟨hij, hi0⟩
-        have hi : i = ⟨0, hn⟩ := Fin.ext (by dsimp only; omega)
-        exact ⟨j, by change i.val < j.val at hij; omega, hi.symm, rfl⟩
-      · rintro ⟨j', hj', rfl, rfl⟩
-        exact ⟨by change 0 < j'.val; exact hj', by dsimp only; omega⟩
+      grind
     rw [hbij, Finset.card_image_of_injective _ (fun x y h => (Prod.mk.inj h).2)]
-    have hcompl : (Finset.univ.filter (fun j : Fin n => 0 < j.val)) = Finset.univ.erase ⟨0, hn⟩ := by
-      ext j
-      simp [Fin.ext_iff]
-      omega
+    have hcompl : (Finset.univ.filter (fun j : Fin n => 0 < j.val)) = Finset.univ.erase ⟨0, hn⟩ := by grind
     rw [hcompl, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
   rw [hP_split, h1, h2, hQ2_card, hQ_split]
   ring
 
-private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p ≠ 2)
+lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p ≠ 2)
     (hn1 : ((8 * k * (k + 1) + 1 : ℤ) : ZMod p) ≠ 0)
     (hk1 : ((2 * k + 1 : ℤ) : ZMod p) ≠ 0) :
     let n := 8 * k * (k + 1)
@@ -411,9 +357,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     omega
   set f : (ZMod p)[X] := Polynomial.map (Int.castRingHom (ZMod p)) (OeisA217785.polyS n)
   set a : ZMod p := (((n : ℤ) + 1 : ℤ) : ZMod p)
-  have ha : a ≠ 0 := by
-    dsimp [a, n]
-    simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_one] using hn1
+  have ha : a ≠ 0 := by grind
   have hf_deg : f.natDegree = n := by
     apply le_antisymm
     · refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun j hj => ?_
@@ -470,10 +414,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     dsimp only [roots]
     rw [← hφ_iter_aeval]
     have h0 : Polynomial.aeval α g = 0 := AdjoinRoot.eval₂_root g
-    have hzero : ∀ m : ℕ, (φ^[m]) 0 = 0 := fun m => by
-      induction m with
-      | zero => rfl
-      | succ m ih => rw [Function.iterate_succ_apply', ih, map_zero]
+    have hzero : ∀ m : ℕ, (φ^[m]) 0 = 0 := fun m => by simp
     rw [h0, hzero]
   have hφ_iter_pow : ∀ (m : ℕ) (x : K), (φ^[m]) x = x ^ (p ^ m) := by
     intro m
@@ -489,7 +430,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     intro i j hij
     by_contra hne
     wlog hlt : i.val < j.val generalizing i j
-    · exact this hij.symm (Ne.symm hne) (by omega)
+    · grind
     have hφ_inj : Function.Injective φ := φ.injective
     have hiter_inj : Function.Injective (φ^[i.val]) := hφ_inj.iterate i.val
     have hfix_α : (φ^[j.val - i.val]) α = α := by
@@ -499,8 +440,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     have hfix_all : ∀ x : K, x ^ (p ^ (j.val - i.val)) = x := by
       intro x
       obtain ⟨h, rfl⟩ := AdjoinRoot.mk_surjective x
-      have hmk : AdjoinRoot.mk g h = Polynomial.aeval α h := by
-        rw [← AdjoinRoot.aeval_eq]
+      have hmk : AdjoinRoot.mk g h = Polynomial.aeval α h := by aesop
       rw [hmk, ← hφ_iter_pow, hφ_iter_aeval, hfix_α]
     set d := j.val - i.val
     have hd_lt : d < n := by omega
@@ -520,7 +460,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
       exact hle1.trans (Polynomial.card_roots' _)
     have hdeg_le : (X ^ (p ^ d) - X : K[X]).natDegree ≤ p ^ d := by
       refine Polynomial.natDegree_sub_le _ _ |>.trans (max_le ?_ ?_)
-      · exact Polynomial.natDegree_X_pow_le _
+      · simp
       · exact Polynomial.natDegree_X_le.trans (Nat.one_le_pow _ _ hp.pos)
     have hlt_pow : p ^ d < p ^ n := Nat.pow_lt_pow_right hp.one_lt hd_lt
     omega
@@ -537,11 +477,8 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     have hmon_prod : (∏ j : Fin n, (X - C (roots j))).Monic :=
       Polynomial.monic_prod_of_monic _ _ (fun j _ => Polynomial.monic_X_sub_C _)
     have hmon_g : (g.map emb).Monic := hg_monic.map emb
-    have hdeg_prod : (∏ j : Fin n, (X - C (roots j))).natDegree = n := by
-      rw [Polynomial.natDegree_prod_of_monic _ _ (fun j _ => Polynomial.monic_X_sub_C _)]
-      simp
-    have hdeg_g : (g.map emb).natDegree = n := by
-      rw [Polynomial.natDegree_map_eq_of_injective emb.injective, hg_deg]
+    have hdeg_prod : (∏ j : Fin n, (X - C (roots j))).natDegree = n := by simp
+    have hdeg_g : (g.map emb).natDegree = n := by simp_all
     exact Polynomial.eq_of_monic_of_dvd_of_natDegree_le hmon_prod hmon_g hdvd (by omega)
   -- Shift property of φ on roots
   have hshift : ∀ j : Fin n, φ (roots j) = roots ⟨(j.val + 1) % n, Nat.mod_lt _ hn_pos⟩ := fun j => by
@@ -559,13 +496,9 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
     exact sub_ne_zero.mpr (fun h => ne_of_lt hij (hroots_inj h))
   have hφΔ : φ Δ = -Δ := by
     have h := frobenius_delta_sign hn_pos φ roots hshift
-    have hodd : Odd (n - 1) := by
-      refine ⟨4 * k * (k + 1) - 1, ?_⟩
-      have h1 : 1 ≤ 4 * k * (k + 1) := by nlinarith
-      have h2 : n = 2 * (4 * k * (k + 1)) := by dsimp [n]; ring
-      omega
+    have hodd : Odd (n - 1) := by grind
     rw [hodd.neg_one_pow, neg_one_mul] at h
-    exact h
+    omega
   have hΔ_not_sq : ∀ c : ZMod p, emb c ^ 2 ≠ Δ ^ 2 := by
     intro c hc
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp hc.symm with h | h
@@ -574,7 +507,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
       have h2Δ : (2 : K) * Δ = 0 := by linear_combination -h1
       have h2K : (2 : K) ≠ 0 := by
         intro h20
-        have : emb (2 : ZMod p) = 0 := by rw [map_ofNat]; exact h20
+        have : emb (2 : ZMod p) = 0 := by tauto
         exact h2ne (emb.injective (by rw [this, map_zero]))
       exact hΔ_ne ((mul_eq_zero.mp h2Δ).resolve_left h2K)
     · have h1 : φ Δ = Δ := by rw [h, map_neg, hφ_emb]
@@ -594,11 +527,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
   have hprod_deriv : ∏ i : Fin n, (g.map emb).derivative.eval (roots i) = Δ ^ 2 := by
     simp_rw [hderiv_at]
     rw [prod_sub_pairs_sq roots]
-    have heven : Even (n * (n - 1) / 2) := by
-      refine ⟨2 * k * (k + 1) * (n - 1), ?_⟩
-      have : n * (n - 1) = 2 * (4 * k * (k + 1) * (n - 1)) := by dsimp [n]; ring
-      rw [this, Nat.mul_div_right _ (by decide)]
-      ring
+    have heven : Even (n * (n - 1) / 2) := by grind
     rw [heven.neg_one_pow, one_mul]
   -- Algebraic identity for (roots i - 1) * (g.map emb).derivative.eval (roots i)
   have hf_id : (X - 1 : (ZMod p)[X]) ^ 2 * f =
@@ -645,9 +574,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
         simpa using h1
       rw [hn2] at h1'
       simpa [a] using h1'
-    have hf1_eq : f.eval 1 = a * ((2 * k + 1 : ℤ) : ZMod p) ^ 2 := by
-      apply mul_left_cancel₀ h2ne
-      linear_combination h2eq
+    have hf1_eq : f.eval 1 = a * ((2 * k + 1 : ℤ) : ZMod p) ^ 2 := by grind
     dsimp only [g]
     rw [eval_mul, eval_C, hf1_eq, ← mul_assoc, inv_mul_cancel₀ ha, one_mul]
   have heval0_g : g.eval 0 = a⁻¹ := by
@@ -673,8 +600,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
       rw [Polynomial.eval_map]; exact hroot_g i
     simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_C, hg0, mul_zero,
       zero_add] at h
-    have hn1_emb : ((n + 1 : ℕ) : K) = emb a := by
-      dsimp [a]; simp
+    have hn1_emb : ((n + 1 : ℕ) : K) = emb a := by simp [a]
     have hn2_emb : ((n + 2 : ℕ) : K) = emb ((n : ZMod p) + 2) := by
       simp [map_ofNat]
     rw [hn1_emb, hn2_emb] at h
@@ -687,8 +613,7 @@ private lemma case_odd_coprime (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hp2 : p 
           = (roots i - 1) ^ 2 * (g.map emb).derivative.eval (roots i) := by ring
         _ = emb ((n : ZMod p) + 2) * roots i ^ (n + 1) -
             emb ((n : ZMod p) + 2) * roots i ^ n := h
-        _ = (roots i - 1) * (emb ((n : ZMod p) + 2) * roots i ^ n) := by
-            rw [pow_succ]; ring
+        _ = (roots i - 1) * (emb ((n : ZMod p) + 2) * roots i ^ n) := by ring
     exact mul_left_cancel₀ (sub_ne_zero.mpr (hroot_ne_one i)) hfac
   have hprod_id : (∏ i : Fin n, (roots i - 1)) * Δ ^ 2 =
       emb ((n : ZMod p) + 2) ^ n * (∏ i : Fin n, roots i) ^ n := by
@@ -748,7 +673,7 @@ theorem OMA.solution : OMA.R_OeisA217785_conjecture_4_R1.H2 := by
     have := hp.two_le
     omega
   set m := 8 * k * (k + 1)
-  have hm16 : 16 ≤ m := by dsimp [m]; nlinarith
+  have hm16 : 16 ≤ m := by grind
   set f : Polynomial (ZMod p) := Polynomial.map (Int.castRingHom (ZMod p)) (OeisA217785.polyS m)
   by_cases hn1 : ((8 * k * (k + 1) + 1 : ℤ) : ZMod p) = 0
   · apply OeisA217785Conjecture4R1H2Proof.not_irreducible_of_root_of_one_lt_natDegree
@@ -773,9 +698,7 @@ theorem OMA.solution : OMA.R_OeisA217785_conjecture_4_R1.H2 := by
         have h1' : (2 : ZMod p) * (((OeisA217785.polyS m).eval 1 : ℤ) : ZMod p) =
             (((m : ℤ) + 1 : ℤ) : ZMod p) * (((m : ℤ) + 2 : ℤ) : ZMod p) := by
           simpa using h1
-        have hm1 : (((m : ℤ) + 1 : ℤ) : ZMod p) = 0 := by
-          dsimp [m]; simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_one] using hn1
-        rw [h1', hm1, zero_mul]
+        grind
       exact (mul_eq_zero.mp h2f).resolve_left h2ne
   by_cases hk1 : ((2 * k + 1 : ℤ) : ZMod p) = 0
   · apply OeisA217785Conjecture4R1H2Proof.not_irreducible_of_root_of_one_lt_natDegree
@@ -789,17 +712,11 @@ theorem OMA.solution : OMA.R_OeisA217785_conjecture_4_R1.H2 := by
         (OeisA217785Conjecture4R1H2Proof.eval_one_polyS m)
       have hf1 : f.eval 1 = (((OeisA217785.polyS m).eval 1 : ℤ) : ZMod p) := by
         rw [Polynomial.eval_map, ← map_one (Int.castRingHom (ZMod p)), Polynomial.eval₂_at_apply]; rfl
-      have hn2 : ((m : ℤ) + 2 : ℤ) = 2 * ((2 * (k : ℤ) + 1) ^ 2) := by dsimp [m]; ring
       have h2f : (2 : ZMod p) * f.eval 1 = 0 := by
         rw [hf1]
         have h1' : (2 : ZMod p) * (((OeisA217785.polyS m).eval 1 : ℤ) : ZMod p) =
             (((m : ℤ) + 1 : ℤ) : ZMod p) * (((m : ℤ) + 2 : ℤ) : ZMod p) := by
           simpa using h1
-        rw [hn2] at h1'
-        have hk1' : (2 : ZMod p) * (k : ZMod p) + 1 = 0 := by simpa using hk1
-        rw [h1']
-        push_cast
-        rw [hk1']
-        ring
+        grind
       exact (mul_eq_zero.mp h2f).resolve_left h2ne
   exact OeisA217785Conjecture4R1H2Proof.case_odd_coprime k p hk hp hp2 hn1 hk1
