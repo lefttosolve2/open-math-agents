@@ -31,10 +31,12 @@ Measurements taken December 1, 2026; these are observations, not live guarantees
 * On checkpoint `808a2c3f6590df7de32343d50327516b1bcdd128`, publication accounted
   for about 83% of measured successful-worker phase time; its median was 473 s.
   Normal lint and metadata phases were seconds. Recent batches carried 44–51 merges.
-* `.github/merger-push-gap` is 480 s. Commit
+* The observed `.github/merger-push-gap` was 480 s. Commit
   `26849b0adf898560fc3b4ca4640f6e7f037e2c88` explains the maintainer's diagnosis:
   frequent main updates overloaded mergeability processing across tens of
-  thousands of open PRs. Keep that spacing for the initial experiment.
+  thousands of open PRs. A rebase during drafting picked up a later main value
+  of 420 s. This PR changes neither value: preserve the deployed spacing during
+  the initial batch-size experiment.
 * The dedicated publisher was not enabled in the inspected configuration.
   Its code and database stages capped a batch at 64; ordinary waiting workers
   numbered about 54. Spare reported API quota did not remove the waiting.
@@ -133,8 +135,8 @@ this draft ready; code and operational configuration must be reviewed together.
 5. **Enable the dedicated writer at its existing baseline.** Fix the database
    configuration until Actions preflight passes. Apply reviewed migration 028
    if absent, then 029 on the dedicated writer database. Use the existing
-   shadow/admission/lifecycle checks and enable width 32, then 64, while keeping
-   the 480 s publication gap. Confirm original PRs are recognized as merged,
+   shadow/admission/lifecycle checks and enable width 32, then 64, while preserving
+   the deployed publication gap. Confirm original PRs are recognized as merged,
    all credits arrive once, and unknown push responses recover correctly.
 6. **Increase batch width, not push frequency.** After a full successful cycle
    at each width, try 128, 256, then 300. Keep a bounded 512-row admitted backlog.

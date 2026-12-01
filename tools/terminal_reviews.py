@@ -252,15 +252,23 @@ def drain(root):
     setting = control(root)
     if not setting:
         return
-    paths = sorted((root / 'terminal-reviews').glob('*.json'), key=lambda path: path.stat().st_mtime)
-    if setting[0] == 'shadow':
-        print(f'terminal reviews: shadow, {len(paths)} pending')
-        return
     clock = root / 'terminal-clock.json'
     state = json.loads(clock.read_text()) if clock.exists() else {}
     now = time.time()
-    if now < state.get('next', 0):
+    if setting[0] == 'use' and now < state.get('next', 0):
         return
+    paths = sorted((root / 'terminal-reviews').glob('*.json'))
+    if setting[0] == 'shadow':
+        report = root / 'terminal-shadow-count.json'
+        previous = json.loads(report.read_text()) if report.exists() else None
+        if previous != len(paths):
+            print(f'terminal reviews: shadow, {len(paths)} pending')
+            write(report, len(paths))
+        return
+    # Round-robin by filename without a stat per pending decision. A held or
+    # malformed request cannot indefinitely block later independent requests.
+    cursor = state.get('cursor', '')
+    paths = [path for path in paths if path.name > cursor] + [path for path in paths if path.name <= cursor]
     repository = os.environ['REPO']
     read = lambda number: github(root, f'repos/{repository}/pulls/{number}')
     patch = lambda number, payload: github(root, f'repos/{repository}/pulls/{number}', payload)
@@ -268,23 +276,19 @@ def drain(root):
     # and ambiguous attempts too; exceptional reopen can use one extra write.
     for path in paths[:100]:
         row = validate(json.loads(path.read_text()))
-        write(clock, {'next': now + max(12, 3600 / setting[1])})
+        write(clock, {'next': now + max(12, 3600 / setting[1]), 'cursor': path.name})
         try:
             outcome = close_one(root, row, read, patch, archive, lambda row: write(path, row))
         except Exception as error:
             failures = min(int(state.get('failures', 0)) + 1, 6)
             delay = max(getattr(error, 'delay', 120), min(3600, 60 * 2 ** failures))
-            write(clock, {'next': time.time() + delay, 'failures': failures})
-            os.utime(path, None)
+            write(clock, {'next': time.time() + delay, 'failures': failures, 'cursor': path.name})
             raise
         if outcome != 'held':
             (root / 'done').mkdir(exist_ok=True)
             (root / 'done' / f"terminal.{row['pr']}.{row['head']}").touch()
             path.unlink(missing_ok=True)
         print(f"terminal reviews: #{row['pr']} {outcome}")
-        # Rotate a held row so it cannot starve independent submissions.
-        if outcome == 'held':
-            os.utime(path, None)
         return
 
 
