@@ -11,10 +11,8 @@ theorem reps_three : reps 3 = {(1, 1, 1)} := by
   constructor
   · rintro ⟨ha, hab, hbc, h⟩
     have hc : c ≤ 1 := by
-      refine Nat.le_of_not_lt fun hc => ?_
-      have : 8 ≤ c ^ 3 := by
-        calc 8 = 2 ^ 3 := by norm_num
-          _ ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
+      by_contra! hc
+      have := Nat.pow_le_pow_left (show 2 ≤ c by omega) 3
       omega
     omega
   · rintro ⟨rfl, rfl, rfl⟩
