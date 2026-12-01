@@ -4,6 +4,10 @@ namespace MO194400
 
 open OMA.S_mo_194400
 
+private abbrev SG (p : ℕ) := Subgroup (Equiv.Perm (Fin p))
+
+private noncomputable abbrev Ad (p : ℕ) (G : SG p) := Algebra.adjoin ℤ (genSet p G)
+
 section PermAndOrbit
 
 private def permNat (p : ℕ) (π : Equiv.Perm (Fin p)) (a : Fin p → ℕ) : Fin p → ℕ :=
@@ -13,12 +17,6 @@ private lemma permNat_mul (p : ℕ) (π₁ π₂ : Equiv.Perm (Fin p)) (a : Fin 
     permNat p (π₁ * π₂) a = permNat p π₁ (permNat p π₂ a) := by
   ext i
   simp [permNat, mul_inv_rev]
-
-private lemma permNat_inv (p : ℕ) (π : Equiv.Perm (Fin p)) (a b : Fin p → ℕ) :
-    permNat p π a = b ↔ a = permNat p π⁻¹ b := by
-  constructor
-  · intro h; subst h; ext i; simp [permNat]
-  · intro h; subst h; ext i; simp [permNat]
 
 private def toZ {p : ℕ} (a : Fin p → ℕ) : Fin p → ℤ := fun i => (a i : ℤ)
 
@@ -34,17 +32,17 @@ private lemma toZ_add {p : ℕ} (a b : Fin p → ℕ) : toZ (a + b) = toZ a + to
 private lemma toZ_perm {p : ℕ} (π : Equiv.Perm (Fin p)) (a : Fin p → ℕ) :
     toZ (permNat p π a) = permAddEquiv p π (toZ a) := rfl
 
-private noncomputable def orbFinset (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) (a : Fin p → ℕ) :
+private noncomputable def orbFinset (p : ℕ) (G : SG p) (a : Fin p → ℕ) :
     Finset (Fin p → ℕ) :=
   open Classical in
   (Finset.univ.filter (fun π : Equiv.Perm (Fin p) => π ∈ G)).image (fun π => permNat p π a)
 
-private lemma mem_orbFinset_self (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) (a : Fin p → ℕ) :
+private lemma mem_orbFinset_self (p : ℕ) (G : SG p) (a : Fin p → ℕ) :
     a ∈ orbFinset p G a := by
   classical
   refine Finset.mem_image.mpr ⟨1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, G.one_mem⟩, rfl⟩
 
-private lemma permNat_mem_orbFinset {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
+private lemma permNat_mem_orbFinset {p : ℕ} {G : SG p}
     {a b : Fin p → ℕ} {π : Equiv.Perm (Fin p)} (hπ : π ∈ G) (hb : b ∈ orbFinset p G a) :
     permNat p π b ∈ orbFinset p G a := by
   classical
@@ -53,7 +51,7 @@ private lemma permNat_mem_orbFinset {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))
   refine Finset.mem_image.mpr ⟨π * σ, Finset.mem_filter.mpr
     ⟨Finset.mem_univ _, G.mul_mem hπ hσ.2⟩, permNat_mul p π σ a⟩
 
-private lemma orbFinset_eq_of_mem {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
+private lemma orbFinset_eq_of_mem {p : ℕ} {G : SG p}
     {a b : Fin p → ℕ} (hb : b ∈ orbFinset p G a) :
     orbFinset p G b = orbFinset p G a := by
   classical
@@ -74,24 +72,19 @@ private lemma orbFinset_eq_of_mem {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
     ext i
     simp [permNat]
 
-private lemma orbSum_eq_sum {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) (a : Fin p → ℕ) :
+private lemma orbSum_eq_sum {p : ℕ} (G : SG p) (a : Fin p → ℕ) :
     orbSum p G a = ∑ b ∈ orbFinset p G a, AddMonoidAlgebra.single (toZ b) (1 : ℤ) := by
   classical
   rfl
 
-private lemma orbSum_eq_of_mem {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
-    {a b : Fin p → ℕ} (hb : b ∈ orbFinset p G a) :
-    orbSum p G b = orbSum p G a := by
-  rw [orbSum_eq_sum, orbSum_eq_sum, orbFinset_eq_of_mem hb]
-
-private lemma coeff_orbSum {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) (a b : Fin p → ℕ) :
+private lemma coeff_orbSum {p : ℕ} (G : SG p) (a b : Fin p → ℕ) :
     (orbSum p G a).coeff (toZ b) = if b ∈ orbFinset p G a then 1 else 0 := by
   classical
   rw [orbSum_eq_sum, AddMonoidAlgebra.coeff_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
   simp_rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, toZ_inj.eq_iff]
   rw [Finset.sum_ite_eq']
 
-private lemma orbSum_mem_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p)))
+private lemma orbSum_mem_invSubalgebra (p : ℕ) (G : SG p)
     (a : Fin p → ℕ) : orbSum p G a ∈ invSubalgebra p G := by
   intro π hπ
   rw [orbSum_eq_sum, map_sum]
@@ -114,13 +107,6 @@ section EsymmAndNonneg
 
 private def indNat {p : ℕ} (t : Finset (Fin p)) : Fin p → ℕ :=
   fun i => if i ∈ t then 1 else 0
-
-private lemma indNat_inj {p : ℕ} : Function.Injective (@indNat p) := by
-  intro s t h
-  ext i
-  have := congrFun h i
-  dsimp [indNat] at this
-  split_ifs at this with h1 h2 <;> simp_all
 
 private lemma esymmLaurent_eq_sum (p k : ℕ) :
     esymmLaurent p k =
@@ -146,7 +132,7 @@ private lemma esymmLaurent_eq_sum (p k : ℕ) :
   ext i
   simp [toZ, indNat, Pi.single_apply]
 
-private lemma esymmLaurent_mem_invSubalgebra (p k : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
+private lemma esymmLaurent_mem_invSubalgebra (p k : ℕ) (G : SG p) :
     esymmLaurent p k ∈ invSubalgebra p G := by
   intro π _
   dsimp [esymmLaurent]
@@ -188,14 +174,14 @@ private lemma sigmaInv_mul_esymmLaurent (p : ℕ) :
   rw [h0]
   rfl
 
-private lemma sigmaInv_mem_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
+private lemma sigmaInv_mem_invSubalgebra (p : ℕ) (G : SG p) :
     sigmaInv p ∈ invSubalgebra p G := by
   intro π _
   dsimp [sigmaInv, laurentRename]
   rw [AddMonoidAlgebra.domCongr_single]
   rfl
 
-private lemma genSet_subset_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
+private lemma genSet_subset_invSubalgebra (p : ℕ) (G : SG p) :
     genSet p G ⊆ (invSubalgebra p G : Set (AddMonoidAlgebra ℤ (Fin p → ℤ))) := by
   rintro x ((rfl | ⟨k, _, rfl⟩) | ⟨a, _, rfl⟩)
   · exact sigmaInv_mem_invSubalgebra p G
@@ -205,7 +191,7 @@ private lemma genSet_subset_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm (F
 private def IsNonneg {p : ℕ} (F : AddMonoidAlgebra ℤ (Fin p → ℤ)) : Prop :=
   ∀ v ∈ F.coeff.support, ∀ i : Fin p, 0 ≤ v i
 
-private lemma isNonneg_orbSum {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) (a : Fin p → ℕ) :
+private lemma isNonneg_orbSum {p : ℕ} (G : SG p) (a : Fin p → ℕ) :
     IsNonneg (orbSum p G a) := by
   intro v hv i
   rw [Finsupp.mem_support_iff, orbSum_eq_sum, AddMonoidAlgebra.coeff_sum,
@@ -255,7 +241,7 @@ private lemma toZ_toNatVec {p : ℕ} {v : Fin p → ℤ} (hv : ∀ i, 0 ≤ v i)
   ext i
   simp [toZ, toNatVec, Int.toNat_of_nonneg (hv i)]
 
-private lemma inv_coeff_perm {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
+private lemma inv_coeff_perm {p : ℕ} {G : SG p}
     {F : AddMonoidAlgebra ℤ (Fin p → ℤ)} (hF : F ∈ invSubalgebra p G)
     {π : Equiv.Perm (Fin p)} (hπ : π ∈ G) (a : Fin p → ℕ) :
     F.coeff (toZ (permNat p π a)) = F.coeff (toZ a) := by
@@ -271,15 +257,15 @@ private lemma inv_coeff_perm {p : ℕ} {G : Subgroup (Equiv.Perm (Fin p))}
   rw [heq] at h2
   exact h2.symm
 
-private lemma nonneg_inv_mem_adjoin_of_bound {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p)))
+private lemma nonneg_inv_mem_adjoin_of_bound {p : ℕ} (G : SG p)
     (P : (Fin p → ℕ) → Prop)
-    (hOrb : ∀ a : Fin p → ℕ, P a → orbSum p G a ∈ Algebra.adjoin ℤ (genSet p G)) :
+    (hOrb : ∀ a : Fin p → ℕ, P a → orbSum p G a ∈ Ad p G) :
     ∀ (N : ℕ) (F : AddMonoidAlgebra ℤ (Fin p → ℤ)),
       F.coeff.support.card ≤ N →
       F ∈ invSubalgebra p G →
       IsNonneg F →
       (∀ v ∈ F.coeff.support, P (toNatVec v)) →
-      F ∈ Algebra.adjoin ℤ (genSet p G) := by
+      F ∈ Ad p G := by
   intro N
   induction N with
   | zero =>
@@ -340,14 +326,14 @@ private lemma nonneg_inv_mem_adjoin_of_bound {p : ℕ} (G : Subgroup (Equiv.Perm
     have hF'_P : ∀ v ∈ F'.coeff.support, P (toNatVec v) := fun v hv =>
       hF_P v (Finset.erase_subset v₀ _ (hF'_supp hv))
     have hF'_mem := ih F' hF'_card hF'_inv hF'_nn hF'_P
-    have hOrb_mem : orbSum p G a₀ ∈ Algebra.adjoin ℤ (genSet p G) :=
+    have hOrb_mem : orbSum p G a₀ ∈ Ad p G :=
       hOrb a₀ (hF_P v₀ hv₀)
     have hEq : F = F' + c • orbSum p G a₀ := by
       dsimp [F']
       abel
     rw [hEq]
-    exact (Algebra.adjoin ℤ (genSet p G)).add_mem hF'_mem
-      ((Algebra.adjoin ℤ (genSet p G)).smul_mem hOrb_mem c)
+    exact (Ad p G).add_mem hF'_mem
+      ((Ad p G).smul_mem hOrb_mem c)
 
 end EsymmAndNonneg
 
@@ -481,7 +467,7 @@ private lemma pigeonhole_gap {p : ℕ} {a : Fin p → ℕ}
     nlinarith [show (M : ℤ) ≤ (p : ℤ) - 1 by omega]
   omega
 
-private lemma orbSum_all_pos_eq {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p)))
+private lemma orbSum_all_pos_eq {p : ℕ} (G : SG p)
     {a : Fin p → ℕ} (ha : ∀ i : Fin p, 1 ≤ a i) :
     orbSum p G a = esymmLaurent p p * orbSum p G (fun i => a i - 1) := by
   let a' : Fin p → ℕ := fun i => a i - 1
@@ -521,7 +507,7 @@ private lemma orbSum_all_pos_eq {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p)))
       exact Nat.sub_add_cancel (ha (π⁻¹ i))
   · intro _ _; rfl
 
-private lemma esymm_mul_orbSum_diff_bound {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p)))
+private lemma esymm_mul_orbSum_diff_bound {p : ℕ} (G : SG p)
     {a : Fin p → ℕ} {t : ℕ} (hgap : ∀ i : Fin p, a i ≠ t + 1)
     (S : Finset (Fin p)) (hS_eq : S = Finset.univ.filter (fun i => t + 2 ≤ a i))
     (k : ℕ) (hk : k = S.card) :
@@ -750,8 +736,8 @@ private lemma esymm_mul_orbSum_diff_bound {p : ℕ} (G : Subgroup (Equiv.Perm (F
     rw [hsum_collapse, coeff_orbSum, sub_self]
   exact (Finsupp.mem_support_iff.mp hv) hzero
 
-private lemma orbSum_mem_adjoin {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) :
-    ∀ (N : ℕ) (a : Fin p → ℕ), sqNorm a ≤ N → orbSum p G a ∈ Algebra.adjoin ℤ (genSet p G) := by
+private lemma orbSum_mem_adjoin {p : ℕ} (G : SG p) :
+    ∀ (N : ℕ) (a : Fin p → ℕ), sqNorm a ≤ N → orbSum p G a ∈ Ad p G := by
   intro N
   induction N using Nat.strong_induction_on with
   | h N ih =>
@@ -774,10 +760,10 @@ private lemma orbSum_mem_adjoin {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) :
           zify [h1]
           nlinarith
         have ha'_mem := ih (sqNorm a') (lt_of_lt_of_le hsq' ha_sq) a' le_rfl
-        have hep_mem : esymmLaurent p p ∈ Algebra.adjoin ℤ (genSet p G) :=
+        have hep_mem : esymmLaurent p p ∈ Ad p G :=
           Algebra.subset_adjoin (Or.inl (Or.inr ⟨p, ⟨hp_pos, le_rfl⟩, rfl⟩))
         rw [orbSum_all_pos_eq G hall]
-        exact (Algebra.adjoin ℤ (genSet p G)).mul_mem hep_mem ha'_mem
+        exact (Ad p G).mul_mem hep_mem ha'_mem
       · push Not at hall
         rcases hall with ⟨i₀, hi₀⟩
         have hi₀_eq : a i₀ = 0 := by omega
@@ -801,7 +787,7 @@ private lemma orbSum_mem_adjoin {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) :
             zify [hj1]
             nlinarith
         have ha'_mem := ih (sqNorm a') (lt_of_lt_of_le hsq' ha_sq) a' le_rfl
-        have hek_mem : esymmLaurent p k ∈ Algebra.adjoin ℤ (genSet p G) :=
+        have hek_mem : esymmLaurent p k ∈ Ad p G :=
           Algebra.subset_adjoin (Or.inl (Or.inr ⟨k, ⟨hk_pos, hk_le⟩, rfl⟩))
         let diff := esymmLaurent p k * orbSum p G a' - orbSum p G a
         have hdiff_inv : diff ∈ invSubalgebra p G :=
@@ -810,7 +796,7 @@ private lemma orbSum_mem_adjoin {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) :
               (orbSum_mem_invSubalgebra p G a'))
             (orbSum_mem_invSubalgebra p G a)
         obtain ⟨hdiff_nn, hdiff_bd⟩ := esymm_mul_orbSum_diff_bound G hgap S rfl k rfl
-        have hdiff_mem : diff ∈ Algebra.adjoin ℤ (genSet p G) :=
+        have hdiff_mem : diff ∈ Ad p G :=
           nonneg_inv_mem_adjoin_of_bound G (fun c => sqNorm c < sqNorm a)
             (fun c hc => ih (sqNorm c) (lt_of_lt_of_le hc ha_sq) c le_rfl)
             diff.coeff.support.card diff le_rfl hdiff_inv hdiff_nn hdiff_bd
@@ -818,15 +804,15 @@ private lemma orbSum_mem_adjoin {p : ℕ} (G : Subgroup (Equiv.Perm (Fin p))) :
           dsimp [diff]
           abel
         rw [hEq]
-        exact (Algebra.adjoin ℤ (genSet p G)).sub_mem
-          ((Algebra.adjoin ℤ (genSet p G)).mul_mem hek_mem ha'_mem) hdiff_mem
+        exact (Ad p G).sub_mem
+          ((Ad p G).mul_mem hek_mem ha'_mem) hdiff_mem
 
 end GobelInduction
 
 section MainTheorems
 
-private lemma adjoin_genSet_eq_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
-    Algebra.adjoin ℤ (genSet p G) = invSubalgebra p G := by
+private lemma adjoin_genSet_eq_invSubalgebra (p : ℕ) (G : SG p) :
+    Ad p G = invSubalgebra p G := by
   apply le_antisymm
   · exact Algebra.adjoin_le (genSet_subset_invSubalgebra p G)
   · intro F hF
@@ -870,7 +856,7 @@ private lemma adjoin_genSet_eq_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm
         rw [← hab, Pi.add_apply, ha_eq]
         linarith [hshift b hb i]
       · exact absurd rfl hne2
-    have hF'_mem : F' ∈ Algebra.adjoin ℤ (genSet p G) :=
+    have hF'_mem : F' ∈ Ad p G :=
       nonneg_inv_mem_adjoin_of_bound G (fun _ => True)
         (fun a _ => orbSum_mem_adjoin G (sqNorm a) a le_rfl)
         F'.coeff.support.card F' le_rfl hF'_inv hF'_nn (fun _ _ => trivial)
@@ -878,11 +864,11 @@ private lemma adjoin_genSet_eq_invSubalgebra (p : ℕ) (G : Subgroup (Equiv.Perm
       dsimp [F']
       rw [← mul_assoc, ← mul_pow, sigmaInv_mul_esymmLaurent, one_pow, one_mul]
     rw [hF_eq]
-    exact (Algebra.adjoin ℤ (genSet p G)).mul_mem
-      ((Algebra.adjoin ℤ (genSet p G)).pow_mem (Algebra.subset_adjoin (Or.inl (Or.inl rfl))) M)
+    exact (Ad p G).mul_mem
+      ((Ad p G).pow_mem (Algebra.subset_adjoin (Or.inl (Or.inl rfl))) M)
       hF'_mem
 
-private lemma finite_genSet (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
+private lemma finite_genSet (p : ℕ) (G : SG p) :
     Set.Finite (genSet p G) := by
   refine ((Set.finite_singleton _).union ((Set.finite_Icc 1 p).image _)).union ?_
   have hpi : Set.Finite (Set.univ.pi fun _ : Fin p => Set.Iic (p * (p - 1) / 2)) :=
@@ -901,9 +887,9 @@ private lemma finite_genSet (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))) :
   exact hdom.image _
 
 theorem main_proof : type_of% @OMA.S_mo_194400.main := by
-  have hgen : ∀ (p : ℕ) (G : Subgroup (Equiv.Perm (Fin p))),
+  have hgen : ∀ (p : ℕ) (G : SG p),
       Set.Finite (genSet p G) ∧
-      Algebra.adjoin ℤ (genSet p G) = invSubalgebra p G ∧
+      Ad p G = invSubalgebra p G ∧
       Subalgebra.FG (invSubalgebra p G) := by
     intro p G
     have hfin := finite_genSet p G
@@ -920,8 +906,9 @@ theorem main_proof : type_of% @OMA.S_mo_194400.main := by
   · intro hf π hπ
     rw [Subgroup.mem_zpowers_iff] at hπ
     rcases hπ with ⟨k, rfl⟩
-    have hpow_nat : ∀ n : ℕ, laurentRename p ((cyclicShift p hp) ^ n) f = f := by
-      intro n
+    have hpow_gen : ∀ (σ : Equiv.Perm (Fin p)), laurentRename p σ f = f →
+        ∀ n : ℕ, laurentRename p (σ ^ n) f = f := by
+      intro σ hσ n
       induction n with
       | zero =>
         ext v
@@ -930,14 +917,14 @@ theorem main_proof : type_of% @OMA.S_mo_194400.main := by
         rfl
       | succ n ihn =>
         rw [pow_succ']
-        have hcomp : laurentRename p (cyclicShift p hp * (cyclicShift p hp) ^ n) f =
-            laurentRename p (cyclicShift p hp) (laurentRename p ((cyclicShift p hp) ^ n) f) := by
+        have hcomp : laurentRename p (σ * σ ^ n) f =
+            laurentRename p σ (laurentRename p (σ ^ n) f) := by
           dsimp [laurentRename]
           ext v
           rw [AddMonoidAlgebra.coeff_domCongr, AddMonoidAlgebra.coeff_domCongr,
             AddMonoidAlgebra.coeff_domCongr]
           congr 1
-        rw [hcomp, ihn, hf]
+        rw [hcomp, ihn, hσ]
     have hinv : laurentRename p (cyclicShift p hp)⁻¹ f = f := by
       have h1 := congrArg (laurentRename p (cyclicShift p hp)⁻¹) hf
       have hcomp : laurentRename p (cyclicShift p hp)⁻¹ (laurentRename p (cyclicShift p hp) f) = f := by
@@ -949,29 +936,11 @@ theorem main_proof : type_of% @OMA.S_mo_194400.main := by
         simp [permAddEquiv]
       rw [hcomp] at h1
       exact h1.symm
-    have hpow_inv_nat : ∀ n : ℕ, laurentRename p ((cyclicShift p hp)⁻¹ ^ n) f = f := by
-      intro n
-      induction n with
-      | zero =>
-        ext v
-        dsimp [laurentRename]
-        rw [AddMonoidAlgebra.coeff_domCongr]
-        rfl
-      | succ n ihn =>
-        rw [pow_succ']
-        have hcomp : laurentRename p ((cyclicShift p hp)⁻¹ * (cyclicShift p hp)⁻¹ ^ n) f =
-            laurentRename p (cyclicShift p hp)⁻¹ (laurentRename p ((cyclicShift p hp)⁻¹ ^ n) f) := by
-          dsimp [laurentRename]
-          ext v
-          rw [AddMonoidAlgebra.coeff_domCongr, AddMonoidAlgebra.coeff_domCongr,
-            AddMonoidAlgebra.coeff_domCongr]
-          congr 1
-        rw [hcomp, ihn, hinv]
     cases k with
-    | ofNat n => exact hpow_nat n
+    | ofNat n => exact hpow_gen _ hf n
     | negSucc n =>
       rw [zpow_negSucc, ← inv_pow]
-      exact hpow_inv_nat (n + 1)
+      exact hpow_gen _ hinv (n + 1)
 
 end MainTheorems
 
