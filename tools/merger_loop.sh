@@ -639,7 +639,9 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     fi
   fi
   python3 -I "$ROOT/base/tools/pending_states.py" "$ROOT" open_all.jsonl || return 1
-  jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json "$PID"' select(.created_at > $cut and ($rej[0][.number|tostring] | not)) | {id: pid, pr: .number, since: .created_at}' \
+  # st_held.json (tools/pending_states.py): revisions Lean accepted that still wait for the merger stay listed past
+  # the 12 hours while .github/pending-accepted-window is in force. It is empty otherwise.
+  jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json --slurpfile held st_held.json "$PID"' select((.created_at > $cut or $held[0][.number|tostring]) and ($rej[0][.number|tostring] | not)) | {id: pid, pr: .number, since: .created_at}' \
     open_all.jsonl | jq -s '.' > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'

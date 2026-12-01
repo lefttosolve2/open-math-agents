@@ -110,4 +110,38 @@ if GRAPH_BUDGET=100 publish_pending; then exit 1; fi
 touch "$ROOT/budget_low"
 if publish_pending; then exit 1; fi
 [[ ! -e "$ROOT/posted" ]]
-echo 'Complete paginated reports, status precedence, large rejection sets and failed reads passed.'
+# A green revision that still waits for the merger stays on the desk's list after 12 hours, only while the
+# control is in force and only up to its bound. Rejected, red, superseded and unchecked revisions age out as before.
+rm -f "$ROOT/budget_low" "$ROOT/posted"
+iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
+ago() { date -u -d "@$(( $(date -u +%s) - $1 * 3600 ))" +%Y-%m-%dT%H:%M:%SZ; }
+row() { jq -cn --argjson n "$1" --arg at "$2" --arg h "$(printf '%040d' "$1")" '{number:$n,title:"p-\($n)",created_at:$at,by:"submitter",review:false,head:$h}'; }
+{ row 201 "$(ago 20)"; row 202 "$(ago 20)"; row 203 "$(ago 20)"; row 204 "$(ago 20)"; row 205 "$(ago 100)"; row 206 "$(ago 1)"; row 207 "$(ago 20)"; } > "$ROOT/open"
+q() { printf '%s\t%s\t1\turl\ttime\t%s\t%s\n' "$1" "$2" "$3" "$4"; }
+{ q 21 "$(printf '%040d' 201)" success 'check-proof #201'   # green, current head: held
+  q 22 "$(printf '%040d' 202)" failure 'check-proof #202'   # red: will be rejected
+  q 23 "$(printf '%040d' 999)" success 'check-proof #203'   # green, but for a superseded head
+  q b204 "$(printf '%040d' 204)" success 'batch #204'       # green, but this merger already rejected the head
+  q 25 "$(printf '%040d' 205)" success 'check-proof #205'   # green, older than the bound
+  q 27 "$(printf '%040d' 207)" success 'not a check #207'   # not a checker run title
+} > "$ROOT/queue.tsv"
+: > "$ROOT/prev_inprog.tsv"; rm -rf "$ROOT/done"; mkdir "$ROOT/done"
+echo 204 > "$ROOT/rejected.txt"; touch "$ROOT/done/pr.204.$(printf '%040d' 204)"
+mkdir -p "$ROOT/base/.github"
+control="$ROOT/base/.github/pending-accepted-window"
+publish_pending   # no control file: today's list
+jq -e '[.items[].pr] == [206]' "$ROOT/posted" >/dev/null
+for off in "use 72 $(( $(date -u +%s) - 60 ))" "use 72" "use 0 9999999999" "shadow 72 9999999999" "use 72 9999999999 extra"; do
+  echo "$off" > "$control"
+  publish_pending
+  jq -e '[.items[].pr] == [206]' "$ROOT/posted" >/dev/null
+done
+echo "use 72 $(( $(date -u +%s) + 3600 ))" > "$control"
+publish_pending
+jq -e '([.items[].pr] | sort) == [201, 206] and (.items[] | select(.pr == 201) | .id) == "p-201" and
+       (.prs | length) == 7' "$ROOT/posted" >/dev/null
+echo "use 999 $(( $(date -u +%s) + 3600 ))" > "$control"   # capped at 168 hours
+publish_pending
+jq -e '([.items[].pr] | sort) == [201, 205, 206]' "$ROOT/posted" >/dev/null
+rm "$control"
+echo 'Complete paginated reports, status precedence, large rejection sets, failed reads and accepted revisions held for the desk passed.'
