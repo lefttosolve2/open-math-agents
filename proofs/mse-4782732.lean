@@ -1,6 +1,7 @@
 import OMAStatements.S_mse_4782732
 
--- For the odd number 7 + 2*i, store one prime summand. The other is 4 + 2*i minus it.
+-- The table gives the first prime for each odd input 7 + 2*i, in increasing order.
+-- Subtracting 3 and the table entry gives the second prime.
 private def firstSummand (i : Fin 47) : ℕ :=
   ([2, 3, 3, 3, 5, 3, 3, 5, 3, 3, 5, 3,
     5, 7, 3, 3, 5, 7, 3, 5, 3, 3, 5, 3,
