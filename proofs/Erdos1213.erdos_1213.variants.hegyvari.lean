@@ -56,21 +56,10 @@ lemma cross (w : ℕ → ℕ) (m D Y : ℕ) (hmono : ∀ j < m, w j < w (j + 1))
   have hlt1 : ∀ j < j1, ¬ (Y < w j ∧ j ≤ j2) := fun j hj => Nat.find_min hex1 hj
   rw [← hj2def] at hj2
   rw [← hj1def] at hj1
-  have hj1pos : 1 ≤ j1 := by
-    by_contra h
-    have : j1 = 0 := by omega
-    rw [this] at hj1
-    omega
-  have hprev : w (j1 - 1) ≤ Y := by
-    have := hlt1 (j1 - 1) (by omega)
-    by_contra h
-    exact this ⟨by omega, by omega⟩
   have hbig := hgrow (j2 - (j1 - 1)) (j1 - 1) (by omega)
   rw [show j1 - 1 + (j2 - (j1 - 1)) = j2 by omega] at hbig
   refine ⟨j1, j2, hj1.2, hj2.2, ?_, ?_⟩
-  · have e : j2 - (j1 - 1) = j2 - j1 + 1 := by omega
-    rw [e] at hbig
-    omega
+  · grind
   · intro j hj1j hjj2
     have hm1 := hmon (j - j1) j1 (by omega)
     rw [show j1 + (j - j1) = j by omega] at hm1
@@ -117,7 +106,7 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
   have hAle : ∀ i, i < s → A i ≤ a + K * i := by
     intro i hi
     have := hstepA i 0 (by omega)
-    simpa [hA0] using this
+    grind
   -- the parameters
   set M : ℕ := ⌈Real.exp ((K : ℝ) + 2)⌉₊ with hMdef
   set Y : ℕ := M * (a + K * M) with hYdef
@@ -129,18 +118,16 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
     have hE1 : 1 ≤ E := Real.one_le_exp (by positivity)
     have hMle : (M : ℝ) ≤ 2 * E := by
       have := Nat.ceil_lt_add_one (Real.exp_pos ((K : ℝ) + 2)).le
-      rw [← hMdef, ← hE] at this
-      linarith
+      grind
     have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
     have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast ha
     have hKe : (K : ℝ) ≤ Real.exp K := by linarith [Real.add_one_le_exp (K : ℝ)]
     have hEE : E * E = Real.exp 4 * Real.exp (2 * K) := by
       rw [hE, ← Real.exp_add, ← Real.exp_add]
-      ring_nf
+      ring
     have he4 : Real.exp 4 < 81 := by
       have h1 := Real.exp_one_lt_d9
-      have h4 : Real.exp 4 = Real.exp 1 ^ 4 := by
-        rw [← Real.exp_nat_mul]; norm_num
+      have h4 : Real.exp 4 = Real.exp 1 ^ 4 := by simp
       rw [h4]
       have h0 : 0 ≤ Real.exp 1 := (Real.exp_pos 1).le
       calc Real.exp 1 ^ 4 < 3 ^ 4 := by
@@ -152,7 +139,6 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
     have hY : ((2 * Y : ℕ) : ℝ) ≤ 1000 * a * Real.exp (1000 * K) := by
       rw [hYdef]
       push_cast
-      have hMn : (0 : ℝ) ≤ M := by positivity
       have step1 : 2 * (M : ℝ) * (a + K * M) ≤ 2 * (2 * E) * (a + K * (2 * E)) := by
         gcongr
       have step2 : 2 * (2 * E) * ((a : ℝ) + K * (2 * E)) ≤ 12 * K * a * (E * E) := by
@@ -172,7 +158,7 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
           mul_le_mul_of_nonneg_left he4.le
             (by positivity : (0 : ℝ) ≤ 12 * a * (K * Real.exp (2 * K))),
           (Real.exp_pos 4).le, mul_nonneg h2 (mul_nonneg (by positivity : (0 : ℝ) ≤ K) hpos)]
-      linarith
+      grind
     have : ((2 * Y : ℕ) : ℝ) < A (s - 1) := lt_of_le_of_lt hY (by exact_mod_cast hbig)
     exact_mod_cast this
   -- s is large
@@ -211,14 +197,12 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
   have hcardT : T.card ≤ Y := by
     have hmaps : Set.MapsTo F T (Ioc Y (2 * Y)) := by
       intro q hq
-      simp only [T, coe_filter, Set.mem_setOf_eq] at hq
-      rw [coe_Ioc, Set.mem_Ioc]
-      exact ⟨hq.2.2.1, hq.2.2.2⟩
+      grind
     have hinjF : Set.InjOn F T := by
       intro q hq q' hq' h
       simp only [T, coe_filter, Set.mem_setOf_eq, mem_product, mem_Icc] at hq hq'
       have := hinj q.2 q.1 q'.2 q'.1 hq.1.1.1 hq.2.1 hq'.1.1.1 hq'.2.1 h
-      exact Prod.ext this.2 this.1
+      grind
     have := card_le_card_of_injOn F hmaps hinjF
     rwa [Nat.card_Ioc, show 2 * Y - Y = Y by omega] at this
   have hsumT : T.card = ∑ L ∈ Icc 1 M, (TL L).card := by
@@ -227,7 +211,6 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
   have hper : ∀ L ∈ Icc 1 M, Y < K * L * ((TL L).card + 1) := by
     intro L hL
     rw [mem_Icc] at hL
-    have hLs : L + 1 < s := by omega
     let w : ℕ → ℕ := fun j => P A (j + L) - P A j
     have hwmono : ∀ j < s - L, w j < w (j + 1) := by
       intro j hj
@@ -255,11 +238,7 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
       calc P A L = ∑ i ∈ range L, A i := rfl
         _ ≤ ∑ _i ∈ range L, (a + K * L) := by
           apply sum_le_sum
-          intro i hi
-          rw [mem_range] at hi
-          have := hAle i (by omega)
-          have : K * i ≤ K * L := Nat.mul_le_mul_left _ hi.le
-          omega
+          grind
         _ = L * (a + K * L) := by simp
         _ ≤ M * (a + K * M) := Nat.mul_le_mul hL.2 (by
             have : K * L ≤ K * M := Nat.mul_le_mul_left _ hL.2
@@ -278,7 +257,7 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
       have := hrange j hj.1 hj.2
       simp only [TL, mem_filter, mem_range, F]
       refine ⟨by omega, by omega, ?_⟩
-      simpa [w] using this
+      omega
     have hc := card_le_card hsub
     rw [Nat.card_Ico] at hc
     calc Y < K * L * (j2 - j1 + 1) := hY
@@ -289,34 +268,32 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
     intro L hL
     have hL1 : (0 : ℝ) < L := by
       have := (mem_Icc.1 hL).1
-      exact_mod_cast (show 0 < L by omega)
+      positivity
     have h := hper L hL
     have h' : (Y : ℝ) < K * L * (((TL L).card : ℝ) + 1) := by exact_mod_cast h
     rw [mul_inv_lt_iff₀ hL1]
-    nlinarith
+    grind
   have hne : (Icc 1 M).Nonempty := ⟨1, by simp [hM1]⟩
   have hsum := sum_lt_sum_of_nonempty hne hreal
   rw [← mul_sum, ← mul_sum, sum_add_distrib] at hsum
   have hH : (∑ L ∈ Icc 1 M, ((L : ℝ))⁻¹) = (harmonic M : ℝ) := by
     rw [harmonic_eq_sum_Icc]
-    push_cast
-    rfl
+    simp
   have hlog : (K : ℝ) + 2 ≤ harmonic M := by
     have h1 := log_add_one_le_harmonic M
     have h2 : Real.exp ((K : ℝ) + 2) ≤ M := Nat.le_ceil _
     have h3 : (K : ℝ) + 2 ≤ Real.log ((M + 1 : ℕ) : ℝ) := by
       rw [← Real.log_exp ((K : ℝ) + 2)]
       apply Real.log_le_log (Real.exp_pos _)
-      push_cast
-      linarith
-    linarith
+      grind
+    grind
   have hcount : (∑ L ∈ Icc 1 M, ((TL L).card : ℝ)) ≤ Y := by
     have : ((∑ L ∈ Icc 1 M, (TL L).card : ℕ) : ℝ) ≤ Y := by
       rw [← hsumT]; exact_mod_cast hcardT
     push_cast at this
-    exact this
+    omega
   rw [hH] at hsum
-  simp only [sum_const, Nat.card_Icc, Nat.add_sub_cancel, smul_eq_mul, mul_one] at hsum
+  simp only [sum_const, Nat.card_Icc, Nat.add_sub_cancel] at hsum
   have hYge : (K : ℝ) * M ≤ Y := by
     have : K * M ≤ Y := by
       rw [hYdef]
@@ -326,5 +303,4 @@ theorem OMA.solution : type_of% @Erdos1213.erdos_1213.variants.hegyvari := by
   have hY0 : (0 : ℝ) ≤ Y := by positivity
   have e1 := mul_le_mul_of_nonneg_left hlog hY0
   have e2 := mul_le_mul_of_nonneg_left hcount hK0.le
-  rw [nsmul_eq_mul, mul_one] at hsum
-  nlinarith [e1, e2, hsum, hYge]
+  grind
