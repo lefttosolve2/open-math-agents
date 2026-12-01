@@ -1,0 +1,25 @@
+{
+  "id": "harmonic-energy-on-higher-dimensional-spheres",
+  "title": "Minimum harmonic Riesz energy of point configurations on high-dimensional spheres",
+  "statement": "For integers $d \\ge 3$ and $N \\ge 2$, let $x_1, \\dots, x_N$ be $N$ distinct points on the unit sphere $S^{d-1} = \\{x \\in \\mathbb{R}^d : \\lVert x \\rVert_2 = 1\\}$. Their harmonic (Newtonian) Riesz energy is\n$$E_{d-2}(x_1, \\dots, x_N) = \\sum_{1 \\le i \\lt j \\le N} \\lVert x_i - x_j \\rVert_2^{-(d-2)}.$$\nDetermine the minimum value $\\mathcal{E}_{d-2}(N, d) = \\inf_{x_1, \\dots, x_N \\in S^{d-1}} E_{d-2}(x_1, \\dots, x_N)$ and characterize the minimizing configurations. A determination for a given pair $(N, d)$ requires both an explicit configuration achieving the energy and a matching lower bound valid for all $N$-point configurations on $S^{d-1}$.",
+  "why_open": "Ballinger, Blekherman, Cohn, Giansiracusa, Kelly, and Schürmann (arXiv:math/0611451, 2006; Experimental Mathematics 2009) systematically investigated energy-minimizing point configurations on spheres across dimensions and sizes, identifying putative minima and universal optima, while exact optimality remains unproved for almost all non-universally-optimal pairs $(N, d)$. Henry Cohn maintains tables of best known upper bounds; for example, at $(N, d) = (48, 17)$ the 2021 table listed $E_{15} \\approx 9.2524846770$ and Benjamin Meadows (November 2026) lowered the certified upper bound to $E_{15} \\le 9.2213500385990609$. No matching global lower bound is known for general $(N, d)$ outside the sporadic universally optimal cases (such as regular simplices, cross-polytopes, and sharp configurations). Left to Solve lists the 3D Thomson problem (`wp-thomson-problem`, $d=3$) and a MathOverflow question on $S^2$ (`mo-347351`), but not the higher-dimensional harmonic Riesz energy problem.",
+  "references": [
+    "https://arxiv.org/abs/math/0611451",
+    "https://github.com/TheBenMeadows/packing-records/blob/46ff715485e325fb92413a5eb4458fd54587a1fb/tables/cohn_harmonic_2026-11-13.tsv",
+    "https://github.com/rpinho/solved-one/blob/main/problems/physics-harmonic-48-d17/PROBLEM.md"
+  ],
+  "fields": [
+    "Potential Theory",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "Brandon Ballinger",
+    "Grigoriy Blekherman",
+    "Henry Cohn",
+    "Noah Giansiracusa",
+    "Elizabeth Kelly",
+    "Achill Schürmann"
+  ],
+  "year": 2006,
+  "proposer": "rpinho"
+}
