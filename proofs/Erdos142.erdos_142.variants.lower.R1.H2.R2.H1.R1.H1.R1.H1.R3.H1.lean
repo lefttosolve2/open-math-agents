@@ -18,6 +18,12 @@ namespace Erdos142ProofU3H1
 open Finset
 open scoped BigOperators
 
+abbrev cube {p : ℕ} (f : ZMod p → ℝ) (x a b c : ZMod p) : ℝ :=
+  f x * f (x + a) * f (x + b) * f (x + a + b) * f (x + c) * f (x + a + c) * f (x + b + c) * f (x + a + b + c)
+
+abbrev U8 {p : ℕ} [Fintype (ZMod p)] (f : ZMod p → ℝ) : ℝ :=
+  ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, cube f x h₁ h₂ h₃
+
 private lemma cs_bounded {ι : Type*} [Fintype ι] (u v : ι → ℝ) (hu : ∀ i, |u i| ≤ 1) :
     (∑ i : ι, u i * v i) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ i : ι, v i ^ 2 := by
   have hcs : (∑ i : ι, u i * v i) ^ 2 ≤ (∑ i : ι, u i ^ 2) * (∑ i : ι, v i ^ 2) :=
@@ -51,6 +57,14 @@ private lemma shift_sub_sum {G : Type*} [AddCommGroup G] [Fintype G] (a : G) (φ
     ∑ y : G, φ (y - a) = ∑ x : G, φ x :=
   Fintype.sum_equiv (Equiv.subRight a) _ _ fun _ => rfl
 
+private lemma sum_shift {p : ℕ} [Fact p.Prime] (c : ZMod p) (φ : ZMod p → ZMod p → ℝ) :
+    (∑ x : ZMod p, ∑ d : ZMod p, φ x d) =
+      ∑ y : ZMod p, ∑ d : ZMod p, φ (y - c * d) d := by
+  conv_lhs => rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rw [← shift_sub_sum (c * d)]
+
 private lemma abs_mul_le_one {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
   rw [abs_mul]
   calc |a| * |b| ≤ 1 * 1 := mul_le_mul ha hb (abs_nonneg b) zero_le_one
@@ -62,9 +76,7 @@ private lemma gvn3 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ : ZMod p → ℝ)
     (∑ x : ZMod p, ∑ d : ZMod p,
         f x * u₁ (x + c₁ * d) * u₂ (x + c₂ * d) * u₃ (x + c₃ * d)) ^ 8 ≤
       (p : ℝ) ^ 12 *
-        ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
+        U8 f := by
   have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
   let S : ℝ := ∑ x : ZMod p, ∑ d : ZMod p,
     f x * u₁ (x + c₁ * d) * u₂ (x + c₂ * d) * u₃ (x + c₃ * d)
@@ -279,17 +291,14 @@ private lemma gvn3 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ : ZMod p → ℝ)
       _ ≤ (p : ℝ) ^ 8 * ((p : ℝ) ^ 4 * U) := h4
       _ = (p : ℝ) ^ 12 * U := by ring
   have hU_cube : U =
-      ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
+      U8 f := by
     dsimp only [U, F₂, F₁]
     have h1 : ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ x : ZMod p,
           (f x * f (x + (-c₁) * h₁) * (f (x + (-c₂) * h₂) * f (x + (-c₂) * h₂ + (-c₁) * h₁))) *
           (f (x + (-c₃) * h₃) * f (x + (-c₃) * h₃ + (-c₁) * h₁) *
             (f (x + (-c₃) * h₃ + (-c₂) * h₂) * f (x + (-c₃) * h₃ + (-c₂) * h₂ + (-c₁) * h₁))) =
         ∑ a₁ : ZMod p, ∑ a₂ : ZMod p, ∑ a₃ : ZMod p, ∑ x : ZMod p,
-          f x * f (x + a₁) * f (x + a₂) * f (x + a₁ + a₂) *
-          f (x + a₃) * f (x + a₁ + a₃) * f (x + a₂ + a₃) * f (x + a₁ + a₂ + a₃) := by
+          cube f x a₁ a₂ a₃ := by
       rw [mul_bij_sum (neg_ne_zero.mpr hc₁) (fun a₁ =>
         ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ x : ZMod p,
           (f x * f (x + a₁) * (f (x + (-c₂) * h₂) * f (x + (-c₂) * h₂ + a₁))) *
@@ -311,24 +320,21 @@ private lemma gvn3 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ : ZMod p → ℝ)
       have e2 : x + a₃ + a₁ = x + a₁ + a₃ := by ring
       have e3 : x + a₃ + a₂ = x + a₂ + a₃ := by ring
       have e4 : x + a₂ + a₃ + a₁ = x + a₁ + a₂ + a₃ := by ring
+      simp only [cube]
       rw [e1, e2, e3, e4]
       ring
     rw [h1]
     calc
       ∑ a₁ : ZMod p, ∑ a₂ : ZMod p, ∑ a₃ : ZMod p, ∑ x : ZMod p,
-          f x * f (x + a₁) * f (x + a₂) * f (x + a₁ + a₂) *
-          f (x + a₃) * f (x + a₁ + a₃) * f (x + a₂ + a₃) * f (x + a₁ + a₂ + a₃)
+          cube f x a₁ a₂ a₃
           = ∑ a₁ : ZMod p, ∑ a₂ : ZMod p, ∑ x : ZMod p, ∑ a₃ : ZMod p,
-              f x * f (x + a₁) * f (x + a₂) * f (x + a₁ + a₂) *
-              f (x + a₃) * f (x + a₁ + a₃) * f (x + a₂ + a₃) * f (x + a₁ + a₂ + a₃) :=
+              cube f x a₁ a₂ a₃ :=
             Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       _ = ∑ a₁ : ZMod p, ∑ x : ZMod p, ∑ a₂ : ZMod p, ∑ a₃ : ZMod p,
-            f x * f (x + a₁) * f (x + a₂) * f (x + a₁ + a₂) *
-            f (x + a₃) * f (x + a₁ + a₃) * f (x + a₂ + a₃) * f (x + a₁ + a₂ + a₃) :=
+            cube f x a₁ a₂ a₃ :=
           Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       _ = ∑ x : ZMod p, ∑ a₁ : ZMod p, ∑ a₂ : ZMod p, ∑ a₃ : ZMod p,
-            f x * f (x + a₁) * f (x + a₂) * f (x + a₁ + a₂) *
-            f (x + a₃) * f (x + a₁ + a₃) * f (x + a₂ + a₃) * f (x + a₁ + a₂ + a₃) := Finset.sum_comm
+            cube f x a₁ a₂ a₃ := Finset.sum_comm
   rwa [hU_cube] at hS8
 
 private lemma natCast_ne_zero_of_lt {p : ℕ} [Fact p.Prime] (n : ℕ) (hn0 : 0 < n) (hnp : n < p) :
@@ -344,9 +350,7 @@ theorem u3_nonuniformity :
       let f : ZMod p → ℝ := fun x => (if x ∈ E then (1 : ℝ) else 0) - α
       2 ≤ α ^ 3 * (p : ℝ) →
       (p : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8 ≤
-        ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
+        U8 f := by
   intro p hp E hfree α f hdense
   have hp_prime : p.Prime := Fact.out
   have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp_prime.pos
@@ -430,9 +434,7 @@ theorem u3_nonuniformity :
     have hf_eq : ∀ z, f z = g z - cα z := fun _ => rfl
     simp only [hf_eq]
     ring
-  let U3 : ℝ := ∑ x : ZMod p, ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-    f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-    f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)
+  let U3 : ℝ := U8 f
   have hB0 : (Λ f g g g) ^ 8 ≤ (p : ℝ) ^ 12 * U3 := by
     have h := gvn3 f g g g hg_bd hg_bd hg_bd 1 2 3 hc1 hc2 hc3
     simpa only [Λ, one_mul] using h
@@ -440,42 +442,23 @@ theorem u3_nonuniformity :
     have heq : Λ cα f g g = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) * g (x + 2 * d) := by
       dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * f (x + d) * g (x + 2 * d) * g (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) * g (y + 2 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum d]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - d + d = y := by ring
-        have e2 : y - d = y + (-1 : ZMod p) * d := by ring
-        have e3 : y - d + 2 * d = y + 1 * d := by ring
-        have e4 : y - d + 3 * d = y + 2 * d := by ring
-        rw [e1, e3, e4, e2]
-        ring
-      rw [hre, Finset.sum_comm]
+      conv_lhs => rw [sum_shift (c := (1 : ZMod p))]
+      refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+      rw [show y - 1 * d + d = y by ring, show y - 1 * d + 2 * d = y + 1 * d by ring,
+        show y - 1 * d + 3 * d = y + 2 * d by ring, show y - 1 * d = y + (-1 : ZMod p) * d by ring]
+      ring
     rw [heq]
     exact gvn3 f cα g g hcα_bd hg_bd hg_bd (-1) 1 2 (neg_ne_zero.mpr hc1) hc1 hc2
   have hB2 : (Λ cα cα f g) ^ 8 ≤ (p : ℝ) ^ 12 * U3 := by
     have heq : Λ cα cα f g = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) * g (x + 1 * d) := by
       dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * cα (x + d) * f (x + 2 * d) * g (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) * g (y + 1 * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum (2 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - 2 * d = y + (-2 : ZMod p) * d := by ring
-        have e2 : y - 2 * d + d = y + (-1 : ZMod p) * d := by ring
-        have e3 : y - 2 * d + 2 * d = y := by ring
-        have e4 : y - 2 * d + 3 * d = y + 1 * d := by ring
-        rw [e2, e3, e4, e1]
-        ring
-      rw [hre, Finset.sum_comm]
+      conv_lhs => rw [sum_shift (c := (2 : ZMod p))]
+      refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+      rw [show y - 2 * d + d = y + (-1 : ZMod p) * d by ring,
+        show y - 2 * d + 2 * d = y by ring, show y - 2 * d + 3 * d = y + 1 * d by ring,
+        show y - 2 * d = y + (-2 : ZMod p) * d by ring]
+      ring
     rw [heq]
     exact gvn3 f cα cα g hcα_bd hcα_bd hg_bd (-2) (-1) 1
       (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1) hc1
@@ -483,21 +466,12 @@ theorem u3_nonuniformity :
     have heq : Λ cα cα cα f = ∑ x : ZMod p, ∑ d : ZMod p,
         f x * cα (x + (-3 : ZMod p) * d) * cα (x + (-2 : ZMod p) * d) * cα (x + (-1 : ZMod p) * d) := by
       dsimp only [Λ]
-      rw [Finset.sum_comm]
-      have hre : ∑ d : ZMod p, ∑ x : ZMod p,
-            cα x * cα (x + d) * cα (x + 2 * d) * f (x + 3 * d) =
-          ∑ d : ZMod p, ∑ y : ZMod p,
-            f y * cα (y + (-3 : ZMod p) * d) * cα (y + (-2 : ZMod p) * d) * cα (y + (-1 : ZMod p) * d) := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← shift_sub_sum (3 * d)]
-        refine Finset.sum_congr rfl fun y _ => ?_
-        have e1 : y - 3 * d = y + (-3 : ZMod p) * d := by ring
-        have e2 : y - 3 * d + d = y + (-2 : ZMod p) * d := by ring
-        have e3 : y - 3 * d + 2 * d = y + (-1 : ZMod p) * d := by ring
-        have e4 : y - 3 * d + 3 * d = y := by ring
-        rw [e2, e3, e4, e1]
-        ring
-      rw [hre, Finset.sum_comm]
+      conv_lhs => rw [sum_shift (c := (3 : ZMod p))]
+      refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun d _ => ?_
+      rw [show y - 3 * d + d = y + (-2 : ZMod p) * d by ring,
+        show y - 3 * d + 2 * d = y + (-1 : ZMod p) * d by ring, show y - 3 * d + 3 * d = y by ring,
+        show y - 3 * d = y + (-3 : ZMod p) * d by ring]
+      ring
     rw [heq]
     exact gvn3 f cα cα cα hcα_bd hcα_bd hcα_bd (-3) (-2) (-1)
       (neg_ne_zero.mpr hc3) (neg_ne_zero.mpr hc2) (neg_ne_zero.mpr hc1)
