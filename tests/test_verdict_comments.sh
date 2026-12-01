@@ -20,6 +20,7 @@ export GRAPHQL_MERGE_SHA=cccccccccccccccccccccccccccccccccccccccc
 export RELINT="$work/relint.json" CREDIT_RETRY_FILE="$work/credit-retry"
 
 git() {
+  if [[ $scenario == recovered ]]; then command git "$@"; return; fi
   # Exercise the API path for reading the checked submission.
   if [[ $scenario == local_duplicate ]]; then
     case "$*" in
@@ -51,9 +52,6 @@ gh() {
         return 0
       fi
       local state=open head=$HEAD_SHA
-      if [[ -e inspected && $scenario == moved ]]; then head=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; fi
-      if [[ -e inspected && $scenario == already_closed || -e closed ]]; then state=closed; fi
-      if [[ -e inspected && $scenario == read_fails ]]; then return 1; fi
       touch inspected
       printf '{"state":"%s","merged":false,"base":{"ref":"main"},"head":{"sha":"%s"},"labels":[],"draft":false,"user":{"login":"fixture"}}\n' "$state" "$head" ;;
     "api repos/owner/repo/pulls/42/files")
@@ -72,16 +70,7 @@ gh() {
       esac ;;
     "pr merge 42 --repo owner/repo --squash --match-head-commit $HEAD_SHA") echo graphql >> attempts ;;
     "api repos/owner/repo/contents/proofs/One.lean?ref=main")
-      case $scenario in duplicate|moved|already_closed|read_fails|close_fails|close_races|merged_race|lost_close|queued) return 0 ;; *) return 1 ;; esac ;;
-    "api -X PATCH repos/owner/repo/pulls/42 -f state=closed")
-      local head=$HEAD_SHA merged=false
-      echo patch >> close_attempts
-      [[ $scenario != close_fails ]] || return 1
-      [[ $scenario != close_races ]] || head=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-      [[ $scenario != merged_race ]] || merged=true
-      touch closed
-      [[ $scenario != lost_close ]] || return 1
-      printf '{"state":"closed","merged":%s,"base":{"ref":"main"},"head":{"sha":"%s"}}\n' "$merged" "$head" ;;
+      case $scenario in duplicate|queued) return 0 ;; *) return 1 ;; esac ;;
     "api repos/owner/repo/issues/42/comments -f body="*)
       if [[ $scenario == success && ! -e credited ]]; then echo premature >> unexpected; fi
       printf '%s\n' "${4#body=}" >> comments ;;
@@ -92,7 +81,7 @@ export -f git gh
 
 run() {
   export scenario=$1 REMERGE=${2:-0}
-  rm -f comments attempts credited reason.txt remerge.flag stale.flag unexpected inspected closed close_attempts credit-retry
+  rm -f comments attempts credited reason.txt remerge.flag stale.flag unexpected inspected credit-retry
   rm -f writer-receipt.flag credit_attempts.log
   : > comments
   local rc=0
@@ -100,42 +89,12 @@ run() {
   [[ $rc == "${3:-0}" && ! -f unexpected ]]
 }
 
-run duplicate
-[[ $(wc -l < comments) -eq 1 && ! -f credited && ! -e remerge.flag ]]
-grep -Fq 'Closed:' comments
-grep -Fq 'already on main' reason.txt
-[[ -e closed && $(wc -l < close_attempts) -eq 1 ]]
-bash "$root/tools/verdict_one.sh" > worker.log
-[[ $(wc -l < close_attempts) -eq 1 && $(wc -l < comments) -eq 1 ]]
-
-run local_duplicate
-[[ -f closed && ! -f attempts && ! -e remerge.flag ]]
-grep -Fq 'already on main' reason.txt
-
-run lost_close
-[[ -f closed && $(wc -l < close_attempts) == 1 && ! -e remerge.flag && ! -e credited ]]
-grep -Fq 'Closed:' comments
-
-run moved
-[[ ! -e closed && ! -f close_attempts && -e stale.flag && ! -s comments && ! -f reason.txt ]]
-
-run already_closed
-[[ ! -f close_attempts && ! -s comments && ! -f reason.txt ]]
-
-run read_fails
-[[ ! -e closed && ! -f close_attempts && -e remerge.flag && ! -f reason.txt ]]
-grep -Fq 'not confirmed closure' comments
-
-run close_fails
-[[ ! -e closed && -f close_attempts && -e remerge.flag && ! -f reason.txt ]]
-grep -Fq 'not confirmed closure' comments
-run close_fails 6
-[[ ! -e remerge.flag && ! -f reason.txt ]]
-grep -Fq 'maintainer can review' comments
-
-for outcome in close_races merged_race; do
+# A duplicate gets one accurate result and stays available to the existing safeguarded sweep.
+for outcome in duplicate local_duplicate; do
   run "$outcome"
-  [[ -e closed && -e stale.flag && ! -e remerge.flag && ! -s comments && ! -f reason.txt ]]
+  [[ $(wc -l < comments) -eq 1 && ! -f credited && ! -e remerge.flag ]]
+  grep -Fq 'did not confirm a merge' comments
+  grep -Fq 'already on main' reason.txt
 done
 
 run pending
@@ -166,10 +125,29 @@ grep -Fq 'will retry automatically' comments
 # merged PR and its exact head/base/merge SHA can acknowledge the GraphQL call.
 for outcome in queued graphql_unreadable graphql_other_pr graphql_moved graphql_other_base graphql_missing_sha; do
   run "$outcome"
-  [[ ! -f credited && -f remerge.flag && $(cat credit-retry) == 42 && ! -e close_attempts ]]
+  [[ ! -f credited && -f remerge.flag && $(cat credit-retry) == 42 ]]
   [[ $(wc -l < comments) -eq 1 ]]
   grep -Fq 'has not yet confirmed' comments
 done
+
+# With paced writes, the REST and GraphQL calls happen in separate review passes.
+# Neither the delay nor a queued GraphQL response can acknowledge the merge.
+(
+  export GITHUB_WORKSPACE="$work" OMA_WRITER_SPACING=1 OMA_WRITER_CLOCK="$work/push-clock" OMA_ORDER_ROW="$work/rows/123"
+  mkdir -p base/.github rows
+  echo 91 > base/.github/merger-push-gap
+  cp "$root/tools/merger_spacing.sh" base/tools/
+  echo 0 > "$OMA_WRITER_CLOCK"
+  run graphql 0 1
+  [[ $(cat attempts) == api && -e rows/.graphql-merge/123 && ! -e credited && ! -s comments ]]
+  echo 0 > "$OMA_WRITER_CLOCK"
+  run queued
+  [[ $(cat attempts) == graphql && ! -e credited && -e remerge.flag && $(cat credit-retry) == 42 ]]
+  echo 0 > "$OMA_WRITER_CLOCK"
+  run graphql
+  [[ $(cat attempts) == graphql && $(cat credited) == "$GRAPHQL_MERGE_SHA" ]]
+  grep -Fq 'Merged the Lean-checked proof' comments
+)
 
 touch base/tools/merge_by_git
 echo 'echo git-sha' > base/tools/git_merge.sh
@@ -180,12 +158,12 @@ run direct
 # it as a duplicate. A published group records precisely the credited head and merge.
 echo '[[ $OMA_WRITER_READY == yes ]] || exit 1; exit 3' > base/tools/git_merge.sh
 run deferred 0 1
-[[ ! -s comments && ! -e credited && ! -e attempts && ! -e close_attempts && ! -e remerge.flag ]]
+[[ ! -s comments && ! -e credited && ! -e attempts && ! -e remerge.flag ]]
 echo '[[ $OMA_WRITER_READY == yes ]] || exit 1; touch writer-receipt.flag; echo group-sha' > base/tools/git_merge.sh
 echo 'echo "$MERGE_SHA" > credited; echo "{\"ok\": true}"' > base/tools/credit.sh
 run journaled
 [[ $(cat credited) == group-sha && $(cat credit_attempts.log) == "done 42 $HEAD_SHA group-sha" ]]
-[[ ! -s comments && ! -e attempts && ! -e close_attempts ]]
+[[ ! -s comments && ! -e attempts ]]
 
 echo 'echo "not shorter" >&2; exit 2' > base/tools/git_merge.sh
 run shorter
@@ -193,4 +171,24 @@ run shorter
 grep -Fq 'at least as short' comments
 grep -Fq 'a shorter proof was merged first' reason.txt
 
-echo "Verified confirmed merges, safe duplicate closure, changed heads and transient failures."
+# A group push can reach main despite its error response. An existing path belonging
+# to this exact two-parent merge must receive credit instead of a duplicate closure.
+command git init -q -b main landed
+command git -C landed config user.name Fixture
+command git -C landed config user.email fixture@example.test
+command git -C landed commit -q --allow-empty -m base
+command git -C landed checkout -qb submitted
+mkdir -p landed/proofs
+echo True > landed/proofs/One.lean
+command git -C landed add proofs/One.lean
+command git -C landed commit -qm submitted
+HEAD_SHA=$(command git -C landed rev-parse HEAD)
+command git -C landed checkout -q main
+command git -C landed merge -q --no-ff -m 'landed (#42)' submitted
+command git -C base init -q
+command git -C base remote add origin "file://$work/landed"
+run recovered
+[[ -e merged-earlier.flag && $(cat credited) == "$(command git -C landed rev-parse HEAD)" ]]
+[[ ! -e attempts && ! -e reason.txt && ! -s comments ]]
+
+echo "Verified confirmed merges, duplicate notices, paced retries, recovered landed commits and credit."

@@ -9,6 +9,8 @@ set -uo pipefail
 if [ -e base/tools/merger.v2 ] && [ -z "${MERGER_V2:-}" ]; then exit 0; fi
 if [ -e base/tools/merger.v3 ] && [ -z "${MERGER_V3:-}" ]; then exit 0; fi   # the v3 merger has taken over
 LANES=${LANES:-3}
+# flagged statements (content/open_review.json "flagged" on main, no proof on main yet): their proofs are left open
+source "$(dirname "${BASH_SOURCE[0]}")/flagged_hold.sh" || exit 1
 gh api --paginate "repos/$REPO/issues?state=open&labels=needs-human-review&per_page=100&sort=created&direction=asc" \
   --jq '.[] | select(.pull_request) | .number' > all.txt || true
 # shared API budget: stop before it runs low (the verdicts of new proofs come first)
@@ -42,12 +44,15 @@ lane() {  # $1 = lane number; works in lane_$1/ with its own base/ checkout and 
   [ "$(jq -r .base.ref pr.json)" = main ] || continue   # only pull requests into main are merged
   jq -e '.labels | map(.name) | index("needs-human-review")' pr.json >/dev/null || continue
   # an infrastructure proposal ("[infra] ..." title) is never merged automatically, whatever it touches
-  jq -e '(.title // "") | test("^\\s*\\[infra\\]"; "i") | not' pr.json >/dev/null || { echo "#$PR: infrastructure proposal, left for a person"; continue; }
+  jq -e '(.title // "") | test("^\\s*\\[(infra|batch)\\]"; "i") | not' pr.json >/dev/null || { echo "#$PR: infrastructure proposal or batch, left for a person or the batch job"; continue; }
+  # on hold (tools/merger_hold.txt on main, as in merger_loop.sh): never merged by this lane either
+  if [ -s base/tools/merger_hold.txt ] && grep -qx "$PR" <(sed 's/#.*//; s/[^0-9]//g' base/tools/merger_hold.txt); then echo "#$PR: on hold (tools/merger_hold.txt), left open"; continue; fi
   SHA=$(jq -r .head.sha pr.json)
   gh api "repos/$REPO/pulls/$PR/files" > files.json || continue
   if [ "$(jq 'length' files.json)" != 1 ] || [ "$(jq -r '.[0].status' files.json)" != added ]; then echo "#$PR: not a single new file, left for a person"; continue; fi
   FPATH=$(jq -r '.[0].filename' files.json)
   echo "$FPATH" | grep -qE '^(proofs|reductions|statements)/[A-Za-z0-9_.'"'"'-]+\.lean$' || { echo "#$PR: unexpected path"; continue; }
+  if [[ $FPATH == proofs/* ]] && HELD=$(flagged_hold "$(basename "$FPATH" .lean)" base); then echo "#$PR: $HELD, left open"; continue; fi
   # the latest completed check of this exact commit
   RUN=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&status=completed&per_page=20" \
         --jq '[.workflow_runs[] | select(.name=="check-proof")] | sort_by(.created_at) | last | .id // empty')
@@ -99,7 +104,12 @@ lane() {  # $1 = lane number; works in lane_$1/ with its own base/ checkout and 
   [ "$(jq -r .draft pr.json)" = true ] && gh pr ready "$PR" --repo "$REPO" >/dev/null 2>&1
   MERGED=0
   for TRY in 1 2 3 4 5; do
-    if OUT="$(gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA" 2>&1)"; then MERGED=1; break; fi
+    # A paused sweep preserves its labels and can begin again on the next pass.
+    if [[ ${OMA_WRITER_SPACING:-} == 1 && -e $GITHUB_WORKSPACE/writer-has-claims ]]; then return; fi
+    RC=0
+    OUT="$(writer_api_merge pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA" 2>&1)" || RC=$?
+    if [[ $RC == 0 ]]; then MERGED=1; break; fi
+    if [[ $RC == 75 ]]; then return; fi
     echo "#$PR merge attempt $TRY: ${OUT:0:160}"
     echo "$OUT" | grep -qiE "base branch was modified|try the merge again|is not mergeable|timeout|502|503" || break
     sleep $((3 * TRY))
@@ -125,6 +135,8 @@ prepare_backlog_lane() {
     cp -a "$(readlink -f base)" "$dir/base"
   fi
 }
+
+source base/tools/merger_spacing.sh || exit 1
 PIDS=()
 trap 'kill "${PIDS[@]}" 2>/dev/null' TERM INT
 for L in $(seq 0 $((LANES - 1))); do
