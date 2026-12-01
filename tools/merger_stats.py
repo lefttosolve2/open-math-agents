@@ -192,10 +192,10 @@ def summarize(records, samples, pace):
             "per_10min": [{"start": k, "min": min(v), "p50": quantile(v, 0.5), "max": max(v)}
                           for k, v in sorted(buckets.items())],
         }
-        out["queue"] = {"first": samples[0]["queue"], "last": samples[-1]["queue"]}
     else:
         out["busy_slots"] = None
-        out["queue"] = None
+    # every budget sample has the queue, also when busy is "?" (the merger's busy-count file unavailable)
+    out["queue"] = {"first": samples[0]["queue"], "last": samples[-1]["queue"]} if samples else None
     out["slots_allowed"] = sorted({p["allowed"] for p in pace})
     return out
 
@@ -245,7 +245,11 @@ def render(s):
 
 
 def read_ref(ref, name):
-    return subprocess.run(["git", "show", "%s:%s" % (ref, name)], capture_output=True, text=True).stdout
+    """name from git ref; a missing ref or file stops the run (exit 1), so it is never read as an empty log."""
+    r = subprocess.run(["git", "show", "%s:%s" % (ref, name)], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("merger_stats: cannot read %s from %s: %s" % (name, ref, r.stderr.strip() or "git show failed"))
+    return r.stdout
 
 
 def main(argv=None):

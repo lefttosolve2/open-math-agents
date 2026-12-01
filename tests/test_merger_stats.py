@@ -111,6 +111,24 @@ class MergerStats(unittest.TestCase):
                 os.remove(f)
             os.rmdir(tmp)
 
+    def test_queue_kept_when_busy_unknown(self):
+        status = ("23:59:00 budget (App token, limit 15000): core 14000, graphql 9900, queue 300, busy ?/54\n"
+                  "00:01:00 budget (App token, limit 15000): core 13900, graphql 9890, queue 290, busy ?/54\n")
+        samples, pace = ms.parse_status(status)
+        s = ms.summarize(ms.parse_vlog(""), samples, pace)
+        self.assertIsNone(s["busy_slots"])
+        self.assertEqual(s["queue"], {"first": 300, "last": 290})
+        self.assertIn("queue: 300 -> 290", ms.render(s))
+
+    def test_cli_missing_ref_fails(self):
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "merger_stats.py"),
+                            "--ref", "refs/heads/no-such-merger-state-ref", "--json"],
+                           capture_output=True, text=True, cwd=ROOT)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("refs/heads/no-such-merger-state-ref", r.stderr)
+        self.assertIn("vlog.txt", r.stderr)
+        self.assertEqual(r.stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()
