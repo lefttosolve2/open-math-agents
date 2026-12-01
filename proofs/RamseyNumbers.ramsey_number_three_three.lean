@@ -1,5 +1,4 @@
 import FormalConjectures.Wikipedia.RamseyNumbers
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 open RamseyNumbers SimpleGraph
 
