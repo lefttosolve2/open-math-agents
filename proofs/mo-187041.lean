@@ -1,84 +1,49 @@
 import OMAStatements.S_mo_187041
-import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
-import Mathlib.NumberTheory.Real.Irrational
+import Mathlib
 
-namespace OMA.P_mo_187041
+/-! Use the dense linear functional suggested in the original MathOverflow
+discussion. Its strict upper level sets are unions of translates of any other
+level set. Translation adds an element of its countable image to the threshold.
+Density distinguishes the level sets, so a threshold outside the image suffices. -/
 
-noncomputable def v (p : ℤ × ℤ) : ℝ := (p.2 : ℝ) - Real.sqrt 2 * p.1
-
-lemma v_sub (p q : ℤ × ℤ) : v (q - p) = v q - v p := by
-  simp only [v, Prod.snd_sub, Prod.fst_sub, Int.cast_sub]; ring
-
-lemma mem_tr (S : Set (ℤ × ℤ)) (t q : ℤ × ℤ) :
-    q ∈ (fun b => t + b) '' S ↔ q - t ∈ S := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    simpa using hb
-  · intro h
-    exact ⟨q - t, h, by abel⟩
-
-lemma dens {l u : ℝ} (h : l < u) : ∃ t : ℤ × ℤ, l < v t ∧ v t < u := by
-  have hd : Dense (AddSubgroup.closure {Real.sqrt 2, 1} : Set ℝ) :=
-    dense_addSubgroupClosure_pair_iff.mpr (by simpa using irrational_sqrt_two)
-  obtain ⟨z, hz, hzI⟩ := hd.exists_between h
-  obtain ⟨m, n, rfl⟩ := AddSubgroup.mem_closure_pair.mp hz
-  refine ⟨(-m, n), ?_, ?_⟩
-  · have := hzI.1
-    simp only [v, zsmul_eq_mul, mul_one, Int.cast_neg] at this ⊢
-    linarith
-  · have := hzI.2
-    simp only [v, zsmul_eq_mul, mul_one, Int.cast_neg] at this ⊢
-    linarith
-
-lemma v_ne (t : ℤ × ℤ) : v t ≠ -1 / 2 := by
-  intro h
-  have h1 : ((t.2 : ℝ) + 1 / 2) = Real.sqrt 2 * t.1 := by
-    simp only [v] at h; linarith
-  have h2 : ((2 * t.2 + 1 : ℤ) : ℝ) ^ 2 = ((8 * t.1 ^ 2 : ℤ) : ℝ) := by
-    have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    push_cast
-    have : (2 * (t.2 : ℝ) + 1) = 2 * (Real.sqrt 2 * t.1) := by linarith
-    rw [this]
-    nlinarith [hs]
-  have h3 : (2 * t.2 + 1) ^ 2 = 8 * t.1 ^ 2 := by exact_mod_cast h2
-  have ho : Odd ((2 * t.2 + 1) ^ 2) := (odd_two_mul_add_one t.2).pow
-  rw [h3] at ho
-  have he : Even (8 * t.1 ^ 2) := ⟨4 * t.1 ^ 2, by ring⟩
-  exact (Int.not_even_iff_odd.mpr ho) he
-
-end OMA.P_mo_187041
-
-open OMA.P_mo_187041 in
 theorem OMA.solution : type_of% @OMA.S_mo_187041.main := by
-  refine ⟨{p | 0 < v p}, {p | 1 / 2 < v p}, ⟨{t | -1 / 2 ≤ v t}, ?_⟩,
-    ⟨{t | 1 / 2 ≤ v t}, ?_⟩, ?_⟩
-  · ext q
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq, mem_tr, v_sub, exists_prop]
+  let v (p : ℤ × ℤ) : ℝ := p.1 * Real.sqrt 2 + p.2
+  let A (s : ℝ) := {p | s < v p}
+  have dense (s u : ℝ) (h : s < u) : ∃ q, s < v q ∧ v q < u := by
+    obtain ⟨x,hx,hxs,hxu⟩ := ((dense_addSubgroupClosure_pair_iff (a := Real.sqrt 2) (b := 1)).2
+      (by simpa using irrational_sqrt_two)).exists_between h
+    obtain ⟨i,j,rfl⟩ := AddSubgroup.mem_closure_pair.mp hx
+    exact ⟨(i,j),by simpa [v] using hxs,by simpa [v] using hxu⟩
+  have tr (t : ℤ × ℤ) (s : ℝ) : (fun b => t+b) '' A s = A (v t + s) := by
+    ext x
     constructor
-    · intro hq
-      obtain ⟨t, h1, h2⟩ := dens (show (-1 / 2 : ℝ) < v q - 1 / 2 by linarith)
-      exact ⟨t, h1.le, by linarith⟩
-    · rintro ⟨t, h1, h2⟩
+    · rintro ⟨b,hb,rfl⟩
+      change s < v b at hb
+      change v t + s < v (t+b)
+      simp [v,add_mul] at *
       linarith
-  · ext q
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq, mem_tr, v_sub, exists_prop]
+    · intro hx
+      refine ⟨x-t,?_,by abel⟩
+      change v t+s < v x at hx
+      change s < v (x-t)
+      simp [v,sub_mul] at *
+      linarith
+  have cover (s u : ℝ) : ∃ X : Set (ℤ × ℤ), A s = ⋃ t ∈ X, (fun b => t+b) '' A u := by
+    refine ⟨A (s-u),?_⟩
+    ext x
+    simp only [tr,Set.mem_iUnion,exists_prop]
+    change s < v x ↔ ∃ t, s-u < v t ∧ v t+u < v x
     constructor
-    · intro hq
-      obtain ⟨t, h1, h2⟩ := dens hq
-      exact ⟨t, h1.le, by linarith⟩
-    · rintro ⟨t, h1, h2⟩
+    · intro hx
+      obtain ⟨t,ht,hx'⟩ := dense (s-u) (v x-u) (by linarith)
+      exact ⟨t,ht,by linarith⟩
+    · rintro ⟨t,h₁,h₂⟩
       linarith
-  · intro t h
-    have key : ∀ q : ℤ × ℤ, 0 < v q ↔ v t + 1 / 2 < v q := by
-      intro q
-      have := congrArg (q ∈ ·) h
-      simp only [Set.mem_setOf_eq, mem_tr, v_sub, eq_iff_iff] at this
-      rw [this]; constructor <;> intro hh <;> linarith
-    rcases lt_trichotomy (v t + 1 / 2) 0 with hs | hs | hs
-    · obtain ⟨q, h1, h2⟩ := dens hs
-      have := (key q).mpr h1
-      linarith
-    · exact v_ne t (by linarith)
-    · obtain ⟨q, h1, h2⟩ := dens hs
-      have := (key q).mp h1
-      linarith
+  have strict : StrictAnti A := by
+    intro s u h
+    obtain ⟨q,hs,hu⟩ := dense s u h
+    exact Set.ssubset_iff_of_subset (fun _ hx => h.trans hx) |>.2 ⟨q,hs,hu.not_gt⟩
+  obtain ⟨s,hs⟩ := Classical.not_forall.mp (not_surjective_countable_uncountable v)
+  refine ⟨A s,A 0,cover s 0,cover 0 s,fun t ht => hs ⟨t,?_⟩⟩
+  rw [tr,add_zero] at ht
+  exact (strict.injective ht).symm
