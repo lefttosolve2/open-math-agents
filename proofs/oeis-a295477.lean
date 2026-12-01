@@ -425,47 +425,17 @@ lemma core1 (t v : ℕ) (hv : v < 120) :
   generalize v / 30 = x30 at k ⊢
   omega
 
-set_option maxRecDepth 20000 in
-lemma core2 (t v : ℕ) (hv : v < 120) :
-    ((12 * t + v / 10) + (8 * t + v / 15)) + (((20 * t + v / 6 + 4 - 3) / 4 - (4 * t + v / 30 + 4 - 3) / 4)) ≤ (24 * t + v / 5) := by
-  have key : ∀ w < 120, (w / 10 + w / 15) + (((w / 6 + 4 - 3) / 4 - (w / 30 + 4 - 3) / 4)) ≤ w / 5 ∧ (w / 30 + 4 - 3) / 4 ≤ (w / 6 + 4 - 3) / 4 := by decide +kernel
-  have k := key v hv
-  have s0_1 : (4 * t + v / 30 + 4 - 3) / 4 = 1 * t + (v / 30 + 4 - 3) / 4 := by omega
-  have s0_5 : (20 * t + v / 6 + 4 - 3) / 4 = 5 * t + (v / 6 + 4 - 3) / 4 := by omega
-  rw [s0_1, s0_5]
-  generalize (v / 30 + 4 - 3) / 4 = y0 at k ⊢
-  generalize (v / 6 + 4 - 3) / 4 = y1 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 6 = x6 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  generalize v / 15 = x15 at k ⊢
-  generalize v / 30 = x30 at k ⊢
-  omega
-
-set_option maxRecDepth 20000 in
-lemma core3 (t v : ℕ) (hv : v < 120) :
-    ((12 * t + v / 10) + (8 * t + v / 15)) + (((20 * t + v / 6 + 4 - 1) / 4 - (4 * t + v / 30 + 4 - 1) / 4)) ≤ (24 * t + v / 5) := by
-  have key : ∀ w < 120, (w / 10 + w / 15) + (((w / 6 + 4 - 1) / 4 - (w / 30 + 4 - 1) / 4)) ≤ w / 5 ∧ (w / 30 + 4 - 1) / 4 ≤ (w / 6 + 4 - 1) / 4 := by decide +kernel
-  have k := key v hv
-  have s0_1 : (4 * t + v / 30 + 4 - 1) / 4 = 1 * t + (v / 30 + 4 - 1) / 4 := by omega
-  have s0_5 : (20 * t + v / 6 + 4 - 1) / 4 = 5 * t + (v / 6 + 4 - 1) / 4 := by omega
-  rw [s0_1, s0_5]
-  generalize (v / 30 + 4 - 1) / 4 = y0 at k ⊢
-  generalize (v / 6 + 4 - 1) / 4 = y1 at k ⊢
-  generalize v / 5 = x5 at k ⊢
-  generalize v / 6 = x6 at k ⊢
-  generalize v / 10 = x10 at k ⊢
-  generalize v / 15 = x15 at k ⊢
-  generalize v / 30 = x30 at k ⊢
-  omega
-
 lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     (hnD : n % 4 = 1 ∨ n % 4 = 3) :
     (3 * n / q + 2 * n / q) + (((5 * n / q + 4 - 1 * n * q % 4) / 4 - (1 * n / q + 4 - 1 * n * q % 4) / 4)) ≤ 6 * n / q := by
-  rcases hqD with hq' | hq' <;> rcases hnD with hn | hn
-  · -- q % 4 = 1, n % 4 = 1
-    have hr1 : 1 * n * q % 4 = 1 := by rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
-    rw [hr1]
+  have hr : 1 * n * q % 4 = 1 ∨ 1 * n * q % 4 = 3 := by
+    rcases hqD with hq' | hq' <;> rcases hnD with hn | hn
+    · left; rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
+    · right; rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
+    · right; rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
+    · left; rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
+  rcases hr with hr | hr
+  · rw [hr]
     obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
       ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
     have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
@@ -493,9 +463,7 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 30 * s / q = v at hv ⊢
     exact core0 t v hv
-  · -- q % 4 = 1, n % 4 = 3
-    have hr1 : 1 * n * q % 4 = 3 := by rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
-    rw [hr1]
+  · rw [hr]
     obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
       ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
     have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
@@ -523,66 +491,6 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
     generalize 30 * s / q = v at hv ⊢
     exact core1 t v hv
-  · -- q % 4 = 3, n % 4 = 1
-    have hr1 : 1 * n * q % 4 = 3 := by rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
-    rw [hr1]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e5 : 5 * (4 * q * t + s) / q = 20 * t + 30 * s / q / 6 := by
-      rw [show 5 * (4 * q * t + s) = 5 * s + q * (20 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 5 6 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    try simp only [Nat.one_mul] at *
-    rw [e1, e2, e3, e5, e6]
-    have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
-    generalize 30 * s / q = v at hv ⊢
-    exact core2 t v hv
-  · -- q % 4 = 3, n % 4 = 3
-    have hr1 : 1 * n * q % 4 = 1 := by rw [Nat.mul_mod, Nat.mul_mod 1 n, hn, hq'] <;> decide
-    rw [hr1]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e5 : 5 * (4 * q * t + s) / q = 20 * t + 30 * s / q / 6 := by
-      rw [show 5 * (4 * q * t + s) = 5 * s + q * (20 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 5 6 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    try simp only [Nat.one_mul] at *
-    rw [e1, e2, e3, e5, e6]
-    have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
-    generalize 30 * s / q = v at hv ⊢
-    exact core3 t v hv
 
 lemma frac_case : ∀ n : ℕ, ∃ z : ℤ, ffact (6 * (n : ℝ)) * ffact ((n : ℝ) / 4) / (ffact (3 * (n : ℝ)) * ffact (2 * (n : ℝ)) * ffact (5 * (n : ℝ) / 4)) = z := by
   intro n
