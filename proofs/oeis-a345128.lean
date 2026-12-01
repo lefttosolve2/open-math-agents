@@ -11,7 +11,7 @@ namespace A345128Sieve
 open Finset ArithmeticFunction UniqueFactorizationMonoid
 open scoped Moebius
 
-private def coprimeCount (n B : ℕ) : ℕ := #((Icc 1 B).filter (Nat.Coprime n))
+private def cc (n B : ℕ) : ℕ := #((Icc 1 B).filter (Nat.Coprime n))
 
 private theorem card_multiple_Icc (B d : ℕ) : #((Icc 1 B).filter (d ∣ ·)) = B / d := by
   rw [← Nat.card_multiples' B d]
@@ -37,10 +37,10 @@ private theorem moebius_indicator {n a : ℕ} (hn : n ≠ 0) :
   simpa [Nat.Coprime, ArithmeticFunction.one_apply] using eq
 
 private theorem count_formula {n : ℕ} (hn : n ≠ 0) (B : ℕ) :
-    (coprimeCount n B : ℤ) = ∑ d ∈ n.divisors, μ d * ((B / d : ℕ) : ℤ) := by
-  have hc : (coprimeCount n B : ℤ) = ∑ k ∈ Icc 1 B, (if n.Coprime k then 1 else 0) := by
+    (cc n B : ℤ) = ∑ d ∈ n.divisors, μ d * ((B / d : ℕ) : ℤ) := by
+  have hc : (cc n B : ℤ) = ∑ k ∈ Icc 1 B, (if n.Coprime k then 1 else 0) := by
     rw [← sum_filter]
-    simp [coprimeCount]
+    simp [cc]
   rw [hc]
   simp_rw [← moebius_indicator hn]
   rw [sum_comm]
@@ -49,8 +49,8 @@ private theorem count_formula {n : ℕ} (hn : n ≠ 0) (B : ℕ) :
   rw [← sum_filter, sum_const, card_multiple_Icc, nsmul_eq_mul, mul_comm]
 
 private theorem count_radical {n : ℕ} (hn : n ≠ 0) (B : ℕ) :
-    coprimeCount (radical n) B = coprimeCount n B := by
-  unfold coprimeCount
+    cc (radical n) B = cc n B := by
+  unfold cc
   congr 1
   ext k
   simp only [mem_filter]
@@ -60,9 +60,9 @@ private theorem count_radical {n : ℕ} (hn : n ≠ 0) (B : ℕ) :
   · rintro ⟨hk, hc⟩
     exact ⟨hk, hc.coprime_dvd_left radical_dvd_self⟩
 
-private theorem count_at_modulus {n : ℕ} (hn : 1 < n) : coprimeCount n n = n.totient := by
+private theorem count_at_modulus {n : ℕ} (hn : 1 < n) : cc n n = n.totient := by
   rw [Nat.totient_eq_card_coprime]
-  unfold coprimeCount
+  unfold cc
   congr 1
   ext k
   simp only [mem_filter, mem_Icc, mem_range]
@@ -77,7 +77,7 @@ private theorem count_at_modulus {n : ℕ} (hn : 1 < n) : coprimeCount n n = n.t
     exact hn1 (by simpa [hk0] using hc)
 
 private theorem rational_formula {n : ℕ} (hn : n ≠ 0) (B : ℕ) :
-    (coprimeCount n B : ℚ) = ∑ d ∈ (radical n).divisors, (μ d : ℚ) * ((B / d : ℕ) : ℚ) := by
+    (cc n B : ℚ) = ∑ d ∈ (radical n).divisors, (μ d : ℚ) * ((B / d : ℕ) : ℚ) := by
   rw [← count_radical hn]
   have h := congrArg (fun x : ℤ => (x : ℚ)) (count_formula (n := radical n) radical_ne_zero B)
   push_cast at h
@@ -135,7 +135,7 @@ private theorem radical_divisor_count (n : ℕ) : #(radical n).divisors = 2 ^ n.
 /-- One-sided rounding error in the finite Möbius sieve. Only the negative
 Möbius coefficients can increase the count, giving half the divisor count. -/
 theorem count_upper {n : ℕ} (hn : 1 < n) (B : ℕ) :
-    (coprimeCount n B : ℚ) ≤ (B : ℚ) * n.totient / (n : ℚ) + (2 : ℚ) ^ n.primeFactors.card / 2 := by
+    (cc n B : ℚ) ≤ (B : ℚ) * n.totient / (n : ℚ) + (2 : ℚ) ^ n.primeFactors.card / 2 := by
   let D := (radical n).divisors
   have hzero : ∑ d ∈ D, (μ d : ℚ) = 0 := moebius_sum_zero (Nat.one_lt_radical_iff.mpr hn)
   rw [rational_formula (by omega : n ≠ 0), ← scaled_density hn B]
@@ -155,8 +155,8 @@ theorem count_upper {n : ℕ} (hn : 1 < n) (B : ℕ) :
 /-- Dividing by a prime square coprime to n preserves the reduced residue
 condition and makes the available interval shorter by that square. -/
 theorem card_square_multiples {n p : ℕ} (hp : p.Prime) (hpndvd : ¬ p ∣ n) :
-    #((Icc 1 n).filter (fun a => n.Coprime a ∧ p ^ 2 ∣ a)) = coprimeCount n (n / p ^ 2) := by
-  unfold coprimeCount
+    #((Icc 1 n).filter (fun a => n.Coprime a ∧ p ^ 2 ∣ a)) = cc n (n / p ^ 2) := by
+  unfold cc
   have hp2 : 0 < p ^ 2 := pow_pos hp.pos _
   have hcop : n.Coprime (p ^ 2) := ((hp.coprime_iff_not_dvd.mpr hpndvd).symm).pow_right _
   refine card_bij (fun a _ => a / p ^ 2) ?_ ?_ ?_
@@ -341,7 +341,7 @@ namespace A345128Sieve
 
 open Finset
 
-private def residuePrimes (n : ℕ) : Finset ℕ :=
+private def rp (n : ℕ) : Finset ℕ :=
   (Icc 2 n.sqrt).filter fun p => p.Prime ∧ ¬p ∣ n
 
 private def cost (n Y p : ℕ) : ℚ :=
@@ -352,15 +352,15 @@ private def cost (n Y p : ℕ) : ℚ :=
 Small primes use the Möbius rounding bound and large primes use the total
 number of multiples. When Y ≥ sqrt(n) all primes use the former bound. -/
 theorem existence_of_sieve_sum {n : ℕ} (hn : 1 < n) (Y : ℕ)
-    (hs : ∑ p ∈ residuePrimes n, cost n Y p < (n.totient : ℚ) / 2) :
+    (hs : ∑ p ∈ rp n, cost n Y p < (n.totient : ℚ) / 2) :
     ∃ s t : ℕ, 0 < s ∧ s ≤ t ∧ s + t = n ∧ Squarefree (s * t) := by
   apply existence_of_half_bound hn
   let bad := #((Icc 1 n).filter (fun a => n.Coprime a ∧ ¬Squarefree a))
   let C (p : ℕ) := #((Icc 1 n).filter (fun a => n.Coprime a ∧ p ^ 2 ∣ a))
   change 2 * bad < n.totient
-  have h₁ : (bad : ℚ) ≤ ∑ p ∈ residuePrimes n, (C p : ℚ) := by
+  have h₁ : (bad : ℚ) ≤ ∑ p ∈ rp n, (C p : ℚ) := by
     exact_mod_cast union_bound n
-  have h₂ : (∑ p ∈ residuePrimes n, (C p : ℚ)) ≤ ∑ p ∈ residuePrimes n, cost n Y p := by
+  have h₂ : (∑ p ∈ rp n, (C p : ℚ)) ≤ ∑ p ∈ rp n, cost n Y p := by
     apply sum_le_sum
     intro p hp
     obtain ⟨hI,hprime,hd⟩ := mem_filter.mp hp
@@ -394,7 +394,7 @@ namespace A345128Sieve
 
 open Finset
 
-private def primesThrough (odd : Bool) (m : ℕ) : Finset ℕ :=
+private def pt (odd : Bool) (m : ℕ) : Finset ℕ :=
   (Icc 2 m).filter fun p => p.Prime ∧ (odd → p ≠ 2)
 
 private theorem card_difference_le {S T : Finset ℕ} (h : S.card ≤ T.card) :
@@ -423,8 +423,8 @@ private theorem prod_le_ref {S T : Finset ℕ} {g : ℕ → ℚ} {c : ℚ} (hc :
 
 private theorem initial_prime_product_lower {S : Finset ℕ} {odd : Bool} {m : ℕ}
     (hm : 1 ≤ m) (hS : ∀ p ∈ S, p.Prime ∧ (odd → p ≠ 2))
-    (hc : (primesThrough odd m).card ≤ S.card) :
-    (∏ p ∈ primesThrough odd m, (p : ℚ)) ≤ ∏ p ∈ S, (p : ℚ) := by
+    (hc : (pt odd m).card ≤ S.card) :
+    (∏ p ∈ pt odd m, (p : ℚ)) ≤ ∏ p ∈ S, (p : ℚ) := by
   apply prod_le_ref (c := (m : ℚ)) (by positivity) (fun _ _ => by positivity)
   · intro p hp
     exact_mod_cast (mem_Icc.mp (mem_filter.mp (mem_sdiff.mp hp).1).1).2
@@ -437,33 +437,33 @@ private theorem initial_prime_product_lower {S : Finset ℕ} {odd : Bool} {m : �
   · apply pow_le_pow_right₀ (by exact_mod_cast hm)
     exact card_difference_le hc
 
-private def totientWeight (p : ℕ) : ℚ := 1 - 1 / (p : ℚ)
+private def tw (p : ℕ) : ℚ := 1 - 1 / (p : ℚ)
 
-private theorem totientWeight_nonneg {p : ℕ} (hp : 1 ≤ p) : 0 ≤ totientWeight p := by
+private theorem totientWeight_nonneg {p : ℕ} (hp : 1 ≤ p) : 0 ≤ tw p := by
   have hpq : 1 ≤ (p : ℚ) := by exact_mod_cast hp
-  unfold totientWeight
+  unfold tw
   have hpos : 0 < (p : ℚ) := by linarith
   have hh := (div_le_iff₀ hpos).mpr (show (1 : ℚ) ≤ 1 * (p : ℚ) by simpa using hpq)
   linarith
 
-private theorem totientWeight_le_one (p : ℕ) : totientWeight p ≤ 1 := by
-  unfold totientWeight
+private theorem totientWeight_le_one (p : ℕ) : tw p ≤ 1 := by
+  unfold tw
   have : 0 ≤ 1 / (p : ℚ) := by positivity
   linarith
 
 private theorem totientWeight_mono {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
-    totientWeight a ≤ totientWeight b := by
+    tw a ≤ tw b := by
   have haQ : 0 < (a : ℚ) := by positivity
   have hQ : (a : ℚ) ≤ b := by exact_mod_cast hab
   have := div_le_div_of_nonneg_left (by norm_num : (0 : ℚ) ≤ 1) haQ hQ
-  unfold totientWeight
+  unfold tw
   linarith
 
-private theorem initial_totient_product_lower {S : Finset ℕ} {odd : Bool} {m : ℕ}
+private theorem itpl {S : Finset ℕ} {odd : Bool} {m : ℕ}
     (hm : 1 ≤ m) (hS : ∀ p ∈ S, p.Prime ∧ (odd → p ≠ 2))
-    (hc : S.card ≤ (primesThrough odd m).card) :
-    (∏ p ∈ primesThrough odd m, totientWeight p) ≤ ∏ p ∈ S, totientWeight p := by
-  apply prod_le_ref (c := totientWeight m) (totientWeight_nonneg hm)
+    (hc : S.card ≤ (pt odd m).card) :
+    (∏ p ∈ pt odd m, tw p) ≤ ∏ p ∈ S, tw p := by
+  apply prod_le_ref (c := tw m) (totientWeight_nonneg hm)
   · intro p hp
     exact totientWeight_nonneg ((mem_Icc.mp (mem_filter.mp hp).1).1.trans' (by decide))
   · intro p hp
@@ -478,14 +478,14 @@ private theorem initial_totient_product_lower {S : Finset ℕ} {odd : Bool} {m :
   · exact pow_le_pow_of_le_one (totientWeight_nonneg hm) (totientWeight_le_one m)
       (card_difference_le hc)
 
-private def ratioWeight (p : ℕ) : ℚ := 4 * (p : ℚ) / ((p : ℚ) - 1) ^ 2
+private def rt (p : ℕ) : ℚ := 4 * (p : ℚ) / ((p : ℚ) - 1) ^ 2
 
-private theorem ratioWeight_nonneg (p : ℕ) : 0 ≤ ratioWeight p := by
-  unfold ratioWeight
+private theorem ratioWeight_nonneg (p : ℕ) : 0 ≤ rt p := by
+  unfold rt
   positivity
 
 private theorem ratioWeight_antitone {a b : ℕ} (ha : 1 < a) (hab : a ≤ b) :
-    ratioWeight b ≤ ratioWeight a := by
+    rt b ≤ rt a := by
   have hA : 0 < (a : ℚ) - 1 := by exact sub_pos.mpr (by exact_mod_cast ha)
   have habQ : (a : ℚ) ≤ b := by exact_mod_cast hab
   have hB : 0 < (b : ℚ) - 1 := by linarith
@@ -493,15 +493,15 @@ private theorem ratioWeight_antitone {a b : ℕ} (ha : 1 < a) (hab : a ≤ b) :
       4 * x / (x - 1)^2 = 4 / (x - 1) + 4 / (x - 1)^2 := by
     field_simp
     ring
-  unfold ratioWeight
+  unfold rt
   rw [rewrite _ hA, rewrite _ hB]
   gcongr
 
-private theorem initial_ratio_product_upper {S : Finset ℕ} {odd : Bool} {m : ℕ}
-    (hm : 1 < m) (hm1 : ratioWeight m ≤ 1)
-    (hS : ∀ p ∈ S, p.Prime ∧ (odd → p ≠ 2)) (hc : (primesThrough odd m).card ≤ S.card) :
-    (∏ p ∈ S, ratioWeight p) ≤ ∏ p ∈ primesThrough odd m, ratioWeight p := by
-  apply prod_le_ref (c := ratioWeight m) (ratioWeight_nonneg m) (fun p _ => ratioWeight_nonneg p)
+private theorem irpu {S : Finset ℕ} {odd : Bool} {m : ℕ}
+    (hm : 1 < m) (hm1 : rt m ≤ 1)
+    (hS : ∀ p ∈ S, p.Prime ∧ (odd → p ≠ 2)) (hc : (pt odd m).card ≤ S.card) :
+    (∏ p ∈ S, rt p) ≤ ∏ p ∈ pt odd m, rt p := by
+  apply prod_le_ref (c := rt m) (ratioWeight_nonneg m) (fun p _ => ratioWeight_nonneg p)
   · intro p hp
     obtain ⟨hpS,hpT⟩ := mem_sdiff.mp hp
     have hlt : m < p := by
@@ -513,24 +513,24 @@ private theorem initial_ratio_product_upper {S : Finset ℕ} {odd : Bool} {m : �
     exact ratioWeight_antitone (by omega) hpm
   · exact pow_le_pow_of_le_one (ratioWeight_nonneg m) hm1 (card_difference_le hc)
 
-private theorem factor_eligibility (n : ℕ) (excludeTwo : Bool) (h2 : excludeTwo → ¬ 2 ∣ n) :
-    ∀ p ∈ n.primeFactors, p.Prime ∧ (excludeTwo → p ≠ 2) := by
+private theorem fe (n : ℕ) (ex2 : Bool) (h2 : ex2 → ¬ 2 ∣ n) :
+    ∀ p ∈ n.primeFactors, p.Prime ∧ (ex2 → p ≠ 2) := by
   intro p hp
   refine ⟨Nat.prime_of_mem_primeFactors hp, fun he h => ?_⟩
   subst p
   exact h2 he (Nat.dvd_of_mem_primeFactors hp)
 
 private theorem totient_product (n : ℕ) :
-    (n.totient : ℚ) = (n : ℚ) * ∏ p ∈ n.primeFactors, totientWeight p := by
-  simpa only [totientWeight, one_div] using Nat.totient_eq_mul_prod_factors n
+    (n.totient : ℚ) = (n : ℚ) * ∏ p ∈ n.primeFactors, tw p := by
+  simpa only [tw, one_div] using Nat.totient_eq_mul_prod_factors n
 
 private theorem rounding_square_upper {n : ℕ} (hn : 0 < n) :
     ((2 : ℚ) ^ n.primeFactors.card * (n.sqrt : ℚ)) ^ 2 ≤
-      (∏ p ∈ n.primeFactors, ratioWeight p) * (n.totient : ℚ) ^ 2 := by
+      (∏ p ∈ n.primeFactors, rt p) * (n.totient : ℚ) ^ 2 := by
   let S := n.primeFactors
   let A : ℚ := ∏ p ∈ S, (p : ℚ)
-  let F : ℚ := ∏ p ∈ S, ratioWeight p
-  let G : ℚ := ∏ p ∈ S, totientWeight p
+  let F : ℚ := ∏ p ∈ S, rt p
+  let G : ℚ := ∏ p ∈ S, tw p
   have hA : A ≤ (n : ℚ) := by
     dsimp only [A, S]
     rw [← Nat.cast_prod]
@@ -545,7 +545,7 @@ private theorem rounding_square_upper {n : ℕ} (hn : 0 < n) :
     have hpQ : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
     have hp0 : (p : ℚ) ≠ 0 := by linarith
     have hp1 : (p : ℚ) - 1 ≠ 0 := by linarith
-    unfold ratioWeight totientWeight
+    unfold rt tw
     field_simp
   have hfour : (4 : ℚ)^S.card ≤ F * (n : ℚ) * G^2 := by
     rw [← hprod]
@@ -562,8 +562,8 @@ private theorem rounding_square_upper {n : ℕ} (hn : 0 < n) :
     _ ≤ (F * (n : ℚ) * G^2) * (n : ℚ) := by gcongr
     _ = _ := by rw [hGn]; ring
 
-private theorem rounding_lt_of_ratio {n : ℕ} (hn : 0 < n) {gap : ℚ} (hg : 0 ≤ gap)
-    (hF : (∏ p ∈ n.primeFactors, ratioWeight p) < gap ^ 2) :
+private theorem rlor {n : ℕ} (hn : 0 < n) {gap : ℚ} (hg : 0 ≤ gap)
+    (hF : (∏ p ∈ n.primeFactors, rt p) < gap ^ 2) :
     (2 : ℚ) ^ n.primeFactors.card * (n.sqrt : ℚ) < gap * (n.totient : ℚ) := by
   have hphi : (0 : ℚ) < (n.totient : ℚ) := by exact_mod_cast Nat.totient_pos.mpr hn
   have hsq := (rounding_square_upper hn).trans_lt
@@ -612,8 +612,8 @@ private theorem odd_reciprocal_tail {Y : ℕ} (hY : 0 < Y) (ho : Odd Y)
         omega
     _ ≤ _ := reciprocal_tail (by exact_mod_cast hY) K
 
-private theorem residue_small_subset {n Y : ℕ} {excludeTwo : Bool} (he : excludeTwo → 2 ∣ n) :
-    (residuePrimes n).filter (· ≤ Y) ⊆ primesThrough excludeTwo Y := by
+private theorem residue_small_subset {n Y : ℕ} {ex2 : Bool} (he : ex2 → 2 ∣ n) :
+    (rp n).filter (· ≤ Y) ⊆ pt ex2 Y := by
   intro p hp
   obtain ⟨hp, hY⟩ := mem_filter.mp hp
   obtain ⟨hI, hprime, hnd⟩ := mem_filter.mp hp
@@ -621,27 +621,27 @@ private theorem residue_small_subset {n Y : ℕ} {excludeTwo : Bool} (he : exclu
   exact hnd (h2.symm ▸ he hB)
 
 private theorem residue_tail_sum (n : ℕ) {Y : ℕ} (hY : 2 ≤ Y) (ho : Odd Y) :
-    (∑ p ∈ (residuePrimes n).filter (fun p => ¬p ≤ Y), squareRecip p) ≤ 1 / (Y : ℚ) / 2 := by
+    (∑ p ∈ (rp n).filter (fun p => ¬p ≤ Y), squareRecip p) ≤ 1 / (Y : ℚ) / 2 := by
   apply odd_reciprocal_tail (by omega) ho
   intro p hp
   obtain ⟨hp, hgt⟩ := mem_filter.mp hp
   have hprime := (mem_filter.mp hp).2.1
   exact ⟨by omega, hprime.odd_of_ne_two (by omega)⟩
 
-private theorem residue_recip_bound {n Y : ℕ} {excludeTwo : Bool} (hY : 2 ≤ Y) (ho : Odd Y)
-    (he : excludeTwo → 2 ∣ n) :
-    (∑ p ∈ residuePrimes n, squareRecip p) ≤
-      (∑ p ∈ primesThrough excludeTwo Y, squareRecip p) + 1 / (Y : ℚ) / 2 := by
-  rw [← sum_filter_add_sum_filter_not (residuePrimes n) (· ≤ Y)]
+private theorem residue_recip_bound {n Y : ℕ} {ex2 : Bool} (hY : 2 ≤ Y) (ho : Odd Y)
+    (he : ex2 → 2 ∣ n) :
+    (∑ p ∈ rp n, squareRecip p) ≤
+      (∑ p ∈ pt ex2 Y, squareRecip p) + 1 / (Y : ℚ) / 2 := by
+  rw [← sum_filter_add_sum_filter_not (rp n) (· ≤ Y)]
   exact add_le_add (sum_le_sum_of_subset_of_nonneg (residue_small_subset he)
     (fun p _ _ => squareRecip_nonneg p)) (residue_tail_sum n hY ho)
 
 private theorem split_cost (n Y : ℕ) :
-    (∑ p ∈ residuePrimes n, cost n Y p) =
-      (n.totient : ℚ) * (∑ p ∈ (residuePrimes n).filter (· ≤ Y), squareRecip p) +
-      (((residuePrimes n).filter (· ≤ Y)).card : ℚ) * ((2 : ℚ)^n.primeFactors.card / 2) +
-      (n : ℚ) * (∑ p ∈ (residuePrimes n).filter (fun p => ¬p ≤ Y), squareRecip p) := by
-  rw [← sum_filter_add_sum_filter_not (residuePrimes n) (· ≤ Y)]
+    (∑ p ∈ rp n, cost n Y p) =
+      (n.totient : ℚ) * (∑ p ∈ (rp n).filter (· ≤ Y), squareRecip p) +
+      (((rp n).filter (· ≤ Y)).card : ℚ) * ((2 : ℚ)^n.primeFactors.card / 2) +
+      (n : ℚ) * (∑ p ∈ (rp n).filter (fun p => ¬p ≤ Y), squareRecip p) := by
+  rw [← sum_filter_add_sum_filter_not (rp n) (· ≤ Y)]
   congr 1
   · rw [mul_sum, ← nsmul_eq_mul, ← sum_const, ← sum_add_distrib]
     apply sum_congr rfl
@@ -654,38 +654,38 @@ private theorem split_cost (n Y : ℕ) :
     rw [cost, if_neg (mem_filter.mp hp).2, squareRecip]
     ring
 
-private theorem split_cost_upper {n Y : ℕ} {excludeTwo : Bool}
-    (hY : 2 ≤ Y) (ho : Odd Y) (he : excludeTwo → 2 ∣ n) :
-    (∑ p ∈ residuePrimes n, cost n Y p) ≤
-      (n.totient : ℚ) * (∑ p ∈ primesThrough excludeTwo Y, squareRecip p) +
-      ((primesThrough excludeTwo Y).card : ℚ) * ((2 : ℚ)^n.primeFactors.card / 2) +
+private theorem split_cost_upper {n Y : ℕ} {ex2 : Bool}
+    (hY : 2 ≤ Y) (ho : Odd Y) (he : ex2 → 2 ∣ n) :
+    (∑ p ∈ rp n, cost n Y p) ≤
+      (n.totient : ℚ) * (∑ p ∈ pt ex2 Y, squareRecip p) +
+      ((pt ex2 Y).card : ℚ) * ((2 : ℚ)^n.primeFactors.card / 2) +
       (n : ℚ) * (1 / (Y : ℚ) / 2) := by
   have hsub := residue_small_subset (n := n) (Y := Y) he
   have hs := sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => squareRecip_nonneg p)
-  have hc : (((residuePrimes n).filter (· ≤ Y)).card : ℚ) ≤ (primesThrough excludeTwo Y).card := by
+  have hc : (((rp n).filter (· ≤ Y)).card : ℚ) ≤ (pt ex2 Y).card := by
     exact_mod_cast card_le_card hsub
   have ht := residue_tail_sum n hY ho
   rw [split_cost]
   gcongr
 
 private theorem full_cost_upper (n : ℕ) :
-    (∑ p ∈ residuePrimes n, cost n n.sqrt p) ≤
-      (n.totient : ℚ) * (∑ p ∈ residuePrimes n, squareRecip p) +
+    (∑ p ∈ rp n, cost n n.sqrt p) ≤
+      (n.totient : ℚ) * (∑ p ∈ rp n, squareRecip p) +
       (n.sqrt : ℚ) * ((2 : ℚ)^n.primeFactors.card / 2) := by
-  have hA : (residuePrimes n).filter (· ≤ n.sqrt) = residuePrimes n := by
+  have hA : (rp n).filter (· ≤ n.sqrt) = rp n := by
     apply filter_true_of_mem
     intro x hx
     exact (mem_Icc.mp (mem_filter.mp hx).1).2
-  have hB : (residuePrimes n).filter (fun p => ¬p ≤ n.sqrt) = ∅ := by
+  have hB : (rp n).filter (fun p => ¬p ≤ n.sqrt) = ∅ := by
     apply filter_false_of_mem
     intro x hx hnot
     exact hnot ((mem_Icc.mp (mem_filter.mp hx).1).2)
-  have hcNat : (residuePrimes n).card ≤ n.sqrt := by
+  have hcNat : (rp n).card ≤ n.sqrt := by
     have hc := card_filter_le (s := Icc 2 n.sqrt) (fun p => p.Prime ∧ ¬p ∣ n)
     rw [Nat.card_Icc] at hc
-    change (residuePrimes n).card ≤ n.sqrt + 1 - 2 at hc
+    change (rp n).card ≤ n.sqrt + 1 - 2 at hc
     omega
-  have hc : ((residuePrimes n).card : ℚ) ≤ (n.sqrt : ℚ) := by exact_mod_cast hcNat
+  have hc : ((rp n).card : ℚ) ≤ (n.sqrt : ℚ) := by exact_mod_cast hcNat
   rw [split_cost, hA, hB, sum_empty, mul_zero, add_zero]
   gcongr
 
@@ -695,16 +695,16 @@ namespace A345128Sieve
 
 open Finset
 
-private theorem existence_small_omega {n N Y r : ℕ} {excludeTwo : Bool} {lower : ℚ}
+private theorem eso {n N Y r : ℕ} {ex2 : Bool} {lower : ℚ}
     (hn : 1 < n) (hN : N ≤ n) (hr : n.primeFactors.card ≤ r)
-    (hY : 2 ≤ Y) (ho : Odd Y) (he : excludeTwo → 2 ∣ n)
-    (hG : lower ≤ ∏ p ∈ n.primeFactors, totientWeight p)
-    (hgap : 0 ≤ 1 - 2 * ∑ p ∈ primesThrough excludeTwo Y, squareRecip p)
-    (hcert : (primesThrough excludeTwo Y).card * (2 : ℚ)^r <
-      (N : ℚ) * (lower * (1 - 2 * ∑ p ∈ primesThrough excludeTwo Y, squareRecip p) - 1 / (Y : ℚ))) :
+    (hY : 2 ≤ Y) (ho : Odd Y) (he : ex2 → 2 ∣ n)
+    (hG : lower ≤ ∏ p ∈ n.primeFactors, tw p)
+    (hgap : 0 ≤ 1 - 2 * ∑ p ∈ pt ex2 Y, squareRecip p)
+    (hcert : (pt ex2 Y).card * (2 : ℚ)^r <
+      (N : ℚ) * (lower * (1 - 2 * ∑ p ∈ pt ex2 Y, squareRecip p) - 1 / (Y : ℚ))) :
     ∃ s t : ℕ, 0 < s ∧ s ≤ t ∧ s + t = n ∧ Squarefree (s * t) := by
-  let S := ∑ p ∈ primesThrough excludeTwo Y, squareRecip p
-  let C : ℚ := (primesThrough excludeTwo Y).card
+  let S := ∑ p ∈ pt ex2 Y, squareRecip p
+  let C : ℚ := (pt ex2 Y).card
   let d : ℚ := lower * (1 - 2 * S) - 1 / (Y : ℚ)
   change 0 ≤ 1 - 2 * S at hgap
   change C * (2 : ℚ)^r < (N : ℚ) * d at hcert
@@ -722,19 +722,19 @@ private theorem existence_small_omega {n N Y r : ℕ} {excludeTwo : Bool} {lower
     exact mul_le_mul_of_nonneg_left hG (by positivity)
   have hlast := mul_le_mul_of_nonneg_right hphi hgap
   have hsum := split_cost_upper (n := n) hY ho he
-  change (∑ p ∈ residuePrimes n, cost n Y p) ≤ (n.totient : ℚ) * S +
+  change (∑ p ∈ rp n, cost n Y p) ≤ (n.totient : ℚ) * S +
     C * ((2 : ℚ)^n.primeFactors.card / 2) + (n : ℚ) * (1 / (Y : ℚ) / 2) at hsum
   apply existence_of_sieve_sum hn Y
   dsimp only [d] at hstrict
   linarith only [hsum, hstrict, hlast]
 
-private theorem existence_large_omega {n : ℕ} {excludeTwo : Bool} {gap : ℚ}
-    (hn : 1 < n) (he : excludeTwo → 2 ∣ n)
-    (hrec : 2 * ((∑ p ∈ primesThrough excludeTwo 101, squareRecip p) + 1 / (101 : ℚ) / 2) ≤ 1 - gap)
+private theorem elo {n : ℕ} {ex2 : Bool} {gap : ℚ}
+    (hn : 1 < n) (he : ex2 → 2 ∣ n)
+    (hrec : 2 * ((∑ p ∈ pt ex2 101, squareRecip p) + 1 / (101 : ℚ) / 2) ≤ 1 - gap)
     (hround : (2 : ℚ)^n.primeFactors.card * (n.sqrt : ℚ) < gap * (n.totient : ℚ)) :
     ∃ s t : ℕ, 0 < s ∧ s ≤ t ∧ s + t = n ∧ Squarefree (s * t) := by
   have hs := residue_recip_bound (Y := 101) (by decide) (by decide) he
-  have hq : 2 * (∑ p ∈ residuePrimes n, squareRecip p) ≤ 1 - gap := by linarith
+  have hq : 2 * (∑ p ∈ rp n, squareRecip p) ≤ 1 - gap := by linarith
   have hm := mul_le_mul_of_nonneg_left hq (show 0 ≤ (n.totient : ℚ) by positivity)
   apply existence_of_sieve_sum hn n.sqrt
   have h := full_cost_upper n
@@ -745,53 +745,53 @@ theorem exists_large {n : ℕ} (hn : 30000 ≤ n) :
     ∃ s t : ℕ, 0 < s ∧ s ≤ t ∧ s + t = n ∧ Squarefree (s * t) := by
   have hn1 : 1 < n := by omega
   by_cases h2 : 2 ∣ n
-  · have primes := factor_eligibility n false (fun h => by cases h)
+  · have primes := fe n false (fun h => by cases h)
     by_cases h7 : n.primeFactors.card ≤ 7
-    · have hc : n.primeFactors.card ≤ (primesThrough false 17).card :=
+    · have hc : n.primeFactors.card ≤ (pt false 17).card :=
         h7.trans (by decide +kernel)
-      exact existence_small_omega (excludeTwo := true) (Y := 15) hn1 hn h7
+      exact eso (ex2 := true) (Y := 15) hn1 hn h7
         (by decide) (by decide) (fun _ => h2)
-        (initial_totient_product_lower (m := 17) (by decide) primes hc)
+        (itpl (m := 17) (by decide) primes hc)
         (by decide +kernel) (by decide +kernel)
-    · have hc : (primesThrough false 19).card ≤ n.primeFactors.card := by
-        have h8 : (primesThrough false 19).card = 8 := by decide +kernel
+    · have hc : (pt false 19).card ≤ n.primeFactors.card := by
+        have h8 : (pt false 19).card = 8 := by decide +kernel
         omega
-      apply existence_large_omega (excludeTwo := true) (gap := 7 / 12) hn1 (fun _ => h2)
+      apply elo (ex2 := true) (gap := 7 / 12) hn1 (fun _ => h2)
         (by decide +kernel)
-      apply rounding_lt_of_ratio (by omega) (by norm_num)
-      exact (initial_ratio_product_upper (by decide) (by norm_num [ratioWeight]) primes hc).trans_lt
+      apply rlor (by omega) (by norm_num)
+      exact (irpu (by decide) (by norm_num [rt]) primes hc).trans_lt
         (by decide +kernel)
-  · have primes := factor_eligibility n true (fun _ => h2)
+  · have primes := fe n true (fun _ => h2)
     by_cases h5 : n.primeFactors.card ≤ 5
-    · have hc : n.primeFactors.card ≤ (primesThrough true 13).card :=
+    · have hc : n.primeFactors.card ≤ (pt true 13).card :=
         h5.trans (by decide +kernel)
-      exact existence_small_omega (excludeTwo := false) (Y := 57) hn1 hn h5
+      exact eso (ex2 := false) (Y := 57) hn1 hn h5
         (by decide) (by decide) (fun h => by cases h)
-        (initial_totient_product_lower (m := 13) (by decide) primes hc)
+        (itpl (m := 13) (by decide) primes hc)
         (by decide +kernel) (by decide +kernel)
     · by_cases h7 : n.primeFactors.card ≤ 7
-      · have hc : n.primeFactors.card ≤ (primesThrough true 19).card :=
+      · have hc : n.primeFactors.card ≤ (pt true 19).card :=
           h7.trans (by decide +kernel)
-        have h6 : (primesThrough true 17).card ≤ n.primeFactors.card := by
-          have hc6 : (primesThrough true 17).card = 6 := by decide +kernel
+        have h6 : (pt true 17).card ≤ n.primeFactors.card := by
+          have hc6 : (pt true 17).card = 6 := by decide +kernel
           omega
         have hprod := initial_prime_product_lower (by decide) primes h6
-        have hprimorial : (255255 : ℚ) = ∏ p ∈ primesThrough true 17, (p : ℚ) := by decide +kernel
+        have hprimorial : (255255 : ℚ) = ∏ p ∈ pt true 17, (p : ℚ) := by decide +kernel
         have hprodLe : (∏ p ∈ n.primeFactors, (p : ℚ)) ≤ (n : ℚ) := by
           rw [← Nat.cast_prod]
           exact_mod_cast Nat.le_of_dvd (by omega : 0 < n) (Nat.prod_primeFactors_dvd n)
         have hN : 255255 ≤ n := by exact_mod_cast (hprimorial.le.trans (hprod.trans hprodLe))
-        exact existence_small_omega (excludeTwo := false) (Y := 57) hn1 hN h7
+        exact eso (ex2 := false) (Y := 57) hn1 hN h7
           (by decide) (by decide) (fun h => by cases h)
-          (initial_totient_product_lower (m := 19) (by decide) primes hc)
+          (itpl (m := 19) (by decide) primes hc)
           (by decide +kernel) (by decide +kernel)
-      · have hc : (primesThrough true 23).card ≤ n.primeFactors.card := by
-          have h8 : (primesThrough true 23).card = 8 := by decide +kernel
+      · have hc : (pt true 23).card ≤ n.primeFactors.card := by
+          have h8 : (pt true 23).card = 8 := by decide +kernel
           omega
-        apply existence_large_omega (excludeTwo := false) (gap := 1 / 12) hn1 (fun h => by cases h)
+        apply elo (ex2 := false) (gap := 1 / 12) hn1 (fun h => by cases h)
           (by decide +kernel)
-        apply rounding_lt_of_ratio (by omega) (by norm_num)
-        exact (initial_ratio_product_upper (by decide) (by norm_num [ratioWeight]) primes hc).trans_lt
+        apply rlor (by omega) (by norm_num)
+        exact (irpu (by decide) (by norm_num [rt]) primes hc).trans_lt
           (by decide +kernel)
 
 end A345128Sieve
@@ -801,18 +801,18 @@ namespace A345128Small
 
 -- Product of the primes through 173. Only prime squares with primes in
 -- that range can divide a positive integer at most 30000.
-private def smallPrimorial : ℕ := 166589903787325219380851695350896256250980509594874862046961683989710
+private def sp : ℕ := 166589903787325219380851695350896256250980509594874862046961683989710
 
 private theorem support_certificate :
-    ∀ p : Fin 174, (p : ℕ).Prime → (p : ℕ) ∣ smallPrimorial ∧
-      ¬ (p : ℕ) * (p : ℕ) ∣ smallPrimorial := by
+    ∀ p : Fin 174, (p : ℕ).Prime → (p : ℕ) ∣ sp ∧
+      ¬ (p : ℕ) * (p : ℕ) ∣ sp := by
   decide +kernel
 
-private abbrev quickSquarefree (m : ℕ) : Prop :=
-  m.gcd (smallPrimorial * smallPrimorial) = m.gcd smallPrimorial
+private abbrev qsf (m : ℕ) : Prop :=
+  m.gcd (sp * sp) = m.gcd sp
 
 private theorem quickSquarefree_sound {m : ℕ} (hpos : 0 < m) (hm : m ≤ 30000)
-    (h : quickSquarefree m) : Squarefree m := by
+    (h : qsf m) : Squarefree m := by
   refine Nat.squarefree_iff_prime_squarefree.mpr fun p hp hp2 => ?_
   have hpBound : p * p ≤ 30000 := (Nat.le_of_dvd hpos hp2).trans hm
   have hpFin : p < 174 := by
@@ -825,7 +825,7 @@ private theorem quickSquarefree_sound {m : ℕ} (hpos : 0 < m) (hm : m ≤ 30000
   exact hpP2 (hd.trans (Nat.gcd_dvd_right _ _))
 
 private def valid (n s : ℕ) : Bool :=
-  decide (0 < s ∧ s + s ≤ n ∧ s.Coprime (n - s) ∧ quickSquarefree s ∧ quickSquarefree (n - s))
+  decide (0 < s ∧ s + s ≤ n ∧ s.Coprime (n - s) ∧ qsf s ∧ qsf (n - s))
 
 private def choices : List ℕ := [1, 2, 3, 5, 6, 7, 10, 11, 13]
 
@@ -872,7 +872,7 @@ theorem exists_small {n : ℕ} (hn : 1 < n) (hb : n ≤ 30000) :
     · exact in_block h8 i
     · exact in_block h9 i
   obtain ⟨s, _, hs⟩ := List.any_eq_true.mp fact
-  have htest : 0 < s ∧ s + s ≤ n ∧ s.Coprime (n - s) ∧ quickSquarefree s ∧ quickSquarefree (n - s) :=
+  have htest : 0 < s ∧ s + s ≤ n ∧ s.Coprime (n - s) ∧ qsf s ∧ qsf (n - s) :=
     of_decide_eq_true hs
   obtain ⟨hpos, hdbl, hcop, hs, ht⟩ := htest
   have hs' := quickSquarefree_sound hpos (by omega) hs
