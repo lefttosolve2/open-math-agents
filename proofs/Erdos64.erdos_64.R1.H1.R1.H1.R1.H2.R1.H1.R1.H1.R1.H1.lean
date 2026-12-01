@@ -31,6 +31,18 @@ https://github.com/lefttosolve2/open-math-agents/pull/32029
 
 namespace Erdos64Nilpotent
 
+private abbrev sf {V : Type*} (r : V → V → Prop) : SimpleGraph V := SimpleGraph.fromRel r
+private abbrev Mu (α : Type*) := Multiplicative α
+private abbrev np {a b : ℕ} (h : a ≤ b) (n : ℕ) : a ^ n ≤ b ^ n := Nat.pow_le_pow_left h n
+private abbrev oa {α : Type*} : α → Multiplicative α := Multiplicative.ofAdd
+private abbrev Surj {α β : Type*} (f : α → β) : Prop := Function.Surjective f
+
+private abbrev rm {K : Type} [Group K] (s t : K) : SimpleGraph (Bool × K) :=
+  sf fun u v => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t)
+private theorem rma {K : Type} [Group K] (a b x y : K) :
+    (rm a b).Adj (false,x) (true,y) ↔ y=x ∨ y=x*a ∨ y=x*b := by
+  simp [rm]
+
 /-- A nilpotent group generated modulo its commutator subgroup by one element
 is cyclic. Induct on the quotient by the center. -/
 theorem cyclic_of_cyclic_abelianization (G : Type*) [Group G] [Group.IsNilpotent G] :
@@ -42,7 +54,7 @@ theorem cyclic_of_cyclic_abelianization (G : Type*) [Group G] [Group.IsNilpotent
   · intro H _ _ ih abelianizationCyclic
     let _ : IsCyclic (Abelianization H) := abelianizationCyclic
     let q := QuotientGroup.mk' (Subgroup.center H)
-    have onto : Function.Surjective (Abelianization.map q) := by
+    have onto : Surj (Abelianization.map q) := by
       intro y
       obtain ⟨z, rfl⟩ :=
         QuotientGroup.mk'_surjective (commutator (H ⧸ Subgroup.center H)) y
@@ -82,29 +94,24 @@ set_option maxHeartbeats 2500000 in
 /-- Halldon's equal-arm descent. The three transports determine the same
 subgroup before any cycle in that subgroup is chosen. -/
 private theorem quotient_lengths {A F : Type} [Group A] [Group F]
-    (π₀ : A →* F) (a₀ b₀ : A) (onto₀ : Function.Surjective π₀) {n₀ : ℕ} (pos₀ : 0 < n₀)
+    (π₀ : A →* F) (a₀ b₀ : A) (onto₀ : Surj π₀) {n₀ : ℕ} (pos₀ : 0 < n₀)
     (certificate : ∃ (s t : Bool × F) (p : Fin 3 → ℕ → Bool × F), s≠t ∧
       (∀ c,p c 0=s) ∧ (∀ c,p c (n₀)=t) ∧
-      (∀ c i,i<n₀ → (SimpleGraph.fromRel (fun u v : Bool × F => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*(π₀ a₀) ∨ v.2=u.2*(π₀ b₀)))).Adj (p c i) (p c (i+1))) ∧
+      (∀ c i,i<n₀ → (sf (fun u v : Bool × F => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*(π₀ a₀) ∨ v.2=u.2*(π₀ b₀)))).Adj (p c i) (p c (i+1))) ∧
       (∀ c i,0 < i → i<n₀ → p c i≠s ∧ p c i≠t) ∧
       (∀ c e i k,0 < i → i<n₀ → 0 < k → k<n₀ → p c i=p e k → c=e ∧ i=k)) :
-    cycleGraph (2*n₀) ⊑ (SimpleGraph.fromRel (fun u v : Bool × A => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*a₀ ∨ v.2=u.2*b₀))) ∨
+    cycleGraph (2*n₀) ⊑ (sf (fun u v : Bool × A => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*a₀ ∨ v.2=u.2*b₀))) ∨
     ∃ (H : Subgroup π₀.ker) (s t : H),s≠1 ∧ t≠1 ∧ s≠t ∧
-      Subgroup.closure ({s,t} : Set H)=⊤ ∧ ∀ n : ℕ,3≤n → cycleGraph n ⊑ (SimpleGraph.fromRel (fun u v : Bool × H => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t))) →
-        cycleGraph (n₀*n) ⊑ (SimpleGraph.fromRel (fun u v : Bool × A => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*a₀ ∨ v.2=u.2*b₀))) := by
+      Subgroup.closure ({s,t} : Set H)=⊤ ∧ ∀ n : ℕ,3≤n → cycleGraph n ⊑ (sf (fun u v : Bool × H => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t))) →
+        cycleGraph (n₀*n) ⊑ (sf (fun u v : Bool × A => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*a₀ ∨ v.2=u.2*b₀))) := by
   classical
-  let rightMatching {K : Type} [Group K] (s t : K) : SimpleGraph (Bool × K) :=
-    SimpleGraph.fromRel fun u v => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t)
-  have rightMatching_adj {K : Type} [Group K] (a b x y : K) :
-      (rightMatching a b).Adj (false,x) (true,y) ↔ y=x ∨ y=x*a ∨ y=x*b := by
-    simp [rightMatching,SimpleGraph.fromRel_adj]
   let shift {G : Type} [Group G] (t : G) (u : Bool × G) : Bool × G := (u.1,t*u.2)
   let project {G Q : Type} [Group G] [Group Q] (π : G →* Q) (u : Bool × G) : Bool × Q := (u.1,π u.2)
-  have shift_adj {G : Type} [Group G] (a b t : G) {u v : Bool × G} (h : (rightMatching a b).Adj u v) :
-      (rightMatching a b).Adj (shift t u) (shift t v) := by
-    have forward (x y : G) (f : (rightMatching a b).Adj (false,x) (true,y)) :
-        (rightMatching a b).Adj (false,t*x) (true,t*y) := by
-      rw [rightMatching_adj] at f ⊢
+  have shift_adj {G : Type} [Group G] (a b t : G) {u v : Bool × G} (h : (rm a b).Adj u v) :
+      (rm a b).Adj (shift t u) (shift t v) := by
+    have forward (x y : G) (f : (rm a b).Adj (false,x) (true,y)) :
+        (rm a b).Adj (false,t*x) (true,t*y) := by
+      rw [rma] at f ⊢
       rcases f with eq | eq | eq
       · exact .inl (congrArg (t*·) eq)
       · exact .inr (.inl (by simp only [eq,mul_assoc]))
@@ -112,10 +119,10 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
     obtain ⟨s,x⟩ := u
     obtain ⟨r,y⟩ := v
     cases s <;> cases r
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
     · exact forward x y h
     · exact (forward y x h.symm).symm
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
   have shift_shift {G : Type} [Group G] (u v : G) (p : Bool × G) : shift u (shift v p)=shift (u*v) p := by
     simp [shift,mul_assoc]
   let index (n : ℕ) (hn : 0 < n) (k : ℕ) : Fin n := ⟨k%n,Nat.mod_lt _ hn⟩
@@ -260,28 +267,28 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
   let leftEnd {K : Type} (e : K × Fin 3) : Bool × K := (false,e.1)
   let rightEnd {K : Type} [Group K] (D : Fin 3 → K) (e : K × Fin 3) : Bool × K := (true,e.1*D e.2)
   have cover {K : Type} [Group K] {a b : K} (D : Fin 3 → K) (zero : D 0=1) (one : D 1=a) (two : D 2=b)
-      (u v : Bool × K) (h : (rightMatching a b).Adj u v) :
+      (u v : Bool × K) (h : (rm a b).Adj u v) :
       ∃ e,(u=leftEnd e ∧ v=rightEnd D e) ∨ (u=rightEnd D e ∧ v=leftEnd e) := by
-    have forward (x y : K) (adj : (rightMatching a b).Adj (false,x) (true,y)) :
+    have forward (x y : K) (adj : (rm a b).Adj (false,x) (true,y)) :
         ∃ i : Fin 3,y=x*D i := by
-      rcases (rightMatching_adj _ _ _ _).mp adj with e|e|e
+      rcases (rma _ _ _ _).mp adj with e|e|e
       · exact ⟨0,by simpa only [zero,mul_one] using e⟩
       · exact ⟨1,one.symm ▸ e⟩
       · exact ⟨2,two.symm ▸ e⟩
     obtain ⟨s,x⟩ := u; obtain ⟨t,y⟩ := v
     cases s <;> cases t
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
     · obtain ⟨i,eq⟩ := forward x y h
       exact ⟨(x,i),.inl ⟨rfl,Prod.ext rfl eq⟩⟩
     · obtain ⟨i,eq⟩ := forward y x h.symm
       exact ⟨(y,i),.inr ⟨Prod.ext rfl eq,rfl⟩⟩
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
   have subgroup_incl {K : Type} [Group K] (H : Subgroup K) (a b : H) :
-      rightMatching a b ⊑ rightMatching a.val b.val := by
+      rm a b ⊑ rm a.val b.val := by
     let inc (v : Bool × H) : Bool × K := (v.1,v.2.val)
-    have forward (x y : H) (adj : (rightMatching a b).Adj (false,x) (true,y)) :
-        (rightMatching a.val b.val).Adj (false,x.val) (true,y.val) := by
-      rw [rightMatching_adj] at adj ⊢
+    have forward (x y : H) (adj : (rm a b).Adj (false,x) (true,y)) :
+        (rm a.val b.val).Adj (false,x.val) (true,y.val) := by
+      rw [rma] at adj ⊢
       rcases adj with e|e|e
       · exact .inl (congrArg Subtype.val e)
       · exact .inr (.inl (congrArg Subtype.val e))
@@ -289,17 +296,17 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
     refine ⟨⟨⟨inc,?_⟩,?_⟩⟩
     · intro ⟨s,x⟩ ⟨t,y⟩ h
       cases s <;> cases t
-      · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+      · simp [rm] at h
       · exact forward x y h
       · exact (forward y x h.symm).symm
-      · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+      · simp [rm] at h
     · intro x y eq
       exact Prod.ext (congrArg (fun v : Bool × K => v.1) eq)
         (Subtype.ext (congrArg (fun v : Bool × K => v.2) eq))
   let Lengths (K : Type) [Group K] {V : Type} (B : SimpleGraph V) (d : ℕ) : Prop :=
     cycleGraph (2*d) ⊑ B ∨ ∃ (H : Subgroup K) (a b : H),
       a≠1 ∧ b≠1 ∧ a≠b ∧ Subgroup.closure ({a,b} : Set H)=⊤ ∧
-      ∀ n : ℕ,3≤n → cycleGraph n ⊑ rightMatching a b → cycleGraph (d*n) ⊑ B
+      ∀ n : ℕ,3≤n → cycleGraph n ⊑ rm a b → cycleGraph (d*n) ⊑ B
   have subdivision_lengths {K : Type} [Group K] {V : Type} (B : SimpleGraph V) {d : ℕ} (hd : 0 < d) (D : Fin 3 → K)
       (zero : D 0=1) (S : Subdivision B d leftEnd (rightEnd D)) : Lengths K B d := by
     classical
@@ -321,7 +328,7 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
       refine .inr ⟨H,a,b,a1,b1,ab,gen,?_⟩
       intro n hn cyc
       rw [Nat.mul_comm d n]
-      exact cycle S hd (rightMatching (D 1) (D 2)) (cover D zero rfl rfl) hn
+      exact cycle S hd (rm (D 1) (D 2)) (cover D zero rfl rfl) hn
         (cyc.trans (subgroup_incl H a b))
     · obtain ⟨c,e,same,ne⟩ := Function.not_injective_iff.mp di
       let p : K × Fin 3 := (1,c)
@@ -334,38 +341,38 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
   have project_shift {G Q : Type} [Group G] [Group Q] (π : G →* Q) (t : π.ker) (v : Bool × G) :
       project π (shift t.val v)=project π v := by simp [project,shift,show π t.val=1 from t.property]
   have color {G Q : Type} [Group G] [Group Q] (π : G →* Q) (a b : G) (x y : Q)
-      (h : (rightMatching (π a) (π b)).Adj (false,x) (true,y)) :
-      ∃ d : G, y=x*π d ∧ ∀ z : G,(rightMatching a b).Adj (false,z) (true,z*d) := by
-    rcases (rightMatching_adj _ _ _ _).mp h with eq | eq | eq
+      (h : (rm (π a) (π b)).Adj (false,x) (true,y)) :
+      ∃ d : G, y=x*π d ∧ ∀ z : G,(rm a b).Adj (false,z) (true,z*d) := by
+    rcases (rma _ _ _ _).mp h with eq | eq | eq
     · exact ⟨1,by simpa only [map_one,mul_one] using eq,fun z =>
-        (rightMatching_adj _ _ _ _).mpr (Or.inl (mul_one z))⟩
-    · exact ⟨a,eq,fun _ => (rightMatching_adj _ _ _ _).mpr (Or.inr (Or.inl rfl))⟩
-    · exact ⟨b,eq,fun _ => (rightMatching_adj _ _ _ _).mpr (Or.inr (Or.inr rfl))⟩
+        (rma _ _ _ _).mpr (Or.inl (mul_one z))⟩
+    · exact ⟨a,eq,fun _ => (rma _ _ _ _).mpr (Or.inr (Or.inl rfl))⟩
+    · exact ⟨b,eq,fun _ => (rma _ _ _ _).mpr (Or.inr (Or.inr rfl))⟩
   have step {G Q : Type} [Group G] [Group Q] (π : G →* Q) (a b : G) {u v : Bool × Q}
-      (h : (rightMatching (π a) (π b)).Adj u v) :
-      ∃ d : G, v.2=u.2*π d ∧ ∀ z : G,(rightMatching a b).Adj (u.1,z) (v.1,z*d) := by
+      (h : (rm (π a) (π b)).Adj u v) :
+      ∃ d : G, v.2=u.2*π d ∧ ∀ z : G,(rm a b).Adj (u.1,z) (v.1,z*d) := by
     obtain ⟨s,x⟩ := u
     obtain ⟨t,y⟩ := v
     cases s <;> cases t
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
     · exact color π a b x y h
     · obtain ⟨d,eq,adj⟩ := color π a b y x h.symm
       refine ⟨d⁻¹,?_,fun z => ?_⟩
       · change y=x*π d⁻¹
         simp only [map_inv,eq,mul_inv_cancel_right]
       · exact (by simpa only [inv_mul_cancel_right] using (adj (z*d⁻¹)).symm)
-    · simp [rightMatching,SimpleGraph.fromRel_adj] at h
+    · simp [rm] at h
   obtain ⟨src,dst,arm,ends,head,last,steps,avoid,distinct⟩ := certificate
   have paths : ∃ path : Fin 3 → ℕ → Bool × A,(∀ c,path c 0=path 0 0) ∧
         (∀ c i,i≤n₀ → project π₀ (path c i)=arm c i) ∧
-        ∀ c i,i<n₀ → (rightMatching a₀ b₀).Adj (path c i) (path c (i+1)) := by
+        ∀ c i,i<n₀ → (rm a₀ b₀).Adj (path c i) (path c (i+1)) := by
     classical
     obtain ⟨x,hx⟩ := onto₀ src.2
     have move (c : Fin 3) (i : ℕ) (hi : i<n₀) := step π₀ a₀ b₀ (steps c i hi)
     let delta (c : Fin 3) (i : ℕ) := if h : i<n₀ then (move c i h).choose else 1
     have ok (c : Fin 3) (i : ℕ) (hi : i<n₀) :
         (arm c (i+1)).2=(arm c i).2*π₀ (delta c i) ∧
-        ∀ g : A,(rightMatching a₀ b₀).Adj ((arm c i).1,g) ((arm c (i+1)).1,g*delta c i) := by
+        ∀ g : A,(rm a₀ b₀).Adj ((arm c i).1,g) ((arm c (i+1)).1,g*delta c i) := by
       simpa only [delta,dif_pos hi] using (move c i hi).choose_spec
     let pos (c : Fin 3) : ℕ → A := Nat.rec x (fun i old => old*delta c i)
     let path (c : Fin 3) (i : ℕ) : Bool × A := ((arm c i).1,pos c i)
@@ -383,7 +390,7 @@ private theorem quotient_lengths {A F : Type} [Group A] [Group F]
     · intro c i hi
       exact (ok c i hi).2 _
   obtain ⟨u,root,pr,edge⟩ := paths
-  have subdivision : ∃ D : Fin 3 → π₀.ker,D 0=1 ∧ Nonempty (Subdivision (rightMatching a₀ b₀) n₀ leftEnd (rightEnd D)) := by
+  have subdivision : ∃ D : Fin 3 → π₀.ker,D 0=1 ∧ Nonempty (Subdivision (rm a₀ b₀) n₀ leftEnd (rightEnd D)) := by
     let x := u 0 0
     let y := u 0 n₀
     have px : project π₀ x=src := (pr 0 0 (Nat.zero_le _)).trans (head 0)
@@ -475,7 +482,7 @@ private theorem character (a b : A) (gen : AddSubgroup.closure ({a,b} : Set A)=�
 theorem marked_additive (a b : A) (gen : AddSubgroup.closure ({a,b} : Set A)=⊤)
     (nc : ¬IsAddCyclic A) :
     ∃ p : ℕ,p.Prime ∧ p∣Nat.card A ∧
-      ∃ f : A →+ ZMod p × ZMod p,Function.Surjective f ∧ f a=(1,0) ∧ f b=(0,1) := by
+      ∃ f : A →+ ZMod p × ZMod p,Surj f ∧ f a=(1,0) ∧ f b=(0,1) := by
   obtain ⟨d,area⟩ := (AddGroup.exponent_dvd_nat_card (G:=A))
   have d1 : d≠1 := by
     intro h
@@ -497,8 +504,8 @@ theorem marked_additive (a b : A) (gen : AddSubgroup.closure ({a,b} : Set A)=⊤
 theorem marked_commutative {H : Type*} [CommGroup H] [Finite H] (a b : H)
     (gen : Subgroup.closure ({a,b} : Set H)=⊤) (nc : ¬IsCyclic H) :
     ∃ p : ℕ,p.Prime ∧ p∣Nat.card H ∧
-      ∃ f : H →* Multiplicative (ZMod p × ZMod p),Function.Surjective f ∧
-        f a=Multiplicative.ofAdd (1,0) ∧ f b=Multiplicative.ofAdd (0,1) := by
+      ∃ f : H →* Mu (ZMod p × ZMod p),Surj f ∧
+        f a=oa (1,0) ∧ f b=oa (0,1) := by
   have agen : AddSubgroup.closure ({Additive.ofMul a,Additive.ofMul b} : Set (Additive H))=⊤ := by
     apply top_unique
     intro z _
@@ -511,10 +518,10 @@ theorem marked_commutative {H : Type*} [CommGroup H] [Finite H] (a b : H)
 theorem marked_abelianization {G : Type*} [Group G] [Finite G] (odd : Odd (Nat.card G))
     (a b : G) (gen : Subgroup.closure ({a,b} : Set G)=⊤) (nc : ¬IsCyclic (Abelianization G)) :
     ∃ p : ℕ,p.Prime ∧ Odd p ∧
-      ∃ f : G →* Multiplicative (ZMod p × ZMod p),Function.Surjective f ∧
-        f a=Multiplicative.ofAdd (1,0) ∧ f b=Multiplicative.ofAdd (0,1) := by
+      ∃ f : G →* Mu (ZMod p × ZMod p),Surj f ∧
+        f a=oa (1,0) ∧ f b=oa (0,1) := by
   let q : G →* Abelianization G := Abelianization.of
-  have sq : Function.Surjective q := QuotientGroup.mk'_surjective _
+  have sq : Surj q := QuotientGroup.mk'_surjective _
   have gen' : Subgroup.closure ({q a,q b} : Set (Abelianization G))=⊤ := by
     rw [← Set.image_pair,← MonoidHom.map_closure,gen,← MonoidHom.range_eq_map]
     exact q.range_eq_top_of_surjective sq
@@ -529,31 +536,26 @@ set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 65536 in
 /-- Explicit marked paths in every odd prime plane (in fact in all odd moduli ≥ 3). -/
 private theorem prime_plane {n : ℕ} (odd : Odd n) (hn : 3≤n) :
-    ∃ j : ℕ,1≤j ∧ j≤4 ∧ ∃ (s t : Bool × Multiplicative (ZMod n × ZMod n)) (p : Fin 3 → ℕ → Bool × Multiplicative (ZMod n × ZMod n)), s≠t ∧
+    ∃ j : ℕ,1≤j ∧ j≤4 ∧ ∃ (s t : Bool × Mu (ZMod n × ZMod n)) (p : Fin 3 → ℕ → Bool × Mu (ZMod n × ZMod n)), s≠t ∧
       (∀ c,p c 0=s) ∧ (∀ c,p c (2^j)=t) ∧
-      (∀ c i,i<2^j → (SimpleGraph.fromRel (fun u v : Bool × Multiplicative (ZMod n × ZMod n) => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*(Multiplicative.ofAdd (1,0)) ∨ v.2=u.2*(Multiplicative.ofAdd (0,1))))).Adj (p c i) (p c (i+1))) ∧
+      (∀ c i,i<2^j → (sf (fun u v : Bool × Mu (ZMod n × ZMod n) => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*(oa (1,0)) ∨ v.2=u.2*(oa (0,1))))).Adj (p c i) (p c (i+1))) ∧
       (∀ c i,0 < i → i<2^j → p c i≠s ∧ p c i≠t) ∧
       (∀ c e i k,0 < i → i<2^j → 0 < k → k<2^j → p c i=p e k → c=e ∧ i=k) := by
-  let rightMatching {K : Type} [Group K] (s t : K) : SimpleGraph (Bool × K) :=
-    SimpleGraph.fromRel fun u v => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t)
-  have rightMatching_adj {K : Type} [Group K] (a b x y : K) :
-      (rightMatching a b).Adj (false,x) (true,y) ↔ y=x ∨ y=x*a ∨ y=x*b := by
-    simp [rightMatching,SimpleGraph.fromRel_adj]
   let Site := Bool × ℤ × ℤ
-  let Plane (n : ℕ) := Multiplicative (ZMod n × ZMod n)
-  let a (n : ℕ) : Plane n := Multiplicative.ofAdd (1,0)
-  let b (n : ℕ) : Plane n := Multiplicative.ofAdd (0,1)
+  let Plane (n : ℕ) := Mu (ZMod n × ZMod n)
+  let a (n : ℕ) : Plane n := oa (1,0)
+  let b (n : ℕ) : Plane n := oa (0,1)
   let project (n : ℕ) (p : Site) : Bool × Plane n :=
-    (p.1,Multiplicative.ofAdd ((p.2.1 : ZMod n),(p.2.2 : ZMod n)))
+    (p.1,oa ((p.2.1 : ZMod n),(p.2.2 : ZMod n)))
   let Table (d : ℕ) := Fin 3 → Fin (d+1) → Site
   let forward (p q : Site) : Prop := p.1=false ∧ q.1=true ∧
     (q.2=p.2 ∨ q.2=(p.2.1+1,p.2.2) ∨ q.2=(p.2.1,p.2.2+1))
   have fedge (n : ℕ) {p q : Site} (h : forward p q) :
-      (rightMatching (a n) (b n)).Adj (project n p) (project n q) := by
+      (rm (a n) (b n)).Adj (project n p) (project n q) := by
     rcases p with ⟨ps,x,y⟩
     rcases q with ⟨qs,X,Y⟩
     obtain ⟨rfl,rfl,h⟩ := h
-    apply (rightMatching_adj _ _ _ _).2
+    apply (rma _ _ _ _).2
     rcases h with eq|eq|eq
     · obtain ⟨hx,hy⟩ := Prod.mk.inj eq
       subst X
@@ -563,15 +565,15 @@ private theorem prime_plane {n : ℕ} (odd : Odd n) (hn : 3≤n) :
       subst X
       subst Y
       apply Or.inr ∘ Or.inl
-      change Multiplicative.ofAdd ((↑(x+1):ZMod n),(↑y:ZMod n)) =
-        Multiplicative.ofAdd ((↑x:ZMod n)+1,(↑y:ZMod n)+0)
+      change oa ((↑(x+1):ZMod n),(↑y:ZMod n)) =
+        oa ((↑x:ZMod n)+1,(↑y:ZMod n)+0)
       simp
     · obtain ⟨hx,hy⟩ := Prod.mk.inj eq
       subst X
       subst Y
       right; right
-      change Multiplicative.ofAdd ((↑x:ZMod n),(↑(y+1):ZMod n)) =
-        Multiplicative.ofAdd ((↑x:ZMod n)+0,(↑y:ZMod n)+1)
+      change oa ((↑x:ZMod n),(↑(y+1):ZMod n)) =
+        oa ((↑x:ZMod n)+0,(↑y:ZMod n)+1)
       simp
   let verify {d : ℕ} (n : ℕ) (P : Table d) : Prop :=
     let v := fun (c : Fin 3) (i : Fin (d+1)) => project n (P c i)
@@ -632,7 +634,7 @@ private theorem prime_plane {n : ℕ} (odd : Odd n) (hn : 3≤n) :
       ![⟨false,0,0⟩,⟨true,0,1⟩,⟨false,0,1⟩,⟨true,0,2⟩,⟨false,-1,2⟩,⟨true,-1,2⟩,⟨false,-2,2⟩,⟨true,-2,2⟩,⟨false,-3,2⟩,⟨true,-3,2⟩,⟨false,-3,1⟩,⟨true,-3,1⟩,⟨false,-3,0⟩,⟨true,-2,0⟩,⟨false,-2,-1⟩,⟨true,-1,-1⟩,⟨false,-1,-2⟩]]
   let Cert {d n : ℕ} := ∃ (s t : Bool × Plane n) (p : Fin 3 → ℕ → Bool × Plane n), s≠t ∧
         (∀ c,p c 0=s) ∧ (∀ c,p c (d)=t) ∧
-        (∀ c i,i<d → (rightMatching (a n) (b n)).Adj (p c i) (p c (i+1))) ∧
+        (∀ c i,i<d → (rm (a n) (b n)).Adj (p c i) (p c (i+1))) ∧
         (∀ c i,0 < i → i<d → p c i≠s ∧ p c i≠t) ∧
         (∀ c e i k,0 < i → i<d → 0 < k → k<d → p c i=p e k → c=e ∧ i=k)
   have theta {d n : ℕ} {P : Table d} (ok : verify n P) : Cert (d:=d) (n:=n) := by
@@ -661,7 +663,7 @@ private theorem prime_plane {n : ℕ} (odd : Odd n) (hn : 3≤n) :
       exact ⟨ce,by simpa [idx,hid.le,hjd.le] using congrArg Fin.val ij⟩
   let checkForward (p q : Site) : Decidable (forward p q) := by dsimp only [forward]; infer_instance
   let checkVerify {d : ℕ} (n : ℕ) (P : Table d) : Decidable (verify n P) := by
-    let _ : DecidableEq (Multiplicative (ZMod n × ZMod n)) := inferInstanceAs (DecidableEq (ZMod n × ZMod n))
+    let _ : DecidableEq (Mu (ZMod n × ZMod n)) := inferInstanceAs (DecidableEq (ZMod n × ZMod n))
     dsimp only [verify]
     infer_instance
   let checkBounded {d : ℕ} (P : Table d) : Decidable (bounded P) := by dsimp only [bounded]; infer_instance
@@ -676,11 +678,11 @@ private theorem prime_plane {n : ℕ} (odd : Odd n) (hn : 3≤n) :
   · rw [h5]; exact ⟨3,by decide,by decide,theta c5⟩
   exact ⟨4,by decide,by decide,theta (large (by omega) bwide cwide)⟩
 private theorem right_to_left {A : Type} [Group A] (a b : A) :
-    SimpleGraph.fromRel (fun u v : Bool × A =>
+    sf (fun u v : Bool × A =>
       u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*a ∨ v.2=u.2*b)) ⊑
-    SimpleGraph.fromRel (fun u v : Bool × A =>
+    sf (fun u v : Bool × A =>
       u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=a*u.2 ∨ v.2=b*u.2)) := by
-  let M := SimpleGraph.fromRel (fun u v : Bool × A =>
+  let M := sf (fun u v : Bool × A =>
     u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=a*u.2 ∨ v.2=b*u.2))
   let j (v : Bool × A) : Bool × A := (!v.1,v.2⁻¹)
   have forward (u v : Bool × A)
@@ -699,7 +701,7 @@ private theorem right_to_left {A : Type} [Group A] (a b : A) :
 private theorem cardBool : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card]; decide
 
 private theorem kernel_volume {G Q : Type*} [Group G] [Group Q] [Finite G] [Finite Q]
-    (π : G →* Q) (onto : Function.Surjective π) (K : Subgroup π.ker) :
+    (π : G →* Q) (onto : Surj π) (K : Subgroup π.ker) :
     Nat.card K * Nat.card Q ≤ Nat.card G := by
   calc
     _ ≤ Nat.card π.ker * Nat.card Q :=
@@ -714,15 +716,15 @@ private theorem compose {n h q k j : ℕ} (volume : h*q≤n) (small : 25^k≤625
   calc
     _ ≤ (625*h^4)*q^4 := Nat.mul_le_mul small weight
     _ = 625*(h*q)^4 := by rw [mul_pow,Nat.mul_assoc]
-    _ ≤ 625*n^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left volume 4)
+    _ ≤ 625*n^4 := Nat.mul_le_mul_left _ (np volume 4)
 
 private theorem terminal {n k : ℕ} (used : 2^k≤2*n) (lo : 2≤k) (hi : k≤5) :
     25^k≤625*n^4 := by
   interval_cases k <;> norm_num at used
-  · exact (by norm_num : 625 ≤ 625*2^4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4))
-  · exact (by norm_num : 15625 ≤ 625*4^4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4))
-  · exact (by norm_num : 390625 ≤ 625*8^4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4))
-  · exact (by norm_num : 9765625 ≤ 625*16^4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4))
+  · exact (by norm_num : 625 ≤ 625*2^4).trans (Nat.mul_le_mul_left _ (np (by omega) 4))
+  · exact (by norm_num : 15625 ≤ 625*4^4).trans (Nat.mul_le_mul_left _ (np (by omega) 4))
+  · exact (by norm_num : 390625 ≤ 625*8^4).trans (Nat.mul_le_mul_left _ (np (by omega) 4))
+  · exact (by norm_num : 9765625 ≤ 625*16^4).trans (Nat.mul_le_mul_left _ (np (by omega) 4))
 
 set_option maxHeartbeats 1500000 in
 /-- In every finite odd nilpotent generated marking the exponent k of the
@@ -731,15 +733,10 @@ theorem nilpotent_bound {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
     (oddA : Odd (Nat.card A)) (a₀ b₀ : A) (a₁ : a₀≠1) (b₁ : b₀≠1) (ab₀ : a₀≠b₀)
     (gen₀ : Subgroup.closure ({a₀,b₀} : Set A)=⊤) :
     ∃ k : ℕ,2≤k ∧ 25^k≤625*(Nat.card A)^4 ∧ cycleGraph (2^k) ⊑
-      SimpleGraph.fromRel (fun u v : Bool × A => u.1=false ∧ v.1=true ∧
+      sf (fun u v : Bool × A => u.1=false ∧ v.1=true ∧
         (v.2=u.2 ∨ v.2=a₀*u.2 ∨ v.2=b₀*u.2)) := by
-  let rightMatching {K : Type} [Group K] (s t : K) : SimpleGraph (Bool × K) :=
-    SimpleGraph.fromRel fun u v => u.1=false ∧ v.1=true ∧ (v.2=u.2 ∨ v.2=u.2*s ∨ v.2=u.2*t)
-  have rightMatching_adj {K : Type} [Group K] (a b x y : K) :
-      (rightMatching a b).Adj (false,x) (true,y) ↔ y=x ∨ y=x*a ∨ y=x*b := by
-    simp [rightMatching,SimpleGraph.fromRel_adj]
   let Bounded {G : Type} [Group G] (a b : G) : Prop :=
-    ∃ k : ℕ, 2≤k ∧ 25^k≤625*(Nat.card G)^4 ∧ cycleGraph (2^k) ⊑ rightMatching a b
+    ∃ k : ℕ, 2≤k ∧ 25^k≤625*(Nat.card G)^4 ∧ cycleGraph (2^k) ⊑ rm a b
   let Theta {V : Type} (B : SimpleGraph V) (d : ℕ) : Prop := ∃ (s t : V) (p : Fin 3 → ℕ → V), s≠t ∧
         (∀ c,p c 0=s) ∧ (∀ c,p c (d)=t) ∧
         (∀ c i,i<d → B.Adj (p c i) (p c (i+1))) ∧
@@ -768,17 +765,17 @@ theorem nilpotent_bound {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
     simpa only [Nat.card_sum, Nat.card_prod, cardBool, Nat.card_fin] using
       Nat.card_le_card_of_injective site inj
   have quotient_weight {Q : Type} [Group Q] [Finite Q] {a b : Q} {j : ℕ}
-      (T : Theta (rightMatching a b) (2^j)) (hj : 1≤j) (jsmall : j≤4)
+      (T : Theta (rm a b) (2^j)) (hj : 1≤j) (jsmall : j≤4)
       (ho : Odd (Nat.card Q)) : 25^j ≤ Nat.card Q ^ 4 := by
     obtain ⟨k,hk⟩:=ho
     have cap:=vertex_count T (Nat.one_le_pow _ _ (by decide))
     rw [Nat.card_prod,cardBool] at cap
     interval_cases j <;> norm_num at cap ⊢
-    · exact (by norm_num : 25 ≤ 3^4).trans (Nat.pow_le_pow_left (by omega) 4)
-    · exact (by norm_num : 625 ≤ 7^4).trans (Nat.pow_le_pow_left (by omega) 4)
-    · exact (by norm_num : 15625 ≤ 13^4).trans (Nat.pow_le_pow_left (by omega) 4)
-    · exact (by norm_num : 390625 ≤ 25^4).trans (Nat.pow_le_pow_left (by omega) 4)
-  have kernel_smaller {G Q : Type} [Group G] [Group Q] [Finite G] [Nontrivial Q] (π : G →* Q) (surj : Function.Surjective π) :
+    · exact (by norm_num : 25 ≤ 3^4).trans (np (by omega) 4)
+    · exact (by norm_num : 625 ≤ 7^4).trans (np (by omega) 4)
+    · exact (by norm_num : 15625 ≤ 13^4).trans (np (by omega) 4)
+    · exact (by norm_num : 390625 ≤ 25^4).trans (np (by omega) 4)
+  have kernel_smaller {G Q : Type} [Group G] [Group Q] [Finite G] [Nontrivial Q] (π : G →* Q) (surj : Surj π) :
       Nat.card π.ker<Nat.card G := by
     by_contra! le
     obtain ⟨q,hq⟩ := exists_ne (1:Q)
@@ -786,7 +783,7 @@ theorem nilpotent_bound {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
     obtain ⟨h,eq⟩ := (Subtype.val_injective.bijective_of_nat_card_le le).2 x
     exact hq (hx ▸ eq ▸ h.property)
   have base {G : Type} [Group G] [Finite G] {a b : G} {k : ℕ}
-      (lo : 2≤k) (hi : k≤5) (cycle : cycleGraph (2^k) ⊑ rightMatching a b) : Bounded a b := by
+      (lo : 2≤k) (hi : k≤5) (cycle : cycleGraph (2^k) ⊑ rm a b) : Bounded a b := by
     obtain ⟨f⟩:=cycle
     have size:=Nat.card_le_card_of_injective f f.injective
     rw [Nat.card_fin,Nat.card_prod,show Nat.card Bool=2 by rw [Nat.card_eq_fintype_card]; decide] at size
@@ -801,17 +798,17 @@ theorem nilpotent_bound {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
     have eq (x : G) : p (q x)=q (p x) := by
       change x*b*a=x*a*b
       rw [mul_assoc,mul_assoc,comm.eq]
-    rcases OMA.R_Erdos64_erdos_64_R1_H1_R1_H1_R1.LocalCommutation.near0 (rightMatching a b) p q sep
-      (fun z => (rightMatching_adj a b z _).mpr (.inl rfl))
-      (fun z => (rightMatching_adj a b z _).mpr (.inr (.inl rfl)))
-      (fun z => (rightMatching_adj a b z _).mpr (.inr (.inr rfl))) 1 (eq _) (eq _) (eq _) (eq _) with h|h|h
+    rcases OMA.R_Erdos64_erdos_64_R1_H1_R1_H1_R1.LocalCommutation.near0 (rm a b) p q sep
+      (fun z => (rma a b z _).mpr (.inl rfl))
+      (fun z => (rma a b z _).mpr (.inr (.inl rfl)))
+      (fun z => (rma a b z _).mpr (.inr (.inr rfl))) 1 (eq _) (eq _) (eq _) (eq _) with h|h|h
     · exact base (k:=2) (by decide) (by decide) h
     · exact base (k:=3) (by decide) (by decide) h
     · exact base (k:=4) (by decide) (by decide) h
   have lift_bound {G Q : Type} [Group G] [Finite G] [Group Q] [Nontrivial Q]
-      [Group.IsNilpotent G] (odd : Odd (Nat.card G)) (π : G →* Q) (onto : Function.Surjective π)
+      [Group.IsNilpotent G] (odd : Odd (Nat.card G)) (π : G →* Q) (onto : Surj π)
       (a b : G) {j : ℕ} (hj : 1≤j) (small : j≤4)
-      (T : Theta (rightMatching (π a) (π b)) (2^j))
+      (T : Theta (rm (π a) (π b)) (2^j))
       (ih : ∀ (H : Subgroup π.ker) (s t : H), s≠1 → t≠1 → s≠t →
         Subgroup.closure ({s,t} : Set H)=⊤ → Bounded s t) : Bounded a b := by
     let _ := Finite.of_surjective π onto
@@ -834,8 +831,8 @@ theorem nilpotent_bound {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
       intro K _ _ _ card ho s t s1 t1 st genK
       by_cases ab : Commute s t
       · exact commuting_base s t ab s1 t1 st
-      have step {Q : Type} [Group Q] [Nontrivial Q] (π : K →* Q) (onto : Function.Surjective π)
-          {j : ℕ} (hj : 1≤j) (hi : j≤4) (T : Theta (rightMatching (π s) (π t)) (2^j)) :
+      have step {Q : Type} [Group Q] [Nontrivial Q] (π : K →* Q) (onto : Surj π)
+          {j : ℕ} (hj : 1≤j) (hi : j≤4) (T : Theta (rm (π s) (π t)) (2^j)) :
           Bounded s t := by
         apply lift_bound ho π onto s t hj hi T
         intro H
@@ -867,7 +864,7 @@ theorem cycle_of_nilpotent_sylow_two_quotient {A : Type} [Group A] [Finite A]
     (P : Sylow 2 A) [P.Normal] [Group.IsNilpotent (A ⧸ (P : Subgroup A))]
     (even : Even (Nat.card A)) (a b : A) (a1 : a ≠ 1) (b1 : b ≠ 1) (ab : a ≠ b)
     (gen : Subgroup.closure ({a,b} : Set A) = ⊤) :
-    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ SimpleGraph.fromRel (fun u v : Bool × A =>
+    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ sf (fun u v : Bool × A =>
       u.1 = false ∧ v.1 = true ∧ (v.2 = u.2 ∨ v.2 = a*u.2 ∨ v.2 = b*u.2)) := by
   classical
   by_contra bad
@@ -891,7 +888,7 @@ dyadic cycle. -/
 theorem nilpotent_cycle {A : Type} [Group A] [Finite A] [Group.IsNilpotent A]
     (a b : A) (a1 : a ≠ 1) (b1 : b ≠ 1) (ab : a ≠ b)
     (gen : Subgroup.closure ({a,b} : Set A) = ⊤) :
-    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ SimpleGraph.fromRel (fun u v : Bool × A =>
+    ∃ k : ℕ, 2 ≤ k ∧ cycleGraph (2^k) ⊑ sf (fun u v : Bool × A =>
       u.1 = false ∧ v.1 = true ∧ (v.2 = u.2 ∨ v.2 = a*u.2 ∨ v.2 = b*u.2)) := by
   rcases Nat.even_or_odd (Nat.card A) with even | odd
   · let P : Sylow 2 A := Classical.choice inferInstance
