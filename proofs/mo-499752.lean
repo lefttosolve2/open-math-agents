@@ -1109,33 +1109,6 @@ lemma grid_adj {n : ℕ} {x y : Fin n × Fin n} :
       ((x.2.1 + 1 = y.2.1 ∨ y.2.1 + 1 = x.2.1) ∧ x.1 = y.1) := by
   simp only [grid, SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj]
 
-def liftWalk {n : ℕ} {R : (Fin n × Fin n) → (Fin n × Fin n) → Prop}
-    (hR : ∀ u v, R u v → (grid n).Adj u v) :
-    {u v : Fin n × Fin n} → (SimpleGraph.fromRel R).Walk u v → (grid n).Walk u v
-  | _, _, .nil => .nil
-  | a, _, .cons h rest =>
-    have hadj : (grid n).Adj a _ := by
-      rcases h with ⟨_, h1 | h2⟩
-      · exact hR _ _ h1
-      · exact (hR _ _ h2).symm
-    .cons hadj (liftWalk hR rest)
-
-lemma liftWalk_support {n : ℕ} {R : (Fin n × Fin n) → (Fin n × Fin n) → Prop}
-    (hR : ∀ u v, R u v → (grid n).Adj u v)
-    {u v : Fin n × Fin n} (w : (SimpleGraph.fromRel R).Walk u v) :
-    (liftWalk hR w).support = w.support := by
-  induction w with
-  | nil => rfl
-  | cons _ _ ih => simp [liftWalk, ih]
-
-lemma liftWalk_edges {n : ℕ} {R : (Fin n × Fin n) → (Fin n × Fin n) → Prop}
-    (hR : ∀ u v, R u v → (grid n).Adj u v)
-    {u v : Fin n × Fin n} (w : (SimpleGraph.fromRel R).Walk u v) :
-    (liftWalk hR w).edges = w.edges := by
-  induction w with
-  | nil => rfl
-  | cons _ _ ih => simp [liftWalk, ih]
-
 abbrev subGraphAvoid (n : ℕ) (S : Finset (Fin n × Fin n)) (e0 : Sym2 (Fin n × Fin n)) :
     SimpleGraph (Fin n × Fin n) :=
   SimpleGraph.fromRel (fun x y => (grid n).Adj x y ∧ x ∉ S ∧ y ∉ S ∧ s(x, y) ≠ e0)
@@ -1166,45 +1139,12 @@ lemma edge_is_bridge {n : ℕ} {S : Finset (Fin n × Fin n)} {s t : Fin n × Fin
     {e0 : Sym2 (Fin n × Fin n)} (he0 : e0 ∈ p.edges) :
     ¬ (subGraphAvoid n S e0).Reachable s t := by
   rintro ⟨w⟩
-  let wp := w.toPath
-  have hR : ∀ u v, ((grid n).Adj u v ∧ u ∉ S ∧ v ∉ S ∧ s(u, v) ≠ e0) → (grid n).Adj u v :=
-    fun _ _ h => h.1
-  let q := liftWalk hR wp.1
-  have hq_path : q.IsPath := by
-    rw [SimpleGraph.Walk.isPath_def]
-    dsimp [q]; rw [liftWalk_support]
-    exact wp.2.support_nodup
-  have hq_disj : ∀ v ∈ q.support, v ∉ S := by
-    dsimp [q]; rw [liftWalk_support]
-    have haux : ∀ {a b : Fin n × Fin n} (w0 : (subGraphAvoid n S e0).Walk a b),
-        a ∉ S → ∀ v ∈ w0.support, v ∉ S := by
-      intro a b w0 ha
-      induction w0 with
-      | nil => simp [ha]
-      | cons h rest ih =>
-        have hadj := subGraphAvoid_adj.mp h
-        intro v hv
-        simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hv
-        rcases hv with rfl | hv'
-        · exact ha
-        · exact ih hadj.2.2.1 v hv'
-    exact haux wp.1 hs
-  have hqp : q = p := hp_uniq q ⟨hq_path, hq_disj⟩
-  have he0_not : e0 ∉ wp.1.edges := by
-    have haux : ∀ {a b : Fin n × Fin n} (w0 : (subGraphAvoid n S e0).Walk a b),
-        e0 ∉ w0.edges := by
-      intro a b w0
-      induction w0 with
-      | nil => simp
-      | cons h rest ih =>
-        have hadj := subGraphAvoid_adj.mp h
-        simp only [SimpleGraph.Walk.edges_cons, List.mem_cons, not_or]
-        exact ⟨hadj.2.2.2.symm, ih⟩
-    exact haux wp.1
-  rw [← hqp] at he0
-  dsimp [q] at he0
-  rw [liftWalk_edges] at he0
-  exact he0_not he0
+  have hle : subGraphAvoid n S e0 ≤ grid n := fun u v h => (subGraphAvoid_adj.mp h).1
+  rw [← hp_uniq _ ⟨w.toPath.2.mapLe hle, fun v hv => by
+    rw [SimpleGraph.Walk.support_mapLe_eq_support] at hv
+    exact reachable_not_mem_S hs ⟨w.toPath.1.takeUntil v hv⟩⟩, SimpleGraph.Walk.edges_mapLe_eq_edges] at he0
+  induction e0 using Sym2.ind
+  exact (subGraphAvoid_adj.mp (w.toPath.1.edges_subset_edgeSet he0)).2.2.2 rfl
 
 lemma walk_split_at_edge {n : ℕ} {S : Finset (Fin n × Fin n)} {x y : Fin n × Fin n}
     {a b : Fin n × Fin n} (w : (grid n).Walk a b)
@@ -1260,224 +1200,69 @@ lemma bridge_endpoints_split {n : ℕ} {S : Finset (Fin n × Fin n)} {s t : Fin 
   · exact Or.inr ⟨h1, fun hx => hbr (hx.trans h2)⟩
 
 -- Winding parity function chi
-def stepCross {n : ℕ} (u v : Fin n × Fin n) (r c : ℕ) : Bool :=
+def stepCross {n : ℕ} (r c : ℕ) (u v : Fin n × Fin n) : Bool :=
   decide (u.1.1 < r ∧ u.1 = v.1 ∧ ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c)))
 
-def walkCross {n : ℕ} : {a b : Fin n × Fin n} → (grid n).Walk a b → ℕ → ℕ → Bool
-  | _, _, .nil, _, _ => false
-  | u, _, @SimpleGraph.Walk.cons _ _ _ v _ _ rest, r, c =>
-    bne (stepCross u v r c) (walkCross rest r c)
+def wf {n : ℕ} (f : Fin n × Fin n → Fin n × Fin n → Bool) : {a b : Fin n × Fin n} → (grid n).Walk a b → Bool
+  | _, _, .nil => false
+  | u, _, @SimpleGraph.Walk.cons _ _ _ v _ _ rest => bne (f u v) (wf f rest)
 
-def stepHoriz {n : ℕ} (u v : Fin n × Fin n) (r c : ℕ) : Bool :=
-  decide (u.1.1 = r ∧ v.1.1 = r ∧ ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c)))
-
-def walkHoriz {n : ℕ} : {a b : Fin n × Fin n} → (grid n).Walk a b → ℕ → ℕ → Bool
-  | _, _, .nil, _, _ => false
-  | u, _, @SimpleGraph.Walk.cons _ _ _ v _ _ rest, r, c =>
-    bne (stepHoriz u v r c) (walkHoriz rest r c)
-
-def stepVert {n : ℕ} (u v : Fin n × Fin n) (r c : ℕ) : Bool :=
-  decide (u.2.1 = c ∧ v.2.1 = c ∧ ((u.1.1 + 1 = r ∧ v.1.1 = r) ∨ (v.1.1 + 1 = r ∧ u.1.1 = r)))
-
-def walkVert {n : ℕ} : {a b : Fin n × Fin n} → (grid n).Walk a b → ℕ → ℕ → Bool
-  | _, _, .nil, _, _ => false
-  | u, _, @SimpleGraph.Walk.cons _ _ _ v _ _ rest, r, c =>
-    bne (stepVert u v r c) (walkVert rest r c)
-
-lemma walkCross_zero_row {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (c : ℕ) :
-    walkCross w 0 c = false := by
+lemma wf_tele {n : ℕ} {f : Fin n × Fin n → Fin n × Fin n → Bool} (g : Fin n × Fin n → Bool)
+    (hf : ∀ u v, (grid n).Adj u v → f u v = bne (g u) (g v)) {a b : Fin n × Fin n} (w : (grid n).Walk a b) :
+    wf f w = bne (g a) (g b) := by
   induction w with
-  | nil => rfl
-  | cons _ _ ih => simp [walkCross, stepCross, ih]
+  | nil => simp [wf]
+  | @cons u v x h _ ih => rw [wf, hf _ _ h, ih]; cases g u <;> cases g v <;> cases g x <;> rfl
 
-lemma walkCross_zero_col {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (r : ℕ) :
-    walkCross w r 0 = false := by
-  induction w with
-  | nil => rfl
-  | cons _ _ ih => simp [walkCross, stepCross, ih]
+lemma wf_false {n : ℕ} {f : Fin n × Fin n → Fin n × Fin n → Bool}
+    (hf : ∀ u v, (grid n).Adj u v → f u v = false) {a b : Fin n × Fin n} (w : (grid n).Walk a b) :
+    wf f w = false := by
+  simpa using wf_tele (fun _ => false) (by simpa using hf) w
 
-lemma walkCross_n_col {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (r : ℕ) :
-    walkCross w r n = false := by
-  induction w with
-  | nil => rfl
-  | @cons u v _ _ _ ih =>
-    have hv : v.2.1 < n := v.2.2
-    have hu : u.2.1 < n := u.2.2
-    have hsc : stepCross u v r n = false := by
-      unfold stepCross; rw [decide_eq_false_iff_not]; omega
-    simp [walkCross, hsc, ih]
-
-lemma stepCross_n_row {n : ℕ} {u v : Fin n × Fin n} (hadj : (grid n).Adj u v) (c : ℕ) :
-    stepCross u v n c = bne (decide (c ≤ u.2.1)) (decide (c ≤ v.2.1)) := by
-  have hu1 : u.1.1 < n := u.1.2
-  have padj := grid_adj.mp hadj
-  unfold stepCross
-  rcases padj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hne : u.1 ≠ v.1 := fun h => by have := congr_arg Fin.val h; omega
-    simp [hne, h2]
-  · rw [h2]
-    by_cases hcu : c ≤ u.2.1 <;> by_cases hcv : c ≤ v.2.1 <;> simp [hcu, hcv] <;> omega
-
-lemma walkCross_n_row {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (c : ℕ) :
-    walkCross w n c = bne (decide (c ≤ a.2.1)) (decide (c ≤ b.2.1)) := by
-  induction w with
-  | nil => simp [walkCross]
-  | @cons u v u3 hadj rest ih =>
-    simp only [walkCross, stepCross_n_row hadj c, ih]
-    generalize decide (c ≤ u.2.1) = b1
-    generalize decide (c ≤ v.2.1) = b2
-    generalize decide (c ≤ u3.2.1) = b3
-    cases b1 <;> cases b2 <;> cases b3 <;> rfl
-
-lemma stepCross_diff_row {n : ℕ} (u v : Fin n × Fin n) (r c : ℕ) :
-    bne (stepCross u v r c) (stepCross u v (r + 1) c) = stepHoriz u v r c := by
-  unfold stepCross stepHoriz
-  by_cases h1 : u.1 = v.1
-  · rw [h1]
-    by_cases hc : (u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c)
-    · simp only [hc, and_true]
-      by_cases hr1 : v.1.1 < r <;> by_cases hr2 : v.1.1 = r <;>
-        by_cases hr3 : v.1.1 < r + 1 <;> simp [hr1, hr2, hr3] <;> omega
-    · simp [hc]
-  · have h1' : u.1.1 ≠ v.1.1 := fun h => h1 (Fin.ext h)
-    have f1 : decide (u.1.1 < r ∧ u.1 = v.1 ∧ ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c))) = false := by
-      simp [h1]
-    have f2 : decide (u.1.1 < r + 1 ∧ u.1 = v.1 ∧ ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c))) = false := by
-      simp [h1]
-    have f3 : decide (u.1.1 = r ∧ v.1.1 = r ∧ ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c))) = false := by
-      rw [decide_eq_false_iff_not]; omega
-    rw [f1, f2, f3]; rfl
-
-lemma walkCross_diff_row {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (r c : ℕ) :
-    bne (walkCross w r c) (walkCross w (r + 1) c) = walkHoriz w r c := by
+lemma wf_bne {n : ℕ} (f g : Fin n × Fin n → Fin n × Fin n → Bool) {a b : Fin n × Fin n}
+    (w : (grid n).Walk a b) : bne (wf f w) (wf g w) = wf (fun u v => bne (f u v) (g u v)) w := by
   induction w with
   | nil => rfl
   | @cons u v _ _ rest ih =>
-    simp only [walkCross, walkHoriz, ← ih, ← stepCross_diff_row]
-    cases stepCross u v r c <;> cases stepCross u v (r + 1) c <;>
-      cases walkCross rest r c <;> cases walkCross rest (r + 1) c <;> rfl
+    simp only [wf, ← ih]; cases f u v <;> cases g u v <;> cases wf f rest <;> cases wf g rest <;> rfl
 
-lemma step_box_parity {n : ℕ} {u v : Fin n × Fin n} (hadj : (grid n).Adj u v) (r c : ℕ) :
-    bne (bne (stepCross u v r c) (stepCross u v r (c + 1))) (stepVert u v r c) =
-      bne (decide (u.1.1 < r ∧ u.2.1 = c)) (decide (v.1.1 < r ∧ v.2.1 = c)) := by
-  have padj := grid_adj.mp hadj
-  unfold stepCross stepVert
-  rcases padj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hne1 : u.1 ≠ v.1 := fun heq => by have := congr_arg Fin.val heq; omega
-    have h2v : u.2.1 = v.2.1 := congr_arg Fin.val h2
-    simp only [hne1, false_and, and_false, decide_false, Bool.bne_false, h2v]
-    by_cases hvc : v.2.1 = c
-    · simp only [hvc, and_true, true_and]
-      by_cases hur : u.1.1 < r <;> by_cases hvr : v.1.1 < r <;>
-        by_cases he : (u.1.1 + 1 = r ∧ v.1.1 = r) ∨ (v.1.1 + 1 = r ∧ u.1.1 = r) <;>
-        simp [hur, hvr, he] <;> omega
-    · simp [hvc]
-  · have hne2 : u.2.1 ≠ v.2.1 := by omega
-    have hsv : decide (u.2.1 = c ∧ v.2.1 = c ∧
-        ((u.1.1 + 1 = r ∧ v.1.1 = r) ∨ (v.1.1 + 1 = r ∧ u.1.1 = r))) = false := by
-      rw [decide_eq_false_iff_not]; omega
-    rw [hsv, Bool.bne_false, h2]
-    by_cases hvr : v.1.1 < r
-    · simp only [hvr, true_and]
-      rcases h1 with huv | hvu
-      · have hd1 : decide ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c)) = decide (v.2.1 = c) := by
-          rw [decide_eq_decide]; omega
-        have hd2 : decide ((u.2.1 + 1 = c + 1 ∧ v.2.1 = c + 1) ∨ (v.2.1 + 1 = c + 1 ∧ u.2.1 = c + 1)) = decide (u.2.1 = c) := by
-          rw [decide_eq_decide]; omega
-        rw [hd1, hd2]
-        generalize decide (u.2.1 = c) = b1
-        generalize decide (v.2.1 = c) = b2
-        cases b1 <;> cases b2 <;> rfl
-      · have hd1 : decide ((u.2.1 + 1 = c ∧ v.2.1 = c) ∨ (v.2.1 + 1 = c ∧ u.2.1 = c)) = decide (u.2.1 = c) := by
-          rw [decide_eq_decide]; omega
-        have hd2 : decide ((u.2.1 + 1 = c + 1 ∧ v.2.1 = c + 1) ∨ (v.2.1 + 1 = c + 1 ∧ u.2.1 = c + 1)) = decide (v.2.1 = c) := by
-          rw [decide_eq_decide]; omega
-        rw [hd1, hd2]
-    · simp [hvr]
-
-lemma walk_box_parity {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b) (r c : ℕ) :
-    bne (bne (walkCross w r c) (walkCross w r (c + 1))) (walkVert w r c) =
-      bne (decide (a.1.1 < r ∧ a.2.1 = c)) (decide (b.1.1 < r ∧ b.2.1 = c)) := by
+lemma wf_mem {n : ℕ} {f : Fin n × Fin n → Fin n × Fin n → Bool} {e : Sym2 (Fin n × Fin n)}
+    (hf : ∀ u v, f u v = decide (s(u, v) = e)) {a b : Fin n × Fin n} (w : (grid n).Walk a b)
+    (hnd : w.edges.Nodup) : wf f w = decide (e ∈ w.edges) := by
   induction w with
-  | nil => simp [walkCross, walkVert]
-  | @cons u v u3 hadj rest ih =>
-    simp only [walkCross, walkVert]
-    have hst := step_box_parity hadj r c
-    have h_alg : ∀ s1 w1 s2 w2 sv wv : Bool,
-        bne (bne (bne s1 w1) (bne s2 w2)) (bne sv wv) =
-          bne (bne (bne s1 s2) sv) (bne (bne w1 w2) wv) := by
-      intro s1 w1 s2 w2 sv wv
-      cases s1 <;> cases w1 <;> cases s2 <;> cases w2 <;> cases sv <;> cases wv <;> rfl
-    rw [h_alg, hst, ih]
-    generalize decide (u.1.1 < r ∧ u.2.1 = c) = b1
-    generalize decide (v.1.1 < r ∧ v.2.1 = c) = b2
-    generalize decide (u3.1.1 < r ∧ u3.2.1 = c) = b3
-    cases b1 <;> cases b2 <;> cases b3 <;> rfl
-
-lemma walkHoriz_eq_mem_edges {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b)
-    (hnd : w.edges.Nodup) (r c : ℕ) (hr : r < n) (hc1 : 1 ≤ c) (hc2 : c < n) :
-    walkHoriz w r c =
-      decide (s((⟨r, hr⟩, ⟨c - 1, by omega⟩), (⟨r, hr⟩, ⟨c, hc2⟩)) ∈ w.edges) := by
-  have hstep : ∀ u v : Fin n × Fin n,
-      stepHoriz u v r c = decide (s(u, v) = s((⟨r, hr⟩, ⟨c - 1, by omega⟩), (⟨r, hr⟩, ⟨c, hc2⟩))) := by
-    intro u v
-    unfold stepHoriz
-    rw [decide_eq_decide]
-    simp only [Sym2.eq_iff, Prod.ext_iff, Fin.ext_iff]
-    omega
-  induction w with
-  | nil => simp [walkHoriz]
+  | nil => simp [wf]
   | @cons u z _ _ rest ih =>
     simp only [SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnd
-    rw [SimpleGraph.Walk.edges_cons, walkHoriz, hstep u z, ih hnd.2]
-    let e0 : Sym2 (Fin n × Fin n) := s((⟨r, hr⟩, ⟨c - 1, by omega⟩), (⟨r, hr⟩, ⟨c, hc2⟩))
-    change bne (decide (s(u, z) = e0)) (decide (e0 ∈ rest.edges)) = decide (e0 ∈ s(u, z) :: rest.edges)
-    by_cases heq : s(u, z) = e0
-    · have hn : e0 ∉ rest.edges := heq ▸ hnd.1; simp [heq, hn]
-    · have hne : e0 ≠ s(u, z) := Ne.symm heq; simp [heq, hne]
+    rw [wf, hf, ih hnd.2]
+    by_cases heq : s(u, z) = e
+    · subst heq; simp [hnd.1]
+    · simp [heq, Ne.symm heq]
 
-lemma walkVert_eq_mem_edges {n : ℕ} {a b : Fin n × Fin n} (w : (grid n).Walk a b)
-    (hnd : w.edges.Nodup) (r c : ℕ) (hr1 : 1 ≤ r) (hr2 : r < n) (hc : c < n) :
-    walkVert w r c =
-      decide (s((⟨r - 1, by omega⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩)) ∈ w.edges) := by
-  have hstep : ∀ u v : Fin n × Fin n,
-      stepVert u v r c = decide (s(u, v) = s((⟨r - 1, by omega⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩))) := by
-    intro u v
-    unfold stepVert
-    rw [decide_eq_decide]
-    simp only [Sym2.eq_iff, Prod.ext_iff, Fin.ext_iff]
-    omega
-  induction w with
-  | nil => simp [walkVert]
-  | @cons u z _ _ rest ih =>
-    simp only [SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnd
-    rw [SimpleGraph.Walk.edges_cons, walkVert, hstep u z, ih hnd.2]
-    let e0 : Sym2 (Fin n × Fin n) := s((⟨r - 1, by omega⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩))
-    change bne (decide (s(u, z) = e0)) (decide (e0 ∈ rest.edges)) = decide (e0 ∈ s(u, z) :: rest.edges)
-    by_cases heq : s(u, z) = e0
-    · have hn : e0 ∉ rest.edges := heq ▸ hnd.1; simp [heq, hn]
-    · have hne : e0 ≠ s(u, z) := Ne.symm heq; simp [heq, hne]
+lemma stepCross_n_row {n : ℕ} {u v : Fin n × Fin n} (hadj : (grid n).Adj u v) (c : ℕ) :
+    stepCross n c u v = bne (decide (c ≤ u.2.1)) (decide (c ≤ v.2.1)) := by
+  have := u.1.2
+  rcases grid_adj.mp hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [stepCross, Fin.ext_iff, h2] at * <;> grind
 
 abbrev Corner (n : ℕ) := Fin (n + 1) × Fin (n + 1)
 
 def chi {n : ℕ} {s t : Fin n × Fin n} (p : (grid n).Walk s t) (w : Corner n) : Bool :=
-  bne (decide (w.2.1 = 0 ∧ 0 < w.1.1)) (walkCross p w.1.1 w.2.1)
+  bne (decide (w.2.1 = 0 ∧ 0 < w.1.1)) (wf (stepCross w.1.1 w.2.1) p)
 
 lemma chi_top {n : ℕ} {s t : Fin n × Fin n} (p : (grid n).Walk s t) (c : Fin (n + 1)) :
     chi p (⟨0, Nat.succ_pos n⟩, c) = false := by
-  simp [chi, walkCross_zero_row]
+  simp [chi, wf_false (n := n) (f := stepCross 0 c) (fun u v _ => by simp [stepCross])]
 
 lemma chi_right {n : ℕ} {s t : Fin n × Fin n} (p : (grid n).Walk s t)
     (r : Fin (n + 1)) (_hr : r.1 < n) :
     chi p (r, ⟨n, Nat.lt_succ_self n⟩) = false := by
   have hn0 : n ≠ 0 := by omega
-  simp [chi, hn0, walkCross_n_col]
+  simp [chi, hn0, wf_false (n := n) (f := stepCross r n) (fun u v _ => by have := u.2.2; have := v.2.2; simp [stepCross]; omega)]
 
 lemma chi_left {n : ℕ} {s t : Fin n × Fin n} (p : (grid n).Walk s t)
     (r : Fin (n + 1)) (hr : 1 ≤ r.1) :
     chi p (r, ⟨0, Nat.succ_pos n⟩) = true := by
   have hr0 : 0 < r.1 := by omega
-  simp [chi, hr0, walkCross_zero_col]
+  simp [chi, hr0, wf_false (n := n) (f := stepCross r 0) (fun u v _ => by simp [stepCross])]
 
 lemma chi_bot {n : ℕ} (hn : 2 ≤ n) (p : (grid n).Walk (⟨0, by omega⟩, ⟨0, by omega⟩)
     (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩)) (c : Fin (n + 1)) (hc : c.1 < n) :
@@ -1486,58 +1271,32 @@ lemma chi_bot {n : ℕ} (hn : 2 ≤ n) (p : (grid n).Walk (⟨0, by omega⟩, �
   · have hc_eq : c = ⟨0, Nat.succ_pos n⟩ := Fin.ext hc0
     rw [hc_eq]
     exact chi_left p ⟨n, Nat.lt_succ_self n⟩ (by dsimp; omega)
-  · unfold chi
-    have h1 : decide (c.1 = 0 ∧ 0 < n) = false := by simp [hc0]
-    rw [h1, Bool.false_bne, walkCross_n_row]
-    have h2 : ¬ (c.1 ≤ 0) := by omega
-    have h3 : c.1 ≤ n - 1 := by omega
-    simp [h2, h3]
+  · simp [chi, hc0, wf_tele (fun u => decide (c.1 ≤ u.2.1)) (fun u v h => stepCross_n_row h c.1)]
+    omega
 
 lemma chi_vert_step {n : ℕ} (_hn : 2 ≤ n)
     (p : (grid n).Walk (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩))
     (hp : p.IsPath) (r c : ℕ) (hr : r < n) (hc1 : 1 ≤ c) (hc2 : c < n) :
     bne (chi p (⟨r, by omega⟩, ⟨c, by omega⟩)) (chi p (⟨r + 1, by omega⟩, ⟨c, by omega⟩)) =
       decide (s((⟨r, hr⟩, ⟨c - 1, by omega⟩), (⟨r, hr⟩, ⟨c, hc2⟩)) ∈ p.edges) := by
-  unfold chi
   have hc0 : c ≠ 0 := by omega
-  simp only [hc0, false_and, decide_false, Bool.false_bne]
-  rw [walkCross_diff_row, walkHoriz_eq_mem_edges p hp.edges_nodup r c hr hc1 hc2]
+  simp only [chi, hc0, false_and, decide_false, Bool.false_bne]
+  rw [wf_bne]
+  exact wf_mem (fun u v => by simp [stepCross, Prod.ext_iff, Fin.ext_iff]; grind) p hp.edges_nodup
 
 lemma chi_horiz_step {n : ℕ} (_hn : 2 ≤ n)
     (p : (grid n).Walk (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩))
     (hp : p.IsPath) (r c : ℕ) (hr1 : 1 ≤ r) (hr2 : r < n) (hc : c < n) :
     bne (chi p (⟨r, by omega⟩, ⟨c, by omega⟩)) (chi p (⟨r, by omega⟩, ⟨c + 1, by omega⟩)) =
       decide (s((⟨r - 1, by omega⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩)) ∈ p.edges) := by
-  unfold chi
-  have hbox := walk_box_parity p r c
-  rw [walkVert_eq_mem_edges p hp.edges_nodup r c hr1 hr2 hc] at hbox
-  have hr0 : 0 < r := by omega
-  have hnr : ¬ (n - 1 < r) := by omega
-  simp only [hr0, true_and, hnr, false_and, decide_false, Bool.bne_false] at hbox
-  have hc1 : c + 1 ≠ 0 := by omega
-  simp only [hc1, decide_false, Bool.false_bne, hr0, and_true]
-  generalize walkCross p r c = wc1 at hbox ⊢
-  generalize walkCross p r (c + 1) = wc2 at hbox ⊢
-  generalize decide (s((⟨r - 1, _⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩)) ∈ p.edges) = ed at hbox ⊢
-  have heq_c : decide (c = 0) = decide (0 = c) := by
-    rw [decide_eq_decide]; omega
-  rw [heq_c]
-  generalize decide (0 = c) = c0 at hbox ⊢
-  cases wc1 <;> cases wc2 <;> cases ed <;> cases c0 <;> simp at hbox ⊢
-
-lemma edges_mem_support {n : ℕ} {a b x y : Fin n × Fin n}
-    (w : (grid n).Walk a b) (h : s(x, y) ∈ w.edges) :
-    x ∈ w.support ∧ y ∈ w.support := by
-  induction w with
-  | nil => simp at h
-  | @cons u v _ _ rest ih =>
-    simp only [SimpleGraph.Walk.edges_cons, List.mem_cons, SimpleGraph.Walk.support_cons] at h ⊢
-    rcases h with heq | hrest
-    · rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨Or.inl rfl, Or.inr rest.start_mem_support⟩
-      · exact ⟨Or.inr rest.start_mem_support, Or.inl rfl⟩
-    · obtain ⟨hx, hy⟩ := ih hrest
-      exact ⟨Or.inr hx, Or.inr hy⟩
+  have hbox := wf_tele (f := fun u v => bne (bne (stepCross r c u v) (stepCross r (c + 1) u v))
+    (decide (s(u, v) = s((⟨r - 1, by omega⟩, ⟨c, hc⟩), (⟨r, hr2⟩, ⟨c, hc⟩))))) (fun u => decide (u.1.1 < r ∧ u.2.1 = c)) (fun u v h => ?_) p
+  · rw [← wf_bne, ← wf_bne, wf_mem (fun _ _ => rfl) p hp.edges_nodup] at hbox
+    simp only [chi]
+    have : 0 < r := by omega
+    have : ¬ (n - 1 < r) := by omega
+    revert hbox; cases wf (stepCross r c) p <;> cases wf (stepCross r (c + 1)) p <;> grind
+  rcases grid_adj.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [stepCross, Prod.ext_iff, Fin.ext_iff, h2] at h2 ⊢ <;> grind
 
 lemma chi_cell_const {n : ℕ} (hn : 2 ≤ n)
     (p : (grid n).Walk (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩))
@@ -1559,7 +1318,7 @@ lemma chi_cell_const {n : ℕ} (hn : 2 ≤ n)
     · have hstep := chi_horiz_step hn p hp q.1.1 q.2.1 (by omega) q.1.2 q.2.2
       have hnot : s((⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, q.2.2⟩), (⟨q.1.1, q.1.2⟩, ⟨q.2.1, q.2.2⟩)) ∉ p.edges := by
         intro hm
-        have := (edges_mem_support p hm).2
+        have := p.snd_mem_support_of_mem_edges hm
         have heq : (⟨q.1.1, q.1.2⟩, ⟨q.2.1, q.2.2⟩) = q := by ext <;> rfl
         rw [heq] at this; exact hq this
       simp only [hnot, decide_false, bne_eq_false_iff_eq] at hstep
@@ -1575,7 +1334,7 @@ lemma chi_cell_const {n : ℕ} (hn : 2 ≤ n)
     · have hstep := chi_vert_step hn p hp q.1.1 q.2.1 q.1.2 (by omega) q.2.2
       have hnot : s((⟨q.1.1, q.1.2⟩, ⟨q.2.1 - 1, by omega⟩), (⟨q.1.1, q.1.2⟩, ⟨q.2.1, q.2.2⟩)) ∉ p.edges := by
         intro hm
-        have := (edges_mem_support p hm).2
+        have := p.snd_mem_support_of_mem_edges hm
         have heq : (⟨q.1.1, q.1.2⟩, ⟨q.2.1, q.2.2⟩) = q := by ext <;> rfl
         rw [heq] at this; exact hq this
       simp only [hnot, decide_false, bne_eq_false_iff_eq] at hstep
@@ -1591,7 +1350,7 @@ lemma chi_cell_const {n : ℕ} (hn : 2 ≤ n)
     · have hstep := chi_horiz_step hn p hp (q.1.1 + 1) q.2.1 (by omega) (by omega) q.2.2
       have hnot : s((⟨q.1.1 + 1 - 1, by omega⟩, ⟨q.2.1, q.2.2⟩), (⟨q.1.1 + 1, by omega⟩, ⟨q.2.1, q.2.2⟩)) ∉ p.edges := by
         intro hm
-        have := (edges_mem_support p hm).1
+        have := p.fst_mem_support_of_mem_edges hm
         have heq : (⟨q.1.1 + 1 - 1, by omega⟩, ⟨q.2.1, q.2.2⟩) = q := by ext <;> simp
         rw [heq] at this; exact hq this
       simp only [hnot, decide_false, bne_eq_false_iff_eq] at hstep
@@ -1603,87 +1362,23 @@ inductive ReachesV {V : Type*} (adj : V → V → Bool) : V → V → Prop
   | refl (u : V) : ReachesV adj u u
   | step {u v w : V} : adj u v = true → ReachesV adj v w → ReachesV adj u w
 
-lemma reachesV_trans {V : Type*} {adj : V → V → Bool} {a b c : V}
-    (h1 : ReachesV adj a b) (h2 : ReachesV adj b c) : ReachesV adj a c := by
-  induction h1 with
-  | refl => exact h2
-  | step hab _ ih => exact ReachesV.step hab (ih h2)
-
-lemma reachesV_symm {V : Type*} {adj : V → V → Bool}
-    (hsym : ∀ u v, adj u v = adj v u) {a b : V}
-    (h : ReachesV adj a b) : ReachesV adj b a := by
-  induction h with
-  | refl => exact ReachesV.refl _
-  | @step u v _ huv _ ih =>
-    exact reachesV_trans ih (ReachesV.step (by rw [hsym]; exact huv) (ReachesV.refl _))
-
 lemma even_graph_two_odd_reaches {V : Type*} [Fintype V] [DecidableEq V]
-    (idx : V → ℕ) (hidx : Function.Injective idx)
     (adj : V → V → Bool) (hirr : ∀ u, adj u u = false) (hsym : ∀ u v, adj u v = adj v u)
     (a b : V)
     (ha_odd : (Finset.univ.filter (fun w => adj a w = true)).card % 2 = 1)
     (h_even : ∀ v : V, v ≠ a → v ≠ b → (Finset.univ.filter (fun w => adj v w = true)).card % 2 = 0) :
-    ReachesV adj a b := by
+    ReachesV adj b a := by
   classical
   by_contra hnot
-  let C : Finset V := Finset.univ.filter (fun v => ReachesV adj a v)
-  have haC : a ∈ C := Finset.mem_filter.mpr ⟨Finset.mem_univ a, ReachesV.refl a⟩
-  have hbC : b ∉ C := fun hb => hnot (Finset.mem_filter.mp hb).2
-  have hclosed : ∀ u ∈ C, Finset.univ.filter (fun w => adj u w = true) =
-      C.filter (fun w => adj u w = true) := by
-    intro u hu
-    have hreach_u := (Finset.mem_filter.mp hu).2
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, C]
-    constructor
-    · intro hadj
-      exact ⟨reachesV_trans hreach_u (ReachesV.step hadj (ReachesV.refl w)), hadj⟩
-    · intro h; exact h.2
-  have hsum_odd : (∑ u ∈ C, (C.filter (fun w => adj u w = true)).card) % 2 = 1 := by
-    rw [← Finset.add_sum_erase C _ haC, ← hclosed a haC]
-    have hrest_even : (∑ u ∈ C.erase a, (C.filter (fun w => adj u w = true)).card) % 2 = 0 := by
-      apply Nat.dvd_iff_mod_eq_zero.mp
-      apply Finset.dvd_sum
-      intro u hu
-      obtain ⟨hua, huC⟩ := Finset.mem_erase.mp hu
-      have hub : u ≠ b := fun h => hbC (h ▸ huC)
-      rw [← hclosed u huC]
-      exact Nat.dvd_iff_mod_eq_zero.mpr (h_even u hua hub)
-    omega
-  let P : Finset (V × V) := (C ×ˢ C).filter (fun p => adj p.1 p.2 = true)
-  have hP_sum : P.card = ∑ u ∈ C, (C.filter (fun w => adj u w = true)).card := by
-    simp only [P, Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
-  let Plt := P.filter (fun p => idx p.1 < idx p.2)
-  let Pgt := P.filter (fun p => idx p.2 < idx p.1)
-  have hP_union : P = Plt ∪ Pgt := by
-    ext ⟨u, v⟩
-    simp only [Finset.mem_union, Finset.mem_filter, Plt, Pgt]
-    constructor
-    · intro hp
-      have huv : u ≠ v := fun heq => by subst heq; simp [P, hirr] at hp
-      have hidx_ne : idx u ≠ idx v := fun h => huv (hidx h)
-      rcases Nat.lt_or_gt_of_ne hidx_ne with h1 | h2
-      · exact Or.inl ⟨hp, h1⟩
-      · exact Or.inr ⟨hp, h2⟩
-    · rintro (⟨hp, _⟩ | ⟨hp, _⟩) <;> exact hp
-  have hP_disj : Disjoint Plt Pgt := by
-    rw [Finset.disjoint_left]
-    intro p h1 h2
-    rw [Finset.mem_filter] at h1 h2; omega
-  have hPgt_eq : Pgt = Plt.image Prod.swap := by
-    ext ⟨u, v⟩
-    simp only [Pgt, Plt, P, Finset.mem_filter, Finset.mem_product, Finset.mem_image, Prod.exists]
-    constructor
-    · rintro ⟨⟨⟨hu, hv⟩, hadj⟩, hlt⟩
-      exact ⟨v, u, ⟨⟨⟨hv, hu⟩, by rw [hsym]; exact hadj⟩, hlt⟩, rfl⟩
-    · rintro ⟨x, y, ⟨⟨⟨hx, hy⟩, hadj⟩, hlt⟩, heq⟩
-      cases heq
-      exact ⟨⟨⟨hy, hx⟩, by rw [hsym]; exact hadj⟩, hlt⟩
-  have hswap_inj : Function.Injective (@Prod.swap V V) := Prod.swap_injective
-  have hP_even : P.card % 2 = 0 := by
-    rw [hP_union, Finset.card_union_of_disjoint hP_disj, hPgt_eq, Finset.card_image_of_injective _ hswap_inj]
-    omega
-  omega
+  let G : SimpleGraph V := ⟨fun u v => adj u v ∧ ReachesV adj u a,
+    ⟨fun u v h => ⟨hsym u v ▸ h.1, .step (hsym u v ▸ h.1) h.2⟩⟩, ⟨fun u h => by simp [hirr] at h⟩⟩
+  have := G.even_card_odd_degree_vertices
+  rw [show Finset.univ.filter (fun v => Odd (G.degree v)) = {a} by
+    ext v
+    rw [Finset.mem_filter, ← G.card_neighborFinset_eq_degree, G.neighborFinset_eq_filter]
+    by_cases hv : ReachesV adj v a <;> by_cases hva : v = a <;> simp_all [G, Nat.odd_iff]
+    exacts [h_even v hva fun h => hnot (h ▸ hv), hv (.refl _)]] at this
+  simp at this
 
 -- Boundary dual graph bdryAdj using Nat coordinates!
 def inCellSet {n : ℕ} (A : Finset (Fin n × Fin n)) (r c : ℤ) : Bool :=
@@ -2092,7 +1787,8 @@ lemma diffChi_iff {n : ℕ} (hn : 2 ≤ n)
         s(u, v) ∈ p.edges → bne (decide (u ∈ A)) (decide (v ∈ A)) = true → s(u, v) = e0 := by
       intro u v hadj hmem hsep
       by_contra hne
-      obtain ⟨hu_sup, hv_sup⟩ := edges_mem_support p hmem
+      have hu_sup := p.fst_mem_support_of_mem_edges hmem
+      have hv_sup := p.snd_mem_support_of_mem_edges hmem
       have huS : u ∉ S := hp_disj u hu_sup
       have hvS : v ∉ S := hp_disj v hv_sup
       have hadj' : (subGraphAvoid n S e0).Adj u v := subGraphAvoid_adj.mpr ⟨hadj, huS, hvS, hne⟩
@@ -2269,19 +1965,6 @@ lemma bridge_corners_covered {n : ℕ} (hn : 4 ≤ n)
   classical
   let c00 : Corner n := (⟨0, by omega⟩, ⟨0, by omega⟩)
   let c10 : Corner n := (⟨1, by omega⟩, ⟨0, by omega⟩)
-  let idx : Corner n → ℕ := fun w => w.1.1 * (n + 1) + w.2.1
-  have hidx : Function.Injective idx := by
-    have hmul : ∀ x y r1 r2 : ℕ, r1 < n + 1 → x < y → x * (n + 1) + r1 < y * (n + 1) + r2 := by
-      intro x y r1 r2 hr1 hxy
-      have h1 : (x + 1) * (n + 1) ≤ y * (n + 1) := Nat.mul_le_mul_right (n + 1) hxy
-      rw [Nat.add_mul, Nat.one_mul] at h1
-      omega
-    intro a b hab
-    dsimp [idx] at hab
-    rcases lt_trichotomy a.1.1 b.1.1 with hlt | heq | hgt
-    · exfalso; have := hmul a.1.1 b.1.1 a.2.1 b.2.1 a.2.2 hlt; omega
-    · ext; exact heq; rw [heq] at hab; omega
-    · exfalso; have := hmul b.1.1 a.1.1 b.2.1 a.2.1 b.2.2 hgt; omega
   have hdiff_iff := diffChi_iff (by omega) hs hp hp_disj hp_uniq he0 hwU_chi hwL_chi
     hA_def hbd_e0 he0_horiz he0_vert
   let sameAdj : Corner n → Corner n → Bool := fun w1 w2 => bdryAdj A w1 w2 && (chi p w1 == chi p w2)
@@ -2349,7 +2032,7 @@ lemma bridge_corners_covered {n : ℕ} (hn : 4 ≤ n)
         intro z _; simp [adj0, hv_t]
       rw [hset]; simp
   have hreachU : ReachesV adj0 wU c00 :=
-    reachesV_symm hadj0_sym (even_graph_two_odd_reaches idx hidx adj0 hadj0_irr hadj0_sym c00 wU hc00_odd hadj0_even)
+    even_graph_two_odd_reaches adj0 hadj0_irr hadj0_sym c00 wU hc00_odd hadj0_even
   have hwalkU : ∀ w z : Corner n, ReachesV adj0 w z → z = c00 → (1 ≤ w.2.1 ∧ w.1.1 < n) →
       w.1.1 = 0 ∨ w.2.1 = n ∨ covBy (cornerToNZ w) KU := by
     intro w z hr
@@ -2432,7 +2115,7 @@ lemma bridge_corners_covered {n : ℕ} (hn : 4 ≤ n)
             intro z _; simp [adj1, hv_f]
           rw [hset]; simp
       have hreachL : ReachesV adj1 wL c10 :=
-        reachesV_symm hadj1_sym (even_graph_two_odd_reaches idx hidx adj1 hadj1_irr hadj1_sym c10 wL hc10_odd hadj1_even)
+        even_graph_two_odd_reaches adj1 hadj1_irr hadj1_sym c10 wL hc10_odd hadj1_even
       have hwalkL : ∀ w z : Corner n, ReachesV adj1 w z → z = c10 → (1 ≤ w.1.1 ∧ w.2.1 < n) →
           w.2.1 = 0 ∨ w.1.1 = n ∨ covBy (cornerToNZ w) KL := by
         intro w z hr
@@ -2791,128 +2474,49 @@ lemma monoWalk_append {n : ℕ} {u v z : Fin n × Fin n}
   | nil => simpa [MonoWalk] using h2
   | @cons a b c _ rest ih => exact ⟨h1.1, ih w2 h1.2 h2⟩
 
-lemma mem_support_append {n : ℕ} {u v z x : Fin n × Fin n}
-    (w1 : (grid n).Walk u v) (w2 : (grid n).Walk v z)
-    (hx : x ∈ (w1.append w2).support) : x ∈ w1.support ∨ x ∈ w2.support := by
-  induction w1 with
-  | nil => exact Or.inr (by simpa using hx)
-  | @cons a b _ h rest ih =>
-    change x ∈ (SimpleGraph.Walk.cons h (rest.append w2)).support at hx
-    rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hx
-    rcases hx with rfl | hrest
-    · exact Or.inl List.mem_cons_self
-    · rcases ih w2 hrest with h1 | h2
-      · exact Or.inl (List.mem_cons_of_mem a h1)
-      · exact Or.inr h2
+lemma two_paths {n : ℕ} {s t : Fin n × Fin n} {S T : Finset (Fin n × Fin n)}
+    (huniq : UniquePath n S s t) (hS : S ⊆ T) (w1 w2 : (grid n).Walk s t)
+    (h : w1.support.Nodup ∧ w2.support.Nodup ∧ (∀ v ∈ w1.support, v ∉ T ∨ v = s ∨ v = t) ∧
+      (∀ v ∈ w2.support, v ∉ T ∨ v = s ∨ v = t) ∧ w1.support ≠ w2.support) : False := by
+  obtain ⟨hs, ht, p, -, hu⟩ := huniq
+  have k (w : (grid n).Walk s t) (h1 : w.support.Nodup) (h3 : ∀ v ∈ w.support, v ∉ T ∨ v = s ∨ v = t) :=
+    hu w ⟨w.isPath_def.2 h1, fun v hv hvS => by rcases h3 v hv with h | rfl | rfl; exacts [h (hS hvS), hs hvS, ht hvS]⟩
+  exact h.2.2.2.2 (congrArg _ ((k w1 h.1 h.2.2.1).trans (k w2 h.2.1 h.2.2.2.1).symm))
 
--- Lower bound for n = 2: 1 <= S.card
 lemma lower_bound_n2 {S : Finset (Fin 2 × Fin 2)}
     (huniq : UniquePath 2 S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨1, by omega⟩, ⟨1, by omega⟩)) :
     1 ≤ S.card := by
   by_contra hlt
-  have hS : S = ∅ := Finset.card_eq_zero.mp (by omega)
-  subst hS
-  obtain ⟨_, _, p, _, hp_uniq⟩ := huniq
-  let w1 : (grid 2).Walk (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨1, by omega⟩, ⟨1, by omega⟩) :=
-    .cons (stepRight 0 0 (by omega) (by omega))
-      (.cons (stepDown 0 1 (by omega) (by omega)) .nil)
-  let w2 : (grid 2).Walk (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨1, by omega⟩, ⟨1, by omega⟩) :=
-    .cons (stepDown 0 0 (by omega) (by omega))
-      (.cons (stepRight 1 0 (by omega) (by omega)) .nil)
-  have hw1 : w1 = p := hp_uniq w1 ⟨monoWalk_isPath ⟨by dsimp; omega, ⟨by dsimp; omega, trivial⟩⟩, by simp⟩
-  have hw2 : w2 = p := hp_uniq w2 ⟨monoWalk_isPath ⟨by dsimp; omega, ⟨by dsimp; omega, trivial⟩⟩, by simp⟩
-  have heq : w1.support = w2.support := congr_arg SimpleGraph.Walk.support (hw1.trans hw2.symm)
-  simp [w1, w2] at heq
+  exact two_paths huniq (T := ∅) (by simp_all)
+    (.cons (stepRight 0 0 (by decide) (by decide)) (.cons (stepDown 0 1 (by decide) (by decide)) .nil))
+    (.cons (stepDown 0 0 (by decide) (by decide)) (.cons (stepRight 1 0 (by decide) (by decide)) .nil)) (by decide)
 
--- Lower bound for n = 3: 2 <= S.card
+def w3T : (grid 3).Walk (⟨0, by decide⟩, ⟨0, by decide⟩) (⟨2, by decide⟩, ⟨2, by decide⟩) :=
+  .cons (stepRight 0 0 (by decide) (by decide)) (.cons (stepRight 0 1 (by decide) (by decide))
+    (.cons (stepDown 0 2 (by decide) (by decide)) (.cons (stepDown 1 2 (by decide) (by decide)) .nil)))
+
+def w3B : (grid 3).Walk (⟨0, by decide⟩, ⟨0, by decide⟩) (⟨2, by decide⟩, ⟨2, by decide⟩) :=
+  .cons (stepDown 0 0 (by decide) (by decide)) (.cons (stepDown 1 0 (by decide) (by decide))
+    (.cons (stepRight 2 0 (by decide) (by decide)) (.cons (stepRight 2 1 (by decide) (by decide)) .nil)))
+
+def w3M : (grid 3).Walk (⟨0, by decide⟩, ⟨0, by decide⟩) (⟨2, by decide⟩, ⟨2, by decide⟩) :=
+  .cons (stepRight 0 0 (by decide) (by decide)) (.cons (stepDown 0 1 (by decide) (by decide))
+    (.cons (stepRight 1 1 (by decide) (by decide)) (.cons (stepDown 1 2 (by decide) (by decide)) .nil)))
+
+def w3M' : (grid 3).Walk (⟨0, by decide⟩, ⟨0, by decide⟩) (⟨2, by decide⟩, ⟨2, by decide⟩) :=
+  .cons (stepDown 0 0 (by decide) (by decide)) (.cons (stepRight 1 0 (by decide) (by decide))
+    (.cons (stepDown 1 1 (by decide) (by decide)) (.cons (stepRight 2 1 (by decide) (by decide)) .nil)))
+
 lemma lower_bound_n3 {S : Finset (Fin 3 × Fin 3)}
     (huniq : UniquePath 3 S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨2, by omega⟩, ⟨2, by omega⟩)) :
     2 ≤ S.card := by
   by_contra hlt
-  have hcard : S.card ≤ 1 := by omega
-  obtain ⟨hs, ht, p, _, hp_uniq⟩ := huniq
-  let u00 : Fin 3 × Fin 3 := (⟨0, by omega⟩, ⟨0, by omega⟩)
-  let u01 : Fin 3 × Fin 3 := (⟨0, by omega⟩, ⟨1, by omega⟩)
-  let u02 : Fin 3 × Fin 3 := (⟨0, by omega⟩, ⟨2, by omega⟩)
-  let u10 : Fin 3 × Fin 3 := (⟨1, by omega⟩, ⟨0, by omega⟩)
-  let u11 : Fin 3 × Fin 3 := (⟨1, by omega⟩, ⟨1, by omega⟩)
-  let u12 : Fin 3 × Fin 3 := (⟨1, by omega⟩, ⟨2, by omega⟩)
-  let u20 : Fin 3 × Fin 3 := (⟨2, by omega⟩, ⟨0, by omega⟩)
-  let u21 : Fin 3 × Fin 3 := (⟨2, by omega⟩, ⟨1, by omega⟩)
-  let u22 : Fin 3 × Fin 3 := (⟨2, by omega⟩, ⟨2, by omega⟩)
-  let pTop : (grid 3).Walk u00 u22 :=
-    .cons (stepRight 0 0 (by omega) (by omega))
-      (.cons (stepRight 0 1 (by omega) (by omega))
-        (.cons (stepDown 0 2 (by omega) (by omega))
-          (.cons (stepDown 1 2 (by omega) (by omega)) .nil)))
-  let pBot : (grid 3).Walk u00 u22 :=
-    .cons (stepDown 0 0 (by omega) (by omega))
-      (.cons (stepDown 1 0 (by omega) (by omega))
-        (.cons (stepRight 2 0 (by omega) (by omega))
-          (.cons (stepRight 2 1 (by omega) (by omega)) .nil)))
-  let pMid1 : (grid 3).Walk u00 u22 :=
-    .cons (stepRight 0 0 (by omega) (by omega))
-      (.cons (stepDown 0 1 (by omega) (by omega))
-        (.cons (stepRight 1 1 (by omega) (by omega))
-          (.cons (stepDown 1 2 (by omega) (by omega)) .nil)))
-  let pMid3 : (grid 3).Walk u00 u22 :=
-    .cons (stepDown 0 0 (by omega) (by omega))
-      (.cons (stepRight 1 0 (by omega) (by omega))
-        (.cons (stepDown 1 1 (by omega) (by omega))
-          (.cons (stepRight 2 1 (by omega) (by omega)) .nil)))
-  have hpTop : pTop.IsPath := monoWalk_isPath ⟨by dsimp [u00]; omega, ⟨by dsimp; omega, ⟨by dsimp; omega, ⟨by dsimp [u22]; omega, trivial⟩⟩⟩⟩
-  have hpBot : pBot.IsPath := monoWalk_isPath ⟨by dsimp [u00]; omega, ⟨by dsimp; omega, ⟨by dsimp; omega, ⟨by dsimp [u22]; omega, trivial⟩⟩⟩⟩
-  have hpMid1 : pMid1.IsPath := monoWalk_isPath ⟨by dsimp [u00]; omega, ⟨by dsimp; omega, ⟨by dsimp; omega, ⟨by dsimp [u22]; omega, trivial⟩⟩⟩⟩
-  have hpMid3 : pMid3.IsPath := monoWalk_isPath ⟨by dsimp [u00]; omega, ⟨by dsimp; omega, ⟨by dsimp; omega, ⟨by dsimp [u22]; omega, trivial⟩⟩⟩⟩
-  have huniq_mem : ∀ x y : Fin 3 × Fin 3, x ∈ S → y ≠ x → y ∉ S := by
-    intro x y hx hyx hyS
-    exact hyx (Finset.card_le_one.mp hcard y hyS x hx)
-  by_cases h11 : u11 ∈ S
-  · have h01 : u01 ∉ S := huniq_mem u11 u01 h11 (by dsimp [u01, u11]; decide)
-    have h02 : u02 ∉ S := huniq_mem u11 u02 h11 (by dsimp [u02, u11]; decide)
-    have h12 : u12 ∉ S := huniq_mem u11 u12 h11 (by dsimp [u12, u11]; decide)
-    have h10 : u10 ∉ S := huniq_mem u11 u10 h11 (by dsimp [u10, u11]; decide)
-    have h20 : u20 ∉ S := huniq_mem u11 u20 h11 (by dsimp [u20, u11]; decide)
-    have h21 : u21 ∉ S := huniq_mem u11 u21 h11 (by dsimp [u21, u11]; decide)
-    have e1 : pTop = p := hp_uniq pTop ⟨hpTop, by
-      simp only [pTop, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-      rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-    have e2 : pBot = p := hp_uniq pBot ⟨hpBot, by
-      simp only [pBot, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-      rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-    have heq := congr_arg SimpleGraph.Walk.support (e1.trans e2.symm)
-    simp [pTop, pBot] at heq
-  · by_cases hb : u10 ∈ S ∨ u20 ∈ S ∨ u21 ∈ S
-    · have htop_disj : u01 ∉ S ∧ u02 ∉ S ∧ u12 ∉ S := by
-        rcases hb with hx | hx | hx
-        · exact ⟨huniq_mem u10 u01 hx (by dsimp [u10, u01]; decide),
-                 huniq_mem u10 u02 hx (by dsimp [u10, u02]; decide),
-                 huniq_mem u10 u12 hx (by dsimp [u10, u12]; decide)⟩
-        · exact ⟨huniq_mem u20 u01 hx (by dsimp [u20, u01]; decide),
-                 huniq_mem u20 u02 hx (by dsimp [u20, u02]; decide),
-                 huniq_mem u20 u12 hx (by dsimp [u20, u12]; decide)⟩
-        · exact ⟨huniq_mem u21 u01 hx (by dsimp [u21, u01]; decide),
-                 huniq_mem u21 u02 hx (by dsimp [u21, u02]; decide),
-                 huniq_mem u21 u12 hx (by dsimp [u21, u12]; decide)⟩
-      obtain ⟨h01, h02, h12⟩ := htop_disj
-      have e1 : pTop = p := hp_uniq pTop ⟨hpTop, by
-        simp only [pTop, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-        rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-      have e2 : pMid1 = p := hp_uniq pMid1 ⟨hpMid1, by
-        simp only [pMid1, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-        rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-      have heq := congr_arg SimpleGraph.Walk.support (e1.trans e2.symm)
-      simp [pTop, pMid1] at heq
-    · simp only [not_or] at hb
-      obtain ⟨h10, h20, h21⟩ := hb
-      have e1 : pBot = p := hp_uniq pBot ⟨hpBot, by
-        simp only [pBot, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-        rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-      have e2 : pMid3 = p := hp_uniq pMid3 ⟨hpMid3, by
-        simp only [pMid3, SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
-        rintro v (rfl | rfl | rfl | rfl | rfl) <;> assumption⟩
-      have heq := congr_arg SimpleGraph.Walk.support (e1.trans e2.symm)
-      simp [pBot, pMid3] at heq
+  obtain ⟨x, hx⟩ := Finset.card_le_one_iff_subset_singleton.mp (by omega : S.card ≤ 1)
+  fin_cases x
+  all_goals first
+    | exact two_paths huniq hx w3T w3B (by decide)
+    | exact two_paths huniq hx w3T w3M (by decide)
+    | exact two_paths huniq hx w3B w3M' (by decide)
 
 -- Top-Right Boundary Walk and General Uniqueness Machinery
 def horizWalk (n : ℕ) (hn : 2 ≤ n) (c : ℕ) (hc : c < n) :
@@ -2991,7 +2595,7 @@ lemma trWalk_isPath (n : ℕ) (hn : 2 ≤ n) : (trWalk n hn).IsPath :=
 lemma trWalk_support_tr (n : ℕ) (hn : 2 ≤ n) :
     ∀ z ∈ (trWalk n hn).support, z.1.1 = 0 ∨ z.2.1 = n - 1 := by
   intro z hz
-  rcases mem_support_append _ _ hz with h1 | h2
+  rcases (SimpleGraph.Walk.mem_support_append_iff _ _).1 hz with h1 | h2
   · exact Or.inl (horizWalk_support_top n hn 0 (by omega) z h1)
   · exact Or.inr (vertWalk_support_right n hn 0 (by omega) z h2)
 
@@ -3141,109 +2745,19 @@ lemma uniquePath_of_tr_forced {n : ℕ} (hn : 2 ≤ n) (S : Finset (Fin n × Fin
       (hforce q hq_path hq_disj) (trWalk_support_tr n hn)
       (fun z _ => by dsimp; omega) (fun z _ => by dsimp; omega)
 
-lemma upper_bound_n2 :
-    ∃ S : Finset (Fin 2 × Fin 2), S.card = 1 ∧
-      UniquePath 2 S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨1, by omega⟩, ⟨1, by omega⟩) := by
-  let S : Finset (Fin 2 × Fin 2) := {(⟨1, by omega⟩, ⟨0, by omega⟩)}
-  refine ⟨S, rfl, uniquePath_of_tr_forced (by omega) S ?_ ?_⟩
-  · intro z hz; simp [S] at hz; subst hz; dsimp; omega
-  · intro q _ hq_disj z hz
-    have hzS : z ∉ S := hq_disj z hz
-    have := z.1.2; have := z.2.2
-    by_contra hnot
-    apply hzS
-    simp only [S, Finset.mem_singleton]
-    ext <;> dsimp <;> omega
-
-lemma upper_bound_n3 :
-    ∃ S : Finset (Fin 3 × Fin 3), S.card = 2 ∧
-      UniquePath 3 S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨2, by omega⟩, ⟨2, by omega⟩) := by
-  let S : Finset (Fin 3 × Fin 3) := {(⟨1, by omega⟩, ⟨0, by omega⟩), (⟨1, by omega⟩, ⟨1, by omega⟩)}
-  refine ⟨S, by decide, uniquePath_of_tr_forced (by omega) S ?_ ?_⟩
-  · intro z hz
-    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl <;> (dsimp; omega)
-  · intro q hq_path hq_disj
-    let O : Fin 3 × Fin 3 → Prop := fun z => 1 ≤ z.1.1 ∧ z.2.1 ≤ 1 ∧ z ∉ S
-    have hno := walk_avoids_ocean q hq_path O (by dsimp [O]; omega) ?_
-    · intro z hz
-      have hzO := hno z hz
-      have hzS := hq_disj z hz
-      have := z.2.2
-      by_contra hnot
-      exact hzO ⟨by omega, by omega, hzS⟩
-    · intro u v hu hv hadj hnu hvO
-      have huS := hq_disj u hu
-      have hu_tr : u.1.1 = 0 ∨ u.2.1 = 2 := by
-        have := u.2.2
-        by_contra hnot
-        exact hnu ⟨by omega, by omega, huS⟩
-      obtain ⟨hv1, hv2, hvS⟩ := hvO
-      have hv_not1 : v.1.1 ≠ 1 := by
-        intro h1
-        apply hvS
-        simp only [S, Finset.mem_insert, Finset.mem_singleton]
-        by_cases hc0 : v.2.1 = 0
-        · left; ext; exact h1; exact hc0
-        · right; ext; exact h1; (dsimp; omega)
-      rcases grid_adj.mp hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have h2v := congr_arg Fin.val h2
-        have := u.1.2; have := v.1.2
-        ext <;> dsimp <;> omega
-      · have h2v := congr_arg Fin.val h2
-        have := u.1.2; have := v.1.2
-        ext <;> dsimp <;> omega
-
-lemma upper_bound_n4 :
-    ∃ S : Finset (Fin 4 × Fin 4), S.card = 4 ∧
-      UniquePath 4 S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨3, by omega⟩, ⟨3, by omega⟩) := by
-  let S : Finset (Fin 4 × Fin 4) := {
-    (⟨1, by omega⟩, ⟨0, by omega⟩),
-    (⟨1, by omega⟩, ⟨1, by omega⟩),
-    (⟨1, by omega⟩, ⟨2, by omega⟩),
-    (⟨2, by omega⟩, ⟨2, by omega⟩)
-  }
-  refine ⟨S, by decide, uniquePath_of_tr_forced (by omega) S ?_ ?_⟩
-  · intro z hz
-    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl | rfl | rfl <;> (dsimp; omega)
-  · intro q hq_path hq_disj
-    let O : Fin 4 × Fin 4 → Prop := fun z => 1 ≤ z.1.1 ∧ z.2.1 ≤ 2 ∧ z ∉ S
-    have hno := walk_avoids_ocean q hq_path O (by dsimp [O]; omega) ?_
-    · intro z hz
-      have hzO := hno z hz
-      have hzS := hq_disj z hz
-      have := z.2.2
-      by_contra hnot
-      exact hzO ⟨by omega, by omega, hzS⟩
-    · intro u v hu hv hadj hnu hvO
-      have huS := hq_disj u hu
-      have hu_tr : u.1.1 = 0 ∨ u.2.1 = 3 := by
-        have := u.2.2
-        by_contra hnot
-        exact hnu ⟨by omega, by omega, huS⟩
-      obtain ⟨hv1, hv2, hvS⟩ := hvO
-      have hv_not1 : v.1.1 ≠ 1 := by
-        intro h1
-        apply hvS
-        simp only [S, Finset.mem_insert, Finset.mem_singleton]
-        by_cases hc0 : v.2.1 = 0
-        · left; ext; exact h1; exact hc0
-        · by_cases hc1 : v.2.1 = 1
-          · right; left; ext; exact h1; exact hc1
-          · right; right; left; ext; exact h1; (dsimp; omega)
-      have hv_not22 : ¬ (v.1.1 = 2 ∧ v.2.1 = 2) := by
-        rintro ⟨hr2, hc2⟩
-        apply hvS
-        simp only [S, Finset.mem_insert, Finset.mem_singleton]
-        right; right; right; ext; exact hr2; exact hc2
-      rcases grid_adj.mp hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have h2v := congr_arg Fin.val h2
-        have := u.1.2; have := v.1.2
-        ext <;> dsimp <;> omega
-      · have h2v := congr_arg Fin.val h2
-        have := u.1.2; have := v.1.2
-        ext <;> dsimp <;> omega
+lemma upper_bound_small (n : ℕ) (hn : 2 ≤ n) (h4 : n ≤ 4) :
+    ∃ S : Finset (Fin n × Fin n), S.card = f n ∧
+      UniquePath n S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩) := by
+  refine ⟨Finset.univ.filter fun z : Fin n × Fin n => (z.1.1 = 1 ∨ 2 ≤ z.1.1 ∧ z.1.1 ≤ n - 2 ∧ z.2.1 = n - 2) ∧ z.2.1 ≤ n - 2,
+    ?_, uniquePath_of_tr_forced hn _ (fun z hz => by simp at hz; omega) fun q hq hd z hz => ?_⟩
+  · interval_cases n <;> decide +kernel
+  · have := walk_avoids_ocean q hq (fun z => 1 ≤ z.1.1 ∧ z.2.1 ≤ n - 2) (by simp) ?_ z hz
+    · have := z.2.2; omega
+    intro u v hu hv hadj h1 h2
+    have := hd u hu; have := hd v hv
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at *
+    have := u.2.2
+    rcases grid_adj.mp hadj with ⟨h, e⟩ | ⟨h, e⟩ <;> rw [Fin.ext_iff] at e <;> ext <;> simp <;> omega
 
 lemma upper_bound_ge5 (n : ℕ) (hn : 5 ≤ n) :
     ∃ S : Finset (Fin n × Fin n), S.card = 2 * n - 5 ∧
@@ -3356,16 +2870,10 @@ lemma upper_bound_ge5 (n : ℕ) (hn : 5 ≤ n) :
 theorem upper_bound (n : ℕ) (hn : 2 ≤ n) :
     ∃ S : Finset (Fin n × Fin n), S.card = f n ∧
       UniquePath n S (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨n - 1, by omega⟩, ⟨n - 1, by omega⟩) := by
-  by_cases h2 : n = 2
-  · subst h2; simpa [f] using upper_bound_n2
-  · by_cases h3 : n = 3
-    · subst h3; simpa [f] using upper_bound_n3
-    · by_cases h4 : n = 4
-      · subst h4; simpa [f] using upper_bound_n4
-      · have h5 : 5 ≤ n := by omega
-        have hf : f n = 2 * n - 5 := by unfold f; simp [h2, h3, h4]
-        rw [hf]
-        exact upper_bound_ge5 n h5
+  by_cases h4 : n ≤ 4
+  · exact upper_bound_small n hn h4
+  · rw [show f n = 2 * n - 5 by unfold f; split_ifs <;> omega]
+    exact upper_bound_ge5 n (by omega)
 
 
 end Mo499752Part3
