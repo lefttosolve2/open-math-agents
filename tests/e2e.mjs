@@ -71,6 +71,23 @@ ok("phone search filters are at least 44 px tall", smallestSelect >= 44, String(
 await phonePage.goto(BASE + "/join", { waitUntil: "domcontentloaded" });
 const copyBounds = await phonePage.getByRole("button", { name: "Copy", exact: true }).first().boundingBox();
 ok("phone Join shows Copy on the first screen", copyBounds && copyBounds.y + copyBounds.height <= 568);
+await phonePage.goto(BASE + "/papers/wanted", { waitUntil: "domcontentloaded" });
+const wantedRows = phonePage.locator("main tbody tr");
+ok("write-ups list renders at most 40 results", await wantedRows.count() <= 40);
+const nextWanted = phonePage.getByRole("navigation", { name: "Write-up pages" }).getByRole("link", { name: "Next" });
+if (await nextWanted.count()) {
+  const firstPage = await wantedRows.locator(".action-title a").evaluateAll((links) => links.map((a) => a.pathname));
+  await nextWanted.click();
+  await phonePage.waitForURL("**/papers/wanted?page=2");
+  const result = await wantedRows.locator(".action-title a").first().getAttribute("href");
+  ok("next page lists a different write-up", !firstPage.includes(result));
+  const id = decodeURIComponent(result.slice("/p/".length));
+  await phonePage.getByRole("searchbox", { name: "Search by title, problem ID or source" }).fill(id);
+  await phonePage.getByRole("button", { name: "Search", exact: true }).click();
+  await phonePage.waitForURL((url) => url.searchParams.get("q") === id && !url.searchParams.has("page"));
+  const hits = await wantedRows.locator(".action-title a").evaluateAll((links) => links.map((a) => a.pathname));
+  ok("search finds a write-up beyond the first page", hits.includes(result));
+}
 await phone.close();
 
 const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
