@@ -1,0 +1,4 @@
+import OMAReductions.R_Erdos101_erdos_101_R1_H2_R4_H2_R1_H1_R1
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R4_H2_R1_H1_R1.H2 :=
+  OMA.R_Erdos101_erdos_101_R1_H2_R4_H2_R1_H1_R1.degree_of_common_multiple
