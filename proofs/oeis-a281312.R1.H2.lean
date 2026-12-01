@@ -13,128 +13,128 @@ theorem OMA.solution : OMA.R_oeis_a281312_R1.H2 := by
   · exact iff_of_false (by norm_num) (by decide)
   · exact iff_of_false (by norm_num) (by decide)
   · exact iff_of_true (by norm_num) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 3 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 5 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 7 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 13 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 17 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 19 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 47) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 233) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 31 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 223) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 13367) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 431) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2351) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 6361) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 179951) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 61 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 193707721) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 228479) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 439) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2687) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 167) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 89 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 11447) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7432339208719) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2550183799) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 107 (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 745988807) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3391) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) (by norm_num) (by norm_num) (by norm_num)) (by decide)
-  · exact iff_of_true (lucas_lehmer_sufficiency 127 (by norm_num) (by norm_num)) (by decide)
+  · refine iff_of_true (lucas_lehmer_sufficiency 3 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 5 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 7 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 13 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 17 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 19 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 47) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 233) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 31 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 223) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 13367) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 431) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2351) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 6361) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 179951) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 61 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 193707721) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 228479) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 439) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2687) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 167) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 89 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 11447) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7432339208719) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 2550183799) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 107 ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 745988807) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3391) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 127) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 23) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 7) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 31) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_false (Nat.not_prime_of_dvd_of_lt (m := 3) ?_ ?_ ?_) (by decide) <;> norm_num
+  · refine iff_of_true (lucas_lehmer_sufficiency 127 ?_ ?_) (by decide) <;> norm_num
