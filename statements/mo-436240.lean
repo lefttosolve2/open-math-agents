@@ -14,10 +14,22 @@ answers the first question affirmatively: with `A` topologised by the operator n
 σ-field), each `a ↦ λ_{k+1,a}` is measurable.
 
 The source also asks a second question, whether the eigenvectors `Φ_a` can be chosen so that the maps
-`a ↦ φ_{k,a}` are measurable. That question is not part of this statement: it quantifies over the
-choice of an orthonormal basis, and stating it faithfully would require adding an infinite-dimensional
-or countably-indexed structure on `H` that the source does not impose (for a finite-dimensional `H`
-an orthonormal basis cannot be indexed by `ℕ`).
+`a ↦ φ_{k,a}` are measurable. That question is not part of this statement. The reason is a difference
+in quantifier pattern, not a missing structure on `H` (separability does supply a countable orthonormal
+basis, and in dimension `d` one can index by `Fin d`): the first question asks that a *function*
+`a ↦ λ_{k,a}`, already determined by `a`, be measurable, whereas the second asks for the existence of a
+measurable *selection* out of a multivalued map — an eigenbasis of `a` is determined only up to sign and
+up to a unitary reordering inside each eigenspace, so "the" eigenvectors are not a function of `a` at all
+before one commits to a choice. Stating it would need a measurable space of orthonormal bases on `H` and
+a measurable selection principle, and the source fixes no convention for either.
+
+One hypothesis needs the reviewer's decision: "positive". In a real Hilbert space `⟨a x, x⟩ ≥ 0` does
+not imply that `a` is self-adjoint (for complex scalars it does), and the source invokes the spectral
+theorem to produce the eigenbasis, which needs self-adjointness; so `main` includes self-adjointness in
+`IsPositiveCompactOp`. The source's intent is therefore the self-adjoint case, but formally the class
+`A` is then smaller than the literal reading of "positive, compact", so this is an added hypothesis and
+the assertion is the weaker one on a smaller domain; a reviewer should confirm that this is the intended
+reading.
 
 Conventions:
 * `H` ranges over complete real inner product spaces with a countable dense subset
