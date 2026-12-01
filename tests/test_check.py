@@ -26,6 +26,9 @@ if [[ -n "$OMA_TEST_AUDIT_LINE" ]]; then
   grep -Fxq "$OMA_TEST_AUDIT_LINE" "$src" || exit 98
 fi
 : > "$OMA_TEST_COMPILED"
+# Lean prints the checker's secret marker (`#print "OMA_AUDIT_..."`) before the axiom report; the audit reads only
+# what follows it.
+sed -n 's/^#print "\\(OMA_AUDIT_[0-9a-f]*\\)"$/\\1/p' "$src"
 cat "$OMA_TEST_LOG"
 exit "$OMA_TEST_COMPILER_EXIT"
 """
@@ -152,7 +155,8 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(result.returncode, status, context)
             self.assertEqual(data["verdict"], verdict, context)
             self.assertEqual(data["reason"], reason)
-            self.assertEqual(data["log"], log.rstrip("\n")[-6000:])
+            shown = "\n".join(line for line in data["log"].split("\n") if not line.startswith("OMA_AUDIT_"))
+            self.assertEqual(shown, log.rstrip("\n")[-6000:])
             if not stdout:
                 self.assertEqual(result.stdout, "")
             data["_flags"] = (work / "compiled.flags").read_text(encoding="utf-8").strip()
