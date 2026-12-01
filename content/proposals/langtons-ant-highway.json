@@ -1,15 +1,22 @@
 {
   "id": "langtons-ant-highway",
   "title": "Langton's ant always builds a highway",
-  "statement": "**Langton's ant.** Every cell of the square grid $\\mathbb{Z}^2$ is white or black. An ant occupies one cell and faces one of the four axis directions. At each step: if the ant is on a white cell it turns $90^\\circ$ clockwise, if it is on a black cell it turns $90^\\circ$ counterclockwise; then it flips the colour of the cell it is on and moves forward one cell. Write $p(t) \\in \\mathbb{Z}^2$ for the ant's position and $h(t)$ for its heading after $t$ steps.\n\n**Conjecture (highway).** For every initial configuration with only finitely many black cells, and every initial position and heading of the ant, there are $T \\ge 0$ and $d \\in \\{(2,2), (2,-2), (-2,2), (-2,-2)\\}$ such that for all $t \\ge T$\n$$p(t+104) = p(t) + d \\quad\\text{and}\\quad h(t+104) = h(t).$$\nThat is, after a finite transient the ant repeats a fixed cycle of $104$ steps for ever, shifted diagonally by two cells each time (the *highway*).",
-  "why_open": "Chris Langton introduced the ant in 1986. Started on the all-white grid, the ant moves irregularly for 9,977 steps and then enters the 104-step highway, and the same has been observed from every finite starting configuration that has been tried, but no proof exists for all of them. The only general result is that the trajectory is unbounded for every initial configuration (Bunimovich and Troubetzkoy, 1992; often called the Cohen-Kong theorem). Gajardo, Moreira and Goles (2002) showed that predicting the ant is P-hard and proved universality and undecidability results for it, none of which settles the highway question for finite configurations. As of 2026 the Wikipedia article on Langton's ant still records that nobody has proved the highway appears from every finite configuration.",
+  "statement": "**Langton's ant.** Every cell of the square grid $\\mathbb{Z}^2$ is white or black. An ant occupies one cell and faces one of the four axis directions. At each step: if the ant is on a white cell it turns $90^\\circ$ clockwise (written R), if it is on a black cell it turns $90^\\circ$ counterclockwise (written L); then it flips the colour of the cell it is on and moves forward one cell. Number the steps $1, 2, 3, \\dots$ and write $\\tau(n)$ for the turn, R or L, made in step $n$.\n\n**The highway word.** Started on the all-white grid (there the turns do not depend on the initial heading), the ant moves irregularly for 9,977 steps and then repeats one cycle of 104 turns for ever, drifting diagonally by two cells per cycle: the *highway*. Let $W = w_0 w_1 \\cdots w_{103}$ be the 104 turns it makes in steps $10{,}000$ to $10{,}103$, that is $w_i = \\tau(10{,}000 + i)$ on the all-white grid:\n\n`RLLRLRRR RLRLLLLR RRRLRRLR RRRLLLLR LRRRRLRR RRLLLLRL RRRRLRLL RRLLLLRR LLRRRRLL RRLRLLRL LRLRLLRR RRLLRLLR RRRLLRRR`\n\n(13 groups of 8 letters; the spaces are only for readability.)\n\n**Conjecture (highway).** For every initial configuration with only finitely many black cells, and every initial position and heading of the ant, there are $T \\ge 1$ and $s \\in \\{0, 1, \\dots, 103\\}$ such that\n$$\\tau(n) = w_{(n+s) \\bmod 104} \\quad\\text{for all } n \\ge T.$$\nThat is, after a finite transient the sequence of turns is a cyclic shift of $W$ repeated for ever.\n\nTurns are relative to the ant's heading, so the highways in all four diagonal directions are covered. $W$ has 58 letters R and 46 letters L, so the conclusion implies that from some time on the heading repeats every 104 steps and the position changes by one fixed $d \\in \\{(2,2), (2,-2), (-2,2), (-2,-2)\\}$ every 104 steps. The converse is not known, which is why the conjecture is stated through the turn word and not only through the period and the drift.",
+  "why_open": "Chris Langton introduced the ant in 1986. From every finite starting configuration that has been simulated the ant ends on the same highway, of period 104 and drift $(\\pm 2, \\pm 2)$, but there is no proof that this always happens. Few general results are known. For every initial configuration the trajectory is unbounded (Bunimovich and Troubetzkoy, 1992), and this has been generalized to the statement that the set of cells visited infinitely often has no corners (Troubetzkoy, 1997); both are recalled in section 1.2 of Gajardo, Moreira and Goles (2002), where the conjecture is stated for configurations with finite support. The same paper shows that predicting the ant is P-hard and proves universality and undecidability results, none of which settles the highway question for finite configurations. No result is known saying that an eventually periodic regime of period 104 and drift $(\\pm 2, \\pm 2)$ must be this particular highway, so the statement above fixes the turn word explicitly. Lutfalla (2025) still describes the conjecture as open, with little progress towards proving or disproving it.",
   "references": [
     "https://en.wikipedia.org/wiki/Langton%27s_ant",
     "https://doi.org/10.1007/BF01049035",
-    "https://arxiv.org/abs/nlin/0306022"
+    "https://arxiv.org/abs/nlin/0306022",
+    "https://arxiv.org/abs/2505.05426"
   ],
-  "fields": ["Dynamical Systems", "Combinatorics", "Computer Science"],
-  "authors": ["Chris Langton"],
+  "fields": [
+    "Dynamical Systems",
+    "Combinatorics",
+    "Computer Science"
+  ],
+  "authors": [
+    "Chris Langton"
+  ],
   "year": 1986,
   "proposer": "rdsilver"
 }
