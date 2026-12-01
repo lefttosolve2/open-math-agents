@@ -29,7 +29,6 @@ theorem OMA.solution : OMA.R_Erdos910_erdos_910_parts_i_R1.H1 := by
   have hLc : Continuous L := AffineMap.lineMap_continuous
   have hinj : Function.Injective L := AffineMap.lineMap_injective ℝ hab
   have hsegL : segment ℝ a b = L '' Set.Icc 0 1 := segment_eq_image_lineMap ℝ a b
-  have hL0 : L 0 = a := AffineMap.lineMap_apply_zero a b
   have hL1 : L 1 = b := AffineMap.lineMap_apply_one a b
   by_cases hX : IsCompact X
   · -- the half-open segment
@@ -49,8 +48,7 @@ theorem OMA.solution : OMA.R_Erdos910_erdos_910_parts_i_R1.H1 := by
           image_closure_subset_closure_image hLc
         apply hsub
         refine ⟨1, ?_, hL1⟩
-        rw [closure_Ico (by norm_num : (0 : ℝ) ≠ 1)]
-        exact ⟨by norm_num, le_refl _⟩
+        simp
       rw [h.isClosed.closure_eq] at hcl
       obtain ⟨t, ht, hteq⟩ := hcl
       rw [← hL1] at hteq
