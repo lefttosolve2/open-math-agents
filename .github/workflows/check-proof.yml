@@ -127,13 +127,16 @@ jobs:
       - name: Imports an external library?
         if: steps.lint.outputs.ok == '1'
         id: extlib
-        run: python3 -I -c 'import json;print("name=" + (json.load(open("/tmp/lint.json")).get("extlib") or ""))' >> "$GITHUB_OUTPUT"
+        run: |
+          python3 -I -c 'import json;print("name=" + (json.load(open("/tmp/lint.json")).get("extlib") or ""))' >> "$GITHUB_OUTPUT"
+          libs="$(grep -E '^library ' tools/external_libs.txt || true)"
+          echo "key=oma-extlib-v2-${{ steps.fc.outputs.commit }}-$(printf '%s' "$libs" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         if: steps.extlib.outputs.name != ''
         continue-on-error: true
         with:
           path: /mnt/oma/fc/.lake/packages/.oma-extlib
-          key: oma-extlib-v1-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/external_libs.txt') }}
+          key: ${{ steps.extlib.outputs.key }}
       - name: Compile and audit axioms
         if: steps.lint.outputs.ok == '1'
         env:

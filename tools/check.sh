@@ -52,9 +52,16 @@ HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 EXTLIB="$(python3 -I -c 'import json,sys;print(json.loads(sys.argv[1]).get("extlib") or "")' "$LINT")"
 if [ -n "$EXTLIB" ]; then
   EXTDIR="$FC/.lake/packages/.oma-extlib/$EXTLIB"
-  EXTWANT="$(awk -v m="$EXTLIB" '{ sub(/#.*/, "") } $1 == "library" && $2 == m && NF == 6 { print $4; exit }' "$ROOT/tools/external_libs.txt")"
-  if [ -z "$EXTWANT" ] || [ "$(cat "$EXTDIR/COMMIT" 2>/dev/null)" != "$EXTWANT" ] || [ ! -f "$EXTDIR/lib/$EXTLIB.olean" ]; then
+  read -r EXTWANT EXTTC EXTML < <(awk -v m="$EXTLIB" '{ sub(/#.*/, "") } $1 == "library" && $2 == m && NF == 8 { print $4, $7, $8; exit }' "$ROOT/tools/external_libs.txt") || true
+  if [ -z "${EXTWANT:-}" ] || [ "$(cat "$EXTDIR/COMMIT" 2>/dev/null)" != "$EXTWANT" ] || [ ! -f "$EXTDIR/lib/$EXTLIB.olean" ]; then
     emit fault "external library $EXTLIB is not installed at the commit in tools/external_libs.txt (run tools/extlib.sh)"; exit 2
+  fi
+  # .olean files load only under the Lean and Mathlib they were built with. After a pin change the import would fail
+  # and read as "does not compile": a fault instead, until the library is rebuilt for the new pin.
+  FCTC="$(tr -d '[:space:]' < "$FC/lean-toolchain" 2>/dev/null || true)"
+  FCML="$(python3 -I -c 'import json,sys;print(next((p.get("rev","") for p in json.load(open(sys.argv[1])).get("packages",[]) if p.get("name")=="mathlib"),""))' "$FC/lake-manifest.json" 2>/dev/null || true)"
+  if [ "$EXTTC" != "$FCTC" ] || [ "$EXTML" != "$FCML" ] || [ "$(cat "$EXTDIR/PIN" 2>/dev/null)" != "$EXTTC $EXTML" ]; then
+    emit fault "external library $EXTLIB was built for Lean $EXTTC and Mathlib $EXTML, but the pin is $FCTC and $FCML (rebuild it for this pin)"; exit 2
   fi
   export LEAN_PATH="$EXTDIR/lib${LEAN_PATH:+:$LEAN_PATH}"
 fi

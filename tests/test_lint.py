@@ -228,7 +228,8 @@ lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(seconda
 EXT_PROOF = f"import {P['module']}\nimport TestLib\n\ntheorem OMA.solution : type_of% @{P['decl']} := by\n  exact?\n"
 lint(PF, EXT_PROOF, False, "only Mathlib imports", "extlib: no list, the import is refused")
 EXT_LIST = test_tools / "external_libs.txt"
-LIB_LINE = f"library TestLib https://example.invalid/lib {'1' * 40} https://example.invalid/lib.tar.zst {'0' * 64}\n"
+LIB_LINE = (f"library TestLib https://example.invalid/lib {'1' * 40} https://example.invalid/lib.tar.zst {'0' * 64} "
+            f"leanprover/lean4:v0 {'2' * 40}\n")
 EXT_LIST.write_text(LIB_LINE + f"allow {P['id']} TestLib  # fixture\n", encoding="utf-8")
 ext = lint(PF, EXT_PROOF, True, name="extlib: a listed proof may import its library")
 if ext.get("extlib") != "TestLib":

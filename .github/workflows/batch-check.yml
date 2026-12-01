@@ -117,13 +117,6 @@ jobs:
         if: steps.pinned_cache.outputs.cache-hit == 'true'
         continue-on-error: true
         run: cp -a /mnt/oma/fc-pinned-build/. "$OMA_FC/.lake/build/"
-      # External libraries a listed proof may import (tools/external_libs.txt). They sit under .lake/packages, which the
-      # sandbox mounts read-only; on a miss the proofs that import one get a fault from tools/check.sh.
-      - uses: actions/cache/restore@v4
-        continue-on-error: true
-        with:
-          path: /mnt/oma/fc/.lake/packages/.oma-extlib
-          key: oma-extlib-v1-${{ steps.fc.outputs.commit }}-${{ hashFiles('tools/external_libs.txt') }}
       - uses: actions/download-artifact@v4
         with:
           name: bcensus

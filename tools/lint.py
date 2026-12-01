@@ -379,15 +379,16 @@ if ftype == "statement":
 elif not imports or imports[0] != want_import:
     errors.append(f"first line must be: {want_import}")
 # A proof listed in tools/external_libs.txt ("allow <proof id> <Module>", with a "library <Module> ..." line in the
-# same file) may also import that one module: a prebuilt library of a result that is kernel-checked elsewhere (e.g.
-# the Riemann hypothesis). Only that exact line, only for that proof file; the check is otherwise the same.
+# same file) may also import that one module: a prebuilt Lean library that the maintainers chose to trust (its
+# compiled files run during the check, so it is trusted code, like Mathlib). Only that exact line, only for that
+# proof file; the check is otherwise the same.
 extlib = None
 if ftype in ("proof", "step"):
     try:
         _libs, _allowed = set(), None
         for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "external_libs.txt"), encoding="utf-8"):
             f = line.split("#", 1)[0].split()
-            if len(f) == 6 and f[0] == "library":
+            if len(f) == 8 and f[0] == "library":
                 _libs.add(f[1])
             elif len(f) == 3 and f[0] == "allow" and f[1] == pid:
                 _allowed = f[2]

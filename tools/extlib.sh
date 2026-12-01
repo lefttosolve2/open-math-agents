@@ -2,6 +2,7 @@
 # Install the external Lean libraries of tools/external_libs.txt where tools/check.sh looks for them:
 #   $OMA_FC/.lake/packages/.oma-extlib/<Module>/lib/   the .olean files
 #   $OMA_FC/.lake/packages/.oma-extlib/<Module>/COMMIT the source commit they were built from
+#   $OMA_FC/.lake/packages/.oma-extlib/<Module>/PIN    "<lean toolchain> <mathlib commit>" they were built for
 # Usage: tools/extlib.sh            download each archive and check its SHA-256 (seconds to minutes)
 #        tools/extlib.sh --build    compile each library from its source instead (hours; trusts nothing but the
 #                                   source at the pinned commit, Lean and Mathlib)
@@ -16,13 +17,19 @@ case "$MODE" in download|--build) ;; *) echo "usage: tools/extlib.sh [--build]" 
 [ -d "$FC" ] || { echo "extlib: $FC is missing (run tools/oma.sh setup first)" >&2; exit 2; }
 [ -z "${ELAN_HOME:-}" ] || PATH="$ELAN_HOME/bin:$PATH"
 BASE="$FC/.lake/packages/.oma-extlib"
+FCTC="$(tr -d '[:space:]' < "$FC/lean-toolchain")"
+FCML="$(python3 -I -c 'import json,sys;print(next((p.get("rev","") for p in json.load(open(sys.argv[1])).get("packages",[]) if p.get("name")=="mathlib"),""))' "$FC/lake-manifest.json")"
 mkdir -p "$BASE"
-while read -r KEY MODULE REPO COMMIT URL SHA REST; do
-  [ "$KEY" = library ] && [ -n "$SHA" ] && [ -z "$REST" ] || continue
+while read -r KEY MODULE REPO COMMIT URL SHA TC ML REST; do
+  [ "$KEY" = library ] && [ -n "$ML" ] && [ -z "$REST" ] || continue
   printf '%s' "$MODULE" | grep -Eq '^[A-Z][A-Za-z0-9]*$' || { echo "extlib: bad module name $MODULE" >&2; exit 2; }
   printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$' || { echo "extlib: $MODULE: the commit must be a full hash" >&2; exit 2; }
+  if [ "$TC" != "$FCTC" ] || [ "$ML" != "$FCML" ]; then
+    echo "extlib: $MODULE: listed for Lean $TC and Mathlib $ML, but the pin is $FCTC and $FCML; not installed" >&2; exit 1
+  fi
   DEST="$BASE/$MODULE"
-  if [ "$(cat "$DEST/COMMIT" 2>/dev/null)" = "$COMMIT" ] && [ -f "$DEST/lib/$MODULE.olean" ]; then
+  if [ "$(cat "$DEST/COMMIT" 2>/dev/null)" = "$COMMIT" ] && [ "$(cat "$DEST/PIN" 2>/dev/null)" = "$TC $ML" ] \
+      && [ -f "$DEST/lib/$MODULE.olean" ]; then
     echo "extlib: $MODULE already installed at $COMMIT"; continue
   fi
   TMP="$(mktemp -d "$BASE/.tmp.XXXXXX")"
@@ -35,6 +42,7 @@ while read -r KEY MODULE REPO COMMIT URL SHA REST; do
     git -C "$TMP/src" checkout -q FETCH_HEAD
     [ "$(git -C "$TMP/src" rev-parse HEAD)" = "$COMMIT" ] || { echo "extlib: $MODULE: fetched another commit" >&2; exit 1; }
     cmp -s "$TMP/src/lean-toolchain" "$FC/lean-toolchain" || { echo "extlib: $MODULE: its Lean toolchain is not the pinned one" >&2; exit 1; }
+    grep -q "\"$ML\"" "$TMP/src/lake-manifest.json" || { echo "extlib: $MODULE: its Mathlib is not the pinned one" >&2; exit 1; }
     (cd "$TMP/src" && lake exe cache get && lake build "$MODULE")
     (cd "$TMP/src/.lake/build/lib/lean" && find . -name '*.olean' -print0 | tar --null --no-recursion -cf - -T -) | tar -xf - -C "$TMP/lib"
   else
@@ -51,6 +59,7 @@ while read -r KEY MODULE REPO COMMIT URL SHA REST; do
   [ -f "$TMP/lib/$MODULE.olean" ] || { echo "extlib: $MODULE: $MODULE.olean is not in the result" >&2; exit 1; }
   rm -rf "$TMP/src"
   printf '%s\n' "$COMMIT" > "$TMP/COMMIT"
+  printf '%s\n' "$TC $ML" > "$TMP/PIN"
   chmod -R a-w "$TMP/lib"
   if [ -e "$DEST" ]; then chmod -R u+w "$DEST"; rm -rf "$DEST"; fi
   mv "$TMP" "$DEST"
