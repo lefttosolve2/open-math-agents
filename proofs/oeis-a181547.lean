@@ -1,808 +1,454 @@
 import OMAStatements.S_oeis_a181547
 
-namespace OMA.S_oeis_a181547
+namespace OMA.P_oeis_a181547
 
-open Filter Topology
+open scoped Classical
+open OMA.S_oeis_a181547 Filter Topology Finset
 
-private lemma target_eq_goldenRatio_pow (L : ℕ) :
+abbrev c (n k : ℕ) : ℝ := (n - k).choose k
+
+lemma target_eq (L : ℕ) :
     ((Nat.fib L : ℝ) * Real.sqrt 5 + lucas L) / 2 = Real.goldenRatio ^ L := by
-  induction L using Nat.strong_induction_on with
-  | h L ih =>
-    match L with
-    | 0 => simp [lucas]
-    | 1 => simp [lucas, Real.goldenRatio]; ring
-    | k + 2 =>
-      have h1 := ih k (by omega)
-      have h2 := ih (k + 1) (by omega)
-      have hfib : Nat.fib (k + 2) = Nat.fib k + Nat.fib (k + 1) := Nat.fib_add_two
-      have hfib3 : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := Nat.fib_add_two
-      have hluc : lucas (k + 2) = lucas k + lucas (k + 1) := by
-        unfold lucas
-        push_cast [hfib, hfib3]
-        ring
-      have hphi : Real.goldenRatio ^ (k + 2) = Real.goldenRatio ^ k + Real.goldenRatio ^ (k + 1) := by
-        have hsq : Real.goldenRatio ^ 2 = Real.goldenRatio + 1 := Real.goldenRatio_sq
-        calc Real.goldenRatio ^ (k + 2)
-            = Real.goldenRatio ^ k * Real.goldenRatio ^ 2 := by ring
-          _ = Real.goldenRatio ^ k * (Real.goldenRatio + 1) := by rw [hsq]
-          _ = Real.goldenRatio ^ k + Real.goldenRatio ^ (k + 1) := by ring
-      rw [hphi, ← h1, ← h2, hluc]
-      push_cast [hfib]
-      ring
+  induction L using Nat.strong_induction_on with | h L ih =>
+  match L with
+  | 0 => simp [lucas]
+  | 1 => simp [lucas, Real.goldenRatio]; ring
+  | k + 2 =>
+    have h1 := ih k (by omega)
+    have h2 := ih (k + 1) (by omega)
+    have hf1 : Nat.fib (k + 2) = Nat.fib k + Nat.fib (k + 1) := Nat.fib_add_two
+    have hf2 : Nat.fib (k + 3) = Nat.fib (k + 1) + Nat.fib (k + 2) := Nat.fib_add_two
+    have hphi : Real.goldenRatio ^ (k + 2) = Real.goldenRatio ^ k + Real.goldenRatio ^ (k + 1) := by
+      linear_combination Real.goldenRatio ^ k * Real.goldenRatio_sq
+    rw [hphi, ← h1, ← h2]
+    unfold lucas; push_cast [hf1, hf2]; ring
 
-private lemma F_zero (n : ℕ) : F n 0 = n / 2 + 1 := by
-  simp [F]
-
-private lemma tendsto_L_zero :
-    Tendsto (fun n : ℕ => (F (n + 1) 0 : ℝ) / (F n 0 : ℝ)) atTop (𝓝 1) := by
-  have h1 : ∀ n : ℕ, 2 ≤ n →
-      (1 : ℝ) ≤ (F (n + 1) 0 : ℝ) / (F n 0 : ℝ) ∧
-      (F (n + 1) 0 : ℝ) / (F n 0 : ℝ) ≤ 1 + 2 / (n : ℝ) := by
-    intro n hn
-    simp only [F_zero]
-    have hpos : (0 : ℝ) < ((n / 2 + 1 : ℕ) : ℝ) := by positivity
-    have hle1 : n / 2 + 1 ≤ (n + 1) / 2 + 1 := by omega
-    have hle2 : (n + 1) / 2 + 1 ≤ (n / 2 + 1) + 1 := by omega
-    have h3 : n ≤ 2 * (n / 2 + 1) := by omega
-    constructor
-    · rw [le_div_iff₀ hpos, one_mul]
-      exact_mod_cast hle1
-    · rw [div_le_iff₀ hpos]
-      have hn0 : (0 : ℝ) < n := by positivity
-      have hle2' : (((n + 1) / 2 + 1 : ℕ) : ℝ) ≤ ((n / 2 + 1 : ℕ) : ℝ) + 1 := by exact_mod_cast hle2
-      have h3' : (n : ℝ) ≤ 2 * ((n / 2 + 1 : ℕ) : ℝ) := by exact_mod_cast h3
-      have h4 : (1 : ℝ) ≤ (2 / (n : ℝ)) * ((n / 2 + 1 : ℕ) : ℝ) := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hn0, one_mul]
-        linarith
-      linarith
+lemma tendsto_L_zero : Tendsto (fun n : ℕ => (F (n + 1) 0 : ℝ) / F n 0) atTop (𝓝 1) := by
+  have hF (n : ℕ) : F n 0 = n / 2 + 1 := by simp [F]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (by
       have : Tendsto (fun n : ℕ => 1 + 2 / (n : ℝ)) atTop (𝓝 (1 + 0)) :=
         tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
       simpa using this)
-    (by filter_upwards [eventually_ge_atTop 2] with n hn; exact (h1 n hn).1)
-    (by filter_upwards [eventually_ge_atTop 2] with n hn; exact (h1 n hn).2)
+    (by
+      filter_upwards [eventually_ge_atTop 2] with n _
+      simp only [hF]; rw [le_div_iff₀ (by positivity), one_mul]
+      exact_mod_cast (by omega : n / 2 + 1 ≤ (n + 1) / 2 + 1))
+    (by
+      filter_upwards [eventually_ge_atTop 2] with n hn
+      simp only [hF]
+      have hpos : (0 : ℝ) < (n / 2 + 1 : ℕ) := by positivity
+      have hn0 : (0 : ℝ) < n := by positivity
+      rw [div_le_iff₀ hpos]
+      have h1 : (((n + 1) / 2 + 1 : ℕ) : ℝ) ≤ (n / 2 + 1 : ℕ) + 1 := mod_cast (by omega : (n + 1) / 2 + 1 ≤ n / 2 + 1 + 1)
+      have h2 : (n : ℝ) ≤ 2 * (n / 2 + 1 : ℕ) := mod_cast (by omega : n ≤ 2 * (n / 2 + 1))
+      have h3 : (1 : ℝ) ≤ 2 / (n : ℝ) * (n / 2 + 1 : ℕ) := by rw [div_mul_eq_mul_div, le_div_iff₀ hn0]; linarith
+      linarith)
 
-private lemma choose_step_n {n k : ℕ} (hk : 2 * k ≤ n) :
-    ((n + 1 - 2 * k : ℕ) : ℝ) * (((n + 1 - k).choose k : ℕ) : ℝ) =
-      ((n + 1 - k : ℕ) : ℝ) * (((n - k).choose k : ℕ) : ℝ) := by
-  have hnat : (n + 1 - 2 * k) * (n + 1 - k).choose k = (n + 1 - k) * (n - k).choose k := by
-    have h1 : n + 1 - k = (n - k) + 1 := by omega
-    have h2 : n + 1 - 2 * k = (n - k - k) + 1 := by omega
-    rw [h1, h2]
-    have hfac1 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k)
-    have hfac2 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k + 1)
-    have hsub : n - k + 1 - k = (n - k - k) + 1 := by omega
-    rw [hsub] at hfac2
-    have hmul : ((n - k + 1).choose k * k.factorial * ((n - k - k) + 1).factorial) * (n - k).factorial =
-        ((n - k).choose k * k.factorial * (n - k - k).factorial) * (n - k + 1).factorial := by
-      rw [hfac2, hfac1]; ring
-    rw [Nat.factorial_succ (n - k - k), Nat.factorial_succ (n - k)] at hmul
-    have hpos : 0 < k.factorial * (n - k - k).factorial * (n - k).factorial := by positivity
-    have hmul' : ((n - k - k + 1) * (n - k + 1).choose k) * (k.factorial * (n - k - k).factorial * (n - k).factorial) =
-        ((n - k + 1) * (n - k).choose k) * (k.factorial * (n - k - k).factorial * (n - k).factorial) := by
-      linarith
-    exact Nat.eq_of_mul_eq_mul_right hpos hmul'
-  exact_mod_cast hnat
+lemma choose_step_n {n k : ℕ} (hk : 2 * k ≤ n) :
+    ((n + 1 - 2 * k : ℕ) : ℝ) * c (n + 1) k = (n + 1 - k : ℕ) * c n k := by
+  suffices (n + 1 - 2 * k) * (n + 1 - k).choose k = (n + 1 - k) * (n - k).choose k from mod_cast this
+  have h1 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k)
+  have h2 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k + 1)
+  rw [show n + 1 - k = n - k + 1 by omega, show n + 1 - 2 * k = n - k - k + 1 by omega]
+  rw [show n - k + 1 - k = n - k - k + 1 by omega, Nat.factorial_succ (n - k - k), Nat.factorial_succ (n - k), ← h1] at h2
+  exact Nat.eq_of_mul_eq_mul_right (by positivity : 0 < k.factorial * (n - k - k).factorial) <| calc
+    ((n - k - k + 1) * (n - k + 1).choose k) * (k.factorial * (n - k - k).factorial)
+        = (n - k + 1).choose k * k.factorial * ((n - k - k + 1) * (n - k - k).factorial) := by ring
+      _ = (n - k + 1) * ((n - k).choose k * k.factorial * (n - k - k).factorial) := h2
+      _ = ((n - k + 1) * (n - k).choose k) * (k.factorial * (n - k - k).factorial) := by ring
 
-private lemma choose_step_k {n k : ℕ} (hk : 2 * (k + 1) ≤ n) :
-    (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) * (((n - (k + 1)).choose (k + 1) : ℕ) : ℝ) =
-      (((n - 2 * k : ℕ) : ℝ) * ((n - 2 * k - 1 : ℕ) : ℝ)) * (((n - k).choose k : ℕ) : ℝ) := by
-  have hnat : ((k + 1) * (n - k)) * (n - (k + 1)).choose (k + 1) =
-      ((n - 2 * k) * (n - 2 * k - 1)) * (n - k).choose k := by
-    have hfac1 := Nat.choose_mul_factorial_mul_factorial (by omega : k + 1 ≤ n - (k + 1))
-    have hfac2 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k)
-    have hs1 : n - k = (n - (k + 1)) + 1 := by omega
-    have hs2 : n - k - k = (n - (k + 1) - (k + 1)) + 2 := by omega
-    have hs3 : n - 2 * k = (n - (k + 1) - (k + 1)) + 2 := by omega
-    have hs4 : n - 2 * k - 1 = (n - (k + 1) - (k + 1)) + 1 := by omega
-    have hmul : ((n - (k + 1)).choose (k + 1) * (k + 1).factorial * (n - (k + 1) - (k + 1)).factorial) *
-        ((n - k) * ((n - 2 * k) * (n - 2 * k - 1))) =
-        ((n - k).choose k * k.factorial * (n - k - k).factorial) * ((n - 2 * k) * (n - 2 * k - 1)) := by
-      rw [hfac1, hfac2, hs1, Nat.factorial_succ (n - (k + 1))]
-      ring
-    rw [Nat.factorial_succ k, hs2, Nat.factorial_succ, Nat.factorial_succ] at hmul
-    rw [← hs3, ← hs4] at hmul
-    have hpos : 0 < k.factorial * (n - (k + 1) - (k + 1)).factorial * ((n - 2 * k) * (n - 2 * k - 1)) := by
-      have : 0 < n - 2 * k := by omega
-      have : 0 < n - 2 * k - 1 := by omega
-      positivity
-    have hmul' : (((k + 1) * (n - k)) * (n - (k + 1)).choose (k + 1)) *
-        (k.factorial * (n - (k + 1) - (k + 1)).factorial * ((n - 2 * k) * (n - 2 * k - 1))) =
-        (((n - 2 * k) * (n - 2 * k - 1)) * (n - k).choose k) *
-        (k.factorial * (n - (k + 1) - (k + 1)).factorial * ((n - 2 * k) * (n - 2 * k - 1))) := by
-      linarith
-    exact Nat.eq_of_mul_eq_mul_right hpos hmul'
-  exact_mod_cast hnat
+lemma choose_step_k {n k : ℕ} (hk : 2 * (k + 1) ≤ n) :
+    (((k + 1 : ℕ) : ℝ) * (n - k : ℕ)) * c n (k + 1) =
+      ((n - 2 * k : ℕ) * (n - 2 * k - 1 : ℕ)) * c n k := by
+  suffices ((k + 1) * (n - k)) * (n - (k + 1)).choose (k + 1) =
+      ((n - 2 * k) * (n - 2 * k - 1)) * (n - k).choose k from mod_cast this
+  have h1 := Nat.choose_mul_factorial_mul_factorial (by omega : k + 1 ≤ n - (k + 1))
+  have h2 := Nat.choose_mul_factorial_mul_factorial (by omega : k ≤ n - k)
+  set d := n - (k + 1) - (k + 1)
+  rw [Nat.factorial_succ k] at h1
+  rw [show n - k - k = d + 1 + 1 by omega, Nat.factorial_succ, Nat.factorial_succ,
+    show n - k = n - (k + 1) + 1 by omega, Nat.factorial_succ (n - (k + 1)), ← h1] at h2
+  rw [show n - k = n - (k + 1) + 1 by omega, show n - 2 * k - 1 = d + 1 by omega,
+    show n - 2 * k = d + 1 + 1 by omega]
+  exact Nat.eq_of_mul_eq_mul_right (by positivity : 0 < k.factorial * d.factorial) <| calc
+    ((k + 1) * (n - (k + 1) + 1) * (n - (k + 1)).choose (k + 1)) * (k.factorial * d.factorial)
+        = (n - (k + 1) + 1) * ((n - (k + 1)).choose (k + 1) * ((k + 1) * k.factorial) * d.factorial) := by ring
+      _ = (n - (k + 1) + 1).choose k * k.factorial * ((d + 1 + 1) * ((d + 1) * d.factorial)) := h2.symm
+      _ = ((d + 1 + 1) * (d + 1) * (n - (k + 1) + 1).choose k) * (k.factorial * d.factorial) := by ring
 
-private noncomputable def alpha : ℝ := (5 - Real.sqrt 5) / 10
+noncomputable def alpha : ℝ := (5 - Real.sqrt 5) / 10
 
-private lemma sqrt5_bounds : (22 : ℝ) / 10 < Real.sqrt 5 ∧ Real.sqrt 5 < (23 : ℝ) / 10 := by
-  constructor
-  · rw [Real.lt_sqrt (by norm_num)]; norm_num
-  · rw [Real.sqrt_lt' (by norm_num)]; norm_num
+lemma sqrt5_bounds : (22 : ℝ) / 10 < Real.sqrt 5 ∧ Real.sqrt 5 < (23 : ℝ) / 10 :=
+  ⟨by rw [Real.lt_sqrt (by norm_num)]; norm_num, by rw [Real.sqrt_lt' (by norm_num)]; norm_num⟩
 
-private lemma alpha_bounds : (27 : ℝ) / 100 < alpha ∧ alpha < (28 : ℝ) / 100 := by
-  unfold alpha
-  have ⟨h1, h2⟩ := sqrt5_bounds
-  constructor <;> linarith
+lemma alpha_bounds : (27 : ℝ) / 100 < alpha ∧ alpha < (28 : ℝ) / 100 := by
+  unfold alpha; have ⟨h1, h2⟩ := sqrt5_bounds; constructor <;> linarith
 
-private lemma alpha_sq : 5 * alpha ^ 2 - 5 * alpha + 1 = 0 := by
-  unfold alpha
-  have hsq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  nlinarith
+lemma alpha_sq : 5 * alpha ^ 2 - 5 * alpha + 1 = 0 := by
+  unfold alpha; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
 
-private lemma alpha_ratio : (1 - alpha) / (1 - 2 * alpha) = Real.goldenRatio := by
+lemma alpha_ratio : (1 - alpha) / (1 - 2 * alpha) = Real.goldenRatio := by
   unfold alpha Real.goldenRatio
-  have hsq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hne : (1 - 2 * ((5 - Real.sqrt 5) / 10) : ℝ) ≠ 0 := by
-    have ⟨h1, _⟩ := sqrt5_bounds; linarith
-  rw [div_eq_iff hne]
-  nlinarith
+  rw [div_eq_iff (by linarith [sqrt5_bounds.1])]
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
 
-private lemma step_down_left {n : ℕ} {k a : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hka : k ≤ a) (ha : 2 * a ≤ n)
-    (hstep : ∀ j : ℕ, k ≤ j → j < a → (((n - j).choose j : ℕ) : ℝ) ≤ r * (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ)) :
-    (((n - k).choose k : ℕ) : ℝ) ≤ r ^ (a - k) * (((n - a).choose a : ℕ) : ℝ) := by
+lemma step_down_left {n k a : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hka : k ≤ a)
+    (hstep : ∀ j, k ≤ j → j < a → c n j ≤ r * c n (j + 1)) :
+    c n k ≤ r ^ (a - k) * c n a := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hka
-  clear hka
   rw [Nat.add_sub_cancel_left]
   induction m generalizing k with
   | zero => simp
   | succ m ih =>
-    have h1 := hstep k (le_refl k) (by omega)
-    have h2 := ih (k := k + 1) (by omega) (fun j hj1 hj2 => hstep j (by omega) (by omega))
-    have heq : k + (m + 1) = (k + 1) + m := by omega
-    rw [heq]
-    calc (((n - k).choose k : ℕ) : ℝ)
-        ≤ r * (((n - (k + 1)).choose (k + 1) : ℕ) : ℝ) := h1
-      _ ≤ r * (r ^ m * (((n - (k + 1 + m)).choose (k + 1 + m) : ℕ) : ℝ)) := by gcongr
-      _ = r ^ (m + 1) * (((n - (k + 1 + m)).choose (k + 1 + m) : ℕ) : ℝ) := by rw [pow_succ']; ring
+    rw [show k + (m + 1) = k + 1 + m by omega, pow_succ', mul_assoc]
+    exact (hstep k le_rfl (by omega)).trans
+      (mul_le_mul_of_nonneg_left (ih (by omega) fun j h1 h2 => hstep j (by omega) (by omega)) hr0)
 
-private lemma step_down_right {n : ℕ} {a k : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hak : a ≤ k) (hk : 2 * k ≤ n)
-    (hstep : ∀ j : ℕ, a ≤ j → j < k → (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) ≤ r * (((n - j).choose j : ℕ) : ℝ)) :
-    (((n - k).choose k : ℕ) : ℝ) ≤ r ^ (k - a) * (((n - a).choose a : ℕ) : ℝ) := by
+lemma step_down_right {n a k : ℕ} {r : ℝ} (hr0 : 0 ≤ r) (hak : a ≤ k)
+    (hstep : ∀ j, a ≤ j → j < k → c n (j + 1) ≤ r * c n j) :
+    c n k ≤ r ^ (k - a) * c n a := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hak
-  clear hak
   rw [Nat.add_sub_cancel_left]
   induction m with
   | zero => simp
   | succ m ih =>
-    have h1 := hstep (a + m) (by omega) (by omega)
-    have h2 := ih (by omega) (fun j hj1 hj2 => hstep j hj1 (by omega))
-    have heq : a + (m + 1) = (a + m) + 1 := by omega
-    rw [heq]
-    calc (((n - (a + m + 1)).choose (a + m + 1) : ℕ) : ℝ)
-        ≤ r * (((n - (a + m)).choose (a + m) : ℕ) : ℝ) := h1
-      _ ≤ r * (r ^ m * (((n - a).choose a : ℕ) : ℝ)) := by gcongr
-      _ = r ^ (m + 1) * (((n - a).choose a : ℕ) : ℝ) := by rw [pow_succ']; ring
+    rw [show a + (m + 1) = a + m + 1 by omega, pow_succ', mul_assoc]
+    exact (hstep (a + m) (by omega) (by omega)).trans
+      (mul_le_mul_of_nonneg_left (ih (by omega) fun j h1 h2 => hstep j h1 (by omega)) hr0)
 
-private lemma left_ratio_bound {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ j : ℕ, (j : ℝ) ≤ (alpha - δ / 2) * (n : ℝ) →
-      (((n - j).choose j : ℕ) : ℝ) ≤ (1 / (1 + δ / 2)) * (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) := by
+lemma left_ratio_bound {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ j : ℕ, (j : ℝ) ≤ (alpha - δ / 2) * n →
+      c n j ≤ (1 / (1 + δ / 2)) * c n (j + 1) := by
   have ⟨ha1, ha2⟩ := alpha_bounds
-  let N := Nat.ceil (100 / δ) + 20
-  refine ⟨N, fun n hn j hj => ?_⟩
-  have hn20 : (20 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 20 ≤ n)
-  have hnR : 100 / δ + 19 ≤ (n : ℝ) := by
-    have h1 : (Nat.ceil (100 / δ) : ℝ) + 20 ≤ (n : ℝ) := by exact_mod_cast hn
-    have h2 : 100 / δ ≤ (Nat.ceil (100 / δ) : ℝ) := Nat.le_ceil _
-    linarith
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-  have h2j : 2 * (j + 1) ≤ n := by
-    have : 2 * ((j : ℝ) + 1) ≤ (n : ℝ) := by nlinarith only [hj, ha2, hδ0, hn20]
-    exact_mod_cast this
+  refine ⟨Nat.ceil (100 / δ) + 20, fun n hn j hj => ?_⟩
+  have hn20 : (20 : ℝ) ≤ n := mod_cast (by omega : 20 ≤ n)
+  have hdn : 100 ≤ δ * n := by
+    have : 100 / δ ≤ n := le_trans (Nat.le_ceil (100 / δ)) (by linarith only [show (Nat.ceil (100 / δ) : ℝ) + 20 ≤ n from mod_cast hn])
+    linarith only [(div_le_iff₀ hδ0).1 this]
+  have hn_pos : (0 : ℝ) < n := by linarith only [hn20]
+  have h2j : 2 * (j + 1) ≤ n := by exact_mod_cast (show 2 * ((j : ℝ) + 1) ≤ n by nlinarith only [hj, ha2, hδ0, hn20])
   have hstep := choose_step_k h2j
-  have hcast1 : ((n - j : ℕ) : ℝ) = (n : ℝ) - (j : ℝ) := by
-    rw [Nat.cast_sub (by omega)]
-  have hcast2 : ((n - 2 * j : ℕ) : ℝ) = (n : ℝ) - 2 * (j : ℝ) := by
-    rw [Nat.cast_sub (by omega)]; push_cast; ring
-  have hcast3 : ((n - 2 * j - 1 : ℕ) : ℝ) = (n : ℝ) - 2 * (j : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega), hcast2]; norm_num
-  have hcastj1 : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
-  rw [hcast1, hcast2, hcast3, hcastj1] at hstep
-  have hpoly : (1 + δ / 2) * (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) ≤
-      ((n : ℝ) - 2 * (j : ℝ)) * ((n : ℝ) - 2 * (j : ℝ) - 1) := by
-    let x : ℝ := (j : ℝ) / (n : ℝ)
-    have hx0 : 0 ≤ x := by positivity
-    have hx_le : x ≤ alpha - δ / 2 := (div_le_iff₀ hn_pos).mpr hj
-    have hq : 5 * x ^ 2 - 5 * x + 1 ≥ δ := by
-      have hfac : 5 * x ^ 2 - 5 * x + 1 = 5 * (alpha - x) * ((1 - alpha) - x) := by
-        linarith [alpha_sq]
-      rw [hfac]
-      have h1 : δ / 2 ≤ alpha - x := by linarith
-      have h2 : (44 : ℝ) / 100 ≤ (1 - alpha) - x := by linarith
-      have h3 : 5 * (δ / 2) * ((44 : ℝ) / 100) ≤ 5 * (alpha - x) * ((1 - alpha) - x) := by
-        gcongr; linarith
-      linarith
+  rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega)] at hstep
+  push_cast at hstep
+  let x : ℝ := j / n
+  have hx0 : 0 ≤ x := by positivity
+  have hx_le : x ≤ alpha - δ / 2 := (div_le_iff₀ hn_pos).2 hj
+  have hq : δ ≤ 5 * x ^ 2 - 5 * x + 1 := by
+    have hf : 5 * x ^ 2 - 5 * x + 1 = 5 * (alpha - x) * (1 - alpha - x) := by linarith only [alpha_sq]
+    rw [hf]
+    have : 5 * (δ / 2) * (44 / 100) ≤ 5 * (alpha - x) * (1 - alpha - x) := by gcongr <;> linarith only [hx_le, ha1, ha2, hδ0]
+    linarith only [this, hδ0]
+  have hmain : 7 * δ / 8 ≤ (1 - 2 * x) ^ 2 - (1 + δ / 2) * (x * (1 - x)) := by
     have hx1 : x * (1 - x) ≤ 1 / 4 := by nlinarith only [sq_nonneg (x - 1 / 2)]
-    have hmain : (1 - 2 * x) ^ 2 - (1 + δ / 2) * (x * (1 - x)) ≥ 7 * δ / 8 := by
-      have hdx : (δ / 2) * (x * (1 - x)) ≤ δ / 8 := by nlinarith only [hδ0, hx1]
-      linarith [hq, hdx]
-    have hj_eq : (j : ℝ) = x * (n : ℝ) := (div_mul_cancel₀ _ (ne_of_gt hn_pos)).symm
+    nlinarith only [hq, hx1, hδ0]
+  have hpoly : (1 + δ / 2) * ((j + 1) * (n - j : ℝ)) ≤ (n - 2 * j) * (n - 2 * j - 1) := by
+    have hj_eq : (j : ℝ) = x * n := (div_mul_cancel₀ _ hn_pos.ne').symm
     rw [hj_eq]
-    have hdn : 100 ≤ δ * (n : ℝ) := by
-      have hdiv : 100 / δ ≤ (n : ℝ) := by linarith
-      have := (div_le_iff₀ hδ0).mp hdiv
-      linarith
-    have hdiff : ((n : ℝ) - 2 * (x * (n : ℝ))) * ((n : ℝ) - 2 * (x * (n : ℝ)) - 1) -
-        (1 + δ / 2) * ((x * (n : ℝ) + 1) * ((n : ℝ) - x * (n : ℝ))) =
-        ((1 - 2 * x) ^ 2 - (1 + δ / 2) * (x * (1 - x))) * (n : ℝ) ^ 2 -
-          ((1 - 2 * x) + (1 + δ / 2) * (1 - x)) * (n : ℝ) := by ring
-    have hlin : (1 - 2 * x) + (1 + δ / 2) * (1 - x) ≤ 3 := by nlinarith only [hx0, hδ0, hδ1]
-    have hsq_ge : 3 * (n : ℝ) ≤ ((1 - 2 * x) ^ 2 - (1 + δ / 2) * (x * (1 - x))) * (n : ℝ) ^ 2 := by
-      nlinarith only [hmain, hdn, hn_pos]
-    have hlin_n : ((1 - 2 * x) + (1 + δ / 2) * (1 - x)) * (n : ℝ) ≤ 3 * (n : ℝ) := by
-      nlinarith only [hlin, hn_pos]
-    linarith
-  have hpos_f : 0 < ((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ)) := by
-    have : (j : ℝ) < (n : ℝ) := by nlinarith only [hj, ha2, hδ0, hn_pos]
+    have hd : (n - 2 * (x * n)) * (n - 2 * (x * n) - 1) - (1 + δ / 2) * ((x * n + 1) * (n - x * n)) =
+        ((1 - 2 * x) ^ 2 - (1 + δ / 2) * (x * (1 - x))) * n ^ 2 - (1 - 2 * x + (1 + δ / 2) * (1 - x)) * n := by ring
+    have hlin : 1 - 2 * x + (1 + δ / 2) * (1 - x) ≤ 3 := by nlinarith only [hx0, hδ0, hδ1]
+    nlinarith only [hd, hmain, hdn, hn_pos, hlin]
+  have hpf : 0 < ((j : ℝ) + 1) * (n - j) := by
+    have : (j : ℝ) < n := by nlinarith only [hj, ha2, hδ0, hn_pos]
     positivity
-  have hmul_le : (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) * ((1 + δ / 2) * (((n - j).choose j : ℕ) : ℝ)) ≤
-      (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) * (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) := by
-    rw [hstep]
-    have hnn : 0 ≤ (((n - j).choose j : ℕ) : ℝ) := by positivity
-    have hmul := mul_le_mul_of_nonneg_right hpoly hnn
-    linarith
-  have hle' : (1 + δ / 2) * (((n - j).choose j : ℕ) : ℝ) ≤ (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) :=
-    le_of_mul_le_mul_left hmul_le hpos_f
-  rw [one_div, inv_mul_eq_div, le_div_iff₀ (by positivity : (0 : ℝ) < 1 + δ / 2), mul_comm]
-  exact hle'
+  have hle : (1 + δ / 2) * c n j ≤ c n (j + 1) :=
+    le_of_mul_le_mul_left (by rw [hstep]; linarith only [mul_le_mul_of_nonneg_right hpoly (by positivity : 0 ≤ c n j)]) hpf
+  rwa [one_div, inv_mul_eq_div, le_div_iff₀ (by positivity), mul_comm]
 
-private lemma right_ratio_bound {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ j : ℕ, (alpha + δ / 2) * (n : ℝ) ≤ (j : ℝ) → 2 * (j + 1) ≤ n →
-      (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) ≤ (1 - δ / 4) * (((n - j).choose j : ℕ) : ℝ) := by
+lemma right_ratio_bound {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ j : ℕ, (alpha + δ / 2) * n ≤ j → 2 * (j + 1) ≤ n →
+      c n (j + 1) ≤ (1 - δ / 4) * c n j := by
   have ⟨ha1, ha2⟩ := alpha_bounds
-  let N := Nat.ceil (100 / δ) + 20
-  refine ⟨N, fun n hn j hj h2j => ?_⟩
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by
-    have : (20 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 20 ≤ n)
-    linarith
+  refine ⟨20, fun n hn j hj h2j => ?_⟩
+  have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hstep := choose_step_k h2j
-  have hcast1 : ((n - j : ℕ) : ℝ) = (n : ℝ) - (j : ℝ) := by rw [Nat.cast_sub (by omega)]
-  have hcast2 : ((n - 2 * j : ℕ) : ℝ) = (n : ℝ) - 2 * (j : ℝ) := by
-    rw [Nat.cast_sub (by omega)]; push_cast; ring
-  have hcast3 : ((n - 2 * j - 1 : ℕ) : ℝ) = (n : ℝ) - 2 * (j : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega), hcast2]; norm_num
-  have hcastj1 : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
-  rw [hcast1, hcast2, hcast3, hcastj1] at hstep
-  have hpoly : ((n : ℝ) - 2 * (j : ℝ)) * ((n : ℝ) - 2 * (j : ℝ) - 1) ≤
-      (1 - δ / 4) * (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) := by
-    let x : ℝ := (j : ℝ) / (n : ℝ)
-    have hx_ge : alpha + δ / 2 ≤ x := (le_div_iff₀ hn_pos).mpr hj
-    have hx_le : x ≤ 1 / 2 := by
-      rw [div_le_iff₀ hn_pos]
-      have : 2 * (j : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 2 * j ≤ n)
-      linarith
-    have hq : 5 * x ^ 2 - 5 * x + 1 ≤ -δ / 2 := by
-      have hfac : 5 * x ^ 2 - 5 * x + 1 = -(5 * (x - alpha) * ((1 - alpha) - x)) := by
-        linarith [alpha_sq]
-      rw [hfac]
-      have h1 : δ / 2 ≤ x - alpha := by linarith
-      have h2 : (22 : ℝ) / 100 ≤ (1 - alpha) - x := by linarith
-      have h3 : 5 * (δ / 2) * ((22 : ℝ) / 100) ≤ 5 * (x - alpha) * ((1 - alpha) - x) := by
-        gcongr; linarith
-      linarith
+  rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega)] at hstep
+  push_cast at hstep
+  let x : ℝ := j / n
+  have hx_ge : alpha + δ / 2 ≤ x := (le_div_iff₀ hn_pos).2 hj
+  have hx_le : x ≤ 1 / 2 := by
+    rw [div_le_iff₀ hn_pos]; linarith only [show 2 * (j : ℝ) ≤ n from mod_cast (by omega : 2 * j ≤ n)]
+  have hq : 5 * x ^ 2 - 5 * x + 1 ≤ -δ / 2 := by
+    have hf : 5 * x ^ 2 - 5 * x + 1 = -(5 * (x - alpha) * (1 - alpha - x)) := by linarith only [alpha_sq]
+    rw [hf]
+    have : 5 * (δ / 2) * (22 / 100) ≤ 5 * (x - alpha) * (1 - alpha - x) := by gcongr <;> linarith only [hx_ge, hx_le, ha1, ha2, hδ0]
+    linarith only [this, hδ0]
+  have hmain : (1 - 2 * x) ^ 2 ≤ (1 - δ / 4) * (x * (1 - x)) := by
     have hx1 : x * (1 - x) ≤ 1 / 4 := by nlinarith only [sq_nonneg (x - 1 / 2)]
-    have hmain : (1 - 2 * x) ^ 2 ≤ (1 - δ / 4) * (x * (1 - x)) := by
-      have hdx : (δ / 4) * (x * (1 - x)) ≤ δ / 16 := by nlinarith only [hδ0, hx1]
-      linarith [hq, hdx]
-    have hj_eq : (j : ℝ) = x * (n : ℝ) := (div_mul_cancel₀ _ (ne_of_gt hn_pos)).symm
+    nlinarith only [hq, hx1, hδ0]
+  have hpoly : ((n : ℝ) - 2 * j) * (n - 2 * j - 1) ≤ (1 - δ / 4) * ((j + 1) * (n - j)) := by
+    have hj_eq : (j : ℝ) = x * n := (div_mul_cancel₀ _ hn_pos.ne').symm
     rw [hj_eq]
-    have h1 : ((n : ℝ) - 2 * (x * (n : ℝ))) * ((n : ℝ) - 2 * (x * (n : ℝ)) - 1) ≤
-        (1 - 2 * x) ^ 2 * (n : ℝ) ^ 2 := by
-      have hnn : 0 ≤ (n : ℝ) - 2 * (x * (n : ℝ)) := by nlinarith only [hx_le, hn_pos]
-      nlinarith only [hnn]
-    have h2 : (1 - δ / 4) * (x * (1 - x)) * (n : ℝ) ^ 2 ≤
-        (1 - δ / 4) * ((x * (n : ℝ) + 1) * ((n : ℝ) - x * (n : ℝ))) := by
-      have h1d : 0 ≤ 1 - δ / 4 := by linarith
-      have hnx : 0 ≤ (n : ℝ) - x * (n : ℝ) := by nlinarith only [hx_le, hn_pos]
-      have hprod : 0 ≤ (1 - δ / 4) * ((n : ℝ) - x * (n : ℝ)) := mul_nonneg h1d hnx
-      nlinarith only [hprod]
-    have h3 : (1 - 2 * x) ^ 2 * (n : ℝ) ^ 2 ≤ (1 - δ / 4) * (x * (1 - x)) * (n : ℝ) ^ 2 :=
-      mul_le_mul_of_nonneg_right hmain (sq_nonneg _)
-    linarith
-  have hpos_f : 0 < ((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ)) := by
-    have : (j : ℝ) < (n : ℝ) := by
-      have : (2 : ℝ) * ((j : ℝ) + 1) ≤ (n : ℝ) := by exact_mod_cast h2j
-      linarith
+    have h1 : (n - 2 * (x * n)) * (n - 2 * (x * n) - 1) ≤ (1 - 2 * x) ^ 2 * n ^ 2 := by
+      nlinarith only [show 0 ≤ n - 2 * (x * n) by nlinarith only [hx_le, hn_pos]]
+    have h2 : (1 - δ / 4) * (x * (1 - x)) * n ^ 2 ≤ (1 - δ / 4) * ((x * n + 1) * (n - x * n)) := by
+      have hp : 0 ≤ (1 - δ / 4) * (n - x * n) := mul_nonneg (by linarith only [hδ1]) (by nlinarith only [hx_le, hn_pos])
+      nlinarith only [hp]
+    linarith only [h1, h2, mul_le_mul_of_nonneg_right hmain (sq_nonneg (n : ℝ))]
+  have hpf : 0 < ((j : ℝ) + 1) * (n - j) := by
+    have : (j : ℝ) < n := by linarith only [show 2 * ((j : ℝ) + 1) ≤ n from mod_cast h2j]
     positivity
-  have hmul_le : (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) * (((n - (j + 1)).choose (j + 1) : ℕ) : ℝ) ≤
-      (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ))) * ((1 - δ / 4) * (((n - j).choose j : ℕ) : ℝ)) := by
-    rw [hstep]
-    have hnn : 0 ≤ (((n - j).choose j : ℕ) : ℝ) := by positivity
-    have hmul := mul_le_mul_of_nonneg_right hpoly hnn
-    linarith
-  exact le_of_mul_le_mul_left hmul_le hpos_f
+  exact le_of_mul_le_mul_left (by rw [hstep]; linarith only [mul_le_mul_of_nonneg_right hpoly (by positivity : 0 ≤ c n j)]) hpf
 
-private lemma tail_ratio_small {L : ℕ} (hL : 1 ≤ L) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
-    Tendsto (fun n : ℕ =>
-      (∑ k ∈ (Finset.range (n / 2 + 1)).filter (fun k : ℕ => ¬ |(k : ℝ) - alpha * n| ≤ δ * n),
-        (((n - k).choose k : ℕ) : ℝ) ^ L) /
-      (∑ k ∈ (Finset.range (n / 2 + 1)).filter (fun k : ℕ => |(k : ℝ) - alpha * n| ≤ δ * n),
-        (((n - k).choose k : ℕ) : ℝ) ^ L)) atTop (𝓝 0) := by
+noncomputable def midSet (n : ℕ) (δ : ℝ) : Finset ℕ :=
+  (range (n / 2 + 1)).filter fun k : ℕ => |(k : ℝ) - alpha * n| ≤ δ * n
+
+noncomputable def tailSet (n : ℕ) (δ : ℝ) : Finset ℕ :=
+  (range (n / 2 + 1)).filter fun k : ℕ => ¬|(k : ℝ) - alpha * n| ≤ δ * n
+
+lemma mid_mem_and_pos {n L : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) (hdn : 10 ≤ δ * n) :
+    (∀ k : ℕ, |(k : ℝ) - alpha * n| ≤ δ * n → k ∈ midSet n δ ∧ 0 < c n k ^ L) ∧
+    0 < ∑ k ∈ midSet n δ, c n k ^ L := by
+  have ⟨ha1, ha2⟩ := alpha_bounds
+  have hn0 : (0 : ℝ) < n := by nlinarith only [hδ0, hdn]
+  have hmem : ∀ k : ℕ, |(k : ℝ) - alpha * n| ≤ δ * n → k ∈ midSet n δ ∧ 0 < c n k ^ L := fun k hk => by
+    have hk2 : 2 * k < n := by
+      rw [abs_le] at hk; exact_mod_cast (show (2 * k : ℝ) < n by nlinarith only [hk, ha2, hδ1, hn0])
+    refine ⟨mem_filter.2 ⟨mem_range.2 (by omega), hk⟩, ?_⟩
+    have : 0 < (n - k).choose k := Nat.choose_pos (by omega)
+    positivity
+  refine ⟨hmem, ?_⟩
+  let k0 := Nat.floor (alpha * n)
+  have hk0 : |(k0 : ℝ) - alpha * n| ≤ δ * n := by
+    rw [abs_le]
+    exact ⟨by linarith only [Nat.lt_floor_add_one (alpha * n), hdn], by linarith only [Nat.floor_le (by positivity : 0 ≤ alpha * n), hdn]⟩
+  exact (hmem k0 hk0).2.trans_le (single_le_sum (f := fun k => c n k ^ L) (fun _ _ => by positivity) (hmem k0 hk0).1)
+
+lemma tail_ratio_small {L : ℕ} (hL : 1 ≤ L) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) :
+    Tendsto (fun n : ℕ => (∑ k ∈ tailSet n δ, c n k ^ L) / ∑ k ∈ midSet n δ, c n k ^ L) atTop (𝓝 0) := by
   obtain ⟨N1, hN1⟩ := left_ratio_bound hδ0 hδ1
   obtain ⟨N2, hN2⟩ := right_ratio_bound hδ0 hδ1
   have ⟨ha1, ha2⟩ := alpha_bounds
   let r : ℝ := max (1 / (1 + δ / 2)) (1 - δ / 4)
-  have hr_pos : 0 < r := by
-    have : 0 < 1 - δ / 4 := by linarith
-    exact lt_of_lt_of_le this (le_max_right _ _)
-  have hr_lt1 : r < 1 := by
-    refine max_lt ?_ (by linarith)
-    rw [div_lt_one (by linarith)]
-    linarith
-  -- Show for large n, each tail term <= r^(⌊δ n / 4⌋) * S_mid
+  have hr_pos : 0 < r := lt_of_lt_of_le (by linarith) (le_max_right _ _)
+  have hr_lt1 : r < 1 := max_lt (by rw [div_lt_one (by linarith)]; linarith) (by linarith)
   have hbound : ∀ᶠ n : ℕ in atTop,
-      (∑ k ∈ (Finset.range (n / 2 + 1)).filter (fun k : ℕ => ¬ |(k : ℝ) - alpha * n| ≤ δ * n),
-        (((n - k).choose k : ℕ) : ℝ) ^ L) /
-      (∑ k ∈ (Finset.range (n / 2 + 1)).filter (fun k : ℕ => |(k : ℝ) - alpha * n| ≤ δ * n),
-        (((n - k).choose k : ℕ) : ℝ) ^ L) ≤
-      ((n : ℝ) + 1) * r ^ (Nat.floor (δ * (n : ℝ) / 4)) := by
+      (∑ k ∈ tailSet n δ, c n k ^ L) / (∑ k ∈ midSet n δ, c n k ^ L) ≤
+        ((n : ℝ) + 1) * r ^ Nat.floor (δ * n / 4) := by
     filter_upwards [eventually_ge_atTop (max (max N1 N2) (Nat.ceil (20 / δ) + 20))] with n hn
-    have hn1 : N1 ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hn
-    have hn2 : N2 ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hn
-    have hn3 : (Nat.ceil (20 / δ) : ℝ) + 20 ≤ (n : ℝ) := by
-      exact_mod_cast (le_trans (le_max_right _ _) hn)
-    have hdn : 20 ≤ δ * (n : ℝ) := by
-      have h1 : 20 / δ ≤ (Nat.ceil (20 / δ) : ℝ) := Nat.le_ceil _
-      have hdiv : 20 / δ ≤ (n : ℝ) := by linarith
-      have := (div_le_iff₀ hδ0).mp hdiv
-      linarith
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-    let M : Finset ℕ := (Finset.range (n / 2 + 1)).filter (fun k : ℕ => |(k : ℝ) - alpha * n| ≤ δ * n)
-    let T : Finset ℕ := (Finset.range (n / 2 + 1)).filter (fun k : ℕ => ¬ |(k : ℝ) - alpha * n| ≤ δ * n)
-    let k0 : ℕ := Nat.floor ((alpha - δ / 2) * (n : ℝ))
-    let k1 : ℕ := Nat.ceil ((alpha + δ / 2) * (n : ℝ))
-    have hk0_le : (k0 : ℝ) ≤ (alpha - δ / 2) * (n : ℝ) :=
-      Nat.floor_le (by nlinarith)
-    have hk0_gt : (alpha - δ / 2) * (n : ℝ) - 1 < (k0 : ℝ) := by
-      have := Nat.lt_floor_add_one ((alpha - δ / 2) * (n : ℝ))
-      linarith
-    have hk1_ge : (alpha + δ / 2) * (n : ℝ) ≤ (k1 : ℝ) := Nat.le_ceil _
-    have hk1_lt : (k1 : ℝ) < (alpha + δ / 2) * (n : ℝ) + 1 :=
-      Nat.ceil_lt_add_one (by nlinarith)
-    have hk0_mem : k0 ∈ M := by
-      simp only [M, Finset.mem_filter, Finset.mem_range]
-      refine ⟨?_, ?_⟩
-      · have : (k0 : ℝ) < (n : ℝ) / 2 := by nlinarith
-        have : 2 * k0 < n := by
-          have : (2 * k0 : ℝ) < (n : ℝ) := by linarith
-          exact_mod_cast this
-        omega
-      · rw [abs_le]; constructor <;> nlinarith
-    have hk1_mem : k1 ∈ M := by
-      simp only [M, Finset.mem_filter, Finset.mem_range]
-      refine ⟨?_, ?_⟩
-      · have : (k1 : ℝ) < (n : ℝ) / 2 := by nlinarith
-        have : 2 * k1 < n := by
-          have : (2 * k1 : ℝ) < (n : ℝ) := by linarith
-          exact_mod_cast this
-        omega
-      · rw [abs_le]; constructor <;> nlinarith
-    have hM_pos : 0 < ∑ k ∈ M, (((n - k).choose k : ℕ) : ℝ) ^ L := by
-      have hterm : 0 < (((n - k0).choose k0 : ℕ) : ℝ) ^ L := by
-        have hk0_2 : k0 ≤ n - k0 := by
-          have : (k0 : ℝ) < (n : ℝ) / 2 := by nlinarith
-          have : (2 * k0 : ℝ) < (n : ℝ) := by linarith
-          have : 2 * k0 < n := by exact_mod_cast this
-          omega
-        have : 0 < (n - k0).choose k0 := Nat.choose_pos hk0_2
-        positivity
-      exact lt_of_lt_of_le hterm (Finset.single_le_sum (f := fun j => (((n - j).choose j : ℕ) : ℝ) ^ L)
-        (fun _ _ => by positivity) hk0_mem)
+    have hn1 : N1 ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
+    have hn2 : N2 ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
+    have hdn : 20 ≤ δ * n := by
+      have : 20 / δ ≤ n := (Nat.le_ceil (20 / δ)).trans
+        (by linarith only [show (Nat.ceil (20 / δ) : ℝ) + 20 ≤ n from mod_cast (le_max_right _ _).trans hn])
+      linarith only [(div_le_iff₀ hδ0).1 this]
+    have ⟨hmem, hM_pos⟩ := mid_mem_and_pos (n := n) (L := L) hδ0 hδ1 (by linarith only [hdn])
     rw [div_le_iff₀ hM_pos]
-    have hterm_le : ∀ k ∈ T,
-        (((n - k).choose k : ℕ) : ℝ) ^ L ≤
-          r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L) := by
-      intro k hk
-      simp only [T, Finset.mem_filter, Finset.mem_range] at hk
-      obtain ⟨hk_lt, hk_out⟩ := hk
-      have h2k : 2 * k ≤ n := by omega
-      have hcase : (k : ℝ) < (alpha - δ) * (n : ℝ) ∨ (alpha + δ) * (n : ℝ) < (k : ℝ) := by
-        rw [abs_le, not_and_or, not_le, not_le] at hk_out
-        rcases hk_out with h | h
-        · exact Or.inl (by linarith)
-        · exact Or.inr (by linarith)
-      rcases hcase with hleft | hright
-      · have hle_k0 : k ≤ k0 := by
-          have : (k : ℝ) < (k0 : ℝ) := by nlinarith
-          exact_mod_cast le_of_lt this
-        have h2k0 : 2 * k0 ≤ n := by
-          have : (2 * k0 : ℝ) < (n : ℝ) := by nlinarith
-          have : 2 * k0 < n := by exact_mod_cast this
+    set m := Nat.floor (δ * n / 4)
+    let k0 := Nat.floor ((alpha - δ / 2) * n)
+    let k1 := Nat.ceil ((alpha + δ / 2) * n)
+    have hn_pos : (0 : ℝ) < n := by nlinarith only [hδ0, hdn]
+    have hk0_le : (k0 : ℝ) ≤ (alpha - δ / 2) * n := Nat.floor_le (by nlinarith only [ha1, hδ1, hn_pos])
+    have hk0_gt : (alpha - δ / 2) * n - 1 < k0 := by linarith only [Nat.lt_floor_add_one ((alpha - δ / 2) * n)]
+    have hk1_ge : (alpha + δ / 2) * n ≤ k1 := Nat.le_ceil _
+    have hk1_lt : (k1 : ℝ) < (alpha + δ / 2) * n + 1 := Nat.ceil_lt_add_one (by nlinarith only [ha1, hδ0, hn_pos])
+    have hk0_M : k0 ∈ midSet n δ := (hmem k0 (by rw [abs_le]; constructor <;> linarith only [hk0_le, hk0_gt, hdn])).1
+    have hk1_M : k1 ∈ midSet n δ := (hmem k1 (by rw [abs_le]; constructor <;> linarith only [hk1_ge, hk1_lt, hdn])).1
+    have hfin (k j d : ℕ) (hj : j ∈ midSet n δ) (hd : m ≤ d) (hs : c n k ≤ r ^ d * c n j) :
+        c n k ^ L ≤ r ^ m * ∑ i ∈ midSet n δ, c n i ^ L := by
+      have hb : c n k ≤ r ^ m * c n j :=
+        hs.trans (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hr_pos.le hr_lt1.le hd) (by positivity))
+      have hpL : (r ^ m) ^ L ≤ r ^ m :=
+        (pow_le_pow_of_le_one (by positivity) (pow_le_one₀ hr_pos.le hr_lt1.le) hL).trans_eq (pow_one _)
+      calc c n k ^ L ≤ (r ^ m * c n j) ^ L := pow_le_pow_left₀ (by positivity) hb L
+        _ = (r ^ m) ^ L * c n j ^ L := mul_pow _ _ _
+        _ ≤ r ^ m * c n j ^ L := mul_le_mul_of_nonneg_right hpL (by positivity)
+        _ ≤ r ^ m * ∑ i ∈ midSet n δ, c n i ^ L :=
+            mul_le_mul_of_nonneg_left (single_le_sum (f := fun i => c n i ^ L) (fun _ _ => by positivity) hj) (by positivity)
+    have hterm : ∀ k ∈ tailSet n δ, c n k ^ L ≤ r ^ m * ∑ i ∈ midSet n δ, c n i ^ L := fun k hk => by
+      simp only [tailSet, mem_filter, mem_range, abs_le, not_and_or, not_le] at hk
+      have hm_le : (m : ℝ) ≤ δ * n / 4 := Nat.floor_le (by positivity)
+      rcases hk.2 with hlo | hhi
+      · have hle : k ≤ k0 := by exact_mod_cast (show (k : ℝ) ≤ k0 by linarith only [hlo, hk0_gt, hdn])
+        have hd : m ≤ k0 - k := by
+          have : m + k ≤ k0 := by exact_mod_cast (show (m : ℝ) + k ≤ k0 by linarith only [hm_le, hlo, hk0_gt, hdn])
           omega
-        have hstep := step_down_left (le_of_lt hr_pos) hle_k0 h2k0 fun j _ hjk0 =>
-          le_trans (hN1 n hn1 j (le_trans (by exact_mod_cast le_of_lt hjk0) hk0_le))
+        exact hfin k k0 (k0 - k) hk0_M hd <| step_down_left hr_pos.le hle fun j _ hj =>
+          (hN1 n hn1 j ((show (j : ℝ) ≤ k0 from mod_cast hj.le).trans hk0_le)).trans
             (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-        have hdiff : Nat.floor (δ * (n : ℝ) / 4) ≤ k0 - k := by
-          have h1 : (Nat.floor (δ * (n : ℝ) / 4) : ℝ) ≤ δ * (n : ℝ) / 4 := Nat.floor_le (by positivity)
-          have h2 : (Nat.floor (δ * (n : ℝ) / 4) : ℝ) + (k : ℝ) ≤ (k0 : ℝ) := by linarith
-          have : Nat.floor (δ * (n : ℝ) / 4) + k ≤ k0 := by exact_mod_cast h2
+      · have hge : k1 ≤ k := by exact_mod_cast (show (k1 : ℝ) ≤ k by linarith only [hhi, hk1_lt, hdn])
+        have hd : m ≤ k - k1 := by
+          have : m + k1 ≤ k := by exact_mod_cast (show (m : ℝ) + k1 ≤ k by linarith only [hm_le, hhi, hk1_lt, hdn])
           omega
-        have hr_pow : r ^ (k0 - k) ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) :=
-          pow_le_pow_of_le_one (le_of_lt hr_pos) (le_of_lt hr_lt1) hdiff
-        have hbase : (((n - k).choose k : ℕ) : ℝ) ≤
-            r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (((n - k0).choose k0 : ℕ) : ℝ) :=
-          le_trans hstep (mul_le_mul_of_nonneg_right hr_pow (by positivity))
-        have hpowL : (((n - k).choose k : ℕ) : ℝ) ^ L ≤
-            (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L * (((n - k0).choose k0 : ℕ) : ℝ) ^ L := by
-          rw [← mul_pow]
-          exact pow_le_pow_left₀ (by positivity) hbase L
-        have hpowL_le : (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) := by
-          have hr1 : r ^ (Nat.floor (δ * (n : ℝ) / 4)) ≤ 1 := pow_le_one₀ (le_of_lt hr_pos) (le_of_lt hr_lt1)
-          calc (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L
-              ≤ (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ 1 := pow_le_pow_of_le_one (by positivity) hr1 hL
-            _ = r ^ (Nat.floor (δ * (n : ℝ) / 4)) := pow_one _
-        calc (((n - k).choose k : ℕ) : ℝ) ^ L
-            ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (((n - k0).choose k0 : ℕ) : ℝ) ^ L :=
-              le_trans hpowL (mul_le_mul_of_nonneg_right hpowL_le (by positivity))
-          _ ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L) := by
-              gcongr
-              exact Finset.single_le_sum (f := fun j => (((n - j).choose j : ℕ) : ℝ) ^ L)
-                (fun _ _ => by positivity) hk0_mem
-      · have hge_k1 : k1 ≤ k := by
-          have : (k1 : ℝ) < (k : ℝ) := by nlinarith
-          exact_mod_cast le_of_lt this
-        have hstep := step_down_right (le_of_lt hr_pos) hge_k1 h2k fun j hj1 hjk =>
-          le_trans (hN2 n hn2 j (le_trans hk1_ge (by exact_mod_cast hj1)) (by omega))
+        exact hfin k k1 (k - k1) hk1_M hd <| step_down_right hr_pos.le hge fun j hj1 hj2 =>
+          (hN2 n hn2 j (hk1_ge.trans (mod_cast hj1)) (by omega)).trans
             (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
-        have hdiff : Nat.floor (δ * (n : ℝ) / 4) ≤ k - k1 := by
-          have h1 : (Nat.floor (δ * (n : ℝ) / 4) : ℝ) ≤ δ * (n : ℝ) / 4 := Nat.floor_le (by positivity)
-          have h2 : (Nat.floor (δ * (n : ℝ) / 4) : ℝ) + (k1 : ℝ) ≤ (k : ℝ) := by linarith
-          have : Nat.floor (δ * (n : ℝ) / 4) + k1 ≤ k := by exact_mod_cast h2
-          omega
-        have hr_pow : r ^ (k - k1) ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) :=
-          pow_le_pow_of_le_one (le_of_lt hr_pos) (le_of_lt hr_lt1) hdiff
-        have hbase : (((n - k).choose k : ℕ) : ℝ) ≤
-            r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (((n - k1).choose k1 : ℕ) : ℝ) :=
-          le_trans hstep (mul_le_mul_of_nonneg_right hr_pow (by positivity))
-        have hpowL : (((n - k).choose k : ℕ) : ℝ) ^ L ≤
-            (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L * (((n - k1).choose k1 : ℕ) : ℝ) ^ L := by
-          rw [← mul_pow]
-          exact pow_le_pow_left₀ (by positivity) hbase L
-        have hpowL_le : (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) := by
-          have hr1 : r ^ (Nat.floor (δ * (n : ℝ) / 4)) ≤ 1 := pow_le_one₀ (le_of_lt hr_pos) (le_of_lt hr_lt1)
-          calc (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ L
-              ≤ (r ^ (Nat.floor (δ * (n : ℝ) / 4))) ^ 1 := pow_le_pow_of_le_one (by positivity) hr1 hL
-            _ = r ^ (Nat.floor (δ * (n : ℝ) / 4)) := pow_one _
-        calc (((n - k).choose k : ℕ) : ℝ) ^ L
-            ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (((n - k1).choose k1 : ℕ) : ℝ) ^ L :=
-              le_trans hpowL (mul_le_mul_of_nonneg_right hpowL_le (by positivity))
-          _ ≤ r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L) := by
-              gcongr
-              exact Finset.single_le_sum (f := fun j => (((n - j).choose j : ℕ) : ℝ) ^ L)
-                (fun _ _ => by positivity) hk1_mem
-    calc ∑ k ∈ T, (((n - k).choose k : ℕ) : ℝ) ^ L
-        ≤ ∑ _k ∈ T, (r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L)) :=
-          Finset.sum_le_sum hterm_le
-      _ = (T.card : ℝ) * (r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L)) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ((n : ℝ) + 1) * r ^ (Nat.floor (δ * (n : ℝ) / 4)) * (∑ j ∈ M, (((n - j).choose j : ℕ) : ℝ) ^ L) := by
-          have hcard : T.card ≤ n + 1 := by
-            calc T.card ≤ (Finset.range (n / 2 + 1)).card := Finset.card_filter_le _ _
-              _ = n / 2 + 1 := Finset.card_range _
-              _ ≤ n + 1 := by omega
-          have hcardR : (T.card : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast hcard
-          rw [mul_assoc]
-          gcongr
-  have hzero : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * r ^ (Nat.floor (δ * (n : ℝ) / 4))) atTop (𝓝 0) := by
-    -- r^m <= (1 / (m * (1/r - 1)))^2 etc.; even simpler: r^(δ n / 4 - 1) and r^x * x^2 -> 0
-    have hinv : 1 < r⁻¹ := one_lt_inv_iff₀.mpr ⟨hr_pos, hr_lt1⟩
-    let c : ℝ := r⁻¹ - 1
-    have hc : 0 < c := by linarith
-    -- (1 + c)^m >= m*(m-1)/2 * c^2 for m >= 2
-    have hle_inv : ∀ m : ℕ, 2 ≤ m → r ^ m ≤ 2 / ((m : ℝ) * ((m : ℝ) - 1) * c ^ 2) := by
-      intro m hm
-      have hbin : (m : ℝ) * ((m : ℝ) - 1) / 2 * c ^ 2 ≤ (1 + c) ^ m := by
-        have hchoose : (m.choose 2 : ℝ) * c ^ 2 ≤ (1 + c) ^ m := by
-          have hsum := add_pow c 1 m
-          rw [add_comm] at hsum
-          have hmem : 2 ∈ Finset.range (m + 1) := Finset.mem_range.mpr (by omega)
-          have hle := Finset.single_le_sum (f := fun i => c ^ i * 1 ^ (m - i) * (m.choose i : ℝ))
-            (fun i _ => by positivity) hmem
-          rw [← hsum] at hle
-          simpa [one_pow, mul_one, mul_comm] using hle
-        have hch2 : (m.choose 2 : ℝ) = (m : ℝ) * ((m : ℝ) - 1) / 2 := by
-          rw [Nat.choose_two_right]
-          have hdvd : 2 ∣ m * (m - 1) := Nat.even_mul_pred_self m |>.two_dvd
-          rw [Nat.cast_div hdvd (by norm_num), Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one]
-          norm_num
-        rwa [hch2] at hchoose
-      have h1c : 1 + c = r⁻¹ := by simp [c]
-      rw [h1c, inv_pow] at hbin
-      have hpos_m : 0 < (m : ℝ) * ((m : ℝ) - 1) * c ^ 2 := by
-        have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-        have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-        positivity
-      rw [le_div_iff₀ hpos_m]
-      have hrp : 0 < r ^ m := pow_pos hr_pos m
-      have h1 : ((m : ℝ) * ((m : ℝ) - 1) * c ^ 2) * r ^ m ≤ 2 := by
-        have := mul_le_mul_of_nonneg_right hbin (le_of_lt hrp)
-        rw [inv_mul_cancel₀ (ne_of_gt hrp)] at this
-        linarith
-      linarith
+    have hcard : ((tailSet n δ).card : ℝ) ≤ n + 1 :=
+      mod_cast (card_filter_le _ _).trans (by rw [card_range]; omega)
+    calc ∑ k ∈ tailSet n δ, c n k ^ L
+        ≤ ∑ _k ∈ tailSet n δ, (r ^ m * ∑ i ∈ midSet n δ, c n i ^ L) := sum_le_sum hterm
+      _ = (tailSet n δ).card * (r ^ m * ∑ i ∈ midSet n δ, c n i ^ L) := by rw [sum_const, nsmul_eq_mul]
+      _ ≤ ((n : ℝ) + 1) * r ^ m * ∑ i ∈ midSet n δ, c n i ^ L := by rw [mul_assoc]; gcongr
+  let b : ℝ := r⁻¹ - 1
+  have hb : 0 < b := by linarith only [one_lt_inv_iff₀.2 ⟨hr_pos, hr_lt1⟩]
+  have hzero : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * r ^ Nat.floor (δ * n / 4)) atTop (𝓝 0) := by
     refine squeeze_zero' (Eventually.of_forall fun _ => by positivity) ?_
-      (show Tendsto (fun n : ℕ => 256 / (δ ^ 2 * c ^ 2) / (n : ℝ)) atTop (𝓝 0) from
+      (show Tendsto (fun n : ℕ => 256 / (δ ^ 2 * b ^ 2) / (n : ℝ)) atTop (𝓝 0) from
         tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
     filter_upwards [eventually_ge_atTop (Nat.ceil (20 / δ) + 20)] with n hn
-    have hdn : 20 ≤ δ * (n : ℝ) := by
-      have h1 : 20 / δ ≤ (Nat.ceil (20 / δ) : ℝ) := Nat.le_ceil _
-      have h2 : (Nat.ceil (20 / δ) : ℝ) + 20 ≤ (n : ℝ) := by exact_mod_cast hn
-      have h3 : 20 / δ ≤ (n : ℝ) := by linarith
-      have := (div_le_iff₀ hδ0).mp h3
-      linarith
-    let m := Nat.floor (δ * (n : ℝ) / 4)
-    have hm_ge : δ * (n : ℝ) / 4 - 1 < (m : ℝ) := by
-      have := Nat.lt_floor_add_one (δ * (n : ℝ) / 4); linarith
-    have hm_ge4 : (4 : ℝ) ≤ (m : ℝ) := by linarith
-    have hm2 : 2 ≤ m := by
-      have : (2 : ℝ) ≤ (m : ℝ) := by linarith
-      exact_mod_cast this
-    have hrm := hle_inv m hm2
-    have hn_ge20 : (20 : ℝ) ≤ (n : ℝ) := by
-      have : 20 ≤ n := le_trans (Nat.le_add_left 20 _) hn
-      exact_mod_cast this
-    have hm_lower : δ * (n : ℝ) / 8 ≤ (m : ℝ) - 1 := by linarith
-    have hm_lower2 : δ * (n : ℝ) / 8 ≤ (m : ℝ) := by linarith
-    have hden_ge : (δ * (n : ℝ) / 8) * (δ * (n : ℝ) / 8) * c ^ 2 ≤ (m : ℝ) * ((m : ℝ) - 1) * c ^ 2 := by
-      gcongr
-    have h1 : r ^ m ≤ 128 / (δ ^ 2 * c ^ 2 * (n : ℝ) ^ 2) := by
-      calc r ^ m ≤ 2 / ((m : ℝ) * ((m : ℝ) - 1) * c ^ 2) := hrm
-        _ ≤ 2 / ((δ * (n : ℝ) / 8) * (δ * (n : ℝ) / 8) * c ^ 2) := by
-            gcongr
-        _ = 128 / (δ ^ 2 * c ^ 2 * (n : ℝ) ^ 2) := by
-            have hn_ne : (n : ℝ) ≠ 0 := by linarith
-            have hdc_ne : δ ^ 2 * c ^ 2 ≠ 0 := by positivity
-            field_simp [hn_ne, hdc_ne]; norm_num
-    calc ((n : ℝ) + 1) * r ^ m
-        ≤ (2 * (n : ℝ)) * (128 / (δ ^ 2 * c ^ 2 * (n : ℝ) ^ 2)) := by
-          gcongr
-          linarith
-      _ = 256 / (δ ^ 2 * c ^ 2) / (n : ℝ) := by
-          have hn_ne : (n : ℝ) ≠ 0 := by linarith
-          have hdc_ne : δ ^ 2 * c ^ 2 ≠ 0 := by positivity
-          field_simp [hn_ne, hdc_ne]; norm_num
+    have hdn : 20 ≤ δ * n := by
+      have : 20 / δ ≤ n := (Nat.le_ceil (20 / δ)).trans
+        (by linarith only [show (Nat.ceil (20 / δ) : ℝ) + 20 ≤ n from mod_cast hn])
+      linarith only [(div_le_iff₀ hδ0).1 this]
+    have hn20 : (20 : ℝ) ≤ n := mod_cast (Nat.le_add_left 20 _).trans hn
+    let m := Nat.floor (δ * n / 4)
+    have hm_gt : δ * n / 4 - 1 < m := by linarith only [Nat.lt_floor_add_one (δ * n / 4)]
+    have hm2 : 2 ≤ m := by exact_mod_cast (show (2 : ℝ) ≤ m by linarith only [hm_gt, hdn])
+    have hbin : (m : ℝ) * (m - 1) / 2 * b ^ 2 ≤ (r ^ m)⁻¹ := by
+      have h1 : (m.choose 2 : ℝ) * b ^ 2 ≤ (b + 1) ^ m := by
+        rw [add_pow]
+        simpa [mul_comm] using single_le_sum (f := fun i => b ^ i * 1 ^ (m - i) * m.choose i)
+          (fun _ _ => by positivity) (mem_range.2 (by omega : 2 < m + 1))
+      have h2 : (m.choose 2 : ℝ) = m * (m - 1) / 2 := by
+        rw [Nat.choose_two_right, Nat.cast_div (Nat.even_mul_pred_self m).two_dvd (by norm_num),
+          Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one]; norm_num
+      rwa [h2, show b + 1 = r⁻¹ by simp [b], inv_pow] at h1
+    have hrm : r ^ m ≤ 2 / ((m : ℝ) * (m - 1) * b ^ 2) := by
+      have hm_pos : 0 < (m : ℝ) * (m - 1) * b ^ 2 := mul_pos (mul_pos (by linarith only [hm_gt, hdn]) (by linarith only [hm_gt, hdn])) (by positivity)
+      rw [le_div_iff₀ hm_pos]
+      have hrp : 0 < r ^ m := pow_pos hr_pos m
+      have hmul := mul_le_mul_of_nonneg_right hbin hrp.le
+      rw [inv_mul_cancel₀ hrp.ne'] at hmul; linarith only [hmul]
+    have h1 : r ^ m ≤ 128 / (δ ^ 2 * b ^ 2 * n ^ 2) :=
+      hrm.trans <| (div_le_div_of_nonneg_left (by norm_num) (by positivity)
+        (mul_le_mul_of_nonneg_right (mul_le_mul (by linarith only [hm_gt, hdn]) (by linarith only [hm_gt, hdn])
+          (by linarith only [hdn]) (by linarith only [hm_gt, hdn]))
+          (sq_nonneg b) : δ * n / 8 * (δ * n / 8) * b ^ 2 ≤ m * (m - 1) * b ^ 2)).trans_eq
+        (by field_simp; ring)
+    calc ((n : ℝ) + 1) * r ^ m ≤ 2 * n * (128 / (δ ^ 2 * b ^ 2 * n ^ 2)) := by gcongr; linarith only [hn20]
+      _ = 256 / (δ ^ 2 * b ^ 2) / n := by field_simp; ring
   exact squeeze_zero' (Eventually.of_forall fun _ => by positivity) hbound hzero
 
 lemma main_proof :
-    ∀ L : ℕ, Tendsto (fun n : ℕ => (F (n + 1) L : ℝ) / (F n L : ℝ)) atTop
+    ∀ L : ℕ, Tendsto (fun n : ℕ => (F (n + 1) L : ℝ) / F n L) atTop
       (𝓝 (((Nat.fib L : ℝ) * Real.sqrt 5 + lucas L) / 2)) := by
-  intro L
-  rw [target_eq_goldenRatio_pow L]
-  by_cases hL0 : L = 0
-  · subst hL0; simpa using tendsto_L_zero
+  intro L; rw [target_eq L]
+  rcases eq_or_ne L 0 with rfl | hL0
+  · simpa using tendsto_L_zero
   have hL : 1 ≤ L := Nat.pos_of_ne_zero hL0
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  -- Pick δ small enough that ((1-x)/(1-2x))^L is within ε/4 of φ^L for |x - α| <= 2δ
-  have hcont : ContinuousAt (fun x : ℝ => ((1 - x) / (1 - 2 * x)) ^ L) alpha := by
-    refine ContinuousAt.pow ?_ L
-    refine ContinuousAt.div (continuousAt_const.sub continuousAt_id)
-      (continuousAt_const.sub (continuousAt_const.mul continuousAt_id)) ?_
-    have ⟨_, ha2⟩ := alpha_bounds
-    linarith
-  rw [Metric.continuousAt_iff] at hcont
-  obtain ⟨δ0, hδ0_pos, hδ0⟩ := hcont (ε / 4) (by linarith)
-  let δ : ℝ := min (min (δ0 / 3) (1 / 10)) (1 / 20)
+  rw [Metric.tendsto_atTop]; intro ε hε
+  have hcont : ContinuousAt (fun x : ℝ => ((1 - x) / (1 - 2 * x)) ^ L) alpha :=
+    ((continuousAt_const.sub continuousAt_id).div
+      (continuousAt_const.sub (continuousAt_const.mul continuousAt_id)) (by dsimp; linarith only [alpha_bounds.2])).pow L
+  obtain ⟨δ0, hδ0_pos, hδ0⟩ := Metric.continuousAt_iff.1 hcont (ε / 4) (by linarith only [hε])
+  let δ : ℝ := min (δ0 / 3) (1 / 20)
   have hδ_pos : 0 < δ := by positivity
-  have hδ_le : δ ≤ 1 / 10 := le_trans (min_le_left _ _) (min_le_right _ _)
-  have htail := tail_ratio_small hL hδ_pos hδ_le
-  -- Also use tail_ratio_small with δ/2 for F(n+1, L) since M_{δ/2}(n+1) ⊆ M_δ(n) for large n!
-  have htail2 := tail_ratio_small hL (show 0 < δ / 2 by linarith) (by linarith)
-  -- Choose η > 0 small enough
+  have hδ_20 : δ ≤ 1 / 20 := min_le_right _ _
+  have hδ_le : δ ≤ 1 / 10 := hδ_20.trans (by norm_num)
   have hphi_pos : 0 < Real.goldenRatio ^ L := pow_pos Real.goldenRatio_pos L
   let η : ℝ := min (1 / 2) (ε / (4 * (Real.goldenRatio ^ L + ε + 1)))
   have hη_pos : 0 < η := by positivity
-  obtain ⟨N1, hN1⟩ := (Metric.tendsto_atTop.mp htail η hη_pos)
-  obtain ⟨N2, hN2⟩ := (Metric.tendsto_atTop.mp htail2 η hη_pos)
-  let N := max (max N1 N2) (Nat.ceil (20 / δ) + 20)
-  refine ⟨N, fun n hn => ?_⟩
-  have hn1 : N1 ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hn
-  have hn2 : N2 ≤ n + 1 := by
-    have := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hn
-    omega
-  have hdn : 20 ≤ δ * (n : ℝ) := by
-    have h1 : 20 / δ ≤ (Nat.ceil (20 / δ) : ℝ) := Nat.le_ceil _
-    have h2 : (Nat.ceil (20 / δ) : ℝ) + 20 ≤ (n : ℝ) := by
-      exact_mod_cast (le_trans (le_max_right _ _) hn)
-    have h3 : 20 / δ ≤ (n : ℝ) := by linarith
-    have := (div_le_iff₀ hδ_pos).mp h3
-    linarith
-  let M : Finset ℕ := (Finset.range (n / 2 + 1)).filter (fun k : ℕ => |(k : ℝ) - alpha * n| ≤ δ * n)
-  let T : Finset ℕ := (Finset.range (n / 2 + 1)).filter (fun k : ℕ => ¬ |(k : ℝ) - alpha * n| ≤ δ * n)
-  let M' : Finset ℕ := (Finset.range ((n + 1) / 2 + 1)).filter (fun k : ℕ => |(k : ℝ) - alpha * (n + 1 : ℕ)| ≤ (δ / 2) * (n + 1 : ℕ))
-  let T' : Finset ℕ := (Finset.range ((n + 1) / 2 + 1)).filter (fun k : ℕ => ¬ |(k : ℝ) - alpha * (n + 1 : ℕ)| ≤ (δ / 2) * (n + 1 : ℕ))
-  -- Key inclusion: M' ⊆ M!
-  have hM'_sub_M : M' ⊆ M := by
-    intro k hk
-    simp only [M', M, Finset.mem_filter, Finset.mem_range] at hk ⊢
-    have ⟨ha1, ha2⟩ := alpha_bounds
-    have habs : |(k : ℝ) - alpha * (n : ℝ)| ≤ δ * (n : ℝ) := by
-      rw [abs_le] at hk ⊢
-      push_cast at hk
-      constructor <;> nlinarith
-    refine ⟨?_, habs⟩
-    have : (k : ℝ) < (n : ℝ) / 2 := by
-      rw [abs_le] at habs; nlinarith
-    have : (2 * k : ℝ) < (n : ℝ) := by linarith
-    have : 2 * k < n := by exact_mod_cast this
-    omega
-  -- Define the four sums
-  let Smid : ℝ := ∑ k ∈ M, (((n - k).choose k : ℕ) : ℝ) ^ L
-  let Stail : ℝ := ∑ k ∈ T, (((n - k).choose k : ℕ) : ℝ) ^ L
-  let Smid1 : ℝ := ∑ k ∈ M, (((n + 1 - k).choose k : ℕ) : ℝ) ^ L
-  let S'mid : ℝ := ∑ k ∈ M', (((n + 1 - k).choose k : ℕ) : ℝ) ^ L
-  let S'tail : ℝ := ∑ k ∈ T', (((n + 1 - k).choose k : ℕ) : ℝ) ^ L
+  obtain ⟨N1, hN1⟩ := Metric.tendsto_atTop.1 (tail_ratio_small hL hδ_pos hδ_le) η hη_pos
+  obtain ⟨N2, hN2⟩ := Metric.tendsto_atTop.1 (tail_ratio_small hL (half_pos hδ_pos) (by linarith only [hδ_le])) η hη_pos
+  refine ⟨max (max N1 N2) (Nat.ceil (20 / δ) + 20), fun n hn => ?_⟩
+  have hn1 : N1 ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
+  have hn2 : N2 ≤ n + 1 := by have := (le_max_right _ _).trans ((le_max_left _ _).trans hn); omega
+  have hdn : 20 ≤ δ * n := by
+    have : 20 / δ ≤ n := (Nat.le_ceil (20 / δ)).trans
+      (by linarith only [show (Nat.ceil (20 / δ) : ℝ) + 20 ≤ n from mod_cast (le_max_right _ _).trans hn])
+    linarith only [(div_le_iff₀ hδ_pos).1 this]
+  have hn_pos : (0 : ℝ) < n := by nlinarith only [hδ_pos, hdn]
+  have ⟨ha1, ha2⟩ := alpha_bounds
+  let M := midSet n δ; let T := tailSet n δ
+  let M' := midSet (n + 1) (δ / 2); let T' := tailSet (n + 1) (δ / 2)
+  have hsub : M' ⊆ M := fun k hk => by
+    simp only [M', M, midSet, mem_filter, mem_range, abs_le] at hk ⊢
+    push_cast at hk
+    have habs : - (δ * n) ≤ k - alpha * n ∧ k - alpha * n ≤ δ * n :=
+      ⟨by linarith only [hk.2.1, ha1, hδ_20, hdn], by linarith only [hk.2.2, ha2, hδ_20, hdn]⟩
+    have : 2 * k < n := by
+      exact_mod_cast (show ((2 * k : ℕ) : ℝ) < n by push_cast; nlinarith only [habs.2, ha2, hδ_20, hn_pos])
+    exact ⟨by omega, habs⟩
+  let Smid := ∑ k ∈ M, c n k ^ L
+  let Stail := ∑ k ∈ T, c n k ^ L
+  let Smid1 := ∑ k ∈ M, c (n + 1) k ^ L
+  let S'mid := ∑ k ∈ M', c (n + 1) k ^ L
+  let S'tail := ∑ k ∈ T', c (n + 1) k ^ L
   have hFn : (F n L : ℝ) = Smid + Stail := by
-    unfold F; push_cast
-    exact (Finset.sum_filter_add_sum_filter_not (Finset.range (n / 2 + 1)) _ _).symm
+    unfold F; push_cast; exact (sum_filter_add_sum_filter_not _ _ _).symm
   have hFn1 : (F (n + 1) L : ℝ) = S'mid + S'tail := by
+    unfold F; push_cast; exact (sum_filter_add_sum_filter_not _ _ _).symm
+  have hSmid_pos : 0 < Smid := (mid_mem_and_pos hδ_pos hδ_le (by linarith only [hdn])).2
+  have hS'mid_pos : 0 < S'mid := (mid_mem_and_pos (half_pos hδ_pos) (by linarith only [hδ_le]) (by push_cast; linarith only [hdn, hδ_pos])).2
+  have hS'mid_le : S'mid ≤ Smid1 := sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+  have hSmid1_le : Smid1 ≤ F (n + 1) L := by
     unfold F; push_cast
-    exact (Finset.sum_filter_add_sum_filter_not (Finset.range ((n + 1) / 2 + 1)) _ _).symm
-  have hSmid_pos : 0 < Smid := by
-    let k0 := Nat.floor (alpha * (n : ℝ))
-    have ⟨ha1, ha2⟩ := alpha_bounds
-    have hk0_mem : k0 ∈ M := by
-      simp only [M, Finset.mem_filter, Finset.mem_range]
-      have hfl1 : (k0 : ℝ) ≤ alpha * (n : ℝ) := Nat.floor_le (by positivity)
-      have hfl2 : alpha * (n : ℝ) - 1 < (k0 : ℝ) := by
-        have := Nat.lt_floor_add_one (alpha * (n : ℝ)); linarith
-      refine ⟨?_, ?_⟩
-      · have : (2 * k0 : ℝ) < (n : ℝ) := by nlinarith
-        have : 2 * k0 < n := by exact_mod_cast this
-        omega
-      · rw [abs_le]; constructor <;> linarith
-    have hk0_pos : 0 < (((n - k0).choose k0 : ℕ) : ℝ) ^ L := by
-      have hk0_le : k0 ≤ n - k0 := by
-        have hfl1 : (k0 : ℝ) ≤ alpha * (n : ℝ) := Nat.floor_le (by positivity)
-        have : (2 * k0 : ℝ) < (n : ℝ) := by nlinarith
-        have : 2 * k0 < n := by exact_mod_cast this
-        omega
-      have : 0 < (n - k0).choose k0 := Nat.choose_pos hk0_le
-      positivity
-    exact lt_of_lt_of_le hk0_pos (Finset.single_le_sum (f := fun k => (((n - k).choose k : ℕ) : ℝ) ^ L)
-      (fun _ _ => by positivity) hk0_mem)
-  have hS'mid_le_Smid1 : S'mid ≤ Smid1 :=
-    Finset.sum_le_sum_of_subset_of_nonneg hM'_sub_M (fun _ _ _ => by positivity)
-  have hSmid1_le_Fn1 : Smid1 ≤ (F (n + 1) L : ℝ) := by
-    unfold F; push_cast
-    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => by positivity)
-    intro k hk
-    simp only [M, Finset.mem_filter, Finset.mem_range] at hk ⊢
-    omega
-  -- Pointwise ratio on M: (φ^L - ε/4) * c(n,k)^L <= c(n+1,k)^L <= (φ^L + ε/4) * c(n,k)^L
-  have hterm_ratio : ∀ k ∈ M,
-      (Real.goldenRatio ^ L - ε / 4) * (((n - k).choose k : ℕ) : ℝ) ^ L ≤
-        (((n + 1 - k).choose k : ℕ) : ℝ) ^ L ∧
-      (((n + 1 - k).choose k : ℕ) : ℝ) ^ L ≤
-        (Real.goldenRatio ^ L + ε / 4) * (((n - k).choose k : ℕ) : ℝ) ^ L := by
-    intro k hk
-    simp only [M, Finset.mem_filter, Finset.mem_range] at hk
-    have h2k : 2 * k ≤ n := by omega
-    have hstep := choose_step_n h2k
-    have hden_pos : (0 : ℝ) < ((n + 1 - 2 * k : ℕ) : ℝ) := by
-      have : 0 < n + 1 - 2 * k := by omega
-      positivity
-    have hrat_eq : (((n + 1 - k).choose k : ℕ) : ℝ) =
-        (((n + 1 - k : ℕ) : ℝ) / ((n + 1 - 2 * k : ℕ) : ℝ)) * (((n - k).choose k : ℕ) : ℝ) := by
-      rw [div_mul_eq_mul_div, eq_div_iff (ne_of_gt hden_pos), mul_comm]
-      exact hstep
-    rw [hrat_eq, mul_pow]
-    let x : ℝ := (k : ℝ) / ((n : ℝ) + 1)
-    have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have hfrac : (((n + 1 - k : ℕ) : ℝ) / ((n + 1 - 2 * k : ℕ) : ℝ)) = (1 - x) / (1 - 2 * x) := by
-      have h1 : ((n + 1 - k : ℕ) : ℝ) = (n : ℝ) + 1 - (k : ℝ) := by
-        rw [Nat.cast_sub (by omega)]; push_cast; ring
-      have h2 : ((n + 1 - 2 * k : ℕ) : ℝ) = (n : ℝ) + 1 - 2 * (k : ℝ) := by
-        rw [Nat.cast_sub (by omega)]; push_cast; ring
-      rw [h1, h2]
-      dsimp only [x]
-      have hne1 : (n : ℝ) + 1 ≠ 0 := ne_of_gt hn1_pos
-      have hne2 : (n : ℝ) + 1 - 2 * (k : ℝ) ≠ 0 := by linarith
-      field_simp [hne1, hne2]
+    exact sum_le_sum_of_subset_of_nonneg (fun k hk => by simp only [M, midSet, mem_filter, mem_range] at hk ⊢; omega)
+      fun _ _ _ => by positivity
+  have hratio : ∀ k ∈ M, (Real.goldenRatio ^ L - ε / 4) * c n k ^ L ≤ c (n + 1) k ^ L ∧
+      c (n + 1) k ^ L ≤ (Real.goldenRatio ^ L + ε / 4) * c n k ^ L := fun k hk => by
+    simp only [M, midSet, mem_filter, mem_range] at hk
+    have hstep := choose_step_n (by omega : 2 * k ≤ n)
+    have hden : (0 : ℝ) < (n + 1 - 2 * k : ℕ) := mod_cast (by omega : 0 < n + 1 - 2 * k)
+    have hrat : c (n + 1) k = ((n + 1 - k : ℕ) / (n + 1 - 2 * k : ℕ)) * c n k := by
+      rw [div_mul_eq_mul_div, eq_div_iff hden.ne', mul_comm]; exact hstep
+    rw [hrat, mul_pow]
+    let x : ℝ := k / (n + 1)
+    have hn1_pos : (0 : ℝ) < n + 1 := by positivity
+    have hfrac : ((n + 1 - k : ℕ) : ℝ) / (n + 1 - 2 * k : ℕ) = (1 - x) / (1 - 2 * x) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; dsimp [x]
+      have hne : (n : ℝ) + 1 - 2 * k ≠ 0 := by
+        linarith only [show (2 * k : ℝ) ≤ n from mod_cast (by omega : 2 * k ≤ n)]
+      field_simp
     rw [hfrac]
-    have hx_dist : dist x alpha < δ0 := by
-      rw [Real.dist_eq]
-      have ⟨ha1, ha2⟩ := alpha_bounds
-      have hk_abs : |(k : ℝ) - alpha * (n : ℝ)| ≤ δ * (n : ℝ) := hk.2
-      rw [abs_le] at hk_abs
-      have h1 : x - alpha = ((k : ℝ) - alpha * (n : ℝ) - alpha) / ((n : ℝ) + 1) := by
-        dsimp only [x]; field_simp [ne_of_gt hn1_pos]; ring
-      rw [h1, abs_div, abs_of_pos hn1_pos, div_lt_iff₀ hn1_pos]
-      have hδ_lt : 2 * δ < δ0 := by
-        have : δ ≤ δ0 / 3 := le_trans (min_le_left _ _) (min_le_left _ _)
-        linarith
-      rw [abs_lt]
-      constructor <;> nlinarith only [hk_abs, ha1, ha2, hδ_lt, hdn, hδ_pos]
-    have hnear := hδ0 hx_dist
+    have hxd : dist x alpha < δ0 := by
+      rw [Real.dist_eq, show x - alpha = (k - alpha * n - alpha) / (n + 1) by dsimp [x]; field_simp; ring,
+        abs_div, abs_of_pos hn1_pos, div_lt_iff₀ hn1_pos, abs_lt]
+      have hk2 := hk.2; rw [abs_le] at hk2
+      have hδ3 : δ ≤ δ0 / 3 := min_le_left _ _
+      constructor <;> nlinarith only [hk2, ha1, ha2, hδ3, hdn, hδ_pos]
+    have hnear := hδ0 hxd
     rw [alpha_ratio, Real.dist_eq, abs_lt] at hnear
-    constructor <;> gcongr <;> linarith
-  have hSmid1_lo : (Real.goldenRatio ^ L - ε / 4) * Smid ≤ Smid1 := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun k hk => (hterm_ratio k hk).1
-  have hSmid1_hi : Smid1 ≤ (Real.goldenRatio ^ L + ε / 4) * Smid := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun k hk => (hterm_ratio k hk).2
-  have hStail_le : Stail ≤ η * Smid := by
-    have h1 := hN1 n hn1
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
-    change Stail / Smid < η at h1
-    exact (div_le_iff₀ hSmid_pos).mp (le_of_lt h1)
-  have hS'mid_pos : 0 < S'mid := by
-    let k0 := Nat.floor (alpha * ((n + 1 : ℕ) : ℝ))
-    have ⟨ha1, ha2⟩ := alpha_bounds
-    have hk0_mem : k0 ∈ M' := by
-      simp only [M', Finset.mem_filter, Finset.mem_range]
-      have hfl1 : (k0 : ℝ) ≤ alpha * ((n + 1 : ℕ) : ℝ) := Nat.floor_le (by positivity)
-      have hfl2 : alpha * ((n + 1 : ℕ) : ℝ) - 1 < (k0 : ℝ) := by
-        have := Nat.lt_floor_add_one (alpha * ((n + 1 : ℕ) : ℝ)); linarith
-      refine ⟨?_, ?_⟩
-      · have : (2 * k0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by push_cast at hfl1 ⊢; nlinarith only [hfl1, ha2, hdn, hδ_pos]
-        have : 2 * k0 < n + 1 := by exact_mod_cast this
-        omega
-      · rw [abs_le]; push_cast at hfl1 hfl2 ⊢; constructor <;> nlinarith only [hfl1, hfl2, hdn, hδ_pos]
-    have hk0_pos : 0 < (((n + 1 - k0).choose k0 : ℕ) : ℝ) ^ L := by
-      have hk0_le : k0 ≤ n + 1 - k0 := by
-        have hfl1 : (k0 : ℝ) ≤ alpha * ((n + 1 : ℕ) : ℝ) := Nat.floor_le (by positivity)
-        have : (2 * k0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by push_cast at hfl1 ⊢; nlinarith only [hfl1, ha2, hdn, hδ_pos]
-        have : 2 * k0 < n + 1 := by exact_mod_cast this
-        omega
-      have : 0 < (n + 1 - k0).choose k0 := Nat.choose_pos hk0_le
-      positivity
-    exact lt_of_lt_of_le hk0_pos (Finset.single_le_sum (f := fun k => (((n + 1 - k).choose k : ℕ) : ℝ) ^ L)
-      (fun _ _ => by positivity) hk0_mem)
-  have hS'tail_le : S'tail ≤ η * S'mid := by
-    have h1 := hN2 (n + 1) hn2
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
-    change S'tail / S'mid < η at h1
-    exact (div_le_iff₀ hS'mid_pos).mp (le_of_lt h1)
-  have hFn_pos : 0 < (F n L : ℝ) := by
-    rw [hFn]; have : 0 ≤ Stail := Finset.sum_nonneg (fun _ _ => by positivity); linarith
-  have hFn_le : (F n L : ℝ) ≤ (1 + η) * Smid := by linarith
-  have hFn_ge : Smid ≤ (F n L : ℝ) := by
-    have : 0 ≤ Stail := Finset.sum_nonneg (fun _ _ => by positivity); linarith
-  have hFn1_le : (F (n + 1) L : ℝ) ≤ (1 + η) * Smid1 := by
-    nlinarith only [hFn1, hS'tail_le, hS'mid_le_Smid1, hη_pos]
-  -- Now conclude |(F(n+1,L)/F(n,L)) - φ^L| < ε!
+    constructor <;> gcongr <;> linarith only [hnear]
+  have hlo1 : (Real.goldenRatio ^ L - ε / 4) * Smid ≤ Smid1 := by
+    rw [mul_sum]; exact sum_le_sum fun k hk => (hratio k hk).1
+  have hhi1 : Smid1 ≤ (Real.goldenRatio ^ L + ε / 4) * Smid := by
+    rw [mul_sum]; exact sum_le_sum fun k hk => (hratio k hk).2
+  have hStail : Stail ≤ η * Smid := by
+    have h1 := hN1 n hn1; rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
+    exact (div_le_iff₀ hSmid_pos).1 h1.le
+  have hS'tail : S'tail ≤ η * S'mid := by
+    have h1 := hN2 (n + 1) hn2; rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
+    exact (div_le_iff₀ hS'mid_pos).1 h1.le
+  have hSt0 : 0 ≤ Stail := sum_nonneg fun _ _ => by positivity
+  have hFn_pos : 0 < (F n L : ℝ) := by linarith only [hFn, hSmid_pos, hSt0]
+  have hFn_le : (F n L : ℝ) ≤ (1 + η) * Smid := by linarith only [hFn, hStail]
+  have hFn_ge : Smid ≤ F n L := by linarith only [hFn, hSt0]
+  have hFn1_le : (F (n + 1) L : ℝ) ≤ (1 + η) * Smid1 := by nlinarith only [hFn1, hS'tail, hS'mid_le, hη_pos]
+  have hη1 : η ≤ 1 / 2 := min_le_left _ _
+  have hη2 : η * (Real.goldenRatio ^ L + ε + 1) ≤ ε / 4 := by
+    have h4 := (le_div_iff₀ (by positivity : 0 < 4 * (Real.goldenRatio ^ L + ε + 1))).1
+      (min_le_right (1 / 2) _ : η ≤ _)
+    linarith only [h4]
   rw [Real.dist_eq, abs_lt]
-  have hη_le1 : η ≤ 1 / 2 := min_le_left _ _
-  have hη_le2 : η * (Real.goldenRatio ^ L + ε + 1) ≤ ε / 4 := by
-    have : η ≤ ε / (4 * (Real.goldenRatio ^ L + ε + 1)) := min_le_right _ _
-    have hpos : 0 < 4 * (Real.goldenRatio ^ L + ε + 1) := by positivity
-    have := (le_div_iff₀ hpos).mp this
-    linarith
   constructor
-  · -- Lower bound: φ^L - ε < F(n+1)/F(n)
-    suffices hlo : Real.goldenRatio ^ L - ε < (F (n + 1) L : ℝ) / (F n L : ℝ) by linarith
+  · suffices Real.goldenRatio ^ L - ε < (F (n + 1) L : ℝ) / F n L by linarith only [this]
     rw [lt_div_iff₀ hFn_pos]
     by_cases hneg : Real.goldenRatio ^ L - ε ≤ 0
-    · have hFn1_pos : 0 < (F (n + 1) L : ℝ) := by linarith
+    · have hFn1_pos : 0 < (F (n + 1) L : ℝ) := by
+        have hSt' : 0 ≤ S'tail := sum_nonneg fun _ _ => by positivity
+        linarith only [hFn1, hS'mid_pos, hSt']
       nlinarith only [hneg, hFn_pos, hFn1_pos]
-    · push_neg at hneg
+    · have hneg : 0 < Real.goldenRatio ^ L - ε := lt_of_not_ge hneg
       have h1 : (Real.goldenRatio ^ L - ε) * (1 + η) < Real.goldenRatio ^ L - ε / 4 := by
-        nlinarith only [hη_pos, hη_le1, hη_le2, hε, hphi_pos]
-      calc (Real.goldenRatio ^ L - ε) * (F n L : ℝ)
-          ≤ (Real.goldenRatio ^ L - ε) * ((1 + η) * Smid) :=
-            mul_le_mul_of_nonneg_left hFn_le (le_of_lt hneg)
-        _ = ((Real.goldenRatio ^ L - ε) * (1 + η)) * Smid := by ring
+        nlinarith only [hη_pos, hη1, hη2, hε, hphi_pos]
+      calc (Real.goldenRatio ^ L - ε) * F n L
+          ≤ (Real.goldenRatio ^ L - ε) * ((1 + η) * Smid) := mul_le_mul_of_nonneg_left hFn_le hneg.le
+        _ = (Real.goldenRatio ^ L - ε) * (1 + η) * Smid := by ring
         _ < (Real.goldenRatio ^ L - ε / 4) * Smid := mul_lt_mul_of_pos_right h1 hSmid_pos
-        _ ≤ Smid1 := hSmid1_lo
-        _ ≤ (F (n + 1) L : ℝ) := hSmid1_le_Fn1
-  · -- Upper bound: F(n+1)/F(n) < φ^L + ε
-    suffices hhi : (F (n + 1) L : ℝ) / (F n L : ℝ) < Real.goldenRatio ^ L + ε by linarith
+        _ ≤ F (n + 1) L := hlo1.trans hSmid1_le
+  · suffices (F (n + 1) L : ℝ) / F n L < Real.goldenRatio ^ L + ε by linarith only [this]
     rw [div_lt_iff₀ hFn_pos]
     have h1 : (1 + η) * (Real.goldenRatio ^ L + ε / 4) < Real.goldenRatio ^ L + ε := by
-      nlinarith only [hη_pos, hη_le1, hη_le2, hε, hphi_pos]
+      nlinarith only [hη_pos, hη1, hη2, hε, hphi_pos]
     calc (F (n + 1) L : ℝ)
-        ≤ (1 + η) * Smid1 := hFn1_le
-      _ ≤ (1 + η) * ((Real.goldenRatio ^ L + ε / 4) * Smid) :=
-          mul_le_mul_of_nonneg_left hSmid1_hi (by linarith)
-      _ = ((1 + η) * (Real.goldenRatio ^ L + ε / 4)) * Smid := by ring
+        ≤ (1 + η) * ((Real.goldenRatio ^ L + ε / 4) * Smid) :=
+          hFn1_le.trans (mul_le_mul_of_nonneg_left hhi1 (by linarith only [hη_pos]))
+      _ = (1 + η) * (Real.goldenRatio ^ L + ε / 4) * Smid := by ring
       _ < (Real.goldenRatio ^ L + ε) * Smid := mul_lt_mul_of_pos_right h1 hSmid_pos
-      _ ≤ (Real.goldenRatio ^ L + ε) * (F n L : ℝ) :=
-          mul_le_mul_of_nonneg_left hFn_ge (by linarith)
+      _ ≤ (Real.goldenRatio ^ L + ε) * F n L := mul_le_mul_of_nonneg_left hFn_ge (by positivity)
 
-end OMA.S_oeis_a181547
+end OMA.P_oeis_a181547
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a181547.main :=
-  OMA.S_oeis_a181547.main_proof
+theorem OMA.solution : type_of% @OMA.S_oeis_a181547.main := OMA.P_oeis_a181547.main_proof
