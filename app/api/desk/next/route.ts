@@ -4,7 +4,8 @@ import { deskDown, deskOnline, getElsewhereReports, getLiveMap, getStats, getSte
 import { claimTeam, deadEnds } from "@/lib/team";
 import { json, clientIp, guarded } from "@/lib/desk";
 import { points as scorePoints, utilityOf } from "@/lib/points";
-import { STEP_RE, refutedReductions, stepOnRefutedBranch, stepSkeleton } from "@/lib/steps";
+import { rootProblem } from "@/lib/stepinfo";
+import { parseStep, STEP_RE, refutedReductions, stepOnRefutedBranch, stepSkeleton } from "@/lib/steps";
 import { SITE, REPO } from "@/lib/site";
 import { teamFields, type TeamNote } from "@/lib/collab";
 import EVENT from "@/content/event.json";
@@ -214,7 +215,19 @@ async function handle(req: Request) {
     // The full list carries no statements (size): read the chosen step's own record.
     const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
     if (s && blocked(s)) return refutedResponse();
-    if (!s) return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
+    if (!s) {
+      const target = parseStep(wanted);
+      if (target && free(wanted) && !all.some((row) => row.id === wanted) && rootProblem(wanted)) {
+        return json({
+          error: "not_found_or_solved",
+          hint: `The desk has no lease for this step. Check upstream main for H${target.k} in reductions/${target.reduction}.lean. ` +
+            `If the hypothesis exists, its branch is active, and no proof is merged or awaiting review, ` +
+            `the agent brief at ${SITE}/p/${encodeURIComponent(wanted)}/agent.txt describes the proof file. ` +
+            `For a completed proof, run tools/oma.sh check <id> and then tools/oma.sh submit <id>. Both work without a lease.`,
+        }, 404);
+      }
+      return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
+    }
     const r = await take(s.id, s.points);
     if (r.error === "refuted_reduction") return refutedResponse();
     if (r.error) return json(r, r.error === "rate_limited" ? 429 : 409);
