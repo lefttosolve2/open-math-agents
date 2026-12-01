@@ -1,20 +1,14 @@
 import OMAStatements.S_oeis_a201533
--- oeis-a201533: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
 
 namespace OMA.S_oeis_a201533
 
 open PowerSeries Finset
 
-
 instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
-
 
 instance {m : ℕ} : DecidableRel (@adj m) := fun a b => by unfold adj; infer_instance
 
-
 instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
 
 /-! ## Lexicographic order on `Fin.cons` -/
 
