@@ -2640,6 +2640,252 @@ theorem cubic_imag_factor_nonsquare {p A H : ℕ} (hp : p.Prime) (op : p ≠ 2) 
   · exact absurdSquare pos.1 pos.2 sum cubic h
   · exact absurdSquare pos.2 pos.1 (by omega) (by simpa only [add_comm] using cubic) h
 
+-- Global quartic descent for the quintic leg factors.
+private theorem quartic_five_split {u v h : ℕ} (co : u.Coprime v)
+    (prod : u*v=5*h^2) :
+    (∃ w z : ℕ, u=w^2 ∧ v=5*z^2) ∨ (∃ w z : ℕ, v=w^2 ∧ u=5*z^2) := by
+  have split {x y : ℕ} (cp : x.Coprime y) (e : x*y=5*h^2) (hy : 5 ∣ y) :
+      ∃ w z : ℕ, x=w^2 ∧ y=5*z^2 := by
+    obtain ⟨b,rfl⟩ := hy
+    have e' : x*b=h^2 := by nlinarith only [e]
+    have cp' := cp.of_dvd_right (dvd_mul_left b 5)
+    obtain ⟨w,hw⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr cp') e'
+    obtain ⟨z,hz⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr cp'.symm)
+      (show b*x=h^2 by rw [mul_comm,e'])
+    exact ⟨w,z,hw,by rw [hz]⟩
+  rcases (by decide : Nat.Prime 5).dvd_mul.mp (prod ▸ dvd_mul_right 5 (h^2) : 5 ∣ u*v) with hu|hv
+  · exact Or.inr (split co.symm ((mul_comm _ _).trans prod) hu)
+  · exact Or.inl (split co prod hv)
+
+private theorem quartic_five_signed_split {u v h : ℤ} (co : u.natAbs.Coprime v.natAbs)
+    (prod : u*v=5*h^2) (hn : h ≠ 0) (res : (u:ZMod 4)+v=1 ∨ 0<u+v) :
+    (∃ w z : ℤ, u=w^2 ∧ v=5*z^2) ∨ (∃ w z : ℤ, v=w^2 ∧ u=5*z^2) := by
+  have e := congrArg Int.natAbs prod
+  simp only [Int.natAbs_mul,Int.natAbs_pow] at e
+  have pos : 0<u*v := by rw [prod]; positivity
+  have lift {x y : ℤ} (xy : 0<x*y) (r : (x:ZMod 4)+y=1 ∨ 0<x+y) {w z : ℕ}
+      (hx : x.natAbs=w^2) (hy : y.natAbs=5*z^2) : ∃ W Z : ℤ, x=W^2 ∧ y=5*Z^2 := by
+    have ex : |x|=(w:ℤ)^2 := by
+      have e := congrArg (fun k : ℕ => (k:ℤ)) hx
+      simpa only [Int.natCast_natAbs,Nat.cast_pow] using e
+    have ey : |y|=5*(z:ℤ)^2 := by
+      have e := congrArg (fun k : ℕ => (k:ℤ)) hy
+      simpa only [Int.natCast_natAbs,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] using e
+    rcases mul_pos_iff.mp xy with ⟨xp,yp⟩|⟨xn,yn⟩
+    · exact ⟨w,z,by simpa [abs_of_pos xp] using ex,by simpa [abs_of_pos yp] using ey⟩
+    · rw [abs_of_neg xn] at ex
+      rw [abs_of_neg yn] at ey
+      have ez := congrArg (fun k : ℤ => (k:ZMod 4))
+        (show x+y= -(w:ℤ)^2-5*(z:ℤ)^2 by linarith only [ex,ey])
+      push_cast at ez
+      rcases r with r|r
+      · rw [r] at ez
+        exact ((show ∀ i j : ZMod 4, 1 ≠ -i^2-5*j^2 by decide) _ _ ez).elim
+      · omega
+  rcases quartic_five_split co e with ⟨w,z,hw,hz⟩|⟨w,z,hw,hz⟩
+  · exact Or.inl (lift pos res hw hz)
+  · exact Or.inr (lift (by simpa [mul_comm] using pos) (by simpa [add_comm] using res) hw hz)
+
+private theorem quartic_local {a c n d : ℤ} (hd : d=1 ∨ d=5)
+    (co : a.natAbs.Coprime c.natAbs) (eq : n^2=a^4-10*d*a^2*c^2+5*d^2*c^4) :
+    Even c ∧ Odd a ∧ ¬(5:ℤ) ∣ a := by
+  have miss {p : ℕ} (hp : p.Prime) (ha : (p:ℤ) ∣ a) (hc : (p:ℤ) ∣ c) : False :=
+    (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,Int.natAbs_dvd_natAbs.mpr ha,
+      Int.natAbs_dvd_natAbs.mpr hc⟩) co
+  have ev : Even c := by
+    rcases Int.even_or_odd c with h|⟨j,hj⟩
+    · exact h
+    exfalso
+    have e := congrArg (fun x : ℤ => (x:ZMod 16)) eq
+    rw [hj] at e
+    push_cast at e
+    have oddpow : ∀ j : ZMod 16, (2*j+1)^4=1 ∧ 2*(2*j+1)^2=2 := by decide
+    have h := oddpow (j:ZMod 16)
+    rcases hd with rfl|rfl
+    · have bad : (n:ZMod 16)^2=(a:ZMod 16)^4-10*a^2+5 := by
+        push_cast at e
+        linear_combination e + 5*h.1 - 5*(a:ZMod 16)^2*h.2
+      exact (show ∀ x y : ZMod 16, y^2 ≠ x^4-10*x^2+5 by decide) _ _ bad
+    · have bad : (n:ZMod 16)^2=(a:ZMod 16)^4-50*a^2+125 := by
+        push_cast at e
+        linear_combination e + 125*h.1 - 25*(a:ZMod 16)^2*h.2
+      exact (show ∀ x y : ZMod 16, y^2 ≠ x^4-50*x^2+125 by decide) _ _ bad
+  refine ⟨ev,Int.not_even_iff_odd.mp (fun h => miss Nat.prime_two (even_iff_two_dvd.mp h)
+    (even_iff_two_dvd.mp ev)),?_⟩
+  rintro ⟨j,hj⟩
+  have five : Prime (5:ℤ) := by norm_num
+  have get {x k : ℤ} (he : x^2=5*k) : (5:ℤ) ∣ x := five.dvd_of_dvd_pow ⟨k,he⟩
+  apply miss (by decide : Nat.Prime 5) ⟨j,hj⟩
+  apply five.dvd_of_dvd_pow (n := 4)
+  rw [hj] at eq
+  rcases hd with rfl|rfl
+  · obtain ⟨v,hv⟩ := get (x := n) (k := 125*j^4-50*j^2*c^2+c^4) (by linear_combination eq)
+    exact ⟨v^2-25*j^4+10*j^2*c^2,by rw [hv] at eq; linarith only [show 5*c^4=25*v^2-625*j^4+250*j^2*c^2 by linear_combination -eq]⟩
+  · obtain ⟨v,hv⟩ := get (x := n) (k := 125*j^4-250*j^2*c^2+25*c^4) (by linear_combination eq)
+    rw [hv] at eq
+    have ee : v^2=5*(5*j^4-10*j^2*c^2+c^4) := by linarith only [show 25*(v^2-5*(5*j^4-10*j^2*c^2+c^4))=0 by linear_combination eq]
+    obtain ⟨w,hw⟩ := get ee
+    rw [hw] at ee
+    exact ⟨w^2-j^4+2*j^2*c^2,by linarith only [ee]⟩
+
+private theorem quartic_roots_coprime {a c d k u v : ℤ} (hd : d=1 ∨ d=5)
+    (co : a.natAbs.Coprime c.natAbs) (unit : ¬(5:ℤ) ∣ a)
+    (sum : u+v=a^2+5*k*c^2) (prod : u*v=5*(d*c^2)^2) : u.natAbs.Coprime v.natAbs := by
+  by_contra bad
+  obtain ⟨p,hp,pu,pv⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  letI : Fact p.Prime := ⟨hp⟩
+  have zero {x : ℤ} (h : p ∣ x.natAbs) : (x:ZMod p)=0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (Int.natAbs_dvd_natAbs.mp h)
+  have s := congrArg (fun x : ℤ => (x:ZMod p)) sum
+  have m := congrArg (fun x : ℤ => (x:ZMod p)) prod
+  push_cast at s m
+  rw [zero pu,zero pv,zero_add] at s
+  rw [zero pu,zero_mul] at m
+  have kill : (5:ZMod p)=0 ∨ (c:ZMod p)=0 := by
+    by_cases z : (5:ZMod p)=0
+    · exact Or.inl z
+    right
+    by_contra cz
+    rcases hd with rfl|rfl <;> norm_num [z,cz] at m
+  rcases kill with z|z
+  · rw [z] at s
+    have az : (a:ZMod p)=0 := by simpa using s.symm
+    have p5 := (Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 5)).mp
+      ((ZMod.natCast_eq_zero_iff 5 p).mp (by simpa using z))
+    subst p
+    exact unit ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp az)
+  · rw [z] at s
+    have az : (a:ZMod p)=0 := by simpa using s.symm
+    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,
+      Int.natAbs_dvd_natAbs.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp az),
+      Int.natAbs_dvd_natAbs.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp z)⟩) co
+
+private theorem quartic_square_root {a c d k S T : ℤ} (hd : d=1 ∨ d=5)
+    (co : a.natAbs.Coprime c.natAbs) (unit : ¬(5:ℤ) ∣ a) (hc : c ≠ 0)
+    (hs : S=a^2+5*k*c^2) (disc : T^2=S^2-20*(d*c^2)^2)
+    (sign : (S:ZMod 4)=1 ∨ 0<S) :
+    ∃ w : ℤ, w ≠ 0 ∧ ¬(5:ℤ) ∣ w ∧ w^4-S*w^2+5*(d*c^2)^2=0 := by
+  have ed : Even ((S-T)^2) := ⟨S^2-S*T-10*(d*c^2)^2,by linear_combination disc⟩
+  obtain ⟨v,hv⟩ := (Int.even_pow' two_ne_zero).mp ed
+  let u := S-v
+  have su : u+v=S := by dsimp [u]; ring
+  have dt : T=u-v := by dsimp [u]; linarith only [hv]
+  have pr : u*v=5*(d*c^2)^2 := by rw [dt,← su] at disc; linarith only [show 4*(u*v-5*(d*c^2)^2)=0 by linear_combination -disc]
+  have cp := quartic_roots_coprime hd co unit (su.trans hs) pr
+  have nz : d*c^2 ≠ 0 := mul_ne_zero (by rcases hd with rfl|rfl <;> decide) (pow_ne_zero _ hc)
+  have rs : (u:ZMod 4)+v=1 ∨ 0<u+v := by simpa only [← Int.cast_add,su] using sign
+  have lift {x y w z : ℤ} (xy : x+y=S) (m : x*y=5*(d*c^2)^2)
+      (cop : x.natAbs.Coprime y.natAbs) (ex : x=w^2) (ey : y=5*z^2) :
+      w ≠ 0 ∧ ¬(5:ℤ) ∣ w ∧ w^4-S*w^2+5*(d*c^2)^2=0 := by
+    refine ⟨?_,?_,?_⟩
+    · rintro rfl
+      exact (mul_ne_zero (by decide : (5:ℤ) ≠ 0) (pow_ne_zero 2 nz)) (by simpa [ex] using m.symm)
+    · intro hit
+      have hx : (5:ℤ) ∣ x := ex ▸ hit.trans (dvd_pow_self _ two_ne_zero)
+      have hy : (5:ℤ) ∣ y := ⟨_,ey⟩
+      exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨5,by decide,Int.natAbs_dvd_natAbs.mpr hx,
+        Int.natAbs_dvd_natAbs.mpr hy⟩) cop
+    · rw [← xy,← m,ex]; ring
+  rcases quartic_five_signed_split cp pr nz rs with ⟨w,z,ex,ey⟩|⟨w,z,ex,ey⟩
+  · exact ⟨w,lift su pr cp ex ey⟩
+  · exact ⟨w,lift ((add_comm _ _).trans su) ((mul_comm _ _).trans pr) cp.symm ex ey⟩
+
+private theorem quartic_smaller {a n d : ℤ} {c : ℕ} (hd : d=1 ∨ d=5) (hc : 0<c)
+    (co : a.natAbs.Coprime c) (eq : n^2=a^4-10*d*a^2*(c:ℤ)^2+5*d^2*(c:ℤ)^4) :
+    ∃ e m : ℤ, ∃ s : ℕ, e ≠ 0 ∧ 0<s ∧ s<c ∧ m^2=e^4-10*d*e^2*(s:ℤ)^2+5*d^2*(s:ℤ)^4 := by
+  have co' : a.natAbs.Coprime (c:ℤ).natAbs := co
+  obtain ⟨⟨j,hj⟩,⟨i,hi⟩,unit⟩ := quartic_local hd co' eq
+  have cj : (c:ℤ)=2*j := by omega
+  have jp : 0<j := by omega
+  have s4 : ((a^2-5*d*(c:ℤ)^2:ℤ):ZMod 4)=1 := by
+    rw [hi,cj]; push_cast
+    exact (show ∀ i j d : ZMod 4, (2*i+1)^2-5*d*(2*j)^2=1 by decide) _ _ _
+  obtain ⟨w,wn,wu,we⟩ := quartic_square_root (k := -d) hd co' unit (by exact_mod_cast hc.ne')
+    (show a^2-5*d*(c:ℤ)^2=a^2+5*(-d)*(c:ℤ)^2 by ring)
+    (show n^2=(a^2-5*d*(c:ℤ)^2)^2-20*(d*(c:ℤ)^2)^2 by linear_combination eq) (Or.inl s4)
+  let q := Rat.divInt w j
+  let r := q.num
+  let s : ℤ := q.den
+  have sp : 0<s := by change 0<(q.den:ℤ); exact_mod_cast q.den_pos
+  have cr : r.natAbs.Coprime s.natAbs := q.reduced
+  have ru : ¬(5:ℤ) ∣ r := fun hit => wu (hit.trans (Rat.num_dvd w jp.ne'))
+  have sd : s ∣ j := Rat.den_dvd w j
+  have sl : s ≤ j := Int.le_of_dvd jp sd
+  have link : j*r=w*s := by
+    have h := q.num_div_den
+    change (r:ℚ)/(s:ℚ)=(Rat.divInt w j) at h
+    rw [Rat.divInt_eq_div] at h
+    have e := (div_eq_div_iff (by exact_mod_cast sp.ne') (by exact_mod_cast jp.ne')).mp h
+    exact_mod_cast (by simpa only [mul_comm (r:ℚ)] using e : (j:ℚ)*r=w*s)
+  let S := r^2+10*d*s^2
+  let D := S^2-20*(d*s^2)^2
+  have eD : j^2*D=(a*r*s)^2 := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 jp.ne')
+    apply sub_eq_zero.mp
+    calc
+      j^2*(j^2*D)-j^2*(a*r*s)^2 = (j*r)^4-(a^2-5*d*(2*j)^2)*(j*r)^2*s^2+5*(d*(2*j)^2)^2*s^4 := by dsimp [D,S]; ring
+      _ = 0 := by rw [link]; rw [cj] at we; linear_combination s^4*we
+  have ratSq : IsSquare (D:ℚ) := by
+    apply (isSquare_iff_exists_sq _).mpr
+    refine ⟨((a*r*s:ℤ):ℚ)/j,?_⟩
+    have h : (j:ℚ)^2*D=((a:ℚ)*r*s)^2 := by exact_mod_cast eD
+    push_cast
+    field_simp [show (j:ℚ) ≠ 0 by exact_mod_cast jp.ne']
+    linear_combination h
+  obtain ⟨T,hT⟩ := (Rat.isSquare_intCast_iff.mp ratSq).exists_sq
+  have pos : 0<S := by dsimp [S]; rcases hd with rfl|rfl <;> positivity
+  obtain ⟨e,en,_,ee⟩ := quartic_square_root (k := 2*d) hd cr ru sp.ne'
+    (show S=r^2+5*(2*d)*s^2 by dsimp [S]; ring) hT.symm (Or.inr pos)
+  refine ⟨e,r*e,q.den,en,q.den_pos,?_,?_⟩
+  · change (q.den)<c
+    change (q.den:ℤ) ≤ j at sl
+    omega
+  · change (r*e)^2=e^4-10*d*e^2*s^2+5*d^2*s^4
+    dsimp [S] at ee
+    linear_combination -ee
+
+private theorem quartic_at_fraction {a b n d : ℤ} (hb : b ≠ 0)
+    (eq : n^2=a^4-10*d*a^2*b^2+5*d^2*b^4) :
+    IsSquare (((a:ℚ)/b)^4-10*d*((a:ℚ)/b)^2+5*(d:ℚ)^2) := by
+  apply (isSquare_iff_exists_sq _).mpr
+  refine ⟨(n:ℚ)/((b:ℚ)^2),?_⟩
+  have h : (n:ℚ)^2=(a:ℚ)^4-10*d*(a:ℚ)^2*(b:ℚ)^2+5*(d:ℚ)^2*(b:ℚ)^4 := by exact_mod_cast eq
+  field_simp [show (b:ℚ) ≠ 0 by exact_mod_cast hb]
+  linear_combination -h
+
+/-- For both twists the quartic with nonzero inputs cannot be an integer square. -/
+theorem quintic_quartic_not_square {A B d : ℤ} (hA : A ≠ 0) (hB : B ≠ 0) (hd : d=1 ∨ d=5) :
+    ¬IsSquare (A^4-10*d*A^2*B^2+5*d^2*B^4) := by
+  rintro sqr
+  obtain ⟨n,hn⟩ := sqr.exists_sq
+  have descend (k : ℕ) : ∀ t : ℚ, t.den=k → t ≠ 0 → ¬IsSquare (t^4-10*d*t^2+5*(d:ℚ)^2) := by
+    induction k using Nat.strong_induction_on with
+    | h k ih =>
+      intro t tk tn ht
+      obtain ⟨v,hv⟩ := ht.exists_sq
+      let a := t.num
+      let c := t.den
+      have cp : 0<c := t.den_pos
+      have cz : (c:ℚ) ≠ 0 := by exact_mod_cast cp.ne'
+      have link : t*(c:ℚ)=a := (eq_div_iff cz).mp t.num_div_den.symm
+      let P := a^4-10*d*a^2*(c:ℤ)^2+5*d^2*(c:ℤ)^4
+      have integral : IsSquare (P:ℚ) := by
+        apply (isSquare_iff_exists_sq _).mpr
+        refine ⟨v*(c:ℚ)^2,?_⟩
+        dsimp only [P]
+        push_cast
+        rw [← link]
+        linear_combination (c:ℚ)^4*hv
+      obtain ⟨u,hu⟩ := (Rat.isSquare_intCast_iff.mp integral).exists_sq
+      obtain ⟨e,m,s,en,sp,lt,he⟩ := quartic_smaller hd cp t.reduced hu.symm
+      let q := Rat.divInt e (s:ℤ)
+      have sd : q.den ∣ s := by exact_mod_cast Rat.den_dvd e (s:ℤ)
+      have small : q.den<k := (Nat.le_of_dvd sp sd).trans_lt (lt.trans_eq tk)
+      have nz : q ≠ 0 := by dsimp [q]; rw [Rat.divInt_eq_div]; exact div_ne_zero (by exact_mod_cast en) (by exact_mod_cast sp.ne')
+      apply ih q.den small q rfl nz
+      simpa only [q,Rat.divInt_eq_div,Int.cast_natCast] using quartic_at_fraction (by exact_mod_cast sp.ne') he
+  exact descend _ _ rfl (div_ne_zero (by exact_mod_cast hA) (by exact_mod_cast hB)) (quartic_at_fraction hB hn.symm)
+
 private theorem gaussian_prime_direction {p : ℕ} (hp : p.Prime) (p4 : p%4=1) :
     ∃ g : GaussianInt, ¬(p:ℤ) ∣ g.re ∧ g.re^2+g.im^2=(p:ℤ)^2 := by
   letI : Fact p.Prime := ⟨hp⟩
