@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a192822
 
 -- Problem: Noe's conjecture on fourth-order Ramanujan primes (OEIS A192822).
 -- Credit: @RGerhardt-Pressmind
--- Also proves the asymptotic size and consecutive-term ratios at every fixed level.
+-- Also proves the asymptotic size and consecutive-term ratios at every fixed q75.
 -- The prime number theorem is from @hoodbroskillson (PR #16918, Apache-2.0).
 
 /-!
@@ -24,14 +24,14 @@ section kitPNT
 Route: Newman's analytic theorem (Zagier's version) in Mellin form, with the contour replaced by
 rectangles, so only Mathlib's Cauchy-Goursat for rectangles is needed.
 
-* `RI_pole`: rectangle Cauchy formula `∮ H(z)/z dz = 2πi H(0)` for `[-a,c]×[-b,b]`, `0<a≤c`.
-* `newman` / `newman_real`: if `a` is bounded measurable on `[1,∞)` and `∫_1^∞ a(x)x^{-z-1}dx`
+* `q17`: rectangle Cauchy formula `∮ H(z)/z dz = 2πi H(0)` for `[-a,c]×[-b,b]`, `0<a≤c`.
+* `q46` / `q47`: if `a` is bounded measurable on `[1,∞)` and `∫_1^∞ a(x)x^{-z-1}dx`
   extends holomorphically to an open set containing `Re z ≥ 0`, then `∫_1^X a(x)/x dx` converges.
-* `taub`: monotone `S` with convergent `∫_1^X (S(x)/x - c)/x dx` has `S(x)/x → c`.
-* `tendsto_psiAP`: PNT in arithmetic progressions, `ψ(x;q,b)/x → 1/φ(q)` for `b` a unit
+* `q48`: monotone `S` with convergent `∫_1^X (S(x)/x - c)/x dx` has `S(x)/x → c`.
+* `q66`: PNT in arithmetic progressions, `ψ(x;q,b)/x → 1/φ(q)` for `b` a unit
   (input: Mathlib's `LFunctionResidueClassAux` and non-vanishing of Dirichlet L-functions).
-* `tendsto_psi_div`, `tendsto_theta_div`, `tendsto_primeCounting_div`,
-  `primeCounting_isEquivalent`, `tendsto_primeCounting_nat`: the PNT.
+* `q68`, `q69`, `tendsto_primeCounting_div`,
+  `q71`, `tendsto_primeCounting_nat`: the PNT.
 -/
 
 open Complex MeasureTheory Filter Topology Set Asymptotics
@@ -42,17 +42,17 @@ namespace OMAPNT
 /-! ## Rectangle integrals -/
 
 /-- Boundary integral of `f` over the rectangle `[x0,x1] × [y0,y1]` (counterclockwise). -/
-noncomputable def RI (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) : ℂ :=
+noncomputable def q1 (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) : ℂ :=
   (∫ x : ℝ in x0..x1, f (x + y0 * I)) - (∫ x : ℝ in x0..x1, f (x + y1 * I)) +
     I * (∫ y : ℝ in y0..y1, f (x1 + y * I)) - I * (∫ y : ℝ in y0..y1, f (x0 + y * I))
 
-theorem RI_eq_zero {f : ℂ → ℂ} {x0 x1 y0 y1 : ℝ}
-    (H : DifferentiableOn ℂ f ([[x0, x1]] ×ℂ [[y0, y1]])) : RI f x0 x1 y0 y1 = 0 := by
+theorem q2 {f : ℂ → ℂ} {x0 x1 y0 y1 : ℝ}
+    (H : DifferentiableOn ℂ f ([[x0, x1]] ×ℂ [[y0, y1]])) : q1 f x0 x1 y0 y1 = 0 := by
   have := Complex.integral_boundary_rect_eq_zero_of_differentiableOn f (x0 + y0 * I)
     (x1 + y1 * I) (by simpa using H)
-  simpa [RI, smul_eq_mul] using this
+  simpa [q1, smul_eq_mul] using this
 
-theorem integral_b_div_sq_add_sq {a b : ℝ} (hb : 0 < b) :
+theorem q3 {a b : ℝ} (hb : 0 < b) :
     ∫ x : ℝ in (-a)..a, b / (x ^ 2 + b ^ 2) = 2 * Real.arctan (a / b) := by
   have hd : ∀ x ∈ [[-a, a]], HasDerivAt (fun x => Real.arctan (x / b)) (b / (x ^ 2 + b ^ 2)) x := by
     intro x _
@@ -67,7 +67,7 @@ theorem integral_b_div_sq_add_sq {a b : ℝ} (hb : 0 < b) :
     apply ContinuousOn.div continuousOn_const (by fun_prop)
     intro x _; positivity
 
-theorem inv_sub_inv_horiz (x b : ℝ) (hb : 0 < b) :
+theorem q4 (x b : ℝ) (hb : 0 < b) :
     ((x : ℂ) + (-b : ℝ) * I)⁻¹ - ((x : ℂ) + b * I)⁻¹ = 2 * I * ((b / (x ^ 2 + b ^ 2) : ℝ) : ℂ) := by
   have h1 : ((x : ℂ) + (-b : ℝ) * I) ≠ 0 := by
     intro h; have := congrArg Complex.im h; simp at this; linarith
@@ -83,7 +83,7 @@ theorem inv_sub_inv_horiz (x b : ℝ) (hb : 0 < b) :
   field_simp
   ring
 
-theorem inv_sub_inv_vert (y a : ℝ) (ha : 0 < a) :
+theorem q5 (y a : ℝ) (ha : 0 < a) :
     I * ((a : ℂ) + y * I)⁻¹ - I * (((-a : ℝ) : ℂ) + y * I)⁻¹ =
       2 * I * ((a / (y ^ 2 + a ^ 2) : ℝ) : ℂ) := by
   have h1 : ((a : ℂ) + y * I) ≠ 0 := by
@@ -100,38 +100,38 @@ theorem inv_sub_inv_vert (y a : ℝ) (ha : 0 < a) :
   field_simp
   ring
 
-theorem ii_inv_horiz {c : ℝ} (hc : c ≠ 0) (x0 x1 : ℝ) :
+theorem q6 {c : ℝ} (hc : c ≠ 0) (x0 x1 : ℝ) :
     IntervalIntegrable (fun x : ℝ => ((x : ℂ) + c * I)⁻¹) volume x0 x1 := by
   apply Continuous.intervalIntegrable
   exact Continuous.inv₀ (by fun_prop) (fun x h => by
     have := congrArg Complex.im h; simp at this; exact hc this)
 
-theorem ii_inv_vert {c : ℝ} (hc : c ≠ 0) (y0 y1 : ℝ) :
+theorem q7 {c : ℝ} (hc : c ≠ 0) (y0 y1 : ℝ) :
     IntervalIntegrable (fun y : ℝ => ((c : ℂ) + y * I)⁻¹) volume y0 y1 := by
   apply Continuous.intervalIntegrable
   exact Continuous.inv₀ (by fun_prop) (fun x h => by
     have := congrArg Complex.re h; simp at this; exact hc this)
 
-theorem RI_inv_sym {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    RI (fun z => z⁻¹) (-a) a (-b) b = 2 * Real.pi * I := by
-  unfold RI
+theorem q8 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    q1 (fun z => z⁻¹) (-a) a (-b) b = 2 * Real.pi * I := by
+  unfold q1
   have e1 : (∫ x : ℝ in (-a)..a, ((x : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹) -
       (∫ x : ℝ in (-a)..a, ((x : ℂ) + (b : ℂ) * I)⁻¹)
       = 2 * I * (((2 * Real.arctan (a / b)) : ℝ) : ℂ) := by
-    rw [← intervalIntegral.integral_sub (ii_inv_horiz (by linarith) _ _)
-      (ii_inv_horiz hb.ne' _ _)]
-    simp_rw [inv_sub_inv_horiz _ _ hb]
+    rw [← intervalIntegral.integral_sub (q6 (by linarith) _ _)
+      (q6 hb.ne' _ _)]
+    simp_rw [q4 _ _ hb]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal,
-      integral_b_div_sq_add_sq hb]
+      q3 hb]
   have e2 : I * (∫ y : ℝ in (-b)..b, ((a : ℂ) + y * I)⁻¹) -
       I * (∫ y : ℝ in (-b)..b, (((-a : ℝ) : ℂ) + y * I)⁻¹)
       = 2 * I * (((2 * Real.arctan (b / a)) : ℝ) : ℂ) := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub ((ii_inv_vert ha.ne' _ _).const_mul _)
-        ((ii_inv_vert (by linarith) _ _).const_mul _)]
-    simp_rw [inv_sub_inv_vert _ _ ha]
+      ← intervalIntegral.integral_sub ((q7 ha.ne' _ _).const_mul _)
+        ((q7 (by linarith) _ _).const_mul _)]
+    simp_rw [q5 _ _ ha]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal,
-      integral_b_div_sq_add_sq ha]
+      q3 ha]
   have hsplit : ∀ p q r t : ℂ, p - q + r - t = (p - q) + (r - t) := fun _ _ _ _ => by ring
   rw [hsplit, e1, e2]
   have hab : b / a = (a / b)⁻¹ := by rw [inv_div]
@@ -140,15 +140,15 @@ theorem RI_inv_sym {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   ring
 
 /-- Integrability of `f` on the four sides of a rectangle. -/
-def RIable (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) : Prop :=
+def q9 (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) : Prop :=
   IntervalIntegrable (fun x : ℝ => f (x + y0 * I)) volume x0 x1 ∧
   IntervalIntegrable (fun x : ℝ => f (x + y1 * I)) volume x0 x1 ∧
   IntervalIntegrable (fun y : ℝ => f (x1 + y * I)) volume y0 y1 ∧
   IntervalIntegrable (fun y : ℝ => f (x0 + y * I)) volume y0 y1
 
-theorem RIable_of_contOn {f : ℂ → ℂ} {x0 x1 y0 y1 : ℝ}
+theorem q10 {f : ℂ → ℂ} {x0 x1 y0 y1 : ℝ}
     (hf : ContinuousOn f ([[x0, x1]] ×ℂ [[y0, y1]] \ {0}))
-    (hx0 : x0 ≠ 0) (hx1 : x1 ≠ 0) (hy0 : y0 ≠ 0) (hy1 : y1 ≠ 0) : RIable f x0 x1 y0 y1 := by
+    (hx0 : x0 ≠ 0) (hx1 : x1 ≠ 0) (hy0 : y0 ≠ 0) (hy1 : y1 ≠ 0) : q9 f x0 x1 y0 y1 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> apply ContinuousOn.intervalIntegrable <;>
     refine hf.comp (Continuous.continuousOn (by fun_prop)) ?_ <;> intro t ht <;>
     simp only [Set.mem_sdiff, mem_reProdIm, mem_singleton_iff] <;>
@@ -157,53 +157,53 @@ theorem RIable_of_contOn {f : ℂ → ℂ} {x0 x1 y0 y1 : ℝ}
     | (have := congrArg Complex.im h; simp at this; tauto)
     | (have := congrArg Complex.re h; simp at this; tauto)
 
-theorem RI_add {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z + g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 + RI g x0 x1 y0 y1 := by
-  unfold RI
+theorem q11 {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : q9 f x0 x1 y0 y1)
+    (hg : q9 g x0 x1 y0 y1) :
+    q1 (fun z => f z + g z) x0 x1 y0 y1 = q1 f x0 x1 y0 y1 + q1 g x0 x1 y0 y1 := by
+  unfold q1
   rw [intervalIntegral.integral_add hf.1 hg.1, intervalIntegral.integral_add hf.2.1 hg.2.1,
     intervalIntegral.integral_add hf.2.2.1 hg.2.2.1, intervalIntegral.integral_add hf.2.2.2 hg.2.2.2]
   ring
 
-theorem RI_sub {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z - g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 - RI g x0 x1 y0 y1 := by
-  unfold RI
+theorem q12 {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : q9 f x0 x1 y0 y1)
+    (hg : q9 g x0 x1 y0 y1) :
+    q1 (fun z => f z - g z) x0 x1 y0 y1 = q1 f x0 x1 y0 y1 - q1 g x0 x1 y0 y1 := by
+  unfold q1
   rw [intervalIntegral.integral_sub hf.1 hg.1, intervalIntegral.integral_sub hf.2.1 hg.2.1,
     intervalIntegral.integral_sub hf.2.2.1 hg.2.2.1, intervalIntegral.integral_sub hf.2.2.2 hg.2.2.2]
   ring
 
-theorem RI_const_mul (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
-    RI (fun z => k * f z) x0 x1 y0 y1 = k * RI f x0 x1 y0 y1 := by
-  unfold RI
+theorem q13 (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
+    q1 (fun z => k * f z) x0 x1 y0 y1 = k * q1 f x0 x1 y0 y1 := by
+  unfold q1
   simp only [intervalIntegral.integral_const_mul]
   ring
 
-theorem RI_congr {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (h : ∀ z, z ≠ 0 → f z = g z)
+theorem q14 {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (h : ∀ z, z ≠ 0 → f z = g z)
     (hx0 : x0 ≠ 0) (hx1 : x1 ≠ 0) (hy0 : y0 ≠ 0) (hy1 : y1 ≠ 0) :
-    RI f x0 x1 y0 y1 = RI g x0 x1 y0 y1 := by
-  unfold RI
+    q1 f x0 x1 y0 y1 = q1 g x0 x1 y0 y1 := by
+  unfold q1
   have e1 : ∀ c : ℝ, c ≠ 0 → ∀ x : ℝ, f (x + c * I) = g (x + c * I) := fun c hc x =>
     h _ (fun h' => by have := congrArg Complex.im h'; simp at this; exact hc this)
   have e2 : ∀ c : ℝ, c ≠ 0 → ∀ y : ℝ, f (c + y * I) = g (c + y * I) := fun c hc y =>
     h _ (fun h' => by have := congrArg Complex.re h'; simp at this; exact hc this)
   simp only [e1 _ hy0, e1 _ hy1, e2 _ hx0, e2 _ hx1]
 
-theorem RI_split {f : ℂ → ℂ} {x0 m x1 y0 y1 : ℝ}
+theorem q15 {f : ℂ → ℂ} {x0 m x1 y0 y1 : ℝ}
     (h1 : IntervalIntegrable (fun x : ℝ => f (x + y0 * I)) volume x0 m)
     (h2 : IntervalIntegrable (fun x : ℝ => f (x + y0 * I)) volume m x1)
     (h3 : IntervalIntegrable (fun x : ℝ => f (x + y1 * I)) volume x0 m)
     (h4 : IntervalIntegrable (fun x : ℝ => f (x + y1 * I)) volume m x1) :
-    RI f x0 x1 y0 y1 = RI f x0 m y0 y1 + RI f m x1 y0 y1 := by
-  unfold RI
+    q1 f x0 x1 y0 y1 = q1 f x0 m y0 y1 + q1 f m x1 y0 y1 := by
+  unfold q1
   rw [← intervalIntegral.integral_add_adjacent_intervals h1 h2,
     ← intervalIntegral.integral_add_adjacent_intervals h3 h4]
   ring
 
-theorem RI_inv {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c) :
-    RI (fun z => z⁻¹) (-a) c (-b) b = 2 * Real.pi * I := by
-  rw [RI_split (m := a) (ii_inv_horiz (by simp; linarith) _ _) (ii_inv_horiz (by simp; linarith) _ _)
-    (ii_inv_horiz hb.ne' _ _) (ii_inv_horiz hb.ne' _ _), RI_inv_sym ha hb, RI_eq_zero, add_zero]
+theorem q16 {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c) :
+    q1 (fun z => z⁻¹) (-a) c (-b) b = 2 * Real.pi * I := by
+  rw [q15 (m := a) (q6 (by simp; linarith) _ _) (q6 (by simp; linarith) _ _)
+    (q6 hb.ne' _ _) (q6 hb.ne' _ _), q8 ha hb, q2, add_zero]
   intro z hz
   apply DifferentiableAt.differentiableWithinAt
   apply differentiableAt_inv
@@ -212,9 +212,9 @@ theorem RI_inv {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c) :
   simp [uIcc_of_le hac] at hz
   linarith [hz.1]
 
-theorem RI_pole {H : ℂ → ℂ} {V : Set ℂ} {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c)
+theorem q17 {H : ℂ → ℂ} {V : Set ℂ} {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hac : a ≤ c)
     (hV : IsOpen V) (hR : [[-a, c]] ×ℂ [[-b, b]] ⊆ V) (hH : DifferentiableOn ℂ H V) :
-    RI (fun z => H z / z) (-a) c (-b) b = 2 * Real.pi * I * H 0 := by
+    q1 (fun z => H z / z) (-a) c (-b) b = 2 * Real.pi * I * H 0 := by
   have h0 : (0 : ℂ) ∈ V := hR (by
     simp only [mem_reProdIm, zero_re, zero_im]
     exact ⟨mem_uIcc.mpr (Or.inl ⟨by linarith, by linarith⟩),
@@ -225,9 +225,9 @@ theorem RI_pole {H : ℂ → ℂ} {V : Set ℂ} {a b c : ℝ} (ha : 0 < a) (hb :
   have hx1 : c ≠ 0 := by linarith
   have hy0 : (-b) ≠ 0 := by linarith
   have hy1 : b ≠ 0 := by linarith
-  have hcongr : RI (fun z => H z / z) (-a) c (-b) b =
-      RI (fun z => dslope H 0 z + H 0 * z⁻¹) (-a) c (-b) b := by
-    apply RI_congr _ hx0 hx1 hy0 hy1
+  have hcongr : q1 (fun z => H z / z) (-a) c (-b) b =
+      q1 (fun z => dslope H 0 z + H 0 * z⁻¹) (-a) c (-b) b := by
+    apply q14 _ hx0 hx1 hy0 hy1
     intro z hz
     rw [dslope_of_ne _ hz, slope_def_field]
     field_simp
@@ -237,79 +237,79 @@ theorem RI_pole {H : ℂ → ℂ} {V : Set ℂ} {a b c : ℝ} (ha : 0 < a) (hb :
   have hic : ContinuousOn (fun z : ℂ => H 0 * z⁻¹) ([[-a, c]] ×ℂ [[-b, b]] \ {0}) := by
     apply ContinuousOn.mul continuousOn_const
     exact continuousOn_inv₀.mono (fun z hz => hz.2)
-  rw [hcongr, RI_add (RIable_of_contOn hgc hx0 hx1 hy0 hy1) (RIable_of_contOn hic hx0 hx1 hy0 hy1),
-    RI_const_mul, RI_inv ha hb hac, RI_eq_zero (hg.mono hR)]
+  rw [hcongr, q11 (q10 hgc hx0 hx1 hy0 hy1) (q10 hic hx0 hx1 hy0 hy1),
+    q13, q16 ha hb hac, q2 (hg.mono hR)]
   ring
 
 /-! ## Newman's analytic theorem, Mellin form -/
 
 /-- Truncated Mellin transform `∫_1^X a(x) x^{-z-1} dx`. -/
-noncomputable def GX (a : ℝ → ℝ) (X : ℝ) (z : ℂ) : ℂ :=
+noncomputable def q18 (a : ℝ → ℝ) (X : ℝ) (z : ℂ) : ℂ :=
   ∫ x in (1 : ℝ)..X, (a x : ℂ) * (x : ℂ) ^ (-z - 1)
 
 /-- Mellin transform `∫_1^∞ a(x) x^{-z-1} dx`. -/
-noncomputable def Gint (a : ℝ → ℝ) (z : ℂ) : ℂ :=
+noncomputable def q19 (a : ℝ → ℝ) (z : ℂ) : ℂ :=
   ∫ x in Ioi (1 : ℝ), (a x : ℂ) * (x : ℂ) ^ (-z - 1)
 
 section analytic
 
 variable {a : ℝ → ℝ} {B : ℝ}
 
-theorem norm_integrand_le (hbd : ∀ x, 1 ≤ x → |a x| ≤ B) (z : ℂ) {x : ℝ} (hx : 1 ≤ x) :
+theorem q20 (hbd : ∀ x, 1 ≤ x → |a x| ≤ B) (z : ℂ) {x : ℝ} (hx : 1 ≤ x) :
     ‖(a x : ℂ) * (x : ℂ) ^ (-z - 1)‖ ≤ B * x ^ (-z.re - 1) := by
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_cpow_eq_rpow_re_of_pos (by linarith)]
   simp only [sub_re, neg_re, one_re]
   exact mul_le_mul_of_nonneg_right (hbd x hx) (Real.rpow_nonneg (by linarith) _)
 
-theorem aesm_integrand (hmeas : Measurable a) (z : ℂ) (μ : Measure ℝ) :
+theorem q21 (hmeas : Measurable a) (z : ℂ) (μ : Measure ℝ) :
     AEStronglyMeasurable (fun x : ℝ => (a x : ℂ) * (x : ℂ) ^ (-z - 1)) μ := by
   apply Measurable.aestronglyMeasurable
   exact (Complex.measurable_ofReal.comp hmeas).mul (Complex.measurable_ofReal.pow_const _)
 
-theorem integrableOn_integrand (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q22 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : 0 < z.re) {c : ℝ} (hc : 1 ≤ c) :
     IntegrableOn (fun x : ℝ => (a x : ℂ) * (x : ℂ) ^ (-z - 1)) (Ioi c) := by
   refine Integrable.mono'
     ((integrableOn_Ioi_rpow_of_lt (by linarith : -z.re - 1 < -1) (by linarith)).const_mul B)
-    (aesm_integrand hmeas z _) ?_
+    (q21 hmeas z _) ?_
   refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun x hx => ?_)
-  exact norm_integrand_le hbd z (le_trans hc (le_of_lt hx))
+  exact q20 hbd z (le_trans hc (le_of_lt hx))
 
-theorem tail_eq (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q23 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : 0 < z.re) {X : ℝ} (hX : 1 ≤ X) :
-    Gint a z - GX a X z = ∫ x in Ioi X, (a x : ℂ) * (x : ℂ) ^ (-z - 1) := by
-  unfold Gint GX
+    q19 a z - q18 a X z = ∫ x in Ioi X, (a x : ℂ) * (x : ℂ) ^ (-z - 1) := by
+  unfold q19 q18
   rw [intervalIntegral.integral_of_le hX, ← Ioc_union_Ioi_eq_Ioi hX,
     setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
-      ((integrableOn_integrand hmeas hbd hz le_rfl).mono_set Ioc_subset_Ioi_self)
-      (integrableOn_integrand hmeas hbd hz hX)]
+      ((q22 hmeas hbd hz le_rfl).mono_set Ioc_subset_Ioi_self)
+      (q22 hmeas hbd hz hX)]
   ring
 
-theorem tail_bound (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q24 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : 0 < z.re) {X : ℝ} (hX : 1 ≤ X) :
-    ‖Gint a z - GX a X z‖ ≤ B * (X ^ (-z.re) / z.re) := by
-  rw [tail_eq hmeas hbd hz hX]
+    ‖q19 a z - q18 a X z‖ ≤ B * (X ^ (-z.re) / z.re) := by
+  rw [q23 hmeas hbd hz hX]
   have hint := (integrableOn_Ioi_rpow_of_lt (by linarith : -z.re - 1 < -1)
     (by linarith : (0 : ℝ) < X)).const_mul B
   calc _ ≤ ∫ x in Ioi X, B * x ^ (-z.re - 1) := by
         refine norm_integral_le_of_norm_le hint ?_
         refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun x hx => ?_)
-        exact norm_integrand_le hbd z (le_trans hX (le_of_lt hx))
+        exact q20 hbd z (le_trans hX (le_of_lt hx))
     _ = B * (X ^ (-z.re) / z.re) := by
         rw [integral_const_mul, integral_Ioi_rpow_of_lt (by linarith) (by linarith)]
         congr 1
         rw [show -z.re - 1 + 1 = -z.re by ring, neg_div, div_neg, neg_neg]
 
-theorem head_bound (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q25 (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : z.re < 0) {X : ℝ} (hX : 1 ≤ X) :
-    ‖GX a X z‖ ≤ B * (X ^ (-z.re) / (-z.re)) := by
+    ‖q18 a X z‖ ≤ B * (X ^ (-z.re) / (-z.re)) := by
   have hB : 0 ≤ B := le_trans (abs_nonneg _) (hbd 1 le_rfl)
   have h0 : (0 : ℝ) ∉ [[1, X]] := by
     rw [uIcc_of_le hX]; intro h; linarith [h.1]
-  unfold GX
+  unfold q18
   calc _ ≤ ∫ x in (1 : ℝ)..X, B * x ^ (-z.re - 1) := by
         refine intervalIntegral.norm_integral_le_of_norm_le hX
-          (Eventually.of_forall fun x hx => norm_integrand_le hbd z (le_of_lt hx.1)) ?_
+          (Eventually.of_forall fun x hx => q20 hbd z (le_of_lt hx.1)) ?_
         exact (intervalIntegral.intervalIntegrable_rpow (Or.inr h0)).const_mul B
     _ = B * ((X ^ (-z.re) - 1) / (-z.re)) := by
         rw [intervalIntegral.integral_const_mul,
@@ -321,36 +321,36 @@ theorem head_bound (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
         apply div_le_div_of_nonneg_right _ (by linarith)
         linarith
 
-theorem rpow_neg_mul_exp {X σ : ℝ} (hX : 0 < X) :
+theorem q26 {X σ : ℝ} (hX : 0 < X) :
     X ^ (-σ) * Real.exp (σ * Real.log X) = 1 := by
   rw [Real.rpow_def_of_pos hX, ← Real.exp_add]
   simp only [mul_neg, Real.exp_eq_one_iff]
   ring
 
-theorem tail_bound_exp (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q27 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : 0 < z.re) {X : ℝ} (hX : 1 ≤ X) :
-    ‖Gint a z - GX a X z‖ * Real.exp (z.re * Real.log X) ≤ B / z.re := by
-  have h := mul_le_mul_of_nonneg_right (tail_bound hmeas hbd hz hX)
+    ‖q19 a z - q18 a X z‖ * Real.exp (z.re * Real.log X) ≤ B / z.re := by
+  have h := mul_le_mul_of_nonneg_right (q24 hmeas hbd hz hX)
     (Real.exp_pos (z.re * Real.log X)).le
   calc _ ≤ _ := h
     _ = B / z.re * (X ^ (-z.re) * Real.exp (z.re * Real.log X)) := by ring
-    _ = B / z.re := by rw [rpow_neg_mul_exp (by linarith), mul_one]
+    _ = B / z.re := by rw [q26 (by linarith), mul_one]
 
-theorem head_bound_exp (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q28 (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {z : ℂ} (hz : z.re < 0) {X : ℝ} (hX : 1 ≤ X) :
-    ‖GX a X z‖ * Real.exp (z.re * Real.log X) ≤ B / (-z.re) := by
-  have h := mul_le_mul_of_nonneg_right (head_bound hbd hz hX)
+    ‖q18 a X z‖ * Real.exp (z.re * Real.log X) ≤ B / (-z.re) := by
+  have h := mul_le_mul_of_nonneg_right (q25 hbd hz hX)
     (Real.exp_pos (z.re * Real.log X)).le
   calc _ ≤ _ := h
     _ = B / (-z.re) * (X ^ (-z.re) * Real.exp (z.re * Real.log X)) := by ring
-    _ = B / (-z.re) := by rw [rpow_neg_mul_exp (by linarith), mul_one]
+    _ = B / (-z.re) := by rw [q26 (by linarith), mul_one]
 
-theorem GX_differentiable (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
-    {X : ℝ} (hX : 1 ≤ X) : Differentiable ℂ (GX a X) := by
+theorem q29 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+    {X : ℝ} (hX : 1 ≤ X) : Differentiable ℂ (q18 a X) := by
   set f : ℝ → ℂ := (Ioc 1 X).indicator (fun t => (a t : ℂ)) with hf
-  have hfe : ∀ z, GX a X z = mellin f (-z) := by
+  have hfe : ∀ z, q18 a X z = mellin f (-z) := by
     intro z
-    unfold GX mellin
+    unfold q18 mellin
     rw [intervalIntegral.integral_of_le hX]
     have : ∀ t : ℝ, (t : ℂ) ^ (-z - 1) • f t =
         (Ioc 1 X).indicator (fun t => (a t : ℂ) * (t : ℂ) ^ (-z - 1)) t := by
@@ -360,7 +360,7 @@ theorem GX_differentiable (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x|
     have hsub : Ioi (0 : ℝ) ∩ Ioc 1 X = Ioc 1 X := inter_eq_right.mpr
       (fun t (ht : t ∈ Ioc 1 X) => show t ∈ Ioi (0 : ℝ) from by simp only [mem_Ioi]; linarith [ht.1])
     rw [hsub]
-  have hfeq : GX a X = fun z => mellin f (-z) := funext hfe
+  have hfeq : q18 a X = fun z => mellin f (-z) := funext hfe
   rw [hfeq]
   intro z
   have hm : DifferentiableAt ℂ (mellin f) (-z) := by
@@ -388,29 +388,29 @@ end analytic
 /-! ## Kernel estimates -/
 
 /-- Newman's kernel numerator `X^z (1 + z^2/R^2)` with `L = log X`. -/
-noncomputable def KN (L R : ℝ) (z : ℂ) : ℂ := Complex.exp (z * L) * (1 + z ^ 2 / (R : ℂ) ^ 2)
+noncomputable def q30 (L R : ℝ) (z : ℂ) : ℂ := Complex.exp (z * L) * (1 + z ^ 2 / (R : ℂ) ^ 2)
 
-theorem KN_zero (L R : ℝ) : KN L R 0 = 1 := by simp [KN]
+theorem q31 (L R : ℝ) : q30 L R 0 = 1 := by simp [q30]
 
-theorem KN_differentiable (L R : ℝ) : Differentiable ℂ (KN L R) := by
-  unfold KN; fun_prop
+theorem q32 (L R : ℝ) : Differentiable ℂ (q30 L R) := by
+  unfold q30; fun_prop
 
-theorem norm_PK (P z : ℂ) (L R : ℝ) :
-    ‖P * KN L R z / z‖ = ‖P‖ * Real.exp (z.re * L) * ‖1 + z ^ 2 / (R : ℂ) ^ 2‖ / ‖z‖ := by
-  unfold KN
+theorem q33 (P z : ℂ) (L R : ℝ) :
+    ‖P * q30 L R z / z‖ = ‖P‖ * Real.exp (z.re * L) * ‖1 + z ^ 2 / (R : ℂ) ^ 2‖ / ‖z‖ := by
+  unfold q30
   rw [norm_div, norm_mul, norm_mul, Complex.norm_exp]
   simp only [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
   ring
 
-theorem pt_gen {P z : ℂ} {L R c d e : ℝ} (hP : ‖P‖ * Real.exp (z.re * L) ≤ c)
+theorem q34 {P z : ℂ} {L R c d e : ℝ} (hP : ‖P‖ * Real.exp (z.re * L) ≤ c)
     (hq : ‖1 + z ^ 2 / (R : ℂ) ^ 2‖ ≤ d) (hz : e ≤ ‖z‖) (he : 0 < e) (hd : 0 ≤ d) :
-    ‖P * KN L R z / z‖ ≤ c * d / e := by
-  rw [norm_PK]
+    ‖P * q30 L R z / z‖ ≤ c * d / e := by
+  rw [q33]
   have h1 : 0 ≤ ‖P‖ * Real.exp (z.re * L) := by positivity
   have hc : 0 ≤ c := le_trans h1 hP
   apply div_le_div₀ (mul_nonneg hc hd) (mul_le_mul hP hq (norm_nonneg _) hc) he hz
 
-theorem q_top {z : ℂ} {R : ℝ} (hR : 0 < R) (hy : |z.im| = R) (hx : |z.re| ≤ R) :
+theorem q35 {z : ℂ} {R : ℝ} (hR : 0 < R) (hy : |z.im| = R) (hx : |z.re| ≤ R) :
     ‖1 + z ^ 2 / (R : ℂ) ^ 2‖ ≤ 3 * |z.re| / R := by
   set x := z.re
   set y := z.im
@@ -432,7 +432,7 @@ theorem q_top {z : ℂ} {R : ℝ} (hR : 0 < R) (hy : |z.im| = R) (hx : |z.re| �
   rw [hy] at hn
   nlinarith [mul_le_mul_of_nonneg_left hx hx0]
 
-theorem q_box {z : ℂ} {R : ℝ} (hR : 0 < R) (hx : |z.re| ≤ R) (hy : |z.im| ≤ R) :
+theorem q36 {z : ℂ} {R : ℝ} (hR : 0 < R) (hx : |z.re| ≤ R) (hy : |z.im| ≤ R) :
     ‖1 + z ^ 2 / (R : ℂ) ^ 2‖ ≤ 5 := by
   have hzn : ‖z‖ ≤ 2 * R := by
     calc ‖z‖ = ‖(z.re : ℂ) + z.im * I‖ := by rw [re_add_im]
@@ -447,7 +447,7 @@ theorem q_box {z : ℂ} {R : ℝ} (hR : 0 < R) (hx : |z.re| ≤ R) (hy : |z.im| 
         gcongr
     _ = 5 := by field_simp; ring
 
-theorem abs_mul_exp_le {x L : ℝ} (hx : x ≤ 0) (hL : 0 < L) :
+theorem q37 {x L : ℝ} (hx : x ≤ 0) (hL : 0 < L) :
     |x| * Real.exp (x * L) ≤ 1 / L := by
   rw [abs_of_nonpos hx, le_div_iff₀ hL]
   have h1 := Real.add_one_le_exp (-(x * L))
@@ -458,37 +458,37 @@ theorem abs_mul_exp_le {x L : ℝ} (hx : x ≤ 0) (hL : 0 < L) :
 
 /-! ## Newman's contour estimate -/
 
-theorem ii_h {F : ℂ → ℂ} {S : Set ℂ} (hF : ContinuousOn F S) {c p q : ℝ}
+theorem q38 {F : ℂ → ℂ} {S : Set ℂ} (hF : ContinuousOn F S) {c p q : ℝ}
     (h : ∀ x ∈ [[p, q]], (x : ℂ) + c * I ∈ S) :
     IntervalIntegrable (fun x : ℝ => F (x + c * I)) volume p q :=
   (hF.comp (Continuous.continuousOn (by fun_prop)) h).intervalIntegrable
 
-theorem ii_v {F : ℂ → ℂ} {S : Set ℂ} (hF : ContinuousOn F S) {c p q : ℝ}
+theorem q39 {F : ℂ → ℂ} {S : Set ℂ} (hF : ContinuousOn F S) {c p q : ℝ}
     (h : ∀ y ∈ [[p, q]], (c : ℂ) + y * I ∈ S) :
     IntervalIntegrable (fun y : ℝ => F (c + y * I)) volume p q :=
   (hF.comp (Continuous.continuousOn (by fun_prop)) h).intervalIntegrable
 
-theorem memh {x c x0 x1 y0 y1 : ℝ} (hx : x ∈ [[x0, x1]]) (hc : c ∈ [[y0, y1]]) (hc0 : c ≠ 0) :
+theorem q40 {x c x0 x1 y0 y1 : ℝ} (hx : x ∈ [[x0, x1]]) (hc : c ∈ [[y0, y1]]) (hc0 : c ≠ 0) :
     (x : ℂ) + c * I ∈ [[x0, x1]] ×ℂ [[y0, y1]] \ {0} := by
   refine ⟨by simp [mem_reProdIm, hx, hc], fun h => ?_⟩
   have := congrArg Complex.im (mem_singleton_iff.mp h); simp at this; exact hc0 this
 
-theorem memv {c y x0 x1 y0 y1 : ℝ} (hc : c ∈ [[x0, x1]]) (hy : y ∈ [[y0, y1]]) (hc0 : c ≠ 0) :
+theorem q41 {c y x0 x1 y0 y1 : ℝ} (hc : c ∈ [[x0, x1]]) (hy : y ∈ [[y0, y1]]) (hc0 : c ≠ 0) :
     (c : ℂ) + y * I ∈ [[x0, x1]] ×ℂ [[y0, y1]] \ {0} := by
   refine ⟨by simp [mem_reProdIm, hy, hc], fun h => ?_⟩
   have := congrArg Complex.re (mem_singleton_iff.mp h); simp at this; exact hc0 this
 
-theorem uIcc_sub {x a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hca : c ≤ a) (hbd : b ≤ d)
+theorem q42 {x a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hca : c ≤ a) (hbd : b ≤ d)
     (hx : x ∈ [[a, b]]) : x ∈ [[c, d]] := by
   rw [uIcc_of_le hab] at hx; rw [uIcc_of_le hcd]; exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
-theorem nb {F : ℝ → ℂ} {C a b : ℝ} (hab : a ≤ b) (h : ∀ x ∈ Ioc a b, ‖F x‖ ≤ C) :
+theorem q43 {F : ℝ → ℂ} {C a b : ℝ} (hab : a ≤ b) (h : ∀ x ∈ Ioc a b, ‖F x‖ ≤ C) :
     ‖∫ x in a..b, F x‖ ≤ C * (b - a) := by
   have := intervalIntegral.norm_integral_le_of_norm_le_const (f := F) (C := C)
     (fun x hx => h x (by rwa [uIoc_of_le hab] at hx))
   rwa [abs_of_nonneg (by linarith)] at this
 
-theorem norm9 (a1 a2 a3 f1 f2 f3 h1 h2 h3 : ℂ) :
+theorem q44 (a1 a2 a3 f1 f2 f3 h1 h2 h3 : ℂ) :
     ‖(a1 - a2 + I * a3) + (f1 - f2 - I * f3) - (h1 - h2 - I * h3)‖ ≤
       ‖a1‖ + ‖a2‖ + ‖a3‖ + ‖f1‖ + ‖f2‖ + ‖f3‖ + ‖h1‖ + ‖h2‖ + ‖h3‖ := by
   have hI : ∀ w : ℂ, ‖I * w‖ = ‖w‖ := fun w => by rw [norm_mul, Complex.norm_I, one_mul]
@@ -507,12 +507,12 @@ section core
 
 variable {a : ℝ → ℝ} {B : ℝ}
 
-theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q45 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {G : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hHP : ∀ z : ℂ, 0 ≤ z.re → z ∈ U)
-    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = Gint a z)
+    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = q19 a z)
     {R : ℝ} (hR : 0 < R) :
     ∃ C δ : ℝ, 0 < δ ∧ ∀ X : ℝ, 1 < X →
-      2 * Real.pi * ‖G 0 - GX a X 0‖ ≤
+      2 * Real.pi * ‖G 0 - q18 a X 0‖ ≤
         32 * B / R + C / Real.log X + C * Real.exp (-(δ * Real.log X)) := by
   have hB : 0 ≤ B := le_trans (abs_nonneg _) (hbd 1 le_rfl)
   have hK0 : IsCompact ([[0, R]] ×ℂ [[-R, R]]) := isCompact_uIcc.reProdIm isCompact_uIcc
@@ -551,25 +551,25 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   set L := Real.log X with hLdef
   have hL : 0 < L := Real.log_pos hX
   have hX1 : 1 ≤ X := hX.le
-  set f : ℂ → ℂ := fun z => G z * KN L R z / z with hfdef
-  set g : ℂ → ℂ := fun z => GX a X z * KN L R z / z with hgdef
-  have hP1 : RI f (-δ) R (-R) R = 2 * Real.pi * I * G 0 := by
-    have := RI_pole (H := fun z => G z * KN L R z) hδ hR hδR hU hDU
-      (hG.mul (KN_differentiable L R).differentiableOn)
-    rw [KN_zero, mul_one] at this
+  set f : ℂ → ℂ := fun z => G z * q30 L R z / z with hfdef
+  set g : ℂ → ℂ := fun z => q18 a X z * q30 L R z / z with hgdef
+  have hP1 : q1 f (-δ) R (-R) R = 2 * Real.pi * I * G 0 := by
+    have := q17 (H := fun z => G z * q30 L R z) hδ hR hδR hU hDU
+      (hG.mul (q32 L R).differentiableOn)
+    rw [q31, mul_one] at this
     exact this
-  have hP2 : RI g (-R) R (-R) R = 2 * Real.pi * I * GX a X 0 := by
-    have := RI_pole (H := fun z => GX a X z * KN L R z) hR hR le_rfl isOpen_univ (subset_univ _)
-      ((GX_differentiable hmeas hbd hX1).mul (KN_differentiable L R)).differentiableOn
-    rw [KN_zero, mul_one] at this
+  have hP2 : q1 g (-R) R (-R) R = 2 * Real.pi * I * q18 a X 0 := by
+    have := q17 (H := fun z => q18 a X z * q30 L R z) hR hR le_rfl isOpen_univ (subset_univ _)
+      ((q29 hmeas hbd hX1).mul (q32 L R)).differentiableOn
+    rw [q31, mul_one] at this
     exact this
   have hfc : ContinuousOn f ([[-δ, R]] ×ℂ [[-R, R]] \ {0}) := by
     apply ContinuousOn.div ((hG.continuousOn.mono (sdiff_subset.trans hDU)).mul
-      (KN_differentiable L R).continuous.continuousOn) continuousOn_id
+      (q32 L R).continuous.continuousOn) continuousOn_id
     intro z hz; exact hz.2
   have hgc : ContinuousOn g ([[-R, R]] ×ℂ [[-R, R]] \ {0}) := by
-    apply ContinuousOn.div ((GX_differentiable hmeas hbd hX1).continuous.continuousOn.mul
-      (KN_differentiable L R).continuous.continuousOn) continuousOn_id
+    apply ContinuousOn.div ((q29 hmeas hbd hX1).continuous.continuousOn.mul
+      (q32 L R).continuous.continuousOn) continuousOn_id
     intro z hz; exact hz.2
   have hR0 : R ≠ 0 := hR.ne'
   have hmR0 : (-R) ≠ 0 := by linarith
@@ -579,27 +579,27 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have hRδ : -R ≤ -δ := by linarith
   -- integrability
   have fb1 : IntervalIntegrable (fun x : ℝ => f (x + ((-R : ℝ) : ℂ) * I)) volume (-δ) 0 :=
-    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
+    q38 hfc (fun x hx => q40 (q42 (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
   have fb2 : IntervalIntegrable (fun x : ℝ => f (x + ((-R : ℝ) : ℂ) * I)) volume 0 R :=
-    ii_h hfc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
+    q38 hfc (fun x hx => q40 (q42 hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
   have ft1 : IntervalIntegrable (fun x : ℝ => f (x + (R : ℂ) * I)) volume (-δ) 0 :=
-    ii_h hfc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
+    q38 hfc (fun x hx => q40 (q42 (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
   have ft2 : IntervalIntegrable (fun x : ℝ => f (x + (R : ℂ) * I)) volume 0 R :=
-    ii_h hfc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
+    q38 hfc (fun x hx => q40 (q42 hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
   have gb1 : IntervalIntegrable (fun x : ℝ => g (x + ((-R : ℝ) : ℂ) * I)) volume (-R) 0 :=
-    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
+    q38 hgc (fun x hx => q40 (q42 (by linarith) (by linarith) le_rfl hR.le hx) hmRm hmR0)
   have gb2 : IntervalIntegrable (fun x : ℝ => g (x + ((-R : ℝ) : ℂ) * I)) volume 0 R :=
-    ii_h hgc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
+    q38 hgc (fun x hx => q40 (q42 hR.le (by linarith) (by linarith) le_rfl hx) hmRm hmR0)
   have gt1 : IntervalIntegrable (fun x : ℝ => g (x + (R : ℂ) * I)) volume (-R) 0 :=
-    ii_h hgc (fun x hx => memh (uIcc_sub (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
+    q38 hgc (fun x hx => q40 (q42 (by linarith) (by linarith) le_rfl hR.le hx) hRm hR0)
   have gt2 : IntervalIntegrable (fun x : ℝ => g (x + (R : ℂ) * I)) volume 0 R :=
-    ii_h hgc (fun x hx => memh (uIcc_sub hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
+    q38 hgc (fun x hx => q40 (q42 hR.le (by linarith) (by linarith) le_rfl hx) hRm hR0)
   have fr : IntervalIntegrable (fun y : ℝ => f ((R : ℂ) + y * I)) volume (-R) R :=
-    ii_v hfc (fun y hy => memv hRmD hy hR0)
+    q39 hfc (fun y hy => q41 hRmD hy hR0)
   have gr : IntervalIntegrable (fun y : ℝ => g ((R : ℂ) + y * I)) volume (-R) R :=
-    ii_v hgc (fun y hy => memv hRm hy hR0)
+    q39 hgc (fun y hy => q41 hRm hy hR0)
   -- decomposition
-  unfold RI at hP1 hP2
+  unfold q1 at hP1 hP2
   rw [← intervalIntegral.integral_add_adjacent_intervals fb1 fb2,
     ← intervalIntegral.integral_add_adjacent_intervals ft1 ft2] at hP1
   rw [← intervalIntegral.integral_add_adjacent_intervals gb1 gb2,
@@ -607,7 +607,7 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have hA1 := intervalIntegral.integral_sub fb2 gb2
   have hA2 := intervalIntegral.integral_sub ft2 gt2
   have hA3 := intervalIntegral.integral_sub fr gr
-  have key : 2 * Real.pi * I * (G 0 - GX a X 0) =
+  have key : 2 * Real.pi * I * (G 0 - q18 a X 0) =
       ((∫ x in (0 : ℝ)..R, (f (x + ((-R : ℝ) : ℂ) * I) - g (x + ((-R : ℝ) : ℂ) * I))) -
         (∫ x in (0 : ℝ)..R, (f (x + (R : ℂ) * I) - g (x + (R : ℂ) * I))) +
         I * (∫ y in (-R)..R, (f ((R : ℂ) + y * I) - g ((R : ℂ) + y * I)))) +
@@ -621,22 +621,22 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have hRpos2 : 0 < R ^ 2 := by positivity
   have pA : ∀ z : ℂ, 0 < z.re → z.re ≤ R → |z.im| = R → ‖f z - g z‖ ≤ 3 * B / R ^ 2 := by
     intro z h1 h2 h3
-    have e : f z - g z = (Gint a z - GX a X z) * KN L R z / z := by
+    have e : f z - g z = (q19 a z - q18 a X z) * q30 L R z / z := by
       simp only [hfdef, hgdef, hGeq z h1]; ring
     rw [e]
-    have := pt_gen (L := L) (R := R) (P := Gint a z - GX a X z) (z := z)
-      (tail_bound_exp hmeas hbd h1 hX1) (q_top hR h3 (by rw [abs_of_pos h1]; exact h2))
+    have := q34 (L := L) (R := R) (P := q19 a z - q18 a X z) (z := z)
+      (q27 hmeas hbd h1 hX1) (q35 hR h3 (by rw [abs_of_pos h1]; exact h2))
       (by rw [← h3]; exact abs_im_le_norm z) hR (by positivity)
     calc _ ≤ _ := this
       _ = 3 * B / R ^ 2 := by rw [abs_of_pos h1]; have := h1.ne'; field_simp
   have pAv : ∀ z : ℂ, z.re = R → |z.im| ≤ R → ‖f z - g z‖ ≤ 5 * B / R ^ 2 := by
     intro z h1 h3
     have h1' : 0 < z.re := h1 ▸ hR
-    have e : f z - g z = (Gint a z - GX a X z) * KN L R z / z := by
+    have e : f z - g z = (q19 a z - q18 a X z) * q30 L R z / z := by
       simp only [hfdef, hgdef, hGeq z h1']; ring
     rw [e]
-    have := pt_gen (L := L) (R := R) (P := Gint a z - GX a X z) (z := z)
-      (tail_bound_exp hmeas hbd h1' hX1) (q_box hR (by rw [h1, abs_of_pos hR]) h3)
+    have := q34 (L := L) (R := R) (P := q19 a z - q18 a X z) (z := z)
+      (q27 hmeas hbd h1' hX1) (q36 hR (by rw [h1, abs_of_pos hR]) h3)
       (by have := abs_re_le_norm z; rw [h1, abs_of_pos hR] at this; exact this) hR (by norm_num)
     calc _ ≤ _ := this
       _ = 5 * B / R ^ 2 := by rw [h1]; field_simp
@@ -645,13 +645,13 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
     have hzR : |z.re| ≤ R := abs_le.mpr ⟨h1, by linarith⟩
     have hzn : R ≤ ‖z‖ := by rw [← h3]; exact abs_im_le_norm z
     rcases lt_or_eq_of_le h2 with h2 | h2
-    · have := pt_gen (L := L) (R := R) (P := GX a X z) (z := z)
-        (head_bound_exp hbd h2 hX1) (q_top hR h3 hzR) hzn hR (by positivity)
+    · have := q34 (L := L) (R := R) (P := q18 a X z) (z := z)
+        (q28 hbd h2 hX1) (q35 hR h3 hzR) hzn hR (by positivity)
       calc _ ≤ _ := this
         _ = 3 * B / R ^ 2 := by
           rw [abs_of_neg h2]; have : z.re ≠ 0 := by linarith
           field_simp
-    · have := pt_gen (L := L) (R := R) (P := GX a X z) (z := z) le_rfl (q_top hR h3 hzR) hzn hR
+    · have := q34 (L := L) (R := R) (P := q18 a X z) (z := z) le_rfl (q35 hR h3 hzR) hzn hR
         (by positivity)
       rw [h2] at this
       simp only [abs_zero, mul_zero, zero_div] at this
@@ -659,8 +659,8 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
   have pHv : ∀ z : ℂ, z.re = -R → |z.im| ≤ R → ‖g z‖ ≤ 5 * B / R ^ 2 := by
     intro z h1 h3
     have h1' : z.re < 0 := by linarith
-    have := pt_gen (L := L) (R := R) (P := GX a X z) (z := z)
-      (head_bound_exp hbd h1' hX1) (q_box hR (by rw [h1, abs_neg, abs_of_pos hR]) h3)
+    have := q34 (L := L) (R := R) (P := q18 a X z) (z := z)
+      (q28 hbd h1' hX1) (q36 hR (by rw [h1, abs_neg, abs_of_pos hR]) h3)
       (by have := abs_re_le_norm z; rw [h1, abs_neg, abs_of_pos hR] at this; exact this) hR
       (by norm_num)
     calc _ ≤ _ := this
@@ -673,10 +673,10 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
       exact ⟨⟨h1, by linarith⟩, abs_le.mp h3.le⟩
     have hP : ‖G z‖ * Real.exp (z.re * L) ≤ M * Real.exp (z.re * L) :=
       mul_le_mul_of_nonneg_right (hGM z hzD) (Real.exp_pos _).le
-    have := pt_gen (L := L) (R := R) (P := G z) (z := z) hP (q_top hR h3 hzR)
+    have := q34 (L := L) (R := R) (P := G z) (z := z) hP (q35 hR h3 hzR)
       (by rw [← h3]; exact abs_im_le_norm z) hR (by positivity)
-    have hk := abs_mul_exp_le h2 hL
-    calc ‖f z‖ = ‖G z * KN L R z / z‖ := rfl
+    have hk := q37 h2 hL
+    calc ‖f z‖ = ‖G z * q30 L R z / z‖ := rfl
       _ ≤ _ := this
       _ = 3 * M / R ^ 2 * (|z.re| * Real.exp (z.re * L)) := by field_simp
       _ ≤ 3 * M / R ^ 2 * (1 / L) := mul_le_mul_of_nonneg_left hk (by positivity)
@@ -689,48 +689,48 @@ theorem newman_core (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B
     have hP : ‖G z‖ * Real.exp (z.re * L) ≤ M * Real.exp (-(δ * L)) := by
       rw [h1, neg_mul]
       exact mul_le_mul_of_nonneg_right (hGM z hzD) (Real.exp_pos _).le
-    have := pt_gen (L := L) (R := R) (P := G z) (z := z) hP
-      (q_box hR (by rw [h1, abs_neg, abs_of_pos hδ]; exact hδR) h3)
+    have := q34 (L := L) (R := R) (P := G z) (z := z) hP
+      (q36 hR (by rw [h1, abs_neg, abs_of_pos hδ]; exact hδR) h3)
       (by have := abs_re_le_norm z; rw [h1, abs_neg, abs_of_pos hδ] at this; exact this) hδ
       (by norm_num)
-    calc ‖f z‖ = ‖G z * KN L R z / z‖ := rfl
+    calc ‖f z‖ = ‖G z * q30 L R z / z‖ := rfl
       _ ≤ _ := this
       _ = 5 * M * Real.exp (-(δ * L)) / δ := by ring
   -- integral bounds
   have habsR : |(-R)| = R := by rw [abs_neg, abs_of_pos hR]
   have n1 : ‖∫ x in (0 : ℝ)..R, (f (x + ((-R : ℝ) : ℂ) * I) - g (x + ((-R : ℝ) : ℂ) * I))‖ ≤
       3 * B / R ^ 2 * (R - 0) :=
-    nb hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2) (by simpa using habsR))
+    q43 hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2) (by simpa using habsR))
   have n2 : ‖∫ x in (0 : ℝ)..R, (f (x + (R : ℂ) * I) - g (x + (R : ℂ) * I))‖ ≤
       3 * B / R ^ 2 * (R - 0) :=
-    nb hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2)
+    q43 hR.le (fun x hx => pA _ (by simpa using hx.1) (by simpa using hx.2)
       (by simp [abs_of_pos hR]))
   have n3 : ‖∫ y in (-R)..R, (f ((R : ℂ) + y * I) - g ((R : ℂ) + y * I))‖ ≤
       5 * B / R ^ 2 * (R - -R) :=
-    nb (by linarith) (fun y hy => pAv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+    q43 (by linarith) (fun y hy => pAv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
   have n4 : ‖∫ x in (-δ)..0, f (x + ((-R : ℝ) : ℂ) * I)‖ ≤ 3 * M / (R ^ 2 * L) * (0 - -δ) :=
-    nb (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
+    q43 (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simpa using habsR))
   have n5 : ‖∫ x in (-δ)..0, f (x + (R : ℂ) * I)‖ ≤ 3 * M / (R ^ 2 * L) * (0 - -δ) :=
-    nb (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
+    q43 (by linarith) (fun x hx => pF _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simp [abs_of_pos hR]))
   have n6 : ‖∫ y in (-R)..R, f (((-δ : ℝ) : ℂ) + y * I)‖ ≤
       5 * M * Real.exp (-(δ * L)) / δ * (R - -R) :=
-    nb (by linarith) (fun y hy => pFv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+    q43 (by linarith) (fun y hy => pFv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
   have n7 : ‖∫ x in (-R)..0, g (x + ((-R : ℝ) : ℂ) * I)‖ ≤ 3 * B / R ^ 2 * (0 - -R) :=
-    nb (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
+    q43 (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simpa using habsR))
   have n8 : ‖∫ x in (-R)..0, g (x + (R : ℂ) * I)‖ ≤ 3 * B / R ^ 2 * (0 - -R) :=
-    nb (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
+    q43 (by linarith) (fun x hx => pH _ (by simpa using hx.1.le) (by simpa using hx.2)
       (by simp [abs_of_pos hR]))
   have n9 : ‖∫ y in (-R)..R, g (((-R : ℝ) : ℂ) + y * I)‖ ≤ 5 * B / R ^ 2 * (R - -R) :=
-    nb (by linarith) (fun y hy => pHv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
-  have hnorm : ‖2 * Real.pi * I * (G 0 - GX a X 0)‖ = 2 * Real.pi * ‖G 0 - GX a X 0‖ := by
+    q43 (by linarith) (fun y hy => pHv _ (by simp) (by simpa using abs_le.mpr ⟨hy.1.le, hy.2⟩))
+  have hnorm : ‖2 * Real.pi * I * (G 0 - q18 a X 0)‖ = 2 * Real.pi * ‖G 0 - q18 a X 0‖ := by
     rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos Real.pi_pos]
     simp
   rw [← hnorm, key]
-  refine (norm9 _ _ _ _ _ _ _ _ _).trans ?_
+  refine (q44 _ _ _ _ _ _ _ _ _).trans ?_
   set e := Real.exp (-(δ * L)) with hedef
   have he : 0 ≤ e := (Real.exp_pos _).le
   have c1 : 3 * B / R ^ 2 * (R - 0) = 3 * B / R := by field_simp; ring
@@ -758,17 +758,17 @@ variable {a : ℝ → ℝ} {B : ℝ}
 /-- **Newman's analytic theorem** (Mellin form): if `a` is bounded and measurable on `[1,∞)` and
 its Mellin transform `∫_1^∞ a(x) x^{-z-1} dx` extends holomorphically to an open set containing
 `Re z ≥ 0`, then `∫_1^X a(x)/x dx` converges to the value at `0`. -/
-theorem newman (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q46 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {G : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hHP : ∀ z : ℂ, 0 ≤ z.re → z ∈ U)
-    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = Gint a z) :
-    Tendsto (fun X => GX a X 0) atTop (𝓝 (G 0)) := by
+    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = q19 a z) :
+    Tendsto (fun X => q18 a X 0) atTop (𝓝 (G 0)) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hB : 0 ≤ B := le_trans (abs_nonneg _) (hbd 1 le_rfl)
   have hpe : 0 < Real.pi * ε := mul_pos Real.pi_pos hε
   set R := 32 * (B + 1) / (Real.pi * ε) with hRdef
   have hR : 0 < R := by positivity
-  obtain ⟨C, δ, hδ, hb⟩ := newman_core hmeas hbd hU hHP hG hGeq hR
+  obtain ⟨C, δ, hδ, hb⟩ := q45 hmeas hbd hU hHP hG hGeq hR
   have hT : Tendsto (fun X => C / Real.log X + C * Real.exp (-(δ * Real.log X))) atTop (𝓝 0) := by
     have h1 : Tendsto (fun X => C / Real.log X) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop Real.tendsto_log_atTop
@@ -787,13 +787,13 @@ theorem newman (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
   nlinarith [Real.pi_pos]
 
 /-- Real form of Newman's theorem. -/
-theorem newman_real (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
+theorem q47 (hmeas : Measurable a) (hbd : ∀ x, 1 ≤ x → |a x| ≤ B)
     {G : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hHP : ∀ z : ℂ, 0 ≤ z.re → z ∈ U)
-    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = Gint a z) :
+    (hG : DifferentiableOn ℂ G U) (hGeq : ∀ z : ℂ, 0 < z.re → G z = q19 a z) :
     Tendsto (fun X => ∫ x in (1 : ℝ)..X, a x / x) atTop (𝓝 (G 0).re) := by
-  have h := (Complex.continuous_re.tendsto _).comp (newman hmeas hbd hU hHP hG hGeq)
+  have h := (Complex.continuous_re.tendsto _).comp (q46 hmeas hbd hU hHP hG hGeq)
   refine h.congr (fun X => ?_)
-  simp only [Function.comp, GX]
+  simp only [Function.comp, q18]
   have : ∀ x : ℝ, (a x : ℂ) * (x : ℂ) ^ (-(0 : ℂ) - 1) = ((a x / x : ℝ) : ℂ) := by
     intro x
     rw [neg_zero, zero_sub, cpow_neg_one]
@@ -807,7 +807,7 @@ end newmanthm
 
 section tauberian
 
-theorem taub {S : ℝ → ℝ} {c l : ℝ} (hc : 0 < c) (hmono : Monotone S)
+theorem q48 {S : ℝ → ℝ} {c l : ℝ} (hc : 0 < c) (hmono : Monotone S)
     (hI : Tendsto (fun X => ∫ x in (1 : ℝ)..X, (S x / x - c) / x) atTop (𝓝 l)) :
     Tendsto (fun x => S x / x) atTop (𝓝 c) := by
   set F : ℝ → ℝ := fun x => (S x / x - c) / x with hF
@@ -964,55 +964,55 @@ open ArithmeticFunction ArithmeticFunction.vonMangoldt DirichletCharacter
 variable {q : ℕ}
 
 /-- Chebyshev's `ψ` restricted to the residue class `b` mod `q`. -/
-noncomputable def psiAP (b : ZMod q) (x : ℝ) : ℝ :=
+noncomputable def q49 (b : ZMod q) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 ⌊x⌋₊, residueClass b k
 
-theorem psiAP_nonneg (b : ZMod q) (x : ℝ) : 0 ≤ psiAP b x :=
+theorem q50 (b : ZMod q) (x : ℝ) : 0 ≤ q49 b x :=
   Finset.sum_nonneg fun k _ => residueClass_nonneg b k
 
-theorem psiAP_mono (b : ZMod q) : Monotone (psiAP b) := by
+theorem q51 (b : ZMod q) : Monotone (q49 b) := by
   intro x y hxy
   apply Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.Icc_subset_Icc le_rfl (Nat.floor_le_floor hxy))
   intro k _ _; exact residueClass_nonneg b k
 
-theorem Icc_one_eq_Ioc_zero (n : ℕ) : Finset.Icc 1 n = Finset.Ioc 0 n := by
+theorem q52 (n : ℕ) : Finset.Icc 1 n = Finset.Ioc 0 n := by
   ext k; simp only [Finset.mem_Icc, Finset.mem_Ioc]; omega
 
-theorem psiAP_le (b : ZMod q) {x : ℝ} (hx : 0 ≤ x) : psiAP b x ≤ (Real.log 4 + 4) * x := by
+theorem q53 (b : ZMod q) {x : ℝ} (hx : 0 ≤ x) : q49 b x ≤ (Real.log 4 + 4) * x := by
   refine le_trans ?_ (Chebyshev.psi_le_const_mul_self hx)
-  rw [Chebyshev.psi, psiAP, Icc_one_eq_Ioc_zero]
+  rw [Chebyshev.psi, q49, q52]
   exact Finset.sum_le_sum fun k _ => residueClass_le b k
 
-theorem psiAP_measurable (b : ZMod q) : Measurable (psiAP b) :=
+theorem q54 (b : ZMod q) : Measurable (q49 b) :=
   (measurable_from_nat (f := fun n => ∑ k ∈ Finset.Icc 1 n, residueClass b k)).comp
     Nat.measurable_floor
 
-theorem psiAP_div_bound (b : ZMod q) {x : ℝ} (hx : 1 ≤ x) :
-    |psiAP b x / x| ≤ Real.log 4 + 4 := by
+theorem q55 (b : ZMod q) {x : ℝ} (hx : 1 ≤ x) :
+    |q49 b x / x| ≤ Real.log 4 + 4 := by
   have hx0 : 0 < x := by linarith
-  rw [abs_of_nonneg (div_nonneg (psiAP_nonneg b x) hx0.le), div_le_iff₀ hx0]
-  exact psiAP_le b hx0.le
+  rw [abs_of_nonneg (div_nonneg (q50 b x) hx0.le), div_le_iff₀ hx0]
+  exact q53 b hx0.le
 
-theorem A_bound (b : ZMod q) {x : ℝ} (hx : 1 ≤ x) :
-    |psiAP b x / x - (q.totient : ℝ)⁻¹| ≤ Real.log 4 + 4 + (q.totient : ℝ)⁻¹ := by
-  have h1 := psiAP_div_bound b hx
+theorem q56 (b : ZMod q) {x : ℝ} (hx : 1 ≤ x) :
+    |q49 b x / x - (q.totient : ℝ)⁻¹| ≤ Real.log 4 + 4 + (q.totient : ℝ)⁻¹ := by
+  have h1 := q55 b hx
   have h2 : 0 ≤ (q.totient : ℝ)⁻¹ := by positivity
-  calc _ ≤ |psiAP b x / x| + |(q.totient : ℝ)⁻¹| := abs_sub _ _
+  calc _ ≤ |q49 b x / x| + |(q.totient : ℝ)⁻¹| := abs_sub _ _
     _ ≤ _ := by rw [abs_of_nonneg h2]; linarith
 
-theorem A_measurable (b : ZMod q) :
-    Measurable (fun x => psiAP b x / x - (q.totient : ℝ)⁻¹) :=
-  ((psiAP_measurable b).div measurable_id).sub measurable_const
+theorem q57 (b : ZMod q) :
+    Measurable (fun x => q49 b x / x - (q.totient : ℝ)⁻¹) :=
+  ((q54 b).div measurable_id).sub measurable_const
 
 variable [NeZero q]
 
 /-- The open set on which the auxiliary function is holomorphic (shifted by one). -/
-def Uq (q : ℕ) [NeZero q] : Set ℂ :=
+def q58 (q : ℕ) [NeZero q] : Set ℂ :=
   {z | z + 1 ≠ 0} ∩ {z | LFunctionTrivChar₁ q (z + 1) ≠ 0} ∩
     ⋂ χ ∈ {χ : DirichletCharacter ℂ q | χ ≠ 1}, {z | LFunction χ (z + 1) ≠ 0}
 
-theorem Uq_open : IsOpen (Uq q) := by
+theorem q59 : IsOpen (q58 q) := by
   refine ((isOpen_ne_fun (by fun_prop) continuous_const).inter
     (isOpen_ne_fun ((differentiable_LFunctionTrivChar₁ q).continuous.comp (by fun_prop))
       continuous_const)).inter ?_
@@ -1020,25 +1020,25 @@ theorem Uq_open : IsOpen (Uq q) := by
   exact isOpen_ne_fun ((differentiable_LFunction hχ).continuous.comp (by fun_prop))
     continuous_const
 
-theorem LFunctionTrivChar₁_ne_zero {s : ℂ} (hs : 1 ≤ s.re) : LFunctionTrivChar₁ q s ≠ 0 := by
+theorem q60 {s : ℂ} (hs : 1 ≤ s.re) : LFunctionTrivChar₁ q s ≠ 0 := by
   rcases eq_or_ne s 1 with rfl | h1
   · exact LFunctionTrivChar₁_apply_one_ne_zero q
   · simp only [LFunctionTrivChar₁, Function.update_of_ne h1]
     exact mul_ne_zero (sub_ne_zero.mpr h1) (LFunction_ne_zero_of_one_le_re 1 (.inr h1) hs)
 
-theorem mem_Uq {z : ℂ} (hz : 0 ≤ z.re) : z ∈ Uq q := by
+theorem q61 {z : ℂ} (hz : 0 ≤ z.re) : z ∈ q58 q := by
   have hs : 1 ≤ (z + 1).re := by simp; linarith
-  refine ⟨⟨?_, LFunctionTrivChar₁_ne_zero hs⟩, ?_⟩
+  refine ⟨⟨?_, q60 hs⟩, ?_⟩
   · intro h; have := congrArg Complex.re h; simp at this; linarith
   · simp only [mem_iInter₂, mem_ofPred_eq]
     intro χ hχ
     exact LFunction_ne_zero_of_one_le_re χ (.inl hχ) hs
 
 /-- The shifted auxiliary function `(Aux(z+1) - 1/φ(q)) / (z+1)`. -/
-noncomputable def Gq (b : ZMod q) (z : ℂ) : ℂ :=
+noncomputable def q62 (b : ZMod q) (z : ℂ) : ℂ :=
   (LFunctionResidueClassAux b (z + 1) - (q.totient : ℂ)⁻¹) / (z + 1)
 
-theorem aux_differentiableAt (b : ZMod q) {s : ℂ} (h1 : LFunctionTrivChar₁ q s ≠ 0)
+theorem q63 (b : ZMod q) {s : ℂ} (h1 : LFunctionTrivChar₁ q s ≠ 0)
     (h2 : ∀ χ : DirichletCharacter ℂ q, χ ≠ 1 → LFunction χ s ≠ 0) :
     DifferentiableAt ℂ (LFunctionResidueClassAux b) s := by
   unfold LFunctionResidueClassAux
@@ -1052,33 +1052,33 @@ theorem aux_differentiableAt (b : ZMod q) {s : ℂ} (h1 : LFunctionTrivChar₁ q
     apply DifferentiableAt.div _ (differentiable_LFunction hχ1 s) (h2 χ hχ1)
     exact (((differentiable_LFunction hχ1).analyticAt s).deriv.differentiableAt).const_mul _
 
-theorem Gq_differentiableOn (b : ZMod q) : DifferentiableOn ℂ (Gq b) (Uq q) := by
+theorem q64 (b : ZMod q) : DifferentiableOn ℂ (q62 b) (q58 q) := by
   intro z hz
   obtain ⟨⟨hz1, hz2⟩, hz3⟩ := hz
   simp only [mem_iInter₂, mem_ofPred_eq] at hz1 hz2 hz3
   apply DifferentiableAt.differentiableWithinAt
-  unfold Gq
+  unfold q62
   have hD : DifferentiableAt ℂ
       (fun w => LFunctionResidueClassAux b (w + 1) - (q.totient : ℂ)⁻¹) z :=
-    ((aux_differentiableAt b hz2 hz3).comp z (by fun_prop : DifferentiableAt ℂ (fun w : ℂ => w + 1) z)).sub_const _
+    ((q63 b hz2 hz3).comp z (by fun_prop : DifferentiableAt ℂ (fun w : ℂ => w + 1) z)).sub_const _
   exact hD.div (by fun_prop) hz1
 
-theorem Gq_eq (b : ZMod q) (hb : IsUnit b) {z : ℂ} (hz : 0 < z.re) :
-    Gq b z = Gint (fun x => psiAP b x / x - (q.totient : ℝ)⁻¹) z := by
+theorem q65 (b : ZMod q) (hb : IsUnit b) {z : ℂ} (hz : 0 < z.re) :
+    q62 b z = q19 (fun x => q49 b x / x - (q.totient : ℝ)⁻¹) z := by
   set s := z + 1 with hsdef
   have hs : 1 < s.re := by simp [hsdef]; linarith
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
   have hs0 : s ≠ 0 := fun h => by simp [h] at hs; linarith
   have hre : (-z - 1).re < -1 := by simp; linarith
-  have I1 : IntegrableOn (fun t : ℝ => ((psiAP b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) (Ioi 1) :=
-    integrableOn_integrand ((psiAP_measurable b).div measurable_id)
-      (fun x hx => psiAP_div_bound b hx) hz le_rfl
+  have I1 : IntegrableOn (fun t : ℝ => ((q49 b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) (Ioi 1) :=
+    q22 ((q54 b).div measurable_id)
+      (fun x hx => q55 b hx) hz le_rfl
   have I2 : IntegrableOn (fun t : ℝ => ((q.totient : ℝ)⁻¹ : ℂ) * (t : ℂ) ^ (-z - 1)) (Ioi 1) :=
     (integrableOn_Ioi_cpow_of_lt hre one_pos).const_mul _
-  have h1 : Gint (fun x => psiAP b x / x - (q.totient : ℝ)⁻¹) z =
-      (∫ t in Ioi (1 : ℝ), ((psiAP b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) -
+  have h1 : q19 (fun x => q49 b x / x - (q.totient : ℝ)⁻¹) z =
+      (∫ t in Ioi (1 : ℝ), ((q49 b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1)) -
         ∫ t in Ioi (1 : ℝ), ((q.totient : ℝ)⁻¹ : ℂ) * (t : ℂ) ^ (-z - 1) := by
-    unfold Gint
+    unfold q19
     rw [← integral_sub I1 I2]
     congr 1; ext t; push_cast; ring
   have h2 : ∫ t in Ioi (1 : ℝ), ((q.totient : ℝ)⁻¹ : ℂ) * (t : ℂ) ^ (-z - 1) =
@@ -1086,13 +1086,13 @@ theorem Gq_eq (b : ZMod q) (hb : IsUnit b) {z : ℂ} (hz : 0 < z.re) :
     rw [integral_const_mul, integral_Ioi_cpow_of_lt hre one_pos]
     simp only [ofReal_one, one_cpow, sub_add_cancel]
     field_simp
-  have h3 : ∫ t in Ioi (1 : ℝ), ((psiAP b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1) =
+  have h3 : ∫ t in Ioi (1 : ℝ), ((q49 b t / t : ℝ) : ℂ) * (t : ℂ) ^ (-z - 1) =
       ∫ t in Ioi (1 : ℝ), (∑ k ∈ Finset.Icc 1 ⌊t⌋₊, ((residueClass b k : ℝ) : ℂ)) *
         (t : ℂ) ^ (-(s + 1)) := by
     refine setIntegral_congr_fun measurableSet_Ioi (fun t ht => ?_)
     have ht0 : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by simp at ht; linarith)
     have e : -(s + 1) = (-z - 1) - 1 := by rw [hsdef]; ring
-    simp only [e, cpow_sub _ _ ht0, cpow_one, psiAP]
+    simp only [e, cpow_sub _ _ ht0, cpow_one, q49]
     push_cast
     field_simp
   have hS : LSeriesSummable (fun n : ℕ => ((residueClass b n : ℝ) : ℂ)) s :=
@@ -1101,32 +1101,32 @@ theorem Gq_eq (b : ZMod q) (hb : IsUnit b) {z : ℂ} (hz : 0 < z.re) :
   have hO : (fun n : ℕ => ∑ k ∈ Finset.Icc 1 n, (fun n : ℕ => ((residueClass b n : ℝ) : ℂ)) k) =O[atTop]
       fun n : ℕ => (n : ℝ) ^ (1 : ℝ) := by
     refine Asymptotics.IsBigO.of_bound (Real.log 4 + 4) (Eventually.of_forall fun n => ?_)
-    have e : (∑ k ∈ Finset.Icc 1 n, (fun n : ℕ => ((residueClass b n : ℝ) : ℂ)) k) = ((psiAP b n : ℝ) : ℂ) := by
-      simp [psiAP, Nat.floor_natCast]
-    rw [e, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (psiAP_nonneg b _),
+    have e : (∑ k ∈ Finset.Icc 1 n, (fun n : ℕ => ((residueClass b n : ℝ) : ℂ)) k) = ((q49 b n : ℝ) : ℂ) := by
+      simp [q49, Nat.floor_natCast]
+    rw [e, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (q50 b _),
       Real.rpow_one, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
-    exact psiAP_le b (Nat.cast_nonneg _)
+    exact q53 b (Nat.cast_nonneg _)
   have h4 := LSeries_eq_mul_integral (fun n : ℕ => ((residueClass b n : ℝ) : ℂ)) zero_le_one hs hS hO
   have h5 := eqOn_LFunctionResidueClassAux hb (show s ∈ {s : ℂ | 1 < s.re} from hs)
   simp only at h5
   have hsz : s - 1 = z := by rw [hsdef]; ring
   rw [hsz] at h5
   rw [h1, h2, h3]
-  unfold Gq
+  unfold q62
   rw [← hsdef, h5, h4]
   push_cast
   field_simp
   ring
 
 /-- **Prime number theorem in arithmetic progressions**: `ψ(x; q, b) / x → 1/φ(q)`. -/
-theorem tendsto_psiAP (b : ZMod q) (hb : IsUnit b) :
-    Tendsto (fun x => psiAP b x / x) atTop (𝓝 (q.totient : ℝ)⁻¹) := by
+theorem q66 (b : ZMod q) (hb : IsUnit b) :
+    Tendsto (fun x => q49 b x / x) atTop (𝓝 (q.totient : ℝ)⁻¹) := by
   have hc : 0 < (q.totient : ℝ)⁻¹ := by
     have : 0 < q.totient := Nat.totient_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
     positivity
-  exact taub hc (psiAP_mono b)
-    (newman_real (A_measurable b) (fun x hx => A_bound b hx) Uq_open (fun z hz => mem_Uq hz)
-      (Gq_differentiableOn b) (fun z hz => Gq_eq b hb hz))
+  exact q48 hc (q51 b)
+    (q47 (q57 b) (fun x hx => q56 b hx) q59 (fun z hz => q61 hz)
+      (q64 b) (fun z hz => q65 b hb hz))
 
 end application
 
@@ -1134,18 +1134,18 @@ end application
 
 section pnt
 
-theorem psiAP_one (x : ℝ) : psiAP (1 : ZMod 1) x = Chebyshev.psi x := by
-  rw [psiAP, Chebyshev.psi, Icc_one_eq_Ioc_zero]
+theorem q67 (x : ℝ) : q49 (1 : ZMod 1) x = Chebyshev.psi x := by
+  rw [q49, Chebyshev.psi, q52]
   refine Finset.sum_congr rfl fun k _ => ?_
   exact Set.indicator_of_mem (s := {n : ℕ | (n : ZMod 1) = 1}) (Subsingleton.elim _ _) _
 
 /-- `ψ(x) / x → 1`. -/
-theorem tendsto_psi_div : Tendsto (fun x => Chebyshev.psi x / x) atTop (𝓝 1) := by
-  have := tendsto_psiAP (q := 1) (1 : ZMod 1) isUnit_one
-  simpa [psiAP_one] using this
+theorem q68 : Tendsto (fun x => Chebyshev.psi x / x) atTop (𝓝 1) := by
+  have := q66 (q := 1) (1 : ZMod 1) isUnit_one
+  simpa [q67] using this
 
 /-- `θ(x) / x → 1`. -/
-theorem tendsto_theta_div : Tendsto (fun x => Chebyshev.theta x / x) atTop (𝓝 1) := by
+theorem q69 : Tendsto (fun x => Chebyshev.theta x / x) atTop (𝓝 1) := by
   obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
   have h0 : Tendsto (fun x => (Chebyshev.psi x - Chebyshev.theta x) / x) atTop (𝓝 0) := by
     have hlim : Tendsto (fun x : ℝ => C / Real.sqrt x) atTop (𝓝 0) :=
@@ -1160,7 +1160,7 @@ theorem tendsto_theta_div : Tendsto (fun x => Chebyshev.theta x / x) atTop (𝓝
             div_le_div_of_nonneg_right (hC x) hx.le
         _ = C / Real.sqrt x := by
             rw [div_eq_div_iff hx.ne' hs.ne', mul_assoc, hsq]
-  have := tendsto_psi_div.sub h0
+  have := q68.sub h0
   simp only [sub_zero] at this
   refine this.congr fun x => ?_
   ring
@@ -1183,7 +1183,7 @@ theorem tendsto_primeCounting_div : Tendsto
           mul_le_mul_of_nonneg_right hx (by positivity)
       _ = C / Real.log x := by field_simp
       _ ≤ |C| / Real.log x := div_le_div_of_nonneg_right (le_abs_self C) hl.le
-  have := tendsto_theta_div.add hE
+  have := q69.add hE
   simp only [add_zero] at this
   refine this.congr' ?_
   filter_upwards [eventually_gt_atTop 1] with x hx
@@ -1193,7 +1193,7 @@ theorem tendsto_primeCounting_div : Tendsto
   ring
 
 /-- **Prime Number Theorem**, asymptotic-equivalence form: `π(x) ~ x / log x`. -/
-theorem primeCounting_isEquivalent : (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[atTop]
+theorem q71 : (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[atTop]
     (fun x : ℝ => x / Real.log x) :=
   isEquivalent_of_tendsto_one tendsto_primeCounting_div
 
@@ -1210,58 +1210,58 @@ end OMAPNT
 
 end kitPNT
 
-namespace Ramanujan192822
+namespace q118
 
 open OMA.S_oeis_a192822
 
-noncomputable abbrev halfCount (S : Set ℕ) := cnt S
+noncomputable abbrev q73 (S : Set ℕ) := cnt S
 
-def nextLevel (S : Set ℕ) : Set ℕ :=
+def q74 (S : Set ℕ) : Set ℕ :=
   {p | ∃ k, 1 ≤ k ∧ sInf (Thresholds S k) = p}
 
-def level : ℕ → Set ℕ
+def q75 : ℕ → Set ℕ
   | 0 => {p | p.Prime}
-  | j + 1 => nextLevel (level j)
+  | j + 1 => q74 (q75 j)
 
-/-- The third level uses the positive-index values of the catalogued sequence `R3`. -/
-theorem level_three_eq_values : level 3 = {p | IsValue R3 p} := rfl
+/-- The third q75 uses the positive-index values of the catalogued sequence `R3`. -/
+theorem q76 : q75 3 = {p | IsValue R3 p} := rfl
 
-end Ramanujan192822
+end q118
 
 /-!
-The counting and density argument adapts the all-level lemmas submitted for OEIS A192823
+The counting and density argument adapts the all-q75 lemmas submitted for OEIS A192823
 by @RGerhardt-Pressmind in Left to Solve PR #112410. Here all half-intervals and thresholds
 are the canonical definitions from the A192822 statement.
 -/
 
-namespace Ramanujan192822
+namespace q118
 
 open Filter OMA.S_oeis_a192822
 
 open Classical in
 /-- The number of positive members of `S` up to and including `x`. -/
-noncomputable def initialCount (S : Set ℕ) (x : ℕ) : ℕ :=
+noncomputable def q77 (S : Set ℕ) (x : ℕ) : ℕ :=
   ((Finset.Ioc 0 x).filter (fun p => p ∈ S)).card
 
 /-- The least value on the tail starting at `x`. -/
-noncomputable def tailMin (f : ℕ → ℕ) (x : ℕ) : ℕ :=
+noncomputable def q78 (f : ℕ → ℕ) (x : ℕ) : ℕ :=
   sInf {z : ℕ | ∃ y, x ≤ y ∧ f y = z}
 
-theorem exists_tailMin (f : ℕ → ℕ) (x : ℕ) : ∃ y, x ≤ y ∧ f y = tailMin f x :=
+theorem q79 (f : ℕ → ℕ) (x : ℕ) : ∃ y, x ≤ y ∧ f y = q78 f x :=
   Nat.sInf_mem (s := {z : ℕ | ∃ y, x ≤ y ∧ f y = z}) ⟨f x, x, le_rfl, rfl⟩
 
-theorem tailMin_le {f : ℕ → ℕ} {x y : ℕ} (hxy : x ≤ y) : tailMin f x ≤ f y :=
+theorem q80 {f : ℕ → ℕ} {x y : ℕ} (hxy : x ≤ y) : q78 f x ≤ f y :=
   Nat.sInf_le (s := {z : ℕ | ∃ y, x ≤ y ∧ f y = z}) ⟨y, hxy, rfl⟩
 
-theorem le_tailMin {f : ℕ → ℕ} {x n : ℕ} (h : ∀ y, x ≤ y → n ≤ f y) : n ≤ tailMin f x := by
-  obtain ⟨y, hxy, hy⟩ := exists_tailMin f x
+theorem q81 {f : ℕ → ℕ} {x n : ℕ} (h : ∀ y, x ≤ y → n ≤ f y) : n ≤ q78 f x := by
+  obtain ⟨y, hxy, hy⟩ := q79 f x
   exact hy ▸ h y hxy
 
-theorem monotone_tailMin (f : ℕ → ℕ) : Monotone (tailMin f) := by
+theorem q82 (f : ℕ → ℕ) : Monotone (q78 f) := by
   intro x y hxy
-  exact le_tailMin (fun _ hyz => tailMin_le (hxy.trans hyz))
+  exact q81 (fun _ hyz => q80 (hxy.trans hyz))
 
-theorem monotone_initialCount (S : Set ℕ) : Monotone (initialCount S) := by
+theorem q83 (S : Set ℕ) : Monotone (q77 S) := by
   classical
   intro x y hxy
   apply Finset.card_le_card
@@ -1269,8 +1269,8 @@ theorem monotone_initialCount (S : Set ℕ) : Monotone (initialCount S) := by
   simp only [Finset.mem_filter, Finset.mem_Ioc] at hp ⊢
   exact ⟨⟨hp.1.1, hp.1.2.trans hxy⟩, hp.2⟩
 
-theorem halfCount_eq_sub (S : Set ℕ) (x : ℕ) :
-    halfCount S x = initialCount S x - initialCount S (x / 2) := by
+theorem q84 (S : Set ℕ) (x : ℕ) :
+    q73 S x = q77 S x - q77 S (x / 2) := by
   classical
   let block (a b : ℕ) := (Finset.Ioc a b).filter (fun p => p ∈ S)
   have hu : block 0 (x / 2) ∪ block (x / 2) x = block 0 x := by
@@ -1288,10 +1288,10 @@ theorem halfCount_eq_sub (S : Set ℕ) (x : ℕ) :
   change (block (x / 2) x).card = (block 0 x).card - (block 0 (x / 2)).card
   omega
 
-theorem initialCount_primes (x : ℕ) :
-    initialCount {p : ℕ | p.Prime} x = Nat.primeCounting x := by
+theorem q85 (x : ℕ) :
+    q77 {p : ℕ | p.Prime} x = Nat.primeCounting x := by
   classical
-  unfold initialCount Nat.primeCounting Nat.primeCounting'
+  unfold q77 Nat.primeCounting Nat.primeCounting'
   rw [Nat.count_eq_card_filter_range]
   congr 1
   ext p
@@ -1299,123 +1299,123 @@ theorem initialCount_primes (x : ℕ) :
   exact ⟨fun h => ⟨by omega, h.2⟩, fun h => ⟨⟨h.2.pos, by omega⟩, h.2⟩⟩
 
 open Classical in
-private theorem initialCount_succ (S : Set ℕ) (x : ℕ) :
-    initialCount S (x + 1) = initialCount S x + (if x + 1 ∈ S then 1 else 0) := by
+private theorem q86 (S : Set ℕ) (x : ℕ) :
+    q77 S (x + 1) = q77 S x + (if x + 1 ∈ S then 1 else 0) := by
   classical
   have hi : Finset.Ioc 0 (x + 1) = insert (x + 1) (Finset.Ioc 0 x) := by
     ext p
     simp only [Finset.mem_Ioc, Finset.mem_insert]
     omega
-  unfold initialCount
+  unfold q77
   rw [hi, Finset.filter_insert]
   split <;> simp_all
 
-private theorem halfCount_succ_le (S : Set ℕ) (x : ℕ) :
-    halfCount S (x + 1) ≤ halfCount S x + 1 := by
+private theorem q87 (S : Set ℕ) (x : ℕ) :
+    q73 S (x + 1) ≤ q73 S x + 1 := by
   classical
-  rw [halfCount_eq_sub, halfCount_eq_sub, initialCount_succ]
-  have := monotone_initialCount S (show x / 2 ≤ (x + 1) / 2 by omega)
+  rw [q84, q84, q86]
+  have := q83 S (show x / 2 ≤ (x + 1) / 2 by omega)
   split <;> omega
 
-private theorem tailMin_half_zero (S : Set ℕ) : tailMin (halfCount S) 0 = 0 := by
+private theorem q88 (S : Set ℕ) : q78 (q73 S) 0 = 0 := by
   apply Nat.eq_zero_of_le_zero
-  have hz : halfCount S 0 = 0 := by rw [halfCount_eq_sub, Nat.zero_div, Nat.sub_self]
-  exact (tailMin_le (f := halfCount S) (x := 0) (y := 0) le_rfl).trans_eq hz
+  have hz : q73 S 0 = 0 := by rw [q84, Nat.zero_div, Nat.sub_self]
+  exact (q80 (f := q73 S) (x := 0) (y := 0) le_rfl).trans_eq hz
 
-private theorem tailMin_half_succ_le (S : Set ℕ) (x : ℕ) :
-    tailMin (halfCount S) (x + 1) ≤ tailMin (halfCount S) x + 1 := by
-  obtain ⟨y, hxy, hy⟩ := exists_tailMin (halfCount S) x
+private theorem q89 (S : Set ℕ) (x : ℕ) :
+    q78 (q73 S) (x + 1) ≤ q78 (q73 S) x + 1 := by
+  obtain ⟨y, hxy, hy⟩ := q79 (q73 S) x
   rcases hxy.eq_or_lt with rfl | hlt
-  · exact (tailMin_le (f := halfCount S) le_rfl).trans (hy ▸ halfCount_succ_le S x)
+  · exact (q80 (f := q73 S) le_rfl).trans (hy ▸ q87 S x)
   · rw [← hy]
-    exact (tailMin_le (f := halfCount S) (x := x + 1) (y := y) (by omega)).trans (Nat.le_succ _)
+    exact (q80 (f := q73 S) (x := x + 1) (y := y) (by omega)).trans (Nat.le_succ _)
 
-private theorem mem_thresholds_iff (S : Set ℕ) (n x : ℕ) :
-    x ∈ Thresholds S n ↔ n ≤ tailMin (halfCount S) x :=
-  ⟨le_tailMin, fun h _ hxy => h.trans (tailMin_le hxy)⟩
+private theorem q90 (S : Set ℕ) (n x : ℕ) :
+    x ∈ Thresholds S n ↔ n ≤ q78 (q73 S) x :=
+  ⟨q81, fun h _ hxy => h.trans (q80 hxy)⟩
 
-private theorem succ_mem_nextLevel_iff (S : Set ℕ) (x : ℕ) :
-    x + 1 ∈ nextLevel S ↔ tailMin (halfCount S) x < tailMin (halfCount S) (x + 1) := by
+private theorem q91 (S : Set ℕ) (x : ℕ) :
+    x + 1 ∈ q74 S ↔ q78 (q73 S) x < q78 (q73 S) (x + 1) := by
   constructor
   · rintro ⟨n, _, hn⟩
     have hne : (Thresholds S n).Nonempty := by
       by_contra hempty
       rw [Set.not_nonempty_iff_eq_empty.mp hempty] at hn
       simp at hn
-    have h1 := (mem_thresholds_iff S n (x + 1)).mp (hn ▸ Nat.sInf_mem hne)
-    have h0 : ¬ n ≤ tailMin (halfCount S) x := by
+    have h1 := (q90 S n (x + 1)).mp (hn ▸ Nat.sInf_mem hne)
+    have h0 : ¬ n ≤ q78 (q73 S) x := by
       intro hx
-      have := Nat.sInf_le ((mem_thresholds_iff S n x).mpr hx)
+      have := Nat.sInf_le ((q90 S n x).mpr hx)
       omega
     omega
   · intro hi
-    let n := tailMin (halfCount S) x + 1
-    have hm : x + 1 ∈ Thresholds S n := (mem_thresholds_iff S n _).mpr hi
+    let n := q78 (q73 S) x + 1
+    have hm : x + 1 ∈ Thresholds S n := (q90 S n _).mpr hi
     refine ⟨n, Nat.succ_pos _, le_antisymm (Nat.sInf_le hm) ?_⟩
     by_contra! hlt
-    have hm' := (mem_thresholds_iff S n _).mp (Nat.sInf_mem ⟨_, hm⟩)
-    have hle := monotone_tailMin (halfCount S) (Nat.le_of_lt_succ hlt)
+    have hm' := (q90 S n _).mp (Nat.sInf_mem ⟨_, hm⟩)
+    have hle := q82 (q73 S) (Nat.le_of_lt_succ hlt)
     exact Nat.not_succ_le_self _ (hm'.trans hle)
 
 /-- Positive first thresholds are exactly the unit jumps of the tail minimum. -/
-theorem initialCount_nextLevel (S : Set ℕ) (x : ℕ) :
-    initialCount (nextLevel S) x = tailMin (halfCount S) x := by
+theorem q92 (S : Set ℕ) (x : ℕ) :
+    q77 (q74 S) x = q78 (q73 S) x := by
   classical
   induction x with
-  | zero => simp [initialCount, tailMin_half_zero]
+  | zero => simp [q77, q88]
   | succ x ih =>
-    rw [initialCount_succ, ih]
-    have hm := monotone_tailMin (halfCount S) (show x ≤ x + 1 by omega)
-    have hb := tailMin_half_succ_le S x
-    by_cases hs : x + 1 ∈ nextLevel S
+    rw [q86, ih]
+    have hm := q82 (q73 S) (show x ≤ x + 1 by omega)
+    have hb := q89 S x
+    by_cases hs : x + 1 ∈ q74 S
     · rw [if_pos hs]
-      have := (succ_mem_nextLevel_iff S x).mp hs
+      have := (q91 S x).mp hs
       omega
     · rw [if_neg hs]
-      have := mt (succ_mem_nextLevel_iff S x).mpr hs
+      have := mt (q91 S x).mpr hs
       omega
 
 /-- Every positive target is achieved exactly at its first threshold. -/
-theorem exists_threshold_of_tendsto (S : Set ℕ) (h : Tendsto (halfCount S) atTop atTop)
+theorem q93 (S : Set ℕ) (h : Tendsto (q73 S) atTop atTop)
     {n : ℕ} (hn : 0 < n) : ∃ m, n ≤ m ∧ IsLeast (Thresholds S n) m ∧
-      initialCount (nextLevel S) m = n := by
+      q77 (q74 S) m = n := by
   classical
   obtain ⟨m, hm⟩ := tendsto_atTop_atTop.mp h n
   have hne : (Thresholds S n).Nonempty := ⟨m, hm⟩
   let z := sInf (Thresholds S n)
   have hz : IsLeast (Thresholds S n) z := ⟨Nat.sInf_mem hne, fun _ ha => Nat.sInf_le ha⟩
-  have hz' := (mem_thresholds_iff S n z).mp hz.1
+  have hz' := (q90 S n z).mp hz.1
   have hzp : 0 < z := by
     by_contra! he
-    rw [Nat.eq_zero_of_le_zero he, tailMin_half_zero] at hz'
+    rw [Nat.eq_zero_of_le_zero he, q88] at hz'
     omega
   obtain ⟨x, hzx⟩ : ∃ x, z = x + 1 := ⟨z - 1, by omega⟩
-  have hx : ¬ n ≤ tailMin (halfCount S) x := by
+  have hx : ¬ n ≤ q78 (q73 S) x := by
     intro he
-    have := hz.2 ((mem_thresholds_iff S n x).mpr he)
+    have := hz.2 ((q90 S n x).mpr he)
     omega
-  have hc : initialCount (nextLevel S) z = n := by
-    rw [initialCount_nextLevel, hzx]
-    have := tailMin_half_succ_le S x
+  have hc : q77 (q74 S) z = n := by
+    rw [q92, hzx]
+    have := q89 S x
     rw [hzx] at hz'
     omega
   refine ⟨z, ?_, hz, hc⟩
-  have hcard : initialCount (nextLevel S) z ≤ (Finset.Ioc 0 z).card :=
+  have hcard : q77 (q74 S) z ≤ (Finset.Ioc 0 z).card :=
     Finset.card_le_card (Finset.filter_subset _ _)
   simpa [hc] using hcard
 
-end Ramanujan192822
+end q118
 
 open Filter Topology
 
-namespace Ramanujan192822
+namespace q118
 
-theorem primeCounting_tendsto_atTop_real :
+theorem q94 :
     Tendsto (fun n : ℕ => (Nat.primeCounting n : ℝ)) atTop atTop :=
   tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting
 
 /-- Halving the argument of the prime counting function halves its main term. -/
-theorem primeCounting_half_ratio : Tendsto
+theorem q95 : Tendsto
     (fun n : ℕ => (Nat.primeCounting (n / 2) : ℝ) / Nat.primeCounting n)
     atTop (𝓝 (1 / 2 : ℝ)) := by
   have hhalf : Tendsto (fun n : ℕ =>
@@ -1444,19 +1444,19 @@ theorem primeCounting_half_ratio : Tendsto
   rw [Real.log_div hn0 (by norm_num : (2 : ℝ) ≠ 0)]
   field_simp [hn0, hp0, hlog0, hdiff]
 
-end Ramanujan192822
+end q118
 
 open Filter OMA.S_oeis_a192822
 open scoped Topology
 
-namespace Ramanujan192822
+namespace q118
 
 /-- A density relative to the primes is halved on the interval `(n / 2, n]`. -/
-theorem halfCount_ratio {S : Set ℕ} {c : ℝ}
-    (hS : Tendsto (fun n => (initialCount S n : ℝ) / Nat.primeCounting n) atTop (𝓝 c))
+theorem q96 {S : Set ℕ} {c : ℝ}
+    (hS : Tendsto (fun n => (q77 S n : ℝ) / Nat.primeCounting n) atTop (𝓝 c))
     (hπ : Tendsto (fun n => (Nat.primeCounting (n / 2) : ℝ) / Nat.primeCounting n)
       atTop (𝓝 (1 / 2 : ℝ))) :
-    Tendsto (fun n => (halfCount S n : ℝ) / Nat.primeCounting n) atTop (𝓝 (c / 2)) := by
+    Tendsto (fun n => (q73 S n : ℝ) / Nat.primeCounting n) atTop (𝓝 (c / 2)) := by
   have hh : Tendsto (fun n : ℕ => n / 2) atTop atTop :=
     Nat.tendsto_div_const_atTop (by decide)
   have hl := hS.sub ((hS.comp hh).mul hπ)
@@ -1465,37 +1465,37 @@ theorem halfCount_ratio {S : Set ℕ} {c : ℝ}
   filter_upwards [(Nat.tendsto_primeCounting.comp hh).eventually_gt_atTop 0] with n hn
   have hp : (Nat.primeCounting (n / 2) : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   dsimp only [Function.comp_apply]
-  rw [halfCount_eq_sub, Nat.cast_sub ((monotone_initialCount S) (Nat.div_le_self _ _)),
+  rw [q84, Nat.cast_sub ((q83 S) (Nat.div_le_self _ _)),
     sub_div, div_mul_div_cancel₀ hp]
 
 /-- Positive relative density in half intervals forces their cardinalities to diverge. -/
-theorem halfCount_atTop {S : Set ℕ} {c : ℝ} (hc : 0 < c)
-    (hS : Tendsto (fun n => (halfCount S n : ℝ) / Nat.primeCounting n) atTop (𝓝 c)) :
-    Tendsto (halfCount S) atTop atTop := by
+theorem q97 {S : Set ℕ} {c : ℝ} (hc : 0 < c)
+    (hS : Tendsto (fun n => (q73 S n : ℝ) / Nat.primeCounting n) atTop (𝓝 c)) :
+    Tendsto (q73 S) atTop atTop := by
   have hπ : Tendsto (fun n : ℕ => (Nat.primeCounting n : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting
   exact (tendsto_natCast_atTop_iff (R := ℝ)).1 (hπ.num hc hS)
 
-end Ramanujan192822
+end q118
 
 open Filter
 open scoped Topology
 
-namespace Ramanujan192822
+namespace q118
 
 /-- Taking the minimum over a tail preserves a positive asymptotic ratio to a
 monotone unbounded denominator. -/
-theorem tendsto_tailMin_ratio {f g : ℕ → ℕ} {c : ℝ}
+theorem q98 {f g : ℕ → ℕ} {c : ℝ}
     (hg : Monotone g) (hg_top : Tendsto g atTop atTop) (hc : 0 < c)
     (hf : Tendsto (fun n => (f n : ℝ) / (g n : ℝ)) atTop (𝓝 c)) :
-    Tendsto (fun n => (tailMin f n : ℝ) / (g n : ℝ)) atTop (𝓝 c) := by
+    Tendsto (fun n => (q78 f n : ℝ) / (g n : ℝ)) atTop (𝓝 c) := by
   apply tendsto_order.2
   constructor
   · intro a ha
     have hcut := (tendsto_order.1 hf).1 (max a 0) (max_lt ha hc)
     obtain ⟨N, hN⟩ := eventually_atTop.1 hcut
     filter_upwards [eventually_ge_atTop N, hg_top.eventually_ge_atTop 1] with n hn hnpos
-    obtain ⟨k, hnk, hk⟩ := exists_tailMin f n
+    obtain ⟨k, hnk, hk⟩ := q79 f n
     have hgn : 0 < (g n : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hnpos)
     have hgnk : (g n : ℝ) ≤ g k := by exact_mod_cast hg hnk
     have hgk := hgn.trans_le hgnk
@@ -1507,19 +1507,19 @@ theorem tendsto_tailMin_ratio {f g : ℕ → ℕ} {c : ℝ}
       _ < f k := (lt_div_iff₀ hgk).1 (hN k (hn.trans hnk))
   · intro b hb
     filter_upwards [(tendsto_order.1 hf).2 b hb] with n hn
-    have hmin : (tailMin f n : ℝ) ≤ f n := by exact_mod_cast tailMin_le (f := f) (le_refl n)
+    have hmin : (q78 f n : ℝ) ≤ f n := by exact_mod_cast q80 (f := f) (le_refl n)
     exact (div_le_div_of_nonneg_right hmin (Nat.cast_nonneg (g n))).trans_lt hn
 
-end Ramanujan192822
+end q118
 
 open Filter OMA.S_oeis_a192822
 open scoped Topology
 
-namespace Ramanujan192822
+namespace q118
 
-/-- The primes at each fixed level have relative density `2 ^ (-j)` among all primes. -/
-theorem level_density (j : ℕ) :
-    Tendsto (fun n : ℕ => (initialCount (level j) n : ℝ) / Nat.primeCounting n)
+/-- The primes at each fixed q75 have relative density `2 ^ (-j)` among all primes. -/
+theorem q99 (j : ℕ) :
+    Tendsto (fun n : ℕ => (q77 (q75 j) n : ℝ) / Nat.primeCounting n)
       atTop (𝓝 ((1 / 2 : ℝ) ^ j)) := by
   induction j with
   | zero =>
@@ -1527,64 +1527,64 @@ theorem level_density (j : ℕ) :
     apply tendsto_const_nhds.congr'
     filter_upwards [Nat.tendsto_primeCounting.eventually_gt_atTop 0] with n hn
     have hn' : (Nat.primeCounting n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-    simp [level, initialCount_primes, div_self hn']
+    simp [q75, q85, div_self hn']
   | succ j ih =>
     have hpos : 0 < (1 / 2 : ℝ) ^ j := by positivity
-    have hhalf := halfCount_ratio ih primeCounting_half_ratio
-    have hnext := tendsto_tailMin_ratio Nat.monotone_primeCounting Nat.tendsto_primeCounting
+    have hhalf := q96 ih q95
+    have hnext := q98 Nat.monotone_primeCounting Nat.tendsto_primeCounting
       (half_pos hpos) hhalf
-    simpa only [level, initialCount_nextLevel, pow_succ, div_eq_mul_inv, one_mul] using hnext
+    simpa only [q75, q92, pow_succ, div_eq_mul_inv, one_mul] using hnext
 
-/-- In each fixed level there are eventually arbitrarily many primes in every half interval. -/
-theorem half_level_atTop (j : ℕ) : Tendsto (halfCount (level j)) atTop atTop := by
-  apply halfCount_atTop _ (halfCount_ratio (level_density j) primeCounting_half_ratio)
+/-- In each fixed q75 there are eventually arbitrarily many primes in every half interval. -/
+theorem q100 (j : ℕ) : Tendsto (q73 (q75 j)) atTop atTop := by
+  apply q97 _ (q96 (q99 j) q95)
   positivity
 
-end Ramanujan192822
+end q118
 
-namespace Ramanujan192822
+namespace q118
 
 open Filter OMA.S_oeis_a192822
 open scoped Topology
 
 /-- The least threshold exists and is exactly the term of the indicated rank. -/
-theorem threshold_facts (j : ℕ) {n : ℕ} (hn : 0 < n) :
-    n ≤ sInf (Thresholds (level j) n) ∧
-      IsLeast (Thresholds (level j) n) (sInf (Thresholds (level j) n)) ∧
-      initialCount (level (j + 1)) (sInf (Thresholds (level j) n)) = n := by
+theorem q101 (j : ℕ) {n : ℕ} (hn : 0 < n) :
+    n ≤ sInf (Thresholds (q75 j) n) ∧
+      IsLeast (Thresholds (q75 j) n) (sInf (Thresholds (q75 j) n)) ∧
+      q77 (q75 (j + 1)) (sInf (Thresholds (q75 j) n)) = n := by
   obtain ⟨m, hm, least, hcount⟩ :=
-    exists_threshold_of_tendsto (level j) (half_level_atTop j) hn
-  have heq : sInf (Thresholds (level j) n) = m :=
+    q93 (q75 j) (q100 j) hn
+  have heq : sInf (Thresholds (q75 j) n) = m :=
     le_antisymm (Nat.sInf_le least.1) (least.2 (Nat.sInf_mem ⟨m, least.1⟩))
   exact heq.symm ▸ ⟨hm, least, hcount⟩
 
-theorem threshold_tendsto_atTop (j : ℕ) :
-    Tendsto (fun n : ℕ => sInf (Thresholds (level j) n)) atTop atTop := by
+theorem q102 (j : ℕ) :
+    Tendsto (fun n : ℕ => sInf (Thresholds (q75 j) n)) atTop atTop := by
   apply tendsto_atTop_mono' atTop _ tendsto_id
   filter_upwards [eventually_gt_atTop 0] with n hn
-  exact (threshold_facts j hn).1
+  exact (q101 j hn).1
 
 /-- The rank of the n-th threshold among all primes is asymptotic to `2^(j+1) * n`. -/
-theorem threshold_primeCounting_ratio (j : ℕ) :
-    Tendsto (fun n : ℕ => (Nat.primeCounting (sInf (Thresholds (level j) n)) : ℝ) / n)
+theorem q103 (j : ℕ) :
+    Tendsto (fun n : ℕ => (Nat.primeCounting (sInf (Thresholds (q75 j) n)) : ℝ) / n)
       atTop (𝓝 ((2 : ℝ) ^ (j + 1))) := by
-  have hr := ((level_density (j + 1)).comp (threshold_tendsto_atTop j)).inv₀
+  have hr := ((q99 (j + 1)).comp (q102 j)).inv₀
     (by positivity : ((1 / 2 : ℝ) ^ (j + 1)) ≠ 0)
   rw [show ((1 / 2 : ℝ) ^ (j + 1))⁻¹ = (2 : ℝ) ^ (j + 1) by simp [one_div]] at hr
   apply hr.congr'
   filter_upwards [eventually_gt_atTop 0] with n hn
   dsimp only [Function.comp_apply]
-  rw [inv_div, (threshold_facts j hn).2.2]
+  rw [inv_div, (q101 j hn).2.2]
 
-end Ramanujan192822
+end q118
 
 open Filter
 open scoped Topology
 
-namespace Ramanujan192822
+namespace q118
 
 /-- A positive asymptotic prime rank determines the size of the sequence itself. -/
-theorem rank_asymptotic {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop) (hC : 0 < C)
+theorem q104 {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop) (hC : 0 < C)
     (hRank : Tendsto (fun n => (Nat.primeCounting (A n) : ℝ) / n) atTop (𝓝 C)) :
     Tendsto (fun n => (A n : ℝ) / (n * Real.log n)) atTop (𝓝 C) := by
   have hx : Tendsto (fun n => (A n : ℝ)) atTop atTop :=
@@ -1626,10 +1626,10 @@ theorem rank_asymptotic {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop)
   field_simp [hL, hN, hn₀]
 
 /-- Successive terms of a sequence with positive asymptotic prime rank have ratio one. -/
-theorem successive_ratio {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop) (hC : 0 < C)
+theorem q105 {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop) (hC : 0 < C)
     (hRank : Tendsto (fun n => (Nat.primeCounting (A n) : ℝ) / n) atTop (𝓝 C)) :
     Tendsto (fun n => (A (n + 1) : ℝ) / A n) atTop (𝓝 1) := by
-  have h := rank_asymptotic hA hC hRank
+  have h := q104 hA hC hRank
   have hn : ∀ᶠ n : ℕ in atTop, 1 < (n : ℝ) :=
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop 1
   have hnlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
@@ -1659,112 +1659,112 @@ theorem successive_ratio {A : ℕ → ℕ} {C : ℝ} (hA : Tendsto A atTop atTop
   push_cast
   field_simp [hn₀, hs₀, hL, hS, hx₀]
 
-end Ramanujan192822
+end q118
 
-namespace Ramanujan192822
+namespace q118
 
 open Filter
 open scoped Topology
 
 /-- The ordinary primes indexed from one. -/
-noncomputable def ordinaryPrime (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)
+noncomputable def q106 (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)
 
-theorem primeCounting_ordinaryPrime {n : ℕ} (hn : 1 ≤ n) :
-    Nat.primeCounting (ordinaryPrime n) = n := by
+theorem q107 {n : ℕ} (hn : 1 ≤ n) :
+    Nat.primeCounting (q106 n) = n := by
   change Nat.count Nat.Prime (Nat.nth Nat.Prime (n - 1) + 1) = n
   rw [Nat.count_nth_succ_of_infinite Nat.infinite_setOfPred_prime]
   omega
 
-theorem strictMonoOn_ordinaryPrime : StrictMonoOn ordinaryPrime (Set.Ici 1) := by
+theorem q108 : StrictMonoOn q106 (Set.Ici 1) := by
   intro a ha b _ hab
   change 1 ≤ a at ha
   apply Nat.nth_strictMono Nat.infinite_setOfPred_prime
   omega
 
-theorem tendsto_ordinaryPrime : Tendsto ordinaryPrime atTop atTop := by
+theorem q109 : Tendsto q106 atTop atTop := by
   refine tendsto_atTop_atTop.mpr (fun b => ⟨b, ?_⟩)
   intro n hn
   have hp := Nat.add_two_le_nth_prime (n - 1)
-  unfold ordinaryPrime
+  unfold q106
   omega
 
-theorem tendsto_primeCounting_ordinaryPrime_div :
-    Tendsto (fun n : ℕ => (Nat.primeCounting (ordinaryPrime n) : ℝ) / n) atTop (𝓝 1) := by
+theorem q110 :
+    Tendsto (fun n : ℕ => (Nat.primeCounting (q106 n) : ℝ) / n) atTop (𝓝 1) := by
   apply tendsto_const_nhds.congr'
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  simp [primeCounting_ordinaryPrime hn, show n ≠ 0 by omega]
+  simp [q107 hn, show n ≠ 0 by omega]
 
-theorem tendsto_div_primeCounting_ordinaryPrime :
-    Tendsto (fun n : ℕ => (n : ℝ) / Nat.primeCounting (ordinaryPrime n)) atTop (𝓝 1) := by
+theorem q111 :
+    Tendsto (fun n : ℕ => (n : ℝ) / Nat.primeCounting (q106 n)) atTop (𝓝 1) := by
   apply tendsto_const_nhds.congr'
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  simp [primeCounting_ordinaryPrime hn, show n ≠ 0 by omega]
+  simp [q107 hn, show n ≠ 0 by omega]
 
-end Ramanujan192822
+end q118
 
-namespace Ramanujan192822
+namespace q118
 
 open Filter OMA.S_oeis_a192822
 open scoped Topology
 
-/-- The one-indexed sequence of iterated Ramanujan primes at each level.
-Level zero enumerates all primes. At a positive level we take the least threshold. -/
-noncomputable def ramanujanPrime : ℕ → ℕ → ℕ
-  | 0 => ordinaryPrime
-  | j + 1 => thr (level j)
+/-- The one-indexed sequence of iterated Ramanujan primes at each q75.
+Level zero enumerates all primes. At a positive q75 we take the least threshold. -/
+noncomputable def q112 : ℕ → ℕ → ℕ
+  | 0 => q106
+  | j + 1 => thr (q75 j)
 
-theorem tendsto_ramanujanPrime (j : ℕ) : Tendsto (ramanujanPrime j) atTop atTop := by
+theorem q113 (j : ℕ) : Tendsto (q112 j) atTop atTop := by
   cases j with
-  | zero => exact tendsto_ordinaryPrime
-  | succ j => exact threshold_tendsto_atTop j
+  | zero => exact q109
+  | succ j => exact q102 j
 
-/-- The index of the nth level-j Ramanujan prime among all primes is asymptotic to 2^j n. -/
-theorem prime_index_asymptotic (j : ℕ) :
-    Tendsto (fun n : ℕ => (Nat.primeCounting (ramanujanPrime j n) : ℝ) / n)
+/-- The index of the nth q75-j Ramanujan prime among all primes is asymptotic to 2^j n. -/
+theorem q114 (j : ℕ) :
+    Tendsto (fun n : ℕ => (Nat.primeCounting (q112 j n) : ℝ) / n)
       atTop (𝓝 ((2 : ℝ) ^ j)) := by
   cases j with
-  | zero => simpa only [ramanujanPrime, pow_zero] using tendsto_primeCounting_ordinaryPrime_div
-  | succ j => exact threshold_primeCounting_ratio j
+  | zero => simpa only [q112, pow_zero] using q110
+  | succ j => exact q103 j
 
-/-- At every fixed level j, the nth term is asymptotic to 2^j n log n. -/
-theorem ramanujanPrime_asymptotic (j : ℕ) :
-    Tendsto (fun n : ℕ => (ramanujanPrime j n : ℝ) / ((n : ℝ) * Real.log n))
+/-- At every fixed q75 j, the nth term is asymptotic to 2^j n log n. -/
+theorem q115 (j : ℕ) :
+    Tendsto (fun n : ℕ => (q112 j n : ℝ) / ((n : ℝ) * Real.log n))
       atTop (𝓝 ((2 : ℝ) ^ j)) :=
-  rank_asymptotic (tendsto_ramanujanPrime j) (by positivity) (prime_index_asymptotic j)
+  q104 (q113 j) (by positivity) (q114 j)
 
-/-- Consecutive terms are asymptotically equal at every fixed level (Sondow, 2013). -/
-theorem sondow_successive_ratio (j : ℕ) :
-    Tendsto (fun n : ℕ => (ramanujanPrime j (n+1) : ℝ) / ramanujanPrime j n)
+/-- Consecutive terms are asymptotically equal at every fixed q75 (Sondow, 2013). -/
+theorem q116 (j : ℕ) :
+    Tendsto (fun n : ℕ => (q112 j (n+1) : ℝ) / q112 j n)
       atTop (𝓝 1) :=
-  successive_ratio (tendsto_ramanujanPrime j) (by positivity) (prime_index_asymptotic j)
+  q105 (q113 j) (by positivity) (q114 j)
 
 /-- The eventual strict factor-two inequality from OEIS A225907. -/
-theorem sondow_eventual_doubling (j : ℕ) :
-    ∃ K : ℕ, ∀ n ≥ K, ramanujanPrime j (n+1) < 2 * ramanujanPrime j n := by
+theorem q117 (j : ℕ) :
+    ∃ K : ℕ, ∀ n ≥ K, q112 j (n+1) < 2 * q112 j n := by
   apply eventually_atTop.mp
-  have hlt := (tendsto_order.mp (sondow_successive_ratio j)).2 2 (by norm_num)
-  filter_upwards [hlt, (tendsto_ramanujanPrime j).eventually_gt_atTop 0] with n hn hpos
-  have hp : (0 : ℝ) < ramanujanPrime j n := by exact_mod_cast hpos
+  have hlt := (tendsto_order.mp (q116 j)).2 2 (by norm_num)
+  filter_upwards [hlt, (q113 j).eventually_gt_atTop 0] with n hn hpos
+  have hp : (0 : ℝ) < q112 j n := by exact_mod_cast hpos
   exact_mod_cast (div_lt_iff₀ hp).mp hn
 
-end Ramanujan192822
+end q118
 
-open Filter OMA.S_oeis_a192822 Ramanujan192822
+open Filter OMA.S_oeis_a192822 q118
 open scoped Topology
 
 /-- The rank of the fourth Ramanujan threshold is asymptotic to `16 * n`. -/
-theorem Ramanujan192822.fourth_threshold_ratio :
+theorem q118.fourth_threshold_ratio :
     Tendsto (fun n : ℕ => (Nat.primeCounting (thr (IsValue R3) n) : ℝ) / n)
       atTop (𝓝 16) := by
-  change Tendsto (fun n : ℕ => (Nat.primeCounting (sInf (Thresholds (level 3) n)) : ℝ) / n)
+  change Tendsto (fun n : ℕ => (Nat.primeCounting (sInf (Thresholds (q75 3) n)) : ℝ) / n)
     atTop (𝓝 16)
-  simpa only [show (2 : ℝ) ^ (3 + 1) = 16 by norm_num] using threshold_primeCounting_ratio 3
+  simpa only [show (2 : ℝ) ^ (3 + 1) = 16 by norm_num] using q103 3
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a192822.main := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp
     ((tendsto_order.mp fourth_threshold_ratio).2 22 (by norm_num))
   refine ⟨max N 1, fun n hn => ?_⟩
   have hn' : 0 < n := by omega
-  refine ⟨thr (IsValue R3) n, (threshold_facts 3 hn').2.1, ?_⟩
+  refine ⟨thr (IsValue R3) n, (q101 3 hn').2.1, ?_⟩
   have hbound := (div_lt_iff₀ (by exact_mod_cast hn' : 0 < (n : ℝ))).mp (hN n (by omega))
   exact_mod_cast hbound
