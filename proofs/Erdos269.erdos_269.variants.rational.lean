@@ -42,8 +42,7 @@ open scoped Topology
 
 -- ## L1: the {2,3}-smooth numbers
 
-theorem mem_P23 (p : ℕ) : p ∈ P23 ↔ p = 2 ∨ p = 3 := by
-  simp [P23]
+theorem mem_P23 (p : ℕ) : p ∈ P23 ↔ p = 2 ∨ p = 3 := by simp
 
 theorem smooth_of_pow (i j : ℕ) : HasPrimeFactorsIn P23 (2 ^ i * 3 ^ j) := by
   refine ⟨by positivity, fun p hp hd => ?_⟩
@@ -60,10 +59,7 @@ theorem pow_of_smooth : ∀ n, HasPrimeFactorsIn P23 n → ∃ i j, n = 2 ^ i * 
     rcases eq_or_ne n 1 with h1 | h1
     · exact ⟨0, 0, by simp [h1]⟩
     · obtain ⟨p, hp, k, rfl⟩ := Nat.exists_prime_and_dvd h1
-      have hk : 0 < k := by
-        rcases Nat.eq_zero_or_pos k with h | h
-        · subst h; simp at hpos
-        · exact h
+      have hk : 0 < k := by grind
       have hlt : k < p * k := by nlinarith [hp.two_le]
       obtain ⟨i, j, rfl⟩ := ih k hlt ⟨hk, fun p' hp' hd => hpr p' hp' (Dvd.dvd.mul_left hd p)⟩
       rcases (mem_P23 p).mp (hpr p hp (dvd_mul_right p _)) with rfl | rfl
@@ -84,15 +80,14 @@ theorem pow_inj {i j k l : ℕ} (h : 2 ^ i * 3 ^ j = 2 ^ k * 3 ^ l) : i = k ∧ 
     ((c32 j k).dvd_of_dvd_mul_left ⟨2 ^ i, by rw [← h]; ring⟩)
   have h4 : l ≤ j := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp
     ((c32 l i).dvd_of_dvd_mul_left ⟨2 ^ k, by rw [h]; ring⟩)
-  exact ⟨le_antisymm h1 h2, le_antisymm h3 h4⟩
+  omega
 
 theorem smooth_infinite : (Set.ofPred (HasPrimeFactorsIn P23)).Infinite := by
   refine (Set.infinite_range_of_injective (f := fun k : ℕ => 2 ^ k)
     (Nat.pow_right_injective (le_refl 2))).mono ?_
   rintro _ ⟨k, rfl⟩
   have h := smooth_of_pow k 0
-  rw [pow_zero, mul_one] at h
-  exact h
+  grind
 
 -- ## L2: logarithms of smooth numbers
 
@@ -114,8 +109,7 @@ theorem log3_smooth (i j : ℕ) : Nat.log 3 (2 ^ i * 3 ^ j) = j + f i := by
 
 -- ## L3: the partial lcm
 
-theorem partialLcm_zero : partialLcm P23 0 = 1 := by
-  simp [partialLcm]
+theorem partialLcm_zero : partialLcm P23 0 = 1 := by tauto
 
 theorem partialLcm_succ (n : ℕ) :
     partialLcm P23 (n + 1) = 2 ^ (Nat.log 2 (a P23 n)) * 3 ^ (Nat.log 3 (a P23 n)) := by
@@ -130,7 +124,7 @@ theorem partialLcm_succ (n : ℕ) :
       exact (Nat.nth_le_nth smooth_infinite).mp this
     have hd : a P23 (Nat.count (HasPrimeFactorsIn P23) x) ∣ partialLcm P23 (n + 1) :=
       Finset.dvd_lcm (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
-    rwa [hc] at hd
+    grind
   apply Nat.dvd_antisymm
   · unfold partialLcm
     rw [Finset.lcm_dvd_iff]
@@ -165,12 +159,7 @@ theorem f_spec (i : ℕ) : 3 ^ f i ≤ 2 ^ i ∧ 2 ^ i < 3 ^ (f i + 1) :=
 theorem e_step (j : ℕ) : e j + 1 ≤ e (j + 1) := by
   have h1 := (e_spec j).1
   have h2 := (e_spec (j + 1)).2
-  have h3 : 2 ^ (e j + 1) < 2 ^ (e (j + 1) + 1) := by
-    calc 2 ^ (e j + 1) = 2 * 2 ^ e j := by ring
-      _ ≤ 2 * 3 ^ j := Nat.mul_le_mul_left 2 h1
-      _ ≤ 3 * 3 ^ j := Nat.mul_le_mul_right _ (by norm_num)
-      _ = 3 ^ (j + 1) := by ring
-      _ < _ := h2
+  have h3 : 2 ^ (e j + 1) < 2 ^ (e (j + 1) + 1) := by grind
   have := (Nat.pow_lt_pow_iff_right (by norm_num)).mp h3
   omega
 
@@ -199,28 +188,19 @@ theorem e_add (j Q : ℕ) : e (j + Q) = e j + e Q ∨ e (j + Q) = e j + e Q + 1 
 
 theorem e_zero : e 0 = 0 := by simp [e]
 
-theorem e_one : e 1 = 1 := by
-  have h := e_spec 1
-  have h1 : e 1 < 2 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp (lt_of_le_of_lt h.1 (by norm_num))
-  have h2 : 1 < e 1 + 1 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp (lt_trans (by norm_num) h.2)
-  omega
+theorem e_one : e 1 = 1 := by ring
 
-theorem e_two : e 2 = 3 := by
-  have h := e_spec 2
-  have h1 : e 2 < 4 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp (lt_of_le_of_lt h.1 (by norm_num))
-  have h2 : 3 < e 2 + 1 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp (lt_trans (by norm_num) h.2)
-  omega
+theorem e_two : e 2 = 3 := by ring
 
 -- ## L5: size of the terms
 
-theorem t_pos (j : ℕ) : 0 < t j := by unfold t; positivity
+theorem t_pos (j : ℕ) : 0 < t j := by simp
 
 theorem t_bounds (j : ℕ) : 1 / (9 : ℝ) ^ j ≤ t j ∧ t j < 2 / (9 : ℝ) ^ j := by
   have h1 : (2 : ℝ) ^ e j ≤ 3 ^ j := by exact_mod_cast (e_spec j).1
   have h2 : (3 : ℝ) ^ j < 2 ^ (e j + 1) := by exact_mod_cast (e_spec j).2
   have h9 : (9 : ℝ) ^ j = 3 ^ j * 3 ^ j := by rw [← mul_pow]; norm_num
   have p3 : (0 : ℝ) < 3 ^ j := by positivity
-  have p2 : (0 : ℝ) < 2 ^ e j := by positivity
   constructor
   · unfold t
     apply one_div_le_one_div_of_le (by positivity)
@@ -248,7 +228,7 @@ theorem t_tail (J : ℕ) : ∑' j, t (j + J) < (9 / 4) / (9 : ℝ) ^ J := by
     rw [pow_add, one_div, inv_pow]; field_simp
   have hlt : t (0 + J) < 2 / (9 : ℝ) ^ J * (1 / 9 : ℝ) ^ 0 := by
     refine lt_of_lt_of_eq (t_bounds (0 + J)).2 ?_
-    rw [zero_add, pow_zero, mul_one]
+    ring
   have := Summable.tsum_lt_tsum hle hlt hs hg
   rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)] at this
   calc ∑' j, t (j + J) < 2 / (9 : ℝ) ^ J * (1 - 1 / 9)⁻¹ := this
@@ -269,16 +249,13 @@ theorem s1_summable : Summable (fun i : ℕ => 1 / ((2 : ℝ) ^ i * (3 : ℝ) ^ 
 
 theorem S2_bounds : 7 / 6 ≤ S2 ∧ S2 < 6 / 5 := by
   have h3 := Summable.sum_add_tsum_nat_add 3 t_summable
-  have ht0 : t 0 = 1 := by unfold t; rw [e_zero]; norm_num
-  have ht1 : t 1 = 1 / 6 := by unfold t; rw [e_one]; norm_num
-  have ht2 : t 2 = 1 / 72 := by unfold t; rw [e_two]; norm_num
+  have ht0 : t 0 = 1 := by norm_num
+  have ht1 : t 1 = 1 / 6 := by linarith
+  have ht2 : t 2 = 1 / 72 := by linarith
   have htail := t_tail 3
   have hpos : 0 ≤ ∑' j, t (j + 3) := tsum_nonneg (fun j => (t_pos _).le)
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, ht0, ht1, ht2] at h3
-  have hS : S2 = 1 + 1 / 6 + 1 / 72 + ∑' j, t (j + 3) := h3.symm
-  constructor
-  · rw [hS]; linarith
-  · rw [hS]; norm_num at htail ⊢; linarith
+  grind
 
 -- ## L10-L13: Diophantine key lemma
 
@@ -293,10 +270,8 @@ theorem floor_add_eq_iff (x y : ℝ) :
   rw [Int.floor_eq_iff]
   push_cast
   constructor
-  · rintro ⟨_, h⟩
-    linarith
-  · intro h
-    constructor <;> linarith
+  · grind
+  · grind
 
 theorem floor_add_eq_succ_iff (x y : ℝ) :
     ⌊x + y⌋ = ⌊x⌋ + ⌊y⌋ + 1 ↔ 1 ≤ Int.fract x + Int.fract y := by
@@ -307,10 +282,8 @@ theorem floor_add_eq_succ_iff (x y : ℝ) :
   rw [Int.floor_eq_iff]
   push_cast
   constructor
-  · rintro ⟨h, _⟩
-    linarith
-  · intro h
-    constructor <;> linarith
+  · grind
+  · grind
 
 theorem fract_add_of_lt (x y : ℝ) (h : Int.fract x + Int.fract y < 1) :
     Int.fract (x + y) = Int.fract x + Int.fract y := by
@@ -341,9 +314,7 @@ theorem logb_two_three_pos : 0 < Real.logb 2 3 :=
 
 /-- L10a: `e j = ⌊j · log₂ 3⌋`. -/
 theorem e_cast_eq_floor (j : ℕ) : ((e j : ℕ) : ℤ) = ⌊(j : ℝ) * Real.logb 2 3⌋ := by
-  have h1 : (j : ℝ) * Real.logb 2 3 = Real.logb ((2 : ℕ) : ℝ) ((3 ^ j : ℕ) : ℝ) := by
-    push_cast
-    rw [Real.logb_pow]
+  have h1 : (j : ℝ) * Real.logb 2 3 = Real.logb ((2 : ℕ) : ℝ) ((3 ^ j : ℕ) : ℝ) := by simp [Real.logb_pow]
   have h2 : 0 ≤ (j : ℝ) * Real.logb 2 3 :=
     mul_nonneg (Nat.cast_nonneg j) logb_two_three_pos.le
   rw [← Int.natCast_floor_eq_floor h2, h1, Real.natFloor_logb_natCast]
@@ -353,23 +324,16 @@ theorem mul_logb_ne_int (i : ℕ) (hi : 1 ≤ i) (n : ℤ) : (i : ℝ) * Real.lo
   intro h
   have hi' : (0 : ℝ) < (i : ℝ) := by exact_mod_cast hi
   have hpos : 0 < (i : ℝ) * Real.logb 2 3 := mul_pos hi' logb_two_three_pos
-  have hn : 0 < n := by
-    have h0 : (0 : ℝ) < (n : ℝ) := by rw [← h]; exact hpos
-    exact_mod_cast h0
+  have hn : 0 < n := by aesop
   obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn.le
   have hm : 0 < m := by exact_mod_cast hn
   have h3 : (3 : ℝ) ^ i = (2 : ℝ) ^ m := by
-    have h4 : Real.logb 2 ((3 : ℝ) ^ i) = Real.logb 2 ((2 : ℝ) ^ m) := by
-      rw [Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
-      exact_mod_cast h
+    have h4 : Real.logb 2 ((3 : ℝ) ^ i) = Real.logb 2 ((2 : ℝ) ^ m) := by simp_all [Real.logb_pow]
     exact Real.logb_injOn_pos (by norm_num) (Set.mem_Ioi.2 (by positivity))
       (Set.mem_Ioi.2 (by positivity)) h4
   have h5 : 3 ^ i = 2 ^ m := by exact_mod_cast h3
   have h6 : Odd (3 ^ i) := Odd.pow (by decide)
-  have h7 : Even (3 ^ i) := by
-    rw [h5]
-    exact (even_two).pow_of_ne_zero hm.ne'
-  exact (Nat.not_even_iff_odd.2 h6) h7
+  grind
 
 /- ### L11 -/
 
@@ -419,16 +383,10 @@ theorem key_real (β : ℝ) (hβ : ∀ i : ℕ, 1 ≤ i → ∀ n : ℤ, (i : �
       rw [← h, add_zero] at h2
       exact hβ j hj _ h2.symm
   have hθ0 : θ 0 = 0 := by rw [hθ]; simp
-  have hD1 : ∀ j, D j ≤ θ j := fun j => by rw [hD]; exact min_le_left _ _
-  have hD2 : ∀ j, D j ≤ 1 - θ j := fun j => by rw [hD]; exact min_le_right _ _
-  have hD3 : ∀ j, D j = θ j ∨ D j = 1 - θ j := fun j => by rw [hD]; exact min_choice _ _
-  have hDpos : ∀ j, 1 ≤ j → 0 < D j := by
-    intro j hj
-    rw [hD]
-    exact lt_min (hθpos j hj) (by linarith [hθ1 j])
-  have hD4 : ∀ j : ℕ, |(j : ℝ) * β - round ((j : ℝ) * β)| = D j := by
-    intro j
-    rw [hD, hθ, abs_sub_round_eq_min]
+  have hD1 : ∀ j, D j ≤ θ j := fun j => by grind
+  have hD3 : ∀ j, D j = θ j ∨ D j = 1 - θ j := fun j => by grind
+  have hDpos : ∀ j, 1 ≤ j → 0 < D j := by grind
+  have hD4 : ∀ j : ℕ, |(j : ℝ) * β - round ((j : ℝ) * β)| = D j := by simp_all [abs_sub_round_eq_min]
   have hθadd1 : ∀ a b : ℕ, θ a + θ b < 1 → θ (a + b) = θ a + θ b := by
     intro a b h
     rw [hθ a, hθ b] at h
@@ -448,16 +406,10 @@ theorem key_real (β : ℝ) (hβ : ∀ i : ℕ, 1 ≤ i → ∀ n : ℤ, (i : �
       obtain ⟨μ, hμ0, h⟩ := ih
       refine ⟨min μ (D (n + 1)), lt_min hμ0 (hDpos (n + 1) (by omega)), fun i h1 h2 => ?_⟩
       rcases Nat.lt_or_ge i (n + 1) with h3 | h3
-      · exact (min_le_left _ _).trans (h i h1 (by omega))
-      · have h4 : i = n + 1 := by omega
-        rw [h4]
-        exact min_le_right _ _
+      · grind
+      · grind
   obtain ⟨μ, hμ0, hμK⟩ := hμ K
-  have hμhalf : μ ≤ 1 / 2 := by
-    have h1 := hμK 1 le_rfl hK
-    have h2 := hD1 1
-    have h3 := hD2 1
-    linarith
+  have hμhalf : μ ≤ 1 / 2 := by grind
   -- Dirichlet
   have hex : ∃ k : ℕ, 1 ≤ k ∧ D k < μ / 2 := by
     obtain ⟨N, hN⟩ := exists_nat_gt (2 / μ)
@@ -472,20 +424,11 @@ theorem key_real (β : ℝ) (hβ : ∀ i : ℕ, 1 ≤ i → ∀ n : ℤ, (i : �
     rw [div_lt_iff₀ hμ0] at hN
     have hN1 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
     rw [div_lt_iff₀ hN1]
-    nlinarith
+    grind
   have hQ := Nat.find_spec hex
-  have hmin : ∀ j : ℕ, 1 ≤ j → j < Nat.find hex → μ / 2 ≤ D j := by
-    intro j hj1 hj
-    by_contra hc
-    rw [not_le] at hc
-    exact Nat.find_min hex hj ⟨hj1, hc⟩
+  have hmin : ∀ j : ℕ, 1 ≤ j → j < Nat.find hex → μ / 2 ≤ D j := by aesop
   generalize Nat.find hex = Q at hQ hmin
   obtain ⟨hQ1, hQδ⟩ := hQ
-  have hKQ : K < Q := by
-    by_contra hc
-    rw [not_lt] at hc
-    have := hμK Q hQ1 hc
-    linarith
   refine ⟨Q, hQ1, ?_⟩
   rcases hD3 Q with hcase | hcase
   · -- case U
@@ -493,40 +436,23 @@ theorem key_real (β : ℝ) (hβ : ∀ i : ℕ, 1 ≤ i → ∀ n : ℤ, (i : �
     intro j hj
     rw [← hθ j, ← hθ Q]
     rcases Nat.eq_zero_or_pos j with hj0 | hj0
-    · rw [hj0, hθ0]
-      linarith [hθ1 Q]
+    · grind
     rcases Nat.lt_or_ge j Q with hjQ | hjQ
-    · have h1 := hmin j hj0 hjQ
-      have h2 := hD2 j
-      linarith
+    · grind
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hjQ
-      have hiK : i < K := by omega
       rcases Nat.eq_zero_or_pos i with hi0 | hi0
-      · rw [hi0, add_zero]
-        linarith
-      · have h1 := hμK i hi0 hiK.le
-        have h2 := hD2 i
-        have h3 := hθadd1 Q i (by linarith)
-        rw [h3]
-        linarith
+      · grind
+      · grind
   · -- case L
     right
     intro j hj0 hj
     rw [← hθ j, ← hθ Q]
     rcases Nat.lt_or_ge j Q with hjQ | hjQ
-    · have h1 := hmin j hj0 hjQ
-      have h2 := hD1 j
-      linarith
+    · grind
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hjQ
-      have hiK : i < K := by omega
       rcases Nat.eq_zero_or_pos i with hi0 | hi0
-      · rw [hi0, add_zero]
-        linarith
-      · have h1 := hμK i hi0 hiK.le
-        have h2 := hD1 i
-        have h3 := hθadd2 Q i (by linarith)
-        rw [h3]
-        linarith
+      · grind
+      · grind
 
 /-- L12 (KEY): for every `K ≥ 1` there is `Q ≥ 1` in case U or case L. -/
 theorem key (K : ℕ) (hK : 1 ≤ K) :
@@ -575,7 +501,7 @@ theorem exists_e_add_eq_succ (Q : ℕ) (hQ : 1 ≤ Q) : ∃ j : ℕ, e (j + Q) =
   rw [div_lt_iff₀ hpos] at hm
   have h1 := hind m
   have h2 := Int.fract_lt_one (((m * Q : ℕ) : ℝ) * Real.logb 2 3)
-  linarith
+  grind
 
 /-- L13b: the pattern is never case L for all j ≥ 1. -/
 theorem exists_e_add_eq (Q : ℕ) (hQ : 1 ≤ Q) : ∃ j : ℕ, 1 ≤ j ∧ e (j + Q) = e j + e Q := by
@@ -606,17 +532,15 @@ theorem exists_e_add_eq (Q : ℕ) (hQ : 1 ≤ Q) : ∃ j : ℕ, 1 ≤ j ∧ e (j
   rw [div_lt_iff₀ (by linarith)] at hm
   have h1 := hind m
   have h2 := Int.fract_nonneg ((((m + 1) * Q : ℕ) : ℝ) * Real.logb 2 3)
-  nlinarith
+  grind
 
 
 -- ## L14-L15: approximation
 
 
-lemma approx_t_pos (j : ℕ) : 0 < t j := by
-  unfold t; positivity
+lemma approx_t_pos (j : ℕ) : 0 < t j := by simp
 
-lemma approx_t_zero : t 0 = 1 := by
-  simp [t, e]
+lemma approx_t_zero : t 0 = 1 := by ring
 
 lemma approx_t_shift_eq {j Q : ℕ} (h : e (j + Q) = e j + e Q) :
     t (j + Q) = t j / (3 ^ Q * 2 ^ (e Q)) := by
@@ -655,7 +579,6 @@ lemma approx_final {X D : ℝ} {Q K : ℕ} (hK : 1 ≤ K) (hQ : 1 ≤ Q) (hD3 : 
     (D - 1) ^ 2 * (X / (D - 1)) < 9 / 9 ^ K ∧ X / (D - 1) < 1 / 20 := by
   have hD1 : 0 < D - 1 := by linarith
   have h9K : (0 : ℝ) < 9 ^ K := by positivity
-  have h9Q : (0 : ℝ) < 9 ^ Q := by positivity
   have hX' : X * (9 ^ Q * 9 ^ K) < 9 / 4 := by
     rw [← pow_add]
     exact (lt_div_iff₀ (by positivity)).1 hX
@@ -673,8 +596,7 @@ lemma approx_final {X D : ℝ} {Q K : ℕ} (hK : 1 ≤ K) (hQ : 1 ≤ Q) (hD3 : 
     have hXs : X < 1 / 36 := by
       have : (9 / 4 : ℝ) / 9 ^ (Q + K) ≤ (9 / 4) / 9 ^ 2 :=
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) h81
-      norm_num at this
-      linarith
+      grind
     rw [div_lt_iff₀ hD1]
     nlinarith
 
@@ -725,34 +647,23 @@ theorem approx_U
     have h3 : (0 : ℝ) < 3 ^ Q := by positivity
     have : (9 : ℝ) ^ Q = 3 ^ Q * 3 ^ Q := by
       rw [← mul_pow]; norm_num
-    rw [← hDdef, this]
-    nlinarith [mul_le_mul_of_nonneg_left h h3.le]
+    nlinarith
   -- the defect function
   set g : ℕ → ℝ := fun j => t j / D - t (j + Q) with hgdef
-  have hgU : ∀ j, e (j + Q) = e j + e Q → g j = 0 := by
-    intro j h
-    simp only [hgdef, approx_t_shift_eq h, hDdef, sub_self]
-  have hgS : ∀ j, e (j + Q) = e j + e Q + 1 → g j = t j / D / 2 := by
-    intro j h
-    simp only [hgdef, approx_t_shift_succ h, hDdef]
-    ring
+  have hgU : ∀ j, e (j + Q) = e j + e Q → g j = 0 := by grind
+  have hgS : ∀ j, e (j + Q) = e j + e Q + 1 → g j = t j / D / 2 := by grind
   have htD : ∀ j, 0 < t j / D := fun j => div_pos (approx_t_pos j) hD0
   have hg0 : ∀ j, 0 ≤ g j := by
     intro j
     rcases hstep j Q with h | h
     · rw [hgU j h]
-    · rw [hgS j h]; linarith [htD j]
-  have hgle : ∀ j, g j ≤ t j / D := by
-    intro j
-    simp only [hgdef]
-    linarith [approx_t_pos (j + Q)]
+    · grind
+  have hgle : ∀ j, g j ≤ t j / D := by aesop
   have hpos : ∃ j, Q + K ≤ j ∧ 0 < g j := by
     obtain ⟨j, hj⟩ := hnp Q hQ
     refine ⟨j, ?_, ?_⟩
-    · by_contra hlt
-      have := hU j (not_le.1 hlt)
-      omega
-    · rw [hgS j hj]; linarith [htD j]
+    · grind
+    · grind
   obtain ⟨hg, hEpos, hEle⟩ := approx_tail_core (Q + K) hsum hg0 hgle hpos
   have htQ : Summable (fun j => t (j + Q)) := (summable_nat_add_iff Q).2 hsum
   have hsplit := hg.sum_add_tsum_nat_add (Q + K)
@@ -798,20 +709,17 @@ theorem approx_L
     have h1 : 3 ^ 1 ≤ 3 ^ Q := Nat.pow_le_pow_right (by norm_num) hQ
     have h2 : 1 ≤ 2 ^ (e Q + 1) := Nat.one_le_two_pow
     nlinarith
-  have hDcast : ((3 ^ Q * 2 ^ (e Q + 1) : ℕ) : ℝ) = 3 ^ Q * 2 ^ (e Q + 1) := by
-    push_cast; rfl
+  have hDcast : ((3 ^ Q * 2 ^ (e Q + 1) : ℕ) : ℝ) = 3 ^ Q * 2 ^ (e Q + 1) := by simp
   rw [hDcast]
   have hD3' : (3 : ℝ) ≤ ((3 ^ Q * 2 ^ (e Q + 1) : ℕ) : ℝ) := by exact_mod_cast hDn
   rw [hDcast] at hD3'
-  have hDhalf : (3 : ℝ) ^ Q * 2 ^ (e Q) = 3 ^ Q * 2 ^ (e Q + 1) / 2 := by
-    rw [pow_succ]; ring
+  have hDhalf : (3 : ℝ) ^ Q * 2 ^ (e Q) = 3 ^ Q * 2 ^ (e Q + 1) / 2 := by ring
   have hD9 : (3 : ℝ) ^ Q * 2 ^ (e Q + 1) ≤ 2 * 9 ^ Q := by
     have h := approx_two_pow_e_le Q
     have h3 : (0 : ℝ) < 3 ^ Q := by positivity
     have : (9 : ℝ) ^ Q = 3 ^ Q * 3 ^ Q := by
       rw [← mul_pow]; norm_num
-    rw [this, pow_succ]
-    nlinarith [mul_le_mul_of_nonneg_left h h3.le]
+    nlinarith
   generalize hDdef : (3 : ℝ) ^ Q * 2 ^ (e Q + 1) = D at *
   have hD0 : 0 < D := by linarith
   have hD1 : 0 < D - 1 := by linarith
@@ -820,31 +728,25 @@ theorem approx_L
   have hgU : ∀ j, e (j + Q) = e j + e Q → g j = t j / D := by
     intro j h
     simp only [hgdef, approx_t_shift_eq h, hDhalf]
-    field_simp
     ring
   have hgS : ∀ j, e (j + Q) = e j + e Q + 1 → g j = 0 := by
     intro j h
     simp only [hgdef, approx_t_shift_succ h, hDhalf]
-    field_simp
     ring
   have htD : ∀ j, 0 < t j / D := fun j => div_pos (approx_t_pos j) hD0
   have hg0 : ∀ j, 0 ≤ g j := by
     intro j
     rcases hstep j Q with h | h
-    · rw [hgU j h]; exact (htD j).le
+    · grind
     · rw [hgS j h]
   have hgle : ∀ j, g j ≤ t j / D := by
     intro j
     rcases hstep j Q with h | h
     · rw [hgU j h]
-    · rw [hgS j h]; exact (htD j).le
+    · grind
   have hpos : ∃ j, Q + K ≤ j ∧ 0 < g j := by
     obtain ⟨j, hj1, hj⟩ := hnp Q hQ
-    refine ⟨j, ?_, ?_⟩
-    · by_contra hlt
-      have := hL j hj1 (not_le.1 hlt)
-      omega
-    · rw [hgU j hj]; exact htD j
+    grind
   obtain ⟨hg, hEpos, hEle⟩ := approx_tail_core (Q + K) hsum hg0 hgle hpos
   have htQ : Summable (fun j => t (j + Q)) := (summable_nat_add_iff Q).2 hsum
   have hsplit := hg.sum_add_tsum_nat_add (Q + K)
@@ -852,10 +754,8 @@ theorem approx_L
   have hfin : ∑ i ∈ Finset.range (Q + K), g i = 1 / D := by
     rw [Finset.sum_eq_single 0]
     · rw [hgU 0 he0, approx_t_zero]
-    · intro i hi hi0
-      exact hgS i (hL i (Nat.pos_of_ne_zero hi0) (Finset.mem_range.1 hi))
-    · intro h
-      exact absurd (Finset.mem_range.2 (by omega)) h
+    · grind
+    · grind
   have hgsum : ∑' j, g j = ∑' j, t (j + Q) - S2 / D := by
     simp only [hgdef]
     rw [htQ.tsum_sub (hsum.div_const D), tsum_div_const]
@@ -954,7 +854,7 @@ theorem series_formula :
   have hbij : Function.Bijective φ := by
     constructor
     · intro z w h
-      have h' : 2 ^ z.1 * 3 ^ z.2 = 2 ^ w.1 * 3 ^ w.2 := by rw [← hφ z, ← hφ w, h]
+      have h' : 2 ^ z.1 * 3 ^ z.2 = 2 ^ w.1 * 3 ^ w.2 := by grind
       exact Prod.ext (pow_inj h').1 (pow_inj h').2
     · intro n
       obtain ⟨i, j, hij⟩ := pow_of_smooth _ (hmem n)
@@ -1042,19 +942,18 @@ theorem S1_add_two_S2 : S1 + 2 * S2 = 4 := by
       fun J => 1 + ∑ j ∈ Finset.range J, (t j - 3 * t (j + 1)) := funext s1_partial
   rw [heq] at hA
   have hu := tendsto_nhds_unique hA hB
-  have ht0 : t 0 = 1 := by unfold t; rw [e_zero]; norm_num
+  have ht0 : t 0 = 1 := by norm_num
   have h0 : S2 = t 0 + ∑' j, t (j + 1) := t_summable.tsum_eq_zero_add
   have h1 : ∑' j, (t j - 3 * t (j + 1)) = S2 - 3 * ∑' j, t (j + 1) := by
     rw [Summable.tsum_sub t_summable hs1, tsum_mul_left]
-  rw [h1] at hu
-  linarith
+  grind
 
 -- ## L9: the series as a quadratic in S2
 
 theorem series_quadratic : series P23 = 1 + 4 * S2 - 2 * S2 ^ 2 := by
   have h1 := series_formula.2
   have h2 : S1 = 4 - 2 * S2 := by linarith [S1_add_two_S2]
-  rw [h1, h2]; ring
+  grind
 
 -- ## L16, L17: the series for {2, 3} is irrational
 
@@ -1064,9 +963,8 @@ theorem not_rational : ¬ ∃ q : ℚ, (q : ℝ) = series P23 := by
     approx_exists e_mono e_add t_summable t_tail (q.den + 1) (by omega)
   obtain ⟨hlo, hhi⟩ := S2_bounds
   have hD' : (2 : ℝ) ≤ D := by exact_mod_cast hD
-  have hd : (1 : ℝ) ≤ (D : ℝ) - 1 := by linarith
   have hd0 : (D : ℝ) - 1 ≠ 0 := by linarith
-  have hb : (0 : ℝ) < q.den := by exact_mod_cast q.den_pos
+  have hb : (0 : ℝ) < q.den := by positivity
   have hx : (q : ℝ) - (1 + 4 * ((c : ℝ) / ((D : ℝ) - 1)) - 2 * ((c : ℝ) / ((D : ℝ) - 1)) ^ 2) =
       ((c : ℝ) / ((D : ℝ) - 1) - S2) * (2 * (S2 + (c : ℝ) / ((D : ℝ) - 1)) - 4) := by
     rw [hq, series_quadratic]; ring
@@ -1079,7 +977,6 @@ theorem not_rational : ¬ ∃ q : ℚ, (q : ℝ) = series P23 := by
     rw [hqr]; push_cast; field_simp
   rw [hx] at hZ
   rw [abs_lt] at h20
-  have hf1 : 2 * (S2 + (c : ℝ) / ((D : ℝ) - 1)) - 4 < 1 := by linarith
   have hf2 : 0 < 2 * (S2 + (c : ℝ) / ((D : ℝ) - 1)) - 4 := by linarith
   have hZne : (q.num * ((D : ℤ) - 1) ^ 2 -
       q.den * (((D : ℤ) - 1) ^ 2 + 4 * c * ((D : ℤ) - 1) - 2 * c ^ 2) : ℤ) ≠ 0 := by
@@ -1095,7 +992,6 @@ theorem not_rational : ¬ ∃ q : ℚ, (q : ℝ) = series P23 := by
     exact_mod_cast Int.one_le_abs hZne
   rw [hZ, abs_mul, abs_mul, abs_mul, abs_of_pos hb, abs_of_pos (by positivity : (0:ℝ) < ((D : ℝ) - 1) ^ 2),
     abs_of_pos hf2] at habs
-  have hpos : 0 < |(c : ℝ) / ((D : ℝ) - 1) - S2| := abs_pos.mpr hne
   have hden : (q.den : ℝ) < 9 ^ q.den := by exact_mod_cast Nat.lt_pow_self (by norm_num : 1 < 9)
   have h9 : (0 : ℝ) < 9 ^ q.den := by positivity
   have hK : (9 : ℝ) / 9 ^ (q.den + 1) = 1 / 9 ^ q.den := by rw [pow_succ]; field_simp
@@ -1105,7 +1001,6 @@ theorem not_rational : ¬ ∃ q : ℚ, (q : ℝ) = series P23 := by
         < q.den * (1 / 9 ^ q.den) := mul_lt_mul_of_pos_left hsmall hb
       _ = q.den / 9 ^ q.den := by ring
       _ < 1 := (div_lt_one h9).mpr hden
-  have hprod : 0 < (q.den : ℝ) * (((D : ℝ) - 1) ^ 2 * |(c : ℝ) / ((D : ℝ) - 1) - S2|) := by positivity
   nlinarith
 
 end E269
