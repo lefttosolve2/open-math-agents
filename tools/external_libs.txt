@@ -15,7 +15,7 @@
 # The Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet L-functions (Levent Alpöge, with
 # Claude; compact edition lsernau/grh-lean@72fead1), ported to this pin. Theorems: riemannHypothesis,
 # riemannZeta_eq_zero_re, LFunction_ne_zero_of_half_lt_re, LFunction_eq_zero_re, LFunction_eq_zero_re_of_isPrimitive.
-library GRHPort https://github.com/luizfneves404/grh-port 88a692271d095487f7baff924376d13a45ad551d https://github.com/luizfneves404/grh-port/releases/download/oleans-88a692271d09/grh-port-oleans.tar.zst SHA256_PENDING
+library GRHPort https://github.com/luizfneves404/grh-port 88a692271d095487f7baff924376d13a45ad551d https://github.com/luizfneves404/grh-port/releases/download/oleans-88a692271d09/grh-port-oleans.tar.zst 364da7f0cd00fda14af37ce4aaccce98959ccc08e26347755f1af4000d757397
 
 # statement is RiemannHypothesis
 allow DensityHypothesis.density_hypothesis_zeta_zeros.R1.H1 GRHPort
