@@ -1,21 +1,21 @@
 import OMAStatements.S_mo_345359
-import Mathlib
 
-private theorem zmod2_ne_zero_eq_one (z : ZMod 2) (hz : z ≠ 0) : z = 1 := by
-  fin_cases z
-  · exact (hz rfl).elim
-  · rfl
-
-private theorem no_nonzero_pair_sum_product :
-    ∀ a : Fin 2 → ZMod 2, (∀ i, a i ≠ 0) →
-      (∑ i, a i) ≠ ∏ i, a i := by
-  intro a ha
-  have h0 := zmod2_ne_zero_eq_one (a 0) (ha 0)
-  have h1 := zmod2_ne_zero_eq_one (a 1) (ha 1)
-  simp [Fin.sum_univ_two, Fin.prod_univ_two, h0, h1]
+/-!
+In `ZMod 2` the only nonzero element is `1`, and `1 + 1 = 0 ≠ 1 = 1 * 1`: the statement fails
+for `n = 2`.
+-/
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_345359.main) := by
   intro h
-  obtain ⟨a, ha, hsum⟩ := h (ZMod 2)
-    (by rw [ZMod.ringChar_zmod_n]; norm_num) 2 (by decide)
-  exact no_nonzero_pair_sum_product a ha hsum
+  have hc : ringChar (ZMod 2) ≠ 0 := by
+    rw [ZMod.ringChar_zmod_n]
+    norm_num
+  obtain ⟨a, ha, hs⟩ := h (ZMod 2) hc 2 le_rfl
+  rw [Fin.sum_univ_two, Fin.prod_univ_two] at hs
+  have h0 := ha 0
+  have h1 := ha 1
+  revert h0 h1 hs
+  generalize a 0 = x
+  generalize a 1 = y
+  revert x y
+  decide
