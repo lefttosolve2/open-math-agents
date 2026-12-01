@@ -21,6 +21,5 @@ theorem OMA.solution : OMA.R_mse_1416221_R1.H1 := by
       ring
   have hf : (3 : ZMod (mersenne q)) ^ (2 ^ q) = 9 := by
     rw [← succ_mersenne q, pow_succ, ZMod.pow_card]
-    norm_num
-  rw [key, Nat.sub_add_cancel hq.one_le, hf]
-  rfl
+    ring
+  grind
