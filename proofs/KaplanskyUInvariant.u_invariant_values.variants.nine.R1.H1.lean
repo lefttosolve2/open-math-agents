@@ -25,9 +25,9 @@ Architecture:
      forcing all 9 values `par(c) + e_i` into a 4-dimensional `ZMod 2`-subspace, impossible since
      the differences `e_i - e_8` (`i < 8`) span an 8-dimensional subspace.
 5. Non-isomorphism of `CliffordAlgebra.even` with `M_8(Q)`:
-   - Construct the explicit 512-dimensional twisted Clifford algebra `TwistedCl a` on `(Fin 9 -> Bool) -> K`
+   - Construct the explicit 512-dimensional twisted Clifford algebra `q1 a` on `(Fin 9 -> Bool) -> K`
      with 256-dimensional even subalgebra `EvenCl a`.
-   - Prove `TwistedCl a` has no zero divisors via the doubled valuation `2 * ord(f s) + 1_s`
+   - Prove `q1 a` has no zero divisors via the doubled valuation `2 * ord(f s) + 1_s`
      whose mod-2 parity recovers `s` uniquely.
    - Lift `CliffordAlgebra.even` onto `EvenCl a` via `CliffordAlgebra.even.lift`; surjectivity onto
      all 256 even basis masks plus `finrank K (M_8(Q)) = 256 = finrank K (EvenCl a)` forces any
@@ -757,36 +757,36 @@ private lemma not_pfister4_neighbor (c : K) (hc : c ≠ 0) (u : Fin 4 → K)
     have hsum0 : ∑ i : Fin 9, aK i * x i ^ 2 = 0 := (mul_eq_zero.mp h0.symm).resolve_left hc
     exact hx_ne (aK_anisotropic x hsum0)
 
-/- ### Section 5: Explicit Twisted Clifford Algebra `TwistedCl` and Non-Isomorphism with `M_8(Q)` -/
+/- ### Section 5: Explicit Twisted Clifford Algebra `q1` and Non-Isomorphism with `M_8(Q)` -/
 
 private abbrev Mask := Fin 9 → Bool
 
-private def maskXor (s t : Mask) : Mask := fun i => xor (s i) (t i)
+private def q8 (s t : Mask) : Mask := fun i => xor (s i) (t i)
 
 private def maskZero : Mask := fun _ => false
 
-private def maskSingle (i : Fin 9) : Mask := fun j => decide (j = i)
+private def q3 (i : Fin 9) : Mask := fun j => decide (j = i)
 
-private def maskParity (s : Mask) : ZMod 2 :=
+private def q4 (s : Mask) : ZMod 2 :=
   ∑ i : Fin 9, if s i then (1 : ZMod 2) else 0
 
-private lemma maskXor_zero_left (s : Mask) : maskXor maskZero s = s := by
-  funext i; simp [maskXor, maskZero]
+private lemma q2 (s : Mask) : q8 maskZero s = s := by
+  funext i; simp [q8, maskZero]
 
-private lemma maskXor_zero_right (s : Mask) : maskXor s maskZero = s := by
-  funext i; simp [maskXor, maskZero]
+private lemma maskXor_zero_right (s : Mask) : q8 s maskZero = s := by
+  funext i; simp [q8, maskZero]
 
-private lemma maskXor_self (s : Mask) : maskXor s s = maskZero := by
-  funext i; simp [maskXor, maskZero]
+private lemma maskXor_self (s : Mask) : q8 s s = maskZero := by
+  funext i; simp [q8, maskZero]
 
-private lemma maskXor_assoc (s t u : Mask) : maskXor (maskXor s t) u = maskXor s (maskXor t u) := by
-  funext i; simp only [maskXor]; cases s i <;> cases t i <;> cases u i <;> rfl
+private lemma maskXor_assoc (s t u : Mask) : q8 (q8 s t) u = q8 s (q8 t u) := by
+  funext i; simp only [q8]; cases s i <;> cases t i <;> cases u i <;> rfl
 
-private lemma maskXor_comm (s t : Mask) : maskXor s t = maskXor t s := by
-  funext i; simp only [maskXor]; cases s i <;> cases t i <;> rfl
+private lemma maskXor_comm (s t : Mask) : q8 s t = q8 t s := by
+  funext i; simp only [q8]; cases s i <;> cases t i <;> rfl
 
-private lemma maskParity_zero : maskParity maskZero = 0 := by
-  simp [maskParity, maskZero]
+private lemma maskParity_zero : q4 maskZero = 0 := by
+  simp [q4, maskZero]
 
 private lemma bool_zmod2_xor (b₁ b₂ : Bool) :
     (if (xor b₁ b₂) = true then (1 : ZMod 2) else 0) =
@@ -794,46 +794,46 @@ private lemma bool_zmod2_xor (b₁ b₂ : Bool) :
   cases b₁ <;> cases b₂ <;> decide
 
 private lemma maskParity_xor (s t : Mask) :
-    maskParity (maskXor s t) = maskParity s + maskParity t := by
-  simp only [maskParity, maskXor, ← Finset.sum_add_distrib]
+    q4 (q8 s t) = q4 s + q4 t := by
+  simp only [q4, q8, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => bool_zmod2_xor (s i) (t i)
 
-private lemma maskParity_single (i : Fin 9) : maskParity (maskSingle i) = 1 := by
-  simp only [maskParity, maskSingle]
+private lemma maskParity_single (i : Fin 9) : q4 (q3 i) = 1 := by
+  simp only [q4, q3]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji; simp [hji]
   · intro h; exact absurd (Finset.mem_univ i) h
 
-private noncomputable def signFactor (s t : Mask) : K :=
+private noncomputable def q5 (s t : Mask) : K :=
   ∏ p : Fin 9 × Fin 9, if p.2 < p.1 ∧ s p.1 = true ∧ t p.2 = true then (-1 : K) else 1
 
-private noncomputable def diagFactor (s t : Mask) : K :=
+private noncomputable def q6 (s t : Mask) : K :=
   ∏ i : Fin 9, if s i = true ∧ t i = true then aK i else 1
 
-private noncomputable def twCoeff (s t : Mask) : K :=
-  signFactor s t * diagFactor s t
+private noncomputable def q7 (s t : Mask) : K :=
+  q5 s t * q6 s t
 
-private lemma signFactor_ne_zero (s t : Mask) : signFactor s t ≠ 0 :=
+private lemma signFactor_ne_zero (s t : Mask) : q5 s t ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ _ => by
     split_ifs
     · exact neg_ne_zero.mpr one_ne_zero
     · exact one_ne_zero
 
-private lemma diagFactor_ne_zero (s t : Mask) : diagFactor s t ≠ 0 :=
+private lemma diagFactor_ne_zero (s t : Mask) : q6 s t ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun i _ => by
     split_ifs
     · exact aK_ne_zero i
     · exact one_ne_zero
 
-private lemma twCoeff_ne_zero (s t : Mask) : twCoeff s t ≠ 0 :=
+private lemma twCoeff_ne_zero (s t : Mask) : q7 s t ≠ 0 :=
   mul_ne_zero (signFactor_ne_zero s t) (diagFactor_ne_zero s t)
 
-private lemma twCoeff_zero_left (t : Mask) : twCoeff maskZero t = 1 := by
-  simp [twCoeff, signFactor, diagFactor, maskZero]
+private lemma twCoeff_zero_left (t : Mask) : q7 maskZero t = 1 := by
+  simp [q7, q5, q6, maskZero]
 
-private lemma twCoeff_zero_right (s : Mask) : twCoeff s maskZero = 1 := by
-  simp [twCoeff, signFactor, diagFactor, maskZero]
+private lemma twCoeff_zero_right (s : Mask) : q7 s maskZero = 1 := by
+  simp [q7, q5, q6, maskZero]
 
 private lemma sign_bool_cocycle (b₁ b₂ b₃ b₄ : Bool) :
     (if b₁ = true ∧ b₃ = true then (-1 : K) else 1) *
@@ -850,8 +850,8 @@ private lemma diag_bool_cocycle (c : K) (b₁ b₂ b₃ : Bool) :
   cases b₁ <;> cases b₂ <;> cases b₃ <;> simp
 
 private lemma signFactor_cocycle (s t u : Mask) :
-    signFactor s t * signFactor (maskXor s t) u = signFactor s (maskXor t u) * signFactor t u := by
-  simp only [signFactor, ← Finset.prod_mul_distrib, maskXor]
+    q5 s t * q5 (q8 s t) u = q5 s (q8 t u) * q5 t u := by
+  simp only [q5, ← Finset.prod_mul_distrib, q8]
   refine Finset.prod_congr rfl fun p _ => ?_
   by_cases hlt : p.2 < p.1
   · simp only [hlt, true_and]
@@ -859,201 +859,201 @@ private lemma signFactor_cocycle (s t u : Mask) :
   · simp [hlt]
 
 private lemma diagFactor_cocycle (s t u : Mask) :
-    diagFactor s t * diagFactor (maskXor s t) u = diagFactor s (maskXor t u) * diagFactor t u := by
-  simp only [diagFactor, ← Finset.prod_mul_distrib, maskXor]
+    q6 s t * q6 (q8 s t) u = q6 s (q8 t u) * q6 t u := by
+  simp only [q6, ← Finset.prod_mul_distrib, q8]
   refine Finset.prod_congr rfl fun i _ => diag_bool_cocycle (aK i) (s i) (t i) (u i)
 
 private lemma twCoeff_cocycle (s t u : Mask) :
-    twCoeff s t * twCoeff (maskXor s t) u = twCoeff s (maskXor t u) * twCoeff t u := by
-  simp only [twCoeff]
-  calc signFactor s t * diagFactor s t * (signFactor (maskXor s t) u * diagFactor (maskXor s t) u)
-      = (signFactor s t * signFactor (maskXor s t) u) * (diagFactor s t * diagFactor (maskXor s t) u) := by ring
-    _ = (signFactor s (maskXor t u) * signFactor t u) * (diagFactor s (maskXor t u) * diagFactor t u) := by
+    q7 s t * q7 (q8 s t) u = q7 s (q8 t u) * q7 t u := by
+  simp only [q7]
+  calc q5 s t * q6 s t * (q5 (q8 s t) u * q6 (q8 s t) u)
+      = (q5 s t * q5 (q8 s t) u) * (q6 s t * q6 (q8 s t) u) := by ring
+    _ = (q5 s (q8 t u) * q5 t u) * (q6 s (q8 t u) * q6 t u) := by
         rw [signFactor_cocycle, diagFactor_cocycle]
-    _ = signFactor s (maskXor t u) * diagFactor s (maskXor t u) * (signFactor t u * diagFactor t u) := by ring
+    _ = q5 s (q8 t u) * q6 s (q8 t u) * (q5 t u * q6 t u) := by ring
 
-private structure TwistedCl where
+private structure q1 where
   coeff : Mask → K
 
-private lemma TwistedCl.ext {x y : TwistedCl} (h : x.coeff = y.coeff) : x = y := by
+private lemma q1.ext {x y : q1} (h : x.coeff = y.coeff) : x = y := by
   cases x; cases y; cases h; rfl
 
-private noncomputable def twZero : TwistedCl := ⟨fun _ => 0⟩
+private noncomputable def twZero : q1 := ⟨fun _ => 0⟩
 
-private noncomputable def twOne : TwistedCl := ⟨fun s => if s = maskZero then 1 else 0⟩
+private noncomputable def twOne : q1 := ⟨fun s => if s = maskZero then 1 else 0⟩
 
-private noncomputable def twAdd (x y : TwistedCl) : TwistedCl :=
+private noncomputable def twAdd (x y : q1) : q1 :=
   ⟨fun s => x.coeff s + y.coeff s⟩
 
-private noncomputable def twNeg (x : TwistedCl) : TwistedCl :=
+private noncomputable def twNeg (x : q1) : q1 :=
   ⟨fun s => -x.coeff s⟩
 
-private noncomputable def twSmul (c : K) (x : TwistedCl) : TwistedCl :=
+private noncomputable def twSmul (c : K) (x : q1) : q1 :=
   ⟨fun s => c * x.coeff s⟩
 
-private noncomputable def twMul (x y : TwistedCl) : TwistedCl :=
-  ⟨fun r => ∑ s : Mask, twCoeff s (maskXor s r) * x.coeff s * y.coeff (maskXor s r)⟩
+private noncomputable def twMul (x y : q1) : q1 :=
+  ⟨fun r => ∑ s : Mask, q7 s (q8 s r) * x.coeff s * y.coeff (q8 s r)⟩
 
-private lemma twMul_assoc (x y z : TwistedCl) : twMul (twMul x y) z = twMul x (twMul y z) := by
-  apply TwistedCl.ext; funext r
+private lemma twMul_assoc (x y z : q1) : twMul (twMul x y) z = twMul x (twMul y z) := by
+  apply q1.ext; funext r
   simp only [twMul, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun s _ => ?_
-  refine Finset.sum_bij (fun p _ => maskXor s p) (fun _ _ => Finset.mem_univ _)
+  refine Finset.sum_bij (fun p _ => q8 s p) (fun _ _ => Finset.mem_univ _)
     (fun p₁ _ p₂ _ h => by
-      have := congrArg (maskXor s) h
-      simpa [← maskXor_assoc, maskXor_self, maskXor_zero_left] using this)
-    (fun t _ => ⟨maskXor s t, Finset.mem_univ _, by
-      rw [← maskXor_assoc, maskXor_self, maskXor_zero_left]⟩)
+      have := congrArg (q8 s) h
+      simpa [← maskXor_assoc, maskXor_self, q2] using this)
+    (fun t _ => ⟨q8 s t, Finset.mem_univ _, by
+      rw [← maskXor_assoc, maskXor_self, q2]⟩)
     (fun p _ => ?_)
-  have h1 : maskXor (maskXor s p) (maskXor s r) = maskXor p r := by
+  have h1 : q8 (q8 s p) (q8 s r) = q8 p r := by
     rw [maskXor_assoc, ← maskXor_assoc p s r, maskXor_comm p s, maskXor_assoc s p r,
-      ← maskXor_assoc s s, maskXor_self, maskXor_zero_left]
+      ← maskXor_assoc s s, maskXor_self, q2]
   rw [h1]
-  have h2 : maskXor s (maskXor s p) = p := by
-    rw [← maskXor_assoc, maskXor_self, maskXor_zero_left]
-  have hcoc := twCoeff_cocycle s (maskXor s p) (maskXor p r)
+  have h2 : q8 s (q8 s p) = p := by
+    rw [← maskXor_assoc, maskXor_self, q2]
+  have hcoc := twCoeff_cocycle s (q8 s p) (q8 p r)
   rw [h2] at hcoc
-  have h3 : maskXor (maskXor s p) (maskXor p r) = maskXor s r := by
-    rw [maskXor_assoc, ← maskXor_assoc p p r, maskXor_self, maskXor_zero_left]
+  have h3 : q8 (q8 s p) (q8 p r) = q8 s r := by
+    rw [maskXor_assoc, ← maskXor_assoc p p r, maskXor_self, q2]
   rw [h3] at hcoc
-  calc twCoeff p (maskXor p r) * (twCoeff s (maskXor s p) * x.coeff s * y.coeff (maskXor s p)) *
-          z.coeff (maskXor p r)
-      = (twCoeff s (maskXor s p) * twCoeff p (maskXor p r)) *
-          (x.coeff s * y.coeff (maskXor s p) * z.coeff (maskXor p r)) := by ring
-    _ = (twCoeff s (maskXor s r) * twCoeff (maskXor s p) (maskXor p r)) *
-          (x.coeff s * y.coeff (maskXor s p) * z.coeff (maskXor p r)) := by rw [hcoc]
-    _ = twCoeff s (maskXor s r) * x.coeff s *
-          (twCoeff (maskXor s p) (maskXor p r) * y.coeff (maskXor s p) * z.coeff (maskXor p r)) := by ring
+  calc q7 p (q8 p r) * (q7 s (q8 s p) * x.coeff s * y.coeff (q8 s p)) *
+          z.coeff (q8 p r)
+      = (q7 s (q8 s p) * q7 p (q8 p r)) *
+          (x.coeff s * y.coeff (q8 s p) * z.coeff (q8 p r)) := by ring
+    _ = (q7 s (q8 s r) * q7 (q8 s p) (q8 p r)) *
+          (x.coeff s * y.coeff (q8 s p) * z.coeff (q8 p r)) := by rw [hcoc]
+    _ = q7 s (q8 s r) * x.coeff s *
+          (q7 (q8 s p) (q8 p r) * y.coeff (q8 s p) * z.coeff (q8 p r)) := by ring
 
-private lemma twMul_coeff_def (x y : TwistedCl) (r : Mask) :
-    (twMul x y).coeff r = ∑ s : Mask, twCoeff s (maskXor s r) * x.coeff s * y.coeff (maskXor s r) :=
+private lemma twMul_coeff_def (x y : q1) (r : Mask) :
+    (twMul x y).coeff r = ∑ s : Mask, q7 s (q8 s r) * x.coeff s * y.coeff (q8 s r) :=
   rfl
 
-private noncomputable instance : Ring TwistedCl where
+private noncomputable instance : Ring q1 where
   add := twAdd
-  add_assoc x y z := TwistedCl.ext (funext fun s => add_assoc _ _ _)
+  add_assoc x y z := q1.ext (funext fun s => add_assoc _ _ _)
   zero := twZero
-  zero_add x := TwistedCl.ext (funext fun s => zero_add _)
-  add_zero x := TwistedCl.ext (funext fun s => add_zero _)
+  zero_add x := q1.ext (funext fun s => zero_add _)
+  add_zero x := q1.ext (funext fun s => add_zero _)
   nsmul n x := ⟨fun s => (n : K) * x.coeff s⟩
-  nsmul_zero x := TwistedCl.ext (funext fun s => by
+  nsmul_zero x := q1.ext (funext fun s => by
     show ((0 : ℕ) : K) * x.coeff s = twZero.coeff s
     simp [twZero])
-  nsmul_succ n x := TwistedCl.ext (funext fun s => by
+  nsmul_succ n x := q1.ext (funext fun s => by
     show ((n + 1 : ℕ) : K) * x.coeff s = (n : K) * x.coeff s + x.coeff s
     push_cast; ring)
   neg := twNeg
   sub x y := ⟨fun s => x.coeff s - y.coeff s⟩
-  sub_eq_add_neg x y := TwistedCl.ext (funext fun s => sub_eq_add_neg _ _)
+  sub_eq_add_neg x y := q1.ext (funext fun s => sub_eq_add_neg _ _)
   zsmul n x := ⟨fun s => (n : K) * x.coeff s⟩
-  zsmul_zero' x := TwistedCl.ext (funext fun s => by
+  zsmul_zero' x := q1.ext (funext fun s => by
     show ((0 : ℤ) : K) * x.coeff s = twZero.coeff s
     simp [twZero])
-  zsmul_succ' n x := TwistedCl.ext (funext fun s => by
+  zsmul_succ' n x := q1.ext (funext fun s => by
     show (((n + 1 : ℕ) : ℤ) : K) * x.coeff s = ((n : ℤ) : K) * x.coeff s + x.coeff s
     push_cast; ring)
-  zsmul_neg' n x := TwistedCl.ext (funext fun s => by
+  zsmul_neg' n x := q1.ext (funext fun s => by
     show (Int.negSucc n : K) * x.coeff s = -((((n + 1 : ℕ) : ℤ) : K) * x.coeff s)
     push_cast; ring)
-  neg_add_cancel x := TwistedCl.ext (funext fun s => neg_add_cancel _)
-  add_comm x y := TwistedCl.ext (funext fun s => add_comm _ _)
+  neg_add_cancel x := q1.ext (funext fun s => neg_add_cancel _)
+  add_comm x y := q1.ext (funext fun s => add_comm _ _)
   mul := twMul
   mul_assoc := twMul_assoc
   one := twOne
-  one_mul x := TwistedCl.ext (funext fun r => by
+  one_mul x := q1.ext (funext fun r => by
     show (twMul twOne x).coeff r = x.coeff r
     rw [twMul_coeff_def, Finset.sum_eq_single maskZero]
-    · simp [twOne, twCoeff_zero_left, maskXor_zero_left]
+    · simp [twOne, twCoeff_zero_left, q2]
     · intro s _ hs; simp [twOne, hs]
     · intro h; exact absurd (Finset.mem_univ _) h)
-  mul_one x := TwistedCl.ext (funext fun r => by
+  mul_one x := q1.ext (funext fun r => by
     show (twMul x twOne).coeff r = x.coeff r
     rw [twMul_coeff_def, Finset.sum_eq_single r]
     · simp [twOne, maskXor_self, twCoeff_zero_right]
     · intro s _ hsr
-      have hne : maskXor s r ≠ maskZero := by
+      have hne : q8 s r ≠ maskZero := by
         intro h
         apply hsr
-        have := congrArg (maskXor s) h
-        rw [← maskXor_assoc, maskXor_self, maskXor_zero_left, maskXor_zero_right] at this
+        have := congrArg (q8 s) h
+        rw [← maskXor_assoc, maskXor_self, q2, maskXor_zero_right] at this
         exact this.symm
       simp [twOne, hne]
     · intro h; exact absurd (Finset.mem_univ _) h)
-  left_distrib x y z := TwistedCl.ext (funext fun r => by
+  left_distrib x y z := q1.ext (funext fun r => by
     show (twMul x (twAdd y z)).coeff r = (twAdd (twMul x y) (twMul x z)).coeff r
     simp only [twMul_coeff_def, twAdd, mul_add, Finset.sum_add_distrib])
-  right_distrib x y z := TwistedCl.ext (funext fun r => by
+  right_distrib x y z := q1.ext (funext fun r => by
     show (twMul (twAdd x y) z).coeff r = (twAdd (twMul x z) (twMul y z)).coeff r
     simp only [twMul_coeff_def, twAdd, mul_add, add_mul, Finset.sum_add_distrib])
-  zero_mul x := TwistedCl.ext (funext fun r => by
+  zero_mul x := q1.ext (funext fun r => by
     show (twMul twZero x).coeff r = twZero.coeff r
     simp only [twMul_coeff_def, twZero, mul_zero, zero_mul, Finset.sum_const_zero])
-  mul_zero x := TwistedCl.ext (funext fun r => by
+  mul_zero x := q1.ext (funext fun r => by
     show (twMul x twZero).coeff r = twZero.coeff r
     simp only [twMul_coeff_def, twZero, mul_zero, Finset.sum_const_zero])
 
-private lemma tw_zero_coeff (s : Mask) : (0 : TwistedCl).coeff s = 0 := rfl
-private lemma tw_one_coeff (s : Mask) : (1 : TwistedCl).coeff s = if s = maskZero then 1 else 0 := rfl
-private lemma tw_add_coeff (x y : TwistedCl) (s : Mask) : (x + y).coeff s = x.coeff s + y.coeff s := rfl
-private lemma tw_neg_coeff (x : TwistedCl) (s : Mask) : (-x).coeff s = -x.coeff s := rfl
-private lemma tw_mul_coeff (x y : TwistedCl) (r : Mask) :
-    (x * y).coeff r = ∑ s : Mask, twCoeff s (maskXor s r) * x.coeff s * y.coeff (maskXor s r) :=
+private lemma tw_zero_coeff (s : Mask) : (0 : q1).coeff s = 0 := rfl
+private lemma tw_one_coeff (s : Mask) : (1 : q1).coeff s = if s = maskZero then 1 else 0 := rfl
+private lemma tw_add_coeff (x y : q1) (s : Mask) : (x + y).coeff s = x.coeff s + y.coeff s := rfl
+private lemma tw_neg_coeff (x : q1) (s : Mask) : (-x).coeff s = -x.coeff s := rfl
+private lemma tw_mul_coeff (x y : q1) (r : Mask) :
+    (x * y).coeff r = ∑ s : Mask, q7 s (q8 s r) * x.coeff s * y.coeff (q8 s r) :=
   twMul_coeff_def x y r
 
-private noncomputable instance : Algebra K TwistedCl where
+private noncomputable instance : Algebra K q1 where
   algebraMap :=
-    { toFun := fun c => twSmul c (1 : TwistedCl)
-      map_one' := TwistedCl.ext (funext fun s => by simp [twSmul, tw_one_coeff])
-      map_mul' := fun c₁ c₂ => TwistedCl.ext (funext fun r => by
+    { toFun := fun c => twSmul c (1 : q1)
+      map_one' := q1.ext (funext fun s => by simp [twSmul, tw_one_coeff])
+      map_mul' := fun c₁ c₂ => q1.ext (funext fun r => by
         rw [tw_mul_coeff, Finset.sum_eq_single maskZero]
-        · simp [twSmul, tw_one_coeff, twCoeff_zero_left, maskXor_zero_left]
+        · simp [twSmul, tw_one_coeff, twCoeff_zero_left, q2]
         · intro s _ hs; simp [twSmul, tw_one_coeff, hs]
         · intro h; exact absurd (Finset.mem_univ _) h)
-      map_zero' := TwistedCl.ext (funext fun s => by simp [twSmul, tw_zero_coeff])
-      map_add' := fun c₁ c₂ => TwistedCl.ext (funext fun s => by
+      map_zero' := q1.ext (funext fun s => by simp [twSmul, tw_zero_coeff])
+      map_add' := fun c₁ c₂ => q1.ext (funext fun s => by
         simp only [twSmul, tw_add_coeff, tw_one_coeff]; split_ifs <;> ring) }
   smul := twSmul
-  commutes' := fun c x => TwistedCl.ext (funext fun r => by
+  commutes' := fun c x => q1.ext (funext fun r => by
     simp only [tw_mul_coeff]
     rw [Finset.sum_eq_single maskZero, Finset.sum_eq_single r]
     · simp [twSmul, tw_one_coeff, twCoeff_zero_left, twCoeff_zero_right,
-        maskXor_zero_left, maskXor_self, mul_comm]
+        q2, maskXor_self, mul_comm]
     · intro s _ hsr
-      have hne : maskXor s r ≠ maskZero := by
+      have hne : q8 s r ≠ maskZero := by
         intro h; apply hsr
-        have := congrArg (maskXor s) h
-        rw [← maskXor_assoc, maskXor_self, maskXor_zero_left, maskXor_zero_right] at this
+        have := congrArg (q8 s) h
+        rw [← maskXor_assoc, maskXor_self, q2, maskXor_zero_right] at this
         exact this.symm
       simp [twSmul, tw_one_coeff, hne]
     · intro h; exact absurd (Finset.mem_univ _) h
     · intro s _ hs; simp [twSmul, tw_one_coeff, hs]
     · intro h; exact absurd (Finset.mem_univ _) h)
-  smul_def' := fun c x => TwistedCl.ext (funext fun r => by
-    change c * x.coeff r = (twSmul c (1 : TwistedCl) * x).coeff r
+  smul_def' := fun c x => q1.ext (funext fun r => by
+    change c * x.coeff r = (twSmul c (1 : q1) * x).coeff r
     rw [tw_mul_coeff, Finset.sum_eq_single maskZero]
-    · simp [twSmul, tw_one_coeff, twCoeff_zero_left, maskXor_zero_left]
+    · simp [twSmul, tw_one_coeff, twCoeff_zero_left, q2]
     · intro s _ hs; simp [twSmul, tw_one_coeff, hs]
     · intro h; exact absurd (Finset.mem_univ _) h)
 
-private lemma tw_smul_coeff (c : K) (x : TwistedCl) (s : Mask) : (c • x).coeff s = c * x.coeff s := rfl
+private lemma tw_smul_coeff (c : K) (x : q1) (s : Mask) : (c • x).coeff s = c * x.coeff s := rfl
 
-private noncomputable def twBasis (s : Mask) : TwistedCl :=
+private noncomputable def twBasis (s : Mask) : q1 :=
   ⟨fun r => if r = s then 1 else 0⟩
 
 private lemma twBasis_mul (s t : Mask) :
-    twBasis s * twBasis t = twCoeff s t • twBasis (maskXor s t) := by
-  apply TwistedCl.ext; funext r
+    twBasis s * twBasis t = q7 s t • twBasis (q8 s t) := by
+  apply q1.ext; funext r
   rw [tw_mul_coeff, Finset.sum_eq_single s]
-  · by_cases hr : r = maskXor s t
+  · by_cases hr : r = q8 s t
     · subst hr
-      have h1 : maskXor s (maskXor s t) = t := by
-        rw [← maskXor_assoc, maskXor_self, maskXor_zero_left]
+      have h1 : q8 s (q8 s t) = t := by
+        rw [← maskXor_assoc, maskXor_self, q2]
       simp [twBasis, tw_smul_coeff, h1]
-    · have hne : maskXor s r ≠ t := by
+    · have hne : q8 s r ≠ t := by
         intro h; apply hr
-        have := congrArg (maskXor s) h
-        rw [← maskXor_assoc, maskXor_self, maskXor_zero_left] at this
+        have := congrArg (q8 s) h
+        rw [← maskXor_assoc, maskXor_self, q2] at this
         exact this
       simp [twBasis, tw_smul_coeff, hr, hne]
   · intro u _ hus; simp [twBasis, hus]
@@ -1062,70 +1062,70 @@ private lemma twBasis_mul (s t : Mask) :
 private lemma twBasis_zero : twBasis maskZero = 1 := rfl
 
 private lemma twCoeff_single_self (i : Fin 9) :
-    twCoeff (maskSingle i) (maskSingle i) = aK i := by
-  have hs : signFactor (maskSingle i) (maskSingle i) = 1 := by
+    q7 (q3 i) (q3 i) = aK i := by
+  have hs : q5 (q3 i) (q3 i) = 1 := by
     refine Finset.prod_eq_one fun p _ => ?_
-    simp only [maskSingle, decide_eq_true_eq]
+    simp only [q3, decide_eq_true_eq]
     split_ifs with h
     · exfalso; obtain ⟨hlt, h1, h2⟩ := h; rw [h1, h2] at hlt; exact lt_irrefl _ hlt
     · rfl
-  have hd : diagFactor (maskSingle i) (maskSingle i) = aK i := by
-    rw [diagFactor, Finset.prod_eq_single i]
-    · simp [maskSingle]
-    · intro j _ hji; simp [maskSingle, hji]
+  have hd : q6 (q3 i) (q3 i) = aK i := by
+    rw [q6, Finset.prod_eq_single i]
+    · simp [q3]
+    · intro j _ hji; simp [q3, hji]
     · intro h; exact absurd (Finset.mem_univ _) h
-  rw [twCoeff, hs, hd, one_mul]
+  rw [q7, hs, hd, one_mul]
 
 private lemma twCoeff_single_lt {i j : Fin 9} (hij : i < j) :
-    twCoeff (maskSingle i) (maskSingle j) = 1 := by
-  have hs : signFactor (maskSingle i) (maskSingle j) = 1 := by
+    q7 (q3 i) (q3 j) = 1 := by
+  have hs : q5 (q3 i) (q3 j) = 1 := by
     refine Finset.prod_eq_one fun p _ => ?_
-    simp only [maskSingle, decide_eq_true_eq]
+    simp only [q3, decide_eq_true_eq]
     split_ifs with h
     · exfalso; obtain ⟨hlt, h1, h2⟩ := h; rw [h1, h2] at hlt; exact lt_asymm hij hlt
     · rfl
-  have hd : diagFactor (maskSingle i) (maskSingle j) = 1 := by
+  have hd : q6 (q3 i) (q3 j) = 1 := by
     refine Finset.prod_eq_one fun m _ => ?_
-    simp only [maskSingle, decide_eq_true_eq]
+    simp only [q3, decide_eq_true_eq]
     split_ifs with h
     · exfalso; exact hij.ne (h.1.symm.trans h.2)
     · rfl
-  rw [twCoeff, hs, hd, one_mul]
+  rw [q7, hs, hd, one_mul]
 
 private lemma twCoeff_single_gt {i j : Fin 9} (hji : j < i) :
-    twCoeff (maskSingle i) (maskSingle j) = -1 := by
-  have hs : signFactor (maskSingle i) (maskSingle j) = -1 := by
-    rw [signFactor, Finset.prod_eq_single (i, j)]
-    · simp [maskSingle, hji]
+    q7 (q3 i) (q3 j) = -1 := by
+  have hs : q5 (q3 i) (q3 j) = -1 := by
+    rw [q5, Finset.prod_eq_single (i, j)]
+    · simp [q3, hji]
     · intro p _ hp
-      simp only [maskSingle, decide_eq_true_eq]
+      simp only [q3, decide_eq_true_eq]
       split_ifs with h
       · exfalso; exact hp (Prod.ext h.2.1 h.2.2)
       · rfl
     · intro h; exact absurd (Finset.mem_univ _) h
-  have hd : diagFactor (maskSingle i) (maskSingle j) = 1 := by
+  have hd : q6 (q3 i) (q3 j) = 1 := by
     refine Finset.prod_eq_one fun m _ => ?_
-    simp only [maskSingle, decide_eq_true_eq]
+    simp only [q3, decide_eq_true_eq]
     split_ifs with h
     · exfalso; exact hji.ne' (h.1.symm.trans h.2)
     · rfl
-  rw [twCoeff, hs, hd, mul_one]
+  rw [q7, hs, hd, mul_one]
 
-/- ### Section 6: `TwistedCl` Has No Zero Divisors via Doubled Valuation -/
+/- ### Section 6: `q1` Has No Zero Divisors via Doubled Valuation -/
 
 private def maskVec (s : Mask) : Γ := toLex (fun i : Fin 9 => if s i then (1 : ℤ) else 0)
 
 private lemma ordK_twCoeff (s t : Mask) :
-    ordK (twCoeff s t) = toLex (fun i : Fin 9 => if s i = true ∧ t i = true then (1 : ℤ) else 0) := by
-  rw [twCoeff, ordK_mul (signFactor_ne_zero s t) (diagFactor_ne_zero s t)]
-  have hs_ord : ordK (signFactor s t) = 0 := by
-    rw [signFactor, ordK_prod Finset.univ _ (fun _ _ => by
+    ordK (q7 s t) = toLex (fun i : Fin 9 => if s i = true ∧ t i = true then (1 : ℤ) else 0) := by
+  rw [q7, ordK_mul (signFactor_ne_zero s t) (diagFactor_ne_zero s t)]
+  have hs_ord : ordK (q5 s t) = 0 := by
+    rw [q5, ordK_prod Finset.univ _ (fun _ _ => by
       split_ifs; exacts [neg_ne_zero.mpr one_ne_zero, one_ne_zero])]
     refine Finset.sum_eq_zero fun p _ => ?_
     split_ifs
     · exact ordK_neg_one
     · exact ordK_one
-  rw [hs_ord, zero_add, diagFactor, ordK_prod Finset.univ _ (fun i _ => by
+  rw [hs_ord, zero_add, q6, ordK_prod Finset.univ _ (fun i _ => by
     split_ifs; exacts [aK_ne_zero i, one_ne_zero])]
   apply ofLex.injective
   ext j
@@ -1141,7 +1141,7 @@ private lemma ordK_twCoeff (s t : Mask) :
   · intro h; exact absurd (Finset.mem_univ _) h
 
 private lemma doubled_valuation_add (s t : Mask) :
-    2 • ordK (twCoeff s t) + maskVec (maskXor s t) = maskVec s + maskVec t := by
+    2 • ordK (q7 s t) + maskVec (q8 s t) = maskVec s + maskVec t := by
   apply ofLex.injective
   ext i
   rw [ordK_twCoeff]
@@ -1150,17 +1150,17 @@ private lemma doubled_valuation_add (s t : Mask) :
     (if s i = true then (1 : ℤ) else 0) + (if t i = true then (1 : ℤ) else 0)
   cases s i <;> cases t i <;> norm_num
 
-private noncomputable def dblVal (x : TwistedCl) (s : Mask) : Γ :=
+private noncomputable def dblVal (x : q1) (s : Mask) : Γ :=
   2 • ordK (x.coeff s) + maskVec s
 
-private lemma par_dblVal (x : TwistedCl) (s : Mask) :
+private lemma par_dblVal (x : q1) (s : Mask) :
     par (dblVal x s) = fun i => if s i then (1 : ZMod 2) else 0 := by
   rw [dblVal, par_add, par_two_smul, zero_add]
   ext i
   simp only [par, maskVec, ofLex_toLex]
   cases s i <;> simp
 
-private lemma dblVal_inj (x : TwistedCl) {s₁ s₂ : Mask} (h : dblVal x s₁ = dblVal x s₂) :
+private lemma dblVal_inj (x : q1) {s₁ s₂ : Mask} (h : dblVal x s₁ = dblVal x s₂) :
     s₁ = s₂ := by
   have hp := congrArg par h
   rw [par_dblVal, par_dblVal] at hp
@@ -1175,14 +1175,14 @@ private lemma hahn_coeff_sum {ι : Type*} (s : Finset ι) (f : ι → H) (g : Γ
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, HahnSeries.coeff_add, ih]
 
-private lemma tw_sum_coeff {ι : Type*} (s : Finset ι) (f : ι → TwistedCl) (r : Mask) :
+private lemma tw_sum_coeff {ι : Type*} (s : Finset ι) (f : ι → q1) (r : Mask) :
     (∑ i ∈ s, f i).coeff r = ∑ i ∈ s, (f i).coeff r := by
   classical
   induction s using Finset.induction_on with
   | empty => rfl
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, tw_add_coeff, ih]
 
-private lemma twistedCl_mul_ne_zero {x y : TwistedCl} (hx : x ≠ 0) (hy : y ≠ 0) :
+private lemma twistedCl_mul_ne_zero {x y : q1} (hx : x ≠ 0) (hy : y ≠ 0) :
     x * y ≠ 0 := by
   classical
   let sx := Finset.univ.filter (fun s : Mask => x.coeff s ≠ 0)
@@ -1190,7 +1190,7 @@ private lemma twistedCl_mul_ne_zero {x y : TwistedCl} (hx : x ≠ 0) (hy : y ≠
   have hsx : sx.Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
-    apply hx; apply TwistedCl.ext; funext s
+    apply hx; apply q1.ext; funext s
     by_contra hc
     have hc' : x.coeff s ≠ 0 := hc
     have : s ∈ sx := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc'⟩
@@ -1198,7 +1198,7 @@ private lemma twistedCl_mul_ne_zero {x y : TwistedCl} (hx : x ≠ 0) (hy : y ≠
   have hsy : sy.Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
-    apply hy; apply TwistedCl.ext; funext t
+    apply hy; apply q1.ext; funext t
     by_contra hc
     have hc' : y.coeff t ≠ 0 := hc
     have : t ∈ sy := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc'⟩
@@ -1207,86 +1207,86 @@ private lemma twistedCl_mul_ne_zero {x y : TwistedCl} (hx : x ≠ 0) (hy : y ≠
   obtain ⟨t₀, ht₀, hminy⟩ := Finset.exists_min_image sy (dblVal y) hsy
   have hxs₀ : x.coeff s₀ ≠ 0 := (Finset.mem_filter.mp hs₀).2
   have hyt₀ : y.coeff t₀ ≠ 0 := (Finset.mem_filter.mp ht₀).2
-  let r₀ : Mask := maskXor s₀ t₀
+  let r₀ : Mask := q8 s₀ t₀
   have hterm_val : ∀ s : Mask,
-      x.coeff s ≠ 0 → y.coeff (maskXor s r₀) ≠ 0 →
-      2 • ordK (twCoeff s (maskXor s r₀) * x.coeff s * y.coeff (maskXor s r₀)) + maskVec r₀ =
-        dblVal x s + dblVal y (maskXor s r₀) := by
+      x.coeff s ≠ 0 → y.coeff (q8 s r₀) ≠ 0 →
+      2 • ordK (q7 s (q8 s r₀) * x.coeff s * y.coeff (q8 s r₀)) + maskVec r₀ =
+        dblVal x s + dblVal y (q8 s r₀) := by
     intro s hxs hys
-    have hmul_ne : twCoeff s (maskXor s r₀) * x.coeff s ≠ 0 :=
+    have hmul_ne : q7 s (q8 s r₀) * x.coeff s ≠ 0 :=
       mul_ne_zero (twCoeff_ne_zero _ _) hxs
     rw [ordK_mul hmul_ne hys, ordK_mul (twCoeff_ne_zero _ _) hxs]
-    have hxor_eq : maskXor s (maskXor s r₀) = r₀ := by
-      rw [← maskXor_assoc, maskXor_self, maskXor_zero_left]
-    calc 2 • (ordK (twCoeff s (maskXor s r₀)) + ordK (x.coeff s) + ordK (y.coeff (maskXor s r₀))) +
+    have hxor_eq : q8 s (q8 s r₀) = r₀ := by
+      rw [← maskXor_assoc, maskXor_self, q2]
+    calc 2 • (ordK (q7 s (q8 s r₀)) + ordK (x.coeff s) + ordK (y.coeff (q8 s r₀))) +
             maskVec r₀
-        = (2 • ordK (twCoeff s (maskXor s r₀)) + maskVec (maskXor s (maskXor s r₀))) +
-            2 • ordK (x.coeff s) + 2 • ordK (y.coeff (maskXor s r₀)) := by
+        = (2 • ordK (q7 s (q8 s r₀)) + maskVec (q8 s (q8 s r₀))) +
+            2 • ordK (x.coeff s) + 2 • ordK (y.coeff (q8 s r₀)) := by
           rw [hxor_eq, nsmul_add, nsmul_add]; abel
-      _ = (maskVec s + maskVec (maskXor s r₀)) +
-            2 • ordK (x.coeff s) + 2 • ordK (y.coeff (maskXor s r₀)) := by
+      _ = (maskVec s + maskVec (q8 s r₀)) +
+            2 • ordK (x.coeff s) + 2 • ordK (y.coeff (q8 s r₀)) := by
           rw [doubled_valuation_add]
-      _ = dblVal x s + dblVal y (maskXor s r₀) := by
+      _ = dblVal x s + dblVal y (q8 s r₀) := by
           simp only [dblVal]; abel
-  have hr₀_s₀ : maskXor s₀ r₀ = t₀ := by
-    simp only [r₀, ← maskXor_assoc, maskXor_self, maskXor_zero_left]
-  have hterm_s₀_ne : twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀) ≠ 0 :=
+  have hr₀_s₀ : q8 s₀ r₀ = t₀ := by
+    simp only [r₀, ← maskXor_assoc, maskXor_self, q2]
+  have hterm_s₀_ne : q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (twCoeff_ne_zero _ _) hxs₀) (by rw [hr₀_s₀]; exact hyt₀)
   have hstrict : ∀ s : Mask, s ≠ s₀ →
-      let term := twCoeff s (maskXor s r₀) * x.coeff s * y.coeff (maskXor s r₀)
+      let term := q7 s (q8 s r₀) * x.coeff s * y.coeff (q8 s r₀)
       term ≠ 0 →
-      ordK (twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀)) < ordK term := by
+      ordK (q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀)) < ordK term := by
     intro s hne term hterm
     have hxs : x.coeff s ≠ 0 := fun h0 => hterm (by simp [term, h0])
-    have hys : y.coeff (maskXor s r₀) ≠ 0 := fun h0 => hterm (by simp [term, h0])
+    have hys : y.coeff (q8 s r₀) ≠ 0 := fun h0 => hterm (by simp [term, h0])
     have hs_mem : s ∈ sx := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxs⟩
-    have ht_mem : maskXor s r₀ ∈ sy := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hys⟩
+    have ht_mem : q8 s r₀ ∈ sy := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hys⟩
     have hlt_x : dblVal x s₀ < dblVal x s :=
       lt_of_le_of_ne (hminx s hs_mem) (fun h => hne (dblVal_inj x h).symm)
-    have hle_y : dblVal y (maskXor s₀ r₀) ≤ dblVal y (maskXor s r₀) := by
+    have hle_y : dblVal y (q8 s₀ r₀) ≤ dblVal y (q8 s r₀) := by
       rw [hr₀_s₀]; exact hminy _ ht_mem
-    have hlt_sum : dblVal x s₀ + dblVal y (maskXor s₀ r₀) < dblVal x s + dblVal y (maskXor s r₀) :=
+    have hlt_sum : dblVal x s₀ + dblVal y (q8 s₀ r₀) < dblVal x s + dblVal y (q8 s r₀) :=
       add_lt_add_of_lt_of_le hlt_x hle_y
     rw [← hterm_val s₀ hxs₀ (by rw [hr₀_s₀]; exact hyt₀), ← hterm_val s hxs hys] at hlt_sum
-    have h2lt : 2 • ordK (twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀)) <
+    have h2lt : 2 • ordK (q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀)) <
         2 • ordK term := lt_of_add_lt_add_right hlt_sum
     by_contra hnot
-    have hge : ordK term ≤ ordK (twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀)) :=
+    have hge : ordK term ≤ ordK (q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀)) :=
       le_of_not_gt hnot
-    have h2ge : 2 • ordK term ≤ 2 • ordK (twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀)) :=
+    have h2ge : 2 • ordK term ≤ 2 • ordK (q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀)) :=
       nsmul_le_nsmul_right hge 2
     exact not_lt_of_ge h2ge h2lt
   intro hxy0
   have hcoeff0 : (K.toH ((x * y).coeff r₀)).coeff
-      (ordK (twCoeff s₀ (maskXor s₀ r₀) * x.coeff s₀ * y.coeff (maskXor s₀ r₀))) = 0 := by
+      (ordK (q7 s₀ (q8 s₀ r₀) * x.coeff s₀ * y.coeff (q8 s₀ r₀))) = 0 := by
     rw [hxy0, tw_zero_coeff, map_zero]; simp
   rw [tw_mul_coeff] at hcoeff0
-  have hsum_coe : K.toH (∑ s : Mask, twCoeff s (maskXor s r₀) * x.coeff s * y.coeff (maskXor s r₀)) =
-      ∑ s : Mask, K.toH (twCoeff s (maskXor s r₀) * x.coeff s * y.coeff (maskXor s r₀)) :=
+  have hsum_coe : K.toH (∑ s : Mask, q7 s (q8 s r₀) * x.coeff s * y.coeff (q8 s r₀)) =
+      ∑ s : Mask, K.toH (q7 s (q8 s r₀) * x.coeff s * y.coeff (q8 s r₀)) :=
     map_sum K.toH _ _
   rw [hsum_coe, hahn_coeff_sum, Finset.sum_eq_single s₀] at hcoeff0
   · dsimp only [ordK] at hcoeff0
     rw [← HahnSeries.leadingCoeff_eq] at hcoeff0
     exact (HahnSeries.leadingCoeff_ne_zero.mpr (K.toH_ne_zero hterm_s₀_ne)) hcoeff0
   · intro s _ hne
-    by_cases hterm : twCoeff s (maskXor s r₀) * x.coeff s * y.coeff (maskXor s r₀) = 0
+    by_cases hterm : q7 s (q8 s r₀) * x.coeff s * y.coeff (q8 s r₀) = 0
     · simp [hterm]
     · exact HahnSeries.coeff_eq_zero_of_lt_order (hstrict s hne hterm)
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /- ### Section 7: Even Subalgebra `EvenCl`, Lift from `CliffordAlgebra.even`, and Part 4 -/
 
-private noncomputable def EvenCl : Subalgebra K TwistedCl where
-  carrier := {x : TwistedCl | ∀ s : Mask, maskParity s = 1 → x.coeff s = 0}
+private noncomputable def EvenCl : Subalgebra K q1 where
+  carrier := {x : q1 | ∀ s : Mask, q4 s = 1 → x.coeff s = 0}
   mul_mem' := by
     intro x y hx hy r hr
     rw [tw_mul_coeff]
     refine Finset.sum_eq_zero fun s _ => ?_
-    have hpar : maskParity s + maskParity (maskXor s r) = 1 := by
-      rw [← maskParity_xor, ← maskXor_assoc, maskXor_self, maskXor_zero_left, hr]
-    by_cases hs : maskParity s = 1
+    have hpar : q4 s + q4 (q8 s r) = 1 := by
+      rw [← maskParity_xor, ← maskXor_assoc, maskXor_self, q2, hr]
+    by_cases hs : q4 s = 1
     · simp [hx s hs]
-    · have hs0 : maskParity s = 0 := (zmod2_eq_zero_or_one (maskParity s)).resolve_right hs
+    · have hs0 : q4 s = 0 := (zmod2_eq_zero_or_one (q4 s)).resolve_right hs
       rw [hs0, zero_add] at hpar
       simp [hy _ hpar]
   one_mem' := by
@@ -1299,10 +1299,10 @@ private noncomputable def EvenCl : Subalgebra K TwistedCl where
   algebraMap_mem' := fun c s hs => by
     have hne : s ≠ maskZero := by
       intro h; rw [h, maskParity_zero] at hs; exact zero_ne_one hs
-    show (c • (1 : TwistedCl)).coeff s = 0
+    show (c • (1 : q1)).coeff s = 0
     simp [tw_smul_coeff, tw_one_coeff, hne]
 
-private abbrev EvenMask := {s : Mask // maskParity s = 0}
+private abbrev EvenMask := {s : Mask // q4 s = 0}
 
 private lemma card_EvenMask : Fintype.card EvenMask = 256 := by
   let eEven : EvenMask ≃ (Fin 8 → Bool) :=
@@ -1310,7 +1310,7 @@ private lemma card_EvenMask : Fintype.card EvenMask = 256 := by
       invFun := fun f =>
         ⟨fun i => if h : i.1 < 8 then f ⟨i.1, h⟩
           else decide ((∑ j : Fin 8, if f j then (1 : ZMod 2) else 0) = 1), by
-          rw [maskParity, Fin.sum_univ_castSucc]
+          rw [q4, Fin.sum_univ_castSucc]
           have h1 : (∑ j : Fin 8, if (if h : (j.castSucc : Fin 9).1 < 8 then f ⟨(j.castSucc : Fin 9).1, h⟩
               else decide ((∑ m : Fin 8, if f m then (1 : ZMod 2) else 0) = 1)) = true
               then (1 : ZMod 2) else 0) = ∑ j : Fin 8, if f j then (1 : ZMod 2) else 0 := by
@@ -1331,7 +1331,7 @@ private lemma card_EvenMask : Fintype.card EvenMask = 256 := by
           subst hi8
           simp only [dif_neg h]
           have hpar := hs
-          rw [maskParity, Fin.sum_univ_castSucc] at hpar
+          rw [q4, Fin.sum_univ_castSucc] at hpar
           cases hs8 : s (Fin.last 8)
           · simp only [hs8, Bool.false_eq_true, ↓reduceIte, add_zero] at hpar
             simp [hpar]
@@ -1350,15 +1350,15 @@ private noncomputable def evenClEquiv : EvenCl ≃ₗ[K] (EvenMask → K) where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   invFun f :=
-    ⟨⟨fun s => if h : maskParity s = 0 then f ⟨s, h⟩ else 0⟩, by
+    ⟨⟨fun s => if h : q4 s = 0 then f ⟨s, h⟩ else 0⟩, by
       intro s hs
-      have hne : maskParity s ≠ 0 := by rw [hs]; exact one_ne_zero
+      have hne : q4 s ≠ 0 := by rw [hs]; exact one_ne_zero
       simp [hne]⟩
   left_inv x := by
-    apply Subtype.ext; apply TwistedCl.ext; funext s
-    by_cases h : maskParity s = 0
+    apply Subtype.ext; apply q1.ext; funext s
+    by_cases h : q4 s = 0
     · simp [h]
-    · have h1 : maskParity s = 1 := (zmod2_eq_zero_or_one (maskParity s)).resolve_left h
+    · have h1 : q4 s = 1 := (zmod2_eq_zero_or_one (q4 s)).resolve_left h
       simp [h, x.2 s h1]
   right_inv f := by
     funext ⟨s, hs⟩; simp [hs]
@@ -1366,33 +1366,33 @@ private noncomputable def evenClEquiv : EvenCl ≃ₗ[K] (EvenMask → K) where
 private lemma finrank_EvenCl : Module.finrank K EvenCl = 256 := by
   rw [evenClEquiv.finrank_eq, Module.finrank_pi, card_EvenMask]
 
-private noncomputable def twIota : (Fin 9 → K) →ₗ[K] TwistedCl where
-  toFun v := ∑ i : Fin 9, v i • twBasis (maskSingle i)
+private noncomputable def twIota : (Fin 9 → K) →ₗ[K] q1 where
+  toFun v := ∑ i : Fin 9, v i • twBasis (q3 i)
   map_add' v w := by
     simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
   map_smul' c v := by
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, mul_smul]
 
 private lemma twIota_mul_self (v : Fin 9 → K) :
-    twIota v * twIota v = algebraMap K TwistedCl (QuadraticMap.weightedSumSquares K aK v) := by
+    twIota v * twIota v = algebraMap K q1 (QuadraticMap.weightedSumSquares K aK v) := by
   have hQ : QuadraticMap.weightedSumSquares K aK v = ∑ i : Fin 9, aK i * v i ^ 2 := by
     simp [QuadraticMap.weightedSumSquares_apply, sq, mul_comm]
   rw [hQ]
   simp only [twIota, LinearMap.coe_mk, AddHom.coe_mk]
   rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
-  let F : Fin 9 → Fin 9 → TwistedCl := fun i j =>
-    (v i * v j * twCoeff (maskSingle i) (maskSingle j)) •
-      twBasis (maskXor (maskSingle i) (maskSingle j))
+  let F : Fin 9 → Fin 9 → q1 := fun i j =>
+    (v i * v j * q7 (q3 i) (q3 j)) •
+      twBasis (q8 (q3 i) (q3 j))
   have hterm : ∀ i j : Fin 9,
-      (v i • twBasis (maskSingle i)) * (v j • twBasis (maskSingle j)) = F i j := by
+      (v i • twBasis (q3 i)) * (v j • twBasis (q3 j)) = F i j := by
     intro i j
     simp only [F]
     rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, twBasis_mul, smul_smul, smul_smul, mul_assoc]
   simp_rw [hterm]
   have h2ne : (2 : K) ≠ 0 := NeZero.ne (2 : K)
-  let S : TwistedCl := ∑ i : Fin 9, ∑ j : Fin 9, F i j
-  let R : TwistedCl := algebraMap K TwistedCl (∑ i : Fin 9, aK i * v i ^ 2)
+  let S : q1 := ∑ i : Fin 9, ∑ j : Fin 9, F i j
+  let R : q1 := algebraMap K q1 (∑ i : Fin 9, aK i * v i ^ 2)
   change S = R
   have h2S : (2 : K) • S = (2 : K) • R := by
     have hadd : (2 : K) • S = S + S := by rw [two_smul]
@@ -1404,7 +1404,7 @@ private lemma twIota_mul_self (v : Fin 9 → K) :
       _ = ∑ i : Fin 9, ∑ j : Fin 9, (F i j + F j i) := by
           rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i _ => (Finset.sum_add_distrib).symm
-      _ = ∑ i : Fin 9, (2 : K) • ((aK i * v i ^ 2) • (1 : TwistedCl)) := by
+      _ = ∑ i : Fin 9, (2 : K) • ((aK i * v i ^ 2) • (1 : q1)) := by
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Finset.sum_eq_single i]
           · simp only [F, twCoeff_single_self, maskXor_self, twBasis_zero, ← add_smul, smul_smul]
@@ -1413,11 +1413,11 @@ private lemma twIota_mul_self (v : Fin 9 → K) :
             simp only [F]
             rcases lt_or_gt_of_ne hji with hlt | hgt
             · rw [twCoeff_single_gt hlt, twCoeff_single_lt hlt,
-                maskXor_comm (maskSingle j) (maskSingle i), ← add_smul]
+                maskXor_comm (q3 j) (q3 i), ← add_smul]
               have h0 : v i * v j * -1 + v j * v i * 1 = 0 := by ring
               rw [h0, zero_smul]
             · rw [twCoeff_single_lt hgt, twCoeff_single_gt hgt,
-                maskXor_comm (maskSingle j) (maskSingle i), ← add_smul]
+                maskXor_comm (q3 j) (q3 i), ← add_smul]
               have h0 : v i * v j * 1 + v j * v i * -1 = 0 := by ring
               rw [h0, zero_smul]
           · intro h; exact absurd (Finset.mem_univ _) h
@@ -1442,7 +1442,7 @@ private lemma twIota_mul_mem_EvenCl (v w : Fin 9 → K) : twIota v * twIota w �
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, twBasis_mul, smul_smul, smul_smul,
     tw_smul_coeff]
-  have hne : r ≠ maskXor (maskSingle i) (maskSingle j) := by
+  have hne : r ≠ q8 (q3 i) (q3 j) := by
     intro h
     rw [h, maskParity_xor, maskParity_single, maskParity_single] at hr
     exact absurd hr (by decide)
@@ -1461,9 +1461,9 @@ private noncomputable def evenHomTw :
       QuadraticMap.weightedSumSquares K aK v • (twIota u * twIota w)
     calc twIota u * twIota v * (twIota v * twIota w)
         = twIota u * (twIota v * twIota v) * twIota w := by simp only [mul_assoc]
-      _ = twIota u * algebraMap K TwistedCl (QuadraticMap.weightedSumSquares K aK v) * twIota w := by
+      _ = twIota u * algebraMap K q1 (QuadraticMap.weightedSumSquares K aK v) * twIota w := by
           rw [twIota_mul_self]
-      _ = algebraMap K TwistedCl (QuadraticMap.weightedSumSquares K aK v) * (twIota u * twIota w) := by
+      _ = algebraMap K q1 (QuadraticMap.weightedSumSquares K aK v) * (twIota u * twIota w) := by
           rw [← Algebra.commutes, mul_assoc]
       _ = QuadraticMap.weightedSumSquares K aK v • (twIota u * twIota w) := by
           rw [Algebra.smul_def])
@@ -1474,21 +1474,21 @@ private noncomputable def phiEven :
 
 private lemma phiEven_pair (i j : Fin 9) (hij : i < j) :
     (phiEven ((CliffordAlgebra.even.ι (QuadraticMap.weightedSumSquares K aK)).bilin
-      (Pi.single i 1) (Pi.single j 1)) : TwistedCl) =
-      twBasis (maskXor (maskSingle i) (maskSingle j)) := by
+      (Pi.single i 1) (Pi.single j 1)) : q1) =
+      twBasis (q8 (q3 i) (q3 j)) := by
   have h1 : phiEven ((CliffordAlgebra.even.ι (QuadraticMap.weightedSumSquares K aK)).bilin
       (Pi.single i 1) (Pi.single j 1)) =
       evenHomTw.bilin (Pi.single i 1) (Pi.single j 1) :=
     CliffordAlgebra.even.lift_ι _ evenHomTw (Pi.single i 1) (Pi.single j 1)
   rw [h1]
   change twIota (Pi.single i 1) * twIota (Pi.single j 1) = _
-  have hi : twIota (Pi.single i 1) = twBasis (maskSingle i) := by
+  have hi : twIota (Pi.single i 1) = twBasis (q3 i) := by
     simp only [twIota, LinearMap.coe_mk, AddHom.coe_mk]
     rw [Finset.sum_eq_single i]
     · simp
     · intro m _ hm; simp [hm]
     · intro h; exact absurd (Finset.mem_univ _) h
-  have hj : twIota (Pi.single j 1) = twBasis (maskSingle j) := by
+  have hj : twIota (Pi.single j 1) = twBasis (q3 j) := by
     simp only [twIota, LinearMap.coe_mk, AddHom.coe_mk]
     rw [Finset.sum_eq_single j]
     · simp
@@ -1498,7 +1498,7 @@ private lemma phiEven_pair (i j : Fin 9) (hij : i < j) :
 
 private lemma twCoeff_ordered_pair (s : Mask) {i j : Fin 9} (hij : i < j)
     (hs : ∀ m : Fin 9, s m = true → j < m) :
-    twCoeff (maskXor (maskSingle i) (maskSingle j)) s = 1 := by
+    q7 (q8 (q3 i) (q3 j)) s = 1 := by
   have hs_ne : s i = false ∧ s j = false := by
     constructor
     · cases h : s i
@@ -1507,14 +1507,14 @@ private lemma twCoeff_ordered_pair (s : Mask) {i j : Fin 9} (hij : i < j)
     · cases h : s j
       · rfl
       · exfalso; exact lt_irrefl j (hs j h)
-  have hsign : signFactor (maskXor (maskSingle i) (maskSingle j)) s = 1 := by
+  have hsign : q5 (q8 (q3 i) (q3 j)) s = 1 := by
     refine Finset.prod_eq_one fun p _ => ?_
     split_ifs with h
     · exfalso
       obtain ⟨hlt, h1, h2⟩ := h
       have hgt : j < p.2 := hs p.2 h2
       have hp1 : p.1 = i ∨ p.1 = j := by
-        simp only [maskXor, maskSingle] at h1
+        simp only [q8, q3] at h1
         by_cases hi : p.1 = i
         · exact Or.inl hi
         · by_cases hj : p.1 = j
@@ -1524,23 +1524,23 @@ private lemma twCoeff_ordered_pair (s : Mask) {i j : Fin 9} (hij : i < j)
       · exact lt_asymm (lt_trans hij hgt) hlt
       · exact lt_asymm hgt hlt
     · rfl
-  have hdiag : diagFactor (maskXor (maskSingle i) (maskSingle j)) s = 1 := by
+  have hdiag : q6 (q8 (q3 i) (q3 j)) s = 1 := by
     refine Finset.prod_eq_one fun m _ => ?_
     split_ifs with h
     · exfalso
       obtain ⟨h1, h2⟩ := h
       have hgt : j < m := hs m h2
-      simp only [maskXor, maskSingle] at h1
+      simp only [q8, q3] at h1
       have hne1 : m ≠ i := (lt_trans hij hgt).ne'
       have hne2 : m ≠ j := hgt.ne'
       simp [hne1, hne2] at h1
     · rfl
-  rw [twCoeff, hsign, hdiag, one_mul]
+  rw [q7, hsign, hdiag, one_mul]
 
 private lemma twBasis_mem_range_phiEven_aux :
     ∀ l : List (Fin 9), l.Pairwise (· < ·) → Even l.length →
       ∃ x : CliffordAlgebra.even (QuadraticMap.weightedSumSquares K aK),
-        (phiEven x : TwistedCl) = twBasis (fun i => decide (i ∈ l))
+        (phiEven x : q1) = twBasis (fun i => decide (i ∈ l))
   | [], _, _ => ⟨1, by rw [map_one]; rfl⟩
   | [_], _, hev => by simp at hev
   | i :: j :: rest, hpair, hev => by
@@ -1558,15 +1558,15 @@ private lemma twBasis_mem_range_phiEven_aux :
       (Pi.single i 1) (Pi.single j 1)
     refine ⟨xpair * xrest, ?_⟩
     rw [map_mul]
-    change (phiEven xpair : TwistedCl) * (phiEven xrest : TwistedCl) = _
+    change (phiEven xpair : q1) * (phiEven xrest : q1) = _
     rw [phiEven_pair i j hij, hxrest, twBasis_mul]
-    have hcoeff : twCoeff (maskXor (maskSingle i) (maskSingle j))
+    have hcoeff : q7 (q8 (q3 i) (q3 j))
         (fun m => decide (m ∈ rest)) = 1 :=
       twCoeff_ordered_pair _ hij (fun m hm => hrest_gt m (of_decide_eq_true hm))
     rw [hcoeff, one_smul]
     congr 1
     funext m
-    simp only [maskXor, maskSingle, List.mem_cons]
+    simp only [q8, q3, List.mem_cons]
     have hij_ne : i ≠ j := hij.ne
     have hi_not : i ∉ rest := fun h => lt_asymm hij (hrest_gt i h)
     have hj_not : j ∉ rest := fun h => lt_irrefl j (hrest_gt j h)
@@ -1576,9 +1576,9 @@ private lemma twBasis_mem_range_phiEven_aux :
       · simp [hmj, hij_ne.symm, hj_not]
       · simp [hmi, hmj]
 
-private lemma twBasis_mem_range_phiEven (s : Mask) (hs : maskParity s = 0) :
+private lemma twBasis_mem_range_phiEven (s : Mask) (hs : q4 s = 0) :
     ∃ x : CliffordAlgebra.even (QuadraticMap.weightedSumSquares K aK),
-      (phiEven x : TwistedCl) = twBasis s := by
+      (phiEven x : q1) = twBasis s := by
   let L : List (Fin 9) := (List.finRange 9).filter (fun i => s i)
   have hsorted : L.Pairwise (· < ·) :=
     (List.pairwise_lt_finRange 9).filter _
@@ -1590,8 +1590,8 @@ private lemma twBasis_mem_range_phiEven (s : Mask) (hs : maskParity s = 0) :
     congr 1
     ext i; simp [L]
   have heven : Even L.length := by
-    have hpar : maskParity s = ((Finset.univ.filter (fun i : Fin 9 => s i = true)).card : ZMod 2) := by
-      simp [maskParity]
+    have hpar : q4 s = ((Finset.univ.filter (fun i : Fin 9 => s i = true)).card : ZMod 2) := by
+      simp [q4]
     rw [hs] at hpar
     have hdvd : (2 : ℕ) ∣ (Finset.univ.filter (fun i : Fin 9 => s i = true)).card := by
       exact (ZMod.natCast_eq_zero_iff _ 2).mp hpar.symm
@@ -1608,31 +1608,31 @@ private lemma twBasis_mem_range_phiEven (s : Mask) (hs : maskParity s = 0) :
 
 private lemma phiEven_surjective : Function.Surjective phiEven := by
   intro y
-  have hy : (y : TwistedCl) = ∑ s : EvenMask, (y.1.coeff s.1) • twBasis s.1 := by
-    apply TwistedCl.ext; funext r
+  have hy : (y : q1) = ∑ s : EvenMask, (y.1.coeff s.1) • twBasis s.1 := by
+    apply q1.ext; funext r
     rw [tw_sum_coeff]
-    by_cases hr : maskParity r = 0
+    by_cases hr : q4 r = 0
     · rw [Finset.sum_eq_single ⟨r, hr⟩]
       · simp [tw_smul_coeff, twBasis]
       · intro s _ hsr
         have hne : r ≠ s.1 := fun h => hsr (Subtype.ext h.symm)
         simp [tw_smul_coeff, twBasis, hne]
       · intro h; exact absurd (Finset.mem_univ _) h
-    · have hr1 : maskParity r = 1 := (zmod2_eq_zero_or_one (maskParity r)).resolve_left hr
+    · have hr1 : q4 r = 1 := (zmod2_eq_zero_or_one (q4 r)).resolve_left hr
       rw [y.2 r hr1]
       symm
       refine Finset.sum_eq_zero fun s _ => ?_
       have hne : r ≠ s.1 := fun h => hr (h ▸ s.2)
       simp [tw_smul_coeff, twBasis, hne]
   have hgen : ∀ s : EvenMask, ∃ x : CliffordAlgebra.even (QuadraticMap.weightedSumSquares K aK),
-      (phiEven x : TwistedCl) = twBasis s.1 := fun s => twBasis_mem_range_phiEven s.1 s.2
+      (phiEven x : q1) = twBasis s.1 := fun s => twBasis_mem_range_phiEven s.1 s.2
   choose xs hxs using hgen
   refine ⟨∑ s : EvenMask, (y.1.coeff s.1) • xs s, ?_⟩
   apply Subtype.ext
   rw [map_sum, AddSubmonoidClass.coe_finsetSum]
   simp_rw [map_smul]
-  have hcoe_smul : ∀ s : EvenMask, ((y.1.coeff s.1 • phiEven (xs s) : EvenCl) : TwistedCl) =
-      y.1.coeff s.1 • (phiEven (xs s) : TwistedCl) := fun _ => rfl
+  have hcoe_smul : ∀ s : EvenMask, ((y.1.coeff s.1 • phiEven (xs s) : EvenCl) : q1) =
+      y.1.coeff s.1 • (phiEven (xs s) : q1) := fun _ => rfl
   simp_rw [hcoe_smul, hxs]
   exact hy.symm
 
@@ -1669,14 +1669,14 @@ private lemma clifford_not_iso_matrix_quat (p q : K) (_hp : p ≠ 0) (_hq : q �
     · have hk1 : (1 : Fin 8) ≠ k := by rw [← hk0]; decide
       simp [hk1]
     · simp [hk0]
-  have hΨ0 : (Ψ E0 : TwistedCl) ≠ 0 := by
+  have hΨ0 : (Ψ E0 : q1) ≠ 0 := by
     intro h
     exact hE0 (hΨ_inj (by rw [map_zero]; exact Subtype.ext h))
-  have hΨ1 : (Ψ E1 : TwistedCl) ≠ 0 := by
+  have hΨ1 : (Ψ E1 : q1) ≠ 0 := by
     intro h
     exact hE1 (hΨ_inj (by rw [map_zero]; exact Subtype.ext h))
-  have hmul0 : (Ψ E0 : TwistedCl) * (Ψ E1 : TwistedCl) = 0 := by
-    have h := congrArg (fun z : EvenCl => (z : TwistedCl)) (congrArg Ψ hE01)
+  have hmul0 : (Ψ E0 : q1) * (Ψ E1 : q1) = 0 := by
+    have h := congrArg (fun z : EvenCl => (z : q1)) (congrArg Ψ hE01)
     simpa [map_mul, map_zero] using h
   exact twistedCl_mul_ne_zero hΨ0 hΨ1 hmul0
 
