@@ -29691,6 +29691,16 @@
   }
  },
  "flagged": {
+  "oeis-a381054": {
+   "date": "2026-11-29",
+   "pr": 77424,
+   "evidence": [
+    "https://oeis.org/A381054",
+    "https://github.com/lefttosolve2/open-math-agents/pull/73691/files",
+    "https://github.com/lefttosolve2/open-math-agents/pull/77424/files"
+   ],
+   "reason": "PR #77424 proves both gap-one formulas in A381054. The catalogue also lists Baloui’s conjecture for arbitrary gaps, which the Lean statement explicitly omits. At gap two, the composite n = 60 satisfies the proposed prime criterion: the first 24 positive multipliers give gaps of zero or one, and at k = 25 the closest factors of 1500 are 30 and 50, giving gap 7 − 5 = 2. Thus the first multiplier is 25 = (⌊√60⌋ − 2)²."
+  },
   "RudinsConjecture.rudins_conjecture_unique": {
    "date": "2026-11-27",
    "pr": 1906,
