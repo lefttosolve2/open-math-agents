@@ -12,12 +12,12 @@ namespace OMA.P_arxiv_2303_06717
 
 open OMA.S_arxiv_2303_06717
 
-def exampleSet : Finset (Point 1) :=
+def a : Finset (Point 1) :=
   interval 18 ∪ (({20, 21, 23, 24, 29, 30, 32, 33} : Finset ℤ).image fun z _ => z)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
-theorem bounds : exampleSet.card = 26 ∧ 3 ≤ (tilings 2 exampleSet).card ∧
+theorem b : a.card = 26 ∧ 3 ≤ (tilings 2 a).card ∧
     (tilings 2 (interval 26)).card = 2 := by decide +kernel
 
 end OMA.P_arxiv_2303_06717
@@ -25,6 +25,6 @@ end OMA.P_arxiv_2303_06717
 open OMA.P_arxiv_2303_06717 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2303_06717.main) := by
   intro h
-  obtain ⟨hc, hl, hr⟩ := bounds
-  have := h 2 26 1 (by decide) (by decide) (by decide) exampleSet hc
+  obtain ⟨hc, hl, hr⟩ := b
+  have := h 2 26 1 (by decide) (by decide) (by decide) a hc
   omega
