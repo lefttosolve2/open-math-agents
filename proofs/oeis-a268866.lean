@@ -5,12 +5,15 @@ namespace OMA.A268866Proof
 
 open OMA.S_oeis_a268866
 
-/-! ### Part 1: Basic recurrences for `thueMorse` and `negaParity` -/
+private abbrev tm : ℕ → Bool := thueMorse
+private abbrev np : ℕ → Bool := negaParity
 
-private lemma thueMorse_zero : thueMorse 0 = false := by decide
+/-! ### Part 1: Basic recurrences for `tm` and `np` -/
 
-private lemma thueMorse_two_mul (n : ℕ) : thueMorse (2 * n) = thueMorse n := by
-  unfold thueMorse
+private lemma thueMorse_zero : tm 0 = false := by decide
+
+private lemma thueMorse_two_mul (n : ℕ) : tm (2 * n) = tm n := by
+  unfold tm thueMorse
   by_cases hn : n = 0
   · subst hn; decide
   · have hdig : Nat.digits 2 (2 * n) = 0 :: Nat.digits 2 n := by
@@ -20,8 +23,8 @@ private lemma thueMorse_two_mul (n : ℕ) : thueMorse (2 * n) = thueMorse n := b
     simp
 
 private lemma thueMorse_two_mul_add_one (n : ℕ) :
-    thueMorse (2 * n + 1) = !(thueMorse n) := by
-  unfold thueMorse
+    tm (2 * n + 1) = !(tm n) := by
+  unfold tm thueMorse
   have hdig : Nat.digits 2 (2 * n + 1) = 1 :: Nat.digits 2 n := by
     rw [Nat.digits_def' (by norm_num) (by omega)]
     have h1 : (2 * n + 1) % 2 = 1 := by omega
@@ -42,10 +45,10 @@ private lemma thueMorse_two_mul_add_one (n : ℕ) :
     simp [this]
 
 private lemma thueMorse_four_mul_add (q : ℕ) :
-    thueMorse (4 * q) = thueMorse q ∧
-    thueMorse (4 * q + 1) = !(thueMorse q) ∧
-    thueMorse (4 * q + 2) = !(thueMorse q) ∧
-    thueMorse (4 * q + 3) = thueMorse q := by
+    tm (4 * q) = tm q ∧
+    tm (4 * q + 1) = !(tm q) ∧
+    tm (4 * q + 2) = !(tm q) ∧
+    tm (4 * q + 3) = tm q := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [show 4 * q = 2 * (2 * q) by omega, thueMorse_two_mul, thueMorse_two_mul]
   · rw [show 4 * q + 1 = 2 * (2 * q) + 1 by omega, thueMorse_two_mul_add_one, thueMorse_two_mul]
@@ -54,7 +57,7 @@ private lemma thueMorse_four_mul_add (q : ℕ) :
       thueMorse_two_mul_add_one, Bool.not_not]
 
 private lemma thueMorse_pow_four_add (r q v : ℕ) (hv : v < 4 ^ r) :
-    thueMorse (q * 4 ^ r + v) = xor (thueMorse q) (thueMorse v) := by
+    tm (q * 4 ^ r + v) = xor (tm q) (tm v) := by
   induction r generalizing q v with
   | zero =>
     have hv0 : v = 0 := by simp at hv; omega
@@ -73,9 +76,9 @@ private lemma thueMorse_pow_four_add (r q v : ℕ) (hv : v < 4 ^ r) :
     rcases hmod with h | h | h | h <;> rw [h]
     · simp only [add_zero, (thueMorse_four_mul_add _).1, hih]
     · rw [(thueMorse_four_mul_add _).2.1, (thueMorse_four_mul_add _).2.1, hih]
-      cases thueMorse q <;> cases thueMorse (v / 4) <;> rfl
+      cases tm q <;> cases tm (v / 4) <;> rfl
     · rw [(thueMorse_four_mul_add _).2.2.1, (thueMorse_four_mul_add _).2.2.1, hih]
-      cases thueMorse q <;> cases thueMorse (v / 4) <;> rfl
+      cases tm q <;> cases tm (v / 4) <;> rfl
     · simp only [(thueMorse_four_mul_add _).2.2.2, hih]
 
 private lemma negabinaryDigits_step {z : ℤ} (hz : z ≠ 0) :
@@ -85,10 +88,10 @@ private lemma negabinaryDigits_step {z : ℤ} (hz : z ≠ 0) :
   rw [if_neg hz]
 
 private lemma negaParity_four_mul_add (q : ℕ) :
-    negaParity (4 * q) = negaParity q ∧
-    negaParity (4 * q + 1) = !(negaParity q) ∧
-    negaParity (4 * q + 2) = !(negaParity (q + 1)) ∧
-    negaParity (4 * q + 3) = negaParity (q + 1) := by
+    np (4 * q) = np q ∧
+    np (4 * q + 1) = !(np q) ∧
+    np (4 * q + 2) = !(np (q + 1)) ∧
+    np (4 * q + 3) = np (q + 1) := by
   have hcount : ∀ l : List Bool, (((true :: l).count true) % 2 == 1) = !((l.count true) % 2 == 1) := by
     intro l
     rw [List.count_cons]; simp only [beq_self_eq_true, ↓reduceIte]
@@ -104,7 +107,7 @@ private lemma negaParity_four_mul_add (q : ℕ) :
   have hcount_f : ∀ l : List Bool, (((false :: l).count true) % 2 == 1) = ((l.count true) % 2 == 1) := by
     intro l; rw [List.count_cons]; simp
   refine ⟨?_, ?_, ?_, ?_⟩
-  · unfold negaParity
+  · unfold np negaParity
     by_cases hq : q = 0
     · subst hq; rfl
     · have h1 : ((4 * q : ℕ) : ℤ) ≠ 0 := by omega
@@ -117,7 +120,7 @@ private lemma negaParity_four_mul_add (q : ℕ) :
       have hm2 : decide ((-(2 * (q : ℤ))) % 2 ≠ 0) = false := decide_eq_false (by omega)
       have hq2 : -((-(2 * (q : ℤ)) - if false then 1 else 0) / 2) = (q : ℤ) := by simp; omega
       rw [hm2, hq2, hcount_f]
-  · unfold negaParity
+  · unfold np negaParity
     have h1 : ((4 * q + 1 : ℕ) : ℤ) ≠ 0 := by omega
     rw [negabinaryDigits_step h1]
     have hm1 : decide (((4 * q + 1 : ℕ) : ℤ) % 2 ≠ 0) = true := decide_eq_true (by omega)
@@ -130,7 +133,7 @@ private lemma negaParity_four_mul_add (q : ℕ) :
       have hm2 : decide ((-(2 * (q : ℤ))) % 2 ≠ 0) = false := decide_eq_false (by omega)
       have hq2 : -((-(2 * (q : ℤ)) - if false then 1 else 0) / 2) = (q : ℤ) := by simp; omega
       rw [hm2, hq2, hcount_f]
-  · unfold negaParity
+  · unfold np negaParity
     have h1 : ((4 * q + 2 : ℕ) : ℤ) ≠ 0 := by omega
     rw [negabinaryDigits_step h1]
     have hm1 : decide (((4 * q + 2 : ℕ) : ℤ) % 2 ≠ 0) = false := decide_eq_false (by omega)
@@ -141,7 +144,7 @@ private lemma negaParity_four_mul_add (q : ℕ) :
     have hm2 : decide ((-(2 * (q : ℤ) + 1)) % 2 ≠ 0) = true := decide_eq_true (by omega)
     have hq2 : -((-(2 * (q : ℤ) + 1) - if true then 1 else 0) / 2) = ((q + 1 : ℕ) : ℤ) := by simp; omega
     rw [hm2, hq2, hcount]
-  · unfold negaParity
+  · unfold np negaParity
     have h1 : ((4 * q + 3 : ℕ) : ℤ) ≠ 0 := by omega
     rw [negabinaryDigits_step h1]
     have hm1 : decide (((4 * q + 3 : ℕ) : ℤ) % 2 ≠ 0) = true := decide_eq_true (by omega)
@@ -153,7 +156,7 @@ private lemma negaParity_four_mul_add (q : ℕ) :
     have hq2 : -((-(2 * (q : ℤ) + 1) - if true then 1 else 0) / 2) = ((q + 1 : ℕ) : ℤ) := by simp; omega
     rw [hm2, hq2, hcount, Bool.not_not]
 
-/-! ### Part 2: Schroeppel's identity for `negaParity` -/
+/-! ### Part 2: Schroeppel's identity for `np` -/
 
 /-- `M r = (2/3)*(4^r - 1)`: `M 0 = 0`, `M (r + 1) = 4 * M r + 2`. -/
 private def M : ℕ → ℕ
@@ -178,20 +181,20 @@ private lemma M_lt_pow_four (r : ℕ) : M r < 4 ^ r := by
 private lemma L_succ (r : ℕ) : L (r + 1) = 4 * L r - 2 := by
   unfold L; simp only [M]; omega
 
-private lemma negaParity_zero : negaParity 0 = false := by
-  unfold negaParity negabinaryDigits; simp
+private lemma negaParity_zero : np 0 = false := by
+  unfold np negaParity negabinaryDigits; simp
 
-private lemma negaParity_one : negaParity 1 = true := by
+private lemma negaParity_one : np 1 = true := by
   have h := (negaParity_four_mul_add 0).2.1
   simpa [negaParity_zero] using h
 
-private lemma negaParity_two : negaParity 2 = false := by
+private lemma negaParity_two : np 2 = false := by
   have h := (negaParity_four_mul_add 0).2.2.1
   simpa [negaParity_one] using h
 
 private lemma schroeppel : ∀ r : ℕ,
-    (∀ k < L r, negaParity k = xor (r % 2 == 1) (thueMorse (k + M r))) ∧
-    negaParity (L r) ≠ xor (r % 2 == 1) (thueMorse (L r + M r)) := by
+    (∀ k < L r, np k = xor (r % 2 == 1) (tm (k + M r))) ∧
+    np (L r) ≠ xor (r % 2 == 1) (tm (L r + M r)) := by
   intro r
   induction r with
   | zero =>
@@ -201,7 +204,7 @@ private lemma schroeppel : ∀ r : ℕ,
       rcases h with rfl | rfl
       · rw [negaParity_zero]; decide
       · rw [negaParity_one]; decide
-    · change negaParity 2 ≠ _
+    · change np 2 ≠ _
       rw [negaParity_two]; decide
   | succ r ih =>
     obtain ⟨ih_lt, ih_eq⟩ := ih
@@ -216,9 +219,9 @@ private lemma schroeppel : ∀ r : ℕ,
         have : (r + 1) % 2 = 0 := by omega
         simp [this]
     have hstep : ∀ q d, d < 4 →
-        (negaParity (4 * q + d) = xor ((r + 1) % 2 == 1) (thueMorse (4 * q + d + M (r + 1))) ↔
-          if d < 2 then negaParity q = xor (r % 2 == 1) (thueMorse (q + M r))
-          else negaParity (q + 1) = xor (r % 2 == 1) (thueMorse (q + 1 + M r))) := by
+        (np (4 * q + d) = xor ((r + 1) % 2 == 1) (tm (4 * q + d + M (r + 1))) ↔
+          if d < 2 then np q = xor (r % 2 == 1) (tm (q + M r))
+          else np (q + 1) = xor (r % 2 == 1) (tm (q + 1 + M r))) := by
       intro q d hd
       have hM : M (r + 1) = 4 * M r + 2 := rfl
       rw [hM, hpar]
@@ -229,16 +232,16 @@ private lemma schroeppel : ∀ r : ℕ,
       rcases hd' with rfl | rfl | rfl | rfl
       · simp only [add_zero, show (0 : ℕ) < 2 by omega, ↓reduceIte, hne.1,
           show 4 * q + (4 * M r + 2) = 4 * (q + M r) + 2 by omega, htm1.2.2.1]
-        cases (r % 2 == 1) <;> cases thueMorse (q + M r) <;> cases negaParity q <;> decide
+        cases (r % 2 == 1) <;> cases tm (q + M r) <;> cases np q <;> decide
       · simp only [show (1 : ℕ) < 2 by omega, ↓reduceIte, hne.2.1,
           show 4 * q + 1 + (4 * M r + 2) = 4 * (q + M r) + 3 by omega, htm1.2.2.2]
-        cases (r % 2 == 1) <;> cases thueMorse (q + M r) <;> cases negaParity q <;> decide
+        cases (r % 2 == 1) <;> cases tm (q + M r) <;> cases np q <;> decide
       · simp only [show ¬((2 : ℕ) < 2) by omega, ↓reduceIte, hne.2.2.1,
           show 4 * q + 2 + (4 * M r + 2) = 4 * (q + 1 + M r) by omega, htm2.1]
-        cases (r % 2 == 1) <;> cases thueMorse (q + 1 + M r) <;> cases negaParity (q + 1) <;> decide
+        cases (r % 2 == 1) <;> cases tm (q + 1 + M r) <;> cases np (q + 1) <;> decide
       · simp only [show ¬((3 : ℕ) < 2) by omega, ↓reduceIte, hne.2.2.2,
           show 4 * q + 3 + (4 * M r + 2) = 4 * (q + 1 + M r) + 1 by omega, htm2.2.1]
-        cases (r % 2 == 1) <;> cases thueMorse (q + 1 + M r) <;> cases negaParity (q + 1) <;> decide
+        cases (r % 2 == 1) <;> cases tm (q + 1 + M r) <;> cases np (q + 1) <;> decide
     constructor
     · intro k hk
       rw [show k = 4 * (k / 4) + k % 4 by omega]
@@ -258,21 +261,34 @@ private lemma schroeppel : ∀ r : ℕ,
         at hcontra
       exact ih_eq hcontra
 
+private lemma schroeppel_odd (r : ℕ) (hpar : (r + 1) % 2 = 1) :
+    (∀ k < L (r + 1), np k = xor true (tm (k + M (r + 1)))) ∧
+    M (r + 1) = 2 * 4 ^ r + M r := by
+  obtain ⟨h1, _⟩ := schroeppel (r + 1)
+  simp only [hpar, beq_self_eq_true] at h1
+  refine ⟨h1, ?_⟩
+  have hMr := M_lt_pow_four r
+  have hMf := M_formula r
+  have hMf1 := M_formula (r + 1)
+  have h4 : 4 ^ (r + 1) = 4 * 4 ^ r := by ring
+  have h4p : 1 ≤ 4 ^ r := Nat.one_le_pow r 4 (by norm_num)
+  omega
+
 /-! ### Part 3: Thue-Morse overlap congruence lemma -/
 
 private lemma thueMorse_not_three_eq (a : ℕ) :
-    ¬ (thueMorse a = thueMorse (a + 1) ∧ thueMorse (a + 1) = thueMorse (a + 2)) := by
+    ¬ (tm a = tm (a + 1) ∧ tm (a + 1) = tm (a + 2)) := by
   rintro ⟨h1, h2⟩
   rcases Nat.even_or_odd a with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · rw [show k + k = 2 * k by omega, thueMorse_two_mul, thueMorse_two_mul_add_one] at h1
-    cases h : thueMorse k <;> simp [h] at h1
+    cases h : tm k <;> simp [h] at h1
   · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega,
       show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by omega,
       thueMorse_two_mul, thueMorse_two_mul_add_one] at h2
-    cases h : thueMorse (k + 1) <;> simp [h] at h2
+    cases h : tm (k + 1) <;> simp [h] at h2
 
 private lemma tm_parity_eq {x y : ℕ} {c : Bool}
-    (h : ∀ k < 4, thueMorse (x + k) = xor c (thueMorse (y + k))) :
+    (h : ∀ k < 4, tm (x + k) = xor c (tm (y + k))) :
     x % 2 = y % 2 := by
   have h0 := h 0 (by omega)
   have h1 := h 1 (by omega)
@@ -292,10 +308,10 @@ private lemma tm_parity_eq {x y : ℕ} {c : Bool}
       thueMorse_two_mul_add_one, thueMorse_two_mul] at h2
     rw [show 2 * a + 1 + 3 = 2 * (a + 2) by omega, show 2 * b + 3 = 2 * (b + 1) + 1 by omega,
       thueMorse_two_mul, thueMorse_two_mul_add_one] at h3
-    have ha1 : thueMorse a = thueMorse (a + 1) := by
-      cases hc : c <;> cases ha : thueMorse a <;> cases hb : thueMorse b <;> simp_all
-    have ha2 : thueMorse (a + 1) = thueMorse (a + 2) := by
-      cases hc : c <;> cases ha : thueMorse (a + 1) <;> cases hb : thueMorse (b + 1) <;> simp_all
+    have ha1 : tm a = tm (a + 1) := by
+      cases hc : c <;> cases ha : tm a <;> cases hb : tm b <;> simp_all
+    have ha2 : tm (a + 1) = tm (a + 2) := by
+      cases hc : c <;> cases ha : tm (a + 1) <;> cases hb : tm (b + 1) <;> simp_all
     exact thueMorse_not_three_eq a ⟨ha1, ha2⟩
   · set a := y / 2; set b := x / 2
     have hxe : x = 2 * b := by omega
@@ -308,15 +324,15 @@ private lemma tm_parity_eq {x y : ℕ} {c : Bool}
       thueMorse_two_mul, thueMorse_two_mul_add_one] at h2
     rw [show 2 * b + 3 = 2 * (b + 1) + 1 by omega, show 2 * a + 1 + 3 = 2 * (a + 2) by omega,
       thueMorse_two_mul_add_one, thueMorse_two_mul] at h3
-    have ha1 : thueMorse a = thueMorse (a + 1) := by
-      cases hc : c <;> cases ha : thueMorse a <;> cases hb : thueMorse b <;> simp_all
-    have ha2 : thueMorse (a + 1) = thueMorse (a + 2) := by
-      cases hc : c <;> cases ha : thueMorse (a + 1) <;> cases hb : thueMorse (b + 1) <;> simp_all
+    have ha1 : tm a = tm (a + 1) := by
+      cases hc : c <;> cases ha : tm a <;> cases hb : tm b <;> simp_all
+    have ha2 : tm (a + 1) = tm (a + 2) := by
+      cases hc : c <;> cases ha : tm (a + 1) <;> cases hb : tm (b + 1) <;> simp_all
     exact thueMorse_not_three_eq a ⟨ha1, ha2⟩
 
 private lemma tm_step_even {x y N : ℕ} {c : Bool} (hy : y % 2 = 0) (hN : 4 ≤ N)
-    (h : ∀ k < N, thueMorse (x + k) = xor c (thueMorse (y + k))) :
-    x % 2 = 0 ∧ ∀ j < (N + 1) / 2, thueMorse (x / 2 + j) = xor c (thueMorse (y / 2 + j)) := by
+    (h : ∀ k < N, tm (x + k) = xor c (tm (y + k))) :
+    x % 2 = 0 ∧ ∀ j < (N + 1) / 2, tm (x / 2 + j) = xor c (tm (y / 2 + j)) := by
   have hpar := tm_parity_eq (fun k hk => h k (by omega))
   have hx : x % 2 = 0 := by omega
   refine ⟨hx, fun j hj => ?_⟩
@@ -327,8 +343,8 @@ private lemma tm_step_even {x y N : ℕ} {c : Bool} (hy : y % 2 = 0) (hN : 4 ≤
   exact h2j
 
 private lemma tm_step_odd {x y N : ℕ} {c : Bool} (hy : y % 2 = 1) (hN : 4 ≤ N)
-    (h : ∀ k < N, thueMorse (x + k) = xor c (thueMorse (y + k))) :
-    x % 2 = 1 ∧ ∀ j < N / 2 + 1, thueMorse (x / 2 + j) = xor c (thueMorse (y / 2 + j)) := by
+    (h : ∀ k < N, tm (x + k) = xor c (tm (y + k))) :
+    x % 2 = 1 ∧ ∀ j < N / 2 + 1, tm (x / 2 + j) = xor c (tm (y / 2 + j)) := by
   have hpar := tm_parity_eq (fun k hk => h k (by omega))
   have hx : x % 2 = 1 := by omega
   refine ⟨hx, fun j hj => ?_⟩
@@ -338,7 +354,7 @@ private lemma tm_step_odd {x y N : ℕ} {c : Bool} (hy : y % 2 = 1) (hN : 4 ≤ 
     simp only [add_zero] at h0 ⊢
     rw [show x = 2 * (x / 2) + 1 by omega, show y = 2 * (y / 2) + 1 by omega,
       thueMorse_two_mul_add_one, thueMorse_two_mul_add_one] at h0
-    cases hc : c <;> cases h1 : thueMorse (x / 2) <;> cases h2 : thueMorse (y / 2) <;>
+    cases hc : c <;> cases h1 : tm (x / 2) <;> cases h2 : tm (y / 2) <;>
       simp [hc, h1, h2] at h0 ⊢
   | succ j =>
     have h2j := h (2 * j + 1) (by omega)
@@ -353,9 +369,9 @@ then `x % 4^r = M r` and `x / 4^r` agrees with `y0` (up to `xor c`) on `(A + 5) 
 private lemma tm_mod_pow_four (r A : ℕ) (hA : 4 ≤ A) :
     ∀ x y0 : ℕ, ∀ c : Bool,
       (∀ k < (A * 4 ^ r + 5) / 3,
-        thueMorse (x + k) = xor c (thueMorse (y0 * 4 ^ r + M r + k))) →
+        tm (x + k) = xor c (tm (y0 * 4 ^ r + M r + k))) →
       x % 4 ^ r = M r ∧
-      ∀ j < (A + 5) / 3, thueMorse (x / 4 ^ r + j) = xor c (thueMorse (y0 + j)) := by
+      ∀ j < (A + 5) / 3, tm (x / 4 ^ r + j) = xor c (tm (y0 + j)) := by
   induction r with
   | zero =>
     intro x y0 c h
@@ -381,7 +397,7 @@ private lemma tm_mod_pow_four (r A : ℕ) (hA : 4 ≤ A) :
       omega
     have hy2 : (y / 2) / 2 = y0 * 4 ^ r + M r := by rw [hy1_eq]; omega
     have h2' : ∀ k < (A * 4 ^ r + 5) / 3,
-        thueMorse (x / 4 + k) = xor c (thueMorse (y0 * 4 ^ r + M r + k)) := by
+        tm (x / 4 + k) = xor c (tm (y0 * 4 ^ r + M r + k)) := by
       intro k hk
       have := h2 k (lt_of_lt_of_le hk hdiv_bound)
       rwa [show (x / 2) / 2 = x / 4 by omega, hy2] at this
@@ -402,8 +418,8 @@ private lemma tm_mod_pow_four (r A : ℕ) (hA : 4 ≤ A) :
 /-! ### Part 4: Exact values of `a268865` at even and odd record positions -/
 
 private lemma a268865_eq_of_match {n K : ℕ}
-    (hmatch : ∀ k < K, negaParity k = thueMorse (n + k))
-    (hfail : negaParity K ≠ thueMorse (n + K)) :
+    (hmatch : ∀ k < K, np k = tm (n + k))
+    (hfail : np K ≠ tm (n + K)) :
     a268865 n = K := by
   unfold a268865
   apply le_antisymm
@@ -432,18 +448,11 @@ private lemma a268865_odd_pos (t : ℕ) :
     have hMf := M_formula r
     have h4 : 1 ≤ 4 ^ r := Nat.one_le_pow r 4 (by norm_num)
     unfold L; rw [hM1]; omega
-  obtain ⟨hsch, _⟩ := schroeppel (r + 1)
-  have hpar : (r + 1) % 2 = 1 := by omega
-  simp only [hpar, beq_self_eq_true, Bool.true_xor] at hsch
-  have hM1_eq : M (r + 1) = 2 * 4 ^ r + M r := by
-    have hMf := M_formula r
-    have hMf1 := M_formula (r + 1)
-    have h4 : 4 ^ (r + 1) = 4 * 4 ^ r := by ring
-    have h4p : 1 ≤ 4 ^ r := Nat.one_le_pow r 4 (by norm_num)
-    omega
+  obtain ⟨hsch, hM1_eq⟩ := schroeppel_odd r (by omega)
+  simp only [Bool.true_xor] at hsch
   have hcmp : ∀ k ≤ K,
-      (negaParity k = thueMorse (m + k) ↔
-        !(thueMorse ((k + M r) / 4 ^ r + 2)) = thueMorse ((k + M r) / 4 ^ r + 3)) := by
+      (np k = tm (m + k) ↔
+        !(tm ((k + M r) / 4 ^ r + 2)) = tm ((k + M r) / 4 ^ r + 3)) := by
     intro k hk
     rw [hsch k (lt_of_le_of_lt hk hKL)]
     have hpos : 0 < 4 ^ r := Nat.pos_of_ne_zero (by positivity)
@@ -457,7 +466,7 @@ private lemma a268865_odd_pos (t : ℕ) :
     have e1 : k + M (r + 1) = (u + 2) * 4 ^ r + v := by rw [hM1_eq]; linarith
     have e2 : m + k = (u + 3) * 4 ^ r + v := by change (3 * 4 ^ r + M r) + k = _; linarith
     rw [e1, e2, thueMorse_pow_four_add r (u + 2) v hv, thueMorse_pow_four_add r (u + 3) v hv]
-    cases thueMorse (u + 2) <;> cases thueMorse (u + 3) <;> cases thueMorse v <;> decide
+    cases tm (u + 2) <;> cases tm (u + 3) <;> cases tm v <;> decide
   apply a268865_eq_of_match
   · intro k hk
     rw [hcmp k (le_of_lt hk)]
@@ -474,11 +483,21 @@ private lemma a268865_odd_pos (t : ℕ) :
     rw [hu]
     decide
 
+private lemma M_cast (t : ℕ) :
+    (3 : ℚ) * (M (2 * t) : ℚ) = 2 * ((4 : ℚ) ^ (2 * t) - 1) := by
+  have hMf := M_formula (2 * t)
+  have h1 : 1 ≤ 4 ^ (2 * t) := Nat.one_le_pow _ 4 (by norm_num)
+  have hnat : 3 * M (2 * t) + 2 = 2 * 4 ^ (2 * t) := by omega
+  have hcast : ((3 * M (2 * t) + 2 : ℕ) : ℚ) = ((2 * 4 ^ (2 * t) : ℕ) : ℚ) :=
+    congrArg Nat.cast hnat
+  push_cast at hcast
+  linarith
+
 /-! ### Part 5: No smaller index can beat the even or odd records -/
 
 private lemma a268865_le_of_match_lt {n K : ℕ} (h : a268865 n > K) :
-    ∀ k ≤ K, negaParity k = thueMorse (n + k) := by
-  have hne : {k : ℕ | negaParity k ≠ thueMorse (n + k)}.Nonempty := by
+    ∀ k ≤ K, np k = tm (n + k) := by
+  have hne : {k : ℕ | np k ≠ tm (n + k)}.Nonempty := by
     by_contra hemp
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     have : a268865 n = 0 := by unfold a268865; rw [hemp]; simp
@@ -502,19 +521,13 @@ private lemma next_after_even (t : ℕ) :
   apply le_csInf ⟨3 * 4 ^ r + M r, hmem⟩
   intro n hn
   have hmatch := a268865_le_of_match_lt hn
-  obtain ⟨hsch, _⟩ := schroeppel (r + 1)
-  have hpar : (r + 1) % 2 = 1 := by omega
-  simp only [hpar, beq_self_eq_true] at hsch
-  have hM1_eq : M (r + 1) = 2 * 4 ^ r + M r := by
-    have hMf1 := M_formula (r + 1)
-    have h4 : 4 ^ (r + 1) = 4 * 4 ^ r := by ring
-    omega
+  obtain ⟨hsch, hM1_eq⟩ := schroeppel_odd r (by omega)
   have hL_eq : L r + 1 = (4 * 4 ^ r + 5) / 3 := by
     unfold L; omega
   have hL_lt : L r < L (r + 1) := by
     rw [L_succ]; unfold L; omega
   have htm : ∀ k < (4 * 4 ^ r + 5) / 3,
-      thueMorse (n + k) = xor true (thueMorse (2 * 4 ^ r + M r + k)) := by
+      tm (n + k) = xor true (tm (2 * 4 ^ r + M r + k)) := by
     intro k hk
     have hkL : k ≤ L r := by omega
     rw [← hmatch k hkL, hsch k (lt_of_le_of_lt hkL hL_lt), hM1_eq, add_comm]
@@ -552,18 +565,12 @@ private lemma next_after_odd (t : ℕ) :
   apply le_csInf ⟨M (r + 2), hmem⟩
   intro n hn
   have hmatch := a268865_le_of_match_lt hn
-  obtain ⟨hsch, _⟩ := schroeppel (r + 1)
-  have hpar : (r + 1) % 2 = 1 := by omega
-  simp only [hpar, beq_self_eq_true] at hsch
-  have hM1_eq : M (r + 1) = 2 * 4 ^ r + M r := by
-    have hMf1 := M_formula (r + 1)
-    have h4 : 4 ^ (r + 1) = 4 * 4 ^ r := by ring
-    omega
+  obtain ⟨hsch, hM1_eq⟩ := schroeppel_odd r (by omega)
   have hK_eq : (3 * 4 ^ r - M r) + 1 = (7 * 4 ^ r + 5) / 3 := by omega
   have hK_lt : 3 * 4 ^ r - M r < L (r + 1) := by
     unfold L; rw [hM1_eq]; omega
   have htm : ∀ k < (7 * 4 ^ r + 5) / 3,
-      thueMorse (n + k) = xor true (thueMorse (2 * 4 ^ r + M r + k)) := by
+      tm (n + k) = xor true (tm (2 * 4 ^ r + M r + k)) := by
     intro k hk
     have hkK : k ≤ 3 * 4 ^ r - M r := by omega
     rw [← hmatch k hkK, hsch k (lt_of_le_of_lt hkK hK_lt), hM1_eq, add_comm]
@@ -630,25 +637,11 @@ theorem solve :
     constructor
     · rintro ⟨t, rfl⟩
       rw [show t + t = 2 * t by omega, (recordPos_exact t).1]
-      have hMf := M_formula (2 * t)
-      have h1 : 1 ≤ 4 ^ (2 * t) := Nat.one_le_pow _ 4 (by norm_num)
-      have hq : (3 : ℚ) * (M (2 * t) : ℚ) = 2 * ((4 : ℚ) ^ (2 * t) - 1) := by
-        have hnat : 3 * M (2 * t) + 2 = 2 * 4 ^ (2 * t) := by omega
-        have hcast : ((3 * M (2 * t) + 2 : ℕ) : ℚ) = ((2 * 4 ^ (2 * t) : ℕ) : ℚ) :=
-          congrArg Nat.cast hnat
-        push_cast at hcast
-        linarith
+      have hq := M_cast t
       linarith
     · rintro ⟨t, rfl⟩
       rw [(recordPos_exact t).2, show 2 * t + 1 - 1 = 2 * t by omega]
-      have hMf := M_formula (2 * t)
-      have h1 : 1 ≤ 4 ^ (2 * t) := Nat.one_le_pow _ 4 (by norm_num)
-      have hq : (3 : ℚ) * (M (2 * t) : ℚ) = 2 * ((4 : ℚ) ^ (2 * t) - 1) := by
-        have hnat : 3 * M (2 * t) + 2 = 2 * 4 ^ (2 * t) := by omega
-        have hcast : ((3 * M (2 * t) + 2 : ℕ) : ℚ) = ((2 * 4 ^ (2 * t) : ℕ) : ℚ) :=
-          congrArg Nat.cast hnat
-        push_cast at hcast
-        linarith
+      have hq := M_cast t
       push_cast
       linarith
   · intro n
