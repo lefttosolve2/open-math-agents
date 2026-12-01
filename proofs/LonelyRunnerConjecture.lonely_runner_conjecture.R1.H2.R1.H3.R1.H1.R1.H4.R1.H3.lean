@@ -25,8 +25,6 @@ namespace LR8
 def force {α : Type} (x : ℕ) (f : ℕ → α) : α :=
   Nat.rec (motive := fun _ => α) (f 0) (fun m _ => f (m + 1)) x
 
-theorem force_eq {α : Type} (x : ℕ) (f : ℕ → α) : force x f = f x := by
-  cases x <;> rfl
 
 /-- Run `f lo`, `f (lo + 1)`, ..., `f (lo + n - 1)` on a state, stopping at the first `none`. -/
 def forUp {σ : Type} (f : ℕ → σ → Option σ) : ℕ → ℕ → σ → Option σ :=
@@ -639,7 +637,7 @@ def liftStep (p : ℕ) (t : List ℕ) (s : List ℕ) : Option (List ℕ) :=
 
 /-- Sorted tuples `(1, a1, ..., a6)`, `lo ≤ a1 < lo + n`, `a6 ≤ h = p / 2`: either the vectorized
 level `p` test finds a lonely time `s / p`, or the next certificate proves the lifts. -/
-def mainCheck (p lo n : ℕ) (cs : List ℕ) : Option (List ℕ) :=
+def checkFrom (p a1 lo2 n2 : ℕ) (cs : List ℕ) : Option (List ℕ) :=
   let h := p / 2
   let T := TB p
   let R := RR p
@@ -647,29 +645,30 @@ def mainCheck (p lo n : ℕ) (cs : List ℕ) : Option (List ℕ) :=
   let G := GG p
   let B := h + 1 + 1
   let M := 2 ^ (h + 1) - 1
-  let m0 := Nat.land (Nat.shiftRight T (Nat.mul B 1)) M
-  forUp (fun a1 s =>
-    let m1 := Nat.land m0 (Nat.land (Nat.shiftRight T (Nat.mul B a1)) M)
-    forUp (fun a2 s =>
-      let m2 := Nat.land m1 (Nat.land (Nat.shiftRight T (Nat.mul B a2)) M)
-      forUp (fun a3 s =>
-        let m3 := Nat.land m2 (Nat.land (Nat.shiftRight T (Nat.mul B a3)) M)
-        forUp (fun a4 s =>
-          let m4 := Nat.land m3 (Nat.land (Nat.shiftRight T (Nat.mul B a4)) M)
-          forUp (fun a5 s =>
-            let K := Nat.shiftRight
-              (zeroBits T R O G (Nat.land m4 (Nat.land (Nat.shiftRight T (Nat.mul B a5)) M)))
-              (Nat.mul B a5)
-            bif Nat.beq K 0 then some s else
-            forUp (fun a6 s =>
-              bif K.testBit ((h + 1 + 1) * (a6 - a5) + (h + 1)) then
-                liftStep p [1, a1, a2, a3, a4, a5, a6] s
-              else some s) (h + 1 - a5) a5 s)
-          (h + 1 - a4) a4 s)
-        (h + 1 - a3) a3 s)
-      (h + 1 - a2) a2 s)
-    (h + 1 - a1) a1 s)
-  n lo cs
+  let m1 := Nat.land (Nat.land (Nat.shiftRight T (Nat.mul B 1)) M)
+    (Nat.land (Nat.shiftRight T (Nat.mul B a1)) M)
+  forUp (fun a2 s =>
+    let m2 := Nat.land m1 (Nat.land (Nat.shiftRight T (Nat.mul B a2)) M)
+    forUp (fun a3 s =>
+      let m3 := Nat.land m2 (Nat.land (Nat.shiftRight T (Nat.mul B a3)) M)
+      forUp (fun a4 s =>
+        let m4 := Nat.land m3 (Nat.land (Nat.shiftRight T (Nat.mul B a4)) M)
+        forUp (fun a5 s =>
+          let K := Nat.shiftRight
+            (zeroBits T R O G (Nat.land m4 (Nat.land (Nat.shiftRight T (Nat.mul B a5)) M)))
+            (Nat.mul B a5)
+          bif Nat.beq K 0 then some s else
+          forUp (fun a6 s =>
+            bif K.testBit ((h + 1 + 1) * (a6 - a5) + (h + 1)) then
+              liftStep p [1, a1, a2, a3, a4, a5, a6] s
+            else some s) (h + 1 - a5) a5 s)
+        (h + 1 - a4) a4 s)
+      (h + 1 - a3) a3 s)
+    (h + 1 - a2) a2 s)
+  n2 lo2 cs
+
+def mainCheck (p lo n : ℕ) (cs : List ℕ) : Option (List ℕ) :=
+  forUp (fun a1 s => checkFrom p a1 a1 (p / 2 + 1 - a1) s) n lo cs
 
 theorem Q_of_mask {p a1 a2 a3 a4 a5 a6 : ℕ}
     (hne : row p (p / 2 + 1) 1 &&& row p (p / 2 + 1) a1 &&& row p (p / 2 + 1) a2 &&&
@@ -690,7 +689,7 @@ theorem Q_of_mask {p a1 a2 a3 a4 a5 a6 : ℕ}
 theorem mainCheck_sound {p lo n : ℕ} {cs cs' : List ℕ} (h : mainCheck p lo n cs = some cs') :
     ∀ a1 a2 a3 a4 a5 a6, lo ≤ a1 → a1 < lo + n → 1 ≤ a1 → a1 ≤ a2 → a2 ≤ a3 → a3 ≤ a4 →
       a4 ≤ a5 → a5 ≤ a6 → a6 ≤ p / 2 → Q p [1, a1, a2, a3, a4, a5, a6] := by
-  simp only [mainCheck] at h
+  simp only [mainCheck, checkFrom] at h
   have hra : ∀ a ≤ p / 2,
       Nat.land (Nat.shiftRight (TB p) (Nat.mul (p / 2 + 1 + 1) a)) (2 ^ (p / 2 + 1) - 1) =
         row p (p / 2 + 1) a :=
@@ -761,39 +760,12 @@ theorem mainCheck_sound {p lo n : ℕ} {cs cs' : List ℕ} (h : mainCheck p lo n
 
 /-- `mainCheck` for one value `a1` and `lo2 ≤ a2 < lo2 + n2` (`a1 ≤ lo2`). -/
 def mainCheck2 (p a1 lo2 n2 : ℕ) (cs : List ℕ) : Option (List ℕ) :=
-  let h := p / 2
-  let T := TB p
-  let R := RR p
-  let O := OO p
-  let G := GG p
-  let B := h + 1 + 1
-  let M := 2 ^ (h + 1) - 1
-  let m1 := Nat.land (Nat.land (Nat.shiftRight T (Nat.mul B 1)) M)
-    (Nat.land (Nat.shiftRight T (Nat.mul B a1)) M)
-  forUp (fun a2 s =>
-    let m2 := Nat.land m1 (Nat.land (Nat.shiftRight T (Nat.mul B a2)) M)
-    forUp (fun a3 s =>
-      let m3 := Nat.land m2 (Nat.land (Nat.shiftRight T (Nat.mul B a3)) M)
-      forUp (fun a4 s =>
-        let m4 := Nat.land m3 (Nat.land (Nat.shiftRight T (Nat.mul B a4)) M)
-        forUp (fun a5 s =>
-          let K := Nat.shiftRight
-            (zeroBits T R O G (Nat.land m4 (Nat.land (Nat.shiftRight T (Nat.mul B a5)) M)))
-            (Nat.mul B a5)
-          bif Nat.beq K 0 then some s else
-          forUp (fun a6 s =>
-            bif K.testBit ((h + 1 + 1) * (a6 - a5) + (h + 1)) then
-              liftStep p [1, a1, a2, a3, a4, a5, a6] s
-            else some s) (h + 1 - a5) a5 s)
-        (h + 1 - a4) a4 s)
-      (h + 1 - a3) a3 s)
-    (h + 1 - a2) a2 s)
-  n2 lo2 cs
+  checkFrom p a1 lo2 n2 cs
 
 theorem mainCheck2_sound {p a1 lo2 n2 : ℕ} {cs cs' : List ℕ} (h : mainCheck2 p a1 lo2 n2 cs = some cs') :
     ∀ a2 a3 a4 a5 a6, lo2 ≤ a2 → a2 < lo2 + n2 → 1 ≤ a1 → a1 ≤ a2 → a2 ≤ a3 → a3 ≤ a4 →
       a4 ≤ a5 → a5 ≤ a6 → a6 ≤ p / 2 → Q p [1, a1, a2, a3, a4, a5, a6] := by
-  simp only [mainCheck2] at h
+  simp only [mainCheck2, checkFrom] at h
   have hra : ∀ a ≤ p / 2,
       Nat.land (Nat.shiftRight (TB p) (Nat.mul (p / 2 + 1 + 1) a)) (2 ^ (p / 2 + 1) - 1) =
         row p (p / 2 + 1) a :=
@@ -898,87 +870,40 @@ theorem leaf {p lo n : ℕ} {cs cs' : List ℕ} (h : mainCheck p lo n cs = some 
   all_goals rfl
 
 -- p = 163, a1 = 30, a2 in [30, 39], 2 certified tuples
-theorem c0 : mainCheck2 163 30 30 10
+theorem c0 : mainCheck2 163 30 30 52
     [0x09108800019118800003701a0001a30a319f09f18408418708708f0000300000a90960840cf09e0830a609d,
-    0x0a909a0a40b80b6082] = some [] := by
+     0x0a909a0a40b80b6082,
+     0x0b90a50cc0c40a6082] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 30, a2 in [40, 81], 1 certified tuples
-theorem c1 : mainCheck2 163 30 40 42
-    [0x0b90a50cc0c40a6082] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 31, a2 in [31, 41], 1 certified tuples
-theorem c2 : mainCheck2 163 31 31 11
+theorem c2 : mainCheck2 163 31 31 51
     [0x0960ac0850ad09f09d] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 31, a2 in [42, 81], 0 certified tuples
-theorem c3 : mainCheck2 163 31 42 40
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 32, a2 in [32, 43], 6 certified tuples
-theorem c4 : mainCheck2 163 32 32 12
+theorem c4 : mainCheck2 163 32 32 50
     [0x28f08f08728308300038f18f18738318300002d00800018208208b18308318a08a19909918e08e00002c0000a70a809609c0990a40c30980b408e,
-    0x28f08f28208200038f18f38218200003d01800019609618e08e18708718a08a18308300002c0000840c00880a809c0990a40b4098,
-    0x0a80b80a20980930be,
-    0x09c0bf0990a90a309708a,
-    0x09809b09908c0a90a1,
-    0x09e0ad0850a10a80a9] = some [] := by
+     0x28f08f28208200038f18f38218200003d01800019609618e08e18708718a08a18308300002c0000840c00880a809c0990a40b4098,
+     0x0a80b80a20980930be,
+     0x09c0bf0990a90a309708a,
+     0x09809b09908c0a90a1,
+     0x09e0ad0850a10a80a9] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 32, a2 in [44, 81], 0 certified tuples
-theorem c5 : mainCheck2 163 32 44 38
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 33, a2 in [33, 46], 1 certified tuples
-theorem c6 : mainCheck2 163 33 33 14
+theorem c6 : mainCheck2 163 33 33 49
     [0x0a40870be0bd0a5099] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 33, a2 in [47, 81], 0 certified tuples
-theorem c7 : mainCheck2 163 33 47 35
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 34, a2 in [34, 49], 4 certified tuples
-theorem c8 : mainCheck2 163 34 34 16
+theorem c8 : mainCheck2 163 34 34 48
     [0x09d0970a309a09c084,
-    0x0960a30b70cd09d084,
-    0x0a50a009f09d092099,
-    0x0960990c50a109d084] = some [] := by
+     0x0960a30b70cd09d084,
+     0x0a50a009f09d092099,
+     0x0960990c50a109d084,
+     0x1c40c408a00002c0000a90960830990c00840a109d] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 34, a2 in [50, 81], 1 certified tuples
-theorem c9 : mainCheck2 163 34 50 32
-    [0x1c40c408a00002c0000a90960830990c00840a109d] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 35, a2 in [35, 53], 0 certified tuples
-theorem c10 : mainCheck2 163 35 35 19
+theorem c10 : mainCheck2 163 35 35 47
     [] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 35, a2 in [54, 81], 0 certified tuples
-theorem c11 : mainCheck2 163 35 54 28
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 = 36, a2 in [36, 60], 3 certified tuples
-theorem c12 : mainCheck2 163 36 36 25
+theorem c12 : mainCheck2 163 36 36 46
     [0x0990ad0bb0910aa09f,
-    0x0a00a70aa08209d09f,
-    0x09f0980a20b60a6097084] = some [] := by
+     0x0a00a70aa08209d09f,
+     0x09f0980a20b60a6097084] = some [] := by
   decide +kernel
-
--- p = 163, a1 = 36, a2 in [61, 81], 0 certified tuples
-theorem c13 : mainCheck2 163 36 61 21
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 in [37, 37], 0 certified tuples
 theorem c14 : mainCheck 163 37 1
     [] = some [] := by
   decide +kernel
@@ -1021,26 +946,14 @@ theorem c20 : mainCheck 163 43 1
   decide +kernel
 
 -- p = 163, a1 in [44, 45], 0 certified tuples
-theorem c21 : mainCheck 163 44 2
+theorem c21 : mainCheck 163 44 8
     [] = some [] := by
   decide +kernel
 
--- p = 163, a1 in [46, 47], 0 certified tuples
-theorem c22 : mainCheck 163 46 2
+theorem c22 : mainCheck 163 52 4
     [] = some [] := by
   decide +kernel
 
--- p = 163, a1 in [48, 50], 0 certified tuples
-theorem c23 : mainCheck 163 48 3
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 in [51, 55], 0 certified tuples
-theorem c24 : mainCheck 163 51 5
-    [] = some [] := by
-  decide +kernel
-
--- p = 163, a1 in [56, 81], 0 certified tuples
 theorem c25 : mainCheck 163 56 26
     [] = some [] := by
   decide +kernel
@@ -1054,39 +967,25 @@ theorem OMA.solution : OMA.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1_
   rcases hreg with ⟨rfl, hlo, hhi⟩
   · rcases Nat.lt_or_ge (a 1) 31 with hc | hc
     · have ha1 : a 1 = 30 := by omega
-      rcases Nat.lt_or_ge (a 2) 40 with hd | hd
-      · exact LR8.leaf2 LR8.c0 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c1 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c0 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 32 with hc | hc
     · have ha1 : a 1 = 31 := by omega
-      rcases Nat.lt_or_ge (a 2) 42 with hd | hd
-      · exact LR8.leaf2 LR8.c2 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c3 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c2 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 33 with hc | hc
     · have ha1 : a 1 = 32 := by omega
-      rcases Nat.lt_or_ge (a 2) 44 with hd | hd
-      · exact LR8.leaf2 LR8.c4 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c5 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c4 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 34 with hc | hc
     · have ha1 : a 1 = 33 := by omega
-      rcases Nat.lt_or_ge (a 2) 47 with hd | hd
-      · exact LR8.leaf2 LR8.c6 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c7 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c6 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 35 with hc | hc
     · have ha1 : a 1 = 34 := by omega
-      rcases Nat.lt_or_ge (a 2) 50 with hd | hd
-      · exact LR8.leaf2 LR8.c8 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c9 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c8 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 36 with hc | hc
     · have ha1 : a 1 = 35 := by omega
-      rcases Nat.lt_or_ge (a 2) 54 with hd | hd
-      · exact LR8.leaf2 LR8.c10 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c11 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c10 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 37 with hc | hc
     · have ha1 : a 1 = 36 := by omega
-      rcases Nat.lt_or_ge (a 2) 61 with hd | hd
-      · exact LR8.leaf2 LR8.c12 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-      exact LR8.leaf2 LR8.c13 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+      exact LR8.leaf2 LR8.c12 a ha1 (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 38 with hc | hc
     · exact LR8.leaf LR8.c14 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 39 with hc | hc
@@ -1101,12 +1000,8 @@ theorem OMA.solution : OMA.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1_
     · exact LR8.leaf LR8.c19 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 44 with hc | hc
     · exact LR8.leaf LR8.c20 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-    rcases Nat.lt_or_ge (a 1) 46 with hc | hc
+    rcases Nat.lt_or_ge (a 1) 52 with hc | hc
     · exact LR8.leaf LR8.c21 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-    rcases Nat.lt_or_ge (a 1) 48 with hc | hc
-    · exact LR8.leaf LR8.c22 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
-    rcases Nat.lt_or_ge (a 1) 51 with hc | hc
-    · exact LR8.leaf LR8.c23 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     rcases Nat.lt_or_ge (a 1) 56 with hc | hc
-    · exact LR8.leaf LR8.c24 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
+    · exact LR8.leaf LR8.c22 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
     exact LR8.leaf LR8.c25 a (by omega) (by omega) h0 hmono h6 y hy he1 he2 h8
