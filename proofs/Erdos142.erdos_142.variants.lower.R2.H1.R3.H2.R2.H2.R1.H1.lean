@@ -24,41 +24,38 @@ lemma cs {A B : Type} [Fintype A] [Fintype B] (H : A → B → ℝ) (u : B → �
         rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (hu b)
     _ = Fintype.card B := by simp
 
-end OMA.S14G
-namespace OMA.S14G
-open Finset
 
 lemma csn3 {A B1 B2 B3 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3]
     (H : A → B1 → B2 → B3 → ℝ) (u : B1 → B2 → B3 → ℝ) (hu : ∀ b1 b2 b3, |u b1 b2 b3| ≤ 1) :
     (∑ b1, ∑ b2, ∑ b3, ∑ a, u b1 b2 b3 * H a b1 b2 b3) ^ 2 ≤
       ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ)))) * ∑ b1, ∑ b2, ∑ b3, ∑ a, ∑ a', H a b1 b2 b3 * H a' b1 b2 b3 := by
-  have := cs (fun a (b : B1 × B2 × B3) => H a b.1 b.2.1 b.2.2) (fun b => u b.1 b.2.1 b.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
+  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using
+    cs (fun a (b : B1 × B2 × B3) => H a b.1 b.2.1 b.2.2) (fun b => u b.1 b.2.1 b.2.2)
+      (fun b => hu b.1 b.2.1 b.2.2)
 
 lemma csn4 {A B1 B2 B3 B4 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4]
     (H : A → B1 → B2 → B3 → B4 → ℝ) (u : B1 → B2 → B3 → B4 → ℝ) (hu : ∀ b1 b2 b3 b4, |u b1 b2 b3 b4| ≤ 1) :
     (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ a, u b1 b2 b3 b4 * H a b1 b2 b3 b4) ^ 2 ≤
       ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ a, ∑ a', H a b1 b2 b3 b4 * H a' b1 b2 b3 b4 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4) => H a b.1 b.2.1 b.2.2.1 b.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
+  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using
+    cs (fun a (b : B1 × B2 × B3 × B4) => H a b.1 b.2.1 b.2.2.1 b.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2)
+      (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2)
 
 lemma csn5 {A B1 B2 B3 B4 B5 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4] [Fintype B5]
     (H : A → B1 → B2 → B3 → B4 → B5 → ℝ) (u : B1 → B2 → B3 → B4 → B5 → ℝ) (hu : ∀ b1 b2 b3 b4 b5, |u b1 b2 b3 b4 b5| ≤ 1) :
     (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ a, u b1 b2 b3 b4 b5 * H a b1 b2 b3 b4 b5) ^ 2 ≤
       ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ) * ((Fintype.card B5 : ℝ)))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ a, ∑ a', H a b1 b2 b3 b4 b5 * H a' b1 b2 b3 b4 b5 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4 × B5) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
+  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using
+    cs (fun a (b : B1 × B2 × B3 × B4 × B5) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
+      (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2)
 
 lemma csn6 {A B1 B2 B3 B4 B5 B6 : Type} [Fintype A] [Fintype B1] [Fintype B2] [Fintype B3] [Fintype B4] [Fintype B5] [Fintype B6]
     (H : A → B1 → B2 → B3 → B4 → B5 → B6 → ℝ) (u : B1 → B2 → B3 → B4 → B5 → B6 → ℝ) (hu : ∀ b1 b2 b3 b4 b5 b6, |u b1 b2 b3 b4 b5 b6| ≤ 1) :
     (∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ b6, ∑ a, u b1 b2 b3 b4 b5 b6 * H a b1 b2 b3 b4 b5 b6) ^ 2 ≤
       ((Fintype.card B1 : ℝ) * ((Fintype.card B2 : ℝ) * ((Fintype.card B3 : ℝ) * ((Fintype.card B4 : ℝ) * ((Fintype.card B5 : ℝ) * ((Fintype.card B6 : ℝ))))))) * ∑ b1, ∑ b2, ∑ b3, ∑ b4, ∑ b5, ∑ b6, ∑ a, ∑ a', H a b1 b2 b3 b4 b5 b6 * H a' b1 b2 b3 b4 b5 b6 := by
-  have := cs (fun a (b : B1 × B2 × B3 × B4 × B5 × B6) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
-    (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
-  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
+  simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using
+    cs (fun a (b : B1 × B2 × B3 × B4 × B5 × B6) => H a b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2) (fun b => u b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
+      (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2)
 
 lemma rot1 {Y : Type} [Fintype Y] (g : Y → Y → ℝ) :
     ∑ c, ∑ a1, g c a1 = ∑ a1, ∑ c, g c a1 :=
@@ -149,8 +146,6 @@ lemma box4 {Y : Type} [Fintype Y] (F : Y → Y → Y → Y → ℝ) (u1 u2 u3 u4
   rw [r3] at s3
   have s4 := csn6 (fun y4 y1 z1 y2 z2 y3 z3 => F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4)
     (fun y1 z1 y2 z2 y3 z3 => u4 y1 y2 y3 * u4 y1 y2 z3 * u4 y1 z2 y3 * u4 y1 z2 z3 * u4 z1 y2 y3 * u4 z1 y2 z3 * u4 z1 z2 y3 * u4 z1 z2 z3) (fun y1 z1 y2 z2 y3 z3 => (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (h4 _ _ _) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)) (h4 _ _ _)))
-  have r4 : (∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) * (F y1 y2 y3 z4 * F y1 y2 z3 z4 * F y1 z2 y3 z4 * F y1 z2 z3 z4 * F z1 y2 y3 z4 * F z1 y2 z3 z4 * F z1 z2 y3 z4 * F z1 z2 z3 z4))
-      = ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, (F y1 y2 y3 y4 * F y1 y2 z3 y4 * F y1 z2 y3 y4 * F y1 z2 z3 y4 * F z1 y2 y3 y4 * F z1 y2 z3 y4 * F z1 z2 y3 y4 * F z1 z2 z3 y4) * (F y1 y2 y3 z4 * F y1 y2 z3 z4 * F y1 z2 y3 z4 * F y1 z2 z3 z4 * F z1 y2 y3 z4 * F z1 y2 z3 z4 * F z1 z2 y3 z4 * F z1 z2 z3 z4) := rfl
   simp only [← hn] at s1 s2 s3 s4
   exact chain4 n _ _ _ _ _ (Nat.cast_nonneg _) s1 s2 s3 s4
 
@@ -171,6 +166,9 @@ lemma gvn4 {p : ℕ} [Fact p.Prime] (n2 : (2 : ZMod p) ≠ 0) (n3 : (3 : ZMod p)
     (f g1 g2 g3 g4 : ZMod p → ℝ) (hg1 : ∀ x, |g1 x| ≤ 1) (hg2 : ∀ x, |g2 x| ≤ 1) (hg3 : ∀ x, |g3 x| ≤ 1) (hg4 : ∀ x, |g4 x| ≤ 1) :
     (L4 f g1 g2 g3 g4) ^ 16 ≤ (p : ℝ) ^ 27 * ∑ h1, ∑ h2, ∑ h3, ∑ h4, ∑ x, Phi4 f x h1 h2 h3 h4 := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have hsc : ∀ c : ℝ, (∑ _ : ZMod p, c) = (p : ℝ) * c := by
+    intro c
+    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
   obtain ⟨a2, e2⟩ : ∃ a : ZMod p, 2 * a = 1 := ⟨2⁻¹, mul_inv_cancel₀ n2⟩
   obtain ⟨a3, e3⟩ : ∃ a : ZMod p, 3 * a = 1 := ⟨3⁻¹, mul_inv_cancel₀ n3⟩
   obtain ⟨a4, e4⟩ : ∃ a : ZMod p, 4 * a = 1 := ⟨4⁻¹, mul_inv_cancel₀ n4⟩
@@ -215,12 +213,13 @@ lemma gvn4 {p : ℕ} [Fact p.Prime] (n2 : (2 : ZMod p) ≠ 0) (n3 : (3 : ZMod p)
         exact mul_left_cancel₀ h1a (add_right_cancel hyy)
       exact Fintype.sum_bijective _ hbij _ _ (fun _ => rfl)
     simp_rw [hy]
-    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-  have hB : (∑ y1 : ZMod p, ∑ z1 : ZMod p, ∑ y2 : ZMod p, ∑ z2 : ZMod p, ∑ y3 : ZMod p, ∑ z3 : ZMod p, ∑ y4 : ZMod p, ∑ z4 : ZMod p, (f (y1 + y2 + y3 + y4) * f (y1 + y2 + z3 + y4) * f (y1 + z2 + y3 + y4) * f (y1 + z2 + z3 + y4) * f (z1 + y2 + y3 + y4) * f (z1 + y2 + z3 + y4) * f (z1 + z2 + y3 + y4) * f (z1 + z2 + z3 + y4)) * (f (y1 + y2 + y3 + z4) * f (y1 + y2 + z3 + z4) * f (y1 + z2 + y3 + z4) * f (y1 + z2 + z3 + z4) * f (z1 + y2 + y3 + z4) * f (z1 + y2 + z3 + z4) * f (z1 + z2 + y3 + z4) * f (z1 + z2 + z3 + z4)))
+    rw [hsc, hsc]
+  set G : ℝ := (∑ y1 : ZMod p, ∑ z1 : ZMod p, ∑ y2 : ZMod p, ∑ z2 : ZMod p, ∑ y3 : ZMod p, ∑ z3 : ZMod p, ∑ y4 : ZMod p, ∑ z4 : ZMod p, (f (y1 + y2 + y3 + y4) * f (y1 + y2 + z3 + y4) * f (y1 + z2 + y3 + y4) * f (y1 + z2 + z3 + y4) * f (z1 + y2 + y3 + y4) * f (z1 + y2 + z3 + y4) * f (z1 + z2 + y3 + y4) * f (z1 + z2 + z3 + y4)) * (f (y1 + y2 + y3 + z4) * f (y1 + y2 + z3 + z4) * f (y1 + z2 + y3 + z4) * f (y1 + z2 + z3 + z4) * f (z1 + y2 + y3 + z4) * f (z1 + y2 + z3 + z4) * f (z1 + z2 + y3 + z4) * f (z1 + z2 + z3 + z4))) with hG
+  have hB : G
       = (p : ℝ) ^ 3 * (∑ h1, ∑ h2, ∑ h3, ∑ h4, ∑ x, Phi4 f x h1 h2 h3 h4) := by
-    have hT : (∑ y1 : ZMod p, ∑ z1 : ZMod p, ∑ y2 : ZMod p, ∑ z2 : ZMod p, ∑ y3 : ZMod p, ∑ z3 : ZMod p, ∑ y4 : ZMod p, ∑ z4 : ZMod p, (f (y1 + y2 + y3 + y4) * f (y1 + y2 + z3 + y4) * f (y1 + z2 + y3 + y4) * f (y1 + z2 + z3 + y4) * f (z1 + y2 + y3 + y4) * f (z1 + y2 + z3 + y4) * f (z1 + z2 + y3 + y4) * f (z1 + z2 + z3 + y4)) * (f (y1 + y2 + y3 + z4) * f (y1 + y2 + z3 + z4) * f (y1 + z2 + y3 + z4) * f (y1 + z2 + z3 + z4) * f (z1 + y2 + y3 + z4) * f (z1 + y2 + z3 + z4) * f (z1 + z2 + y3 + z4) * f (z1 + z2 + z3 + z4)))
+    have hT : G
         = ∑ y1 : ZMod p, ∑ h1 : ZMod p, ∑ y2 : ZMod p, ∑ h2 : ZMod p, ∑ y3 : ZMod p, ∑ h3 : ZMod p, ∑ y4 : ZMod p, ∑ h4 : ZMod p, Phi4 f (y1 + y2 + y3 + y4) h1 h2 h3 h4 := by
+      rw [hG]
       refine Finset.sum_congr rfl fun y1 _ => ?_
       rw [shift_sum4 y1]
       refine Finset.sum_congr rfl fun h1 _ => ?_
@@ -242,16 +241,16 @@ lemma gvn4 {p : ℕ} [Fact p.Prime] (n2 : (2 : ZMod p) ≠ 0) (n3 : (3 : ZMod p)
     simp_rw [hin]
     have c2 : ∀ h1 h2 : ZMod p, (∑ y3 : ZMod p, ∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) = (p : ℝ) ^ 1 * (∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) := by
       intro h1 h2
-      rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+      rw [hsc]
       ring
     have c1 : ∀ h1 : ZMod p, (∑ y2 : ZMod p, ∑ h2 : ZMod p, ∑ y3 : ZMod p, ∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) = (p : ℝ) ^ 2 * (∑ h2 : ZMod p, ∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) := by
       intro h1
-      rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+      rw [hsc]
       simp_rw [c2]
       rw [← Finset.mul_sum]
       ring
     have c0 : (∑ y1 : ZMod p, ∑ h1 : ZMod p, ∑ y2 : ZMod p, ∑ h2 : ZMod p, ∑ y3 : ZMod p, ∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) = (p : ℝ) ^ 3 * (∑ h1 : ZMod p, ∑ h2 : ZMod p, ∑ h3 : ZMod p, ∑ x : ZMod p, ∑ h4 : ZMod p, Phi4 f x h1 h2 h3 h4) := by
-      rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+      rw [hsc]
       simp_rw [c1]
       rw [← Finset.mul_sum]
       ring
@@ -365,24 +364,17 @@ lemma final4 {p : ℕ} [Fact p.Prime] (E : Finset (ZMod p))
     have h3 : α ^ 4 ≤ ((p - 1 : ℝ) / p) ^ 4 := pow_le_pow_left₀ hα0 hαle 4
     have h4 : α ^ 4 * p ≤ ((p - 1 : ℝ) / p) ^ 4 * p := mul_le_mul_of_nonneg_right h3 hp.le
     rcases hq' with h | h <;> rw [h] at h4 hα <;> norm_num at h4 <;> linarith
-  have n2 : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
-    exact hsmall 2 (Or.inl rfl) ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp this)
-  have n3 : (3 : ZMod p) ≠ 0 := by
-    intro h
-    have : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp (by exact_mod_cast h)
-    exact hsmall 3 (Or.inr rfl) ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp this)
-  have n4 : (4 : ZMod p) ≠ 0 := by
-    intro h
-    have h22 : (2 : ZMod p) * 2 = 0 := by rw [← h]; norm_num
-    exact n2 (mul_self_eq_zero.mp h22)
+  have n2 : (2 : ZMod p) ≠ 0 := fun h => hsmall 2 (Or.inl rfl)
+    ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)))
+  have n3 : (3 : ZMod p) ≠ 0 := fun h => hsmall 3 (Or.inr rfl)
+    ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp ((ZMod.natCast_eq_zero_iff 3 p).mp (by exact_mod_cast h)))
+  have n4 : (4 : ZMod p) ≠ 0 := fun h => n2 (mul_self_eq_zero.mp (by rw [← h]; norm_num))
   set A : ZMod p → ℝ := fun x => if x ∈ E then (1 : ℝ) else 0 with hA
   have hA1 : ∀ x, |A x| ≤ 1 := by
     intro x
     simp only [hA]
     split_ifs <;> simp
-  have hone : ∀ x : ZMod p, |(fun _ : ZMod p => (1:ℝ)) x| ≤ 1 := fun x => by simp
+  have hone : ∀ x : ZMod p, |(fun _ : ZMod p => (1:ℝ)) x| ≤ 1 := fun _ => by norm_num
   have hsumA : ∑ x, A x = c := by
     simp [hA, hc]
   have hAAAA : L4 A A A A A = c := by
