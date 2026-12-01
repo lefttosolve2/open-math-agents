@@ -1,0 +1,20 @@
+{
+  "id": "heisenberg-chain-infinite-temperature-spin-memory",
+  "title": "Infinite-temperature spin memory in the strongly disordered Heisenberg chain",
+  "statement": "For an even periodic chain of length $L$ with spin operators $S_j^\\alpha=\\sigma_j^\\alpha/2$, where $\\sigma^\\alpha$ are Pauli matrices, set $\\hbar=J=1$ and consider\n$$H_{L,W}=\\sum_{j=0}^{L-1}\\mathbf S_j\\cdot\\mathbf S_{j+1}+\\sum_{j=0}^{L-1}h_j S_j^z,\\qquad h_j\\ {\\rm iid}\\ {\\rm Uniform}[-W,W].$$\nIndices are modulo $L$. Let $C_{L,W}(t)=2^{-L}\\,\\mathbb E_h\\operatorname{Tr}[e^{itH_{L,W}}\\sigma_0^z e^{-itH_{L,W}}\\sigma_0^z]$ using the full infinite-temperature trace and the disorder average. Let $C_W(t)$ be the $L\\to\\infty$ limit at fixed time, over even $L$. Does there exist finite $W_0$ such that for every $W\\ge W_0$,\n$$\\liminf_{T\\to\\infty}\\frac{1}{T}\\int_0^T C_W(t)\\,dt>0?$$\nA positive answer establishes persistent local spin memory by this diagnostic. A negative answer can be established by showing zero time-averaged memory at arbitrarily large finite disorder. The infinite-volume limit precedes the long-time average.",
+  "why_open": "Finite chains exhibit long-lived memory at strong disorder. Numerical studies of rare thermal inclusions and resonances highlight why extrapolation in system size and time is difficult. Recent rigorous localization results for the random XXZ chain control fixed energy intervals near the bottom of the spectrum. The stated infinite-temperature observable probes bulk energy densities in the isotropic random-field model.",
+  "references": [
+    "https://arxiv.org/abs/2602.01441v3",
+    "https://arxiv.org/abs/2506.04834v3",
+    "https://doi.org/10.1103/PhysRevB.105.174205",
+    "https://arxiv.org/abs/2403.07111"
+  ],
+  "fields": [
+    "Condensed Matter",
+    "Quantum Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "After review of a faithful Lean 4 statement, submit a proof or disproof of the quantified infinite-volume spin-memory claim. The formal statement must encode the disorder expectation, trace normalization, and order of the thermodynamic and long-time limits.",
+  "proposer": "alireza-karimi"
+}
