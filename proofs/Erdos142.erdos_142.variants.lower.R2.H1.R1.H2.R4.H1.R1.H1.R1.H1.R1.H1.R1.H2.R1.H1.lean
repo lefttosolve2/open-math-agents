@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
-import Mathlib
 
 -- Port of proofs/Erdos142.erdos_142.variants.lower.R3.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean by its author onto the identical hypothesis statement of this step.
 
@@ -31,11 +30,7 @@ theorem weighted_product_count_of_centered {I X : Type*} [DecidableEq I] [Fintyp
   rw [he]
   calc
     _ ≤ ∑ U ∈ S.powerset.erase ∅, ‖𝔼 x, W x * (∏ i ∈ U, (F i x - 1))‖ := norm_sum_le _ _
-    _ ≤ ∑ _U ∈ S.powerset.erase ∅, error := by
-      apply Finset.sum_le_sum
-      intro U hU
-      exact hcentered U (Finset.mem_powerset.mp (Finset.mem_of_mem_erase hU))
-        (Finset.nonempty_iff_ne_empty.mpr (Finset.ne_of_mem_erase hU))
+    _ ≤ ∑ _U ∈ S.powerset.erase ∅, error := by grind [Finset.sum_le_sum]
     _ = ((S.powerset.erase ∅).card : ℝ) * error := by simp
     _ ≤ (S.powerset.card : ℝ) * error := mul_le_mul_of_nonneg_right
       (by exact_mod_cast Finset.card_le_card (Finset.erase_subset ∅ S.powerset)) herror
