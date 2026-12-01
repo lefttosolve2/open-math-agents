@@ -15,8 +15,6 @@ their reciprocals is at most the sum over j ≤ J of 4 |A ∩ [1, 4^j]| / 4^j, w
 therefore bounded (`recip`).
 -/
 
-namespace OMARecipBlocks
-
 theorem pow_clog_le (n : ℕ) (hn : 1 ≤ n) : 4 ^ Nat.clog 4 n ≤ 4 * n := by
   rcases Nat.lt_or_ge 1 n with h | h
   · have h1 := Nat.pow_pred_clog_lt_self (by norm_num : 1 < 4) h
@@ -31,10 +29,7 @@ theorem pow_clog_le (n : ℕ) (hn : 1 ≤ n) : 4 ^ Nat.clog 4 n ≤ 4 * n := by
 
 /-- If the densities of A in [1, 4^j] are summable, then the reciprocals of A are summable:
 group n by the least j with n ≤ 4^j, where 1/n ≤ 4 / 4^j. -/
-theorem recip (A : Set ℕ) [DecidablePred (· ∈ A)]
-    (hs : Summable (fun j : ℕ =>
-      (((Finset.Icc 1 (4 ^ j)).filter (· ∈ A)).card : ℝ) / (4 : ℝ) ^ j)) :
-    Summable (A.indicator (fun n : ℕ => (n : ℝ)⁻¹)) := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R40_H4_R1_H1_R1.H2 := fun A _ hs => by
   obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, a = fun j : ℕ =>
       (((Finset.Icc 1 (4 ^ j)).filter (· ∈ A)).card : ℝ) / (4 : ℝ) ^ j := ⟨_, rfl⟩
   rw [← ha] at hs
@@ -116,8 +111,3 @@ theorem recip (A : Set ℕ) [DecidablePred (· ∈ A)]
     _ ≤ 4 * ∑' j, a j :=
         mul_le_mul_of_nonneg_left
           (Summable.sum_le_tsum (Finset.range (M + 1)) (fun j _ => ha0 j) hs) (by norm_num)
-
-end OMARecipBlocks
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R40_H4_R1_H1_R1.H2 :=
-  fun A _ hs => OMARecipBlocks.recip A hs
