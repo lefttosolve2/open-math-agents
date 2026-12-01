@@ -49,6 +49,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '150' }}
           APPLY: ${{ github.event_name == 'schedule' && 'true' || inputs.apply }}
         run: |
+          set -o pipefail
           args=(--base base --limit "$LIMIT" --no-comment --source git --closed-cache sweep-closed.tsv)
           [[ "$APPLY" == true ]] && args+=(--apply)
           python3 -I base/tools/sweep_dead.py "${args[@]}" | tee sweep-report.txt

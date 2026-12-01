@@ -17,6 +17,21 @@ trap 'tick end; echo "Tphases=${TL# }"' EXIT
 # Comments and labels go through REST: the GraphQL budget of GITHUB_TOKEN (about 1,000 points an hour for the whole
 # repository) is kept for the merge itself.
 comment() { gh api "repos/$REPO/issues/$PR/comments" -f body="$1" >/dev/null; }
+terminal_enabled() {
+  [[ -n ${GITHUB_WORKSPACE:-} && -r $GITHUB_WORKSPACE/base/.github/merger-terminal-closures ]] && python3 -I -c '
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1] + "/base/tools")
+from terminal_reviews import control
+setting = control(Path(sys.argv[1]))
+sys.exit(0 if setting and setting[0] == "use" else 1)' "$GITHUB_WORKSPACE"
+}
+queue_terminal() {
+  touch terminal-retry.flag
+  python3 -I base/tools/terminal_reviews.py enqueue "$GITHUB_WORKSPACE" pr.json "$HEAD_SHA" "$1" "$2" "$RUN_URL"
+  rm -f terminal-retry.flag
+  echo "REJECTED ($1): queued for automatic closure"
+}
 comment_gate() {  # one rejection comment per 8 seconds for all the merger's slots
   local G=/tmp/oma-comment-gate L N; exec 6> "$G.lock"; flock -w 5 6 || return 1
   L=$(cat "$G" 2>/dev/null || echo 0); N=$(date -u +%s)
@@ -327,7 +342,7 @@ writer_admission_mode() {
   case "$mode" in
     shadow) [[ -z $width ]] || return 1 ;;
     use)
-      [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 && ${width:-32} =~ ^(32|48|64)$ ]] &&
+      [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 && ${width:-32} =~ ^(32|48|64|128|256|300|384)$ ]] &&
         read -r grant < "$GITHUB_WORKSPACE/writer-publisher-ready" &&
         [[ $grant =~ ^[1-9][0-9]{9}$ ]] && (( now < grant )) || return 1 ;;
     *) return 1 ;;
@@ -432,7 +447,7 @@ case "$VERDICT" in
         exit 1
       else
         status=$(python3 -I base/tools/writer_admission.py offer "$PWD" "$OMA_ORDER_ROW" "$PR" "$HEAD_SHA" \
-                   "$FPATH" "$MODE" "${RELINT:-/tmp/relint.json}" 128) || exit 1
+                   "$FPATH" "$MODE" "${RELINT:-/tmp/relint.json}" 512) || exit 1
         case "$status" in
           acknowledged|conflict) touch writer-pending.flag; tick admissionpending; exit 0 ;;
           merged) tick admissionmerged; exit 0 ;;
@@ -574,9 +589,11 @@ case "$VERDICT" in
         fi
       elif [ "$GMRC" = 2 ] && grep -q "not shorter" git_merge.log; then
         printf 'a shorter proof was merged first\n' > reason.txt
+        if terminal_enabled; then queue_terminal superseded "$(cat reason.txt)"; exit 0; fi
         comment "Not merged: a proof of \`$PID\` at least as short was merged on main meanwhile (the shortest-proof rule is checked again when merging). This pull request can never merge: please close it. Every open pull request costs GitHub work on every merge, for everyone."
       elif [ "$GMRC" = 2 ] || { [ "$MODE" = new ] && gh api "repos/$REPO/contents/$FPATH?ref=main" >/dev/null 2>&1; }; then
         printf 'already on main: another proof of this problem was merged first\n' > reason.txt
+        if terminal_enabled; then queue_terminal superseded "$(cat reason.txt)"; exit 0; fi
         comment "Not merged: \`$FPATH\` is already on main (someone else's proof was merged first). This pull request can never merge: please close it. Every open pull request costs GitHub work on every merge, for everyone."
       elif [ "${REMERGE:-0}" -lt 6 ]; then
         # a refused merge is retried by the merger a few minutes later (the check itself is not re-run)
@@ -587,6 +604,7 @@ case "$VERDICT" in
       fi
     } ;;
   rejected) printf '%s\n' "$REASON" > reason.txt   # for the merger: the submission status on the site
+    if terminal_enabled; then queue_terminal rejected "$REASON"; exit 0; fi
     if [[ $PREFILED == 1 ]]; then
       # Final: labelled (the decision follows the pull request, not the head), explained once, closed.
       gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=$PREFILED_LABEL" >/dev/null 2>&1 || true

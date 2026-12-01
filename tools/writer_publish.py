@@ -108,7 +108,7 @@ def inputs_match(repo, main, row):
 def prepare(repo, github_repo, tips, rows, read, turn_clear, titles, scratch, returned=None):
     """Plan an independently checked chain. Keep excluded rows available."""
     main = tips[MAIN]
-    if (not 1 <= len(rows) <= 64 or git(repo, 'rev-parse', 'HEAD') != main
+    if (not 1 <= len(rows) <= 384 or git(repo, 'rev-parse', 'HEAD') != main
             or git(repo, 'status', '--porcelain', '--', 'tools', 'data', 'content/proposals',
                    'proofs', 'statements', 'reductions')):
         raise ValueError('publisher requires a clean checkout of the proposed main tip')
@@ -245,7 +245,7 @@ def control(root, deadline):
     except (FileNotFoundError, ValueError):
         return None
     cap = width[0] if width else '32'
-    if (mode != 'use' or order != 'use' or len(width) > 1 or cap not in ('32', '48', '64')
+    if (mode != 'use' or order != 'use' or len(width) > 1 or cap not in ('32', '48', '64', '128', '256', '300', '384')
             or not re.fullmatch(r'[1-9][0-9]?', slots)
             or not all(re.fullmatch(r'[1-9][0-9]{9}', stamp) for stamp in (expiry, order_end))):
         return None
@@ -437,6 +437,8 @@ class Publisher:
         if paused:
             return
         width, until = config
+        if width > 64 and store('SELECT merger_handoff.max_batch_width();') != '384':
+            raise RuntimeError('large batches require migration 029')
         if self.owner and self.owner != tips[OWNER]:
             raise RuntimeError('publisher lost ownership')
         if self.owner is None:

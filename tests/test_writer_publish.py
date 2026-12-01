@@ -163,6 +163,18 @@ class PublisherTest(unittest.TestCase):
                                             self.read, lambda row: True))
         store.assert_not_called()
 
+    def test_large_batch_controls_are_bounded_and_expiring(self):
+        _, _, deadline = self.setup_handoff()
+        control = self.repo / '.github/merger-dedicated-writer'
+        for width in (64, 128, 256, 300, 384):
+            control.write_text(f'use 8 {deadline} {width}\n')
+            self.assertEqual(writer.control(self.root, deadline), (width, deadline))
+        for width in (0, 65, 385, 1000):
+            control.write_text(f'use 8 {deadline} {width}\n')
+            self.assertIsNone(writer.control(self.root, deadline))
+        control.write_text('use 8 1000000000 300\n')
+        self.assertIsNone(writer.control(self.root, deadline))
+
     def test_ordinary_turn_blocks_only_its_own_file(self):
         _, order, _ = self.setup_handoff()
         older = order / '0001.lock'

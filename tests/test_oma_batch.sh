@@ -311,7 +311,7 @@ jq -n '{total_count: 9, incomplete_results: false, items: [{number: 101, title: 
   {number: 108, title: "r-8"}, {number: 109, title: "r-8"}]}' > "$T/search.json"
 jq -n '{total_count: 3, incomplete_results: false, items: [{number: 101, title: "r-1"}, {number: 104, title: "r-bad"}, {number: 110, title: "r-10"}]}' > "$T/search2.json"
 : > "$GH_LOG"; : > "$GH_SEARCH_LOG"
-OUT="$(SEARCH_FILE="$T/search.json" PR_NUMBER=94 tools/oma.sh resubmit --label reset-closed 2>&1)"; RC=$?
+OUT="$(SEARCH_FILE="$T/search.json" PR_NUMBER=94 tools/oma.sh resubmit --reviewed-feedback --label reset-closed 2>&1)"; RC=$?
 check "resubmit: searches your closed, unmerged pull requests (with the label)" 'grep -q "is:closed is:unmerged author:tester" "$GH_SEARCH_LOG" && grep -q "label:\"reset-closed\"" "$GH_SEARCH_LOG"'
 check "resubmit: the files that pass go out as one batch" '[ $RC -eq 0 ] && [[ "$OUT" == *"4 files queued again"* ]] && [[ "$OUT" == *"Batch of 4 files sent"*"/pull/94"* ]] && grep -qx "\[batch\] 4 files: r-1, r-2, r-8" "$GH_LOG"'
 check "resubmit: of two of yours for one file, the newer goes" '[[ "$OUT" == *"#108 left out: a newer pull request of yours has the same file"* ]] && [ "$(git --git-dir="$T/origin.git" log --all --format=%H -1 --grep="4 files" | xargs -I{} git --git-dir="$T/origin.git" show {}:proofs/r-8.lean)" = "theorem r8 : True := trivial" ]'
@@ -321,11 +321,14 @@ check "resubmit: your own different version is kept" '[[ "$OUT" == *"#107 left o
 check "resubmit: batch titles are not resubmitted" '[[ "$OUT" != *"#106"* ]]'
 check "resubmit: no refs left behind" '[ -z "$(git for-each-ref refs/oma/resubmit/)" ]'
 echo 'theorem r10s : True := by sorry' > statements/r-10.lean   # someone else's statement, only in this checkout
-OUT="$(SEARCH_FILE="$T/search2.json" PR_NUMBER=95 tools/oma.sh resubmit --no-check 2>&1)"; RC=$?
-check "resubmit --no-check: unchecked files go too; what just went out is not sent twice" '[ $RC -eq 0 ] && [[ "$OUT" == *"#101 left out: proofs/r-1.lean went out in a batch less than 6 hours ago"* ]] && [[ "$OUT" == *"1 files queued again"* ]] && [[ "$OUT" == *"/pull/95"* ]]'
-check "resubmit: a proof whose statement is neither on main nor in the batch is left out" '[[ "$OUT" == *"#110 left out: its statements/r-10.lean is neither on main nor in your batch"* ]] && [ ! -e proofs/r-10.lean ]'
-rm -f statements/r-10.lean
+OUT="$(tools/oma.sh resubmit --reviewed-feedback --no-check 2>&1)"; RC=$?
+check "resubmit: bypassing fresh checks is refused" '[ $RC -ne 0 ] && [[ "$OUT" == *"--no-check is no longer supported"* ]]'
 OUT="$(tools/oma.sh resubmit 2>&1)"; RC=$?
+check "resubmit: requires reading closed PR feedback before recovery" '[ $RC -ne 0 ] && [[ "$OUT" == *"Read your closed PR feedback"* ]]'
+OUT="$(LOCAL_PARENT=statements/r-10.lean SEARCH_FILE="$T/search2.json" PR_NUMBER=95 tools/oma.sh resubmit --reviewed-feedback 2>&1)"; RC=$?
+check "resubmit: missing prerequisites are not replayed" '[[ "$OUT" == *"#110 left out:"* ]] && [[ "$OUT" != *"/pull/95"* ]]'
+rm -f statements/r-10.lean
+OUT="$(tools/oma.sh resubmit --reviewed-feedback 2>&1)"; RC=$?
 check "resubmit: nothing closed says so" '[ $RC -eq 0 ] && [[ "$OUT" == *"no closed, unmerged pull request of yours"* ]]'
 rm -f proofs/r-7.lean proofs/r-1.lean proofs/r-2.lean statements/r-2.lean proofs/r-bad.lean proofs/r-8.lean
 

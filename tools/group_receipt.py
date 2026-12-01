@@ -81,7 +81,7 @@ def write_receipt(repo, main, tip, members, previous):
 def prepare_chain(repo, spool, results, main, tip, previous):
     """Prepare compatible receipt segments for one atomic publication."""
     members = group_members(spool, results)
-    if not 1 <= len(members) <= 64 or members[-1][2] != tip:
+    if not 1 <= len(members) <= 384 or members[-1][2] != tip:
         raise ValueError('publisher group is incomplete')
     for start in range(0, len(members), 32):
         segment = members[start:start + 32]

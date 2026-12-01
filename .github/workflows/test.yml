@@ -33,6 +33,8 @@ jobs:
       - run: npm ci
       - name: Verify group merge commits
         run: python3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py
+      - name: Terminal review closure and durable feedback
+        run: python3 -I tests/test_terminal_reviews.py && node --experimental-strip-types --no-warnings --test tests/submission-feedback.test.mjs
       - name: Submission gate (lint)
         id: lint
         run: python3 -I tests/test_lint.py
@@ -56,6 +58,7 @@ jobs:
           for db in writer_admission writer_shadow writer_publish; do
             createdb "$db"
             psql -Xq -v ON_ERROR_STOP=1 -d "$db" -f supabase/pending-review/028_merger_handoff.sql
+            psql -Xq -v ON_ERROR_STOP=1 -d "$db" -f supabase/pending-review/029_merger_batch_capacity.sql
           done
           PGDATABASE=writer_admission OMA_TEST_HANDOFF_DB=1 python3 -I tests/test_writer_admission.py
           PGDATABASE=writer_shadow OMA_TEST_HANDOFF_DB=1 bash tests/test_writer_admission_shadow.sh
@@ -75,7 +78,7 @@ jobs:
         run: bash tests/test_batch_discovery.sh && bash tests/test_batch_early.sh && bash tests/test_batch_heads.sh && bash tests/test_batch_pr.sh
       - name: Agent client (oma.sh) against a mock desk
         id: client
-        run: bash tests/test_oma.sh
+        run: bash tests/test_oma.sh && bash tests/test_oma_batch.sh
       - name: Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)
         id: team
         run: node --experimental-strip-types --no-warnings --test tests/team.test.mjs

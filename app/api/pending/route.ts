@@ -146,6 +146,7 @@ export async function GET(req: Request) {
       handle,
       asOf: list?.at ?? null,
       openRejections: openRejectionsUrl,
+      feedbackHistory: `/api/submission-feedback?handle=${handle}`,
       queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened; waits are estimates at the pace of the last hour (perHour verdicts)." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),

@@ -329,12 +329,15 @@ state_save() {
   if [[ -e "$ROOT/credit_backfill.state" ]]; then cp "$ROOT/credit_backfill.state" "$D/credit_backfill.state" || return 1
   else : > "$D/credit_backfill.state" || return 1; fi
   date -u +%s > "$D/saved" || return 1
+  python3 -I "$ROOT/base/tools/terminal_reviews.py" snapshot "$ROOT" "$D/terminal-reviews.json" || return 1
+  if [[ -f "$ROOT/terminal-clock.json" ]]; then cp "$ROOT/terminal-clock.json" "$D/terminal-clock.json" || return 1
+  else printf '{}' > "$D/terminal-clock.json"; fi
   tail -n 400 "$ROOT/vlog.txt" > "$D/vlog.txt" 2>/dev/null || : > "$D/vlog.txt"
   { tail -n 40 "$ROOT/merger_out.txt" 2>/dev/null; } > "$D/status.txt"
   if [[ -f "$ROOT/writer-decisions.log" ]]; then
     tail -n 2048 "$ROOT/writer-decisions.log" > "$D/writer-decisions.log" || return 1
   else : > "$D/writer-decisions.log" || return 1; fi
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt writer-decisions.log; do
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv saved vlog.txt status.txt writer-decisions.log terminal-reviews.json terminal-clock.json; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
   timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
@@ -357,11 +360,15 @@ state_load() {  # a new merger (not a restart in place): what the previous one l
   [ $(( $(date -u +%s) - S )) -lt 43200 ] || { echo "merger: saved state too old, ignored"; return 0; }
   D=$(mktemp -d "$ROOT/state-load.XXXXXXXX") || return 1
   files=$($G ls-tree --name-only "$ref") || return 1
-  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv writer-decisions.log; do
+  for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv writer-decisions.log terminal-reviews.json terminal-clock.json; do
     if grep -Fqx "$F" <<< "$files"; then $G show "$ref:$F" > "$D/$F" || return 1
     elif [[ $F == queue.tsv || $F == done.list ]]; then return 1
     else : > "$D/$F" || return 1; fi   # older checkpoints predate some of the retry files
   done
+  if [[ -s "$D/terminal-reviews.json" ]]; then
+    python3 -I "$ROOT/base/tools/terminal_reviews.py" restore "$ROOT" "$D/terminal-reviews.json" || return 1
+  fi
+  if [[ -s "$D/terminal-clock.json" ]]; then cp "$D/terminal-clock.json" "$ROOT/terminal-clock.json" || return 1; fi
   if [[ -s "$D/writer-turns.tsv" ]]; then
     python3 -I "$ROOT/base/tools/merger_turn.py" restore-writer "$D/writer-turns.tsv" "$ROOT/writer-turns" || return 1
   fi
@@ -658,6 +665,9 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
     '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}}' > pending_post.json || return 1
+  if [[ -r "$ROOT/base/.github/merger-terminal-closures" ]]; then
+    python3 -I "$ROOT/base/tools/terminal_reviews.py" import-pending "$ROOT" open_states.json "https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID" || return 1
+  fi
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
@@ -759,6 +769,11 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   ( cd "$W" && VERDICT_MODE="$MODE" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
       timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
+  if [[ -e "$W/terminal-retry.flag" ]]; then
+    ORDER_RETRY=1
+    echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: terminal outbox write failed, review retained" >> "$ROOT/vlog.txt"
+    return 0
+  fi
   # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)
   if declare -F github_backoff_record >/dev/null; then github_backoff_record "$RC" "$W/log.txt" || true; fi
   SUM="#$PR run $ID.$ATT: ${VT}s ${STEP_NOTE}$(grep -m1 'group commit:' "$W/git_merge.log" 2>/dev/null | sed -E 's/ in one push \([0-9a-f]+\)//') $(grep -m1 -oE '^T[a-z_]+=[0-9 a-z_=]+' "$W/log.txt" 2>/dev/null)exit $RC $(grep -m1 -oiE 'merged by git|comment deferred|without a comment|skip: stale|rate limit|ACCEPTED|REJECTED|FAULT|already on main|not into main|secondary' "$W/log.txt" || true)"
@@ -1130,10 +1145,17 @@ pending_poll() {
     if publish_pending; then sleep 900; else sleep 180; fi
   done
 }
+terminal_poll() {
+  while (( $(date -u +%s) < END )); do
+    timeout -k 3 180 flock -n "$ROOT/terminal-drain.lock" python3 -I "$ROOT/base/tools/terminal_reviews.py" drain "$ROOT" >> "$ROOT/merger_out.txt" 2>&1 || true
+    sleep 5
+  done
+}
+terminal_poll & TNPID=$!
 pending_poll & PNPID=$!
 fast_poll & FPID=$!
 slow_poll & SPPID=$!
-stop_pollers() { kill "$FPID" "$SPPID" "$PNPID" 2>/dev/null; wait "$FPID" "$SPPID" "$PNPID" 2>/dev/null; }
+stop_pollers() { kill "$FPID" "$SPPID" "$PNPID" "$TNPID" 2>/dev/null; wait "$FPID" "$SPPID" "$PNPID" "$TNPID" 2>/dev/null; }
 mapfile -t QL < <(awk 'NF' queue.tsv); QI=0; LAST_MERGE=0; LAST_QSAVE=0
 while [ "$(date -u +%s)" -lt "$END" ]; do
   NOW=$(date -u +%s)

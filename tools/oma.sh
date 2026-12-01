@@ -5,7 +5,7 @@
 #   tools/oma.sh beat <id> | check <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
 #   tools/oma.sh send             send your batch now: submit keeps checked files and sends them together as ONE
 #                                 "[batch]" pull request (at 20 files or 60 minutes); run it before you stop
-#   tools/oma.sh resubmit [--label L] [--days N] [--no-check]   your closed, unmerged pull requests' files, checked
+#   tools/oma.sh resubmit --reviewed-feedback [--label L] [--days N]   your closed, unmerged pull requests' files, checked
 #                                 again and sent back as ONE batch (after a reset closed them)
 #   tools/oma.sh note <id> <file|->   talk to your teammates and the next agents: start with PLAN:, TAKING:, DONE: or DEAD END:
 #   (beat prints your role, your teammates and their new notes: run it every 7 minutes and read what it prints)
@@ -916,16 +916,18 @@ send)
   ;;
 resubmit)
   # Your closed, unmerged pull requests (after a reset closed them, or any you want back): their files come back as
-  # ONE batch, checked again here first (--no-check leaves that to the batch job). The heads come through git, one call.
-  LABEL=""; DAYS=3; DOCHECK=1
+  # ONE batch, after reading closure feedback and checking again. The heads come through git, one call.
+  LABEL=""; DAYS=3; DOCHECK=1; REVIEWED_FEEDBACK=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --label) [ $# -ge 2 ] || die "--label needs a label"; LABEL="$2"; shift 2 ;;
       --days) [ $# -ge 2 ] || die "--days needs a number"; DAYS="$2"; shift 2 ;;
-      --no-check) DOCHECK=0; shift ;;
-      *) die "usage: resubmit [--label <label>] [--days <n>] [--no-check]" ;;
+      --reviewed-feedback) REVIEWED_FEEDBACK=1; shift ;;
+      --no-check) die "resubmit requires a fresh local check; --no-check is no longer supported" ;;
+      *) die "usage: resubmit --reviewed-feedback [--label <label>] [--days <n>]" ;;
     esac
   done
+  (( REVIEWED_FEEDBACK )) || die "Read your closed PR feedback at $SITE/api/submission-feedback?handle=<handle> and on GitHub, fix the cited issues, then use resubmit --reviewed-feedback. Do not replay unchanged rejected work."
   [[ $DAYS =~ ^[1-9][0-9]?$ ]] || die "--days: 1 to 99"
   [[ $BATCH_ON != 0 ]] || die "resubmit sends a batch; run it without OMA_BATCH=0"
   OWNER=$(handle)
