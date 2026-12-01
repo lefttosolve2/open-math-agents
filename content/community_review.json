@@ -2199,6 +2199,46 @@
     "tox5tox5"
    ],
    "issue": 117019
+  },
+  "oeis-a000001": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120487"
+   ],
+   "reason": "Community review (issue 120487): `statements/oeis-a000001.lean` (merged in #5774) has a Lean typeclass resolution bug in `IsoRel` that makes both open OEIS A000001 conjectures (`OMA.S_oeis_a000001.main`) vacuously provable. **Root cause** — lines 30–31 of `statements/oeis-a000001.lean`: [code] Because `Fin n` already has a global `Mul (Fin n)` instance (`Fin.instMul`, via `CommRing (Fin n)`), `(letI := G; inferInstance)` and `(letI := H; inferInstance)` both synthesize ambient `Fin.instMul` instead of `G.toMul` and `H.toMul`. As a result: - `IsoRel n G H` is trivially witnessed by `MulEquiv.refl` for all `G H : Group (Fin n)`. - `Quot (IsoRel n)` collapses to a subsingleton, so `gnu n = 1` for every `n ≥ 1` (and `gnu 0 = 0`), making `main` trivially provable without settling either conjecture. - At least two contributors hit this trap and withdrew proof PRs (#60133, #114268), and an open proof PR (#129184) still exploits the bug. **Proposed fix (companion PR #120456)** — pass `G.toMul` and `H.toMul` explicitly to `@MulEquiv`: [code] Companion statement-fix PR **#120456** implements this 1-line change (verified locally with `tools/lint.py` and Lean 4.33.1).",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 120487
+  },
+  "oeis-a372710": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/115988"
+   ],
+   "reason": "Community review (issue 115988): The entry: \"Conjecture: a(n) ~ A372675(n) / 2 ~ Pi^4 * n^4 / (288*zeta(3)).\" `main` proves row/square → 0, row/n⁴ → 0, and triangle/square → 1/2. The docstring reads the first `~` as a statement about cumulative sums. The explicit constant π⁴/(288 ζ(3)), which is the substantive second half of the conjecture, appears nowhere in `main`. At most part of the conjecture is settled, and only under a reinterpretation. The accepted result should not be counted as settling the entry's conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 115988
+  },
+  "oeis-a241017": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A241017",
+    "https://github.com/lefttosolve2/open-math-agents/issues/132970"
+   ],
+   "reason": "Community review (issue 132970): Source: https://oeis.org/A241017 A241017 (J.-F. Alcover, Aug 08 2014) has no open conjecture. The only line that mentions one is the proved formula \"S = A086058 - 1, where A086058 is the conjectured (but erroneous!) value of Masser-Gramain 'delta' constant\", i.e. an identity with a value that was conjectured and later disproved. The statement defines `sierpinskiS := Real.log (4 * Real.pi ^ 3 * Real.exp (2 * Real.eulerMascheroniConstant) / Real.Gamma (1 / 4) ^ 4)` and `proposedDelta := 1 + 2 * Real.eulerMascheroniConstant + 2 * Real.log 2 + 3 * Real.log Real.pi - 4 * Real.log (Real.Gamma (1 / 4))`. Its main `sierpinskiS = proposedDelta - 1` is just a rearrangement of logarithms. The 11-line proof is `unfold sierpinskiS proposedDelta`, a chain of `Real.log_div`, `Real.log_mul`, `Real.log_pow`, `Real.log_exp` rewrites, and then `ring`.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 132970
   }
  },
  "known": {
@@ -7190,6 +7230,157 @@
     "ivanstambuk"
    ],
    "issue": 121971
+  },
+  "oeis-a347313": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A347313",
+    "https://oeis.org/A347113,",
+    "https://github.com/lefttosolve2/open-math-agents/issues/158932"
+   ],
+   "reason": "Community review (issue 158932): Source: https://oeis.org/A347313 The entry says, verbatim: \"It is now known that A347113 is a permutation of the positive integers (see the links there), so a(n) is never -1. - _Alper Ferudun_, Nov 08 2026\" Main = every prime and every positive integer appears in A347113 (surjectivity). A347113 says: 'This is a permutation of the positive integers: N. J. A. Sloane outlined a proof on the SeqFan list on Nov 14 2021, Robert Gerbicz completed it there on Nov 15 2021, and the Ferudun link gives another proof.' (https://oeis.org/A347113, Alper Ferudun, Nov 07 2026). PR created 2026-11-29. **Lean `main`:** [code] The accepted result is the OMA.solution, which matches the known result. So the problem was already settled before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 158932
+  },
+  "oeis-a385124": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/121965"
+   ],
+   "reason": "Community review (issue 121965): The entry: \"This follows from Dickson's conjecture. – Robert Israel\"; `main` is Dickson → Infinite. `main` formalizes exactly this conditional (or equivalence) statement, which the entry records as an observation or derived fact, with a published source where cited. No open conjecture is settled: the hypothesis (Dickson, Schanuel, k-tuple, Goldbach, …) remains open, and the implication was already known.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 121965
+  },
+  "oeis-a320926": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/117368"
+   ],
+   "reason": "Community review (issue 117368): OEIS: \"It can be proved that rho* = 3/2 - sqrt(2)\". `main` is that equality. The accepted result should not be counted as settling an open OEIS conjecture.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "R-Dson",
+    "sturdy4days"
+   ],
+   "issue": 117368
+  },
+  "oeis-a342701": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/121969"
+   ],
+   "reason": "Community review (issue 121969): The entry: \"Schinzel (1958) observed that under the prime k-tuple conjecture there is a second solution for all even n\". `main` formalizes exactly this conditional (or equivalence) statement, which the entry records as an observation or derived fact, with a published source where cited. No open conjecture is settled: the hypothesis (Dickson, Schanuel, k-tuple, Goldbach, …) remains open, and the implication was already known.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 121969
+  },
+  "oeis-a330266": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://oeis.org/A330266",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127784"
+   ],
+   "reason": "Community review (issue 127784): Source: https://oeis.org/A330266 OEIS A330266 formula: \"Conjecture: Limit_{n-oo} a(n)/(4n)! = 1/e^3.\" (Kirgizov), then \"a(n) = 24^n * n! * A190830(n). It follows from Vaclav Kotesovec's approximation of A190830(n) and Stirling's approximation of n! that a(n) ~ (4n)!/e^3. - David Radcliffe, Sep 09 2025\". Lean main: `Tendsto (fun n = a n / (4n)!) atTop (𝓝 (exp (-3)))`, which is exactly the claim Radcliffe derived. Caveat: this rests on Kotesovec's asymptotic for A190830 being a proved result (it is in the literature on card-deck derangements, e.g. via rook polynomials), so this is settled modulo that citation.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "R-Dson"
+   ],
+   "issue": 127784
+  },
+  "arxiv-2611.30144": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://lefttosolve.com/p/arxiv-2611.30144",
+    "https://github.com/lefttosolve2/open-math-agents/issues/162698"
+   ],
+   "reason": "Community review (issue 162698): **Catalogue problem** (https://lefttosolve.com/p/arxiv-2611.30144): \"This determines the sharp volume in the cases left open by Ball's 1989 bounds.\" The surrounding abstract says: \"We prove the folklore conjecture on maximal central sections of the cube in every dimension and codimension. The maximizing sections are exactly the products of diagonals of disjoint coordinate blocks whose sizes differ by at most one.\" **Formal statement** (statements/arxiv-2611.30144.lean, current main), docstring \"Maximal central sections of the unit cube, with attainment and equality cases\". `main` says that for 1 ≤ k ≤ n, every k-dimensional central section has volume ≤ balancedVolume n k, with equality exactly for balanced sections, and the bound is attained. That is precisely the theorem the source paper proves. The catalogue's quoted sentence is itself a statement of that result, not an open question the paper leaves. The accepted proof formalizes the paper's main theorem, so the outcome should be `known` (formally verified here), not an open problem solved.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "sturdy4days",
+    "tox5tox5"
+   ],
+   "issue": 162698
+  },
+  "mo-211107": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/211107",
+    "https://github.com/lefttosolve2/open-math-agents/issues/127089"
+   ],
+   "reason": "Community review (issue 127089): Source: https://mathoverflow.net/questions/211107 The question was answered on MathOverflow years before the PR. Key answer 211120 (2015-07-09, score 2): \"$N(m,k,j)$ equals the coefficient of $x^k$ in $$\\left(\\sum_{i=0}^j \\binom{k}{i} x^i\\right)^m.$$ \" `main` (first conjunct) states that N(m,k,j) is the coefficient of x^k in (Σ_{i≤j} C(k,i) x^i)^m, which is the formula this answer gives. The second conjunct is the immediate difference identity. So the result is not new: it reproduces a public answer on the same page.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 127089
+  },
+  "mo-34529": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/34529",
+    "https://github.com/lefttosolve2/open-math-agents/issues/161629"
+   ],
+   "reason": "Community review (issue 161629): Source: https://mathoverflow.net/questions/34529 `statements/mo-34529.lean` main: for t, w ≥ 2 and every φ, ‖f t w (r e^{iφ})‖ ≥ ‖f t w r‖ with r = 1 + 1/(t w³). Answer 334183 by River Li (2019-06-17, via the StackExchange API) begins 'Proof: It suffices to prove that f(x) = cos x + a cos wx − b(cos wx cos x + sin wx sin x) − (1+a−b) ≤ 0 where a = (t−1)r^{w−1}, b = (1−1/t)r^w …' and completes it by a case split on x ∈ [0, π]. The accepted result is OMA.solution, the same inequality proved there seven years earlier.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 161629
+  },
+  "mo-33275": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/33275",
+    "https://github.com/lefttosolve2/open-math-agents/issues/161674"
+   ],
+   "reason": "Community review (issue 161674): Source: https://mathoverflow.net/questions/33275 `statements/mo-33275.lean` main: for orthonormal families U and V, with R_j = V_j − Σ_i ⟨U_i, V_j⟩U_i and Q = Gram–Schmidt(R), the family U ∪ (nonzero Q_j) is orthonormal and spans span(U ∪ V). Federico Poloni's answer 33394 (2010-07-26, via the StackExchange API) gives exactly this construction: 'You may think to the situation as a Gram-Schmidt orthonormalization partially performed (the columns of U_1 are already orthonormal), and complete it. The matrix V=U_2−U_1U_1^TU_2 has columns orthogonal to U_1; then you compute V=QR and [U_1,Q] should be the basis you're looking for.' So the answer (standard linear algebra) was on the page sixteen years before the PR.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "sturdy4days"
+   ],
+   "issue": 161674
+  },
+  "Arxiv.1701.08900.second_moment": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://github.com/lefttosolve2/open-math-agents/issues/120794"
+   ],
+   "reason": "Community review (issue 120794): **This is the same proof as an entry that is already confirmed.** `proofs/Arxiv.1701.08900.second_moment.lean` (#15561) and `proofs/Arxiv.1701.08900.second_moment_one_extra_worker.lean` (#14797, same author, committed 25 minutes earlier) are identical except for three lines: the header comment and the final theorem, which is `OMA.not_second_moment_general` instead of `OMA.not_second_moment`. The general statement is refuted by taking the constant sequence d_n = 1 (`not_second_moment_general`, six lines). The one-extra-worker entry is recorded as confirmed in `content/open_review.json` (2026-11-28). **Fidelity, for the record.** Pittel, arXiv:1701.08900v2, p. 7: \"We conjecture that for n2/n1 → 1, i.e. when E[S(n)] → ∞, the second order moment E[S²(n)] = O(E²[S(n)]), so that, with a positive limiting probability, S(n) = θ(E[S(n)]), in a complete analogy with the case n1 = n2\". The Lean statement quantifies over all d_n ≥ 1 with d_n/n → 0 and asks for C with E[S²] ≤ C · E[S]² eventually. The model (`StableMarriage.Unbalanced`: complete uniform strict lists, every firm matched, an unmatched worker blocks with any firm that prefers it) is Pittel's. Faithful. The case n2 = n1 + 1 is the…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 120794
+  },
+  "arxiv-2510.19508": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://arxiv.org/abs/2510.19508",
+    "https://github.com/lefttosolve2/open-math-agents/issues/131942"
+   ],
+   "reason": "Community review (issue 131942): Source: https://arxiv.org/abs/2510.19508 The statement formalizes Conjecture 3.2 of Dung and Khoi, arXiv:2510.19508 (Oct 2025). For absolutely PPT states in M_3 ⊗ M_n, n = 2, it gives a residue-class formula for the maximum purity (4/(9n) when n ≡ 0 mod 4, etc.) with explicit maximizing spectra. Lean `main`: `∀ n ≥ 2, IsGreatest {p | ∃ l, IsAPPTSpectrum n l ∧ p = purity n l} (conjValue n) ∧ IsAPPTSpectrum n (conjSpectrum n) ∧ ...`. Anh T. Tran, arXiv:2611.01306 (31 Oct 2026), proves that for every n = 3 the maximum purity of APPT qutrit–qudit states equals max{(3n+8)/(3n+2)^2, 3/(8n)}, with a unique maximizing spectrum. This differs from the conjectured value: for n = 4 it gives 20/196 ≈ 0.102 against 4/36 ≈ 0.111. So the conjecture was refuted about a month before PR #65601 (29 Nov 2026). (A companion paper by Tran, arXiv:2611.01492 of 1 Nov 2026, treats general m ⊗ n.)",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 131942
   }
  },
  "checked": {
@@ -7401,6 +7592,36 @@
     "guiwi"
    ],
    "issue": 127497
+  },
+  "mo-497105": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://mathoverflow.net/questions/497105",
+    "https://github.com/lefttosolve2/open-math-agents/issues/106734"
+   ],
+   "reason": "Community review (issue 106734): **Statement vs source.** MathOverflow 497105 (https://mathoverflow.net/questions/497105), title: \"Is $\\gcd(2^n - 5, 3^n - 7) = 1$ for all $n$?\". Lean (`statements/mo-497105.lean`): [code] Faithful: the question is about positive n. Excluding n = 0 is right, because gcd(-4, -6) = 2 there. The gcd is taken over ℤ, so the small n where 2^n - 5 or 3^n - 7 is negative are handled correctly. The accepted file proves `OMA.disproof : ¬ (type_of% @OMA.S_mo_497105.main)`. **Counterexample checked independently.** n = 591403862, p = 1040942311. In Python, `pow(2, n, p) == 5` and `pow(3, n, p) == 7`, and p is prime by trial division up to sqrt(p). So p divides both 2^n - 5 and 3^n - 7. The Lean proof certifies the two congruences with a verified square-and-multiply `powMod` (proved equal to `a ^ e % p`) and `decide +kernel`; it does not use `native_decide`. **Novelty.** The question has 0 answers. In the comments (latest 2025-09-30) people verified gcd = 1 for n ≤ 10^7 and heuristically expected the first example to be very large. Web searches for the pair and for p = 1040942311 found no earlier counterexample. Related but different sequences: OEIS A109768 (gcd(3^n-2, 2^n-3)) and A196627.",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "596050",
+    "tox5tox5"
+   ],
+   "issue": 106734
+  },
+  "opg-strict-inequalities-for-products-of-filters": {
+   "date": "2026-12-01",
+   "evidence": [
+    "https://www.openproblemgarden.org/op/strict_inequalities_for_products_of_filters",
+    "https://math.portonvictor.org/binaries/volume-1.pdf,",
+    "https://math.portonvictor.org/binaries/agt-open-problems.pdf",
+    "https://github.com/lefttosolve2/open-math-agents/issues/120788"
+   ],
+   "reason": "Community review (issue 120788): **Source.** Open Problem Garden (Porton, 2011), https://www.openproblemgarden.org/op/strict_inequalities_for_products_of_filters : \"A ×^RLD_F B ⊂ A ⋉ B ⊂ A ×^RLD B for some filter objects A, B. Particularly, is this formula true for A = B = Δ ∩ ↑(0;+∞)?\" Same as Conjecture 1365 in Porton's book (https://math.portonvictor.org/binaries/volume-1.pdf, §25.1, build of 27 Nov 2026). **Definitions compared** with the book: - Definition 1359: \"A ×^RLD_F B = (RLD)_out(A ×^FCD B)\", and (RLD)_out f is the meet of the principal reloids of all relations F with ↑^FCD F ⊒ f. For f = A ×^FCD B that condition on a relation r is: every rectangle X × Y with X ≭ A and Y ≭ B meets r. Lean: `second F G := ⨅ r : {r // MeetsRectangles F G r}, 𝓟 r` with `Meshes F s := ∀ u ∈ F, ∃ a ∈ s, a ∈ u`. Same. - Definition 1361: \"A ⋉ B = ⨅ { ↑^RLD f | ∃ B ∈ up ℬ : ↑^FCD f ⊒ A ×^FCD ↑B }\". Lean `oblique`: `∃ t ∈ G, MeetsRectangles F (𝓟 t) r`. Same. (The 2011 post and the 2013 article had ∀ here; Porton's erratum of 1 Dec 2016 changed it to ∃, which is what Lean uses.) - A ×^RLD B is Mathlib's product filter; the order on filters is reverse inclusion in both; Δ ∩ ↑(0;+∞) is `nhdsWithin 0 (Ioi 0)`. - `main` asserts both…",
+   "reporter": "ivanstambuk",
+   "confirmed_by": [
+    "Alienchisel",
+    "tox5tox5"
+   ],
+   "issue": 120788
   }
  }
 }

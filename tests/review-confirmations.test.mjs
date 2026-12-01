@@ -82,12 +82,15 @@ test("the actual authorized POST keeps review storage separate from the contribu
     method: "POST", body: JSON.stringify(body),
   }));
 
-  assert.equal((await post({ oidc: "trusted", items: [], prs: [] })).status, 200);
+  const listedFrom = iso(Date.now() - 60_000);
+  assert.equal((await post({ oidc: "trusted", items: [], prs: [], listedFrom })).status, 200);
+  assert.equal((await kv.get("pending:prs:v1")).listedFrom, listedFrom);
   const contributor = [...kv.store];
   const asOf = Date.now() - 1000;
   const reviewConfirmations = { asOf: iso(asOf), reports: [{ ...row, openedAt: iso(asOf - 25 * 3600_000) }] };
   assert.equal((await post({ oidc: "not-trusted", reviewConfirmations })).status, 401);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations, items: [] })).status, 400);
+  assert.equal((await post({ oidc: "trusted", reviewConfirmations, listedFrom })).status, 400);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations: null })).status, 400);
   assert.deepEqual([...kv.store], contributor);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations })).status, 200);
