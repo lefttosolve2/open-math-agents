@@ -1,0 +1,22 @@
+{
+  "id": "isotropic-constant-log-concave-measures",
+  "title": "Exact supremum of the isotropic constant over log-concave probability measures",
+  "statement": "For an absolutely continuous log-concave probability measure $\\mu$ on $\\mathbb{R}^n$ with density $f$, let $\\mathrm{Cov}(\\mu) = \\int_{\\mathbb{R}^n} (x - m)(x - m)^{\\mathsf{T}}\\,d\\mu(x)$ be its covariance matrix (where $m = \\int_{\\mathbb{R}^n} x\\,d\\mu(x)$) and let $\\mathrm{Ent}(\\mu) = -\\int_{\\mathbb{R}^n} f \\log f$ be its differential entropy. The *isotropic constant* of $\\mu$ is\n$$L_\\mu = e^{-\\mathrm{Ent}(\\mu)/n} \\cdot \\det(\\mathrm{Cov}(\\mu))^{1/(2n)}.$$\nFor a convex body $K \\subset \\mathbb{R}^n$ with uniform measure $\\lambda_K$, this reduces to $L_K = (\\det \\mathrm{Cov}(K) / \\mathrm{Vol}_n(K)^2)^{1/(2n)}$. Define $C_{20b} = \\sup_{n \\ge 1} \\sup_{\\mu} L_\\mu$ over all log-concave probability measures $\\mu$ on $\\mathbb{R}^n$ (and likewise $L^{\\mathrm{body}} = \\sup_{n, K} L_K$).\n\nDetermine the exact value of $C_{20b}$ (and whether $L^{\\mathrm{body}} = C_{20b}$).",
+  "why_open": "Bourgain's slicing problem (1986; Ball 1988) asked whether $C_{20b}$ is finite. Following polylogarithmic breakthroughs by Chen (2021), Klartag–Lehec (2022), Jambulapati–Lee–Vempala (2022), Klartag (2023), and Guan (arXiv:2412.09075, 2024), Klartag and Lehec (arXiv:2412.15044, Geom. Funct. Anal. 2025) proved that $C_{20b} \\lt \\infty$. However, as recorded in Terence Tao's optimization-constants repository (`constants/20b.md`, checked 1 December 2026), the exact value of $C_{20b}$ remains unknown: the classical lower bound from high-dimensional simplices is $C_{20b} \\ge 1/e \\approx 0.367879$, while no sharp upper bound matching $1/e$ is known.",
+  "references": [
+    "https://github.com/teorth/optimizationproblems/blob/main/constants/20b.md",
+    "https://arxiv.org/abs/2412.15044",
+    "https://arxiv.org/abs/2412.09075"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry",
+    "Probability",
+    "Functional Analysis"
+  ],
+  "authors": [
+    "Jean Bourgain",
+    "Keith Ball"
+  ],
+  "year": 1986,
+  "proposer": "rpinho"
+}
