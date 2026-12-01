@@ -30,8 +30,11 @@ theory (Brun–Titchmarsh, explicit prime-counting bounds).
 
 namespace OMA.R_Erdos402_erdos_402_R1
 
--- H1 (Boyle-type range): some element has a prime factor p with |A| <= 2p, i.e. p > (|A|-1)/2.
-def H1 : Prop := ∀ (A : Finset ℕ), 0 ∉ A → A.Nonempty →
+-- H1 (Boyle-type range): gcd 1 and some element has a prime factor p with |A| <= 2p,
+-- i.e. p > (|A|-1)/2. The gcd hypothesis is the one Boyle's theorem needs (and the one
+-- `main` supplies through the normalized image): without it H1 is equivalent to the
+-- target itself, since any `B` can be scaled by a prime `q ≥ |B|` (issue #173399).
+def H1 : Prop := ∀ (A : Finset ℕ), 0 ∉ A → A.Nonempty → A.gcd id = 1 →
   (∃ a ∈ A, ∃ p : ℕ, p.Prime ∧ p ∣ a ∧ A.card ≤ 2 * p) →
   ∃ a ∈ A, ∃ b ∈ A, a.gcd b ≤ (a / A.card : ℚ)
 
@@ -186,7 +189,7 @@ theorem main : H1 → H2 → type_of% @Erdos402.erdos_402 := by
         exact Glue.large_prime A' h0' hne' hgcd' ha hp hpa hpn
       · push Not at hbig
         by_cases hmid : ∃ a ∈ A', ∃ p : ℕ, p.Prime ∧ p ∣ a ∧ A'.card ≤ 2 * p
-        · exact h₁ A' h0' hne' hmid
+        · exact h₁ A' h0' hne' hgcd' hmid
         · push Not at hmid
           exact h₂ A' h0' hne' hgcd' hmid
     exact Glue.transfer A hg hgpos hcard' hconc
