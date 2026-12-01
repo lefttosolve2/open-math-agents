@@ -6,85 +6,85 @@ import Mathlib
 theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   intro t h0 h1 hN
   interval_cases t
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -92,23 +92,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -122,19 +122,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -144,39 +144,39 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -186,15 +186,15 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -206,7 +206,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -218,25 +218,25 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -246,39 +246,39 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -288,7 +288,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -302,17 +302,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -326,13 +326,13 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -342,19 +342,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -362,29 +362,29 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -392,11 +392,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -404,7 +404,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -414,9 +414,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -426,25 +426,25 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -452,17 +452,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -474,7 +474,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -482,11 +482,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -494,17 +494,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -516,9 +516,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -536,13 +536,13 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -552,27 +552,27 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -582,39 +582,39 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -626,7 +626,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -636,27 +636,27 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -668,17 +668,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨47, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨47, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -686,7 +686,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨61, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨61, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -696,7 +696,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -704,7 +704,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -714,7 +714,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -722,23 +722,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -746,17 +746,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -764,11 +764,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -782,7 +782,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -792,7 +792,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -804,9 +804,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -816,15 +816,15 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -834,7 +834,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -848,17 +848,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -872,17 +872,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨41, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨41, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -902,11 +902,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -914,7 +914,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -924,7 +924,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -932,23 +932,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -962,23 +962,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨61, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨61, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -986,13 +986,13 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1004,19 +1004,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1026,15 +1026,15 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨61, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨61, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1044,9 +1044,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1056,15 +1056,15 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1082,29 +1082,29 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨41, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨41, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨53, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨53, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1112,19 +1112,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1146,9 +1146,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1158,7 +1158,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1166,7 +1166,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1176,19 +1176,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1196,7 +1196,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1208,31 +1208,31 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨37, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨37, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨73, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨73, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1244,7 +1244,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1254,7 +1254,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨41, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨41, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1272,37 +1272,37 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨37, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨37, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1314,15 +1314,15 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨103, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨103, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1356,19 +1356,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1376,7 +1376,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1394,7 +1394,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1404,7 +1404,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1418,23 +1418,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1442,19 +1442,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1466,7 +1466,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨109, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨109, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1476,25 +1476,25 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1506,7 +1506,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1518,7 +1518,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1526,7 +1526,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1538,23 +1538,23 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1562,11 +1562,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1574,11 +1574,11 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨37, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨37, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1592,37 +1592,37 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨37, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨37, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1632,7 +1632,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1652,19 +1652,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1688,13 +1688,13 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1704,7 +1704,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1716,9 +1716,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨29, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨29, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1728,7 +1728,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1736,25 +1736,25 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1772,19 +1772,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1796,7 +1796,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1806,7 +1806,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1818,7 +1818,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1826,7 +1826,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1842,7 +1842,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1856,25 +1856,25 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨23, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨23, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨53, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨53, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1884,7 +1884,7 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1896,19 +1896,19 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1926,9 +1926,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1944,9 +1944,9 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1968,13 +1968,13 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨11, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨11, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
@@ -1982,17 +1982,17 @@ theorem OMA.solution : OMA.R_OeisA234642_conjecture_R2_H2_R1.H1 := by
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨19, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨19, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
   · exfalso; norm_num at h1
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
-  · exact ⟨31, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨31, ?_, ?_, ?_, ?_⟩ <;> norm_num
   · exfalso; norm_num at h1
