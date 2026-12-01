@@ -7,13 +7,17 @@ import Mathlib
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R1_H2_R2_H3_R3.H3 := by
   intro F
   classical
-  conv_lhs => rw [MvPolynomial.as_sum F]
-  rw [map_sum]
-  apply MvPolynomial.totalDegree_finsetSum_le
+  rw [MvPolynomial.totalDegree]
+  apply Finset.sup_le
   intro m hm
-  rw [MvPolynomial.pderiv_monomial]
-  refine (MvPolynomial.totalDegree_monomial_le _ _).trans ?_
-  have hle : (m - Finsupp.single 0 1).sum (fun _ e => e) ≤ m.sum (fun _ e => e) :=
-    Finsupp.sum_le_sum_index (f₁ := m - Finsupp.single 0 1) (f₂ := m) (h := fun _ e => e)
-      tsub_le_self (fun _ _ => monotone_id) (fun _ _ => rfl)
-  exact hle.trans (MvPolynomial.le_totalDegree hm)
+  have hcoeff : F.coeff (m + Finsupp.single (0 : Fin 2) 1) ≠ 0 := by
+    have h := MvPolynomial.mem_support_iff.mp hm
+    rw [MvPolynomial.coeff_pderiv] at h
+    exact (mul_ne_zero_iff.mp h).1
+  have hle : (m + Finsupp.single (0 : Fin 2) 1).sum (fun _ e => e) ≤ F.totalDegree :=
+    MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr hcoeff)
+  have hsum : (m + Finsupp.single (0 : Fin 2) 1).sum (fun _ e => e)
+      = m.sum (fun _ e => e) + 1 := by
+    rw [Finsupp.sum_add_index' (by intro a; rfl) (by intro a b1 b2; rfl)]
+    simp
+  omega
