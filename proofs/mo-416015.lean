@@ -39,33 +39,33 @@ local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 
 /-! ### Section 1: Basic character, involution, convolution, and Fourier identities -/
 
-private lemma integrable_L1 (f : L1Circle) : Integrable (f : Torus → ℂ) μ :=
+private lemma q1 (f : L1Circle) : Integrable (f : Torus → ℂ) μ :=
   memLp_one_iff_integrable.mp (Lp.memLp f)
 
-private lemma fourier_apply_add (k : ℤ) (x y : Torus) :
+private lemma q2 (k : ℤ) (x y : Torus) :
     fourier (T := (1 : ℝ)) k (x + y) =
       fourier (T := (1 : ℝ)) k x * fourier (T := (1 : ℝ)) k y := by
   simp only [fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
 
-private lemma fourier_apply_neg (k : ℤ) (x : Torus) :
+private lemma q3 (k : ℤ) (x : Torus) :
     fourier (T := (1 : ℝ)) k (-x) = fourier (T := (1 : ℝ)) (-k) x := by
   simp only [fourier_apply, smul_neg, neg_smul]
 
-private lemma fourier_apply_sub (k : ℤ) (x y : Torus) :
+private lemma q4 (k : ℤ) (x y : Torus) :
     fourier (T := (1 : ℝ)) k (x - y) =
       fourier (T := (1 : ℝ)) k x * fourier (T := (1 : ℝ)) (-k) y := by
-  rw [sub_eq_add_neg, fourier_apply_add, fourier_apply_neg]
+  rw [sub_eq_add_neg, q2, q3]
 
-private lemma fourier_norm_apply (k : ℤ) (x : Torus) :
+private lemma q5 (k : ℤ) (x : Torus) :
     ‖fourier (T := (1 : ℝ)) k x‖ = 1 := by
   rw [fourier_apply]
   exact Circle.norm_coe _
 
-private lemma fourier_conj (k : ℤ) (x : Torus) :
+private lemma q6 (k : ℤ) (x : Torus) :
     star (fourier (T := (1 : ℝ)) k x) = fourier (T := (1 : ℝ)) (-k) x := by
   exact (fourier_neg (T := (1 : ℝ)) (n := k) (x := x)).symm
 
-private lemma integral_fourier_eq (k : ℤ) :
+private lemma q7 (k : ℤ) :
     ∫ t : Torus, fourier (T := (1 : ℝ)) k t ∂μ = if k = 0 then (1 : ℂ) else 0 := by
   have h1 : ∫ t : Torus, fourier (T := (1 : ℝ)) k t ∂μ =
       fourierCoeff (T := (1 : ℝ)) (fourier (T := (1 : ℝ)) k) 0 := by
@@ -75,21 +75,21 @@ private lemma integral_fourier_eq (k : ℤ) :
   · subst hk; simp
   · simp [hk]
 
-private lemma invol_coeFn (f : L1Circle) :
+private lemma q8 (f : L1Circle) :
     (invol f : Torus → ℂ) =ᵐ[μ] fun x : Torus => star ((f : Torus → ℂ) (-x)) := by
   unfold invol
   exact MemLp.coeFn_toLp _
 
-private lemma conv_coeFn (f g : L1Circle) :
+private lemma q9 (f g : L1Circle) :
     (conv f g : Torus → ℂ) =ᵐ[μ]
       convolution (f : Torus → ℂ) (g : Torus → ℂ) (ContinuousLinearMap.mul ℝ ℂ) μ := by
   unfold conv
   exact MemLp.coeFn_toLp _
 
-private lemma fourierCoeff_invol (f : L1Circle) (k : ℤ) :
+private lemma q10 (f : L1Circle) (k : ℤ) :
     fourierCoeff (T := (1 : ℝ)) (invol f : Torus → ℂ) k =
       star (fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k) := by
-  rw [fourierCoeff_congr_ae (invol_coeFn f)]
+  rw [fourierCoeff_congr_ae (q8 f)]
   simp only [fourierCoeff, smul_eq_mul]
   rw [← integral_neg_eq_self (fun t : Torus =>
     fourier (T := (1 : ℝ)) (-k) t * star ((f : Torus → ℂ) (-t))) μ]
@@ -97,15 +97,15 @@ private lemma fourierCoeff_invol (f : L1Circle) (k : ℤ) :
       fourier (T := (1 : ℝ)) (-k) (-t) * star ((f : Torus → ℂ) (- -t)) =
         star (fourier (T := (1 : ℝ)) (-k) t * (f : Torus → ℂ) t) := by
     intro t
-    rw [neg_neg, fourier_apply_neg, neg_neg, star_mul', fourier_conj, neg_neg]
+    rw [neg_neg, q3, neg_neg, star_mul', q6, neg_neg]
   simp_rw [hpoint]
   exact integral_conj
 
-private lemma fourierCoeff_conv (f g : L1Circle) (k : ℤ) :
+private lemma q11 (f g : L1Circle) (k : ℤ) :
     fourierCoeff (T := (1 : ℝ)) (conv f g : Torus → ℂ) k =
       fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k *
         fourierCoeff (T := (1 : ℝ)) (g : Torus → ℂ) k := by
-  rw [fourierCoeff_congr_ae (conv_coeFn f g)]
+  rw [fourierCoeff_congr_ae (q9 f g)]
   simp only [fourierCoeff, smul_eq_mul, convolution_def, ContinuousLinearMap.mul_apply']
   have hpush : ∀ x : Torus,
       fourier (T := (1 : ℝ)) (-k) x * ∫ y : Torus, (f : Torus → ℂ) y * (g : Torus → ℂ) (x - y) ∂μ =
@@ -119,15 +119,15 @@ private lemma fourierCoeff_conv (f g : L1Circle) (k : ℤ) :
         fourier (T := (1 : ℝ)) (-k) y * fourier (T := (1 : ℝ)) (-k) (x - y) := by
       have hx : x = y + (x - y) := (add_sub_cancel y x).symm
       conv_lhs => rw [hx]
-      exact fourier_apply_add (-k) y (x - y)
+      exact q2 (-k) y (x - y)
     rw [hsplit]
     ring
   simp_rw [hpush]
   have hint_prod : Integrable (fun p : Torus × Torus =>
       (fourier (T := (1 : ℝ)) (-k) p.2 * (f : Torus → ℂ) p.2) *
         (fourier (T := (1 : ℝ)) (-k) (p.1 - p.2) * (g : Torus → ℂ) (p.1 - p.2))) (μ.prod μ) := by
-    have hbase := (integrable_L1 f).convolution_integrand (ContinuousLinearMap.mul ℝ ℂ)
-      (integrable_L1 g)
+    have hbase := (q1 f).convolution_integrand (ContinuousLinearMap.mul ℝ ℂ)
+      (q1 g)
     have hmeas : AEStronglyMeasurable (fun p : Torus × Torus =>
         (fourier (T := (1 : ℝ)) (-k) p.2 * (f : Torus → ℂ) p.2) *
           (fourier (T := (1 : ℝ)) (-k) (p.1 - p.2) * (g : Torus → ℂ) (p.1 - p.2))) (μ.prod μ) := by
@@ -141,11 +141,11 @@ private lemma fourierCoeff_conv (f g : L1Circle) (k : ℤ) :
       have hsplit : fourier (T := (1 : ℝ)) (-k) p.1 =
           fourier (T := (1 : ℝ)) (-k) p.2 * fourier (T := (1 : ℝ)) (-k) (p.1 - p.2) := by
         conv_lhs => rw [hp]
-        exact fourier_apply_add (-k) p.2 (p.1 - p.2)
+        exact q2 (-k) p.2 (p.1 - p.2)
       rw [hsplit]
       ring
     refine hbase.norm.mono' hmeas (Filter.Eventually.of_forall fun p => ?_)
-    simp only [ContinuousLinearMap.mul_apply', norm_mul, fourier_norm_apply, one_mul]
+    simp only [ContinuousLinearMap.mul_apply', norm_mul, q5, one_mul]
     exact le_rfl
   rw [integral_integral_swap hint_prod]
   have hinner : ∀ y : Torus,
@@ -162,14 +162,14 @@ private lemma fourierCoeff_conv (f g : L1Circle) (k : ℤ) :
   simp_rw [hinner]
   exact integral_mul_const _ _
 
-private lemma fourierCoeff_conv_invol (f : L1Circle) (k : ℤ) :
+private lemma q12 (f : L1Circle) (k : ℤ) :
     fourierCoeff (T := (1 : ℝ)) (conv (invol f) f : Torus → ℂ) k =
       (((‖fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k‖ ^ 2 : ℝ) : ℂ)) := by
-  rw [fourierCoeff_conv, fourierCoeff_invol]
+  rw [q11, q10]
   change starRingEnd ℂ _ * _ = _
   rw [Complex.conj_mul', ← Complex.ofReal_pow]
 
-private lemma fourierCoeff_sum_L1 {ι : Type*} (s : Finset ι) (f : ι → L1Circle) (k : ℤ) :
+private lemma q13 {ι : Type*} (s : Finset ι) (f : ι → L1Circle) (k : ℤ) :
     fourierCoeff (T := (1 : ℝ)) ((∑ j ∈ s, f j : L1Circle) : Torus → ℂ) k =
       ∑ j ∈ s, fourierCoeff (T := (1 : ℝ)) (f j : Torus → ℂ) k := by
   classical
@@ -181,9 +181,9 @@ private lemma fourierCoeff_sum_L1 {ι : Type*} (s : Finset ι) (f : ι → L1Cir
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     rw [fourierCoeff_congr_ae (Lp.coeFn_add (f a) (∑ j ∈ s, f j))]
-    rw [fourierCoeff.add (integrable_L1 (f a)) (integrable_L1 (∑ j ∈ s, f j)), Pi.add_apply, ih]
+    rw [fourierCoeff.add (q1 (f a)) (q1 (∑ j ∈ s, f j)), Pi.add_apply, ih]
 
-private lemma norm_fourierCoeff_sub_le (f g : L1Circle) (k : ℤ) :
+private lemma q14 (f g : L1Circle) (k : ℤ) :
     ‖fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k -
         fourierCoeff (T := (1 : ℝ)) (g : Torus → ℂ) k‖ ≤ ‖f - g‖ := by
   have hsub : fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k -
@@ -191,7 +191,7 @@ private lemma norm_fourierCoeff_sub_le (f g : L1Circle) (k : ℤ) :
       ∫ t : Torus, fourier (T := (1 : ℝ)) (-k) t * ((f - g : L1Circle) : Torus → ℂ) t ∂μ := by
     have hcoe := Lp.coeFn_sub f g
     simp only [fourierCoeff]
-    rw [← integral_sub ((integrable_L1 f).fourier_smul (-k)) ((integrable_L1 g).fourier_smul (-k))]
+    rw [← integral_sub ((q1 f).fourier_smul (-k)) ((q1 g).fourier_smul (-k))]
     refine integral_congr_ae ?_
     filter_upwards [hcoe] with t ht
     rw [ht, Pi.sub_apply, smul_eq_mul, smul_eq_mul, mul_sub]
@@ -202,9 +202,9 @@ private lemma norm_fourierCoeff_sub_le (f g : L1Circle) (k : ℤ) :
     _ = ∫ t : Torus, ‖((f - g : L1Circle) : Torus → ℂ) t‖ ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
         dsimp only
-        rw [norm_mul, fourier_norm_apply, one_mul]
+        rw [norm_mul, q5, one_mul]
 
-private lemma tendsto_fourierCoeff_of_tendsto {S : ℕ → L1Circle} {g : L1Circle}
+private lemma q15 {S : ℕ → L1Circle} {g : L1Circle}
     (hS : Tendsto S atTop (nhds g)) (k : ℤ) :
     Tendsto (fun M => fourierCoeff (T := (1 : ℝ)) (S M : Torus → ℂ) k)
       atTop (nhds (fourierCoeff (T := (1 : ℝ)) (g : Torus → ℂ) k)) := by
@@ -213,14 +213,14 @@ private lemma tendsto_fourierCoeff_of_tendsto {S : ℕ → L1Circle} {g : L1Circ
   obtain ⟨N, hN⟩ := hS ε hε
   refine ⟨N, fun M hM => ?_⟩
   rw [dist_eq_norm]
-  exact lt_of_le_of_lt (norm_fourierCoeff_sub_le (S M) g k) (by simpa [dist_eq_norm] using hN M hM)
+  exact lt_of_le_of_lt (q14 (S M) g k) (by simpa [dist_eq_norm] using hN M hM)
 
 /-! ### Section 2: Lacunary limit element `g ∈ closure positiveCone` -/
 
-private abbrev fourierL1 (k : ℤ) : L1Circle :=
+private abbrev q16 (k : ℤ) : L1Circle :=
   fourierLp (T := (1 : ℝ)) 1 k
 
-private lemma invol_add (f g : L1Circle) : invol (f + g) = invol f + invol g := by
+private lemma q17 (f g : L1Circle) : invol (f + g) = invol f + invol g := by
   apply Lp.ext
   have hadd := Lp.coeFn_add f g
   have hadd_neg : (fun x : Torus => ((f + g : L1Circle) : Torus → ℂ) (-x)) =ᵐ[μ]
@@ -228,11 +228,11 @@ private lemma invol_add (f g : L1Circle) : invol (f + g) = invol f + invol g := 
     have hmp : MeasurePreserving (fun x : Torus => -x) μ μ := Measure.measurePreserving_neg μ
     filter_upwards [hmp.quasiMeasurePreserving.ae_eq_comp hadd] with x hx
     simpa only [Function.comp_apply, Pi.add_apply] using hx
-  filter_upwards [invol_coeFn (f + g), invol_coeFn f, invol_coeFn g,
+  filter_upwards [q8 (f + g), q8 f, q8 g,
     Lp.coeFn_add (invol f) (invol g), hadd_neg] with x hx1 hx2 hx3 hx4 hxn
   rw [hx1, hx4, Pi.add_apply, hx2, hx3, hxn, star_add]
 
-private lemma invol_smul (c : ℂ) (f : L1Circle) : invol (c • f) = star c • invol f := by
+private lemma q18 (c : ℂ) (f : L1Circle) : invol (c • f) = star c • invol f := by
   apply Lp.ext
   have hsmul := Lp.coeFn_smul c f
   have hsmul_neg : (fun x : Torus => ((c • f : L1Circle) : Torus → ℂ) (-x)) =ᵐ[μ]
@@ -240,44 +240,44 @@ private lemma invol_smul (c : ℂ) (f : L1Circle) : invol (c • f) = star c •
     have hmp : MeasurePreserving (fun x : Torus => -x) μ μ := Measure.measurePreserving_neg μ
     filter_upwards [hmp.quasiMeasurePreserving.ae_eq_comp hsmul] with x hx
     simpa only [Function.comp_apply, Pi.smul_apply, smul_eq_mul] using hx
-  filter_upwards [invol_coeFn (c • f), invol_coeFn f,
+  filter_upwards [q8 (c • f), q8 f,
     Lp.coeFn_smul (star c) (invol f), hsmul_neg] with x hx1 hx2 hx3 hxn
   rw [hx1, hx3, Pi.smul_apply, smul_eq_mul, hx2, hxn, star_mul']
 
-private lemma invol_fourierL1 (k : ℤ) : invol (fourierL1 k) = fourierL1 k := by
+private lemma q19 (k : ℤ) : invol (q16 k) = q16 k := by
   apply Lp.ext
   have hf := coeFn_fourierLp (T := (1 : ℝ)) 1 k
-  have hf_neg : (fun x : Torus => (fourierL1 k : Torus → ℂ) (-x)) =ᵐ[μ]
+  have hf_neg : (fun x : Torus => (q16 k : Torus → ℂ) (-x)) =ᵐ[μ]
       fun x : Torus => fourier (T := (1 : ℝ)) k (-x) := by
     have hmp : MeasurePreserving (fun x : Torus => -x) μ μ := Measure.measurePreserving_neg μ
     exact hmp.quasiMeasurePreserving.ae_eq_comp hf
-  filter_upwards [invol_coeFn (fourierL1 k), hf, hf_neg] with x hx1 hxf hxfn
-  rw [hx1, hxf, hxfn, fourier_apply_neg, fourier_conj, neg_neg]
+  filter_upwards [q8 (q16 k), hf, hf_neg] with x hx1 hxf hxfn
+  rw [hx1, hxf, hxfn, q3, q6, neg_neg]
 
-private lemma conv_eq_of_ae {f g h : L1Circle}
+private lemma q20 {f g h : L1Circle}
     (hh : ∀ᵐ x ∂μ, (h : Torus → ℂ) x =
       ∫ y : Torus, (f : Torus → ℂ) y * (g : Torus → ℂ) (x - y) ∂μ) :
     conv f g = h := by
   apply Lp.ext
-  filter_upwards [conv_coeFn f g, hh] with x hx1 hx2
+  filter_upwards [q9 f g, hh] with x hx1 hx2
   rw [hx1, hx2, convolution_def]
   rfl
 
-private lemma conv_fourierL1 (k m : ℤ) :
-    conv (fourierL1 k) (fourierL1 m) = if k = m then fourierL1 k else 0 := by
-  apply conv_eq_of_ae
+private lemma q21 (k m : ℤ) :
+    conv (q16 k) (q16 m) = if k = m then q16 k else 0 := by
+  apply q20
   have hk := coeFn_fourierLp (T := (1 : ℝ)) 1 k
   have hm := coeFn_fourierLp (T := (1 : ℝ)) 1 m
   have hconv : ∀ x : Torus,
-      ∫ y : Torus, (fourierL1 k : Torus → ℂ) y * (fourierL1 m : Torus → ℂ) (x - y) ∂μ =
+      ∫ y : Torus, (q16 k : Torus → ℂ) y * (q16 m : Torus → ℂ) (x - y) ∂μ =
         (if k = m then (1 : ℂ) else 0) * fourier (T := (1 : ℝ)) m x := by
     intro x
     have hmp : MeasurePreserving (fun y : Torus => x - y) μ μ :=
       Measure.measurePreserving_sub_left μ x
-    have hm_sub : (fun y : Torus => (fourierL1 m : Torus → ℂ) (x - y)) =ᵐ[μ]
+    have hm_sub : (fun y : Torus => (q16 m : Torus → ℂ) (x - y)) =ᵐ[μ]
         fun y : Torus => fourier (T := (1 : ℝ)) m (x - y) :=
       hmp.quasiMeasurePreserving.ae_eq_comp hm
-    have hEq : ∫ y : Torus, (fourierL1 k : Torus → ℂ) y * (fourierL1 m : Torus → ℂ) (x - y) ∂μ =
+    have hEq : ∫ y : Torus, (q16 k : Torus → ℂ) y * (q16 m : Torus → ℂ) (x - y) ∂μ =
         ∫ y : Torus, fourier (T := (1 : ℝ)) k y * fourier (T := (1 : ℝ)) m (x - y) ∂μ := by
       refine integral_congr_ae ?_
       filter_upwards [hk, hm_sub] with y hyk hym
@@ -287,9 +287,9 @@ private lemma conv_fourierL1 (k m : ℤ) :
         fourier (T := (1 : ℝ)) k y * fourier (T := (1 : ℝ)) m (x - y) =
           fourier (T := (1 : ℝ)) (k - m) y * fourier (T := (1 : ℝ)) m x := by
       intro y
-      rw [fourier_apply_sub, sub_eq_add_neg, fourier_add]
+      rw [q4, sub_eq_add_neg, fourier_add]
       ring
-    simp_rw [hpoint, integral_mul_const, integral_fourier_eq, sub_eq_zero]
+    simp_rw [hpoint, integral_mul_const, q7, sub_eq_zero]
   by_cases hkm : k = m
   · subst hkm
     simp only [↓reduceIte]
@@ -301,15 +301,15 @@ private lemma conv_fourierL1 (k m : ℤ) :
     rw [hx0, hconv x]
     simp [hkm]
 
-private lemma conv_add_left (f₁ f₂ g : L1Circle) :
+private lemma q22 (f₁ f₂ g : L1Circle) :
     conv (f₁ + f₂) g = conv f₁ g + conv f₂ g := by
   apply Lp.ext
-  have hex1 := (integrable_L1 f₁).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
-    (integrable_L1 g)
-  have hex2 := (integrable_L1 f₂).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
-    (integrable_L1 g)
+  have hex1 := (q1 f₁).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
+    (q1 g)
+  have hex2 := (q1 f₂).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
+    (q1 g)
   have hadd := Lp.coeFn_add f₁ f₂
-  filter_upwards [conv_coeFn (f₁ + f₂) g, conv_coeFn f₁ g, conv_coeFn f₂ g,
+  filter_upwards [q9 (f₁ + f₂) g, q9 f₁ g, q9 f₂ g,
     Lp.coeFn_add (conv f₁ g) (conv f₂ g), hex1, hex2] with x hx1 hx2 hx3 hx4 hce1 hce2
   rw [hx1, hx4, Pi.add_apply, hx2, hx3, convolution_def, convolution_def, convolution_def]
   simp only [ContinuousLinearMap.mul_apply']
@@ -322,15 +322,15 @@ private lemma conv_add_left (f₁ f₂ g : L1Circle) :
   filter_upwards [hadd] with y hy
   simp only [hy, Pi.add_apply, add_mul]
 
-private lemma conv_add_right (f g₁ g₂ : L1Circle) :
+private lemma q23 (f g₁ g₂ : L1Circle) :
     conv f (g₁ + g₂) = conv f g₁ + conv f g₂ := by
   apply Lp.ext
-  have hex1 := (integrable_L1 f).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
-    (integrable_L1 g₁)
-  have hex2 := (integrable_L1 f).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
-    (integrable_L1 g₂)
+  have hex1 := (q1 f).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
+    (q1 g₁)
+  have hex2 := (q1 f).ae_convolution_exists (ContinuousLinearMap.mul ℝ ℂ)
+    (q1 g₂)
   have hadd := Lp.coeFn_add g₁ g₂
-  filter_upwards [conv_coeFn f (g₁ + g₂), conv_coeFn f g₁, conv_coeFn f g₂,
+  filter_upwards [q9 f (g₁ + g₂), q9 f g₁, q9 f g₂,
     Lp.coeFn_add (conv f g₁) (conv f g₂), hex1, hex2] with x hx1 hx2 hx3 hx4 hce1 hce2
   rw [hx1, hx4, Pi.add_apply, hx2, hx3, convolution_def, convolution_def, convolution_def]
   simp only [ContinuousLinearMap.mul_apply']
@@ -347,11 +347,11 @@ private lemma conv_add_right (f g₁ g₂ : L1Circle) :
   simp only [Function.comp_apply, Pi.add_apply] at hy
   rw [hy, mul_add]
 
-private lemma conv_smul_left (c : ℂ) (f g : L1Circle) :
+private lemma q24 (c : ℂ) (f g : L1Circle) :
     conv (c • f) g = c • conv f g := by
   apply Lp.ext
   have hsmul := Lp.coeFn_smul c f
-  filter_upwards [conv_coeFn (c • f) g, conv_coeFn f g, Lp.coeFn_smul c (conv f g)] with
+  filter_upwards [q9 (c • f) g, q9 f g, Lp.coeFn_smul c (conv f g)] with
     x hx1 hx2 hx3
   rw [hx1, hx3, Pi.smul_apply, smul_eq_mul, hx2, convolution_def, convolution_def,
     ← integral_const_mul]
@@ -359,11 +359,11 @@ private lemma conv_smul_left (c : ℂ) (f g : L1Circle) :
   filter_upwards [hsmul] with y hy
   simp only [ContinuousLinearMap.mul_apply', hy, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-private lemma conv_smul_right (c : ℂ) (f g : L1Circle) :
+private lemma q25 (c : ℂ) (f g : L1Circle) :
     conv f (c • g) = c • conv f g := by
   apply Lp.ext
   have hsmul := Lp.coeFn_smul c g
-  filter_upwards [conv_coeFn f (c • g), conv_coeFn f g, Lp.coeFn_smul c (conv f g)] with
+  filter_upwards [q9 f (c • g), q9 f g, Lp.coeFn_smul c (conv f g)] with
     x hx1 hx2 hx3
   rw [hx1, hx3, Pi.smul_apply, smul_eq_mul, hx2, convolution_def, convolution_def,
     ← integral_const_mul]
@@ -376,64 +376,64 @@ private lemma conv_smul_right (c : ℂ) (f g : L1Circle) :
   simp only [ContinuousLinearMap.mul_apply', hy]
   ring
 
-private lemma conv_zero_left (g : L1Circle) : conv 0 g = 0 := by
-  have h := conv_smul_left 0 0 g
+private lemma q26 (g : L1Circle) : conv 0 g = 0 := by
+  have h := q24 0 0 g
   simpa using h
 
-private lemma conv_zero_right (f : L1Circle) : conv f 0 = 0 := by
-  have h := conv_smul_right 0 f 0
+private lemma q27 (f : L1Circle) : conv f 0 = 0 := by
+  have h := q25 0 f 0
   simpa using h
 
-private lemma conv_sum_left {ι : Type*} (s : Finset ι) (f : ι → L1Circle) (g : L1Circle) :
+private lemma q28 {ι : Type*} (s : Finset ι) (f : ι → L1Circle) (g : L1Circle) :
     conv (∑ i ∈ s, f i) g = ∑ i ∈ s, conv (f i) g := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [conv_zero_left]
-  | insert a s ha ih => rw [Finset.sum_insert ha, conv_add_left, ih, Finset.sum_insert ha]
+  | empty => simp [q26]
+  | insert a s ha ih => rw [Finset.sum_insert ha, q22, ih, Finset.sum_insert ha]
 
-private lemma conv_sum_right {ι : Type*} (s : Finset ι) (f : L1Circle) (g : ι → L1Circle) :
+private lemma q29 {ι : Type*} (s : Finset ι) (f : L1Circle) (g : ι → L1Circle) :
     conv f (∑ i ∈ s, g i) = ∑ i ∈ s, conv f (g i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [conv_zero_right]
-  | insert a s ha ih => rw [Finset.sum_insert ha, conv_add_right, ih, Finset.sum_insert ha]
+  | empty => simp [q27]
+  | insert a s ha ih => rw [Finset.sum_insert ha, q23, ih, Finset.sum_insert ha]
 
-private lemma invol_sum {ι : Type*} (s : Finset ι) (f : ι → L1Circle) :
+private lemma q30 {ι : Type*} (s : Finset ι) (f : ι → L1Circle) :
     invol (∑ i ∈ s, f i) = ∑ i ∈ s, invol (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
     rw [Finset.sum_empty, Finset.sum_empty]
-    have h := invol_smul 0 0
+    have h := q18 0 0
     simpa using h
-  | insert a s ha ih => rw [Finset.sum_insert ha, invol_add, ih, Finset.sum_insert ha]
+  | insert a s ha ih => rw [Finset.sum_insert ha, q17, ih, Finset.sum_insert ha]
 
-private def partialSum (M : ℕ) : L1Circle :=
-  ∑ m ∈ Finset.Icc 1 M, ((1 / (m : ℝ) : ℝ) : ℂ) • fourierL1 (3 ^ m : ℤ)
+private def q31 (M : ℕ) : L1Circle :=
+  ∑ m ∈ Finset.Icc 1 M, ((1 / (m : ℝ) : ℝ) : ℂ) • q16 (3 ^ m : ℤ)
 
-private lemma partialSum_mem_positiveCone (M : ℕ) : partialSum M ∈ positiveCone := by
+private lemma q32 (M : ℕ) : q31 M ∈ positiveCone := by
   let h : L1Circle :=
-    ∑ m ∈ Finset.Icc 1 M, ((1 / Real.sqrt (m : ℝ) : ℝ) : ℂ) • fourierL1 (3 ^ m : ℤ)
+    ∑ m ∈ Finset.Icc 1 M, ((1 / Real.sqrt (m : ℝ) : ℝ) : ℂ) • q16 (3 ^ m : ℤ)
   refine ⟨1, fun _ => h, ?_⟩
   simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
   have hinvol : invol h = h := by
-    simp only [h, invol_sum]
+    simp only [h, q30]
     refine Finset.sum_congr rfl fun m _ => ?_
-    rw [invol_smul, invol_fourierL1, Complex.star_def, Complex.conj_ofReal]
+    rw [q18, q19, Complex.star_def, Complex.conj_ofReal]
   rw [hinvol]
   symm
-  simp only [h, conv_sum_left]
+  simp only [h, q28]
   refine Finset.sum_congr rfl fun m hm => ?_
-  rw [conv_smul_left, conv_sum_right, Finset.smul_sum]
+  rw [q24, q29, Finset.smul_sum]
   rw [Finset.sum_eq_single m]
-  · rw [conv_smul_right, conv_fourierL1, if_pos rfl, smul_smul]
+  · rw [q25, q21, if_pos rfl, smul_smul]
     congr 1
     have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (Finset.mem_Icc.mp hm).1
     rw [← Complex.ofReal_mul]
     congr 1
     rw [one_div_mul_one_div, Real.mul_self_sqrt hm_pos.le]
   · intro r _ hrm
-    rw [conv_smul_right, conv_fourierL1]
+    rw [q25, q21]
     have hpow : ((3 ^ m : ℤ) ≠ (3 ^ r : ℤ)) := by
       intro heq
       have hnat : 3 ^ m = 3 ^ r := Int.ofNat.inj heq
@@ -441,10 +441,10 @@ private lemma partialSum_mem_positiveCone (M : ℕ) : partialSum M ∈ positiveC
     simp [hpow]
   · intro hm'; exact False.elim (hm' hm)
 
-private lemma norm_finset_sum_fourierL1_le {s : Finset ℕ} (c : ℕ → ℂ) :
-    ‖∑ m ∈ s, c m • fourierL1 (3 ^ m : ℤ)‖ ≤
+private lemma q33 {s : Finset ℕ} (c : ℕ → ℂ) :
+    ‖∑ m ∈ s, c m • q16 (3 ^ m : ℤ)‖ ≤
       Real.sqrt (∑ m ∈ s, ‖c m‖ ^ 2) := by
-  let fL1 : L1Circle := ∑ m ∈ s, c m • fourierL1 (3 ^ m : ℤ)
+  let fL1 : L1Circle := ∑ m ∈ s, c m • q16 (3 ^ m : ℤ)
   let fL2 : Lp ℂ 2 μ := ∑ m ∈ s, c m • fourierLp (T := (1 : ℝ)) 2 (3 ^ m : ℤ)
   have hae : (fL1 : Torus → ℂ) =ᵐ[μ] (fL2 : Torus → ℂ) := by
     induction s using Finset.induction_on with
@@ -453,9 +453,9 @@ private lemma norm_finset_sum_fourierL1_le {s : Finset ℕ} (c : ℕ → ℂ) :
       exact (Lp.coeFn_zero ℂ 1 μ).trans (Lp.coeFn_zero ℂ 2 μ).symm
     | insert a s ha ih =>
       simp only [fL1, fL2, Finset.sum_insert ha]
-      filter_upwards [Lp.coeFn_add (c a • fourierL1 (3 ^ a : ℤ)) _,
+      filter_upwards [Lp.coeFn_add (c a • q16 (3 ^ a : ℤ)) _,
         Lp.coeFn_add (c a • fourierLp (T := (1 : ℝ)) 2 (3 ^ a : ℤ)) _,
-        Lp.coeFn_smul (c a) (fourierL1 (3 ^ a : ℤ)),
+        Lp.coeFn_smul (c a) (q16 (3 ^ a : ℤ)),
         Lp.coeFn_smul (c a) (fourierLp (T := (1 : ℝ)) 2 (3 ^ a : ℤ)),
         coeFn_fourierLp (T := (1 : ℝ)) 1 (3 ^ a : ℤ),
         coeFn_fourierLp (T := (1 : ℝ)) 2 (3 ^ a : ℤ), ih] with
@@ -494,7 +494,7 @@ private lemma norm_finset_sum_fourierL1_le {s : Finset ℕ} (c : ℕ → ℂ) :
     _ = Real.sqrt (‖fL2‖ ^ 2) := (Real.sqrt_sq (norm_nonneg fL2)).symm
     _ = Real.sqrt (∑ m ∈ s, ‖c m‖ ^ 2) := by rw [hnorm2]
 
-private lemma exists_limit_in_closure :
+private lemma q34 :
     ∃ g : L1Circle,
       g ∈ closure positiveCone ∧
       (∀ m : ℕ, 1 ≤ m →
@@ -508,7 +508,7 @@ private lemma exists_limit_in_closure :
     rw [one_div_pow]
   have hcauchy_real : CauchySeq (fun M : ℕ => ∑ m ∈ Finset.range (M + 1), (1 / (m : ℝ)) ^ 2) :=
     hsumm.hasSum.tendsto_sum_nat.cauchySeq.comp_tendsto (tendsto_add_atTop_nat 1)
-  have hcauchy : CauchySeq partialSum := by
+  have hcauchy : CauchySeq q31 := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     rw [Metric.cauchySeq_iff] at hcauchy_real
@@ -518,9 +518,9 @@ private lemma exists_limit_in_closure :
     · rw [dist_comm]
       exact this M₂ hM₂ M₁ hM₁ (le_of_not_ge hle)
     rw [dist_eq_norm]
-    have hdiff : partialSum M₂ - partialSum M₁ =
-        ∑ m ∈ Finset.Ioc M₁ M₂, ((1 / (m : ℝ) : ℝ) : ℂ) • fourierL1 (3 ^ m : ℤ) := by
-      simp only [partialSum]
+    have hdiff : q31 M₂ - q31 M₁ =
+        ∑ m ∈ Finset.Ioc M₁ M₂, ((1 / (m : ℝ) : ℝ) : ℂ) • q16 (3 ^ m : ℤ) := by
+      simp only [q31]
       have hsub : Finset.Icc 1 M₁ ⊆ Finset.Icc 1 M₂ := Finset.Icc_subset_Icc_right hle
       have hsdiff : Finset.Icc 1 M₂ \ Finset.Icc 1 M₁ = Finset.Ioc M₁ M₂ := by
         ext m
@@ -528,7 +528,7 @@ private lemma exists_limit_in_closure :
         omega
       rw [← Finset.sum_sdiff hsub, hsdiff, add_sub_cancel_right]
     rw [← norm_neg, neg_sub, hdiff]
-    have hbound := norm_finset_sum_fourierL1_le (s := Finset.Ioc M₁ M₂)
+    have hbound := q33 (s := Finset.Ioc M₁ M₂)
       (fun m => ((1 / (m : ℝ) : ℝ) : ℂ))
     have hsq_le : ∑ m ∈ Finset.Ioc M₁ M₂, ‖((1 / (m : ℝ) : ℝ) : ℂ)‖ ^ 2 < ε ^ 2 := by
       have hsum_eq : ∑ m ∈ Finset.Ioc M₁ M₂, ‖((1 / (m : ℝ) : ℝ) : ℂ)‖ ^ 2 =
@@ -547,21 +547,21 @@ private lemma exists_limit_in_closure :
       have hdist := hN M₂ hM₂ M₁ hM₁
       rw [Real.dist_eq] at hdist
       exact lt_of_le_of_lt (le_abs_self _) hdist
-    calc ‖∑ m ∈ Finset.Ioc M₁ M₂, ((1 / (m : ℝ) : ℝ) : ℂ) • fourierL1 (3 ^ m : ℤ)‖
+    calc ‖∑ m ∈ Finset.Ioc M₁ M₂, ((1 / (m : ℝ) : ℝ) : ℂ) • q16 (3 ^ m : ℤ)‖
         ≤ Real.sqrt (∑ m ∈ Finset.Ioc M₁ M₂, ‖((1 / (m : ℝ) : ℝ) : ℂ)‖ ^ 2) := hbound
       _ < Real.sqrt (ε ^ 2) := Real.sqrt_lt_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _) hsq_le
       _ = ε := Real.sqrt_sq hε.le
   obtain ⟨g, hg⟩ := cauchySeq_tendsto_of_complete hcauchy
-  refine ⟨g, mem_closure_of_tendsto hg (Filter.Eventually.of_forall partialSum_mem_positiveCone),
+  refine ⟨g, mem_closure_of_tendsto hg (Filter.Eventually.of_forall q32),
     ?_, ?_⟩
   · intro m hm
-    have hlim := tendsto_fourierCoeff_of_tendsto hg (3 ^ m : ℤ)
+    have hlim := q15 hg (3 ^ m : ℤ)
     have hev : ∀ᶠ M in atTop,
-        fourierCoeff (T := (1 : ℝ)) (partialSum M : Torus → ℂ) (3 ^ m : ℤ) =
+        fourierCoeff (T := (1 : ℝ)) (q31 M : Torus → ℂ) (3 ^ m : ℤ) =
           ((1 / (m : ℝ) : ℝ) : ℂ) := by
       filter_upwards [Filter.eventually_ge_atTop m] with M hM
-      simp only [partialSum]
-      rw [fourierCoeff_sum_L1, Finset.sum_eq_single m]
+      simp only [q31]
+      rw [q13, Finset.sum_eq_single m]
       · rw [fourierCoeff_congr_ae (Lp.coeFn_smul _ _), fourierCoeff.const_smul,
           fourierCoeff_congr_ae (coeFn_fourierLp (T := (1 : ℝ)) 1 (3 ^ m : ℤ)),
           fourierCoeff_fourier]
@@ -576,12 +576,12 @@ private lemma exists_limit_in_closure :
       · intro hm'; exact False.elim (hm' (Finset.mem_Icc.mpr ⟨hm, hM⟩))
     exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hev.mono fun _ h => h.symm))
   · intro k hk
-    have hlim := tendsto_fourierCoeff_of_tendsto hg k
+    have hlim := q15 hg k
     have hzero : ∀ M : ℕ,
-        fourierCoeff (T := (1 : ℝ)) (partialSum M : Torus → ℂ) k = 0 := by
+        fourierCoeff (T := (1 : ℝ)) (q31 M : Torus → ℂ) k = 0 := by
       intro M
-      simp only [partialSum]
-      rw [fourierCoeff_sum_L1]
+      simp only [q31]
+      rw [q13]
       refine Finset.sum_eq_zero fun r hr => ?_
       rw [fourierCoeff_congr_ae (Lp.coeFn_smul _ _), fourierCoeff.const_smul,
         fourierCoeff_congr_ae (coeFn_fourierLp (T := (1 : ℝ)) 1 (3 ^ r : ℤ)),
@@ -593,43 +593,43 @@ private lemma exists_limit_in_closure :
 
 /-! ### Section 3: Balanced ternary uniqueness and Riesz products -/
 
-private def sgn (b : Bool) : ℝ := if b then 1 else -1
+private def q35 (b : Bool) : ℝ := if b then 1 else -1
 
-private lemma sgn_sq (b : Bool) : sgn b ^ 2 = 1 := by
-  cases b <;> norm_num [sgn]
+private lemma q36 (b : Bool) : q35 b ^ 2 = 1 := by
+  cases b <;> norm_num [q35]
 
-private lemma sgn_not (b : Bool) : sgn (!b) = -sgn b := by
-  cases b <;> norm_num [sgn]
+private lemma q37 (b : Bool) : q35 (!b) = -q35 b := by
+  cases b <;> norm_num [q35]
 
-private lemma abs_sgn (b : Bool) : |sgn b| = 1 := by
-  cases b <;> norm_num [sgn]
+private lemma q38 (b : Bool) : |q35 b| = 1 := by
+  cases b <;> norm_num [q35]
 
-private def digitVal (d : Fin 3) : ℤ :=
+private def q39 (d : Fin 3) : ℤ :=
   match d with
   | ⟨0, _⟩ => 0
   | ⟨1, _⟩ => 1
   | ⟨2, _⟩ => -1
 
-private lemma digitVal_injective : Function.Injective digitVal := by
+private lemma q40 : Function.Injective q39 := by
   intro a b hab
-  fin_cases a <;> fin_cases b <;> simp_all [digitVal]
+  fin_cases a <;> fin_cases b <;> simp_all [q39]
 
-private lemma digitVal_abs_le (d : Fin 3) : |digitVal d| ≤ 1 := by
-  fin_cases d <;> norm_num [digitVal]
+private lemma q41 (d : Fin 3) : |q39 d| ≤ 1 := by
+  fin_cases d <;> norm_num [q39]
 
-private def ternarySum {M : ℕ} (a : Fin M → Fin 3) : ℤ :=
-  ∑ m : Fin M, digitVal (a m) * (3 ^ (m.1 + 1) : ℤ)
+private def q42 {M : ℕ} (a : Fin M → Fin 3) : ℤ :=
+  ∑ m : Fin M, q39 (a m) * (3 ^ (m.1 + 1) : ℤ)
 
-private lemma ternarySum_succ {M : ℕ} (a : Fin (M + 1) → Fin 3) :
-    ternarySum a = digitVal (a 0) * 3 + 3 * ternarySum (fun m : Fin M => a m.succ) := by
-  simp only [ternarySum, Fin.sum_univ_succ, Fin.val_zero, zero_add, pow_one, Fin.val_succ,
+private lemma q43 {M : ℕ} (a : Fin (M + 1) → Fin 3) :
+    q42 a = q39 (a 0) * 3 + 3 * q42 (fun m : Fin M => a m.succ) := by
+  simp only [q42, Fin.sum_univ_succ, Fin.val_zero, zero_add, pow_one, Fin.val_succ,
     Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [pow_succ']
   ring
 
-private lemma ternarySum_injective {M : ℕ} : Function.Injective (ternarySum (M := M)) := by
+private lemma q44 {M : ℕ} : Function.Injective (q42 (M := M)) := by
   induction M with
   | zero =>
     intro a b _
@@ -637,10 +637,10 @@ private lemma ternarySum_injective {M : ℕ} : Function.Injective (ternarySum (M
     exact Fin.elim0 m
   | succ M ih =>
     intro a b hab
-    rw [ternarySum_succ, ternarySum_succ] at hab
-    have hdiv3 : (3 : ℤ) ∣ digitVal (a 0) - digitVal (b 0) := by
-      have hdiv_sub : (3 : ℤ) ∣ ternarySum (fun m : Fin M => b m.succ) -
-          ternarySum (fun m : Fin M => a m.succ) := by
+    rw [q43, q43] at hab
+    have hdiv3 : (3 : ℤ) ∣ q39 (a 0) - q39 (b 0) := by
+      have hdiv_sub : (3 : ℤ) ∣ q42 (fun m : Fin M => b m.succ) -
+          q42 (fun m : Fin M => a m.succ) := by
         refine dvd_sub ?_ ?_
         · refine Finset.dvd_sum fun m _ => dvd_mul_of_dvd_right (dvd_pow_self 3 (by omega)) _
         · refine Finset.dvd_sum fun m _ => dvd_mul_of_dvd_right (dvd_pow_self 3 (by omega)) _
@@ -648,13 +648,13 @@ private lemma ternarySum_injective {M : ℕ} : Function.Injective (ternarySum (M
       refine ⟨q, ?_⟩
       linarith
     have h0 : a 0 = b 0 := by
-      have hda := digitVal_abs_le (a 0)
-      have hdb := digitVal_abs_le (b 0)
+      have hda := q41 (a 0)
+      have hdb := q41 (b 0)
       obtain ⟨q, hq⟩ := hdiv3
       have hq0 : q = 0 := by
-        have hlt : |digitVal (a 0) - digitVal (b 0)| ≤ 2 := by
-          calc |digitVal (a 0) - digitVal (b 0)|
-              ≤ |digitVal (a 0)| + |digitVal (b 0)| := abs_sub _ _
+        have hlt : |q39 (a 0) - q39 (b 0)| ≤ 2 := by
+          calc |q39 (a 0) - q39 (b 0)|
+              ≤ |q39 (a 0)| + |q39 (b 0)| := abs_sub _ _
             _ ≤ 1 + 1 := add_le_add hda hdb
             _ = 2 := by norm_num
         rw [hq, abs_mul, abs_of_pos (by norm_num : (0 : ℤ) < 3)] at hlt
@@ -662,7 +662,7 @@ private lemma ternarySum_injective {M : ℕ} : Function.Injective (ternarySum (M
         have habsq : |q| = 0 := by omega
         exact abs_eq_zero.mp habsq
       rw [hq0, mul_zero] at hq
-      exact digitVal_injective (sub_eq_zero.mp hq)
+      exact q40 (sub_eq_zero.mp hq)
     have htail : (fun m : Fin M => a m.succ) = (fun m : Fin M => b m.succ) := by
       apply ih
       rw [h0] at hab
@@ -670,89 +670,89 @@ private lemma ternarySum_injective {M : ℕ} : Function.Injective (ternarySum (M
     ext1 m
     exact Fin.cases h0 (fun j => congrFun htail j) m
 
-private lemma ternarySum_abs_lt {M : ℕ} (a : Fin M → Fin 3) :
-    2 * |ternarySum a| + 3 ≤ (3 ^ (M + 1) : ℤ) := by
+private lemma q45 {M : ℕ} (a : Fin M → Fin 3) :
+    2 * |q42 a| + 3 ≤ (3 ^ (M + 1) : ℤ) := by
   induction M with
   | zero =>
-    simp [ternarySum]
+    simp [q42]
   | succ M ih =>
-    rw [ternarySum_succ]
+    rw [q43]
     have hih := ih (fun m : Fin M => a m.succ)
-    have hda := digitVal_abs_le (a 0)
-    have htri : |digitVal (a 0) * 3 + 3 * ternarySum (fun m : Fin M => a m.succ)| ≤
-        3 + 3 * |ternarySum (fun m : Fin M => a m.succ)| := by
-      calc |digitVal (a 0) * 3 + 3 * ternarySum (fun m : Fin M => a m.succ)|
-          ≤ |digitVal (a 0) * 3| + |3 * ternarySum (fun m : Fin M => a m.succ)| := abs_add_le _ _
-        _ = |digitVal (a 0)| * 3 + 3 * |ternarySum (fun m : Fin M => a m.succ)| := by
+    have hda := q41 (a 0)
+    have htri : |q39 (a 0) * 3 + 3 * q42 (fun m : Fin M => a m.succ)| ≤
+        3 + 3 * |q42 (fun m : Fin M => a m.succ)| := by
+      calc |q39 (a 0) * 3 + 3 * q42 (fun m : Fin M => a m.succ)|
+          ≤ |q39 (a 0) * 3| + |3 * q42 (fun m : Fin M => a m.succ)| := abs_add_le _ _
+        _ = |q39 (a 0)| * 3 + 3 * |q42 (fun m : Fin M => a m.succ)| := by
             rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℤ) < 3)]
-        _ ≤ 1 * 3 + 3 * |ternarySum (fun m : Fin M => a m.succ)| := by linarith
-        _ = 3 + 3 * |ternarySum (fun m : Fin M => a m.succ)| := by ring
+        _ ≤ 1 * 3 + 3 * |q42 (fun m : Fin M => a m.succ)| := by linarith
+        _ = 3 + 3 * |q42 (fun m : Fin M => a m.succ)| := by ring
     have hpow : (3 ^ (M + 1 + 1) : ℤ) = 3 * (3 ^ (M + 1) : ℤ) := by
       rw [pow_succ']
     linarith
 
-private lemma ternarySum_eq_zero_iff {M : ℕ} (a : Fin M → Fin 3) :
-    ternarySum a = 0 ↔ a = fun _ => 0 := by
+private lemma q46 {M : ℕ} (a : Fin M → Fin 3) :
+    q42 a = 0 ↔ a = fun _ => 0 := by
   constructor
   · intro h
-    apply ternarySum_injective
+    apply q44
     rw [h]
-    simp [ternarySum, digitVal]
+    simp [q42, q39]
   · rintro rfl
-    simp [ternarySum, digitVal]
+    simp [q42, q39]
 
-private lemma ternarySum_eq_pow_iff {M : ℕ} (a : Fin M → Fin 3) (r : ℕ) (hr1 : 1 ≤ r) :
-    ternarySum a = (3 ^ r : ℤ) ↔
+private lemma q47 {M : ℕ} (a : Fin M → Fin 3) (r : ℕ) (hr1 : 1 ≤ r) :
+    q42 a = (3 ^ r : ℤ) ↔
       ∃ hrM : r ≤ M, a = Function.update (fun _ : Fin M => (0 : Fin 3)) ⟨r - 1, by omega⟩ 1 := by
   constructor
   · intro h
     have hrM : r ≤ M := by
       by_contra hgt
       push Not at hgt
-      have hlt := ternarySum_abs_lt a
+      have hlt := q45 a
       have hpow_le : (3 ^ (M + 1) : ℤ) ≤ (3 ^ r : ℤ) :=
         pow_le_pow_right₀ (by norm_num : (1 : ℤ) ≤ 3) (by omega)
       have hpos : (0 : ℤ) < (3 ^ r : ℤ) := pow_pos (by norm_num : (0 : ℤ) < 3) r
-      have habs : |ternarySum a| = (3 ^ r : ℤ) := by
+      have habs : |q42 a| = (3 ^ r : ℤ) := by
         rw [h, abs_of_pos hpos]
       linarith
     refine ⟨hrM, ?_⟩
-    apply ternarySum_injective
+    apply q44
     rw [h]
-    simp only [ternarySum]
+    simp only [q42]
     rw [Finset.sum_eq_single (⟨r - 1, by omega⟩ : Fin M)]
-    · simp only [Function.update_self, digitVal, one_mul]
+    · simp only [Function.update_self, q39, one_mul]
       congr 1
       omega
     · intro m _ hm
-      simp [Function.update_of_ne hm, digitVal]
+      simp [Function.update_of_ne hm, q39]
     · intro hm; exact False.elim (hm (Finset.mem_univ _))
   · rintro ⟨hrM, rfl⟩
-    simp only [ternarySum]
+    simp only [q42]
     rw [Finset.sum_eq_single (⟨r - 1, by omega⟩ : Fin M)]
-    · simp only [Function.update_self, digitVal, one_mul]
+    · simp only [Function.update_self, q39, one_mul]
       congr 1
       omega
     · intro m _ hm
-      simp [Function.update_of_ne hm, digitVal]
+      simp [Function.update_of_ne hm, q39]
     · intro hm; exact False.elim (hm (Finset.mem_univ _))
 
-private def rieszWeight {M : ℕ} (ε : Fin M → Bool) (m : Fin M) (d : Fin 3) : ℂ :=
+private def q48 {M : ℕ} (ε : Fin M → Bool) (m : Fin M) (d : Fin 3) : ℂ :=
   match d with
   | ⟨0, _⟩ => 1
-  | ⟨1, _⟩ => ((sgn (ε m) / 2 : ℝ) : ℂ)
-  | ⟨2, _⟩ => ((sgn (ε m) / 2 : ℝ) : ℂ)
+  | ⟨1, _⟩ => ((q35 (ε m) / 2 : ℝ) : ℂ)
+  | ⟨2, _⟩ => ((q35 (ε m) / 2 : ℝ) : ℂ)
 
-private def rieszProd {M : ℕ} (ε : Fin M → Bool) (x : Torus) : ℂ :=
+private def q49 {M : ℕ} (ε : Fin M → Bool) (x : Torus) : ℂ :=
   ∏ m : Fin M,
-    ∑ d : Fin 3, rieszWeight ε m d * fourier (T := (1 : ℝ)) (digitVal d * (3 ^ (m.1 + 1) : ℤ)) x
+    ∑ d : Fin 3, q48 ε m d * fourier (T := (1 : ℝ)) (q39 d * (3 ^ (m.1 + 1) : ℤ)) x
 
-private lemma rieszProd_eq_sum {M : ℕ} (ε : Fin M → Bool) (x : Torus) :
-    rieszProd ε x =
+private lemma q50 {M : ℕ} (ε : Fin M → Bool) (x : Torus) :
+    q49 ε x =
       ∑ a : Fin M → Fin 3,
-        (∏ m : Fin M, rieszWeight ε m (a m)) *
-          fourier (T := (1 : ℝ)) (ternarySum a) x := by
-  unfold rieszProd
+        (∏ m : Fin M, q48 ε m (a m)) *
+          fourier (T := (1 : ℝ)) (q42 a) x := by
+  unfold q49
   rw [Fintype.prod_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.prod_mul_distrib]
@@ -764,109 +764,109 @@ private lemma rieszProd_eq_sum {M : ℕ} (ε : Fin M → Bool) (x : Torus) :
     | empty => simp
     | insert m s hm ih =>
       rw [Finset.prod_insert hm, Finset.sum_insert hm, ih, fourier_add]
-  exact hprod_fourier Finset.univ (fun m => digitVal (a m) * (3 ^ (m.1 + 1) : ℤ))
+  exact hprod_fourier Finset.univ (fun m => q39 (a m) * (3 ^ (m.1 + 1) : ℤ))
 
-private lemma rieszProd_nonneg {M : ℕ} (ε : Fin M → Bool) (x : Torus) :
-    ∃ r : ℝ, 0 ≤ r ∧ rieszProd ε x = (r : ℂ) := by
+private lemma q51 {M : ℕ} (ε : Fin M → Bool) (x : Torus) :
+    ∃ r : ℝ, 0 ≤ r ∧ q49 ε x = (r : ℂ) := by
   have hfactor : ∀ m : Fin M, ∃ r : ℝ, 0 ≤ r ∧
-      (∑ d : Fin 3, rieszWeight ε m d *
-        fourier (T := (1 : ℝ)) (digitVal d * (3 ^ (m.1 + 1) : ℤ)) x) = (r : ℂ) := by
+      (∑ d : Fin 3, q48 ε m d *
+        fourier (T := (1 : ℝ)) (q39 d * (3 ^ (m.1 + 1) : ℤ)) x) = (r : ℂ) := by
     intro m
     let z : ℂ := fourier (T := (1 : ℝ)) (3 ^ (m.1 + 1) : ℤ) x
-    refine ⟨1 + sgn (ε m) * z.re, ?_, ?_⟩
+    refine ⟨1 + q35 (ε m) * z.re, ?_, ?_⟩
     · have hz : |z.re| ≤ 1 := by
         calc |z.re| ≤ ‖z‖ := Complex.abs_re_le_norm z
-          _ = 1 := fourier_norm_apply _ _
-      have hmul : |sgn (ε m) * z.re| ≤ 1 := by
-        rw [abs_mul, abs_sgn, one_mul]
+          _ = 1 := q5 _ _
+      have hmul : |q35 (ε m) * z.re| ≤ 1 := by
+        rw [abs_mul, q38, one_mul]
         exact hz
       linarith [(abs_le.mp hmul).1]
     · rw [Fin.sum_univ_three]
-      simp only [rieszWeight, digitVal, zero_mul, fourier_zero, one_mul, neg_mul, fourier_neg]
+      simp only [q48, q39, zero_mul, fourier_zero, one_mul, neg_mul, fourier_neg]
       have hsum : z + starRingEnd ℂ z = (2 * z.re : ℂ) := by
         rw [Complex.add_conj]
         push_cast
         rfl
-      have heq : (1 : ℂ) + ((sgn (ε m) / 2 : ℝ) : ℂ) * z +
-          ((sgn (ε m) / 2 : ℝ) : ℂ) * starRingEnd ℂ z =
-          ((1 + sgn (ε m) * z.re : ℝ) : ℂ) := by
-        calc (1 : ℂ) + ((sgn (ε m) / 2 : ℝ) : ℂ) * z +
-              ((sgn (ε m) / 2 : ℝ) : ℂ) * starRingEnd ℂ z
-            = 1 + ((sgn (ε m) / 2 : ℝ) : ℂ) * (z + starRingEnd ℂ z) := by ring
-          _ = 1 + ((sgn (ε m) / 2 : ℝ) : ℂ) * (2 * (z.re : ℂ)) := by rw [hsum]
-          _ = ((1 + sgn (ε m) * z.re : ℝ) : ℂ) := by push_cast; ring
+      have heq : (1 : ℂ) + ((q35 (ε m) / 2 : ℝ) : ℂ) * z +
+          ((q35 (ε m) / 2 : ℝ) : ℂ) * starRingEnd ℂ z =
+          ((1 + q35 (ε m) * z.re : ℝ) : ℂ) := by
+        calc (1 : ℂ) + ((q35 (ε m) / 2 : ℝ) : ℂ) * z +
+              ((q35 (ε m) / 2 : ℝ) : ℂ) * starRingEnd ℂ z
+            = 1 + ((q35 (ε m) / 2 : ℝ) : ℂ) * (z + starRingEnd ℂ z) := by ring
+          _ = 1 + ((q35 (ε m) / 2 : ℝ) : ℂ) * (2 * (z.re : ℂ)) := by rw [hsum]
+          _ = ((1 + q35 (ε m) * z.re : ℝ) : ℂ) := by push_cast; ring
       exact heq
   choose r hr_nn hr_eq using hfactor
   refine ⟨∏ m : Fin M, r m, Finset.prod_nonneg fun m _ => hr_nn m, ?_⟩
-  unfold rieszProd
+  unfold q49
   simp_rw [hr_eq, Complex.ofReal_prod]
 
-private lemma rieszProd_continuous {M : ℕ} (ε : Fin M → Bool) :
-    Continuous (rieszProd ε) := by
-  unfold rieszProd
+private lemma q52 {M : ℕ} (ε : Fin M → Bool) :
+    Continuous (q49 ε) := by
+  unfold q49
   refine continuous_finsetProd _ fun m _ => continuous_finsetSum _ fun d _ => ?_
   exact continuous_const.mul (fourier (T := (1 : ℝ)) _).continuous
 
-private lemma integral_rieszProd {M : ℕ} (ε : Fin M → Bool) :
-    ∫ x : Torus, rieszProd ε x ∂μ = 1 := by
-  simp_rw [rieszProd_eq_sum]
+private lemma q53 {M : ℕ} (ε : Fin M → Bool) :
+    ∫ x : Torus, q49 ε x ∂μ = 1 := by
+  simp_rw [q50]
   rw [integral_finsetSum]
   · rw [Finset.sum_eq_single (fun _ : Fin M => (0 : Fin 3))]
-    · rw [integral_const_mul, (ternarySum_eq_zero_iff _).mpr rfl, integral_fourier_eq, if_pos rfl]
-      simp [rieszWeight]
+    · rw [integral_const_mul, (q46 _).mpr rfl, q7, if_pos rfl]
+      simp [q48]
     · intro a _ ha
-      rw [integral_const_mul, integral_fourier_eq]
-      have hne : ternarySum a ≠ 0 := fun h0 => ha ((ternarySum_eq_zero_iff a).mp h0)
+      rw [integral_const_mul, q7]
+      have hne : q42 a ≠ 0 := fun h0 => ha ((q46 a).mp h0)
       simp [hne]
     · intro h0; exact False.elim (h0 (Finset.mem_univ _))
   · intro a _
     exact (continuous_const.mul (fourier (T := (1 : ℝ)) _).continuous).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
 
-private lemma integral_norm_rieszProd {M : ℕ} (ε : Fin M → Bool) :
-    ∫ x : Torus, ‖rieszProd ε x‖ ∂μ = 1 := by
-  have hpoint : ∀ x : Torus, ‖rieszProd ε x‖ = (rieszProd ε x).re := by
+private lemma q54 {M : ℕ} (ε : Fin M → Bool) :
+    ∫ x : Torus, ‖q49 ε x‖ ∂μ = 1 := by
+  have hpoint : ∀ x : Torus, ‖q49 ε x‖ = (q49 ε x).re := by
     intro x
-    obtain ⟨r, hr, hrx⟩ := rieszProd_nonneg ε x
+    obtain ⟨r, hr, hrx⟩ := q51 ε x
     rw [hrx, Complex.norm_real, Real.norm_of_nonneg hr, Complex.ofReal_re]
   simp_rw [hpoint]
-  have hint : Integrable (rieszProd ε) μ :=
-    (rieszProd_continuous ε).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hint : Integrable (q49 ε) μ :=
+    (q52 ε).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hre := Complex.reCLM.integral_comp_comm hint
-  change ∫ x : Torus, (rieszProd ε x).re ∂μ = (∫ x : Torus, rieszProd ε x ∂μ).re at hre
-  rw [hre, integral_rieszProd, Complex.one_re]
+  change ∫ x : Torus, (q49 ε x).re ∂μ = (∫ x : Torus, q49 ε x ∂μ).re at hre
+  rw [hre, q53, Complex.one_re]
 
-private lemma conv_rieszProd_eq {M : ℕ} (ε : Fin M → Bool) (f : L1Circle)
+private lemma q55 {M : ℕ} (ε : Fin M → Bool) (f : L1Circle)
     (hsupp : ∀ k : ℤ, (∀ r : ℕ, 1 ≤ r → k ≠ (3 ^ r : ℤ)) →
       fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k = 0)
     (x : Torus) :
-    ∫ y : Torus, (f : Torus → ℂ) y * rieszProd ε (x - y) ∂μ =
+    ∫ y : Torus, (f : Torus → ℂ) y * q49 ε (x - y) ∂μ =
       (1 / 2 : ℂ) * ∑ m : Fin M,
-        (sgn (ε m) : ℂ) *
+        (q35 (ε m) : ℂ) *
           fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (3 ^ (m.1 + 1) : ℤ) *
           fourier (T := (1 : ℝ)) (3 ^ (m.1 + 1) : ℤ) x := by
   have h1 : ∀ y : Torus,
-      (f : Torus → ℂ) y * rieszProd ε (x - y) =
+      (f : Torus → ℂ) y * q49 ε (x - y) =
         ∑ a : Fin M → Fin 3,
-          ((∏ m : Fin M, rieszWeight ε m (a m)) * fourier (T := (1 : ℝ)) (ternarySum a) x) *
-            (fourier (T := (1 : ℝ)) (-(ternarySum a)) y * (f : Torus → ℂ) y) := by
+          ((∏ m : Fin M, q48 ε m (a m)) * fourier (T := (1 : ℝ)) (q42 a) x) *
+            (fourier (T := (1 : ℝ)) (-(q42 a)) y * (f : Torus → ℂ) y) := by
     intro y
-    rw [rieszProd_eq_sum, Finset.mul_sum]
+    rw [q50, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [fourier_apply_sub]
+    rw [q4]
     ring
   simp_rw [h1]
   rw [integral_finsetSum]
   · have hterm : ∀ a : Fin M → Fin 3,
         ∫ y : Torus,
-          ((∏ m : Fin M, rieszWeight ε m (a m)) * fourier (T := (1 : ℝ)) (ternarySum a) x) *
-            (fourier (T := (1 : ℝ)) (-(ternarySum a)) y * (f : Torus → ℂ) y) ∂μ =
-        (∏ m : Fin M, rieszWeight ε m (a m)) *
-          fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (ternarySum a) *
-          fourier (T := (1 : ℝ)) (ternarySum a) x := by
+          ((∏ m : Fin M, q48 ε m (a m)) * fourier (T := (1 : ℝ)) (q42 a) x) *
+            (fourier (T := (1 : ℝ)) (-(q42 a)) y * (f : Torus → ℂ) y) ∂μ =
+        (∏ m : Fin M, q48 ε m (a m)) *
+          fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (q42 a) *
+          fourier (T := (1 : ℝ)) (q42 a) x := by
       intro a
       rw [integral_const_mul]
-      change _ * fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (ternarySum a) = _
+      change _ * fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (q42 a) = _
       ring
     simp_rw [hterm]
     let emb : Fin M → (Fin M → Fin 3) := fun m => Function.update (fun _ => 0) m 1
@@ -879,34 +879,34 @@ private lemma conv_rieszProd_eq {M : ℕ} (ε : Fin M → Bool) (f : L1Circle)
     rw [← Finset.sum_subset (Finset.subset_univ S_emb)]
     · rw [Finset.sum_image (fun m₁ _ m₂ _ h => hemb_inj h), Finset.mul_sum]
       refine Finset.sum_congr rfl fun m _ => ?_
-      have hts : ternarySum (emb m) = (3 ^ (m.1 + 1) : ℤ) := by
-        refine (ternarySum_eq_pow_iff (emb m) (m.1 + 1) (Nat.succ_pos m.1)).mpr ⟨by omega, ?_⟩
+      have hts : q42 (emb m) = (3 ^ (m.1 + 1) : ℤ) := by
+        refine (q47 (emb m) (m.1 + 1) (Nat.succ_pos m.1)).mpr ⟨by omega, ?_⟩
         ext i
         simp [emb]
-      have hprod : ∏ r : Fin M, rieszWeight ε r (emb m r) = ((sgn (ε m) / 2 : ℝ) : ℂ) := by
+      have hprod : ∏ r : Fin M, q48 ε r (emb m r) = ((q35 (ε m) / 2 : ℝ) : ℂ) := by
         rw [Finset.prod_eq_single m]
-        · simp [emb, rieszWeight]
+        · simp [emb, q48]
         · intro r _ hrm
-          simp [emb, Function.update_of_ne hrm, rieszWeight]
+          simp [emb, Function.update_of_ne hrm, q48]
         · intro hm; exact False.elim (hm (Finset.mem_univ m))
       rw [hts, hprod]
       push_cast
       ring
     · intro a _ ha
-      have hfc0 : fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (ternarySum a) = 0 := by
-        refine hsupp (ternarySum a) fun r hr1 heq => ?_
-        obtain ⟨hrM, rfl⟩ := (ternarySum_eq_pow_iff a r hr1).mp heq
+      have hfc0 : fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (q42 a) = 0 := by
+        refine hsupp (q42 a) fun r hr1 heq => ?_
+        obtain ⟨hrM, rfl⟩ := (q47 a r hr1).mp heq
         exact ha (Finset.mem_image.mpr ⟨⟨r - 1, by omega⟩, Finset.mem_univ _, rfl⟩)
       rw [hfc0, mul_zero, zero_mul]
   · intro a _
-    exact ((integrable_L1 f).fourier_smul (-(ternarySum a))).const_mul _
+    exact ((q1 f).fourier_smul (-(q42 a))).const_mul _
 
 /-! ### Section 4: Elementary complex Khintchine inequality -/
 
-private def signAvg {M : ℕ} (F : (Fin M → Bool) → ℝ) : ℝ :=
+private def q56 {M : ℕ} (F : (Fin M → Bool) → ℝ) : ℝ :=
   ((2 ^ M : ℕ) : ℝ)⁻¹ * ∑ ε : Fin M → Bool, F ε
 
-private lemma sum_eq_zero_of_flip_neg {M : ℕ} (m : Fin M) {E : Type*}
+private lemma q57 {M : ℕ} (m : Fin M) {E : Type*}
     [AddCommGroup E] [Module ℚ E]
     (F : (Fin M → Bool) → E)
     (hflip : ∀ ε : Fin M → Bool, F (Function.update ε m (!ε m)) = -F ε) :
@@ -930,73 +930,73 @@ private lemma sum_eq_zero_of_flip_neg {M : ℕ} (m : Fin M) {E : Type*}
     exact add_eq_zero_iff_eq_neg.mpr (hsum.trans hneg)
   exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
 
-private lemma ofReal_norm_sq_eq_mul_conj (w : ℂ) :
+private lemma q58 (w : ℂ) :
     ((‖w‖ ^ 2 : ℝ) : ℂ) = w * starRingEnd ℂ w := by
   rw [Complex.ofReal_pow, ← Complex.mul_conj']
 
-private lemma signAvg_sq {M : ℕ} (z : Fin M → ℂ) :
-    signAvg (fun ε : Fin M → Bool => ‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖ ^ 2) =
+private lemma q59 {M : ℕ} (z : Fin M → ℂ) :
+    q56 (fun ε : Fin M → Bool => ‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖ ^ 2) =
       ∑ m : Fin M, ‖z m‖ ^ 2 := by
   have hnorm : ∀ ε : Fin M → Bool,
-      ((‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖ ^ 2 : ℝ) : ℂ) =
+      ((‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖ ^ 2 : ℝ) : ℂ) =
         ∑ m : Fin M, ∑ r : Fin M,
-          ((sgn (ε m) * sgn (ε r) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z r)) := by
+          ((q35 (ε m) * q35 (ε r) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z r)) := by
     intro ε
-    rw [ofReal_norm_sq_eq_mul_conj]
+    rw [q58]
     rw [map_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [map_mul, Complex.conj_ofReal, Complex.ofReal_mul]
     ring
-  have hC : ((∑ ε : Fin M → Bool, ‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖ ^ 2 : ℝ) : ℂ) =
+  have hC : ((∑ ε : Fin M → Bool, ‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖ ^ 2 : ℝ) : ℂ) =
       ((2 ^ M : ℕ) : ℂ) * ∑ m : Fin M, ((‖z m‖ ^ 2 : ℝ) : ℂ) := by
     rw [Complex.ofReal_sum]
     simp_rw [hnorm]
     rw [Finset.sum_comm]
     have hswap : ∀ m : Fin M,
         ∑ ε : Fin M → Bool, ∑ r : Fin M,
-          ((sgn (ε m) * sgn (ε r) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z r)) =
+          ((q35 (ε m) * q35 (ε r) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z r)) =
         ((2 ^ M : ℕ) : ℂ) * ((‖z m‖ ^ 2 : ℝ) : ℂ) := by
       intro m
       rw [Finset.sum_comm, Finset.sum_eq_single m]
       · have hsq : ∀ ε : Fin M → Bool,
-            ((sgn (ε m) * sgn (ε m) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z m)) =
+            ((q35 (ε m) * q35 (ε m) : ℝ) : ℂ) * (z m * starRingEnd ℂ (z m)) =
               ((‖z m‖ ^ 2 : ℝ) : ℂ) := by
           intro ε
-          have h1 : sgn (ε m) * sgn (ε m) = 1 := by rw [← sq, sgn_sq]
-          rw [h1, Complex.ofReal_one, one_mul, ← ofReal_norm_sq_eq_mul_conj]
+          have h1 : q35 (ε m) * q35 (ε m) = 1 := by rw [← sq, q36]
+          rw [h1, Complex.ofReal_one, one_mul, ← q58]
         simp_rw [hsq, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
           Fintype.card_fin, nsmul_eq_mul]
       · intro r _ hrm
-        refine sum_eq_zero_of_flip_neg m _ fun ε => ?_
-        simp only [Function.update_self, Function.update_of_ne hrm, sgn_not, neg_mul,
+        refine q57 m _ fun ε => ?_
+        simp only [Function.update_self, Function.update_of_ne hrm, q37, neg_mul,
           Complex.ofReal_neg, neg_mul]
       · intro hm; exact False.elim (hm (Finset.mem_univ m))
     simp_rw [hswap, ← Finset.mul_sum]
   have hR := congrArg Complex.re hC
   simp only [Complex.ofReal_re, Complex.re_sum, Complex.mul_re, Complex.natCast_re,
     Complex.natCast_im, zero_mul, sub_zero] at hR
-  unfold signAvg
+  unfold q56
   rw [hR, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
 
-private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
-    signAvg (fun ε : Fin M → Bool => ‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖ ^ 4) ≤
+private lemma q60 {M : ℕ} (z : Fin M → ℂ) :
+    q56 (fun ε : Fin M → Bool => ‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖ ^ 4) ≤
       3 * (∑ m : Fin M, ‖z m‖ ^ 2) ^ 2 := by
-  let S : (Fin M → Bool) → ℂ := fun ε => ∑ m : Fin M, (sgn (ε m) : ℂ) * z m
+  let S : (Fin M → Bool) → ℂ := fun ε => ∑ m : Fin M, (q35 (ε m) : ℂ) * z m
   have hexpand : ∀ ε : Fin M → Bool,
       ((‖S ε‖ ^ 4 : ℝ) : ℂ) =
         ∑ p : Fin M × Fin M × Fin M × Fin M,
-          ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ) *
+          ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ) *
             (z p.1 * starRingEnd ℂ (z p.2.1) * z p.2.2.1 * starRingEnd ℂ (z p.2.2.2)) := by
     intro ε
     have h4 : ((‖S ε‖ ^ 4 : ℝ) : ℂ) = (S ε * starRingEnd ℂ (S ε)) * (S ε * starRingEnd ℂ (S ε)) := by
       calc ((‖S ε‖ ^ 4 : ℝ) : ℂ) = ((‖S ε‖ ^ 2 * ‖S ε‖ ^ 2 : ℝ) : ℂ) := by congr 1; ring
         _ = ((‖S ε‖ ^ 2 : ℝ) : ℂ) * ((‖S ε‖ ^ 2 : ℝ) : ℂ) := Complex.ofReal_mul _ _
-        _ = _ := by rw [ofReal_norm_sq_eq_mul_conj]
+        _ = _ := by rw [q58]
     have hS2 : S ε * starRingEnd ℂ (S ε) =
         ∑ a : Fin M, ∑ b : Fin M,
-          ((sgn (ε a) * sgn (ε b) : ℝ) : ℂ) * (z a * starRingEnd ℂ (z b)) := by
+          ((q35 (ε a) * q35 (ε b) : ℝ) : ℂ) * (z a * starRingEnd ℂ (z b)) := by
       simp only [S, map_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [Finset.mul_sum]
@@ -1022,7 +1022,7 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
       (p.1 = p.2.2.1 ∧ p.2.1 = p.2.2.2)
   have hvanish : ∀ p : Fin M × Fin M × Fin M × Fin M, p ∉ paired →
       ∑ ε : Fin M → Bool,
-        ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ) = 0 := by
+        ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ) = 0 := by
     intro ⟨a, b, c, d⟩ hp
     simp only [paired, Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_and] at hp
     rcases hp with ⟨h1, h2, h3⟩
@@ -1052,12 +1052,12 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
           · refine ⟨a, ?_⟩
             left; simp [Ne.symm hab, Ne.symm hac, Ne.symm had]
     obtain ⟨m, hm⟩ := hex_odd
-    refine sum_eq_zero_of_flip_neg m _ fun ε => ?_
+    refine q57 m _ fun ε => ?_
     have hstep : ∀ i : Fin M,
-        sgn (Function.update ε m (!ε m) i) = (if i = m then -1 else 1) * sgn (ε i) := by
+        q35 (Function.update ε m (!ε m) i) = (if i = m then -1 else 1) * q35 (ε i) := by
       intro i
       by_cases hi : i = m
-      · subst hi; simp [sgn_not]
+      · subst hi; simp [q37]
       · simp [hi]
     simp_rw [hstep]
     have hsign_prod :
@@ -1066,22 +1066,22 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
       by_cases ha : a = m <;> by_cases hb : b = m <;> by_cases hc : c = m <;> by_cases hd : d = m <;>
         simp_all
     have hreal :
-        ((if a = m then (-1 : ℝ) else 1) * sgn (ε a)) *
-        ((if b = m then -1 else 1) * sgn (ε b)) *
-        ((if c = m then -1 else 1) * sgn (ε c)) *
-        ((if d = m then -1 else 1) * sgn (ε d)) =
-        -(sgn (ε a) * sgn (ε b) * sgn (ε c) * sgn (ε d)) := by
+        ((if a = m then (-1 : ℝ) else 1) * q35 (ε a)) *
+        ((if b = m then -1 else 1) * q35 (ε b)) *
+        ((if c = m then -1 else 1) * q35 (ε c)) *
+        ((if d = m then -1 else 1) * q35 (ε d)) =
+        -(q35 (ε a) * q35 (ε b) * q35 (ε c) * q35 (ε d)) := by
       calc _ = ((if a = m then (-1 : ℝ) else 1) * (if b = m then -1 else 1) *
                 (if c = m then -1 else 1) * (if d = m then -1 else 1)) *
-                (sgn (ε a) * sgn (ε b) * sgn (ε c) * sgn (ε d)) := by ring
-        _ = (-1) * (sgn (ε a) * sgn (ε b) * sgn (ε c) * sgn (ε d)) := by rw [hsign_prod]
+                (q35 (ε a) * q35 (ε b) * q35 (ε c) * q35 (ε d)) := by ring
+        _ = (-1) * (q35 (ε a) * q35 (ε b) * q35 (ε c) * q35 (ε d)) := by rw [hsign_prod]
         _ = _ := by ring
     rw [hreal, Complex.ofReal_neg]
   have hsum_eq :
       ((∑ ε : Fin M → Bool, ‖S ε‖ ^ 4 : ℝ) : ℂ) =
         ∑ p ∈ paired,
           (∑ ε : Fin M → Bool,
-            ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)) *
+            ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)) *
           (z p.1 * starRingEnd ℂ (z p.2.1) * z p.2.2.1 * starRingEnd ℂ (z p.2.2.2)) := by
     rw [Complex.ofReal_sum]
     simp_rw [hexpand]
@@ -1100,12 +1100,12 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
           rw [Complex.norm_real, Real.norm_of_nonneg hnn]
       _ = ‖∑ p ∈ paired,
             (∑ ε : Fin M → Bool,
-              ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)) *
+              ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)) *
             (z p.1 * starRingEnd ℂ (z p.2.1) * z p.2.2.1 * starRingEnd ℂ (z p.2.2.2))‖ := by
           rw [hsum_eq]
       _ ≤ ∑ p ∈ paired,
             ‖(∑ ε : Fin M → Bool,
-              ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)) *
+              ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)) *
             (z p.1 * starRingEnd ℂ (z p.2.1) * z p.2.2.1 * starRingEnd ℂ (z p.2.2.2))‖ :=
           norm_sum_le _ _
       _ ≤ ∑ p ∈ paired,
@@ -1114,16 +1114,16 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
           rw [norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_conj]
           refine mul_le_mul_of_nonneg_right ?_ (by positivity)
           calc ‖∑ ε : Fin M → Bool,
-                  ((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)‖
+                  ((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)‖
               ≤ ∑ ε : Fin M → Bool,
-                  ‖((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)‖ :=
+                  ‖((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)‖ :=
                 norm_sum_le _ _
             _ = ((2 ^ M : ℕ) : ℝ) := by
                 have h1 : ∀ ε : Fin M → Bool,
-                    ‖((sgn (ε p.1) * sgn (ε p.2.1) * sgn (ε p.2.2.1) * sgn (ε p.2.2.2) : ℝ) : ℂ)‖ = 1 := by
+                    ‖((q35 (ε p.1) * q35 (ε p.2.1) * q35 (ε p.2.2.1) * q35 (ε p.2.2.2) : ℝ) : ℂ)‖ = 1 := by
                   intro ε
                   rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
-                    abs_sgn, abs_sgn, abs_sgn, abs_sgn]
+                    q38, q38, q38, q38]
                   norm_num
                 simp_rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
                   Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul, mul_one]
@@ -1194,7 +1194,7 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
       _ ≤ (∑ p ∈ E1, w p) + ((∑ p ∈ E2, w p) + ∑ p ∈ E3, w p) :=
           add_le_add le_rfl (hsum_union E2 E3)
       _ = 3 * (∑ m : Fin M, ‖z m‖ ^ 2) ^ 2 := by rw [hsum_E1, hsum_E2, hsum_E3]; ring
-  unfold signAvg
+  unfold q56
   have hpos : (0 : ℝ) < ((2 ^ M : ℕ) : ℝ) := by positivity
   calc ((2 ^ M : ℕ) : ℝ)⁻¹ * ∑ ε : Fin M → Bool, ‖S ε‖ ^ 4
       ≤ ((2 ^ M : ℕ) : ℝ)⁻¹ * (((2 ^ M : ℕ) : ℝ) * ∑ p ∈ paired, w p) :=
@@ -1202,19 +1202,19 @@ private lemma signAvg_fourth_le {M : ℕ} (z : Fin M → ℂ) :
     _ = ∑ p ∈ paired, w p := by rw [← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
     _ ≤ 3 * (∑ m : Fin M, ‖z m‖ ^ 2) ^ 2 := hpaired_le
 
-private lemma khintchine_L1 {M : ℕ} (z : Fin M → ℂ) :
+private lemma q61 {M : ℕ} (z : Fin M → ℂ) :
     ∑ m : Fin M, ‖z m‖ ^ 2 ≤
-      3 * (signAvg (fun ε : Fin M → Bool => ‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖)) ^ 2 := by
-  let X : (Fin M → Bool) → ℝ := fun ε => ‖∑ m : Fin M, (sgn (ε m) : ℂ) * z m‖
+      3 * (q56 (fun ε : Fin M → Bool => ‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖)) ^ 2 := by
+  let X : (Fin M → Bool) → ℝ := fun ε => ‖∑ m : Fin M, (q35 (ε m) : ℂ) * z m‖
   have hX_nn : ∀ ε, 0 ≤ X ε := fun ε => norm_nonneg _
-  let E1 : ℝ := signAvg X
-  let E2 : ℝ := signAvg (fun ε => X ε ^ 2)
-  let E3 : ℝ := signAvg (fun ε => X ε ^ 3)
-  let E4 : ℝ := signAvg (fun ε => X ε ^ 4)
-  have hE2_eq : E2 = ∑ m : Fin M, ‖z m‖ ^ 2 := signAvg_sq z
+  let E1 : ℝ := q56 X
+  let E2 : ℝ := q56 (fun ε => X ε ^ 2)
+  let E3 : ℝ := q56 (fun ε => X ε ^ 3)
+  let E4 : ℝ := q56 (fun ε => X ε ^ 4)
+  have hE2_eq : E2 = ∑ m : Fin M, ‖z m‖ ^ 2 := q59 z
   have hE4_le : E4 ≤ 3 * E2 ^ 2 := by
     rw [hE2_eq]
-    exact signAvg_fourth_le z
+    exact q60 z
   have hcs1 : E2 ^ 2 ≤ E1 * E3 := by
     have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
       (fun ε : Fin M → Bool => Real.sqrt (X ε))
@@ -1236,7 +1236,7 @@ private lemma khintchine_L1 {M : ℕ} (z : Fin M → ℂ) :
     rw [hlhs, hr1, hr2] at h
     have hpos : (0 : ℝ) ≤ (((2 ^ M : ℕ) : ℝ)⁻¹) ^ 2 := sq_nonneg _
     have hmul := mul_le_mul_of_nonneg_left h hpos
-    simpa only [E1, E2, E3, signAvg, mul_pow, ← mul_assoc] using
+    simpa only [E1, E2, E3, q56, mul_pow, ← mul_assoc] using
       (by linarith : (((2 ^ M : ℕ) : ℝ)⁻¹ * ∑ ε, X ε ^ 2) ^ 2 ≤
         (((2 ^ M : ℕ) : ℝ)⁻¹ * ∑ ε, X ε) * (((2 ^ M : ℕ) : ℝ)⁻¹ * ∑ ε, X ε ^ 3))
   have hcs2 : E3 ^ 2 ≤ E2 * E4 := by
@@ -1277,34 +1277,34 @@ private lemma khintchine_L1 {M : ℕ} (z : Fin M → ℂ) :
 
 /-! ### Section 5: Lacunary `L¹` coefficient bound and main disproof -/
 
-private lemma lacunary_sq_sum_le {M : ℕ} (f : L1Circle)
+private lemma q62 {M : ℕ} (f : L1Circle)
     (hsupp : ∀ k : ℤ, (∀ r : ℕ, 1 ≤ r → k ≠ (3 ^ r : ℤ)) →
       fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) k = 0) :
     ∑ m : Fin M, ‖fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (3 ^ (m.1 + 1) : ℤ)‖ ^ 2 ≤
       12 * ‖f‖ ^ 2 := by
   let P : (Fin M → Bool) → Torus → ℂ := fun ε x =>
     (1 / 2 : ℂ) * ∑ m : Fin M,
-      (sgn (ε m) : ℂ) *
+      (q35 (ε m) : ℂ) *
         fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (3 ^ (m.1 + 1) : ℤ) *
         fourier (T := (1 : ℝ)) (3 ^ (m.1 + 1) : ℤ) x
   have hP_int_le : ∀ ε : Fin M → Bool, ∫ x : Torus, ‖P ε x‖ ∂μ ≤ ‖f‖ := by
     intro ε
-    have hP_eq : ∀ x : Torus, P ε x = ∫ y : Torus, (f : Torus → ℂ) y * rieszProd ε (x - y) ∂μ :=
-      fun x => (conv_rieszProd_eq ε f hsupp x).symm
+    have hP_eq : ∀ x : Torus, P ε x = ∫ y : Torus, (f : Torus → ℂ) y * q49 ε (x - y) ∂μ :=
+      fun x => (q55 ε f hsupp x).symm
     have hbound : ∀ x : Torus,
-        ‖P ε x‖ ≤ ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖rieszProd ε (x - y)‖ ∂μ := by
+        ‖P ε x‖ ≤ ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖q49 ε (x - y)‖ ∂μ := by
       intro x
       rw [hP_eq x]
-      calc ‖∫ y : Torus, (f : Torus → ℂ) y * rieszProd ε (x - y) ∂μ‖
-          ≤ ∫ y : Torus, ‖(f : Torus → ℂ) y * rieszProd ε (x - y)‖ ∂μ :=
+      calc ‖∫ y : Torus, (f : Torus → ℂ) y * q49 ε (x - y) ∂μ‖
+          ≤ ∫ y : Torus, ‖(f : Torus → ℂ) y * q49 ε (x - y)‖ ∂μ :=
             norm_integral_le_integral_norm _
-        _ = ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖rieszProd ε (x - y)‖ ∂μ := by
+        _ = ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖q49 ε (x - y)‖ ∂μ := by
             simp_rw [norm_mul]
-    have hint_R : Integrable (rieszProd ε) μ :=
-      (rieszProd_continuous ε).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    have hint_R : Integrable (q49 ε) μ :=
+      (q52 ε).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     have hint_prod : Integrable (fun p : Torus × Torus =>
-        ‖(f : Torus → ℂ) p.2‖ * ‖rieszProd ε (p.1 - p.2)‖) (μ.prod μ) := by
-      have h := (integrable_L1 f).norm.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ)
+        ‖(f : Torus → ℂ) p.2‖ * ‖q49 ε (p.1 - p.2)‖) (μ.prod μ) := by
+      have h := (q1 f).norm.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ)
         hint_R.norm
       simpa only [ContinuousLinearMap.mul_apply'] using h
     have hP_cont : Continuous (P ε) := by
@@ -1313,50 +1313,50 @@ private lemma lacunary_sq_sum_le {M : ℕ} (f : L1Circle)
     have hint_P : Integrable (fun x : Torus => ‖P ε x‖) μ :=
       hP_cont.norm.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     calc ∫ x : Torus, ‖P ε x‖ ∂μ
-        ≤ ∫ x : Torus, ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖rieszProd ε (x - y)‖ ∂μ ∂μ :=
+        ≤ ∫ x : Torus, ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * ‖q49 ε (x - y)‖ ∂μ ∂μ :=
           integral_mono hint_P hint_prod.integral_prod_left hbound
-      _ = ∫ y : Torus, ∫ x : Torus, ‖(f : Torus → ℂ) y‖ * ‖rieszProd ε (x - y)‖ ∂μ ∂μ :=
+      _ = ∫ y : Torus, ∫ x : Torus, ‖(f : Torus → ℂ) y‖ * ‖q49 ε (x - y)‖ ∂μ ∂μ :=
           integral_integral_swap hint_prod
-      _ = ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * (∫ z : Torus, ‖rieszProd ε z‖ ∂μ) ∂μ := by
+      _ = ∫ y : Torus, ‖(f : Torus → ℂ) y‖ * (∫ z : Torus, ‖q49 ε z‖ ∂μ) ∂μ := by
           refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
           dsimp only
           rw [integral_const_mul]
           congr 1
-          exact integral_sub_right_eq_self (fun z : Torus => ‖rieszProd ε z‖) y
+          exact integral_sub_right_eq_self (fun z : Torus => ‖q49 ε z‖) y
       _ = ‖f‖ := by
-          rw [integral_norm_rieszProd]
+          rw [q54]
           simp only [mul_one]
           exact (L1.norm_eq_integral_norm f).symm
   let C : ℝ := ∑ m : Fin M, ‖fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (3 ^ (m.1 + 1) : ℤ)‖ ^ 2
   have hpoint_kh : ∀ x : Torus,
-      Real.sqrt ((1 / 4 : ℝ) * C) ≤ Real.sqrt 3 * signAvg (fun ε : Fin M → Bool => ‖P ε x‖) := by
+      Real.sqrt ((1 / 4 : ℝ) * C) ≤ Real.sqrt 3 * q56 (fun ε : Fin M → Bool => ‖P ε x‖) := by
     intro x
     let z : Fin M → ℂ := fun m =>
       (1 / 2 : ℂ) * fourierCoeff (T := (1 : ℝ)) (f : Torus → ℂ) (3 ^ (m.1 + 1) : ℤ) *
         fourier (T := (1 : ℝ)) (3 ^ (m.1 + 1) : ℤ) x
-    have hP_z : ∀ ε : Fin M → Bool, P ε x = ∑ m : Fin M, (sgn (ε m) : ℂ) * z m := by
+    have hP_z : ∀ ε : Fin M → Bool, P ε x = ∑ m : Fin M, (q35 (ε m) : ℂ) * z m := by
       intro ε
       simp only [P, z, Finset.mul_sum]
       refine Finset.sum_congr rfl fun m _ => by ring
     have hz_sum : ∑ m : Fin M, ‖z m‖ ^ 2 = (1 / 4 : ℝ) * C := by
       simp only [C, z, Finset.mul_sum]
       refine Finset.sum_congr rfl fun m _ => ?_
-      rw [norm_mul, norm_mul, fourier_norm_apply, mul_one]
+      rw [norm_mul, norm_mul, q5, mul_one]
       have hhalf : ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) := by norm_num
       rw [hhalf]
       ring
-    have hkh := khintchine_L1 z
+    have hkh := q61 z
     rw [hz_sum] at hkh
     simp_rw [← hP_z] at hkh
-    have havg_nn : 0 ≤ signAvg (fun ε : Fin M → Bool => ‖P ε x‖) :=
+    have havg_nn : 0 ≤ q56 (fun ε : Fin M → Bool => ‖P ε x‖) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
     calc Real.sqrt ((1 / 4 : ℝ) * C)
-        ≤ Real.sqrt (3 * (signAvg (fun ε : Fin M → Bool => ‖P ε x‖)) ^ 2) :=
+        ≤ Real.sqrt (3 * (q56 (fun ε : Fin M → Bool => ‖P ε x‖)) ^ 2) :=
           Real.sqrt_le_sqrt hkh
-      _ = Real.sqrt 3 * signAvg (fun ε : Fin M → Bool => ‖P ε x‖) := by
+      _ = Real.sqrt 3 * q56 (fun ε : Fin M → Bool => ‖P ε x‖) := by
           rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_sq havg_nn]
-  have hint_avg : Integrable (fun x : Torus => signAvg (fun ε : Fin M → Bool => ‖P ε x‖)) μ := by
-    unfold signAvg
+  have hint_avg : Integrable (fun x : Torus => q56 (fun ε : Fin M → Bool => ‖P ε x‖)) μ := by
+    unfold q56
     refine (integrable_finsetSum _ fun ε _ => ?_).const_mul _
     have hP_cont : Continuous (P ε) := by
       refine continuous_const.mul (continuous_finsetSum _ fun m _ => ?_)
@@ -1366,26 +1366,26 @@ private lemma lacunary_sq_sum_le {M : ℕ} (f : L1Circle)
     calc Real.sqrt ((1 / 4 : ℝ) * C)
         = ∫ _x : Torus, Real.sqrt ((1 / 4 : ℝ) * C) ∂μ := by
           rw [integral_const, probReal_univ, one_smul]
-      _ ≤ ∫ x : Torus, Real.sqrt 3 * signAvg (fun ε : Fin M → Bool => ‖P ε x‖) ∂μ :=
+      _ ≤ ∫ x : Torus, Real.sqrt 3 * q56 (fun ε : Fin M → Bool => ‖P ε x‖) ∂μ :=
           integral_mono (integrable_const _) (hint_avg.const_mul _) hpoint_kh
-      _ = Real.sqrt 3 * ∫ x : Torus, signAvg (fun ε : Fin M → Bool => ‖P ε x‖) ∂μ :=
+      _ = Real.sqrt 3 * ∫ x : Torus, q56 (fun ε : Fin M → Bool => ‖P ε x‖) ∂μ :=
           integral_const_mul _ _
-      _ = Real.sqrt 3 * signAvg (fun ε : Fin M → Bool => ∫ x : Torus, ‖P ε x‖ ∂μ) := by
+      _ = Real.sqrt 3 * q56 (fun ε : Fin M → Bool => ∫ x : Torus, ‖P ε x‖ ∂μ) := by
           congr 1
-          unfold signAvg
+          unfold q56
           rw [integral_const_mul, integral_finsetSum]
           intro ε _
           have hP_cont : Continuous (P ε) := by
             refine continuous_const.mul (continuous_finsetSum _ fun m _ => ?_)
             exact continuous_const.mul (fourier (T := (1 : ℝ)) _).continuous
           exact hP_cont.norm.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-      _ ≤ Real.sqrt 3 * signAvg (fun _ : Fin M → Bool => ‖f‖) := by
+      _ ≤ Real.sqrt 3 * q56 (fun _ : Fin M → Bool => ‖f‖) := by
           refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
-          unfold signAvg
+          unfold q56
           exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ε _ => hP_int_le ε) (by positivity)
       _ = Real.sqrt 3 * ‖f‖ := by
           congr 1
-          unfold signAvg
+          unfold q56
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
             Fintype.card_fin, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
   have hC_nn : 0 ≤ C := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -1397,15 +1397,15 @@ private lemma lacunary_sq_sum_le {M : ℕ} (f : L1Circle)
 
 private lemma main_proof : ¬ IsClosed positiveCone := by
   intro hclosed
-  obtain ⟨g, hg_cl, hg_pow, hg_zero⟩ := exists_limit_in_closure
+  obtain ⟨g, hg_cl, hg_pow, hg_zero⟩ := q34
   have hg_mem : g ∈ positiveCone := hclosed.closure_eq ▸ hg_cl
   rcases hg_mem with ⟨n, f, hg_eq⟩
   have hcoeff : ∀ k : ℤ,
       fourierCoeff (T := (1 : ℝ)) (g : Torus → ℂ) k =
         ∑ j : Fin n, (((‖fourierCoeff (T := (1 : ℝ)) (f j : Torus → ℂ) k‖ ^ 2 : ℝ) : ℂ)) := by
     intro k
-    rw [hg_eq, fourierCoeff_sum_L1]
-    refine Finset.sum_congr rfl fun j _ => fourierCoeff_conv_invol (f j) k
+    rw [hg_eq, q13]
+    refine Finset.sum_congr rfl fun j _ => q12 (f j) k
   have hsupp : ∀ j : Fin n, ∀ k : ℤ, (∀ r : ℕ, 1 ≤ r → k ≠ (3 ^ r : ℤ)) →
       fourierCoeff (T := (1 : ℝ)) (f j : Torus → ℂ) k = 0 := by
     intro j k hk
@@ -1429,7 +1429,7 @@ private lemma main_proof : ¬ IsClosed positiveCone := by
       have hre := congrArg Complex.re hc
       simpa only [Complex.ofReal_re, Complex.re_sum] using hre
     rw [h1, Finset.sum_comm, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ => lacunary_sq_sum_le (f j) (hsupp j)
+    refine Finset.sum_le_sum fun j _ => q62 (f j) (hsupp j)
   have htend := Real.tendsto_sum_range_one_div_nat_succ_atTop
   rw [tendsto_atTop_atTop] at htend
   obtain ⟨M, hM⟩ := htend (12 * ∑ j : Fin n, ‖f j‖ ^ 2 + 1)
