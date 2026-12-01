@@ -6,10 +6,10 @@ namespace OMA.P_mo_443699
 
 /-! ### Section 0: Basic Quadratic Form, Rayleigh Quotient & Elementary Cauchy–Schwarz -/
 
-private lemma euclidNormSq_nonneg {n : ℕ} (u : Fin n → ℝ) : 0 ≤ euclidNormSq u :=
+private lemma ab {n : ℕ} (u : Fin n → ℝ) : 0 ≤ euclidNormSq u :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-private lemma euclidNormSq_pos_iff {n : ℕ} (u : Fin n → ℝ) :
+private lemma o {n : ℕ} (u : Fin n → ℝ) :
     0 < euclidNormSq u ↔ u ≠ 0 := by
   unfold euclidNormSq
   constructor
@@ -24,11 +24,11 @@ private lemma euclidNormSq_pos_iff {n : ℕ} (u : Fin n → ℝ) :
     obtain ⟨j₀, hj₀⟩ := hex
     exact Finset.sum_pos' (fun j _ => sq_nonneg (u j)) ⟨j₀, Finset.mem_univ j₀, sq_pos_of_ne_zero hj₀⟩
 
-private lemma ellipsoidQuad_nonneg {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
+private lemma ao {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     0 ≤ ellipsoidQuad a u :=
   Finset.sum_nonneg fun j _ => div_nonneg (sq_nonneg _) (ha j).le
 
-private lemma ellipsoidQuad_pos_iff {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
+private lemma l {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     0 < ellipsoidQuad a u ↔ u ≠ 0 := by
   unfold ellipsoidQuad
   constructor
@@ -44,35 +44,35 @@ private lemma ellipsoidQuad_pos_iff {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0
     exact Finset.sum_pos' (fun j _ => div_nonneg (sq_nonneg _) (ha j).le)
       ⟨j₀, Finset.mem_univ j₀, div_pos (sq_pos_of_ne_zero hj₀) (ha j₀)⟩
 
-private lemma euclidNormSq_smul {n : ℕ} (c : ℝ) (u : Fin n → ℝ) :
+private lemma N {n : ℕ} (c : ℝ) (u : Fin n → ℝ) :
     euclidNormSq (c • u) = c ^ 2 * euclidNormSq u := by
   unfold euclidNormSq
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [mul_pow]
 
-private lemma ellipsoidQuad_smul {n : ℕ} (a : Fin n → ℝ) (c : ℝ) (u : Fin n → ℝ) :
+private lemma R {n : ℕ} (a : Fin n → ℝ) (c : ℝ) (u : Fin n → ℝ) :
     ellipsoidQuad a (c • u) = c ^ 2 * ellipsoidQuad a u := by
   unfold ellipsoidQuad
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [mul_pow, mul_div_assoc]
 
-private lemma rayleigh_smul {n : ℕ} (a : Fin n → ℝ) {c : ℝ} (hc : c ≠ 0) (u : Fin n → ℝ) :
+private lemma a0 {n : ℕ} (a : Fin n → ℝ) {c : ℝ} (hc : c ≠ 0) (u : Fin n → ℝ) :
     rayleigh a (c • u) = rayleigh a u := by
   unfold rayleigh
-  rw [euclidNormSq_smul, ellipsoidQuad_smul, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+  rw [N, R, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
 
-private lemma continuous_euclidNormSq (n : ℕ) : Continuous (euclidNormSq (n := n)) := by
+private lemma z (n : ℕ) : Continuous (euclidNormSq (n := n)) := by
   unfold euclidNormSq
   fun_prop
 
-private lemma continuous_ellipsoidQuad {n : ℕ} (a : Fin n → ℝ) :
+private lemma C {n : ℕ} (a : Fin n → ℝ) :
     Continuous (ellipsoidQuad a) := by
   unfold ellipsoidQuad
   fun_prop
 
-private lemma aMax_pos {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
+private lemma ay {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
     0 < Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := by
   have h0 : a ⟨0, hn⟩ ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a :=
     Finset.le_sup' a (Finset.mem_univ ⟨0, hn⟩)
@@ -84,7 +84,7 @@ private lemma aMin_pos {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0
   intro j _
   exact ha j
 
-private lemma euclidNormSq_le_aMax_mul_quad {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma E {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     euclidNormSq u ≤
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a * ellipsoidQuad a u := by
@@ -97,7 +97,7 @@ private lemma euclidNormSq_le_aMax_mul_quad {n : ℕ} (hn : 0 < n) {a : Fin n �
   calc (u j) ^ 2 = a j * ((u j) ^ 2 / a j) := by field_simp [haj.ne']
     _ ≤ M * ((u j) ^ 2 / a j) := mul_le_mul_of_nonneg_right hle (div_nonneg (sq_nonneg _) haj.le)
 
-private lemma aMin_mul_quad_le_euclidNormSq {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma af {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a * ellipsoidQuad a u ≤
       euclidNormSq u := by
@@ -111,7 +111,7 @@ private lemma aMin_mul_quad_le_euclidNormSq {n : ℕ} (hn : 0 < n) {a : Fin n �
         mul_le_mul_of_nonneg_right hle (div_nonneg (sq_nonneg _) haj.le)
     _ = (u j) ^ 2 := by field_simp [haj.ne']
 
-private lemma rayleigh_le_aMax {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma aj {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     rayleigh a u ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := by
   unfold rayleigh
@@ -119,59 +119,59 @@ private lemma rayleigh_le_aMax {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
   · subst hu
     simp only [euclidNormSq, ellipsoidQuad, Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero,
       not_false_eq_true, zero_pow, zero_div, Finset.sum_const_zero, div_zero]
-    exact (aMax_pos hn ha).le
-  · have hq : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu
+    exact (ay hn ha).le
+  · have hq : 0 < ellipsoidQuad a u := (l ha u).mpr hu
     rw [div_le_iff₀ hq]
-    exact euclidNormSq_le_aMax_mul_quad hn ha u
+    exact E hn ha u
 
 private lemma aMin_le_rayleigh {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) {u : Fin n → ℝ} (hu : u ≠ 0) :
     Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a ≤ rayleigh a u := by
   unfold rayleigh
-  have hq : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu
+  have hq : 0 < ellipsoidQuad a u := (l ha u).mpr hu
   rw [le_div_iff₀ hq]
-  exact aMin_mul_quad_le_euclidNormSq hn ha u
+  exact af hn ha u
 
-private lemma rayleigh_nonneg {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
+private lemma ac {n : ℕ} {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) (u : Fin n → ℝ) :
     0 ≤ rayleigh a u :=
-  div_nonneg (euclidNormSq_nonneg u) (ellipsoidQuad_nonneg ha u)
+  div_nonneg (ab u) (ao ha u)
 
-private lemma lambdaA_bddAbove {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma X {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     (K : Submodule ℝ (Fin n → ℝ)) :
     BddAbove ((fun u => euclidNormSq u) '' ((K : Set (Fin n → ℝ)) ∩ ellipsoid a)) := by
   refine ⟨Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a, ?_⟩
   rintro r ⟨u, ⟨_, huU⟩, rfl⟩
-  have h1 := euclidNormSq_le_aMax_mul_quad hn ha u
+  have h1 := E hn ha u
   have h2 : ellipsoidQuad a u ≤ 1 := huU
-  have hM : 0 ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := (aMax_pos hn ha).le
+  have hM : 0 ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := (ay hn ha).le
   nlinarith
 
-private lemma lambdaA_nonempty {n : ℕ} {a : Fin n → ℝ} (K : Submodule ℝ (Fin n → ℝ)) :
+private lemma Y {n : ℕ} {a : Fin n → ℝ} (K : Submodule ℝ (Fin n → ℝ)) :
     ((fun u => euclidNormSq u) '' ((K : Set (Fin n → ℝ)) ∩ ellipsoid a)).Nonempty := by
   refine ⟨0, 0, ⟨K.zero_mem, ?_⟩, by simp [euclidNormSq]⟩
   simp [ellipsoid, ellipsoidQuad]
 
-private lemma lambdaA_nonneg {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma ap {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     (K : Submodule ℝ (Fin n → ℝ)) : 0 ≤ lambdaA a K := by
   unfold lambdaA
-  refine le_csSup (lambdaA_bddAbove hn ha K) ⟨0, ⟨K.zero_mem, ?_⟩, by simp [euclidNormSq]⟩
+  refine le_csSup (X hn ha K) ⟨0, ⟨K.zero_mem, ?_⟩, by simp [euclidNormSq]⟩
   simp [ellipsoid, ellipsoidQuad]
 
-private lemma lambdaA_le_aMax {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma an {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     (K : Submodule ℝ (Fin n → ℝ)) :
     lambdaA a K ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := by
   unfold lambdaA
-  refine csSup_le (lambdaA_nonempty K) ?_
+  refine csSup_le (Y K) ?_
   rintro r ⟨u, ⟨_, huU⟩, rfl⟩
-  have h1 := euclidNormSq_le_aMax_mul_quad hn ha u
+  have h1 := E hn ha u
   have h2 : ellipsoidQuad a u ≤ 1 := huU
-  have hM : 0 ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := (aMax_pos hn ha).le
+  have hM : 0 ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a := (ay hn ha).le
   nlinarith
 
-private lemma rayleigh_le_lambdaA {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma Q {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     {K : Submodule ℝ (Fin n → ℝ)} {u : Fin n → ℝ} (huK : u ∈ K) (hu0 : u ≠ 0) :
     rayleigh a u ≤ lambdaA a K := by
-  have hq : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu0
+  have hq : 0 < ellipsoidQuad a u := (l ha u).mpr hu0
   set c := (Real.sqrt (ellipsoidQuad a u))⁻¹
   have hc2 : c ^ 2 = (ellipsoidQuad a u)⁻¹ := by
     dsimp only [c]
@@ -179,13 +179,13 @@ private lemma rayleigh_le_lambdaA {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha
   have hmem : c • u ∈ (K : Set (Fin n → ℝ)) ∩ ellipsoid a := by
     refine ⟨K.smul_mem c huK, ?_⟩
     show ellipsoidQuad a (c • u) ≤ 1
-    rw [ellipsoidQuad_smul, hc2, inv_mul_cancel₀ hq.ne']
+    rw [R, hc2, inv_mul_cancel₀ hq.ne']
   have hnorm : euclidNormSq (c • u) = rayleigh a u := by
-    rw [euclidNormSq_smul, hc2, rayleigh, div_eq_inv_mul]
+    rw [N, hc2, rayleigh, div_eq_inv_mul]
   rw [← hnorm]
-  exact le_csSup (lambdaA_bddAbove hn ha K) ⟨c • u, hmem, rfl⟩
+  exact le_csSup (X hn ha K) ⟨c • u, hmem, rfl⟩
 
-private lemma lambdaA_bot {n : ℕ} (a : Fin n → ℝ) :
+private lemma a3 {n : ℕ} (a : Fin n → ℝ) :
     lambdaA a (⊥ : Submodule ℝ (Fin n → ℝ)) = 0 := by
   unfold lambdaA
   have hset : (fun u => euclidNormSq u) '' ((⊥ : Submodule ℝ (Fin n → ℝ)) ∩ ellipsoid a) = {0} := by
@@ -199,7 +199,7 @@ private lemma lambdaA_bot {n : ℕ} (a : Fin n → ℝ) :
       exact ⟨0, ⟨rfl, by simp [ellipsoid, ellipsoidQuad]⟩, by simp [euclidNormSq]⟩
   rw [hset, csSup_singleton]
 
-private lemma abs_integral_mul_le_sqrt_mul_sqrt {α : Type*} [MeasurableSpace α] {μ : Measure α}
+private lemma ad {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {A B : α → ℝ}
     (hA2 : Integrable (fun x => (A x) ^ 2) μ)
     (hB2 : Integrable (fun x => (B x) ^ 2) μ)
@@ -246,14 +246,14 @@ private lemma abs_integral_mul_le_sqrt_mul_sqrt {α : Type*} [MeasurableSpace α
 
 /-! ### Section 1: Rayleigh-Quotient Characterization, Attainment, and Constant Weight -/
 
-private lemma exists_min_on_unit_sphere {n : ℕ} {a : Fin n → ℝ}
+private lemma ah {n : ℕ} {a : Fin n → ℝ}
     {K : Submodule ℝ (Fin n → ℝ)} (hK : 1 ≤ Module.finrank ℝ K) :
     ∃ u₀ : Fin n → ℝ, u₀ ∈ K ∧ euclidNormSq u₀ = 1 ∧
       ∀ u ∈ K, euclidNormSq u = 1 → ellipsoidQuad a u₀ ≤ ellipsoidQuad a u := by
   let S : Set (Fin n → ℝ) := (K : Set (Fin n → ℝ)) ∩ {u | euclidNormSq u = 1}
   have hK_closed : IsClosed (K : Set (Fin n → ℝ)) := Submodule.closed_of_finiteDimensional K
   have hS_closed : IsClosed S :=
-    hK_closed.inter (isClosed_singleton.preimage (continuous_euclidNormSq n))
+    hK_closed.inter (isClosed_singleton.preimage (z n))
   have hS_sub : S ⊆ Metric.closedBall 0 1 := by
     intro u ⟨_, hu1⟩
     rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]
@@ -272,12 +272,12 @@ private lemma exists_min_on_unit_sphere {n : ℕ} {a : Fin n → ℝ}
       rw [hbot, finrank_bot] at hK
       omega
     obtain ⟨v, hvK, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-    have hpos : 0 < euclidNormSq v := (euclidNormSq_pos_iff v).mpr hv0
+    have hpos : 0 < euclidNormSq v := (o v).mpr hv0
     refine ⟨(Real.sqrt (euclidNormSq v))⁻¹ • v, K.smul_mem _ hvK, ?_⟩
     show euclidNormSq ((Real.sqrt (euclidNormSq v))⁻¹ • v) = 1
-    rw [euclidNormSq_smul, inv_pow, Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
+    rw [N, inv_pow, Real.sq_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
   obtain ⟨u₀, hu₀S, hu₀_min⟩ := hS_compact.exists_isMinOn hS_ne
-    (continuous_ellipsoidQuad a).continuousOn
+    (C a).continuousOn
   exact ⟨u₀, hu₀S.1, hu₀S.2, fun u huK hu1 => hu₀_min ⟨huK, hu1⟩⟩
 
 private lemma part1 :
@@ -290,19 +290,19 @@ private lemma part1 :
           (∃ u ∈ (K : Set (Fin n → ℝ)) ∩ ellipsoid a, euclidNormSq u = lambdaA a K) ∧
           (∀ α : ℝ, (∀ j, a j = α) → lambdaA a K = α) := by
   intro n hn a ha K hK
-  obtain ⟨u₀, hu₀K, hu₀1, hu₀min⟩ := exists_min_on_unit_sphere (a := a) hK
-  have hu₀0 : u₀ ≠ 0 := (euclidNormSq_pos_iff u₀).mp (by linarith)
+  obtain ⟨u₀, hu₀K, hu₀1, hu₀min⟩ := ah (a := a) hK
+  have hu₀0 : u₀ ≠ 0 := (o u₀).mp (by linarith)
   set q₀ := ellipsoidQuad a u₀
-  have hq₀_pos : 0 < q₀ := (ellipsoidQuad_pos_iff ha u₀).mpr hu₀0
+  have hq₀_pos : 0 < q₀ := (l ha u₀).mpr hu₀0
   have hray_le : ∀ u ∈ K, u ≠ 0 → rayleigh a u ≤ q₀⁻¹ := by
     intro u huK hu0
-    have hnu : 0 < euclidNormSq u := (euclidNormSq_pos_iff u).mpr hu0
-    have hqu : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu0
+    have hnu : 0 < euclidNormSq u := (o u).mpr hu0
+    have hqu : 0 < ellipsoidQuad a u := (l ha u).mpr hu0
     set w := (Real.sqrt (euclidNormSq u))⁻¹ • u
     have hw1 : euclidNormSq w = 1 := by
-      rw [euclidNormSq_smul, inv_pow, Real.sq_sqrt hnu.le, inv_mul_cancel₀ hnu.ne']
+      rw [N, inv_pow, Real.sq_sqrt hnu.le, inv_mul_cancel₀ hnu.ne']
     have hqw : q₀ ≤ ellipsoidQuad a w := hu₀min w (K.smul_mem _ huK) hw1
-    rw [ellipsoidQuad_smul, inv_pow, Real.sq_sqrt hnu.le] at hqw
+    rw [R, inv_pow, Real.sq_sqrt hnu.le] at hqw
     have hmul : q₀ * euclidNormSq u ≤ ellipsoidQuad a u := by
       have h := mul_le_mul_of_nonneg_right hqw hnu.le
       rwa [mul_right_comm, inv_mul_cancel₀ hnu.ne', one_mul] at h
@@ -314,26 +314,26 @@ private lemma part1 :
   have hv₀_mem : v₀ ∈ (K : Set (Fin n → ℝ)) ∩ ellipsoid a := by
     refine ⟨K.smul_mem _ hu₀K, ?_⟩
     show ellipsoidQuad a v₀ ≤ 1
-    rw [ellipsoidQuad_smul, inv_pow, Real.sq_sqrt hq₀_pos.le, inv_mul_cancel₀ hq₀_pos.ne']
+    rw [R, inv_pow, Real.sq_sqrt hq₀_pos.le, inv_mul_cancel₀ hq₀_pos.ne']
   have hv₀_norm : euclidNormSq v₀ = q₀⁻¹ := by
-    rw [euclidNormSq_smul, inv_pow, Real.sq_sqrt hq₀_pos.le, hu₀1, mul_one]
+    rw [N, inv_pow, Real.sq_sqrt hq₀_pos.le, hu₀1, mul_one]
   have hlam_eq : lambdaA a K = q₀⁻¹ := by
     refine le_antisymm ?_ ?_
     · unfold lambdaA
-      refine csSup_le (lambdaA_nonempty K) ?_
+      refine csSup_le (Y K) ?_
       rintro r ⟨u, ⟨huK, huU⟩, rfl⟩
       by_cases hu0 : u = 0
       · subst hu0
         simp only [euclidNormSq, Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
           zero_pow, Finset.sum_const_zero]
         exact inv_nonneg.mpr hq₀_pos.le
-      · have hqu : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu0
+      · have hqu : 0 < ellipsoidQuad a u := (l ha u).mpr hu0
         have h1 : rayleigh a u ≤ q₀⁻¹ := hray_le u huK hu0
         have h2 : ellipsoidQuad a u ≤ 1 := huU
         have h3 : euclidNormSq u ≤ q₀⁻¹ * ellipsoidQuad a u := (div_le_iff₀ hqu).mp h1
         nlinarith [inv_nonneg.mpr hq₀_pos.le]
     · rw [← hv₀_norm]
-      exact le_csSup (lambdaA_bddAbove hn ha K) ⟨v₀, hv₀_mem, rfl⟩
+      exact le_csSup (X hn ha K) ⟨v₀, hv₀_mem, rfl⟩
   have h1 : lambdaA a K = sSup {r : ℝ | ∃ u ∈ K, u ≠ 0 ∧ r = rayleigh a u} := by
     rw [hlam_eq]
     symm
@@ -374,7 +374,7 @@ private lemma part1 :
 
 /-! ### Section 2: Symmetries, Monotonicity, and Sharp Courant–Fischer Range -/
 
-private lemma lambdaA_perm {n : ℕ} (a : Fin n → ℝ) (σ : Equiv.Perm (Fin n))
+private lemma a1 {n : ℕ} (a : Fin n → ℝ) (σ : Equiv.Perm (Fin n))
     (K : Submodule ℝ (Fin n → ℝ)) :
     lambdaA (a ∘ σ) (K.map (LinearEquiv.funCongrLeft ℝ ℝ σ).toLinearMap) = lambdaA a K := by
   have hfun : ∀ u : Fin n → ℝ, LinearEquiv.funCongrLeft ℝ ℝ σ u = u ∘ σ := by
@@ -400,14 +400,14 @@ private lemma lambdaA_perm {n : ℕ} (a : Fin n → ℝ) (σ : Equiv.Perm (Fin n
     · rw [hfun u]
       exact Equiv.sum_comp σ (fun j => (u j) ^ 2)
 
-private lemma lambdaA_mono {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma aw {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     {K₁ K₂ : Submodule ℝ (Fin n → ℝ)} (hK : K₁ ≤ K₂) :
     lambdaA a K₁ ≤ lambdaA a K₂ := by
   unfold lambdaA
-  refine csSup_le_csSup (lambdaA_bddAbove hn ha K₂) (lambdaA_nonempty K₁) ?_
+  refine csSup_le_csSup (X hn ha K₂) (Y K₁) ?_
   exact Set.image_mono (Set.inter_subset_inter_left _ hK)
 
-private lemma coordSubmodule_finrank {n : ℕ} (p : Fin n → Prop) [DecidablePred p] :
+private lemma T {n : ℕ} (p : Fin n → Prop) [DecidablePred p] :
     let W : Submodule ℝ (Fin n → ℝ) :=
       { carrier := {u | ∀ j : Fin n, ¬ p j → u j = 0}
         zero_mem' := fun _ _ => rfl
@@ -431,7 +431,7 @@ private lemma coordSubmodule_finrank {n : ℕ} (p : Fin n → Prop) [DecidablePr
         simp [hj] }
   rw [e.finrank_eq, Module.finrank_pi]
 
-private lemma lambdaA_le_top_sorted {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma U {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) (hmono : Monotone a) (K : Submodule ℝ (Fin n → ℝ)) :
     lambdaA a K ≤ a ⟨n - 1, by omega⟩ := by
   have hsup : Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a ≤ a ⟨n - 1, by omega⟩ := by
@@ -439,9 +439,9 @@ private lemma lambdaA_le_top_sorted {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     intro j _
     have hj : j.val < n := j.isLt
     exact hmono (Fin.le_def.mpr (show j.val ≤ n - 1 by omega))
-  exact (lambdaA_le_aMax hn ha K).trans hsup
+  exact (an hn ha K).trans hsup
 
-private lemma lambdaA_ge_sorted {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma ae {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) (hmono : Monotone a) {d : ℕ} (hd1 : 1 ≤ d) (hdn : d ≤ n)
     {K : Submodule ℝ (Fin n → ℝ)} (hdim : Module.finrank ℝ K = d) :
     a ⟨d - 1, by omega⟩ ≤ lambdaA a K := by
@@ -451,7 +451,7 @@ private lemma lambdaA_ge_sorted {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
       add_mem' := fun {u v} hu hv j hj => by simp [hu j hj, hv j hj]
       smul_mem' := fun c {u} hu j hj => by simp [hu j hj] }
   have hW_dim : Module.finrank ℝ W = n - (d - 1) := by
-    rw [coordSubmodule_finrank (fun j : Fin n => d - 1 ≤ j.val)]
+    rw [T (fun j : Fin n => d - 1 ≤ j.val)]
     have hcard : Fintype.card {j : Fin n // d - 1 ≤ j.val} =
         (Finset.univ.filter (fun j : Fin n => d - 1 ≤ j.val)).card := Fintype.card_subtype _
     rw [hcard]
@@ -494,9 +494,9 @@ private lemma lambdaA_ge_sorted {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
       simp [huj0]
   have hray_ge : a ⟨d - 1, by omega⟩ ≤ rayleigh a u := by
     unfold rayleigh
-    have hq : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu0
+    have hq : 0 < ellipsoidQuad a u := (l ha u).mpr hu0
     exact (le_div_iff₀ hq).mpr hquad_le
-  exact hray_ge.trans (rayleigh_le_lambdaA hn ha huK hu0)
+  exact hray_ge.trans (Q hn ha huK hu0)
 
 private lemma part2 :
     ∀ (n : ℕ) (hn : 0 < n) (a : Fin n → ℝ), (∀ j, 0 < a j) →
@@ -512,10 +512,10 @@ private lemma part2 :
           (∃ K : Submodule ℝ (Fin n → ℝ),
             Module.finrank ℝ K = d ∧ lambdaA a K = a ⟨n - 1, by omega⟩)) := by
   intro n hn a ha
-  refine ⟨lambdaA_perm a, fun _ _ h => lambdaA_mono hn ha h, ?_⟩
+  refine ⟨a1 a, fun _ _ h => aw hn ha h, ?_⟩
   intro hmono d hd1 hdn
-  refine ⟨fun K hdim => ⟨lambdaA_ge_sorted hn ha hmono hd1 hdn hdim,
-    lambdaA_le_top_sorted hn ha hmono K⟩, ?_, ?_⟩
+  refine ⟨fun K hdim => ⟨ae hn ha hmono hd1 hdn hdim,
+    U hn ha hmono K⟩, ?_, ?_⟩
   · -- Lower endpoint attained by K_low = {u | ∀ j, d ≤ j.val → u j = 0}
     let K_low : Submodule ℝ (Fin n → ℝ) :=
       { carrier := {u | ∀ j : Fin n, ¬ (j.val < d) → u j = 0}
@@ -523,7 +523,7 @@ private lemma part2 :
         add_mem' := fun {u v} hu hv j hj => by simp [hu j hj, hv j hj]
         smul_mem' := fun c {u} hu j hj => by simp [hu j hj] }
     have hdim_low : Module.finrank ℝ K_low = d := by
-      rw [coordSubmodule_finrank (fun j : Fin n => j.val < d)]
+      rw [T (fun j : Fin n => j.val < d)]
       rw [Fintype.card_subtype]
       have hbij : (Finset.univ.filter (fun j : Fin n => j.val < d)).card =
           (Finset.range d).card := by
@@ -536,9 +536,9 @@ private lemma part2 :
           rw [Finset.mem_range] at hm
           exact ⟨⟨m, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩, rfl⟩
       rw [hbij, Finset.card_range]
-    refine ⟨K_low, hdim_low, le_antisymm ?_ (lambdaA_ge_sorted hn ha hmono hd1 hdn hdim_low)⟩
+    refine ⟨K_low, hdim_low, le_antisymm ?_ (ae hn ha hmono hd1 hdn hdim_low)⟩
     unfold lambdaA
-    refine csSup_le (lambdaA_nonempty K_low) ?_
+    refine csSup_le (Y K_low) ?_
     rintro r ⟨u, ⟨huK, huU⟩, rfl⟩
     have hle_quad : euclidNormSq u ≤ a ⟨d - 1, by omega⟩ * ellipsoidQuad a u := by
       unfold euclidNormSq ellipsoidQuad
@@ -561,7 +561,7 @@ private lemma part2 :
         add_mem' := fun {u v} hu hv j hj => by simp [hu j hj, hv j hj]
         smul_mem' := fun c {u} hu j hj => by simp [hu j hj] }
     have hdim_high : Module.finrank ℝ K_high = d := by
-      rw [coordSubmodule_finrank (fun j : Fin n => n - d ≤ j.val)]
+      rw [T (fun j : Fin n => n - d ≤ j.val)]
       rw [Fintype.card_subtype]
       have hbij : (Finset.univ.filter (fun j : Fin n => n - d ≤ j.val)).card =
           (Finset.Ico (n - d) n).card := by
@@ -575,7 +575,7 @@ private lemma part2 :
           exact ⟨⟨m, hm.2⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm.1⟩, rfl⟩
       rw [hbij, Nat.card_Ico]
       omega
-    refine ⟨K_high, hdim_high, le_antisymm (lambdaA_le_top_sorted hn ha hmono K_high) ?_⟩
+    refine ⟨K_high, hdim_high, le_antisymm (U hn ha hmono K_high) ?_⟩
     let e : Fin n → ℝ := Pi.single ⟨n - 1, by omega⟩ 1
     have heK : e ∈ K_high := by
       intro j hj
@@ -602,20 +602,20 @@ private lemma part2 :
         · intro h; exact (h (Finset.mem_univ _)).elim
       rw [h1, h2, div_inv_eq_mul, one_mul]
     rw [← hray_e]
-    exact rayleigh_le_lambdaA hn ha heK he0
+    exact Q hn ha heK he0
 
 /-! ### Section 3: Gaussian Measure Utilities & d = 1 Harmonic/Arithmetic Mean Bounds -/
 
-private lemma gaussVec_isProb (n : ℕ) : IsProbabilityMeasure (gaussVec n) := by
+private lemma J (n : ℕ) : IsProbabilityMeasure (gaussVec n) := by
   unfold gaussVec
   infer_instance
 
-private lemma gaussMat_isProb (d n : ℕ) : IsProbabilityMeasure (gaussMat d n) := by
-  have := gaussVec_isProb n
+private lemma D (d n : ℕ) : IsProbabilityMeasure (gaussMat d n) := by
+  have := J n
   unfold gaussMat
   infer_instance
 
-private lemma gaussVec_eq_withDensity (n : ℕ) :
+private lemma ak (n : ℕ) :
     gaussVec n = (volume : Measure (Fin n → ℝ)).withDensity
       (fun g => ENNReal.ofReal (∏ j : Fin n, gaussianPDFReal 0 1 (g j))) := by
   unfold gaussVec
@@ -653,15 +653,15 @@ private lemma gaussVec_eq_withDensity (n : ℕ) :
       gaussianReal_of_var_ne_zero 0 h1, withDensity_apply _ (hs j)]
   rfl
 
-private lemma gaussVec_submodule_eq_zero {n : ℕ} (W : Submodule ℝ (Fin n → ℝ)) (hW : W ≠ ⊤) :
+private lemma V {n : ℕ} (W : Submodule ℝ (Fin n → ℝ)) (hW : W ≠ ⊤) :
     gaussVec n (W : Set (Fin n → ℝ)) = 0 := by
   have hvol : (volume : Measure (Fin n → ℝ)) (W : Set (Fin n → ℝ)) = 0 :=
     Measure.addHaar_submodule volume W hW
-  rw [gaussVec_eq_withDensity n,
+  rw [ak n,
       withDensity_apply _ (Submodule.closed_of_finiteDimensional W).measurableSet,
       Measure.restrict_eq_zero.mpr hvol, lintegral_zero_measure]
 
-private lemma ae_gaussVec_ne_zero {n : ℕ} (hn : 0 < n) :
+private lemma L {n : ℕ} (hn : 0 < n) :
     ∀ᵐ g : Fin n → ℝ ∂(gaussVec n), g ≠ 0 := by
   have hbot : (⊥ : Submodule ℝ (Fin n → ℝ)) ≠ ⊤ := by
     intro h
@@ -670,23 +670,23 @@ private lemma ae_gaussVec_ne_zero {n : ℕ} (hn : 0 < n) :
     simp at h1
     omega
   have hnull : gaussVec n ({(0 : Fin n → ℝ)} : Set (Fin n → ℝ)) = 0 := by
-    simpa using gaussVec_submodule_eq_zero (⊥ : Submodule ℝ (Fin n → ℝ)) hbot
+    simpa using V (⊥ : Submodule ℝ (Fin n → ℝ)) hbot
   rw [ae_iff]
   simpa using hnull
 
-private lemma integral_gaussVec_coord_sq_div_normSq {n : ℕ} (hn : 0 < n) (j : Fin n) :
+private lemma Z {n : ℕ} (hn : 0 < n) (j : Fin n) :
     Integrable (fun g : Fin n → ℝ => (g j) ^ 2 / euclidNormSq g) (gaussVec n) ∧
     ∫ g : Fin n → ℝ, (g j) ^ 2 / euclidNormSq g ∂(gaussVec n) = (n : ℝ)⁻¹ := by
-  have := gaussVec_isProb n
+  have := J n
   have hm : ∀ k : Fin n, Measurable (fun g : Fin n → ℝ => (g k) ^ 2 / euclidNormSq g) := fun k =>
-    ((measurable_pi_apply k).pow_const 2).div (continuous_euclidNormSq n).measurable
+    ((measurable_pi_apply k).pow_const 2).div (z n).measurable
   have hbound : ∀ k : Fin n, ∀ g : Fin n → ℝ, ‖(g k) ^ 2 / euclidNormSq g‖ ≤ 1 := by
     intro k g
-    rw [Real.norm_of_nonneg (div_nonneg (sq_nonneg _) (euclidNormSq_nonneg g))]
+    rw [Real.norm_of_nonneg (div_nonneg (sq_nonneg _) (ab g))]
     by_cases hg : g = 0
     · subst hg
       simp [euclidNormSq]
-    · have hpos : 0 < euclidNormSq g := (euclidNormSq_pos_iff g).mpr hg
+    · have hpos : 0 < euclidNormSq g := (o g).mpr hg
       rw [div_le_one hpos]
       exact Finset.single_le_sum (fun i _ => sq_nonneg (g i)) (Finset.mem_univ k)
   have hint : ∀ k : Fin n, Integrable (fun g : Fin n → ℝ => (g k) ^ 2 / euclidNormSq g) (gaussVec n) :=
@@ -718,9 +718,9 @@ private lemma integral_gaussVec_coord_sq_div_normSq {n : ℕ} (hn : 0 < n) (j : 
     rw [hsk]
   have hsum_one : ∀ᵐ g : Fin n → ℝ ∂(gaussVec n),
       ∑ k : Fin n, (g k) ^ 2 / euclidNormSq g = 1 := by
-    filter_upwards [ae_gaussVec_ne_zero hn] with g hg0
+    filter_upwards [L hn] with g hg0
     rw [← Finset.sum_div]
-    exact div_self ((euclidNormSq_pos_iff g).mpr hg0).ne'
+    exact div_self ((o g).mpr hg0).ne'
   have hsum_int : ∑ k : Fin n, ∫ g : Fin n → ℝ, (g k) ^ 2 / euclidNormSq g ∂(gaussVec n) = 1 := by
     rw [← integral_finsetSum _ fun k _ => hint k, integral_congr_ae hsum_one,
         integral_const, probReal_univ, one_smul]
@@ -732,17 +732,17 @@ private lemma integral_gaussVec_coord_sq_div_normSq {n : ℕ} (hn : 0 < n) (j : 
           field_simp [hn0]
     _ = (n : ℝ)⁻¹ := by rw [hsum_int, mul_one]
 
-private lemma integrable_rayleigh {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
+private lemma ar {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
     Integrable (fun g : Fin n → ℝ => rayleigh a g) (gaussVec n) := by
-  have := gaussVec_isProb n
+  have := J n
   have hm : Measurable (fun g : Fin n → ℝ => rayleigh a g) :=
-    (continuous_euclidNormSq n).measurable.div (continuous_ellipsoidQuad a).measurable
+    (z n).measurable.div (C a).measurable
   refine (integrable_const (Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a)).mono'
     hm.aestronglyMeasurable (Filter.Eventually.of_forall fun g => ?_)
-  rw [Real.norm_of_nonneg (rayleigh_nonneg ha g)]
-  exact rayleigh_le_aMax hn ha g
+  rw [Real.norm_of_nonneg (ac ha g)]
+  exact aj hn ha g
 
-private lemma lambdaA_span_single {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma au {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     {g : Fin n → ℝ} (hg0 : g ≠ 0) :
     lambdaA a (Submodule.span ℝ ({g} : Set (Fin n → ℝ))) = rayleigh a g := by
   have hK1 : 1 ≤ Module.finrank ℝ (Submodule.span ℝ ({g} : Set (Fin n → ℝ))) := by
@@ -756,15 +756,15 @@ private lemma lambdaA_span_single {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha
     · rintro ⟨u, ⟨c, rfl⟩, hu0, rfl⟩
       have hc0 : c ≠ 0 := by
         intro hc; subst hc; exact hu0 (zero_smul ℝ g)
-      exact rayleigh_smul a hc0 g
+      exact a0 a hc0 g
     · rintro rfl
       exact ⟨g, ⟨1, one_smul ℝ g⟩, hg0, rfl⟩
   rw [hset, csSup_singleton]
 
-private lemma muD_one_eq_mu1 {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
+private lemma az {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
     muD 1 a = mu1 a := by
-  have := gaussVec_isProb n
-  have := gaussMat_isProb 1 n
+  have := J n
+  have := D 1 n
   unfold muD mu1
   have hmp : MeasurePreserving (Function.eval (0 : Fin 1)) (gaussMat 1 n) (gaussVec n) :=
     measurePreserving_eval (fun _ : Fin 1 => gaussVec n) 0
@@ -774,7 +774,7 @@ private lemma muD_one_eq_mu1 {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : �
           (Function.eval (0 : Fin 1) : (Fin 1 → Fin n → ℝ) → Fin n → ℝ) ⁻¹'
             ({(0 : Fin n → ℝ)} : Set (Fin n → ℝ)) := rfl
       rw [hpre, hmp.measure_preimage (measurableSet_singleton 0).nullMeasurableSet]
-      have h := ae_gaussVec_ne_zero hn
+      have h := L hn
       rw [ae_iff] at h
       simpa using h
     rw [ae_iff]
@@ -791,10 +791,10 @@ private lemma muD_one_eq_mu1 {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : �
       · rintro rfl
         exact ⟨0, rfl⟩
     rw [hrange]
-    exact lambdaA_span_single hn ha hG0
+    exact au hn ha hG0
   rw [integral_congr_ae hae_eq]
   have hm : Measurable (rayleigh a) :=
-    (continuous_euclidNormSq n).measurable.div (continuous_ellipsoidQuad a).measurable
+    (z n).measurable.div (C a).measurable
   have h := integral_map (measurable_pi_apply (0 : Fin 1)).aemeasurable hm.aestronglyMeasurable
     (μ := gaussMat 1 n)
   change ∫ g : Fin n → ℝ, rayleigh a g ∂(Measure.map (Function.eval (0 : Fin 1)) (gaussMat 1 n)) =
@@ -809,16 +809,16 @@ private lemma part3 :
         (mu1 a ≤ (n : ℝ)⁻¹ * ∑ j : Fin n, a j) ∧
         (muD 1 a = mu1 a) := by
   intro n hn a ha
-  have := gaussVec_isProb n
-  have hcoord := fun j : Fin n => integral_gaussVec_coord_sq_div_normSq hn j
-  have hint_ray := integrable_rayleigh hn ha
+  have := J n
+  have hcoord := fun j : Fin n => Z hn j
+  have hint_ray := ar hn ha
   -- Upper bound: mu1 a ≤ arithmetic mean
   have hupper : mu1 a ≤ (n : ℝ)⁻¹ * ∑ j : Fin n, a j := by
     have hpt : ∀ᵐ g : Fin n → ℝ ∂(gaussVec n),
         rayleigh a g ≤ ∑ j : Fin n, a j * ((g j) ^ 2 / euclidNormSq g) := by
-      filter_upwards [ae_gaussVec_ne_zero hn] with g hg0
-      have hnu : 0 < euclidNormSq g := (euclidNormSq_pos_iff g).mpr hg0
-      have hqu : 0 < ellipsoidQuad a g := (ellipsoidQuad_pos_iff ha g).mpr hg0
+      filter_upwards [L hn] with g hg0
+      have hnu : 0 < euclidNormSq g := (o g).mpr hg0
+      have hqu : 0 < ellipsoidQuad a g := (l ha g).mpr hg0
       have hcs : (euclidNormSq g) ^ 2 ≤
           ellipsoidQuad a g * (∑ j : Fin n, a j * (g j) ^ 2) := by
         have h := Finset.sum_mul_sq_le_sq_mul_sq (s := Finset.univ)
@@ -867,13 +867,13 @@ private lemma part3 :
     let B : (Fin n → ℝ) → ℝ := fun g => Real.sqrt ((rayleigh a g)⁻¹)
     have hA2_eq : (fun g => (A g) ^ 2) = fun g => rayleigh a g := by
       ext g
-      exact Real.sq_sqrt (rayleigh_nonneg ha g)
+      exact Real.sq_sqrt (ac ha g)
     have hB2_eq : (fun g => (B g) ^ 2) = fun g => (rayleigh a g)⁻¹ := by
       ext g
-      exact Real.sq_sqrt (inv_nonneg.mpr (rayleigh_nonneg ha g))
+      exact Real.sq_sqrt (inv_nonneg.mpr (ac ha g))
     have hB2_ae : (fun g : Fin n → ℝ => (rayleigh a g)⁻¹) =ᵐ[gaussVec n]
         fun g => ∑ j : Fin n, (a j)⁻¹ * ((g j) ^ 2 / euclidNormSq g) := by
-      filter_upwards [ae_gaussVec_ne_zero hn] with g _
+      filter_upwards [L hn] with g _
       unfold rayleigh ellipsoidQuad
       rw [inv_div, Finset.sum_div]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -887,14 +887,14 @@ private lemma part3 :
       rw [hB2_eq]
       exact hint_B2_rhs.congr hB2_ae.symm
     have hAB_ae : (fun g : Fin n → ℝ => A g * B g) =ᵐ[gaussVec n] fun _ => (1 : ℝ) := by
-      filter_upwards [ae_gaussVec_ne_zero hn] with g hg0
+      filter_upwards [L hn] with g hg0
       have hpos : 0 < rayleigh a g :=
-        div_pos ((euclidNormSq_pos_iff g).mpr hg0) ((ellipsoidQuad_pos_iff ha g).mpr hg0)
+        div_pos ((o g).mpr hg0) ((l ha g).mpr hg0)
       dsimp only [A, B]
       rw [← Real.sqrt_mul hpos.le, mul_inv_cancel₀ hpos.ne', Real.sqrt_one]
     have hAB_int : Integrable (fun g => A g * B g) (gaussVec n) :=
       (integrable_const (1 : ℝ)).congr hAB_ae.symm
-    have hcs := abs_integral_mul_le_sqrt_mul_sqrt hA2_int hB2_int hAB_int
+    have hcs := ad hA2_int hB2_int hAB_int
     have hAB_one : ∫ g : Fin n → ℝ, A g * B g ∂(gaussVec n) = 1 := by
       rw [integral_congr_ae hAB_ae, integral_const, probReal_univ, one_smul]
     have hB2_val : ∫ g : Fin n → ℝ, (B g) ^ 2 ∂(gaussVec n) = (n : ℝ)⁻¹ * ∑ j : Fin n, (a j)⁻¹ := by
@@ -906,7 +906,7 @@ private lemma part3 :
         rw [integral_const_mul, (hcoord j).2, mul_comm]
       rw [Finset.sum_congr rfl fun j _ => hterm j, ← Finset.mul_sum]
     rw [hAB_one, abs_one, hA2_eq, hB2_val] at hcs
-    have hmu_nn : 0 ≤ mu1 a := integral_nonneg fun g => rayleigh_nonneg ha g
+    have hmu_nn : 0 ≤ mu1 a := integral_nonneg fun g => ac ha g
     have hH_pos : 0 < (n : ℝ)⁻¹ * ∑ j : Fin n, (a j)⁻¹ := by
       have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
       have hsum_pos : 0 < ∑ j : Fin n, (a j)⁻¹ :=
@@ -919,11 +919,11 @@ private lemma part3 :
       rw [one_pow, mul_pow, Real.sq_sqrt hmu_nn, Real.sq_sqrt hH_pos.le] at h1
       exact h1
     exact (inv_le_iff_one_le_mul₀' hH_pos).mpr (by linarith)
-  exact ⟨hlower, hupper, muD_one_eq_mu1 hn ha⟩
+  exact ⟨hlower, hupper, az hn ha⟩
 
 /-! ### Section 4: Exact Closed Form for n = 2, d = 1 (Geometric Mean √(a₀ * a₁)) -/
 
-private lemma trig_integral_geom_mean {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
+private lemma al {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
     (2 * Real.pi)⁻¹ *
       ∫ θ in (0 : ℝ)..(2 * Real.pi), (Real.cos θ ^ 2 / a₀ + Real.sin θ ^ 2 / a₁)⁻¹ =
       Real.sqrt (a₀ * a₁) := by
@@ -1039,7 +1039,7 @@ private lemma trig_integral_geom_mean {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha�
   have hpi0 : Real.pi ≠ 0 := Real.pi_ne_zero
   field_simp [hpi0]
 
-private lemma integral_abs_mul_exp_neg_mul_sq {c : ℝ} (hc : 0 < c) :
+private lemma P {c : ℝ} (hc : 0 < c) :
     ∫ x : ℝ, |x| * Real.exp (-c * x ^ 2) = c⁻¹ := by
   have hint_all : Integrable (fun x : ℝ => |x| * Real.exp (-c * x ^ 2)) volume := by
     have h1 : Integrable (fun x : ℝ => x * Real.exp (-c * x ^ 2)) volume :=
@@ -1094,7 +1094,7 @@ private lemma integral_abs_mul_exp_neg_mul_sq {c : ℝ} (hc : 0 < c) :
   field_simp [hc.ne']
   ring
 
-private lemma integral_inv_quad_real {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
+private lemma am {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
     ∫ t : ℝ, (a₀⁻¹ + t ^ 2 / a₁)⁻¹ = Real.pi * Real.sqrt (a₀ * a₁) := by
   let c : ℝ := Real.sqrt (a₀ / a₁)
   have hc_pos : 0 < c := Real.sqrt_pos.mpr (div_pos ha₀ ha₁)
@@ -1147,7 +1147,7 @@ private lemma integral_inv_quad_real {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁
   rw [hval]
   ring
 
-private lemma mu1_two_eq_geom_mean {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
+private lemma aq {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ : 0 < a₁) :
     mu1 ![a₀, a₁] = Real.sqrt (a₀ * a₁) := by
   have ha : ∀ j : Fin 2, 0 < (![a₀, a₁] : Fin 2 → ℝ) j := by
     intro j; fin_cases j <;> simpa
@@ -1319,7 +1319,7 @@ private lemma mu1_two_eq_geom_mean {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ :
       rw [← ofReal_integral_eq_lintegral_ofReal hint_x
         (Filter.Eventually.of_forall fun x => hH_nn (x, t))]
       dsimp only [H]
-      rw [integral_const_mul, integral_abs_mul_exp_neg_mul_sq hc_pos]
+      rw [integral_const_mul, P hc_pos]
       congr 1
       have h1t : 1 + t ^ 2 ≠ 0 := by positivity
       field_simp [h1t]
@@ -1350,11 +1350,11 @@ private lemma mu1_two_eq_geom_mean {a₀ a₁ : ℝ} (ha₀ : 0 < a₀) (ha₁ :
     intro t
     have hc_pos : 0 < (1 + t ^ 2) / 2 := by positivity
     dsimp only [H]
-    rw [integral_const_mul, integral_abs_mul_exp_neg_mul_sq hc_pos]
+    rw [integral_const_mul, P hc_pos]
     have h1t : 1 + t ^ 2 ≠ 0 := by positivity
     field_simp [h1t]
   simp_rw [hinner_eval]
-  rw [integral_const_mul, integral_inv_quad_real ha₀ ha₁]
+  rw [integral_const_mul, am ha₀ ha₁]
   have hpi0 : Real.pi ≠ 0 := Real.pi_ne_zero
   field_simp [hpi0]
 
@@ -1364,20 +1364,20 @@ private lemma part4 :
           ∫ θ in (0 : ℝ)..(2 * Real.pi), (Real.cos θ ^ 2 / a₀ + Real.sin θ ^ 2 / a₁)⁻¹ =
           Real.sqrt (a₀ * a₁)) ∧
         (mu1 ![a₀, a₁] = Real.sqrt (a₀ * a₁)) :=
-  fun _ _ ha₀ ha₁ => ⟨trig_integral_geom_mean ha₀ ha₁, mu1_two_eq_geom_mean ha₀ ha₁⟩
+  fun _ _ ha₀ ha₁ => ⟨al ha₀ ha₁, aq ha₀ ha₁⟩
 
 /-! ### Section 5: General 1 ≤ d ≤ n Random-Subspace Bounds & Dimension Monotonicity -/
 
-private lemma lambdaA_span_eq_iSup_rat {n d : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma ai {n d : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     (G : Fin d → Fin n → ℝ) :
     lambdaA a (Submodule.span ℝ (Set.range G)) =
       ⨆ q : Fin d → ℚ, rayleigh a (∑ k : Fin d, (q k : ℝ) • G k) := by
   set K : Submodule ℝ (Fin n → ℝ) := Submodule.span ℝ (Set.range G)
   have hbdd : BddAbove (Set.range fun q : Fin d → ℚ => rayleigh a (∑ k : Fin d, (q k : ℝ) • G k)) :=
     ⟨Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a,
-      fun _ ⟨q, hq⟩ => hq ▸ rayleigh_le_aMax hn ha _⟩
+      fun _ ⟨q, hq⟩ => hq ▸ aj hn ha _⟩
   by_cases hKbot : K = ⊥
-  · rw [hKbot, lambdaA_bot]
+  · rw [hKbot, a3]
     have hall0 : ∀ q : Fin d → ℚ, rayleigh a (∑ k : Fin d, (q k : ℝ) • G k) = 0 := by
       intro q
       have hmem : ∑ k : Fin d, (q k : ℝ) • G k ∈ K :=
@@ -1396,14 +1396,14 @@ private lemma lambdaA_span_eq_iSup_rat {n d : ℕ} (hn : 0 < n) {a : Fin n → �
       have hlam_pos : 0 < lambdaA a K := by
         obtain ⟨v, hvK, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hKbot
         have hpos : 0 < rayleigh a v :=
-          div_pos ((euclidNormSq_pos_iff v).mpr hv0) ((ellipsoidQuad_pos_iff ha v).mpr hv0)
-        exact lt_of_lt_of_le hpos (rayleigh_le_lambdaA hn ha hvK hv0)
-      have hu0 : u ≠ 0 := (euclidNormSq_pos_iff u).mp (by linarith)
+          div_pos ((o v).mpr hv0) ((l ha v).mpr hv0)
+        exact lt_of_lt_of_le hpos (Q hn ha hvK hv0)
+      have hu0 : u ≠ 0 := (o u).mp (by linarith)
       have hray_u : lambdaA a K ≤ rayleigh a u := by
-        have hqu : 0 < ellipsoidQuad a u := (ellipsoidQuad_pos_iff ha u).mpr hu0
+        have hqu : 0 < ellipsoidQuad a u := (l ha u).mpr hu0
         have hU : ellipsoidQuad a u ≤ 1 := huU
         rw [← hu_eq, rayleigh, le_div_iff₀ hqu]
-        nlinarith [euclidNormSq_nonneg u]
+        nlinarith [ab u]
       -- Express u ∈ span(range G) as ∑ k, c k • G k
       have hu_comb : ∃ c : Fin d → ℝ, ∑ k : Fin d, c k • G k = u := by
         have hmem : u ∈ Submodule.span ℝ (Set.range G) := huK
@@ -1418,10 +1418,10 @@ private lemma lambdaA_span_eq_iSup_rat {n d : ℕ} (hn : 0 < n) {a : Fin n → �
         have hlin : Continuous (fun w : Fin d → ℝ => ∑ k : Fin d, w k • G k) := by
           fun_prop
         have hnum : ContinuousAt (fun w : Fin d → ℝ => euclidNormSq (∑ k : Fin d, w k • G k)) c :=
-          ((continuous_euclidNormSq n).comp hlin).continuousAt
+          ((z n).comp hlin).continuousAt
         have hden : ContinuousAt (fun w : Fin d → ℝ => ellipsoidQuad a (∑ k : Fin d, w k • G k)) c :=
-          ((continuous_ellipsoidQuad a).comp hlin).continuousAt
-        exact hnum.div hden ((ellipsoidQuad_pos_iff ha _).mpr hu0).ne'
+          ((C a).comp hlin).continuousAt
+        exact hnum.div hden ((l ha _).mpr hu0).ne'
       -- Approximate c by explicit rational tuples q_m : Fin d → ℚ
       let qseq : ℕ → Fin d → ℚ := fun m k => (⌊((m + 1 : ℕ) : ℝ) * c k⌋ : ℚ) / (m + 1 : ℕ)
       have hq_lim : Tendsto (fun m => fun k : Fin d => (qseq m k : ℝ)) atTop (𝓝 c) := by
@@ -1470,35 +1470,35 @@ private lemma lambdaA_span_eq_iSup_rat {n d : ℕ} (hn : 0 < n) {a : Fin n → �
         simp only [rayleigh, euclidNormSq, ellipsoidQuad, Pi.zero_apply, ne_eq,
           OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, Finset.sum_const_zero,
           div_zero]
-        exact lambdaA_nonneg hn ha K
-      · exact rayleigh_le_lambdaA hn ha hvK hv0
+        exact ap hn ha K
+      · exact Q hn ha hvK hv0
 
-private lemma integrable_lambdaA_span (d : ℕ) {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
+private lemma I (d : ℕ) {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ}
     (ha : ∀ j, 0 < a j) :
     Integrable (fun G : Fin d → Fin n → ℝ => lambdaA a (Submodule.span ℝ (Set.range G)))
       (gaussMat d n) := by
-  have := gaussMat_isProb d n
+  have := D d n
   have hm : Measurable (fun G : Fin d → Fin n → ℝ => lambdaA a (Submodule.span ℝ (Set.range G))) := by
     have heq : (fun G : Fin d → Fin n → ℝ => lambdaA a (Submodule.span ℝ (Set.range G))) =
         fun G => ⨆ q : Fin d → ℚ, rayleigh a (∑ k : Fin d, (q k : ℝ) • G k) := by
       ext G
-      exact lambdaA_span_eq_iSup_rat hn ha G
+      exact ai hn ha G
     rw [heq]
     refine Measurable.iSup fun q => ?_
     have hlin : Measurable (fun G : Fin d → Fin n → ℝ => ∑ k : Fin d, (q k : ℝ) • G k) :=
       Finset.measurable_sum _ fun k _ => (measurable_pi_apply k).const_smul (q k : ℝ)
-    exact ((continuous_euclidNormSq n).measurable.comp hlin).div
-      ((continuous_ellipsoidQuad a).measurable.comp hlin)
+    exact ((z n).measurable.comp hlin).div
+      ((C a).measurable.comp hlin)
   refine (integrable_const (Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a)).mono'
     hm.aestronglyMeasurable (Filter.Eventually.of_forall fun G => ?_)
-  rw [Real.norm_of_nonneg (lambdaA_nonneg hn ha _)]
-  exact lambdaA_le_aMax hn ha _
+  rw [Real.norm_of_nonneg (ap hn ha _)]
+  exact an hn ha _
 
-private lemma muD_step_le (d : ℕ) {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
+private lemma ax (d : ℕ) {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j) :
     muD d a ≤ muD (d + 1) a := by
-  have := gaussVec_isProb n
-  have := gaussMat_isProb d n
-  have := gaussMat_isProb (d + 1) n
+  have := J n
+  have := D d n
+  have := D (d + 1) n
   let init : (Fin (d + 1) → Fin n → ℝ) → (Fin d → Fin n → ℝ) := fun G k => G k.castSucc
   have hmp_init : MeasurePreserving init (gaussMat (d + 1) n) (gaussMat d n) := by
     let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d + 1) => Fin n → ℝ) (Fin.last d)
@@ -1514,53 +1514,53 @@ private lemma muD_step_le (d : ℕ) {n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (
   have hinit_int : Integrable
       (fun G : Fin (d + 1) → Fin n → ℝ => lambdaA a (Submodule.span ℝ (Set.range (init G))))
       (gaussMat (d + 1) n) :=
-    hmp_init.integrable_comp_of_integrable (integrable_lambdaA_span d hn ha)
+    hmp_init.integrable_comp_of_integrable (I d hn ha)
   have hinit_eq : muD d a =
       ∫ G : Fin (d + 1) → Fin n → ℝ,
         lambdaA a (Submodule.span ℝ (Set.range (init G))) ∂(gaussMat (d + 1) n) := by
     unfold muD
-    have hm := (integrable_lambdaA_span d hn ha).aestronglyMeasurable
+    have hm := (I d hn ha).aestronglyMeasurable
     have h := integral_map hmp_init.measurable.aemeasurable
       (by rwa [hmp_init.map_eq])
     rw [hmp_init.map_eq] at h
     exact h
   rw [hinit_eq]
-  refine integral_mono hinit_int (integrable_lambdaA_span (d + 1) hn ha) fun G => ?_
-  refine lambdaA_mono hn ha (Submodule.span_mono ?_)
+  refine integral_mono hinit_int (I (d + 1) hn ha) fun G => ?_
+  refine aw hn ha (Submodule.span_mono ?_)
   rintro v ⟨k, rfl⟩
   exact ⟨k.castSucc, rfl⟩
 
-private lemma muD_mono_dim {d₁ d₂ n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
+private lemma a2 {d₁ d₂ n : ℕ} (hn : 0 < n) {a : Fin n → ℝ} (ha : ∀ j, 0 < a j)
     (h12 : d₁ ≤ d₂) : muD d₁ a ≤ muD d₂ a := by
   induction h12 with
   | refl => exact le_rfl
-  | step _ ih => exact ih.trans (muD_step_le _ hn ha)
+  | step _ ih => exact ih.trans (ax _ hn ha)
 
-private def gramMatrix {d n : ℕ} (G : Fin d → Fin n → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+private def O {d n : ℕ} (G : Fin d → Fin n → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => ∑ k : Fin n, G i k * G j k
 
-private lemma continuous_gramDet (d n : ℕ) :
-    Continuous (fun G : Fin d → Fin n → ℝ => (gramMatrix G).det) := by
-  have hm : Continuous (gramMatrix (d := d) (n := n)) := by
-    unfold gramMatrix
+private lemma av (d n : ℕ) :
+    Continuous (fun G : Fin d → Fin n → ℝ => (O G).det) := by
+  have hm : Continuous (O (d := d) (n := n)) := by
+    unfold O
     refine continuous_pi fun i => continuous_pi fun j => ?_
     change Continuous (fun G : Fin d → Fin n → ℝ => ∑ k : Fin n, G i k * G j k)
     fun_prop
   exact continuous_id.matrix_det.comp hm
 
-private lemma linearIndependent_iff_gramDet_ne_zero {d n : ℕ} (G : Fin d → Fin n → ℝ) :
-    LinearIndependent ℝ G ↔ (gramMatrix G).det ≠ 0 := by
+private lemma aa {d n : ℕ} (G : Fin d → Fin n → ℝ) :
+    LinearIndependent ℝ G ↔ (O G).det ≠ 0 := by
   have hker : ∀ c : Fin d → ℝ,
-      (gramMatrix G).mulVec c = 0 ↔ ∑ i : Fin d, c i • G i = 0 := by
+      (O G).mulVec c = 0 ↔ ∑ i : Fin d, c i • G i = 0 := by
     intro c
     constructor
     · intro hmul
       have hquad : ∑ k : Fin n, (∑ i : Fin d, c i * G i k) ^ 2 = 0 := by
-        have hdot : ∑ i : Fin d, c i * (gramMatrix G).mulVec c i = 0 := by
+        have hdot : ∑ i : Fin d, c i * (O G).mulVec c i = 0 := by
           simp [hmul]
-        have heq : ∑ i : Fin d, c i * (gramMatrix G).mulVec c i =
+        have heq : ∑ i : Fin d, c i * (O G).mulVec c i =
             ∑ k : Fin n, (∑ i : Fin d, c i * G i k) ^ 2 := by
-          simp only [Matrix.mulVec, dotProduct, gramMatrix, Matrix.of_apply]
+          simp only [Matrix.mulVec, dotProduct, O, Matrix.of_apply]
           calc ∑ i : Fin d, c i * ∑ j : Fin d, (∑ k : Fin n, G i k * G j k) * c j
               = ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin n, (c i * G i k) * (c j * G j k) := by
                   refine Finset.sum_congr rfl fun i _ => ?_
@@ -1584,7 +1584,7 @@ private lemma linearIndependent_iff_gramDet_ne_zero {d n : ℕ} (G : Fin d → F
       simpa [Finset.sum_apply, smul_eq_mul] using hk
     · intro hsum
       ext i
-      simp only [Matrix.mulVec, dotProduct, gramMatrix, Matrix.of_apply, Pi.zero_apply]
+      simp only [Matrix.mulVec, dotProduct, O, Matrix.of_apply, Pi.zero_apply]
       calc ∑ j : Fin d, (∑ k : Fin n, G i k * G j k) * c j
           = ∑ k : Fin n, G i k * (∑ j : Fin d, c j * G j k) := by
               simp_rw [Finset.sum_mul]
@@ -1608,7 +1608,7 @@ private lemma linearIndependent_iff_gramDet_ne_zero {d n : ℕ} (G : Fin d → F
     have hc0 : c ≠ 0 := fun hc => hne fun i => by simp [hc]
     exact hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨c, hc0, (hker c).mpr hsum⟩)
 
-private lemma ae_gaussMat_linearIndependent :
+private lemma ag :
     ∀ {d n : ℕ}, d ≤ n →
       ∀ᵐ G : Fin d → Fin n → ℝ ∂(gaussMat d n), LinearIndependent ℝ G := by
   intro d
@@ -1618,9 +1618,9 @@ private lemma ae_gaussMat_linearIndependent :
       exact Filter.Eventually.of_forall fun _ => linearIndependent_empty_type
   | succ d ih =>
       intro n hdn
-      have := gaussVec_isProb n
-      have := gaussMat_isProb d n
-      have := gaussMat_isProb (d + 1) n
+      have := J n
+      have := D d n
+      have := D (d + 1) n
       let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d + 1) => Fin n → ℝ) 0
       have hmp : MeasurePreserving e (gaussMat (d + 1) n) ((gaussVec n).prod (gaussMat d n)) :=
         measurePreserving_piFinSuccAbove (fun _ : Fin (d + 1) => gaussVec n) 0
@@ -1628,11 +1628,11 @@ private lemma ae_gaussMat_linearIndependent :
         ih (Nat.le_of_succ_le hdn)
       have hmeas_li : MeasurableSet {G : Fin (d + 1) → Fin n → ℝ | LinearIndependent ℝ G} := by
         have heq : {G : Fin (d + 1) → Fin n → ℝ | LinearIndependent ℝ G} =
-            (fun G => (gramMatrix G).det) ⁻¹' {(0 : ℝ)}ᶜ := by
+            (fun G => (O G).det) ⁻¹' {(0 : ℝ)}ᶜ := by
           ext G
-          simp [linearIndependent_iff_gramDet_ne_zero]
+          simp [aa]
         rw [heq]
-        exact (isOpen_compl_singleton.preimage (continuous_gramDet (d + 1) n)).measurableSet
+        exact (isOpen_compl_singleton.preimage (av (d + 1) n)).measurableSet
       let S_pair : Set ((Fin n → ℝ) × (Fin d → Fin n → ℝ)) :=
         {p | LinearIndependent ℝ (e.symm p)}
       have hmeas_pair : MeasurableSet S_pair := e.symm.measurable hmeas_li
@@ -1650,7 +1650,7 @@ private lemma ae_gaussMat_linearIndependent :
           simp at h1
           omega
         have hnull : gaussVec n (Submodule.span ℝ (Set.range H) : Set (Fin n → ℝ)) = 0 :=
-          gaussVec_submodule_eq_zero _ hW_ne_top
+          V _ hW_ne_top
         have hae_v : ∀ᵐ v : Fin n → ℝ ∂(gaussVec n), v ∉ Submodule.span ℝ (Set.range H) := by
           rw [ae_iff]
           simpa using hnull
@@ -1710,22 +1710,22 @@ private lemma part5 :
             max (a ⟨d - 1, by omega⟩) (((n : ℝ)⁻¹ * ∑ j : Fin n, (a j)⁻¹)⁻¹) ≤ muD d a ∧
             muD d a ≤ a ⟨n - 1, by omega⟩) := by
   intro n hn a ha
-  refine ⟨fun d _ _ => muD_step_le d hn ha, ?_⟩
+  refine ⟨fun d _ _ => ax d hn ha, ?_⟩
   intro hmono
-  have := gaussMat_isProb n n
+  have := D n n
   have hbound : ∀ (d : ℕ) (hd1 : 1 ≤ d) (hdn : d ≤ n),
       a ⟨d - 1, by omega⟩ ≤ muD d a ∧ muD d a ≤ a ⟨n - 1, by omega⟩ := by
     intro d hd1 hdn
-    have := gaussMat_isProb d n
-    have hint := integrable_lambdaA_span d hn ha
-    have hae_li := ae_gaussMat_linearIndependent (d := d) (n := n) hdn
+    have := D d n
+    have hint := I d hn ha
+    have hae_li := ag (d := d) (n := n) hdn
     have hae_lo : ∀ᵐ G : Fin d → Fin n → ℝ ∂(gaussMat d n),
         a ⟨d - 1, by omega⟩ ≤ lambdaA a (Submodule.span ℝ (Set.range G)) := by
       filter_upwards [hae_li] with G hG
-      exact lambdaA_ge_sorted hn ha hmono hd1 hdn (by simpa using finrank_span_eq_card hG)
+      exact ae hn ha hmono hd1 hdn (by simpa using finrank_span_eq_card hG)
     have hpt_hi : ∀ G : Fin d → Fin n → ℝ,
         lambdaA a (Submodule.span ℝ (Set.range G)) ≤ a ⟨n - 1, by omega⟩ :=
-      fun G => lambdaA_le_top_sorted hn ha hmono _
+      fun G => U hn ha hmono _
     constructor
     · calc a ⟨d - 1, by omega⟩
           = ∫ _G : Fin d → Fin n → ℝ, a ⟨d - 1, by omega⟩ ∂(gaussMat d n) := by
@@ -1744,7 +1744,7 @@ private lemma part5 :
     calc ((n : ℝ)⁻¹ * ∑ j : Fin n, (a j)⁻¹)⁻¹
         ≤ mu1 a := (part3 n hn a ha).1
       _ = muD 1 a := (part3 n hn a ha).2.2.symm
-      _ ≤ muD d a := muD_mono_dim hn ha hd1
+      _ ≤ muD d a := a2 hn ha hd1
   exact ⟨max_le hlo hharm, hhi⟩
 
 end OMA.P_mo_443699
