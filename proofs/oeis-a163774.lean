@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a163774
-import Mathlib
 
 -- Problem: A163774, row sums of the central coefficients triangle A163771.
 -- Upstream: formal-conjectures statements/oeis-a163774.lean (declaration OMA.S_oeis_a163774.main)
@@ -21,10 +20,10 @@ theorem inner (n i : ℕ) (hi : i ≤ n) :
   have h1 : ∑ k ∈ Finset.range (i + 1), (n - k).choose (n - i) =
       ∑ m ∈ Finset.Icc (n - i) n, m.choose (n - i) := by
     apply Finset.sum_nbij' (fun k => n - k) (fun m => n - m)
-    · intro k hk; simp at hk ⊢; omega
-    · intro m hm; simp at hm ⊢; omega
-    · intro k hk; simp at hk; omega
-    · intro m hm; simp at hm; omega
+    · grind
+    · grind
+    · grind
+    · grind
     · intro k hk; rfl
   have h2 := Nat.sum_Icc_choose n (n - i)
   rw [← Nat.cast_sum, h1, h2, show n - i + 1 = n + 1 - i by omega, Nat.choose_symm (by omega)]
@@ -41,9 +40,7 @@ theorem main' : ∀ n : ℕ, a n = ∑ k ∈ Finset.range (n + 1),
     apply Finset.sum_congr rfl
     intro k _
     rw [swing_two_mul]
-  · intro k i
-    simp only [Finset.mem_range, Finset.mem_Icc]
-    omega
+  · grind
 
 end OMA.P_oeis_a163774
 
