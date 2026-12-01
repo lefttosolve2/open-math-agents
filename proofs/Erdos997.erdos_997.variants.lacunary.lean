@@ -5,7 +5,7 @@ import FormalConjectures.ErdosProblems.«997»
 -- Credit: @<your GitHub handle> (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-open Filter MeasureTheory Set
+open Filter MeasureTheory Set List
 
 namespace Erdos997LacunaryProof
 
@@ -54,44 +54,42 @@ private lemma exists_pow_ge_mul (c : ℝ) (hc : 1 < c) :
   have hpos : 0 ≤ 1 + (r : ℝ) * h := by positivity
   linarith
 
-private def sumLen (L : List (ℝ × ℝ)) : ℝ :=
+private def s (L : List (ℝ × ℝ)) : ℝ :=
   (L.map (fun I => I.2 - I.1)).sum
 
-private lemma sumLen_nil : sumLen [] = 0 := rfl
+private lemma s_cons (I : ℝ × ℝ) (L : List (ℝ × ℝ)) :
+    s (I :: L) = (I.2 - I.1) + s L := rfl
 
-private lemma sumLen_cons (I : ℝ × ℝ) (L : List (ℝ × ℝ)) :
-    sumLen (I :: L) = (I.2 - I.1) + sumLen L := rfl
+private lemma s_append (L₁ L₂ : List (ℝ × ℝ)) :
+    s (L₁ ++ L₂) = s L₁ + s L₂ := by
+  simp [s, map_append, sum_append]
 
-private lemma sumLen_append (L₁ L₂ : List (ℝ × ℝ)) :
-    sumLen (L₁ ++ L₂) = sumLen L₁ + sumLen L₂ := by
-  simp [sumLen, List.map_append, List.sum_append]
-
-private lemma sumLen_nonneg (L : List (ℝ × ℝ)) (h : ∀ I ∈ L, I.1 ≤ I.2) :
-    0 ≤ sumLen L := by
+private lemma s_nonneg (L : List (ℝ × ℝ)) (h : ∀ I ∈ L, I.1 ≤ I.2) :
+    0 ≤ s L := by
   induction L with
-  | nil => simp [sumLen]
+  | nil => simp [s]
   | cons I L ih =>
-    rw [sumLen_cons]
-    have hI : 0 ≤ I.2 - I.1 := sub_nonneg.mpr (h I List.mem_cons_self)
-    have hL : 0 ≤ sumLen L := ih (fun J hJ => h J (List.mem_cons_of_mem I hJ))
+    rw [s_cons]
+    have hI : 0 ≤ I.2 - I.1 := sub_nonneg.mpr (h I mem_cons_self)
+    have hL : 0 ≤ s L := ih (fun J hJ => h J (mem_cons_of_mem I hJ))
     linarith
 
 private lemma volume_biUnion_list_le (L : List (ℝ × ℝ)) (h : ∀ I ∈ L, I.1 ≤ I.2) :
-    volume (⋃ I ∈ L, Ico I.1 I.2) ≤ ENNReal.ofReal (sumLen L) := by
+    volume (⋃ I ∈ L, Ico I.1 I.2) ≤ ENNReal.ofReal (s L) := by
   induction L with
-  | nil => simp [sumLen]
+  | nil => simp [s]
   | cons I L ih =>
-    have hI : 0 ≤ I.2 - I.1 := sub_nonneg.mpr (h I List.mem_cons_self)
-    have hL : ∀ J ∈ L, J.1 ≤ J.2 := fun J hJ => h J (List.mem_cons_of_mem I hJ)
-    have hsumL : 0 ≤ sumLen L := sumLen_nonneg L hL
+    have hI : 0 ≤ I.2 - I.1 := sub_nonneg.mpr (h I mem_cons_self)
+    have hL : ∀ J ∈ L, J.1 ≤ J.2 := fun J hJ => h J (mem_cons_of_mem I hJ)
+    have hsumL : 0 ≤ s L := s_nonneg L hL
     have hunion : (⋃ J ∈ (I :: L), Ico J.1 J.2) = Ico I.1 I.2 ∪ (⋃ J ∈ L, Ico J.1 J.2) := by
       ext x
       simp
-    rw [hunion, sumLen_cons, ENNReal.ofReal_add hI hsumL]
+    rw [hunion, s_cons, ENNReal.ofReal_add hI hsumL]
     calc
       volume (Ico I.1 I.2 ∪ ⋃ J ∈ L, Ico J.1 J.2)
           ≤ volume (Ico I.1 I.2) + volume (⋃ J ∈ L, Ico J.1 J.2) := measure_union_le _ _
-      _ ≤ ENNReal.ofReal (I.2 - I.1) + ENNReal.ofReal (sumLen L) := by
+      _ ≤ ENNReal.ofReal (I.2 - I.1) + ENNReal.ofReal (s L) := by
           rw [Real.volume_Ico]
           exact add_le_add le_rfl (ih hL)
 
@@ -103,17 +101,18 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
       (∀ I ∈ G, ∀ α ∈ Ico I.1 I.2, Int.fract (α * (N : ℝ)) ∈ Ico 0 δ) ∧
       (∀ I ∈ B, δ / (N : ℝ) ≤ I.2 - I.1) ∧
       (∀ α ∈ Ico u v, (∃ I ∈ G, α ∈ Ico I.1 I.2) ∨ (∃ I ∈ B, α ∈ Ico I.1 I.2)) ∧
-      sumLen G + sumLen B = v - u ∧
-      (δ / 2) * (v - u) ≤ sumLen G := by
+      s G + s B = v - u ∧
+      (δ / 2) * (v - u) ≤ s G := by
   have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
-  have hNne : (N : ℝ) ≠ 0 := hNpos.ne'
   set qmin : ℤ := ⌈(N : ℝ) * u⌉ + 1
   set qmax : ℤ := ⌊(N : ℝ) * v⌋ - 1
+  have hcu : (N : ℝ) * u ≤ (⌈(N : ℝ) * u⌉ : ℝ) := Int.le_ceil _
+  have hcu' : (⌈(N : ℝ) * u⌉ : ℝ) < (N : ℝ) * u + 1 := Int.ceil_lt_add_one _
+  have hfv : (⌊(N : ℝ) * v⌋ : ℝ) ≤ (N : ℝ) * v := Int.floor_le _
+  have hfv' : (N : ℝ) * v - 1 < (⌊(N : ℝ) * v⌋ : ℝ) := Int.sub_one_lt_floor _
+  have hqmin : (qmin : ℝ) = (⌈(N : ℝ) * u⌉ : ℝ) + 1 := by simp [qmin]
+  have hqmax : (qmax : ℝ) = (⌊(N : ℝ) * v⌋ : ℝ) - 1 := by simp [qmax]
   have hdiff_real : (1 / 2 : ℝ) * ((N : ℝ) * (v - u)) ≤ (qmax : ℝ) - (qmin : ℝ) + 1 := by
-    have hceil : (⌈(N : ℝ) * u⌉ : ℝ) < (N : ℝ) * u + 1 := Int.ceil_lt_add_one _
-    have hfloor : (N : ℝ) * v - 1 < (⌊(N : ℝ) * v⌋ : ℝ) := Int.sub_one_lt_floor _
-    have hqmin : (qmin : ℝ) = (⌈(N : ℝ) * u⌉ : ℝ) + 1 := by simp [qmin]
-    have hqmax : (qmax : ℝ) = (⌊(N : ℝ) * v⌋ : ℝ) - 1 := by simp [qmax]
     linarith
   have hqle : qmin ≤ qmax := by
     have h1 : (0 : ℝ) < (qmax : ℝ) - (qmin : ℝ) + 1 := by linarith
@@ -131,21 +130,29 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
   let b_mid : List (ℝ × ℝ) :=
     (List.range (m - 1)).map (fun i => (((q i : ℝ) + δ) / (N : ℝ), ((q i : ℝ) + 1) / (N : ℝ)))
   let B : List (ℝ × ℝ) := b_left :: b_right :: b_mid
+  have hsumG : s G = (m : ℝ) * (δ / (N : ℝ)) := by
+    simp only [s, G, List.map_map]
+    have hconst : ((fun I => I.2 - I.1) ∘
+        fun i => ((q i : ℝ) / (N : ℝ), ((q i : ℝ) + δ) / (N : ℝ))) =
+        fun _ => δ / (N : ℝ) := by
+      funext i
+      dsimp
+      field_simp
+      ring
+    rw [hconst, map_const', length_range, sum_replicate, nsmul_eq_mul]
   refine ⟨G, B, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- Lengths of intervals in G
     intro I hI
-    rcases List.mem_map.mp hI with ⟨i, _, rfl⟩
+    rcases mem_map.mp hI with ⟨i, _, rfl⟩
     dsimp
     field_simp
     ring
   · -- Intervals in G are subsets of Ico u v
     intro I hI
-    rcases List.mem_map.mp hI with ⟨i, hi, rfl⟩
+    rcases mem_map.mp hI with ⟨i, hi, rfl⟩
     rw [List.mem_range] at hi
     intro α hα
     rcases hα with ⟨hα1, hα2⟩
-    have hceil : (N : ℝ) * u ≤ (⌈(N : ℝ) * u⌉ : ℝ) := Int.le_ceil _
-    have hfloor : (⌊(N : ℝ) * v⌋ : ℝ) ≤ (N : ℝ) * v := Int.floor_le _
     have hqi_lo : (qmin : ℝ) ≤ (q i : ℝ) := by
       simp only [q]
       push_cast
@@ -157,16 +164,14 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
       exact_mod_cast this
     have hu_le : u ≤ (q i : ℝ) / (N : ℝ) := by
       rw [le_div_iff₀ hNpos]
-      have hqmin : (qmin : ℝ) = (⌈(N : ℝ) * u⌉ : ℝ) + 1 := by simp [qmin]
       linarith
     have hv_ge : ((q i : ℝ) + δ) / (N : ℝ) ≤ v := by
       rw [div_le_iff₀ hNpos]
-      have hqmax : (qmax : ℝ) = (⌊(N : ℝ) * v⌋ : ℝ) - 1 := by simp [qmax]
       linarith
     exact ⟨le_trans hu_le hα1, lt_of_lt_of_le hα2 hv_ge⟩
   · -- Int.fract property on G
     intro I hI α hα
-    rcases List.mem_map.mp hI with ⟨i, _, rfl⟩
+    rcases mem_map.mp hI with ⟨i, _, rfl⟩
     rcases hα with ⟨hα1, hα2⟩
     dsimp at hα1 hα2
     rw [div_le_iff₀ hNpos] at hα1
@@ -178,26 +183,22 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
     exact ⟨by linarith, by linarith⟩
   · -- Lengths of intervals in B
     intro I hI
-    rcases List.mem_cons.mp hI with rfl | hI
+    rcases mem_cons.mp hI with rfl | hI
     · -- b_left
       dsimp [b_left]
-      have hceil : (N : ℝ) * u ≤ (⌈(N : ℝ) * u⌉ : ℝ) := Int.le_ceil _
-      have hqmin : (qmin : ℝ) = (⌈(N : ℝ) * u⌉ : ℝ) + 1 := by simp [qmin]
       rw [div_le_iff₀ hNpos]
       have : ((qmin : ℝ) / (N : ℝ) - u) * (N : ℝ) = (qmin : ℝ) - (N : ℝ) * u := by
         field_simp
       linarith
-    · rcases List.mem_cons.mp hI with rfl | hI
+    · rcases mem_cons.mp hI with rfl | hI
       · -- b_right
         dsimp [b_right]
-        have hfloor : (⌊(N : ℝ) * v⌋ : ℝ) ≤ (N : ℝ) * v := Int.floor_le _
-        have hqmax : (qmax : ℝ) = (⌊(N : ℝ) * v⌋ : ℝ) - 1 := by simp [qmax]
         rw [div_le_iff₀ hNpos]
         have : (v - ((qmax : ℝ) + δ) / (N : ℝ)) * (N : ℝ) = (N : ℝ) * v - ((qmax : ℝ) + δ) := by
           field_simp
         linarith
       · -- b_mid
-        rcases List.mem_map.mp hI with ⟨i, _, rfl⟩
+        rcases mem_map.mp hI with ⟨i, _, rfl⟩
         dsimp
         rw [div_le_iff₀ hNpos]
         have : (((q i : ℝ) + 1) / (N : ℝ) - ((q i : ℝ) + δ) / (N : ℝ)) * (N : ℝ) = 1 - δ := by
@@ -209,11 +210,11 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
     rcases hα with ⟨hαu, hαv⟩
     by_cases h1 : α < (qmin : ℝ) / (N : ℝ)
     · right
-      exact ⟨b_left, List.mem_cons_self, ⟨hαu, h1⟩⟩
+      exact ⟨b_left, mem_cons_self, ⟨hαu, h1⟩⟩
     · push_neg at h1
       by_cases h2 : ((qmax : ℝ) + δ) / (N : ℝ) ≤ α
       · right
-        exact ⟨b_right, List.mem_cons_of_mem _ List.mem_cons_self, ⟨h2, hαv⟩⟩
+        exact ⟨b_right, mem_cons_of_mem _ mem_cons_self, ⟨h2, hαv⟩⟩
       · push_neg at h2
         set k : ℤ := ⌊α * (N : ℝ)⌋
         have hk_le : (k : ℝ) ≤ α * (N : ℝ) := Int.floor_le _
@@ -233,7 +234,7 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
         by_cases h3 : α * (N : ℝ) < (k : ℝ) + δ
         · left
           refine ⟨((q i : ℝ) / (N : ℝ), ((q i : ℝ) + δ) / (N : ℝ)),
-            List.mem_map.mpr ⟨i, List.mem_range.mpr hi_lt, rfl⟩, ?_⟩
+            mem_map.mpr ⟨i, List.mem_range.mpr hi_lt, rfl⟩, ?_⟩
           rw [hqi]
           exact ⟨(div_le_iff₀ hNpos).mpr hk_le, (lt_div_iff₀ hNpos).mpr h3⟩
         · push_neg at h3
@@ -245,51 +246,33 @@ private lemma split_step (u v δ : ℝ) (N : ℕ) (hN : 0 < N) (hδ0 : 0 < δ) (
           have hi_lt_pred : i < m - 1 := by omega
           right
           refine ⟨(((q i : ℝ) + δ) / (N : ℝ), ((q i : ℝ) + 1) / (N : ℝ)),
-            List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-              (List.mem_map.mpr ⟨i, List.mem_range.mpr hi_lt_pred, rfl⟩)), ?_⟩
+            mem_cons_of_mem _ (mem_cons_of_mem _
+              (mem_map.mpr ⟨i, List.mem_range.mpr hi_lt_pred, rfl⟩)), ?_⟩
           rw [hqi]
           exact ⟨(div_le_iff₀ hNpos).mpr h3, (lt_div_iff₀ hNpos).mpr hk_lt⟩
   · -- Sum of lengths equals v - u
-    have hsumG : sumLen G = (m : ℝ) * (δ / (N : ℝ)) := by
-      simp only [sumLen, G, List.map_map]
-      have hconst : ((fun I : ℝ × ℝ => I.2 - I.1) ∘
-          fun i : ℕ => ((q i : ℝ) / (N : ℝ), ((q i : ℝ) + δ) / (N : ℝ))) =
-          fun _ => δ / (N : ℝ) := by
-        funext i
-        dsimp
-        field_simp
-        ring
-      rw [hconst, List.map_const', List.length_range, List.sum_replicate, nsmul_eq_mul]
-    have hsumMid : sumLen b_mid = ((m - 1 : ℕ) : ℝ) * ((1 - δ) / (N : ℝ)) := by
-      simp only [sumLen, b_mid, List.map_map]
-      have hconst : ((fun I : ℝ × ℝ => I.2 - I.1) ∘
-          fun i : ℕ => (((q i : ℝ) + δ) / (N : ℝ), ((q i : ℝ) + 1) / (N : ℝ))) =
+
+    have hsumMid : s b_mid = ((m - 1 : ℕ) : ℝ) * ((1 - δ) / (N : ℝ)) := by
+      simp only [s, b_mid, List.map_map]
+      have hconst : ((fun I => I.2 - I.1) ∘
+          fun i => (((q i : ℝ) + δ) / (N : ℝ), ((q i : ℝ) + 1) / (N : ℝ))) =
           fun _ => (1 - δ) / (N : ℝ) := by
         funext i
         dsimp
         field_simp
         ring
-      rw [hconst, List.map_const', List.length_range, List.sum_replicate, nsmul_eq_mul]
-    have hsumB : sumLen B = ((qmin : ℝ) / (N : ℝ) - u) +
+      rw [hconst, map_const', length_range, sum_replicate, nsmul_eq_mul]
+    have hsumB : s B = ((qmin : ℝ) / (N : ℝ) - u) +
         (v - ((qmax : ℝ) + δ) / (N : ℝ)) + ((m - 1 : ℕ) : ℝ) * ((1 - δ) / (N : ℝ)) := by
-      simp only [B, sumLen_cons, b_left, b_right, hsumMid]
+      simp only [B, s_cons, b_left, b_right, hsumMid]
       ring
     rw [hsumG, hsumB]
     have hm1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by rw [Nat.cast_sub hm_pos, Nat.cast_one]
     rw [hm1, hm_real]
     field_simp
     ring
-  · -- Lower bound on sumLen G
-    have hsumG : sumLen G = (m : ℝ) * (δ / (N : ℝ)) := by
-      simp only [sumLen, G, List.map_map]
-      have hconst : ((fun I : ℝ × ℝ => I.2 - I.1) ∘
-          fun i : ℕ => ((q i : ℝ) / (N : ℝ), ((q i : ℝ) + δ) / (N : ℝ))) =
-          fun _ => δ / (N : ℝ) := by
-        funext i
-        dsimp
-        field_simp
-        ring
-      rw [hconst, List.map_const', List.length_range, List.sum_replicate, nsmul_eq_mul]
+  · -- Lower bound on s G
+
     rw [hsumG, hm_real]
     have hmul := mul_le_mul_of_nonneg_right hdiff_real (div_nonneg hδ0.le hNpos.le)
     have heq : (1 / 2 : ℝ) * ((N : ℝ) * (v - u)) * (δ / (N : ℝ)) = (δ / 2) * (v - u) := by
@@ -307,49 +290,49 @@ private lemma split_step_list (L : List (ℝ × ℝ)) (δ : ℝ) (N M : ℕ)
       (∀ I ∈ B, 6 ≤ (M : ℝ) * (I.2 - I.1)) ∧
       (∀ I₀ ∈ L, ∀ α ∈ Ico I₀.1 I₀.2,
         (∃ I ∈ G, α ∈ Ico I.1 I.2) ∨ (∃ I ∈ B, α ∈ Ico I.1 I.2)) ∧
-      sumLen G + sumLen B = sumLen L ∧
-      (δ / 2) * sumLen L ≤ sumLen G := by
+      s G + s B = s L ∧
+      (δ / 2) * s L ≤ s G := by
   induction L with
   | nil =>
-    refine ⟨[], [], by simp, by simp, by simp, by simp, by simp, by simp [sumLen], by simp [sumLen]⟩
+    refine ⟨[], [], by simp, by simp, by simp, by simp, by simp, by simp [s], by simp [s]⟩
   | cons I₀ L ih =>
-    have hI₀ : 6 ≤ (N : ℝ) * (I₀.2 - I₀.1) := hL I₀ List.mem_cons_self
+    have hI₀ : 6 ≤ (N : ℝ) * (I₀.2 - I₀.1) := hL I₀ mem_cons_self
     have hL' : ∀ I ∈ L, 6 ≤ (N : ℝ) * (I.2 - I.1) :=
-      fun I hI => hL I (List.mem_cons_of_mem I₀ hI)
+      fun I hI => hL I (mem_cons_of_mem I₀ hI)
     obtain ⟨G₁, B₁, hG1len, hG1sub, hG1fr, hB1len, hcov1, hsum1, hge1⟩ :=
       split_step I₀.1 I₀.2 δ N hN hδ0 hδ1 hI₀
     obtain ⟨G₂, B₂, hG2len, hG2sub, hG2fr, hB2len, hcov2, hsum2, hge2⟩ := ih hL'
     refine ⟨G₁ ++ G₂, B₁ ++ B₂, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro I hI
-      rcases List.mem_append.mp hI with hI | hI
+      rcases mem_append.mp hI with hI | hI
       · rw [hG1len I hI]; exact hM
       · exact hG2len I hI
     · intro I hI
-      rcases List.mem_append.mp hI with hI | hI
-      · exact ⟨I₀, List.mem_cons_self, hG1sub I hI⟩
+      rcases mem_append.mp hI with hI | hI
+      · exact ⟨I₀, mem_cons_self, hG1sub I hI⟩
       · obtain ⟨J, hJ, hsub⟩ := hG2sub I hI
-        exact ⟨J, List.mem_cons_of_mem I₀ hJ, hsub⟩
+        exact ⟨J, mem_cons_of_mem I₀ hJ, hsub⟩
     · intro I hI α hα
-      rcases List.mem_append.mp hI with hI | hI
+      rcases mem_append.mp hI with hI | hI
       · exact hG1fr I hI α hα
       · exact hG2fr I hI α hα
     · intro I hI
-      rcases List.mem_append.mp hI with hI | hI
+      rcases mem_append.mp hI with hI | hI
       · have hle := hB1len I hI
         have hM0 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
         exact le_trans hM (mul_le_mul_of_nonneg_left hle hM0)
       · exact hB2len I hI
     · intro J hJ α hα
-      rcases List.mem_cons.mp hJ with rfl | hJ
+      rcases mem_cons.mp hJ with rfl | hJ
       · rcases hcov1 α hα with ⟨I, hI, hαI⟩ | ⟨I, hI, hαI⟩
-        · exact Or.inl ⟨I, List.mem_append_left G₂ hI, hαI⟩
-        · exact Or.inr ⟨I, List.mem_append_left B₂ hI, hαI⟩
+        · exact Or.inl ⟨I, mem_append_left G₂ hI, hαI⟩
+        · exact Or.inr ⟨I, mem_append_left B₂ hI, hαI⟩
       · rcases hcov2 J hJ α hα with ⟨I, hI, hαI⟩ | ⟨I, hI, hαI⟩
-        · exact Or.inl ⟨I, List.mem_append_right G₁ hI, hαI⟩
-        · exact Or.inr ⟨I, List.mem_append_right B₁ hI, hαI⟩
-    · rw [sumLen_append, sumLen_append, sumLen_cons]
+        · exact Or.inl ⟨I, mem_append_right G₁ hI, hαI⟩
+        · exact Or.inr ⟨I, mem_append_right B₁ hI, hαI⟩
+    · rw [s_append, s_append, s_cons]
       linarith
-    · rw [sumLen_append, sumLen_cons]
+    · rw [s_append, s_cons]
       linarith
 
 private lemma split_block (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) (J : ℕ)
@@ -363,8 +346,8 @@ private lemma split_block (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : �
         ∀ j ∈ Finset.Ioc J (J + k), Int.fract (α * (a j : ℝ)) ∈ Ico 0 δ) ∧
       (∀ I ∈ B, 6 ≤ (a (J + k + 1) : ℝ) * (I.2 - I.1)) ∧
       (∀ α ∈ Ico u v, (∃ I ∈ G, α ∈ Ico I.1 I.2) ∨ (∃ I ∈ B, α ∈ Ico I.1 I.2)) ∧
-      sumLen G + sumLen B = v - u ∧
-      (δ / 2) ^ k * (v - u) ≤ sumLen G := by
+      s G + s B = v - u ∧
+      (δ / 2) ^ k * (v - u) ≤ s G := by
   induction k with
   | zero =>
     refine ⟨[(u, v)], [], ?_, ?_, by simp, ?_, ?_, ?_⟩
@@ -376,8 +359,8 @@ private lemma split_block (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : �
       simp at hj
     · intro α hα
       exact Or.inl ⟨(u, v), List.mem_singleton.mpr rfl, hα⟩
-    · simp [sumLen]
-    · simp [sumLen]
+    · simp [s]
+    · simp [s]
   | succ k ih =>
     obtain ⟨G, B, hGlen, hGfr, hBlen, hcov, hsum, hge⟩ := ih
     have hj_ge : J + k + 1 ≥ J + 1 := by omega
@@ -397,7 +380,7 @@ private lemma split_block (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : �
         obtain ⟨I₀, hI₀, hsub⟩ := hG'sub I hI
         exact hGfr I₀ hI₀ α (hsub hα) j hjlt
     · intro I hI
-      rcases List.mem_append.mp hI with hI | hI
+      rcases mem_append.mp hI with hI | hI
       · have h1 := hBlen I hI
         have hpos : (0 : ℝ) < (a (J + k + 1) : ℝ) := Nat.cast_pos.mpr (ha_pos _ hj_ge)
         have hnonneg : 0 ≤ I.2 - I.1 := by nlinarith
@@ -415,9 +398,9 @@ private lemma split_block (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : �
       rcases hcov α hα with ⟨I₀, hI₀, hα0⟩ | ⟨I₀, hI₀, hα0⟩
       · rcases hcov' I₀ hI₀ α hα0 with ⟨I, hI, hαI⟩ | ⟨I, hI, hαI⟩
         · exact Or.inl ⟨I, hI, hαI⟩
-        · exact Or.inr ⟨I, List.mem_append_right B hI, hαI⟩
-      · exact Or.inr ⟨I₀, List.mem_append_left B' hI₀, hα0⟩
-    · rw [sumLen_append]
+        · exact Or.inr ⟨I, mem_append_right B hI, hαI⟩
+      · exact Or.inr ⟨I₀, mem_append_left B' hI₀, hα0⟩
+    · rw [s_append]
       linarith
     · have hmul := mul_le_mul_of_nonneg_left hge (by linarith : (0 : ℝ) ≤ δ / 2)
       rw [pow_succ']
@@ -431,35 +414,35 @@ private lemma refine_bad_list (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1
     (L : List (ℝ × ℝ)) (hL : ∀ I ∈ L, 6 ≤ (a (J + 1) : ℝ) * (I.2 - I.1)) :
     ∃ L' : List (ℝ × ℝ),
       (∀ I ∈ L', 6 ≤ (a (J + K + 1) : ℝ) * (I.2 - I.1)) ∧
-      sumLen L' ≤ (1 - (δ / 2) ^ K) * sumLen L ∧
+      s L' ≤ (1 - (δ / 2) ^ K) * s L ∧
       (∀ I ∈ L, ∀ α ∈ Ico I.1 I.2,
         (¬ ∀ j ∈ Finset.Ioc J (J + K), Int.fract (α * (a j : ℝ)) ∈ Ico 0 δ) →
         ∃ I' ∈ L', α ∈ Ico I'.1 I'.2) := by
   induction L with
   | nil =>
-    refine ⟨[], by simp, by simp [sumLen], by simp⟩
+    refine ⟨[], by simp, by simp [s], by simp⟩
   | cons I₀ L ih =>
-    have hI₀ := hL I₀ List.mem_cons_self
+    have hI₀ := hL I₀ mem_cons_self
     have hL' : ∀ I ∈ L, 6 ≤ (a (J + 1) : ℝ) * (I.2 - I.1) :=
-      fun I hI => hL I (List.mem_cons_of_mem I₀ hI)
+      fun I hI => hL I (mem_cons_of_mem I₀ hI)
     obtain ⟨G, B, _, hGfr, hBlen, hcov, hsum, hge⟩ :=
       split_block a δ hδ0 hδ1 J ha_pos ha_mono ha_step K I₀.1 I₀.2 hI₀
     obtain ⟨L', hL'len, hL'sum, hL'cov⟩ := ih hL'
     refine ⟨B ++ L', ?_, ?_, ?_⟩
     · intro I hI
-      rcases List.mem_append.mp hI with hI | hI
+      rcases mem_append.mp hI with hI | hI
       · exact hBlen I hI
       · exact hL'len I hI
-    · rw [sumLen_append, sumLen_cons]
-      have hBsum : sumLen B ≤ (1 - (δ / 2) ^ K) * (I₀.2 - I₀.1) := by linarith
+    · rw [s_append, s_cons]
+      have hBsum : s B ≤ (1 - (δ / 2) ^ K) * (I₀.2 - I₀.1) := by linarith
       linarith
     · intro I hI α hα hfail
-      rcases List.mem_cons.mp hI with rfl | hI
+      rcases mem_cons.mp hI with rfl | hI
       · rcases hcov α hα with ⟨I', hI', hα'⟩ | ⟨I', hI', hα'⟩
         · exact absurd (hGfr I' hI' α hα') hfail
-        · exact ⟨I', List.mem_append_left L' hI', hα'⟩
+        · exact ⟨I', mem_append_left L' hI', hα'⟩
       · obtain ⟨I', hI', hα'⟩ := hL'cov I hI α hα hfail
-        exact ⟨I', List.mem_append_right B hI', hα'⟩
+        exact ⟨I', mem_append_right B hI', hα'⟩
 
 private lemma bad_cover_iter (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2)
     (j₀ K : ℕ) (m : ℤ)
@@ -469,7 +452,7 @@ private lemma bad_cover_iter (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 
     (ha_init : 6 ≤ (a (j₀ + 1) : ℝ)) (T : ℕ) :
     ∃ L : List (ℝ × ℝ),
       (∀ I ∈ L, 6 ≤ (a (j₀ + T * K + 1) : ℝ) * (I.2 - I.1)) ∧
-      sumLen L ≤ (1 - (δ / 2) ^ K) ^ T ∧
+      s L ≤ (1 - (δ / 2) ^ K) ^ T ∧
       (∀ α ∈ Ico (m : ℝ) ((m : ℝ) + 1),
         (¬ ∃ J : ℕ, ∀ j ∈ Finset.Ioc J (J + K), Int.fract (α * (a j : ℝ)) ∈ Ico 0 δ) →
         ∃ I ∈ L, α ∈ Ico I.1 I.2) := by
@@ -480,7 +463,7 @@ private lemma bad_cover_iter (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ) (hδ1 
       rw [List.mem_singleton] at hI
       subst hI
       simpa using ha_init
-    · simp [sumLen]
+    · simp [s]
     · intro α hα _
       exact ⟨(m, (m : ℝ) + 1), List.mem_singleton.mpr rfl, hα⟩
   | succ T ih =>
@@ -537,7 +520,7 @@ private lemma volume_bad_Ico_eq_zero (a : ℕ → ℕ) (δ : ℝ) (hδ0 : 0 < δ
       nlinarith
     calc
       volume S ≤ volume (⋃ I ∈ L, Ico I.1 I.2) := measure_mono hsub
-      _ ≤ ENNReal.ofReal (sumLen L) := volume_biUnion_list_le L hnonneg
+      _ ≤ ENNReal.ofReal (s L) := volume_biUnion_list_le L hnonneg
       _ ≤ ENNReal.ofReal ((1 - (δ / 2) ^ K) ^ T) := ENNReal.ofReal_le_ofReal hLsum
   have hbase_lt : 1 - (δ / 2) ^ K < 1 := by
     have : 0 < (δ / 2) ^ K := pow_pos (by linarith) K
