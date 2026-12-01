@@ -895,165 +895,28 @@ theorem chunk_sound {z m K K' : ℕ} {P : Finset ℕ} (C : Ctx z P m K K') (hole
 
 -- Section 7. The evaluations.
 
-/-- A list of states each refuted on its own gives the holes hypothesis of `chunk_sound`. -/
-theorem holes_ok {P : Finset ℕ} {L : List (List ℕ × List ℕ × ℕ)}
-    (h : ∀ t ∈ L, St P t.1 t.2.1 t.2.2 → False) : ∀ X Y N, (X, Y, N) ∈ L → St P X Y N → False :=
-  fun X Y N hm => h (X, Y, N) hm
+/-- A list of states, each with a member of the core `[7, 11, 13, 487, 577, 823]` among the non-simple primes. -/
+def Holes : List (List ℕ × List ℕ × ℕ) :=
+  [([577, 487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [823, 17, 5, 271, 15493, 26161, 43], 577), ([487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [577, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [487, 17, 5, 271, 15493, 26161, 43], 373), ([577, 487, 127, 103, 67, 61, 31, 13, 11, 7, 3], [823, 373, 17, 5, 271, 15493, 26161, 43], 577), ([487, 127, 103, 67, 61, 31, 13, 11, 7, 3], [577, 373, 17, 5, 271, 15493, 26161, 43], 487), ([127, 103, 67, 61, 31, 13, 11, 7, 3], [487, 373, 17, 5, 271, 15493, 26161, 43], 253), ([577, 487, 373, 103, 67, 61, 31, 13, 11, 7, 3], [823, 127, 17, 5, 271, 15493, 26161, 43], 577), ([487, 373, 103, 67, 61, 31, 13, 11, 7, 3], [577, 127, 17, 5, 271, 15493, 26161, 43], 487), ([373, 103, 67, 61, 31, 13, 11, 7, 3], [487, 127, 17, 5, 271, 15493, 26161, 43], 373), ([577, 487, 103, 67, 61, 31, 13, 11, 7, 3], [823, 373, 127, 17, 5, 271, 15493, 26161, 43], 577), ([487, 103, 67, 61, 31, 13, 11, 7, 3], [577, 373, 127, 17, 5, 271, 15493, 26161, 43], 487), ([103, 67, 61, 31, 13, 11, 7, 3], [487, 373, 127, 17, 5, 271, 15493, 26161, 43], 409), ([487, 373, 127, 67, 61, 31, 13, 11, 7, 3], [577, 103, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 67, 61, 31, 13, 11, 7, 3], [487, 103, 17, 5, 271, 15493, 26161, 43], 373), ([487, 127, 67, 61, 31, 13, 11, 7, 3], [577, 571, 373, 103, 17, 5, 271, 15493, 26161, 43], 487), ([127, 67, 61, 31, 13, 11, 7, 3], [487, 373, 103, 17, 5, 271, 15493, 26161, 43], 253), ([373, 67, 61, 31, 13, 11, 7, 3], [487, 127, 103, 17, 5, 271, 15493, 26161, 43], 373), ([67, 61, 31, 13, 11, 7, 3], [487, 373, 127, 103, 17, 5, 271, 15493, 26161, 43], 265), ([487, 373, 127, 103, 61, 31, 13, 11, 7, 3], [577, 67, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 103, 61, 31, 13, 11, 7, 3], [487, 67, 17, 5, 271, 15493, 26161, 43], 373), ([127, 103, 61, 31, 13, 11, 7, 3], [487, 373, 67, 17, 5, 271, 15493, 26161, 43], 253), ([373, 127, 61, 31, 13, 11, 7, 3], [487, 103, 67, 17, 5, 271, 15493, 26161, 43], 373), ([127, 61, 31, 13, 11, 7, 3], [487, 373, 103, 67, 17, 5, 271, 15493, 26161, 43], 253), ([373, 127, 103, 67, 31, 13, 11, 7, 3], [577, 61, 17, 5, 271, 15493, 26161, 43], 373), ([373, 103, 67, 31, 13, 11, 7, 3], [577, 127, 61, 17, 5, 271, 15493, 26161, 43], 373), ([373, 127, 67, 31, 13, 11, 7, 3], [577, 103, 61, 17, 5, 271, 15493, 26161, 43], 373), ([11, 7, 3], [13, 17, 5, 271, 15493, 26161, 43], 11), ([7, 3], [11, 17, 5, 271, 15493, 26161, 43], 7), ([3], [7, 17, 5, 271, 15493, 26161, 43], 5)]
 
-theorem kg_0 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [577, 487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3] [823, 17, 5, 271, 15493, 26161, 43] 577 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 823 (by decide +kernel) (hR 823 (by decide +kernel))
+/-- `Y` has a member of the core `[7, 11, 13, 487, 577, 823]`. -/
+def holed (Y : List ℕ) : Bool := Y.any (fun y => memB y [7, 11, 13, 487, 577, 823])
 
-theorem kg_1 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3] [577, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
+/-- A list of states each with a core prime among the non-simple primes is refuted. -/
+theorem holes_ok {P : Finset ℕ} (h : Holes.all (fun t => holed t.2.1) = true)
+    (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
+    ∀ X Y N, (X, Y, N) ∈ Holes → St P X Y N → False := by
+  rintro X Y N hm ⟨-, -, hYP, -⟩
+  obtain ⟨k, hkY, hkL⟩ := List.any_eq_true.mp (List.all_eq_true.mp h (X, Y, N) hm)
+  exact hYP k hkY (hR k ((memB_iff k _).mp hkL))
 
-theorem kg_2 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 103, 67, 61, 31, 13, 11, 7, 3] [487, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_3 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [577, 487, 127, 103, 67, 61, 31, 13, 11, 7, 3] [823, 373, 17, 5, 271, 15493, 26161, 43] 577 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 823 (by decide +kernel) (hR 823 (by decide +kernel))
-
-theorem kg_4 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 127, 103, 67, 61, 31, 13, 11, 7, 3] [577, 373, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_5 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [127, 103, 67, 61, 31, 13, 11, 7, 3] [487, 373, 17, 5, 271, 15493, 26161, 43] 253 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_6 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [577, 487, 373, 103, 67, 61, 31, 13, 11, 7, 3] [823, 127, 17, 5, 271, 15493, 26161, 43] 577 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 823 (by decide +kernel) (hR 823 (by decide +kernel))
-
-theorem kg_7 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 373, 103, 67, 61, 31, 13, 11, 7, 3] [577, 127, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_8 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 103, 67, 61, 31, 13, 11, 7, 3] [487, 127, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_9 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [577, 487, 103, 67, 61, 31, 13, 11, 7, 3] [823, 373, 127, 17, 5, 271, 15493, 26161, 43] 577 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 823 (by decide +kernel) (hR 823 (by decide +kernel))
-
-theorem kg_10 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 103, 67, 61, 31, 13, 11, 7, 3] [577, 373, 127, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_11 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [103, 67, 61, 31, 13, 11, 7, 3] [487, 373, 127, 17, 5, 271, 15493, 26161, 43] 409 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_12 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 373, 127, 67, 61, 31, 13, 11, 7, 3] [577, 103, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_13 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 67, 61, 31, 13, 11, 7, 3] [487, 103, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_14 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 127, 67, 61, 31, 13, 11, 7, 3] [577, 571, 373, 103, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_15 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [127, 67, 61, 31, 13, 11, 7, 3] [487, 373, 103, 17, 5, 271, 15493, 26161, 43] 253 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_16 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 67, 61, 31, 13, 11, 7, 3] [487, 127, 103, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_17 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [67, 61, 31, 13, 11, 7, 3] [487, 373, 127, 103, 17, 5, 271, 15493, 26161, 43] 265 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_18 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [487, 373, 127, 103, 61, 31, 13, 11, 7, 3] [577, 67, 17, 5, 271, 15493, 26161, 43] 487 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_19 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 103, 61, 31, 13, 11, 7, 3] [487, 67, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_20 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [127, 103, 61, 31, 13, 11, 7, 3] [487, 373, 67, 17, 5, 271, 15493, 26161, 43] 253 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_21 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 61, 31, 13, 11, 7, 3] [487, 103, 67, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_22 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [127, 61, 31, 13, 11, 7, 3] [487, 373, 103, 67, 17, 5, 271, 15493, 26161, 43] 253 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 487 (by decide +kernel) (hR 487 (by decide +kernel))
-
-theorem kg_23 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 103, 67, 31, 13, 11, 7, 3] [577, 61, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_24 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 103, 67, 31, 13, 11, 7, 3] [577, 127, 61, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_25 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [373, 127, 67, 31, 13, 11, 7, 3] [577, 103, 61, 17, 5, 271, 15493, 26161, 43] 373 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 577 (by decide +kernel) (hR 577 (by decide +kernel))
-
-theorem kg_26 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [11, 7, 3] [13, 17, 5, 271, 15493, 26161, 43] 11 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 13 (by decide +kernel) (hR 13 (by decide +kernel))
-
-theorem kg_27 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [7, 3] [11, 17, 5, 271, 15493, 26161, 43] 7 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 11 (by decide +kernel) (hR 11 (by decide +kernel))
-
-theorem kg_28 {P : Finset ℕ} (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
-    St P [3] [7, 17, 5, 271, 15493, 26161, 43] 5 → False := by
-  rintro ⟨-, -, hY, -⟩
-  exact hY 7 (by decide +kernel) (hR 7 (by decide +kernel))
-
-set_option maxHeartbeats 0 in
-theorem cg_0 : search 17 [([577, 487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [823, 17, 5, 271, 15493, 26161, 43], 577), ([487, 373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [577, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 103, 67, 61, 31, 13, 11, 7, 3], [487, 17, 5, 271, 15493, 26161, 43], 373), ([577, 487, 127, 103, 67, 61, 31, 13, 11, 7, 3], [823, 373, 17, 5, 271, 15493, 26161, 43], 577), ([487, 127, 103, 67, 61, 31, 13, 11, 7, 3], [577, 373, 17, 5, 271, 15493, 26161, 43], 487), ([127, 103, 67, 61, 31, 13, 11, 7, 3], [487, 373, 17, 5, 271, 15493, 26161, 43], 253), ([577, 487, 373, 103, 67, 61, 31, 13, 11, 7, 3], [823, 127, 17, 5, 271, 15493, 26161, 43], 577), ([487, 373, 103, 67, 61, 31, 13, 11, 7, 3], [577, 127, 17, 5, 271, 15493, 26161, 43], 487), ([373, 103, 67, 61, 31, 13, 11, 7, 3], [487, 127, 17, 5, 271, 15493, 26161, 43], 373), ([577, 487, 103, 67, 61, 31, 13, 11, 7, 3], [823, 373, 127, 17, 5, 271, 15493, 26161, 43], 577), ([487, 103, 67, 61, 31, 13, 11, 7, 3], [577, 373, 127, 17, 5, 271, 15493, 26161, 43], 487), ([103, 67, 61, 31, 13, 11, 7, 3], [487, 373, 127, 17, 5, 271, 15493, 26161, 43], 409), ([487, 373, 127, 67, 61, 31, 13, 11, 7, 3], [577, 103, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 67, 61, 31, 13, 11, 7, 3], [487, 103, 17, 5, 271, 15493, 26161, 43], 373), ([487, 127, 67, 61, 31, 13, 11, 7, 3], [577, 571, 373, 103, 17, 5, 271, 15493, 26161, 43], 487), ([127, 67, 61, 31, 13, 11, 7, 3], [487, 373, 103, 17, 5, 271, 15493, 26161, 43], 253), ([373, 67, 61, 31, 13, 11, 7, 3], [487, 127, 103, 17, 5, 271, 15493, 26161, 43], 373), ([67, 61, 31, 13, 11, 7, 3], [487, 373, 127, 103, 17, 5, 271, 15493, 26161, 43], 265), ([487, 373, 127, 103, 61, 31, 13, 11, 7, 3], [577, 67, 17, 5, 271, 15493, 26161, 43], 487), ([373, 127, 103, 61, 31, 13, 11, 7, 3], [487, 67, 17, 5, 271, 15493, 26161, 43], 373), ([127, 103, 61, 31, 13, 11, 7, 3], [487, 373, 67, 17, 5, 271, 15493, 26161, 43], 253), ([373, 127, 61, 31, 13, 11, 7, 3], [487, 103, 67, 17, 5, 271, 15493, 26161, 43], 373), ([127, 61, 31, 13, 11, 7, 3], [487, 373, 103, 67, 17, 5, 271, 15493, 26161, 43], 253), ([373, 127, 103, 67, 31, 13, 11, 7, 3], [577, 61, 17, 5, 271, 15493, 26161, 43], 373), ([373, 103, 67, 31, 13, 11, 7, 3], [577, 127, 61, 17, 5, 271, 15493, 26161, 43], 373), ([373, 127, 67, 31, 13, 11, 7, 3], [577, 103, 61, 17, 5, 271, 15493, 26161, 43], 373), ([11, 7, 3], [13, 17, 5, 271, 15493, 26161, 43], 11), ([7, 3], [11, 17, 5, 271, 15493, 26161, 43], 7), ([3], [7, 17, 5, 271, 15493, 26161, 43], 5)] 100000 [3] [17, 5, 271, 15493, 26161, 43] 3
+theorem cg_0 : search 17 Holes 100000 [3] [17, 5, 271, 15493, 26161, 43] 3
     (opens [3]) (succProd [3]) ([3] : List ℕ).prod (cands 17 [3] 3) = true := by
   decide +kernel
 
 theorem dg_0 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 17 P m K K') (hR : ∀ k ∈ ([7, 11, 13, 487, 577, 823] : List ℕ), k ∈ P) :
     St P [3] [17, 5, 271, 15493, 26161, 43] 3 → False := by
-  refine chunk_sound C _ (holes_ok ?_) _ _ _ _ (by norm_num) cg_0
-  exact List.forall_mem_cons.mpr ⟨kg_0 hR, List.forall_mem_cons.mpr ⟨kg_1 hR, List.forall_mem_cons.mpr ⟨kg_2 hR, List.forall_mem_cons.mpr ⟨kg_3 hR, List.forall_mem_cons.mpr ⟨kg_4 hR, List.forall_mem_cons.mpr ⟨kg_5 hR, List.forall_mem_cons.mpr ⟨kg_6 hR, List.forall_mem_cons.mpr ⟨kg_7 hR, List.forall_mem_cons.mpr ⟨kg_8 hR, List.forall_mem_cons.mpr ⟨kg_9 hR, List.forall_mem_cons.mpr ⟨kg_10 hR, List.forall_mem_cons.mpr ⟨kg_11 hR, List.forall_mem_cons.mpr ⟨kg_12 hR, List.forall_mem_cons.mpr ⟨kg_13 hR, List.forall_mem_cons.mpr ⟨kg_14 hR, List.forall_mem_cons.mpr ⟨kg_15 hR, List.forall_mem_cons.mpr ⟨kg_16 hR, List.forall_mem_cons.mpr ⟨kg_17 hR, List.forall_mem_cons.mpr ⟨kg_18 hR, List.forall_mem_cons.mpr ⟨kg_19 hR, List.forall_mem_cons.mpr ⟨kg_20 hR, List.forall_mem_cons.mpr ⟨kg_21 hR, List.forall_mem_cons.mpr ⟨kg_22 hR, List.forall_mem_cons.mpr ⟨kg_23 hR, List.forall_mem_cons.mpr ⟨kg_24 hR, List.forall_mem_cons.mpr ⟨kg_25 hR, List.forall_mem_cons.mpr ⟨kg_26 hR, List.forall_mem_cons.mpr ⟨kg_27 hR, List.forall_mem_cons.mpr ⟨kg_28 hR, fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+  refine chunk_sound C Holes (holes_ok (by decide) hR) _ _ _ _ (by norm_num) cg_0
 
 
 theorem setupNo5 {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (hz : z.Prime) (hz7 : 7 ≤ z)
