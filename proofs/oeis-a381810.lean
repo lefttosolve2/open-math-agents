@@ -14,19 +14,19 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.RingTheory.PowerSeries.Trunc
 
 /-! # The matrix whose square is its southeast submatrix (A078121) -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 /- Evaluate the published triangular recursion using only earlier rows. -/
 export OMA.S_oeis_a381810 (matrix)
 
-theorem matrix_zero (i : ℕ) : matrix i 0=1 := by cases i <;> simp [matrix]
+lemma z1 (i : ℕ) : matrix i 0=1 := by cases i <;> simp [matrix]
 
-theorem matrix_step (i j : ℕ) : matrix (i+1) (j+1)=
+lemma z2 (i j : ℕ) : matrix (i+1) (j+1)=
     ∑ r∈range (i+1),matrix i r*matrix r j := by
   rw [matrix];exact Fin.sum_univ_eq_sum_range (fun r => matrix i r*matrix r j) _
 
-theorem matrix_above (i j : ℕ) (h : i<j) : matrix i j=0 := by
+lemma matrix_above (i j : ℕ) (h : i<j) : matrix i j=0 := by
   induction i using Nat.strong_induction_on generalizing j with
   | h i ih =>
     cases i with
@@ -35,33 +35,33 @@ theorem matrix_above (i j : ℕ) (h : i<j) : matrix i j=0 := by
       cases j with
       | zero => omega
       | succ j =>
-        rw [matrix_step]
+        rw [z2]
         apply sum_eq_zero
         intro r hr
         have er := mem_range.mp hr
         simp [ih r (by omega) j (by omega)]
 
-theorem matrix_diag (i : ℕ) : matrix i i=1 := by
+lemma z7 (i : ℕ) : matrix i i=1 := by
   induction i with
   | zero => simp [matrix]
   | succ i ih =>
-    rw [matrix_step,sum_range_succ]
+    rw [z2,sum_range_succ]
     rw [sum_eq_zero (fun r hr => by rw [matrix_above r i (mem_range.mp hr),mul_zero]),zero_add,ih,one_mul]
 
-theorem matrix_subdiag (i : ℕ) : matrix (i+1) i=2^i := by
+lemma z28 (i : ℕ) : matrix (i+1) i=2^i := by
   induction i with
-  | zero => simp [matrix_zero]
+  | zero => simp [z1]
   | succ i ih =>
-    rw [matrix_step,sum_range_succ,sum_range_succ]
+    rw [z2,sum_range_succ,sum_range_succ]
     rw [sum_eq_zero (fun r hr => by rw [matrix_above r i (mem_range.mp hr),mul_zero]),zero_add]
-    rw [matrix_diag,matrix_diag,ih,pow_succ];ring
+    rw [z7,z7,ih,pow_succ];ring
 
 export OMA.S_oeis_a381810 (applyRow)
 
 def up (v : ℕ → ℚ) (j : ℕ) := ∑ r∈range j,(matrix j r:ℚ)*v r
 
-theorem apply_split (j : ℕ) (v : ℕ → ℚ) : applyRow j v=v j+up v j := by
-  simp [applyRow,up,sum_range_succ,matrix_diag,add_comm]
+lemma z45 (j : ℕ) (v : ℕ → ℚ) : applyRow j v=v j+up v j := by
+  simp [applyRow,up,sum_range_succ,z7,add_comm]
 
 export OMA.S_oeis_a381810 (powers)
 
@@ -73,62 +73,62 @@ export OMA.S_oeis_a381810 (digits)
 
 export OMA.S_oeis_a381810 (array)
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Polynomial rows of all powers and binary sweeps -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset Polynomial
 open scoped Polynomial
 noncomputable section
 
-def delta : Module.End ℚ (ℕ → ℚ) where
+def z54 : Module.End ℚ (ℕ → ℚ) where
   toFun := up
   map_add' f g := by ext j;simp [up,mul_add,sum_add_distrib]
   map_smul' c f := by ext j;simp [up,Finset.mul_sum,mul_left_comm]
 
-def marks (a j : ℕ) : ℚ := ((delta^a) (fun _ => 1)) j
+def z38 (a j : ℕ) : ℚ := ((z54^a) (fun _ => 1)) j
 
-theorem marks_succ (a j : ℕ) : marks (a+1) j=∑ r∈range j,(matrix j r:ℚ)*marks a r := by
-  rw [marks,pow_succ',Module.End.mul_apply]
+lemma z23 (a j : ℕ) : z38 (a+1) j=∑ r∈range j,(matrix j r:ℚ)*z38 a r := by
+  rw [z38,pow_succ',Module.End.mul_apply]
   rfl
 
-theorem marks_above (a j : ℕ) (h : j<a) : marks a j=0 := by
+lemma marks_above (a j : ℕ) (h : j<a) : z38 a j=0 := by
   induction a generalizing j with
   | zero => omega
   | succ a ih =>
-    rw [marks_succ];apply sum_eq_zero;intro i hi
+    rw [z23];apply sum_eq_zero;intro i hi
     rw [ih i (by have := mem_range.mp hi;omega),mul_zero]
 
-theorem marks_diag (j : ℕ) : 0<marks j j := by
+lemma marks_diag (j : ℕ) : 0<z38 j j := by
   induction j with
-  | zero => norm_num [marks]
+  | zero => norm_num [z38]
   | succ j ih =>
-    rw [marks_succ,sum_range_succ,sum_eq_zero (fun i hi => by rw [marks_above j i (mem_range.mp hi),mul_zero]),zero_add,matrix_subdiag]
+    rw [z23,sum_range_succ,sum_eq_zero (fun i hi => by rw [marks_above j i (mem_range.mp hi),mul_zero]),zero_add,z28]
     positivity
 
-theorem powers_expand (t j : ℕ) : powers t j=∑ i∈range (t+1),(t.choose i:ℚ)*marks i j := by
-  have act (s : ℕ) : powers s=((delta+1)^s) (fun _ => 1) := by
+lemma z33 (t j : ℕ) : powers t j=∑ i∈range (t+1),(t.choose i:ℚ)*z38 i j := by
+  have act (s : ℕ) : powers s=((z54+1)^s) (fun _ => 1) := by
     induction s with
     | zero => rfl
     | succ s ih =>
       ext i
-      rw [powers,apply_split,pow_succ',Module.End.mul_apply,LinearMap.add_apply,Module.End.one_apply,←ih]
+      rw [powers,z45,pow_succ',Module.End.mul_apply,LinearMap.add_apply,Module.End.one_apply,←ih]
       exact add_comm _ _
-  have h := congrFun (LinearMap.congr_fun ((Commute.one_right delta).add_pow t) (fun _ => (1:ℚ))) j
+  have h := congrFun (LinearMap.congr_fun ((Commute.one_right z54).add_pow t) (fun _ => (1:ℚ))) j
   rw [act]
-  have h' : ((delta+1)^t) (fun _ => (1:ℚ)) j=∑ i∈range (t+1),t.choose i • marks i j := by
-    simpa [marks,-nsmul_eq_mul,Pi.smul_apply] using h
+  have h' : ((z54+1)^t) (fun _ => (1:ℚ)) j=∑ i∈range (t+1),t.choose i • z38 i j := by
+    simpa [z38,-nsmul_eq_mul,Pi.smul_apply] using h
   simpa only [nsmul_eq_mul] using h'
 
-def rowPoly (j : ℕ) : ℚ[X] := ∑ i∈range (j+1),
-    C (marks i j/(i.factorial:ℚ))*descPochhammer ℚ i
+def z39 (j : ℕ) : ℚ[X] := ∑ i∈range (j+1),
+    C (z38 i j/(i.factorial:ℚ))*descPochhammer ℚ i
 
-theorem eval_row (j t : ℕ) : (rowPoly j).eval (t:ℚ)=powers t j := by
+lemma z56 (j t : ℕ) : (z39 j).eval (t:ℚ)=powers t j := by
   have each (i : ℕ) :
-      (C (marks i j/(i.factorial:ℚ))*descPochhammer ℚ i).eval (t:ℚ)=(t.choose i:ℚ)*marks i j := by
+      (C (z38 i j/(i.factorial:ℚ))*descPochhammer ℚ i).eval (t:ℚ)=(t.choose i:ℚ)*z38 i j := by
     rw [eval_mul,eval_C,descPochhammer_eval_eq_descFactorial,Nat.descFactorial_eq_factorial_mul_choose]
     push_cast;field_simp
-  rw [rowPoly,eval_finsetSum,powers_expand];simp_rw [each]
+  rw [z39,eval_finsetSum,z33];simp_rw [each]
   rcases le_total j t with h|h
   · apply sum_subset_zero_on_sdiff (range_mono (by omega : j+1≤t+1)) _ (fun _ _ => rfl)
     intro i hi
@@ -142,14 +142,14 @@ theorem eval_row (j t : ℕ) : (rowPoly j).eval (t:ℚ)=powers t j := by
     simp only [mem_range] at nott
     simp [Nat.choose_eq_zero_of_lt (by omega : t<i)]
 
-theorem degree_row (j : ℕ) : (rowPoly j).natDegree=j := by
+lemma z49 (j : ℕ) : (z39 j).natDegree=j := by
   apply le_antisymm
   · apply natDegree_sum_le_of_forall_le
     intro i hi
     have e := mem_range.mp hi
     exact (natDegree_C_mul_le ..).trans (by rw [descPochhammer_natDegree];omega)
   · apply le_natDegree_of_ne_zero
-    rw [rowPoly,sum_range_succ,coeff_add,finsetSum_coeff]
+    rw [z39,sum_range_succ,coeff_add,finsetSum_coeff]
     rw [sum_eq_zero (fun i hi => by rw [coeff_C_mul,coeff_eq_zero_of_natDegree_lt
       (by rw [descPochhammer_natDegree];exact mem_range.mp hi),mul_zero]),zero_add,coeff_C_mul]
     have h := (monic_descPochhammer ℚ j).coeff_natDegree
@@ -157,87 +157,87 @@ theorem degree_row (j : ℕ) : (rowPoly j).natDegree=j := by
     rw [h,mul_one];exact div_ne_zero (marks_diag j).ne' (by positivity)
 
 end
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Exact degree after each signed binary update -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset Polynomial
 open scoped Polynomial
 noncomputable section
 
-def polynomialSweep (b : Bool) (v : ℕ → ℚ[X]) (j : ℕ) : ℚ[X] :=
+def z4 (b : Bool) (v : ℕ → ℚ[X]) (j : ℕ) : ℚ[X] :=
   ∑ r∈range (j+1),C (signed b j r*(matrix j r:ℚ))*v (r+1)
 
-theorem signed_diag (b : Bool) (j : ℕ) : signed b j j=1 := by
+lemma z41 (b : Bool) (j : ℕ) : signed b j j=1 := by
   cases b <;> simp [signed,←two_mul,pow_mul]
 
-theorem sweep_degree (b : Bool) (v : ℕ → ℚ[X]) (a : ℕ) (h : ∀ j,(v j).natDegree=j+a) (j : ℕ) :
-    (polynomialSweep b v j).natDegree=j+(a+1) := by
-  rw [polynomialSweep,sum_range_succ,signed_diag,matrix_diag];simp only [Nat.cast_one,mul_one,map_one,one_mul]
+lemma sweep_degree (b : Bool) (v : ℕ → ℚ[X]) (a : ℕ) (h : ∀ j,(v j).natDegree=j+a) (j : ℕ) :
+    (z4 b v j).natDegree=j+(a+1) := by
+  rw [z4,sum_range_succ,z41,z7];simp only [Nat.cast_one,mul_one,map_one,one_mul]
   have small : (∑ r∈range j,C (signed b j r*(matrix j r:ℚ))*v (r+1)).natDegree≤j+a := by
     apply natDegree_sum_le_of_forall_le
     intro r hr
     exact (natDegree_C_mul_le ..).trans (by rw [h];have := mem_range.mp hr;omega)
   rw [natDegree_add_eq_right_of_natDegree_lt (by rw [h];omega),h];omega
 
-def polyDigits (n e : ℕ) : ℕ → ℕ → ℚ[X]
-  | 0,j => (rowPoly j).comp (C 2*X+C (e:ℚ))
-  | b+1,j => polynomialSweep (n.testBit (n.log2-b)) (polyDigits n e b) j
+def z13 (n e : ℕ) : ℕ → ℕ → ℚ[X]
+  | 0,j => (z39 j).comp (C 2*X+C (e:ℚ))
+  | b+1,j => z4 (n.testBit (n.log2-b)) (z13 n e b) j
 
-theorem digits_degree (n e b j : ℕ) : (polyDigits n e b j).natDegree=j+b := by
+lemma z34 (n e b j : ℕ) : (z13 n e b j).natDegree=j+b := by
   induction b generalizing j with
   | zero =>
-    simp only [polyDigits,natDegree_comp,degree_row,Nat.add_zero]
+    simp only [z13,natDegree_comp,z49,Nat.add_zero]
     rw [natDegree_add_C,natDegree_C_mul (by norm_num),natDegree_X,mul_one]
   | succ b ih => exact sweep_degree _ _ b ih j
 
-theorem eval_digits (n e b j k : ℕ) : (polyDigits n e b j).eval (k:ℚ)=
+lemma z43 (n e b j k : ℕ) : (z13 n e b j).eval (k:ℚ)=
     digits n (powers (2*k+e)) b j := by
   induction b generalizing j with
-  | zero => simp [polyDigits,digits,eval_comp,←eval_row]
+  | zero => simp [z13,digits,eval_comp,←z56]
   | succ b ih =>
-    simp only [polyDigits,polynomialSweep,eval_finsetSum,eval_mul,eval_C,ih,digits,sweep]
+    simp only [z13,z4,eval_finsetSum,eval_mul,eval_C,ih,digits,sweep]
 
-theorem valuation_le (n : ℕ) (hn : n≠0) : n.factorization 2≤n.log2 := by
+lemma valuation_le (n : ℕ) (hn : n≠0) : n.factorization 2≤n.log2 := by
   rw [Nat.log2_eq_log_two]
   exact Nat.le_log_of_pow_le (by decide) (Nat.le_of_dvd (by omega) (Nat.ordProj_dvd n 2))
 
-theorem polynomial_rows (n : ℕ) (hn : n≠0) : ∃ p : ℚ[X],p.natDegree=n.log2+1 ∧
+lemma polynomial_rows (n : ℕ) (hn : n≠0) : ∃ p : ℚ[X],p.natDegree=n.log2+1 ∧
     ∀ k : ℕ,p.eval (k:ℚ)=array n k := by
-  refine ⟨polyDigits n 1 (n.log2-n.factorization 2) (n.factorization 2+1),?_,fun k => eval_digits ..⟩
-  rw [digits_degree];have := valuation_le n hn;omega
+  refine ⟨z13 n 1 (n.log2-n.factorization 2) (n.factorization 2+1),?_,fun k => z43 ..⟩
+  rw [z34];have := valuation_le n hn;omega
 
 end
-end Conjectures.KurkovPartitions
+end K
 
 /-! # The matrix square and the alternating inverse shift -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 def act (bit : Bool) (j : ℕ) (v : ℕ → ℚ) :=
   ∑ r∈range (j+1),signed bit j r*(matrix j r:ℚ)*v r
 
-theorem act_pos (j : ℕ) (v : ℕ → ℚ) : act true j v=applyRow j v := by simp [act,signed,applyRow]
+lemma z58 (j : ℕ) (v : ℕ → ℚ) : act true j v=applyRow j v := by simp [act,signed,applyRow]
 
-theorem act_sum {α : Type*} (b : Bool) (j : ℕ) (S : Finset α) (v : α → ℕ → ℚ) :
+lemma z14 {α : Type*} (b : Bool) (j : ℕ) (S : Finset α) (v : α → ℕ → ℚ) :
     act b j (fun r => ∑ x∈S,v x r)=∑ x∈S,act b j (v x) := by
   simp only [act,mul_sum,sum_comm (s:=range (j+1)) (t:=S)]
 
-theorem act_congr (b : Bool) (j : ℕ) {f g : ℕ → ℚ} (h : ∀ r≤j,f r=g r) :
+lemma act_congr (b : Bool) (j : ℕ) {f g : ℕ → ℚ} (h : ∀ r≤j,f r=g r) :
     act b j f=act b j g := by
   apply sum_congr rfl;intro r hr;rw [h r (by have := mem_range.mp hr;omega)]
 
-theorem signs (b : Bool) (i k j : ℕ) : signed b i k * signed b k j=signed b (i+1) (j+1) := by
+lemma signs (b : Bool) (i k j : ℕ) : signed b i k * signed b k j=signed b (i+1) (j+1) := by
   cases b <;> simp only [signed,Bool.false_eq_true,↓reduceIte,one_mul]
   rw [←pow_add,show i+k+(k+j)=(i+j)+2*k by omega,pow_add,pow_mul,
     show i+1+(j+1)=(i+j)+2 by omega,pow_add]
   norm_num [pow_add]
 
-theorem act_square (b : Bool) (j : ℕ) (v : ℕ → ℚ) : act b (j+1) v=
+lemma z52 (b : Bool) (j : ℕ) (v : ℕ → ℚ) : act b (j+1) v=
     signed b (j+1) 0*v 0 + act b j (fun i => act b i (fun r => v (r+1))) := by
   unfold act
   rw [sum_range_succ']
-  simp only [matrix_zero,Nat.cast_one,mul_one]
+  simp only [z1,Nat.cast_one,mul_one]
   rw [add_comm]
   congr 1
   have cut (k : ℕ) (hk : k∈range (j+1)) :
@@ -249,7 +249,7 @@ theorem act_square (b : Bool) (j : ℕ) (v : ℕ → ℚ) : act b (j+1) v=
     simp only [mem_range] at h
     simp [matrix_above k r (by omega)]
   rw [sum_congr rfl (fun k hk => congrArg (fun z : ℚ => signed b j k*(matrix j k:ℚ)*z) (cut k hk))]
-  simp_rw [matrix_step,Nat.cast_sum]
+  simp_rw [z2,Nat.cast_sum]
   simp only [mul_sum,sum_mul,Nat.cast_mul]
   rw [sum_comm]
   apply sum_congr rfl
@@ -260,96 +260,96 @@ theorem act_square (b : Bool) (j : ℕ) (v : ℕ → ℚ) : act b (j+1) v=
   rw [←sh]
   ring
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Forward and backward shifts of restricted binary partition counts -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 /- Partitions of 2^j t into powers of two at most 2^j. Removing the
 largest parts leaves an amount 2^j·2s at the preceding cutoff. -/
-def part : ℕ → ℕ → ℚ
+def z36 : ℕ → ℕ → ℚ
   | 0,_ => 1
-  | j+1,t => ∑ s∈range (t+1),part j (2*s)
+  | j+1,t => ∑ s∈range (t+1),z36 j (2*s)
 
-theorem part_zero (j : ℕ) : part j 0=1 := by induction j <;> simp [part, *]
+lemma z16 (j : ℕ) : z36 j 0=1 := by induction j <;> simp [z36, *]
 
-def unitColumn (j : ℕ) : ℚ := if j=0 then 1 else 0
+def z5 (j : ℕ) : ℚ := if j=0 then 1 else 0
 
-theorem act_unit (b : Bool) (j : ℕ) : act b j unitColumn=signed b j 0 := by
-  unfold act unitColumn
-  simp [mul_ite,matrix_zero]
+lemma z57 (b : Bool) (j : ℕ) : act b j z5=signed b j 0 := by
+  unfold act z5
+  simp [mul_ite,z1]
 
-theorem act_part_step (b : Bool) (j t : ℕ) : act b (j+1) (fun i => part i t)=
+lemma z9 (b : Bool) (j t : ℕ) : act b (j+1) (fun i => z36 i t)=
     signed b (j+1) 0+∑ s∈range (t+1),
-      act b j (fun i => act b i (fun r => part r (2*s))) := by
-  rw [act_square]
-  simp only [part,mul_one]
-  simp_rw [act_sum]
+      act b j (fun i => act b i (fun r => z36 r (2*s))) := by
+  rw [z52]
+  simp only [z36,mul_one]
+  simp_rw [z14]
 
-theorem positive_shift (j t : ℕ) : act true j (fun r => part r t)=part j (t+1) := by
+lemma z11 (j t : ℕ) : act true j (fun r => z36 r t)=z36 j (t+1) := by
   induction j using Nat.strong_induction_on generalizing t with
   | h j ih =>
     cases j with
-    | zero => simp [act,signed,matrix_zero,part]
+    | zero => simp [act,signed,z1,z36]
     | succ j =>
-      rw [act_part_step,part,sum_range_succ' (n:=t+1)]
-      simp only [signed,↓reduceIte,mul_zero,part_zero,add_comm 1]
+      rw [z9,z36,sum_range_succ' (n:=t+1)]
+      simp only [signed,↓reduceIte,mul_zero,z16,add_comm 1]
       rw [add_comm 1]
       congr 1
       apply sum_congr rfl
       intro s _
-      rw [act_congr true j (g:=fun i => part i (2*s+1)) (fun i hi => ih i (by omega) _),ih j (by omega)]
+      rw [act_congr true j (g:=fun i => z36 i (2*s+1)) (fun i hi => ih i (by omega) _),ih j (by omega)]
       congr 1 <;> omega
 
-theorem negative_shifts (j : ℕ) :
-    act false j (fun r => part r 0)=unitColumn j ∧
-    ∀ t,act false j (fun r => part r (t+1))=part j t := by
+lemma negative_shifts (j : ℕ) :
+    act false j (fun r => z36 r 0)=z5 j ∧
+    ∀ t,act false j (fun r => z36 r (t+1))=z36 j t := by
   induction j using Nat.strong_induction_on with
   | h j ih =>
     cases j with
-    | zero => simp [act,signed,matrix_zero,part,unitColumn]
+    | zero => simp [act,signed,z1,z36,z5]
     | succ j =>
-      have h0 : act false j (fun i => act false i (fun r => part r 0))=signed false j 0 := by
-        rw [act_congr false j (g:=unitColumn) (fun i hi => (ih i (by omega)).1),act_unit]
+      have h0 : act false j (fun i => act false i (fun r => z36 r 0))=signed false j 0 := by
+        rw [act_congr false j (g:=z5) (fun i hi => (ih i (by omega)).1),z57]
       have stop : signed false (j+1) 0+signed false j 0=0 := by simp [signed,pow_succ]
       constructor
-      · rw [act_part_step]
-        simpa [h0,unitColumn] using stop
+      · rw [z9]
+        simpa [h0,z5] using stop
       · intro t
-        rw [act_part_step,sum_range_succ' (n:=t+1)]
+        rw [z9,sum_range_succ' (n:=t+1)]
         simp only [mul_zero,h0]
         rw [←add_assoc] <;> try skip
-        have eq (s : ℕ) : act false j (fun i => act false i (fun r => part r (2*(s+1))))=
-            part j (2*s) := by
-          rw [show 2*(s+1)=2*s+1+1 by omega,act_congr false j (g:=fun i => part i (2*s+1))
+        have eq (s : ℕ) : act false j (fun i => act false i (fun r => z36 r (2*(s+1))))=
+            z36 j (2*s) := by
+          rw [show 2*(s+1)=2*s+1+1 by omega,act_congr false j (g:=fun i => z36 i (2*s+1))
             (fun i hi => (ih i (by omega)).2 _),(ih j (by omega)).2]
         simp_rw [eq]
-        rw [part]
+        rw [z36]
         linarith
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Adding higher binary denominations commutes with the matrix updates -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
-def layer : ℕ → ℕ → ℕ → ℚ
-  | 0,j,q => part j q
-  | i+1,j,q => ∑ d∈range (q/2^(i+1)+1),layer i j (q-2^(i+1)*d)
+def z15 : ℕ → ℕ → ℕ → ℚ
+  | 0,j,q => z36 j q
+  | i+1,j,q => ∑ d∈range (q/2^(i+1)+1),z15 i j (q-2^(i+1)*d)
 
-theorem forward_layer (i j q : ℕ) : act true j (fun r => layer i (r+1) q)=
-    layer (i+1) j (2*q+1) := by
+lemma forward_layer (i j q : ℕ) : act true j (fun r => z15 i (r+1) q)=
+    z15 (i+1) j (2*q+1) := by
   induction i generalizing q with
   | zero =>
-    simp only [layer,part,act_sum,positive_shift]
+    simp only [z15,z36,z14,z11]
     rw [show (2*q+1)/2^(0+1)=q by omega]
     rw [←sum_range_reflect]
     apply sum_congr rfl;intro x hx
     congr 1;have := mem_range.mp hx;omega
   | succ i ih =>
-    change act true j (fun r => ∑ d∈range (q/2^(i+1)+1),layer i (r+1) (q-2^(i+1)*d))=_
-    rw [act_sum,layer]
+    change act true j (fun r => ∑ d∈range (q/2^(i+1)+1),z15 i (r+1) (q-2^(i+1)*d))=_
+    rw [z14,z15]
     simp_rw [ih]
     let w := 2^(i+1)
     have hw : 0<w := by positivity
@@ -362,16 +362,16 @@ theorem forward_layer (i j q : ℕ) : act true j (fun r => layer i (r+1) q)=
     change 2*(q-w*d)+1=2*q+1-2*w*d
     rw [Nat.mul_sub,Nat.mul_assoc];omega
 
-def past (i j q : ℕ) : ℚ := if q=0 then 0 else layer i j (2*q-1)
+def z32 (i j q : ℕ) : ℚ := if q=0 then 0 else z15 i j (2*q-1)
 
-theorem past_expand (i j q : ℕ) : past (i+2) j q=
-    ∑ d∈range (q/2^(i+1)+1),past (i+1) j (q-2^(i+1)*d) := by
+lemma z42 (i j q : ℕ) : z32 (i+2) j q=
+    ∑ d∈range (q/2^(i+1)+1),z32 (i+1) j (q-2^(i+1)*d) := by
   cases q with
-  | zero => simp [past]
+  | zero => simp [z32]
   | succ q =>
     let w := 2^(i+1)
     have hw : 0<w := by positivity
-    rw [past,if_neg (by omega),layer,show 2^(i+2)=2*w by dsimp [w];ring,
+    rw [z32,if_neg (by omega),z15,show 2^(i+2)=2*w by dsimp [w];ring,
       ←Nat.div_div_eq_div_mul,show (2*(q+1)-1)/2=q by omega]
     apply sum_subset_zero_on_sdiff (range_mono (Nat.succ_le_succ (Nat.div_le_div_right (by omega : q≤q+1)))) _ _
     · intro d hd
@@ -379,83 +379,83 @@ theorem past_expand (i j q : ℕ) : past (i+2) j q=
       simp only [mem_range,not_lt] at h
       have a : q/w<d := by omega
       have b : q < d*w := (Nat.div_lt_iff_lt_mul hw).mp a
-      simp [past,show q+1-2^(i+1)*d=0 by change q+1-w*d=0;rw [Nat.mul_comm w];omega]
+      simp [z32,show q+1-2^(i+1)*d=0 by change q+1-w*d=0;rw [Nat.mul_comm w];omega]
     · intro d hd
       have b := (Nat.le_div_iff_mul_le hw).mp (Nat.le_of_lt_succ (mem_range.mp hd))
       have b' : w*d≤q := by simpa [Nat.mul_comm] using b
-      rw [past,if_neg (show q+1-2^(i+1)*d≠0 by change q+1-w*d≠0;omega)]
+      rw [z32,if_neg (show q+1-2^(i+1)*d≠0 by change q+1-w*d≠0;omega)]
       congr 1
       change 2*(q+1)-1-2*w*d=2*(q+1-w*d)-1
       rw [Nat.mul_sub,Nat.mul_assoc];omega
 
-theorem backward_layer (i j q : ℕ) (hj : 0<j) : act false j (fun r => layer i (r+1) q)=
-    past (i+1) j q := by
+lemma backward_layer (i j q : ℕ) (hj : 0<j) : act false j (fun r => z15 i (r+1) q)=
+    z32 (i+1) j q := by
   induction i generalizing q with
   | zero =>
     cases q with
     | zero =>
-      simpa [past,layer,part_zero,unitColumn,hj.ne'] using (negative_shifts j).1
+      simpa [z32,z15,z16,z5,hj.ne'] using (negative_shifts j).1
     | succ q =>
-      change act false j (fun r => ∑ s∈range (q+1+1),part r (2*s))=_
-      rw [act_sum,sum_range_succ' (n:=q+1)]
+      change act false j (fun r => ∑ s∈range (q+1+1),z36 r (2*s))=_
+      rw [z14,sum_range_succ' (n:=q+1)]
       simp only [mul_zero]
       have h0 := (negative_shifts j).1
-      rw [h0,unitColumn,if_neg hj.ne',add_zero]
-      have sh (s : ℕ) : act false j (fun r => part r (2*(s+1)))=part j (2*s+1) := by
+      rw [h0,z5,if_neg hj.ne',add_zero]
+      have sh (s : ℕ) : act false j (fun r => z36 r (2*(s+1)))=z36 j (2*s+1) := by
         rw [show 2*(s+1)=2*s+1+1 by omega];exact (negative_shifts j).2 _
       simp_rw [sh]
-      rw [past,if_neg (by omega),layer,show (2*(q+1)-1)/2^(0+1)=q by omega,←sum_range_reflect]
+      rw [z32,if_neg (by omega),z15,show (2*(q+1)-1)/2^(0+1)=q by omega,←sum_range_reflect]
       apply sum_congr rfl;intro x hx
-      simp only [layer]
+      simp only [z15]
       congr 1;have := mem_range.mp hx;omega
   | succ i ih =>
-    change act false j (fun r => ∑ d∈range (q/2^(i+1)+1),layer i (r+1) (q-2^(i+1)*d))=_
-    rw [act_sum,past_expand]
+    change act false j (fun r => ∑ d∈range (q/2^(i+1)+1),z15 i (r+1) (q-2^(i+1)*d))=_
+    rw [z14,z42]
     simp_rw [ih]
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Following the signed binary digits through the partition layers -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
-def walk (n t : ℕ) : ℕ → ℕ
+def z53 (n t : ℕ) : ℕ → ℕ
   | 0 => t
-  | b+1 => if n.testBit (n.log2-b) then 2*walk n t b+1 else 2*walk n t b-1
+  | b+1 => if n.testBit (n.log2-b) then 2*z53 n t b+1 else 2*z53 n t b-1
 
-theorem walk_pos (n t b : ℕ) (hn : 0<n) : 0<walk n t (b+1) := by
+lemma walk_pos (n t b : ℕ) (hn : 0<n) : 0<z53 n t (b+1) := by
   induction b with
-  | zero => simp [walk,Nat.testBit_log2 hn.ne']
-  | succ b ih => rw [walk];split <;> omega
+  | zero => simp [z53,Nat.testBit_log2 hn.ne']
+  | succ b ih => rw [z53];split <;> omega
 
-theorem powers_part (t j : ℕ) : powers t j=part j t := by
+lemma powers_part (t j : ℕ) : powers t j=z36 j t := by
   induction t generalizing j with
-  | zero => simp [powers,part_zero]
+  | zero => simp [powers,z16]
   | succ t ih =>
-    rw [powers,←act_pos,act_congr true j (g:=fun r => part r t) (fun r _ => ih r),positive_shift]
+    rw [powers,←z58,act_congr true j (g:=fun r => z36 r t) (fun r _ => ih r),z11]
 
-theorem digit_layers (n t b j : ℕ) (hn : 0<n) (hj : 0<j) :
-    digits n (powers t) b j=layer b j (walk n t b) := by
+lemma digit_layers (n t b j : ℕ) (hn : 0<n) (hj : 0<j) :
+    digits n (powers t) b j=z15 b j (z53 n t b) := by
   induction b generalizing j with
   | zero => exact powers_part t j
   | succ b ih =>
     change act _ j (fun r => digits n (powers t) b (r+1))=_
-    rw [act_congr _ j (g:=fun r => layer b (r+1) (walk n t b)) (fun r _ => ih _ (by omega))]
+    rw [act_congr _ j (g:=fun r => z15 b (r+1) (z53 n t b)) (fun r _ => ih _ (by omega))]
     by_cases hb : n.testBit (n.log2-b)=true
-    · simp only [hb,walk,if_true];exact forward_layer _ _ _
+    · simp only [hb,z53,if_true];exact forward_layer _ _ _
     · have hfalse : n.testBit (n.log2-b)=false := Bool.eq_false_iff.mpr hb
-      have hw : walk n t b≠0 := by
+      have hw : z53 n t b≠0 := by
         cases b with
         | zero => simp [Nat.testBit_log2 hn.ne'] at hb
         | succ b => exact (walk_pos n t b hn).ne'
-      simp only [hfalse,walk,Bool.false_eq_true,if_false,backward_layer _ _ _ hj,past,if_neg hw]
+      simp only [hfalse,z53,Bool.false_eq_true,if_false,backward_layer _ _ _ hj,z32,if_neg hw]
 
-theorem walk_prefix (n t b : ℕ) (hn : 0<n) (hb : b≤n.log2+1) :
-    walk n t b+2^b=2^b*t+2*(n/2^(n.log2+1-b))+1 := by
+lemma walk_prefix (n t b : ℕ) (hn : 0<n) (hb : b≤n.log2+1) :
+    z53 n t b+2^b=2^b*t+2*(n/2^(n.log2+1-b))+1 := by
   induction b with
   | zero =>
     have h : n<2^(n.log2+1) := Nat.lt_log2_self
-    simp [walk,Nat.div_eq_of_lt h]
+    simp [z53,Nat.div_eq_of_lt h]
   | succ b ih =>
     have hi := ih (by omega)
     let m := n/2^(n.log2-b)
@@ -463,7 +463,7 @@ theorem walk_prefix (n t b : ℕ) (hn : 0<n) (hb : b≤n.log2+1) :
       dsimp [m];rw [Nat.div_div_eq_div_mul,←pow_succ];congr 2;omega
     rw [he] at hi
     have e : n.log2+1-(b+1)=n.log2-b := by omega
-    rw [e,walk,pow_succ,Nat.mul_right_comm (2^b) 2 t]
+    rw [e,z53,pow_succ,Nat.mul_right_comm (2^b) 2 t]
     change _=2^b*t*2+2*m+1
     by_cases ht : n.testBit (n.log2-b)=true
     · rw [if_pos ht]
@@ -471,38 +471,38 @@ theorem walk_prefix (n t b : ℕ) (hn : 0<n) (hb : b≤n.log2+1) :
       omega
     · rw [if_neg ht]
       have hh : m%2≠1 := by simpa [m,Nat.testBit_eq_decide_div_mod_eq] using ht
-      have hw : 0<walk n t b := by
+      have hw : 0<z53 n t b := by
         cases b with
         | zero => simp [Nat.testBit_log2 hn.ne'] at ht
         | succ b => exact walk_pos n t b hn
       omega
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Identifying every matrix entry as a restricted binary partition number -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 /- Partitions of x into powers of two at most 2^j, split by the
-multiplicity of the largest permitted part. -/
+multiplicity of the largest permitted z36. -/
 export OMA.S_oeis_a381810 (ways)
 
-theorem part_ways (j t : ℕ) : part j t=ways j (2^j*t) := by
+lemma part_ways (j t : ℕ) : z36 j t=ways j (2^j*t) := by
   induction j generalizing t with
-  | zero => simp [part,ways]
+  | zero => simp [z36,ways]
   | succ j ih =>
-    rw [part,ways,Nat.mul_div_cancel_left _ (by positivity),←sum_range_reflect]
+    rw [z36,ways,Nat.mul_div_cancel_left _ (by positivity),←sum_range_reflect]
     apply sum_congr rfl;intro d hd
     rw [ih,←Nat.mul_sub]
     congr 1
     have h := mem_range.mp hd
     rw [show t+1-1-d=t-d by omega,pow_succ,Nat.mul_assoc]
 
-theorem layer_ways (i j q : ℕ) : layer i j q=ways (i+j) (2^j*q) := by
+lemma z24 (i j q : ℕ) : z15 i j q=ways (i+j) (2^j*q) := by
   induction i generalizing q with
-  | zero => simpa [layer] using part_ways j q
+  | zero => simpa [z15] using part_ways j q
   | succ i ih =>
-    rw [layer,show i+1+j=i+j+1 by omega,ways]
+    rw [z15,show i+1+j=i+j+1 by omega,ways]
     have ep : 2^(i+j+1)=2^j*2^(i+1) := by rw [←pow_add];congr 1;omega
     rw [ep,Nat.mul_div_mul_left _ _ (by positivity)]
     apply sum_congr rfl;intro d _
@@ -514,8 +514,8 @@ export OMA.S_oeis_a381810 (binary)
 /- The version begun at the even columns of A125790. -/
 export OMA.S_oeis_a381810 (evenArray)
 
-theorem scaled_walk (n t : ℕ) (hn : 0<n) :
-    2^(n.factorization 2+1)*walk n t (n.log2-n.factorization 2)+2^(n.log2+1)=
+lemma scaled_walk (n t : ℕ) (hn : 0<n) :
+    2^(n.factorization 2+1)*z53 n t (n.log2-n.factorization 2)+2^(n.log2+1)=
     2^(n.log2+1)*t+2*n := by
   let a := n.factorization 2
   let b := n.log2-a
@@ -526,19 +526,19 @@ theorem scaled_walk (n t : ℕ) (hn : 0<n) :
   have pre := walk_prefix n t b hn (by dsimp [b];omega)
   have ex : n.log2+1-b=a+1 := by dsimp [b];omega
   rw [ex,pow_succ,←Nat.div_div_eq_div_mul] at pre
-  change walk n t b+2^b=2^b*t+2*(u/2)+1 at pre
+  change z53 n t b+2^b=2^b*t+2*(u/2)+1 at pre
   have uodd : 2*(u/2)+1=u := by omega
   rw [Nat.add_assoc,uodd] at pre
   have exp : a+1+b=n.log2+1 := by dsimp [b];omega
   have h := congrArg (2^(a+1)*·) pre
   simp only [Nat.mul_add,←Nat.mul_assoc,←pow_add,exp] at h
-  change 2^(a+1)*walk n t b+2^(n.log2+1)=2^(n.log2+1)*t+2*n
+  change 2^(a+1)*z53 n t b+2^(n.log2+1)=2^(n.log2+1)*t+2*n
   have eqn : 2^(a+1)*u=2*n := by rw [pow_succ,←hu];ring
   simpa only [hu,eqn] using h
 
-theorem array_ways (n k : ℕ) (hn : 0<n) :
+lemma array_ways (n k : ℕ) (hn : 0<n) :
     array n k=ways (n.log2+1) (2*(2^(n.log2+1)*k+n)) := by
-  rw [array,digit_layers _ _ _ _ hn (by omega),layer_ways]
+  rw [array,digit_layers _ _ _ _ hn (by omega),z24]
   have ha := valuation_le n hn.ne'
   congr 1
   · omega
@@ -546,9 +546,9 @@ theorem array_ways (n k : ℕ) (hn : 0<n) :
     rw [Nat.mul_add,Nat.mul_one,Nat.mul_left_comm _ 2 k] at h
     omega
 
-theorem even_ways (n k : ℕ) (hn : 0<n) :
+lemma even_ways (n k : ℕ) (hn : 0<n) :
     evenArray n k=ways (n.log2+1) (2*(2^(n.log2+1)*k+(n-2^n.log2))) := by
-  rw [evenArray,digit_layers _ _ _ _ hn (by omega),layer_ways]
+  rw [evenArray,digit_layers _ _ _ _ hn (by omega),z24]
   have ha := valuation_le n hn.ne'
   congr 1
   · omega
@@ -557,32 +557,32 @@ theorem even_ways (n k : ℕ) (hn : 0<n) :
     have lo := Nat.log2_self_le hn.ne'
     omega
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Removing a binary denomination by a single finite difference -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
-theorem ways_small (j x : ℕ) (h : x<2^(j+1)) : ways (j+1) x=ways j x := by
+lemma z47 (j x : ℕ) (h : x<2^(j+1)) : ways (j+1) x=ways j x := by
   simp [ways,Nat.div_eq_of_lt h]
 
-theorem ways_stable (j h x : ℕ) (hx : x<2^(j+1)) : ways (j+h) x=ways j x := by
+lemma z40 (j h x : ℕ) (hx : x<2^(j+1)) : ways (j+h) x=ways j x := by
   induction h with
   | zero => simp
   | succ h ih =>
-    rw [Nat.add_succ,ways_small,ih]
+    rw [Nat.add_succ,z47,ih]
     exact hx.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
 
-theorem ways_binary (j x : ℕ) (hx : 2*x<2^(j+1)) : ways j (2*x)=binary x := by
+lemma z10 (j x : ℕ) (hx : 2*x<2^(j+1)) : ways j (2*x)=binary x := by
   unfold binary
   have bound : 2*x<2^(x.log2+1+1) := by
     have := @Nat.lt_log2_self x
     rw [pow_succ];omega
   by_cases h : j≤x.log2+1
-  · rw [←ways_stable j (x.log2+1-j) (2*x) hx,Nat.add_sub_of_le h]
-  · rw [←ways_stable (x.log2+1) (j-(x.log2+1)) (2*x) bound,Nat.add_sub_of_le (by omega)]
+  · rw [←z40 j (x.log2+1-j) (2*x) hx,Nat.add_sub_of_le h]
+  · rw [←z40 (x.log2+1) (j-(x.log2+1)) (2*x) bound,Nat.add_sub_of_le (by omega)]
 
-theorem ways_add (j x : ℕ) : ways (j+1) (x+2^(j+1))=
+lemma z55 (j x : ℕ) : ways (j+1) (x+2^(j+1))=
     ways j (x+2^(j+1))+ways (j+1) x := by
   let w := 2^(j+1)
   have hw : 0<w := by positivity
@@ -596,12 +596,12 @@ theorem ways_add (j x : ℕ) : ways (j+1) (x+2^(j+1))=
   change x+w-w*(d+1)=x-w*d
   rw [Nat.mul_succ];omega
 
-def sample (D v h k : ℕ) := ways (D+h) (2*(2^D*k+v))
+def z59 (D v h k : ℕ) := ways (D+h) (2*(2^D*k+v))
 
 def pad (f : ℕ → ℚ) (k j : ℕ) := if j≤k then f (k-j) else 0
 
-theorem pad_difference (D v h k j : ℕ) (hv : v<2^D) :
-    pad (sample D v h) k j=pad (sample D v (h+1)) k j-pad (sample D v (h+1)) k (j+2^h) := by
+lemma pad_difference (D v h k j : ℕ) (hv : v<2^D) :
+    pad (z59 D v h) k j=pad (z59 D v (h+1)) k j-pad (z59 D v (h+1)) k (j+2^h) := by
   by_cases hj : j≤k
   · rw [pad,if_pos hj,pad,if_pos hj,pad]
     let q := k-j
@@ -613,7 +613,7 @@ theorem pad_difference (D v h k j : ℕ) (hv : v<2^D) :
       have index : 2*(2^D*q+v)=2*(2^D*(k-(j+w))+v)+2^(D+h+1) := by
         rw [hq,Nat.mul_add,power];ring
       change ways (D+h) (2*(2^D*q+v))=ways (D+h+1) (2*(2^D*q+v))-ways (D+h+1) _
-      rw [index,ways_add];ring
+      rw [index,z55];ring
     · rw [if_neg hp,sub_zero]
       have hq : q+1≤w := by dsimp [q,w];omega
       have small : 2*(2^D*q+v)<2^(D+h+1) := by
@@ -621,13 +621,13 @@ theorem pad_difference (D v h k j : ℕ) (hv : v<2^D) :
         have bound := Nat.mul_le_mul_left (2^D) hq
         rw [Nat.mul_succ] at bound
         omega
-      exact (ways_small _ _ small).symm
+      exact (z47 _ _ small).symm
   · simp [pad,hj,show ¬j+2^h≤k from fun hh => hj ((Nat.le_add_right j _).trans hh)]
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Thue–Morse inversion of the two binary partition columns -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 /- Each block is the previous block followed by its sign reversal. -/
@@ -635,14 +635,14 @@ export OMA.S_oeis_a381810 (signBlock)
 
 export OMA.S_oeis_a381810 (thue)
 
-theorem sign_stable (h d j : ℕ) (hj : j<2^h) : signBlock (h+d) j=signBlock h j := by
+lemma sign_stable (h d j : ℕ) (hj : j<2^h) : signBlock (h+d) j=signBlock h j := by
   induction d with
   | zero => rfl
   | succ d ih =>
     have hd : j<2^(h+d) := hj.trans_le (Nat.pow_le_pow_right (by decide) (by omega))
     simpa [Nat.add_succ,signBlock,hd] using ih
 
-theorem sign_thue (h j : ℕ) (hj : j<2^h) : signBlock h j=thue j := by
+lemma sign_thue (h j : ℕ) (hj : j<2^h) : signBlock h j=thue j := by
   unfold thue
   have hx := @Nat.lt_log2_self j
   by_cases he : h≤j.log2+1
@@ -650,8 +650,8 @@ theorem sign_thue (h j : ℕ) (hj : j<2^h) : signBlock h j=thue j := by
   · have he' : j.log2+1≤h := by omega
     simpa only [Nat.add_sub_of_le he'] using sign_stable (j.log2+1) (h-(j.log2+1)) j hx
 
-theorem inversion (D v h k : ℕ) (hv : v<2^D) :
-    (∑ j∈range (2^h),signBlock h j*pad (sample D v h) k j)=sample D v 0 k := by
+lemma inversion (D v h k : ℕ) (hv : v<2^D) :
+    (∑ j∈range (2^h),signBlock h j*pad (z59 D v h) k j)=z59 D v 0 k := by
   induction h with
   | zero => simp [signBlock,pad]
   | succ h ih =>
@@ -659,7 +659,7 @@ theorem inversion (D v h k : ℕ) (hv : v<2^D) :
     simp only [signBlock]
     have small (j : ℕ) (hj : j∈range (2^h)) : j<2^h := mem_range.mp hj
     have first := sum_congr (s₁:=range (2^h)) rfl (fun j hj =>
-      congrArg (·*pad (sample D v (h+1)) k j) (if_pos (small j hj) :
+      congrArg (·*pad (z59 D v (h+1)) k j) (if_pos (small j hj) :
       (if j<2^h then signBlock h j else -signBlock h (j-2^h))=signBlock h j))
     rw [first,←sum_add_distrib]
     apply sum_congr rfl;intro j hj
@@ -667,11 +667,11 @@ theorem inversion (D v h k : ℕ) (hv : v<2^D) :
       pad_difference D v h k j hv,Nat.add_comm (2^h) j]
     ring
 
-theorem convolution (D v k : ℕ) (hv : v<2^D) :
+lemma convolution (D v k : ℕ) (hv : v<2^D) :
     ways D (2*(2^D*k+v))=∑ j∈range (k+1),thue j*binary (2^D*(k-j)+v) := by
   let h := k.log2+1
   have hk : k<2^h := Nat.lt_log2_self
-  change sample D v 0 k=_
+  change z59 D v 0 k=_
   rw [←inversion D v h k hv]
   symm
   apply sum_subset_zero_on_sdiff (range_mono (by omega : k+1≤2^h)) _ _
@@ -681,33 +681,33 @@ theorem convolution (D v k : ℕ) (hv : v<2^D) :
     simp [pad,show ¬j≤k by omega]
   · intro j hj
     have hle := Nat.le_of_lt_succ (mem_range.mp hj)
-    rw [sign_thue _ _ (by omega),pad,if_pos hle,sample,ways_binary]
+    rw [sign_thue _ _ (by omega),pad,if_pos hle,z59,z10]
     have qm : k-j+1≤2^h := by omega
     have bound := Nat.mul_le_mul_left (2^D) qm
     rw [Nat.mul_succ] at bound
     rw [pow_succ,pow_add]
     omega
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Shift operators for restricted binary denominations -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 def sh (d : ℕ) (f : ℕ → ℚ) (x : ℕ) := pad f x d
 
-theorem sh_add (a b : ℕ) (f : ℕ → ℚ) (x : ℕ) : sh a (sh b f) x=sh (a+b) f x := by
+lemma sh_add (a b : ℕ) (f : ℕ → ℚ) (x : ℕ) : sh a (sh b f) x=sh (a+b) f x := by
   simp only [sh,pad,Nat.sub_sub]
   split_ifs <;> first | rfl | omega
 
-theorem sh_sum {ι : Type*} (a : ℕ) (S : Finset ι) (f : ι → ℕ → ℚ) (x : ℕ) :
+lemma sh_sum {ι : Type*} (a : ℕ) (S : Finset ι) (f : ι → ℕ → ℚ) (x : ℕ) :
     sh a (fun t => ∑ i∈S,f i t) x=∑ i∈S,sh a (f i) x := by
   by_cases h : a≤x <;> simp [sh,pad,h]
 
-def coin (w : ℕ) (f : ℕ → ℚ) (x : ℕ) := ∑ d∈range (x/w+1),sh (w*d) f x
+def z60 (w : ℕ) (f : ℕ → ℚ) (x : ℕ) := ∑ d∈range (x/w+1),sh (w*d) f x
 
-theorem coin_bound (w : ℕ) (hw : 0<w) (f : ℕ → ℚ) (x m : ℕ) (hm : x/w≤m) :
-    coin w f x=∑ d∈range (m+1),sh (w*d) f x := by
+lemma coin_bound (w : ℕ) (hw : 0<w) (f : ℕ → ℚ) (x m : ℕ) (hm : x/w≤m) :
+    z60 w f x=∑ d∈range (m+1),sh (w*d) f x := by
   apply sum_subset_zero_on_sdiff (range_mono (by omega : x/w+1≤m+1)) _ (fun _ _ => rfl)
   intro d hd
   have h := (mem_sdiff.mp hd).2
@@ -715,80 +715,80 @@ theorem coin_bound (w : ℕ) (hw : 0<w) (f : ℕ → ℚ) (x m : ℕ) (hm : x/w�
   have hd' : x<d*w := (Nat.div_lt_iff_lt_mul hw).mp (by omega)
   simp [sh,pad,if_neg (show ¬w*d≤x by rw [Nat.mul_comm];omega)]
 
-theorem ways_coin (j x : ℕ) : ways (j+1) x=coin (2^(j+1)) (ways j) x := by
+lemma ways_coin (j x : ℕ) : ways (j+1) x=z60 (2^(j+1)) (ways j) x := by
   apply sum_congr rfl;intro d hd
   have bound := (Nat.le_div_iff_mul_le (by positivity : 0<2^(j+1))).mp (Nat.le_of_lt_succ (mem_range.mp hd))
   simp [sh,pad,Nat.mul_comm d _ ▸ bound]
 
-def pref (f : ℕ → ℚ) (x : ℕ) := ∑ s∈range (x+1),f s
+def z31 (f : ℕ → ℚ) (x : ℕ) := ∑ s∈range (x+1),f s
 
-theorem pref_shift (d : ℕ) (f : ℕ → ℚ) (x : ℕ) : pref (sh d f) x=sh d (pref f) x := by
+lemma z48 (d : ℕ) (f : ℕ → ℚ) (x : ℕ) : z31 (sh d f) x=sh d (z31 f) x := by
   by_cases h : d≤x
   · rw [sh,pad,if_pos h]
     change (∑ s∈range (x+1),sh d f s)=_
     rw [show x+1=d+(x-d+1) by omega,sum_range_add,
       sum_eq_zero (fun s hs => by simp [sh,pad,Nat.not_le.mpr (mem_range.mp hs)]),zero_add]
-    simp [pref,sh,pad]
-  · simp only [pref,sh,pad,if_neg h]
+    simp [z31,sh,pad]
+  · simp only [z31,sh,pad,if_neg h]
     apply sum_eq_zero;intro s hs
     simp [if_neg (show ¬d≤s by have := mem_range.mp hs;omega)]
 
-theorem pref_coin (w : ℕ) (hw : 0<w) (f : ℕ → ℚ) (x : ℕ) :
-    pref (coin w f) x=coin w (pref f) x := by
-  unfold pref
+lemma pref_coin (w : ℕ) (hw : 0<w) (f : ℕ → ℚ) (x : ℕ) :
+    z31 (z60 w f) x=z60 w (z31 f) x := by
+  unfold z31
   rw [sum_congr rfl (fun s hs => coin_bound w hw f s (x/w)
     (Nat.div_le_div_right (Nat.le_of_lt_succ (mem_range.mp hs)))),sum_comm]
-  exact sum_congr rfl (fun d _ => pref_shift (w*d) f x)
+  exact sum_congr rfl (fun d _ => z48 (w*d) f x)
 
-theorem ways_pair (j x b : ℕ) (hb : b<2) : ways (j+1) (2*x+b)=pref (ways j) x := by
+lemma ways_pair (j x b : ℕ) (hb : b<2) : ways (j+1) (2*x+b)=z31 (ways j) x := by
   induction j generalizing x with
   | zero =>
-    simp [ways,pref,show (2*x+b)/2=x by omega]
+    simp [ways,z31,show (2*x+b)/2=x by omega]
   | succ j ih =>
     let w := 2^(j+1)
     have hw : 0<w := by positivity
     have hpow : 2^(j+1+1)=2*w := by rw [pow_succ,Nat.mul_comm]
     rw [ways,hpow,←Nat.div_div_eq_div_mul,show (2*x+b)/2=x by omega]
-    have hfun : ways (j+1)=coin w (ways j) := funext (ways_coin j)
-    rw [hfun,pref_coin _ hw,coin]
+    have hfun : ways (j+1)=z60 w (ways j) := funext (ways_coin j)
+    rw [hfun,pref_coin _ hw,z60]
     apply sum_congr rfl;intro d hd
     have bound := (Nat.le_div_iff_mul_le hw).mp (Nat.le_of_lt_succ (mem_range.mp hd))
     have bd : w*d≤x := by rwa [Nat.mul_comm]
     rw [sh,pad,if_pos bd,show 2*x+b-2*w*d=2*(x-w*d)+b by rw [Nat.mul_sub,Nat.mul_assoc];omega]
     rw [←hfun];exact ih _
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Binary partition numbers modulo four -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
-theorem binary_succ (n : ℕ) : binary (n+1)=binary n+binary ((n+1)/2) := by
+lemma z21 (n : ℕ) : binary (n+1)=binary n+binary ((n+1)/2) := by
   let j := (n+1).log2+1
   have bound : n+1<2^j := Nat.lt_log2_self
   have big (x : ℕ) (hx : x≤n+1) : 2*x<2^(j+1+1) := by
     rw [pow_succ,pow_succ];omega
-  rw [←ways_binary (j+1) (n+1) (big _ (by omega)),←ways_binary (j+1) n (big _ (by omega))]
-  have pair (x : ℕ) : ways (j+1) (2*x)=pref (ways j) x := by simpa using ways_pair j x 0 (by decide)
-  rw [pair,pair,pref,sum_range_succ];congr 1
-  have ev (r : ℕ) (hr : r<2) : ways j (2*((n+1)/2)+r)=pref (ways (j-1)) ((n+1)/2) := by
+  rw [←z10 (j+1) (n+1) (big _ (by omega)),←z10 (j+1) n (big _ (by omega))]
+  have pair (x : ℕ) : ways (j+1) (2*x)=z31 (ways j) x := by simpa using ways_pair j x 0 (by decide)
+  rw [pair,pair,z31,sum_range_succ];congr 1
+  have ev (r : ℕ) (hr : r<2) : ways j (2*((n+1)/2)+r)=z31 (ways (j-1)) ((n+1)/2) := by
     exact ways_pair _ _ _ hr
   have hb : 2*((n+1)/2)<2^(j+1) := by rw [pow_succ];omega
-  rw [←ways_binary j _ hb]
+  rw [←z10 j _ hb]
   calc
     ways j (n+1)=ways j (2*((n+1)/2)+(n+1)%2) := by congr 1;omega
-    _ = pref (ways (j-1)) _ := ev _ (by omega)
+    _ = z31 (ways (j-1)) _ := ev _ (by omega)
     _ = ways j (2*((n+1)/2)) := by simpa using (ev 0 (by decide)).symm
 
 /- An exact rational equality with integral quotient. -/
 export OMA.S_oeis_a381810 (congr4)
 
-theorem congr4_add {x y : ℚ} {r s : ℤ} (hx : congr4 x r) (hy : congr4 y s) :
+lemma z51 {x y : ℚ} {r s : ℤ} (hx : congr4 x r) (hy : congr4 y s) :
     congr4 (x+y) (r+s) := by
   obtain ⟨a,ha⟩ := hx;obtain ⟨b,hb⟩ := hy
   refine ⟨a+b,?_⟩;push_cast;linarith
 
-theorem congr4_change {x : ℚ} {r s : ℤ} (hx : congr4 x r) (hrs : r%4=s%4) : congr4 x s := by
+lemma congr4_change {x : ℚ} {r s : ℤ} (hx : congr4 x r) (hrs : r%4=s%4) : congr4 x s := by
   obtain ⟨a,ha⟩ := hx
   have he : r=4*(r/4-s/4)+s := by omega
   refine ⟨a+(r/4-s/4),?_⟩
@@ -797,17 +797,17 @@ theorem congr4_change {x : ℚ} {r s : ℤ} (hx : congr4 x r) (hrs : r%4=s%4) : 
   linarith
 
 /- Equals one precisely when the binary valuation is even. -/
-def good (n : ℕ) : ℕ := (n.factorization 2+1)%2
+def z22 (n : ℕ) : ℕ := (n.factorization 2+1)%2
 
-theorem good_odd (m : ℕ) : good (2*m+1)=1 := by
-  simp [good,Nat.factorization_eq_zero_of_not_dvd (show ¬2∣2*m+1 by omega)]
+lemma z8 (m : ℕ) : z22 (2*m+1)=1 := by
+  simp [z22,Nat.factorization_eq_zero_of_not_dvd (show ¬2∣2*m+1 by omega)]
 
-theorem good_double (m : ℕ) (hm : 0<m) : good (2*m)+good m=1 := by
-  simp only [good,Nat.factorization_mul (by decide : 2≠0) hm.ne',Finsupp.add_apply,
+lemma z20 (m : ℕ) (hm : 0<m) : z22 (2*m)+z22 m=1 := by
+  simp only [z22,Nat.factorization_mul (by decide : 2≠0) hm.ne',Finsupp.add_apply,
     Nat.Prime.factorization_self Nat.prime_two]
   omega
 
-theorem binary_residue (n : ℕ) (hn : 0<n) : congr4 (binary n) (2*(good n:ℤ)) := by
+lemma z30 (n : ℕ) (hn : 0<n) : congr4 (binary n) (2*(z22 n:ℤ)) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases h1 : n=1
@@ -815,23 +815,23 @@ theorem binary_residue (n : ℕ) (hn : 0<n) : congr4 (binary n) (2*(good n:ℤ))
     let m := n/2
     have hm : 0<m := by dsimp [m];omega
     have lt : m<n := by dsimp [m];omega
-    have gd := good_double m hm
-    have gm : good m<2 := Nat.mod_lt _ (by decide : 0<2)
+    have gd := z20 m hm
+    have gm : z22 m<2 := Nat.mod_lt _ (by decide : 0<2)
     by_cases ho : n%2=0
     · have en : n=2*m := by dsimp [m];omega
       have ep : 2*m=2*(m-1)+1+1 := by omega
       have prev := ih (2*(m-1)+1) (by omega) (by omega)
-      rw [good_odd] at prev
-      rw [en,ep,binary_succ,←ep,show 2*m/2=m by omega]
-      apply congr4_change (congr4_add prev (ih m lt hm))
+      rw [z8] at prev
+      rw [en,ep,z21,←ep,show 2*m/2=m by omega]
+      apply congr4_change (z51 prev (ih m lt hm))
       omega
     · have en : n=2*m+1 := by dsimp [m];omega
-      rw [en,good_odd,binary_succ,show (2*m+1)/2=m by omega]
-      apply congr4_change (congr4_add (ih (2*m) (by omega) (by omega)) (ih m lt hm))
+      rw [en,z8,z21,show (2*m+1)/2=m by omega]
+      apply congr4_change (z51 (ih (2*m) (by omega) (by omega)) (ih m lt hm))
       omega
 
-theorem good_shift (n k : ℕ) (hn : 0<n) :
-    good (2^(n.log2+1)*k+n)=good n := by
+lemma good_shift (n k : ℕ) (hn : 0<n) :
+    z22 (2^(n.log2+1)*k+n)=z22 n := by
   let a := n.factorization 2
   let u := n/2^a
   have ha : a≤n.log2 := valuation_le n hn.ne'
@@ -845,18 +845,18 @@ theorem good_shift (n k : ℕ) (hn : 0<n) :
       rw [Nat.mul_comm 2 _,←pow_succ,←pow_add];congr 1;omega
     rw [←Nat.mul_assoc 2,←Nat.mul_assoc, e]
   rw [eqn]
-  simp only [good,Nat.factorization_mul (by positivity : 2^a≠0) (by omega : 2*v+u≠0),
+  simp only [z22,Nat.factorization_mul (by positivity : 2^a≠0) (by omega : 2*v+u≠0),
     Finsupp.add_apply,Nat.Prime.factorization_pow Nat.prime_two,Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (show ¬2∣2*v+u by omega),Nat.add_zero]
   rfl
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # The diagonal sums modulo four -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
-theorem sign_values (h j : ℕ) : signBlock h j=1 ∨ signBlock h j= -1 := by
+lemma sign_values (h j : ℕ) : signBlock h j=1 ∨ signBlock h j= -1 := by
   induction h generalizing j with
   | zero => simp [signBlock]
   | succ h ih =>
@@ -864,48 +864,48 @@ theorem sign_values (h j : ℕ) : signBlock h j=1 ∨ signBlock h j= -1 := by
     · exact ih _
     · rcases ih (j-2^h) with e|e <;> simp [e]
 
-theorem sign_residue (x : ℚ) (s : ℤ) (j : ℕ) (hx : congr4 x (2*s)) :
+lemma sign_residue (x : ℚ) (s : ℤ) (j : ℕ) (hx : congr4 x (2*s)) :
     congr4 (thue j*x) (2*s) := by
   rcases sign_values (j.log2+1) j with h|h
   · rwa [thue,h,one_mul]
   · obtain ⟨a,ha⟩ := hx
     rw [thue,h,neg_one_mul];refine ⟨-a-s,?_⟩;push_cast at *;linarith
 
-theorem congr4_sum {f : ℕ → ℚ} {g : ℕ → ℤ} (m : ℕ) (h : ∀ i<m,congr4 (f i) (g i)) :
+lemma z50 {f : ℕ → ℚ} {g : ℕ → ℤ} (m : ℕ) (h : ∀ i<m,congr4 (f i) (g i)) :
     congr4 (∑ i∈range m,f i) (∑ i∈range m,g i) := by
   induction m with
   | zero => exact ⟨0,by simp⟩
   | succ m ih =>
     rw [sum_range_succ,sum_range_succ]
-    exact congr4_add (ih (fun i hi => h i (by omega))) (h _ (by omega))
+    exact z51 (ih (fun i hi => h i (by omega))) (h _ (by omega))
 
-theorem array_residue (n k : ℕ) (hn : 0<n) : congr4 (array n k) (2*(k+1)*(good n:ℤ)) := by
+lemma z35 (n k : ℕ) (hn : 0<n) : congr4 (array n k) (2*(k+1)*(z22 n:ℤ)) := by
   rw [array_ways n k hn,convolution _ _ _ Nat.lt_log2_self]
-  have h (j : ℕ) : congr4 (thue j*binary (2^(n.log2+1)*(k-j)+n)) (2*(good n:ℤ)) := by
+  have h (j : ℕ) : congr4 (thue j*binary (2^(n.log2+1)*(k-j)+n)) (2*(z22 n:ℤ)) := by
     apply sign_residue
-    have h := binary_residue (2^(n.log2+1)*(k-j)+n) (by omega)
+    have h := z30 (2^(n.log2+1)*(k-j)+n) (by omega)
     rwa [good_shift n _ hn] at h
-  have hsum := congr4_sum (k+1) (g:=fun _ => 2*(good n:ℤ)) (fun j _ => h j)
+  have hsum := z50 (k+1) (g:=fun _ => 2*(z22 n:ℤ)) (fun j _ => h j)
   simpa [nsmul_eq_mul,Nat.cast_add,Nat.cast_one,mul_left_comm,mul_assoc] using hsum
 
 export OMA.S_oeis_a381810 (diagonal)
 
-def weight (N : ℕ) : ℤ := ∑ i∈range N,((N-i:ℕ):ℤ)*good (i+1)
+def z12 (N : ℕ) : ℤ := ∑ i∈range N,((N-i:ℕ):ℤ)*z22 (i+1)
 
-theorem diagonal_residue (N : ℕ) : congr4 (diagonal N) (2*weight N) := by
-  rw [diagonal,weight,mul_sum]
-  apply congr4_sum
+lemma diagonal_residue (N : ℕ) : congr4 (diagonal N) (2*z12 N) := by
+  rw [diagonal,z12,mul_sum]
+  apply z50
   intro i hi
   have e : N-1-i+1=N-i := by omega
-  have h := array_residue (i+1) (N-1-i) (by omega)
+  have h := z35 (i+1) (N-1-i) (by omega)
   push_cast at *
   rw [←Nat.cast_one (R:=ℤ),←Nat.cast_add,e] at h
   simpa [mul_assoc] using h
 
-def countGood (n : ℕ) : ℤ := ∑ i∈range n,(good (i+1):ℤ)
+def z0 (n : ℕ) : ℤ := ∑ i∈range n,(z22 (i+1):ℤ)
 
-theorem weight_succ (n : ℕ) : weight (n+1)=weight n+countGood (n+1) := by
-  rw [weight,sum_range_succ,weight,countGood,sum_range_succ]
+lemma z17 (n : ℕ) : z12 (n+1)=z12 n+z0 (n+1) := by
+  rw [z12,sum_range_succ,z12,z0,sum_range_succ]
   simp only [Nat.add_sub_cancel_left,Nat.cast_one,one_mul]
   rw [←add_assoc,←sum_add_distrib]
   congr 1
@@ -913,82 +913,82 @@ theorem weight_succ (n : ℕ) : weight (n+1)=weight n+countGood (n+1) := by
   have e : n+1-i=(n-i)+1 := by have := mem_range.mp hi;omega
   rw [e,Nat.cast_add,Nat.cast_one,add_mul,one_mul]
 
-theorem weight_pair (n : ℕ) : (weight (n+2))%2=(weight n+(good (n+2):ℤ))%2 := by
-  rw [weight_succ,weight_succ]
-  have h : countGood (n+2)=countGood (n+1)+good (n+2) := sum_range_succ ..
+lemma z18 (n : ℕ) : (z12 (n+2))%2=(z12 n+(z22 (n+2):ℤ))%2 := by
+  rw [z17,z17]
+  have h : z0 (n+2)=z0 (n+1)+z22 (n+2) := sum_range_succ ..
   rw [h];omega
 
-theorem weight_odd (n : ℕ) : (weight (2*n+1))%2=((n:ℤ)+1)%2 := by
+lemma z46 (n : ℕ) : (z12 (2*n+1))%2=((n:ℤ)+1)%2 := by
   induction n with
   | zero => decide +kernel
   | succ n ih =>
-    rw [show 2*(n+1)+1=2*n+1+2 by omega,weight_pair,
-      show 2*n+1+2=2*(n+1)+1 by omega,good_odd]
+    rw [show 2*(n+1)+1=2*n+1+2 by omega,z18,
+      show 2*n+1+2=2*(n+1)+1 by omega,z8]
     push_cast;omega
 
-theorem weight_even (n : ℕ) : (weight (2*n))%2=((n:ℤ)-countGood n)%2 := by
+lemma z19 (n : ℕ) : (z12 (2*n))%2=((n:ℤ)-z0 n)%2 := by
   induction n with
   | zero => decide +kernel
   | succ n ih =>
-    rw [show 2*(n+1)=2*n+2 by omega,weight_pair,show 2*n+2=2*(n+1) by omega]
-    have h := good_double (n+1) (by omega)
-    have e : countGood (n+1)=countGood n+good (n+1) := sum_range_succ ..
+    rw [show 2*(n+1)=2*n+2 by omega,z18,show 2*n+2=2*(n+1) by omega]
+    have h := z20 (n+1) (by omega)
+    have e : z0 (n+1)=z0 n+z22 (n+1) := sum_range_succ ..
     rw [e];push_cast;omega
 
-theorem count_double (n : ℕ) : countGood (2*n)=2*(n:ℤ)-countGood n := by
+lemma z3 (n : ℕ) : z0 (2*n)=2*(n:ℤ)-z0 n := by
   induction n with
   | zero => decide +kernel
   | succ n ih =>
-    have step (k : ℕ) : countGood (k+1)=countGood k+good (k+1) := sum_range_succ ..
-    rw [show 2*(n+1)=2*n+1+1 by omega,step,step,step n,ih,good_odd,
+    have step (k : ℕ) : z0 (k+1)=z0 k+z22 (k+1) := sum_range_succ ..
+    rw [show 2*(n+1)=2*n+1+1 by omega,step,step,step n,ih,z8,
       show 2*n+1+1=2*(n+1) by omega]
-    have h := good_double (n+1) (by omega)
+    have h := z20 (n+1) (by omega)
     push_cast;omega
 
 /- Binary digit sum modulo two, A010060. -/
 export OMA.S_oeis_a381810 (morseBit)
 
-theorem count_bit (n : ℕ) : (countGood n)%2=(morseBit n:ℤ) := by
+lemma count_bit (n : ℕ) : (z0 n)%2=(morseBit n:ℤ) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n=0
     · subst n;decide +kernel
     · have hi := ih (n/2) (Nat.div_lt_self (by omega) (by decide))
       rw [morseBit,if_neg hn]
-      have step (k : ℕ) : countGood (k+1)=countGood k+good (k+1) := sum_range_succ ..
+      have step (k : ℕ) : z0 (k+1)=z0 k+z22 (k+1) := sum_range_succ ..
       by_cases he : n%2=0
       · have eqn : n=2*(n/2) := by omega
         nth_rw 1 [eqn]
-        rw [count_double,he];push_cast;omega
+        rw [z3,he];push_cast;omega
       · have eqn : n=2*(n/2)+1 := by omega
         nth_rw 1 [eqn]
-        rw [step,good_odd,count_double,show n%2=1 by omega];push_cast;omega
+        rw [step,z8,z3,show n%2=1 by omega];push_cast;omega
 
-theorem diagonal_claims (n : ℕ) :
+lemma z27 (n : ℕ) :
     congr4 (diagonal (4*n+1)) 2 ∧
     (morseBit n=1 → congr4 (diagonal (4*n)) 2 ∧ congr4 (diagonal (4*n+2)) 2) := by
   constructor
   · apply congr4_change (diagonal_residue _)
-    have h := weight_odd (2*n)
+    have h := z46 (2*n)
     rw [show 2*(2*n)+1=4*n+1 by omega] at h
     push_cast at h;omega
   · intro bit
     have h := count_bit n
     rw [bit] at h
-    have even := weight_even (2*n)
-    have odd := weight_even (2*n+1)
-    have e : countGood (2*n+1)=countGood (2*n)+good (2*n+1) := sum_range_succ ..
-    rw [count_double,show 2*(2*n)=4*n by omega] at even
-    rw [e,count_double,good_odd,show 2*(2*n+1)=4*n+2 by omega] at odd
+    have even := z19 (2*n)
+    have odd := z19 (2*n+1)
+    have e : z0 (2*n+1)=z0 (2*n)+z22 (2*n+1) := sum_range_succ ..
+    rw [z3,show 2*(2*n)=4*n by omega] at even
+    rw [e,z3,z8,show 2*(2*n+1)=4*n+2 by omega] at odd
     constructor <;> apply congr4_change (diagonal_residue _) <;> push_cast at * <;> omega
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Kernel certificate for the divisibility counterexample of A381810
 
 The two tables are checked against the exact matrix and power recursions.
 A finite certificate keeps evaluation of the example inexpensive. -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset
 
 private def matrixTable : List (List ℕ) :=
@@ -1031,7 +1031,7 @@ private def powerTable : List (List ℕ) :=
 
 private def cell (tbl : List (List ℕ)) (i j : ℕ) := ((tbl[i]?).getD [])[j]?.getD 0
 
-private theorem matrixTable_ok (i j : ℕ) (hi : i<12) (hj : j<12) :
+private lemma matrixTable_ok (i j : ℕ) (hi : i<12) (hj : j<12) :
     matrix i j=cell matrixTable i j := by
   have z : ∀ j : Fin 12, (if j.val=0 then 1 else 0)=cell matrixTable 0 j := by decide +kernel
   have left : ∀ i : Fin 12, cell matrixTable i 0=1 := by decide +kernel
@@ -1043,14 +1043,14 @@ private theorem matrixTable_ok (i j : ℕ) (hi : i<12) (hj : j<12) :
     | zero => rw [matrix];exact z ⟨j,hj⟩
     | succ i =>
       cases j with
-      | zero => rw [matrix_zero];exact (left ⟨_,hi⟩).symm
+      | zero => rw [z1];exact (left ⟨_,hi⟩).symm
       | succ j =>
-        rw [matrix_step,step ⟨i,by omega⟩ ⟨j,by omega⟩]
+        rw [z2,step ⟨i,by omega⟩ ⟨j,by omega⟩]
         apply sum_congr rfl;intro r hr
         have h := mem_range.mp hr
         simp [ih i (by omega) r (by omega) (by omega),ih r (by omega) j (by omega) (by omega)]
 
-private theorem powersTable_ok (t j : ℕ) (ht : t≤21) (hj : j<12) :
+private lemma powersTable_ok (t j : ℕ) (ht : t≤21) (hj : j<12) :
     powers t j=(cell powerTable t j:ℕ) := by
   have z : ∀ j : Fin 12, cell powerTable 0 j=1 := by decide +kernel
   have step : ∀ t : Fin 21, ∀ j : Fin 12, cell powerTable (t.val+1) j=
@@ -1063,68 +1063,68 @@ private theorem powersTable_ok (t j : ℕ) (ht : t≤21) (hj : j<12) :
     have h := mem_range.mp hr
     simp [Nat.cast_mul,matrixTable_ok j r hj (by omega),ih r (by omega) (by omega)]
 
-theorem counterexample_value : array 1024 10=520779056150578674558382 := by
+lemma z6 : array 1024 10=520779056150578674558382 := by
   have va : (1024:ℕ).factorization 2=10 := by decide +kernel
   rw [array,va]
   change powers 21 11=_
   rw [powersTable_ok 21 11 (by decide) (by decide)]
   decide +kernel
 
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Clearing the binary denominators and sampling a residue class -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset PowerSeries
 open scoped PowerSeries Polynomial
 noncomputable section
 
-/- One independent residue choice for each binary part. -/
+/- One independent residue choice for each binary z36. -/
 export OMA.S_oeis_a381810 (geomP)
 
 export OMA.S_oeis_a381810 (box)
 
 export OMA.S_oeis_a381810 (sect)
 
-theorem geomP_identity (c m : ℕ) : (1-Polynomial.X^c)*geomP c m=1-Polynomial.X^(c*m) := by
+lemma z29 (c m : ℕ) : (1-Polynomial.X^c)*geomP c m=1-Polynomial.X^(c*m) := by
   induction m with
   | zero => simp [geomP]
   | succ m ih =>
     rw [geomP,sum_range_succ,mul_add,←geomP,ih,Nat.mul_succ,pow_add];ring
 
-theorem ways_series_step (j : ℕ) : mk (ways (j+1))*(1-X^(2^(j+1)))=mk (ways j) := by
+lemma z25 (j : ℕ) : mk (ways (j+1))*(1-X^(2^(j+1)))=mk (ways j) := by
   ext n
   simp only [mul_sub,mul_one,map_sub,coeff_mul_X_pow',coeff_mk]
   by_cases h : 2^(j+1)≤n
   · rw [if_pos h]
-    have eqn := ways_add j (n-2^(j+1))
+    have eqn := z55 j (n-2^(j+1))
     rw [Nat.sub_add_cancel h] at eqn
     linarith
-  · simp [h,ways_small j n (by omega)]
+  · simp [h,z47 j n (by omega)]
 
-theorem base_series : mk (ways 0)*(1-X)=1 := by
+lemma z44 : mk (ways 0)*(1-X)=1 := by
   ext n
   cases n with
   | zero => simp [mul_sub,ways]
   | succ n => simp [mul_sub,coeff_succ_mul_X,ways]
 
-theorem ways_box (D j : ℕ) (hj : j≤D) :
+lemma ways_box (D j : ℕ) (hj : j≤D) :
     mk (ways j)*(1-X^(2^(D+1)))^(j+1)=(box D j:ℚ⟦X⟧) := by
   have ident (i : ℕ) (hi : i≤D+1) : (1-X^(2^i))*(geomP (2^i) (2^(D+1-i)):ℚ⟦X⟧)=1-X^(2^(D+1)) := by
-    have h := congrArg (fun p : ℚ[X] => (p:ℚ⟦X⟧)) (geomP_identity (2^i) (2^(D+1-i)))
+    have h := congrArg (fun p : ℚ[X] => (p:ℚ⟦X⟧)) (z29 (2^i) (2^(D+1-i)))
     simpa [Polynomial.coe_mul,Polynomial.coe_sub,Polynomial.coe_pow,←pow_add,Nat.add_sub_of_le hi] using h
   induction j with
   | zero =>
     rw [pow_one,←ident 0 (by omega)]
-    simpa [←mul_assoc,base_series,box] 
+    simpa [←mul_assoc,z44,box] 
   | succ j ih =>
     rw [pow_succ]
     nth_rw 2 [←ident (j+1) (by omega)]
     calc
       _ = (mk (ways (j+1))*(1-X^(2^(j+1))))*(1-X^(2^(D+1)))^(j+1)*
           (geomP (2^(j+1)) (2^(D+1-(j+1))):ℚ⟦X⟧) := by ring
-      _ = _ := by rw [ways_series_step,ih (by omega)];simp [box,prod_range_succ,Polynomial.coe_mul]
+      _ = _ := by rw [z25,ih (by omega)];simp [box,prod_range_succ,Polynomial.coe_mul]
 
-theorem sect_step (w v : ℕ) (hv : v<w) (f : ℚ⟦X⟧) :
+lemma sect_step (w v : ℕ) (hv : v<w) (f : ℚ⟦X⟧) :
     sect w v (f*(1-X^w))=sect w v f*(1-X) := by
   ext k
   cases k with
@@ -1133,13 +1133,13 @@ theorem sect_step (w v : ℕ) (hv : v<w) (f : ℚ⟦X⟧) :
     simp only [sect,coeff_mk,mul_sub,mul_one,map_sub,coeff_mul_X_pow',coeff_succ_mul_X]
     rw [Nat.mul_succ,if_pos (by omega),show w*k+w+v-w=w*k+v by omega]
 
-theorem sect_pow (w v m : ℕ) (hv : v<w) (f : ℚ⟦X⟧) :
+lemma sect_pow (w v m : ℕ) (hv : v<w) (f : ℚ⟦X⟧) :
     sect w v (f*(1-X^w)^m)=sect w v f*(1-X)^m := by
   induction m with
   | zero => simp
   | succ m ih => rw [pow_succ,←mul_assoc,sect_step _ _ hv,ih,pow_succ,mul_assoc]
 
-theorem section_box (D v : ℕ) (hv : v<2^D) :
+lemma section_box (D v : ℕ) (hv : v<2^D) :
     mk (fun k => ways D (2*(2^D*k+v)))*(1-X)^(D+1)=sect (2^(D+1)) (2*v) (box D D) := by
   have h : 2*v<2^(D+1) := by rw [pow_succ];omega
   rw [←ways_box D D le_rfl,sect_pow _ _ _ h];congr 1
@@ -1147,28 +1147,28 @@ theorem section_box (D v : ℕ) (hv : v<2^D) :
   congr 1;rw [pow_succ];ring
 
 end
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Degree and binomial coefficients of the row numerators -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset PowerSeries
 open scoped PowerSeries Polynomial
 noncomputable section
 
-theorem geomP_degree (c m : ℕ) : (geomP c m).natDegree≤c*(m-1) := by
+lemma z37 (c m : ℕ) : (geomP c m).natDegree≤c*(m-1) := by
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro d hd
   rw [Polynomial.natDegree_X_pow]
   exact Nat.mul_le_mul_left _ (by have := mem_range.mp hd;omega)
 
-theorem box_degree (D j : ℕ) (hj : j≤D) :
+lemma box_degree (D j : ℕ) (hj : j≤D) :
     (box D j).natDegree+2^(j+1)≤(j+1)*2^(D+1)+1 := by
   have bd (i : ℕ) (hi : i≤D+1) :
       (geomP (2^i) (2^(D+1-i))).natDegree+2^i≤2^(D+1) := by
     have hp : 0<2^(D+1-i) := by positivity
     have e : 2^i*(2^(D+1-i)-1)+2^i=2^(D+1) := by
       rw [←Nat.mul_succ,Nat.succ_eq_add_one,show 2^(D+1-i)-1+1=2^(D+1-i) by omega,←pow_add,Nat.add_sub_of_le hi]
-    have h := geomP_degree (2^i) (2^(D+1-i))
+    have h := z37 (2^i) (2^(D+1-i))
     omega
   induction j with
   | zero =>
@@ -1182,16 +1182,16 @@ theorem box_degree (D j : ℕ) (hj : j≤D) :
     have deg := Polynomial.natDegree_mul_le (p:=box D j) (q:=geomP (2^(j+1)) (2^(D+1-(j+1))))
     omega
 
-theorem row_denominator (m : ℕ) : (1-(X:ℚ⟦X⟧))^m =
+lemma z26 (m : ℕ) : (1-(X:ℚ⟦X⟧))^m =
     ∑ j∈range (m+1),X^j*C (((-1:ℚ)^j)*(m.choose j:ℚ)) := by
   rw [sub_eq_neg_add,add_pow]
   apply sum_congr rfl;intro j _
   simp only [map_mul,map_pow,map_neg,map_one,one_pow,mul_one,map_natCast]
   rw [show -(X:ℚ⟦X⟧)=(-1)*X by ring,mul_pow];ring
 
-theorem row_coefficient (f : ℕ → ℚ) (m k : ℕ) :
+lemma row_coefficient (f : ℕ → ℚ) (m k : ℕ) :
     coeff k (mk f*(1-X)^m)=∑ j∈range (k+1),(m.choose j:ℚ)*f (k-j)*(-1)^j := by
-  rw [row_denominator,mul_sum,map_sum]
+  rw [z26,mul_sum,map_sum]
   have ew (j : ℕ) : coeff k (mk f*(X^j*C ((-1:ℚ)^j*(m.choose j:ℚ))))=
       if j≤k then (m.choose j:ℚ)*f (k-j)*(-1)^j else 0 := by
     rw [←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
@@ -1207,7 +1207,7 @@ theorem row_coefficient (f : ℕ → ℚ) (m k : ℕ) :
       simp [Nat.choose_eq_zero_of_lt (by omega : m<j)]
     · intro j hj;rw [if_pos (by have := mem_range.mp hj;omega)]
 
-theorem row_tail (n k : ℕ) (hn : 0<n) (hk : n.log2+1≤k) :
+lemma row_tail (n k : ℕ) (hn : 0<n) (hk : n.log2+1≤k) :
     coeff k (mk (array n)*(1-X)^(n.log2+1+1))=0 := by
   let D := n.log2+1
   let w := 2^(D+1)
@@ -1222,15 +1222,15 @@ theorem row_tail (n k : ℕ) (hn : 0<n) (hk : n.log2+1≤k) :
   rw [Nat.succ_mul,Nat.mul_comm D w] at hh;omega
 
 end
-end Conjectures.KurkovPartitions
+end K
 
 /-! # Kurkov's conjectures about the binary partition array (OEIS A381810) -/
-namespace Conjectures.KurkovPartitions
+namespace K
 open Finset PowerSeries
 open scoped Polynomial PowerSeries
 noncomputable section
 
-theorem main :
+lemma main :
     (∀ n : ℕ, 0<n → ∃ p : ℚ[X], p.natDegree=n.log2+1 ∧ ∀ k : ℕ,p.eval (k:ℚ)=array n k) ∧
     (∀ n : ℕ, 0<n → array n 0=binary n) ∧
     (∀ n k : ℕ, 0<n → array n k=
@@ -1247,12 +1247,12 @@ theorem main :
         if k<n.log2+1 then ∑ j∈range (k+1),((n.log2+2).choose j:ℚ)*array n (k-j)*(-1)^j else 0) ∧
     (∀ n : ℕ, congr4 (diagonal (4*n+1)) 2 ∧
       (morseBit n=1 → congr4 (diagonal (4*n)) 2 ∧ congr4 (diagonal (4*n+2)) 2)) := by
-  refine ⟨fun n hn => polynomial_rows n hn.ne',?_,?_,?_,?_,?_,?_,diagonal_claims⟩
+  refine ⟨fun n hn => polynomial_rows n hn.ne',?_,?_,?_,?_,?_,?_,z27⟩
   · intro n hn;simpa [binary] using array_ways n 0 hn
   · intro n k hn;rw [array_ways n k hn,convolution _ _ _ Nat.lt_log2_self]
   · intro n k hn;rw [even_ways n k hn,convolution _ _ _ ((Nat.sub_le _ _).trans_lt Nat.lt_log2_self)]
-  · refine ⟨by decide,counterexample_value,?_⟩
-    rw [counterexample_value];rintro ⟨z,h⟩
+  · refine ⟨by decide,z6,?_⟩
+    rw [z6];rintro ⟨z,h⟩
     have hi : (520779056150578674558382:ℤ)=22*z := by exact_mod_cast h
     omega
   · intro n hn
@@ -1264,6 +1264,6 @@ theorem main :
     · exact row_tail n k hn (by omega)
 
 end
-end Conjectures.KurkovPartitions
+end K
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a381810.main := Conjectures.KurkovPartitions.main
+theorem OMA.solution : type_of% @OMA.S_oeis_a381810.main := K.main
