@@ -13,22 +13,22 @@ open Finset SimpleGraph
 
 namespace A335753
 
-abbrev Cell (n : ℕ) := Fin n × Fin n
+abbrev q78 (n : ℕ) := Fin n × Fin n
 
-abbrev grid (n : ℕ) : SimpleGraph (Cell n) :=
+abbrev q79 (n : ℕ) : SimpleGraph (q78 n) :=
   (SimpleGraph.pathGraph n).boxProd (SimpleGraph.pathGraph n)
 
 instance pathAdjDecidable (n : ℕ) : DecidableRel (pathGraph n).Adj :=
   fun _ _ => decidable_of_iff _ SimpleGraph.pathGraph_adj.symm
 
-instance gridBoundAdjDecidable (n : ℕ) : DecidableRel (grid n).Adj := fun _ _ =>
+instance gridBoundAdjDecidable (n : ℕ) : DecidableRel (q79 n).Adj := fun _ _ =>
   decidable_of_iff _ SimpleGraph.boxProd_adj.symm
 
-def boundary (n : ℕ) : Finset (Cell n) :=
+def q67 (n : ℕ) : Finset (q78 n) :=
   Finset.univ.filter fun p =>
     p.1.val = 0 ∨ p.1.val + 1 = n ∨ p.2.val = 0 ∨ p.2.val + 1 = n
 
-private theorem card_val_filter (n k : ℕ) :
+private theorem q35 (n k : ℕ) :
     (Finset.univ.filter (fun v : Fin n => v.val = k)).card = if k < n then 1 else 0 := by
   split_ifs with hk
   · have he : (Finset.univ.filter (fun v : Fin n => v.val = k)) = {⟨k, hk⟩} := by
@@ -41,7 +41,7 @@ private theorem card_val_filter (n k : ℕ) :
       exact fun hv => hk (hv ▸ v.isLt)
     rw [he, Finset.card_empty]
 
-private theorem path_degree (n : ℕ) (v : Fin n) :
+private theorem q57 (n : ℕ) (v : Fin n) :
     (pathGraph n).degree v = (if v.val = 0 then 0 else 1) + (if v.val + 1 = n then 0 else 1) := by
   let left := Finset.univ.filter (fun u : Fin n => u.val + 1 = v.val)
   let right := Finset.univ.filter (fun u : Fin n => v.val + 1 = u.val)
@@ -64,24 +64,24 @@ private theorem path_degree (n : ℕ) (v : Fin n) :
         ext u
         simp only [left, Finset.mem_filter, Finset.mem_univ, true_and]
         omega
-      rw [he, card_val_filter, if_pos (by omega)]
+      rw [he, q35, if_pos (by omega)]
   have hr : right.card = if v.val + 1 = n then 0 else 1 := by
     have he : right = Finset.univ.filter (fun u : Fin n => u.val = v.val + 1) := by
       ext u
       simp [right, eq_comm]
-    rw [he, card_val_filter]
+    rw [he, q35]
     have hv := v.isLt
     split_ifs <;> omega
   rw [degree, hnb, Finset.card_union_of_disjoint hdisj, hl, hr]
 
-private theorem sum_path_degrees (n : ℕ) (hn : 2 ≤ n) :
+private theorem q32 (n : ℕ) (hn : 2 ≤ n) :
     (∑ v : Fin n, (pathGraph n).degree v) + 2 = 2 * n := by
   have hsum (v : Fin n) : (pathGraph n).degree v +
       (if v.val = 0 then 1 else 0) + (if v.val + 1 = n then 1 else 0) = 2 := by
-    rw [path_degree]
+    rw [q57]
     split_ifs <;> decide
   have hleft : (∑ v : Fin n, if v.val = 0 then (1 : ℕ) else 0) = 1 := by
-    rw [Finset.sum_boole, card_val_filter, if_pos (by omega)]
+    rw [Finset.sum_boole, q35, if_pos (by omega)]
     rfl
   have hright : (∑ v : Fin n, if v.val + 1 = n then (1 : ℕ) else 0) = 1 := by
     rw [Finset.sum_boole]
@@ -90,49 +90,49 @@ private theorem sum_path_degrees (n : ℕ) (hn : 2 ≤ n) :
       ext v
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       omega
-    rw [he, card_val_filter, if_pos (by omega)]
+    rw [he, q35, if_pos (by omega)]
     rfl
   have h := Finset.sum_congr rfl (fun v (_ : v ∈ (Finset.univ : Finset (Fin n))) => hsum v)
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hleft, hright] at h
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_id] at h
   omega
 
-private theorem grid_degree (n : ℕ) (p : Cell n) :
-    (grid n).degree p = (pathGraph n).degree p.1 + (pathGraph n).degree p.2 :=
+private theorem q56 (n : ℕ) (p : q78 n) :
+    (q79 n).degree p = (pathGraph n).degree p.1 + (pathGraph n).degree p.2 :=
   SimpleGraph.degree_boxProd p
 
-private theorem grid_edge_count (n : ℕ) (hn : 2 ≤ n) :
-    (grid n).edgeFinset.card + 2 * n = 2 * n ^ 2 := by
+private theorem q36 (n : ℕ) (hn : 2 ≤ n) :
+    (q79 n).edgeFinset.card + 2 * n = 2 * n ^ 2 := by
   let d := fun v : Fin n => (pathGraph n).degree v
-  have hi : (∑ p : Cell n, (grid n).degree p) = ∑ x : Fin n, ∑ y : Fin n, (d x + d y) := by
+  have hi : (∑ p : q78 n, (q79 n).degree p) = ∑ x : Fin n, ∑ y : Fin n, (d x + d y) := by
     rw [Fintype.sum_prod_type]
-    simp only [grid_degree, d]
+    simp only [q56, d]
   have hj : (∑ x : Fin n, ∑ y : Fin n, (d x + d y)) = n * (∑ x, d x) + n * (∑ y, d y) := by
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, Finset.mul_sum, Nat.cast_id]
-  have hd := congrArg (fun k : ℕ => n * k) (sum_path_degrees n hn)
+  have hd := congrArg (fun k : ℕ => n * k) (q32 n hn)
   change n * ((∑ v, d v) + 2) = n * (2 * n) at hd
-  have hinstances : (∑ p : Cell n, (grid n).degree p) =
-      ∑ p : Cell n, @SimpleGraph.degree (Cell n) (grid n) p (Subtype.fintype _) := by
+  have hinstances : (∑ p : q78 n, (q79 n).degree p) =
+      ∑ p : q78 n, @SimpleGraph.degree (q78 n) (q79 n) p (Subtype.fintype _) := by
     apply Finset.sum_congr rfl
     intro p _
-    exact congrArg (fun ft => @SimpleGraph.degree (Cell n) (grid n) p ft)
+    exact congrArg (fun ft => @SimpleGraph.degree (q78 n) (q79 n) p ft)
       (Subsingleton.elim _ _)
-  have he : n * (∑ x, d x) + n * (∑ y, d y) = 2 * (grid n).edgeFinset.card :=
-    (hi.trans hj).symm.trans (hinstances.trans (grid n).sum_degrees_eq_twice_card_edges)
+  have he : n * (∑ x, d x) + n * (∑ y, d y) = 2 * (q79 n).edgeFinset.card :=
+    (hi.trans hj).symm.trans (hinstances.trans (q79 n).sum_degrees_eq_twice_card_edges)
   nlinarith only [hd, he]
 
-private theorem grid_degree_boundary (n : ℕ) (p : Cell n) :
-    (grid n).degree p + (if p ∈ boundary n then 1 else 0) ≤ 4 := by
-  rw [grid_degree, path_degree, path_degree]
-  simp only [boundary, Finset.mem_filter, Finset.mem_univ, true_and]
+private theorem q14 (n : ℕ) (p : q78 n) :
+    (q79 n).degree p + (if p ∈ q67 n then 1 else 0) ≤ 4 := by
+  rw [q56, q57, q57]
+  simp only [q67, Finset.mem_filter, Finset.mem_univ, true_and]
   split_ifs <;> omega
 
-theorem grid_induced_edge_bound (n : ℕ) (hn : 2 ≤ n) (S : Finset (Cell n)) :
-    4 * S.card + (boundary n \ S).card ≤
-      ((grid n).induce (S : Set (Cell n))).edgeFinset.card + 2 * n ^ 2 + 2 * n := by
-  let G := grid n
-  let R : Finset (Cell n) := Finset.univ \ S
+theorem q9 (n : ℕ) (hn : 2 ≤ n) (S : Finset (q78 n)) :
+    4 * S.card + (q67 n \ S).card ≤
+      ((q79 n).induce (S : Set (q78 n))).edgeFinset.card + 2 * n ^ 2 + 2 * n := by
+  let G := q79 n
+  let R : Finset (q78 n) := Finset.univ \ S
   let lost := G.edgeFinset.filter fun e => ¬ e.toFinset ⊆ S
   have hsub : lost ⊆ R.biUnion (fun p => G.incidenceFinset p) := by
     intro e he
@@ -149,15 +149,15 @@ theorem grid_induced_edge_bound (n : ℕ) (hn : 2 ≤ n) (S : Finset (Cell n)) :
       lost.card ≤ (R.biUnion (fun p => G.incidenceFinset p)).card := Finset.card_le_card hsub
       _ ≤ ∑ p ∈ R, (G.incidenceFinset p).card := Finset.card_biUnion_le
       _ = ∑ p ∈ R, G.degree p := by simp only [G.card_incidenceFinset_eq_degree]
-  have hfilter : (R.filter fun p => p ∈ boundary n) = boundary n \ S := by
+  have hfilter : (R.filter fun p => p ∈ q67 n) = q67 n \ S := by
     ext p
     simp [R, and_comm]
   have hdeg :
-      (∑ p ∈ R, G.degree p) + (boundary n \ S).card ≤ 4 * R.card := by
-    have h := Finset.sum_le_sum (fun p (_ : p ∈ R) => grid_degree_boundary n p)
+      (∑ p ∈ R, G.degree p) + (q67 n \ S).card ≤ 4 * R.card := by
+    have h := Finset.sum_le_sum (fun p (_ : p ∈ R) => q14 n p)
     rw [Finset.sum_add_distrib, Finset.sum_boole, hfilter] at h
     simpa only [Finset.sum_const, nsmul_eq_mul, Nat.mul_comm, Nat.cast_id] using h
-  have hsplit : (G.induce (S : Set (Cell n))).edgeFinset.card + lost.card =
+  have hsplit : (G.induce (S : Set (q78 n))).edgeFinset.card + lost.card =
       G.edgeFinset.card := by
     rw [← G.card_filter_edgeFinset_toFinset_subset S]
     exact Finset.card_filter_add_card_filter_not _
@@ -166,10 +166,10 @@ theorem grid_induced_edge_bound (n : ℕ) (hn : 2 ≤ n) (S : Finset (Cell n)) :
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ S), Nat.sub_add_cancel
       (Finset.card_le_card (Finset.subset_univ S))]
     simp [pow_two]
-  have he := grid_edge_count n hn
+  have he := q36 n hn
   change G.edgeFinset.card + 2 * n = 2 * n ^ 2 at he
-  change 4 * S.card + (boundary n \ S).card ≤
-    (G.induce (S : Set (Cell n))).edgeFinset.card + 2 * n ^ 2 + 2 * n
+  change 4 * S.card + (q67 n \ S).card ≤
+    (G.induce (S : Set (q78 n))).edgeFinset.card + 2 * n ^ 2 + 2 * n
   omega
 
 end A335753
@@ -180,7 +180,7 @@ open SimpleGraph Finset
 
 variable {V : Type} [DecidableEq V] {G : SimpleGraph V}
 
-private theorem edge_leaving {s : Finset V} {u v : V} (p : G.Walk u v)
+private theorem q50 {s : Finset V} {u v : V} (p : G.Walk u v)
     (hu : u ∈ s) (hv : v ∉ s) : ∃ x ∈ s, ∃ y ∉ s, G.Adj x y := by
   induction p with
   | nil => exact (hv hu).elim
@@ -189,17 +189,17 @@ private theorem edge_leaving {s : Finset V} {u v : V} (p : G.Walk u v)
       · exact ih hy hv
       · exact ⟨x,hu,y,hy,h⟩
 
-private def addExcursion {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
+private def q48 {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
     (h : G.Adj u v) : G.Walk r r :=
   (p.takeUntil u hu).append ((Walk.cons h (Walk.cons h.symm Walk.nil)).append (p.dropUntil u hu))
 
-private theorem support_addExcursion {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
-    (h : G.Adj u v) : (addExcursion p hu h).support.toFinset = insert v p.support.toFinset := by
+private theorem q15 {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
+    (h : G.Adj u v) : (q48 p hu h).support.toFinset = insert v p.support.toFinset := by
   have he (x : V) : x ∈ p.support ↔ x ∈ (p.takeUntil u hu).support ∨ x ∈ (p.dropUntil u hu).support := by
     conv_lhs => rw [← p.take_spec hu]
     exact Walk.mem_support_append_iff _ _
   ext x
-  simp only [addExcursion, List.mem_toFinset, mem_insert, Walk.mem_support_append_iff,
+  simp only [q48, List.mem_toFinset, mem_insert, Walk.mem_support_append_iff,
     Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false]
   rw [he]
   have hu' : u ∈ (p.takeUntil u hu).support := (p.takeUntil u hu).end_mem_support
@@ -208,15 +208,15 @@ private theorem support_addExcursion {r u v : V} (p : G.Walk r r) (hu : u ∈ p.
   · simp only [hxu, false_or]
     tauto
 
-private theorem length_addExcursion {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
-    (h : G.Adj u v) : (addExcursion p hu h).length = p.length + 2 := by
+private theorem q17 {r u v : V} (p : G.Walk r r) (hu : u ∈ p.support)
+    (h : G.Adj u v) : (q48 p hu h).length = p.length + 2 := by
   have he := congrArg Walk.length (p.take_spec hu)
   simp only [Walk.length_append] at he
-  simp only [addExcursion, Walk.length_append, Walk.length_cons, Walk.length_nil]
+  simp only [q48, Walk.length_append, Walk.length_cons, Walk.length_nil]
   omega
 
 /-- A connected finite graph has a short closed walk covering its vertices. -/
-theorem closed_cover [Fintype V] (hG : G.Connected) (r : V) :
+theorem q49 [Fintype V] (hG : G.Connected) (r : V) :
     ∃ p : G.Walk r r, (∀ v, v ∈ p.support) ∧ p.length ≤ 2 * (Fintype.card V - 1) := by
   classical
   let Q (k : ℕ) := ∃ p : G.Walk r r,
@@ -229,25 +229,25 @@ theorem closed_cover [Fintype V] (hG : G.Connected) (r : V) :
   have hv' : v ∉ p.support.toFinset := by simpa using hv
   obtain ⟨q⟩ := hG r v
   have hr : r ∈ p.support.toFinset := List.mem_toFinset.mpr p.start_mem_support
-  obtain ⟨x,hx,y,hy,hxy⟩ := edge_leaving q hr hv'
-  let w := addExcursion p (List.mem_toFinset.mp hx) hxy
+  obtain ⟨x,hx,y,hy,hxy⟩ := q50 q hr hv'
+  let w := q48 p (List.mem_toFinset.mp hx) hxy
   have he : w.support.toFinset.card = p.support.toFinset.card+1 := by
-    rw [support_addExcursion, card_insert_of_notMem hy]
+    rw [q15, card_insert_of_notMem hy]
   have hb := card_le_univ w.support.toFinset
   have hn : 0 < p.support.toFinset.card := card_pos.mpr ⟨r,hr⟩
   have hm : Fintype.card V - w.support.toFinset.card < Nat.find hQ := by omega
   apply Nat.find_min hQ hm
-  exact ⟨w,rfl,by rw [length_addExcursion]; omega⟩
+  exact ⟨w,rfl,by rw [q17]; omega⟩
 
 omit [DecidableEq V] in
-private theorem getVert_mem_take {u v : V} (p : G.Walk u v) {i j : ℕ} (h : i ≤ j) :
+private theorem q31 {u v : V} (p : G.Walk u v) {i j : ℕ} (h : i ≤ j) :
     p.getVert i ∈ (p.take j).support := by
   have hm := (p.take j).getVert_mem_support i
   rw [p.take_getVert, min_eq_right h] at hm
   exact hm
 
 omit [DecidableEq V] in
-private theorem getVert_mem_drop {u v : V} (p : G.Walk u v) {i j : ℕ} (h : j ≤ i) :
+private theorem q30 {u v : V} (p : G.Walk u v) {i j : ℕ} (h : j ≤ i) :
     p.getVert i ∈ (p.drop j).support := by
   have hm := (p.drop j).getVert_mem_support (i-j)
   rw [p.drop_getVert, Nat.add_sub_of_le h] at hm
@@ -256,7 +256,7 @@ private theorem getVert_mem_drop {u v : V} (p : G.Walk u v) {i j : ℕ} (h : j �
 section Four
 variable {r : V} (p : G.Walk r r) (c : Finset V)
 
-private theorem four_positions (hc : c.card = 4) (hr : r ∈ c)
+private theorem q42 (hc : c.card = 4) (hr : r ∈ c)
     (hp : ∀ v ∈ c, v ∈ p.support) :
     ∃ a b d : ℕ, 0 < a ∧ a < b ∧ b < d ∧ d ≤ p.length ∧
       p.getVert a ∈ c ∧ p.getVert b ∈ c ∧ p.getVert d ∈ c ∧
@@ -300,11 +300,11 @@ private theorem four_positions (hc : c.card = 4) (hr : r ∈ c)
       · exact Or.inr (Or.inr (Or.inr he.symm))⟩
 
 /-- Remove a largest gap between four distinguished visits on a closed walk. -/
-theorem four_cover_of_closed (hc : c.card = 4) (hr : r ∈ c)
+theorem q13 (hc : c.card = 4) (hr : r ∈ c)
     (hp : ∀ v ∈ c, v ∈ p.support) :
     ∃ u ∈ c, ∃ (v : V) (w : G.Walk u v),
       (∀ x ∈ c, x ∈ w.support) ∧ 4*w.length ≤ 3*p.length := by
-  obtain ⟨a,b,d,ha,hab,hbd,hd,ha',hb',hd',hcover⟩ := four_positions p c hc hr hp
+  obtain ⟨a,b,d,ha,hab,hbd,hd,ha',hb',hd',hcover⟩ := q42 p c hc hr hp
   have htake (j : ℕ) (hj : j ≤ p.length) : (p.take j).length = j := by
     rw [p.take_length,min_eq_left hj]
   have hroot (j : ℕ) : r ∈ (p.drop j).support := (p.drop j).end_mem_support
@@ -313,18 +313,18 @@ theorem four_cover_of_closed (hc : c.card = 4) (hr : r ∈ c)
     intro x hx
     rcases hcover x hx with rfl | rfl | rfl | rfl
     · exact hroot _
-    · exact getVert_mem_drop p le_rfl
-    · exact getVert_mem_drop p hab.le
-    · exact getVert_mem_drop p (by omega)
+    · exact q30 p le_rfl
+    · exact q30 p hab.le
+    · exact q30 p (by omega)
   by_cases hsecond : p.length ≤ 4*(b-a)
   · refine ⟨_,hb',_,(p.drop b).append (p.take a),?_,?_⟩
     · intro x hx
       rw [Walk.mem_support_append_iff]
       rcases hcover x hx with rfl | rfl | rfl | rfl
       · exact Or.inl (hroot _)
-      · exact Or.inr (getVert_mem_take p le_rfl)
-      · exact Or.inl (getVert_mem_drop p le_rfl)
-      · exact Or.inl (getVert_mem_drop p hbd.le)
+      · exact Or.inr (q31 p le_rfl)
+      · exact Or.inl (q30 p le_rfl)
+      · exact Or.inl (q30 p hbd.le)
     · rw [Walk.length_append,p.drop_length,htake a (by omega)]
       omega
   by_cases hthird : p.length ≤ 4*(d-b)
@@ -333,27 +333,27 @@ theorem four_cover_of_closed (hc : c.card = 4) (hr : r ∈ c)
       rw [Walk.mem_support_append_iff]
       rcases hcover x hx with rfl | rfl | rfl | rfl
       · exact Or.inl (hroot _)
-      · exact Or.inr (getVert_mem_take p hab.le)
-      · exact Or.inr (getVert_mem_take p le_rfl)
-      · exact Or.inl (getVert_mem_drop p le_rfl)
+      · exact Or.inr (q31 p hab.le)
+      · exact Or.inr (q31 p le_rfl)
+      · exact Or.inl (q30 p le_rfl)
     · rw [Walk.length_append,p.drop_length,htake b (by omega)]
       omega
   refine ⟨r,hr,_,p.take d,?_,by rw [htake d hd]; omega⟩
   intro x hx
   rcases hcover x hx with rfl | rfl | rfl | rfl
   · exact (p.take d).start_mem_support
-  · exact getVert_mem_take p (by omega)
-  · exact getVert_mem_take p hbd.le
-  · exact getVert_mem_take p le_rfl
+  · exact q31 p (by omega)
+  · exact q31 p hbd.le
+  · exact q31 p le_rfl
 
 end Four
 
-theorem four_cover [Fintype V] (hG : G.Connected) (c : Finset V) (hc : c.card = 4) :
+theorem q59 [Fintype V] (hG : G.Connected) (c : Finset V) (hc : c.card = 4) :
     ∃ u ∈ c, ∃ (v : V) (w : G.Walk u v),
       (∀ x ∈ c, x ∈ w.support) ∧ 2*w.length ≤ 3*(Fintype.card V-1) := by
   obtain ⟨r,hr⟩ := card_pos.mp (show 0 < c.card by rw [hc]; decide)
-  obtain ⟨p,hp,hlen⟩ := closed_cover hG r
-  obtain ⟨u,hu,v,w,hcover,hbound⟩ := four_cover_of_closed p c hc hr (fun x _ => hp x)
+  obtain ⟨p,hp,hlen⟩ := q49 hG r
+  obtain ⟨u,hu,v,w,hcover,hbound⟩ := q13 p c hc hr (fun x _ => hp x)
   exact ⟨u,hu,v,w,hcover,by omega⟩
 
 end A335753
@@ -365,11 +365,11 @@ open SimpleGraph Finset
 variable {V : Type} [Fintype V] [DecidableEq V] {G T : SimpleGraph V}
 
 /-- Every vertex that can be deleted while retaining connectedness is a terminal. -/
-def DeletionMinimal (G : SimpleGraph V) (c : Finset V) : Prop :=
+def q34 (G : SimpleGraph V) (c : Finset V) : Prop :=
   ∀ v ∉ c, ¬ (G.induce ({v} : Set V)ᶜ).Connected
 
 omit [Fintype V] [DecidableEq V] in
-private theorem reachable_without {v a b : V} (ha : a ≠ v) (hb : b ≠ v)
+private theorem q29 {v a b : V} (ha : a ≠ v) (hb : b ≠ v)
     (p : G.Walk a b) (hp : v ∉ p.support) :
     (G.induce ({v} : Set V)ᶜ).Reachable ⟨a, by simpa using ha⟩ ⟨b, by simpa using hb⟩ := by
   have hq : ∀ x ∈ p.support, x ∈ ({v} : Set V)ᶜ := by
@@ -380,7 +380,7 @@ private theorem reachable_without {v a b : V} (ha : a ≠ v) (hb : b ≠ v)
   exact (p.induce _ hq).reachable
 
 omit [Fintype V] [DecidableEq V] in
-private theorem tree_neighbor_after_delete (hTG : T ≤ G) (hT : T.Connected) {v x : V}
+private theorem q5 (hTG : T ≤ G) (hT : T.Connected) {v x : V}
     (hx : x ≠ v) :
     ∃ y, ∃ h : T.Adj v y,
       (G.induce ({v} : Set V)ᶜ).Reachable ⟨x,by simpa using hx⟩ ⟨y,by simpa using h.ne.symm⟩ := by
@@ -391,10 +391,10 @@ private theorem tree_neighbor_after_delete (hTG : T ≤ G) (hT : T.Connected) {v
       have hn : v ∉ q.support := ((Walk.cons_isPath_iff h q).mp hp).2
       let q' := q.map (Hom.ofLE hTG)
       have hn' : v ∉ q'.support := by simpa [q',Hom.ofLE] using hn
-      exact ⟨y,h,(reachable_without h.ne.symm hx q' hn').symm⟩
+      exact ⟨y,h,(q29 h.ne.symm hx q' hn').symm⟩
 
 omit [Fintype V] [DecidableEq V] in
-private theorem connected_after_delete (hTG : T ≤ G) (hT : T.Connected) {v a : V}
+private theorem q10 (hTG : T ≤ G) (hT : T.Connected) {v a : V}
     (ha : a ≠ v)
     (hreach : ∀ x, ∀ hx : T.Adj v x,
       (G.induce ({v} : Set V)ᶜ).Reachable ⟨x,by simpa using hx.ne.symm⟩
@@ -404,22 +404,22 @@ private theorem connected_after_delete (hTG : T ≤ G) (hT : T.Connected) {v a :
   refine ⟨⟨a,by simpa using ha⟩,?_⟩
   intro x
   have hx : x.val ≠ v := x.2
-  obtain ⟨y,hy,hxy⟩ := tree_neighbor_after_delete hTG hT hx
+  obtain ⟨y,hy,hxy⟩ := q5 hTG hT hx
   exact (hxy.trans (hreach y hy)).symm
 
 variable [DecidableRel T.Adj]
 
-def leaves (T : SimpleGraph V) [DecidableRel T.Adj] : Finset V :=
+def q76 (T : SimpleGraph V) [DecidableRel T.Adj] : Finset V :=
   univ.filter fun v => T.degree v = 1
 
-def branches (T : SimpleGraph V) [DecidableRel T.Adj] : Finset V :=
+def q68 (T : SimpleGraph V) [DecidableRel T.Adj] : Finset V :=
   univ.filter fun v => 3 ≤ T.degree v
 
-def special (T : SimpleGraph V) [DecidableRel T.Adj] (c : Finset V) : Finset V :=
-  (c \ leaves T) ∪ branches T
+def q75 (T : SimpleGraph V) [DecidableRel T.Adj] (c : Finset V) : Finset V :=
+  (c \ q76 T) ∪ q68 T
 
-theorem leaves_subset (hTG : T ≤ G) (hT : T.IsTree) {c : Finset V}
-    (hmin : DeletionMinimal G c) : leaves T ⊆ c := by
+theorem q45 (hTG : T ≤ G) (hT : T.IsTree) {c : Finset V}
+    (hmin : q34 G c) : q76 T ⊆ c := by
   intro v hv
   by_contra hnot
   have hd : T.degree v = 1 := (mem_filter.mp hv).2
@@ -429,8 +429,8 @@ theorem leaves_subset (hTG : T ≤ G) (hT : T.IsTree) {c : Finset V}
   exact hTG hab
 
 omit [DecidableEq V] in
-private theorem sum_excess [Nontrivial V] (hT : T.IsTree) :
-    (∑ v : V, (T.degree v-2)) + 2 = (leaves T).card := by
+private theorem q61 [Nontrivial V] (hT : T.IsTree) :
+    (∑ v : V, (T.degree v-2)) + 2 = (q76 T).card := by
   have hpos (v : V) : 0 < T.degree v := hT.connected.preconnected.degree_pos_of_nontrivial v
   have hpt (v : V) :
       T.degree v + (if T.degree v=1 then 1 else 0) = 2+(T.degree v-2) := by
@@ -438,64 +438,64 @@ private theorem sum_excess [Nontrivial V] (hT : T.IsTree) :
     split <;> omega
   have hh := Finset.sum_congr rfl (fun v (_ : v ∈ (univ : Finset V)) => hpt v)
   simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,← Finset.card_filter] at hh
-  change (∑ v : V, T.degree v) + (leaves T).card =
+  change (∑ v : V, T.degree v) + (q76 T).card =
     Fintype.card V * 2 + ∑ v : V, (T.degree v-2) at hh
   have hsum := T.sum_degrees_eq_twice_card_edges
   have ht := hT.card_edgeFinset
   omega
 
 omit [DecidableEq V] in
-private theorem card_branches_le_excess :
-    (branches T).card ≤ ∑ v : V, (T.degree v-2) := by
-  rw [branches,Finset.card_filter]
+private theorem q8 :
+    (q68 T).card ≤ ∑ v : V, (T.degree v-2) := by
+  rw [q68,Finset.card_filter]
   exact Finset.sum_le_sum fun v _ => by split <;> omega
 
-theorem special_card_le_two [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree) {c : Finset V}
-    (hc : c.card = 4) (hmin : DeletionMinimal G c) :
-    (special T c).card ≤ 2 := by
-  have hl := card_sdiff_add_card_eq_card (leaves_subset hTG hT hmin)
-  have hd := card_branches_le_excess (T := T)
-  have he := sum_excess hT
+theorem q18 [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree) {c : Finset V}
+    (hc : c.card = 4) (hmin : q34 G c) :
+    (q75 T c).card ≤ 2 := by
+  have hl := card_sdiff_add_card_eq_card (q45 hTG hT hmin)
+  have hd := q8 (T := T)
+  have he := q61 hT
   exact (Finset.card_union_le _ _).trans (by omega)
 
-private theorem degree_three_of_two_branches [Nontrivial V] (hTG : T ≤ G)
-    (hT : T.IsTree) {c : Finset V} (hc : c.card=4) (hmin : DeletionMinimal G c)
+private theorem q0 [Nontrivial V] (hTG : T ≤ G)
+    (hT : T.IsTree) {c : Finset V} (hc : c.card=4) (hmin : q34 G c)
     {u v : V} (hne : u ≠ v) (hu : 3 ≤ T.degree u) (hv : 3 ≤ T.degree v) :
     T.degree u=3 ∧ u ∉ c := by
-  have hL := leaves_subset hTG hT hmin
+  have hL := q45 hTG hT hmin
   have hcard := card_le_card hL
-  have hs := sum_excess hT
+  have hs := q61 hT
   have hb : (T.degree u-2)+(T.degree v-2) ≤ ∑ x : V, (T.degree x-2) := by
     have hle : ({u,v} : Finset V) ⊆ univ := subset_univ _
     have hh := Finset.sum_le_sum_of_subset_of_nonneg hle
       (f := fun x => T.degree x-2) (fun x _ _ => Nat.zero_le _)
     simpa [Finset.sum_insert,hne] using hh
-  have hl : (leaves T).card=c.card := by omega
-  have he : leaves T=c := Finset.eq_of_subset_of_card_le hL hl.ge
+  have hl : (q76 T).card=c.card := by omega
+  have he : q76 T=c := Finset.eq_of_subset_of_card_le hL hl.ge
   refine ⟨by omega,?_⟩
   intro hm
-  rw [← he, leaves,mem_filter] at hm
+  rw [← he, q76,mem_filter] at hm
   omega
 
 omit [Fintype V] [DecidableEq V] [DecidableRel T.Adj] in
-private theorem path_pos_injective {a b : V} {p : T.Walk a b} (hp : p.IsPath)
+private theorem q23 {a b : V} {p : T.Walk a b} (hp : p.IsPath)
     {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length)
     (h : p.getVert i = p.getVert j) : i=j := by
   rw [p.getVert_eq_support_getElem hi,p.getVert_eq_support_getElem hj] at h
   exact hp.support_nodup.getElem_inj_iff.mp h
 
 omit [Fintype V] [DecidableEq V] [DecidableRel T.Adj] in
-private theorem notMem_support_take_of_sep {a b : V} {p : T.Walk a b} (hp : p.IsPath)
+private theorem q4 {a b : V} {p : T.Walk a b} (hp : p.IsPath)
     {i k : ℕ} (hi : i ≤ p.length) (hk : k < i) :
     p.getVert i ∉ (p.take k).support := by
   intro hm
   obtain ⟨j,hj,hjv⟩ := List.getElem_of_mem hm
   rw [Walk.support_getElem_eq_getVert,Walk.take_getVert] at hjv
-  have he := path_pos_injective hp (by omega : min k j ≤ p.length) hi hjv
+  have he := q23 hp (by omega : min k j ≤ p.length) hi hjv
   omega
 
 omit [Fintype V] [DecidableEq V] [DecidableRel T.Adj] in
-private theorem notMem_support_drop_of_sep {a b : V} {p : T.Walk a b} (hp : p.IsPath)
+private theorem q3 {a b : V} {p : T.Walk a b} (hp : p.IsPath)
     {i k : ℕ} (hi : i < k) (hk : k ≤ p.length) :
     p.getVert i ∉ (p.drop k).support := by
   intro hm
@@ -504,13 +504,13 @@ private theorem notMem_support_drop_of_sep {a b : V} {p : T.Walk a b} (hp : p.Is
     rw [Walk.length_support,p.drop_length] at hj
     omega
   rw [Walk.support_getElem_eq_getVert,Walk.drop_getVert] at hjv
-  have he := path_pos_injective hp (by omega : k+j ≤ p.length) (hi.le.trans hk) hjv
+  have he := q23 hp (by omega : k+j ≤ p.length) (hi.le.trans hk) hjv
   omega
 
-private theorem inside_chord_path_special (hTG : T ≤ G) (hT : T.IsTree)
-    {c : Finset V} (hmin : DeletionMinimal G c) {a b : V} (he : G.Adj a b)
+private theorem q7 (hTG : T ≤ G) (hT : T.IsTree)
+    {c : Finset V} (hmin : q34 G c) {a b : V} (he : G.Adj a b)
     {p : T.Walk a b} (hp : p.IsPath) {i : ℕ} (hi : 0 < i) (hj : i < p.length) :
-    p.getVert i ∈ special T c := by
+    p.getVert i ∈ q75 T c := by
   let x := p.getVert (i-1)
   let v := p.getVert i
   let y := p.getVert (i+1)
@@ -521,7 +521,7 @@ private theorem inside_chord_path_special (hTG : T ≤ G) (hT : T.IsTree)
   have hT₂ : T.Adj v y := p.adj_getVert_succ hj
   have hxy : x ≠ y := by
     intro hh
-    have hpos := path_pos_injective hp (by omega : i-1 ≤ p.length) (by omega : i+1 ≤ p.length) hh
+    have hpos := q23 hp (by omega : i-1 ≤ p.length) (by omega : i+1 ≤ p.length) hh
     omega
   have hsub : ({x,y} : Finset V) ⊆ T.neighborFinset v := by
     intro w hw
@@ -533,7 +533,7 @@ private theorem inside_chord_path_special (hTG : T ≤ G) (hT : T.IsTree)
     have hb := card_le_card hsub
     rw [Finset.card_pair hxy] at hb
     exact hb
-  change v ∈ special T c
+  change v ∈ q75 T c
   by_cases hterm : v ∈ c
   · exact mem_union_left _ (mem_sdiff.mpr ⟨hterm,fun hm => by
       have hd : T.degree v = 1 := (mem_filter.mp hm).2
@@ -549,53 +549,53 @@ private theorem inside_chord_path_special (hTG : T ≤ G) (hT : T.IsTree)
   let β := (p.drop (i+1)).reverse.map (Hom.ofLE hTG)
   let q : G.Walk x y := α.append ((Walk.cons he Walk.nil).append β)
   have hα : v ∉ α.support := by
-    simpa [α,Hom.ofLE] using notMem_support_take_of_sep hp hj.le (show i-1 < i by omega)
+    simpa [α,Hom.ofLE] using q4 hp hj.le (show i-1 < i by omega)
   have hβ : v ∉ β.support := by
-    simpa [β,Hom.ofLE] using notMem_support_drop_of_sep hp (show i < i+1 by omega) (show i+1 ≤ p.length by omega)
+    simpa [β,Hom.ofLE] using q3 hp (show i < i+1 by omega) (show i+1 ≤ p.length by omega)
   have ha : a ≠ v := by
     intro h
     have h' : p.getVert 0 = p.getVert i := by simpa [v] using h
-    have hh := path_pos_injective hp (Nat.zero_le _) hj.le h'
+    have hh := q23 hp (Nat.zero_le _) hj.le h'
     omega
   have hq : v ∉ q.support := by
     simp [q,Walk.mem_support_append_iff,hα,hβ,ha.symm]
-  apply hmin v hterm (connected_after_delete hTG hT.connected hT₂.ne.symm ?_)
+  apply hmin v hterm (q10 hTG hT.connected hT₂.ne.symm ?_)
   intro w hw
   have hmem : w ∈ T.neighborFinset v := (T.mem_neighborFinset v w).mpr hw
   rw [ht,mem_insert,mem_singleton] at hmem
   rcases hmem with rfl | rfl
-  · exact reachable_without hT₁.ne.symm hT₂.ne.symm q hq
+  · exact q29 hT₁.ne.symm hT₂.ne.symm q hq
   · exact SimpleGraph.Reachable.refl _
 
 variable [DecidableRel G.Adj]
 
-private def ChordAt (T : SimpleGraph V) (x y a b : V) : Prop :=
+private def q71 (T : SimpleGraph V) (x y a b : V) : Prop :=
   T.Adj a x ∧ T.Adj x y ∧ T.Adj y b ∧ a ≠ y ∧ b ≠ x
 
 omit [Fintype V] [DecidableEq V] [DecidableRel T.Adj] in
-private theorem ChordAt.reverse {x y a b : V} (h : ChordAt T x y a b) :
-    ChordAt T y x b a :=
+private theorem q71.reverse {x y a b : V} (h : q71 T x y a b) :
+    q71 T y x b a :=
   ⟨h.2.2.1.symm,h.2.1.symm,h.1.symm,h.2.2.2.2,h.2.2.2.1⟩
 
 omit [DecidableRel G.Adj] in
-private theorem chord_has_two_middle [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree)
-    {c : Finset V} (hc : c.card=4) (hmin : DeletionMinimal G c)
+private theorem q12 [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree)
+    {c : Finset V} (hc : c.card=4) (hmin : q34 G c)
     (htri : ∀ a b d, G.Adj a b → G.Adj b d → ¬ G.Adj a d)
     {a b : V} (hab : G.Adj a b) (hn : ¬ T.Adj a b) :
-    ∃ x, ∃ y, x ∈ special T c ∧ y ∈ special T c ∧ ChordAt T x y a b := by
+    ∃ x, ∃ y, x ∈ q75 T c ∧ y ∈ q75 T c ∧ q71 T x y a b := by
   obtain ⟨p,hp⟩ := hT.connected.exists_isPath a b
-  have hmm (i : ℕ) (hi : i ∈ Ico 1 p.length) : p.getVert i ∈ special T c := by
+  have hmm (i : ℕ) (hi : i ∈ Ico 1 p.length) : p.getVert i ∈ q75 T c := by
     rw [mem_Ico] at hi
-    exact inside_chord_path_special hTG hT hmin hab hp (show 0 < i from hi.1) hi.2
-  have hsub : (Ico 1 p.length).image p.getVert ⊆ special T c := by
+    exact q7 hTG hT hmin hab hp (show 0 < i from hi.1) hi.2
+  have hsub : (Ico 1 p.length).image p.getVert ⊆ q75 T c := by
     intro v hv
     obtain ⟨i,hi,rfl⟩ := mem_image.mp hv
     exact hmm i hi
   have he : ((Ico 1 p.length).image p.getVert).card = p.length-1 := by
     rw [Finset.card_image_of_injOn, Nat.card_Ico]
     intro i hi j hj hh
-    exact path_pos_injective hp (mem_Ico.mp hi).2.le (mem_Ico.mp hj).2.le hh
-  have hl := (card_le_card hsub).trans (special_card_le_two hTG hT hc hmin)
+    exact q23 hp (mem_Ico.mp hi).2.le (mem_Ico.mp hj).2.le hh
+  have hl := (card_le_card hsub).trans (q18 hTG hT hc hmin)
   rw [he] at hl
   have hlen : p.length=3 := by
     by_contra! hh
@@ -624,19 +624,19 @@ private theorem chord_has_two_middle [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTr
   have hy : T.Adj y b := eb ▸ p.adj_getVert_succ (i:=2) (by omega)
   refine ⟨ha,hx,hy,?_,?_⟩
   · intro hn
-    have he := path_pos_injective hp (i:=0) (j:=2) (by omega) (by omega) (ea.trans hn)
+    have he := q23 hp (i:=0) (j:=2) (by omega) (by omega) (ea.trans hn)
     omega
   · intro hn
-    have he := path_pos_injective hp (i:=3) (j:=1) (by omega) (by omega) (eb.trans hn)
+    have he := q23 hp (i:=3) (j:=1) (by omega) (by omega) (eb.trans hn)
     omega
 
 /-- Distinct vertices have at most two common neighbors. -/
-def TwoCommon (G : SimpleGraph V) : Prop :=
+def q62 (G : SimpleGraph V) : Prop :=
   ∀ u v a b c, u ≠ v →
     G.Adj u a → G.Adj v a → G.Adj u b → G.Adj v b → G.Adj u c → G.Adj v c →
       a=b ∨ a=c ∨ b=c
 
-private theorem three_neighbors {x a b d : V}
+private theorem q40 {x a b d : V}
     (ha : T.Adj x a) (hb : T.Adj x b) (hd : T.Adj x d)
     (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d) :
     3 ≤ T.degree x ∧ (T.degree x=3 → T.neighborFinset x = {a,b,d}) := by
@@ -657,10 +657,10 @@ private theorem three_neighbors {x a b d : V}
     rw [hcard,←SimpleGraph.degree,h])).symm⟩
 
 omit [DecidableRel G.Adj] in
-private theorem two_same_middle [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree)
-    {terminals : Finset V} (hc : terminals.card=4) (hmin : DeletionMinimal G terminals)
-    (hcommon : TwoCommon G) {x y a b d e : V}
-    (h₁ : ChordAt T x y a b) (h₂ : ChordAt T x y d e)
+private theorem q41 [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree)
+    {terminals : Finset V} (hc : terminals.card=4) (hmin : q34 G terminals)
+    (hcommon : q62 G) {x y a b d e : V}
+    (h₁ : q71 T x y a b) (h₂ : q71 T x y d e)
     (hab : G.Adj a b) (hde : G.Adj d e) :
     a=d ∧ b=e := by
   by_contra h
@@ -682,29 +682,29 @@ private theorem two_same_middle [Nontrivial V] (hTG : T ≤ G) (hT : T.IsTree)
     · exact hay h'.symm
     · exact hdy h'.symm
     · exact hade h'
-  obtain ⟨hxx,hnbr⟩ := three_neighbors ha.symm hd.symm hxy hade hay hdy
-  obtain ⟨hyy,_⟩ := three_neighbors hb he hxy.symm hbee hbx hex
-  obtain ⟨hexact,hx⟩ := degree_three_of_two_branches hTG hT hc hmin hxy.ne hxx hyy
-  apply hmin x hx (connected_after_delete hTG hT.connected hxy.ne.symm ?_)
+  obtain ⟨hxx,hnbr⟩ := q40 ha.symm hd.symm hxy hade hay hdy
+  obtain ⟨hyy,_⟩ := q40 hb he hxy.symm hbee hbx hex
+  obtain ⟨hexact,hx⟩ := q0 hTG hT hc hmin hxy.ne hxx hyy
+  apply hmin x hx (q10 hTG hT.connected hxy.ne.symm ?_)
   intro z hz
   have hm : z ∈ T.neighborFinset x := (T.mem_neighborFinset x z).mpr hz
   rw [hnbr hexact,mem_insert,mem_insert,mem_singleton] at hm
   rcases hm with hza|hzd|hzy
   · subst z
     let p : G.Walk a y := Walk.cons hab (Walk.cons (hTG hb.symm) Walk.nil)
-    exact reachable_without ha.ne hxy.ne.symm p
+    exact q29 ha.ne hxy.ne.symm p
       (by simp [p,ha.ne.symm,hbx.symm,hxy.ne])
   · subst z
     let p : G.Walk d y := Walk.cons hde (Walk.cons (hTG he.symm) Walk.nil)
-    exact reachable_without hd.ne hxy.ne.symm p
+    exact q29 hd.ne hxy.ne.symm p
       (by simp [p,hd.ne.symm,hex.symm,hxy.ne])
   · subst z
     exact SimpleGraph.Reachable.refl _
 
-theorem edges_le_vertices_of_minimal [Nontrivial V] (hG : G.Connected)
-    {c : Finset V} (hc : c.card=4) (hmin : DeletionMinimal G c)
+theorem q1 [Nontrivial V] (hG : G.Connected)
+    {c : Finset V} (hc : c.card=4) (hmin : q34 G c)
     (htri : ∀ a b d, G.Adj a b → G.Adj b d → ¬ G.Adj a d)
-    (hcommon : TwoCommon G) :
+    (hcommon : q62 G) :
     G.edgeFinset.card ≤ Fintype.card V := by
   classical
   obtain ⟨T,hTG,hT⟩ := hG.exists_isTree_le
@@ -721,10 +721,10 @@ theorem edges_le_vertices_of_minimal [Nontrivial V] (hG : G.Connected)
     have hde : G.Adj d e := mem_edgeFinset.mp (mem_sdiff.mp h₂).1
     have hnab : ¬ T.Adj a b := fun h => (mem_sdiff.mp h₁).2 (mem_edgeFinset.mpr h)
     have hnde : ¬ T.Adj d e := fun h => (mem_sdiff.mp h₂).2 (mem_edgeFinset.mpr h)
-    obtain ⟨x,y,hx,hy,hxy⟩ := chord_has_two_middle hTG hT hc hmin htri hab hnab
-    obtain ⟨u,v,hu,hv,huv⟩ := chord_has_two_middle hTG hT hc hmin htri hde hnde
-    have hs : special T c={x,y} := by
-      have hsub : ({x,y} : Finset V) ⊆ special T c := by
+    obtain ⟨x,y,hx,hy,hxy⟩ := q12 hTG hT hc hmin htri hab hnab
+    obtain ⟨u,v,hu,hv,huv⟩ := q12 hTG hT hc hmin htri hde hnde
+    have hs : q75 T c={x,y} := by
+      have hsub : ({x,y} : Finset V) ⊆ q75 T c := by
         intro z hz
         simp only [mem_insert,mem_singleton] at hz
         rcases hz with hz|hz
@@ -732,13 +732,13 @@ theorem edges_le_vertices_of_minimal [Nontrivial V] (hG : G.Connected)
         · exact hz.symm ▸ hy
       apply (Finset.eq_of_subset_of_card_le hsub ?_).symm
       rw [card_pair hxy.2.1.ne]
-      exact special_card_le_two hTG hT hc hmin
+      exact q18 hTG hT hc hmin
     rw [hs,mem_insert,mem_singleton] at hu hv
     rcases hu with rfl|rfl <;> rcases hv with rfl|rfl
     · exact (huv.2.1.ne rfl).elim
-    · obtain ⟨rfl,rfl⟩ := two_same_middle hTG hT hc hmin hcommon hxy huv hab hde
+    · obtain ⟨rfl,rfl⟩ := q41 hTG hT hc hmin hcommon hxy huv hab hde
       rfl
-    · obtain ⟨rfl,rfl⟩ := two_same_middle hTG hT hc hmin hcommon hxy huv.reverse hab hde.symm
+    · obtain ⟨rfl,rfl⟩ := q41 hTG hT hc hmin hcommon hxy huv.reverse hab hde.symm
       exact Sym2.eq_swap
     · exact (huv.2.1.ne rfl).elim
   have hcount := card_sdiff_add_card_eq_card hsubset
@@ -751,25 +751,25 @@ namespace A335753
 
 open SimpleGraph Finset
 
-def cellVal {n : ℕ} (p : Cell n) : ℕ × ℕ :=
+def q72 {n : ℕ} (p : q78 n) : ℕ × ℕ :=
   (p.1.val,p.2.val)
 
-theorem cellVal_injective (n : ℕ) : Function.Injective (@cellVal n) := by
+theorem q24 (n : ℕ) : Function.Injective (@q72 n) := by
   intro p q h
   exact Prod.ext (Fin.ext (congrArg Prod.fst h)) (Fin.ext (congrArg Prod.snd h))
 
-theorem grid_adj_cases {n : ℕ} {p q : Cell n} :
-    (grid n).Adj p q ↔
+theorem q43 {n : ℕ} {p q : q78 n} :
+    (q79 n).Adj p q ↔
       (p.1=q.1 ∧ (p.2.val+1=q.2.val ∨ q.2.val+1=p.2.val)) ∨
       (p.2=q.2 ∧ (p.1.val+1=q.1.val ∨ q.1.val+1=p.1.val)) := by
-  simp only [grid,SimpleGraph.boxProd_adj,SimpleGraph.pathGraph_adj]
+  simp only [q79,SimpleGraph.boxProd_adj,SimpleGraph.pathGraph_adj]
   tauto
 
-theorem grid_trianglefree (n : ℕ) (p q r : Cell n) :
-    (grid n).Adj p q → (grid n).Adj q r → ¬ (grid n).Adj p r := by
-  have odd_step (a b : Cell n) (h : (grid n).Adj a b) :
+theorem q26 (n : ℕ) (p q r : q78 n) :
+    (q79 n).Adj p q → (q79 n).Adj q r → ¬ (q79 n).Adj p r := by
+  have odd_step (a b : q78 n) (h : (q79 n).Adj a b) :
       (a.1.val+a.2.val)%2 ≠ (b.1.val+b.2.val)%2 := by
-    rw [grid_adj_cases] at h
+    rw [q43] at h
     rcases h with ⟨he,h'|h'⟩|⟨he,h'|h'⟩
     all_goals have hh := congrArg Fin.val he
     all_goals omega
@@ -779,11 +779,11 @@ theorem grid_trianglefree (n : ℕ) (p q r : Cell n) :
   have hr' := odd_step _ _ hr
   omega
 
-private theorem common_same_first {n : ℕ} {u v w : Cell n}
+private theorem q25 {n : ℕ} {u v w : q78 n}
     (huv : u.1=v.1) (hne : u.2 ≠ v.2)
-    (hu : (grid n).Adj u w) (hv : (grid n).Adj v w) :
+    (hu : (q79 n).Adj u w) (hv : (q79 n).Adj v w) :
     w.1=u.1 ∧ 2*w.2.val = u.2.val+v.2.val := by
-  rw [grid_adj_cases] at hu hv
+  rw [q43] at hu hv
   have hn : u.2.val ≠ v.2.val := fun h => hne (Fin.ext h)
   rcases hu with ⟨hex,hu|hu⟩|⟨hey,hu|hu⟩ <;>
     rcases hv with ⟨hfx,hv|hv⟩|⟨hfy,hv|hv⟩
@@ -793,67 +793,67 @@ private theorem common_same_first {n : ℕ} {u v w : Cell n}
       omega
     | exact (hne (hey.trans hfy.symm)).elim
 
-private theorem grid_swap {n : ℕ} {u v : Cell n} :
-    (grid n).Adj (u.2,u.1) (v.2,v.1) ↔ (grid n).Adj u v := by
-  simp only [grid_adj_cases]
+private theorem q63 {n : ℕ} {u v : q78 n} :
+    (q79 n).Adj (u.2,u.1) (v.2,v.1) ↔ (q79 n).Adj u v := by
+  simp only [q43]
   exact or_comm
 
-private theorem common_diff_coords {n : ℕ} {u v w : Cell n}
+private theorem q20 {n : ℕ} {u v w : q78 n}
     (hx : u.1 ≠ v.1) (hy : u.2 ≠ v.2)
-    (hu : (grid n).Adj u w) (hv : (grid n).Adj v w) :
+    (hu : (q79 n).Adj u w) (hv : (q79 n).Adj v w) :
     w=(u.1,v.2) ∨ w=(v.1,u.2) := by
-  rw [grid_adj_cases] at hu hv
+  rw [q43] at hu hv
   rcases hu with ⟨hu,_⟩|⟨hu,_⟩ <;> rcases hv with ⟨hv,_⟩|⟨hv,_⟩
   · exact (hx (hu.trans hv.symm)).elim
   · exact Or.inl (Prod.ext hu.symm hv.symm)
   · exact Or.inr (Prod.ext hv.symm hu.symm)
   · exact (hy (hu.trans hv.symm)).elim
 
-theorem grid_twoCommon (n : ℕ) : ∀ u v a b c : Cell n, u ≠ v →
-    (grid n).Adj u a → (grid n).Adj v a → (grid n).Adj u b → (grid n).Adj v b →
-    (grid n).Adj u c → (grid n).Adj v c → a = b ∨ a = c ∨ b = c := by
+theorem q44 (n : ℕ) : ∀ u v a b c : q78 n, u ≠ v →
+    (q79 n).Adj u a → (q79 n).Adj v a → (q79 n).Adj u b → (q79 n).Adj v b →
+    (q79 n).Adj u c → (q79 n).Adj v c → a = b ∨ a = c ∨ b = c := by
   intro u v a b c hne hua hva hub hvb huc hvc
   by_cases hx : u.1=v.1
   · have hy : u.2 ≠ v.2 := fun h => hne (Prod.ext hx h)
-    have ⟨ha,ha'⟩ := common_same_first hx hy hua hva
-    have ⟨hb,hb'⟩ := common_same_first hx hy hub hvb
+    have ⟨ha,ha'⟩ := q25 hx hy hua hva
+    have ⟨hb,hb'⟩ := q25 hx hy hub hvb
     exact Or.inl (Prod.ext (ha.trans hb.symm) (Fin.ext (by omega)))
   by_cases hy : u.2=v.2
-  · have ⟨ha,ha'⟩ := common_same_first
+  · have ⟨ha,ha'⟩ := q25
       (u:=(u.2,u.1)) (v:=(v.2,v.1)) (w:=(a.2,a.1)) hy hx
-      (grid_swap.mpr hua) (grid_swap.mpr hva)
-    have ⟨hb,hb'⟩ := common_same_first
+      (q63.mpr hua) (q63.mpr hva)
+    have ⟨hb,hb'⟩ := q25
       (u:=(u.2,u.1)) (v:=(v.2,v.1)) (w:=(b.2,b.1)) hy hx
-      (grid_swap.mpr hub) (grid_swap.mpr hvb)
+      (q63.mpr hub) (q63.mpr hvb)
     change 2*a.1.val = u.1.val+v.1.val at ha'
     change 2*b.1.val = u.1.val+v.1.val at hb'
     exact Or.inl (Prod.ext (Fin.ext (by omega)) (ha.trans hb.symm))
-  rcases common_diff_coords hx hy hua hva with ha|ha <;>
-    rcases common_diff_coords hx hy hub hvb with hb|hb <;>
-    rcases common_diff_coords hx hy huc hvc with hc|hc <;>
+  rcases q20 hx hy hua hva with ha|ha <;>
+    rcases q20 hx hy hub hvb with hb|hb <;>
+    rcases q20 hx hy huc hvc with hc|hc <;>
     first
     | exact Or.inl (ha.trans hb.symm)
     | exact Or.inr (Or.inl (ha.trans hc.symm))
     | exact Or.inr (Or.inr (hb.trans hc.symm))
 
-def cornerCells (n : ℕ) (hn : 0 < n) : List (Cell n) :=
+def q55 (n : ℕ) (hn : 0 < n) : List (q78 n) :=
   let a : Fin n := ⟨0,hn⟩
   let b : Fin n := ⟨n-1,by omega⟩
   [(a,a),(a,b),(b,a),(b,b)]
 
-def terminalSet (n : ℕ) (hn : 0 < n) : Finset (Cell n) :=
-  (cornerCells n hn).toFinset
+def q58 (n : ℕ) (hn : 0 < n) : Finset (q78 n) :=
+  (q55 n hn).toFinset
 
-theorem terminalSet_card (n : ℕ) (hn : 2 ≤ n) :
-    (terminalSet n (by omega)).card=4 := by
+theorem q33 (n : ℕ) (hn : 2 ≤ n) :
+    (q58 n (by omega)).card=4 := by
   have h : (⟨0,by omega⟩ : Fin n) ≠ ⟨n-1,by omega⟩ := by
     intro e
     have he := congrArg Fin.val e
     change 0=n-1 at he
     omega
-  have hn : (cornerCells n (by omega)).Nodup := by
-    simp [cornerCells,h,Ne.symm h]
-  rw [terminalSet,List.toFinset_card_of_nodup hn]
+  have hn : (q55 n (by omega)).Nodup := by
+    simp [q55,h,Ne.symm h]
+  rw [q58,List.toFinset_card_of_nodup hn]
   rfl
 
 end A335753
@@ -862,69 +862,69 @@ namespace A335753
 
 open Finset
 
-local instance gridAdjDecidable (n : ℕ) : DecidableRel (grid n).Adj :=
-  fun _ _ => decidable_of_iff _ grid_adj_cases.symm
+local instance gridAdjDecidable (n : ℕ) : DecidableRel (q79 n).Adj :=
+  fun _ _ => decidable_of_iff _ q43.symm
 
-def GridTour {n : ℕ} (c S : Finset (Cell n)) (l : List (Cell n)) : Prop :=
-  (∃ u ∈ c, l.head?=some u) ∧ l.IsChain (grid n).Adj ∧
+def q66 {n : ℕ} (c S : Finset (q78 n)) (l : List (q78 n)) : Prop :=
+  (∃ u ∈ c, l.head?=some u) ∧ l.IsChain (q79 n).Adj ∧
     (∀ v ∈ l, v ∈ S) ∧ ∀ v ∈ c, v ∈ l
 
-private def option4 : Fin 4 → List (Cell 4) :=
+private def q73 : Fin 4 → List (q78 4) :=
   ![[(0,0), (0,1), (0,2), (0,3), (1,3), (2,3), (3,3), (3,2), (3,1), (3,0)],
     [(0,3), (1,3), (2,3), (3,3), (3,2), (3,1), (3,0), (2,0), (1,0), (0,0)],
     [(3,3), (3,2), (3,1), (3,0), (2,0), (1,0), (0,0), (0,1), (0,2), (0,3)],
     [(3,0), (2,0), (1,0), (0,0), (0,1), (0,2), (0,3), (1,3), (2,3), (3,3)]]
 
-private def option5 : List (Cell 5) :=
+private def q74 : List (q78 5) :=
   [(0,0), (0,1), (0,2), (0,3), (0,4), (1,4), (2,4), (3,4), (4,4), (4,3), (4,2), (4,1), (4,0)]
 
-private theorem option4_data : ∀ i : Fin 4,
-    (∃ v : Cell 4, v ∈ terminalSet 4 (by decide) ∧ (option4 i).head?=some v) ∧
-    (option4 i).IsChain (grid 4).Adj ∧
-    (∀ v : Cell 4, v ∈ option4 i → v ∈ boundary 4) ∧
-    (∀ v : Cell 4, v ∈ terminalSet 4 (by decide) → v ∈ option4 i) ∧
-    9*((option4 i).length-1) ≤ 10*4^2 := by decide
+private theorem q52 : ∀ i : Fin 4,
+    (∃ v : q78 4, v ∈ q58 4 (by decide) ∧ (q73 i).head?=some v) ∧
+    (q73 i).IsChain (q79 4).Adj ∧
+    (∀ v : q78 4, v ∈ q73 i → v ∈ q67 4) ∧
+    (∀ v : q78 4, v ∈ q58 4 (by decide) → v ∈ q73 i) ∧
+    9*((q73 i).length-1) ≤ 10*4^2 := by decide
 
-private theorem option4_omit : ∀ b : Cell 4,
-    b ∉ terminalSet 4 (by decide) → ∃ i : Fin 4, b ∉ option4 i := by decide
+private theorem q53 : ∀ b : q78 4,
+    b ∉ q58 4 (by decide) → ∃ i : Fin 4, b ∉ q73 i := by decide
 
-private theorem option5_data :
-    (∃ v : Cell 5, v ∈ terminalSet 5 (by decide) ∧ option5.head?=some v) ∧
-    option5.IsChain (grid 5).Adj ∧
-    (∀ v : Cell 5, v ∈ option5 → v ∈ boundary 5) ∧
-    (∀ v : Cell 5, v ∈ terminalSet 5 (by decide) → v ∈ option5) ∧
-    9*(option5.length-1) ≤ 10*5^2 := by decide
+private theorem q54 :
+    (∃ v : q78 5, v ∈ q58 5 (by decide) ∧ q74.head?=some v) ∧
+    q74.IsChain (q79 5).Adj ∧
+    (∀ v : q78 5, v ∈ q74 → v ∈ q67 5) ∧
+    (∀ v : q78 5, v ∈ q58 5 (by decide) → v ∈ q74) ∧
+    9*(q74.length-1) ≤ 10*5^2 := by decide
 
 /-- With only one possible noncorner hole, one of the four three-side paths is free. -/
-theorem perimeter4_tour (S : Finset (Cell 4)) (hS : terminalSet 4 (by decide) ⊆ S)
-    (hholes : (boundary 4 \ S).card ≤ 1) :
-    ∃ l : List (Cell 4), GridTour (terminalSet 4 (by decide)) S l ∧
+theorem q38 (S : Finset (q78 4)) (hS : q58 4 (by decide) ⊆ S)
+    (hholes : (q67 4 \ S).card ≤ 1) :
+    ∃ l : List (q78 4), q66 (q58 4 (by decide)) S l ∧
       9*(l.length-1) ≤ 10*4^2 := by
-  have hgood : ∃ i : Fin 4, ∀ p ∈ option4 i, p ∉ boundary 4 \ S := by
-    by_cases hh : (boundary 4 \ S).Nonempty
+  have hgood : ∃ i : Fin 4, ∀ p ∈ q73 i, p ∉ q67 4 \ S := by
+    by_cases hh : (q67 4 \ S).Nonempty
     · obtain ⟨b,hb⟩ := hh
-      have hb' : b ∉ terminalSet 4 (by decide) := fun h => (mem_sdiff.mp hb).2 (hS h)
-      obtain ⟨i,hi⟩ := option4_omit b hb'
+      have hb' : b ∉ q58 4 (by decide) := fun h => (mem_sdiff.mp hb).2 (hS h)
+      obtain ⟨i,hi⟩ := q53 b hb'
       refine ⟨i,fun p hp hp' => hi ?_⟩
       have he := Finset.card_le_one.mp hholes p hp' b hb
       exact he ▸ hp
     · exact ⟨0,fun p _ hp => hh ⟨p,hp⟩⟩
   obtain ⟨i,hi⟩ := hgood
-  obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := option4_data i
-  refine ⟨option4 i,⟨h₁,h₂,?_,h₄⟩,h₅⟩
+  obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := q52 i
+  refine ⟨q73 i,⟨h₁,h₂,?_,h₄⟩,h₅⟩
   intro p hp
   by_contra h
   exact hi p hp (mem_sdiff.mpr ⟨h₃ p hp,h⟩)
 
-theorem perimeter5_tour (S : Finset (Cell 5))
-    (hholes : (boundary 5 \ S).card = 0) :
-    ∃ l : List (Cell 5), GridTour (terminalSet 5 (by decide)) S l ∧
+theorem q39 (S : Finset (q78 5))
+    (hholes : (q67 5 \ S).card = 0) :
+    ∃ l : List (q78 5), q66 (q58 5 (by decide)) S l ∧
       9*(l.length-1) ≤ 10*5^2 := by
-  obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := option5_data
-  refine ⟨option5,⟨h₁,h₂,?_,h₄⟩,h₅⟩
+  obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := q54
+  refine ⟨q74,⟨h₁,h₂,?_,h₄⟩,h₅⟩
   intro p hp
   by_contra h
-  have hne : p ∈ boundary 5 \ S := mem_sdiff.mpr ⟨h₃ p hp,h⟩
+  have hne : p ∈ q67 5 \ S := mem_sdiff.mpr ⟨h₃ p hp,h⟩
   rw [card_eq_zero.mp hholes] at hne
   exact notMem_empty _ hne
 
@@ -935,35 +935,35 @@ namespace A335753
 open SimpleGraph Finset
 open OMA.S_oeis_a335753
 
-private theorem grid_adj_raw {n : ℕ} {a b : Cell n} :
-    (grid n).Adj a b ↔ Adj (cellVal a) (cellVal b) := by
-  rw [grid_adj_cases]
-  simp [OMA.S_oeis_a335753.Adj,cellVal,Fin.ext_iff]
+private theorem q51 {n : ℕ} {a b : q78 n} :
+    (q79 n).Adj a b ↔ Adj (q72 a) (q72 b) := by
+  rw [q43]
+  simp [OMA.S_oeis_a335753.Adj,q72,Fin.ext_iff]
 
-private theorem map_cornerCells (n : ℕ) (hn : 0 < n) :
-    (cornerCells n hn).map cellVal = corners n := rfl
+private theorem q37 (n : ℕ) (hn : 0 < n) :
+    (q55 n hn).map q72 = corners n := rfl
 
-private theorem cellVal_mem_corners {n : ℕ} {hn : 0 < n} {p : Cell n} :
-    cellVal p ∈ corners n ↔ p ∈ terminalSet n hn := by
-  rw [← map_cornerCells n hn,List.mem_map,terminalSet,List.mem_toFinset]
-  exact ⟨fun ⟨q,hq,h⟩ => (cellVal_injective n h) ▸ hq,fun h => ⟨p,h,rfl⟩⟩
+private theorem q16 {n : ℕ} {hn : 0 < n} {p : q78 n} :
+    q72 p ∈ corners n ↔ p ∈ q58 n hn := by
+  rw [← q37 n hn,List.mem_map,q58,List.mem_toFinset]
+  exact ⟨fun ⟨q,hq,h⟩ => (q24 n h) ▸ hq,fun h => ⟨p,h,rfl⟩⟩
 
-private def ofRaw {n : ℕ} (p : ℕ × ℕ) (hp : p.1 < n ∧ p.2 < n) : Cell n :=
+private def q77 {n : ℕ} (p : ℕ × ℕ) (hp : p.1 < n ∧ p.2 < n) : q78 n :=
   (⟨p.1,hp.1⟩, ⟨p.2,hp.2⟩)
 
-private theorem ofRaw_val {n : ℕ} (p : ℕ × ℕ) (hp : p.1 < n ∧ p.2 < n) :
-    cellVal (ofRaw p hp) = p := by cases p; rfl
+private theorem q64 {n : ℕ} (p : ℕ × ℕ) (hp : p.1 < n ∧ p.2 < n) :
+    q72 (q77 p hp) = p := by cases p; rfl
 
-noncomputable def openCells (n : ℕ) (E : Set (ℕ × ℕ)) : Finset (Cell n) := by
+noncomputable def q65 (n : ℕ) (E : Set (ℕ × ℕ)) : Finset (q78 n) := by
   classical
-  exact univ.filter fun p => cellVal p ∈ E
+  exact univ.filter fun p => q72 p ∈ E
 
-@[simp] private theorem mem_openCells {n : ℕ} {E : Set (ℕ × ℕ)} {p : Cell n} :
-    p ∈ openCells n E ↔ cellVal p ∈ E := by
+@[simp] private theorem q47 {n : ℕ} {E : Set (ℕ × ℕ)} {p : q78 n} :
+    p ∈ q65 n E ↔ q72 p ∈ E := by
   classical
-  simp [openCells]
+  simp [q65]
 
-private theorem induced_connected_of_walk {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private theorem q6 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {u v : V} (p : G.Walk u v) :
     (G.induce (p.support.toFinset : Set V)).Connected := by
   apply (connected_iff_exists_forall_reachable _).mpr
@@ -975,12 +975,12 @@ private theorem induced_connected_of_walk {V : Type} [DecidableEq V] {G : Simple
     fun x hx => List.mem_toFinset.mpr (p.support_takeUntil_subset_support hw' hx)
   exact (q.induce _ hq).reachable
 
-private theorem exists_connected_terminals (n : ℕ) (hn : 0 < n) (E : Set (ℕ × ℕ))
+private theorem q2 (n : ℕ) (hn : 0 < n) (E : Set (ℕ × ℕ))
     (hm : IsMaze n E) {l : List (ℕ × ℕ)} (hl : IsTour n E l) :
-    ∃ S : Finset (Cell n), S ⊆ openCells n E ∧ terminalSet n hn ⊆ S ∧
-      ((grid n).induce (S : Set (Cell n))).Connected := by
+    ∃ S : Finset (q78 n), S ⊆ q65 n E ∧ q58 n hn ⊆ S ∧
+      ((q79 n).induce (S : Set (q78 n))).Connected := by
   let h (x) (hx : x ∈ l) : x.1 < n ∧ x.2 < n := hm.1 _ (hl.2.2.1 _ hx)
-  let s : List (Cell n) := l.pmap ofRaw h
+  let s : List (q78 n) := l.pmap q77 h
   have hs : s ≠ [] := by
     obtain ⟨a,_,ha⟩ := hl.1
     have hnil : l ≠ [] := by rintro rfl; simp at ha
@@ -988,31 +988,31 @@ private theorem exists_connected_terminals (n : ℕ) (hn : 0 < n) (E : Set (ℕ 
     apply hnil
     apply List.length_eq_zero_iff.mp
     simpa [s] using congrArg List.length he
-  have hc : s.IsChain (grid n).Adj :=
-    List.isChain_pmap_of_isChain (fun a b ha hb hab => grid_adj_raw.mpr (by
-      rw [ofRaw_val,ofRaw_val]; exact hab)) hl.2.1 h
+  have hc : s.IsChain (q79 n).Adj :=
+    List.isChain_pmap_of_isChain (fun a b ha hb hab => q51.mpr (by
+      rw [q64,q64]; exact hab)) hl.2.1 h
   let p := Walk.ofSupport s hs hc
   have he : p.support=s := Walk.support_ofSupport hs hc
-  refine ⟨s.toFinset, ?_, ?_, he ▸ induced_connected_of_walk p⟩
+  refine ⟨s.toFinset, ?_, ?_, he ▸ q6 p⟩
   · intro a ha
     obtain ⟨q,hq,rfl⟩ := List.mem_pmap.mp (List.mem_toFinset.mp ha)
-    apply mem_openCells.mpr
-    rw [ofRaw_val]
+    apply q47.mpr
+    rw [q64]
     exact hl.2.2.1 q hq
   · intro a ha
-    have hh : cellVal a ∈ l := hl.2.2.2 _ (cellVal_mem_corners.mpr ha)
+    have hh : q72 a ∈ l := hl.2.2.2 _ (q16.mpr ha)
     apply List.mem_toFinset.mpr
-    exact List.mem_pmap.mpr ⟨cellVal a,hh,cellVal_injective n (ofRaw_val _ _)⟩
+    exact List.mem_pmap.mpr ⟨q72 a,hh,q24 n (q64 _ _)⟩
 
-private theorem minimum_connecting {n : ℕ} {S₀ c : Finset (Cell n)}
-    (hex : ∃ S : Finset (Cell n), S ⊆ S₀ ∧ c ⊆ S ∧
-      ((grid n).induce (S : Set (Cell n))).Connected) :
-    ∃ S : Finset (Cell n), S ⊆ S₀ ∧ c ⊆ S ∧ ((grid n).induce (S : Set (Cell n))).Connected ∧
-      ∀ U : Finset (Cell n), U ⊆ S₀ → c ⊆ U → ((grid n).induce (U : Set (Cell n))).Connected →
+private theorem q22 {n : ℕ} {S₀ c : Finset (q78 n)}
+    (hex : ∃ S : Finset (q78 n), S ⊆ S₀ ∧ c ⊆ S ∧
+      ((q79 n).induce (S : Set (q78 n))).Connected) :
+    ∃ S : Finset (q78 n), S ⊆ S₀ ∧ c ⊆ S ∧ ((q79 n).induce (S : Set (q78 n))).Connected ∧
+      ∀ U : Finset (q78 n), U ⊆ S₀ → c ⊆ U → ((q79 n).induce (U : Set (q78 n))).Connected →
         S.card ≤ U.card := by
   classical
-  let P (k : ℕ) := ∃ S : Finset (Cell n), S.card=k ∧ S ⊆ S₀ ∧ c ⊆ S ∧
-    ((grid n).induce (S : Set (Cell n))).Connected
+  let P (k : ℕ) := ∃ S : Finset (q78 n), S.card=k ∧ S ⊆ S₀ ∧ c ⊆ S ∧
+    ((q79 n).induce (S : Set (q78 n))).Connected
   obtain ⟨S,hS,hc,hconn⟩ := hex
   have hP : ∃ k, P k := ⟨S.card,S,rfl,hS,hc,hconn⟩
   obtain ⟨U,hU,hu,hcu,hconn'⟩ := Nat.find_spec hP
@@ -1021,22 +1021,22 @@ private theorem minimum_connecting {n : ℕ} {S₀ c : Finset (Cell n)}
   rw [hU]
   exact Nat.find_min' hP ⟨W,rfl,hw,hcw,hconnW⟩
 
-private def liftTerminals {V : Type} {S c : Finset V} (h : c ⊆ S) : Finset ↥S :=
+private def q46 {V : Type} {S c : Finset V} (h : c ⊆ S) : Finset ↥S :=
   c.attach.map ⟨fun x : ↥c => (⟨x.val,h x.2⟩ : ↥S),
     fun _ _ he => Subtype.ext (congrArg (fun y : ↥S => y.val) he)⟩
 
-@[simp] private theorem card_liftTerminals {V : Type} {S c : Finset V} (h : c ⊆ S) :
-    (liftTerminals h).card=c.card := by simp [liftTerminals]
+@[simp] private theorem q19 {V : Type} {S c : Finset V} (h : c ⊆ S) :
+    (q46 h).card=c.card := by simp [q46]
 
-private theorem mem_liftTerminals {V : Type} {S c : Finset V} (h : c ⊆ S) (v : ↥S) :
-    v ∈ liftTerminals h ↔ v.val ∈ c := by
-  simp only [liftTerminals,mem_map,mem_attach,true_and]
+private theorem q28 {V : Type} {S c : Finset V} (h : c ⊆ S) (v : ↥S) :
+    v ∈ q46 h ↔ v.val ∈ c := by
+  simp only [q46,mem_map,mem_attach,true_and]
   exact ⟨fun ⟨x,hx⟩ => (congrArg (fun y : ↥S => y.val) hx) ▸ x.2,
     fun hx => ⟨⟨v.val,hx⟩,Subtype.ext rfl⟩⟩
 
-private def eraseIso {n : ℕ} (S : Finset (Cell n)) (v : ↥S) :
-    (((grid n).induce (S : Set (Cell n))).induce ({v} : Set ↥S)ᶜ) ≃g
-      ((grid n).induce ((S.erase v.val : Finset (Cell n)) : Set (Cell n))) where
+private def q69 {n : ℕ} (S : Finset (q78 n)) (v : ↥S) :
+    (((q79 n).induce (S : Set (q78 n))).induce ({v} : Set ↥S)ᶜ) ≃g
+      ((q79 n).induce ((S.erase v.val : Finset (q78 n)) : Set (q78 n))) where
   toEquiv := {
     toFun := fun p => ⟨p.val.val,mem_erase.mpr ⟨fun he => (show p.val ≠ v from p.2)
       (Subtype.ext he), p.val.2⟩⟩
@@ -1048,56 +1048,56 @@ private def eraseIso {n : ℕ} (S : Finset (Cell n)) (v : ↥S) :
     right_inv := fun p => Subtype.ext rfl }
   map_rel_iff' := Iff.rfl
 
-private theorem deletionMinimal_of_min {n : ℕ} {S S₀ c : Finset (Cell n)}
+private theorem q11 {n : ℕ} {S S₀ c : Finset (q78 n)}
     (hS : S ⊆ S₀) (hc : c ⊆ S)
-    (hmin : ∀ U : Finset (Cell n), U ⊆ S₀ → c ⊆ U → ((grid n).induce (U : Set (Cell n))).Connected →
+    (hmin : ∀ U : Finset (q78 n), U ⊆ S₀ → c ⊆ U → ((q79 n).induce (U : Set (q78 n))).Connected →
       S.card ≤ U.card) :
-    DeletionMinimal ((grid n).induce (S : Set (Cell n))) (liftTerminals hc) := by
+    q34 ((q79 n).induce (S : Set (q78 n))) (q46 hc) := by
   intro v hv hdel
-  have hvc : v.val ∉ c := fun h => hv ((mem_liftTerminals hc v).mpr h)
+  have hvc : v.val ∉ c := fun h => hv ((q28 hc v).mpr h)
   have hsub : c ⊆ S.erase v.val := by
     intro q hq
     exact mem_erase.mpr ⟨fun h => hvc (h ▸ hq), hc hq⟩
-  have hconn := (eraseIso S v).connected_iff.mp hdel
+  have hconn := (q69 S v).connected_iff.mp hdel
   exact (not_le_of_gt (card_erase_lt_of_mem v.2)) (hmin _ ((erase_subset _ _).trans hS) hsub hconn)
 
-private theorem induced_edge_upper {n : ℕ} {S S₀ c : Finset (Cell n)}
+private theorem q21 {n : ℕ} {S S₀ c : Finset (q78 n)}
     (hS : S ⊆ S₀) (hc : c ⊆ S) (hcard : c.card=4)
-    (hconn : ((grid n).induce (S : Set (Cell n))).Connected)
-    (hmin : ∀ U : Finset (Cell n), U ⊆ S₀ → c ⊆ U → ((grid n).induce (U : Set (Cell n))).Connected →
+    (hconn : ((q79 n).induce (S : Set (q78 n))).Connected)
+    (hmin : ∀ U : Finset (q78 n), U ⊆ S₀ → c ⊆ U → ((q79 n).induce (U : Set (q78 n))).Connected →
       S.card ≤ U.card) :
-    ((grid n).induce (S : Set (Cell n))).edgeSet.ncard ≤ S.card := by
+    ((q79 n).induce (S : Set (q78 n))).edgeSet.ncard ≤ S.card := by
   classical
   let : Nontrivial ↥S := Fintype.one_lt_card_iff_nontrivial.mp (by
     rw [Fintype.card_coe]
     have := card_le_card hc
     omega)
-  have hm := deletionMinimal_of_min hS hc hmin
+  have hm := q11 hS hc hmin
   have htri (a b d : ↥S) :
-      ((grid n).induce (S : Set (Cell n))).Adj a b →
-      ((grid n).induce (S : Set (Cell n))).Adj b d →
-      ¬ ((grid n).induce (S : Set (Cell n))).Adj a d :=
-    grid_trianglefree n a.val b.val d.val
-  have hcom : TwoCommon ((grid n).induce (S : Set (Cell n))) := by
+      ((q79 n).induce (S : Set (q78 n))).Adj a b →
+      ((q79 n).induce (S : Set (q78 n))).Adj b d →
+      ¬ ((q79 n).induce (S : Set (q78 n))).Adj a d :=
+    q26 n a.val b.val d.val
+  have hcom : q62 ((q79 n).induce (S : Set (q78 n))) := by
     intro a b x y z hab h₁ h₂ h₃ h₄ h₅ h₆
     have hne : a.val ≠ b.val := fun h => hab (Subtype.ext h)
-    rcases grid_twoCommon n a.val b.val x.val y.val z.val hne h₁ h₂ h₃ h₄ h₅ h₆ with h|h|h
+    rcases q44 n a.val b.val x.val y.val z.val hne h₁ h₂ h₃ h₄ h₅ h₆ with h|h|h
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Or.inl (Subtype.ext h))
     · exact Or.inr (Or.inr (Subtype.ext h))
   simpa only [SimpleGraph.edgeFinset_card,Set.fintypeCard_eq_ncard,Fintype.card_coe,Set.ncard_coe_finset] using
-    edges_le_vertices_of_minimal hconn
-    ((card_liftTerminals hc).trans hcard) hm htri hcom
+    q1 hconn
+    ((q19 hc).trans hcard) hm htri hcom
 
-private theorem grid_cover {n : ℕ} {S c : Finset (Cell n)} (hc : c ⊆ S) (hcard : c.card=4)
-    (hconn : ((grid n).induce (S : Set (Cell n))).Connected) :
-    ∃ l : List (Cell n), GridTour c S l ∧ 2*(l.length-1) ≤ 3*(S.card-1) := by
-  obtain ⟨u,hu,v,p,hcov,hlen⟩ := four_cover hconn (liftTerminals hc) ((card_liftTerminals hc).trans hcard)
-  let f : ((grid n).induce (S : Set (Cell n))) →g grid n :=
-    (SimpleGraph.Embedding.induce (S : Set (Cell n))).toHom
+private theorem q60 {n : ℕ} {S c : Finset (q78 n)} (hc : c ⊆ S) (hcard : c.card=4)
+    (hconn : ((q79 n).induce (S : Set (q78 n))).Connected) :
+    ∃ l : List (q78 n), q66 c S l ∧ 2*(l.length-1) ≤ 3*(S.card-1) := by
+  obtain ⟨u,hu,v,p,hcov,hlen⟩ := q59 hconn (q46 hc) ((q19 hc).trans hcard)
+  let f : ((q79 n).induce (S : Set (q78 n))) →g q79 n :=
+    (SimpleGraph.Embedding.induce (S : Set (q78 n))).toHom
   let w := p.map f
   have hsupport : w.support = p.support.map (fun x : ↥S => x.val) := Walk.support_map f p
-  refine ⟨w.support,⟨⟨u.val,(mem_liftTerminals hc u).mp hu,?_⟩,
+  refine ⟨w.support,⟨⟨u.val,(q28 hc u).mp hu,?_⟩,
     w.isChain_adj_support,?_,?_⟩,?_⟩
   · rw [List.head?_eq_some_head w.support_ne_nil, w.head_support]
     rfl
@@ -1106,55 +1106,55 @@ private theorem grid_cover {n : ℕ} {S c : Finset (Cell n)} (hc : c ⊆ S) (hca
     exact x.2
   · intro b hb
     rw [hsupport]
-    exact List.mem_map.mpr ⟨⟨b,hc hb⟩,hcov _ ((mem_liftTerminals _ _).mpr hb),rfl⟩
+    exact List.mem_map.mpr ⟨⟨b,hc hb⟩,hcov _ ((q28 _ _).mpr hb),rfl⟩
   · rw [Walk.length_support,Nat.add_sub_cancel,show w.length=p.length from Walk.length_map f p]
     simpa only [Set.fintypeCard_eq_ncard, Set.ncard_coe_finset] using hlen
 
-private theorem raw_tour {n : ℕ} {hn : 0 < n} {S : Finset (Cell n)} {E : Set (ℕ × ℕ)}
-    (hS : S ⊆ openCells n E) {l : List (Cell n)} (hl : GridTour (terminalSet n hn) S l) :
-    IsTour n E (l.map cellVal) := by
+private theorem q70 {n : ℕ} {hn : 0 < n} {S : Finset (q78 n)} {E : Set (ℕ × ℕ)}
+    (hS : S ⊆ q65 n E) {l : List (q78 n)} (hl : q66 (q58 n hn) S l) :
+    IsTour n E (l.map q72) := by
   refine ⟨?_,?_,?_,?_⟩
   · obtain ⟨u,hu,hh⟩ := hl.1
-    exact ⟨cellVal u,cellVal_mem_corners.mpr hu,by simp [hh]⟩
-  · exact List.isChain_map_of_isChain cellVal (fun _ _ h => grid_adj_raw.mp h) hl.2.1
+    exact ⟨q72 u,q16.mpr hu,by simp [hh]⟩
+  · exact List.isChain_map_of_isChain q72 (fun _ _ h => q51.mp h) hl.2.1
   · intro q hq
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hq
-    exact mem_openCells.mp (hS (hl.2.2.1 u hu))
+    exact q47.mp (hS (hl.2.2.1 u hu))
   · intro q hq
-    rw [← map_cornerCells n hn] at hq
+    rw [← q37 n hn] at hq
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hq
     exact List.mem_map.mpr ⟨u,hl.2.2.2 u (List.mem_toFinset.mpr hu),rfl⟩
 
-theorem maze_corner_bound
-    (edge_lower : ∀ (n : ℕ), 2 ≤ n → ∀ S : Finset (Cell n),
-      4*S.card + (boundary n \ S).card ≤
-        ((grid n).induce (S : Set (Cell n))).edgeSet.ncard + 2*n^2+2*n)
+theorem q27
+    (edge_lower : ∀ (n : ℕ), 2 ≤ n → ∀ S : Finset (q78 n),
+      4*S.card + (q67 n \ S).card ≤
+        ((q79 n).induce (S : Set (q78 n))).edgeSet.ncard + 2*n^2+2*n)
     (n : ℕ) (hn : 2 ≤ n) (E : Set (ℕ × ℕ)) (hm : IsMaze n E)
     (hex : ∃ l, IsTour n E l) :
     ∃ l, IsTour n E l ∧ 9*(l.length-1) ≤ 10*n^2 := by
   have hn' : 0 < n := by omega
   obtain ⟨initial,hi⟩ := hex
-  obtain ⟨S,hS,hc,hconn,hmin⟩ := minimum_connecting (exists_connected_terminals n hn' E hm hi)
+  obtain ⟨S,hS,hc,hconn,hmin⟩ := q22 (q2 n hn' E hm hi)
   have he := edge_lower n hn S
-  have hupper := induced_edge_upper hS hc (terminalSet_card n hn) hconn hmin
-  have hcard : 3*S.card + (boundary n \ S).card ≤ 2*n^2+2*n := by omega
-  obtain ⟨l,hl,hlen⟩ := grid_cover hc (terminalSet_card n hn) hconn
-  have finish (q : List (Cell n)) (hq : GridTour (terminalSet n hn') S q)
+  have hupper := q21 hS hc (q33 n hn) hconn hmin
+  have hcard : 3*S.card + (q67 n \ S).card ≤ 2*n^2+2*n := by omega
+  obtain ⟨l,hl,hlen⟩ := q60 hc (q33 n hn) hconn
+  have finish (q : List (q78 n)) (hq : q66 (q58 n hn') S q)
       (hb : 9*(q.length-1) ≤ 10*n^2) : ∃ l, IsTour n E l ∧ 9*(l.length-1) ≤ 10*n^2 :=
-    ⟨q.map cellVal,raw_tour hS hq,by simpa using hb⟩
+    ⟨q.map q72,q70 hS hq,by simpa using hb⟩
   by_cases h4 : n=4
   · subst n
     norm_num at hcard ⊢
     by_cases h12 : S.card ≤ 12
     · exact finish l hl (by omega)
-    · obtain ⟨q,hq,hb⟩ := perimeter4_tour S hc (by omega)
+    · obtain ⟨q,hq,hb⟩ := q38 S hc (by omega)
       exact finish q hq hb
   by_cases h5 : n=5
   · subst n
     norm_num at hcard ⊢
     by_cases h19 : S.card ≤ 19
     · exact finish l hl (by omega)
-    · obtain ⟨q,hq,hb⟩ := perimeter5_tour S (by omega)
+    · obtain ⟨q,hq,hb⟩ := q39 S (by omega)
       exact finish q hq hb
   apply finish l hl
   have hlc : l.length-1+2 ≤ n^2+n := by omega
@@ -1169,7 +1169,7 @@ theorem maze_corner_bound
 end A335753
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a335753.main := by
-  apply A335753.maze_corner_bound
+  apply A335753.q27
   intro n hn S
   simpa only [SimpleGraph.edgeFinset_card, Set.fintypeCard_eq_ncard] using
-    A335753.grid_induced_edge_bound n hn S
+    A335753.q9 n hn S
