@@ -3,7 +3,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { registerHooks } from "node:module";
 import { auditors, aiFlags, isAiFlag, reportedBy } from "../lib/auditcore.ts";
+
+let injectFlagOnConfirmed = null;
+registerHooks({
+  resolve(specifier, context, next) {
+    if (injectFlagOnConfirmed && specifier === "@/content/community_review.json") {
+      return { url: `stub:community-override-${injectFlagOnConfirmed}`, shortCircuit: true, format: "module" };
+    }
+    if (!specifier.startsWith("@/")) return next(specifier, context);
+    const json = specifier.endsWith(".json");
+    const result = next(new URL(`../${specifier.slice(2)}${json ? "" : ".ts"}`, import.meta.url).href, context);
+    return json ? { ...result, importAttributes: { type: "json" } } : result;
+  },
+  load(url, context, next) {
+    if (url.startsWith("stub:community-override-")) {
+      const id = url.slice("stub:community-override-".length);
+      return { source: `export default ${JSON.stringify({ flagged: { [id]: { reason: "synthetic flag" } } })};`, format: "module", shortCircuit: true };
+    }
+    return next(url, context);
+  },
+});
+const { outcomeOf, shownSolved, outcomeBadge, reviewOf } = await import("../lib/outcome.ts");
 
 const NIGHT = "Night audit of 29-30 Nov (AI reviewers; open to challenge, a maintainer can lift it): only N = 2, 3, 4.";
 const src = () => ({
@@ -67,4 +89,49 @@ test("the repository's own files parse and give a consistent count", () => {
   for (const r of rows) assert.equal(r.findings, r.misstated + r.known + r.settled);
   const flags = aiFlags(maintainer);
   for (const f of flags) assert.ok(isAiFlag(f.reason));
+});
+
+test("flagged statements stay misstated and are not shownSolved across all card kinds", async () => {
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
+  const maintainer = read("content/open_review.json");
+  const community = read("content/community_review.json");
+  const confirmedMap = maintainer.confirmed ?? {};
+  const allFlagged = [
+    ...Object.keys(maintainer.flagged ?? {}),
+    ...Object.keys(community.flagged ?? {}),
+  ].filter((id) => !(id in confirmedMap));
+  assert.ok(allFlagged.length > 0);
+
+  for (const id of allFlagged) {
+    const solved = new Set([id]);
+    assert.equal(reviewOf(id)?.state, "misstated", id);
+    for (const kind of ["open", "unformalized", "known", "warmup", undefined]) {
+      assert.equal(outcomeOf(kind, id), "misstated", `${kind} ${id}`);
+      assert.equal(shownSolved(solved, kind, id), false, `${kind} ${id}`);
+    }
+  }
+  assert.equal(outcomeBadge("known", "proof", allFlagged[0]), "Proof of a mis-stated version");
+  assert.equal(outcomeBadge("known", "disproof", allFlagged[0]), "Refutation of a mis-stated version");
+
+  // Maintainer confirmation overrides a community flag for both open and known cards.
+  const confirmed = Object.keys(confirmedMap)[0];
+  assert.ok(confirmed);
+  injectFlagOnConfirmed = confirmed;
+  try {
+    const sub = await import("../lib/outcome.ts?override-check");
+    assert.equal(sub.outcomeOf("open", confirmed), "open");
+    assert.equal(sub.shownSolved(new Set([confirmed]), "open", confirmed), true);
+    assert.equal(sub.outcomeOf("known", confirmed), "known");
+    assert.equal(sub.shownSolved(new Set([confirmed]), "known", confirmed), true);
+  } finally {
+    injectFlagOnConfirmed = null;
+  }
+
+  // Unflagged known/warmup/step entries keep their existing outcomes.
+  const unflagged = "NotFlagged.synthetic_1";
+  assert.equal(outcomeOf("known", unflagged), "known");
+  assert.equal(shownSolved(new Set([unflagged]), "known", unflagged), true);
+  assert.equal(outcomeOf("warmup", unflagged), "warmup");
+  assert.equal(shownSolved(new Set([unflagged]), "warmup", unflagged), true);
+  assert.equal(outcomeOf(undefined, `${allFlagged[0]}.R1.H1`), "step");
 });

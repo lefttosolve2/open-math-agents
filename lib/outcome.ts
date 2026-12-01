@@ -50,10 +50,11 @@ export const communityChecked = () => Object.keys(CHECKED).filter((id) => !revie
  * Without an id the answer is the cautious one (pending). Anything unknown is a reduction step.
  */
 export function outcomeOf(kind: string | undefined | null, id?: string | null): Outcome {
+  const r = reviewOf(id);
+  if (r?.state === "misstated") return "misstated";
   if (kind === "open" || kind === "unformalized") {
-    const r = reviewOf(id);
     // "known": listed as open upstream, but the review found it already settled in the literature.
-    return r?.state === "confirmed" ? "open" : r?.state === "misstated" ? "misstated" : r?.state === "known" ? "known" : "pending";
+    return r?.state === "confirmed" ? "open" : r?.state === "known" ? "known" : "pending";
   }
   return kind === "known" ? "known" : kind === "warmup" ? "warmup" : "step";
 }
@@ -62,7 +63,8 @@ export function outcomeOf(kind: string | undefined | null, id?: string | null): 
  * or placeholder statement, or one still under review, is not shown as "Solved"). */
 export function shownSolved(solved: Set<string>, kind: string | undefined | null, id: string): boolean {
   if (!solved.has(id)) return false;
-  return !(kind === "open" || kind === "unformalized") || outcomeOf(kind, id) === "open";
+  const o = outcomeOf(kind, id);
+  return o !== "misstated" && (!(kind === "open" || kind === "unformalized") || o === "open");
 }
 
 const TEXT: Record<Outcome, { badge: string; refuted: string; verb: string; short: string; explain: string; section: string }> = {
