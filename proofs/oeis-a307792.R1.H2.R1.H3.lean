@@ -44,445 +44,189 @@ lemma OMA.A307792.facts (i : Fin 2) (u v w : ℕ) :
   rcases (show i.val = 0 ∨ i.val = 1 by omega) with h0 | h0 <;> rw [h0] <;> constructor <;> norm_num <;> omega
 
 
-lemma OMA.A307792.c2000_30 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 30)
+private lemma c2000g (r c0 c1 d : ℕ) (hc0 : c0 = r * (r + 1)) (hc1 : c1 = 2 * r + 1)
+    (h100 : 100 ≤ c0 / 2) (hd : (c0 / 2 / 100) % 10 = d) (hdv : d = 0 ∨ d = 4 ∨ d = 8)
+    (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = r)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 30 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 61 * q) + 930 := by rw [hq]; ring
+  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + r := ⟨n / 2000, by omega⟩
+  have e : n * (n + 1) = 2000 * (2000 * q * q + c1 * q) + c0 := by rw [hq, hc0, hc1]; ring
+  have hc0' : 2 * (c0 / 2) = c0 := by
+    rw [hc0]
+    exact Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self r)
   have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
   have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
   generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 61 * q = Q at e
+  generalize 2000 * q * q + c1 * q = Q at e
   rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  have hX : X = 1000 * Q + c0 / 2 := by omega
+  refine OMA.A307792.core n X 2 d hn h4 ?_ ?_ hdv h
+  · rw [hX]; omega
+  · rw [hX, show 10 ^ 2 = 100 by norm_num]
+    have hd1 : (1000 * Q + c0 / 2) / 100 = 10 * Q + c0 / 2 / 100 := by omega
+    rw [hd1]
+    have hd2 : (10 * Q + c0 / 2 / 100) % 10 = (c0 / 2 / 100) % 10 := by omega
+    rw [hd2]
+    exact hd
+
+lemma OMA.A307792.c2000_30 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 30)
+    (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
+  exact c2000g 30 930 61 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_45 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 45)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 45 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 91 * q) + 2070 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 91 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 45 2070 91 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_90 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 90)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 90 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 181 * q) + 8190 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 181 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 90 8190 181 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_125 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 125)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 125 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 251 * q) + 15750 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 251 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 125 15750 251 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_225 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 225)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 225 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 451 * q) + 50850 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 451 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 225 50850 451 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_350 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 350)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 350 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 701 * q) + 122850 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 701 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 350 122850 701 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_450 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 450)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 450 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 901 * q) + 202950 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 901 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 450 202950 901 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_485 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 485)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 485 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 971 * q) + 235710 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 971 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 485 235710 971 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_525 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 525)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 525 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1051 * q) + 276150 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1051 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 525 276150 1051 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_565 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 565)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 565 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1131 * q) + 319790 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1131 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 565 319790 1131 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_705 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 705)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 705 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1411 * q) + 497730 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1411 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 705 497730 1411 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_730 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 730)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 730 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1461 * q) + 533630 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1461 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 730 533630 1461 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_770 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 770)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 770 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1541 * q) + 593670 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1541 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 770 593670 1541 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_805 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 805)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 805 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1611 * q) + 648830 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1611 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 805 648830 1611 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_810 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 810)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 810 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1621 * q) + 656910 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1621 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 810 656910 1621 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_830 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 830)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 830 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1661 * q) + 689730 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1661 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 830 689730 1661 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_845 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 845)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 845 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1691 * q) + 714870 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1691 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 845 714870 1691 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_885 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 885)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 885 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1771 * q) + 784110 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1771 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 885 784110 1771 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_890 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 890)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 890 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1781 * q) + 792990 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1781 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 890 792990 1781 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_965 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 965)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 965 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 1931 * q) + 932190 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 1931 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 965 932190 1931 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1025 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1025)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1025 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2051 * q) + 1051650 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2051 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1025 1051650 2051 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1105 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1105)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1105 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2211 * q) + 1222130 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2211 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1105 1222130 2211 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1130 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1130)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1130 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2261 * q) + 1278030 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2261 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1130 1278030 2261 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1150 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1150)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1150 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2301 * q) + 1323650 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2301 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1150 1323650 2301 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1170 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1170)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1170 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2341 * q) + 1370070 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2341 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1170 1370070 2341 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1230 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1230)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1230 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2461 * q) + 1514130 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2461 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1230 1514130 2461 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1250 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1250)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1250 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2501 * q) + 1563750 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2501 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1250 1563750 2501 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1325 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1325)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1325 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2651 * q) + 1756950 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2651 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1325 1756950 2651 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1425 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1425)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1425 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 2851 * q) + 2032050 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 2851 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1425 2032050 2851 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1550 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1550)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1550 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3101 * q) + 2404050 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3101 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1550 2404050 3101 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1605 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1605)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1605 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3211 * q) + 2577630 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3211 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1605 2577630 3211 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1610 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1610)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1610 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3221 * q) + 2593710 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3221 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1610 2593710 3221 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1645 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1645)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1645 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3291 * q) + 2707670 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3291 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1645 2707670 3291 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1650 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1650)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1650 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3301 * q) + 2724150 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3301 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 0 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1650 2724150 3301 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1685 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1685)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1685 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3371 * q) + 2840910 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3371 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1685 2840910 3371 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1690 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1690)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1690 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3381 * q) + 2857790 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3381 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 8 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1690 2857790 3381 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1765 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1765)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1765 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3531 * q) + 3116990 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3531 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1765 3116990 3531 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1905 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1905)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1905 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3811 * q) + 3630930 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3811 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1905 3630930 3811 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1930 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1930)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1930 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3861 * q) + 3726830 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3861 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1930 3726830 3861 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 lemma OMA.A307792.c2000_1970 (n : ℕ) (hn : 0 < n) (h4 : ¬ 4 ∣ n) (hr : n % 2000 = 1970)
     (h : (Nat.digits 10 (n * (n + 1) / 2)).prod = n) : False := by
-  obtain ⟨q, hq⟩ : ∃ q, n = 2000 * q + 1970 := ⟨n / 2000, by omega⟩
-  have e : n * (n + 1) = 2000 * (2000 * q * q + 3941 * q) + 3882870 := by rw [hq]; ring
-  have h2 : 2 * (n * (n + 1) / 2) = n * (n + 1) := Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self n)
-  have hX0 : 0 < n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  generalize n * (n + 1) / 2 = X at h2 h hX0
-  generalize 2000 * q * q + 3941 * q = Q at e
-  rw [e] at h2
-  exact OMA.A307792.core n X 2 4 hn h4 (by norm_num; omega) (by norm_num; omega) (by norm_num) h
+  exact c2000g 1970 3882870 3941 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n hn h4 hr h
 
 set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_oeis_a307792_R1_H2_R1.H3 := by
