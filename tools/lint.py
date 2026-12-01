@@ -685,6 +685,37 @@ else:  # reduction
     out["hypotheses"] = [hs[i] for i in sorted(hs)]
     out["module"] = module_of(pid)
 
+
+# ---- upstream theorems already proved here -----------------------------------------------------
+# Some upstream definitions are built from a theorem that is still `sorry` in the pinned formal-conjectures, e.g.
+# `Erdos961.f := Nat.find (well_defined …)` (well_defined uses sylvester_schur) or `Erdos697.δ := (density_exists …).choose`.
+# `#print axioms` then reports sorryAx for anything that mentions the definition, so these problems could never be
+# accepted, even after the theorem itself has a merged proof here. The audit therefore skips the value (the proof term)
+# of an upstream theorem of the same module whose exact statement has a merged proof (proofs/<id>.lean proving
+# `OMA.solution : type_of% @<decl>`): its type is still audited, and by proof irrelevance nothing can depend on which
+# proof of a Prop is used. Disproofs and value questions (placeholders) are excluded: their merged file does not prove
+# the statement itself. The target itself is never skipped (the file may not mention it anyway).
+def proved_upstream_in_module(module, exclude):
+    found = []
+    for p in PROBLEMS.values():
+        if p.get("module") != module or p["decl"] == exclude or p["id"] in PLACEHOLDERS:
+            continue
+        f = f"proofs/{p['id']}.lean"
+        if not os.path.exists(f):
+            continue
+        if re.search(r"\btheorem\s+OMA\.solution\s*:\s*type_of%\s*@" + re.escape(p["decl"]) + r"\s*:=", read_code(f)):
+            found.append(p["decl"])
+    return sorted(found)
+
+
+if ftype in ("proof", "step", "reduction") and not errors:
+    root_id = re.sub(r"(\.R\d{1,2}\.H[1-4])+$", "", re.sub(r"\.R\d{1,2}$", "", pid) if ftype == "reduction" else pid)
+    root = PROBLEMS.get(root_id)
+    if root:
+        skip = proved_upstream_in_module(root["module"], target.get("decl") or root["decl"])
+        if skip:
+            out["skipProvedValues"] = skip
+
 ok = not errors
 out.update(ok=ok, kind=target["kind"], polarity=polarity, theorem=theorem, imports=target["import"], errors=errors)
 # The statement the submitted theorem must have, exactly as written in the file (tools/check.sh re-checks it from the

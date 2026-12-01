@@ -114,7 +114,9 @@ if [ "$MODULE" != "Mathlib" ]; then
 fi
 SUB="OMASubmission_$$.lean"
 # A problem that asks for a value: audit with the placeholder's value skipped (tools/oma_audit.lean).
-SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT")"
+# Also skipped: the proof terms of upstream theorems whose statement already has a merged proof (skipProvedValues,
+# see tools/lint.py); their types are still audited.
+SKIP="$(python3 -I -c 'import json,sys;d=json.loads(sys.argv[1]);print(" ".join((d.get("skipAxiomsOf") or []) + (d.get("skipProvedValues") or [])))' "$LINT")"
 # Statement guard. `theorem OMA.solution : type_of% @X` elaborates with namespace OMA open, so a file that also
 # declared its own OMA.X (or, in a reduction, a lemma named X inside its namespace) would prove that instead of the
 # catalogue's statement and still pass the axiom audit. This line, appended after the file, re-states the expected

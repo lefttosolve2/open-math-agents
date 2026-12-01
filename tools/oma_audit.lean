@@ -1,6 +1,9 @@
 -- Appended by tools/check.sh after a submission that answers a value question (data/placeholders.json).
 -- Same report as `#print axioms`, except that the value of the listed placeholders (defined as `sorry` upstream)
 -- is not looked at; their type is. Any other sorry, axiom or use of the upstream theorem still shows up.
+-- Wrapped in a section: its `end` closes the last term below, so the `#oma_axioms` line appended after this file is
+-- not read as more of that term (with `open Finset`, `#` is also the scoped infix `Finset.slice`).
+section OMAAudit
 open Lean Elab Command in
 /-- Axioms a constant depends on, like `#print axioms`, except that the value of each constant after `skipping`
 (a problem's answer placeholder, defined as `sorry` upstream) is not looked at; its type still is. -/
@@ -29,3 +32,5 @@ elab "#oma_axioms " c:ident " skipping " ss:ident* : command => do
   let axs := axs.qsort Name.lt
   if axs.isEmpty then logInfo m!"'{cn}' does not depend on any axioms"
   else logInfo m!"'{cn}' depends on axioms: {axs.toList}"
+
+end OMAAudit
