@@ -126,13 +126,6 @@ private theorem forced_small_prime (p : ℕ) (hodd : p % 2 = 1) (hsize : 12 ≤ 
   have lim := abundance.trans upper
   interval_cases k <;> norm_num at lim
 
-private theorem forced_small_prime_of_prime (p : ℕ) (hp : p.Prime) (h400 : 400 < p)
-    (_ : p%3 = 2) (k : ℕ) (hk2 : 2 ≤ k) (hk4 : k ≤ 4) (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (E : (2^p+1)*(∏ r ∈ T, (r+1)) = 2^(p-3*k)*9^k*(∏ r ∈ T, r)) :
-    5 ∈ T ∨ 11 ∈ T ∨ 23 ∈ T ∨ 47 ∈ T ∨ 53 ∈ T :=
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R2_H2_R1_H1_R1_H2_R1.H1 := fun p hp h400 _ k hk2 hk4 T hT E =>
   forced_small_prime p (Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))) (by omega)
     k hk2 hk4 T hT E
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R2_H2_R1_H1_R1_H2_R1.H1 :=
-  forced_small_prime_of_prime
