@@ -1,0 +1,59 @@
+# Nightly sweep of open pull requests whose file is already on main (tools/sweep_dead.py, #163266).
+# Trusted stage: runs only main's code; pull request content is read through the API as data, never checked out.
+# By default it is a dry run over the oldest 5 pages of open pull requests, and the report is the artifact sweep-report.
+# Closing needs a time-boxed line in .github/sweep-dead ("apply PAGES LIMIT EXPIRY", see tools/sweep_gate.sh); a
+# missing, malformed or expired line is a dry run again. Closes made with GITHUB_TOKEN start no other workflow
+# (no verdict.yml run per closed pull request), and this token's own budget (about 1,000 calls an hour) is not the
+# merger's App token: PAGES bounds the run, and the sweeper stops by itself on a rate limit.
+name: sweep-dead
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write   # the closing comment
+concurrency:
+  group: sweep-dead
+  cancel-in-progress: false
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # full history without file contents: the sweeper reads "(#N)" of the commit that added a file along main's
+      # first parents, which a shallow clone gets wrong (it refuses --apply there); contents are fetched on demand
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+          # the sweeper reads main's files from history (git show), so only its own tools and the control file need
+          # to be on disk; checking out the whole tree would fetch every file's contents
+          sparse-checkout: |
+            tools
+            .github
+      - name: Changed-path index (fast history lookups)
+        run: git -C base commit-graph write --reachable --changed-paths
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mapfile -t args < <(bash base/tools/sweep_gate.sh base/.github/sweep-dead)
+          echo "arguments: ${args[*]}"
+          python3 -I base/tools/sweep_dead.py --base base "${args[@]}" > sweep-report.tsv 2> sweep-counts.txt
+          rc=$?
+          cat sweep-counts.txt
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-report
+          path: |
+            sweep-report.tsv
+            sweep-counts.txt
+          retention-days: 14
