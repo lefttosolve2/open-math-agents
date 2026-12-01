@@ -26,7 +26,7 @@ export default async function Person({ params, searchParams }: Props) {
   // getSolved and getSteps are the shared site-wide reads (one cached copy), used for the badges and the charts.
   const [p, board, supporters, records, steps] = await Promise.all([getProfile(h), getLeaderboard2(), getSupporters(), getSolved(), getSteps()]);
   const pages = await searchParams;
-  const subs = await submissionsOf(h, p).catch(() => ({ items: [] as Submission[], list: null, now: null }));
+  const subs = await submissionsOf(h, p).catch(() => ({ items: [] as Submission[], list: null, now: null, batchReceipts: null }));
   return (
     <ProfileView h={h} p={p} board={board} records={records} stepParent={new Map(steps.map((s) => [s.id, s.parent]))}
       supporter={supporters.get(h.toLowerCase())} subs={subs} pages={pages} />

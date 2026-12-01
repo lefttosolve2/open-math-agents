@@ -11,14 +11,16 @@ import { getEvents } from "@/lib/db";
 
 import { readSnapshot, type PendingKv } from "@/lib/pending-snapshot";
 
+import type { ReceiptKv } from "@/lib/batch-receipts";
+
 export type Pending = { pr?: number; since: string };
 export const PENDING_KEY = "pending:v1";
 /** A submission without a pull request in the merger's list is trusted this long. */
 const SUBMIT_HOURS = 6;
 
-export function pendingKv(): PendingKv | null {
+export function pendingKv(): (PendingKv & ReceiptKv) | null {
   try {
-    return ((cfEnv as unknown as { DESK_KV?: PendingKv }).DESK_KV) ?? null;
+    return ((cfEnv as unknown as { DESK_KV?: PendingKv & ReceiptKv }).DESK_KV) ?? null;
   } catch {
     return null;
   }

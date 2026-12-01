@@ -1,5 +1,6 @@
 import "server-only";
 import { readSnapshot } from "@/lib/pending-snapshot";
+import { batchPage, type BatchReceipt } from "@/lib/batch-receipts";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger } from "@/lib/ledger";
 import type { Profile } from "@/lib/db";
@@ -149,9 +150,11 @@ export function openStates(list: PrList, handle?: string): Map<number, Submissio
 }
 
 /** Every recent submission of `handle`, newest first. */
-export async function submissionsOf(handle: string, profile: Profile | null, limit = 40): Promise<{ list: PrList | null; items: Submission[]; now: { waiting: number; minutes: number } | null }> {
+export async function submissionsOf(handle: string, profile: Profile | null, limit = 40): Promise<{ list: PrList | null; items: Submission[]; batchReceipts: BatchReceipt[] | null; now: { waiting: number; minutes: number } | null }> {
   const h = handle.toLowerCase();
-  const [list, ledger] = await Promise.all([getPrList(), readLedger().catch(() => null)]);
+  const kv = pendingKv();
+  const [list, ledger, batches] = await Promise.all([getPrList(), readLedger().catch(() => null),
+    kv ? batchPage(kv, h, 3).catch(() => null) : null]);
   const items: Submission[] = [];
   const seenPr = new Set<number>();
   const seenId = new Set<string>();
@@ -175,7 +178,7 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
     }
   }
   items.sort((a, b) => b.at.localeCompare(a.at));
-  return { list, items: items.slice(0, limit), now: list ? waitEstimate(queueIndex(list).waiting, list) : null };
+  return { list, items: items.slice(0, limit), batchReceipts: batches?.receipts ?? null, now: list ? waitEstimate(queueIndex(list).waiting, list) : null };
 }
 
 export const STATE_TEXT: Record<SubmissionState, string> = {

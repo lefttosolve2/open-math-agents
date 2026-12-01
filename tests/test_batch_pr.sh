@@ -23,6 +23,19 @@ if [[ \$args == *" -X PATCH "* ]]; then echo closed >> "$fx/closed"; echo '{}'; 
 if [[ \$args == *"search/issues"* ]]; then cat "$fx/search.txt" 2>/dev/null || echo 7; exit 0; fi
 if [[ \$args == *"repos/o/r/pulls/7 "* ]]; then cat "$fx/pr.json"; exit 0; fi
 if [[ \$args == *"repos/o/r/pulls/8 "* ]]; then cat "$fx/pr8.json"; exit 0; fi
+if [[ \$args =~ repos/o/r/pulls/([0-9]+)[[:space:]] && -e "$fx/meta/\${BASH_REMATCH[1]}" ]]; then
+  cat "$fx/meta/\${BASH_REMATCH[1]}"; exit 0
+fi
+if [[ \$args == *" api graphql "* ]]; then
+  [[ -z \${MAP_QUERY_LOG:-} ]] || echo query >> "\$MAP_QUERY_LOG"
+  for n in \$(grep -oE 'pullRequest\(number:[0-9]+\)' <<< "\$args" | grep -oE '[0-9]+'); do
+    file="$fx/meta/\$n"; [[ \$n != 7 ]] || file="$fx/pr.json"; [[ \$n != 8 ]] || file="$fx/pr8.json"
+    [[ -f \$file ]] || continue
+    jq -c '{ key:("p"+(.number|tostring)), value:{number,state:(.state|ascii_upcase),title,author:.user,
+      baseRefName:.base.ref, headRefName:.head.ref, headRefOid:.head.sha, headRepository:{nameWithOwner:.head.repo.full_name}}}' "\$file"
+  done | jq -s '{data:{repository:from_entries}}'
+  exit 0
+fi
 echo "unexpected gh \$*" >&2; exit 1
 EOF
 chmod +x "$fx/bin/gh"
@@ -42,6 +55,7 @@ case "$f" in
 esac
 if [[ -n $pre && " ${FC_IDS:-} " != *" $id "* ]] && ! git -C "$WS" cat-file -e "$c:$pre" 2>/dev/null; then echo '{"verdict":"rejected","reason":"no statement"}'; exit 0; fi
 [[ -n ${MOVE_MAIN_ON:-} && $f == "$MOVE_MAIN_ON" ]] && bash "$MOVE_MAIN_SCRIPT"
+[[ -n ${RETARGET_ON:-} && $f == "$RETARGET_ON" ]] && jq '.base.ref = "preview"' "$PR_JSON" > "$PR_JSON.n" && mv "$PR_JSON.n" "$PR_JSON"
 [[ -n ${MOVE_HEAD_ON:-} && $f == "$MOVE_HEAD_ON" ]] && jq '.head.sha = "0000000000000000000000000000000000000000"' "$PR_JSON" > "$PR_JSON.n" && mv "$PR_JSON.n" "$PR_JSON"
 echo '{"verdict":"accepted","reason":""}'
 EOF
@@ -81,12 +95,24 @@ EOF
   git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/7/head"
   head=$(git -C "$fx/seed" rev-parse HEAD)
   jq -n --arg h "$head" --arg t "${TITLE:-[batch] seven files}" --arg u "${AUTHOR:-Alice}" \
-    '{number: 7, state: "open", title: $t, user: {login: $u}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/7", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr.json"
+    '{number: 7, state: "open", title: $t, user: {login: $u}, base: {ref: "main", repo: {full_name: "o/r"}}, head: {sha: $h, ref: "batch", repo: {full_name: "fork/r"}}, html_url: "https://github.com/o/r/pull/7", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr.json"
   git clone -q --filter=blob:none --no-checkout "file://$fx/origin.git" "$fx/ws"
   git -C "$fx/ws" sparse-checkout set tools data reductions statements
   git -C "$fx/ws" checkout -q main
   mkdir -p "$fx/repo/.github" "$fx/repo/tools"
   cp "$here/tools/batch_pr.sh" "$here/tools/gh_get.sh" "$fx/repo/tools/"
+  # Record what the live worker hands to the receipt transport, with no network calls.
+  cat > "$fx/repo/tools/batch_receipt.py" <<'PYTEST'
+import json, os, sys
+from pathlib import Path
+fields = sys.stdin.buffer.read().decode().split("\0")[:-1]
+report = {"head": sys.argv[3], "phase": sys.argv[4], "merge": sys.argv[5],
+          "files": dict(zip(fields[::3], fields[1::3]))}
+path = Path(os.environ["BC"]) / ("stub-receipt-" + sys.argv[4] + ".json")
+temp = path.with_suffix(".tmp")
+temp.write_text(json.dumps(report))
+temp.replace(path)
+PYTEST
 }
 run() { WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err"; }
 due_now() {  # the held credit of batch 7 is due now: its ok marker says so (as 48 hours later)
@@ -103,14 +129,21 @@ TITLE="seven files" setup; rc=0; run || rc=$?
 
 # 2. Dry run: the report, nothing pushed, nothing commented.
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
-DRY_RUN=1 run || fail "dry run failed: $(tail -3 "$fx/err")"
+ACTIONS_ID_TOKEN_REQUEST_URL=stub ACTIONS_ID_TOKEN_REQUEST_TOKEN=stub DRY_RUN=1 run || fail "dry run failed: $(tail -3 "$fx/err")"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/comment.json ]] || fail "dry run changed something"
+[[ ! -f $fx/bc/stub-receipt-received.json && ! -f $fx/bc/stub-receipt-reported.json ]] || fail "dry run published a receipt"
 grep -q '3 would be merged' "$fx/out" || fail "dry run report: $(head -2 "$fx/out")"
 
 # 3. The batch: one commit, head as second parent, accepted files only, each credited, one report.
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
-run || fail "batch failed: $(tail -5 "$fx/err")"
+GITHUB_RUN_ID=23 GITHUB_RUN_ATTEMPT=2 ACTIONS_ID_TOKEN_REQUEST_URL=stub ACTIONS_ID_TOKEN_REQUEST_TOKEN=stub run || fail "batch failed: $(tail -5 "$fx/err")"
 tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+for ((t=0; t<100; t++)); do [[ -f $fx/bc/stub-receipt-reported.json ]] && break; sleep 0.05; done
+jq -e '.phase == "received" and .files["proofs/new.lean"] == "received"' "$fx/bc/stub-receipt-received.json" >/dev/null || fail "missing intake receipt"
+jq -e --arg h "$(jq -r .head.sha "$fx/pr.json")" --arg m "$tip" '
+  .phase == "reported" and .head == $h and .merge == $m and
+  .files["proofs/new.lean"] == "merged" and .files["statements/bad.lean"] == "rejected" and
+  (.files | has("README.md") | not)' "$fx/bc/stub-receipt-reported.json" >/dev/null || fail "per-file receipt"
 [[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^1") == "$main0" ]] || fail "first parent is not main"
 [[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head" ]] || fail "second parent is not the head"
 changes=$(git --git-dir="$fx/origin.git" diff --name-only "$main0" "$tip" | sort | tr '\n' ' ')
@@ -119,6 +152,8 @@ changes=$(git --git-dir="$fx/origin.git" diff --name-only "$main0" "$tip" | sort
 [[ $(wc -l < "$fx/credits.log") == 2 ]] && grep -qF "7 proofs/s2.lean https://github.com/o/r/pull/7#proofs/s2.lean $tip" "$fx/credits.log" &&
   ! grep -q "proofs/new.lean" "$fx/credits.log" || fail "credits: $(cat "$fx/credits.log")"
 body=$(jq -r .body "$fx/comment.json")
+grep -qF "https://github.com/o/r/actions/runs/23/attempts/2" <<< "$body" || fail "missing checker run"
+grep -qF "$(jq -r .head.sha "$fx/pr.json")" <<< "$body" || fail "missing checked revision"
 for want in '3 merged in' '`proofs/orphan.lean` | rejected | no statement' '`statements/old.lean` | rejected' \
             '`statements/bad.lean` | rejected | uses sorry' '`README.md` | rejected | not a submission' \
             '`proofs/new.lean` | merged, credit held until' '`proofs/s2.lean` | merged |' 'once the statement is 48 hours old'; do
@@ -245,8 +280,8 @@ setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
 WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=2 BATCH_IDLE_SLEEP=1 BATCH_SHARDS=2 BATCH_SHARD=0 \
   bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "loop shard: $(tail -5 "$fx/err")"
 [[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "shard 0 of 2 took batch 7"
-echo $(( $(date +%s) - 10 )) > "$fx/bc.stamp"; t0=$(date +%s)
 setup
+echo $(( $(date +%s) - 5 )) > "$fx/bc.stamp"; t0=$(date +%s)
 WS="$fx/ws" BC="$fx/bc" BATCH_PUSH_GAP=12 BATCH_PUSH_STAMP="$fx/bc.stamp" bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" ||
   fail "push gap: $(tail -5 "$fx/err")"
 (( $(date +%s) - t0 >= 2 )) && grep -q 'push gap: landing in' "$fx/err" || fail "the push gap was not kept"
@@ -257,7 +292,7 @@ git -C "$fx/seed" checkout -q -b batch8 main
 mkdir -p "$fx/seed/proofs"; echo "eight" > "$fx/seed/statements/eight.lean"; echo "another proof of s2" > "$fx/seed/proofs/s2.lean"
 git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8 && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
 head8=$(git -C "$fx/seed" rev-parse HEAD)
-jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main", repo: {full_name: "o/r"}}, head: {sha: $h, ref: "batch", repo: {full_name: "fork/r"}}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
 printf '7 Alice\n8 Bob\n' > "$fx/search.txt"
 # counts the pushes that update main (the credit markers are pushes to refs/batch-credit/*, not to main)
 printf '#!/bin/sh\nwhile read -r o n r; do [ "$r" = refs/heads/main ] || continue; c=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((c + 1)) > "%s/pushes"; done\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
@@ -282,7 +317,7 @@ git -C "$fx/seed" checkout -q -b batch8b main
 mkdir -p "$fx/seed/proofs"; echo "another proof of s2" > "$fx/seed/proofs/s2.lean"
 git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8b && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
 head8=$(git -C "$fx/seed" rev-parse HEAD)
-jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main", repo: {full_name: "o/r"}}, head: {sha: $h, ref: "batch", repo: {full_name: "fork/r"}}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
 printf '7 Alice\n8 Alice\n' > "$fx/search.txt"
 printf '#!/bin/sh\necho "remote: internal error" >&2; exit 1\n' > "$fx/origin.git/hooks/pre-receive"; chmod +x "$fx/origin.git/hooks/pre-receive"
 sleep() { :; }; export -f sleep
@@ -307,13 +342,97 @@ BATCH_ORDER_FILE="$fx/no-such-file" run || rc=$?
 echo '{"asOf": "2026-11-30T00:00:00Z", "earliest": {}}' > "$fx/stale.json"; rc=0
 BATCH_ORDER_FILE="$fx/stale.json" run || rc=$?
 [[ $rc == 4 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "a list older than the batch was trusted: rc $rc"
-# 12e2. An open batch whose head GitHub does not have (#9 here) is left out of the map; the others land.
+# Six earlier open batches have no named Git ref. Their exact commits exist on the
+# origin, so the oldest submission still reserves its paths. The current batch's
+# named ref is also missing, exercising both intake and the last check before push.
 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
-printf '7 Alice\n9 Bob\n' > "$fx/search.txt"
-run || fail "a missing head blocked the map: $(tail -5 "$fx/err")"
+git -C "$fx/seed" checkout -qb competitor main
+mkdir -p "$fx/seed/proofs"; echo "earlier proof" > "$fx/seed/proofs/s2.lean"
+git -C "$fx/seed" add proofs/s2.lean && git -C "$fx/seed" commit -qm competitor
+older=$(git -C "$fx/seed" rev-parse HEAD)
+git -C "$fx/seed" push -q "file://$fx/origin.git" HEAD:refs/heads/competitor
+git --git-dir="$fx/origin.git" update-ref refs/heads/batch "$head"
+git --git-dir="$fx/origin.git" update-ref -d refs/pull/7/head
+mkdir -p "$fx/meta"; : > "$fx/search.txt"
+for n in 1 2 3 4 5 6; do
+  jq --argjson n "$n" --arg sha "$older" '.number=$n | .head.sha=$sha | .head.ref="competitor" | .user.login="Bob"' "$fx/pr.json" > "$fx/meta/$n"
+  echo "$n Bob" >> "$fx/search.txt"
+done
+echo "7 Alice" >> "$fx/search.txt"
+run || fail "missing-ref recovery: $(tail -6 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+[[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head" ]] || fail "recovered batch landed a different revision"
+! git --git-dir="$fx/origin.git" cat-file -e "$tip:proofs/s2.lean" 2>/dev/null || fail "earlier recovered filing lost priority"
+jq -r .body "$fx/comment.json" | grep -qF 'an earlier open batch from another author (#1)' || fail "missing-ref filing order absent from report"
+grep -q '7 statements/new.lean' "$fx/credits.log" || fail "recovered submission not credited"
+rm -f "$fx/search.txt"; rm -rf "$fx/meta"
+
+# Unknown scopes stay visible and follow the same best-effort policy, even when
+# a partial remote failure leaves an earlier filing and ten newer ones unreadable.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+mkdir -p "$fx/meta"
+jq --arg h "$main0" '.number=5 | .head.sha=$h | .user.login="Bob"' "$fx/pr.json" > "$fx/meta/5"
+echo "5 Bob" > "$fx/search.txt"
+for n in 6 {9..18}; do
+  jq --argjson n "$n" --arg h "$(printf '%040x' "$n")" '.number=$n | .user.login="Bob" | .head.sha=$h' "$fx/pr.json" > "$fx/meta/$n"
+  echo "$n Bob" >> "$fx/search.txt"
+done
+echo "7 Alice" >> "$fx/search.txt"
+export RETRY_LOG="$fx/fetch-retries" UNREADABLE_TREE_HEAD="$main0" REAL_GIT
+REAL_GIT=$(command -v git); : > "$RETRY_LOG"
+cat > "$fx/bin/git" <<'EOF'
+#!/usr/bin/env bash
+if [[ $* == *" diff --name-only --no-renames "* && ${!#} == "$UNREADABLE_TREE_HEAD" ]]; then
+  echo "proofs/s2.lean"; exit 1
+fi
+if [[ $* == *" fetch -q --no-tags origin "* && ${!#} == +*:refs/batch/open/* && ${*: -2:1} == origin ]]; then
+  echo retry >> "$RETRY_LOG"
+fi
+exec "$REAL_GIT" "$@"
+EOF
+chmod +x "$fx/bin/git"
+run || fail "unreadable objects blocked mapped work: $(tail -5 "$fx/err")"
+rm "$fx/bin/git"; unset REAL_GIT RETRY_LOG UNREADABLE_TREE_HEAD
+[[ $(wc -l < "$fx/fetch-retries") == 6 ]] || fail "unexpected number of individual Git recovery requests"
+grep -qx 5 "$fx/bc/open-paths.missing" && grep -q $'\t7\t' "$fx/bc/open-paths" && ! grep -q $'\t5\t' "$fx/bc/open-paths" || fail "partial tree diff poisoned the map"
+grep -qx 6 "$fx/bc/open-paths.missing" || fail "unreadable earlier batch disappeared from the missing list"
+grep -q 'open batches not in the map this pass' "$fx/err" || fail "the partial map was not reported"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "nothing landed with missing objects"
+rm -f "$fx/search.txt"; rm -rf "$fx/meta"
+
+# The normal queue may proceed after the map budget expires; no recovery query
+# should be started for the missing ref once that deadline has passed.
+setup; printf '6 Bob\n7 Alice\n' > "$fx/search.txt"; : > "$fx/map-query-log"
+MAP_QUERY_LOG="$fx/map-query-log" BATCH_MAP_SECONDS=0 run || fail "expired map blocked work"
+[[ ! -s $fx/map-query-log ]] && grep -qx 6 "$fx/bc/open-paths.missing" || fail "recovery exceeded an expired budget"
 rm -f "$fx/search.txt"
-[[ $(git --git-dir="$fx/origin.git" rev-parse main) != "$main0" ]] || fail "nothing landed with a missing open head"
-grep -q 'open batches not in the map this pass' "$fx/err" || fail "the missing head was not reported"
+
+# A recovered revision retargeted while the checker runs must not land or close.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+git --git-dir="$fx/origin.git" update-ref refs/heads/batch "$head"
+git --git-dir="$fx/origin.git" update-ref -d refs/pull/7/head
+printf '7 Alice\n' > "$fx/search.txt"
+rc=0; RETARGET_ON=proofs/s2.lean run || rc=$?
+[[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed && ! -e $fx/credits.log && ! -e $fx/comment.json ]] || fail "retargeted recovery landed, closed or credited"
+rm -f "$fx/search.txt"
+# A changed named ref alone must not authorize a third-movement closure when
+# the same PR has also been retargeted to another branch.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+mkdir -p "$fx/moved-retarget"; echo 2 > "$fx/moved-retarget/7"
+printf 'git --git-dir="%s/origin.git" update-ref refs/pull/7/head refs/heads/main\n' "$fx" > "$fx/move-advertised.sh"
+rc=0; BATCH_MOVED_DIR="$fx/moved-retarget" MOVE_MAIN_ON=proofs/s2.lean MOVE_MAIN_SCRIPT="$fx/move-advertised.sh" RETARGET_ON=proofs/s2.lean run || rc=$?
+[[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed && ! -e $fx/comment.json ]] || fail "moved named ref closed a retargeted submission"
+[[ $(cat "$fx/moved-retarget/7") == 2 ]] || fail "retargeted submission incremented the movement count"
+# A rejected old revision cannot close a newly retargeted filing.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+cat > "$fx/reject-changed.sh" <<'EOF'
+#!/usr/bin/env bash
+jq '.base.ref="preview"' "$PR_JSON" > "$PR_JSON.retarget.$$" && mv "$PR_JSON.retarget.$$" "$PR_JSON"
+echo '{"verdict":"rejected","reason":"failed check"}'
+EOF
+rc=0; CHECK="$fx/reject-changed.sh" run || rc=$?
+[[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed && ! -e $fx/comment.json ]] || fail "old rejection touched the retargeted PR"
+
 # 12f. Review flags that cannot be read: nothing lands, nothing is closed (never read as "nothing flagged").
 setup
 d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/content"

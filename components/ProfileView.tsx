@@ -11,7 +11,8 @@ import type { Profile, Leader2, Solved } from "@/lib/db";
 import { getProblem } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
 import { profileStats } from "@/lib/profilestats";
-import { SITE } from "@/lib/site";
+import { batchAction, type BatchReceipt } from "@/lib/batch-receipts";
+import { REPO_URL, SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import { ShareXCard } from "@/components/ShareX";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
@@ -65,12 +66,19 @@ function subDetail(s: Submission): string {
 }
 
 /** Each recent submission and where it stands (lib/submissions.ts): queued, being checked, accepted, rejected. */
-function Submissions({ h, items, list, now }: { h: string; items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null }) {
-  if (!items.length) return null;
+function Submissions({ h, items, list, now, batchReceipts }: { batchReceipts: BatchReceipt[] | null; h: string; items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null }) {
+  if (!items.length && !batchReceipts?.length) return null;
   const q = list?.queue;
   return (
     <section className="panel" style={{ marginTop: 18 }} id="submissions">
       <h3 className="ph">Submissions and their status</h3>
+      {batchReceipts?.map(r => <details key={`${r.pr}-${r.head}-${r.run}-${r.attempt}-${r.phase}-${r.at}`}>
+        <summary>Batch #{r.pr} · {r.head.slice(0, 8)} · {r.files.length} {r.files.length === 1 ? "file" : "files"} · {utc(r.at)}</summary>
+        <p><a href={`${REPO_URL}/pull/${r.pr}`}>Pull request</a> · <a href={`${REPO_URL}/actions/runs/${r.run}/attempts/${r.attempt}`}>Checker run</a>
+          {r.merge && <> · <a href={`${REPO_URL}/commit/${r.merge}`}>Landing commit</a></>}</p>
+        <ul>{r.files.map(f => <li key={f.path}><code>{f.path}</code> · {batchAction[f.state]} {f.reason}</li>)}</ul>
+      </details>)}
+      {!!batchReceipts?.length && <a href={`/api/pending/batches?handle=${encodeURIComponent(h)}`}>Recent batch receipts (JSON)</a>}
       <p className="sub">
         {list ? <>Checker status as of {utc(list.at)} (refreshed every 15 minutes). </> : null}
         {q && now ? <>About {now.waiting} submissions are waiting for their check{q.perHour ? <>, at {q.perHour} verdicts in the last hour</> : <>, {q.running} checked at a time</>}: one sent now is checked in roughly {minutes(now.minutes)} (estimate). </> : null}
@@ -140,7 +148,7 @@ export type ProfileViewProps = {
   stepParent: Map<string, string>;
   supporter?: Supporter | null;
   pages?: HistoryPages;
-  subs: { items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null };
+  subs: { batchReceipts?: BatchReceipt[] | null; items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null };
 };
 
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
@@ -241,7 +249,7 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
 
       {active && <ShareXCard title={`Is this you, @${h}? Post your results and badges on X`} text={xText} url={url} />}
 
-      <Submissions h={h} items={subs.items} list={subs.list} now={subs.now} />
+      <Submissions h={h} items={subs.items} list={subs.list} now={subs.now} batchReceipts={subs.batchReceipts ?? null} />
 
       {active && p && (<>
         <div className="kpis">

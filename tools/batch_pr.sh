@@ -29,6 +29,82 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO="${REPO:?}"; WS="${WS:?}"; BC="${BC:?}"
 LANES="${LANES:-2}"; BATCH_MAX="${BATCH_MAX:-200}"; DRY_RUN="${DRY_RUN:-0}"; CREDIT_ONLY="${CREDIT_ONLY:-0}"
 HOLD_HOURS="${HOLD_HOURS:-48}"; SWEEP="${SWEEP:-0}"
+source "$ROOT/tools/gh_get.sh" || exit 1
+
+# A pull request's named ref can be missing while GitHub still serves its commit from origin.
+# The PR metadata binds that commit to a particular filing; never take a SHA or URL from the contributor's text.
+read_batch_pr() {
+  gh_get "repos/$REPO/pulls/$1" "$2" 'type == "object" and (.number | type == "number") and
+    (.state == "open" or .state == "closed") and (.title | type == "string") and
+    (.user.login | type == "string" and length > 0) and (.base.ref | type == "string") and
+    (.base.repo.full_name | type == "string") and (.head.sha | type == "string" and test("^[0-9a-f]{40}$"))' &&
+    jq -e --argjson number "$1" --arg repo "$REPO" '.number == $number and
+      (.base.repo.full_name | ascii_downcase) == ($repo | ascii_downcase)' "$2" >/dev/null
+}
+
+batch_identity() {
+  jq -ce '[.user.login, .base.repo.full_name, .base.ref, .head.repo.full_name, .head.ref,
+    (.title | test("^\\s*\\[batch\\]"; "i")), .state, .head.sha]' "$1"
+}
+
+# Read authenticated GitHub PR identities for the missing names in one request.
+# GraphQL aliases contain only positive PR numbers already checked by the caller.
+read_missing_heads() {
+  local deadline=$1 dest=$2 fields=$3 left
+  left=$(( deadline - $(date +%s) )); (( left > 0 )) || return 1
+  timeout "$left" gh api graphql -f owner="${REPO%/*}" -f name="${REPO#*/}" \
+    -f query="query(\$owner:String!,\$name:String!) {repository(owner:\$owner,name:\$name) {$fields}}" > "$dest.json" || return 1
+  jq -er 'if .errors or (.data.repository | type) != "object" then error("unreadable batch metadata") else
+    [.data.repository | to_entries[] | .key as $key | .value | select(. != null and $key == ("p" + (.number | tostring))
+      and .state == "OPEN" and .baseRefName == "main" and (.title | test("^\\s*\\[batch\\]"; "i"))
+      and (.author.login | type == "string" and length > 0) and (.headRepository.nameWithOwner | type == "string" and length > 0)
+      and (.headRefName | type == "string" and length > 0) and (.headRefOid | type == "string" and test("^[0-9a-f]{40}$")))
+      | [.number, .author.login, .headRefOid, .headRepository.nameWithOwner, .headRefName] | @tsv] | join("\n") end' \
+    "$dest.json" > "$dest"
+}
+
+# Spend only the time left after the normal cached chunks. The existing map policy
+# applies to every SHA we cannot confirm; a recovery failure never erases other paths.
+recover_missing_heads() {
+  local queue=$1 out=$2 deadline=$3 n a sha ref row rest fields="" left count=0 retries=0
+  local -A advertised=() authors=()
+  local -a wanted=()
+  while read -r sha ref; do [[ -n $ref ]] && advertised[$ref]=1; done < "$out.heads"
+  while read -r n a; do
+    [[ $n =~ ^[1-9][0-9]*$ && -z ${advertised[refs/pull/$n/head]:-} ]] || continue
+    authors[$n]=${a,,}; count=$(( count + 1 ))
+    fields+=" p$n:pullRequest(number:$n){number state title author{login} baseRefName headRefName headRefOid headRepository{nameWithOwner}}"
+    (( count < 32 )) || break
+  done < "$queue"
+  (( count )) || return 0
+  read_missing_heads "$deadline" "$out.recover" "$fields" || return 0
+  while IFS=$'\t' read -r n a sha rest; do
+    [[ $n =~ ^[1-9][0-9]*$ && $sha =~ ^[0-9a-f]{40}$ && -n ${authors[$n]:-} && ${authors[$n]} == "${a,,}" ]] || continue
+    GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null || wanted+=("+$sha:refs/batch/open/$n")
+  done < "$out.recover"
+  if (( ${#wanted[@]} )); then
+    left=$(( deadline - $(date +%s) )); (( left > 0 )) || return 0
+    if ! timeout "$left" git -C "$WS" fetch -q --no-tags origin "${wanted[@]}" 2>/dev/null; then
+      for ref in "${wanted[@]}"; do
+        left=$(( deadline - $(date +%s) )); (( left > 0 && retries < 6 )) || break
+        sha=${ref%%:*}; sha=${sha#+}
+        GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null && continue
+        retries=$(( retries + 1 )); (( left <= 10 )) || left=10
+        timeout "$left" git -C "$WS" fetch -q --no-tags origin "$ref" 2>/dev/null || true
+      done
+    fi
+  fi
+  read_missing_heads "$deadline" "$out.recover.now" "$fields" || return 0
+  while IFS= read -r row; do
+    IFS=$'\t' read -r n a sha rest <<< "$row"
+    [[ $n =~ ^[1-9][0-9]*$ && $sha =~ ^[0-9a-f]{40}$ && -n ${authors[$n]:-} && ${authors[$n]} == "${a,,}" ]] || continue
+    grep -Fxq -- "$row" "$out.recover.now" || continue
+    GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null || continue
+    printf '%s\trefs/pull/%s/head\n' "$sha" "$n" >> "$out.heads" || return 1
+  done < "$out.recover"
+  return 0
+}
+
 # Every open batch's files, for the filing order between batches: "<path> <number> <author>" lines in $2, from the queue
 # file $1 ("<number> <author>" lines). Time-boxed (BATCH_MAP_SECONDS, 240): which heads exist comes from one ls-remote,
 # only heads not already in this checkout (from earlier passes) are fetched, in chunks, until the budget is spent; the
@@ -46,7 +122,7 @@ build_open_paths() {
   # fetch what this checkout does not have yet, 50 heads at a time, while the budget lasts
   while read -r sha ref; do
     n=${ref#refs/pull/}; n=${n%/head}
-    if git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
+    if GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
     chunk+=("+$ref:refs/batch/open/$n")
     if (( ${#chunk[@]} >= 50 )); then
       left=$(( deadline - $(date +%s) )); (( left > 10 )) || break
@@ -56,12 +132,18 @@ build_open_paths() {
   done < "$out.heads"
   left=$(( deadline - $(date +%s) ))
   (( ${#chunk[@]} == 0 || left <= 10 )) || timeout "$left" git -C "$WS" fetch -q --no-tags origin "${chunk[@]}" 2>/dev/null || true
+  recover_missing_heads "$queue" "$out" "$deadline" || return 1
   while read -r n a; do
     [[ $n =~ ^[1-9][0-9]*$ ]] || continue
     sha=$(awk -v r="refs/pull/$n/head" '$2 == r { print $1; exit }' "$out.heads")
-    if [[ -z $sha ]] || ! git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then echo "$n" >> "$out.missing"; continue; fi
-    mb=$(git -C "$WS" merge-base refs/batch/main "$sha") || { echo "$n" >> "$out.missing"; continue; }
-    git -C "$WS" diff --name-only --no-renames "$mb" "$sha" | awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' >> "$out" || return 1
+    if [[ -z $sha ]] || ! GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then echo "$n" >> "$out.missing"; continue; fi
+    mb=$(GIT_NO_LAZY_FETCH=1 git -C "$WS" merge-base refs/batch/main "$sha") || { echo "$n" >> "$out.missing"; continue; }
+    # A commit can be present while a tree is unavailable. Publish its paths
+    # together only after the full diff succeeds, preserving the rest of the map.
+    if ! GIT_NO_LAZY_FETCH=1 git -C "$WS" diff --name-only --no-renames "$mb" "$sha" > "$out.paths"; then
+      echo "$n" >> "$out.missing"; continue
+    fi
+    awk -v n="$n" -v a="$a" '{ print $0 "\t" n "\t" a }' "$out.paths" >> "$out" || return 1
   done < "$queue"
   [[ -s $out.missing ]] && echo "open batches not in the map this pass (no head on GitHub, or not fetched in time): $(wc -l < "$out.missing")" >&2
   return 0
@@ -236,23 +318,23 @@ DEFER=${BATCH_DEFER:-0}; LAND_ONE=${BATCH_LAND_ONE:-}; RESUME=${BATCH_RESUME:-0}
 SAVED=0; [[ -z $LAND_ONE && $RESUME == 0 ]] || SAVED=1
 
 # --- who and what ----------------------------------------------------------------------------------------------------
-source "$ROOT/tools/gh_get.sh" || die "cannot load gh_get.sh"
 if (( SAVED )); then
   source "$BC/state.sh" || die "no saved checks for #$PR"
 else
-gh_get "repos/$REPO/pulls/$PR" "$BC/pr.json" '
-  type == "object" and (.state | type == "string") and (.title | type == "string") and
-  (.user.login | type == "string") and (.base.ref | type == "string") and
-  (.head.sha | type == "string" and test("^[0-9a-f]{40}$"))' || die "cannot read pull request #$PR"
+read_batch_pr "$PR" "$BC/pr.json" || die "cannot read pull request #$PR"
 STATE=$(jq -r .state "$BC/pr.json"); BASE=$(jq -r .base.ref "$BC/pr.json"); HEAD_SHA=$(jq -r .head.sha "$BC/pr.json")
 AUTHOR=$(jq -r .user.login "$BC/pr.json"); TITLE=$(jq -r .title "$BC/pr.json")
+[[ $STATE != open ]] || jq -e '(.head.repo.full_name | type == "string" and length > 0) and
+  (.head.ref | type == "string" and length > 0)' "$BC/pr.json" >/dev/null || die "cannot verify the pull request source identity"
 [[ $BASE == main && ( $STATE == open || $CREDIT_ONLY == 1 ) ]] || die "#$PR is not an open pull request into main" 3
 [[ $TITLE =~ ^[[:space:]]*\[[Bb][Aa][Tt][Cc][Hh]\] ]] || die "#$PR is not titled [batch] ..." 3
 
 # --- the files -------------------------------------------------------------------------------------------------------
-"${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "+refs/pull/$PR/head:refs/batch/head" ||
-  die "cannot fetch main and the pull request's head"
-[[ $("${G[@]}" rev-parse refs/batch/head) == "$HEAD_SHA" ]] || die "the pull request's head moved while it was read" 3
+# Fetch from the trusted upstream by the commit in the PR record. This also works when
+# GitHub has temporarily failed to create refs/pull/<number>/head.
+"${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" "+$HEAD_SHA:refs/batch/head" ||
+  die "cannot fetch main and the pull request's recorded head"
+[[ $("${G[@]}" rev-parse --verify 'refs/batch/head^{commit}') == "$HEAD_SHA" ]] || die "could not verify the fetched head"
 START=$("${G[@]}" rev-parse refs/batch/main)
 MB=$("${G[@]}" merge-base "$START" "$HEAD_SHA") || die "the pull request shares no history with main"
 declare -a PATHS=() STATUS=() KIND=() VERDICT=() REASON=() BLOB=()
@@ -366,7 +448,30 @@ check_one() {  # $1 index, $2 phase tip; writes $BC/v.<index>.json
   rm -rf "$BC/w.$i"
 }
 TIP=$START
+# Emit an observation of this exact revision. Reporting is best-effort, outside
+# the credit/landing path, and never posts for simulations or credit sweeps.
+publish_batch_receipt() {
+  local phase=$1 idx state path merged=${MERGED:-}
+  (( DRY_RUN || CREDIT_ONLY || TOO_MANY )) && return 0
+  [[ -n ${ACTIONS_ID_TOKEN_REQUEST_URL:-} && -n ${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-} ]] || return 0
+  local -A landed=()
+  if [[ -n $merged ]]; then for idx in "${LANDED[@]}"; do landed[$idx]=1; done; fi
+  for ((idx=0; idx<N; idx++)); do
+    path=${PATHS[$idx]}
+    [[ $path =~ $SUB_RE ]] || continue
+    state=${VERDICT[$idx]:-fault}
+    if [[ $phase == received && -z ${VERDICT[$idx]:-} ]]; then state=received
+    elif [[ -n ${landed[$idx]:-} ]]; then state=merged
+    elif (( ${HEAD_MOVED:-0} )); then state=moved
+    elif [[ $state == accepted && ${PUSH_FAILED:-0} == 1 ]]; then state=retry
+    elif [[ $state == accepted ]]; then state=passed
+    fi
+    printf '%s\0%s\0%s\0' "$path" "$state" "${REASON[$idx]:0:300}"
+  done | python3 -I "$ROOT/tools/batch_receipt.py" "$PR" "$AUTHOR" "$HEAD_SHA" "$phase" "$merged" ||
+    log "#$PR: contributor receipt unavailable; see the batch report"
+}
 if (( ! TOO_MANY && ! CREDIT_ONLY && ! SAVED )); then
+  publish_batch_receipt received >"$BC/receipt.received.log" 2>&1 &
   for kind in statements reductions proofs; do
     todo=()
     for (( i = 0; i < N; i++ )); do [[ ${KIND[$i]} == "$kind" && -z ${VERDICT[$i]} ]] && todo+=("$i"); done
@@ -447,14 +552,17 @@ prerequisite_of() {  # the statement or reduction a submission is checked agains
 index_of() { local q=$1 j; for (( j = 0; j < N; j++ )); do [[ ${PATHS[$j]} == "$q" ]] && { echo "$j"; return 0; }; done; return 1; }
 MERGED=""; PUSH_FAILED=0; HEAD_MOVED=0; NOTHING_LEFT=0; declare -a LANDED=() NEWPRE=()
 accepted_any=0; for (( i = 0; i < N; i++ )); do [[ ${VERDICT[$i]} == accepted ]] && accepted_any=1; done
-# The pull request must still be open at the head that was checked (a contributor may update it meanwhile): read once
-# before landing (and again after ten attempts), not on every attempt; main moves every minute or two here, and each
-# attempt is kept short so it lands between other pushes.
+# Revalidate the exact submission before landing or acting on a rejection.
 head_still_checked() {
   local t
   for t in 1 2 3; do
-    if gh_get "repos/$REPO/pulls/$PR" "$BC/pr.now.json" 'type == "object" and (.head.sha | type == "string")'; then
-      jq -e --arg h "$HEAD_SHA" '.state == "open" and .head.sha == $h' "$BC/pr.now.json" >/dev/null && return 0
+    if read_batch_pr "$PR" "$BC/pr.now.json"; then
+      if [[ $(batch_identity "$BC/pr.now.json") == "$(batch_identity "$BC/pr.json")" ]]; then return 0; fi
+      # A different author, base or opt-in is no longer our submission. Never count this
+      # as a repeatedly moved head and close it on stale metadata.
+      jq -e --slurpfile old "$BC/pr.json" '.state == "open" and .user.login == $old[0].user.login and
+        .base.ref == "main" and .head.repo.full_name == $old[0].head.repo.full_name and
+        .head.ref == $old[0].head.ref and (.title | test("^\\s*\\[batch\\]"; "i"))' "$BC/pr.now.json" >/dev/null || return 3
       HEAD_MOVED=1; return 1
     fi
     sleep 10
@@ -511,6 +619,7 @@ batch_commit() {  # $1 parent: the commit of the landed files on it, the pull re
 }
 if (( DEFER && accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
   declare -p PATHS STATUS KIND VERDICT REASON BLOB N TOO_MANY START HEAD_SHA AUTHOR TITLE MB > "$BC/state.sh" || die "cannot save the checks"
+  publish_batch_receipt checked >"$BC/receipt.checked.log" 2>&1 &
   log "#$PR checked: it lands with the loop's next group"
   exit 10
 fi
@@ -519,6 +628,7 @@ if [[ -n $LAND_ONE ]]; then   # one member of a group: its commit on the chain s
   rm -f "$BC/land.try.sh"
   C=""
   head_still_checked; hs=$?   # still open, at the head that was checked
+  if (( hs == 3 )); then echo 'SKIP_REPORT=1' > "$BC/land.try.sh"; echo none; exit 0; fi  # no longer our batch
   if (( hs == 2 )); then log "#$PR: could not be read"; echo none; exit 0; fi   # not landed this time: left open
   if (( hs == 1 )); then log "#$PR: closed, or its head moved since the checks"
   else
@@ -533,16 +643,16 @@ if [[ -n $LAND_ONE ]]; then   # one member of a group: its commit on the chain s
   echo "${C:-none}"
   exit 0
 fi
-if (( RESUME )); then source "$BC/land.sh" || die "no landing record for #$PR"; fi
+if (( RESUME )); then
+  source "$BC/land.sh" || die "no landing record for #$PR"
+  [[ ${SKIP_REPORT:-0} == 0 ]] || exit 1
+fi
 if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
-  head_still_checked; hs=$?
-  for (( try = 1; try <= 20 && hs == 0; try++ )); do
-    if (( try == 11 )); then head_still_checked || break; fi
+  for (( try = 1; try <= 20; try++ )); do
     # The head again before every attempt, through git (fast here, unlike the API): a pull request updated meanwhile
     # is neither landed nor closed on the old verdicts.
     cur=$(timeout 20 "${G[@]}" ls-remote origin "refs/pull/$PR/head" 2>/dev/null | cut -f1)
-    if [[ -z $cur ]]; then sleep 5; continue; fi
-    if [[ $cur != "$HEAD_SHA" ]]; then HEAD_MOVED=1; break; fi
+    if [[ -n $cur && $cur != "$HEAD_SHA" ]]; then HEAD_MOVED=1; break; fi
     "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
     LIVE=$("${G[@]}" rev-parse refs/batch/main)
     # --loop: landings at least BATCH_PUSH_GAP apart, across jobs too (main's last batch commit), checked again before
@@ -558,6 +668,11 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
     fi
     (( ${#LANDED[@]} )) || { NOTHING_LEFT=1; break; }
     C=$(batch_commit "$LIVE") || die "cannot commit the batch"
+    # A missing named ref is harmless only while GitHub still confirms the original
+    # batch's exact identity. A changed base, opt-in, author or revision cannot land.
+    head_still_checked; hs=$?
+    (( hs != 3 )) || exit 1  # closed, retargeted or withdrawn: do not comment on it
+    (( hs == 0 )) || break
     auth=()
     [[ -n ${GH_TOKEN:-} ]] && auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
     if out=$(timeout -k 5 150 "${G[@]}" "${auth[@]}" push -q origin "$C:refs/heads/main" 2>&1); then MERGED=$C; break; fi
@@ -717,9 +832,24 @@ pending=0; held_any=0
       printf '\nPending credit can be sent again by a maintainer: batch-pr with credit_only.\n'
     fi
   fi
+  if [[ ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]*$ && ${GITHUB_RUN_ATTEMPT:-} =~ ^[1-9][0-9]*$ ]]; then
+    printf '\nRevision `%s` · [Worker run](https://github.com/%s/actions/runs/%s/attempts/%s)\n' "$HEAD_SHA" "$REPO" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+  fi
 } > "$BC/report.md"
 cat "$BC/report.md"
+publish_batch_receipt reported >"$BC/receipt.reported.log" 2>&1 &
 (( DRY_RUN || SWEEP )) && exit 0   # the sweep only logs: it runs every few hours
+# An all-rejected batch has no push at which to revalidate. Only act on the PR
+# we actually checked; leave a different revision or retargeted PR for another pass.
+if (( HEAD_MOVED )); then
+  # Git may advertise a changed SHA before the API reflects it. Confirm the
+  # filing still belongs to this author and base before acting on the movement.
+  head_still_checked; hs=$?
+  (( hs <= 1 )) || exit 1
+  [[ -z ${BATCH_MOVED_DIR:-} || $hs == 1 ]] || exit 1
+elif [[ -z $MERGED ]] && (( ! CREDIT_ONLY && ! PUSH_FAILED )); then
+  head_still_checked || exit 1
+fi
 # In the loop a batch whose head moved is tried again quietly; the third time it is closed (BATCH_MOVED_DIR counts).
 CLOSE_MOVED=0
 if (( HEAD_MOVED )) && [[ -n ${BATCH_MOVED_DIR:-} ]]; then
