@@ -254,4 +254,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392819.main := by
   rw [heq] at hc
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
   linarith
-
