@@ -1,223 +1,163 @@
 import FormalConjectures.Wikipedia.MeanValueProblem
-import Mathlib.Analysis.Complex.Polynomial.GaussLucas
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-/-!
-Choose the nearest critical point on the side selected by the sum of the
-reciprocal critical displacements. On the resulting segment the derivative is
-a product of nonnegative linear factors. AM–GM and the binomial theorem give
-the pointwise bound needed for integration.
--/
+/-! Integral-free Multiset proof of Tischler's real-roots mean value bound. -/
 
-open Finset Polynomial Set
-open scoped BigOperators Polynomial
+open Polynomial Set Multiset Real
 
-namespace OMA.SmaleReal
+private lemma mprod_le {A : ℝ} (hA : 0 < A) (m : Multiset ℝ) (h : ∀ x ∈ m, 0 ≤ x) :
+    m.prod ≤ A ^ m.card * exp (m.sum / A - m.card) := by
+  induction m using Multiset.induction with
+  | empty => simp
+  | cons x m ih =>
+    simp only [prod_cons, card_cons, sum_cons, pow_succ', Nat.cast_add, Nat.cast_one]
+    have h1 : x ≤ A * exp (x / A - 1) := by
+      rw [mul_comm, ← div_le_iff₀ hA]; linarith [add_one_le_exp (x / A - 1)]
+    refine (mul_le_mul h1 (ih fun y hy => h y (mem_cons_of_mem hy))
+      (Multiset.prod_nonneg fun y hy => h y (mem_cons_of_mem hy)) (by positivity)).trans_eq ?_
+    rw [mul_mul_mul_comm, ← exp_add]; congr 2; ring
 
-private theorem choose_direction {n : ℕ} (hn : 0 < n) (u : Fin n → ℝ)
-    (hu : ∀ i, u i ≠ 0) :
-    ∃ i, (∀ j, u j / u i ≤ 1) ∧ 0 ≤ (∑ j, u j) / u i := by
-  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  by_cases hs : 0 ≤ ∑ j, u j
-  · obtain ⟨i, _, hi⟩ := univ.exists_max_image u univ_nonempty
-    have hp : 0 < u i := by
-      by_contra! h
-      have hneg : u i < 0 := lt_of_le_of_ne h (hu i)
-      have : ∑ j, u j < 0 := sum_neg (fun j _ => (hi j (mem_univ _)).trans_lt hneg)
-        univ_nonempty
-      linarith
-    exact ⟨i, fun j => (div_le_one hp).2 (hi j (mem_univ _)), div_nonneg hs hp.le⟩
-  · obtain ⟨i, _, hi⟩ := univ.exists_min_image u univ_nonempty
-    have hneg : u i < 0 := by
-      by_contra! h
-      exact hs (sum_nonneg fun j _ => h.trans (hi j (mem_univ _)))
-    exact ⟨i, fun j => (div_le_one_of_neg hneg).2 (hi j (mem_univ _)),
-      div_nonneg_of_nonpos (le_of_not_ge hs) hneg.le⟩
+private lemma le_of_d {f f' : ℝ → ℝ} (hd : ∀ t, HasDerivAt f (f' t) t)
+    (h : ∀ t ∈ Ioo (0 : ℝ) 1, 0 ≤ f' t) : f 0 ≤ f 1 :=
+  monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 1)
+    (fun t _ => (hd t).continuousAt.continuousWithinAt) (fun t _ => (hd t).hasDerivWithinAt)
+    (fun t ht => h t (interior_Icc (a := (0 : ℝ)) (b := 1) ▸ ht))
+    (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one) zero_le_one
 
-private theorem binomial_bound (k : ℕ) (hk : k ≠ 0) {t : ℝ} (ht : 0 ≤ t) :
-    (1 + t / k) ^ k ≤ ∑ j ∈ range (k + 1), t ^ j := by
-  rw [add_comm, add_pow]
-  apply Finset.sum_le_sum
-  intro j _
-  simp only [one_pow, mul_one, div_pow]
-  have hpos : 0 < (k : ℝ) ^ j := by positivity
-  have hchoose : (k.choose j : ℝ) ≤ (k : ℝ) ^ j := by exact_mod_cast Nat.choose_le_pow k j
-  calc
-    t ^ j / (k : ℝ) ^ j * (k.choose j : ℝ) ≤ t ^ j / (k : ℝ) ^ j * (k : ℝ) ^ j := by gcongr
-    _ = t ^ j := div_mul_cancel₀ _ hpos.ne'
-
-private theorem product_estimate {n : ℕ} (a : Fin n → ℝ) (i : Fin n) (hi : a i = 1)
-    (ha : ∀ j, a j ≤ 1) (hsum : 0 ≤ ∑ j, a j) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    (∏ j, (1 - t * a j)) ≤ 1 - t ^ n := by
+private lemma prod_bound {a : Multiset ℝ} (h1 : (1 : ℝ) ∈ a) (hle : ∀ x ∈ a, x ≤ 1)
+    (hsum : 0 ≤ a.sum) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    (a.map (1 - t * ·)).prod ≤ 1 - t ^ a.card := by
   classical
-  let s := (univ : Finset (Fin n)).erase i
-  have hcard : s.card + 1 = n := by
-    simp [s, card_erase_of_mem (mem_univ i), Nat.sub_add_cancel i.pos]
-  have hpos (j : Fin n) : 0 ≤ 1 - t * a j := by
-    linarith [mul_le_mul_of_nonneg_left (ha j) ht.1, ht.2]
-  rw [← mul_prod_erase univ (fun j => 1 - t * a j) (mem_univ i), hi, mul_one]
-  change (1 - t) * (∏ j ∈ s, (1 - t * a j)) ≤ _
-  have hgeom : (1 - t) * (∑ j ∈ range (s.card + 1), t ^ j) = 1 - t ^ n := by
-    have H := geom_sum_mul t (s.card + 1)
-    rw [hcard] at H ⊢
-    linarith
-  rw [← hgeom]
-  apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr ht.2)
-  by_cases hzero : s.card = 0
-  · have he : s = ∅ := card_eq_zero.mp hzero
-    simp [he]
-  have hp : 0 < (s.card : ℝ) := by positivity
-  have ham := Real.geom_mean_le_arith_mean s (fun _ => 1) (fun j => 1 - t * a j)
-    (by intros; norm_num) (by simpa using hp) (fun j _ => hpos j)
-  simp only [Real.rpow_one, one_mul, sum_const, nsmul_eq_mul, mul_one] at ham
-  have hp' : 0 ≤ ∏ j ∈ s, (1 - t * a j) := prod_nonneg fun j _ => hpos j
-  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg hp' _) ham s.card
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hp', inv_mul_cancel₀ hp.ne', Real.rpow_one] at hpow
-  have hsum' : -1 ≤ ∑ j ∈ s, a j := by
-    have H := sum_erase_add univ a (mem_univ i)
-    rw [hi] at H
-    change (∑ j ∈ s, a j) + 1 = _ at H
-    linarith
-  have havg : (∑ j ∈ s, (1 - t * a j)) / s.card ≤ 1 + t / s.card := by
-    rw [sum_sub_distrib, sum_const, nsmul_eq_mul, mul_one, ← mul_sum, div_le_iff₀ hp]
-    field_simp
-    linarith [mul_le_mul_of_nonneg_left hsum' ht.1]
-  exact hpow.trans ((pow_le_pow_left₀ (div_nonneg (sum_nonneg fun j _ => hpos j) hp.le) havg
-    s.card).trans (binomial_bound _ hzero ht.1))
+  set s := a.erase 1
+  have hcons : (1 : ℝ) ::ₘ s = a := cons_erase h1
+  rw [← hcons, map_cons, prod_cons, mul_one, card_cons,
+    show 1 - t ^ (s.card + 1) = (1 - t) * ∑ j ∈ Finset.range (s.card + 1), t ^ j by
+      linarith [geom_sum_mul t (s.card + 1)]]
+  refine mul_le_mul_of_nonneg_left ?_ (sub_nonneg.2 ht.2)
+  rcases Nat.eq_zero_or_pos s.card with h0 | hk
+  · simp [card_eq_zero.1 h0]
+  have ht0 := ht.1
+  set A : ℝ := 1 + t / s.card
+  have hA : 0 < A := by dsimp [A]; positivity
+  set b := s.map (1 - t * ·)
+  have hs1 : b.sum = s.card - t * s.sum := by
+    dsimp [b]; induction s using Multiset.induction with | empty => simp | cons x m ih => simp [ih]; ring
+  have hmp := mprod_le hA b fun x hx => by
+    obtain ⟨u, hu, rfl⟩ := mem_map.1 hx
+    linarith [mul_le_mul_of_nonneg_left (hle u (mem_of_mem_erase hu)) ht0, ht.2]
+  have hexp : exp (b.sum / A - s.card) ≤ 1 := by
+    rw [exp_le_one_iff, sub_nonpos, div_le_iff₀ hA, hs1,
+      show (s.card : ℝ) * A = s.card + t by dsimp [A]; field_simp]
+    rw [← hcons, sum_cons] at hsum; nlinarith
+  rw [show b.card = s.card from card_map ..] at hmp
+  refine (show b.prod ≤ (t / s.card + 1) ^ s.card by
+    rw [show t / s.card + 1 = A by dsimp [A]; ring]; nlinarith [pow_nonneg hA.le s.card]).trans ?_
+  rw [add_pow]; refine Finset.sum_le_sum fun j _ => ?_
+  simp only [one_pow, mul_one, div_pow]
+  exact (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (Nat.choose_le_pow s.card j)) (by positivity)).trans_eq
+    (by push_cast; exact div_mul_cancel₀ _ (by positivity))
 
-private theorem critical_im_eq {p : Polynomial ℂ} {z c : ℂ} (hp : 2 ≤ p.natDegree)
-    (hr : ∀ x : ℂ, p.eval x = p.eval z → x.im = z.im)
-    (hc : p.derivative.eval c = 0) : c.im = z.im := by
-  let q := p - C (p.eval z)
-  have hqn : 0 < q.natDegree := by
-    rw [show q = p - C (p.eval z) by rfl, natDegree_sub_C]
-    omega
-  have hder : q.derivative = p.derivative := by simp [q]
-  have hcrit : c ∈ q.derivative.rootSet ℂ := by
-    rw [hder, mem_rootSet, coe_aeval_eq_eval]
-    exact ⟨derivative_ne_zero.mpr (by omega), hc⟩
-  have hroots : q.rootSet ℂ ⊆ {x : ℂ | x.im = z.im} := by
-    intro x hx
-    apply hr x
-    have hxq := (mem_rootSet.mp hx).2
-    simpa [q, sub_eq_zero] using hxq
-  exact convexHull_min hroots (convex_hyperplane Complex.imLm.isLinear z.im)
-    (rootSet_derivative_subset_convexHull_rootSet (natDegree_pos_iff_degree_pos.mp hqn) hcrit)
-
-private theorem factor_eval (q : ℂ[X]) :
-    ∃ (n : ℕ) (w : Fin n → ℂ), n = q.natDegree ∧
-      (∀ j, q.eval (w j) = 0) ∧ (∀ x, q.eval x = q.leadingCoeff * ∏ j, (x - w j)) := by
-  let L := q.roots.toList
-  let w : Fin L.length → ℂ := L.get
-  refine ⟨L.length, w, ?_, ?_, ?_⟩
-  · simp [L, IsAlgClosed.card_roots_eq_natDegree]
-  · intro j
-    have hm := Multiset.mem_toList.mp (List.get_mem L j)
-    exact (mem_roots'.mp hm).2
-  · intro x
-    have H := (IsAlgClosed.splits q).eval_eq_prod_roots (x := x)
-    rw [← q.roots.coe_toList] at H
-    simp only [Multiset.map_coe, Multiset.prod_coe] at H
-    change q.eval x = q.leadingCoeff * (L.map (fun r => x-r)).prod at H
-    rw [H]
-    congr 1
-    calc
-      _ = ((List.ofFn w).map fun r => x-r).prod := by rw [show List.ofFn w = L from List.ofFn_get L]
-      _ = _ := by rw [List.map_ofFn, List.prod_ofFn]; rfl
-
-private theorem segment_bound (p : ℂ[X]) (z D : ℂ) (hD : D ≠ 0) (n : ℕ)
-    (hbound : ∀ t ∈ Icc (0 : ℝ) 1,
-      ‖p.derivative.eval (z + (t : ℂ) * D)‖ ≤ ‖p.derivative.eval z‖ * (1 - t ^ n)) :
-    ‖p.eval z - p.eval (z + D)‖ / ‖z - (z + D)‖ ≤
-      (n : ℝ) / (n + 1) * ‖p.derivative.eval z‖ := by
-  let g := fun t : ℝ => p.derivative.eval (z + (t : ℂ) * D) * D
-  have hg : Continuous g := by dsimp [g]; fun_prop
-  have dpath (t : ℝ) : HasDerivAt (fun t : ℝ => p.eval (z + (t : ℂ) * D)) (g t) t := by
-    apply HasDerivAt.comp_ofReal (e := fun x : ℂ => p.eval (z + x * D))
-    simpa [g, Function.comp_def] using! (p.hasDerivAt (z + (t : ℂ) * D)).comp (t : ℂ)
-      (((hasDerivAt_id (t : ℂ)).mul_const D).const_add z)
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (a := (0 : ℝ)) (b := (1 : ℝ)) (fun t _ => dpath t) (hg.intervalIntegrable ..)
-  simp only [Complex.ofReal_one, one_mul, Complex.ofReal_zero, zero_mul, add_zero] at hFTC
-  have hmajor (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      ‖g t‖ ≤ (‖p.derivative.eval z‖ * ‖D‖) * (1 - t ^ n) := by
-    simp only [g, norm_mul]
-    rw [mul_right_comm]
-    exact mul_le_mul_of_nonneg_right (hbound t ht) (norm_nonneg D)
-  have hi := (intervalIntegral.norm_integral_le_integral_norm
-    (f := g) (μ := MeasureTheory.volume) (zero_le_one : (0 : ℝ) ≤ 1)).trans
-    (intervalIntegral.integral_mono_on (zero_le_one : (0 : ℝ) ≤ 1) (hg.norm.intervalIntegrable ..)
-      ((continuous_const.mul (continuous_const.sub (continuous_id.pow n))).intervalIntegrable ..)
-      hmajor)
-  rw [hFTC] at hi
-  change _ ≤ ∫ t : ℝ in 0..1, (‖p.derivative.eval z‖ * ‖D‖) * (1 - t ^ n) at hi
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub
-    (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t ^ n)
-    (continuous_const.intervalIntegrable ..) ((continuous_id.pow n).intervalIntegrable ..),
-    integral_one, integral_pow] at hi
-  simp only [one_pow, zero_pow (Nat.succ_ne_zero _), sub_zero] at hi
-  rw [norm_sub_rev, show z - (z + D) = -D by ring, norm_neg, div_le_iff₀ (norm_pos_iff.mpr hD)]
-  calc
-    _ ≤ (‖p.derivative.eval z‖ * ‖D‖) * (1 - 1 / ((n : ℝ) + 1)) := hi
-    _ = _ := by field_simp; ring
-
-end OMA.SmaleReal
-open OMA.SmaleReal in
 theorem OMA.solution : type_of% @MeanValueProblem.mean_value_problem_of_real_roots := by
   classical
-  intro p hp z hz _K
-  by_cases h0 : p.derivative.eval z = 0
+  intro p hp z hz _
+  set d := p.derivative
+  by_cases h0 : d.eval z = 0
   · exact ⟨z, h0, by simp [h0]⟩
-  obtain ⟨n, w, hn, hw, hfactor⟩ := factor_eval p.derivative
-  rw [natDegree_derivative] at hn
-  have hpos : 0 < n := by omega
-  let v := fun j => (w j - z).re
-  have hreal (j : Fin n) : (v j : ℂ) = w j - z := by
-    apply Complex.ext
-    · simp [v]
-    · simp [critical_im_eq hp hz (hw j)]
-  have hv (j : Fin n) : v j ≠ 0 := by
-    intro H
-    have h : w j - z = 0 := by rw [← hreal, H, Complex.ofReal_zero]
-    exact h0 (sub_eq_zero.mp h ▸ hw j)
-  let u := fun j => (v j)⁻¹
-  have hu (j : Fin n) : u j ≠ 0 := inv_ne_zero (hv j)
-  obtain ⟨i, hle, hsum⟩ := choose_direction hpos u hu
-  let a := fun j => u j / u i
-  have hai : a i = 1 := div_self (hu i)
-  have hasum : 0 ≤ ∑ j, a j := by simpa [a, sum_div] using hsum
-  have hav (j : Fin n) : v j * a j = v i := by
-    dsimp [a, u]
-    field_simp [hv j, hv i]
-  let D := w i - z
-  have hD : D ≠ 0 := by
-    rw [show D = (v i : ℂ) from (hreal i).symm]
-    exact_mod_cast hv i
-  have hfac (t : ℝ) (j : Fin n) :
-      z + (t : ℂ) * D - w j = (z - w j) * (↑(1 - t * a j) : ℂ) := by
-    calc
-      _ = ((t * v i - v j : ℝ) : ℂ) := by push_cast; rw [hreal i, hreal j]; dsimp [D]; ring
-      _ = (((-v j) * (1 - t * a j) : ℝ) : ℂ) := by
-        congr 1
-        linear_combination -t * hav j
-      _ = _ := by push_cast; rw [hreal j]; ring
-  have he (t : ℝ) : p.derivative.eval (z + (t : ℂ) * D) =
-      p.derivative.eval z * ↑(∏ j, (1 - t * a j)) := by
-    rw [hfactor (z + (t : ℂ) * D), hfactor z]
-    simp_rw [hfac]
-    rw [prod_mul_distrib, Complex.ofReal_prod]
-    ring
-  have hbound (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      ‖p.derivative.eval (z + (t : ℂ) * D)‖ ≤ ‖p.derivative.eval z‖ * (1 - t ^ n) := by
-    have hnonneg : 0 ≤ ∏ j, (1 - t * a j) := by
-      apply prod_nonneg
-      intro j _
-      linarith [mul_le_mul_of_nonneg_left (hle j) ht.1, ht.2]
-    rw [he, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg]
-    exact mul_le_mul_of_nonneg_left (product_estimate a i hai hle hasum ht) (norm_nonneg _)
-  refine ⟨w i, hw i, ?_⟩
-  have H := segment_bound p z D hD n hbound
-  have hdeg : p.natDegree = n + 1 := by omega
-  simpa [D, hdeg] using H
+  set s := d.roots
+  have hsc : s.card = p.natDegree - 1 := by rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_derivative]
+  have hne : s ≠ 0 := fun h => by simp [h] at hsc; omega
+  let v (w : ℂ) : ℝ := (w - z).re
+  have hreal : ∀ w ∈ s, (v w : ℂ) = w - z := fun w hw => by
+    let q := p - C (p.eval z)
+    have hq : 0 < q.natDegree := by rw [show q = p - C (p.eval z) from rfl, natDegree_sub_C]; omega
+    have him : w.im = z.im := convexHull_min
+      (fun x hx => hz x (sub_eq_zero.1 (by simpa [q] using (mem_rootSet.1 hx).2)))
+      (convex_hyperplane Complex.imLm.isLinear z.im)
+      (rootSet_derivative_subset_convexHull_rootSet (natDegree_pos_iff_degree_pos.1 hq)
+        (by rw [show q.derivative = d by simp [q, d], mem_rootSet, coe_aeval_eq_eval]
+            exact ⟨derivative_ne_zero.2 (by omega), (mem_roots'.1 hw).2⟩))
+    exact Complex.ext (by simp [v]) (by simp [him])
+  have hv : ∀ w ∈ s, v w ≠ 0 := fun w hw h =>
+    h0 (sub_eq_zero.1 (by rw [← hreal w hw, h, Complex.ofReal_zero]) ▸ (mem_roots'.1 hw).2)
+  let u (w : ℂ) : ℝ := (v w)⁻¹
+  set r := s.map u
+  set σ : ℝ := if 0 ≤ r.sum then 1 else -1
+  have hσne : σ ≠ 0 := by dsimp [σ]; split_ifs <;> norm_num
+  have hσs : 0 ≤ σ * r.sum := by dsimp [σ]; split_ifs <;> nlinarith
+  obtain ⟨c, hcf, hmax⟩ := Finset.exists_max_image s.toFinset (fun w => σ * u w)
+    (by simpa [Finset.nonempty_iff_ne_empty] using hne)
+  have hc := mem_toFinset.1 hcf
+  have hσp : 0 < σ * u c := lt_of_le_of_ne (by
+    by_contra! h
+    have hm := sum_le_card_nsmul (r.map (σ * ·)) (σ * u c) fun x hx => by
+      obtain ⟨y, hy, rfl⟩ := mem_map.1 hx; obtain ⟨w, hw, rfl⟩ := mem_map.1 hy
+      exact hmax w (mem_toFinset.2 hw)
+    rw [sum_map_mul_left, map_id', card_map, card_map, nsmul_eq_mul] at hm
+    have : (0 : ℝ) < s.card := by exact_mod_cast (show 0 < s.card by omega)
+    nlinarith) (mul_ne_zero hσne (inv_ne_zero (hv c hc))).symm
+  set a := r.map (v c * ·)
+  have ha1 : (1 : ℝ) ∈ a := mem_map.2 ⟨u c, mem_map.2 ⟨c, hc, rfl⟩, mul_inv_cancel₀ (hv c hc)⟩
+  have hale : ∀ x ∈ a, x ≤ 1 := fun x hx => by
+    obtain ⟨_, hy, rfl⟩ := mem_map.1 hx; obtain ⟨w, hw, rfl⟩ := mem_map.1 hy
+    rw [show v c * u w = σ * u w / (σ * u c) by dsimp [u]; field_simp [hσne, hv c hc, hv w hw]]
+    exact (div_le_one hσp).2 (hmax w (mem_toFinset.2 hw))
+  have hasum : 0 ≤ a.sum := by
+    rw [show a.sum = σ * r.sum / (σ * u c) by
+      rw [sum_map_mul_left, map_id', show v c = (u c)⁻¹ by simp [u], ← div_eq_inv_mul,
+        ← mul_div_mul_left _ _ hσne]]
+    exact div_nonneg hσs hσp.le
+  set D : ℂ := c - z
+  have hD : D ≠ 0 := by dsimp [D]; rw [← hreal c hc]; exact_mod_cast hv c hc
+  set P : ℝ → ℝ := fun t => (a.map (1 - t * ·)).prod
+  set φ : ℝ → ℂ := fun t => (p.eval (z + (t : ℂ) * D) - p.eval z) / (d.eval z * D)
+  have hφ0 : φ 0 = 0 := by simp [φ]
+  have hφd (t : ℝ) : HasDerivAt φ (P t : ℂ) t := by
+    have h1 := HasDerivAt.comp_ofReal (e := fun x : ℂ => p.eval (z + x * D)) <| by
+      simpa [Function.comp_def] using
+        (p.hasDerivAt (z + (t : ℂ) * D)).comp (t : ℂ) (((hasDerivAt_id _).mul_const D).const_add z)
+    have hd : p.derivative.eval (z + (t : ℂ) * D) = d.eval z * (P t : ℂ) := by
+      rw [show p.derivative = d from rfl, (IsAlgClosed.splits d).eval_eq_prod_roots,
+        (IsAlgClosed.splits d).eval_eq_prod_roots, mul_assoc]; congr 1
+      have hPc : (P t : ℂ) = (a.map fun x => ((1 - t * x : ℝ) : ℂ)).prod := by
+        simpa [P, Multiset.map_map] using map_multiset_prod (algebraMap ℝ ℂ) (a.map (1 - t * ·))
+      rw [hPc, Multiset.map_map, Multiset.map_map, ← prod_map_mul]; congr 1
+      refine map_congr rfl fun w hw => ?_
+      simp only [Function.comp_apply]
+      rw [show z + (t : ℂ) * D - w = ((t * v c - v w : ℝ) : ℂ) by
+        push_cast; rw [hreal c hc, hreal w hw]; dsimp [D]; ring,
+        show z - w = ((-v w : ℝ) : ℂ) by push_cast; rw [hreal w hw]; ring, ← Complex.ofReal_mul]
+      congr 1; dsimp [u]; field_simp [hv w hw]; ring
+    have heq : p.derivative.eval (z + (t : ℂ) * D) * D / (d.eval z * D) = (P t : ℂ) := by
+      rw [hd]; field_simp [h0, hD]
+    simpa only [heq] using (h1.sub_const (p.eval z)).div_const (d.eval z * D)
+  have hre (t : ℝ) : HasDerivAt (fun t => (φ t).re) (P t) t := by
+    simpa [Function.comp_def] using Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hφd t)
+  have him : (φ 1).im = 0 := by
+    have hd (t : ℝ) : HasDerivAt (fun t => (φ t).im) 0 t := by
+      simpa [Function.comp_def] using Complex.imCLM.hasFDerivAt.comp_hasDerivAt t (hφd t)
+    rw [is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) 1 0, hφ0]; rfl
+  have hre0 : 0 ≤ (φ 1).re := by
+    simpa [hφ0] using le_of_d hre fun t ht => Multiset.prod_nonneg fun x hx => by
+      obtain ⟨y, hy, rfl⟩ := mem_map.1 hx
+      linarith [mul_le_mul_of_nonneg_left (hale y hy) ht.1.le, ht.2.le]
+  set n := a.card
+  have hre1 : (φ 1).re ≤ (n : ℝ) / (n + 1) := by
+    have h01 := le_of_d (fun t => ((hasDerivAt_id t).sub (by
+        have h := (hasDerivAt_pow (n + 1) t).div_const ((n : ℝ) + 1)
+        have h' : ↑(n + 1) * t ^ (n + 1 - 1) / ((n : ℝ) + 1) = t ^ n := by
+          simp only [Nat.add_sub_cancel]; push_cast; field_simp
+        simpa only [h'] using h)).sub (hre t))
+      fun t ht => sub_nonneg.2 (prod_bound ha1 hale hasum (Ioo_subset_Icc_self ht))
+    simp [hφ0] at h01
+    have : (1 : ℝ) - ((n : ℝ) + 1)⁻¹ = n / (n + 1) := by field_simp; ring
+    linarith
+  refine ⟨c, (mem_roots'.1 hc).2, ?_⟩
+  have hφc : ((φ 1).re : ℂ) = φ 1 := Complex.ext (by simp) (by simp [him])
+  have hn : ‖φ 1‖ = (φ 1).re := by simpa [abs_of_nonneg hre0] using congrArg norm hφc.symm
+  have hφ1 : ‖p.eval z - p.eval c‖ / ‖z - c‖ = ‖φ 1‖ * ‖d.eval z‖ := by
+    have hzc : z + D = c := by dsimp [D]; ring
+    simp only [φ, Complex.ofReal_one, one_mul, hzc, norm_div, norm_mul, norm_sub_rev (p.eval c),
+      show ‖D‖ = ‖z - c‖ by rw [norm_sub_rev]]
+    field_simp [norm_ne_zero_iff.2 h0]
+  have hac : (n : ℝ) = p.natDegree - 1 := by
+    simp only [n, a, r, card_map, hsc, Nat.cast_sub (by omega : 1 ≤ p.natDegree), Nat.cast_one]
+  rw [hφ1, hn]; exact (mul_le_mul_of_nonneg_right hre1 (norm_nonneg _)).trans_eq (by rw [hac]; ring_nf)
