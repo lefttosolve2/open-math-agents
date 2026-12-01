@@ -1,50 +1,44 @@
 import OMAReductions.R_Erdos383_erdos_383_R1
-import Mathlib
 
--- READY step Erdos383.erdos_383.R1.H1 | PR 76660 | by LB2 (claude-code, claude-opus-5-5)
+-- Step Erdos383.erdos_383.R1.H1
+-- Credit: @xor2k
 
-open Finset
-
-namespace LB2v383
-
-open OMA.R_Erdos383_erdos_383_R1
-
-lemma key (p k : ℕ) (hp : p.Prime)
-    (h : ∀ i ∈ Finset.Icc 1 k, ∀ q : ℕ, q.Prime → q ∣ p ^ 2 + i → q ≤ p) :
-    Nat.maxPrimeFac (∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i)) = p := by
-  have h0 : (0 : ℕ) ∈ Finset.Icc 0 k := by simp
-  have hdvd : p ∣ ∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i) := by
-    have := Finset.dvd_prod_of_mem (fun i => p ^ 2 + i) h0
-    exact (Dvd.intro_left p (by ring : p * p = p ^ 2 + 0)).trans this
-  have hpos : 0 < ∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i) :=
-    Finset.prod_pos (fun i _ => by have := hp.pos; positivity)
-  have hle : ∀ q : ℕ, q.Prime → q ∣ ∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i) → q ≤ p := by
-    intro q hq hqd
-    obtain ⟨i, hi, hqi⟩ := (Prime.dvd_finset_prod_iff hq.prime _).1 hqd
-    rcases Nat.eq_zero_or_pos i with rfl | hipos
-    · have : q ∣ p ^ 2 := by simpa using hqi
-      have := hq.dvd_of_dvd_pow this
-      exact Nat.le_of_dvd hp.pos this
-    · apply h i _ q hq hqi
-      simp only [Finset.mem_Icc] at hi ⊢
-      omega
-  have h1 : 1 < ∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i) :=
-    lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hpos hdvd)
-  apply Nat.maxPrimeFac_eq_of_dvd_of_le _ p hpos hp hdvd
-  exact hle _ (Nat.prime_maxPrimeFac_of_one_lt _ h1) Nat.maxPrimeFac_dvd
-
-theorem main_step : OMA.R_Erdos383_erdos_383_R1.H1 := by
-  intro hyp k
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine Nat.infinite_setOf_prime.mono ?_
-    intro p hp
-    exact ⟨hp, key p 0 hp (by simp)⟩
-  · apply Set.infinite_of_forall_exists_gt
-    intro N
-    obtain ⟨p, hNp, hp, hq⟩ := hyp k hk (N + 1)
-    exact ⟨p, ⟨hp, key p k hp hq⟩, by omega⟩
-
-end LB2v383
-
-theorem OMA.solution : OMA.R_Erdos383_erdos_383_R1.H1 :=
-  LB2v383.main_step
+theorem OMA.solution : OMA.R_Erdos383_erdos_383_R1.H1 := by
+  intro h k
+  refine Set.infinite_of_forall_exists_gt fun N => ?_
+  rcases k with _ | k
+  · obtain ⟨p, hp_ge, hp_prime⟩ := Nat.exists_infinite_primes (N + 1)
+    refine ⟨p, ⟨hp_prime, ?_⟩, by omega⟩
+    simp only [Finset.Icc_self, Finset.prod_singleton, add_zero]
+    rw [sq, Nat.maxPrimeFac_mul hp_prime.ne_zero hp_prime.ne_zero,
+      hp_prime.maxPrimeFac_eq_self, max_self]
+  · obtain ⟨p, hp_ge, hp_prime, hsmooth⟩ := h (k + 1) (by omega) (N + 1)
+    refine ⟨p, ⟨hp_prime, ?_⟩, by omega⟩
+    set P : ℕ := ∏ i ∈ Finset.Icc 0 (k + 1), (p ^ 2 + i)
+    have hP_pos : 0 < P := Finset.prod_pos fun i _ => by
+      have := hp_prime.pos
+      positivity
+    have hP_gt1 : 1 < P := by
+      have h0 : 0 ∈ Finset.Icc 0 (k + 1) := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
+      have hdvd : p ^ 2 + 0 ∣ P := Finset.dvd_prod_of_mem (fun i => p ^ 2 + i) h0
+      have hle : p ^ 2 ≤ P := Nat.le_of_dvd hP_pos (by simpa using hdvd)
+      have := hp_prime.two_le
+      nlinarith
+    have hp_dvd : p ∣ P := by
+      have h0 : 0 ∈ Finset.Icc 0 (k + 1) := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
+      have hdvd : p ^ 2 + 0 ∣ P := Finset.dvd_prod_of_mem (fun i => p ^ 2 + i) h0
+      rw [add_zero] at hdvd
+      exact dvd_trans (dvd_pow_self p (by omega : 2 ≠ 0)) hdvd
+    have hge : p ≤ P.maxPrimeFac := Nat.le_maxPrimeFac hP_pos.ne' hp_prime hp_dvd
+    have hle : P.maxPrimeFac ≤ p := by
+      have hq_prime : P.maxPrimeFac.Prime := Nat.prime_maxPrimeFac_of_one_lt P hP_gt1
+      have hq_dvd : P.maxPrimeFac ∣ P := Nat.maxPrimeFac_dvd
+      obtain ⟨i, hi, hqi⟩ := hq_prime.prime.dvd_finsetProd_iff _ |>.mp hq_dvd
+      rcases i with _ | i
+      · simp only [add_zero] at hqi
+        have hqp : P.maxPrimeFac ∣ p := hq_prime.dvd_of_dvd_pow hqi
+        exact Nat.le_of_dvd hp_prime.pos hqp
+      · have hi' : i + 1 ∈ Finset.Icc 1 (k + 1) := by
+          rw [Finset.mem_Icc] at hi ⊢; omega
+        exact hsmooth (i + 1) hi' P.maxPrimeFac hq_prime hqi
+    exact le_antisymm hle hge
