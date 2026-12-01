@@ -1,6 +1,4 @@
 import FormalConjectures.Arxiv.«2208.14736».ZariskiCancellation
-import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
-import Mathlib.RingTheory.Polynomial.IsIntegral
 
 /-!
 # Proof of Zariski Cancellation in Dimension One (`Arxiv.«2208.14736».zariski_cancellation_problem.variants.dim_one`)
@@ -20,12 +18,12 @@ namespace OMA.ZariskiDimOne
 
 universe u v
 
-private lemma isDomain_of_poly_equiv {k : Type u} [Field k] {B : Type v} [CommRing B] [Algebra k B]
+lemma isDomain_of_poly_equiv {k : Type u} [Field k] {B : Type v} [CommRing B] [Algebra k B]
     (e : k[X][X] ≃ₐ[k] B[X]) : IsDomain B := by
   have : IsDomain B[X] := e.symm.injective.isDomain e.symm.toRingHom
   exact Polynomial.C_injective.isDomain (Polynomial.C : B →+* B[X])
 
-private lemma isIntegrallyClosed_of_poly_equiv {k : Type u} [Field k] {B : Type v}
+lemma isIntegrallyClosed_of_poly_equiv {k : Type u} [Field k] {B : Type v}
     [CommRing B] [Algebra k B] [IsDomain B] (e : k[X][X] ≃ₐ[k] B[X]) :
     IsIntegrallyClosed B := by
   let ι : B →+* k[X][X] := e.symm.toRingHom.comp Polynomial.C
@@ -35,8 +33,6 @@ private lemma isIntegrallyClosed_of_poly_equiv {k : Type u} [Field k] {B : Type 
   have hj_inj : Function.Injective ((algebraMap k[X][X] L).comp ι) :=
     (IsFractionRing.injective k[X][X] L).comp hι_inj
   let j : FractionRing B →+* L := IsFractionRing.lift hj_inj
-  have hj_map : ∀ b : B, j (algebraMap B (FractionRing B) b) = algebraMap k[X][X] L (ι b) :=
-    fun b => IsFractionRing.lift_algebraMap hj_inj b
   rw [isIntegrallyClosed_iff (FractionRing B)]
   intro x hx
   obtain ⟨P, hP_monic, hPx⟩ := hx
@@ -45,19 +41,13 @@ private lemma isIntegrallyClosed_of_poly_equiv {k : Type u} [Field k] {B : Type 
   have hPι_eval : Polynomial.aeval (j (algebraMap B (FractionRing B) a /
       algebraMap B (FractionRing B) b)) (P.map ι) = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map]
-    have hcomp : (algebraMap k[X][X] L).comp ι = j.comp (algebraMap B (FractionRing B)) := by
-      ext r
-      exact (hj_map r).symm
+    have hcomp : (algebraMap k[X][X] L).comp ι = j.comp (algebraMap B (FractionRing B)) := by aesop
     rw [hcomp, ← Polynomial.hom_eval₂]
     simpa [Polynomial.aeval_def] using congrArg j hPx
   have hint_y : IsIntegral k[X][X] (j (algebraMap B (FractionRing B) a /
       algebraMap B (FractionRing B) b)) := ⟨P.map ι, hPι_monic, hPι_eval⟩
   obtain ⟨w, hw⟩ := (isIntegrallyClosed_iff L).mp inferInstance hint_y
-  have hwb_L : algebraMap k[X][X] L (w * ι b) = algebraMap k[X][X] L (ι a) := by
-    rw [map_mul, hw, ← hj_map, ← map_mul, div_mul_cancel₀ _ (by
-      intro h0
-      exact nonZeroDivisors.ne_zero hb ((IsFractionRing.injective B (FractionRing B))
-        (by simpa using h0))), hj_map]
+  have hwb_L : algebraMap k[X][X] L (w * ι b) = algebraMap k[X][X] L (ι a) := by aesop
   have hwb : w * ι b = ι a := IsFractionRing.injective k[X][X] L hwb_L
   have hew : e w * C b = C a := by
     have := congrArg e hwb
@@ -70,7 +60,7 @@ private lemma isIntegrallyClosed_of_poly_equiv {k : Type u} [Field k] {B : Type 
     exact nonZeroDivisors.ne_zero hb ((IsFractionRing.injective B (FractionRing B))
       (by simpa using h0))), ← map_mul, hcoeff]
 
-private lemma not_surjective_algebraMap_of_poly_equiv {k : Type u} [Field k] {B : Type v}
+lemma not_surjective_algebraMap_of_poly_equiv {k : Type u} [Field k] {B : Type v}
     [CommRing B] [Algebra k B] [IsDomain B] (e : k[X][X] ≃ₐ[k] B[X]) :
     ∃ b : B, b ∉ Set.range (algebraMap k B) := by
   by_contra h
@@ -94,8 +84,7 @@ private lemma not_surjective_algebraMap_of_poly_equiv {k : Type u} [Field k] {B 
   have hCX_ne : (C X : k[X][X]) ≠ 0 := by simp
   have hg_deg : g.natDegree = 0 := by
     have hle := Polynomial.natDegree_le_of_dvd hCX hCX_ne
-    simp at hle
-    exact hle
+    grind
   have hg_eq : g = C (g.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hg_deg
   obtain ⟨q, hq⟩ := hX
   rw [hg_eq] at hq
@@ -119,7 +108,7 @@ private lemma not_surjective_algebraMap_of_poly_equiv {k : Type u} [Field k] {B 
   have h10 := hev_zero 1 h1_mem
   simp [ev] at h10
 
-private lemma exists_algDep_in_poly {k : Type u} [Field k] (p q : k[X]) :
+lemma exists_algDep_in_poly {k : Type u} [Field k] (p q : k[X]) :
     ∃ (m : ℕ) (c : Fin (m + 1) × Fin (m + 1) → k),
       c ≠ 0 ∧ ∑ ij : Fin (m + 1) × Fin (m + 1), c ij • (p ^ ij.1.1 * q ^ ij.2.1) = 0 := by
   let D : ℕ := max p.natDegree q.natDegree + 1
@@ -139,10 +128,7 @@ private lemma exists_algDep_in_poly {k : Type u} [Field k] (p q : k[X]) :
     intro hinj
     have hle := LinearMap.finrank_le_finrank_of_injective hinj
     simp only [Module.finrank_pi, Fintype.card_prod, Fintype.card_fin] at hle
-    have hlt : N < (m + 1) * (m + 1) := by
-      dsimp [N, m]
-      nlinarith
-    omega
+    grind
   have hker : ∃ c, c ≠ 0 ∧ T c = 0 := by
     by_contra h
     push Not at h
@@ -172,11 +158,11 @@ private lemma exists_algDep_in_poly {k : Type u} [Field k] (p q : k[X]) :
               (le_trans (le_max_right _ _) (Nat.le_succ _))
       have hN : m * D + m * D < N := by
         dsimp [N]
-        linarith
+        grind
       exact lt_of_le_of_lt (le_trans Polynomial.natDegree_mul_le (add_le_add hp hq)) hN
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le hdeg (not_lt.mp hr)), smul_zero]
 
-private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
+lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
     [CommRing B] [Algebra k B] [IsDomain B] (e : k[X][X] ≃ₐ[k] B[X])
     (b₀ : B) (hb₀ : e.symm (C b₀) = X) : Nonempty (k[X] ≃ₐ[k] B) := by
   let ev0 : k[X][X] →ₐ[k] k[X] := (Polynomial.aeval (R := k[X]) (0 : k[X])).restrictScalars k
@@ -246,12 +232,9 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
         dsimp [P]
         rw [Polynomial.finsetSum_coeff]
         rw [Finset.sum_eq_single j]
-        · simp only [Polynomial.coeff_C_mul_X_pow, ↓reduceIte]
-        · intro j' _ hne
-          have hne_val : j.1 ≠ j'.1 := fun h => hne (Fin.ext h.symm)
-          simp only [Polynomial.coeff_C_mul_X_pow, hne_val, ↓reduceIte]
-        · intro hmem
-          exact absurd (Finset.mem_univ j) hmem
+        · grind
+        · grind
+        · simp
       rw [hPc] at hc
       exact ⟨Q.coeff j.1, hc⟩
     have hex : ∃ ij : Fin (m + 1) × Fin (m + 1), c ij ≠ 0 := by
@@ -266,13 +249,9 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
       intro hg0
       have := congrArg (fun p : k[X] => p.coeff i₀.1) hg0
       rw [Polynomial.coeff_zero, Polynomial.finsetSum_coeff, Finset.sum_eq_single i₀] at this
-      · simp only [Polynomial.coeff_C_mul_X_pow, ↓reduceIte] at this
-        exact hij₀ this
-      · intro i' _ hne
-        have hne_val : i₀.1 ≠ i'.1 := fun h => hne (Fin.ext h.symm)
-        simp only [Polynomial.coeff_C_mul_X_pow, hne_val, ↓reduceIte]
-      · intro hmem
-        exact absurd (Finset.mem_univ i₀) hmem
+      · grind
+      · grind
+      · simp
     have hg_comp : g.comp (f₀ b) = 0 := by
       dsimp [g]
       rw [Polynomial.sum_comp]
@@ -286,12 +265,10 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
     have hcomp_deg : (g.comp (f₀ b)).natDegree = g.natDegree * (f₀ b).natDegree :=
       Polynomial.natDegree_comp
     rw [hg_comp, Polynomial.natDegree_zero] at hcomp_deg
-    have hg_deg0 : g.natDegree = 0 := by
-      have := mul_eq_zero.mp hcomp_deg.symm
-      exact this.resolve_right hp_pos.ne'
+    have hg_deg0 : g.natDegree = 0 := by aesop
     have hg_C : g = C (g.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hg_deg0
     rw [hg_C, Polynomial.C_comp] at hg_comp
-    exact hg_ne (hg_C.trans hg_comp)
+    grind
   have hmem_adjoin : ∀ d : ℕ, ∀ b : B, (e.symm (C b)).natDegree ≤ d →
       b ∈ Algebra.adjoin k ({b₀} : Set B) := by
     intro d
@@ -312,17 +289,14 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
           exact e.symm.commutes c
         have heq : e.symm (C b) - C (C c) = X * e.symm (C b') := by
           have := congrArg (fun r : B => e.symm (C r)) hb'
-          simp only [map_sub, map_mul, hb₀, hc_alg] at this
-          exact this
-        have hdeg_rhs : (X * e.symm (C b')).natDegree = (e.symm (C b')).natDegree + 1 := by
-          rw [Polynomial.natDegree_mul Polynomial.X_ne_zero he_ne, Polynomial.natDegree_X, add_comm]
+          grind
+        have hdeg_rhs : (X * e.symm (C b')).natDegree = (e.symm (C b')).natDegree + 1 := by aesop
         have hdeg_lhs : (e.symm (C b) - C (C c)).natDegree = 0 := by
           have hle : (e.symm (C b) - C (C c)).natDegree ≤ 0 := by
             refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
-            simp [Nat.le_zero.mp hdeg]
-          exact Nat.le_zero.mp hle
-        rw [heq, hdeg_rhs] at hdeg_lhs
-        omega
+            grind
+          omega
+        grind
       rw [hb'0, mul_zero, sub_eq_zero] at hb'
       rw [hb']
       exact Subalgebra.algebraMap_mem _ c
@@ -335,23 +309,15 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
       obtain ⟨b', hb'⟩ := hdiv
       have hb_eq : b = algebraMap k B c + b₀ * b' := eq_add_of_sub_eq' hb'
       rcases eq_or_ne b' 0 with rfl | hne
-      · rw [mul_zero, add_zero] at hb_eq
-        rw [hb_eq]
-        exact Subalgebra.algebraMap_mem _ c
+      · aesop
       · have he_ne : e.symm (C b') ≠ 0 := fun h0 =>
           hne (Polynomial.C_injective (e.symm.injective (by simpa using h0)))
         have hc_alg : e.symm (C (algebraMap k B c)) = C (C c) := by
           change e.symm (algebraMap k B[X] c) = algebraMap k k[X][X] c
           exact e.symm.commutes c
-        have heq : e.symm (C b) - C (C c) = X * e.symm (C b') := by
-          have := congrArg (fun r : B => e.symm (C r)) hb'
-          simp only [map_sub, map_mul, hb₀, hc_alg] at this
-          exact this
-        have hdeg_rhs : (X * e.symm (C b')).natDegree = (e.symm (C b')).natDegree + 1 := by
-          rw [Polynomial.natDegree_mul Polynomial.X_ne_zero he_ne, Polynomial.natDegree_X, add_comm]
-        have hdeg_lhs : (e.symm (C b) - C (C c)).natDegree ≤ d + 1 := by
-          refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
-          simp [hdeg]
+        have heq : e.symm (C b) - C (C c) = X * e.symm (C b') := by grind
+        have hdeg_rhs : (X * e.symm (C b')).natDegree = (e.symm (C b')).natDegree + 1 := by aesop
+        have hdeg_lhs : (e.symm (C b) - C (C c)).natDegree ≤ d + 1 := by aesop
         rw [heq, hdeg_rhs] at hdeg_lhs
         have hb'_deg : (e.symm (C b')).natDegree ≤ d := by omega
         rw [hb_eq]
@@ -366,9 +332,7 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
     let ψ : k[X] →ₐ[k] k[X][X] :=
       (e.symm.toAlgHom.comp (Polynomial.CAlgHom (R := k) (A := B))).comp
         (Polynomial.aeval (R := k) b₀)
-    have hψ : ψ = Polynomial.mapAlgHom (Algebra.ofId k k[X]) := by
-      apply Polynomial.algHom_ext
-      simp [ψ, hb₀]
+    have hψ : ψ = Polynomial.mapAlgHom (Algebra.ofId k k[X]) := by aesop
     have hψ_inj : Function.Injective ψ := by
       rw [hψ]
       exact Polynomial.map_injective (algebraMap k k[X]) Polynomial.C_injective
@@ -376,7 +340,7 @@ private lemma case_X_in_range {k : Type u} [Field k] {B : Type v}
       (f := (e.symm.toAlgHom.comp (Polynomial.CAlgHom (R := k) (A := B)))) hψ_inj
   exact ⟨AlgEquiv.ofBijective (Polynomial.aeval (R := k) b₀) ⟨hinj, hsurj⟩⟩
 
-private noncomputable def swapPoly (k : Type u) [CommRing k] : k[X][X] ≃ₐ[k] k[X][X] := by
+noncomputable def swapPoly (k : Type u) [CommRing k] : k[X][X] ≃ₐ[k] k[X][X] := by
   let innerToOuter : k[X] →ₐ[k] k[X][X] := Polynomial.mapAlgHom (Algebra.ofId k k[X])
   let toFun : k[X][X] →ₐ[k] k[X][X] :=
     Polynomial.eval₂AlgHom innerToOuter (C (X : k[X])) (fun _ => Commute.all _ _)
@@ -391,20 +355,20 @@ private noncomputable def swapPoly (k : Type u) [CommRing k] : k[X][X] ≃ₐ[k]
     · simp [hto_X, hto_C]
   exact AlgEquiv.ofAlgHom toFun toFun hinv hinv
 
-private lemma swapPoly_C {k : Type u} [CommRing k] (p : k[X]) :
+lemma swapPoly_C {k : Type u} [CommRing k] (p : k[X]) :
     swapPoly k (C p) = p.map C := by
   simp [swapPoly]
 
-private lemma swapPoly_X {k : Type u} [CommRing k] :
+lemma swapPoly_X {k : Type u} [CommRing k] :
     swapPoly k (X : k[X][X]) = C X := by
   simp [swapPoly]
 
-private lemma swapPoly_map_C {k : Type u} [CommRing k] (p : k[X]) :
+lemma swapPoly_map_C {k : Type u} [CommRing k] (p : k[X]) :
     swapPoly k (p.map C) = C p := by
   rw [← swapPoly_C p]
   exact (swapPoly k).symm_apply_apply (C p)
 
-private lemma swapPoly_coeff_coeff {k : Type u} [CommRing k] (F : k[X][X]) (i j : ℕ) :
+lemma swapPoly_coeff_coeff {k : Type u} [CommRing k] (F : k[X][X]) (i j : ℕ) :
     ((swapPoly k F).coeff j).coeff i = (F.coeff i).coeff j := by
   induction F using Polynomial.induction_on' with
   | add F₁ F₂ h₁ h₂ =>
@@ -415,7 +379,7 @@ private lemma swapPoly_coeff_coeff {k : Type u} [CommRing k] (F : k[X][X]) (i j 
       Polynomial.coeff_C_mul_X_pow]
     split_ifs <;> simp
 
-private lemma natDegree_coeff_le_natDegree_swapPoly {k : Type u} [CommRing k]
+lemma natDegree_coeff_le_natDegree_swapPoly {k : Type u} [CommRing k]
     (F : k[X][X]) (i : ℕ) :
     (F.coeff i).natDegree ≤ (swapPoly k F).natDegree := by
   rcases eq_or_ne (F.coeff i) 0 with h0 | hne
@@ -426,73 +390,46 @@ private lemma natDegree_coeff_le_natDegree_swapPoly {k : Type u} [CommRing k]
     rw [swapPoly_coeff_coeff, Polynomial.coeff_zero] at hc
     exact (Polynomial.leadingCoeff_ne_zero.mpr hne) hc
 
-private lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
+lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
     (S : Subalgebra k k[X]) [IsIntegrallyClosed S]
     (hnonconst : ∃ u : S, 0 < u.1.natDegree) : Nonempty (k[X] ≃ₐ[k] S) := by
   classical
-  have hex_deg : ∃ d : ℕ, 0 < d ∧ ∃ u : S, u.1.natDegree = d := by
-    obtain ⟨u, hu⟩ := hnonconst
-    exact ⟨u.1.natDegree, hu, u, rfl⟩
+  have hex_deg : ∃ d : ℕ, 0 < d ∧ ∃ u : S, u.1.natDegree = d := by tauto
   let d : ℕ := Nat.find hex_deg
   have hd_spec : 0 < d ∧ ∃ u : S, u.1.natDegree = d := Nat.find_spec hex_deg
   have hd_pos : 0 < d := hd_spec.1
   obtain ⟨u, hu_deg⟩ := hd_spec.2
-  have hmin : ∀ s : S, 0 < s.1.natDegree → d ≤ s.1.natDegree := by
-    intro s hs
-    exact Nat.find_min' hex_deg ⟨hs, s, rfl⟩
+  have hmin : ∀ s : S, 0 < s.1.natDegree → d ≤ s.1.natDegree := by aesop
   let diffPoly : S → S[X] := fun s => s.1.map (algebraMap k S) - C s
-  have hdiff_aeval : ∀ s : S, Polynomial.aeval (R := S) (X : k[X]) (diffPoly s) = 0 := by
-    intro s
-    dsimp [diffPoly]
-    rw [map_sub (Polynomial.aeval (R := S) (X : k[X])), Polynomial.aeval_C,
-      Polynomial.aeval_map_algebraMap]
-    change Polynomial.aeval (X : k[X]) s.1 - s.1 = 0
-    simp
-  have hu_ne : u.1 ≠ 0 := by
-    intro h0
-    rw [h0, Polynomial.natDegree_zero] at hu_deg
-    omega
+  have hdiff_aeval : ∀ s : S, Polynomial.aeval (R := S) (X : k[X]) (diffPoly s) = 0 := by aesop
+  have hu_ne : u.1 ≠ 0 := by grind
   have hu_lc_ne : u.1.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hu_ne
-  have hdiff_u_deg : (diffPoly u).natDegree = d := by
-    dsimp [diffPoly]
-    have hmap_deg : (u.1.map (algebraMap k S)).natDegree = d := by
-      rw [Polynomial.natDegree_map_eq_of_injective (RingHom.injective (algebraMap k S)), hu_deg]
-    rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt]
-    · exact hmap_deg
-    · simp [hmap_deg, hd_pos]
   have hdiff_u_lc : (diffPoly u).leadingCoeff = algebraMap k S u.1.leadingCoeff := by
     dsimp [diffPoly]
-    have hmap_deg : (u.1.map (algebraMap k S)).natDegree = d := by
-      rw [Polynomial.natDegree_map_eq_of_injective (RingHom.injective (algebraMap k S)), hu_deg]
-    have hmap_ne : u.1.map (algebraMap k S) ≠ 0 := by
-      intro h0
-      rw [h0, Polynomial.natDegree_zero] at hmap_deg
-      omega
+    have hmap_deg : (u.1.map (algebraMap k S)).natDegree = d := by aesop
+    have hmap_ne : u.1.map (algebraMap k S) ≠ 0 := by grind
     have hdeg_lt : (C u).degree < (u.1.map (algebraMap k S)).degree := by
       refine lt_of_le_of_lt Polynomial.degree_C_le ?_
       rw [Polynomial.degree_eq_natDegree hmap_ne, hmap_deg]
-      exact_mod_cast hd_pos
+      positivity
     rw [Polynomial.leadingCoeff_sub_of_degree_lt hdeg_lt,
       Polynomial.leadingCoeff_map_of_injective (RingHom.injective (algebraMap k S))]
   have hX_int : IsIntegral S (X : k[X]) := by
     refine ⟨C (algebraMap k S u.1.leadingCoeff⁻¹) * diffPoly u, ?_, ?_⟩
     · rw [Polynomial.Monic, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, hdiff_u_lc,
         ← map_mul, inv_mul_cancel₀ hu_lc_ne, map_one]
-    · rw [← Polynomial.aeval_def, map_mul, hdiff_aeval u, mul_zero]
+    · simp_all [Polynomial.aeval_def, mul_zero]
   let m : S[X] := minpoly S (X : k[X])
   have hm_monic : m.Monic := minpoly.monic hX_int
   have hm_dvd_u : m ∣ diffPoly u := minpoly.isIntegrallyClosed_dvd hX_int (hdiff_aeval u)
   obtain ⟨q, hq⟩ := hm_dvd_u
-  have hmap_diff : (diffPoly u).map S.val.toRingHom = u.1.map C - C u.1 := by
-    dsimp [diffPoly]
-    rw [Polynomial.map_sub, Polynomial.map_map, Polynomial.map_C]
-    rfl
+  have hmap_diff : (diffPoly u).map S.val.toRingHom = u.1.map C - C u.1 := by simp [diffPoly, Polynomial.map_map]
   let M : k[X][X] := swapPoly k (m.map S.val.toRingHom)
   let Q : k[X][X] := swapPoly k (q.map S.val.toRingHom)
   have hMQ : C u.1 - u.1.map C = M * Q := by
     have h1 := congrArg (fun p : S[X] => swapPoly k (p.map S.val.toRingHom)) hq
     rw [hmap_diff, map_sub, swapPoly_map_C, swapPoly_C, Polynomial.map_mul, map_mul] at h1
-    exact h1
+    omega
   have hLHS_deg : (C u.1 - u.1.map C).natDegree = d := by
     have hmap_deg : (u.1.map C).natDegree = d := by
       rw [Polynomial.natDegree_map_eq_of_injective Polynomial.C_injective, hu_deg]
@@ -502,29 +439,16 @@ private lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
   have hLHS_lc : (C u.1 - u.1.map C).leadingCoeff = C (-u.1.leadingCoeff) := by
     have hmap_deg : (u.1.map C).natDegree = d := by
       rw [Polynomial.natDegree_map_eq_of_injective Polynomial.C_injective, hu_deg]
-    have hmap_ne : (u.1.map C : k[X][X]) ≠ 0 := by
-      intro h0
-      rw [h0, Polynomial.natDegree_zero] at hmap_deg
-      omega
+    have hmap_ne : (u.1.map C : k[X][X]) ≠ 0 := by grind
     have hlt : (C u.1 : k[X][X]).degree < (u.1.map C).degree := by
       refine lt_of_le_of_lt Polynomial.degree_C_le ?_
       rw [Polynomial.degree_eq_natDegree hmap_ne, hmap_deg]
-      exact_mod_cast hd_pos
+      positivity
     rw [sub_eq_add_neg, Polynomial.leadingCoeff_add_of_degree_lt (by simpa using hlt),
       Polynomial.leadingCoeff_neg, Polynomial.leadingCoeff_map_of_injective Polynomial.C_injective,
       ← map_neg]
-  have hLHS_ne : (C u.1 - u.1.map C : k[X][X]) ≠ 0 := by
-    intro h0
-    rw [h0, Polynomial.natDegree_zero] at hLHS_deg
-    omega
-  have hM_ne : M ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at hMQ
-    exact hLHS_ne hMQ
-  have hQ_ne : Q ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at hMQ
-    exact hLHS_ne hMQ
+  have hM_ne : M ≠ 0 := by grind
+  have hQ_ne : Q ≠ 0 := by grind
   have hM_ge_d : d ≤ M.natDegree := by
     have hex_nonconst : ∃ i : ℕ, 0 < (m.coeff i).1.natDegree := by
       by_contra hall
@@ -589,10 +513,7 @@ private lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
     rw [← hMQ, hLHS_deg] at hmul
     omega
   have hQ_C : Q = C (Q.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hQ_deg0
-  have hQ0_ne : Q.coeff 0 ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hQ_C
-    exact hQ_ne hQ_C
+  have hQ0_ne : Q.coeff 0 ≠ 0 := by grind
   have hQ0_deg0 : (Q.coeff 0).natDegree = 0 := by
     have hlc := congrArg Polynomial.leadingCoeff hMQ
     rw [hLHS_lc, Polynomial.leadingCoeff_mul, hQ_C, Polynomial.leadingCoeff_C] at hlc
@@ -602,10 +523,7 @@ private lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
     omega
   let c : k := (Q.coeff 0).coeff 0
   have hQ0_eq_Cc : Q.coeff 0 = C c := Polynomial.eq_C_of_natDegree_eq_zero hQ0_deg0
-  have hc_ne : c ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hQ0_eq_Cc
-    exact hQ0_ne hQ0_eq_Cc
+  have hc_ne : c ≠ 0 := by grind
   have hQ_CC : Q = C (C c) := by
     rw [hQ_C, hQ0_eq_Cc]
   have hq_C : q = C (algebraMap k S c) := by
@@ -675,7 +593,7 @@ private lemma subalgebra_eq_poly_of_integrally_closed {k : Type u} [Field k]
     refine ⟨p, Subtype.ext ?_⟩
     have hval : (Polynomial.aeval (R := k) u p).1 = Polynomial.aeval (R := k) u.1 p := by
       have := Polynomial.aeval_algHom_apply S.val u p
-      exact this.symm
+      simp
     exact hval.trans hp
   have hinj : Function.Injective (Polynomial.aeval (R := k) u) := by
     intro p₁ p₂ h
@@ -707,8 +625,7 @@ theorem OMA.solution :
   have : IsDomain B := OMA.ZariskiDimOne.isDomain_of_poly_equiv e
   have : IsIntegrallyClosed B := OMA.ZariskiDimOne.isIntegrallyClosed_of_poly_equiv e
   by_cases hX : ∃ b₀ : B, e.symm (C b₀) = X
-  · obtain ⟨b₀, hb₀⟩ := hX
-    exact OMA.ZariskiDimOne.case_X_in_range e b₀ hb₀
+  · grind [OMA.ZariskiDimOne.case_X_in_range]
   · let ev0 : k[X][X] →ₐ[k] k[X] := (Polynomial.aeval (R := k[X]) (0 : k[X])).restrictScalars k
     let f₀ : B →ₐ[k] k[X] :=
       ev0.comp (e.symm.toAlgHom.comp (Polynomial.CAlgHom (R := k) (A := B)))
@@ -722,10 +639,7 @@ theorem OMA.solution :
         rw [Polynomial.X_dvd_iff, Polynomial.coeff_zero_eq_eval_zero]
         exact hb
       obtain ⟨g, hg⟩ := hXdvd
-      have hg_ne : g ≠ 0 := by
-        intro h0
-        rw [h0, mul_zero] at hg
-        exact he_ne hg
+      have hg_ne : g ≠ 0 := by grind
       have heq : C b = e X * e g := by
         have := congrArg e hg
         simpa [map_mul] using this
