@@ -1,721 +1,4 @@
 import OMAStatements.S_grid_prime_labeling
-import Mathlib
-
-namespace Sh
-open OMA.S_grid_prime_labeling
-open scoped Classical BigOperators
-open Finset (Icc Icc_eq_empty Ico biUnion_insert card_biUnion card_biUnion_le card_bij card_empty card_eq_zero card_erase_of_mem card_filter card_image_le card_image_of_injective card_insert_le card_insert_of_notMem card_le_card card_le_card_of_injOn card_le_one card_le_univ card_pos card_powersetCard card_range card_sdiff_of_subset card_union_le card_union_of_disjoint card_univ disjoint_left empty_subset erase_subset exists_subset_card_eq filter_subset induction_on insert_eq_of_mem insert_erase inter_eq_right inter_subset_right le_max' max'_mem mem_Icc mem_Ico mem_biUnion mem_coe mem_erase mem_filter mem_image mem_image_of_mem mem_insert mem_insert_of_mem mem_insert_self mem_inter mem_map mem_powerset mem_powersetCard mem_range mem_sdiff mem_sigma mem_singleton mem_union mem_union_left mem_union_right mem_univ mul_sum nonempty_iff_ne_empty notMem_empty notMem_erase not_nonempty_iff_eq_empty prod_congr prod_const prod_div_distrib prod_dvd_prod_of_subset prod_empty prod_insert prod_inv_distrib prod_le_prod prod_le_prod' prod_le_prod_of_subset_of_one_le prod_nonneg prod_one_add prod_pos prod_pow prod_union range sdiff_disjoint sdiff_empty sdiff_subset sdiff_union_self_eq_union subset_univ sum_add_distrib sum_biUnion sum_bij sum_comm sum_congr sum_const sum_empty sum_filter sum_insert sum_ite_eq' sum_le_sum sum_le_sum_of_subset sum_le_sum_of_subset_of_nonneg sum_mul sum_nonneg sum_range_succ sum_sigma' sum_sub_distrib union_subset univ)
-open Real (add_one_le_exp exp exp_add exp_le_exp exp_log exp_nat_mul exp_neg exp_one_gt_d9 exp_one_lt_d9 exp_pos exp_sum le_sqrt le_sqrt_of_sq_le log log_div log_exp log_le_iff_le_exp log_le_log log_le_sub_one_of_pos log_mul log_nonneg log_pow log_two_gt_d9 log_two_lt_d9 log_zero lt_log_iff_exp_lt mul_self_sqrt pow_div_factorial_le_exp sq_sqrt sqrt sqrt_le_iff sqrt_le_sqrt sqrt_nonneg sqrt_pos)
-open Nat (Coprime ModEq cast_ite cast_nonneg cast_one cast_prod cast_sub cast_sum cast_zero chineseRemainder descFactorial_pos descFactorial_succ div_add_mod div_mul_le_self dvd_mod_iff dvd_of_mem_primeFactors dvd_of_mod_eq_zero factorial_mul_descFactorial factorial_pos factorial_succ floor le_of_dvd lt_floor_add_one mem_primeFactors mem_primesLE mod_eq_of_lt mod_lt mod_two_eq_zero_or_one primeCounting prime_dvd_prime_iff_eq prime_of_mem_primeFactors prime_two primesLE primesLE_card_eq_primeCounting sub_add_cancel zero_le)
-noncomputable section
-abbrev R:=ℝ
-lemma l {α} {p:α->Prop} [DecidablePred p] {s:Finset α} {a}:a∈s.filter p<->a∈s/\p a:=mem_filter
-lemma z {a b c:R} (h:a<=b) (hc:0<=c):c*a<=c*b:=mul_le_mul_of_nonneg_left h hc
-lemma C {α} {s t:Finset α} (h:s⊆t):s.card<=t.card:=card_le_card h
-lemma O {α} [Fintype α] (x:α):x∈(univ:Finset α):=mem_univ x
-lemma V {a b c:R} (h:a<=b) (hc:0<=c):a*c<=b*c:=mul_le_mul_of_nonneg_right h hc
-lemma X {α} {s t:Finset α}:Disjoint s t<->∀⦃a⦄,a∈s->a∉t:=disjoint_left
-lemma a0 {ι M} [AddCommMonoid M] {s t:Finset ι} {f g:ι->M} (a:s=t) (h:∀x∈t,f x=g x):∑x∈s,f x=∑x∈t,g x:=sum_congr a h
-lemma a7 {α} [DecidableEq α] {s t:Finset α} {a}:a∈s\t<->a∈s/\a∉t:=mem_sdiff
-lemma ab {α β} [DecidableEq β] {s:Finset α} {t:α->Finset β} {y}:y∈s.biUnion t<->∃x∈s,y∈t x:=mem_biUnion
-lemma ae {n m:ℕ}:m∈range n<->m<n:=mem_range
-lemma af {a b:R} (ha:0<=a) (hb:0<=b):0<=a/b:=div_nonneg ha hb
-lemma ag {a b x:ℕ}:x∈Icc a b<->a<=x/\x<=b:=mem_Icc
-lemma am {ι M} [AddCommMonoid M] {s:Finset ι} (b:M):∑_∈s,b=s.card•b:=sum_const b
-lemma aq {α} {s t:Finset α}:s∈t.powerset<->s⊆t:=mem_powerset
-lemma aB {ι} {s:Finset ι} {f:ι->R} (h:∀i∈s,0<=f i):0<=∏i∈s,f i:=prod_nonneg h
-lemma aH {α β} [DecidableEq β] {s:Finset α} {f:α->β} {b}:b∈s.image f<->∃a∈s,f a=b:=mem_image
-lemma b5 {a b:R} (ha:0<a) (h:a<=b):1/b<=1/a:=one_div_le_one_div_of_le ha h
-def isBlack {m n:ℕ} (p:Fin m×Fin n):Bool:=(p.1.val+p.2.val)%2==0
-def U_set (m n:ℕ):Finset (Fin m×Fin n):=univ.filter fun p=>isBlack p=true
-def V_set (m n:ℕ):Finset (Fin m×Fin n):=univ.filter fun p=>isBlack p=false
-lemma U_V_disjoint (m n:ℕ):Disjoint (U_set m n) (V_set m n):=X.mpr fun p w y=>by
- have a:=(l.mp w).2;have b:=(l.mp y).2;rw[a]at b;contradiction
-lemma U_V_union (m n:ℕ):U_set m n∪V_set m n=univ:=by
- ext p;simp only[U_set,V_set,mem_union,l,O,true_and];cases isBlack p<;>simp
-lemma card_filter_parity_range (a n:ℕ):((range n).filter fun j=>(a+j)%2=0).card=if a%2=0 then (n+1)/2 else n/2:=by
- induction n with
- | zero=>simp
- | succ n h=>
-  rw[Finset.range_add_one,Finset.filter_insert];by_cases k:(a+n)%2=0
-  · rw[if_pos k,card_insert_of_notMem (by simp),h];by_cases y:a%2=0<;>simp[y]<;>omega
-  · rw[if_neg k,h];by_cases y:a%2=0<;>simp[y]<;>omega
-lemma card_filter_parity_fin (a n:ℕ):(univ.filter fun j:Fin n=>(a+j.val)%2=0).card=if a%2=0 then (n+1)/2 else n/2:=by
- have y:(univ.filter fun j:Fin n=>(a+j.val)%2=0).card=((range n).filter fun j=>(a+j)%2=0).card:=
-  card_bij (fun j _=>j.val) (fun j hj=>by simp only[l,O,true_and,ae] at hj ⊢;exact ⟨j.isLt,hj⟩) (fun _ _ _ _ h=>Fin.ext h) (fun j hj=>by simp only[l,ae] at hj;exact ⟨⟨j,hj.1⟩,by simpa using hj.2,rfl⟩)
- rw[y,card_filter_parity_range]
-lemma sum_parity_rect (m n:ℕ):∑i:Fin m,(if i.val%2=0 then (n+1)/2 else n/2)=(m*n+1)/2:=by
- have h:∀k:ℕ,∑i∈range k,(if i%2=0 then (n+1)/2 else n/2)=(k*n+1)/2:=fun k=>by
-  induction k with
-  | zero=>simp
-  | succ k ih=>
-   rw[sum_range_succ,ih];rcases mod_two_eq_zero_or_one k with v|v<;>rcases mod_two_eq_zero_or_one n with t|t
-   · rw[v,if_pos rfl];have w:k=2*(k/2):=by omega
-     have y:n=2*(n/2):=by omega
-     rw[w,y];ring_nf;omega
-   · rw[v,if_pos rfl];have w:k=2*(k/2):=by omega
-     have y:n=2*(n/2)+1:=by omega
-     rw[w,y];ring_nf;omega
-   · rw[v,if_neg (by omega)];have w:k=2*(k/2)+1:=by omega
-     have y:n=2*(n/2):=by omega
-     rw[w,y];ring_nf;omega
-   · rw[v,if_neg (by omega)];have w:k=2*(k/2)+1:=by omega
-     have y:n=2*(n/2)+1:=by omega
-     rw[w,y];ring_nf;omega
- rw[Fin.sum_univ_eq_sum_range (fun i=>if i%2=0 then (n+1)/2 else n/2)];exact h m
-lemma card_U_set (m n:ℕ):(U_set m n).card=(m*n+1)/2:=by
- let y (i:Fin m):Finset (Fin m×Fin n):=(univ.filter fun j:Fin n=>(i.val+j.val)%2=0).map ⟨fun j=>(i,j),fun _ _ h=>(Prod.mk.inj h).2⟩
- have h:U_set m n=univ.biUnion y:=by
-  ext ⟨i,j⟩;simp only[U_set,isBlack,l,O,true_and,beq_iff_eq,ab,y,mem_map]
-  exact ⟨fun p=>⟨i,⟨j,p,rfl⟩⟩,fun ⟨_,_,r,p⟩=>by obtain ⟨k,o⟩:=Prod.mk.inj p;cases k;cases o;exact r⟩
- rw[h,card_biUnion];simp only[y,Finset.card_map,card_filter_parity_fin,sum_parity_rect]
- intro v _ w _ s;change Disjoint (y v) (y w);rw[X];intro ⟨a,b⟩ t u;simp only[y,mem_map,l] at t u;rcases t with ⟨_,_,t⟩;rcases u with ⟨_,_,u⟩;exact s ((Prod.mk.inj t).1.trans (Prod.mk.inj u).1.symm)
-lemma card_V_set (m n:ℕ):(V_set m n).card=m*n/2:=by
- have y:(U_set m n).card+(V_set m n).card=m*n:=by rw[← card_union_of_disjoint (U_V_disjoint m n),U_V_union,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_fin]
- rw[card_U_set] at y;omega
-def oddLabels (N:ℕ):Finset ℕ:=(range ((N+1)/2)).image (2*·+1)
-def evenLabels (N:ℕ):Finset ℕ:=(range (N/2)).image (2*·+2)
-lemma card_oddLabels (N:ℕ):(oddLabels N).card=(N+1)/2:=by rw[oddLabels,card_image_of_injective _ (fun a b h=>by omega),card_range]
-lemma card_evenLabels (N:ℕ):(evenLabels N).card=N/2:=by rw[evenLabels,card_image_of_injective _ (fun a b h=>by omega),card_range]
-lemma mem_oddLabels_iff {N x:ℕ}:x∈oddLabels N<->1<=x/\x<=N/\x%2=1:=by simp only[oddLabels,aH,ae];exact ⟨fun ⟨k,_,h⟩=>by omega,fun ⟨_,_,_⟩=>⟨x/2,by omega,by omega⟩⟩
-lemma mem_evenLabels_iff {N x:ℕ}:x∈evenLabels N<->1<=x/\x<=N/\x%2=0:=by simp only[evenLabels,aH,ae];exact ⟨fun ⟨k,_,h⟩=>by omega,fun ⟨_,_,_⟩=>⟨x/2-1,by omega,by omega⟩⟩
-lemma evenLabels_disjoint_oddLabels (N:ℕ):Disjoint (evenLabels N) (oddLabels N):=X.mpr fun x e o=>by rw[mem_evenLabels_iff] at e;rw[mem_oddLabels_iff] at o;omega
-lemma mem_U_set_of_isBlack {m n:ℕ} {p:Fin m×Fin n} (h:isBlack p=true):p∈U_set m n:=l.mpr ⟨O p,h⟩
-lemma mem_V_set_of_isBlack_false {m n:ℕ} {p:Fin m×Fin n} (h:isBlack p=false):p∈V_set m n:=l.mpr ⟨O p,h⟩
-lemma gridAdj_symm {m n:ℕ} {p q:Fin m×Fin n}:gridAdj m n p q->gridAdj m n q p:=fun h=>by
- rcases h with ⟨w,y|y⟩|⟨w,y|y⟩
- · exact .inl ⟨w.symm,.inr y⟩
- · exact .inl ⟨w.symm,.inl y⟩
- · exact .inr ⟨w.symm,.inr y⟩
- · exact .inr ⟨w.symm,.inl y⟩
-lemma gridAdj_opposite_color {m n:ℕ} {p q:Fin m×Fin n} (h:gridAdj m n p q):isBlack p≠isBlack q:=by simp only[isBlack,ne_eq,beq_eq_beq];rcases h with ⟨w,y|y⟩|⟨w,y|y⟩<;>simp only[w]<;>omega
-lemma grid_labeling_of_bipartite_match (m n:ℕ) (σ:V_set m n ≃ evenLabels (m*n)) (τ:U_set m n ≃ oddLabels (m*n)) (hcop:∀u:U_set m n,∀v:V_set m n,gridAdj m n u.1 v.1->Coprime (τ u).1 (σ v).1):∃f:Fin m×Fin n ≃ Fin (m*n),∀p q:Fin m×Fin n,gridAdj m n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
- let s:Fin m×Fin n->ℕ:=fun p=>if h:isBlack p=true then (τ ⟨p,mem_U_set_of_isBlack h⟩).1 else (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr h)⟩).1
- have j:∀p:Fin m×Fin n,1<=s p/\s p<=m*n:=fun p=>by
-  dsimp[s];split_ifs with h
-  · have t:=mem_oddLabels_iff.mp (τ ⟨p,mem_U_set_of_isBlack h⟩).2;exact ⟨t.1,t.2.1⟩
-  · have t:=mem_evenLabels_iff.mp (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr h)⟩).2;exact ⟨t.1,t.2.1⟩
- let g:Fin m×Fin n->Fin (m*n):=fun p=>⟨s p-1,by have:=j p;omega⟩
- have w:∀p,(g p:ℕ)+1=s p:=fun p=>by have:=(j p).1;dsimp[g];omega
- have o:Function.Injective g:=fun p q b=>by
-  have y:(g p:ℕ)+1=(g q:ℕ)+1:=by simp[b]
-  rw[w p,w q] at y;dsimp[s] at y;by_cases t:isBlack p=true<;>by_cases r:isBlack q=true
-  · rw[dif_pos t,dif_pos r] at y;exact congrArg Subtype.val (τ.injective (Subtype.ext y))
-  · rw[dif_pos t,dif_neg r] at y;exact False.elim (X.mp (evenLabels_disjoint_oddLabels (m*n)) (σ ⟨q,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr r)⟩).2 (y ▸ (τ ⟨p,mem_U_set_of_isBlack t⟩).2))
-  · rw[dif_neg t,dif_pos r] at y;exact False.elim (X.mp (evenLabels_disjoint_oddLabels (m*n)) (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr t)⟩).2 (y.symm ▸ (τ ⟨q,mem_U_set_of_isBlack r⟩).2))
-  · rw[dif_neg t,dif_neg r] at y;exact congrArg Subtype.val (σ.injective (Subtype.ext y))
- refine ⟨Equiv.ofBijective g ((Fintype.bijective_iff_injective_and_card g).mpr ⟨o,by simp⟩),fun p q a=>by
-  simp only[Equiv.ofBijective_apply];rw[w p,w q];dsimp[s];have B:=gridAdj_opposite_color a;by_cases t:isBlack p=true
-  · have r:isBlack q=false:=by cases e:isBlack q<;>simp_all
-    rw[dif_pos t,dif_neg (show ¬isBlack q=true by simp[r])];exact hcop ⟨p,mem_U_set_of_isBlack t⟩ ⟨q,mem_V_set_of_isBlack_false r⟩ a
-  · have A:isBlack p=false:=Bool.eq_false_iff.mpr t;have r:isBlack q=true:=by cases e:isBlack q<;>simp_all
-    rw[dif_neg t,dif_pos r];exact (hcop ⟨q,mem_U_set_of_isBlack r⟩ ⟨p,mem_V_set_of_isBlack_false A⟩ (gridAdj_symm a)).symm⟩
-lemma grid_labeling_of_hall (m n:ℕ) (σ:V_set m n ≃ evenLabels (m*n)) (hhall:∀T:Finset (oddLabels (m*n)),T.card<=((U_set m n).filter fun u=>∃y∈T,∀v:V_set m n,gridAdj m n u v.1->Coprime y.1 (σ v).1).card):∃f:Fin m×Fin n ≃ Fin (m*n),∀p q:Fin m×Fin n,gridAdj m n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
- let t:oddLabels (m*n)->Finset (U_set m n):=fun y=>univ.filter fun u:U_set m n=>∀v:V_set m n,gridAdj m n u.1 v.1->Coprime y.1 (σ v).1
- have g:∀T:Finset (oddLabels (m*n)),T.card<=(T.biUnion t).card:=fun T=>(hhall T).trans_eq (card_bij (fun u _=>u.1) (fun u j=>by simp only[ab,l,O,true_and,t] at j;rcases j with ⟨y,i,w⟩;exact l.mpr ⟨u.2,y,i,w⟩) (fun _ _ _ _ h=>Subtype.ext h) (fun u j=>by simp only[l] at j;rcases j with ⟨B,y,i,w⟩;exact ⟨⟨u,B⟩,ab.mpr ⟨y,i,l.mpr ⟨O _,w⟩⟩,rfl⟩)).symm
- obtain ⟨b,o,r⟩:=(Finset.all_card_le_biUnion_card_iff_existsInjective' t).mp g
- let s:=Equiv.ofBijective b ((Fintype.bijective_iff_injective_and_card b).mpr ⟨o,by simp only[Fintype.card_coe,card_oddLabels,card_U_set]⟩)
- exact grid_labeling_of_bipartite_match m n σ s.symm fun u v a=>by have j:=(l.mp (r (s.symm u))).2;have c:b (s.symm u)=u:=s.apply_symm_apply u;rw[c] at j;exact j v a
-def gridNeighbors (m n:ℕ) (u:Fin m×Fin n):Finset (Fin m×Fin n):=(V_set m n).filter (gridAdj m n u)
-lemma mem_gridNeighbors {m n:ℕ} {u v:Fin m×Fin n} (hu:u∈U_set m n):v∈gridNeighbors m n u<->gridAdj m n u v:=by
- simp only[gridNeighbors,l,and_iff_right_iff_imp];intro t;have w:=gridAdj_opposite_color t;have y:isBlack u=true:=(l.mp hu).2;refine l.mpr ⟨O v,?_⟩;cases h:isBlack v
- · rfl
- · exact False.elim (w (y.trans h.symm))
-private lemma nb4 {m n:ℕ} (u:Fin m×Fin n):(univ.filter fun p:Fin m×Fin n=>gridAdj m n u p).card<=4:=by
- let f:Fin 4->Fin m×Fin n
-  | 0=>(⟨min (u.1.val+1) (m-1),by omega⟩,u.2)
-  | 1=>(⟨u.1.val-1,by omega⟩,u.2)
-  | 2=>(u.1,⟨min (u.2.val+1) (n-1),by omega⟩)
-  | 3=>(u.1,⟨u.2.val-1,by omega⟩)
- have t:univ.filter (fun p:Fin m×Fin n=>gridAdj m n u p)⊆univ.image f:=by
-  intro v o;have s:=(l.mp o).2;simp only[aH,O,true_and];rcases s with ⟨r,j|j⟩|⟨r,j|j⟩
-  · refine ⟨2,Prod.ext r ?_⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
-  · refine ⟨3,Prod.ext r ?_⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
-  · refine ⟨0,Prod.ext ?_ r⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
-  · refine ⟨1,Prod.ext ?_ r⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
- exact (C t).trans (card_image_le.trans (by simp))
-lemma card_gridNeighbors_le_four {m n:ℕ} (u:Fin m×Fin n):(gridNeighbors m n u).card<=4:=(C (fun v o=>l.mpr ⟨O v,(l.mp o).2⟩)).trans (nb4 u)
-lemma card_whiteNeighbors_le_four {m n:ℕ} (v:Fin m×Fin n):((U_set m n).filter fun u=>gridAdj m n u v).card<=4:=(C (fun u r=>l.mpr ⟨O u,gridAdj_symm (l.mp r).2⟩)).trans (nb4 v)
-lemma gridNeighbors_nonempty {m n:ℕ} (_hm:2<=m) (hn:2<=n) {u:Fin m×Fin n} (hu:u∈U_set m n):(gridNeighbors m n u).Nonempty:=by
- by_cases hj:u.2.val+1<n
- · exact ⟨(u.1,⟨u.2.val+1,hj⟩),(mem_gridNeighbors hu).mpr (.inl ⟨rfl,.inl rfl⟩)⟩
- · exact ⟨(u.1,⟨u.2.val-1,by omega⟩),(mem_gridNeighbors hu).mpr (.inl ⟨rfl,.inr (by dsimp;omega)⟩)⟩
-lemma two_hop_card_le_sixteen {m n:ℕ} {u₁:Fin m×Fin n} (_hu₁:u₁∈U_set m n):((U_set m n).filter fun u₂=>¬Disjoint (gridNeighbors m n u₁) (gridNeighbors m n u₂)).card<=16:=by
- have u:(U_set m n).filter (fun u₂=>¬Disjoint (gridNeighbors m n u₁) (gridNeighbors m n u₂))⊆(gridNeighbors m n u₁).biUnion fun v=>(U_set m n).filter fun u₂=>gridAdj m n u₂ v:=by
-  intro u₂ w;simp only[l,Finset.not_disjoint_iff,ab] at w ⊢;rcases w with ⟨y,v,s,t⟩;exact ⟨v,s,y,(mem_gridNeighbors y).mp t⟩
- refine (C u).trans (card_biUnion_le.trans ?_)
- exact (sum_le_sum fun v _=>card_whiteNeighbors_le_four v).trans (by simp;exact Nat.mul_le_mul_right 4 (card_gridNeighbors_le_four u₁))
-end
-end Sh
-
-namespace GridPrimeT1
-open OMA.S_grid_prime_labeling List
-open Nat (Coprime)
-open Option (mem_def some.injEq)
-open Multiset (coe_eq_coe coe_add cons_coe singleton_add)
-lemma q3 {a b:ℕ}:Coprime a b->Coprime a (a+b):=Nat.coprime_self_add_right.mpr
-lemma q4 {a b c d:ℕ} (h:a=c:=by omega) (g:b=d:=by omega):(a,b)=(c,d):=Prod.ext h g
-lemma q5 {y} {R:y->y->Prop} {a b:y} {L:List y}:(a::b::L).IsChain R<->R a b/\(b::L).IsChain R:=isChain_cons_cons
-lemma q6 {y} {a b:y}:a∈([b]:List y)<->a=b:=mem_singleton
-lemma q7 {y β} {L:List y} {f:y->List β} {b:β}:b∈L.flatMap f<->∃ a∈L,b∈f a:=mem_flatMap
-lemma q8 {y β} {L:List y} {f:y->β} {b:β}:b∈L.map f<->∃ a∈L,f a=b:=mem_map
-lemma q9 {n m:ℕ}:m∈range n<->m<n:=mem_range
-lemma qA {y β} {a c:y} {b d:β}:((a,b)=(c,d))<->a=c/\b=d:=Prod.ext_iff
-lemma qB {y} {a b:y} {L:List y}:(a::b::L).getLast?=(b::L).getLast?:=getLast?_cons_cons
-lemma qC {a b:ℕ}:(a==b)=true<->a=b:=beq_iff_eq
-lemma qD {a b:ℕ}:(a != b)=true<->a≠b:=bne_iff_ne
-lemma qE {a b:Bool}:((a&&b)=true)=(a=true/\b=true):=Bool.and_eq_true a b
-lemma qF {p:Prop} [Decidable p]:(decide p=true)=p:=decide_eq_true_eq
-lemma qG {y} {L:List y}:L.isEmpty=true<->L=[]:=List.isEmpty_iff
-lemma qH {α} {A B:List α} {a:α} (h:B.head?=some a):∀ {x},x∈(A++B).getLast?->x∈B.getLast?:=by cases B with | nil=>simp at h | cons _ _=>rw[getLast?_append_of_ne_nil _ (by simp)];exact id
-lemma qI {f:ℕ->Bool} (h:(range 35).all f=true) (u:ℕ):f (u%35)=true:=all_eq_true.mp h (u%35) (q9.mpr (Nat.mod_lt _ (by decide)))
-lemma qJ {m:ℕ} (hm:11<=m) (h:¬ 11 ∣ m):¬ 11 ∣ m-11:=fun hd=>h (by rw[show m=(m-11)+11 by omega];exact dvd_add hd dvd_rfl)
-lemma qK (K:ℕ):((range K).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=pairwise_iff_getElem.mpr fun i j _ _ hij=>by simp only[getElem_map,getElem_range];exact ⟨Nat.succ_pos _,Nat.succ_lt_succ hij⟩
-lemma qL (a b:ℕ):a ∣ a*b:=dvd_mul_right a b
-lemma qM {a b:List ℕ}:(a:Multiset ℕ)=b<->a.Perm b:=coe_eq_coe
-lemma qN {y β} (A B:List y) (f:y->List β):(A++B).flatMap f=A.flatMap f++B.flatMap f:=flatMap_append
-lemma qO {a c:ℕ} (h:a ∣ c) (b:ℕ):a ∣ b*c:=dvd_mul_of_dvd_right h b
-lemma qP {α} {R:α->α->Prop} {A B:List α}:(A++B).IsChain R<->A.IsChain R/\B.IsChain R/\∀ x∈A.getLast?,∀ y∈B.head?,R x y:=isChain_append
-lemma qQ {b:Bool}:¬b=true->b=false:=Bool.eq_false_iff.mpr
-lemma qR {a b:ℕ}:a ∣ b->b%a=0:=Nat.mod_eq_zero_of_dvd
-lemma qS {α} {a:α} {L:List α}:(a::L).head?=some a:=head?_cons
-lemma qT {α} (A:List α) {B:List α} (h:B≠[]):(A++B).getLast?=B.getLast?:=getLast?_append_of_ne_nil A h
-def M (p q:ℕ × ℕ):Prop:=Coprime p.1 q.2/\Coprime p.2 q.1
-lemma G:(false=true)=False:=Bool.false_eq_true
-lemma v {α:Type*} {a b:α}:(b∈some a)<->a=b:=Option.mem_some
-lemma W {y:Type*} {a:y}:([a]:List y).getLast?=some a:=rfl
-lemma a3 {y:Type*} {a:y}:([a]:List y).head?=some a:=rfl
-lemma I {a b:ℕ} (h:a≠b):(a == b)=false:=beq_false_of_ne h
-lemma a5 {a:ℕ}:(a == a)=true:=beq_self_eq_true a
-lemma a6 {p q:ℕ × ℕ} (h:M p q):M q p:=⟨h.2.symm,h.1.symm⟩
-def e (L:List (ℕ × ℕ)):List ℕ:=L.flatMap (fun p=>[p.1,p.2])
-@[simp] lemma a7:e []=[]:=rfl
-@[simp] lemma a8 (p:ℕ × ℕ) (L:List (ℕ × ℕ)):e (p::L)=p.1::p.2::e L:=rfl
-lemma a9 (A B:List (ℕ × ℕ)):e (A++B)=e A++e B:=by simp[e,qN]
-lemma aa {y:Type*} (L:List y) (f:y->List (ℕ × ℕ)):e (L.flatMap f)=L.flatMap (fun x=>e (f x)):=by
- induction L with | nil=>simp | cons x L ih=>simp[a9,ih]
-lemma ab (L:List (ℕ × ℕ)):(e L).length=2*L.length:=by
- induction L with | nil=>simp | cons _ _ ih=>simp[ih];omega
-lemma ac (L:List (ℕ × ℕ)):(e L.reverse).Perm (e L):=by
- induction L with
- | nil=>simp
- | cons p L ih=>rw[reverse_cons,a9,a8,a8,a7];exact perm_append_comm.trans (Perm.append_left [p.1,p.2] ih)
-lemma ad (L:List (ℕ × ℕ)) (j r:ℕ) (y:j < L.length) (hr:r < 2):(e L)[2*j+r]'(by rw[ab];omega)=if r=0 then L[j].1 else L[j].2:=by
- induction L generalizing j with
- | nil=>simp at y
- | cons p L ih=>cases j with
-  | zero=>rcases (by omega:r=0\/r=1) with rfl | rfl <;> simp
-  | succ j=>simp only[length_cons] at y;simp only[a8,show 2*(j+1)+r=2*j+r+2 by omega,getElem_cons_succ];exact ih j (by omega)
-structure ae (n:ℕ) (L:List (ℕ × ℕ)):Prop where
- perm:(e L).Perm ((range (2*n)).map (·+1))
- vert:∀ p∈L,Coprime p.1 p.2
- cross:L.IsChain M
-lemma af (n:ℕ) (L:List (ℕ × ℕ)) (h:ae n L):∃ f:Fin 2 × Fin n ≃ Fin (2*n),∀ p q:Fin 2 × Fin n,gridAdj 2 n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
- have R:(e L).length=2*n:=by{simpa[length_map,length_range] using h.perm.length_eq};have a:L.length=n:=by{have:=ab L;omega};have Q:(e L).Nodup:=h.perm.nodup_iff.mpr (nodup_range.map (fun _ _ _=>by omega));let x (r:Fin 2) (j:Fin n):=if (r.1+j.1)%2=0 then (L[j.1]'(a ▸ j.2)).1 else (L[j.1]'(a ▸ j.2)).2;let A (r:Fin 2) (j:Fin n):Fin (e L).length:=⟨2*j.1+if (r.1+j.1)%2=0 then 0 else 1,by rw[R];split_ifs <;> omega⟩;have d:∀ r j,x r j=(e L)[(A r j).1]'(A r j).2:=fun r j=>by{have hg:=ad L j.1 (if (r.1+j.1)%2=0 then 0 else 1) (a ▸ j.2) (by split_ifs <;> omega);dsimp[x,A] at hg ⊢;rw[hg];split_ifs <;> simp_all};have z3:Function.Injective (fun p:Fin 2 × Fin n=>A p.1 p.2):=fun p q hP=>by{have i:=congrArg Fin.val hP;dsimp[A] at i;have hj:p.2.1=q.2.1:=(by split_ifs at i <;> omega);have P:(if (p.1.1+p.2.1)%2=0 then 0 else 1)=(if (q.1.1+q.2.1)%2=0 then 0 else 1):=(by omega);have hr:p.1.1=q.1.1:=(by have:=p.1.2;have:=q.1.2;split_ifs at P <;> omega);exact Prod.ext (Fin.ext hr) (Fin.ext hj)};have K:Function.Injective (fun p:Fin 2 × Fin n=>x p.1 p.2):=fun p q hP=>by{dsimp only at hP;rw[d p.1 p.2,d q.1 q.2] at hP;exact z3 (Fin.ext ((Nodup.getElem_inj_iff Q).mp hP))};have t:∀ p:Fin 2 × Fin n,1<=x p.1 p.2/\x p.1 p.2<=2*n:=fun p=>by{have hm:x p.1 p.2∈e L:=d p.1 p.2 ▸ getElem_mem _;rw[h.perm.mem_iff,q8] at hm;rcases hm with ⟨k,hk,_⟩;rw[q9] at hk;omega};let g:Fin 2 × Fin n->Fin (2*n):=fun p=>⟨x p.1 p.2-1,by have:=t p;omega⟩;have z0:Function.Injective g:=fun p q hP=>by{have i:(g p).1=(g q).1:=congrArg Fin.val hP;change x p.1 p.2-1=x q.1 q.2-1 at i;have hp1:=(t p).1;have hq1:=(t q).1;have B:x p.1 p.2=x q.1 q.2:=(by omega);exact K B};have b:Function.Bijective g:=(Fintype.bijective_iff_injective_and_card g).mpr ⟨z0,by simp⟩;refine ⟨Equiv.ofBijective g b,fun p q hP=>?_⟩;have z2:(Equiv.ofBijective g b p:ℕ)+1=x p.1 p.2:=by{change x p.1 p.2-1+1=x p.1 p.2;have:=(t p).1;omega};have z1:(Equiv.ofBijective g b q:ℕ)+1=x q.1 q.2:=by{change x q.1 q.2-1+1=x q.1 q.2;have:=(t q).1;omega};rw[z2,z1];rcases hP with ⟨u,y⟩ | ⟨y,u⟩
- . have l:=isChain_iff_getElem.mp h.cross
-   rcases y with y | y
-   . have l:=l p.2.1 (by rw[a];omega);have m:q.2.1=p.2.1+1:=y.symm
-     dsimp[x];simp only[u,m];split_ifs <;> first | omega | simpa[m] using l.1 | simpa[m] using l.2
-   . have l:=l q.2.1 (by rw[a];omega);have c:p.2.1=q.2.1+1:=y.symm
-     dsimp[x];simp only[u,c];split_ifs <;> first | omega | simpa[c] using l.2.symm | simpa[c] using l.1.symm
- . have i:=h.vert (L[p.2.1]'(a ▸ p.2.2)) (getElem_mem _)
-   have m:q.2=p.2:=y.symm;dsimp[x];simp only[m];rcases u with u | u <;> (split_ifs <;> first | omega | exact i | exact i.symm)
-lemma D {a b:ℕ} (h:a+1=b:=by omega):Coprime a b:=h ▸ q3 (Nat.coprime_one_right a)
-lemma ah {a b:ℕ} (h:b+1=a:=by omega):Coprime a b:=(D h).symm
-lemma ai {a d:ℕ} (h:Coprime (a%d) d):Coprime a d:=by rw[Nat.coprime_iff_gcd_eq_one] at h ⊢;rw[Nat.gcd_comm,Nat.gcd_rec];exact h
-lemma aj {a b p:ℕ} (hp:p.Prime) (h:a+p=b) (ha:a%p≠0):Coprime a b:=h ▸ q3 (hp.coprime_iff_not_dvd.mpr (fun hd=>ha (qR hd))).symm
-lemma Y {a b:ℕ} (h:a+3=b:=by omega) (ha:a%3≠0:=by omega):Coprime a b:=aj (by decide) h ha
-lemma c5 {a b:ℕ} (h:a+5=b:=by omega) (ha:a%5≠0:=by omega):Coprime a b:=aj (by decide) h ha
-lemma c7 {a b:ℕ} (h:a+7=b:=by omega) (ha:a%7≠0:=by omega):Coprime a b:=aj (by decide) h ha
-lemma ak {a b:ℕ} (h:a+11=b:=by omega) (ha:a%11≠0:=by omega):Coprime a b:=aj (by decide) h ha
-lemma c9 {a b:ℕ} (h:a+9=b:=by omega) (ha:a%3≠0:=by omega):Coprime a b:=h ▸ q3 ((Nat.prime_three.coprime_iff_not_dvd.mpr (fun hd=>ha (qR hd))).symm.pow_right 2)
-lemma Z {a b:ℕ} (h:b+3=a:=by omega) (hb:b%3≠0:=by omega):Coprime a b:=(Y h hb).symm
-lemma am {a b:ℕ} (h:b+5=a:=by omega) (hb:b%5≠0:=by omega):Coprime a b:=(c5 h hb).symm
-lemma an {a b:ℕ} (h:b+7=a:=by omega) (hb:b%7≠0:=by omega):Coprime a b:=(c7 h hb).symm
-lemma ao {a b:ℕ} (h:b+9=a:=by omega) (hb:b%3≠0:=by omega):Coprime a b:=(c9 h hb).symm
-lemma ap {a b:ℕ} (h:b+11=a:=by omega) (hb:b%11≠0:=by omega):Coprime a b:=(ak h hb).symm
-lemma V {a:ℕ} (h:¬ 11 ∣ a):Coprime a 11:=((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr h).symm
-lemma ar {y:Type*} {R:y->y->Prop} (hs:∀ a b,R a b->R b a) {L:List y} (h:L.IsChain R):L.reverse.IsChain R:=isChain_reverse.mpr (h.imp hs)
-def as (y:Bool) (c:ℕ):ℕ × ℕ:=if y then (c,c-1) else (c+1,c)
-def X (y:Bool) (p:ℕ × ℕ):ℕ:=if y then p.1 else p.2
-@[simp] lemma av (y:Bool) (c:ℕ):X y (as y c)=c:=by cases y <;> rfl
-def H (x:Bool) (N y u:ℕ):List (ℕ × ℕ):=match u with | 0=>[] | f+1=>if y < N then as x y::H x N (11*y) f else []
-def ax (N m:ℕ):List (ℕ × ℕ):=H true N (11*m) N
-def ay (N m:ℕ):List (ℕ × ℕ):=H false N (11*m) N
-lemma az {y:Bool} {N x u:ℕ} (q:1<=x) (hd:11 ∣ x) {p:ℕ × ℕ} (t:p∈H y N x u):11 ∣ X y p/\X y p < N/\x<=X y p/\p=as y (X y p)/\Coprime p.1 p.2/\(x%2=(if y then 1 else 0)->p.1%2=1):=by
- induction u generalizing x with
- | zero=>simp[H] at t
- | succ f ih =>{simp only[H] at t;split_ifs at t with r;{rcases mem_cons.mp t with rfl | t;{cases y <;> simp only[as,X,G,↓reduceIte] <;> exact ⟨hd,r,le_rfl,trivial,ah,fun _=>by omega⟩};{obtain ⟨h1,h2,h3,h4,h5,h6⟩:=ih (by omega) (qO hd 11) t;exact ⟨h1,h2,by omega,h4,h5,fun h=>h6 (by cases y <;> simp at h ⊢ <;> omega)⟩}};{simp at t}}
-lemma aA (r:Bool) {N y u:ℕ} (m:1<=y) (hd:11 ∣ y):(H r N y u).IsChain M:=by
- induction u generalizing y with
- | zero=>simp[H]
- | succ f ih =>
-  simp only[H];split_ifs with hL
-  . cases f with
-    | zero=>simp[H]
-    | succ f' =>{by_cases x:11*y < N;{simp only[H,x,↓reduceIte,q5];refine ⟨?_,by simpa[H,x] using ih (by omega) (qO hd 11)⟩;have hE:11<=y:=Nat.le_of_dvd m hd;have n:¬ 11 ∣ y+1:=by{obtain ⟨t,ht⟩:=hd;omega};have q:¬ 11 ∣ y-1:=by{obtain ⟨t,ht⟩:=hd;omega};cases r <;> simp only[as,M,G,↓reduceIte];{refine ⟨Coprime.mul_right (V n) ah,?_⟩;rw[show 11*y+1=1+y*11 by omega,Nat.coprime_add_mul_left_right];exact Nat.coprime_one_right y};{refine ⟨?_,?_⟩;{rw[show 11*y-1=(y-1)+y*10 by omega,Nat.coprime_add_mul_left_right,show y=(y-1)+1 by omega,Nat.add_sub_cancel];exact ah};{rw[show 11*y=(y-1)*11+11 by omega,Nat.coprime_mul_left_add_right];exact V q}}};{simp[H,x]}}
-  {simp}
-lemma aB (r:Bool) {N y u m:ℕ} (L:1<=y) (i:y < N) (hf:N<=y+u) (B:m ∣ y) (c:11 ∣ y):∃ x t,H r N y u=as r y::t/\(H r N y u).getLast?=some (as r x)/\m ∣ x/\11 ∣ x/\y<=x/\x < N/\N<=11*x/\(∀ d,Coprime y d->Coprime 11 d->Coprime x d):=by
- induction u generalizing y with
- | zero=>omega
- | succ f ih =>{simp only[H,i,↓reduceIte];by_cases n:11*y < N;{obtain ⟨x,_,b,q,a,g,K,j,l,k⟩:=ih (by omega) n (by omega) (qO B 11) (qO c 11);refine ⟨x,H r N (11*y) f,rfl,?_,a,g,by omega,j,l,fun d hd h11d=>k d (Coprime.mul_left h11d hd) h11d⟩;rw[b] at q ⊢;simpa only [qB] using q};{have A:H r N (11*y) f=[]:=by{cases f <;> simp[H,n]};exact ⟨y,[],by simp[A],by simp[A],B,c,le_rfl,i,by omega,fun _ h _=>h⟩}}
-def w (l:ℕ):Bool:=((l+3)%5 == 0 && (l+1)%7 == 0) || (l%5 == 0 && (l+3)%7 == 0)
-def J (l:ℕ):Bool:=((l+1)%5 == 0) || ((l+3)%5 == 0 && (l+1)%7 != 0) || ((l+3)%7 == 0 && l%5 != 0 && (l+2)%5 != 0)
-def O (N k:ℕ):Option ℕ:=if w k && 6*k-5 < N then some (6*k-5) else if 2<=k && !w (k+1) && J k && 6*k+1 < N then some (6*k+1) else none
-def S (N k:ℕ):Option ℕ:=if 2<=k && !w (k+1) && !J k && 6*k+1 < N then some (6*k+1) else none
-def aC (N q:ℕ):List (ℕ × ℕ) :=
- let m:=210*q-105
- if N < m-1 then []
- else if N < m+1 then [(m-2,m-1)]
- else if N < m+7 then if 11 ∣ m then [(m-2,m+1)] else [(m-2,m-1),(m,m+1)]
- else if N < m+11 then if 11 ∣ m then [(m-2,m+1),(m+6,m+7)] else [(m-2,m-1),(m,m+1),(1,2),(m+6,m+7)]
- else if 11 ∣ m then [(m-2,m+1),(m+6,m+7),(m+10,m+11)]
- else if N < 11*m then [(m-2,m-1),(m,m+1),(m+6,m+11),(m+10,m+7)]
- else if ¬ (11 ∣ m-1) then [(m-2,m-1)]++ax N m++[(m,m+11),(m+6,m+1),(m+10,m+7)]
- else [(m+6,m-1),(m,m+11)]++(ax N m).reverse++[(m-2,m+1),(m+10,m+7)]
-def aD (N q:ℕ):List (ℕ × ℕ) :=
- let m:=210*q
- if N < m-10 then []
- else if N < m-6 then [(m-11,m-10)]
- else if N < m then [(m-7,m-6),(m-11,m-10)]
- else if N=m then if 11 ∣ m then [(m-1,m),(1,2),(m-7,m-6),(m-11,m-10)] else [(m-1,m),(m-11,m-6),(m-7,m-10)]
- else if 11 ∣ m then [(m-1,m+2),(m-7,m-6),(m-11,m-10)]
- else if N<=11*m then [(m+1,m+2),(m-1,m),(m-11,m-6),(m-7,m-10)]
- else if ¬ (11 ∣ m+1) then [(m+1,m+2)]++ay N m++[(m-11,m),(m-1,m-6),(m-7,m-10)]
- else [(m+1,m-6),(m-11,m)]++(ay N m).reverse++[(m-1,m+2),(m-7,m-10)]
-def U (N k:ℕ):List (ℕ × ℕ):=(if 6*k-3 < N then [(6*k-3,6*k-2)] else [])++(match O N k with | some x=>[(x,x+1)] | none=>[])
-def T (N k:ℕ):List (ℕ × ℕ):=(match S N k with | some x=>[(x,x+1)] | none=>[])++(if 6*k-1 < N then [(6*k-1,6*k)] else [])
-def E (N k:ℕ):List (ℕ × ℕ):=if k%35 == 17 then if 6*k-3 < N then [(6*k-3,6*k-2)] else [] else if k%35 == 18 then aC N ((k+17)/35) else if k%35 == 19 then [] else U N k
-def C (N k:ℕ):List (ℕ × ℕ):=if k%35 == 0 then aD N (k/35) else if k%35 == 34 then [] else if k%35 == 33 then if 6*k-1 < N then [(6*k-1,6*k)] else [] else T N k
-def aG (N:ℕ):Bool:=(N%2310 == 0) || ((N%210 == 112 || N%210 == 114) && ((N-N%210+105)%11 != 0))
-def o (N:ℕ):ℕ:=N/210+2
-def aL (N:ℕ):List (ℕ × ℕ):=((range (35*o N)).map (·+1)).flatMap (E N)
-def bL (N:ℕ):List (ℕ × ℕ):=(((range (35*o N)).map (·+1)).reverse).flatMap (C N)
-def aI (N:ℕ):List (ℕ × ℕ):=((range (35*o N)).map (·+1)).flatMap (U N)
-def aJ (N:ℕ):List (ℕ × ℕ):=(((range (35*o N)).map (·+1)).reverse).flatMap (T N)
-def fL (n:ℕ):List (ℕ × ℕ):=(if aG (2*n) then [] else [(1,2)])++bL (2*n)++[(7,8)]++aL (2*n)
-def lL:ℕ->List (ℕ × ℕ)
- | 0=>[] | 1=>[(1,2)] | 2=>[(1,2),(3,4)] | 3=>[(5,6),(1,2),(3,4)] | n=>fL n
-lemma aK {u β:Type*} {A B:List u} (h:A.Perm B) (f:u->List β):(A.flatMap f).Perm (B.flatMap f):=by
- induction h with
- | nil=>simp
- | cons x _ ih=>exact Perm.append_left (f x) ih
- | swap x y L=>simp only[flatMap_cons,← append_assoc];exact Perm.append_right (L.flatMap f) perm_append_comm
- | trans _ _ i1 i2=>exact i1.trans i2
-lemma aM {A B:List (ℕ × ℕ)} (h:A.Perm B):(e A).Perm (e B):=aK h (fun p=>[p.1,p.2])
-lemma aN:w 1=false:=by decide
-lemma aO:w 2=false:=by decide
-lemma aP {N k x:ℕ} (hk:1<=k) (h:O N k=some x):x < N/\x%6=1/\13<=x/\((w k=true/\x=6*k-5)\/(2<=k/\w (k+1)=false/\J k=true/\x=6*k+1)):=by
- dsimp[O] at h;split_ifs at h with u y;{simp only[some.injEq] at h;simp only[qE,qF] at u;have:3<=k:=by{rcases (by omega:k=1\/k=2\/3<=k) with rfl | rfl | h3;simp[aN] at u;simp[aO] at u;exact h3};exact ⟨by omega,by omega,by omega,Or.inl ⟨u.1,h.symm⟩⟩};{simp only[some.injEq] at h;simp only[qE,Bool.not_eq_true',qF] at y;exact ⟨by omega,by omega,by omega,Or.inr ⟨y.1.1.1,y.1.1.2,y.1.2,h.symm⟩⟩}
-lemma aQ {N k x:ℕ} (h:S N k=some x):x < N/\x%6=1/\13<=x/\2<=k/\w (k+1)=false/\J k=false/\x=6*k+1:=by
- dsimp[S] at h;split_ifs at h with y;simp only[some.injEq] at h;simp only[qE,Bool.not_eq_true',qF] at y;exact ⟨by omega,by omega,by omega,y.1.1.1,y.1.1.2,y.1.2,h.symm⟩
-lemma aR {N k:ℕ} {p:ℕ × ℕ}:p∈U N k<->(p=(6*k-3,6*k-2)/\6*k-3 < N)\/(∃ x,O N k=some x/\p=(x,x+1)):=by
- dsimp[U];cases O N k <;> split_ifs with h <;> simp[h]
-lemma aS {N k:ℕ} {p:ℕ × ℕ}:p∈T N k<->(∃ x,S N k=some x/\p=(x,x+1))\/(p=(6*k-1,6*k)/\6*k-1 < N):=by
- dsimp[T];cases S N k <;> split_ifs with h <;> simp[h]
-lemma aT {N k:ℕ} (hk:1<=k):(U N k).Nodup:=by
- dsimp[U];cases hr:O N k with
- | none=>split_ifs <;> simp
- | some x =>{have hx:=aP hk hr;by_cases h:6*k-3 < N <;> simp[h];exact fun h1 _=>by{rcases hx.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> omega}}
-lemma aV {N k:ℕ}:(T N k).Nodup:=by
- dsimp[T];cases hl:S N k with
- | none=>split_ifs <;> simp
- | some x =>{have hx:=aQ hl;by_cases h:6*k-1 < N <;> simp[h];exact fun h1 _=>by{have:=hx.2.2.2.2.2.2;omega}}
-lemma aW (N:ℕ):(aI N).Nodup:=by
- dsimp[aI];rw[nodup_flatMap];refine ⟨fun k hk=>?_,?_⟩;{rcases q8.mp hk with ⟨_,_,rfl⟩;exact aT (by omega)}
- . have hp:((range (35*o N)).map (·+1)).Pairwise (fun k1 k2=>1<=k1/\1<=k2/\k1≠k2):=by
-    rw[pairwise_iff_getElem];intro i j _ _ _;simp only[getElem_map,getElem_range];omega
-   refine hp.imp (fun {k1 k2} ⟨ha_,hk_,hb_⟩=>?_);rw[Function.onFun,disjoint_left];intro p n q;rw[aR] at n q;rcases n with ⟨rfl,_⟩ | ⟨x1,r,rfl⟩ <;> rcases q with ⟨m,_⟩ | ⟨x2,t,m⟩;{simp only[qA] at m;omega};{have:=aP hk_ t;simp only[qA] at m;omega};{have:=aP ha_ r;simp only[qA] at m;omega};{have h:=aP ha_ r;have l:=aP hk_ t;simp only[qA] at m;rcases h.2.2.2 with ⟨u,rfl⟩ | ⟨_,u,_,rfl⟩ <;> rcases l.2.2.2 with ⟨x,_⟩ | ⟨_,x,_,_⟩;{omega};{have y:k1=k2+1:=by{omega};subst y;simp[u] at x};{have y:k2=k1+1:=by{omega};subst y;simp[x] at u};{omega}}
-lemma aX (N:ℕ):(aJ N).Nodup:=by
- dsimp[aJ];rw[nodup_flatMap];refine ⟨fun _ _=>aV,?_⟩;have q:=nodup_iff_pairwise_ne.mp (nodup_reverse.mpr (nodup_range.map (fun _ _ _=>by omega):((range (35*o N)).map (·+1)).Nodup));refine q.imp (fun {k1 k2} hb_=>?_);rw[Function.onFun,disjoint_left];intro p t u;rw[aS] at t u;rcases t with ⟨_,x,rfl⟩ | ⟨rfl,_⟩ <;> rcases u with ⟨_,y,r⟩ | ⟨r,_⟩;{have:=aQ x;have:=aQ y;simp only[qA] at r;omega};{have:=aQ x;simp only[qA] at r;omega};{have:=aQ y;simp only[qA] at r;omega};{simp only[qA] at r;omega}
-lemma aY (l:ℕ):¬ (w l=true/\J l=true):=by
- dsimp[w,J];simp only[Bool.or_eq_true,qE,qD,qC];omega
-def iL (N:ℕ):List (ℕ × ℕ):=aJ N++[(7,8)]++aI N
-lemma aZ {n:ℕ} (hn:4<=n) {p:ℕ × ℕ}:p∈iL (2*n)<->p.2=p.1+1/\Odd p.1/\3<=p.1/\p.1 < 2*n:=by
- let N:=2*n;change p∈aJ N++[(7,8)]++aI N<->_;simp only[mem_append,q6];constructor;{intro q;rcases q with (q | rfl) | q;{rcases q7.mp q with ⟨k,B,q⟩;rcases q8.mp (mem_reverse.mp B) with ⟨b,_,rfl⟩;rcases aS.mp q with ⟨x,a,rfl⟩ | ⟨rfl,i⟩;{have:=aQ a;exact ⟨rfl,⟨3*(b+1),by omega⟩,by omega,this.1⟩};{exact ⟨rfl,⟨3*(b+1)-1,by omega⟩,by omega,i⟩}};{exact ⟨rfl,⟨3,by omega⟩,by omega,by omega⟩};{rcases q7.mp q with ⟨k,B,q⟩;rcases q8.mp B with ⟨b,_,rfl⟩;rcases aR.mp q with ⟨rfl,i⟩ | ⟨x,a,rfl⟩;{exact ⟨rfl,⟨3*(b+1)-2,by omega⟩,by omega,i⟩};{have:=aP (by omega) a;exact ⟨rfl,⟨x/2,by omega⟩,by omega,this.1⟩}}};{rintro ⟨j,⟨t,K⟩,L,y⟩;change p.1 < N at y;have hK:6*(35*o N)-5 > N:=by{dsimp[o];omega};rcases (by omega:p.1%6=1\/p.1%6=3\/p.1%6=5) with hm_ | hm3 | hm5;{by_cases h7:p.1=7;{exact Or.inl (Or.inr (Prod.ext h7 (by omega)))};{let m:=(p.1-1)/6;have u:2<=m:=by{omega};have r:p.1=6*m+1:=by{omega};have A:m+1<=35*o N:=by{dsimp[o];omega};by_cases c:w (m+1)=true;{refine Or.inr (q7.mpr ⟨m+1,q8.mpr ⟨m,q9.mpr (by omega),rfl⟩,aR.mpr (Or.inr ⟨p.1,?_,Prod.ext rfl j⟩)⟩);dsimp[O];simp only[c,show 6*(m+1)-5=p.1 by omega,y,decide_true,Bool.and_true,↓reduceIte]};{have l:w (m+1)=false:=qQ c;by_cases g:J m=true;{refine Or.inr (q7.mpr ⟨m,q8.mpr ⟨m-1,q9.mpr (by omega),by omega⟩,aR.mpr (Or.inr ⟨p.1,?_,Prod.ext rfl j⟩)⟩);have d:w m=false:=by{cases h:w m <;> [rfl;exact False.elim (aY m ⟨h,g⟩)]};dsimp[O];simp only[d,Bool.false_and,G,↓reduceIte,u,l,Bool.not_false,g,← r,y,decide_true,Bool.and_true]};{have f:J m=false:=qQ g;refine Or.inl (Or.inl (q7.mpr ⟨m,mem_reverse.mpr (q8.mpr ⟨m-1,q9.mpr (by omega),by omega⟩),aS.mpr (Or.inl ⟨p.1,?_,Prod.ext rfl j⟩)⟩));dsimp[S];simp only[u,l,Bool.not_false,f,← r,y,decide_true,Bool.and_true,↓reduceIte]}}}};{let k:=(p.1+3)/6;exact Or.inr (q7.mpr ⟨k,q8.mpr ⟨k-1,q9.mpr (by dsimp[o];omega),by omega⟩,aR.mpr (Or.inl ⟨q4,by omega⟩)⟩)};{let k:=(p.1+1)/6;exact Or.inl (Or.inl (q7.mpr ⟨k,mem_reverse.mpr (q8.mpr ⟨k-1,q9.mpr (by dsimp[o];omega),by omega⟩),aS.mpr (Or.inr ⟨q4,by omega⟩)⟩))}}
-lemma b0 (N:ℕ):(iL N).Nodup:=by
- dsimp[iL];rw[nodup_append];refine ⟨?_,aW N,?_⟩;{rw[nodup_append];refine ⟨aX N,by simp,fun p i q hq r=>?_⟩;rw[q6] at hq;subst hq r;rcases q7.mp i with ⟨k,_,i⟩;rcases aS.mp i with ⟨_,hx,d⟩ | ⟨d,_⟩ <;> [have:=aQ hx;skip] <;> (simp only[qA] at d;omega)};{intro p x q y r;subst r;simp only[mem_append,q6] at x;rcases q7.mp y with ⟨k2,h,y⟩;rcases q8.mp h with ⟨m,_,rfl⟩;rw[aR] at y;rcases x with x | rfl;{rcases q7.mp x with ⟨f,_,x⟩;rcases aS.mp x with ⟨_,j,rfl⟩ | ⟨rfl,_⟩;{have c:=aQ j;rcases y with ⟨t,_⟩ | ⟨_,u,t⟩;{simp only[qA] at t;omega};{have g:=aP (by omega) u;simp only[qA] at t;rcases g.2.2.2 with ⟨n,_⟩ | ⟨_,n,l,_⟩;{rw[show m+1=f+1 by omega] at n;simp[c.2.2.2.2.1] at n};{rw[show m+1=f by omega] at l;simp[c.2.2.2.2.2.1] at l}}};{rcases y with ⟨t,_⟩ | ⟨_,u,t⟩ <;> [simp only[qA] at t;(have:=aP (by omega) u;simp only[qA] at t)] <;> omega}};{rcases y with ⟨t,_⟩ | ⟨_,u,t⟩ <;> [simp only[qA] at t;(have:=aP (by omega) u;simp only[qA] at t)] <;> omega}}
-lemma b1 (m:ℕ):e ((range m).map (fun j=>(2*j+3,2*j+4)))=(range (2*m)).map (·+3):=by
- induction m with
- | zero=>simp
- | succ m ih =>{rw[range_succ,map_append,map_singleton,a9,ih,show 2*(m+1)=2*m+1+1 by omega,range_succ,range_succ,map_append,map_append,map_singleton,map_singleton,append_assoc];simp[e]}
-lemma b2 (n:ℕ) (hn:4<=n):(e (iL (2*n))).Perm ((range (2*(n-1))).map (·+3)):=by
- rw[← b1 (n-1)];apply aM;rw[perm_ext_iff_of_nodup (b0 (2*n)) (nodup_range.map (fun _ _ hab=>by simp only[qA] at hab;omega))];intro p;rw[aZ hn,q8];constructor;{rintro ⟨_,⟨t,_⟩,_,_⟩;exact ⟨t-1,q9.mpr (by omega),q4⟩};{rintro ⟨j,hj,rfl⟩;rw[q9] at hj;exact ⟨rfl,⟨j+1,by omega⟩,by omega,by omega⟩}
-lemma b3 (l:ℕ):w l=w (l%35):=by
- dsimp[w];rw[show (l+3)%5=(l%35+3)%5 by omega,show (l+1)%7=(l%35+1)%7 by omega,show l%5=(l%35)%5 by omega,show (l+3)%7=(l%35+3)%7 by omega]
-lemma b4 (l:ℕ):J l=J (l%35):=by
- dsimp[J];rw[show (l+1)%5=(l%35+1)%5 by omega,show (l+3)%5=(l%35+3)%5 by omega,show (l+1)%7=(l%35+1)%7 by omega,show (l+3)%7=(l%35+3)%7 by omega,show l%5=(l%35)%5 by omega,show (l+2)%5=(l%35+2)%5 by omega]
-lemma b5 {l r:ℕ} (h:l%35=r) (hr:w r=false:=by decide):w l=false:=(b3 l).trans (h ▸ hr)
-lemma b6 {l r:ℕ} (h:l%35=r) (hr:J r=true:=by decide):J l=true:=(b4 l).trans (h ▸ hr)
-lemma b7 {l r:ℕ} (h:l%35=r) (hr:J r=false:=by decide):J l=false:=(b4 l).trans (h ▸ hr)
-lemma b8 {α:Type*} (Q:ℕ) (f:ℕ->List α):((range (35*Q)).map (·+1)).flatMap f=(range Q).flatMap (fun q0=>((range 35).map (fun r=>35*q0+r+1)).flatMap f):=by
- induction Q with
- | zero=>simp
- | succ Q ih =>{have hQ:range (Q+1)=range Q++[Q]:=range_succ;rw[show 35*(Q+1)=35*Q+35 by omega,range_add,map_append,qN,ih,hQ,qN,flatMap_singleton];simp only[map_map,Function.comp_def]}
-lemma b9:range 35=range 16++[16,17,18]++(range 16).map (·+19):=by decide
-lemma ba:range 35=range 32++[32,33,34]:=by decide
-def F (y:Bool) (q:ℕ):ℕ:=if y then 210*q-105 else 210*q
-def bc (y:Bool) (N q:ℕ):List (ℕ × ℕ) :=
- let m:=F y q;if (if y then m+1<=N else m+2<=N)/\11 ∣ m then [as y m] else []
-def bd (y:Bool) (N q:ℕ):List (ℕ × ℕ) :=
- let m:=F y q;if ¬ (11 ∣ m)/\(if y then 11*m<=N else 11*m < N) then H y N (11*m) N else []
-def be (N q:ℕ):List (ℕ × ℕ):=let m:=210*q-105;if m+7<=N/\N < m+11/\¬ (11 ∣ m) then [(1,2)] else []
-def bg (N q:ℕ):List (ℕ × ℕ):=let m:=210*q;if N=m/\11 ∣ m then [(1,2)] else []
-lemma bh {N k:ℕ} (u:k%35≠17) (x:k%35≠18) (y:k%35≠19):E N k=U N k:=by
- dsimp[E];simp only[qC,u,x,y,↓reduceIte]
-lemma bi {N k:ℕ} (h0:k%35≠0) (y:k%35≠34) (x:k%35≠33):C N k=T N k:=by
- dsimp[C];simp only[qC,h0,y,x,↓reduceIte]
-lemma bj {a b:List ℕ} (h:(a:Multiset ℕ)=b):a.Perm b:=Multiset.coe_eq_coe.mp h
-lemma bk {P Q:Prop} [Decidable P] [Decidable Q] {α:Type*} {a b:α} (h:¬ Q):(if P/\Q then a else b)=b:=if_neg fun h'=>h h'.2
-lemma qU {A B C D E F G:List ℕ} (h:(B++E).Perm (C++F++G)):(A++B++D++E).Perm (A++C++D++F++G):=by have h:=qM.mpr h;apply bj;simp only[← coe_add] at h ⊢;rw[show (A:Multiset ℕ)+B+D+E=A+D+(B+E) by ac_rfl,h];ac_rfl
-lemma bl (N y:ℕ) (hc_:Even N) :
- let q:=y+1;let x:=(range 35).map (fun r=>35*y+r+1)
- (e (x.flatMap (E N))++e (bc true N q)).Perm (e (x.flatMap (U N))++e (bd true N q)++e (be N q)):=by
- intro q x;have hs:x=((range 16).map (fun r=>35*y+r+1))++[35*y+17,35*y+18,35*y+19]++(((range 16).map (·+19)).map (fun r=>35*y+r+1)):=by
-  dsimp[x];rw[b9];simp only[map_append,map_cons,map_nil,append_assoc]
- rw[hs,qN,qN,qN,qN,a9,a9,a9,a9]
- have P:((range 16).map (fun r=>35*y+r+1)).flatMap (E N)=((range 16).map (fun r=>35*y+r+1)).flatMap (U N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,B,rfl⟩;rw[q9] at B;exact bh (by omega) (by omega) (by omega))
- have L:(((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (E N)=(((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (U N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,B,rfl⟩;rcases q8.mp B with ⟨r',A,rfl⟩;rw[q9] at A;exact bh (by omega) (by omega) (by omega))
- rw[P,L];set P1:=e (((range 16).map (fun r=>35*y+r+1)).flatMap (U N));set R:=e ((((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (U N))
- set a:=e ([35*y+17,35*y+18,35*y+19].flatMap (E N));set Mo:=e ([35*y+17,35*y+18,35*y+19].flatMap (U N))
- suffices hm:(a++e (bc true N q)).Perm (Mo++e (bd true N q)++e (be N q)) from qU hm
- dsimp[a,Mo];have n:(35*y+17)%35=17:=by omega
- have t:(35*y+18)%35=18:=by omega
- have u:(35*y+19)%35=19:=by omega
- have d:E N (35*y+17)=if 6*(35*y+17)-3 < N then [(6*(35*y+17)-3,6*(35*y+17)-2)] else []:=by dsimp[E];simp[n]
- have f:E N (35*y+18)=aC N q:=by dsimp[E];simp[t,show (35*y+18+17)/35=q by omega]
- have g:E N (35*y+19)=[]:=by dsimp[E];simp[u]
- have i:O N (35*y+17)=if 210*q-107 < N then some (210*q-107) else none:=by
-  dsimp[O];simp[b5 n,b5 (show (35*y+17+1)%35=18 by omega),b6 n,show 2<=35*y+17 by omega,show 6*(35*y+17)+1=210*q-107 by omega]
- have j:O N (35*y+18)=none:=by dsimp[O];simp[b5 t,b5 (show (35*y+18+1)%35=19 by omega),b7 t]
- have l:O N (35*y+19)=if 210*q-95 < N then some (210*q-95) else none:=by
-  dsimp[O];simp[b5 u,b5 (show (35*y+19+1)%35=20 by omega),b6 u,show 2<=35*y+19 by omega,show 6*(35*y+19)+1=210*q-95 by omega]
- simp only[flatMap_cons,flatMap_nil,append_nil,d,f,g];dsimp[U];rw[i,j,l];simp only[a9,append_assoc];apply Perm.append_left
- set m:=210*q-105;have K:105<=m:=by omega
- have b:Odd m:=⟨105*(y+1)-53,by omega⟩
- rw[show 210*q-107=m-2 by omega,show 6*(35*y+18)-3=m by omega,show 6*(35*y+19)-3=m+6 by omega,show 210*q-95=m+10 by omega,show 6*(35*y+18)-2=m+1 by omega,show 6*(35*y+19)-2=m+7 by omega]
- dsimp[aC,bc,bd,F,be,ax,as];obtain ⟨k_,he_⟩:=hc_;by_cases h1:N < m-1 <;> [skip;by_cases h2:N < m+1 <;> [skip;by_cases h3:N < m+7 <;> [by_cases c:11 ∣ m <;> skip;
-  by_cases h4:N < m+11 <;> [by_cases c:11 ∣ m <;> skip;by_cases c:11 ∣ m <;> [skip;by_cases h5:N < 11*m <;> [skip;by_cases Q:11 ∣ m-1 <;> skip]]]]]]
- all_goals (
-  simp only[show 210*q-105=m from rfl]
-  repeat (first | rw[if_pos ‹11 ∣ m›] | rw[if_neg ‹¬ 11 ∣ m›] | rw[if_pos ‹11 ∣ m-1›] | rw[if_neg ‹¬ 11 ∣ m-1›] | rw[if_pos (by omega)] | rw[if_neg (by omega)] | rw[bk ‹11 ∣ m›] | rw[bk (not_not.mpr ‹11 ∣ m›)])
-  simp only[a8,a7,append_nil,nil_append]
-  try (rw[show m-2+1=m-1 by omega])
-  try (rw[show m+10+1=m+11 by omega])
-  try (apply bj;simp only[a9,a8,a7,← coe_add,← cons_coe,← singleton_add,Multiset.coe_nil,add_zero]))
- all_goals (try (rw[qM.mpr (ac _)]))
- all_goals ac_rfl
-lemma bm (N y:ℕ) (hc_:Even N) :
- let q:=y+1;let x:=(range 35).map (fun r=>35*y+r+1)
- (e (x.flatMap (C N))++e (bc false N q)).Perm (e (x.flatMap (T N))++e (bd false N q)++e (bg N q)):=by
- intro q x;have hs:x=((range 32).map (fun r=>35*y+r+1))++[35*y+33,35*y+34,35*y+35]:=by
-  dsimp[x];rw[ba];simp only[map_append,map_cons,map_nil]
- rw[hs,qN,qN,a9,a9];have a:((range 32).map (fun r=>35*y+r+1)).flatMap (C N)=((range 32).map (fun r=>35*y+r+1)).flatMap (T N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,hr,rfl⟩;rw[q9] at hr;exact bi (by omega) (by omega) (by omega))
- rw[a];set P1:=e (((range 32).map (fun r=>35*y+r+1)).flatMap (T N));set B:=e ([35*y+33,35*y+34,35*y+35].flatMap (C N))
- set Mo:=e ([35*y+33,35*y+34,35*y+35].flatMap (T N));suffices hm:(B++e (bc false N q)).Perm (Mo++e (bd false N q)++e (bg N q)) from by simpa only[append_nil] using qU (D:=[]) hm
- dsimp[B,Mo];have c:(35*y+33)%35=33:=by omega
- have d:(35*y+34)%35=34:=by omega
- have f:(35*y+35)%35=0:=by omega
- have i:C N (35*y+33)=if 6*(35*y+33)-1 < N then [(6*(35*y+33)-1,6*(35*y+33))] else []:=by dsimp[C];simp[c]
- have j:C N (35*y+34)=[]:=by dsimp[C];simp[d]
- have l:C N (35*y+35)=aD N q:=by dsimp[C];simp[f,show (35*y+35)/35=q by omega]
- have n:S N (35*y+33)=if 210*q-11 < N then some (210*q-11) else none:=by
-  dsimp[S];simp[b5 (show (35*y+33+1)%35=34 by omega),b7 c,show 2<=35*y+33 by omega,show 6*(35*y+33)+1=210*q-11 by omega]
- have t:S N (35*y+34)=none:=by dsimp[S];simp[b5 (show (35*y+34+1)%35=0 by omega),b6 d]
- have u:S N (35*y+35)=if 210*q+1 < N then some (210*q+1) else none:=by
-  dsimp[S];simp[b5 (show (35*y+35+1)%35=1 by omega),b7 f,show 2<=35*y+35 by omega,show 6*(35*y+35)+1=210*q+1 by omega]
- simp only[flatMap_cons,flatMap_nil,append_nil,i,j,l];dsimp[T];rw[n,t,u];set m:=210*q;have g:210<=m:=by omega
- rw[show 6*(35*y+33)-1=m-13 by omega,show 6*(35*y+33)=m-12 by omega,show 6*(35*y+34)-1=m-7 by omega,show 6*(35*y+34)=m-6 by omega,show 6*(35*y+35)-1=m-1 by omega,show 6*(35*y+35)=m by omega]
- dsimp[aD,bc,bd,F,bg,ay,as];have hd_:N%2=0:=by obtain ⟨k_,he_⟩:=hc_;omega
- generalize (if m-13 < N then [(m-13,m-12)] else [])=A13;clear a g n t u i j l c d f
- by_cases h1:N < m-10 <;> [skip;by_cases h2:N < m-6 <;> [skip;by_cases h3:N < m <;> [skip;by_cases h4:N=m <;> [by_cases R:11 ∣ m <;> skip;
-  by_cases R:11 ∣ m <;> [skip;by_cases h5:N<=11*m <;> [skip;by_cases P:11 ∣ m+1 <;> skip]]]]]]
- all_goals (
-  simp only[show 210*q=m from rfl]
-  try (have z4:m-11 < N:=by omega)
-  try (have L:¬ m-11 < N:=by omega)
-  try (have hm_:m+1 < N:=by omega)
-  try (have z2:¬ m+1 < N:=by omega)
-  try (have z3:m-1 < N:=by omega)
-  try (have K:¬ m-1 < N:=by omega)
-  try (have hm7:m-7 < N:=by omega)
-  try (have z0:¬ m-7 < N:=by omega)
-  try (have hm2:m+2<=N:=by omega)
-  try (have z1:¬ m+2<=N:=by omega)
-  try (have Q:11*m < N:=by omega)
-  try (have A:¬ 11*m < N:=by omega)
-  try (have hb_:N≠m:=by omega)
-  try (rw[if_pos ‹N=m›])
-  try (rw[if_pos (⟨‹N=m›,‹11 ∣ m›⟩:N=m/\11 ∣ m)])
-  try (rw[if_neg (fun h=>‹¬ 11 ∣ m› h.2:¬ (N=m/\11 ∣ m))])
-  try clear h4
-  simp only[*,↓reduceIte,not_true_eq_false,not_false_eq_true,false_and,and_false,and_true,a9,a8,a7,append_nil]
-  try (rw[show m-11+1=m-10 by omega])
-  try (rw[show m+1+1=m+2 by omega])
-  try (apply bj;simp only[← coe_add,← cons_coe,← singleton_add,Multiset.coe_nil,add_zero]))
- all_goals (try (rw[qM.mpr (ac _)]))
- all_goals ac_rfl
-def bn (f c:ℕ):ℕ:=match f with | 0=>c | f+1=>if 11 ∣ c then bn f (c/11) else c
-def bo (c:ℕ):ℕ:=bn c c
-lemma bp {x y c:ℕ} (u:1<=c) (h1:c<=x) (h2:c<=y):bn x c=bn y c:=by
- induction x generalizing y c with
- | zero=>omega
- | succ x ih=>cases y with | zero=>omega | succ y =>
-  simp only[bn];split_ifs with t;{exact ih (Nat.div_pos (Nat.le_of_dvd u t) (by decide)) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega)};{rfl}
-lemma bq {c:ℕ} (hc:1<=c):bo (11*c)=bo c:=by
- dsimp[bo];conv_lhs=>arg 1;rw[show 11*c=(11*c-1)+1 by omega]
- rw[bn,if_pos (qL 11 c),Nat.mul_div_right c (by decide)];exact bp hc (by omega) le_rfl
-lemma br {f c:ℕ} (u:1<=c) (hf:c<=f):1<=bn f c/\¬ (11 ∣ bn f c)/\∃ j,c=11^j*bn f c:=by
- induction f generalizing c with
- | zero=>omega
- | succ f ih =>
-  simp only[bn];split_ifs with y
-  . obtain ⟨hp,x,j,hj⟩:=ih (Nat.div_pos (Nat.le_of_dvd u y) (by decide)) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega)
-    refine ⟨hp,x,j+1,?_⟩;calc c=11*(c/11):=(Nat.mul_div_cancel' y).symm
-     _=11*(11^j*bn f (c/11)):=by conv_lhs=>rw[hj]
-     _=11^(j+1)*bn f (c/11):=by ring
-  {exact ⟨u,y,0,by ring⟩}
-lemma qV (y:Bool) {q:ℕ} (hq:1<=q):1<=F y q:=by cases y <;> simp[F] <;> omega
-lemma bs {c:ℕ} (hc:1<=c):1<=bo c/\¬ (11 ∣ bo c)/\∃ j,c=11^j*bo c:=br hc le_rfl
-lemma bt {c:ℕ} (h:¬ 11 ∣ c):bo c=c:=by cases c with | zero=>simp at h | succ c'=>simp[bo,bn,h]
-lemma bu (x:ℕ):(11*x)%210=105<->x%210=105:=by
- have hc:Coprime 210 11:=by{decide};rw[show ((11*x)%210=105<->210 ∣ 11*x+105) by omega,show (x%210=105<->210 ∣ x+105) by omega];have y:11*(x+105)=(11*x+105)+5*210:=by{omega};exact ⟨fun h=>hc.dvd_of_dvd_mul_left (by rw[y];exact dvd_add h (dvd_mul_left 210 5)),fun h=>(Nat.dvd_add_left (dvd_mul_left 210 5)).mp (by rw[← y];exact qO h 11)⟩
-lemma bv (x:ℕ):(11*x)%210=0<->x%210=0:=by
- have hc:Coprime 210 11:=by{decide};exact ⟨fun h=>qR (hc.dvd_of_dvd_mul_left (Nat.dvd_of_mod_eq_zero h)),fun h=>qR (qO (Nat.dvd_of_mod_eq_zero h) 11)⟩
-lemma bw {c r:ℕ} (hr:r=0\/r=105) (hc:1<=c) (y:c%210=r):bo c%210=r:=by
- obtain ⟨_,_,j,x⟩:=bs hc;rw[x] at y;clear x;induction j with
- | zero=>simpa using y
- | succ j ih=>apply ih;rcases hr with rfl | rfl <;> [rw[pow_succ',mul_assoc,bv] at y;rw[pow_succ',mul_assoc,bu] at y] <;> exact y
-lemma qW {c r:ℕ} (hr:r=0\/r=105) (hc:1<=c) (y:bo c%210=r):c%210=r:=by obtain ⟨_,_,j,x⟩:=bs hc;rw[x];clear x;induction j with | zero=>simpa using y | succ j ih=>rcases hr with rfl | rfl <;> [rw[pow_succ',mul_assoc,bv];rw[pow_succ',mul_assoc,bu]] <;> exact ih
-lemma bx {x:Bool} {N y f:ℕ} (t:1<=y) {p:ℕ × ℕ} (u:p∈H x N y f):bo (X x p)=bo y:=by
- induction f generalizing y with
- | zero=>simp[H] at u
- | succ f ih =>{simp only[H] at u;split_ifs at u with hL;{rcases mem_cons.mp u with rfl | u;{cases x <;> simp[as,X]};{rw[ih (by omega) u,bq t]}};{simp at u}}
-lemma bz (x:Bool) {N y f:ℕ} (u:1<=y) (hd:11 ∣ y):(H x N y f).Nodup:=by
- induction f generalizing y with
- | zero=>simp[H]
- | succ f ih =>{simp only[H];split_ifs with hL;{rw[nodup_cons];refine ⟨fun hm=>?_,ih (by omega) (qO hd 11)⟩;have hp:=(az (by omega) (qO hd 11) hm).2.2.1;cases x <;> simp[as,X] at hp <;> omega};{simp}}
-lemma bA (x:Bool) {j N y f:ℕ} (q:1<=y) (t:11^j*y < N) (hf:N<=y+f):as x (11^j*y)∈H x N y f:=by
- induction j generalizing y f with
- | zero=>cases f <;> [omega;simp[H,show y < N by simpa using t]]
- | succ j ih =>
-  have u:y < N:=by{have:=Nat.le_mul_of_pos_left y (by positivity:0 < 11^(j+1));omega};cases f with | zero=>omega | succ f =>
-   simp only[H,u,↓reduceIte,mem_cons];right;have r:11^(j+1)*y=11^j*(11*y):=by{ring};rw[r];exact ih (by omega) (by rw[← r];exact t) (by omega)
-lemma bB (y:Bool) (N:ℕ) (hc_:Even N):(((range (o N)).map (·+1)).flatMap (bc y N)).Perm (((range (o N)).map (·+1)).flatMap (bd y N)):=by
- rw[perm_ext_iff_of_nodup]
- . intro p;simp only[q7,q8,q9];constructor
-   . rintro ⟨q,⟨d,z5,rfl⟩,t⟩;dsimp[bc] at t
-     by_cases k:(if y then F y (d+1)+1<=N else F y (d+1)+2<=N)/\11 ∣ F y (d+1)
-     . rw[if_pos k,q6] at t;subst t;set m:=F y (d+1)
-       have z1:1<=m:=qV y (by omega);have z0:m%210=if y then 105 else 0:=by{cases y <;> simp[m,F];omega};obtain ⟨l,n,j,B⟩:=bs z1;set u:=bo m;have z6:1<=j:=by{rcases Nat.eq_zero_or_pos j with rfl | h;rw[pow_zero,one_mul] at B;exact absurd (B ▸ k.2) n;exact h};have x:u%210=if y then 105 else 0:=by{cases y <;> exact bw (by simp) z1 z0};let f:=if y then (u+105)/210-1 else u/210-1;have A:F y (f+1)=u:=by{cases y <;> simp only[F,f,G,↓reduceIte] at x ⊢ <;> omega};have R:f < o N:=by{have P:u<=m:=B ▸ Nat.le_mul_of_pos_left u (by positivity);cases y <;> simp only[o,f,m,F,G,↓reduceIte] at z5 P x k ⊢ <;> omega};refine ⟨f+1,⟨f,R,rfl⟩,?_⟩;dsimp[bd];rw[A];have z7:11*u<=11^j*u:=Nat.mul_le_mul_right u (by simpa using Nat.pow_le_pow_right (by decide:1<=11) z6);rw[← B] at z7;have L:if y then 11*u<=N else 11*u < N:=by{cases y <;> simp only[G,↓reduceIte] at k ⊢ <;> omega};rw[if_pos ⟨n,L⟩];have he:m=11^(j-1)*(11*u):=by
-        have t:11^j=11^(j-1)*11:=by conv_lhs=>rw[show j=j-1+1 by omega,pow_succ]
-        rw[B,t,mul_assoc]
-       have z2:m < N:=by{cases y <;> simp only[G,↓reduceIte] at k <;> omega};rw[show as y m=as y (11^(j-1)*(11*u)) by rw[← he]];exact bA y (by omega) (by rw[← he];exact z2) (by omega)
-     {rw[if_neg k] at t;simp at t}
-   {rintro ⟨q,⟨d,_,rfl⟩,t⟩;dsimp[bd] at t;by_cases k:¬ 11 ∣ F y (d+1)/\(if y then 11*F y (d+1)<=N else 11*F y (d+1) < N);{rw[if_pos k] at t;set u:=F y (d+1);have l:1<=u:=qV y (by omega);have c:=az (by omega) (qL 11 u) t;have hs:bo (X y p)=u:=by{rw[bx (by omega) t,bq l,bt k.1]};have r:X y p%210=if y then 105 else 0:=qW (by cases y <;> simp) (by omega) (hs ▸ by cases y <;> simp[u,F];omega);let g:=if y then (X y p+105)/210-1 else X y p/210-1;have K:F y (g+1)=X y p:=by{cases y <;> simp only[F,g,G,↓reduceIte] at r ⊢ <;> omega};have Q:g < o N:=by{have:=c.2.1;cases y <;> simp only[o,g,G,↓reduceIte] at r this ⊢ <;> omega};refine ⟨g+1,⟨g,Q,rfl⟩,?_⟩;dsimp[bc];rw[K];obtain ⟨k_,he_⟩:=hc_;have P:if y then X y p+1<=N else X y p+2<=N:=by{have:=c.2.1;cases y <;> simp only[G,↓reduceIte] at r this ⊢ <;> omega};rw[if_pos ⟨P,c.1⟩,q6];exact c.2.2.2.1};{rw[if_neg k] at t;simp at t}}
- {have t:((range (o N)).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=qK (o N);rw[nodup_flatMap];refine ⟨fun q _=>by dsimp[bc];split_ifs <;> simp,?_⟩;exact t.imp fun {q1 q2} L p h1 h2=>by{dsimp[bc] at h1 h2;cases y <;> simp only[F,as,G,↓reduceIte] at h1 h2 <;> (split_ifs at h1 with w <;> try (simp at h1;done)) <;> (split_ifs at h2 with J <;> try (simp at h2;done)) <;> (rw[q6] at h1 h2;have:=qA.mp (h1.symm.trans h2);clear w J;omega)}};{have t:((range (o N)).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=qK (o N);rw[nodup_flatMap];refine ⟨fun q hq=>?_,?_⟩;{rw[q8] at hq;rcases hq with ⟨d,_,rfl⟩;dsimp[bd];by_cases k:¬ 11 ∣ F y (d+1)/\(if y then 11*F y (d+1)<=N else 11*F y (d+1) < N);{rw[if_pos k];exact bz y (Nat.mul_pos (by decide) (qV y (by omega))) (qL 11 _)};{rw[if_neg k];simp}};exact t.imp fun {q1 q2} L p h1 h2=>by{dsimp[bd] at h1 h2;by_cases w:¬ 11 ∣ F y q1/\(if y then 11*F y q1<=N else 11*F y q1 < N);swap;rw[if_neg w] at h1;simp at h1;by_cases J:¬ 11 ∣ F y q2/\(if y then 11*F y q2<=N else 11*F y q2 < N);swap;rw[if_neg J] at h2;simp at h2;rw[if_pos w] at h1;rw[if_pos J] at h2;have z4:1<=F y q1:=(qV y (by omega));have z3:1<=F y q2:=(qV y (by omega));have s1:bo (X y p)=F y q1:=(by rw[bx (by omega) h1,bq z4,bt w.1]);have s2:bo (X y p)=F y q2:=(by rw[bx (by omega) h2,bq z3,bt J.1]);rw[s1] at s2;cases y <;> simp[F] at s2 <;> omega}}
-lemma bC (N:ℕ) (hc_:Even N) (h8:8<=N):(((range (o N)).map (·+1)).flatMap (be N)++((range (o N)).map (·+1)).flatMap (bg N)).Perm (if aG N then [(1,2)] else []):=by
- have m:((range (o N)).map (·+1)).Pairwise (· < ·):=pairwise_iff_getElem.mpr fun i j hi hj hJ=>by{simp only[getElem_map,getElem_range];exact Nat.succ_lt_succ hJ};have h1:(((range (o N)).map (·+1)).flatMap (be N)).Perm (if (N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105 then [(1,2)] else []):=by{rw[perm_ext_iff_of_nodup];{intro p;simp only[q7,q8,q9];constructor;{rintro ⟨q,⟨n,_,rfl⟩,y⟩;dsimp[be] at y;split_ifs at y with x;{simp only[q6] at y;subst y;obtain ⟨k_,he_⟩:=hc_;rw[if_pos ⟨by omega,by rw[show N-N%210+105=210*(n+1)-105 by omega];exact x.2.2⟩];simp};{simp at y}};{intro y;split_ifs at y with x;{simp only[q6] at y;subst y;refine ⟨N/210+1,⟨N/210,by dsimp[o];omega,rfl⟩,?_⟩;dsimp[be];rw[show 210*(N/210+1)-105=N-N%210+105 by omega,if_pos ⟨by omega,by omega,x.2⟩];simp};{simp at y}}};{exact nodup_flatMap.mpr ⟨fun q _=>by dsimp[be];split_ifs <;> simp,m.imp fun {q1 q2} hL p a1 a2=>by dsimp[be] at a1 a2;split_ifs at a1 with w <;> split_ifs at a2 with J <;> simp at a1 a2;omega⟩};{split_ifs <;> simp}};have h2:(((range (o N)).map (·+1)).flatMap (bg N)).Perm (if N%2310=0 then [(1,2)] else []):=by{rw[perm_ext_iff_of_nodup];{intro p;simp only[q7,q8,q9];constructor;{rintro ⟨q,⟨n,_,rfl⟩,y⟩;dsimp[bg] at y;split_ifs at y with x;{simp only[q6] at y;subst y;rw[if_pos (qR ((by decide:Coprime 210 11).mul_dvd_of_dvd_of_dvd (x.1 ▸ qL 210 _) (x.1 ▸ x.2)))];simp};{simp at y}};{intro y;split_ifs at y with x;{simp only[q6] at y;subst y;refine ⟨N/210-1+1,⟨N/210-1,by dsimp[o];omega,rfl⟩,?_⟩;dsimp[bg];rw[show 210*(N/210-1+1)=N by omega,if_pos ⟨rfl,Nat.dvd_of_mod_eq_zero (by omega)⟩];simp};{simp at y}}};{exact nodup_flatMap.mpr ⟨fun q _=>by dsimp[bg];split_ifs <;> simp,m.imp fun {q1 q2} hL p a1 a2=>by dsimp[bg] at a1 a2;split_ifs at a1 with w <;> split_ifs at a2 with J <;> simp at a1 a2;omega⟩};{split_ifs <;> simp}};have r:aG N=true<->N%2310=0\/((N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105):=by{dsimp[aG];simp only[Bool.or_eq_true,qE,qC,qD,Nat.dvd_iff_mod_eq_zero]};refine (h1.append h2).trans ?_;by_cases t:(N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105 <;> by_cases u:N%2310=0;{exfalso;omega};{rw[if_pos t,if_neg u,if_pos (r.mpr (Or.inr t))];simp};{rw[if_neg t,if_pos u,if_pos (r.mpr (Or.inl u))];simp};{rw[if_neg t,if_neg u,if_neg (by rw[r];tauto)];simp}
-lemma bD {n:Type*} (L:List n) (t q r c u:n->List ℕ) (h:∀ x∈L,(t x++r x).Perm (q x++c x++u x)):(L.flatMap t++L.flatMap r).Perm (L.flatMap q++L.flatMap c++L.flatMap u):=by
- induction L with
- | nil=>simp
- | cons x L ih =>
-  simp only[flatMap_cons];have m:=qM.mpr (h x (mem_cons_self ..));have l:=qM.mpr (ih fun y hy=>h y (mem_cons_of_mem x hy));apply bj;simp only[← coe_add] at m l ⊢
-  calc (↑(t x)+↑(L.flatMap t)+(↑(r x)+↑(L.flatMap r)):Multiset ℕ)
-   _=(↑(t x)+↑(r x))+(↑(L.flatMap t)+↑(L.flatMap r)):=by ac_rfl
-   _=(↑(q x)+↑(c x)+↑(u x))+(↑(L.flatMap q)+↑(L.flatMap c)+↑(L.flatMap u)):=by rw[m,l]
-   _=_:=by ac_rfl
-lemma bE (n:ℕ) (hn:4<=n):(e (fL n)).Perm ((range (2*n)).map (·+1)):=by
- let N:=2*n;have m:Even N:=⟨n,by omega⟩;have h8:8<=N:=by{omega};have hr:[1,2]++(range (2*(n-1))).map (·+3)=(range (2*n)).map (·+1):=by
-  conv_rhs=>rw[show 2*n=2+2*(n-1) by omega,range_add,map_append,show (range 2).map (·+1)=[1,2] by decide]
-  congr 1;simp only[map_map,Function.comp_def];exact map_congr_left fun k _=>by omega
- rw[← hr];let R:=(range (o N)).map (·+1);let beL:=R.flatMap (be N);let bgL:=R.flatMap (bg N);have i:(e (aL N)++e (R.flatMap (bc true N))).Perm (e (aI N)++e (R.flatMap (bd true N))++e beL):=by{dsimp[aL,aI,R,beL];rw[b8,b8];simp only[aa,flatMap_map];exact bD (range (o N)) _ _ _ _ _ fun q0 _=>by{simpa only [aa,flatMap_map] using bl N q0 m}};have j:(e (bL N)++e (R.flatMap (bc false N))).Perm (e (aJ N)++e (R.flatMap (bd false N))++e bgL):=by{have x:(e (bL N)).Perm (e (((range (35*o N)).map (·+1)).flatMap (C N))):=aM (aK (reverse_perm _) _);have l:(e (aJ N)).Perm (e (((range (35*o N)).map (·+1)).flatMap (T N))):=aM (aK (reverse_perm _) _);refine (Perm.append_right _ x).trans (Perm.trans ?_ (Perm.append_right _ (Perm.append_right _ l.symm)));dsimp[R,bgL];rw[b8,b8];simp only[aa,flatMap_map];exact bD (range (o N)) _ _ _ _ _ fun q0 _=>by{simpa only [aa,flatMap_map] using bm N q0 m}};have q:(e (aL N):Multiset ℕ)=↑(e (aI N))+↑(e beL):=by{have x:=qM.mpr i;have l:=qM.mpr (aM (bB true N m));simp only[← coe_add] at x;rw[l] at x;exact add_right_cancel (by rw[x];ac_rfl:(e (aL N):Multiset ℕ)+_=_)};have r:(e (bL N):Multiset ℕ)=↑(e (aJ N))+↑(e bgL):=by{have x:=qM.mpr j;have l:=qM.mpr (aM (bB false N m));simp only[← coe_add] at x;rw[l] at x;exact add_right_cancel (by rw[x];ac_rfl:(e (bL N):Multiset ℕ)+_=_)};have u:=qM.mpr (aM (bC N m h8));simp only[a9,← coe_add] at u;have y:=qM.mpr (b2 n hn);dsimp[iL] at y;simp only[a9,← coe_add] at y;apply bj;dsimp[fL];simp only[a9,← coe_add];rw[q,r];have t:(↑(e (if aG N then [] else [(1,2)])):Multiset ℕ)+↑(e (if aG N then [(1,2)] else []))=↑([1,2]:List ℕ):=by{cases aG N <;> simp[a7,a8]};rw[show (↑(e (if aG N then [] else [(1,2)]))+(↑(e (aJ N))+↑(e bgL))+↑(e [(7,8)])+(↑(e (aI N))+↑(e beL)):Multiset ℕ)=(↑(e (if aG N then [] else [(1,2)]))+(↑(e beL)+↑(e bgL)))+(↑(e (aJ N))+↑(e [(7,8)])+↑(e (aI N))) by ac_rfl,u,t,y];exact (coe_add [1,2] _).symm
-lemma bF {m x:ℕ} (hx:1<=x) (hd:m ∣ x):Coprime (x-1) m:=by
- have h1:=Nat.gcd_dvd_left (x-1) m;have y:=dvd_trans (Nat.gcd_dvd_right (x-1) m) hd;rw[← show (x-1)+1=x by omega] at y;exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right h1).mp y)
-lemma bG {m x:ℕ} (hd:m ∣ x):Coprime (x+1) m:=Nat.eq_one_of_dvd_one ((Nat.dvd_add_right (dvd_trans (Nat.gcd_dvd_right (x+1) m) hd)).mp (Nat.gcd_dvd_left _ _))
-lemma bH {m:ℕ} (hm_:2<=m) (hm:m%21=0):Coprime (m-2) (11*m-1):=by
- have h1:Coprime (m-2) 21:=ai (by rw[show (m-2)%21=19 by omega];decide);rw[show 11*m-1=(m-2)*11+21 by omega,Nat.coprime_mul_left_add_right];exact h1
-lemma bI {m:ℕ} (hm:m%21=0):Coprime (m+2) (11*m+1):=by
- have h1:Coprime (m+2) 21:=ai (by rw[show (m+2)%21=2 by omega];decide);rw[show 11*m+1=11*(m+2)-21 by omega];have x:=Nat.gcd_dvd_left (m+2) (11*(m+2)-21);have d2:=Nat.gcd_dvd_right (m+2) (11*(m+2)-21);have y:Nat.gcd (m+2) (11*(m+2)-21) ∣ 11*(m+2):=qO x 11;rw[show 11*(m+2)=(11*(m+2)-21)+21 by omega] at y;exact Nat.eq_one_of_dvd_one (h1.gcd_eq_one ▸ Nat.dvd_gcd x ((Nat.dvd_add_right d2).mp y))
-lemma s {a b:ℕ} (hc:Coprime a b) (ho:a%2=1:=by omega):Coprime a b/\Odd a:=⟨hc,Nat.odd_iff.mpr ho⟩
-lemma bJ {a:ℕ} (ha:Odd a):Coprime 2 a:=Nat.coprime_two_left.mpr ha
-lemma qZ {r:Bool} {z m:ℕ} {p:ℕ × ℕ} (hm:1<=m) (hy:p∈H r z (11*m) z) (h:m%2=(if r then 1 else 0)):Coprime p.1 p.2/\Odd p.1:=by have u:=az (by omega) (qL 11 m) hy;exact ⟨u.2.2.2.2.1,Nat.odd_iff.mpr (u.2.2.2.2.2 (by cases r <;> simp at h ⊢ <;> omega))⟩
-lemma bK {N q:ℕ} (hq:1<=q) {p:ℕ × ℕ} (y:p∈aC N q):Coprime p.1 p.2/\Odd p.1:=by
- dsimp[aC] at y;set m:=210*q-105;have r:105<=m:=by{omega};have t:m%210=105:=by{omega};split_ifs at y with h1 h2 h3 hE h4 l x n hm_;{simp at y};{simp only[q6] at y;subst y;exact s D};{simp only[q6] at y;subst y;exact s Y};{simp at y;rcases y with rfl | rfl <;> exact s D};{simp at y;rcases y with rfl | rfl <;> [exact s Y;exact s D]};{simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D | exact ⟨by decide,⟨0,rfl⟩⟩}
- {simp at y;rcases y with rfl | rfl | rfl <;> first | exact s D | exact s Y}
- {simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D | exact s c5 | exact s Z}
- {simp only[mem_cons,mem_append,mem_reverse,not_mem_nil,or_false] at y;rcases y with rfl | rfl | y | rfl | rfl;{exact s an};{exact s (q3 (V x))};{exact qZ (by omega) y (by simp;omega)};{exact s Y};{exact s Z}};{simp only[mem_cons,mem_append,not_mem_nil,or_false] at y;rcases y with rfl | y | rfl | rfl | rfl;{exact s D};{exact qZ (by omega) y (by simp;omega)};{exact s (q3 (V x))};{exact s am};{exact s Z}}
-lemma bM {N q:ℕ} (hq:1<=q) {p:ℕ × ℕ} (y:p∈aD N q):Coprime p.1 p.2/\Odd p.1:=by
- dsimp[aD] at y;set m:=210*q;have n:210<=m:=by{omega};have r:m%210=0:=by{omega};split_ifs at y with h1 h2 h3 h4 hE x h5 l;{simp at y};{simp only[q6] at y;subst y;exact s D};{simp at y;rcases y with rfl | rfl <;> exact s D};{simp at y;rcases y with rfl | rfl | rfl | rfl <;> [exact s D;exact ⟨by decide,⟨0,rfl⟩⟩;exact s D;exact s D]};{simp at y;rcases y with rfl | rfl | rfl <;> [exact s D;exact s c5;exact s Z]};{simp at y;rcases y with rfl | rfl | rfl <;> first | exact s D | exact s Y}
- {simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D | exact s c5 | exact s Z}
- {simp only[mem_cons,mem_append,mem_reverse,not_mem_nil,or_false] at y;rcases y with rfl | rfl | y | rfl | rfl;{exact s an};{have u:=qJ (by omega) x;rw[show m=(m-11)+11 by omega];exact s (q3 (V u))};{exact qZ (by omega) y (by simp[G];omega)};{exact s Y};{exact s Z}};{simp only[mem_cons,mem_append,not_mem_nil,or_false] at y;rcases y with rfl | y | rfl | rfl | rfl;{exact s D};{exact qZ (by omega) y (by simp[G];omega)};{have u:=qJ (by omega) x;rw[show m=(m-11)+11 by omega];exact s (q3 (V u))};{exact s am};{exact s Z}}
-lemma bN {N k:ℕ} (hk:1<=k) {p:ℕ × ℕ} (y:p∈U N k):Coprime p.1 p.2/\Odd p.1:=by
- rw[aR] at y;rcases y with ⟨rfl,_⟩ | ⟨x,hx,rfl⟩;exact s D;have:=(aP hk hx).2.1;exact s D
-lemma bO {N k:ℕ} (hk:1<=k) {p:ℕ × ℕ} (y:p∈T N k):Coprime p.1 p.2/\Odd p.1:=by
- rw[aS] at y;rcases y with ⟨x,hx,rfl⟩ | ⟨rfl,_⟩;have:=(aQ hx).2.1;exact s D;exact s D
-lemma bP (n:ℕ):∀ p∈fL n,Coprime p.1 p.2/\Odd p.1:=by
- intro p y;dsimp[fL] at y;simp only[mem_append,q6] at y;rcases y with ((y | y) | rfl) | y;{split_ifs at y;simp at y;simp only[q6] at y;subst y;exact ⟨by decide,⟨0,rfl⟩⟩};{dsimp[bL] at y;rcases q7.mp y with ⟨k,x,y⟩;simp only[mem_reverse,q8,q9] at x;rcases x with ⟨k0,_,rfl⟩;dsimp[C] at y;split_ifs at y <;> simp only[qC] at *;{exact bM (by omega) y};{simp at y};{simp only[q6] at y;subst y;exact s D};{simp at y};{exact bO (by omega) y}};{exact ⟨by decide,⟨3,rfl⟩⟩};{dsimp[aL] at y;rcases q7.mp y with ⟨k,x,y⟩;simp only[q8,q9] at x;rcases x with ⟨k0,_,rfl⟩;dsimp[E] at y;split_ifs at y <;> simp only[qC] at *;{simp only[q6] at y;subst y;exact s D};{simp at y};{exact bK (by omega) y};{simp at y};{exact bN (by omega) y}}
-lemma bQ {y β:Type*} (L:List y) (f:y->List β):L.flatMap f=(L.filter (fun x=>!(f x).isEmpty)).flatMap f:=by
- induction L with | nil=>simp | cons x L ih =>
-  simp only[flatMap_cons,filter_cons];cases h:(f x).isEmpty;{simp[ih]};{simp[qG.mp h,ih]}
-lemma bR {l n:Type*} (R:n->n->Prop) (L:List l) (f:l->List n) (t:∀ x∈L,f x≠[]) (r:∀ x∈L,(f x).IsChain R) (u:∀ i (k:i+1 < L.length),∀ a∈(f L[i]).getLast?,∀ b∈(f L[i+1]).head?,R a b):(L.flatMap f).IsChain R:=by
- induction L with
- | nil=>simp
- | cons x L ih =>
-  simp only[flatMap_cons];rw[qP];refine ⟨r x (mem_cons_self ..),?_,?_⟩;{exact ih (fun y hy=>t y (mem_cons_of_mem x hy)) (fun y hy=>r y (mem_cons_of_mem x hy)) (fun i k=>u (i+1) (Nat.succ_lt_succ k))}
-  . intro a ha b m;cases L with
-    | nil=>simp at m
-    | cons y L =>
-     have q:=u 0 (by simp) a ha;simp only[List.getElem_cons_succ,List.getElem_cons_zero] at q;cases hy:f y with
-     | nil=>exact absurd hy (t y (mem_cons_of_mem x (mem_cons_self ..)))
-     | cons z zs=>simp only[flatMap_cons,hy,cons_append,qS] at m;exact q b (by rw[hy,qS];exact m)
-lemma bS {d:Bool} {a b:ℕ} {p:ℕ->Bool} {L:List ℕ} (l:(a::L).IsChain (fun x y=>if d then x+1=y else y+1=x)) (hb:(L.filter p).head?=some b):(if d then a < b else b < a)/\p b=true/\∀ j,(if d then a < j/\j < b else b < j/\j < a)->p j=false:=by
- induction L generalizing a with
- | nil=>simp at hb
- | cons c L ih =>{have m:=(isChain_cons.mp l).1 c (by simp);by_cases u:p c=true;{simp only[filter_cons,u,↓reduceIte,qS,some.injEq] at hb;subst hb;cases d <;> simp only[G,↓reduceIte] at m ⊢ <;> exact ⟨by omega,u,fun j ⟨h1,h2⟩=>by omega⟩};{have t:p c=false:=qQ u;simp only[filter_cons,t,G,↓reduceIte] at hb;obtain ⟨q,r,hf⟩:=ih (isChain_cons.mp l).2 hb;refine ⟨by cases d <;> simp only[G,↓reduceIte] at m q ⊢ <;> omega,r,fun j hj=>?_⟩;by_cases n:j=c;rw[n];exact t;apply hf;cases d <;> simp only[G,↓reduceIte] at m hj ⊢ <;> omega}}
-lemma bT {d:Bool} {p:ℕ->Bool} {L:List ℕ} (q:L.IsChain (fun x y=>if d then x+1=y else y+1=x)):(L.filter p).IsChain (fun a b=>(if d then a < b else b < a)/\p a=true/\p b=true/\∀ j,(if d then a < j/\j < b else b < j/\j < a)->p j=false):=by
- induction L with
- | nil=>simp
- | cons a L ih =>{by_cases u:p a=true;{rw[filter_cons_of_pos u,isChain_cons];refine ⟨fun b hb=>?_,ih (isChain_cons.mp q).2⟩;obtain ⟨r,t,hf⟩:=bS q hb;exact ⟨r,u,t,hf⟩};{rw[filter_cons_of_neg (by simp[u])];exact ih (isChain_cons.mp q).2}}
-lemma bV (K:ℕ):((range K).map (·+1)).IsChain (fun x y=>if true then x+1=y else y+1=x):=by
- rw[isChain_iff_getElem];intro i hi;simp at hi ⊢
-lemma bW (K:ℕ):(((range K).map (·+1)).reverse).IsChain (fun x y=>if false then x+1=y else y+1=x):=by
- rw[isChain_reverse];exact (bV K).imp (fun _ _ h=>h)
-lemma bX {N k:ℕ} (hk:1<=k) (r:k%35≠19) (y:E N k≠[]):6*k-4<=N:=by
- dsimp[E] at y;by_cases t:k%35=17;{simp only[t,a5,↓reduceIte] at y;by_cases h:6*k-3 < N;omega;rw[if_neg h] at y;exact absurd rfl y}
- . simp only[I t,G,↓reduceIte] at y;by_cases u:k%35=18
-   . simp only[u,a5,↓reduceIte,aC] at y
-     rw[show 210*((k+17)/35)-105=6*k-3 by omega] at y;split_ifs at y <;> first | exact absurd rfl y | omega
-   . simp only[I u,I r,G,↓reduceIte,U] at y
-     cases hr:O N k with
-     | none=>rw[hr] at y;split_ifs at y;omega;simp at y
-     | some x=>have:=aP hk hr;rcases this.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> omega
-lemma bY {N y t:ℕ} (ha_:1<=y) (hL:y < t) (h1:y%35≠19) (h2:t%35≠19) (r:E N t≠[]):E N y≠[]:=by
- have hlb:=bX (by omega) h2 r;dsimp[E];by_cases u:y%35=17;{simp[u,show 6*y-3 < N by omega]};{simp only[I u,G,↓reduceIte];by_cases x:y%35=18;{simp only[x,a5,↓reduceIte,aC];rw[show 210*((y+17)/35)-105=6*y-3 by omega,if_neg (by omega)];split_ifs <;> simp};{simp only[I x,I h1,G,↓reduceIte,U,if_pos (by omega:6*y-3 < N)];simp}}
-lemma bZ {N k:ℕ} (hk:1<=k) (t:k%35≠34) (y:C N k≠[]):6*k-10<=N:=by
- dsimp[C] at y;by_cases r:k%35=0
- . simp only[r,a5,↓reduceIte,aD] at y;rw[show 210*(k/35)=6*k by omega] at y
-   split_ifs at y <;> first | exact absurd rfl y | omega
- . simp only[I r,I t,G,↓reduceIte] at y;by_cases u:k%35=33
-   {simp only[u,a5,↓reduceIte] at y;by_cases h:6*k-1 < N;omega;rw[if_neg h] at y;exact absurd rfl y}
-   . simp only[I u,G,↓reduceIte,T] at y
-     cases hl:S N k with
-     | none=>rw[hl] at y;split_ifs at y;omega;simp at y
-     | some x=>have:=aQ hl;omega
-lemma c0 {N q u:ℕ} (hk_:1<=u) (hL:u < q) (l:q%35≠34) (h2:u%35≠34) (y:C N q≠[]):C N u≠[]:=by
- have hlb:=bZ (by omega) l y;have r:6*u-1 < N:=by
-  by_cases m:q%35=0;{have n:u<=q-2:=by{omega};omega}
-  . dsimp[C] at y;simp only[I m,I l,G,↓reduceIte] at y
-    by_cases t:q%35=33;{simp only[t,a5,↓reduceIte] at y;split_ifs at y;omega;exact absurd rfl y}
-    . simp only[I t,G,↓reduceIte,T] at y
-      cases hl:S N q with
-      | none=>rw[hl] at y;split_ifs at y;omega;simp at y
-      | some x=>have:=aQ hl;omega
- dsimp[C];by_cases m:u%35=0;{simp only[m,a5,↓reduceIte,aD];rw[show 210*(u/35)=6*u by omega,if_neg (by omega)];split_ifs <;> simp};{simp only[I m,I h2,G,↓reduceIte];by_cases t:u%35=33;{simp[t,r]};{simp only[I t,G,↓reduceIte,T,if_pos r];cases S N u <;> simp}}
-lemma y0 (r:Bool) (z m:ℕ) (hm:1<=m) (hb:11*m<z):∃ x t,H r z (11*m) z=as r (11*m)::t/\(H r z (11*m) z).getLast?=some (as r x)/\m ∣ x/\11 ∣ x/\11*m<=x/\x<z/\z<=11*x/\(∀ d,Coprime (11*m) d->Coprime 11 d->Coprime x d):=aB r (by omega) hb (Nat.le_add_left z (11*m)) (dvd_mul_left m 11) (qL 11 m)
-lemma y1 {a b:ℕ × ℕ} (h:M a b):([a,b]:List (ℕ×ℕ)).IsChain M:=q5.mpr ⟨h,by simp⟩
-lemma c4 {N q:ℕ} (hq:1<=q) (hc_:Even N):(aC N q).IsChain M:=by
- dsimp[aC];set m:=210*q-105;have z0:105<=m:=by{omega};have Q:m%210=105:=by{omega};have h:m%21=0:=by{omega};have u:Odd m:=⟨105*q-53,by omega⟩;split_ifs with h1 h2 h3 hE h4 z4 n z3 B;{simp};{simp};{simp};{exact y1 ⟨Y,D⟩};{exact y1 ⟨c9,c5⟩};{simp only[q5];exact ⟨⟨Y,D⟩,⟨bJ u |>.symm,Nat.coprime_one_right _⟩,⟨Nat.coprime_one_left _,bJ ⟨105*q-50,by omega⟩⟩,by simp⟩};{simp only[q5];exact ⟨⟨c9,c5⟩,⟨c5,Y⟩,by simp⟩};{simp only[q5];exact ⟨⟨Y,D⟩,⟨q3 (V n),c5⟩,⟨D,ah⟩,by simp⟩};{have b:11*m < N:=by{obtain ⟨k_,z2⟩:=hc_;obtain ⟨km,z1⟩:=u;omega};obtain ⟨f,t,d,g,c,P,K,_,_,l⟩:=y0 true N m (by omega) b;have a:(ax N m).reverse.IsChain M:=ar (fun _ _=>a6) (aA true (by omega) (qL 11 m));have A:(ax N m).reverse.head?=some (f,f-1):=by{rw[head?_reverse];exact g};have R:(ax N m).reverse.getLast?=some (11*m,11*m-1):=by{rw[getLast?_reverse];change (H true N (11*m) N).head?=_;rw[d];rfl};change ([(m+6,m-1),(m,m+11)]++(ax N m).reverse++[(m-2,m+1),(m+10,m+7)]).IsChain M;rw[qP,qP];refine ⟨⟨q5.mpr ⟨⟨c5,D⟩,by simp⟩,a,?_⟩,q5.mpr ⟨⟨c9,c9⟩,by simp⟩,?_⟩;{intro x i y j;simp only[qB,W,v] at i;rw[A,v] at j;subst i j;have r:Coprime 11 (m+11):=(V fun hd=>n ((Nat.dvd_add_left dvd_rfl).mp hd)).symm;exact ⟨(bF (by omega) c).symm,(l (m+11) (Coprime.mul_left r (q3 (V n))) r).symm⟩};{intro x i y j;have k:=qH A i;rw[R,v] at k;simp only[qS,v] at j;subst k j;have L:Coprime 11 (m+1):=(V fun hd=>by obtain ⟨t1,ht1⟩:=B;obtain ⟨t2,ht2⟩:=hd;omega).symm;exact ⟨Coprime.mul_left L D,(bH (by omega) h).symm⟩}};{have b:11*m < N:=by{obtain ⟨k_,z2⟩:=hc_;obtain ⟨km,z1⟩:=u;omega};obtain ⟨f,t,d,g,c,P,K,_,_,l⟩:=y0 true N m (by omega) b;have a:(ax N m).IsChain M:=aA true (by omega) (qL 11 m);change ([(m-2,m-1)]++ax N m++[(m,m+11),(m+6,m+1),(m+10,m+7)]).IsChain M;rw[qP,qP];refine ⟨⟨by simp,a,?_⟩,?_,?_⟩;{intro x i y j;simp only[W,v] at i;change y∈(H true N (11*m) N).head? at j;rw[d,qS,v] at j;subst i j;exact ⟨bH (by omega) h,Coprime.mul_right (V B) D⟩};{simp only[q5];exact ⟨⟨D,am⟩,⟨D,c9⟩,by simp⟩};{intro x i y j;have k:x∈(H true N (11*m) N).getLast?:=qH (show (ax N m).head?=some _ from by change (H true N (11*m) N).head?=_;rw[d];rfl) i;change x∈(H true N (11*m) N).getLast? at k;rw[g,v] at k;simp only[qS,v] at j;subst k j;have r:Coprime 11 (m+11):=(V fun hd=>n ((Nat.dvd_add_left dvd_rfl).mp hd)).symm;exact ⟨l (m+11) (Coprime.mul_left r (q3 (V n))) r,bF (by omega) c⟩}}
-lemma c6 {N q:ℕ} (hq:1<=q):(aD N q).IsChain M:=by
- dsimp[aD];set m:=210*q;have z1:210<=m:=by{omega};have R:m%210=0:=by{omega};have g:m%21=0:=by{omega};have r:Even m:=⟨105*q,by omega⟩;split_ifs with h1 h2 h3 h4 z2 c h5 d;{simp};{simp};{exact y1 ⟨Z,am⟩};{simp only[q5];exact ⟨⟨(bJ ⟨105*q-1,by omega⟩).symm,Nat.coprime_one_right _⟩,⟨Nat.coprime_one_left _,bJ ⟨105*q-4,by omega⟩⟩,⟨Z,am⟩,by simp⟩};{simp only[q5];have u:=qJ (by omega) z2;refine ⟨⟨am,?_⟩,⟨D,ah⟩,by simp⟩;rw[show m=(m-11)+11 by omega];exact (q3 (V u)).symm};{simp only[q5];exact ⟨⟨am,ao⟩,⟨Z,am⟩,by simp⟩};{simp only[q5];have u:=qJ (by omega) c;refine ⟨⟨ah,Z⟩,⟨am,?_⟩,⟨D,ah⟩,by simp⟩;rw[show m=(m-11)+11 by omega];exact (q3 (V u)).symm};{obtain ⟨b,t,a,f,A,Q,L,_,_,n⟩:=y0 false N m (by omega) (by omega);have B:(ay N m).reverse.IsChain M:=ar (fun _ _=>a6) (aA false (by omega) (qL 11 m));have K:(ay N m).reverse.head?=some (b+1,b):=by{rw[head?_reverse];exact f};have z0:(ay N m).reverse.getLast?=some (11*m+1,11*m):=by{rw[getLast?_reverse];change (H false N (11*m) N).head?=_;rw[a];rfl};change ([(m+1,m-6),(m-11,m)]++(ay N m).reverse++[(m-1,m+2),(m-7,m-10)]).IsChain M;rw[qP,qP];refine ⟨⟨q5.mpr ⟨⟨ah,am⟩,by simp⟩,B,?_⟩,q5.mpr ⟨⟨ao,ao⟩,by simp⟩,?_⟩;{intro x i y j;simp only[qB,W,v] at i;rw[K,v] at j;subst i j;have u:=qJ (by omega) c;have h:Coprime (m-11) m:=by{rw[show m=(m-11)+11 by omega];exact q3 (V u)};exact ⟨(n (m-11) (Coprime.mul_left (V u).symm h.symm) (V u).symm).symm,(bG A).symm⟩};{intro x i y j;have l:=qH K i;rw[z0,v] at l;simp only[qS,v] at j;subst l j;have P:Coprime 11 (m-1):=(V fun hd=>by obtain ⟨t1,ht1⟩:=d;obtain ⟨t2,ht2⟩:=hd;omega).symm;exact ⟨(bI g).symm,Coprime.mul_left P ah⟩}};{obtain ⟨b,t,a,f,A,Q,L,_,_,n⟩:=y0 false N m (by omega) (by omega);have B:(ay N m).IsChain M:=aA false (by omega) (qL 11 m);change ([(m+1,m+2)]++ay N m++[(m-11,m),(m-1,m-6),(m-7,m-10)]).IsChain M;rw[qP,qP];refine ⟨⟨by simp,B,?_⟩,?_,?_⟩;{intro x i y j;simp only[W,v] at i;change y∈(H false N (11*m) N).head? at j;rw[a,qS,v] at j;subst i j;exact ⟨Coprime.mul_right (V d) ah,bI g⟩};{simp only[q5];exact ⟨⟨c5,ah⟩,⟨ao,ah⟩,by simp⟩};{intro x i y j;have l:x∈(H false N (11*m) N).getLast?:=qH (show (ay N m).head?=some _ from by change (H false N (11*m) N).head?=_;rw[a];rfl) i;change x∈(H false N (11*m) N).getLast? at l;rw[f,v] at l;simp only[qS,v] at j;subst l j;have u:=qJ (by omega) c;have h:Coprime (m-11) m:=by{rw[show m=(m-11)+11 by omega];exact q3 (V u)};exact ⟨bG A,n (m-11) (Coprime.mul_left (V u).symm h.symm) (V u).symm⟩}}
-lemma c8 {N q:ℕ} (hq:1<=q) (_hN:Even N) (hge:210*q-105-1<=N) {x:ℕ × ℕ} (y:x∈(aC N q).head?):let m:=210*q-105;x=(m-2,m-1)\/(x=(m-2,m+1)/\11 ∣ m)\/(x=(m+6,m-1)/\11 ∣ m-1):=by
- dsimp[aC] at y;set m:=210*q-105;have:105<=m:=by{omega};rw[if_neg (by omega)] at y;split_ifs at y with h2 h3 n h4 t u l r <;> simp only[qS,v] at y <;> first | exact Or.inl y.symm | exact Or.inr (Or.inl ⟨y.symm,‹_›⟩) | exact Or.inr (Or.inr ⟨y.symm,‹_›⟩)
-lemma ca {N q:ℕ} (hq:1<=q) (hge:210*q-105+11<=N) {x:ℕ × ℕ} (y:x∈(aC N q).getLast?) :let m:=210*q-105;x=(m+10,m+11)\/x=(m+10,m+7):=by
- dsimp[aC] at y;set m:=210*q-105;have:105<=m:=by{omega};rw[if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega)] at y;split_ifs at y;{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[qB,getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm}
-lemma cb {N q:ℕ} (hq:1<=q) (hL:210*q<N) {x:ℕ × ℕ} (y:x∈(aD N q).head?):let m:=210*q;x=(m+1,m+2)\/x=(m-1,m+2)\/(x=(m+1,m-6)/\11 ∣ m+1):=by
- dsimp[aD] at y;set m:=210*q;have:210<=m:=by{omega};rw[if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega)] at y;split_ifs at y with hE _ u <;> simp only[qS,v] at y <;> first | exact Or.inl y.symm | exact Or.inr (Or.inl y.symm) | exact Or.inr (Or.inr ⟨y.symm,‹_›⟩)
-lemma cc {N q:ℕ} (hq:1<=q) {x:ℕ × ℕ} (y:x∈(aD N q).getLast?) :let m:=210*q;x=(m-11,m-10)\/x=(m-7,m-10):=by
- dsimp[aD] at y;set m:=210*q;have:210<=m:=by{omega};split_ifs at y;{simp at y};{simp only[W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[qB,getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm}
-lemma cd (N k:ℕ) (hk:1<=k) (hc_:Even N):(E N k).IsChain M:=by
- dsimp[E];by_cases q:k%35=17;{simp only[q,a5,↓reduceIte];split_ifs <;> simp}
- . by_cases r:k%35=18
-   {simp[r];exact c4 (by omega) hc_}
-   . by_cases t:k%35=19
-     {simp[t]}
-     . simp only[I q,I r,I t,G,↓reduceIte,U]
-       cases hr:O N k with
-       | none=>split_ifs <;> simp
-       | some x =>{have y:=aP hk hr;split_ifs with hL;{rw[singleton_append,q5];refine ⟨⟨?_,?_⟩,by simp⟩;{rcases y.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,u,rfl⟩;{exact ah};{refine c5 (ha:=?_);rw[show (6*k-3)%5=(k+2)%5 by omega];dsimp[J] at u;simp only[Bool.or_eq_true,qE,qC,qD] at u;omega}};{rcases y.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> [exact Z;exact Y]}};{simp}}
-lemma ce (N k:ℕ) (hk:1<=k):(C N k).IsChain M:=by
- dsimp[C];by_cases r:k%35=0;{simp only[r,a5,↓reduceIte];exact c6 (by omega)}
- . by_cases y:k%35=34
-   {simp[y]}
-   . by_cases u:k%35=33
-     {simp[u];split_ifs <;> simp}
-     . simp only[I r,I y,I u,G,↓reduceIte,T]
-       cases hl:S N k with
-       | none=>split_ifs <;> simp
-       | some x =>{have t:=aQ hl;rw[t.2.2.2.2.2.2];split_ifs with hL;{exact q5.mpr ⟨⟨ah,Z⟩,by simp⟩};{simp}}
-lemma qX {z k:ℕ} (hk:1<=k) (h1:k%35≠17) (h2:k%35≠18) (h3:k%35≠19) (hw:w k=false) (hy:E z k≠[]):6*k-3<z:=by rw[bh h1 h2 h3] at hy;dsimp[U] at hy;cases hr:O z k with | none=>rw[hr] at hy;split_ifs at hy;assumption;exact absurd rfl hy | some x=>have A:=aP hk hr;rcases A.2.2.2 with ⟨hb,_⟩ | ⟨_,_,_,rfl⟩;simp[hw] at hb;have:=A.1;omega
-lemma qY {z k:ℕ} (h0:k%35≠0) (h1:k%35≠34) (h2:k%35≠33) (hy:C z k≠[]):6*k-1<z:=by rw[bi h0 h1 h2] at hy;dsimp[T] at hy;cases hl:S z k with | none=>rw[hl] at hy;split_ifs at hy;assumption;exact absurd rfl hy | some x=>have:=aQ hl;omega
-lemma cf:(range 35).all (fun r=>!w r || (!w ((r+1)%35) && ((6*r+31)%7 != 0)))=true:=by decide
-lemma cg:(range 35).all (fun r=>(r == 18) || w r || !(w ((r+1)%35) || !J r) || (((6*r+32)%7 != 0) && ((6*r+33)%5 != 0)))=true:=by decide
-lemma ch:(range 35).all (fun r=>!(w ((r+1)%35)) || ((6*r+32)%5 != 0))=true:=by decide
-lemma ci:(range 35).all (fun r=>(r == 0) || (r == 34) || !((r == 33) || w ((r+1)%35) || J r) || (((6*r)%5 != 0) && ((6*r+34)%7 != 0)))=true:=by decide
-lemma cj {N u P:ℕ} (zk:1<=u) (hL:u < P) (hc_:Even N) (z0:E N u≠[]) (r:E N P≠[]) (z2:∀ j,u < j->j < P->E N j=[]):∀ x∈(E N u).getLast?,∀ y∈(E N P).head?,M x y:=by
- have z6:u%35≠19:=fun h=>by{dsimp[E] at z0;simp[h] at z0};have l:P%35≠19:=fun h=>by{dsimp[E] at r;simp[h] at r};have zg:P=u+1\/(u%35=18/\P=u+2):=by{by_cases h1:u+1 < P;{have z8:(u+1)%35=19:=by{by_contra hc;exact bY (by omega) h1 hc l r (z2 (u+1) (by omega) h1)};by_cases h2:u+2 < P;{have hm2:(u+2)%35=19:=by{by_contra hc;exact bY (by omega) h2 hc l r (z2 (u+2) (by omega) h2)};omega};{exact Or.inr ⟨by omega,by omega⟩}};{exact Or.inl (by omega)}};rcases zg with rfl | ⟨g,rfl⟩
- . have g:u%35≠18:=fun h=>l (by omega)
-   by_cases L:u%35=17;{have z1:=bX (by omega) l r;have B:E N u=[(6*u-3,6*u-2)]:=by{dsimp[E];simp[L,show 6*u-3 < N by omega]};have z4:E N (u+1)=aC N ((u+1+17)/35):=by{dsimp[E];simp[show (u+1)%35=18 by omega]};set q:=(u+1+17)/35;have hq:1<=q:=by{omega};set m:=210*q-105;have hme:m=6*(u+1)-3:=by{omega};have zn:105<=m:=by{omega};have zh:m%210=105:=by{omega};intro x d y k;rw[B,W,v] at d;rw[z4] at k;have zf:x=(m-6,m-5):=by{rw[← d];exact q4};rw[zf];rcases c8 hq hc_ (by omega) k with rfl | ⟨rfl,_⟩ | ⟨rfl,z8⟩;{exact ⟨c5,Y⟩};{exact ⟨c7,Y⟩};{obtain ⟨t,ht⟩:=z8;exact ⟨c5,ak⟩}}
-   . have z7:(u+1)%35≠18:=by omega
-     have B:=bh (N:=N) L g z6;have z1:=bX (by omega) l r;have c:6*u-3 < N:=by{omega};have z9:∀ y∈(E N (u+1)).head?,(y=(6*u+3,6*u+4)/\6*u+3 < N) \/
-      (y=(6*u+1,6*u+2)/\¬ (6*u+3 < N)/\w (u+1)=true):=by
-      intro y k;dsimp[E] at k;by_cases K:(u+1)%35=17;{simp only[K,a5,↓reduceIte] at k;split_ifs at k with h <;> [ (simp only[a3,v] at k;exact Or.inl ⟨by rw[← k];exact q4,by omega⟩);simp at k ]}
-      . simp only[I K,I z7,I l,G,↓reduceIte,U] at k
-        by_cases f:6*(u+1)-3 < N;{simp only[f,↓reduceIte,singleton_append,qS,v] at k;exact Or.inl ⟨by rw[← k];exact q4,by omega⟩}
-        . simp only[f,↓reduceIte,nil_append] at k;cases h2_:O N (u+1) with
-          | none=>rw[h2_] at k;simp at k
-          | some x2 =>{rw[h2_,a3,v] at k;have A:=aP (by omega) h2_;rcases A.2.2.2 with ⟨zl,rfl⟩ | ⟨_,_,_,rfl⟩;{exact Or.inr ⟨by rw[← k];exact q4,by omega,zl⟩};{exfalso;have:=A.1;omega}}
-     intro x d y k;rw[B] at d;rcases z9 y k with ⟨rfl,f⟩ | ⟨rfl,_,b⟩
-     . dsimp[U] at d;cases i:O N u with
-       | some x1 =>{rw[i,if_pos c] at d;simp only[singleton_append,qB,W,v] at d;subst d;rcases (aP zk i).2.2.2 with ⟨a,rfl⟩ | ⟨_,_,_,rfl⟩;{have n:=qI cf u;have za:w (u%35)=true:=(b3 u).symm.trans a;simp only[za,Bool.not_true,Bool.false_or,qE,qD] at n;exact ⟨c9,c7 (ha:=by rw[show (6*u-5+1)%7=(6*(u%35)+31)%7 by omega];exact n.2)⟩};{exact ⟨Y,D⟩}}
-       | none =>{rw[i,if_pos c,append_nil,W,v] at d;subst d;have z3:w u=false:=qQ fun h=>by{dsimp[O] at i;simp[h,show 6*u-5 < N by omega] at i};have z5:w ((u%35+1)%35)=true\/J (u%35)=false:=by{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3,← b4];by_cases h1:w (u+1)=true;exact Or.inl h1;right;by_contra h2;have zj:2<=u:=by{by_contra h';rw[show u=1 by omega] at h2;simp[J] at h2};dsimp[O] at i;simp[z3,zj,qQ h1,Bool.eq_true_of_not_eq_false h2,show 6*u+1 < N by omega] at i};have n:=qI cg u;have Q:(!(w ((u%35+1)%35) || !J (u%35)))=false:=by{rcases z5 with h | h <;> simp only[h,Bool.true_or,Bool.or_true,Bool.not_true,Bool.not_false]};simp only[I g,(b3 u).symm.trans z3,Q,Bool.false_or,qE,qD] at n;exact ⟨c7 (ha:=by rw[show (6*u-3)%7=(6*(u%35)+32)%7 by omega];exact n.1),c5 (ha:=by rw[show (6*u-2)%5=(6*(u%35)+33)%5 by omega];exact n.2)⟩}
-     {dsimp[U] at d;have a:w u=false:=by{have n:=qI cf u;by_contra hc;have zm:w (u%35)=true:=(b3 u).symm.trans (Bool.eq_true_of_not_eq_false hc);simp only[zm,Bool.not_true,Bool.false_or,qE,Bool.not_eq_true'] at n;have zc:=n.1;rw[show (u%35+1)%35=(u+1)%35 by omega,← b3] at zc;simp[zc] at b};have i:O N u=none:=by{dsimp[O];simp[a,b]};rw[i,if_pos c,append_nil,W,v] at d;subst d;have n:=qI ch u;have R:w ((u%35+1)%35)=true:=by{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3];exact b};simp only[R,Bool.not_true,Bool.false_or,qD] at n;exact ⟨c5 (ha:=by rw[show (6*u-3)%5=(6*(u%35)+32)%5 by omega];exact n),Y⟩}
- {have zd:(u+2)%35=20:=by{omega};have z1:=bX (by omega) l r;have f:6*(u+2)-3 < N:=qX (by omega) (by omega) (by omega) (by omega) (by rw[b3,zd];decide) r;have B:E N u=aC N ((u+17)/35):=by{dsimp[E];simp[g]};have z4:=bh (N:=N) (by omega:(u+2)%35≠17) (by omega) (by omega);set q:=(u+17)/35;have hq:1<=q:=by{omega};set m:=210*q-105;have:m=6*u-3:=by{omega};have:105<=m:=by{omega};have:m%210=105:=by{omega};intro x d y k;rw[B] at d;rw[z4] at k;dsimp[U] at k;simp only[f,↓reduceIte,singleton_append,qS,v] at k;have ze:y=(m+12,m+13):=by{rw[← k];exact q4};rw[ze];rcases ca hq (by omega) d with rfl | rfl <;> [exact ⟨Y,D⟩;exact ⟨Y,c5⟩]}
-lemma y2 {z k:ℕ} {x:ℕ×ℕ} (h:6*k-1<z) (d:x∈(T z k).getLast?):x=(6*k-1,6*k):=by dsimp[T] at d;rw[if_pos h] at d;cases S z k <;> simpa using d.symm
-lemma ck {N l u:ℕ} (hk_:1<=u) (hL:u < l) (_hN:Even N) (r:C N l≠[]) (K:C N u≠[]) (L:∀ j,u < j->j < l->C N j=[]):∀ x∈(C N l).getLast?,∀ y∈(C N u).head?,M x y:=by
- have n:l%35≠34:=fun h=>by{dsimp[C] at r;simp[h] at r};have c:u%35≠34:=fun h=>by{dsimp[C] at K;simp[h] at K};have z8:l=u+1\/(l%35=0/\u=l-2):=by{by_cases h1:u+1 < l;{have hm_:(l-1)%35=34:=by{by_contra hc;exact c0 (by omega) (by omega) n hc r (L (l-1) (by omega) (by omega))};by_cases h2:u+2 < l;{have hm2:(l-2)%35=34:=by{by_contra hc;exact c0 (by omega) (by omega) n hc r (L (l-2) (by omega) (by omega))};omega};{exact Or.inr ⟨by omega,by omega⟩}};{exact Or.inl (by omega)}};rcases z8 with rfl | ⟨f,B⟩
- . have f:(u+1)%35≠0:=fun h=>c (by omega)
-   by_cases A:u%35=0;{have z3:(u+1)%35=1:=by{omega};have z0:=bZ (by omega) n r;have i:6*(u+1)-1 < N:=qY (by omega) (by omega) (by omega) r;have Q:=bi (N:=N) f n (by omega:(u+1)%35≠33);have P:C N u=aD N (u/35):=by{dsimp[C];simp[A]};set q:=u/35;have hq:1<=q:=by{omega};set m:=210*q;have z9:m=6*u:=by{omega};have z2:210<=m:=by{omega};have R:m%210=0:=by{omega};intro x d y g;rw[Q] at d;have hl:=y2 i d;have z7:x=(m+5,m+6):=by{rw[hl];exact q4};rw[P] at g;rw[z7];rcases cb hq (by omega) g with rfl | rfl | ⟨rfl,ze⟩;{exact ⟨Z,am⟩};{exact ⟨Z,an⟩};{obtain ⟨t,ht⟩:=ze;exact ⟨ap,am⟩}}
-   . have i:6*(u+1)-1 < N:=by
-      dsimp[C] at r;simp only[I f,I n,G,↓reduceIte] at r;by_cases k:(u+1)%35=33;{simp only[k,a5,↓reduceIte] at r;split_ifs at r <;> [assumption;exact absurd rfl r]}
-      . simp only[I k,G,↓reduceIte,T] at r
-        cases h1_:S N (u+1) with
-        | none=>rw[h1_] at r;split_ifs at r <;> [assumption;simp at r]
-        | some x1=>have:=aQ h1_;omega
-     have z6:∀ x∈(C N (u+1)).getLast?,x=(6*u+5,6*u+6):=by{intro x d;dsimp[C] at d;simp only[I f,I n,G,↓reduceIte] at d;by_cases k:(u+1)%35=33;{simp only[k,a5,↓reduceIte,if_pos i,W,v] at d;rw[← d];exact q4};{simp only[I k,G,↓reduceIte,T,if_pos i] at d;have hl:x=(6*(u+1)-1,6*(u+1)):=by{cases S N (u+1) <;> simpa using d.symm};rw[hl];exact q4}};have b:6*u-1 < N:=by{omega};have z4:∀ y∈(C N u).head?,(y=(6*u+1,6*u+2)/\2<=u/\w (u+1)=false/\J u=false) \/
-      (y=(6*u-1,6*u)/\(u=1\/u%35=33\/w (u+1)=true\/J u=true)):=by
-      intro y g;dsimp[C] at g;simp only[I A,I c,G,↓reduceIte] at g;by_cases k:u%35=33;{simp only[k,a5,↓reduceIte,if_pos b,a3,v] at g;exact Or.inr ⟨g.symm,Or.inr (Or.inl k)⟩}
-      . simp only[I k,G,↓reduceIte,T] at g;cases h2a:S N u with
-        | some x2 =>{rw[h2a,singleton_append,qS,v] at g;have:=aQ h2a;exact Or.inl ⟨by rw[← g,this.2.2.2.2.2.2],this.2.2.2.1,this.2.2.2.2.1,this.2.2.2.2.2.1⟩}
-        | none =>{rw[h2a] at g;simp only[nil_append,if_pos b,a3,v] at g;refine Or.inr ⟨g.symm,?_⟩;by_cases za:u=1;{exact Or.inl za};{right;right;by_contra hn;dsimp[S] at h2a;have zd:w (u+1)=false:=qQ fun h=>hn (Or.inl h);have zc:J u=false:=qQ fun h=>hn (Or.inr h);simp[show 2<=u by omega,zd,zc,show 6*u+1 < N by omega] at h2a}}
-     intro x d y g;rw[z6 x d];rcases z4 y g with ⟨rfl,_,_,z1⟩ | ⟨rfl,hd⟩;{exact ⟨Z,am (hb:=by dsimp[J] at z1;simp only[Bool.or_eq_false_iff,beq_eq_false_iff_ne] at z1;omega)⟩};{rcases hd with rfl | hd;{exact ⟨by decide,by decide⟩};{have a:=qI ci u;have zb:((u%35 == 33) || w ((u%35+1)%35) || J (u%35))=true:=by{rcases hd with h | h | h;{simp[h]};{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3];simp[h]};{rw[← b4];simp[h]}};simp only[I A,I c,zb,Bool.false_or,Bool.not_true,qE,qD] at a;exact ⟨am (hb:=by rw[show (6*u)%5=(6*(u%35))%5 by omega];exact a.1),an (hb:=by rw[show (6*u-1)%7=(6*(u%35)+34)%7 by omega];exact a.2)⟩}}
- {subst B;have k:(l-2)%35=33:=by{omega};have z0:=bZ (by omega) n r;have Q:C N l=aD N (l/35):=by{dsimp[C];simp[f]};have P:C N (l-2)=[(6*(l-2)-1,6*(l-2))]:=by{dsimp[C];simp[k,show 6*(l-2)-1 < N by omega]};set q:=l/35;have hq:1<=q:=by{omega};set m:=210*q;have z9:m=6*l:=by{omega};have z2:210<=m:=by{omega};have R:m%210=0:=by{omega};intro x d y g;rw[Q] at d;rw[P,a3,v] at g;have z5:y=(m-13,m-12):=by{rw[← g];exact q4};rw[z5];rcases cc hq d with rfl | rfl <;> [exact ⟨ah,Z⟩;exact ⟨am,Z⟩]}
-lemma cl (N:ℕ) (l:Even N) (h8:8<=N):(aL N).IsChain M/\(aL N).head?=some (3,4):=by
- have r:(aL N).head?=some (3,4):=by
-  dsimp[aL];have y:1<=35*o N:=by{dsimp[o];omega};have hr:(range (35*o N)).map (·+1)=1::((range (35*o N-1)).map (·+2)):=by
-   conv_lhs=>rw[show 35*o N=1+(35*o N-1) by omega,range_add,map_append]
-   simp only[range_one,map_cons,map_nil,singleton_append,map_map,Function.comp_def];congr 2;ext x;omega
-  have q:E N 1=[(3,4)]:=by{dsimp[E,U,O];simp[aN,show 3 < N by omega]};rw[hr,flatMap_cons,q];simp
- refine ⟨?_,r⟩;dsimp[aL];rw[bQ];apply bR;{intro k y;rw[mem_filter] at y;simpa[qG] using y.2};{intro k y;rw[mem_filter,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;exact cd N (n+1) (by omega) l}
- . have u:=bT (p:=fun k=>!(E N k).isEmpty) (bV (35*o N))
-   simp only[↓reduceIte] at u;have hm:∀ k∈((range (35*o N)).map (·+1)).filter (fun k=>!(E N k).isEmpty),1<=k:=fun k y=>by{rw[mem_filter,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;omega};rw[isChain_iff_getElem] at u;intro i m;have t:=u i m;exact cj (hm _ (getElem_mem (Nat.lt_of_succ_lt m))) t.1 l
-    (by simpa[qG] using t.2.1) (by simpa[qG] using t.2.2.1) (fun j h1 h2=>by simpa[qG] using t.2.2.2 j ⟨h1,h2⟩)
-lemma cm (N:ℕ) (hc_:Even N) (h8:8<=N):(bL N).IsChain M/\(bL N).getLast?=some (5,6):=by
- have r:(bL N).getLast?=some (5,6):=by
-  dsimp[bL];have y:1<=35*o N:=by{dsimp[o];omega};have hr:((range (35*o N)).map (·+1)).reverse=((range (35*o N-1)).map (·+2)).reverse++[1]:=by
-   conv_lhs=>rw[show 35*o N=1+(35*o N-1) by omega,range_add,map_append,reverse_append]
-   simp only[range_one,map_cons,map_nil,reverse_singleton,map_map,Function.comp_def];congr 3;ext x;omega
-  have q:C N 1=[(5,6)]:=by{dsimp[C,T,S];simp[show 5 < N by omega]};rw[hr,qN,flatMap_singleton,q,qT _ (by simp)];simp
- refine ⟨?_,r⟩;dsimp[bL];rw[bQ];apply bR;{intro k y;rw[mem_filter] at y;simpa[qG] using y.2};{intro k y;rw[mem_filter,mem_reverse,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;exact ce N (n+1) (by omega)}
- . have u:=bT (p:=fun k=>!(C N k).isEmpty) (bW (35*o N))
-   simp only[G,↓reduceIte] at u;have hm:∀ k∈(((range (35*o N)).map (·+1)).reverse).filter (fun k=>!(C N k).isEmpty),1<=k:=fun k y=>by{rw[mem_filter,mem_reverse,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;omega};rw[isChain_iff_getElem] at u;intro i m;have t:=u i m;exact ck (hm _ (getElem_mem m)) t.1 hc_
-    (by simpa[qG] using t.2.1) (by simpa[qG] using t.2.2.1) (fun j h1 h2=>by simpa[qG] using t.2.2.2 j ⟨h1,h2⟩)
-lemma cn (n:ℕ) (hn:4<=n):(fL n).IsChain M:=by
- let N:=2*n;have i:Even N:=⟨n,by omega⟩;have h:8<=N:=by{omega};obtain ⟨j,k⟩:=cl N i h;obtain ⟨l,r⟩:=cm N i h;dsimp[fL];change ((if aG N then [] else [(1,2)])++bL N++[(7,8)]++aL N).IsChain M;rw[qP,qP,qP];refine ⟨⟨⟨by split_ifs <;> simp,l,?_⟩,by simp,?_⟩,j,?_⟩;{intro x u y t;split_ifs at u;simp at u;simp only[W,v] at u;subst u;have m:y∈fL n:=by{change y∈(if aG N then [] else [(1,2)])++bL N++[(7,8)]++aL N;simp[mem_of_mem_head? t]};exact ⟨Nat.coprime_one_left _,bJ (bP n y m).2⟩};{intro x u y t;have q:x∈(bL N).getLast?:=by{cases hb:bL N with | nil=>rw[hb] at r;simp at r | cons _ _=>rw[qT _ (by simp[hb])] at u;simpa[hb] using u};rw[r,v] at q;simp only[a3,v] at t;subst q t;exact ⟨by decide,by decide⟩};{intro x u y t;rw[qT _ (by simp)] at u;simp only[W,v] at u;rw[k,v] at t;subst u t;exact ⟨by decide,by decide⟩}
-lemma co (n:ℕ):ae n (lL n):=by
- rcases (show n=0\/n=1\/n=2\/n=3\/4<=n by omega) with rfl | rfl | rfl | rfl | y;{exact ⟨by decide,by decide,by simp[lL]⟩};{exact ⟨by decide,by decide,by simp[lL]⟩};{exact ⟨by decide,by decide,by simp only[lL,q5,isChain_singleton,M];decide⟩};{exact ⟨by decide,by decide,by simp only[lL,q5,isChain_singleton,M];decide⟩};{obtain ⟨m,rfl⟩:∃ m,n=m+4:=⟨n-4,by omega⟩;change ae (m+4) (fL (m+4));exact ⟨bE (m+4) y,fun p hp=>(bP (m+4) p hp).1,cn (m+4) y⟩}
-theorem tier1_main:∀ n:ℕ,∃ f:Fin 2 × Fin n ≃ Fin (2*n),∀ p q,OMA.S_grid_prime_labeling.gridAdj 2 n p q -> Nat.Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=fun n=>af n (lL n) (co n)
-end GridPrimeT1
 
 namespace GridPrimeT4
 open OMA.S_grid_prime_labeling
@@ -918,9 +201,10 @@ lemma Mr:∀ v x q,(∀ p ∈ v,Nat.Prime p)->Nat.Prime q->q ∣ x->q ∣ Mq v x
   . exact Or.inr (by simp)
 def T:ℕ:=0xb5ad45d3330799596d51cf271f4b95b573bd535dbdb37977d7df75dffffffffe
 lemma Mj:T < 2 ^ 256:=by norm_num [T]
-set_option maxRecDepth 40000 in
-lemma Ms:∀ d < 256,T.testBit d=true->Mq [2,3,5,7,11,13,17,19,23,29,31] d=1:=by decide
-lemma Qz:∀ p ∈ ([2,3,5,7,11,13,17,19,23,29,31]:List ℕ),Nat.Prime p:=by decide
+private noncomputable def Ms_box : PLift (∀ d < 256,T.testBit d=true->Mq [2,3,5,7,11,13,17,19,23,29,31] d=1) := ⟨by decide +kernel⟩
+lemma Ms:∀ d < 256,T.testBit d=true->Mq [2,3,5,7,11,13,17,19,23,29,31] d=1:=Ms_box.down
+private noncomputable def Qz_box : PLift (∀ p ∈ ([2,3,5,7,11,13,17,19,23,29,31]:List ℕ),Nat.Prime p) := ⟨by decide +kernel⟩
+lemma Qz:∀ p ∈ ([2,3,5,7,11,13,17,19,23,29,31]:List ℕ),Nat.Prime p:=Qz_box.down
 def Ka (p d x c:ℕ):ℕ:=if d%p==0 then c&&&x else c
 def K7 (v:K6) (d:ℕ):Option ℕ:=
  if !T.testBit d then none else
@@ -957,10 +241,30 @@ def Me (n:ℕ):Bool:=Mt.all (fun q=>n%q !=0||n==q)
 lemma Q2 {n:ℕ} (h3:3<=n) (ho:n%2=1) (s:n<=227) (h:Me n=true):Nat.Prime n:=by
  by_contra hnp;obtain ⟨p,hp,hpd,hsq⟩:∃ p,Nat.Prime p/\p ∣ n/\p ^ 2<=n:=⟨n.minFac,Nat.minFac_prime O,Nat.minFac_dvd n,Nat.minFac_sq_le_self O hnp⟩;have e:p<=15:=(by nlinarith);have v:p ≠ 2:=fun z=>by rw[z] at hpd;obtain ⟨t,ht⟩:=hpd;omega
  have r:3<=p:=(by have:=hp.two_le;omega);have My:p%2=1:=hp.eq_two_or_odd.resolve_left v;have w:p ∈ Mt:=(by rcases (O:p=3\/p=5\/p=7\/p=9\/p=11\/p=13\/p=15) with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first | exact absurd hp (by decide) | decide);have y:=Lat.mp h p w;simp only [Bool.or_eq_true,bne_iff_ne,ne_eq,bq] at y;rcases y with a | rfl;exact absurd (Nat.mod_eq_zero_of_dvd hpd) a;exact hnp hp
-lemma Mk:K 15 0 K8 (fun v=>let k:=3*(v/2)+2*(v%2);if 26000 < k then false else if 113 < k then Kl 28 Kw (2*k+1) else 1<=k&&Me (2*k+1))=true:=by decide
-lemma M8:K8 < 2 ^ 17334:=by rw[<- one_mul (2 ^ 17334),<- Nsl];decide
+def Mf0 (v:ℕ):Bool:=let k:=3*(v/2)+2*(v%2);if 26000 < k then false else if 113 < k then Kl 28 Kw (2*k+1) else 1<=k&&Me (2*k+1)
+private noncomputable def Mk0_box : PLift (K 12 0 (K8&&&((1<<<4096)-1)) Mf0=true) := ⟨by decide +kernel⟩
+lemma Mk0:K 12 0 (K8&&&((1<<<4096)-1)) Mf0=true:=Mk0_box.down
+private noncomputable def Mk1_box : PLift (K 12 4096 ((K8>>>4096)&&&((1<<<4096)-1)) Mf0=true) := ⟨by decide +kernel⟩
+lemma Mk1:K 12 4096 ((K8>>>4096)&&&((1<<<4096)-1)) Mf0=true:=Mk1_box.down
+private noncomputable def Mk2_box : PLift (K 12 8192 ((K8>>>8192)&&&((1<<<4096)-1)) Mf0=true) := ⟨by decide +kernel⟩
+lemma Mk2:K 12 8192 ((K8>>>8192)&&&((1<<<4096)-1)) Mf0=true:=Mk2_box.down
+private noncomputable def Mk3_box : PLift (K 12 12288 ((K8>>>12288)&&&((1<<<4096)-1)) Mf0=true) := ⟨by decide +kernel⟩
+lemma Mk3:K 12 12288 ((K8>>>12288)&&&((1<<<4096)-1)) Mf0=true:=Mk3_box.down
+private noncomputable def Mk4_box : PLift (K 12 16384 (K8>>>16384) Mf0=true) := ⟨by decide +kernel⟩
+lemma Mk4:K 12 16384 (K8>>>16384) Mf0=true:=Mk4_box.down
+lemma Mk_at (v:ℕ) (hv:v < 17334) (hj:K8.testBit v=true):Mf0 v=true:=by
+ by_cases h0:v < 4096
+ . simpa using Q 12 0 _ Mf0 Mk0 v h0 (Qj h0 hj)
+ . by_cases h1:v < 8192
+   . have hr:=Q 12 4096 _ Mf0 Mk1 (v-4096) O (Qj O (Qk O hj));rwa[show 4096+(v-4096)=v by omega] at hr
+   . by_cases h2:v < 12288
+     . have hr:=Q 12 8192 _ Mf0 Mk2 (v-8192) O (Qj O (Qk O hj));rwa[show 8192+(v-8192)=v by omega] at hr
+     . by_cases h3:v < 16384
+       . have hr:=Q 12 12288 _ Mf0 Mk3 (v-12288) O (Qj O (Qk O hj));rwa[show 12288+(v-12288)=v by omega] at hr
+       . have hr:=Q 12 16384 _ Mf0 Mk4 (v-16384) O (Qk O hj);rwa[show 16384+(v-16384)=v by omega] at hr
+lemma M8:K8 < 2 ^ 17334:=by rw[<- one_mul (2 ^ 17334),<- Nsl];decide +kernel
 lemma Kx:∀ p < 228,Nat.Prime p->3<=p->p ∣ Kw:=by
- have v:K 8 0 ((1<<<228)-1) (fun p=>if (3<=p)&&(p%2==1)&&Me p then Kw%p==0 else true)=true:=(by decide);have r:Mt.all (fun q=>decide (2<=q))=true:=(by decide);intro p w e a;have t:p%2=1:=e.eq_two_or_odd.resolve_left O;have y:Me p=true:=Lat.mpr fun q s=>by
+ have v:K 8 0 ((1<<<228)-1) (fun p=>if (3<=p)&&(p%2==1)&&Me p then Kw%p==0 else true)=true:=(by decide +kernel);have r:Mt.all (fun q=>decide (2<=q))=true:=(by decide +kernel);intro p w e a;have t:p%2=1:=e.eq_two_or_odd.resolve_left O;have y:Me p=true:=Lat.mpr fun q s=>by
   have:=of_decide_eq_true (Lat.mp r q s);rw[Bool.or_eq_true,bne_iff_ne,ne_eq,beq_iff_eq];by_cases z:p%q=0
   . refine Or.inr ?_;rcases (Nat.dvd_prime e).mp (Nat.dvd_of_mod_eq_zero z) with h1 | rfl <;> [omega;rfl]
   . exact Or.inl z
@@ -970,7 +274,7 @@ lemma M {x:ℕ} (hx:x<=52001) (h:R x=true):Nat.Prime x:=by
  . obtain rfl:x=3:=by simpa using l
    decide
  . rcases D h with ⟨e,j⟩;rcases D e with ⟨i,g⟩
-   have A:x%2=1:=(by simpa using i);have q:x%3 ≠ 0:=(by simpa using g);let k:=x/2;have s:x=2*k+1:=O;have u:k%3 ≠ 1:=O;let v:=k-(k+2)/3;have b:3*(v/2)+2*(v%2)=k:=(by dsimp[v];omega);have y:=Q 15 0 K8 _ Mk v (by dsimp[v];omega) j;simp only [Nz,b] at y;rw[if_neg (by omega:¬ (26000 < k))] at y;by_cases a:113 < k
+   have A:x%2=1:=(by simpa using i);have q:x%3 ≠ 0:=(by simpa using g);let k:=x/2;have s:x=2*k+1:=O;have u:k%3 ≠ 1:=O;let v:=k-(k+2)/3;have b:3*(v/2)+2*(v%2)=k:=(by dsimp[v];omega);have y:=Mk_at v (by dsimp[v];omega) j;dsimp only [Mf0] at y;simp only [b] at y;rw[if_neg (by omega:¬ (26000 < k))] at y;by_cases a:113 < k
    . rw[if_pos a] at y;have z:=Ke 28 Kw (2*k+1) y;rw[<- s] at z;by_contra hnp;set p:=x.minFac;have c:p.Prime:=Nat.minFac_prime O;have w:p ∣ x:=Nat.minFac_dvd x;have n:p ^ 2<=x:=Nat.minFac_sq_le_self O hnp;have m:p<=228:=(by nlinarith);have:p ≠ 228:=fun e=>by rw[e] at w;obtain ⟨t,ht⟩:=w;omega
      have:p ≠ 2:=fun e=>by rw[e] at w;obtain ⟨t,ht⟩:=w;omega
      have r:=Nat.dvd_gcd (Kx p O c (by have:=c.two_le;omega)) w;rw[Nat.coprime_iff_gcd_eq_one.mp z] at r;exact c.ne_one (Nat.eq_one_of_dvd_one r)
@@ -1269,8 +573,10 @@ def Qc:ℕ:=0x110007020d06030a1308090c051001120b040f0e
 def M4:ℕ:=0x2069085d4a33043f02030e315c5740375417062d561b3a677623165f18393e1374053c4f2e551c53361f262500712a350a47663d14071a0b247510194e093263500d28295e736e21620f38492c4b72016c456a611e510c2b4c4d341d4859781142412277703b126b5a653027525b646f602f466d5843441568
 def M5:List (ℕ × ℕ × ℕ):=[(4,5,Qc),(11,11,M4)]
 def Mg (p:ℕ × ℕ × Bool × ℕ):Bool:=let (m,n,sw,X):=p;let a:=if sw then n else m;let b:=if sw then m else n;1<=a&&1<=b&&b<=128&&2*b*a+1<=52001&&Qq a b X
-lemma Qd:M3.all Mg=true:=by decide
-lemma Qe:M5.all (fun g=>1<=g.1&&1<=g.2.1&&g.1*g.2.1<=128&&Qs g.1 g.2.1 g.2.2)=true:=by decide
+private noncomputable def Qd_box : PLift (M3.all Mg=true) := ⟨by decide +kernel⟩
+lemma Qd:M3.all Mg=true:=Qd_box.down
+private noncomputable def Qe_box : PLift (M5.all (fun g=>1<=g.1&&1<=g.2.1&&g.1*g.2.1<=128&&Qs g.1 g.2.1 g.2.2)=true) := ⟨by decide +kernel⟩
+lemma Qe:M5.all (fun g=>1<=g.1&&1<=g.2.1&&g.1*g.2.1<=128&&Qs g.1 g.2.1 g.2.2)=true:=Qe_box.down
 def Mh (m n:ℕ):Bool:=M5.any (fun g=>g.1==m&&g.2.1==n)||M3.any (fun p=>p.1==m&&p.2.1==n)
 lemma Qf {m n:ℕ} (h:Mh m n=true):J m n:=by
  rcases Qt h with d | c
@@ -1666,12 +972,101 @@ lemma Q6 {m:ℕ} (G:3<=m) (_:m*m < 25000) (f:Kf B m=true):∀ n,m<=n->m*n < 2500
     dsimp[Kg];split_ifs with u0;subst u0;simpa using y (0+k) O u3
     rcases u5 with w6 | v9;exact absurd w6 u0;exact ⟨by simpa using y c O v9,by convert y (c+k) O u3 using 2;ring⟩
    exact Qo O O a b v4 t u6 (hg a O u v2 v6) (hg b t P (Or.inr v3) w5)
-set_option maxRecDepth 40000 in set_option maxHeartbeats 8000000 in
-lemma Wf:let v:=B;K 5 0 (((1<<<32)-1)^^^((1<<<3)-1)) (Kf v)=true:=by decide
-set_option maxRecDepth 40000 in set_option maxHeartbeats 8000000 in
-lemma Wg:let v:=B;K 5 32 ((1<<<32)-1) (Kf v)=true:=by decide
-set_option maxRecDepth 40000 in set_option maxHeartbeats 8000000 in
-lemma Wh:let v:=B;K 7 64 ((1<<<95)-1) (Kf v)=true:=by decide
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm3_box : PLift (Kf B 3=true) := ⟨by decide +kernel⟩
+lemma Wm3:Kf B 3=true:=Wm3_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm4_box : PLift (Kf B 4=true) := ⟨by decide +kernel⟩
+lemma Wm4:Kf B 4=true:=Wm4_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm5_box : PLift (Kf B 5=true) := ⟨by decide +kernel⟩
+lemma Wm5:Kf B 5=true:=Wm5_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm6_box : PLift (Kf B 6=true) := ⟨by decide +kernel⟩
+lemma Wm6:Kf B 6=true:=Wm6_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm7_box : PLift (Kf B 7=true) := ⟨by decide +kernel⟩
+lemma Wm7:Kf B 7=true:=Wm7_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm8_box : PLift (Kf B 8=true) := ⟨by decide +kernel⟩
+lemma Wm8:Kf B 8=true:=Wm8_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm9_box : PLift (Kf B 9=true) := ⟨by decide +kernel⟩
+lemma Wm9:Kf B 9=true:=Wm9_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm10_box : PLift (Kf B 10=true) := ⟨by decide +kernel⟩
+lemma Wm10:Kf B 10=true:=Wm10_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm11_box : PLift (Kf B 11=true) := ⟨by decide +kernel⟩
+lemma Wm11:Kf B 11=true:=Wm11_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm12_box : PLift (Kf B 12=true) := ⟨by decide +kernel⟩
+lemma Wm12:Kf B 12=true:=Wm12_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm13_box : PLift (Kf B 13=true) := ⟨by decide +kernel⟩
+lemma Wm13:Kf B 13=true:=Wm13_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm14_box : PLift (Kf B 14=true) := ⟨by decide +kernel⟩
+lemma Wm14:Kf B 14=true:=Wm14_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wm15_box : PLift (Kf B 15=true) := ⟨by decide +kernel⟩
+lemma Wm15:Kf B 15=true:=Wm15_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc2_box : PLift (K 3 16 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc2:K 3 16 ((1<<<8)-1) (Kf B)=true:=Wc2_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc3_box : PLift (K 3 24 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc3:K 3 24 ((1<<<8)-1) (Kf B)=true:=Wc3_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc4_box : PLift (K 3 32 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc4:K 3 32 ((1<<<8)-1) (Kf B)=true:=Wc4_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc5_box : PLift (K 3 40 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc5:K 3 40 ((1<<<8)-1) (Kf B)=true:=Wc5_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc6_box : PLift (K 3 48 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc6:K 3 48 ((1<<<8)-1) (Kf B)=true:=Wc6_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc7_box : PLift (K 3 56 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc7:K 3 56 ((1<<<8)-1) (Kf B)=true:=Wc7_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc8_box : PLift (K 3 64 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc8:K 3 64 ((1<<<8)-1) (Kf B)=true:=Wc8_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc9_box : PLift (K 3 72 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc9:K 3 72 ((1<<<8)-1) (Kf B)=true:=Wc9_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc10_box : PLift (K 3 80 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc10:K 3 80 ((1<<<8)-1) (Kf B)=true:=Wc10_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc11_box : PLift (K 3 88 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc11:K 3 88 ((1<<<8)-1) (Kf B)=true:=Wc11_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc12_box : PLift (K 3 96 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc12:K 3 96 ((1<<<8)-1) (Kf B)=true:=Wc12_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc13_box : PLift (K 3 104 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc13:K 3 104 ((1<<<8)-1) (Kf B)=true:=Wc13_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc14_box : PLift (K 3 112 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc14:K 3 112 ((1<<<8)-1) (Kf B)=true:=Wc14_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc15_box : PLift (K 3 120 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc15:K 3 120 ((1<<<8)-1) (Kf B)=true:=Wc15_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc16_box : PLift (K 3 128 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc16:K 3 128 ((1<<<8)-1) (Kf B)=true:=Wc16_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc17_box : PLift (K 3 136 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc17:K 3 136 ((1<<<8)-1) (Kf B)=true:=Wc17_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc18_box : PLift (K 3 144 ((1<<<8)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc18:K 3 144 ((1<<<8)-1) (Kf B)=true:=Wc18_box.down
+set_option maxHeartbeats 800000 in
+private noncomputable def Wc19_box : PLift (K 3 152 ((1<<<7)-1) (Kf B)=true) := ⟨by decide +kernel⟩
+lemma Wc19:K 3 152 ((1<<<7)-1) (Kf B)=true:=Wc19_box.down
+lemma Qk3 (b k m:ℕ) (_hk:k<=8) (h:K 3 b ((1<<<k)-1) (Kf B)=true) (h1:b<=m) (h2:m < b+k):Kf B m=true:=by
+ have hr:=Q 3 b _ (Kf B) h (m-b) O (Y O);rwa[show b+(m-b)=m by omega] at hr
 theorem tier4_main :
     ∀ m n : ℕ, 3 ≤ m → m ≤ n → m * n < 25000 →
       ∃ f : Fin m × Fin n ≃ Fin (m * n),
@@ -1681,13 +1076,765 @@ theorem tier4_main :
  have hm2:m*m < 25000:=lt_of_le_of_lt (Nat.mul_le_mul_left m hmn) hN
  have hm_le:m<=158:=by nlinarith
  have hrow:Kf B m=true:=by
-  by_cases h1:m < 32
-  . simpa using Q 5 0 _ (Kf B) Wf m O (by rw[tbx,Y h1,Nsl,one_mul,Ntb];simp[show ¬ (m < 3) by omega])
-  . by_cases h2:m < 64
-    . have hr:=Q 5 32 _ (Kf B) Wg (m-32) O (Y (by omega:m-32 < 32));rwa[show 32+(m-32)=m by omega] at hr
-    . have hr:=Q 7 64 _ (Kf B) Wh (m-64) O (Y (by omega:m-64 < 95));rwa[show 64+(m-64)=m by omega] at hr
+  by_cases h15:m<=15
+  . rcases (by omega:m=3\/m=4\/m=5\/m=6\/m=7\/m=8\/m=9\/m=10\/m=11\/m=12\/m=13\/m=14\/m=15) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    . exact Wm3
+    . exact Wm4
+    . exact Wm5
+    . exact Wm6
+    . exact Wm7
+    . exact Wm8
+    . exact Wm9
+    . exact Wm10
+    . exact Wm11
+    . exact Wm12
+    . exact Wm13
+    . exact Wm14
+    . exact Wm15
+  . have hq:m/8=2\/m/8=3\/m/8=4\/m/8=5\/m/8=6\/m/8=7\/m/8=8\/m/8=9\/m/8=10\/m/8=11\/m/8=12\/m/8=13\/m/8=14\/m/8=15\/m/8=16\/m/8=17\/m/8=18\/m/8=19:=by omega
+    rcases hq with hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq|hq
+    . exact Qk3 16 8 m O Wc2 O O
+    . exact Qk3 24 8 m O Wc3 O O
+    . exact Qk3 32 8 m O Wc4 O O
+    . exact Qk3 40 8 m O Wc5 O O
+    . exact Qk3 48 8 m O Wc6 O O
+    . exact Qk3 56 8 m O Wc7 O O
+    . exact Qk3 64 8 m O Wc8 O O
+    . exact Qk3 72 8 m O Wc9 O O
+    . exact Qk3 80 8 m O Wc10 O O
+    . exact Qk3 88 8 m O Wc11 O O
+    . exact Qk3 96 8 m O Wc12 O O
+    . exact Qk3 104 8 m O Wc13 O O
+    . exact Qk3 112 8 m O Wc14 O O
+    . exact Qk3 120 8 m O Wc15 O O
+    . exact Qk3 128 8 m O Wc16 O O
+    . exact Qk3 136 8 m O Wc17 O O
+    . exact Qk3 144 8 m O Wc18 O O
+    . exact Qk3 152 7 m O Wc19 O O
  exact Q6 hm hm2 hrow n hmn hN
 end GridPrimeT4
+
+namespace GridPrimeT1
+open OMA.S_grid_prime_labeling List
+open Nat (Coprime)
+open Option (mem_def some.injEq)
+open Multiset (coe_eq_coe coe_add cons_coe singleton_add)
+lemma q3 {a b:ℕ}:Coprime a b->Coprime a (a+b):=Nat.coprime_self_add_right.mpr
+lemma q4 {a b c d:ℕ} (h:a=c:=by omega) (g:b=d:=by omega):(a,b)=(c,d):=Prod.ext h g
+lemma q5 {y} {R:y->y->Prop} {a b:y} {L:List y}:(a::b::L).IsChain R<->R a b/\(b::L).IsChain R:=isChain_cons_cons
+lemma q6 {y} {a b:y}:a∈([b]:List y)<->a=b:=mem_singleton
+lemma q7 {y β} {L:List y} {f:y->List β} {b:β}:b∈L.flatMap f<->∃ a∈L,b∈f a:=mem_flatMap
+lemma q8 {y β} {L:List y} {f:y->β} {b:β}:b∈L.map f<->∃ a∈L,f a=b:=mem_map
+lemma q9 {n m:ℕ}:m∈range n<->m<n:=mem_range
+lemma qA {y β} {a c:y} {b d:β}:((a,b)=(c,d))<->a=c/\b=d:=Prod.ext_iff
+lemma qB {y} {a b:y} {L:List y}:(a::b::L).getLast?=(b::L).getLast?:=getLast?_cons_cons
+lemma qC {a b:ℕ}:(a==b)=true<->a=b:=beq_iff_eq
+lemma qD {a b:ℕ}:(a != b)=true<->a≠b:=bne_iff_ne
+lemma qE {a b:Bool}:((a&&b)=true)=(a=true/\b=true):=Bool.and_eq_true a b
+lemma qF {p:Prop} [Decidable p]:(decide p=true)=p:=decide_eq_true_eq
+lemma qG {y} {L:List y}:L.isEmpty=true<->L=[]:=List.isEmpty_iff
+lemma qH {α} {A B:List α} {a:α} (h:B.head?=some a):∀ {x},x∈(A++B).getLast?->x∈B.getLast?:=by cases B with | nil=>simp at h | cons _ _=>rw[getLast?_append_of_ne_nil _ (by simp)];exact id
+lemma qI {f:ℕ->Bool} (h:(range 35).all f=true) (u:ℕ):f (u%35)=true:=all_eq_true.mp h (u%35) (q9.mpr (Nat.mod_lt _ (by decide)))
+lemma qJ {m:ℕ} (hm:11<=m) (h:¬ 11 ∣ m):¬ 11 ∣ m-11:=fun hd=>h (by rw[show m=(m-11)+11 by omega];exact dvd_add hd dvd_rfl)
+lemma qK (K:ℕ):((range K).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=pairwise_iff_getElem.mpr fun i j _ _ hij=>by simp only[getElem_map,getElem_range];exact ⟨Nat.succ_pos _,Nat.succ_lt_succ hij⟩
+lemma qL (a b:ℕ):a ∣ a*b:=dvd_mul_right a b
+lemma qM {a b:List ℕ}:(a:Multiset ℕ)=b<->a.Perm b:=coe_eq_coe
+lemma qN {y β} (A B:List y) (f:y->List β):(A++B).flatMap f=A.flatMap f++B.flatMap f:=flatMap_append
+lemma qO {a c:ℕ} (h:a ∣ c) (b:ℕ):a ∣ b*c:=dvd_mul_of_dvd_right h b
+lemma qP {α} {R:α->α->Prop} {A B:List α}:(A++B).IsChain R<->A.IsChain R/\B.IsChain R/\∀ x∈A.getLast?,∀ y∈B.head?,R x y:=isChain_append
+lemma qQ {b:Bool}:¬b=true->b=false:=Bool.eq_false_iff.mpr
+lemma qR {a b:ℕ}:a ∣ b->b%a=0:=Nat.mod_eq_zero_of_dvd
+lemma qS {α} {a:α} {L:List α}:(a::L).head?=some a:=head?_cons
+lemma qT {α} (A:List α) {B:List α} (h:B≠[]):(A++B).getLast?=B.getLast?:=getLast?_append_of_ne_nil A h
+def M (p q:ℕ × ℕ):Prop:=Coprime p.1 q.2/\Coprime p.2 q.1
+lemma G:(false=true)=False:=Bool.false_eq_true
+lemma v {α:Type*} {a b:α}:(b∈some a)<->a=b:=Option.mem_some
+lemma W {y:Type*} {a:y}:([a]:List y).getLast?=some a:=rfl
+lemma a3 {y:Type*} {a:y}:([a]:List y).head?=some a:=rfl
+lemma I {a b:ℕ} (h:a≠b):(a == b)=false:=beq_false_of_ne h
+lemma a5 {a:ℕ}:(a == a)=true:=beq_self_eq_true a
+lemma a6 {p q:ℕ × ℕ} (h:M p q):M q p:=⟨h.2.symm,h.1.symm⟩
+def e (L:List (ℕ × ℕ)):List ℕ:=L.flatMap (fun p=>[p.1,p.2])
+@[simp] lemma a7:e []=[]:=rfl
+@[simp] lemma a8 (p:ℕ × ℕ) (L:List (ℕ × ℕ)):e (p::L)=p.1::p.2::e L:=rfl
+lemma a9 (A B:List (ℕ × ℕ)):e (A++B)=e A++e B:=by simp[e]
+lemma aa {y:Type*} (L:List y) (f:y->List (ℕ × ℕ)):e (L.flatMap f)=L.flatMap (fun x=>e (f x)):=by
+ induction L with | nil=>simp | cons x L ih=>simp[a9,ih]
+lemma ab (L:List (ℕ × ℕ)):(e L).length=2*L.length:=by
+ induction L with | nil=>simp | cons _ _ ih=>simp[ih];omega
+lemma ac (L:List (ℕ × ℕ)):(e L.reverse).Perm (e L):=by
+ induction L with
+ | nil=>simp
+ | cons p L ih=>rw[reverse_cons,a9,a8,a8,a7];exact perm_append_comm.trans (Perm.append_left [p.1,p.2] ih)
+lemma ad (L:List (ℕ × ℕ)) (j r:ℕ) (y:j < L.length) (hr:r < 2):(e L)[2*j+r]'(by rw[ab];omega)=if r=0 then L[j].1 else L[j].2:=by
+ induction L generalizing j with
+ | nil=>simp at y
+ | cons p L ih=>cases j with
+  | zero=>rcases (by omega:r=0\/r=1) with rfl | rfl <;> simp
+  | succ j=>simp only[length_cons] at y;simp only[a8,show 2*(j+1)+r=2*j+r+2 by omega,getElem_cons_succ];exact ih j (by omega)
+structure ae (n:ℕ) (L:List (ℕ × ℕ)):Prop where
+ perm:(e L).Perm ((range (2*n)).map (·+1))
+ vert:∀ p∈L,Coprime p.1 p.2
+ cross:L.IsChain M
+lemma af (n:ℕ) (L:List (ℕ × ℕ)) (h:ae n L):∃ f:Fin 2 × Fin n ≃ Fin (2*n),∀ p q:Fin 2 × Fin n,gridAdj 2 n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
+ have R:(e L).length=2*n:=by{simpa[length_map,length_range] using h.perm.length_eq};have a:L.length=n:=by{have:=ab L;omega};have Q:(e L).Nodup:=h.perm.nodup_iff.mpr (nodup_range.map (fun _ _ _=>by omega));let x (r:Fin 2) (j:Fin n):=if (r.1+j.1)%2=0 then (L[j.1]'(a ▸ j.2)).1 else (L[j.1]'(a ▸ j.2)).2;let A (r:Fin 2) (j:Fin n):Fin (e L).length:=⟨2*j.1+if (r.1+j.1)%2=0 then 0 else 1,by rw[R];split_ifs <;> omega⟩;have d:∀ r j,x r j=(e L)[(A r j).1]'(A r j).2:=fun r j=>by{have hg:=ad L j.1 (if (r.1+j.1)%2=0 then 0 else 1) (a ▸ j.2) (by split_ifs <;> omega);dsimp[x,A] at hg ⊢;rw[hg];split_ifs <;> simp_all};have z3:Function.Injective (fun p:Fin 2 × Fin n=>A p.1 p.2):=fun p q hP=>by{have i:=congrArg Fin.val hP;dsimp[A] at i;have hj:p.2.1=q.2.1:=(by split_ifs at i <;> omega);have P:(if (p.1.1+p.2.1)%2=0 then 0 else 1)=(if (q.1.1+q.2.1)%2=0 then 0 else 1):=(by omega);have hr:p.1.1=q.1.1:=(by have:=p.1.2;have:=q.1.2;split_ifs at P <;> omega);exact Prod.ext (Fin.ext hr) (Fin.ext hj)};have K:Function.Injective (fun p:Fin 2 × Fin n=>x p.1 p.2):=fun p q hP=>by{dsimp only at hP;rw[d p.1 p.2,d q.1 q.2] at hP;exact z3 (Fin.ext ((Nodup.getElem_inj_iff Q).mp hP))};have t:∀ p:Fin 2 × Fin n,1<=x p.1 p.2/\x p.1 p.2<=2*n:=fun p=>by{have hm:x p.1 p.2∈e L:=d p.1 p.2 ▸ getElem_mem _;rw[h.perm.mem_iff,q8] at hm;rcases hm with ⟨k,hk,_⟩;rw[q9] at hk;omega};let g:Fin 2 × Fin n->Fin (2*n):=fun p=>⟨x p.1 p.2-1,by have:=t p;omega⟩;have z0:Function.Injective g:=fun p q hP=>by{have i:(g p).1=(g q).1:=congrArg Fin.val hP;change x p.1 p.2-1=x q.1 q.2-1 at i;have hp1:=(t p).1;have hq1:=(t q).1;have B:x p.1 p.2=x q.1 q.2:=(by omega);exact K B};have b:Function.Bijective g:=(Fintype.bijective_iff_injective_and_card g).mpr ⟨z0,by simp⟩;refine ⟨Equiv.ofBijective g b,fun p q hP=>?_⟩;have z2:(Equiv.ofBijective g b p:ℕ)+1=x p.1 p.2:=by{change x p.1 p.2-1+1=x p.1 p.2;have:=(t p).1;omega};have z1:(Equiv.ofBijective g b q:ℕ)+1=x q.1 q.2:=by{change x q.1 q.2-1+1=x q.1 q.2;have:=(t q).1;omega};rw[z2,z1];rcases hP with ⟨u,y⟩ | ⟨y,u⟩
+ . have l:=isChain_iff_getElem.mp h.cross
+   rcases y with y | y
+   . have l:=l p.2.1 (by rw[a];omega);have m:q.2.1=p.2.1+1:=y.symm
+     dsimp[x];simp only[u,m];split_ifs <;> first | omega | simpa[m] using l.1 | simpa[m] using l.2
+   . have l:=l q.2.1 (by rw[a];omega);have c:p.2.1=q.2.1+1:=y.symm
+     dsimp[x];simp only[u,c];split_ifs <;> first | omega | simpa[c] using l.2.symm | simpa[c] using l.1.symm
+ . have i:=h.vert (L[p.2.1]'(a ▸ p.2.2)) (getElem_mem _)
+   have m:q.2=p.2:=y.symm;dsimp[x];simp only[m];rcases u with u | u <;> (split_ifs <;> first | omega | exact i | exact i.symm)
+lemma D {a b:ℕ} (h:a+1=b:=by omega):Coprime a b:=h ▸ q3 (Nat.coprime_one_right a)
+lemma ah {a b:ℕ} (h:b+1=a:=by omega):Coprime a b:=(D h).symm
+lemma ai {a d:ℕ} (h:Coprime (a%d) d):Coprime a d:=by rw[Nat.coprime_iff_gcd_eq_one] at h ⊢;rw[Nat.gcd_comm,Nat.gcd_rec];exact h
+lemma aj {a b p:ℕ} (hp:p.Prime) (h:a+p=b) (ha:a%p≠0):Coprime a b:=h ▸ q3 (hp.coprime_iff_not_dvd.mpr (fun hd=>ha (qR hd))).symm
+lemma Y {a b:ℕ} (h:a+3=b:=by omega) (ha:a%3≠0:=by omega):Coprime a b:=aj (by decide) h ha
+lemma c5 {a b:ℕ} (h:a+5=b:=by omega) (ha:a%5≠0:=by omega):Coprime a b:=aj (by decide) h ha
+lemma c7 {a b:ℕ} (h:a+7=b:=by omega) (ha:a%7≠0:=by omega):Coprime a b:=aj (by decide) h ha
+lemma ak {a b:ℕ} (h:a+11=b:=by omega) (ha:a%11≠0:=by omega):Coprime a b:=aj (by decide) h ha
+lemma c9 {a b:ℕ} (h:a+9=b:=by omega) (ha:a%3≠0:=by omega):Coprime a b:=h ▸ q3 ((Nat.prime_three.coprime_iff_not_dvd.mpr (fun hd=>ha (qR hd))).symm.pow_right 2)
+lemma Z {a b:ℕ} (h:b+3=a:=by omega) (hb:b%3≠0:=by omega):Coprime a b:=(Y h hb).symm
+lemma am {a b:ℕ} (h:b+5=a:=by omega) (hb:b%5≠0:=by omega):Coprime a b:=(c5 h hb).symm
+lemma an {a b:ℕ} (h:b+7=a:=by omega) (hb:b%7≠0:=by omega):Coprime a b:=(c7 h hb).symm
+lemma ao {a b:ℕ} (h:b+9=a:=by omega) (hb:b%3≠0:=by omega):Coprime a b:=(c9 h hb).symm
+lemma ap {a b:ℕ} (h:b+11=a:=by omega) (hb:b%11≠0:=by omega):Coprime a b:=(ak h hb).symm
+lemma V {a:ℕ} (h:¬ 11 ∣ a):Coprime a 11:=((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr h).symm
+lemma ar {y:Type*} {R:y->y->Prop} (hs:∀ a b,R a b->R b a) {L:List y} (h:L.IsChain R):L.reverse.IsChain R:=isChain_reverse.mpr (h.imp hs)
+def as (y:Bool) (c:ℕ):ℕ × ℕ:=if y then (c,c-1) else (c+1,c)
+def X (y:Bool) (p:ℕ × ℕ):ℕ:=if y then p.1 else p.2
+@[simp] lemma av (y:Bool) (c:ℕ):X y (as y c)=c:=by cases y <;> rfl
+def H (x:Bool) (N y u:ℕ):List (ℕ × ℕ):=match u with | 0=>[] | f+1=>if y < N then as x y::H x N (11*y) f else []
+def ax (N m:ℕ):List (ℕ × ℕ):=H true N (11*m) N
+def ay (N m:ℕ):List (ℕ × ℕ):=H false N (11*m) N
+lemma az {y:Bool} {N x u:ℕ} (q:1<=x) (hd:11 ∣ x) {p:ℕ × ℕ} (t:p∈H y N x u):11 ∣ X y p/\X y p < N/\x<=X y p/\p=as y (X y p)/\Coprime p.1 p.2/\(x%2=(if y then 1 else 0)->p.1%2=1):=by
+ induction u generalizing x with
+ | zero=>simp[H] at t
+ | succ f ih =>{simp only[H] at t;split_ifs at t with r;{rcases mem_cons.mp t with rfl | t;{cases y <;> simp only[as,X,G,↓reduceIte] <;> exact ⟨hd,r,le_rfl,trivial,ah,fun _=>by omega⟩};{obtain ⟨h1,h2,h3,h4,h5,h6⟩:=ih (by omega) (qO hd 11) t;exact ⟨h1,h2,by omega,h4,h5,fun h=>h6 (by cases y <;> simp at h ⊢ <;> omega)⟩}};{simp at t}}
+lemma aA (r:Bool) {N y u:ℕ} (m:1<=y) (hd:11 ∣ y):(H r N y u).IsChain M:=by
+ induction u generalizing y with
+ | zero=>simp[H]
+ | succ f ih =>
+  simp only[H];split_ifs with hL
+  . cases f with
+    | zero=>simp[H]
+    | succ f' =>{by_cases x:11*y < N;{simp only[H,x,↓reduceIte,q5];refine ⟨?_,by simpa[H,x] using ih (by omega) (qO hd 11)⟩;have hE:11<=y:=Nat.le_of_dvd m hd;have n:¬ 11 ∣ y+1:=by{obtain ⟨t,ht⟩:=hd;omega};have q:¬ 11 ∣ y-1:=by{obtain ⟨t,ht⟩:=hd;omega};cases r <;> simp only[as,M,G,↓reduceIte];{refine ⟨Coprime.mul_right (V n) ah,?_⟩;rw[show 11*y+1=1+y*11 by omega,Nat.coprime_add_mul_left_right];exact Nat.coprime_one_right y};{refine ⟨?_,?_⟩;{rw[show 11*y-1=(y-1)+y*10 by omega,Nat.coprime_add_mul_left_right,show y=(y-1)+1 by omega,Nat.add_sub_cancel];exact ah};{rw[show 11*y=(y-1)*11+11 by omega,Nat.coprime_mul_left_add_right];exact V q}}};{simp[H,x]}}
+  {simp}
+lemma aB (r:Bool) {N y u m:ℕ} (L:1<=y) (i:y < N) (hf:N<=y+u) (B:m ∣ y) (c:11 ∣ y):∃ x t,H r N y u=as r y::t/\(H r N y u).getLast?=some (as r x)/\m ∣ x/\11 ∣ x/\y<=x/\x < N/\N<=11*x/\(∀ d,Coprime y d->Coprime 11 d->Coprime x d):=by
+ induction u generalizing y with
+ | zero=>omega
+ | succ f ih =>{simp only[H,i,↓reduceIte];by_cases n:11*y < N;{obtain ⟨x,_,b,q,a,g,K,j,l,k⟩:=ih (by omega) n (by omega) (qO B 11) (qO c 11);refine ⟨x,H r N (11*y) f,rfl,?_,a,g,by omega,j,l,fun d hd h11d=>k d (Coprime.mul_left h11d hd) h11d⟩;rw[b] at q ⊢;simpa only [qB] using q};{have A:H r N (11*y) f=[]:=by{cases f <;> simp[H,n]};exact ⟨y,[],by simp[A],by simp[A],B,c,le_rfl,i,by omega,fun _ h _=>h⟩}}
+def w (l:ℕ):Bool:=((l+3)%5 == 0 && (l+1)%7 == 0) || (l%5 == 0 && (l+3)%7 == 0)
+def J (l:ℕ):Bool:=((l+1)%5 == 0) || ((l+3)%5 == 0 && (l+1)%7 != 0) || ((l+3)%7 == 0 && l%5 != 0 && (l+2)%5 != 0)
+def O (N k:ℕ):Option ℕ:=if w k && 6*k-5 < N then some (6*k-5) else if 2<=k && !w (k+1) && J k && 6*k+1 < N then some (6*k+1) else none
+def S (N k:ℕ):Option ℕ:=if 2<=k && !w (k+1) && !J k && 6*k+1 < N then some (6*k+1) else none
+def aC (N q:ℕ):List (ℕ × ℕ) :=
+ let m:=210*q-105
+ if N < m-1 then []
+ else if N < m+1 then [(m-2,m-1)]
+ else if N < m+7 then if 11 ∣ m then [(m-2,m+1)] else [(m-2,m-1),(m,m+1)]
+ else if N < m+11 then if 11 ∣ m then [(m-2,m+1),(m+6,m+7)] else [(m-2,m-1),(m,m+1),(1,2),(m+6,m+7)]
+ else if 11 ∣ m then [(m-2,m+1),(m+6,m+7),(m+10,m+11)]
+ else if N < 11*m then [(m-2,m-1),(m,m+1),(m+6,m+11),(m+10,m+7)]
+ else if ¬ (11 ∣ m-1) then [(m-2,m-1)]++ax N m++[(m,m+11),(m+6,m+1),(m+10,m+7)]
+ else [(m+6,m-1),(m,m+11)]++(ax N m).reverse++[(m-2,m+1),(m+10,m+7)]
+def aD (N q:ℕ):List (ℕ × ℕ) :=
+ let m:=210*q
+ if N < m-10 then []
+ else if N < m-6 then [(m-11,m-10)]
+ else if N < m then [(m-7,m-6),(m-11,m-10)]
+ else if N=m then if 11 ∣ m then [(m-1,m),(1,2),(m-7,m-6),(m-11,m-10)] else [(m-1,m),(m-11,m-6),(m-7,m-10)]
+ else if 11 ∣ m then [(m-1,m+2),(m-7,m-6),(m-11,m-10)]
+ else if N<=11*m then [(m+1,m+2),(m-1,m),(m-11,m-6),(m-7,m-10)]
+ else if ¬ (11 ∣ m+1) then [(m+1,m+2)]++ay N m++[(m-11,m),(m-1,m-6),(m-7,m-10)]
+ else [(m+1,m-6),(m-11,m)]++(ay N m).reverse++[(m-1,m+2),(m-7,m-10)]
+def U (N k:ℕ):List (ℕ × ℕ):=(if 6*k-3 < N then [(6*k-3,6*k-2)] else [])++(match O N k with | some x=>[(x,x+1)] | none=>[])
+def T (N k:ℕ):List (ℕ × ℕ):=(match S N k with | some x=>[(x,x+1)] | none=>[])++(if 6*k-1 < N then [(6*k-1,6*k)] else [])
+def E (N k:ℕ):List (ℕ × ℕ):=if k%35 == 17 then if 6*k-3 < N then [(6*k-3,6*k-2)] else [] else if k%35 == 18 then aC N ((k+17)/35) else if k%35 == 19 then [] else U N k
+def C (N k:ℕ):List (ℕ × ℕ):=if k%35 == 0 then aD N (k/35) else if k%35 == 34 then [] else if k%35 == 33 then if 6*k-1 < N then [(6*k-1,6*k)] else [] else T N k
+def aG (N:ℕ):Bool:=(N%2310 == 0) || ((N%210 == 112 || N%210 == 114) && ((N-N%210+105)%11 != 0))
+def o (N:ℕ):ℕ:=N/210+2
+def aL (N:ℕ):List (ℕ × ℕ):=((range (35*o N)).map (·+1)).flatMap (E N)
+def bL (N:ℕ):List (ℕ × ℕ):=(((range (35*o N)).map (·+1)).reverse).flatMap (C N)
+def aI (N:ℕ):List (ℕ × ℕ):=((range (35*o N)).map (·+1)).flatMap (U N)
+def aJ (N:ℕ):List (ℕ × ℕ):=(((range (35*o N)).map (·+1)).reverse).flatMap (T N)
+def fL (n:ℕ):List (ℕ × ℕ):=(if aG (2*n) then [] else [(1,2)])++bL (2*n)++[(7,8)]++aL (2*n)
+def lL:ℕ->List (ℕ × ℕ)
+ | 0=>[] | 1=>[(1,2)] | 2=>[(1,2),(3,4)] | 3=>[(5,6),(1,2),(3,4)] | n=>fL n
+lemma aK {u β:Type*} {A B:List u} (h:A.Perm B) (f:u->List β):(A.flatMap f).Perm (B.flatMap f):=by
+ induction h with
+ | nil=>simp
+ | cons x _ ih=>exact Perm.append_left (f x) ih
+ | swap x y L=>simp only[flatMap_cons,← append_assoc];exact Perm.append_right (L.flatMap f) perm_append_comm
+ | trans _ _ i1 i2=>exact i1.trans i2
+lemma aM {A B:List (ℕ × ℕ)} (h:A.Perm B):(e A).Perm (e B):=aK h (fun p=>[p.1,p.2])
+lemma aN:w 1=false:=by decide
+lemma aO:w 2=false:=by decide
+lemma aP {N k x:ℕ} (hk:1<=k) (h:O N k=some x):x < N/\x%6=1/\13<=x/\((w k=true/\x=6*k-5)\/(2<=k/\w (k+1)=false/\J k=true/\x=6*k+1)):=by
+ dsimp[O] at h;split_ifs at h with u y;{simp only[some.injEq] at h;simp only[qE,qF] at u;have:3<=k:=by{rcases (by omega:k=1\/k=2\/3<=k) with rfl | rfl | h3;simp[aN] at u;simp[aO] at u;exact h3};exact ⟨by omega,by omega,by omega,Or.inl ⟨u.1,h.symm⟩⟩};{simp only[some.injEq] at h;simp only[qE,Bool.not_eq_true',qF] at y;exact ⟨by omega,by omega,by omega,Or.inr ⟨y.1.1.1,y.1.1.2,y.1.2,h.symm⟩⟩}
+lemma aQ {N k x:ℕ} (h:S N k=some x):x < N/\x%6=1/\13<=x/\2<=k/\w (k+1)=false/\J k=false/\x=6*k+1:=by
+ dsimp[S] at h;split_ifs at h with y;simp only[some.injEq] at h;simp only[qE,Bool.not_eq_true',qF] at y;exact ⟨by omega,by omega,by omega,y.1.1.1,y.1.1.2,y.1.2,h.symm⟩
+lemma aR {N k:ℕ} {p:ℕ × ℕ}:p∈U N k<->(p=(6*k-3,6*k-2)/\6*k-3 < N)\/(∃ x,O N k=some x/\p=(x,x+1)):=by
+ dsimp[U];cases O N k <;> split_ifs with h <;> simp[h]
+lemma aS {N k:ℕ} {p:ℕ × ℕ}:p∈T N k<->(∃ x,S N k=some x/\p=(x,x+1))\/(p=(6*k-1,6*k)/\6*k-1 < N):=by
+ dsimp[T];cases S N k <;> split_ifs with h <;> simp[h]
+lemma aT {N k:ℕ} (hk:1<=k):(U N k).Nodup:=by
+ dsimp[U];cases hr:O N k with
+ | none=>split_ifs <;> simp
+ | some x =>{have hx:=aP hk hr;by_cases h:6*k-3 < N <;> simp[h];exact fun h1 _=>by{rcases hx.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> omega}}
+lemma aV {N k:ℕ}:(T N k).Nodup:=by
+ dsimp[T];cases hl:S N k with
+ | none=>split_ifs <;> simp
+ | some x =>{have hx:=aQ hl;by_cases h:6*k-1 < N <;> simp[h];exact fun h1 _=>by{have:=hx.2.2.2.2.2.2;omega}}
+lemma aW (N:ℕ):(aI N).Nodup:=by
+ dsimp[aI];rw[nodup_flatMap];refine ⟨fun k hk=>?_,?_⟩;{rcases q8.mp hk with ⟨_,_,rfl⟩;exact aT (by omega)}
+ . have hp:((range (35*o N)).map (·+1)).Pairwise (fun k1 k2=>1<=k1/\1<=k2/\k1≠k2):=by
+    rw[pairwise_iff_getElem];intro i j _ _ _;simp only[getElem_map,getElem_range];omega
+   refine hp.imp (fun {k1 k2} ⟨ha_,hk_,hb_⟩=>?_);rw[Function.onFun,disjoint_left];intro p n q;rw[aR] at n q;rcases n with ⟨rfl,_⟩ | ⟨x1,r,rfl⟩ <;> rcases q with ⟨m,_⟩ | ⟨x2,t,m⟩;{simp only[qA] at m;omega};{have:=aP hk_ t;simp only[qA] at m;omega};{have:=aP ha_ r;simp only[qA] at m;omega};{have h:=aP ha_ r;have l:=aP hk_ t;simp only[qA] at m;rcases h.2.2.2 with ⟨u,rfl⟩ | ⟨_,u,_,rfl⟩ <;> rcases l.2.2.2 with ⟨x,_⟩ | ⟨_,x,_,_⟩;{omega};{have y:k1=k2+1:=by{omega};subst y;simp[u] at x};{have y:k2=k1+1:=by{omega};subst y;simp[x] at u};{omega}}
+lemma aX (N:ℕ):(aJ N).Nodup:=by
+ dsimp[aJ];rw[nodup_flatMap];refine ⟨fun _ _=>aV,?_⟩;have q:=nodup_iff_pairwise_ne.mp (nodup_reverse.mpr (nodup_range.map (fun _ _ _=>by omega):((range (35*o N)).map (·+1)).Nodup));refine q.imp (fun {k1 k2} hb_=>?_);rw[Function.onFun,disjoint_left];intro p t u;rw[aS] at t u;rcases t with ⟨_,x,rfl⟩ | ⟨rfl,_⟩ <;> rcases u with ⟨_,y,r⟩ | ⟨r,_⟩;{have:=aQ x;have:=aQ y;simp only[qA] at r;omega};{have:=aQ x;simp only[qA] at r;omega};{have:=aQ y;simp only[qA] at r;omega};{simp only[qA] at r;omega}
+lemma aY (l:ℕ):¬ (w l=true/\J l=true):=by
+ dsimp[w,J];simp only[Bool.or_eq_true,qE,qD,qC];omega
+def iL (N:ℕ):List (ℕ × ℕ):=aJ N++[(7,8)]++aI N
+lemma aZ {n:ℕ} (hn:4<=n) {p:ℕ × ℕ}:p∈iL (2*n)<->p.2=p.1+1/\Odd p.1/\3<=p.1/\p.1 < 2*n:=by
+ let N:=2*n;change p∈aJ N++[(7,8)]++aI N<->_;simp only[mem_append,q6];constructor;{intro q;rcases q with (q | rfl) | q;{rcases q7.mp q with ⟨k,B,q⟩;rcases q8.mp (mem_reverse.mp B) with ⟨b,_,rfl⟩;rcases aS.mp q with ⟨x,a,rfl⟩ | ⟨rfl,i⟩;{have:=aQ a;exact ⟨rfl,⟨3*(b+1),by omega⟩,by omega,this.1⟩};{exact ⟨rfl,⟨3*(b+1)-1,by omega⟩,by omega,i⟩}};{exact ⟨rfl,⟨3,by omega⟩,by omega,by omega⟩};{rcases q7.mp q with ⟨k,B,q⟩;rcases q8.mp B with ⟨b,_,rfl⟩;rcases aR.mp q with ⟨rfl,i⟩ | ⟨x,a,rfl⟩;{exact ⟨rfl,⟨3*(b+1)-2,by omega⟩,by omega,i⟩};{have:=aP (by omega) a;exact ⟨rfl,⟨x/2,by omega⟩,by omega,this.1⟩}}};{rintro ⟨j,⟨t,K⟩,L,y⟩;change p.1 < N at y;have hK:6*(35*o N)-5 > N:=by{dsimp[o];omega};rcases (by omega:p.1%6=1\/p.1%6=3\/p.1%6=5) with hm_ | hm3 | hm5;{by_cases h7:p.1=7;{exact Or.inl (Or.inr (Prod.ext h7 (by omega)))};{let m:=(p.1-1)/6;have u:2<=m:=by{omega};have r:p.1=6*m+1:=by{omega};have A:m+1<=35*o N:=by{dsimp[o];omega};by_cases c:w (m+1)=true;{refine Or.inr (q7.mpr ⟨m+1,q8.mpr ⟨m,q9.mpr (by omega),rfl⟩,aR.mpr (Or.inr ⟨p.1,?_,Prod.ext rfl j⟩)⟩);dsimp[O];simp only[c,show 6*(m+1)-5=p.1 by omega,y,decide_true,Bool.and_true,↓reduceIte]};{have l:w (m+1)=false:=qQ c;by_cases g:J m=true;{refine Or.inr (q7.mpr ⟨m,q8.mpr ⟨m-1,q9.mpr (by omega),by omega⟩,aR.mpr (Or.inr ⟨p.1,?_,Prod.ext rfl j⟩)⟩);have d:w m=false:=by{cases h:w m <;> [rfl;exact False.elim (aY m ⟨h,g⟩)]};dsimp[O];simp only[d,Bool.false_and,G,↓reduceIte,u,l,Bool.not_false,g,← r,y,decide_true,Bool.and_true]};{have f:J m=false:=qQ g;refine Or.inl (Or.inl (q7.mpr ⟨m,mem_reverse.mpr (q8.mpr ⟨m-1,q9.mpr (by omega),by omega⟩),aS.mpr (Or.inl ⟨p.1,?_,Prod.ext rfl j⟩)⟩));dsimp[S];simp only[u,l,Bool.not_false,f,← r,y,decide_true,Bool.and_true,↓reduceIte]}}}};{let k:=(p.1+3)/6;exact Or.inr (q7.mpr ⟨k,q8.mpr ⟨k-1,q9.mpr (by dsimp[o];omega),by omega⟩,aR.mpr (Or.inl ⟨q4,by omega⟩)⟩)};{let k:=(p.1+1)/6;exact Or.inl (Or.inl (q7.mpr ⟨k,mem_reverse.mpr (q8.mpr ⟨k-1,q9.mpr (by dsimp[o];omega),by omega⟩),aS.mpr (Or.inr ⟨q4,by omega⟩)⟩))}}
+lemma b0 (N:ℕ):(iL N).Nodup:=by
+ dsimp[iL];rw[nodup_append];refine ⟨?_,aW N,?_⟩;{rw[nodup_append];refine ⟨aX N,by simp,fun p i q hq r=>?_⟩;rw[q6] at hq;subst hq r;rcases q7.mp i with ⟨k,_,i⟩;rcases aS.mp i with ⟨_,hx,d⟩ | ⟨d,_⟩ <;> [have:=aQ hx;skip] <;> (simp only[qA] at d;omega)};{intro p x q y r;subst r;simp only[mem_append,q6] at x;rcases q7.mp y with ⟨k2,h,y⟩;rcases q8.mp h with ⟨m,_,rfl⟩;rw[aR] at y;rcases x with x | rfl;{rcases q7.mp x with ⟨f,_,x⟩;rcases aS.mp x with ⟨_,j,rfl⟩ | ⟨rfl,_⟩;{have c:=aQ j;rcases y with ⟨t,_⟩ | ⟨_,u,t⟩;{simp only[qA] at t;omega};{have g:=aP (by omega) u;simp only[qA] at t;rcases g.2.2.2 with ⟨n,_⟩ | ⟨_,n,l,_⟩;{rw[show m+1=f+1 by omega] at n;simp[c.2.2.2.2.1] at n};{rw[show m+1=f by omega] at l;simp[c.2.2.2.2.2.1] at l}}};{rcases y with ⟨t,_⟩ | ⟨_,u,t⟩ <;> [simp only[qA] at t;(have:=aP (by omega) u;simp only[qA] at t)] <;> omega}};{rcases y with ⟨t,_⟩ | ⟨_,u,t⟩ <;> [simp only[qA] at t;(have:=aP (by omega) u;simp only[qA] at t)] <;> omega}}
+lemma b1 (m:ℕ):e ((range m).map (fun j=>(2*j+3,2*j+4)))=(range (2*m)).map (·+3):=by
+ induction m with
+ | zero=>simp
+ | succ m ih =>{rw[range_succ,map_append,map_singleton,a9,ih,show 2*(m+1)=2*m+1+1 by omega,range_succ,range_succ,map_append,map_append,map_singleton,map_singleton,append_assoc];simp[e]}
+lemma b2 (n:ℕ) (hn:4<=n):(e (iL (2*n))).Perm ((range (2*(n-1))).map (·+3)):=by
+ rw[← b1 (n-1)];apply aM;rw[perm_ext_iff_of_nodup (b0 (2*n)) (nodup_range.map (fun _ _ hab=>by simp only[qA] at hab;omega))];intro p;rw[aZ hn,q8];constructor;{rintro ⟨_,⟨t,_⟩,_,_⟩;exact ⟨t-1,q9.mpr (by omega),q4⟩};{rintro ⟨j,hj,rfl⟩;rw[q9] at hj;exact ⟨rfl,⟨j+1,by omega⟩,by omega,by omega⟩}
+lemma b3 (l:ℕ):w l=w (l%35):=by
+ dsimp[w];rw[show (l+3)%5=(l%35+3)%5 by omega,show (l+1)%7=(l%35+1)%7 by omega,show l%5=(l%35)%5 by omega,show (l+3)%7=(l%35+3)%7 by omega]
+lemma b4 (l:ℕ):J l=J (l%35):=by
+ dsimp[J];rw[show (l+1)%5=(l%35+1)%5 by omega,show (l+3)%5=(l%35+3)%5 by omega,show (l+1)%7=(l%35+1)%7 by omega,show (l+3)%7=(l%35+3)%7 by omega,show l%5=(l%35)%5 by omega,show (l+2)%5=(l%35+2)%5 by omega]
+lemma b5 {l r:ℕ} (h:l%35=r) (hr:w r=false:=by decide):w l=false:=(b3 l).trans (h ▸ hr)
+lemma b6 {l r:ℕ} (h:l%35=r) (hr:J r=true:=by decide):J l=true:=(b4 l).trans (h ▸ hr)
+lemma b7 {l r:ℕ} (h:l%35=r) (hr:J r=false:=by decide):J l=false:=(b4 l).trans (h ▸ hr)
+lemma b8 {α:Type*} (Q:ℕ) (f:ℕ->List α):((range (35*Q)).map (·+1)).flatMap f=(range Q).flatMap (fun q0=>((range 35).map (fun r=>35*q0+r+1)).flatMap f):=by
+ induction Q with
+ | zero=>simp
+ | succ Q ih =>{have hQ:range (Q+1)=range Q++[Q]:=range_succ;rw[show 35*(Q+1)=35*Q+35 by omega,range_add,map_append,qN,ih,hQ,qN,flatMap_singleton];simp only[map_map,Function.comp_def]}
+private noncomputable def b9_box : PLift (range 35=range 16++[16,17,18]++(range 16).map (·+19)) := ⟨by decide +kernel⟩
+lemma b9:range 35=range 16++[16,17,18]++(range 16).map (·+19):=b9_box.down
+private noncomputable def ba_box : PLift (range 35=range 32++[32,33,34]) := ⟨by decide +kernel⟩
+lemma ba:range 35=range 32++[32,33,34]:=ba_box.down
+def F (y:Bool) (q:ℕ):ℕ:=if y then 210*q-105 else 210*q
+def bc (y:Bool) (N q:ℕ):List (ℕ × ℕ) :=
+ let m:=F y q;if (if y then m+1<=N else m+2<=N)/\11 ∣ m then [as y m] else []
+def bd (y:Bool) (N q:ℕ):List (ℕ × ℕ) :=
+ let m:=F y q;if ¬ (11 ∣ m)/\(if y then 11*m<=N else 11*m < N) then H y N (11*m) N else []
+def be (N q:ℕ):List (ℕ × ℕ):=let m:=210*q-105;if m+7<=N/\N < m+11/\¬ (11 ∣ m) then [(1,2)] else []
+def bg (N q:ℕ):List (ℕ × ℕ):=let m:=210*q;if N=m/\11 ∣ m then [(1,2)] else []
+lemma bh {N k:ℕ} (u:k%35≠17) (x:k%35≠18) (y:k%35≠19):E N k=U N k:=by
+ dsimp[E];simp only[qC,u,x,y,↓reduceIte]
+lemma bi {N k:ℕ} (h0:k%35≠0) (y:k%35≠34) (x:k%35≠33):C N k=T N k:=by
+ dsimp[C];simp only[qC,h0,y,x,↓reduceIte]
+lemma bj {a b:List ℕ} (h:(a:Multiset ℕ)=b):a.Perm b:=Multiset.coe_eq_coe.mp h
+lemma bk {P Q:Prop} [Decidable P] [Decidable Q] {α:Type*} {a b:α} (h:¬ Q):(if P/\Q then a else b)=b:=if_neg fun h'=>h h'.2
+lemma qU {A B C D E F G:List ℕ} (h:(B++E).Perm (C++F++G)):(A++B++D++E).Perm (A++C++D++F++G):=by have h:=qM.mpr h;apply bj;simp only[← coe_add] at h ⊢;rw[show (A:Multiset ℕ)+B+D+E=A+D+(B+E) by ac_rfl,h];ac_rfl
+lemma bl (N y:ℕ) (hc_:Even N) :
+ let q:=y+1;let x:=(range 35).map (fun r=>35*y+r+1)
+ (e (x.flatMap (E N))++e (bc true N q)).Perm (e (x.flatMap (U N))++e (bd true N q)++e (be N q)):=by
+ intro q x;have hs:x=((range 16).map (fun r=>35*y+r+1))++[35*y+17,35*y+18,35*y+19]++(((range 16).map (·+19)).map (fun r=>35*y+r+1)):=by
+  dsimp[x];rw[b9];simp only[map_append,map_cons,map_nil,append_assoc]
+ rw[hs,qN,qN,qN,qN,a9,a9,a9,a9]
+ have P:((range 16).map (fun r=>35*y+r+1)).flatMap (E N)=((range 16).map (fun r=>35*y+r+1)).flatMap (U N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,B,rfl⟩;rw[q9] at B;exact bh (by omega) (by omega) (by omega))
+ have L:(((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (E N)=(((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (U N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,B,rfl⟩;rcases q8.mp B with ⟨r',A,rfl⟩;rw[q9] at A;exact bh (by omega) (by omega) (by omega))
+ rw[P,L];set P1:=e (((range 16).map (fun r=>35*y+r+1)).flatMap (U N));set R:=e ((((range 16).map (·+19)).map (fun r=>35*y+r+1)).flatMap (U N))
+ set a:=e ([35*y+17,35*y+18,35*y+19].flatMap (E N));set Mo:=e ([35*y+17,35*y+18,35*y+19].flatMap (U N))
+ suffices hm:(a++e (bc true N q)).Perm (Mo++e (bd true N q)++e (be N q)) from qU hm
+ dsimp[a,Mo];have n:(35*y+17)%35=17:=by omega
+ have t:(35*y+18)%35=18:=by omega
+ have u:(35*y+19)%35=19:=by omega
+ have d:E N (35*y+17)=if 6*(35*y+17)-3 < N then [(6*(35*y+17)-3,6*(35*y+17)-2)] else []:=by dsimp[E];simp[n]
+ have f:E N (35*y+18)=aC N q:=by dsimp[E];simp[t,show (35*y+18+17)/35=q by omega]
+ have g:E N (35*y+19)=[]:=by dsimp[E];simp[u]
+ have i:O N (35*y+17)=if 210*q-107 < N then some (210*q-107) else none:=by
+  dsimp[O];simp[b5 n,b5 (show (35*y+17+1)%35=18 by omega),b6 n,show 2<=35*y+17 by omega,show 6*(35*y+17)+1=210*q-107 by omega]
+ have j:O N (35*y+18)=none:=by dsimp[O];simp[b5 t,b5 (show (35*y+18+1)%35=19 by omega),b7 t]
+ have l:O N (35*y+19)=if 210*q-95 < N then some (210*q-95) else none:=by
+  dsimp[O];simp[b5 u,b5 (show (35*y+19+1)%35=20 by omega),b6 u,show 2<=35*y+19 by omega,show 6*(35*y+19)+1=210*q-95 by omega]
+ simp only[flatMap_cons,flatMap_nil,append_nil,d,f,g];dsimp[U];rw[i,j,l];simp only[a9,append_assoc];apply Perm.append_left
+ set m:=210*q-105;have K:105<=m:=by omega
+ have b:Odd m:=⟨105*(y+1)-53,by omega⟩
+ rw[show 210*q-107=m-2 by omega,show 6*(35*y+18)-3=m by omega,show 6*(35*y+19)-3=m+6 by omega,show 210*q-95=m+10 by omega,show 6*(35*y+18)-2=m+1 by omega,show 6*(35*y+19)-2=m+7 by omega]
+ dsimp[aC,bc,bd,F,be,ax,as];obtain ⟨k_,he_⟩:=hc_;by_cases h1:N < m-1 <;> [skip;by_cases h2:N < m+1 <;> [skip;by_cases h3:N < m+7 <;> [by_cases c:11 ∣ m <;> skip;
+  by_cases h4:N < m+11 <;> [by_cases c:11 ∣ m <;> skip;by_cases c:11 ∣ m <;> [skip;by_cases h5:N < 11*m <;> [skip;by_cases Q:11 ∣ m-1 <;> skip]]]]]]
+ all_goals (
+  simp only[show 210*q-105=m from rfl]
+  repeat (first | rw[if_pos ‹11 ∣ m›] | rw[if_neg ‹¬ 11 ∣ m›] | rw[if_pos ‹11 ∣ m-1›] | rw[if_neg ‹¬ 11 ∣ m-1›] | rw[if_pos (by omega)] | rw[if_neg (by omega)] | rw[bk ‹11 ∣ m›] | rw[bk (not_not.mpr ‹11 ∣ m›)])
+  simp only[a8,a7,append_nil,nil_append]
+  try (rw[show m-2+1=m-1 by omega])
+  try (rw[show m+10+1=m+11 by omega])
+  try (apply bj;simp only[a9,a8,a7,← coe_add,← cons_coe,← singleton_add,Multiset.coe_nil,add_zero]))
+ all_goals (try (rw[qM.mpr (ac _)]))
+ all_goals ac_rfl
+lemma bm (N y:ℕ) (hc_:Even N) :
+ let q:=y+1;let x:=(range 35).map (fun r=>35*y+r+1)
+ (e (x.flatMap (C N))++e (bc false N q)).Perm (e (x.flatMap (T N))++e (bd false N q)++e (bg N q)):=by
+ intro q x;have hs:x=((range 32).map (fun r=>35*y+r+1))++[35*y+33,35*y+34,35*y+35]:=by
+  dsimp[x];rw[ba];simp only[map_append,map_cons,map_nil]
+ rw[hs,qN,qN,a9,a9];have a:((range 32).map (fun r=>35*y+r+1)).flatMap (C N)=((range 32).map (fun r=>35*y+r+1)).flatMap (T N):=flatMap_congr (fun k hk=>by rcases q8.mp hk with ⟨r,hr,rfl⟩;rw[q9] at hr;exact bi (by omega) (by omega) (by omega))
+ rw[a];set P1:=e (((range 32).map (fun r=>35*y+r+1)).flatMap (T N));set B:=e ([35*y+33,35*y+34,35*y+35].flatMap (C N))
+ set Mo:=e ([35*y+33,35*y+34,35*y+35].flatMap (T N));suffices hm:(B++e (bc false N q)).Perm (Mo++e (bd false N q)++e (bg N q)) from by simpa only[append_nil] using qU (D:=[]) hm
+ dsimp[B,Mo];have c:(35*y+33)%35=33:=by omega
+ have d:(35*y+34)%35=34:=by omega
+ have f:(35*y+35)%35=0:=by omega
+ have i:C N (35*y+33)=if 6*(35*y+33)-1 < N then [(6*(35*y+33)-1,6*(35*y+33))] else []:=by dsimp[C];simp[c]
+ have j:C N (35*y+34)=[]:=by dsimp[C];simp[d]
+ have l:C N (35*y+35)=aD N q:=by dsimp[C];simp[f,show (35*y+35)/35=q by omega]
+ have n:S N (35*y+33)=if 210*q-11 < N then some (210*q-11) else none:=by
+  dsimp[S];simp[b5 (show (35*y+33+1)%35=34 by omega),b7 c,show 2<=35*y+33 by omega,show 6*(35*y+33)+1=210*q-11 by omega]
+ have t:S N (35*y+34)=none:=by dsimp[S];simp[b5 (show (35*y+34+1)%35=0 by omega),b6 d]
+ have u:S N (35*y+35)=if 210*q+1 < N then some (210*q+1) else none:=by
+  dsimp[S];simp[b5 (show (35*y+35+1)%35=1 by omega),b7 f,show 2<=35*y+35 by omega,show 6*(35*y+35)+1=210*q+1 by omega]
+ simp only[flatMap_cons,flatMap_nil,append_nil,i,j,l];dsimp[T];rw[n,t,u];set m:=210*q;have g:210<=m:=by omega
+ rw[show 6*(35*y+33)-1=m-13 by omega,show 6*(35*y+33)=m-12 by omega,show 6*(35*y+34)-1=m-7 by omega,show 6*(35*y+34)=m-6 by omega,show 6*(35*y+35)-1=m-1 by omega,show 6*(35*y+35)=m by omega]
+ dsimp[aD,bc,bd,F,bg,ay,as];have hd_:N%2=0:=by obtain ⟨k_,he_⟩:=hc_;omega
+ generalize (if m-13 < N then [(m-13,m-12)] else [])=A13;clear a g n t u i j l c d f
+ by_cases h1:N < m-10 <;> [skip;by_cases h2:N < m-6 <;> [skip;by_cases h3:N < m <;> [skip;by_cases h4:N=m <;> [by_cases R:11 ∣ m <;> skip;
+  by_cases R:11 ∣ m <;> [skip;by_cases h5:N<=11*m <;> [skip;by_cases P:11 ∣ m+1 <;> skip]]]]]]
+ all_goals (
+  simp only[show 210*q=m from rfl]
+  try (have z4:m-11 < N:=by omega)
+  try (have L:¬ m-11 < N:=by omega)
+  try (have hm_:m+1 < N:=by omega)
+  try (have z2:¬ m+1 < N:=by omega)
+  try (have z3:m-1 < N:=by omega)
+  try (have K:¬ m-1 < N:=by omega)
+  try (have hm7:m-7 < N:=by omega)
+  try (have z0:¬ m-7 < N:=by omega)
+  try (have hm2:m+2<=N:=by omega)
+  try (have z1:¬ m+2<=N:=by omega)
+  try (have Q:11*m < N:=by omega)
+  try (have A:¬ 11*m < N:=by omega)
+  try (have hb_:N≠m:=by omega)
+  try (rw[if_pos ‹N=m›])
+  try (rw[if_pos (⟨‹N=m›,‹11 ∣ m›⟩:N=m/\11 ∣ m)])
+  try (rw[if_neg (fun h=>‹¬ 11 ∣ m› h.2:¬ (N=m/\11 ∣ m))])
+  try clear h4
+  simp only[*,↓reduceIte,not_true_eq_false,not_false_eq_true,false_and,and_false,and_true,a9,a8,a7,append_nil]
+  try (rw[show m-11+1=m-10 by omega])
+  try (rw[show m+1+1=m+2 by omega])
+  try (apply bj;simp only[← coe_add,← cons_coe,← singleton_add,Multiset.coe_nil,add_zero]))
+ all_goals (try (rw[qM.mpr (ac _)]))
+ all_goals ac_rfl
+def bn (f c:ℕ):ℕ:=match f with | 0=>c | f+1=>if 11 ∣ c then bn f (c/11) else c
+def bo (c:ℕ):ℕ:=bn c c
+lemma bp {x y c:ℕ} (u:1<=c) (h1:c<=x) (h2:c<=y):bn x c=bn y c:=by
+ induction x generalizing y c with
+ | zero=>omega
+ | succ x ih=>cases y with | zero=>omega | succ y =>
+  simp only[bn];split_ifs with t;{exact ih (Nat.div_pos (Nat.le_of_dvd u t) (by decide)) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega)};{rfl}
+lemma bq {c:ℕ} (hc:1<=c):bo (11*c)=bo c:=by
+ dsimp[bo];conv_lhs=>arg 1;rw[show 11*c=(11*c-1)+1 by omega]
+ rw[bn,if_pos (qL 11 c),Nat.mul_div_right c (by decide)];exact bp hc (by omega) le_rfl
+lemma br {f c:ℕ} (u:1<=c) (hf:c<=f):1<=bn f c/\¬ (11 ∣ bn f c)/\∃ j,c=11^j*bn f c:=by
+ induction f generalizing c with
+ | zero=>omega
+ | succ f ih =>
+  simp only[bn];split_ifs with y
+  . obtain ⟨hp,x,j,hj⟩:=ih (Nat.div_pos (Nat.le_of_dvd u y) (by decide)) (by have:=Nat.div_lt_self u (by decide:1 < 11);omega)
+    refine ⟨hp,x,j+1,?_⟩;calc c=11*(c/11):=(Nat.mul_div_cancel' y).symm
+     _=11*(11^j*bn f (c/11)):=by conv_lhs=>rw[hj]
+     _=11^(j+1)*bn f (c/11):=by ring
+  {exact ⟨u,y,0,by ring⟩}
+lemma qV (y:Bool) {q:ℕ} (hq:1<=q):1<=F y q:=by cases y <;> simp[F] <;> omega
+lemma bs {c:ℕ} (hc:1<=c):1<=bo c/\¬ (11 ∣ bo c)/\∃ j,c=11^j*bo c:=br hc le_rfl
+lemma bt {c:ℕ} (h:¬ 11 ∣ c):bo c=c:=by cases c with | zero=>simp at h | succ c'=>simp[bo,bn,h]
+lemma bu (x:ℕ):(11*x)%210=105<->x%210=105:=by
+ have hc:Coprime 210 11:=by{decide};rw[show ((11*x)%210=105<->210 ∣ 11*x+105) by omega,show (x%210=105<->210 ∣ x+105) by omega];have y:11*(x+105)=(11*x+105)+5*210:=by{omega};exact ⟨fun h=>hc.dvd_of_dvd_mul_left (by rw[y];exact dvd_add h (dvd_mul_left 210 5)),fun h=>(Nat.dvd_add_left (dvd_mul_left 210 5)).mp (by rw[← y];exact qO h 11)⟩
+lemma bv (x:ℕ):(11*x)%210=0<->x%210=0:=by
+ have hc:Coprime 210 11:=by{decide};exact ⟨fun h=>qR (hc.dvd_of_dvd_mul_left (Nat.dvd_of_mod_eq_zero h)),fun h=>qR (qO (Nat.dvd_of_mod_eq_zero h) 11)⟩
+lemma bw {c r:ℕ} (hr:r=0\/r=105) (hc:1<=c) (y:c%210=r):bo c%210=r:=by
+ obtain ⟨_,_,j,x⟩:=bs hc;rw[x] at y;clear x;induction j with
+ | zero=>simpa using y
+ | succ j ih=>apply ih;rcases hr with rfl | rfl <;> [rw[pow_succ',mul_assoc,bv] at y;rw[pow_succ',mul_assoc,bu] at y] <;> exact y
+lemma qW {c r:ℕ} (hr:r=0\/r=105) (hc:1<=c) (y:bo c%210=r):c%210=r:=by obtain ⟨_,_,j,x⟩:=bs hc;rw[x];clear x;induction j with | zero=>simpa using y | succ j ih=>rcases hr with rfl | rfl <;> [rw[pow_succ',mul_assoc,bv];rw[pow_succ',mul_assoc,bu]] <;> exact ih
+lemma bx {x:Bool} {N y f:ℕ} (t:1<=y) {p:ℕ × ℕ} (u:p∈H x N y f):bo (X x p)=bo y:=by
+ induction f generalizing y with
+ | zero=>simp[H] at u
+ | succ f ih =>{simp only[H] at u;split_ifs at u with hL;{rcases mem_cons.mp u with rfl | u;{cases x <;> simp[as,X]};{rw[ih (by omega) u,bq t]}};{simp at u}}
+lemma bz (x:Bool) {N y f:ℕ} (u:1<=y) (hd:11 ∣ y):(H x N y f).Nodup:=by
+ induction f generalizing y with
+ | zero=>simp[H]
+ | succ f ih =>{simp only[H];split_ifs with hL;{rw[nodup_cons];refine ⟨fun hm=>?_,ih (by omega) (qO hd 11)⟩;have hp:=(az (by omega) (qO hd 11) hm).2.2.1;cases x <;> simp[as,X] at hp <;> omega};{simp}}
+lemma bA (x:Bool) {j N y f:ℕ} (q:1<=y) (t:11^j*y < N) (hf:N<=y+f):as x (11^j*y)∈H x N y f:=by
+ induction j generalizing y f with
+ | zero=>cases f <;> [omega;simp[H,show y < N by simpa using t]]
+ | succ j ih =>
+  have u:y < N:=by{have:=Nat.le_mul_of_pos_left y (by positivity:0 < 11^(j+1));omega};cases f with | zero=>omega | succ f =>
+   simp only[H,u,↓reduceIte,mem_cons];right;have r:11^(j+1)*y=11^j*(11*y):=by{ring};rw[r];exact ih (by omega) (by rw[← r];exact t) (by omega)
+lemma bB (y:Bool) (N:ℕ) (hc_:Even N):(((range (o N)).map (·+1)).flatMap (bc y N)).Perm (((range (o N)).map (·+1)).flatMap (bd y N)):=by
+ rw[perm_ext_iff_of_nodup]
+ . intro p;simp only[q7,q8,q9];constructor
+   . rintro ⟨q,⟨d,z5,rfl⟩,t⟩;dsimp[bc] at t
+     by_cases k:(if y then F y (d+1)+1<=N else F y (d+1)+2<=N)/\11 ∣ F y (d+1)
+     . rw[if_pos k,q6] at t;subst t;set m:=F y (d+1)
+       have z1:1<=m:=qV y (by omega);have z0:m%210=if y then 105 else 0:=by{cases y <;> simp[m,F];omega};obtain ⟨l,n,j,B⟩:=bs z1;set u:=bo m;have z6:1<=j:=by{rcases Nat.eq_zero_or_pos j with rfl | h;rw[pow_zero,one_mul] at B;exact absurd (B ▸ k.2) n;exact h};have x:u%210=if y then 105 else 0:=by{cases y <;> exact bw (by simp) z1 z0};let f:=if y then (u+105)/210-1 else u/210-1;have A:F y (f+1)=u:=by{cases y <;> simp only[F,f,G,↓reduceIte] at x ⊢ <;> omega};have R:f < o N:=by{have P:u<=m:=B ▸ Nat.le_mul_of_pos_left u (by positivity);cases y <;> simp only[o,f,m,F,G,↓reduceIte] at z5 P x k ⊢ <;> omega};refine ⟨f+1,⟨f,R,rfl⟩,?_⟩;dsimp[bd];rw[A];have z7:11*u<=11^j*u:=Nat.mul_le_mul_right u (by simpa using Nat.pow_le_pow_right (by decide:1<=11) z6);rw[← B] at z7;have L:if y then 11*u<=N else 11*u < N:=by{cases y <;> simp only[G,↓reduceIte] at k ⊢ <;> omega};rw[if_pos ⟨n,L⟩];have he:m=11^(j-1)*(11*u):=by
+        have t:11^j=11^(j-1)*11:=by conv_lhs=>rw[show j=j-1+1 by omega,pow_succ]
+        rw[B,t,mul_assoc]
+       have z2:m < N:=by{cases y <;> simp only[G,↓reduceIte] at k <;> omega};rw[show as y m=as y (11^(j-1)*(11*u)) by rw[← he]];exact bA y (by omega) (by rw[← he];exact z2) (by omega)
+     {rw[if_neg k] at t;simp at t}
+   {rintro ⟨q,⟨d,_,rfl⟩,t⟩;dsimp[bd] at t;by_cases k:¬ 11 ∣ F y (d+1)/\(if y then 11*F y (d+1)<=N else 11*F y (d+1) < N);{rw[if_pos k] at t;set u:=F y (d+1);have l:1<=u:=qV y (by omega);have c:=az (by omega) (qL 11 u) t;have hs:bo (X y p)=u:=by{rw[bx (by omega) t,bq l,bt k.1]};have r:X y p%210=if y then 105 else 0:=qW (by cases y <;> simp) (by omega) (hs ▸ by cases y <;> simp[u,F];omega);let g:=if y then (X y p+105)/210-1 else X y p/210-1;have K:F y (g+1)=X y p:=by{cases y <;> simp only[F,g,G,↓reduceIte] at r ⊢ <;> omega};have Q:g < o N:=by{have:=c.2.1;cases y <;> simp only[o,g,G,↓reduceIte] at r this ⊢ <;> omega};refine ⟨g+1,⟨g,Q,rfl⟩,?_⟩;dsimp[bc];rw[K];obtain ⟨k_,he_⟩:=hc_;have P:if y then X y p+1<=N else X y p+2<=N:=by{have:=c.2.1;cases y <;> simp only[G,↓reduceIte] at r this ⊢ <;> omega};rw[if_pos ⟨P,c.1⟩,q6];exact c.2.2.2.1};{rw[if_neg k] at t;simp at t}}
+ {have t:((range (o N)).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=qK (o N);rw[nodup_flatMap];refine ⟨fun q _=>by dsimp[bc];split_ifs <;> simp,?_⟩;exact t.imp fun {q1 q2} L p h1 h2=>by{dsimp[bc] at h1 h2;cases y <;> simp only[F,as,G,↓reduceIte] at h1 h2 <;> (split_ifs at h1 with w <;> try (simp at h1;done)) <;> (split_ifs at h2 with J <;> try (simp at h2;done)) <;> (rw[q6] at h1 h2;have:=qA.mp (h1.symm.trans h2);clear w J;omega)}};{have t:((range (o N)).map (·+1)).Pairwise (fun a b=>1<=a/\a<b):=qK (o N);rw[nodup_flatMap];refine ⟨fun q hq=>?_,?_⟩;{rw[q8] at hq;rcases hq with ⟨d,_,rfl⟩;dsimp[bd];by_cases k:¬ 11 ∣ F y (d+1)/\(if y then 11*F y (d+1)<=N else 11*F y (d+1) < N);{rw[if_pos k];exact bz y (Nat.mul_pos (by decide) (qV y (by omega))) (qL 11 _)};{rw[if_neg k];simp}};exact t.imp fun {q1 q2} L p h1 h2=>by{dsimp[bd] at h1 h2;by_cases w:¬ 11 ∣ F y q1/\(if y then 11*F y q1<=N else 11*F y q1 < N);swap;rw[if_neg w] at h1;simp at h1;by_cases J:¬ 11 ∣ F y q2/\(if y then 11*F y q2<=N else 11*F y q2 < N);swap;rw[if_neg J] at h2;simp at h2;rw[if_pos w] at h1;rw[if_pos J] at h2;have z4:1<=F y q1:=(qV y (by omega));have z3:1<=F y q2:=(qV y (by omega));have s1:bo (X y p)=F y q1:=(by rw[bx (by omega) h1,bq z4,bt w.1]);have s2:bo (X y p)=F y q2:=(by rw[bx (by omega) h2,bq z3,bt J.1]);rw[s1] at s2;cases y <;> simp[F] at s2 <;> omega}}
+lemma bC (N:ℕ) (hc_:Even N) (h8:8<=N):(((range (o N)).map (·+1)).flatMap (be N)++((range (o N)).map (·+1)).flatMap (bg N)).Perm (if aG N then [(1,2)] else []):=by
+ have m:((range (o N)).map (·+1)).Pairwise (· < ·):=pairwise_iff_getElem.mpr fun i j hi hj hJ=>by{simp only[getElem_map,getElem_range];exact Nat.succ_lt_succ hJ};have h1:(((range (o N)).map (·+1)).flatMap (be N)).Perm (if (N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105 then [(1,2)] else []):=by{rw[perm_ext_iff_of_nodup];{intro p;simp only[q7,q8,q9];constructor;{rintro ⟨q,⟨n,_,rfl⟩,y⟩;dsimp[be] at y;split_ifs at y with x;{simp only[q6] at y;subst y;obtain ⟨k_,he_⟩:=hc_;rw[if_pos ⟨by omega,by rw[show N-N%210+105=210*(n+1)-105 by omega];exact x.2.2⟩];simp};{simp at y}};{intro y;split_ifs at y with x;{simp only[q6] at y;subst y;refine ⟨N/210+1,⟨N/210,by dsimp[o];omega,rfl⟩,?_⟩;dsimp[be];rw[show 210*(N/210+1)-105=N-N%210+105 by omega,if_pos ⟨by omega,by omega,x.2⟩];simp};{simp at y}}};{exact nodup_flatMap.mpr ⟨fun q _=>by dsimp[be];split_ifs <;> simp,m.imp fun {q1 q2} hL p a1 a2=>by dsimp[be] at a1 a2;split_ifs at a1 with w <;> split_ifs at a2 with J <;> simp at a1 a2;omega⟩};{split_ifs <;> simp}};have h2:(((range (o N)).map (·+1)).flatMap (bg N)).Perm (if N%2310=0 then [(1,2)] else []):=by{rw[perm_ext_iff_of_nodup];{intro p;simp only[q7,q8,q9];constructor;{rintro ⟨q,⟨n,_,rfl⟩,y⟩;dsimp[bg] at y;split_ifs at y with x;{simp only[q6] at y;subst y;rw[if_pos (qR ((by decide:Coprime 210 11).mul_dvd_of_dvd_of_dvd (x.1 ▸ qL 210 _) (x.1 ▸ x.2)))];simp};{simp at y}};{intro y;split_ifs at y with x;{simp only[q6] at y;subst y;refine ⟨N/210-1+1,⟨N/210-1,by dsimp[o];omega,rfl⟩,?_⟩;dsimp[bg];rw[show 210*(N/210-1+1)=N by omega,if_pos ⟨rfl,Nat.dvd_of_mod_eq_zero (by omega)⟩];simp};{simp at y}}};{exact nodup_flatMap.mpr ⟨fun q _=>by dsimp[bg];split_ifs <;> simp,m.imp fun {q1 q2} hL p a1 a2=>by dsimp[bg] at a1 a2;split_ifs at a1 with w <;> split_ifs at a2 with J <;> simp at a1 a2;omega⟩};{split_ifs <;> simp}};have r:aG N=true<->N%2310=0\/((N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105):=by{dsimp[aG];simp only[Bool.or_eq_true,qE,qC,qD,Nat.dvd_iff_mod_eq_zero]};refine (h1.append h2).trans ?_;by_cases t:(N%210=112\/N%210=114)/\¬ 11 ∣ N-N%210+105 <;> by_cases u:N%2310=0;{exfalso;omega};{rw[if_pos t,if_neg u,if_pos (r.mpr (Or.inr t))];simp};{rw[if_neg t,if_pos u,if_pos (r.mpr (Or.inl u))];simp};{rw[if_neg t,if_neg u,if_neg (by rw[r];tauto)];simp}
+lemma bD {n:Type*} (L:List n) (t q r c u:n->List ℕ) (h:∀ x∈L,(t x++r x).Perm (q x++c x++u x)):(L.flatMap t++L.flatMap r).Perm (L.flatMap q++L.flatMap c++L.flatMap u):=by
+ induction L with
+ | nil=>simp
+ | cons x L ih =>
+  simp only[flatMap_cons];have m:=qM.mpr (h x (mem_cons_self ..));have l:=qM.mpr (ih fun y hy=>h y (mem_cons_of_mem x hy));apply bj;simp only[← coe_add] at m l ⊢
+  calc (↑(t x)+↑(L.flatMap t)+(↑(r x)+↑(L.flatMap r)):Multiset ℕ)
+   _=(↑(t x)+↑(r x))+(↑(L.flatMap t)+↑(L.flatMap r)):=by ac_rfl
+   _=(↑(q x)+↑(c x)+↑(u x))+(↑(L.flatMap q)+↑(L.flatMap c)+↑(L.flatMap u)):=by rw[m,l]
+   _=_:=by ac_rfl
+lemma bE (n:ℕ) (hn:4<=n):(e (fL n)).Perm ((range (2*n)).map (·+1)):=by
+ let N:=2*n;have m:Even N:=⟨n,by omega⟩;have h8:8<=N:=by{omega};have hr:[1,2]++(range (2*(n-1))).map (·+3)=(range (2*n)).map (·+1):=by
+  conv_rhs=>rw[show 2*n=2+2*(n-1) by omega,range_add,map_append,show (range 2).map (·+1)=[1,2] by decide]
+  congr 1;simp only[map_map,Function.comp_def];exact map_congr_left fun k _=>by omega
+ rw[← hr];let R:=(range (o N)).map (·+1);let beL:=R.flatMap (be N);let bgL:=R.flatMap (bg N);have i:(e (aL N)++e (R.flatMap (bc true N))).Perm (e (aI N)++e (R.flatMap (bd true N))++e beL):=by{dsimp[aL,aI,R,beL];rw[b8,b8];simp only[aa,flatMap_map];exact bD (range (o N)) _ _ _ _ _ fun q0 _=>by{simpa only [aa,flatMap_map] using bl N q0 m}};have j:(e (bL N)++e (R.flatMap (bc false N))).Perm (e (aJ N)++e (R.flatMap (bd false N))++e bgL):=by{have x:(e (bL N)).Perm (e (((range (35*o N)).map (·+1)).flatMap (C N))):=aM (aK (reverse_perm _) _);have l:(e (aJ N)).Perm (e (((range (35*o N)).map (·+1)).flatMap (T N))):=aM (aK (reverse_perm _) _);refine (Perm.append_right _ x).trans (Perm.trans ?_ (Perm.append_right _ (Perm.append_right _ l.symm)));dsimp[R,bgL];rw[b8,b8];simp only[aa,flatMap_map];exact bD (range (o N)) _ _ _ _ _ fun q0 _=>by{simpa only [aa,flatMap_map] using bm N q0 m}};have q:(e (aL N):Multiset ℕ)=↑(e (aI N))+↑(e beL):=by{have x:=qM.mpr i;have l:=qM.mpr (aM (bB true N m));simp only[← coe_add] at x;rw[l] at x;exact add_right_cancel (by rw[x];ac_rfl:(e (aL N):Multiset ℕ)+_=_)};have r:(e (bL N):Multiset ℕ)=↑(e (aJ N))+↑(e bgL):=by{have x:=qM.mpr j;have l:=qM.mpr (aM (bB false N m));simp only[← coe_add] at x;rw[l] at x;exact add_right_cancel (by rw[x];ac_rfl:(e (bL N):Multiset ℕ)+_=_)};have u:=qM.mpr (aM (bC N m h8));simp only[a9,← coe_add] at u;have y:=qM.mpr (b2 n hn);dsimp[iL] at y;simp only[a9,← coe_add] at y;apply bj;dsimp[fL];simp only[a9,← coe_add];rw[q,r];have t:(↑(e (if aG N then [] else [(1,2)])):Multiset ℕ)+↑(e (if aG N then [(1,2)] else []))=↑([1,2]:List ℕ):=by{cases aG N <;> simp[a7,a8]};rw[show (↑(e (if aG N then [] else [(1,2)]))+(↑(e (aJ N))+↑(e bgL))+↑(e [(7,8)])+(↑(e (aI N))+↑(e beL)):Multiset ℕ)=(↑(e (if aG N then [] else [(1,2)]))+(↑(e beL)+↑(e bgL)))+(↑(e (aJ N))+↑(e [(7,8)])+↑(e (aI N))) by ac_rfl,u,t,y];exact (coe_add [1,2] _).symm
+lemma bF {m x:ℕ} (hx:1<=x) (hd:m ∣ x):Coprime (x-1) m:=by
+ have h1:=Nat.gcd_dvd_left (x-1) m;have y:=dvd_trans (Nat.gcd_dvd_right (x-1) m) hd;rw[← show (x-1)+1=x by omega] at y;exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right h1).mp y)
+lemma bG {m x:ℕ} (hd:m ∣ x):Coprime (x+1) m:=Nat.eq_one_of_dvd_one ((Nat.dvd_add_right (dvd_trans (Nat.gcd_dvd_right (x+1) m) hd)).mp (Nat.gcd_dvd_left _ _))
+lemma bH {m:ℕ} (hm_:2<=m) (hm:m%21=0):Coprime (m-2) (11*m-1):=by
+ have h1:Coprime (m-2) 21:=ai (by rw[show (m-2)%21=19 by omega];decide);rw[show 11*m-1=(m-2)*11+21 by omega,Nat.coprime_mul_left_add_right];exact h1
+lemma bI {m:ℕ} (hm:m%21=0):Coprime (m+2) (11*m+1):=by
+ have h1:Coprime (m+2) 21:=ai (by rw[show (m+2)%21=2 by omega];decide);rw[show 11*m+1=11*(m+2)-21 by omega];have x:=Nat.gcd_dvd_left (m+2) (11*(m+2)-21);have d2:=Nat.gcd_dvd_right (m+2) (11*(m+2)-21);have y:Nat.gcd (m+2) (11*(m+2)-21) ∣ 11*(m+2):=qO x 11;rw[show 11*(m+2)=(11*(m+2)-21)+21 by omega] at y;exact Nat.eq_one_of_dvd_one (h1.gcd_eq_one ▸ Nat.dvd_gcd x ((Nat.dvd_add_right d2).mp y))
+lemma s {a b:ℕ} (hc:Coprime a b) (ho:a%2=1:=by omega):Coprime a b/\Odd a:=⟨hc,Nat.odd_iff.mpr ho⟩
+lemma bJ {a:ℕ} (ha:Odd a):Coprime 2 a:=Nat.coprime_two_left.mpr ha
+lemma qZ {r:Bool} {z m:ℕ} {p:ℕ × ℕ} (hm:1<=m) (hy:p∈H r z (11*m) z) (h:m%2=(if r then 1 else 0)):Coprime p.1 p.2/\Odd p.1:=by have u:=az (by omega) (qL 11 m) hy;exact ⟨u.2.2.2.2.1,Nat.odd_iff.mpr (u.2.2.2.2.2 (by cases r <;> simp at h ⊢ <;> omega))⟩
+lemma bK {N q:ℕ} (hq:1<=q) {p:ℕ × ℕ} (y:p∈aC N q):Coprime p.1 p.2/\Odd p.1:=by
+ dsimp[aC] at y;set m:=210*q-105;have r:105<=m:=by{omega};have t:m%210=105:=by{omega};split_ifs at y with h1 h2 h3 hE h4 l x n hm_;{simp at y};{simp only[q6] at y;subst y;exact s D};{simp only[q6] at y;subst y;exact s Y};{simp at y;rcases y with rfl | rfl <;> exact s D};{simp at y;rcases y with rfl | rfl <;> [exact s Y;exact s D]};{simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D}
+ {simp at y;rcases y with rfl | rfl | rfl <;> first | exact s D | exact s Y}
+ {simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D | exact s c5 | exact s Z}
+ {simp only[mem_cons,mem_append,mem_reverse,not_mem_nil,or_false] at y;rcases y with rfl | rfl | y | rfl | rfl;{exact s an};{exact s (q3 (V x))};{exact qZ (by omega) y (by simp;omega)};{exact s Y};{exact s Z}};{simp only[mem_cons,mem_append,not_mem_nil,or_false] at y;rcases y with rfl | y | rfl | rfl | rfl;{exact s D};{exact qZ (by omega) y (by simp;omega)};{exact s (q3 (V x))};{exact s am};{exact s Z}}
+lemma bM {N q:ℕ} (hq:1<=q) {p:ℕ × ℕ} (y:p∈aD N q):Coprime p.1 p.2/\Odd p.1:=by
+ dsimp[aD] at y;set m:=210*q;have n:210<=m:=by{omega};have r:m%210=0:=by{omega};split_ifs at y with h1 h2 h3 h4 hE x h5 l;{simp at y};{simp only[q6] at y;subst y;exact s D};{simp at y;rcases y with rfl | rfl <;> exact s D};{simp at y;rcases y with rfl | rfl | rfl | rfl <;> [exact s D;exact ⟨by decide,⟨0,rfl⟩⟩;exact s D;exact s D]};{simp at y;rcases y with rfl | rfl | rfl <;> [exact s D;exact s c5;exact s Z]};{simp at y;rcases y with rfl | rfl | rfl <;> first | exact s D | exact s Y}
+ {simp at y;rcases y with rfl | rfl | rfl | rfl <;> first | exact s D | exact s c5 | exact s Z}
+ {simp only[mem_cons,mem_append,mem_reverse,not_mem_nil,or_false] at y;rcases y with rfl | rfl | y | rfl | rfl;{exact s an};{have u:=qJ (by omega) x;rw[show m=(m-11)+11 by omega];exact s (q3 (V u))};{exact qZ (by omega) y (by simp;omega)};{exact s Y};{exact s Z}};{simp only[mem_cons,mem_append,not_mem_nil,or_false] at y;rcases y with rfl | y | rfl | rfl | rfl;{exact s D};{exact qZ (by omega) y (by simp;omega)};{have u:=qJ (by omega) x;rw[show m=(m-11)+11 by omega];exact s (q3 (V u))};{exact s am};{exact s Z}}
+lemma bN {N k:ℕ} (hk:1<=k) {p:ℕ × ℕ} (y:p∈U N k):Coprime p.1 p.2/\Odd p.1:=by
+ rw[aR] at y;rcases y with ⟨rfl,_⟩ | ⟨x,hx,rfl⟩;exact s D;have:=(aP hk hx).2.1;exact s D
+lemma bO {N k:ℕ} (hk:1<=k) {p:ℕ × ℕ} (y:p∈T N k):Coprime p.1 p.2/\Odd p.1:=by
+ rw[aS] at y;rcases y with ⟨x,hx,rfl⟩ | ⟨rfl,_⟩;have:=(aQ hx).2.1;exact s D;exact s D
+lemma bP (n:ℕ):∀ p∈fL n,Coprime p.1 p.2/\Odd p.1:=by
+ intro p y;dsimp[fL] at y;simp only[mem_append,q6] at y;rcases y with ((y | y) | rfl) | y;{split_ifs at y;simp at y;simp only[q6] at y;subst y;exact ⟨by decide,⟨0,rfl⟩⟩};{dsimp[bL] at y;rcases q7.mp y with ⟨k,x,y⟩;simp only[mem_reverse,q8,q9] at x;rcases x with ⟨k0,_,rfl⟩;dsimp[C] at y;split_ifs at y <;> simp only[qC] at *;{exact bM (by omega) y};{simp at y};{simp only[q6] at y;subst y;exact s D};{simp at y};{exact bO (by omega) y}};{exact ⟨by decide,⟨3,rfl⟩⟩};{dsimp[aL] at y;rcases q7.mp y with ⟨k,x,y⟩;simp only[q8,q9] at x;rcases x with ⟨k0,_,rfl⟩;dsimp[E] at y;split_ifs at y <;> simp only[qC] at *;{simp only[q6] at y;subst y;exact s D};{simp at y};{exact bK (by omega) y};{simp at y};{exact bN (by omega) y}}
+lemma bQ {y β:Type*} (L:List y) (f:y->List β):L.flatMap f=(L.filter (fun x=>!(f x).isEmpty)).flatMap f:=by
+ induction L with | nil=>simp | cons x L ih =>
+  simp only[flatMap_cons,filter_cons];cases h:(f x).isEmpty;{simp[ih]};{simp[qG.mp h,ih]}
+lemma bR {l n:Type*} (R:n->n->Prop) (L:List l) (f:l->List n) (t:∀ x∈L,f x≠[]) (r:∀ x∈L,(f x).IsChain R) (u:∀ i (k:i+1 < L.length),∀ a∈(f L[i]).getLast?,∀ b∈(f L[i+1]).head?,R a b):(L.flatMap f).IsChain R:=by
+ induction L with
+ | nil=>simp
+ | cons x L ih =>
+  simp only[flatMap_cons];rw[qP];refine ⟨r x (mem_cons_self ..),?_,?_⟩;{exact ih (fun y hy=>t y (mem_cons_of_mem x hy)) (fun y hy=>r y (mem_cons_of_mem x hy)) (fun i k=>u (i+1) (Nat.succ_lt_succ k))}
+  . intro a ha b m;cases L with
+    | nil=>simp at m
+    | cons y L =>
+     have q:=u 0 (by simp) a ha;simp only[List.getElem_cons_succ,List.getElem_cons_zero] at q;cases hy:f y with
+     | nil=>exact absurd hy (t y (mem_cons_of_mem x (mem_cons_self ..)))
+     | cons z zs=>simp only[flatMap_cons,hy,cons_append,qS] at m;exact q b (by rw[hy,qS];exact m)
+lemma bS {d:Bool} {a b:ℕ} {p:ℕ->Bool} {L:List ℕ} (l:(a::L).IsChain (fun x y=>if d then x+1=y else y+1=x)) (hb:(L.filter p).head?=some b):(if d then a < b else b < a)/\p b=true/\∀ j,(if d then a < j/\j < b else b < j/\j < a)->p j=false:=by
+ induction L generalizing a with
+ | nil=>simp at hb
+ | cons c L ih =>{have m:=(isChain_cons.mp l).1 c (by simp);by_cases u:p c=true;{simp only[filter_cons,u,↓reduceIte,qS,some.injEq] at hb;subst hb;cases d <;> simp only[G,↓reduceIte] at m ⊢ <;> exact ⟨by omega,u,fun j ⟨h1,h2⟩=>by omega⟩};{have t:p c=false:=qQ u;simp only[filter_cons,t,G,↓reduceIte] at hb;obtain ⟨q,r,hf⟩:=ih (isChain_cons.mp l).2 hb;refine ⟨by cases d <;> simp only[G,↓reduceIte] at m q ⊢ <;> omega,r,fun j hj=>?_⟩;by_cases n:j=c;rw[n];exact t;apply hf;cases d <;> simp only[G,↓reduceIte] at m hj ⊢ <;> omega}}
+lemma bT {d:Bool} {p:ℕ->Bool} {L:List ℕ} (q:L.IsChain (fun x y=>if d then x+1=y else y+1=x)):(L.filter p).IsChain (fun a b=>(if d then a < b else b < a)/\p a=true/\p b=true/\∀ j,(if d then a < j/\j < b else b < j/\j < a)->p j=false):=by
+ induction L with
+ | nil=>simp
+ | cons a L ih =>{by_cases u:p a=true;{rw[filter_cons_of_pos u,isChain_cons];refine ⟨fun b hb=>?_,ih (isChain_cons.mp q).2⟩;obtain ⟨r,t,hf⟩:=bS q hb;exact ⟨r,u,t,hf⟩};{rw[filter_cons_of_neg (by simp[u])];exact ih (isChain_cons.mp q).2}}
+lemma bV (K:ℕ):((range K).map (·+1)).IsChain (fun x y=>if true then x+1=y else y+1=x):=by
+ rw[isChain_iff_getElem];intro i hi;simp at hi ⊢
+lemma bW (K:ℕ):(((range K).map (·+1)).reverse).IsChain (fun x y=>if false then x+1=y else y+1=x):=by
+ rw[isChain_reverse];exact (bV K).imp (fun _ _ h=>h)
+lemma bX {N k:ℕ} (hk:1<=k) (r:k%35≠19) (y:E N k≠[]):6*k-4<=N:=by
+ dsimp[E] at y;by_cases t:k%35=17;{simp only[t,a5,↓reduceIte] at y;by_cases h:6*k-3 < N;omega;rw[if_neg h] at y;exact absurd rfl y}
+ . simp only[I t,G,↓reduceIte] at y;by_cases u:k%35=18
+   . simp only[u,a5,↓reduceIte,aC] at y
+     rw[show 210*((k+17)/35)-105=6*k-3 by omega] at y;split_ifs at y <;> first | exact absurd rfl y | omega
+   . simp only[I u,I r,G,↓reduceIte,U] at y
+     cases hr:O N k with
+     | none=>rw[hr] at y;split_ifs at y;omega;simp at y
+     | some x=>have:=aP hk hr;rcases this.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> omega
+lemma bY {N y t:ℕ} (ha_:1<=y) (hL:y < t) (h1:y%35≠19) (h2:t%35≠19) (r:E N t≠[]):E N y≠[]:=by
+ have hlb:=bX (by omega) h2 r;dsimp[E];by_cases u:y%35=17;{simp[u,show 6*y-3 < N by omega]};{simp only[I u,G,↓reduceIte];by_cases x:y%35=18;{simp only[x,a5,↓reduceIte,aC];rw[show 210*((y+17)/35)-105=6*y-3 by omega,if_neg (by omega)];split_ifs <;> simp};{simp only[I x,I h1,G,↓reduceIte,U,if_pos (by omega:6*y-3 < N)];simp}}
+lemma bZ {N k:ℕ} (hk:1<=k) (t:k%35≠34) (y:C N k≠[]):6*k-10<=N:=by
+ dsimp[C] at y;by_cases r:k%35=0
+ . simp only[r,a5,↓reduceIte,aD] at y;rw[show 210*(k/35)=6*k by omega] at y
+   split_ifs at y <;> first | exact absurd rfl y | omega
+ . simp only[I r,I t,G,↓reduceIte] at y;by_cases u:k%35=33
+   {simp only[u,a5,↓reduceIte] at y;by_cases h:6*k-1 < N;omega;rw[if_neg h] at y;exact absurd rfl y}
+   . simp only[I u,G,↓reduceIte,T] at y
+     cases hl:S N k with
+     | none=>rw[hl] at y;split_ifs at y;omega;simp at y
+     | some x=>have:=aQ hl;omega
+lemma c0 {N q u:ℕ} (hk_:1<=u) (hL:u < q) (l:q%35≠34) (h2:u%35≠34) (y:C N q≠[]):C N u≠[]:=by
+ have hlb:=bZ (by omega) l y;have r:6*u-1 < N:=by
+  by_cases m:q%35=0;{have n:u<=q-2:=by{omega};omega}
+  . dsimp[C] at y;simp only[I m,I l,G,↓reduceIte] at y
+    by_cases t:q%35=33;{simp only[t,a5,↓reduceIte] at y;split_ifs at y;omega;exact absurd rfl y}
+    . simp only[I t,G,↓reduceIte,T] at y
+      cases hl:S N q with
+      | none=>rw[hl] at y;split_ifs at y;omega;simp at y
+      | some x=>have:=aQ hl;omega
+ dsimp[C];by_cases m:u%35=0;{simp only[m,a5,↓reduceIte,aD];rw[show 210*(u/35)=6*u by omega,if_neg (by omega)];split_ifs <;> simp};{simp only[I m,I h2,G,↓reduceIte];by_cases t:u%35=33;{simp[t,r]};{simp only[I t,G,↓reduceIte,T,if_pos r];cases S N u <;> simp}}
+lemma y0 (r:Bool) (z m:ℕ) (hm:1<=m) (hb:11*m<z):∃ x t,H r z (11*m) z=as r (11*m)::t/\(H r z (11*m) z).getLast?=some (as r x)/\m ∣ x/\11 ∣ x/\11*m<=x/\x<z/\z<=11*x/\(∀ d,Coprime (11*m) d->Coprime 11 d->Coprime x d):=aB r (by omega) hb (Nat.le_add_left z (11*m)) (dvd_mul_left m 11) (qL 11 m)
+lemma y1 {a b:ℕ × ℕ} (h:M a b):([a,b]:List (ℕ×ℕ)).IsChain M:=q5.mpr ⟨h,by simp⟩
+lemma c4 {N q:ℕ} (hq:1<=q) (hc_:Even N):(aC N q).IsChain M:=by
+ dsimp[aC];set m:=210*q-105;have z0:105<=m:=by{omega};have Q:m%210=105:=by{omega};have h:m%21=0:=by{omega};have u:Odd m:=⟨105*q-53,by omega⟩;split_ifs with h1 h2 h3 hE h4 z4 n z3 B;{simp};{simp};{simp};{exact y1 ⟨Y,D⟩};{exact y1 ⟨c9,c5⟩};{simp only[q5];exact ⟨⟨Y,D⟩,⟨bJ u |>.symm,Nat.coprime_one_right _⟩,⟨Nat.coprime_one_left _,bJ ⟨105*q-50,by omega⟩⟩,by simp⟩};{simp only[q5];exact ⟨⟨c9,c5⟩,⟨c5,Y⟩,by simp⟩};{simp only[q5];exact ⟨⟨Y,D⟩,⟨q3 (V n),c5⟩,⟨D,ah⟩,by simp⟩};{have b:11*m < N:=by{obtain ⟨k_,z2⟩:=hc_;obtain ⟨km,z1⟩:=u;omega};obtain ⟨f,t,d,g,c,P,K,_,_,l⟩:=y0 true N m (by omega) b;have a:(ax N m).reverse.IsChain M:=ar (fun _ _=>a6) (aA true (by omega) (qL 11 m));have A:(ax N m).reverse.head?=some (f,f-1):=by{rw[head?_reverse];exact g};have R:(ax N m).reverse.getLast?=some (11*m,11*m-1):=by{rw[getLast?_reverse];change (H true N (11*m) N).head?=_;rw[d];rfl};change ([(m+6,m-1),(m,m+11)]++(ax N m).reverse++[(m-2,m+1),(m+10,m+7)]).IsChain M;rw[qP,qP];refine ⟨⟨q5.mpr ⟨⟨c5,D⟩,by simp⟩,a,?_⟩,q5.mpr ⟨⟨c9,c9⟩,by simp⟩,?_⟩;{intro x i y j;simp only[qB,W,v] at i;rw[A,v] at j;subst i j;have r:Coprime 11 (m+11):=(V fun hd=>n ((Nat.dvd_add_left dvd_rfl).mp hd)).symm;exact ⟨(bF (by omega) c).symm,(l (m+11) (Coprime.mul_left r (q3 (V n))) r).symm⟩};{intro x i y j;have k:=qH A i;rw[R,v] at k;simp only[qS,v] at j;subst k j;have L:Coprime 11 (m+1):=(V fun hd=>by obtain ⟨t1,ht1⟩:=B;obtain ⟨t2,ht2⟩:=hd;omega).symm;exact ⟨Coprime.mul_left L D,(bH (by omega) h).symm⟩}};{have b:11*m < N:=by{obtain ⟨k_,z2⟩:=hc_;obtain ⟨km,z1⟩:=u;omega};obtain ⟨f,t,d,g,c,P,K,_,_,l⟩:=y0 true N m (by omega) b;have a:(ax N m).IsChain M:=aA true (by omega) (qL 11 m);change ([(m-2,m-1)]++ax N m++[(m,m+11),(m+6,m+1),(m+10,m+7)]).IsChain M;rw[qP,qP];refine ⟨⟨by simp,a,?_⟩,?_,?_⟩;{intro x i y j;simp only[W,v] at i;change y∈(H true N (11*m) N).head? at j;rw[d,qS,v] at j;subst i j;exact ⟨bH (by omega) h,Coprime.mul_right (V B) D⟩};{simp only[q5];exact ⟨⟨D,am⟩,⟨D,c9⟩,by simp⟩};{intro x i y j;have k:x∈(H true N (11*m) N).getLast?:=qH (show (ax N m).head?=some _ from by change (H true N (11*m) N).head?=_;rw[d];rfl) i;change x∈(H true N (11*m) N).getLast? at k;rw[g,v] at k;simp only[qS,v] at j;subst k j;have r:Coprime 11 (m+11):=(V fun hd=>n ((Nat.dvd_add_left dvd_rfl).mp hd)).symm;exact ⟨l (m+11) (Coprime.mul_left r (q3 (V n))) r,bF (by omega) c⟩}}
+lemma c6 {N q:ℕ} (hq:1<=q):(aD N q).IsChain M:=by
+ dsimp[aD];set m:=210*q;have z1:210<=m:=by{omega};have R:m%210=0:=by{omega};have g:m%21=0:=by{omega};have r:Even m:=⟨105*q,by omega⟩;split_ifs with h1 h2 h3 h4 z2 c h5 d;{simp};{simp};{exact y1 ⟨Z,am⟩};{simp only[q5];exact ⟨⟨(bJ ⟨105*q-1,by omega⟩).symm,Nat.coprime_one_right _⟩,⟨Nat.coprime_one_left _,bJ ⟨105*q-4,by omega⟩⟩,⟨Z,am⟩,by simp⟩};{simp only[q5];have u:=qJ (by omega) z2;refine ⟨⟨am,?_⟩,⟨D,ah⟩,by simp⟩;rw[show m=(m-11)+11 by omega];exact (q3 (V u)).symm};{simp only[q5];exact ⟨⟨am,ao⟩,⟨Z,am⟩,by simp⟩};{simp only[q5];have u:=qJ (by omega) c;refine ⟨⟨ah,Z⟩,⟨am,?_⟩,⟨D,ah⟩,by simp⟩;rw[show m=(m-11)+11 by omega];exact (q3 (V u)).symm};{obtain ⟨b,t,a,f,A,Q,L,_,_,n⟩:=y0 false N m (by omega) (by omega);have B:(ay N m).reverse.IsChain M:=ar (fun _ _=>a6) (aA false (by omega) (qL 11 m));have K:(ay N m).reverse.head?=some (b+1,b):=by{rw[head?_reverse];exact f};have z0:(ay N m).reverse.getLast?=some (11*m+1,11*m):=by{rw[getLast?_reverse];change (H false N (11*m) N).head?=_;rw[a];rfl};change ([(m+1,m-6),(m-11,m)]++(ay N m).reverse++[(m-1,m+2),(m-7,m-10)]).IsChain M;rw[qP,qP];refine ⟨⟨q5.mpr ⟨⟨ah,am⟩,by simp⟩,B,?_⟩,q5.mpr ⟨⟨ao,ao⟩,by simp⟩,?_⟩;{intro x i y j;simp only[qB,W,v] at i;rw[K,v] at j;subst i j;have u:=qJ (by omega) c;have h:Coprime (m-11) m:=by{rw[show m=(m-11)+11 by omega];exact q3 (V u)};exact ⟨(n (m-11) (Coprime.mul_left (V u).symm h.symm) (V u).symm).symm,(bG A).symm⟩};{intro x i y j;have l:=qH K i;rw[z0,v] at l;simp only[qS,v] at j;subst l j;have P:Coprime 11 (m-1):=(V fun hd=>by obtain ⟨t1,ht1⟩:=d;obtain ⟨t2,ht2⟩:=hd;omega).symm;exact ⟨(bI g).symm,Coprime.mul_left P ah⟩}};{obtain ⟨b,t,a,f,A,Q,L,_,_,n⟩:=y0 false N m (by omega) (by omega);have B:(ay N m).IsChain M:=aA false (by omega) (qL 11 m);change ([(m+1,m+2)]++ay N m++[(m-11,m),(m-1,m-6),(m-7,m-10)]).IsChain M;rw[qP,qP];refine ⟨⟨by simp,B,?_⟩,?_,?_⟩;{intro x i y j;simp only[W,v] at i;change y∈(H false N (11*m) N).head? at j;rw[a,qS,v] at j;subst i j;exact ⟨Coprime.mul_right (V d) ah,bI g⟩};{simp only[q5];exact ⟨⟨c5,ah⟩,⟨ao,ah⟩,by simp⟩};{intro x i y j;have l:x∈(H false N (11*m) N).getLast?:=qH (show (ay N m).head?=some _ from by change (H false N (11*m) N).head?=_;rw[a];rfl) i;change x∈(H false N (11*m) N).getLast? at l;rw[f,v] at l;simp only[qS,v] at j;subst l j;have u:=qJ (by omega) c;have h:Coprime (m-11) m:=by{rw[show m=(m-11)+11 by omega];exact q3 (V u)};exact ⟨bG A,n (m-11) (Coprime.mul_left (V u).symm h.symm) (V u).symm⟩}}
+lemma c8 {N q:ℕ} (hq:1<=q) (_hN:Even N) (hge:210*q-105-1<=N) {x:ℕ × ℕ} (y:x∈(aC N q).head?):let m:=210*q-105;x=(m-2,m-1)\/(x=(m-2,m+1)/\11 ∣ m)\/(x=(m+6,m-1)/\11 ∣ m-1):=by
+ dsimp[aC] at y;set m:=210*q-105;have:105<=m:=by{omega};rw[if_neg (by omega)] at y;split_ifs at y with h2 h3 n h4 t u l r <;> simp only[qS,v] at y <;> first | exact Or.inl y.symm | exact Or.inr (Or.inl ⟨y.symm,‹_›⟩) | exact Or.inr (Or.inr ⟨y.symm,‹_›⟩)
+lemma ca {N q:ℕ} (hq:1<=q) (hge:210*q-105+11<=N) {x:ℕ × ℕ} (y:x∈(aC N q).getLast?) :let m:=210*q-105;x=(m+10,m+11)\/x=(m+10,m+7):=by
+ dsimp[aC] at y;set m:=210*q-105;have:105<=m:=by{omega};rw[if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega)] at y;split_ifs at y;{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[qB,getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm}
+lemma cb {N q:ℕ} (hq:1<=q) (hL:210*q<N) {x:ℕ × ℕ} (y:x∈(aD N q).head?):let m:=210*q;x=(m+1,m+2)\/x=(m-1,m+2)\/(x=(m+1,m-6)/\11 ∣ m+1):=by
+ dsimp[aD] at y;set m:=210*q;have:210<=m:=by{omega};rw[if_neg (by omega),if_neg (by omega),if_neg (by omega),if_neg (by omega)] at y;split_ifs at y with hE _ u <;> simp only[qS,v] at y <;> first | exact Or.inl y.symm | exact Or.inr (Or.inl y.symm) | exact Or.inr (Or.inr ⟨y.symm,‹_›⟩)
+lemma cc {N q:ℕ} (hq:1<=q) {x:ℕ × ℕ} (y:x∈(aD N q).getLast?) :let m:=210*q;x=(m-11,m-10)\/x=(m-7,m-10):=by
+ dsimp[aD] at y;set m:=210*q;have:210<=m:=by{omega};split_ifs at y;{simp at y};{simp only[W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{simp only[qB,W,v] at y;exact Or.inl y.symm};{simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[qB,getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm};{rw[getLast?_cons_of_ne_nil (by simp),qT _ (by simp)] at y;simp only[qB,W,v] at y;exact Or.inr y.symm}
+lemma cd (N k:ℕ) (hk:1<=k) (hc_:Even N):(E N k).IsChain M:=by
+ dsimp[E];by_cases q:k%35=17;{simp only[q,a5,↓reduceIte];split_ifs <;> simp}
+ . by_cases r:k%35=18
+   {simp[r];exact c4 (by omega) hc_}
+   . by_cases t:k%35=19
+     {simp[t]}
+     . simp only[I q,I r,I t,G,↓reduceIte,U]
+       cases hr:O N k with
+       | none=>split_ifs <;> simp
+       | some x =>{have y:=aP hk hr;split_ifs with hL;{rw[singleton_append,q5];refine ⟨⟨?_,?_⟩,by simp⟩;{rcases y.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,u,rfl⟩;{exact ah};{refine c5 (ha:=?_);rw[show (6*k-3)%5=(k+2)%5 by omega];dsimp[J] at u;simp only[Bool.or_eq_true,qE,qC,qD] at u;omega}};{rcases y.2.2.2 with ⟨_,rfl⟩ | ⟨_,_,_,rfl⟩ <;> [exact Z;exact Y]}};{simp}}
+lemma ce (N k:ℕ) (hk:1<=k):(C N k).IsChain M:=by
+ dsimp[C];by_cases r:k%35=0;{simp only[r,a5,↓reduceIte];exact c6 (by omega)}
+ . by_cases y:k%35=34
+   {simp[y]}
+   . by_cases u:k%35=33
+     {simp[u];split_ifs <;> simp}
+     . simp only[I r,I y,I u,G,↓reduceIte,T]
+       cases hl:S N k with
+       | none=>split_ifs <;> simp
+       | some x =>{have t:=aQ hl;rw[t.2.2.2.2.2.2];split_ifs with hL;{exact q5.mpr ⟨⟨ah,Z⟩,by simp⟩};{simp}}
+lemma qX {z k:ℕ} (hk:1<=k) (h1:k%35≠17) (h2:k%35≠18) (h3:k%35≠19) (hw:w k=false) (hy:E z k≠[]):6*k-3<z:=by rw[bh h1 h2 h3] at hy;dsimp[U] at hy;cases hr:O z k with | none=>rw[hr] at hy;split_ifs at hy;assumption;exact absurd rfl hy | some x=>have A:=aP hk hr;rcases A.2.2.2 with ⟨hb,_⟩ | ⟨_,_,_,rfl⟩;simp[hw] at hb;have:=A.1;omega
+lemma qY {z k:ℕ} (h0:k%35≠0) (h1:k%35≠34) (h2:k%35≠33) (hy:C z k≠[]):6*k-1<z:=by rw[bi h0 h1 h2] at hy;dsimp[T] at hy;cases hl:S z k with | none=>rw[hl] at hy;split_ifs at hy;assumption;exact absurd rfl hy | some x=>have:=aQ hl;omega
+private noncomputable def cf_box : PLift ((range 35).all (fun r=>!w r || (!w ((r+1)%35) && ((6*r+31)%7 != 0)))=true) := ⟨by decide +kernel⟩
+lemma cf:(range 35).all (fun r=>!w r || (!w ((r+1)%35) && ((6*r+31)%7 != 0)))=true:=cf_box.down
+private noncomputable def cg_box : PLift ((range 35).all (fun r=>(r == 18) || w r || !(w ((r+1)%35) || !J r) || (((6*r+32)%7 != 0) && ((6*r+33)%5 != 0)))=true) := ⟨by decide +kernel⟩
+lemma cg:(range 35).all (fun r=>(r == 18) || w r || !(w ((r+1)%35) || !J r) || (((6*r+32)%7 != 0) && ((6*r+33)%5 != 0)))=true:=cg_box.down
+private noncomputable def ch_box : PLift ((range 35).all (fun r=>!(w ((r+1)%35)) || ((6*r+32)%5 != 0))=true) := ⟨by decide +kernel⟩
+lemma ch:(range 35).all (fun r=>!(w ((r+1)%35)) || ((6*r+32)%5 != 0))=true:=ch_box.down
+private noncomputable def ci_box : PLift ((range 35).all (fun r=>(r == 0) || (r == 34) || !((r == 33) || w ((r+1)%35) || J r) || (((6*r)%5 != 0) && ((6*r+34)%7 != 0)))=true) := ⟨by decide +kernel⟩
+lemma ci:(range 35).all (fun r=>(r == 0) || (r == 34) || !((r == 33) || w ((r+1)%35) || J r) || (((6*r)%5 != 0) && ((6*r+34)%7 != 0)))=true:=ci_box.down
+lemma cj {N u P:ℕ} (zk:1<=u) (hL:u < P) (hc_:Even N) (z0:E N u≠[]) (r:E N P≠[]) (z2:∀ j,u < j->j < P->E N j=[]):∀ x∈(E N u).getLast?,∀ y∈(E N P).head?,M x y:=by
+ have z6:u%35≠19:=fun h=>by{dsimp[E] at z0;simp[h] at z0};have l:P%35≠19:=fun h=>by{dsimp[E] at r;simp[h] at r};have zg:P=u+1\/(u%35=18/\P=u+2):=by{by_cases h1:u+1 < P;{have z8:(u+1)%35=19:=by{by_contra hc;exact bY (by omega) h1 hc l r (z2 (u+1) (by omega) h1)};by_cases h2:u+2 < P;{have hm2:(u+2)%35=19:=by{by_contra hc;exact bY (by omega) h2 hc l r (z2 (u+2) (by omega) h2)};omega};{exact Or.inr ⟨by omega,by omega⟩}};{exact Or.inl (by omega)}};rcases zg with rfl | ⟨g,rfl⟩
+ . have g:u%35≠18:=fun h=>l (by omega)
+   by_cases L:u%35=17;{have z1:=bX (by omega) l r;have B:E N u=[(6*u-3,6*u-2)]:=by{dsimp[E];simp[L,show 6*u-3 < N by omega]};have z4:E N (u+1)=aC N ((u+1+17)/35):=by{dsimp[E];simp[show (u+1)%35=18 by omega]};set q:=(u+1+17)/35;have hq:1<=q:=by{omega};set m:=210*q-105;have hme:m=6*(u+1)-3:=by{omega};have zn:105<=m:=by{omega};have zh:m%210=105:=by{omega};intro x d y k;rw[B,W,v] at d;rw[z4] at k;have zf:x=(m-6,m-5):=by{rw[← d];exact q4};rw[zf];rcases c8 hq hc_ (by omega) k with rfl | ⟨rfl,_⟩ | ⟨rfl,z8⟩;{exact ⟨c5,Y⟩};{exact ⟨c7,Y⟩};{obtain ⟨t,ht⟩:=z8;exact ⟨c5,ak⟩}}
+   . have z7:(u+1)%35≠18:=by omega
+     have B:=bh (N:=N) L g z6;have z1:=bX (by omega) l r;have c:6*u-3 < N:=by{omega};have z9:∀ y∈(E N (u+1)).head?,(y=(6*u+3,6*u+4)/\6*u+3 < N) \/
+      (y=(6*u+1,6*u+2)/\¬ (6*u+3 < N)/\w (u+1)=true):=by
+      intro y k;dsimp[E] at k;by_cases K:(u+1)%35=17;{simp only[K,a5,↓reduceIte] at k;split_ifs at k with h <;> [ (simp only[a3,v] at k;exact Or.inl ⟨by rw[← k];exact q4,by omega⟩);simp at k ]}
+      . simp only[I K,I z7,I l,G,↓reduceIte,U] at k
+        by_cases f:6*(u+1)-3 < N;{simp only[f,↓reduceIte,singleton_append,qS,v] at k;exact Or.inl ⟨by rw[← k];exact q4,by omega⟩}
+        . simp only[f,↓reduceIte,nil_append] at k;cases h2_:O N (u+1) with
+          | none=>rw[h2_] at k;simp at k
+          | some x2 =>{rw[h2_,a3,v] at k;have A:=aP (by omega) h2_;rcases A.2.2.2 with ⟨zl,rfl⟩ | ⟨_,_,_,rfl⟩;{exact Or.inr ⟨by rw[← k];exact q4,by omega,zl⟩};{exfalso;have:=A.1;omega}}
+     intro x d y k;rw[B] at d;rcases z9 y k with ⟨rfl,f⟩ | ⟨rfl,_,b⟩
+     . dsimp[U] at d;cases i:O N u with
+       | some x1 =>{rw[i,if_pos c] at d;simp only[singleton_append,qB,W,v] at d;subst d;rcases (aP zk i).2.2.2 with ⟨a,rfl⟩ | ⟨_,_,_,rfl⟩;{have n:=qI cf u;have za:w (u%35)=true:=(b3 u).symm.trans a;simp only[za,Bool.not_true,Bool.false_or,qE,qD] at n;exact ⟨c9,c7 (ha:=by rw[show (6*u-5+1)%7=(6*(u%35)+31)%7 by omega];exact n.2)⟩};{exact ⟨Y,D⟩}}
+       | none =>{rw[i,if_pos c,append_nil,W,v] at d;subst d;have z3:w u=false:=qQ fun h=>by{dsimp[O] at i;simp[h,show 6*u-5 < N by omega] at i};have z5:w ((u%35+1)%35)=true\/J (u%35)=false:=by{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3,← b4];by_cases h1:w (u+1)=true;exact Or.inl h1;right;by_contra h2;have zj:2<=u:=by{by_contra h';rw[show u=1 by omega] at h2;simp[J] at h2};dsimp[O] at i;simp[z3,zj,qQ h1,Bool.eq_true_of_not_eq_false h2,show 6*u+1 < N by omega] at i};have n:=qI cg u;have Q:(!(w ((u%35+1)%35) || !J (u%35)))=false:=by{rcases z5 with h | h <;> simp only[h,Bool.true_or,Bool.or_true,Bool.not_true,Bool.not_false]};simp only[I g,(b3 u).symm.trans z3,Q,Bool.false_or,qE,qD] at n;exact ⟨c7 (ha:=by rw[show (6*u-3)%7=(6*(u%35)+32)%7 by omega];exact n.1),c5 (ha:=by rw[show (6*u-2)%5=(6*(u%35)+33)%5 by omega];exact n.2)⟩}
+     {dsimp[U] at d;have a:w u=false:=by{have n:=qI cf u;by_contra hc;have zm:w (u%35)=true:=(b3 u).symm.trans (Bool.eq_true_of_not_eq_false hc);simp only[zm,Bool.not_true,Bool.false_or,qE,Bool.not_eq_true'] at n;have zc:=n.1;rw[show (u%35+1)%35=(u+1)%35 by omega,← b3] at zc;simp[zc] at b};have i:O N u=none:=by{dsimp[O];simp[a,b]};rw[i,if_pos c,append_nil,W,v] at d;subst d;have n:=qI ch u;have R:w ((u%35+1)%35)=true:=by{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3];exact b};simp only[R,Bool.not_true,Bool.false_or,qD] at n;exact ⟨c5 (ha:=by rw[show (6*u-3)%5=(6*(u%35)+32)%5 by omega];exact n),Y⟩}
+ {have zd:(u+2)%35=20:=by{omega};have z1:=bX (by omega) l r;have f:6*(u+2)-3 < N:=qX (by omega) (by omega) (by omega) (by omega) (by rw[b3,zd];decide) r;have B:E N u=aC N ((u+17)/35):=by{dsimp[E];simp[g]};have z4:=bh (N:=N) (by omega:(u+2)%35≠17) (by omega) (by omega);set q:=(u+17)/35;have hq:1<=q:=by{omega};set m:=210*q-105;have:m=6*u-3:=by{omega};have:105<=m:=by{omega};have:m%210=105:=by{omega};intro x d y k;rw[B] at d;rw[z4] at k;dsimp[U] at k;simp only[f,↓reduceIte,singleton_append,qS,v] at k;have ze:y=(m+12,m+13):=by{rw[← k];exact q4};rw[ze];rcases ca hq (by omega) d with rfl | rfl <;> [exact ⟨Y,D⟩;exact ⟨Y,c5⟩]}
+lemma y2 {z k:ℕ} {x:ℕ×ℕ} (h:6*k-1<z) (d:x∈(T z k).getLast?):x=(6*k-1,6*k):=by dsimp[T] at d;rw[if_pos h] at d;cases S z k <;> simpa using d.symm
+lemma ck {N l u:ℕ} (hk_:1<=u) (hL:u < l) (_hN:Even N) (r:C N l≠[]) (K:C N u≠[]) (L:∀ j,u < j->j < l->C N j=[]):∀ x∈(C N l).getLast?,∀ y∈(C N u).head?,M x y:=by
+ have n:l%35≠34:=fun h=>by{dsimp[C] at r;simp[h] at r};have c:u%35≠34:=fun h=>by{dsimp[C] at K;simp[h] at K};have z8:l=u+1\/(l%35=0/\u=l-2):=by{by_cases h1:u+1 < l;{have hm_:(l-1)%35=34:=by{by_contra hc;exact c0 (by omega) (by omega) n hc r (L (l-1) (by omega) (by omega))};by_cases h2:u+2 < l;{have hm2:(l-2)%35=34:=by{by_contra hc;exact c0 (by omega) (by omega) n hc r (L (l-2) (by omega) (by omega))};omega};{exact Or.inr ⟨by omega,by omega⟩}};{exact Or.inl (by omega)}};rcases z8 with rfl | ⟨f,B⟩
+ . have f:(u+1)%35≠0:=fun h=>c (by omega)
+   by_cases A:u%35=0;{have z3:(u+1)%35=1:=by{omega};have z0:=bZ (by omega) n r;have i:6*(u+1)-1 < N:=qY (by omega) (by omega) (by omega) r;have Q:=bi (N:=N) f n (by omega:(u+1)%35≠33);have P:C N u=aD N (u/35):=by{dsimp[C];simp[A]};set q:=u/35;have hq:1<=q:=by{omega};set m:=210*q;have z9:m=6*u:=by{omega};have z2:210<=m:=by{omega};have R:m%210=0:=by{omega};intro x d y g;rw[Q] at d;have hl:=y2 i d;have z7:x=(m+5,m+6):=by{rw[hl];exact q4};rw[P] at g;rw[z7];rcases cb hq (by omega) g with rfl | rfl | ⟨rfl,ze⟩;{exact ⟨Z,am⟩};{exact ⟨Z,an⟩};{obtain ⟨t,ht⟩:=ze;exact ⟨ap,am⟩}}
+   . have i:6*(u+1)-1 < N:=by
+      dsimp[C] at r;simp only[I f,I n,G,↓reduceIte] at r;by_cases k:(u+1)%35=33;{simp only[k,a5,↓reduceIte] at r;split_ifs at r <;> [assumption;exact absurd rfl r]}
+      . simp only[I k,G,↓reduceIte,T] at r
+        cases h1_:S N (u+1) with
+        | none=>rw[h1_] at r;split_ifs at r <;> [assumption;simp at r]
+        | some x1=>have:=aQ h1_;omega
+     have z6:∀ x∈(C N (u+1)).getLast?,x=(6*u+5,6*u+6):=by{intro x d;dsimp[C] at d;simp only[I f,I n,G,↓reduceIte] at d;by_cases k:(u+1)%35=33;{simp only[k,a5,↓reduceIte,if_pos i,W,v] at d;rw[← d];exact q4};{simp only[I k,G,↓reduceIte,T,if_pos i] at d;have hl:x=(6*(u+1)-1,6*(u+1)):=by{cases S N (u+1) <;> simpa using d.symm};rw[hl];exact q4}};have b:6*u-1 < N:=by{omega};have z4:∀ y∈(C N u).head?,(y=(6*u+1,6*u+2)/\2<=u/\w (u+1)=false/\J u=false) \/
+      (y=(6*u-1,6*u)/\(u=1\/u%35=33\/w (u+1)=true\/J u=true)):=by
+      intro y g;dsimp[C] at g;simp only[I A,I c,G,↓reduceIte] at g;by_cases k:u%35=33;{simp only[k,a5,↓reduceIte,if_pos b,a3,v] at g;exact Or.inr ⟨g.symm,Or.inr (Or.inl k)⟩}
+      . simp only[I k,G,↓reduceIte,T] at g;cases h2a:S N u with
+        | some x2 =>{rw[h2a,singleton_append,qS,v] at g;have:=aQ h2a;exact Or.inl ⟨by rw[← g,this.2.2.2.2.2.2],this.2.2.2.1,this.2.2.2.2.1,this.2.2.2.2.2.1⟩}
+        | none =>{rw[h2a] at g;simp only[nil_append,if_pos b,a3,v] at g;refine Or.inr ⟨g.symm,?_⟩;by_cases za:u=1;{exact Or.inl za};{right;right;by_contra hn;dsimp[S] at h2a;have zd:w (u+1)=false:=qQ fun h=>hn (Or.inl h);have zc:J u=false:=qQ fun h=>hn (Or.inr h);simp[show 2<=u by omega,zd,zc,show 6*u+1 < N by omega] at h2a}}
+     intro x d y g;rw[z6 x d];rcases z4 y g with ⟨rfl,_,_,z1⟩ | ⟨rfl,hd⟩;{exact ⟨Z,am (hb:=by dsimp[J] at z1;simp only[Bool.or_eq_false_iff,beq_eq_false_iff_ne] at z1;omega)⟩};{rcases hd with rfl | hd;{exact ⟨by decide,by decide⟩};{have a:=qI ci u;have zb:((u%35 == 33) || w ((u%35+1)%35) || J (u%35))=true:=by{rcases hd with h | h | h;{simp[h]};{rw[show (u%35+1)%35=(u+1)%35 by omega,← b3];simp[h]};{rw[← b4];simp[h]}};simp only[I A,I c,zb,Bool.false_or,Bool.not_true,qE,qD] at a;exact ⟨am (hb:=by rw[show (6*u)%5=(6*(u%35))%5 by omega];exact a.1),an (hb:=by rw[show (6*u-1)%7=(6*(u%35)+34)%7 by omega];exact a.2)⟩}}
+ {subst B;have k:(l-2)%35=33:=by{omega};have z0:=bZ (by omega) n r;have Q:C N l=aD N (l/35):=by{dsimp[C];simp[f]};have P:C N (l-2)=[(6*(l-2)-1,6*(l-2))]:=by{dsimp[C];simp[k,show 6*(l-2)-1 < N by omega]};set q:=l/35;have hq:1<=q:=by{omega};set m:=210*q;have z9:m=6*l:=by{omega};have z2:210<=m:=by{omega};have R:m%210=0:=by{omega};intro x d y g;rw[Q] at d;rw[P,a3,v] at g;have z5:y=(m-13,m-12):=by{rw[← g];exact q4};rw[z5];rcases cc hq d with rfl | rfl <;> [exact ⟨ah,Z⟩;exact ⟨am,Z⟩]}
+lemma cl (N:ℕ) (l:Even N) (h8:8<=N):(aL N).IsChain M/\(aL N).head?=some (3,4):=by
+ have r:(aL N).head?=some (3,4):=by
+  dsimp[aL];have y:1<=35*o N:=by{dsimp[o];omega};have hr:(range (35*o N)).map (·+1)=1::((range (35*o N-1)).map (·+2)):=by
+   conv_lhs=>rw[show 35*o N=1+(35*o N-1) by omega,range_add,map_append]
+   simp only[range_one,map_cons,map_nil,singleton_append,map_map,Function.comp_def];congr 2;ext x;omega
+  have q:E N 1=[(3,4)]:=by{dsimp[E,U,O];simp[aN,show 3 < N by omega]};rw[hr,flatMap_cons,q];simp
+ refine ⟨?_,r⟩;dsimp[aL];rw[bQ];apply bR;{intro k y;rw[mem_filter] at y;simpa[qG] using y.2};{intro k y;rw[mem_filter,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;exact cd N (n+1) (by omega) l}
+ . have u:=bT (p:=fun k=>!(E N k).isEmpty) (bV (35*o N))
+   simp only[↓reduceIte] at u;have hm:∀ k∈((range (35*o N)).map (·+1)).filter (fun k=>!(E N k).isEmpty),1<=k:=fun k y=>by{rw[mem_filter,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;omega};rw[isChain_iff_getElem] at u;intro i m;have t:=u i m;exact cj (hm _ (getElem_mem (Nat.lt_of_succ_lt m))) t.1 l
+    (by simpa[qG] using t.2.1) (by simpa[qG] using t.2.2.1) (fun j h1 h2=>by simpa[qG] using t.2.2.2 j ⟨h1,h2⟩)
+lemma cm (N:ℕ) (hc_:Even N) (h8:8<=N):(bL N).IsChain M/\(bL N).getLast?=some (5,6):=by
+ have r:(bL N).getLast?=some (5,6):=by
+  dsimp[bL];have y:1<=35*o N:=by{dsimp[o];omega};have hr:((range (35*o N)).map (·+1)).reverse=((range (35*o N-1)).map (·+2)).reverse++[1]:=by
+   conv_lhs=>rw[show 35*o N=1+(35*o N-1) by omega,range_add,map_append,reverse_append]
+   simp only[range_one,map_cons,map_nil,reverse_singleton,map_map,Function.comp_def];congr 3;ext x;omega
+  have q:C N 1=[(5,6)]:=by{dsimp[C,T,S];simp[show 5 < N by omega]};rw[hr,qN,flatMap_singleton,q,qT _ (by simp)];simp
+ refine ⟨?_,r⟩;dsimp[bL];rw[bQ];apply bR;{intro k y;rw[mem_filter] at y;simpa[qG] using y.2};{intro k y;rw[mem_filter,mem_reverse,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;exact ce N (n+1) (by omega)}
+ . have u:=bT (p:=fun k=>!(C N k).isEmpty) (bW (35*o N))
+   simp only[G,↓reduceIte] at u;have hm:∀ k∈(((range (35*o N)).map (·+1)).reverse).filter (fun k=>!(C N k).isEmpty),1<=k:=fun k y=>by{rw[mem_filter,mem_reverse,q8] at y;rcases y.1 with ⟨n,_,rfl⟩;omega};rw[isChain_iff_getElem] at u;intro i m;have t:=u i m;exact ck (hm _ (getElem_mem m)) t.1 hc_
+    (by simpa[qG] using t.2.1) (by simpa[qG] using t.2.2.1) (fun j h1 h2=>by simpa[qG] using t.2.2.2 j ⟨h1,h2⟩)
+lemma cn (n:ℕ) (hn:4<=n):(fL n).IsChain M:=by
+ let N:=2*n;have i:Even N:=⟨n,by omega⟩;have h:8<=N:=by{omega};obtain ⟨j,k⟩:=cl N i h;obtain ⟨l,r⟩:=cm N i h;dsimp[fL];change ((if aG N then [] else [(1,2)])++bL N++[(7,8)]++aL N).IsChain M;rw[qP,qP,qP];refine ⟨⟨⟨by split_ifs <;> simp,l,?_⟩,by simp,?_⟩,j,?_⟩;{intro x u y t;split_ifs at u;simp at u;simp only[W,v] at u;subst u;have m:y∈fL n:=by{change y∈(if aG N then [] else [(1,2)])++bL N++[(7,8)]++aL N;simp[mem_of_mem_head? t]};exact ⟨Nat.coprime_one_left _,bJ (bP n y m).2⟩};{intro x u y t;have q:x∈(bL N).getLast?:=by{cases hb:bL N with | nil=>rw[hb] at r;simp at r | cons _ _=>rw[qT _ (by simp[hb])] at u;simpa[hb] using u};rw[r,v] at q;simp only[a3,v] at t;subst q t;exact ⟨by decide,by decide⟩};{intro x u y t;rw[qT _ (by simp)] at u;simp only[W,v] at u;rw[k,v] at t;subst u t;exact ⟨by decide,by decide⟩}
+lemma co (n:ℕ):ae n (lL n):=by
+ rcases (show n=0\/n=1\/n=2\/n=3\/4<=n by omega) with rfl | rfl | rfl | rfl | y;{exact ⟨by decide,by decide,by simp[lL]⟩};{exact ⟨by decide,by decide,by simp[lL]⟩};{exact ⟨by decide,by decide,by simp only[lL,q5,isChain_singleton,M];decide⟩};{exact ⟨by decide,by decide,by simp only[lL,q5,isChain_singleton,M];decide⟩};{obtain ⟨m,rfl⟩:∃ m,n=m+4:=⟨n-4,by omega⟩;change ae (m+4) (fL (m+4));exact ⟨bE (m+4) y,fun p hp=>(bP (m+4) p hp).1,cn (m+4) y⟩}
+theorem tier1_main:∀ n:ℕ,∃ f:Fin 2 × Fin n ≃ Fin (2*n),∀ p q,OMA.S_grid_prime_labeling.gridAdj 2 n p q -> Nat.Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=fun n=>af n (lL n) (co n)
+end GridPrimeT1
+
+namespace Sh
+open OMA.S_grid_prime_labeling
+open scoped Classical BigOperators
+open Finset (Icc Icc_eq_empty Ico biUnion_insert card_biUnion card_biUnion_le card_bij card_empty card_eq_zero card_erase_of_mem card_filter card_image_le card_image_of_injective card_insert_le card_insert_of_notMem card_le_card card_le_card_of_injOn card_le_one card_le_univ card_pos card_powersetCard card_range card_sdiff_of_subset card_union_le card_union_of_disjoint card_univ disjoint_left empty_subset erase_subset exists_subset_card_eq filter_subset induction_on insert_eq_of_mem insert_erase inter_eq_right inter_subset_right le_max' max'_mem mem_Icc mem_Ico mem_biUnion mem_coe mem_erase mem_filter mem_image mem_image_of_mem mem_insert mem_insert_of_mem mem_insert_self mem_inter mem_map mem_powerset mem_powersetCard mem_range mem_sdiff mem_sigma mem_singleton mem_union mem_union_left mem_union_right mem_univ mul_sum nonempty_iff_ne_empty notMem_empty notMem_erase not_nonempty_iff_eq_empty prod_congr prod_const prod_div_distrib prod_dvd_prod_of_subset prod_empty prod_insert prod_inv_distrib prod_le_prod prod_le_prod' prod_le_prod_of_subset_of_one_le prod_nonneg prod_one_add prod_pos prod_pow prod_union range sdiff_disjoint sdiff_empty sdiff_subset sdiff_union_self_eq_union subset_univ sum_add_distrib sum_biUnion sum_bij sum_comm sum_congr sum_const sum_empty sum_filter sum_insert sum_ite_eq' sum_le_sum sum_le_sum_of_subset sum_le_sum_of_subset_of_nonneg sum_mul sum_nonneg sum_range_succ sum_sigma' sum_sub_distrib union_subset univ)
+open Real (add_one_le_exp exp exp_add exp_le_exp exp_log exp_nat_mul exp_neg exp_one_gt_d9 exp_one_lt_d9 exp_pos exp_sum le_sqrt le_sqrt_of_sq_le log log_div log_exp log_le_iff_le_exp log_le_log log_le_sub_one_of_pos log_mul log_nonneg log_pow log_two_gt_d9 log_two_lt_d9 log_zero lt_log_iff_exp_lt mul_self_sqrt pow_div_factorial_le_exp sq_sqrt sqrt sqrt_le_iff sqrt_le_sqrt sqrt_nonneg sqrt_pos)
+open Nat (Coprime ModEq cast_ite cast_nonneg cast_one cast_prod cast_sub cast_sum cast_zero chineseRemainder descFactorial_pos descFactorial_succ div_add_mod div_mul_le_self dvd_mod_iff dvd_of_mem_primeFactors dvd_of_mod_eq_zero factorial_mul_descFactorial factorial_pos factorial_succ floor le_of_dvd lt_floor_add_one mem_primeFactors mem_primesLE mod_eq_of_lt mod_lt mod_two_eq_zero_or_one primeCounting prime_dvd_prime_iff_eq prime_of_mem_primeFactors prime_two primesLE primesLE_card_eq_primeCounting sub_add_cancel zero_le)
+noncomputable section
+abbrev R:=ℝ
+lemma l {α} {p:α->Prop} [DecidablePred p] {s:Finset α} {a}:a∈s.filter p<->a∈s/\p a:=mem_filter
+lemma z {a b c:R} (h:a<=b) (hc:0<=c):c*a<=c*b:=mul_le_mul_of_nonneg_left h hc
+lemma C {α} {s t:Finset α} (h:s⊆t):s.card<=t.card:=card_le_card h
+lemma O {α} [Fintype α] (x:α):x∈(univ:Finset α):=mem_univ x
+lemma V {a b c:R} (h:a<=b) (hc:0<=c):a*c<=b*c:=mul_le_mul_of_nonneg_right h hc
+lemma X {α} {s t:Finset α}:Disjoint s t<->∀⦃a⦄,a∈s->a∉t:=disjoint_left
+lemma a0 {ι M} [AddCommMonoid M] {s t:Finset ι} {f g:ι->M} (a:s=t) (h:∀x∈t,f x=g x):∑x∈s,f x=∑x∈t,g x:=sum_congr a h
+lemma a7 {α} [DecidableEq α] {s t:Finset α} {a}:a∈s\t<->a∈s/\a∉t:=mem_sdiff
+lemma ab {α β} [DecidableEq β] {s:Finset α} {t:α->Finset β} {y}:y∈s.biUnion t<->∃x∈s,y∈t x:=mem_biUnion
+lemma ae {n m:ℕ}:m∈range n<->m<n:=mem_range
+lemma af {a b:R} (ha:0<=a) (hb:0<=b):0<=a/b:=div_nonneg ha hb
+lemma ag {a b x:ℕ}:x∈Icc a b<->a<=x/\x<=b:=mem_Icc
+lemma am {ι M} [AddCommMonoid M] {s:Finset ι} (b:M):∑_∈s,b=s.card•b:=sum_const b
+lemma aq {α} {s t:Finset α}:s∈t.powerset<->s⊆t:=mem_powerset
+lemma aB {ι} {s:Finset ι} {f:ι->R} (h:∀i∈s,0<=f i):0<=∏i∈s,f i:=prod_nonneg h
+lemma aH {α β} [DecidableEq β] {s:Finset α} {f:α->β} {b}:b∈s.image f<->∃a∈s,f a=b:=mem_image
+lemma b5 {a b:R} (ha:0<a) (h:a<=b):1/b<=1/a:=one_div_le_one_div_of_le ha h
+def isBlack {m n:ℕ} (p:Fin m×Fin n):Bool:=(p.1.val+p.2.val)%2==0
+def U_set (m n:ℕ):Finset (Fin m×Fin n):=univ.filter fun p=>isBlack p=true
+def V_set (m n:ℕ):Finset (Fin m×Fin n):=univ.filter fun p=>isBlack p=false
+lemma U_V_disjoint (m n:ℕ):Disjoint (U_set m n) (V_set m n):=X.mpr fun p w y=>by
+ have a:=(l.mp w).2;have b:=(l.mp y).2;rw[a]at b;contradiction
+lemma U_V_union (m n:ℕ):U_set m n∪V_set m n=univ:=by
+ ext p;simp only[U_set,V_set,mem_union,l,O,true_and];cases isBlack p<;>simp
+lemma card_filter_parity_range (a n:ℕ):((range n).filter fun j=>(a+j)%2=0).card=if a%2=0 then (n+1)/2 else n/2:=by
+ induction n with
+ | zero=>simp
+ | succ n h=>
+  rw[Finset.range_add_one,Finset.filter_insert];by_cases k:(a+n)%2=0
+  · rw[if_pos k,card_insert_of_notMem (by simp),h];by_cases y:a%2=0<;>simp[y]<;>omega
+  · rw[if_neg k,h];by_cases y:a%2=0<;>simp[y]<;>omega
+lemma card_filter_parity_fin (a n:ℕ):(univ.filter fun j:Fin n=>(a+j.val)%2=0).card=if a%2=0 then (n+1)/2 else n/2:=by
+ have y:(univ.filter fun j:Fin n=>(a+j.val)%2=0).card=((range n).filter fun j=>(a+j)%2=0).card:=
+  card_bij (fun j _=>j.val) (fun j hj=>by simp only[l,O,true_and,ae] at hj ⊢;exact ⟨j.isLt,hj⟩) (fun _ _ _ _ h=>Fin.ext h) (fun j hj=>by simp only[l,ae] at hj;exact ⟨⟨j,hj.1⟩,by simpa using hj.2,rfl⟩)
+ rw[y,card_filter_parity_range]
+lemma sum_parity_rect (m n:ℕ):∑i:Fin m,(if i.val%2=0 then (n+1)/2 else n/2)=(m*n+1)/2:=by
+ have h:∀k:ℕ,∑i∈range k,(if i%2=0 then (n+1)/2 else n/2)=(k*n+1)/2:=fun k=>by
+  induction k with
+  | zero=>simp
+  | succ k ih=>
+   rw[sum_range_succ,ih];rcases mod_two_eq_zero_or_one k with v|v<;>rcases mod_two_eq_zero_or_one n with t|t
+   · rw[v,if_pos rfl];have w:k=2*(k/2):=by omega
+     have y:n=2*(n/2):=by omega
+     rw[w,y];ring_nf;omega
+   · rw[v,if_pos rfl];have w:k=2*(k/2):=by omega
+     have y:n=2*(n/2)+1:=by omega
+     rw[w,y];ring_nf;omega
+   · rw[v,if_neg (by omega)];have w:k=2*(k/2)+1:=by omega
+     have y:n=2*(n/2):=by omega
+     rw[w,y];ring_nf;omega
+   · rw[v,if_neg (by omega)];have w:k=2*(k/2)+1:=by omega
+     have y:n=2*(n/2)+1:=by omega
+     rw[w,y];ring_nf;omega
+ rw[Fin.sum_univ_eq_sum_range (fun i=>if i%2=0 then (n+1)/2 else n/2)];exact h m
+lemma card_U_set (m n:ℕ):(U_set m n).card=(m*n+1)/2:=by
+ let y (i:Fin m):Finset (Fin m×Fin n):=(univ.filter fun j:Fin n=>(i.val+j.val)%2=0).map ⟨fun j=>(i,j),fun _ _ h=>(Prod.mk.inj h).2⟩
+ have h:U_set m n=univ.biUnion y:=by
+  ext ⟨i,j⟩;simp only[U_set,isBlack,l,O,true_and,beq_iff_eq,ab,y,mem_map]
+  exact ⟨fun p=>⟨i,⟨j,p,rfl⟩⟩,fun ⟨_,_,r,p⟩=>by obtain ⟨k,o⟩:=Prod.mk.inj p;cases k;cases o;exact r⟩
+ rw[h,card_biUnion];simp only[y,Finset.card_map,card_filter_parity_fin,sum_parity_rect]
+ intro v _ w _ s;change Disjoint (y v) (y w);rw[X];intro ⟨a,b⟩ t u;simp only[y,mem_map,l] at t u;rcases t with ⟨_,_,t⟩;rcases u with ⟨_,_,u⟩;exact s ((Prod.mk.inj t).1.trans (Prod.mk.inj u).1.symm)
+lemma card_V_set (m n:ℕ):(V_set m n).card=m*n/2:=by
+ have y:(U_set m n).card+(V_set m n).card=m*n:=by rw[← card_union_of_disjoint (U_V_disjoint m n),U_V_union,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_fin]
+ rw[card_U_set] at y;omega
+def oddLabels (N:ℕ):Finset ℕ:=(range ((N+1)/2)).image (2*·+1)
+def evenLabels (N:ℕ):Finset ℕ:=(range (N/2)).image (2*·+2)
+lemma card_oddLabels (N:ℕ):(oddLabels N).card=(N+1)/2:=by rw[oddLabels,card_image_of_injective _ (fun a b h=>by omega),card_range]
+lemma card_evenLabels (N:ℕ):(evenLabels N).card=N/2:=by rw[evenLabels,card_image_of_injective _ (fun a b h=>by omega),card_range]
+lemma mem_oddLabels_iff {N x:ℕ}:x∈oddLabels N<->1<=x/\x<=N/\x%2=1:=by simp only[oddLabels,aH,ae];exact ⟨fun ⟨k,_,h⟩=>by omega,fun ⟨_,_,_⟩=>⟨x/2,by omega,by omega⟩⟩
+lemma mem_evenLabels_iff {N x:ℕ}:x∈evenLabels N<->1<=x/\x<=N/\x%2=0:=by simp only[evenLabels,aH,ae];exact ⟨fun ⟨k,_,h⟩=>by omega,fun ⟨_,_,_⟩=>⟨x/2-1,by omega,by omega⟩⟩
+lemma evenLabels_disjoint_oddLabels (N:ℕ):Disjoint (evenLabels N) (oddLabels N):=X.mpr fun x e o=>by rw[mem_evenLabels_iff] at e;rw[mem_oddLabels_iff] at o;omega
+lemma mem_U_set_of_isBlack {m n:ℕ} {p:Fin m×Fin n} (h:isBlack p=true):p∈U_set m n:=l.mpr ⟨O p,h⟩
+lemma mem_V_set_of_isBlack_false {m n:ℕ} {p:Fin m×Fin n} (h:isBlack p=false):p∈V_set m n:=l.mpr ⟨O p,h⟩
+lemma gridAdj_symm {m n:ℕ} {p q:Fin m×Fin n}:gridAdj m n p q->gridAdj m n q p:=fun h=>by
+ rcases h with ⟨w,y|y⟩|⟨w,y|y⟩
+ · exact .inl ⟨w.symm,.inr y⟩
+ · exact .inl ⟨w.symm,.inl y⟩
+ · exact .inr ⟨w.symm,.inr y⟩
+ · exact .inr ⟨w.symm,.inl y⟩
+lemma gridAdj_opposite_color {m n:ℕ} {p q:Fin m×Fin n} (h:gridAdj m n p q):isBlack p≠isBlack q:=by simp only[isBlack,ne_eq,beq_eq_beq];rcases h with ⟨w,y|y⟩|⟨w,y|y⟩<;>simp only[w]<;>omega
+lemma grid_labeling_of_bipartite_match (m n:ℕ) (σ:V_set m n ≃ evenLabels (m*n)) (τ:U_set m n ≃ oddLabels (m*n)) (hcop:∀u:U_set m n,∀v:V_set m n,gridAdj m n u.1 v.1->Coprime (τ u).1 (σ v).1):∃f:Fin m×Fin n ≃ Fin (m*n),∀p q:Fin m×Fin n,gridAdj m n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
+ let s:Fin m×Fin n->ℕ:=fun p=>if h:isBlack p=true then (τ ⟨p,mem_U_set_of_isBlack h⟩).1 else (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr h)⟩).1
+ have j:∀p:Fin m×Fin n,1<=s p/\s p<=m*n:=fun p=>by
+  dsimp[s];split_ifs with h
+  · have t:=mem_oddLabels_iff.mp (τ ⟨p,mem_U_set_of_isBlack h⟩).2;exact ⟨t.1,t.2.1⟩
+  · have t:=mem_evenLabels_iff.mp (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr h)⟩).2;exact ⟨t.1,t.2.1⟩
+ let g:Fin m×Fin n->Fin (m*n):=fun p=>⟨s p-1,by have:=j p;omega⟩
+ have w:∀p,(g p:ℕ)+1=s p:=fun p=>by have:=(j p).1;dsimp[g];omega
+ have o:Function.Injective g:=fun p q b=>by
+  have y:(g p:ℕ)+1=(g q:ℕ)+1:=by simp[b]
+  rw[w p,w q] at y;dsimp[s] at y;by_cases t:isBlack p=true<;>by_cases r:isBlack q=true
+  · rw[dif_pos t,dif_pos r] at y;exact congrArg Subtype.val (τ.injective (Subtype.ext y))
+  · rw[dif_pos t,dif_neg r] at y;exact False.elim (X.mp (evenLabels_disjoint_oddLabels (m*n)) (σ ⟨q,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr r)⟩).2 (y ▸ (τ ⟨p,mem_U_set_of_isBlack t⟩).2))
+  · rw[dif_neg t,dif_pos r] at y;exact False.elim (X.mp (evenLabels_disjoint_oddLabels (m*n)) (σ ⟨p,mem_V_set_of_isBlack_false (Bool.eq_false_iff.mpr t)⟩).2 (y.symm ▸ (τ ⟨q,mem_U_set_of_isBlack r⟩).2))
+  · rw[dif_neg t,dif_neg r] at y;exact congrArg Subtype.val (σ.injective (Subtype.ext y))
+ refine ⟨Equiv.ofBijective g ((Fintype.bijective_iff_injective_and_card g).mpr ⟨o,by simp⟩),fun p q a=>by
+  simp only[Equiv.ofBijective_apply];rw[w p,w q];dsimp[s];have B:=gridAdj_opposite_color a;by_cases t:isBlack p=true
+  · have r:isBlack q=false:=by cases e:isBlack q<;>simp_all
+    rw[dif_pos t,dif_neg (show ¬isBlack q=true by simp[r])];exact hcop ⟨p,mem_U_set_of_isBlack t⟩ ⟨q,mem_V_set_of_isBlack_false r⟩ a
+  · have A:isBlack p=false:=Bool.eq_false_iff.mpr t;have r:isBlack q=true:=by cases e:isBlack q<;>simp_all
+    rw[dif_neg t,dif_pos r];exact (hcop ⟨q,mem_U_set_of_isBlack r⟩ ⟨p,mem_V_set_of_isBlack_false A⟩ (gridAdj_symm a)).symm⟩
+lemma grid_labeling_of_hall (m n:ℕ) (σ:V_set m n ≃ evenLabels (m*n)) (hhall:∀T:Finset (oddLabels (m*n)),T.card<=((U_set m n).filter fun u=>∃y∈T,∀v:V_set m n,gridAdj m n u v.1->Coprime y.1 (σ v).1).card):∃f:Fin m×Fin n ≃ Fin (m*n),∀p q:Fin m×Fin n,gridAdj m n p q->Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
+ let t:oddLabels (m*n)->Finset (U_set m n):=fun y=>univ.filter fun u:U_set m n=>∀v:V_set m n,gridAdj m n u.1 v.1->Coprime y.1 (σ v).1
+ have g:∀T:Finset (oddLabels (m*n)),T.card<=(T.biUnion t).card:=fun T=>(hhall T).trans_eq (card_bij (fun u _=>u.1) (fun u j=>by simp only[ab,l,O,true_and,t] at j;rcases j with ⟨y,i,w⟩;exact l.mpr ⟨u.2,y,i,w⟩) (fun _ _ _ _ h=>Subtype.ext h) (fun u j=>by simp only[l] at j;rcases j with ⟨B,y,i,w⟩;exact ⟨⟨u,B⟩,ab.mpr ⟨y,i,l.mpr ⟨O _,w⟩⟩,rfl⟩)).symm
+ obtain ⟨b,o,r⟩:=(Finset.all_card_le_biUnion_card_iff_existsInjective' t).mp g
+ let s:=Equiv.ofBijective b ((Fintype.bijective_iff_injective_and_card b).mpr ⟨o,by simp only[Fintype.card_coe,card_oddLabels,card_U_set]⟩)
+ exact grid_labeling_of_bipartite_match m n σ s.symm fun u v a=>by have j:=(l.mp (r (s.symm u))).2;have c:b (s.symm u)=u:=s.apply_symm_apply u;rw[c] at j;exact j v a
+def gridNeighbors (m n:ℕ) (u:Fin m×Fin n):Finset (Fin m×Fin n):=(V_set m n).filter (gridAdj m n u)
+lemma mem_gridNeighbors {m n:ℕ} {u v:Fin m×Fin n} (hu:u∈U_set m n):v∈gridNeighbors m n u<->gridAdj m n u v:=by
+ simp only[gridNeighbors,l,and_iff_right_iff_imp];intro t;have w:=gridAdj_opposite_color t;have y:isBlack u=true:=(l.mp hu).2;refine l.mpr ⟨O v,?_⟩;cases h:isBlack v
+ · rfl
+ · exact False.elim (w (y.trans h.symm))
+private lemma nb4 {m n:ℕ} (u:Fin m×Fin n):(univ.filter fun p:Fin m×Fin n=>gridAdj m n u p).card<=4:=by
+ let f:Fin 4->Fin m×Fin n
+  | 0=>(⟨min (u.1.val+1) (m-1),by omega⟩,u.2)
+  | 1=>(⟨u.1.val-1,by omega⟩,u.2)
+  | 2=>(u.1,⟨min (u.2.val+1) (n-1),by omega⟩)
+  | 3=>(u.1,⟨u.2.val-1,by omega⟩)
+ have t:univ.filter (fun p:Fin m×Fin n=>gridAdj m n u p)⊆univ.image f:=by
+  intro v o;have s:=(l.mp o).2;simp only[aH,O,true_and];rcases s with ⟨r,j|j⟩|⟨r,j|j⟩
+  · refine ⟨2,Prod.ext r ?_⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
+  · refine ⟨3,Prod.ext r ?_⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
+  · refine ⟨0,Prod.ext ?_ r⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
+  · refine ⟨1,Prod.ext ?_ r⟩;dsimp[f];exact Fin.ext (by dsimp;omega)
+ exact (C t).trans (card_image_le.trans (by simp))
+lemma card_gridNeighbors_le_four {m n:ℕ} (u:Fin m×Fin n):(gridNeighbors m n u).card<=4:=(C (fun v o=>l.mpr ⟨O v,(l.mp o).2⟩)).trans (nb4 u)
+lemma card_whiteNeighbors_le_four {m n:ℕ} (v:Fin m×Fin n):((U_set m n).filter fun u=>gridAdj m n u v).card<=4:=(C (fun u r=>l.mpr ⟨O u,gridAdj_symm (l.mp r).2⟩)).trans (nb4 v)
+lemma gridNeighbors_nonempty {m n:ℕ} (_hm:2<=m) (hn:2<=n) {u:Fin m×Fin n} (hu:u∈U_set m n):(gridNeighbors m n u).Nonempty:=by
+ by_cases hj:u.2.val+1<n
+ · exact ⟨(u.1,⟨u.2.val+1,hj⟩),(mem_gridNeighbors hu).mpr (.inl ⟨rfl,.inl rfl⟩)⟩
+ · exact ⟨(u.1,⟨u.2.val-1,by omega⟩),(mem_gridNeighbors hu).mpr (.inl ⟨rfl,.inr (by dsimp;omega)⟩)⟩
+lemma two_hop_card_le_sixteen {m n:ℕ} {u₁:Fin m×Fin n} (_hu₁:u₁∈U_set m n):((U_set m n).filter fun u₂=>¬Disjoint (gridNeighbors m n u₁) (gridNeighbors m n u₂)).card<=16:=by
+ have u:(U_set m n).filter (fun u₂=>¬Disjoint (gridNeighbors m n u₁) (gridNeighbors m n u₂))⊆(gridNeighbors m n u₁).biUnion fun v=>(U_set m n).filter fun u₂=>gridAdj m n u₂ v:=by
+  intro u₂ w;simp only[l,Finset.not_disjoint_iff,ab] at w ⊢;rcases w with ⟨y,v,s,t⟩;exact ⟨v,s,y,(mem_gridNeighbors y).mp t⟩
+ refine (C u).trans (card_biUnion_le.trans ?_)
+ exact (sum_le_sum fun v _=>card_whiteNeighbors_le_four v).trans (by simp;exact Nat.mul_le_mul_right 4 (card_gridNeighbors_le_four u₁))
+end
+end Sh
 
 namespace Tier3
 open OMA.S_grid_prime_labeling Sh
@@ -1800,7 +1947,7 @@ lemma gridAdj_colIdx_diff_le {m n:ℕ} {p q:Fin m × Fin n} (h:gridAdj m n p q):
 open Classical in
 noncomputable def gridNbr3 (m n:ℕ) (u:Fin m × Fin n):Finset (Fin m × Fin n):=univ.filter (gridAdj m n u)
 noncomputable abbrev gN:=gridNbr3
-lemma mem_gridNbr3 {m n:ℕ} {u v:Fin m × Fin n}:v∈gridNbr3 m n u ↔ gridAdj m n u v:=by simp[gN,gridNbr3]
+lemma mem_gridNbr3 {m n:ℕ} {u v:Fin m × Fin n}:v∈gridNbr3 m n u ↔ gridAdj m n u v:=by simp[gridNbr3]
 def Qs {m n:ℕ} (u v:GP m n):Fin 4:=
  if u.1.val=v.1.val then (if u.2.val < v.2.val then 0 else 1) else (if u.1.val < v.1.val then 2 else 3)
 lemma Kx {m n:ℕ} (u:GP m n):Set.InjOn (Qs u) (gN m n u):=by
@@ -1810,7 +1957,7 @@ lemma Kx {m n:ℕ} (u:GP m n):Set.InjOn (Qs u) (gN m n u):=by
   try have:= congrArg Fin.val j1
   try have:= congrArg Fin.val i2
   try have:= congrArg Fin.val j2
-  split_ifs at heq <;> first | (ext <;> omega) | contradiction | exact absurd heq (by decide)
+  split_ifs at heq <;> first | (ext <;> omega)
 lemma card_gridNeighbors_le (m n:ℕ) (u:Fin m × Fin n):(gridNbr3 m n u).card ≤ 4:=
  (card_le_card_of_injOn (Qs u) (fun _ _=>O _) (Kx u)).trans_eq (by simp)
 lemma nbrs_cross_le_two {m n:ℕ} (u:Fin m × Fin n) (c:ℕ):(colIdx u < c → ((gridNbr3 m n u).filter (fun v=>c ≤ colIdx v)).card ≤ 2) ∧ (c ≤ colIdx u → ((gridNbr3 m n u).filter (fun v=>colIdx v < c)).card ≤ 2):=by
@@ -1847,7 +1994,7 @@ lemma exists_smallest_k_le {E:Finset ℕ} (w:ℕ → ℝ) (k:ℕ) (hk:k ≤ E.ca
 lemma sum_smallest_k_le {E R:Finset ℕ} (hRE:R⊆E) (w:ℕ → ℝ) (hord:∀ r∈R,∀ e∈E \ R,w r ≤ w e) (g:ℝ → ℝ) (hg:Monotone g):(E.card:ℝ)*∑ r∈R,g (w r) ≤ (R.card:ℝ)*∑ e∈E,g (w e):=by
  have hp:∑ e∈E,g (w e)=(∑ r∈R,g (w r))+∑ e∈E \ R,g (w e):=(by rw[← Finset.sum_sdiff hRE,add_comm]);have hc:(E.card:ℝ)=(R.card:ℝ)+((E \ R).card:ℝ):=by have:=csd hRE;have:=C hRE;exact_mod_cast (by omega:E.card=R.card+(E \ R).card)
  have hcr:((E \ R).card:ℝ)*∑ r∈R,g (w r)<=(R.card:ℝ)*∑ e∈E \ R,g (w e):=by
-  rw[mul_sum,show (R.card:ℝ)*∑ e∈E \ R,g (w e)=∑ _r∈R,∑ e∈E \ R,g (w e) by simp[am]];exact sum_le_sum fun r hr=>by simpa [am] using sum_le_sum fun e he=>hg (hord r hr e he)
+  rw[mul_sum,show (R.card:ℝ)*∑ e∈E \ R,g (w e)=∑ _r∈R,∑ e∈E \ R,g (w e) by simp];exact sum_le_sum fun r hr=>by simpa using sum_le_sum fun e he=>hg (hord r hr e he)
  rw[hp,hc];linarith
 abbrev Mask4:=Bool × Bool
 abbrev M4:=Mask4
@@ -2009,7 +2156,7 @@ lemma Ge {m n:ℕ} (σ:V_set m n ≃ eL (m*n)) {T:Finset ℕ} {S:Finset (GP m n)
  exact (C hsub).trans <| card_biUnion_le.trans <|
   (sum_le_sum fun v _=>card_gridNeighbors_le m n v).trans (by simp[mul_comm])
 open Classical in
-lemma J2 {m n:ℕ} (hm:3<=m) (hN:25000<=m*n) {O_safe:Finset ℕ} (hO_sub:O_safe⊆Ow (m*n)) (hO_card:65<=O_safe.card) (σ:V_set m n ≃ eL (m*n)) {T:Finset ℕ} (hT_sub:T⊆oL (m*n)) (hT_ne:(T∩O_safe).Nonempty):T.card<=(nbrSet σ T).card:=by
+lemma J2 {m n:ℕ} (_hm:3<=m) (hN:25000<=m*n) {O_safe:Finset ℕ} (hO_sub:O_safe⊆Ow (m*n)) (hO_card:65<=O_safe.card) (σ:V_set m n ≃ eL (m*n)) {T:Finset ℕ} (hT_sub:T⊆oL (m*n)) (hT_ne:(T∩O_safe).Nonempty):T.card<=(nbrSet σ T).card:=by
  let N:=m*n;by_cases hT_small:T.card<=(U_set m n).card - 60
  . obtain ⟨q,hq⟩:=hT_ne;rcases mem_inter.mp hq with ⟨c7,c5⟩;have b6:=l.mp (hO_sub c5);let a8:=(eL N).filter fun e=>q∣e
    have: a8.card<=15:=by
@@ -2077,7 +2224,7 @@ lemma Kq {m n a b e:ℕ} (hm:0 < m) (hab:a<=b) (hb:b<=m*n) (he:e=(V_slice m n a 
  have:=abs_le.mp (card_U_slice_sub_V_slice hm hab hb);exact_mod_cast (by omega:(e:ℤ) - (U_slice m n a b).card<=2)
 lemma Kr {m n a b e:ℕ} (hm:0 < m) (hab:a+m<=b) (hb:b<=m*n) (he:e=(V_slice m n a b).card):(e:ℝ) - (U_slice m n a (b - m)).card<=(m:ℝ)/2+3:=by
  have:=Jh hm hab hb;have hm2:((m/2:ℕ):R)<=(m:R)/2:=(le_div_iff₀ (by norm_num)).mpr (by exact_mod_cast dml m 2);have h1:(e:R)<=(U_slice m n a (b - m)).card+((m/2:ℕ):R)+3:=(by exact_mod_cast (by omega:e<=(U_slice m n a (b - m)).card+m/2+3));linarith
-lemma Qg {m n c₁ c₂ c₃ c₄:ℕ} (hm:3<=m) (hc₁:c₁+2*m<=c₂) (hc₂:c₂+m<=c₃) (hc₃:c₃+m<=c₄) (hc₄:c₄<=m*n) (S0:Finset (GP m n)):((S0∩U_slice m n (c₁+m) (c₂ - m)).card:ℝ)+∑ D:M4,((S0∩U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ)<=(S0.card:ℝ):=by
+lemma Qg {m n c₁ c₂ c₃ c₄:ℕ} (hm:3<=m) (hc₁:c₁+2*m<=c₂) (hc₂:c₂+m<=c₃) (hc₃:c₃+m<=c₄) (_hc₄:c₄<=m*n) (S0:Finset (GP m n)):((S0∩U_slice m n (c₁+m) (c₂ - m)).card:ℝ)+∑ D:M4,((S0∩U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ)<=(S0.card:ℝ):=by
  let Sall:Option M4->Finset (GP m n)
   | none=>S0∩U_slice m n (c₁+m) (c₂ - m)
   | some D=>S0∩U_strip4 m n c₁ c₂ c₃ c₄ D
@@ -2109,7 +2256,7 @@ lemma Ke {m n W c₁ c₂:ℕ} (hm:3<=m) (hc₁:c₁+2*m<=c₂) (hc₂:c₂<=m*n
   . rw[cast_sub hge];exact_mod_cast (by dsimp[U_safe] at *;omega:(W:ℤ) - m - 8<=U_safe.card - 4)
   . linarith [cn (U_safe.card - 4),show (W:R)<=m+8 by exact_mod_cast (by dsimp[U_safe] at *;omega:W<=m+8)]
  exact hUc.trans (by exact_mod_cast h1)
-lemma global_flow_hall_reduction4 {m n W:ℕ} (hm:3 ≤ m) (_hmn:m ≤ n) (hN:25000 ≤ m*n) (hWN:10*W ≤ m*n) {O_safe E_safe:Finset ℕ} (hO_sub:O_safe⊆O_wild4 (m*n)) (hO_card:O_safe.card=W) (hW65:65 ≤ W) (hE_sub:E_safe⊆E_wild4 (m*n)) (hE_card:E_safe.card=W) {c₁ c₂ c₃ c₄:ℕ} (hc₁:c₁ ≤ c₂) (hc₂:c₂+m ≤ c₃) (hc₃:c₃+m ≤ c₄) (hc₄:c₄ ≤ m*n) (hc_safe:c₁+2*m ≤ c₂) (hV01:(V_slice m n 0 c₁).card=(E'_class4 (m*n) E_safe (false,true)).card) (hVsafe:(V_slice m n c₁ c₂).card=W) (hV00:(V_slice m n c₂ c₃).card=(E'_class4 (m*n) E_safe (false,false)).card) (hV10:(V_slice m n c₃ c₄).card=(E'_class4 (m*n) E_safe (true,false)).card) (hV11:(V_slice m n c₄ (m*n)).card=(E'_class4 (m*n) E_safe (true,true)).card) (σ:V_set m n ≃ evenLabels (m*n)) (hV_safe:∀ v,(hv:v∈V_set m n) → c₁ ≤ colIdx v → colIdx v < c₂ → (σ ⟨v,hv⟩).val∈E_safe) (ε:Mask4 → Mask4 → ℝ) (hε_bounds:∀ A D,compatible4 A D=true → 0 ≤ ε A D ∧ ε A D ≤ 1) (hD_hall:∀ D A:Mask4,compatible4 A D=true → ∀ T_A⊆O'_class4 (m*n) O_safe A,(((T_A.card:ℝ)/((O'_class4 (m*n) O_safe A).card:ℝ)) - ε A D)*((U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ) ≤ ((nbrSet σ T_A∩U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ)) (hBudget:(∑ A:Mask4,∑ D:Mask4,if compatible4 A D=true then ε A D*M_tilde4 (m*n) W A D else 0)+2*(m:ℝ)+48 ≤ (W:ℝ)):∀ T⊆oddLabels (m*n),T.card ≤ (nbrSet σ T).card:=by
+lemma global_flow_hall_reduction4 {m n W:ℕ} (hm:3 ≤ m) (_hmn:m ≤ n) (hN:25000 ≤ m*n) (hWN:10*W ≤ m*n) {O_safe E_safe:Finset ℕ} (hO_sub:O_safe⊆O_wild4 (m*n)) (hO_card:O_safe.card=W) (hW65:65 ≤ W) (hE_sub:E_safe⊆E_wild4 (m*n)) (hE_card:E_safe.card=W) {c₁ c₂ c₃ c₄:ℕ} (_hc₁:c₁ ≤ c₂) (hc₂:c₂+m ≤ c₃) (hc₃:c₃+m ≤ c₄) (hc₄:c₄ ≤ m*n) (hc_safe:c₁+2*m ≤ c₂) (hV01:(V_slice m n 0 c₁).card=(E'_class4 (m*n) E_safe (false,true)).card) (hVsafe:(V_slice m n c₁ c₂).card=W) (hV00:(V_slice m n c₂ c₃).card=(E'_class4 (m*n) E_safe (false,false)).card) (hV10:(V_slice m n c₃ c₄).card=(E'_class4 (m*n) E_safe (true,false)).card) (hV11:(V_slice m n c₄ (m*n)).card=(E'_class4 (m*n) E_safe (true,true)).card) (σ:V_set m n ≃ evenLabels (m*n)) (hV_safe:∀ v,(hv:v∈V_set m n) → c₁ ≤ colIdx v → colIdx v < c₂ → (σ ⟨v,hv⟩).val∈E_safe) (ε:Mask4 → Mask4 → ℝ) (hε_bounds:∀ A D,compatible4 A D=true → 0 ≤ ε A D ∧ ε A D ≤ 1) (hD_hall:∀ D A:Mask4,compatible4 A D=true → ∀ T_A⊆O'_class4 (m*n) O_safe A,(((T_A.card:ℝ)/((O'_class4 (m*n) O_safe A).card:ℝ)) - ε A D)*((U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ) ≤ ((nbrSet σ T_A∩U_strip4 m n c₁ c₂ c₃ c₄ D).card:ℝ)) (hBudget:(∑ A:Mask4,∑ D:Mask4,if compatible4 A D=true then ε A D*M_tilde4 (m*n) W A D else 0)+2*(m:ℝ)+48 ≤ (W:ℝ)):∀ T⊆oddLabels (m*n),T.card ≤ (nbrSet σ T).card:=by
  let N:=m*n;intro T hT_sub;classical
  by_cases hT0:T=∅;· subst hT0;simp
  by_cases hTs:(T∩O_safe).Nonempty;· exact J2 hm hN hO_sub (hO_card ▸ hW65) σ hT_sub hTs
@@ -2374,8 +2521,10 @@ def qs1000:List ℕ:=
   829,839,853,857,859,863,877,881,883,887,907,911,919,929,937,941,947,953,967,971,
   977,983,991,997]
 abbrev qsF:=qs1000.toFinset
-lemma Qk:qs1000.all (fun q=>Q4 q && decide (11<=q/\q<=997))=true:=by decide
-lemma Qc:Js qs1000=true:=by decide
+private noncomputable def Qk_box : PLift (qs1000.all (fun q=>Q4 q && decide (11<=q/\q<=997))=true) := ⟨by decide +kernel⟩
+lemma Qk:qs1000.all (fun q=>Q4 q && decide (11<=q/\q<=997))=true:=Qk_box.down
+private noncomputable def Qc_box : PLift (Js qs1000=true) := ⟨by decide +kernel⟩
+lemma Qc:Js qs1000=true:=Qc_box.down
 lemma qs1000_primes:∀ q∈qs1000,Nat.Prime q ∧ 11 ≤ q ∧ q ≤ 997:=fun q hq=>by
  have ha:=List.all_eq_true.mp Qk q hq;simp only[Bool.and_eq_true,decide_eq_true_eq] at ha;exact ⟨Q5 ha.1,ha.2⟩
 lemma _9:qs1000.Pairwise (· < ·):=Gs qs1000 Qc
@@ -2640,7 +2789,8 @@ private def dpTblLit:DPTbl:=
   [1044258458790,90192847371,9422307328,1078988607,130638560,2179920],
   [33756654912,7710471085,1934185401,522688451,150182395,14378376]⟩
 abbrev dL:=dpTblLit
-set_option maxRecDepth 2048 in lemma Wa:W7=dL:=by decide
+private noncomputable def Wa_box : PLift (W7=dL) := ⟨by decide +kernel⟩
+lemma Wa:W7=dL:=Wa_box.down
 lemma W2 {k:ℕ} (hk:k∈ksList):Kv k<=gk dL.mTot k/\Qn k<=gk dL.m12 k/\Qt k<=gk dL.m3 k/\Q6 k<=gk dL.c12 k/\Qu k<=gk dL.mh k:=by
  rw[← Wa];simp only[ksList,mem_cons,List.not_mem_nil,or_false] at hk;rcases hk with rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨le_rfl,le_rfl,le_rfl,le_rfl,le_rfl⟩
 lemma Jn {m:ℕ} (hm:m<=8):_b (Fin m) qs1000 0+_b (Fin m) qs1000 1+_b (Fin m) qs1000 2+_b (Fin m) qs1000 3<=(Kv m:ℝ)/mScale/\_b (Fin m) qs1000 1+_b (Fin m) qs1000 2<=(Qn m:ℝ)/mScale/\_b (Fin m) qs1000 3<=(Qt m:ℝ)/mScale/\_j (Fin m) qs1000 1+_j (Fin m) qs1000 2<=(Q6 m:ℝ)/mScale/\_t (Fin m) qs1000<=(Qu m:ℝ)/mScale:=by
@@ -2675,7 +2825,7 @@ lemma _1 {N rM:ℕ} {M:M4} {U_card:ℝ} (a3:0 < N) (hrM:((c4 M:ℝ)/30*(N:ℝ))<
  by_contra h0;push Not at h0;have:(rM:R)/S3*U_card<=0:=mul_nonpos_of_nonneg_of_nonpos (af (cn _) (by norm_num[S3])) h0;have:(0:R) < (c4 M:R)/30*N:=mul_pos (div_pos (cp (c4_pos M)) (by norm_num)) (by exact_mod_cast a3);linarith
 lemma Jp {d rM:ℕ} {x U_card:ℝ} (hd:0 < d) (hU:0<=U_card) (h:x*d<=(30:ℝ)*((rM:ℝ)/S3*U_card)):x<=((cdiv (30*rM) d:ℕ):ℝ)/S3*U_card:=by
  have hS3:(0:R) < S3:=(by norm_num[S3]);have a3:(0:R) < d:=(by exact_mod_cast hd);have h1:x<=((30*rM:ℕ):R)/d/S3*U_card:=(by rw[show ((30*rM:ℕ):R)/d/S3*U_card=(30*((rM:R)/S3*U_card))/d by push_cast;ring];exact (le_div_iff₀ a3).mpr h);exact h1.trans (V (dr (cdiv_ge hd) hS3.le) hU)
-lemma _2 {a b:ℕ} {x y U_card:ℝ} (hU:0<=U_card) (hx:0<=x) (hy:0<=y) (h1:x<=(a:ℝ)/S3*U_card) (h2:y<=(b:ℝ)/mScale):x*y<=(cdiv (b*a) S3:ℝ)/mScale*U_card:=by
+lemma _2 {a b:ℕ} {x y U_card:ℝ} (hU:0<=U_card) (_hx:0<=x) (hy:0<=y) (h1:x<=(a:ℝ)/S3*U_card) (h2:y<=(b:ℝ)/mScale):x*y<=(cdiv (b*a) S3:ℝ)/mScale*U_card:=by
  have hS3:0 < S3:=(by norm_num[S3]);have hmS:(0:R) < mScale:=by norm_num[mScale]
  calc x*y<=((a:R)/S3*U_card)*((b:R)/mScale):=mul_le_mul h1 h2 hy (mul_nonneg (af (cn _) (by positivity)) hU)
   _=(((b*a:ℕ):R)/S3)/mScale*U_card:=by rw[cast_mul];ring
@@ -2709,7 +2859,7 @@ lemma Ju {N:ℕ} (hN:25000<=N) {isOdd:Bool} {M:M4} {S:Finset ℕ} (hS:S⊆pc4 N 
    c4 M*(_j (Fin k) qs1000 1+_j (Fin k) qs1000 2)+(N:R)/gf*_b (Fin k) qs1000 3:=by
   simp only[_b,_j,mul_add,← sum_add_distrib,mul_sum];refine a0 rfl fun σ _=>?_;have:1<=(_a S0 σ).card:=card_pos.mpr ⟨(σ ⟨0,a9⟩).val,aH.mpr ⟨⟨0,a9⟩,O _,rfl⟩⟩;have:min 3 (_a S0 σ).card<=3:=min_le_left _ _
   by_cases h1:(_a S0 σ).card=1 <;> [simp[S0,h1];by_cases h2:(_a S0 σ).card=2 <;>
-   [simp[S0,h2];simp[S0,show min 3 (_a S0 σ).card=3 by omega,h1,h2]]] <;> ring
+   [simp[S0,h2];simp[S0,show min 3 (_a S0 σ).card=3 by omega,h1,h2]]]
  have hdp:=Jn b3;have hc4':(c4 M:R)<=((cdiv (30*rM) N:ℕ):R)/S3*U_card:=Jp (by omega) a3.le (by linarith);have a5:(N:R)/gf<=((cdiv (30*rM) (gf*c4 M):ℕ):R)/S3*U_card:=Jp (mul_pos a4 (c4_pos M)) a3.le (by push_cast;rw[show (N:R)/gf*(gf*c4 M)=30*((c4 M:R)/30*N) by field_simp [nz a4]];linarith);have b1:=_2 a3.le (by positivity) (add_nonneg (Gu _ _) (Gu _ _)) hrM hdp.2.1;have b0:=_2 a3.le (by positivity) (add_nonneg (Qx _ _) (Qx _ _)) hc4' hdp.2.2.2.1;have a8:=_2 a3.le (by positivity) (Gu _ _) a5 hdp.2.2.1;have hsum_bd:=(sum_le_sum fun σ _=>a6 σ).trans_eq hcomb
  exact hsum_bd.trans (by
   dsimp only[gf] at *;rw[Nat.mul_comm (Q6 k)] at b0;rw[Nat.mul_comm (Qt k)] at a8
@@ -3185,10 +3335,12 @@ lemma k8 {N c d:ℕ} {val:R} (i:0 < d) (hN:0 < N)
    _=(((c*S3:ℕ):R)/d)/S3*((N:R)/2):=by rw [cast_mul];field_simp [h.ne',e.ne']
    _<=_:=by gcongr
 set_option maxHeartbeats 400000 in
-lemma k9 {m n W:ℕ} (hm:3<=m) (hmn:m<=n)
-   (hN:25000<=m*n) (hWN:10*W<=m*n) (hm2W:m+2<=W)
-   (hEw:W<=(E_wild4 (m*n)).card) (hEhi:m+3<=(E_wild4_hi (m*n)).card) :
-   Nonempty (y5 m n W):=by
+private noncomputable def k9_box : PLift (
+  ∀ {m n W:ℕ} (_hm:3<=m) (_hmn:m<=n)
+   (_hN:25000<=m*n) (_hWN:10*W<=m*n) (_hm2W:m+2<=W)
+   (_hEw:W<=(E_wild4 (m*n)).card) (_hEhi:m+3<=(E_wild4_hi (m*n)).card),
+  Nonempty (y5 m n W)) :=
+  ⟨fun {m n W} hm hmn hN hWN hm2W hEw hEhi => by
  set N:=m*n;have hm0:0 < m:=by omega
  have hmsq:m*m<=N:=Nat.mul_le_mul_left m hmn;obtain ⟨E_hi0,hEhi0_sub,h10⟩ :=
    exists_subset_card_eq (by omega:m+2<=(E_wild4_hi N).card)
@@ -3414,7 +3566,10 @@ lemma k9 {m n W:ℕ} (hm:3<=m) (hmn:m<=n)
      . exact hR10_sub (hf 9 hP9 E (by omega) F)
    . exact hf 11 hP11 E H F
  . exact ⟨R00,hR00_sub,hR00_card,hR00_ord,fun v E H F=>hf 6 hP6 E H F⟩
- . exact ⟨R10,hR10_sub,hR10_card,hR10_ord,fun v E H F=>hf 9 hP9 E H F⟩
+ . exact ⟨R10,hR10_sub,hR10_card,hR10_ord,fun v E H F=>hf 9 hP9 E H F⟩⟩
+lemma k9 {m n W:ℕ} (hm:3<=m) (hmn:m<=n)
+   (hN:25000<=m*n) (hWN:10*W<=m*n) (hm2W:m+2<=W)
+   (hEw:W<=(E_wild4 (m*n)).card) (hEhi:m+3<=(E_wild4_hi (m*n)).card) : Nonempty (y5 m n W) := @k9_box.down m n W hm hmn hN hWN hm2W hEw hEhi
 inductive ka where
  | n:ka
  | x:ℕ->ka
@@ -3597,14 +3752,16 @@ lemma ky {m n d c:ℕ} (k:m<=n) (e:d<=m*n)
    calc (m*c)*(m*c)=(m*m)*(c*c):=by ring
      _<=(m*n)*(m*n):=Nat.mul_le_mul j h
  have q:m*c<=m*n:=(by nlinarith);exact_mod_cast q
-lemma kz {d e w_num m n W:ℕ} (hm:3<=m) (hmn:m<=n)
-   (hN:25000<=m*n) (F:d<=m*n) (i:0 < d) (hsq:e=Nat.sqrt d)
-   (h:y5 m n W) (G:W=(w_num*((m*n)/2))/10000) (D:y4)
-   (I:((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d +
+private noncomputable def kz_box : PLift (
+  ∀ {d e w_num m n W:ℕ} (_hm:3<=m) (_hmn:m<=n)
+   (_hN:25000<=m*n) (_F:d<=m*n) (_i:0 < d) (_hsq:e=Nat.sqrt d)
+   (h:y5 m n W) (_G:W=(w_num*((m*n)/2))/10000) (D:y4)
+   (_I:((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d +
      (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*d)
-      else cdiv (cdiv (15*S3) e+cdiv (90*S3) d) (c4 D))) < S3) :
-   ((c4 D:R)/30*((m*n:ℕ):R)) <=
-     (kf d e w_num D:R)/S3*((U_strip4 m n h.c₁ h.c₂ h.c₃ h.c₄ D).card:R):=by
+      else cdiv (cdiv (15*S3) e+cdiv (90*S3) d) (c4 D))) < S3),
+  ((c4 D:R)/30*((m*n:ℕ):R)) <=
+     (kf d e w_num D:R)/S3*((U_strip4 m n h.c₁ h.c₂ h.c₃ h.c₄ D).card:R)) :=
+  ⟨fun {d e w_num m n W} hm hmn hN F i hsq h G D I => by
  set N:=m*n;have B:(0:R) < S3:=ko;have y:0 < m:=by omega
  have L:0 < e:=by
    have:1<=d:=i
@@ -3683,7 +3840,14 @@ lemma kz {d e w_num m n W:ℕ} (hm:3<=m) (hmn:m<=n)
  change ((c4 D:R)/30*(N:R))<=(kf d e w_num D:R)/S3*U;apply kr (by positivity) (cast_nonneg _) _ (by exact_mod_cast I);change (c4 D:R)/30*(N:R)*(1 - ((A+cdiv (30*S3) d+j:ℕ):R)/S3)<=U;rw [cast_add,cast_add,show (c4 D:R)/30*(N:R)*(1 - ((A:R)+(cdiv (30*S3) d:R)+(j:R))/S3) =
      (c4 D:R)/30*(N:R) - (A:R)/S3*((c4 D:R)/30*(N:R)) -
      (cdiv (30*S3) d:R)/S3*((c4 D:R)/30*(N:R)) - (j:R)/S3*((c4 D:R)/30*(N:R)) by ring]
- linarith
+ linarith⟩
+lemma kz {d e w_num m n W:ℕ} (hm:3<=m) (hmn:m<=n)
+   (hN:25000<=m*n) (F:d<=m*n) (i:0 < d) (hsq:e=Nat.sqrt d)
+   (h:y5 m n W) (G:W=(w_num*((m*n)/2))/10000) (D:y4)
+   (I:((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d +
+     (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*d)
+      else cdiv (cdiv (15*S3) e+cdiv (90*S3) d) (c4 D))) < S3) : ((c4 D:R)/30*((m*n:ℕ):R)) <=
+     (kf d e w_num D:R)/S3*((U_strip4 m n h.c₁ h.c₂ h.c₃ h.c₄ D).card:R) := @kz_box.down d e w_num m n W hm hmn hN F i hsq h G D I
 lemma Z00 {d N e:ℕ} {isOdd:Bool} {M:y4} {S:Finset ℕ}
    (i:d<=N) (h:0 < d) (v:S ⊆ parityClass4 N isOdd M)
    {c:R} (j:0<=c)
@@ -3769,11 +3933,12 @@ lemma Z05 {d e m n W w:ℕ} (v:m<=n) (k:d<=m*n) (j:0 < d)
      ((cdiv (cdiv (cdiv (15*S3) e+cdiv (60*S3) d) (c4 D)*w) S3:ℕ):R)/S3 *
        ((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) :=
  Z04 v k j q i D 60 u (by norm_num;exact x)
-lemma Z06 {j k m n W E:ℕ} (hm:3<=m) (hmn:m<=n)
-   (hN:25000<=m*n) (B:j<=m*n) (v:0 < j) (hsq:k=Nat.sqrt j)
+private noncomputable def Z06_box : PLift (
+  ∀ {j k m n W E:ℕ} (_hm:3<=m) (_hmn:m<=n)
+   (_hN:25000<=m*n) (_B:j<=m*n) (_v:0 < j) (_hsq:k=Nat.sqrt j)
    (i:y5 m n W) (D:y4)
-   (K:(c4 D:R)/30*((m*n:ℕ):R)<=(E:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)) :
-   let a:=stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D
+   (_K:(c4 D:R)/30*((m*n:ℕ):R)<=(E:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)),
+  let a:=stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D
    let d:=stripCut7 i.d01 i.d00 i.d10 i.d11 D
    let bU:=stripUEnd (m*n) i.c₁ i.c₂ i.c₃ i.c₄ m D
    let U7:=U_slice m n a d
@@ -3787,7 +3952,8 @@ lemma Z06 {j k m n W E:ℕ} (hm:3<=m) (hmn:m<=n)
      Un7 ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D /\
      Disjoint U7 Un7 /\
      ((u0:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(Un7.card:R)) /\
-     ((u1:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(U7.card:R)):=by
+     ((u1:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(U7.card:R))) :=
+  ⟨fun {j k m n W E} hm hmn hN B v hsq i D K => by
  set a:=stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D;set d:=stripCut7 i.d01 i.d00 i.d10 i.d11 D;set bV:=stripVEnd (m*n) i.c₁ i.c₂ i.c₃ i.c₄ D;set bU:=stripUEnd (m*n) i.c₁ i.c₂ i.c₃ i.c₄ m D;have hS3:(0:R) < S3:=ko;have J:0 < m:=by omega
  have hb:=Z01 i D;dsimp only at hb;have w:U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D=U_slice m n a bU:=by
    rcases D with ⟨⟨⟩,⟨⟩⟩ <;> rfl
@@ -3851,7 +4017,25 @@ lemma Z06 {j k m n W E:ℕ} (hm:3<=m) (hmn:m<=n)
      have h7c:((7:ℕ):R)=7:=(by norm_num);rw [h7c] at h7_lb;have h1d:=y2 h7 (cast_nonneg (U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card);have hdec:((((S3/7:ℕ):R) - cut7_1 - cdiv (30*E) j)/S3)*x =
          ((S3/7:ℕ):R)/S3*x - ((cut7_1:R)/S3*x+(cdiv (30*E) j:R)/S3*x):=by ring
      linarith
- exact ⟨hsub7,I,Z,y,A⟩
+ exact ⟨hsub7,I,Z,y,A⟩⟩
+lemma Z06 {j k m n W E:ℕ} (hm:3<=m) (hmn:m<=n)
+   (hN:25000<=m*n) (B:j<=m*n) (v:0 < j) (hsq:k=Nat.sqrt j)
+   (i:y5 m n W) (D:y4)
+   (K:(c4 D:R)/30*((m*n:ℕ):R)<=(E:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)) : let a:=stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D
+   let d:=stripCut7 i.d01 i.d00 i.d10 i.d11 D
+   let bU:=stripUEnd (m*n) i.c₁ i.c₂ i.c₃ i.c₄ m D
+   let U7:=U_slice m n a d
+   let Un7:=U_slice m n (d+m) bU
+   let f7D:=kg j E
+   let cut7_0:=cdiv (cdiv (cdiv (15*S3) k+cdiv (90*S3) j) (c4 D)*E) S3
+   let cut7_1:=cdiv (cdiv (cdiv (15*S3) k+cdiv (150*S3) j) (c4 D)*E) S3
+   let u0:=S3 - f7D - cut7_0
+   let u1:=(S3/7) - cut7_1 - cdiv (30*E) j
+   U7 ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D /\
+     Un7 ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D /\
+     Disjoint U7 Un7 /\
+     ((u0:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(Un7.card:R)) /\
+     ((u1:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(U7.card:R)) := @Z06_box.down j k m n W E hm hmn hN B v hsq i D K
 def Z07 (m n c₁ c₂ c₃ c₄:ℕ) (D:y4):Finset (Fin m × Fin n) :=
  V_slice m n (stripVStart c₁ c₂ c₃ c₄ D) (stripVEnd (m*n) c₁ c₂ c₃ c₄ D)
 def Z08 (m n c₃ c₄:ℕ) (D:y4):Finset (Fin m × Fin n) :=
@@ -3917,26 +4101,28 @@ lemma Z0d {M:y4} {N r:ℕ} {U_c:R} (hN:0 < N)
    (c:(c4 M:R)/30*(N:R)<=(r:R)/S3*U_c):(0:R) < r:=by
  have:(0:R) < (c4 M:R)/30*N:=by have:=c4_pos M;positivity
  by_contra hle;push Not at hle;rw [le_antisymm hle (cast_nonneg _),zero_div,zero_mul] at c;linarith
-lemma Z0e {i j w_num m n W rU ki k h16:ℕ}
-   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (S:i<=m*n) (L:0 < i)
-   (hsq:j=Nat.sqrt i) (d:y5 m n W)
-   (h17:W=(w_num*((m*n)/2))/10000)
-   (D:y4) (v1:D=(true,false)\/D=(true,true))
-   (hrU:(c4 D:ℝ)/30*((m*n:ℕ):ℝ)<=(rU:ℝ)/S3*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ))
-   (F:kg i (ke i w_num (if D=(true,false) then (false,false) else (true,false))) < S3)
-   (h7:(let D_left:=if D=(true,false) then (false,false) else (true,false);
+private noncomputable def Z0e_box : PLift (
+  ∀ {i j w_num m n W rU ki k h16:ℕ}
+   (_hm:3<=m) (_hmn:m<=n) (_hN:25000<=m*n) (_S:i<=m*n) (_L:0 < i)
+   (_hsq:j=Nat.sqrt i) (d:y5 m n W)
+   (_h17:W=(w_num*((m*n)/2))/10000)
+   (D:y4) (_v1:D=(true,false)\/D=(true,true))
+   (_hrU:(c4 D:ℝ)/30*((m*n:ℕ):ℝ)<=(rU:ℝ)/S3*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ))
+   (_F:kg i (ke i w_num (if D=(true,false) then (false,false) else (true,false))) < S3)
+   (_h7:(let D_left:=if D=(true,false) then (false,false) else (true,false);
      (if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) i) < S3)
-   (h3:ksList[ki]?=some k)
-   (hew:(let D_left:=if D=(true,false) then (false,false) else (true,false);
+   (_h3:ksList[ki]?=some k)
+   (_hew:(let D_left:=if D=(true,false) then (false,false) else (true,false);
      let rE_left:=ke i w_num D_left;
      let f7_left:=kg i rE_left;
      let ewE_left:=kh i j true D_left rE_left;
      let left_share:=cdiv (cdiv (cdiv (15*S3) j+cdiv (60*S3) i) (c4 D)*rU) S3;
      let lfac:=cdiv (left_share*S3) (S3 - f7_left);
-     zipWith (fun ex el=>ex+cdiv (lfac*el) S3) (kh i j true D rU) ewE_left)[ki]?=some h16) :
-   ∑ v ∈ Z07 m n d.c₁ d.c₂ d.c₃ d.c₄ D ∪ Z08 m n d.c₃ d.c₄ D,
+     zipWith (fun ex el=>ex+cdiv (lfac*el) S3) (kh i j true D rU) ewE_left)[ki]?=some h16),
+  ∑ v ∈ Z07 m n d.c₁ d.c₂ d.c₃ d.c₄ D ∪ Z08 m n d.c₃ d.c₄ D,
      (if hv:v ∈ V_set m n then W_Q (d.σ ⟨v,hv⟩).val else 0) ^ k <=
-     (h16:ℝ)/mScale*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ):=by
+     (h16:ℝ)/mScale*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ)) :=
+  ⟨fun {i j w_num m n W rU ki k h16} hm hmn hN S L hsq d h17 D v1 hrU F h7 h3 hew => by
  set N:=m*n;set D_left:y4:=if D=(true,false) then (false,false) else (true,false);set rE_left:=ke i w_num D_left;set f7_left:=kg i rE_left;set left_share:=cdiv (cdiv (cdiv (15*S3) j+cdiv (60*S3) i) (c4 D)*rU) S3;set lfac:=cdiv (left_share*S3) (S3 - f7_left);have v2:=(kq?_mem h3).1;have U:(0:ℝ) < S3:=ko;have v9:(0:ℝ) < mScale:=by norm_num [mScale]
  have hm0:0 < m:=(by omega);have hki_lt:ki < ksList.length:=by
    by_contra hge;rw [List.getElem?_eq_none (le_of_not_lt hge)] at h3;cases h3
@@ -4013,25 +4199,58 @@ lemma Z0e {i j w_num m n W rU ki k h16:ℕ}
    exact v4.trans (h8.trans (h10.trans h12))
  rcases v1 with rfl | rfl
  . obtain ⟨R,A,q,y,P⟩:=d.hR00;exact E A (by rw [q];dsimp [Z08]) y (fun v hv hm=>P v hv (mem_filter.mp hm).2.1 (mem_filter.mp hm).2.2)
- . obtain ⟨R,A,q,y,P⟩:=d.hR10;exact E A (by rw [q];dsimp [Z08]) y (fun v hv hm=>P v hv (mem_filter.mp hm).2.1 (mem_filter.mp hm).2.2)
-lemma Z0f :
-   (List.range 25).all (fun i=>(List.range 40).all (fun j =>
-     let p:=11+40*i+j
-     !decide (p<=1008) || decide (p ∈ qs1000) ||
-       (List.range 32).any (fun d=>2<=d && decide (d ∣ p) && decide (d < p))))=true:=by
- decide
+ . obtain ⟨R,A,q,y,P⟩:=d.hR10;exact E A (by rw [q];dsimp [Z08]) y (fun v hv hm=>P v hv (mem_filter.mp hm).2.1 (mem_filter.mp hm).2.2)⟩
+lemma Z0e {i j w_num m n W rU ki k h16:ℕ}
+   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (S:i<=m*n) (L:0 < i)
+   (hsq:j=Nat.sqrt i) (d:y5 m n W)
+   (h17:W=(w_num*((m*n)/2))/10000)
+   (D:y4) (v1:D=(true,false)\/D=(true,true))
+   (hrU:(c4 D:ℝ)/30*((m*n:ℕ):ℝ)<=(rU:ℝ)/S3*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ))
+   (F:kg i (ke i w_num (if D=(true,false) then (false,false) else (true,false))) < S3)
+   (h7:(let D_left:=if D=(true,false) then (false,false) else (true,false);
+     (if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) i) < S3)
+   (h3:ksList[ki]?=some k)
+   (hew:(let D_left:=if D=(true,false) then (false,false) else (true,false);
+     let rE_left:=ke i w_num D_left;
+     let f7_left:=kg i rE_left;
+     let ewE_left:=kh i j true D_left rE_left;
+     let left_share:=cdiv (cdiv (cdiv (15*S3) j+cdiv (60*S3) i) (c4 D)*rU) S3;
+     let lfac:=cdiv (left_share*S3) (S3 - f7_left);
+     zipWith (fun ex el=>ex+cdiv (lfac*el) S3) (kh i j true D rU) ewE_left)[ki]?=some h16) : ∑ v ∈ Z07 m n d.c₁ d.c₂ d.c₃ d.c₄ D ∪ Z08 m n d.c₃ d.c₄ D,
+     (if hv:v ∈ V_set m n then W_Q (d.σ ⟨v,hv⟩).val else 0) ^ k <=
+     (h16:ℝ)/mScale*((U_strip4 m n d.c₁ d.c₂ d.c₃ d.c₄ D).card:ℝ) := @Z0e_box.down i j w_num m n W rU ki k h16 hm hmn hN S L hsq d h17 D v1 hrU F h7 h3 hew
+def chkP : ℕ → ℕ → List ℕ → Bool
+ | 0, _, _ => true
+ | f+1, p, [] => ([2,3,5,7,11,13,17,19,23,29,31].any (fun d => decide (d < p) && (p % d == 0))) && chkP f (p+1) []
+ | f+1, p, q :: qs => if p == q then chkP f (p+1) qs else ([2,3,5,7,11,13,17,19,23,29,31].any (fun d => decide (d < p) && (p % d == 0))) && chkP f (p+1) (q :: qs)
+private lemma chkP_comp {p:ℕ} (hpr:Nat.Prime p) (hc:([2,3,5,7,11,13,17,19,23,29,31].any (fun d => decide (d < p) && (p % d == 0)))=true):False:=by
+ rcases List.any_eq_true.mp hc with ⟨d,hd,hcond⟩
+ simp only [Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hcond
+ have hd2:2<=d:=by simp only [List.mem_cons,List.not_mem_nil,or_false] at hd;rcases hd with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> omega
+ rcases hpr.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero hcond.2) with h|h <;> omega
+lemma chkP_sound : ∀ f p qs, chkP f p qs = true → ∀ x, p <= x → x < p + f → Nat.Prime x → x ∈ qs
+ | 0, _, _, _, _, h1, h2, _ => by omega
+ | f+1, p, [], h, x, h1, h2, hpr => by
+   dsimp only [chkP] at h;rcases Bool.and_eq_true_iff.mp h with ⟨hc,hr⟩
+   by_cases hxp:x=p
+   . exact False.elim (chkP_comp (hxp ▸ hpr) hc)
+   . exact chkP_sound f (p+1) [] hr x (by omega) (by omega) hpr
+ | f+1, p, q :: qs, h, x, h1, h2, hpr => by
+   dsimp only [chkP] at h;split_ifs at h with hpq
+   . have hpeq:p=q:=beq_iff_eq.mp hpq
+     by_cases hxp:x=p
+     . exact hxp ▸ hpeq ▸ List.mem_cons_self
+     . exact List.mem_cons_of_mem q (chkP_sound f (p+1) qs h x (by omega) (by omega) hpr)
+   . rcases Bool.and_eq_true_iff.mp h with ⟨hc,hr⟩
+     by_cases hxp:x=p
+     . exact False.elim (chkP_comp (hxp ▸ hpr) hc)
+     . exact chkP_sound f (p+1) (q :: qs) hr x (by omega) (by omega) hpr
+private noncomputable def Z0f_box : PLift (chkP 998 11 qs1000 = true) := ⟨by decide +kernel⟩
+lemma Z0f : chkP 998 11 qs1000 = true := Z0f_box.down
 lemma Z0g {p:ℕ} (i:Nat.Prime p) (h11:11<=p) :
    p ∈ qs1000.toFinset\/1009<=p:=by
  by_cases h1008:p<=1008
- . by_cases hmem:p ∈ qs1000
-   . exact Or.inl (List.mem_toFinset.mpr hmem)
-   . exfalso;have h:=all_eq_true.mp Z0f ((p - 11)/40) (List.mem_range.mpr (by omega));have e:=all_eq_true.mp h ((p - 11) % 40) (List.mem_range.mpr (by omega));have c:11+40*((p - 11)/40)+(p - 11) % 40=p:=by omega
-     dsimp only at e;rw [c] at e;simp only [Bool.or_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,decide_eq_true_eq,
-       List.any_eq_true,Bool.and_eq_true] at e
-     rcases e with (hnot | hqs) | ⟨d,_,⟨hd2,hdp⟩,hdlt⟩
-     . exact hnot h1008
-     . exact hmem hqs
-     . rcases i.eq_one_or_self_of_dvd d hdp with h | hs <;> omega
+ . exact Or.inl (List.mem_toFinset.mpr (chkP_sound 998 11 qs1000 Z0f p h11 (by omega) i))
  . exact Or.inr (by omega)
 lemma Z0h {p:ℕ} (d:Nat.Prime p) (h11:11<=p):Nat.Coprime p 30:=by
  refine d.coprime_iff_not_dvd.mpr fun e=>?_
@@ -4050,19 +4269,21 @@ lemma Z0j (d c h e:ℕ) :
 lemma Z0k (e c h i:ℕ):0<=Z0i e c h i:=by
  have d:(0:R)<=S3:=ko.le;dsimp [Z0i];exact add_nonneg (div_nonneg (cast_nonneg _) d)
    (div_nonneg (mul_nonneg (cast_nonneg _) (cast_nonneg _)) d)
-lemma Z0l {j N Q i rq k:ℕ}
-   (hNlo0:0 < j) (hNlo:j<=N) (h10:N<=Q)
-   (D:Q < 1009 ^ i) (hrq:Q < (qs1000.take (rq+1)).prod)
+private noncomputable def Z0l_box : PLift (
+  ∀ {j N Q i rq k:ℕ}
+   (_hNlo0:0 < j) (_hNlo:j<=N) (_h10:N<=Q)
+   (_D:Q < 1009 ^ i) (_hrq:Q < (qs1000.take (rq+1)).prod)
    {isOdd:Bool} {M M_other:y4} {S:Finset ℕ}
-   (hS:S ⊆ parityClass4 N isOdd M)
-   (F:!(M.1 && M_other.1) && !(M.2 && M_other.2)=true)
-   {x:ℕ} (hx1:1<=x) (hxN:x<=N)
-   (Z:x % 2=(if isOdd then 0 else 1)) (G:maskOf4 x=M_other)
-   (h7:¬ 7 ∣ x\/∀ y ∈ S,¬ 7 ∣ y)
-   {d:R} (hUc:0<=d)
-   (hrM:(c4 M:R)/30*(N:R)<=(k:R)/S3*d) :
-   ((S.filter (fun y=>¬ Nat.Coprime y x)).card:R) <=
-     ((k:R)/S3*W_Q x+Z0i j i rq k)*d:=by
+   (_hS:S ⊆ parityClass4 N isOdd M)
+   (_F:!(M.1 && M_other.1) && !(M.2 && M_other.2)=true)
+   {x:ℕ} (_hx1:1<=x) (_hxN:x<=N)
+   (_Z:x % 2=(if isOdd then 0 else 1)) (_G:maskOf4 x=M_other)
+   (_h7:¬ 7 ∣ x\/∀ y ∈ S,¬ 7 ∣ y)
+   {d:R} (_hUc:0<=d)
+   (_hrM:(c4 M:R)/30*(N:R)<=(k:R)/S3*d),
+  ((S.filter (fun y=>¬ Nat.Coprime y x)).card:R) <=
+     ((k:R)/S3*W_Q x+Z0i j i rq k)*d) :=
+  ⟨fun {j N Q i rq k} hNlo0 hNlo h10 D hrq {isOdd} {M M_other} {S} hS F {x} hx1 hxN Z G h7 {d} hUc hrM => by
  have hS3:(0:R) < S3:=ko;obtain ⟨h9,u⟩:∃ s:Finset ℕ,s=qs1000.toFinset:=⟨qs1000.toFinset,rfl⟩;let e:=h9.filter (fun q=>q ∣ x)
  let c:=x.primeFactors.filter (fun p=>1009<=p)
  have L:S.filter (fun y=>¬ Nat.Coprime y x) ⊆
@@ -4156,7 +4377,19 @@ lemma Z0l {j N Q i rq k:ℕ}
              ((e.card:R)+(c.card:R))*(((cdiv (30*k) j:ℕ):R)/S3))*d:=by ring
        linarith [P,E]
    _<=((k:R)/S3*W_Q x+Z0i j i rq k)*d:=by
-       dsimp [Z0i];exact y2 (by linarith [J,K]) hUc
+       dsimp [Z0i];exact y2 (by linarith [J,K]) hUc⟩
+lemma Z0l {j N Q i rq k:ℕ}
+   (hNlo0:0 < j) (hNlo:j<=N) (h10:N<=Q)
+   (D:Q < 1009 ^ i) (hrq:Q < (qs1000.take (rq+1)).prod)
+   {isOdd:Bool} {M M_other:y4} {S:Finset ℕ}
+   (hS:S ⊆ parityClass4 N isOdd M)
+   (F:!(M.1 && M_other.1) && !(M.2 && M_other.2)=true)
+   {x:ℕ} (hx1:1<=x) (hxN:x<=N)
+   (Z:x % 2=(if isOdd then 0 else 1)) (G:maskOf4 x=M_other)
+   (h7:¬ 7 ∣ x\/∀ y ∈ S,¬ 7 ∣ y)
+   {d:R} (hUc:0<=d)
+   (hrM:(c4 M:R)/30*(N:R)<=(k:R)/S3*d) : ((S.filter (fun y=>¬ Nat.Coprime y x)).card:R) <=
+     ((k:R)/S3*W_Q x+Z0i j i rq k)*d := @Z0l_box.down j N Q i rq k hNlo0 hNlo h10 D hrq isOdd M M_other S hS F x hx1 hxN Z G h7 d hUc hrM
 lemma Z0m {e m n W H:ℕ} (hN:25000<=m*n) (k:e<=m*n) (i:0 < e)
    (L:y5 m n W) (A:y4) (D:y4) (u:D=(false,true)\/D=(false,false))
    {d:Finset ℕ}
@@ -4300,19 +4533,19 @@ lemma Z0u {m n c₁ c₂:ℕ} {D:y4} (h:¬ (D=(false,true)\/D=(false,false))) :
  rcases D with ⟨⟨⟩,⟨⟩⟩ <;> first | exact absurd (.inl rfl) h | exact absurd (.inr rfl) h | rfl
 set_option maxHeartbeats 800000 in
 open Classical in
-lemma Z0v {j K N_hi w_num B rq m n W:ℕ}
-   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (h9:j<=m*n) (hNhi:m*n<=N_hi)
-   (Y:0 < j) (hsq:K=Nat.sqrt j)
-   (hr_tail:N_hi < 1009 ^ B) (hrq:N_hi < (qs1000.take (rq+1)).prod)
+private noncomputable def Z0v_box : PLift (
+  ∀ {j K N_hi w_num B rq m n W:ℕ}
+   (_hm:3<=m) (_hmn:m<=n) (_hN:25000<=m*n) (_h9:j<=m*n) (_hNhi:m*n<=N_hi)
+   (_Y:0 < j) (_hsq:K=Nat.sqrt j)
+   (_hr_tail:N_hi < 1009 ^ B) (_hrq:N_hi < (qs1000.take (rq+1)).prod)
    (i:y5 m n W) (h6:Finset ℕ)
-   (hO_sub:h6 ⊆ O_wild4 (m*n)) (hO_card:h6.card=W)
-   (v5:W=(w_num*((m*n)/2))/10000)
-   (A D:y4) (hcomp:compatible4 A D=true)
+   (_hO_sub:h6 ⊆ O_wild4 (m*n)) (_hO_card:h6.card=W)
+   (_v5:W=(w_num*((m*n)/2))/10000)
+   (A D:y4) (_hcomp:compatible4 A D=true)
    (baseCov:List (ℕ × ℕ))
-   (hbaseCov:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
+   (_hbaseCov:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
      130000000<=tc/\d_cov=exactCoverR3 N_hi tc (cdiv (30*S3) j))
-   (h12 :
-     ((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j) < S3 /\
+   (_h12:((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j) < S3 /\
      ((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j +
        (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*j)
         else cdiv (cdiv (15*S3) K+cdiv (90*S3) j) (c4 D))) < S3 /\
@@ -4320,29 +4553,30 @@ lemma Z0v {j K N_hi w_num B rq m n W:ℕ}
        let D_left:=if D=(true,false) then (false,false) else (true,false)
        kg j (ke j w_num D_left) < S3 /\
        ((if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j) < S3))
-   {d:Finset ℕ} (h16:d ⊆ O'_class4 (m*n) h6 A)
-   {F:Finset (Fin m × Fin n)} (v6:F ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D)
+   {d:Finset ℕ} (_h16:d ⊆ O'_class4 (m*n) h6 A)
+   {F:Finset (Fin m × Fin n)} (_v6:F ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D)
    (q:Bool)
-   (v4:q=true->D.1=true)
-   (hnbr_X:∀ u ∈ F,∀ v,v ∈ V_set m n->gridAdj m n u v ->
+   (_v4:q=true->D.1=true)
+   (_hnbr_X:∀ u ∈ F,∀ v,v ∈ V_set m n->gridAdj m n u v ->
      v ∈ Z07 m n i.c₁ i.c₂ i.c₃ i.c₄ D\/v ∈ Z09 m n i.c₁ i.c₂ D \/
        (q=true/\v ∈ Z08 m n i.c₃ i.c₄ D))
-   (hnbr_Y:∀ u ∈ F \ (if q=true then
+   (_hnbr_Y:∀ u ∈ F \ (if q=true then
        U_slice m n (stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D) (stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D+m)
      else ∅),∀ v,v ∈ V_set m n->gridAdj m n u v ->
        v ∈ Z07 m n i.c₁ i.c₂ i.c₃ i.c₄ D\/v ∈ Z09 m n i.c₁ i.c₂ D)
-   (h7_safe:(∀ y ∈ d,¬ 7 ∣ y) \/
+   (_h7_safe:(∀ y ∈ d,¬ 7 ∣ y) \/
      (∀ u ∈ F,∀ v,(hv:v ∈ V_set m n)->gridAdj m n u v->¬ 7 ∣ (i.σ ⟨v,hv⟩).val))
    {w cap:ℕ}
-   (v9:(w:R)/S3*((O'_class4 (m*n) h6 A).card:R)<=(d.card:R))
-   (hcap:(cap:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(F.card:R))
-   (p:kj) (hp:p=kk j K w_num B rq baseCov A D)
-   (hc:ka) :
-   let eY_use:=if q=true then p.eY7 else p.eY
+   (_v9:(w:R)/S3*((O'_class4 (m*n) h6 A).card:R)<=(d.card:R))
+   (_hcap:(cap:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(F.card:R))
+   (p:kj) (_hp:p=kk j K w_num B rq baseCov A D)
+   (hc:ka),
+  let eY_use:=if q=true then p.eY7 else p.eY
    let ewX_use:=if q=true then p.ewXLeft else p.ewXPlain
    ((kl w p.rO p.rU p.eX eY_use ewX_use p.ewY p.baseCov cap hc:R)/S3) *
        ((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) <=
-     ((nbrSet i.σ d ∩ F).card:R):=by
+     ((nbrSet i.σ d ∩ F).card:R)) :=
+  ⟨fun {j K N_hi w_num B rq m n W} hm hmn hN h9 hNhi Y hsq hr_tail hrq i h6 hO_sub hO_card v5 A D hcomp baseCov hbaseCov h12 {d} h16 {F} v6 q v4 hnbr_X hnbr_Y h7_safe {w cap} v9 hcap p hp hc => by
  have hp_rO:p.rO=kd j w_num A:=hp ▸ rfl;have v2:p.rU=kf j K w_num D:=hp ▸ rfl;have hp_eX:p.eX=(kk j K w_num B rq baseCov A D).eX:=hp ▸ rfl;have hp_eY:p.eY=(kk j K w_num B rq baseCov A D).eY:=hp ▸ rfl;have hp_eY7:p.eY7=(kk j K w_num B rq baseCov A D).eY7:=hp ▸ rfl;have v7:p.ewXPlain=kh j K true D (kf j K w_num D):=hp ▸ rfl;have hp_ewXLeft:p.ewXLeft=(kk j K w_num B rq baseCov A D).ewXLeft:=hp ▸ rfl;have hp_ewY:p.ewY=kh j K false A (kd j w_num A):=hp ▸ rfl;have hp_baseCov:p.baseCov=baseCov:=hp ▸ rfl;clear hp;set N:=m*n;set eY_use:=if q=true then p.eY7 else p.eY;set ewX_use:=if q=true then p.ewXLeft else p.ewXPlain
  set h5:=((O'_class4 N h6 A).card:R);set U_c:=((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R);let wV:Fin m × Fin n->R:=fun v=>if hv:v ∈ V_set m n then W_Q (i.σ ⟨v,hv⟩).val else 0
  have hwV_nn:∀ v,0<=wV v:=fun v=>by by_cases hv:v ∈ V_set m n <;> simp [wV,hv,Z0a]
@@ -4656,21 +4890,64 @@ lemma Z0v {j K N_hi w_num B rq m n W:ℕ}
        linarith [mul_lt_mul_of_pos_right (div_lt_div_of_pos_right hcd_r v1) h15])
    have hrem_pos:0 < (d.filter (fun y=>¬ (tc:R)/S3<=W_Q y)).card:=by
      have hsp:=Z02 d (fun y=>(tc:R)/S3<=W_Q y);omega
-   obtain ⟨y₀,hy₀_f⟩:=card_pos.mp hrem_pos;rcases mem_filter.mp hy₀_f with ⟨hy₀,hy₀_lt⟩;have hres:=h10 hy₀ (le_of_lt (not_le.mp hy₀_lt));dsimp only [val];rw [cast_add];exact hres
+   obtain ⟨y₀,hy₀_f⟩:=card_pos.mp hrem_pos;rcases mem_filter.mp hy₀_f with ⟨hy₀,hy₀_lt⟩;have hres:=h10 hy₀ (le_of_lt (not_le.mp hy₀_lt));dsimp only [val];rw [cast_add];exact hres⟩
 open Classical in
-lemma Z0w {d j h13 w_num Q rq m n W:ℕ}
-   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (Y:d<=m*n) (hNhi:m*n<=h13)
-   (J:0 < d) (hsq:j=Nat.sqrt d)
-   (h5:h13 < 1009 ^ Q) (hrq:h13 < (qs1000.take (rq+1)).prod)
-   (i:y5 m n W) (x:Finset ℕ)
-   (h4:x ⊆ O_wild4 (m*n)) (S:x.card=W)
-   (I:W=(w_num*((m*n)/2))/10000)
+lemma Z0v {j K N_hi w_num B rq m n W:ℕ}
+   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (h9:j<=m*n) (hNhi:m*n<=N_hi)
+   (Y:0 < j) (hsq:K=Nat.sqrt j)
+   (hr_tail:N_hi < 1009 ^ B) (hrq:N_hi < (qs1000.take (rq+1)).prod)
+   (i:y5 m n W) (h6:Finset ℕ)
+   (hO_sub:h6 ⊆ O_wild4 (m*n)) (hO_card:h6.card=W)
+   (v5:W=(w_num*((m*n)/2))/10000)
    (A D:y4) (hcomp:compatible4 A D=true)
    (baseCov:List (ℕ × ℕ))
-   (h3:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
+   (hbaseCov:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
+     130000000<=tc/\d_cov=exactCoverR3 N_hi tc (cdiv (30*S3) j))
+   (h12 :
+     ((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j) < S3 /\
+     ((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j +
+       (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*j)
+        else cdiv (cdiv (15*S3) K+cdiv (90*S3) j) (c4 D))) < S3 /\
+     (D.1=true ->
+       let D_left:=if D=(true,false) then (false,false) else (true,false)
+       kg j (ke j w_num D_left) < S3 /\
+       ((if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) j) < S3))
+   {d:Finset ℕ} (h16:d ⊆ O'_class4 (m*n) h6 A)
+   {F:Finset (Fin m × Fin n)} (v6:F ⊆ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D)
+   (q:Bool)
+   (v4:q=true->D.1=true)
+   (hnbr_X:∀ u ∈ F,∀ v,v ∈ V_set m n->gridAdj m n u v ->
+     v ∈ Z07 m n i.c₁ i.c₂ i.c₃ i.c₄ D\/v ∈ Z09 m n i.c₁ i.c₂ D \/
+       (q=true/\v ∈ Z08 m n i.c₃ i.c₄ D))
+   (hnbr_Y:∀ u ∈ F \ (if q=true then
+       U_slice m n (stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D) (stripVStart i.c₁ i.c₂ i.c₃ i.c₄ D+m)
+     else ∅),∀ v,v ∈ V_set m n->gridAdj m n u v ->
+       v ∈ Z07 m n i.c₁ i.c₂ i.c₃ i.c₄ D\/v ∈ Z09 m n i.c₁ i.c₂ D)
+   (h7_safe:(∀ y ∈ d,¬ 7 ∣ y) \/
+     (∀ u ∈ F,∀ v,(hv:v ∈ V_set m n)->gridAdj m n u v->¬ 7 ∣ (i.σ ⟨v,hv⟩).val))
+   {w cap:ℕ}
+   (v9:(w:R)/S3*((O'_class4 (m*n) h6 A).card:R)<=(d.card:R))
+   (hcap:(cap:R)/S3*((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)<=(F.card:R))
+   (p:kj) (hp:p=kk j K w_num B rq baseCov A D)
+   (hc:ka) : let eY_use:=if q=true then p.eY7 else p.eY
+   let ewX_use:=if q=true then p.ewXLeft else p.ewXPlain
+   ((kl w p.rO p.rU p.eX eY_use ewX_use p.ewY p.baseCov cap hc:R)/S3) *
+       ((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) <=
+     ((nbrSet i.σ d ∩ F).card:R) := @Z0v_box.down j K N_hi w_num B rq m n W hm hmn hN h9 hNhi Y hsq hr_tail hrq i h6 hO_sub hO_card v5 A D hcomp baseCov hbaseCov h12 d h16 F v6 q v4 hnbr_X hnbr_Y h7_safe w cap v9 hcap p hp hc
+open Classical in
+private noncomputable def Z0w_box : PLift (
+  ∀ {d j h13 w_num Q rq m n W:ℕ}
+   (_hm:3<=m) (_hmn:m<=n) (_hN:25000<=m*n) (_Y:d<=m*n) (_hNhi:m*n<=h13)
+   (_J:0 < d) (_hsq:j=Nat.sqrt d)
+   (_h5:h13 < 1009 ^ Q) (_hrq:h13 < (qs1000.take (rq+1)).prod)
+   (i:y5 m n W) (x:Finset ℕ)
+   (_h4:x ⊆ O_wild4 (m*n)) (_S:x.card=W)
+   (_I:W=(w_num*((m*n)/2))/10000)
+   (A D:y4) (_hcomp:compatible4 A D=true)
+   (baseCov:List (ℕ × ℕ))
+   (_h3:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
      130000000<=tc/\d_cov=exactCoverR3 h13 tc (cdiv (30*S3) d))
-   (H :
-     ((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d) < S3 /\
+   (_H:((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d) < S3 /\
      ((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d +
        (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*d)
         else cdiv (cdiv (15*S3) j+cdiv (90*S3) d) (c4 D))) < S3 /\
@@ -4679,11 +4956,12 @@ lemma Z0w {d j h13 w_num Q rq m n W:ℕ}
        kg d (ke d w_num D_left) < S3 /\
        ((if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d) < S3))
    {F:ℕ} {knots:List kb}
-   (hchk:kn (kk d j w_num Q rq baseCov A D) F knots=true)
-   (e:Finset ℕ) (P:e ⊆ O'_class4 (m*n) x A) :
-   ((e.card:R)/((O'_class4 (m*n) x A).card:R) - (F:R)/S3) *
+   (_hchk:kn (kk d j w_num Q rq baseCov A D) F knots=true)
+   (e:Finset ℕ) (_P:e ⊆ O'_class4 (m*n) x A),
+  ((e.card:R)/((O'_class4 (m*n) x A).card:R) - (F:R)/S3) *
        ((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) <=
-     ((nbrSet i.σ e ∩ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R):=by
+     ((nbrSet i.σ e ∩ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R)) :=
+  ⟨fun {d j h13 w_num Q rq m n W} hm hmn hN Y hNhi J hsq h5 hrq i x h4 S I A D hcomp baseCov h3 H {F} {knots} hchk e P => by
  generalize hp:kk d j w_num Q rq baseCov A D=p at hchk;have w:p=kk d j w_num Q rq baseCov A D:=hp.symm;have hp_rO:p.rO=kd d w_num A:=congrArg kj.rO w;have hp_rU:p.rU=kf d j w_num D:=congrArg kj.rU w;have hp_f7A:p.f7A=kg d (kd d w_num A):=congrArg kj.f7A w;have hp_u0:p.u0=S3 - kg d (kf d j w_num D) -
      cdiv (cdiv (cdiv (15*S3) j+cdiv (90*S3) d) (c4 D)*kf d j w_num D) S3 :=
    congrArg kj.u0 w
@@ -4787,7 +5065,33 @@ lemma Z0w {d j h13 w_num Q rq m n W:ℕ}
            exact hG (le_of_lt ((mul_lt_mul_of_pos_right h2 hUc_pos).trans_le h7))
    rcases hfold knots F hinit with hg | ⟨hlt,_⟩
    . exact hg
-   . exfalso;omega
+   . exfalso;omega⟩
+open Classical in
+lemma Z0w {d j h13 w_num Q rq m n W:ℕ}
+   (hm:3<=m) (hmn:m<=n) (hN:25000<=m*n) (Y:d<=m*n) (hNhi:m*n<=h13)
+   (J:0 < d) (hsq:j=Nat.sqrt d)
+   (h5:h13 < 1009 ^ Q) (hrq:h13 < (qs1000.take (rq+1)).prod)
+   (i:y5 m n W) (x:Finset ℕ)
+   (h4:x ⊆ O_wild4 (m*n)) (S:x.card=W)
+   (I:W=(w_num*((m*n)/2))/10000)
+   (A D:y4) (hcomp:compatible4 A D=true)
+   (baseCov:List (ℕ × ℕ))
+   (h3:∀ (idx:ℕ) tc d_cov,baseCov[idx]?=some (tc,d_cov) ->
+     130000000<=tc/\d_cov=exactCoverR3 h13 tc (cdiv (30*S3) d))
+   (H :
+     ((if A=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d) < S3 /\
+     ((if D=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d +
+       (if D=(false,true)\/D=(true,true) then cdiv (60*S3) (c4 D*d)
+        else cdiv (cdiv (15*S3) j+cdiv (90*S3) d) (c4 D))) < S3 /\
+     (D.1=true ->
+       let D_left:=if D=(true,false) then (false,false) else (true,false)
+       kg d (ke d w_num D_left) < S3 /\
+       ((if D_left=(false,false) then cdiv (15*((w_num*S3)/10000)) 8 else 0)+cdiv (30*S3) d) < S3))
+   {F:ℕ} {knots:List kb}
+   (hchk:kn (kk d j w_num Q rq baseCov A D) F knots=true)
+   (e:Finset ℕ) (P:e ⊆ O'_class4 (m*n) x A) : ((e.card:R)/((O'_class4 (m*n) x A).card:R) - (F:R)/S3) *
+       ((U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) <=
+     ((nbrSet i.σ e ∩ U_strip4 m n i.c₁ i.c₂ i.c₃ i.c₄ D).card:R) := @Z0w_box.down d j h13 w_num Q rq m n W hm hmn hN Y hNhi J hsq h5 hrq i x h4 S I A D hcomp baseCov h3 H F knots hchk e P
 structure Z0x where
  N_lo:ℕ
  sq_lo:ℕ
@@ -4906,19 +5210,21 @@ noncomputable def Z15 (i h q k u c d e j:ℕ) (A D:y4):R :=
  | (false,true),(true,false)=>(e:R)/S3
  | (true,true),(false,false)=>(j:R)/S3
  | _,_=>0
-lemma Z16 {d c w_num m n I H S K L P F E J:ℕ}
-   (v8:m<=n) (v9:d<=m*n) (Q:0 < d) (q:0 < c)
-   (B:c*c<=d) (x:w_num<=1999)
-   (G:15*((w_num*S3)/10000)<=3*S3) (v7:I<=S3)
-   (k:cdiv ((3*S3 - 15*((w_num*S3)/10000))*I) (15*S3) +
+private noncomputable def Z16_box : PLift (
+  ∀ {d c w_num m n I H S K L P F E J:ℕ}
+   (_v8:m<=n) (_v9:d<=m*n) (_Q:0 < d) (_q:0 < c)
+   (_B:c*c<=d) (_x:w_num<=1999)
+   (_G:15*((w_num*S3)/10000)<=3*S3) (_v7:I<=S3)
+   (_k:cdiv ((3*S3 - 15*((w_num*S3)/10000))*I) (15*S3) +
      cdiv (3*H) 15+cdiv S 15+cdiv K 15 +
      cdiv (3*L) 15+cdiv P 15 +
      cdiv F 15+cdiv E 15+cdiv J 15 +
-     cdiv (4*S3) c+cdiv (104*S3) d<=(w_num*S3)/10000) :
-   (∑ A:y4,∑ D:y4,
+     cdiv (4*S3) c+cdiv (104*S3) d<=(w_num*S3)/10000),
+  (∑ A:y4,∑ D:y4,
        if compatible4 A D=true then
          Z15 I H S K L P F E J A D*M_tilde4 (m*n) ((w_num*((m*n)/2))/10000) A D
-       else 0)+2*(m:R)+48<=(((w_num*((m*n)/2))/10000:ℕ):R):=by
+       else 0)+2*(m:R)+48<=(((w_num*((m*n)/2))/10000:ℕ):R)) :=
+  ⟨fun {d c w_num m n I H S K L P F E J} v8 v9 Q q B x G v7 k => by
  set N:=m*n;set W:=(w_num*(N/2))/10000;set j:=(w_num*S3)/10000;have h9:(0:R) < S3:=ko;have v:((j:R)/S3)*((N:R)/2) - 2<=(W:R):=by
    have h1:(j:R)/S3<=(w_num:R)/10000:=by
      rw [div_le_div_iff₀ h9 (by norm_num)];exact_mod_cast div_mul_le_self (w_num*S3) 10000
@@ -4976,13 +5282,27 @@ lemma Z16 {d c w_num m n I H S K L P F E J:ℕ}
      ((cdiv E 15:ℕ):R)/S3*((N:R)/2) +
      ((cdiv J 15:ℕ):R)/S3*((N:R)/2)+2:=by
    dsimp only [Z15];rw [h];linarith only [v4,ht1,Z,T,v6,U,h8,Y,v5]
- linarith only [u,y,v2,i,v]
+ linarith only [u,y,v2,i,v]⟩
+lemma Z16 {d c w_num m n I H S K L P F E J:ℕ}
+   (v8:m<=n) (v9:d<=m*n) (Q:0 < d) (q:0 < c)
+   (B:c*c<=d) (x:w_num<=1999)
+   (G:15*((w_num*S3)/10000)<=3*S3) (v7:I<=S3)
+   (k:cdiv ((3*S3 - 15*((w_num*S3)/10000))*I) (15*S3) +
+     cdiv (3*H) 15+cdiv S 15+cdiv K 15 +
+     cdiv (3*L) 15+cdiv P 15 +
+     cdiv F 15+cdiv E 15+cdiv J 15 +
+     cdiv (4*S3) c+cdiv (104*S3) d<=(w_num*S3)/10000) : (∑ A:y4,∑ D:y4,
+       if compatible4 A D=true then
+         Z15 I H S K L P F E J A D*M_tilde4 (m*n) ((w_num*((m*n)/2))/10000) A D
+       else 0)+2*(m:R)+48<=(((w_num*((m*n)/2))/10000:ℕ):R) := @Z16_box.down d c w_num m n I H S K L P F E J v8 v9 Q q B x G v7 k
 set_option maxHeartbeats 800000 in
 open Classical in
-lemma Z17 (r:Z0x) (u:Z11 r=true)
-   {m n:ℕ} (hm:3<=m) (h1:m<=n) (hlo:r.N_lo<=m*n) (hhi:m*n<=r.N_hi) :
-   ∃ f:Fin m × Fin n ≃ Fin (m*n),
-     ∀ p q:Fin m × Fin n,gridAdj m n p q->Nat.Coprime ((f p:ℕ)+1) ((f q:ℕ)+1):=by
+private noncomputable def Z17_box : PLift (
+  ∀ (r:Z0x) (_u:Z11 r=true)
+   {m n:ℕ} (_hm:3<=m) (_h1:m<=n) (_hlo:r.N_lo<=m*n) (_hhi:m*n<=r.N_hi),
+  ∃ f:Fin m × Fin n ≃ Fin (m*n),
+     ∀ p q:Fin m × Fin n,gridAdj m n p q->Nat.Coprime ((f p:ℕ)+1) ((f q:ℕ)+1)) :=
+  ⟨fun r u {m n} hm h1 hlo hhi => by
  dsimp only [Z11] at u;have ⟨p0,p1,p2,p3,p4,p5,p6,p7,p8,hps⟩ :
      ∃ p0 p1 p2 p3 p4 p5 p6 p7 p8,r.pairs=[p0,p1,p2,p3,p4,p5,p6,p7,p8]:=by
    match h:r.pairs with
@@ -5035,7 +5355,11 @@ lemma Z17 (r:Z0x) (u:Z11 r=true)
    (i.hV_strip_card (false,true)) i.hVsafe_card
    (i.hV_strip_card (false,false)) (i.hV_strip_card (true,false)) (i.hV_strip_card (true,true))
    i.σ i.hV_safe ε hε_bounds U Q
- exact grid_labeling_of_hall i.σ hHall
+ exact grid_labeling_of_hall i.σ hHall⟩
+open Classical in
+lemma Z17 (r:Z0x) (u:Z11 r=true)
+   {m n:ℕ} (hm:3<=m) (h1:m<=n) (hlo:r.N_lo<=m*n) (hhi:m*n<=r.N_hi) : ∃ f:Fin m × Fin n ≃ Fin (m*n),
+     ∀ p q:Fin m × Fin n,gridAdj m n p q->Nat.Coprime ((f p:ℕ)+1) ((f q:ℕ)+1) := @Z17_box.down r u m n hm h1 hlo hhi
 def Z18:ℕ->ℕ->List kb->List kb
  | 0,_,a=>a
  | f+1,n,a =>
@@ -5066,21 +5390,36 @@ private def r12 : Z0x := ⟨4294967296, 65536, 185363, 17592186044416, 232, 344,
 private def r13 : Z0x := ⟨17592186044416, 4194304, 11863283, 1152921504606846976, 169, 472, 345, 312, 480, 353, 7, 12, [], [(11663907,dK 0xbf199ae55becffe455bc6f5de55af0203d458ba6d54356651b3f05635ca090621224252525252),(11290217,dK 0xbfe123455a017ed94571c3c0815690c2b71611224252525252),(11290217,dK 0xbfe123455a017eef4571c3c3e15690c3111611224252525252),(11252085,dK 0xbff5ea455a0598024572027f3156937d911611224252525252),(11290217,dK 0xbf1bc5655bee358e55bcfa57755b13e821558e75a5235677cbb20561ec9a10621225252),(8285438,dK 0xc6a532e55c61f92955c0817ce55a35532f45746498d15697148216212252525252),(11290217,dK 0xbf1bc5655bee358e55bcfa57755b13e821558e75a5235677cbb20561ec9a10621225252),(8285438,dK 0xc6a532e55c61f91755c08171055a35509d4574646bd15697125316212252525252),(11290217,dK 0xbf1bc5655bee358e55bcfa57755b13e821558e75a5235677cbb20561ec9a10621225252)]⟩
 private def r14 : Z0x := ⟨1152921504606846976, 1073741824, 3037000499, 18889465931478580854784, 136, 584, 473, 440, 592, 481, 8, 14, [], [(11297843,dK 0xbfa063355bf4c04255bc8684b55ad0957b458797a392582aca5a265e6c3e20621224252525252),(11008042,dK 0xc03ffe155a42324645769178a156cd541d1611224252525252),(11008042,dK 0xc03ffe155a42324b457691792156cd54241611224252525252),(11008042,dK 0xc03ffe155a42324e457691796156cd54281611224252525252),(11008042,dK 0xbfa174955bf54bb355bcbadb255adafa344587e15d625812a705260102325252),(8575239,dK 0xc5b51b655c5496c855c0cbc6855a78d158457a2dd32256e8f1af16112242525252),(11008042,dK 0xbfa174955bf54bb355bcbadb255adafa344587e15d625812a705260102325252),(8575239,dK 0xc5b51b655c5496b655c0cbbac55a78ce63457a2da63256e8ef4e16112242525252),(11008042,dK 0xbfa174955bf54bb355bcbadb255adafa344587e15d625812a705260102325252)]⟩
 private def r15 : Z0x := ⟨18889465931478580854784, 137438953472, 388736063996, 19342813113834066795298816, 120, 664, 585, 552, 672, 593, 9, 16, [], [(11366481,dK 0xbf6875455bf2f0de55bd44dec55b1a4283558f7448535692515f1565a93e00611224252525252),(11114811,dK 0xbff1caa55a6380134579e91a2157023c861611124252525252),(11114811,dK 0xbff1caa55a6380174579e91a8157023c8c1611124252525252),(11114811,dK 0xbff1caa55a6380144579e91a4157023c881611124252525252),(11114811,dK 0xbf664cf55bf17edd55bc79b5a55ad797354587f5f212581c1f45260121325252),(8910798,dK 0xc4c2d7555c4583c655c0110ef55a819839457b8e75625708653716112242525252),(11114811,dK 0xbf664cf55bf17edd55bc79b5a55ad797354587f5f212581c1f45260121325252),(8910798,dK 0xc4c2d7555c4583bb55c01107f55a81966b457b8e5862570863911611224252525252),(11114811,dK 0xbf664cf55bf17edd55bc79b5a55ad797354587f5f212581c1f45260121325252)]⟩
-private lemma r1_ok : Z11 r1 = true := by decide +kernel
-private lemma r2_ok : Z11 r2 = true := by decide +kernel
-private lemma r3_ok : Z11 r3 = true := by decide +kernel
-private lemma r4_ok : Z11 r4 = true := by decide +kernel
-private lemma r5_ok : Z11 r5 = true := by decide +kernel
-private lemma r6_ok : Z11 r6 = true := by decide +kernel
-private lemma r7_ok : Z11 r7 = true := by decide +kernel
-private lemma r8_ok : Z11 r8 = true := by decide +kernel
-private lemma r9_ok : Z11 r9 = true := by decide +kernel
-private lemma r10_ok : Z11 r10 = true := by decide +kernel
-private lemma r11_ok : Z11 r11 = true := by decide +kernel
-private lemma r12_ok : Z11 r12 = true := by decide +kernel
-private lemma r13_ok : Z11 r13 = true := by decide +kernel
-private lemma r14_ok : Z11 r14 = true := by decide +kernel
-private lemma r15_ok : Z11 r15 = true := by decide +kernel
+private noncomputable def r1_ok_box : PLift (Z11 r1 = true) := ⟨by decide +kernel⟩
+private lemma r1_ok : Z11 r1 = true := r1_ok_box.down
+private noncomputable def r2_ok_box : PLift (Z11 r2 = true) := ⟨by decide +kernel⟩
+private lemma r2_ok : Z11 r2 = true := r2_ok_box.down
+private noncomputable def r3_ok_box : PLift (Z11 r3 = true) := ⟨by decide +kernel⟩
+private lemma r3_ok : Z11 r3 = true := r3_ok_box.down
+private noncomputable def r4_ok_box : PLift (Z11 r4 = true) := ⟨by decide +kernel⟩
+private lemma r4_ok : Z11 r4 = true := r4_ok_box.down
+private noncomputable def r5_ok_box : PLift (Z11 r5 = true) := ⟨by decide +kernel⟩
+private lemma r5_ok : Z11 r5 = true := r5_ok_box.down
+private noncomputable def r6_ok_box : PLift (Z11 r6 = true) := ⟨by decide +kernel⟩
+private lemma r6_ok : Z11 r6 = true := r6_ok_box.down
+private noncomputable def r7_ok_box : PLift (Z11 r7 = true) := ⟨by decide +kernel⟩
+private lemma r7_ok : Z11 r7 = true := r7_ok_box.down
+private noncomputable def r8_ok_box : PLift (Z11 r8 = true) := ⟨by decide +kernel⟩
+private lemma r8_ok : Z11 r8 = true := r8_ok_box.down
+private noncomputable def r9_ok_box : PLift (Z11 r9 = true) := ⟨by decide +kernel⟩
+private lemma r9_ok : Z11 r9 = true := r9_ok_box.down
+private noncomputable def r10_ok_box : PLift (Z11 r10 = true) := ⟨by decide +kernel⟩
+private lemma r10_ok : Z11 r10 = true := r10_ok_box.down
+private noncomputable def r11_ok_box : PLift (Z11 r11 = true) := ⟨by decide +kernel⟩
+private lemma r11_ok : Z11 r11 = true := r11_ok_box.down
+private noncomputable def r12_ok_box : PLift (Z11 r12 = true) := ⟨by decide +kernel⟩
+private lemma r12_ok : Z11 r12 = true := r12_ok_box.down
+private noncomputable def r13_ok_box : PLift (Z11 r13 = true) := ⟨by decide +kernel⟩
+private lemma r13_ok : Z11 r13 = true := r13_ok_box.down
+private noncomputable def r14_ok_box : PLift (Z11 r14 = true) := ⟨by decide +kernel⟩
+private lemma r14_ok : Z11 r14 = true := r14_ok_box.down
+private noncomputable def r15_ok_box : PLift (Z11 r15 = true) := ⟨by decide +kernel⟩
+private lemma r15_ok : Z11 r15 = true := r15_ok_box.down
 
 theorem tier3_main {m n : ℕ} (hm : 3 <= m) (hmn : m <= n)
     (hlo : 25000 <= m * n) (hhi : m * n <= 19342813113834066795298816) :
@@ -5388,7 +5727,7 @@ def a8 (A D:zA):Bool:=!(A.1 && D.1) && !(A.2.1 && D.2.1) && !(A.2.2 && D.2.2)
 lemma aM (D:zA):a8 f3 D=true:=by
  rcases D with ⟨a,b,c⟩;cases a <;> cases b <;> cases c <;> decide
 lemma xx {x y:ℕ} (F:0<x) (E:x%2=1\/y%2=1) (hk:a8 (zH x) (zH y)=true):Co x y<->∀ q∈pF (x),¬ q ∣ y:=⟨λ j q D f=>(pM (l.mp D).1).not_dvd_one (j ▸ Nat.dvd_gcd (dvd_of_mem_primeFactors (l.mp D).1) f),λ i=>by{by_contra b;obtain ⟨p,w,s,r⟩:=Nat.Prime.not_coprime_iff_dvd.mp b;have A:11<=p:=by{by_contra hlt;have c:p<=10:=by{omega};simp only[a8,zH,Bool.and_eq_true,Bool.not_eq_true'] at hk;interval_cases p <;> first | exact absurd w (by decide) | (rcases E with h | h <;> omega) | simp[s,r] at hk};exact i p (l.mpr ⟨mem_primeFactors.mpr ⟨w,s,F.ne'⟩,A⟩) r}⟩
-lemma b6 {N y e:ℕ} (B:y∈oL N) (he:e∈eL N) (k:a8 (zH y) (zH e)=true):Co y e<->∀ q∈pF (y),¬ q ∣ e:=
+lemma b6 {N y e:ℕ} (B:y∈oL N) (_he:e∈eL N) (k:a8 (zH y) (zH e)=true):Co y e<->∀ q∈pF (y),¬ q ∣ e:=
  xx (mO.mp B).1 (Or.inl (mO.mp B).2.2) k
 lemma wT {A D:zA}:a8 A D=true->a8 D A=true:=by rcases A with ⟨a,b,c⟩;rcases D with ⟨d,e,f⟩;revert a b c d e f;decide
 lemma aW {N y e:ℕ} (D:y∈oL N) (he:e∈eL N) (k:a8 (zH y) (zH e)=true):Co y e<->∀ q∈pF (e),¬ q ∣ y:=
@@ -5400,7 +5739,7 @@ lemma c5 (N q b:ℕ) (F:0<q) (hb:b<q):|(((Icc 1 N).filter (λ x=>x%q=b)).card:R)
  have v:=nP F;have c:(N:R)/(q:R)-1<((N/q:ℕ):R):=by{rw[sub_lt_iff_lt_add,y_ v];have:=div_add_mod N q;have:=mod_lt N F;exact_mod_cast (by nlinarith:N<(N/q+1)*q)};have A:((N/q:ℕ):R)<=(N:R)/(q:R):=(lD v).mpr (by exact_mod_cast div_mul_le_self N q);exact yB.mpr ⟨by linarith [nR s.1],by linarith [(by exact_mod_cast s.2:(S.card:R)<=((N/q:ℕ):R)+1)]⟩
 def aE (D:Bool) (M:zA):FN:=(range 210).filter (λ r=>(r%2 == 1)=D/\zH r=M)
 lemma bx (D:Bool) (M:zA):(aE D M).card=Y M:=by
- cases D <;> rcases M with ⟨a,b,c⟩ <;> cases a <;> cases b <;> cases c <;> decide
+ cases D <;> rcases M with ⟨a,b,c⟩ <;> cases a <;> cases b <;> cases c <;> decide +kernel
 lemma bW (x:ℕ):zH (x%210)=zH x:=by
  have h3:(3 ∣ x%210)<->3 ∣ x:=dvd_mod_iff (by norm_num:3 ∣ 210);have D:(5 ∣ x%210)<->5 ∣ x:=dvd_mod_iff (by norm_num:5 ∣ 210);have E:(7 ∣ x%210)<->7 ∣ x:=dvd_mod_iff (by norm_num:7 ∣ 210);simp only[zH,h3,D,E]
 lemma c8 (x:ℕ):(x%210)%2=x%2:=by
@@ -5586,8 +5925,12 @@ lemma xQ {x:R} (D:57<=x):6*U x+3<=(18/10:R)*x:=by
  have E:=xu (by linarith:(0:R)<=(11/10:R)*x+2);have F:sqrt ((11/10:R)*x+2)<=((11/10:R)*x+2)/8:=by{rw[sqrt_le_iff];exact ⟨by linarith,by nlinarith⟩};dsimp[U];linarith
 lemma xG {x:R} {m:ℕ} (K F E I H J:R) (D:ℕ) (hx:K<=x) (hX:x<=F) (Q:57<=x) (hk:(m:R)<=6*U x+4) (hm2:m%2=0) (L:12<=m) (hU:log ((11/10:R)*F+2)<=3*E) (Z:log (48*(D:R))<=I) (S:log J<=H) (P:0<K:=by norm_num) (hM:6*E+4<(if D%2=0 then (D+2:ℕ) else (D+1:ℕ)):=by norm_num) (hR1:(18/10:R)*F<=11*J:=by norm_num) (W:I+((D-1:ℕ):R)*(1+H)<=K-11.7-(11/10:R)*E:=by norm_num):log (48*(m:R))+((m-1:ℕ):R)*(1+log ((18/10:R)*x/((m-1:ℕ):R)))<=x-log 105000-(11/10:R)*U x:=by
  have w:=nP (Nat.sub_pos_of_lt (zD (by norm_num:1<12) L));have v:(11:R)<=((m-1:ℕ):R):=nR (by omega:11<=m-1);have hU':U x<=E:=by{dsimp[U];have:=gL (by linarith:(0:R)<(11/10:R)*x+2) (by linarith:(11/10:R)*x+2<=(11/10:R)*F+2);linarith};have G:m<=D:=by{by_contra hlt;by_cases hp:D%2=0 <;>[{have S':((D+2:ℕ):R)<=(m:R):=nR (by omega);rw[if_pos hp] at hM;linarith};{have S':((D+1:ℕ):R)<=(m:R):=nR (by omega);rw[if_neg hp] at hM;linarith}]};have hmR:=nR G;have Y:=nR (by omega:m-1<=D-1);have hm0:(0:R) < (m:R):=nP (by omega);have Z':log (48*(m:R))<=I:=(gL (by linarith) (by linarith)).trans Z;have hR2:log ((18/10:R)*x/((m-1:ℕ):R))<=H:=((gL (yV (zS (by norm_num) (zD P hx)) w) ((dV w).mpr (by{have:0<=J:=by{linarith};nlinarith}))).trans S);have y:0<=1+log ((18/10:R)*x/((m-1:ℕ):R)):=by{have:=xQ Q;have p:((m-1:ℕ):R)=(m:R)-1:=by{rw[cast_sub (by omega:1<=m)];norm_num};have:=log_nonneg ((lD w).mpr (by linarith:1*((m-1:ℕ):R)<=(18/10:R)*x));linarith};have o:log 105000<=11.7:=q6 105000 11.7 11 5 0.14;have:0<=U x:=zR (by norm_num) (log_nonneg (by linarith));nlinarith
-lemma bu {N:ℕ} (P:10^25<=N):let x:=log N;let r:=floor (3*U x)+2;let m:=2*r;48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1)<=(2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)):=by
- intro x r m;have H:57<=x:=zN P;have k:=xz (by linarith:0<=x);have J:12<=m:=by{have h6:6*U x+2<=(m:R):=by{have y1:=lt_floor_add_one (3*U x);dsimp[m,r];push_cast;linarith};have y2:(1386/1000:R)<=U x:=by{dsimp[U];have I:=gL (by norm_num:(0:R)<64) (by linarith:(64:R)<=(11/10:R)*x+2);rw[show (64:R)=2^6 by norm_num,log_pow] at I;push_cast at I;linarith [log_two_gt_d9]};have:(10.3:R)<=(m:R):=by{linarith};have zs:11<=m:=by{by_contra M;have:(m:R)<=10:=by{exact_mod_cast Nat.lt_succ_iff.mp (lt_of_not_ge M)};linarith};dsimp[m] at zs ⊢;omega};have w0:0 < m-1:=by{dsimp[m,r];omega};have w:=nP w0;have v:(11:R)<=((m-1:ℕ):R):=by{exact_mod_cast (by dsimp[m,r] at J ⊢;omega:11<=m-1)};have G:=nP (zD (by positivity) P);rw[← exp_log (by positivity:0<48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1)),← exp_log (by positivity:0<(2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)))];apply exp_le_exp.mpr;have s:log (48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1))=log (48*(m:R))+((m-1:ℕ):R)*(1+log ((18/10:R)*x/((m-1:ℕ):R))):=by{rw[log_mul (by positivity) (by positivity),log_pow,show exp 1*((18/10:R)*x)/((m-1:ℕ):R)=exp 1*((18/10:R)*x/((m-1:ℕ):R)) by ring,log_mul (zK 1).ne' (by positivity),log_exp]};have t:log ((2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)))=x-log 105000-(11/10:R)*U x:=by{rw[show (2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x))=(N:R)*(exp (-(11/10:R)*U x)/105000) by ring,log_mul G.ne' (by positivity),log_div (zK _).ne' (by norm_num),log_exp];dsimp[x];ring};rw[s,t];have D:m%2=0:=by{dsimp[m];omega};rcases le_or_gt x 62 with Z | Z <;> [exact xG 57 62 1.44 6.4 2.35 10.2 12 H Z H k D J (q6 ((11/10:R)*62+2) (3*1.44) 4 4 0.08) (q6 (48*12) 6.4 6 4 0.1) (q6 10.2 2.35 2 4 0.0875);skip];rcases le_or_gt x 78 with T | T <;> [exact xG 62 78 1.50 6.4 2.60 12.8 12 Z.le T H k D J (q6 ((11/10:R)*78+2) (3*1.50) 4 5 0.1) (q6 (48*12) 6.4 6 4 0.1) (q6 12.8 2.60 2 4 0.15);skip];rcases le_or_gt x 140 with A | A <;> [exact xG 78 140 1.70 6.55 3.20 23 14 T.le A H k D J (q6 ((11/10:R)*140+2) (3*1.70) 5 1 0.1) (q6 (48*14) 6.55 6 4 0.1375) (q6 23 3.20 3 2 0.1);skip];rcases le_or_gt x 300 with b | b <;> [exact xG 140 300 1.97 7 4 50 15 A.le b H k D J (q6 ((11/10:R)*300+2) (3*1.97) 5 4 0.225) ((gL (by norm_num) (by norm_num:(48*(15:ℕ):R)<=1000)).trans (q6 1000 7 7 0 0)) (q6 50 4 4 0 0);skip];have o:=q6 105000 11.7 11 5 0.14;have p:((m-1:ℕ):R)=(m:R)-1:=by{rw[cast_sub (by omega:1<=m)];norm_num};have y:0<=1+log ((18/10:R)*x/((m-1:ℕ):R)):=by{have:=xQ H;have z2:1<=(18/10:R)*x/((m-1:ℕ):R):=(lD w).mpr (by linarith);linarith [log_nonneg z2]};let u:=log (2*x);have z6:exp (63/10:R)<=600:=by{have y0:exp 6<=(2.7182818286:R)^6:=by{rw[show (6:R)=((6:ℕ):R)*1 by norm_num,exp_nat_mul];exact pL (zK 1).le exp_one_lt_d9.le 6};have W:exp (3/10:R)<=1/(7/10:R):=by{have y4:(7/10:R)<=exp (-(3/10:R)):=by{linarith [yD (-(3/10:R))]};rw[show exp (3/10:R)=(exp (-(3/10:R)))⁻¹ by{rw[exp_neg,inv_inv]},one_div];exact yO (by norm_num) y4};rw[show exp (63/10:R)=exp 6*exp (3/10:R) by{rw[← exp_add];norm_num}];have Y:(2.7182818286:R)^6<=404:=by{norm_num};nlinarith [zK 6,zK (3/10:R)]};have g:(63/10:R)<=u:=(Real.le_log_iff_exp_le (by positivity)).mpr (z6.trans (by linarith));have L:U x<=u/3:=by{dsimp[U,u];linarith [gL (by positivity) (by linarith:(11/10:R)*x+2<=2*x)]};have zp:((m-1:ℕ):R)<=2*u+3:=by{linarith only[k,p,L]};have zg:log ((18/10:R)*x/((m-1:ℕ):R))<=u:=gL (by positivity) ((dV w).mpr (by nlinarith only[v,b]));have i:log (48*(m:R))<=(1/10:R)*u+6.2:=by{have Q:=log_le_sub_one_of_pos (by positivity:(0:R)<48*(m:R)/1000);rw[log_div (by positivity) (by norm_num)] at Q;have F:=q6 1000 7 7 0 0;linarith only[Q,F,k,L]};have h:0<=u:=by{linarith only[g]};have K:=Real.sum_le_exp_of_nonneg h 7;rw[exp_log (by positivity),show ∑ j∈range 7,u^j/(fc j:R)=1+u+u^2/2+u^3/6+u^4/24+u^5/120+u^6/720 by{simp[sum_range_succ,Nat.factorial]}] at K;have E:∀ k:ℕ,(63/10:R)^k*u^2<=u^(k+2):=λ k=>by{induction k with | zero=>simp | succ k ih=>exact (by{rw[pow_succ'];ring}:(63/10:R)^(k+1)*u^2=(63/10:R)*((63/10:R)^k*u^2)).trans_le ((mM (by linarith only[g]) ih (by positivity) h).trans_eq (by rw[show k+1+2=(k+2)+1 by ring,pow_succ'];ring))};have S:25+(55/10:R)*u+2*u^2<=x:=by{have:=E 1;have:=E 2;have:=E 3;have:=E 4;nlinarith only[K,g,‹(63/10:R)^1*u^2<=u^(1+2)›,‹(63/10:R)^2*u^2<=u^(2+2)›,‹(63/10:R)^3*u^2<=u^(3+2)›,‹(63/10:R)^4*u^2<=u^(4+2)›,show (63/10:R)*u<=u^2 by nlinarith only[g,h]]};have B:((m-1:ℕ):R)*(1+log ((18/10:R)*x/((m-1:ℕ):R)))<=(2*u+3)*(1+u):=mM zp (by linarith only[zg]) y (by positivity);nlinarith only[o,L,i,B,S,g]
+private noncomputable def bu_box : PLift (
+  ∀ {N:ℕ} (_P:10^25<=N),
+  let x:=log N;let r:=floor (3*U x)+2;let m:=2*r;48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1)<=(2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x))) :=
+  ⟨fun {N} P => by
+ intro x r m;have H:57<=x:=zN P;have k:=xz (by linarith:0<=x);have J:12<=m:=by{have h6:6*U x+2<=(m:R):=by{have y1:=lt_floor_add_one (3*U x);dsimp[m,r];push_cast;linarith};have y2:(1386/1000:R)<=U x:=by{dsimp[U];have I:=gL (by norm_num:(0:R)<64) (by linarith:(64:R)<=(11/10:R)*x+2);rw[show (64:R)=2^6 by norm_num,log_pow] at I;push_cast at I;linarith [log_two_gt_d9]};have:(10.3:R)<=(m:R):=by{linarith};have zs:11<=m:=by{by_contra M;have:(m:R)<=10:=by{exact_mod_cast Nat.lt_succ_iff.mp (lt_of_not_ge M)};linarith};dsimp[m] at zs ⊢;omega};have w0:0 < m-1:=by{dsimp[m,r];omega};have w:=nP w0;have v:(11:R)<=((m-1:ℕ):R):=by{exact_mod_cast (by dsimp[m,r] at J ⊢;omega:11<=m-1)};have G:=nP (zD (by positivity) P);rw[← exp_log (by positivity:0<48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1)),← exp_log (by positivity:0<(2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)))];apply exp_le_exp.mpr;have s:log (48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1))=log (48*(m:R))+((m-1:ℕ):R)*(1+log ((18/10:R)*x/((m-1:ℕ):R))):=by{rw[log_mul (by positivity) (by positivity),log_pow,show exp 1*((18/10:R)*x)/((m-1:ℕ):R)=exp 1*((18/10:R)*x/((m-1:ℕ):R)) by ring,log_mul (zK 1).ne' (by positivity),log_exp]};have t:log ((2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)))=x-log 105000-(11/10:R)*U x:=by{rw[show (2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x))=(N:R)*(exp (-(11/10:R)*U x)/105000) by ring,log_mul G.ne' (by positivity),log_div (zK _).ne' (by norm_num),log_exp];dsimp[x];ring};rw[s,t];have D:m%2=0:=by{dsimp[m];omega};rcases le_or_gt x 62 with Z | Z <;> [exact xG 57 62 1.44 6.4 2.35 10.2 12 H Z H k D J (q6 ((11/10:R)*62+2) (3*1.44) 4 4 0.08) (q6 (48*12) 6.4 6 4 0.1) (q6 10.2 2.35 2 4 0.0875);skip];rcases le_or_gt x 78 with T | T <;> [exact xG 62 78 1.50 6.4 2.60 12.8 12 Z.le T H k D J (q6 ((11/10:R)*78+2) (3*1.50) 4 5 0.1) (q6 (48*12) 6.4 6 4 0.1) (q6 12.8 2.60 2 4 0.15);skip];rcases le_or_gt x 140 with A | A <;> [exact xG 78 140 1.70 6.55 3.20 23 14 T.le A H k D J (q6 ((11/10:R)*140+2) (3*1.70) 5 1 0.1) (q6 (48*14) 6.55 6 4 0.1375) (q6 23 3.20 3 2 0.1);skip];rcases le_or_gt x 300 with b | b <;> [exact xG 140 300 1.97 7 4 50 15 A.le b H k D J (q6 ((11/10:R)*300+2) (3*1.97) 5 4 0.225) ((gL (by norm_num) (by norm_num:(48*(15:ℕ):R)<=1000)).trans (q6 1000 7 7 0 0)) (q6 50 4 4 0 0);skip];have o:=q6 105000 11.7 11 5 0.14;have p:((m-1:ℕ):R)=(m:R)-1:=by{rw[cast_sub (by omega:1<=m)];norm_num};have y:0<=1+log ((18/10:R)*x/((m-1:ℕ):R)):=by{have:=xQ H;have z2:1<=(18/10:R)*x/((m-1:ℕ):R):=(lD w).mpr (by linarith);linarith [log_nonneg z2]};let u:=log (2*x);have z6:exp (63/10:R)<=600:=by{have y0:exp 6<=(2.7182818286:R)^6:=by{rw[show (6:R)=((6:ℕ):R)*1 by norm_num,exp_nat_mul];exact pL (zK 1).le exp_one_lt_d9.le 6};have W:exp (3/10:R)<=1/(7/10:R):=by{have y4:(7/10:R)<=exp (-(3/10:R)):=by{linarith [yD (-(3/10:R))]};rw[show exp (3/10:R)=(exp (-(3/10:R)))⁻¹ by{rw[exp_neg,inv_inv]},one_div];exact yO (by norm_num) y4};rw[show exp (63/10:R)=exp 6*exp (3/10:R) by{rw[← exp_add];norm_num}];have Y:(2.7182818286:R)^6<=404:=by{norm_num};nlinarith [zK 6,zK (3/10:R)]};have g:(63/10:R)<=u:=(Real.le_log_iff_exp_le (by positivity)).mpr (z6.trans (by linarith));have L:U x<=u/3:=by{dsimp[U,u];linarith [gL (by positivity) (by linarith:(11/10:R)*x+2<=2*x)]};have zp:((m-1:ℕ):R)<=2*u+3:=by{linarith only[k,p,L]};have zg:log ((18/10:R)*x/((m-1:ℕ):R))<=u:=gL (by positivity) ((dV w).mpr (by nlinarith only[v,b]));have i:log (48*(m:R))<=(1/10:R)*u+6.2:=by{have Q:=log_le_sub_one_of_pos (by positivity:(0:R)<48*(m:R)/1000);rw[log_div (by positivity) (by norm_num)] at Q;have F:=q6 1000 7 7 0 0;linarith only[Q,F,k,L]};have h:0<=u:=by{linarith only[g]};have K:=Real.sum_le_exp_of_nonneg h 7;rw[exp_log (by positivity),show ∑ j∈range 7,u^j/(fc j:R)=1+u+u^2/2+u^3/6+u^4/24+u^5/120+u^6/720 by{simp[sum_range_succ,Nat.factorial]}] at K;have E:∀ k:ℕ,(63/10:R)^k*u^2<=u^(k+2):=λ k=>by{induction k with | zero=>simp | succ k ih=>exact (by{rw[pow_succ'];ring}:(63/10:R)^(k+1)*u^2=(63/10:R)*((63/10:R)^k*u^2)).trans_le ((mM (by linarith only[g]) ih (by positivity) h).trans_eq (by rw[show k+1+2=(k+2)+1 by ring,pow_succ'];ring))};have S:25+(55/10:R)*u+2*u^2<=x:=by{have:=E 1;have:=E 2;have:=E 3;have:=E 4;nlinarith only[K,g,‹(63/10:R)^1*u^2<=u^(1+2)›,‹(63/10:R)^2*u^2<=u^(2+2)›,‹(63/10:R)^3*u^2<=u^(3+2)›,‹(63/10:R)^4*u^2<=u^(4+2)›,show (63/10:R)*u<=u^2 by nlinarith only[g,h]]};have B:((m-1:ℕ):R)*(1+log ((18/10:R)*x/((m-1:ℕ):R)))<=(2*u+3)*(1+u):=mM zp (by linarith only[zg]) y (by positivity);nlinarith only[o,L,i,B,S,g]⟩
+lemma bu {N:ℕ} (P:10^25<=N) : let x:=log N;let r:=floor (3*U x)+2;let m:=2*r;48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1)<=(2/1000:R)*((1/210:R)*(N:R)*exp (-(11/10:R)*U x)) := @bu_box.down N P
 lemma bN {N:ℕ} (B:10^25<=N):let x:=log N;(zB N:R)<=(1545/100000:R)*((48/210:R)*(N:R)*exp (-(11/10:R)*U x)):=by
  intro x;have p:=zN B;have i:=(zV B).2;have u:exp ((11/10:R)*U x)<=sqrt ((11/10:R)*x+2):=by{have w:exp ((1/2:R)*log ((11/10:R)*x+2))=sqrt ((11/10:R)*x+2):=by{have y:=zZ.mpr (by linarith:(0:R)<(11/10:R)*x+2);rw[show (1/2:R)*log ((11/10:R)*x+2)=log (sqrt ((11/10:R)*x+2)) by{rw[show log ((11/10:R)*x+2)=log (sqrt ((11/10:R)*x+2)*sqrt ((11/10:R)*x+2)) by rw[mul_self_sqrt (by linarith)],log_mul y.ne' y.ne'];ring},exp_log y]};exact w ▸ exp_le_exp.mpr (by dsimp[U];linarith [log_nonneg (by linarith:(1:R)<=(11/10:R)*x+2)])};have v:210*sqrt ((11/10:R)*x+2)<=(29664/1000:R)*x:=le_of_sq_le_sq (by{have h:57*x<=x*x:=by{nlinarith only[p]};rw[mul_pow,sq_sqrt (by linarith)];linarith only[p,h]}) (by positivity);have j:210*sqrt ((11/10:R)*x+2)/(40*48*x)<=1545/100000:=by{rw[dV (by positivity)];linarith only[v]};have s:=(z u (by positivity:0<=(N:R)/(40*x))).trans ((by{field_simp}:(N:R)/(40*x)*sqrt ((11/10:R)*x+2)=(210*sqrt ((11/10:R)*x+2)/(40*48*x))*((48/210:R)*(N:R))).trans_le (V j (by positivity)));have k:(exp (-(11/10:R)*U x))⁻¹=exp ((11/10:R)*U x):=by{rw[← exp_neg];ring_nf};rw[← mul_le_mul_iff_right₀ (zK ((11/10:R)*U x))];have e:(1545/100000:R)*((48/210:R)*(N:R)*exp (-(11/10:R)*U x))*exp ((11/10:R)*U x)=(1545/100000:R)*((48/210:R)*(N:R)):=by{rw[mul_assoc,mul_assoc,← k,mul_inv_cancel₀ (zK _).ne',mul_one]};linarith only[V i (zK ((11/10:R)*U x)).le,s,e]
 lemma x_ {N:ℕ} (E:10^25<=N) {Q:FN} (hp:∀ q∈Q,q.Prime) (D:∀ q∈Q,11<=q) (F:∏ q∈Q,q<=N^4):exp (-(11/10:R)*U (log N))<=∏ q∈Q,(1-1/(q:R)):=by
@@ -5598,8 +5941,12 @@ lemma x_ {N:ℕ} (E:10^25<=N) {Q:FN} (hp:∀ q∈Q,q.Prime) (D:∀ q∈Q,11<=q) 
 lemma w1 {N:ℕ} (D:10^25<=N) {Q:FN} (hp:∀ q∈Q,q.Prime) (E:∀ q∈Q,11<=q) (F:∏ q∈Q,q<=N^4):1/((N:R)/10^10)<=∏ q∈Q,(1-1/(q:R)):=by
  have H:=zN D;have J:0<=log ((11/10:R)*log N+2):=log_nonneg (by linarith);have h2:=exp_le_exp.mpr (show -log ((11/10:R)*log N+2)<=-(11/10:R)*U (log N) by dsimp[U];linarith);rw[exp_neg,exp_log (by linarith)] at h2;have I:=yT D;have K:=yG D;have G:1/((N:R)/10^10)<=((11/10:R)*log N+2)⁻¹:=by rw[one_div,inv_le_inv₀ (by positivity) (by positivity)];linarith
  exact G.trans (h2.trans (x_ D hp E F))
-lemma aI {N:ℕ} (L:10^25<=N) {Q:FN} (zy:∀ q∈Q,q.Prime) (T:∀ q∈Q,11<=q) (ze:∏ q∈Q,q<=N^4) (E:Bool) (M:zA) {u:FN} (zd:u⊆J N E M) (zx:u.card<=zB N) (zm:M≠f3->u=∅):(975/1000:R)*(∏ q∈Q,(1-1/(q:R)))*(((J N E M \ u).card:R))<=(((J N E M \ u).filter (λ y=>∀ q∈Q,¬ q ∣ y)).card:R):=by
- let p:=J N E M;let e:=p \ u;let x:=log N;let r:=floor (3*U x)+2;let m:=2*r;let F:=Q.powerset.filter (λ S=>S.card<=2*r-1);let w:R:=(Y M:R)/210*(N:R);let P:FN->ℕ:=λ S=>∏ q∈S,q;let v:R:=∏ q∈Q,(1-1/(q:R));let I:FN->R:=λ S=>((p.filter (λ y=>P S ∣ y)).card:R);let g0:=p.filter (λ y=>∀ q∈Q,¬ q ∣ y);let g1:=e.filter (λ y=>∀ q∈Q,¬ q ∣ y);have x7:=zN L;have H:0<=U x:=zR (by norm_num) (log_nonneg (by linarith));have o:=x_ L zy T ze;have zj:(g0.card:R)<=(g1.card:R)+(u.card:R):=by{exact_mod_cast (C (λ y hy=>by{rcases l.mp hy with ⟨xr,xf⟩;by_cases x6:y∈u <;>[exact mem_union_right _ x6;exact mem_union_left _ (l.mpr ⟨a7.mpr ⟨xr,x6⟩,xf⟩)]})).trans (yJ _ _)};have z6:∑ S∈F,(-1:R)^S.card*I S<=(g0.card:R):=by{rw[show (g0.card:R)=∑ y∈p,(if ∀ q∈Q,¬ q ∣ y then (1:R) else 0) by{rw[Finset.sum_boole,yI]},show ∑ S∈F,(-1:R)^S.card*I S=∑ y∈p,∑ S∈F,(-1:R)^S.card*(if P S ∣ y then 1 else 0) by{rw[yE];exact a0 rfl (λ S _=>by{dsimp[I];rw[yI,cast_sum,zF];exact a0 rfl (λ y _=>by split_ifs <;> simp)})}];exact sL (λ y _=>bt Q zy y r (by dsimp[r];omega))};have ye:∀ S∈F,|I S-w/(P S:R)|<=48:=λ S W=>by{have hQ:=aq.mp (l.mp W).1;exact (ai N (P S) (prod_pos λ q hq=>zD (by norm_num) (T q (hQ hq))) (xZ (λ q hq=>zy q (hQ hq)) (λ q hq=>T q (hQ hq))) E M).trans (nR (ax M))};have z4:v-∑ S∈F,(-1:R)^S.card/(P S:R)<=2*(1/2:R)^m:=by{have z0:v=∑ S∈Q.powerset,(-1:R)^S.card/(P S:R):=by{rw[show v=∏ q∈Q,(1+(-1/(q:R))) by{refine prod_congr rfl (λ _ _=>by ring)},yi];exact a0 rfl (λ S _=>by{dsimp[P];rw[yZ,prod_const,xL]})};let B:=Q.powerset.filter (λ S=>m<=S.card);have y3:Q.powerset=F∪B:=by{ext S;simp only[aq,mU,l,F,B];exact ⟨λ h=>by{by_cases xt:S.card<=2*r-1 <;>[exact Or.inl ⟨h,xt⟩;exact Or.inr ⟨h,by omega⟩]},λ h=>h.elim (·.1) (·.1)⟩};have yw:Disjoint F B:=by{rw[X];intro S c h2;have:=(l.mp c).2;have:=(l.mp h2).2;omega};rw[z0,y3,Finset.sum_union yw,add_sub_cancel_left];have hS1:∑ S∈B,(-1:R)^S.card/(P S:R)<=∑ S∈B,∏ q∈S,1/(q:R):=(sL λ S _=>le_abs_self _).trans_eq (a0 rfl λ S _=>by{dsimp[P];rw[abs_div,abs_pow,abs_neg,abs_one,one_pow,xL,abs_of_nonneg (aB λ _ _=>cN _),yZ,Finset.prod_const_one]});have hS2:∑ S∈B,∏ q∈S,1/(q:R)<=∑ j∈Ico m (Q.card+1),∑ S∈(pC Q) j,∏ q∈S,1/(q:R):=(zY (λ S W=>by{let ⟨hP,w0⟩:=l.mp W;rw[aq] at hP;exact ab.mpr ⟨S.card,mem_Ico.mpr ⟨w0,Nat.lt_succ_of_le (C hP)⟩,mP.mpr ⟨hP,rfl⟩⟩}) λ _ _ _=>by positivity).trans_eq (sum_biUnion λ i _ j _ yp=>by{change Disjoint (pC Q i) (pC Q j);rw[X];intro S c h2;exact yp ((mP.mp c).2.symm.trans (mP.mp h2).2)});have hS3:∑ j∈Ico m (Q.card+1),∑ S∈(pC Q) j,∏ q∈S,1/(q:R)<=∑ j∈Ico m (Q.card+1),(U x)^j/(fc j:R):=sL λ j _=>(aD Q (λ q=>1/(q:R)) (λ _ _=>by positivity) j).trans (dR (pL (wE λ _ _=>by positivity) (bd L zy T ze) j) (cN _));have hS4:∑ j∈Ico m (Q.card+1),(U x)^j/(fc j:R)<=∑ j∈Ico m (Q.card+1),(1/2:R)^m*(1/6:R)^(j-m):=sL λ j hj=>by{let d:=j-m;rw[(Nat.add_sub_cancel' (mem_Ico.mp hj).1).symm,Nat.add_sub_cancel_left];have h6S:U x<=(m:R)/6:=by{have:=lt_floor_add_one (3*U x);have:(r:R)=((floor (3*U x):ℕ):R)+2:=by{dsimp[r];push_cast;ring};have:(m:R)=2*(r:R):=by{dsimp[m];push_cast;ring};linarith};have zb:=nP (by{dsimp[m,r];omega}:0 < m);have y6:(U x)^m/(fc m:R)<=(1/2:R)^m:=(xY H (by dsimp[m,r];omega)).trans (pL (by positivity) (by have:=Real.exp_one_lt_three;rw[dV zb];nlinarith) m);have y7:(U x)^d/((m:R)^d)<=(1/6:R)^d:=by{rw[← div_pow];exact pL (xJ H zb.le) ((dV zb).mpr (by linarith)) d};exact (dL (zi H _) (by positivity) (by exact_mod_cast bj (m:=m) (d:=d):(m^d*fc m:R)<=((fc (m+d)):R))).trans ((by{rw[pow_add];field_simp}:((U x)^m/(fc m:R))*((U x)^d/(m:R)^d)=(U x)^(m+d)/((m:R)^d*(fc m:R))) ▸ mM y6 y7 (xJ (zi H d) (zi zb.le d)) (zi (by norm_num) m))};have yu:∀ K:ℕ,∑ d∈range K,(1/6:R)^d<=2-2*(1/6:R)^K:=λ K=>by{induction K with | zero=>simp | succ k ihk=>{rw[sum_range_succ,pow_succ];linarith only[ihk,zi (by norm_num:(0:R)<=1/6) k]}};have yk:∑ j∈Ico m (Q.card+1),(1/6:R)^(j-m)<=2:=by{rw[show ∑ j∈Ico m (Q.card+1),(1/6:R)^(j-m)=∑ d∈range (Q.card+1-m),(1/6:R)^d from sum_bij (λ j _=>j-m) (λ j hj=>by{simp only[mem_Ico] at hj;exact ae.mpr (by omega)}) (λ j₁ hj₁ j₂ hj₂ _=>by{simp only[mem_Ico] at hj₁ hj₂;omega}) (λ d hd=>by{simp only[ae] at hd;exact ⟨m+d,mem_Ico.mpr ⟨by omega,by omega⟩,by omega⟩}) (λ _ _=>rfl)];linarith only[yu (Q.card+1-m),zi (by norm_num:(0:R)<=1/6) (Q.card+1-m)]};exact hS1.trans (hS2.trans (hS3.trans (hS4.trans (by rw[← zF];nlinarith [zi (by norm_num:(0:R)<=1/2) m]))))};have D:∑ _S∈F,(48:R)<=48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1):=by{let s:=(18/10:R)*x;have zq:F=(range m).biUnion (λ j=>(pC Q) j):=by{dsimp[F];ext S;simp only[l,aq,ab,ae,mP];exact ⟨λ ⟨hP,w4⟩=>⟨S.card,by omega,hP,rfl⟩,λ ⟨j,hj,hP,hj2⟩=>⟨hP,by{rw[hj2];omega}⟩⟩};rw[am,nsmul_eq_mul,zq,yF (λ i _ j _ yp=>by{change Disjoint (pC Q i) (pC Q j);rw[X];intro S c h2;exact yp ((mP.mp c).2.symm.trans (mP.mp h2).2)})];simp only[xV];have zr:((m-1:ℕ):R)<=s:=by{have yr:=xz (by linarith:0<=x);have:=xQ x7;have:((m-1:ℕ):R)=(m:R)-1:=by{rw[cast_sub (by dsimp[m,r];omega)];norm_num};dsimp[r,m,s] at yr ⊢;linarith};have zg:∀ j∈range m,(Q.card.choose j:R)<=(exp 1*s/((m-1:ℕ):R))^(m-1):=λ j hj=>by{have:=ae.mp hj;have ya:0<s:=by{dsimp[s];linarith};exact (aZ (c0 L T ze) j).trans ((wF ya (by dsimp[m,r] at *;omega) zr).trans (xY ya.le (by dsimp[m,r];omega)))};rw[show ((∑ x∈range m,Q.card.choose x:ℕ):R)*48=48*∑ j∈range m,(Q.card.choose j:R) by{push_cast;ring}];exact (z (sL zg) (by norm_num)).trans_eq (by rw[am,card_range,nsmul_eq_mul];ring)};have z5:w*∑ S∈F,(-1:R)^S.card/(P S:R)-∑ _S∈F,(48:R)<=(g0.card:R):=by{have yx:=sL λ S W=>((by ring:w*((-1:R)^S.card/(P S:R))-(-1:R)^S.card*I S=(-1:R)^S.card*(w/(P S:R)-I S)).trans_le (le_abs_self _)).trans ((by{rw[abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul,abs_sub_comm]}:|(-1:R)^S.card*(w/(P S:R)-I S)|=|I S-w/(P S:R)|).trans_le (ye S W));rw[zU,← zF] at yx;linarith [z6]};have g:(1/210:R)*(N:R)<=w:=by{have:(1:R)<=(Y M:R):=by{exact_mod_cast aL M};dsimp[w];gcongr};have G:(p.card:R)<=w+48:=by{have:=(yB.mp (xF N E M)).2;dsimp[w,p] at *;linarith only[this]};have f:(e.card:R)+(u.card:R)=(p.card:R):=by{exact_mod_cast (by{rw[cS zd];exact sub_add_cancel (C zd)}:(p \ u).card+u.card=p.card)};let t:R:=exp (-(11/10:R)*U x);have z2:=zK (-(11/10:R)*U x);have z9:=zD z2 o;have za:v<=1:=Finset.prod_le_one (λ q hq=>by{have:=T q hq;have z1:=nP (by omega:0<q);rw[yA,div_le_one z1];exact_mod_cast (by omega:1<=q)}) (λ q _=>by linarith [af (by norm_num:(0:R)<=1) (cN q)]);have Z:(48:R)<=(1/100000:R)*(w*v):=by{have zh:=(by{field_simp}:(1/210:R)*10^10=(1/210:R)*(N:R)*(1/((N:R)/10^10))).trans_le (mM g (w1 L zy T ze) (by positivity) (by positivity));linarith only[zh,show (48:R)<=(1/100000:R)*((1/210:R)*10^10) by norm_num]};have b:w*(v-(741/100000:R)*t)-(2/1000:R)*((1/210:R)*(N:R)*t)-(u.card:R)<=(g1.card:R):=by{have A:=br x x7;dsimp[r,m,x] at A;have c:=z (by linarith [z4,A]:v-(741/100000:R)*t<=∑ S∈F,(-1:R)^S.card/(P S:R)) (by positivity:0<=w);have Fb:=bu L;have h3:∑ _S∈F,(48:R)<=(2/1000:R)*((1/210:R)*(N:R)*t):=by{dsimp[x,r,m] at Fb;exact D.trans Fb};linarith only[c,h3,z5,zj]};have yz:(u.card:R)<=(1545/100000:R)*(w*t):=by{by_cases xl:M=f3 <;>[{subst xl;have yy:(Y f3:R)=48:=by{norm_num [Y]};have hw:=bN L;have xh:w=(48/210:R)*(N:R):=by{dsimp[w];rw[yy]};dsimp[x,t] at hw ⊢;rw[← xh] at hw;exact (nR zx).trans hw};{rw[zm xl,card_empty,cast_zero];positivity}]};have h0:(e.card:R)<=w+48-(u.card:R):=by{linarith only[G,f]};have xa:(u.card:R)-(975/1000:R)*v*(u.card:R)<=(u.card:R):=by{have:0<=(975/1000:R)*v*(u.card:R):=by{positivity};linarith only[this]};have x3:=z o (by positivity:0<=w);have x1:=mM g o z2.le (by positivity);have y0:=z h0 (by positivity:0<=(975/1000:R)*v);exact (by{nlinarith only[y0,xa,z9,za,Z,yz,x3,x1]}:(975/1000:R)*v*(e.card:R)<=w*(v-(741/100000:R)*t)-(2/1000:R)*((1/210:R)*(N:R)*t)-(u.card:R)).trans b
+private noncomputable def aI_box : PLift (
+  ∀ {N:ℕ} (_L:10^25<=N) {Q:FN} (_zy:∀ q∈Q,q.Prime) (_T:∀ q∈Q,11<=q) (_ze:∏ q∈Q,q<=N^4) (E:Bool) (M:zA) {u:FN} (_zd:u⊆J N E M) (_zx:u.card<=zB N) (_zm:M≠f3->u=∅),
+  (975/1000:R)*(∏ q∈Q,(1-1/(q:R)))*(((J N E M \ u).card:R))<=(((J N E M \ u).filter (λ y=>∀ q∈Q,¬ q ∣ y)).card:R)) :=
+  ⟨fun {N} L {Q} zy T ze E M {u} zd zx zm => by
+ let p:=J N E M;let e:=p \ u;let x:=log N;let r:=floor (3*U x)+2;let m:=2*r;let F:=Q.powerset.filter (λ S=>S.card<=2*r-1);let w:R:=(Y M:R)/210*(N:R);let P:FN->ℕ:=λ S=>∏ q∈S,q;let v:R:=∏ q∈Q,(1-1/(q:R));let I:FN->R:=λ S=>((p.filter (λ y=>P S ∣ y)).card:R);let g0:=p.filter (λ y=>∀ q∈Q,¬ q ∣ y);let g1:=e.filter (λ y=>∀ q∈Q,¬ q ∣ y);have x7:=zN L;have H:0<=U x:=zR (by norm_num) (log_nonneg (by linarith));have o:=x_ L zy T ze;have zj:(g0.card:R)<=(g1.card:R)+(u.card:R):=by{exact_mod_cast (C (λ y hy=>by{rcases l.mp hy with ⟨xr,xf⟩;by_cases x6:y∈u <;>[exact mem_union_right _ x6;exact mem_union_left _ (l.mpr ⟨a7.mpr ⟨xr,x6⟩,xf⟩)]})).trans (yJ _ _)};have z6:∑ S∈F,(-1:R)^S.card*I S<=(g0.card:R):=by{rw[show (g0.card:R)=∑ y∈p,(if ∀ q∈Q,¬ q ∣ y then (1:R) else 0) by{rw[Finset.sum_boole,yI]},show ∑ S∈F,(-1:R)^S.card*I S=∑ y∈p,∑ S∈F,(-1:R)^S.card*(if P S ∣ y then 1 else 0) by{rw[yE];exact a0 rfl (λ S _=>by{dsimp[I];rw[yI,cast_sum,zF];exact a0 rfl (λ y _=>by split_ifs <;> simp)})}];exact sL (λ y _=>bt Q zy y r (by dsimp[r];omega))};have ye:∀ S∈F,|I S-w/(P S:R)|<=48:=λ S W=>by{have hQ:=aq.mp (l.mp W).1;exact (ai N (P S) (prod_pos λ q hq=>zD (by norm_num) (T q (hQ hq))) (xZ (λ q hq=>zy q (hQ hq)) (λ q hq=>T q (hQ hq))) E M).trans (nR (ax M))};have z4:v-∑ S∈F,(-1:R)^S.card/(P S:R)<=2*(1/2:R)^m:=by{have z0:v=∑ S∈Q.powerset,(-1:R)^S.card/(P S:R):=by{rw[show v=∏ q∈Q,(1+(-1/(q:R))) by{refine prod_congr rfl (λ _ _=>by ring)},yi];exact a0 rfl (λ S _=>by{dsimp[P];rw[yZ,prod_const,xL]})};let B:=Q.powerset.filter (λ S=>m<=S.card);have y3:Q.powerset=F∪B:=by{ext S;simp only[aq,mU,l,F,B];exact ⟨λ h=>by{by_cases xt:S.card<=2*r-1 <;>[exact Or.inl ⟨h,xt⟩;exact Or.inr ⟨h,by omega⟩]},λ h=>h.elim (·.1) (·.1)⟩};have yw:Disjoint F B:=by{rw[X];intro S c h2;have:=(l.mp c).2;have:=(l.mp h2).2;omega};rw[z0,y3,Finset.sum_union yw,add_sub_cancel_left];have hS1:∑ S∈B,(-1:R)^S.card/(P S:R)<=∑ S∈B,∏ q∈S,1/(q:R):=(sL λ S _=>le_abs_self _).trans_eq (a0 rfl λ S _=>by{dsimp[P];rw[abs_div,abs_pow,abs_neg,abs_one,one_pow,xL,abs_of_nonneg (aB λ _ _=>cN _),yZ,Finset.prod_const_one]});have hS2:∑ S∈B,∏ q∈S,1/(q:R)<=∑ j∈Ico m (Q.card+1),∑ S∈(pC Q) j,∏ q∈S,1/(q:R):=(zY (λ S W=>by{let ⟨hP,w0⟩:=l.mp W;rw[aq] at hP;exact ab.mpr ⟨S.card,mem_Ico.mpr ⟨w0,Nat.lt_succ_of_le (C hP)⟩,mP.mpr ⟨hP,rfl⟩⟩}) λ _ _ _=>by positivity).trans_eq (sum_biUnion λ i _ j _ yp=>by{change Disjoint (pC Q i) (pC Q j);rw[X];intro S c h2;exact yp ((mP.mp c).2.symm.trans (mP.mp h2).2)});have hS3:∑ j∈Ico m (Q.card+1),∑ S∈(pC Q) j,∏ q∈S,1/(q:R)<=∑ j∈Ico m (Q.card+1),(U x)^j/(fc j:R):=sL λ j _=>(aD Q (λ q=>1/(q:R)) (λ _ _=>by positivity) j).trans (dR (pL (wE λ _ _=>by positivity) (bd L zy T ze) j) (cN _));have hS4:∑ j∈Ico m (Q.card+1),(U x)^j/(fc j:R)<=∑ j∈Ico m (Q.card+1),(1/2:R)^m*(1/6:R)^(j-m):=sL λ j hj=>by{let d:=j-m;rw[(Nat.add_sub_cancel' (mem_Ico.mp hj).1).symm,Nat.add_sub_cancel_left];have h6S:U x<=(m:R)/6:=by{have:=lt_floor_add_one (3*U x);have:(r:R)=((floor (3*U x):ℕ):R)+2:=by{dsimp[r];push_cast;ring};have:(m:R)=2*(r:R):=by{dsimp[m];push_cast;ring};linarith};have zb:=nP (by{dsimp[m,r];omega}:0 < m);have y6:(U x)^m/(fc m:R)<=(1/2:R)^m:=(xY H (by dsimp[m,r];omega)).trans (pL (by positivity) (by have:=Real.exp_one_lt_three;rw[dV zb];nlinarith) m);have y7:(U x)^d/((m:R)^d)<=(1/6:R)^d:=by{rw[← div_pow];exact pL (xJ H zb.le) ((dV zb).mpr (by linarith)) d};exact (dL (zi H _) (by positivity) (by exact_mod_cast bj (m:=m) (d:=d):(m^d*fc m:R)<=((fc (m+d)):R))).trans ((by{rw[pow_add];field_simp}:((U x)^m/(fc m:R))*((U x)^d/(m:R)^d)=(U x)^(m+d)/((m:R)^d*(fc m:R))) ▸ mM y6 y7 (xJ (zi H d) (zi zb.le d)) (zi (by norm_num) m))};have yu:∀ K:ℕ,∑ d∈range K,(1/6:R)^d<=2-2*(1/6:R)^K:=λ K=>by{induction K with | zero=>simp | succ k ihk=>{rw[sum_range_succ,pow_succ];linarith only[ihk,zi (by norm_num:(0:R)<=1/6) k]}};have yk:∑ j∈Ico m (Q.card+1),(1/6:R)^(j-m)<=2:=by{rw[show ∑ j∈Ico m (Q.card+1),(1/6:R)^(j-m)=∑ d∈range (Q.card+1-m),(1/6:R)^d from sum_bij (λ j _=>j-m) (λ j hj=>by{simp only[mem_Ico] at hj;exact ae.mpr (by omega)}) (λ j₁ hj₁ j₂ hj₂ _=>by{simp only[mem_Ico] at hj₁ hj₂;omega}) (λ d hd=>by{simp only[ae] at hd;exact ⟨m+d,mem_Ico.mpr ⟨by omega,by omega⟩,by omega⟩}) (λ _ _=>rfl)];linarith only[yu (Q.card+1-m),zi (by norm_num:(0:R)<=1/6) (Q.card+1-m)]};exact hS1.trans (hS2.trans (hS3.trans (hS4.trans (by rw[← zF];nlinarith [zi (by norm_num:(0:R)<=1/2) m]))))};have D:∑ _S∈F,(48:R)<=48*(m:R)*(exp 1*((18/10:R)*x)/((m-1:ℕ):R))^(m-1):=by{let s:=(18/10:R)*x;have zq:F=(range m).biUnion (λ j=>(pC Q) j):=by{dsimp[F];ext S;simp only[l,aq,ab,ae,mP];exact ⟨λ ⟨hP,w4⟩=>⟨S.card,by omega,hP,rfl⟩,λ ⟨j,hj,hP,hj2⟩=>⟨hP,by{rw[hj2];omega}⟩⟩};rw[am,nsmul_eq_mul,zq,yF (λ i _ j _ yp=>by{change Disjoint (pC Q i) (pC Q j);rw[X];intro S c h2;exact yp ((mP.mp c).2.symm.trans (mP.mp h2).2)})];simp only[xV];have zr:((m-1:ℕ):R)<=s:=by{have yr:=xz (by linarith:0<=x);have:=xQ x7;have:((m-1:ℕ):R)=(m:R)-1:=by{rw[cast_sub (by dsimp[m,r];omega)];norm_num};dsimp[r,m,s] at yr ⊢;linarith};have zg:∀ j∈range m,(Q.card.choose j:R)<=(exp 1*s/((m-1:ℕ):R))^(m-1):=λ j hj=>by{have:=ae.mp hj;have ya:0<s:=by{dsimp[s];linarith};exact (aZ (c0 L T ze) j).trans ((wF ya (by dsimp[m,r] at *;omega) zr).trans (xY ya.le (by dsimp[m,r];omega)))};rw[show ((∑ x∈range m,Q.card.choose x:ℕ):R)*48=48*∑ j∈range m,(Q.card.choose j:R) by{push_cast;ring}];exact (z (sL zg) (by norm_num)).trans_eq (by rw[am,card_range,nsmul_eq_mul];ring)};have z5:w*∑ S∈F,(-1:R)^S.card/(P S:R)-∑ _S∈F,(48:R)<=(g0.card:R):=by{have yx:=sL λ S W=>((by ring:w*((-1:R)^S.card/(P S:R))-(-1:R)^S.card*I S=(-1:R)^S.card*(w/(P S:R)-I S)).trans_le (le_abs_self _)).trans ((by{rw[abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul,abs_sub_comm]}:|(-1:R)^S.card*(w/(P S:R)-I S)|=|I S-w/(P S:R)|).trans_le (ye S W));rw[zU,← zF] at yx;linarith [z6]};have g:(1/210:R)*(N:R)<=w:=by{have:(1:R)<=(Y M:R):=by{exact_mod_cast aL M};dsimp[w];gcongr};have G:(p.card:R)<=w+48:=by{have:=(yB.mp (xF N E M)).2;dsimp[w,p] at *;linarith only[this]};have f:(e.card:R)+(u.card:R)=(p.card:R):=by{exact_mod_cast (by{rw[cS zd];exact sub_add_cancel (C zd)}:(p \ u).card+u.card=p.card)};let t:R:=exp (-(11/10:R)*U x);have z2:=zK (-(11/10:R)*U x);have z9:=zD z2 o;have za:v<=1:=Finset.prod_le_one (λ q hq=>by{have:=T q hq;have z1:=nP (by omega:0<q);rw[yA,div_le_one z1];exact_mod_cast (by omega:1<=q)}) (λ q _=>by linarith [af (by norm_num:(0:R)<=1) (cN q)]);have Z:(48:R)<=(1/100000:R)*(w*v):=by{have zh:=(by{field_simp}:(1/210:R)*10^10=(1/210:R)*(N:R)*(1/((N:R)/10^10))).trans_le (mM g (w1 L zy T ze) (by positivity) (by positivity));linarith only[zh,show (48:R)<=(1/100000:R)*((1/210:R)*10^10) by norm_num]};have b:w*(v-(741/100000:R)*t)-(2/1000:R)*((1/210:R)*(N:R)*t)-(u.card:R)<=(g1.card:R):=by{have A:=br x x7;dsimp[r,m,x] at A;have c:=z (by linarith [z4,A]:v-(741/100000:R)*t<=∑ S∈F,(-1:R)^S.card/(P S:R)) (by positivity:0<=w);have Fb:=bu L;have h3:∑ _S∈F,(48:R)<=(2/1000:R)*((1/210:R)*(N:R)*t):=by{dsimp[x,r,m] at Fb;exact D.trans Fb};linarith only[c,h3,z5,zj]};have yz:(u.card:R)<=(1545/100000:R)*(w*t):=by{by_cases xl:M=f3 <;>[{subst xl;have yy:(Y f3:R)=48:=by{norm_num [Y]};have hw:=bN L;have xh:w=(48/210:R)*(N:R):=by{dsimp[w];rw[yy]};dsimp[x,t] at hw ⊢;rw[← xh] at hw;exact (nR zx).trans hw};{rw[zm xl,card_empty,cast_zero];positivity}]};have h0:(e.card:R)<=w+48-(u.card:R):=by{linarith only[G,f]};have xa:(u.card:R)-(975/1000:R)*v*(u.card:R)<=(u.card:R):=by{have:0<=(975/1000:R)*v*(u.card:R):=by{positivity};linarith only[this]};have x3:=z o (by positivity:0<=w);have x1:=mM g o z2.le (by positivity);have y0:=z h0 (by positivity:0<=(975/1000:R)*v);exact (by{nlinarith only[y0,xa,z9,za,Z,yz,x3,x1]}:(975/1000:R)*v*(e.card:R)<=w*(v-(741/100000:R)*t)-(2/1000:R)*((1/210:R)*(N:R)*t)-(u.card:R)).trans b⟩
+lemma aI {N:ℕ} (L:10^25<=N) {Q:FN} (zy:∀ q∈Q,q.Prime) (T:∀ q∈Q,11<=q) (ze:∏ q∈Q,q<=N^4) (E:Bool) (M:zA) {u:FN} (zd:u⊆J N E M) (zx:u.card<=zB N) (zm:M≠f3->u=∅) : (975/1000:R)*(∏ q∈Q,(1-1/(q:R)))*(((J N E M \ u).card:R))<=(((J N E M \ u).filter (λ y=>∀ q∈Q,¬ q ∣ y)).card:R) := @aI_box.down N L Q zy T ze E M u zd zx zm
 def W (q:ℕ):R:=(1-1/(q:R))⁻¹^16-1
 def ah (x:ℕ):R:=∏ q∈pF (x),(1-1/(q:R))⁻¹^16
 lemma a9 {q:ℕ} (hq:2<=q):0<=W q:=by
@@ -5615,10 +5962,14 @@ lemma aJ {q:ℕ} (hq:101<=q):W q<=20/(q:R):=by
  have w:1-16*(1/(q:R))<=(1-1/(q:R))^16:=by{push_cast at t;have D:(1:R)+(16:R)*-(1/(q:R))=1-16*(1/(q:R)) :=(by ring);have E:(1:R)+-(1/(q:R))=1-1/(q:R) :=(by ring);rwa[D,E] at t};have j:(85/101:R)<=1-16*(1/(q:R)) :=(by have:1/(q:R)<=1/101:=b5 (by norm_num) r;linarith);have v:(85/101:R)<=(1-1/(q:R))^16:=j.trans w;have u:(1-1/(q:R))⁻¹^16-1=(1-(1-1/(q:R))^16)/(1-1/(q:R))^16:=by{have s:0 < (1-1/(q:R))^16 :=(by linarith);rw[sub_div,div_self s.ne',inv_pow,inv_eq_one_div]};rw[u,dV (by linarith)];have p:1-(1-1/(q:R))^16<=16/(q:R):=by{have k:16*(1/(q:R))=16/(q:R) :=(by ring);linarith only[w,k]};have o:16/(q:R)<=20/(q:R)*(85/101:R) :=(by rw[show 20/(q:R)*(85/101:R)=(20*(85/101:R))/(q:R) by ring];exact dR (by norm_num) y.le);exact p.trans (o.trans (z v (by positivity)))
 abbrev P1:FN:={11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97}
 def zT:List (ℕ × ℕ):=[(97,1002),(89,1003),(83,1003),(79,1003),(73,1004),(71,1004),(67,1005),(61,1005),(59,1006),(53,1007),(47,1009),(43,1011),(41,1012),(37,1015),(31,1023),(29,1026),(23,1046),(19,1073),(17,1097),(13,1200),(11,1327)]
-lemma wU:zT.all (λ p=>decide (2<=p.1/\1000<=p.2/\p.1^16*1000<=(1000+p.1*(p.2-1000))*(p.1-1)^16))=true:=by decide
-lemma wV:(zT.map Prod.fst).Nodup:=by decide
-lemma wW:P1=(zT.map Prod.fst).toFinset:=by decide
-lemma wX:(zT.map Prod.snd).prod*100<=225*1000^zT.length:=by decide
+private def wU_box : PLift (zT.all (λ p=>decide (2<=p.1/\1000<=p.2/\p.1^16*1000<=(1000+p.1*(p.2-1000))*(p.1-1)^16))=true) := ⟨by decide +kernel⟩
+lemma wU:zT.all (λ p=>decide (2<=p.1/\1000<=p.2/\p.1^16*1000<=(1000+p.1*(p.2-1000))*(p.1-1)^16))=true:=wU_box.down
+private def wV_box : PLift ((zT.map Prod.fst).Nodup) := ⟨by decide +kernel⟩
+lemma wV:(zT.map Prod.fst).Nodup:=wV_box.down
+private def wW_box : PLift (P1=(zT.map Prod.fst).toFinset) := ⟨by decide +kernel⟩
+lemma wW:P1=(zT.map Prod.fst).toFinset:=wW_box.down
+private def wX_box : PLift ((zT.map Prod.snd).prod*100<=225*1000^zT.length) := ⟨by decide +kernel⟩
+lemma wX:(zT.map Prod.snd).prod*100<=225*1000^zT.length:=wX_box.down
 lemma wY {q u:ℕ} (hq:2<=q) (hu:1000<=u) (h:q^16*1000<=(1000+q*(u-1000))*(q-1)^16):1+W q/(q:R)<=(u:R)/1000:=by
  have E:(0:R)<q:=nP (by omega);have F:(0:R)<(q:R)-1:=by have:(2:R)<=q:=nR hq;linarith
  have r:1-1/(q:R)=((q:R)-1)/(q:R):=by{field_simp};dsimp[W];rw[r,inv_div,div_pow,show 1+((q:R)^16/((q:R)-1)^16-1)/(q:R)=1+((q:R)^16-((q:R)-1)^16)/((q:R)*((q:R)-1)^16) by field_simp,← yA];have G:((q:R)^16*1000)<=(1000+(q:R)*((u:R)-1000))*((q:R)-1)^16:=by{have D:((q^16*1000:ℕ):R)<=(((1000+q*(u-1000))*(q-1)^16:ℕ):R):=nR h;push_cast [Nat.cast_sub (by omega:1<=q),Nat.cast_sub hu] at D;exact D};have o:(u:R)/1000-(1+((q:R)^16-((q:R)-1)^16)/((q:R)*((q:R)-1)^16))=((1000+(q:R)*((u:R)-1000))*((q:R)-1)^16-(q:R)^16*1000)/(1000*((q:R)*((q:R)-1)^16)):=by field_simp;ring
@@ -5655,7 +6006,7 @@ lemma bk {q:ℕ} (hq:q.Prime) (D:11<=q):q<=97\/101<=q:=by
 lemma aP {q:ℕ} (w:q.Prime) (u:11<=q) (v:q<=97):q∈P1:=by
  have h2:q%2≠0:=λ h=>by{have:=(pq prime_two w).mp (dvd_of_mod_eq_zero h);omega};have h3:q%3≠0:=λ h=>by{have:=(pq (by norm_num) w).mp (dvd_of_mod_eq_zero h);omega};have D:q%5≠0:=λ h=>by{have:=(pq (by norm_num) w).mp (dvd_of_mod_eq_zero h);omega};have E:q%7≠0:=λ h=>by{have:=(pq (by norm_num) w).mp (dvd_of_mod_eq_zero h);omega};have y:∀ x∈Icc 11 97,x%2≠0->x%3≠0->x%5≠0->x%7≠0 ->
   x∈P1:=by
-  decide
+  decide +kernel
  exact y q (ag.mpr ⟨u,v⟩) h2 h3 D E
 lemma av {q:ℕ} (hq:q.Prime) (w:101<=q):2*((q-1)/2)+1=q/\50<=(q-1)/2:=by
  have y:q≠2 :=(by omega);rcases hq.odd_of_ne_two y with ⟨k,hk⟩;omega
@@ -5728,10 +6079,14 @@ lemma xS {N:ℕ} (G:10^25<=N) (D:Bool) {s:FN} (F:s⊆if D then zJ N else zE N) (
  . refine ⟨s,?_,?_,hc.le,λ h=>absurd hm h⟩
    {cases D <;> simp[I,E,hm,f3]};{intro e he;cases D <;> simp at F <;> [exact l.mpr ⟨(l.mp (F he)).1,hm ▸ xD G (F he)⟩;exact l.mpr ⟨(l.mp (F he)).1,hm ▸ xE G (F he)⟩]}
  {refine ⟨∅,?_,empty_subset _,by simp,λ _=>rfl⟩;cases D <;> simp[I,E,hm,f3]}
-lemma bL {m n:ℕ} (hm:3<=m) (xg:m<=n) (W:10^25<=m*n) {j J:FN} (z7:j⊆zJ (m*n)) (za:j.card=zB (m*n)) (K:J⊆zE (m*n)) (T:J.card=zB (m*n)) {D A:zA} (yw:a8 A D=true) (w:L m n J D ≃ E (m*n) J D) {p:FN} (zk:p⊆I (m*n) j A) (y4:(1/2:R)*((I (m*n) j A).card:R)<=(p.card:R)):(p.card:R)/((I (m*n) j A).card:R)<=((ac w p).card:R)/((zC (L m n J D)).card:R):=by
+private noncomputable def bL_box : PLift (
+  ∀ {m n:ℕ} (_hm:3<=m) (_xg:m<=n) (_W:10^25<=m*n) {j J:FN} (_z7:j⊆zJ (m*n)) (_za:j.card=zB (m*n)) (_K:J⊆zE (m*n)) (_T:J.card=zB (m*n)) {D A:zA} (_yw:a8 A D=true) (w:L m n J D ≃ E (m*n) J D) {p:FN} (_zk:p⊆I (m*n) j A) (_y4:(1/2:R)*((I (m*n) j A).card:R)<=(p.card:R)),
+  (p.card:R)/((I (m*n) j A).card:R)<=((ac w p).card:R)/((zC (L m n J D)).card:R)) :=
+  ⟨fun {m n} hm xg W {j J} z7 za K T {D A} yw w {p} zk y4 => by
  let N:=m*n;let i:=L m n J D;let r:=zC i;let g:=E N J D;let t:=I N j A;have y2:=aa hm xg W K T D;have B:(0:R)<(r.card:R):=by{have:=y2.2.2.1;have:=nP (zD (by positivity) W);linarith};have zm:=nP (au z7 za W A);have z9:i.card=g.card:=ad W K T D;obtain ⟨yb,y7,y5,zw,zf⟩:=xS W true z7 za A;let o:=r \ ac w p;let a:R:=(975/1000:R)*(t.card:R)/((t.card:R)-(p.card:R));have zj:∀ u∈o,0<(t.card:R)-(p.card:R)/\a^4<=∏ v∈gN m n u,aQ (H w v):=λ u hu=>by{rcases a7.mp hu with ⟨zp,ye⟩;have G:gN m n u⊆i:=(l.mp zp).2;let Y:=λ v=>pF ((H w v));let z3:=(gN m n u).biUnion Y;let Pu:=∏ v∈gN m n u,∏ q∈Y v,(1-1/(q:R));have yl:∀ q∈z3,q.Prime:=λ q hq=>by{rcases ab.mp hq with ⟨_,_,yu⟩;exact pM (l.mp yu).1};have zl:∀ q∈z3,11<=q:=λ q hq=>by{rcases ab.mp hq with ⟨_,_,yu⟩;exact (l.mp yu).2};have zy:∏ q∈z3,q<=N^4:=((bg (gN m n u) Y id (λ _ _ _ hq=>by{have:=(l.mp hq).2;dsimp;omega})).trans (prod_le_prod' λ v U=>by{have f:=G U;have P:=mE.mp (xR (w ⟨v,f⟩).2).1;have c:H w v=(w ⟨v,f⟩).1:=by{dsimp[H];rw[dif_pos f]};rw[show Y v=pF ((w ⟨v,f⟩).1) by dsimp[Y];rw[c]];exact (le_of_dvd P.1 ((prod_dvd_prod_of_subset _ _ id (filter_subset _ _)).trans (Nat.prod_primeFactors_dvd _))).trans P.2.1})).trans (by rw[prod_const];exact Nat.pow_le_pow_right (zD (by norm_num:0<10^25) W) (c4 u));have zd:=aI W yl zl zy true A y5 zw zf;rw[if_pos rfl] at y7;rw[← y7] at zd;let yx:=t.filter (λ y=>∀ q∈z3,¬ q ∣ y);have y8:Disjoint yx p:=by{rw[X];intro y yz xb;apply ye;refine l.mpr ⟨zp,y,xb,λ v U=>?_⟩;have f:=G U;have c:H w v=(w ⟨v,f⟩).1:=by{dsimp[H];rw[dif_pos f]};obtain ⟨z5,y0⟩:=w7 (l.mp yz).1;obtain ⟨M,y1⟩:=xR (w ⟨v,f⟩).2;rw[c];exact (aW z5 M (by rw[y0,y1];exact yw)).mpr (λ q hq=>(l.mp yz).2 q (ab.mpr ⟨v,U,by dsimp[Y];rwa[c]⟩))};have F:(yx.card:R)+(p.card:R)<=(t.card:R):=by{exact_mod_cast (by{rw[← yU y8];exact C (union_subset (filter_subset _ _) zk)}:yx.card+p.card<=t.card)};have zh:0<∏ q∈z3,(1-1/(q:R)):=prod_pos λ q hq=>by{have:=zl q hq;have b:=nP (by omega:0<q);rw[sub_pos,div_lt_one b];exact_mod_cast (by omega:1<q)};have S:0<(t.card:R)-(p.card:R):=by{have:=zS (zS (by norm_num:(0:R)<975/1000) zh) zm;linarith only[this,zd,F]};refine ⟨S,?_⟩;have zb:Pu<=∏ q∈z3,(1-1/(q:R)):=aU (gN m n u) Y (λ q=>1-1/(q:R)) (λ _ _ q hq=>by{have:=(l.mp hq).2;have b:=nP (by omega:0<q);rw[yA,div_le_one b];exact_mod_cast (by omega:1<=q)}) (λ _ _ q _=>by linarith [af (by norm_num:(0:R)<=1) (cN q)]);have yk:∏ v∈gN m n u,aQ (H w v)=Pu⁻¹^4:=by{dsimp[aQ,Pu,Y];simp_rw[prod_pow,prod_inv_distrib]};have z6:0<Pu:=prod_pos λ _ _=>prod_pos λ q hq=>by{have:=(l.mp hq).2;have b:=nP (by omega:0<q);rw[sub_pos,div_lt_one b];exact_mod_cast (by omega:1<q)};have zu:a<=Pu⁻¹:=((by{dsimp[a];rw[← one_div,yK S zh,one_mul];linarith only[zd,F]}:a<=(∏ q∈z3,(1-1/(q:R)))⁻¹)).trans (yO z6 zb);rw[yk];exact pL (by positivity) zu 4};by_cases x7:o=∅
  . exact ((div_le_one zm).mpr (nR (C zk))).trans ((one_le_div B).mpr (nR (C λ u hu=>by{by_contra xe;have:u∈o:=a7.mpr ⟨hu,xe⟩;rw[x7] at this;exact (yN u) this})))
- {obtain ⟨yy,yr⟩:=z_.mpr x7;have S:=(zj yy yr).1;have zr:(o.card:R)*a^4<=∑ u∈r,∏ v∈gN m n u,aQ (H w v):=(by{rw[am,nsmul_eq_mul]}:(o.card:R)*a^4=∑ _u∈o,a^4).trans_le ((sL λ u hu=>(zj u hu).2).trans (zY sD λ _ _ _=>aB λ _ _=>cc _));have zq:∑ u∈r,∏ v∈gN m n u,aQ (H w v)<=(253/100:R)*(r.card:R):=by{have h1:∑ u∈r,∏ v∈gN m n u,aQ (H w v)<=∑ u∈r,((∑ v∈gN m n u,(ah (H w v)-1))/4+1):=sL λ u _=>(bJ (gN m n u) (λ v=>aQ (H w v)) (c4 u)).trans_eq (by congr 2;exact a0 rfl λ v _=>by rw[c7]);have h2:∑ u∈r,((∑ v∈gN m n u,(ah (H w v)-1))/4+1)=(∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1))/4+(r.card:R):=by{rw[xK,am,nsmul_eq_mul,mul_one,← Finset.sum_div]};have ys:∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1)<=4*∑ v∈i,(ah (H w v)-1):=by{have yt:∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1)=∑ u∈r,∑ v∈i,(if v∈gN m n u then ah (H w v)-1 else 0):=a0 rfl λ u hu=>by{rw[← sum_filter,Finset.filter_mem_eq_inter,inter_eq_right.mpr (l.mp hu).2]};rw[yt,yE,zF];refine sL λ v _=>?_;rw[← sum_filter,am,nsmul_eq_mul];exact V (nR ((C (λ u hu=>by{rcases l.mp hu with ⟨x1,xc⟩;have zp:=(l.mp x1).1;exact l.mpr ⟨zp,(mem_gridNeighbors zp).mp xc⟩}:r.filter (λ u=>v∈gN m n u)⊆(Us m n).filter (λ u=>gridAdj m n u v))).trans (card_whiteNeighbors_le_four v))) (by linarith only[cd (H w v)])};have yg:∑ v∈i,(ah (H w v)-1)<=(152/100:R)*(i.card:R):=by{have xa:∑ v∈i,ah (H w v)=∑ e∈g,ah e:=sum_bij (λ v U=>(w ⟨v,U⟩).1) (λ v U=>(w ⟨v,U⟩).2) (λ _ _ _ _ he=>congrArg Subtype.val (w.injective (zO he))) (λ e he=>⟨(w.symm ⟨e,he⟩).1,(w.symm ⟨e,he⟩).2,congrArg Subtype.val (w.apply_symm_apply ⟨e,he⟩)⟩) (λ v U=>by{dsimp[H];rw[dif_pos U]});obtain ⟨yc,y9,y6,zx,zg⟩:=xS W false K T D;have z8:=be W false D y6 zx zg;rw[if_neg Bool.false_ne_true] at y9;rw[← y9] at z8;rw[zU,am,nsmul_eq_mul,mul_one,xa,z9];linarith only[z8]};have y3:(i.card:R)<=(1001/1000:R)*(r.card:R):=z9 ▸ y2.2.2.2;linarith only[h1,h2,ys,yg,y3]};let δ:R:=(p.card:R)/(t.card:R);have zn:((t.card:R)-(p.card:R))/(t.card:R)=1-δ:=by{dsimp[δ,t,N] at *;have:=zm.ne';field_simp};have Z:0<1-δ:=by{rw[← zn];positivity};have yd:1/2<=δ:=by{dsimp[δ];rw[lD zm];linarith only[y4]};have ya:1-δ<=1/2:=by{linarith only[yd]};have zc:=zr.trans zq;have Q:(o.card:R)/(r.card:R)<=(253/100:R)*((1-δ)/(975/1000:R))^4:=by{have ze:a=(975/1000:R)/(1-δ):=by{dsimp[a];rw[← zn];field_simp};rw[ze,div_pow] at zc;have zt:0<(975/1000:R)^4:=by{positivity};have zz:=yC Z 4;have yh:(o.card:R)*(975/1000:R)^4<=(253/100:R)*(r.card:R)*(1-δ)^4:=by{have yf:(o.card:R)*((975/1000:R)^4/(1-δ)^4)=((o.card:R)*(975/1000:R)^4)/(1-δ)^4:=by{ring};rw[yf,dV zz] at zc;exact zc};rw[dV B];exact le_of_mul_le_mul_right (by linarith only[yh,show (253/100:R)*((1-δ)/(975/1000:R))^4*(r.card:R)*(975/1000:R)^4=(253/100:R)*(r.card:R)*(1-δ)^4 by field_simp]) zt};have yj:(253/100:R)*((1-δ)^3)/(975/1000:R)^4<=1:=by{have h1:(253/100:R)*((1-δ)^3)/(975/1000:R)^4<=(253/100:R)*((1/2:R)^3)/(975/1000:R)^4:=by{gcongr};linarith only[h1,show (253/100:R)*((1/2:R)^3)/(975/1000:R)^4<=1 by norm_num]};rw[show (253/100:R)*((1-δ)/(975/1000:R))^4=((253/100:R)*((1-δ)^3)/(975/1000:R)^4)*(1-δ) by ring] at Q;have z4:(o.card:R)/(r.card:R)<=1-δ:=by{nlinarith only[Q,yj,Z]};have zv:((ac w p).card:R)+(o.card:R)=(r.card:R):=by{exact_mod_cast (by{have yv:(r \ ac w p).card+(ac w p).card=r.card:=by{have h1:=Finset.card_sdiff_add_card_inter r (ac w p);dsimp[ac] at h1 ⊢;rwa[inter_eq_right.mpr (filter_subset _ _)] at h1};dsimp[o];omega})};rw[dV B] at z4;rw[lD B];linarith only[z4,zv,B]}
+ {obtain ⟨yy,yr⟩:=z_.mpr x7;have S:=(zj yy yr).1;have zr:(o.card:R)*a^4<=∑ u∈r,∏ v∈gN m n u,aQ (H w v):=(by{rw[am,nsmul_eq_mul]}:(o.card:R)*a^4=∑ _u∈o,a^4).trans_le ((sL λ u hu=>(zj u hu).2).trans (zY sD λ _ _ _=>aB λ _ _=>cc _));have zq:∑ u∈r,∏ v∈gN m n u,aQ (H w v)<=(253/100:R)*(r.card:R):=by{have h1:∑ u∈r,∏ v∈gN m n u,aQ (H w v)<=∑ u∈r,((∑ v∈gN m n u,(ah (H w v)-1))/4+1):=sL λ u _=>(bJ (gN m n u) (λ v=>aQ (H w v)) (c4 u)).trans_eq (by congr 2;exact a0 rfl λ v _=>by rw[c7]);have h2:∑ u∈r,((∑ v∈gN m n u,(ah (H w v)-1))/4+1)=(∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1))/4+(r.card:R):=by{rw[xK,am,nsmul_eq_mul,mul_one,← Finset.sum_div]};have ys:∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1)<=4*∑ v∈i,(ah (H w v)-1):=by{have yt:∑ u∈r,∑ v∈gN m n u,(ah (H w v)-1)=∑ u∈r,∑ v∈i,(if v∈gN m n u then ah (H w v)-1 else 0):=a0 rfl λ u hu=>by{rw[← sum_filter,Finset.filter_mem_eq_inter,inter_eq_right.mpr (l.mp hu).2]};rw[yt,yE,zF];refine sL λ v _=>?_;rw[← sum_filter,am,nsmul_eq_mul];exact V (nR ((C (λ u hu=>by{rcases l.mp hu with ⟨x1,xc⟩;have zp:=(l.mp x1).1;exact l.mpr ⟨zp,(mem_gridNeighbors zp).mp xc⟩}:r.filter (λ u=>v∈gN m n u)⊆(Us m n).filter (λ u=>gridAdj m n u v))).trans (card_whiteNeighbors_le_four v))) (by linarith only[cd (H w v)])};have yg:∑ v∈i,(ah (H w v)-1)<=(152/100:R)*(i.card:R):=by{have xa:∑ v∈i,ah (H w v)=∑ e∈g,ah e:=sum_bij (λ v U=>(w ⟨v,U⟩).1) (λ v U=>(w ⟨v,U⟩).2) (λ _ _ _ _ he=>congrArg Subtype.val (w.injective (zO he))) (λ e he=>⟨(w.symm ⟨e,he⟩).1,(w.symm ⟨e,he⟩).2,congrArg Subtype.val (w.apply_symm_apply ⟨e,he⟩)⟩) (λ v U=>by{dsimp[H];rw[dif_pos U]});obtain ⟨yc,y9,y6,zx,zg⟩:=xS W false K T D;have z8:=be W false D y6 zx zg;rw[if_neg Bool.false_ne_true] at y9;rw[← y9] at z8;rw[zU,am,nsmul_eq_mul,mul_one,xa,z9];linarith only[z8]};have y3:(i.card:R)<=(1001/1000:R)*(r.card:R):=z9 ▸ y2.2.2.2;linarith only[h1,h2,ys,yg,y3]};let δ:R:=(p.card:R)/(t.card:R);have zn:((t.card:R)-(p.card:R))/(t.card:R)=1-δ:=by{dsimp[δ,t,N] at *;have:=zm.ne';field_simp};have Z:0<1-δ:=by{rw[← zn];positivity};have yd:1/2<=δ:=by{dsimp[δ];rw[lD zm];linarith only[y4]};have ya:1-δ<=1/2:=by{linarith only[yd]};have zc:=zr.trans zq;have Q:(o.card:R)/(r.card:R)<=(253/100:R)*((1-δ)/(975/1000:R))^4:=by{have ze:a=(975/1000:R)/(1-δ):=by{dsimp[a];rw[← zn];field_simp};rw[ze,div_pow] at zc;have zt:0<(975/1000:R)^4:=by{positivity};have zz:=yC Z 4;have yh:(o.card:R)*(975/1000:R)^4<=(253/100:R)*(r.card:R)*(1-δ)^4:=by{have yf:(o.card:R)*((975/1000:R)^4/(1-δ)^4)=((o.card:R)*(975/1000:R)^4)/(1-δ)^4:=by{ring};rw[yf,dV zz] at zc;exact zc};rw[dV B];exact le_of_mul_le_mul_right (by linarith only[yh,show (253/100:R)*((1-δ)/(975/1000:R))^4*(r.card:R)*(975/1000:R)^4=(253/100:R)*(r.card:R)*(1-δ)^4 by field_simp]) zt};have yj:(253/100:R)*((1-δ)^3)/(975/1000:R)^4<=1:=by{have h1:(253/100:R)*((1-δ)^3)/(975/1000:R)^4<=(253/100:R)*((1/2:R)^3)/(975/1000:R)^4:=by{gcongr};linarith only[h1,show (253/100:R)*((1/2:R)^3)/(975/1000:R)^4<=1 by norm_num]};rw[show (253/100:R)*((1-δ)/(975/1000:R))^4=((253/100:R)*((1-δ)^3)/(975/1000:R)^4)*(1-δ) by ring] at Q;have z4:(o.card:R)/(r.card:R)<=1-δ:=by{nlinarith only[Q,yj,Z]};have zv:((ac w p).card:R)+(o.card:R)=(r.card:R):=by{exact_mod_cast (by{have yv:(r \ ac w p).card+(ac w p).card=r.card:=by{have h1:=Finset.card_sdiff_add_card_inter r (ac w p);dsimp[ac] at h1 ⊢;rwa[inter_eq_right.mpr (filter_subset _ _)] at h1};dsimp[o];omega})};rw[dV B] at z4;rw[lD B];linarith only[z4,zv,B]}⟩
+lemma bL {m n:ℕ} (hm:3<=m) (xg:m<=n) (W:10^25<=m*n) {j J:FN} (z7:j⊆zJ (m*n)) (za:j.card=zB (m*n)) (K:J⊆zE (m*n)) (T:J.card=zB (m*n)) {D A:zA} (yw:a8 A D=true) (w:L m n J D ≃ E (m*n) J D) {p:FN} (zk:p⊆I (m*n) j A) (y4:(1/2:R)*((I (m*n) j A).card:R)<=(p.card:R)) : (p.card:R)/((I (m*n) j A).card:R)<=((ac w p).card:R)/((zC (L m n J D)).card:R) := @bL_box.down m n hm xg W j J z7 za K T D A yw w p zk y4
 def aw {α u:Type} [zP α] [zP u] (a:α) (b:u) (w:{x:α // x≠a} ≃ {y:u // y≠b}):α ≃ u where
  toFun x:=if h:x=a then b else (w ⟨x,h⟩).1
  invFun y:=if h:y=b then a else (w.symm ⟨y,h⟩).1
@@ -5791,8 +6146,12 @@ lemma w9 {m n:ℕ} (hN:10^25<=m*n) {F:FN} (p:F⊆zE (m*n)) (r:F.card=zB (m*n)) (
   rw[← sum_filter,am,nsmul_eq_mul,mul_one];have hc:=ay G (i u) w;rw[fK] at hc;have xd:((UF (λ s:t ≃ o=>∀ v∈i u,s v∈w)).card:R)=(dF w.card (i u).card:R)*((t.card-(i u).card).factorial:R):=by{exact_mod_cast hc};have z0:4<=t.card:=K;have Y:(i u).card<=t.card:=by have:=M u hu;have:=c4 u;dsimp[gN] at *;omega
   have zu:((t.card-(i u).card).factorial:R)*((dF (t.card)) (i u).card:R)=((fc (t.card)):R):=by{exact_mod_cast xU Y};have ze:(0:R)<((dF (t.card)) (i u).card:R):=nP (xI Y);rw[xd];dsimp[J];field_simp;nlinarith only[zu]
  refine ⟨M,W,Q,by rw[a0 rfl (λ s _=>W s),yE,a0 rfl Q,← yW,mul_div_cancel_right₀ _ z9.ne']⟩
-lemma bT {m n:ℕ} (hm:3<=m) (zt:m<=n) (Y:10^25<=m*n) {I:FN} (K:I⊆zE (m*n)) (b:I.card=zB (m*n)) (D:zA) (y:ℕ) :let r:=L m n I D;let j:=zC r;let k:=E (m*n) I D;let Z:(r ≃ k)->ℕ:=λ w =>(j.filter (λ u=>∀ v∈gN m n u,Co y (H w v))).card;let μ:R:=(∑ w:r ≃ k,(Z w:R))/((fc (r.card)):R);∑ w:r ≃ k,((Z w:R) - μ)^2<=16*μ*((fc (r.card)):R):=by
- intro r j k Z μ;have g:Fintype.card r=Fintype.card k:=by{simp only[fK];exact ad Y K b D};let J:R:=((fc (r.card)):R);have z0:Fintype.card (r ≃ k)=(fc (r.card)):=by{rw[Fintype.card_equiv (Fintype.equivOfCardEq g),fK]};have f:0<J:=nP (yM r.card);have y9:=(w8 hm zt Y K b D).1;obtain ⟨G,ze',c',W'⟩:=w9 Y K b D y (by omega);let p:Finset k:=UF (λ e=>Co y e.1);let o:(Pm m n)->Finset r:=λ u=>UF (λ v=>v.1∈gN m n u);let P:(Pm m n)->(r ≃ k)->Prop:=λ u w=>∀ v∈o u,w v∈p;let i:(Pm m n)->R:=λ u=>((dF p.card (o u).card:R)/((dF (r.card)) (o u).card:R));have ze:∀ w:r ≃ k,(Z w:R)=∑ u∈j,if P u w then (1:R) else 0:=ze';have c:∀ u∈j,(∑ w:r ≃ k,if P u w then (1:R) else 0)=i u*J:=c';have W:μ=∑ u∈j,i u:=W';have z9:∑ w:r ≃ k,((Z w:R)-μ)^2=(∑ w:r ≃ k,(Z w:R)^2)-J*μ^2:=by{rw[show ∑ w:r ≃ k,((Z w:R)-μ)^2=∑ w:r ≃ k,((Z w:R)^2-2*μ*(Z w:R)+μ^2) from a0 rfl (λ _ _=>by ring),xK,zU,← zF,am,yX,z0,nsmul_eq_mul,show ∑ w:r ≃ k,(Z w:R)=μ*J by{dsimp[μ,J];rw[div_mul_cancel₀ _ f.ne']}];ring};have z6:∑ w:r ≃ k,(Z w:R)^2=∑ t∈j,∑ s∈j,((UF (λ w:r ≃ k=>P t w/\P s w)).card:R):=by{have y1:∀ w:r ≃ k,(Z w:R)^2=∑ t∈j,∑ s∈j,(if P t w/\P s w then (1:R) else 0):=λ w=>by{rw[ze w,sq,yW];refine a0 rfl (λ t _=>by{rw[zF];exact a0 rfl (λ s _=>by{by_cases h1:P t w <;> by_cases h2:P s w <;> simp[h1,h2]})})};rw[a0 rfl (λ w _=>y1 w),yE];refine a0 rfl (λ t _=>by{rw[yE];refine a0 rfl (λ s _=>by{dsimp[UF];rw[yI,cast_sum];exact a0 rfl (λ w _=>by split_ifs <;> norm_num)})})};have z7:∀ t∈j,∀ s∈j,((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)-i t*i s*J<=if ¬ Disjoint (gN m n t) (gN m n s) then i t*J else 0:=λ t B s A=>by{by_cases z2:Disjoint (gN m n t) (gN m n s);{rw[if_neg (not_not.mpr z2)];have zj:Disjoint (o t) (o s):=by{rw[X];intro v zn zm;exact X.mp z2 (l.mp zn).2 (l.mp zm).2};have z8:UF (λ w:r ≃ k=>P t w/\P s w)=UF (λ w:r ≃ k=>∀ v∈o t∪o s,w v∈p):=by{ext w;simp only[P,l,O,true_and,mU];exact ⟨λ ⟨S,h2⟩ v h=>h.elim (S v) (h2 v),λ h=>⟨λ v T=>h v (Or.inl T),λ v T=>h v (Or.inr T)⟩⟩};let Q:=(o t).card+(o s).card;have hc:=ay g (o t∪o s) p;rw[fK,yU zj] at hc;have F:Q<=r.card:=by{have h1:=(G t B).trans_le (c4 t);have h2:=(G s A).trans_le (c4 s);dsimp[r,Q,o] at *;omega};have M:((fc (r.card-Q)):R)*((dF (r.card)) Q:R)=J:=by{dsimp[J];exact_mod_cast xU F};have zk:=nP (xI F);have zy:p.card<=r.card:=(card_le_univ _).trans_eq (by rw[← g,fK]);have za:((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)=((dF p.card Q:R)/((dF (r.card)) Q:R))*J:=by{rw[z8,show ((UF (λ w:r ≃ k=>∀ v∈o t∪o s,w v∈p)).card:R)=(dF p.card Q:R)*((fc (r.card-Q)):R) by exact_mod_cast hc];field_simp;nlinarith only[M]};rw[za];linarith only[V (bl zy F) f.le]};{rw[if_pos z2];have y0:UF (λ w:r ≃ k=>P t w/\P s w)⊆UF (λ w:r ≃ k=>P t w):=λ w zz=>l.mpr ⟨O _,(l.mp zz).2.1⟩;have y4:((UF (λ w:r ≃ k=>P t w)).card:R)=i t*J:=by{have S:=c t B;rw[← sum_filter,am,nsmul_eq_mul,mul_one] at S;exact S};linarith only[(nR (C y0):((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)<=((UF (λ w:r ≃ k=>P t w)).card:R)),y4,(zR (zR (af (cN _) (cN _)) (af (cN _) (cN _))) (cN _):0<=i t*i s*J)]}};rw[z9,z6,show J*μ^2=∑ t∈j,∑ s∈j,i t*i s*J by{rw[W,sq,yW,zF];refine a0 rfl (λ t _=>by{rw[zF,zF];exact a0 rfl (λ s _=>by ring)})},← zU,a0 rfl (λ t _=>by rw[← zU])];have U:∀ t∈j,∑ s∈j,(if ¬ Disjoint (gN m n t) (gN m n s) then i t*J else 0)<=16*(i t*J):=λ t B=>by{rw[← sum_filter,am,nsmul_eq_mul];exact V (nR ((C λ s A=>l.mpr ⟨(l.mp (l.mp A).1).1,(l.mp A).2⟩).trans (two_hop_card_le_sixteen (l.mp B).1))) (zR (af (cN _) (cN _)) (cN _))};exact (sL (λ t B=>sL (λ s A=>z7 t B s A))).trans ((sL U).trans_eq (by rw[W,zF,yW];exact a0 rfl (λ t _=>by ring)))
+private noncomputable def bT_box : PLift (
+  ∀ {m n:ℕ} (_hm:3<=m) (_zt:m<=n) (_Y:10^25<=m*n) {I:FN} (_K:I⊆zE (m*n)) (_b:I.card=zB (m*n)) (D:zA) (y:ℕ),
+  let r:=L m n I D;let j:=zC r;let k:=E (m*n) I D;let Z:(r ≃ k)->ℕ:=λ w =>(j.filter (λ u=>∀ v∈gN m n u,Co y (H w v))).card;let μ:R:=(∑ w:r ≃ k,(Z w:R))/((fc (r.card)):R);∑ w:r ≃ k,((Z w:R) - μ)^2<=16*μ*((fc (r.card)):R)) :=
+  ⟨fun {m n} hm zt Y {I} K b D y => by
+ intro r j k Z μ;have g:Fintype.card r=Fintype.card k:=by{simp only[fK];exact ad Y K b D};let J:R:=((fc (r.card)):R);have z0:Fintype.card (r ≃ k)=(fc (r.card)):=by{rw[Fintype.card_equiv (Fintype.equivOfCardEq g),fK]};have f:0<J:=nP (yM r.card);have y9:=(w8 hm zt Y K b D).1;obtain ⟨G,ze',c',W'⟩:=w9 Y K b D y (by omega);let p:Finset k:=UF (λ e=>Co y e.1);let o:(Pm m n)->Finset r:=λ u=>UF (λ v=>v.1∈gN m n u);let P:(Pm m n)->(r ≃ k)->Prop:=λ u w=>∀ v∈o u,w v∈p;let i:(Pm m n)->R:=λ u=>((dF p.card (o u).card:R)/((dF (r.card)) (o u).card:R));have ze:∀ w:r ≃ k,(Z w:R)=∑ u∈j,if P u w then (1:R) else 0:=ze';have c:∀ u∈j,(∑ w:r ≃ k,if P u w then (1:R) else 0)=i u*J:=c';have W:μ=∑ u∈j,i u:=W';have z9:∑ w:r ≃ k,((Z w:R)-μ)^2=(∑ w:r ≃ k,(Z w:R)^2)-J*μ^2:=by{rw[show ∑ w:r ≃ k,((Z w:R)-μ)^2=∑ w:r ≃ k,((Z w:R)^2-2*μ*(Z w:R)+μ^2) from a0 rfl (λ _ _=>by ring),xK,zU,← zF,am,yX,z0,nsmul_eq_mul,show ∑ w:r ≃ k,(Z w:R)=μ*J by{dsimp[μ,J];rw[div_mul_cancel₀ _ f.ne']}];ring};have z6:∑ w:r ≃ k,(Z w:R)^2=∑ t∈j,∑ s∈j,((UF (λ w:r ≃ k=>P t w/\P s w)).card:R):=by{have y1:∀ w:r ≃ k,(Z w:R)^2=∑ t∈j,∑ s∈j,(if P t w/\P s w then (1:R) else 0):=λ w=>by{rw[ze w,sq,yW];refine a0 rfl (λ t _=>by{rw[zF];exact a0 rfl (λ s _=>by{by_cases h1:P t w <;> by_cases h2:P s w <;> simp[h1,h2]})})};rw[a0 rfl (λ w _=>y1 w),yE];refine a0 rfl (λ t _=>by{rw[yE];refine a0 rfl (λ s _=>by{dsimp[UF];rw[yI,cast_sum];exact a0 rfl (λ w _=>by split_ifs <;> norm_num)})})};have z7:∀ t∈j,∀ s∈j,((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)-i t*i s*J<=if ¬ Disjoint (gN m n t) (gN m n s) then i t*J else 0:=λ t B s A=>by{by_cases z2:Disjoint (gN m n t) (gN m n s);{rw[if_neg (not_not.mpr z2)];have zj:Disjoint (o t) (o s):=by{rw[X];intro v zn zm;exact X.mp z2 (l.mp zn).2 (l.mp zm).2};have z8:UF (λ w:r ≃ k=>P t w/\P s w)=UF (λ w:r ≃ k=>∀ v∈o t∪o s,w v∈p):=by{ext w;simp only[P,l,O,true_and,mU];exact ⟨λ ⟨S,h2⟩ v h=>h.elim (S v) (h2 v),λ h=>⟨λ v T=>h v (Or.inl T),λ v T=>h v (Or.inr T)⟩⟩};let Q:=(o t).card+(o s).card;have hc:=ay g (o t∪o s) p;rw[fK,yU zj] at hc;have F:Q<=r.card:=by{have h1:=(G t B).trans_le (c4 t);have h2:=(G s A).trans_le (c4 s);dsimp[r,Q,o] at *;omega};have M:((fc (r.card-Q)):R)*((dF (r.card)) Q:R)=J:=by{dsimp[J];exact_mod_cast xU F};have zk:=nP (xI F);have zy:p.card<=r.card:=(card_le_univ _).trans_eq (by rw[← g,fK]);have za:((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)=((dF p.card Q:R)/((dF (r.card)) Q:R))*J:=by{rw[z8,show ((UF (λ w:r ≃ k=>∀ v∈o t∪o s,w v∈p)).card:R)=(dF p.card Q:R)*((fc (r.card-Q)):R) by exact_mod_cast hc];field_simp;nlinarith only[M]};rw[za];linarith only[V (bl zy F) f.le]};{rw[if_pos z2];have y0:UF (λ w:r ≃ k=>P t w/\P s w)⊆UF (λ w:r ≃ k=>P t w):=λ w zz=>l.mpr ⟨O _,(l.mp zz).2.1⟩;have y4:((UF (λ w:r ≃ k=>P t w)).card:R)=i t*J:=by{have S:=c t B;rw[← sum_filter,am,nsmul_eq_mul,mul_one] at S;exact S};linarith only[(nR (C y0):((UF (λ w:r ≃ k=>P t w/\P s w)).card:R)<=((UF (λ w:r ≃ k=>P t w)).card:R)),y4,(zR (zR (af (cN _) (cN _)) (af (cN _) (cN _))) (cN _):0<=i t*i s*J)]}};rw[z9,z6,show J*μ^2=∑ t∈j,∑ s∈j,i t*i s*J by{rw[W,sq,yW,zF];refine a0 rfl (λ t _=>by{rw[zF,zF];exact a0 rfl (λ s _=>by ring)})},← zU,a0 rfl (λ t _=>by rw[← zU])];have U:∀ t∈j,∑ s∈j,(if ¬ Disjoint (gN m n t) (gN m n s) then i t*J else 0)<=16*(i t*J):=λ t B=>by{rw[← sum_filter,am,nsmul_eq_mul];exact V (nR ((C λ s A=>l.mpr ⟨(l.mp (l.mp A).1).1,(l.mp A).2⟩).trans (two_hop_card_le_sixteen (l.mp B).1))) (zR (af (cN _) (cN _)) (cN _))};exact (sL (λ t B=>sL (λ s A=>z7 t B s A))).trans ((sL U).trans_eq (by rw[W,zF,yW];exact a0 rfl (λ t _=>by ring)))⟩
+lemma bT {m n:ℕ} (hm:3<=m) (zt:m<=n) (Y:10^25<=m*n) {I:FN} (K:I⊆zE (m*n)) (b:I.card=zB (m*n)) (D:zA) (y:ℕ) : let r:=L m n I D;let j:=zC r;let k:=E (m*n) I D;let Z:(r ≃ k)->ℕ:=λ w =>(j.filter (λ u=>∀ v∈gN m n u,Co y (H w v))).card;let μ:R:=(∑ w:r ≃ k,(Z w:R))/((fc (r.card)):R);∑ w:r ≃ k,((Z w:R) - μ)^2<=16*μ*((fc (r.card)):R) := @bT_box.down m n hm zt Y I K b D y
 lemma bZ {m n:ℕ} (hm:3<=m) (zj:m<=n) (b:10^25<=m*n) {W P:FN} (_hO_sub:W⊆zJ (m*n)) (_hO_card:W.card=zB (m*n)) (p:P⊆zE (m*n)) (r:P.card=zB (m*n)) {D A:zA} (ym:a8 A D=true) {y:ℕ} (hy:y∈I (m*n) W A) :let t:=L m n P D;let g:=zC t;let o:=E (m*n) P D;let Z:(t ≃ o)->ℕ:=λ s=>(g.filter (λ u=>∀ v∈gN m n u,Co y (H s v))).card;let μ:R:=(∑ s:t ≃ o,(Z s:R))/((fc (t.card)):R);(974/1000:R)^4*(∏ q∈pF y,(1-1/(q:R)))^4*(g.card:R)<=μ:=by
  intro t g o Z μ;let N:=m*n;have G:Fintype.card t=Fintype.card o:=by simp only[fK];exact ad b p r D
  have Q:=w8 hm zj b p r D;have U:4<=t.card:=by have:=Q.1;dsimp[t];omega
@@ -5831,14 +6190,22 @@ lemma bR {m n:ℕ} {F:FN} {D:zA} (w:L m n F D ≃ E (m*n) F D) {s:FN} {y:ℕ} (r
   rcases l.mp hu with ⟨p,t⟩
   exact l.mpr ⟨p,y,r,t⟩))
 set_option maxHeartbeats 400000 in
-lemma bo {m n:ℕ} (hm:3<=m) (y8:m<=n) (Y:10^25<=m*n) {p J:FN} (G:p⊆zJ (m*n)) (b:p.card=zB (m*n)) (P:J⊆zE (m*n)) (B:J.card=zB (m*n)) (D:zA):∃ o:L m n J D ≃ E (m*n) J D,∀ A:zA,a8 A D=true->∀ z5⊆I (m*n) p A,((ac o z5).card:R)/((zC (L m n J D)).card:R)>=(z5.card:R)/((I (m*n) p A).card:R)-(zB (m*n):R)/((m*n:ℕ):R):=by
- let N:=m*n;let f:=L m n J D;let i:=zC f;let z7:=E N J D;have c:Fintype.card (f ≃ z7)=(fc (f.card)):=by{rw[Fintype.card_equiv (Fintype.equivOfCardEq (by{simp only[fK];exact ad Y P B D}:Fintype.card f=Fintype.card z7)),fK]};have zk:=nP (yM f.card);have y5:=aa hm y8 Y P B D;have M:=nP (zD (by positivity) Y);have ze:(0:R)<(i.card:R):=by{linarith only[y5.2.2.1,M]};let e:R:=(zB N:R)/(N:R);have zj:=zV Y;have yf:=zN Y;have k:=yV (zD (yV M (by linarith only[yf])) zj.1) M;have z1:e<1:=by{have y9:(zB N:R)<=(N:R)/2280:=zj.2.trans (dL M.le (by norm_num) (by nlinarith only[yf]));dsimp[e];rw[div_lt_one M];linarith only[y9,M]};obtain ⟨K,hK⟩:=exists_pow_lt_of_lt_one k (by norm_num:(9/10:R)<1);let z6:=(range K).filter (λ j=>e<(9/10:R)^j);have y6:0∈z6:=l.mpr ⟨ae.mpr (by{by_contra hK0;have:K=0:=by{omega};subst this;rw[pow_zero] at hK;linarith only[hK,z1]}),by{rw[pow_zero];exact z1}⟩;let w:=z6.max' ⟨0,y6⟩;have z9:=(l.mp (max'_mem z6 ⟨0,y6⟩)).2;have z3:(9/10:R)^(w+1)<=e:=by{have yh:=ae.mp (l.mp (max'_mem z6 ⟨0,y6⟩)).1;by_cases yg:w+1<K <;>[{by_contra yn;have:=Finset.le_max' z6 (w+1) (l.mpr ⟨ae.mpr yg,by linarith only[yn]⟩);omega};{rw[show w+1=K by omega];exact hK.le}]};let φ:ℕ->R:=λ j=>(1/2:R)*(9/10:R)^j;let r:Finset R:=insert (e/2) ((range (w+1)).image φ);have z2:∀ t∈r,e/2<=t/\t<=1/2:=λ t ht=>by{rcases mI.mp ht with rfl | z8 <;>[exact ⟨le_rfl,by linarith only[z1]⟩;{rcases aH.mp z8 with ⟨j,hj,rfl⟩;have yd:j<=w:=by{have:=ae.mp hj;omega};have zy:=(pow_le_one₀ (by norm_num) (by norm_num):(9/10:R)^j<=1);have zx:=pow_le_pow_of_le_one (by norm_num) (by norm_num:(9/10:R)<=1) yd;constructor <;> dsimp[φ] <;> linarith only[z9,zy,zx]}]};let Z:ℕ->(f ≃ z7)->ℕ:=λ y o=>(i.filter (λ u=>∀ v∈gN m n u,Co y (H o v))).card;let μ:ℕ->R:=λ y=>(∑ o:f ≃ z7,(Z y o:R))/((fc (f.card)):R);let Q:zA->R->Finset (f ≃ z7):=λ A t=>UF (λ o:f ≃ z7=>(1/100:R)*t*((I N p A).card:R)<(((I N p A).filter (λ y=>(10/9:R)*t*(i.card:R)<=μ y/\(Z y o:R)<(9/10:R)*μ y)).card:R));have zn:∀ A:zA,∀ t∈r,((Q A t).card:R)<=(144000/(t^2*(i.card:R)))*((fc (f.card)):R):=λ A t ht=>by{have h:=bs (I N p A) (nP (au G b Y A)) Z μ (i.card:R) t ze (by linarith only[(z2 t ht).1,k]) (λ y _=>by{rw[c];exact bT hm y8 Y P B D y});rwa[c] at h};have zd:∑ t∈r,(1:R)/t^2<=26/e^2:=by{have h1:∑ t∈r,(1:R)/t^2<=(1:R)/(e/2)^2+∑ t∈(range (w+1)).image φ,(1:R)/t^2:=by{dsimp[r];by_cases z8:e/2∈(range (w+1)).image φ <;>[{rw[insert_eq_of_mem z8];linarith only[show (0:R)<=1/(e/2)^2 by positivity]};rw[sum_insert z8]]};have h3:∑ j∈range (w+1),(1:R)/(φ j)^2=4*∑ j∈range (w+1),(100/81:R)^j:=by{rw[zF];exact a0 rfl (λ j _=>by{have yc:((9/10:R)^j)^2=(81/100:R)^j:=by{rw[← pow_mul,mul_comm,pow_mul];norm_num};dsimp[φ];rw[mul_pow,yc,show (100/81:R)=(81/100:R)⁻¹ by norm_num,inv_pow];field_simp;ring})};have h5:(100/81:R)^w<=1/e^2:=by{rw[show (100/81:R)^w=(((9/10:R)^w)^2)⁻¹ by rw[show (100/81:R)=((9/10:R)^2)⁻¹ by norm_num,inv_pow,← pow_mul,← pow_mul,mul_comm 2 w],one_div];exact yO (yC k 2) (pL k.le z9.le 2)};linarith only[h1,bq (range (w+1)) φ (λ t=>(1:R)/t^2) (λ _=>by positivity),h3,bK w,h5,(by positivity:0<=1/e^2),show (1:R)/(e/2)^2=4/e^2 by ring,show 4*((100/19:R)*(1/e^2))+4/e^2=(476/19:R)*(1/e^2) by ring,show (26:R)/e^2=(26:R)*(1/e^2) by ring,show (0:R)<=4*(100/19:R) by norm_num]};let g:=UF (λ A:zA=>a8 A D=true);let S:=g.biUnion (λ A=>r.biUnion (λ t=>Q A t));have zh:S.card<(univ:Finset (f ≃ z7)).card:=by{have h1:=((nR (show S.card<=∑ A∈g,∑ t∈r,(Q A t).card from card_biUnion_le.trans (sL (λ _ _=>card_biUnion_le)))).trans_eq (by push_cast;rfl)).trans (sL (λ A _=>sL (λ t ht=>zn A t ht)));have h3:∑ t∈r,(144000/(t^2*(i.card:R)))*((fc (f.card)):R)=(144000/(i.card:R)*((fc (f.card)):R))*∑ t∈r,(1:R)/t^2:=by{rw[zF];exact a0 rfl (λ _ _=>by ring)};have h3b:∑ _A∈g,∑ t∈r,(144000/(t^2*(i.card:R)))*((fc (f.card)):R)<=8*((144000/(i.card:R)*((fc (f.card)):R))*(26/e^2)):=by{rw[am,nsmul_eq_mul,h3];exact mM (by exact_mod_cast (card_le_univ _).trans_eq (by decide:Fintype.card zA=8):(g.card:R)<=8) (z zd (by positivity)) (by positivity) (by positivity)};have zs:29952000/(e^2*(i.card:R))<1:=by{rw[div_lt_one (zS (yC k 2) ze)];linarith only[bU Y y5.2.2.1]};rw[yX,c];exact_mod_cast (by linarith only[(by{exact (h1.trans h3b).trans_eq (by ring)}:(S.card:R)<=(29952000/(e^2*(i.card:R)))*((fc (f.card)):R)),mul_lt_mul_of_pos_right zs zk]:(S.card:R)<((fc (f.card)):R))};obtain ⟨o,za⟩:=bi g r Q zh;refine ⟨o,λ A W z5 U=>?_⟩;have T:=nP (au G b Y A);let δ:R:=(z5.card:R)/((I N p A).card:R);by_cases F:1/2<=δ;{have hx:=bL hm y8 Y G b P B W o U (by dsimp[δ] at F;rwa[lD T] at F);change δ<=((ac o z5).card:R)/(i.card:R) at hx;change ((ac o z5).card:R)/(i.card:R)>=δ-e;linarith only[hx,k]};by_cases zf:δ<=e;{change ((ac o z5).card:R)/(i.card:R)>=δ-e;have yk:=af (cN (ac o z5).card) (cN i.card);linarith only[zf,yk]};by_contra y3;have zz:((ac o z5).card:R)/(i.card:R)<δ-e:=lt_of_not_ge y3;let s:R:=δ-e;rcases bD w e s z3 (by linarith only[F,k]) with ⟨t,zp,zg,zu⟩;exact bh (I N p A) z5 U T μ (λ y=>Z y o) (i.card:R) ((ac o z5).card:R) e t ze k (by linarith only[zf,zg]) (z2 t zp).2 (by linarith only[zf]) zg zu zz (λ y hyT=>bR o hyT) (λ ym=>za A (l.mpr ⟨O _,W⟩) t zp (l.mpr ⟨O _,ym⟩)) (λ y hyT=>bZ hm y8 Y G b P B W (U hyT)) (bE Y G b A)
+private noncomputable def bo_box : PLift (
+  ∀ {m n:ℕ} (_hm:3<=m) (_y8:m<=n) (_Y:10^25<=m*n) {p J:FN} (_G:p⊆zJ (m*n)) (_b:p.card=zB (m*n)) (_P:J⊆zE (m*n)) (_B:J.card=zB (m*n)) (D:zA),
+  ∃ o:L m n J D ≃ E (m*n) J D,∀ A:zA,a8 A D=true->∀ z5⊆I (m*n) p A,((ac o z5).card:R)/((zC (L m n J D)).card:R)>=(z5.card:R)/((I (m*n) p A).card:R)-(zB (m*n):R)/((m*n:ℕ):R)) :=
+  ⟨fun {m n} hm y8 Y {p J} G b P B D => by
+ let N:=m*n;let f:=L m n J D;let i:=zC f;let z7:=E N J D;have c:Fintype.card (f ≃ z7)=(fc (f.card)):=by{rw[Fintype.card_equiv (Fintype.equivOfCardEq (by{simp only[fK];exact ad Y P B D}:Fintype.card f=Fintype.card z7)),fK]};have zk:=nP (yM f.card);have y5:=aa hm y8 Y P B D;have M:=nP (zD (by positivity) Y);have ze:(0:R)<(i.card:R):=by{linarith only[y5.2.2.1,M]};let e:R:=(zB N:R)/(N:R);have zj:=zV Y;have yf:=zN Y;have k:=yV (zD (yV M (by linarith only[yf])) zj.1) M;have z1:e<1:=by{have y9:(zB N:R)<=(N:R)/2280:=zj.2.trans (dL M.le (by norm_num) (by nlinarith only[yf]));dsimp[e];rw[div_lt_one M];linarith only[y9,M]};obtain ⟨K,hK⟩:=exists_pow_lt_of_lt_one k (by norm_num:(9/10:R)<1);let z6:=(range K).filter (λ j=>e<(9/10:R)^j);have y6:0∈z6:=l.mpr ⟨ae.mpr (by{by_contra hK0;have:K=0:=by{omega};subst this;rw[pow_zero] at hK;linarith only[hK,z1]}),by{rw[pow_zero];exact z1}⟩;let w:=z6.max' ⟨0,y6⟩;have z9:=(l.mp (max'_mem z6 ⟨0,y6⟩)).2;have z3:(9/10:R)^(w+1)<=e:=by{have yh:=ae.mp (l.mp (max'_mem z6 ⟨0,y6⟩)).1;by_cases yg:w+1<K <;>[{by_contra yn;have:=Finset.le_max' z6 (w+1) (l.mpr ⟨ae.mpr yg,by linarith only[yn]⟩);omega};{rw[show w+1=K by omega];exact hK.le}]};let φ:ℕ->R:=λ j=>(1/2:R)*(9/10:R)^j;let r:Finset R:=insert (e/2) ((range (w+1)).image φ);have z2:∀ t∈r,e/2<=t/\t<=1/2:=λ t ht=>by{rcases mI.mp ht with rfl | z8 <;>[exact ⟨le_rfl,by linarith only[z1]⟩;{rcases aH.mp z8 with ⟨j,hj,rfl⟩;have yd:j<=w:=by{have:=ae.mp hj;omega};have zy:=(pow_le_one₀ (by norm_num) (by norm_num):(9/10:R)^j<=1);have zx:=pow_le_pow_of_le_one (by norm_num) (by norm_num:(9/10:R)<=1) yd;constructor <;> dsimp[φ] <;> linarith only[z9,zy,zx]}]};let Z:ℕ->(f ≃ z7)->ℕ:=λ y o=>(i.filter (λ u=>∀ v∈gN m n u,Co y (H o v))).card;let μ:ℕ->R:=λ y=>(∑ o:f ≃ z7,(Z y o:R))/((fc (f.card)):R);let Q:zA->R->Finset (f ≃ z7):=λ A t=>UF (λ o:f ≃ z7=>(1/100:R)*t*((I N p A).card:R)<(((I N p A).filter (λ y=>(10/9:R)*t*(i.card:R)<=μ y/\(Z y o:R)<(9/10:R)*μ y)).card:R));have zn:∀ A:zA,∀ t∈r,((Q A t).card:R)<=(144000/(t^2*(i.card:R)))*((fc (f.card)):R):=λ A t ht=>by{have h:=bs (I N p A) (nP (au G b Y A)) Z μ (i.card:R) t ze (by linarith only[(z2 t ht).1,k]) (λ y _=>by{rw[c];exact bT hm y8 Y P B D y});rwa[c] at h};have zd:∑ t∈r,(1:R)/t^2<=26/e^2:=by{have h1:∑ t∈r,(1:R)/t^2<=(1:R)/(e/2)^2+∑ t∈(range (w+1)).image φ,(1:R)/t^2:=by{dsimp[r];by_cases z8:e/2∈(range (w+1)).image φ <;>[{rw[insert_eq_of_mem z8];linarith only[show (0:R)<=1/(e/2)^2 by positivity]};rw[sum_insert z8]]};have h3:∑ j∈range (w+1),(1:R)/(φ j)^2=4*∑ j∈range (w+1),(100/81:R)^j:=by{rw[zF];exact a0 rfl (λ j _=>by{have yc:((9/10:R)^j)^2=(81/100:R)^j:=by{rw[← pow_mul,mul_comm,pow_mul];norm_num};dsimp[φ];rw[mul_pow,yc,show (100/81:R)=(81/100:R)⁻¹ by norm_num,inv_pow];field_simp;ring})};have h5:(100/81:R)^w<=1/e^2:=by{rw[show (100/81:R)^w=(((9/10:R)^w)^2)⁻¹ by rw[show (100/81:R)=((9/10:R)^2)⁻¹ by norm_num,inv_pow,← pow_mul,← pow_mul,mul_comm 2 w],one_div];exact yO (yC k 2) (pL k.le z9.le 2)};linarith only[h1,bq (range (w+1)) φ (λ t=>(1:R)/t^2) (λ _=>by positivity),h3,bK w,h5,(by positivity:0<=1/e^2),show (1:R)/(e/2)^2=4/e^2 by ring,show 4*((100/19:R)*(1/e^2))+4/e^2=(476/19:R)*(1/e^2) by ring,show (26:R)/e^2=(26:R)*(1/e^2) by ring,show (0:R)<=4*(100/19:R) by norm_num]};let g:=UF (λ A:zA=>a8 A D=true);let S:=g.biUnion (λ A=>r.biUnion (λ t=>Q A t));have zh:S.card<(univ:Finset (f ≃ z7)).card:=by{have h1:=((nR (show S.card<=∑ A∈g,∑ t∈r,(Q A t).card from card_biUnion_le.trans (sL (λ _ _=>card_biUnion_le)))).trans_eq (by push_cast;rfl)).trans (sL (λ A _=>sL (λ t ht=>zn A t ht)));have h3:∑ t∈r,(144000/(t^2*(i.card:R)))*((fc (f.card)):R)=(144000/(i.card:R)*((fc (f.card)):R))*∑ t∈r,(1:R)/t^2:=by{rw[zF];exact a0 rfl (λ _ _=>by ring)};have h3b:∑ _A∈g,∑ t∈r,(144000/(t^2*(i.card:R)))*((fc (f.card)):R)<=8*((144000/(i.card:R)*((fc (f.card)):R))*(26/e^2)):=by{rw[am,nsmul_eq_mul,h3];exact mM (by exact_mod_cast (card_le_univ _).trans_eq (by decide:Fintype.card zA=8):(g.card:R)<=8) (z zd (by positivity)) (by positivity) (by positivity)};have zs:29952000/(e^2*(i.card:R))<1:=by{rw[div_lt_one (zS (yC k 2) ze)];linarith only[bU Y y5.2.2.1]};rw[yX,c];exact_mod_cast (by linarith only[(by{exact (h1.trans h3b).trans_eq (by ring)}:(S.card:R)<=(29952000/(e^2*(i.card:R)))*((fc (f.card)):R)),mul_lt_mul_of_pos_right zs zk]:(S.card:R)<((fc (f.card)):R))};obtain ⟨o,za⟩:=bi g r Q zh;refine ⟨o,λ A W z5 U=>?_⟩;have T:=nP (au G b Y A);let δ:R:=(z5.card:R)/((I N p A).card:R);by_cases F:1/2<=δ;{have hx:=bL hm y8 Y G b P B W o U (by dsimp[δ] at F;rwa[lD T] at F);change δ<=((ac o z5).card:R)/(i.card:R) at hx;change ((ac o z5).card:R)/(i.card:R)>=δ-e;linarith only[hx,k]};by_cases zf:δ<=e;{change ((ac o z5).card:R)/(i.card:R)>=δ-e;have yk:=af (cN (ac o z5).card) (cN i.card);linarith only[zf,yk]};by_contra y3;have zz:((ac o z5).card:R)/(i.card:R)<δ-e:=lt_of_not_ge y3;let s:R:=δ-e;rcases bD w e s z3 (by linarith only[F,k]) with ⟨t,zp,zg,zu⟩;exact bh (I N p A) z5 U T μ (λ y=>Z y o) (i.card:R) ((ac o z5).card:R) e t ze k (by linarith only[zf,zg]) (z2 t zp).2 (by linarith only[zf]) zg zu zz (λ y hyT=>bR o hyT) (λ ym=>za A (l.mpr ⟨O _,W⟩) t zp (l.mpr ⟨O _,ym⟩)) (λ y hyT=>bZ hm y8 Y G b P B W (U hyT)) (bE Y G b A)⟩
+lemma bo {m n:ℕ} (hm:3<=m) (y8:m<=n) (Y:10^25<=m*n) {p J:FN} (G:p⊆zJ (m*n)) (b:p.card=zB (m*n)) (P:J⊆zE (m*n)) (B:J.card=zB (m*n)) (D:zA) : ∃ o:L m n J D ≃ E (m*n) J D,∀ A:zA,a8 A D=true->∀ z5⊆I (m*n) p A,((ac o z5).card:R)/((zC (L m n J D)).card:R)>=(z5.card:R)/((I (m*n) p A).card:R)-(zB (m*n):R)/((m*n:ℕ):R) := @bo_box.down m n hm y8 Y p J G b P B D
 lemma bV {m n:ℕ} (g:10^25<=m*n) {E:FN} (t:E⊆zE (m*n)) (w:E.card=zB (m*n)):a4 m n∪univ.biUnion (L m n E)=Vs m n:=by
  have o:=az g t w;have y:(a4 m n).card=zB (m*n):=by{dsimp[a4];rw[yY (zero_le _) (by rw[card_V_set];omega),Nat.sub_zero]};have k:a4 m n∪univ.biUnion (L m n E)⊆Vs m n:=union_subset (yL _ _ _ _) (Finset.biUnion_subset.mpr (λ D _=>yL _ _ _ _));have s:Disjoint (a4 m n) (univ.biUnion (L m n E)):=by{rw[X];intro v j i;rcases ab.mp i with ⟨D,_,h⟩;exact X.mp (ap m n E D) j h};have r:(a4 m n∪univ.biUnion (L m n E)).card=(Vs m n).card:=by{rw[yU s,yF (λ _ _ _ _ F=>aO F),y,a0 rfl (λ D _=>ad g t w D),o,card_V_set]};exact Finset.eq_of_subset_of_card_le k (le_of_eq r.symm)
-lemma b9 {m n:ℕ} (hm:3<=m) (zj:m<=n) (F:10^25<=m*n) (G:Vs m n ≃ eL (m*n)) {w H:FN} (s:w⊆zJ (m*n)) (j:w.card=zB (m*n)) (c:H⊆zE (m*n)) (i:H.card=zB (m*n)) (z4:∀ v∈a4 m n,zL G v∈zE (m*n)) (zs:∀ D A:zA,a8 A D=true->∀ x5⊆I (m*n) w A,((zM G x5∩zC (L m n H D)).card:R)/((zC (L m n H D)).card:R)>=(x5.card:R)/((I (m*n) w A).card:R)-(zB (m*n):R)/((m*n:ℕ):R)):∀ T⊆oL (m*n),T.card<=(zM G T).card:=by
+private noncomputable def b9_box : PLift (
+  ∀ {m n:ℕ} (_hm:3<=m) (_zj:m<=n) (_F:10^25<=m*n) (G:Vs m n ≃ eL (m*n)) {w H:FN} (_s:w⊆zJ (m*n)) (_j:w.card=zB (m*n)) (_c:H⊆zE (m*n)) (_i:H.card=zB (m*n)) (_z4:∀ v∈a4 m n,zL G v∈zE (m*n)) (_zs:∀ D A:zA,a8 A D=true->∀ x5⊆I (m*n) w A,((zM G x5∩zC (L m n H D)).card:R)/((zC (L m n H D)).card:R)>=(x5.card:R)/((I (m*n) w A).card:R)-(zB (m*n):R)/((m*n:ℕ):R)),
+  ∀ T⊆oL (m*n),T.card<=(zM G T).card) :=
+  ⟨fun {m n} hm zj F G {w H} s j c i z4 zs => by
  intro T Q;by_cases y7:T=∅;{subst y7;simp};by_cases z5:(T∩w).Nonempty;{exact wR hm zj F G s j Q z5};let N:=m*n;let LD:=L m n H;let K:=λ D=>zC (LD D);let J:=I N w;let e:R:=(zB N:R)/(N:R);have z8:=xv hm zj F;have W:=nP (zD (by positivity) F);have p:=af (cN (zB N)) W.le;have K0:=aa hm zj F c i;have P:T⊆oL N \ w:=λ y Y=>a7.mpr ⟨Q Y,X.mp (Finset.disjoint_iff_inter_eq_empty.mpr (not_nonempty_iff_eq_empty.mp z5)) Y⟩;have y1:e<=1:=by{dsimp[e];rw[div_le_one W];exact (zV F).2.trans (div_le_self W.le (by linarith [zN F]))};let t:zA->FN:=λ A=>T∩J A;let b:zA->R:=λ A=>((t A).card:R)/((J A).card:R);have z0:T.card=∑ A:zA,(t A).card:=by{rw[← show univ.biUnion t=T by{ext y;simp only[t,ab,O,true_and,mem_inter];exact ⟨λ ⟨_,U,_⟩=>U,λ U=>let ⟨A,_,xa⟩:=ab.mp (aR F s ▸ P U);⟨A,U,xa⟩⟩},yF];exact λ _ _ _ _ S=>(bb S).mono zW zW};have k:∀ A,0<=b A/\b A<=1:=λ A=>⟨by positivity,(div_le_one (nP (au s j F A))).mpr (nR (C zW))⟩;let f:zA->R:=λ D=>max 0 (Finset.sup' ((univ:Finset zA).filter (λ A=>a8 A D=true)) ⟨f3,l.mpr ⟨O _,aM D⟩⟩ (λ A=>b A-e));have z2:∀ D,0<=f D/\f D<=1:=λ D=>⟨le_max_left _ _,max_le (by norm_num) (Finset.sup'_le _ _ λ A _=>by linarith [(k A).2,p])⟩;have Z:zB N<=(zC (a4 m n)).card+4*m:=by{have yr:zB N<=(Vs m n).card:=by{have:=az F c i;rw[card_V_set];dsimp[N];omega};simpa[a4] using xs (m:=m) (n:=n) (by omega) (by omega) (zero_le _) yr};obtain ⟨y0,y5⟩:=z_.mpr y7;have yg:((zB N-4*m-4:ℕ):R)<=((zM G T∩zC (a4 m n)).card:R):=by{exact_mod_cast (wS G (yL m n 0 (zB N)) z4 Z (Q y5)).trans (C λ u hu=>by{rcases l.mp hu with ⟨zf,zn⟩;exact mem_inter.mpr ⟨l.mpr ⟨(l.mp zf).1,y0,y5,zn⟩,zf⟩})};have z1:∀ D,f D*((K D).card:R)<=((zM G T∩K D).card:R):=λ D=>by{by_cases h0:f D=0;{rw[h0,zero_mul];exact cN _};let x6:=(univ:Finset zA).filter (λ A=>a8 A D=true);have zq:x6.Nonempty:=⟨f3,l.mpr ⟨O _,aM D⟩⟩;obtain ⟨g,y2,zt⟩:=Finset.exists_mem_eq_sup' zq (λ A=>b A-e);have yl:f D=b g-e:=by{have z6:f D=max 0 (x6.sup' zq (λ A=>b A-e)):=rfl;rw[z6,zt] at h0 ⊢;rcases max_choice 0 (b g-e) with zk | zk <;>[exact absurd zk h0;exact zk]};have xe:(b g-e)*((K D).card:R)<=((zM G (t g)∩K D).card:R):=by{have:=zs D g (l.mp y2).2 (t g) zW;have M:(0:R)<(K D).card:=by{have:=(K0 D).2.2.1;linarith only[this,W]};rwa[← lD M]};rw[yl];exact xe.trans (nR (C λ u hu=>by{rcases mem_inter.mp hu with ⟨xc,xd⟩;rcases l.mp xc with ⟨yb,y,U,zn⟩;exact mem_inter.mpr ⟨l.mpr ⟨yb,y,(mem_inter.mp U).1,zn⟩,xd⟩}))};have yt:((zB N-4*m-4:ℕ):R)+∑ D:zA,f D*((K D).card:R)<=((zM G T).card:R):=by{let r:Option zA->Finset (Pm m n):=λ x1=>match x1 with | none=>zM G T∩zC (a4 m n) | some D=>zM G T∩K D;have ym:Pairwise (Function.onFun Disjoint r):=λ y4 y3 S=>by{rcases y4 with _ | y9 <;> rcases y3 with _ | y8 <;>[exact absurd rfl S;exact (xN (by omega) (by omega) (ap m n H y8)).mono zW zW;exact (xN (by omega) (by omega) (ap m n H y9).symm).mono zW zW;exact (xN (by omega) (by omega) (aO (λ h=>S (congrArg some h)))).mono zW zW]};have zd:∑ o:Option zA,(r o).card<=(zM G T).card:=by{rw[← yF (λ _ _ _ _ S=>ym S)];exact C (λ u hu=>by{rcases ab.mp hu with ⟨o,_,xb⟩;rcases o with _ | D <;> exact (mem_inter.mp xb).1})};have xf:((r none).card:R)+∑ D:zA,((r (some D)).card:R)<=((zM G T).card:R):=by{have xg:(∑ o:Option zA,((r o).card:R))=((r none).card:R)+∑ D:zA,((r (some D)).card:R):=by{rw[Fintype.sum_option]};rw[← xg];exact_mod_cast zd};have yd:=sL (λ (D:zA) (_:D∈(univ:Finset zA))=>z1 D);linarith};have zl:∑ D:zA,f D*(∑ A:zA,a5 N A D)-8*(48+4*(m:R))<=∑ D:zA,f D*((K D).card:R):=
   (by{rw[zU,am,yX,Fintype.card_prod,Fintype.card_prod,Fintype.card_bool,nsmul_eq_mul];norm_num}:∑ D:zA,f D*(∑ A:zA,a5 N A D)-8*(48+4*(m:R))=∑ D:zA,(f D*(∑ A:zA,a5 N A D)-(48+4*(m:R)))).trans_le (sL λ D _=>by{have xg:((E N H D).card:R)<=((K D).card:R)+4*(m:R):=by{exact_mod_cast (K0 D).2.1};have B:=(yB.mp (aY c i F D)).1;have:=z2 D;nlinarith})
- have y6:(T.card:R)-e*((N:R)/2)-8*48<=∑ D:zA,f D*(∑ A:zA,a5 N A D):=by{have yc:∑ D:zA,f D*(∑ A:zA,a5 N A D)=∑ A:zA,∑ D:zA,f D*a5 N A D:=by{simp_rw [zF];exact yE};have yf:∑ A:zA,(b A-e)*(∑ D:zA,a5 N A D)<=∑ A:zA,∑ D:zA,f D*a5 N A D:=sL λ A _=>by{rw[zF];exact sL λ D _=>by{have zr:=bX F A D;by_cases x4:a5 N A D=0 <;>[simp[x4];exact V ((Finset.le_sup' (λ A=>b A-e) (l.mpr ⟨O A,b8 (lt_of_le_of_ne zr (Ne.symm x4))⟩)).trans (le_max_right 0 _)) zr]}};have yh:∀ A,((t A).card:R)-e*((J A).card:R)-48<=(b A-e)*(∑ D:zA,a5 N A D):=λ A=>by{have z7:(0:R)<(J A).card:=nP (au s j F A);have x0:(b A-e)*((J A).card:R)=((t A).card:R)-e*((J A).card:R):=by{dsimp[b];field_simp};have ze:|b A-e|<=1:=yB.mpr ⟨by linarith [(k A).1,y1],by linarith [(k A).2,p]⟩;have yx:=((by ring:(b A-e)*((J A).card:R)-(b A-e)*(∑ D:zA,a5 N A D)=(b A-e)*(((J A).card:R)-∑ D:zA,a5 N A D)).trans_le (le_abs_self _)).trans_eq (abs_mul _ _) |>.trans ((mM ze (aX s j F A) (abs_nonneg _) (by norm_num)).trans_eq (one_mul 48));linarith};have ye:∑ A:zA,((J A).card:R)<=(N:R)/2:=by{rw[← Nat.cast_sum];exact (nR (by{rw[← yF (λ _ _ _ _ S=>bb S),aR F s,cS (λ y Y=>(l.mp (s Y)).1),card_oddLabels,j];omega}:∑ A:zA,(J A).card<=N/2)).trans ((lD (by norm_num:(0:R)<2)).mpr (by have:=nR (div_mul_le_self N 2);push_cast at this;exact this))};have z3:(T.card:R)-e*((N:R)/2)-8*48<=(T.card:R)-e*(∑ A:zA,((J A).card:R))-8*48:=by{have:=z ye p;linarith};exact ((z3.trans_eq (by rw[z0];push_cast;rw[zU,zU,← zF,am,yX,Fintype.card_prod,Fintype.card_prod,Fintype.card_bool,nsmul_eq_mul];ring)).trans (sL λ A _=>yh A)).trans (yc.symm ▸ yf)};have x2:((zB N-4*m-4:ℕ):R)=(zB N:R)-4*(m:R)-4:=by{have:4*m+4<=zB N:=by{dsimp[N];omega};rw[cast_sub (by omega),cast_sub (by omega)];push_cast;ring};have ys:e*((N:R)/2)=(zB N:R)/2:=by{dsimp[e,N] at *;have:=W.ne';field_simp};have xj:(80*(m:R)+4000:R)<=(zB N:R):=by{exact_mod_cast z8};exact_mod_cast (by linarith:(T.card:R)<=((zM G T).card:R))
+ have y6:(T.card:R)-e*((N:R)/2)-8*48<=∑ D:zA,f D*(∑ A:zA,a5 N A D):=by{have yc:∑ D:zA,f D*(∑ A:zA,a5 N A D)=∑ A:zA,∑ D:zA,f D*a5 N A D:=by{simp_rw [zF];exact yE};have yf:∑ A:zA,(b A-e)*(∑ D:zA,a5 N A D)<=∑ A:zA,∑ D:zA,f D*a5 N A D:=sL λ A _=>by{rw[zF];exact sL λ D _=>by{have zr:=bX F A D;by_cases x4:a5 N A D=0 <;>[simp[x4];exact V ((Finset.le_sup' (λ A=>b A-e) (l.mpr ⟨O A,b8 (lt_of_le_of_ne zr (Ne.symm x4))⟩)).trans (le_max_right 0 _)) zr]}};have yh:∀ A,((t A).card:R)-e*((J A).card:R)-48<=(b A-e)*(∑ D:zA,a5 N A D):=λ A=>by{have z7:(0:R)<(J A).card:=nP (au s j F A);have x0:(b A-e)*((J A).card:R)=((t A).card:R)-e*((J A).card:R):=by{dsimp[b];field_simp};have ze:|b A-e|<=1:=yB.mpr ⟨by linarith [(k A).1,y1],by linarith [(k A).2,p]⟩;have yx:=((by ring:(b A-e)*((J A).card:R)-(b A-e)*(∑ D:zA,a5 N A D)=(b A-e)*(((J A).card:R)-∑ D:zA,a5 N A D)).trans_le (le_abs_self _)).trans_eq (abs_mul _ _) |>.trans ((mM ze (aX s j F A) (abs_nonneg _) (by norm_num)).trans_eq (one_mul 48));linarith};have ye:∑ A:zA,((J A).card:R)<=(N:R)/2:=by{rw[← Nat.cast_sum];exact (nR (by{rw[← yF (λ _ _ _ _ S=>bb S),aR F s,cS (λ y Y=>(l.mp (s Y)).1),card_oddLabels,j];omega}:∑ A:zA,(J A).card<=N/2)).trans ((lD (by norm_num:(0:R)<2)).mpr (by have:=nR (div_mul_le_self N 2);push_cast at this;exact this))};have z3:(T.card:R)-e*((N:R)/2)-8*48<=(T.card:R)-e*(∑ A:zA,((J A).card:R))-8*48:=by{have:=z ye p;linarith};exact ((z3.trans_eq (by rw[z0];push_cast;rw[zU,zU,← zF,am,yX,Fintype.card_prod,Fintype.card_prod,Fintype.card_bool,nsmul_eq_mul];ring)).trans (sL λ A _=>yh A)).trans (yc.symm ▸ yf)};have x2:((zB N-4*m-4:ℕ):R)=(zB N:R)-4*(m:R)-4:=by{have:4*m+4<=zB N:=by{dsimp[N];omega};rw[cast_sub (by omega),cast_sub (by omega)];push_cast;ring};have ys:e*((N:R)/2)=(zB N:R)/2:=by{dsimp[e,N] at *;have:=W.ne';field_simp};have xj:(80*(m:R)+4000:R)<=(zB N:R):=by{exact_mod_cast z8};exact_mod_cast (by linarith:(T.card:R)<=((zM G T).card:R))⟩
+lemma b9 {m n:ℕ} (hm:3<=m) (zj:m<=n) (F:10^25<=m*n) (G:Vs m n ≃ eL (m*n)) {w H:FN} (s:w⊆zJ (m*n)) (j:w.card=zB (m*n)) (c:H⊆zE (m*n)) (i:H.card=zB (m*n)) (z4:∀ v∈a4 m n,zL G v∈zE (m*n)) (zs:∀ D A:zA,a8 A D=true->∀ x5⊆I (m*n) w A,((zM G x5∩zC (L m n H D)).card:R)/((zC (L m n H D)).card:R)>=(x5.card:R)/((I (m*n) w A).card:R)-(zB (m*n):R)/((m*n:ℕ):R)) : ∀ T⊆oL (m*n),T.card<=(zM G T).card := @b9_box.down m n hm zj F G w H s j c i z4 zs
 theorem tier2_main:∀ m n:N,3<=m->m<=n->10^25<=m*n->∃ f:Fin m × Fin n ≃ Fin (m*n),∀ p q,OMA.S_grid_prime_labeling.gridAdj m n p q->Nat.Coprime ((f p:N)+1) ((f q:N)+1):=by
  change ∀ m n:ℕ,3<=m->m<=n->10^25<=m*n->∃ f:Pm m n ≃ Fin (m*n),∀ p q,gridAdj m n p q->Co ((f p:ℕ)+1) ((f q:ℕ)+1);intro m n hm zs W;obtain ⟨K,z9,z3⟩:=exists_subset_card_eq (wM W);obtain ⟨w,r,k⟩:=exists_subset_card_eq (wL W);let I:=L m n w;let ED:=E (m*n) w;have z1:(a4 m n).card=zB (m*n):=by{dsimp[a4];rw[yY (zero_le _) (by rw[card_V_set];have:=az W r k;omega),Nat.sub_zero]};let t:a4 m n ≃ w:=Fintype.equivOfCardEq (by simp only[fK];rw[z1,k]);have zf:=λ D=>bo hm zs W z9 z3 r k D;let s:=λ D=>Classical.choose (zf D);have zn:=λ D=>Classical.choose_spec (zf D);have U:∀ D {e:ℕ},e∈ED D->e∈eL (m*n)/\e∉w:=λ D e he=>a7.mp (by rw[← aS W r];exact ab.mpr ⟨D,O _,he⟩);have M:∀ v:Pm m n,v∈Vs m n->v∉a4 m n->∃ D:zA,v∈I D:=λ v P zu=>by{rw[← bV W r k] at P;rcases mU.mp P with hs | zw <;>[exact absurd hs zu;{rcases ab.mp zw with ⟨D,_,z2⟩;exact ⟨D,z2⟩}]};let f:Vs m n->eL (m*n):=λ v=>if F:v.1∈a4 m n then ⟨(t ⟨v.1,F⟩).1,(l.mp (r (t ⟨v.1,F⟩).2)).1⟩ else let D:=Classical.choose (M v.1 v.2 F);⟨(s D ⟨v.1,Classical.choose_spec (M v.1 v.2 F)⟩).1,(U D (s D ⟨v.1,Classical.choose_spec (M v.1 v.2 F)⟩).2).1⟩;have B:∀ (v:Vs m n) (P:v.1∈a4 m n),(f v).1=(t ⟨v.1,P⟩).1:=λ v P=>by{dsimp[f];rw[dif_pos P]};have o:∀ (D:zA) (v:Vs m n) (P:v.1∈I D),(f v).1=(s D ⟨v.1,P⟩).1:=λ D v P=>by{have F:v.1∉a4 m n:=λ hs=>X.mp (ap m n w D) hs P;dsimp[f];rw[dif_neg F];have zt:Classical.choose (M v.1 v.2 F)=D:=by{by_contra zv;exact X.mp (aO zv) (Classical.choose_spec (M v.1 v.2 F)) P};exact (by{rintro _ _ _ rfl _ _;rfl}:∀ {i Q:zA} {x:Pm m n} (h:i=Q) (h1:x∈I i) (h2:x∈I Q),(s i ⟨x,h1⟩).1=(s Q ⟨x,h2⟩).1) zt (Classical.choose_spec (M v.1 v.2 F)) P};have z8:∀ v:Vs m n,(v.1∈a4 m n/\(f v).1∈w)\/(∃ D:zA,v.1∈I D/\(f v).1∈ED D):=λ v=>by{by_cases F:v.1∈a4 m n <;>[exact Or.inl ⟨F,(B v F).symm ▸ (t ⟨v.1,F⟩).2⟩;{obtain ⟨D,c⟩:=M v.1 v.2 F;exact Or.inr ⟨D,c,(o D v c).symm ▸ (s D ⟨v.1,c⟩).2⟩}]};have zq:Function.Injective f:=λ z7 Z zx=>by{have g:(f z7).1=(f Z).1:=congrArg Subtype.val zx;rcases z8 z7 with ⟨y0,zk⟩ | ⟨i,y1,zk⟩ <;> rcases z8 Z with ⟨zy,zc⟩ | ⟨Q,zz,zc⟩ <;>[{rw[B z7 y0,B Z zy] at g;exact zO (congrArg (Subtype.val:a4 m n->Pm m n) (t.injective (zO g)))};exact absurd (g ▸ zk) (U Q zc).2;exact absurd (g.symm ▸ zc) (U i zk).2;{by_cases hD:i=Q <;>[{subst hD;rw[o i z7 y1,o i Z zz] at g;exact zO (congrArg (Subtype.val:I i->Pm m n) ((s i).injective (zO g)))};exact absurd (g.symm ▸ zc) (λ h=>X.mp (bc hD) zk h)]}]};let σ:=Equiv.ofBijective f ((Fintype.bijective_iff_injective_and_card f).mpr ⟨zq,by simp only[fK,card_V_set,card_evenLabels]⟩);have z5:∀ v∈a4 m n,zL σ v∈zE (m*n):=λ v P=>by{have Y:=yL _ _ _ _ P;rw[(by{dsimp[zL,σ];rw[dif_pos Y];exact B ⟨v,Y⟩ P}:zL σ v=(t ⟨v,P⟩).1)];exact r (t ⟨v,P⟩).2};have hH:∀ (D:zA) {v:Pm m n} (c:v∈I D) (Y:v∈Vs m n),H (s D) v=zL σ v:=λ D {v} c Y=>by{dsimp[H,zL,σ];rw[dif_pos c,dif_pos Y];exact (o D ⟨v,Y⟩ c).symm};have ze:∀ D:zA,∀ G:FN,zM σ G∩zC (I D)=ac (s D) G:=λ D G=>by{ext u;simp only[mem_inter,zM,ac,zC,l];refine ⟨λ ⟨⟨zl,y,zp,zg⟩,⟨_,b⟩⟩=>⟨⟨zl,b⟩,y,zp,λ v P=>?_⟩,λ ⟨⟨zl,b⟩,y,zp,zg⟩=>⟨⟨zl,y,zp,λ v P=>?_⟩,⟨zl,b⟩⟩⟩ <;>[{have c:=b P;rw[hH D c (yL _ _ _ _ c)];exact zg v P};{have c:=b P;rw[← hH D c (yL _ _ _ _ c)];exact zg v P}]};refine grid_labeling_of_hall m n σ λ T=>?_;have hc:=b9 hm zs W σ z9 z3 r k z5 (λ D A J G S=>by{rw[ze D G];exact zn D A J G S}) (T.image Subtype.val) (Finset.image_subset_iff.mpr λ y _=>y.2);rwa[card_image_of_injective T Subtype.val_injective,wQ σ T] at hc
 end
