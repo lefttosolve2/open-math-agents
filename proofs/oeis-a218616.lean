@@ -14,6 +14,24 @@ private theorem ones_split (x : ℕ) : ones x = x % 2 + ones (x / 2) := by
   · unfold ones
     rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 2) hx, List.sum_cons]
 
+private theorem ones_succ_le (x : ℕ) : ones (x + 1) ≤ ones x + 1 := by
+  induction x using Nat.strong_induction_on with
+  | h x ih =>
+    rw [ones_split (x + 1), ones_split x]
+    by_cases he : x % 2 = 0
+    · rw [show (x + 1) / 2 = x / 2 by omega]
+      omega
+    · rw [show (x + 1) / 2 = x / 2 + 1 by omega]
+      have h := ih (x / 2) (by omega)
+      omega
+
+private theorem step_mono : Monotone step := by
+  apply monotone_nat_of_le_succ
+  intro x
+  have h := ones_succ_le x
+  unfold step
+  omega
+
 private theorem ones_high (m : ℕ) (r : ℕ) (hr : r < 2 ^ m) :
     ones (2 ^ m + r) = 1 + ones r := by
   induction m generalizing r with
