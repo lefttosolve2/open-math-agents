@@ -1470,6 +1470,147 @@ theorem four_dvd_edges_of_odd_edge {a b c : ℕ} (box : IsPerfectCuboid a b c)
   have h4 : ¬ 4 ∣ c := fun h => hc (dvd_trans (by norm_num : (2:ℕ) ∣ 4) h)
   exact ⟨(face_four hac).resolve_right h4, (face_four hbc).resolve_right h4⟩
 
+
+/-! ### Representations of `5 ^ 16` as a sum of two squares
+
+The Gaussian descent: every `a ^ 2 + b ^ 2 = 5 ^ n` has a canonical representative which is
+obtained from a representation of `5 ^ (n - 1)` by multiplying `a + i * b` by `2 + i` or by
+`2 - i`.  Canonicalising (`min`/`max` of absolute values) keeps the set of representatives
+tiny, so the classification of the representations of `5 ^ 16` is a Kernel computation. -/
+
+/-- Canonical form of an integral pair: absolute values in increasing order. -/
+private def gcan (a b : ℤ) : ℕ × ℕ := (min a.natAbs b.natAbs, max a.natAbs b.natAbs)
+
+/-- All sign and order variants of a canonical pair. -/
+private def gexpand (p : ℕ × ℕ) : Finset (ℤ × ℤ) :=
+  {((p.1 : ℤ), (p.2 : ℤ)), (-(p.1 : ℤ), (p.2 : ℤ)), ((p.1 : ℤ), -(p.2 : ℤ)),
+   (-(p.1 : ℤ), -(p.2 : ℤ)), ((p.2 : ℤ), (p.1 : ℤ)), (-(p.2 : ℤ), (p.1 : ℤ)),
+   ((p.2 : ℤ), -(p.1 : ℤ)), (-(p.2 : ℤ), -(p.1 : ℤ))}
+
+/-- Multiplication by `2 + i`, canonicalised. -/
+private def gliftP (q : ℤ × ℤ) : ℕ × ℕ := gcan (2*q.1 - q.2) (q.1 + 2*q.2)
+
+/-- Multiplication by `2 - i`, canonicalised. -/
+private def gliftM (q : ℤ × ℤ) : ℕ × ℕ := gcan (2*q.1 + q.2) (-(q.1) + 2*q.2)
+
+/-- Canonical representations of `5 ^ n` as a sum of two squares. -/
+private def grepsC : ℕ → Finset (ℕ × ℕ)
+  | 0 => {(0, 1)}
+  | n + 1 => (grepsC n).biUnion fun p => (gexpand p).biUnion fun q => {gliftP q, gliftM q}
+
+private theorem gliftP_norm (u v : ℤ) : (2*u - v)^2 + (u + 2*v)^2 = 5*(u^2+v^2) := by ring
+
+private theorem gliftM_norm (u v : ℤ) : (2*u + v)^2 + (-(u) + 2*v)^2 = 5*(u^2+v^2) := by ring
+
+private theorem gprime_five : Prime (5 : ℤ) := Nat.prime_iff_prime_int.mp (by norm_num)
+
+private theorem gfive_dvd_or (a b : ℤ) (h : (5 : ℤ) ∣ a^2 + b^2) :
+    (5 : ℤ) ∣ a - 2*b ∨ (5 : ℤ) ∣ a + 2*b := by
+  have key : (5 : ℤ) ∣ (a - 2*b) * (a + 2*b) := by
+    have : (a - 2*b) * (a + 2*b) = a^2 + b^2 - 5*b^2 := by ring
+    rw [this]
+    exact dvd_sub h ⟨b^2, by ring⟩
+  rcases gprime_five.dvd_mul.mp key with h' | h'
+  · exact Or.inl h'
+  · exact Or.inr h'
+
+private theorem gmem_expand (u v : ℤ) : (u, v) ∈ gexpand (gcan u v) := by
+  unfold gexpand gcan
+  simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq]
+  omega
+
+/-- Every integral representation of `5 ^ n` is, canonically, in `grepsC n`. -/
+private theorem gmem_grepsC : ∀ (n : ℕ) (a b : ℤ), a^2 + b^2 = (5:ℤ)^n → gcan a b ∈ grepsC n
+  | 0, a, b, h => by
+    have hs : a.natAbs^2 + b.natAbs^2 = 1 := by
+      have h1 : ((a.natAbs : ℤ))^2 + ((b.natAbs : ℤ))^2 = 1 := by
+        rw [Int.natAbs_sq, Int.natAbs_sq, h]; norm_num
+      exact_mod_cast h1
+    have hx : a.natAbs ≤ 1 := by nlinarith [hs]
+    have hy : b.natAbs ≤ 1 := by nlinarith [hs]
+    have hcan : gcan a b = (0, 1) := by
+      unfold gcan
+      interval_cases a.natAbs <;> interval_cases b.natAbs <;> simp_all
+    rw [hcan]
+    decide
+  | n + 1, a, b, h => by
+    have hdvd : (5:ℤ) ∣ a^2 + b^2 := by
+      refine ⟨(5:ℤ)^n, ?_⟩
+      rw [h, pow_succ]; ring
+    rcases gfive_dvd_or a b hdvd with hb | hb
+    · obtain ⟨k, hk⟩ := hb
+      have ha : a = 2*b + 5*k := by linarith
+      have h1 : 2*(b + 2*k) - (-k) = a := by rw [ha]; ring
+      have h2 : (b + 2*k) + 2*(-k) = b := by ring
+      have hnorm : (b + 2*k)^2 + (-k)^2 = (5:ℤ)^n := by
+        have hp := gliftP_norm (b + 2*k) (-k)
+        rw [h1, h2] at hp
+        have he : (5:ℤ) * ((b + 2*k)^2 + (-k)^2) = (5:ℤ) * (5:ℤ)^n := by
+          rw [← hp, h, pow_succ, mul_comm]
+        exact mul_left_cancel₀ (by norm_num : (5:ℤ) ≠ 0) he
+      have hih := gmem_grepsC n (b + 2*k) (-k) hnorm
+      have hcan : gcan a b = gliftP ((b + 2*k), (-k)) := by
+        unfold gliftP
+        rw [h1, h2]
+      rw [hcan]
+      exact Finset.mem_biUnion.mpr
+        ⟨gcan (b + 2*k) (-k), hih,
+         Finset.mem_biUnion.mpr ⟨((b + 2*k), (-k)), gmem_expand _ _, by simp⟩⟩
+    · obtain ⟨k, hk⟩ := hb
+      have ha : a = 5*k - 2*b := by linarith
+      have h1 : 2*(2*k - b) + k = a := by rw [ha]; ring
+      have h2 : -(2*k - b) + 2*k = b := by ring
+      have hnorm : (2*k - b)^2 + k^2 = (5:ℤ)^n := by
+        have hp := gliftM_norm (2*k - b) k
+        rw [h1, h2] at hp
+        have he : (5:ℤ) * ((2*k - b)^2 + k^2) = (5:ℤ) * (5:ℤ)^n := by
+          rw [← hp, h, pow_succ, mul_comm]
+        exact mul_left_cancel₀ (by norm_num : (5:ℤ) ≠ 0) he
+      have hih := gmem_grepsC n (2*k - b) k hnorm
+      have hcan : gcan a b = gliftM ((2*k - b), k) := by
+        unfold gliftM
+        rw [h1, h2]
+      rw [hcan]
+      exact Finset.mem_biUnion.mpr
+        ⟨gcan (2*k - b) k, hih,
+         Finset.mem_biUnion.mpr ⟨((2*k - b), k), gmem_expand _ _, by simp⟩⟩
+
+/-- The nine canonical representations of `5 ^ 16` as a sum of two squares. -/
+private theorem grepsC_sixteen : grepsC 16 =
+    ({(0, 390625), (29625, 389500), (80620, 382215), (109375, 375000), (137500, 365625),
+       (164833, 354144), (210000, 329375), (234375, 312500),
+       (257400, 293825)} : Finset (ℕ × ℕ)) := by decide
+
+/-- From `min`/`max` data the ordered pair is one of the two orientations. -/
+private theorem gminmax_pair (a b u v : ℕ) (e1 : min a b = u) (e2 : max a b = v) :
+    (a = u ∧ b = v) ∨ (a = v ∧ b = u) := by
+  rcases le_total a b with h | h
+  · left
+    rw [Nat.min_eq_left h] at e1
+    rw [Nat.max_eq_right h] at e2
+    exact ⟨e1, e2⟩
+  · right
+    rw [Nat.min_eq_right h] at e1
+    rw [Nat.max_eq_left h] at e2
+    exact ⟨e2, e1⟩
+
+/-- Ordered classification of the representations of `5 ^ 16`. -/
+theorem five_pow_sixteen_reps (a₁ h₁ : ℕ) (H : a₁^2 + h₁^2 = 5^16) :
+    (a₁, h₁) ∈ ({(0, 390625), (390625, 0), (29625, 389500), (389500, 29625),
+      (80620, 382215), (382215, 80620), (109375, 375000), (375000, 109375),
+      (137500, 365625), (365625, 137500), (164833, 354144), (354144, 164833),
+      (210000, 329375), (329375, 210000), (234375, 312500), (312500, 234375),
+      (257400, 293825), (293825, 257400)} : Finset (ℕ × ℕ)) := by
+  have hZ : ((a₁ : ℤ))^2 + ((h₁ : ℤ))^2 = (5:ℤ)^16 := by
+    push_cast
+    exact_mod_cast H
+  have hmem := gmem_grepsC 16 (a₁ : ℤ) (h₁ : ℤ) hZ
+  rw [grepsC_sixteen] at hmem
+  simp only [gcan, Int.natAbs_natCast, Finset.mem_insert, Finset.mem_singleton,
+    Prod.mk.injEq] at hmem ⊢
+  rcases hmem with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ |
+    ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
+    (obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := gminmax_pair _ _ _ _ e1 e2) <;> simp
 /-- For diagonal p²q², primes congruent to five modulo eight cannot both
 lie in the range p ≤ q and 2q³ ≤ p⁴. The conclusion allows scaling. -/
 theorem no_five_mod_eight_squared_diagonal {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
