@@ -1,147 +1,142 @@
 import OMAReductions.R_Erdos234_erdos_234_R1
-import Mathlib
 
--- READY step Erdos234.erdos_234.R1.H1 | PR 74711 | by LB3 (claude-code, claude-opus-5-5)
+-- Step Erdos234.erdos_234.R1.H1
+-- Credit: @xor2k
 
-namespace LB3e234
+open Real Set Filter Topology
+open scoped NNReal Classical
 
-open Filter Topology
+private noncomputable def dens (x : ℝ) (N : ℕ) : ℝ :=
+  (((Finset.range N).filter (fun n : ℕ => (primeGap n : ℝ) / log (n : ℝ) < x)).card : ℝ) / (N : ℝ)
 
-theorem abstract (D : ℕ → ℝ → ℝ) (hmono : ∀ N x y, x ≤ y → D N x ≤ D N y)
-    (h1 : ∀ q : ℚ, 0 ≤ q → ∀ k : ℕ, 1 ≤ k → ∃ N0 : ℕ, ∀ M : ℕ, N0 ≤ M → ∀ N : ℕ, N0 ≤ N →
-      |D M (q : ℝ) - D N (q : ℝ)| ≤ 1 / (k : ℝ))
-    (h2 : ∀ c : NNReal, ∀ k : ℕ, 1 ≤ k → ∃ m : ℕ, 1 ≤ m ∧ ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N →
-      D N ((c : ℝ) + 1 / (m : ℝ)) - D N (max 0 ((c : ℝ) - 1 / (m : ℝ))) ≤ 1 / (k : ℝ)) :
-    ∃ f : NNReal → ℝ, Continuous f ∧
-      ∀ c : NNReal, Tendsto (fun N => D N (c : ℝ)) atTop (𝓝 (f c)) := by
-  have hcauchy : ∀ c : NNReal, CauchySeq (fun N => D N (c : ℝ)) := by
+private lemma dens_mono {x y : ℝ} (hxy : x ≤ y) (N : ℕ) : dens x N ≤ dens y N := by
+  unfold dens
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg N)
+  exact_mod_cast Finset.card_le_card fun n hn => by
+    obtain ⟨hr, hlt⟩ := Finset.mem_filter.mp hn
+    exact Finset.mem_filter.mpr ⟨hr, lt_of_lt_of_le hlt hxy⟩
+
+private lemma partialDensity_eq_dens (c : ℝ≥0) (N : ℕ) :
+    Set.partialDensity {n : ℕ | (primeGap n : ℝ) / log (n : ℝ) < (c : ℝ)} Set.univ N =
+      dens (c : ℝ) N := by
+  unfold Set.partialDensity dens
+  have h1 : ({n : ℕ | (primeGap n : ℝ) / log (n : ℝ) < (c : ℝ)} ∩ Set.univ) ∩ Set.Iio N =
+      (((Finset.range N).filter (fun n : ℕ => (primeGap n : ℝ) / log (n : ℝ) < (c : ℝ))) : Set ℕ) := by
+    ext n
+    simp [and_comm]
+  have h2 : (Set.univ ∩ Set.Iio N : Set ℕ) = (Finset.range N : Set ℕ) := by
+    ext n; simp
+  rw [h1, h2, Set.ncard_coe_finset, Set.ncard_coe_finset, Finset.card_range]
+
+theorem OMA.solution : OMA.R_Erdos234_erdos_234_R1.H1 := by
+  rintro ⟨hrat, hwin⟩
+  have hcauchy : ∀ c : ℝ≥0, CauchySeq (fun N : ℕ => dens (c : ℝ) N) := by
     intro c
     rw [Metric.cauchySeq_iff]
     intro ε hε
-    obtain ⟨k, hk⟩ := exists_nat_gt (3 / ε)
-    have hk0 : (0 : ℝ) < k := lt_trans (by positivity) hk
-    have hk1 : 1 ≤ k := by
-      have : 0 < k := by exact_mod_cast hk0
-      omega
-    have hkε : 3 / (k : ℝ) < ε := by
-      rw [div_lt_iff₀ hk0]
-      rw [div_lt_iff₀ hε] at hk
+    obtain ⟨k, hk_lt⟩ := exists_nat_gt (3 / ε)
+    have hk_pos : 1 ≤ k := by
+      have hpos : (0 : ℝ) < (k : ℝ) := lt_trans (by positivity) hk_lt
+      exact Nat.succ_le_of_lt (by exact_mod_cast hpos : 0 < k)
+    have hk_inv : 1 / (k : ℝ) < ε / 3 := by
+      have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+      have h1 : 3 < (k : ℝ) * ε := (div_lt_iff₀ hε).mp hk_lt
+      rw [div_lt_div_iff₀ hkR (by norm_num : (0 : ℝ) < 3)]
       linarith
-    obtain ⟨m, hm1, N0, hN0⟩ := h2 c k hk1
-    have hm0 : (0 : ℝ) < m := by exact_mod_cast hm1
-    have hinv : (0 : ℝ) < 1 / (m : ℝ) := by positivity
-    obtain ⟨q1, hq1a, hq1b⟩ := exists_rat_btwn (show (c : ℝ) - 1 / m < c by linarith)
-    obtain ⟨q2, hq2a, hq2b⟩ := exists_rat_btwn (show (c : ℝ) < c + 1 / m by linarith)
-    have hc0 : (0 : ℝ) ≤ c := c.2
-    have hr1nn : (0 : ℚ) ≤ max 0 q1 := le_max_left _ _
-    have hq2nn : (0 : ℚ) ≤ q2 := by
-      have : (0 : ℝ) ≤ q2 := le_trans hc0 hq2a.le
-      exact_mod_cast this
-    have hr1R : (((max 0 q1 : ℚ)) : ℝ) = max 0 (q1 : ℝ) := by push_cast; rfl
-    have hlo : max 0 ((c : ℝ) - 1 / m) ≤ ((max 0 q1 : ℚ) : ℝ) := by
-      rw [hr1R]; exact max_le_max le_rfl hq1a.le
-    have hmid1 : ((max 0 q1 : ℚ) : ℝ) ≤ c := by rw [hr1R]; exact max_le hc0 hq1b.le
-    obtain ⟨N1, hN1⟩ := h1 (max 0 q1) hr1nn k hk1
-    obtain ⟨N2, hN2⟩ := h1 q2 hq2nn k hk1
-    refine ⟨max N0 (max N1 N2), fun M hM N hN => ?_⟩
-    have hM0 : N0 ≤ M := le_trans (le_max_left _ _) hM
-    have hM1 : N1 ≤ M := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hM
-    have hM2 : N2 ≤ M := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hM
-    have hN0' : N0 ≤ N := le_trans (le_max_left _ _) hN
-    have hN1' : N1 ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hN
-    have hN2' : N2 ≤ N := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hN
-    have wN := hN0 N hN0'
-    have a1 := abs_le.mp (hN1 M hM1 N hN1')
-    have a2 := abs_le.mp (hN2 M hM2 N hN2')
-    have mM1 := hmono M _ _ hmid1
-    have mM2 := hmono M _ _ hq2a.le
-    have mN1 := hmono N _ _ hmid1
-    have mN2 := hmono N _ _ hq2a.le
-    have mN3 := hmono N _ _ hq2b.le
-    have mN4 := hmono N _ _ hlo
-    have hkpos : (0 : ℝ) < 1 / (k : ℝ) := by positivity
-    have e3 : 3 / (k : ℝ) = 3 * (1 / (k : ℝ)) := by ring
-    rw [Real.dist_eq, abs_lt]
-    constructor <;> linarith
-  choose F hF using (fun c : NNReal => cauchySeq_tendsto_of_complete (hcauchy c))
-  refine ⟨F, ?_, hF⟩
-  have hFmono : ∀ a b : NNReal, (a : ℝ) ≤ b → F a ≤ F b := fun a b hab =>
-    le_of_tendsto_of_tendsto' (hF a) (hF b) (fun N => hmono N _ _ hab)
-  rw [Metric.continuous_iff]
-  intro c ε hε
-  obtain ⟨k, hk⟩ := exists_nat_gt (1 / ε)
-  have hk0 : (0 : ℝ) < k := lt_trans (by positivity) hk
-  have hk1 : 1 ≤ k := by
-    have : 0 < k := by exact_mod_cast hk0
-    omega
-  have hkε : 1 / (k : ℝ) < ε := by
-    rw [div_lt_iff₀ hk0]
-    rw [div_lt_iff₀ hε] at hk
+    obtain ⟨m, hm_pos, N1, hN1⟩ := hwin c k hk_pos
+    have hm_inv_pos : (0 : ℝ) < 1 / (m : ℝ) := by
+      have : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+      positivity
+    obtain ⟨q, hq_gt, hq_lt⟩ := exists_rat_btwn (lt_add_of_pos_right (c : ℝ) hm_inv_pos)
+    have hq_nn : (0 : ℚ) ≤ q := by
+      have h1 : (0 : ℝ) ≤ (q : ℝ) := le_trans c.2 (le_of_lt hq_gt)
+      exact_mod_cast h1
+    obtain ⟨N2, hN2⟩ := hrat q hq_nn k hk_pos
+    refine ⟨max N1 N2, fun M hM N hN => ?_⟩
+    have hM1 : N1 ≤ M := le_trans (le_max_left _ _) hM
+    have hM2 : N2 ≤ M := le_trans (le_max_right _ _) hM
+    have hN1' : N1 ≤ N := le_trans (le_max_left _ _) hN
+    have hN2' : N2 ≤ N := le_trans (le_max_right _ _) hN
+    have hc_ge_low : max 0 ((c : ℝ) - 1 / (m : ℝ)) ≤ (c : ℝ) :=
+      max_le c.2 (by linarith)
+    have hdiff_M : |dens (c : ℝ) M - dens (q : ℝ) M| ≤ 1 / (k : ℝ) := by
+      have h1 : dens (c : ℝ) M ≤ dens (q : ℝ) M := dens_mono (le_of_lt hq_gt) M
+      have h2 : dens (q : ℝ) M ≤ dens ((c : ℝ) + 1 / (m : ℝ)) M := dens_mono (le_of_lt hq_lt) M
+      have h3 : dens (max 0 ((c : ℝ) - 1 / (m : ℝ))) M ≤ dens (c : ℝ) M := dens_mono hc_ge_low M
+      have h4 : dens ((c : ℝ) + 1 / (m : ℝ)) M - dens (max 0 ((c : ℝ) - 1 / (m : ℝ))) M ≤ 1 / (k : ℝ) :=
+        hN1 M hM1
+      rw [abs_le]
+      constructor <;> linarith
+    have hdiff_N : |dens (q : ℝ) N - dens (c : ℝ) N| ≤ 1 / (k : ℝ) := by
+      have h1 : dens (c : ℝ) N ≤ dens (q : ℝ) N := dens_mono (le_of_lt hq_gt) N
+      have h2 : dens (q : ℝ) N ≤ dens ((c : ℝ) + 1 / (m : ℝ)) N := dens_mono (le_of_lt hq_lt) N
+      have h3 : dens (max 0 ((c : ℝ) - 1 / (m : ℝ))) N ≤ dens (c : ℝ) N := dens_mono hc_ge_low N
+      have h4 : dens ((c : ℝ) + 1 / (m : ℝ)) N - dens (max 0 ((c : ℝ) - 1 / (m : ℝ))) N ≤ 1 / (k : ℝ) :=
+        hN1 N hN1'
+      rw [abs_le]
+      constructor <;> linarith
+    have hdiff_q : |dens (q : ℝ) M - dens (q : ℝ) N| ≤ 1 / (k : ℝ) := hN2 M hM2 N hN2'
+    rw [Real.dist_eq]
+    have htri : |dens (c : ℝ) M - dens (c : ℝ) N| ≤
+        |dens (c : ℝ) M - dens (q : ℝ) M| + |dens (q : ℝ) M - dens (q : ℝ) N| +
+        |dens (q : ℝ) N - dens (c : ℝ) N| := by
+      calc |dens (c : ℝ) M - dens (c : ℝ) N|
+          = |(dens (c : ℝ) M - dens (q : ℝ) M) + ((dens (q : ℝ) M - dens (q : ℝ) N) +
+              (dens (q : ℝ) N - dens (c : ℝ) N))| := by ring_nf
+        _ ≤ |dens (c : ℝ) M - dens (q : ℝ) M| +
+              |(dens (q : ℝ) M - dens (q : ℝ) N) + (dens (q : ℝ) N - dens (c : ℝ) N)| :=
+            abs_add_le _ _
+        _ ≤ |dens (c : ℝ) M - dens (q : ℝ) M| +
+              (|dens (q : ℝ) M - dens (q : ℝ) N| + |dens (q : ℝ) N - dens (c : ℝ) N|) := by
+            gcongr; exact abs_add_le _ _
+        _ = _ := by ring
     linarith
-  obtain ⟨m, hm1, N0, hN0⟩ := h2 c k hk1
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm1
-  have hinv : (0 : ℝ) < 1 / (m : ℝ) := by positivity
-  have hc0 : (0 : ℝ) ≤ c := c.2
-  let up : NNReal := ⟨(c : ℝ) + 1 / m, by positivity⟩
-  let lo : NNReal := ⟨max 0 ((c : ℝ) - 1 / m), le_max_left _ _⟩
-  have hwin : F up - F lo ≤ 1 / (k : ℝ) :=
-    le_of_tendsto ((hF up).sub (hF lo)) (eventually_atTop.mpr ⟨N0, hN0⟩)
-  refine ⟨1 / (m : ℝ), hinv, fun a ha => ?_⟩
-  rw [NNReal.dist_eq] at ha
-  rw [Real.dist_eq]
-  have ha0 : (0 : ℝ) ≤ a := a.2
-  have hab := abs_lt.mp ha
-  have l1 : F lo ≤ F a := hFmono lo a (max_le ha0 (by linarith))
-  have l2 : F a ≤ F up := hFmono a up (show (a : ℝ) ≤ (c : ℝ) + 1 / m by linarith)
-  have l3 : F lo ≤ F c := hFmono lo c (max_le hc0 (by linarith))
-  have l4 : F c ≤ F up := hFmono c up (show (c : ℝ) ≤ (c : ℝ) + 1 / m by linarith)
-  rw [abs_lt]
-  constructor <;> linarith
-
-end LB3e234
-
-namespace LB3e234b
-
-open Filter Topology
-
-lemma ncard_Iio_eq (b : ℕ) : ((Set.univ : Set ℕ) ∩ Set.Iio b).ncard = b := by
-  have h : ((Set.univ : Set ℕ) ∩ Set.Iio b) = ((Finset.range b : Finset ℕ) : Set ℕ) := by
-    ext y
-    simp
-  rw [h, Set.ncard_coe_finset, Finset.card_range]
-
-lemma ncard_S_eq (g : ℕ → ℝ) (x : ℝ) (N : ℕ) :
-    (({n : ℕ | g n < x} ∩ Set.univ) ∩ Set.Iio N).ncard =
-      ((Finset.range N).filter (fun n => g n < x)).card := by
-  have h : (({n : ℕ | g n < x} ∩ Set.univ) ∩ Set.Iio N) =
-      (((Finset.range N).filter (fun n => g n < x) : Finset ℕ) : Set ℕ) := by
-    ext y
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_univ, and_true, Set.mem_Iio,
-      Finset.coe_filter, Finset.mem_range]
-    tauto
-  rw [h, Set.ncard_coe_finset]
-
-theorem density_of (g : ℕ → ℝ) (x l : ℝ)
-    (h : Tendsto (fun N : ℕ => (((Finset.range N).filter (fun n => g n < x)).card : ℝ) / (N : ℝ))
-      atTop (𝓝 l)) : Set.HasDensity {n : ℕ | g n < x} l := by
-  unfold Set.HasDensity
-  refine h.congr (fun N => ?_)
-  simp only [Set.partialDensity]
-  rw [ncard_S_eq, ncard_Iio_eq]
-
-end LB3e234b
-
-open Filter Topology
-
-theorem OMA.solution : OMA.R_Erdos234_erdos_234_R1.H1 := by
-  rintro ⟨h1, h2⟩
-  obtain ⟨f, hf, hlim⟩ := LB3e234.abstract
-    (fun N x => (((Finset.range N).filter
-      (fun n : ℕ => (primeGap n : ℝ) / Real.log (n : ℝ) < x)).card : ℝ) / (N : ℝ))
-    (fun N x y hxy => by
-      apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-      exact_mod_cast Finset.card_le_card (fun n hn => by
-        simp only [Finset.mem_filter] at hn ⊢
-        exact ⟨hn.1, lt_of_lt_of_le hn.2 hxy⟩))
-    h1 h2
-  exact ⟨f, hf, fun c => LB3e234b.density_of _ (c : ℝ) (f c) (hlim c)⟩
+  have hex : ∀ c : ℝ≥0, ∃ l : ℝ, Tendsto (fun N : ℕ => dens (c : ℝ) N) atTop (𝓝 l) :=
+    fun c => cauchySeq_tendsto_of_complete (hcauchy c)
+  choose f hf using hex
+  refine ⟨f, ?_, ?_⟩
+  · rw [Metric.continuous_iff]
+    intro c ε hε
+    obtain ⟨k, hk_lt⟩ := exists_nat_gt (1 / ε)
+    have hk_pos : 1 ≤ k := by
+      have hpos : (0 : ℝ) < (k : ℝ) := lt_trans (by positivity) hk_lt
+      exact Nat.succ_le_of_lt (by exact_mod_cast hpos : 0 < k)
+    have hk_inv : 1 / (k : ℝ) < ε := by
+      have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+      rw [div_lt_iff₀ hkR]
+      have := (div_lt_iff₀ hε).mp hk_lt
+      linarith
+    obtain ⟨m, hm_pos, N0, hN0⟩ := hwin c k hk_pos
+    have hm_inv_pos : (0 : ℝ) < 1 / (m : ℝ) := by
+      have : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+      positivity
+    refine ⟨1 / (m : ℝ), hm_inv_pos, fun c' hc' => ?_⟩
+    have hc'_abs : |(c' : ℝ) - (c : ℝ)| < 1 / (m : ℝ) := by
+      simpa [NNReal.dist_eq, Real.dist_eq] using hc'
+    have hc'_low : max 0 ((c : ℝ) - 1 / (m : ℝ)) ≤ (c' : ℝ) :=
+      max_le c'.2 (by linarith [(abs_lt.mp hc'_abs).1])
+    have hc'_high : (c' : ℝ) ≤ (c : ℝ) + 1 / (m : ℝ) := by
+      linarith [(abs_lt.mp hc'_abs).2]
+    have hc_low : max 0 ((c : ℝ) - 1 / (m : ℝ)) ≤ (c : ℝ) := max_le c.2 (by linarith)
+    have hc_high : (c : ℝ) ≤ (c : ℝ) + 1 / (m : ℝ) := by linarith
+    have hev_diff : ∀ᶠ N : ℕ in atTop, |dens (c' : ℝ) N - dens (c : ℝ) N| ≤ 1 / (k : ℝ) := by
+      filter_upwards [eventually_ge_atTop N0] with N hN
+      have h1 := dens_mono hc'_low N
+      have h2 := dens_mono hc'_high N
+      have h3 := dens_mono hc_low N
+      have h4 := dens_mono hc_high N
+      have h5 : dens ((c : ℝ) + 1 / (m : ℝ)) N - dens (max 0 ((c : ℝ) - 1 / (m : ℝ))) N ≤ 1 / (k : ℝ) :=
+        hN0 N hN
+      rw [abs_le]
+      constructor <;> linarith
+    have hlim_diff : Tendsto (fun N : ℕ => |dens (c' : ℝ) N - dens (c : ℝ) N|) atTop (𝓝 |f c' - f c|) :=
+      ((hf c').sub (hf c)).abs
+    have hle : |f c' - f c| ≤ 1 / (k : ℝ) := le_of_tendsto hlim_diff hev_diff
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt hle hk_inv
+  · intro c
+    unfold HasDensity
+    have hfun : (fun N : ℕ => Set.partialDensity {n : ℕ | (primeGap n : ℝ) / log (n : ℝ) < (c : ℝ)} Set.univ N) =
+        fun N : ℕ => dens (c : ℝ) N := by
+      ext N; exact partialDensity_eq_dens c N
+    simpa only [hfun] using hf c
