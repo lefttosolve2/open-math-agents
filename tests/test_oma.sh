@@ -3,6 +3,7 @@
 # No network, no Lean: the checker is replaced by a stub through OMA_CHECK. Run: bash tests/test_oma.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+python3 -I "$ROOT/tests/test_oma_setup.py" || exit 1
 T="$(mktemp -d)"
 PORT=$((20000 + RANDOM % 20000))
 export MOCK_LOG="$T/requests.log"; : > "$MOCK_LOG"
