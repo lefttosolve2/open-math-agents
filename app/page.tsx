@@ -181,6 +181,7 @@ export default async function Home() {
       <Totaliser
         total={META.total}
         solved={Object.values(counted.solved).reduce((a, b) => a + b, 0)}
+        misstated={stats.solved.filter((s) => outcomeOf(getProblem(s.problem_id)?.kind, s.problem_id) === "misstated").length}
         inProgress={stats.liveProblems}
         openSolved={stats.solved.filter((s) => outcomeOf(getProblem(s.problem_id)?.kind, s.problem_id) === "open").length}
       />
