@@ -39,11 +39,9 @@ def H2 : Prop :=
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R17.H2 := by
   intro h1 h2 k
   obtain ⟨B, hB, T, G, hGT, hcard, hG⟩ := h2 k
-  refine ⟨B, hB, T, G, hGT, hcard, ?_⟩
-  intro t ht p hp hBp i hik hpdvd
+  refine ⟨B, hB, T, G, hGT, hcard, fun t ht p hp hBp i hik hpdvd => ?_⟩
   obtain ⟨h2ni, hcarry⟩ := hG t ht p hp hBp i hik hpdvd
-  refine ⟨h2ni, ?_⟩
-  intro hp2
+  refine ⟨h2ni, fun hp2 => ?_⟩
   obtain ⟨j, hj⟩ := hcarry hp2
   exact h1 p _ j hp hj
 
