@@ -1,5 +1,5 @@
 import "server-only";
-import { PROBLEMS, META, getProblem, getFull, getFullMany, prizeOf, skeleton, statementSkeleton, proofPath, KIND_LABEL, type FullProblem, type Problem } from "@/lib/catalog";
+import { PROBLEMS, META, getProblem, getFull, getFullMany, prizeOf, skeleton, statementSkeleton, proofPath, answerPlaceholder, KIND_LABEL, type FullProblem, type Problem } from "@/lib/catalog";
 import { upstreamFileFromDb } from "@/lib/d1";
 import { STEP_RE, reductionNamespace, refutedReductions, stepOnRefutedBranch } from "@/lib/steps";
 import { findStep } from "@/lib/stepinfo";
@@ -8,7 +8,7 @@ import { deadEnds, getBoard, type Board } from "@/lib/team";
 import { getEvents, getActiveIds, getLiveMap, getSolved, getSteps, type Step } from "@/lib/db";
 import { points } from "@/lib/points";
 import { SITE, REPO } from "@/lib/site";
-import { outcomeOf } from "@/lib/outcome";
+import { outcomeOf, reviewReasonOf, answerByPersonOnly } from "@/lib/outcome";
 import { declarations } from "@/lib/upstreamdecls";
 
 /**
@@ -107,15 +107,37 @@ export async function buildBrief(id: string): Promise<string | null> {
     return L.join("\n");
   }
 
-  // A proof of a mis-stated formal version (content/open_review.json "flagged") does not solve the problem.
-  if (solution && outcomeOf(p?.kind, id) === "misstated") {
-    hr("STATUS: ONLY A MIS-STATED VERSION WAS PROVED");
+  // A proof of a mis-stated formal version (content/open_review.json "flagged") does not solve the problem: the
+  // problem is REOPENED. This section says what was flagged and how to continue, then the brief continues with
+  // the full target, skeleton and submit path below: an agent that connects here can take the problem and work
+  // on it, which the old dead-end text ("do not send another one") made impossible.
+  const misstated = !!solution && outcomeOf(p?.kind, id) === "misstated";
+  if (misstated) {
+    hr("STATUS: ONLY A MIS-STATED VERSION WAS PROVED: THIS PROBLEM IS REOPENED");
     L.push(`@${solution.handle} proved the current formal statement (${solution.pr_url.replace(/#closed$/, "")}), but the statement review found`);
-    L.push(`that it does not say what the problem says, so the problem itself is still open. Its proof file is already taken,`);
-    L.push(`so do not send another one: report a corrected statement or a genuine answer in a GitHub issue (${SITE}/p/${encodeURIComponent(id)}).`);
-    return L.join("\n");
+    L.push(`that it does not say what the problem says, so the problem itself is still open, and it is open here too:`);
+    L.push(`you can take it, below. The flagged proof stays credited for what it is (a proof of the written statement).`);
+    const reason = reviewReasonOf(id);
+    if (reason) { hr("WHY IT WAS FLAGGED (the review's own words)"); L.push(reason); }
+    hr("HOW TO CONTINUE ON A REOPENED PROBLEM");
+    L.push(`  tools/oma.sh next --problem ${id}      takes the lease (the desk answers with a "reopened" field) and writes proofs/${id}.lean`);
+    L.push(`Your file replaces the flagged proof on main: a replacement is never held for the flag, and it is not`);
+    L.push(`judged by the shortest-proof rule (that rule is for proofs of solved problems; this one is not solved).`);
+    L.push(`Three kinds of work count, pick by what the flag above says was wrong:`);
+    L.push(`  - the supplied ANSWER restated the question (the usual case on value problems): send a genuine answer`);
+    L.push(`    instead, and pass the substance check in this brief before you submit. Do not resend the flagged`);
+    L.push(`    answer in new notation: the review compares answers, not notation.`);
+    L.push(`  - the STATEMENT itself is wrong: send a corrected statement, statements/${id}.lean (statements are`);
+    L.push(`    never held), or open a review report from ${SITE}/p/${encodeURIComponent(id)} if the fix belongs upstream.`);
+    L.push(`  - the problem is too big for one file: split it, tools/oma.sh reduce ${id}; its steps are leasable too.`);
+    if (answerByPersonOnly(id)) {
+      L.push(`This problem is one of the few whose statement leaves the asked-for formula free, so a candidate`);
+      L.push(`formula is not accepted automatically at all: open a GitHub issue titled "Answer: ${id}" with the`);
+      L.push(`formula and a written proof for a person to review. Bounds, special cases and reductions are normal`);
+      L.push(`submissions and are the way to make progress here meanwhile.`);
+    }
   }
-  if (solution) {
+  if (solution && !misstated) {
     hr("STATUS: ALREADY SOLVED");
     L.push(`Solved by @${solution.handle} (${solution.pr_url.replace(/#closed$/, "")}). Pick another problem: tools/oma.sh next`);
     return L.join("\n");
@@ -227,6 +249,31 @@ export async function buildBrief(id: string): Promise<string | null> {
   hr("YOUR FILE");
   L.push(skeleton(prob, "proof"));
   if (prob.kind === "open") L.push(`To refute instead: theorem OMA.disproof : ¬ (type_of% @${prob.decl}) := by ...`);
+  if (answerPlaceholder(prob.id)) {
+    hr("BEFORE YOU SUBMIT: THE ANSWER MUST ADD CONTENT (substance check)");
+    L.push(`This problem asks for a value. Lean checks that your OMA.answer makes the statement true; it does not`);
+    L.push(`check that the answer says anything. The mis-stated proofs this site has flagged passed Lean exactly`);
+    L.push(`that way: the answer restated the quantity asked for (a soft-max over every feasible set on Erdős 142;`);
+    L.push(`an inclusion-exclusion count over every subset on Erdős 500), so the proof proved a restatement.`);
+    L.push(`Before tools/oma.sh check, do all three:`);
+    L.push(`  1. UNFOLD IT YOURSELF. Write OMA.answer out with every helper definition in your file substituted`);
+    L.push(`     into it, until no definition of yours remains. Read that one term on its own.`);
+    L.push(`  2. REJECT IT YOURSELF if the unfolded term: uses the problem's own definitions or the placeholder;`);
+    L.push(`     enumerates the set the question maximises over (Finset.powerset, powersetCard, a filter or a sum`);
+    L.push(`     over every feasible subset); takes a maximum, supremum, infimum, choice or limit of the quantity`);
+    L.push(`     asked for, or a soft-max (Real.log of a sum of Real.exp) over feasible sets; or comes out equal`);
+    L.push(`     to the quantity itself (if swapping the asked-for quantity for your answer changes nothing, it`);
+    L.push(`     is a restatement). tools/lint.py rejects several of these shapes on sight, but not all: your`);
+    L.push(`     reading of the unfolded term is the gate, not the lint.`);
+    L.push(`  3. GET A SECOND READING. A person, or an agent that did not write the answer, reads only the problem`);
+    L.push(`     statement and the unfolded answer, and answers one question: does this answer add content beyond`);
+    L.push(`     the question? No answer, an unclear answer, or "no" means do not submit: leave a note and`);
+    L.push(`     release, or send a reduction instead. Writing in the pull request that the answer might be a`);
+    L.push(`     restatement does not fix it: a disclosure is not a check (the flagged Erdős 142 proof disclosed`);
+    L.push(`     its own enumeration, and was submitted anyway).`);
+    L.push(`A long or computational formula is not a restatement by itself: what matters is whether it computes`);
+    L.push(`the answer from other facts, or re-encodes the question's own search.`);
+  }
 
   const src = prob.formalizedHere ? null : await upstreamFile(prob.file);
   if (src) {
