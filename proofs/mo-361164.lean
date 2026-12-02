@@ -27,16 +27,16 @@ noncomputable section
 namespace OMA.S_mo_361164
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-private abbrev CMatrix (ι : Type*) := Matrix ι ι ℂ
-private abbrev UnitMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] := Matrix.unitaryGroup ι ℂ
+private abbrev a1 (ι : Type*) := Matrix ι ι ℂ
+private abbrev a7 (ι : Type*) [Fintype ι] [DecidableEq ι] := Matrix.unitaryGroup ι ℂ
 
-private theorem ut (V : UnitMatrix ι) : (V : CMatrix ι)ᴴ * (V : CMatrix ι) = 1 :=
+private theorem ut (V : a7 ι) : (V : a1 ι)ᴴ * (V : a1 ι) = 1 :=
   Unitary.coe_star_mul_self V
 
-private theorem tu (V : UnitMatrix ι) : (V : CMatrix ι) * (V : CMatrix ι)ᴴ = 1 :=
+private theorem tu (V : a7 ι) : (V : a1 ι) * (V : a1 ι)ᴴ = 1 :=
   Unitary.coe_mul_star_self V
 
-private theorem adj_euclidean (A : CMatrix ι) (x y : EuclideanSpace ℂ ι) :
+private theorem c7 (A : a1 ι) (x y : EuclideanSpace ℂ ι) :
     ⟪A.toEuclideanLin x, A.toEuclideanLin y⟫_ℂ =
       ⟪x, (Aᴴ * A).toEuclideanLin y⟫_ℂ := by
   rw [← LinearMap.adjoint_inner_right, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
@@ -45,7 +45,7 @@ private theorem adj_euclidean (A : CMatrix ι) (x y : EuclideanSpace ℂ ι) :
   intro i
   simp [Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
 
-private theorem gram_eigen_nonneg (A : CMatrix ι) (i : ι) :
+private theorem b5 (A : a1 ι) (i : ι) :
     0 ≤ (isHermitian_conjTranspose_mul_self A).eigenvalues i := by
   let h := isHermitian_conjTranspose_mul_self A
   let x := h.eigenvectorBasis i
@@ -55,17 +55,17 @@ private theorem gram_eigen_nonneg (A : CMatrix ι) (i : ι) :
     rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin, dotProduct_comm]
     rfl
   change 0 ≤ (star (⇑x) ⬝ᵥ ((Aᴴ * A) *ᵥ ⇑x)).re
-  rw [he, ← adj_euclidean]
+  rw [he, ← c7]
   exact @inner_self_nonneg ℂ _ _ _ _ (A.toEuclideanLin x)
 
-private theorem svd (A : CMatrix ι) :
-    ∃ (P Q : UnitMatrix ι) (s : ι → ℝ), (∀ i, 0 ≤ s i) ∧
-      A = (P : CMatrix ι) * Matrix.diagonal (fun i => (s i : ℂ)) * (Q : CMatrix ι)ᴴ := by
+private theorem svd (A : a1 ι) :
+    ∃ (P Q : a7 ι) (s : ι → ℝ), (∀ i, 0 ≤ s i) ∧
+      A = (P : a1 ι) * Matrix.diagonal (fun i => (s i : ℂ)) * (Q : a1 ι)ᴴ := by
   let h := Matrix.isHermitian_conjTranspose_mul_self A
   let e := h.eigenvectorBasis
   let s : ι → ℝ := fun i => Real.sqrt (h.eigenvalues i)
   have hs (i : ι) : s i ^ 2 = h.eigenvalues i :=
-    Real.sq_sqrt (gram_eigen_nonneg A i)
+    Real.sq_sqrt (b5 A i)
   have hvec (i : ι) : (Aᴴ * A).toEuclideanLin (e i) = (h.eigenvalues i : ℂ) • e i := by
     apply PiLp.ext
     intro j
@@ -79,7 +79,7 @@ private theorem svd (A : CMatrix ι) :
     have hi : (s i : ℂ) ≠ 0 := ofReal_ne_zero.mpr i.property
     have hj : (s j : ℂ) ≠ 0 := ofReal_ne_zero.mpr j.property
     change ⟪w i, w j⟫_ℂ = _
-    simp only [w, inner_smul_left, inner_smul_right, map_inv₀, conj_ofReal, adj_euclidean, hvec,
+    simp only [w, inner_smul_left, inner_smul_right, map_inv₀, conj_ofReal, c7, hvec,
       orthonormal_iff_ite.mp e.orthonormal]
     by_cases hij : i = j
     · subst j
@@ -94,41 +94,41 @@ private theorem svd (A : CMatrix ι) :
     by_cases hj : s j = 0
     · have hz : A.toEuclideanLin (e j) = 0 := by
         apply (inner_self_eq_zero (𝕜 := ℂ)).mp
-        rw [adj_euclidean, hvec, ← hs j, hj]
+        rw [c7, hvec, ← hs j, hj]
         simp
       simpa [hj] using hz
     · rw [hu j hj]
       simp [w, smul_smul, ofReal_ne_zero.mpr hj]
   let e₀ := EuclideanSpace.basisFun ι ℂ
-  let P : UnitMatrix ι := ⟨e₀.toBasis.toMatrix u.toBasis, e₀.toMatrix_orthonormalBasis_mem_unitary u⟩
-  let Q : UnitMatrix ι := h.eigenvectorUnitary
+  let P : a7 ι := ⟨e₀.toBasis.toMatrix u.toBasis, e₀.toMatrix_orthonormalBasis_mem_unitary u⟩
+  let Q : a7 ι := h.eigenvectorUnitary
   refine ⟨P, Q, s, fun i => Real.sqrt_nonneg _, ?_⟩
-  have hmul : A * (Q : CMatrix ι) = (P : CMatrix ι) * Matrix.diagonal (fun i => (s i : ℂ)) := by
+  have hmul : A * (Q : a1 ι) = (P : a1 ι) * Matrix.diagonal (fun i => (s i : ℂ)) := by
     ext i j
-    have hQ (k : ι) : (Q : CMatrix ι) k j = e j k := h.eigenvectorUnitary_apply k j
-    have hP : (P : CMatrix ι) i j = u j i := by
+    have hQ (k : ι) : (Q : a1 ι) k j = e j k := h.eigenvectorUnitary_apply k j
+    have hP : (P : a1 ι) i j = u j i := by
       simp [P, e₀, Module.Basis.toMatrix_apply, EuclideanSpace.basisFun_repr]
     have hij := congrArg (fun x : EuclideanSpace ℂ ι => x i) (himage j)
     rw [Matrix.mul_diagonal, Matrix.mul_apply, hP]
     simpa [hQ, Matrix.ofLp_toLpLin,
       Matrix.mulVec, dotProduct, PiLp.smul_apply, smul_eq_mul, mul_comm] using hij
   calc
-    A = (A * (Q : CMatrix ι)) * (Q : CMatrix ι)ᴴ := by rw [Matrix.mul_assoc, tu, mul_one]
+    A = (A * (Q : a1 ι)) * (Q : a1 ι)ᴴ := by rw [Matrix.mul_assoc, tu, mul_one]
     _ = _ := by rw [hmul]
 
-private theorem schatten_roots (p : ℝ) (A : CMatrix ι) :
+private theorem b6 (p : ℝ) (A : a1 ι) :
     schatten p A = (((Aᴴ * A).charpoly.roots.map (fun z : ℂ => (Real.sqrt z.re) ^ p)).sum) ^ (1 / p) := by
   rw [(isHermitian_conjTranspose_mul_self A).roots_charpoly_eq_eigenvalues]
   simp [schatten]
 
-private theorem schatten_diag (p : ℝ) (P Q : UnitMatrix ι) (s : ι → ℂ) :
-    schatten p ((P : CMatrix ι) * Matrix.diagonal s * (Q : CMatrix ι)ᴴ) = (∑ i, ‖s i‖ ^ p) ^ (1 / p) := by
-  rw [schatten_roots, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+private theorem a9 (p : ℝ) (P Q : a7 ι) (s : ι → ℂ) :
+    schatten p ((P : a1 ι) * Matrix.diagonal s * (Q : a1 ι)ᴴ) = (∑ i, ‖s i‖ ^ p) ^ (1 / p) := by
+  rw [b6, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose]
-  have hmul : ((Q : CMatrix ι) * ((Matrix.diagonal s)ᴴ * (P : CMatrix ι)ᴴ)) * ((P : CMatrix ι) * Matrix.diagonal s * (Q : CMatrix ι)ᴴ) =
-      (Q : CMatrix ι) * (Matrix.diagonal (fun i => ((‖s i‖ ^ 2 : ℝ) : ℂ)) * (Q : CMatrix ι)ᴴ) := by
+  have hmul : ((Q : a1 ι) * ((Matrix.diagonal s)ᴴ * (P : a1 ι)ᴴ)) * ((P : a1 ι) * Matrix.diagonal s * (Q : a1 ι)ᴴ) =
+      (Q : a1 ι) * (Matrix.diagonal (fun i => ((‖s i‖ ^ 2 : ℝ) : ℂ)) * (Q : a1 ι)ᴴ) := by
     simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (P : CMatrix ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc ((Matrix.diagonal s)ᴴ),
+    rw [← Matrix.mul_assoc (P : a1 ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc ((Matrix.diagonal s)ᴴ),
       Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
     congr 3
     ext i
@@ -142,53 +142,53 @@ private theorem schatten_diag (p : ℝ) (P Q : UnitMatrix ι) (s : ι → ℂ) :
   rw [h']
   simp [-Complex.ofReal_pow, Real.sqrt_sq (norm_nonneg _)]
 
-private theorem schatten_nonneg (p : ℝ) (A : CMatrix ι) : 0 ≤ schatten p A :=
+private theorem a2 (p : ℝ) (A : a1 ι) : 0 ≤ schatten p A :=
   Real.rpow_nonneg (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (Real.sqrt_nonneg _) _) _
 
-private theorem schatten_adjoint (p : ℝ) (A : CMatrix ι) : schatten p Aᴴ = schatten p A := by
-  simp only [schatten_roots, Matrix.conjTranspose_conjTranspose, Matrix.charpoly_mul_comm A Aᴴ]
+private theorem b9 (p : ℝ) (A : a1 ι) : schatten p Aᴴ = schatten p A := by
+  simp only [b6, Matrix.conjTranspose_conjTranspose, Matrix.charpoly_mul_comm A Aᴴ]
 
-private theorem schatten_cast_diag (p : ℝ) (P Q : UnitMatrix ι) (s : ι → ℝ) (hs : ∀ i, 0 ≤ s i) :
-    schatten p ((P : CMatrix ι) * Matrix.diagonal (fun i => (s i : ℂ)) * (Q : CMatrix ι)ᴴ) = (∑ i, s i ^ p) ^ (1 / p) := by
-  simp [schatten_diag, abs_of_nonneg, hs]
+private theorem a6 (p : ℝ) (P Q : a7 ι) (s : ι → ℝ) (hs : ∀ i, 0 ≤ s i) :
+    schatten p ((P : a1 ι) * Matrix.diagonal (fun i => (s i : ℂ)) * (Q : a1 ι)ᴴ) = (∑ i, s i ^ p) ^ (1 / p) := by
+  simp [a9, abs_of_nonneg, hs]
 
-private theorem schatten_zero (p : ℝ) (hp : 0 < p) :
-    schatten p (0 : CMatrix ι) = 0 := by
+private theorem e1 (p : ℝ) (hp : 0 < p) :
+    schatten p (0 : a1 ι) = 0 := by
   simpa [Real.zero_rpow (ne_of_gt hp), Real.zero_rpow (by positivity : p⁻¹ ≠ 0)] using
-    schatten_diag p (1 : UnitMatrix ι) (1 : UnitMatrix ι) (fun _ => 0)
+    a9 p (1 : a7 ι) (1 : a7 ι) (fun _ => 0)
 
-private theorem schatten_smul (p : ℝ) (hp : 0 < p) (c : ℂ) (A : CMatrix ι) :
+private theorem c8 (p : ℝ) (hp : 0 < p) (c : ℂ) (A : a1 ι) :
     schatten p (c • A) = ‖c‖ * schatten p A := by
   obtain ⟨P, Q, s, _, rfl⟩ := svd A
-  rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.diagonal_smul, schatten_diag, schatten_diag]
+  rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.diagonal_smul, a9, a9]
   simp_rw [Pi.smul_apply, smul_eq_mul, norm_mul, Real.mul_rpow (norm_nonneg c) (norm_nonneg _),
     ← Finset.mul_sum]
   rw [Real.mul_rpow (Real.rpow_nonneg (norm_nonneg _) _) (by positivity),
     one_div, Real.rpow_rpow_inv (norm_nonneg _) (ne_of_gt hp)]
 
-private theorem schatten_unit_mul (p : ℝ) (P Q : UnitMatrix ι) (A : CMatrix ι) :
-    schatten p ((P : CMatrix ι) * A * (Q : CMatrix ι)) = schatten p A := by
+private theorem b7 (p : ℝ) (P Q : a7 ι) (A : a1 ι) :
+    schatten p ((P : a1 ι) * A * (Q : a1 ι)) = schatten p A := by
   obtain ⟨X, Y, s, _, rfl⟩ := svd A
-  rw [schatten_diag]
+  rw [a9]
   have h :
-      (P : CMatrix ι) * ((X : CMatrix ι) * diagonal (fun i => (s i : ℂ)) * (Y : CMatrix ι)ᴴ) *
-        (Q : CMatrix ι) = ((P * X : UnitMatrix ι) : CMatrix ι) * diagonal (fun i => (s i : ℂ)) *
-          (((star Q * Y : UnitMatrix ι) : CMatrix ι)ᴴ) := by
+      (P : a1 ι) * ((X : a1 ι) * diagonal (fun i => (s i : ℂ)) * (Y : a1 ι)ᴴ) *
+        (Q : a1 ι) = ((P * X : a7 ι) : a1 ι) * diagonal (fun i => (s i : ℂ)) *
+          (((star Q * Y : a7 ι) : a1 ι)ᴴ) := by
     simp [Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose]
-  rw [h, schatten_diag]
+  rw [h, a9]
 
-private theorem unit_rows (P : UnitMatrix ι) (i : ι) : ∑ j, ‖(P : CMatrix ι) i j‖ ^ 2 = 1 := by
-  have h := congrArg (fun A : CMatrix ι => (A i i).re) (tu P)
+private theorem e0 (P : a7 ι) (i : ι) : ∑ j, ‖(P : a1 ι) i j‖ ^ 2 = 1 := by
+  have h := congrArg (fun A : a1 ι => (A i i).re) (tu P)
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.re_sum, mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
     using h
 
-private theorem unit_cols (P : UnitMatrix ι) (j : ι) : ∑ i, ‖(P : CMatrix ι) i j‖ ^ 2 = 1 := by
-  have h := congrArg (fun A : CMatrix ι => (A j j).re) (ut P)
+private theorem f8 (P : a7 ι) (j : ι) : ∑ i, ‖(P : a1 ι) i j‖ ^ 2 = 1 := by
+  have h := congrArg (fun A : a1 ι => (A j j).re) (ut P)
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def, Complex.re_sum, conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
     using h
 
 omit [DecidableEq ι] in
-private theorem sum_jensen (p : ℝ) (hp : 1 ≤ p) (w : ι → ι → ℝ) (x : ι → ℝ)
+private theorem f5 (p : ℝ) (hp : 1 ≤ p) (w : ι → ι → ℝ) (x : ι → ℝ)
     (hw : ∀ i j, 0 ≤ w i j) (hr : ∀ i, ∑ j, w i j = 1)
     (hc : ∀ j, ∑ i, w i j = 1) (hx : ∀ j, 0 ≤ x j) :
     ∑ i, (∑ j, w i j * x j) ^ p ≤ ∑ j, x j ^ p := by
@@ -200,42 +200,42 @@ private theorem sum_jensen (p : ℝ) (hp : 1 ≤ p) (w : ι → ι → ℝ) (x :
         (fun j _ => hw i j) (hr i) (fun j _ => hx j)
     _ = _ := by rw [Finset.sum_comm]; simp [← Finset.sum_mul, hc]
 
-private theorem sum_diag_le (p : ℝ) (hp : 1 ≤ p) (A : CMatrix ι) :
+private theorem f0 (p : ℝ) (hp : 1 ≤ p) (A : a1 ι) :
     ∑ i, ‖A i i‖ ^ p ≤ schatten p A ^ p := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
-  let w (i j : ι) := (‖(P : CMatrix ι) i j‖ ^ 2 + ‖(Q : CMatrix ι) i j‖ ^ 2) / 2
+  let w (i j : ι) := (‖(P : a1 ι) i j‖ ^ 2 + ‖(Q : a1 ι) i j‖ ^ 2) / 2
   have hw (i j : ι) : 0 ≤ w i j := by dsimp [w]; positivity
   have hr (i : ι) : ∑ j, w i j = 1 := by
-    simp [w, ← Finset.sum_div, Finset.sum_add_distrib, unit_rows]
+    simp [w, ← Finset.sum_div, Finset.sum_add_distrib, e0]
   have hc (j : ι) : ∑ i, w i j = 1 := by
-    simp [w, ← Finset.sum_div, Finset.sum_add_distrib, unit_cols]
+    simp [w, ← Finset.sum_div, Finset.sum_add_distrib, f8]
   have hentry (i : ι) :
-      ‖(((P : CMatrix ι) * diagonal (fun j => (s j : ℂ))) * (Q : CMatrix ι)ᴴ) i i‖ ≤
+      ‖(((P : a1 ι) * diagonal (fun j => (s j : ℂ))) * (Q : a1 ι)ᴴ) i i‖ ≤
         ∑ j, w i j * s j := by
     rw [Matrix.mul_apply]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (hs j), Complex.star_def, Complex.norm_conj]
-    have h : ‖(P : CMatrix ι) i j‖ * ‖(Q : CMatrix ι) i j‖ ≤ w i j := by
+    have h : ‖(P : a1 ι) i j‖ * ‖(Q : a1 ι) i j‖ ≤ w i j := by
       dsimp [w]
-      nlinarith [sq_nonneg (‖(P : CMatrix ι) i j‖ - ‖(Q : CMatrix ι) i j‖)]
+      nlinarith [sq_nonneg (‖(P : a1 ι) i j‖ - ‖(Q : a1 ι) i j‖)]
     rw [mul_right_comm]
     exact mul_le_mul_of_nonneg_right h (hs j)
-  rw [schatten_cast_diag p P Q s hs, one_div,
+  rw [a6 p P Q s hs, one_div,
     Real.rpow_inv_rpow (Finset.sum_nonneg fun j _ => Real.rpow_nonneg (hs j) _) (by linarith)]
   exact (Finset.sum_le_sum fun i _ =>
     Real.rpow_le_rpow (norm_nonneg _) (hentry i) (by linarith)).trans
-      (sum_jensen p hp w s hw hr hc hs)
+      (f5 p hp w s hw hr hc hs)
 
-private theorem trace_holder {p q : ℝ} (hpq : p.HolderConjugate q) (A B : CMatrix ι) :
+private theorem b4 {p q : ℝ} (hpq : p.HolderConjugate q) (A B : a1 ι) :
     ‖Matrix.trace (A * B)‖ ≤ schatten p A * schatten q B := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd B
-  let Z : CMatrix ι := (Q : CMatrix ι)ᴴ * A * (P : CMatrix ι)
+  let Z : a1 ι := (Q : a1 ι)ᴴ * A * (P : a1 ι)
   have hZ : schatten p Z = schatten p A := by
-    simpa [Z, ← Matrix.star_eq_conjTranspose] using schatten_unit_mul p (star Q) P A
-  rw [← hZ, schatten_cast_diag q P Q s hs]
+    simpa [Z, ← Matrix.star_eq_conjTranspose] using b7 p (star Q) P A
+  rw [← hZ, a6 q P Q s hs]
   have htrace :
-      Matrix.trace (A * ((P : CMatrix ι) * diagonal (fun i => (s i : ℂ)) * (Q : CMatrix ι)ᴴ)) =
+      Matrix.trace (A * ((P : a1 ι) * diagonal (fun i => (s i : ℂ)) * (Q : a1 ι)ᴴ)) =
         ∑ i, Z i i * (s i : ℂ) := by
     rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
     simp [Z, Matrix.trace, Matrix.mul_diagonal]
@@ -250,11 +250,11 @@ private theorem trace_holder {p q : ℝ} (hpq : p.HolderConjugate q) (A B : CMat
         (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _) _)
       have hp : 0 < p := hpq.pos
       have hh := Real.rpow_le_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (norm_nonneg _) p)
-        (sum_diag_le p hpq.lt.le Z) (show 0 ≤ 1 / p by positivity)
-      simpa [one_div, Real.rpow_rpow_inv (schatten_nonneg p Z) hp.ne'] using hh
+        (f0 p hpq.lt.le Z) (show 0 ≤ 1 / p by positivity)
+      simpa [one_div, Real.rpow_rpow_inv (a2 p Z) hp.ne'] using hh
 
-private theorem trace_norming {p q : ℝ} (hpq : p.HolderConjugate q) (A : CMatrix ι) :
-    ∃ B : CMatrix ι, schatten q B ≤ 1 ∧ schatten p A = ‖Matrix.trace (A * B)‖ := by
+private theorem c1 {p q : ℝ} (hpq : p.HolderConjugate q) (A : a1 ι) :
+    ∃ B : a1 ι, schatten q B ≤ 1 ∧ schatten p A = ‖Matrix.trace (A * B)‖ := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
   let v : ℝ := (∑ i, s i ^ p) ^ (1 / p)
   have hnonneg : 0 ≤ ∑ i, s i ^ p := Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) p
@@ -262,14 +262,14 @@ private theorem trace_norming {p q : ℝ} (hpq : p.HolderConjugate q) (A : CMatr
   have hsum : v ^ p = ∑ i, s i ^ p := by
     unfold v
     rw [one_div, Real.rpow_inv_rpow hnonneg hpq.ne_zero]
-  rw [schatten_cast_diag p P Q s hs]
-  change ∃ B : CMatrix ι, schatten q B ≤ 1 ∧ v = _
+  rw [a6 p P Q s hs]
+  change ∃ B : a1 ι, schatten q B ≤ 1 ∧ v = _
   by_cases hv0 : v = 0
-  · exact ⟨0, by simp [schatten_zero _ hpq.symm.pos], by simp [hv0]⟩
+  · exact ⟨0, by simp [e1 _ hpq.symm.pos], by simp [hv0]⟩
   let b (i : ι) : ℝ := (s i / v) ^ (p - 1)
   have hb (i : ι) : 0 ≤ b i := Real.rpow_nonneg (div_nonneg (hs i) hv) _
-  refine ⟨(Q : CMatrix ι) * diagonal (fun i => (b i : ℂ)) * (P : CMatrix ι)ᴴ, ?_, ?_⟩
-  · rw [schatten_cast_diag q Q P b hb]
+  refine ⟨(Q : a1 ι) * diagonal (fun i => (b i : ℂ)) * (P : a1 ι)ᴴ, ?_, ?_⟩
+  · rw [a6 q Q P b hb]
     have hpq' : (p - 1) * q = p := by
       have := hpq.inv_add_inv_eq_one
       field_simp [hpq.ne_zero, hpq.symm.ne_zero] at this
@@ -281,12 +281,12 @@ private theorem trace_norming {p q : ℝ} (hpq : p.HolderConjugate q) (A : CMatr
     simp_rw [hh, ← Finset.sum_div, ← hsum, div_self (Real.rpow_pos_of_pos
       (lt_of_le_of_ne hv (Ne.symm hv0)) _).ne', Real.one_rpow, le_rfl]
   · have htrace :
-        ((P : CMatrix ι) * diagonal (fun i => (s i : ℂ)) * (Q : CMatrix ι)ᴴ *
-          ((Q : CMatrix ι) * diagonal (fun i => (b i : ℂ)) * (P : CMatrix ι)ᴴ)).trace =
+        ((P : a1 ι) * diagonal (fun i => (s i : ℂ)) * (Q : a1 ι)ᴴ *
+          ((Q : a1 ι) * diagonal (fun i => (b i : ℂ)) * (P : a1 ι)ᴴ)).trace =
             ∑ i, (s i : ℂ) * (b i : ℂ) := by
       simp only [Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc (Q : CMatrix ι)ᴴ, ut, one_mul, Matrix.trace_mul_comm,
-        Matrix.mul_assoc _ _ (P : CMatrix ι), Matrix.mul_assoc (diagonal _), ut, mul_one,
+      rw [← Matrix.mul_assoc (Q : a1 ι)ᴴ, ut, one_mul, Matrix.trace_mul_comm,
+        Matrix.mul_assoc _ _ (P : a1 ι), Matrix.mul_assoc (diagonal _), ut, mul_one,
         Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
     rw [htrace]
     have hs' : ∑ i, s i * b i = v := by
@@ -305,75 +305,75 @@ private theorem trace_norming {p q : ℝ} (hpq : p.HolderConjugate q) (A : CMatr
       ‖∑ i, (s i : ℂ) * (b i : ℂ)‖ = ‖((∑ i, s i * b i : ℝ) : ℂ)‖ := by push_cast; rfl
       _ = v := by rw [hs', Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hv]).symm
 
-private theorem schatten_add {p q : ℝ} (hpq : p.HolderConjugate q) (A B : CMatrix ι) :
+private theorem d1 {p q : ℝ} (hpq : p.HolderConjugate q) (A B : a1 ι) :
     schatten p (A + B) ≤ schatten p A + schatten p B := by
-  obtain ⟨C, hC, hnorm⟩ := trace_norming hpq (A + B)
+  obtain ⟨C, hC, hnorm⟩ := c1 hpq (A + B)
   rw [hnorm, Matrix.add_mul, Matrix.trace_add]
   calc
     _ ≤ ‖(A * C).trace‖ + ‖(B * C).trace‖ := norm_add_le _ _
-    _ ≤ _ := add_le_add ((trace_holder hpq A C).trans (by
-      simpa using mul_le_mul_of_nonneg_left hC (schatten_nonneg p A)))
-      ((trace_holder hpq B C).trans (by
-        simpa using mul_le_mul_of_nonneg_left hC (schatten_nonneg p B)))
+    _ ≤ _ := add_le_add ((b4 hpq A C).trans (by
+      simpa using mul_le_mul_of_nonneg_left hC (a2 p A)))
+      ((b4 hpq B C).trans (by
+        simpa using mul_le_mul_of_nonneg_left hC (a2 p B)))
 
 
 omit [DecidableEq ι] in
-private theorem row_norm_sq (A : CMatrix ι) (i : ι) :
+private theorem g1 (A : a1 ι) (i : ι) :
     ∑ j, ‖A i j‖ ^ 2 = ((A * Aᴴ) i i).re := by
   simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.re_sum, mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
 
-private theorem sum_row_norm_pow (p : ℝ) (hp : 1 ≤ p) (A : CMatrix ι) :
+private theorem c9 (p : ℝ) (hp : 1 ≤ p) (A : a1 ι) :
     ∑ i, (∑ j, ‖A i j‖ ^ 2) ^ p ≤ schatten (2 * p) A ^ (2 * p) := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
-  have hh : (P : CMatrix ι) * diagonal (fun j => (s j : ℂ)) * (Q : CMatrix ι)ᴴ *
-        ((P : CMatrix ι) * diagonal (fun j => (s j : ℂ)) * (Q : CMatrix ι)ᴴ)ᴴ =
-      (P : CMatrix ι) * diagonal (fun j => ((s j ^ 2 : ℝ) : ℂ)) * (P : CMatrix ι)ᴴ := by
+  have hh : (P : a1 ι) * diagonal (fun j => (s j : ℂ)) * (Q : a1 ι)ᴴ *
+        ((P : a1 ι) * diagonal (fun j => (s j : ℂ)) * (Q : a1 ι)ᴴ)ᴴ =
+      (P : a1 ι) * diagonal (fun j => ((s j ^ 2 : ℝ) : ℂ)) * (P : a1 ι)ᴴ := by
     simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (Q : CMatrix ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc (diagonal _),
+    rw [← Matrix.mul_assoc (Q : a1 ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc (diagonal _),
       Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
     congr 3
     ext i
     simp [pow_two]
-  have hrow (i : ι) : ∑ j, ‖((P : CMatrix ι) * diagonal (fun j => (s j : ℂ)) * (Q : CMatrix ι)ᴴ) i j‖ ^ 2 =
-      ∑ j, ‖(P : CMatrix ι) i j‖ ^ 2 * s j ^ 2 := by
-    rw [row_norm_sq, hh, Matrix.mul_apply, Complex.re_sum]
+  have hrow (i : ι) : ∑ j, ‖((P : a1 ι) * diagonal (fun j => (s j : ℂ)) * (Q : a1 ι)ᴴ) i j‖ ^ 2 =
+      ∑ j, ‖(P : a1 ι) i j‖ ^ 2 * s j ^ 2 := by
+    rw [g1, hh, Matrix.mul_apply, Complex.re_sum]
     apply Finset.sum_congr rfl
     intro j _
     rw [Matrix.mul_diagonal, Matrix.conjTranspose_apply, Complex.star_def, mul_right_comm, mul_conj', ← Complex.ofReal_pow,
       ← Complex.ofReal_mul, Complex.ofReal_re]
   simp_rw [hrow]
-  rw [schatten_cast_diag (2 * p) P Q s hs, one_div, Real.rpow_inv_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _) (by linarith)]
+  rw [a6 (2 * p) P Q s hs, one_div, Real.rpow_inv_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _) (by linarith)]
   have he (i : ι) : (s i ^ 2) ^ p = s i ^ (2 * p) := by
     rw [Real.rpow_mul (hs i), Real.rpow_two]
-  simpa only [he] using sum_jensen p hp (fun i j => ‖(P : CMatrix ι) i j‖ ^ 2) (fun j => s j ^ 2)
-    (fun _ _ => sq_nonneg _) (unit_rows P) (unit_cols P) (fun _ => sq_nonneg _)
+  simpa only [he] using f5 p hp (fun i j => ‖(P : a1 ι) i j‖ ^ 2) (fun j => s j ^ 2)
+    (fun _ _ => sq_nonneg _) (e0 P) (f8 P) (fun _ => sq_nonneg _)
 
-private theorem sum_col_norm_pow (p : ℝ) (hp : 1 ≤ p) (A : CMatrix ι) :
+private theorem e6 (p : ℝ) (hp : 1 ≤ p) (A : a1 ι) :
     ∑ i, (∑ j, ‖A j i‖ ^ 2) ^ p ≤ schatten (2 * p) A ^ (2 * p) := by
-  simpa [Matrix.conjTranspose_apply, Complex.star_def, schatten_adjoint] using
-    sum_row_norm_pow p hp Aᴴ
+  simpa [Matrix.conjTranspose_apply, Complex.star_def, b9] using
+    c9 p hp Aᴴ
 
-private theorem schatten_mul {p : ℝ} (hp : 1 ≤ p) (A B : CMatrix ι) :
+private theorem d2 {p : ℝ} (hp : 1 ≤ p) (A B : a1 ι) :
     schatten p (A * B) ≤ schatten (2 * p) A * schatten (2 * p) B := by
   obtain ⟨P, Q, s, hs, h⟩ := svd (A * B)
-  let X : CMatrix ι := (P : CMatrix ι)ᴴ * A
-  let Y : CMatrix ι := B * (Q : CMatrix ι)
+  let X : a1 ι := (P : a1 ι)ᴴ * A
+  let Y : a1 ι := B * (Q : a1 ι)
   have hx : schatten (2 * p) X = schatten (2 * p) A := by
     simpa [X, ← Matrix.star_eq_conjTranspose] using
-      schatten_unit_mul (2 * p) (star P) 1 A
+      b7 (2 * p) (star P) 1 A
   have hy : schatten (2 * p) Y = schatten (2 * p) B := by
-    simpa [Y] using schatten_unit_mul (2 * p) 1 Q B
+    simpa [Y] using b7 (2 * p) 1 Q B
   have hXY : X * Y = diagonal (fun i => (s i : ℂ)) := by
     dsimp [X, Y]
     rw [← Matrix.mul_assoc _ B, Matrix.mul_assoc _ A B, h]
     simp only [Matrix.mul_assoc]
-    rw [ut, mul_one, ← Matrix.mul_assoc (P : CMatrix ι)ᴴ, ut, one_mul]
+    rw [ut, mul_one, ← Matrix.mul_assoc (P : a1 ι)ᴴ, ut, one_mul]
   let u (i : ι) := Real.sqrt (∑ j, ‖X i j‖ ^ 2)
   let v (i : ι) := Real.sqrt (∑ j, ‖Y j i‖ ^ 2)
   have hu (i : ι) : 0 ≤ u i := Real.sqrt_nonneg _
   have hv (i : ι) : 0 ≤ v i := Real.sqrt_nonneg _
   have hr (i : ι) : s i ≤ u i * v i := by
-    have hd := congrArg (fun M : CMatrix ι => M i i) hXY
+    have hd := congrArg (fun M : a1 ι => M i i) hXY
     simp only [diagonal_apply_eq, Matrix.mul_apply] at hd
     have hcs := Real.inner_le_Lp_mul_Lq_of_nonneg (s := (univ : Finset ι))
       (f := fun j => ‖X i j‖) (g := fun j => ‖Y j i‖)
@@ -390,9 +390,9 @@ private theorem schatten_mul {p : ℝ} (hp : 1 ≤ p) (A B : CMatrix ι) :
       congr 1
       ring
     have hh := Real.rpow_le_rpow (by positivity : 0 ≤ ∑ i, (u i ^ p) ^ (2 : ℝ))
-      (by simpa [hun, hx] using sum_row_norm_pow p hp X) (by norm_num : 0 ≤ (1 / 2 : ℝ))
+      (by simpa [hun, hx] using c9 p hp X) (by norm_num : 0 ≤ (1 / 2 : ℝ))
     refine hh.trans_eq ?_
-    rw [← Real.rpow_mul (schatten_nonneg _ _)]
+    rw [← Real.rpow_mul (a2 _ _)]
     congr 1
     ring
   have hv' : (∑ i, (v i ^ p) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) ≤ schatten (2 * p) B ^ p := by
@@ -402,14 +402,14 @@ private theorem schatten_mul {p : ℝ} (hp : 1 ≤ p) (A B : CMatrix ι) :
       congr 1
       ring
     have hh := Real.rpow_le_rpow (by positivity : 0 ≤ ∑ i, (v i ^ p) ^ (2 : ℝ))
-      (by simpa [hvn, hy] using sum_col_norm_pow p hp Y) (by norm_num : 0 ≤ (1 / 2 : ℝ))
+      (by simpa [hvn, hy] using e6 p hp Y) (by norm_num : 0 ≤ (1 / 2 : ℝ))
     refine hh.trans_eq ?_
-    rw [← Real.rpow_mul (schatten_nonneg _ _)]
+    rw [← Real.rpow_mul (a2 _ _)]
     congr 1
     ring
-  rw [h, schatten_cast_diag p P Q s hs]
+  rw [h, a6 p P Q s hs]
   have hsum : ∑ i, s i ^ p ≤ (schatten (2 * p) A * schatten (2 * p) B) ^ p := by
-    rw [Real.mul_rpow (schatten_nonneg _ _) (schatten_nonneg _ _)]
+    rw [Real.mul_rpow (a2 _ _) (a2 _ _)]
     calc
       _ ≤ ∑ i, (u i * v i) ^ p :=
         Finset.sum_le_sum fun i _ => Real.rpow_le_rpow (hs i) (hr i) (by linarith)
@@ -417,37 +417,37 @@ private theorem schatten_mul {p : ℝ} (hp : 1 ≤ p) (A B : CMatrix ι) :
       _ ≤ _ := (Real.inner_le_Lp_mul_Lq_of_nonneg univ
         (by constructor <;> norm_num : Real.HolderConjugate 2 2)
         (fun i _ => Real.rpow_nonneg (hu i) p) (fun i _ => Real.rpow_nonneg (hv i) p)).trans
-          (mul_le_mul hu' hv' (by positivity) (Real.rpow_nonneg (schatten_nonneg _ _) _))
+          (mul_le_mul hu' hv' (by positivity) (Real.rpow_nonneg (a2 _ _) _))
   refine (Real.rpow_le_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _) hsum
     (by positivity : 0 ≤ 1 / p)).trans_eq ?_
-  rw [one_div, Real.rpow_rpow_inv (mul_nonneg (schatten_nonneg _ _) (schatten_nonneg _ _)) (by linarith)]
+  rw [one_div, Real.rpow_rpow_inv (mul_nonneg (a2 _ _) (a2 _ _)) (by linarith)]
 
-private theorem schatten_sq {p : ℝ} (hp : 0 < p) (A : CMatrix ι) :
+private theorem f1 {p : ℝ} (hp : 0 < p) (A : a1 ι) :
     schatten p (Aᴴ * A) = schatten (2 * p) A ^ 2 := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
-  have hh : ((P : CMatrix ι) * diagonal (fun j => (s j : ℂ)) * (Q : CMatrix ι)ᴴ)ᴴ *
-        ((P : CMatrix ι) * diagonal (fun j => (s j : ℂ)) * (Q : CMatrix ι)ᴴ) =
-      (Q : CMatrix ι) * diagonal (fun j => ((s j ^ 2 : ℝ) : ℂ)) * (Q : CMatrix ι)ᴴ := by
+  have hh : ((P : a1 ι) * diagonal (fun j => (s j : ℂ)) * (Q : a1 ι)ᴴ)ᴴ *
+        ((P : a1 ι) * diagonal (fun j => (s j : ℂ)) * (Q : a1 ι)ᴴ) =
+      (Q : a1 ι) * diagonal (fun j => ((s j ^ 2 : ℝ) : ℂ)) * (Q : a1 ι)ᴴ := by
     simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (P : CMatrix ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc ((diagonal _)ᴴ),
+    rw [← Matrix.mul_assoc (P : a1 ι)ᴴ, ut, one_mul, ← Matrix.mul_assoc ((diagonal _)ᴴ),
       Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
     congr 3
     ext i
     simp [pow_two]
-  rw [hh, schatten_cast_diag p Q Q _ (fun _ => sq_nonneg _), schatten_cast_diag (2 * p) P Q s hs]
+  rw [hh, a6 p Q Q _ (fun _ => sq_nonneg _), a6 (2 * p) P Q s hs]
   simp_rw [← Real.rpow_natCast_mul (hs _), Nat.cast_ofNat, ← Real.rpow_two]
   rw [← Real.rpow_mul (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _)]
   congr 1
   field_simp
 
-private theorem schatten_two_sq (A : CMatrix ι) :
+private theorem d3 (A : a1 ι) :
     schatten 2 A ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
   unfold schatten
   have he (i : ι) : (Real.sqrt ((isHermitian_conjTranspose_mul_self A).eigenvalues i)) ^ (2 : ℝ) =
       (isHermitian_conjTranspose_mul_self A).eigenvalues i := by
-    rw [Real.rpow_two, Real.sq_sqrt (gram_eigen_nonneg A i)]
+    rw [Real.rpow_two, Real.sq_sqrt (b5 A i)]
   simp_rw [he, ← Real.rpow_two]
-  rw [← Real.rpow_mul (Finset.sum_nonneg fun i _ => gram_eigen_nonneg A i)]
+  rw [← Real.rpow_mul (Finset.sum_nonneg fun i _ => b5 A i)]
   norm_num
   have h := congrArg Complex.re (isHermitian_conjTranspose_mul_self A).trace_eq_sum_eigenvalues
   simp only [Complex.re_sum] at h
@@ -459,21 +459,21 @@ private theorem schatten_two_sq (A : CMatrix ι) :
   rw [Finset.sum_comm]
 
 
-private def diagPart (A : CMatrix ι) : CMatrix ι := diagonal (fun i => A i i)
+private def a8 (A : a1 ι) : a1 ι := diagonal (fun i => A i i)
 
-private theorem schatten_diagPart {p : ℝ} (hp : 1 ≤ p) (A : CMatrix ι) :
-    schatten p (diagPart A) ≤ schatten p A := by
-  have h := sum_diag_le p hp A
+private theorem c5 {p : ℝ} (hp : 1 ≤ p) (A : a1 ι) :
+    schatten p (a8 A) ≤ schatten p A := by
+  have h := f0 p hp A
   have h' := Real.rpow_le_rpow
     (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (norm_nonneg (A i i)) p) h
     (by positivity : 0 ≤ 1 / p)
-  rw [one_div, Real.rpow_rpow_inv (schatten_nonneg p A) (by linarith)] at h'
-  simpa [diagPart] using (schatten_diag p (1 : UnitMatrix ι) (1 : UnitMatrix ι)
+  rw [one_div, Real.rpow_rpow_inv (a2 p A) (by linarith)] at h'
+  simpa [a8] using (a9 p (1 : a7 ι) (1 : a7 ι)
     (fun i => A i i)).trans_le (by simpa [one_div] using h')
 
-private theorem schatten_neg {p : ℝ} (hp : 0 < p) (A : CMatrix ι) :
+private theorem e4 {p : ℝ} (hp : 0 < p) (A : a1 ι) :
     schatten p (-A) = schatten p A := by
-  simpa using schatten_smul p hp (-1 : ℂ) A
+  simpa using c8 p hp (-1 : ℂ) A
 
 /-! ## Triangular sign multipliers -/
 
@@ -481,151 +481,151 @@ section Triangular
 
 variable {α : Type*} [LinearOrder α]
 
-private def orderSign (a b : α) : ℂ :=
+private def a5 (a b : α) : ℂ :=
   if a < b then -1 else if b < a then 1 else 0
 
-private def signSchur (f : ι → α) (A : CMatrix ι) : CMatrix ι :=
-  Matrix.of fun i j => orderSign (f i) (f j) * A i j
+private def a3 (f : ι → α) (A : a1 ι) : a1 ι :=
+  Matrix.of fun i j => a5 (f i) (f j) * A i j
 
-private theorem orderSign_flip (a b : α) : orderSign b a = -orderSign a b := by
+private theorem d5 (a b : α) : a5 b a = -a5 a b := by
   rcases lt_trichotomy a b with h | rfl | h
-  · simp [orderSign, h, not_lt_of_gt h]
-  · simp [orderSign]
-  · simp [orderSign, h, not_lt_of_gt h]
+  · simp [a5, h, not_lt_of_gt h]
+  · simp [a5]
+  · simp [a5, h, not_lt_of_gt h]
 
-private theorem orderSign_conj (a b : α) : conj (orderSign a b) = orderSign a b := by
-  unfold orderSign
+private theorem f6 (a b : α) : conj (a5 a b) = a5 a b := by
+  unfold a5
   split_ifs <;> simp
 
-private theorem orderSign_norm (a b : α) : ‖orderSign a b‖ ≤ 1 := by
-  unfold orderSign
+private theorem d6 (a b : α) : ‖a5 a b‖ ≤ 1 := by
+  unfold a5
   split_ifs <;> norm_num
 
-private theorem orderSign_cotlar (a b c : α) :
-    orderSign a b * orderSign b c + 1 =
-      orderSign a c * (orderSign a b + orderSign b c) + if a = b ∧ b = c then 1 else 0 := by
-  unfold orderSign
+private theorem e7 (a b c : α) :
+    a5 a b * a5 b c + 1 =
+      a5 a c * (a5 a b + a5 b c) + if a = b ∧ b = c then 1 else 0 := by
+  unfold a5
   split_ifs <;> first
     | solve | norm_num
     | exfalso; order
     | exfalso; grind
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem signSchur_adj (f : ι → α) (A : CMatrix ι) :
-    (signSchur f A)ᴴ = - signSchur f Aᴴ := by
+private theorem e2 (f : ι → α) (A : a1 ι) :
+    (a3 f A)ᴴ = - a3 f Aᴴ := by
   ext i j
-  simp [signSchur, Matrix.conjTranspose_apply, orderSign_conj,
-    orderSign_flip (f i) (f j)]
+  simp [a3, Matrix.conjTranspose_apply, f6,
+    d5 (f i) (f j)]
 
-private theorem signSchur_cotlar (f : ι → α) (hf : Function.Injective f)
-    (A B : CMatrix ι) :
-    signSchur f A * signSchur f B + A * B =
-      signSchur f (signSchur f A * B + A * signSchur f B) + diagPart A * diagPart B := by
+private theorem e8 (f : ι → α) (hf : Function.Injective f)
+    (A B : a1 ι) :
+    a3 f A * a3 f B + A * B =
+      a3 f (a3 f A * B + A * a3 f B) + a8 A * a8 B := by
   ext i j
-  simp only [signSchur, Matrix.add_apply, Matrix.of_apply, Matrix.mul_apply, mul_add,
+  simp only [a3, Matrix.add_apply, Matrix.of_apply, Matrix.mul_apply, mul_add,
     Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k _
-  let a := orderSign (f i) (f k)
-  let b := orderSign (f k) (f j)
-  let c := orderSign (f i) (f j)
+  let a := a5 (f i) (f k)
+  let b := a5 (f k) (f j)
+  let c := a5 (f i) (f j)
   let x := A i k
   let y := B k j
   let d : ℂ := if i = k ∧ k = j then 1 else 0
   have hi : a * b + 1 = c * (a + b) + d := by
-    simpa [a, b, c, d, hf.eq_iff] using orderSign_cotlar (f i) (f k) (f j)
-  have hd : diagPart A i k * diagPart B k j = d * (x * y) := by
+    simpa [a, b, c, d, hf.eq_iff] using e7 (f i) (f k) (f j)
+  have hd : a8 A i k * a8 B k j = d * (x * y) := by
     by_cases hik : i = k <;> by_cases hkj : k = j
     · subst k
       subst j
-      simp [diagPart, x, y, d]
-    · simp [diagPart, d, hkj]
-    · simp [diagPart, d, hik]
-    · simp [diagPart, d, hik]
+      simp [a8, x, y, d]
+    · simp [a8, d, hkj]
+    · simp [a8, d, hik]
+    · simp [a8, d, hik]
   change (a * x) * (b * y) + x * y =
-    (c * ((a * x) * y) + c * (x * (b * y))) + diagPart A i k * diagPart B k j
+    (c * ((a * x) * y) + c * (x * (b * y))) + a8 A i k * a8 B k j
   rw [hd]
   calc
     _ = (a * b + 1) * (x * y) := by ring
     _ = _ := by rw [hi]; ring
 
-private theorem signSchur_two (f : ι → α) (A : CMatrix ι) :
-    schatten 2 (signSchur f A) ≤ schatten 2 A := by
-  refine le_of_sq_le_sq ?_ (schatten_nonneg 2 A)
-  rw [schatten_two_sq, schatten_two_sq]
+private theorem e3 (f : ι → α) (A : a1 ι) :
+    schatten 2 (a3 f A) ≤ schatten 2 A := by
+  refine le_of_sq_le_sq ?_ (a2 2 A)
+  rw [d3, d3]
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  simp only [signSchur, Matrix.of_apply, norm_mul]
-  have h : ‖orderSign (f i) (f j)‖ * ‖A i j‖ ≤ ‖A i j‖ := by
-    simpa using mul_le_mul_of_nonneg_right (orderSign_norm (f i) (f j)) (norm_nonneg (A i j))
+  simp only [a3, Matrix.of_apply, norm_mul]
+  have h : ‖a5 (f i) (f j)‖ * ‖A i j‖ ≤ ‖A i j‖ := by
+    simpa using mul_le_mul_of_nonneg_right (d6 (f i) (f j)) (norm_nonneg (A i j))
   exact pow_le_pow_left₀ (by positivity) h 2
 
 omit [DecidableEq ι] in
-private theorem signSchur_trace (f : ι → α) (A B : CMatrix ι) :
-    (signSchur f A * B).trace = - (A * signSchur f B).trace := by
-  simp only [signSchur, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.of_apply,
+private theorem f2 (f : ι → α) (A B : a1 ι) :
+    (a3 f A * B).trace = - (A * a3 f B).trace := by
+  simp only [a3, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.of_apply,
     ← Finset.sum_neg_distrib, ← mul_neg, ← neg_mul _ (B _ _)]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
   intro j _
-  rw [orderSign_flip (f i) (f j)]
+  rw [d5 (f i) (f j)]
   ring
 
-private theorem conjExponent (p : ℝ) (hp : 1 < p) : p.HolderConjugate (p / (p - 1)) := by
+private theorem c3 (p : ℝ) (hp : 1 < p) : p.HolderConjugate (p / (p - 1)) := by
   exact (Real.holderConjugate_iff_eq_conjExponent hp).mpr rfl
 
-private theorem signSchur_double (f : ι → α) (hf : Function.Injective f)
+private theorem d0 (f : ι → α) (hf : Function.Injective f)
     {p K : ℝ} (hp : 1 < p) (hK : 0 ≤ K)
-    (hbound : ∀ A, schatten p (signSchur f A) ≤ K * schatten p A) (A : CMatrix ι) :
-    schatten (2 * p) (signSchur f A) ≤ (2 * K + 2) * schatten (2 * p) A := by
+    (hbound : ∀ A, schatten p (a3 f A) ≤ K * schatten p A) (A : a1 ι) :
+    schatten (2 * p) (a3 f A) ≤ (2 * K + 2) * schatten (2 * p) A := by
   let q := p / (p - 1)
-  have hpq : p.HolderConjugate q := conjExponent p hp
-  let B := signSchur f A
-  let Z := signSchur f (Bᴴ * A + -(Aᴴ * B))
-  have hidentity : Bᴴ * B = (Z + Aᴴ * A) + -(diagPart Aᴴ * diagPart A) := by
-    have h := signSchur_cotlar f hf Aᴴ A
-    have hlin : signSchur f (signSchur f Aᴴ * A + Aᴴ * B) = - Z := by
-      have he : (signSchur f Aᴴ) = - Bᴴ := by rw [signSchur_adj, neg_neg]
+  have hpq : p.HolderConjugate q := c3 p hp
+  let B := a3 f A
+  let Z := a3 f (Bᴴ * A + -(Aᴴ * B))
+  have hidentity : Bᴴ * B = (Z + Aᴴ * A) + -(a8 Aᴴ * a8 A) := by
+    have h := e8 f hf Aᴴ A
+    have hlin : a3 f (a3 f Aᴴ * A + Aᴴ * B) = - Z := by
+      have he : (a3 f Aᴴ) = - Bᴴ := by rw [e2, neg_neg]
       rw [he, Matrix.neg_mul]
       ext i j
-      simp [Z, signSchur, mul_add, add_comm]
-    rw [← show B = signSchur f A from rfl, hlin] at h
-    rw [show (signSchur f Aᴴ) = - Bᴴ by rw [signSchur_adj, neg_neg], Matrix.neg_mul] at h
+      simp [Z, a3, mul_add, add_comm]
+    rw [← show B = a3 f A from rfl, hlin] at h
+    rw [show (a3 f Aᴴ) = - Bᴴ by rw [e2, neg_neg], Matrix.neg_mul] at h
     calc
       Bᴴ * B = Aᴴ * A - (-(Bᴴ * B) + Aᴴ * A) := by abel
       _ = _ := by rw [h]; abel
   let x := schatten (2 * p) B
   let y := schatten (2 * p) A
-  have hx : 0 ≤ x := schatten_nonneg _ _
-  have hy : 0 ≤ y := schatten_nonneg _ _
+  have hx : 0 ≤ x := a2 _ _
+  have hy : 0 ≤ y := a2 _ _
   have hz : schatten p Z ≤ K * (2 * x * y) := by
     apply (hbound _).trans
     apply mul_le_mul_of_nonneg_left _ hK
     calc
-      _ ≤ schatten p (Bᴴ * A) + schatten p (-(Aᴴ * B)) := schatten_add hpq _ _
+      _ ≤ schatten p (Bᴴ * A) + schatten p (-(Aᴴ * B)) := d1 hpq _ _
       _ ≤ _ := by
-        rw [schatten_neg hpq.pos]
-        have h₁ := schatten_mul hp.le Bᴴ A
-        have h₂ := schatten_mul hp.le Aᴴ B
-        rw [schatten_adjoint] at h₁ h₂
+        rw [e4 hpq.pos]
+        have h₁ := d2 hp.le Bᴴ A
+        have h₂ := d2 hp.le Aᴴ B
+        rw [b9] at h₁ h₂
         change _ ≤ 2 * x * y
         linarith
-  have hd : schatten p (diagPart Aᴴ * diagPart A) ≤ y ^ 2 := by
-    apply (schatten_mul hp.le _ _).trans
-    have hd₁ := schatten_diagPart (p := 2 * p) (by linarith) Aᴴ
-    have hd₂ := schatten_diagPart (p := 2 * p) (by linarith) A
-    rw [schatten_adjoint] at hd₁
-    simpa [y, pow_two] using mul_le_mul hd₁ hd₂ (schatten_nonneg _ _) (schatten_nonneg _ _)
+  have hd : schatten p (a8 Aᴴ * a8 A) ≤ y ^ 2 := by
+    apply (d2 hp.le _ _).trans
+    have hd₁ := c5 (p := 2 * p) (by linarith) Aᴴ
+    have hd₂ := c5 (p := 2 * p) (by linarith) A
+    rw [b9] at hd₁
+    simpa [y, pow_two] using mul_le_mul hd₁ hd₂ (a2 _ _) (a2 _ _)
   have hsq : x ^ 2 ≤ K * (2 * x * y) + 2 * y ^ 2 := by
     calc
-      _ = schatten p (Bᴴ * B) := (schatten_sq hpq.pos B).symm
+      _ = schatten p (Bᴴ * B) := (f1 hpq.pos B).symm
       _ = _ := congrArg (schatten p) hidentity
-      _ ≤ schatten p (Z + Aᴴ * A) + schatten p (-(diagPart Aᴴ * diagPart A)) :=
-        schatten_add hpq _ _
+      _ ≤ schatten p (Z + Aᴴ * A) + schatten p (-(a8 Aᴴ * a8 A)) :=
+        d1 hpq _ _
       _ ≤ _ := by
-        rw [schatten_neg hpq.pos]
-        have h := schatten_add hpq Z (Aᴴ * A)
-        rw [schatten_sq hpq.pos] at h
+        rw [e4 hpq.pos]
+        have h := d1 hpq Z (Aᴴ * A)
+        rw [f1 hpq.pos] at h
         change schatten p (Z + Aᴴ * A) + _ ≤ _
         linarith
   change x ≤ (2 * K + 2) * y
@@ -638,10 +638,10 @@ private theorem signSchur_double (f : ι → α) (hf : Function.Injective f)
 end Triangular
 
 
-private theorem schatten_eq_zero {p : ℝ} (_hp : 0 < p) (A : CMatrix ι) :
+private theorem e9 {p : ℝ} (_hp : 0 < p) (A : a1 ι) :
     schatten p A = 0 → A = 0 := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
-  rw [schatten_cast_diag p P Q s hs, Real.rpow_eq_zero_iff_of_nonneg
+  rw [a6 p P Q s hs, Real.rpow_eq_zero_iff_of_nonneg
     (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _)]
   rintro ⟨h, _⟩
   have hz (i : ι) : s i = 0 := by
@@ -652,41 +652,41 @@ private theorem schatten_eq_zero {p : ℝ} (_hp : 0 < p) (A : CMatrix ι) :
 
 /-! ## Scalar interpolation -/
 
-private def scalarCurve (s a b : ℝ) (z : ℂ) : ℂ :=
+private def b0 (s a b : ℝ) (z : ℂ) : ℂ :=
   if s = 0 then 0 else Complex.exp ((Real.log s : ℂ) * ((1 - z) * (a : ℂ) + z * (b : ℂ)))
 
-private theorem analytic_scalarCurve (s a b : ℝ) (z : ℂ) : AnalyticAt ℂ (scalarCurve s a b) z := by
-  unfold scalarCurve
+private theorem d7 (s a b : ℝ) (z : ℂ) : AnalyticAt ℂ (b0 s a b) z := by
+  unfold b0
   split_ifs <;> fun_prop
 
-private theorem norm_scalarCurve {s a b : ℝ} (hs : 0 ≤ s) (z : ℂ)
+private theorem c0 {s a b : ℝ} (hs : 0 ≤ s) (z : ℂ)
     (he : 0 < (1 - z.re) * a + z.re * b) :
-    ‖scalarCurve s a b z‖ = s ^ ((1 - z.re) * a + z.re * b) := by
+    ‖b0 s a b z‖ = s ^ ((1 - z.re) * a + z.re * b) := by
   by_cases h : s = 0
-  · simp [h, scalarCurve, Real.zero_rpow he.ne']
-  · rw [scalarCurve, if_neg h, Complex.norm_exp, Real.rpow_def_of_pos (lt_of_le_of_ne hs (Ne.symm h))]
+  · simp [h, b0, Real.zero_rpow he.ne']
+  · rw [b0, if_neg h, Complex.norm_exp, Real.rpow_def_of_pos (lt_of_le_of_ne hs (Ne.symm h))]
     congr 1
     simp [Complex.mul_re, Complex.add_re, Complex.sub_re]
 
-private theorem curve_center {s a b θ : ℝ} (hs : 0 ≤ s)
-    (h : (1 - θ) * a + θ * b = 1) : scalarCurve s a b (θ : ℂ) = (s : ℂ) := by
+private theorem f9 {s a b θ : ℝ} (hs : 0 ≤ s)
+    (h : (1 - θ) * a + θ * b = 1) : b0 s a b (θ : ℂ) = (s : ℂ) := by
   by_cases h₀ : s = 0
-  · simp [h₀, scalarCurve]
+  · simp [h₀, b0]
   · have h' : (1 - (θ : ℂ)) * (a : ℂ) + (θ : ℂ) * (b : ℂ) = 1 := by exact_mod_cast h
-    rw [scalarCurve, if_neg h₀, h', mul_one, ← Complex.ofReal_exp, Real.exp_log (lt_of_le_of_ne hs (Ne.symm h₀))]
+    rw [b0, if_neg h₀, h', mul_one, ← Complex.ofReal_exp, Real.exp_log (lt_of_le_of_ne hs (Ne.symm h₀))]
 
-private theorem norm_curve_matrix {p p₀ p₁ θ : ℝ}
+private theorem c6 {p p₀ p₁ θ : ℝ}
     (hp : 0 < p) (hp₀ : 0 < p₀) (hp₁ : 0 < p₁)
     (hθ : (1 - θ) * (p / p₀) + θ * (p / p₁) = 1)
-    (A : CMatrix ι) (hA : schatten p A ≤ 1) :
-    ∃ F : ℂ → CMatrix ι,
+    (A : a1 ι) (hA : schatten p A ≤ 1) :
+    ∃ F : ℂ → a1 ι,
       F (θ : ℂ) = A ∧
       (∀ i j z, AnalyticAt ℂ (fun z => F z i j) z) ∧
       (∀ z, 0 ≤ z.re → z.re ≤ 1 → ∀ i j, ‖F z i j‖ ≤ Fintype.card ι) ∧
       (∀ z, z.re = 0 → schatten p₀ (F z) ≤ 1) ∧
       (∀ z, z.re = 1 → schatten p₁ (F z) ≤ 1) := by
   obtain ⟨P, Q, s, hs, rfl⟩ := svd A
-  rw [schatten_cast_diag p P Q s hs] at hA
+  rw [a6 p P Q s hs] at hA
   have hsum : ∑ i, s i ^ p ≤ 1 := by
     have h := Real.rpow_le_rpow (Real.rpow_nonneg
       (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) _) _) hA hp.le
@@ -695,11 +695,11 @@ private theorem norm_curve_matrix {p p₀ p₁ θ : ℝ}
     have h := (Finset.single_le_sum (f := fun j => s j ^ p)
       (fun j _ => Real.rpow_nonneg (hs j) _) (mem_univ i)).trans hsum
     exact (Real.rpow_le_rpow_iff (hs i) zero_le_one hp).mp (by simpa using h)
-  let F (z : ℂ) := (P : CMatrix ι) * diagonal (fun i => scalarCurve (s i) (p / p₀) (p / p₁) z) *
-      (Q : CMatrix ι)ᴴ
+  let F (z : ℂ) := (P : a1 ι) * diagonal (fun i => b0 (s i) (p / p₀) (p / p₁) z) *
+      (Q : a1 ι)ᴴ
   have hform (z : ℂ) (i j : ι) :
-      F z i j = ∑ k, ((P : CMatrix ι) i k * scalarCurve (s k) (p / p₀) (p / p₁) z) *
-        (Q : CMatrix ι)ᴴ k j := by
+      F z i j = ∑ k, ((P : a1 ι) i k * b0 (s k) (p / p₀) (p / p₁) z) *
+        (Q : a1 ι)ᴴ k j := by
     dsimp [F]
     rw [Matrix.mul_apply]
     simp_rw [Matrix.mul_diagonal, Matrix.conjTranspose_apply, Complex.star_def]
@@ -707,10 +707,10 @@ private theorem norm_curve_matrix {p p₀ p₁ θ : ℝ}
   have hb : 0 < p / p₁ := div_pos hp hp₁
   refine ⟨F, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp [F]
-    simp_rw [curve_center (hs _) hθ]
+    simp_rw [f9 (hs _) hθ]
   · intro i j z
     simp only [hform]
-    have hd (k : ι) := analytic_scalarCurve (s k) (p / p₀) (p / p₁) z
+    have hd (k : ι) := d7 (s k) (p / p₀) (p / p₁) z
     fun_prop
   · intro z hz₀ hz₁ i j
     have he : 0 < (1 - z.re) * (p / p₀) + z.re * (p / p₁) := by
@@ -722,36 +722,36 @@ private theorem norm_curve_matrix {p p₀ p₁ θ : ℝ}
     refine (norm_sum_le _ _).trans ?_
     calc
       _ ≤ ∑ _k : ι, (1 : ℝ) := Finset.sum_le_sum fun k _ => by
-        simp only [norm_mul, norm_scalarCurve (hs k) z he, Matrix.conjTranspose_apply,
+        simp only [norm_mul, c0 (hs k) z he, Matrix.conjTranspose_apply,
           Complex.star_def, Complex.norm_conj]
-        have hP : ‖(P : CMatrix ι) i k‖ ≤ 1 := by
+        have hP : ‖(P : a1 ι) i k‖ ≤ 1 := by
           apply le_of_sq_le_sq _ zero_le_one
-          simpa [unit_rows P i] using Finset.single_le_sum (f := fun l => ‖(P : CMatrix ι) i l‖ ^ 2)
+          simpa [e0 P i] using Finset.single_le_sum (f := fun l => ‖(P : a1 ι) i l‖ ^ 2)
             (fun _ _ => sq_nonneg _) (mem_univ k)
-        have hQ : ‖(Q : CMatrix ι) j k‖ ≤ 1 := by
+        have hQ : ‖(Q : a1 ι) j k‖ ≤ 1 := by
           apply le_of_sq_le_sq _ zero_le_one
-          simpa [unit_rows Q j] using Finset.single_le_sum (f := fun l => ‖(Q : CMatrix ι) j l‖ ^ 2)
+          simpa [e0 Q j] using Finset.single_le_sum (f := fun l => ‖(Q : a1 ι) j l‖ ^ 2)
             (fun _ _ => sq_nonneg _) (mem_univ k)
         have hs' := Real.rpow_le_one (hs k) (hs₁ k) he.le
         exact mul_le_one₀ (mul_le_one₀ hP (Real.rpow_nonneg (hs k) _) hs') (norm_nonneg _) hQ
       _ = _ := by simp
   · intro z hz
-    simp only [F, schatten_diag]
+    simp only [F, a9]
     have he : (1 - z.re) * (p / p₀) + z.re * (p / p₁) = p / p₀ := by simp [hz]
-    simp_rw [norm_scalarCurve (hs _) z (he.symm ▸ ha), he, ← Real.rpow_mul (hs _),
+    simp_rw [c0 (hs _) z (he.symm ▸ ha), he, ← Real.rpow_mul (hs _),
       div_mul_cancel₀ p hp₀.ne']
     simpa using Real.rpow_le_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) p) hsum
       (by positivity : 0 ≤ 1 / p₀)
   · intro z hz
-    simp only [F, schatten_diag]
+    simp only [F, a9]
     have he : (1 - z.re) * (p / p₀) + z.re * (p / p₁) = p / p₁ := by simp [hz]
-    simp_rw [norm_scalarCurve (hs _) z (he.symm ▸ hb), he, ← Real.rpow_mul (hs _),
+    simp_rw [c0 (hs _) z (he.symm ▸ hb), he, ← Real.rpow_mul (hs _),
       div_mul_cancel₀ p hp₁.ne']
     simpa using Real.rpow_le_rpow (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (hs i) p) hsum
       (by positivity : 0 ≤ 1 / p₁)
 
 /-- The scalar maximum modulus argument for analytic functions uses isolated zeros. -/
-private theorem analytic_const_of_norm_local_max (g : ℂ → ℂ)
+private theorem b8 (g : ℂ → ℂ)
     (hg : ∀ z, AnalyticAt ℂ g z) (z₀ : ℂ) (hmax : ∀ᶠ z in 𝓝 z₀, ‖g z‖ ≤ ‖g z₀‖) :
     ∀ z, g z = g z₀ := by
   suffices he : ∀ᶠ z in 𝓝 z₀, g z = g z₀ by
@@ -804,7 +804,7 @@ private theorem analytic_const_of_norm_local_max (g : ℂ → ℂ)
   exact hbad.exists.elim fun _ h => h
 
 /-- A bounded scalar analytic function on a strip is bounded by its vertical boundary values. -/
-private theorem analytic_strip_bound (g : ℂ → ℂ) (hg : ∀ z, AnalyticAt ℂ g z)
+private theorem d8 (g : ℂ → ℂ) (hg : ∀ z, AnalyticAt ℂ g z)
     {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ z, 0 ≤ z.re → z.re ≤ 1 → ‖g z‖ ≤ M)
     (hleft : ∀ z, z.re = 0 → ‖g z‖ ≤ 4) (hright : ∀ z, z.re = 1 → ‖g z‖ ≤ 4)
@@ -901,7 +901,7 @@ private theorem analytic_strip_bound (g : ℂ → ℂ) (hg : ∀ z, AnalyticAt �
     filter_upwards [hre.eventually (lt_mem_nhds hz₀), hre.eventually (gt_mem_nhds hz₁),
       him.eventually (lt_mem_nhds hzlo), him.eventually (gt_mem_nhds hzhi)] with w hw₀ hw₁ hwlo hwhi
     exact hmax (show w ∈ Q from ⟨hw₀.le, hw₁.le, hwlo.le, hwhi.le⟩)
-  have heq := analytic_const_of_norm_local_max F ha z hn (0 : ℂ)
+  have heq := b8 F ha z hn (0 : ℂ)
   have hzero : ‖F 0‖ ≤ 4 := by simpa [F] using hleft 0 (by simp)
   rw [heq] at hzero
   linarith [Real.one_le_exp hε.le]
@@ -910,17 +910,17 @@ section Interpolation
 
 variable {α : Type*} [LinearOrder α]
 
-private theorem signSchur_normalized (f : ι → α) (hf : Function.Injective f)
-    {p : ℝ} (hp₂ : 2 ≤ p) (hp₄ : p ≤ 4) (A : CMatrix ι) (hA : schatten p A ≤ 1) :
-    schatten p (signSchur f A) ≤ 4 := by
+private theorem d9 (f : ι → α) (hf : Function.Injective f)
+    {p : ℝ} (hp₂ : 2 ≤ p) (hp₄ : p ≤ 4) (A : a1 ι) (hA : schatten p A ≤ 1) :
+    schatten p (a3 f A) ≤ 4 := by
   let q := p / (p - 1)
   have hp : 1 < p := by linarith
-  have hpq : p.HolderConjugate q := conjExponent p hp
+  have hpq : p.HolderConjugate q := c3 p hp
   have h₂ : Real.HolderConjugate 2 2 := by constructor <;> norm_num
   have h₄ : Real.HolderConjugate 4 (4 / 3) := by constructor <;> norm_num
-  have hfour (X : CMatrix ι) : schatten 4 (signSchur f X) ≤ 4 * schatten 4 X := by
-    have h := signSchur_double f hf (p := 2) (K := 1) (by norm_num) zero_le_one
-      (fun X => by simpa using signSchur_two f X) X
+  have hfour (X : a1 ι) : schatten 4 (a3 f X) ≤ 4 * schatten 4 X := by
+    have h := d0 f hf (p := 2) (K := 1) (by norm_num) zero_le_one
+      (fun X => by simpa using e3 f X) X
     norm_num at h
     exact h
   let θ := 2 - 4 / p
@@ -937,27 +937,27 @@ private theorem signSchur_normalized (f : ι → α) (hf : Function.Injective f)
     dsimp [θ, q]
     field_simp [hpq.ne_zero, (show p - 1 ≠ 0 by linarith)]
     ring
-  obtain ⟨B, hB, hnorm⟩ := trace_norming hpq (signSchur f A)
-  obtain ⟨F, hF, hFd, hFb, hF₀, hF₁⟩ := norm_curve_matrix hpq.pos (by norm_num)
+  obtain ⟨B, hB, hnorm⟩ := c1 hpq (a3 f A)
+  obtain ⟨F, hF, hFd, hFb, hF₀, hF₁⟩ := c6 hpq.pos (by norm_num)
     (by norm_num) hθp A hA
-  obtain ⟨G, hG, hGd, hGb, hG₀, hG₁⟩ := norm_curve_matrix hpq.symm.pos (by norm_num)
+  obtain ⟨G, hG, hGd, hGb, hG₀, hG₁⟩ := c6 hpq.symm.pos (by norm_num)
     (by norm_num) hθq B hB
-  let g (z : ℂ) := (signSchur f (F z) * G z).trace
+  let g (z : ℂ) := (a3 f (F z) * G z).trace
   have hd (z : ℂ) : AnalyticAt ℂ g z := by
     have hF' (i j : ι) := hFd i j z
     have hG' (i j : ι) := hGd i j z
-    simp only [g, Matrix.trace, Matrix.diag, Matrix.mul_apply, signSchur, Matrix.of_apply]
+    simp only [g, Matrix.trace, Matrix.diag, Matrix.mul_apply, a3, Matrix.of_apply]
     fun_prop
   have hb (z : ℂ) (hz₀ : 0 ≤ z.re) (hz₁ : z.re ≤ 1) : ‖g z‖ ≤ (Fintype.card ι : ℝ) ^ 4 := by
     let C : ℝ := Fintype.card ι
-    have hterm (i j : ι) : ‖(orderSign (f i) (f j) * F z i j) * G z j i‖ ≤ C ^ 2 := by
+    have hterm (i j : ι) : ‖(a5 (f i) (f j) * F z i j) * G z j i‖ ≤ C ^ 2 := by
       simp only [norm_mul, pow_two]
       have hi : ‖F z i j‖ ≤ C := hFb z hz₀ hz₁ i j
       have hj : ‖G z j i‖ ≤ C := hGb z hz₀ hz₁ j i
-      have hs := orderSign_norm (f i) (f j)
+      have hs := d6 (f i) (f j)
       exact mul_le_mul (by simpa using mul_le_mul hs hi (norm_nonneg _) zero_le_one) hj
         (norm_nonneg _) (Nat.cast_nonneg _)
-    simp only [g, Matrix.trace, Matrix.diag, Matrix.mul_apply, signSchur, Matrix.of_apply]
+    simp only [g, Matrix.trace, Matrix.diag, Matrix.mul_apply, a3, Matrix.of_apply]
     refine (norm_sum_le _ _).trans ?_
     calc
       _ ≤ ∑ _i : ι, ∑ _j : ι, C ^ 2 :=
@@ -965,52 +965,52 @@ private theorem signSchur_normalized (f : ι → α) (hf : Function.Injective f)
           (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => hterm i j)
       _ = _ := by simp [C, pow_succ]; ring
   have hzero (z : ℂ) (hz : z.re = 0) : ‖g z‖ ≤ 1 := by
-    exact (trace_holder h₂ _ _).trans (mul_le_one₀ ((signSchur_two f _).trans (hF₀ z hz))
-      (schatten_nonneg _ _) (hG₀ z hz))
+    exact (b4 h₂ _ _).trans (mul_le_one₀ ((e3 f _).trans (hF₀ z hz))
+      (a2 _ _) (hG₀ z hz))
   have hone (z : ℂ) (hz : z.re = 1) : ‖g z‖ ≤ 4 := by
-    apply (trace_holder h₄ _ _).trans
-    have hh : schatten 4 (signSchur f (F z)) ≤ 4 := (hfour (F z)).trans (by
+    apply (b4 h₄ _ _).trans
+    have hh : schatten 4 (a3 f (F z)) ≤ 4 := (hfour (F z)).trans (by
       simpa only [mul_one] using mul_le_mul_of_nonneg_left (hF₁ z hz) (by norm_num : (0 : ℝ) ≤ 4))
     calc
-      _ ≤ 4 * 1 := mul_le_mul hh (hG₁ z hz) (schatten_nonneg _ _) (by norm_num)
+      _ ≤ 4 * 1 := mul_le_mul hh (hG₁ z hz) (a2 _ _) (by norm_num)
       _ = _ := mul_one _
-  have h := analytic_strip_bound g hd (show 0 ≤ (Fintype.card ι : ℝ) ^ 4 by positivity) hb
+  have h := d8 g hd (show 0 ≤ (Fintype.card ι : ℝ) ^ 4 by positivity) hb
     (fun z hz => (hzero z hz).trans (by norm_num)) hone hθ₀ hθ₁
   simpa [hnorm, g, hF, hG] using h
 
-private theorem signSchur_base (f : ι → α) (hf : Function.Injective f)
-    {p : ℝ} (hp₂ : 2 ≤ p) (hp₄ : p ≤ 4) (A : CMatrix ι) :
-    schatten p (signSchur f A) ≤ 4 * schatten p A := by
+private theorem f7 (f : ι → α) (hf : Function.Injective f)
+    {p : ℝ} (hp₂ : 2 ≤ p) (hp₄ : p ≤ 4) (A : a1 ι) :
+    schatten p (a3 f A) ≤ 4 * schatten p A := by
   have hp : 0 < p := by linarith
   let c := schatten p A
-  have hc : 0 ≤ c := schatten_nonneg _ _
+  have hc : 0 ≤ c := a2 _ _
   by_cases hzero : c = 0
-  · have h := schatten_eq_zero hp A hzero
+  · have h := e9 hp A hzero
     subst A
-    have ht : signSchur f (0 : CMatrix ι) = 0 := by
+    have ht : a3 f (0 : a1 ι) = 0 := by
       ext i j
-      simp [signSchur]
-    simp [ht, schatten_zero p hp]
-  let X : CMatrix ι := ((c : ℂ)⁻¹) • A
+      simp [a3]
+    simp [ht, e1 p hp]
+  let X : a1 ι := ((c : ℂ)⁻¹) • A
   have hX : schatten p X = 1 := by
     change schatten p (((c : ℂ)⁻¹) • A) = 1
-    rw [schatten_smul _ hp, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc]
+    rw [c8 _ hp, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc]
     exact inv_mul_cancel₀ hzero
   have hscale : A = (c : ℂ) • X := by
     change A = (c : ℂ) • ((c : ℂ)⁻¹ • A)
     rw [smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hzero), one_smul]
-  have hT : signSchur f A = (c : ℂ) • signSchur f X := by
+  have hT : a3 f A = (c : ℂ) • a3 f X := by
     conv_lhs => rw [hscale]
     ext i j
-    simp [signSchur, mul_left_comm]
-  rw [hT, schatten_smul _ hp, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc, mul_comm 4]
-  exact mul_le_mul_of_nonneg_left (signSchur_normalized f hf hp₂ hp₄ X hX.le) hc
+    simp [a3, mul_left_comm]
+  rw [hT, c8 _ hp, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hc, mul_comm 4]
+  exact mul_le_mul_of_nonneg_left (d9 f hf hp₂ hp₄ X hX.le) hc
 
-private theorem signSchur_large (f : ι → α) (hf : Function.Injective f)
-    {p : ℝ} (hp : 2 ≤ p) (A : CMatrix ι) :
-    schatten p (signSchur f A) ≤ (3 * p - 2) * schatten p A := by
-  have h (m : ℕ) : ∀ r : ℝ, 2 ≤ r → r ≤ (2 : ℝ) ^ m → ∀ X : CMatrix ι,
-      schatten r (signSchur f X) ≤ (3 * r - 2) * schatten r X := by
+private theorem d4 (f : ι → α) (hf : Function.Injective f)
+    {p : ℝ} (hp : 2 ≤ p) (A : a1 ι) :
+    schatten p (a3 f A) ≤ (3 * p - 2) * schatten p A := by
+  have h (m : ℕ) : ∀ r : ℝ, 2 ≤ r → r ≤ (2 : ℝ) ^ m → ∀ X : a1 ι,
+      schatten r (a3 f X) ≤ (3 * r - 2) * schatten r X := by
     induction m with
     | zero =>
       intro r hr hr' X
@@ -1019,13 +1019,13 @@ private theorem signSchur_large (f : ι → α) (hf : Function.Injective f)
     | succ m ih =>
       intro r hr hr' X
       by_cases hr₄ : r ≤ 4
-      · exact (signSchur_base f hf hr hr₄ X).trans
-          (mul_le_mul_of_nonneg_right (by linarith) (schatten_nonneg _ _))
+      · exact (f7 f hf hr hr₄ X).trans
+          (mul_le_mul_of_nonneg_right (by linarith) (a2 _ _))
       · have h₂ : 2 ≤ r / 2 := by linarith
         have hupper : r / 2 ≤ (2 : ℝ) ^ m := by
           rw [pow_succ] at hr'
           linarith
-        have hrec := signSchur_double f hf (p := r / 2) (K := 3 * (r / 2) - 2)
+        have hrec := d0 f hf (p := r / 2) (K := 3 * (r / 2) - 2)
           (by linarith) (by linarith) (ih _ h₂ hupper) X
         have he : 2 * (r / 2) = r := by ring
         have he' : 2 * (3 * (r / 2) - 2) + 2 = 3 * r - 2 := by ring
@@ -1033,22 +1033,22 @@ private theorem signSchur_large (f : ι → α) (hf : Function.Injective f)
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt p (by norm_num : (1 : ℝ) < 2)
   exact h m p hp hm.le A
 
-private theorem signSchur_bound (f : ι → α) (hf : Function.Injective f)
-    {p : ℝ} (hp : 1 < p) (A : CMatrix ι) :
-    schatten p (signSchur f A) ≤ (if 2 ≤ p then 3 * p else 3 * p / (p - 1)) * schatten p A := by
+private theorem f3 (f : ι → α) (hf : Function.Injective f)
+    {p : ℝ} (hp : 1 < p) (A : a1 ι) :
+    schatten p (a3 f A) ≤ (if 2 ≤ p then 3 * p else 3 * p / (p - 1)) * schatten p A := by
   split_ifs with h
-  · exact (signSchur_large f hf h A).trans (mul_le_mul_of_nonneg_right (by linarith) (schatten_nonneg _ _))
+  · exact (d4 f hf h A).trans (mul_le_mul_of_nonneg_right (by linarith) (a2 _ _))
   · let q := p / (p - 1)
-    have hpq : p.HolderConjugate q := conjExponent p hp
+    have hpq : p.HolderConjugate q := c3 p hp
     have hq : 2 ≤ q := (le_div_iff₀ (by linarith : 0 < p - 1)).mpr (by linarith)
-    obtain ⟨B, hB, hnorm⟩ := trace_norming hpq (signSchur f A)
-    rw [hnorm, signSchur_trace, norm_neg]
-    have hb := (signSchur_large f hf hq B).trans
-      (mul_le_mul_of_nonneg_right (by linarith : 3 * q - 2 ≤ 3 * q) (schatten_nonneg _ _))
+    obtain ⟨B, hB, hnorm⟩ := c1 hpq (a3 f A)
+    rw [hnorm, f2, norm_neg]
+    have hb := (d4 f hf hq B).trans
+      (mul_le_mul_of_nonneg_right (by linarith : 3 * q - 2 ≤ 3 * q) (a2 _ _))
     calc
-      _ ≤ schatten p A * schatten q (signSchur f B) := trace_holder hpq _ _
+      _ ≤ schatten p A * schatten q (a3 f B) := b4 hpq _ _
       _ ≤ schatten p A * (3 * q * 1) :=
-        mul_le_mul_of_nonneg_left (hb.trans (mul_le_mul_of_nonneg_left hB (by linarith))) (schatten_nonneg _ _)
+        mul_le_mul_of_nonneg_left (hb.trans (mul_le_mul_of_nonneg_left hB (by linarith))) (a2 _ _)
       _ = _ := by dsimp [q]; ring
 
 end Interpolation
@@ -1056,13 +1056,13 @@ end Interpolation
 
 /-! ## Finite averaging -/
 
-private def upperCorner (A : CMatrix ι) : CMatrix (ι ⊕ ι) := fromBlocks 0 A 0 0
+private def b3 (A : a1 ι) : a1 (ι ⊕ ι) := fromBlocks 0 A 0 0
 
-private theorem schatten_upperCorner {p : ℝ} (hp : 0 < p) (A : CMatrix ι) :
-    schatten p (upperCorner A) = schatten p A := by
-  rw [schatten_roots, schatten_roots]
-  have h : (upperCorner A)ᴴ * upperCorner A = fromBlocks (0 : CMatrix ι) 0 0 (Aᴴ * A) := by
-    simp [upperCorner, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
+private theorem c2 {p : ℝ} (hp : 0 < p) (A : a1 ι) :
+    schatten p (b3 A) = schatten p A := by
+  rw [b6, b6]
+  have h : (b3 A)ᴴ * b3 A = fromBlocks (0 : a1 ι) 0 0 (Aᴴ * A) := by
+    simp [b3, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
   rw [h, Matrix.charpoly_fromBlocks_zero₂₁, Polynomial.roots_mul
     (mul_ne_zero (Matrix.charpoly_monic _).ne_zero (Matrix.charpoly_monic _).ne_zero)]
   rw [Matrix.charpoly_zero, Polynomial.roots_X_pow, Multiset.map_add, Multiset.sum_add]
@@ -1073,67 +1073,67 @@ private theorem schatten_upperCorner {p : ℝ} (hp : 0 < p) (A : CMatrix ι) :
     | succ k ih => simp [succ_nsmul, ih, Real.zero_rpow hp.ne']
   rw [hz, zero_add]
 
-private def stepSign (r t : ℝ) : ℂ := if t ≤ r then 1 else -1
+private def b1 (r t : ℝ) : ℂ := if t ≤ r then 1 else -1
 
-private def thresholdSchur (a b : ι → ℝ) (t : ℝ) (A : CMatrix ι) : CMatrix ι :=
-  Matrix.of fun i j => stepSign (a i / (a i + b j)) t * A i j
+private def b2 (a b : ι → ℝ) (t : ℝ) (A : a1 ι) : a1 ι :=
+  Matrix.of fun i j => b1 (a i / (a i + b j)) t * A i j
 
-private def scoreWithTieBreak (a b : ι → ℝ) (t : ℝ) (x : ι ⊕ ι) :
+private def a4 (a b : ι → ℝ) (t : ℝ) (x : ι ⊕ ι) :
     Lex (ℝ × Lex (ι ⊕ ι)) :=
   toLex (x.elim (fun i => (1 - t) * a i) (fun j => t * b j), toLex x.swap)
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem scoreWithTieBreak_injective (a b : ι → ℝ) (t : ℝ) :
-    Function.Injective (scoreWithTieBreak a b t) := by
+private theorem c4 (a b : ι → ℝ) (t : ℝ) :
+    Function.Injective (a4 a b t) := by
   intro i j h
   have ht := congrArg (fun z : Lex (ℝ × Lex (ι ⊕ ι)) => (ofLex (ofLex z).2).swap) h
-  simpa [scoreWithTieBreak] using ht
+  simpa [a4] using ht
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem score_sign [LinearOrder ι] (a b : ι → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+private theorem g2 [LinearOrder ι] (a b : ι → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
     (t : ℝ) (i j : ι) :
-    orderSign (scoreWithTieBreak a b t (.inl i)) (scoreWithTieBreak a b t (.inr j)) =
-      stepSign (a i / (a i + b j)) t := by
+    a5 (a4 a b t (.inl i)) (a4 a b t (.inr j)) =
+      b1 (a i / (a i + b j)) t := by
   have hden : 0 < a i + b j := add_pos (ha i) (hb j)
   have hcompare :
-      scoreWithTieBreak a b t (.inl i) < scoreWithTieBreak a b t (.inr j) ↔
+      a4 a b t (.inl i) < a4 a b t (.inr j) ↔
         a i / (a i + b j) < t := by
     rw [div_lt_iff₀ hden]
-    simp only [scoreWithTieBreak, Prod.Lex.toLex_lt_toLex, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl,
+    simp only [a4, Prod.Lex.toLex_lt_toLex, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl,
       Sum.swap_inr, Sum.Lex.not_inr_lt_inl, and_false, or_false]
     constructor <;> intro h <;> linarith
   have hcompare' :
-      scoreWithTieBreak a b t (.inr j) < scoreWithTieBreak a b t (.inl i) ↔
+      a4 a b t (.inr j) < a4 a b t (.inl i) ↔
         t ≤ a i / (a i + b j) := by
     rw [le_div_iff₀ hden]
-    simp only [scoreWithTieBreak, Prod.Lex.toLex_lt_toLex, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl,
+    simp only [a4, Prod.Lex.toLex_lt_toLex, Sum.elim_inl, Sum.elim_inr, Sum.swap_inl,
       Sum.swap_inr, Sum.Lex.inl_lt_inr, and_true, ← le_iff_lt_or_eq]
     constructor <;> intro h <;> linarith
   by_cases h : t ≤ a i / (a i + b j)
-  · simp [orderSign, stepSign, hcompare, hcompare', h, not_lt_of_ge h]
-  · simp [orderSign, stepSign, hcompare, h, lt_of_not_ge h]
+  · simp [a5, b1, hcompare, hcompare', h, not_lt_of_ge h]
+  · simp [a5, b1, hcompare, h, lt_of_not_ge h]
 
-private theorem threshold_bound [LinearOrder ι] (a b : ι → ℝ) (ha : ∀ i, 0 < a i)
-    (hb : ∀ j, 0 < b j) (t : ℝ) {p : ℝ} (hp : 1 < p) (A : CMatrix ι) :
-    schatten p (thresholdSchur a b t A) ≤
+private theorem f4 [LinearOrder ι] (a b : ι → ℝ) (ha : ∀ i, 0 < a i)
+    (hb : ∀ j, 0 < b j) (t : ℝ) {p : ℝ} (hp : 1 < p) (A : a1 ι) :
+    schatten p (b2 a b t A) ≤
       (if 2 ≤ p then 3 * p else 3 * p / (p - 1)) * schatten p A := by
-  have hcorner : upperCorner (thresholdSchur a b t A) =
-      signSchur (scoreWithTieBreak a b t) (upperCorner A) := by
+  have hcorner : b3 (b2 a b t A) =
+      a3 (a4 a b t) (b3 A) := by
     ext i j
-    cases i <;> cases j <;> simp [upperCorner, thresholdSchur, signSchur, score_sign a b ha hb]
-  have h := signSchur_bound (scoreWithTieBreak a b t) (scoreWithTieBreak_injective a b t) hp
-    (upperCorner A)
-  rwa [← hcorner, schatten_upperCorner (by linarith), schatten_upperCorner (by linarith)] at h
+    cases i <;> cases j <;> simp [b3, b2, a3, g2 a b ha hb]
+  have h := f3 (a4 a b t) (c4 a b t) hp
+    (b3 A)
+  rwa [← hcorner, c2 (by linarith), c2 (by linarith)] at h
 
 /-- A finite average of the sign steps with breakpoints (r_i). -/
-private theorem norm_step_average {κ : Type*} [Fintype κ] [DecidableEq κ]
+private theorem e5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     (w : κ → ℂ) (C : ℝ) (L : ℝ) (r : κ → ℝ)
     (hL : 0 ≤ L) (hr₀ : ∀ i, 0 ≤ r i) (hrL : ∀ i, r i ≤ L)
-    (hbound : ∀ t, 0 < t → ‖∑ i, stepSign (r i) t * w i‖ ≤ C) :
+    (hbound : ∀ t, 0 < t → ‖∑ i, b1 (r i) t * w i‖ ≤ C) :
     ‖∑ i, ((2 * r i - L : ℝ) : ℂ) * w i‖ ≤ L * C := by
   suffices h : ∀ s : Finset κ, ∀ L : ℝ, ∀ r : κ → ℝ, 0 ≤ L → (∀ i, 0 ≤ r i) →
       (∀ i, r i ≤ L) → (∀ i, 0 < r i → i ∈ s) →
-      (∀ t, 0 < t → ‖∑ i, stepSign (r i) t * w i‖ ≤ C) →
+      (∀ t, 0 < t → ‖∑ i, b1 (r i) t * w i‖ ≤ C) →
       ‖∑ i, ((2 * r i - L : ℝ) : ℂ) * w i‖ ≤ L * C from
     h univ L r hL hr₀ hrL (fun _ _ => mem_univ _) hbound
   intro s
@@ -1157,26 +1157,26 @@ private theorem norm_step_average {κ : Type*} [Fintype κ] [DecidableEq κ]
         intro he
         subst i
         exact lt_irrefl _ hlt
-      have hbound' (t : ℝ) (ht : 0 < t) : ‖∑ i, stepSign (r' i) t * w i‖ ≤ C := by
+      have hbound' (t : ℝ) (ht : 0 < t) : ‖∑ i, b1 (r' i) t * w i‖ ≤ C := by
         have hstep (i : κ) : t ≤ r' i ↔ t + m ≤ r i := by
           change t ≤ max (r i - m) 0 ↔ t + m ≤ r i
           rw [le_max_iff, or_iff_left ht.not_ge, le_sub_iff_add_le]
-        simpa only [stepSign, hstep] using hbound (t + m) (add_pos ht hm)
+        simpa only [b1, hstep] using hbound (t + m) (add_pos ht hm)
       have hrec := ih (s.erase i₀) (Finset.erase_ssubset (hs i₀ hm))
         (L - m) r' (sub_nonneg.mpr hmL) hr' hr'L hs' hbound'
       have he :
           (∑ i, ((2 * r i - L : ℝ) : ℂ) * w i) =
-            (m : ℂ) * (∑ i, stepSign (r i) m * w i) +
+            (m : ℂ) * (∑ i, b1 (r i) m * w i) +
               ∑ i, ((2 * r' i - (L - m) : ℝ) : ℂ) * w i := by
         rw [Finset.mul_sum, ← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl
         intro i _
         by_cases hi : 0 < r i
         · have hh := hmin' i hi
-          simp [stepSign, hh, r']
+          simp [b1, hh, r']
           ring
         · have hz : r i = 0 := le_antisymm (le_of_not_gt hi) (hr₀ i)
-          simp [stepSign, hz, hm.not_ge, r', max_eq_right (by linarith : -m ≤ 0)]
+          simp [b1, hz, hm.not_ge, r', max_eq_right (by linarith : -m ≤ 0)]
           ring
       rw [he]
       refine (norm_add_le _ _).trans ?_
@@ -1186,25 +1186,25 @@ private theorem norm_step_average {κ : Type*} [Fintype κ] [DecidableEq κ]
         _ = _ := by ring
     · have hz (i : κ) : r i = 0 := le_antisymm (le_of_not_gt (fun h => hex ⟨i, h⟩)) (hr₀ i)
       have hb := hbound 1 (by norm_num)
-      simp_rw [hz, stepSign, if_neg (by norm_num : ¬ (1 : ℝ) ≤ 0)] at hb
+      simp_rw [hz, b1, if_neg (by norm_num : ¬ (1 : ℝ) ≤ 0)] at hb
       simp_rw [hz, mul_zero, zero_sub, ofReal_neg]
       rw [← Finset.mul_sum, norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hL]
       simpa using mul_le_mul_of_nonneg_left hb hL
 
-private theorem davies_bound {n : ℕ} (a b : Fin n → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
-    (A : CMatrix (Fin n)) {p : ℝ} (hp : 1 < p) :
+private theorem g0 {n : ℕ} (a b : Fin n → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+    (A : a1 (Fin n)) {p : ℝ} (hp : 1 < p) :
     schatten p (davies a b A) ≤ (if 2 ≤ p then 3 * p else 3 * p / (p - 1)) * schatten p A := by
   let q := p / (p - 1)
   let K := if 2 ≤ p then 3 * p else 3 * p / (p - 1)
-  have hpq : p.HolderConjugate q := conjExponent p hp
-  obtain ⟨B, hB, hnorm⟩ := trace_norming hpq (davies a b A)
-  let g (t : ℝ) := (thresholdSchur a b t A * B).trace
+  have hpq : p.HolderConjugate q := c3 p hp
+  obtain ⟨B, hB, hnorm⟩ := c1 hpq (davies a b A)
+  let g (t : ℝ) := (b2 a b t A * B).trace
   have hnorm' (t : ℝ) : ‖g t‖ ≤ K * schatten p A := by
-    have ht := threshold_bound a b ha hb t hp A
-    refine (trace_holder hpq _ _).trans ?_
+    have ht := f4 a b ha hb t hp A
+    refine (b4 hpq _ _).trans ?_
     calc
-      _ ≤ schatten p (thresholdSchur a b t A) * 1 :=
-        mul_le_mul_of_nonneg_left hB (schatten_nonneg _ _)
+      _ ≤ schatten p (b2 a b t A) * 1 :=
+        mul_le_mul_of_nonneg_left hB (a2 _ _)
       _ ≤ _ := by simpa [K] using ht
   let r (ij : Fin n × Fin n) := a ij.1 / (a ij.1 + b ij.2)
   let w (ij : Fin n × Fin n) := A ij.1 ij.2 * B ij.2 ij.1
@@ -1212,10 +1212,10 @@ private theorem davies_bound {n : ℕ} (a b : Fin n → ℝ) (ha : ∀ i, 0 < a 
     div_nonneg (ha _).le (add_pos (ha _) (hb _)).le
   have hr₁ (ij : Fin n × Fin n) : r ij ≤ 1 :=
     (div_le_one (add_pos (ha _) (hb _))).mpr (by linarith [hb ij.2])
-  have hstep (t : ℝ) (_ : 0 < t) : ‖∑ ij, stepSign (r ij) t * w ij‖ ≤ K * schatten p A := by
-    simpa [g, r, w, Fintype.sum_prod_type, thresholdSchur, Matrix.trace, Matrix.diag,
+  have hstep (t : ℝ) (_ : 0 < t) : ‖∑ ij, b1 (r ij) t * w ij‖ ≤ K * schatten p A := by
+    simpa [g, r, w, Fintype.sum_prod_type, b2, Matrix.trace, Matrix.diag,
       Matrix.mul_apply, mul_assoc] using hnorm' t
-  have hh := norm_step_average w (K * schatten p A) 1 r zero_le_one hr₀ hr₁ hstep
+  have hh := e5 w (K * schatten p A) 1 r zero_le_one hr₀ hr₁ hstep
   have he :
       (∑ ij, ((2 * r ij - 1 : ℝ) : ℂ) * w ij) = (davies a b A * B).trace := by
     simp only [Fintype.sum_prod_type, davies, Matrix.trace, Matrix.diag, Matrix.mul_apply,
@@ -1238,4 +1238,4 @@ end OMA.S_mo_361164
 theorem OMA.solution : type_of% @OMA.S_mo_361164.main := by
   refine ⟨3, by norm_num, ?_⟩
   intro n _ a b ha hb A p hp
-  exact OMA.S_mo_361164.davies_bound a b ha hb A hp
+  exact OMA.S_mo_361164.g0 a b ha hb A hp
