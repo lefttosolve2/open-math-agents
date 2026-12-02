@@ -1,22 +1,16 @@
 {
   "id": "constant-gc-reverse-complement-code-size",
-  "title": "Maximum size of a constant-GC reverse-complement code",
-  "statement": "Let $n,d,w$ be integers with $n\\ge 1$, $1\\le d\\le n$ and $0\\le w\\le n$. On the alphabet $\\{A,C,G,T\\}$ let the involution $c$ exchange $A$ with $T$ and $C$ with $G$. For a word $y=y_1\\cdots y_n$, put $R(y)=c(y_n)\\cdots c(y_1)$. Write $H(x,y)$ for the number of positions in which $x$ and $y$ differ.\n\nDetermine the largest cardinality of a set $S$ of length-$n$ words satisfying all three conditions.\n\n- Each word has exactly $w$ positions occupied by $G$ or $C$.\n- $H(x,y)\\ge d$ for every two distinct words $x,y\\in S$.\n- $H(x,R(y))\\ge d$ for every $x,y\\in S$, including $x=y$.",
-  "why_open": "King formulated this extremal function as $A_4^{GC,RC}(n,d,w)$ in 2003 and gave bounds and some exact cases. For example, at $d=n$ the answer is two when $2w=n$ and one otherwise. For $(n,d,w)=(10,7,5)$, Table 2 of Montemanni, Smith and Koul (2014) gives a construction of size 17. Later work, including Chen, Choi and Liu (2026), improves constructions under additional reversibility constraints. The general maximum over arbitrary sets of words remains undetermined.",
+  "title": "Maximum size of a length-10 constant-GC reverse-complement DNA code at distance 7",
+  "statement": "Let $S$ be a set of words of length 10 on $\\{A,C,G,T\\}$. Let $H(x,y)$ count the positions where $x$ and $y$ differ, and let $R(y)$ reverse $y$ and exchange $A$ with $T$ and $C$ with $G$.\n\nDetermine the largest possible $|S|$ subject to these conditions.\n\n- Every word has exactly five positions occupied by $G$ or $C$.\n- For distinct $x,y\\in S$, $H(x,y)\\ge 7$.\n- For all $x,y\\in S$, including $x=y$, $H(x,R(y))\\ge 7$.\n\nAn exact answer gives a feasible code and a matching upper bound for all such sets.",
+  "why_open": "Montemanni, Smith and Koul (2014), p. 168, ask for “the largest possible set of DNA words” under these constraints with GC count $\\lfloor n/2\\rfloor$. Their Table 2 (p. 174) gives 17 as a lower bound for $(n,d,w)=(10,7,5)$, without the optimality marker. King (2003), pp. 1–2, defines the extremal function $A_4^{GC,RC}(n,d,w)$ and gives general bounds. I found no exact value for this row.",
   "references": [
+    "https://www.orlabanalytics.ca/lnms/archive/v6/lnmsv6p167.pdf#page=8",
     "https://doi.org/10.37236/1726",
-    "https://arxiv.org/abs/math/0306197",
-    "https://www.orlabanalytics.ca/lnms/archive/v6/lnmsv6p167.pdf",
-    "https://doi.org/10.1016/j.disc.2025.114866",
     "https://github.com/rpinho/solved-one/blob/main/problems/biology-dna-gc-rc-10-7/PROBLEM.md"
   ],
   "fields": [
     "Combinatorics",
     "Information & Communication"
   ],
-  "authors": [
-    "Oliver D. King"
-  ],
-  "year": 2003,
   "proposer": "rpinho"
 }
