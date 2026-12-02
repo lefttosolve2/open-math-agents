@@ -26,12 +26,7 @@ theorem k_mono : StrictMono k := by
   unfold k
   split_ifs <;> omega
 
-theorem f_mono : StrictMono f := by
-  intro i j h
-  unfold f
-  exact Nat.pow_lt_pow_left (k_mono h) (by norm_num)
-
-theorem sq_mod9 (x : ℕ) : x ^ 2 % 9 = (x % 9) ^ 2 % 9 := Nat.pow_mod x 2 9
+theorem f_mono : StrictMono f := fun _ _ h => Nat.pow_lt_pow_left (k_mono h) (by norm_num)
 
 theorem dr_eq (m : ℕ) (hm : 0 < m) : digitalRoot m = 4 ↔ m % 9 = 4 := by
   unfold digitalRoot
@@ -44,17 +39,13 @@ theorem f_maps (i : ℕ) : P (f i) := by
                             positivity
   refine ⟨⟨k i, by unfold f; ring⟩, (dr_eq _ hpos).mpr ?_⟩
   unfold f
-  rw [sq_mod9]
+  rw [Nat.pow_mod]
   rcases hk with h | h <;> rw [h] <;> norm_num
 
 theorem f_surj (m : ℕ) (hm : P m) : ∃ i, f i = m := by
   obtain ⟨⟨x, rfl⟩, hd⟩ := hm
-  have hpos : 0 < x * x := by
-    rcases Nat.eq_zero_or_pos (x * x) with h | h
-    · rw [h] at hd; simp [digitalRoot] at hd
-    · exact h
-  rw [dr_eq _ hpos, ← sq] at hd
-  rw [sq_mod9] at hd
+  have hpos : 0 < x * x := Nat.pos_of_ne_zero fun h => by simp [h, digitalRoot] at hd
+  rw [dr_eq _ hpos, ← sq, Nat.pow_mod] at hd
   have hx : x % 9 = 2 ∨ x % 9 = 7 := by
     have : x % 9 < 9 := Nat.mod_lt _ (by norm_num)
     generalize x % 9 = r at hd this
@@ -76,12 +67,12 @@ theorem nth_eq (i : ℕ) : Nat.nth P i = f i := by
     exact f_maps j
   · exact f_mono.strictMonoOn _
 
-theorem main' : ∀ n : ℕ, 1 ≤ n →
-    (Even n → 4 * (a n : ℤ) = 16 - 72 * n + 81 * n ^ 2) ∧
-    (Odd n → 4 * (a n : ℤ) = 25 - 90 * n + 81 * n ^ 2) := by
+end OMA.P_oeis_a061100
+
+open OMA.P_oeis_a061100 OMA.S_oeis_a061100 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a061100.main := by
   intro n hn
-  have ha : a n = f (n - 1) := nth_eq (n - 1)
-  rw [ha]
+  rw [show a n = f (n - 1) from nth_eq (n - 1)]
   constructor
   · rintro ⟨j, rfl⟩
     obtain ⟨t, rfl⟩ : ∃ t, j = t + 1 := ⟨j - 1, by omega⟩
@@ -95,7 +86,3 @@ theorem main' : ∀ n : ℕ, 1 ≤ n →
     rw [show 2 * j + 1 - 1 = 2 * j by omega, if_pos (by omega), show 2 * j / 2 = j by omega]
     push_cast
     ring
-
-end OMA.P_oeis_a061100
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a061100.main := OMA.P_oeis_a061100.main'

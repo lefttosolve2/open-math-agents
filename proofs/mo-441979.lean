@@ -17,45 +17,27 @@ theorem OMA.solution : type_of% @OMA.S_mo_441979.main := by
       exact congrFun hst ⟨⟨C, hC⟩, ρ⟩
     let rep (x : S) : Term ar A.Carrier := Classical.choose x.property
     have hr (x : S) : E (rep x) = x.val := Classical.choose_spec x.property
-    let hop (f : Sig) (x : Fin (ar f) → S) : (fun i => (B i).op f (fun j => (x j).val i)) ∈ S := by
-      refine ⟨.app f (fun j => rep (x j)), ?_⟩
+    have eop (f : Sig) (x : Fin (ar f) → S) :
+        E (.app f (fun j => rep (x j))) = fun i => (B i).op f (fun j => (x j).val i) := by
       funext i
       change (B i).op f (fun j => E (rep (x j)) i) = _
       congr 1
       funext j
       exact congrFun (hr (x j)) i
-    let hmin (x y : S) : (fun i => min (x.val i) (y.val i)) ∈ S := by
-      refine ⟨.meet (rep x) (rep y), ?_⟩
+    have emin (x y : S) : E (.meet (rep x) (rep y)) = fun i => min (x.val i) (y.val i) := by
       funext i
       change min (E (rep x) i) (E (rep y) i) = _
       rw [hr, hr]
-    let hmax (x y : S) : (fun i => max (x.val i) (y.val i)) ∈ S := by
-      refine ⟨.join (rep x) (rep y), ?_⟩
+    have emax (x y : S) : E (.join (rep x) (rep y)) = fun i => max (x.val i) (y.val i) := by
       funext i
       change max (E (rep x) i) (E (rep y) i) = _
       rw [hr, hr]
-    let h : S → A.Carrier := fun x => eval A id (rep x)
-    have he (t : Term ar A.Carrier) (x : S) (hx : E t = x.val) : h x = eval A id t := congrE _ _ ((hr x).trans hx.symm)
-    refine ⟨I, B, fun i => i.1.property, S, hop, hmin, hmax, h, ?_, ?_, ?_, ?_⟩
-    · intro a
-      exact ⟨⟨E (.var a), ⟨.var a, rfl⟩⟩, he (.var a) _ rfl⟩
-    · intro f x
-      refine he (.app f (fun j => rep (x j))) _ ?_
-      funext i
-      change (B i).op f (fun j => E (rep (x j)) i) = _
-      congr 1
-      funext j
-      exact congrFun (hr (x j)) i
-    · intro x y
-      refine he (.meet (rep x) (rep y)) _ ?_
-      funext i
-      change min (E (rep x) i) (E (rep y) i) = _
-      rw [hr, hr]
-    · intro x y
-      refine he (.join (rep x) (rep y)) _ ?_
-      funext i
-      change max (E (rep x) i) (E (rep y) i) = _
-      rw [hr, hr]
+    have he (t : Term ar A.Carrier) (x : S) (hx : E t = x.val) : eval A id (rep x) = eval A id t :=
+      congrE _ _ ((hr x).trans hx.symm)
+    exact ⟨I, B, fun i => i.1.property, S, fun f x => ⟨_, eop f x⟩, fun x y => ⟨_, emin x y⟩,
+      fun x y => ⟨_, emax x y⟩, fun x => eval A id (rep x),
+      fun a => ⟨⟨E (.var a), ⟨.var a, rfl⟩⟩, he (.var a) _ rfl⟩, fun f x => he (.app f fun j => rep (x j)) _ (eop f x),
+      fun x y => he (.meet (rep x) (rep y)) _ (emin x y), fun x y => he (.join (rep x) (rep y)) _ (emax x y)⟩
   · rintro ⟨I, B, hB, S, hop, hmin, hmax, h, hs, hf, hm, hj⟩ X b s t H ρ
     let σ (x : X) : S := Classical.choose (hs (ρ x))
     have hσ (x : X) : h (σ x) = ρ x := Classical.choose_spec (hs (ρ x))

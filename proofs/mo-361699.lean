@@ -27,25 +27,14 @@ theorem third_shift {K : Type} [CommRing K] (r s : K) (x : ℕ → K) (hx : thir
   intro n
   induction n with
   | zero =>
-    show x 2 = (r ^ 2 + 2 * s) * x 1 - s ^ 2 * x 0 +
-      (-s) ^ 0 * (x 2 - (r ^ 2 + 2 * s) * x 1 + s ^ 2 * x 0)
+    simp only [zero_add, pow_zero]
     ring
-  | succ n ih =>
-    have h3 : x (n + 3) = (r ^ 2 + s) * x (n + 2) + s * (r ^ 2 + s) * x (n + 1) - s ^ 3 * x n :=
-      hx n
-    show x (n + 3) = (r ^ 2 + 2 * s) * x (n + 2) - s ^ 2 * x (n + 1) +
-      (-s) ^ (n + 1) * (x 2 - (r ^ 2 + 2 * s) * x 1 + s ^ 2 * x 0)
-    linear_combination h3 + (-s) * ih
+  | succ n ih => linear_combination hx n + (-s) * ih
 
 theorem defect_step {K : Type} [CommRing K] (r s : K) (x : ℕ → K) (hx : third r s x) (n : ℕ) :
     defect r s x (n + 1) = s ^ 2 * defect r s x n := by
-  have h3 : x (n + 3) = (r ^ 2 + s) * x (n + 2) + s * (r ^ 2 + s) * x (n + 1) - s ^ 3 * x n :=
-    hx n
-  show (x (n + 3) - r ^ 2 * x (n + 2) - s ^ 2 * x (n + 1)) ^ 2 -
-      4 * r ^ 2 * s ^ 2 * x (n + 1) * x (n + 2) =
-    s ^ 2 * ((x (n + 2) - r ^ 2 * x (n + 1) - s ^ 2 * x n) ^ 2 -
-      4 * r ^ 2 * s ^ 2 * x n * x (n + 1))
-  rw [h3]
+  unfold defect
+  rw [show x (n + 1 + 2) = _ from hx n]
   ring
 
 theorem defect_pow {K : Type} [CommRing K] (r s : K) (x : ℕ → K) (hx : third r s x) :
@@ -61,9 +50,7 @@ theorem defect_pow {K : Type} [CommRing K] (r s : K) (x : ℕ → K) (hx : third
 theorem sq_third {K : Type} [CommRing K] (r s : K) (y : ℕ → K) (hy : second r s y) (n : ℕ) :
     y (n + 3) ^ 2 = (r ^ 2 + s) * y (n + 2) ^ 2 + s * (r ^ 2 + s) * y (n + 1) ^ 2 -
       s ^ 3 * y n ^ 2 := by
-  have h1 : y (n + 2) = r * y (n + 1) + s * y n := hy n
-  have h2 : y (n + 3) = r * y (n + 2) + s * y (n + 1) := hy (n + 1)
-  rw [h2, h1]
+  rw [hy (n + 1), hy n]
   ring
 
 theorem third_unique {K : Type} [CommRing K] (r s : K) (x z : ℕ → K) (hx : third r s x)
@@ -75,10 +62,7 @@ theorem third_unique {K : Type} [CommRing K] (r s : K) (x z : ℕ → K) (hx : t
     | zero => exact ⟨h0, h1, h2⟩
     | succ n ih =>
       refine ⟨ih.2.1, ih.2.2, ?_⟩
-      have h3 : x (n + 3) = (r ^ 2 + s) * x (n + 2) + s * (r ^ 2 + s) * x (n + 1) - s ^ 3 * x n :=
-        hx n
-      show z (n + 3) = x (n + 3)
-      rw [hz n, h3, ih.1, ih.2.1, ih.2.2]
+      rw [hz n, hx n, ih.1, ih.2.1, ih.2.2]
   exact fun n => (key n).1
 
 /-- The sequence with the second-order recurrence and prescribed first two values. -/
@@ -97,9 +81,8 @@ theorem seq_zero {K : Type} [CommRing K] (r s a b : K) : seq r s a b 0 = a := by
 theorem seq_one {K : Type} [CommRing K] (r s a b : K) : seq r s a b 1 = b := by
   rw [seq]
 
-theorem seq_two {K : Type} [CommRing K] (r s a b : K) : seq r s a b 2 = r * b + s * a := by
-  have h : seq r s a b 2 = r * seq r s a b 1 + s * seq r s a b 0 := seq_second r s a b 0
-  rw [h, seq_one, seq_zero]
+theorem seq_two {K : Type} [CommRing K] (r s a b : K) : seq r s a b 2 = r * b + s * a :=
+  rfl
 
 /-- Existence of the square root sequence from a vanishing defect. -/
 theorem exists_root (r s : ℝ) (x : ℕ → ℝ) (hx : third r s x) (u v : ℝ) (hu : u ^ 2 = x 0)
@@ -142,33 +125,16 @@ theorem part2 (r s : ℝ) (x : ℕ → ℝ) (hx : third r s x) (h0 : 0 ≤ x 0) 
 theorem part3 : ¬∃ (r s : ℂ) (y : ℕ → ℂ), second r s y ∧
     ∀ n, (y n) ^ 2 = (periodicRoot n : ℂ) ^ 2 := by
   rintro ⟨r, s, y, hy, hsq⟩
-  have x0 : y 0 ^ 2 = 1 := by
-    rw [hsq 0, show periodicRoot 0 = 1 by decide]
-    norm_num
-  have x1 : y 1 ^ 2 = 4 := by
-    rw [hsq 1, show periodicRoot 1 = 2 by decide]
-    norm_num
-  have x2 : y 2 ^ 2 = 16 := by
-    rw [hsq 2, show periodicRoot 2 = 4 by decide]
-    norm_num
-  have x3 : y 3 ^ 2 = 1 := by
-    rw [hsq 3, show periodicRoot 3 = 1 by decide]
-    norm_num
-  have x4 : y 4 ^ 2 = 4 := by
-    rw [hsq 4, show periodicRoot 4 = 2 by decide]
-    norm_num
-  have x5 : y 5 ^ 2 = 16 := by
-    rw [hsq 5, show periodicRoot 5 = 4 by decide]
-    norm_num
-  have T0 : y 3 ^ 2 = (r ^ 2 + s) * y 2 ^ 2 + s * (r ^ 2 + s) * y 1 ^ 2 - s ^ 3 * y 0 ^ 2 :=
-    sq_third r s y hy 0
-  have T1 : y 4 ^ 2 = (r ^ 2 + s) * y 3 ^ 2 + s * (r ^ 2 + s) * y 2 ^ 2 - s ^ 3 * y 1 ^ 2 :=
-    sq_third r s y hy 1
-  have T2 : y 5 ^ 2 = (r ^ 2 + s) * y 4 ^ 2 + s * (r ^ 2 + s) * y 3 ^ 2 - s ^ 3 * y 2 ^ 2 :=
-    sq_third r s y hy 2
-  rw [x3, x2, x1, x0] at T0
-  rw [x4, x3, x2, x1] at T1
-  rw [x5, x4, x3, x2] at T2
+  have x0 : y 0 ^ 2 = 1 := by norm_num [hsq, periodicRoot]
+  have x1 : y 1 ^ 2 = 4 := by norm_num [hsq, periodicRoot]
+  have x2 : y 2 ^ 2 = 16 := by norm_num [hsq, periodicRoot]
+  have x3 : y 3 ^ 2 = 1 := by norm_num [hsq, periodicRoot]
+  have x4 : y 4 ^ 2 = 4 := by norm_num [hsq, periodicRoot]
+  have x5 : y 5 ^ 2 = 16 := by norm_num [hsq, periodicRoot]
+  have T0 := sq_third r s y hy 0
+  have T1 := sq_third r s y hy 1
+  have T2 := sq_third r s y hy 2
+  norm_num [x0, x1, x2, x3, x4, x5] at T0 T1 T2
   have hp : r ^ 2 + s = 0 := by
     linear_combination (-4 / 63 : ℂ) * T0 + (1 / 63 : ℂ) * T1
   have ht : s ^ 3 = -1 := by

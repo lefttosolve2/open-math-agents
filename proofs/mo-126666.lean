@@ -60,8 +60,8 @@ private theorem singular_diagonal (a b : ℝ) (hab : b ^ 2 < a ^ 2) :
   let e : Fin 2 → ℝ := fun i => hA.eigenvalues₀ (Fin.cast (Fintype.card_fin 2).symm i)
   let f : Fin 2 ≃ Fin 2 :=
     (finCongr (Fintype.card_fin 2).symm).trans (Fintype.equivOfCardEq (Fintype.card_fin 2))
-  have he (i : Fin 2) : hA.eigenvalues (f i) = e i := by
-    exact congrArg hA.eigenvalues₀
+  have he (i : Fin 2) : hA.eigenvalues (f i) = e i :=
+    congrArg hA.eigenvalues₀
       ((Fintype.equivOfCardEq (Fintype.card_fin 2)).symm_apply_apply
         (Fin.cast (Fintype.card_fin 2).symm i))
   have hsort : e 1 ≤ e 0 := hA.eigenvalues₀_antitone (by decide)
@@ -90,9 +90,7 @@ private theorem singular_diagonal (a b : ℝ) (hab : b ^ 2 < a ^ 2) :
   have hroots : (e 0 - a ^ 2) * (e 0 - b ^ 2) = 0 := by
     linear_combination e 0 * hsum - hprod
   have htop : e 0 = a ^ 2 := by
-    rcases mul_eq_zero.mp hroots with h | h
-    · linarith
-    · linarith
+    rcases mul_eq_zero.mp hroots with h | h <;> linarith
   have hbot : e 1 = b ^ 2 := by linarith
   change Real.sqrt (e 0) = |a| ∧ Real.sqrt (e 1) = |b|
   simp only [htop, hbot, Real.sqrt_sq_eq_abs, and_self]
@@ -106,9 +104,7 @@ theorem witness : type_of% @OMA.S_mo_126666.main := by
   obtain ⟨ha, hb⟩ := singular_diagonal 85 5 (by norm_num)
   obtain ⟨hc, hd⟩ := singular_diagonal 7056 (-144) (by norm_num)
   rw [ha, hb, hc, hd]
-  norm_num only [Nat.cast_ofNat, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 85),
-    abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 5), abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 7056),
-    abs_of_neg (by norm_num : (-144 : ℝ) < 0), neg_neg]
+  norm_num
 
 end MatrixMeanCounterexample
 
