@@ -13,15 +13,18 @@ Do not prove it here: the theorem body stays `sorry`. A person reviews the trans
 namespace OMA.S_mo_507473
 
 open Matrix
+open Quotient
 
 variables {n k : ℕ} [Fact (0 < n)] [Fact (0 < k)]
 
-abbrev B_n := {A : Matrix (Fin n) (Fin n) ℂ // A.isSelfAdjoint ∧ ‖A‖ ≤ 1}
+/-- B_n: the unit ball of self-adjoint n×n complex matrices w.r.t. the spectral norm --/
+abbrev B_n := {A : Matrix (Fin n) (Fin n) ℂ // Matrix.IsHermitian A ∧ ‖A‖ ≤ 1}
 
-abbrev A_n_k := (B_n)^k \ {p : Fin k → B_n ∣ ∀ i, (p i).1 = (p 0).1} -- Simplified representation of constant matrices
+/-- A(n, k) = (B_n)^k \ ([-1, 1] · (I, …, I)) --/
+abbrev A_n_k := (B_n)^k \ {p : Fin k → B_n ∣ ∀ i, (p i).1 = (p 0).1}
 
-/-- The homotopy type of the quotient space A(n, k)/U(n). -/
-theorem main : ∀ (n k : ℕ), 0 < n → 0 < k → TopologicalSpace (Quotient (action U(n) A_n_k)) := by
+/-- The homotopy type of the quotient A(n,k)/U(n). -/
+theorem main : ∀ (n k : ℕ), 0 < n → 0 < k → TopologicalSpace (Quotient (MulAction.orbitRel Matrix.unitaryGroup A_n_k)) := by
   sorry
 
 end OMA.S_mo_507473
