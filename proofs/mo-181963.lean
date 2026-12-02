@@ -1,0 +1,4 @@
+import OMAStatements.S_mo_181963
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_181963.main := fun n => Nat.sum_zeckendorf_fib n
