@@ -32,42 +32,6 @@ lemma win (g : ℤ → ℕ) (r : ℕ) (hg : ∀ x : ℤ, (x < -(r : ℤ) ∨ (r 
     push_cast
     ring
 
-lemma win2 (F : ℤ → ℤ → ℕ) (r : ℕ)
-    (hF : ∀ x y : ℤ, (x < -(r : ℤ) ∨ (r : ℤ) < x ∨ y < -(r : ℤ) ∨ (r : ℤ) < y) → F x y = 0)
-    (m : ℕ) :
-    ∑ i ∈ Finset.range (2 * (r + m) + 1), ∑ j ∈ Finset.range (2 * (r + m) + 1),
-        F ((i : ℤ) - ((r + m : ℕ) : ℤ)) ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ i ∈ Finset.range (2 * r + 1), ∑ j ∈ Finset.range (2 * r + 1),
-        F ((i : ℤ) - (r : ℤ)) ((j : ℤ) - (r : ℤ)) := by
-  have h1 : ∀ x : ℤ, ∑ j ∈ Finset.range (2 * (r + m) + 1), F x ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ)) := fun x =>
-    win (F x) r (fun y hy => hF x y (by omega)) m
-  simp only [h1]
-  exact win (fun x => ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ))) r
-    (fun x hx => Finset.sum_eq_zero (fun j _ => hF x _ (by omega))) m
-
-lemma compl2 (p : ℤ → ℤ → Bool) (t : ℕ) :
-    (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1)) =
-      (2 * t + 1) * (2 * t + 1) := by
-  rw [← Finset.sum_add_distrib]
-  have h : ∀ i ∈ Finset.range (2 * t + 1),
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1))
-      = 2 * t + 1 := by
-    intro i _
-    rw [← Finset.sum_add_distrib]
-    have h2 : ∀ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0) +
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1) = 1 := by
-      intro j _
-      split_ifs <;> rfl
-    rw [Finset.sum_congr rfl h2]
-    simp
-  rw [Finset.sum_congr rfl h]
-  simp
 def p0 (i j : ℤ) : Bool :=
   decide ((i = 0 ∧ j = 0))
 def p1 (i j : ℤ) : Bool :=
