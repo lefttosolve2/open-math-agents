@@ -450,20 +450,6 @@ theorem ward_reduction : ∀ n : ℕ, Friendly n 10 → n = 10 ∨
         ((by decide : Nat.Prime 3).coprime_iff_not_dvd.mpr h3).symm⟩
     exact ⟨hodd, hs, hc, h5, six_factors hn hs hc h5 h⟩
 
-/-- The remaining case is equivalent to the original conjecture under the original Friendly definition. -/
-theorem ward_residual_iff :
-    IsSolitary 10 ↔ ∀ n : ℕ, Odd n → IsSquare n → Nat.Coprime n 6 → 5 ∣ n →
-      6 ≤ n.primeFactors.card → Friendly n 10 = False := by
-  constructor
-  · intro h n hn _ _ _ _
-    refine propext (iff_false_intro fun hf => ?_)
-    have he := h.2 n hf
-    exact (by decide : ¬ Odd 10) (he ▸ hn)
-  · intro h
-    refine ⟨by decide, fun n hf => ?_⟩
-    obtain he | ⟨hodd, hs, hc, h5, h6⟩ := ward_reduction n hf
-    · exact he
-    · exact False.elim ((h n hodd hs hc h5 h6) ▸ hf)
 
 end OpnTen
 
@@ -573,18 +559,6 @@ theorem mod_one_of_geometric_dvd_of_two_power {p r k a : ℕ} (hr : r.Prime)
   have hm := (ZMod.natCast_eq_natCast_iff' p 1 r).mp (by simpa using hp1)
   simpa [Nat.mod_eq_of_lt hr.one_lt] using hm
 
-theorem primes_one_mod_three_and_five {n : ℕ} (hn : n ≠ 0) (hs : IsSquare n)
-    (h5 : 5 ∣ n) (heq : 5 * σ 1 n = 9 * n) :
-    (∃ p ∈ n.primeFactors, p % 3 = 1) ∧ (∃ p ∈ n.primeFactors, p % 5 = 1) := by
-  obtain ⟨p,hp,k,hk,hgeom,_⟩ := incoming_supply hn hs h5 heq
-    (by decide : Nat.Prime 3) (Finset.mem_insert_self _ _)
-  have hp5 : 5 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide,h5,hn⟩
-  obtain ⟨q,hq,l,hl,hgeom',_⟩ := incoming_supply hn hs h5 heq
-    (by decide : Nat.Prime 5) (Finset.mem_insert_of_mem hp5)
-  exact ⟨⟨p,hp,mod_one_of_geometric_dvd_of_two_power (by decide) hk
-    (by decide : 3 - 1 = 2 ^ 1) hgeom⟩,
-    ⟨q,hq,mod_one_of_geometric_dvd_of_two_power (by decide) hl
-      (by decide : 5 - 1 = 2 ^ 2) hgeom'⟩⟩
 
 end TenPrimeSupply
 
@@ -1033,103 +1007,13 @@ private def batch0 (b : ℕ) : Bool :=
 private def batch7 (b : ℕ) : Bool :=
   (List.range 8).all fun w => majorCheck major7 5 (b*8+w)
 
-private theorem batch0_0 : batch0 0 = true := by decide +kernel
-private theorem batch0_1 : batch0 1 = true := by decide +kernel
-private theorem batch0_2 : batch0 2 = true := by decide +kernel
-private theorem batch0_3 : batch0 3 = true := by decide +kernel
-private theorem batch0_4 : batch0 4 = true := by decide +kernel
-private theorem batch0_5 : batch0 5 = true := by decide +kernel
-private theorem batch0_6 : batch0 6 = true := by decide +kernel
-private theorem batch0_7 : batch0 7 = true := by decide +kernel
-private theorem batch0_8 : batch0 8 = true := by decide +kernel
-private theorem batch0_9 : batch0 9 = true := by decide +kernel
-private theorem batch0_10 : batch0 10 = true := by decide +kernel
-private theorem batch0_11 : batch0 11 = true := by decide +kernel
-private theorem batch0_12 : batch0 12 = true := by decide +kernel
-private theorem batch0_13 : batch0 13 = true := by decide +kernel
-private theorem batch0_14 : batch0 14 = true := by decide +kernel
-private theorem batch0_15 : batch0 15 = true := by decide +kernel
-private theorem batch0_16 : batch0 16 = true := by decide +kernel
-private theorem batch0_17 : batch0 17 = true := by decide +kernel
-private theorem batch0_18 : batch0 18 = true := by decide +kernel
-private theorem batch0_19 : batch0 19 = true := by decide +kernel
-private theorem batch0_20 : batch0 20 = true := by decide +kernel
-private theorem batch0_21 : batch0 21 = true := by decide +kernel
-private theorem batch0_22 : batch0 22 = true := by decide +kernel
-private theorem batch0_23 : batch0 23 = true := by decide +kernel
-private theorem batch0_24 : batch0 24 = true := by decide +kernel
-private theorem batch0_25 : batch0 25 = true := by decide +kernel
-private theorem batch0_26 : batch0 26 = true := by decide +kernel
-private theorem batch0_27 : batch0 27 = true := by decide +kernel
-private theorem batch0_28 : batch0 28 = true := by decide +kernel
-private theorem batch0_29 : batch0 29 = true := by decide +kernel
-private theorem batch0_30 : batch0 30 = true := by decide +kernel
-private theorem batch0_31 : batch0 31 = true := by decide +kernel
-private theorem batch0_32 : batch0 32 = true := by decide +kernel
-private theorem batch0_33 : batch0 33 = true := by decide +kernel
-private theorem batch0_34 : batch0 34 = true := by decide +kernel
-private theorem batch0_35 : batch0 35 = true := by decide +kernel
-private theorem batch0_36 : batch0 36 = true := by decide +kernel
-private theorem batch0_37 : batch0 37 = true := by decide +kernel
-private theorem batch0_38 : batch0 38 = true := by decide +kernel
-private theorem batch0_39 : batch0 39 = true := by decide +kernel
-private theorem batch0_40 : batch0 40 = true := by decide +kernel
 
 private theorem batch0_complete (b : Fin 41) : batch0 b.val = true := by
-  fin_cases b
-  · exact batch0_0
-  · exact batch0_1
-  · exact batch0_2
-  · exact batch0_3
-  · exact batch0_4
-  · exact batch0_5
-  · exact batch0_6
-  · exact batch0_7
-  · exact batch0_8
-  · exact batch0_9
-  · exact batch0_10
-  · exact batch0_11
-  · exact batch0_12
-  · exact batch0_13
-  · exact batch0_14
-  · exact batch0_15
-  · exact batch0_16
-  · exact batch0_17
-  · exact batch0_18
-  · exact batch0_19
-  · exact batch0_20
-  · exact batch0_21
-  · exact batch0_22
-  · exact batch0_23
-  · exact batch0_24
-  · exact batch0_25
-  · exact batch0_26
-  · exact batch0_27
-  · exact batch0_28
-  · exact batch0_29
-  · exact batch0_30
-  · exact batch0_31
-  · exact batch0_32
-  · exact batch0_33
-  · exact batch0_34
-  · exact batch0_35
-  · exact batch0_36
-  · exact batch0_37
-  · exact batch0_38
-  · exact batch0_39
-  · exact batch0_40
+  fin_cases b <;> decide +kernel
 
-private theorem batch7_0 : batch7 0 = true := by decide +kernel
-private theorem batch7_1 : batch7 1 = true := by decide +kernel
-private theorem batch7_2 : batch7 2 = true := by decide +kernel
-private theorem batch7_3 : batch7 3 = true := by decide +kernel
 
 private theorem batch7_complete (b : Fin 4) : batch7 b.val = true := by
-  fin_cases b
-  · exact batch7_0
-  · exact batch7_1
-  · exact batch7_2
-  · exact batch7_3
+  fin_cases b <;> decide +kernel
 
 private theorem major0_excluded {q : ℕ} (hdq : major0.d < q) (hcap : q ≤ major0.cap)
     (hq : q.Prime) : closedSupport (support major0.a major0.b major0.c major0.d q) = false := by
@@ -1420,26 +1304,6 @@ theorem friends_have_seven_factors {n : ℕ}
   rw [OpnTen.sigma_ten] at heq
   exact seven_factors hnpos.ne' hs hc h5 (by omega)
 
-/-- The residual condition after Ward can assume seven distinct primes. -/
-theorem residual_six_iff_seven :
-    (∀ n : ℕ, Odd n → IsSquare n → Nat.Coprime n 6 → 5 ∣ n →
-      6 ≤ n.primeFactors.card → SolitaryNumber.Friendly n 10 = False) ↔
-    (∀ n : ℕ, Odd n → IsSquare n → Nat.Coprime n 6 → 5 ∣ n →
-      7 ≤ n.primeFactors.card → SolitaryNumber.Friendly n 10 = False) := by
-  constructor
-  · intro h n hodd hs hc h5 h7
-    exact h n hodd hs hc h5 (by omega)
-  · intro h n hodd hs hc h5 _
-    apply propext
-    constructor
-    · intro hf
-      have hn : n ≠ 10 := by
-        intro hn
-        subst n
-        norm_num at hodd
-      have h7 := friends_have_seven_factors hf hn
-      exact (h n hodd hs hc h5 h7) ▸ hf
-    · exact False.elim
 
 end TenPrimeSupply
 
