@@ -5,7 +5,7 @@ import OMAReductions.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_bounds_
 
 Proves `OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_bounds_R1.H1`:
 there exists `α > 0` (explicitly `α = 1 / 64`) such that for all `n > 1`,
-`2 ^ (n ^ 2 / 16 + α * n * Real.logb 2 n) ≤ Erdos1162.f n`.
+`2 ^ (n ^ 2 / 16 + α * n * Real.logb 2 n) ≤ f n`.
 
 The proof is completely elementary:
 1. Small cases `n = 2, 3` give `2 ≤ f 2` and `4 ≤ f 3` directly via `⊥`, `⊤`, and swap subgroups.
@@ -15,19 +15,21 @@ The proof is completely elementary:
    permutations that swap a subset of pairs of `σ` lying in the graph of `L`.
 3. Every pair of `σ` is moved by some element of `H(σ, L)` (since `L` has no zero row), so
    `H(σ, L)` uniquely determines `σ` and hence `L`, and `H(σ, L) ≠ ⊥`.
-4. Counting fixed-point-free involutions inductively gives `oddFact m * (2 ^ a - 1) ^ b + 1 ≤ f n`.
+4. Counting fixed-point-free involutions inductively gives `q3 m * (2 ^ a - 1) ^ b + 1 ≤ f n`.
 5. For `4 ≤ n < 32`, the inequality reduces to a finite natural-number check; for `n ≥ 32`,
-   keeping the top `b` factors of `oddFact m` gives `oddFact m ≥ m ^ b` and `(2 ^ a - 1) ^ b ≥ 2 ^ ((a - 1) * b)`,
+   keeping the top `b` factors of `q3 m` gives `q3 m ≥ m ^ b` and `(2 ^ a - 1) ^ b ≥ 2 ^ ((a - 1) * b)`,
    whose base-2 logarithm exceeds `n ^ 2 / 16 + (1 / 64) * n * logb 2 n`.
 -/
 
 open scoped BigOperators
 
+open Erdos1162
+
 namespace Erdos1162Lower
 
 /- ### Part 1: Small cases n = 2 and n = 3 -/
 
-private def swapSubgroup {n : ℕ} (τ : Equiv.Perm (Fin n)) (hτ : τ * τ = 1) :
+def q0 {n : ℕ} (τ : Equiv.Perm (Fin n)) (hτ : τ * τ = 1) :
     Subgroup (Equiv.Perm (Fin n)) where
   carrier := {x | x = 1 ∨ x = τ}
   one_mem' := Or.inl rfl
@@ -42,7 +44,7 @@ private def swapSubgroup {n : ℕ} (τ : Equiv.Perm (Fin n)) (hτ : τ * τ = 1)
     · exact Or.inl inv_one
     · exact Or.inr (inv_eq_of_mul_eq_one_right hτ)
 
-private lemma two_le_f_two : 2 ≤ Erdos1162.f 2 := by
+lemma q1 : 2 ≤ f 2 := by
   let g : Fin 2 → Subgroup (Equiv.Perm (Fin 2))
     | ⟨0, _⟩ => ⊥
     | ⟨1, _⟩ => ⊤
@@ -60,17 +62,17 @@ private lemma two_le_f_two : 2 ≤ Erdos1162.f 2 := by
     · exact absurd hij hne
     · exact absurd hij.symm hne
     · rfl
-  simpa [Erdos1162.f] using Nat.card_le_card_of_injective g hinj
+  simpa [f] using Nat.card_le_card_of_injective g hinj
 
-private lemma four_le_f_three : 4 ≤ Erdos1162.f 3 := by
+lemma q2 : 4 ≤ f 3 := by
   let τ₁ : Equiv.Perm (Fin 3) := Equiv.swap 0 1
   let τ₂ : Equiv.Perm (Fin 3) := Equiv.swap 0 2
   let τ₃ : Equiv.Perm (Fin 3) := Equiv.swap 1 2
   let g : Fin 4 → Subgroup (Equiv.Perm (Fin 3))
     | ⟨0, _⟩ => ⊥
-    | ⟨1, _⟩ => swapSubgroup τ₁ (Equiv.swap_mul_self 0 1)
-    | ⟨2, _⟩ => swapSubgroup τ₂ (Equiv.swap_mul_self 0 2)
-    | ⟨3, _⟩ => swapSubgroup τ₃ (Equiv.swap_mul_self 1 2)
+    | ⟨1, _⟩ => q0 τ₁ (Equiv.swap_mul_self 0 1)
+    | ⟨2, _⟩ => q0 τ₂ (Equiv.swap_mul_self 0 2)
+    | ⟨3, _⟩ => q0 τ₃ (Equiv.swap_mul_self 1 2)
   have h10 : τ₁ ≠ 1 := by decide
   have h20 : τ₂ ≠ 1 := by decide
   have h30 : τ₃ ≠ 1 := by decide
@@ -144,23 +146,23 @@ private lemma four_le_f_three : 4 ≤ Erdos1162.f 3 := by
       · exact h30 h
       · exact h23 h.symm
     · rfl
-  simpa [Erdos1162.f] using Nat.card_le_card_of_injective g hinj
+  simpa [f] using Nat.card_le_card_of_injective g hinj
 
 /- ### Part 2: Fixed-point-free involutions and odd double factorials -/
 
 /-- The odd double factorial `1 * 3 * ... * (2 * m - 1)`. -/
-def oddFact : ℕ → ℕ
+def q3 : ℕ → ℕ
   | 0 => 1
-  | m + 1 => (2 * m + 1) * oddFact m
+  | m + 1 => (2 * m + 1) * q3 m
 
-lemma oddFact_eq_prod (m : ℕ) : oddFact m = ∏ k ∈ Finset.range m, (2 * k + 1) := by
+lemma q4 (m : ℕ) : q3 m = ∏ k ∈ Finset.range m, (2 * k + 1) := by
   induction m with
-  | zero => simp [oddFact]
+  | zero => simp [q3]
   | succ m ih =>
-    rw [oddFact, Finset.prod_range_succ, ih, mul_comm]
+    rw [q3, Finset.prod_range_succ, ih, mul_comm]
 
-lemma pow_le_oddFact (m : ℕ) : m ^ (m - m / 2) ≤ oddFact m := by
-  rw [oddFact_eq_prod]
+lemma q5 (m : ℕ) : m ^ (m - m / 2) ≤ q3 m := by
+  rw [q4]
   set a := m / 2
   have hsub : Finset.Ico a m ⊆ Finset.range m := fun k hk =>
     Finset.mem_range.mpr (Finset.mem_Ico.mp hk).2
@@ -180,13 +182,13 @@ lemma pow_le_oddFact (m : ℕ) : m ^ (m - m / 2) ≤ oddFact m := by
     _ = ∏ k ∈ Finset.range m, (2 * k + 1) := Finset.prod_sdiff hsub
 
 /-- Fixed-point-free involutions on `Fin n`, i.e., perfect matchings. -/
-abbrev FPFInv (n : ℕ) := { σ : Equiv.Perm (Fin n) // σ * σ = 1 ∧ ∀ x, σ x ≠ x }
+abbrev q6 (n : ℕ) := { σ : Equiv.Perm (Fin n) // σ * σ = 1 ∧ ∀ x, σ x ≠ x }
 
-private lemma fpf_invol {n : ℕ} (σ : FPFInv n) (x : Fin n) : σ.1 (σ.1 x) = x := by
+lemma q7 {n : ℕ} (σ : q6 n) (x : Fin n) : σ.1 (σ.1 x) = x := by
   have := congrArg (fun p : Equiv.Perm (Fin n) => p x) σ.2.1
   simpa using this
 
-private def extendFPF {m : ℕ} (τ : FPFInv (2 * m)) : FPFInv (2 * m + 2) := by
+def q8 {m : ℕ} (τ : q6 (2 * m)) : q6 (2 * m + 2) := by
   let f : Fin (2 * m + 2) → Fin (2 * m + 2) := fun x =>
     if h : x.1 < 2 * m then ⟨(τ.1 ⟨x.1, h⟩).1, by omega⟩
     else if x.1 = 2 * m then ⟨2 * m + 1, by omega⟩
@@ -199,7 +201,7 @@ private def extendFPF {m : ℕ} (τ : FPFInv (2 * m)) : FPFInv (2 * m + 2) := by
       have h2 : (τ.1 ⟨x.1, h1⟩).1 < 2 * m := (τ.1 ⟨x.1, h1⟩).2
       simp only [h2, ↓reduceDIte]
       apply Fin.ext
-      exact congrArg (fun z : Fin (2 * m) => z.1) (fpf_invol τ ⟨x.1, h1⟩)
+      exact congrArg (fun z : Fin (2 * m) => z.1) (q7 τ ⟨x.1, h1⟩)
     · simp only [h1, ↓reduceDIte]
       by_cases h2 : x.1 = 2 * m
       · simp only [h2, ↓reduceIte]
@@ -228,9 +230,9 @@ private def extendFPF {m : ℕ} (τ : FPFInv (2 * m)) : FPFInv (2 * m + 2) := by
       · simp only [h2, ↓reduceIte] at hx'
         omega
 
-private def stepFPF {m : ℕ} (k : Fin (2 * m + 1)) (τ : FPFInv (2 * m)) : FPFInv (2 * m + 2) := by
+def q9 {m : ℕ} (k : Fin (2 * m + 1)) (τ : q6 (2 * m)) : q6 (2 * m + 2) := by
   let s : Equiv.Perm (Fin (2 * m + 2)) := Equiv.swap ⟨k.1, by omega⟩ ⟨2 * m, by omega⟩
-  let e : FPFInv (2 * m + 2) := extendFPF τ
+  let e : q6 (2 * m + 2) := q8 τ
   refine ⟨s * e.1 * s, ?_, ?_⟩
   · calc (s * e.1 * s) * (s * e.1 * s)
         = s * e.1 * (s * s) * e.1 * s := by group
@@ -245,10 +247,10 @@ private def stepFPF {m : ℕ} (k : Fin (2 * m + 1)) (τ : FPFInv (2 * m)) : FPFI
         _ = s x := congrArg s h1
     exact e.2.2 (s x) h2
 
-private lemma stepFPF_last {m : ℕ} (k : Fin (2 * m + 1)) (τ : FPFInv (2 * m)) :
-    (stepFPF k τ).1 ⟨2 * m + 1, by omega⟩ = ⟨k.1, by omega⟩ := by
+lemma q10 {m : ℕ} (k : Fin (2 * m + 1)) (τ : q6 (2 * m)) :
+    (q9 k τ).1 ⟨2 * m + 1, by omega⟩ = ⟨k.1, by omega⟩ := by
   change Equiv.swap ⟨k.1, by omega⟩ ⟨2 * m, by omega⟩
-    ((extendFPF τ).1 (Equiv.swap ⟨k.1, by omega⟩ ⟨2 * m, by omega⟩ ⟨2 * m + 1, by omega⟩)) =
+    ((q8 τ).1 (Equiv.swap ⟨k.1, by omega⟩ ⟨2 * m, by omega⟩ ⟨2 * m + 1, by omega⟩)) =
     ⟨k.1, by omega⟩
   have hs1 : Equiv.swap (⟨k.1, by omega⟩ : Fin (2 * m + 2)) ⟨2 * m, by omega⟩ ⟨2 * m + 1, by omega⟩ =
       ⟨2 * m + 1, by omega⟩ :=
@@ -256,199 +258,199 @@ private lemma stepFPF_last {m : ℕ} (k : Fin (2 * m + 1)) (τ : FPFInv (2 * m))
       (Fin.ne_of_val_ne (show 2 * m + 1 ≠ k.1 by omega))
       (Fin.ne_of_val_ne (show 2 * m + 1 ≠ 2 * m by omega))
   rw [hs1]
-  have he : (extendFPF τ).1 ⟨2 * m + 1, by omega⟩ = ⟨2 * m, by omega⟩ := by
+  have he : (q8 τ).1 ⟨2 * m + 1, by omega⟩ = ⟨2 * m, by omega⟩ := by
     have h1 : ¬ (2 * m + 1 < 2 * m) := by omega
     have h2 : ¬ (2 * m + 1 = 2 * m) := by omega
-    simp [extendFPF, h1, h2]
+    simp [q8, h1, h2]
   rw [he, Equiv.swap_apply_right]
 
-private lemma stepFPF_injective (m : ℕ) :
-    Function.Injective (fun p : Fin (2 * m + 1) × FPFInv (2 * m) => stepFPF p.1 p.2) := by
+lemma q11 (m : ℕ) :
+    Function.Injective (fun p : Fin (2 * m + 1) × q6 (2 * m) => q9 p.1 p.2) := by
   rintro ⟨k₁, τ₁⟩ ⟨k₂, τ₂⟩ h
   dsimp only at h
   have hkval : (⟨k₁.1, by omega⟩ : Fin (2 * m + 2)) = ⟨k₂.1, by omega⟩ := by
-    rw [← stepFPF_last k₁ τ₁, ← stepFPF_last k₂ τ₂, h]
+    rw [← q10 k₁ τ₁, ← q10 k₂ τ₂, h]
   have hk : k₁ = k₂ := Fin.ext (congrArg (fun z : Fin (2 * m + 2) => z.1) hkval)
   subst hk
-  have hval : (stepFPF k₁ τ₁).1 = (stepFPF k₁ τ₂).1 := congrArg Subtype.val h
-  dsimp only [stepFPF] at hval
-  have hext : (extendFPF τ₁).1 = (extendFPF τ₂).1 :=
+  have hval : (q9 k₁ τ₁).1 = (q9 k₁ τ₂).1 := congrArg Subtype.val h
+  dsimp only [q9] at hval
+  have hext : (q8 τ₁).1 = (q8 τ₂).1 :=
     mul_left_cancel (mul_right_cancel hval)
   have hτ : τ₁ = τ₂ := by
     apply Subtype.ext
     ext i
     have hi := congrArg (fun p : Equiv.Perm (Fin (2 * m + 2)) => (p ⟨i.1, by omega⟩).1) hext
     have hlt : i.1 < 2 * m := i.2
-    simpa [extendFPF, hlt] using hi
+    simpa [q8, hlt] using hi
   exact Prod.ext rfl hτ
 
-lemma oddFact_le_card_fpfInv (m : ℕ) : oddFact m ≤ Nat.card (FPFInv (2 * m)) := by
+lemma q12 (m : ℕ) : q3 m ≤ Nat.card (q6 (2 * m)) := by
   induction m with
   | zero =>
-    have : Nonempty (FPFInv 0) := ⟨⟨1, mul_one 1, fun x => Fin.elim0 x⟩⟩
-    rw [oddFact]
-    exact Nat.succ_le_of_lt (Nat.card_pos (α := FPFInv 0))
+    have : Nonempty (q6 0) := ⟨⟨1, mul_one 1, fun x => Fin.elim0 x⟩⟩
+    rw [q3]
+    exact Nat.succ_le_of_lt (Nat.card_pos (α := q6 0))
   | succ m ih =>
-    have hstep := Nat.card_le_card_of_injective _ (stepFPF_injective m)
+    have hstep := Nat.card_le_card_of_injective _ (q11 m)
     rw [Nat.card_prod, Nat.card_fin] at hstep
     have heq : 2 * (m + 1) = 2 * m + 2 := by omega
-    rw [heq, oddFact]
+    rw [heq, q3]
     exact (Nat.mul_le_mul_left (2 * m + 1) ih).trans hstep
 
 /- ### Part 3: Subgroup family H(σ, L) and injectivity -/
 
-private def lows {m : ℕ} (σ : FPFInv (2 * m)) : Finset (Fin (2 * m)) :=
+def q13 {m : ℕ} (σ : q6 (2 * m)) : Finset (Fin (2 * m)) :=
   Finset.univ.filter (fun x => x < σ.1 x)
 
-private lemma lows_card {m : ℕ} (σ : FPFInv (2 * m)) : (lows σ).card = m := by
+lemma q14 {m : ℕ} (σ : q6 (2 * m)) : (q13 σ).card = m := by
   let highs : Finset (Fin (2 * m)) := Finset.univ.filter (fun x => σ.1 x < x)
-  have hdisj : Disjoint (lows σ) highs := by
+  have hdisj : Disjoint (q13 σ) highs := by
     rw [Finset.disjoint_left]
     intro x hx1 hx2
     exact lt_asymm (Finset.mem_filter.mp hx1).2 (Finset.mem_filter.mp hx2).2
-  have hunion : lows σ ∪ highs = Finset.univ := by
+  have hunion : q13 σ ∪ highs = Finset.univ := by
     ext x
-    simp only [Finset.mem_union, lows, highs, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    simp only [Finset.mem_union, q13, highs, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
     exact lt_or_gt_of_ne (σ.2.2 x).symm
-  have hbij : (lows σ).card = highs.card := by
+  have hbij : (q13 σ).card = highs.card := by
     refine Finset.card_bij (fun x _ => σ.1 x) ?_ ?_ ?_
     · intro x hx
       have hlt : x < σ.1 x := (Finset.mem_filter.mp hx).2
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [fpf_invol σ x]⟩
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [q7 σ x]⟩
     · intro x₁ _ x₂ _ h
       exact σ.1.injective h
     · intro y hy
       have hlt : σ.1 y < y := (Finset.mem_filter.mp hy).2
-      refine ⟨σ.1 y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, fpf_invol σ y⟩
-      rwa [fpf_invol σ y]
-  have htot : (lows σ).card + highs.card = 2 * m := by
+      refine ⟨σ.1 y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, q7 σ y⟩
+      rwa [q7 σ y]
+  have htot : (q13 σ).card + highs.card = 2 * m := by
     rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
   omega
 
-private def lowAt {m : ℕ} (σ : FPFInv (2 * m)) (k : Fin m) : Fin (2 * m) :=
-  ((lows σ).orderIsoOfFin (lows_card σ) k).1
+def q15 {m : ℕ} (σ : q6 (2 * m)) (k : Fin m) : Fin (2 * m) :=
+  ((q13 σ).orderIsoOfFin (q14 σ) k).1
 
-private lemma lowAt_lt {m : ℕ} (σ : FPFInv (2 * m)) (k : Fin m) :
-    lowAt σ k < σ.1 (lowAt σ k) :=
-  (Finset.mem_filter.mp ((lows σ).orderIsoOfFin (lows_card σ) k).2).2
+lemma q16 {m : ℕ} (σ : q6 (2 * m)) (k : Fin m) :
+    q15 σ k < σ.1 (q15 σ k) :=
+  (Finset.mem_filter.mp ((q13 σ).orderIsoOfFin (q14 σ) k).2).2
 
-private def pairIdx {m : ℕ} (σ : FPFInv (2 * m)) (x : Fin (2 * m)) : Fin m :=
+def q17 {m : ℕ} (σ : q6 (2 * m)) (x : Fin (2 * m)) : Fin m :=
   if h : x < σ.1 x then
-    ((lows σ).orderIsoOfFin (lows_card σ)).symm ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩
+    ((q13 σ).orderIsoOfFin (q14 σ)).symm ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩
   else
-    ((lows σ).orderIsoOfFin (lows_card σ)).symm
+    ((q13 σ).orderIsoOfFin (q14 σ)).symm
       ⟨σ.1 x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-        rw [fpf_invol σ x]
+        rw [q7 σ x]
         rcases lt_trichotomy x (σ.1 x) with h1 | h1 | h1
         · exact absurd h1 h
         · exact absurd h1.symm (σ.2.2 x)
         · exact h1⟩⟩
 
-private lemma pairIdx_invol {m : ℕ} (σ : FPFInv (2 * m)) (x : Fin (2 * m)) :
-    pairIdx σ (σ.1 x) = pairIdx σ x := by
-  unfold pairIdx
+lemma q18 {m : ℕ} (σ : q6 (2 * m)) (x : Fin (2 * m)) :
+    q17 σ (σ.1 x) = q17 σ x := by
+  unfold q17
   by_cases h : x < σ.1 x
   · have h' : ¬ (σ.1 x < σ.1 (σ.1 x)) := by
-      rw [fpf_invol σ x]
+      rw [q7 σ x]
       exact not_lt.mpr h.le
     simp only [h, ↓reduceDIte, h']
     congr 1
-    exact Subtype.ext (fpf_invol σ x)
+    exact Subtype.ext (q7 σ x)
   · have hlt : σ.1 x < x := by
       rcases lt_trichotomy x (σ.1 x) with h1 | h1 | h1
       · exact absurd h1 h
       · exact absurd h1.symm (σ.2.2 x)
       · exact h1
-    have h' : σ.1 x < σ.1 (σ.1 x) := by rwa [fpf_invol σ x]
+    have h' : σ.1 x < σ.1 (σ.1 x) := by rwa [q7 σ x]
     simp only [h, ↓reduceDIte, h']
 
-private lemma pairIdx_lowAt {m : ℕ} (σ : FPFInv (2 * m)) (k : Fin m) :
-    pairIdx σ (lowAt σ k) = k := by
-  unfold pairIdx
-  have h : lowAt σ k < σ.1 (lowAt σ k) := lowAt_lt σ k
+lemma q19 {m : ℕ} (σ : q6 (2 * m)) (k : Fin m) :
+    q17 σ (q15 σ k) = k := by
+  unfold q17
+  have h : q15 σ k < σ.1 (q15 σ k) := q16 σ k
   simp only [h, ↓reduceDIte]
-  exact ((lows σ).orderIsoOfFin (lows_card σ)).symm_apply_apply k
+  exact ((q13 σ).orderIsoOfFin (q14 σ)).symm_apply_apply k
 
-private def actFun {m : ℕ} (σ : FPFInv (2 * m)) (c : Fin m → ZMod 2) (x : Fin (2 * m)) :
+def q20 {m : ℕ} (σ : q6 (2 * m)) (c : Fin m → ZMod 2) (x : Fin (2 * m)) :
     Fin (2 * m) :=
-  if c (pairIdx σ x) = 1 then σ.1 x else x
+  if c (q17 σ x) = 1 then σ.1 x else x
 
-private lemma actFun_add {m : ℕ} (σ : FPFInv (2 * m)) (c₁ c₂ : Fin m → ZMod 2) (x : Fin (2 * m)) :
-    actFun σ (c₁ + c₂) x = actFun σ c₁ (actFun σ c₂ x) := by
-  unfold actFun
-  have hidx : pairIdx σ (σ.1 x) = pairIdx σ x := pairIdx_invol σ x
+lemma q21 {m : ℕ} (σ : q6 (2 * m)) (c₁ c₂ : Fin m → ZMod 2) (x : Fin (2 * m)) :
+    q20 σ (c₁ + c₂) x = q20 σ c₁ (q20 σ c₂ x) := by
+  unfold q20
+  have hidx : q17 σ (σ.1 x) = q17 σ x := q18 σ x
   have hbit : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-  rcases hbit (c₁ (pairIdx σ x)) with h1 | h1 <;> rcases hbit (c₂ (pairIdx σ x)) with h2 | h2
+  rcases hbit (c₁ (q17 σ x)) with h1 | h1 <;> rcases hbit (c₂ (q17 σ x)) with h2 | h2
   · simp [h1, h2]
   · simp [h1, h2, hidx]
   · simp [h1, h2]
   · have h11 : (1 : ZMod 2) + 1 = 0 := by decide
     have h01 : (0 : ZMod 2) ≠ 1 := by decide
-    simp [h1, h2, hidx, h11, h01, fpf_invol σ x]
+    simp [h1, h2, hidx, h11, h01, q7 σ x]
 
-private lemma actFun_zero {m : ℕ} (σ : FPFInv (2 * m)) (x : Fin (2 * m)) :
-    actFun σ 0 x = x := by
+lemma q22 {m : ℕ} (σ : q6 (2 * m)) (x : Fin (2 * m)) :
+    q20 σ 0 x = x := by
   have h01 : (0 : ZMod 2) ≠ 1 := by decide
-  simp [actFun, h01]
+  simp [q20, h01]
 
-private lemma actFun_self {m : ℕ} (σ : FPFInv (2 * m)) (c : Fin m → ZMod 2) (x : Fin (2 * m)) :
-    actFun σ c (actFun σ c x) = x := by
-  rw [← actFun_add]
+lemma q23 {m : ℕ} (σ : q6 (2 * m)) (c : Fin m → ZMod 2) (x : Fin (2 * m)) :
+    q20 σ c (q20 σ c x) = x := by
+  rw [← q21]
   have hcc : c + c = 0 := by
     funext i
     exact (show ∀ z : ZMod 2, z + z = 0 by decide) (c i)
-  rw [hcc, actFun_zero]
+  rw [hcc, q22]
 
-private def phi {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m)) (c : Fin m → ZMod 2) :
+def phi {n m : ℕ} (hmn : 2 * m ≤ n) (σ : q6 (2 * m)) (c : Fin m → ZMod 2) :
     Equiv.Perm (Fin n) := by
   let f : Fin n → Fin n := fun y =>
-    if h : y.1 < 2 * m then ⟨(actFun σ c ⟨y.1, h⟩).1, by omega⟩ else y
+    if h : y.1 < 2 * m then ⟨(q20 σ c ⟨y.1, h⟩).1, by omega⟩ else y
   have hinv : Function.LeftInverse f f := by
     intro y
     dsimp only [f]
     by_cases h : y.1 < 2 * m
     · simp only [h, ↓reduceDIte]
-      have h2 : (actFun σ c ⟨y.1, h⟩).1 < 2 * m := (actFun σ c ⟨y.1, h⟩).2
+      have h2 : (q20 σ c ⟨y.1, h⟩).1 < 2 * m := (q20 σ c ⟨y.1, h⟩).2
       simp only [h2, ↓reduceDIte]
       apply Fin.ext
-      exact congrArg (fun z : Fin (2 * m) => z.1) (actFun_self σ c ⟨y.1, h⟩)
+      exact congrArg (fun z : Fin (2 * m) => z.1) (q23 σ c ⟨y.1, h⟩)
     · simp only [h, ↓reduceDIte]
   exact ⟨f, f, hinv, hinv⟩
 
-private lemma phi_apply_lt {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m))
+lemma phi_apply_lt {n m : ℕ} (hmn : 2 * m ≤ n) (σ : q6 (2 * m))
     (c : Fin m → ZMod 2) (x : Fin (2 * m)) :
-    phi hmn σ c ⟨x.1, by omega⟩ = ⟨(actFun σ c x).1, by omega⟩ := by
+    phi hmn σ c ⟨x.1, by omega⟩ = ⟨(q20 σ c x).1, by omega⟩ := by
   simp [phi, x.2]
 
-private lemma phi_zero {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m)) :
+lemma phi_zero {n m : ℕ} (hmn : 2 * m ≤ n) (σ : q6 (2 * m)) :
     phi hmn σ 0 = 1 := by
   ext y
   dsimp only [phi]
   by_cases h : y.1 < 2 * m
-  · simp [actFun_zero]
+  · simp [q22]
   · simp [h]
 
-private lemma phi_add {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m))
+lemma phi_add {n m : ℕ} (hmn : 2 * m ≤ n) (σ : q6 (2 * m))
     (c₁ c₂ : Fin m → ZMod 2) :
     phi hmn σ (c₁ + c₂) = phi hmn σ c₁ * phi hmn σ c₂ := by
   ext y
   change (phi hmn σ (c₁ + c₂) y).1 = (phi hmn σ c₁ (phi hmn σ c₂ y)).1
   by_cases h : y.1 < 2 * m
-  · have h2 : (actFun σ c₂ ⟨y.1, h⟩).1 < 2 * m := (actFun σ c₂ ⟨y.1, h⟩).2
+  · have h2 : (q20 σ c₂ ⟨y.1, h⟩).1 < 2 * m := (q20 σ c₂ ⟨y.1, h⟩).2
     simp only [phi, Equiv.coe_fn_mk, h, ↓reduceDIte, h2]
-    exact congrArg (fun z : Fin (2 * m) => z.1) (actFun_add σ c₁ c₂ ⟨y.1, h⟩)
+    exact congrArg (fun z : Fin (2 * m) => z.1) (q21 σ c₁ c₂ ⟨y.1, h⟩)
   · simp [phi, h]
 
-private lemma phi_injective {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m)) :
+lemma phi_injective {n m : ℕ} (hmn : 2 * m ≤ n) (σ : q6 (2 * m)) :
     Function.Injective (phi hmn σ) := by
   intro c₁ c₂ hc
   funext k
-  let x := lowAt σ k
+  let x := q15 σ k
   have hx := congrArg (fun p : Equiv.Perm (Fin n) => (p ⟨x.1, by omega⟩).1) hc
   simp only [phi_apply_lt] at hx
-  have hact : actFun σ c₁ x = actFun σ c₂ x := Fin.ext hx
-  unfold actFun at hact
-  rw [pairIdx_lowAt σ k] at hact
+  have hact : q20 σ c₁ x = q20 σ c₂ x := Fin.ext hx
+  unfold q20 at hact
+  rw [q19 σ k] at hact
   have hbit : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
   have hne : σ.1 x ≠ x := σ.2.2 x
   rcases hbit (c₁ k) with h1 | h1 <;> rcases hbit (c₂ k) with h2 | h2
@@ -459,15 +461,15 @@ private lemma phi_injective {n m : ℕ} (hmn : 2 * m ≤ n) (σ : FPFInv (2 * m)
     exact absurd hact hne
   · rw [h1, h2]
 
-private abbrev NonzeroRows (a b : ℕ) := Fin b → { v : Fin a → ZMod 2 // v ≠ 0 }
+abbrev q25 (a b : ℕ) := Fin b → { v : Fin a → ZMod 2 // v ≠ 0 }
 
-private def InGraph {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b)
+def q26 {m a b : ℕ} (hab : a + b = m) (L : q25 a b)
     (c : Fin m → ZMod 2) : Prop :=
   ∀ j : Fin b, c ⟨a + j.1, by omega⟩ = ∑ i : Fin a, (L j).1 i * c ⟨i.1, by omega⟩
 
-private def graphSubgroup {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m)
-    (σ : FPFInv (2 * m)) (L : NonzeroRows a b) : Subgroup (Equiv.Perm (Fin n)) where
-  carrier := { p | ∃ c : Fin m → ZMod 2, InGraph hab L c ∧ p = phi hmn σ c }
+def q27 {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m)
+    (σ : q6 (2 * m)) (L : q25 a b) : Subgroup (Equiv.Perm (Fin n)) where
+  carrier := { p | ∃ c : Fin m → ZMod 2, q26 hab L c ∧ p = phi hmn σ c }
   one_mem' := ⟨0, fun j => by simp, (phi_zero hmn σ).symm⟩
   mul_mem' := by
     rintro p₁ p₂ ⟨c₁, h₁, rfl⟩ ⟨c₂, h₂, rfl⟩
@@ -483,33 +485,33 @@ private def graphSubgroup {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m)
       exact (show ∀ z : ZMod 2, z + z = 0 by decide) (c i)
     rw [hcc, phi_zero]
 
-private def basisVec {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b) (i₀ : Fin a) :
+def q28 {m a b : ℕ} (hab : a + b = m) (L : q25 a b) (i₀ : Fin a) :
     Fin m → ZMod 2 := fun k =>
   if h : k.1 < a then
     if k.1 = i₀.1 then 1 else 0
   else
     (L ⟨k.1 - a, by omega⟩).1 i₀
 
-private lemma basisVec_lt {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b) (i₀ : Fin a) :
-    basisVec hab L i₀ ⟨i₀.1, by omega⟩ = 1 := by
-  simp [basisVec, i₀.2]
+lemma q29 {m a b : ℕ} (hab : a + b = m) (L : q25 a b) (i₀ : Fin a) :
+    q28 hab L i₀ ⟨i₀.1, by omega⟩ = 1 := by
+  simp [q28, i₀.2]
 
-private lemma basisVec_ge {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b) (i₀ : Fin a)
+lemma q30 {m a b : ℕ} (hab : a + b = m) (L : q25 a b) (i₀ : Fin a)
     (j : Fin b) :
-    basisVec hab L i₀ ⟨a + j.1, by omega⟩ = (L j).1 i₀ := by
+    q28 hab L i₀ ⟨a + j.1, by omega⟩ = (L j).1 i₀ := by
   have h1 : ¬ (a + j.1 < a) := by omega
-  dsimp only [basisVec]
+  dsimp only [q28]
   simp only [h1, ↓reduceDIte]
   exact congrArg (fun idx : Fin b => (L idx).1 i₀) (Fin.ext (show a + j.1 - a = j.1 by omega))
 
-private lemma basisVec_inGraph {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b) (i₀ : Fin a) :
-    InGraph hab L (basisVec hab L i₀) := by
+lemma q31 {m a b : ℕ} (hab : a + b = m) (L : q25 a b) (i₀ : Fin a) :
+    q26 hab L (q28 hab L i₀) := by
   intro j
-  rw [basisVec_ge hab L i₀ j]
-  have hrhs : ∑ i : Fin a, (L j).1 i * basisVec hab L i₀ ⟨i.1, by omega⟩ = (L j).1 i₀ := by
+  rw [q30 hab L i₀ j]
+  have hrhs : ∑ i : Fin a, (L j).1 i * q28 hab L i₀ ⟨i.1, by omega⟩ = (L j).1 i₀ := by
     trans ∑ i : Fin a, if i = i₀ then (L j).1 i else 0
     · refine Finset.sum_congr rfl fun i _ => ?_
-      dsimp only [basisVec]
+      dsimp only [q28]
       simp only [i.2, ↓reduceDIte]
       by_cases hi : i = i₀
       · subst hi; simp
@@ -518,11 +520,11 @@ private lemma basisVec_inGraph {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows 
     · simp
   exact hrhs.symm
 
-private lemma exists_graph_with_one {m a b : ℕ} (hab : a + b = m) (L : NonzeroRows a b)
-    (k : Fin m) : ∃ c : Fin m → ZMod 2, InGraph hab L c ∧ c k = 1 := by
+lemma q32 {m a b : ℕ} (hab : a + b = m) (L : q25 a b)
+    (k : Fin m) : ∃ c : Fin m → ZMod 2, q26 hab L c ∧ c k = 1 := by
   by_cases hk : k.1 < a
-  · refine ⟨basisVec hab L ⟨k.1, hk⟩, basisVec_inGraph hab L _, ?_⟩
-    simpa [Fin.ext_iff] using basisVec_lt hab L ⟨k.1, hk⟩
+  · refine ⟨q28 hab L ⟨k.1, hk⟩, q31 hab L _, ?_⟩
+    simpa [Fin.ext_iff] using q29 hab L ⟨k.1, hk⟩
   · let j : Fin b := ⟨k.1 - a, by omega⟩
     have hne : (L j).1 ≠ 0 := (L j).2
     have hex : ∃ i₀ : Fin a, (L j).1 i₀ ≠ 0 := by
@@ -534,44 +536,44 @@ private lemma exists_graph_with_one {m a b : ℕ} (hab : a + b = m) (L : Nonzero
       rcases (show ∀ z : ZMod 2, z = 0 ∨ z = 1 by decide) ((L j).1 i₀) with h | h
       · exact absurd h hi₀
       · exact h
-    refine ⟨basisVec hab L i₀, basisVec_inGraph hab L i₀, ?_⟩
+    refine ⟨q28 hab L i₀, q31 hab L i₀, ?_⟩
     have hk_eq : k = ⟨a + j.1, by omega⟩ := Fin.ext (by dsimp only [j]; omega)
-    rw [hk_eq, basisVec_ge hab L i₀ j, h1]
+    rw [hk_eq, q30 hab L i₀ j, h1]
 
-private lemma graphSubgroup_ne_bot {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m)
-    (ha : 1 ≤ a) (σ : FPFInv (2 * m)) (L : NonzeroRows a b) :
-    graphSubgroup hmn hab σ L ≠ ⊥ := by
+lemma q33 {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m)
+    (ha : 1 ≤ a) (σ : q6 (2 * m)) (L : q25 a b) :
+    q27 hmn hab σ L ≠ ⊥ := by
   intro hbot
   let i₀ : Fin a := ⟨0, by omega⟩
-  let c := basisVec hab L i₀
-  have hmem : phi hmn σ c ∈ graphSubgroup hmn hab σ L := ⟨c, basisVec_inGraph hab L i₀, rfl⟩
+  let c := q28 hab L i₀
+  have hmem : phi hmn σ c ∈ q27 hmn hab σ L := ⟨c, q31 hab L i₀, rfl⟩
   rw [hbot, Subgroup.mem_bot] at hmem
   have hc0 : c = 0 := phi_injective hmn σ (hmem.trans (phi_zero hmn σ).symm)
   have h1 : (1 : ZMod 2) = 0 := by
     have := congrArg (fun f : Fin m → ZMod 2 => f ⟨i₀.1, by omega⟩) hc0
     dsimp only [c] at this
-    rw [basisVec_lt hab L i₀] at this
+    rw [q29 hab L i₀] at this
     exact this
   exact absurd h1 (by decide)
 
-private lemma graphSubgroup_injective {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m) :
-    Function.Injective (fun p : FPFInv (2 * m) × NonzeroRows a b =>
-      graphSubgroup hmn hab p.1 p.2) := by
+lemma q34 {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab : a + b = m) :
+    Function.Injective (fun p : q6 (2 * m) × q25 a b =>
+      q27 hmn hab p.1 p.2) := by
   rintro ⟨σ₁, L₁⟩ ⟨σ₂, L₂⟩ hH
   dsimp only at hH
   have hσ : σ₁ = σ₂ := by
     apply Subtype.ext
     ext x
-    obtain ⟨c, hc, hck⟩ := exists_graph_with_one hab L₁ (pairIdx σ₁ x)
-    have hmem : phi hmn σ₁ c ∈ graphSubgroup hmn hab σ₂ L₂ := by
+    obtain ⟨c, hc, hck⟩ := q32 hab L₁ (q17 σ₁ x)
+    have hmem : phi hmn σ₁ c ∈ q27 hmn hab σ₂ L₂ := by
       rw [← hH]
       exact ⟨c, hc, rfl⟩
     obtain ⟨c', _, heq⟩ := hmem
     have hy := congrArg (fun p : Equiv.Perm (Fin n) => (p ⟨x.1, by omega⟩).1) heq
     simp only [phi_apply_lt] at hy
-    have hact1 : actFun σ₁ c x = σ₁.1 x := by simp [actFun, hck]
+    have hact1 : q20 σ₁ c x = σ₁.1 x := by simp [q20, hck]
     rw [hact1] at hy
-    unfold actFun at hy
+    unfold q20 at hy
     split_ifs at hy with h'
     · exact hy
     · exact absurd (Fin.ext hy) (σ₁.2.2 x)
@@ -580,19 +582,19 @@ private lemma graphSubgroup_injective {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab :
     funext j
     apply Subtype.ext
     funext i₀
-    let c := basisVec hab L₁ i₀
-    have hmem : phi hmn σ₁ c ∈ graphSubgroup hmn hab σ₁ L₂ := by
+    let c := q28 hab L₁ i₀
+    have hmem : phi hmn σ₁ c ∈ q27 hmn hab σ₁ L₂ := by
       rw [← hH]
-      exact ⟨c, basisVec_inGraph hab L₁ i₀, rfl⟩
+      exact ⟨c, q31 hab L₁ i₀, rfl⟩
     obtain ⟨c', hc', heq⟩ := hmem
     have hceq : c = c' := phi_injective hmn σ₁ heq
     subst hceq
-    have h1 := basisVec_ge hab L₁ i₀ j
+    have h1 := q30 hab L₁ i₀ j
     have h2 := hc' j
     have hsum : ∑ i : Fin a, (L₂ j).1 i * c ⟨i.1, by omega⟩ = (L₂ j).1 i₀ := by
       trans ∑ i : Fin a, if i = i₀ then (L₂ j).1 i else 0
       · refine Finset.sum_congr rfl fun i _ => ?_
-        dsimp only [c, basisVec]
+        dsimp only [c, q28]
         simp only [i.2, ↓reduceDIte]
         by_cases hi : i = i₀
         · subst hi; simp
@@ -603,7 +605,7 @@ private lemma graphSubgroup_injective {n m a b : ℕ} (hmn : 2 * m ≤ n) (hab :
     rw [← h1, h2, hsum]
   exact Prod.ext rfl hL
 
-private lemma card_nonzero_vec (a : ℕ) :
+lemma q35 (a : ℕ) :
     Nat.card { v : Fin a → ZMod 2 // v ≠ 0 } = 2 ^ a - 1 := by
   classical
   have heq : Nat.card { v : Fin a → ZMod 2 // v ≠ 0 } =
@@ -615,63 +617,63 @@ private lemma card_nonzero_vec (a : ℕ) :
   rw [heq, Finset.card_erase_of_mem (Finset.mem_univ 0), Finset.card_univ,
     Fintype.card_fun, ZMod.card, Fintype.card_fin]
 
-lemma main_combinatorial_lower (n : ℕ) (hn : 4 ≤ n) :
-    oddFact (n / 2) * (2 ^ (n / 2 / 2) - 1) ^ (n / 2 - n / 2 / 2) + 1 ≤ Erdos1162.f n := by
+lemma q36 (n : ℕ) (hn : 4 ≤ n) :
+    q3 (n / 2) * (2 ^ (n / 2 / 2) - 1) ^ (n / 2 - n / 2 / 2) + 1 ≤ f n := by
   set m := n / 2
   set a := m / 2
   set b := m - a
   have hmn : 2 * m ≤ n := by omega
   have hab : a + b = m := by omega
   have ha : 1 ≤ a := by omega
-  let embed : Option (FPFInv (2 * m) × NonzeroRows a b) → Subgroup (Equiv.Perm (Fin n))
+  let embed : Option (q6 (2 * m) × q25 a b) → Subgroup (Equiv.Perm (Fin n))
     | none => ⊥
-    | some p => graphSubgroup hmn hab p.1 p.2
+    | some p => q27 hmn hab p.1 p.2
   have hinj : Function.Injective embed := by
     intro x y hxy
     cases x with
     | none =>
       cases y with
       | none => rfl
-      | some q => exact absurd hxy.symm (graphSubgroup_ne_bot hmn hab ha q.1 q.2)
+      | some q => exact absurd hxy.symm (q33 hmn hab ha q.1 q.2)
     | some p =>
       cases y with
-      | none => exact absurd hxy (graphSubgroup_ne_bot hmn hab ha p.1 p.2)
-      | some q => exact congrArg some (graphSubgroup_injective hmn hab hxy)
+      | none => exact absurd hxy (q33 hmn hab ha p.1 p.2)
+      | some q => exact congrArg some (q34 hmn hab hxy)
   have hcard := Nat.card_le_card_of_injective embed hinj
   rw [Nat.card_eq_fintype_card (α := Option _), Fintype.card_option,
     ← Nat.card_eq_fintype_card, Nat.card_prod, Nat.card_fun, Nat.card_fin,
-    card_nonzero_vec] at hcard
-  have hmul : oddFact m * (2 ^ a - 1) ^ b ≤
-      Nat.card (FPFInv (2 * m)) * (2 ^ a - 1) ^ b :=
-    Nat.mul_le_mul_right _ (oddFact_le_card_fpfInv m)
+    q35] at hcard
+  have hmul : q3 m * (2 ^ a - 1) ^ b ≤
+      Nat.card (q6 (2 * m)) * (2 ^ a - 1) ^ b :=
+    Nat.mul_le_mul_right _ (q12 m)
   exact (Nat.add_le_add_right hmul 1).trans hcard
 
 /- ### Part 4: Analytic inequalities for α = 1 / 64 -/
 
-private lemma logb_two_pow_nat (k : ℕ) : Real.logb 2 ((2 : ℝ) ^ k) = (k : ℝ) := by
+lemma q37 (k : ℕ) : Real.logb 2 ((2 : ℝ) ^ k) = (k : ℝ) := by
   rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
 
-private lemma logb_two_le_of_le_pow {n k : ℕ} (hn : 0 < n) (h : n ≤ 2 ^ k) :
+lemma q38 {n k : ℕ} (hn : 0 < n) (h : n ≤ 2 ^ k) :
     Real.logb 2 (n : ℝ) ≤ (k : ℝ) := by
   calc Real.logb 2 (n : ℝ)
       ≤ Real.logb 2 ((2 : ℝ) ^ k) :=
         Real.logb_le_logb_of_le (by norm_num) (by positivity) (by exact_mod_cast h)
-    _ = (k : ℝ) := logb_two_pow_nat k
+    _ = (k : ℝ) := q37 k
 
-private lemma small_log_ceil (n : ℕ) :
+lemma q39 (n : ℕ) :
     n ≤ 31 →
       n ≤ 2 ^ (if n ≤ 4 then 2 else if n ≤ 8 then 3 else if n ≤ 16 then 4 else 5) := by
   intro hn
   split_ifs <;> omega
 
-private lemma small_range_nat_check :
+lemma q40 :
     ∀ n : Fin 32, 4 ≤ n.1 →
       2 ^ ((4 * n.1 ^ 2 + n.1 * (if n.1 ≤ 4 then 2 else if n.1 ≤ 8 then 3 else if n.1 ≤ 16 then 4 else 5) + 63) / 64) ≤
-        oddFact (n.1 / 2) * (2 ^ (n.1 / 2 / 2) - 1) ^ (n.1 / 2 - n.1 / 2 / 2) + 1 := by
+        q3 (n.1 / 2) * (2 ^ (n.1 / 2 / 2) - 1) ^ (n.1 / 2 - n.1 / 2 / 2) + 1 := by
   decide
 
-private lemma bound_large (n : ℕ) (hn : 32 ≤ n) :
-    (2 : ℝ) ^ ((n : ℝ) ^ 2 / 16 + (1 / 64 : ℝ) * n * Real.logb 2 n) ≤ (Erdos1162.f n : ℝ) := by
+lemma q41 (n : ℕ) (hn : 32 ≤ n) :
+    (2 : ℝ) ^ ((n : ℝ) ^ 2 / 16 + (1 / 64 : ℝ) * n * Real.logb 2 n) ≤ (f n : ℝ) := by
   set m := n / 2
   set a := m / 2
   set b := m - a
@@ -680,7 +682,7 @@ private lemma bound_large (n : ℕ) (hn : 32 ≤ n) :
   have hm_real : (0 : ℝ) < m := by positivity
   have hn_real : (0 : ℝ) < n := by positivity
   have hL5 : (5 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
-    calc (5 : ℝ) = Real.logb 2 ((2 : ℝ) ^ (5 : ℕ)) := (logb_two_pow_nat 5).symm
+    calc (5 : ℝ) = Real.logb 2 ((2 : ℝ) ^ (5 : ℕ)) := (q37 5).symm
       _ ≤ Real.logb 2 (n : ℝ) :=
         Real.logb_le_logb_of_le (by norm_num) (by positivity) (by norm_num; exact_mod_cast hn)
   have h4m : n ≤ 4 * m := by omega
@@ -690,7 +692,7 @@ private lemma bound_large (n : ℕ) (hn : 32 ≤ n) :
     have h2 : Real.logb 2 ((4 : ℝ) * (m : ℝ)) = 2 + Real.logb 2 (m : ℝ) := by
       rw [Real.logb_mul (by norm_num) hm_real.ne']
       have h4 : Real.logb 2 (4 : ℝ) = 2 := by
-        simpa [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num] using logb_two_pow_nat 2
+        simpa [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num] using q37 2
       rw [h4]
     linarith
   have h_ab_nat : n ^ 2 ≤ 16 * ((a - 1) * b) + 8 * n + 7 := by
@@ -738,15 +740,15 @@ private lemma bound_large (n : ℕ) (hn : 32 ≤ n) :
       ring
     have hpos : 1 ≤ 2 ^ (a - 1) := Nat.one_le_two_pow
     omega
-  have hnat_bound : 2 ^ ((a - 1) * b) * m ^ b ≤ Erdos1162.f n := by
+  have hnat_bound : 2 ^ ((a - 1) * b) * m ^ b ≤ f n := by
     have h1 : 2 ^ ((a - 1) * b) ≤ (2 ^ a - 1) ^ b := by
       rw [pow_mul]
       exact Nat.pow_le_pow_left hpow2 b
-    have h2 : m ^ b ≤ oddFact m := pow_le_oddFact m
-    have h3 : 2 ^ ((a - 1) * b) * m ^ b ≤ oddFact m * (2 ^ a - 1) ^ b := by
-      rw [mul_comm (oddFact m)]
+    have h2 : m ^ b ≤ q3 m := q5 m
+    have h3 : 2 ^ ((a - 1) * b) * m ^ b ≤ q3 m * (2 ^ a - 1) ^ b := by
+      rw [mul_comm (q3 m)]
       exact Nat.mul_le_mul h1 h2
-    exact (h3.trans (Nat.le_succ _)).trans (main_combinatorial_lower n (by omega))
+    exact (h3.trans (Nat.le_succ _)).trans (q36 n (by omega))
   calc (2 : ℝ) ^ ((n : ℝ) ^ 2 / 16 + (1 / 64 : ℝ) * (n : ℝ) * Real.logb 2 (n : ℝ))
       ≤ (2 : ℝ) ^ ((((a - 1) * b : ℕ) : ℝ) + (b : ℝ) * Real.logb 2 (m : ℝ)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
@@ -758,10 +760,11 @@ private lemma bound_large (n : ℕ) (hn : 32 ≤ n) :
         rw [mul_comm, Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hm_real,
           Real.rpow_natCast, Nat.cast_pow]
     _ = ((2 ^ ((a - 1) * b) * m ^ b : ℕ) : ℝ) := by push_cast; rfl
-    _ ≤ (Erdos1162.f n : ℝ) := by exact_mod_cast hnat_bound
+    _ ≤ (f n : ℝ) := by exact_mod_cast hnat_bound
 
 end Erdos1162Lower
 
+open Erdos1162Lower in
 theorem OMA.solution : OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_bounds_R1.H1 := by
   refine ⟨1 / 64, by norm_num, fun n hn => ?_⟩
   by_cases h2 : n = 2
@@ -774,25 +777,25 @@ theorem OMA.solution : OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_b
           rw [hlog]
           norm_num
       _ = (2 : ℝ) := by norm_num
-      _ ≤ (Erdos1162.f 2 : ℝ) := by exact_mod_cast Erdos1162Lower.two_le_f_two
+      _ ≤ (f 2 : ℝ) := by exact_mod_cast q1
   · by_cases h3 : n = 3
     · subst h3
       have hlog : Real.logb 2 (3 : ℝ) ≤ 2 :=
-        Erdos1162Lower.logb_two_le_of_le_pow (n := 3) (k := 2) (by omega) (by norm_num)
+        q38 (n := 3) (k := 2) (by omega) (by norm_num)
       calc (2 : ℝ) ^ (((3 : ℕ) : ℝ) ^ 2 / 16 + (1 / 64 : ℝ) * (3 : ℕ) * Real.logb 2 (3 : ℕ))
           ≤ (2 : ℝ) ^ (2 : ℝ) := by
             apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
             push_cast
             linarith
         _ = (4 : ℝ) := by norm_num
-        _ ≤ (Erdos1162.f 3 : ℝ) := by exact_mod_cast Erdos1162Lower.four_le_f_three
+        _ ≤ (f 3 : ℝ) := by exact_mod_cast q2
     · by_cases h32 : 32 ≤ n
-      · exact Erdos1162Lower.bound_large n h32
+      · exact q41 n h32
       · have hn4 : 4 ≤ n := by omega
         have hn31 : n ≤ 31 := by omega
         let k : ℕ := if n ≤ 4 then 2 else if n ≤ 8 then 3 else if n ≤ 16 then 4 else 5
         have hlog : Real.logb 2 (n : ℝ) ≤ (k : ℝ) :=
-          Erdos1162Lower.logb_two_le_of_le_pow (by omega) (Erdos1162Lower.small_log_ceil n hn31)
+          q38 (by omega) (q39 n hn31)
         set e : ℕ := (4 * n ^ 2 + n * k + 63) / 64
         have hexp_nat : 4 * n ^ 2 + n * k ≤ 64 * e := by dsimp only [e]; omega
         have hexp_real :
@@ -804,10 +807,10 @@ theorem OMA.solution : OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_b
             exact_mod_cast hexp_nat
           push_cast at h2
           linarith
-        have hnat : 2 ^ e ≤ Erdos1162.f n :=
-          (Erdos1162Lower.small_range_nat_check ⟨n, by omega⟩ hn4).trans
-            (Erdos1162Lower.main_combinatorial_lower n hn4)
+        have hnat : 2 ^ e ≤ f n :=
+          (q40 ⟨n, by omega⟩ hn4).trans
+            (q36 n hn4)
         calc (2 : ℝ) ^ ((n : ℝ) ^ 2 / 16 + (1 / 64 : ℝ) * (n : ℝ) * Real.logb 2 (n : ℝ))
             ≤ (2 : ℝ) ^ (e : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_real
           _ = ((2 ^ e : ℕ) : ℝ) := by rw [Real.rpow_natCast]; push_cast; rfl
-          _ ≤ (Erdos1162.f n : ℝ) := by exact_mod_cast hnat
+          _ ≤ (f n : ℝ) := by exact_mod_cast hnat
