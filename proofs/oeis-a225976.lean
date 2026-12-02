@@ -546,131 +546,49 @@ private def dp : ℕ → Fin 56 → ℕ
 private lemma dp_succ_eq (n : ℕ) (s' : Fin 56) :
     dp (n + 1) s' = ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp n s else 0 := rfl
 
-private def tbl_0 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 1 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 0 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 0 else 0)) else (if s.1 < 12 then (if s.1 < 11 then 0 else 0) else (if s.1 < 13 then 0 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 0 else 0)) else (if s.1 < 19 then (if s.1 < 18 then 0 else 0) else (if s.1 < 20 then 0 else 0))) else (if s.1 < 24 then (if s.1 < 22 then 0 else (if s.1 < 23 then 0 else 0)) else (if s.1 < 26 then (if s.1 < 25 then 0 else 0) else (if s.1 < 27 then 0 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 0 else (if s.1 < 30 then 0 else 0)) else (if s.1 < 33 then (if s.1 < 32 then 0 else 0) else (if s.1 < 34 then 0 else 0))) else (if s.1 < 38 then (if s.1 < 36 then 0 else (if s.1 < 37 then 0 else 0)) else (if s.1 < 40 then (if s.1 < 39 then 0 else 0) else (if s.1 < 41 then 0 else 0)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 0 else (if s.1 < 44 then 0 else 0)) else (if s.1 < 47 then (if s.1 < 46 then 0 else 0) else (if s.1 < 48 then 0 else 0))) else (if s.1 < 52 then (if s.1 < 50 then 0 else (if s.1 < 51 then 0 else 0)) else (if s.1 < 54 then (if s.1 < 53 then 0 else 0) else (if s.1 < 55 then 0 else 0))))))
-private def tbl_1 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 1)) else (if s.1 < 5 then (if s.1 < 4 then 1 else 1) else (if s.1 < 6 then 0 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 0 else 0)) else (if s.1 < 12 then (if s.1 < 11 then 0 else 0) else (if s.1 < 13 then 0 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 0 else 0)) else (if s.1 < 19 then (if s.1 < 18 then 0 else 0) else (if s.1 < 20 then 0 else 0))) else (if s.1 < 24 then (if s.1 < 22 then 0 else (if s.1 < 23 then 0 else 0)) else (if s.1 < 26 then (if s.1 < 25 then 0 else 0) else (if s.1 < 27 then 0 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 0 else (if s.1 < 30 then 0 else 0)) else (if s.1 < 33 then (if s.1 < 32 then 0 else 0) else (if s.1 < 34 then 0 else 0))) else (if s.1 < 38 then (if s.1 < 36 then 0 else (if s.1 < 37 then 0 else 0)) else (if s.1 < 40 then (if s.1 < 39 then 0 else 0) else (if s.1 < 41 then 0 else 0)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 0 else (if s.1 < 44 then 0 else 0)) else (if s.1 < 47 then (if s.1 < 46 then 0 else 0) else (if s.1 < 48 then 0 else 0))) else (if s.1 < 52 then (if s.1 < 50 then 0 else (if s.1 < 51 then 0 else 0)) else (if s.1 < 54 then (if s.1 < 53 then 0 else 0) else (if s.1 < 55 then 0 else 0))))))
-private def tbl_2 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 1))) else (if s.1 < 10 then (if s.1 < 8 then 1 else (if s.1 < 9 then 1 else 1)) else (if s.1 < 12 then (if s.1 < 11 then 3 else 2) else (if s.1 < 13 then 1 else 1)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 1 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 0) else (if s.1 < 20 then 0 else 0))) else (if s.1 < 24 then (if s.1 < 22 then 0 else (if s.1 < 23 then 0 else 0)) else (if s.1 < 26 then (if s.1 < 25 then 0 else 0) else (if s.1 < 27 then 0 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 0 else (if s.1 < 30 then 0 else 0)) else (if s.1 < 33 then (if s.1 < 32 then 0 else 0) else (if s.1 < 34 then 0 else 0))) else (if s.1 < 38 then (if s.1 < 36 then 0 else (if s.1 < 37 then 0 else 0)) else (if s.1 < 40 then (if s.1 < 39 then 0 else 0) else (if s.1 < 41 then 0 else 0)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 0 else (if s.1 < 44 then 0 else 0)) else (if s.1 < 47 then (if s.1 < 46 then 0 else 0) else (if s.1 < 48 then 0 else 0))) else (if s.1 < 52 then (if s.1 < 50 then 0 else (if s.1 < 51 then 0 else 0)) else (if s.1 < 54 then (if s.1 < 53 then 0 else 0) else (if s.1 < 55 then 0 else 0))))))
-private def tbl_3 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 16)) else (if s.1 < 12 then (if s.1 < 11 then 11 else 4) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 1))) else (if s.1 < 24 then (if s.1 < 22 then 1 else (if s.1 < 23 then 1 else 1)) else (if s.1 < 26 then (if s.1 < 25 then 1 else 1) else (if s.1 < 27 then 1 else 1))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 1 else (if s.1 < 30 then 1 else 1)) else (if s.1 < 33 then (if s.1 < 32 then 1 else 1) else (if s.1 < 34 then 1 else 1))) else (if s.1 < 38 then (if s.1 < 36 then 1 else (if s.1 < 37 then 1 else 1)) else (if s.1 < 40 then (if s.1 < 39 then 2 else 1) else (if s.1 < 41 then 1 else 1)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 1 else (if s.1 < 44 then 1 else 0)) else (if s.1 < 47 then (if s.1 < 46 then 0 else 0) else (if s.1 < 48 then 0 else 0))) else (if s.1 < 52 then (if s.1 < 50 then 0 else (if s.1 < 51 then 0 else 0)) else (if s.1 < 54 then (if s.1 < 53 then 0 else 0) else (if s.1 < 55 then 0 else 0))))))
-private def tbl_4 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 118)) else (if s.1 < 12 then (if s.1 < 11 then 28 else 6) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 2))) else (if s.1 < 24 then (if s.1 < 22 then 6 else (if s.1 < 23 then 0 else 3)) else (if s.1 < 26 then (if s.1 < 25 then 2 else 2) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 2 else (if s.1 < 30 then 2 else 4)) else (if s.1 < 33 then (if s.1 < 32 then 3 else 5) else (if s.1 < 34 then 2 else 7))) else (if s.1 < 38 then (if s.1 < 36 then 3 else (if s.1 < 37 then 1 else 5)) else (if s.1 < 40 then (if s.1 < 39 then 4 else 4) else (if s.1 < 41 then 1 else 14)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 2 else (if s.1 < 44 then 2 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 3 else 1))) else (if s.1 < 52 then (if s.1 < 50 then 1 else (if s.1 < 51 then 1 else 1)) else (if s.1 < 54 then (if s.1 < 53 then 4 else 3) else (if s.1 < 55 then 2 else 0))))))
-private def tbl_5 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 674)) else (if s.1 < 12 then (if s.1 < 11 then 58 else 8) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 3))) else (if s.1 < 24 then (if s.1 < 22 then 21 else (if s.1 < 23 then 0 else 7)) else (if s.1 < 26 then (if s.1 < 25 then 3 else 3) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 3 else (if s.1 < 30 then 3 else 9)) else (if s.1 < 33 then (if s.1 < 32 then 6 else 15) else (if s.1 < 34 then 3 else 29))) else (if s.1 < 38 then (if s.1 < 36 then 6 else (if s.1 < 37 then 1 else 13)) else (if s.1 < 40 then (if s.1 < 39 then 6 else 8) else (if s.1 < 41 then 1 else 69)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 3 else (if s.1 < 44 then 3 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 8 else 2))) else (if s.1 < 52 then (if s.1 < 50 then 3 else (if s.1 < 51 then 1 else 4)) else (if s.1 < 54 then (if s.1 < 53 then 21 else 10) else (if s.1 < 55 then 7 else 1))))))
-private def tbl_6 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 3306)) else (if s.1 < 12 then (if s.1 < 11 then 105 else 10) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 4))) else (if s.1 < 24 then (if s.1 < 22 then 55 else (if s.1 < 23 then 0 else 13)) else (if s.1 < 26 then (if s.1 < 25 then 4 else 4) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 4 else (if s.1 < 30 then 4 else 16)) else (if s.1 < 33 then (if s.1 < 32 then 10 else 32) else (if s.1 < 34 then 4 else 81))) else (if s.1 < 38 then (if s.1 < 36 then 10 else (if s.1 < 37 then 1 else 26)) else (if s.1 < 40 then (if s.1 < 39 then 8 else 13) else (if s.1 < 41 then 1 else 227)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 4 else (if s.1 < 44 then 4 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 15 else 3))) else (if s.1 < 52 then (if s.1 < 50 then 6 else (if s.1 < 51 then 1 else 10)) else (if s.1 < 54 then (if s.1 < 53 then 63 else 22) else (if s.1 < 55 then 16 else 2))))))
-private def tbl_7 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 14768)) else (if s.1 < 12 then (if s.1 < 11 then 173 else 12) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 5))) else (if s.1 < 24 then (if s.1 < 22 then 120 else (if s.1 < 23 then 0 else 21)) else (if s.1 < 26 then (if s.1 < 25 then 5 else 5) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 5 else (if s.1 < 30 then 5 else 25)) else (if s.1 < 33 then (if s.1 < 32 then 15 else 58) else (if s.1 < 34 then 5 else 181))) else (if s.1 < 38 then (if s.1 < 36 then 15 else (if s.1 < 37 then 1 else 45)) else (if s.1 < 40 then (if s.1 < 39 then 10 else 19) else (if s.1 < 41 then 1 else 590)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 5 else (if s.1 < 44 then 5 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 24 else 4))) else (if s.1 < 52 then (if s.1 < 50 then 10 else (if s.1 < 51 then 1 else 20)) else (if s.1 < 54 then (if s.1 < 53 then 146 else 40) else (if s.1 < 55 then 30 else 3))))))
-private def tbl_8 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 62487)) else (if s.1 < 12 then (if s.1 < 11 then 266 else 14) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 6))) else (if s.1 < 24 then (if s.1 < 22 then 231 else (if s.1 < 23 then 0 else 31)) else (if s.1 < 26 then (if s.1 < 25 then 6 else 6) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 6 else (if s.1 < 30 then 6 else 36)) else (if s.1 < 33 then (if s.1 < 32 then 21 else 95) else (if s.1 < 34 then 6 else 351))) else (if s.1 < 38 then (if s.1 < 36 then 21 else (if s.1 < 37 then 1 else 71)) else (if s.1 < 40 then (if s.1 < 39 then 12 else 26) else (if s.1 < 41 then 1 else 1312)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 6 else (if s.1 < 44 then 6 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 35 else 5))) else (if s.1 < 52 then (if s.1 < 50 then 15 else (if s.1 < 51 then 1 else 35)) else (if s.1 < 54 then (if s.1 < 53 then 290 else 65) else (if s.1 < 55 then 50 else 4))))))
-private def tbl_9 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 256760)) else (if s.1 < 12 then (if s.1 < 11 then 388 else 16) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 7))) else (if s.1 < 24 then (if s.1 < 22 then 406 else (if s.1 < 23 then 0 else 43)) else (if s.1 < 26 then (if s.1 < 25 then 7 else 7) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 7 else (if s.1 < 30 then 7 else 49)) else (if s.1 < 33 then (if s.1 < 32 then 28 else 145) else (if s.1 < 34 then 7 else 617))) else (if s.1 < 38 then (if s.1 < 36 then 28 else (if s.1 < 37 then 1 else 105)) else (if s.1 < 40 then (if s.1 < 39 then 14 else 34) else (if s.1 < 41 then 1 else 2610)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 7 else (if s.1 < 44 then 7 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 48 else 6))) else (if s.1 < 52 then (if s.1 < 50 then 21 else (if s.1 < 51 then 1 else 56)) else (if s.1 < 54 then (if s.1 < 53 then 519 else 98) else (if s.1 < 55 then 77 else 5))))))
-private def tbl_10 (s : Fin 56) : ℕ :=
-  (if s.1 < 28 then (if s.1 < 14 then (if s.1 < 7 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 5 then (if s.1 < 4 then 0 else 0) else (if s.1 < 6 then 1 else 0))) else (if s.1 < 10 then (if s.1 < 8 then 0 else (if s.1 < 9 then 1 else 1039575)) else (if s.1 < 12 then (if s.1 < 11 then 543 else 18) else (if s.1 < 13 then 1 else 0)))) else (if s.1 < 21 then (if s.1 < 17 then (if s.1 < 15 then 0 else (if s.1 < 16 then 1 else 1)) else (if s.1 < 19 then (if s.1 < 18 then 1 else 1) else (if s.1 < 20 then 1 else 8))) else (if s.1 < 24 then (if s.1 < 22 then 666 else (if s.1 < 23 then 0 else 57)) else (if s.1 < 26 then (if s.1 < 25 then 8 else 8) else (if s.1 < 27 then 1 else 0))))) else (if s.1 < 42 then (if s.1 < 35 then (if s.1 < 31 then (if s.1 < 29 then 8 else (if s.1 < 30 then 8 else 64)) else (if s.1 < 33 then (if s.1 < 32 then 36 else 210) else (if s.1 < 34 then 8 else 1009))) else (if s.1 < 38 then (if s.1 < 36 then 36 else (if s.1 < 37 then 1 else 148)) else (if s.1 < 40 then (if s.1 < 39 then 16 else 43) else (if s.1 < 41 then 1 else 4775)))) else (if s.1 < 49 then (if s.1 < 45 then (if s.1 < 43 then 8 else (if s.1 < 44 then 8 else 1)) else (if s.1 < 47 then (if s.1 < 46 then 1 else 1) else (if s.1 < 48 then 63 else 7))) else (if s.1 < 52 then (if s.1 < 50 then 28 else (if s.1 < 51 then 1 else 84)) else (if s.1 < 54 then (if s.1 < 53 then 861 else 140) else (if s.1 < 55 then 112 else 6))))))
-
+private def tbl_0 : Fin 56 → ℕ := fun s => ([1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]).getD s.1 0
+private def tbl_1 : Fin 56 → ℕ := fun s => ([0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]).getD s.1 0
+private def tbl_2 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,1,1,1,1,3,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]).getD s.1 0
+private def tbl_3 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,16,11,4,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0]).getD s.1 0
+private def tbl_4 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,118,28,6,1,0,0,1,1,1,1,1,2,6,0,3,2,2,1,0,2,2,4,3,5,2,7,3,1,5,4,4,1,14,2,2,1,1,1,3,1,1,1,1,4,3,2,0]).getD s.1 0
+private def tbl_5 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,674,58,8,1,0,0,1,1,1,1,1,3,21,0,7,3,3,1,0,3,3,9,6,15,3,29,6,1,13,6,8,1,69,3,3,1,1,1,8,2,3,1,4,21,10,7,1]).getD s.1 0
+private def tbl_6 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,3306,105,10,1,0,0,1,1,1,1,1,4,55,0,13,4,4,1,0,4,4,16,10,32,4,81,10,1,26,8,13,1,227,4,4,1,1,1,15,3,6,1,10,63,22,16,2]).getD s.1 0
+private def tbl_7 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,14768,173,12,1,0,0,1,1,1,1,1,5,120,0,21,5,5,1,0,5,5,25,15,58,5,181,15,1,45,10,19,1,590,5,5,1,1,1,24,4,10,1,20,146,40,30,3]).getD s.1 0
+private def tbl_8 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,62487,266,14,1,0,0,1,1,1,1,1,6,231,0,31,6,6,1,0,6,6,36,21,95,6,351,21,1,71,12,26,1,1312,6,6,1,1,1,35,5,15,1,35,290,65,50,4]).getD s.1 0
+private def tbl_9 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,256760,388,16,1,0,0,1,1,1,1,1,7,406,0,43,7,7,1,0,7,7,49,28,145,7,617,28,1,105,14,34,1,2610,7,7,1,1,1,48,6,21,1,56,519,98,77,5]).getD s.1 0
+private def tbl_10 : Fin 56 → ℕ := fun s => ([0,0,0,0,0,1,0,0,1,1039575,543,18,1,0,0,1,1,1,1,1,8,666,0,57,8,8,1,0,8,8,64,36,210,8,1009,36,1,148,16,43,1,4775,8,8,1,1,1,63,7,28,1,84,861,140,112,6]).getD s.1 0
 private lemma dp_eq_tbl_0 (s : Fin 56) : dp 0 s = tbl_0 s := by revert s; decide
-private lemma dp_step_ok_1 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_0 s else 0) = tbl_1 s' := by decide
-
-private lemma dp_eq_tbl_1 (s' : Fin 56) : dp 1 s' = tbl_1 s' := by
+private lemma dp_tbl_step (n : ℕ) (u v : Fin 56 → ℕ)
+    (hprev : ∀ s, dp n s = u s)
+    (hok : ∀ s', (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then u s else 0) = v s')
+    (s' : Fin 56) : dp (n + 1) s' = v s' := by
   rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 0 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_0 s else 0 := by
+  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp n s else 0) =
+      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then u s else 0 := by
     apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_0]
-  rw [h1]; exact dp_step_ok_1 s' 
-private lemma dp_step_ok_2 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_1 s else 0) = tbl_2 s' := by decide
+    rw [hprev]
+  rw [h1]; exact hok s'
 
-private lemma dp_eq_tbl_2 (s' : Fin 56) : dp 2 s' = tbl_2 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 1 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_1 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_1]
-  rw [h1]; exact dp_step_ok_2 s' 
-private lemma dp_step_ok_3 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_2 s else 0) = tbl_3 s' := by decide
-
-private lemma dp_eq_tbl_3 (s' : Fin 56) : dp 3 s' = tbl_3 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 2 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_2 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_2]
-  rw [h1]; exact dp_step_ok_3 s' 
-private lemma dp_step_ok_4 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_3 s else 0) = tbl_4 s' := by decide
-
-private lemma dp_eq_tbl_4 (s' : Fin 56) : dp 4 s' = tbl_4 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 3 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_3 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_3]
-  rw [h1]; exact dp_step_ok_4 s' 
-private lemma dp_step_ok_5 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_4 s else 0) = tbl_5 s' := by decide
-
-private lemma dp_eq_tbl_5 (s' : Fin 56) : dp 5 s' = tbl_5 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 4 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_4 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_4]
-  rw [h1]; exact dp_step_ok_5 s' 
-private lemma dp_step_ok_6 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_5 s else 0) = tbl_6 s' := by decide
-
-private lemma dp_eq_tbl_6 (s' : Fin 56) : dp 6 s' = tbl_6 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 5 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_5 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_5]
-  rw [h1]; exact dp_step_ok_6 s' 
-private lemma dp_step_ok_7 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_6 s else 0) = tbl_7 s' := by decide
-
-private lemma dp_eq_tbl_7 (s' : Fin 56) : dp 7 s' = tbl_7 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 6 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_6 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_6]
-  rw [h1]; exact dp_step_ok_7 s' 
-private lemma dp_step_ok_8 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_7 s else 0) = tbl_8 s' := by decide
-
-private lemma dp_eq_tbl_8 (s' : Fin 56) : dp 8 s' = tbl_8 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 7 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_7 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_7]
-  rw [h1]; exact dp_step_ok_8 s' 
-private lemma dp_step_ok_9 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_8 s else 0) = tbl_9 s' := by decide
-
-private lemma dp_eq_tbl_9 (s' : Fin 56) : dp 9 s' = tbl_9 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 8 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_8 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_8]
-  rw [h1]; exact dp_step_ok_9 s' 
-private lemma dp_step_ok_10 : ∀ s' : Fin 56,
-    (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_9 s else 0) = tbl_10 s' := by decide
-
-private lemma dp_eq_tbl_10 (s' : Fin 56) : dp 10 s' = tbl_10 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then dp 9 s else 0) =
-      ∑ s : Fin 56, ∑ a : Fin 4, if dfaTrans s a = s' then tbl_9 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
-    rw [dp_eq_tbl_9]
-  rw [h1]; exact dp_step_ok_10 s' 
-
+private lemma dp_eq_tbl_1 (s' : Fin 56) : dp 1 s' = tbl_1 s' :=
+  dp_tbl_step 0 tbl_0 tbl_1 dp_eq_tbl_0 (by decide) s'
+private lemma dp_eq_tbl_2 (s' : Fin 56) : dp 2 s' = tbl_2 s' :=
+  dp_tbl_step 1 tbl_1 tbl_2 dp_eq_tbl_1 (by decide) s'
+private lemma dp_eq_tbl_3 (s' : Fin 56) : dp 3 s' = tbl_3 s' :=
+  dp_tbl_step 2 tbl_2 tbl_3 dp_eq_tbl_2 (by decide) s'
+private lemma dp_eq_tbl_4 (s' : Fin 56) : dp 4 s' = tbl_4 s' :=
+  dp_tbl_step 3 tbl_3 tbl_4 dp_eq_tbl_3 (by decide) s'
+private lemma dp_eq_tbl_5 (s' : Fin 56) : dp 5 s' = tbl_5 s' :=
+  dp_tbl_step 4 tbl_4 tbl_5 dp_eq_tbl_4 (by decide) s'
+private lemma dp_eq_tbl_6 (s' : Fin 56) : dp 6 s' = tbl_6 s' :=
+  dp_tbl_step 5 tbl_5 tbl_6 dp_eq_tbl_5 (by decide) s'
+private lemma dp_eq_tbl_7 (s' : Fin 56) : dp 7 s' = tbl_7 s' :=
+  dp_tbl_step 6 tbl_6 tbl_7 dp_eq_tbl_6 (by decide) s'
+private lemma dp_eq_tbl_8 (s' : Fin 56) : dp 8 s' = tbl_8 s' :=
+  dp_tbl_step 7 tbl_7 tbl_8 dp_eq_tbl_7 (by decide) s'
+private lemma dp_eq_tbl_9 (s' : Fin 56) : dp 9 s' = tbl_9 s' :=
+  dp_tbl_step 8 tbl_8 tbl_9 dp_eq_tbl_8 (by decide) s'
+private lemma dp_eq_tbl_10 (s' : Fin 56) : dp 10 s' = tbl_10 s' :=
+  dp_tbl_step 9 tbl_9 tbl_10 dp_eq_tbl_9 (by decide) s'
 private lemma dp_rec_tbl_ok : ∀ s : Fin 56, s.1 ≠ 9 → tbl_10 s + 15 * tbl_8 s + 15 * tbl_6 s + tbl_4 s = 6 * tbl_9 s + 20 * tbl_7 s + 6 * tbl_5 s := by decide
 
 private lemma dp_rec_base : ∀ s : Fin 56, s.1 ≠ 9 → dp 10 s + 15 * dp 8 s + 15 * dp 6 s + dp 4 s = 6 * dp 9 s + 20 * dp 7 s + 6 * dp 5 s := by

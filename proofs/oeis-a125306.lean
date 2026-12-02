@@ -1,48 +1,32 @@
 import OMAStatements.S_oeis_a125306
 import Mathlib
+open PowerSeries OMA.S_oeis_a125306
 
-open PowerSeries OMA.S_oeis_a125306 in
+noncomputable abbrev D := d⁄dX ℚ
+
+lemma d (n : ℕ) [n.AtLeastTwo] : D (no_index (OfNat.ofNat n) : ℚ⟦X⟧) = 0 := by
+  rw [← map_ofNat C n, derivative_C]
+
+lemma o (S V T : ℚ⟦X⟧) (q : T = V * S) :
+    2 * S ^ 2 * V * D T = (2 * S ^ 2 * D V + V * D (S ^ 2)) * T := by
+  rw [q]; simp; ring
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a125306.main := by
-  have hs : HasSubst (R - 1) := HasSubst.of_constantCoeff_zero' (by simp [R])
-  have hS : S^2 = R := by
-    rw [S, ← subst_pow hs, sq (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ)),
-      ← binomialSeries_add, show (1/2 + 1/2 : ℚ) = (1:ℕ) by norm_num,
-      binomialSeries_nat, pow_one, ← coe_substAlgHom hs, map_add, map_one, coe_substAlgHom hs,
-      subst_X hs]
+  have u : HasSubst (R - 1) := .of_constantCoeff_zero' (by simp [R])
+  have s : S ^ 2 = R := by
+    rw [S, ← subst_pow u, pow_two, ← binomialSeries_add, show (1 / 2 : ℚ) + 1 / 2 = (1 : ℕ) by norm_num,
+      binomialSeries_nat, pow_one, subst_add u, subst_X u, ← coe_substAlgHom u, map_one]
     ring
-  obtain ⟨G, hG⟩ : ∃ G, G = (1 - 2*X + 4*X^2 + 3*X^4 + (-1 - 2*X^2 - X^4)*S)
-      * (4 + 4*X + 4*X^2 + 2*X^3 : ℚ⟦X⟧)⁻¹ := ⟨_, rfl⟩
-  have g : G * (4 + 4*X + 4*X^2 + 2*X^3) = 1 - 2*X + 4*X^2 + 3*X^4 + (-1 - 2*X^2 - X^4)*S := by
-    rw [hG, mul_assoc, PowerSeries.inv_mul_cancel _
-      (by simp only [← map_ofNat (C (R := ℚ))]; simp), mul_one]
-  have s : (4 + 4*X + 4*X^2 + 2*X^3)*G - (1 - 2*X + 4*X^2 + 3*X^4) = -(1+X^2)^2*S := by
-    linear_combination g
-  unfold R at hS
-  have y : (1 + X^2 : ℚ⟦X⟧) ≠ 0 := fun q => by simpa using congrArg (coeff 0) q
-  have hL : ((4 + 4*X + 4*X^2 + 2*X^3)*G - (1 - 2*X + 4*X^2 + 3*X^4))^2 = (1+X^2)^4*(1-4*X) := by
-    linear_combination (1+X^2)^4*hS
-      + ((4 + 4*X + 4*X^2 + 2*X^3)*G - (1 - 2*X + 4*X^2 + 3*X^4) - (1+X^2)^2*S)*s
   intro n hn
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  simp only [a, ← hG]
-  have h := congrArg (derivative ℚ) hL
-  simp only [← map_ofNat (C (R := ℚ))] at h
-  simp [Derivation.leibniz, pow_succ] at h
-  simp only [map_ofNat] at h
-  have E : 2*((1+X^2)*((1-4*X)*((4 + 4*X + 4*X^2 + 2*X^3)*derivative ℚ G)))
-      + (2*(1+X^2)*(1-4*X)*(4+8*X+6*X^2) + (4-8*X+36*X^2)*(4 + 4*X + 4*X^2 + 2*X^3))*G
-      - 2*((1+X^2)*((1-4*X)*(-2+8*X+12*X^3))) - (4-8*X+36*X^2)*(1 - 2*X + 4*X^2 + 3*X^4) = 0 :=
-    (mul_eq_zero.1 ((mul_eq_zero.1 (by
-      linear_combination ((1+X^2)^4*(1-4*X))*h
-        - (8*X*(1+X^2)^3*(1-4*X) + (1+X^2)^4*(-4))*hL :
-        ((4 + 4*X + 4*X^2 + 2*X^3)*G - (1 - 2*X + 4*X^2 + 3*X^4)) * ((1+X^2)^3 * _) = 0)).resolve_left
-      (by
-        rw [s]
-        exact mul_ne_zero (neg_ne_zero.2 (pow_ne_zero 2 y))
-          (by rintro q; rw [q] at hS; simpa using congrArg (coeff 0) hS)))).resolve_left
-      (pow_ne_zero 3 y)
-  simp only [← map_ofNat (C (R := ℚ))] at E
-  have c := congrArg (coeff (m+7)) E
-  simp [mul_add, mul_sub, add_mul, sub_mul, mul_assoc, pow_succ, coeff_derivative, coeff_X,
-    coeff_one] at c ⊢
-  linear_combination (1/4 : ℚ) * c
+  obtain ⟨k, rfl⟩ := le_iff_exists_add'.1 hn
+  unfold a
+  set A := (1 - 2 * X + 4 * X ^ 2 + 3 * X ^ 4 + (-1 - 2 * X ^ 2 - X ^ 4) * S) * (4 + 4 * X + 4 * X ^ 2 + 2 * X ^ 3)⁻¹ with e
+  have q : -C 8 * D A + C 24 * D A * X + C 16 * D A * X ^ 2 + C 52 * D A * X ^ 3 + C 40 * D A * X ^ 4 + C 28 * D A * X ^ 5 + C 16 * D A * X ^ 6 - C 24 * A + C 32 * A * X - C 84 * A * X ^ 2 - C 56 * A * X ^ 3 - C 76 * A * X ^ 4 - C 24 * A * X ^ 5 =
+      -C 16 * X + C 48 * X ^ 3 + C 4 * X ^ 4 - C 12 * X ^ 6 := mul_left_cancel₀ (a := (1 + X ^ 2 : ℚ⟦X⟧)) (fun z => by have := congrArg constantCoeff z; simp [map_ofNat] at this) (by
+    have h := o S (-1 - 2 * X ^ 2 - X ^ 4) (A * (4 + 4 * X + 4 * X ^ 2 + 2 * X ^ 3) - (1 - 2 * X + 4 * X ^ 2 + 3 * X ^ 4)) (by rw [e, mul_assoc, PowerSeries.inv_mul_cancel]; ring; simp [map_ofNat])
+    simp [s, R, d] at h
+    simp only [map_ofNat, map_one]
+    linear_combination h)
+  have c := congrArg (coeff (k + 7)) q
+  simp [coeff_mul_X_pow', coeff_derivative] at c ⊢
+  linear_combination -1 / 4 * c

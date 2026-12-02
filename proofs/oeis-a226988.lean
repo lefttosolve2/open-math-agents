@@ -63,85 +63,10 @@ private def nfaPre (sym : Fin 25) (q : Fin 32) : ℕ :=
   | 24 => (if q.1 < 16 then (if q.1 < 8 then (if q.1 < 4 then (if q.1 < 2 then (if q.1 < 1 then 0 else 0) else (if q.1 < 3 then 0 else 0)) else (if q.1 < 6 then (if q.1 < 5 then 0 else 0) else (if q.1 < 7 then 0 else 0))) else (if q.1 < 12 then (if q.1 < 10 then (if q.1 < 9 then 0 else 0) else (if q.1 < 11 then 0 else 0)) else (if q.1 < 14 then (if q.1 < 13 then 0 else 0) else (if q.1 < 15 then 0 else 0)))) else (if q.1 < 24 then (if q.1 < 20 then (if q.1 < 18 then (if q.1 < 17 then 0 else 0) else (if q.1 < 19 then 0 else 0)) else (if q.1 < 22 then (if q.1 < 21 then 0 else 0) else (if q.1 < 23 then 0 else 0))) else (if q.1 < 28 then (if q.1 < 26 then (if q.1 < 25 then 0 else 0) else (if q.1 < 27 then 0 else 0)) else (if q.1 < 30 then (if q.1 < 29 then 268435456 else 536870912) else (if q.1 < 31 then 1073741824 else 2147483648)))))
   | _ => 0
 
-private lemma nfaPre_testBit_0 : ∀ q' q : Fin 32,
-    (nfaPre ⟨0, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨0, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_1 : ∀ q' q : Fin 32,
-    (nfaPre ⟨1, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨1, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_2 : ∀ q' q : Fin 32,
-    (nfaPre ⟨2, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨2, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_3 : ∀ q' q : Fin 32,
-    (nfaPre ⟨3, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨3, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_4 : ∀ q' q : Fin 32,
-    (nfaPre ⟨4, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨4, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_5 : ∀ q' q : Fin 32,
-    (nfaPre ⟨5, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨5, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_6 : ∀ q' q : Fin 32,
-    (nfaPre ⟨6, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨6, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_7 : ∀ q' q : Fin 32,
-    (nfaPre ⟨7, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨7, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_8 : ∀ q' q : Fin 32,
-    (nfaPre ⟨8, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨8, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_9 : ∀ q' q : Fin 32,
-    (nfaPre ⟨9, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨9, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_10 : ∀ q' q : Fin 32,
-    (nfaPre ⟨10, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨10, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_11 : ∀ q' q : Fin 32,
-    (nfaPre ⟨11, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨11, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_12 : ∀ q' q : Fin 32,
-    (nfaPre ⟨12, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨12, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_13 : ∀ q' q : Fin 32,
-    (nfaPre ⟨13, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨13, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_14 : ∀ q' q : Fin 32,
-    (nfaPre ⟨14, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨14, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_15 : ∀ q' q : Fin 32,
-    (nfaPre ⟨15, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨15, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_16 : ∀ q' q : Fin 32,
-    (nfaPre ⟨16, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨16, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_17 : ∀ q' q : Fin 32,
-    (nfaPre ⟨17, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨17, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_18 : ∀ q' q : Fin 32,
-    (nfaPre ⟨18, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨18, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_19 : ∀ q' q : Fin 32,
-    (nfaPre ⟨19, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨19, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_20 : ∀ q' q : Fin 32,
-    (nfaPre ⟨20, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨20, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_21 : ∀ q' q : Fin 32,
-    (nfaPre ⟨21, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨21, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_22 : ∀ q' q : Fin 32,
-    (nfaPre ⟨22, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨22, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_23 : ∀ q' q : Fin 32,
-    (nfaPre ⟨23, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨23, by omega⟩ r2 = some q') := by decide
-private lemma nfaPre_testBit_24 : ∀ q' q : Fin 32,
-    (nfaPre ⟨24, by omega⟩ q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q ⟨24, by omega⟩ r2 = some q') := by decide
-
+set_option maxHeartbeats 0 in
 private lemma nfaPre_testBit (sym : Fin 25) (q' q : Fin 32) :
     (nfaPre sym q').testBit q.1 = decide (∃ r2 : Fin 8, nfaStep q sym r2 = some q') := by
-  fin_cases sym
-  · exact nfaPre_testBit_0 q' q
-  · exact nfaPre_testBit_1 q' q
-  · exact nfaPre_testBit_2 q' q
-  · exact nfaPre_testBit_3 q' q
-  · exact nfaPre_testBit_4 q' q
-  · exact nfaPre_testBit_5 q' q
-  · exact nfaPre_testBit_6 q' q
-  · exact nfaPre_testBit_7 q' q
-  · exact nfaPre_testBit_8 q' q
-  · exact nfaPre_testBit_9 q' q
-  · exact nfaPre_testBit_10 q' q
-  · exact nfaPre_testBit_11 q' q
-  · exact nfaPre_testBit_12 q' q
-  · exact nfaPre_testBit_13 q' q
-  · exact nfaPre_testBit_14 q' q
-  · exact nfaPre_testBit_15 q' q
-  · exact nfaPre_testBit_16 q' q
-  · exact nfaPre_testBit_17 q' q
-  · exact nfaPre_testBit_18 q' q
-  · exact nfaPre_testBit_19 q' q
-  · exact nfaPre_testBit_20 q' q
-  · exact nfaPre_testBit_21 q' q
-  · exact nfaPre_testBit_22 q' q
-  · exact nfaPre_testBit_23 q' q
-  · exact nfaPre_testBit_24 q' q
+  fin_cases sym <;> decide +revert
 
 private def dfaMask (s : Fin 25) : ℕ :=
   (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 302252033 else (if s.1 < 2 then 1 else 0)) else (if s.1 < 4 then 262144 else (if s.1 < 5 then 33556480 else 268451872))) else (if s.1 < 9 then (if s.1 < 7 then 134217728 else (if s.1 < 8 then 1082130432 else 33554432)) else (if s.1 < 10 then 536870912 else (if s.1 < 11 then 268435456 else 2048)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 16384 else (if s.1 < 14 then 1073741824 else 128)) else (if s.1 < 16 then 8390688 else (if s.1 < 17 then 32768 else 142606336))) else (if s.1 < 21 then (if s.1 < 19 then 2147483648 else (if s.1 < 20 then 32 else 8388608)) else (if s.1 < 23 then (if s.1 < 22 then 8390656 else 8388736) else (if s.1 < 24 then 536903680 else 2147516416)))))
@@ -188,85 +113,10 @@ private lemma dfaMask_empty_iff : ∀ s : Fin 25,
 private lemma dfaMask_init : ∀ q : Fin 32,
     (dfaMask ⟨0, by omega⟩).testBit q.1 = true ↔ colUpd 0 ⟨q.1 / 4, by have := q.2; omega⟩ = some (q.1 % 4) := by decide
 
-private lemma dfaTrans_spec_bit_0 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨0, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨0, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_1 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨1, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨1, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_2 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨2, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨2, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_3 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨3, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨3, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_4 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨4, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨4, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_5 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨5, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨5, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_6 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨6, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨6, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_7 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨7, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨7, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_8 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨8, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨8, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_9 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨9, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨9, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_10 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨10, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨10, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_11 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨11, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨11, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_12 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨12, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨12, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_13 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨13, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨13, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_14 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨14, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨14, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_15 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨15, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨15, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_16 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨16, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨16, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_17 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨17, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨17, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_18 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨18, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨18, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_19 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨19, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨19, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_20 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨20, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨20, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_21 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨21, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨21, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_22 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨22, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨22, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_23 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨23, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨23, by omega⟩ q') != 0) := by decide
-private lemma dfaTrans_spec_bit_24 : ∀ s : Fin 25, ∀ q' : Fin 32,
-    (dfaMask (dfaTrans s ⟨24, by omega⟩)).testBit q'.1 = ((dfaMask s &&& nfaPre ⟨24, by omega⟩ q') != 0) := by decide
-
+set_option maxHeartbeats 0 in
 private lemma dfaTrans_spec_bit (s : Fin 25) (sym : Fin 25) (q' : Fin 32) :
     (dfaMask (dfaTrans s sym)).testBit q'.1 = ((dfaMask s &&& nfaPre sym q') != 0) := by
-  fin_cases sym
-  · exact dfaTrans_spec_bit_0 s q'
-  · exact dfaTrans_spec_bit_1 s q'
-  · exact dfaTrans_spec_bit_2 s q'
-  · exact dfaTrans_spec_bit_3 s q'
-  · exact dfaTrans_spec_bit_4 s q'
-  · exact dfaTrans_spec_bit_5 s q'
-  · exact dfaTrans_spec_bit_6 s q'
-  · exact dfaTrans_spec_bit_7 s q'
-  · exact dfaTrans_spec_bit_8 s q'
-  · exact dfaTrans_spec_bit_9 s q'
-  · exact dfaTrans_spec_bit_10 s q'
-  · exact dfaTrans_spec_bit_11 s q'
-  · exact dfaTrans_spec_bit_12 s q'
-  · exact dfaTrans_spec_bit_13 s q'
-  · exact dfaTrans_spec_bit_14 s q'
-  · exact dfaTrans_spec_bit_15 s q'
-  · exact dfaTrans_spec_bit_16 s q'
-  · exact dfaTrans_spec_bit_17 s q'
-  · exact dfaTrans_spec_bit_18 s q'
-  · exact dfaTrans_spec_bit_19 s q'
-  · exact dfaTrans_spec_bit_20 s q'
-  · exact dfaTrans_spec_bit_21 s q'
-  · exact dfaTrans_spec_bit_22 s q'
-  · exact dfaTrans_spec_bit_23 s q'
-  · exact dfaTrans_spec_bit_24 s q'
+  fin_cases sym <;> decide +revert
 
 private lemma dfaMask_lt : ∀ s : Fin 25, dfaMask s < 2 ^ 32 := by decide
 
@@ -641,167 +491,62 @@ private def dp : ℕ → Fin 25 → ℕ
 private lemma dp_succ_eq (n : ℕ) (s' : Fin 25) :
     dp (n + 1) s' = ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp n s else 0 := rfl
 
-private def tbl_0 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 1 else (if s.1 < 2 then 0 else 0)) else (if s.1 < 4 then 0 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 0 else (if s.1 < 8 then 0 else 0)) else (if s.1 < 10 then 0 else (if s.1 < 11 then 0 else 0)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 0 else (if s.1 < 14 then 0 else 0)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 0 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 0 else (if s.1 < 20 then 0 else 0)) else (if s.1 < 23 then (if s.1 < 22 then 0 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_1 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 15)) else (if s.1 < 4 then 2 else (if s.1 < 5 then 1 else 1))) else (if s.1 < 9 then (if s.1 < 7 then 1 else (if s.1 < 8 then 1 else 1)) else (if s.1 < 10 then 1 else (if s.1 < 11 then 1 else 0)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 0 else (if s.1 < 14 then 0 else 0)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 0 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 0 else (if s.1 < 20 then 0 else 0)) else (if s.1 < 23 then (if s.1 < 22 then 0 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_2 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 583)) else (if s.1 < 4 then 3 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 3 else (if s.1 < 8 then 0 else 3)) else (if s.1 < 10 then 4 else (if s.1 < 11 then 3 else 2)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 3 else (if s.1 < 14 then 4 else 2)) else (if s.1 < 16 then 1 else (if s.1 < 17 then 3 else 1))) else (if s.1 < 21 then (if s.1 < 19 then 3 else (if s.1 < 20 then 2 else 4)) else (if s.1 < 23 then (if s.1 < 22 then 0 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_3 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 15505)) else (if s.1 < 4 then 4 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 10 else (if s.1 < 8 then 0 else 4)) else (if s.1 < 10 then 9 else (if s.1 < 11 then 4 else 3)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 6 else (if s.1 < 14 then 10 else 7)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 15 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 19 else (if s.1 < 20 then 6 else 15)) else (if s.1 < 23 then (if s.1 < 22 then 3 else 2) else (if s.1 < 24 then 1 else 1)))))
-private def tbl_4 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 390312)) else (if s.1 < 4 then 5 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 20 else (if s.1 < 8 then 0 else 5)) else (if s.1 < 10 then 20 else (if s.1 < 11 then 5 else 4)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 10 else (if s.1 < 14 then 20 else 25)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 57 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 77 else (if s.1 < 20 then 10 else 46)) else (if s.1 < 23 then (if s.1 < 22 then 6 else 0) else (if s.1 < 24 then 0 else 2)))))
-private def tbl_5 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 9764896)) else (if s.1 < 4 then 6 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 35 else (if s.1 < 8 then 0 else 6)) else (if s.1 < 10 then 35 else (if s.1 < 11 then 6 else 5)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 15 else (if s.1 < 14 then 35 else 55)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 160 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 239 else (if s.1 < 20 then 15 else 106)) else (if s.1 < 23 then (if s.1 < 22 then 10 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_6 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 244139069)) else (if s.1 < 4 then 7 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 56 else (if s.1 < 8 then 0 else 7)) else (if s.1 < 10 then 56 else (if s.1 < 11 then 7 else 6)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 21 else (if s.1 < 14 then 56 else 105)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 371 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 610 else (if s.1 < 20 then 21 else 217)) else (if s.1 < 23 then (if s.1 < 22 then 15 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_7 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 6103512526)) else (if s.1 < 4 then 8 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 84 else (if s.1 < 8 then 0 else 8)) else (if s.1 < 10 then 84 else (if s.1 < 11 then 8 else 7)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 28 else (if s.1 < 14 then 84 else 182)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 770 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 1380 else (if s.1 < 20 then 28 else 406)) else (if s.1 < 23 then (if s.1 < 22 then 21 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_8 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 152587884807)) else (if s.1 < 4 then 9 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 120 else (if s.1 < 8 then 0 else 9)) else (if s.1 < 10 then 120 else (if s.1 < 11 then 9 else 8)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 36 else (if s.1 < 14 then 120 else 294)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 1470 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 2850 else (if s.1 < 20 then 36 else 708)) else (if s.1 < 23 then (if s.1 < 22 then 28 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_9 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 3814697255241)) else (if s.1 < 4 then 10 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 165 else (if s.1 < 8 then 0 else 10)) else (if s.1 < 10 then 165 else (if s.1 < 11 then 10 else 9)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 45 else (if s.1 < 14 then 165 else 450)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 2628 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 5478 else (if s.1 < 20 then 45 else 1167)) else (if s.1 < 23 then (if s.1 < 22 then 36 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_10 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 95367431622881)) else (if s.1 < 4 then 11 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 220 else (if s.1 < 8 then 0 else 11)) else (if s.1 < 10 then 220 else (if s.1 < 11 then 11 else 10)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 55 else (if s.1 < 14 then 220 else 660)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 4455 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 9933 else (if s.1 < 20 then 55 else 1837)) else (if s.1 < 23 then (if s.1 < 22 then 45 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_11 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 2384185790986427)) else (if s.1 < 4 then 12 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 286 else (if s.1 < 8 then 0 else 12)) else (if s.1 < 10 then 286 else (if s.1 < 11 then 12 else 11)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 66 else (if s.1 < 14 then 286 else 935)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 7227 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 17160 else (if s.1 < 20 then 66 else 2783)) else (if s.1 < 23 then (if s.1 < 22 then 55 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_12 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 59604644775344136)) else (if s.1 < 4 then 13 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 364 else (if s.1 < 8 then 0 else 13)) else (if s.1 < 10 then 364 else (if s.1 < 11 then 13 else 12)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 78 else (if s.1 < 14 then 364 else 1287)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 11297 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 28457 else (if s.1 < 20 then 78 else 4082)) else (if s.1 < 23 then (if s.1 < 22 then 66 else 0) else (if s.1 < 24 then 0 else 0)))))
-private def tbl_13 (s : Fin 25) : ℕ :=
-  (if s.1 < 12 then (if s.1 < 6 then (if s.1 < 3 then (if s.1 < 1 then 0 else (if s.1 < 2 then 1 else 1490116119384693718)) else (if s.1 < 4 then 14 else (if s.1 < 5 then 0 else 0))) else (if s.1 < 9 then (if s.1 < 7 then 455 else (if s.1 < 8 then 0 else 14)) else (if s.1 < 10 then 455 else (if s.1 < 11 then 14 else 13)))) else (if s.1 < 18 then (if s.1 < 15 then (if s.1 < 13 then 91 else (if s.1 < 14 then 455 else 1729)) else (if s.1 < 16 then 0 else (if s.1 < 17 then 17108 else 0))) else (if s.1 < 21 then (if s.1 < 19 then 45565 else (if s.1 < 20 then 91 else 5824)) else (if s.1 < 23 then (if s.1 < 22 then 78 else 0) else (if s.1 < 24 then 0 else 0)))))
+private def z : Fin 25 → ℕ := fun _ => 0
+private def c (v : ℕ) : Fin 25 → ℕ := fun _ => v
+private def br (k : ℕ) (u v : Fin 25 → ℕ) (s : Fin 25) : ℕ := if s.1 < k then u s else v s
 
+private def tbl_0 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 (c 1) (br 2 z z)) (br 4 z (br 5 z z))) (br 9 (br 7 z (br 8 z z)) (br 10 z (br 11 z z)))) (br 18 (br 15 (br 13 z (br 14 z z)) (br 16 z (br 17 z z))) (br 21 (br 19 z (br 20 z z)) (br 23 (br 22 z z) (br 24 z z)))))
+private def tbl_1 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 15))) (br 4 (c 2) (br 5 (c 1) (c 1)))) (br 9 (br 7 (c 1) (br 8 (c 1) (c 1))) (br 10 (c 1) (br 11 (c 1) z)))) (br 18 (br 15 (br 13 z (br 14 z z)) (br 16 z (br 17 z z))) (br 21 (br 19 z (br 20 z z)) (br 23 (br 22 z z) (br 24 z z)))))
+private def tbl_2 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 583))) (br 4 (c 3) (br 5 z z))) (br 9 (br 7 (c 3) (br 8 z (c 3))) (br 10 (c 4) (br 11 (c 3) (c 2))))) (br 18 (br 15 (br 13 (c 3) (br 14 (c 4) (c 2))) (br 16 (c 1) (br 17 (c 3) (c 1)))) (br 21 (br 19 (c 3) (br 20 (c 2) (c 4))) (br 23 (br 22 z z) (br 24 z z)))))
+private def tbl_3 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 15505))) (br 4 (c 4) (br 5 z z))) (br 9 (br 7 (c 10) (br 8 z (c 4))) (br 10 (c 9) (br 11 (c 4) (c 3))))) (br 18 (br 15 (br 13 (c 6) (br 14 (c 10) (c 7))) (br 16 z (br 17 (c 15) z))) (br 21 (br 19 (c 19) (br 20 (c 6) (c 15))) (br 23 (br 22 (c 3) (c 2)) (br 24 (c 1) (c 1))))))
+private def tbl_4 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 390312))) (br 4 (c 5) (br 5 z z))) (br 9 (br 7 (c 20) (br 8 z (c 5))) (br 10 (c 20) (br 11 (c 5) (c 4))))) (br 18 (br 15 (br 13 (c 10) (br 14 (c 20) (c 25))) (br 16 z (br 17 (c 57) z))) (br 21 (br 19 (c 77) (br 20 (c 10) (c 46))) (br 23 (br 22 (c 6) z) (br 24 z (c 2))))))
+private def tbl_5 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 9764896))) (br 4 (c 6) (br 5 z z))) (br 9 (br 7 (c 35) (br 8 z (c 6))) (br 10 (c 35) (br 11 (c 6) (c 5))))) (br 18 (br 15 (br 13 (c 15) (br 14 (c 35) (c 55))) (br 16 z (br 17 (c 160) z))) (br 21 (br 19 (c 239) (br 20 (c 15) (c 106))) (br 23 (br 22 (c 10) z) (br 24 z z)))))
+private def tbl_6 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 244139069))) (br 4 (c 7) (br 5 z z))) (br 9 (br 7 (c 56) (br 8 z (c 7))) (br 10 (c 56) (br 11 (c 7) (c 6))))) (br 18 (br 15 (br 13 (c 21) (br 14 (c 56) (c 105))) (br 16 z (br 17 (c 371) z))) (br 21 (br 19 (c 610) (br 20 (c 21) (c 217))) (br 23 (br 22 (c 15) z) (br 24 z z)))))
+private def tbl_7 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 6103512526))) (br 4 (c 8) (br 5 z z))) (br 9 (br 7 (c 84) (br 8 z (c 8))) (br 10 (c 84) (br 11 (c 8) (c 7))))) (br 18 (br 15 (br 13 (c 28) (br 14 (c 84) (c 182))) (br 16 z (br 17 (c 770) z))) (br 21 (br 19 (c 1380) (br 20 (c 28) (c 406))) (br 23 (br 22 (c 21) z) (br 24 z z)))))
+private def tbl_8 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 152587884807))) (br 4 (c 9) (br 5 z z))) (br 9 (br 7 (c 120) (br 8 z (c 9))) (br 10 (c 120) (br 11 (c 9) (c 8))))) (br 18 (br 15 (br 13 (c 36) (br 14 (c 120) (c 294))) (br 16 z (br 17 (c 1470) z))) (br 21 (br 19 (c 2850) (br 20 (c 36) (c 708))) (br 23 (br 22 (c 28) z) (br 24 z z)))))
+private def tbl_9 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 3814697255241))) (br 4 (c 10) (br 5 z z))) (br 9 (br 7 (c 165) (br 8 z (c 10))) (br 10 (c 165) (br 11 (c 10) (c 9))))) (br 18 (br 15 (br 13 (c 45) (br 14 (c 165) (c 450))) (br 16 z (br 17 (c 2628) z))) (br 21 (br 19 (c 5478) (br 20 (c 45) (c 1167))) (br 23 (br 22 (c 36) z) (br 24 z z)))))
+private def tbl_10 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 95367431622881))) (br 4 (c 11) (br 5 z z))) (br 9 (br 7 (c 220) (br 8 z (c 11))) (br 10 (c 220) (br 11 (c 11) (c 10))))) (br 18 (br 15 (br 13 (c 55) (br 14 (c 220) (c 660))) (br 16 z (br 17 (c 4455) z))) (br 21 (br 19 (c 9933) (br 20 (c 55) (c 1837))) (br 23 (br 22 (c 45) z) (br 24 z z)))))
+private def tbl_11 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 2384185790986427))) (br 4 (c 12) (br 5 z z))) (br 9 (br 7 (c 286) (br 8 z (c 12))) (br 10 (c 286) (br 11 (c 12) (c 11))))) (br 18 (br 15 (br 13 (c 66) (br 14 (c 286) (c 935))) (br 16 z (br 17 (c 7227) z))) (br 21 (br 19 (c 17160) (br 20 (c 66) (c 2783))) (br 23 (br 22 (c 55) z) (br 24 z z)))))
+private def tbl_12 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 59604644775344136))) (br 4 (c 13) (br 5 z z))) (br 9 (br 7 (c 364) (br 8 z (c 13))) (br 10 (c 364) (br 11 (c 13) (c 12))))) (br 18 (br 15 (br 13 (c 78) (br 14 (c 364) (c 1287))) (br 16 z (br 17 (c 11297) z))) (br 21 (br 19 (c 28457) (br 20 (c 78) (c 4082))) (br 23 (br 22 (c 66) z) (br 24 z z)))))
+private def tbl_13 : Fin 25 → ℕ := (br 12 (br 6 (br 3 (br 1 z (br 2 (c 1) (c 1490116119384693718))) (br 4 (c 14) (br 5 z z))) (br 9 (br 7 (c 455) (br 8 z (c 14))) (br 10 (c 455) (br 11 (c 14) (c 13))))) (br 18 (br 15 (br 13 (c 91) (br 14 (c 455) (c 1729))) (br 16 z (br 17 (c 17108) z))) (br 21 (br 19 (c 45565) (br 20 (c 91) (c 5824))) (br 23 (br 22 (c 78) z) (br 24 z z)))))
 private lemma dp_eq_tbl_0 (s : Fin 25) : dp 0 s = tbl_0 s := by revert s; decide
-private lemma dp_step_ok_1 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_0 s else 0) = tbl_1 s' := by decide
-
-private lemma dp_eq_tbl_1 (s' : Fin 25) : dp 1 s' = tbl_1 s' := by
+private lemma dp_tbl_step (n : ℕ) (u v : Fin 25 → ℕ)
+    (hprev : ∀ s, dp n s = u s)
+    (hok : ∀ s', (∑ s : Fin 25, ∑ a : Fin 25, if dfaTrans s a = s' then u s else 0) = v s')
+    (s' : Fin 25) : dp (n + 1) s' = v s' := by
   rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 0 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_0 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_0]
-  rw [h1]; exact dp_step_ok_1 s' 
-private lemma dp_step_ok_2 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_1 s else 0) = tbl_2 s' := by decide
+  have h1 : (∑ s : Fin 25, ∑ a : Fin 25, if dfaTrans s a = s' then dp n s else 0) =
+      ∑ s : Fin 25, ∑ a : Fin 25, if dfaTrans s a = s' then u s else 0 := by
+    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro a _
+    rw [hprev]
+  rw [h1]; exact hok s'
 
-private lemma dp_eq_tbl_2 (s' : Fin 25) : dp 2 s' = tbl_2 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 1 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_1 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_1]
-  rw [h1]; exact dp_step_ok_2 s' 
-private lemma dp_step_ok_3 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_2 s else 0) = tbl_3 s' := by decide
-
-private lemma dp_eq_tbl_3 (s' : Fin 25) : dp 3 s' = tbl_3 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 2 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_2 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_2]
-  rw [h1]; exact dp_step_ok_3 s' 
-private lemma dp_step_ok_4 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_3 s else 0) = tbl_4 s' := by decide
-
-private lemma dp_eq_tbl_4 (s' : Fin 25) : dp 4 s' = tbl_4 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 3 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_3 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_3]
-  rw [h1]; exact dp_step_ok_4 s' 
-private lemma dp_step_ok_5 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_4 s else 0) = tbl_5 s' := by decide
-
-private lemma dp_eq_tbl_5 (s' : Fin 25) : dp 5 s' = tbl_5 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 4 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_4 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_4]
-  rw [h1]; exact dp_step_ok_5 s' 
-private lemma dp_step_ok_6 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_5 s else 0) = tbl_6 s' := by decide
-
-private lemma dp_eq_tbl_6 (s' : Fin 25) : dp 6 s' = tbl_6 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 5 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_5 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_5]
-  rw [h1]; exact dp_step_ok_6 s' 
-private lemma dp_step_ok_7 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_6 s else 0) = tbl_7 s' := by decide
-
-private lemma dp_eq_tbl_7 (s' : Fin 25) : dp 7 s' = tbl_7 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 6 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_6 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_6]
-  rw [h1]; exact dp_step_ok_7 s' 
-private lemma dp_step_ok_8 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_7 s else 0) = tbl_8 s' := by decide
-
-private lemma dp_eq_tbl_8 (s' : Fin 25) : dp 8 s' = tbl_8 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 7 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_7 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_7]
-  rw [h1]; exact dp_step_ok_8 s' 
-private lemma dp_step_ok_9 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_8 s else 0) = tbl_9 s' := by decide
-
-private lemma dp_eq_tbl_9 (s' : Fin 25) : dp 9 s' = tbl_9 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 8 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_8 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_8]
-  rw [h1]; exact dp_step_ok_9 s' 
-private lemma dp_step_ok_10 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_9 s else 0) = tbl_10 s' := by decide
-
-private lemma dp_eq_tbl_10 (s' : Fin 25) : dp 10 s' = tbl_10 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 9 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_9 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_9]
-  rw [h1]; exact dp_step_ok_10 s' 
-private lemma dp_step_ok_11 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_10 s else 0) = tbl_11 s' := by decide
-
-private lemma dp_eq_tbl_11 (s' : Fin 25) : dp 11 s' = tbl_11 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 10 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_10 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_10]
-  rw [h1]; exact dp_step_ok_11 s' 
-private lemma dp_step_ok_12 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_11 s else 0) = tbl_12 s' := by decide
-
-private lemma dp_eq_tbl_12 (s' : Fin 25) : dp 12 s' = tbl_12 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 11 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_11 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_11]
-  rw [h1]; exact dp_step_ok_12 s' 
-private lemma dp_step_ok_13 : ∀ s' : Fin 25,
-    (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_12 s else 0) = tbl_13 s' := by decide
-
-private lemma dp_eq_tbl_13 (s' : Fin 25) : dp 13 s' = tbl_13 s' := by
-  rw [dp_succ_eq]
-  have h1 : (∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then dp 12 s else 0) =
-      ∑ s : Fin 25, ∑ sym : Fin 25, if dfaTrans s sym = s' then tbl_12 s else 0 := by
-    apply Finset.sum_congr rfl; intro s _; apply Finset.sum_congr rfl; intro sym _
-    rw [dp_eq_tbl_12]
-  rw [h1]; exact dp_step_ok_13 s' 
-
+private lemma dp_eq_tbl_1 (s' : Fin 25) : dp 1 s' = tbl_1 s' :=
+  dp_tbl_step 0 tbl_0 tbl_1 dp_eq_tbl_0 (by decide) s'
+private lemma dp_eq_tbl_2 (s' : Fin 25) : dp 2 s' = tbl_2 s' :=
+  dp_tbl_step 1 tbl_1 tbl_2 dp_eq_tbl_1 (by decide) s'
+private lemma dp_eq_tbl_3 (s' : Fin 25) : dp 3 s' = tbl_3 s' :=
+  dp_tbl_step 2 tbl_2 tbl_3 dp_eq_tbl_2 (by decide) s'
+private lemma dp_eq_tbl_4 (s' : Fin 25) : dp 4 s' = tbl_4 s' :=
+  dp_tbl_step 3 tbl_3 tbl_4 dp_eq_tbl_3 (by decide) s'
+private lemma dp_eq_tbl_5 (s' : Fin 25) : dp 5 s' = tbl_5 s' :=
+  dp_tbl_step 4 tbl_4 tbl_5 dp_eq_tbl_4 (by decide) s'
+private lemma dp_eq_tbl_6 (s' : Fin 25) : dp 6 s' = tbl_6 s' :=
+  dp_tbl_step 5 tbl_5 tbl_6 dp_eq_tbl_5 (by decide) s'
+private lemma dp_eq_tbl_7 (s' : Fin 25) : dp 7 s' = tbl_7 s' :=
+  dp_tbl_step 6 tbl_6 tbl_7 dp_eq_tbl_6 (by decide) s'
+private lemma dp_eq_tbl_8 (s' : Fin 25) : dp 8 s' = tbl_8 s' :=
+  dp_tbl_step 7 tbl_7 tbl_8 dp_eq_tbl_7 (by decide) s'
+private lemma dp_eq_tbl_9 (s' : Fin 25) : dp 9 s' = tbl_9 s' :=
+  dp_tbl_step 8 tbl_8 tbl_9 dp_eq_tbl_8 (by decide) s'
+private lemma dp_eq_tbl_10 (s' : Fin 25) : dp 10 s' = tbl_10 s' :=
+  dp_tbl_step 9 tbl_9 tbl_10 dp_eq_tbl_9 (by decide) s'
+private lemma dp_eq_tbl_11 (s' : Fin 25) : dp 11 s' = tbl_11 s' :=
+  dp_tbl_step 10 tbl_10 tbl_11 dp_eq_tbl_10 (by decide) s'
+private lemma dp_eq_tbl_12 (s' : Fin 25) : dp 12 s' = tbl_12 s' :=
+  dp_tbl_step 11 tbl_11 tbl_12 dp_eq_tbl_11 (by decide) s'
+private lemma dp_eq_tbl_13 (s' : Fin 25) : dp 13 s' = tbl_13 s' :=
+  dp_tbl_step 12 tbl_12 tbl_13 dp_eq_tbl_12 (by decide) s'
 private lemma dp_rec_tbl_ok : ∀ s : Fin 25, s.1 ≠ 2 → tbl_13 s + 28 * tbl_11 s + 70 * tbl_9 s + 28 * tbl_7 s + tbl_5 s = 8 * tbl_12 s + 56 * tbl_10 s + 56 * tbl_8 s + 8 * tbl_6 s := by decide
 
 private lemma dp_rec_base : ∀ s : Fin 25, s.1 ≠ 2 → dp 13 s + 28 * dp 11 s + 70 * dp 9 s + 28 * dp 7 s + dp 5 s = 8 * dp 12 s + 56 * dp 10 s + 56 * dp 8 s + 8 * dp 6 s := by

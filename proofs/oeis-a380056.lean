@@ -15,26 +15,26 @@ namespace A380056Proof
 open Finset PowerSeries
 open OMA.S_oeis_a380056
 
-private def C (j : ℕ) : ℤ :=
+def C (j : ℕ) : ℤ :=
   if Even j then (-4) ^ (j / 2) else 0
 
-private def rhs {R : Type*} [Zero R] [One R] (n : ℕ) : R :=
+def rhs {R : Type*} [Zero R] [One R] (n : ℕ) : R :=
   if n = 0 then 0 else 1
 
-private def convolution {R : Type*} [Ring R] (c u : ℕ → R) (n : ℕ) : R :=
+def convolution {R : Type*} [Ring R] (c u : ℕ → R) (n : ℕ) : R :=
   ∑ j ∈ range (n + 1), (n.choose j : R) * c j * u (n - j)
 
-private def tail {R : Type*} [Ring R] (c u : ℕ → R) (n : ℕ) : R :=
+def tail {R : Type*} [Ring R] (c u : ℕ → R) (n : ℕ) : R :=
   ∑ j ∈ range n, (n.choose (j + 1) : R) * c (j + 1) * u (n - (j + 1))
 
-private theorem convolution_split {R : Type*} [Ring R] (c u : ℕ → R)
+theorem convolution_split {R : Type*} [Ring R] (c u : ℕ → R)
     (hc : c 0 = 1) (n : ℕ) :
     convolution c u n = tail c u n + u n := by
   unfold convolution tail
   rw [Finset.sum_range_succ']
   simp [hc]
 
-private theorem tail_congr {R : Type*} [Ring R] (c u v : ℕ → R) (n : ℕ)
+theorem tail_congr {R : Type*} [Ring R] (c u v : ℕ → R) (n : ℕ)
     (h : ∀ k < n, u k = v k) : tail c u n = tail c v n := by
   unfold tail
   apply Finset.sum_congr rfl
@@ -44,29 +44,22 @@ private theorem tail_congr {R : Type*} [Ring R] (c u v : ℕ → R) (n : ℕ)
     omega
   rw [h (n - (j + 1)) hk]
 
-private theorem C_zero : C 0 = 1 := by simp [C]
+theorem C_zero : C 0 = 1 := by simp [C]
 
-private theorem scaled_cos (j : ℕ) :
+theorem scaled_cos (j : ℕ) :
     (j.factorial : ℚ) * coeff j (rescale (2 : ℚ) (cos ℚ)) = (C j : ℚ) := by
   rw [coeff_rescale, cos, coeff_mk]
   by_cases hj : Even j
-  · obtain ⟨k, hk⟩ := even_iff_two_dvd.mp hj
-    have he : 2 * (j / 2) = j := by omega
-    have hp : (2 : ℚ) ^ j = (4 : ℚ) ^ (j / 2) := calc
-      (2 : ℚ) ^ j = 2 ^ (2 * (j / 2)) := congrArg (fun e : ℕ => (2 : ℚ) ^ e) he.symm
-      _ = 4 ^ (j / 2) := by rw [pow_mul]; norm_num
-    have hf : (j.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-    simp only [if_pos hj, Algebra.algebraMap_self_apply, C, Int.cast_pow, Int.cast_neg,
-      Int.cast_ofNat]
-    rw [hp]
-    calc
-      (j.factorial : ℚ) * (4 ^ (j / 2) * ((-1) ^ (j / 2) / j.factorial)) =
-          4 ^ (j / 2) * ((j.factorial : ℚ) * ((-1) ^ (j / 2) / j.factorial)) := by ring
-      _ = (-4) ^ (j / 2) := by
-        rw [mul_div_cancel₀ _ hf, ← mul_pow]; norm_num
+  · obtain ⟨k, rfl⟩ := hj
+    simp only [C, if_pos (show Even (k + k) from ⟨k, rfl⟩), show (k + k) / 2 = k by omega, Int.cast_pow,
+      Int.cast_neg, Int.cast_ofNat, Algebra.algebraMap_self_apply]
+    rw [← two_mul k, pow_mul]
+    norm_num
+    rw [show (-4 : ℚ) = 4 * (-1) by norm_num, mul_pow]
+    field_simp
   · simp [C, hj]
 
-private theorem egf_cancel :
+theorem egf_cancel :
     rescale (2 : ℚ) (cos ℚ) * egf = exp ℚ - 1 := by
   have hc : constantCoeff (rescale (2 : ℚ) (cos ℚ)) = 1 := by
     simpa only [Nat.factorial_zero, Nat.cast_one, one_mul, C_zero, Int.cast_one,
@@ -77,7 +70,7 @@ private theorem egf_cancel :
       ac_rfl
     _ = _ := by rw [PowerSeries.inv_mul_cancel _ (by rw [hc]; exact one_ne_zero), mul_one]
 
-private theorem scaled_exp_sub (n : ℕ) :
+theorem scaled_exp_sub (n : ℕ) :
     (n.factorial : ℚ) * coeff n (exp ℚ - 1) = (rhs n : ℚ) := by
   by_cases hn : n = 0
   · subst n
@@ -87,7 +80,7 @@ private theorem scaled_exp_sub (n : ℕ) :
       if_neg hn, sub_zero, rhs]
     exact mul_div_cancel₀ _ hf
 
-private theorem rational_recurrence (n : ℕ) :
+theorem rational_recurrence (n : ℕ) :
     convolution (fun j => (C j : ℚ)) a n = rhs n := by
   have h := congrArg (fun f : PowerSeries ℚ => (n.factorial : ℚ) * coeff n f) egf_cancel
   change (n.factorial : ℚ) * coeff n (rescale (2 : ℚ) (cos ℚ) * egf) =
@@ -108,19 +101,13 @@ private theorem rational_recurrence (n : ℕ) :
   rw [← scaled_cos j, a, ← hf]
   ring
 
-private theorem a_zero : a 0 = 0 := by
-  have h := rational_recurrence 0
-  have hc : (C 0 : ℚ) = 1 := by simp [C_zero]
-  rw [convolution_split (fun j => (C j : ℚ)) a hc 0] at h
-  simpa [tail, rhs] using h
-
-private theorem tail_cast_rat (u : ℕ → ℤ) (n : ℕ) :
+theorem tail_cast_rat (u : ℕ → ℤ) (n : ℕ) :
     (↑(tail (R := ℤ) C u n) : ℚ) = tail (fun j => (C j : ℚ)) (fun j => (u j : ℚ)) n := by
   change (Int.castRingHom ℚ) (tail C u n) = _
   simp only [tail, map_sum, map_mul, map_natCast]
   simp only [Int.coe_castRingHom]
 
-private theorem integral (n : ℕ) : ∃ z : ℤ, a n = (z : ℚ) := by
+theorem integral (n : ℕ) : ∃ z : ℤ, a n = (z : ℚ) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     classical
@@ -137,34 +124,34 @@ private theorem integral (n : ℕ) : ∃ z : ℤ, a n = (z : ℚ) := by
     rw [Int.cast_sub, hr, ← h]
     ring
 
-private noncomputable def A (n : ℕ) : ℤ := Classical.choose (integral n)
+noncomputable def A (n : ℕ) : ℤ := Classical.choose (integral n)
 
-private theorem a_eq (n : ℕ) : a n = (A n : ℚ) :=
+theorem a_eq (n : ℕ) : a n = (A n : ℚ) :=
   Classical.choose_spec (integral n)
 
-private theorem convolution_cast {R : Type*} [Ring R] (u : ℕ → ℤ) (n : ℕ) :
+theorem convolution_cast {R : Type*} [Ring R] (u : ℕ → ℤ) (n : ℕ) :
     (↑(convolution (R := ℤ) C u n) : R) =
       convolution (fun j => (C j : R)) (fun j => (u j : R)) n := by
   change (Int.castRingHom R) (convolution C u n) = _
   simp only [convolution, map_sum, map_mul, map_natCast]
   simp only [Int.coe_castRingHom]
 
-private theorem rhs_cast {R : Type*} [Ring R] (n : ℕ) :
+theorem rhs_cast {R : Type*} [Ring R] (n : ℕ) :
     ((rhs n : ℤ) : R) = rhs n := by
   by_cases hn : n = 0 <;> simp [rhs, hn]
 
-private theorem integral_recurrence (n : ℕ) : convolution C A n = rhs n := by
+theorem integral_recurrence (n : ℕ) : convolution C A n = rhs n := by
   apply (Int.cast_injective (α := ℚ))
   change (↑(convolution (R := ℤ) C A n) : ℚ) = ((rhs n : ℤ) : ℚ)
   have ha : a = (fun j => (A j : ℚ)) := funext a_eq
   rw [convolution_cast A n, rhs_cast n, ← ha]
   exact rational_recurrence n
 
-private theorem cast_recurrence {R : Type*} [Ring R] (n : ℕ) :
+theorem cast_recurrence {R : Type*} [Ring R] (n : ℕ) :
     convolution (fun j => (C j : R)) (fun j => (A j : R)) n = rhs n := by
   rw [← convolution_cast A n, integral_recurrence n, rhs_cast n]
 
-private theorem C_mod_four (j : ℕ) (hj : j ≠ 0) : (C j : ZMod 4) = 0 := by
+theorem C_mod_four (j : ℕ) (hj : j ≠ 0) : (C j : ZMod 4) = 0 := by
   by_cases he : Even j
   · obtain ⟨k, hk⟩ := even_iff_two_dvd.mp he
     have hp : j / 2 ≠ 0 := by omega
@@ -172,7 +159,7 @@ private theorem C_mod_four (j : ℕ) (hj : j ≠ 0) : (C j : ZMod 4) = 0 := by
     simp [C, he, hz, zero_pow hp]
   · simp [C, he]
 
-private theorem A_mod_four (n : ℕ) (hn : n ≠ 0) : (A n : ZMod 4) = 1 := by
+theorem A_mod_four (n : ℕ) (hn : n ≠ 0) : (A n : ZMod 4) = 1 := by
   have h := cast_recurrence (R := ZMod 4) n
   have hc : (C 0 : ZMod 4) = 1 := by simp [C_zero]
   rw [convolution_split (fun j => (C j : ZMod 4)) (fun j => (A j : ZMod 4)) hc n] at h
@@ -185,16 +172,16 @@ private theorem A_mod_four (n : ℕ) (hn : n ≠ 0) : (A n : ZMod 4) = 1 := by
     rw [C_mod_four (j + 1) (Nat.succ_ne_zero j), mul_zero, zero_mul]
   simpa [ht, rhs, hn] using h
 
-private theorem C_mod_five (j : ℕ) :
+theorem C_mod_five (j : ℕ) :
     2 * (C j : ZMod 5) = 1 + (-1 : ZMod 5) ^ j := by
   have h : (-4 : ZMod 5) = 1 := by decide
   by_cases hj : Even j
   · simp [C, hj, h, one_add_one_eq_two]
   · simp [C, hj, neg_one_pow_eq_ite]
 
-private def B (n : ℕ) : ZMod 5 := 2 * 2 ^ n - 2 * 4 ^ n
+def B (n : ℕ) : ZMod 5 := 2 * 2 ^ n - 2 * 4 ^ n
 
-private theorem binomial_pair (x : ZMod 5) (n : ℕ) :
+theorem binomial_pair (x : ZMod 5) (n : ℕ) :
     (∑ j ∈ range (n + 1), (n.choose j : ZMod 5) * (1 + (-1) ^ j) * x ^ (n - j)) =
       (1 + x) ^ n + (-1 + x) ^ n := by
   rw [add_pow (1 : ZMod 5) x n, add_pow (-1 : ZMod 5) x n, ← Finset.sum_add_distrib]
@@ -203,7 +190,7 @@ private theorem binomial_pair (x : ZMod 5) (n : ℕ) :
   rw [one_pow]
   ring
 
-private theorem B_recurrence (n : ℕ) :
+theorem B_recurrence (n : ℕ) :
     convolution (fun j => (C j : ZMod 5)) B n = rhs n := by
   calc
     convolution (fun j => (C j : ZMod 5)) B n =
@@ -217,18 +204,12 @@ private theorem B_recurrence (n : ℕ) :
       ring
     _ = _ := by
       rw [binomial_pair, binomial_pair]
-      have h12 : (1 + 2 : ZMod 5) = 3 := by decide
-      have h14 : (1 + 4 : ZMod 5) = 0 := by decide
-      have hm2 : (-1 + 2 : ZMod 5) = 1 := by decide
-      have hm4 : (-1 + 4 : ZMod 5) = 3 := by decide
-      simp only [h12, h14, hm2, hm4, one_pow]
+      change (3 : ZMod 5) ^ n + 1 ^ n - (0 ^ n + 3 ^ n) = rhs n
       by_cases hn : n = 0
-      · subst n
-        simp [rhs]
-      · rw [zero_pow hn, rhs, if_neg hn]
-        ring
+      · subst n; simp [rhs]
+      · simp [rhs, hn]
 
-private theorem A_mod_five (n : ℕ) : (A n : ZMod 5) = B n := by
+theorem A_mod_five (n : ℕ) : (A n : ZMod 5) = B n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     have ha := cast_recurrence (R := ZMod 5) n
@@ -239,37 +220,22 @@ private theorem A_mod_five (n : ℕ) : (A n : ZMod 5) = B n := by
     rw [convolution_split (fun j => (C j : ZMod 5)) B hc n] at hb
     exact add_left_cancel (ha.trans hb.symm)
 
-private theorem B_four_mul (n : ℕ) : B (4 * n) = 0 := by
+theorem B_four_mul (n : ℕ) : B (4 * n) = 0 := by
   have h2 : (2 : ZMod 5) ^ (4 : ℕ) = 1 := by decide
   have h4 : (4 : ZMod 5) ^ (4 : ℕ) = 1 := by decide
   simp only [B, pow_mul, h2, h4, one_pow, mul_one, sub_self]
 
-theorem congruences :
-    (∀ n : ℕ, 1 ≤ n → ∃ m : ℤ, a n = 4 * (m : ℚ) + 1) ∧
-      (∀ n : ℕ, 1 ≤ n → ∃ m : ℤ, a (4 * n) = 5 * (m : ℚ)) := by
-  constructor
-  · intro n hn
-    have hc : ((A n - 1 : ℤ) : ZMod 4) = 0 := by
-      rw [Int.cast_sub, Int.cast_one, A_mod_four n (by omega), sub_self]
-    obtain ⟨m, hm⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (A n - 1) 4).mp hc
-    refine ⟨m, ?_⟩
-    have hz : A n = 4 * m + 1 := by
-      change A n - 1 = 4 * m at hm
-      omega
-    rw [a_eq, hz]
-    push_cast
-    rfl
-  · intro n _
-    have hc : (A (4 * n) : ZMod 5) = 0 :=
-      (A_mod_five (4 * n)).trans (B_four_mul n)
-    obtain ⟨m, hm⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (A (4 * n)) 5).mp hc
-    refine ⟨m, ?_⟩
-    change A (4 * n) = 5 * m at hm
-    rw [a_eq, hm]
-    push_cast
-    rfl
-
 end A380056Proof
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a380056.main :=
-  A380056Proof.congruences
+open A380056Proof OMA.S_oeis_a380056 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a380056.main := by
+  constructor
+  · intro n hn
+    obtain ⟨m, hm⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (A n - 1) 4).mp
+      (by rw [Int.cast_sub, Int.cast_one, A_mod_four n (by omega), sub_self])
+    exact ⟨m, by
+      rw [a_eq, show A n = 4 * m + 1 by change A n - 1 = 4 * m at hm; omega]; push_cast; rfl⟩
+  · intro n _
+    obtain ⟨m, hm⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (A (4 * n)) 5).mp
+      ((A_mod_five (4 * n)).trans (B_four_mul n))
+    exact ⟨m, by change A (4 * n) = 5 * m at hm; rw [a_eq, hm]; push_cast; rfl⟩

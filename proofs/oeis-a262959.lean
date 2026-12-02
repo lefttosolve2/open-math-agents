@@ -1,12 +1,9 @@
 import OMAStatements.S_oeis_a262959
-
 namespace A262959
 
 private def disc (x y : ℕ) : ℕ :=
   8 * (9052 - x ^ 4 - y ^ 2) + 1
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 4000000 in
 private theorem nonsquare (x : Fin 10) (y : Fin 96) :
     x.val ^ 4 + y.val ^ 2 ≤ 9052 →
       (Nat.sqrt (disc x.val y.val)) ^ 2 ≠ disc x.val y.val := by
@@ -34,10 +31,7 @@ private theorem noRep :
     rw [hrem]
     nlinarith only [hdouble]
   have h := nonsquare ⟨x, hx⟩ ⟨y, hy⟩ hsum
-  change (Nat.sqrt (disc x y)) ^ 2 ≠ disc x y at h
-  rw [hsquare, Nat.sqrt_eq'] at h
-  exact h rfl
-
+  aesop
 end A262959
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a262959.main) := by
