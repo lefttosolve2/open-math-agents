@@ -37,6 +37,8 @@ leave a sum of nonnegative untwisted orders equal to zero at the point in questi
 noncomputable section
 
 open scoped Classical
+abbrev DC (R : Type*) [CommMonoidWithZero R] (n : ℕ) := DirichletCharacter R n
+
 namespace SelectedPrimeLandau
 
 open ArithmeticFunction DirichletCharacter Complex Set Filter MeasureTheory Metric ProbabilityTheory
@@ -46,45 +48,45 @@ section
 
 section Characters
 
-variable {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (d : ℕ) [Fact d.Prime]
+variable {N : ℕ} [NeZero N] (χ : DC ℂ N) (d : ℕ) [Fact d.Prime]
 
 /- ### Characters and `L`-functions -/
 
 /-- For a prime d, the Legendre symbol (·/d) as an integer-valued Dirichlet character modulo d; for
 d ≡ 3 mod 4 it is the character χ_K of K = ℚ(√−d). -/
-def chiK : DirichletCharacter ℤ d := quadraticChar (ZMod d)
+def chiK : DC ℤ d := quadraticChar (ZMod d)
 
-lemma chiK_eq_legendreSym (n : ℕ) : chiK d n = legendreSym d n := by simp [chiK, legendreSym]
+lemma chiK_eq (n : ℕ) : chiK d n = legendreSym d n := by simp [chiK, legendreSym]
 
 /-- The product of `χ`, a character modulo `N`, and the Legendre symbol `(·/d)`, as a character
 modulo `N * d`. -/
-def quadTwist : DirichletCharacter ℂ (N * d) :=
+def tw : DC ℂ (N * d) :=
   χ.changeLevel (dvd_mul_right N d) * .changeLevel (dvd_mul_left d N) ((chiK d).ringHomComp (Int.castRingHom ℂ))
 
 /-- The entire function equal to L(s, χ) if χ is not principal, and to the continuation of
 (s − 1)L(s, χ) if χ is principal. -/
-def entireL : ℂ → ℂ := if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ N else χ.LFunction
+def eL : ℂ → ℂ := if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ N else χ.LFunction
 
 end Characters
 
-variable {N : ℕ} (χ : DirichletCharacter ℂ N) (d : ℕ) [Fact d.Prime]
+variable {N : ℕ} (χ : DC ℂ N) (d : ℕ) [Fact d.Prime]
 
 /- ### The quadratic twist of a character -/
 
 /-- The twist of `χ` by the Legendre symbol takes the value `χ(n) (n/d)` at an integer `n`. -/
-lemma quadTwist_apply (n : ℤ) : quadTwist χ d n = χ n * legendreSym d n := by
+lemma tw_apply (n : ℤ) : tw χ d n = χ n * legendreSym d n := by
   -- Both sides vanish unless `n` is prime to `N` and to `d`; then the change of level keeps values.
   rw [show (legendreSym d n : ℂ) = (chiK d).ringHomComp (Int.castRingHom ℂ) n from rfl]
   by_cases h_cop : IsCoprime n (N * d : ℕ)
-  · rw [quadTwist, MulChar.mul_apply, changeLevel_eq_cast_of_dvd' _ _ h_cop,
+  · rw [tw, MulChar.mul_apply, changeLevel_eq_cast_of_dvd' _ _ h_cop,
       changeLevel_eq_cast_of_dvd' _ _ h_cop]
-  · rw [(apply_eq_zero_iff (quadTwist χ d) n).2 h_cop, zero_eq_mul, apply_eq_zero_iff,
+  · rw [(apply_eq_zero_iff (tw χ d) n).2 h_cop, zero_eq_mul, apply_eq_zero_iff,
       apply_eq_zero_iff]
     rwa [Nat.cast_mul, IsCoprime.mul_right_iff, not_and_or] at h_cop
 
 /-- For a Dirichlet character `χ` mod `N` and an odd prime `d` coprime to `N`, the twist of `χ` by
 the Legendre symbol `(·/d)`, a character mod `N * d`, is not principal. -/
-lemma quadTwist_ne_one (hd : d ≠ 2) (hN : N.Coprime d) : quadTwist χ d ≠ 1 := by
+lemma tw_ne_one (hd : d ≠ 2) (hN : N.Coprime d) : tw χ d ≠ 1 := by
   -- Take a non-residue `a` mod `d`, and `n` with `n ≡ 1` mod `N` and `n ≡ a` mod `d`. The twist is
   -- `-1` at `n`, while a value `x` of the trivial character satisfies `x * x = x`.
   intro h_one
@@ -92,9 +94,9 @@ lemma quadTwist_ne_one (hd : d ≠ 2) (hN : N.Coprime d) : quadTwist χ d ≠ 1 
   obtain ⟨n, (hn_N : n ≡ 1 [MOD N]), (hn_d : n ≡ a.val [MOD d])⟩ := chineseRemainder hN 1 a.val
   have hn_one : (n : ZMod N) = 1 := by simpa [← ZMod.natCast_eq_natCast_iff] using hn_N
   have hn_a : (n : ZMod d) = a := by simpa [← ZMod.natCast_eq_natCast_iff] using hn_d
-  have h_val : quadTwist χ d n = -1 := by
-    simpa [hn_one, legendreSym, hn_a, ha] using quadTwist_apply χ d n
-  have h_sq : quadTwist χ d n * quadTwist χ d n = quadTwist χ d n := by
+  have h_val : tw χ d n = -1 := by
+    simpa [hn_one, legendreSym, hn_a, ha] using tw_apply χ d n
+  have h_sq : tw χ d n * tw χ d n = tw χ d n := by
     simp [← MulChar.mul_apply, h_one]
   norm_num [h_val] at h_sq
 
@@ -120,7 +122,7 @@ variable {E : ℝ → ℝ} [NeZero N] {s : ℂ}
 
 /-- If `E` is measurable and `|E v| ≤ C e^v` for `v ≥ 0`, the transform
 `∫₀^∞ E(v) e^{(1-s)v} dv` converges for `re s > 2`. -/
-lemma integrableOn_laplace_of_abs_le {C : ℝ} (hE : Measurable E)
+lemma laplace_int {C : ℝ} (hE : Measurable E)
     (hE_growth : ∀ v ≥ (0 : ℝ), |E v| ≤ C * Real.exp v) (hs : 2 < s.re) :
     IntegrableOn (fun v : ℝ ↦ E v * Complex.exp ((1 - s) * v)) (Ioi 0) := by
   -- The integrand is bounded by `C * exp ((2 - re s) * v)`, whose exponent is negative.
@@ -152,15 +154,15 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
 
 /- ### The logarithmic derivative of a Dirichlet L-function -/
 
-lemma analyticAt_entireL (s : ℂ) : AnalyticAt ℂ (entireL χ) s := by
+lemma an_eL (s : ℂ) : AnalyticAt ℂ (eL χ) s := by
   refine Differentiable.analyticAt ?_ s
-  rw [entireL]
+  rw [eL]
   split_ifs with hχ
   exacts [differentiable_LFunctionTrivChar₁ N, differentiable_LFunction hχ]
 
-/-- `entireL χ` has no zero in `re s ≥ 1`. -/
-lemma entireL_ne_zero (hs : 1 ≤ s.re) : entireL χ s ≠ 0 := by
-  rw [entireL]
+/-- `eL χ` has no zero in `re s ≥ 1`. -/
+lemma eL_zero (hs : 1 ≤ s.re) : eL χ s ≠ 0 := by
+  rw [eL]
   split_ifs with hχ
   · obtain rfl | hs_ne := eq_or_ne s 1
     · exact LFunctionTrivChar₁_apply_one_ne_zero N
@@ -169,20 +171,20 @@ lemma entireL_ne_zero (hs : 1 ≤ s.re) : entireL χ s ≠ 0 := by
   · exact LFunction_ne_zero_of_one_le_re χ (.inl hχ) hs
 
 /-- For `re s > 1`, the series `∑ χ(n) Λ(n) n^{-s}` has the sum `-L'/L(s, χ)`, written through
-`entireL χ`, which is `L(s, χ)`, or `(s - 1) L(s, χ)` for principal `χ`. The term `1 / (s - 1)` is
+`eL χ`, which is `L(s, χ)`, or `(s - 1) L(s, χ)` for principal `χ`. The term `1 / (s - 1)` is
 present only for `χ = 1`. -/
-lemma LSeriesHasSum_mul_vonMangoldt (hs : 1 < s.re) :
+lemma LSeries_vM (hs : 1 < s.re) :
     LSeriesHasSum (fun n : ℕ ↦ χ n * Λ n) s
-      ((if χ = 1 then 1 else 0) / (s - 1) - logDeriv (entireL χ) s) := by
+      ((if χ = 1 then 1 else 0) / (s - 1) - logDeriv (eL χ) s) := by
   refine LSeriesHasSum_iff.2 ⟨χ.LSeriesSummable_twist_vonMangoldt hs, ?_⟩
-  -- The series is `-L' / L`; for `χ = 1` the factor `s - 1` of `entireL` adds `1 / (s - 1)` to the
+  -- The series is `-L' / L`; for `χ = 1` the factor `s - 1` of `eL` adds `1 / (s - 1)` to the
   -- logarithmic derivative.
   have hs_ne : s ≠ 1 := ne_of_apply_ne re hs.ne'
   have h_series : LSeries (fun n : ℕ ↦ χ n * Λ n) s = -deriv χ.LFunction s / χ.LFunction s := by
     rw [χ.deriv_LFunction_eq_deriv_LSeries hs, χ.LFunction_eq_LSeries hs]
     exact χ.LSeries_twist_vonMangoldt_eq hs
   have hL_ne : χ.LFunction s ≠ 0 := χ.LFunction_ne_zero_of_one_le_re (.inr hs_ne) hs.le
-  rw [h_series, entireL, logDeriv_apply]
+  rw [h_series, eL, logDeriv_apply]
   obtain rfl | hχ := eq_or_ne χ 1
   · rw [if_pos rfl, if_pos rfl, deriv_LFunctionTrivChar₁_apply_of_ne_one N hs_ne,
       LFunctionTrivChar₁, Function.update_of_ne hs_ne, LFunctionTrivChar]
@@ -195,27 +197,27 @@ lemma tendsto_sub_mul_of_continuousAt {f : ℂ → ℂ} (hf : ContinuousAt f s) 
     Tendsto (fun z : ℂ ↦ (z - s) * f z) (𝓝[≠] s) (𝓝 0) := by
   simpa using ((tendsto_id.sub_const s).mul hf).mono_left nhdsWithin_le_nhds
 
-lemma analyticOrderAt_entireL_ne_top (s : ℂ) : analyticOrderAt (entireL χ) s ≠ ⊤ := by
-  -- An entire function of infinite order at a point is zero, but `entireL χ 1 ≠ 0`.
-  exact fun h_top ↦ entireL_ne_zero χ le_rfl
-    (congrFun ((analyticOrderAt_eq_top_iff_eq_zero s (analyticAt_entireL χ)).1 h_top) 1)
+lemma analyticOrderAt_entireL_ne_top (s : ℂ) : analyticOrderAt (eL χ) s ≠ ⊤ := by
+  -- An entire function of infinite order at a point is zero, but `eL χ 1 ≠ 0`.
+  exact fun h_top ↦ eL_zero χ le_rfl
+    (congrFun ((analyticOrderAt_eq_top_iff_eq_zero s (an_eL χ)).1 h_top) 1)
 
-lemma analyticOrderNatAt_entireL_eq_zero_iff (s : ℂ) :
-    analyticOrderNatAt (entireL χ) s = 0 ↔ entireL χ s ≠ 0 := by
-  rw [← (analyticAt_entireL χ s).analyticOrderAt_eq_zero,
+lemma ord_eq_zero (s : ℂ) :
+    analyticOrderNatAt (eL χ) s = 0 ↔ eL χ s ≠ 0 := by
+  rw [← (an_eL χ s).analyticOrderAt_eq_zero,
     ← Nat.cast_analyticOrderNatAt (analyticOrderAt_entireL_ne_top χ s), Nat.cast_eq_zero]
 
-/-- The logarithmic derivative of `entireL χ`, which is `L(s, χ)`, or `(s - 1) L(s, χ)` for
+/-- The logarithmic derivative of `eL χ`, which is `L(s, χ)`, or `(s - 1) L(s, χ)` for
 principal `χ`, has at most a simple pole at `s`. Its residue is the order of vanishing of
-`entireL χ` at `s`. -/
-lemma tendsto_sub_mul_logDeriv_entireL_analyticOrderNatAt (s : ℂ) :
-    Tendsto (fun z : ℂ ↦ (z - s) * logDeriv (entireL χ) z) (𝓝[≠] s)
-      (𝓝 (analyticOrderNatAt (entireL χ) s : ℂ)) := by
-  -- Near `s` the function `entireL χ` is `(z - s) ^ n • g z` with `g s ≠ 0`.
-  set n : ℕ := analyticOrderNatAt (entireL χ) s
+`eL χ` at `s`. -/
+lemma tendsto_ld (s : ℂ) :
+    Tendsto (fun z : ℂ ↦ (z - s) * logDeriv (eL χ) z) (𝓝[≠] s)
+      (𝓝 (analyticOrderNatAt (eL χ) s : ℂ)) := by
+  -- Near `s` the function `eL χ` is `(z - s) ^ n • g z` with `g s ≠ 0`.
+  set n : ℕ := analyticOrderNatAt (eL χ) s
   obtain ⟨g, hg, hg_ne, h_eq⟩ :
-      ∃ g : ℂ → ℂ, AnalyticAt ℂ g s ∧ g s ≠ 0 ∧ entireL χ =ᶠ[𝓝 s] fun z ↦ (z - s) ^ n • g z :=
-    (analyticAt_entireL χ s).analyticOrderAt_ne_top.1 (analyticOrderAt_entireL_ne_top χ s)
+      ∃ g : ℂ → ℂ, AnalyticAt ℂ g s ∧ g s ≠ 0 ∧ eL χ =ᶠ[𝓝 s] fun z ↦ (z - s) ^ n • g z :=
+    (an_eL χ s).analyticOrderAt_ne_top.1 (analyticOrderAt_entireL_ne_top χ s)
   -- The logarithmic derivative is `n / (z - s) + g' / g`, and `g' / g` is continuous at `s`.
   have h_lim : Tendsto (fun z : ℂ ↦ n + (z - s) * logDeriv g z) (𝓝[≠] s) (𝓝 (n : ℂ)) := by
     have h_cont : ContinuousAt (logDeriv g) s := (hg.deriv.div hg hg_ne).continuousAt
@@ -227,7 +229,7 @@ lemma tendsto_sub_mul_logDeriv_entireL_analyticOrderNatAt (s : ℂ) :
     with z hz_deriv hz hgz hg_an (hzs : z ≠ s)
   symm
   calc
-    (z - s) * logDeriv (entireL χ) z = (z - s) * logDeriv (fun w : ℂ ↦ (w - s) ^ n * g w) z := by
+    (z - s) * logDeriv (eL χ) z = (z - s) * logDeriv (fun w : ℂ ↦ (w - s) ^ n * g w) z := by
       simp only [logDeriv_apply, hz, hz_deriv, smul_eq_mul]
     _ = (z - s) * (n / (z - s) + logDeriv g z) := by
       have h_mul : logDeriv (fun w : ℂ ↦ (w - s) ^ n * g w) z =
@@ -251,7 +253,7 @@ open ArithmeticFunction DirichletCharacter Complex Set Filter MeasureTheory Metr
 
 variable {E : ℝ → ℝ}
 
-lemma mem_integrableExpSet_of_summable_taylor {μ : Measure ℝ} {X : ℝ → ℝ} (hX : Measurable X)
+lemma mem_ies {μ : Measure ℝ} {X : ℝ → ℝ} (hX : Measurable X)
     (hX_nonpos : ∀ y : ℝ, X y ≤ 0) {z σ : ℝ} (hz : z ∈ interior (integrableExpSet X μ)) {g : ℂ → ℂ}
     (hg_eq : g =ᶠ[𝓝 (z : ℂ)] complexMGF X μ) (hσ_le : σ ≤ z)
     (hg : Summable fun k : ℕ ↦ (k ! : ℂ)⁻¹ • (σ - z : ℂ) ^ k • iteratedDeriv k g z) :
@@ -308,7 +310,7 @@ lemma exists_mul_exp_le {C β : ℝ} (hE_growth : ∀ v ≥ (0 : ℝ), |E v| ≤
 /-- Let `E` be measurable with `|E v| ≤ C e^v` for `v ≥ 0`, and let `β > 0`. If `E v ≤ e^{(β-1)v}`
 for large `v`, then there are a measure `μ` and a real `K` such that, for `re s > β + 2`, the
 integral `∫ e^{-s|v|} ∂μ` converges to `K / (s - β) - ∫₀^∞ E(v) e^{(1-s)v} dv`. -/
-lemma exists_measure_laplace_eq {C β : ℝ} (hE : Measurable E)
+lemma measure_eq {C β : ℝ} (hE : Measurable E)
     (hE_growth : ∀ v ≥ (0 : ℝ), |E v| ≤ C * Real.exp v) (hβ : 0 < β)
     (hE_le : ∀ᶠ v : ℝ in atTop, E v ≤ Real.exp ((β - 1) * v)) :
     ∃ (μ : Measure ℝ) (K : ℝ), ∀ s : ℂ, β + 2 < s.re →
@@ -323,7 +325,7 @@ lemma exists_measure_laplace_eq {C β : ℝ} (hE : Measurable E)
   have hsβ : (β - s).re < 0 := by grind [sub_re, ofReal_re]
   have int_exp : Integrable (fun v : ℝ ↦ K * cexp ((β - s) * v)) (volume.restrict (Ioi 0)) :=
     (integrableOn_exp_mul_complex_Ioi hsβ 0).const_mul K
-  have int_E := integrableOn_laplace_of_abs_le hE hE_growth (s := s) (by linarith)
+  have int_E := laplace_int hE hE_growth (s := s) (by linarith)
   have integrand_eq :
       (fun v : ℝ ↦ K * cexp ((β - s) * v) - E v * cexp ((1 - s) * v)) =ᵐ[volume.restrict (Ioi 0)]
         fun v : ℝ ↦ (density v).toNNReal • cexp (s * (-|v| : ℝ)) := by
@@ -364,7 +366,7 @@ lemma eventuallyEq_of_eq_far_right {f g : ℂ → ℂ} {a b : ℝ} (hf : Meromor
 `s ↦ ∫ exp (s X) ∂μ` converge to the right of `a`. If it agrees near the real points `x > a` close
 to `a` with a function `g` that is analytic at `a`, then it converges on a larger half-line. So it
 is not analytic at its abscissa of convergence. -/
-lemma exists_Ioi_subset_integrableExpSet_of_analyticAt {μ : Measure ℝ} {X : ℝ → ℝ}
+lemma Ioi_of_an {μ : Measure ℝ} {X : ℝ → ℝ}
     (hX : Measurable X) (hX_nonpos : ∀ y : ℝ, X y ≤ 0) {a : ℝ}
     (ha : Ioi a ⊆ interior (integrableExpSet X μ)) {g : ℂ → ℂ} (hg : AnalyticAt ℂ g a)
     (hg_eq : ∀ᶠ x : ℝ in 𝓝[>] a, g =ᶠ[𝓝 (x : ℂ)] complexMGF X μ) :
@@ -377,7 +379,7 @@ lemma exists_Ioi_subset_integrableExpSet_of_analyticAt {μ : Measure ℝ} {X : �
   obtain hσa | haσ := le_or_gt σ a
   · have hza : dist (z : ℂ) a < ε / 2 := by grind [isometry_ofReal.dist_eq, Real.dist_eq]
     have hσz : dist (σ : ℂ) z < ε / 2 := by grind [isometry_ofReal.dist_eq, Real.dist_eq]
-    exact mem_integrableExpSet_of_summable_taylor hX hX_nonpos (ha haz) hgz (hσa.trans haz.le)
+    exact mem_ies hX hX_nonpos (ha haz) hgz (hσa.trans haz.le)
       (hasSum_taylorSeries_on_ball (hg_ball.mono (ball_half_subset _ hza)).differentiableOn
         (mem_ball.2 hσz)).summable
   · exact interior_subset (ha haσ)
@@ -386,7 +388,7 @@ lemma exists_Ioi_subset_integrableExpSet_of_analyticAt {μ : Measure ℝ} {X : �
 to the right of `a`. Let `Ψ` be meromorphic at `a`, equal to it on a punctured neighbourhood of
 every real `x > a`, and with at most a simple pole at `a`: `(z - a) Ψ z → c` with `re c ≤ 0`. Then
 the moment generating function converges on a larger half-line. -/
-lemma exists_Ioi_subset_integrableExpSet {μ : Measure ℝ} {X : ℝ → ℝ} (hX : Measurable X)
+lemma Ioi_sub {μ : Measure ℝ} {X : ℝ → ℝ} (hX : Measurable X)
     (hX_nonpos : ∀ y : ℝ, X y ≤ 0) {a : ℝ} (ha : Ioi a ⊆ interior (integrableExpSet X μ))
     {Ψ : ℂ → ℂ} (hΨ : MeromorphicAt Ψ a)
     (hΨ_eq : ∀ x : ℝ, a < x → Ψ =ᶠ[𝓝[≠] (x : ℂ)] complexMGF X μ) {c : ℂ} (hc : c.re ≤ 0)
@@ -410,7 +412,7 @@ lemma exists_Ioi_subset_integrableExpSet {μ : Measure ℝ} {X : ℝ → ℝ} (h
   let G (z : ℂ) : ℂ := (z - a) * Ψ z
   obtain ⟨p, hp⟩ : AnalyticAt ℂ G a :=
     MeromorphicAt.analyticAt (by fun_prop) (by simpa [continuousAt_iff_punctured_nhds, G])
-  refine exists_Ioi_subset_integrableExpSet_of_analyticAt hX hX_nonpos ha
+  refine Ioi_of_an hX hX_nonpos ha
     hp.has_fpower_series_dslope_fslope.analyticAt ?_
   filter_upwards [eq_near, self_mem_nhdsWithin] with x hΨx (hx : a < x) using
     ((eqOn_dslope_sub_smul Ψ a).eventuallyEq_of_mem
@@ -432,7 +434,7 @@ lemma IsPolar.landau {r : ℂ → ℂ} (h : IsPolar E r) {β : ℝ} (hβ : 0 < �
   obtain ⟨μ, K, hμ⟩ : ∃ (μ : Measure ℝ) (K : ℝ), ∀ s : ℂ, β + 2 < s.re →
       s.re ∈ integrableExpSet (fun v : ℝ ↦ -|v|) μ ∧ complexMGF (fun v : ℝ ↦ -|v|) μ s =
         K / (s - β) - ∫ v : ℝ in Ioi 0, E v * cexp ((1 - s) * v) :=
-    exists_measure_laplace_eq hE hE_growth hβ hE_le
+    measure_eq hE hE_growth hβ hE_le
   -- `S` is the set of real points where `F` converges.
   let S : Set ℝ := integrableExpSet (fun v ↦ -|v|) μ
   let F : ℂ → ℂ := complexMGF (fun v ↦ -|v|) μ
@@ -457,7 +459,7 @@ lemma IsPolar.landau {r : ℂ → ℂ} (h : IsPolar E r) {β : ℝ} (hβ : 0 < �
       (tendsto_sub_mul_of_continuousAt (F_analytic hρ).continuousAt)
   · have res_nonpos : (-r a).re ≤ 0 := by simpa using hr a hβa
     obtain ⟨b, hba, hb⟩ : ∃ b : ℝ, b < a ∧ Ioi b ⊆ S :=
-      exists_Ioi_subset_integrableExpSet (by fun_prop) (by simp) Ioi_subset (Ψ := Ψ) (by fun_prop)
+      Ioi_sub (by fun_prop) (by simp) Ioi_subset (Ψ := Ψ) (by fun_prop)
         (fun x hx ↦ Ψ_eq hx) res_nonpos (Ψ_res a hβa)
     -- By the choice of `a`, some `σ ∉ S` lies to the right of `β` and `b`.
     obtain ⟨σ, hσ, hσ_gt, -⟩ : ∃ σ ∈ insert β Sᶜ, max β b < σ ∧ σ ≤ a :=
@@ -479,69 +481,69 @@ variable (d : ℕ) [Fact d.Prime] (q : ℕ)
 
 /-- The weight `λ(n) = Λ(n) (1 - χ_K(n))` for `n ≡ 1` mod `q`, and `0` for other `n`. Here `Λ` is
 the von Mangoldt function and `χ_K = chiK d` is the Legendre symbol `(·/d)`. -/
-def lambdaClass (n : ℕ) : ℝ := residueClass (1 : ZMod q) n * (1 - chiK d n)
+def lam (n : ℕ) : ℝ := residueClass (1 : ZMod q) n * (1 - chiK d n)
 
-/-- The sum `y ^ (-r) ∑_{1 ≤ n ≤ y} λ(n) n ^ (r - 1)` with `λ = lambdaClass d q`, used for
+/-- The sum `y ^ (-r) ∑_{1 ≤ n ≤ y} λ(n) n ^ (r - 1)` with `λ = lam d q`, used for
 `r = 0` and `r = 1`. -/
-def lambdaSum (r : ℕ) (y : ℝ) : ℝ :=
-  (∑ n ∈ Icc 1 ⌊y⌋₊, lambdaClass d q n / n * n ^ r) / y ^ r
+def lsm (r : ℕ) (y : ℝ) : ℝ :=
+  (∑ n ∈ Icc 1 ⌊y⌋₊, lam d q n / n * n ^ r) / y ^ r
 
 /-- The function `G_q` with `φ(q) G_q = (L_q^K)' / L_q^K - L_q' / L_q - 1` away from the zeros of
-`L_q` and `L_q^K`, which are the products of the `entireL ψ` and of the `entireL (quadTwist ψ d)`
+`L_q` and `L_q^K`, which are the products of the `eL ψ` and of the `eL (tw ψ d)`
 over all characters `ψ` mod `q`. For odd `d` prime to `q` and `re s > 1` it is
 `∑ λ(n) n ^ (-s) - s / (φ(q) (s - 1))`. -/
-def logDerivMean [NeZero q] (s : ℂ) : ℂ :=
-  (∑ ψ : DirichletCharacter ℂ q,
-    (logDeriv (entireL (quadTwist ψ d)) s - logDeriv (entireL ψ) s) - 1) / φ q
+def Gq [NeZero q] (s : ℂ) : ℂ :=
+  (∑ ψ : DC ℂ q,
+    (logDeriv (eL (tw ψ d)) s - logDeriv (eL ψ) s) - 1) / φ q
 
 /-- The remainder `R_q(x) = ∑_{n ≤ x} λ(n) (1/n - 1/x) - log x / φ(q) - c_q`, with
-`λ = lambdaClass d q` and `c_q = re G_q(1)`, where `G_q = logDerivMean d q`. -/
-def primeError [NeZero q] (x : ℝ) : ℝ :=
-  lambdaSum d q 0 x - lambdaSum d q 1 x - x.log / φ q - re (logDerivMean d q 1)
+`λ = lam d q` and `c_q = re G_q(1)`, where `G_q = Gq d q`. -/
+def rq [NeZero q] (x : ℝ) : ℝ :=
+  lsm d q 0 x - lsm d q 1 x - x.log / φ q - re (Gq d q 1)
 
 /-- For a prime `d`, the Legendre symbol `chiK d n = (n/d)` takes the values `0`, `1` and `-1`, so
 `0 ≤ 1 - (n/d) ≤ 2`. -/
-lemma one_sub_chiK_mem_Icc (n : ℕ) : 1 - (chiK d n : ℝ) ∈ Set.Icc (0 : ℝ) 2 := by
+lemma one_sub_chiK (n : ℕ) : 1 - (chiK d n : ℝ) ∈ Set.Icc (0 : ℝ) 2 := by
   obtain h_val | h_val | h_val :
       legendreSym d n = 0 ∨ legendreSym d n = 1 ∨ legendreSym d n = -1 :=
     quadraticChar_isQuadratic (ZMod d) ((n : ℤ) : ZMod d) <;>
-    norm_num [chiK_eq_legendreSym, h_val]
+    norm_num [chiK_eq, h_val]
 
-lemma lambdaClass_nonneg (n : ℕ) : 0 ≤ lambdaClass d q n :=
-  mul_nonneg (residueClass_nonneg 1 n) (one_sub_chiK_mem_Icc d n).1
+lemma lam_nonneg (n : ℕ) : 0 ≤ lam d q n :=
+  mul_nonneg (residueClass_nonneg 1 n) (one_sub_chiK d n).1
 
 variable {d q} in
-/-- For a prime `d` and any `q : ℕ`, the weight `lambdaClass d q n`, which is
+/-- For a prime `d` and any `q : ℕ`, the weight `lam d q n`, which is
 `Λ(n) (1 - (n/d))` for `n ≡ 1` mod `q` and `0` otherwise, is at most `2 Λ(n)`, where
 `Λ = vonMangoldt`. -/
-lemma lambdaClass_le_two_mul_vonMangoldt (n : ℕ) :
-    lambdaClass d q n ≤ 2 * vonMangoldt n := by
-  obtain ⟨h_chi_nonneg, h_chi_le⟩ := one_sub_chiK_mem_Icc d n
-  rw [lambdaClass, mul_comm 2]
+lemma lam_le_vM (n : ℕ) :
+    lam d q n ≤ 2 * vonMangoldt n := by
+  obtain ⟨h_chi_nonneg, h_chi_le⟩ := one_sub_chiK d n
+  rw [lam, mul_comm 2]
   exact mul_le_mul (residueClass_le 1 n) h_chi_le h_chi_nonneg vonMangoldt_nonneg
 
-lemma lambdaClass_le_two_mul (n : ℕ) : lambdaClass d q n ≤ 2 * n :=
+lemma lam_le_two (n : ℕ) : lam d q n ≤ 2 * n :=
   calc
-    lambdaClass d q n ≤ 2 * vonMangoldt n := lambdaClass_le_two_mul_vonMangoldt n
+    lam d q n ≤ 2 * vonMangoldt n := lam_le_vM n
     _ ≤ 2 * Real.log n := mul_le_mul_of_nonneg_left vonMangoldt_le_log zero_le_two
     _ ≤ 2 * n := mul_le_mul_of_nonneg_left (Real.log_le_self n.cast_nonneg) zero_le_two
 
 /-- Growth of the partial sums. Let `d` be a prime, `q` any natural number, and
-`λ = lambdaClass d q` the weight `Λ(n) (1 - (n/d))` on `n ≡ 1` mod `q` and `0` elsewhere,
-with `(·/d)` the Legendre symbol. For every `r : ℕ` and real `v`, the sum `lambdaSum d q r y = y ^
+`λ = lam d q` the weight `Λ(n) (1 - (n/d))` on `n ≡ 1` mod `q` and `0` elsewhere,
+with `(·/d)` the Legendre symbol. For every `r : ℕ` and real `v`, the sum `lsm d q r y = y ^
 (-r) ∑_{1 ≤ n ≤ y} λ(n) n ^ (r - 1)` at `y = e ^ v` has absolute value at most `2 e ^ v`. -/
-lemma abs_lambdaSum_exp_le (r : ℕ) (v : ℝ) : |lambdaSum d q r (rexp v)| ≤ 2 * rexp v := by
+lemma abs_lsm (r : ℕ) (v : ℝ) : |lsm d q r (rexp v)| ≤ 2 * rexp v := by
   -- There are at most `exp v` terms, each at most `2 * exp v ^ r` since `0 ≤ λ(n) ≤ 2 n`.
   have h_term (n : ℕ) (hn : n ∈ Icc 1 ⌊rexp v⌋₊) :
-      |lambdaClass d q n / n * n ^ r| ≤ 2 * rexp v ^ r := by
+      |lam d q n / n * n ^ r| ≤ 2 * rexp v ^ r := by
     have hn_le : (n : ℝ) ≤ rexp v := (le_floor_iff (exp_nonneg v)).1 (mem_Icc.1 hn).2
-    have h_div : lambdaClass d q n / n ≤ 2 :=
-      div_le_of_le_mul₀ n.cast_nonneg zero_le_two (lambdaClass_le_two_mul d q n)
-    rw [abs_mul, abs_div, abs_pow, Nat.abs_cast, abs_of_nonneg (lambdaClass_nonneg d q n)]
+    have h_div : lam d q n / n ≤ 2 :=
+      div_le_of_le_mul₀ n.cast_nonneg zero_le_two (lam_le_two d q n)
+    rw [abs_mul, abs_div, abs_pow, Nat.abs_cast, abs_of_nonneg (lam_nonneg d q n)]
     gcongr
-  rw [lambdaSum, abs_div, abs_pow, Real.abs_exp, div_le_iff₀ (by positivity), mul_assoc,
+  rw [lsm, abs_div, abs_pow, Real.abs_exp, div_le_iff₀ (by positivity), mul_assoc,
     mul_left_comm]
-  calc |∑ n ∈ Icc 1 ⌊rexp v⌋₊, lambdaClass d q n / n * n ^ r|
+  calc |∑ n ∈ Icc 1 ⌊rexp v⌋₊, lam d q n / n * n ^ r|
       ≤ ∑ _n ∈ Icc 1 ⌊rexp v⌋₊, 2 * rexp v ^ r :=
         (abs_sum_le_sum_abs _ _).trans (sum_le_sum h_term)
     _ = ⌊rexp v⌋₊ * (2 * rexp v ^ r) := by simp
@@ -550,32 +552,32 @@ lemma abs_lambdaSum_exp_le (r : ℕ) (v : ℝ) : |lambdaSum d q r (rexp v)| ≤ 
 
 variable [NeZero q]
 
-/-- The function `G_q = logDerivMean d q` is analytic in `re s ≥ 1`, where no `entireL χ`
+/-- The function `G_q = Gq d q` is analytic in `re s ≥ 1`, where no `eL χ`
 vanishes. -/
-lemma analyticAt_logDerivMean_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
-    AnalyticAt ℂ (logDerivMean d q) s := by
-  have hlog {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
-      AnalyticAt ℂ (logDeriv (entireL χ)) s :=
-    (analyticAt_entireL χ s).deriv.div (analyticAt_entireL χ s) (entireL_ne_zero χ hs)
-  unfold logDerivMean
-  exact ((univ.analyticAt_fun_sum fun χ _ ↦ (hlog (quadTwist χ d)).sub (hlog χ)).sub
+lemma an_Gq {s : ℂ} (hs : 1 ≤ s.re) :
+    AnalyticAt ℂ (Gq d q) s := by
+  have hlog {N : ℕ} [NeZero N] (χ : DC ℂ N) :
+      AnalyticAt ℂ (logDeriv (eL χ)) s :=
+    (an_eL χ s).deriv.div (an_eL χ s) (eL_zero χ hs)
+  unfold Gq
+  exact ((univ.analyticAt_fun_sum fun χ _ ↦ (hlog (tw χ d)).sub (hlog χ)).sub
     analyticAt_const).div analyticAt_const (Nat.cast_ne_zero.mpr (NeZero.ne (φ q)))
 
 /-- Growth of the remainder: for a prime `d`, `q ≥ 1` and `v ≥ 0`,
 `|R_q(e ^ v)| ≤ (|re G_q(1)| + 5) e ^ v`. -/
 lemma abs_primeError_exp_le {v : ℝ} (hv : 0 ≤ v) :
-    |primeError d q (rexp v)| ≤ (|re (logDerivMean d q 1)| + 5) * rexp v := by
+    |rq d q (rexp v)| ≤ (|re (Gq d q 1)| + 5) * rexp v := by
   have h_log : |v / φ q| ≤ rexp v := by
     rw [abs_of_nonneg (by positivity)]
     linarith [div_le_self hv (mod_cast NeZero.one_le : (1 : ℝ) ≤ φ q), add_one_le_exp v]
-  set c : ℝ := re (logDerivMean d q 1) with hc
+  set c : ℝ := re (Gq d q 1) with hc
   calc
-    |primeError d q (rexp v)|
-        ≤ |lambdaSum d q 0 (rexp v)| + |lambdaSum d q 1 (rexp v)| + |v / φ q| + |c| := by
-      grw [primeError, Real.log_exp, ← hc, abs_sub, abs_sub, abs_sub]
+    |rq d q (rexp v)|
+        ≤ |lsm d q 0 (rexp v)| + |lsm d q 1 (rexp v)| + |v / φ q| + |c| := by
+      grw [rq, Real.log_exp, ← hc, abs_sub, abs_sub, abs_sub]
     _ ≤ 2 * rexp v + 2 * rexp v + rexp v + |c| * rexp v := by
       gcongr
-      exacts [abs_lambdaSum_exp_le d q 0 v, abs_lambdaSum_exp_le d q 1 v,
+      exacts [abs_lsm d q 0 v, abs_lsm d q 1 v,
         le_mul_of_one_le_right (abs_nonneg c) (one_le_exp hv)]
     _ = (|c| + 5) * rexp v := by ring
 
@@ -585,84 +587,84 @@ variable {d q}
 
 omit [NeZero q] in
 /-- Partial summation. For every `r : ℕ` and `re s > 2`, the series `∑ λ(n) n ^ (-s)` is `s + r - 1`
-times the Laplace transform at `s - 1` of `v ↦ lambdaSum d q r (e ^ v)`. -/
-lemma LSeries_lambdaClass {s : ℂ} (hs : 2 < s.re) (r : ℕ) :
-    LSeries (fun n : ℕ ↦ lambdaClass d q n) s =
+times the Laplace transform at `s - 1` of `v ↦ lsm d q r (e ^ v)`. -/
+lemma LSeries_lam {s : ℂ} (hs : 2 < s.re) (r : ℕ) :
+    LSeries (fun n : ℕ ↦ lam d q n) s =
       (s + r - 1) *
-        ∫ v : ℝ in Set.Ioi 0, lambdaSum d q r (rexp v) * Complex.exp ((1 - s) * v) := by
+        ∫ v : ℝ in Set.Ioi 0, lsm d q r (rexp v) * Complex.exp ((1 - s) * v) := by
   -- Partial summation for the coefficients `f n = λ(n) n ^ (r - 1)` at `s + r - 1`, followed by
   -- the substitution `t = e ^ v`.
-  let f (n : ℕ) : ℂ := lambdaClass d q n / n * n ^ r
+  let f (n : ℕ) : ℂ := lam d q n / n * n ^ r
   have h_sum : (fun n : ℕ ↦ ∑ k ∈ Icc 1 n, ‖f k‖) =O[atTop] fun n : ℕ ↦ (n : ℝ) ^ (1 + r : ℝ) := by
     refine .of_bound 2 ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
     have hn_pos : (0 : ℝ) < n := mod_cast hn
-    have h_bound := abs_lambdaSum_exp_le d q r (Real.log n)
+    have h_bound := abs_lsm d q r (Real.log n)
     rw [Real.exp_log hn_pos] at h_bound
-    simpa [f, abs_of_nonneg, lambdaClass_nonneg, lambdaSum, hn, div_le_iff₀, abs_div,
+    simpa [f, abs_of_nonneg, lam_nonneg, lsm, hn, div_le_iff₀, abs_div,
       rpow_add, field] using h_bound
   have h_re : 1 + (r : ℝ) < (s + r - 1).re := by
     linarith [show (s + r - 1).re = s.re + r - 1 by simp]
   have h_subst (v : ℝ) :
       rexp v • ((∑ k ∈ Icc 1 ⌊rexp v⌋₊, f k) * (rexp v : ℂ) ^ (-(s + r - 1 + 1))) =
-        lambdaSum d q r (rexp v) * cexp ((1 - s) * v) := by
-    simp [f, lambdaSum, field, cpow_add, cpow_neg, sub_mul, Complex.exp_sub, cpow_def _ s,
+        lsm d q r (rexp v) * cexp ((1 - s) * v) := by
+    simp [f, lsm, field, cpow_add, cpow_neg, sub_mul, Complex.exp_sub, cpow_def _ s,
       Complex.log_exp, mul_comm s, le_of_lt, pi_pos]
   calc
-    LSeries (fun n : ℕ ↦ lambdaClass d q n) s = LSeries f (s + r - 1) := by
+    LSeries (fun n : ℕ ↦ lam d q n) s = LSeries f (s + r - 1) := by
       refine tsum_congr fun n ↦ ?_
       obtain rfl | hn := eq_or_ne n 0 <;> simp [f, cpow_sub, cpow_add, field, *]
     _ = (s + r - 1) * ∫ t in .Ioi (1 : ℝ), (∑ k ∈ Icc 1 ⌊t⌋₊, f k) * t ^ (-(s + r - 1 + 1)) :=
       LSeries_eq_mul_integral' f (by positivity) h_re h_sum
-    _ = (s + r - 1) * ∫ v : ℝ in .Ioi 0, lambdaSum d q r (rexp v) * cexp ((1 - s) * v) := by
+    _ = (s + r - 1) * ∫ v : ℝ in .Ioi 0, lsm d q r (rexp v) * cexp ((1 - s) * v) := by
       simp only [← Real.exp_zero, ← integral_comp_exp_Ioi, h_subst]
 
 /-- Let `d` be an odd prime coprime to `q ≥ 1`, `χ_K = (·/d)` the Legendre symbol, and
-`λ = lambdaClass d q` the weight `Λ(n) (1 - χ_K(n))` on `n ≡ 1` mod `q` and `0` elsewhere.
+`λ = lam d q` the weight `Λ(n) (1 - χ_K(n))` on `n ≡ 1` mod `q` and `0` elsewhere.
 For `re s > 1`, `∑ λ(n) n ^ (-s) = s / (φ(q) (s - 1)) + G_q(s)`. -/
-lemma LSeries_lambdaClass_eq_add_logDerivMean (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ}
+lemma LSeries_add_Gq (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ}
     (hs : 1 < s.re) :
-    LSeries (fun n : ℕ ↦ lambdaClass d q n) s =
-      s / (φ q * (s - 1)) + logDerivMean d q s := by
+    LSeries (fun n : ℕ ↦ lam d q n) s =
+      s / (φ q * (s - 1)) + Gq d q s := by
   -- Orthogonality of the characters mod `q` expresses `λ` through `ψ Λ - ψ χ_K Λ`.
-  let a (ψ : DirichletCharacter ℂ q) : ℕ → ℂ :=
-    (fun n : ℕ ↦ ψ n * vonMangoldt n) - fun n : ℕ ↦ quadTwist ψ d n * vonMangoldt n
+  let a (ψ : DC ℂ q) : ℕ → ℂ :=
+    (fun n : ℕ ↦ ψ n * vonMangoldt n) - fun n : ℕ ↦ tw ψ d n * vonMangoldt n
   have h_orth (n : ℕ) :
-      (lambdaClass d q n : ℂ) = ((φ q : ℂ)⁻¹ • ∑ ψ : DirichletCharacter ℂ q, a ψ) n := by
-    have h_twist (ψ : DirichletCharacter ℂ q) : quadTwist ψ d n = ψ n * legendreSym d n :=
-      mod_cast quadTwist_apply ψ d n
-    simp [a, lambdaClass, chiK_eq_legendreSym, residueClass_apply, h_twist, ← sum_mul,
+      (lam d q n : ℂ) = ((φ q : ℂ)⁻¹ • ∑ ψ : DC ℂ q, a ψ) n := by
+    have h_twist (ψ : DC ℂ q) : tw ψ d n = ψ n * legendreSym d n :=
+      mod_cast tw_apply ψ d n
+    simp [a, lam, chiK_eq, residueClass_apply, h_twist, ← sum_mul,
       field]
   -- No twist is principal, so only `ψ = 1` contributes the term `1 / (s - 1)`.
-  let D (ψ : DirichletCharacter ℂ q) : ℂ :=
-    logDeriv (entireL (quadTwist ψ d)) s - logDeriv (entireL ψ) s
-  have h_series (ψ : DirichletCharacter ℂ q) :
+  let D (ψ : DC ℂ q) : ℂ :=
+    logDeriv (eL (tw ψ d)) s - logDeriv (eL ψ) s
+  have h_series (ψ : DC ℂ q) :
       LSeriesHasSum (a ψ) s ((if ψ = 1 then 1 else 0) / (s - 1) + D ψ) := by
-    convert (LSeriesHasSum_mul_vonMangoldt ψ hs).sub
-      (LSeriesHasSum_mul_vonMangoldt (quadTwist ψ d) hs)
-    rw [if_neg (quadTwist_ne_one ψ d hd h_cop)]
+    convert (LSeries_vM ψ hs).sub
+      (LSeries_vM (tw ψ d) hs)
+    rw [if_neg (tw_ne_one ψ d hd h_cop)]
     ring
-  have h_total : LSeriesHasSum (∑ ψ : DirichletCharacter ℂ q, a ψ) s (1 / (s - 1) + ∑ ψ, D ψ) := by
+  have h_total : LSeriesHasSum (∑ ψ : DC ℂ q, a ψ) s (1 / (s - 1) + ∑ ψ, D ψ) := by
     simpa [sum_add_distrib, ite_div] using LSeriesHasSum.sum (S := univ) fun ψ _ ↦ h_series ψ
   have hs_sub_ne : s - 1 ≠ 0 := sub_ne_zero.2 (ne_of_apply_ne re hs.ne')
-  rw [LSeries_congr (fun _ ↦ h_orth _), (h_total.smul (φ q : ℂ)⁻¹).LSeries_eq, logDerivMean]
+  rw [LSeries_congr (fun _ ↦ h_orth _), (h_total.smul (φ q : ℂ)⁻¹).LSeries_eq, Gq]
   field
 
 /-- For an odd prime `d` coprime to `q ≥ 1` and `re s > 2`, the Laplace transform of
 `v ↦ R_q(e ^ v)` at `s - 1` is `(G_q(s) / s - re G_q(1)) / (s - 1)`. -/
-lemma integral_primeError (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 2 < s.re) :
-    ∫ v : ℝ in Set.Ioi 0, primeError d q (Real.exp v) * Complex.exp ((1 - s) * v) =
-      (logDerivMean d q s / s - re (logDerivMean d q 1)) / (s - 1) := by
-  -- Transform the four terms of `primeError d q (exp v)`: two sums, `v` and a constant.
+lemma int_rq (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 2 < s.re) :
+    ∫ v : ℝ in Set.Ioi 0, rq d q (Real.exp v) * Complex.exp ((1 - s) * v) =
+      (Gq d q s / s - re (Gq d q 1)) / (s - 1) := by
+  -- Transform the four terms of `rq d q (exp v)`: two sums, `v` and a constant.
   have hs_one : 1 < s.re := by linarith
-  let F (r : ℕ) (v : ℝ) : ℂ := lambdaSum d q r (rexp v) * cexp ((1 - s) * v)
+  let F (r : ℕ) (v : ℝ) : ℂ := lsm d q r (rexp v) * cexp ((1 - s) * v)
   let P (k : ℕ) (v : ℝ) : ℂ := v ^ k * cexp ((1 - s) * v)
-  let c : ℂ := re (logDerivMean d q 1)
+  let c : ℂ := re (Gq d q 1)
   have hF_val (r : ℕ) :
-      s / (φ q * (s - 1)) + logDerivMean d q s = (s + r - 1) * ∫ v in Set.Ioi 0, F r v :=
-    (LSeries_lambdaClass_eq_add_logDerivMean hd h_cop hs_one).symm.trans
-      (LSeries_lambdaClass hs r)
-  have hF_int (r : ℕ) : IntegrableOn (F r) (Set.Ioi 0) := integrableOn_laplace_of_abs_le
-    (by fun_prop [lambdaSum]) (fun v _ ↦ abs_lambdaSum_exp_le d q r v) hs
+      s / (φ q * (s - 1)) + Gq d q s = (s + r - 1) * ∫ v in Set.Ioi 0, F r v :=
+    (LSeries_add_Gq hd h_cop hs_one).symm.trans
+      (LSeries_lam hs r)
+  have hF_int (r : ℕ) : IntegrableOn (F r) (Set.Ioi 0) := laplace_int
+    (by fun_prop [lsm]) (fun v _ ↦ abs_lsm d q r v) hs
   have hs_sub_ne : s - 1 ≠ 0 := sub_ne_zero.2 (ne_of_apply_ne re hs_one.ne')
   have hs_ne : s ≠ 0 := ne_zero_of_re_pos (by linarith)
   have hP_val (k : ℕ) : ∫ v in Set.Ioi 0, P k v = k ! / (s - 1) ^ (k + 1) := by
@@ -670,10 +672,10 @@ lemma integral_primeError (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 2
   have hP_int (k : ℕ) : IntegrableOn (P k) (Set.Ioi 0) :=
     -- The integral of a function that is not integrable is `0`.
     .of_integral_ne_zero (by simp [hP_val, k.factorial_ne_zero, hs_sub_ne])
-  have h_split (v : ℝ) : primeError d q (rexp v) * cexp ((1 - s) * v) =
+  have h_split (v : ℝ) : rq d q (rexp v) * cexp ((1 - s) * v) =
       F 0 v - F 1 v - (φ q : ℂ)⁻¹ * P 1 v - c * P 0 v := by
-    simp [F, P, c, primeError, field]
-  have h_integral : ∫ v : ℝ in Set.Ioi 0, primeError d q (rexp v) * cexp ((1 - s) * v) =
+    simp [F, P, c, rq, field]
+  have h_integral : ∫ v : ℝ in Set.Ioi 0, rq d q (rexp v) * cexp ((1 - s) * v) =
       (∫ v in Set.Ioi 0, F 0 v) - (∫ v in Set.Ioi 0, F 1 v) -
         (φ q : ℂ)⁻¹ * (∫ v in Set.Ioi 0, P 1 v) - c * ∫ v in Set.Ioi 0, P 0 v := by
     -- `fun_prop` works with `Integrable` for the restricted measure.
@@ -681,29 +683,29 @@ lemma integral_primeError (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs : 2
     simp (disch := fun_prop) only [h_split, integral_sub, integral_const_mul]
   -- The terms `r = 0` and `r = 1` are the Dirichlet series divided by `s - 1` and by `s`.
   have hF_zero : ∫ v in Set.Ioi 0, F 0 v =
-      (s / (φ q * (s - 1)) + logDerivMean d q s) / (s - 1) := by simp [hF_val 0, hs_sub_ne]
-  have hF_one : ∫ v in Set.Ioi 0, F 1 v = (s / (φ q * (s - 1)) + logDerivMean d q s) / s := by
+      (s / (φ q * (s - 1)) + Gq d q s) / (s - 1) := by simp [hF_val 0, hs_sub_ne]
+  have hF_one : ∫ v in Set.Ioi 0, F 1 v = (s / (φ q * (s - 1)) + Gq d q s) / s := by
     simp [hF_val 1, hs_ne]
   simp [h_integral, hF_zero, hF_one, hP_val, field]
 
 /-- For an odd prime `d` coprime to `q ≥ 1`, the number `G_q(1)` is real, so it equals the constant
-`re G_q(1)` subtracted in `primeError d q`. Here `G_q = logDerivMean d q` is
+`re G_q(1)` subtracted in `rq d q`. Here `G_q = Gq d q` is
 `(∑_ψ (E_{ψ χ_K}' / E_{ψ χ_K} - E_ψ' / E_ψ) - 1) / φ(q)`, summed over the characters `ψ` mod `q`,
-where `χ_K = (·/d)` is the Legendre symbol and `E_χ = entireL χ` is `L(s, χ)`, times `s - 1` if `χ`
+where `χ_K = (·/d)` is the Legendre symbol and `E_χ = eL χ` is `L(s, χ)`, times `s - 1` if `χ`
 is principal. -/
-lemma ofReal_re_logDerivMean_one (hd : d ≠ 2) (h_cop : q.Coprime d) :
-    ((logDerivMean d q 1).re : ℂ) = logDerivMean d q 1 := by
+lemma ofReal_Gq (hd : d ≠ 2) (h_cop : q.Coprime d) :
+    ((Gq d q 1).re : ℂ) = Gq d q 1 := by
   -- `F s = G_q(s) / s - c_q` is `s - 1` times the transform of a real function, so it is real on
   -- `(2, ∞)`, and then at `1` by analytic continuation.
-  let F (s : ℂ) : ℂ := logDerivMean d q s / s - re (logDerivMean d q 1)
+  let F (s : ℂ) : ℂ := Gq d q s / s - re (Gq d q 1)
   have hF : AnalyticOnNhd ℂ F (ofReal '' Set.Ici 1) := by
     rintro _ ⟨x, hx : 1 ≤ x, rfl⟩
-    exact ((analyticAt_logDerivMean_of_one_le_re d q (by simpa)).div analyticAt_id
+    exact ((an_Gq d q (by simpa)).div analyticAt_id
       (ofReal_ne_zero.2 (by positivity))).sub analyticAt_const
   have h_real (x : ℝ) (hx : 2 < x) : (F x).im = 0 := by
     have h_eq : F x =
-        (∫ v : ℝ in .Ioi 0, primeError d q (rexp v) * cexp ((1 - x : ℂ) * v)) * (x - 1) := by
-      rw [integral_primeError hd h_cop (by simpa),
+        (∫ v : ℝ in .Ioi 0, rq d q (rexp v) * cexp ((1 - x : ℂ) * v)) * (x - 1) := by
+      rw [int_rq hd h_cop (by simpa),
         div_mul_cancel₀ _ (mod_cast (by linarith : 0 < x - 1).ne')]
     rw [h_eq]
     norm_cast
@@ -714,47 +716,47 @@ lemma ofReal_re_logDerivMean_one (hd : d ≠ 2) (h_cop : q.Coprime d) :
 
 /- ### The poles of the Laplace transform -/
 
-/-- Let `d` be a prime, `q ≥ 1`, `χ_K = (·/d)` the Legendre symbol, `quadTwist ψ d = ψ χ_K`, and let
-`E_χ = entireL χ` be `L(s, χ)`, times `s - 1` if `χ` is principal. The function
-`G_q = logDerivMean d q`, that is `(∑_ψ (E_{ψ χ_K}' / E_{ψ χ_K} - E_ψ' / E_ψ) - 1) / φ(q)` summed
+/-- Let `d` be a prime, `q ≥ 1`, `χ_K = (·/d)` the Legendre symbol, `tw ψ d = ψ χ_K`, and let
+`E_χ = eL χ` be `L(s, χ)`, times `s - 1` if `χ` is principal. The function
+`G_q = Gq d q`, that is `(∑_ψ (E_{ψ χ_K}' / E_{ψ χ_K} - E_ψ' / E_ψ) - 1) / φ(q)` summed
 over the characters `ψ` mod `q`, has at most a simple pole at `ρ`. Its residue is the mean over `ψ`
 of `ord_ρ E_{ψ χ_K} - ord_ρ E_ψ`. -/
-lemma tendsto_sub_mul_logDerivMean (ρ : ℂ) :
-    Tendsto (fun z : ℂ ↦ (z - ρ) * logDerivMean d q z) (𝓝[≠] ρ)
-      (𝓝 ((∑ ψ : DirichletCharacter ℂ q, (analyticOrderNatAt (entireL (quadTwist ψ d)) ρ -
-        analyticOrderNatAt (entireL ψ) ρ : ℂ)) / φ q)) := by
-  have h_term (ψ : DirichletCharacter ℂ q) : Tendsto
-      (fun z : ℂ ↦ (z - ρ) * (logDeriv (entireL (quadTwist ψ d)) z - logDeriv (entireL ψ) z))
-      (𝓝[≠] ρ) (𝓝 (analyticOrderNatAt (entireL (quadTwist ψ d)) ρ -
-        analyticOrderNatAt (entireL ψ) ρ)) := by
+lemma tendsto_Gq (ρ : ℂ) :
+    Tendsto (fun z : ℂ ↦ (z - ρ) * Gq d q z) (𝓝[≠] ρ)
+      (𝓝 ((∑ ψ : DC ℂ q, (analyticOrderNatAt (eL (tw ψ d)) ρ -
+        analyticOrderNatAt (eL ψ) ρ : ℂ)) / φ q)) := by
+  have h_term (ψ : DC ℂ q) : Tendsto
+      (fun z : ℂ ↦ (z - ρ) * (logDeriv (eL (tw ψ d)) z - logDeriv (eL ψ) z))
+      (𝓝[≠] ρ) (𝓝 (analyticOrderNatAt (eL (tw ψ d)) ρ -
+        analyticOrderNatAt (eL ψ) ρ)) := by
     simpa only [mul_sub] using
-      (tendsto_sub_mul_logDeriv_entireL_analyticOrderNatAt (quadTwist ψ d) ρ).sub
-        (tendsto_sub_mul_logDeriv_entireL_analyticOrderNatAt ψ ρ)
+      (tendsto_ld (tw ψ d) ρ).sub
+        (tendsto_ld ψ ρ)
   have h_sub : Tendsto (fun z : ℂ ↦ z - ρ) (𝓝[≠] ρ) (𝓝 0) :=
     tendsto_sub_nhds_zero_iff.2 nhdsWithin_le_nhds
-  have h_eq (z : ℂ) : (z - ρ) * logDerivMean d q z =
-      (∑ ψ : DirichletCharacter ℂ q, (z - ρ) *
-        (logDeriv (entireL (quadTwist ψ d)) z - logDeriv (entireL ψ) z) - (z - ρ)) / φ q := by
-    simp [logDerivMean, ← mul_sum, field]
+  have h_eq (z : ℂ) : (z - ρ) * Gq d q z =
+      (∑ ψ : DC ℂ q, (z - ρ) *
+        (logDeriv (eL (tw ψ d)) z - logDeriv (eL ψ) z) - (z - ρ)) / φ q := by
+    simp [Gq, ← mul_sum, field]
   simpa only [h_eq, sub_zero] using
     ((tendsto_finsetSum univ fun ψ _ ↦ h_term ψ).sub h_sub).div_const (φ q : ℂ)
 
-/-- Let `d` be a prime, `q ≥ 1`, `χ_K = (·/d)` the Legendre symbol, `quadTwist ψ d = ψ χ_K`, and let
-`E_χ = entireL χ` be `L(s, χ)`, times `s - 1` if `χ` is principal. At `ρ ≠ 0, 1` and for any
+/-- Let `d` be a prime, `q ≥ 1`, `χ_K = (·/d)` the Legendre symbol, `tw ψ d = ψ χ_K`, and let
+`E_χ = eL χ` be `L(s, χ)`, times `s - 1` if `χ` is principal. At `ρ ≠ 0, 1` and for any
 constant `κ`, the function `(G_q(z) / z - κ) / (z - 1)` has at most a simple pole, of residue `∑_ψ
 (ord_ρ E_ψ - ord_ρ E_{ψ χ_K}) / (φ(q) ρ (1 - ρ))`. -/
-lemma tendsto_logDerivMean_residue (κ : ℂ) {ρ : ℂ} (hρ₀ : ρ ≠ 0) (hρ₁ : ρ ≠ 1) :
-    Tendsto (fun z : ℂ ↦ (z - ρ) * ((logDerivMean d q z / z - κ) / (z - 1))) (𝓝[≠] ρ)
-      (𝓝 ((∑ ψ : DirichletCharacter ℂ q,
-        (analyticOrderNatAt (entireL ψ) ρ - analyticOrderNatAt (entireL (quadTwist ψ d)) ρ : ℂ)) /
+lemma tendsto_res (κ : ℂ) {ρ : ℂ} (hρ₀ : ρ ≠ 0) (hρ₁ : ρ ≠ 1) :
+    Tendsto (fun z : ℂ ↦ (z - ρ) * ((Gq d q z / z - κ) / (z - 1))) (𝓝[≠] ρ)
+      (𝓝 ((∑ ψ : DC ℂ q,
+        (analyticOrderNatAt (eL ψ) ρ - analyticOrderNatAt (eL (tw ψ d)) ρ : ℂ)) /
         φ q / (ρ * (1 - ρ)))) := by
   -- The pole is that of `G_q`, with residue `m`; it is divided by `z (z - 1)`.
-  let m : ℂ := (∑ ψ : DirichletCharacter ℂ q, (analyticOrderNatAt (entireL (quadTwist ψ d)) ρ -
-    analyticOrderNatAt (entireL ψ) ρ : ℂ)) / φ q
+  let m : ℂ := (∑ ψ : DC ℂ q, (analyticOrderNatAt (eL (tw ψ d)) ρ -
+    analyticOrderNatAt (eL ψ) ρ : ℂ)) / φ q
   have h_id : Tendsto (fun z : ℂ ↦ z) (𝓝[≠] ρ) (𝓝 ρ) := tendsto_id.mono_left nhdsWithin_le_nhds
-  have h_lim : Tendsto (fun z : ℂ ↦ ((z - ρ) * logDerivMean d q z / z - (z - ρ) * κ) / (z - 1))
+  have h_lim : Tendsto (fun z : ℂ ↦ ((z - ρ) * Gq d q z / z - (z - ρ) * κ) / (z - 1))
       (𝓝[≠] ρ) (𝓝 ((m / ρ - (ρ - ρ) * κ) / (ρ - 1))) :=
-    (((tendsto_sub_mul_logDerivMean ρ).div h_id hρ₀).sub ((h_id.sub_const ρ).mul_const κ)).div
+    (((tendsto_Gq ρ).div h_id hρ₀).sub ((h_id.sub_const ρ).mul_const κ)).div
       (h_id.sub_const 1) (sub_ne_zero.2 hρ₁)
   convert h_lim using 2 with z
   · ring
@@ -762,44 +764,44 @@ lemma tendsto_logDerivMean_residue (κ : ℂ) {ρ : ℂ} (hρ₀ : ρ ≠ 0) (h�
     field [sub_ne_zero.2 hρ₁, sub_ne_zero.2 hρ₁.symm]
 
 /-- **Poles.** Let `d ≡ 7 mod 8` be a prime coprime to `q ≥ 1`, `χ_K = (·/d)` the character of
-`K = ℚ(√-d)`, and `R_q = primeError d q`. The conclusion `IsPolar` says three things. The
+`K = ℚ(√-d)`, and `R_q = rq d q`. The conclusion `IsPolar` says three things. The
 function `v ↦ R_q(e ^ v)` is measurable. There is a constant `C` with `|R_q(e ^ v)| ≤ C e ^ v` for
 `v ≥ 0`. The transform `∫₀^∞ R_q(e ^ v) e ^ ((1 - s) v) dv` continues from `re s > 2` to a
 meromorphic function on `ℂ` with at most simple poles in `re s > 0` and the following residues
 there. It has no pole at `1`, where the formula below is a division by zero, of value `0`. The
 residue at `s ≠ 1` is `∑_ψ (ord_s E_ψ - ord_s E_{ψ χ_K}) / (φ(q) s (1 - s))`, summed over the
-characters `ψ` mod `q`, where `quadTwist ψ d = ψ χ_K` and `E_χ = entireL χ` is `L(s, χ)`, times
+characters `ψ` mod `q`, where `tw ψ d = ψ χ_K` and `E_χ = eL χ` is `L(s, χ)`, times
 `s - 1` if `χ` is principal. -/
-lemma isPolar_primeError (hd : d % 8 = 7) (h_cop : q.Coprime d) :
-    IsPolar (fun v : ℝ ↦ primeError d q (Real.exp v)) fun s : ℂ ↦
-      (∑ ψ : DirichletCharacter ℂ q,
-        (analyticOrderNatAt (entireL ψ) s - analyticOrderNatAt (entireL (quadTwist ψ d)) s : ℂ)) /
+lemma isPolar_rq (hd : d % 8 = 7) (h_cop : q.Coprime d) :
+    IsPolar (fun v : ℝ ↦ rq d q (Real.exp v)) fun s : ℂ ↦
+      (∑ ψ : DC ℂ q,
+        (analyticOrderNatAt (eL ψ) s - analyticOrderNatAt (eL (tw ψ d)) s : ℂ)) /
         φ q / (s * (1 - s)) := by
   -- The continuation is `F s / (s - 1)` with `F s = G_q(s) / s - c_q`, which vanishes at `1`.
   have hd_ne : d ≠ 2 := by lia
-  let c : ℝ := re (logDerivMean d q 1)
-  let F (s : ℂ) : ℂ := logDerivMean d q s / s - c
-  have h_meas : Measurable fun v : ℝ ↦ primeError d q (rexp v) := by
-    fun_prop [primeError, lambdaSum]
+  let c : ℝ := re (Gq d q 1)
+  let F (s : ℂ) : ℂ := Gq d q s / s - c
+  have h_meas : Measurable fun v : ℝ ↦ rq d q (rexp v) := by
+    fun_prop [rq, lsm]
   have h_mero : Meromorphic fun s : ℂ ↦ F s / (s - 1) := by
     intro z
-    have hlog {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
-        MeromorphicAt (logDeriv (entireL χ)) z := (analyticAt_entireL χ z).meromorphicAt.logDeriv
-    have hmean : MeromorphicAt (logDerivMean d q) z := by
-      unfold logDerivMean
-      exact ((MeromorphicAt.fun_sum fun χ _ ↦ (hlog (quadTwist χ d)).sub (hlog χ)).sub
+    have hlog {N : ℕ} [NeZero N] (χ : DC ℂ N) :
+        MeromorphicAt (logDeriv (eL χ)) z := (an_eL χ z).meromorphicAt.logDeriv
+    have hmean : MeromorphicAt (Gq d q) z := by
+      unfold Gq
+      exact ((MeromorphicAt.fun_sum fun χ _ ↦ (hlog (tw χ d)).sub (hlog χ)).sub
         (.const 1 z)).div (.const _ z)
     dsimp only [F]
     fun_prop
   have h_transform (s : ℂ) (hs : 2 < s.re) : F s / (s - 1) =
-      ∫ v : ℝ in Set.Ioi 0, primeError d q (rexp v) * cexp ((1 - s) * v) :=
-    (integral_primeError hd_ne h_cop hs).symm
-  have h_growth (v : ℝ) (hv : 0 ≤ v) : |primeError d q (rexp v)| ≤ (|c| + 5) * rexp v :=
+      ∫ v : ℝ in Set.Ioi 0, rq d q (rexp v) * cexp ((1 - s) * v) :=
+    (int_rq hd_ne h_cop hs).symm
+  have h_growth (v : ℝ) (hv : 0 ≤ v) : |rq d q (rexp v)| ≤ (|c| + 5) * rexp v :=
     abs_primeError_exp_le d q hv
   have hF : AnalyticOnNhd ℂ F {z | 1 ≤ z.re} := fun z hz ↦
-    ((analyticAt_logDerivMean_of_one_le_re d q hz).div analyticAt_id
+    ((an_Gq d q hz).div analyticAt_id
       (ne_zero_of_re_pos (zero_lt_one.trans_le hz))).sub analyticAt_const
-  have hF_one : F 1 = 0 := by simp [F, c, ofReal_re_logDerivMean_one hd_ne h_cop]
+  have hF_one : F 1 = 0 := by simp [F, c, ofReal_Gq hd_ne h_cop]
   have hcancel : (fun z ↦ (z - 1) * (F z / (z - 1))) = F := by
     funext z
     obtain rfl | hz := eq_or_ne z 1
@@ -813,7 +815,7 @@ lemma isPolar_primeError (hd : d % 8 = 7) (h_cop : q.Coprime d) :
     simp only [sub_self, mul_zero, div_zero]
     exact h_lim.congr' (eventually_nhdsWithin_of_forall fun z hz ↦
       (mul_div_cancel₀ (F z) (sub_ne_zero.2 hz)).symm)
-  · exact tendsto_logDerivMean_residue c (ne_zero_of_re_pos hρ) hρ₁
+  · exact tendsto_res c (ne_zero_of_re_pos hρ) hρ₁
 
 end SelectedPrimeLandau
 end
@@ -828,30 +830,30 @@ theorem OMA.solution : OMA.R_ERH_extended_riemann_hypothesis_R2_H2_R1.H3 := by
   intro β ρ hβ hρ_re hρ_lt h_sum h_twistL ψ
   have hρ_ne : ρ ≠ 1 := fun h ↦ by simp [h] at hρ_lt
   have hd_ne : d ≠ 2 := by omega
-  have h_twist (χ : DirichletCharacter ℂ M) (z : ℂ)
-      (hz : β ≤ z.re) (hi : |z.im| ≤ |ρ.im|) : entireL (quadTwist χ d) z ≠ 0 := by
-    rw [entireL, if_neg (quadTwist_ne_one χ d hd_ne hd_cop)]
+  have h_twist (χ : DC ℂ M) (z : ℂ)
+      (hz : β ≤ z.re) (hi : |z.im| ≤ |ρ.im|) : eL (tw χ d) z ≠ 0 := by
+    rw [eL, if_neg (tw_ne_one χ d hd_ne hd_cop)]
     exact h_twistL χ z hz hi
-  have h_bound : ∀ᶠ x : ℝ in atTop, primeError d M x ≤ x ^ (β - 1) := by
+  have h_bound : ∀ᶠ x : ℝ in atTop, rq d M x ≤ x ^ (β - 1) := by
     filter_upwards [h_sum] with x hx
-    have e : lambdaSum d M 0 x - lambdaSum d M 1 x =
-        ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, lambdaClass d M n * ((n : ℝ)⁻¹ - x⁻¹) := by
-      simp only [lambdaSum, pow_zero, pow_one, mul_one, div_one, Finset.sum_div, ← Finset.sum_sub_distrib]
+    have e : lsm d M 0 x - lsm d M 1 x =
+        ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, lam d M n * ((n : ℝ)⁻¹ - x⁻¹) := by
+      simp only [lsm, pow_zero, pow_one, mul_one, div_one, Finset.sum_div, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl
       intro n hn
       have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := (Finset.mem_Icc.mp hn).1; omega)
       rw [div_mul_cancel₀ _ hn0]
       ring
-    rw [primeError, e]
-    simp only [lambdaClass, chiK_eq_legendreSym]
+    rw [rq, e]
+    simp only [lam, chiK_eq]
     exact hx
-  let n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ M, analyticOrderNatAt (entireL χ) s
-  obtain ⟨r, h_polar, hr⟩ : ∃ r : ℂ → ℂ, IsPolar (fun v : ℝ ↦ primeError d M v.exp) r ∧
+  let n (s : ℂ) : ℕ := ∑ χ : DC ℂ M, analyticOrderNatAt (eL χ) s
+  obtain ⟨r, h_polar, hr⟩ : ∃ r : ℂ → ℂ, IsPolar (fun v : ℝ ↦ rq d M v.exp) r ∧
       ∀ s : ℂ, β < s.re → |s.im| ≤ |ρ.im| → r s = n s / φ M / (s * (1 - s)) := by
-    refine ⟨_, isPolar_primeError hd_mod hd_cop, fun s h_re h_im ↦ ?_⟩
-    have h_twist_order (χ : DirichletCharacter ℂ M) :
-        analyticOrderNatAt (entireL (quadTwist χ d)) s = 0 :=
-      (analyticOrderNatAt_entireL_eq_zero_iff (quadTwist χ d) s).2 (h_twist χ s h_re.le h_im)
+    refine ⟨_, isPolar_rq hd_mod hd_cop, fun s h_re h_im ↦ ?_⟩
+    have h_twist_order (χ : DC ℂ M) :
+        analyticOrderNatAt (eL (tw χ d)) s = 0 :=
+      (ord_eq_zero (tw χ d) s).2 (h_twist χ s h_re.le h_im)
     simp [n, h_twist_order]
   -- `x (1 - x) ≥ 0` for `0 ≤ x ≤ 1`, and there is no zero at `x ≥ 1`.
   have h_nonneg (x : ℝ) (hx : β < x) : 0 ≤ (r x).re := by
@@ -861,9 +863,9 @@ theorem OMA.solution : OMA.R_ERH_extended_riemann_hypothesis_R2_H2_R1.H3 := by
     · have h_denom : 0 ≤ x * (1 - x) := mul_nonneg (by linarith) (sub_nonneg.2 hx_le)
       positivity
     · have hn : n x = 0 := Finset.sum_eq_zero fun χ _ ↦
-        (analyticOrderNatAt_entireL_eq_zero_iff χ x).2 (entireL_ne_zero χ hx_ge)
+        (ord_eq_zero χ x).2 (eL_zero χ hx_ge)
       simp [hn]
-  have h_exp : ∀ᶠ v : ℝ in atTop, primeError d M v.exp ≤ Real.exp ((β - 1) * v) := by
+  have h_exp : ∀ᶠ v : ℝ in atTop, rq d M v.exp ≤ Real.exp ((β - 1) * v) := by
     filter_upwards [tendsto_exp_atTop.eventually h_bound] with v hv
     rwa [mul_comm, exp_mul]
   have h_landau : r ρ = 0 := h_polar.landau (by linarith) h_nonneg h_exp hρ_re
@@ -871,10 +873,10 @@ theorem OMA.solution : OMA.R_ERH_extended_riemann_hypothesis_R2_H2_R1.H3 := by
   rw [hr ρ hρ_re le_rfl] at h_landau
   have h_count : n ρ = 0 := by
     simpa [hρ_ne_zero, sub_ne_zero.2 hρ_ne.symm, NeZero.ne] using h_landau
-  have h_entire : entireL ψ ρ ≠ 0 := (analyticOrderNatAt_entireL_eq_zero_iff ψ ρ).1
+  have h_entire : eL ψ ρ ≠ 0 := (ord_eq_zero ψ ρ).1
     (Finset.sum_eq_zero_iff.1 h_count ψ (Finset.mem_univ ψ))
-  -- Away from `s = 1`, `entireL ψ` is `L(s, ψ)` or `(s - 1) L(s, ψ)`.
-  rw [entireL] at h_entire
+  -- Away from `s = 1`, `eL ψ` is `L(s, ψ)` or `(s - 1) L(s, ψ)`.
+  rw [eL] at h_entire
   split_ifs at h_entire with hψ
   · subst hψ
     rw [DirichletCharacter.LFunctionTrivChar₁, Function.update_of_ne hρ_ne] at h_entire
