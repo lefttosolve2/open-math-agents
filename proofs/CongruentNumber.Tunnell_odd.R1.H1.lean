@@ -1,5 +1,4 @@
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R1
-import Mathlib
 
 /-!
 Elementary proof that every rational torsion point on the congruent-number elliptic curve
@@ -17,45 +16,40 @@ Elementary proof that every rational torsion point on the congruent-number ellip
 
 namespace CongruentNumberTorsionH1
 
-private abbrev E (n : ℕ) : WeierstrassCurve ℚ :=
+abbrev E (n : ℕ) : WeierstrassCurve ℚ :=
   ⟨0, 0, 0, -((n : ℚ) ^ 2), 0⟩
 
-private abbrev Ep (n p : ℕ) : WeierstrassCurve (ZMod p) :=
+abbrev Ep (n p : ℕ) : WeierstrassCurve (ZMod p) :=
   ⟨0, 0, 0, -((n : ZMod p) ^ 2), 0⟩
 
 /- ### Basic algebraic helpers for `E n` -/
 
-private lemma E_equation_iff (n : ℕ) (x y : ℚ) :
+lemma E_equation_iff (n : ℕ) (x y : ℚ) :
     (E n).toAffine.Equation x y ↔ y ^ 2 = x ^ 3 - (n : ℚ) ^ 2 * x := by
   rw [WeierstrassCurve.Affine.equation_iff]
   dsimp [E, WeierstrassCurve.toAffine]
   constructor <;> intro h <;> linarith
 
-private lemma E_negY (n : ℕ) (x y : ℚ) :
+lemma E_negY (n : ℕ) (x y : ℚ) :
     (E n).toAffine.negY x y = -y := by
   simp [WeierstrassCurve.Affine.negY]
 
-private lemma two_nsmul_some_eq_zero_iff {n : ℕ} {x y : ℚ}
+lemma two_nsmul_some_eq_zero_iff {n : ℕ} {x y : ℚ}
     {h : (E n).toAffine.Nonsingular x y} :
     (2 : ℕ) • (WeierstrassCurve.Affine.Point.some x y h) = 0 ↔ y = 0 := by
   rw [two_nsmul, add_eq_zero_iff_eq_neg, WeierstrassCurve.Affine.Point.neg_some,
     WeierstrassCurve.Affine.Point.some.injEq, E_negY]
   exact ⟨fun ⟨_, hy⟩ => by linarith, fun hy => ⟨rfl, by linarith⟩⟩
 
-private lemma rat_sq_ne_two (r : ℚ) : r ^ 2 ≠ 2 := by
+lemma rat_sq_ne_two (r : ℚ) : r ^ 2 ≠ 2 := by
   intro hr
-  have hden : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
   have h1 : (r.num : ℚ) ^ 2 = 2 * (r.den : ℚ) ^ 2 := by
     have hq : (r.num : ℚ) / (r.den : ℚ) = r := r.num_div_den
-    rw [← hq, div_pow] at hr
-    exact (div_eq_iff (pow_ne_zero 2 hden)).mp hr
+    grind
   have h1z : r.num ^ 2 = 2 * (r.den : ℤ) ^ 2 := by exact_mod_cast h1
   have h1n : r.num.natAbs ^ 2 = 2 * r.den ^ 2 := by
-    have h2 : ((r.num.natAbs ^ 2 : ℕ) : ℤ) = ((2 * r.den ^ 2 : ℕ) : ℤ) := by
-      push_cast
-      rw [sq_abs]
-      exact h1z
-    exact_mod_cast h2
+    have h2 : ((r.num.natAbs ^ 2 : ℕ) : ℤ) = ((2 * r.den ^ 2 : ℕ) : ℤ) := by grind
+    omega
   have h2num : 2 ∣ r.num.natAbs :=
     Nat.Prime.dvd_of_dvd_pow Nat.prime_two ⟨r.den ^ 2, h1n⟩
   rcases h2num with ⟨k, hk⟩
@@ -68,46 +62,34 @@ private lemma rat_sq_ne_two (r : ℚ) : r ^ 2 ≠ 2 := by
 
 /- ### Step 1: No rational point of order 4 -/
 
-private lemma no_order_four (n : ℕ) (hn : n ≠ 0) (P : (E n).toAffine.Point)
+lemma no_order_four (n : ℕ) (hn : n ≠ 0) (P : (E n).toAffine.Point)
     (h2 : (2 : ℕ) • P ≠ 0) (h4 : (4 : ℕ) • P = 0) : False := by
   rcases P with _ | ⟨x, y, hns⟩
   · exact h2 (nsmul_zero 2)
-  have h4' : (2 : ℕ) • ((2 : ℕ) • (WeierstrassCurve.Affine.Point.some x y hns)) = 0 := by
-    have hmul : (4 : ℕ) = 2 * 2 := rfl
-    rw [hmul, mul_nsmul] at h4
-    exact h4
+  have h4' : (2 : ℕ) • ((2 : ℕ) • (WeierstrassCurve.Affine.Point.some x y hns)) = 0 := by grind
   have heq : y ^ 2 = x ^ 3 - (n : ℚ) ^ 2 * x := (E_equation_iff n x y).mp hns.1
   have hy : y ≠ 0 := mt two_nsmul_some_eq_zero_iff.mpr h2
-  have hyneg : y ≠ (E n).toAffine.negY x y := by
-    rw [E_negY]
-    intro h
-    exact hy (by linarith)
+  have hyneg : y ≠ (E n).toAffine.negY x y := by grind [E_negY]
   obtain ⟨x₂, y₂, hns₂, h2P, hx₂_def⟩ :
       ∃ (x₂ y₂ : ℚ) (hns₂ : (E n).toAffine.Nonsingular x₂ y₂),
         (2 : ℕ) • (WeierstrassCurve.Affine.Point.some x y hns) =
           WeierstrassCurve.Affine.Point.some x₂ y₂ hns₂ ∧
         x₂ = (E n).toAffine.addX x x ((E n).toAffine.slope x x y y) :=
     ⟨_, _, _, by rw [two_nsmul]; exact WeierstrassCurve.Affine.Point.add_self_of_Y_ne hyneg, rfl⟩
-  have h2_2P : (2 : ℕ) • (WeierstrassCurve.Affine.Point.some x₂ y₂ hns₂) = 0 := by
-    rw [← h2P]
-    exact h4'
+  have h2_2P : (2 : ℕ) • (WeierstrassCurve.Affine.Point.some x₂ y₂ hns₂) = 0 := by grind
   have hy₂ : y₂ = 0 := two_nsmul_some_eq_zero_iff.mp h2_2P
   have heq₂ : x₂ ^ 3 - (n : ℚ) ^ 2 * x₂ = 0 := by
     have h := (E_equation_iff n x₂ y₂).mp hns₂.1
-    rw [hy₂] at h
-    linarith
+    grind
   have h2y : (2 : ℚ) * y ≠ 0 := mul_ne_zero (by norm_num) hy
   have hx₂ : x₂ = ((x ^ 2 + (n : ℚ) ^ 2) / (2 * y)) ^ 2 := by
     rw [hx₂_def]
     dsimp only [WeierstrassCurve.Affine.addX]
     rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl hyneg]
     dsimp only [E, WeierstrassCurve.toAffine, WeierstrassCurve.Affine.negY]
-    rw [show y - (-y - 0 * x - 0) = 2 * y by ring]
-    field_simp [h2y]
-    linear_combination -8 * x * heq
+    grind
   have hnq_pos : (0 : ℚ) < (n : ℚ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hnq_ne : (n : ℚ) ≠ 0 := ne_of_gt hnq_pos
-  have hfac : x₂ * (x₂ - (n : ℚ)) * (x₂ + (n : ℚ)) = 0 := by linear_combination heq₂
+  have hfac : x₂ * (x₂ - (n : ℚ)) * (x₂ + (n : ℚ)) = 0 := by grind
   rcases mul_eq_zero.mp hfac with h0 | hneg
   · rcases mul_eq_zero.mp h0 with hx0 | hxn
     · rw [hx₂] at hx0
@@ -116,24 +98,15 @@ private lemma no_order_four (n : ℕ) (hn : n ≠ 0) (P : (E n).toAffine.Point)
       nlinarith [sq_nonneg x]
     · have hx₂_eq : x₂ = (n : ℚ) := sub_eq_zero.mp hxn
       rw [hx₂_eq] at hx₂
-      have h4y : (x ^ 2 + (n : ℚ) ^ 2) ^ 2 = 4 * (n : ℚ) * y ^ 2 := by
-        rw [div_pow] at hx₂
-        have h := (eq_div_iff (pow_ne_zero 2 h2y)).mp hx₂
-        linear_combination -h
-      have hsq0 : (x ^ 2 - 2 * (n : ℚ) * x - (n : ℚ) ^ 2) ^ 2 = 0 := by
-        linear_combination h4y + 4 * (n : ℚ) * heq
+      have hsq0 : (x ^ 2 - 2 * (n : ℚ) * x - (n : ℚ) ^ 2) ^ 2 = 0 := by grind
       have hquad : x ^ 2 - 2 * (n : ℚ) * x - (n : ℚ) ^ 2 = 0 := sq_eq_zero_iff.mp hsq0
-      have hsq2 : ((x - (n : ℚ)) / (n : ℚ)) ^ 2 = 2 := by
-        field_simp [hnq_ne]
-        linear_combination hquad
+      have hsq2 : ((x - (n : ℚ)) / (n : ℚ)) ^ 2 = 2 := by grind
       exact rat_sq_ne_two _ hsq2
-  · have hx₂_eq : x₂ = -(n : ℚ) := eq_neg_of_add_eq_zero_left hneg
-    have hx₂_nn : 0 ≤ x₂ := by rw [hx₂]; exact sq_nonneg _
-    linarith
+  · nlinarith
 
 /- ### Step 2: Point count `|E_n(ZMod p)| = p + 1` for `p ≡ 3 [MOD 4]`, `p ∤ n` -/
 
-private def pointEquivOption {R : Type*} [CommRing R] (W : WeierstrassCurve.Affine R) :
+def pointEquivOption {R : Type*} [CommRing R] (W : WeierstrassCurve.Affine R) :
     W.Point ≃ Option {xy : R × R // W.Nonsingular xy.1 xy.2} where
   toFun
     | .zero => none
@@ -141,27 +114,27 @@ private def pointEquivOption {R : Type*} [CommRing R] (W : WeierstrassCurve.Affi
   invFun
     | none => .zero
     | some ⟨(x, y), h⟩ => .some x y h
-  left_inv := by rintro (_ | ⟨x, y, h⟩) <;> rfl
-  right_inv := by rintro (_ | ⟨⟨x, y⟩, h⟩) <;> rfl
+  left_inv := by grind
+  right_inv := by grind
 
-private lemma Ep_equation_iff (n p : ℕ) (x y : ZMod p) :
+lemma Ep_equation_iff (n p : ℕ) (x y : ZMod p) :
     (Ep n p).toAffine.Equation x y ↔ y ^ 2 = x ^ 3 - (n : ZMod p) ^ 2 * x := by
   rw [WeierstrassCurve.Affine.equation_iff]
   dsimp [Ep, WeierstrassCurve.toAffine]
   constructor <;> intro h <;> linear_combination h
 
-private lemma Ep_negY (n p : ℕ) (x y : ZMod p) :
+lemma Ep_negY (n p : ℕ) (x y : ZMod p) :
     (Ep n p).toAffine.negY x y = -y := by
   simp [WeierstrassCurve.Affine.negY]
 
-private lemma zmod_two_ne_zero (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
+lemma zmod_two_ne_zero (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
   intro h
   have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h)
   have hle := Nat.le_of_dvd (by norm_num) hdvd
   have hp_ge := (Fact.out : p.Prime).two_le
   omega
 
-private lemma Ep_nonsingular_of_equation (n p : ℕ) [Fact p.Prime]
+lemma Ep_nonsingular_of_equation (n p : ℕ) [Fact p.Prime]
     (hp2 : p ≠ 2) (hnp : (n : ZMod p) ≠ 0) {x y : ZMod p}
     (heq : (Ep n p).toAffine.Equation x y) : (Ep n p).toAffine.Nonsingular x y := by
   have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero p hp2
@@ -169,41 +142,17 @@ private lemma Ep_nonsingular_of_equation (n p : ℕ) [Fact p.Prime]
   refine ⟨heq, ?_⟩
   have heq' : y ^ 2 = x ^ 3 - (n : ZMod p) ^ 2 * x := (Ep_equation_iff n p x y).mp heq
   by_cases hy : y = 0
-  · left
-    dsimp [Ep, WeierstrassCurve.toAffine]
-    intro hder
-    have h3 : 3 * x ^ 2 = (n : ZMod p) ^ 2 := by linear_combination -hder
-    rw [hy] at heq'
-    have hfac : x * (x - (n : ZMod p)) * (x + (n : ZMod p)) = 0 := by linear_combination -heq'
-    rcases mul_eq_zero.mp hfac with h0 | h1
-    · rcases mul_eq_zero.mp h0 with hx0 | hxn
-      · rw [hx0] at h3
-        have : (n : ZMod p) ^ 2 = 0 := by linear_combination -h3
-        exact hnp (sq_eq_zero_iff.mp this)
-      · have hx : x = (n : ZMod p) := sub_eq_zero.mp hxn
-        rw [hx] at h3
-        have : (2 : ZMod p) * (n : ZMod p) ^ 2 = 0 := by linear_combination h3
-        exact mul_ne_zero h2 (pow_ne_zero 2 hnp) this
-    · have hx : x = -(n : ZMod p) := eq_neg_of_add_eq_zero_left h1
-      rw [hx] at h3
-      have : (2 : ZMod p) * (n : ZMod p) ^ 2 = 0 := by linear_combination h3
-      exact mul_ne_zero h2 (pow_ne_zero 2 hnp) this
-  · right
-    dsimp [Ep, WeierstrassCurve.toAffine]
-    have h2y : 2 * y + 0 * x + 0 = 2 * y := by ring
-    rw [h2y]
-    exact mul_ne_zero h2 hy
+  · grind
+  · grind
 
-private lemma card_Ep_point (n p : ℕ) [Fact p.Prime] [Fintype (Ep n p).toAffine.Point]
+lemma card_Ep_point (n p : ℕ) [Fact p.Prime] [Fintype (Ep n p).toAffine.Point]
     (hp4 : p % 4 = 3) (hnp : (n : ZMod p) ≠ 0) :
     Fintype.card (Ep n p).toAffine.Point = p + 1 := by
   classical
   let W := (Ep n p).toAffine
   let f : ZMod p → ZMod p := fun x => x ^ 3 - (n : ZMod p) ^ 2 * x
   have hp2 : p ≠ 2 := by omega
-  have hchar : ringChar (ZMod p) ≠ 2 := by
-    rw [ZMod.ringChar_zmod_n]
-    exact hp2
+  have hchar : ringChar (ZMod p) ≠ 2 := by simp_all [ZMod.ringChar_zmod_n]
   have h1 : Fintype.card W.Point =
       Fintype.card (Option {xy : ZMod p × ZMod p // W.Nonsingular xy.1 xy.2}) :=
     Fintype.card_congr (pointEquivOption W)
@@ -234,9 +183,7 @@ private lemma card_Ep_point (n p : ℕ) [Fact p.Prime] [Fintype (Ep n p).toAffin
       exact quadraticChar_card_sqrts hchar (f x)
     simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card,
       nsmul_eq_mul, mul_one]
-    have hchi_neg : quadraticChar (ZMod p) (-1) = -1 := by
-      rw [quadraticChar_neg_one_iff_not_isSquare, FiniteField.isSquare_neg_one_iff, ZMod.card]
-      omega
+    have hchi_neg : quadraticChar (ZMod p) (-1) = -1 := by grind [quadraticChar_neg_one_iff_not_isSquare, FiniteField.isSquare_neg_one_iff, ZMod.card]
     have hS : ∑ x : ZMod p, quadraticChar (ZMod p) (f x) = 0 := by
       have hsym : ∑ x : ZMod p, quadraticChar (ZMod p) (f x) =
           ∑ x : ZMod p, quadraticChar (ZMod p) (f (-x)) :=
@@ -247,35 +194,29 @@ private lemma card_Ep_point (n p : ℕ) [Fact p.Prime] [Fintype (Ep n p).toAffin
         have hfneg : f (-x) = (-1) * f x := by dsimp [f]; ring
         rw [hfneg, map_mul, hchi_neg, neg_one_mul]
       simp_rw [hneg, Finset.sum_neg_distrib] at hsym
-      linarith
-    rw [hS, zero_add]
-  have hsum : ∑ x : ZMod p, Fintype.card {y : ZMod p // y ^ 2 = f x} = p := by
-    exact_mod_cast hsum_int
+      omega
+    omega
   change Fintype.card W.Point = p + 1
   omega
 
 /- ### Step 3: `p`-adic reduction of rationals and ruling out odd prime orders -/
 
-private def Good (p : ℕ) (r : ℚ) : Prop :=
+def Good (p : ℕ) (r : ℚ) : Prop :=
   (r.den : ZMod p) ≠ 0
 
-private noncomputable def red (p : ℕ) (r : ℚ) : ZMod p :=
+noncomputable def red (p : ℕ) (r : ℚ) : ZMod p :=
   (r.num : ZMod p) * (r.den : ZMod p)⁻¹
 
-private lemma good_and_red_of_eq_div {p : ℕ} [Fact p.Prime] {r : ℚ} {a b : ℤ}
+lemma good_and_red_of_eq_div {p : ℕ} [Fact p.Prime] {r : ℚ} {a b : ℤ}
     (hb : (b : ZMod p) ≠ 0) (hr : r = (a : ℚ) / (b : ℚ)) :
     Good p r ∧ red p r = (a : ZMod p) / (b : ZMod p) := by
-  have hb0 : b ≠ 0 := by
-    intro h
-    rw [h, Int.cast_zero] at hb
-    exact hb rfl
+  have hb0 : b ≠ 0 := by aesop
   have hb0q : (b : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hb0
   have hden0q : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
   have hcross_q : (r.num : ℚ) * (b : ℚ) = (a : ℚ) * (r.den : ℚ) := by
     have hq : (r.num : ℚ) / (r.den : ℚ) = (a : ℚ) / (b : ℚ) := by
       rw [r.num_div_den, hr]
-    field_simp [hden0q, hb0q] at hq
-    linarith
+    grind
   have hcross : r.num * b = a * (r.den : ℤ) := by exact_mod_cast hcross_q
   have hdvd_nat : r.den ∣ b.natAbs := by
     have hmul : r.den ∣ r.num.natAbs * b.natAbs := by
@@ -299,29 +240,26 @@ private lemma good_and_red_of_eq_div {p : ℕ} [Fact p.Prime] {r : ℚ} {a b : �
       (a : ZMod p) * (b : ZMod p)⁻¹ * ((r.den : ZMod p) * (b : ZMod p)) := by
     calc (r.num : ZMod p) * (r.den : ZMod p)⁻¹ * ((r.den : ZMod p) * (b : ZMod p))
         = (r.num : ZMod p) * ((r.den : ZMod p)⁻¹ * (r.den : ZMod p)) * (b : ZMod p) := by ring
-      _ = (r.num : ZMod p) * (b : ZMod p) := by rw [inv_mul_cancel₀ hgood, mul_one]
+      _ = (r.num : ZMod p) * (b : ZMod p) := by grind
       _ = (a : ZMod p) * (r.den : ZMod p) := hcross_p
-      _ = (a : ZMod p) * ((b : ZMod p)⁻¹ * (b : ZMod p)) * (r.den : ZMod p) := by
-          rw [inv_mul_cancel₀ hb, mul_one]
+      _ = (a : ZMod p) * ((b : ZMod p)⁻¹ * (b : ZMod p)) * (r.den : ZMod p) := by grind
       _ = (a : ZMod p) * (b : ZMod p)⁻¹ * ((r.den : ZMod p) * (b : ZMod p)) := by ring
   exact mul_right_cancel₀ (mul_ne_zero hgood hb) hmul_eq
 
-private lemma good_and_red_intCast (p : ℕ) [Fact p.Prime] (k : ℤ) :
+lemma good_and_red_intCast (p : ℕ) [Fact p.Prime] (k : ℤ) :
     Good p (k : ℚ) ∧ red p (k : ℚ) = (k : ZMod p) := by
   have h := good_and_red_of_eq_div (p := p) (r := (k : ℚ)) (a := k) (b := 1)
     (by simp) (by simp)
   simpa using h
 
-private lemma good_and_red_natCast (p : ℕ) [Fact p.Prime] (k : ℕ) :
+lemma good_and_red_natCast (p : ℕ) [Fact p.Prime] (k : ℕ) :
     Good p (k : ℚ) ∧ red p (k : ℚ) = (k : ZMod p) := by
   simpa using good_and_red_intCast p (k : ℤ)
 
-private lemma good_and_red_add {p : ℕ} [Fact p.Prime] {r s : ℚ}
+lemma good_and_red_add {p : ℕ} [Fact p.Prime] {r s : ℚ}
     (hr : Good p r) (hs : Good p s) :
     Good p (r + s) ∧ red p (r + s) = red p r + red p s := by
-  have hb : (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ZMod p) ≠ 0 := by
-    push_cast
-    exact mul_ne_zero hr hs
+  have hb : (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ZMod p) ≠ 0 := by aesop
   have hrq : r + s = (((r.num * (s.den : ℤ) + s.num * (r.den : ℤ) : ℤ) : ℚ)) /
       (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ℚ) := by
     have h1 : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
@@ -337,11 +275,9 @@ private lemma good_and_red_add {p : ℕ} [Fact p.Prime] {r s : ℚ}
   push_cast
   field_simp [hr, hs]
 
-private lemma good_and_red_neg {p : ℕ} [Fact p.Prime] {r : ℚ} (hr : Good p r) :
+lemma good_and_red_neg {p : ℕ} [Fact p.Prime] {r : ℚ} (hr : Good p r) :
     Good p (-r) ∧ red p (-r) = -red p r := by
-  have hb : (((r.den : ℤ) : ZMod p)) ≠ 0 := by
-    unfold Good at hr
-    simpa using hr
+  have hb : (((r.den : ℤ) : ZMod p)) ≠ 0 := by aesop
   have hrq : -r = (((-r.num : ℤ) : ℚ)) / (((r.den : ℤ) : ℚ)) := by
     conv_lhs => rw [← r.num_div_den]
     push_cast
@@ -353,7 +289,7 @@ private lemma good_and_red_neg {p : ℕ} [Fact p.Prime] {r : ℚ} (hr : Good p r
   push_cast
   ring
 
-private lemma good_and_red_sub {p : ℕ} [Fact p.Prime] {r s : ℚ}
+lemma good_and_red_sub {p : ℕ} [Fact p.Prime] {r s : ℚ}
     (hr : Good p r) (hs : Good p s) :
     Good p (r - s) ∧ red p (r - s) = red p r - red p s := by
   rw [sub_eq_add_neg, sub_eq_add_neg]
@@ -361,12 +297,10 @@ private lemma good_and_red_sub {p : ℕ} [Fact p.Prime] {r s : ℚ}
   obtain ⟨hg, hred⟩ := good_and_red_add hr hg_neg
   exact ⟨hg, by rw [hred, hred_neg]⟩
 
-private lemma good_and_red_mul {p : ℕ} [Fact p.Prime] {r s : ℚ}
+lemma good_and_red_mul {p : ℕ} [Fact p.Prime] {r s : ℚ}
     (hr : Good p r) (hs : Good p s) :
     Good p (r * s) ∧ red p (r * s) = red p r * red p s := by
-  have hb : (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ZMod p) ≠ 0 := by
-    push_cast
-    exact mul_ne_zero hr hs
+  have hb : (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ZMod p) ≠ 0 := by aesop
   have hrq : r * s = (((r.num * s.num : ℤ) : ℚ)) /
       (((r.den : ℤ) * (s.den : ℤ) : ℤ) : ℚ) := by
     conv_lhs => rw [← r.num_div_den, ← s.num_div_den]
@@ -379,22 +313,12 @@ private lemma good_and_red_mul {p : ℕ} [Fact p.Prime] {r s : ℚ}
   push_cast
   field_simp [hr, hs]
 
-private lemma good_and_red_div {p : ℕ} [Fact p.Prime] {r s : ℚ}
+lemma good_and_red_div {p : ℕ} [Fact p.Prime] {r s : ℚ}
     (hr : Good p r) (hs0 : red p s ≠ 0) :
     Good p (r / s) ∧ red p (r / s) = red p r / red p s := by
-  have hsnum : (s.num : ZMod p) ≠ 0 := by
-    intro h
-    apply hs0
-    unfold red
-    rw [h, zero_mul]
-  have hsnum0 : (s.num : ℚ) ≠ 0 := by
-    intro h
-    have h0 : s.num = 0 := by exact_mod_cast h
-    rw [h0, Int.cast_zero] at hsnum
-    exact hsnum rfl
-  have hb : (((r.den : ℤ) * s.num : ℤ) : ZMod p) ≠ 0 := by
-    push_cast
-    exact mul_ne_zero hr hsnum
+  have hsnum : (s.num : ZMod p) ≠ 0 := by grind [= red]
+  have hsnum0 : (s.num : ℚ) ≠ 0 := by aesop
+  have hb : (((r.den : ℤ) * s.num : ℤ) : ZMod p) ≠ 0 := by aesop
   have hrq : r / s = (((r.num * (s.den : ℤ) : ℤ) : ℚ)) /
       (((r.den : ℤ) * s.num : ℤ) : ℚ) := by
     have h1 : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
@@ -409,21 +333,21 @@ private lemma good_and_red_div {p : ℕ} [Fact p.Prime] {r s : ℚ}
   push_cast
   field_simp [hr, hsnum]
 
-private lemma good_and_red_pow {p : ℕ} [Fact p.Prime] {r : ℚ} (hr : Good p r) :
+lemma good_and_red_pow {p : ℕ} [Fact p.Prime] {r : ℚ} (hr : Good p r) :
     ∀ k : ℕ, Good p (r ^ k) ∧ red p (r ^ k) = red p r ^ k
   | 0 => by simpa using good_and_red_natCast p 1
   | k + 1 => by
     obtain ⟨hgk, hredk⟩ := good_and_red_pow hr k
     obtain ⟨hg, hred⟩ := good_and_red_mul hgk hr
-    exact ⟨by simpa [pow_succ] using hg, by simpa [pow_succ, hredk] using hred⟩
+    grind
 
-private lemma good_of_den_lt {p : ℕ} [Fact p.Prime] {r : ℚ} (h : r.den < p) : Good p r := by
+lemma good_of_den_lt {p : ℕ} [Fact p.Prime] {r : ℚ} (h : r.den < p) : Good p r := by
   intro h0
   have hd : p ∣ r.den := (ZMod.natCast_eq_zero_iff r.den p).mp h0
   have hle : p ≤ r.den := Nat.le_of_dvd (Nat.pos_of_ne_zero r.den_nz) hd
   omega
 
-private lemma red_ne_zero_of_lt {p : ℕ} [Fact p.Prime] {r : ℚ}
+lemma red_ne_zero_of_lt {p : ℕ} [Fact p.Prime] {r : ℚ}
     (hr : Good p r) (hr0 : r ≠ 0) (h : r.num.natAbs < p) : red p r ≠ 0 := by
   intro hred
   have hnum0 : (r.num : ZMod p) = 0 := by
@@ -435,22 +359,22 @@ private lemma red_ne_zero_of_lt {p : ℕ} [Fact p.Prime] {r : ℚ}
   have hle : p ≤ r.num.natAbs := Nat.le_of_dvd hpos hpdvd
   omega
 
-private def ptX {F : Type*} [Field F] {W : WeierstrassCurve F} : W.toAffine.Point → F
+def ptX {F : Type*} [Field F] {W : WeierstrassCurve F} : W.toAffine.Point → F
   | .zero => 0
   | .some x _ _ => x
 
-private def ptY {F : Type*} [Field F] {W : WeierstrassCurve F} : W.toAffine.Point → F
+def ptY {F : Type*} [Field F] {W : WeierstrassCurve F} : W.toAffine.Point → F
   | .zero => 0
   | .some _ y _ => y
 
-private lemma pt_eq_some_of_ne_zero {F : Type*} [Field F] {W : WeierstrassCurve F}
+lemma pt_eq_some_of_ne_zero {F : Type*} [Field F] {W : WeierstrassCurve F}
     {Q : W.toAffine.Point} (hQ : Q ≠ 0) :
     ∃ h : W.toAffine.Nonsingular (ptX Q) (ptY Q), Q = .some (ptX Q) (ptY Q) h := by
   rcases Q with _ | ⟨x, y, h⟩
   · exact (hQ rfl).elim
   · exact ⟨h, rfl⟩
 
-private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prime) (hq2 : q ≠ 2)
+lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prime) (hq2 : q ≠ 2)
     (P : (E n).toAffine.Point) (hP0 : P ≠ 0) (hqP : q • P = 0) : False := by
   have : Fact q.Prime := ⟨hq⟩
   have hq3 : 3 ≤ q := by
@@ -463,9 +387,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
   have hord : addOrderOf P = q := by
     have hdvd : addOrderOf P ∣ q := addOrderOf_dvd_of_nsmul_eq_zero hqP
     rcases (Nat.dvd_prime hq).mp hdvd with h1 | hq'
-    · have h1P : (1 : ℕ) • P = 0 := by rw [← h1]; exact addOrderOf_nsmul_eq_zero P
-      rw [one_nsmul] at h1P
-      exact (hP0 h1P).elim
+    · aesop
     · exact hq'
   let xk : ℕ → ℚ := fun k => ptX (k • P)
   let yk : ℕ → ℚ := fun k => ptY (k • P)
@@ -543,7 +465,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
   have hcop : Nat.Coprime (2 * q + 1) (4 * q) := by
     have hcop2 : Nat.Coprime (2 * q + 1) 2 := by
       rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd Nat.prime_two]
-      omega
+      simp
     have hcop4 : Nat.Coprime (2 * q + 1) 4 := by
       simpa using hcop2.pow_right 2
     have hcopq : Nat.Coprime (2 * q + 1) q := by
@@ -568,7 +490,6 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
     omega
   have hp2 : p ≠ 2 := by omega
   have h2p : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero p hp2
-  have hn_lt_p : n < p := lt_of_le_of_lt (le_max_left _ _) hpB
   have hnp : (n : ZMod p) ≠ 0 := by
     intro h0
     have hdvd : p ∣ n := (ZMod.natCast_eq_zero_iff n p).mp h0
@@ -581,7 +502,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
     have hle : (xk k).den ≤ B₁ :=
       le_trans (le_max_left _ _) (Finset.le_sup (f := fun k =>
         max (xk k).den (max (yk k).den (yk k).num.natAbs)) hkI)
-    exact lt_of_le_of_lt (le_trans hle (le_trans (le_max_left _ _) (le_max_right _ _))) hpB
+    omega
   have hgood_y : ∀ {k : ℕ}, 1 ≤ k → k < q → Good p (yk k) := by
     intro k hk1 hkq
     apply good_of_den_lt
@@ -589,7 +510,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
     have hle : (yk k).den ≤ B₁ :=
       le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
         (Finset.le_sup (f := fun k => max (xk k).den (max (yk k).den (yk k).num.natAbs)) hkI)
-    exact lt_of_le_of_lt (le_trans hle (le_trans (le_max_left _ _) (le_max_right _ _))) hpB
+    omega
   have hred_y_ne : ∀ {k : ℕ}, 1 ≤ k → k < q → red p (yk k) ≠ 0 := by
     intro k hk1 hkq
     apply red_ne_zero_of_lt (hgood_y hk1 hkq) (hyk_ne_zero hk1 hkq)
@@ -597,14 +518,14 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
     have hle : (yk k).num.natAbs ≤ B₁ :=
       le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
         (Finset.le_sup (f := fun k => max (xk k).den (max (yk k).den (yk k).num.natAbs)) hkI)
-    exact lt_of_le_of_lt (le_trans hle (le_trans (le_max_left _ _) (le_max_right _ _))) hpB
+    omega
   have hred_x_ne : ∀ {a b : ℕ}, 1 ≤ a → a < q → 1 ≤ b → b < q →
       xk a ≠ xk b → red p (xk a) ≠ red p (xk b) := by
     intro a b ha1 haq hb1 hbq hne heq
     have hga := hgood_x ha1 haq
     have hgb := hgood_x hb1 hbq
     obtain ⟨hgsub, hredsub⟩ := good_and_red_sub hga hgb
-    have hsub0 : red p (xk a - xk b) = 0 := by rw [hredsub, heq, sub_self]
+    have hsub0 : red p (xk a - xk b) = 0 := by grind
     have habI : (a, b) ∈ I ×ˢ I :=
       Finset.mem_product.mpr ⟨Finset.mem_Ico.mpr ⟨ha1, haq⟩, Finset.mem_Ico.mpr ⟨hb1, hbq⟩⟩
     have hle : (xk a - xk b).num.natAbs ≤ B₂ :=
@@ -643,8 +564,8 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
     have hmod : ∀ m : ℕ, (m % q) • P = m • P := by
       intro m
       rw [← hord]
-      exact mod_addOrderOf_nsmul P m
-    exact hmod (a.val + b.val)
+      simp
+    grind
   have hφ_add : ∀ a b : ZMod q, φfun (a + b) = φfun a + φfun b := by
     intro a b
     by_cases ha : a = 0
@@ -681,8 +602,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
       · subst heqab
         have hy_ne_q : yk a.val ≠ (E n).toAffine.negY (xk a.val) (yk a.val) := by
           rw [E_negY]
-          intro h
-          exact hyk_ne_zero ha1 haq (by linarith)
+          grind
         have hadd_q := WeierstrassCurve.Affine.Point.add_self_of_Y_ne (h₁ := hans) hy_ne_q
         rw [← haeq, hsum_eq, hceq, WeierstrassCurve.Affine.Point.some.injEq] at hadd_q
         obtain ⟨hx3_q, hy3_q⟩ := hadd_q
@@ -690,7 +610,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
             (Ep n p).toAffine.negY (red p (xk a.val)) (red p (yk a.val)) := by
           rw [Ep_negY]
           intro h
-          have h2y0 : (2 : ZMod p) * red p (yk a.val) = 0 := by linear_combination h
+          have h2y0 : (2 : ZMod p) * red p (yk a.val) = 0 := by grind
           exact mul_ne_zero h2p (hred_y_ne ha1 haq) h2y0
         simp only [φfun, dif_neg hab, dif_neg ha]
         rw [WeierstrassCurve.Affine.Point.add_self_of_Y_ne hy_ne_p,
@@ -722,17 +642,15 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
         obtain ⟨_, hrden⟩ := good_and_red_mul hg2 hgy
         have hrden_ne : red p ((2 : ℚ) * yk a.val) ≠ 0 := by
           rw [hrden, hr2]
-          exact mul_ne_zero h2p (hred_y_ne ha1 haq)
+          grind
         obtain ⟨hgℓ, hrℓ⟩ := good_and_red_div hgnum hrden_ne
         have hred_ℓ : Good p ℓq ∧ red p ℓq = ℓp := by
           rw [hℓq_eq, hℓp_eq]
-          refine ⟨hgℓ, ?_⟩
-          rw [hrℓ, hrnum, hr3x2, hr3, hrx2, hrn2, hrn, hrden, hr2]
+          grind
         have hx3_eq : xk (a + a).val = ℓq ^ 2 - xk a.val - xk a.val := by
           dsimp only [xk]
           rw [hx3_q]
-          dsimp [WeierstrassCurve.Affine.addX, E, WeierstrassCurve.toAffine]
-          ring
+          simp
         have hx3_p : (Ep n p).toAffine.addX (red p (xk a.val)) (red p (xk a.val)) ℓp =
             ℓp ^ 2 - red p (xk a.val) - red p (xk a.val) := by
           dsimp [WeierstrassCurve.Affine.addX, Ep, WeierstrassCurve.toAffine]
@@ -795,16 +713,15 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
         obtain ⟨_, hrdx⟩ := good_and_red_sub hgxa hgxb
         have hrdx_ne : red p (xk a.val - xk b.val) ≠ 0 := by
           rw [hrdx]
-          exact sub_ne_zero.mpr hxne_p
+          grind
         obtain ⟨hgℓ, hrℓ⟩ := good_and_red_div hgdy hrdx_ne
         have hred_ℓ : Good p ℓq ∧ red p ℓq = ℓp := by
           rw [hℓq_eq, hℓp_eq]
-          exact ⟨hgℓ, by rw [hrℓ, hrdy, hrdx]⟩
+          grind
         have hx3_eq : xk (a + b).val = ℓq ^ 2 - xk a.val - xk b.val := by
           dsimp only [xk]
           rw [hx3_q]
-          dsimp [WeierstrassCurve.Affine.addX, E, WeierstrassCurve.toAffine]
-          ring
+          simp
         have hx3_p : (Ep n p).toAffine.addX (red p (xk a.val)) (red p (xk b.val)) ℓp =
             ℓp ^ 2 - red p (xk a.val) - red p (xk b.val) := by
           dsimp [WeierstrassCurve.Affine.addX, Ep, WeierstrassCurve.toAffine]
@@ -842,7 +759,7 @@ private lemma no_odd_prime_order (n : ℕ) (hn : n ≠ 0) (q : ℕ) (hq : q.Prim
   have hQ_ne : φ 1 ≠ 0 := by
     change φfun 1 ≠ 0
     simp only [φfun, dif_neg h1_ne]
-    exact WeierstrassCurve.Affine.Point.some_ne_zero _
+    simp
   have hqQ : q • φ 1 = 0 := by
     rw [← map_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, map_zero]
   have hordQ : addOrderOf (φ 1) = q := by
@@ -893,9 +810,7 @@ theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R1.H1 := by
     intro q hq hqd
     by_contra hq2
     obtain ⟨k, hk⟩ := hqd
-    have hk_pos : 0 < k := by
-      have := hq.pos
-      nlinarith
+    have hk_pos : 0 < k := by grind
     have hqk : q • (k • P) = 0 := by
       rw [← mul_nsmul, mul_comm, ← hk]
       exact addOrderOf_nsmul_eq_zero P
