@@ -1,10 +1,8 @@
 import OMAReductions.R_Erdos663_erdos_663_R1
 
-namespace Erdos663Bridge
-
 open Filter Asymptotics
 
-theorem bridge : OMA.R_Erdos663_erdos_663_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos663_erdos_663_R1.H1 := by
   intro h k hk
   classical
   choose N hN using fun m : ℕ => h k hk (m + 1) (by omega)
@@ -55,7 +53,3 @@ theorem bridge : OMA.R_Erdos663_erdos_663_R1.H1 := by
       rw [hcast] at hqlt
       calc (Nat.find hex : ℝ) ≤ q := by exact_mod_cast hle
         _ < (1 + error n) * Real.log n := hqlt
-
-end Erdos663Bridge
-
-theorem OMA.solution : OMA.R_Erdos663_erdos_663_R1.H1 := Erdos663Bridge.bridge
