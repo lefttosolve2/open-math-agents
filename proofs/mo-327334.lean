@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_327334
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 open Filter
 open scoped Topology
@@ -6,10 +7,6 @@ open scoped Topology
 private lemma finiteProduct_nonneg (m J : ℕ) : 0 ≤ OMA.S_mo_327334.finiteProduct m J := by
   unfold OMA.S_mo_327334.finiteProduct
   exact Finset.prod_nonneg (fun _ _ => sq_nonneg _)
-
-private lemma finiteProduct_le_one (m J : ℕ) : OMA.S_mo_327334.finiteProduct m J ≤ 1 := by
-  unfold OMA.S_mo_327334.finiteProduct
-  exact Finset.prod_le_one (fun _ _ => sq_nonneg _) (fun _ _ => Real.cos_sq_le_one _)
 
 private lemma finiteProduct_bddBelow (m : ℕ) :
     BddBelow (Set.range (OMA.S_mo_327334.finiteProduct m)) :=
@@ -27,25 +24,21 @@ private lemma iInf_finiteProduct_nonneg (m : ℕ) :
   le_ciInf (fun J => finiteProduct_nonneg m J)
 
 private lemma cos_two_pi_div_three : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
-  have h : 2 * Real.pi / 3 = Real.pi / 3 + Real.pi / 3 := by ring
-  rw [h, Real.cos_add, Real.cos_pi_div_three, Real.sin_pi_div_three]
-  have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  nlinarith
+  rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub,
+    Real.cos_pi_div_three]
 
 private lemma sin_two_pi_div_three : Real.sin (2 * Real.pi / 3) = Real.sqrt 3 / 2 := by
-  have h : 2 * Real.pi / 3 = Real.pi / 3 + Real.pi / 3 := by ring
-  rw [h, Real.sin_add, Real.cos_pi_div_three, Real.sin_pi_div_three]
-  ring
+  rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.sin_pi_sub,
+    Real.sin_pi_div_three]
 
 private lemma cos_four_pi_div_three : Real.cos (4 * Real.pi / 3) = -(1 / 2) := by
-  have h : 4 * Real.pi / 3 = 2 * Real.pi / 3 + 2 * Real.pi / 3 := by ring
-  rw [h, Real.cos_add, cos_two_pi_div_three, sin_two_pi_div_three]
-  have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  nlinarith
+  rw [show 4 * Real.pi / 3 = 2 * (2 * Real.pi / 3) by ring, Real.cos_two_mul,
+    cos_two_pi_div_three]
+  norm_num
 
 private lemma sin_four_pi_div_three : Real.sin (4 * Real.pi / 3) = -(Real.sqrt 3 / 2) := by
-  have h : 4 * Real.pi / 3 = 2 * Real.pi / 3 + 2 * Real.pi / 3 := by ring
-  rw [h, Real.sin_add, cos_two_pi_div_three, sin_two_pi_div_three]
+  rw [show 4 * Real.pi / 3 = 2 * (2 * Real.pi / 3) by ring, Real.sin_two_mul,
+    cos_two_pi_div_three, sin_two_pi_div_three]
   ring
 
 private lemma cos_sq_sum_three (θ : ℝ) :
@@ -187,21 +180,6 @@ private lemma sum_ninth_pow_le (M : ℕ) :
   have hpow : 0 ≤ (1 / 9 : ℝ) ^ M := by positivity
   linarith
 
-private lemma sin_sq_le_sq_of_nonneg_of_le_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
-    Real.sin x ^ 2 ≤ x ^ 2 := by
-  have hsb := Real.sin_bound (show |x| ≤ 1 by rwa [abs_of_nonneg hx0])
-  rw [abs_of_nonneg hx0] at hsb
-  have hsin_le : Real.sin x ≤ x := by
-    have h1 := (abs_le.mp hsb).2
-    have hx3 : x ^ 3 ≤ x ^ 3 := le_rfl
-    have hx5 : x ^ 5 ≤ x ^ 3 := by
-      have hsq : x ^ 2 ≤ 1 := by nlinarith
-      nlinarith [pow_nonneg hx0 3]
-    nlinarith
-  have hsin_nn : 0 ≤ Real.sin x :=
-    Real.sin_nonneg_of_nonneg_of_le_pi hx0 (hx1.trans (by linarith [Real.two_le_pi]))
-  exact pow_le_pow_left₀ hsin_nn hsin_le 2
-
 private noncomputable def tailConst : ℝ := Real.cos (4 * Real.pi / 9) ^ 2 * (49 / 81)
 
 private lemma tailConst_pos : 0 < tailConst := by
@@ -273,13 +251,6 @@ private lemma tail_prod_ge (n K M : ℕ) (hn : n < 2 * 3 ^ K) :
         nlinarith [Real.pi_pos]
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith
-    have hx1 : x ≤ 1 := by
-      have hr1 : (1 : ℝ) ≤ (3 : ℝ) ^ r := one_le_pow₀ (by norm_num)
-      have hdiv1 : 16 / (27 * (3 : ℝ) ^ r) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        nlinarith only [hr1]
-      exact hx_le.trans hdiv1
-    have hsin_sq : Real.sin x ^ 2 ≤ x ^ 2 := sin_sq_le_sq_of_nonneg_of_le_one hx0 hx1
     have hx_sq : x ^ 2 ≤ a r := by
       have h1 : x ^ 2 ≤ (16 / (27 * (3 : ℝ) ^ r)) ^ 2 := pow_le_pow_left₀ hx0 hx_le 2
       have h9 : ((3 : ℝ) ^ r) ^ 2 = (9 : ℝ) ^ r := by
@@ -292,7 +263,7 @@ private lemma tail_prod_ge (n K M : ℕ) (hn : n < 2 * 3 ^ K) :
       linarith only [h1, h2]
     have hcos_sq : Real.cos x ^ 2 = 1 - Real.sin x ^ 2 := by
       linarith only [Real.cos_sq_add_sin_sq x]
-    linarith only [hsin_sq, hx_sq, hcos_sq]
+    linarith only [Real.sin_sq_le_sq (x := x), hx_sq, hcos_sq]
   have hsum_le : ∑ r ∈ Finset.range M, a r ≤ 32 / 81 := by
     have hfact : ∑ r ∈ Finset.range M, a r =
         (256 / 729 : ℝ) * ∑ r ∈ Finset.range M, (1 / 9 : ℝ) ^ r := by
