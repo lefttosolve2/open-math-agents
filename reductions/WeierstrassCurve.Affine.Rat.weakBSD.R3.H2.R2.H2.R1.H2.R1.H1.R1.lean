@@ -61,14 +61,11 @@ theorem main : H1 → H2 →
     have hnot4 : n % 4 ≠ 0 := by
       intro h4
       have h22 : 2 * 2 ∣ n := ⟨n / 4, by omega⟩
-      have hu : (2 : ℕ) = 1 := Nat.«isUnit_iff».«mp» (hsf 2 h22)
+      rcases isUnit_iff_exists_inv.«mp» (hsf 2 h22) with ⟨b, hb⟩
       omega
     have hnot567 : ¬ (n % 8 = 5 ∨ n % 8 = 6 ∨ n % 8 = 7) := by
       intro h567
-      have h0 : symbol n = 0 := by
-        dsimp only [symbol]
-        exact if_pos h567
-      exact hsym h0
+      exact hsym (by dsimp only [symbol]; exact if_pos h567)
     omega
   obtain ⟨L, hL⟩ := h1 n hsf
   exact ⟨hmod, L, hL, h2 n hsf hsym L hL⟩
