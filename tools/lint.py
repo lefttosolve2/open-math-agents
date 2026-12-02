@@ -215,9 +215,11 @@ def strip_comments(s):
             continue
         if depth and s.startswith("-/", i):
             depth -= 1
+            if not depth:
+                res.append(" ")
             i += 2
             continue
-        if depth == 0:
+        if depth == 0 or s[i] == "\n":
             res.append(s[i])
         i += 1
     if depth:
