@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a334168
 
+open OMA.S_oeis_a334168 Polynomial Real
+
 /-!
 # The two decimal self-root conjectures, OEIS A334168
 
@@ -22,7 +24,7 @@ The earlier written proof used the stronger Nesterenko–Waldschmidt bound.
 
 namespace NasrHermite
 
-private theorem amplification_decay (m : ℕ) (hm : 64 ≤ m) :
+lemma q2 (m : ℕ) (hm : 64 ≤ m) :
     1024 * 55296^m < 65536^m := by
   induction m, hm using Nat.le_induction with
   | base => decide
@@ -31,14 +33,14 @@ private theorem amplification_decay (m : ℕ) (hm : 64 ≤ m) :
     exact (Nat.mul_lt_mul_of_pos_right ih (by decide)).trans_le
       (Nat.mul_le_mul_left _ (by decide))
 
-private theorem dyadic_slope (r : ℕ) (hr : 14 ≤ r) :
+lemma q26 (r : ℕ) (hr : 14 ≤ r) :
     256*(3*r+16)+1 ≤ 2^r := by
   induction r, hr using Nat.le_induction with
   | base => decide
   | succ r hr ih => rw [pow_succ]; omega
 
 /-- Choose the Hermite interpolation order. Both estimates use integers only. -/
-theorem dyadic_bounds (n : ℕ) (hn : 10^9 ≤ n) :
+lemma q19 (n : ℕ) (hn : 10^9 ≤ n) :
     ∃ m : ℕ, 1 ≤ m ∧ 1024*(13824*n)^m < (m^2)^m ∧
       2*(2^(3*m)*m.factorial*n^m)*2^(3*m)*2^15 ≤ 2^n := by
   let r := Nat.log 4 n
@@ -62,7 +64,7 @@ theorem dyadic_bounds (n : ℕ) (hn : 10^9 ≤ n) :
   · calc
       1024*(13824*n)^m ≤ 1024*(55296*u^2)^m := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
       _ = (1024*55296^m)*(u^2)^m := by rw [mul_pow]; ring
-      _ < 65536^m * (u^2)^m := Nat.mul_lt_mul_of_pos_right (amplification_decay m hm) (by positivity)
+      _ < 65536^m * (u^2)^m := Nat.mul_lt_mul_of_pos_right (q2 m hm) (by positivity)
       _ = (m^2)^m := by rw [←mul_pow]; dsimp [m]; ring
   · have me : m = 2^(r+8) := by dsimp [m,u]; rw [pow_add]; ring
     have ne : n ≤ 2^(2*r+2) := by
@@ -71,7 +73,7 @@ theorem dyadic_bounds (n : ℕ) (hn : 10^9 ≤ n) :
       rw [relation]
       exact hi.le
     have exponent : (3*r+16)*m+16 ≤ n := by
-      have slope := dyadic_slope r hr
+      have slope := q26 r hr
       change 256*(3*r+16)+1 ≤ u at slope
       have large : 16 ≤ u := by omega
       have hs := Nat.mul_le_mul_right u slope
@@ -89,9 +91,7 @@ theorem dyadic_bounds (n : ℕ) (hn : 10^9 ≤ n) :
         repeat rw [←pow_add]
         congr 1; ring
       _ ≤ 2^n := Nat.pow_le_pow_right (by decide) exponent
-end NasrHermite
 
-namespace NasrHermite
 
 /-- Normalized Newton divided difference with a, b, c copies of nodes 0, 1, 2. -/
 noncomputable def diff (v : ℕ → ℕ → ℝ) : ℕ → ℕ → ℕ → ℝ
@@ -112,11 +112,9 @@ noncomputable def eJet (x : ℝ) (j h : ℕ) : ℝ :=
 noncomputable def iJet (x : ℝ) (j h : ℕ) : ℝ :=
   (10:ℝ)^j*x^h/h.factorial
 
-end NasrHermite
 
-namespace NasrHermite
 
-private theorem walk (v u : ℕ → ℕ → ℝ) (m : ℕ) (P : ℕ → ℝ → ℝ → Prop)
+lemma walk (v u : ℕ → ℕ → ℝ) (m : ℕ) (P : ℕ → ℝ → ℝ → Prop)
     (zero : ∀ d, P d 0 0)
     (leaf : ∀ j < 3, ∀ h ≤ m, ∀ d ≥ h, P d (v j h) (u j h))
     (sub : ∀ d x y z w, P d x z → P d y w → P (d+1) (x-y) (z-w))
@@ -156,7 +154,7 @@ private theorem walk (v u : ℕ → ℕ → ℝ) (m : ℕ) (P : ℕ → ℝ → 
       simp only [diff.eq_7]
       exact half d _ _ _ _ (left d (by omega) hb hc (by omega)) (right d ha hb (by omega) (by omega))
 
-theorem stability (v u : ℕ → ℕ → ℝ) {m a b c : ℕ} {B : ℝ} (hB : 0 ≤ B)
+lemma q46 (v u : ℕ → ℕ → ℝ) {m a b c : ℕ} {B : ℝ} (hB : 0 ≤ B)
     (hj : ∀ j < 3, ∀ h ≤ m, |v j h-u j h| ≤ B)
     (ha : a ≤ m+1) (hb : b ≤ m+1) (hc : c ≤ m+1) (hn : a+b+c ≤ 3*m+1) :
     |diff v a b c - diff u a b c| ≤ (2:ℝ)^(3*m)*B := by
@@ -177,7 +175,7 @@ theorem stability (v u : ℕ → ℕ → ℝ) {m a b c : ℕ} {B : ℝ} (hB : 0 
     rw [←sub_div,abs_div,abs_of_pos (by norm_num : (0:ℝ)<2)]
     exact (by linarith only [abs_nonneg ((x-y)-(z-w)),S d x y z w hx hy])
 
-theorem integral_row {p : ℤ} {n m a b c : ℕ} (hn : 0<n)
+lemma q21 {p : ℤ} {n m a b c : ℕ} (hn : 0<n)
     (ha : a ≤ m+1) (hb : b ≤ m+1) (hc : c ≤ m+1) (hlen : a+b+c ≤ 3*m+1) :
     ∃ z : ℤ, (z:ℝ) = 2^(3*m)*(m.factorial:ℝ)*(n:ℝ)^m*
       diff (iJet ((p:ℝ)/n)) a b c := by
@@ -208,21 +206,19 @@ theorem integral_row {p : ℤ} {n m a b c : ℕ} (hn : 0<n)
       ring
   simpa only [P,F,mul_assoc] using aux
 
-end NasrHermite
 
-namespace NasrHermite
 
-private theorem factorial_scale (m : ℕ) :
+lemma q10 (m : ℕ) :
     m.factorial*(m^2)^m ≤ (3*m).factorial := by
   rw [←pow_mul,show 3*m=m+2*m by omega, ←Nat.factorial_mul_ascFactorial]
   exact Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left (Nat.le_succ m) _).trans
     (Nat.pow_succ_le_ascFactorial (m+1) (2*m)))
 
-theorem scaled_remainder (n m : ℕ) (hgap : 1024*(13824*n)^m < (m^2)^m) :
+lemma q7 (n m : ℕ) (hgap : 1024*(13824*n)^m < (m^2)^m) :
     (2:ℝ)^(3*m)*m.factorial*n^m *
     (2^(3*m)*(512*2^(3*m)*3^(3*m)/(3*m).factorial)) < 1/2 := by
   have h := Nat.mul_lt_mul_of_pos_left hgap (Nat.factorial_pos m)
-  have h' := h.trans_le (factorial_scale m)
+  have h' := h.trans_le (q10 m)
   have hℝ : (m.factorial:ℝ)*(1024*(13824*n:ℝ)^m) < (3*m).factorial := by exact_mod_cast h'
   have collect : (2:ℝ)^(3*m)*2^(3*m)*2^(3*m)*3^(3*m)*n^m = (13824*n:ℝ)^m := by
     rw [mul_pow, pow_mul, pow_mul]
@@ -233,21 +229,15 @@ theorem scaled_remainder (n m : ℕ) (hgap : 1024*(13824*n)^m < (m^2)^m) :
     _ = ((m.factorial:ℝ)*512*(13824*n:ℝ)^m)/(3*m).factorial := by rw [←collect]; ring
     _ < _ := by rw [div_lt_div_iff₀ hf (by norm_num)]; linarith only [hℝ]
 
-end NasrHermite
 
-open Polynomial
-namespace NasrHermite
 /-- The coefficient of the h-th power in the expansion about node j. -/
 noncomputable def polyJet (P : ℝ[X]) (j h : ℕ) : ℝ :=
   (Polynomial.taylor (j:ℝ) P).coeff h
-end NasrHermite
 
-open Polynomial
-namespace NasrHermite
-private noncomputable def expPoly (x : ℝ) (N : ℕ) : ℝ[X] :=
+noncomputable def expPoly (x : ℝ) (N : ℕ) : ℝ[X] :=
   taylor (-1) (∑ k ∈ Finset.range N, monomial k (Real.exp x * x^k / k.factorial))
 
-private theorem series_tail (u : ℝ) (hu : |u| ≤ 3) (d : ℕ) :
+lemma q34 (u : ℝ) (hu : |u| ≤ 3) (d : ℕ) :
     |Real.exp u - ∑ k ∈ Finset.range d, u^k/k.factorial| ≤
       (3:ℝ)^d/d.factorial * Real.exp 3 := by
   have s := NormedSpace.expSeries_div_hasSum_exp u
@@ -273,7 +263,7 @@ private theorem series_tail (u : ℝ) (hu : |u| ≤ 3) (d : ℕ) :
         _ = _ := by rw [pow_add]; ring
     _ = _ := by rw [t.summable.tsum_mul_left,t.tsum_eq]
 
-private theorem poly_jet_formula (x : ℝ) (j h d : ℕ) :
+lemma q8 (x : ℝ) (j h d : ℕ) :
     polyJet (expPoly x (h+d)) j h =
       (Real.exp x*x^h/h.factorial) *
         ∑ i ∈ Finset.range d, (((j:ℝ)-1)*x)^i/i.factorial := by
@@ -295,7 +285,7 @@ private theorem poly_jet_formula (x : ℝ) (j h d : ℕ) :
   field_simp
   linear_combination (x^h*x^i*((j:ℝ)-1)^i)*fac
 
-private theorem expPoly_degree (x : ℝ) {N : ℕ} (hN : 0<N) : (expPoly x N).natDegree < N := by
+lemma q14 (x : ℝ) {N : ℕ} (hN : 0<N) : (expPoly x N).natDegree < N := by
   unfold expPoly
   rw [natDegree_taylor]
   have d : (∑ k ∈ Finset.range N, monomial k (Real.exp x * x^k / k.factorial)).natDegree ≤ N-1 := by
@@ -305,10 +295,10 @@ private theorem expPoly_degree (x : ℝ) {N : ℕ} (hN : 0<N) : (expPoly x N).na
   omega
 
 /-- Simultaneous approximation of the normalized exponential jets at 0, 1 and 2. -/
-theorem exists_exp_approx (m : ℕ) (hm : 0 < m) (x : ℝ) (hx : 0≤x) (hx' : x ≤ 3) :
+lemma q5 (m : ℕ) (hm : 0 < m) (x : ℝ) (hx : 0≤x) (hx' : x ≤ 3) :
     ∃ P : ℝ[X], P.natDegree < 3*m ∧ ∀ j h : ℕ, j < 3 → h ≤ m →
       |eJet x j h - polyJet P j h| ≤ (512:ℝ)*2^(3*m)*3^(3*m)/(3*m).factorial := by
-  use expPoly x (3*m), expPoly_degree _ (by omega)
+  use expPoly x (3*m), q14 _ (by omega)
   intro j h hj hh
   let d := 3*m-h
   have sumhd : h+d = 3*m := by dsimp [d];omega
@@ -317,8 +307,8 @@ theorem exists_exp_approx (m : ℕ) (hm : 0 < m) (x : ℝ) (hx : 0≤x) (hx' : x
     rw [abs_mul,abs_of_nonneg hx]
     have H : |(j:ℝ)-1| ≤ 1 := abs_le.mpr ⟨by linarith [Nat.cast_nonneg (α:=ℝ) j],by linarith⟩
     exact (mul_le_mul_of_nonneg_right H hx).trans (by linarith)
-  have err := series_tail _ ubd d
-  have jet := poly_jet_formula x j h d
+  have err := q34 _ ubd d
+  have jet := q8 x j h d
   rw [sumhd] at jet
   have pos : 0≤ Real.exp x*x^h/h.factorial := by positivity
   have ee : Real.exp ((j:ℝ)*x) = Real.exp x*Real.exp (((j:ℝ)-1)*x) := by
@@ -346,12 +336,9 @@ theorem exists_exp_approx (m : ℕ) (hm : 0 < m) (x : ℝ) (hx : 0≤x) (hx' : x
     _ ≤ (512:ℝ)*3^(3*m)*2^(3*m)/(3*m).factorial := by gcongr
     _ = _ := by ring
 
-end NasrHermite
 
-namespace NasrHermite
-open Polynomial
 
-theorem bound_of_row {n : ℕ} (p : ℤ) (hn : 10^9 ≤ n)
+lemma q20 {n : ℕ} (p : ℤ) (hn : 10^9 ≤ n)
     (hx : 0 ≤ (p:ℝ)/n) (hx' : (p:ℝ)/n ≤ 3)
     (nonzero : ∀ (m:ℕ), (0 < m) → (p:ℝ)/n ≠ 0 →
       ∃ a b c : ℕ, a ≤ m + 1 ∧ b ≤ m + 1 ∧ c ≤ m + 1 ∧ a + b + c = 3 * m + 1 ∧
@@ -369,11 +356,11 @@ theorem bound_of_row {n : ℕ} (p : ℤ) (hn : 10^9 ≤ n)
       (Real.exp_one_lt_three.trans (by norm_num))
     rw [xz,zero_sub,abs_neg,abs_of_pos (by linarith : 0 < Real.log 10)]
     exact (div_le_one_of_le₀ (one_le_pow₀ (by norm_num)) (by positivity)).trans hl.le
-  obtain ⟨m,hm,hsmall,hslope⟩ := dyadic_bounds n hn
+  obtain ⟨m,hm,hsmall,hslope⟩ := q19 n hn
   obtain ⟨a,b,c,ha,hb,hc,hsize,hnz⟩ := nonzero m hm xz
   let S := (2:ℝ)^(3*m)*m.factorial*n^m
   have Spos : 0 < S := by dsimp [S]; positivity
-  obtain ⟨z,hz⟩ := integral_row (p := p) np ha hb hc hsize.le
+  obtain ⟨z,hz⟩ := q21 (p := p) np ha hb hc hsize.le
   change (z:ℝ) = S*diff (iJet x) a b c at hz
   have zne : z ≠ 0 := by
     intro h
@@ -382,12 +369,12 @@ theorem bound_of_row {n : ℕ} (p : ℤ) (hn : 10^9 ≤ n)
   have zone : (1:ℝ) ≤ |(z:ℝ)| := by
     exact_mod_cast (Int.add_one_le_iff.mpr (abs_pos.mpr zne))
   rw [hz,abs_mul,abs_of_pos Spos] at zone
-  obtain ⟨Q,hdeg,hjet⟩ := exists_exp_approx m hm x hx hx'
-  have herr := stability (eJet x) (polyJet Q) (B := (512:ℝ)*2^(3*m)*3^(3*m)/(3*m).factorial) (by positivity) (fun j hj h hh => hjet j h hj hh) ha hb hc hsize.le
+  obtain ⟨Q,hdeg,hjet⟩ := q5 m hm x hx hx'
+  have herr := q46 (eJet x) (polyJet Q) (B := (512:ℝ)*2^(3*m)*3^(3*m)/(3*m).factorial) (by positivity) (fun j hj h hh => hjet j h hj hh) ha hb hc hsize.le
   rw [annul m a b c Q hsize hdeg,sub_zero] at herr
   have tiny : S*|diff (eJet x) a b c| < 1/2 :=
-    (mul_le_mul_of_nonneg_left herr Spos.le).trans_lt (scaled_remainder n m hsmall)
-  have gap := stability (eJet x) (iJet x) (B := (2:ℝ)^15*|x-Real.log 10|) (by positivity)
+    (mul_le_mul_of_nonneg_left herr Spos.le).trans_lt (q7 n m hsmall)
+  have gap := q46 (eJet x) (iJet x) (B := (2:ℝ)^15*|x-Real.log 10|) (by positivity)
     (fun j hj h _ => close j h hj) ha hb hc hsize.le
   have slope : 2*S*2^(3*m)*2^15 ≤ (2:ℝ)^n := by dsimp [S]; exact_mod_cast hslope
   have D : (0:ℝ)<2^n := by positivity
@@ -408,21 +395,18 @@ theorem bound_of_row {n : ℕ} (p : ℤ) (hn : 10^9 ≤ n)
   rw [abs_sub_comm (diff (iJet x) a b c)] at triangle
   have last := mul_le_mul_of_nonneg_left triangle Spos.le
   linarith only [zone, tiny, middle,last]
-end NasrHermite
 
-namespace NasrHermite
-open Polynomial
-private def lo (a b : ℕ) : ℝ := if a=0 then (if b=0 then 2 else 1) else 0
-private def hi (b c : ℕ) : ℝ := if c=0 then (if b=0 then 0 else 1) else 2
-private noncomputable def ld (v : ℕ → ℕ → ℝ) (a b c : ℕ) : ℝ :=
+def lo (a b : ℕ) : ℝ := if a=0 then (if b=0 then 2 else 1) else 0
+def hi (b c : ℕ) : ℝ := if c=0 then (if b=0 then 0 else 1) else 2
+noncomputable def ld (v : ℕ → ℕ → ℝ) (a b c : ℕ) : ℝ :=
   if a=0 then (if b=0 then diff v 0 0 (c-1) else diff v 0 (b-1) c) else diff v (a-1) b c
-private noncomputable def rd (v : ℕ → ℕ → ℝ) (a b c : ℕ) : ℝ :=
+noncomputable def rd (v : ℕ → ℕ → ℝ) (a b c : ℕ) : ℝ :=
   if c=0 then (if b=0 then diff v (a-1) 0 0 else diff v a (b-1) 0) else diff v a b (c-1)
-private def sx (v : ℕ → ℕ → ℝ) (j : ℕ) : ℕ → ℝ
+def sx (v : ℕ → ℕ → ℝ) (j : ℕ) : ℕ → ℝ
   | 0 => j*v j 0
   | k+1 => j*v j (k+1)+v j k
 
-private theorem shift (v : ℕ → ℕ → ℝ) (a b c : ℕ) :
+lemma shift (v : ℕ → ℕ → ℝ) (a b c : ℕ) :
     diff (sx v) a b c = lo a b * diff v a b c + ld v a b c ∧
     diff (sx v) a b c = hi b c * diff v a b c + rd v a b c := by
   match a,b,c with
@@ -450,22 +434,22 @@ private theorem shift (v : ℕ → ℕ → ℝ) (a b c : ℕ) :
     simp [hi,lo,rd,ld]; ring
 termination_by a+b+c
 
-private theorem x_jet (P : ℝ[X]) : polyJet (X*P)=sx (polyJet P) := by
+lemma x_jet (P : ℝ[X]) : polyJet (X*P)=sx (polyJet P) := by
   funext j h
   cases h <;> simp [polyJet,sx,taylor_mul,add_mul,coeff_X_mul,add_comm]
 
-private theorem linearity (u v : ℕ → ℕ → ℝ) (s : ℝ) (a b c : ℕ) :
+lemma q45 (u v : ℕ → ℕ → ℝ) (s : ℝ) (a b c : ℕ) :
     diff (fun j h => u j h+s*v j h) a b c=diff u a b c+s*diff v a b c := by
   fun_induction diff u a b c <;> simp only [diff] at * <;> grind
 
-private theorem d_zero (a b c : ℕ) : diff (fun _ _ => 0) a b c=0 := by
+lemma d_zero (a b c : ℕ) : diff (fun _ _ => 0) a b c=0 := by
   fun_induction diff (fun _ _ => 0) a b c <;> simp_all
 
-private theorem d_one (a b c : ℕ) : diff (polyJet 1) a b c = if a+b+c=1 then 1 else 0 := by
+lemma d_one (a b c : ℕ) : diff (polyJet 1) a b c = if a+b+c=1 then 1 else 0 := by
   fun_induction diff (polyJet 1) a b c <;>
     simp_all [polyJet,Polynomial.coeff_one] <;> split_ifs <;> first | (exfalso; omega) | simp_all
 
-private theorem monomial_lead (k a b c : ℕ) (h : k<a+b+c) :
+lemma q16 (k a b c : ℕ) (h : k<a+b+c) :
     diff (polyJet (X^k)) a b c = if k+1=a+b+c then 1 else 0 := by
   induction k generalizing a b c with
   | zero => simpa [eq_comm] using d_one a b c
@@ -482,19 +466,19 @@ private theorem monomial_lead (k a b c : ℕ) (h : k<a+b+c) :
     · rw [ih (h:=by omega)]
       split_ifs <;> first | rfl | (exfalso; omega)
 
-private noncomputable def dlin (a b c : ℕ) : ℝ[X] →ₗ[ℝ] ℝ where
+noncomputable def dlin (a b c : ℕ) : ℝ[X] →ₗ[ℝ] ℝ where
   toFun P := diff (polyJet P) a b c
   map_add' P Q := by
     have e : polyJet (P+Q)=fun j h => polyJet P j h + 1*polyJet Q j h := by
       funext j h; simp [polyJet,coeff_add]
-    rw [e,linearity,one_mul]
+    rw [e,q45,one_mul]
   map_smul' s P := by
     have e : polyJet (s • P)=fun j h => 0+s*polyJet P j h := by
       funext j h; simp [polyJet,coeff_smul]
-    rw [e,linearity,d_zero,zero_add]
+    rw [e,q45,d_zero,zero_add]
     rfl
 
-theorem diff_poly_lead (P : ℝ[X]) (a b c : ℕ) (h : P.natDegree<a+b+c) :
+lemma q13 (P : ℝ[X]) (a b c : ℕ) (h : P.natDegree<a+b+c) :
     diff (polyJet P) a b c=P.coeff (a+b+c-1) := by
   change dlin a b c P=_
   conv_lhs => rw [P.as_sum_range_C_mul_X_pow' h]
@@ -502,20 +486,18 @@ theorem diff_poly_lead (P : ℝ[X]) (a b c : ℕ) (h : P.natDegree<a+b+c) :
   simp_rw [←smul_eq_C_mul,LinearMap.map_smul,smul_eq_mul]
   change (∑ i ∈ Finset.range (a+b+c),P.coeff i*diff (polyJet (X^i)) a b c)=_
   rw [Finset.sum_eq_single (a+b+c-1)]
-  · rw [monomial_lead (h:=by omega),if_pos (by omega),mul_one]
+  · rw [q16 (h:=by omega),if_pos (by omega),mul_one]
   · intro j hj he
-    rw [monomial_lead (h:=Finset.mem_range.mp hj),if_neg (by omega),mul_zero]
+    rw [q16 (h:=Finset.mem_range.mp hj),if_neg (by omega),mul_zero]
   · simp; omega
 
-theorem diff_poly_zero (P : ℝ[X]) (a b c : ℕ) (h : P.natDegree<a+b+c-1) :
+lemma q15 (P : ℝ[X]) (a b c : ℕ) (h : P.natDegree<a+b+c-1) :
     diff (polyJet P) a b c=0 := by
-  rw [diff_poly_lead P a b c (by omega),coeff_eq_zero_of_natDegree_lt h]
+  rw [q13 P a b c (by omega),coeff_eq_zero_of_natDegree_lt h]
 
-end NasrHermite
 
-namespace NasrHermite
 
-private theorem exp_slope {u v : ℝ} (hu : u ≤ 6) (hv : v ≤ 6) :
+lemma q53 {u v : ℝ} (hu : u ≤ 6) (hv : v ≤ 6) :
     |Real.exp u-Real.exp v| ≤ Real.exp 6 * |u-v| := by
   have one_side : ∀ a b : ℝ, a ≤ b → b ≤ 6 →
       Real.exp b - Real.exp a ≤ Real.exp 6*(b-a) := by
@@ -531,7 +513,7 @@ private theorem exp_slope {u v : ℝ} (hu : u ≤ 6) (hv : v ≤ 6) :
   · simpa [abs_of_nonneg (sub_nonneg.mpr (Real.exp_le_exp.mpr h)),abs_of_nonneg (sub_nonneg.mpr h)]
       using one_side v u h hu
 
-theorem jet_close {x : ℝ} (hx : 0≤x) (hx' : x≤3) {j h : ℕ} (hj : j≤2) :
+lemma q44 {x : ℝ} (hx : 0≤x) (hx' : x≤3) {j h : ℕ} (hj : j≤2) :
     |eJet x j h-iJet x j h| ≤ 2^15*|x-Real.log 10| := by
   have jpos : 0 ≤ (j:ℝ) := by positivity
   have jle : (j:ℝ) ≤ 2 := by exact_mod_cast hj
@@ -547,7 +529,7 @@ theorem jet_close {x : ℝ} (hx : 0≤x) (hx' : x≤3) {j h : ℕ} (hj : j≤2) 
     rw [show (3:ℝ)=(3:ℕ)*1 by norm_num,Real.exp_nat_mul]
     have low : (5/2:ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
     linarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 5/2) low 3]
-  have t := exp_slope (u:=j*x) (v:=j*Real.log 10)
+  have t := q53 (u:=j*x) (v:=j*Real.log 10)
     (by nlinarith [mul_nonneg jpos (sub_nonneg.mpr hx')])
     (by nlinarith [mul_nonneg jpos (sub_nonneg.mpr l3)])
   rw [Real.exp_nat_mul (Real.log 10) j,Real.exp_log (by norm_num : (0:ℝ)<10),←mul_sub,abs_mul,abs_of_nonneg jpos] at t
@@ -559,48 +541,43 @@ theorem jet_close {x : ℝ} (hx : 0≤x) (hx' : x≤3) {j h : ℕ} (hj : j≤2) 
   calc _ ≤ (512*(2*|x-Real.log 10|))*32 :=
           mul_le_mul (t.trans (by gcongr)) coeff cc (by positivity)
        _ = _ := by ring
-end NasrHermite
 
-namespace NasrHermite
 
-theorem central_of_nonzero
+lemma q3
     (hnz : ∀ (x : ℝ), x ≠ 0 → ∀ m : ℕ, 0 < m →
       diff (iJet x) (m+1) m m ≠ 0 ∨ diff (iJet x) m (m+1) m ≠ 0 ∨
       diff (iJet x) m m (m+1) ≠ 0)
     (n : ℕ) (hn : 10^9 ≤ n) (j : ℤ) (hx : 0 ≤ (j:ℝ)/n) (hx' : (j:ℝ)/n ≤ 3) :
     1/(2:ℝ)^n ≤ |(j:ℝ)/n-Real.log 10| := by
-  apply bound_of_row j hn hx hx'
+  apply q20 j hn hx hx'
   · intro m hm hpos
     rcases hnz _ hpos m hm with h|h|h
     · exact ⟨m+1,m,m,by omega,by omega,by omega,by omega,h⟩
     · exact ⟨m,m+1,m,by omega,by omega,by omega,by omega,h⟩
     · exact ⟨m,m,m+1,by omega,by omega,by omega,by omega,h⟩
   · intro m a b c Q hsize hdeg
-    exact diff_poly_zero Q a b c (by omega)
+    exact q15 Q a b c (by omega)
   · intro i h hi
-    exact jet_close hx hx' (by omega)
+    exact q44 hx hx' (by omega)
 
-end NasrHermite
 
-open Polynomial
-namespace NasrHermite
 
-private noncomputable def node (j : ℕ) : ℝ[X] := X-C (j:ℝ)
-private noncomputable def modulus (a b c : ℕ) : ℝ[X] := node 0^a*node 1^b*node 2^c
-private theorem jm (a b c : ℕ) : (modulus a b c).Monic :=
+noncomputable def node (j : ℕ) : ℝ[X] := X-C (j:ℝ)
+noncomputable def modulus (a b c : ℕ) : ℝ[X] := node 0^a*node 1^b*node 2^c
+lemma jm (a b c : ℕ) : (modulus a b c).Monic :=
   (((monic_X_sub_C _).pow a).mul ((monic_X_sub_C _).pow b)).mul ((monic_X_sub_C _).pow c)
-private theorem jd (a b c : ℕ) : (modulus a b c).natDegree=a+b+c := by
+lemma jd (a b c : ℕ) : (modulus a b c).natDegree=a+b+c := by
   have ne (j : ℕ) : node j≠0 := X_sub_C_ne_zero _
   rw [modulus,natDegree_mul (mul_ne_zero (pow_ne_zero _ (ne _)) (pow_ne_zero _ (ne _))) (pow_ne_zero _ (ne _)),
     natDegree_mul (pow_ne_zero _ (ne _)) (pow_ne_zero _ (ne _))]
   simp only [natDegree_pow,node,natDegree_X_sub_C,mul_one]
-private theorem jc {j k : ℕ} (h : j≠k) (a b : ℕ) : IsCoprime (node j^a) (node k^b) := by
+lemma jc {j k : ℕ} (h : j≠k) (a b : ℕ) : IsCoprime (node j^a) (node k^b) := by
   apply IsCoprime.pow
   apply isCoprime_X_sub_C_of_isUnit_sub
   apply isUnit_iff_ne_zero.mpr
   apply sub_ne_zero.mpr; exact_mod_cast h
 
-private theorem jet_vanish (P : ℝ[X]) (j m : ℕ) :
+lemma q35 (P : ℝ[X]) (j m : ℕ) :
     node j^m ∣ P ↔ ∀ k < m, polyJet P j k=0 := by
   change _ ↔ ∀ k < m,(taylor (j:ℝ) P).coeff k=0
   rw [←X_pow_dvd_iff]
@@ -618,16 +595,16 @@ def agrees (P : ℝ[X]) (v : ℕ → ℕ → ℝ) (a b c : ℕ) : Prop :=
   (∀ h<a,polyJet P 0 h=v 0 h) ∧
   (∀ h<b,polyJet P 1 h=v 1 h) ∧ (∀ h<c,polyJet P 2 h=v 2 h)
 
-private theorem jet_unique {P Q : ℝ[X]} {j m : ℕ} :
+lemma q40 {P Q : ℝ[X]} {j m : ℕ} :
     node j^m∣P-Q ↔ ∀ h < m,polyJet P j h=polyJet Q j h := by
-  simp only [jet_vanish,polyJet,map_sub,coeff_sub,sub_eq_zero]
+  simp only [q35,polyJet,map_sub,coeff_sub,sub_eq_zero]
 
-theorem jet_unicity {P Q : ℝ[X]} {v : ℕ → ℕ → ℝ} {a b c : ℕ}
+lemma q27 {P Q : ℝ[X]} {v : ℕ → ℕ → ℝ} {a b c : ℕ}
     (p : agrees P v a b c) (q : agrees Q v a b c)
     (pd : P.natDegree<a+b+c) (qd : Q.natDegree<a+b+c) : P=Q := by
-  have h0 := (jet_unique (P:=P) (Q:=Q) (j:=0) (m:=a)).2 (fun k hk => (p.1 k hk).trans (q.1 k hk).symm)
-  have h1 := (jet_unique (P:=P) (Q:=Q) (j:=1) (m:=b)).2 (fun k hk => (p.2.1 k hk).trans (q.2.1 k hk).symm)
-  have h2 := (jet_unique (P:=P) (Q:=Q) (j:=2) (m:=c)).2 (fun k hk => (p.2.2 k hk).trans (q.2.2 k hk).symm)
+  have h0 := (q40 (P:=P) (Q:=Q) (j:=0) (m:=a)).2 (fun k hk => (p.1 k hk).trans (q.1 k hk).symm)
+  have h1 := (q40 (P:=P) (Q:=Q) (j:=1) (m:=b)).2 (fun k hk => (p.2.1 k hk).trans (q.2.1 k hk).symm)
+  have h2 := (q40 (P:=P) (Q:=Q) (j:=2) (m:=c)).2 (fun k hk => (p.2.2 k hk).trans (q.2.2 k hk).symm)
   have dd : modulus a b c ∣ P-Q := ((jc (by decide : 0≠2) a c).mul_left (jc (by decide : 1≠2) b c)).mul_dvd
     ((jc (by decide : 0≠1) a b).mul_dvd h0 h1) h2
   by_contra e
@@ -635,25 +612,25 @@ theorem jet_unicity {P Q : ℝ[X]} {v : ℕ → ℕ → ℝ} {a b c : ℕ}
   rw [jd] at ans
   exact (not_lt_of_ge ans) ((natDegree_sub_le ..).trans_lt (max_lt pd qd))
 
-private theorem two_moduli (A B P Q : ℝ[X]) (cop : IsCoprime A B) :
+lemma q36 (A B P Q : ℝ[X]) (cop : IsCoprime A B) :
     ∃ R, A∣R-P ∧ B∣R-Q := by
   obtain ⟨u,v,e⟩:=cop
   refine ⟨v*B*P+u*A*Q,⟨u*(Q-P),?_⟩,⟨v*(P-Q),?_⟩⟩
   · linear_combination P*e
   · linear_combination Q*e
 
-private noncomputable def truncation (v : ℕ → ℕ → ℝ) (j m : ℕ) : ℝ[X] :=
+noncomputable def q42 (v : ℕ → ℕ → ℝ) (j m : ℕ) : ℝ[X] :=
   taylor (-(j:ℝ)) (∑ i ∈ Finset.range m, monomial i (v j i))
-private theorem trunc_jet {j m h : ℕ} (v : ℕ → ℕ → ℝ) (hm : h < m) :
-    polyJet (truncation v j m) j h=v j h := by
-  unfold polyJet truncation
+lemma q48 {j m h : ℕ} (v : ℕ → ℕ → ℝ) (hm : h < m) :
+    polyJet (q42 v j m) j h=v j h := by
+  unfold polyJet q42
   rw [taylor_taylor,add_neg_cancel,taylor_zero]
   simp [finsetSum_coeff,coeff_monomial,hm]
 
-theorem interpolate (v : ℕ → ℕ → ℝ) (a b c : ℕ) (hs : 0<a+b+c) :
+lemma q29 (v : ℕ → ℕ → ℝ) (a b c : ℕ) (hs : 0<a+b+c) :
     ∃ P : ℝ[X], agrees P v a b c ∧ P.natDegree<a+b+c := by
-  obtain ⟨R,r0,r1⟩:=two_moduli _ _ (truncation v 0 a) (truncation v 1 b) (jc (by decide : 0≠1) a b)
-  obtain ⟨T,t01,t2⟩:=two_moduli _ _ R (truncation v 2 c)
+  obtain ⟨R,r0,r1⟩:=q36 _ _ (q42 v 0 a) (q42 v 1 b) (jc (by decide : 0≠1) a b)
+  obtain ⟨T,t01,t2⟩:=q36 _ _ R (q42 v 2 c)
     ((jc (by decide : 0≠2) a c).mul_left (jc (by decide : 1≠2) b c))
   let M:=modulus a b c
   have mono : M.Monic:=jm ..
@@ -669,26 +646,23 @@ theorem interpolate (v : ℕ → ℕ → ℝ) (a b c : ℕ) (hs : 0<a+b+c) :
   have c2 : node 2^c∣P-T := (dvd_mul_left ..).trans D
   have add {A X Y Z : ℝ[X]} (a:A∣X-Y) (b:A∣Y-Z) : A∣X-Z := by simpa using dvd_add a b
   refine ⟨P,⟨?_,?_,?_⟩,(natDegree_modByMonic_lt T mono nm).trans_eq (jd ..)⟩
-  · intro i hi; exact (jet_unique.mp (add c0 (add t0 r0)) i hi).trans (trunc_jet v hi)
-  · intro i hi; exact (jet_unique.mp (add c1 (add t1 r1)) i hi).trans (trunc_jet v hi)
-  · intro i hi; exact (jet_unique.mp (add c2 t2) i hi).trans (trunc_jet v hi)
-end NasrHermite
+  · intro i hi; exact (q40.mp (add c0 (add t0 r0)) i hi).trans (q48 v hi)
+  · intro i hi; exact (q40.mp (add c1 (add t1 r1)) i hi).trans (q48 v hi)
+  · intro i hi; exact (q40.mp (add c2 t2) i hi).trans (q48 v hi)
 
-namespace NasrHermite
-open Polynomial
 
-private theorem jet_deriv (P : ℝ[X]) (j h : ℕ) :
+lemma q52 (P : ℝ[X]) (j h : ℕ) :
     polyJet P.derivative j h = polyJet P j (h+1) * (h+1:ℝ) := by
   have d : taylor (j:ℝ) P.derivative = (taylor (j:ℝ) P).derivative := by
     simp [taylor_apply,derivative_comp]
   simp [polyJet,d,coeff_derivative]
 
-private theorem iJet_succ (x : ℝ) (j h : ℕ) :
+lemma q51 (x : ℝ) (j h : ℕ) :
     iJet x j (h+1) * (h+1:ℝ) = x*iJet x j h := by
   simp only [iJet,pow_succ,Nat.factorial_succ,Nat.cast_mul,Nat.cast_add,Nat.cast_one]
   field_simp
 
-theorem no_perfect_of_unique
+lemma q1
     (unique : ∀ (A B : ℝ[X]) (m : ℕ), A.natDegree < 3*m → B.natDegree < 3*m →
       (∀ j : ℕ, j < 3 → ∀ h : ℕ, h < m → polyJet A j h = polyJet B j h) → A=B)
     (x : ℝ) (hx : x≠0) (m : ℕ) (hm : 0 < m) (P : ℝ[X]) (pd : P.natDegree < 3*m)
@@ -697,7 +671,7 @@ theorem no_perfect_of_unique
     apply unique _ _ m ((natDegree_derivative_le P).trans_lt (by omega))
       ((natDegree_C_mul_le x P).trans_lt pd)
     intro j hj i hi
-    rw [jet_deriv,h j hj (i+1) (by omega),iJet_succ,←h j hj i hi.le]
+    rw [q52,h j hj (i+1) (by omega),q51,←h j hj i hi.le]
     simp [polyJet,taylor_mul,coeff_C_mul]
   have zero : P=0 := by
     have top := congrArg (fun Q : ℝ[X] => Q.coeff P.natDegree) eq
@@ -707,16 +681,13 @@ theorem no_perfect_of_unique
     exact top
   have bad := h 0 (by decide) 0 (by omega)
   simp [zero,polyJet,iJet] at bad
-end NasrHermite
 
-namespace NasrHermite
-open Polynomial
-private theorem restrict {P : ℝ[X]} {v : ℕ → ℕ → ℝ} {a b c A B C : ℕ}
+lemma q57 {P : ℝ[X]} {v : ℕ → ℕ → ℝ} {a b c A B C : ℕ}
     (h : agrees P v A B C) (ha:a≤A) (hb:b≤B) (hc:c≤C) : agrees P v a b c :=
   ⟨fun k hk=>h.1 k (hk.trans_le ha),fun k hk=>h.2.1 k (hk.trans_le hb),
     fun k hk=>h.2.2 k (hk.trans_le hc)⟩
 
-private theorem read_diff (P : ℝ[X]) (v : ℕ → ℕ → ℝ) (a b c : ℕ) (h : agrees P v a b c) :
+lemma q47 (P : ℝ[X]) (v : ℕ → ℕ → ℝ) (a b c : ℕ) (h : agrees P v a b c) :
     diff (polyJet P) a b c=diff v a b c := by
   match a,b,c with
   | 0,0,0 => simp [diff]
@@ -724,75 +695,73 @@ private theorem read_diff (P : ℝ[X]) (v : ℕ → ℕ → ℝ) (a b c : ℕ) (
   | 0,b+1,0 => simpa only [diff] using h.2.1 b (by omega)
   | 0,0,c+1 => simpa only [diff] using h.2.2 c (by omega)
   | a+1,b+1,0 =>
-    rw [diff.eq_5,diff.eq_5,read_diff P v a (b+1) 0 (restrict h (by omega) le_rfl le_rfl),
-      read_diff P v (a+1) b 0 (restrict h le_rfl (by omega) le_rfl)]
+    rw [diff.eq_5,diff.eq_5,q47 P v a (b+1) 0 (q57 h (by omega) le_rfl le_rfl),
+      q47 P v (a+1) b 0 (q57 h le_rfl (by omega) le_rfl)]
   | 0,b+1,c+1 =>
-    rw [diff.eq_6,diff.eq_6,read_diff P v 0 b (c+1) (restrict h le_rfl (by omega) le_rfl),
-      read_diff P v 0 (b+1) c (restrict h le_rfl le_rfl (by omega))]
+    rw [diff.eq_6,diff.eq_6,q47 P v 0 b (c+1) (q57 h le_rfl (by omega) le_rfl),
+      q47 P v 0 (b+1) c (q57 h le_rfl le_rfl (by omega))]
   | a+1,b,c+1 =>
-    rw [diff.eq_7,diff.eq_7,read_diff P v a b (c+1) (restrict h (by omega) le_rfl le_rfl),
-      read_diff P v (a+1) b c (restrict h le_rfl le_rfl (by omega))]
+    rw [diff.eq_7,diff.eq_7,q47 P v a b (c+1) (q57 h (by omega) le_rfl le_rfl),
+      q47 P v (a+1) b c (q57 h le_rfl le_rfl (by omega))]
 termination_by a+b+c
 
-private theorem short_interp (v : ℕ → ℕ → ℝ) (a b c : ℕ) (hp : 1<a+b+c)
+lemma q24 (v : ℕ → ℕ → ℝ) (a b c : ℕ) (hp : 1<a+b+c)
     (zero : diff v a b c=0) : ∃ P, agrees P v a b c ∧ P.natDegree<a+b+c-1 := by
-  obtain ⟨P,h,d⟩:=interpolate v a b c (by omega)
+  obtain ⟨P,h,d⟩:=q29 v a b c (by omega)
   refine ⟨P,h,?_⟩
-  have e : P.coeff (a+b+c-1)=0 := (diff_poly_lead P a b c d).symm.trans ((read_diff P v a b c h).trans zero)
+  have e : P.coeff (a+b+c-1)=0 := (q13 P a b c d).symm.trans ((q47 P v a b c h).trans zero)
   by_contra! ng
   have de : a+b+c-1=P.natDegree := by omega
   rw [de,coeff_natDegree,leadingCoeff_eq_zero] at e
   subst P; simp at ng; omega
 
-theorem some_nonzero (x : ℝ) (hx : x≠0) (m : ℕ) (hm : 0 < m) :
+lemma q25 (x : ℝ) (hx : x≠0) (m : ℕ) (hm : 0 < m) :
     diff (iJet x) (m+1) m m≠0 ∨ diff (iJet x) m (m+1) m≠0 ∨ diff (iJet x) m m (m+1)≠0 := by
   by_contra! z
-  obtain ⟨P,hP,dp⟩:=short_interp _ _ _ _ (by omega) z.1
-  obtain ⟨Q,hQ,dq⟩:=short_interp _ _ _ _ (by omega) z.2.1
-  obtain ⟨R,hR,dr⟩:=short_interp _ _ _ _ (by omega) z.2.2
-  have bP : agrees P (iJet x) m m m := restrict hP (by omega) le_rfl le_rfl
-  have bQ : agrees Q (iJet x) m m m := restrict hQ le_rfl (by omega) le_rfl
-  have bR : agrees R (iJet x) m m m := restrict hR le_rfl le_rfl (by omega)
-  obtain rfl := jet_unicity bP bQ (by omega) (by omega)
-  obtain rfl := jet_unicity bP bR (by omega) (by omega)
-  apply no_perfect_of_unique _ x hx m hm P (by omega)
+  obtain ⟨P,hP,dp⟩:=q24 _ _ _ _ (by omega) z.1
+  obtain ⟨Q,hQ,dq⟩:=q24 _ _ _ _ (by omega) z.2.1
+  obtain ⟨R,hR,dr⟩:=q24 _ _ _ _ (by omega) z.2.2
+  have bP : agrees P (iJet x) m m m := q57 hP (by omega) le_rfl le_rfl
+  have bQ : agrees Q (iJet x) m m m := q57 hQ le_rfl (by omega) le_rfl
+  have bR : agrees R (iJet x) m m m := q57 hR le_rfl le_rfl (by omega)
+  obtain rfl := q27 bP bQ (by omega) (by omega)
+  obtain rfl := q27 bP bR (by omega) (by omega)
+  apply q1 _ x hx m hm P (by omega)
   · intro j hj n hn
     interval_cases j
     · exact hP.1 n (by omega)
     · exact hQ.2.1 n (by omega)
     · exact hR.2.2 n (by omega)
   · intro A B m a b h
-    apply jet_unicity (v:=polyJet B) (a:=m) (b:=m) (c:=m)
+    apply q27 (v:=polyJet B) (a:=m) (b:=m) (c:=m)
     · exact ⟨h 0 (by decide),h 1 (by decide),h 2 (by decide)⟩
     · exact ⟨fun _ _=>rfl,fun _ _=>rfl,fun _ _=>rfl⟩
     · omega
     · omega
-end NasrHermite
 
-namespace NasrHermite
 
 /-- Weak exponential separation of the logarithm of ten from rational numbers. -/
-theorem central (n : ℕ) (hn : 10^9 ≤ n) (j : ℤ)
+lemma central (n : ℕ) (hn : 10^9 ≤ n) (j : ℤ)
     (hx : 0 ≤ (j:ℝ)/n) (hx' : (j:ℝ)/n ≤ 3) :
     1/(2:ℝ)^n ≤ |(j:ℝ)/n-Real.log 10| :=
-  central_of_nonzero some_nonzero n hn j hx hx'
+  q3 q25 n hn j hx hx'
 
 end NasrHermite
 
 namespace NasrFinite
 
-private def partialLog (x : ℚ) (s : ℕ) : ℚ :=
+def q39 (x : ℚ) (s : ℕ) : ℚ :=
   ∑ i ∈ Finset.range s, x^(i+1)/(i+1)
 
-private theorem partial_bound (x : ℚ) (s : ℕ) (hx : 0 ≤ x) (h1 : x < 1) :
-    |(partialLog x s : ℝ) + Real.log (1-(x : ℝ))| ≤
+lemma q18 (x : ℚ) (s : ℕ) (hx : 0 ≤ x) (h1 : x < 1) :
+    |(q39 x s : ℝ) + Real.log (1-(x : ℝ))| ≤
       ((x^(s+1)/(1-x) : ℚ):ℝ) := by
   have h := Real.abs_log_sub_add_sum_range_le (x := (x:ℝ))
     (by rw [abs_of_nonneg (by exact_mod_cast hx)]; exact_mod_cast h1) s
   simp only [abs_of_nonneg (show 0 ≤ (x:ℝ) by exact_mod_cast hx)] at h
-  simpa [partialLog] using h
+  simpa [q39] using h
 
-private theorem squeeze_logs {a b u v e f L low high : ℝ}
+lemma q23 {a b u v e f L low high : ℝ}
     (ha : |a+u| ≤ e) (hb : |b+v| ≤ f) (eqn : -3*u-v=L)
     (hl : low < 3*(a-e)+(b-f)) (hh : 3*(a+e)+(b+f)<high) :
     low < L ∧ L < high := by
@@ -801,19 +770,19 @@ private theorem squeeze_logs {a b u v e f L low high : ℝ}
   constructor <;> linarith
 
 /-- An interval for log 10 with rational endpoints and width 10⁻²³. -/
-theorem log_band :
+lemma q55 :
     (230258509299404568401799 : ℝ)/10^23 < Real.log 10 ∧
       Real.log 10 < (230258509299404568401800 : ℝ)/10^23 := by
   let x : ℚ := 1/2
   let y : ℚ := 1/5
-  let a := partialLog x 90
-  let b := partialLog y 40
+  let a := q39 x 90
+  let b := q39 y 40
   let ea := x^91/(1-x)
   let eb := y^41/(1-y)
   have hlo : (230258509299404568401799:ℚ)/10^23 < 3*(a-ea)+(b-eb) := by decide +kernel
   have hhi : 3*(a+ea)+(b+eb) < (230258509299404568401800:ℚ)/10^23 := by decide +kernel
-  have ha : |(a:ℝ) + Real.log (1-(x:ℝ))| ≤ (ea:ℝ) := partial_bound x 90 (by norm_num [x]) (by norm_num [x])
-  have hb : |(b:ℝ) + Real.log (1-(y:ℝ))| ≤ (eb:ℝ) := partial_bound y 40 (by norm_num [y]) (by norm_num [y])
+  have ha : |(a:ℝ) + Real.log (1-(x:ℝ))| ≤ (ea:ℝ) := q18 x 90 (by norm_num [x]) (by norm_num [x])
+  have hb : |(b:ℝ) + Real.log (1-(y:ℝ))| ≤ (eb:ℝ) := q18 y 40 (by norm_num [y]) (by norm_num [y])
   have ab : -3*Real.log (1-(x:ℝ))-Real.log (1-(y:ℝ))=Real.log 10 := by
     have h : ((1-(x:ℝ))^3*(1-(y:ℝ)))⁻¹ = 10 := by norm_num [x,y]
     rw [←h,Real.log_inv,Real.log_mul (by norm_num [x]) (by norm_num [y]),Real.log_pow]
@@ -821,13 +790,13 @@ theorem log_band :
   have low := (Rat.cast_lt (K := ℝ)).mpr hlo
   have high := (Rat.cast_lt (K := ℝ)).mpr hhi
   push_cast at low high
-  exact squeeze_logs ha hb ab low high
+  exact q23 ha hb ab low high
 
 end NasrFinite
 
 namespace NasrHermite
 
-theorem all_dyadic_gap
+lemma q12
     (central : ∀ (n : ℕ), 10^9 ≤ n → ∀ j : ℤ,
       0 ≤ (j:ℝ)/(n:ℝ) → (j:ℝ)/(n:ℝ) ≤ 3 →
       1/(2:ℝ)^n ≤ |(j:ℝ)/(n:ℝ) - Real.log 10|) :
@@ -840,35 +809,21 @@ theorem all_dyadic_gap
   by_cases lo : 0 ≤ (j:ℝ)/(n:ℝ)
   · by_cases hi : (j:ℝ)/(n:ℝ) ≤ 3
     · rw [abs_sub_comm]; exact central n hn j lo hi
-    · rw [abs_sub_comm, abs_of_pos (by linarith [NasrFinite.log_band.2] :
+    · rw [abs_sub_comm, abs_of_pos (by linarith [NasrFinite.q55.2] :
            0 < (j:ℝ)/(n:ℝ) - Real.log 10)]
-      linarith [NasrFinite.log_band.2, half]
-  · rw [abs_of_pos (by linarith [NasrFinite.log_band.1] : 0 < Real.log 10 - (j:ℝ)/(n:ℝ))]
-    linarith [NasrFinite.log_band.1, half]
-theorem weak_gap_of_central
-    (central : ∀ (n : ℕ), 10^9 ≤ n → ∀ j : ℤ,
-      0 ≤ (j:ℝ)/(n:ℝ) → (j:ℝ)/(n:ℝ) ≤ 3 →
-      1/(2:ℝ)^n ≤ |(j:ℝ)/(n:ℝ) - Real.log 10|) :
-    ∀ n : ℕ, 10^9 ≤ n → ∀ j : ℤ,
-      Real.exp (-(n:ℝ)) ≤ |Real.log 10 - (j:ℝ)/(n:ℝ)| := by
-  intro n hn j
-  have small : Real.exp (-(n:ℝ)) ≤ 1/(2:ℝ)^n := by
-    rw [Real.exp_neg, ← one_div, show (n:ℝ) = n*(1:ℝ) by ring, Real.exp_nat_mul]
-    exact one_div_le_one_div_of_le (by positivity)
-      (pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) n)
-  exact small.trans (all_dyadic_gap central n hn j)
-end NasrHermite
+      linarith [NasrFinite.q55.2, half]
+  · rw [abs_of_pos (by linarith [NasrFinite.q55.1] : 0 < Real.log 10 - (j:ℝ)/(n:ℝ))]
+    linarith [NasrFinite.q55.1, half]
 
-namespace NasrHermite
 
-theorem separation_of_central
+lemma q0
     (central : ∀ (n : ℕ), 10^9 ≤ n → ∀ j : ℤ,
       0 ≤ (j:ℝ)/(n:ℝ) → (j:ℝ)/(n:ℝ) ≤ 3 →
       1/(2:ℝ)^n ≤ |(j:ℝ)/(n:ℝ) - Real.log 10|) :
     ∀ n : ℕ, 10^9 ≤ n → ∀ j : ℤ,
       9*(n:ℝ)^2/(10:ℝ)^n < |(n:ℝ)*Real.log 10 - (j:ℝ)| := by
   intro n hn j
-  have gap := all_dyadic_gap central n hn j
+  have gap := q12 central n hn j
   have np : 0 < (n:ℝ) := by exact_mod_cast (by omega : 0<n)
   have h5 : ∀ t : ℕ, 2 ≤ t → 9*t < 5^t := by
     intro t ht
@@ -888,18 +843,17 @@ theorem separation_of_central
 end NasrHermite
 
 namespace RootDigits
-open Real
 
-theorem log_div_antitone : AntitoneOn (fun x : ℝ => Real.log x/x) (Set.Ici 10) :=
+lemma q9 : AntitoneOn (fun x : ℝ => Real.log x/x) (Set.Ici 10) :=
   Real.log_div_self_antitoneOn.mono (Set.Ici_subset_Ici.mpr (by linarith [Real.exp_one_lt_three]))
 
-private theorem exp_upper {y : ℝ} (hy : 0≤y) (hy' : y≤1) :
+lemma q43 {y : ℝ} (hy : 0≤y) (hy' : y≤1) :
     Real.exp y ≤ 1+y+y^2 := by
   have h:=Real.exp_bound' (n:=2) hy hy' (by decide)
   norm_num [Finset.sum_range_succ,Nat.factorial] at h
   nlinarith [sq_nonneg y]
 
-theorem root_bounds {t b : ℝ} (ht : 10≤t) (hb : 0≤b) (hb' : b≤Real.log t) :
+lemma q33 {t b : ℝ} (ht : 10≤t) (hb : 0≤b) (hb' : b≤Real.log t) :
     t+Real.log t-(Real.log t)^2/t ≤ t*Real.exp (Real.log (t+b)/(t+b)) ∧
     t*Real.exp (Real.log (t+b)/(t+b)) ≤ t+Real.log t+(Real.log t)^2/t := by
   have tp : 0<t := by linarith
@@ -915,16 +869,13 @@ theorem root_bounds {t b : ℝ} (ht : 10≤t) (hb : 0≤b) (hb' : b≤Real.log t
       _ ≤ t*(1+log (t+b)/(t+b)) := by gcongr
       _ ≤ _ := by gcongr; linarith [Real.add_one_le_exp (Real.log (t+b)/(t+b))]
   · have anti : log (t+b)/(t+b) ≤ log t/t :=
-      log_div_antitone ht (show 10≤t+b by linarith) (by linarith)
+      q9 ht (show 10≤t+b by linarith) (by linarith)
     have ub : log t/t≤1 := (div_le_one tp).mpr (by linarith [Real.log_le_sub_one_of_pos tp])
     calc
       _ ≤ t*Real.exp (log t/t) := by gcongr
-      _ ≤ t*(1+log t/t+(log t/t)^2) := by gcongr; exact exp_upper (by positivity) ub
+      _ ≤ t*(1+log t/t+(log t/t)^2) := by gcongr; exact q43 (by positivity) ub
       _ = _ := by field_simp
-end RootDigits
 
-namespace RootDigits
-open OMA.S_oeis_a334168
 
 def inBlock (m n : ℕ) : Prop := 10^n ≤ m ∧ m < 10^(n+1)
 
@@ -932,13 +883,13 @@ def hit (m n : ℕ) : Prop :=
   (m:ℝ) ≤ (10:ℝ)^n * Real.exp (Real.log m/m) ∧
   (10:ℝ)^n * Real.exp (Real.log m/m) < (m:ℝ)+1
 
-theorem block_length {m n : ℕ} (h : inBlock m n) :
+lemma q22 {m n : ℕ} (h : inBlock m n) :
     (Nat.digits 10 m).length = n+1 := by
   have hl := (Nat.lt_digits_length_iff (by decide : 1 < 10) m).2 h.1
   have hu := (Nat.digits_length_le_iff (by decide : 1 < 10) m).2 h.2
   omega
 
-theorem source_iff {m n : ℕ} (h : inBlock m n) : P m ↔ hit m n := by
+lemma q37 {m n : ℕ} (h : inBlock m n) : P m ↔ hit m n := by
   have hm : 0 < m := lt_of_lt_of_le (by positivity : 0 < 10^n) h.1
   have hmr : (0:ℝ) < m := by exact_mod_cast hm
   have ep : Real.exp (Real.log m / m) ^ m = (m:ℝ) := by
@@ -946,19 +897,19 @@ theorem source_iff {m n : ℕ} (h : inBlock m n) : P m ↔ hit m n := by
   have power : ((10:ℝ)^n * Real.exp (Real.log m/m))^m = (m:ℝ)*((10:ℝ)^n)^m := by
     rw [mul_pow, ep, mul_comm]
   unfold P hit
-  rw [block_length h, Nat.add_sub_cancel]
+  rw [q22 h, Nat.add_sub_cancel]
   rw [← pow_le_pow_iff_left₀ (by positivity : (0:ℝ) ≤ m) (by positivity) hm.ne',
     ← pow_lt_pow_iff_left₀ (by positivity) (by positivity : (0:ℝ) ≤ m+1) hm.ne',power]
   exact_mod_cast Iff.rfl
 
-theorem hit_unique {x y n : ℕ} (hx : inBlock x n) (hy : inBlock y n)
+lemma q41 {x y n : ℕ} (hx : inBlock x n) (hy : inBlock y n)
     (hitx : hit x n) (hity : hit y n) : x = y := by
   have shared : ∀ a b : ℕ, inBlock a n → inBlock b n → hit a n → hit b n → ¬ a < b := by
     intro a b ha hb fa fb hab
     by_cases hn : n = 0
     · subst n
-      have ha' := (source_iff ha).2 fa
-      have hb' := (source_iff hb).2 fb
+      have ha' := (q37 ha).2 fa
+      have hb' := (q37 hb).2 fb
       have small : ∀ m : ℕ, inBlock m 0 → P m → m = 1 := by
         intro m h hp
         have lm := h.1
@@ -971,22 +922,19 @@ theorem hit_unique {x y n : ℕ} (hx : inBlock x n) (hy : inBlock y n)
       have ra : (10:ℝ) ≤ a := by exact_mod_cast ht.trans ha.1
       have rb : (10:ℝ) ≤ b := by exact_mod_cast ht.trans hb.1
       have ab : (a:ℝ)+1 ≤ b := by exact_mod_cast hab
-      have hlog := log_div_antitone ra rb (by linarith : (a:ℝ)≤b)
+      have hlog := q9 ra rb (by linarith : (a:ℝ)≤b)
       have hm := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hlog) (by positivity : 0 ≤ (10:ℝ)^n)
       exact False.elim ((not_lt_of_ge (fb.1.trans hm)) (fa.2.trans_le ab))
   exact le_antisymm (Nat.le_of_not_gt (shared y x hy hx hity hitx))
     (Nat.le_of_not_gt (shared x y hx hy hitx hity))
 
-end RootDigits
 
-namespace RootDigits
-open OMA.S_oeis_a334168
 
-theorem enumeration (f : ℕ → ℕ) (width : ∀ n, inBlock (f n) n) (hf : ∀ n, hit (f n) n) :
+lemma q30 (f : ℕ → ℕ) (width : ∀ n, inBlock (f n) n) (hf : ∀ n, hit (f n) n) :
     ∀ n, Nat.nth P n = f n := by
   have mono : StrictMono f := strictMono_nat_of_lt_succ fun n =>
     (width n).2.trans_le (width (n+1)).1
-  have value : ∀ n, P (f n) := fun n => (source_iff (width n)).2 (hf n)
+  have value : ∀ n, P (f n) := fun n => (q37 (width n)).2 (hf n)
   have infinite : (Set.ofPred P).Infinite :=
     (Set.infinite_range_of_injective mono.injective).mono (by rintro _ ⟨i,rfl⟩; exact value i)
   have eligible : ∀ i : ℕ, ∀ hfin : (Set.ofPred P).Finite, i < hfin.toFinset.card :=
@@ -1009,17 +957,14 @@ theorem enumeration (f : ℕ → ℕ) (width : ∀ n, inBlock (f n) n) (hf : ∀
     · apply (Nat.lt_digits_length_iff (by decide : 1 < 10) m).1
       omega
     · rw [lens]; exact Nat.lt_base_pow_length_digits (by decide)
-  exact ⟨n, eligible n, hit_unique (width n) hm (hf n) ((source_iff hm).1 pm)⟩
+  exact ⟨n, eligible n, q41 (width n) hm (hf n) ((q37 hm).1 pm)⟩
 
-end RootDigits
 
-namespace RootDigits
-open Real
 noncomputable def cand (n : ℕ) : ℕ := 10^n+⌊(n:ℝ)*Real.log 10⌋₊
 def Sep : Prop := ∀ n : ℕ, 2≤n → ∀ j : ℤ,
   9*(n:ℝ)^2/(10:ℝ)^n < |(n:ℝ)*Real.log 10-(j:ℝ)|
 
-theorem log_ten_interval : 2<Real.log 10 ∧ Real.log 10<3 := by
+lemma q6 : 2<Real.log 10 ∧ Real.log 10<3 := by
   constructor
   · apply (Real.lt_log_iff_exp_lt (by norm_num : (0:ℝ)<10)).2
     rw [show (2:ℝ)=(2:ℕ)*1 by norm_num,Real.exp_nat_mul]
@@ -1030,12 +975,12 @@ theorem log_ten_interval : 2<Real.log 10 ∧ Real.log 10<3 := by
     calc _ < (5/2:ℝ)^3 := by norm_num
          _ ≤ _ := by gcongr; linarith [Real.exp_one_gt_d9]
 
-private theorem cand_one : cand 1=12 := by
-  have f : ⌊Real.log 10⌋₊=2 := (Nat.floor_eq_iff <| by linarith [log_ten_interval.1]).mpr
-    ⟨log_ten_interval.1.le,by norm_num; exact log_ten_interval.2⟩
+lemma q54 : cand 1=12 := by
+  have f : ⌊Real.log 10⌋₊=2 := (Nat.floor_eq_iff <| by linarith [q6.1]).mpr
+    ⟨q6.1.le,by norm_num; exact q6.2⟩
   norm_num [cand,f]
 
-private theorem ten_root {u n : ℕ} (hu : 0<u) (hn : 0<n)
+lemma q56 {u n : ℕ} (hu : 0<u) (hn : 0<n)
     (lower : 12^n≤10^n*u) (upper : 10^n*u<13^n) :
     12≤10*Real.exp (Real.log (u:ℝ)/n) ∧ 10*Real.exp (Real.log (u:ℝ)/n)<13 := by
   have hn' : (n:ℝ)≠0 := by positivity
@@ -1048,7 +993,7 @@ private theorem ten_root {u n : ℕ} (hu : 0<u) (hn : 0<n)
   · apply (pow_lt_pow_iff_left₀ (by positivity) (by norm_num : (0:ℝ)≤13) hn.ne').mp
     rw [eqn]; exact_mod_cast upper
 
-private theorem separated {n : ℕ} (sep : Sep) (hn : 2≤n) {v : ℝ}
+lemma q49 {n : ℕ} (sep : Sep) (hn : 2≤n) {v : ℝ}
     (hv : 0≤v) (hv' : v≤(n:ℝ)*Real.log 10) :
     (cand n:ℝ) ≤ (10:ℝ)^n*Real.exp (Real.log ((10:ℝ)^n+v)/((10:ℝ)^n+v)) ∧
     (10:ℝ)^n*Real.exp (Real.log ((10:ℝ)^n+v)/((10:ℝ)^n+v)) < (cand n:ℝ)+1 := by
@@ -1062,12 +1007,12 @@ private theorem separated {n : ℕ} (sep : Sep) (hn : 2≤n) {v : ℝ}
   have ht : 10≤t := by
     simpa only [pow_one] using (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤10) (show 1≤n by omega))
   have logt : Real.log t=L := Real.log_pow ..
-  have bb:=root_bounds (t:=t) (b:=v) ht hv (by simpa only [logt] using hv')
+  have bb:=q33 (t:=t) (b:=v) ht hv (by simpa only [logt] using hv')
   rw [logt] at bb
   have sq : L^2/t ≤ 9*(n:ℝ)^2/t := by
     apply div_le_div_of_nonneg_right _ tp.le
     have L3 : L≤3*n := by
-      dsimp [L]; nlinarith [mul_nonneg (show (0:ℝ)≤n by positivity) (sub_nonneg.mpr log_ten_interval.2.le)]
+      dsimp [L]; nlinarith [mul_nonneg (show (0:ℝ)≤n by positivity) (sub_nonneg.mpr q6.2.le)]
     nlinarith [mul_nonneg (sub_nonneg.mpr L3) (show 0≤3*(n:ℝ)+L by positivity)]
   have lo:=sep n hn (b:ℤ)
   change 9*(n:ℝ)^2/t < |L-((b:ℤ):ℝ)| at lo
@@ -1082,21 +1027,21 @@ private theorem separated {n : ℕ} (sep : Sep) (hn : 2≤n) {v : ℝ}
   rw [c]
   exact ⟨by linarith [bb.1],by linarith [bb.2]⟩
 
-theorem root_hits (sep : Sep) (n : ℕ) :
+lemma q50 (sep : Sep) (n : ℕ) :
     (cand n:ℝ) ≤ (10:ℝ)^n*Real.exp (Real.log (cand n)/(cand n)) ∧
     (10:ℝ)^n*Real.exp (Real.log (cand n)/(cand n)) < (cand n:ℝ)+1 := by
   match n with
   | 0 => norm_num [cand]
-  | 1 => rw [cand_one]; norm_num only [Nat.cast_ofNat,pow_one]
-         exact_mod_cast ten_root (u:=12) (n:=12) (by decide) (by decide) (by decide) (by decide)
+  | 1 => rw [q54]; norm_num only [Nat.cast_ofNat,pow_one]
+         exact_mod_cast q56 (u:=12) (n:=12) (by decide) (by decide) (by decide) (by decide)
   | n+2 =>
     let L:=((n+2:ℕ):ℝ)*Real.log 10
     let b:=⌊L⌋₊
     have lp : 0≤L := by dsimp [L]; positivity
     have c : (10:ℝ)^(n+2)+(b:ℝ)=(cand (n+2):ℝ) := by simp [b,L,cand]
-    simpa only [c] using separated (n:=n+2) sep (by omega) (v:=(b:ℝ)) (by positivity) (Nat.floor_le lp)
+    simpa only [c] using q49 (n:=n+2) sep (by omega) (v:=(b:ℝ)) (by positivity) (Nat.floor_le lp)
 
-theorem outer_floor (sep : Sep) (n : ℕ) :
+lemma q32 (sep : Sep) (n : ℕ) :
     cand n=⌊(10:ℝ)^((n:ℝ)/(10:ℝ)^n)*(10:ℝ)^n⌋₊ := by
   apply Eq.symm
   apply (Nat.floor_eq_iff (by positivity)).mpr
@@ -1104,18 +1049,15 @@ theorem outer_floor (sep : Sep) (n : ℕ) :
   match n with
   | 0 => norm_num [cand]
   | 1 =>
-    rw [cand_one]; norm_num only [Nat.cast_ofNat,pow_one,one_div]
-    convert ten_root (u:=10) (n:=10) (by decide) (by decide) (by decide) (by decide) using 1 <;> norm_num [div_eq_mul_inv]
+    rw [q54]; norm_num only [Nat.cast_ofNat,pow_one,one_div]
+    convert q56 (u:=10) (n:=10) (by decide) (by decide) (by decide) (by decide) using 1 <;> norm_num [div_eq_mul_inv]
   | n+2 =>
-    have h:=separated (n:=n+2) sep (by omega) (v:=0) (by norm_num) (by positivity)
+    have h:=q49 (n:=n+2) sep (by omega) (v:=0) (by norm_num) (by positivity)
     simp only [add_zero, Real.log_pow] at h
     convert h using 1 <;> ring_nf
-end RootDigits
 
-namespace RootDigits
-open OMA.S_oeis_a334168
 
-theorem cand_width (n : ℕ) : inBlock (cand n) n := by
+lemma q38 (n : ℕ) : inBlock (cand n) n := by
   have bound : Real.log ((10:ℝ)^n) < (10:ℝ)^n := by linarith [Real.log_le_sub_one_of_pos (by positivity : 0 < (10:ℝ)^n)]
   rw [Real.log_pow] at bound
   have f : ⌊(n:ℝ)*Real.log 10⌋₊ < (10:ℕ)^n := by
@@ -1125,8 +1067,8 @@ theorem cand_width (n : ℕ) : inBlock (cand n) n := by
   rw [pow_succ]
   omega
 
-theorem solution_of_sep (sep : Sep) : type_of% @OMA.S_oeis_a334168.main := by
-  have eqn := enumeration cand cand_width (root_hits sep)
+lemma q11 (sep : Sep) : type_of% @OMA.S_oeis_a334168.main := by
+  have eqn := q30 cand q38 (q50 sep)
   constructor
   · intro n hn
     exact eqn (n-1) |>.trans (by
@@ -1134,20 +1076,20 @@ theorem solution_of_sep (sep : Sep) : type_of% @OMA.S_oeis_a334168.main := by
       rw [Nat.cast_sub hn]
       norm_num)
   · intro n
-    simpa [a] using (eqn n).trans (outer_floor sep n)
+    simpa [a] using (eqn n).trans (q32 sep n)
 end RootDigits
 
 namespace NasrFinite
 
-private theorem small (n : ℕ) (hn : 2 ≤ n) (hn' : n < 16) (j : ℤ) :
+lemma small (n : ℕ) (hn : 2 ≤ n) (hn' : n < 16) (j : ℤ) :
     9*(n:ℝ)^2/10^n < |(n:ℝ)*Real.log 10-j| := by
   let k := n*23025/10000
   have h : (k:ℝ)+9*(n:ℝ)^2/10^n < (n:ℝ)*23025/10000 ∧
       (n:ℝ)*23026/10000 + 9*(n:ℝ)^2/10^n < k+1 := by
     dsimp [k]
     interval_cases n <;> norm_num
-  have hl : 23025/10000 < Real.log 10 := by linarith only [log_band.1]
-  have hu : Real.log 10 < 23026/10000 := by linarith only [log_band.2]
+  have hl : 23025/10000 < Real.log 10 := by linarith only [q55.1]
+  have hu : Real.log 10 < 23026/10000 := by linarith only [q55.2]
   have np : 0 < (n:ℝ) := by exact_mod_cast (by omega : 0<n)
   have lo := mul_lt_mul_of_pos_left hl np
   have hi := mul_lt_mul_of_pos_left hu np
@@ -1159,7 +1101,7 @@ private theorem small (n : ℕ) (hn : 2 ≤ n) (hn' : n < 16) (j : ℤ) :
     apply lt_of_lt_of_le _ (neg_le_abs _)
     linarith only [hi,h.2,hj']
 
-private theorem rate (n : ℕ) (hn : 16 ≤ n) :
+lemma rate (n : ℕ) (hn : 16 ≤ n) :
     1704129202836 * n^2 < 10^n := by
   induction n,hn using Nat.le_induction with
   | base => decide
@@ -1171,20 +1113,20 @@ private theorem rate (n : ℕ) (hn : 16 ≤ n) :
       _ < 10^k*10 := Nat.mul_lt_mul_of_pos_right ih (by decide)
       _ = 10^(k+1) := (pow_succ ..).symm
 
-private theorem copr_region {a b x : ℤ} (j : ℤ) (hb : IsCoprime b a) (hx : 0 < x) (hl : x < b) :
+lemma q31 {a b x : ℤ} (j : ℤ) (hb : IsCoprime b a) (hx : 0 < x) (hl : x < b) :
     x*a-j*b ≠ 0 := by
   intro e
   have div : b ∣ x*a := ⟨j, (sub_eq_zero.mp e).trans (mul_comm j b)⟩
   exact (not_le.mpr hl) (Int.le_of_dvd hx (hb.dvd_of_dvd_mul_right div))
-private theorem concrete_copr : IsCoprime (94673844602:ℤ) 217994583277 :=
+lemma q17 : IsCoprime (94673844602:ℤ) 217994583277 :=
   ⟨-86840968031,37714553219,by norm_num⟩
-private theorem det_nonzero (n : ℕ) (j : ℤ) (hn : 0<n) (hu : n<10^9) :
+lemma q28 (n : ℕ) (j : ℤ) (hn : 0<n) (hu : n<10^9) :
     (n:ℤ)*217994583277 - j*94673844602 ≠ 0 := by
-  apply copr_region j concrete_copr (by exact_mod_cast hn)
+  apply q31 j q17 (by exact_mod_cast hn)
   exact_mod_cast (hu.trans (by decide : (10:ℕ)^9 < 94673844602))
 
 /-- Finite separation for all integers j, including coincident reduced numerators. -/
-theorem finite_separation (n : ℕ) (hn : 2 ≤ n) (hu : n < 10^9) (j : ℤ) :
+lemma q4 (n : ℕ) (hn : 2 ≤ n) (hu : n < 10^9) (j : ℤ) :
     9*(n:ℝ)^2/10^n < |(n:ℝ)*Real.log 10-j| := by
   by_cases h : n<16
   · exact small n hn h j
@@ -1195,7 +1137,7 @@ theorem finite_separation (n : ℕ) (hn : 2 ≤ n) (hu : n < 10^9) (j : ℤ) :
     linarith only [this]
   have err : |94673844602*Real.log 10-217994583277| < 1/(2*10^9) := by
     rw [abs_lt]
-    constructor <;> linarith only [log_band.1,log_band.2]
+    constructor <;> linarith only [q55.1,q55.2]
   apply step.trans_le
   by_contra! too_small
   have H : |(n:ℝ)*217994583277-j*94673844602| < 1 := by
@@ -1212,13 +1154,13 @@ theorem finite_separation (n : ℕ) (hn : 2 ≤ n) (hu : n < 10^9) (j : ℤ) :
     have nlt : (n:ℝ) < 10^9 := by exact_mod_cast hu
     linarith only [A,t₁,t₂,nlt]
   have smallZ : |(n:ℤ)*217994583277-j*94673844602| < 1 := by exact_mod_cast H
-  exact (not_lt.mpr (Int.add_one_le_iff.mpr (abs_pos.mpr (det_nonzero n j (by omega) hu)))) smallZ
+  exact (not_lt.mpr (Int.add_one_le_iff.mpr (abs_pos.mpr (q28 n j (by omega) hu)))) smallZ
 
 end NasrFinite
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a334168.main := by
-  apply RootDigits.solution_of_sep
+  apply RootDigits.q11
   intro n hn j
   by_cases h : n < 10^9
-  · exact NasrFinite.finite_separation n hn h j
-  · exact NasrHermite.separation_of_central NasrHermite.central n (by omega) j
+  · exact NasrFinite.q4 n hn h j
+  · exact NasrHermite.q0 NasrHermite.central n (by omega) j
