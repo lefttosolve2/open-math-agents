@@ -442,86 +442,36 @@ lemma checks_all :
     (∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab4 ![x, y] else 0) = 142) ∧
     (∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab5 ![x, y] else 0) = 339) ∧
     (∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab6 ![x, y] else 0) = 729) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-
-lemma check1 : ∀ y1 y2 : Fin 4,
-    Tp W0f ![y1, y2] = tab1 ![y1, y2] := checks_all.1
-
-lemma check2 : ∀ y1 y2 : Fin 4,
-    Tp tab1 ![y1, y2] = tab2 ![y1, y2] := checks_all.2.1
-
-lemma check3 : ∀ y1 y2 : Fin 4,
-    Tp tab2 ![y1, y2] = tab3 ![y1, y2] := checks_all.2.2.1
-
-lemma check4 : ∀ y1 y2 : Fin 4,
-    Tp tab3 ![y1, y2] = tab4 ![y1, y2] := checks_all.2.2.2.1
-
-lemma check5 : ∀ y1 y2 : Fin 4,
-    Tp tab4 ![y1, y2] = tab5 ![y1, y2] := checks_all.2.2.2.2.1
-
-lemma check6 : ∀ y1 y2 : Fin 4,
-    Tp tab5 ![y1, y2] = tab6 ![y1, y2] := checks_all.2.2.2.2.2.1
-
-lemma check_rel : ∀ y1 y2 : Fin 4,
-    Tp tab6 ![y1, y2] + 21 * tab5 ![y1, y2] + 35 * tab3 ![y1, y2] + 7 * tab1 ![y1, y2] =
-      7 * tab6 ![y1, y2] + 35 * tab4 ![y1, y2] + 21 * tab2 ![y1, y2] + W0f ![y1, y2] := checks_all.2.2.2.2.2.2.1
-
-lemma sum1 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then W0f ![x, y] else 0) = 2 := checks_all.2.2.2.2.2.2.2.1
-
-lemma sum2 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab1 ![x, y] else 0) = 6 := checks_all.2.2.2.2.2.2.2.2.1
-
-lemma sum3 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab2 ![x, y] else 0) = 18 := checks_all.2.2.2.2.2.2.2.2.2.1
-
-lemma sum4 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab3 ![x, y] else 0) = 53 := checks_all.2.2.2.2.2.2.2.2.2.2.1
-
-lemma sum5 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab4 ![x, y] else 0) = 142 := checks_all.2.2.2.2.2.2.2.2.2.2.2.1
-
-lemma sum6 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab5 ![x, y] else 0) = 339 := checks_all.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-lemma sum7 : ∑ x : Fin 4, ∑ y : Fin 4, (if ![x, y] 0 = 0 then tab6 ![x, y] else 0) = 729 := checks_all.2.2.2.2.2.2.2.2.2.2.2.2.2
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 lemma W_1 (r : Fin 2 → Fin 4) : W 1 r = tab1 r := by
   rw [W_succT, T_congr _ W0f r W_zero', T_eq_Tp, row_eta r]
-  exact check1 (r 0) (r 1)
+  exact checks_all.1 (r 0) (r 1)
 
 lemma W_2 (r : Fin 2 → Fin 4) : W 2 r = tab2 r := by
   rw [show W 2 r = W (1 + 1) r from rfl, W_succT, T_congr _ tab1 r W_1, T_eq_Tp,
     row_eta r]
-  exact check2 (r 0) (r 1)
+  exact checks_all.2.1 (r 0) (r 1)
 
 lemma W_3 (r : Fin 2 → Fin 4) : W 3 r = tab3 r := by
   rw [show W 3 r = W (2 + 1) r from rfl, W_succT, T_congr _ tab2 r W_2, T_eq_Tp,
     row_eta r]
-  exact check3 (r 0) (r 1)
+  exact checks_all.2.2.1 (r 0) (r 1)
 
 lemma W_4 (r : Fin 2 → Fin 4) : W 4 r = tab4 r := by
   rw [show W 4 r = W (3 + 1) r from rfl, W_succT, T_congr _ tab3 r W_3, T_eq_Tp,
     row_eta r]
-  exact check4 (r 0) (r 1)
+  exact checks_all.2.2.2.1 (r 0) (r 1)
 
 lemma W_5 (r : Fin 2 → Fin 4) : W 5 r = tab5 r := by
   rw [show W 5 r = W (4 + 1) r from rfl, W_succT, T_congr _ tab4 r W_4, T_eq_Tp,
     row_eta r]
-  exact check5 (r 0) (r 1)
+  exact checks_all.2.2.2.2.1 (r 0) (r 1)
 
 lemma W_6 (r : Fin 2 → Fin 4) : W 6 r = tab6 r := by
   rw [show W 6 r = W (5 + 1) r from rfl, W_succT, T_congr _ tab5 r W_5, T_eq_Tp,
     row_eta r]
-  exact check6 (r 0) (r 1)
+  exact checks_all.2.2.2.2.2.1 (r 0) (r 1)
 
 lemma W_rec (n : ℕ) : ∀ r : Fin 2 → Fin 4, W (n + 7) r + 21 * W (n + 5) r + 35 * W (n + 3) r + 7 * W (n + 1) r = 7 * W (n + 6) r + 35 * W (n + 4) r + 21 * W (n + 2) r + W n r := by
   induction n with
@@ -538,7 +488,7 @@ lemma W_rec (n : ℕ) : ∀ r : Fin 2 → Fin 4, W (n + 7) r + 21 * W (n + 5) r 
       show W (0 + 6) r = W 6 r from rfl, W_6 r,
       T_eq_Tp,
       row_eta r]
-    exact check_rel (r 0) (r 1)
+    exact checks_all.2.2.2.2.2.2.1 (r 0) (r 1)
   | succ n ih =>
     intro r
     rw [W_succT (n + 7) r, W_succT (n + 6) r, W_succT (n + 5) r, W_succT (n + 4) r, W_succT (n + 3) r, W_succT (n + 2) r, W_succT (n + 1) r, W_succT n r]
@@ -565,43 +515,43 @@ lemma a_1 : a 1 = 2 := by
   rw [show a 1 = a (0 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 0 r else 0) = (if r 0 = 0 then W0f r else 0) := fun r => by split_ifs <;> simp only [W_zero']
   simp only [h]
-  exact sum1
+  exact checks_all.2.2.2.2.2.2.2.1
 
 lemma a_2 : a 2 = 6 := by
   rw [show a 2 = a (1 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 1 r else 0) = (if r 0 = 0 then tab1 r else 0) := fun r => by split_ifs <;> simp only [W_1]
   simp only [h]
-  exact sum2
+  exact checks_all.2.2.2.2.2.2.2.2.1
 
 lemma a_3 : a 3 = 18 := by
   rw [show a 3 = a (2 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 2 r else 0) = (if r 0 = 0 then tab2 r else 0) := fun r => by split_ifs <;> simp only [W_2]
   simp only [h]
-  exact sum3
+  exact checks_all.2.2.2.2.2.2.2.2.2.1
 
 lemma a_4 : a 4 = 53 := by
   rw [show a 4 = a (3 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 3 r else 0) = (if r 0 = 0 then tab3 r else 0) := fun r => by split_ifs <;> simp only [W_3]
   simp only [h]
-  exact sum4
+  exact checks_all.2.2.2.2.2.2.2.2.2.2.1
 
 lemma a_5 : a 5 = 142 := by
   rw [show a 5 = a (4 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 4 r else 0) = (if r 0 = 0 then tab4 r else 0) := fun r => by split_ifs <;> simp only [W_4]
   simp only [h]
-  exact sum5
+  exact checks_all.2.2.2.2.2.2.2.2.2.2.2.1
 
 lemma a_6 : a 6 = 339 := by
   rw [show a 6 = a (5 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 5 r else 0) = (if r 0 = 0 then tab5 r else 0) := fun r => by split_ifs <;> simp only [W_5]
   simp only [h]
-  exact sum6
+  exact checks_all.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 lemma a_7 : a 7 = 729 := by
   rw [show a 7 = a (6 + 1) from rfl, a_eq, sum_row]
   have h : ∀ r : Fin 2 → Fin 4, (if r 0 = 0 then W 6 r else 0) = (if r 0 = 0 then tab6 r else 0) := fun r => by split_ifs <;> simp only [W_6]
   simp only [h]
-  exact sum7
+  exact checks_all.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 /-- Barker's g.f. -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 7 =
