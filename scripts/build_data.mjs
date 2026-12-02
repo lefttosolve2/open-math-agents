@@ -63,7 +63,7 @@ const formalized = (p) => {
   return st ? { ...p, kind: "open", category: "research open (formalized here)", decl: st.decl, module: st.module, lean: st.lean, file: st.file, formalizedHere: true } : p;
 };
 
-const core = [
+let core = [
   ...catalog.problems.map((p) => ({ ...settledUpstream(textbookIsKnown(p)), fame: fameOf(textbookIsKnown(p)) })),
   ...extra.problems.map((p) => formalized({ ...p, fame: fameOf(p) })),
   ...e2.rows.map(([id, title, si, fields, statement, ref, authors, fame, difficulty, tags, area, posts]) => formalized({
@@ -132,12 +132,15 @@ const ELSEWHERE = Object.assign(
 const OVERRIDE_SOLVED = new Set(overrides.filter((o) => o.status === "solved").map((o) => o.id));
 const settledElsewhere = (id) => REVIEW_KNOWN.has(id) || id in ELSEWHERE || OVERRIDE_SOLVED.has(id);
 let dropped = 0, relabelled = 0;
-const all = [...core, ...mo].flatMap((p) => {
+const classify = (p) => {
   if (!settledElsewhere(p.id) || (p.kind !== "open" && p.kind !== "unformalized")) return [p];
   if (p.kind === "unformalized") { dropped++; return []; }
   relabelled++;
   return [{ ...p, kind: "known", category: "already solved elsewhere", settledElsewhere: ELSEWHERE[p.id] ?? null }];
-});
+};
+core = core.flatMap(classify);
+mo = mo.flatMap(classify);
+const all = [...core, ...mo];
 console.log(`solved elsewhere: ${relabelled} open problems relabelled known results, ${dropped} unformalized ones no longer listed`);
 
 // Same TeX → Unicode as lib/texplain.ts, for the one-line excerpt kept in memory.
@@ -241,7 +244,7 @@ const out = [
   // meta is shared with the MathOverflow part (version_mo): never dropped, or a core import would force a MathOverflow one.
   "CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);",
 ];
-const DETAIL = ["statement", "lean", "module", "file", "line", "category", "ref", "erdosState", "license", "authors", "area", "alsoIn", "formalizedHere"];
+const DETAIL = ["statement", "lean", "module", "file", "line", "category", "ref", "erdosState", "license", "authors", "area", "alsoIn", "formalizedHere", "settledElsewhere"];
 for (const p of core) {
   const d = {};
   for (const k of DETAIL) if (p[k] !== undefined && p[k] !== null && p[k] !== "") d[k] = p[k];

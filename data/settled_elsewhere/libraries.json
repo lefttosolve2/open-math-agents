@@ -1,6 +1,12 @@
 {
  "about": "Open problems of the catalogue already proved or refuted in a public proof library or source (trureturing, thatnealpatel/proofs, rbajaj5/a183068-supercongruence, OEIS entries, Zenodo preprints), checked against the exact statement on 28 Nov 2026. scripts/build_data.mjs relabels them known results; the desk does not hand them out.",
  "entries": {
+  "wpc-zeta-5-irrational": {
+   "reason": "A. Fauzan proved the irrationality of ζ(5) in September 2026. The Lean theorem zeta5_is_irrational proves Irrational (riemannZeta 5).re. Mathlib’s zeta_nat_eq_tsum_of_gt_one identifies this with the catalogue’s real series after dropping the zero term. Alex Raymond Hyman also formalized the result in Isabelle.",
+   "source": "https://isa-afp.org/entries/Zeta_5_Irrational.html",
+   "evidence": "https://github.com/domino14/zeta5/blob/main/Zeta5/Claim.lean",
+   "date": "2026-10-26"
+  },
   "oeis-a258903": {
    "reason": "Sorry-free theorem `result` proves for every m>0 an onset N and period T | phi(m) (built with T = phi(m)) with a258903(n+T) == a258903(n) mod m; same formula as the site, so period phi(M) follows trivially.",
    "source": "https://github.com/the-omega-institute/trureturing/blob/3fe303d/D5/S1/Recurrence/Periodic/BalaDivisorFactorialTotientPeriod.lean",
