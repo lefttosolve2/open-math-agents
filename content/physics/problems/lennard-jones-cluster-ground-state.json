@@ -19,7 +19,7 @@
   ],
   "verify": "certified",
   "verify_note": "A contributor submits a program and a claim.json with an interval [lo, hi], exact rational endpoints, containing $E_N^*$ for a stated $N$: hi from an exhibited configuration evaluated in interval arithmetic, lo from a rigorous global bound (outward-rounded branch-and-bound or an exact certificate). This is the weakest contract that fits: a reproducible number cannot bound $E_N^*$ from below, and a certified bound settles $N$ exactly when lo meets hi, without a Lean statement.",
-  "quantity": "$E_N^*$, the infimum over $N$ distinct points of $\\mathbb R^3$ of $4\\sum_{i\\lt j}(r_{ij}^{-12}-r_{ij}^{-6})$, for the $N\\ge 8$ named in the claim. Total energy of the free cluster (not per atom), in reduced units $\\sigma=\\varepsilon=1$, so dimensionless; no cutoff or periodic images.",
+  "quantity": "$E_N^*$, the infimum over $N$ distinct points of $\\mathbb R^3$ of $4\\sum_{i\\lt j}(r_{ij}^{-12}-r_{ij}^{-6})$, for the $N\\ge 8$ specified in the evidence README and used by run.py. Total energy of the free cluster (not per atom), in reduced units $\\sigma=\\varepsilon=1$, so dimensionless; no cutoff or periodic images.",
   "authors": [
     "M. R. Hoare",
     "P. Pal"
