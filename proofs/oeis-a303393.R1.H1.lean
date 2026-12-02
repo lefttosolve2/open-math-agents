@@ -7,305 +7,309 @@ A finite check: for each `1 < n ≤ 300` explicit `a + b = n` with `a, b` of the
 `x(x+1)/2 + 5^y` (by `norm_num`).
 -/
 
+private lemma tw {m : ℕ} (x y : ℕ) (h : m = x * (x + 1) / 2 + 5 ^ y := by norm_num) :
+    OMA.S_oeis_a303393.T m := by
+  unfold OMA.S_oeis_a303393.T
+  exact ⟨x, y, h⟩
 theorem OMA.solution : OMA.R_oeis_a303393_R1.H1 := by
   intro n hn h1
   interval_cases n
-  · exact ⟨1, 1, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 2, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 2, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 4, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 5, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 6, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 7, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 8, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 8, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 7, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 11, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 11, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 8, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 11, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 15, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 16, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 16, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 15, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 16, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 20, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 20, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 22, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 22, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 20, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 25, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 26, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 26, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 28, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 29, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 29, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 31, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 31, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 33, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 33, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 35, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 35, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 37, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 37, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 35, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 40, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 41, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 41, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 40, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 41, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 41, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 46, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 46, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 41, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 46, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 50, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 50, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 46, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 53, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 53, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 50, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 56, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 56, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 53, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 56, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 60, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 61, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 61, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 60, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 61, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 61, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 61, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 67, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 67, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨20, 50, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 70, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 70, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 71, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 79, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 80, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 80, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 79, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 80, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 83, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 91, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 92, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 92, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 91, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 92, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 92, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 96, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 103, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 103, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 91, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 106, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 106, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 103, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 106, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 110, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 110, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 106, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 110, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 110, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 110, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 116, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 116, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 103, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 116, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 116, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 121, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 121, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 116, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 121, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 125, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 126, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 126, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 128, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 128, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 130, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 131, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 131, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 130, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 131, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 135, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 135, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 137, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 137, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 135, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 140, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 141, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 141, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 140, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 141, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 145, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 145, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 146, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 153, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 154, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 154, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 153, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 154, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 158, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 158, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 154, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 158, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 161, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 154, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 170, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 170, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 172, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 172, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 170, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 172, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 176, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 176, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 178, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 178, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 178, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 178, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨20, 170, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨9, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 180, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨10, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 191, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 191, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 178, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 191, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨11, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 195, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 195, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 196, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 195, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 211, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 211, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 211, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 215, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 215, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨22, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 215, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 216, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨13, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨25, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 2, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨26, 203, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 2, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨12, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 215, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨19, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 230, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 230, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 232, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 232, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 230, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 235, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 235, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 236, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 230, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨14, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 232, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 245, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨15, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨22, 232, (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 254, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 254, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 256, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 256, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 256, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 254, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 256, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨21, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨40, 235, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 2, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨20, 2, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 277, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 278, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 278, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 277, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 278, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨5, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨6, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨7, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨8, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨29, 261, (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨16, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨33, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨7, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨11, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨3, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 278, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨16, 278, (by unfold OMA.S_oeis_a303393.T; exact ⟨5, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨17, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨37, 258, (by unfold OMA.S_oeis_a303393.T; exact ⟨8, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨22, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨15, 281, (by unfold OMA.S_oeis_a303393.T; exact ⟨4, 1, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 1, by norm_num⟩), by norm_num⟩
-  · exact ⟨1, 296, (by unfold OMA.S_oeis_a303393.T; exact ⟨0, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨2, 296, (by unfold OMA.S_oeis_a303393.T; exact ⟨1, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 3, by norm_num⟩), by norm_num⟩
-  · exact ⟨22, 277, (by unfold OMA.S_oeis_a303393.T; exact ⟨6, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨23, 0, by norm_num⟩), by norm_num⟩
-  · exact ⟨4, 296, (by unfold OMA.S_oeis_a303393.T; exact ⟨2, 0, by norm_num⟩), (by unfold OMA.S_oeis_a303393.T; exact ⟨18, 3, by norm_num⟩), by norm_num⟩
+  · exact ⟨1, 1, tw 0 0, tw 0 0, rfl⟩
+  · exact ⟨1, 2, tw 0 0, tw 1 0, rfl⟩
+  · exact ⟨2, 2, tw 1 0, tw 1 0, rfl⟩
+  · exact ⟨1, 4, tw 0 0, tw 2 0, rfl⟩
+  · exact ⟨1, 5, tw 0 0, tw 0 1, rfl⟩
+  · exact ⟨1, 6, tw 0 0, tw 1 1, rfl⟩
+  · exact ⟨1, 7, tw 0 0, tw 3 0, rfl⟩
+  · exact ⟨1, 8, tw 0 0, tw 2 1, rfl⟩
+  · exact ⟨2, 8, tw 1 0, tw 2 1, rfl⟩
+  · exact ⟨4, 7, tw 2 0, tw 3 0, rfl⟩
+  · exact ⟨1, 11, tw 0 0, tw 3 1, rfl⟩
+  · exact ⟨2, 11, tw 1 0, tw 3 1, rfl⟩
+  · exact ⟨6, 8, tw 1 1, tw 2 1, rfl⟩
+  · exact ⟨4, 11, tw 2 0, tw 3 1, rfl⟩
+  · exact ⟨1, 15, tw 0 0, tw 4 1, rfl⟩
+  · exact ⟨1, 16, tw 0 0, tw 5 0, rfl⟩
+  · exact ⟨2, 16, tw 1 0, tw 5 0, rfl⟩
+  · exact ⟨4, 15, tw 2 0, tw 4 1, rfl⟩
+  · exact ⟨4, 16, tw 2 0, tw 5 0, rfl⟩
+  · exact ⟨1, 20, tw 0 0, tw 5 1, rfl⟩
+  · exact ⟨2, 20, tw 1 0, tw 5 1, rfl⟩
+  · exact ⟨1, 22, tw 0 0, tw 6 0, rfl⟩
+  · exact ⟨2, 22, tw 1 0, tw 6 0, rfl⟩
+  · exact ⟨5, 20, tw 0 1, tw 5 1, rfl⟩
+  · exact ⟨1, 25, tw 0 0, tw 0 2, rfl⟩
+  · exact ⟨1, 26, tw 0 0, tw 1 2, rfl⟩
+  · exact ⟨2, 26, tw 1 0, tw 1 2, rfl⟩
+  · exact ⟨1, 28, tw 0 0, tw 2 2, rfl⟩
+  · exact ⟨1, 29, tw 0 0, tw 7 0, rfl⟩
+  · exact ⟨2, 29, tw 1 0, tw 7 0, rfl⟩
+  · exact ⟨1, 31, tw 0 0, tw 3 2, rfl⟩
+  · exact ⟨2, 31, tw 1 0, tw 3 2, rfl⟩
+  · exact ⟨1, 33, tw 0 0, tw 7 1, rfl⟩
+  · exact ⟨2, 33, tw 1 0, tw 7 1, rfl⟩
+  · exact ⟨1, 35, tw 0 0, tw 4 2, rfl⟩
+  · exact ⟨2, 35, tw 1 0, tw 4 2, rfl⟩
+  · exact ⟨1, 37, tw 0 0, tw 8 0, rfl⟩
+  · exact ⟨2, 37, tw 1 0, tw 8 0, rfl⟩
+  · exact ⟨5, 35, tw 0 1, tw 4 2, rfl⟩
+  · exact ⟨1, 40, tw 0 0, tw 5 2, rfl⟩
+  · exact ⟨1, 41, tw 0 0, tw 8 1, rfl⟩
+  · exact ⟨2, 41, tw 1 0, tw 8 1, rfl⟩
+  · exact ⟨4, 40, tw 2 0, tw 5 2, rfl⟩
+  · exact ⟨4, 41, tw 2 0, tw 8 1, rfl⟩
+  · exact ⟨5, 41, tw 0 1, tw 8 1, rfl⟩
+  · exact ⟨1, 46, tw 0 0, tw 6 2, rfl⟩
+  · exact ⟨2, 46, tw 1 0, tw 6 2, rfl⟩
+  · exact ⟨8, 41, tw 2 1, tw 8 1, rfl⟩
+  · exact ⟨4, 46, tw 2 0, tw 6 2, rfl⟩
+  · exact ⟨1, 50, tw 0 0, tw 9 1, rfl⟩
+  · exact ⟨2, 50, tw 1 0, tw 9 1, rfl⟩
+  · exact ⟨7, 46, tw 3 0, tw 6 2, rfl⟩
+  · exact ⟨1, 53, tw 0 0, tw 7 2, rfl⟩
+  · exact ⟨2, 53, tw 1 0, tw 7 2, rfl⟩
+  · exact ⟨6, 50, tw 1 1, tw 9 1, rfl⟩
+  · exact ⟨1, 56, tw 0 0, tw 10 0, rfl⟩
+  · exact ⟨2, 56, tw 1 0, tw 10 0, rfl⟩
+  · exact ⟨6, 53, tw 1 1, tw 7 2, rfl⟩
+  · exact ⟨4, 56, tw 2 0, tw 10 0, rfl⟩
+  · exact ⟨1, 60, tw 0 0, tw 10 1, rfl⟩
+  · exact ⟨1, 61, tw 0 0, tw 8 2, rfl⟩
+  · exact ⟨2, 61, tw 1 0, tw 8 2, rfl⟩
+  · exact ⟨4, 60, tw 2 0, tw 10 1, rfl⟩
+  · exact ⟨4, 61, tw 2 0, tw 8 2, rfl⟩
+  · exact ⟨5, 61, tw 0 1, tw 8 2, rfl⟩
+  · exact ⟨6, 61, tw 1 1, tw 8 2, rfl⟩
+  · exact ⟨1, 67, tw 0 0, tw 11 0, rfl⟩
+  · exact ⟨2, 67, tw 1 0, tw 11 0, rfl⟩
+  · exact ⟨20, 50, tw 5 1, tw 9 1, rfl⟩
+  · exact ⟨1, 70, tw 0 0, tw 9 2, rfl⟩
+  · exact ⟨1, 71, tw 0 0, tw 11 1, rfl⟩
+  · exact ⟨2, 71, tw 1 0, tw 11 1, rfl⟩
+  · exact ⟨4, 70, tw 2 0, tw 9 2, rfl⟩
+  · exact ⟨4, 71, tw 2 0, tw 11 1, rfl⟩
+  · exact ⟨5, 71, tw 0 1, tw 11 1, rfl⟩
+  · exact ⟨6, 71, tw 1 1, tw 11 1, rfl⟩
+  · exact ⟨7, 71, tw 3 0, tw 11 1, rfl⟩
+  · exact ⟨8, 71, tw 2 1, tw 11 1, rfl⟩
+  · exact ⟨1, 79, tw 0 0, tw 12 0, rfl⟩
+  · exact ⟨1, 80, tw 0 0, tw 10 2, rfl⟩
+  · exact ⟨2, 80, tw 1 0, tw 10 2, rfl⟩
+  · exact ⟨4, 79, tw 2 0, tw 12 0, rfl⟩
+  · exact ⟨1, 83, tw 0 0, tw 12 1, rfl⟩
+  · exact ⟨2, 83, tw 1 0, tw 12 1, rfl⟩
+  · exact ⟨6, 80, tw 1 1, tw 10 2, rfl⟩
+  · exact ⟨4, 83, tw 2 0, tw 12 1, rfl⟩
+  · exact ⟨5, 83, tw 0 1, tw 12 1, rfl⟩
+  · exact ⟨6, 83, tw 1 1, tw 12 1, rfl⟩
+  · exact ⟨7, 83, tw 3 0, tw 12 1, rfl⟩
+  · exact ⟨8, 83, tw 2 1, tw 12 1, rfl⟩
+  · exact ⟨1, 91, tw 0 0, tw 11 2, rfl⟩
+  · exact ⟨1, 92, tw 0 0, tw 13 0, rfl⟩
+  · exact ⟨2, 92, tw 1 0, tw 13 0, rfl⟩
+  · exact ⟨4, 91, tw 2 0, tw 11 2, rfl⟩
+  · exact ⟨4, 92, tw 2 0, tw 13 0, rfl⟩
+  · exact ⟨1, 96, tw 0 0, tw 13 1, rfl⟩
+  · exact ⟨2, 96, tw 1 0, tw 13 1, rfl⟩
+  · exact ⟨7, 92, tw 3 0, tw 13 0, rfl⟩
+  · exact ⟨4, 96, tw 2 0, tw 13 1, rfl⟩
+  · exact ⟨5, 96, tw 0 1, tw 13 1, rfl⟩
+  · exact ⟨6, 96, tw 1 1, tw 13 1, rfl⟩
+  · exact ⟨7, 96, tw 3 0, tw 13 1, rfl⟩
+  · exact ⟨1, 103, tw 0 0, tw 12 2, rfl⟩
+  · exact ⟨2, 103, tw 1 0, tw 12 2, rfl⟩
+  · exact ⟨15, 91, tw 4 1, tw 11 2, rfl⟩
+  · exact ⟨1, 106, tw 0 0, tw 14 0, rfl⟩
+  · exact ⟨2, 106, tw 1 0, tw 14 0, rfl⟩
+  · exact ⟨6, 103, tw 1 1, tw 12 2, rfl⟩
+  · exact ⟨4, 106, tw 2 0, tw 14 0, rfl⟩
+  · exact ⟨1, 110, tw 0 0, tw 14 1, rfl⟩
+  · exact ⟨2, 110, tw 1 0, tw 14 1, rfl⟩
+  · exact ⟨7, 106, tw 3 0, tw 14 0, rfl⟩
+  · exact ⟨4, 110, tw 2 0, tw 14 1, rfl⟩
+  · exact ⟨5, 110, tw 0 1, tw 14 1, rfl⟩
+  · exact ⟨6, 110, tw 1 1, tw 14 1, rfl⟩
+  · exact ⟨1, 116, tw 0 0, tw 13 2, rfl⟩
+  · exact ⟨2, 116, tw 1 0, tw 13 2, rfl⟩
+  · exact ⟨16, 103, tw 5 0, tw 12 2, rfl⟩
+  · exact ⟨4, 116, tw 2 0, tw 13 2, rfl⟩
+  · exact ⟨5, 116, tw 0 1, tw 13 2, rfl⟩
+  · exact ⟨1, 121, tw 0 0, tw 15 0, rfl⟩
+  · exact ⟨2, 121, tw 1 0, tw 15 0, rfl⟩
+  · exact ⟨8, 116, tw 2 1, tw 13 2, rfl⟩
+  · exact ⟨4, 121, tw 2 0, tw 15 0, rfl⟩
+  · exact ⟨1, 125, tw 0 0, tw 0 3, rfl⟩
+  · exact ⟨1, 126, tw 0 0, tw 1 3, rfl⟩
+  · exact ⟨2, 126, tw 1 0, tw 1 3, rfl⟩
+  · exact ⟨1, 128, tw 0 0, tw 2 3, rfl⟩
+  · exact ⟨2, 128, tw 1 0, tw 2 3, rfl⟩
+  · exact ⟨1, 130, tw 0 0, tw 14 2, rfl⟩
+  · exact ⟨1, 131, tw 0 0, tw 3 3, rfl⟩
+  · exact ⟨2, 131, tw 1 0, tw 3 3, rfl⟩
+  · exact ⟨4, 130, tw 2 0, tw 14 2, rfl⟩
+  · exact ⟨4, 131, tw 2 0, tw 3 3, rfl⟩
+  · exact ⟨1, 135, tw 0 0, tw 4 3, rfl⟩
+  · exact ⟨2, 135, tw 1 0, tw 4 3, rfl⟩
+  · exact ⟨1, 137, tw 0 0, tw 16 0, rfl⟩
+  · exact ⟨2, 137, tw 1 0, tw 16 0, rfl⟩
+  · exact ⟨5, 135, tw 0 1, tw 4 3, rfl⟩
+  · exact ⟨1, 140, tw 0 0, tw 5 3, rfl⟩
+  · exact ⟨1, 141, tw 0 0, tw 16 1, rfl⟩
+  · exact ⟨2, 141, tw 1 0, tw 16 1, rfl⟩
+  · exact ⟨4, 140, tw 2 0, tw 5 3, rfl⟩
+  · exact ⟨4, 141, tw 2 0, tw 16 1, rfl⟩
+  · exact ⟨1, 145, tw 0 0, tw 15 2, rfl⟩
+  · exact ⟨1, 146, tw 0 0, tw 6 3, rfl⟩
+  · exact ⟨2, 146, tw 1 0, tw 6 3, rfl⟩
+  · exact ⟨4, 145, tw 2 0, tw 15 2, rfl⟩
+  · exact ⟨4, 146, tw 2 0, tw 6 3, rfl⟩
+  · exact ⟨5, 146, tw 0 1, tw 6 3, rfl⟩
+  · exact ⟨6, 146, tw 1 1, tw 6 3, rfl⟩
+  · exact ⟨7, 146, tw 3 0, tw 6 3, rfl⟩
+  · exact ⟨1, 153, tw 0 0, tw 7 3, rfl⟩
+  · exact ⟨1, 154, tw 0 0, tw 17 0, rfl⟩
+  · exact ⟨2, 154, tw 1 0, tw 17 0, rfl⟩
+  · exact ⟨4, 153, tw 2 0, tw 7 3, rfl⟩
+  · exact ⟨4, 154, tw 2 0, tw 17 0, rfl⟩
+  · exact ⟨1, 158, tw 0 0, tw 17 1, rfl⟩
+  · exact ⟨2, 158, tw 1 0, tw 17 1, rfl⟩
+  · exact ⟨7, 154, tw 3 0, tw 17 0, rfl⟩
+  · exact ⟨1, 161, tw 0 0, tw 8 3, rfl⟩
+  · exact ⟨2, 161, tw 1 0, tw 8 3, rfl⟩
+  · exact ⟨6, 158, tw 1 1, tw 17 1, rfl⟩
+  · exact ⟨4, 161, tw 2 0, tw 8 3, rfl⟩
+  · exact ⟨5, 161, tw 0 1, tw 8 3, rfl⟩
+  · exact ⟨6, 161, tw 1 1, tw 8 3, rfl⟩
+  · exact ⟨7, 161, tw 3 0, tw 8 3, rfl⟩
+  · exact ⟨8, 161, tw 2 1, tw 8 3, rfl⟩
+  · exact ⟨16, 154, tw 5 0, tw 17 0, rfl⟩
+  · exact ⟨1, 170, tw 0 0, tw 9 3, rfl⟩
+  · exact ⟨2, 170, tw 1 0, tw 9 3, rfl⟩
+  · exact ⟨1, 172, tw 0 0, tw 18 0, rfl⟩
+  · exact ⟨2, 172, tw 1 0, tw 18 0, rfl⟩
+  · exact ⟨5, 170, tw 0 1, tw 9 3, rfl⟩
+  · exact ⟨4, 172, tw 2 0, tw 18 0, rfl⟩
+  · exact ⟨1, 176, tw 0 0, tw 18 1, rfl⟩
+  · exact ⟨2, 176, tw 1 0, tw 18 1, rfl⟩
+  · exact ⟨1, 178, tw 0 0, tw 17 2, rfl⟩
+  · exact ⟨2, 178, tw 1 0, tw 17 2, rfl⟩
+  · exact ⟨1, 180, tw 0 0, tw 10 3, rfl⟩
+  · exact ⟨2, 180, tw 1 0, tw 10 3, rfl⟩
+  · exact ⟨5, 178, tw 0 1, tw 17 2, rfl⟩
+  · exact ⟨4, 180, tw 2 0, tw 10 3, rfl⟩
+  · exact ⟨5, 180, tw 0 1, tw 10 3, rfl⟩
+  · exact ⟨6, 180, tw 1 1, tw 10 3, rfl⟩
+  · exact ⟨7, 180, tw 3 0, tw 10 3, rfl⟩
+  · exact ⟨8, 180, tw 2 1, tw 10 3, rfl⟩
+  · exact ⟨11, 178, tw 3 1, tw 17 2, rfl⟩
+  · exact ⟨20, 170, tw 5 1, tw 9 3, rfl⟩
+  · exact ⟨11, 180, tw 3 1, tw 10 3, rfl⟩
+  · exact ⟨1, 191, tw 0 0, tw 11 3, rfl⟩
+  · exact ⟨2, 191, tw 1 0, tw 11 3, rfl⟩
+  · exact ⟨16, 178, tw 5 0, tw 17 2, rfl⟩
+  · exact ⟨4, 191, tw 2 0, tw 11 3, rfl⟩
+  · exact ⟨1, 195, tw 0 0, tw 19 1, rfl⟩
+  · exact ⟨1, 196, tw 0 0, tw 18 2, rfl⟩
+  · exact ⟨2, 196, tw 1 0, tw 18 2, rfl⟩
+  · exact ⟨4, 195, tw 2 0, tw 19 1, rfl⟩
+  · exact ⟨4, 196, tw 2 0, tw 18 2, rfl⟩
+  · exact ⟨5, 196, tw 0 1, tw 18 2, rfl⟩
+  · exact ⟨6, 196, tw 1 1, tw 18 2, rfl⟩
+  · exact ⟨7, 196, tw 3 0, tw 18 2, rfl⟩
+  · exact ⟨1, 203, tw 0 0, tw 12 3, rfl⟩
+  · exact ⟨2, 203, tw 1 0, tw 12 3, rfl⟩
+  · exact ⟨11, 195, tw 3 1, tw 19 1, rfl⟩
+  · exact ⟨4, 203, tw 2 0, tw 12 3, rfl⟩
+  · exact ⟨5, 203, tw 0 1, tw 12 3, rfl⟩
+  · exact ⟨6, 203, tw 1 1, tw 12 3, rfl⟩
+  · exact ⟨7, 203, tw 3 0, tw 12 3, rfl⟩
+  · exact ⟨8, 203, tw 2 1, tw 12 3, rfl⟩
+  · exact ⟨1, 211, tw 0 0, tw 20 0, rfl⟩
+  · exact ⟨2, 211, tw 1 0, tw 20 0, rfl⟩
+  · exact ⟨11, 203, tw 3 1, tw 12 3, rfl⟩
+  · exact ⟨4, 211, tw 2 0, tw 20 0, rfl⟩
+  · exact ⟨1, 215, tw 0 0, tw 19 2, rfl⟩
+  · exact ⟨1, 216, tw 0 0, tw 13 3, rfl⟩
+  · exact ⟨2, 216, tw 1 0, tw 13 3, rfl⟩
+  · exact ⟨4, 215, tw 2 0, tw 19 2, rfl⟩
+  · exact ⟨4, 216, tw 2 0, tw 13 3, rfl⟩
+  · exact ⟨5, 216, tw 0 1, tw 13 3, rfl⟩
+  · exact ⟨6, 216, tw 1 1, tw 13 3, rfl⟩
+  · exact ⟨7, 216, tw 3 0, tw 13 3, rfl⟩
+  · exact ⟨8, 216, tw 2 1, tw 13 3, rfl⟩
+  · exact ⟨22, 203, tw 6 0, tw 12 3, rfl⟩
+  · exact ⟨11, 215, tw 3 1, tw 19 2, rfl⟩
+  · exact ⟨11, 216, tw 3 1, tw 13 3, rfl⟩
+  · exact ⟨25, 203, tw 0 2, tw 12 3, rfl⟩
+  · exact ⟨26, 203, tw 1 2, tw 12 3, rfl⟩
+  · exact ⟨15, 215, tw 4 1, tw 19 2, rfl⟩
+  · exact ⟨1, 230, tw 0 0, tw 14 3, rfl⟩
+  · exact ⟨2, 230, tw 1 0, tw 14 3, rfl⟩
+  · exact ⟨1, 232, tw 0 0, tw 21 0, rfl⟩
+  · exact ⟨2, 232, tw 1 0, tw 21 0, rfl⟩
+  · exact ⟨5, 230, tw 0 1, tw 14 3, rfl⟩
+  · exact ⟨1, 235, tw 0 0, tw 20 2, rfl⟩
+  · exact ⟨1, 236, tw 0 0, tw 21 1, rfl⟩
+  · exact ⟨2, 236, tw 1 0, tw 21 1, rfl⟩
+  · exact ⟨4, 235, tw 2 0, tw 20 2, rfl⟩
+  · exact ⟨4, 236, tw 2 0, tw 21 1, rfl⟩
+  · exact ⟨5, 236, tw 0 1, tw 21 1, rfl⟩
+  · exact ⟨6, 236, tw 1 1, tw 21 1, rfl⟩
+  · exact ⟨7, 236, tw 3 0, tw 21 1, rfl⟩
+  · exact ⟨8, 236, tw 2 1, tw 21 1, rfl⟩
+  · exact ⟨15, 230, tw 4 1, tw 14 3, rfl⟩
+  · exact ⟨1, 245, tw 0 0, tw 15 3, rfl⟩
+  · exact ⟨2, 245, tw 1 0, tw 15 3, rfl⟩
+  · exact ⟨16, 232, tw 5 0, tw 21 0, rfl⟩
+  · exact ⟨4, 245, tw 2 0, tw 15 3, rfl⟩
+  · exact ⟨5, 245, tw 0 1, tw 15 3, rfl⟩
+  · exact ⟨6, 245, tw 1 1, tw 15 3, rfl⟩
+  · exact ⟨7, 245, tw 3 0, tw 15 3, rfl⟩
+  · exact ⟨8, 245, tw 2 1, tw 15 3, rfl⟩
+  · exact ⟨22, 232, tw 6 0, tw 21 0, rfl⟩
+  · exact ⟨1, 254, tw 0 0, tw 22 0, rfl⟩
+  · exact ⟨2, 254, tw 1 0, tw 22 0, rfl⟩
+  · exact ⟨1, 256, tw 0 0, tw 21 2, rfl⟩
+  · exact ⟨2, 256, tw 1 0, tw 21 2, rfl⟩
+  · exact ⟨1, 258, tw 0 0, tw 22 1, rfl⟩
+  · exact ⟨2, 258, tw 1 0, tw 22 1, rfl⟩
+  · exact ⟨5, 256, tw 0 1, tw 21 2, rfl⟩
+  · exact ⟨1, 261, tw 0 0, tw 16 3, rfl⟩
+  · exact ⟨2, 261, tw 1 0, tw 16 3, rfl⟩
+  · exact ⟨6, 258, tw 1 1, tw 22 1, rfl⟩
+  · exact ⟨4, 261, tw 2 0, tw 16 3, rfl⟩
+  · exact ⟨5, 261, tw 0 1, tw 16 3, rfl⟩
+  · exact ⟨6, 261, tw 1 1, tw 16 3, rfl⟩
+  · exact ⟨7, 261, tw 3 0, tw 16 3, rfl⟩
+  · exact ⟨8, 261, tw 2 1, tw 16 3, rfl⟩
+  · exact ⟨16, 254, tw 5 0, tw 22 0, rfl⟩
+  · exact ⟨15, 256, tw 4 1, tw 21 2, rfl⟩
+  · exact ⟨11, 261, tw 3 1, tw 16 3, rfl⟩
+  · exact ⟨15, 258, tw 4 1, tw 22 1, rfl⟩
+  · exact ⟨16, 258, tw 5 0, tw 22 1, rfl⟩
+  · exact ⟨40, 235, tw 5 2, tw 20 2, rfl⟩
+  · exact ⟨15, 261, tw 4 1, tw 16 3, rfl⟩
+  · exact ⟨16, 261, tw 5 0, tw 16 3, rfl⟩
+  · exact ⟨1, 277, tw 0 0, tw 23 0, rfl⟩
+  · exact ⟨1, 278, tw 0 0, tw 17 3, rfl⟩
+  · exact ⟨2, 278, tw 1 0, tw 17 3, rfl⟩
+  · exact ⟨4, 277, tw 2 0, tw 23 0, rfl⟩
+  · exact ⟨1, 281, tw 0 0, tw 23 1, rfl⟩
+  · exact ⟨2, 281, tw 1 0, tw 23 1, rfl⟩
+  · exact ⟨6, 278, tw 1 1, tw 17 3, rfl⟩
+  · exact ⟨4, 281, tw 2 0, tw 23 1, rfl⟩
+  · exact ⟨5, 281, tw 0 1, tw 23 1, rfl⟩
+  · exact ⟨6, 281, tw 1 1, tw 23 1, rfl⟩
+  · exact ⟨7, 281, tw 3 0, tw 23 1, rfl⟩
+  · exact ⟨8, 281, tw 2 1, tw 23 1, rfl⟩
+  · exact ⟨29, 261, tw 7 0, tw 16 3, rfl⟩
+  · exact ⟨33, 258, tw 7 1, tw 22 1, rfl⟩
+  · exact ⟨11, 281, tw 3 1, tw 23 1, rfl⟩
+  · exact ⟨15, 278, tw 4 1, tw 17 3, rfl⟩
+  · exact ⟨16, 278, tw 5 0, tw 17 3, rfl⟩
+  · exact ⟨37, 258, tw 8 0, tw 22 1, rfl⟩
+  · exact ⟨15, 281, tw 4 1, tw 23 1, rfl⟩
+  · exact ⟨1, 296, tw 0 0, tw 18 3, rfl⟩
+  · exact ⟨2, 296, tw 1 0, tw 18 3, rfl⟩
+  · exact ⟨22, 277, tw 6 0, tw 23 0, rfl⟩
+  · exact ⟨4, 296, tw 2 0, tw 18 3, rfl⟩
