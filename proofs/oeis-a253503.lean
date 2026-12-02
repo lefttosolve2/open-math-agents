@@ -377,61 +377,19 @@ def tab5 (s : ℕ) : ℕ := 6772210398643875323653566815998685064078074891609527
 def crec : Bool := (List.range 512).all fun s => (tab5 s : ℤ) == (3 : ℤ) * (tab4 s : ℤ) + (-3 : ℤ) * (tab3 s : ℤ) + (1 : ℤ) * (tab2 s : ℤ)
 
 def c0 : Bool := (List.range 512).all fun s => tab0 s == if endB s = true then 1 else 0
+def ck (tb tb' : ℕ → ℕ) : Bool := (List.range 512).all fun s =>
+  tb s == ∑ i ∈ range 8, if guardB s i = true then tb' (succS s i) else 0
 
-def c1 : Bool := (List.range 512).all fun s =>
-  tab1 s ==
-    (if guardB s 0 = true then tab0 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab0 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab0 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab0 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab0 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab0 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab0 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab0 (succS s 7) else 0)
+def c1 : Bool := ck tab1 tab0
 
-def c2 : Bool := (List.range 512).all fun s =>
-  tab2 s ==
-    (if guardB s 0 = true then tab1 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab1 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab1 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab1 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab1 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab1 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab1 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab1 (succS s 7) else 0)
+def c2 : Bool := ck tab2 tab1
 
-def c3 : Bool := (List.range 512).all fun s =>
-  tab3 s ==
-    (if guardB s 0 = true then tab2 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab2 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab2 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab2 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab2 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab2 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab2 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab2 (succS s 7) else 0)
+def c3 : Bool := ck tab3 tab2
 
-def c4 : Bool := (List.range 512).all fun s =>
-  tab4 s ==
-    (if guardB s 0 = true then tab3 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab3 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab3 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab3 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab3 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab3 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab3 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab3 (succS s 7) else 0)
+def c4 : Bool := ck tab4 tab3
 
-def c5 : Bool := (List.range 512).all fun s =>
-  tab5 s ==
-    (if guardB s 0 = true then tab4 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab4 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab4 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab4 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab4 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab4 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab4 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab4 (succS s 7) else 0)
+def c5 : Bool := ck tab5 tab4
+
 
 def cval0 : Bool := (∑ x ∈ range 8, ∑ y ∈ range 8, ∑ z ∈ range 8,
     tab0 (enc (code (dig x)) (code (dig y)) (code (dig z)))) == 132
@@ -472,7 +430,7 @@ theorem tab_eq0 (s : ℕ) (hs : s < 512) : Ncode s 0 = tab0 s := by
 
 theorem tab_eq1 (s : ℕ) (hs : s < 512) : Ncode s 1 = tab1 s := by
   have h := tabs_split.2.2.1
-  unfold c1 at h
+  unfold c1 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [beq_iff_eq] at hc
@@ -484,11 +442,10 @@ theorem tab_eq1 (s : ℕ) (hs : s < 512) : Ncode s 1 = tab1 s := by
     · exact tab_eq0 _ (succ_lt s uc hs (mem_range.mp huc))
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq2 (s : ℕ) (hs : s < 512) : Ncode s 2 = tab2 s := by
   have h := tabs_split.2.2.2.1
-  unfold c2 at h
+  unfold c2 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [beq_iff_eq] at hc
@@ -500,11 +457,10 @@ theorem tab_eq2 (s : ℕ) (hs : s < 512) : Ncode s 2 = tab2 s := by
     · exact tab_eq1 _ (succ_lt s uc hs (mem_range.mp huc))
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq3 (s : ℕ) (hs : s < 512) : Ncode s 3 = tab3 s := by
   have h := tabs_split.2.2.2.2.1
-  unfold c3 at h
+  unfold c3 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [beq_iff_eq] at hc
@@ -516,11 +472,10 @@ theorem tab_eq3 (s : ℕ) (hs : s < 512) : Ncode s 3 = tab3 s := by
     · exact tab_eq2 _ (succ_lt s uc hs (mem_range.mp huc))
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq4 (s : ℕ) (hs : s < 512) : Ncode s 4 = tab4 s := by
   have h := tabs_split.2.2.2.2.2.1
-  unfold c4 at h
+  unfold c4 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [beq_iff_eq] at hc
@@ -532,11 +487,10 @@ theorem tab_eq4 (s : ℕ) (hs : s < 512) : Ncode s 4 = tab4 s := by
     · exact tab_eq3 _ (succ_lt s uc hs (mem_range.mp huc))
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq5 (s : ℕ) (hs : s < 512) : Ncode s 5 = tab5 s := by
   have h := tabs_split.2.2.2.2.2.2.1
-  unfold c5 at h
+  unfold c5 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [beq_iff_eq] at hc
@@ -548,7 +502,6 @@ theorem tab_eq5 (s : ℕ) (hs : s < 512) : Ncode s 5 = tab5 s := by
     · exact tab_eq4 _ (succ_lt s uc hs (mem_range.mp huc))
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 /-- The recurrence of order 3 of the counts, on every state, from m = 2. -/
 theorem Ncode_rec (m : ℕ) : ∀ s, s < 512 → (Ncode s (m + 5) : ℤ) = (3 : ℤ) * (Ncode s (m + 4) : ℤ) + (-3 : ℤ) * (Ncode s (m + 3) : ℤ) + (1 : ℤ) * (Ncode s (m + 2) : ℤ) := by
