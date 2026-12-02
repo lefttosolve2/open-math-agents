@@ -3567,6 +3567,28 @@ private theorem primitive_from_circle_certificates {p q k a b c : ℕ} (hp : p.P
     ((valuation t).mpr le_rfl) (fun h => (Nat.not_succ_le_self t) ((valuation (t+1)).mp h))
     qu qv diag (witness (k-t) (by omega) (by omega))
 
+/-- Exponent eight, `p = 5`: the same descent as
+`primitive_from_circle_certificates`, with the `k ≤ 7` input replaced by the
+pinned analysis in `partial_edge_eight_five`. -/
+private theorem primitive_from_circle_certificates_eight {q a b c : ℕ} (hq : q.Prime) (h5q : 5 ≠ q)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1)
+    (hg : a ^ 2 + b ^ 2 + c ^ 2 = (5^8*q)^2)
+    (witness : ∀ m : ℕ, 0 < m → m < 8 → ∀ z w : ℕ, (5%8 ≠ 1 → 2 ∣ z) → 0<z → 0<w →
+      z.gcd w=1 → z^2+w^2=((5^8)^2)^2 →
+      ∃ U V r : ℕ, 0<V ∧ 0<U ∧ U.gcd V=1 ∧ U^2+V^2=(5^m)^2 ∧ r.Prime ∧ Odd r ∧
+        Odd (z.factorization r) ∧ ¬r ∣ U ∧ ¬r ∣ V ∧ (¬2 ∣ z → ¬(r:ℤ) ∣ (U:ℤ)^2-(V:ℤ)^2)) : False := by
+  have hp : Nat.Prime 5 := by decide
+  have hit := prime_power_times_prime_hits hp hq h5q (by decide : 0<8) box prim hg
+  obtain ⟨u,v,w,sm,co,dw,_,diag⟩ := orient_divisible_edge hp box prim hit hg
+  obtain ⟨qu,qv,full⟩ := FermatDescent.partial_edge_eight_five hq h5q sm co dw diag
+  let t := w.factorization 5
+  have valuation (j : ℕ) : 5^j ∣ w ↔ j≤t := hp.pow_dvd_iff_le_factorization sm.2.2.1.ne'
+  have ht : 0<t := (valuation 1).mp (by simpa using dw)
+  have lt : t<8 := lt_of_not_ge (fun h => full ((valuation 8).mpr h))
+  exact exclude_edge_from_witness hp hq h5q ht (by omega : 0<8-t) (by omega) sm co
+    ((valuation t).mpr le_rfl) (fun h => (Nat.not_succ_le_self t) ((valuation (t+1)).mp h))
+    qu qv diag (witness (8-t) (by omega) (by omega))
+
 private theorem gaussian_re_cube (g : GaussianInt) : (g^3).re=g.re*(g.re^2-3*g.im^2) := by
   rw [pow_succ g 2,Zsqrtd.re_mul,gaussian_re_double,gaussian_im_double]; ring
 
@@ -4208,6 +4230,42 @@ theorem no_five_seventh_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : 
   · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 527) (V := 336) <;> decide
   · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 237) (V := 3116) <;> decide
   · apply prime_power_circle_certificate (X := 5583548873) (Y := 2465133864) (R := 1231) (S := 29) (U := 11753) (V := 10296) <;> decide
+
+set_option maxRecDepth 4000 in
+/-- No perfect cuboid, at any scale, has body diagonal `5^8` times a prime.  The circle of
+radius `5^16` carries the single primitive point `98248054847^2 + 116749235904^2 = 5^32`;
+the simple factor `193` of its first leg misses `U`, `V` and `U^2 - V^2` for every residual
+leg `(3+4i)^m`, `m ≤ 7`, and `191` (a factor of the second leg) misses `U` and `V`. -/
+theorem no_five_eighth_power_times_prime {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid a b c) :
+    a^2+b^2+c^2 ≠ (5^8*q)^2 := by
+  intro hg
+  have hp : Nat.Prime 5 := by decide
+  obtain ⟨x,y,z,k,l,sm,co,hk,k8,hl,l1,e⟩ :=
+    primitive_two_prime_subbox (i := 8) (j := 1) hp hq box (by simpa using hg)
+  have one : l=1 := by omega
+  subst l
+  rw [pow_one] at e
+  rcases (show k=1 ∨ k=2 ∨ (k=3 ∨ k=4) ∨ k=5 ∨ k=6 ∨ k=7 ∨ k=8 by omega)
+    with rfl|rfl|lower|rfl|rfl|rfl|rfl
+  · exact no_semiprime_body_diagonal hp hq sm (by simpa using e)
+  · exact no_prime_square_times_prime hp hq sm (by simpa using e)
+  · exact no_prime_cubic_or_fourth_times_prime hp hq lower sm (by simpa using e)
+  · exact no_five_fifth_power_times_prime hq sm (by simpa using e)
+  · exact no_five_sixth_power_times_prime hq sm (by simpa using e)
+  · exact no_five_seventh_power_times_prime hq sm (by simpa using e)
+  by_cases ne : (5:ℕ) = q
+  · subst q
+    exact no_prime_power_body hp 9 x y z sm (by simpa only [pow_succ] using e)
+  apply primitive_from_circle_certificates_eight hq ne sm co e
+  intro m hm lt z w _
+  interval_cases m
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 3) (V := 4) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 7) (V := 24) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 44) (V := 117) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 336) (V := 527) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 237) (V := 3116) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 10296) (V := 11753) <;> decide
+  · apply prime_power_circle_certificate (X := 98248054847) (Y := 116749235904) (R := 193) (S := 191) (U := 16124) (V := 76443) <;> decide
 
 set_option maxRecDepth 4000 in
 /-- For the first three primes equal to one modulo four the cubic and
