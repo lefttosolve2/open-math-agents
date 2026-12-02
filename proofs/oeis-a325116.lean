@@ -239,239 +239,239 @@ theorem p_429139 : Nat.Prime 429139 := by norm_num
 -- certified primes
 theorem p_1550027 : Nat.Prime 1550027 :=
   pratt 1550027 2 [2, 17, 45589]
-    (consP p_2 (consP p_17 (consP p_45589 nilP)))
+    (by simp [p_2, p_17, p_45589])
     (by decide +kernel)
 theorem p_8756593 : Nat.Prime 8756593 :=
   pratt 8756593 5 [2, 2, 2, 2, 3, 13, 14033]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_13 (consP p_14033 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_2, p_3, p_13, p_14033])
     (by decide +kernel)
 theorem p_51695107 : Nat.Prime 51695107 :=
   pratt 51695107 2 [2, 3, 1009, 8539]
-    (consP p_2 (consP p_3 (consP p_1009 (consP p_8539 nilP))))
+    (by simp [p_2, p_3, p_1009, p_8539])
     (by decide +kernel)
 theorem p_1126663 : Nat.Prime 1126663 :=
   pratt 1126663 3 [2, 3, 19, 9883]
-    (consP p_2 (consP p_3 (consP p_19 (consP p_9883 nilP))))
+    (by simp [p_2, p_3, p_19, p_9883])
     (by decide +kernel)
 theorem p_4506653 : Nat.Prime 4506653 :=
   pratt 4506653 2 [2, 2, 1126663]
-    (consP p_2 (consP p_2 (consP p_1126663 nilP)))
+    (by simp [p_2, p_2, p_1126663])
     (by decide +kernel)
 theorem p_198292733 : Nat.Prime 198292733 :=
   pratt 198292733 2 [2, 2, 11, 4506653]
-    (consP p_2 (consP p_2 (consP p_11 (consP p_4506653 nilP))))
+    (by simp [p_2, p_2, p_11, p_4506653])
     (by decide +kernel)
 theorem p_396585467 : Nat.Prime 396585467 :=
   pratt 396585467 2 [2, 198292733]
-    (consP p_2 (consP p_198292733 nilP))
+    (by simp [p_2, p_198292733])
     (by decide +kernel)
 theorem p_5678249408119 : Nat.Prime 5678249408119 :=
   pratt 5678249408119 3 [2, 3, 3, 3, 7, 7, 47, 1063, 42953]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_3 (consP p_7 (consP p_7 (consP p_47 (consP p_1063 (consP p_42953 nilP)))))))))
+    (by simp [p_2, p_3, p_3, p_3, p_7, p_7, p_47, p_1063, p_42953])
     (by decide +kernel)
 theorem p_250763701 : Nat.Prime 250763701 :=
   pratt 250763701 2 [2, 2, 3, 5, 5, 11, 75989]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_5 (consP p_5 (consP p_11 (consP p_75989 nilP)))))))
+    (by simp [p_2, p_2, p_3, p_5, p_5, p_11, p_75989])
     (by decide +kernel)
 theorem p_123935445472633 : Nat.Prime 123935445472633 :=
   pratt 123935445472633 5 [2, 2, 2, 3, 20593, 250763701]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_20593 (consP p_250763701 nilP))))))
+    (by simp [p_2, p_2, p_2, p_3, p_20593, p_250763701])
     (by decide +kernel)
 theorem p_129572496676559081 : Nat.Prime 129572496676559081 :=
   pratt 129572496676559081 3 [2, 2, 2, 5, 29399, 256757, 429139]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_5 (consP p_29399 (consP p_256757 (consP p_429139 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_5, p_29399, p_256757, p_429139])
     (by decide +kernel)
 theorem p_772067697883 : Nat.Prime 772067697883 :=
   pratt 772067697883 2 [2, 3, 13, 73, 10259, 13217]
-    (consP p_2 (consP p_3 (consP p_13 (consP p_73 (consP p_10259 (consP p_13217 nilP))))))
+    (by simp [p_2, p_3, p_13, p_73, p_10259, p_13217])
     (by decide +kernel)
 theorem p_489514082488758491 : Nat.Prime 489514082488758491 :=
   pratt 489514082488758491 2 [2, 5, 19, 47, 71, 772067697883]
-    (consP p_2 (consP p_5 (consP p_19 (consP p_47 (consP p_71 (consP p_772067697883 nilP))))))
+    (by simp [p_2, p_5, p_19, p_47, p_71, p_772067697883])
     (by decide +kernel)
 theorem p_24628493 : Nat.Prime 24628493 :=
   pratt 24628493 2 [2, 2, 7, 23, 167, 229]
-    (consP p_2 (consP p_2 (consP p_7 (consP p_23 (consP p_167 (consP p_229 nilP))))))
+    (by simp [p_2, p_2, p_7, p_23, p_167, p_229])
     (by decide +kernel)
 theorem p_37145137 : Nat.Prime 37145137 :=
   pratt 37145137 5 [2, 2, 2, 2, 3, 7, 7, 17, 929]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_7 (consP p_7 (consP p_17 (consP p_929 nilP)))))))))
+    (by simp [p_2, p_2, p_2, p_2, p_3, p_7, p_7, p_17, p_929])
     (by decide +kernel)
 theorem p_20122573109961547837 : Nat.Prime 20122573109961547837 :=
   pratt 20122573109961547837 2 [2, 2, 3, 3, 13, 47, 24628493, 37145137]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_13 (consP p_47 (consP p_24628493 (consP p_37145137 nilP))))))))
+    (by simp [p_2, p_2, p_3, p_3, p_13, p_47, p_24628493, p_37145137])
     (by decide +kernel)
 theorem p_51370310011 : Nat.Prime 51370310011 :=
   pratt 51370310011 2 [2, 3, 5, 127, 449, 30029]
-    (consP p_2 (consP p_3 (consP p_5 (consP p_127 (consP p_449 (consP p_30029 nilP))))))
+    (by simp [p_2, p_3, p_5, p_127, p_449, p_30029])
     (by decide +kernel)
 theorem p_5137031001101 : Nat.Prime 5137031001101 :=
   pratt 5137031001101 2 [2, 2, 5, 5, 51370310011]
-    (consP p_2 (consP p_2 (consP p_5 (consP p_5 (consP p_51370310011 nilP)))))
+    (by simp [p_2, p_2, p_5, p_5, p_51370310011])
     (by decide +kernel)
 theorem p_91847381399193294269 : Nat.Prime 91847381399193294269 :=
   pratt 91847381399193294269 2 [2, 2, 281, 15907, 5137031001101]
-    (consP p_2 (consP p_2 (consP p_281 (consP p_15907 (consP p_5137031001101 nilP)))))
+    (by simp [p_2, p_2, p_281, p_15907, p_5137031001101])
     (by decide +kernel)
 theorem p_3732899 : Nat.Prime 3732899 :=
   pratt 3732899 2 [2, 13, 143573]
-    (consP p_2 (consP p_13 (consP p_143573 nilP)))
+    (by simp [p_2, p_13, p_143573])
     (by decide +kernel)
 theorem p_11835081621521 : Nat.Prime 11835081621521 :=
   pratt 11835081621521 6 [2, 2, 2, 2, 5, 39631, 3732899]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_5 (consP p_39631 (consP p_3732899 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_2, p_5, p_39631, p_3732899])
     (by decide +kernel)
 theorem p_591754081076051 : Nat.Prime 591754081076051 :=
   pratt 591754081076051 2 [2, 5, 5, 11835081621521]
-    (consP p_2 (consP p_5 (consP p_5 (consP p_11835081621521 nilP))))
+    (by simp [p_2, p_5, p_5, p_11835081621521])
     (by decide +kernel)
 theorem p_123034866947114600428337 : Nat.Prime 123034866947114600428337 :=
   pratt 123034866947114600428337 3 [2, 2, 2, 2, 271, 47951, 591754081076051]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_271 (consP p_47951 (consP p_591754081076051 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_2, p_271, p_47951, p_591754081076051])
     (by decide +kernel)
 theorem p_41777711 : Nat.Prime 41777711 :=
   pratt 41777711 17 [2, 5, 13, 321367]
-    (consP p_2 (consP p_5 (consP p_13 (consP p_321367 nilP))))
+    (by simp [p_2, p_5, p_13, p_321367])
     (by decide +kernel)
 theorem p_234433057 : Nat.Prime 234433057 :=
   pratt 234433057 14 [2, 2, 2, 2, 2, 3, 11, 13, 17077]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_11 (consP p_13 (consP p_17077 nilP)))))))))
+    (by simp [p_2, p_2, p_2, p_2, p_2, p_3, p_11, p_13, p_17077])
     (by decide +kernel)
 theorem p_227392247478625257737749 : Nat.Prime 227392247478625257737749 :=
   pratt 227392247478625257737749 2 [2, 2, 3, 13, 148829, 41777711, 234433057]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_13 (consP p_148829 (consP p_41777711 (consP p_234433057 nilP)))))))
+    (by simp [p_2, p_2, p_3, p_13, p_148829, p_41777711, p_234433057])
     (by decide +kernel)
 theorem p_29719253 : Nat.Prime 29719253 :=
   pratt 29719253 2 [2, 2, 503, 14771]
-    (consP p_2 (consP p_2 (consP p_503 (consP p_14771 nilP))))
+    (by simp [p_2, p_2, p_503, p_14771])
     (by decide +kernel)
 theorem p_59438507 : Nat.Prime 59438507 :=
   pratt 59438507 2 [2, 29719253]
-    (consP p_2 (consP p_29719253 nilP))
+    (by simp [p_2, p_29719253])
     (by decide +kernel)
 theorem p_5007853 : Nat.Prime 5007853 :=
   pratt 5007853 2 [2, 2, 3, 3, 3, 89, 521]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_3 (consP p_89 (consP p_521 nilP)))))))
+    (by simp [p_2, p_2, p_3, p_3, p_3, p_89, p_521])
     (by decide +kernel)
 theorem p_14755498644617 : Nat.Prime 14755498644617 :=
   pratt 14755498644617 3 [2, 2, 2, 97, 3797, 5007853]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_97 (consP p_3797 (consP p_5007853 nilP))))))
+    (by simp [p_2, p_2, p_2, p_97, p_3797, p_5007853])
     (by decide +kernel)
 theorem p_5843177463268333 : Nat.Prime 5843177463268333 :=
   pratt 5843177463268333 13 [2, 2, 3, 3, 11, 14755498644617]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_11 (consP p_14755498644617 nilP))))))
+    (by simp [p_2, p_2, p_3, p_3, p_11, p_14755498644617])
     (by decide +kernel)
 theorem p_694619489105434107797663 : Nat.Prime 694619489105434107797663 :=
   pratt 694619489105434107797663 5 [2, 59438507, 5843177463268333]
-    (consP p_2 (consP p_59438507 (consP p_5843177463268333 nilP)))
+    (by simp [p_2, p_59438507, p_5843177463268333])
     (by decide +kernel)
 theorem p_28600687 : Nat.Prime 28600687 :=
   pratt 28600687 6 [2, 3, 3, 79, 20113]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_79 (consP p_20113 nilP)))))
+    (by simp [p_2, p_3, p_3, p_79, p_20113])
     (by decide +kernel)
 theorem p_94365977 : Nat.Prime 94365977 :=
   pratt 94365977 3 [2, 2, 2, 367, 32141]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_367 (consP p_32141 nilP)))))
+    (by simp [p_2, p_2, p_2, p_367, p_32141])
     (by decide +kernel)
 theorem p_51981425921520592741 : Nat.Prime 51981425921520592741 :=
   pratt 51981425921520592741 2 [2, 2, 3, 3, 5, 107, 28600687, 94365977]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_5 (consP p_107 (consP p_28600687 (consP p_94365977 nilP))))))))
+    (by simp [p_2, p_2, p_3, p_3, p_5, p_107, p_28600687, p_94365977])
     (by decide +kernel)
 theorem p_938784552142661904902461 : Nat.Prime 938784552142661904902461 :=
   pratt 938784552142661904902461 10 [2, 2, 3, 5, 7, 43, 51981425921520592741]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_5 (consP p_7 (consP p_43 (consP p_51981425921520592741 nilP)))))))
+    (by simp [p_2, p_2, p_3, p_5, p_7, p_43, p_51981425921520592741])
     (by decide +kernel)
 theorem p_62520281 : Nat.Prime 62520281 :=
   pratt 62520281 3 [2, 2, 2, 5, 43, 163, 223]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_5 (consP p_43 (consP p_163 (consP p_223 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_5, p_43, p_163, p_223])
     (by decide +kernel)
 theorem p_69078043 : Nat.Prime 69078043 :=
   pratt 69078043 5 [2, 3, 3, 3, 11, 116293]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_3 (consP p_11 (consP p_116293 nilP))))))
+    (by simp [p_2, p_3, p_3, p_3, p_11, p_116293])
     (by decide +kernel)
 theorem p_106794654479 : Nat.Prime 106794654479 :=
   pratt 106794654479 7 [2, 773, 69078043]
-    (consP p_2 (consP p_773 (consP p_69078043 nilP)))
+    (by simp [p_2, p_773, p_69078043])
     (by decide +kernel)
 theorem p_9740295777161839867993181 : Nat.Prime 9740295777161839867993181 :=
   pratt 9740295777161839867993181 2 [2, 2, 5, 11, 19, 349, 62520281, 106794654479]
-    (consP p_2 (consP p_2 (consP p_5 (consP p_11 (consP p_19 (consP p_349 (consP p_62520281 (consP p_106794654479 nilP))))))))
+    (by simp [p_2, p_2, p_5, p_11, p_19, p_349, p_62520281, p_106794654479])
     (by decide +kernel)
 theorem p_26427113444021 : Nat.Prime 26427113444021 :=
   pratt 26427113444021 2 [2, 2, 5, 19, 176779, 393401]
-    (consP p_2 (consP p_2 (consP p_5 (consP p_19 (consP p_176779 (consP p_393401 nilP))))))
+    (by simp [p_2, p_2, p_5, p_19, p_176779, p_393401])
     (by decide +kernel)
 theorem p_18611209782477829565950607 : Nat.Prime 18611209782477829565950607 :=
   pratt 18611209782477829565950607 5 [2, 53, 53, 61, 241, 8527, 26427113444021]
-    (consP p_2 (consP p_53 (consP p_53 (consP p_61 (consP p_241 (consP p_8527 (consP p_26427113444021 nilP)))))))
+    (by simp [p_2, p_53, p_53, p_61, p_241, p_8527, p_26427113444021])
     (by decide +kernel)
 theorem p_60143202734561 : Nat.Prime 60143202734561 :=
   pratt 60143202734561 3 [2, 2, 2, 2, 2, 5, 11, 173, 503, 392699]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_5 (consP p_11 (consP p_173 (consP p_503 (consP p_392699 nilP))))))))))
+    (by simp [p_2, p_2, p_2, p_2, p_2, p_5, p_11, p_173, p_503, p_392699])
     (by decide +kernel)
 theorem p_59639322982050847943 : Nat.Prime 59639322982050847943 :=
   pratt 59639322982050847943 5 [2, 23, 21557, 60143202734561]
-    (consP p_2 (consP p_23 (consP p_21557 (consP p_60143202734561 nilP))))
+    (by simp [p_2, p_23, p_21557, p_60143202734561])
     (by decide +kernel)
 theorem p_29095043716793506168992551 : Nat.Prime 29095043716793506168992551 :=
   pratt 29095043716793506168992551 11 [2, 5, 5, 11, 887, 59639322982050847943]
-    (consP p_2 (consP p_5 (consP p_5 (consP p_11 (consP p_887 (consP p_59639322982050847943 nilP))))))
+    (by simp [p_2, p_5, p_5, p_11, p_887, p_59639322982050847943])
     (by decide +kernel)
 theorem p_2682103 : Nat.Prime 2682103 :=
   pratt 2682103 6 [2, 3, 47, 9511]
-    (consP p_2 (consP p_3 (consP p_47 (consP p_9511 nilP))))
+    (by simp [p_2, p_3, p_47, p_9511])
     (by decide +kernel)
 theorem p_24417271 : Nat.Prime 24417271 :=
   pratt 24417271 31 [2, 3, 3, 5, 17, 15959]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_5 (consP p_17 (consP p_15959 nilP))))))
+    (by simp [p_2, p_3, p_3, p_5, p_17, p_15959])
     (by decide +kernel)
 theorem p_23770249189570984307 : Nat.Prime 23770249189570984307 :=
   pratt 23770249189570984307 2 [2, 347, 523, 2682103, 24417271]
-    (consP p_2 (consP p_347 (consP p_523 (consP p_2682103 (consP p_24417271 nilP)))))
+    (by simp [p_2, p_347, p_523, p_2682103, p_24417271])
     (by decide +kernel)
 theorem p_76597155907476781546939573 : Nat.Prime 76597155907476781546939573 :=
   pratt 76597155907476781546939573 2 [2, 2, 3, 3, 3, 29837, 23770249189570984307]
-    (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_3 (consP p_29837 (consP p_23770249189570984307 nilP)))))))
+    (by simp [p_2, p_2, p_3, p_3, p_3, p_29837, p_23770249189570984307])
     (by decide +kernel)
 theorem p_42422935061953 : Nat.Prime 42422935061953 :=
   pratt 42422935061953 10 [2, 2, 2, 2, 2, 2, 3, 3, 31, 47, 2003, 25237]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_3 (consP p_31 (consP p_47 (consP p_2003 (consP p_25237 nilP))))))))))))
+    (by simp [p_2, p_2, p_2, p_2, p_2, p_2, p_3, p_3, p_31, p_47, p_2003, p_25237])
     (by decide +kernel)
 theorem p_915571784507069647 : Nat.Prime 915571784507069647 :=
   pratt 915571784507069647 3 [2, 3, 3, 11, 109, 42422935061953]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_11 (consP p_109 (consP p_42422935061953 nilP))))))
+    (by simp [p_2, p_3, p_3, p_11, p_109, p_42422935061953])
     (by decide +kernel)
 theorem p_2421458477075072448903251 : Nat.Prime 2421458477075072448903251 :=
   pratt 2421458477075072448903251 2 [2, 5, 5, 5, 71, 149, 915571784507069647]
-    (consP p_2 (consP p_5 (consP p_5 (consP p_5 (consP p_71 (consP p_149 (consP p_915571784507069647 nilP)))))))
+    (by simp [p_2, p_5, p_5, p_5, p_71, p_149, p_915571784507069647])
     (by decide +kernel)
 theorem p_150130425578654491832001563 : Nat.Prime 150130425578654491832001563 :=
   pratt 150130425578654491832001563 2 [2, 31, 2421458477075072448903251]
-    (consP p_2 (consP p_31 (consP p_2421458477075072448903251 nilP)))
+    (by simp [p_2, p_31, p_2421458477075072448903251])
     (by decide +kernel)
 theorem p_1642031 : Nat.Prime 1642031 :=
   pratt 1642031 37 [2, 5, 13, 17, 743]
-    (consP p_2 (consP p_5 (consP p_13 (consP p_17 (consP p_743 nilP)))))
+    (by simp [p_2, p_5, p_13, p_17, p_743])
     (by decide +kernel)
 theorem p_2099219 : Nat.Prime 2099219 :=
   pratt 2099219 2 [2, 11, 95419]
-    (consP p_2 (consP p_11 (consP p_95419 nilP)))
+    (by simp [p_2, p_11, p_95419])
     (by decide +kernel)
 theorem p_68354769079 : Nat.Prime 68354769079 :=
   pratt 68354769079 3 [2, 3, 3, 3, 3, 3, 67, 2099219]
-    (consP p_2 (consP p_3 (consP p_3 (consP p_3 (consP p_3 (consP p_3 (consP p_67 (consP p_2099219 nilP))))))))
+    (by simp [p_2, p_3, p_3, p_3, p_3, p_3, p_67, p_2099219])
     (by decide +kernel)
 theorem p_739872020511097 : Nat.Prime 739872020511097 :=
   pratt 739872020511097 5 [2, 2, 2, 3, 11, 41, 68354769079]
-    (consP p_2 (consP p_2 (consP p_2 (consP p_3 (consP p_11 (consP p_41 (consP p_68354769079 nilP)))))))
+    (by simp [p_2, p_2, p_2, p_3, p_11, p_41, p_68354769079])
     (by decide +kernel)
 theorem p_82612709972406284024477 : Nat.Prime 82612709972406284024477 :=
   pratt 82612709972406284024477 2 [2, 2, 17, 1642031, 739872020511097]
-    (consP p_2 (consP p_2 (consP p_17 (consP p_1642031 (consP p_739872020511097 nilP)))))
+    (by simp [p_2, p_2, p_17, p_1642031, p_739872020511097])
     (by decide +kernel)
 theorem p_312771719955530191316669923 : Nat.Prime 312771719955530191316669923 :=
   pratt 312771719955530191316669923 5 [2, 3, 631, 82612709972406284024477]
-    (consP p_2 (consP p_3 (consP p_631 (consP p_82612709972406284024477 nilP))))
+    (by simp [p_2, p_3, p_631, p_82612709972406284024477])
     (by decide +kernel)
 
 -- Part B, upper bound

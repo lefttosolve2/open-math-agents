@@ -1087,41 +1087,29 @@ def iso1_G {c : ℕ} (hc : 4 ≤ c) :
   · simp only [S_F1, S_F2, E_leavesG_eq_noLast hc, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | rfl | (((hcore | (rfl | ⟨k, hk, rfl⟩)) | (rfl | rfl | rfl)))
-    · have h : Sym2.map e1f s(v0 hc, vcm1 hc) = s(acm3 hc, vcm1 hc) := by simp [Sym2.map_mk, e1_0, e1_m1]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(v1 hc, vcm1 hc) = s(vcm2 hc, vcm1 hc) := by simp [Sym2.map_mk, e1_1, e1_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_0, e1_m1]
+    · simp [Sym2.map_mk, e1_1, e1_m1]
     · simp only [hc1 _ hcore, true_or, or_true]
-    · have h : Sym2.map e1f s(acm3 hc, vcm2 hc) = s(v0 hc, v1 hc) := by simp [Sym2.map_mk, e1_a3, e1_m2]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_a3, e1_m2]
     · have hk' : Sym2.map e1f s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lh_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e1_mid (k + 1) (by omega) (by omega), e1_lf k hk, show c - 1 - (k + 1) = c - 4 - k + 2 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map e1f s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e1_m1, show e1f (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(vcm2 hc, vcm1 hc) = s(vcm1 hc, v1 hc) := by simp [Sym2.map_mk, e1_m2, e1_m1, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(vcm2 hc, .pMid) = s(v1 hc, .pMid) := by simp [Sym2.map_mk, e1_m2, show e1f .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_m1, show e1f (w0 hc) = w0 hc from rfl]
+    · simp [Sym2.map_mk, e1_m2, e1_m1, Sym2.eq_swap]
+    · simp [Sym2.map_mk, e1_m2, show e1f .pMid = .pMid from rfl]
   · simp only [S_F1, S_F2, E_leavesG_eq_noLast hc, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk, Equiv.symm_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | rfl | (((hcore | (rfl | ⟨k, hk, rfl⟩)) | (rfl | rfl | rfl)))
-    · have h : Sym2.map e1f s(v0 hc, v1 hc) = s(acm3 hc, vcm2 hc) := by simp [Sym2.map_mk, e1_0, e1_1]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(vcm1 hc, v1 hc) = s(vcm2 hc, vcm1 hc) := by simp [Sym2.map_mk, e1_m1, e1_1, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_0, e1_1]
+    · simp [Sym2.map_mk, e1_m1, e1_1, Sym2.eq_swap]
     · simp only [hc1 _ hcore, true_or, or_true]
-    · have h : Sym2.map e1f s(acm3 hc, vcm1 hc) = s(v0 hc, vcm1 hc) := by simp [Sym2.map_mk, e1_a3, e1_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_a3, e1_m1]
     · have hk' : Sym2.map e1f s(.cyc ⟨k + 2, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lg_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e1_mid (k + 2) (by omega) (by omega), e1_lf k hk, show c - 1 - (k + 2) = c - 4 - k + 1 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map e1f s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e1_m1, show e1f (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(vcm2 hc, vcm1 hc) = s(v1 hc, vcm1 hc) := by simp [Sym2.map_mk, e1_m2, e1_m1]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map e1f s(v1 hc, .pMid) = s(vcm2 hc, .pMid) := by simp [Sym2.map_mk, e1_1, show e1f .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e1_m1, show e1f (w0 hc) = w0 hc from rfl]
+    · simp [Sym2.map_mk, e1_m2, e1_m1]
+    · simp [Sym2.map_mk, e1_1, show e1f .pMid = .pMid from rfl]
 
 def e2f {c : ℕ} (hc : 4 ≤ c) : V c → V c
   | .cyc i => if i.val = 0 ∨ i.val = c - 1 then .cyc i else .cyc ⟨c - 1 - i.val, by omega⟩
@@ -1156,37 +1144,27 @@ def iso2_G {c : ℕ} (hc : 4 ≤ c) :
   · simp only [S_F2, S_F3, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | rfl | ((hcore | ⟨k, hk, rfl⟩) | (rfl | rfl | rfl))
-    · have h : Sym2.map (e2f hc) s(vcm2 hc, vcm1 hc) = s(vcm1 hc, v1 hc) := by simp [Sym2.map_mk, e2_m2, e2_m1, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(acm3 hc, vcm1 hc) = s(acm3 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_a3, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m2, e2_m1, Sym2.eq_swap]
+    · simp [Sym2.map_mk, e2_a3, e2_m1]
     · simp only [hc2 _ hcore, true_or, or_true]
     · have hk' : Sym2.map (e2f hc) s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lh_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e2_mid (k + 1) (by omega) (by omega), e2_lf k hk, show c - 1 - (k + 1) = c - 4 - k + 2 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm2 hc, .pMid) = s(v1 hc, .pMid) := by simp [Sym2.map_mk, e2_m2, show e2f hc .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(v1 hc, vcm1 hc) = s(vcm2 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_1, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl]
+    · simp [Sym2.map_mk, e2_m2, show e2f hc .pMid = .pMid from rfl]
+    · simp [Sym2.map_mk, e2_1, e2_m1]
   · simp only [S_F2, S_F3, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk, Equiv.symm_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | ((hcore | (rfl | ⟨k, hk, rfl⟩)) | (rfl | rfl | rfl))
-    · have h : Sym2.map (e2f hc) s(vcm1 hc, v1 hc) = s(vcm2 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_m1, e2_1, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m1, e2_1, Sym2.eq_swap]
     · simp only [hc2 _ hcore, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(acm3 hc, vcm1 hc) = s(acm3 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_a3, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_a3, e2_m1]
     · have hk' : Sym2.map (e2f hc) s(.cyc ⟨k + 2, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lg_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e2_mid (k + 2) (by omega) (by omega), e2_lf k hk, show c - 1 - (k + 2) = c - 4 - k + 1 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm2 hc, vcm1 hc) = s(v1 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_m2, e2_m1]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(v1 hc, .pMid) = s(vcm2 hc, .pMid) := by simp [Sym2.map_mk, e2_1, show e2f hc .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl]
+    · simp [Sym2.map_mk, e2_m2, e2_m1]
+    · simp [Sym2.map_mk, e2_1, show e2f hc .pMid = .pMid from rfl]
 
 def iso6_G {c : ℕ} (hc : 4 ≤ c) :
     SimpleGraph.fromEdgeSet (insert s(w0 hc, vcm1 hc) (S_F6 c hc)) ≃g
@@ -1205,33 +1183,25 @@ def iso6_G {c : ℕ} (hc : 4 ≤ c) :
   · simp only [S_F6, S_F3, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | ((hcore | (rfl | ⟨k, hk, rfl⟩)) | (rfl | rfl))
-    · have h : Sym2.map (e2f hc) s(w0 hc, vcm1 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl, Sym2.eq_swap]
     · simp only [hc2 _ hcore, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(acm3 hc, vcm1 hc) = s(acm3 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_a3, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_a3, e2_m1]
     · have hk' : Sym2.map (e2f hc) s(.cyc ⟨k + 2, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lg_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e2_mid (k + 2) (by omega) (by omega), e2_lf k hk, show c - 1 - (k + 2) = c - 4 - k + 1 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm2 hc, vcm1 hc) = s(v1 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_m2, e2_m1]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(v1 hc, .pMid) = s(vcm2 hc, .pMid) := by simp [Sym2.map_mk, e2_1, show e2f hc .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m2, e2_m1]
+    · simp [Sym2.map_mk, e2_1, show e2f hc .pMid = .pMid from rfl]
   · simp only [S_F6, S_F3, E_leavesH_eq_noLast hc, Equiv.coe_fn_mk, Equiv.symm_mk,
       Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | ((hcore | ⟨k, hk, rfl⟩) | (rfl | rfl | rfl))
-    · have h : Sym2.map (e2f hc) s(acm3 hc, vcm1 hc) = s(acm3 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_a3, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_a3, e2_m1]
     · simp only [hc2 _ hcore, true_or, or_true]
     · have hk' : Sym2.map (e2f hc) s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lh_noLast c hc :=
         ⟨c - 4 - k, by omega, by simp [Sym2.map_mk, e2_mid (k + 1) (by omega) (by omega), e2_lf k hk, show c - 1 - (k + 1) = c - 4 - k + 2 by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm1 hc, w0 hc) = s(w0 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(vcm2 hc, .pMid) = s(v1 hc, .pMid) := by simp [Sym2.map_mk, e2_m2, show e2f hc .pMid = .pMid from rfl]
-      simp only [h, true_or, or_true]
-    · have h : Sym2.map (e2f hc) s(v1 hc, vcm1 hc) = s(vcm2 hc, vcm1 hc) := by simp [Sym2.map_mk, e2_1, e2_m1]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e2_m1, show e2f hc (w0 hc) = w0 hc from rfl, Sym2.eq_swap]
+    · simp [Sym2.map_mk, e2_m2, show e2f hc .pMid = .pMid from rfl]
+    · simp [Sym2.map_mk, e2_1, e2_m1]
 
 def iso3_G {c : ℕ} (hc : 4 ≤ c) :
     SimpleGraph.fromEdgeSet (insert s(v0 hc, v1 hc) (S_F5 c hc)) ≃g
@@ -1262,24 +1232,10 @@ def iso3_G {c : ℕ} (hc : 4 ≤ c) :
     | pLeaf => simp [e3f, e3i, a0]
     | _ => rfl
   have e3rl : ∀ x, e3f (e3i x) = x := fun x => by
-    cases x with
-    | cyc i =>
-      dsimp [e3f, e3i]; by_cases h0 : i.val = 0
-      · rw [if_pos h0]; simp [a0, v0, Fin.ext_iff] <;> omega
-      · by_cases h1 : i.val = 1
-        · rw [if_neg h0, if_pos h1]; simp [v1, Fin.ext_iff] <;> omega
-        · by_cases hm : i.val = c - 1
-          · rw [if_neg h0, if_neg h1, if_pos hm]; simp [vcm1, show c - 1 ≠ 0 by omega, show c - 1 ≠ 1 by omega, Fin.ext_iff] <;> omega
-          · rw [if_neg h0, if_neg h1, if_neg hm]; dsimp [e3f]
-            rw [if_neg (by (try dsimp); omega), if_neg (by (try dsimp); omega), if_neg (by (try dsimp); omega)]
-            exact congrArg V.cyc (Fin.ext (by dsimp; omega))
-    | leaf k =>
-      dsimp [e3f, e3i]; by_cases h0 : k.val = 0
-      · rw [if_pos h0]; simp [a0, Fin.ext_iff] <;> omega
-      · rw [if_neg h0]; dsimp [e3f]; rw [if_neg (by (try dsimp); omega)]; exact congrArg V.leaf (Fin.ext (by dsimp; omega))
-    | pMid => simp [e3f, e3i, v1, show (1 : ℕ) ≠ 0 by omega]
-    | pLeaf => simp [e3f, e3i, v0]
-    | _ => rfl
+    have hinj : Function.Injective e3f := fun a b h => by
+      have := congrArg e3i h; rwa [e3lr a, e3lr b] at this
+    obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj x
+    rw [← hy, e3lr y]
   have mc3 := map_comb_eq hc e3f (fun _ => rfl) (fun _ => rfl)
   have mc3i := map_comb_eq hc e3i (fun _ => rfl) (fun _ => rfl)
   have e3_0 : e3f (v0 hc) = .pLeaf := by simp [e3f, v0]
@@ -1336,13 +1292,11 @@ def iso3_G {c : ℕ} (hc : 4 ≤ c) :
       · have hk' : Sym2.map e3f s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lg_noLast c hc :=
           ⟨c - 2 - k, by omega, by simp [Sym2.map_mk, e3_mid (k + 1) (by omega) hk.2, e3_lf k hk.1 hk.2, show c - (k + 1) = c - 2 - k + 1 by omega]⟩
         simp only [hk', true_or, or_true]
-    · have h : Sym2.map e3f s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e3_m1, show e3f (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e3_m1, show e3f (w0 hc) = w0 hc from rfl]
     · have h : Sym2.map e3f s(vcm2 hc, .pMid) ∈ E_core c hc := mem_core_l ⟨1, ⟨by omega, by omega⟩, by
         simp [Sym2.map_mk, e3_m2, show e3f .pMid = v1 hc from rfl, v1, Sym2.eq_swap]⟩
       simp only [h, true_or, or_true]
-    · have h : Sym2.map e3f s(vcm1 hc, .pMid) = s(v1 hc, vcm1 hc) := by simp [Sym2.map_mk, e3_m1, show e3f .pMid = v1 hc from rfl, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e3_m1, show e3f .pMid = v1 hc from rfl, Sym2.eq_swap]
   · simp only [S_F5, S_F3, Equiv.coe_fn_mk, Equiv.symm_mk, Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | ((hcore | ⟨k, hk, rfl⟩) | (rfl | rfl | rfl))
     · have hk' : Sym2.map e3i s(acm3 hc, vcm2 hc) ∈ E_lg_noFirst c hc := ⟨1, ⟨by omega, by omega⟩, by
@@ -1374,13 +1328,11 @@ def iso3_G {c : ℕ} (hc : 4 ≤ c) :
       · have hk' : Sym2.map e3i s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_lg_noFirst c hc := ⟨c - 2 - k, ⟨by omega, by omega⟩, by
           simp [Sym2.map_mk, e3i_mid (k + 1) (by omega) (by omega), e3i_lf k (by omega) (by omega), show c - (k + 1) = c - 2 - k + 1 by omega]⟩
         simp only [hk', true_or, or_true]
-    · have h : Sym2.map e3i s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e3i_m1, show e3i (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e3i_m1, show e3i (w0 hc) = w0 hc from rfl]
     · have h : Sym2.map e3i s(vcm2 hc, .pMid) ∈ E_core c hc := mem_core_l ⟨1, ⟨by omega, by omega⟩, by
         simp [Sym2.map_mk, e3i_m2, show e3i .pMid = v1 hc from rfl, v1, Sym2.eq_swap]⟩
       simp only [h, true_or, or_true]
-    · have h : Sym2.map e3i s(v1 hc, vcm1 hc) = s(vcm1 hc, .pMid) := by simp [Sym2.map_mk, e3i_1, e3i_m1, Sym2.eq_swap]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e3i_1, e3i_m1, Sym2.eq_swap]
 
 def iso4_G {c : ℕ} (hc : 4 ≤ c) :
     SimpleGraph.fromEdgeSet (insert s(v0 hc, a0 hc) (S_F5 c hc)) ≃g
@@ -1407,20 +1359,10 @@ def iso4_G {c : ℕ} (hc : 4 ≤ c) :
       · rw [if_neg h0]; dsimp [e4i]; rw [if_neg (by (try dsimp); omega)]; exact congrArg V.leaf (Fin.ext (by dsimp; omega))
     | pMid => simp [e4f, e4i, vcm2] | pLeaf => simp [e4f, e4i, acm3] | _ => rfl
   have e4rl : ∀ x, e4f (e4i x) = x := fun x => by
-    cases x with
-    | cyc i =>
-      dsimp [e4f, e4i]; by_cases hm2 : i.val = c - 2
-      · rw [if_pos hm2]; simp [vcm2, Fin.ext_iff] <;> omega
-      · by_cases hm : i.val = c - 1
-        · rw [if_neg hm2, if_pos hm]; simp [vcm1, show c - 1 ≠ 0 by omega, Fin.ext_iff] <;> omega
-        · rw [if_neg hm2, if_neg hm]; dsimp [e4f]
-          rw [if_neg (by (try dsimp); omega), if_neg (by (try dsimp); omega)]
-          exact congrArg V.cyc (Fin.ext (by dsimp; omega))
-    | leaf k =>
-      dsimp [e4f, e4i]; by_cases hl : k.val = c - 3
-      · rw [if_pos hl]; simp [acm3, Fin.ext_iff] <;> omega
-      · rw [if_neg hl]; dsimp [e4f]; rw [if_neg (by (try dsimp); omega)]; exact congrArg V.leaf (Fin.ext (by dsimp; omega))
-    | pMid => simp [e4f, e4i, v0] | pLeaf => simp [e4f, e4i, a0] | _ => rfl
+    have hinj : Function.Injective e4f := fun a b h => by
+      have := congrArg e4i h; rwa [e4lr a, e4lr b] at this
+    obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj x
+    rw [← hy, e4lr y]
   have mc4 := map_comb_eq hc e4f (fun _ => rfl) (fun _ => rfl)
   have mc4i := map_comb_eq hc e4i (fun _ => rfl) (fun _ => rfl)
   have e4_0 : e4f (v0 hc) = .pMid := by simp [e4f, v0]
@@ -1461,17 +1403,14 @@ def iso4_G {c : ℕ} (hc : 4 ≤ c) :
     · have hk' : Sym2.map e4f s(.cyc ⟨k + 1, by omega⟩, .leaf ⟨k, by omega⟩) ∈ E_leavesG c hc := ⟨⟨k - 1, by omega⟩, by
         simp [Sym2.map_mk, e4_mid (k + 1) (by omega) hk.2, e4_lf k hk.1 hk.2, show k - 1 + 1 = k by omega]⟩
       simp only [hk', true_or, or_true]
-    · have h : Sym2.map e4f s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e4_m1, show e4f (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e4_m1, show e4f (w0 hc) = w0 hc from rfl]
     · have h : Sym2.map e4f s(vcm2 hc, .pMid) ∈ E_core c hc := mem_core_l ⟨c - 3, ⟨by omega, by omega⟩, by
         rw [Sym2.map_mk, e4_m2, show e4f .pMid = vcm2 hc from rfl]; simp [vcm2, show c - 3 + 1 = c - 2 by omega]⟩
       simp only [h, true_or, or_true]
-    · have h : Sym2.map e4f s(vcm1 hc, .pMid) = s(vcm1 hc, vcm2 hc) := by simp [Sym2.map_mk, e4_m1, show e4f .pMid = vcm2 hc from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e4_m1, show e4f .pMid = vcm2 hc from rfl]
   · simp only [S_F5, S_F4, Equiv.coe_fn_mk, Equiv.symm_mk, Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff] at hp ⊢
     rcases hp with rfl | ((hcore | ⟨k, rfl⟩) | (rfl | rfl))
-    · have h : Sym2.map e4i s(vcm1 hc, vcm2 hc) = s(vcm1 hc, .pMid) := by simp [Sym2.map_mk, e4i_m1, e4i_m2]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e4i_m1, e4i_m2]
     · simp only [E_core, Set.mem_union, Set.mem_singleton_iff] at hcore
       rcases hcore with ((⟨i, hi, rfl⟩ | hsp) | hcl) | rfl
       · by_cases hl : i + 1 = c - 2
@@ -1496,8 +1435,7 @@ def iso4_G {c : ℕ} (hc : 4 ≤ c) :
       · have hk' : Sym2.map e4i s(.cyc ⟨k.val + 1, by omega⟩, .leaf k) ∈ E_lg_noFirst c hc := ⟨k.val + 1, ⟨by omega, by omega⟩, by
           simp [Sym2.map_mk, e4i_mid (k.val + 1) (by omega), e4i_lf k.val (by omega), show k.val + 1 + 1 = k.val + 2 by omega]⟩
         simp only [hk', true_or, or_true]
-    · have h : Sym2.map e4i s(vcm1 hc, w0 hc) = s(vcm1 hc, w0 hc) := by simp [Sym2.map_mk, e4i_m1, show e4i (w0 hc) = w0 hc from rfl]
-      simp only [h, true_or, or_true]
+    · simp [Sym2.map_mk, e4i_m1, show e4i (w0 hc) = w0 hc from rfl]
     · have h : Sym2.map e4i s(v1 hc, v0 hc) ∈ E_core c hc := mem_core_l ⟨1, ⟨by omega, by omega⟩, by
         have hv0 : e4i (v0 hc) = v1 hc := by dsimp [v0, v1]; exact e4i_mid 0 (by omega)
         rw [Sym2.map_mk, hv0, v1, e4i_mid 1 (by omega)]; exact Sym2.eq_swap⟩
@@ -1526,18 +1464,10 @@ def iso5_G {c : ℕ} (hc : 4 ≤ c) :
       · rw [if_neg h0]; dsimp [e5i]; rw [if_neg (by (try dsimp); omega)]; exact congrArg V.leaf (Fin.ext (by dsimp; omega))
     | pMid => simp [e5f, e5i, vcm1, show c - 1 ≠ 0 by omega] | pLeaf => simp [e5f, e5i, acm3] | _ => rfl
   have e5rl : ∀ x, e5f (e5i x) = x := fun x => by
-    cases x with
-    | cyc i =>
-      dsimp [e5f, e5i]; by_cases h0 : i.val = 0
-      · rw [if_pos h0]; simp [vcm1, v0, show c - 1 ≠ 0 by omega, Fin.ext_iff] <;> omega
-      · by_cases hm : i.val = c - 1
-        · rw [if_neg h0, if_pos hm]; simp [vcm1, Fin.ext_iff] <;> omega
-        · rw [if_neg h0, if_neg hm]; dsimp [e5f]; rw [if_neg h0, if_neg hm]
-    | leaf k =>
-      dsimp [e5f, e5i]; by_cases hl : k.val = c - 3
-      · rw [if_pos hl]; simp [acm3, Fin.ext_iff] <;> omega
-      · rw [if_neg hl]; dsimp [e5f]; rw [if_neg (by (try dsimp); omega)]; exact congrArg V.leaf (Fin.ext (by dsimp; omega))
-    | pMid => simp [e5f, e5i, a0] | pLeaf => simp [e5f, e5i, v0] | _ => rfl
+    have hinj : Function.Injective e5f := fun a b h => by
+      have := congrArg e5i h; rwa [e5lr a, e5lr b] at this
+    obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj x
+    rw [← hy, e5lr y]
   have e5_mid : ∀ (i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ c - 2), e5f (.cyc ⟨i, by omega⟩) = .cyc ⟨i, by omega⟩ := fun i h1 h2 => by
     dsimp only [e5f]; rw [if_neg (by (try dsimp); omega), if_neg (by (try dsimp); omega)]
   have e5i_mid : ∀ (i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ c - 2), e5i (.cyc ⟨i, by omega⟩) = .cyc ⟨i, by omega⟩ := fun i h1 h2 => by
@@ -1638,15 +1568,10 @@ def iso7_G {c : ℕ} (hc : 4 ≤ c) :
     | comb j => dsimp [e7f, e7i]; simp [show j.val + 1 ≠ 0 by omega, show j.val + 1 ≠ c - 1 by omega, Fin.ext_iff]; omega
     | _ => rfl
   have e7rl : ∀ x, e7f (e7i x) = x := fun x => by
-    cases x with
-    | cyc i =>
-      dsimp [e7f, e7i]; by_cases h0 : i.val = 0
-      · rw [if_pos h0]; simp [v0, Fin.ext_iff] <;> omega
-      · by_cases hm : i.val = c - 1
-        · rw [if_neg h0, if_pos hm]; simp [v1, vcm1, show (1 : ℕ) ≠ 0 by omega, Fin.ext_iff] <;> omega
-        · rw [if_neg h0, if_neg hm]; dsimp [e7f]; exact congrArg V.cyc (Fin.ext (by dsimp; omega))
-    | comb j => dsimp [e7f, e7i]; simp [show j.val + 2 ≠ 0 by omega, show j.val + 2 ≠ 1 by omega, Fin.ext_iff]
-    | _ => rfl
+    have hinj : Function.Injective e7f := fun a b h => by
+      have := congrArg e7i h; rwa [e7lr a, e7lr b] at this
+    obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj x
+    rw [← hy, e7lr y]
   have e7_mid : ∀ (i : ℕ) (h1 : 2 ≤ i) (h2 : i ≤ c - 1), e7f (.cyc ⟨i, by omega⟩) = .comb ⟨i - 2, by omega⟩ := fun i h1 h2 => by
     dsimp only [e7f]; rw [if_neg (by (try dsimp); omega), if_neg (by (try dsimp); omega)]
   have e7i_mid : ∀ (i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ c - 2), e7i (.cyc ⟨i, by omega⟩) = .comb ⟨i - 1, by omega⟩ := fun i h1 h2 => by
