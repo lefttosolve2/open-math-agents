@@ -4,7 +4,7 @@ import OMAReductions.R_oeis_a399743_R1
 # Signed Pascal representations for Fibonacci numbers
 
 For the following row/term-count pairs the explicit positive and negative sets
-are disjoint and their signed sum is the Fibonacci number of that row: 191/66, 195/63, 197/68, 199/66.
+are disjoint and their signed sum is the Fibonacci number of that row: 187/65, 191/66, 195/63, 197/68, 199/66.
 The search used block enumeration, suffix-gcd divisibility and prefix cost bounds.
 Every certificate is checked directly. Exact minima remain open.
 
@@ -23,6 +23,37 @@ https://github.com/lefttosolve2/open-math-agents/pull/36770
 https://github.com/lefttosolve2/open-math-agents/pull/184591
 https://lefttosolve.com/api/desk/board?problem=oeis-a399743.R1.H2
 -/
+
+namespace HuberRow187
+
+/-- A signed sum of 65 distinct entries from row 187 equals Fibonacci(187). -/
+theorem row187 :
+    ∃ positive negative : Finset (Fin (187 + 1)), Disjoint positive negative ∧
+      (∑ k ∈ positive, ((187 : ℕ).choose k.val : ℤ)) -
+      (∑ k ∈ negative, ((187 : ℕ).choose k.val : ℤ)) = (Nat.fib 187 : ℤ) ∧
+      positive.card + negative.card ≤ (187 + 2) / 3 + 2 := by
+  let fastChoose (n k : ℕ) : ℕ :=
+    Nat.rec 1 (fun j prev => prev * (n - j) / (j + 1)) k
+
+  have fastChoose_eq (n k : ℕ) : fastChoose n k = n.choose k := by
+    induction k with
+    | zero => simp [fastChoose]
+    | succ k ih =>
+      change fastChoose n k * (n-k) / (k+1) = _
+      rw [ih, ← Nat.choose_succ_right_eq]
+      exact Nat.mul_div_cancel _ (Nat.succ_pos _)
+  let p : Finset (Fin 188) := {1, 3, 10, 18, 22, 27, 28, 29, 33, 37, 39, 45, 48, 52, 61, 63, 64, 69, 74, 83, 84, 89, 93, 98, 104, 118, 139, 154, 159, 165, 169, 184}
+  let q : Finset (Fin 188) := {0, 2, 6, 16, 20, 23, 30, 31, 38, 43, 46, 51, 53, 56, 58, 59, 62, 65, 68, 76, 86, 87, 90, 92, 101, 122, 128, 129, 134, 164, 167, 185, 187}
+  refine ⟨p, q, ?_, ?_, ?_⟩
+  · dsimp only [p, q]
+    decide +kernel
+  · simp_rw [← fastChoose_eq, ← Nat.fastFib_eq]
+    dsimp only [p, q]
+    decide +kernel
+  · dsimp only [p, q]
+    decide +kernel
+
+end HuberRow187
 
 namespace HuberRow191
 
@@ -244,7 +275,7 @@ theorem through170 (n : ℕ) (hn : n ≤ 170) : (∃ p q : Finset (Fin (n+1)), D
     | exact initial_and_selected_checked _ (Or.inr (by decide))
 
 /-- Odd rows in the previously studied window through 205 for which a witness is still needed. -/
-def H1 : Prop := ∀ n ∈ ([187,189] : List ℕ), (∃ p q : Finset (Fin (n+1)), Disjoint p q ∧
+def H1 : Prop := ∀ n ∈ ([189] : List ℕ), (∃ p q : Finset (Fin (n+1)), Disjoint p q ∧
     (∑ k ∈ p, (n.choose k.val : ℤ)) - (∑ k ∈ q, (n.choose k.val : ℤ)) = (Nat.fib n : ℤ) ∧
     p.card + q.card ≤ (n+2)/3+2)
 
@@ -267,6 +298,7 @@ theorem main : H1 → H2 → OMA.R_oeis_a399743_R1.H2 := by
     have hhi : m ≤ 102 := by omega
     interval_cases m <;> first
       | exact EarlierHuberWitnesses.row171_witness
+      | exact HuberRow187.row187
       | exact HuberRow191.row191
       | exact HuberRow193.row193
       | exact HuberRow195.row195
@@ -314,7 +346,7 @@ theorem remaining_iff : OMA.R_oeis_a399743_R1.H2 ↔ H1 ∧ H2 := by
     · intro n hn
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
       have he : n = 2*(n/2)+1 ∧ 147 ≤ 2*(n/2)+1 := by
-        rcases hn with h'|h' <;> subst n <;> decide
+        rcases hn with h' <;> subst n <;> decide
       obtain ⟨m,rfl,hm⟩ : ∃ m : ℕ, n = 2*m+1 ∧ 147 ≤ 2*m+1 := ⟨n/2,he⟩
       exact signed_of_parent h m hm
     · intro m hm
