@@ -20,7 +20,6 @@ class FleetTargetTest(unittest.TestCase):
         (root / "tools").mkdir()
         self.script = root / "tools/fleet.sh"
         shutil.copyfile(FLEET, self.script)
-        (root / ".oma/fleet/1").mkdir(parents=True)
 
         socket = shlex.quote(str(root / "socket"))
         self.tmux = root / "tmux"
@@ -31,6 +30,13 @@ class FleetTargetTest(unittest.TestCase):
         self.env = dict(os.environ, PATH=f"{root}{os.pathsep}{os.environ['PATH']}",
                         OMA_AGENT_CMD="true")
         self.env.pop("TMUX", None)
+
+        git = ("git", "-C", root)
+        self.run_command(*git, "init", "-q")
+        self.run_command(*git, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                         "-c", "commit.gpgsign=false", "commit", "-qm", "fixture", "--allow-empty")
+        self.run_command(*git, "worktree", "add", "--quiet", "--detach", ".oma/fleet/1")
+
         self.addCleanup(self.run_command, self.tmux, "kill-server", check=False)
         self.run_command(self.tmux, "new-session", "-d", "-s", "oma-fleet-dev",
                          "-n", "unrelated", "sleep 60")
