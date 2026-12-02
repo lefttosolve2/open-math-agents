@@ -1,0 +1,5 @@
+import OMAStatements.S_mo_356257
+
+theorem OMA.solution : type_of% @OMA.S_mo_356257.main := by
+  intro a b
+  simp [Matrix.det_fin_two, mul_eq_zero]
