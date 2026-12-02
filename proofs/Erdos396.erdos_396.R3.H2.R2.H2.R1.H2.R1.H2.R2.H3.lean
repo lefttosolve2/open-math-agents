@@ -1,0 +1,39 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R1_H2_R2
+
+open Finset
+
+theorem OMA.solution :
+    OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R1_H2_R2.H3 := by
+  intro n p L hp hn hdiv j hj
+  have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+  have hjL : j ≤ L := (mem_Icc.mp hj).2
+  have hp2 : 2 ≤ p := hp.two_le
+  have hdvd : p ^ j ∣ n + 1 := Nat.dvd_trans (Nat.pow_dvd_pow p hjL) hdiv
+  have hle : p ^ j ≤ n + 1 := Nat.le_of_dvd (by omega) hdvd
+  have hmod : n % p ^ j = p ^ j - 1 := by
+    set q := (n + 1) / p ^ j
+    have hq : 1 ≤ q := by
+      rw [Nat.le_div_iff_mul_le (Nat.pow_pos hp.pos)]
+      simpa [Nat.one_mul] using hle
+    have hn1 : n + 1 = p ^ j * q := (Nat.mul_div_cancel' hdvd).symm
+    have hsplit : n = p ^ j * (q - 1) + (p ^ j - 1) := by
+      have hmul : p ^ j * q = p ^ j * (q - 1) + p ^ j := by
+        calc
+          p ^ j * q = p ^ j * ((q - 1) + 1) := by rw [Nat.sub_add_cancel hq]
+          _ = p ^ j * (q - 1) + p ^ j * 1 := Nat.mul_add _ _ _
+          _ = p ^ j * (q - 1) + p ^ j := by rw [Nat.mul_one]
+      have hsum : n + 1 = p ^ j * (q - 1) + p ^ j := by rw [hn1, hmul]
+      calc
+        n = (n + 1) - 1 := by rw [Nat.add_sub_cancel]
+        _ = p ^ j * (q - 1) + p ^ j - 1 := by rw [hsum]
+        _ = p ^ j * (q - 1) + (p ^ j - 1) :=
+          Nat.add_sub_assoc (Nat.one_le_pow _ _ hp.pos) _
+    have hlt : p ^ j - 1 < p ^ j := by
+      have : 0 < p ^ j := Nat.pow_pos hp.pos
+      omega
+    rw [hsplit, Nat.add_comm, Nat.add_mul_mod_self_left]
+    exact Nat.mod_eq_of_lt hlt
+  rw [hmod]
+  have hpj : p ^ 1 ≤ p ^ j := Nat.pow_le_pow_right hp.pos hj1
+  have : 2 ≤ p ^ j := le_trans hp2 (by simpa [Nat.pow_one] using hpj)
+  omega
