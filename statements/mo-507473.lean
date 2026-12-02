@@ -13,10 +13,11 @@ Do not prove it here: the theorem body stays `sorry`. A person reviews the trans
 namespace OMA.S_mo_507473
 
 open Matrix
+open scoped Matrix.Norms.L2Operator
 
-/-- `B_n`: the unit ball of self-adjoint `n × n` complex matrices with respect to the spectral (Euclidean operator) norm. -/
+/-- `B_n`: the unit ball of self-adjoint `n × n` complex matrices with respect to the spectral norm. -/
 def B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
-  {A | A.IsHermitian ∧ ‖(Matrix.toEuclideanLin (WithLp.equiv 2 (Fin n → ℂ)) (WithLp.equiv 2 (Fin n → ℂ)) A)‖ ≤ 1}
+  {A | A.IsHermitian ∧ ‖A‖ ≤ 1}
 
 /-- The line segment `[-1, 1] • (I, ..., I)` of constant scalar multiples of the identity. -/
 def scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
