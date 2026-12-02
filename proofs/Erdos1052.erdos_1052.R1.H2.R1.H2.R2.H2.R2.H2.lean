@@ -1,21 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H2_R2
 import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R1.H2.R1.H2.R2.H2.R2.H2
-
-1. `2 ^ a + 1 ∣ n / 2 ^ a` and repeated-prime cross-divisibility follow from split balance.
-2. For each `p` with `p + 1 ≠ 2 ^ (p + 1).factorization 2`, the odd part `ordCompl[2] (p + 1)`
-   exceeds `1`, so its smallest prime factor `r` is an odd prime dividing `p + 1`.
-
-Credit: @DPS0340
--/
-
-namespace ProofR1H2R1H2R2H2R2H2
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
 
-theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H2_R2.H2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H2_R2.H2 := by
   intro n hn ha4 S _
   dsimp only
   set P := (n.primeFactors.erase 2) \ S
@@ -69,8 +57,3 @@ theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H2_R2.H2 := by
       have hle := (Nat.prime_two.pow_dvd_iff_le_factorization (by omega : p + 1 ≠ 0)).mp hpow1
       omega
     · exact (Nat.minFac_dvd _).trans ⟨2 ^ (p + 1).factorization 2, by rw [mul_comm, hm_eq]⟩
-
-end ProofR1H2R1H2R2H2R2H2
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H2_R2.H2 :=
-  ProofR1H2R1H2R2H2R2H2.h2

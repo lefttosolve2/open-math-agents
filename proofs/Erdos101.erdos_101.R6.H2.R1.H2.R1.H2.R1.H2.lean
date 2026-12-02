@@ -1,9 +1,10 @@
 import OMAReductions.R_Erdos101_erdos_101_R6_H2_R1_H2_R1_H2_R1
 import Mathlib
-namespace OMAProof84799H2
+
 open EuclideanGeometry
 open scoped Classical
-theorem main : OMA.R_Erdos101_erdos_101_R6_H2_R1_H2_R1_H2_R1.H2 := by
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R1_H2_R1_H2_R1.H2 := by
   intro K c hK hc
   have hc2 : 0 < c ^ 2 := by positivity
   refine ⟨⌈K / c ^ 2⌉₊ + 1, fun n hn => ?_⟩
@@ -17,7 +18,3 @@ theorem main : OMA.R_Erdos101_erdos_101_R6_H2_R1_H2_R1_H2_R1.H2 := by
   have := mul_lt_mul_of_pos_right hK' hn3
   calc K * (n : ℝ) ^ 3 < c ^ 2 * n * (n : ℝ) ^ 3 := this
     _ = c ^ 2 * (n : ℝ) ^ 4 := by ring
-
-end OMAProof84799H2
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R1_H2_R1_H2_R1.H2 := OMAProof84799H2.main

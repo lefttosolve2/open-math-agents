@@ -1,18 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R2_H3_R2
 import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R2.H1.R2.H1.R2.H3.R2.H2
 
-From `1 < 1 + 2 ^ (-a)` and `1 ≤ prod_R`, obtain `prod_R * prod_S < 2`, `prod_S < 2`, and
-clear denominators to obtain `∏ p ∈ S, (1 + p) < 2 * ∏ p ∈ S, p`.
 
-Credit: @DPS0340
--/
-
-namespace ProofR2H1R2H1R2H3R2H2
-
-theorem h2 : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R2_H3_R2.H2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R2_H3_R2.H2 := by
   intro n _
   dsimp only
   set S := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
@@ -54,8 +45,3 @@ theorem h2 : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R2_H3_R2.H2 := by
       push_cast; exact hQlt
     exact_mod_cast hcast
   exact ⟨hlt2, hSlt2, hnat⟩
-
-end ProofR2H1R2H1R2H3R2H2
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H1_R2_H3_R2.H2 :=
-  ProofR2H1R2H1R2H3R2H2.h2

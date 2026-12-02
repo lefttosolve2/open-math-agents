@@ -1,21 +1,10 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3
 import Mathlib
 
-/-!
-# Proof of Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H2
-
-Extract an element `p ∈ U = T \ B` to exhibit four pairwise distinct anchors in `B` (`4 ≤ B.card`),
-and deduce `1 ≤ (linesWithPointsFor 4 U).ncard` from `3 * T.card ^ 2 ≤ 4 * s * ncard`.
-
-Credit: @DPS0340
--/
-
-namespace Proof45778R3H2
-
 open EuclideanGeometry
 open scoped Classical
 
-theorem h2 : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3.H2 := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3.H2 := by
   intro s hs T B hT1
   dsimp only
   intro hUsize hUdense h4dist
@@ -39,8 +28,3 @@ theorem h2 : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3.H2 := by
     rw [hz, mul_zero] at hUdense
     nlinarith
   exact ⟨hB4, hL1⟩
-
-end Proof45778R3H2
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3.H2 :=
-  Proof45778R3H2.h2

@@ -1,21 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R1
 import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R1.H2.R1.H2.R3.H1.R1.H2
-
-1. From the split balance equation, `1 + 2 ^ a ∣ 2 * n = 2 ^ (a + 1) * (n / 2 ^ a)` and is odd
-   (since `4 ≤ a`), forcing `2 ^ a + 1 ∣ n / 2 ^ a`.
-2. Coprimality of `q ^ e_q` with `1 + q ^ e_q` gives cross-divisibility for every `q ∈ S`.
-
-Credit: @DPS0340
--/
-
-namespace ProofR1H2R1H2R3H1R1H2
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
 
-theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R1.H2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R1.H2 := by
   intro n hn ha4 S _
   dsimp only
   set P := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
@@ -53,8 +41,3 @@ theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R1.H2 := by
   have hcop : Nat.Coprime (q ^ n.factorization q) (1 + q ^ n.factorization q) := by
     simpa [add_comm] using Nat.coprime_self_add_right.mpr (Nat.coprime_one_right (q ^ n.factorization q))
   exact hcop.dvd_of_dvd_mul_left hqdvd
-
-end ProofR1H2R1H2R3H1R1H2
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R3_H1_R1.H2 :=
-  ProofR1H2R1H2R3H1R1H2.h2
