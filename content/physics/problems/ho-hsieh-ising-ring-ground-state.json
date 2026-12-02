@@ -1,0 +1,19 @@
+{
+  "id": "ho-hsieh-ising-ring-ground-state",
+  "title": "Exact ground-state preparation on the transverse-field Ising ring",
+  "statement": "Let $L\\ge 2$ be even. On $(\\mathbb C^2)^{\\otimes L}$ let $X_j$ and $Z_j$ act as the Pauli matrices $X=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ and $Z=\\operatorname{diag}(1,-1)$ on site $j$ and as identity elsewhere. Use periodic indices $Z_{L+1}=Z_1$ and set $H_X=-\\sum_{j=1}^{L}X_j$, $H_{ZZ}=-\\sum_{j=1}^{L}Z_jZ_{j+1}$, and $H(g)=H_{ZZ}+gH_X$. Start with $\\psi_0=|+\\rangle^{\\otimes L}$, where $|+\\rangle=(|0\\rangle+|1\\rangle)/\\sqrt{2}$. For $k=1,\\ldots,p$, set $\\psi_k=e^{-i\\beta_kH_X}e^{-i\\gamma_kH_{ZZ}}\\psi_{k-1}$ with real angles $\\gamma_k,\\beta_k$ shared across the whole ring.\n\nFor every even $L\\ge 2$ and every real $g\\ge 0$, do there exist $p=L/2$ pairs of angles such that $\\psi_p$ is a ground state of $H(g)$? Equivalently, require $\\langle\\psi_p,H(g)\\psi_p\\rangle\\le\\langle\\phi,H(g)\\phi\\rangle$ for every unit vector $\\phi$ in the full Hilbert space. At a degenerate ground energy any normalized ground state suffices.",
+  "why_open": "Ho and Hsieh (SciPost Physics 6, 029, 2019, Section 4.2 and Appendix D) conjecture exact preparation across the phase diagram. Jiang (arXiv:2611.31308, Section 1) states the weak form for real fields and writes in the abstract, “The weak form of the conjecture concerning the preparation of the ground state remains open.” This proposal asks for the nonnegative-field case. Ho and Hsieh give numerical evidence at $g=1$, and Arezzo et al. (Physical Review A 113, 012610, Appendix C) predict $L/2$ layers from a dimension count. Marwaha's exact cycle MaxCut result covers the zero-field endpoint for even $L\\ge 4$ after conjugating by $X$ on alternating sites.",
+  "references": [
+    "https://doi.org/10.21468/SciPostPhys.6.3.029",
+    "https://arxiv.org/html/2611.31308v1#S1",
+    "https://doi.org/10.1103/5shr-v96l",
+    "https://arxiv.org/html/2606.29562v1#S5.SS1"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Condensed Matter"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib and computational basis indices $\\mathrm{Fin}\\,L\\to\\mathrm{Bool}$. The $ZZ$ step is diagonal in that basis, and the $X$ step is the tensor product of $\\cos\\beta\\, I+i\\sin\\beta\\,X$. Check the exact Rayleigh quotient inequality over all unit vectors, or prove that some even $L$ and nonnegative $g$ admit no such angles.",
+  "proposer": "rpinho"
+}
