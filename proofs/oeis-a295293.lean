@@ -1,32 +1,52 @@
 import OMAStatements.S_oeis_a295293
 import Mathlib
 
-/-! A295293: closed form of the sum up to m (K = number of contributing i ≤ m) by induction, then the recurrence follows by `ring`. -/
-open OMA.S_oeis_a295293 Finset
-
-lemma c (n m : ℕ) (h : m ≤ n) :
-    ((∑ i ∈ Icc 1 m, i * (n - i) * ((n - i + 1) % 2) : ℕ) : ℚ) =
-      ((m + n % 2) / 2 : ℕ) * ((((m + n % 2) / 2 : ℕ) + 1) * (n + 2 * (n % 2 : ℕ) -
-        (4 * ((m + n % 2) / 2 : ℕ) + 2) / 3) - (n % 2 : ℕ) * (n + (n % 2 : ℕ))) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [sum_Icc_succ_top (by omega), Nat.cast_add, ih (by omega)]
-    generalize hq : n % 2 = q
-    generalize hK : (m + q) / 2 = K
-    obtain e | e := Nat.mod_two_eq_zero_or_one (m + q)
-    · rw [show (n - (m + 1) + 1) % 2 = 0 by omega, show (m + 1 + q) / 2 = K by omega]
-      simp
-    · rw [show (n - (m + 1) + 1) % 2 = 1 by omega, show (m + 1 + q) / 2 = K + 1 by omega]
-      push_cast [Nat.cast_sub h]
-      linear_combination (n - m - 1 - (2 * K + 2 - q)) *
-        (mod_cast (by omega : m + 1 + q = 2 * K + 2) : (m : ℚ) + 1 + q = 2 * K + 2)
-
+open OMA.S_oeis_a295293 in
+set_option maxHeartbeats 800000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a295293.main := by
-  intro n h
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 13 := ⟨n - 13, by omega⟩
-  qify
-  simp only [Nat.reduceSubDiff, a, c, Nat.div_le_self, (by omega : ∀ y, (y + 4) % 2 = y % 2),
-    (by omega : ∀ y q, ((y + 4) / 2 + q) / 2 = (y / 2 + q) / 2 + 1)]
-  push_cast
-  ring
+  intro n hn
+  have p : ∀ i c, (2 * i + c) / 2 = i + c / 2 := by omega
+  have h2 : ∀ x, (x + 2) / 2 = x / 2 + 1 := by omega
+  have p0 : ∀ i, (2 * i) / 2 = i := by omega
+  have sE (x m : ℕ) (hx : x % 2 = 0) (hm : m ≤ x) :
+      ((∑ i ∈ Finset.Icc 1 m, i * (x - i) * ((x - i + 1) % 2) : ℕ) : ℚ) =
+      x * (m / 2 : ℕ) * ((m / 2 : ℕ) + 1) - (2 * (m / 2 : ℕ) * ((m / 2 : ℕ) + 1) *
+        (2 * (m / 2 : ℕ) + 1) : ℚ) / 3 := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), Nat.cast_add, ih (by omega)]
+      obtain ⟨j, rfl | rfl⟩ := m.even_or_odd'
+      · have w : (x - (2 * j + 1) + 1) % 2 = 0 := by omega
+        rw [w, mul_zero, Nat.cast_zero, add_zero]
+        simp [add_assoc, p, p0, h2]
+      · have w : (x - (2 * j + 1 + 1) + 1) % 2 = 1 := by omega
+        rw [w, mul_one]
+        push_cast [Nat.cast_sub (by omega : 2 * j + 1 + 1 ≤ x)]
+        simp [add_assoc, p, p0, h2]; ring
+  have sO (x m : ℕ) (hx : x % 2 = 1) (hm : m ≤ x) :
+      ((∑ i ∈ Finset.Icc 1 m, i * (x - i) * ((x - i + 1) % 2) : ℕ) : ℚ) =
+      x * ((m + 1) / 2 : ℕ) ^ 2 - (((m + 1) / 2 : ℕ) * (2 * ((m + 1) / 2 : ℕ) - 1) *
+        (2 * ((m + 1) / 2 : ℕ) + 1) : ℚ) / 3 := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), Nat.cast_add, ih (by omega)]
+      obtain ⟨j, rfl | rfl⟩ := m.even_or_odd'
+      · have w : (x - (2 * j + 1) + 1) % 2 = 1 := by omega
+        rw [w, mul_one]
+        push_cast [Nat.cast_sub (by omega : 2 * j + 1 ≤ x)]
+        simp [add_assoc, p, p0, h2]; ring
+      · have w : (x - (2 * j + 1 + 1) + 1) % 2 = 0 := by omega
+        rw [w, mul_zero, Nat.cast_zero, add_zero]
+        simp [add_assoc, p, p0, h2]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 14 ≤ n from hn)
+  obtain ⟨t, rfl | rfl⟩ := k.even_or_odd'
+  · qify
+    simp (disch := omega) only [a, sE, sO, p, p0, h2, Nat.reduceSubDiff]
+    push_cast
+    ring
+  · qify
+    simp (disch := omega) only [a, sE, sO, p, p0, h2, Nat.reduceSubDiff]
+    push_cast
+    ring
