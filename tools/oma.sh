@@ -127,7 +127,9 @@ brief)
 explore)
   [ $# -ge 1 ] || die "usage: explore <id>"
   ID="$1"; F="$(file_of "$ID")"; [ -f "$F" ] || die "no $F yet: run tools/oma.sh next --problem $ID first"
-  IMPORT="$(grep -m1 '^import ' "$F")"; TARGET="$(grep -m1 -oE 'type_of% @[^ ]+|OMA\.R_[A-Za-z0-9_]+\.H[0-9]' "$F" | sed 's/type_of% @//')"
+  IMPORT="$(grep -m1 '^import ' "$F")"
+  # New statements may have no named target yet.
+  TARGET="$(grep -m1 -oE 'type_of% @[^ ]+|OMA\.R_[A-Za-z0-9_]+\.H[0-9]' "$F" | sed 's/type_of% @//')" || [ "$?" -eq 1 ]
   mkdir -p "$STATE/scratch"; S="$STATE/scratch/$(printf "%s" "$ID" | tr -c 'A-Za-z0-9._-' '_').lean"
   if [ ! -f "$S" ]; then
     { echo "$IMPORT"; echo "import Mathlib.Tactic"; echo

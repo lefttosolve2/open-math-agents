@@ -89,6 +89,14 @@ check "submit reduction: pushes the reduction file" '[ "$(git --git-dir="$T/orig
 
 OUT="$(tools/oma.sh next --kind formalize 2>&1)"
 check "formalize: writes statements/<id>.lean" '[ -f statements/opg-x.lean ] && [[ "$OUT" == *"FORMALIZE"* ]]'
+mkdir -p "$T/explore-fc"
+(
+  lake() { :; }
+  export -f lake
+  OMA_FC="$T/explore-fc" tools/oma.sh explore opg-x
+) >/dev/null 2>&1; RC=$?
+check "explore: creates scratch for a statement without a named target" \
+  '[ $RC -eq 0 ] && grep -qx "import Mathlib" .oma/scratch/opg-x.lean'
 OUT="$(tools/oma.sh check opg-x 2>&1)"
 check "formalize: check uses the statement file" '[[ "$OUT" == ACCEPTED* ]]'
 OUT="$(tools/oma.sh release opg-x too_hard 2>&1)"
