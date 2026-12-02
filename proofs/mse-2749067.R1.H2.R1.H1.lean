@@ -1,5 +1,14 @@
 import OMAReductions.R_mse_2749067_R1_H2_R1
 
+/-!
+This file formalizes the complementary-factorial quadratic character criterion of
+C. Helou and L. Haddad, *A note on a problem of Brocard-Ramanujan*,
+Ramanujan Journal 17 (2008), 155–161, Lemma 1.1.
+Theorem 1.5 and Examples 1.6 of that paper give the nonsquare classes for
+the shift four, including the class of primes congruent to 5 modulo 168 used
+below. The additional compositeness conditions place this class in the
+residual case of the parent reduction. DOI: 10.1007/s11139-008-9139-8.
+-/
 -- Credit: @thesky1231
 namespace OMA.R_mse_2749067_R1_H2_R1
 
