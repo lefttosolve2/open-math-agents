@@ -45,12 +45,6 @@ def apOK (b : Bool) (a d : Nat) : Bool :=
 
 theorem symm_ok : allBelow 231 (fun x => col (231 - 1 - x) == col x) = true := by decide +kernel
 
-theorem ap_false : allBelow 231 (fun a => allBelow 231 (fun d => apOK false a d)) = true := by
-  decide +kernel
-
-theorem ap_true : allBelow 231 (fun a => allBelow 231 (fun d => apOK true a d)) = true := by
-  decide +kernel
-
 theorem good : (∀ x < 231, col (231 - 1 - x) = col x) ∧
     ∀ (b : Bool) (a d : Nat), 0 < d →
       a + ((if b then 16 else 3) - 1) * d < 231 →
@@ -65,8 +59,8 @@ theorem good : (∀ x < 231, col (231 - 1 - x) = col x) ∧
     have ha : a < 231 := by omega
     have hall : allBelow 231 (fun a => allBelow 231 (fun d => apOK b a d)) = true := by
       cases b
-      · exact ap_false
-      · exact ap_true
+      · exact (by decide +kernel)
+      · exact (by decide +kernel)
     have h1 := allBelow_sound _ _ (allBelow_sound _ _ hall a ha) d hd'
     simp only [apOK, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h1
     have hlen : len b = (if b then 16 else 3) := rfl
