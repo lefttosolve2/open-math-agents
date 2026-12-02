@@ -173,76 +173,54 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R6_H2_R2.H2 := by
         field_simp [hya, hyb, hyz] at hinv ⊢
         linarith
       rw [hrecon (AffineMap.lineMap a b (s * yc z / yc b)), hx_eq, hy_eq, ← hrecon z]
+  have hfiber_gen : ∀ (i : Fin 2) (a : ℝ²) (α : ℝ), xc a = α → yc a = 0 →
+      (∀ z, z ∉ L → (φ z).ofLp i = (xc z - α) / yc z) →
+      ∀ {z1 z2 : ℝ²}, z1 ∉ L → z2 ∉ L →
+        ((φ z1).ofLp i = (φ z2).ofLp i ↔ z2 ∈ line[ℝ, a, z1]) := by
+    intro i a α hxa hya hF z1 z2 h1 h2
+    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
+    have hy2 : yc z2 ≠ 0 := fun h => h2 ((hmemL_iff z2).mpr h)
+    rw [hF z1 h1, hF z2 h2, mem_affineSpan_pair_iff_exists_lineMap_eq]
+    constructor
+    · intro heq
+      refine ⟨yc z2 / yc z1, ?_⟩
+      have hx_eq : xc (AffineMap.lineMap a z1 (yc z2 / yc z1)) = xc z2 := by
+        rw [hlin_x, hxa]; field_simp [hy1, hy2] at heq ⊢; linarith
+      have hy_eq : yc (AffineMap.lineMap a z1 (yc z2 / yc z1)) = yc z2 := by
+        rw [hlin_y, hya]; field_simp [hy1]; ring
+      rw [hrecon (AffineMap.lineMap a z1 (yc z2 / yc z1)), hx_eq, hy_eq, ← hrecon z2]
+    · rintro ⟨t, rfl⟩
+      have hly := hlin_y a z1 t
+      have hlx := hlin_x a z1 t
+      rw [hya] at hly
+      rw [hxa] at hlx
+      have ht : t ≠ 0 := by
+        intro ht0
+        apply hy2
+        rw [hly, ht0]; ring
+      rw [hlx, hly]
+      field_simp [hy1, ht]; ring
+  have hL_inter_gen : ∀ {a z1 w : ℝ²}, yc a = 0 → z1 ∉ L → w ∈ L →
+      w ∈ line[ℝ, a, z1] → w = a := by
+    intro a z1 w hya h1 hwL hwl
+    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
+    obtain ⟨t, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hwl
+    have hy0 : yc (AffineMap.lineMap a z1 t) = 0 := (hmemL_iff _).mp hwL
+    rw [hlin_y, hya] at hy0
+    have ht0 : t = 0 := by
+      have : t * yc z1 = 0 := by linarith
+      exact (mul_eq_zero.mp this).resolve_right hy1
+    rw [ht0, AffineMap.lineMap_apply_zero]
   have hfiber0 : ∀ {z1 z2 : ℝ²}, z1 ∉ L → z2 ∉ L →
-      ((φ z1).ofLp 0 = (φ z2).ofLp 0 ↔ z2 ∈ line[ℝ, p, z1]) := by
-    intro z1 z2 h1 h2
-    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
-    have hy2 : yc z2 ≠ 0 := fun h => h2 ((hmemL_iff z2).mpr h)
-    rw [hφ0, hφ0, mem_affineSpan_pair_iff_exists_lineMap_eq]
-    constructor
-    · intro heq
-      refine ⟨yc z2 / yc z1, ?_⟩
-      have hx_eq : xc (AffineMap.lineMap p z1 (yc z2 / yc z1)) = xc z2 := by
-        rw [hlin_x, hxp]; field_simp [hy1, hy2] at heq ⊢; linarith
-      have hy_eq : yc (AffineMap.lineMap p z1 (yc z2 / yc z1)) = yc z2 := by
-        rw [hlin_y, hyp]; field_simp [hy1]; ring
-      rw [hrecon (AffineMap.lineMap p z1 (yc z2 / yc z1)), hx_eq, hy_eq, ← hrecon z2]
-    · rintro ⟨t, rfl⟩
-      have hly := hlin_y p z1 t
-      have hlx := hlin_x p z1 t
-      rw [hyp] at hly
-      rw [hxp] at hlx
-      have ht : t ≠ 0 := by
-        intro ht0
-        apply hy2
-        rw [hly, ht0]; ring
-      rw [hlx, hly]
-      field_simp [hy1, ht]; ring
+      ((φ z1).ofLp 0 = (φ z2).ofLp 0 ↔ z2 ∈ line[ℝ, p, z1]) :=
+    fun h1 h2 => hfiber_gen (0 : Fin 2) p 0 hxp hyp (fun z _ => by simp [hφ0]) h1 h2
   have hfiber1 : ∀ {z1 z2 : ℝ²}, z1 ∉ L → z2 ∉ L →
-      ((φ z1).ofLp 1 = (φ z2).ofLp 1 ↔ z2 ∈ line[ℝ, q, z1]) := by
-    intro z1 z2 h1 h2
-    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
-    have hy2 : yc z2 ≠ 0 := fun h => h2 ((hmemL_iff z2).mpr h)
-    rw [hφ1, hφ1, mem_affineSpan_pair_iff_exists_lineMap_eq]
-    constructor
-    · intro heq
-      refine ⟨yc z2 / yc z1, ?_⟩
-      have hx_eq : xc (AffineMap.lineMap q z1 (yc z2 / yc z1)) = xc z2 := by
-        rw [hlin_x, hxq]; field_simp [hy1, hy2] at heq ⊢; linarith
-      have hy_eq : yc (AffineMap.lineMap q z1 (yc z2 / yc z1)) = yc z2 := by
-        rw [hlin_y, hyq]; field_simp [hy1]; ring
-      rw [hrecon (AffineMap.lineMap q z1 (yc z2 / yc z1)), hx_eq, hy_eq, ← hrecon z2]
-    · rintro ⟨t, rfl⟩
-      have hly := hlin_y q z1 t
-      have hlx := hlin_x q z1 t
-      rw [hyq] at hly
-      rw [hxq] at hlx
-      have ht : t ≠ 0 := by
-        intro ht0
-        apply hy2
-        rw [hly, ht0]; ring
-      rw [hlx, hly]
-      field_simp [hy1, ht]; ring
-  have hL_inter_p : ∀ {z1 w : ℝ²}, z1 ∉ L → w ∈ L → w ∈ line[ℝ, p, z1] → w = p := by
-    intro z1 w h1 hwL hwl
-    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
-    obtain ⟨t, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hwl
-    have hy0 : yc (AffineMap.lineMap p z1 t) = 0 := (hmemL_iff _).mp hwL
-    rw [hlin_y, hyp] at hy0
-    have ht0 : t = 0 := by
-      have : t * yc z1 = 0 := by linarith
-      exact (mul_eq_zero.mp this).resolve_right hy1
-    rw [ht0, AffineMap.lineMap_apply_zero]
-  have hL_inter_q : ∀ {z1 w : ℝ²}, z1 ∉ L → w ∈ L → w ∈ line[ℝ, q, z1] → w = q := by
-    intro z1 w h1 hwL hwl
-    have hy1 : yc z1 ≠ 0 := fun h => h1 ((hmemL_iff z1).mpr h)
-    obtain ⟨t, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hwl
-    have hy0 : yc (AffineMap.lineMap q z1 t) = 0 := (hmemL_iff _).mp hwL
-    rw [hlin_y, hyq] at hy0
-    have ht0 : t = 0 := by
-      have : t * yc z1 = 0 := by linarith
-      exact (mul_eq_zero.mp this).resolve_right hy1
-    rw [ht0, AffineMap.lineMap_apply_zero]
+      ((φ z1).ofLp 1 = (φ z2).ofLp 1 ↔ z2 ∈ line[ℝ, q, z1]) :=
+    fun h1 h2 => hfiber_gen (1 : Fin 2) q 1 hxq hyq (fun z _ => hφ1 z) h1 h2
+  have hL_inter_p : ∀ {z1 w : ℝ²}, z1 ∉ L → w ∈ L → w ∈ line[ℝ, p, z1] → w = p :=
+    fun h1 hwL hwl => hL_inter_gen hyp h1 hwL hwl
+  have hL_inter_q : ∀ {z1 w : ℝ²}, z1 ∉ L → w ∈ L → w ∈ line[ℝ, q, z1] → w = q :=
+    fun h1 hwL hwl => hL_inter_gen hyq h1 hwL hwl
   have hfour_card : ∀ (U : Finset ℝ²) (M : AffineSubspace ℝ ℝ²),
       M ∈ linesWithPointsFor 4 (U : Set ℝ²) → (U.filter (fun x => x ∈ M)).card = 4 := by
     intro U M hM
@@ -356,80 +334,57 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R6_H2_R2.H2 := by
         (hmem_line_iff (hBL a haB) (hBL b hbB) (hBL d hdB)).mpr
           (heqL ▸ right_mem_affineSpan_pair ℝ (φ c) (φ d))
       exact (affineSpan_pair_eq_of_mem_of_mem_of_ne hc_in hd_in hcd).symm
-  have hfiber_card0 : ∀ {z1 : ℝ²}, z1 ∈ T' →
-      (S.filter (fun y => y.ofLp 0 = (φ z1).ofLp 0)).card + 1 =
-        (T.filter (fun z => z ∈ line[ℝ, p, z1])).card := by
-    intro z1 hz1
+  have hfiber_card_gen : ∀ (i : Fin 2) (a : ℝ²) (α : ℝ), a ∈ T → a ∈ L →
+      xc a = α → yc a = 0 →
+      (∀ z, z ∉ L → (φ z).ofLp i = (xc z - α) / yc z) →
+      ∀ {z1 : ℝ²}, z1 ∈ T' →
+        (S.filter (fun y => y.ofLp i = (φ z1).ofLp i)).card + 1 =
+          (T.filter (fun z => z ∈ line[ℝ, a, z1])).card := by
+    intro i a α haT haL hxa hya hF z1 hz1
     have hz1L : z1 ∉ L := (Finset.mem_filter.mp hz1).2
-    have h1 : S.filter (fun y => y.ofLp 0 = (φ z1).ofLp 0) =
-        (T'.filter (fun z => z ∈ line[ℝ, p, z1])).image φ := by
+    have hfib : ∀ {z1 z2 : ℝ²}, z1 ∉ L → z2 ∉ L →
+        ((φ z1).ofLp i = (φ z2).ofLp i ↔ z2 ∈ line[ℝ, a, z1]) :=
+      fun h1 h2 => hfiber_gen i a α hxa hya hF h1 h2
+    have h1 : S.filter (fun y => y.ofLp i = (φ z1).ofLp i) =
+        (T'.filter (fun z => z ∈ line[ℝ, a, z1])).image φ := by
       ext w
       simp only [Finset.mem_filter, Finset.mem_image]
       constructor
       · rintro ⟨hwS, hw0⟩
         obtain ⟨z, hzT, hzL, rfl⟩ := hmemS hwS
-        exact ⟨z, ⟨Finset.mem_filter.mpr ⟨hzT, hzL⟩, (hfiber0 hz1L hzL).mp hw0.symm⟩, rfl⟩
+        exact ⟨z, ⟨Finset.mem_filter.mpr ⟨hzT, hzL⟩, (hfib hz1L hzL).mp hw0.symm⟩, rfl⟩
       · rintro ⟨z, ⟨hzT', hzl⟩, rfl⟩
         have hzL := (Finset.mem_filter.mp hzT').2
-        exact ⟨Finset.mem_image_of_mem φ hzT', ((hfiber0 hz1L hzL).mpr hzl).symm⟩
-    have h2 : (S.filter (fun y => y.ofLp 0 = (φ z1).ofLp 0)).card =
-        (T'.filter (fun z => z ∈ line[ℝ, p, z1])).card := by
+        exact ⟨Finset.mem_image_of_mem φ hzT', ((hfib hz1L hzL).mpr hzl).symm⟩
+    have h2 : (S.filter (fun y => y.ofLp i = (φ z1).ofLp i)).card =
+        (T'.filter (fun z => z ∈ line[ℝ, a, z1])).card := by
       rw [h1]
-      exact Finset.card_image_of_injOn fun a ha b hb heq =>
-        hφ_inj (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).2
-          (Finset.mem_filter.mp (Finset.mem_filter.mp hb).1).2 heq
-    have h3 : T.filter (fun z => z ∈ line[ℝ, p, z1]) =
-        insert p (T'.filter (fun z => z ∈ line[ℝ, p, z1])) := by
+      exact Finset.card_image_of_injOn fun x hx y hy heq =>
+        hφ_inj (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).2
+          (Finset.mem_filter.mp (Finset.mem_filter.mp hy).1).2 heq
+    have h3 : T.filter (fun z => z ∈ line[ℝ, a, z1]) =
+        insert a (T'.filter (fun z => z ∈ line[ℝ, a, z1])) := by
       ext z
       simp only [Finset.mem_filter, Finset.mem_insert, T']
       constructor
       · rintro ⟨hzT, hzl⟩
         by_cases hzL : z ∈ L
-        · exact Or.inl (hL_inter_p hz1L hzL hzl)
+        · exact Or.inl (hL_inter_gen hya hz1L hzL hzl)
         · exact Or.inr ⟨⟨hzT, hzL⟩, hzl⟩
-      · rintro (hzp | ⟨⟨hzT, _⟩, hzl⟩)
-        · rw [hzp]; exact ⟨hpT, left_mem_affineSpan_pair ℝ p z1⟩
+      · rintro (hza | ⟨⟨hzT, _⟩, hzl⟩)
+        · rw [hza]; exact ⟨haT, left_mem_affineSpan_pair ℝ a z1⟩
         · exact ⟨hzT, hzl⟩
-    have hp_not : p ∉ T'.filter (fun z => z ∈ line[ℝ, p, z1]) := by
-      simp [T', hpL]
-    rw [h2, h3, Finset.card_insert_of_notMem hp_not]
+    have ha_not : a ∉ T'.filter (fun z => z ∈ line[ℝ, a, z1]) := by
+      simp [T', haL]
+    rw [h2, h3, Finset.card_insert_of_notMem ha_not]
+  have hfiber_card0 : ∀ {z1 : ℝ²}, z1 ∈ T' →
+      (S.filter (fun y => y.ofLp 0 = (φ z1).ofLp 0)).card + 1 =
+        (T.filter (fun z => z ∈ line[ℝ, p, z1])).card :=
+    fun hz1 => hfiber_card_gen (0 : Fin 2) p 0 hpT hpL hxp hyp (fun z _ => by simp [hφ0]) hz1
   have hfiber_card1 : ∀ {z1 : ℝ²}, z1 ∈ T' →
       (S.filter (fun y => y.ofLp 1 = (φ z1).ofLp 1)).card + 1 =
-        (T.filter (fun z => z ∈ line[ℝ, q, z1])).card := by
-    intro z1 hz1
-    have hz1L : z1 ∉ L := (Finset.mem_filter.mp hz1).2
-    have h1 : S.filter (fun y => y.ofLp 1 = (φ z1).ofLp 1) =
-        (T'.filter (fun z => z ∈ line[ℝ, q, z1])).image φ := by
-      ext w
-      simp only [Finset.mem_filter, Finset.mem_image]
-      constructor
-      · rintro ⟨hwS, hw1⟩
-        obtain ⟨z, hzT, hzL, rfl⟩ := hmemS hwS
-        exact ⟨z, ⟨Finset.mem_filter.mpr ⟨hzT, hzL⟩, (hfiber1 hz1L hzL).mp hw1.symm⟩, rfl⟩
-      · rintro ⟨z, ⟨hzT', hzl⟩, rfl⟩
-        have hzL := (Finset.mem_filter.mp hzT').2
-        exact ⟨Finset.mem_image_of_mem φ hzT', ((hfiber1 hz1L hzL).mpr hzl).symm⟩
-    have h2 : (S.filter (fun y => y.ofLp 1 = (φ z1).ofLp 1)).card =
-        (T'.filter (fun z => z ∈ line[ℝ, q, z1])).card := by
-      rw [h1]
-      exact Finset.card_image_of_injOn fun a ha b hb heq =>
-        hφ_inj (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).2
-          (Finset.mem_filter.mp (Finset.mem_filter.mp hb).1).2 heq
-    have h3 : T.filter (fun z => z ∈ line[ℝ, q, z1]) =
-        insert q (T'.filter (fun z => z ∈ line[ℝ, q, z1])) := by
-      ext z
-      simp only [Finset.mem_filter, Finset.mem_insert, T']
-      constructor
-      · rintro ⟨hzT, hzl⟩
-        by_cases hzL : z ∈ L
-        · exact Or.inl (hL_inter_q hz1L hzL hzl)
-        · exact Or.inr ⟨⟨hzT, hzL⟩, hzl⟩
-      · rintro (hzq | ⟨⟨hzT, _⟩, hzl⟩)
-        · rw [hzq]; exact ⟨hqT, left_mem_affineSpan_pair ℝ q z1⟩
-        · exact ⟨hzT, hzl⟩
-    have hq_not : q ∉ T'.filter (fun z => z ∈ line[ℝ, q, z1]) := by
-      simp [T', hqL]
-    rw [h2, h3, Finset.card_insert_of_notMem hq_not]
+        (T.filter (fun z => z ∈ line[ℝ, q, z1])).card :=
+    fun hz1 => hfiber_card_gen (1 : Fin 2) q 1 hqT hqL hxq hyq (fun z _ => hφ1 z) hz1
   have hfibers : ∀ (i : Fin 2) (t : ℝ), (S.filter (fun x => x.ofLp i = t)).card ≤ 3 := by
     intro i t
     by_cases hne : (S.filter (fun x => x.ofLp i = t)).Nonempty
