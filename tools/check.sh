@@ -7,7 +7,14 @@ FILE="$1"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The verdict path is made absolute now: the script later moves into the formal-conjectures checkout, and a relative
 # path would land the verdict there instead of where the caller looks for it.
-if [ -n "${2:-}" ]; then OUT="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; else OUT=/dev/stdout; fi
+OUT=/dev/stdout
+if [ -n "${2:-}" ]; then
+  OUT_DIR="$(CDPATH= cd -- "$(dirname -- "$2")" && pwd)" || {
+    printf 'check: cannot resolve verdict directory for %s\n' "$2" >&2
+    exit 2
+  }
+  OUT="$OUT_DIR/$(basename -- "$2")"
+fi
 FC="${OMA_FC:-$ROOT/.oma/formal-conjectures}"
 if [[ ${3:-} == --batch-lint-result ]]; then
   # The batch harness mounts its lint result and the same inputs read-only.
