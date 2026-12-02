@@ -1,19 +1,24 @@
 import OMAStatements.S_mo_511493
 
 open OMA.S_mo_511493
+open Finset
+
+private instance (m : ℕ) (H : Subgroup (Equiv.Perm (Fin m))) (α : Type) :
+    MulAction H (Fin m → α) :=
+  { smul := fun σ u r => u (σ.1⁻¹ r), one_smul := fun _ => rfl, mul_smul := fun _ _ _ => rfl }
 
 /-! ### Part 1a: Weir's iterated wreath product $P_j \le S_{p^j}$ -/
 
 private lemma padicValNat_pow_factorial (p : ℕ) [hp : Fact p.Prime] (j : ℕ) :
-    padicValNat p (p ^ j).factorial = ∑ t ∈ Finset.range j, p ^ t := by
+    padicValNat p (p ^ j).factorial = ∑ t ∈ range j, p ^ t := by
   induction j with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ', padicValNat_factorial_mul, ih, Finset.sum_range_succ]
+    rw [pow_succ', padicValNat_factorial_mul, ih, sum_range_succ]
 
 private lemma one_add_mul_sum_pow (p j : ℕ) :
-    1 + p * (∑ t ∈ Finset.range j, p ^ t) = ∑ t ∈ Finset.range (j + 1), p ^ t := by
-  rw [Finset.sum_range_succ', Finset.mul_sum]
+    1 + p * (∑ t ∈ range j, p ^ t) = ∑ t ∈ range (j + 1), p ^ t := by
+  rw [sum_range_succ', mul_sum]
   simp only [pow_zero, pow_succ', add_comm]
 
 private lemma wreathPerm_apply (p j : ℕ) [NeZero p] (c : Fin p)
@@ -56,11 +61,11 @@ private lemma weirSylow_card (p : ℕ) [hp : Fact p.Prime] [NeZero p] (j : ℕ) 
   rw [padicValNat_pow_factorial]
   induction j with
   | zero =>
-    simp only [weirSylow, Finset.range_zero, Finset.sum_empty, pow_zero]
+    simp only [weirSylow, range_zero, sum_empty, pow_zero]
     exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
   | succ j ih =>
     rw [← Nat.card_congr (weirSylowSuccEquiv p j), Nat.card_prod, Nat.card_fun,
-      Nat.card_eq_fintype_card, Fintype.card_fin, ih, ← pow_mul, mul_comm (∑ t ∈ Finset.range j, p ^ t),
+      Nat.card_eq_fintype_card, Fintype.card_fin, ih, ← pow_mul, mul_comm (∑ t ∈ range j, p ^ t),
       ← pow_succ', add_comm _ 1, one_add_mul_sum_pow]
 
 private lemma weirSylow_pretransitive (p : ℕ) [Fact p.Prime] [NeZero p] (j : ℕ) :
@@ -88,13 +93,6 @@ private lemma weirSylow_pretransitive (p : ℕ) [Fact p.Prime] [NeZero p] (j : �
 private lemma weirSylow_orbit_dvd (p : ℕ) [hp : Fact p.Prime] [NeZero p] (j : ℕ)
     (α : Type) (w : Fin (p ^ j) → α) (hnc : ∃ x y, w x ≠ w y) :
     p ∣ Nat.card {u : Fin (p ^ j) → α | ∃ σ : weirSylow p j, u = w ∘ σ.1} := by
-  let _ : MulAction (weirSylow p j) (Fin (p ^ j) → α) :=
-    { smul := fun σ u r => u ((σ.1⁻¹ : Equiv.Perm (Fin (p ^ j))) r)
-      one_smul := fun u => by
-        ext r; change u ((1 : Equiv.Perm (Fin (p ^ j)))⁻¹ r) = u r; simp
-      mul_smul := fun σ₁ σ₂ u => by
-        ext r; change u ((σ₁.1 * σ₂.1)⁻¹ r) = u (σ₂.1⁻¹ (σ₁.1⁻¹ r))
-        simp [mul_inv_rev, Equiv.Perm.mul_apply] }
   have horb_eq : {u : Fin (p ^ j) → α | ∃ σ : weirSylow p j, u = w ∘ σ.1} =
       (MulAction.orbit (weirSylow p j) w : Set (Fin (p ^ j) → α)) := by
     ext u
@@ -171,9 +169,9 @@ private lemma padicValNat_basePVal (p : ℕ) [hp : Fact p.Prime] :
     have hbase : basePVal p (k + 1) a = p * basePVal p k a' + a 0 := by
       unfold basePVal
       rw [Fin.sum_univ_succ (f := fun i : Fin (k + 2) => a i * p ^ (i : ℕ)),
-        Fin.val_zero, pow_zero, mul_one, add_comm, Finset.mul_sum]
+        Fin.val_zero, pow_zero, mul_one, add_comm, mul_sum]
       congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine sum_congr rfl fun i _ => ?_
       dsimp only [a']
       rw [Fin.val_succ, pow_succ']
       ring
@@ -181,8 +179,8 @@ private lemma padicValNat_basePVal (p : ℕ) [hp : Fact p.Prime] :
     rw [Fin.sum_univ_succ (f := fun i : Fin (k + 2) => a i * padicValNat p (p ^ (i : ℕ)).factorial)]
     simp only [Fin.val_zero, pow_zero, Nat.factorial_one, padicValNat_one_right, mul_zero, zero_add]
     unfold basePVal
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
     dsimp only [a']
     rw [Fin.val_succ, pow_succ', padicValNat_factorial_mul, mul_add]
 
@@ -229,8 +227,8 @@ private lemma part_1b :
   intro p _ _ k a ha
   refine ⟨?_, ⟨(weirSylowNMulEquiv p k a).symm⟩⟩
   rw [← Nat.card_congr (weirSylowNMulEquiv p k a).toEquiv, Nat.card_pi, padicValNat_basePVal p k a ha]
-  rw [← Finset.prod_pow_eq_pow_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [← prod_pow_eq_pow_sum]
+  refine prod_congr rfl fun i _ => ?_
   rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin (a i)), Fintype.card_fin,
     weirSylow_card, ← pow_mul, mul_comm]
 
@@ -258,9 +256,9 @@ private lemma pureTensor_add {K : Type*} [CommRing K] {m : ℕ} (v w : Fin 2 →
     intro r; simp
   simp_rw [hterm]
   rw [Fintype.prod_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  refine sum_congr rfl fun c _ => ?_
   dsimp only [pureTensor]
-  refine Finset.prod_congr rfl fun r _ => ?_
+  refine prod_congr rfl fun r _ => ?_
   cases c r <;> rfl
 
 private lemma slAct_pureTensor {K : Type*} [CommRing K] {m : ℕ}
@@ -269,8 +267,8 @@ private lemma slAct_pureTensor {K : Type*} [CommRing K] {m : ℕ}
   ext w
   dsimp only [slAct, LinearMap.coe_mk, AddHom.coe_mk, pureTensor, Matrix.mulVec, dotProduct]
   rw [Fintype.prod_sum]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [← Finset.prod_mul_distrib]
+  refine sum_congr rfl fun u _ => ?_
+  rw [← prod_mul_distrib]
 
 private lemma part_2 :
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (K : Type) [CommRing K] [CharP K p] (i : ℕ),
@@ -295,11 +293,11 @@ private lemma part_2 :
       intro h
       have := congrFun h ⟨0, pow_pos hp.out.pos i⟩
       simp [cTrue, cFalse] at this
-    let S : Finset (Fin (p ^ i) → Bool) := Finset.univ.filter (fun c => ∃ x y, c x ≠ c y)
-    have hsplit : (Finset.univ : Finset (Fin (p ^ i) → Bool)) =
+    let S : Finset (Fin (p ^ i) → Bool) := univ.filter (fun c => ∃ x y, c x ≠ c y)
+    have hsplit : (univ : Finset (Fin (p ^ i) → Bool)) =
         insert cTrue (insert cFalse S) := by
       ext c
-      simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_filter, true_and, true_iff, S]
+      simp only [mem_univ, mem_insert, mem_filter, true_and, true_iff, S]
       by_cases ht : c = cTrue
       · exact Or.inl ht
       · by_cases hf : c = cFalse
@@ -323,15 +321,15 @@ private lemma part_2 :
           obtain ⟨y, hy⟩ := h2
           exact ⟨x, y, by simp [hx, hy]⟩
     have ht_not : cTrue ∉ insert cFalse S := by
-      simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and, S]
+      simp only [mem_insert, mem_filter, mem_univ, true_and, S]
       rintro (h | ⟨x, y, hxy⟩)
       · exact hne_tf h
       · exact hxy rfl
     have hf_not : cFalse ∉ S := by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, S]
+      simp only [mem_filter, mem_univ, true_and, S]
       rintro ⟨x, y, hxy⟩
       exact hxy rfl
-    rw [hsplit, Finset.sum_insert ht_not, Finset.sum_insert hf_not]
+    rw [hsplit, sum_insert ht_not, sum_insert hf_not]
     have hterm_t : (Submodule.mkQ (coinvRel K (p ^ i) (weirSylow p i)))
         (pureTensor (fun r => if cTrue r then v else w)) =
         Submodule.Quotient.mk (pureTensor (fun _ => v)) := rfl
@@ -343,27 +341,20 @@ private lemma part_2 :
         (Submodule.mkQ (coinvRel K (p ^ i) (weirSylow p i)))
           (pureTensor (fun r => if c r then v else w)) = 0 by
       rw [hS_zero, add_zero]
-    let _ : MulAction (weirSylow p i) (Fin (p ^ i) → Bool) :=
-      { smul := fun σ c r => c ((σ.1⁻¹ : Equiv.Perm (Fin (p ^ i))) r)
-        one_smul := fun c => by
-          ext r; change c ((1 : Equiv.Perm (Fin (p ^ i)))⁻¹ r) = c r; simp
-        mul_smul := fun σ₁ σ₂ c => by
-          ext r; change c ((σ₁.1 * σ₂.1)⁻¹ r) = c (σ₂.1⁻¹ (σ₁.1⁻¹ r))
-          simp [mul_inv_rev, Equiv.Perm.mul_apply] }
     classical
     let q : (Fin (p ^ i) → Bool) → Quotient (MulAction.orbitRel (weirSylow p i) (Fin (p ^ i) → Bool)) :=
       Quotient.mk (MulAction.orbitRel (weirSylow p i) (Fin (p ^ i) → Bool))
-    rw [← Finset.sum_fiberwise_of_maps_to (g := q) (t := S.image q)
-      (fun c hc => Finset.mem_image_of_mem q hc)]
-    refine Finset.sum_eq_zero fun orb horb => ?_
-    obtain ⟨c₀, hc₀S, rfl⟩ := Finset.mem_image.mp horb
-    have hnc : ∃ x y, c₀ x ≠ c₀ y := (Finset.mem_filter.mp hc₀S).2
+    rw [← sum_fiberwise_of_maps_to (g := q) (t := S.image q)
+      (fun c hc => mem_image_of_mem q hc)]
+    refine sum_eq_zero fun orb horb => ?_
+    obtain ⟨c₀, hc₀S, rfl⟩ := mem_image.mp horb
+    have hnc : ∃ x y, c₀ x ≠ c₀ y := (mem_filter.mp hc₀S).2
     have hconst : ∀ c ∈ S.filter (fun c => q c = q c₀),
         (Submodule.mkQ (coinvRel K (p ^ i) (weirSylow p i)))
           (pureTensor (fun r => if c r then v else w)) =
           Submodule.Quotient.mk (pureTensor (fun r => if c₀ r then v else w)) := by
       intro c hc
-      have hq : q c = q c₀ := (Finset.mem_filter.mp hc).2
+      have hq : q c = q c₀ := (mem_filter.mp hc).2
       have hrel : c ∈ MulAction.orbit (weirSylow p i) c₀ := Quotient.exact hq
       obtain ⟨σ, hσ⟩ := hrel
       let τ : weirSylow p i := σ⁻¹
@@ -379,14 +370,14 @@ private lemma part_2 :
       change (Submodule.Quotient.mk (pureTensor (fun r => if c r then v else w)) :
           Coinv K (p ^ i) (weirSylow p i)) = _
       rw [← mk_permAct_eq τ, hpt]
-    rw [Finset.sum_congr rfl hconst, Finset.sum_const]
+    rw [sum_congr rfl hconst, sum_const]
     have hcard_eq : (S.filter (fun c => q c = q c₀)).card =
         Nat.card {u : Fin (p ^ i) → Bool | ∃ σ : weirSylow p i, u = c₀ ∘ σ.1} := by
       have hset : (S.filter (fun c => q c = q c₀) : Set (Fin (p ^ i) → Bool)) =
           {u : Fin (p ^ i) → Bool | ∃ σ : weirSylow p i, u = c₀ ∘ σ.1} := by
         ext c
-        simp only [Finset.coe_filter, Set.mem_ofPred_eq, S, Finset.mem_filter,
-          Finset.mem_univ, true_and]
+        simp only [coe_filter, Set.mem_ofPred_eq, S, mem_filter,
+          mem_univ, true_and]
         constructor
         · rintro ⟨_, hq⟩
           obtain ⟨σ, hσ⟩ := Quotient.exact hq
@@ -409,7 +400,7 @@ private lemma part_2 :
     have hsmul : pureTensor (fun _ : Fin (p ^ i) => c • v) =
         (c ^ (p ^ i)) • pureTensor (fun _ : Fin (p ^ i) => v) := by
       ext w
-      simp [pureTensor, Finset.prod_mul_distrib]
+      simp [pureTensor, prod_mul_distrib]
     rw [hsmul]
     exact (Submodule.mkQ (coinvRel K (p ^ i) (weirSylow p i))).map_smul _ _
   · -- SL_2(K)-equivariance
@@ -430,8 +421,8 @@ private lemma symMap_pureTensor {K : Type*} [CommRing K] {m : ℕ}
     intro r; rw [Fin.sum_univ_two]
   simp_rw [hsum]
   rw [Fintype.prod_sum (fun (r : Fin m) (j : Fin 2) => v r j • (MvPolynomial.X j : MvPolynomial (Fin 2) K))]
-  refine Finset.sum_congr rfl fun w _ => ?_
-  simp only [Algebra.smul_def, Finset.prod_mul_distrib, map_prod]
+  refine sum_congr rfl fun w _ => ?_
+  simp only [Algebra.smul_def, prod_mul_distrib, map_prod]
 
 private lemma baseP_digits_injective (p : ℕ) (hp : 1 < p) :
     ∀ (k : ℕ) (d₁ d₂ : Fin (k + 1) → ℕ),
@@ -451,9 +442,9 @@ private lemma baseP_digits_injective (p : ℕ) (hp : 1 < p) :
         ∑ i : Fin (k + 2), d i * p ^ (i : ℕ) =
           d 0 + p * ∑ i : Fin (k + 1), d i.succ * p ^ (i : ℕ) := by
       intro d
-      rw [Fin.sum_univ_succ, Fin.val_zero, pow_zero, mul_one, Finset.mul_sum]
+      rw [Fin.sum_univ_succ, Fin.val_zero, pow_zero, mul_one, mul_sum]
       congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine sum_congr rfl fun i _ => ?_
       rw [Fin.val_succ, pow_succ']
       ring
     rw [hsplit d₁, hsplit d₂] at h
@@ -498,8 +489,8 @@ private lemma steinbergBasisPoly_eq_monomial (p k : ℕ) (a : Fin (k + 1) → �
     induction s using Finset.induction_on with
     | empty => simp [MvPolynomial.monomial_zero']
     | insert x s hx ih =>
-      rw [Finset.prod_insert hx, Finset.sum_insert hx, ih, MvPolynomial.monomial_mul, mul_one]
-  rw [hprod, Finset.sum_add_distrib]
+      rw [prod_insert hx, sum_insert hx, ih, MvPolynomial.monomial_mul, mul_one]
+  rw [hprod, sum_add_distrib]
   refine congrArg (fun d => MvPolynomial.monomial d (1 : K)) ?_
   ext j
   fin_cases j <;> simp
@@ -513,27 +504,26 @@ private lemma linear_comb_binary_pow {R : Type*} [CommRing R] {K : Type*} [CommR
     exact ⟨fun _ => 1, by simp⟩
   | succ m ih =>
     obtain ⟨c, hc⟩ := ih
-    rw [pow_succ, hc, mul_add, Finset.sum_mul, Finset.sum_mul]
+    rw [pow_succ, hc, mul_add, sum_mul, sum_mul]
     let c₁ : Fin (m + 2) → K := fun r =>
       if h : (r : ℕ) = 0 then 0 else c ⟨(r : ℕ) - 1, by omega⟩ * α
     let c₂ : Fin (m + 2) → K := fun r =>
       if h : (r : ℕ) < m + 1 then c ⟨r, h⟩ * β else 0
     refine ⟨fun r => c₁ r + c₂ r, ?_⟩
-    simp_rw [add_smul, Finset.sum_add_distrib]
+    simp_rw [add_smul, sum_add_distrib]
     congr 1
     · symm
       rw [Fin.sum_univ_succ]
       simp only [c₁, Fin.val_zero, ↓reduceDIte, zero_smul, zero_add]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine sum_congr rfl fun r _ => ?_
       simp only [Fin.val_succ, Nat.succ_ne_zero, ↓reduceDIte, Nat.add_sub_cancel, Fin.eta]
       rw [smul_mul_smul_comm, mul_right_comm (A ^ (r : ℕ)), ← pow_succ, Nat.add_sub_add_right]
     · symm
       rw [Fin.sum_univ_castSucc]
       simp only [c₂, Fin.val_last, lt_self_iff_false, ↓reduceDIte, zero_smul, add_zero]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine sum_congr rfl fun r _ => ?_
       simp only [Fin.val_castSucc, r.isLt, ↓reduceDIte, Fin.eta]
       rw [smul_mul_smul_comm, mul_assoc (A ^ (r : ℕ)), ← pow_succ]
-      have hr : (r : ℕ) ≤ m := Nat.lt_succ_iff.mp r.isLt
       have hexp : m + 1 - (r : ℕ) = m - (r : ℕ) + 1 := by omega
       rw [hexp]
 
@@ -549,8 +539,8 @@ private lemma linear_comb_binary_mul {R : Type*} [CommRing R] {K : Type*} [CommR
     ∑ r : Fin (m₁ + 1), ∑ s : Fin (m₂ + 1),
       if (r : ℕ) + (s : ℕ) = (t : ℕ) then c₁ r * c₂ s else 0
   refine ⟨c, ?_⟩
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum, smul_mul_smul_comm]
+  rw [sum_mul]
+  simp_rw [mul_sum, smul_mul_smul_comm]
   have hterm : ∀ (r : Fin (m₁ + 1)) (s : Fin (m₂ + 1)),
       (c₁ r * c₂ s) • ((A ^ (r : ℕ) * B ^ (m₁ - (r : ℕ))) * (A ^ (s : ℕ) * B ^ (m₂ - (s : ℕ)))) =
         ∑ t : Fin (m₁ + m₂ + 1),
@@ -558,11 +548,9 @@ private lemma linear_comb_binary_mul {R : Type*} [CommRing R] {K : Type*} [CommR
             (A ^ (t : ℕ) * B ^ (m₁ + m₂ - (t : ℕ))) := by
     intro r s
     let t₀ : Fin (m₁ + m₂ + 1) := ⟨(r : ℕ) + (s : ℕ), by omega⟩
-    rw [Finset.sum_eq_single t₀]
+    rw [sum_eq_single t₀]
     · simp only [t₀, ↓reduceIte]
       congr 1
-      have hr : (r : ℕ) ≤ m₁ := Nat.lt_succ_iff.mp r.isLt
-      have hs : (s : ℕ) ≤ m₂ := Nat.lt_succ_iff.mp s.isLt
       have hexp : m₁ - (r : ℕ) + (m₂ - (s : ℕ)) = m₁ + m₂ - ((r : ℕ) + (s : ℕ)) := by omega
       calc (A ^ (r : ℕ) * B ^ (m₁ - (r : ℕ))) * (A ^ (s : ℕ) * B ^ (m₂ - (s : ℕ)))
           = (A ^ (r : ℕ) * A ^ (s : ℕ)) * (B ^ (m₁ - (r : ℕ)) * B ^ (m₂ - (s : ℕ))) := by ring
@@ -571,17 +559,17 @@ private lemma linear_comb_binary_mul {R : Type*} [CommRing R] {K : Type*} [CommR
     · intro t _ ht
       have hne : (r : ℕ) + (s : ℕ) ≠ (t : ℕ) := fun h => ht (Fin.ext h.symm)
       simp [hne]
-    · intro h; exact absurd (Finset.mem_univ t₀) h
+    · intro h; exact absurd (mem_univ t₀) h
   simp_rw [hterm]
   conv_lhs =>
     arg 2; ext r
-    rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun t _ => ?_
+    rw [sum_comm]
+  rw [sum_comm]
+  refine sum_congr rfl fun t _ => ?_
   dsimp only [c]
-  rw [Finset.sum_smul]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [Finset.sum_smul]
+  rw [sum_smul]
+  refine sum_congr rfl fun r _ => ?_
+  rw [sum_smul]
 
 private lemma part_3 :
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (K : Type) [Field K] [CharP K p]
@@ -607,18 +595,18 @@ private lemma part_3 :
           ∑ e : (i : Fin (k + 1)) → Fin (a i + 1),
             c e • (Submodule.Quotient.mk (pureTensor (basisVec e)) :
               Coinv K (basePVal p k a) (weirSylowN p k a))
-        map_add' := fun c₁ c₂ => by simp [add_smul, Finset.sum_add_distrib]
-        map_smul' := fun r c => by simp [mul_smul, Finset.smul_sum] }
+        map_add' := fun c₁ c₂ => by simp [add_smul, sum_add_distrib]
+        map_smul' := fun r c => by simp [mul_smul, smul_sum] }
     refine ⟨lift, ?_⟩
     refine LinearMap.ext fun c => ?_
     simp only [LinearMap.comp_apply, lift, LinearMap.coe_mk, AddHom.coe_mk, map_sum, map_smul,
       steinbergMap, coinvSymMap, Submodule.liftQ_apply]
-    refine Finset.sum_congr rfl fun e _ => ?_
+    refine sum_congr rfl fun e _ => ?_
     congr 1
     rw [symMap_pureTensor]
     rw [← Fintype.prod_equiv (blockEquiv p k a) _ _ (fun y => rfl)]
     rw [Fintype.prod_sigma]
-    refine Finset.prod_congr rfl fun i _ => ?_
+    refine prod_congr rfl fun i _ => ?_
     rw [Fintype.prod_prod_type]
     have hinner : ∀ r : Fin (a i),
         (∏ _s : Fin (p ^ (i : ℕ)),
@@ -636,38 +624,33 @@ private lemma part_3 :
         dsimp only [basisVec]
         rw [Equiv.symm_apply_apply]
         split_ifs <;> simp
-      simp_rw [hpt, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      simp_rw [hpt, prod_const, card_univ, Fintype.card_fin]
       split_ifs <;> rfl
     simp_rw [hinner]
-    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const]
-    have hcard1 : (Finset.univ.filter fun r : Fin (a i) => (r : ℕ) < (e i : ℕ)).card = (e i : ℕ) := by
-      have he : (e i : ℕ) ≤ a i := Nat.lt_succ_iff.mp (e i).isLt
-      have hbij : (Finset.univ.filter fun r : Fin (a i) => (r : ℕ) < (e i : ℕ)).card =
-          Fintype.card (Fin (e i : ℕ)) := by
-        refine Finset.card_bij (fun r hr => ⟨r.1, (Finset.mem_filter.mp hr).2⟩) ?_ ?_ ?_
-        · intro _ _; exact Finset.mem_univ _
-        · intro r₁ _ r₂ _ h; exact Fin.ext (Fin.mk.inj h)
-        · intro s _
-          exact ⟨⟨s.1, lt_of_lt_of_le s.2 he⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.2⟩, rfl⟩
-      rw [hbij, Fintype.card_fin]
-    have hcard2 : (Finset.univ.filter fun r : Fin (a i) => ¬ (r : ℕ) < (e i : ℕ)).card =
+    rw [prod_ite, prod_const, prod_const]
+    have hcard1 : (univ.filter fun r : Fin (a i) => (r : ℕ) < (e i : ℕ)).card = (e i : ℕ) := by
+      rcases lt_or_ge (e i : ℕ) (a i) with h | h
+      · rw [show (univ.filter fun r : Fin (a i) => (r : ℕ) < (e i : ℕ)) =
+            Iio ⟨(e i : ℕ), h⟩ by ext r; simp [Fin.lt_def]]
+        simp
+      · rw [show (univ.filter fun r : Fin (a i) => (r : ℕ) < (e i : ℕ)) = univ by
+          ext r
+          simp only [mem_filter, mem_univ, true_and]
+          exact ⟨fun _ => trivial, fun _ => Nat.lt_of_lt_of_le r.isLt h⟩]
+        simp
+        omega
+    have hcard2 : (univ.filter fun r : Fin (a i) => ¬ (r : ℕ) < (e i : ℕ)).card =
         a i - (e i : ℕ) := by
-      have he : (e i : ℕ) ≤ a i := Nat.lt_succ_iff.mp (e i).isLt
-      have hbij : (Finset.univ.filter fun r : Fin (a i) => ¬ (r : ℕ) < (e i : ℕ)).card =
-          Fintype.card (Fin (a i - (e i : ℕ))) := by
-        refine Finset.card_bij (fun r hr => ⟨r.1 - (e i : ℕ), by
-          have := (Finset.mem_filter.mp hr).2; have := r.isLt; omega⟩) ?_ ?_ ?_
-        · intro _ _; exact Finset.mem_univ _
-        · intro r₁ hr₁ r₂ hr₂ h
-          have h1 := (Finset.mem_filter.mp hr₁).2
-          have h2 := (Finset.mem_filter.mp hr₂).2
-          have hv := Fin.mk.inj h
-          exact Fin.ext (by omega)
-        · intro s _
-          refine ⟨⟨s.1 + (e i : ℕ), by have := s.isLt; omega⟩,
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩,
-            Fin.ext (by simp)⟩
-      rw [hbij, Fintype.card_fin]
+      rcases lt_or_ge (e i : ℕ) (a i) with h | h
+      · rw [show (univ.filter fun r : Fin (a i) => ¬ (r : ℕ) < (e i : ℕ)) =
+            Ici ⟨(e i : ℕ), h⟩ by ext r; simp [Fin.le_def]]
+        simp
+      · rw [show (univ.filter fun r : Fin (a i) => ¬ (r : ℕ) < (e i : ℕ)) = ∅ by
+          ext r
+          simp only [mem_filter, mem_univ, true_and]
+          exact ⟨fun hlt => absurd (Nat.lt_of_lt_of_le r.isLt h) hlt, fun hh => by simp at hh⟩]
+        simp
+        omega
     rw [hcard1, hcard2]
   -- 2. Injectivity of steinbergMap
   have hinj : Function.Injective (steinbergMap p k a K) := by
@@ -682,7 +665,7 @@ private lemma part_3 :
     simp only [steinbergMap, LinearMap.coe_mk, AddHom.coe_mk, MvPolynomial.coeff_sum,
       MvPolynomial.coeff_smul, smul_eq_mul, steinbergBasisPoly_eq_monomial,
       MvPolynomial.coeff_monomial, MvPolynomial.coeff_zero] at hcoeff
-    rw [Finset.sum_eq_single e₀] at hcoeff
+    rw [sum_eq_single e₀] at hcoeff
     · simpa [deg] using hcoeff
     · intro e _ hene
       have hdeg_ne : deg e ≠ deg e₀ := by
@@ -699,7 +682,7 @@ private lemma part_3 :
           Finsupp.single (1 : Fin 2) (∑ i : Fin (k + 1), (a i - (e i : ℕ)) * p ^ (i : ℕ))) ≠ deg e₀ :=
         hdeg_ne
       simp [hne']
-    · intro hmem; exact absurd (Finset.mem_univ e₀) hmem
+    · intro hmem; exact absurd (mem_univ e₀) hmem
   -- 3. SL_2(K)-invariance of LinearMap.range (steinbergMap p k a K)
   have hinv : ∀ (g : Matrix.SpecialLinearGroup (Fin 2) K) (x : MvPolynomial (Fin 2) K),
       x ∈ LinearMap.range (steinbergMap p k a K) →
@@ -719,17 +702,13 @@ private lemma part_3 :
                 (MvPolynomial.X 1 ^ (p ^ (i : ℕ))) ^ (a i - (r : ℕ))) := by
       intro i
       rw [map_mul, map_pow, map_pow, map_pow, map_pow]
-      have hX0 : slPolyAct g (MvPolynomial.X (0 : Fin 2)) ^ (p ^ (i : ℕ)) =
-          (g.1 0 0 ^ (p ^ (i : ℕ))) • (MvPolynomial.X (0 : Fin 2) ^ (p ^ (i : ℕ))) +
-            (g.1 1 0 ^ (p ^ (i : ℕ))) • (MvPolynomial.X (1 : Fin 2) ^ (p ^ (i : ℕ))) := by
+      have hX : ∀ j : Fin 2, slPolyAct g (MvPolynomial.X j) ^ (p ^ (i : ℕ)) =
+          (g.1 0 j ^ (p ^ (i : ℕ))) • (MvPolynomial.X (0 : Fin 2) ^ (p ^ (i : ℕ))) +
+            (g.1 1 j ^ (p ^ (i : ℕ))) • (MvPolynomial.X (1 : Fin 2) ^ (p ^ (i : ℕ))) := by
+        intro j
         simp only [slPolyAct, MvPolynomial.aeval_X, Fin.sum_univ_two]
         rw [add_pow_char_pow, smul_pow, smul_pow]
-      have hX1 : slPolyAct g (MvPolynomial.X (1 : Fin 2)) ^ (p ^ (i : ℕ)) =
-          (g.1 0 1 ^ (p ^ (i : ℕ))) • (MvPolynomial.X (0 : Fin 2) ^ (p ^ (i : ℕ))) +
-            (g.1 1 1 ^ (p ^ (i : ℕ))) • (MvPolynomial.X (1 : Fin 2) ^ (p ^ (i : ℕ))) := by
-        simp only [slPolyAct, MvPolynomial.aeval_X, Fin.sum_univ_two]
-        rw [add_pow_char_pow, smul_pow, smul_pow]
-      rw [hX0, hX1]
+      rw [hX 0, hX 1]
       let A : MvPolynomial (Fin 2) K := MvPolynomial.X (0 : Fin 2) ^ (p ^ (i : ℕ))
       let B : MvPolynomial (Fin 2) K := MvPolynomial.X (1 : Fin 2) ^ (p ^ (i : ℕ))
       obtain ⟨c₁, hc₁⟩ := linear_comb_binary_pow A B
@@ -751,8 +730,8 @@ private lemma part_3 :
     refine ⟨fun e' => ∏ i : Fin (k + 1), coeff i (e' i), ?_⟩
     change (∑ e' : (i : Fin (k + 1)) → Fin (a i + 1),
         (∏ i : Fin (k + 1), coeff i (e' i)) • steinbergBasisPoly p k a K e') = _
-    refine Finset.sum_congr rfl fun e' _ => ?_
-    simp only [steinbergBasisPoly, Algebra.smul_def, Finset.prod_mul_distrib, map_prod]
+    refine sum_congr rfl fun e' _ => ?_
+    simp only [steinbergBasisPoly, Algebra.smul_def, prod_mul_distrib, map_prod]
   -- 4. Dimension of the image
   have hdim : Module.finrank K (LinearMap.range (steinbergMap p k a K)) =
       ∏ i : Fin (k + 1), (a i + 1) := by
