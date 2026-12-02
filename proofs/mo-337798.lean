@@ -170,6 +170,193 @@ private theorem compressed_count {d L : ℕ} (u : Kˣ) :
 
 end GrassmannianShift
 
+/-! Identification of the ordinary Grassmannian shift's divisor powers
+with the interleaved linear map used in the submitted formula. -/
+
+namespace GrassmannianShift
+
+/-- Move the first entry to the end, applying g at the wrap. -/
+def rotateRow {A : Type*} {m : ℕ} (g : A → A) (v : Fin (m+1) → A) : Fin (m+1) → A :=
+  Fin.snoc (Fin.tail v) (g (v 0))
+
+private theorem read_iterate {A : Type*} {m : ℕ} (g : A → A) (i : Fin (m+1)) :
+    ∀ v : Fin (m+1) → A, ((rotateRow g)^[i.val] v) 0 = v i := by
+  induction i using Fin.induction with
+  | zero => intro v; rfl
+  | succ i ih =>
+    intro v
+    change ((rotateRow g)^[i.val+1] v) 0 = v i.succ
+    rw [Function.iterate_succ_apply]
+    exact (ih (rotateRow g v)).trans (by simp [rotateRow, Fin.tail])
+
+theorem rotate_full_turn {A : Type*} {m : ℕ} (g : A → A) (v : Fin (m+1) → A) :
+    (rotateRow g)^[m+1] v = fun i => g (v i) := by
+  have hz (w : Fin (m+1) → A) : ((rotateRow g)^[m+1] w) 0 = g (w 0) := by
+    rw [Function.iterate_succ_apply]
+    change ((rotateRow g)^[(Fin.last m).val] (rotateRow g w)) 0 = _
+    rw [read_iterate]
+    simp [rotateRow]
+  funext i
+  rw [← read_iterate g i ((rotateRow g)^[m+1] v),
+    ← Function.iterate_add_apply, Nat.add_comm (i : ℕ) (m+1), Function.iterate_add_apply, hz, read_iterate]
+
+/-- Under the coordinate ordering j*(m+1)+r, advance r first, then j.
+The inner wrap multiplies by u when both coordinates wrap. -/
+def interleavedStep {K : Type*} [Field K] (m L : ℕ) (u : Kˣ) :
+    (Fin (m+1) → Fin (L+1) → K) → (Fin (m+1) → Fin (L+1) → K) :=
+  rotateRow (rotateRow (fun a => (u : K) * a))
+
+theorem divisor_power_eq_board_shift {K : Type*} [Field K] (m L : ℕ) (u : Kˣ)
+    (v : Fin (m+1) → Fin (L+1) → K) :
+    (interleavedStep m L u)^[m+1] v = OMA.S_mo_337798.shift K (m+1) L u v :=
+  rotate_full_turn _ v
+
+theorem ambient_power_is_scalar {K : Type*} [Field K] (m L : ℕ) (u : Kˣ)
+    (v : Fin (m+1) → Fin (L+1) → K) :
+    (interleavedStep m L u)^[(m+1)*(L+1)] v = (u : K) • v := by
+  rw [Function.iterate_mul]
+  have h (s : ℕ) : ∀ w : Fin (m+1) → Fin (L+1) → K,
+      ((interleavedStep m L u)^[m+1])^[s] w =
+        fun r => (rotateRow (fun a => (u : K) * a))^[s] (w r) := by
+    induction s with
+    | zero => intro w; rfl
+    | succ s ih =>
+      intro w
+      rw [Function.iterate_succ_apply, ih]
+      funext r
+      rw [divisor_power_eq_board_shift, Function.iterate_succ_apply]
+      rfl
+  rw [h]
+  funext r
+  exact rotate_full_turn _ _
+
+end GrassmannianShift
+
+/-! Divisor inversion for the orbit multiplicities in the Grassmannian shift
+problem. This part only uses the finite self-map induced on the planes. -/
+
+open Function
+open scoped BigOperators Classical
+
+namespace GrassmannianShift
+
+variable {α : Type*} [Fintype α] (f : α → α)
+
+noncomputable def periodicPointsAt (d : ℕ) : Finset α := by
+  classical exact Finset.univ.filter (IsPeriodicPt f d)
+
+noncomputable def leastPeriodPoints (d : ℕ) : Finset α := by
+  classical exact Finset.univ.filter (fun x => minimalPeriod f x = d)
+
+/-- Cyclic lists identify all choices of the first point of the same orbit. -/
+noncomputable def orbitsOfLength (d : ℕ) : Finset (Cycle α) := by
+  classical exact (leastPeriodPoints f d).image (periodicOrbit f)
+
+private theorem orbit_fiber_card {d : ℕ} (hd : 0 < d) {x : α}
+    (hx : minimalPeriod f x = d) :
+    ((leastPeriodPoints f d).filter (fun y => periodicOrbit f y = periodicOrbit f x)).card = d := by
+  classical
+  have hp : x ∈ periodicPts f := minimalPeriod_pos_iff_mem_periodicPts.mp (hx ▸ hd)
+  let points := (List.range (minimalPeriod f x)).map fun n => f^[n] x
+  have hcycle : (points : Cycle α) = periodicOrbit f x := rfl
+  have heq : (leastPeriodPoints f d).filter (fun y => periodicOrbit f y = periodicOrbit f x)
+      = points.toFinset := by
+    ext y
+    simp only [leastPeriodPoints, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset]
+    rw [← Cycle.mem_coe_iff, hcycle]
+    constructor
+    · rintro ⟨hy, hxy⟩
+      rw [← hxy]
+      exact self_mem_periodicOrbit (minimalPeriod_pos_iff_mem_periodicPts.mp (hy ▸ hd))
+    · intro hy
+      obtain ⟨n, rfl⟩ := (mem_periodicOrbit_iff hp).mp hy
+      exact ⟨(minimalPeriod_apply_iterate hp n).trans hx, periodicOrbit_apply_iterate_eq hp n⟩
+  have hnodup : points.Nodup := Cycle.nodup_coe_iff.mp (hcycle ▸ nodup_periodicOrbit)
+  rw [heq, List.toFinset_card_of_nodup hnodup]
+  simpa [points] using hx
+
+theorem orbit_count_inversion {d : ℕ} (hd : 0 < d) :
+    ∑ p ∈ d.divisorsAntidiagonal,
+        ArithmeticFunction.moebius p.1 * ((periodicPointsAt f p.2).card : ℤ) =
+      (orbitsOfLength f d).card * (d : ℤ) := by
+  classical
+  have hsum (n : ℕ) (hn : 0 < n) :
+      ∑ i ∈ n.divisors, ((leastPeriodPoints f i).card : ℤ) =
+        ((periodicPointsAt f n).card : ℤ) := by
+    exact_mod_cast (by
+      simpa [leastPeriodPoints, periodicPointsAt, Nat.mem_divisors, hn.ne',
+        isPeriodicPt_iff_minimalPeriod_dvd] using
+        Finset.sum_card_fiberwise_eq_card_filter (Finset.univ : Finset α) n.divisors
+          (minimalPeriod f) :
+      ∑ i ∈ n.divisors, (leastPeriodPoints f i).card = (periodicPointsAt f n).card)
+  have hinv := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq.mp hsum) d hd
+  simp only [Int.cast_id] at hinv
+  rw [hinv]
+  exact_mod_cast (by
+    rw [Finset.card_eq_sum_card_fiberwise (f := periodicOrbit f)
+      (t := orbitsOfLength f d) (fun _ h => Finset.mem_image_of_mem _ h)]
+    apply Finset.sum_const_nat
+    intro c hc
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hc
+    exact orbit_fiber_card f hd (Finset.mem_filter.mp hx).2 :
+    (leastPeriodPoints f d).card = (orbitsOfLength f d).card * d)
+
+end GrassmannianShift
+
+namespace GrassmannianShift
+
+variable {K U V : Type*} [Field K] [AddCommGroup U] [Module K U]
+  [AddCommGroup V] [Module K V]
+
+abbrev Planes (K U V : Type*) [Field K] [AddCommGroup U] [Module K U]
+    [AddCommGroup V] [Module K V] :=
+  {W : Submodule K V // Nonempty (U ≃ₗ[K] W)}
+
+/-- Apply the ambient automorphism to a plane of the specified dimension. -/
+def planeStep (T : V ≃ₗ[K] V) (W : Planes K U V) : Planes K U V :=
+  ⟨W.val.map T.toLinearMap, W.property.map (fun b => b.trans (T.submoduleMap W.val))⟩
+
+private theorem planeStep_iterate (T : V ≃ₗ[K] V) (s : ℕ) (W : Planes K U V) :
+    ((planeStep T)^[s] W).val = W.val.map (T ^ s).toLinearMap := by
+  induction s generalizing W with
+  | zero => simp
+  | succ s ih =>
+    rw [Function.iterate_succ_apply, ih]
+    change (W.val.map T.toLinearMap).map _ = _
+    rw [← Submodule.map_comp, pow_succ]
+    rfl
+
+private theorem periodic_plane_card (T : V ≃ₗ[K] V) [Fintype (Planes K U V)] (s : ℕ) :
+    (periodicPointsAt (planeStep (U := U) T) s).card = Nat.card (FixedPlanes K U V (T^s)) := by
+  classical
+  let e : {W : Planes K U V // Function.IsPeriodicPt (planeStep T) s W}
+      ≃ FixedPlanes K U V (T^s) := {
+    toFun := fun W => ⟨W.val.val, (planeStep_iterate T s W.val).symm.trans
+      (congrArg Subtype.val W.property), W.val.property⟩
+    invFun := fun W => ⟨⟨W.val, W.property.2⟩, Subtype.ext
+      ((planeStep_iterate T s ⟨W.val, W.property.2⟩).trans W.property.1)⟩
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl }
+  rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  congr 1
+  ext w
+  simp [periodicPointsAt]
+
+/-- Counts actual length-d orbits of the induced action, using only frames
+and automorphisms on the model space to evaluate the sum. -/
+theorem plane_orbit_distribution (T : V ≃ₗ[K] V) [Fintype (Planes K U V)]
+    [Finite (U ≃ₗ[K] U)] {d : ℕ} (hd : 0 < d) :
+    ∑ p ∈ d.divisorsAntidiagonal, ArithmeticFunction.moebius p.1 *
+      (Nat.card {z : (U →ₗ[K] V) × (U ≃ₗ[K] U) //
+        Function.Injective z.1 ∧ ∀ x, (T ^ p.2) (z.1 x) = z.1 (z.2 x)} : ℤ) =
+      (orbitsOfLength (planeStep (U := U) T) d).card * (d : ℤ) *
+        Nat.card (U ≃ₗ[K] U) := by
+  classical
+  simp_rw [count_intertwiners, Nat.cast_mul, ← periodic_plane_card, ← mul_assoc]
+  rw [← Finset.sum_mul, orbit_count_inversion _ hd]
+
+end GrassmannianShift
+
 theorem OMA.solution : type_of% @OMA.S_mo_337798.main := by
   intro K _ _ d L k
   exact GrassmannianShift.compressed_count (U := Fin k → K) ((-1 : Kˣ) ^ (k-1))
