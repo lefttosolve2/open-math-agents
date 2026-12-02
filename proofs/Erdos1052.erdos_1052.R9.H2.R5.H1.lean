@@ -1,56 +1,35 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R9_H2_R5
 
-namespace OMA.P_Erdos1052_erdos_1052_R9_H2_R5_H1
+open EuclideanGeometry 
+open scoped BigOperators Classical
 
-
-open scoped BigOperators
-
-theorem h1_91543 :
-    ∀ (S : Finset ℕ) (f : ℕ → ℝ),
-      (∀ p ∈ S, 0 ≤ f p ∧ f p ≤ 1 / 2) →
-      (5 / 4 : ℝ) ≤ ∏ p ∈ S, (1 + f p) →
-      (2 / 9 : ℝ) < ∑ p ∈ S, (f p - (f p) ^ 2 / 3) := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R9_H2_R5.H1 := by
+  unfold OMA.R_Erdos1052_erdos_1052_R9_H2_R5.H1
   intro S f hf hprod
-  have hpoint : ∀ x : ℝ, 0 ≤ x → x ≤ 1 / 2 → 1 + x ≤ Real.exp (x - x ^ 2 / 3) := by
-    intro x hx0 hx1
-    set t : ℝ := x - x ^ 2 / 3
-    have ht0 : 0 ≤ t := by dsimp only [t]; nlinarith
-    have hquad : 1 + x ≤ 1 + t + t ^ 2 / 2 := by
-      have hdiff : (1 + t + t ^ 2 / 2) - (1 + x) = x ^ 2 * (1 / 6 - x / 3 + x ^ 2 / 18) := by
-        dsimp only [t]; ring
-      have hpos : 0 ≤ 1 / 6 - x / 3 + x ^ 2 / 18 := by nlinarith
-      have hmul : 0 ≤ x ^ 2 * (1 / 6 - x / 3 + x ^ 2 / 18) := mul_nonneg (sq_nonneg x) hpos
-      linarith
-    have hexp : 1 + t + t ^ 2 / 2 ≤ Real.exp t := by
-      have h3 := Real.sum_le_exp_of_nonneg ht0 3
-      simp [Finset.sum_range_succ, Nat.factorial] at h3
-      linarith
-    exact hquad.trans hexp
-  have hprod_le : ∏ p ∈ S, (1 + f p) ≤ Real.exp (∑ p ∈ S, (f p - (f p) ^ 2 / 3)) := by
-    rw [Real.exp_sum]
-    refine Finset.prod_le_prod (fun p hp => by linarith [(hf p hp).1]) (fun p hp => ?_)
-    exact hpoint (f p) (hf p hp).1 (hf p hp).2
-  have hexp_lt : Real.exp (2 / 9 : ℝ) < 5 / 4 := by
-    have he : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-    have he2 : Real.exp 2 < (5 / 4 : ℝ) ^ 9 := by
-      have hsq : Real.exp 2 = (Real.exp 1) ^ 2 := by
-        rw [sq, ← Real.exp_add]; norm_num
-      rw [hsq]
-      have hnn : 0 ≤ Real.exp 1 := (Real.exp_pos 1).le
-      nlinarith
-    have hpow9 : (Real.exp (2 / 9 : ℝ)) ^ 9 = Real.exp 2 := by
-      rw [← Real.exp_nat_mul]; norm_num
-    by_contra hge
-    push Not at hge
-    have hpow_ge : (5 / 4 : ℝ) ^ 9 ≤ (Real.exp (2 / 9 : ℝ)) ^ 9 :=
-      pow_le_pow_left₀ (by norm_num) hge 9
+  have key : ∀ x : ℝ, 0 ≤ x → x ≤ 1 / 2 → 1 + x ≤ Real.exp (x - x ^ 2 / 3) := by
+    intro x h0 h1
+    have hy : 0 ≤ x - x ^ 2 / 3 := by nlinarith
+    have hq : 1 + (x - x ^ 2 / 3) + (x - x ^ 2 / 3) ^ 2 / 2 ≤ Real.exp (x - x ^ 2 / 3) := by
+      first
+        | exact Real.quadratic_le_exp_of_nonneg hy
+        | (have := Real.sum_le_exp_of_nonneg hy 3
+           norm_num [Finset.sum_range_succ, Nat.factorial] at this
+           linarith)
+    have hp : x ≤ (x - x ^ 2 / 3) + (x - x ^ 2 / 3) ^ 2 / 2 := by
+      nlinarith [mul_nonneg (sq_nonneg x) (show (0 : ℝ) ≤ 1 / 6 - x / 3 by linarith), sq_nonneg (x ^ 2)]
     linarith
-  have hlt_exp : Real.exp (2 / 9 : ℝ) < Real.exp (∑ p ∈ S, (f p - (f p) ^ 2 / 3)) :=
-    lt_of_lt_of_le hexp_lt (hprod.trans hprod_le)
-  exact Real.exp_lt_exp.mp hlt_exp
-
-
-end OMA.P_Erdos1052_erdos_1052_R9_H2_R5_H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R9_H2_R5.H1 :=
-  OMA.P_Erdos1052_erdos_1052_R9_H2_R5_H1.h1_91543
+  have hprod2 : ∏ p ∈ S, (1 + f p) ≤ ∏ p ∈ S, Real.exp (f p - f p ^ 2 / 3) :=
+    Finset.prod_le_prod (fun p hp => by linarith [(hf p hp).1])
+      (fun p hp => key _ (hf p hp).1 (hf p hp).2)
+  rw [← Real.exp_sum] at hprod2
+  by_contra hcon
+  push_neg at hcon
+  have h1 : Real.exp (∑ p ∈ S, (f p - f p ^ 2 / 3)) ≤ Real.exp (2 / 9) := Real.exp_le_exp.mpr hcon
+  have h2 : Real.exp (2 / 9) < 5 / 4 := by
+    have hb := Real.exp_bound (x := 2 / 9) (by rw [abs_of_nonneg (by norm_num)]; norm_num) (n := 4)
+      (by norm_num)
+    have hb2 := (abs_le.mp hb).2
+    rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2 / 9)] at hb2
+    norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
+    linarith
+  linarith

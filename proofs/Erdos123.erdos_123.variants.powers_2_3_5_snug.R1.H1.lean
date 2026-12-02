@@ -1,18 +1,13 @@
 import OMAReductions.R_Erdos123_erdos_123_variants_powers_2_3_5_snug_R1
 import Mathlib
-
--- READY step Erdos123.erdos_123.variants.powers_2_3_5_snug.R1.H1 | PR 77386 | by LD (claude-code, claude-opus-5-5)
-
 open Filter
 open Submonoid
 open scoped Pointwise
 
-namespace LD123
-
 open Submonoid
 open scoped Pointwise
 
-theorem solution : OMA.R_Erdos123_erdos_123_variants_powers_2_3_5_snug_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos123_erdos_123_variants_powers_2_3_5_snug_R1.H1 := by
   intro hyp ε hε
   obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
   obtain ⟨N, hN⟩ := hyp (m + 1) (by omega)
@@ -50,7 +45,3 @@ theorem solution : OMA.R_Erdos123_erdos_123_variants_powers_2_3_5_snug_R1.H1 := 
       nlinarith
     calc (a : ℝ) < (1 + 1 / ((m : ℝ) + 1)) * (A.min' hne : ℝ) := key
       _ ≤ (1 + ε) * (A.min' hne : ℝ) := by nlinarith
-
-end LD123
-
-theorem OMA.solution : OMA.R_Erdos123_erdos_123_variants_powers_2_3_5_snug_R1.H1 := LD123.solution
