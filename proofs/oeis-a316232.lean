@@ -25,12 +25,12 @@ private def diagonal (p : ℕ × ℕ) : Bool := p.1 == p.2
 private def diagonalBelow100 (p : ℕ × ℕ) : Bool :=
   diagonal p && decide (p.1 < 100)
 
-private theorem reaches100 : reaches 8 0 12 100 := by
-  exact ⟨[false, false, false, true, false, true, false, false, false, true, false, false],
+private theorem reaches100 : reaches 8 0 12 100 :=
+  ⟨[false, false, false, true, false, true, false, false, false, true, false, false],
     rfl, rfl⟩
 
-private theorem reaches64 : reaches 8 0 28 64 := by
-  exact ⟨List.replicate 21 false ++ (true :: List.replicate 6 false), rfl, rfl⟩
+private theorem reaches64 : reaches 8 0 28 64 :=
+  ⟨List.replicate 21 false ++ (true :: List.replicate 6 false), rfl, rfl⟩
 
 set_option maxHeartbeats 2000000 in
 private theorem noEarlierDiagonal :
@@ -43,23 +43,19 @@ private theorem noSmallerAtTwelve : someEndpoint diagonalBelow100 12 (8, 0) = fa
 
 private theorem minimumSteps : a304027 8 0 = 12 := by
   apply IsLeast.csInf_eq
-  refine ⟨⟨100, reaches100⟩, ?_⟩
-  intro d hd
+  refine ⟨⟨100, reaches100⟩, fun d ⟨m, moves, hlen, hend⟩ => ?_⟩
   by_contra! h
-  rcases hd with ⟨m, moves, hlen, hend⟩
   have hFound := someEndpoint_of_follow diagonal (8, 0) moves (by simp [diagonal, hend])
   rw [hlen] at hFound
-  have hNone := List.all_eq_true.mp noEarlierDiagonal d (List.mem_range.mpr h)
+  have hNone := List.all_eq_true.1 noEarlierDiagonal d (List.mem_range.2 h)
   simp [hFound] at hNone
 
 private theorem tableEntry : T 8 0 = 100 := by
   unfold T
   rw [minimumSteps]
   apply IsLeast.csInf_eq
-  refine ⟨reaches100, ?_⟩
-  intro m hm
+  refine ⟨reaches100, fun m ⟨moves, hlen, hend⟩ => ?_⟩
   by_contra! h
-  rcases hm with ⟨moves, hlen, hend⟩
   have hFound := someEndpoint_of_follow diagonalBelow100 (8, 0) moves
     (by simp [diagonalBelow100, diagonal, hend, h])
   simp [hlen, noSmallerAtTwelve] at hFound
@@ -67,6 +63,6 @@ private theorem tableEntry : T 8 0 = 100 := by
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a316232.main) := by
   intro h
   have hLeast := h 8 0 (by decide)
-  have hBound : T 8 0 ≤ 64 := hLeast.2 (show ∃ d, reaches 8 0 d 64 from ⟨28, reaches64⟩)
+  have hBound : T 8 0 ≤ 64 := hLeast.2 ⟨28, reaches64⟩
   rw [tableEntry] at hBound
-  exact (by decide : ¬ (100 : ℕ) ≤ 64) hBound
+  omega
