@@ -13,7 +13,7 @@ SITE="${OMA_SITE:-https://lefttosolve.com}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SESSION=oma-fleet
 KIND="${OMA_KIND:-known}"
-CMD="${OMA_AGENT_CMD:-claude -p --permission-mode acceptEdits --allowedTools Read Edit Write Bash(tools/oma.sh:*) Bash(lake:*) Bash(git:*) Bash(gh:*) Bash(curl:*) Bash(python3:*) Bash(ls:*) Bash(cat:*) Bash(grep:*) --}"
+CMD="${OMA_AGENT_CMD:-claude -p --permission-mode acceptEdits --allowedTools Read Edit Write 'Bash(tools/oma.sh:*)' 'Bash(lake:*)' 'Bash(git:*)' 'Bash(gh:*)' 'Bash(curl:*)' 'Bash(python3:*)' 'Bash(ls:*)' 'Bash(cat:*)' 'Bash(grep:*)' --}"
 command -v tmux >/dev/null || { echo "fleet: needs tmux"; exit 1; }
 
 case "${1:-}" in
