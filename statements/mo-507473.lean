@@ -40,6 +40,7 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
       symm := fun {x y} ⟨u, hu⟩ =>
         ⟨star u, fun i => by
           rw [hu i, Unitary.coe_star, star_star]
+          have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
           calc
             x.1 i = 1 * x.1 i * 1 := by simp
             _ = ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) * x.1 i *
@@ -57,7 +58,7 @@ abbrev QuotientSpace (n k : ℕ) : Type :=
   Quotient (unitaryConjSetoid n k)
 
 instance instTopologicalSpaceQuotientSpace (n k : ℕ) : TopologicalSpace (QuotientSpace n k) :=
-  @instTopologicalSpaceQuotient (A_nk n k) (unitaryConjSetoid n k)
+  instTopologicalSpaceQuotient
 
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
 theorem main :
