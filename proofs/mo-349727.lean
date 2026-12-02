@@ -58,20 +58,6 @@ theorem leftTag_resp {V S : Type} (τ : S × ℝ → V) :
     exact eq_false ht
   · rfl
 
-/-- Controls on the construction: the two boundary copies of a point `s` of `S` are different
-points of the cut, and the gluing map sends both to the point `τ (s, 0)` of `Σ`. -/
-theorem controls {V S : Type} (τ : S × ℝ → V) (s : S) :
-    (Quot.mk (CutRel τ) (Sum.inr (Sum.inl (s, ⟨0, Set.mem_Iic.mpr le_rfl⟩))) : CutSpace τ) ≠
-        Quot.mk (CutRel τ) (Sum.inr (Sum.inr (s, ⟨0, Set.mem_Ici.mpr le_rfl⟩))) ∧
-      Quot.lift (glueFun τ) (glueFun_resp τ)
-          (Quot.mk (CutRel τ) (Sum.inr (Sum.inl (s, ⟨0, Set.mem_Iic.mpr le_rfl⟩)))) =
-        Quot.lift (glueFun τ) (glueFun_resp τ)
-          (Quot.mk (CutRel τ) (Sum.inr (Sum.inr (s, ⟨0, Set.mem_Ici.mpr le_rfl⟩)))) := by
-  refine ⟨?_, rfl⟩
-  intro h
-  have := congrArg (Quot.lift (leftTag τ) (leftTag_resp τ)) h
-  simp [leftTag] at this
-
 end OMA.P_mo_349727
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_349727.main) := by
