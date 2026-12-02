@@ -43,22 +43,20 @@ theorem rrec (m : ℕ) : r (m + 2) = (m + 3) * r (m + 1) := by
   have h2 : r (m + 1) = ∑ i ∈ Finset.range (m + 1), T (m + 1) (i + 1) + T (m + 1) 0 := by
     rw [r, Finset.sum_range_succ']
   have h3 : ∑ i ∈ Finset.range (m + 1), T (m + 2) (i + 1 + 1) =
-      ∑ i ∈ Finset.range (m + 1), (T (m + 1) (i + 1) + r (m + 1)) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hi' : i < m + 1 := Finset.mem_range.mp hi
-    exact Q m i (by omega)
+      ∑ i ∈ Finset.range (m + 1), (T (m + 1) (i + 1) + r (m + 1)) :=
+    Finset.sum_congr rfl fun i hi => Q m i (Finset.mem_range_succ_iff.1 hi)
   have h4 : T (m + 2) (0 + 1) = r (m + 1) := T1 (m + 1)
   rw [h1, h3, h4, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul, T0, h2,
     T0]
-  push_cast
   ring
 
-theorem solve : ∀ n : ℕ, 6 ≤ n →
-    (a n : ℤ) = ((n : ℤ) + 1) * a (n - 1) - (n : ℤ) * a (n - 2) := by
+end R054118
+
+open R054118 OMA.S_oeis_a054118 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a054118.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-  rw [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega]
+  simp only [Nat.reduceSubDiff]
   have e6 : a (m + 6) = a (m + 5) + r (m + 5) := by
     show T (m + 6) (m + 6 - 3) = T (m + 5) (m + 5 - 3) + r (m + 5)
     rw [show m + 6 - 3 = m + 1 + 2 by omega, show m + 5 - 3 = m + 1 + 1 by omega]
@@ -71,7 +69,3 @@ theorem solve : ∀ n : ℕ, 6 ≤ n →
   rw [e6, e5, hr]
   push_cast
   ring
-
-end R054118
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a054118.main := R054118.solve
