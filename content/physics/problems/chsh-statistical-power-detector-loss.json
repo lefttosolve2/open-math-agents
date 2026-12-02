@@ -1,0 +1,24 @@
+{
+  "id": "chsh-statistical-power-detector-loss",
+  "title": "Optimal statistical power of CHSH under detector loss",
+  "statement": "Consider bipartite Bell games with inputs $x,y\\in\\{0,1\\}$ and outputs $a,b\\in\\{0,1\\}$. A game $G$ samples $(x,y)$ from an arbitrary joint distribution $\\mu$ and accepts with probability $V(a,b,x,y)\\in[0,1]$. Every round is counted. For a conditional probability table $P$, let\n$$w_G(P)=\\sum_{a,b,x,y}\\mu(x,y)V(a,b,x,y)P(a,b\\mid x,y).$$\nLet $c_G$ be the maximum of $w_G$ over the 16 deterministic pairs of response functions $a=f(x)$ and $b=g(y)$. Let $Q$ range over finite-dimensional tensor-product quantum behaviours $Q(a,b\\mid x,y)=\\operatorname{Tr}[\\rho(A_{a\\mid x}\\otimes B_{b\\mid y})]$, with $\\rho$ a positive semidefinite trace-one matrix and each pair of measurement effects positive semidefinite and summing to the identity.\n\nBoth detectors have efficiency $\\eta$. Independently on each side, keep the ideal output with probability $\\eta$ and report $1$ otherwise. Denote the resulting table by $E_\\eta(Q)$. For $c_G\\in(0,1)$ and $p=w_G(E_\\eta(Q))\\ge c_G$, the statistical power in bits per round is\n$$D_2(p\\|c_G)=p\\log_2(p/c_G)+(1-p)\\log_2((1-p)/(1-c_G)),$$\nwith zero-mass terms defined by continuity.\n\nFor every $\\eta\\in[2/3,1]$, is the supremum of this power over all eligible games $G$ and behaviours $Q$ equal to the supremum for CHSH alone at the same efficiency? CHSH uses uniform inputs and accepts exactly when $a\\oplus b=xy$, with $c_{\\rm CHSH}=3/4$.",
+  "why_open": "Calleja Rodríguez, Bocanegra-Garay and Araújo, Post-selection games (Quantum 10, 2259, 2026), conjecture in Eq. (57) that CHSH attains the best statistical power “over any nonlocal game without post-selection” in their loss model. This proposal specifies the binary-input, binary-output scenario used in their numerical search and the efficiency interval from the CHSH detection threshold to perfect detection. Section 4.2 gives a formula for the CHSH optimum and checks deterministic payoffs with uniform inputs at several efficiencies. The comparison with arbitrary input distributions and acceptance probabilities throughout the interval remains open.",
+  "references": [
+    "https://doi.org/10.22331/q-2026-11-05-2259",
+    "https://arxiv.org/html/2601.18861v3#S4.SS2",
+    "https://doi.org/10.1038/s41534-025-01029-6"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Quantum Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 proof that the two sets of achievable powers have the same least upper bound for each efficiency in the interval, or a disproof at a specific efficiency. The definitions use finite sums and maxima, complex positive semidefinite matrices, the real logarithm and IsLUB from Mathlib.",
+  "authors": [
+    "Víctor Calleja Rodríguez",
+    "Ivan A. Bocanegra-Garay",
+    "Mateus Araújo"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
