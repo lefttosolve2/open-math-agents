@@ -1,10 +1,11 @@
 import OMAReductions.R_oeis_a117339_R2
 
 /-!
-It is enough to bound the adjacent sums at the 7-smooth checkpoints. The
-logarithmic return bound limits the number of intervening updates, and each
-update at most doubles the largest current term. The whole orbit then has
-finitely many pairs, and a repeated pair yields a repeated tail.
+For seeds with an odd coordinate, it is enough to bound the adjacent sums
+at the 7-smooth checkpoints. The logarithmic return bound limits the number
+of intervening updates, and each update at most doubles the largest current
+term. A repeated pair then yields a repeated tail. Two even seeds instead
+stabilize at a power of two in a logarithmic number of updates.
 -/
 
 namespace OMA.R_oeis_a117339_R2_H2_R2
@@ -70,6 +71,7 @@ private theorem periodic_of_bounded (a b B : ℕ) (h : ∀ n, term a b n ≤ B) 
   · exact conclude j i hij heq.symm
 
 def H1 : Prop := ∀ a b : ℕ, 0 < a → 0 < b → (∀ p ∈ (a + b).primeFactorsList, p ≤ 7) →
+  (a % 2 ≠ 0 ∨ b % 2 ≠ 0) →
   ∃ M : ℕ, ∀ i : ℕ, (∀ p ∈ (term a b i + term a b (i + 1)).primeFactorsList, p ≤ 7) →
     term a b i + term a b (i + 1) ≤ M
 
@@ -77,10 +79,18 @@ def H2 : Prop := ∀ a b : ℕ, 0 < a → 0 < b →
   ∃ i < 36 * (Nat.log 2 (3 * max a b) + 1) + 2,
     ∀ p ∈ (term a b i + term a b (i + 1)).primeFactorsList, p ≤ 7
 
-theorem main : H1 → H2 → OMA.R_oeis_a117339_R2.H2 := by
-  intro checkpoints returnBound a b ha hb hStart
+def H3 : Prop := ∀ a b : ℕ, 0 < a → 0 < b → a % 2 = 0 → b % 2 = 0 →
+  ∃ i ≤ 12 * (Nat.log 2 (max a b) + 1), ∃ e : ℕ,
+    0 < e ∧ ∀ n ≥ i, term a b n = 2 ^ e
+
+theorem main : H1 → H2 → H3 → OMA.R_oeis_a117339_R2.H2 := by
+  intro checkpoints returnBound evenStable a b ha hb hStart
+  by_cases hEven : a % 2 = 0 ∧ b % 2 = 0
+  · obtain ⟨i, _, _, _, hTail⟩ := evenStable a b ha hb hEven.1 hEven.2
+    exact ⟨i, 1, by decide, fun n hn => (hTail (n + 1) (by omega)).trans (hTail n hn).symm⟩
+  have hOdd : a % 2 ≠ 0 ∨ b % 2 ≠ 0 := by omega
   classical
-  obtain ⟨M, hM⟩ := checkpoints a b ha hb hStart
+  obtain ⟨M, hM⟩ := checkpoints a b ha hb hStart hOdd
   let L := 36 * (Nat.log 2 (3 * M) + 1) + 2
   apply periodic_of_bounded a b (2 ^ L * M)
   intro n
