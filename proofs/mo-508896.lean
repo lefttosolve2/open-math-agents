@@ -16,14 +16,14 @@ namespace Proof_S_mo_508896
 open Filter Set Finset Function
 open scoped Topology fwdDiff Polynomial ArithmeticFunction.Moebius
 
-def powerDifference (base n : ℕ) : ℕ := base ^ n - 1
+def q2 (base n : ℕ) : ℕ := base ^ n - 1
 
 /-! ### Mahler coefficients for the interpolation determinant -/
 
 variable {R : Type*} [CommRing R]
 
 /-- Forward difference by one as an `R`-linear endomorphism. -/
-def forwardDiffLinear : Module.End R (ℕ → R) where
+def q5 : Module.End R (ℕ → R) where
   toFun := fwdDiff 1
   map_add' f g := by
     ext x
@@ -34,53 +34,53 @@ def forwardDiffLinear : Module.End R (ℕ → R) where
     simp [fwdDiff, mul_sub]
 
 @[simp]
-theorem forwardDiffLinear_apply (f : ℕ → R) (x : ℕ) :
-    forwardDiffLinear f x = f (x + 1) - f x := rfl
+theorem q106 (f : ℕ → R) (x : ℕ) :
+    q5 f x = f (x + 1) - f x := rfl
 
 /-- The difference operator obtained after factoring `v ^ x` out of the
 forward difference of `P x * v ^ x`. -/
-def twistedDiffLinear (v : R) : Module.End R (ℕ → R) :=
-  (v - 1) • 1 + v • forwardDiffLinear
+def q9 (v : R) : Module.End R (ℕ → R) :=
+  (v - 1) • 1 + v • q5
 
 @[simp]
-theorem twistedDiffLinear_apply (v : R) (P : ℕ → R) (x : ℕ) :
-    twistedDiffLinear v P x = (v - 1) * P x + v * (P (x + 1) - P x) := by
-  simp [twistedDiffLinear, forwardDiffLinear, fwdDiff]
+theorem q86 (v : R) (P : ℕ → R) (x : ℕ) :
+    q9 v P x = (v - 1) * P x + v * (P (x + 1) - P x) := by
+  simp [q9, q5, fwdDiff]
 
-theorem fwdDiff_mul_pow (v : R) (P : ℕ → R) (x : ℕ) :
-    fwdDiff 1 (fun y => P y * v ^ y) x = twistedDiffLinear v P x * v ^ x := by
-  simp only [fwdDiff, twistedDiffLinear_apply]
+theorem q103 (v : R) (P : ℕ → R) (x : ℕ) :
+    fwdDiff 1 (fun y => P y * v ^ y) x = q9 v P x * v ^ x := by
+  simp only [fwdDiff, q86]
   rw [pow_succ']
   ring
 
-theorem fwdDiff_iter_mul_pow (v : R) (P : ℕ → R) (n x : ℕ) :
+theorem q93 (v : R) (P : ℕ → R) (n x : ℕ) :
     (fwdDiff 1)^[n] (fun y => P y * v ^ y) x =
-      (twistedDiffLinear v ^ n) P x * v ^ x := by
+      (q9 v ^ n) P x * v ^ x := by
   induction n generalizing P x with
   | zero => simp
   | succ n ih =>
       rw [Function.iterate_succ_apply']
       rw [show (fwdDiff 1)^[n] (fun y => P y * v ^ y) =
-          fun y => (twistedDiffLinear v ^ n) P y * v ^ y from
+          fun y => (q9 v ^ n) P y * v ^ y from
         funext fun y => ih P y]
-      rw [fwdDiff_mul_pow, pow_succ', Module.End.mul_apply]
+      rw [q103, pow_succ', Module.End.mul_apply]
 
-theorem twistedDiffLinear_pow (v : R) (n : ℕ) :
-    twistedDiffLinear v ^ n =
+theorem q91 (v : R) (n : ℕ) :
+    q9 v ^ n =
       ∑ j ∈ range (n + 1),
         (((v - 1) • (1 : Module.End R (ℕ → R))) ^ j *
-          ((v • forwardDiffLinear) ^ (n - j))) *
+          ((v • q5) ^ (n - j))) *
             (n.choose j : Module.End R (ℕ → R)) := by
   let A : Module.End R (ℕ → R) := (v - 1) • 1
-  let B : Module.End R (ℕ → R) := v • forwardDiffLinear
+  let B : Module.End R (ℕ → R) := v • q5
   have hAB : Commute A B := by
     rw [commute_iff_eq]
     ext P x
-    simp [A, B, forwardDiffLinear, fwdDiff, mul_sub]
+    simp [A, B, q5, fwdDiff, mul_sub]
     ring
-  simpa [twistedDiffLinear, A, B] using hAB.add_pow n
+  simpa [q9, A, B] using hAB.add_pow n
 
-theorem smul_one_pow_apply (a : R) (f : ℕ → R) (n x : ℕ) :
+theorem q97 (a : R) (f : ℕ → R) (n x : ℕ) :
     ((a • (1 : Module.End R (ℕ → R))) ^ n) f x = a ^ n * f x := by
   induction n with
   | zero => simp
@@ -91,22 +91,22 @@ theorem smul_one_pow_apply (a : R) (f : ℕ → R) (n x : ℕ) :
       rw [pow_succ']
       ring
 
-theorem smul_forwardDiffLinear_pow_apply (a : R) (f : ℕ → R) (n x : ℕ) :
-    ((a • forwardDiffLinear) ^ n) f x =
+theorem q57 (a : R) (f : ℕ → R) (n x : ℕ) :
+    ((a • q5) ^ n) f x =
       a ^ n * (fwdDiff 1)^[n] f x := by
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
       rw [pow_succ', Module.End.mul_apply]
-      change a * ((((a • forwardDiffLinear) ^ n) f (x + 1)) -
-        (((a • forwardDiffLinear) ^ n) f x)) = _
+      change a * ((((a • q5) ^ n) f (x + 1)) -
+        (((a • q5) ^ n) f x)) = _
       rw [ih, ih, Function.iterate_succ_apply']
       simp only [fwdDiff]
       rw [pow_succ']
       ring
 
 @[simp]
-theorem natCast_end_apply (n : ℕ) (f : ℕ → R) (x : ℕ) :
+theorem q107 (n : ℕ) (f : ℕ → R) (x : ℕ) :
     ((n : Module.End R (ℕ → R)) f) x = n • f x := by
   induction n with
   | zero => simp
@@ -115,14 +115,14 @@ theorem natCast_end_apply (n : ℕ) (f : ℕ → R) (x : ℕ) :
       change ((n : Module.End R (ℕ → R)) f) x + f x = (n + 1) • f x
       rw [ih, add_nsmul, one_nsmul]
 
-theorem fwdDiff_iter_mul_pow_eq_sum (v : R) (P : ℕ → R) (n x : ℕ) :
+theorem q74 (v : R) (P : ℕ → R) (n x : ℕ) :
     (fwdDiff 1)^[n] (fun y => P y * v ^ y) x =
       (∑ j ∈ range (n + 1),
           (n.choose j : R) * (v - 1) ^ j * v ^ (n - j) *
             (fwdDiff 1)^[n - j] P x) * v ^ x := by
-  rw [fwdDiff_iter_mul_pow, twistedDiffLinear_pow]
+  rw [q93, q91]
   simp only [LinearMap.coe_sum, Finset.sum_apply, Module.End.mul_apply,
-    smul_forwardDiffLinear_pow_apply, smul_one_pow_apply]
+    q57, q97]
   congr 1
   apply sum_congr rfl
   intro j hj
@@ -140,14 +140,14 @@ section MahlerNorm
 variable {S : Type*} [NormedField S]
 
 /-- The degree-`k` polynomial whose value at `x` is `choose (b*x) k`. -/
-noncomputable def chooseMulPoly [CharZero S] (b k : ℕ) : S[X] :=
+noncomputable def q8 [CharZero S] (b k : ℕ) : S[X] :=
   (k.factorial : S)⁻¹ •
     ((descPochhammer ℤ k).map (Int.castRingHom S)).comp
       (Polynomial.C (b : S) * Polynomial.X)
 
-theorem chooseMulPoly_eval [CharZero S] (b k : ℕ) (x : S) :
-    (chooseMulPoly (S := S) b k).eval x = Ring.choose ((b : S) * x) k := by
-  rw [chooseMulPoly, Polynomial.eval_smul, Polynomial.eval_comp,
+theorem q50 [CharZero S] (b k : ℕ) (x : S) :
+    (q8 (S := S) b k).eval x = Ring.choose ((b : S) * x) k := by
+  rw [q8, Polynomial.eval_smul, Polynomial.eval_comp,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
     Ring.choose_eq_smul]
   simp only [smul_eq_mul]
@@ -158,10 +158,10 @@ theorem chooseMulPoly_eval [CharZero S] (b k : ℕ) (x : S) :
     simp
   rw [hhom, Polynomial.eval₂_smulOneHom_eq_smeval]
 
-theorem chooseMulPoly_natDegree_le [CharZero S] (b k : ℕ) :
-    (chooseMulPoly (S := S) b k).natDegree ≤ k := by
+theorem q40 [CharZero S] (b k : ℕ) :
+    (q8 (S := S) b k).natDegree ≤ k := by
   calc
-    (chooseMulPoly (S := S) b k).natDegree ≤
+    (q8 (S := S) b k).natDegree ≤
         (((descPochhammer ℤ k).map (Int.castRingHom S)).comp
           (Polynomial.C (b : S) * Polynomial.X)).natDegree :=
       Polynomial.natDegree_smul_le _ _
@@ -175,12 +175,12 @@ theorem chooseMulPoly_natDegree_le [CharZero S] (b k : ℕ) :
       · exact Polynomial.natDegree_mul_le.trans (by simp)
     _ = k := Nat.mul_one k
 
-theorem fwdDiff_iter_choose_mul_eq_zero [CharZero S]
+theorem q62 [CharZero S]
     (b k m : ℕ) (hkm : k < m) :
     (fwdDiff 1)^[m] (fun x : ℕ => (Nat.choose (b * x) k : S)) = 0 := by
-  let Q : S[X] := chooseMulPoly (S := S) b k
+  let Q : S[X] := q8 (S := S) b k
   have hdeg : Q.natDegree < m :=
-    (chooseMulPoly_natDegree_le (S := S) b k).trans_lt hkm
+    (q40 (S := S) b k).trans_lt hkm
   have hpoly : (fwdDiff 1)^[m] Q.eval = 0 :=
     Polynomial.fwdDiff_iter_eq_zero_of_degree_lt hdeg
   funext x
@@ -188,7 +188,7 @@ theorem fwdDiff_iter_choose_mul_eq_zero [CharZero S]
   rw [fwdDiff_iter_eq_sum_shift]
   have hpolyx := congrFun hpoly (x : S)
   rw [Pi.zero_apply, fwdDiff_iter_eq_sum_shift] at hpolyx
-  simp only [Q, chooseMulPoly_eval, nsmul_one] at hpolyx ⊢
+  simp only [Q, q50, nsmul_one] at hpolyx ⊢
   convert hpolyx using 1
   apply sum_congr rfl
   intro j hj
@@ -198,7 +198,7 @@ theorem fwdDiff_iter_choose_mul_eq_zero [CharZero S]
 
 variable [IsUltrametricDist S]
 
-theorem norm_fwdDiff_iter_natCast_le_one (f : ℕ → ℕ) (m x : ℕ) :
+theorem q58 (f : ℕ → ℕ) (m x : ℕ) :
     ‖(fwdDiff 1)^[m] (fun y => (f y : S)) x‖ ≤ 1 := by
   rw [fwdDiff_iter_eq_sum_shift]
   refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonempty
@@ -216,13 +216,13 @@ theorem norm_fwdDiff_iter_natCast_le_one (f : ℕ → ℕ) (m x : ℕ) :
 /-- If `P` has forward-difference degree at most `k`, multiplying it by
 `v ^ x` forces the `n`-th Mahler coefficient to contain at least
 `n - k` powers of `v - 1`. -/
-theorem norm_fwdDiff_iter_mul_pow_le {v : S} {P : ℕ → S} {k n : ℕ}
+theorem q69 {v : S} {P : ℕ → S} {k n : ℕ}
     {q : ℝ} (hkn : k ≤ n) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hv : ‖v‖ ≤ 1) (hu : ‖v - 1‖ ≤ q)
     (hPnorm : ∀ m x, ‖(fwdDiff 1)^[m] P x‖ ≤ 1)
     (hPzero : ∀ m, k < m → (fwdDiff 1)^[m] P = 0) :
     ‖(fwdDiff 1)^[n] (fun x => P x * v ^ x) 0‖ ≤ q ^ (n - k) := by
-  rw [fwdDiff_iter_mul_pow_eq_sum]
+  rw [q74]
   simp only [pow_zero, mul_one]
   refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonempty nonempty_range_add_one ?_
   intro j hj
@@ -251,24 +251,24 @@ theorem norm_fwdDiff_iter_mul_pow_le {v : S} {P : ℕ → S} {k n : ℕ}
 
 /-- Specialized Mahler coefficient estimate for the interpolation functions
 `x ↦ choose (b*x) k * v^x`. -/
-theorem norm_fwdDiff_iter_choose_mul_pow_le [CharZero S]
+theorem q46 [CharZero S]
     {v : S} {b k n : ℕ} {q : ℝ}
     (hkn : k ≤ n) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hv : ‖v‖ ≤ 1) (hu : ‖v - 1‖ ≤ q) :
     ‖(fwdDiff 1)^[n]
       (fun x : ℕ => (Nat.choose (b * x) k : S) * v ^ x) 0‖ ≤
         q ^ (n - k) := by
-  apply norm_fwdDiff_iter_mul_pow_le hkn hq0 hq1 hv hu
-  · exact norm_fwdDiff_iter_natCast_le_one (S := S)
+  apply q69 hkn hq0 hq1 hv hu
+  · exact q58 (S := S)
       (fun x => Nat.choose (b * x) k)
   · intro m hkm
-    exact fwdDiff_iter_choose_mul_eq_zero (S := S) b k m hkm
+    exact q62 (S := S) b k m hkm
 
 end MahlerNorm
 
 /-! ### Rectangular Newton factorization and determinant bounds -/
 
-theorem det_mul_rectangular_aux {n q : Type*} [Fintype n] [DecidableEq n]
+theorem q87 {n q : Type*} [Fintype n] [DecidableEq n]
     {C : Matrix n q R} {V : Matrix q n R} {p : n → q} (hp : ¬Injective p) :
     (∑ σ : Equiv.Perm n,
       Equiv.Perm.sign σ * ∏ x, C (σ x) (p x) * V (p x) x) = 0 := by
@@ -288,7 +288,7 @@ theorem det_mul_rectangular_aux {n q : Type*} [Fintype n] [DecidableEq n]
       (fun σ _ _ => (not_congr Equiv.mul_swap_eq_iff).mpr hij)
       (fun _ _ => mem_univ _) fun σ _ => Equiv.mul_swap_involutive i j σ
 
-theorem det_mul_rectangular {n q : Type*} [Fintype n] [DecidableEq n]
+theorem q96 {n q : Type*} [Fintype n] [DecidableEq n]
     [Fintype q] [DecidableEq q] (C : Matrix n q R) (V : Matrix q n R) :
     Matrix.det (C * V) =
       ∑ p : n → q with Injective p,
@@ -305,10 +305,10 @@ theorem det_mul_rectangular {n q : Type*} [Fintype n] [DecidableEq n]
         ∑ σ : Equiv.Perm n,
           Equiv.Perm.sign σ * ∏ i, C (σ i) (p i) * V (p i) i := by
       refine (sum_subset (filter_subset _ _) fun p _ hp =>
-        det_mul_rectangular_aux ?_).symm
+        q87 ?_).symm
       simpa only [mem_filter_univ] using hp
 
-theorem sum_range_card_le_sum (s : Finset ℕ) :
+theorem q92 (s : Finset ℕ) :
     ∑ i ∈ range s.card, i ≤ ∑ i ∈ s, i := by
   classical
   induction hs : s.card using Nat.strong_induction_on generalizing s with
@@ -343,23 +343,23 @@ theorem sum_range_card_le_sum (s : Finset ℕ) :
           _ = ∑ i ∈ s, i := by
             simpa [t] using Finset.sum_erase_add s (fun x => x) ha
 
-def newtonCoeffMatrix {N M : ℕ} (f : Fin N → ℕ → R) :
+def q36 {N M : ℕ} (f : Fin N → ℕ → R) :
     Matrix (Fin N) (Fin M) R :=
   fun i a => (fwdDiff 1)^[(a : ℕ)] (f i) 0
 
-def newtonChooseMatrix {N M : ℕ} (x : Fin N → ℕ) :
+def q31 {N M : ℕ} (x : Fin N → ℕ) :
     Matrix (Fin M) (Fin N) R :=
   fun a j => (Nat.choose (x j) (a : ℕ) : R)
 
-theorem newtonCoeffMatrix_mul_chooseMatrix {N M : ℕ}
+theorem q51 {N M : ℕ}
     (f : Fin N → ℕ → R) (x : Fin N → ℕ)
     (hx : ∀ j, x j < M) :
-    (newtonCoeffMatrix (R := R) f : Matrix (Fin N) (Fin M) R) *
-      (newtonChooseMatrix (R := R) x : Matrix (Fin M) (Fin N) R) =
+    (q36 (R := R) f : Matrix (Fin N) (Fin M) R) *
+      (q31 (R := R) x : Matrix (Fin M) (Fin N) R) =
       fun i j => f i (x j) := by
   ext i j
   rw [Matrix.mul_apply]
-  simp only [newtonCoeffMatrix, newtonChooseMatrix]
+  simp only [q36, q31]
   change (∑ a : Fin M,
     (fwdDiff 1)^[(a.val)] (f i) 0 * (Nat.choose (x j) a.val : R)) = f i (x j)
   rw [Fin.sum_univ_eq_sum_range (fun a : ℕ =>
@@ -378,10 +378,10 @@ theorem newtonCoeffMatrix_mul_chooseMatrix {N M : ℕ}
       simpa only [Finset.mem_range, not_lt, Nat.succ_le_iff] using ha
     rw [Nat.choose_eq_zero_of_lt hxa, Nat.cast_zero, mul_zero]
   rw [hsum]
-  simpa [newtonCoeffMatrix, newtonChooseMatrix, nsmul_eq_mul, mul_comm] using
+  simpa [q36, q31, nsmul_eq_mul, mul_comm] using
     (shift_eq_sum_fwdDiff_iter (1 : ℕ) (f i) (x j) 0).symm
 
-theorem sum_tsub_le_sum_tsub {N : ℕ} (a b : Fin N → ℕ) :
+theorem q94 {N : ℕ} (a b : Fin N → ℕ) :
     (∑ i, a i) - ∑ i, b i ≤ ∑ i, (a i - b i) := by
   classical
   induction (Finset.univ : Finset (Fin N)) using Finset.induction_on with
@@ -396,7 +396,7 @@ variable {S : Type*} [NormedField S] [IsUltrametricDist S]
 
 /-- All forward differences of an ultrametrically bounded sequence satisfy
 the same bound. -/
-theorem norm_fwdDiff_iter_of_forall_norm_le
+theorem q47
     {T : Type*} [NormedField T] [IsUltrametricDist T]
     {f : ℕ → T} {B : ℝ} (_hB : 0 ≤ B) (hf : ∀ x, ‖f x‖ ≤ B)
     (n x : ℕ) : ‖(fwdDiff 1)^[n] f x‖ ≤ B := by
@@ -415,7 +415,7 @@ theorem norm_fwdDiff_iter_of_forall_norm_le
 
 /-- The Mahler estimate also covers the coefficients below the binomial
 degree, where the claimed exponent is zero. -/
-theorem norm_fwdDiff_iter_choose_mul_pow_le_all
+theorem q37
     {T : Type*} [NormedField T] [IsUltrametricDist T] [CharZero T]
     {v : T} {b k n : ℕ} {q : ℝ}
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
@@ -424,9 +424,9 @@ theorem norm_fwdDiff_iter_choose_mul_pow_le_all
       (fun x : ℕ => (Nat.choose (b * x) k : T) * v ^ x) 0‖ ≤
         q ^ (n - k) := by
   by_cases hkn : k ≤ n
-  · exact norm_fwdDiff_iter_choose_mul_pow_le hkn hq0 hq1 hv hu
+  · exact q46 hkn hq0 hq1 hv hu
   · rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge hkn), pow_zero]
-    apply norm_fwdDiff_iter_of_forall_norm_le (B := 1) zero_le_one
+    apply q47 (B := 1) zero_le_one
     intro x
     rw [norm_mul, norm_pow]
     calc
@@ -439,7 +439,7 @@ theorem norm_fwdDiff_iter_choose_mul_pow_le_all
 /-- If the auxiliary columns carrying the error all have weight `E ≥ N`,
 then any injective choice of `N` Newton-or-error columns has total weight at
 least `0 + ⋯ + (N-1)`. -/
-theorem sum_range_le_sum_sum_weight {N M E : ℕ} (hE : N ≤ E)
+theorem q75 {N M E : ℕ} (hE : N ≤ E)
     (p : Fin N → Fin M ⊕ Fin N) (hp : Injective p) :
     (∑ a ∈ range N, a) ≤
       ∑ i, Sum.elim (fun a : Fin M => a.1) (fun _ : Fin N => E) (p i) := by
@@ -467,7 +467,7 @@ theorem sum_range_le_sum_sum_weight {N M E : ℕ} (hE : N ≤ E)
   have hsumvals : ∑ a ∈ vals, a = ∑ i ∈ s, w (p i) := by
     rw [show vals = s.image (fun i => w (p i)) by rfl, sum_image hwinj]
   have hleft : (∑ a ∈ range s.card, a) ≤ ∑ i ∈ s, w (p i) := by
-    have h := sum_range_card_le_sum vals
+    have h := q92 vals
     rwa [hcardvals, hsumvals] at h
   have hsle : s.card ≤ N := by simpa using s.card_le_univ
   have htail : (∑ a ∈ Finset.Ico s.card N, a) ≤ (N - s.card) * E := by
@@ -510,7 +510,7 @@ theorem sum_range_le_sum_sum_weight {N M E : ℕ} (hE : N ≤ E)
 /-- A sampled error of norm `q^E`, with `E ≥ N`, may be adjoined as an
 extra Newton column of weight `E`.  Cauchy--Binet then retains the full
 determinant exponent even when the interpolation nodes lie above `E`. -/
-theorem norm_det_perturbed_evaluation_le_of_exponent
+theorem q26
     {T : Type*} [NormedField T] [IsUltrametricDist T]
     {N M E : ℕ} (A : Matrix (Fin N) (Fin N) T)
     (f : Fin N → ℕ → T) (x : Fin N → ℕ) (k : Fin N → ℕ)
@@ -537,12 +537,12 @@ theorem norm_det_perturbed_evaluation_le_of_exponent
         (∑ a : Fin M, (fwdDiff 1)^[(a : ℕ)] (f i) 0 *
           (Nat.choose (x j) (a : ℕ) : T)) = f i (x j) := by
       have hmat := congrArg (fun B : Matrix (Fin N) (Fin N) T => B i j)
-        (newtonCoeffMatrix_mul_chooseMatrix (R := T) f x hxM)
-      simpa [Matrix.mul_apply, newtonCoeffMatrix, newtonChooseMatrix] using hmat
+        (q51 (R := T) f x hxM)
+      simpa [Matrix.mul_apply, q36, q31] using hmat
     simp only [C, V]
     rw [hnewton]
     simp
-  rw [← hmul, det_mul_rectangular]
+  rw [← hmul, q96]
   refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
     (pow_nonneg hq0 _) ?_
   intro p hpfilter
@@ -553,7 +553,7 @@ theorem norm_det_perturbed_evaluation_le_of_exponent
   let w : Fin M ⊕ Fin N → ℕ :=
     Sum.elim (fun a : Fin M => a.1) (fun _ : Fin N => E)
   have hpsum : (∑ a ∈ range N, a) ≤ ∑ i, w (p i) :=
-    sum_range_le_sum_sum_weight hE p hp
+    q75 hE p hp
   have hksigma : (∑ i, k (σ i)) = ∑ i, k i := by
     simpa using Equiv.sum_comp σ k
   have hexponent :
@@ -565,7 +565,7 @@ theorem norm_det_perturbed_evaluation_le_of_exponent
         Nat.sub_le_sub_right hpsum _
       _ = (∑ i, w (p i)) - ∑ i, k (σ i) := by rw [hksigma]
       _ ≤ ∑ i, (w (p i) - k (σ i)) :=
-        sum_tsub_le_sum_tsub (fun i => w (p i)) (fun i => k (σ i))
+        q94 (fun i => w (p i)) (fun i => k (σ i))
   rw [norm_mul, norm_prod]
   calc
     ‖(Equiv.Perm.sign σ : T)‖ *
@@ -612,7 +612,7 @@ end DeterminantNorm
 /-- Every integer prime to `p` has a `(p-1)`st root-of-unity lift in
 `Z_p` lying in its residue disk.  This is the precise Teichmüller-lift fact
 needed below, obtained directly from Mathlib's Hensel lemma. -/
-theorem exists_padicInt_rootOfUnity_close_natCast {p a : ℕ}
+theorem q11 {p a : ℕ}
     [Fact p.Prime] (ha : ¬ p ∣ a) :
     ∃ w : ℤ_[p], w ^ (p - 1) = 1 ∧ ‖w - (a : ℤ_[p])‖ < 1 := by
   have hp : p.Prime := Fact.out
@@ -662,7 +662,7 @@ theorem exists_padicInt_rootOfUnity_close_natCast {p a : ℕ}
     exact hwa
 
 /-- Two `(p-1)`st roots of unity in the same open residue disk coincide. -/
-theorem padicInt_rootOfUnity_eq_of_norm_sub_lt_one {p : ℕ}
+theorem q32 {p : ℕ}
     [Fact p.Prime] {x y : ℤ_[p]}
     (hx : x ^ (p - 1) = 1) (hy : y ^ (p - 1) = 1)
     (hxy : ‖x - y‖ < 1) : x = y := by
@@ -697,14 +697,14 @@ theorem padicInt_rootOfUnity_eq_of_norm_sub_lt_one {p : ℕ}
   exact hxz.trans hyz.symm
 
 /-- An open `p`-adic residue disk is stable under taking natural powers. -/
-theorem padicInt_norm_pow_sub_pow_lt_one {p n : ℕ} [Fact p.Prime]
+theorem q19 {p n : ℕ} [Fact p.Prime]
     {x y : ℤ_[p]} (hxy : ‖x - y‖ < 1) : ‖x ^ n - y ^ n‖ < 1 := by
   apply (PadicInt.norm_lt_one_iff_dvd (x ^ n - y ^ n)).2
   exact ((PadicInt.norm_lt_one_iff_dvd (x - y)).1 hxy).trans
     (sub_dvd_pow_sub_pow x y n)
 
 /-- Open residue disks are stable under multiplication. -/
-theorem padicInt_norm_mul_sub_mul_lt_one {p : ℕ} [Fact p.Prime]
+theorem q20 {p : ℕ} [Fact p.Prime]
     {x y a b : ℤ_[p]} (hxa : ‖x - a‖ < 1) (hyb : ‖y - b‖ < 1) :
     ‖x * y - a * b‖ < 1 := by
   obtain ⟨c, hc⟩ := (PadicInt.norm_lt_one_iff_dvd (x - a)).1 hxa
@@ -718,7 +718,7 @@ theorem padicInt_norm_mul_sub_mul_lt_one {p : ℕ} [Fact p.Prime]
 
 /-- Equality after reduction to `ZMod p` puts two natural casts in the same
 open disk of `Z_p`. -/
-theorem padicInt_norm_natCast_sub_lt_one_of_zmod_eq {p m n : ℕ}
+theorem q30 {p m n : ℕ}
     [Fact p.Prime] (h : (m : ZMod p) = (n : ZMod p)) :
     ‖(m : ℤ_[p]) - (n : ℤ_[p])‖ < 1 := by
   apply (PadicInt.norm_lt_one_iff_dvd
@@ -729,7 +729,7 @@ theorem padicInt_norm_natCast_sub_lt_one_of_zmod_eq {p m n : ℕ}
 
 /-- On one `ZMod p` interpolation fiber the Teichmüller part of
 `(base * aux)^r * aux^s` is constant. -/
-theorem padicInt_root_factor_eq_of_yamadaGridValue_eq
+theorem q24
     {p base aux : ℕ} [Fact p.Prime] {w₂ w₃ : ℤ_[p]}
     (hw₂ : w₂ ^ (p - 1) = 1) (hw₃ : w₃ ^ (p - 1) = 1)
     (hw₂c : ‖w₂ - (base : ℤ_[p])‖ < 1)
@@ -745,17 +745,17 @@ theorem padicInt_root_factor_eq_of_yamadaGridValue_eq
       mul_comm s (p - 1), pow_mul, pow_mul, mul_pow, hw₂, hw₃]
     simp
   have hw₆c : ‖w₂ * w₃ - ((base : ℤ_[p]) * aux)‖ < 1 := by
-    exact padicInt_norm_mul_sub_mul_lt_one hw₂c hw₃c
+    exact q20 hw₂c hw₃c
   have hclose (r s : ℕ) :
       ‖(w₂ * w₃) ^ r * w₃ ^ s -
         (((base * aux) ^ r * aux ^ s : ℕ) : ℤ_[p])‖ < 1 := by
-    have hr := padicInt_norm_pow_sub_pow_lt_one (n := r) hw₆c
-    have hs := padicInt_norm_pow_sub_pow_lt_one (n := s) hw₃c
-    simpa only [Nat.cast_mul, Nat.cast_pow] using padicInt_norm_mul_sub_mul_lt_one hr hs
+    have hr := q19 (n := r) hw₆c
+    have hs := q19 (n := s) hw₃c
+    simpa only [Nat.cast_mul, Nat.cast_pow] using q20 hr hs
   have hnat :
       ‖(((base * aux) ^ r₁ * aux ^ s₁ : ℕ) : ℤ_[p]) -
         (((base * aux) ^ r₂ * aux ^ s₂ : ℕ) : ℤ_[p])‖ < 1 := by
-    apply padicInt_norm_natCast_sub_lt_one_of_zmod_eq
+    apply q30
     simpa only [Nat.cast_mul, Nat.cast_pow] using hmod
   have hdist :
       ‖((w₂ * w₃) ^ r₁ * w₃ ^ s₁) -
@@ -774,12 +774,12 @@ theorem padicInt_root_factor_eq_of_yamadaGridValue_eq
     exact (IsUltrametricDist.norm_add_le_max _ _).trans_lt
       (max_lt hAB ((IsUltrametricDist.norm_add_le_max _ _).trans_lt
         (max_lt hBC hCD)))
-  exact padicInt_rootOfUnity_eq_of_norm_sub_lt_one
+  exact q32
     (hroot r₁ s₁) (hroot r₂ s₂) hdist
 
 /-- Powers of a closed unit stay no farther from one than the unit itself
 in any ultrametric field. -/
-theorem norm_pow_sub_one_le
+theorem q44
     {T : Type*} [NormedField T] [IsUltrametricDist T]
     {u : T} {q : ℝ} (hq0 : 0 ≤ q) (huNorm : ‖u‖ ≤ 1)
     (hu : ‖u - 1‖ ≤ q) (n : ℕ) : ‖u ^ n - 1‖ ≤ q := by
@@ -797,7 +797,7 @@ theorem norm_pow_sub_one_le
 
 /-- The `p`-adic LTE identity for a principal unit and an exponent prime to
 `p`, proved by showing that its geometric factor has norm one. -/
-theorem padic_norm_pow_sub_one_eq {p n : ℕ} [Fact p.Prime]
+theorem q78 {p n : ℕ} [Fact p.Prime]
     {u : ℚ_[p]} (hn : ¬ p ∣ n) (huNorm : ‖u‖ ≤ 1)
     (hu : ‖u - 1‖ < 1) : ‖u ^ n - 1‖ = ‖u - 1‖ := by
   let q : ℝ := (p : ℝ)⁻¹
@@ -817,7 +817,7 @@ theorem padic_norm_pow_sub_one_eq {p n : ℕ} [Fact p.Prime]
     rw [heq]
     refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg hq0 ?_
     intro i hi
-    exact norm_pow_sub_one_le hq0 huNorm huq i
+    exact q44 hq0 huNorm huq i
   have hnNorm : ‖(n : ℚ_[p])‖ = 1 :=
     Padic.norm_natCast_eq_one_iff.mpr (hp.coprime_iff_not_dvd.mpr hn)
   have hGNorm : ‖G‖ = 1 := by
@@ -830,7 +830,7 @@ theorem padic_norm_pow_sub_one_eq {p n : ℕ} [Fact p.Prime]
 
 /-- Dividing an integral unit by its root-of-unity lift produces a principal
 unit of norm one, at distance at most `p⁻¹` from one. -/
-theorem padic_principalUnit_properties {p a : ℕ} [Fact p.Prime]
+theorem q27 {p a : ℕ} [Fact p.Prime]
     (ha : ¬ p ∣ a) {w : ℤ_[p]}
     (hw : w ^ (p - 1) = 1) (hwc : ‖w - (a : ℤ_[p])‖ < 1) :
     let u : ℚ_[p] := (a : ℚ_[p]) / (w : ℚ_[p])
@@ -876,14 +876,14 @@ theorem padic_principalUnit_properties {p a : ℕ} [Fact p.Prime]
 
 /-- For the lift of the base, the principal-unit distance is exactly controlled
 by the Fermat-quotient valuation. -/
-theorem padic_principalUnit_high {p base : ℕ} [Fact p.Prime]
+theorem q82 {p base : ℕ} [Fact p.Prime]
     (hbase : 1 < base) (h2not : ¬ p ∣ base) {w : ℤ_[p]}
     (hw : w ^ (p - 1) = 1) (hwc : ‖w - (base : ℤ_[p])‖ < 1) :
     let u : ℚ_[p] := (base : ℚ_[p]) / (w : ℚ_[p])
     ‖u‖ = 1 ∧ ‖u - 1‖ < 1 ∧
-      ‖u - 1‖ ≤ (p : ℝ) ^ (-(padicValNat p (powerDifference base (p - 1)) : ℤ)) := by
+      ‖u - 1‖ ≤ (p : ℝ) ^ (-(padicValNat p (q2 base (p - 1)) : ℤ)) := by
   have hp : p.Prime := Fact.out
-  have hbasic := padic_principalUnit_properties h2not hw hwc
+  have hbasic := q27 h2not hw hwc
   let u : ℚ_[p] := (base : ℚ_[p]) / (w : ℚ_[p])
   have huNorm : ‖u‖ = 1 := hbasic.1
   have huclose : ‖u - 1‖ < 1 := hbasic.2.1
@@ -891,7 +891,7 @@ theorem padic_principalUnit_high {p base : ℕ} [Fact p.Prime]
     intro h
     exact (not_le_of_gt (Nat.sub_lt hp.pos zero_lt_one))
       (Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) h)
-  have hupow : u ^ (p - 1) - 1 = (powerDifference base (p - 1) : ℚ_[p]) := by
+  have hupow : u ^ (p - 1) - 1 = (q2 base (p - 1) : ℚ_[p]) := by
     have hwQ : ((w : ℚ_[p]) ^ (p - 1)) = 1 := by
       have h := congrArg (fun z : ℤ_[p] => (z : ℚ_[p])) hw
       simpa using h
@@ -903,21 +903,21 @@ theorem padic_principalUnit_high {p base : ℕ} [Fact p.Prime]
     dsimp [u]
     rw [div_pow, hwQ, div_one]
     exact hcast.symm
-  have hval : ‖u - 1‖ = ‖(powerDifference base (p - 1) : ℚ_[p])‖ := by
-    rw [← hupow, padic_norm_pow_sub_one_eq hpnotg huNorm.le huclose]
+  have hval : ‖u - 1‖ = ‖(q2 base (p - 1) : ℚ_[p])‖ := by
+    rw [← hupow, q78 hpnotg huNorm.le huclose]
   refine ⟨huNorm, huclose, ?_⟩
   rw [hval]
-  have hdNat : p ^ padicValNat p (powerDifference base (p - 1)) ∣
-      powerDifference base (p - 1) := pow_padicValNat_dvd
-  have hdInt : (p ^ padicValNat p (powerDifference base (p - 1)) : ℤ) ∣
-      (powerDifference base (p - 1) : ℕ) := by exact_mod_cast hdNat
+  have hdNat : p ^ padicValNat p (q2 base (p - 1)) ∣
+      q2 base (p - 1) := pow_padicValNat_dvd
+  have hdInt : (p ^ padicValNat p (q2 base (p - 1)) : ℤ) ∣
+      (q2 base (p - 1) : ℕ) := by exact_mod_cast hdNat
   exact (Padic.norm_int_le_pow_iff_dvd
-    (powerDifference base (p - 1) : ℤ) (padicValNat p (powerDifference base (p - 1)))).2 hdInt
+    (q2 base (p - 1) : ℤ) (padicValNat p (q2 base (p - 1)))).2 hdInt
 
 /-- The form used in the Fermat-quotient application: the nodes need only
 be bounded by `M`, while the high principal unit is `q^E`-close to one with
 `E ≥ N`. -/
-theorem norm_yamadaNormalizedMatrix_le_of_exponent
+theorem q33
     {p N M E b : ℕ} [Fact p.Prime]
     (k l : Fin N → ℕ) (r : Fin N → ℕ) (x : Fin N → ℕ)
     (hxM : ∀ j, x j < M) (hE : N ≤ E)
@@ -937,14 +937,14 @@ theorem norm_yamadaNormalizedMatrix_le_of_exponent
       (u₃ ^ (l i)) ^ (x j) * u₂ ^ (l i * r j)
   let f : Fin N → ℕ → ℚ_[p] := fun i n =>
     (Nat.choose (b * n) (k i) : ℚ_[p]) * (u₃ ^ (l i)) ^ n
-  apply norm_det_perturbed_evaluation_le_of_exponent A f x k hxM hE hq0 hq1
+  apply q26 A f x k hxM hE hq0 hq1
   · intro i a
-    apply norm_fwdDiff_iter_choose_mul_pow_le_all hq0 hq1
+    apply q37 hq0 hq1
     · rw [norm_pow, hu₃Norm, one_pow]
-    · exact norm_pow_sub_one_le hq0 hu₃Norm.le hu₃ (l i)
+    · exact q44 hq0 hu₃Norm.le hu₃ (l i)
   · intro i j
     have herrPow : ‖u₂ ^ (l i * r j) - 1‖ ≤ q ^ E :=
-      norm_pow_sub_one_le (pow_nonneg hq0 _) hu₂Norm.le hu₂ _
+      q44 (pow_nonneg hq0 _) hu₂Norm.le hu₂ _
     have hbase :
         ‖(Nat.choose (b * x j) (k i) : ℚ_[p]) *
           (u₃ ^ l i) ^ x j‖ ≤ 1 := by
@@ -964,12 +964,12 @@ theorem norm_yamadaNormalizedMatrix_le_of_exponent
 `choose (b(r+s)) k · (base * aux)^(lr) · aux^(ls)` on one residue fiber.  Teichmüller
 factors are constant on the fiber; after removing their unit row factors,
 the preceding normalized estimate applies. -/
-theorem norm_yamada_evaluation_le
+theorem q79
     {p N M E b base aux : ℕ} [Fact p.Prime]
     (hbase : 1 < base) (h2not : ¬ p ∣ base) (h3not : ¬ p ∣ aux) (hN : 0 < N)
     (k l : Fin N → ℕ) (r s : Fin N → ℕ) (x : Fin N → ℕ)
     (hx : ∀ j, x j = r j + s j) (hxM : ∀ j, x j < M)
-    (hE : N ≤ E) (hEval : E ≤ padicValNat p (powerDifference base (p - 1)))
+    (hE : N ≤ E) (hEval : E ≤ padicValNat p (q2 base (p - 1)))
     (hfiber : ∀ i j,
       ((base : ZMod p) * aux) ^ (r i) * (aux : ZMod p) ^ (s i) =
         ((base : ZMod p) * aux) ^ (r j) * (aux : ZMod p) ^ (s j)) :
@@ -979,13 +979,13 @@ theorem norm_yamada_evaluation_le
       ((p : ℝ)⁻¹) ^ ((∑ a ∈ range N, a) - ∑ i, k i) := by
   have hp : p.Prime := Fact.out
   obtain ⟨w₂, hw₂, hw₂c⟩ :=
-    exists_padicInt_rootOfUnity_close_natCast (p := p) h2not
+    q11 (p := p) h2not
   obtain ⟨w₃, hw₃, hw₃c⟩ :=
-    exists_padicInt_rootOfUnity_close_natCast (p := p) h3not
+    q11 (p := p) h3not
   let u₂ : ℚ_[p] := (base : ℚ_[p]) / (w₂ : ℚ_[p])
   let u₃ : ℚ_[p] := (aux : ℚ_[p]) / (w₃ : ℚ_[p])
-  have hu₂data := padic_principalUnit_high hbase h2not hw₂ hw₂c
-  have hu₃data := padic_principalUnit_properties h3not hw₃ hw₃c
+  have hu₂data := q82 hbase h2not hw₂ hw₂c
+  have hu₃data := q27 h3not hw₃ hw₃c
   have hu₂Norm : ‖u₂‖ = 1 := by simpa [u₂] using hu₂data.1
   have hu₃Norm : ‖u₃‖ = 1 := by simpa [u₃] using hu₃data.1
   have hu₃ : ‖u₃ - 1‖ ≤ (p : ℝ)⁻¹ := by simpa [u₃] using hu₃data.2.2
@@ -993,7 +993,7 @@ theorem norm_yamada_evaluation_le
   have hq0 : 0 ≤ (p : ℝ)⁻¹ := by positivity
   have hq1 : (p : ℝ)⁻¹ ≤ 1 := (inv_lt_one_of_one_lt₀ hpR).le
   have hu₂base : ‖u₂ - 1‖ ≤ ((p : ℝ)⁻¹) ^
-      padicValNat p (powerDifference base (p - 1)) := by
+      padicValNat p (q2 base (p - 1)) := by
     have h := hu₂data.2.2
     simpa [u₂, zpow_neg, zpow_natCast] using h
   have hu₂ : ‖u₂ - 1‖ ≤ ((p : ℝ)⁻¹) ^ E :=
@@ -1003,7 +1003,7 @@ theorem norm_yamada_evaluation_le
   let ρ : ℚ_[p] := (ρz : ℚ_[p])
   have hrootz : ∀ j, (w₂ * w₃) ^ (r j) * w₃ ^ (s j) = ρz := by
     intro j
-    exact padicInt_root_factor_eq_of_yamadaGridValue_eq
+    exact q24
       hw₂ hw₃ hw₂c hw₃c (hfiber j j₀)
   have hw₂Norm : ‖(w₂ : ℚ_[p])‖ = 1 := by
     have hg : p - 1 ≠ 0 := (Nat.sub_pos_of_lt hp.one_lt).ne'
@@ -1088,10 +1088,10 @@ theorem norm_yamada_evaluation_le
       (Nat.choose (b * x j) (k i) : ℚ_[p]) *
         ((base : ℚ_[p]) * aux) ^ (l i * r j) * (aux : ℚ_[p]) ^ (l i * s j)) = B by rfl,
     hnormBA]
-  exact norm_yamadaNormalizedMatrix_le_of_exponent (b := b)
+  exact q33 (b := b)
     k l r x hxM hE u₂ u₃ hu₂Norm hu₃Norm hu₂ hu₃
 
-theorem monomial_injective {base aux : ℕ} (hbase : 1 < base) (haux : 1 < aux)
+theorem q98 {base aux : ℕ} (hbase : 1 < base) (haux : 1 < aux)
     (hc : base.Coprime aux) :
     Injective (fun z : ℕ × ℕ => (base * aux) ^ z.1 * aux ^ z.2) := by
   intro x y he
@@ -1126,28 +1126,28 @@ theorem monomial_injective {base aux : ℕ} (hbase : 1 < base) (haux : 1 < aux)
 
 /-- The reduction modulo `p` of the interpolation-grid monomial
 `(base * aux)^r * aux^s`. -/
-def yamadaGridValue (base aux p R S : ℕ) (z : Fin R × Fin S) : ZMod p :=
+def q3 (base aux p R S : ℕ) (z : Fin R × Fin S) : ZMod p :=
   ((base : ZMod p) * aux) ^ z.1.1 * (aux : ZMod p) ^ z.2.1
 
 /-- A rectangular grid of area at least `p L` contains `L` points on
 which `(base * aux)^r * aux^s` has one fixed residue modulo `p`. -/
-theorem exists_large_yamadaGridValue_fiber {base aux p R S L : ℕ}
+theorem q52 {base aux p R S L : ℕ}
     (hp : p.Prime) (harea : p * L ≤ R * S) :
     ∃ c : ZMod p,
       L ≤ (Finset.univ.filter fun z : Fin R × Fin S =>
-        yamadaGridValue base aux p R S z = c).card := by
+        q3 base aux p R S z = c).card := by
   let : NeZero p := ⟨hp.ne_zero⟩
   have harea' : Fintype.card (ZMod p) * L ≤
       Fintype.card (Fin R × Fin S) := by
     simpa [ZMod.card, Fintype.card_prod, Fintype.card_fin] using harea
   exact Fintype.exists_le_card_fiber_of_mul_le_card
-    (yamadaGridValue base aux p R S) harea'
+    (q3 base aux p R S) harea'
 
 /-- Two different points of a fixed residue fiber having the same value of
 `r+s` force the multiplicative order of the base modulo `p` to divide one of the
 two nonzero coordinate differences.  This is Yamada's degenerate-grid
 alternative, stated without choosing discrete logarithms. -/
-theorem orderOf_base_dvd_coordinate_difference_of_grid_collision
+theorem q13
     {base aux p r₁ s₁ r₂ s₂ : ℕ} (hp : p.Prime) (hp2 : ¬p ∣ base) (hp3 : ¬p ∣ aux)
     (hne : (r₁, s₁) ≠ (r₂, s₂)) (hsum : r₁ + s₁ = r₂ + s₂)
     (hmod : ((base : ZMod p) * aux) ^ r₁ * (aux : ZMod p) ^ s₁ =
@@ -1208,21 +1208,21 @@ theorem orderOf_base_dvd_coordinate_difference_of_grid_collision
 /-- In an `R × S` interpolation grid, a collision of the transverse
 coordinate inside one residue fiber makes the order of the base strictly smaller
 than `R`. -/
-theorem orderOf_base_lt_of_yamadaGridValue_sum_collision
+theorem q18
     {base aux p R S : ℕ} (hp : p.Prime) (hp2 : ¬p ∣ base) (hp3 : ¬p ∣ aux)
     {z₁ z₂ : Fin R × Fin S} (hne : z₁ ≠ z₂)
     (hsum : z₁.1.1 + z₁.2.1 = z₂.1.1 + z₂.2.1)
-    (hvalue : yamadaGridValue base aux p R S z₁ = yamadaGridValue base aux p R S z₂) :
+    (hvalue : q3 base aux p R S z₁ = q3 base aux p R S z₂) :
     orderOf (base : ZMod p) < R := by
   obtain ⟨d, hd, hdiff, hdvd⟩ :=
-    orderOf_base_dvd_coordinate_difference_of_grid_collision hp hp2 hp3
+    q13 hp hp2 hp3
       (by
         intro h
         apply hne
         apply Prod.ext
         · exact Fin.ext (congrArg Prod.fst h)
         · exact Fin.ext (congrArg Prod.snd h))
-      hsum (by simpa [yamadaGridValue] using hvalue)
+      hsum (by simpa [q3] using hvalue)
   have hdR : d < R := by
     rcases hdiff with hdiff | hdiff
     · rw [hdiff]
@@ -1234,20 +1234,20 @@ theorem orderOf_base_lt_of_yamadaGridValue_sum_collision
 /-- On a fixed residue fiber of the interpolation grid, either the transverse
 coordinate `r+s` separates all points, or the multiplicative order of the base
 modulo `p` is already smaller than the width of the grid. -/
-theorem yamadaGridValue_fiber_sum_injective_or_order_lt
+theorem q21
     {base aux p R S : ℕ} (hp : p.Prime) (hp2 : ¬p ∣ base) (hp3 : ¬p ∣ aux)
     (c : ZMod p) :
     Function.Injective
-        (fun z : {z : Fin R × Fin S // yamadaGridValue base aux p R S z = c} =>
+        (fun z : {z : Fin R × Fin S // q3 base aux p R S z = c} =>
           z.1.1.1 + z.1.2.1) ∨
       orderOf (base : ZMod p) < R := by
-  let f : {z : Fin R × Fin S // yamadaGridValue base aux p R S z = c} → ℕ :=
+  let f : {z : Fin R × Fin S // q3 base aux p R S z = c} → ℕ :=
     fun z => z.1.1.1 + z.1.2.1
   by_cases hinj : Function.Injective f
   · exact Or.inl hinj
   · right
     obtain ⟨z₁, z₂, hsum, hne⟩ := Function.not_injective_iff.mp hinj
-    apply orderOf_base_lt_of_yamadaGridValue_sum_collision hp hp2 hp3
+    apply q18 hp hp2 hp3
     · intro hval
       apply hne
       exact Subtype.ext hval
@@ -1258,21 +1258,21 @@ theorem yamadaGridValue_fiber_sum_injective_or_order_lt
 large grid has a fiber of cardinality at least `L`, and on that very fiber
 the transverse coordinate is injective unless the base has short order modulo
 `p`. -/
-theorem exists_large_yamadaGridValue_fiber_with_dichotomy
+theorem q17
     {base aux p R S L : ℕ} (hp : p.Prime) (hp2 : ¬p ∣ base) (hp3 : ¬p ∣ aux)
     (harea : p * L ≤ R * S) :
     ∃ c : ZMod p,
       L ≤ (Finset.univ.filter fun z : Fin R × Fin S =>
-        yamadaGridValue base aux p R S z = c).card ∧
+        q3 base aux p R S z = c).card ∧
       (Function.Injective
-          (fun z : {z : Fin R × Fin S // yamadaGridValue base aux p R S z = c} =>
+          (fun z : {z : Fin R × Fin S // q3 base aux p R S z = c} =>
             z.1.1.1 + z.1.2.1) ∨
         orderOf (base : ZMod p) < R) := by
-  obtain ⟨c, hc⟩ := exists_large_yamadaGridValue_fiber hp harea
+  obtain ⟨c, hc⟩ := q52 hp harea
   exact ⟨c, hc,
-    yamadaGridValue_fiber_sum_injective_or_order_lt hp hp2 hp3 c⟩
+    q21 hp hp2 hp3 c⟩
 
-theorem coeff_prod_of_natDegree_le_varying
+theorem q53
     {ι R : Type*} [CommSemiring R]
     (s : Finset ι) (f : ι → R[X]) (d : ι → ℕ)
     (hdeg : ∀ i ∈ s, (f i).natDegree ≤ d i) :
@@ -1291,7 +1291,7 @@ theorem coeff_prod_of_natDegree_le_varying
           intro i hi
           exact hdeg i (mem_insert_of_mem hi))
 
-theorem coeff_det_of_column_natDegree_le
+theorem q59
     {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     (A : Matrix n n R[X]) (d : n → ℕ)
     (hdeg : ∀ i j, (A i j).natDegree ≤ d j) :
@@ -1305,11 +1305,11 @@ theorem coeff_det_of_column_natDegree_le
   intro σ hσ
   rw [Polynomial.coeff_smul]
   congr 1
-  rw [coeff_prod_of_natDegree_le_varying]
+  rw [q53]
   intro j hj
   exact hdeg (σ j) j
 
-theorem geometric_shift_det_ne_zero {n : ℕ}
+theorem q76 {n : ℕ}
     (ell : Fin n → ℕ) (hell : Injective ell)
     (P : Fin n → ℚ[X]) (hP : ∀ j, P j ≠ 0)
     (q d : ℚ) (hq : 0 < q) (hq1 : q ≠ 1) :
@@ -1371,11 +1371,11 @@ theorem geometric_shift_det_ne_zero {n : ℕ}
       (Matrix.det_vandermonde_ne_zero_iff.mpr hnodes)
       (Finset.prod_ne_zero_iff.mpr fun j _ => Polynomial.leadingCoeff_ne_zero.mpr (hP j))
   intro hdet
-  have hcoeff := coeff_det_of_column_natDegree_le A deg hAdeg
+  have hcoeff := q59 A deg hAdeg
   rw [hdet, Polynomial.coeff_zero] at hcoeff
   exact htop hcoeff.symm
 
-theorem geometric_shift_common_zeros_card_le
+theorem q45
     {n m : ℕ} (hn : 0 < n)
     (ell : Fin n → ℕ) (hell : Injective ell)
     (P : Fin n → ℚ[X]) (hP : ∀ j, P j ≠ 0)
@@ -1391,7 +1391,7 @@ theorem geometric_shift_common_zeros_card_le
       (P j).comp (Polynomial.X + Polynomial.C ((i.1 : ℚ) * d))
   let D : ℚ[X] := Matrix.det A
   have hD : D ≠ 0 := by
-    exact geometric_shift_det_ne_zero ell hell P hP q d hq hq1
+    exact q76 ell hell P hP q d hq hq1
   have hDdegree : D.natDegree ≤ ∑ j, (P j).natDegree := by
     dsimp only [D]
     rw [Matrix.det_apply]
@@ -1444,7 +1444,7 @@ theorem geometric_shift_common_zeros_card_le
     _ ≤ D.natDegree := Polynomial.card_roots' D
     _ ≤ ∑ j, (P j).natDegree := hDdegree
 
-theorem polynomial_geometric_translate_zero
+theorem q48
     {K L m : ℕ}
     (P : Fin L → ℚ[X]) (hPdeg : ∀ j, (P j).natDegree < K)
     (hPne : ∃ j, P j ≠ 0)
@@ -1506,7 +1506,7 @@ theorem polynomial_geometric_translate_zero
               (P j).eval (x b + (i.1 : ℚ) * d) *
                 (q ^ i.1 * y b) ^ j.1)
       _ = 0 := hz
-  have hbound := geometric_shift_common_zeros_card_le
+  have hbound := q45
     hn ell hell P' hP' q d hq hq1 x y hx hy hzero'
   have hsumdeg : (∑ j, (P' j).natDegree) ≤ S.card * (K - 1) := by
     calc
@@ -1521,7 +1521,7 @@ theorem polynomial_geometric_translate_zero
     simpa [Nat.mul_comm] using hSL
   omega
 
-theorem exists_det_submatrix_ne_zero
+theorem q70
     {N : ℕ} {C : Type*} [Finite C]
     (A : Matrix (Fin N) C ℚ) (hA : LinearIndependent ℚ A.row) :
     ∃ c : Fin N → C, (A.submatrix id c).det ≠ 0 := by
@@ -1543,13 +1543,13 @@ theorem exists_det_submatrix_ne_zero
   exact ((Matrix.isUnit_iff_isUnit_det _).mp
     (Matrix.linearIndependent_cols_iff_isUnit.mp hli)).ne_zero
 
-theorem linearIndependent_choose_geometric_rows
+theorem q38
     {K L m : ℕ}
     (q d : ℚ) (hq : 0 < q) (hq1 : q ≠ 1)
     (x y : Fin m → ℚ) (hx : Injective x) (hy : ∀ j, y j ≠ 0)
     (hm : (K - 1) * L < m) :
     LinearIndependent ℚ (fun kl : Fin K × Fin L => fun ib : Fin L × Fin m =>
-      (chooseMulPoly (S := ℚ) 1 kl.1.1).eval (x ib.2 + (ib.1.1 : ℚ) * d) *
+      (q8 (S := ℚ) 1 kl.1.1).eval (x ib.2 + (ib.1.1 : ℚ) * d) *
         (q ^ ib.1.1 * y ib.2) ^ kl.2.1) := by
   classical
   by_cases hKzero : K = 0
@@ -1561,18 +1561,18 @@ theorem linearIndependent_choose_geometric_rows
   rw [Fintype.linearIndependent_iff]
   intro g hg kl
   let P : Fin L → ℚ[X] := fun l =>
-    ∑ k : Fin K, Polynomial.C (g (k, l)) * chooseMulPoly (S := ℚ) 1 k.1
+    ∑ k : Fin K, Polynomial.C (g (k, l)) * q8 (S := ℚ) 1 k.1
   have hPdeg : ∀ l, (P l).natDegree < K := by
     intro l
     dsimp only [P]
     refine lt_of_le_of_lt
       (Polynomial.natDegree_sum_le_of_forall_le (s := Finset.univ)
         (fun k : Fin K =>
-          Polynomial.C (g (k, l)) * chooseMulPoly (S := ℚ) 1 k.1) ?_)
+          Polynomial.C (g (k, l)) * q8 (S := ℚ) 1 k.1) ?_)
       (Nat.sub_lt hKpos (by norm_num : 0 < 1))
     intro k hk
     exact (Polynomial.natDegree_mul_le.trans (by
-      simpa using chooseMulPoly_natDegree_le (S := ℚ) 1 k.1)).trans
+      simpa using q40 (S := ℚ) 1 k.1)).trans
         (Nat.le_sub_one_of_lt k.2)
   have hzero : ∀ i : Fin L, ∀ b : Fin m,
       ∑ l : Fin L, (P l).eval (x b + (i.1 : ℚ) * d) *
@@ -1587,7 +1587,7 @@ theorem linearIndependent_choose_geometric_rows
   have hPzero : ∀ l, P l = 0 := by
     by_contra hn
     push Not at hn
-    exact polynomial_geometric_translate_zero P hPdeg hn q d hq hq1 x y hx hy hm hzero
+    exact q48 P hPdeg hn q d hq hq1 x y hx hy hm hzero
   have hcoeff : ∀ l : Fin L, ∀ n : Fin K, g (n, l) = 0 := by
     intro l n
     have haux : ∀ a : ℕ, ∀ haK : a < K, g (⟨a, haK⟩, l) = 0 := by
@@ -1599,7 +1599,7 @@ theorem linearIndependent_choose_geometric_rows
         have hsum :
             (∑ k : Fin K, g (k, l) * (Nat.choose a k.1 : ℚ)) = 0 := by
           simpa [P, Polynomial.eval_finsetSum, Polynomial.eval_mul,
-            chooseMulPoly_eval, Ring.choose_natCast] using heval
+            q50, Ring.choose_natCast] using heval
         have hsingle :
             (∑ k : Fin K, g (k, l) * (Nat.choose a k.1 : ℚ)) =
                 g (⟨a, haK⟩, l) := by
@@ -1618,19 +1618,19 @@ theorem linearIndependent_choose_geometric_rows
     exact haux n.1 n.2
   exact hcoeff kl.2 kl.1
 
-theorem exists_yamada_seed
+theorem q99
     {base aux p H : ℕ} (hp : p.Prime) (hcard : p < H * H) :
     ∃ a₁ a₂ : Fin H × Fin H, a₁ ≠ a₂ ∧
-      yamadaGridValue base aux p H H a₁ = yamadaGridValue base aux p H H a₂ := by
+      q3 base aux p H H a₁ = q3 base aux p H H a₂ := by
   classical
   let : NeZero p := ⟨hp.ne_zero⟩
   have hlt : Fintype.card (ZMod p) < Fintype.card (Fin H × Fin H) := by
     simpa [ZMod.card, Fintype.card_prod, Fintype.card_fin] using hcard
-  have hninj := Fintype.not_injective_of_card_lt (yamadaGridValue base aux p H H) hlt
+  have hninj := Fintype.not_injective_of_card_lt (q3 base aux p H H) hlt
   obtain ⟨a₁, a₂, heq, hne⟩ := Function.not_injective_iff.mp hninj
   exact ⟨a₁, a₂, hne, heq⟩
 
-theorem yamada_seed_progression
+theorem q88
     {base aux H : ℕ} (hbase : 1 < base) (haux : 1 < aux)
     (hc : base.Coprime aux) {a₁ a₂ : Fin H × Fin H} (hne : a₁ ≠ a₂) :
     let Y₁ := (base * aux) ^ a₁.1.1 * aux ^ a₁.2.1
@@ -1657,7 +1657,7 @@ theorem yamada_seed_progression
     have hcast : (Y₁ : ℚ) = (Y₂ : ℚ) := (div_eq_one_iff_eq (by positivity)).mp hq
     have hnat : Y₁ = Y₂ := by exact_mod_cast hcast
     have hpairs : (a₁.1.1, a₁.2.1) = (a₂.1.1, a₂.2.1) :=
-      monomial_injective hbase haux hc hnat
+      q98 hbase haux hc hnat
     apply hne
     apply Prod.ext
     · apply Fin.ext
@@ -1690,7 +1690,7 @@ theorem yamada_seed_progression
       nlinarith
     simpa [Y₁, Y₂] using hrat
 
-theorem exists_nonsingular_yamada_interpolation
+theorem q39
     {base aux p H R K : ℕ} (hp : p.Prime) (hp2 : ¬ p ∣ base) (hp3 : ¬ p ∣ aux)
     (hbase : 1 < base) (haux : 1 < aux) (hcop : base.Coprime aux)
     (hK : 0 < K) (hseed : p < H * H) (harea : p * (K * 4) ≤ R * R) :
@@ -1708,9 +1708,9 @@ theorem exists_nonsingular_yamada_interpolation
   have hbp : 0 < base := by omega
   have hap : 0 < aux := by omega
   obtain ⟨c, hc, htrans | horder⟩ :=
-    exists_large_yamadaGridValue_fiber_with_dichotomy hp hp2 hp3 harea
+    q17 hp hp2 hp3 harea
   · right
-    let F := {z : Fin R × Fin R // yamadaGridValue base aux p R R z = c}
+    let F := {z : Fin R × Fin R // q3 base aux p R R z = c}
     have hcF : K * 4 ≤ Fintype.card F := by
       simpa [F, Fintype.card_subtype] using hc
     let eB : Fin (K * 4) ↪ F :=
@@ -1718,7 +1718,7 @@ theorem exists_nonsingular_yamada_interpolation
     let B : Fin (K * 4) → Fin R × Fin R := fun j => (eB j).1
     have hBx : Injective (fun j => (B j).1.1 + (B j).2.1) := by
       exact htrans.comp eB.injective
-    obtain ⟨a₁, a₂, ha12, hseedval⟩ := exists_yamada_seed hp hseed
+    obtain ⟨a₁, a₂, ha12, hseedval⟩ := q99 hp hseed
     let Y₁ := (base * aux) ^ a₁.1.1 * aux ^ a₁.2.1
     let Y₂ := (base * aux) ^ a₂.1.1 * aux ^ a₂.2.1
     let q : ℚ := (Y₁ : ℚ) / (Y₂ : ℚ)
@@ -1728,7 +1728,7 @@ theorem exists_nonsingular_yamada_interpolation
       i.1 * a₁.1.1 + (3 - i.1) * a₂.1.1
     let as : Fin 4 → ℕ := fun i =>
       i.1 * a₁.2.1 + (3 - i.1) * a₂.2.1
-    obtain ⟨hq, hq1, hxA, hyA⟩ := yamada_seed_progression hbase haux hcop ha12
+    obtain ⟨hq, hq1, hxA, hyA⟩ := q88 hbase haux hcop ha12
     have hq' : 0 < q := by simpa [q, Y₁, Y₂] using hq
     have hq1' : q ≠ 1 := by simpa [q, Y₁, Y₂] using hq1
     have hxA' : ∀ i, ((ar i + as i : ℕ) : ℚ) =
@@ -1755,17 +1755,17 @@ theorem exists_nonsingular_yamada_interpolation
       intro b
       positivity
     have hm : (K - 1) * 4 < K * 4 := by omega
-    have hrows := linearIndependent_choose_geometric_rows q d hq' hq1' x y hx hy hm
+    have hrows := q38 q d hq' hq1' x y hx hy hm
     let erow : Fin (K * 4) ≃ Fin K × Fin 4 := finProdFinEquiv.symm
     let A : Matrix (Fin (K * 4)) (Fin 4 × Fin (K * 4)) ℚ := fun row col =>
-      (chooseMulPoly (S := ℚ) 1 (erow row).1.1).eval
+      (q8 (S := ℚ) 1 (erow row).1.1).eval
           (x col.2 + (col.1.1 : ℚ) * d) *
         (q ^ col.1.1 * y col.2) ^ (erow row).2.1
     have hA : LinearIndependent ℚ A.row := by
       change LinearIndependent ℚ (fun row => A row)
       dsimp only [A, erow]
       exact hrows.comp finProdFinEquiv.symm finProdFinEquiv.symm.injective
-    obtain ⟨sel, hsel⟩ := exists_det_submatrix_ne_zero A hA
+    obtain ⟨sel, hsel⟩ := q70 A hA
     let r : Fin (K * 4) → ℕ := fun j => ar (sel j).1 + (B (sel j).2).1.1
     let s : Fin (K * 4) → ℕ := fun j => as (sel j).1 + (B (sel j).2).2.1
     have hr : ∀ j, r j < R + 3 * H := by
@@ -1788,7 +1788,7 @@ theorem exists_nonsingular_yamada_interpolation
         ((base : ZMod p) * aux) ^ r i * (aux : ZMod p) ^ s i =
           ((base : ZMod p) * aux) ^ r j * (aux : ZMod p) ^ s j := by
       intro i j
-      have hAi : yamadaGridValue base aux p H H a₁ = yamadaGridValue base aux p H H a₂ := hseedval
+      have hAi : q3 base aux p H H a₁ = q3 base aux p H H a₂ := hseedval
       have hAconst : ∀ t : Fin 4,
           ((base : ZMod p) * aux) ^ ar t * (aux : ZMod p) ^ as t =
             (((base : ZMod p) * aux) ^ a₂.1.1 * (aux : ZMod p) ^ a₂.2.1) ^ 3 := by
@@ -1802,17 +1802,17 @@ theorem exists_nonsingular_yamada_interpolation
         rw [hmono]
         have hval : ((base : ZMod p) * aux) ^ a₁.1.1 * (aux : ZMod p) ^ a₁.2.1 =
             ((base : ZMod p) * aux) ^ a₂.1.1 * (aux : ZMod p) ^ a₂.2.1 := by
-          simpa [yamadaGridValue] using hAi
+          simpa [q3] using hAi
         rw [hval, ← pow_add, Nat.add_sub_of_le ht]
-      have hBi : yamadaGridValue base aux p R R (B (sel i).2) = c := (eB (sel i).2).2
-      have hBj : yamadaGridValue base aux p R R (B (sel j).2) = c := (eB (sel j).2).2
+      have hBi : q3 base aux p R R (B (sel i).2) = c := (eB (sel i).2).2
+      have hBj : q3 base aux p R R (B (sel j).2) = c := (eB (sel j).2).2
       simp only [r, s, pow_add]
       rw [mul_mul_mul_comm, hAconst, show
           ((base : ZMod p) * aux) ^ (B (sel i).2).1.1 * aux ^ (B (sel i).2).2.1 = c by
-            simpa [yamadaGridValue] using hBi,
+            simpa [q3] using hBi,
         mul_mul_mul_comm, hAconst, show
           ((base : ZMod p) * aux) ^ (B (sel j).2).1.1 * aux ^ (B (sel j).2).2.1 = c by
-            simpa [yamadaGridValue] using hBj]
+            simpa [q3] using hBj]
     refine ⟨r, s, hr, hs, hfiber, ?_⟩
     have hmatrix : A.submatrix id sel = fun i j : Fin (K * 4) =>
         (Nat.choose (r j + s j) ((finProdFinEquiv.symm i).1.1) : ℚ) *
@@ -1843,10 +1843,10 @@ theorem exists_nonsingular_yamada_interpolation
             push_cast
             simp only [r, s, t, b, pow_add]
             ring
-      change (chooseMulPoly (S := ℚ) 1 ((finProdFinEquiv.symm i).1.1)).eval
+      change (q8 (S := ℚ) 1 ((finProdFinEquiv.symm i).1.1)).eval
           (x b + (t.1 : ℚ) * d) *
             (q ^ t.1 * y b) ^ (finProdFinEquiv.symm i).2.1 = _
-      rw [hxcol, chooseMulPoly_eval]
+      rw [hxcol, q50]
       simp only [Nat.cast_one, one_mul]
       rw [Ring.choose_natCast, hycol]
       push_cast
@@ -1856,7 +1856,7 @@ theorem exists_nonsingular_yamada_interpolation
     exact hsel
   · exact Or.inl horder
 
-theorem yamada_row_k_sum (K : ℕ) :
+theorem q89 (K : ℕ) :
     (∑ i : Fin (K * 4), (finProdFinEquiv.symm i).1.1) = 2 * K * (K - 1) := by
   rw [Equiv.sum_comp finProdFinEquiv.symm
     (fun z : Fin K × Fin 4 => z.1.1)]
@@ -1878,7 +1878,7 @@ theorem yamada_row_k_sum (K : ℕ) :
     _ = 2 * (K * (K - 1)) := by rw [Nat.mul_div_cancel' hdiv]
     _ = 2 * K * (K - 1) := by ring
 
-theorem yamada_row_l_sum (K : ℕ) :
+theorem q101 (K : ℕ) :
     (∑ i : Fin (K * 4), (finProdFinEquiv.symm i).2.1) = 6 * K := by
   rw [Equiv.sum_comp finProdFinEquiv.symm
     (fun z : Fin K × Fin 4 => z.2.1)]
@@ -1888,10 +1888,10 @@ theorem yamada_row_l_sum (K : ℕ) :
   norm_num
   omega
 
-theorem yamada_exponent (K : ℕ) :
+theorem q104 (K : ℕ) :
     (∑ a ∈ range (K * 4), a) -
       ∑ i : Fin (K * 4), (finProdFinEquiv.symm i).1.1 = 6 * K * K := by
-  rw [Finset.sum_range_id, yamada_row_k_sum]
+  rw [Finset.sum_range_id, q89]
   by_cases hKzero : K = 0
   · simp [hKzero]
   have hKone : 1 ≤ K := Nat.one_le_iff_ne_zero.mpr hKzero
@@ -1905,17 +1905,17 @@ theorem yamada_exponent (K : ℕ) :
   have hfour : 1 ≤ K * 4 := by omega
   nlinarith [Nat.sub_add_cancel hKone, Nat.sub_add_cancel hfour]
 
-def yamadaIntegerMatrix (base aux K : ℕ) (r s : Fin (K * 4) → ℕ) :
+def q4 (base aux K : ℕ) (r s : Fin (K * 4) → ℕ) :
     Matrix (Fin (K * 4)) (Fin (K * 4)) ℤ := fun i j =>
   ((Nat.choose (r j + s j) ((finProdFinEquiv.symm i).1.1) *
     (base * aux) ^ ((finProdFinEquiv.symm i).2.1 * r j) *
     aux ^ ((finProdFinEquiv.symm i).2.1 * s j) : ℕ) : ℤ)
 
-theorem yamadaIntegerMatrix_natAbs_det_le
+theorem q56
     {base aux K X T : ℕ} (r s : Fin (K * 4) → ℕ)
     (hbase : 1 < base) (haux : 1 < aux)
     (hx : ∀ j, r j + s j ≤ X) (hr : ∀ j, r j ≤ T) (hs : ∀ j, s j ≤ T) :
-    (Matrix.det (yamadaIntegerMatrix base aux K r s)).natAbs ≤
+    (Matrix.det (q4 base aux K r s)).natAbs ≤
       (K * 4).factorial * X ^ (2 * K * (K - 1)) *
         (base * aux) ^ (6 * K * T) * aux ^ (6 * K * T) := by
   classical
@@ -1923,7 +1923,7 @@ theorem yamadaIntegerMatrix_natAbs_det_le
   let l : Fin (K * 4) → ℕ := fun i => (finProdFinEquiv.symm i).2.1
   let B := X ^ (2 * K * (K - 1)) * (base * aux) ^ (6 * K * T) * aux ^ (6 * K * T)
   have hentry : ∀ i j,
-      (yamadaIntegerMatrix base aux K r s i j).natAbs ≤
+      (q4 base aux K r s i j).natAbs ≤
         X ^ k i * (base * aux) ^ (l i * T) * aux ^ (l i * T) := by
     intro i j
     change Nat.choose (r j + s j) (k i) * (base * aux) ^ (l i * r j) * aux ^ (l i * s j) ≤ _
@@ -1933,10 +1933,10 @@ theorem yamadaIntegerMatrix_natAbs_det_le
       · exact pow_le_pow_right' (one_le_mul_of_one_le_of_one_le hbase.le haux.le) (Nat.mul_le_mul_left (l i) (hr j))
     · exact pow_le_pow_right' haux.le (Nat.mul_le_mul_left (l i) (hs j))
   have hterm : ∀ σ : Equiv.Perm (Fin (K * 4)),
-      (∏ j, (yamadaIntegerMatrix base aux K r s (σ j) j).natAbs) ≤ B := by
+      (∏ j, (q4 base aux K r s (σ j) j).natAbs) ≤ B := by
     intro σ
     calc
-      (∏ j, (yamadaIntegerMatrix base aux K r s (σ j) j).natAbs) ≤
+      (∏ j, (q4 base aux K r s (σ j) j).natAbs) ≤
           ∏ j, (X ^ k (σ j) * (base * aux) ^ (l (σ j) * T) * aux ^ (l (σ j) * T)) :=
         Finset.prod_le_prod (fun _ _ => by positivity) (fun j _ => hentry (σ j) j)
       _ = X ^ (∑ j, k (σ j)) * (base * aux) ^ (∑ j, l (σ j) * T) *
@@ -1946,25 +1946,25 @@ theorem yamadaIntegerMatrix_natAbs_det_le
         rw [Equiv.sum_comp σ k]
         simp_rw [← Finset.sum_mul]
         rw [Equiv.sum_comp σ l]
-        simp only [B, k, l, yamada_row_k_sum, yamada_row_l_sum]
+        simp only [B, k, l, q89, q101]
   rw [Matrix.det_apply]
   calc
     (∑ σ : Equiv.Perm (Fin (K * 4)),
-        Equiv.Perm.sign σ • ∏ i, yamadaIntegerMatrix base aux K r s (σ i) i).natAbs ≤
+        Equiv.Perm.sign σ • ∏ i, q4 base aux K r s (σ i) i).natAbs ≤
         ∑ σ : Equiv.Perm (Fin (K * 4)),
-          (Equiv.Perm.sign σ • ∏ i, yamadaIntegerMatrix base aux K r s (σ i) i).natAbs :=
+          (Equiv.Perm.sign σ • ∏ i, q4 base aux K r s (σ i) i).natAbs :=
       Int.natAbs_sum_le _ _
     _ = ∑ σ : Equiv.Perm (Fin (K * 4)),
-        ∏ i, (yamadaIntegerMatrix base aux K r s (σ i) i).natAbs := by
+        ∏ i, (q4 base aux K r s (σ i) i).natAbs := by
       apply Finset.sum_congr rfl
       intro σ hσ
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hsign | hsign
       · simp only [hsign, one_smul]
         exact map_prod Int.natAbsHom
-          (fun i => yamadaIntegerMatrix base aux K r s (σ i) i) Finset.univ
+          (fun i => q4 base aux K r s (σ i) i) Finset.univ
       · simp only [hsign, Units.neg_smul, one_smul, Int.natAbs_neg]
         exact map_prod Int.natAbsHom
-          (fun i => yamadaIntegerMatrix base aux K r s (σ i) i) Finset.univ
+          (fun i => q4 base aux K r s (σ i) i) Finset.univ
     _ ≤ ∑ _σ : Equiv.Perm (Fin (K * 4)), B := by
       apply Finset.sum_le_sum
       intro σ hσ
@@ -1974,7 +1974,7 @@ theorem yamadaIntegerMatrix_natAbs_det_le
     _ = (K * 4).factorial * X ^ (2 * K * (K - 1)) *
         (base * aux) ^ (6 * K * T) * aux ^ (6 * K * T) := by simp [B]; ring
 
-theorem height_factor_le {base h p K T : ℕ} (hp : p.Prime) (hh : h = Nat.log 2 p)
+theorem q102 {base h p K T : ℕ} (hp : p.Prime) (hh : h = Nat.log 2 p)
     (hheight : 30 * base * T ≤ h * K) :
     (base * (base + 1)) ^ (6 * K * T) * (base + 1) ^ (6 * K * T) ≤ p ^ (K*K) := by
   have ha : base + 1 ≤ 2 ^ base := Nat.lt_two_pow_self
@@ -1991,12 +1991,12 @@ theorem height_factor_le {base h p K T : ℕ} (hp : p.Prime) (hh : h = Nat.log 2
     _ = (2 ^ h) ^ (K*K) := by rw [pow_mul]
     _ ≤ _ := by rw [hh]; exact pow_le_pow_left' (Nat.pow_log_le_self 2 hp.ne_zero) _
 
-theorem fermat_quotient_lt_or_order_lt_of_parameters
+theorem q28
     {base p H R K : ℕ} (hp : p.Prime) (hbase : 1 < base) (hpbase : base + 1 < p)
     (hK : 2 ≤ K) (hseed : p < H * H) (harea : p * (K * 4) ≤ R * R)
     (hNle : K * 4 ≤ p) (hcoord : 2 * (R + 3 * H) ≤ p)
     (hheight : 30 * base * (R + 3 * H) ≤ Nat.log 2 p * K) :
-    padicValNat p (powerDifference base (p - 1)) < K * 4 ∨
+    padicValNat p (q2 base (p - 1)) < K * 4 ∨
       orderOf (base : ZMod p) < R := by
   classical
   let aux := base + 1
@@ -2006,12 +2006,12 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
   have hp2 : ¬ p ∣ base := fun h => (Nat.le_of_dvd hb0 h).not_gt (by omega)
   have hp3 : ¬ p ∣ aux := fun h => (Nat.le_of_dvd ha0 h).not_gt hpbase
   let : Fact p.Prime := ⟨hp⟩
-  rcases exists_nonsingular_yamada_interpolation hp hp2 hp3 hbase haux (by simp [aux]) (by omega)
+  rcases q39 hp hp2 hp3 hbase haux (by simp [aux]) (by omega)
       hseed harea with horder | ⟨r, s, hr, hs, hfiber, hdetQ⟩
   · exact Or.inr horder
   · left
     by_contra hnot
-    have hE : K * 4 ≤ padicValNat p (powerDifference base (p - 1)) := by omega
+    have hE : K * 4 ≤ padicValNat p (q2 base (p - 1)) := by omega
     let x : Fin (K * 4) → ℕ := fun j => r j + s j
     let k : Fin (K * 4) → ℕ := fun i => (finProdFinEquiv.symm i).1.1
     let l : Fin (K * 4) → ℕ := fun i => (finProdFinEquiv.symm i).2.1
@@ -2022,19 +2022,19 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
       have hsj : s j ≤ R + 3 * H := (hs j).le
       dsimp [x]
       omega
-    have hpadic := norm_yamada_evaluation_le (b := 1) hbase hp2 hp3
+    have hpadic := q79 (b := 1) hbase hp2 hp3
       (by omega : 0 < K * 4)
       k l r s x hx hxM hE le_rfl hfiber
     have hexp : (∑ a ∈ range (K * 4), a) - ∑ i, k i = 6 * K * K := by
-      simpa [k] using yamada_exponent K
+      simpa [k] using q104 K
     rw [hexp] at hpadic
-    let MZ := yamadaIntegerMatrix base aux K r s
+    let MZ := q4 base aux K r s
     have hmapQ : MZ.map (Int.castRingHom ℚ) = fun i j : Fin (K * 4) =>
         (Nat.choose (r j + s j) ((finProdFinEquiv.symm i).1.1) : ℚ) *
           ((base : ℚ) * aux) ^ ((finProdFinEquiv.symm i).2.1 * r j) *
           (aux : ℚ) ^ ((finProdFinEquiv.symm i).2.1 * s j) := by
       ext i j
-      simp [MZ, yamadaIntegerMatrix]
+      simp [MZ, q4]
     have hDne : Matrix.det MZ ≠ 0 := by
       intro hD
       apply hdetQ
@@ -2049,7 +2049,7 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
           ((base : ℚ_[p]) * aux) ^ ((finProdFinEquiv.symm i).2.1 * r j) *
           (aux : ℚ_[p]) ^ ((finProdFinEquiv.symm i).2.1 * s j) := by
       ext i j
-      simp [MZ, yamadaIntegerMatrix]
+      simp [MZ, q4]
     have hnormD : ‖((Matrix.det MZ : ℤ) : ℚ_[p])‖ ≤
         ((p : ℝ)⁻¹) ^ (6 * K * K) := by
       rw [show (((Matrix.det MZ : ℤ) : ℚ_[p])) =
@@ -2072,7 +2072,7 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
     have harch0 : (Matrix.det MZ).natAbs ≤
         (K * 4).factorial * p ^ (2 * K * (K - 1)) *
           (base * aux) ^ (6 * K * T) * aux ^ (6 * K * T) := by
-      apply yamadaIntegerMatrix_natAbs_det_le r s hbase haux
+      apply q56 r s hbase haux
       · intro j
         have hrj : r j ≤ T := (hr j).le
         have hsj : s j ≤ T := (hs j).le
@@ -2086,7 +2086,7 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
       exact (Nat.factorial_le_pow (K * 4)).trans
         (pow_le_pow_left' hNle (K * 4))
     have hbase : (base * aux) ^ (6 * K * T) * aux ^ (6 * K * T) ≤ p ^ (K * K) := by
-      exact height_factor_le hp rfl (by simpa [T] using hheight)
+      exact q102 hp rfl (by simpa [T] using hheight)
     have harch : (Matrix.det MZ).natAbs ≤
         p ^ ((K * 4) + 2 * K * (K - 1) + K * K) := by
       calc
@@ -2106,29 +2106,29 @@ theorem fermat_quotient_lt_or_order_lt_of_parameters
 
 /-! ### Prime divisors of the cyclotomic value -/
 
-noncomputable def cyclotomicValue (a n : ℕ) : ℕ :=
+noncomputable def q0 (a n : ℕ) : ℕ :=
   ((Polynomial.cyclotomic n ℤ).eval (a : ℤ)).natAbs
 
-theorem cyclotomicValue_pos {a : ℕ} (ha : 1 < a) (n : ℕ) :
-    0 < cyclotomicValue a n := by
-  rw [cyclotomicValue, Int.natAbs_pos]
+theorem q14 {a : ℕ} (ha : 1 < a) (n : ℕ) :
+    0 < q0 a n := by
+  rw [q0, Int.natAbs_pos]
   exact ne_of_gt (Polynomial.cyclotomic_pos' n (by exact_mod_cast ha))
 
-theorem powerDifference_pos {a n : ℕ} (ha : 1 < a) (hn : 0 < n) :
-    0 < powerDifference a n :=
+theorem q25 {a n : ℕ} (ha : 1 < a) (hn : 0 < n) :
+    0 < q2 a n :=
   Nat.sub_pos_of_lt (one_lt_pow₀ ha hn.ne')
 
-theorem cyclotomicValue_dvd_powerDifference {a : ℕ} (ha : 1 < a) (n : ℕ) :
-    cyclotomicValue a n ∣ powerDifference a n := by
+theorem q16 {a : ℕ} (ha : 1 < a) (n : ℕ) :
+    q0 a n ∣ q2 a n := by
   have hd := Polynomial.eval_dvd (x := (a : ℤ))
     (Polynomial.cyclotomic.dvd_X_pow_sub_one n ℤ)
   rw [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
     Polynomial.eval_one] at hd
-  rw [cyclotomicValue, powerDifference]
+  rw [q0, q2]
   convert Int.natAbs_dvd_natAbs.mpr hd using 1
   exact (Int.natAbs_natCast_sub_natCast_of_ge (one_le_pow₀ ha.le)).symm
 
-theorem root_of_dvd_value {a n q : ℕ} (hd : q ∣ cyclotomicValue a n) :
+theorem q60 {a n q : ℕ} (hd : q ∣ q0 a n) :
     Polynomial.IsRoot (Polynomial.cyclotomic n (ZMod q)) (a : ZMod q) := by
   have he : (a : ZMod q) = (Int.castRingHom (ZMod q)) (a : ℤ) := by simp
   rw [Polynomial.IsRoot.def, ← Polynomial.map_cyclotomic_int n (ZMod q),
@@ -2136,12 +2136,12 @@ theorem root_of_dvd_value {a n q : ℕ} (hd : q ∣ cyclotomicValue a n) :
     ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact Int.dvd_natAbs.mp (by exact_mod_cast hd)
 
-theorem index_dvd_prime_pred {a n q : ℕ} (hq : q.Prime)
-    (hd : q ∣ cyclotomicValue a n) (hqn : ¬q ∣ n) : n ∣ q - 1 := by
+theorem q64 {a n q : ℕ} (hq : q.Prime)
+    (hd : q ∣ q0 a n) (hqn : ¬q ∣ n) : n ∣ q - 1 := by
   let : Fact q.Prime := ⟨hq⟩
   let : NeZero (n : ZMod q) := NeZero.of_not_dvd (ZMod q) hqn
   have hn : 0 < n := Nat.pos_of_ne_zero (fun h => hqn (h ▸ dvd_zero q))
-  have hr := root_of_dvd_value hd
+  have hr := q60 hd
   have hcop := Polynomial.coprime_of_root_cyclotomic hn
     (by simpa only [Nat.coe_castRingHom] using hr)
   have haz : (a : ZMod q) ≠ 0 := mt (ZMod.natCast_eq_zero_iff a q).mp
@@ -2149,11 +2149,11 @@ theorem index_dvd_prime_pred {a n q : ℕ} (hq : q.Prime)
   rw [(Polynomial.isRoot_cyclotomic_iff.mp hr).eq_orderOf]
   exact ZMod.orderOf_dvd_card_sub_one haz
 
-theorem order_at_index_prime {a n q : ℕ} (hn : 0 < n) (hq : q.Prime)
-    (hd : q ∣ cyclotomicValue a n) :
+theorem q95 {a n q : ℕ} (hn : 0 < n) (hq : q.Prime)
+    (hd : q ∣ q0 a n) :
     (¬ q ∣ a) ∧ ∃ k : ℕ, n = q ^ k * orderOf (a : ZMod q) := by
   let : Fact q.Prime := ⟨hq⟩
-  have hr := root_of_dvd_value hd
+  have hr := q60 hd
   have hcop : a.Coprime q := Polynomial.coprime_of_root_cyclotomic hn
     (by simpa only [Nat.coe_castRingHom] using hr)
   refine ⟨hq.coprime_iff_not_dvd.mp hcop.symm, ?_⟩
@@ -2164,29 +2164,29 @@ theorem order_at_index_prime {a n q : ℕ} (hn : 0 < n) (hq : q.Prime)
     Polynomial.isRoot_cyclotomic_prime_pow_mul_iff_of_charP.mp hr
   exact ⟨k, he.trans (congrArg (q ^ k * ·) hm.eq_orderOf)⟩
 
-theorem powerDifference_mul_value_dvd {a m n : ℕ} (ha : 1 < a)
+theorem q65 {a m n : ℕ} (ha : 1 < a)
     (hd : m ∈ n.properDivisors) :
-    powerDifference a m * cyclotomicValue a n ∣ powerDifference a n := by
+    q2 a m * q0 a n ∣ q2 a n := by
   have hp := Polynomial.eval_dvd (x := (a : ℤ))
     (Polynomial.X_pow_sub_one_mul_cyclotomic_dvd_X_pow_sub_one_of_dvd ℤ hd)
   simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_pow,
     Polynomial.eval_X, Polynomial.eval_one] at hp
-  have habs (d : ℕ) : ((a : ℤ) ^ d - 1).natAbs = powerDifference a d := by
-    simpa only [powerDifference, Nat.cast_pow, Nat.cast_one] using
+  have habs (d : ℕ) : ((a : ℤ) ^ d - 1).natAbs = q2 a d := by
+    simpa only [q2, Nat.cast_pow, Nat.cast_one] using
       (Int.natAbs_natCast_sub_natCast_of_ge (one_le_pow₀ ha.le : 1 ≤ a ^ d))
-  simpa only [Int.natAbs_mul, habs, cyclotomicValue] using Int.natAbs_dvd_natAbs.mpr hp
+  simpa only [Int.natAbs_mul, habs, q0] using Int.natAbs_dvd_natAbs.mpr hp
 
-theorem padicValNat_mono_dvd {q d n : ℕ} (hq : q.Prime) (hn : n ≠ 0)
+theorem q66 {q d n : ℕ} (hq : q.Prime) (hn : n ≠ 0)
     (hd : d ∣ n) : padicValNat q d ≤ padicValNat q n := by
   let : Fact q.Prime := ⟨hq⟩
   rw [← padicValNat_dvd_iff_le hn]
   exact pow_padicValNat_dvd.trans hd
 
-theorem index_prime_valuation_le_one {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
-    (hq : q.Prime) (hqn : q ∣ n) (hqv : q ∣ cyclotomicValue a n) :
-    padicValNat q (cyclotomicValue a n) ≤ 1 := by
+theorem q71 {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
+    (hq : q.Prime) (hqn : q ∣ n) (hqv : q ∣ q0 a n) :
+    padicValNat q (q0 a n) ≤ 1 := by
   let : Fact q.Prime := ⟨hq⟩
-  obtain ⟨hqa, k, hk⟩ := order_at_index_prime (by omega) hq hqv
+  obtain ⟨hqa, k, hk⟩ := q95 (by omega) hq hqv
   let o := orderOf (a : ZMod q)
   have hod : o ∣ q - 1 :=
     ZMod.orderOf_dvd_card_sub_one (mt (ZMod.natCast_eq_zero_iff a q).mp hqa)
@@ -2207,7 +2207,7 @@ theorem index_prime_valuation_le_one {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
     exact Nat.mul_assoc _ _ _
   have hmd : m ∣ n := hnq ▸ dvd_mul_left m q
   have hml : m < n := hnq ▸ (lt_mul_iff_one_lt_left hm).mpr hq.one_lt
-  have hprod := powerDifference_mul_value_dvd ha (Nat.mem_properDivisors.mpr ⟨hmd, hml⟩)
+  have hprod := q65 ha (Nat.mem_properDivisors.mpr ⟨hmd, hml⟩)
   have hx : 1 < a ^ m := one_lt_pow₀ ha hm.ne'
   by_cases hq2 : q = 2
   · subst q
@@ -2236,8 +2236,8 @@ theorem index_prime_valuation_le_one {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
       have hz := (ZMod.natCast_eq_zero_iff (a ^ m + 1) 4).mpr hh
       simp only [Nat.cast_add, Nat.cast_pow, Nat.cast_one, hpow] at hz
       exact (by decide : (1 : ZMod 4) + 1 ≠ 0) hz
-    have he : powerDifference a n = powerDifference a m * (a ^ m + 1) := by
-      rw [hnq, Nat.mul_comm 2 m, powerDifference, pow_mul, powerDifference]
+    have he : q2 a n = q2 a m * (a ^ m + 1) := by
+      rw [hnq, Nat.mul_comm 2 m, q2, pow_mul, q2]
       generalize he : a ^ m = x at hx ⊢
       obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le hx.le
       rw [ht]
@@ -2246,11 +2246,11 @@ theorem index_prime_valuation_le_one {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
       have heq : (1 + t) ^ 2 = t * (1 + t + 1) + 1 := by ring
       omega
     rw [he] at hprod
-    have hd : cyclotomicValue a n ∣ a ^ m + 1 :=
-      (Nat.mul_dvd_mul_iff_left (powerDifference_pos ha hm)).mp hprod
+    have hd : q0 a n ∣ a ^ m + 1 :=
+      (Nat.mul_dvd_mul_iff_left (q25 ha hm)).mp hprod
     by_contra h
-    exact hno ((padicValNat_dvd_iff_le (cyclotomicValue_pos ha n).ne').mpr
-      (by omega : 2 ≤ padicValNat 2 (cyclotomicValue a n)) |>.trans hd)
+    exact hno ((padicValNat_dvd_iff_le (q14 ha n).ne').mpr
+      (by omega : 2 ≤ padicValNat 2 (q0 a n)) |>.trans hd)
   · have hqpow : q ∣ a ^ m - 1 := by
       have hpow : (a : ZMod q) ^ m = 1 := orderOf_dvd_iff_pow_eq_one.mp (dvd_mul_left o (q ^ j))
       exact (Nat.modEq_iff_dvd' hx.le).mp
@@ -2259,20 +2259,20 @@ theorem index_prime_valuation_le_one {a n q : ℕ} (ha : 1 < a) (hn : 2 < n)
     have h := padicValNat.pow_sub_pow (hq.odd_of_ne_two hq2) (x := a ^ m) (y := 1)
       hx hqpow hnop hq.ne_zero
     rw [one_pow, ← pow_mul, Nat.mul_comm m q, ← hnq, padicValNat.self hq.one_lt] at h
-    have hle := padicValNat_mono_dvd hq (powerDifference_pos ha (by omega : 0 < n)).ne' hprod
-    rw [padicValNat.mul (powerDifference_pos ha hm).ne' (cyclotomicValue_pos ha n).ne'] at hle
-    change padicValNat q (powerDifference a n) = padicValNat q (powerDifference a m) + 1 at h
+    have hle := q66 hq (q25 ha (by omega : 0 < n)).ne' hprod
+    rw [padicValNat.mul (q25 ha hm).ne' (q14 ha n).ne'] at hle
+    change padicValNat q (q2 a n) = padicValNat q (q2 a m) + 1 at h
     omega
 
-theorem cyclotomicValue_dvd_of_no_larger_prime {a p : ℕ}
+theorem q41 {a p : ℕ}
     (ha : 1 < a) (hp : p.Prime) (hp3 : 3 < p)
-    (h : ∀ q : ℕ, q.Prime → q ∣ cyclotomicValue a (p - 1) → q ≤ p) :
-    cyclotomicValue a (p - 1) ∣
-      p ^ padicValNat p (cyclotomicValue a (p - 1)) * (p - 1) := by
+    (h : ∀ q : ℕ, q.Prime → q ∣ q0 a (p - 1) → q ≤ p) :
+    q0 a (p - 1) ∣
+      p ^ padicValNat p (q0 a (p - 1)) * (p - 1) := by
   let n := p - 1
-  let v := cyclotomicValue a n
+  let v := q0 a n
   let e := padicValNat p v
-  have hv := (cyclotomicValue_pos ha n).ne'
+  have hv := (q14 ha n).ne'
   have hn : 2 < n := by dsimp [n]; omega
   have hnp : 0 < n := by omega
   have hpn : p ^ e * n ≠ 0 := mul_ne_zero (pow_ne_zero _ hp.ne_zero) hnp.ne'
@@ -2288,31 +2288,31 @@ theorem cyclotomicValue_dvd_of_no_larger_prime {a p : ℕ}
       simp [e]
     · have hqn : q ∣ n := by
         by_contra hqn
-        have hpred := index_dvd_prime_pred hq hqv hqn
+        have hpred := q64 hq hqv hqn
         have hl := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hpred
         have hu := h q hq hqv
         dsimp [n] at hl
         omega
-      have hval := index_prime_valuation_le_one ha hn hq hqn hqv
+      have hval := q71 ha hn hq hqn hqv
       rw [v.factorization_def hq]
       exact hval.trans ((hq.dvd_iff_one_le_factorization (by omega)).mp hqn |>.trans (Nat.le_add_left _ _))
   · rw [Nat.factorization_eq_zero_of_not_dvd hqv]
     exact Nat.zero_le _
 
-theorem partner_from_cyclotomic_prime {a p q : ℕ} (ha : 1 < a)
+theorem q67 {a p q : ℕ} (ha : 1 < a)
     (hp : p.Prime) (hap : a < p) (hq : q.Prime) (hpq : p < q)
-    (hd : q ∣ cyclotomicValue a (p - 1)) :
+    (hd : q ∣ q0 a (p - 1)) :
     a ^ (p * q - 1) ≡ 1 [MOD p * q] := by
   have hp1 := hp.one_lt
   have hq1 := hq.one_lt
   have hag : a.Coprime p := (hp.coprime_iff_not_dvd.mpr
     (fun h => (Nat.le_of_dvd (by omega) h).not_gt hap)).symm
   have hqnd : ¬ q ∣ p - 1 := fun h => (Nat.le_of_dvd (by omega) h).not_gt (by omega)
-  have hdiv := index_dvd_prime_pred hq hd hqnd
+  have hdiv := q64 hq hd hqnd
   have hpowp := Nat.ModEq.pow_card_sub_one_eq_one hp hag
   have hpowq : a ^ (p - 1) ≡ 1 [MOD q] :=
     (Nat.modEq_iff_dvd' (one_le_pow₀ ha.le)).mpr
-      (hd.trans (cyclotomicValue_dvd_powerDifference ha (p - 1))) |>.symm
+      (hd.trans (q16 ha (p - 1))) |>.symm
   have hexp : p - 1 ∣ p * q - 1 := by
     have he : p * q - 1 = (p - 1) * q + (q - 1) := by
       have hp' : p - 1 + 1 = p := by omega
@@ -2328,7 +2328,7 @@ theorem partner_from_cyclotomic_prime {a p q : ℕ} (ha : 1 < a)
     (hp.coprime_iff_not_dvd.mpr (fun h => (Nat.prime_dvd_prime_iff_eq hp hq).mp h |>.not_lt hpq))).mp
       ⟨by simpa using hpowp.pow k, by simpa using hpowq.pow k⟩
 
-theorem prod_primes_le_card_succ_mul_prod_pred (s : Finset ℕ)
+theorem q42 (s : Finset ℕ)
     (hsprime : ∀ p ∈ s, p.Prime) :
     s.prod id ≤ (s.card + 1) * s.prod (fun p => p - 1) := by
   classical
@@ -2386,7 +2386,7 @@ theorem prod_primes_le_card_succ_mul_prod_pred (s : Finset ℕ)
 
 /-- Distinct primes grow at least as fast as the shifted factorial: a set
 of `r` primes has product at least `(r+1)!`. -/
-theorem card_succ_factorial_le_prod_primes (s : Finset ℕ)
+theorem q54 (s : Finset ℕ)
     (hsprime : ∀ p ∈ s, p.Prime) :
     (s.card + 1).factorial ≤ s.prod id := by
   classical
@@ -2426,25 +2426,25 @@ theorem card_succ_factorial_le_prod_primes (s : Finset ℕ)
         simpa [hadd, Nat.mul_comm] using Nat.mul_le_mul hp_card hi
       · simp [Finset.not_nonempty_iff_eq_empty.mp hs]
 
-theorem card_primeFactors_eq_cardDistinctFactors (n : ℕ) :
+theorem q12 (n : ℕ) :
     n.primeFactors.card = ArithmeticFunction.cardDistinctFactors n := by
   rw [ArithmeticFunction.cardDistinctFactors_apply, ← List.card_toFinset,
     Nat.toFinset_factors]
 
-theorem cardDistinctFactors_succ_factorial_le_self {n : ℕ} (hn : n ≠ 0) :
+theorem q10 {n : ℕ} (hn : n ≠ 0) :
     (ArithmeticFunction.cardDistinctFactors n + 1).factorial ≤ n := by
   have hprod : (n.primeFactors.card + 1).factorial ≤ n.primeFactors.prod id :=
-    card_succ_factorial_le_prod_primes n.primeFactors
+    q54 n.primeFactors
       (fun p hp => Nat.prime_of_mem_primeFactors hp)
   have hdiv : n.primeFactors.prod id ∣ n := Nat.prod_primeFactors_dvd n
   have hprodle : n.primeFactors.prod id ≤ n :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdiv
-  rw [card_primeFactors_eq_cardDistinctFactors] at hprod
+  rw [q12] at hprod
   exact hprod.trans hprodle
 
 /-- The elementary factorial bound implies the precise growth fact needed
 below: `log n / (ω(n)+1)` tends to infinity. -/
-theorem log_div_cardDistinctFactors_succ_tendsto_atTop :
+theorem q23 :
     Tendsto
       (fun n : ℕ =>
         Real.log (n : ℝ) /
@@ -2467,7 +2467,7 @@ theorem log_div_cardDistinctFactors_succ_tendsto_atTop :
   let k : ℕ := ArithmeticFunction.cardDistinctFactors n + 1
   have hkpos : 0 < k := by simp [k]
   have hfac : k.factorial ≤ n := by
-    simpa [k] using cardDistinctFactors_succ_factorial_le_self hnpos.ne'
+    simpa [k] using q10 hnpos.ne'
   have hlogfac : Real.log (k.factorial : ℝ) ≤ Real.log (n : ℝ) := by
     apply Real.log_le_log (by positivity)
     exact_mod_cast hfac
@@ -2510,7 +2510,7 @@ theorem log_div_cardDistinctFactors_succ_tendsto_atTop :
 
 /-- A deliberately elementary lower bound for Euler's totient.  If `ω(n)`
 is the number of distinct prime factors, then `n / φ(n) ≤ ω(n)+1`. -/
-theorem self_le_totient_mul_cardDistinctFactors_succ (n : ℕ) :
+theorem q7 (n : ℕ) :
     n ≤ Nat.totient n * (ArithmeticFunction.cardDistinctFactors n + 1) := by
   by_cases hn : n = 0
   · simp [hn]
@@ -2521,7 +2521,7 @@ theorem self_le_totient_mul_cardDistinctFactors_succ (n : ℕ) :
     intro p hp
     exact Nat.prime_of_mem_primeFactors hp
   have hprod : P ≤ (s.card + 1) * Q :=
-    prod_primes_le_card_succ_mul_prod_pred s hsprime
+    q42 s hsprime
   have hQpos : 0 < Q := by
     apply Finset.prod_pos
     intro p hp
@@ -2537,19 +2537,19 @@ theorem self_le_totient_mul_cardDistinctFactors_succ (n : ℕ) :
       _ = (Nat.totient n * (s.card + 1)) * Q := by ring
   have hmain : n ≤ Nat.totient n * (s.card + 1) :=
     le_of_mul_le_mul_right hcross hQpos
-  simpa [s, card_primeFactors_eq_cardDistinctFactors] using hmain
+  simpa [s, q12] using hmain
 
 /-- Consequently `φ(n) log n / n` tends to infinity. -/
-theorem totient_mul_log_div_self_tendsto_atTop :
+theorem q43 :
     Tendsto
       (fun n : ℕ =>
         (Nat.totient n : ℝ) * Real.log (n : ℝ) / (n : ℝ))
       atTop atTop := by
-  apply tendsto_atTop_mono' atTop _ log_div_cardDistinctFactors_succ_tendsto_atTop
+  apply tendsto_atTop_mono' atTop _ q23
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   let k : ℕ := ArithmeticFunction.cardDistinctFactors n + 1
   have hk : 0 < k := by simp [k]
-  have htot := self_le_totient_mul_cardDistinctFactors_succ n
+  have htot := q7 n
   have htot' : (n : ℝ) ≤ (Nat.totient n : ℝ) * k := by
     exact_mod_cast htot
   have hlog : 0 ≤ Real.log (n : ℝ) :=
@@ -2564,7 +2564,7 @@ theorem totient_mul_log_div_self_tendsto_atTop :
 
 /-- A small explicit factorial estimate used to dispose of the finite range
 in which `φ(n)` could be less than four. -/
-theorem six_mul_self_le_factorial {k : ℕ} (hk : 4 ≤ k) :
+theorem q80 {k : ℕ} (hk : 4 ≤ k) :
     6 * k ≤ k.factorial := by
   induction k, hk using Nat.le_induction with
   | base => norm_num
@@ -2578,22 +2578,22 @@ theorem six_mul_self_le_factorial {k : ℕ} (hk : 4 ≤ k) :
         _ ≤ (k + 1) * k.factorial := Nat.mul_le_mul_left _ hsix
 
 /-- In particular, all indices above nine have totient at least four. -/
-theorem four_le_totient_of_nine_lt {n : ℕ} (hn : 9 < n) :
+theorem q77 {n : ℕ} (hn : 9 < n) :
     4 ≤ Nat.totient n := by
   by_contra hφ
   have hφ3 : Nat.totient n ≤ 3 := by omega
   let k : ℕ := ArithmeticFunction.cardDistinctFactors n + 1
   have hkpos : 0 < k := by simp [k]
-  have hnφ := self_le_totient_mul_cardDistinctFactors_succ n
+  have hnφ := q7 n
   have hn3k : n ≤ 3 * k := by
     calc
       n ≤ Nat.totient n * k := by simpa [k] using hnφ
       _ ≤ 3 * k := Nat.mul_le_mul_right k hφ3
   have hfact : k.factorial ≤ n := by
     simpa [k] using
-      (cardDistinctFactors_succ_factorial_le_self (n := n) (by omega))
+      (q10 (n := n) (by omega))
   by_cases hk4 : 4 ≤ k
-  · have hsix := six_mul_self_le_factorial hk4
+  · have hsix := q80 hk4
     have : 6 * k ≤ 3 * k := hsix.trans (hfact.trans hn3k)
     omega
   · have hk3 : k ≤ 3 := by omega
@@ -2601,7 +2601,7 @@ theorem four_le_totient_of_nine_lt {n : ℕ} (hn : 9 < n) :
     omega
 
 /-- The normalized cyclotomic lower bound tends to positive infinity. -/
-theorem cyclotomic_lower_normalized_tendsto_atTop :
+theorem q34 :
     Tendsto
       (fun n : ℕ =>
         ((Nat.totient n : ℝ) * Real.log 2 / 8) *
@@ -2609,12 +2609,12 @@ theorem cyclotomic_lower_normalized_tendsto_atTop :
       atTop atTop := by
   have hc : 0 < Real.log (2 : ℝ) / 8 :=
     div_pos (Real.log_pos (by norm_num)) (by norm_num)
-  convert totient_mul_log_div_self_tendsto_atTop.const_mul_atTop hc using 1
+  convert q43.const_mul_atTop hc using 1
   funext n
   ring
 
 /-- The logarithmic square is negligible compared with the index. -/
-theorem log_sq_div_self_tendsto_zero :
+theorem q72 :
     Tendsto (fun n : ℕ => Real.log (n : ℝ) ^ 2 / (n : ℝ))
       atTop (𝓝 0) := by
   simpa [Function.comp_def, id_eq] using
@@ -2623,9 +2623,9 @@ theorem log_sq_div_self_tendsto_zero :
 
 /-- The other error term in the fixed-`C` argument is also negligible. -/
 
-noncomputable def baseTwoValue (n : ℕ) : ℕ := cyclotomicValue 2 n
+noncomputable def q61 (n : ℕ) : ℕ := q0 2 n
 
-theorem cyclotomic_nextCoeff_eq_neg_moebius (n : ℕ) :
+theorem q49 (n : ℕ) :
     (Polynomial.cyclotomic n ℤ).nextCoeff = -ArithmeticFunction.moebius n := by
   rcases n.eq_zero_or_pos with rfl | hn
   · rw [Polynomial.cyclotomic_zero]
@@ -2683,7 +2683,7 @@ theorem cyclotomic_nextCoeff_eq_neg_moebius (n : ℕ) :
 
 /-- The sum of the primitive complex `n`th roots of unity is the Möbius
 function.  This is the Ramanujan-sum identity at frequency one. -/
-theorem sum_primitiveRoots_eq_moebius {n : ℕ} (hn : 0 < n) :
+theorem q68 {n : ℕ} (hn : 0 < n) :
     ∑ z ∈ primitiveRoots n ℂ, z = (ArithmeticFunction.moebius n : ℂ) := by
   let ζ : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / n)
   have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
@@ -2699,44 +2699,44 @@ theorem sum_primitiveRoots_eq_moebius {n : ℕ} (hn : 0 < n) :
     rw [← Polynomial.map_cyclotomic_int n ℂ,
       Polynomial.nextCoeff_map Int.cast_injective]
     rfl
-  rw [hmap, cyclotomic_nextCoeff_eq_neg_moebius] at hnext
+  rw [hmap, q49] at hnext
   exact neg_injective (by simpa using hnext.symm)
 
 /-- Squared distance from a complex root of unity to `2`. -/
-noncomputable def cyclotomicRootWeight (z : ℂ) : ℝ :=
+noncomputable def q1 (z : ℂ) : ℝ :=
   Complex.normSq (2 - z)
 
-theorem cyclotomicRootWeight_eq {n : ℕ} (hn : 0 < n) {z : ℂ}
+theorem q55 {n : ℕ} (hn : 0 < n) {z : ℂ}
     (hz : z ∈ primitiveRoots n ℂ) :
-    cyclotomicRootWeight z = 5 - 4 * z.re := by
+    q1 z = 5 - 4 * z.re := by
   have hprimitive : IsPrimitiveRoot z n :=
     (mem_primitiveRoots hn).mp hz
   have hnorm : Complex.normSq z = 1 := by
     rw [Complex.normSq_eq_norm_sq, hprimitive.norm'_eq_one hn.ne']
     norm_num
-  rw [cyclotomicRootWeight, Complex.normSq_sub, hnorm]
+  rw [q1, Complex.normSq_sub, hnorm]
   norm_num [Complex.mul_re]
   ring
 
-theorem cyclotomicRootWeight_bounds {n : ℕ} (hn : 0 < n) {z : ℂ}
+theorem q15 {n : ℕ} (hn : 0 < n) {z : ℂ}
     (hz : z ∈ primitiveRoots n ℂ) :
-    1 ≤ cyclotomicRootWeight z ∧ cyclotomicRootWeight z ≤ 9 := by
+    1 ≤ q1 z ∧ q1 z ≤ 9 := by
   have hprimitive : IsPrimitiveRoot z n :=
     (mem_primitiveRoots hn).mp hz
   have hre : |z.re| ≤ 1 := by
     simpa [hprimitive.norm'_eq_one hn.ne'] using Complex.abs_re_le_norm z
-  rw [cyclotomicRootWeight_eq hn hz]
+  rw [q55 hn hz]
   constructor <;> linarith [le_abs_self z.re, neg_le_of_abs_le hre, le_of_abs_le hre]
 
 /-- The total squared distance of the primitive roots from `2` is governed
 by the first Ramanujan sum. -/
-theorem sum_cyclotomicRootWeight {n : ℕ} (hn : 0 < n) :
-    ∑ z ∈ primitiveRoots n ℂ, cyclotomicRootWeight z =
+theorem q83 {n : ℕ} (hn : 0 < n) :
+    ∑ z ∈ primitiveRoots n ℂ, q1 z =
       5 * (Nat.totient n : ℝ) - 4 * (ArithmeticFunction.moebius n : ℝ) := by
-  rw [Finset.sum_congr rfl (fun z hz => cyclotomicRootWeight_eq hn hz),
+  rw [Finset.sum_congr rfl (fun z hz => q55 hn hz),
     Finset.sum_sub_distrib, Finset.sum_const, Complex.card_primitiveRoots,
     nsmul_eq_mul]
-  have hsum := congrArg Complex.re (sum_primitiveRoots_eq_moebius hn)
+  have hsum := congrArg Complex.re (q68 hn)
   have hsumre : ∑ z ∈ primitiveRoots n ℂ, z.re =
       (ArithmeticFunction.moebius n : ℝ) := by
     simpa only [Complex.re_sum, Complex.intCast_re] using hsum
@@ -2744,36 +2744,36 @@ theorem sum_cyclotomicRootWeight {n : ℕ} (hn : 0 < n) :
   ring
 
 /-- Primitive roots whose squared distance from `2` is at least two. -/
-noncomputable def largePrimitiveRoots (n : ℕ) : Finset ℂ :=
-  (primitiveRoots n ℂ).filter (fun z => 2 ≤ cyclotomicRootWeight z)
+noncomputable def q6 (n : ℕ) : Finset ℂ :=
+  (primitiveRoots n ℂ).filter (fun z => 2 ≤ q1 z)
 
 /-- At least one quarter of the primitive roots have squared distance at
 least two, once the totient is at least four. -/
-theorem totient_le_four_mul_card_largePrimitiveRoots {n : ℕ} (hn : 0 < n)
+theorem q29 {n : ℕ} (hn : 0 < n)
     (hφ : 4 ≤ Nat.totient n) :
-    Nat.totient n ≤ 4 * (largePrimitiveRoots n).card := by
+    Nat.totient n ≤ 4 * (q6 n).card := by
   classical
   let s := primitiveRoots n ℂ
-  let P : ℂ → Prop := fun z => 2 ≤ cyclotomicRootWeight z
+  let P : ℂ → Prop := fun z => 2 ≤ q1 z
   let t := s.filter P
   let u := s.filter fun z => ¬P z
-  have ht : t = largePrimitiveRoots n := rfl
+  have ht : t = q6 n := rfl
   have hsplit :
-      (∑ z ∈ t, cyclotomicRootWeight z) +
-          ∑ z ∈ u, cyclotomicRootWeight z =
-        ∑ z ∈ s, cyclotomicRootWeight z := by
-    change (∑ z ∈ s.filter P, cyclotomicRootWeight z) +
-        ∑ z ∈ s.filter (fun z => ¬P z), cyclotomicRootWeight z =
-      ∑ z ∈ s, cyclotomicRootWeight z
-    exact Finset.sum_filter_add_sum_filter_not (f := cyclotomicRootWeight) s P
-  have htupper : (∑ z ∈ t, cyclotomicRootWeight z) ≤ 9 * t.card := by
+      (∑ z ∈ t, q1 z) +
+          ∑ z ∈ u, q1 z =
+        ∑ z ∈ s, q1 z := by
+    change (∑ z ∈ s.filter P, q1 z) +
+        ∑ z ∈ s.filter (fun z => ¬P z), q1 z =
+      ∑ z ∈ s, q1 z
+    exact Finset.sum_filter_add_sum_filter_not (f := q1) s P
+  have htupper : (∑ z ∈ t, q1 z) ≤ 9 * t.card := by
     calc
       _ ≤ ∑ _z ∈ t, (9 : ℝ) := by
         apply Finset.sum_le_sum
         intro z hz
-        exact (cyclotomicRootWeight_bounds hn (Finset.filter_subset P s hz)).2
+        exact (q15 hn (Finset.filter_subset P s hz)).2
       _ = 9 * t.card := by simp [mul_comm]
-  have huupper : (∑ z ∈ u, cyclotomicRootWeight z) ≤ 2 * u.card := by
+  have huupper : (∑ z ∈ u, q1 z) ≤ 2 * u.card := by
     calc
       _ ≤ ∑ _z ∈ u, (2 : ℝ) := by
         apply Finset.sum_le_sum
@@ -2785,7 +2785,7 @@ theorem totient_le_four_mul_card_largePrimitiveRoots {n : ℕ} (hn : 0 < n)
     simpa [s, t, u, Complex.card_primitiveRoots] using
       (Finset.card_filter_add_card_filter_not (s := s) P)
   have hsumupper :
-      (∑ z ∈ s, cyclotomicRootWeight z) ≤
+      (∑ z ∈ s, q1 z) ≤
         2 * (Nat.totient n : ℝ) + 7 * (t.card : ℝ) := by
     rw [← hsplit]
     have hcard' : (t.card : ℝ) + u.card = Nat.totient n := by exact_mod_cast hcard
@@ -2795,23 +2795,23 @@ theorem totient_le_four_mul_card_largePrimitiveRoots {n : ℕ} (hn : 0 < n)
       ArithmeticFunction.abs_moebius_le_one)
   have hsumlower :
       5 * (Nat.totient n : ℝ) - 4 ≤
-        ∑ z ∈ s, cyclotomicRootWeight z := by
+        ∑ z ∈ s, q1 z := by
     have hlower : 5 * (Nat.totient n : ℝ) - 4 ≤
         5 * (Nat.totient n : ℝ) -
           4 * (ArithmeticFunction.moebius n : ℝ) := by
       linarith
-    simpa [s, sum_cyclotomicRootWeight hn] using hlower
+    simpa [s, q83 hn] using hlower
   have hφ' : (4 : ℝ) ≤ Nat.totient n := by exact_mod_cast hφ
   rw [ht] at hsumupper
   have hreal : (Nat.totient n : ℝ) ≤
-      4 * ((largePrimitiveRoots n).card : ℝ) := by
+      4 * ((q6 n).card : ℝ) := by
     nlinarith
   exact_mod_cast hreal
 
 /-- Product formula for the squared distances of primitive roots. -/
-theorem prod_cyclotomicRootWeight {n : ℕ} (hn : 0 < n) :
-    ∏ z ∈ primitiveRoots n ℂ, cyclotomicRootWeight z =
-      (baseTwoValue n : ℝ) ^ 2 := by
+theorem q81 {n : ℕ} (hn : 0 < n) :
+    ∏ z ∈ primitiveRoots n ℂ, q1 z =
+      (q61 n : ℝ) ^ 2 := by
   let ζ : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / n)
   have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
   have hprod := congrArg (Polynomial.eval (2 : ℂ))
@@ -2821,7 +2821,7 @@ theorem prod_cyclotomicRootWeight {n : ℕ} (hn : 0 < n) :
   have hnorm := congrArg Complex.normSq hprod
   rw [map_prod] at hnorm
   change Complex.normSq ((Polynomial.cyclotomic n ℂ).eval 2) =
-    ∏ z ∈ primitiveRoots n ℂ, cyclotomicRootWeight z at hnorm
+    ∏ z ∈ primitiveRoots n ℂ, q1 z at hnorm
   have hcast :
       (Polynomial.cyclotomic n ℂ).eval 2 =
         (((Polynomial.cyclotomic n ℤ).eval 2 : ℤ) : ℂ) := by
@@ -2829,18 +2829,18 @@ theorem prod_cyclotomicRootWeight {n : ℕ} (hn : 0 < n) :
     simp
   rw [hcast, Complex.normSq_intCast] at hnorm
   rw [← hnorm]
-  simp [baseTwoValue, cyclotomicValue, pow_two]
+  simp [q61, q0, pow_two]
 
 /-- A quantitative lower bound for `Φₙ(2)`: its square is at least a
 power of two whose exponent is one quarter of `φ(n)`. -/
-theorem pow_card_largePrimitiveRoots_le_baseTwoValue_sq {n : ℕ}
+theorem q22 {n : ℕ}
     (hn : 0 < n) :
-    (2 : ℝ) ^ (largePrimitiveRoots n).card ≤ (baseTwoValue n : ℝ) ^ 2 := by
+    (2 : ℝ) ^ (q6 n).card ≤ (q61 n : ℝ) ^ 2 := by
   classical
   let s := primitiveRoots n ℂ
-  let t := largePrimitiveRoots n
+  let t := q6 n
   have hts : t ⊆ s := Finset.filter_subset _ _
-  have hlarge : (2 : ℝ) ^ t.card ≤ ∏ z ∈ t, cyclotomicRootWeight z := by
+  have hlarge : (2 : ℝ) ^ t.card ≤ ∏ z ∈ t, q1 z := by
     rw [← Finset.prod_const]
     apply Finset.prod_le_prod
     · intro _z _hz
@@ -2848,28 +2848,28 @@ theorem pow_card_largePrimitiveRoots_le_baseTwoValue_sq {n : ℕ}
     · intro z hz
       exact (Finset.mem_filter.mp hz).2
   have hrest :
-      (∏ z ∈ t, cyclotomicRootWeight z) ≤
-        ∏ z ∈ s, cyclotomicRootWeight z := by
+      (∏ z ∈ t, q1 z) ≤
+        ∏ z ∈ s, q1 z := by
     apply Finset.prod_le_prod_of_subset_of_one_le hts
     · intro z hzt
       exact le_trans zero_le_one
-        (cyclotomicRootWeight_bounds hn (hts hzt)).1
+        (q15 hn (hts hzt)).1
     · intro z hzs _hzt
-      exact (cyclotomicRootWeight_bounds hn hzs).1
+      exact (q15 hn hzs).1
   exact hlarge.trans (hrest.trans_eq (by
-    simpa [s] using prod_cyclotomicRootWeight hn))
+    simpa [s] using q81 hn))
 
 /-- Logarithmic form of the cyclotomic lower bound. -/
-theorem baseTwoValue_log_lower {n : ℕ} (hn : 0 < n)
+theorem q90 {n : ℕ} (hn : 0 < n)
     (hφ : 4 ≤ Nat.totient n) :
     (Nat.totient n : ℝ) * Real.log 2 / 8 ≤
-      Real.log (baseTwoValue n : ℝ) := by
-  have hpow := pow_card_largePrimitiveRoots_le_baseTwoValue_sq hn
-  have hpowpos : 0 < (2 : ℝ) ^ (largePrimitiveRoots n).card := by positivity
+      Real.log (q61 n : ℝ) := by
+  have hpow := q22 hn
+  have hpowpos : 0 < (2 : ℝ) ^ (q6 n).card := by positivity
   have hlog := Real.log_le_log hpowpos hpow
   rw [Real.log_pow, Real.log_pow] at hlog
-  have hcard := totient_le_four_mul_card_largePrimitiveRoots hn hφ
-  have hcard' : (Nat.totient n : ℝ) ≤ 4 * ((largePrimitiveRoots n).card : ℝ) := by
+  have hcard := q29 hn hφ
+  have hcard' : (Nat.totient n : ℝ) ≤ 4 * ((q6 n).card : ℝ) := by
     exact_mod_cast hcard
   have hlogtwo : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
   have hmul := mul_le_mul_of_nonneg_right hcard' hlogtwo.le
@@ -2878,8 +2878,8 @@ theorem baseTwoValue_log_lower {n : ℕ} (hn : 0 < n)
   apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 8)).2
   nlinarith
 
-theorem normSq_eval_eq_prod {a n : ℕ} (hn : 0 < n) :
-    (cyclotomicValue a n : ℝ) ^ 2 =
+theorem q73 {a n : ℕ} (hn : 0 < n) :
+    (q0 a n : ℝ) ^ 2 =
       ∏ z ∈ primitiveRoots n ℂ, Complex.normSq ((a : ℂ) - z) := by
   let ζ : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / n)
   have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
@@ -2894,12 +2894,12 @@ theorem normSq_eval_eq_prod {a n : ℕ} (hn : 0 < n) :
     rw [← Polynomial.map_cyclotomic_int n ℂ, Polynomial.eval_map]
     simp
   rw [hcast, Complex.normSq_intCast] at hnorm
-  simpa [cyclotomicValue, pow_two] using hnorm
+  simpa [q0, pow_two] using hnorm
 
-theorem baseTwoValue_le_cyclotomicValue {a n : ℕ} (ha : 1 < a) (hn : 0 < n) :
-    baseTwoValue n ≤ cyclotomicValue a n := by
-  have h : (cyclotomicValue 2 n : ℝ) ^ 2 ≤ (cyclotomicValue a n : ℝ) ^ 2 := by
-    rw [normSq_eval_eq_prod hn, normSq_eval_eq_prod hn]
+theorem q63 {a n : ℕ} (ha : 1 < a) (hn : 0 < n) :
+    q61 n ≤ q0 a n := by
+  have h : (q0 2 n : ℝ) ^ 2 ≤ (q0 a n : ℝ) ^ 2 := by
+    rw [q73 hn, q73 hn]
     apply Finset.prod_le_prod (fun _ _ => Complex.normSq_nonneg _)
     intro z hz
     have hnorm : ‖z‖ = 1 := ((mem_primitiveRoots hn).mp hz).norm'_eq_one hn.ne'
@@ -2908,13 +2908,13 @@ theorem baseTwoValue_le_cyclotomicValue {a n : ℕ} (ha : 1 < a) (hn : 0 < n) :
     have haR : (2 : ℝ) ≤ a := by exact_mod_cast ha
     nlinarith [mul_nonneg (sub_nonneg.mpr haR)
       (show 0 ≤ (a : ℝ) + 2 - 2 * z.re by linarith)]
-  have hs : (cyclotomicValue 2 n : ℝ) ≤ (cyclotomicValue a n : ℝ) := by
+  have hs : (q0 2 n : ℝ) ≤ (q0 a n : ℝ) := by
     exact (sq_le_sq₀ (by positivity) (by positivity)).mp h
   exact_mod_cast hs
 
 /-! ### Sufficiently large primes -/
 
-theorem square_le_pow_two {n : ℕ} (hn : 4 ≤ n) : n * n ≤ 2 ^ n := by
+theorem q100 {n : ℕ} (hn : 4 ≤ n) : n * n ≤ 2 ^ n := by
   induction n, hn using Nat.le_induction with
   | base => decide
   | succ n hn ih =>
@@ -2922,7 +2922,7 @@ theorem square_le_pow_two {n : ℕ} (hn : 4 ≤ n) : n * n ≤ 2 ^ n := by
     have hn' : 3 ≤ n := by omega
     nlinarith [Nat.mul_le_mul_right n hn']
 
-theorem interpolation_parameters {c p : ℕ} (hc : 0 < c) (hp : p.Prime)
+theorem q84 {c p : ℕ} (hc : 0 < c) (hp : p.Prime)
     (hlarge : 240 * c + 24 ≤ Nat.log 2 p) :
     let h := Nat.log 2 p
     let H := p / h + 1
@@ -2941,7 +2941,7 @@ theorem interpolation_parameters {c p : ℕ} (hc : 0 < c) (hp : p.Prime)
   have hh : 240 * c + 24 ≤ h := hlarge
   have hhpos : 0 < h := by omega
   have hhhp : h * h ≤ p :=
-    (square_le_pow_two (by omega : 4 ≤ h)).trans (Nat.pow_log_le_self 2 hp.ne_zero)
+    (q100 (by omega : 4 ≤ h)).trans (Nat.pow_log_le_self 2 hp.ne_zero)
   have hq1 : 1 ≤ q := (Nat.le_div_iff_mul_le (by positivity : 0 < h * h)).2
     (by simpa using hhhp)
   have hqmul : q * (h * h) ≤ p := Nat.div_mul_le_self p (h * h)
@@ -3000,7 +3000,7 @@ theorem interpolation_parameters {c p : ℕ} (hc : 0 < c) (hp : p.Prime)
       _ = h * K := by dsimp [K]; ring
   exact ⟨hK2, hpHH, harea, hNle, hcoord, hheight⟩
 
-theorem log_prime_le_two_log_two {p : ℕ} (hp : p.Prime) :
+theorem q85 {p : ℕ} (hp : p.Prime) :
     Real.log (p : ℝ) ≤ 2 * (Nat.log 2 p : ℝ) := by
   have hh : 1 ≤ Nat.log 2 p := Nat.log_pos one_lt_two hp.two_le
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
@@ -3018,9 +3018,9 @@ theorem log_prime_le_two_log_two {p : ℕ} (hp : p.Prime) :
     _ ≤ _ := hl.trans hu
     _ ≤ _ := by push_cast; linarith
 
-theorem valuation_bound {a p : ℕ} (ha : 1 < a) (hp : p.Prime) (hpbase : a + 1 < p)
+theorem q105 {a p : ℕ} (ha : 1 < a) (hp : p.Prime) (hpbase : a + 1 < p)
     (hlarge : 240 * (30*a) + 24 ≤ Nat.log 2 p) :
-    (padicValNat p (cyclotomicValue a (p - 1)) : ℝ) * Real.log (p : ℝ) ≤
+    (padicValNat p (q0 a (p - 1)) : ℝ) * Real.log (p : ℝ) ≤
       (1600 * (30*a : ℝ)^2) * ((p : ℝ) / Real.log (p : ℝ)) := by
   let c := 30 * a
   let h := Nat.log 2 p
@@ -3029,32 +3029,32 @@ theorem valuation_bound {a p : ℕ} (ha : 1 < a) (hp : p.Prime) (hpbase : a + 1 
   have hhR : (0 : ℝ) < h := by exact_mod_cast hh
   have hpR : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
   have hlp := Real.log_pos hpR
-  by_cases hd : p ∣ cyclotomicValue a (p - 1)
+  by_cases hd : p ∣ q0 a (p - 1)
   · let : Fact p.Prime := ⟨hp⟩
     have hn : 0 < p - 1 := by have := hp.one_lt; omega
     have hpnd : ¬p ∣ p - 1 :=
       fun h => (Nat.le_of_dvd hn h).not_gt (Nat.sub_lt hp.pos Nat.zero_lt_one)
     let : NeZero ((p - 1 : ℕ) : ZMod p) := NeZero.of_not_dvd (ZMod p) hpnd
     have ho : orderOf (a : ZMod p) = p - 1 :=
-      (Polynomial.isRoot_cyclotomic_iff.mp (root_of_dvd_value hd)).eq_orderOf.symm
-    obtain ⟨hK, hseed, harea, hN, hcoord, hheight⟩ := interpolation_parameters hc hp hlarge
-    rcases fermat_quotient_lt_or_order_lt_of_parameters hp ha hpbase
+      (Polynomial.isRoot_cyclotomic_iff.mp (q60 hd)).eq_orderOf.symm
+    obtain ⟨hK, hseed, harea, hN, hcoord, hheight⟩ := q84 hc hp hlarge
+    rcases q28 hp ha hpbase
       hK hseed harea hN hcoord hheight with hval | hord
-    · have hbound : padicValNat p (cyclotomicValue a (p - 1)) ≤
+    · have hbound : padicValNat p (q0 a (p - 1)) ≤
           400 * c * c * (p / (h * h)) := by
-        have hmono := padicValNat_mono_dvd hp (powerDifference_pos ha hn).ne'
-          (cyclotomicValue_dvd_powerDifference ha (p - 1))
+        have hmono := q66 hp (q25 ha hn).ne'
+          (q16 ha (p - 1))
         have hhval := hmono.trans hval.le
         simpa [c, h, mul_assoc, mul_comm, mul_left_comm] using hhval
       have hcast : ((p / (h * h) : ℕ) : ℝ) ≤ (p : ℝ) / ((h : ℝ) * h) := by
         simpa only [Nat.cast_mul] using (Nat.cast_div_le (α := ℝ) (m := p) (n := h*h))
-      have hreal : (padicValNat p (cyclotomicValue a (p - 1)) : ℝ) ≤
+      have hreal : (padicValNat p (q0 a (p - 1)) : ℝ) ≤
           400 * (c : ℝ)^2 * ((p : ℝ) / ((h : ℝ) * h)) := by
         calc
           _ ≤ ((400 * c * c * (p / (h * h)) : ℕ) : ℝ) := by exact_mod_cast hbound
           _ = 400 * (c : ℝ)^2 * ((p / (h * h) : ℕ) : ℝ) := by push_cast; ring
           _ ≤ _ := mul_le_mul_of_nonneg_left hcast (by positivity)
-      have hlh : Real.log (p : ℝ) ≤ 2 * (h : ℝ) := log_prime_le_two_log_two hp
+      have hlh : Real.log (p : ℝ) ≤ 2 * (h : ℝ) := q85 hp
       have hratio : (p : ℝ) / (h : ℝ) ≤ 2 * ((p : ℝ) / Real.log (p : ℝ)) := by
         apply (div_le_iff₀ hhR).mpr
         calc
@@ -3075,16 +3075,16 @@ theorem valuation_bound {a p : ℕ} (ha : 1 < a) (hp : p.Prime) (hpbase : a + 1 
     simp only [Nat.cast_zero, zero_mul]
     positivity
 
-theorem eventually_exists_larger_cyclotomic_prime (a : ℕ) (ha : 1 < a) :
+theorem q35 (a : ℕ) (ha : 1 < a) :
     ∃ P : ℕ, ∀ p : ℕ, p.Prime → P < p →
-      ∃ q : ℕ, q.Prime ∧ p < q ∧ q ∣ cyclotomicValue a (p - 1) := by
+      ∃ q : ℕ, q.Prime ∧ p < q ∧ q ∣ q0 a (p - 1) := by
   let A : ℝ := 1600 * (30*a : ℝ)^2
   have hA : 0 ≤ A := by positivity
   have hlim : ∀ᶠ n : ℕ in atTop,
       2 * A + 2 ≤ ((Nat.totient n : ℝ) * Real.log 2 / 8) * Real.log (n : ℝ) / n :=
-    cyclotomic_lower_normalized_tendsto_atTop.eventually_ge_atTop _
+    q34.eventually_ge_atTop _
   have hsmall : ∀ᶠ n : ℕ in atTop, Real.log (n : ℝ)^2 / n < 1 :=
-    log_sq_div_self_tendsto_zero.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
+    q72.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim.and hsmall)
   refine ⟨max (max (a + 1) (N + 11)) (2 ^ (240 * (30*a) + 24)), ?_⟩
   intro p hp hP
@@ -3097,12 +3097,12 @@ theorem eventually_exists_larger_cyclotomic_prime (a : ℕ) (ha : 1 < a) :
   by_contra h
   push Not at h
   let n := p - 1
-  let v := cyclotomicValue a n
+  let v := q0 a n
   let e := padicValNat p v
   have hn : 9 < n := by dsimp [n]; omega
   have hNn : N ≤ n := by dsimp [n]; omega
-  have hv : 0 < v := cyclotomicValue_pos ha n
-  have hdiv : v ∣ p ^ e * n := cyclotomicValue_dvd_of_no_larger_prime ha hp (by omega)
+  have hv : 0 < v := q14 ha n
+  have hdiv : v ∣ p ^ e * n := q41 ha hp (by omega)
     (fun q hq hd => le_of_not_gt (fun hpq => h q hq hpq hd))
   have hnR : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
   have hpR : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
@@ -3116,11 +3116,11 @@ theorem eventually_exists_larger_cyclotomic_prime (a : ℕ) (ha : 1 < a) :
     have hlog := Real.log_le_log (by exact_mod_cast hv) hle
     rwa [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hlog
   have he : (e : ℝ) * Real.log (p : ℝ) ≤ A * ((p : ℝ) / Real.log (p : ℝ)) :=
-    valuation_bound ha hp hpa hlarge
+    q105 ha hp hpa hlarge
   have hlow : (Nat.totient n : ℝ) * Real.log 2 / 8 ≤ Real.log (v : ℝ) := by
-    apply (baseTwoValue_log_lower (by omega) (four_le_totient_of_nine_lt hn)).trans
-    exact Real.log_le_log (by exact_mod_cast cyclotomicValue_pos (by decide : 1 < 2) n)
-      (by exact_mod_cast baseTwoValue_le_cyclotomicValue ha (by omega : 0 < n))
+    apply (q90 (by omega) (q77 hn)).trans
+    exact Real.log_le_log (by exact_mod_cast q14 (by decide : 1 < 2) n)
+      (by exact_mod_cast q63 ha (by omega : 0 < n))
   have hratio : (p : ℝ) / (n : ℝ) ≤ 2 := by
     apply (div_le_iff₀ (by positivity)).mpr
     exact_mod_cast (by dsimp [n]; omega : p ≤ 2 * n)
@@ -3148,9 +3148,9 @@ end Proof_S_mo_508896
 
 theorem OMA.solution : type_of% @OMA.S_mo_508896.main := by
   intro a ha
-  obtain ⟨P, hP⟩ := Proof_S_mo_508896.eventually_exists_larger_cyclotomic_prime a ha
+  obtain ⟨P, hP⟩ := Proof_S_mo_508896.q35 a ha
   refine ⟨max P a, ?_⟩
   intro p hp hpP
   obtain ⟨q, hq, hpq, hd⟩ := hP p hp ((le_max_left P a).trans_lt hpP)
-  exact ⟨q, hq, hpq.ne', Proof_S_mo_508896.partner_from_cyclotomic_prime
+  exact ⟨q, hq, hpq.ne', Proof_S_mo_508896.q67
     ha hp ((le_max_right P a).trans_lt hpP) hq hpq hd⟩
