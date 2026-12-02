@@ -666,12 +666,6 @@ noncomputable def elementarySum (P : Finset ℕ) (g : ℕ → ℝ) (k : ℕ) : �
 @[simp] theorem elementarySum_zero (P : Finset ℕ) (g : ℕ → ℝ) :
     elementarySum P g 0 = 1 := by simp [elementarySum]
 
-theorem elementarySum_nonneg (P : Finset ℕ) (g : ℕ → ℝ)
-    (hg : ∀ p ∈ P, 0 ≤ g p) (k : ℕ) : 0 ≤ elementarySum P g k := by
-  apply Finset.sum_nonneg
-  intro T hT
-  exact Finset.prod_nonneg fun p hp => hg p ((Finset.mem_powersetCard.mp hT).1 hp)
-
 theorem elementarySum_insert (P : Finset ℕ) (g : ℕ → ℝ) {a : ℕ} (ha : a ∉ P) (k : ℕ) :
     elementarySum (insert a P) g (k + 1) =
       elementarySum P g (k + 1) + g a * elementarySum P g k := by
@@ -798,18 +792,6 @@ theorem relative_elementarySum_le_exponential (P : Finset ℕ) (g : ℕ → ℝ)
     _ = (Real.exp (2 * A) / Real.exp (-3 * A)) / (2 : ℝ) ^ k := by ring
     _ = _ := by rw [hexp]
 
-theorem prime_density_le_two_thirds (P : Finset ℕ) (g : ℕ → ℝ)
-    (hprime : ∀ p ∈ P, p.Prime) (hdim : ∀ p ∈ P, g p ≤ 2 / p)
-    (htwo : 2 ∈ P → g 2 ≤ 1 / 2) : ∀ p ∈ P, g p ≤ 2 / 3 := by
-  intro p hp
-  by_cases hp2 : p = 2
-  · subst p
-    have h := htwo hp
-    linarith
-  · have hp3 : 3 ≤ p := by have := (hprime p hp).two_le; omega
-    apply (hdim p hp).trans
-    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by exact_mod_cast hp3)
-
 noncomputable def densityPolynomial (m : ℕ) (P : Finset ℕ) (g : ℕ → ℝ) : ℝ :=
   ∑ r ∈ Finset.range (m + 1), (-1 : ℝ) ^ r * elementarySum P g r
 
@@ -886,43 +868,6 @@ theorem densityPolynomial_gap (m : ℕ) (P : Finset ℕ) (g : ℕ → ℝ) :
   rw [densityPolynomial_succ]
   simp only [pow_add, pow_mul, neg_one_sq, one_pow, pow_one, one_mul]
   ring
-
-theorem densityPolynomial_relative_error (P : Finset ℕ) (g : ℕ → ℝ)
-    (hg0 : ∀ p ∈ P, 0 ≤ g p) (hg2 : ∀ p ∈ P, g p ≤ 2 / 3)
-    {A : ℝ} (hA : 0 ≤ A) (hsum : ∑ p ∈ P, g p ≤ A) (m : ℕ) :
-    |densityPolynomial (2 * m) P g / (∏ p ∈ P, (1 - g p)) - 1| ≤
-        Real.exp (5 * A) / (2 : ℝ) ^ (2 * m + 1) ∧
-      |densityPolynomial (2 * m + 1) P g / (∏ p ∈ P, (1 - g p)) - 1| ≤
-        Real.exp (5 * A) / (2 : ℝ) ^ (2 * m + 1) := by
-  have hEuler := exp_neg_three_mul_le_eulerProduct P g hg0 hg2 hsum
-  have hpos : 0 < ∏ p ∈ P, (1 - g p) := (Real.exp_pos _).trans_le hEuler
-  have hb := densityPolynomial_bounds P g hg0 (fun p hp => by linarith [hg2 p hp]) m
-  have hgap := densityPolynomial_gap m P g
-  have htail := relative_elementarySum_le_exponential P g hg0 hg2 hA hsum (2 * m + 1)
-  have hUP : 0 ≤ densityPolynomial (2 * m) P g / (∏ p ∈ P, (1 - g p)) - 1 := by
-    apply sub_nonneg.mpr
-    exact (le_div_iff₀ hpos).mpr (by simpa using hb.2)
-  have hLP : densityPolynomial (2 * m + 1) P g / (∏ p ∈ P, (1 - g p)) - 1 ≤ 0 := by
-    apply sub_nonpos.mpr
-    exact (div_le_iff₀ hpos).mpr (by simpa using hb.1)
-  constructor
-  · rw [abs_of_nonneg hUP]
-    apply le_trans ?_ htail
-    have hEq : densityPolynomial (2 * m) P g / (∏ p ∈ P, (1 - g p)) - 1 =
-        (densityPolynomial (2 * m) P g - (∏ p ∈ P, (1 - g p))) /
-          (∏ p ∈ P, (1 - g p)) := by
-      field_simp
-    rw [hEq]
-    exact (div_le_div_iff_of_pos_right hpos).mpr (by linarith)
-  · rw [abs_of_nonpos hLP]
-    apply le_trans ?_ htail
-    have hEq : -(densityPolynomial (2 * m + 1) P g / (∏ p ∈ P, (1 - g p)) - 1) =
-        ((∏ p ∈ P, (1 - g p)) - densityPolynomial (2 * m + 1) P g) /
-          (∏ p ∈ P, (1 - g p)) := by
-      field_simp
-      ring
-    rw [hEq]
-    exact (div_le_div_iff_of_pos_right hpos).mpr (by linarith)
 
 theorem densityPolynomial_eq_momentPolynomial (m : ℕ) (P : Finset ℕ) (g : ℕ → ℝ) :
     densityPolynomial m P g = BonferroniBlocks.momentPolynomial m P (fun T => ∏ p ∈ T, g p) := rfl
@@ -1273,26 +1218,6 @@ theorem upperCoefficient_zero_of_correction {B : Finset ℕ} {blocks : ℕ → F
   change (if (T ∩ blocks j).card ≤ 2 * orders j then (-1 : ℝ) ^ (T ∩ blocks j).card else 0) = 0
   rw [if_neg (by omega)]
 
-theorem lowerCoefficient_abs_le (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
-    (orders : ℕ → ℕ) (T : Finset ℕ) : |lowerCoefficient B blocks orders T| ≤ 1 := by
-  classical
-  by_cases hactive : ∃ j ∈ B, correctionCoefficient B blocks orders j T ≠ 0
-  · obtain ⟨j, hj, hjC⟩ := hactive
-    have hsum : (∑ i ∈ B, correctionCoefficient B blocks orders i T) =
-        correctionCoefficient B blocks orders j T := by
-      apply Finset.sum_eq_single_of_mem j hj
-      intro i hi hij
-      exact correctionCoefficient_disjoint hj hi hij.symm hjC
-    rw [lowerCoefficient, upperCoefficient_zero_of_correction hj hjC, hsum, zero_sub, abs_neg]
-    exact correctionCoefficient_abs_le _ _ _ _ _
-  · have hsum : (∑ j ∈ B, correctionCoefficient B blocks orders j T) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      by_contra hjC
-      exact hactive ⟨j, hj, hjC⟩
-    rw [lowerCoefficient, hsum, sub_zero]
-    exact upperCoefficient_abs_le _ _ _ _
-
 theorem prod_inter_blocks {M : Type*} [CommMonoid M] (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
     (hdis : (B : Set ℕ).Pairwise fun i j => Disjoint (blocks i) (blocks j))
     {T : Finset ℕ} (hT : T ⊆ B.biUnion blocks) (g : ℕ → M) :
@@ -1343,53 +1268,6 @@ theorem weighted_coefficient_expansion {α : Type*} (C : Finset α) (weight : α
   intro T _
   ring
 
-theorem global_main_remainder {α : Type*} (C : Finset α) (weight : α → ℝ)
-    (hit : ℕ → α → Prop) (Q : Finset ℕ) (coeff : Finset ℕ → ℝ) (X : ℝ) (g : ℕ → ℝ) :
-    (∑ T ∈ Q.powerset, coeff T * BonferroniBlocks.intersectionMass C weight hit T) =
-      X * (∑ T ∈ Q.powerset, coeff T * ∏ p ∈ T, g p) +
-        ∑ T ∈ Q.powerset, coeff T * BonferroniBlocks.intersectionRemainder C weight hit X g T := by
-  unfold BonferroniBlocks.intersectionRemainder
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro T _
-  ring
-
-theorem supported_remainder_bound (Q : Finset ℕ) (coeff E : Finset ℕ → ℝ)
-    (hc : ∀ T ∈ Q.powerset, |coeff T| ≤ 1) :
-    |∑ T ∈ Q.powerset, coeff T * E T| ≤
-      ∑ T ∈ Q.powerset.filter (fun T => coeff T ≠ 0), |E T| := by
-  classical
-  have hreindex : (∑ T ∈ Q.powerset, coeff T * E T) =
-      ∑ T ∈ Q.powerset.filter (fun T => coeff T ≠ 0), coeff T * E T := by
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro T hT hnot
-    have hz : coeff T = 0 := by
-      by_contra hnz
-      exact hnot (Finset.mem_filter.mpr ⟨hT, hnz⟩)
-    rw [hz, zero_mul]
-  rw [hreindex]
-  apply (Finset.abs_sum_le_sum_abs _ _).trans
-  apply Finset.sum_le_sum
-  intro T hT
-  rw [abs_mul]
-  simpa only [one_mul] using mul_le_mul_of_nonneg_right (hc T (Finset.mem_filter.mp hT).1) (abs_nonneg _)
-
-theorem weighted_global_coefficient_bounds {α : Type*} (C : Finset α) (weight : α → ℝ)
-    (hweight : ∀ x ∈ C, 0 ≤ weight x) (hit : ℕ → α → Prop)
-    (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
-    (hdis : (B : Set ℕ).Pairwise fun i j => Disjoint (blocks i) (blocks j))
-    (orders : ℕ → ℕ) :
-    (∑ T ∈ (B.biUnion blocks).powerset,
-      lowerCoefficient B blocks orders T * BonferroniBlocks.intersectionMass C weight hit T) ≤
-      (∑ x ∈ C, weight x * BonferroniBlocks.survives (B.biUnion blocks) (fun p => hit p x)) ∧
-    (∑ x ∈ C, weight x * BonferroniBlocks.survives (B.biUnion blocks) (fun p => hit p x)) ≤
-      ∑ T ∈ (B.biUnion blocks).powerset,
-        upperCoefficient B blocks orders T * BonferroniBlocks.intersectionMass C weight hit T := by
-  rw [weighted_coefficient_expansion, weighted_coefficient_expansion]
-  simp_rw [lowerCoefficient_evaluation B blocks hdis, upperCoefficient_evaluation B blocks hdis]
-  exact BonferroniBlocks.weighted_block_bounds C weight hweight B blocks orders hit
-
 theorem layerCoefficient_density (m : ℕ) (P : Finset ℕ) (g : ℕ → ℝ) :
     (∑ T ∈ P.powerset, layerCoefficient m T * ∏ p ∈ T, g p) =
       BonferroniDensity.elementarySum P g m := by
@@ -1419,21 +1297,6 @@ theorem correctionCoefficient_density (B : Finset ℕ) (blocks : ℕ → Finset 
   simp only [if_neg hij]
   rw [truncatedCoefficient_sum]
   rfl
-
-theorem lowerCoefficient_density (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
-    (hdis : (B : Set ℕ).Pairwise fun i j => Disjoint (blocks i) (blocks j))
-    (orders : ℕ → ℕ) (g : ℕ → ℝ) :
-    (∑ T ∈ (B.biUnion blocks).powerset, lowerCoefficient B blocks orders T * ∏ p ∈ T, g p) =
-      (∏ j ∈ B, BonferroniDensity.densityPolynomial (2 * orders j) (blocks j) g) -
-        ∑ j ∈ B, BonferroniDensity.elementarySum (blocks j) g (2 * orders j + 1) *
-          ∏ i ∈ B.erase j, BonferroniDensity.densityPolynomial (2 * orders i) (blocks i) g := by
-  unfold lowerCoefficient
-  simp_rw [sub_mul, Finset.sum_mul]
-  rw [Finset.sum_sub_distrib, Finset.sum_comm, upperCoefficient_density B blocks hdis]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j hj
-  exact correctionCoefficient_density B blocks hdis orders g j hj
 
 theorem upperCoefficient_card {B : Finset ℕ} {blocks : ℕ → Finset ℕ}
     {orders : ℕ → ℕ} {T : Finset ℕ}
@@ -1484,16 +1347,6 @@ theorem prime_product_support (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
     exact (BonferroniBlocks.coefficient_divisor_support (blocks j) (hheight j hj)
       (hprime j hj) (hsize j hj) (hcard j hj)
       (Finset.mem_powersetCard.mpr ⟨Finset.inter_subset_right, rfl⟩)).2
-
-theorem lowerCoefficient_prime_support (B : Finset ℕ) (blocks : ℕ → Finset ℕ)
-    (hdis : (B : Set ℕ).Pairwise fun i j => Disjoint (blocks i) (blocks j))
-    (orders height : ℕ → ℕ) (hheight : ∀ j ∈ B, 1 ≤ height j)
-    (hprime : ∀ j ∈ B, ∀ p ∈ blocks j, p.Prime)
-    (hsize : ∀ j ∈ B, ∀ p ∈ blocks j, p ≤ height j)
-    {T : Finset ℕ} (hT : T ⊆ B.biUnion blocks) (hc : lowerCoefficient B blocks orders T ≠ 0) :
-    Squarefree (∏ p ∈ T, p) ∧ (∏ p ∈ T, p) ≤ ∏ j ∈ B, height j ^ (2 * orders j + 1) :=
-  prime_product_support B blocks hdis (fun j => 2 * orders j + 1) height hheight hprime hsize hT
-    (lowerCoefficient_card hc)
 
 theorem prime_product_injective (Q : Finset ℕ) (hprime : ∀ p ∈ Q, p.Prime) :
     Set.InjOn (fun T : Finset ℕ => ∏ p ∈ T, p) (Q.powerset : Set (Finset ℕ)) := by
