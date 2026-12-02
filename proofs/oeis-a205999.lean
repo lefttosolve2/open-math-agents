@@ -415,15 +415,6 @@ theorem logOf_derivative (B : PowerSeries R) (h0 : constantCoeff B=1) :
   rw [logOf_eq,derivative_subst hs,heq]
   simp
 
-theorem signed_log_coefficient (P : PowerSeries R) (hP : P-P^2=X)
-    (h0 : constantCoeff P=0) (t : R) (k : ℕ) :
-    ((k:R)+1) * coeff (k+1) (logOf (1+C t*P)) =
-      t*(∑ j ∈ range (k+1), (-t)^j*((2*k-j).choose k : R)) := by
-  have eq := signed_logarithmic_derivative P hP h0 t k
-  rw [←logOf_derivative _ (by simp [h0]),coeff_derivative] at eq
-  simpa [mul_comm] using eq
-
-
 end PartialThetaBallotDerivative
 
 end
@@ -1952,20 +1943,6 @@ theorem finite_a205999 (A : PowerSeries ℚ) (ha : OMA.S_oeis_a205999.IsLeadingR
   unfold FiniteEulerData.hasMargin at hm
   exact_mod_cast hm
 
-/-- The finite portion of the registered principal-term bound for A206000. -/
-theorem finite_a206000 (A : PowerSeries ℚ) (ha : OMA.S_oeis_a205999.IsLeadingRoot A)
-    (m : ℕ) (lo : 12 ≤ m) (hi : m ≤ 30) :
-    let B := 2-invOfUnit A 1
-    let g := fun n : ℕ ↦ coeff n (invOfUnit B 1 * (X * derivative ℚ B))
-    3*(m:ℚ)*(2:ℚ)^(m+1) ≤ (m:ℚ)*g (m+1) - 2*((m:ℚ)+1)*g m := by
-  change _ ≤ (m:ℚ)*FiniteCertificate_ghost (2-invOfUnit A 1) (m+1) - 2*((m:ℚ)+1)*FiniteCertificate_ghost (2-invOfUnit A 1) m
-  have vals := (ghost_prefix A (fun n _ ↦ ha n)).2
-  rw [vals _ (by omega), vals _ (by omega)]
-  have hm := FiniteEulerData.margin_b m lo hi
-  unfold FiniteEulerData.hasMargin at hm
-  exact_mod_cast hm
-
-
 end PartialThetaPrincipal
 
 end
@@ -2464,19 +2441,6 @@ theorem common_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsLeadi
       exact_mod_cast hi
   exact ⟨by simpa only [abs_of_nonneg (hg n)] using upper, (dom n).trans upper⟩
 
-theorem common_envelope_real (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsLeadingRoot T)
-    (t0 : constantCoeff T=1) (ht : ∀ n, 0 ≤ coeff n T)
-    (hS : ∀ n, 0 ≤ coeff n (1-invOfUnit T 1))
-    (weight : ∀ n, (coeff (R:=ℚ) n T : ℝ)*(3/10:ℝ)^n ≤ 2) (n : ℕ) (hn : 0<n) :
-    |coeff n (logDerivative T)| ≤ (4:ℚ)^(n-1) ∧
-    |coeff n (logDerivative (2-invOfUnit T 1))| ≤ (4:ℚ)^(n-1) := by
-  apply common_envelope T root t0 ht hS _ n hn
-  intro j
-  apply (Rat.cast_le (K:=ℝ)).mp
-  push_cast
-  exact weight j
-
-
 end PartialThetaEnvelope
 
 end
@@ -2541,17 +2505,6 @@ theorem registered_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsL
   | zero => simp [coeff_zero_eq_constantCoeff_apply]
   | succ j =>
     exact (by norm_num : (0:ℚ) ≤ 1).trans (PartialThetaHeine.positive_reciprocal_coeff root j)
-
-theorem registered_envelope_real (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsLeadingRoot T)
-    (weight : ∀ n, (coeff (R:=ℚ) n T : ℝ)*(3/10:ℝ)^n ≤ 2) (n : ℕ) (hn : 0<n) :
-    |coeff n (logDerivative T)| ≤ (4:ℚ)^(n-1) ∧
-    |coeff n (logDerivative (2-invOfUnit T 1))| ≤ (4:ℚ)^(n-1) := by
-  apply registered_envelope T root _ n hn
-  intro j
-  apply (Rat.cast_le (K:=ℝ)).mp
-  push_cast
-  exact weight j
-
 
 end PartialThetaEnvelope
 
@@ -2703,13 +2656,6 @@ theorem a205999_H2 (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsLeadingRoo
     (n : ℕ) (hn : 0 < n) :
     |coeff n (invOfUnit T 1 * (X * derivative ℚ T))| ≤ (4:ℚ)^(n-1) :=
   (common_from_native_root T root n hn).1
-
-theorem a206000_H2 (T : PowerSeries ℚ) (root : OMA.S_oeis_a205999.IsLeadingRoot T)
-    (n : ℕ) (hn : 0 < n) :
-    let B := 2 - invOfUnit T 1
-    |coeff n (invOfUnit B 1 * (X * derivative ℚ B))| ≤ (4:ℚ)^(n-1) :=
-  (common_from_native_root T root n hn).2
-
 
 end PartialThetaEnvelope
 
@@ -2902,104 +2848,63 @@ open OMA.S_oeis_a205999 PowerSeries
 
 namespace OMA.LeadingRootEuler
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod0 (A B : PowerSeries ℚ) :
-    coeff 0 (A*B) = coeff 0 A * coeff 0 B := by
-  simp [coeff_mul]
+private theorem pairs0 : Finset.HasAntidiagonal.antidiagonal 0 = {(0,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod1 (A B : PowerSeries ℚ) :
-    coeff 1 (A*B) = coeff 0 A * coeff 1 B + coeff 1 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (1 : ℕ) = {(0,1), (1,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs1 : Finset.HasAntidiagonal.antidiagonal 1 = {(0,1),(1,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod2 (A B : PowerSeries ℚ) :
-    coeff 2 (A*B) = coeff 0 A * coeff 2 B + coeff 1 A * coeff 1 B + coeff 2 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (2 : ℕ) = {(0,2), (1,1), (2,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs2 : Finset.HasAntidiagonal.antidiagonal 2 = {(0,2),(1,1),(2,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod3 (A B : PowerSeries ℚ) :
-    coeff 3 (A*B) = coeff 0 A * coeff 3 B + coeff 1 A * coeff 2 B + coeff 2 A * coeff 1 B + coeff 3 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (3 : ℕ) = {(0,3), (1,2), (2,1), (3,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs3 : Finset.HasAntidiagonal.antidiagonal 3 = {(0,3),(1,2),(2,1),(3,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod4 (A B : PowerSeries ℚ) :
-    coeff 4 (A*B) = coeff 0 A * coeff 4 B + coeff 1 A * coeff 3 B + coeff 2 A * coeff 2 B + coeff 3 A * coeff 1 B + coeff 4 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (4 : ℕ) = {(0,4), (1,3), (2,2), (3,1), (4,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs4 : Finset.HasAntidiagonal.antidiagonal 4 = {(0,4),(1,3),(2,2),(3,1),(4,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod5 (A B : PowerSeries ℚ) :
-    coeff 5 (A*B) = coeff 0 A * coeff 5 B + coeff 1 A * coeff 4 B + coeff 2 A * coeff 3 B + coeff 3 A * coeff 2 B + coeff 4 A * coeff 1 B + coeff 5 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (5 : ℕ) = {(0,5), (1,4), (2,3), (3,2), (4,1), (5,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs5 : Finset.HasAntidiagonal.antidiagonal 5 = {(0,5),(1,4),(2,3),(3,2),(4,1),(5,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod6 (A B : PowerSeries ℚ) :
-    coeff 6 (A*B) = coeff 0 A * coeff 6 B + coeff 1 A * coeff 5 B + coeff 2 A * coeff 4 B + coeff 3 A * coeff 3 B + coeff 4 A * coeff 2 B + coeff 5 A * coeff 1 B + coeff 6 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (6 : ℕ) = {(0,6), (1,5), (2,4), (3,3), (4,2), (5,1), (6,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs6 : Finset.HasAntidiagonal.antidiagonal 6 = {(0,6),(1,5),(2,4),(3,3),(4,2),(5,1),(6,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod7 (A B : PowerSeries ℚ) :
-    coeff 7 (A*B) = coeff 0 A * coeff 7 B + coeff 1 A * coeff 6 B + coeff 2 A * coeff 5 B + coeff 3 A * coeff 4 B + coeff 4 A * coeff 3 B + coeff 5 A * coeff 2 B + coeff 6 A * coeff 1 B + coeff 7 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (7 : ℕ) = {(0,7), (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), (7,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs7 : Finset.HasAntidiagonal.antidiagonal 7 = {(0,7),(1,6),(2,5),(3,4),(4,3),(5,2),(6,1),(7,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod8 (A B : PowerSeries ℚ) :
-    coeff 8 (A*B) = coeff 0 A * coeff 8 B + coeff 1 A * coeff 7 B + coeff 2 A * coeff 6 B + coeff 3 A * coeff 5 B + coeff 4 A * coeff 4 B + coeff 5 A * coeff 3 B + coeff 6 A * coeff 2 B + coeff 7 A * coeff 1 B + coeff 8 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (8 : ℕ) = {(0,8), (1,7), (2,6), (3,5), (4,4), (5,3), (6,2), (7,1), (8,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs8 : Finset.HasAntidiagonal.antidiagonal 8 = {(0,8),(1,7),(2,6),(3,5),(4,4),(5,3),(6,2),(7,1),(8,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
-private theorem OriginalReduction_prod9 (A B : PowerSeries ℚ) :
-    coeff 9 (A*B) = coeff 0 A * coeff 9 B + coeff 1 A * coeff 8 B + coeff 2 A * coeff 7 B + coeff 3 A * coeff 6 B + coeff 4 A * coeff 5 B + coeff 5 A * coeff 4 B + coeff 6 A * coeff 3 B + coeff 7 A * coeff 2 B + coeff 8 A * coeff 1 B + coeff 9 A * coeff 0 B := by
-  have pairs : Finset.HasAntidiagonal.antidiagonal (9 : ℕ) = {(0,9), (1,8), (2,7), (3,6), (4,5), (5,4), (6,3), (7,2), (8,1), (9,0)} := by decide
-  simp [coeff_mul, pairs, add_assoc]
+private theorem pairs9 : Finset.HasAntidiagonal.antidiagonal 9 = {(0,9),(1,8),(2,7),(3,6),(4,5),(5,4),(6,3),(7,2),(8,1),(9,0)} := by
+  decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
 theorem initial_nine (A : PowerSeries ℚ) (a : ℕ → ℚ) (h : IsLeadingRoot A) (he : IsInvEuler A a) :
     a 0 = 1 ∧ a 1 = 1 ∧ a 2 = 2 ∧ a 3 = 4 ∧ a 4 = 10 ∧ a 5 = 23 ∧ a 6 = 61 ∧ a 7 = 157 ∧ a 8 = 426 := by
   obtain ⟨h0,hA1,hA2,hA3⟩ := OMA.CompanionLeadingSeed.leading_initial A h
   have hA0 : constantCoeff A = 1 := by simpa [coeff_zero_eq_constantCoeff] using h0
   have hA4 : coeff 4 A = 9 := by
     have v := h 4
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, hA0, hA1, hA2, hA3] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, hA0, hA1, hA2, hA3] at v
     linarith only [v]
   have hA5 : coeff 5 A = 21 := by
     have v := h 5
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, OriginalReduction_prod5, hA0, hA1, hA2, hA3, hA4] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, pairs5, hA0, hA1, hA2, hA3, hA4] at v
     linarith only [v]
   have hA6 : coeff 6 A = 52 := by
     have v := h 6
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, OriginalReduction_prod5, OriginalReduction_prod6, hA0, hA1, hA2, hA3, hA4, hA5] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, pairs5, pairs6, hA0, hA1, hA2, hA3, hA4, hA5] at v
     linarith only [v]
   have hA7 : coeff 7 A = 133 := by
     have v := h 7
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, OriginalReduction_prod5, OriginalReduction_prod6, OriginalReduction_prod7, hA0, hA1, hA2, hA3, hA4, hA5, hA6] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, pairs5, pairs6, pairs7, hA0, hA1, hA2, hA3, hA4, hA5, hA6] at v
     linarith only [v]
   have hA8 : coeff 8 A = 351 := by
     have v := h 8
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, OriginalReduction_prod5, OriginalReduction_prod6, OriginalReduction_prod7, OriginalReduction_prod8, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, pairs5, pairs6, pairs7, pairs8, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7] at v
     linarith only [v]
   have hA9 : coeff 9 A = 948 := by
     have v := h 9
-    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, OriginalReduction_prod0, OriginalReduction_prod1, OriginalReduction_prod2, OriginalReduction_prod3, OriginalReduction_prod4, OriginalReduction_prod5, OriginalReduction_prod6, OriginalReduction_prod7, OriginalReduction_prod8, OriginalReduction_prod9, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8] at v
+    norm_num [Finset.sum_range_succ, pow_succ, coeff_one, coeff_mul, pairs0, pairs1, pairs2, pairs3, pairs4, pairs5, pairs6, pairs7, pairs8, pairs9, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8] at v
     linarith only [v]
   have ds2 : (2:ℕ).divisors = {1, 2} := by decide
   have ds3 : (3:ℕ).divisors = {1, 3} := by decide
@@ -3011,39 +2916,39 @@ theorem initial_nine (A : PowerSeries ℚ) (a : ℕ → ℚ) (h : IsLeadingRoot 
   have ds9 : (9:ℕ).divisors = {1, 3, 9} := by decide
   have v0 : a 0 = 1 := by
     have f := congrArg (coeff (R:=ℚ) 1) he.2
-    norm_num [OriginalReduction_prod1, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1] at f
+    norm_num [coeff_mul, pairs1, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1] at f
     linarith only [f]
   have v1 : a 1 = 1 := by
     have f := congrArg (coeff (R:=ℚ) 2) he.2
-    norm_num [OriginalReduction_prod2, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, ds2, v0] at f
+    norm_num [coeff_mul, pairs2, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, ds2, v0] at f
     linarith only [f]
   have v2 : a 2 = 2 := by
     have f := congrArg (coeff (R:=ℚ) 3) he.2
-    norm_num [OriginalReduction_prod3, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, ds2, ds3, v0, v1] at f
+    norm_num [coeff_mul, pairs3, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, ds2, ds3, v0, v1] at f
     linarith only [f]
   have v3 : a 3 = 4 := by
     have f := congrArg (coeff (R:=ℚ) 4) he.2
-    norm_num [OriginalReduction_prod4, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, ds2, ds3, ds4, v0, v1, v2] at f
+    norm_num [coeff_mul, pairs4, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, ds2, ds3, ds4, v0, v1, v2] at f
     linarith only [f]
   have v4 : a 4 = 10 := by
     have f := congrArg (coeff (R:=ℚ) 5) he.2
-    norm_num [OriginalReduction_prod5, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, ds2, ds3, ds4, ds5, v0, v1, v2, v3] at f
+    norm_num [coeff_mul, pairs5, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, ds2, ds3, ds4, ds5, v0, v1, v2, v3] at f
     linarith only [f]
   have v5 : a 5 = 23 := by
     have f := congrArg (coeff (R:=ℚ) 6) he.2
-    norm_num [OriginalReduction_prod6, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, ds2, ds3, ds4, ds5, ds6, v0, v1, v2, v3, v4] at f
+    norm_num [coeff_mul, pairs6, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, ds2, ds3, ds4, ds5, ds6, v0, v1, v2, v3, v4] at f
     linarith only [f]
   have v6 : a 6 = 61 := by
     have f := congrArg (coeff (R:=ℚ) 7) he.2
-    norm_num [OriginalReduction_prod7, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, ds2, ds3, ds4, ds5, ds6, ds7, v0, v1, v2, v3, v4, v5] at f
+    norm_num [coeff_mul, pairs7, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, ds2, ds3, ds4, ds5, ds6, ds7, v0, v1, v2, v3, v4, v5] at f
     linarith only [f]
   have v7 : a 7 = 157 := by
     have f := congrArg (coeff (R:=ℚ) 8) he.2
-    norm_num [OriginalReduction_prod8, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8, ds2, ds3, ds4, ds5, ds6, ds7, ds8, v0, v1, v2, v3, v4, v5, v6] at f
+    norm_num [coeff_mul, pairs8, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8, ds2, ds3, ds4, ds5, ds6, ds7, ds8, v0, v1, v2, v3, v4, v5, v6] at f
     linarith only [f]
   have v8 : a 8 = 426 := by
     have f := congrArg (coeff (R:=ℚ) 9) he.2
-    norm_num [OriginalReduction_prod9, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8, hA9, ds2, ds3, ds4, ds5, ds6, ds7, ds8, ds9, v0, v1, v2, v3, v4, v5, v6, v7] at f
+    norm_num [coeff_mul, pairs9, coeff_X, coeff_mk, coeff_derivative, constantCoeff_mk, hA0, hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8, hA9, ds2, ds3, ds4, ds5, ds6, ds7, ds8, ds9, v0, v1, v2, v3, v4, v5, v6, v7] at f
     linarith only [f]
   exact ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8⟩
 
@@ -3089,13 +2994,13 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a205999.main := by
     · interval_cases n <;> norm_num at * <;> linarith
     · have h := step (n+1) (by omega)
       simp only [Nat.add_sub_cancel] at h
-      linarith only [h,pos n]
+      linarith only [h, pos n]
   · intro n
     by_cases hn : n < 7
     · interval_cases n <;> norm_num at * <;> linarith
     · have h := step (n+2) (by omega)
       rw [show n+2-1=n+1 by omega] at h
-      linarith only [h,pos n]
+      linarith only [h, pos n]
 
 end OMA.R_oeis_a205999_R1
 
