@@ -2,22 +2,9 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R3_H2_R3_H2_R2_H2
 import Mathlib
 
 /-!
-# A Gowers norm is controlled by Fourier coefficients of derivatives
+# Erdos142.erdos_142.variants.lower.R2.H1.R3.H2.R3.H2.R2.H2.R2.H2
 
-Step H2 of reduction R2.H1.R3.H2.R3.H2.R2.H2.R2 of Erdős 142 (reduction by @DPS0340): for a prime p,
-the U^4 cube sum of a 1-bounded f on ZMod p is at most p times the sum over h₁, h₂ of the
-squared Fourier coefficient, at a frequency ξ(h₁, h₂), of the second derivative
-x ↦ f(x) f(x + h₁) f(x + h₂) f(x + h₁ + h₂).
-A classical identity-plus-Parseval argument, formalized here.
-
-Proof. Let e be the standard additive character of ZMod p (`ZMod.stdAddChar`, which is the
-exponential in the statement, `e_exp`). For a 1-bounded real G put F(ξ) = Σ_x G(x) e(x ξ).
-Orthogonality of characters gives Parseval, Σ_ξ |Σ_a c(a) e(a ξ)|² = p Σ_a c(a)² (`parseval`).
-Since |F(ξ)|² = Σ_a c(a) e(a ξ) with c(a) = Σ_y G(y + a) G(y), this gives
-Σ_ξ |F(ξ)|⁴ = p Σ_a c(a)² = p · U²(G), where U²(G) = Σ_{x,a,b} G(x) G(x+a) G(x+b) G(x+a+b).
-Also Σ_ξ |F(ξ)|² = p Σ_x G(x)² ≤ p². Taking ξ₀ with |F(ξ₀)| largest,
-p · U²(G) ≤ |F(ξ₀)|² p², so U²(G) ≤ p |F(ξ₀)|² (`u2_le`, `core2`). The step follows by applying
-this to the derivatives of f and summing.
+Shortened from the previously accepted proof by removing declarations it does not use.
 -/
 
 namespace OMAFourier
@@ -175,24 +162,6 @@ lemma rot3 (T : ZMod p → ZMod p → ZMod p → ℝ) :
       = ∑ a : ZMod p, ∑ x : ZMod p, ∑ b : ZMod p, T a b x :=
         Finset.sum_congr rfl (fun a _ => Finset.sum_comm)
     _ = ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T a b x := Finset.sum_comm
-
-lemma rot4 (T : ZMod p → ZMod p → ZMod p → ZMod p → ℝ) :
-    ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ c : ZMod p, T x a b c
-      = ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, T x a b c := by
-  calc ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ c : ZMod p, T x a b c
-      = ∑ x : ZMod p, ∑ a : ZMod p, ∑ c : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun a _ => Finset.sum_comm))
-    _ = ∑ x : ZMod p, ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun x _ => Finset.sum_comm)
-    _ = ∑ c : ZMod p, ∑ x : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, T x a b c := Finset.sum_comm
-    _ = ∑ c : ZMod p, ∑ a : ZMod p, ∑ x : ZMod p, ∑ b : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun c _ => Finset.sum_comm)
-    _ = ∑ c : ZMod p, ∑ a : ZMod p, ∑ b : ZMod p, ∑ x : ZMod p, T x a b c :=
-        Finset.sum_congr rfl (fun c _ => Finset.sum_congr rfl (fun a _ => Finset.sum_comm))
-
-lemma dbound (g : ZMod p → ℝ) (hg : ∀ x, |g x| ≤ 1) (h x : ZMod p) : |g x * g (x + h)| ≤ 1 := by
-  rw [abs_mul]
-  exact mul_le_one₀ (hg x) (abs_nonneg _) (hg _)
 
 /-- The form used by the steps: the sum over a, b, x of the product of G at x, x + a, x + b,
 x + b + a is at most p times the square of one Fourier coefficient of G, written with the
