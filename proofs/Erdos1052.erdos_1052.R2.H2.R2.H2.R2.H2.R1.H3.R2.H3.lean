@@ -7,24 +7,6 @@ open Finset
 
 namespace LB1k2
 
-theorem four_dvd (p e : ℕ) (hp4 : p % 4 = 3) (he : Odd e) : 4 ∣ 1 + p ^ e := by
-  obtain ⟨k, rfl⟩ := he
-  have h9 : p ^ 2 % 4 = 1 := by
-    rw [Nat.pow_mod, hp4]
-  have hk : (p ^ 2) ^ k % 4 = 1 := by
-    rw [Nat.pow_mod, h9, one_pow]
-    norm_num
-  have : p ^ (2 * k + 1) % 4 = 3 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, hk, hp4]
-  omega
-
-theorem v2_ge2 : ∀ p e : ℕ, p.Prime → p ≠ 2 → p % 4 = 3 → Odd e →
-    2 ≤ (1 + p ^ e).factorization 2 := by
-  intro p e _ _ hp4 he
-  have h4 := four_dvd p e hp4 he
-  have h4' : 2 ^ 2 ∣ 1 + p ^ e := by simpa using h4
-  exact (Nat.prime_two.pow_dvd_iff_le_factorization (by omega)).mp h4'
-
 theorem two_pow_odd : ∀ a : ℕ, 1 ≤ a → (1 + 2 ^ a).factorization 2 = 0 ∧ Odd (2 ^ a + 1) := by
   intro a ha
   have hodd : Odd (2 ^ a + 1) := by
