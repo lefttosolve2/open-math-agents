@@ -91,8 +91,8 @@ async function handle(req: Request) {
   // for a verdict gets no new problem until the merger has caught up on theirs.
   // A client that sends batches (tools/oma.sh with batch=1) adds one pull request per batch, not one per file: it keeps
   // getting problems while the queue is full, but only while its owner has no single pull request waiting (the flag is
-  // the client's word; the waiting count is the merger's list). Its batches are not on that list (their titles are no
-  // problem ids), so they do not count as waiting pull requests; its single ones do.
+  // the client's word; the waiting count is the merger's list). Its batches do not count as waiting pull requests (the list
+  // has their files only, as rows with a file, for view=earliest); its single ones do.
   const batching = get("batch") === "1";
   // The caps need the merger's list: the latest one, or the last good one under two hours old (lib/submissions.ts).
   // Without either no work is handed out uncapped: a short 503, try again in a few minutes.
@@ -105,9 +105,15 @@ async function handle(req: Request) {
   }
   {
     const me = handleName.toLowerCase();
-    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
+    // A row with a file (f) is one file of a batch (tools/merger_loop.sh publish_pending), there for view=earliest
+    // only: batches count neither as open nor as waiting pull requests here, as before they were listed.
+    let waiting = 0, open = 0;
+    for (const p of prList.prs) {
+      if (p.f) continue;
+      open++;
+      if (p.by?.toLowerCase() === me && p.st !== "rejected") waiting++;
+    }
     // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
-    const open = prList.prs.length;
     // A client that sends batches keeps getting problems: it adds one pull request per batch, not one per file.
     if (open >= OPEN_CAP && !batching) {
       return json({

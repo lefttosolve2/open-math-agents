@@ -81,16 +81,18 @@ const indexes = new WeakMap<PrList, QueueIndex>();
 function queueIndex(list: PrList): QueueIndex {
   const cached = indexes.get(list);
   if (cached) return cached;
+  // Rows with a file (f) are the files of batches, published for view=earliest: not submissions of their own here.
+  const prs = list.prs.filter((p) => !p.f);
   // The median filing time among running checks estimates the front of the queue. An older submission can
   // still be waiting for its first result. Without running checks, estimate places for the last three hours.
-  const running = list.prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
+  const running = prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
   const head = running.length ? running[Math.floor(running.length / 2)] : new Date(Date.parse(list.at) - 3 * 3600_000).toISOString();
-  const waiting = list.prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
+  const waiting = prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
   const place = new Map(waiting.map((p, i) => [p.pr, i]));
   // The last record for a PR wins, as in openStates. Keep references to the
   // published rows so a profile request creates URLs and status objects only for that author.
   const unique = new Map<number, PublishedPr>();
-  for (const p of list.prs) unique.set(p.pr, p);
+  for (const p of prs) unique.set(p.pr, p);
   const byHandle = new Map<string, PublishedPr[]>();
   let queued = 0;
   for (const p of unique.values()) {
