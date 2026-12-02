@@ -1,18 +1,23 @@
 import OMAStatements.S_mo_105310
 
-open Polynomial IntermediateField
+open Polynomial IntermediateField Module
 open scoped LaurentSeries NNReal RatFunc WithZero
 
 namespace OMA.P_mo_105310
 
-lemma isModuleTopology_of_normedAlgebra
+private abbrev mas := IntermediateField.mem_adjoin_simple_self
+private noncomputable abbrev hsn {Γ R : Type*} [PartialOrder Γ] [Zero Γ] [Zero R] (g : Γ) (r : R) :
+  HahnSeries Γ R := HahnSeries.single g r
+
+
+lemma q0
     (F L : Type*) [NontriviallyNormedField F] [CompleteSpace F]
     [NormedField L] [NormedAlgebra F L] [FiniteDimensional F L] :
     (inferInstance : TopologicalSpace L) = moduleTopology F L := by
   have : IsModuleTopology F L := isModuleTopologyOfFiniteDimensional
   exact eq_moduleTopology F L
 
-lemma exists_krasner_primitive_integral
+lemma q1
     (F L E₀ : Type*) [NontriviallyNormedField F] [CompleteSpace F] [IsUltrametricDist F]
     [Field L] [Algebra F L] [FiniteDimensional F L] [Algebra.IsSeparable F L]
     [Field E₀] [Algebra E₀ F] [Algebra E₀ L] [IsScalarTower E₀ F L]
@@ -102,7 +107,7 @@ lemma exists_krasner_primitive_integral
     calc (minpoly F b).natDegree
         ≤ gF.natDegree := Polynomial.natDegree_le_of_dvd (minpoly.dvd F b hb_root) hgF_mon.ne_zero
       _ = f.natDegree := hgF_deg
-  have hb_mem : b ∈ F⟮a⟯ := hfin_eq ▸ IntermediateField.mem_adjoin_simple_self F b
+  have hb_mem : b ∈ F⟮a⟯ := hfin_eq ▸ mas F b
   let ι : L →ₐ[F] M := IsScalarTower.toAlgHom F L M
   have himg : F⟮a⟯ = (⊤ : IntermediateField F L).map ι := by
     rw [← hα, IntermediateField.adjoin_map]
@@ -128,7 +133,7 @@ lemma exists_krasner_primitive_integral
     obtain ⟨α', hα'_mem, hα'_eq⟩ := ha_in
     rwa [← (algebraMap L M).injective hα'_eq]
 
-lemma dense_adjoin_of_denseRange
+lemma q2
     (F L E₀ : Type*) [NontriviallyNormedField F] [CompleteSpace F] [IsUltrametricDist F]
     [Field L] [Algebra F L] [FiniteDimensional F L]
     [Field E₀] [Algebra E₀ F] [Algebra E₀ L] [IsScalarTower E₀ F L]
@@ -140,13 +145,13 @@ lemma dense_adjoin_of_denseRange
   let : NormedAlgebra F L := spectralNorm.normedAlgebra F L
   let K : IntermediateField E₀ L := E₀⟮β⟯
   refine ⟨K, IntermediateField.adjoin.finiteDimensional hβ_int, ?_⟩
-  rw [← isModuleTopology_of_normedAlgebra F L]
+  rw [← q0 F L]
   rw [dense_iff_closure_eq]
   ext x
   simp only [Set.mem_univ, iff_true]
   let C : Subring L := K.toSubring.topologicalClosure
   change x ∈ C
-  have hβ_mem : β ∈ C := Subring.le_topologicalClosure _ (IntermediateField.mem_adjoin_simple_self E₀ β)
+  have hβ_mem : β ∈ C := Subring.le_topologicalClosure _ (mas E₀ β)
   have hF_mem : ∀ c : F, algebraMap F L c ∈ C := by
     intro c
     have hc : c ∈ closure (Set.range (algebraMap E₀ F)) := hd c
@@ -170,7 +175,7 @@ lemma dense_adjoin_of_denseRange
   | add x y _ _ hx hy => exact C.add_mem hx hy
   | mul x y _ _ hx hy => exact C.mul_mem hx hy
 
-lemma laurentSeries_rankOne_nonempty (k : Type*) [Field k] :
+lemma q3 (k : Type*) [Field k] :
     Nonempty (Valuation.RankOne (Valued.v : Valuation k⸨X⸩ ℤᵐ⁰)) := by
   let f : ℤᵐ⁰ →*₀ NNReal :=
     { toFun := fun x => match x with
@@ -211,7 +216,7 @@ lemma laurentSeries_rankOne_nonempty (k : Type*) [Field k] :
     hom' := f.comp MonoidWithZeroHom.ValueGroup₀.embedding
     strictMono' := hf_mono.comp MonoidWithZeroHom.ValueGroup₀.embedding_strictMono
     exists_val_nontrivial := by
-      refine ⟨HahnSeries.single 1 1, ?_, ?_⟩
+      refine ⟨hsn 1 1, ?_, ?_⟩
       · rw [LaurentSeries.valuation_single_zpow]
         simp
       · rw [LaurentSeries.valuation_single_zpow]
@@ -222,19 +227,19 @@ lemma laurentSeries_rankOne_nonempty (k : Type*) [Field k] :
         exact h1.ne h
   }⟩
 
-lemma laurentSeries_charP (k : Type*) [Field k] (p : ℕ) [CharP k p] :
+lemma q4 (k : Type*) [Field k] (p : ℕ) [CharP k p] :
     CharP k⸨X⸩ p :=
   charP_of_injective_ringHom HahnSeries.C_injective p
 
-lemma laurentSeries_coeff_pow_prime (k : Type*) [Field k] (p : ℕ) [hp : Fact p.Prime]
+lemma q5 (k : Type*) [Field k] (p : ℕ) [hp : Fact p.Prime]
     [CharP k p] (h : k⸨X⸩) (m : ℤ) :
     (h ^ p).coeff m = if (p : ℤ) ∣ m then (h.coeff (m / p)) ^ p else 0 := by
-  have : CharP k⸨X⸩ p := laurentSeries_charP k p
+  have : CharP k⸨X⸩ p := q4 k p
   let M : ℤ := max 1 (m + 1)
   have hmM : m < M := lt_of_lt_of_le (lt_add_one m) (le_max_right _ _)
   let B : ℤ := h.order
   let s : Finset ℤ := Finset.Ico B M
-  let P : k⸨X⸩ := ∑ n ∈ s, HahnSeries.single n (h.coeff n)
+  let P : k⸨X⸩ := ∑ n ∈ s, hsn n (h.coeff n)
   let Q : k⸨X⸩ := h - P
   have hP_coeff : ∀ n : ℤ, P.coeff n = if n ∈ s then h.coeff n else 0 := by
     intro n
@@ -267,7 +272,7 @@ lemma laurentSeries_coeff_pow_prime (k : Type*) [Field k] (p : ℕ) [hp : Fact p
     have hPQ : h = P + Q := by simp [Q]
     rw [hPQ, add_pow_char]
   rw [hp_eq, HahnSeries.coeff_add, hQm, add_zero]
-  have hPp : P ^ p = ∑ n ∈ s, HahnSeries.single ((p : ℤ) * n) ((h.coeff n) ^ p) := by
+  have hPp : P ^ p = ∑ n ∈ s, hsn ((p : ℤ) * n) ((h.coeff n) ^ p) := by
     simp only [P, sum_pow_char]
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [HahnSeries.single_pow, nsmul_eq_mul]
@@ -295,11 +300,11 @@ lemma laurentSeries_coeff_pow_prime (k : Type*) [Field k] (p : ℕ) [hp : Fact p
     intro heq
     exact hdvd ⟨n, heq⟩
 
-lemma laurentSeries_eq_sum_single_mul_pow_prime
+lemma q6
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     (f : k⸨X⸩) :
     ∃ g : Fin p → k⸨X⸩,
-      f = ∑ r : Fin p, HahnSeries.single (r : ℤ) 1 * (g r) ^ p := by
+      f = ∑ r : Fin p, hsn (r : ℤ) 1 * (g r) ^ p := by
   classical
   have hroot : ∀ a : k, ∃ c : k, c ^ p = a := fun a => by
     obtain ⟨c, hc⟩ := IsAlgClosed.exists_root (X ^ p - C a) (by
@@ -330,10 +335,10 @@ lemma laurentSeries_eq_sum_single_mul_pow_prime
   ext m
   rw [HahnSeries.coeff_sum]
   have h_term : ∀ r : Fin p,
-      (HahnSeries.single (r : ℤ) 1 * (g r) ^ p).coeff m =
+      (hsn (r : ℤ) 1 * (g r) ^ p).coeff m =
         if m % (p : ℤ) = (r : ℤ) then f.coeff m else 0 := by
     intro r
-    rw [HahnSeries.coeff_single_mul, one_mul, laurentSeries_coeff_pow_prime k p]
+    rw [HahnSeries.coeff_single_mul, one_mul, q5 k p]
     by_cases hmod : m % (p : ℤ) = (r : ℤ)
     · have hdvd : (p : ℤ) ∣ m - (r : ℤ) := by
         have := Int.mul_ediv_add_emod m (p : ℤ)
@@ -366,7 +371,7 @@ lemma laurentSeries_eq_sum_single_mul_pow_prime
   · intro hmem
     exact (hmem (Finset.mem_univ r₀)).elim
 
-noncomputable def frobSub (A : Type*) [Field A] (p : ℕ) [hp : Fact p.Prime] [CharP A p] :
+noncomputable def q7 (A : Type*) [Field A] (p : ℕ) [hp : Fact p.Prime] [CharP A p] :
     Subfield A where
   carrier := {x : A | ∃ y : A, y ^ p = x}
   mul_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a * b, mul_pow a b p⟩
@@ -381,29 +386,29 @@ noncomputable def frobSub (A : Type*) [Field A] (p : ℕ) [hp : Fact p.Prime] [C
     · exact (Nat.odd_iff.mpr hodd).neg_pow a
   inv_mem' := by rintro _ ⟨a, rfl⟩; exact ⟨a⁻¹, inv_pow a p⟩
 
-lemma mem_frobSub_iff {A : Type*} [Field A] (p : ℕ) [Fact p.Prime] [CharP A p] (x : A) :
-    x ∈ frobSub A p ↔ ∃ y : A, y ^ p = x := Iff.rfl
+lemma q8 {A : Type*} [Field A] (p : ℕ) [Fact p.Prime] [CharP A p] (x : A) :
+    x ∈ q7 A p ↔ ∃ y : A, y ^ p = x := Iff.rfl
 
-private lemma frob_inj_of_charP {A : Type*} [Field A] (p : ℕ) [hp : Fact p.Prime] [CharP A p]
+private lemma q9 {A : Type*} [Field A] (p : ℕ) [hp : Fact p.Prime] [CharP A p]
     {a b : A} (hab : a ^ p = b ^ p) : a = b := by
   have : (a - b) ^ p = 0 := by rw [sub_pow_char, hab, sub_self]
   by_contra hne
   exact pow_ne_zero p (sub_ne_zero.mpr hne) this
 
-lemma finrank_frobSub_laurentSeries
+lemma q10
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     [CharP k⸨X⸩ p] :
-    Module.finrank (frobSub k⸨X⸩ p) k⸨X⸩ = p := by
-  let t : k⸨X⸩ := HahnSeries.single 1 1
+    finrank (q7 k⸨X⸩ p) k⸨X⸩ = p := by
+  let t : k⸨X⸩ := hsn 1 1
   let v : Fin p → k⸨X⸩ := fun i => t ^ (i : ℕ)
-  have hli : LinearIndependent (frobSub k⸨X⸩ p) v := by
+  have hli : LinearIndependent (q7 k⸨X⸩ p) v := by
     rw [Fintype.linearIndependent_iff]
     intro c hc i₀
     by_contra hi₀
     have hci₀ : (c i₀ : k⸨X⸩) ≠ 0 := by
       intro hz
       exact hi₀ (Subtype.ext hz)
-    obtain ⟨y, hy⟩ := (mem_frobSub_iff p (c i₀ : k⸨X⸩)).mp (c i₀).2
+    obtain ⟨y, hy⟩ := (q8 p (c i₀ : k⸨X⸩)).mp (c i₀).2
     have hy0 : y ≠ 0 := by
       intro hz
       apply hci₀
@@ -424,11 +429,11 @@ lemma finrank_frobSub_laurentSeries
         ((c i : k⸨X⸩) * v i).coeff ((p : ℤ) * m + (i₀ : ℤ)) =
           if i = i₀ then (y.coeff m) ^ p else 0 := by
       intro i
-      have hvi : v i = HahnSeries.single (i : ℤ) (1 : k) := by
+      have hvi : v i = hsn (i : ℤ) (1 : k) := by
         simp only [v, t, HahnSeries.single_pow, one_pow, nsmul_eq_mul, mul_one]
       rw [hvi, HahnSeries.coeff_mul_single, mul_one]
-      obtain ⟨yi, hyi⟩ := (mem_frobSub_iff p (c i : k⸨X⸩)).mp (c i).2
-      rw [← hyi, laurentSeries_coeff_pow_prime k p]
+      obtain ⟨yi, hyi⟩ := (q8 p (c i : k⸨X⸩)).mp (c i).2
+      rw [← hyi, q5 k p]
       by_cases heq : i = i₀
       · subst heq
         have hdvd' : (p : ℤ) ∣ (p : ℤ) * m + (i : ℤ) - (i : ℤ) := by simp
@@ -437,7 +442,7 @@ lemma finrank_frobSub_laurentSeries
           have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.out.ne_zero
           simp [Int.mul_ediv_cancel_left m hp0]
         rw [hdiv]
-        have hy_eq : yi = y := frob_inj_of_charP p (hyi.trans hy.symm)
+        have hy_eq : yi = y := q9 p (hyi.trans hy.symm)
         rw [hy_eq]
       · have hndvd : ¬ (p : ℤ) ∣ (p : ℤ) * m + (i₀ : ℤ) - (i : ℤ) := by
           rintro ⟨q, hq⟩
@@ -455,56 +460,56 @@ lemma finrank_frobSub_laurentSeries
     simp_rw [hterm] at hsum_coeff
     rw [Finset.sum_ite_eq' Finset.univ i₀, if_pos (Finset.mem_univ i₀)] at hsum_coeff
     exact pow_ne_zero p hm hsum_coeff
-  have hsp : ⊤ ≤ Submodule.span (frobSub k⸨X⸩ p) (Set.range v) := by
+  have hsp : ⊤ ≤ Submodule.span (q7 k⸨X⸩ p) (Set.range v) := by
     intro f _
-    obtain ⟨g, hg⟩ := laurentSeries_eq_sum_single_mul_pow_prime k p f
+    obtain ⟨g, hg⟩ := q6 k p f
     rw [hg]
     refine Submodule.sum_mem _ fun r _ => ?_
-    have hr_mem : (g r) ^ p ∈ frobSub k⸨X⸩ p := (mem_frobSub_iff p _).mpr ⟨g r, rfl⟩
-    let c : frobSub k⸨X⸩ p := ⟨(g r) ^ p, hr_mem⟩
-    have hvr : v r = HahnSeries.single (r : ℤ) 1 := by
+    have hr_mem : (g r) ^ p ∈ q7 k⸨X⸩ p := (q8 p _).mpr ⟨g r, rfl⟩
+    let c : q7 k⸨X⸩ p := ⟨(g r) ^ p, hr_mem⟩
+    have hvr : v r = hsn (r : ℤ) 1 := by
       simp [v, t, HahnSeries.single_pow]
-    have hprod : HahnSeries.single (r : ℤ) 1 * (g r) ^ p = c • v r := by
-      change HahnSeries.single (r : ℤ) 1 * (g r) ^ p = (c : k⸨X⸩) * v r
+    have hprod : hsn (r : ℤ) 1 * (g r) ^ p = c • v r := by
+      change hsn (r : ℤ) 1 * (g r) ^ p = (c : k⸨X⸩) * v r
       rw [hvr, mul_comm]
     rw [hprod]
     exact Submodule.smul_mem _ c (Submodule.subset_span ⟨r, rfl⟩)
-  let b : Module.Basis (Fin p) (frobSub k⸨X⸩ p) k⸨X⸩ := Module.Basis.mk hli hsp
-  rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
+  let b : Basis (Fin p) (q7 k⸨X⸩ p) k⸨X⸩ := Basis.mk hli hsp
+  rw [finrank_eq_card_basis b, Fintype.card_fin]
 
-lemma finrank_frobSub_of_finiteDimensional
+lemma q11
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     (K : Type*) [Field K] [Algebra k⸨X⸩ K] [FiniteDimensional k⸨X⸩ K] [CharP K p] :
-    Module.finrank (frobSub K p) K = p := by
-  have : CharP k⸨X⸩ p := laurentSeries_charP k p
+    finrank (q7 K p) K = p := by
+  have : CharP k⸨X⸩ p := q4 k p
   let E := k⸨X⸩
-  let Ep := frobSub E p
-  let Kp := frobSub K p
+  let Ep := q7 E p
+  let Kp := q7 K p
   let fp : Ep →+* Kp :=
     { toFun := fun x => ⟨algebraMap E K x.1, by
-        obtain ⟨y, hy⟩ := (mem_frobSub_iff p x.1).mp x.2
-        exact (mem_frobSub_iff p _).mpr ⟨algebraMap E K y, by rw [← map_pow, hy]⟩⟩
+        obtain ⟨y, hy⟩ := (q8 p x.1).mp x.2
+        exact (q8 p _).mpr ⟨algebraMap E K y, by rw [← map_pow, hy]⟩⟩
       map_one' := Subtype.ext (map_one _)
       map_mul' := fun x y => Subtype.ext (map_mul _ _ _)
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun x y => Subtype.ext (map_add _ _ _) }
   let : Algebra Ep Kp := fp.toAlgebra
   have : IsScalarTower Ep Kp K := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  let b := Module.Basis.ofVectorSpace E K
+  let b := Basis.ofVectorSpace E K
   let eE : E ≃+* Ep :=
-    { toFun := fun x => ⟨x ^ p, (mem_frobSub_iff p _).mpr ⟨x, rfl⟩⟩
-      invFun := fun x => Classical.choose ((mem_frobSub_iff p x.1).mp x.2)
+    { toFun := fun x => ⟨x ^ p, (q8 p _).mpr ⟨x, rfl⟩⟩
+      invFun := fun x => Classical.choose ((q8 p x.1).mp x.2)
       left_inv := fun x =>
-        frob_inj_of_charP p (Classical.choose_spec ((mem_frobSub_iff p (x ^ p)).mp ⟨x, rfl⟩))
-      right_inv := fun x => Subtype.ext (Classical.choose_spec ((mem_frobSub_iff p x.1).mp x.2))
+        q9 p (Classical.choose_spec ((q8 p (x ^ p)).mp ⟨x, rfl⟩))
+      right_inv := fun x => Subtype.ext (Classical.choose_spec ((q8 p x.1).mp x.2))
       map_mul' := fun x y => Subtype.ext (mul_pow x y p)
       map_add' := fun x y => Subtype.ext (add_pow_char x y p) }
   let eK : K ≃+* Kp :=
-    { toFun := fun x => ⟨x ^ p, (mem_frobSub_iff p _).mpr ⟨x, rfl⟩⟩
-      invFun := fun x => Classical.choose ((mem_frobSub_iff p x.1).mp x.2)
+    { toFun := fun x => ⟨x ^ p, (q8 p _).mpr ⟨x, rfl⟩⟩
+      invFun := fun x => Classical.choose ((q8 p x.1).mp x.2)
       left_inv := fun x =>
-        frob_inj_of_charP p (Classical.choose_spec ((mem_frobSub_iff p (x ^ p)).mp ⟨x, rfl⟩))
-      right_inv := fun x => Subtype.ext (Classical.choose_spec ((mem_frobSub_iff p x.1).mp x.2))
+        q9 p (Classical.choose_spec ((q8 p (x ^ p)).mp ⟨x, rfl⟩))
+      right_inv := fun x => Subtype.ext (Classical.choose_spec ((q8 p x.1).mp x.2))
       map_mul' := fun x y => Subtype.ext (mul_pow x y p)
       map_add' := fun x y => Subtype.ext (add_pow_char x y p) }
   have he_compat : ∀ (c : E) (x : K), eK (c • x) = eE c • eK x := by
@@ -512,7 +517,7 @@ lemma finrank_frobSub_of_finiteDimensional
     apply Subtype.ext
     change (c • x) ^ p = algebraMap E K (c ^ p) * x ^ p
     rw [Algebra.smul_def, mul_pow, map_pow]
-  let v : Module.Basis.ofVectorSpaceIndex E K → Kp := fun i => eK (b i)
+  let v : Basis.ofVectorSpaceIndex E K → Kp := fun i => eK (b i)
   have hli : LinearIndependent Ep v := by
     rw [linearIndependent_iff']
     intro s c hc i hi
@@ -542,20 +547,20 @@ lemma finrank_frobSub_of_finiteDimensional
     | smul c a _ ha =>
       rw [he_compat]
       exact Submodule.smul_mem _ (eE c) ha
-  let bK : Module.Basis (Module.Basis.ofVectorSpaceIndex E K) Ep Kp := Module.Basis.mk hli hsp
-  have hfin_Kp : Module.finrank Ep Kp = Module.finrank E K := by
-    rw [Module.finrank_eq_card_basis bK, Module.finrank_eq_card_basis b]
-  have h_mul1 := Module.finrank_mul_finrank Ep E K
-  have h_mul2 := Module.finrank_mul_finrank Ep Kp K
-  have h_eq : Module.finrank Ep E * Module.finrank E K =
-      Module.finrank Ep Kp * Module.finrank Kp K := h_mul1.trans h_mul2.symm
-  rw [finrank_frobSub_laurentSeries k p, hfin_Kp, mul_comm p] at h_eq
-  exact (Nat.mul_left_cancel Module.finrank_pos h_eq).symm
+  let bK : Basis (Basis.ofVectorSpaceIndex E K) Ep Kp := Basis.mk hli hsp
+  have hfin_Kp : finrank Ep Kp = finrank E K := by
+    rw [finrank_eq_card_basis bK, finrank_eq_card_basis b]
+  have h_mul1 := finrank_mul_finrank Ep E K
+  have h_mul2 := finrank_mul_finrank Ep Kp K
+  have h_eq : finrank Ep E * finrank E K =
+      finrank Ep Kp * finrank Kp K := h_mul1.trans h_mul2.symm
+  rw [q10 k p, hfin_Kp, mul_comm p] at h_eq
+  exact (Nat.mul_left_cancel finrank_pos h_eq).symm
 
-lemma finrank_adjoin_pth_root
+lemma q12
     (K L : Type*) [Field K] [Field L] [Algebra K L] (p : ℕ) [hp : Fact p.Prime] [CharP L p]
     {y : L} (hy_not : y ∉ (algebraMap K L).range) (hy_pow : y ^ p ∈ (algebraMap K L).range) :
-    Module.finrank K K⟮y⟯ = p := by
+    finrank K K⟮y⟯ = p := by
   have : CharP K p := (algebraMap K L).charP (algebraMap K L).injective p
   obtain ⟨a, ha⟩ := hy_pow
   let f : K[X] := X ^ p - C a
@@ -622,19 +627,19 @@ lemma finrank_adjoin_pth_root
     (map_ne_zero (algebraMap K L)).mpr hd0
   field_simp
 
-private lemma frobSub_eq_of_finrank_eq
+private lemma q13
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     (K' : Type*) [Field K'] [Algebra k⸨X⸩ K'] [FiniteDimensional k⸨X⸩ K'] [CharP K' p]
-    (Kf : Subfield K') (h_frob_le_Kf : frobSub K' p ≤ Kf) (hfin_K_K' : Module.finrank Kf K' = p) :
-    frobSub K' p = Kf := by
-  have hfin_K'_frob : Module.finrank (frobSub K' p) K' = p :=
-    finrank_frobSub_of_finiteDimensional k p K'
-  let : Algebra (frobSub K' p) Kf := (Subfield.inclusion h_frob_le_Kf).toAlgebra
-  have : IsScalarTower (frobSub K' p) Kf K' :=
+    (Kf : Subfield K') (h_frob_le_Kf : q7 K' p ≤ Kf) (hfin_K_K' : finrank Kf K' = p) :
+    q7 K' p = Kf := by
+  have hfin_K'_frob : finrank (q7 K' p) K' = p :=
+    q11 k p K'
+  let : Algebra (q7 K' p) Kf := (Subfield.inclusion h_frob_le_Kf).toAlgebra
+  have : IsScalarTower (q7 K' p) Kf K' :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have h_mul := Module.finrank_mul_finrank (frobSub K' p) Kf K'
+  have h_mul := finrank_mul_finrank (q7 K' p) Kf K'
   rw [hfin_K'_frob, hfin_K_K'] at h_mul
-  have hfin_frob_Kf : Module.finrank (frobSub K' p) Kf = 1 :=
+  have hfin_frob_Kf : finrank (q7 K' p) Kf = 1 :=
     Nat.eq_of_mul_eq_mul_right hp.out.pos (h_mul.trans (one_mul p).symm)
   apply le_antisymm h_frob_le_Kf
   intro z hz
@@ -647,27 +652,27 @@ private lemma frobSub_eq_of_finrank_eq
   obtain ⟨d, hd⟩ := hv ⟨z, hz⟩
   have hzv : (⟨z, hz⟩ : Kf) = (d * c⁻¹) • (1 : Kf) := by
     rw [← hc, smul_smul, mul_assoc, inv_mul_cancel₀ hc0, mul_one, ← hd]
-  change (⟨z, hz⟩ : Kf) = algebraMap (frobSub K' p) Kf (d * c⁻¹) * 1 at hzv
+  change (⟨z, hz⟩ : Kf) = algebraMap (q7 K' p) Kf (d * c⁻¹) * 1 at hzv
   rw [mul_one] at hzv
-  have hzv' : z = ((d * c⁻¹ : frobSub K' p) : K') := congrArg Subtype.val hzv
+  have hzv' : z = ((d * c⁻¹ : q7 K' p) : K') := congrArg Subtype.val hzv
   exact hzv'.symm ▸ (d * c⁻¹).2
 
-lemma purely_inseparable_tower_aux
+lemma q14
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     (L : Type*) [Field L] [Algebra k⸨X⸩ L] [FiniteDimensional k⸨X⸩ L]
     (n : ℕ) :
-    haveI : CharP k⸨X⸩ p := laurentSeries_charP k p
+    haveI : CharP k⸨X⸩ p := q4 k p
     ∀ (K : IntermediateField k⸨X⸩ L) (e : ℕ) (u : L) (hu_mem : u ∈ K),
-      Module.finrank K L ≤ n →
+      finrank K L ≤ n →
       IsPurelyInseparable K L →
-      u ^ (p ^ e) = algebraMap k⸨X⸩ L (HahnSeries.single 1 1) →
+      u ^ (p ^ e) = algebraMap k⸨X⸩ L (hsn 1 1) →
       K = separableClosure k⸨X⸩ L ⊔ k⸨X⸩⟮u⟯ →
       (∀ z : K,
         haveI : CharP K p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K).injective p
-        z ∈ Subfield.closure ((frobSub K p : Set K) ∪ {(⟨u, hu_mem⟩ : K)})) →
-      ∃ (e' : ℕ) (u' : L), u' ^ (p ^ e') = algebraMap k⸨X⸩ L (HahnSeries.single 1 1) ∧
+        z ∈ Subfield.closure ((q7 K p : Set K) ∪ {(⟨u, hu_mem⟩ : K)})) →
+      ∃ (e' : ℕ) (u' : L), u' ^ (p ^ e') = algebraMap k⸨X⸩ L (hsn 1 1) ∧
         Algebra.IsSeparable k⸨X⸩⟮u'⟯ L := by
-  have : CharP k⸨X⸩ p := laurentSeries_charP k p
+  have : CharP k⸨X⸩ p := q4 k p
   have : CharP L p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ L).injective p
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -726,14 +731,14 @@ lemma purely_inseparable_tower_aux
         rw [← hc]
         exact c.2
       have hy_pow_range : y ^ p ∈ (algebraMap K L).range := ⟨⟨y ^ p, hy_pow⟩, rfl⟩
-      have hfin_KKy : Module.finrank K K⟮y⟯ = p :=
-        finrank_adjoin_pth_root K L p hy_not_range hy_pow_range
+      have hfin_KKy : finrank K K⟮y⟯ = p :=
+        q12 K L p hy_not_range hy_pow_range
       let K' : IntermediateField k⸨X⸩ L := (K⟮y⟯).restrictScalars k⸨X⸩
       have : CharP K p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K).injective p
       have : CharP K' p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K').injective p
       have : FiniteDimensional k⸨X⸩ K := FiniteDimensional.left k⸨X⸩ K L
       have : FiniteDimensional k⸨X⸩ K' := FiniteDimensional.left k⸨X⸩ K' L
-      have hfin_p := finrank_frobSub_of_finiteDimensional k p K
+      have hfin_p := q11 k p K
       have h_frob_le_K : ∀ z : K', (z : L) ^ p ∈ K := by
         intro z
         have hz : (z : L) ∈ (K⟮y⟯ : Set L) := z.2
@@ -758,13 +763,13 @@ lemma purely_inseparable_tower_aux
       have hK_le_K' : K ≤ K' := fun w hw =>
         IntermediateField.algebraMap_mem K⟮y⟯ ⟨w, hw⟩
       let Kf : Subfield K' := (K.toSubfield).comap K'.subtype
-      have h_frob_le_Kf : frobSub K' p ≤ Kf := by
+      have h_frob_le_Kf : q7 K' p ≤ Kf := by
         rintro z ⟨w, hw⟩
         change (z : L) ∈ K
         have : (w : L) ^ p = (z : L) := congrArg (fun t : K' => (t : L)) hw
         rw [← this]
         exact h_frob_le_K w
-      have hfin_K_K' : Module.finrank Kf K' = p := by
+      have hfin_K_K' : finrank Kf K' = p := by
         let e1 : K ≃+* Kf :=
           { toFun := fun w => ⟨⟨w.1, hK_le_K' w.2⟩, w.2⟩
             invFun := fun w => ⟨w.1.1, w.2⟩
@@ -772,7 +777,7 @@ lemma purely_inseparable_tower_aux
             right_inv := fun _ => rfl
             map_mul' := fun _ _ => rfl
             map_add' := fun _ _ => rfl }
-        let bK := Module.Basis.ofVectorSpace K K⟮y⟯
+        let bK := Basis.ofVectorSpace K K⟮y⟯
         let eK' : K⟮y⟯ ≃+ K' :=
           { toFun := fun w => ⟨w.1, w.2⟩
             invFun := fun w => ⟨w.1, w.2⟩
@@ -804,12 +809,12 @@ lemma purely_inseparable_tower_aux
             | add a b _ _ ha hb => exact Submodule.add_mem _ ha hb
             | smul c a _ ha => exact Submodule.smul_mem _ (e1 c) ha
           exact hz_span ⟨z.1, z.2⟩ (by rw [bK.span_eq]; trivial)
-        let b' : Module.Basis (Module.Basis.ofVectorSpaceIndex K K⟮y⟯) Kf K' :=
-          Module.Basis.mk hli' hsp'
-        rw [Module.finrank_eq_card_basis b', ← Module.finrank_eq_card_basis bK, hfin_KKy]
-      have hfrob_eq_Kf : frobSub K' p = Kf :=
-        frobSub_eq_of_finrank_eq k p K' Kf h_frob_le_Kf hfin_K_K'
-      have hu_frob' : (⟨u, hK_le_K' hu_mem⟩ : K') ∈ frobSub K' p := by
+        let b' : Basis (Basis.ofVectorSpaceIndex K K⟮y⟯) Kf K' :=
+          Basis.mk hli' hsp'
+        rw [finrank_eq_card_basis b', ← finrank_eq_card_basis bK, hfin_KKy]
+      have hfrob_eq_Kf : q7 K' p = Kf :=
+        q13 k p K' Kf h_frob_le_Kf hfin_K_K'
+      have hu_frob' : (⟨u, hK_le_K' hu_mem⟩ : K') ∈ q7 K' p := by
         rw [hfrob_eq_Kf]
         exact hu_mem
       have hu_ex : ∃ u'_sub : K', u'_sub ^ p = ⟨u, hK_le_K' hu_mem⟩ := hu_frob'
@@ -819,34 +824,34 @@ lemma purely_inseparable_tower_aux
         congrArg (fun t : K' => (t : L)) (Classical.choose_spec hu_ex)
       have hu'_not_K : u' ∉ K := by
         intro hu'K
-        have hu_frobK : (⟨u, hu_mem⟩ : K) ∈ frobSub K p := by
-          rw [mem_frobSub_iff p]
+        have hu_frobK : (⟨u, hu_mem⟩ : K) ∈ q7 K p := by
+          rw [q8 p]
           exact ⟨⟨u', hu'K⟩, Subtype.ext hu'_pow_p⟩
-        have h_all_frob : ∀ z : K, z ∈ frobSub K p := by
+        have h_all_frob : ∀ z : K, z ∈ q7 K p := by
           intro z
-          have hsub_le : Subfield.closure ((frobSub K p : Set K) ∪ {(⟨u, hu_mem⟩ : K)}) ≤
-              frobSub K p := by
+          have hsub_le : Subfield.closure ((q7 K p : Set K) ∪ {(⟨u, hu_mem⟩ : K)}) ≤
+              q7 K p := by
             rw [Subfield.closure_le]
             rintro w (hw | hw)
             · exact hw
             · rcases Set.mem_singleton_iff.mp hw with rfl
               exact hu_frobK
           exact hsub_le (hK_gen z)
-        have : FiniteDimensional (frobSub K p) K :=
-          Module.finite_of_finrank_pos (by rw [hfin_p]; exact hp.out.pos)
-        let bF := Module.Basis.ofVectorSpace (frobSub K p) K
-        have hcard : 1 < Fintype.card (Module.Basis.ofVectorSpaceIndex (frobSub K p) K) := by
-          rw [← Module.finrank_eq_card_basis bF, hfin_p]
+        have : FiniteDimensional (q7 K p) K :=
+          finite_of_finrank_pos (by rw [hfin_p]; exact hp.out.pos)
+        let bF := Basis.ofVectorSpace (q7 K p) K
+        have hcard : 1 < Fintype.card (Basis.ofVectorSpaceIndex (q7 K p) K) := by
+          rw [← finrank_eq_card_basis bF, hfin_p]
           exact hp.out.one_lt
         obtain ⟨i, j, hij⟩ := Fintype.one_lt_card_iff.mp hcard
-        have hlin : (⟨bF j, h_all_frob (bF j)⟩ : frobSub K p) • bF i +
-            (⟨-(bF i), (frobSub K p).neg_mem (h_all_frob (bF i))⟩ : frobSub K p) • bF j = 0 := by
+        have hlin : (⟨bF j, h_all_frob (bF j)⟩ : q7 K p) • bF i +
+            (⟨-(bF i), (q7 K p).neg_mem (h_all_frob (bF i))⟩ : q7 K p) • bF j = 0 := by
           change bF j * bF i + (-(bF i)) * bF j = 0
           ring
-        have hzero : (⟨bF j, h_all_frob (bF j)⟩ : frobSub K p) = 0 := by
+        have hzero : (⟨bF j, h_all_frob (bF j)⟩ : q7 K p) = 0 := by
           have h := (linearIndependent_iff'.mp bF.linearIndependent) {i, j}
             (fun r => if r = i then ⟨bF j, h_all_frob (bF j)⟩
-              else ⟨-(bF i), (frobSub K p).neg_mem (h_all_frob (bF i))⟩)
+              else ⟨-(bF i), (q7 K p).neg_mem (h_all_frob (bF i))⟩)
             (by rw [Finset.sum_pair hij]; simp [hij.symm, hlin]) i (Finset.mem_insert_self i {j})
           simpa using h
         exact bF.ne_zero j (congrArg Subtype.val hzero)
@@ -859,8 +864,8 @@ lemma purely_inseparable_tower_aux
       have hKu'_le : (K⟮u'⟯ : IntermediateField K L) ≤ K⟮y⟯ :=
         IntermediateField.adjoin_simple_le_iff.mpr hu'_mem_Ky
       have hu'_pow_range : u' ^ p ∈ (algebraMap K L).range := ⟨⟨u, hu_mem⟩, hu'_pow_p.symm⟩
-      have hfin_KKu' : Module.finrank K K⟮u'⟯ = p :=
-        finrank_adjoin_pth_root K L p hu'_not_range hu'_pow_range
+      have hfin_KKu' : finrank K K⟮u'⟯ = p :=
+        q12 K L p hu'_not_range hu'_pow_range
       have hKu'_eq_Ky : (K⟮u'⟯ : IntermediateField K L) = K⟮y⟯ := by
         apply IntermediateField.eq_of_le_of_finrank_le hKu'_le
         rw [hfin_KKu', hfin_KKy]
@@ -869,13 +874,13 @@ lemma purely_inseparable_tower_aux
         rw [← hKu'_eq_Ky, IntermediateField.restrictScalars_adjoin_eq_sup]
       have hu_le_u' : k⸨X⸩⟮u⟯ ≤ k⸨X⸩⟮u'⟯ := by
         rw [IntermediateField.adjoin_simple_le_iff, ← hu'_pow_p]
-        exact pow_mem (IntermediateField.mem_adjoin_simple_self _ u') p
+        exact pow_mem (mas _ u') p
       have hK'_eq_full : K' = separableClosure k⸨X⸩ L ⊔ k⸨X⸩⟮u'⟯ := by
         rw [hK'_eq_sup, hK_eq, sup_assoc, sup_eq_right.mpr hu_le_u']
       have hu'_mem_K' : u' ∈ K' := u'_sub.2
       have hK'_gen : ∀ z : K',
           haveI : CharP K' p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K').injective p
-          z ∈ Subfield.closure ((frobSub K' p : Set K') ∪ {(⟨u', hu'_mem_K'⟩ : K')}) := by
+          z ∈ Subfield.closure ((q7 K' p : Set K') ∪ {(⟨u', hu'_mem_K'⟩ : K')}) := by
         intro z
         have hz_Ky : (z : L) ∈ (K⟮u'⟯ : Set L) := hKu'_eq_Ky ▸ z.2
         have hu'_int : IsIntegral K u' := by
@@ -883,7 +888,7 @@ lemma purely_inseparable_tower_aux
           simp [hu'_pow_p]
         change (z : L) ∈ (K⟮u'⟯.toSubalgebra : Set L) at hz_Ky
         rw [IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hu'_int.isAlgebraic] at hz_Ky
-        let S' : Subfield K' := Subfield.closure ((frobSub K' p : Set K') ∪ {(⟨u', hu'_mem_K'⟩ : K')})
+        let S' : Subfield K' := Subfield.closure ((q7 K' p : Set K') ∪ {(⟨u', hu'_mem_K'⟩ : K')})
         suffices hw₀ : ∀ w ∈ Algebra.adjoin K ({u'} : Set L), ∀ (hw : w ∈ K'), (⟨w, hw⟩ : K') ∈ S' from
           hw₀ z.1 hz_Ky z.2
         intro w hw_adj
@@ -900,12 +905,12 @@ lemma purely_inseparable_tower_aux
         | add a b ha_mem hb_mem ha hb =>
           intro _
           have hsub : Algebra.adjoin K ({u'} : Set L) ≤ K⟮u'⟯.toSubalgebra :=
-            Algebra.adjoin_le (Set.singleton_subset_iff.mpr (IntermediateField.mem_adjoin_simple_self K u'))
+            Algebra.adjoin_le (Set.singleton_subset_iff.mpr (mas K u'))
           exact S'.add_mem (ha (hKu'_le (hsub ha_mem))) (hb (hKu'_le (hsub hb_mem)))
         | mul a b ha_mem hb_mem ha hb =>
           intro _
           have hsub : Algebra.adjoin K ({u'} : Set L) ≤ K⟮u'⟯.toSubalgebra :=
-            Algebra.adjoin_le (Set.singleton_subset_iff.mpr (IntermediateField.mem_adjoin_simple_self K u'))
+            Algebra.adjoin_le (Set.singleton_subset_iff.mpr (mas K u'))
           exact S'.mul_mem (ha (hKu'_le (hsub ha_mem))) (hb (hKu'_le (hsub hb_mem)))
       have hpi' : IsPurelyInseparable K' L := by
         rw [isPurelyInseparable_iff_pow_mem _ p]
@@ -913,10 +918,10 @@ lemma purely_inseparable_tower_aux
         obtain ⟨m', hm'⟩ := (isPurelyInseparable_iff_pow_mem K p).mp hpi w
         refine ⟨m', ⟨(hm'.choose : L), hK_le_K' hm'.choose.2⟩, ?_⟩
         exact hm'.choose_spec
-      have hfin_lt : Module.finrank K' L < Module.finrank K L := by
-        have h_mul' := Module.finrank_mul_finrank K K⟮y⟯ L
-        have hfin_KyL : Module.finrank K' L = Module.finrank K⟮y⟯ L := by
-          let bKy := Module.Basis.ofVectorSpace K⟮y⟯ L
+      have hfin_lt : finrank K' L < finrank K L := by
+        have h_mul' := finrank_mul_finrank K K⟮y⟯ L
+        have hfin_KyL : finrank K' L = finrank K⟮y⟯ L := by
+          let bKy := Basis.ofVectorSpace K⟮y⟯ L
           let e' : K⟮y⟯ ≃+* K' :=
             { toFun := fun w => ⟨w.1, w.2⟩
               invFun := fun w => ⟨w.1, w.2⟩
@@ -941,24 +946,24 @@ lemma purely_inseparable_tower_aux
             | zero => simp
             | add a b _ _ ha hb => exact Submodule.add_mem _ ha hb
             | smul c a _ ha => exact Submodule.smul_mem _ (e' c) ha
-          let b'' : Module.Basis (Module.Basis.ofVectorSpaceIndex K⟮y⟯ L) K' L :=
-            Module.Basis.mk hli'' hsp''
-          rw [Module.finrank_eq_card_basis b'', Module.finrank_eq_card_basis bKy]
+          let b'' : Basis (Basis.ofVectorSpaceIndex K⟮y⟯ L) K' L :=
+            Basis.mk hli'' hsp''
+          rw [finrank_eq_card_basis b'', finrank_eq_card_basis bKy]
         rw [hfin_KyL, hfin_KKy] at *
-        have hpos : 0 < Module.finrank K⟮y⟯ L := Module.finrank_pos
+        have hpos : 0 < finrank K⟮y⟯ L := finrank_pos
         nlinarith [hp.out.one_lt]
-      have hu'_pow_e : u' ^ (p ^ (e + 1)) = algebraMap k⸨X⸩ L (HahnSeries.single 1 1) := by
+      have hu'_pow_e : u' ^ (p ^ (e + 1)) = algebraMap k⸨X⸩ L (hsn 1 1) := by
         rw [pow_succ', pow_mul, hu'_pow_p, hu_pow]
-      exact ih (Module.finrank K' L) (lt_of_lt_of_le hfin_lt hn) K' (e + 1) u' hu'_mem_K'
+      exact ih (finrank K' L) (lt_of_lt_of_le hfin_lt hn) K' (e + 1) u' hu'_mem_K'
         le_rfl hpi' hu'_pow_e hK'_eq_full hK'_gen
 
-lemma purely_inseparable_tower_of_k_laurentSeries
+lemma q15
     (k : Type*) [Field k] [IsAlgClosed k] (p : ℕ) [hp : Fact p.Prime] [CharP k p]
     (L : Type*) [Field L] [Algebra k⸨X⸩ L] [FiniteDimensional k⸨X⸩ L] :
-    ∃ (e : ℕ) (u : L), u ^ (p ^ e) = algebraMap k⸨X⸩ L (HahnSeries.single 1 1) ∧
+    ∃ (e : ℕ) (u : L), u ^ (p ^ e) = algebraMap k⸨X⸩ L (hsn 1 1) ∧
       Algebra.IsSeparable k⸨X⸩⟮u⟯ L := by
-  have : CharP k⸨X⸩ p := laurentSeries_charP k p
-  let t : k⸨X⸩ := HahnSeries.single 1 1
+  have : CharP k⸨X⸩ p := q4 k p
+  let t : k⸨X⸩ := hsn 1 1
   let K0 : IntermediateField k⸨X⸩ L := separableClosure k⸨X⸩ L
   let u0 : L := algebraMap k⸨X⸩ L t
   have hu0_mem : u0 ∈ K0 := K0.algebraMap_mem t
@@ -969,21 +974,21 @@ lemma purely_inseparable_tower_of_k_laurentSeries
     rw [hbot, sup_bot_eq]
   have hK0_gen : ∀ z : K0,
       haveI : CharP K0 p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K0).injective p
-      z ∈ Subfield.closure ((frobSub K0 p : Set K0) ∪ {(⟨u0, hu0_mem⟩ : K0)}) := by
+      z ∈ Subfield.closure ((q7 K0 p : Set K0) ∪ {(⟨u0, hu0_mem⟩ : K0)}) := by
     have : CharP K0 p := charP_of_injective_algebraMap (algebraMap k⸨X⸩ K0).injective p
-    let S0 : Subfield K0 := Subfield.closure ((frobSub K0 p : Set K0) ∪ {(⟨u0, hu0_mem⟩ : K0)})
+    let S0 : Subfield K0 := Subfield.closure ((q7 K0 p : Set K0) ∪ {(⟨u0, hu0_mem⟩ : K0)})
     have hE_le : ∀ x : k⸨X⸩, algebraMap k⸨X⸩ K0 x ∈ S0 := by
       intro x
-      obtain ⟨g, hg⟩ := laurentSeries_eq_sum_single_mul_pow_prime k p x
+      obtain ⟨g, hg⟩ := q6 k p x
       rw [hg, map_sum]
       refine S0.sum_mem fun r _ => ?_
-      have hr_pow : HahnSeries.single (r : ℤ) (1 : k) = t ^ (r : ℕ) := by
+      have hr_pow : hsn (r : ℤ) (1 : k) = t ^ (r : ℕ) := by
         simp [t, HahnSeries.single_pow]
       rw [map_mul, hr_pow, map_pow, map_pow]
       refine S0.mul_mem (S0.pow_mem (Subfield.subset_closure (Or.inr rfl)) _) ?_
       refine Subfield.subset_closure (Or.inl ?_)
-      change (algebraMap k⸨X⸩ K0 (g r)) ^ p ∈ frobSub K0 p
-      rw [mem_frobSub_iff p]
+      change (algebraMap k⸨X⸩ K0 (g r)) ^ p ∈ q7 K0 p
+      rw [q8 p]
       exact ⟨algebraMap k⸨X⸩ K0 (g r), rfl⟩
     let M0 : IntermediateField k⸨X⸩ K0 :=
       { __ := S0
@@ -994,16 +999,16 @@ lemma purely_inseparable_tower_of_k_laurentSeries
     have : IsPurelyInseparable M0 K0 := by
       rw [isPurelyInseparable_iff_pow_mem _ p]
       intro z
-      refine ⟨1, ⟨z ^ p, Subfield.subset_closure (Or.inl ((mem_frobSub_iff p _).mpr ⟨z, rfl⟩))⟩, ?_⟩
+      refine ⟨1, ⟨z ^ p, Subfield.subset_closure (Or.inl ((q8 p _).mpr ⟨z, rfl⟩))⟩, ?_⟩
       simp
     intro z
     obtain ⟨w, hw⟩ := IsPurelyInseparable.surjective_algebraMap_of_isSeparable M0 K0 z
     rw [← hw]
     exact w.2
-  exact purely_inseparable_tower_aux k p L (Module.finrank K0 L) K0 0 u0 hu0_mem le_rfl
+  exact q14 k p L (finrank K0 L) K0 0 u0 hu0_mem le_rfl
     (separableClosure.isPurelyInseparable k⸨X⸩ L) hu0_pow hK0_eq hK0_gen
 
-private lemma moduleTopology_eq_of_tower
+private lemma q16
     (E F L : Type) [NontriviallyNormedField E] [CompleteSpace E]
     [NontriviallyNormedField F] [CompleteSpace F] [IsUltrametricDist F] [NormedAlgebra E F]
     [Field L] [Algebra E L] [Algebra F L] [IsScalarTower E F L]
@@ -1012,7 +1017,7 @@ private lemma moduleTopology_eq_of_tower
   let : NormedField L := spectralNorm.normedField F L
   let : NormedAlgebra F L := spectralNorm.normedAlgebra F L
   have h1 : (inferInstance : TopologicalSpace L) = moduleTopology F L :=
-    isModuleTopology_of_normedAlgebra F L
+    q0 F L
   have hcont_smul : ContinuousSMul E L := by
     refine ⟨?_⟩
     have hcontEF : Continuous (algebraMap E F) :=
@@ -1037,16 +1042,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_105310.main := by
     let : CharZero L := charZero_of_injective_algebraMap (algebraMap ℚ_[p] L).injective
     have : IsScalarTower ℚ ℚ_[p] L := IsScalarTower.of_algebraMap_eq fun q => by simp
     obtain ⟨β, hβ_int, hβ_top⟩ :=
-      exists_krasner_primitive_integral ℚ_[p] L ℚ (Padic.denseRange_ratCast p)
-    exact dense_adjoin_of_denseRange ℚ_[p] L ℚ (Padic.denseRange_ratCast p) hβ_int hβ_top
+      q1 ℚ_[p] L ℚ (Padic.denseRange_ratCast p)
+    exact q2 ℚ_[p] L ℚ (Padic.denseRange_ratCast p) hβ_int hβ_top
   · intro p hp L _ _ _
     let k := AlgebraicClosure (ZMod p)
     let E := k⸨X⸩
     let : Algebra (RatFunc k) L := Algebra.compHom L (algebraMap (RatFunc k) E)
     have : IsScalarTower (RatFunc k) E L := IsScalarTower.of_algebraMap_eq fun _ => rfl
-    obtain ⟨e, u, hu_pow, hsep⟩ := purely_inseparable_tower_of_k_laurentSeries k p L
+    obtain ⟨e, u, hu_pow, hsep⟩ := q15 k p L
     have hu_intE : IsIntegral E u := by
-      refine ⟨X ^ (p ^ e) - C (HahnSeries.single 1 1),
+      refine ⟨X ^ (p ^ e) - C (hsn 1 1),
         Polynomial.monic_X_pow_sub_C _ (pow_ne_zero e hp.out.ne_zero), ?_⟩
       simp only [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C]
       rw [hu_pow, sub_self]
@@ -1064,8 +1069,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_105310.main := by
       IntermediateField.adjoin.finiteDimensional hu_intE₀
     have hE₀_le : E₀ ≤ F.restrictScalars (RatFunc k) := by
       rw [IntermediateField.adjoin_simple_le_iff]
-      exact IntermediateField.mem_adjoin_simple_self E u
-    obtain ⟨hrank⟩ := laurentSeries_rankOne_nonempty k
+      exact mas E u
+    obtain ⟨hrank⟩ := q3 k
     let : Valuation.RankOne (Valued.v : Valuation E ℤᵐ⁰) := hrank
     let : NontriviallyNormedField E := Valued.toNontriviallyNormedField E ℤᵐ⁰
     have : IsUltrametricDist E := Valued.instIsUltrametricDist E ℤᵐ⁰
@@ -1083,9 +1088,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_105310.main := by
       simp only [Set.mem_univ, iff_true]
       let C : Subring F := (algebraMap E₀ F).fieldRange.toSubring.topologicalClosure
       change x ∈ C
-      have hu_F : (⟨u, IntermediateField.mem_adjoin_simple_self E u⟩ : F) ∈ C := by
+      have hu_F : (⟨u, mas E u⟩ : F) ∈ C := by
         apply Subring.le_topologicalClosure
-        refine ⟨⟨u, IntermediateField.mem_adjoin_simple_self (RatFunc k) u⟩, rfl⟩
+        refine ⟨⟨u, mas (RatFunc k) u⟩, rfl⟩
       have hE_F : ∀ c : E, algebraMap E F c ∈ C := by
         intro c
         have hc : c ∈ closure (Set.range (algebraMap (RatFunc k) E)) :=
@@ -1117,19 +1122,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_105310.main := by
       | add a b ha_mem hb_mem ha hb =>
         intro _
         have hsub : Algebra.adjoin E ({u} : Set L) ≤ E⟮u⟯.toSubalgebra :=
-          Algebra.adjoin_le (Set.singleton_subset_iff.mpr (IntermediateField.mem_adjoin_simple_self E u))
+          Algebra.adjoin_le (Set.singleton_subset_iff.mpr (mas E u))
         exact C.add_mem (ha (hsub ha_mem)) (hb (hsub hb_mem))
       | mul a b ha_mem hb_mem ha hb =>
         intro _
         have hsub : Algebra.adjoin E ({u} : Set L) ≤ E⟮u⟯.toSubalgebra :=
-          Algebra.adjoin_le (Set.singleton_subset_iff.mpr (IntermediateField.mem_adjoin_simple_self E u))
+          Algebra.adjoin_le (Set.singleton_subset_iff.mpr (mas E u))
         exact C.mul_mem (ha (hsub ha_mem)) (hb (hsub hb_mem))
-    obtain ⟨β, hβ_int, hβ_top⟩ := exists_krasner_primitive_integral F L E₀ hd
-    obtain ⟨K', hK'_fin, hK'_dense⟩ := dense_adjoin_of_denseRange F L E₀ hd hβ_int hβ_top
+    obtain ⟨β, hβ_int, hβ_top⟩ := q1 F L E₀ hd
+    obtain ⟨K', hK'_fin, hK'_dense⟩ := q2 F L E₀ hd hβ_int hβ_top
     let K : IntermediateField (RatFunc k) L := K'.restrictScalars (RatFunc k)
     refine ⟨K, FiniteDimensional.trans (RatFunc k) E₀ K', ?_⟩
     have htop_eq : moduleTopology F L = moduleTopology E L :=
-      moduleTopology_eq_of_tower E F L
+      q16 E F L
     change @Dense L (moduleTopology E L) (K : Set L)
     rw [← htop_eq]
     exact hK'_dense
