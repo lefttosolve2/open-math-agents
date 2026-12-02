@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R1_H2_R2_H1_R3
 
--- Adapted from the accepted proof of Erdos1052.erdos_1052.R1.H2.R3.H2.R2.H2.
+-- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R2.H2.R2.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R2.H2.R2
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- For p = 2 mod 3 and odd e, p + 1 divides p^e + 1 and 3 divides p + 1, so 3 to the number of such p divides the product; comparing 3-adic valuations gives the bound.
+
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R1_H2_R2_H1_R3.H2 := by
   intro P e
   refine (Nat.prime_three.pow_dvd_iff_le_factorization (by positivity)).1 ?_

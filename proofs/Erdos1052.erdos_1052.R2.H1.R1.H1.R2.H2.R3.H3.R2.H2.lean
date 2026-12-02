@@ -1,8 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R3_H3_R2
 import Mathlib
 
--- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R3.H3.R2.H2
+-- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H1.R2.H3.R2.H2
 -- Credit: @dogaozden
+
+open Finset
+open scoped BigOperators
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H2_R3_H3_R2.H2 := by
   intro p e hp hp2 h4 he

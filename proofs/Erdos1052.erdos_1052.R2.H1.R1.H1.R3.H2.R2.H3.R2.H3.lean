@@ -1,6 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R2
+import Mathlib
 
--- Copied from the accepted proof of step Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R3.H1.R2.H3.
+-- Step Erdos1052.erdos_1052.R2.H1.R1.H1.R1.H1.R2.H3.R2.H3
+-- Credit: @dogaozden
+
+open Finset
+open scoped BigOperators
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R2.H3 := by
   intro a ha
