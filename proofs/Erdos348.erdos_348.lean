@@ -27,22 +27,22 @@ def total (b : ℕ → ℕ) (k : ℕ) := ∑ i ∈ range k, b i
 def Rep (b : ℕ → ℕ) (k x : ℕ) : Prop :=
   ∃ s ⊆ range k, x = ∑ i ∈ s, b i
 
-theorem total_mono (b : ℕ → ℕ) : Monotone (total b) := by
+theorem q53 (b : ℕ → ℕ) : Monotone (total b) := by
   intro i j hij
   exact sum_le_sum_of_subset_of_nonneg (range_mono hij) (by simp)
 
-theorem rep_mono {b : ℕ → ℕ} {k l x : ℕ} (h : k ≤ l) : Rep b k x → Rep b l x := by
+theorem q44 {b : ℕ → ℕ} {k l x : ℕ} (h : k ≤ l) : Rep b k x → Rep b l x := by
   rintro ⟨s, hs, hx⟩
   exact ⟨s, hs.trans (range_mono h), hx⟩
 
-theorem reflect_rep {b : ℕ → ℕ} {k x : ℕ} (h : Rep b k x) : Rep b k (total b k - x) := by
+theorem q43 {b : ℕ → ℕ} {k x : ℕ} (h : Rep b k x) : Rep b k (total b k - x) := by
   obtain ⟨s, hs, rfl⟩ := h
   refine ⟨range k \ s, sdiff_subset, ?_⟩
   have he := sum_sdiff hs (f := b)
   dsimp [total]
   omega
 
-theorem small_rep {b : ℕ → ℕ} (hb : Monotone b) {k x : ℕ}
+theorem q50 {b : ℕ → ℕ} (hb : Monotone b) {k x : ℕ}
     (hx : x < b k) (h : x ∈ subseqSums' b) : Rep b k x := by
   obtain ⟨s, hs⟩ := h
   refine ⟨s, ?_, hs⟩
@@ -54,7 +54,7 @@ theorem small_rep {b : ℕ → ℕ} (hb : Monotone b) {k x : ℕ}
   omega
 
 /-- A missing central integer lies less than T below a strictly earlier prefix total. -/
-theorem locate {b : ℕ → ℕ} (hb : Monotone b) {T N x : ℕ} (hT : 0 < T)
+theorem q35 {b : ℕ → ℕ} (hb : Monotone b) {T N x : ℕ} (hT : 0 < T)
     (hglobal : ∀ y, T ≤ y → y ∈ subseqSums' b) (hx : T ≤ x)
     (hhi : x + T ≤ total b N) (miss : ¬ Rep b N x) :
     ∃ j < N, x ≤ total b j ∧ total b j < x + T := by
@@ -73,13 +73,13 @@ theorem locate {b : ℕ → ℕ} (hb : Monotone b) {T N x : ℕ} (hT : 0 < T)
   let y := total b (j+1) - x
   have hy : T ≤ y := by dsimp [y]; omega
   have hyb : y < b j := by dsimp [y]; omega
-  have hr := rep_mono (b := b) (Nat.le_succ j) (small_rep hb hyb (hglobal y hy))
-  have hcompl := reflect_rep hr
+  have hr := q44 (b := b) (Nat.le_succ j) (q50 hb hyb (hglobal y hy))
+  have hcompl := q43 hr
   have hval : total b (j+1)-y = x := by dsimp [y]; omega
-  exact miss (rep_mono hN (hval ▸ hcompl))
+  exact miss (q44 hN (hval ▸ hcompl))
 
 /-- All globally represented values below T already have witnesses in one common prefix. -/
-theorem finite_capture (b : ℕ → ℕ) (T : ℕ) :
+theorem q30 (b : ℕ → ℕ) (T : ℕ) :
     ∃ J, ∀ e < T, e ∈ subseqSums' b → Rep b J e := by
   induction T with
   | zero => simp
@@ -91,21 +91,21 @@ theorem finite_capture (b : ℕ → ℕ) (T : ℕ) :
       refine ⟨max J j, ?_⟩
       intro e he hglob
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ he) with h | rfl
-      · exact rep_mono (le_max_left _ _) (hJ _ h hglob)
-      · exact rep_mono (le_max_right _ _) ⟨s,hj,hsum⟩
+      · exact q44 (le_max_left _ _) (hJ _ h hglob)
+      · exact q44 (le_max_right _ _) ⟨s,hj,hsum⟩
     · refine ⟨J, ?_⟩
       intro e he hglob
       have hn : e ≠ T := fun h => ht (h ▸ hglob)
       exact hJ e (by omega) hglob
 
-theorem total_gap (b : ℕ → ℕ) {j l : ℕ} (h : j < l) :
+theorem q52 (b : ℕ → ℕ) {j l : ℕ} (h : j < l) :
     total b j + b j ≤ total b l := by
   calc _ = total b (j+1) := (sum_range_succ _ _).symm
-       _ ≤ _ := total_mono b h
+       _ ≤ _ := q53 b h
 
 /-- Late missing values of bounded spread sit below one common cut. Their reflected
 labels are not even represented globally, since every small represented label was captured. -/
-theorem localize_cluster {b : ℕ → ℕ} (hb : Monotone b) {T J N : ℕ}
+theorem q34 {b : ℕ → ℕ} (hb : Monotone b) {T J N : ℕ}
     (hT : 0 < T) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b)
     (hcap : ∀ e < T, e ∈ subseqSums' b → Rep b J e) (hbJ : 3*T < b J)
     (R : Finset ℕ) (hR : R.Nonempty)
@@ -115,8 +115,8 @@ theorem localize_cluster {b : ℕ → ℕ} (hb : Monotone b) {T J N : ℕ}
       total b j - x ∉ subseqSums' b := by
   have cut (x) (hx : x ∈ R) : ∃ j < N, J < j ∧ x ≤ total b j ∧ total b j < x+T := by
     obtain ⟨hxJ, hTx, hxN⟩ := hlarge x hx
-    obtain ⟨j,hj,hxj,hjt⟩ := locate hb hT hg hTx hxN (hmiss x hx)
-    exact ⟨j,hj,lt_of_not_ge (fun h => (not_le_of_gt hxJ) (hxj.trans (total_mono b h))),hxj,hjt⟩
+    obtain ⟨j,hj,hxj,hjt⟩ := q35 hb hT hg hTx hxN (hmiss x hx)
+    exact ⟨j,hj,lt_of_not_ge (fun h => (not_le_of_gt hxJ) (hxj.trans (q53 b h))),hxj,hjt⟩
   obtain ⟨x,hx⟩ := hR
   obtain ⟨j,hj,hJj,hxj,hjx⟩ := cut x hx
   refine ⟨j,hj,hJj,?_⟩
@@ -124,21 +124,21 @@ theorem localize_cluster {b : ℕ → ℕ} (hb : Monotone b) {T J N : ℕ}
   obtain ⟨l,hl,hJl,hyl,hly⟩ := cut y hy
   have heq : l = j := by
     rcases lt_trichotomy l j with hlt | he | hlt
-    · have gap := total_gap b hlt
+    · have gap := q52 b hlt
       have big := hb hJl.le
       have close := hspread x hx y hy
       omega
     · exact he
-    · have gap := total_gap b hlt
+    · have gap := q52 b hlt
       have big := hb hJj.le
       have close := hspread y hy x hx
       omega
   subst l
   refine ⟨hyl,hly,?_⟩
   intro hrep
-  have hc := reflect_rep (rep_mono hJj.le (hcap _ (by omega) hrep))
+  have hc := q43 (q44 hJj.le (hcap _ (by omega) hrep))
   have he : total b j - (total b j - y) = y := by omega
-  exact hmiss y hy (rep_mono hj.le (he ▸ hc))
+  exact hmiss y hy (q44 hj.le (he ▸ hc))
 
 end OMA.Central348
 
@@ -147,15 +147,15 @@ end OMA.Central348
 namespace OMA.Central348
 open Finset
 
-def Distinct (b : ℕ → ℕ) (j N : ℕ) : Prop := ∃ l, j ≤ l ∧ l < N ∧ b j < b l
+def q2 (b : ℕ → ℕ) (j N : ℕ) : Prop := ∃ l, j ≤ l ∧ l < N ∧ b j < b l
 
-theorem normalize_cut {b : ℕ → ℕ} (hb : Monotone b) {T M j N : ℕ}
+theorem q37 {b : ℕ → ℕ} (hb : Monotone b) {T M j N : ℕ}
     (hTM : T ≤ total b M) (hjN : j < N) (hg : b M < b j)
     (E : Finset ℕ) (hE : ∀ e ∈ E, e < T) (hmiss : ∀ e ∈ E, ¬ Rep b N (total b j-e)) :
     ∃ p N', M < p ∧ p ≤ j ∧ p < N' ∧ (∀ e ∈ E, ¬ Rep b N' (total b p-e)) ∧
-      (Distinct b p N' ↔ Distinct b j N) ∧ (Distinct b p N' ∨ b (p-1) < b p) := by
+      (q2 b p N' ↔ q2 b j N) ∧ (q2 b p N' ∨ b (p-1) < b p) := by
   classical
-  by_cases hd : Distinct b j N
+  by_cases hd : q2 b j N
   · exact ⟨j,N,lt_of_not_ge (fun h => (not_le_of_gt hg) (hb h)),le_rfl,hjN,hmiss,Iff.rfl,Or.inl hd⟩
   let existsValue : ∃ p, b p = b j := ⟨j, rfl⟩
   let p := Nat.find existsValue
@@ -177,7 +177,7 @@ theorem normalize_cut {b : ℕ → ℕ} (hb : Monotone b) {T M j N : ℕ}
       sum_congr rfl fun i hi => const i (mem_Ioc.mp hi).1.le (mem_Ioc.mp hi).2
     rw [co,oc]
     simp
-  have norm : ¬ Distinct b p (p+1) := by
+  have norm : ¬ q2 b p (p+1) := by
     rintro ⟨l,hl,hl',hlt⟩
     have : l = p := by omega
     exact (lt_irrefl _ (this ▸ hlt))
@@ -197,7 +197,7 @@ theorem normalize_cut {b : ℕ → ℕ} (hb : Monotone b) {T M j N : ℕ}
   · rw [sum_union dis, sum_gap]
     have hsum : total b p + ∑ i ∈ Ico p j, b i = total b j := sum_range_add_sum_Ico b hp
     have hte := hE e he
-    have htp := total_mono b hMp.le
+    have htp := q53 b hMp.le
     omega
 
 end OMA.Central348
@@ -208,14 +208,14 @@ of labels of gaps in the subset sums of a nondecreasing sequence. -/
 namespace OMA.Central348
 open Finset Filter
 
-structure GapState (b : ℕ → ℕ) (T j N : ℕ) (E : Finset ℕ) : Prop where
+structure q4 (b : ℕ → ℕ) (T j N : ℕ) (E : Finset ℕ) : Prop where
   cut_lt : j < N
   ne : E.Nonempty
   small : ∀ e ∈ E, e < T
   global_gap : ∀ e ∈ E, e ∉ subseqSums' b
   prefix_gap : ∀ e ∈ E, ¬Rep b N (total b j - e)
 
-theorem add_rep {b : ℕ → ℕ} {j k N x : ℕ} (hjk : j ≤ k) (hkN : k < N)
+theorem q6 {b : ℕ → ℕ} {j k N x : ℕ} (hjk : j ≤ k) (hkN : k < N)
     (hx : Rep b j x) : Rep b N (x + b k) := by
   obtain ⟨s, hs, he⟩ := hx
   have hks : k ∉ s := fun h => (Nat.not_lt.mpr hjk) (mem_range.mp (hs h))
@@ -223,8 +223,8 @@ theorem add_rep {b : ℕ → ℕ} {j k N x : ℕ} (hjk : j ≤ k) (hkN : k < N)
     by rw [sum_insert hks]; omega⟩
 
 /-- The gap to the first strictly larger value is at most every gap label. -/
-theorem jump_le {b : ℕ → ℕ} (hm : Monotone b) {T j N : ℕ} {E : Finset ℕ}
-    (hs : GapState b T j N E) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b) (ha : T ≤ b j)
+theorem q33 {b : ℕ → ℕ} (hm : Monotone b) {T j N : ℕ} {E : Finset ℕ}
+    (hs : q4 b T j N E) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b) (ha : T ≤ b j)
     (l : ℕ) (hstep : ∀ i, j ≤ i → i < l → b i = b j) (e : ℕ) (he : e ∈ E) :
     b l ≤ b j + e := by
   by_contra! hbig
@@ -238,33 +238,33 @@ theorem jump_le {b : ℕ → ℕ} (hm : Monotone b) {T j N : ℕ} {E : Finset �
     have hval := hstep i hji hil
     have hsum := sum_erase_add s b hi
     exact hs.global_gap e he ⟨s.erase i, by omega⟩
-  have hr := add_rep (b := b) (j := j) le_rfl hs.cut_lt (reflect_rep (show Rep b j (b j+e) from ⟨s,hsub,hx⟩))
+  have hr := q6 (b := b) (j := j) le_rfl hs.cut_lt (q43 (show Rep b j (b j+e) from ⟨s,hsub,hx⟩))
   have hh : (∑ i ∈ s, b i) ≤ total b j := sum_le_sum_of_subset hsub
   exact hs.prefix_gap e he (by convert hr using 1; omega)
 
-noncomputable def gapScore (b : ℕ → ℕ) (T j N : ℕ) (E : Finset ℕ) : ℕ := by
+noncomputable def q31 (b : ℕ → ℕ) (T j N : ℕ) (E : Finset ℕ) : ℕ := by
   classical
-  exact (T+1)*E.card + if Distinct b j N then T else E.sup id
+  exact (T+1)*E.card + if q2 b j N then T else E.sup id
 
-theorem score_bound {b : ℕ → ℕ} {T j N : ℕ} {E : Finset ℕ}
-    (hs : GapState b T j N E) : gapScore b T j N E ≤ (T+1)*T + T := by
+theorem q48 {b : ℕ → ℕ} {T j N : ℕ} {E : Finset ℕ}
+    (hs : q4 b T j N E) : q31 b T j N E ≤ (T+1)*T + T := by
   classical
   have hcard : E.card ≤ T := (card_le_card (show E ⊆ range T from fun i hi =>
     mem_range.mpr (hs.small i hi))).trans_eq (card_range T)
   have hm := Nat.mul_le_mul_left (T+1) hcard
   have hsup : E.sup id ≤ T := Finset.sup_le fun i hi => (hs.small i hi).le
-  simp only [gapScore]
+  simp only [q31]
   split <;> omega
 
 /-- Pull a cluster back across either of two available terms (possibly equal).
 The two maps give the new labels and track their exact changes. -/
-theorem pull_cluster {b : ℕ → ℕ} (hm : Monotone b) {T M j N k : ℕ} {E : Finset ℕ}
+theorem q42 {b : ℕ → ℕ} (hm : Monotone b) {T M j N k : ℕ} {E : Finset ℕ}
     (hT : 0 < T) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b)
     (hcap : ∀ e < T, e ∈ subseqSums' b → Rep b M e) (hbM : 3*T < b M)
-    (hs : GapState b T j N E) (hjk : j ≤ k) (hkN : k < N)
+    (hs : q4 b T j N E) (hjk : j ≤ k) (hkN : k < N)
     (hbjk : b k ≤ b j+T) (ha : T ≤ b j)
     (hspace : b j + (total b M + 4*T + 1) ≤ total b j) :
-    ∃ (l : ℕ) (F : Finset ℕ) (f g : ℕ → ℕ), M < l ∧ GapState b T l j F ∧
+    ∃ (l : ℕ) (F : Finset ℕ) (f g : ℕ → ℕ), M < l ∧ q4 b T l j F ∧
       (∀ e ∈ E, f e ∈ F ∧ f e + total b j = total b l + b j + e) ∧
       (∀ e ∈ E, g e ∈ F ∧ g e + total b j = total b l + b k + e) := by
   classical
@@ -293,7 +293,7 @@ theorem pull_cluster {b : ℕ → ℕ} (hm : Monotone b) {T M j N k : ℕ} {E : 
     have := hs.small e he
     have hidx : j ≤ r ∧ r < N := by rcases hr with h | h <;> omega
     intro hrep
-    have hh := add_rep hidx.1 hidx.2 hrep
+    have hh := q6 hidx.1 hidx.2 hrep
     apply hs.prefix_gap e he
     convert hh using 1
     dsimp [u]
@@ -301,13 +301,13 @@ theorem pull_cluster {b : ℕ → ℕ} (hm : Monotone b) {T M j N k : ℕ} {E : 
   have hR : R.Nonempty := by
     obtain ⟨e, he⟩ := hs.ne
     exact ⟨u j e, mem_union_left _ (mem_image_of_mem _ he)⟩
-  obtain ⟨l, hlj, hMl, hloc⟩ := localize_cluster hm hT hg hcap hbM R hR
+  obtain ⟨l, hlj, hMl, hloc⟩ := q34 hm hT hg hcap hbM R hR
     (fun x hx => by have := hbnds hx; omega)
     (fun _ => hgap)
     (fun x hx y hy => by have := hbnds hx; have := hbnds hy; omega)
   let reflect (x : ℕ) := total b l - x
   let F := R.image reflect
-  have hF : GapState b T l j F := by
+  have hF : q4 b T l j F := by
     refine ⟨hlj, hR.image _, ?_, ?_, ?_⟩
     · intro v hv
       obtain ⟨x, hx, rfl⟩ := mem_image.mp hv
@@ -344,15 +344,15 @@ end OMA.Central348
 namespace OMA.Central348
 open Finset
 
-theorem score_after_pull {b : ℕ → ℕ} (hm : Monotone b) {T j N l k : ℕ}
+theorem q47 {b : ℕ → ℕ} (hm : Monotone b) {T j N l k : ℕ}
     {E F : Finset ℕ} {f g : ℕ → ℕ}
     (hg : ∀ y, T ≤ y → y ∈ subseqSums' b)
-    (hs : GapState b T j N E) (hF : GapState b T l j F) (hbl : T < b l)
-    (hk : Distinct b j N → b j < b k)
-    (hnorm : Distinct b j N ∨ b (j-1) < b j)
+    (hs : q4 b T j N E) (hF : q4 b T l j F) (hbl : T < b l)
+    (hk : q2 b j N → b j < b k)
+    (hnorm : q2 b j N ∨ b (j-1) < b j)
     (hf : ∀ e ∈ E, f e ∈ F ∧ f e + total b j = total b l + b j + e)
     (hgmap : ∀ e ∈ E, g e ∈ F ∧ g e + total b j = total b l + b k + e) :
-    gapScore b T j N E < gapScore b T l j F := by
+    q31 b T j N E < q31 b T l j F := by
   classical
   have inj : Set.InjOn f E := by
     intro x hx y hy h
@@ -368,7 +368,7 @@ theorem score_after_pull {b : ℕ → ℕ} (hm : Monotone b) {T j N l k : ℕ}
   have hsmall := hs.small m hmE
   have hmF := (hf m hmE).1
   have hmaxF : f m ≤ F.sup id := le_sup (f := id) hmF
-  by_cases hD : Distinct b j N
+  by_cases hD : q2 b j N
   · have hnew : g m ∉ E.image f := by
       intro hh
       obtain ⟨e,he,heq⟩ := mem_image.mp hh
@@ -383,22 +383,22 @@ theorem score_after_pull {b : ℕ → ℕ} (hm : Monotone b) {T j N l k : ℕ}
           mem_erase.mpr ⟨fun h => hnew (h ▸ he), sub he⟩⟩)
     have hstep := Nat.mul_le_mul_left (T+1) (show E.card + 1 ≤ F.card by omega)
     rw [Nat.mul_add, Nat.mul_one] at hstep
-    simp only [gapScore, if_pos hD]
+    simp only [q31, if_pos hD]
     split <;> omega
   · have hbefore := hnorm.resolve_left hD
-    by_cases distinct' : Distinct b l j
-    · simp only [gapScore, if_neg hD, if_pos distinct', hmMax]
+    by_cases distinct' : q2 b l j
+    · simp only [q31, if_neg hD, if_pos distinct', hmMax]
       omega
     · have hconstant (i : ℕ) (hli : l ≤ i) (hij : i < j) : b i = b l := by
         apply le_antisymm _ (hm hli)
         exact le_of_not_gt fun h => distinct' ⟨i,hli,hij,h⟩
-      have jump := jump_le hm hF hg hbl.le j hconstant (f m) hmF
+      have jump := q33 hm hF hg hbl.le j hconstant (f m) hmF
       have label := (hf m hmE).2
       have hcut := hF.cut_lt
       have hj : j = l+1 := by
         by_contra h
-        have hfirst := total_gap b (Nat.lt_succ_self l)
-        have hsecond := total_gap b (show l+1 < j by omega)
+        have hfirst := q52 b (Nat.lt_succ_self l)
+        have hsecond := q52 b (show l+1 < j by omega)
         have hmono := hm (Nat.le_succ l)
         change total b l + b l ≤ total b (l+1) at hfirst
         change b l ≤ b (l+1) at hmono
@@ -407,7 +407,7 @@ theorem score_after_pull {b : ℕ → ℕ} (hm : Monotone b) {T j N l k : ℕ}
       rw [hp] at hbefore
       have hsum : total b j = total b l + b l := by
         rw [hj]; exact sum_range_succ _ _
-      simp only [gapScore, if_neg hD, if_neg distinct',hmMax]
+      simp only [q31, if_neg hD, if_neg distinct',hmMax]
       omega
 
 end OMA.Central348
@@ -418,7 +418,7 @@ a bounded integer. We work with arbitrarily large cut indices directly. -/
 namespace OMA.Central348
 open Finset Filter
 
-private theorem lower_total (b : ℕ → ℕ) (hp : ∀ i, 0 < b i) (k : ℕ) :
+private theorem q36 (b : ℕ → ℕ) (hp : ∀ i, 0 < b i) (k : ℕ) :
     k ≤ total b k := by
   induction k with
   | zero => omega
@@ -427,19 +427,19 @@ private theorem lower_total (b : ℕ → ℕ) (hp : ∀ i, 0 < b i) (k : ℕ) :
     have ht : total b (k+1) = total b k + b k := sum_range_succ ..
     omega
 
-private theorem capture_far {b : ℕ → ℕ} (hm : Monotone b) (hu : ∀ C, ∃ i, C ≤ b i)
+private theorem q10 {b : ℕ → ℕ} (hm : Monotone b) (hu : ∀ C, ∃ i, C ≤ b i)
     (T M : ℕ) : ∃ J, b M < b J ∧ 3*T < b J ∧
       ∀ e < T, e ∈ subseqSums' b → Rep b J e := by
-  obtain ⟨L, hL⟩ := finite_capture b T
+  obtain ⟨L, hL⟩ := q30 b T
   obtain ⟨i, hi⟩ := hu (max (b M) (3*T)+1)
   have hij := hm (le_max_left i L)
-  exact ⟨max i L, by omega, by omega, fun e he hh => rep_mono (le_max_right _ _) (hL e he hh)⟩
+  exact ⟨max i L, by omega, by omega, fun e he hh => q44 (le_max_right _ _) (hL e he hh)⟩
 
-private theorem choose_available {b : ℕ → ℕ} (hm : Monotone b) {T j N : ℕ} {E : Finset ℕ}
-    (hs : GapState b T j N E) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b) (ha : T ≤ b j) :
-    ∃ k, j ≤ k ∧ k < N ∧ b k ≤ b j + T ∧ (Distinct b j N → b j < b k) := by
+private theorem q13 {b : ℕ → ℕ} (hm : Monotone b) {T j N : ℕ} {E : Finset ℕ}
+    (hs : q4 b T j N E) (hg : ∀ y, T ≤ y → y ∈ subseqSums' b) (ha : T ≤ b j) :
+    ∃ k, j ≤ k ∧ k < N ∧ b k ≤ b j + T ∧ (q2 b j N → b j < b k) := by
   classical
-  by_cases hd : Distinct b j N
+  by_cases hd : q2 b j N
   · let h : ∃ k, j ≤ k ∧ k < N ∧ b j < b k := hd
     obtain ⟨hjk, hkN, hv⟩ := Nat.find_spec h
     have hp : ∀ i, j ≤ i → i < Nat.find h → b i = b j := by
@@ -448,77 +448,77 @@ private theorem choose_available {b : ℕ → ℕ} (hm : Monotone b) {T j N : �
       by_contra! hr
       exact (not_le_of_gt hik) (Nat.find_min' h ⟨hji, by omega, hr⟩)
     obtain ⟨e, he⟩ := hs.ne
-    have := jump_le hm hs hg ha _ hp e he
+    have := q33 hm hs hg ha _ hp e he
     have := hs.small e he
     exact ⟨Nat.find h, hjk, hkN, by omega, fun _ => hv⟩
   · exact ⟨j, le_rfl, hs.cut_lt, by omega, fun h => (hd h).elim⟩
 
-private theorem normalized_after {b : ℕ → ℕ} (hm : Monotone b) {T M j N : ℕ} {E : Finset ℕ}
-    (hTM : T ≤ total b M) (hb : b M < b j) (hs : GapState b T j N E) :
-    ∃ p N', M < p ∧ GapState b T p N' E ∧
-      (Distinct b p N' ∨ b (p-1) < b p) ∧ gapScore b T p N' E = gapScore b T j N E := by
+private theorem q38 {b : ℕ → ℕ} (hm : Monotone b) {T M j N : ℕ} {E : Finset ℕ}
+    (hTM : T ≤ total b M) (hb : b M < b j) (hs : q4 b T j N E) :
+    ∃ p N', M < p ∧ q4 b T p N' E ∧
+      (q2 b p N' ∨ b (p-1) < b p) ∧ q31 b T p N' E = q31 b T j N E := by
   classical
   obtain ⟨p, N', hMp, _, hpN, hgaps, hequiv, hnorm⟩ :=
-    normalize_cut hm hTM hs.cut_lt hb E hs.small hs.prefix_gap
+    q37 hm hTM hs.cut_lt hb E hs.small hs.prefix_gap
   exact ⟨p, N', hMp, ⟨hpN, hs.ne, hs.small, hs.global_gap, hgaps⟩, hnorm,
-    by simp only [gapScore, hequiv]⟩
+    by simp only [q31, hequiv]⟩
 
-private theorem initial_large {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
+private theorem q32 {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
     (hu : ∀ C, ∃ i, C ≤ b i) {T : ℕ} (hT : 0 < T)
     (hg : ∀ y, T ≤ y → y ∈ subseqSums' b)
     (hbad : ∀ K, ∃ N x, K ≤ N ∧ T ≤ x ∧ x+T ≤ total b N ∧ ¬Rep b N x) (M : ℕ) :
-    ∃ (j N : ℕ) (E : Finset ℕ), M ≤ j ∧ GapState b T j N E ∧
-      (Distinct b j N ∨ b (j-1) < b j) := by
+    ∃ (j N : ℕ) (E : Finset ℕ), M ≤ j ∧ q4 b T j N E ∧
+      (q2 b j N ∨ b (j-1) < b j) := by
   classical
   let M' := max M T
-  obtain ⟨J, hMJ, hbJ, hcap⟩ := capture_far hm hu T M'
+  obtain ⟨J, hMJ, hbJ, hcap⟩ := q10 hm hu T M'
   obtain ⟨K, hK⟩ := hu (total b J+1)
   obtain ⟨N, x, hKN, hTx, hxT, hmiss⟩ := hbad K
-  have hNx : b N ≤ x := le_of_not_gt fun h => hmiss (small_rep hm h (hg _ hTx))
+  have hNx : b N ≤ x := le_of_not_gt fun h => hmiss (q50 hm h (hg _ hTx))
   have hJx := hm hKN
   have hbig : total b J < x := by omega
-  obtain ⟨j, hjN, hJj, hj⟩ := localize_cluster hm hT hg hcap hbJ {x} (by simp)
+  obtain ⟨j, hjN, hJj, hj⟩ := q34 hm hT hg hcap hbJ {x} (by simp)
     (by simpa using And.intro hbig (And.intro hTx hxT)) (by simpa using hmiss) (by simp)
   obtain ⟨hxl, hlt, hglob⟩ := hj x (by simp)
   let e := total b j - x
-  have hs : GapState b T j N {e} := by
+  have hs : q4 b T j N {e} := by
     refine ⟨hjN, by simp, ?_, ?_, ?_⟩
     · simpa [e] using (show total b j - x < T by omega)
     · simpa [e] using hglob
     · have he : total b j - e = x := by dsimp [e]; omega
       simpa [he] using hmiss
-  obtain ⟨j', N', hMj, hnew, hnorm, _⟩ := normalized_after hm (M := M')
-    ((le_max_right M T).trans (lower_total b hp M')) (hMJ.trans_le (hm hJj.le)) hs
+  obtain ⟨j', N', hMj, hnew, hnorm, _⟩ := q38 hm (M := M')
+    ((le_max_right M T).trans (q36 b hp M')) (hMJ.trans_le (hm hJj.le)) hs
   exact ⟨j', N', {e}, (le_max_left _ _).trans hMj.le, hnew, hnorm⟩
 
-private theorem step_large {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
+private theorem q51 {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
     (hu : ∀ C, ∃ i, C ≤ b i) {T : ℕ} (hT : 0 < T)
     (hg : ∀ y, T ≤ y → y ∈ subseqSums' b)
     (hslack : ∀ C, ∀ᶠ k in atTop, b k + C ≤ total b k) (M : ℕ) :
-    ∃ K, ∀ {j N : ℕ} {E : Finset ℕ}, K ≤ j → GapState b T j N E →
-      (Distinct b j N ∨ b (j-1) < b j) →
-      ∃ (p N' : ℕ) (F : Finset ℕ), M ≤ p ∧ GapState b T p N' F ∧
-        (Distinct b p N' ∨ b (p-1) < b p) ∧ gapScore b T j N E < gapScore b T p N' F := by
+    ∃ K, ∀ {j N : ℕ} {E : Finset ℕ}, K ≤ j → q4 b T j N E →
+      (q2 b j N ∨ b (j-1) < b j) →
+      ∃ (p N' : ℕ) (F : Finset ℕ), M ≤ p ∧ q4 b T p N' F ∧
+        (q2 b p N' ∨ b (p-1) < b p) ∧ q31 b T j N E < q31 b T p N' F := by
   classical
   let M' := max M T
-  obtain ⟨J, hMJ, hbJ, hcap⟩ := capture_far hm hu T M'
+  obtain ⟨J, hMJ, hbJ, hcap⟩ := q10 hm hu T M'
   obtain ⟨K, hK⟩ := eventually_atTop.mp (hslack (total b J + 4*T + 1))
   refine ⟨max K J, ?_⟩
   intro j N E hKj hs hnorm
   have hbj := hm (show J ≤ j by omega)
   have hspace := hK j (by omega)
-  obtain ⟨k, hjk, hkN, hbk, hdiff⟩ := choose_available hm hs hg (by omega)
+  obtain ⟨k, hjk, hkN, hbk, hdiff⟩ := q13 hm hs hg (by omega)
   obtain ⟨l, F, f, g, hJl, hF, hf, hgm⟩ :=
-    pull_cluster hm hT hg hcap hbJ hs hjk hkN hbk (by omega) hspace
+    q42 hm hT hg hcap hbJ hs hjk hkN hbk (by omega) hspace
   have hbl := hm hJl.le
-  have hscore := score_after_pull hm hg hs hF (by omega : T < b l) hdiff hnorm hf hgm
-  obtain ⟨p, N', hMp, hnew, hnorm', heq⟩ := normalized_after hm (M := M')
-    ((le_max_right M T).trans (lower_total b hp M')) (hMJ.trans_le hbl) hF
+  have hscore := q47 hm hg hs hF (by omega : T < b l) hdiff hnorm hf hgm
+  obtain ⟨p, N', hMp, hnew, hnorm', heq⟩ := q38 hm (M := M')
+    ((le_max_right M T).trans (q36 b hp M')) (hMJ.trans_le hbl) hF
   exact ⟨p, N', F, (le_max_left _ _).trans hMp.le, hnew, hnorm', heq ▸ hscore⟩
 
 /-- Geneson's Theorem 2 for unbounded positive sequences: the original
 completeness threshold works for the central intervals of all late prefixes. -/
-theorem central_same_threshold {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
+theorem q12 {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 0 < b i)
     (hu : ∀ C, ∃ i, C ≤ b i) {T : ℕ} (hT : 0 < T)
     (hg : ∀ y, T ≤ y → y ∈ subseqSums' b) (hslack : ∀ C, ∀ᶠ k in atTop, b k + C ≤ total b k) :
     ∀ᶠ N in atTop, ∀ x, T ≤ x → x+T ≤ total b N → Rep b N x := by
@@ -530,30 +530,30 @@ theorem central_same_threshold {b : ℕ → ℕ} (hm : Monotone b) (hp : ∀ i, 
     exact eventually_atTop.mpr ⟨K, fun N hKN x hx hh => by
       by_contra hnr
       exact h ⟨N, x, hKN, hx, hh, hnr⟩⟩
-  have many (s : ℕ) : ∀ M, ∃ (j N : ℕ) (E : Finset ℕ), M ≤ j ∧ GapState b T j N E ∧
-      (Distinct b j N ∨ b (j-1) < b j) ∧ s ≤ gapScore b T j N E := by
+  have many (s : ℕ) : ∀ M, ∃ (j N : ℕ) (E : Finset ℕ), M ≤ j ∧ q4 b T j N E ∧
+      (q2 b j N ∨ b (j-1) < b j) ∧ s ≤ q31 b T j N E := by
     induction s with
     | zero =>
       intro M
-      obtain ⟨j, N, E, hj, hE, hn⟩ := initial_large hm hp hu hT hg hbad M
+      obtain ⟨j, N, E, hj, hE, hn⟩ := q32 hm hp hu hT hg hbad M
       exact ⟨j, N, E, hj, hE, hn, Nat.zero_le _⟩
     | succ s ih =>
       intro M
-      obtain ⟨K, hstep⟩ := step_large hm hp hu hT hg hslack M
+      obtain ⟨K, hstep⟩ := q51 hm hp hu hT hg hslack M
       obtain ⟨j, N, E, hj, hE, hn, hscore⟩ := ih K
       obtain ⟨p, N', F, hp, hF, hn', hscore'⟩ := hstep hj hE hn
       exact ⟨p, N', F, hp, hF, hn', by omega⟩
   obtain ⟨j, N, E, _, hE, _, hh⟩ := many ((T+1)*T + T + 1) 0
-  have := score_bound hE
+  have := q48 hE
   omega
 
-theorem plain_intervals (b : ℕ → ℕ) (hm : Monotone b) (hp : ∀ i, 0 < b i)
+theorem q39 (b : ℕ → ℕ) (hm : Monotone b) (hp : ∀ i, 0 < b i)
     (hu : ∀ C, ∃ i, C ≤ b i) (hc : IsAddCompleteNatSeq' b)
     (hslack : ∀ C, ∀ᶠ k in atTop, b k + C ≤ ∑ i ∈ range k, b i) :
     ∃ T, ∀ᶠ k in atTop, ∀ u, T ≤ u → u+T ≤ ∑ i ∈ range k, b i →
       ∃ s : Finset ℕ, s ⊆ range k ∧ u = ∑ i ∈ s, b i := by
   obtain ⟨T, hT⟩ := eventually_atTop.mp hc
-  exact ⟨T+1, central_same_threshold hm hp hu (by omega) (fun y hy => hT y (by omega)) hslack⟩
+  exact ⟨T+1, q12 hm hp hu (by omega) (fun y hy => hT y (by omega)) hslack⟩
 
 end OMA.Central348
 
@@ -563,7 +563,7 @@ induction follows Graham as presented in §3 of Geneson, arXiv:2609.25107. -/
 namespace OMA.Constructions348
 open Finset Filter
 
-private theorem prefix_covers (a : ℕ → ℕ)
+private theorem q40 (a : ℕ → ℕ)
     (h : ∀ k, a k ≤ (∑ i ∈ range k, a i) + 1) (k n : ℕ)
     (hn : n ≤ ∑ i ∈ range k, a i) :
     ∃ s : Finset ℕ, s ⊆ range k ∧ n = ∑ i ∈ s, a i := by
@@ -581,7 +581,7 @@ private theorem prefix_covers (a : ℕ → ℕ)
       exact ⟨insert k s, insert_subset (by simp) (hsub.trans (range_mono (by omega))),
         by rw [sum_insert hks]; omega⟩
 
-private theorem represented_survivors {a : ℕ → ℕ} {D : Finset ℕ} {v : ℕ}
+private theorem q45 {a : ℕ → ℕ} {D : Finset ℕ} {v : ℕ}
     (hv : v ∈ subseqSums' (Function.updateFinset a D 0)) :
     ∃ S : Finset ℕ, Disjoint S D ∧ v = ∑ i ∈ S, a i := by
   obtain ⟨s, hs⟩ := hv
@@ -589,25 +589,25 @@ private theorem represented_survivors {a : ℕ → ℕ} {D : Finset ℕ} {v : �
   · exact disjoint_left.mpr fun i hi => (mem_filter.mp hi).2
   · simpa [sum_filter, Function.updateFinset_def, ite_not] using hs
 
-private theorem total_with_omitted {a : ℕ → ℕ} {s : Finset ℕ} {j k : ℕ}
+private theorem q54 {a : ℕ → ℕ} {s : Finset ℕ} {j k : ℕ}
     (hsub : s ⊆ range k) (hj : j < k) (hjs : j ∉ s) :
     (∑ i ∈ s, a i) + a j ≤ ∑ i ∈ range k, a i := by
   have hh : insert j s ⊆ range k := insert_subset (mem_range.mpr hj) hsub
   simpa [sum_insert hjs, Nat.add_comm] using sum_le_sum_of_subset (f := a) hh
 
-private theorem prefix_for_sum {a : ℕ → ℕ} (ha : Monotone a) {s : Finset ℕ} {k : ℕ}
+private theorem q41 {a : ℕ → ℕ} (ha : Monotone a) {s : Finset ℕ} {k : ℕ}
     (h : (∑ i ∈ s, a i) < a k) : s ⊆ range k := by
   intro i hi
   apply mem_range.mpr
   by_contra! hki
   exact (h.not_ge ((ha hki).trans (single_le_sum (fun j _ => Nat.zero_le (a j)) hi)))
 
-private theorem binary_prefix (k : ℕ) : (∑ i ∈ range k, 2 ^ i : ℕ) + 1 = 2 ^ k := by
+private theorem q7 (k : ℕ) : (∑ i ∈ range k, 2 ^ i : ℕ) + 1 = 2 ^ k := by
   induction k with
   | zero => simp
   | succ k ih => rw [sum_range_succ, pow_succ]; omega
 
-theorem binary_witness (n : ℕ) (hn : 0 < n) :
+theorem q8 (n : ℕ) (hn : 0 < n) :
     ∃ a : ℕ → ℕ, Monotone a ∧
       (∀ s : Finset ℕ, s.card = 0 → IsAddCompleteNatSeq' (Function.updateFinset a s 0)) ∧
       ∀ t : Finset ℕ, t.card = n → ¬ IsAddCompleteNatSeq' (Function.updateFinset a t 0) := by
@@ -620,9 +620,9 @@ theorem binary_witness (n : ℕ) (hn : 0 < n) :
     rw [Function.updateFinset_empty]
     apply Eventually.of_forall
     intro u
-    have hsum := binary_prefix (u+1)
+    have hsum := q7 (u+1)
     have hpow := Nat.lt_two_pow_self (n := u+1)
-    obtain ⟨S, _, hS⟩ := prefix_covers a (fun j => (binary_prefix j).symm.le)
+    obtain ⟨S, _, hS⟩ := q40 a (fun j => (q7 j).symm.le)
       (u+1) u (by dsimp [a]; omega)
     exact ⟨S, hS⟩
   · intro t ht hc
@@ -631,33 +631,33 @@ theorem binary_witness (n : ℕ) (hn : 0 < n) :
     let k := N+j+1
     have hpow := Nat.lt_two_pow_self (n := k)
     have hbig : N ≤ a k - 1 := by dsimp [a, k] at *; omega
-    obtain ⟨S, hdis, hS⟩ := represented_survivors (hN _ hbig)
+    obtain ⟨S, hdis, hS⟩ := q45 (hN _ hbig)
     have hlt : (∑ i ∈ S, a i) < a k := by rw [← hS]; dsimp [a]; omega
-    have hbound := total_with_omitted (a := a) (prefix_for_sum hmono hlt)
+    have hbound := q54 (a := a) (q41 hmono hlt)
       (show j < k by dsimp [k]; omega) (fun h => disjoint_left.mp hdis h hj)
-    have hsum := binary_prefix k
+    have hsum := q7 k
     have hpos : 0 < a j := Nat.pow_pos (by decide)
     change (∑ i ∈ range k, a i) + 1 = a k at hsum
     omega
 
-private def fibTerm (i : ℕ) := Nat.fib (i+1)
+private def q21 (i : ℕ) := Nat.fib (i+1)
 
-private theorem fib_rec (k : ℕ) : fibTerm (k+2) = fibTerm k + fibTerm (k+1) :=
+private theorem q28 (k : ℕ) : q21 (k+2) = q21 k + q21 (k+1) :=
   Nat.fib_add_two
 
-private theorem fib_pos (j : ℕ) : 0 < fibTerm j := Nat.fib_pos.mpr (by omega)
+private theorem q26 (j : ℕ) : 0 < q21 j := Nat.fib_pos.mpr (by omega)
 
-private theorem fib_mono : Monotone fibTerm :=
+private theorem q24 : Monotone q21 :=
   fun _ _ hij => Nat.fib_mono (Nat.succ_le_succ hij)
 
-private theorem fib_prefix (k : ℕ) : (∑ i ∈ range k, fibTerm i) + 1 = fibTerm (k+1) := by
+private theorem q27 (k : ℕ) : (∑ i ∈ range k, q21 i) + 1 = q21 (k+1) := by
   induction k with
-  | zero => simp [fibTerm]
-  | succ k ih => rw [sum_range_succ, fib_rec]; omega
+  | zero => simp [q21]
+  | succ k ih => rw [sum_range_succ, q28]; omega
 
-private theorem fib_deleted_total (j k : ℕ) :
-    (∑ i ∈ range k, Function.updateFinset fibTerm {j} 0 i) +
-      (if j < k then fibTerm j else 0) = ∑ i ∈ range k, fibTerm i := by
+private theorem q22 (j k : ℕ) :
+    (∑ i ∈ range k, Function.updateFinset q21 {j} 0 i) +
+      (if j < k then q21 j else 0) = ∑ i ∈ range k, q21 i := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -670,95 +670,95 @@ private theorem fib_deleted_total (j k : ℕ) :
     · simp [not_lt.mpr h.le, Nat.not_le.mpr h, Function.updateFinset, h.ne] at ih ⊢
       omega
 
-private theorem fib_one_complete (j : ℕ) :
-    IsAddCompleteNatSeq' (Function.updateFinset fibTerm {j} 0) := by
-  let a := Function.updateFinset fibTerm {j} 0
+private theorem q25 (j : ℕ) :
+    IsAddCompleteNatSeq' (Function.updateFinset q21 {j} 0) := by
+  let a := Function.updateFinset q21 {j} 0
   have hinter : ∀ k, a k ≤ (∑ i ∈ range k, a i) + 1 := by
     intro k
-    have hp := fib_prefix k
-    have hs := fib_deleted_total j k
+    have hp := q27 k
+    have hs := q22 j k
     change (∑ i ∈ range k, a i) + _ = _ at hs
     rcases lt_trichotomy j k with h | rfl | h
     · obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-      have hl := fib_mono (show j ≤ l by omega)
+      have hl := q24 (show j ≤ l by omega)
       rw [if_pos h] at hs
-      rw [fib_rec] at hp
-      have hval : a (l+1) = fibTerm (l+1) := by simp [a, Function.updateFinset, h.ne']
+      rw [q28] at hp
+      have hval : a (l+1) = q21 (l+1) := by simp [a, Function.updateFinset, h.ne']
       change a (l+1) ≤ _
       omega
     · simp [a, Function.updateFinset]
     · rw [if_neg (not_lt.mpr h.le)] at hs
-      have hm := fib_mono (show k ≤ k+1 by omega)
-      have hval : a k = fibTerm k := by simp [a, Function.updateFinset, h.ne]
+      have hm := q24 (show k ≤ k+1 by omega)
+      have hval : a k = q21 k := by simp [a, Function.updateFinset, h.ne]
       omega
   apply Eventually.of_forall
   intro u
-  let k := u + fibTerm j + 3
-  have hp := fib_prefix k
-  have hs := fib_deleted_total j k
+  let k := u + q21 j + 3
+  have hp := q27 k
+  have hs := q22 j k
   change (∑ i ∈ range k, a i) + _ = _ at hs
   have hhigh := Nat.le_fib_add_one (k+1+1)
-  change k+1+1 ≤ fibTerm (k+1) + 1 at hhigh
-  have hupper : (if j < k then fibTerm j else 0) ≤ fibTerm j := by split <;> omega
-  obtain ⟨s, _, heq⟩ := prefix_covers a hinter k u (by dsimp [k] at *; omega)
+  change k+1+1 ≤ q21 (k+1) + 1 at hhigh
+  have hupper : (if j < k then q21 j else 0) ≤ q21 j := by split <;> omega
+  obtain ⟨s, _, heq⟩ := q40 a hinter k u (by dsimp [k] at *; omega)
   exact ⟨s, heq⟩
 
-private theorem fib_missing {D : Finset ℕ} {i j : ℕ} (hij : i < j)
+private theorem q23 {D : Finset ℕ} {i j : ℕ} (hij : i < j)
     (hi : i ∈ D) (hj : j ∈ D) (t : ℕ) :
-    fibTerm (j+2*t+1) - 1 ∉ subseqSums' (Function.updateFinset fibTerm D 0) := by
+    q21 (j+2*t+1) - 1 ∉ subseqSums' (Function.updateFinset q21 D 0) := by
   suffices h : ∀ S : Finset ℕ, Disjoint S D →
-      fibTerm (j+2*t+1) - 1 ≠ ∑ r ∈ S, fibTerm r by
+      q21 (j+2*t+1) - 1 ≠ ∑ r ∈ S, q21 r by
     intro hr
-    obtain ⟨S, hd, heq⟩ := represented_survivors hr
+    obtain ⟨S, hd, heq⟩ := q45 hr
     exact h S hd heq
   induction t with
   | zero =>
     simp only [Nat.mul_zero, Nat.add_zero]
     intro S hd heq
-    have hp := fib_pos (j+1)
-    have hsub := prefix_for_sum fib_mono (show (∑ r ∈ S, fibTerm r) < fibTerm (j+1) by omega)
+    have hp := q26 (j+1)
+    have hsub := q41 q24 (show (∑ r ∈ S, q21 r) < q21 (j+1) by omega)
     have hsj : j ∉ S := fun h => disjoint_left.mp hd h hj
     have hsub' : S ⊆ range j := by
       intro r hr
       have := mem_range.mp (hsub hr)
       have : r ≠ j := fun he => hsj (he ▸ hr)
       exact mem_range.mpr (by omega)
-    have hb := total_with_omitted (a := fibTerm) hsub' hij (fun h => disjoint_left.mp hd h hi)
-    have := fib_prefix j
-    have := fib_pos i
+    have hb := q54 (a := q21) hsub' hij (fun h => disjoint_left.mp hd h hi)
+    have := q27 j
+    have := q26 i
     omega
   | succ t ih =>
     let k := j+2*(t+1)
     intro S hd heq
-    change fibTerm (k+1) - 1 = ∑ r ∈ S, fibTerm r at heq
-    have hp := fib_pos (k+1)
-    have hsub := prefix_for_sum fib_mono (show (∑ r ∈ S, fibTerm r) < fibTerm (k+1) by omega)
+    change q21 (k+1) - 1 = ∑ r ∈ S, q21 r at heq
+    have hp := q26 (k+1)
+    have hsub := q41 q24 (show (∑ r ∈ S, q21 r) < q21 (k+1) by omega)
     have hkS : k ∈ S := by
       by_contra hn
       have hsub' : S ⊆ range k := fun r hr => mem_range.mpr (by
         have := mem_range.mp (hsub hr)
         have : r ≠ k := fun he => hn (he ▸ hr)
         omega)
-      have hb := total_with_omitted (a := fibTerm) hsub' (show i < k by dsimp [k]; omega)
+      have hb := q54 (a := q21) hsub' (show i < k by dsimp [k]; omega)
         (fun h => disjoint_left.mp hd h hi)
-      have := fib_prefix k
-      have := fib_pos i
+      have := q27 k
+      have := q26 i
       omega
-    have hrec : fibTerm (k+1) = fibTerm (j+2*t+1) + fibTerm k := by
+    have hrec : q21 (k+1) = q21 (j+2*t+1) + q21 k := by
       have hk : k = (j+2*t+1)+1 := by dsimp [k]; omega
-      rw [hk, fib_rec]
-    have herase := sum_erase_add _ fibTerm hkS
-    have hprior := fib_pos (j+2*t+1)
+      rw [hk, q28]
+    have herase := sum_erase_add _ q21 hkS
+    have hprior := q26 (j+2*t+1)
     exact ih (S.erase k) (hd.mono_left (erase_subset ..)) (by omega)
 
-theorem fibonacci_witness (n : ℕ) (hn : 1 < n) :
+theorem q29 (n : ℕ) (hn : 1 < n) :
     ∃ a : ℕ → ℕ, Monotone a ∧
       (∀ s : Finset ℕ, s.card = 1 → IsAddCompleteNatSeq' (Function.updateFinset a s 0)) ∧
       ∀ t : Finset ℕ, t.card = n → ¬ IsAddCompleteNatSeq' (Function.updateFinset a t 0) := by
-  refine ⟨fibTerm, fib_mono, ?_, ?_⟩
+  refine ⟨q21, q24, ?_, ?_⟩
   · intro s hs
     obtain ⟨j, rfl⟩ := card_eq_one.mp hs
-    exact fib_one_complete j
+    exact q25 j
   · intro D hD hc
     obtain ⟨i, j, hi, hj, hij⟩ := one_lt_card_iff.mp (hD ▸ hn : 1 < D.card)
     obtain ⟨i, j, hi, hj, hlt⟩ : ∃ i j, i ∈ D ∧ j ∈ D ∧ i < j := by
@@ -767,8 +767,8 @@ theorem fibonacci_witness (n : ℕ) (hn : 1 < n) :
       · exact ⟨j, i, hj, hi, h⟩
     obtain ⟨N, hN⟩ := eventually_atTop.1 hc
     have hb := Nat.le_fib_add_one (j+2*(N+1)+1+1)
-    change _ ≤ fibTerm (j+2*(N+1)+1) + 1 at hb
-    exact fib_missing hlt hi hj (N+1) (hN _ (by omega))
+    change _ ≤ q21 (j+2*(N+1)+1) + 1 at hb
+    exact q23 hlt hi hj (N+1) (hN _ (by omega))
 
 end OMA.Constructions348
 
@@ -778,7 +778,7 @@ Geneson, arXiv:2609.25107, Proposition 5, conditional on its central intervals. 
 namespace OMA.Extend348
 open Finset Filter
 
-theorem reps_iff (a : ℕ → ℕ) (D : Finset ℕ) (v : ℕ) :
+theorem q46 (a : ℕ → ℕ) (D : Finset ℕ) (v : ℕ) :
     v ∈ subseqSums' (Function.updateFinset a D 0) ↔
     ∃ S : Finset ℕ, Disjoint S D ∧ v = ∑ i ∈ S, a i := by
   constructor
@@ -789,21 +789,21 @@ theorem reps_iff (a : ℕ → ℕ) (D : Finset ℕ) (v : ℕ) :
     refine ⟨s, hs.trans (sum_congr rfl fun i hi => ?_)⟩
     simp [Function.updateFinset, disjoint_left.mp hd hi]
 
-def Central (a : ℕ → ℕ) (D : Finset ℕ) (T k : ℕ) :=
+def q1 (a : ℕ → ℕ) (D : Finset ℕ) (T k : ℕ) :=
   ∀ u, T ≤ u → u + T ≤ ∑ r ∈ range k \ D, a r →
     ∃ s : Finset ℕ, s ⊆ range k \ D ∧ u = ∑ r ∈ s, a r
 
 /-- Transfer an eventual representation after a pair deletion by changing only
 the prefix. The translated sum has a representation after deleting D and j. -/
-theorem extend_at (a : ℕ → ℕ) (D : Finset ℕ) (T k i j : ℕ)
+theorem q19 (a : ℕ → ℕ) (D : Finset ℕ) (T k i j : ℕ)
     (hD : D ⊆ range k) (hi : i < k) (hj : k ≤ j)
-    (hlarge : (∑ r ∈ D, a r) + 2*T ≤ a i) (hcentral : Central a D T k)
+    (hlarge : (∑ r ∈ D, a r) + 2*T ≤ a i) (hcentral : q1 a D T k)
     (hpair : IsAddCompleteNatSeq' (Function.updateFinset a {i,j} 0)) :
     IsAddCompleteNatSeq' (Function.updateFinset a (insert j D) 0) := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp hpair
   apply eventually_atTop.mpr
   refine ⟨N+T, fun x hx => ?_⟩
-  obtain ⟨s, hdis, hs⟩ := (reps_iff a {i,j} _).mp (hN (x-T) (by omega))
+  obtain ⟨s, hdis, hs⟩ := (q46 a {i,j} _).mp (hN (x-T) (by omega))
   let p := s ∩ range k
   let q := s \ range k
   have hp_sub : p ⊆ range k := inter_subset_right
@@ -815,7 +815,7 @@ theorem extend_at (a : ℕ → ℕ) (D : Finset ℕ) (T k i j : ℕ)
   obtain ⟨p', hsub, hp'⟩ := hcentral ((∑ r ∈ p, a r)+T) (by omega) (by omega)
   have hsep : Disjoint p' q := disjoint_left.mpr fun r hr hrq =>
     (mem_sdiff.mp hrq).2 (mem_sdiff.mp (hsub hr)).1
-  apply (reps_iff ..).mpr
+  apply (q46 ..).mpr
   refine ⟨p' ∪ q, disjoint_left.mpr ?_, ?_⟩
   · intro r hr hbad
     rcases mem_union.mp hr with hp' | hq
@@ -834,8 +834,8 @@ theorem extend_at (a : ℕ → ℕ) (D : Finset ℕ) (T k i j : ℕ)
 
 /-- Every complete finite deletion of an unbounded sequence can be enlarged if
 it has central intervals and every pair deletion preserves completeness. -/
-theorem extend_complete (a : ℕ → ℕ) (ha : ∀ C, ∃ i, C ≤ a i) (D : Finset ℕ)
-    (hc : ∃ T, ∀ᶠ k in atTop, Central a D T k)
+theorem q20 (a : ℕ → ℕ) (ha : ∀ C, ∃ i, C ≤ a i) (D : Finset ℕ)
+    (hc : ∃ T, ∀ᶠ k in atTop, q1 a D T k)
     (hpair : ∀ E : Finset ℕ, E.card = 2 →
       IsAddCompleteNatSeq' (Function.updateFinset a E 0)) :
     ∃ j ∉ D, IsAddCompleteNatSeq' (Function.updateFinset a (insert j D) 0) := by
@@ -847,26 +847,26 @@ theorem extend_complete (a : ℕ → ℕ) (ha : ∀ C, ∃ i, C ≤ a i) (D : Fi
   have hdk : D ⊆ range k := hd.trans (range_mono (by dsimp [k]; omega))
   have hik : i < k := by dsimp [k]; omega
   exact ⟨k, fun hk => (lt_irrefl _ (mem_range.mp (hdk hk))),
-    extend_at a D T k i k hdk hik le_rfl hi (hK k (by dsimp [k]; omega))
+    q19 a D T k i k hdk hik le_rfl hi (hK k (by dsimp [k]; omega))
       (hpair {i,k} (by simp [hik.ne]))⟩
 
-theorem complete_restore {a : ℕ → ℕ} {D E : Finset ℕ} (hDE : D ⊆ E)
+theorem q17 {a : ℕ → ℕ} {D E : Finset ℕ} (hDE : D ⊆ E)
     (h : IsAddCompleteNatSeq' (Function.updateFinset a E 0)) :
     IsAddCompleteNatSeq' (Function.updateFinset a D 0) :=
   h.mono fun v hv => by
-    obtain ⟨s, hs, heq⟩ := (reps_iff ..).mp hv
-    exact (reps_iff ..).mpr ⟨s, hs.mono_right hDE, heq⟩
+    obtain ⟨s, hs, heq⟩ := (q46 ..).mp hv
+    exact (q46 ..).mpr ⟨s, hs.mono_right hDE, heq⟩
 
-theorem complete_of_card_le {a : ℕ → ℕ} {m : ℕ}
+theorem q16 {a : ℕ → ℕ} {m : ℕ}
     (hm : ∀ E : Finset ℕ, E.card = m → IsAddCompleteNatSeq' (Function.updateFinset a E 0))
     {D : Finset ℕ} (hD : D.card ≤ m) :
     IsAddCompleteNatSeq' (Function.updateFinset a D 0) := by
   obtain ⟨E, hDE, hE⟩ := Infinite.exists_superset_card_eq D m hD
-  exact complete_restore hDE (hm E hE)
+  exact q17 hDE (hm E hE)
 
 /-- Geneson, Lemma 3 in original-index coordinates: zeros and deletions need
 not be reindexed. The natural-number inequality expresses divergent slack. -/
-theorem slack_of_singletons (a : ℕ → ℕ) (hm : Monotone a)
+theorem q49 (a : ℕ → ℕ) (hm : Monotone a)
     (ha : ∀ C, ∃ i, C ≤ a i)
     (hsingle : ∀ i : ℕ, IsAddCompleteNatSeq' (Function.updateFinset a {i} 0))
     (D : Finset ℕ) (C : ℕ) :
@@ -883,7 +883,7 @@ theorem slack_of_singletons (a : ℕ → ℕ) (hm : Monotone a)
   let P := range k \ {i}
   have hbP : b ∈ P := mem_sdiff.mpr ⟨mem_range.mpr (by omega), by dsimp [b]; simp; omega⟩
   have hNS := hNb.trans (single_le_sum (f := a) (fun r _ => Nat.zero_le _) hbP)
-  obtain ⟨s, hs, hsum⟩ := (reps_iff ..).mp (hN ((∑ r ∈ P, a r)+1) (by omega))
+  obtain ⟨s, hs, hsum⟩ := (q46 ..).mp (hN ((∑ r ∈ P, a r)+1) (by omega))
   have hnext : a k ≤ (∑ r ∈ P, a r)+1 := by
     by_contra! hsmall
     have hsub : s ⊆ P := by
@@ -901,7 +901,7 @@ theorem slack_of_singletons (a : ℕ → ℕ) (hm : Monotone a)
   have hsplit₂ := sum_sdiff (f := a) hD
   omega
 
-private theorem bounded_deletion (a : ℕ → ℕ) (hm : Monotone a) (hb : BddAbove (Set.range a))
+private theorem q9 (a : ℕ → ℕ) (hm : Monotone a) (hb : BddAbove (Set.range a))
     (hc : IsAddCompleteNatSeq' a) (n : ℕ) :
     ∃ D : Finset ℕ, D.card = n ∧ IsAddCompleteNatSeq' (Function.updateFinset a D 0) := by
   obtain ⟨k, hk⟩ := Nat.sSup_mem (Set.range_nonempty a) hb
@@ -918,7 +918,7 @@ private theorem bounded_deletion (a : ℕ → ℕ) (hm : Monotone a) (hb : BddAb
     · exact (hconst _ (by omega)).trans (hconst _ (by omega)).symm
   refine ⟨Ico k (k+n), by simp, hc.mono (fun x hx => ?_)⟩
   obtain ⟨s, heq⟩ := hx
-  apply (reps_iff ..).mpr
+  apply (q46 ..).mpr
   refine ⟨s.map f, disjoint_left.mpr ?_, ?_⟩
   · intro r hr hrD
     obtain ⟨i, _, rfl⟩ := mem_map.mp hr
@@ -928,25 +928,25 @@ private theorem bounded_deletion (a : ℕ → ℕ) (hm : Monotone a) (hb : BddAb
     split_ifs at hlo hhi <;> omega
   · simpa [sum_map, hval] using heq
 
-theorem exclusion_of_central (a : ℕ → ℕ) (hm : Monotone a) (m n : ℕ) (hm2 : 2 ≤ m)
+theorem q18 (a : ℕ → ℕ) (hm : Monotone a) (m n : ℕ) (hm2 : 2 ≤ m)
     (hcomplete : ∀ E : Finset ℕ, E.card = m → IsAddCompleteNatSeq' (Function.updateFinset a E 0))
     (hcentral : (∀ C, ∃ i, C ≤ a i) → ∀ D : Finset ℕ,
       IsAddCompleteNatSeq' (Function.updateFinset a D 0) →
       (∀ C, ∀ᶠ k in atTop, a k + C ≤ ∑ r ∈ range k \ D, a r) →
-      ∃ T, ∀ᶠ k in atTop, Central a D T k) :
+      ∃ T, ∀ᶠ k in atTop, q1 a D T k) :
     ∃ D : Finset ℕ, D.card = n ∧ IsAddCompleteNatSeq' (Function.updateFinset a D 0) := by
   have hzero : IsAddCompleteNatSeq' (Function.updateFinset a ∅ 0) :=
-    complete_of_card_le hcomplete (by simp)
+    q16 hcomplete (by simp)
   by_cases hu : ∀ C, ∃ i, C ≤ a i
   · induction n with
     | zero => exact ⟨∅, by simp, hzero⟩
     | succ n ih =>
       obtain ⟨D, hcard, hD⟩ := ih
       have hs (i : ℕ) : IsAddCompleteNatSeq' (Function.updateFinset a {i} 0) :=
-        complete_of_card_le hcomplete (by simp; omega)
-      obtain ⟨j, hj, hnew⟩ := extend_complete a hu D
-        (hcentral hu D hD (slack_of_singletons a hm hu hs D)) fun E hE =>
-          complete_of_card_le hcomplete (by omega)
+        q16 hcomplete (by simp; omega)
+      obtain ⟨j, hj, hnew⟩ := q20 a hu D
+        (hcentral hu D hD (q49 a hm hu hs D)) fun E hE =>
+          q16 hcomplete (by omega)
       exact ⟨insert j D, by simp [hj, hcard], hnew⟩
   · push Not at hu
     obtain ⟨C, hC⟩ := hu
@@ -954,7 +954,7 @@ theorem exclusion_of_central (a : ℕ → ℕ) (hm : Monotone a) (m n : ℕ) (hm
       refine ⟨C, ?_⟩
       rintro v ⟨i, rfl⟩
       exact (hC i).le
-    exact bounded_deletion a hm hbounded (by simpa using hzero) n
+    exact q9 a hm hbounded (by simpa using hzero) n
 
 end OMA.Extend348
 
@@ -963,17 +963,17 @@ open Finset Filter
 
 /-- The interval property: the unbounded case of Geneson's
 central-interval theorem, stated for an ordinary positive monotone sequence. -/
-def PlainIntervals : Prop :=
+def q5 : Prop :=
   ∀ b : ℕ → ℕ, Monotone b → (∀ i, 0 < b i) → (∀ C, ∃ i, C ≤ b i) →
     IsAddCompleteNatSeq' b → (∀ C, ∀ᶠ k in atTop, b k + C ≤ ∑ i ∈ range k, b i) →
     ∃ T, ∀ᶠ k in atTop, ∀ u, T ≤ u → u + T ≤ ∑ i ∈ range k, b i →
       ∃ s : Finset ℕ, s ⊆ range k ∧ u = ∑ i ∈ s, b i
 
-theorem central_after_deletion (main : PlainIntervals) (a : ℕ → ℕ) (hm : Monotone a)
+theorem q11 (main : q5) (a : ℕ → ℕ) (hm : Monotone a)
     (hu : ∀ C, ∃ i, C ≤ a i) (D : Finset ℕ)
     (hc : IsAddCompleteNatSeq' (Function.updateFinset a D 0))
     (hslack : ∀ C, ∀ᶠ k in atTop, a k + C ≤ ∑ r ∈ range k \ D, a r) :
-    ∃ T, ∀ᶠ k in atTop, Central a D T k := by
+    ∃ T, ∀ᶠ k in atTop, q1 a D T k := by
   classical
   let P (i : ℕ) := i ∉ D ∧ 0 < a i
   obtain ⟨K, hK⟩ := exists_nat_subset_range D
@@ -1012,7 +1012,7 @@ theorem central_after_deletion (main : PlainIntervals) (a : ℕ → ℕ) (hm : M
       _ = ∑ r ∈ (range (Nat.count P k)).map f, a r := by simp [sum_map, b]
       _ = _ := (congrArg (fun s : Finset ℕ => ∑ i ∈ s, a i) (hmap k)).trans (htrim _)
   have hcomp : IsAddCompleteNatSeq' b := hc.mono fun x hx => by
-    obtain ⟨S, hD, hS⟩ := (reps_iff ..).mp hx
+    obtain ⟨S, hD, hS⟩ := (q46 ..).mp hx
     let A := S.filter (fun i => 0 < a i)
     have hP {r : ℕ} (hr : r ∈ A) : P r :=
       ⟨disjoint_left.mp hD (mem_filter.mp hr).1, (mem_filter.mp hr).2⟩
@@ -1055,12 +1055,12 @@ end OMA.Extend348
 namespace OMA.Extend348
 
 /-- The Fibonacci construction, for every deletion size greater than one. -/
-def FibonacciWitnesses : Prop :=
+def q3 : Prop :=
   ∀ n : ℕ, 1 < n → ∃ a : ℕ → ℕ, Monotone a ∧
     (∀ s : Finset ℕ, s.card = 1 → IsAddCompleteNatSeq' (Function.updateFinset a s 0)) ∧
     ∀ t : Finset ℕ, t.card = n → ¬ IsAddCompleteNatSeq' (Function.updateFinset a t 0)
 
-theorem classification_of_witness_and_intervals (hFib : FibonacciWitnesses) (main : PlainIntervals) :
+theorem q15 (hFib : q3) (main : q5) :
     type_of% @Erdos348.erdos_348 := by
   ext ⟨m,n⟩
   constructor
@@ -1068,20 +1068,20 @@ theorem classification_of_witness_and_intervals (hFib : FibonacciWitnesses) (mai
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
     refine ⟨hmn, ?_⟩
     by_contra! hlarge
-    obtain ⟨D, hcard, hD⟩ := exclusion_of_central a hm m' n' (by omega) hgood
-      (central_after_deletion main a hm)
+    obtain ⟨D, hcard, hD⟩ := q18 a hm m' n' (by omega) hgood
+      (q11 main a hm)
     exact hbad D hcard hD
   · rintro ⟨hmn, hsmall⟩
     rcases (by omega : m = 0 ∨ m = 1) with rfl | rfl
-    · obtain ⟨a, hm, hgood, hbad⟩ := OMA.Constructions348.binary_witness n hmn
+    · obtain ⟨a, hm, hgood, hbad⟩ := OMA.Constructions348.q8 n hmn
       exact ⟨0, n, hmn, a, hm, hgood, hbad, rfl⟩
     · obtain ⟨a, hm, hgood, hbad⟩ := hFib n hmn
       exact ⟨1, n, hmn, a, hm, hgood, hbad, rfl⟩
 
-theorem classification_of_plain_intervals (main : PlainIntervals) : type_of% @Erdos348.erdos_348 :=
-  classification_of_witness_and_intervals OMA.Constructions348.fibonacci_witness main
+theorem q14 (main : q5) : type_of% @Erdos348.erdos_348 :=
+  q15 OMA.Constructions348.q29 main
 
 end OMA.Extend348
 
 theorem OMA.solution : type_of% @Erdos348.erdos_348 :=
-  OMA.Extend348.classification_of_plain_intervals OMA.Central348.plain_intervals
+  OMA.Extend348.q14 OMA.Central348.q39
