@@ -1,101 +1,67 @@
 import OMAStatements.S_oeis_a104624
 
--- Problem: A104624: Expansion of exp( arcsinh( -2*x ) ) in powers of x.
--- Upstream: formal-conjectures statements/oeis-a104624.lean:0 (declaration OMA.S_oeis_a104624.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
-
-/-! Write the generating function as D G = A + B S with polynomials D, A, B and S^2 = P.
-Differentiating S^2 = P and D G = A + B S and eliminating S and its derivative gives a first
-order linear differential equation c1 G' + c0 G = r with polynomial c1, c0, r.
-The recurrence is the coefficient of a power of x in this equation, beyond the degree of r. -/
-
-namespace A104624Aux
-
 open PowerSeries
 
-theorem cnum (n : ℕ) [n.AtLeastTwo] :
-    constantCoeff (OfNat.ofNat n : ℚ⟦X⟧) = (OfNat.ofNat n : ℚ) := map_ofNat constantCoeff n
+lemma a1_d2 (S : ℚ⟦X⟧) (h : S ^ 2 = 1 + 4 * X ^ 2) :
+    2 * S * derivative ℚ S = 8 * X := by
+  have h1 : derivative ℚ (S ^ 2) = derivative ℚ (1 + 4 * X ^ 2) := by rw [h]
+  have e4 : (4 : ℚ⟦X⟧) = C (4 : ℚ) := (map_ofNat C 4).symm
+  rw [e4, sq, sq, map_add, Derivation.map_one_eq_zero, Derivation.leibniz, Derivation.leibniz,
+    Derivation.leibniz, derivative_C, derivative_X] at h1
+  simp only [smul_eq_mul] at h1
+  rw [← (map_ofNat C 8 : C (8:ℚ) = 8)]
+  have e8 : C (8 : ℚ) = C 4 * 2 := by rw [← map_ofNat C 2, ← map_mul]; norm_num
+  rw [e8]
+  linear_combination h1
 
-theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X⟧) = 0 := by
-  rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
-  exact Derivation.map_natCast _ n
+lemma a1_key (S : ℚ⟦X⟧) (h : S ^ 2 = 1 + 4 * X ^ 2) :
+    (1 + 4 * X ^ 2) * (2 * derivative ℚ S) = 8 * X * S := by
+  rw [← h]
+  linear_combination S * a1_d2 S h
 
-theorem key (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 + 4 * X ^ 2)
-    (hG : G * (1 + (0) * S) = -2 * X + (1) * S) :
-    (2 + 8 * X ^ 2) * derivative ℚ G + (-8 * X) * G = -4 := by
-  have d2 : derivative ℚ (2 : ℚ⟦X⟧) = 0 := dnum 2
-  have d4 : derivative ℚ (4 : ℚ⟦X⟧) = 0 := dnum 4
-  have hS2 : S * S = (1 + 4 * (X * X) : ℚ⟦X⟧) := by linear_combination hS
-  have hk : (1) * G = (-2 * X : ℚ⟦X⟧) + (1) * S := by
-    linear_combination hG
-  have hPd : derivative ℚ (1 + 4 * (X * X) : ℚ⟦X⟧) = 8 * X := by
-    simp [Derivation.leibniz, d4]
-    ring
-  have hSSd : derivative ℚ (S * S) = 2 * S * derivative ℚ S := by
-    simp [Derivation.leibniz]
-    ring
-  have hdS : 2 * S * derivative ℚ S = 8 * X := by rw [← hSSd, hS2, hPd]
-  have hL : derivative ℚ ((1 : ℚ⟦X⟧) * G) = (0) * G + (1) * derivative ℚ G := by
-    simp
-  have hR : derivative ℚ ((-2 * X : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * S) =
-      -2 + (0) * S + (1) * derivative ℚ S := by
-    simp [Derivation.leibniz, d2]
-  have hk2 : (1 : ℚ⟦X⟧) * G = (-2 * X : ℚ⟦X⟧) + (1 : ℚ⟦X⟧) * S := by linear_combination hk
-  have hdk : (0) * G + (1) * derivative ℚ G =
-      -2 + (0) * S + (1) * derivative ℚ S := by
-    rw [← hL, ← hR, hk2]
-  linear_combination (1) ^ 2 * S * hdS - 2 * (1) ^ 2 * derivative ℚ S * hS -
-      (2 * (0) * (1 + 4 * X ^ 2) + (1) * (8 * X)) * hk + 2 * (1) * (1 + 4 * X ^ 2) * hdk
+lemma a1_key3 (S : ℚ⟦X⟧) (h : S ^ 2 = 1 + 4 * X ^ 2) :
+    (2:ℚ) • derivative ℚ S + (8:ℚ) • (X ^ 2 * derivative ℚ S) = (8:ℚ) • (X * S) := by
+  rw [smul_eq_C_mul, smul_eq_C_mul, smul_eq_C_mul, map_ofNat C 2, map_ofNat C 8]
+  linear_combination a1_key S h
 
-theorem keyC (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 + 4 * X ^ 2)
-    (hG : G * (1 + (0) * S) = -2 * X + (1) * S) :
-    derivative ℚ G * C 2 + derivative ℚ G * X * X * C 8 +
-      G * X * C (-8) =
-      C (-4) := by
-  have h := key S G hS hG
-  simp only [map_ofNat, map_neg]
-  linear_combination h
+lemma a1_rec (S : ℚ⟦X⟧) (h : S ^ 2 = 1 + 4 * X ^ 2) (k : ℕ) :
+    ((k:ℚ) + 2) * coeff (k + 2) S + 4 * ((k:ℚ) - 1) * coeff k S = 0 := by
+  have := congrArg (coeff (k + 1)) (a1_key3 S h)
+  rcases k with _ | j
+  · simp only [map_add, coeff_smul, smul_eq_mul, coeff_derivative, coeff_X_pow_mul',
+      coeff_succ_X_mul] at this
+    norm_num at this ⊢
+    linarith
+  · simp only [map_add, coeff_smul, smul_eq_mul, coeff_succ_X_mul, coeff_derivative] at this
+    rw [show j + 1 + 1 = j + 2 by ring, coeff_X_pow_mul, coeff_derivative] at this
+    rw [show j + 1 + 2 = j + 2 + 1 by ring]
+    push_cast at this ⊢
+    linarith
 
-theorem rel (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 + 4 * X ^ 2)
-    (hG : G * (1 + (0) * S) = -2 * X + (1) * S) (m : ℕ) :
-    2 * ((m : ℚ) + 3) * coeff (m + 1 + 1 + 1) G + 8 * ((m : ℚ) + 1) * coeff (m + 1) G +
-      (-8) * coeff (m + 1) G = 0 := by
-  have h := congrArg (coeff (m + 1 + 1)) (keyC S G hS hG)
-  simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
-    PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte] at h
-  push_cast at h
-  linear_combination h
-
-theorem relE0 (S G : ℚ⟦X⟧) (hS : S ^ 2 = 1 + 4 * X ^ 2)
-    (hG : G * (1 + (0) * S) = -2 * X + (1) * S) :
-    4 * coeff (0 + 1 + 1) G + (-8) * coeff (0) G = 0 := by
-  have h := congrArg (coeff (0 + 1)) (keyC S G hS hG)
-  simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
-    PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
-  push_cast at h
-  linear_combination h
-
-end A104624Aux
+lemma a1_c2 (k : ℕ) : coeff k (2 * X : ℚ⟦X⟧) = if k = 1 then 2 else 0 := by
+  rw [← map_ofNat C 2, coeff_C_mul, coeff_X]
+  split_ifs <;> simp
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a104624.main := by
-  intro S G hS _ hG n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 := ⟨n - 3, by omega⟩
-  have e1 : m + 1 + 1 + 1 - 1 = m + 1 + 1 := rfl
-  have e2 : m + 1 + 1 + 1 - 2 = m + 1 := rfl
-  have e3 : m + 1 + 1 + 1 - 3 = m := rfl
-  rw [e1, e2, e3]
-  cases m with
-  | zero =>
-    have r0 := A104624Aux.rel (S) G (by linear_combination hS)
-        (by linear_combination hG) 0
-    have r1 := A104624Aux.relE0 (S) G (by linear_combination hS)
-        (by linear_combination hG)
-    push_cast at r0 r1 ⊢
-    linear_combination ((1 : ℚ) / 2) * r0 + ((1 : ℚ) / 2) * r1
-  | succ m =>
-    have r0 := A104624Aux.rel (S) G (by linear_combination hS)
-        (by linear_combination hG) (m + 1)
-    have r1 := A104624Aux.rel (S) G (by linear_combination hS)
-        (by linear_combination hG) m
-    push_cast at r0 r1 ⊢
-    linear_combination ((1 : ℚ) / 2) * ((1) * r0 + (1) * r1)
+  intro S G h h0 hG n hn
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  have r1 : ((m:ℚ) + 3) * coeff (m + 3) S + 4 * (m:ℚ) * coeff (m + 1) S = 0 := by
+    have := a1_rec S h (m + 1)
+    rw [show m + 1 + 2 = m + 3 by ring] at this
+    push_cast at this
+    linarith
+  have r0 := a1_rec S h m
+  have hz1 : 4 * (m:ℚ) * (if m = 0 then (2:ℚ) else 0) = 0 := by
+    split_ifs with hh
+    · simp [hh]
+    · simp
+  have hz2 : 4 * ((m:ℚ) - 1) * (if m = 1 then (2:ℚ) else 0) = 0 := by
+    split_ifs with hh
+    · subst hh; norm_num
+    · simp
+  subst hG
+  rw [show m + 3 - 1 = m + 2 by omega, show m + 3 - 2 = m + 1 by omega,
+    show m + 3 - 3 = m by omega, map_sub, map_sub, map_sub, map_sub, a1_c2, a1_c2, a1_c2, a1_c2]
+  simp only [show m + 3 ≠ 1 by omega, show m + 2 ≠ 1 by omega, if_false]
+  push_cast
+  linear_combination r1 + r0 - hz1 - hz2
