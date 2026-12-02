@@ -1276,6 +1276,119 @@ theorem no_distinct_hits_small_exponent {p q i a b c : ℕ} (hp : p.Prime) (hq :
   have large := Nat.mul_le_mul_right (p^13) cube
   nlinarith only [bq,fourth,large]
 
+/-- A parity hypothesis on the exceptional edge buys one more exponent in the
+separation argument.  With `2 ∣ c` the quartic bound loses a whole factor of the
+other prime, so `p^4 < q` together with `q^4 < 2 * p^(2i-1)` gives
+`p^16 < 2 * p^15`, which no prime satisfies. -/
+theorem no_distinct_hits_eight_of_even_edge {p q i a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (ne : p ≠ q) (hi : 0 < i) (small : i ≤ 8) (box : IsPerfectCuboid a b c)
+    (prim : a.gcd (b.gcd c)=1) (pc : p ∣ c) (qa : q ∣ a) (even : 2 ∣ c)
+    (hg : a^2+b^2+c^2 = (p^i*q)^2) : False := by
+  have H := (distinct_edge_quartic_bound (i := i) (j := 1) (t := 1) (s := 1) hp hq ne hi
+    (by decide) (by decide) box prim (by simpa using pc) (by simpa using qa) (by simpa using hg)).2 even
+  have sharp : p^4 < q := by simpa using H
+  obtain ⟨ha,hb,hc,hab,hac,hbc,space⟩ := box
+  have rev : IsPerfectCuboid c b a := ⟨hc,hb,ha,by simpa [add_comm] using hbc,
+    by simpa [add_comm] using hac,by simpa [add_comm] using hab,
+    by simpa [add_comm,add_left_comm,add_assoc] using space⟩
+  have pr : c.gcd (b.gcd a)=1 := by simpa [Nat.gcd_assoc,Nat.gcd_comm,Nat.gcd_left_comm] using prim
+  have K := (distinct_edge_quartic_bound (i := 1) (j := i) (t := 1) (s := 1) hq hp ne.symm
+    (by decide) (by decide) (by omega) rev pr (by simpa using qa) (by simpa using pc)
+    (by simpa [mul_comm,add_comm,add_left_comm,add_assoc] using hg)).1
+  have h16 : p^16 = (p^4)^4 := by rw [← pow_mul]
+  have hlt : p^16 < q^4 := by
+    rw [h16]
+    exact Nat.pow_lt_pow_left sharp (by decide)
+  have exp : 2*i-1 ≤ 15 := by omega
+  have small' : p^(2*i-1) ≤ p^15 := Nat.pow_le_pow_right hp.pos exp
+  have upper : p^16 < 2*p^15 := hlt.trans (K.trans_le (Nat.mul_le_mul_left 2 small'))
+  have le : 2*p^15 ≤ p^16 := by
+    calc 2*p^15 ≤ p*p^15 := Nat.mul_le_mul_right _ hp.two_le
+      _ = p^16 := by ring
+  exact absurd upper (not_lt.mpr le)
+
+/-- At exponent eight the separation still closes for every prime `p ≥ 32`:
+without any parity help the two quartic bounds only give `p^16 < 32 * p^15`. -/
+theorem no_distinct_hits_eight_of_large_prime {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (ne : p ≠ q) (large : 32 ≤ p) (box : IsPerfectCuboid a b c)
+    (prim : a.gcd (b.gcd c)=1) (pc : p ∣ c) (qa : q ∣ a)
+    (hg : a^2+b^2+c^2 = (p^8*q)^2) : False := by
+  have H := (distinct_edge_quartic_bound (i := 8) (j := 1) (t := 1) (s := 1) hp hq ne
+    (by decide) (by decide) (by decide) box prim (by simpa using pc) (by simpa using qa)
+    (by simpa using hg)).1
+  obtain ⟨ha,hb,hc,hab,hac,hbc,space⟩ := box
+  have rev : IsPerfectCuboid c b a := ⟨hc,hb,ha,by simpa [add_comm] using hbc,
+    by simpa [add_comm] using hac,by simpa [add_comm] using hab,
+    by simpa [add_comm,add_left_comm,add_assoc] using space⟩
+  have pr : c.gcd (b.gcd a)=1 := by simpa [Nat.gcd_assoc,Nat.gcd_comm,Nat.gcd_left_comm] using prim
+  have K := (distinct_edge_quartic_bound (i := 1) (j := 8) (t := 1) (s := 1) hq hp ne.symm
+    (by decide) (by decide) (by decide) rev pr (by simpa using qa) (by simpa using pc)
+    (by simpa [mul_comm,add_comm,add_left_comm,add_assoc] using hg)).1
+  have H' : p^4 < 2*q := by simpa using H
+  have K' : q^4 < 2*p^15 := by simpa using K
+  have h16 : p^16 = (p^4)^4 := by rw [← pow_mul]
+  have h1 : (2*q)^4 = 16*q^4 := by ring
+  have h2 : p^16 < 16*q^4 := by
+    calc p^16 = (p^4)^4 := h16
+      _ < (2*q)^4 := Nat.pow_lt_pow_left H' (by decide)
+      _ = 16*q^4 := h1
+  have h3 : 16*q^4 < 32*p^15 := by
+    calc 16*q^4 < 16*(2*p^15) := Nat.mul_lt_mul_of_pos_left K' (by norm_num)
+      _ = 32*p^15 := by ring
+  have bound : p^16 < 32*p^15 := h2.trans h3
+  have le : 32*p^15 ≤ p^16 := by
+    calc 32*p^15 ≤ p*p^15 := Nat.mul_le_mul_right _ large
+      _ = p^16 := by ring
+  exact absurd bound (not_lt.mpr le)
+
+/-- The single case the quartic bounds cannot close for `p = 5` and exponent
+eight: an odd exceptional edge.  Then the sharp parity branch applies on the `q`
+side instead, and both primes are trapped in a short interval — closing that
+interval is exactly what would need an inequality of degree five. -/
+theorem five_eighth_odd_edge_window {q a b c : ℕ} (hq : q.Prime) (h5q : 5 ≠ q)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (pc : 5 ∣ c) (qa : q ∣ a)
+    (oc : ¬2 ∣ c) (hg : a^2+b^2+c^2 = (5^8*q)^2) : 313 ≤ q ∧ q ≤ 417 := by
+  have hp : (5:ℕ).Prime := by decide
+  have two_a : 2 ∣ a := by
+    obtain ⟨-, -, -, -, hac, -, -⟩ := box
+    rcases face_four hac with h|h
+    · exact (by decide : 2 ∣ 4).trans h
+    · exact absurd ((by decide : 2 ∣ 4).trans h) oc
+  have lower : 313 ≤ q := by
+    have H := (distinct_edge_quartic_bound (i := 8) (j := 1) (t := 1) (s := 1) hp hq h5q
+      (by decide) (by decide) (by decide) box prim (by simpa using pc) (by simpa using qa)
+      (by simpa using hg)).1
+    have h : (625:ℕ) < 2*q := by have := H; norm_num at this; exact this
+    omega
+  have upper : q ≤ 417 := by
+    obtain ⟨ha,hb,hc,hab,hac,hbc,space⟩ := box
+    have rev : IsPerfectCuboid c b a := ⟨hc,hb,ha,by simpa [add_comm] using hbc,
+      by simpa [add_comm] using hac,by simpa [add_comm] using hab,
+      by simpa [add_comm,add_left_comm,add_assoc] using space⟩
+    have pr : c.gcd (b.gcd a)=1 := by simpa [Nat.gcd_assoc,Nat.gcd_comm,Nat.gcd_left_comm] using prim
+    have K := (distinct_edge_quartic_bound (i := 1) (j := 8) (t := 1) (s := 1) hq hp (Ne.symm h5q)
+      (by decide) (by decide) (by decide) rev pr (by simpa using qa) (by simpa using pc)
+      (by simpa [mul_comm,add_comm,add_left_comm,add_assoc] using hg)).2 two_a
+    have k : q^4 < 5^15 := by have := K; norm_num at this; exact this
+    by_contra! h
+    have leq : (418:ℕ)^4 ≤ q^4 := Nat.pow_le_pow_left (by omega) 4
+    have big : (418:ℕ)^4 > 5^15 := by norm_num
+    omega
+  exact ⟨lower, upper⟩
+
+
+/-- Combined form of the two exponent-eight lemmas: a primitive box whose body
+diagonal is the square of `p^8 * q`, with `p` on the odd edge and `q` on an even
+edge, is impossible as soon as the exceptional edge is even or `p ≥ 32`.  The
+only surviving shape is `p ∈ {3,5,7,11,13,17,19,23,29,31}` with an odd
+exceptional edge, and for `p = 5` the window lemma above pins `q` to `[313,417]`. -/
+theorem no_distinct_hits_eight {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime) (ne : p ≠ q)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (pc : p ∣ c) (qa : q ∣ a)
+    (hw : 2 ∣ c ∨ 32 ≤ p) (hg : a^2+b^2+c^2 = (p^8*q)^2) : False := by
+  rcases hw with h|h
+  · exact no_distinct_hits_eight_of_even_edge hp hq ne (by decide) (by decide) box prim pc qa h hg
+  · exact no_distinct_hits_eight_of_large_prime hp hq ne h box prim pc qa hg
+
 /-- For diagonal p²q², primes congruent to five modulo eight cannot both
 lie in the range p ≤ q and 2q³ ≤ p⁴. The conclusion allows scaling. -/
 theorem no_five_mod_eight_squared_diagonal {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
