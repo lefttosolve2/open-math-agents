@@ -5,19 +5,10 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
-import Mathlib.Tactic.GCongr
-import Mathlib.Data.Nat.Prime.Nth
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Data.Nat.Squarefree
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -177,47 +168,6 @@ def factorialRadix : Radix where
   step_le i := by omega
   factors := factorial_factors
 
-def primeAt (i : ℕ) := Nat.nth Nat.Prime i
-
-theorem primeAt_prime (i : ℕ) : (primeAt i).Prime :=
-  Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime i
-
-theorem primeAt_strict : StrictMono primeAt :=
-  fun _ _ h => (Nat.nth_lt_nth Nat.infinite_setOfPred_prime).mpr h
-
-theorem primeAt_next {q i : ℕ} (hq : q.Prime) (h : primeAt i<q) : primeAt (i+1)≤q := by
-  have eq : primeAt (Nat.count Nat.Prime q)=q := Nat.nth_count hq
-  rw [← eq] at h ⊢
-  exact primeAt_strict.monotone (primeAt_strict.lt_iff_lt.mp h)
-
-theorem primorial_factors (k p : ℕ) (hp : p.Prime) :
-    p∣width primeAt 0 k ↔ p<primeAt k := by
-  induction k with
-  | zero => simp [width,hp.not_dvd_one,primeAt,Nat.nth_prime_zero_eq_two,
-      show ¬p<2 by have := hp.two_le;omega]
-  | succ k ih =>
-    rw [width_end,hp.dvd_mul,ih,Nat.zero_add,Nat.prime_dvd_prime_iff_eq hp (primeAt_prime _)]
-    have hs : primeAt k < primeAt (k+1) := primeAt_strict (Nat.lt_succ_self k)
-    constructor
-    · rintro (lt|rfl) <;> omega
-    · intro h
-      rcases lt_trichotomy p (primeAt k) with h1|h1|h1
-      · exact Or.inl h1
-      · exact Or.inr h1
-      · exact (Nat.not_le_of_lt h (primeAt_next hp h1)).elim
-
-def primorialRadix : Radix where
-  r := primeAt
-  lower i := by
-    induction i with
-    | zero => simp [primeAt,Nat.nth_prime_zero_eq_two]
-    | succ i ih => exact lt_of_le_of_lt ih (primeAt_strict (Nat.lt_succ_self i))
-  mono := StrictMono.monotone primeAt_strict
-  step_le i := by
-    obtain ⟨p,hp,hi,hu⟩ := Nat.exists_prime_lt_and_le_two_mul (primeAt i) (primeAt_prime i).ne_zero
-    exact (primeAt_next hp hi).trans hu
-  factors := primorial_factors
-
 end
 end Conjectures.MixedDigit
 
@@ -305,8 +255,6 @@ def both (R : Radix) (d n : ℕ) : ℝ := mark (d∣n ∧ d∣digitSum R 0 n)
 
 def total (f : ℕ → ℝ) (L H : ℕ) := ∑ j∈range L,f (L*H+j)
 
-theorem total_nonneg {f : ℕ → ℝ} (h : ∀ n, 0≤f n) (L H : ℕ) : 0≤total f L H :=
-  sum_nonneg fun n _ => h _
 
 theorem both_nonneg (R : Radix) (d n : ℕ) : 0≤both R d n := mark_nonneg _
 theorem both_le (R : Radix) (d n : ℕ) : both R d n ≤ 1 := mark_le_one _
