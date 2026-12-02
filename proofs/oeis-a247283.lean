@@ -6,7 +6,6 @@ import Mathlib
 namespace OMA.P_a247283
 open OMA.S_oeis_a247283
 
-
 theorem nextPrime_prime (p : ℕ) : (nextPrime p).Prime :=
   (Nat.find_spec (Nat.exists_infinite_primes (p + 1))).2
 theorem lt_nextPrime (p : ℕ) : p < nextPrime p :=
@@ -112,7 +111,6 @@ theorem shift_pow_four_le (s : ℕ) (hs : s ≠ 0) (h2 : ¬ 2 ∣ s) (h3 : ¬ 3 
     exact Nat.mul_le_mul
       (iha ha (fun h => h2 (h.mul_right b)) (fun h => h3 (h.mul_right b)))
       (ihb hb (fun h => h2 (h.mul_left a)) (fun h => h3 (h.mul_left a)))
-
 
 theorem B_base1 (n : ℕ) (hn : 10 ≤ n) : 3 ^ 136 * 2 ^ 7 * (2 ^ 47) ^ n ≤ 25 ^ 32 * 2 ^ 40 * (3 ^ 32) ^ n := by
   induction n, hn using Nat.le_induction with
@@ -262,8 +260,6 @@ theorem odd_bound (k m : ℕ) (hk : 5 ≤ k) (hm : m % 2 = 1) (hlo : 2 ^ k ≤ m
         _ < _ := hn
     exact (Nat.pow_lt_pow_iff_left (by norm_num)).mp this
 
-
-
 theorem shift_small : shift 2 = 3 ∧ shift 3 = 5 ∧ shift 4 = 9 ∧ shift 5 = 7 ∧ shift 6 = 15 ∧
     shift 7 = 11 ∧ shift 8 = 27 ∧ shift 9 = 25 ∧ shift 10 = 21 ∧ shift 11 = 13 ∧ shift 12 = 45 ∧
     shift 13 = 17 ∧ shift 14 = 33 ∧ shift 15 = 35 ∧ shift 16 = 81 := by
@@ -380,7 +376,6 @@ theorem shift_cand2 (t : ℕ) : shift (27 * 2 ^ t) = 125 * 3 ^ t := by
   rw [mul_one, shift_one, mul_one] at h
   have := shift_two_pow_mul t 27 (by norm_num)
   rw [mul_comm, this, show (27:ℕ) = 3 ^ 3 by rfl, h]; ring
-
 
 def IsR (n : ℕ) : Prop := n = 1 ∨ n = 2 ∨ n = 3 ∨ ∃ t : ℕ, n = 4 * 2 ^ t ∨ n = 6 * 2 ^ t
 
@@ -518,51 +513,6 @@ theorem D_cases (n : ℕ) (h : 16 ≤ n) : ∃ t, n = 16 * 2 ^ t ∨ (16 * 2 ^ t
   obtain ⟨t, h1, h2⟩ := D_level n h
   exact ⟨t, by omega⟩
 
-theorem isRecord_iff (n : ℕ) : IsRecord n ↔ IsR n := by
-  constructor
-  · intro h
-    have h1 := h.1
-    by_cases hn : n ≤ 15
-    · interval_cases n
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-      · exact Or.inr (Or.inr (Or.inr ⟨0, Or.inl (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 5 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨0, Or.inr (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 7 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨1, Or.inl (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 9 (by norm_num))
-      · exact absurd h (D_nrec_small 10 (by norm_num))
-      · exact absurd h (D_nrec_small 11 (by norm_num))
-      · exact Or.inr (Or.inr (Or.inr ⟨1, Or.inr (by norm_num)⟩))
-      · exact absurd h (D_nrec_small 13 (by norm_num))
-      · exact absurd h (D_nrec_small 14 (by norm_num))
-      · exact absurd h (D_nrec_small 15 (by norm_num))
-    · obtain ⟨t, ht⟩ := D_cases n (by omega)
-      rcases ht with rfl | ⟨a, b⟩ | rfl | ⟨a, b⟩
-      · exact Or.inr (Or.inr (Or.inr ⟨t + 2, Or.inl (by ring)⟩))
-      · exact absurd h (D_gap1_nrec t n a b)
-      · exact Or.inr (Or.inr (Or.inr ⟨t + 2, Or.inr (by ring)⟩))
-      · exact absurd h (D_gap2_nrec t n a b)
-  · intro h
-    rcases h with rfl | rfl | rfl | ⟨t, rfl | rfl⟩
-    · exact D_rec_small 1 (by norm_num)
-    · exact D_rec_small 2 (by norm_num)
-    · exact D_rec_small 3 (by norm_num)
-    · rcases t with _ | _ | s
-      · exact D_rec_small _ (by norm_num)
-      · exact D_rec_small _ (by norm_num)
-      · have : 4 * 2 ^ (s + 2) = 16 * 2 ^ s := by ring
-        rw [this]
-        exact D_rec16 s
-    · rcases t with _ | _ | s
-      · exact D_rec_small _ (by norm_num)
-      · exact D_rec_small _ (by norm_num)
-      · have : 6 * 2 ^ (s + 2) = 24 * 2 ^ s := by ring
-        rw [this]
-        exact D_rec24 s
-
 theorem mem_S_iff (n : ℕ) : n ∈ S ↔
     n = 5 ∨ n = 7 ∨ n = 9 ∨ n = 15 ∨ ∃ t : ℕ, n = 18 * 2 ^ t ∨ n = 27 * 2 ^ t := by
   obtain ⟨s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16⟩ := shift_small
@@ -689,7 +639,6 @@ theorem mem_S_iff (n : ℕ) : n ∈ S ↔
           rw [D_f_lt, D_f_le, hc]
           omega
 
-
 /-- explicit enumeration of S (index from 0). -/
 def g (i : ℕ) : ℕ :=
   if i = 0 then 5 else if i = 1 then 7 else if i = 2 then 9 else if i = 3 then 15
@@ -807,7 +756,6 @@ theorem F_main : (∀ n : ℕ, 7 ≤ n → a n = 2 * a (n - 2)) ∧
     simp [show 2 ≤ n by omega, show n - 2 ≠ 0 by omega, show n ≠ 0 by omega,
       show n ≠ 4 by omega, show n ≠ 3 by omega, show 6 ≤ n by omega, show n - 6 ≠ 0 by omega,
       show n - 1 ≠ 0 by omega, hr]
-
 
 end OMA.P_a247283
 
