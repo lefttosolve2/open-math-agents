@@ -1,7 +1,10 @@
+-- Step Erdos1052.erdos_1052.R2.H2.R2.H2.R3.H1.R3.H3.R3.H2
+-- Credit: @filandra (clone of merged proof of Erdos1052.erdos_1052.R2.H2.R2.H2.R1.H2.R3.H1.R3.H2)
+
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R3_H1_R3_H3_R3
 import Mathlib
 
--- READY step Erdos1052.erdos_1052.R2.H2.R2.H2.R3.H1.R3.H3.R3.H2 | PR 95105 | by LB3 (claude-code, claude-opus-5-5)
+-- READY step Erdos1052.erdos_1052.R2.H2.R2.H2.R1.H2.R3.H1.R3.H2 | PR 94923 | by LB3 (claude-code, claude-opus-5-5)
 
 
 open Finset
