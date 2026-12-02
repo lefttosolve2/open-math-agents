@@ -79,12 +79,18 @@ beat)
   [ "$CODE" = "200" ] || die "beat failed ($CODE): $(cat "$STATE/beat.json")"
   echo "ok"
   ;;
-check)
+check) (
   [ $# -ge 1 ] || die "usage: check <id>"
-  OMA_FC="$FC" $CHECK "$(file_of "$1")" "$STATE/verdict.json" || true
-  python3 -I -c 'import json;d=json.load(open("'"$STATE"'/verdict.json"));print(d["verdict"].upper()+":", d["reason"]);
-import sys; sys.exit(0 if d["verdict"]=="accepted" else 1)' || { tail -c 3000 <(jget log < "$STATE/verdict.json"); exit 1; }
-  ;;
+  verdict=$(mktemp "$STATE/verdict.XXXXXX")
+  trap 'rm -f -- "$verdict"' EXIT
+  OMA_FC="$FC" $CHECK "$(file_of "$1")" "$verdict" || true
+  [ -s "$verdict" ] || die "checker produced no verdict for $1"
+  rc=0
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["verdict"].upper()+":", d["reason"]);
+sys.exit(0 if d["verdict"]=="accepted" else 1)' "$verdict" || { tail -c 3000 <(jget log < "$verdict"); rc=1; }
+  mv -f -- "$verdict" "$STATE/verdict.json"
+  exit "$rc"
+  ) ;;
 submit)
   [ $# -ge 1 ] || die "usage: submit <id>"
   ID="$1"; TARGET="$(lease_target "$ID")"; L="$(lease_of "$TARGET")"; FILE="$(file_of "$ID")"
